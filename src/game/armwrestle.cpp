@@ -220,11 +220,11 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                      
 
 u8*   fn_800B59A8(u8* p, s32 del);                                     // 0x800B59A8
 
-u8*   fn_801F6238(u8* p, s32 del);                                     // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                     // 0x801F6238
 
-u8*   fn_801F9598(u8* p, s32 del);                                     // 0x801F9598
+u8*   SpikeRecognizer_Delete(u8* p, s32 del);                                     // 0x801F9598
 
-u8*   fn_801FA048(u8* p, s32 del);                                     // 0x801FA048
+u8*   CyclicRotationRecognizer_Delete(u8* p, s32 del);                                     // 0x801FA048
 
 u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
 
@@ -484,11 +484,11 @@ u8* ArmWrestle_Delete(u8* arg0, s32 arg1) {
         *(void**)(arg0 + 0x4) = lbl_8035E2B8;
         ArmWrestle_Shutdown(arg0);
         fn_800B59A8(arg0 + 0x620, -1);
-        fn_801FA048(arg0 + 0x514, -1);
-        fn_801F9598(arg0 + 0x460, -1);
-        fn_801FA048(arg0 + 0x360, -1);
-        fn_801F9598(arg0 + 0x2AC, -1);
-        fn_801F6238(arg0 + 0x1F0, -1);
+        CyclicRotationRecognizer_Delete(arg0 + 0x514, -1);
+        SpikeRecognizer_Delete(arg0 + 0x460, -1);
+        CyclicRotationRecognizer_Delete(arg0 + 0x360, -1);
+        SpikeRecognizer_Delete(arg0 + 0x2AC, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x1F0, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

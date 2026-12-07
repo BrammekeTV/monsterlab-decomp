@@ -69,7 +69,7 @@ void GameEntity_Update(u8* obj, f32 dt) {
 }
 
 // 0x80069638
-void fn_80069638(u8* arg0, s32 arg1) {
+void Entity_Prop_Activate(u8* arg0, s32 arg1) {
     // arg1 (r4) is not read here; it is forwarded to GameEntity_Activate unchanged.
     GameEntity_Activate(arg0, arg1);
     u8* p = *(u8**)(arg0 + 0x4);

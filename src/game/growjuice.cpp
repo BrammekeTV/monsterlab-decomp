@@ -82,9 +82,9 @@ extern f32 lbl_805FDF50;
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
 
-u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
+u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F94EC
 
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
 extern u8  lbl_8035D8B8[];   // 0x8035D8B8 (vtable)
 
@@ -431,8 +431,8 @@ u8* GrowJuice_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035D8B8;
         GrowJuice_Clear(arg0);
-        fn_801F94EC(arg0 + 0x21C, -1);
-        fn_801F6238(arg0 + 0x160, -1);
+        DirectionalSpikeRecognizer_Delete(arg0 + 0x21C, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x160, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

@@ -5,7 +5,7 @@
 extern "C" {
 void  operator_delete(void* p);                                        // 0x801D426C
 u8* CameraMode_Construct(u8* arg0, s32 arg1);                                       // 0x800DEC78
-u8*  fn_800DE5E4(u8* p, s32 del);                                     // 0x800DE5E4
+u8*  SphereGraph_Delete(u8* p, s32 del);                                     // 0x800DE5E4
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);     // 0x8006FA44
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                      // 0x8000C7F4
 void  GestureTest_Unregister(u8* p);                                              // 0x800D14F0
@@ -62,7 +62,7 @@ u8* Stitching_Camera_Delete(u8* p, s32 del) {
         *(void**)(p + 0x0) = lbl_8035F850;
         u8* lvl = *(u8**)(lbl_803C4298 + 0x4);
         *(u8*)(lvl + 0xFC) = 0;
-        fn_800DE5E4(p + 0xC, -1);
+        SphereGraph_Delete(p + 0xC, -1);
         if (del > 0) operator_delete(p);
     }
     return p;

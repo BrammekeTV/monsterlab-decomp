@@ -14,8 +14,8 @@ void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 
 void  TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC (base ctor, sets vtable at +0xC)
 void  TrackPieceGroups_Free(u8* p);                                         // 0x800C2388 (base cleanup)
 u8*   GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (deleting dtor)
-u8*   fn_801F94EC(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
-u8*   fn_801F6238(u8* p, s32 del);                                // 0x801F6238 (deleting dtor)
+u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                // 0x801F6238 (deleting dtor)
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
 void  Stitching_Tile_CollectGuides(u8* p);                                         // 0x800C954C
@@ -156,7 +156,7 @@ void* fn_800CC108(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800CC168
 // Deleting destructor: on a non-null p, runs GameEntity_Delete(p, 0), then frees p when del > 0. Returns p.
-u8* fn_800CC168(u8* p, s32 del) {
+u8* Staple_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -208,12 +208,12 @@ s32 Stitching_Reticle_GetLastStapleQuality(void* a0) {
 }
 
 // 0x800CC7D4
-// Deleting destructor: on a non-null p, destroys the members at +0x334 (fn_801F94EC) and +0x278 (fn_801F6238),
+// Deleting destructor: on a non-null p, destroys the members at +0x334 (DirectionalSpikeRecognizer_Delete) and +0x278 (ScreenspacePositionDetector_Delete),
 // runs the base dtor GameEntity_Delete(p, 0), then frees p when del > 0. Returns p.
 u8* Stitching_Aim_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801F94EC(p + 0x334, -1);
-        fn_801F6238(p + 0x278, -1);
+        DirectionalSpikeRecognizer_Delete(p + 0x334, -1);
+        ScreenspacePositionDetector_Delete(p + 0x278, -1);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }

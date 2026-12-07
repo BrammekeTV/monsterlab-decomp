@@ -117,7 +117,7 @@ s32 FreeLookCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 farg0) {
 
 // 0x800E3920
 // Eases the follow camera's yaw (+0xB4) toward the bearing to this object, clamped per step.
-s32 fn_800E3920(u8* arg0, f32 farg0) {
+s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
     if (CameraMode_Update(arg0, farg0) == 0) return 0;
     if (*(u8*)(arg0 + 0x55) != 0) {
         u8* cam = *(u8**)(lbl_803C4298 + 8);

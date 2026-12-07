@@ -628,7 +628,7 @@ u8*    GameEntity_Delete(u8* p, s32 del);                                       
 
 void CharacterSetLimb(u8*, s32, u8*);  // 0x8004C718
 
-u8* fn_8005CAE8(u8* arg0, s32 arg1);  // 0x8005CAE8
+u8* Entity_Dynamic_Delete(u8* arg0, s32 arg1);  // 0x8005CAE8
 
 void AiCharacter_Reset(u8* p, s32 a, s32 b);  // 0x8005D3C4
 
@@ -916,7 +916,7 @@ u8* Character_Delete(u8* arg0, s32 arg1) {
         }
         fn_8020EA44(arg0 + 0xC48, 0);
         OwnedMonster_Delete(arg0 + 0x898, -1);
-        fn_8005CAE8(arg0, 0);
+        Entity_Dynamic_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
     return arg0;
@@ -3709,7 +3709,7 @@ u32 /*0x06*/ AmIThreatenedByPlayersAnimDef(u32 /*0x2E*/ a0, u32 a1) {
 u8* CharacterBase_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         OwnedMonster_Delete(arg0 + 0x898, -1);
-        fn_8005CAE8(arg0, 0);
+        Entity_Dynamic_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -3743,7 +3743,7 @@ u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset) {
 // 0x8005CAE8
 // Destructor wrapper: runs the base destructor (GameEntity_Delete, no delete), then frees p when
 // del > 0. Returns p.
-u8* fn_8005CAE8(u8* arg0, s32 arg1) {
+u8* Entity_Dynamic_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {

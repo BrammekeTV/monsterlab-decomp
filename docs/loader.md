@@ -426,7 +426,7 @@ Node types, from the vtables `fn_801BC5F0` installs:
 | 1 | `0x80383F90` | a state: lives in the state array, never in the node array |
 | 2 | `0x80383F58` | transition (also the class of a definition's start node) |
 | 3 | `0x80383F20` | action word, transition, two words copied into the machine (`UiActionNode_Enter`) |
-| 4 | `0x80383EE8` | action word, pointer to transition pointers and their count, result, last choice: the action's result picks the transition (`fn_801BC20C`, `fn_801BC2B8`) |
+| 4 | `0x80383EE8` | action word, pointer to transition pointers and their count, result, last choice: the action's result picks the transition (`FSMChoiceNode_Enter`, `fn_801BC2B8`) |
 
 The file uses types 1 and 4 only (759 states, 59 choice nodes); the loader also converts 0, 2
 and 3, typed from the same code, and refuses anything else.
@@ -723,7 +723,7 @@ above, the loader converts what the methods of that vtable read:
 |---|---|---|
 | `0x014` | float: height of the anchor point | `Prop_Update` |
 | `0x028` | float | `fn_8006BDF4` |
-| `0x038`-`0x040`, `0x048`-`0x054`, `0x068` | action words handed to `TriggerDoAction` | `Prop_TakeDamage`, `Prop_Despawn`, `fn_8006BDF4`, `fn_80069638`, `Prop_Reset` |
+| `0x038`-`0x040`, `0x048`-`0x054`, `0x068` | action words handed to `TriggerDoAction` | `Prop_TakeDamage`, `Prop_Despawn`, `fn_8006BDF4`, `Entity_Prop_Activate`, `Prop_Reset` |
 | `0x0A0` | pointer to an object with flags at `+0xF0` | `Prop_Reset`, `Prop_UpdateNode` |
 | `0x0C8` | three floats (a position) | `Prop_UpdateNode` |
 | `0x0EC` | word | `Prop_Despawn` |
@@ -1066,7 +1066,7 @@ Read when the first map level (`village_level.sir`) starts:
   `fn_800DE678`): `+0x0C` how many boundary nodes, `+0x10` the nodes (0x14 bytes: a word, a
   position, a float), `+0x14` how many segments, `+0x18` the segments (two node indices, bytes),
   `+0x34..+0x53` eight floats, `+0x54` four bytes. Type 1 follows the object at `+0x58`
-  (`fn_800E3040`); type 2 has a position there.
+  (`CIFixedTrackPlayer_Update`); type 2 has a position there.
 - **Collision tree** (`+0x1C` of a type 2 scene object's list holder; `fn_80139684` hands it to
   `fn_8016CA24`): `+0x00` version (0x43), `+0x04` vertices, `+0x08` triangles, `+0x0C` flag words,
   `+0x10` nodes, `+0x14` size of the node buffer, `+0x18` vertices (three floats each), `+0x1C`
@@ -1139,7 +1139,7 @@ things of zone 0 point into the later zone, and are converted with that zone
 
 | in zone 0 | in the later zone | converted by |
 |---|---|---|
-| a state machine's value table pointer (`+0x54`) | the table `{count, action words}`; a choice node's action word of type 3 is an index into it (`fn_801BC20C`) | `OtherFsmValuesPlan` |
+| a state machine's value table pointer (`+0x54`) | the table `{count, action words}`; a choice node's action word of type 3 is an index into it (`FSMChoiceNode_Enter`) | `OtherFsmValuesPlan` |
 | a sound operand of an action record (`PlayVoiceSFX` and the other calls of `kSirSoundCalls`) | the sound object, its info and DSP header | `OtherActionSoundsPlan` |
 | the definition of an entity of the later zone (entity `+0x9C`) | - | `+0x08` id and `+0x48` animation set pointer are added to zone 0's plan |
 

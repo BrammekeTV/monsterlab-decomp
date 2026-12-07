@@ -1,0 +1,4 @@
+# naming_33a: names from reading the code/asm (old new  # evidence)
+UIGraphic_Destroy UIElementGroup_Destroy  # was UIGraphic_Destroy; it is slot 0x14 of vtable lbl_80382C78, whose RTTI class name is UIElementGroup
+UIGraphic_Update UIElementGroup_Update  # was UIGraphic_Update; slot 0x18 of the UIElementGroup vtable lbl_80382C78
+UIGraphic_Delete UIElementGroup_Delete  # was UIGraphic_Delete; slot 0x8 of the UIElementGroup vtable lbl_80382C78 (the real UIGraphic destructor is 80199460)

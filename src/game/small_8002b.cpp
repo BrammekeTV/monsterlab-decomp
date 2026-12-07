@@ -166,7 +166,7 @@ void fn_80027BAC(u8* p) {
 
 // 0x80027C00
 // Calls fn_800223EC; if either flag byte at +0x80 or +0x81 is set, sends event 0x117741C3.
-void fn_80027C00(u8* p) {
+void AncientPuzzle_SendFinished(u8* p) {
     fn_800223EC();
     if (p[0x80] == 0 && p[0x81] == 0) return;
     EventSend(gEventMgr, *(void**)(p + 0x94), NULL, 0x117741C3, 0, 0, 1, 0);
@@ -194,7 +194,7 @@ void SkullPuzzle_Quit(u8* p) {
 
 // 0x80027D60
 // Toggle: if lbl_805FAFBC is 0 or more it becomes -1; otherwise Challenge_PlayChatter1 runs and it becomes 0.
-void fn_80027D60(void) {
+void AncientPuzzle_PlayChatter1(void) {
     if (lbl_805FAFBC >= 0) {
         lbl_805FAFBC = -1;
     } else {
@@ -207,7 +207,7 @@ void fn_80027D60(void) {
 // Using the global object at lbl_805FAFB8: when its float at +0x6C is above lbl_805FC990 and
 // below its float at +0x78 times lbl_805FC99C, and the flag lbl_805F8310 is set, runs Challenge_PlayChatter2
 // and clears the flag.
-void fn_80027DA0(void) {
+void AncientPuzzle_PlayChatter2(void) {
     u8* g = (u8*)lbl_805FAFB8;
     f32 limit = *(f32*)(g + 0x78) * lbl_805FC99C;
     f32 v = *(f32*)(g + 0x6C);

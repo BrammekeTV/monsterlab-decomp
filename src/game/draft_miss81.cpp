@@ -17,7 +17,7 @@ void   fn_80160AFC(u8* p);                                                      
 void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes lbl_8040D500)
 void   fn_80188E14(void);                                                       // 0x80188E14
 void   fn_801483CC(u8* a3);                                                     // 0x801483CC
-u8*    fn_801483FC(u8* obj, s32 del);                                                      // 0x801483FC (address only)
+u8*    WiiInputHistory_Delete(u8* obj, s32 del);                                                      // 0x801483FC (address only)
 void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        // 0x8032F028
 
 extern f32  lbl_805FD650;          // float constant (lower clamp)
@@ -67,7 +67,7 @@ void fn_800765D0(u8* arg0, s32 arg1) {
 void fn_80148314(s32 arg0, u8* arg1) {
     s32 i = 0;
     s32 off = 0;
-    lbl_805FB4A0 = fn_8032F028(MemAllocSmall(0x80), (void*)fn_801483CC, (void*)fn_801483FC, 0x1C, 4);
+    lbl_805FB4A0 = fn_8032F028(MemAllocSmall(0x80), (void*)fn_801483CC, (void*)WiiInputHistory_Delete, 0x1C, 4);
     do {
         u8* e = (u8*)lbl_805FB4A0 + off;
         *(s32*)(e + 0xC) = arg0;

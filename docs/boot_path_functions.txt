@@ -441,7 +441,7 @@
 - ActionWordSet src/engine/ui_state_nodes.cpp
 - RunActionWord src/engine/ui_state_nodes.cpp
 0x801BC12C fn_801BC12C src/engine/ui_state_nodes.cpp
-0x801BC20C fn_801BC20C src/engine/ui_state_nodes.cpp
+0x801BC20C FSMChoiceNode_Enter src/engine/ui_state_nodes.cpp
 0x801BC2B8 fn_801BC2B8 src/engine/ui_state_nodes.cpp
 - Rsqrt src/engine/vecmath.cpp
 0x80052640 Vec3Copy src/engine/vecmath.cpp
@@ -919,7 +919,7 @@
 0x801B420C fn_801B420C src/game/draft_miss51a.cpp
 0x801D3A60 fn_801D3A60 src/game/draft_miss51a.cpp
 0x80062D38 GameEntity_Update src/game/draft_miss51b.cpp
-0x80069638 fn_80069638 src/game/draft_miss51b.cpp
+0x80069638 Entity_Prop_Activate src/game/draft_miss51b.cpp
 0x80074D80 fn_80074D80 src/game/draft_miss51b.cpp
 0x80012CB0 GameUpdateCountdownTimer src/game/draft_miss52.cpp
 0x80069180 Prop_Reset src/game/draft_miss52.cpp

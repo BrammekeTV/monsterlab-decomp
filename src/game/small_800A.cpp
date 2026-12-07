@@ -243,7 +243,7 @@ void fn_800A63B4(u8* p) {
 
 // 0x800A63EC
 // Deleting destructor: base dtor GameEntity_Delete(p, 0) when p is non-null, then frees p when del > 0.
-u8* fn_800A63EC(u8* p, s32 del) {
+u8* BuzzsawGate_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -253,7 +253,7 @@ u8* fn_800A63EC(u8* p, s32 del) {
 
 // 0x800A6450
 // Deleting destructor: base dtor GameEntity_Delete(p, 0) when p is non-null, then frees p when del > 0.
-u8* fn_800A6450(u8* p, s32 del) {
+u8* BuzzsawQuicksand_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -263,7 +263,7 @@ u8* fn_800A6450(u8* p, s32 del) {
 
 // 0x800A64B4
 // Deleting destructor: base dtor GameEntity_Delete(p, 0) when p is non-null, then frees p when del > 0.
-u8* fn_800A64B4(u8* p, s32 del) {
+u8* BuzzsawObstacle_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);

@@ -54,7 +54,7 @@ extern f32 lbl_805FF228;
 extern f32 lbl_805FF22C;
 
 // 0x80020458
-extern "C" f32 fn_80020458(void) {
+extern "C" f32 CAbstractInputEventStage_GetRate(void) {
     return lbl_805FC8BC;
 }
 

@@ -65,7 +65,7 @@ s32 fn_801A51FC(u8* arg0) {
 }
 
 // 0x80025918
-void fn_80025918(u8* arg0) {
+void GraveDigging_PlayChatter2(u8* arg0) {
     s32 mode;
 
     mode = (s32)*(f32*)(arg0 + 0x6C);
@@ -111,7 +111,7 @@ void fn_800C53B0(u8* arg0, f32 farg0) {
 }
 
 // 0x800DF570
-s32 fn_800DF570(u8* arg0, u8* arg1, u8* arg2) {
+s32 CIFixedPlayerTracking_DJ1_Update(u8* arg0, u8* arg1, u8* arg2) {
     f32 vec[3];
     f32 dx;
     f32 dy;

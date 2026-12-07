@@ -44,9 +44,9 @@ u8*   fn_801B3308(void);                                                // 0x801
 
 void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
 
-u8*   fn_801F6238(u8* p, s32 del);                                      // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                      // 0x801F6238
 
-u8*   fn_801F94EC(u8* p, s32 del);                                      // 0x801F94EC
+u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                      // 0x801F94EC
 
 void  operator_delete(void* p);                                         // 0x801D426C
 
@@ -479,7 +479,7 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
 
 // 0x800324DC
 // Deleting destructor: releases the two sub-objects at +0x4C and +0x108 through fn_801B3378 and
-// fn_801F6238/fn_801F94EC, clears the state words, and frees the object when del > 0. Returns the object.
+// ScreenspacePositionDetector_Delete/DirectionalSpikeRecognizer_Delete, clears the state words, and frees the object when del > 0. Returns the object.
 void* Pickaxe_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
         fn_801B3378(fn_801B3308(), arg0 + 0x4C);
@@ -489,8 +489,8 @@ void* Pickaxe_Delete(u8* arg0, s32 del) {
         *(s32*)(arg0 + 0xC) = 0;
         *(s32*)(arg0 + 0x10) = 0;
         *(s32*)(arg0 + 0x14) = 0;
-        fn_801F94EC(arg0 + 0x108, -1);
-        fn_801F6238(arg0 + 0x4C, -1);
+        DirectionalSpikeRecognizer_Delete(arg0 + 0x108, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x4C, -1);
         if (del > 0) {
             operator_delete(arg0);
         }

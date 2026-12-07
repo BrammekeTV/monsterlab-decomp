@@ -77,7 +77,7 @@ extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&lbl_803F288
 extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&lbl_803F2880, a3); }
 
 // 0x801A883C
-extern "C" void fn_801A883C(u8* a3, u8* a4) {
+extern "C" void UIParticleEffect_GetParentScale(u8* a3, u8* a4) {
     if ((*(u32*)(a4 + 0x64) & 0x40000) == 0) {
         f32 v = lbl_805FFA3C;
         *(f32*)(a3 + 8) = v;

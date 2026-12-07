@@ -199,28 +199,28 @@ void* fn_80084E94(void* p, s32 del) {
 
 // 0x80084ED4
 // Deleting destructor: operator_delete if obj is non-null and del > 0. Returns obj.
-void* fn_80084ED4(void* p, s32 del) {
+void* BTPU_PointMultiplier_Delete(void* p, s32 del) {
     if (p != 0 && del > 0) operator_delete(p);
     return p;
 }
 
 // 0x80084FA4
 // Deleting destructor: operator_delete if obj is non-null and del > 0. Returns obj.
-void* fn_80084FA4(void* p, s32 del) {
+void* BTPU_Recharge_Delete(void* p, s32 del) {
     if (p != 0 && del > 0) operator_delete(p);
     return p;
 }
 
 // 0x80084FE4
 // Advances the counter at obj->+4 by obj->+0x10 and sets obj->+0xC to a constant.
-void fn_80084FE4(u8* obj) {
+void BTPU_Recharge_Update(u8* obj) {
     fn_8008133C(*(u8**)(obj + 4), *(s32*)(obj + 0x10));
     *(f32*)(obj + 0xC) = lbl_805FD8D0;
 }
 
 // 0x80085020
 // Sets the vtable, copies a float at +0x10 into obj->+4 +0xBC, and deletes if del > 0.
-void* fn_80085020(void* obj, s32 del) {
+void* BTPU_DropMeat_Delete(void* obj, s32 del) {
     u8* p = (u8*)obj;
     if (p != 0) {
         f32 f = *(f32*)(p + 0x10);

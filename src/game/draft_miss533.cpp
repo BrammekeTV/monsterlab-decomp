@@ -59,7 +59,7 @@ u8* FreeLookCamera_Delete(u8* arg0, s32 arg1) {
 
 // 0x800DBBE4
 // Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
-u8* fn_800DBBE4(u8* arg0, s32 arg1) {
+u8* CIFixed_DJ1_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL && arg1 > 0) {
         operator_delete(arg0);
     }
@@ -68,7 +68,7 @@ u8* fn_800DBBE4(u8* arg0, s32 arg1) {
 
 // 0x800DBC24
 // Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
-u8* fn_800DBC24(u8* arg0, s32 arg1) {
+u8* CIFixedPlayerTracking_DJ1_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL && arg1 > 0) {
         operator_delete(arg0);
     }

@@ -19,7 +19,7 @@ extern "C" {
 
 // 0x8009BE68
 // Deleting destructor: base dtor (DistanceTrackRing_Delete) on the object, then frees it if del > 0. Returns the object.
-u8* fn_8009BE68(u8* arg0, s32 arg1) {
+u8* AstralTrack_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         DistanceTrackRing_Delete(arg0, 0);
         if (arg1 > 0) {
@@ -57,7 +57,7 @@ void BugCatchTarget_SetBounds(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 
 // 0x8006D250
 // Deleting destructor: base dtor (GameEntity_Delete) on the object if non-null, then frees it when del > 0. Returns the object.
-u8* fn_8006D250(u8* arg0, s32 arg1) {
+u8* Entity_Challenge_Projector_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {

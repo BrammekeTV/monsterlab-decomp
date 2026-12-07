@@ -786,7 +786,7 @@ static u8* LookupKey(const u8* p) {
 }
 
 // 0x80063620
-extern "C" void fn_80063620(u8* a3) {
+extern "C" void Entity_Light_Teardown(u8* a3) {
     fn_801B4520(a3);
 }
 

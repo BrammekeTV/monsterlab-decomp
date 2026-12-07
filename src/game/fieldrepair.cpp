@@ -46,9 +46,9 @@ void  operator_delete(void* p);                                 // 0x801D426C
 
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 
-u8*   fn_801F9598(u8* p, s32 del);                              // 0x801F9598
+u8*   SpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F9598
 
-u8*   fn_801FA048(u8* p, s32 del);                              // 0x801FA048
+u8*   CyclicRotationRecognizer_Delete(u8* p, s32 del);                              // 0x801FA048
 
 u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8
 }
@@ -338,8 +338,8 @@ u8* FieldRepair_Delete(u8* p, s32 del) {
         fn_801B3378(fn_801B3308(), p + 0x31C);
         *(s32*)(p + 0x9C) = 0;
         lbl_805FAFD8 = NULL;
-        fn_801F9598(p + 0x31C, -1);
-        fn_801FA048(p + 0x21C, -1);
+        SpikeRecognizer_Delete(p + 0x31C, -1);
+        CyclicRotationRecognizer_Delete(p + 0x21C, -1);
         Challenge_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }

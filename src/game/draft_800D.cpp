@@ -11,18 +11,18 @@ void  fn_801B3378(u8* p, u8* key);                                 // 0x801B3378
 void  fn_801C83AC(u8* mgr, u8* item);                              // 0x801C83AC
 void* fn_801D40E0(s32 n);                                          // 0x801D40E0
 void  operator_delete(void* p);                                    // 0x801D426C
-u8*   fn_801F6238(u8* p, s32 del);                                 // 0x801F6238
-u8*   fn_801F858C(u8* p, s32 del);                                 // 0x801F858C
-u8*   fn_801F69B8(u8* p, s32 del);                                 // 0x801F69B8
-u8*   fn_801F71E8(u8* p, s32 del);                                 // 0x801F71E8
-u8*   fn_801F7920(u8* p, s32 del);                                 // 0x801F7920
-u8*   fn_801F81E0(u8* p, s32 del);                                 // 0x801F81E0
-u8*   fn_801F94EC(u8* p, s32 del);                                 // 0x801F94EC
-u8*   fn_801F9598(u8* p, s32 del);                                 // 0x801F9598
-u8*   fn_801F9C78(u8* p, s32 del);                                 // 0x801F9C78
-u8*   fn_801FA048(u8* p, s32 del);                                 // 0x801FA048
-u8*   fn_801FA8C8(u8* p, s32 del);                                 // 0x801FA8C8
-u8*   fn_801FAB3C(u8* p, s32 del);                                 // 0x801FAB3C
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                 // 0x801F6238
+u8*   MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                 // 0x801F858C
+u8*   PlanarTiltDetector_Delete(u8* p, s32 del);                                 // 0x801F69B8
+u8*   TiltDetector_Delete(u8* p, s32 del);                                 // 0x801F71E8
+u8*   ThrowRecognizer_Delete(u8* p, s32 del);                                 // 0x801F7920
+u8*   AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del);                                 // 0x801F81E0
+u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                 // 0x801F94EC
+u8*   SpikeRecognizer_Delete(u8* p, s32 del);                                 // 0x801F9598
+u8*   ShakeRecognizer_Delete(u8* p, s32 del);                                 // 0x801F9C78
+u8*   CyclicRotationRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA048
+u8*   DirectionalMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA8C8
+u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FAB3C
 void  fn_801F6B78(u8* p, f32* v);                                  // 0x801F6B78
 void  fn_801F916C(f32* out, u8* p, s32 a);                         // 0x801F916C
 const char* GestureTest_DirectionName(u8* p, f32* v);                            // 0x800D2D38
@@ -84,29 +84,29 @@ u8* GestureTest_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(u8**)(arg0 + 0x4) = lbl_8035FB30;
         GestureTest_Unregister(arg0);
-        fn_801F6238(arg0 + 0x29C8, -1);
-        fn_801F69B8(arg0 + 0x2908, -1);
-        fn_801F71E8(arg0 + 0x2860, -1);
-        fn_801F9C78(arg0 + 0x27A4, -1);
-        fn_801F9598(arg0 + 0x26F0, -1);
-        fn_801F7920(arg0 + 0x25CC, -1);
-        fn_801F94EC(arg0 + 0x2148, -1);
-        fn_801F81E0(arg0 + 0x1CC4, -1);
-        fn_801F858C(arg0 + 0x1840, -1);
-        fn_801FAB3C(arg0 + 0x1780, -1);
-        fn_801FA8C8(arg0 + 0x16CC, -1);
-        fn_801FA048(arg0 + 0x15CC, -1);
-        fn_801F69B8(arg0 + 0x150C, -1);
-        fn_801F71E8(arg0 + 0x1464, -1);
-        fn_801F9C78(arg0 + 0x13A8, -1);
-        fn_801F9598(arg0 + 0x12F4, -1);
-        fn_801F7920(arg0 + 0x11D0, -1);
-        fn_801F94EC(arg0 + 0xD4C, -1);
-        fn_801F81E0(arg0 + 0x8C8, -1);
-        fn_801F858C(arg0 + 0x444, -1);
-        fn_801FAB3C(arg0 + 0x384, -1);
-        fn_801FA8C8(arg0 + 0x2D0, -1);
-        fn_801FA048(arg0 + 0x1D0, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x29C8, -1);
+        PlanarTiltDetector_Delete(arg0 + 0x2908, -1);
+        TiltDetector_Delete(arg0 + 0x2860, -1);
+        ShakeRecognizer_Delete(arg0 + 0x27A4, -1);
+        SpikeRecognizer_Delete(arg0 + 0x26F0, -1);
+        ThrowRecognizer_Delete(arg0 + 0x25CC, -1);
+        DirectionalSpikeRecognizer_Delete(arg0 + 0x2148, -1);
+        AxialDirectionSpikeRecognizer_Delete(arg0 + 0x1CC4, -1);
+        MultidirectionalSpikeRecognizer_Delete(arg0 + 0x1840, -1);
+        DrumMotionRecognizer_Delete(arg0 + 0x1780, -1);
+        DirectionalMotionRecognizer_Delete(arg0 + 0x16CC, -1);
+        CyclicRotationRecognizer_Delete(arg0 + 0x15CC, -1);
+        PlanarTiltDetector_Delete(arg0 + 0x150C, -1);
+        TiltDetector_Delete(arg0 + 0x1464, -1);
+        ShakeRecognizer_Delete(arg0 + 0x13A8, -1);
+        SpikeRecognizer_Delete(arg0 + 0x12F4, -1);
+        ThrowRecognizer_Delete(arg0 + 0x11D0, -1);
+        DirectionalSpikeRecognizer_Delete(arg0 + 0xD4C, -1);
+        AxialDirectionSpikeRecognizer_Delete(arg0 + 0x8C8, -1);
+        MultidirectionalSpikeRecognizer_Delete(arg0 + 0x444, -1);
+        DrumMotionRecognizer_Delete(arg0 + 0x384, -1);
+        DirectionalMotionRecognizer_Delete(arg0 + 0x2D0, -1);
+        CyclicRotationRecognizer_Delete(arg0 + 0x1D0, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

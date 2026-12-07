@@ -131,9 +131,9 @@ extern f32 lbl_805FD944;
 
 void ExperimentBase_Delete(u8* p, s32 a);                                             // 0x8006FAF4
 
-u8* fn_801F6238(u8* p, s32 del);                                            // 0x801F6238
+u8* ScreenspacePositionDetector_Delete(u8* p, s32 del);                                            // 0x801F6238
 
-u8* fn_801F9598(u8* p, s32 del);                                            // 0x801F9598
+u8* SpikeRecognizer_Delete(u8* p, s32 del);                                            // 0x801F9598
 
 extern u8 lbl_8035B830[];                                                   // 0x8035B830 (vtable)
 
@@ -520,14 +520,14 @@ static s32 StageStep(u8* p, s32 amt, s32 offVal, const f32* tbl, s32 offCnt) {
 
 extern "C" {
 // 0x80086F00
-// Deleting destructor: stores the vtable at +4, runs the base cleanups (Brazier_Clear, fn_801F9598 on +0x730,
-// fn_801F6238 on +0x3C0, ExperimentBase_Delete), then frees the object if del > 0. Returns p.
+// Deleting destructor: stores the vtable at +4, runs the base cleanups (Brazier_Clear, SpikeRecognizer_Delete on +0x730,
+// ScreenspacePositionDetector_Delete on +0x3C0, ExperimentBase_Delete), then frees the object if del > 0. Returns p.
 u8* Brazier_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_8035B830;
         Brazier_Clear(p);
-        fn_801F9598(p + 0x730, -1);
-        fn_801F6238(p + 0x3C0, -1);
+        SpikeRecognizer_Delete(p + 0x730, -1);
+        ScreenspacePositionDetector_Delete(p + 0x3C0, -1);
         ExperimentBase_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);

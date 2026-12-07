@@ -140,7 +140,7 @@ void* fn_800B1EDC(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800B1F20
 // Deleting destructor: base dtor GameEntity_Delete (with del 0) on the object, then free if del > 0.
-u8* fn_800B1F20(u8* p, s32 del) {
+u8* Entity_GrowJuiceHeartVine_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);

@@ -28,7 +28,7 @@ typedef void* (*GetShotFn)(void* self);
 
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-u8*  fn_800DE5E4(u8* p, s32 del);                              // 0x800DE5E4
+u8*  SphereGraph_Delete(u8* p, s32 del);                              // 0x800DE5E4
 u8* CameraMode_Construct(u8* arg0, s32 arg1);                                // 0x800DEC78
 void  FollowCamera_SetState(void* p, int a);                              // 0x800E03F0
 void  CIAnimatedProp_PlayClip(u8* p, s32 clip);                             // 0x800E4E80
@@ -168,7 +168,7 @@ u8* CIPanner_Delete(u8* p, s32 del) {
         *(s32*)(p + 0x60) = 0;
         *(s32*)(p + 0x5c) = 0;
         *(s32*)(p + 0x58) = 0;
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;

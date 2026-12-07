@@ -167,7 +167,7 @@ void GestureTest_UpdateGame(u8* arg0, f32 dt) {
 // object's vector at +0x28 (flipped to face away from the direction), scaled by 300 * (+0x58) *
 // (+0x44) * speed (length of the vec3 at (+0x2C0)+0x770) * dt. Only runs when +0x55 is set.
 // Always returns 0.
-s32 fn_800E3304(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
+s32 CIDirectionGuide_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     if (CameraMode_Update(arg0, dt) == 0) {
         return 0;
     }

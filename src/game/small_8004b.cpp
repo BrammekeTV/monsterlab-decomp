@@ -25,7 +25,7 @@ void  ChoiceInit(u8* c);                                        // 0x8020F36C
 void* ChoiceDestroy(void* c, s32 del);                          // 0x8020F394
 void  fn_801B4308(u8* p, const char* text);                     // 0x801B4308
 u8*   fn_801B3308(void);                                        // 0x801B3308: returns the global list at lbl_805FB6A0
-u8*   fn_801F858C(u8* p, s32 del);                              // 0x801F858C
+u8*   MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F858C
 void  fn_8000B8D4(u8* p, s32 a2);                               // 0x8000B8D4
 void  fn_8000B8FC(u8* p, s32 a2);                               // 0x8000B8FC
 void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
@@ -156,7 +156,7 @@ u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)p = lbl_80358920;
         fn_801B3378(fn_801B3308(), p + 0x48);
-        fn_801F858C(p + 0x48, -1);
+        MultidirectionalSpikeRecognizer_Delete(p + 0x48, -1);
         ChargeCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }

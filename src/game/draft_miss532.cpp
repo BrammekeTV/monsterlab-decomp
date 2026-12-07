@@ -32,7 +32,7 @@ void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the lbl_804DD100
 extern "C" {
 
 // 0x801A7E4C
-s32 fn_801A7E4C(u8* arg0) {
+s32 UIGridHighlight_Destroy(u8* arg0) {
     u8* temp;
 
     temp = *(u8**)(arg0 + 0x190);

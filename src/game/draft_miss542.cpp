@@ -25,7 +25,7 @@ extern "C" {
 
 // Deleting destructor (no base dtor): frees the block when del > 0, returns p.
 // 0x801BC7E8
-u8* fn_801BC7E8(u8* p, s32 del) {
+u8* FSMActionNode_Delete(u8* p, s32 del) {
     if ((p != NULL) && (del > 0)) {
         operator_delete(p);
     }
@@ -34,7 +34,7 @@ u8* fn_801BC7E8(u8* p, s32 del) {
 
 // Deleting destructor (no base dtor): frees the block when del > 0, returns p.
 // 0x801BC828
-u8* fn_801BC828(u8* p, s32 del) {
+u8* FSMChoiceNode_Delete(u8* p, s32 del) {
     if ((p != NULL) && (del > 0)) {
         operator_delete(p);
     }

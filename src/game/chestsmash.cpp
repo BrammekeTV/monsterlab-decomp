@@ -83,9 +83,9 @@ u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216
 
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
-u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
+u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F94EC
 
 void  Challenge_PlayChatter2(void);
 
@@ -244,8 +244,8 @@ u8* ChestSmash_Delete(u8* p, s32 del) {
         fn_801B3378(fn_801B3308(), p + 0x160);
         lbl_805FB008 = NULL;
         __destroy_arr(p + 0x5EC, (void (*)(void*, s32))fn_800385A8, 0x28, 4);
-        fn_801F94EC(p + 0x160, -1);
-        fn_801F6238(p + 0xA4, -1);
+        DirectionalSpikeRecognizer_Delete(p + 0x160, -1);
+        ScreenspacePositionDetector_Delete(p + 0xA4, -1);
         Challenge_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);

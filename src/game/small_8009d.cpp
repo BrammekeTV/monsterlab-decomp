@@ -19,7 +19,7 @@ u8*   DistanceTrackRing_Construct(u8* p);                                       
 void  TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC (sets vtable at +0xC)
 u8*   TrackPieceGroups_Delete(u8* p, s32 del);                                // 0x800C210C (deleting dtor)
 void  TrackPieceGroups_Free(u8* p);                                         // 0x800C2388 (list cleanup)
-u8*   fn_801F94EC(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
+u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
 u32   fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
 void  ReactorLightSetLevelColour(u8* p, s32 b);                                  // 0x800988F0
 void* AstralRift_FindFollowCamera(u8* p);                                         // 0x8009A47C
@@ -50,7 +50,7 @@ extern "C" {
 
 // 0x800984FC
 // Deleting destructor: base dtor (GameEntity_Delete) on p, then frees p if del > 0.
-u8* fn_800984FC(u8* p, s32 del) {
+u8* Entity_ReactorLeakScrew_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -78,7 +78,7 @@ void* fn_80098568(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800985D8
 // Deleting destructor: base dtor (GameEntity_Delete) on p, then frees p if del > 0.
-u8* fn_800985D8(u8* p, s32 del) {
+u8* Entity_ReactorLeakBolt_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -96,11 +96,11 @@ f32 fn_80098700(u8* p) {
 }
 
 // 0x80098C30
-// Deleting destructor: on a non-null p, destroys the member at +0x268 (fn_801F94EC with -1),
+// Deleting destructor: on a non-null p, destroys the member at +0x268 (DirectionalSpikeRecognizer_Delete with -1),
 // then the base dtor (GameEntity_Delete), then frees p if del > 0.
-u8* fn_80098C30(u8* p, s32 del) {
+u8* Entity_ReactorLeakHammer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801F94EC(p + 0x268, -1);
+        DirectionalSpikeRecognizer_Delete(p + 0x268, -1);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
@@ -200,7 +200,7 @@ void* fn_8009B19C(void* obj, s32 a, void* params, s32 b) {
 
 // 0x8009B1D8
 // Deleting destructor: base dtor (LineTrackPiece_Delete) on p, then frees p if del > 0.
-u8* fn_8009B1D8(u8* p, s32 del) {
+u8* Entity_AstralTile_Delete(u8* p, s32 del) {
     if (p) {
         LineTrackPiece_Delete(p, 0);
         if (del > 0) operator_delete(p);

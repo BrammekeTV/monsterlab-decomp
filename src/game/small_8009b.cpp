@@ -181,7 +181,7 @@ void* fn_80098664(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800986A0
 // Base dtor (del 0) on a non-null object, then operator delete if del > 0. Returns the object.
-u8* fn_800986A0(u8* p, s32 del) {
+u8* Entity_ReactorLeakLight_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);

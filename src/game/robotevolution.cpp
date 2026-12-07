@@ -148,7 +148,7 @@ static const u32 kHashRobotCurtains = 0xEFA3FBB0u;  // "robot_evolution_curtinsA
 static const u32 kHashRobotGears    = 0xCFFA4661u;  // "robot_evolution_gearsA"
 
 extern "C" {
-u8*   fn_801F94EC(u8* p, s32 del);                                              // 0x801F94EC
+u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                              // 0x801F94EC
 
 u8*   fn_80216B94(u8* p, s32 del);                                              // 0x80216B94
 
@@ -296,7 +296,7 @@ u8* RobotEvolution_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
         RobotEvolution_Clear(arg0);
-        fn_801F94EC(arg0 + 0x35C, -1);
+        DirectionalSpikeRecognizer_Delete(arg0 + 0x35C, -1);
         fn_80216B94(arg0 + 0x2A8, -1);
         __destroy_arr(arg0 + 0x1F8, (void (*)(void*, s32))RobotEvolutionDoor_Delete, 0x14, 3);
         __destroy_arr(arg0 + 0x180, (void (*)(void*, s32))RobotEvolutionSmasher_Delete, 0x28, 3);

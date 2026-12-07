@@ -132,9 +132,9 @@ u8*   fn_801B3308(void);                                        // 0x801B3308
 
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
-u8*   fn_801F81E0(u8* p, s32 del);                              // 0x801F81E0
+u8*   AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F81E0
 
 void  Challenge_PlayChatter2(void);                                        // 0x80023160
 
@@ -1032,8 +1032,8 @@ u8* BugCatchHand_Delete(u8* p, s32 del) {
         *(s32*)(p + 0x48) = 0;
         fn_801B3378(fn_801B3308(), p + 0x4D8);
         fn_801B3378(fn_801B3308(), p + 0x54);
-        fn_801F6238(p + 0x4D8, -1);
-        fn_801F81E0(p + 0x54, -1);
+        ScreenspacePositionDetector_Delete(p + 0x4D8, -1);
+        AxialDirectionSpikeRecognizer_Delete(p + 0x54, -1);
         if (del > 0) operator_delete(p);
     }
     return p;

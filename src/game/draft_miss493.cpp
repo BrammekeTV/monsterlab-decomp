@@ -71,7 +71,7 @@ void AiCharacter_TakeDamage(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f3
 // 0x8009F5B0
 // Deleting destructor: resets the vtable at +0 to lbl_8035CF68, frees the buffers at +0x4 and +0x8,
 // clears +0xC, and frees the object when del > 0. Returns the object.
-void* fn_8009F5B0(u8* arg0, s32 del) {
+void* RingBuffer_Vector3_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x0) = lbl_8035CF68;
         u8* buf = *(u8**)(arg0 + 0x4);

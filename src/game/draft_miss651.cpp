@@ -37,7 +37,7 @@ u32   fn_80053ACC(u8* c, s32 mask);                           // 0x80053ACC
 void  fn_80053AE8(u8* a3, s32 a4);                            // 0x80053AE8
 u32   fn_80054A30(u8* c);                                     // 0x80054A30
 void  fn_8005678C(u8* a3);                                    // 0x8005678C
-u8*   fn_800567A4(u8* p, s32 del);                            // 0x800567A4
+u8*   CollisionPrimitive_LineSeg_Delete(u8* p, s32 del);                            // 0x800567A4
 void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
 void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
 BOOL  fn_80056834(u8* obj);                                   // 0x80056834
@@ -235,7 +235,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
                     CharacterFireSlotTriggers(arg1, 6, arg0);
                 }
             }
-            fn_800567A4(query, -1);
+            CollisionPrimitive_LineSeg_Delete(query, -1);
         }
         u8 h0[0x6C], h1[0x6C];
         RayHitInit(h0);

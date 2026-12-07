@@ -63,7 +63,7 @@ void fn_801B1988(u8* p) {
 
 // 0x801B2488
 // Deleting destructor: sets the vtable, then frees if del > 0.
-u8* fn_801B2488(u8* p, s32 del) {
+u8* CollisionPrimitive_OBBox_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)p = lbl_80383B60;
         if (del > 0) operator_delete(p);
@@ -73,7 +73,7 @@ u8* fn_801B2488(u8* p, s32 del) {
 
 // 0x801B24DC
 // Deleting destructor: sets the vtable, then frees if del > 0.
-u8* fn_801B24DC(u8* p, s32 del) {
+u8* CollisionPrimitive_AABBox_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)p = lbl_80383B60;
         if (del > 0) operator_delete(p);
@@ -83,7 +83,7 @@ u8* fn_801B24DC(u8* p, s32 del) {
 
 // 0x801B2530
 // Deleting destructor: sets the vtable, then frees if del > 0.
-u8* fn_801B2530(u8* p, s32 del) {
+u8* CollisionPrimitive_Hemisphere_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)p = lbl_80383B60;
         if (del > 0) operator_delete(p);
@@ -129,7 +129,7 @@ BOOL PtrListContains(u8* p, u32 key) {
 
 // 0x801B3454
 // Base destructor: frees if del > 0.
-u8* fn_801B3454(u8* p, s32 del) {
+u8* ControllerAction_Delete(u8* p, s32 del) {
     if (p) {
         if (del > 0) operator_delete(p);
     }
@@ -145,10 +145,10 @@ u8* fn_801B35C8(u8* p, s32 a4) {
 }
 
 // 0x801B3604
-// Deleting destructor: calls base dtor fn_801B3454 with 0, then frees if del > 0.
-u8* fn_801B3604(u8* p, s32 del) {
+// Deleting destructor: calls base dtor ControllerAction_Delete with 0, then frees if del > 0.
+u8* PositionDetector_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801B3454(p, 0);
+        ControllerAction_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -166,10 +166,10 @@ u8* fn_801B365C(u8* p, s32 a4) {
 }
 
 // 0x801B36A8
-// Deleting destructor: calls base dtor fn_801B3454 with 0, then frees if del > 0.
-u8* fn_801B36A8(u8* p, s32 del) {
+// Deleting destructor: calls base dtor ControllerAction_Delete with 0, then frees if del > 0.
+u8* MotionRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801B3454(p, 0);
+        ControllerAction_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

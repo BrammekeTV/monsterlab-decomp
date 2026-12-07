@@ -134,7 +134,7 @@ extern "C" void CharacterBase_AttackCollidePair(u8* a, u8* b) {
 // 0x800567A4
 // Same as RayQueryDestroy: clears the object with fn_801ACCA0 (mode 0), frees it when
 // del > 0, and returns it.
-extern "C" u8* fn_800567A4(u8* p, s32 del) {
+extern "C" u8* CollisionPrimitive_LineSeg_Delete(u8* p, s32 del) {
     if (p != 0) {
         fn_801ACCA0(p, 0);
         if (del > 0) operator_delete(p);

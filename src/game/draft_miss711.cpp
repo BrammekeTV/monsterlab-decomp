@@ -300,7 +300,7 @@ void fn_800C3668(u8* p) {
 // 0x800DEFB8
 // Timed blend of two vectors: while the timer in +0x5C runs, blends the stored vectors with
 // a cosine ease and renormalises the quaternion; afterwards copies the rest pose into a and b.
-s32 fn_800DEFB8(u8* p, f32* a, f32* b, f32 dt) {
+s32 CIFixed_DJ1_Update(u8* p, f32* a, f32* b, f32 dt) {
     if (lbl_805FB1A1 != 0) {
         f32 rem = *(f32*)(p + 0x5C) - dt;
         *(f32*)(p + 0x5C) = rem;

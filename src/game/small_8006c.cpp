@@ -46,7 +46,7 @@ void  fn_801C83AC(u8* mgr, u8* item);                        // 0x801C83AC (smal
 void  fn_801C849C(u8* mgr, u8* item);                        // 0x801C849C
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);        // 0x800690D4 (base ctor)
 s32   Prop_Reset(u8* p, s32 a1, s32 a2);                                    // 0x80069180
-void  fn_80069638(u8* p, s32 a1);                            // 0x80069638
+void  Entity_Prop_Activate(u8* p, s32 a1);                            // 0x80069638
 void  fn_801BB478(u8* p, s32 a1);                            // 0x801BB478
 void  Prop_Despawn(u8* p, s32 a1);                            // 0x800696C4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
@@ -270,7 +270,7 @@ void Hazard_StopEffect(u8* obj) {
 
 // 0x8006CE50
 // If obj+0xA4 points to a block whose first pointer is set, calls fn_801BB478(that, 1). Then clears
-// the float at +0x264 to lbl_805FD568 and the word at +0x268, and calls fn_80069638(obj, a1).
+// the float at +0x264 to lbl_805FD568 and the word at +0x268, and calls Entity_Prop_Activate(obj, a1).
 void fn_8006CE50(u8* obj, s32 a1) {
     u8* p = *(u8**)(obj + 0xa4);
     if (p != 0 && *(u8**)p != 0) {
@@ -278,7 +278,7 @@ void fn_8006CE50(u8* obj, s32 a1) {
     }
     *(f32*)(obj + 0x264) = lbl_805FD568;
     *(s32*)(obj + 0x268) = 0;
-    fn_80069638(obj, a1);
+    Entity_Prop_Activate(obj, a1);
 }
 
 // 0x8006CEC0
@@ -349,7 +349,7 @@ u8* fn_8006CFA4(u8* obj, s32 a, void* params, s32 b) {
 
 // 0x8006D004
 // Starts the effect-bearing entity and enables its scene-node update bit.
-s32 fn_8006D004(u8* obj, s32 a, s32 b) {
+s32 Entity_Challenge_Projector_Reset(u8* obj, s32 a, s32 b) {
     Prop_Reset(obj, a, b);
     *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x02000000;
     return 1;

@@ -28,7 +28,7 @@ extern "C" {
 // 0x8006D34C
 // Deleting destructor: sets vtable, calls the virtual slot at +0x40 of the vtable (this = arg0),
 // then base-dtor GameEntity_Delete on arg0, then frees if del > 0.
-u8* fn_8006D34C(u8* arg0, s32 arg1) {
+u8* Entity_Sensor_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_8035A3C8;
         ((void (*)(u8*))(*(void**)(lbl_8035A3C8 + 0x40)))(arg0);

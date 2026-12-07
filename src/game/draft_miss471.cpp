@@ -22,7 +22,7 @@ u8*   fn_801B3308(void);
 void  fn_801B3378(u8* p, u8* key);
 
 void* fn_801EF6E8(u8* obj, s32 a, s32 v);
-u8*   fn_801FAB3C(u8* p, s32 del);
+u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);
 void  fn_80234418(void* p);
 void  OSLockMutex(u8* p);
 void  OSUnlockMutex(u8* p);
@@ -75,8 +75,8 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         fn_801B3378(fn_801B3308(), p + 0x14C);
         *(u8**)lbl_805FB138 = NULL;
         __destroy_arr(p + 0x20C, (void (*)(void*, s32))fn_8010B184, 0xC, 4);
-        fn_801FAB3C(p + 0x14C, -1);
-        fn_801FAB3C(p + 0x8C, -1);
+        DrumMotionRecognizer_Delete(p + 0x14C, -1);
+        DrumMotionRecognizer_Delete(p + 0x8C, -1);
         ExperimentBase_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);
