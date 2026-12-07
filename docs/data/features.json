@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "01:45",
+   "text": "The last 7 small script routines with branches are decompiled (round 37)."
+  },
+  {
+   "date": "2026-12-07",
    "time": "01:44",
    "text": "56 routines of the stitching experiment (the bugs, tiles, reticle, aiming, score and camera) now have proper names."
   },
