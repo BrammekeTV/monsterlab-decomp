@@ -147,7 +147,7 @@ extern "C" void fn_801467F8(s32 a3) {
 }
 
 // 0x80146800
-extern "C" void fn_80146800(s32 a3) {
+extern "C" void DvdStream_SetErrorCallback(s32 a3) {
     *(s32*)lbl_805FB470 = a3;
 }
 

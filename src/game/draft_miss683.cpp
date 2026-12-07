@@ -23,8 +23,8 @@ u8* PathTrackRing_Delete(u8* p, s32 del);                 // small_800Cb.cpp
 u8* Stitching_Objects_Delete(u8* p, s32 del);                 // return value unused by callers here
 void Stitching_Objects_Clear(u8* p);
 void Stitching_Aim_Shutdown(u8* p);                         // small_800Cc.cpp
-u8* fn_800CD9B0(u8* p, s32 del);                 // return value unused by callers here
-void fn_800CDC44(u8* p);
+u8* Stitching_TileGrid_Delete(u8* p, s32 del);                 // return value unused by callers here
+void Stitching_TileGrid_Clear(u8* p);
 void* Stitching_FindCamera(void);                     // asm passes arg0 in r3; the defs take no arguments
 u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
 u32 fn_80143974(s32 seed, void* data, u32 len);  // camera_collision.cpp
@@ -79,7 +79,7 @@ u8* Stitching_Delete(u8* arg0, s32 arg1) {
         *(void**)(arg0 + 0x4) = lbl_8035F7B8;
         CameraSetFov(lbl_8047C640, lbl_805FE590);
         EventSendTo(gEventMgr, 0x9B50E644u, NULL, 0x9B51AA64u, 0, 0);
-        fn_800CDC44(arg0 + 0xA8);
+        Stitching_TileGrid_Clear(arg0 + 0xA8);
         Stitching_Aim_Shutdown(*(u8**)(arg0 + 0xA4));
         (*(s32 (**)(u8*))(*(u8**)(arg0 + 0x30F4) + 0x10))(arg0 + 0x3020);
         (*(s32 (**)(u8*))(*(u8**)(arg0 + 0x3008) + 0x10))(arg0 + 0x2FFC);
@@ -89,7 +89,7 @@ u8* Stitching_Delete(u8* arg0, s32 arg1) {
         PathTrackRing_Delete(arg0 + 0x3020, -1);
         TrackPieceGroups_Delete(arg0 + 0x2FFC, 0);           // arg0 is non-NULL here, so the asm always takes this call
         Stitching_Objects_Delete(arg0 + 0xF4, -1);
-        fn_800CD9B0(arg0 + 0xA8, -1);
+        Stitching_TileGrid_Delete(arg0 + 0xA8, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

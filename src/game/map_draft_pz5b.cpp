@@ -12,10 +12,10 @@ typedef void (*VFnObjS32)(u8* self, s32 a);
 typedef void (*TagFn)(u8* rec, u8* text);
 
 extern "C" {
-void  fn_801469FC(u8* file);                                     // 0x801469FC
-s32   fn_80146808(u8* file, const char* name, const char* mode); // 0x80146808
-s32   fn_80146930(u8* file, void* buf, s32 size);                // 0x80146930
-s32   fn_80146A58(u8* file);                                     // 0x80146A58
+void  FileStream_Close(u8* file);                                     // 0x801469FC
+s32   FileStream_Open(u8* file, const char* name, const char* mode); // 0x80146808
+s32   FileStream_Read(u8* file, void* buf, s32 size);                // 0x80146930
+s32   FileStream_GetSize(u8* file);                                     // 0x80146A58
 void  fn_8018430C(u8* a3, u8* a4);                               // 0x8018430C
 void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line); // 0x8018D428 (alloc)
 void  UIElement_InitBase(void* obj);                                    // 0x8019B2F4 (UI element base init)

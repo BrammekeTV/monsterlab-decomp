@@ -56,8 +56,8 @@ void* QuestFormatIconName(s8 arg0);                                          // 
 u8*  fn_801265F4(void);                                         // 0x801265F4
 void fn_80126808(void);                                         // 0x80126808
 void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
-s32 fn_80146A7C(u8* p, const char* path);                       // 0x80146A7C
-s32 fn_80146DD8(u8* p, s32 mode, s32 val);                      // 0x80146DD8
+s32 FileStream_NormalizePath(u8* p, const char* path);                       // 0x80146A7C
+s32 DvdStream_Seek(u8* p, s32 mode, s32 val);                      // 0x80146DD8
 
 void UIText_NextPage(void* el);                                      // 0x8019DB14
 u32 UIText_IsLastPageShown(void* el);                                      // 0x8019DC10
@@ -126,13 +126,13 @@ extern "C" {
 // 0x80146808
 // Opens a file (path, mode) through the stdio wrapper and stores the handle at +4 and its
 // size at +8; in the alternate mode (global == 1, mode lacks 'w') it uses the sub-reader at +0xC.
-s32 fn_80146808(u8* p, const char* path, const char* mode) {
+s32 FileStream_Open(u8* p, const char* path, const char* mode) {
     s32 kind = *(s32*)lbl_805F91E0;
     s32 size;
     *(s32*)(p + 0x0) = kind;
     *(void**)(p + 0x4) = NULL;
     if (kind == 1 && fn_80338BC0((char*)mode, lbl_805F91E8) == NULL) {
-        return fn_80146A7C(p + 0xC, path);
+        return FileStream_NormalizePath(p + 0xC, path);
     }
     void* fp = UTF8ToUCS2String(path, mode);
     *(void**)(p + 0x4) = fp;
@@ -143,7 +143,7 @@ s32 fn_80146808(u8* p, const char* path, const char* mode) {
         fn_80334458(fp, 0, 2);
         size = fn_80334290(*(void**)(p + 0x4));
     } else if (*(s32*)(p + 0x0) == 1) {
-        size = fn_80146DD8(p + 0xC, 2, 0);
+        size = DvdStream_Seek(p + 0xC, 2, 0);
     } else {
         size = 0;
     }
@@ -153,7 +153,7 @@ s32 fn_80146808(u8* p, const char* path, const char* mode) {
         fn_80334458(fp2, 0, 0);
         fn_80334290(*(void**)(p + 0x4));
     } else if (*(s32*)(p + 0x0) == 1) {
-        fn_80146DD8(p + 0xC, 0, 0);
+        DvdStream_Seek(p + 0xC, 0, 0);
     }
     return 1;
 }

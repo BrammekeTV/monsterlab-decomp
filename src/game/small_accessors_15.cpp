@@ -36,7 +36,7 @@ extern "C" void fn_800CA8F0(u8* a3) {
 }
 
 // 0x800CD9A4
-extern "C" void fn_800CD9A4(u8* a3) {
+extern "C" void Stitching_TileGrid_Init(u8* a3) {
     *(u32*)(a3 + 0x0) = 0;
 }
 
@@ -73,7 +73,7 @@ extern "C" void fn_800C2174(u8* a3, s32 a4, s32 a5) {
 
 // 0x800CDC9C
 // Appends a4 to the list at a3: the count is the first word, up to nine entries; a full list is left alone.
-extern "C" void fn_800CDC9C(u8* a3, s32 a4) {
+extern "C" void Stitching_TileGrid_Add(u8* a3, s32 a4) {
     s32 count = *(s32*)(a3 + 0x0);
     if (count >= 9) {
         return;

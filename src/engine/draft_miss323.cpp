@@ -8,7 +8,7 @@
 #include "system/sys.h"
 
 extern "C++" s32 gTextLanguage;   // 0x805F81B4 (defined in game_flow.cpp)
-extern "C" void fn_80142970(void);   // 0x80142970
+extern "C" void FrameCallbacks_RunAll(void);   // 0x80142970
 extern "C++" void fn_8015D530(void);   // 0x8015D530 (C++ linkage, small_8015.cpp)
 extern "C++" void fn_8015DDEC(void);   // 0x8015DDEC (C++ linkage, small_8015.cpp)
 
@@ -28,11 +28,11 @@ s32    VideoGetWidth(RendVideo* video);
 u8*    fn_80142500(void* p);                                   // 0x80142500
 f32    TimerReset(u8* timer);                                  // 0x80142744
 void   fn_80142ED0(u8* base, s32 size);                        // 0x80142ED0
-s32    fn_80146808(u8* file, const char* name, const char* mode);
-s32    fn_80146930(u8* file, void* buf, s32 size);
-void   fn_801469FC(u8* file);
+s32    FileStream_Open(u8* file, const char* name, const char* mode);
+s32    FileStream_Read(u8* file, void* buf, s32 size);
+void   FileStream_Close(u8* file);
 
-s32    fn_8014698C(u8* p, s32 a, s32 b);                       // 0x8014698C
+s32    FileStream_Seek(u8* p, s32 a, s32 b);                       // 0x8014698C
 BOOL   fn_80147554(s32 button);
 void   fn_80150148(void);
 void   fn_80150DEC(void);
@@ -285,8 +285,8 @@ void fn_80201F38(void) {
                         *(s32*)(s + 0x80) = *(s32*)(s + 0x34);
                     } else {
                         *(s32*)(s + 0x80) = *(s32*)(gAudio + 0x9C);
-                        fn_8014698C(gAudio + 0x3C, 0, 0);
-                        fn_8014698C(gAudio + 0x1E4, 0, 0);
+                        FileStream_Seek(gAudio + 0x3C, 0, 0);
+                        FileStream_Seek(gAudio + 0x1E4, 0, 0);
                     }
                     *(s32*)(s + 0x7C) = 0;
                     *(s32*)(s + 0x84) = 0;
@@ -374,8 +374,8 @@ void fn_80201F38(void) {
                 DVDClose(s);
                 DVDClose(s + 0x3C);
             } else {
-                fn_801469FC(gAudio + 0x3C);
-                fn_801469FC(gAudio + 0x1E4);
+                FileStream_Close(gAudio + 0x3C);
+                FileStream_Close(gAudio + 0x1E4);
             }
             *(s32*)(s + 0xB4) = 0;
             break;
@@ -703,7 +703,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     color[3] = 0;
                     GXSetCopyClear(color, 0xFFFFFF);
                     fn_8015D5A4();
-                    fn_80142970();
+                    FrameCallbacks_RunAll();
                     s32 done = 0;
                     // Present frames until the movie ends or is skipped.
                     do {
@@ -771,9 +771,9 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
         }
         if (retry != 0) {
             // The movie failed: check the file is readable (disc problem), else call the error callback.
-            if (fn_80146808(file, path, "rb") != 0) {
-                fn_80146930(file, readBuf, 1);
-                fn_801469FC(file);
+            if (FileStream_Open(file, path, "rb") != 0) {
+                FileStream_Read(file, readBuf, 1);
+                FileStream_Close(file);
             } else {
                 void* cb = *(void**)lbl_805FB470;
                 if (cb != NULL) ((void (*)(s32))cb)(0);

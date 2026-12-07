@@ -41,7 +41,7 @@ void fn_800DD85C(u8* arg0, s32 arg1) {
 
 // 0x800CD9B0
 // Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
-u8* fn_800CD9B0(u8* arg0, s32 arg1) {
+u8* Stitching_TileGrid_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL && arg1 > 0) {
         operator_delete(arg0);
     }

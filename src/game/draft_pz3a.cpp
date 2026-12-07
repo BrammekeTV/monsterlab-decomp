@@ -14,10 +14,10 @@ s32 LoadingScreenTick2(int unused, f32 dt);                             // 0x800
 void* MemAllocDefault(u32 size);                                        // 0x801D4650
 void TextureRelease(void* tex);                                         // 0x80184028
 void* TextureLoadShared(const char* name);                                    // 0x80109330
-s32 fn_80146808(u8* file, const char* name, const char* mode);          // 0x80146808
-s32 fn_80146930(u8* file, void* buf, s32 size);                         // 0x80146930
-void fn_801469FC(u8* file);                                             // 0x801469FC
-s32 fn_80146A58(u8* file);                                              // 0x80146A58
+s32 FileStream_Open(u8* file, const char* name, const char* mode);          // 0x80146808
+s32 FileStream_Read(u8* file, void* buf, s32 size);                         // 0x80146930
+void FileStream_Close(u8* file);                                             // 0x801469FC
+s32 FileStream_GetSize(u8* file);                                              // 0x80146A58
 void* fn_80150DD4(void);                                                // 0x80150DD4
 void fn_80151014(void);                                                 // 0x80151014
 void fn_80151244(void);                                                 // 0x80151244
@@ -166,22 +166,22 @@ s32 fn_801EE394(u8* arg0, const char* name) {
     s32 got;
     u8* buf;
 
-    if (fn_80146808(file, name, (const char*)lbl_805F96B8) == 0) {
+    if (FileStream_Open(file, name, (const char*)lbl_805F96B8) == 0) {
         return 0;
     }
-    *(s32*)(arg0 + 0x8) = fn_80146A58(file);
+    *(s32*)(arg0 + 0x8) = FileStream_GetSize(file);
     LoadingScreenTick2(0, lbl_80600070);
     LoadingScreenTick2(0, lbl_80600070);
     buf = (u8*)MemAllocDefault((u32)*(s32*)(arg0 + 0x8));
     *(u8**)(arg0 + 0x4) = buf;
     if (buf == NULL) {
-        fn_801469FC(file);
+        FileStream_Close(file);
         return 0;
     }
     LoadingScreenTick2(0, lbl_80600070);
-    got = fn_80146930(file, *(void**)(arg0 + 0x4), *(s32*)(arg0 + 0x8));
+    got = FileStream_Read(file, *(void**)(arg0 + 0x4), *(s32*)(arg0 + 0x8));
     LoadingScreenTick2(1, lbl_80600070);
-    fn_801469FC(file);
+    FileStream_Close(file);
     return *(s32*)(arg0 + 0x8) == got;
 }
 

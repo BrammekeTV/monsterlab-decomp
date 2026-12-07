@@ -20,9 +20,9 @@ extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
 
 void fn_80189988(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy);   // 0x80189988
 void fn_8017A618(void* p);                  // 0x8017A618
-void fn_80142E94(u8* stream, s32 v);        // 0x80142E94 (writes a u16 at the stream cursor)
-void fn_80142EA8(u8* stream, s32 v);        // 0x80142EA8 (writes a u32 at the stream cursor)
-void fn_80142EBC(u8* stream, f32 v);        // 0x80142EBC (writes an f32 at the stream cursor)
+void WriteCursor_PushU16(u8* stream, s32 v);        // 0x80142E94 (writes a u16 at the stream cursor)
+void WriteCursor_PushU32(u8* stream, s32 v);        // 0x80142EA8 (writes a u32 at the stream cursor)
+void WriteCursor_PushF32(u8* stream, f32 v);        // 0x80142EBC (writes an f32 at the stream cursor)
 
 extern u8* lbl_805FB608;       // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (args, heap))
 }
@@ -37,9 +37,9 @@ static inline u8  RdU8(u8** s)  { u8 v = **s; *s += 1; return v; }
 static inline u8  RdBool(u8** s) { return RdU32(s) != 0; }
 
 // Record stream writer (the original calls these through the table at 0x80375E08).
-static inline void WrU16(u8** s, u32 v) { fn_80142E94((u8*)s, (s32)v); }
-static inline void WrU32(u8** s, u32 v) { fn_80142EA8((u8*)s, (s32)v); }
-static inline void WrF32(u8** s, f32 v) { fn_80142EBC((u8*)s, v); }
+static inline void WrU16(u8** s, u32 v) { WriteCursor_PushU16((u8*)s, (s32)v); }
+static inline void WrU32(u8** s, u32 v) { WriteCursor_PushU32((u8*)s, (s32)v); }
+static inline void WrF32(u8** s, f32 v) { WriteCursor_PushF32((u8*)s, v); }
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
 static void GxBpWrite(u32 value) {

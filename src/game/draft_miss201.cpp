@@ -68,7 +68,7 @@ void* QuestFormatIconName(s8 arg0) {
 
 // Copies the path with backslashes turned into slashes, then resolves it.
 // 0x80146A7C
-s32 fn_80146A7C(u8* p, const char* path) {
+s32 FileStream_NormalizePath(u8* p, const char* path) {
     char buf[0x404];
     char* c;
 

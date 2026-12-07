@@ -9,8 +9,8 @@ void   BufferFree(void* p);                             // 0x801D4980
 void   operator_delete(void* p);                        // 0x801D426C
 void*  memset(void* p, int c, unsigned long n);
 void*  fn_801D40E0(s32 n);                              // 0x801D40E0
-void   fn_80142878(u8* cb);                             // 0x80142878
-void   fn_80142898(u8* cb);                             // 0x80142898
+void   FrameCallbacks_Add(u8* cb);                             // 0x80142878
+void   FrameCallbacks_Remove(u8* cb);                             // 0x80142898
 void   fn_801B327C(void);                               // 0x801B327C
 void   fn_801D7F18(u8* cam);                            // 0x801D7F18
 void   fn_801EB748(void* p);                            // 0x801EB748
@@ -98,12 +98,12 @@ void fn_801B313C(void) {
         *(void**)(list + 0x4) = MemAllocSmall(0x80);
     }
     lbl_805FB6A0 = list;
-    fn_80142878((u8*)fn_801B327C);
+    FrameCallbacks_Add((u8*)fn_801B327C);
 }
 
 // 0x801B31F0
 void fn_801B31F0(void) {
-    fn_80142898((u8*)fn_801B327C);
+    FrameCallbacks_Remove((u8*)fn_801B327C);
     u8* list = (u8*)lbl_805FB6A0;
     if (list != NULL) {
         FreeSlotList(list);

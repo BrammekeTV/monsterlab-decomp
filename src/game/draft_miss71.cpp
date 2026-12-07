@@ -31,7 +31,7 @@ void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C
 void  OwnedMonster_Reset(u8* p);                                        // 0x8020EDAC
 s32   fn_80333424(const char* s, void* file);                    // 0x80333424
 void  fclose(void* obj);                                    // 0x80333B60
-u8*   fn_80146C44(u8* p, u8* src, s32* count);                   // 0x80146C44
+u8*   DvdStream_GetWindow(u8* p, u8* src, s32* count);                   // 0x80146C44
 void  WPADSetConnectCallback(s32 chan, void (*cb)(s32, s32));    // SDK call, no game address
 
 extern u8*   lbl_805FB3C0;                                       // 0x805FB3C0 (table A)
@@ -82,7 +82,7 @@ void Matchup_FreeMonsterEntries(void) {
 
 // 0x80142878
 // Appends a callback pointer to the callback table (count in lbl_805FB458).
-void fn_80142878(u8* arg0) {
+void FrameCallbacks_Add(u8* arg0) {
     lbl_803F2830[lbl_805FB458] = arg0;
     lbl_805FB458 += 1;
 }
@@ -104,14 +104,14 @@ void* fn_8014328C(u8* p, s32 del) {
 
 // 0x80146E44
 // Copies count bytes from the stream at p+0x40 into dst; returns the bytes copied.
-s32 fn_80146E44(u8* p, u8* dst, s32 count) {
+s32 DvdStream_Read(u8* p, u8* dst, s32 count) {
     s32 total = 0;
     s32 n;
     u8* src;
 
     while (count != 0) {
         n = count;
-        src = fn_80146C44(p, *(u8**)(p + 0x40), &n);
+        src = DvdStream_GetWindow(p, *(u8**)(p + 0x40), &n);
         if (n == 0) {
             break;
         }
@@ -152,7 +152,7 @@ void fn_8014826C(void) {
     for (i = 0; i <= 3; i++) {
         WPADSetConnectCallback(i, fn_80147990);
     }
-    fn_80142878((u8*)(uintptr_t)&fn_80148228);
+    FrameCallbacks_Add((u8*)(uintptr_t)&fn_80148228);
     memset(lbl_80400240, 0, 0xDA0);
     lbl_805FB494 = lbl_80400240;
     lbl_805FB490 = lbl_80400240 + 0x6D0;

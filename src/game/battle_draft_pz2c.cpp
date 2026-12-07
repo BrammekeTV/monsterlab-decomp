@@ -26,9 +26,9 @@ extern const char lbl_80388EC8[];     // 0x80388EC8 (string copied into the obje
 extern "C" {
 
 // Callee prototypes (C linkage).
-s32  fn_80146808(u8* file, const char* name, const char* mode);  // 0x80146808
-s32  fn_80146930(u8* p, void* a, s32 c);                         // 0x80146930 (src/engine/small_8014c.cpp)
-void fn_801469FC(u8* p);                                         // 0x801469FC (src/engine/small_8014c.cpp)
+s32  FileStream_Open(u8* file, const char* name, const char* mode);  // 0x80146808
+s32  FileStream_Read(u8* p, void* a, s32 c);                         // 0x80146930 (src/engine/small_8014c.cpp)
+void FileStream_Close(u8* p);                                         // 0x801469FC (src/engine/small_8014c.cpp)
 void MIXSetFader(s32 handle, s32 code);                          // 0x80262384 (args from asm, return ignored)
 s32  fn_80266944(u8* path, s32* out);                            // 0x80266944 (return used as status)
 s32  NANDGetHomeDir(u8* buf);                                       // 0x80267B14

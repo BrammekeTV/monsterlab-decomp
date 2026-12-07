@@ -11,7 +11,7 @@ extern "C" void fn_800A53B8(u8*, u8*);
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 extern "C" void* VideoGetFrameBuffer(u8*, int);
 extern "C" void fn_8000B924(u8*, s32, s32);
-extern "C" void fn_80142898(u8*);
+extern "C" void FrameCallbacks_Remove(u8*);
 extern "C" void fn_80148228(void);
 
 extern f32 lbl_805FD5D8;
@@ -152,4 +152,4 @@ extern "C" void* fn_80150DD4(void) { return VideoGetFrameBuffer(gVideo, (lbl_805
 extern "C" void fn_8004947C(void) { fn_8000B924(lbl_803C4298, 16, 0x20CE505D); }
 
 // 0x80148308
-extern "C" void fn_80148308(void) { fn_80142898((u8*)fn_80148228); }
+extern "C" void fn_80148308(void) { FrameCallbacks_Remove((u8*)fn_80148228); }

@@ -63,7 +63,7 @@ void fn_800CAAC4(u8* p);                                                        
 s32 fn_800CAAE0(u8* ring, u8* item);                                                        // 0x800CAAE0
 void Stitching_Aim_Shutdown(u8* p);                                                                    // 0x800CCA88
 s32 fn_800CD59C(u8* p);                                                                     // 0x800CD59C
-void fn_800CDC44(s32* p);                                                                   // 0x800CDC44
+void Stitching_TileGrid_Clear(s32* p);                                                                   // 0x800CDC44
 void* Stitching_FindCamera(void);                                                                    // 0x800CF71C
 void Stitching_SetupZone(u8* p);                                                                    // 0x800CF7E8
 void fn_800CFDCC(u8* p, f32 x);                                                             // 0x800CFDCC
@@ -491,7 +491,7 @@ void Stitching_ResetGame(u8* p) {
     f32 axis[3];
 
     EventSendTo(gEventMgr, kHashStaplingGunA, NULL, 0x9B51AA64u, 0, 0);
-    fn_800CDC44((s32*)(p + 0xA8));
+    Stitching_TileGrid_Clear((s32*)(p + 0xA8));
     Stitching_Aim_Shutdown(*(u8**)(p + 0xA4));
     (*(VFn0*)(*(u8**)(p + 0x30F4) + 0x10))(p + 0x3020);
     (*(VFn0*)(*(u8**)(p + 0x3008) + 0x10))(p + 0x2FFC);

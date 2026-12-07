@@ -12,9 +12,9 @@ extern "C" {
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
 s32   fn_803334E8(void* a, s32 flag);                            // 0x803334E8
-s32   fn_80146E44(u8* p, u8* dst, s32 count);                                        // 0x80146E44
-void  fn_80146D98(u8* p);                                        // 0x80146D98
-s32   fn_80146DD8(u8* p, s32 mode, s32 val);                     // 0x80146DD8
+s32   DvdStream_Read(u8* p, u8* dst, s32 count);                                        // 0x80146E44
+void  DvdStream_Close(u8* p);                                        // 0x80146D98
+s32   DvdStream_Seek(u8* p, s32 mode, s32 val);                     // 0x80146DD8
 void  fn_80334458(void* obj, s32 x, s32 y);                      // 0x80334458
 s32   fn_80334290(void* obj);                                    // 0x80334290
 void  fclose(void* obj);                                    // 0x80333B60
@@ -71,44 +71,44 @@ void LogAutoDelete(BOOL a0) {
 
 // 0x80146930
 // Dispatches to the attached child when present; otherwise, for state 1, runs the inline sub-object.
-s32 fn_80146930(u8* p, void* a, s32 c) {
+s32 FileStream_Read(u8* p, void* a, s32 c) {
     s32 r = 0;
     if (*(void**)(p + 0x4) != 0) {
         r = fn_803334E8(a, 1);
     } else if (*(s32*)(p + 0x0) == 1) {
-        r = fn_80146E44(p + 0xc, (u8*)a, c);
+        r = DvdStream_Read(p + 0xc, (u8*)a, c);
     }
     return r;
 }
 
 // 0x8014698C
 // Forwards the (a, b) pair to the attached child when present; otherwise, for state 1, updates the inline
-// sub-object via fn_80146DD8 (mode a, value b). Returns 0 when neither applies.
-s32 fn_8014698C(u8* p, s32 a, s32 b) {
+// sub-object via DvdStream_Seek (mode a, value b). Returns 0 when neither applies.
+s32 FileStream_Seek(u8* p, s32 a, s32 b) {
     if (*(void**)(p + 0x4) != 0) {
         fn_80334458(*(void**)(p + 0x4), b, a);
         return fn_80334290(*(void**)(p + 0x4));
     }
     if (*(s32*)(p + 0x0) == 1) {
-        return fn_80146DD8(p + 0xc, a, b);
+        return DvdStream_Seek(p + 0xc, a, b);
     }
     return 0;
 }
 
 // 0x801469FC
 // Releases the attached child (if any) and clears its pointer; otherwise, for state 1, runs the inline teardown.
-void fn_801469FC(u8* p) {
+void FileStream_Close(u8* p) {
     if (*(void**)(p + 0x4) != 0) {
         fclose(*(void**)(p + 0x4));
         *(void**)(p + 0x4) = 0;
     } else if (*(s32*)(p + 0x0) == 1) {
-        fn_80146D98(p + 0xc);
+        DvdStream_Close(p + 0xc);
     }
 }
 
 // 0x80146D98
 // Teardown of the inline sub-object: notifies DVDClose and clears the shared pointer lbl_805FB478 if it names p.
-void fn_80146D98(u8* p) {
+void DvdStream_Close(u8* p) {
     DVDClose(p);
     if (lbl_805FB478 == p) {
         lbl_805FB478 = 0;
@@ -118,7 +118,7 @@ void fn_80146D98(u8* p) {
 // 0x80146DD8
 // Updates the 32-bit value at +0x40 (mode 0 sets, 1 adds, 2 sets to the value at +0x3C plus val);
 // clears the status word at +0x50 and returns the value. Other modes flag -1 at +0x4C and return -1.
-s32 fn_80146DD8(u8* p, s32 mode, s32 val) {
+s32 DvdStream_Seek(u8* p, s32 mode, s32 val) {
     if (mode == 0) {
         *(s32*)(p + 0x40) = val;
     } else if (mode == 1) {

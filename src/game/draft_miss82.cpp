@@ -19,7 +19,7 @@ char*  fn_801D8ADC(char* s);                                          // 0x801D8
 u8*    fn_8016A08C(const char* name);                                 // 0x8016A08C
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);             // 0x801E5F48
 void*  IdPoolNext(void* pool);                                        // 0x801E6EB0
-u32    fn_80146B28(u8* p, u8* buf, u32 size, u32 offset);             // 0x80146B28
+u32    DvdStream_ReadBlocking(u8* p, u8* buf, u32 size, u32 offset);             // 0x80146B28
 void   operator_delete(void* p);                                      // 0x801D426C
 s32    fn_801478C8(u8* table, s32 idx);                               // 0x801478C8
 void   fn_8014792C(u8* table, s32 idx, s32 val);                      // 0x8014792C
@@ -240,9 +240,9 @@ u8* fn_801094F4(char* arg0, s32 arg1) {
 
 // 0x80146C44
 // Cached file read window: returns a pointer into the buffer lbl_803F8240 for file offset arg1 (clamping
-// *arg2 to what is cached), refilling a window of up to 0x8000 bytes via fn_80146B28 when the offset is
+// *arg2 to what is cached), refilling a window of up to 0x8000 bytes via DvdStream_ReadBlocking when the offset is
 // outside the cached range. Returns NULL (and sets *arg2 = 0) at/after the end or on a short read.
-u8* fn_80146C44(u8* arg0, u32 arg1, s32* arg2) {
+u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
     if (*arg2 == 0) {
         return NULL;
     }
@@ -274,7 +274,7 @@ u8* fn_80146C44(u8* arg0, u32 arg1, s32* arg2) {
     }
     u32 aligned = arg1 & 0xFFFFFFFCu;
     *(u32*)(arg0 + 0x48) = aligned;
-    u32 got = fn_80146B28(arg0, lbl_803F8240, *(u32*)(arg0 + 0x44), aligned);
+    u32 got = DvdStream_ReadBlocking(arg0, lbl_803F8240, *(u32*)(arg0 + 0x44), aligned);
     u32 want = *(u32*)(arg0 + 0x44);
     if (got != want) {
         *arg2 = 0;

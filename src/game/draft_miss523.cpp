@@ -83,7 +83,7 @@ u8* BuzzsawTrack_Delete(u8* arg0, s32 arg1) {
 // 0x800CDC44
 // Walks the count-prefixed pointer list at arg0: resets each object's floats at +0x264..+0x26C
 // and clears its list slot, then sets the count to 0.
-void fn_800CDC44(s32* arg0) {
+void Stitching_TileGrid_Clear(s32* arg0) {
     s32 i;
 
     for (i = 0; i < *arg0; i++) {

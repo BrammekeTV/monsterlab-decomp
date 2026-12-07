@@ -12,10 +12,10 @@ extern "C++" u8* sWorldParams;   // 0x805FB944 (defined in world_alloc.cpp)
 
 extern "C" {
 void   BufferFree(void* p);
-s32    fn_80146808(u8* file, const char* name, const char* mode);
-s32    fn_80146930(u8* file, void* buf, s32 size);
-void   fn_801469FC(u8* file);
-s32    fn_80146A58(u8* file);
+s32    FileStream_Open(u8* file, const char* name, const char* mode);
+s32    FileStream_Read(u8* file, void* buf, s32 size);
+void   FileStream_Close(u8* file);
+s32    FileStream_GetSize(u8* file);
 u8*    fn_801483BC(s32 idx);
 s32    MusicLoadAsync(u8* audio, const char* name, s32 flag);    // 0x80203664
 void   fn_80203340(u8* data, u8* voice, s32 flag);           // 0x80203340
@@ -198,8 +198,8 @@ s32 fn_801FD2D4(u8* audio, const char* name, s32 flag) {
     buf[room - 1] = 0;
     strcat(buf, lbl_805F98E4);
     u8* v = (flag != 0) ? audio + 0x20 : audio + 0x1C8;
-    fn_80146808(v + 0x1C, buf, lbl_805F98EC);
-    s32 size = fn_80146A58(v + 0x1C);
+    FileStream_Open(v + 0x1C, buf, lbl_805F98EC);
+    s32 size = FileStream_GetSize(v + 0x1C);
     *(s32*)(v + 0x7C) = size;
     if (size == 0) return -1;
     lbl_805FBB90 = size + 0x20;
@@ -208,8 +208,8 @@ s32 fn_801FD2D4(u8* audio, const char* name, s32 flag) {
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);
     lbl_805FBB80[flag] = (u8*)(((uintptr_t)lbl_805FBB88[flag] + 0x1F) & ~(uintptr_t)0x1F);
-    s32 got = fn_80146930(v + 0x1C, lbl_805FBB80[flag], size);
-    fn_801469FC(v + 0x1C);
+    s32 got = FileStream_Read(v + 0x1C, lbl_805FBB80[flag], size);
+    FileStream_Close(v + 0x1C);
     return (got != size) ? -1 : 0;
 }
 

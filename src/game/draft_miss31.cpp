@@ -25,7 +25,7 @@ void  GetFriendStatusString(s32 a, s32 b);                                 // 0x
 void  fn_8013A654(s32 a);                                        // 0x8013A654 (callback)
 void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (callback)
 
-void  fn_8014210C(void);                                         // 0x8014210C
+void  NetError_PollAndAlert(void);                                         // 0x8014210C
 BOOL  fn_80142358(void);                                         // 0x80142358
 void  fn_8018DEF4(void* sets);                                   // 0x8018DEF4
 BOOL  ScreenSet_HasScreen(void* set, void* w);                           // 0x80198C34
@@ -322,7 +322,7 @@ void LoginPoller(void) {
     if (fn_80142358() == 0) return;
     s32 ready = 0;
     if (lbl_805FB380 != 0) {
-        fn_8014210C();
+        NetError_PollAndAlert();
         ready = 1;
     } else if (lbl_805FB384 != 0 || lbl_805FBB64 == 0) {
         ready = 1;

@@ -6,8 +6,8 @@ extern "C" {
 
 void  OSCreateAlarm(u8* alarm);                       // 0x802340C4
 void  fn_80234840(u8* alarm, u8* obj);                // 0x80234840
-void  fn_80142878(u8* cb);                            // 0x80142878 (register per-frame callback)
-void  fn_80142898(u8* cb);                            // 0x80142898 (unregister per-frame callback)
+void  FrameCallbacks_Add(u8* cb);                            // 0x80142878 (register per-frame callback)
+void  FrameCallbacks_Remove(u8* cb);                            // 0x80142898 (unregister per-frame callback)
 void* fn_801D40E0(s32 n);                             // 0x801D40E0
 
 extern u8 gWorldState[];       // 0x803E6D00
@@ -170,13 +170,13 @@ void RumbleInit(void) {
         }
         *(u8**)(lbl_804133D8 + i * 4) = p;
     }
-    fn_80142878((u8*)(uintptr_t)&RumbleUpdate);
+    FrameCallbacks_Add((u8*)(uintptr_t)&RumbleUpdate);
 }
 
 // 0x801B28C4
 // Unregisters the per-frame callback and stops/deletes the four rumble channel objects.
 void RumbleShutdown(void) {
-    fn_80142898((u8*)(uintptr_t)&RumbleUpdate);
+    FrameCallbacks_Remove((u8*)(uintptr_t)&RumbleUpdate);
     for (s32 i = 0; i < 4; i++) {
         u8* ch = *(u8**)(lbl_804133D8 + i * 4);
         if (ch == NULL) continue;

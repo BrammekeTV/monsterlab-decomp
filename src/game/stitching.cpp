@@ -42,11 +42,11 @@ s32 RaySceneTest(void* ray);                                     // 0x80070458 (
 
 void Stitching_Tile_Setup(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
 
-void fn_800CDC9C(u8* list, u8* obj);                             // 0x800CDC9C (appends obj to the 9-entry list: count at +0, entries from +4)
+void Stitching_TileGrid_Add(u8* list, u8* obj);                             // 0x800CDC9C (appends obj to the 9-entry list: count at +0, entries from +4)
 
 void Stitching_Objects_Init(u8* a, u8* b);                                  // 0x800C75E8
 
-void fn_800CD9F0(u8* a, f32* b);                                 // 0x800CD9F0
+void Stitching_TileGrid_Layout(u8* a, f32* b);                                 // 0x800CD9F0
 
 extern u8 gWorldState[];     // 0x803E6D00
 
@@ -104,7 +104,7 @@ void  fn_800C831C(u8* p);
 
 void  Stitching_Aim_Update(u8* p, f32 v);
 
-void  fn_800CDCC4(u8* p, u8* a, u8* b);
+void  Stitching_TileGrid_Update(u8* p, u8* a, u8* b);
 
 BOOL  ZoneIsLoaded(void* world, s32 zone);                                      // 0x8012F408
 
@@ -1501,7 +1501,7 @@ void Stitching_SetupZone(u8* p) {
                 break;
             case 0x7E1D3A03u:
                 *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-                fn_800CDC9C(p + 0xA8, obj);
+                Stitching_TileGrid_Add(p + 0xA8, obj);
                 break;
             default:
                 break;
@@ -1512,7 +1512,7 @@ void Stitching_SetupZone(u8* p) {
     Stitching_Objects_Init(p + 0xF4, p + 0x3020);
     (*(VFnSelf*)(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
     (*(VFnGetVec*)(*(u8**)(p + 0x30F4) + 0x24))(vec, p + 0x3020);
-    fn_800CD9F0(p + 0xA8, vec);
+    Stitching_TileGrid_Layout(p + 0xA8, vec);
     Stitching_Aim_Init(*(u8**)(p + 0xA4), p + 0xF4);
 }
 
@@ -1528,7 +1528,7 @@ void Stitching_UpdateObjects(u8* p, f32 a, f32 b) {
     (*(void (**)(u8*))(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
     (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x24))((u8*)&sp14, p + 0x3020);
     (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x28))((u8*)&sp8, p + 0x3020);
-    fn_800CDCC4(p + 0xA8, (u8*)&sp14, (u8*)&sp8);
+    Stitching_TileGrid_Update(p + 0xA8, (u8*)&sp14, (u8*)&sp8);
     Stitching_Objects_UpdateBugs(p + 0xF4, a);
     Stitching_Aim_Update(*(u8**)(p + 0xA4), a);
 }

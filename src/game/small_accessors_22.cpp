@@ -148,7 +148,7 @@ extern "C" u8* fn_801B70F8(u8* a3, s32 a4) {
 
 // 0x80146A58
 // Returns the word at +0x48 when the word at +0x0 is 1, else the word at +0x8.
-extern "C" s32 fn_80146A58(u8* a3) {
+extern "C" s32 FileStream_GetSize(u8* a3) {
     if (*(s32*)(a3 + 0x0) == 1) {
         return *(s32*)(a3 + 0x48);
     }

@@ -39,7 +39,7 @@ void*  fn_800C73D0(u8* p);                             // 0x800C73D0 (returns a 
 f32    Stitching_Slot_DistanceSqTo(u8* obj, f32* pos);                 // 0x800C7408
 void   Stitching_Objects_Construct(u8* p);                             // 0x800C749C
 u8*    Stitching_TileGroups_Construct(u8* p);                             // 0x800CD43C
-void   fn_800CD9A4(u8* p);                             // 0x800CD9A4
+void   Stitching_TileGrid_Init(u8* p);                             // 0x800CD9A4
 void   Stitching_SetupZone(u8* p);                             // 0x800CF7E8
 
 void   fn_801455E0(f32* out, u8* quat);                // 0x801455E0
@@ -421,7 +421,7 @@ u8* fn_800CE480(u8* arg0) {
     *(f32*)(arg0 + 0x98) = 0.0f;
     *(f32*)(arg0 + 0x9C) = 0.0f;
     *(f32*)(arg0 + 0xA0) = 0.0f;
-    fn_800CD9A4(arg0 + 0xA8);
+    Stitching_TileGrid_Init(arg0 + 0xA8);
     Stitching_Objects_Construct(arg0 + 0xF4);
     Stitching_TileGroups_Construct(arg0 + 0x2FFC);
     PathTrackRing_Construct(arg0 + 0x3020);

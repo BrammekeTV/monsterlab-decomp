@@ -12,10 +12,10 @@ void* fn_801EB94C(void* p);                                         // 0x801EB94
 u32   RandomU32(void);                                              // 0x80143460
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 color);  // 0x801C4B90
-s32   fn_80146808(u8* file, const char* name, const char* mode);   // 0x80146808
-s32   fn_80146930(u8* file, void* buf, s32 size);                  // 0x80146930
-void  fn_801469FC(u8* file);                                       // 0x801469FC
-s32   fn_80146A58(u8* file);                                       // 0x80146A58
+s32   FileStream_Open(u8* file, const char* name, const char* mode);   // 0x80146808
+s32   FileStream_Read(u8* file, void* buf, s32 size);                  // 0x80146930
+void  FileStream_Close(u8* file);                                       // 0x801469FC
+s32   FileStream_GetSize(u8* file);                                       // 0x80146A58
 void* MemAllocDefault(u32 size);                                   // 0x801D4650
 void  fn_801C5E30(char* text);                                     // 0x801C5E30
 char* fn_801C5F9C(char* line, u8* entry);                          // 0x801C5F9C
@@ -239,11 +239,11 @@ void fn_801C4F30(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32 scale) {
 // lbl_805FB704 (0x10 bytes per line); returns 0 if the file cannot be opened.
 s32 fn_801C63E4(const char* path) {
     u8 file[0x60];
-    if (fn_80146808(file, path, "rt") == 0) return 0;
+    if (FileStream_Open(file, path, "rt") == 0) return 0;
 
-    lbl_805FB700 = MemAllocDefault(fn_80146A58(file) + 1);
+    lbl_805FB700 = MemAllocDefault(FileStream_GetSize(file) + 1);
     s32 off = 0;
-    s32 got = fn_80146930(file, lbl_805FB700, fn_80146A58(file));
+    s32 got = FileStream_Read(file, lbl_805FB700, FileStream_GetSize(file));
     ((char*)lbl_805FB700)[got] = 0;
     fn_801C5E30((char*)lbl_805FB700);
     lbl_805FB704 = MemAllocDefault((u32)(lbl_805FB708 * 0x10));
@@ -257,7 +257,7 @@ s32 fn_801C63E4(const char* path) {
         if (p == NULL) p = next + strlen(next);
         if (*p != 0) p++;
     }
-    fn_801469FC(file);
+    FileStream_Close(file);
     return 1;
 }
 

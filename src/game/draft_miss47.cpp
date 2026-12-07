@@ -471,7 +471,7 @@ void fn_8013E0EC(void) {
 // 0x8014210C
 // Online-session poll: ticks the connection through the object's virtual status call (vtable
 // +0x58) and, on an error state, shows the alert box that matches the error code.
-void fn_8014210C(void) {
+void NetError_PollAndAlert(void) {
     if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
         if (StatusFlags_Test(2) != 0) return;
         if (fn_801F57E0(lbl_805FB918) == 0) {

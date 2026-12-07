@@ -119,7 +119,7 @@ extern "C" void fn_801F5794(s32 a3) {
 extern "C" void fn_801F57A4(s32 a3) { lbl_805FB97C = a3; }
 
 // 0x80146B18
-extern "C" void fn_80146B18(s32 a3) {
+extern "C" void DvdStream_ReadCallback(s32 a3) {
     *(s32*)lbl_805FB480 = a3;
     *(s32*)lbl_805FB47C = 0;
 }
