@@ -17,7 +17,7 @@ void   fn_801698C0(u8* a, u8* b);                // 0x801698C0
 void   fn_8016A2B8(u8* p);                       // 0x8016A2B8
 void   fn_801731C8(void* p);                     // 0x801731C8
 s32    fn_80174C2C(u8* p);                       // 0x80174C2C
-void   fn_80184268(void* p);                     // 0x80184268
+void   SgMem_Free4(void* p);                     // 0x80184268
 void   fn_80185C94(void* p);                     // 0x80185C94
 void   TextureRelease(void* tex);                // 0x80184028
 void   fn_801732B0(u8* p);                       // 0x801732B0
@@ -399,7 +399,7 @@ void fn_801732B0(u8* arg0) {
             q += 8;
         }
         if (*(void**)(arg0 + 0x68) != NULL) {
-            fn_80184268(*(void**)(arg0 + 0x68));
+            SgMem_Free4(*(void**)(arg0 + 0x68));
         }
         if (*(void**)(arg0 + 0x64) != NULL) {
             fn_80185C94(*(void**)(arg0 + 0x64));

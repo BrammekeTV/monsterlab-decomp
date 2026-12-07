@@ -45,7 +45,7 @@ extern "C" {
 
 // 0x800B4874
 // Sends mode 2 to the four objects held at +0xA38, +0xA3C, +0xA40 and +0xA44.
-void fn_800B4874(u8* p) {
+void ArmWrestle_OnGameplayExit(u8* p) {
     SetObjMode2(*(u8**)(p + 0xA38));
     SetObjMode2(*(u8**)(p + 0xA3C));
     SetObjMode2(*(u8**)(p + 0xA40));

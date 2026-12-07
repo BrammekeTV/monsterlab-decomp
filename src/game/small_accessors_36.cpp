@@ -38,13 +38,13 @@ extern "C" void Entity_CompositeCharacterEnemy_Reset(u8* a3, s32 a4, s32 a5) {
 }
 
 // 0x80076388
-extern "C" void fn_80076388(u8* a3) { SpiritDrumsMidi_Start(*(u8**)(a3 + 0x6CC)); }
+extern "C" void SpiritDrums_OnGameplayEnter(u8* a3) { SpiritDrumsMidi_Start(*(u8**)(a3 + 0x6CC)); }
 
 // 0x80077210
 extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
 
 // 0x80090038
-extern "C" void fn_80090038(u8* a3) { RobotEvolution_SetRoundState(a3, 0); }
+extern "C" void RobotEvolution_OnGameplayEnter(u8* a3) { RobotEvolution_SetRoundState(a3, 0); }
 
 // Clears a field and a byte of the second object of the table at gScriptCtx, returning that object.
 // 0x8009EC0C

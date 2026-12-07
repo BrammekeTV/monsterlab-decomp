@@ -329,7 +329,7 @@ converted.
 
 ### Action records
 
-A record is a program for the interpreter `fn_801E1BD4` (0x801E1BD4), which `TriggerDoAction`
+A record is a program for the interpreter `ScriptHook_Run` (0x801E1BD4), which `TriggerDoAction`
 starts for an action word of type 2 (`0x17FC0002`: type 2, zone 0x1FF, record 2). It is a run of
 32-bit words. An instruction is one word and its operands:
 

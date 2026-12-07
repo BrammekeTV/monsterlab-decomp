@@ -173,7 +173,7 @@ void Entity_Challenge_Projector_Update(u8* arg0, f32 dt) {
 // 0x80095160
 // Sends the "done" event to the object at +0x90, then to every object in the list at +0x9C
 // (count at +0x1B4) and to the one at +0x94. Each target is updated under a scoped lock.
-void fn_80095160(u8* arg0) {
+void ReactorLeak_OnGameplayEnter(u8* arg0) {
     u8* a = *(u8**)(arg0 + 0x90);
     if (a != NULL) {
         ScopedLock lock;

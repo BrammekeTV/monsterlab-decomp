@@ -79,7 +79,7 @@ s32 fn_800B66F0(u8* p, s32 mode);                                           // 0
 // 0x8009A7C4
 // Sets up the spawn/locator state: three effect spawns at the locators, the picked
 // timing values, and a locked call on the character found by id.
-void fn_8009A7C4(u8* arg0) {
+void AstralRift_OnIntroExit(u8* arg0) {
     (*(VFnVoidArg*)(*(u8**)(arg0 + 0x170) + 0xC))(arg0 + 0x9C, arg0 + 0x180);
     (*(VFnVoid*)(*(u8**)(arg0 + 0x170) + 0x18))(arg0 + 0x9C);
     (*(VFnVoid*)(*(u8**)(arg0 + 0x170) + 0x18))(arg0 + 0x9C);

@@ -68,7 +68,7 @@ Debugging aids: `--peek ADDR[:WORDS]` (up to 16) prints memory at the stop (unpa
 and stops at the first damaged block header, naming the block in front of it (then `--watch` on
 that header's address finds the writer);
 `PORT_SCRIPT_TRACE=1` in the environment logs every call the script engine makes to a registered
-script function, by name; `PORT_HOOK_TRACE=1` logs every call the hook-script interpreter (`fn_801E1BD4`, the quest, conversation and map scripts of
+script function, by name; `PORT_HOOK_TRACE=1` logs every call the hook-script interpreter (`ScriptHook_Run`, the quest, conversation and map scripts of
 the levels) makes, with its arguments and the result, and every integer compare and result-register jump with its two operands
 (`GetGameProgressMarker() = 800`, then `op 6 (800, 600)`: what a script tested and which way it went); `PORT_HOOK_DUMP=start-end`
 (hex addresses of a script program, taken from the pcs of that trace) lists the program's words from the start as instructions

@@ -120,7 +120,7 @@ void RobotEvolutionExperiment_SmasherRaising(u8* obj) {
 
 // 0x8009584C
 // Calls ReactorHeart_SetTargetLeak and ReactorHeart_SetMagnetLight on the pointer at +0x90 (second arg 0).
-void fn_8009584C(u8* p) {
+void ReactorLeak_OnGameplayExit(u8* p) {
     ReactorHeart_SetTargetLeak(*(u8**)(p + 0x90), 0);
     ReactorHeart_SetMagnetLight(*(u8**)(p + 0x90), 0);
 }

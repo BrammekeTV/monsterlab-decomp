@@ -24,7 +24,7 @@ void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
 
 s32    Entity_GetZoneResourceIndex(u8* p);                                       // 0x801B5A60
 s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
-ScriptValue fn_801E1BD4(u8* a, u8* b, u32* code);               // 0x801E1BD4
+ScriptValue ScriptHook_Run(u8* a, u8* b, u32* code);               // 0x801E1BD4
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070 (heap free)
@@ -435,7 +435,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2) {
                 }
             }
             if (tbl != NULL && idx < *(u32*)tbl) {
-                result = fn_801E1BD4(obj, (u8*)a2, *(u32**)(*(u8**)(tbl + 0x4) + idx * 4));
+                result = ScriptHook_Run(obj, (u8*)a2, *(u32**)(*(u8**)(tbl + 0x4) + idx * 4));
             }
         }
     } else if (kind == 4) {

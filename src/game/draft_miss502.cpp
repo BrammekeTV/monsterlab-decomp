@@ -32,7 +32,7 @@ void ExperimentBase_Update(u8* arg0, f32 farg0) {
 // 0x800A5D2C
 // Sets the two flag bytes at +0x264/+0x265, lets the vtable slot 0xC return a sub-object and flags
 // bit 2 on it, flags bit 2 on the object at +4, sets +0x266 and flags 0x600000 in +0x15C.
-void fn_800A5D2C(u8* arg0) {
+void BuzzsawQuicksand_Activate(u8* arg0) {
     *(u8*)(arg0 + 0x264) = 1;
     *(u8*)(arg0 + 0x265) = 1;
     if ((*(PtrFn1*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {

@@ -1,0 +1,73 @@
+# naming_59: names from reading the code/asm (old new  # evidence)
+LabBooks_8011D728 Lab_GetNextRankScore  # score threshold (f32 +8) of the rank after the save's current rank (save+0x128) in the rank table at db+0x63C8, 0 for the last of 50
+LabBooks_8011D79C Lab_GetRankName  # text of the current rank: name hash at +4 of its rank table entry (db+0x63C8)
+LabBooks_8011D930 Lab_GetRankPowerLimit  # s16 +0xC of the current rank entry: the part power limit (monster.cpp RankLimit reads the same field)
+LabBooks_8011D894 Lab_GetRankPowerLimitScaled  # the same power limit times the float at +0x194 of the db+0x99D0 block
+RunScriptHook ScriptHook_Run  # hook script interpreter: runs the word-coded program (opcode bits 0-7, length bits 8-15) with a value stack; calls ScriptHook_ResolveArgs
+fn_801E2400 ScriptFunc_CallSig8B  # tail call gScriptFuncs[idx].fn(args); the interpreter uses it for signature type 0x8B
+fn_801E2724 ScriptFunc_CallSig4A  # tail call gScriptFuncs[idx].fn(a, args); used for signature type 0x4A
+fn_801E2748 ScriptFunc_CallSig54  # tail call gScriptFuncs[idx].fn(a, args); used for signature type 0x54
+fn_801E276C ScriptFunc_CallSig47  # tail call gScriptFuncs[idx].fn(a, b, args); used for signature type 0x47
+fn_801E2794 ScriptFunc_CallSig53  # tail call gScriptFuncs[idx].fn(a, b, args); used for signature type 0x53
+fn_801E2420 ScriptSig_GetWordCount  # word at +8 of the 52-byte gScriptSigs entry; the interpreter copies that many words of the call
+fn_801E2448 ScriptSig_GetArgMask  # word at +16 of the gScriptSigs entry; passed as the mask to ScriptHook_ResolveArgs
+fn_801E27BC ScriptResult_Clear  # gScriptResultRegister = 0
+fn_80051F44 TextVar_MerchantIngredientName  # display string of the 16-byte db+0x4F00 entry selected by the save word +0x73C (set by SaveInitMerchantIngredients); sits with the TextVar_ builders
+fn_800520F0 TextVar_MerchantIngredient2Name  # the same lookup with the save word +0x740 (the second merchant ingredient)
+fn_80087BD4 Brazier_OnIntroExit  # vtable slot 0x10, called by minigame_gameflow_control_intro_exit; class from the vtable's RTTI name
+fn_8008FEAC RobotEvolution_OnIntroExit  # vtable slot 0x10, called by minigame_gameflow_control_intro_exit; class from the vtable's RTTI name
+fn_8009A7C4 AstralRift_OnIntroExit  # vtable slot 0x10, called by minigame_gameflow_control_intro_exit; class from the vtable's RTTI name
+fn_800B42EC ArmWrestle_OnIntroExit  # vtable slot 0x10, called by minigame_gameflow_control_intro_exit; class from the vtable's RTTI name
+fn_800CF2C8 Stitching_OnIntroExit  # vtable slot 0x10, called by minigame_gameflow_control_intro_exit; class from the vtable's RTTI name
+fn_80076388 SpiritDrums_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_80079DA8 Welding_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_8007E348 BrainToss_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_80090038 RobotEvolution_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_80095160 ReactorLeak_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_800A1BEC CastleSaw_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_800A8ED4 GrowJuice_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_800BA988 MysticBrew_OnGameplayEnter  # vtable slot 0x18, called by minigame_gameflow_control_gameplay_entry; class from the vtable's RTTI name
+fn_8007E880 BrainToss_OnGameplayExit  # vtable slot 0x1C, called by minigame_gameflow_control_gameplay_exit; class from the vtable's RTTI name
+fn_8009584C ReactorLeak_OnGameplayExit  # vtable slot 0x1C, called by minigame_gameflow_control_gameplay_exit; class from the vtable's RTTI name
+fn_800A9508 GrowJuice_OnGameplayExit  # vtable slot 0x1C, called by minigame_gameflow_control_gameplay_exit; class from the vtable's RTTI name
+fn_800B4874 ArmWrestle_OnGameplayExit  # vtable slot 0x1C, called by minigame_gameflow_control_gameplay_exit; class from the vtable's RTTI name
+fn_80071BA0 ExperimentBase_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_80079FC4 Welding_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_80080FC8 BrainToss_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_80087FF4 Brazier_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_80090648 RobotEvolution_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_80094F98 ReactorLeak_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_8009A63C AstralRift_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_800A9B7C GrowJuice_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_800BB638 MysticBrew_GetScore  # vtable slot 0x68, the call GetExperimentScore makes; class from the vtable's RTTI name
+fn_80027958 SkullPuzzle_UpdateSuccess  # vtable slot 0x34, named UpdateSuccess in 13 other MiniGame classes; class from the vtable's RTTI name
+fn_800279AC SkullPuzzle_UpdateFailure  # vtable slot 0x40, named UpdateFailure in 13 other MiniGame classes; class from the vtable's RTTI name
+fn_8002F7EC SewerScooper_UpdateFailure  # vtable slot 0x40, named UpdateFailure in 13 other MiniGame classes; class from the vtable's RTTI name
+fn_8003442C DropCatch_UpdateSuccess  # vtable slot 0x34, named UpdateSuccess in 13 other MiniGame classes; class from the vtable's RTTI name
+fn_800343DC DropCatch_UpdateFailure  # vtable slot 0x40, named UpdateFailure in 13 other MiniGame classes; class from the vtable's RTTI name
+fn_8007E8B8 BrainToss_StopRumble  # BrainTossExperiment vtable slot 0x24 (called on gameplay exit): StopRumble on the channel if IsRumbling
+fn_8007E8FC BrainToss_ResumeRumble  # BrainTossExperiment vtable slot 0x28 (called on gameplay entry): StartRumble if the flag at +0x320 is set
+fn_8009D8D8 AstralObstacle_Init  # Entity_AstralPortal vtable slot 0xBC (ExWorldTrackItem_Init in the base class); calls ExWorldTrackItem_Init then picks a random clip by grade
+fn_8009DA24 AstralObstacle_Reset  # Entity_AstralPortal vtable slot 0xC0 (ExWorldTrackItem_Reset in the base class); calls ExWorldTrackItem_Reset
+fn_8009E22C AstralPickUp_Init  # Entity_AstralPickUp vtable slot 0xBC; calls ExWorldTrackItem_Init
+fn_8009E260 AstralPickUp_Reset  # Entity_AstralPickUp vtable slot 0xC0; calls ExWorldTrackItem_Reset and clears the prop state
+fn_800A6210 BuzzsawGate_Activate  # BuzzsawGate vtable slot 0xBC (SawObstacle_Activate in the base BuzzsawItem), called by SawPath_AssignObstacles
+fn_800A5D2C BuzzsawQuicksand_Activate  # BuzzsawQuicksand vtable slot 0xBC (SawObstacle_Activate in the base), called by SawPath_AssignObstacles
+fn_800A5ED8 BuzzsawObstacle_Activate  # BuzzsawObstacle vtable slot 0xBC (SawObstacle_Activate in the base), called by SawPath_AssignObstacles
+fn_800A6304 BuzzsawGate_OnBladeContact  # BuzzsawGate vtable slot 0xC4, called by SawBlade_CheckObstacles: prop state 2, event, sound
+fn_800A5DBC BuzzsawQuicksand_OnBladeContact  # BuzzsawQuicksand vtable slot 0xC4, called by SawBlade_CheckObstacles: clears the armed flag +0x266
+fn_800A5F8C BuzzsawObstacle_OnBladeContact  # BuzzsawObstacle vtable slot 0xC4, called by SawBlade_CheckObstacles: clears the armed flag and plays the hit sound
+fn_80083770 BrainTarget_Init  # Entity_BrainTossTarget vtable slot 0xBC, called from BrainToss_Init: stores the index, sets the flag and timer
+fn_8008378C BrainTarget_Reset  # Entity_BrainTossTarget vtable slot 0xC0, called from BrainToss_ResetGame / BrainToss_Delete: resets the timer
+fn_80083B18 BrainHead_Init  # Entity_BrainTossHead vtable slot 0xBC; calls the base (BrainTarget) init, then scales by the grade table
+fn_80083BD4 BrainHead_Reset  # Entity_BrainTossHead vtable slot 0xC0; calls the base (BrainTarget) reset
+fn_80085B7C BrainPowerUp_Init  # Entity_BrainTossPowerUp vtable slot 0xBC; calls the base (BrainTarget) init
+fn_80085BE8 BrainPowerUp_Reset  # Entity_BrainTossPowerUp vtable slot 0xC0; calls the base (BrainTarget) reset and clears the prop state
+fn_80098CA8 Entity_ReactorLeakHammer_Init  # Entity_ReactorLeakHammer vtable slot 0xBC, called from ReactorLeak_SetupShells / ReactorFastener_Init: resets the recognizer and registers in the list
+fn_80098D2C Entity_ReactorLeakHammer_Reset  # Entity_ReactorLeakHammer vtable slot 0xC0, called from ReactorLeak_Clear: removes its list node
+fn_80098D60 Entity_ReactorLeakHammer_ManipulationDetected  # Entity_ReactorLeakHammer vtable slot 0xC4, the call ReactorLeakManipulationDetected makes: returns the detected flag
+fn_801767AC SgMem_Free  # tail call: the free function at +4 of the scene-graph heap gSgMem, called as (p, heap)
+fn_80178FB0 SgMem_Free2  # same body as SgMem_Free (second copy)
+fn_8017D844 SgMem_Free3  # same body as SgMem_Free (third copy)
+fn_80184268 SgMem_Free4  # same body as SgMem_Free (fourth copy)
+LabBooks_80118BDC Lab_TakeSelectedMaterial  # takes one unit of the selected list entry's material out of the lab inventory in the save block

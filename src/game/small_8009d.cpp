@@ -109,7 +109,7 @@ u8* Entity_ReactorLeakHammer_Delete(u8* p, s32 del) {
 
 // 0x80098D2C
 // Removes this object's list node (key at +0x268) from the global list.
-void fn_80098D2C(u8* p) {
+void Entity_ReactorLeakHammer_Reset(u8* p) {
     fn_801B3378(fn_801B3308(), p + 0x268);
 }
 

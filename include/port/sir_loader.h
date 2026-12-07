@@ -307,7 +307,7 @@ typedef struct SirStringTable {
 
 // Action table (header slot 0x844, gGlobalBinaryField844): TriggerDoAction (0x801E0054) runs
 // records[index] for index < count. A record is a program of 32-bit words for the interpreter
-// fn_801E1BD4: {opcode bits 0-7, length in words bits 8-15, function index or jump distance bits
+// ScriptHook_Run: {opcode bits 0-7, length in words bits 8-15, function index or jump distance bits
 // 16-27}, then length - 1 operand words; opcode 0xFF ends it. All of it is converted as words.
 typedef struct SirActionTable {
     u32   count;            // 0x00: code

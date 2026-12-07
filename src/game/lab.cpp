@@ -497,7 +497,7 @@ extern f32 lbl_805FDB20;
 extern u8 gParticleEffectMgr[];
 }
 
-typedef u8 (*ObjFn)(void* obj);  // the one override (fn_80098D60) returns a byte
+typedef u8 (*ObjFn)(void* obj);  // the one override (Entity_ReactorLeakHammer_ManipulationDetected) returns a byte
 
 extern "C" {
 void ReactorLeak_ManipulateFastener(u8* p);                                           // 0x800968C4
@@ -4857,7 +4857,7 @@ void fn_80098BA0(void) {
 }
 
 // 0x80098BC0
-// Whether the hammer saw a swing: tail call through its vtable slot +0xC4 (fn_80098D60). The callee returns a byte:
+// Whether the hammer saw a swing: tail call through its vtable slot +0xC4 (Entity_ReactorLeakHammer_ManipulationDetected). The callee returns a byte:
 // read as a word on the PC its upper bytes were left over and every frame counted as a swing.
 u32 ReactorLeakManipulationDetected(void* a0) {
     return (*(ObjFn*)(*(u8**)a0 + 0xC4))(a0);
@@ -4865,7 +4865,7 @@ u32 ReactorLeakManipulationDetected(void* a0) {
 
 // 0x80098CA8
 // Resets the sub-object at +0x268 to fixed values and clears the counter at +0x300.
-void fn_80098CA8(u8* arg0) {
+void Entity_ReactorLeakHammer_Init(u8* arg0) {
     s8 buf[3];
 
     fn_801F8F34(arg0 + 0x268, lbl_805FDC10);
@@ -4881,7 +4881,7 @@ void fn_80098CA8(u8* arg0) {
 
 // 0x80098D60
 // Returns the flag byte at +0x2f8; when set and the value at +0x2fc is above lbl_805FDC1C, copies it to +0x270.
-u8 fn_80098D60(u8* p) {
+u8 Entity_ReactorLeakHammer_ManipulationDetected(u8* p) {
     if (*(u8*)(p + 0x2f8) != 0) {
         f32 t = *(f32*)(p + 0x2fc);
         if (t > lbl_805FDC1C) *(f32*)(p + 0x270) = t;
@@ -8947,7 +8947,7 @@ void StatisticsBook_StepDisplay(u8* arg0, s32 arg1) {
 // Returns the float stored at +8 of the table entry after the current one (0 for the last
 // entry), converted to an integer.
 // 0x8011D728
-s32 fn_8011D728(u8* arg0) {
+s32 Lab_GetNextRankScore(u8* arg0) {
     (void)arg0;
     s32 next = *(s32*)(gSaveSystem + 0x128) + 1;
     if ((u32)next == 0x32) return 0;
@@ -8958,7 +8958,7 @@ s32 fn_8011D728(u8* arg0) {
 
 // 0x8011D79C
 // Returns the text for the record selected by the save block index (0x128) in the game db table.
-const char* fn_8011D79C(void) {
+const char* Lab_GetRankName(void) {
     u8* data = *(u8**)((u8*)gGameDb + 0xC);
     u8* table = *(u8**)(data + 0x63C8);
     s32 idx = *(s32*)(gSaveSystem + 0x128);
@@ -8969,7 +8969,7 @@ const char* fn_8011D79C(void) {
 }
 
 // 0x8011D894
-s32 fn_8011D894(u8* arg0) {
+s32 Lab_GetRankPowerLimitScaled(u8* arg0) {
     u8* db = gGameDb->data;
     u8* save = gSaveSystem;
     u8* table = *(u8**)(db + 0x63C8);
@@ -8981,7 +8981,7 @@ s32 fn_8011D894(u8* arg0) {
 }
 
 // 0x8011D930
-s32 fn_8011D930(u8* arg0) {
+s32 Lab_GetRankPowerLimit(u8* arg0) {
     u8* db = gGameDb->data;
     u8* save = gSaveSystem;
     u8* table = *(u8**)(db + 0x63C8);

@@ -25,8 +25,8 @@ void  operator_delete(void* p);                                   // 0x801D426C
 s32   Experiment_GetGrade(void* ray);                                    // 0x80070458
 void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
 void* BrainTarget_Delete(void* obj, s32 del);                            // 0x80083710 (base dtor call + delete)
-void  fn_80083770(u8* a3, s32 a4);                                // 0x80083770
-void  fn_8008378C(u8* a3);                                        // 0x8008378C
+void  BrainTarget_Init(u8* a3, s32 a4);                                // 0x80083770
+void  BrainTarget_Reset(u8* a3);                                        // 0x8008378C
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                                // 0x801B161C
 
 // 0x80081A04
@@ -248,8 +248,8 @@ void* BrainPowerUp_Delete(void* obj, s32 del) {
 // Advances the cycle counter at +0x284 (values 0..2, from -1 start) and stores the table value
 // from lbl_80346700 for a Experiment_GetGrade-selected index at +0x288. Experiment_GetGrade is called with no
 // meaningful argument (the original passes leftover register contents, which it ignores).
-void fn_80085B7C(u8* obj, s32 a) {
-    fn_80083770(obj, a);
+void BrainPowerUp_Init(u8* obj, s32 a) {
+    BrainTarget_Init(obj, a);
     s32 cnt = *(s32*)(obj + 0x284);
     *(s32*)(obj + 0x284) = (cnt + 1) % 3;
     s32 idx = Experiment_GetGrade(0);
@@ -257,9 +257,9 @@ void fn_80085B7C(u8* obj, s32 a) {
 }
 
 // 0x80085BE8
-// Calls fn_8008378C, then if the object's prop state is nonzero, sets it to 0 via SetPropState.
-void fn_80085BE8(u8* obj) {
-    fn_8008378C(obj);
+// Calls BrainTarget_Reset, then if the object's prop state is nonzero, sets it to 0 via SetPropState.
+void BrainPowerUp_Reset(u8* obj) {
+    BrainTarget_Reset(obj);
     if (GetPropCurrentState((u32)(uintptr_t)obj)) {
         SetPropState((u8*)obj, 0, 0);
     }

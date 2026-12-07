@@ -133,7 +133,7 @@ void IngredientsBook_Open(u8* p) {
 // 0x80118BDC
 // Takes one unit of the selected list entry's material out of the lab inventory
 // (entry kind at +4, item at +8). Does nothing when the selection is out of range or empty.
-void fn_80118BDC(u8* s) {
+void Lab_TakeSelectedMaterial(u8* s) {
     s32 idx = *(s32*)(s + 0x2c);
     if (idx < 0) return;
     if (idx >= *(s32*)(s + 0x34)) return;

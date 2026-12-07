@@ -28,7 +28,7 @@ typedef void (*DtorFn)(u8*, s32);
 
 // 0x8009DA24
 // Divides the float at +0xB0 of the sub-object returned by virtual slot 0x10 by a table entry.
-void fn_8009DA24(u8* arg0) {
+void AstralObstacle_Reset(u8* arg0) {
     u8* sub = (*(GetFn*)(*(u8**)arg0 + 0x10))(arg0);
     if (sub != NULL) {
         *(f32*)(sub + 0xB0) = *(f32*)(sub + 0xB0) / lbl_80346428[Experiment_GetGrade(sub)];

@@ -24,7 +24,7 @@ extern "C" {
 
 // 0x800A9508
 // Tail call: virtual slot 0x30 of the object at +0x138 of the sub-object at +0x6A4, called with (sub, 2).
-s32 fn_800A9508(u8* arg0) {
+s32 GrowJuice_OnGameplayExit(u8* arg0) {
     u8* sub = *(u8**)(arg0 + 0x6A4);
     return (*(VirtIntFn*)(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
 }

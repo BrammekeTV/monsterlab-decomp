@@ -22,14 +22,14 @@ u32   fn_801E2380(u32 value, u32 width, u32 shift);                  // 0x801E23
 u32   fn_801E239C(s32 word);                                         // 0x801E239C (signed 12-bit jump offset)
 u32   ScriptFunc_GetType(u32 idx);                                          // 0x801E23B0 (gScriptFuncs[idx].type, 0 if idx == -1)
 s32   fn_801E23D8(s32 type);                                         // 0x801E23D8 (gScriptSigs[type] kind)
-void  fn_801E2400(u32 idx, void* a);                                 // 0x801E2400 (tail call gScriptFuncs[idx].fn(a))
-s32   fn_801E2420(s32 type);                                         // 0x801E2420 (gScriptSigs[type] argument count)
-s32   fn_801E2448(s32 type);                                         // 0x801E2448 (gScriptSigs[type] pointer-argument mask)
+void  ScriptFunc_CallSig8B(u32 idx, void* a);                                 // 0x801E2400 (tail call gScriptFuncs[idx].fn(a))
+s32   ScriptSig_GetWordCount(s32 type);                                         // 0x801E2420 (gScriptSigs[type] argument count)
+s32   ScriptSig_GetArgMask(s32 type);                                         // 0x801E2448 (gScriptSigs[type] pointer-argument mask)
 s32   ScriptHook_ResolveArgs(u32* out, u32 count, u32 mask, void* obj, void* a2); // 0x801E2470 (resolve hook arguments)
-void  fn_801E2724(u32 idx, u32 a, void* b);                          // 0x801E2724 (tail call gScriptFuncs[idx].fn(a, b))
-void  fn_801E2748(u32 idx, u32 a, void* b);                          // 0x801E2748 (tail call gScriptFuncs[idx].fn(a, b))
-void  fn_801E276C(u32 idx, u32 a, u32 b, void* c);                   // 0x801E276C (tail call gScriptFuncs[idx].fn(a, b, c))
-void  fn_801E2794(u32 idx, u32 a, u32 b, void* c);                   // 0x801E2794 (tail call gScriptFuncs[idx].fn(a, b, c))
+void  ScriptFunc_CallSig4A(u32 idx, u32 a, void* b);                          // 0x801E2724 (tail call gScriptFuncs[idx].fn(a, b))
+void  ScriptFunc_CallSig54(u32 idx, u32 a, void* b);                          // 0x801E2748 (tail call gScriptFuncs[idx].fn(a, b))
+void  ScriptFunc_CallSig47(u32 idx, u32 a, u32 b, void* c);                   // 0x801E276C (tail call gScriptFuncs[idx].fn(a, b, c))
+void  ScriptFunc_CallSig53(u32 idx, u32 a, u32 b, void* c);                   // 0x801E2794 (tail call gScriptFuncs[idx].fn(a, b, c))
 }
 
 typedef u32 (*HookFallbackFn)(u32 func, u32 sig, u32* args, u32* extra);
@@ -150,7 +150,7 @@ u32 Zone_GetMemoryBudget(s32 id) {
 // 0x801E1BD4
 // Hook script interpreter: runs a word-coded program (opcode in bits 0-7, length in bits 8-15)
 // with a small value stack. Returns the result register.
-ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
+ScriptValue ScriptHook_Run(u8* obj, u8* a2, u32* pc) {
     u32 stack[64];
     u32* sp = stack;
 
@@ -176,26 +176,26 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
                 case 0x4A:
                 case 0x53:
                 case 0x54: {
-                    u32 n = (u32)fn_801E2420((s32)type) - 1;
+                    u32 n = (u32)ScriptSig_GetWordCount((s32)type) - 1;
                     memcpy(buf, pc, (n + 1) * 4);
-                    s32 mask = fn_801E2448((s32)type);
+                    s32 mask = ScriptSig_GetArgMask((s32)type);
                     if (mask != 0) {
                         ScriptHook_ResolveArgs(&buf[1], n, (u32)mask, obj, a2);
                     }
                     if (type == 0x4A) {
-                        fn_801E2724(funcIdx, buf[1], pc + 2);
+                        ScriptFunc_CallSig4A(funcIdx, buf[1], pc + 2);
                     } else if (type == 0x54) {
-                        fn_801E2748(funcIdx, buf[1], pc + 2);
+                        ScriptFunc_CallSig54(funcIdx, buf[1], pc + 2);
                     } else if (type == 0x47) {
-                        fn_801E276C(funcIdx, buf[1], buf[2], pc + 3);
+                        ScriptFunc_CallSig47(funcIdx, buf[1], buf[2], pc + 3);
                     } else if (type == 0x53) {
-                        fn_801E2794(funcIdx, buf[1], buf[2], pc + 3);
+                        ScriptFunc_CallSig53(funcIdx, buf[1], buf[2], pc + 3);
                     }
                     pc += len;
                     continue;
                 }
                 case 0x8B:
-                    fn_801E2400(funcIdx, pc + 1);
+                    ScriptFunc_CallSig8B(funcIdx, pc + 1);
                     pc += len;
                     continue;
                 default:
@@ -203,14 +203,14 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
                     continue;
                 }
             }
-            u32 count = (u32)fn_801E2420((s32)type);
+            u32 count = (u32)ScriptSig_GetWordCount((s32)type);
             if (count > 8) {
                 count = 8;
             }
             u32 args[9];
             memcpy(args, pc, (count + 1) * 4);
             s32 ok = 1;
-            s32 mask = fn_801E2448((s32)type);
+            s32 mask = ScriptSig_GetArgMask((s32)type);
             if (mask != 0) {
                 ok = ScriptHook_ResolveArgs(&args[1], count, (u32)mask, obj, a2);
             }

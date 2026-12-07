@@ -87,7 +87,7 @@ void fn_801EFFFC(u8* arg0, u8* arg1) {
 }
 
 // 0x8009E260
-void fn_8009E260(u8* arg0) {
+void AstralPickUp_Reset(u8* arg0) {
     ExWorldTrackItem_Reset(arg0);
     if (GetPropCurrentState((u32)(uintptr_t)arg0) != 0) {
         SetPropState(arg0, 0U, 0);

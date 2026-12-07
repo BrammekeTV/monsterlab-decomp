@@ -105,7 +105,7 @@ void fn_80176330(u8* arg0) {
 
 // 0x801767AC
 // Tail call: heap free slot (+4) of gSgMem, called as (p, heap).
-void fn_801767AC(void* p) {
+void SgMem_Free(void* p) {
     (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 

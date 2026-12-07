@@ -130,14 +130,14 @@ void fn_800259D8(u8* p) {
 
 // 0x80027958
 // Calls fn_8002238C, then sends event 0x88C6E941 to the target at +0x94.
-void fn_80027958(u8* p) {
+void SkullPuzzle_UpdateSuccess(u8* p) {
     fn_8002238C();
     EventSend(gEventMgr, *(void**)(p + 0x94), NULL, 0x88C6E941, 0, 0, 1, 0);
 }
 
 // 0x800279AC
 // Calls fn_800223D4, then sends event 0x88C6E941 to the target at +0x94.
-void fn_800279AC(u8* p) {
+void SkullPuzzle_UpdateFailure(u8* p) {
     fn_800223D4();
     EventSend(gEventMgr, *(void**)(p + 0x94), NULL, 0x88C6E941, 0, 0, 1, 0);
 }

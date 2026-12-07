@@ -235,7 +235,7 @@ void Welding_Reset(u8* p) {
 // 0x80079DA8
 // Sets the rate at +0x758 from the table lbl_803474B8 indexed by gExperimentGrade, then sends
 // event 0xF15918A6 to the object at +0x75C.
-void fn_80079DA8(u8* p) {
+void Welding_OnGameplayEnter(u8* p) {
     s32 idx = *(s32*)gExperimentGrade;
     f32 rate = ((f32*)lbl_803474B8)[idx];
     PathCamera_SetTimeScale(*(u8**)(p + 0x758), rate);

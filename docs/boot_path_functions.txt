@@ -273,7 +273,7 @@
 - PopTwoInts src/engine/draft_miss284.cpp
 0x801D329C Settings_ItemIndexInGroup src/engine/draft_miss284.cpp
 0x801D3A84 Zone_GetMemoryBudget src/engine/draft_miss284.cpp
-0x801E1BD4 fn_801E1BD4 src/engine/draft_miss284.cpp
+0x801E1BD4 ScriptHook_Run src/engine/draft_miss284.cpp
 0x801EC080 AttachedEffects_Update src/engine/draft_miss285.cpp
 0x801E2380 fn_801E2380 src/engine/draft_miss301.cpp
 0x801E23B0 ScriptFunc_GetType src/engine/draft_miss301.cpp
@@ -1790,8 +1790,8 @@
 0x801E2368 fn_801E2368 src/leaf/auto_03_801D9028_text.cpp
 0x801E239C fn_801E239C src/leaf/auto_03_801D9028_text.cpp
 0x801E23D8 fn_801E23D8 src/leaf/auto_03_801D9028_text.cpp
-0x801E2420 fn_801E2420 src/leaf/auto_03_801D9028_text.cpp
-0x801E2448 fn_801E2448 src/leaf/auto_03_801D9028_text.cpp
+0x801E2420 ScriptSig_GetWordCount src/leaf/auto_03_801D9028_text.cpp
+0x801E2448 ScriptSig_GetArgMask src/leaf/auto_03_801D9028_text.cpp
 0x801E27C8 fn_801E27C8 src/leaf/auto_03_801E27C8_text.cpp
 0x801E28DC fn_801E28DC src/leaf/auto_03_801E27C8_text.cpp
 0x801E29C8 fn_801E29C8 src/leaf/auto_03_801E27C8_text.cpp
@@ -1833,7 +1833,7 @@
 0x801D0C00 fn_801D0C00 src/leaf/auto_fn_801D0C00_text.cpp
 0x801D5D08 fn_801D5D08 src/leaf/auto_fn_801D5D08_text.cpp
 0x801D9024 fn_801D9024 src/leaf/auto_fn_801D9024_text.cpp
-0x801E27BC fn_801E27BC src/leaf/auto_fn_801E27BC_text.cpp
+0x801E27BC ScriptResult_Clear src/leaf/auto_fn_801E27BC_text.cpp
 0x801E47BC fn_801E47BC src/leaf/auto_fn_801E47BC_text.cpp
 0x80208CDC fn_80208CDC src/leaf/auto_fn_80208CDC_text.cpp
 0x8001425C GetRegion src/system/build_info.cpp

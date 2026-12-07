@@ -45,31 +45,31 @@ void fn_801C5AAC(u8* arg0, u8* arg1) {
 
 // 0x801E2400
 // Tail call: gScriptFuncs[idx].fn(a).
-void fn_801E2400(u32 idx, void* a) {
+void ScriptFunc_CallSig8B(u32 idx, void* a) {
     ((void (*)(void*))gScriptFuncs[idx].fn)(a);
 }
 
 // 0x801E2724
 // Tail call: gScriptFuncs[idx].fn(a, b).
-void fn_801E2724(u32 idx, u32 a, void* b) {
+void ScriptFunc_CallSig4A(u32 idx, u32 a, void* b) {
     ((void (*)(u32, void*))gScriptFuncs[idx].fn)(a, b);
 }
 
 // 0x801E2748
 // Tail call: gScriptFuncs[idx].fn(a, b).
-void fn_801E2748(u32 idx, u32 a, void* b) {
+void ScriptFunc_CallSig54(u32 idx, u32 a, void* b) {
     ((void (*)(u32, void*))gScriptFuncs[idx].fn)(a, b);
 }
 
 // 0x801E276C
 // Tail call: gScriptFuncs[idx].fn(a, b, c).
-void fn_801E276C(u32 idx, u32 a, u32 b, void* c) {
+void ScriptFunc_CallSig47(u32 idx, u32 a, u32 b, void* c) {
     ((void (*)(u32, u32, void*))gScriptFuncs[idx].fn)(a, b, c);
 }
 
 // 0x801E2794
 // Tail call: gScriptFuncs[idx].fn(a, b, c).
-void fn_801E2794(u32 idx, u32 a, u32 b, void* c) {
+void ScriptFunc_CallSig53(u32 idx, u32 a, u32 b, void* c) {
     ((void (*)(u32, u32, void*))gScriptFuncs[idx].fn)(a, b, c);
 }
 

@@ -1231,7 +1231,7 @@ static void ConvertRecords(SirReloc* r, u8* p, u32 size, u32 recSize, const SirF
 
 // ---- action records (what the action table's pointers lead to)
 //
-// A record is a program for the interpreter fn_801E1BD4 (0x801E1BD4): 32-bit words, each
+// A record is a program for the interpreter ScriptHook_Run (0x801E1BD4): 32-bit words, each
 // instruction one word {opcode bits 0-7, length in words bits 8-15, bits 16-27 a function index
 // or a jump distance in words} followed by length - 1 operand words; opcode 0xFF ends it. Every
 // operand is a 32-bit value: an int (opcode 18), a float (19), an action word (23), or the
@@ -3864,7 +3864,7 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
         }
     }
     // A zone's action table is laid out like the one of global_binary.sir, and its records are
-    // programs for the same interpreter (TriggerDoAction -> fn_801E1BD4).
+    // programs for the same interpreter (TriggerDoAction -> ScriptHook_Run).
     for (u32 i = 0; i < roots->actionTableCount && e == SIR_OK; i++) {
         e = PtrArrayPlan(&plan, image, imageSize, roots->actionTables[i], ACTION_TABLE_SIZE, 0x00, 0x04, REGION_ACTION_TABLE, SIR_ERR_ACTIONS);
         if (e == SIR_OK) e = ActionRecordsPlan(&plan, image, imageSize, roots->actionTables[i]);

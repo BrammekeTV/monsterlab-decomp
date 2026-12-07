@@ -57,7 +57,7 @@ void fn_800A17F8(u8* p) {
 
 // 0x800A1BEC
 // Passes the object at +0xC8C to SawBlade_SendEvent with the constant 0x437B3D65, then to SawBlade_UpdateNeedle.
-void fn_800A1BEC(u8* p) {
+void CastleSaw_OnGameplayEnter(u8* p) {
     SawBlade_SendEvent(*(u8**)(p + 0xc8c), 0x437B3D65u);
     SawBlade_UpdateNeedle(*(u8**)(p + 0xc8c));
 }
@@ -220,7 +220,7 @@ void SawObstacle_Deactivate(u8* p) {
 // 0x800A5F8C
 // If the flag byte at +0x266 is set, clears it, makes sure the voice SFX handle gVoiceSfxHandle
 // exists, plays sound 0x9189B7A9 and runs fn_800A1758 on the global object.
-void fn_800A5F8C(u8* p) {
+void BuzzsawObstacle_OnBladeContact(u8* p) {
     if (*(u8*)(p + 0x266) == 0) return;
     *(u8*)(p + 0x266) = 0;
     if (gVoiceSfxHandle == NULL) {
