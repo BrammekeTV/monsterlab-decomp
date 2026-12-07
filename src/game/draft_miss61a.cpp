@@ -6,8 +6,8 @@
 extern "C++" u8 lbl_805FBBE0[];
 extern "C++" u8 lbl_8036D314[];           // 0x8036D314, address stored into object vtable slot
 
-extern "C++" const char lbl_805F8F94[];   // 0x805F8F94, "%d/%d" format
-extern "C++" const char lbl_80376980[];   // 0x80376980, file version error format
+extern "C++" const char gQuestCounterFormat[];   // 0x805F8F94, "%d/%d" format
+extern "C++" const char gStrFileVersionError[];   // 0x80376980, file version error format
 
 extern "C" {
 s32  fn_80222994(u8* s);     // 0x80222994
@@ -82,7 +82,7 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2) {
         s32 b1 = (s8)(u8)(tagB >> 16);
         s32 b2 = (s8)(u8)(tagB >> 8);
         s32 b3 = (s8)(u8)tagB;
-        SysSprintf(buf, lbl_80376980, a0, a1, a2, a3, b0, b1, b2, b3,
+        SysSprintf(buf, gStrFileVersionError, a0, a1, a2, a3, b0, b1, b2, b3,
                    'S', 'G', '2', '1', 'W', 'I', '0', '0');
         return 0;
     }
@@ -155,7 +155,7 @@ char* QuestLogBook_GetCounter(u8* arg0, s32 arg1) {
     s32 total = *(s32*)(rec + 0x10);
     if (total <= 0) return NULL;
     char* buf = (char*)(arg0 + arg1 * 5 + 0x1C);
-    SysSprintf(buf, lbl_805F8F94, *(s32*)(rec + 0xC), total);
+    SysSprintf(buf, gQuestCounterFormat, *(s32*)(rec + 0xC), total);
     return buf;
 }
 

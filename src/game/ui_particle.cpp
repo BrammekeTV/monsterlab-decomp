@@ -40,11 +40,11 @@ void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);
 
 void UIElement_InitBase(void* obj);
 
-extern const char lbl_803836A8[];  // 0x803836A8 ("UIParticleEffect.cpp")
+extern const char gStrUIParticleEffectCpp[];  // 0x803836A8 ("UIParticleEffect.cpp")
 
-extern const char lbl_803836C0[];  // 0x803836C0 (allocation failed message)
+extern const char gUIStrParticleAllocFailed[];  // 0x803836C0 (allocation failed message)
 
-extern u8 lbl_803836EC[];          // 0x803836EC (UIParticleEffect vtable)
+extern u8 gUIParticleEffectVtable[];          // 0x803836EC (UIParticleEffect vtable)
 
 extern u8 lbl_805F94D0[];          // 0x805F94D0 (alloc tag)
 }
@@ -130,12 +130,12 @@ void UIParticleEffect_SetActive(u32 a0, u32 /*0x06*/ a1) {
 // 0x801A84F8
 // Allocates and initializes a UIParticleEffect object; returns NULL on allocation failure.
 u8* UIParticleEffect_Create(void) {
-    u8* p = (u8*)UIEngineAlloc(0x18C, lbl_803836A8, lbl_805F94D0, 0x2C);
+    u8* p = (u8*)UIEngineAlloc(0x18C, gStrUIParticleEffectCpp, lbl_805F94D0, 0x2C);
     if (p == NULL) {
-        UIDebugLog(lbl_803836C0);
+        UIDebugLog(gUIStrParticleAllocFailed);
         return NULL;
     }
-    *(void**)(p + 0x138) = lbl_803836EC;
+    *(void**)(p + 0x138) = gUIParticleEffectVtable;
     UIElement_InitBase(p);
     *(s32*)(p + 0x60) = 2;
     *(s32*)(p + 0x13C) = 3;

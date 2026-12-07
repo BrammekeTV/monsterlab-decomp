@@ -49,7 +49,7 @@ s32 UIElement_Update(u8* arg0, f32 farg0);                           // 0x8019B6
 
 u8*    UIGraphic_Create(s32 kind);                                   // 0x8019F9B8 (UI element factory)
 
-extern const char lbl_80382E90[];   // 0x80382E90 ("UISlideshow.cpp")
+extern const char gStrUISlideshowCpp[];   // 0x80382E90 ("UISlideshow.cpp")
 
 extern u8 lbl_80382E2C[];           // 0x80382E2C (vtable)
 
@@ -144,7 +144,7 @@ void UISlideshow_SetUITextureList(u32 a0, u32 a1) {
 // UISlideshow constructor: two child elements (kind 0) at +0x164/+0x168, crossfade timing
 // 3.0s hold / 0.5s fade, first image shown on child 1.
 void* UISlideshow_Create(void) {
-    u8* o = (u8*)UIEngineAlloc(0x16C, lbl_80382E90, &lbl_805F9450, 0x2F);
+    u8* o = (u8*)UIEngineAlloc(0x16C, gStrUISlideshowCpp, &lbl_805F9450, 0x2F);
     if (o != NULL) {
         *(void**)(o + 0x138) = lbl_80382EA0;
         u8* c = *(u8**)(o + 0x164);

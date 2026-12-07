@@ -42,8 +42,8 @@ extern s32  lbl_805FB6B8;           // 0x805FB6B8
 extern s32  lbl_803861A8[];         // 0x803861A8 (3 columns x 4 rows of s32/f32 defaults)
 extern u8   lbl_803861D8[];         // 0x803861D8 (vtable)
 extern u8   gSaveErrorMessages[];         // 0x80386C10 (save error messages)
-extern const char lbl_80386E98[];   // 0x80386E98 ("wiisave/banner")
-extern const char lbl_80386EA8[];   // 0x80386EA8 (icon file name format)
+extern const char gStrSaveBannerPath[];   // 0x80386E98 ("wiisave/banner")
+extern const char gSaveIconNameFormat[];   // 0x80386EA8 (icon file name format)
 extern u8   gSaveFileBuffer[];         // 0x805271E0 (save file buffer)
 extern u8   lbl_805FBB28;           // 0x805FBB28
 extern void* lbl_805FB964;          // 0x805FB964
@@ -218,11 +218,11 @@ void Save_BuildBanner(u8* p, const char* title, const char* subtitle) {
     while (*subtitle != 0) *d++ = (s16)(s8)*subtitle++;
     *d = 0;
     NANDInitBanner(p, 0x11, wTitle, wSub);
-    fn_80206E40(lbl_80386E98, p + 0xA0, 0xC0, 0x40, 0x6000, 0x17);
+    fn_80206E40(gStrSaveBannerPath, p + 0xA0, 0xC0, 0x40, 0x6000, 0x17);
     u8* icon = p + 0x60A0;
     s32 shift = 0;
     for (s32 i = 0; i < 7; i++) {
-        SysSprintf(name, lbl_80386EA8, i);
+        SysSprintf(name, gSaveIconNameFormat, i);
         fn_80206E40(name, icon, 0x30, 0x30, 0x1200, 0x17);
         u16 v = *(u16*)(p + 0x8);
         *(u16*)(p + 0x8) = (u16)((v & ~(3 << shift)) | (1 << shift));

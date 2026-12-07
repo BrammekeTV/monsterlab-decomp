@@ -145,7 +145,7 @@ extern const char gUIStrCursorNotDefined[];        // 0x80381318 (log: cursor no
 extern const char gUIStringBlock[];        // 0x80381868 (UI script log strings)
 
 extern const u32  lbl_80358A08[];        // 0x80358A08 (HUD animation hashes)
-extern const u32  lbl_805F85E8[];        // 0x805F85E8 (UI events sent while an action is not ready)
+extern const u32  gSelectionHudNotReadyEvents[];        // 0x805F85E8 (UI events sent while an action is not ready)
 extern const u32  gBattleHudElementHashes[];        // 0x805F8630 (HUD element hashes)
 
 extern f32  lbl_805F9970;                // 0x805F9970
@@ -198,7 +198,7 @@ void ShowSelectionHUD(void) {
     UIEvent_SendToAllScreens(0x94B21702);
     ScreenSetsActivate(gScreenSets, 0x7A1060A7);
     for (s32 i = 0; i < 2; i++) {
-        if (lbl_805FB09C[i] == 0) UIEvent_SendToAllScreens(lbl_805F85E8[i]);
+        if (lbl_805FB09C[i] == 0) UIEvent_SendToAllScreens(gSelectionHudNotReadyEvents[i]);
     }
 
     u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);

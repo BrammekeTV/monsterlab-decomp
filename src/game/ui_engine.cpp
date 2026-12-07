@@ -48,7 +48,7 @@ s32 fn_8018CA04(void* obj, f32* dt);                                        // 0
 
 void UIWidgetWalkTree(void* obj, void* cb, void* arg);                           // 0x8019BFF8
 
-extern const char lbl_803812F8[];   // 0x803812F8 ("UIEngine : not initialized ...\n")
+extern const char gUIStrEngineNotInitialized[];   // 0x803812F8 ("UIEngine : not initialized ...\n")
 }
 
 extern "C++" void* gScreenSets;     // 0x805FB654
@@ -111,7 +111,7 @@ void UIEngine_UnloadUISlot(s32 a0) {
 s32 UIEngine_Update(u8* sets, f32 dt) {
     f32 t = dt;
     if (gScreenSets == NULL) {
-        UIDebugLog(lbl_803812F8, 0);  // r4 is never set in the original; zero keeps the variadic call clean
+        UIDebugLog(gUIStrEngineNotInitialized, 0);  // r4 is never set in the original; zero keeps the variadic call clean
         return -1;
     }
     if (*(s32*)(sets + 0x84) == 0) {

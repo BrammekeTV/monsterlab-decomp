@@ -35,14 +35,14 @@ extern u8         lbl_80348AF0[];   // 0x80348AF0 (hex text of the 32x32 film du
 extern u8         lbl_80348EF8[];   // 0x80348EF8
 extern s32        lbl_80376008[];   // 0x80376008 (random generator index table)
 extern s32        lbl_80376084[];   // 0x80376084 (random generator index table)
-extern const char lbl_80376810[];   // 0x80376810 ("FilmDust")
+extern const char gStrFilmDust[];   // 0x80376810 ("FilmDust")
 extern s32        gCachedTexImageAddr[8];  // 0x8040ADF0
 extern s32        gCachedTlutIndex[8];  // 0x8040AE10
 extern u8         lbl_804126B8[];   // 0x804126B8 (film dust texture object)
 extern s32        gTextureLoadCounter;     // 0x805FB4B0
-extern const char lbl_80376820[];   // 0x80376820 ("FilmGrain0")
-extern const char lbl_8037682C[];   // 0x8037682C ("FilmGrain1")
-extern s32        lbl_805FB5A0;     // 0x805FB5A0 (film dust texture built)
+extern const char gStrFilmGrain0[];   // 0x80376820 ("FilmGrain0")
+extern const char gStrFilmGrain1[];   // 0x8037682C ("FilmGrain1")
+extern s32        gFilmDustTextureBuilt;     // 0x805FB5A0 (film dust texture built)
 }
 
 static inline u8 HexNibble(u8 c) {
@@ -168,8 +168,8 @@ void fn_80163C60(u8* arg0, u8* arg1) {
 
     if (!(*(f32*)(arg1 + 0x10) > 0.0f)) return;
 
-    if (lbl_805FB5A0 == 0) {
-        lbl_805FB5A0 = 1;
+    if (gFilmDustTextureBuilt == 0) {
+        gFilmDustTextureBuilt = 1;
         const u8* src = lbl_80348AF0;
         for (s32 i = 0; i < 0x200; i++) {
             u8 lo = HexNibble(src[0]);
@@ -177,7 +177,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
             src += 2;
             tex[i] = (u8)(lo | ((hi << 4) & 0xFF0));
         }
-        Image_Init4bppSwapped(lbl_804126B8, tex, lbl_80348EF8, 0x20, 0x20, lbl_80376810);
+        Image_Init4bppSwapped(lbl_804126B8, tex, lbl_80348EF8, 0x20, 0x20, gStrFilmDust);
     }
 
     Bp(0xFE000FE0);
@@ -284,8 +284,8 @@ void fn_801649B4(u8* arg0, u8* arg1) {
     if (arg1[0x20] == 0) {
         arg1[0x20] = 1;
         *(s32*)(arg1 + 0x24) = 0;
-        Image_InitHeader(arg1 + 0x28, 0x20, 0x20, 0x11, 0, 1, lbl_80376820);
-        Image_InitHeader(arg1 + 0x48, 0x20, 0x20, 0x11, 0, 1, lbl_8037682C);
+        Image_InitHeader(arg1 + 0x28, 0x20, 0x20, 0x11, 0, 1, gStrFilmGrain0);
+        Image_InitHeader(arg1 + 0x48, 0x20, 0x20, 0x11, 0, 1, gStrFilmGrain1);
     }
 
     if (*(f32*)(arg1 + 0x1C) >= *(f32*)(arg1 + 0x4)) {

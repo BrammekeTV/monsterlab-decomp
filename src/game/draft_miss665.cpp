@@ -12,7 +12,7 @@ extern f32 lbl_805FFAC8;    // 0x805FFAC8 (+epsilon)
 extern f32 lbl_806001DC;    // 0x806001DC (0.0)
 extern f32 lbl_80600258;    // 0x80600258 (0.0)
 extern u8 gNetErrorText[];   // 0x80386ED0 (error text block)
-extern const char lbl_805F9920[];  // 0x805F9920 ("?" fallback text)
+extern const char gStrSoErrorFallback[];  // 0x805F9920 ("?" fallback text)
 extern const char lbl_805F9928[];  // 0x805F9928
 extern const char lbl_805F9930[];  // 0x805F9930
 }
@@ -368,7 +368,7 @@ const char* SoErrorName(s32 code) {
     case -0x2: return (const char*)(gNetErrorText + 0x24);
     case -0x1: return (const char*)(gNetErrorText + 0x18);
     case 0: return (const char*)(gNetErrorText + 0x0);
-    default: return lbl_805F9920;
+    default: return gStrSoErrorFallback;
     }
 }
 

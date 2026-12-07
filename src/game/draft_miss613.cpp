@@ -20,7 +20,7 @@ void fn_801F5E3C(void* a, const void* b, s32 c);  // 0x801F5E3C
 void fn_801F5E48(void* a, s32 b);              // 0x801F5E48
 void fn_801F5E4C(void* a, s32 b);              // 0x801F5E4C
 
-extern u8 lbl_8035FC48[];
+extern u8 gPathCameraVtable[];
 
 extern u8 lbl_804DD180[];
 extern u8 gPacketRing[];
@@ -123,7 +123,7 @@ u8* PathCamera_Create(u8* arg0, u8* arg1, s32 arg2) {
     f32 b = lbl_805FE66C;
 
     *(s32*)(arg0 + 0x8) = 0;
-    *(u8**)(arg0 + 0x0) = lbl_8035FC48;
+    *(u8**)(arg0 + 0x0) = gPathCameraVtable;
     *(s32*)(arg0 + 0xC) = 0;
     *(s32*)(arg0 + 0x10) = 0;
     *(f32*)(arg0 + 0x14) = a;

@@ -39,7 +39,7 @@ extern u8  gPlayTimeTimer[];          // 0x805FB768 (static object, sbss)
 extern u8  lbl_805FB770[];          // 0x805FB770 (static object, sbss)
 extern u8  lbl_8047C5E8[];          // 0x8047C5E8 (__register_global_object handle)
 extern u8  lbl_8047C5F4[];          // 0x8047C5F4 (__register_global_object handle)
-extern u8  lbl_80384430[];          // 0x80384430 (vtable, base class)
+extern u8  gRenderObjectVtable[];          // 0x80384430 (vtable, base class)
 extern u8  lbl_80384470[];          // 0x80384470 (vtable)
 extern u8  lbl_803844A8[];          // 0x803844A8 (vtable)
 extern u8  lbl_803844E0[];          // 0x803844E0 (vtable)
@@ -158,8 +158,8 @@ f32 Particle_RandomAround(u8* p, f32 r) {
 // Base deleting destructor: sets the base vtable, runs its cleanup slot, frees when del > 0. Returns p.
 u8* RenderObject_Delete(u8* p, s32 del) {
     if (p) {
-        *(void**)p = (void*)lbl_80384430;
-        CallVtblCleanup(lbl_80384430, p);
+        *(void**)p = (void*)gRenderObjectVtable;
+        CallVtblCleanup(gRenderObjectVtable, p);
         if (del > 0) operator_delete(p);
     }
     return p;

@@ -83,7 +83,7 @@ extern u8   lbl_8040D500[];         // 0x8040D500
 extern u8   gEffectHandlePool[];         // 0x8040E260
 extern u8   lbl_80412998[];         // 0x80412998 (frame stats, 2 x 0x44 + ring at +0xD8)
 extern s32  lbl_80412A2C[];         // 0x80412A2C (second stats block)
-extern const char lbl_80376A10[];   // 0x80376A10 (stat format strings)
+extern const char gZcullStatFormats[];   // 0x80376A10 (stat format strings)
 }
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
@@ -459,7 +459,7 @@ void fn_8016A14C(void) {
 }
 
 // 0x8016D8C4
-// Formats the 17 frame-stat counters (lbl_80412A2C) with their format strings (lbl_80376A10,
+// Formats the 17 frame-stat counters (lbl_80412A2C) with their format strings (gZcullStatFormats,
 // variable stride), setting up lbl_805FB628/62C/630 before each print.
 void DebugDrawZcullStats(void) {
     static const u16 kOff[17] = {
@@ -471,7 +471,7 @@ void DebugDrawZcullStats(void) {
     for (s32 k = 0; k < 17; k++) {
         lbl_805FB628 = 0;
         lbl_805FB62C = step * (k + 1);
-        fn_80188F00(lbl_80376A10 + kOff[k], lbl_80412A2C[k]);
+        fn_80188F00(gZcullStatFormats + kOff[k], lbl_80412A2C[k]);
     }
 }
 

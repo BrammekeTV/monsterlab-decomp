@@ -14,7 +14,7 @@ extern u8 lbl_803589B8[];
 
 extern u8 lbl_8036CF40[];
 extern u8 lbl_8036D008[];
-extern u8 lbl_80384430[];
+extern u8 gRenderObjectVtable[];
 extern u8 lbl_80388D98[];
 extern u8 lbl_80383C68[];
 extern u8 lbl_805FFB08[];
@@ -52,7 +52,7 @@ extern "C" void fn_80116BE8(u8* a3) {
 }
 
 // 0x801D9028
-extern "C" void fn_801D9028(u8* a3) { *(void**)a3 = lbl_80384430; }
+extern "C" void fn_801D9028(u8* a3) { *(void**)a3 = gRenderObjectVtable; }
 
 // 0x8020EA34
 extern "C" void fn_8020EA34(u8* a3) { *(void**)a3 = lbl_80388D98; }

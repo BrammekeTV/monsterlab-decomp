@@ -104,7 +104,7 @@ extern f32 lbl_805FF8C4;            // 0x805FF8C4 (0.0)
 // 0x80197FE0: defined elsewhere with C++ linkage.
 extern "C++" f32 UIRfFont_GetSize(void* obj);
 
-extern const char lbl_80382048[];       // 0x80382048 ("UIRenderModule : attempt to set blend mode (%d) invalid ...")
+extern const char gUIStrInvalidBlendMode[];       // 0x80382048 ("UIRenderModule : attempt to set blend mode (%d) invalid ...")
 
 extern "C" {
 void   fn_8018D2B8(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
@@ -429,7 +429,7 @@ s32 UIRenderModule_SetBlendMode(u8* self, u32 mode) {
     case 6: val = 0x41000420u; break;
     case 7: val = 0x41000920u; break;
     default:
-        fn_8018D2B8(lbl_80382048, mode);
+        fn_8018D2B8(gUIStrInvalidBlendMode, mode);
         return 0;
     }
     GXWGFifo._u8  = 0x61;

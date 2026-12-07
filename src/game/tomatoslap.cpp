@@ -45,7 +45,7 @@ extern "C++" void* gScreenSets;    // 0x805FB654
 extern "C" {
 extern const char lbl_803582D0[];  // "Mob%d_%d_%d" format string
 
-extern const char lbl_805F84D8[];  // "Flicker" name string
+extern const char gStrFlicker[];  // "Flicker" name string
 
 extern f32 lbl_805FD08C;           // float constant (100.0f)
 
@@ -1295,7 +1295,7 @@ void TomatoSlapMob_FindElements(u8* arg0, s32 arg1, s32 arg2) {
         SysSprintf(name, lbl_803582D0, arg1, i, arg2);
         *(void**)(arg0 + 0x8 + i * 4) = ScreenSetFindElement(set, StringHash(name));
     }
-    *(void**)(arg0 + 0x18) = UIAnim_FindByName(set, StringHash(lbl_805F84D8));
+    *(void**)(arg0 + 0x18) = UIAnim_FindByName(set, StringHash(gStrFlicker));
     {
         u32 m = (u32)(s32)(lbl_805FD08C * *(f32*)(arg0 + 0x20));
         *(f32*)(arg0 + 0x4) = (f32)(RandomU32() % m) / lbl_805FD08C;

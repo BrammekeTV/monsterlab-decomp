@@ -44,7 +44,7 @@ void  UIFree(void* p);                      // 0x8018D4CC
 
 void  fn_80169704(void* a, void* b);             // 0x80169704
 
-extern u8  lbl_80382380[];                       // 0x80382380 (vtable)
+extern u8  gUIRfFontVtable[];                       // 0x80382380 (vtable)
 
 void BufferFree(void* p);
 
@@ -133,7 +133,7 @@ void* UIRfFont_Delete(u8* arg0, s32 arg1) {
         u8* slot;
         s32 i;
 
-        *(void**)arg0 = (void*)lbl_80382380;
+        *(void**)arg0 = (void*)gUIRfFontVtable;
         UIFree(*(u8**)(arg0 + 0x8));
         slot = arg0;
         for (i = 0; i < *(s32*)(arg0 + 0x124); i++, slot += 4) {

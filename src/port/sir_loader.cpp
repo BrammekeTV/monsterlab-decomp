@@ -2687,7 +2687,7 @@ static SirError UiBasePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
             if (LevelSpan(Be32(image + t), 0xB4, imageSize, &item) && SceneItemDrawPlan(plan, image, imageSize, item) != SIR_OK) return SIR_ERR_SCREENS;
         }
     }
-    // A particle effect (kind 2, sub-kind 3; vtable lbl_803836EC, 0x190 bytes): +0x140 the hash of the effect that
+    // A particle effect (kind 2, sub-kind 3; vtable gUIParticleEffectVtable, 0x190 bytes): +0x140 the hash of the effect that
     // UIParticleEffect_SetFlags spawns when the widget is shown (SpawnEffectAt looks it up in the effect table; UIParticleEffect_FindActive and
     // UIParticleEffect_UnloadAsset compare it). Left big-endian, the hash matched no effect, so none of the 143 effects of
     // shared_ui.sir (100 of them in zone 482) was ever spawned. The spawned effect at +0x178 is null in the file,

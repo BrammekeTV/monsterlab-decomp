@@ -13,7 +13,7 @@ void Rend_SetUniformScale(f32 scale);             // 0x801561C0
 s32  DisplayList_BytesWritten(void* p);               // 0x8015BA30
 void fn_801873C0(void* a, s32 b, s32 c); // 0x801873C0
 
-extern u8  lbl_805F9338;                 // 0x805F9338 (draw enable flag)
+extern u8  gSgDrawObjectsEnabled;                 // 0x805F9338 (draw enable flag)
 extern u8  lbl_80400FF0[];               // 0x80400FF0 (renderer matrix block; floats at +0..+8 = camera vector)
 extern f32 gViewMatrix[12];             // 0x804010D8 (3x4 matrix)
 extern s32 lbl_805F920C;                 // 0x805F920C (matrix build flags)
@@ -57,7 +57,7 @@ extern "C" {
 // Submits `count` scene objects (pointer array): runs the callback or sets up the model/scale
 // and draws via fn_801873C0, then flushes the display list if the budget is exceeded.
 void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
-    if (lbl_805F9338 != 0) {
+    if (gSgDrawObjectsEnabled != 0) {
         *(u8**)(arg0 + 0x3C) = NULL;
         s32 i = 0;
         for (; i < count; i++) {

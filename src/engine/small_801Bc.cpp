@@ -28,7 +28,7 @@ void  operator_delete(void* p);                                       // 0x801D4
 extern f32 lbl_805FFB44;      // 0x805FFB44 (float, minimum overlay duration)
 extern f32 lbl_805FFB2C;      // 0x805FFB2C (float, bounce rate numerator)
 extern f32 lbl_805FFBB0;      // 0x805FFBB0 (float, default value for texture slot)
-extern u8  lbl_80383ED0[];    // 0x80383ED0 (EventMgr vtable)
+extern u8  gEventMgrVtable[];    // 0x80383ED0 (EventMgr vtable)
 extern u8  lbl_80383E38[];    // 0x80383E38 (4 pointer-sized inputs)
 extern u8  lbl_80413400[];    // 0x80413400 (4 pointer-sized results)
 extern u32 gPadWords[];    // 0x80413410 (pad button word, 4 channels)
@@ -189,7 +189,7 @@ void PadConsumeButtons(s32 chan, u32 mask) {
 // Sets the EventMgr vtable and clears its queue fields.
 void EventMgrCtor(void* mgr) {
     u8* m = (u8*)mgr;
-    *(void**)m = lbl_80383ED0;
+    *(void**)m = gEventMgrVtable;
     *(u32*)(m + 0xc) = 0;
     *(u32*)(m + 0x8) = 0;
     *(u32*)(m + 0x4) = 0;
@@ -208,7 +208,7 @@ void EventMgrCtor(void* mgr) {
 // and returns the pointer.
 void* EventMgr_Delete(void* p, s32 del) {
     if (p != NULL) {
-        *(void**)p = lbl_80383ED0;
+        *(void**)p = gEventMgrVtable;
         if (del > 0) operator_delete(p);
     }
     return p;

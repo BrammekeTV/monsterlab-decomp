@@ -31,7 +31,7 @@ void fn_80234418(void* p);                                              // 0x802
 s32 WPADControlSpeaker(s32 a, s32 b, s32 c);                                   // 0x802737A8 (args assumed)
 
 extern u8 gAudio[];                    // audio manager object
-extern u8 lbl_803821D0[];              // vtable of the font object
+extern u8 gUIReapFontVtable[];              // vtable of the font object
 extern u8 lbl_803821C0[];              // source-file name string
 
 extern s32 lbl_805F93A8;               // heap tag for the font allocation
@@ -118,7 +118,7 @@ u8* fn_80196E98(u8* obj, const char* name, void* tag) {
     (void)name;
     (void)tag;
 
-    *(u8**)obj = lbl_803821D0;
+    *(u8**)obj = gUIReapFontVtable;
     p = (u8*)UIEngineAlloc(0x20, (const char*)lbl_803821C0, &lbl_805F93A8, 0x1F);
     *(u8**)(obj + 0x8) = p;
     if (p != NULL) {

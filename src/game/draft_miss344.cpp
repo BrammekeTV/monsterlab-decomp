@@ -27,12 +27,12 @@ u8*    fn_801DA788(u8* a3, s32 i);                                  // 0x801DA78
 extern u8*  gBattle;               // 0x805FBBB8
 extern u8   gWorldState[];         // 0x803E6D00 (first word: world block pointer)
 extern u8   lbl_80348F38[];        // 0x80348F38 (per-type dispatch table)
-extern s32  lbl_803C4E60[];        // 0x803C4E60 (saved per-object values, float bits)
+extern s32  gSavedAttachedValues[];        // 0x803C4E60 (saved per-object values, float bits)
 extern u8   lbl_803C4298[];        // 0x803C4298 (level info block)
 extern u8   lbl_803E6C20[];        // 0x803E6C20 (4 records of 0x1C bytes)
 
 extern u8   lbl_8047C640[];        // 0x8047C640 (camera)
-extern s32  lbl_805FB054;          // 0x805FB054 (index into lbl_803C4E60)
+extern s32  gSavedAttachedIndex;          // 0x805FB054 (index into gSavedAttachedValues)
 
 extern s32  lbl_805FB4BC;          // 0x805FB4BC (current viewport index)
 extern s32  lbl_805FB4C0;          // 0x805FB4C0 (display-list recording flag)
@@ -59,10 +59,10 @@ typedef void (*GetMtxFn)(u8* cam, f32* out);
 static const s32 kOneBits = 0x3F800000;   // 1.0f
 
 // First pass over an entity's attached list (0x70 + n*8): type 1 entries are handled by
-// fn_8003EA7C, type 0 entries read their slot-5 value into lbl_803C4E60 and are set to 1.0.
+// fn_8003EA7C, type 0 entries read their slot-5 value into gSavedAttachedValues and are set to 1.0.
 static void SaveAndSetAttached(u8* info) {
     u32 count = *(u32*)(info + 0x6C);
-    lbl_805FB054 = 0;
+    gSavedAttachedIndex = 0;
     for (u32 j = 0; j < count; j++) {
         u8* e = *(u8**)(info + j * 8 + 0x70);
         u8 type = *(u8*)(e + 0xC);
@@ -72,9 +72,9 @@ static void SaveAndSetAttached(u8* info) {
             break;
         case 0:
             if (e != NULL) {
-                lbl_803C4E60[lbl_805FB054] = SLOT_GET(type)(*(u8**)(e + 0x8), 5);
+                gSavedAttachedValues[gSavedAttachedIndex] = SLOT_GET(type)(*(u8**)(e + 0x8), 5);
                 SLOT_SET(*(u8*)(e + 0xC))(*(u8**)(e + 0x8), 5, kOneBits);
-                lbl_805FB054 += 1;
+                gSavedAttachedIndex += 1;
             }
             break;
         }
@@ -85,7 +85,7 @@ static void SaveAndSetAttached(u8* info) {
 // saved slot-5 value written back.
 static void RestoreAttached(u8* info) {
     u32 count = *(u32*)(info + 0x6C);
-    lbl_805FB054 = 0;
+    gSavedAttachedIndex = 0;
     for (u32 j = 0; j < count; j++) {
         u8* e = *(u8**)(info + j * 8 + 0x70);
         u8 type = *(u8*)(e + 0xC);
@@ -98,8 +98,8 @@ static void RestoreAttached(u8* info) {
             break;
         case 0:
             if (e != NULL) {
-                SLOT_SET(*(u8*)(e + 0xC))(*(u8**)(e + 0x8), 5, lbl_803C4E60[lbl_805FB054]);
-                lbl_805FB054 += 1;
+                SLOT_SET(*(u8*)(e + 0xC))(*(u8**)(e + 0x8), 5, gSavedAttachedValues[gSavedAttachedIndex]);
+                gSavedAttachedIndex += 1;
             }
             break;
         }

@@ -78,7 +78,7 @@ extern u8  gWorldState[];              // 0x803E6D00
 
 extern u8  lbl_803C2A00[];             // 0x803C2A00 (+0x20: screen-set owner)
 extern u8  lbl_803C4298[];             // 0x803C4298 (+4: object with vtable)
-extern s32 lbl_803C44A0[];             // 0x803C44A0 (default settings, 13 words)
+extern s32 gDefaultSettings[];             // 0x803C44A0 (default settings, 13 words)
 extern u8  gFrameFx[];             // 0x8040E5F0 (frame effects object)
 extern u8  lbl_8047C640[];             // 0x8047C640 (camera)
 extern u8  gParticleEffectMgr[];             // 0x8047C760 (effect manager)
@@ -314,7 +314,7 @@ static inline s32 ZoneTotal(void) {
 void Engine_BootSetup(void) {
     u8* blk = (u8*)MemAllocDefault(0x9C);
     for (u32 i = 0; i < 13; i++) {
-        *(s32*)(blk + i * 4) = lbl_803C44A0[i];
+        *(s32*)(blk + i * 4) = gDefaultSettings[i];
     }
     *(s32*)(blk + 0x34) = 1;
     *(s32*)(blk + 0x38) = 2;

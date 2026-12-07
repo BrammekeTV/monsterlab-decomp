@@ -5,7 +5,7 @@ void operator_delete(void* p);                                    // 0x801D426C
 
 void TextureRelease(void* tex);                                   // 0x80184028
 
-extern u8 lbl_803821D0[];          // 0x803821D0 (vtable)
+extern u8 gUIReapFontVtable[];          // 0x803821D0 (vtable)
 }
 
 extern "C" void* FontDrawString(u8*, u8*, u32, u32, u32, u32);
@@ -18,7 +18,7 @@ extern "C" {
 void* UIReapFont_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         u8* ref = *(u8**)(arg0 + 0x8);
-        *(void**)arg0 = lbl_803821D0;
+        *(void**)arg0 = gUIReapFontVtable;
         if (ref != NULL) {
             u8* tex = *(u8**)(ref + 0x4);
             s32 rc = *(s32*)(tex + 0x24) - 1;

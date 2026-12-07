@@ -14,7 +14,7 @@ void   UIElement_InitBase(void* obj);                                  // 0x8019
 
 s32    UIElement_ApplyBlendMode(void* obj);                                  // 0x8019B7D8
 
-extern const char lbl_80382F10[];   // 0x80382F10 ("UIModel.cpp")
+extern const char gStrUIModelCpp[];   // 0x80382F10 ("UIModel.cpp")
 
 extern u8 lbl_80382F1C[];           // 0x80382F1C (vtable)
 
@@ -45,7 +45,7 @@ void UIModel_SetModel(u32 a0, BOOL a1) {
 // 0x801A2588
 // UIModel constructor: identity-style defaults (0/1 float blocks at +0x148..+0x184).
 void* UIModel_Create(void) {
-    u8* o = (u8*)UIEngineAlloc(0x188, lbl_80382F10, &lbl_805F9460, 0x26);
+    u8* o = (u8*)UIEngineAlloc(0x188, gStrUIModelCpp, &lbl_805F9460, 0x26);
     if (o != NULL) {
         *(void**)(o + 0x138) = lbl_80382F1C;
     }

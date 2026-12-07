@@ -150,7 +150,7 @@ void* UIAnimPlayer_Alloc(void* anim);                                           
 
 void UIAnimPlayer_Start(void* h, void* owner);                                     // 0x801ABCEC
 
-extern const char lbl_80382AF0[];   // 0x80382AF0 (animation not found message)
+extern const char gUIStrAnimNotFound[];   // 0x80382AF0 (animation not found message)
 }
 
 typedef s32  (*WidgetPosFn)(void* el, s32 a, f32 x, f32 y);
@@ -999,7 +999,7 @@ s32 UIElement_AllocAnimPlayer(u8* obj, void* desc, s8 prio, f32 speed) {
     }
     u8* h = (u8*)UIAnimPlayer_Alloc(desc);
     if (h == NULL) {
-        UIDebugLog(lbl_80382AF0);
+        UIDebugLog(gUIStrAnimNotFound);
         return -2;
     }
     UIAnimPlayer_Start(h, obj);

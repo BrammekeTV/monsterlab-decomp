@@ -17,7 +17,7 @@ extern u8  lbl_80357514[];       // script name "ResetCounter"
 
 extern u8  lbl_8035D950[];       // object vtable
 
-extern u8  lbl_8035DC48[];       // object vtable
+extern u8  gGrowJuiceTentacleVtable[];       // object vtable
 
 extern f32 lbl_805FB168;         // mutable float global
 

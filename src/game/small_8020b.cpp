@@ -40,11 +40,11 @@ extern f32 lbl_806004F0;             // 0x806004F0 (lower bound for the clamped 
 extern f32 lbl_806004F4;             // 0x806004F4 (upper bound for the clamped levels)
 extern u8  lbl_80387660[];           // 0x80387660 (vtable of the child object)
 extern const char lbl_80387640[];    // 0x80387640 (string copied into the object)
-extern const char lbl_80387D40[];    // 0x80387D40 (fallback string for out-of-range lookups)
+extern const char gStrEnumFallback[];    // 0x80387D40 (fallback string for out-of-range lookups)
 extern u8  lbl_80349314[];           // 0x80349314 (5 string pointers)
 extern u8  lbl_80349328[];           // 0x80349328 (186 string pointers)
 extern u8  lbl_80349610[];           // 0x80349610 (3 string pointers, discipline letters)
-extern u8  lbl_80388D00[];           // 0x80388D00 (3 StringHash values)
+extern u8  gDisciplineLetterHashes[];           // 0x80388D00 (3 StringHash values)
 
 // Clamps v to [lbl_806004F0, lbl_806004F4] with the same NaN behaviour as the original compares.
 static f32 ClampToRange(f32 v) {
@@ -194,7 +194,7 @@ void AiSelectionCallback_Update(u8* p) {
 // Returns the string for index idx in the 5-entry table, or the fallback string when idx is out of range.
 const char* LimbEnumName(s32 idx) {
     if (idx >= 0 && idx < 5) return *(const char**)(lbl_80349314 + idx * 4);
-    return lbl_80387D40;
+    return gStrEnumFallback;
 }
 
 // 0x8020E438
@@ -202,22 +202,22 @@ const char* LimbEnumName(s32 idx) {
 // The original copies the table to the stack first; the table is constant, so it is read directly here.
 const char* PartDefEnumName(s32 idx) {
     if (idx >= 0 && idx < 0xBA) return *(const char**)(lbl_80349328 + idx * 4);
-    return lbl_80387D40;
+    return gStrEnumFallback;
 }
 
 // 0x8020E498
 // Discipline index (0..2) to its one-letter string; anything else gives the fallback string.
 const char* DisciplineLetter(s32 discipline) {
     if (discipline >= 0 && discipline < 3) return *(const char**)(lbl_80349610 + discipline * 4);
-    return lbl_80387D40;
+    return gStrEnumFallback;
 }
 
 // 0x8020E4E8
-// Maps one of the three StringHash values in lbl_80388D00 to 0, 1 or 2. Returns -1 when none matches.
+// Maps one of the three StringHash values in gDisciplineLetterHashes to 0, 1 or 2. Returns -1 when none matches.
 s32 fn_8020E4E8(s32 hash) {
-    if ((u32)hash == *(u32*)(lbl_80388D00 + 0)) return 0;
-    if ((u32)hash == *(u32*)(lbl_80388D00 + 4)) return 1;
-    if ((u32)hash == *(u32*)(lbl_80388D00 + 8)) return 2;
+    if ((u32)hash == *(u32*)(gDisciplineLetterHashes + 0)) return 0;
+    if ((u32)hash == *(u32*)(gDisciplineLetterHashes + 4)) return 1;
+    if ((u32)hash == *(u32*)(gDisciplineLetterHashes + 8)) return 2;
     return -1;
 }
 

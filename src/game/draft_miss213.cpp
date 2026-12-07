@@ -32,7 +32,7 @@ extern const char gStrNotFound[];  // "Not found"
 extern const char gStrNotFoundUpper[];  // "NOT FOUND"
 extern const char gEmptyString[];  // ""
 extern const char lbl_805F8F80[];  // slot name format
-extern const char lbl_8036D290[];  // "min:sec" time format
+extern const char gStrMinSecFormat[];  // "min:sec" time format
 
 typedef void (*VCamFn213)(u8* self);
 typedef void (*VMtxFn213)(u8* self, f32* out);
@@ -526,7 +526,7 @@ void fn_8011D9C0(u8* self) {  // self unused
         if (i < n) {
             UIText_SetString(h1, pairs[i].name);
             u32 t = (u32)pairs[i].val;
-            SysSprintf(buf, lbl_8036D290, t / 60, t % 60);
+            SysSprintf(buf, gStrMinSecFormat, t / 60, t % 60);
             UIText_SetString(h2, buf);
         } else {
             UIElement_SetVisibleFlag(h1, 0);

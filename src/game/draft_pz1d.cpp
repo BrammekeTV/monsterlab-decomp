@@ -26,7 +26,7 @@ f64   tan(f64 x);                                     // 0x8033F17C
 
 extern ScriptFunc gScriptFuncs[];       // 0x80484230
 
-extern const char lbl_80383E58[];       // 0x80383E58 ("FadeToOverlayAlphaTask")
+extern const char gStrFadeToOverlayAlphaTask[];       // 0x80383E58 ("FadeToOverlayAlphaTask")
 extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
 
 extern s8    lbl_805FB6C1;              // 0x805FB6C1 (hash cached flag)
@@ -133,7 +133,7 @@ u8* fn_801B7D5C(u8* arg0, u32 a3, f32 a1, f32 a2) {
     *(f32*)(arg0 + 0x8) = inv;
     *(s32*)(arg0 + 0x10) = (a3 != 0) ? 1 : 2;
     if (lbl_805FB6C1 == 0) {
-        gHashFadeToOverlayAlphaTask = StringHash(lbl_80383E58);
+        gHashFadeToOverlayAlphaTask = StringHash(gStrFadeToOverlayAlphaTask);
         lbl_805FB6C1 = 1;
     }
     *(u32*)(arg0 + 0x64) = gHashFadeToOverlayAlphaTask;

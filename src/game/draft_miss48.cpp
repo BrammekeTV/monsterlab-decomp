@@ -166,8 +166,8 @@ extern u8 lbl_80348F38[];                  // dispatch table
 extern u8 gScreenSize[];                  // screen size record
 
 extern const char gDefaultSystemMessage[];          // default system message
-extern const char lbl_805F96C8[];          // line separator
-extern const char lbl_805F96CC[];          // line format
+extern const char gSystemMessageLineSeparator[];          // line separator
+extern const char gSystemMessageLineFormat[];          // line format
 extern f32 lbl_80600078;
 extern s32 lbl_805FB51C;
 extern s32 lbl_805FB63C;
@@ -908,7 +908,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         s32 lines = 1;
         char* p = buf;
         while (p != NULL) {
-            p = fn_80338BC0(p, lbl_805F96C8);
+            p = fn_80338BC0(p, gSystemMessageLineSeparator);
             if (p != NULL) {
                 p += 1;
                 lines += 1;
@@ -919,7 +919,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         s32 y = 0;
         for (s32 i = 0; i < lines; i++) {
             char* line = cur;
-            cur = fn_80338BC0(line, lbl_805F96C8);
+            cur = fn_80338BC0(line, gSystemMessageLineSeparator);
             if (cur != NULL) {
                 *cur = 0;
                 cur += 1;
@@ -928,7 +928,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
             fn_80188EDC(line, &w, &h);
             lbl_805FB628 = (*(s32*)gScreenSize - w) / 2;
             lbl_805FB62C = y + (*(s32*)(gScreenSize + 4) / 2 - h);
-            fn_80188F00(lbl_805F96CC, line);
+            fn_80188F00(gSystemMessageLineFormat, line);
             y += lineH;
         }
         fn_80188E5C(NULL);

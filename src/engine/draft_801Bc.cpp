@@ -12,7 +12,7 @@ void* MemAllocCounted(s32 n);                             // 0x801D40E0
 
 extern u8 gWorldState[];       // 0x803E6D00
 extern u8 lbl_80383B98[];      // 0x80383B98 (rumble table base)
-extern u8 lbl_80383BAC[];      // 0x80383BAC (rumble channel vtable)
+extern u8 gRumbleChannelVtable[];      // 0x80383BAC (rumble channel vtable)
 extern u8 gRumbleChannels[];      // 0x804133D8 (rumble channel slots, 4 entries)
 
 void RumbleUpdate(void);
@@ -163,7 +163,7 @@ void RumbleInit(void) {
             *(f32*)(p + 0xC) = 0.0f;
             *(u8*)(p + 0x10) = 0;
             *(u8*)(p + 0x11) = 0;
-            *(u8**)(p + 0x0) = lbl_80383BAC;
+            *(u8**)(p + 0x0) = gRumbleChannelVtable;
             *(u8*)(p + 0x48) = 0;
             OSCreateAlarm(p + 0x18);
             fn_80234840(p + 0x18, p);

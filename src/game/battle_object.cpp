@@ -38,8 +38,8 @@ s32  BattleLogAdd(void* log, const char* text);        // 0x802207A0
 void* memset(void* p, int c, unsigned long n);
 }
 extern u8* gBattle;         // 0x805FBBB8
-extern char lbl_80388F4C[]; // "Speed roll: %d + %d bonus = %d"
-extern u8 lbl_8038901C[];   // battle vtable
+extern char gStrSpeedRoll[]; // "Speed roll: %d + %d bonus = %d"
+extern u8 gBattleVtable[];   // battle vtable
 extern void* gLab;          // 0x805FBBC8
 
 // Battle layout (gBattle):
@@ -162,7 +162,7 @@ static inline f32 Tuning(u32 ofs) {
 
 // 0x8020F8E0
 u8* BattleCtor(u8* b) {
-    *(u8**)b = lbl_8038901C;
+    *(u8**)b = gBattleVtable;
     RngInit(b + 4);
     *(u32*)(b + 0xA08) = 0;
     *(u32*)(b + 0xA0C) = 0;
@@ -243,7 +243,7 @@ u8* BattleCtor(u8* b) {
 // 0x8020FEEC
 u8* BattleDtor(u8* b, s32 del) {
     if (b == NULL) return b;
-    *(u8**)b = lbl_8038901C;
+    *(u8**)b = gBattleVtable;
     BattleDropObjects(b);
     for (s32 i = 0; i < 2; i++)
         for (s32 j = 0; j < 2; j++) BlockPoolDestroy(*(u8**)(b + 0xA3C + i * 8 + j * 4), 1);
@@ -411,7 +411,7 @@ void BattleSpeedRoll(u8* b) {
         s32 old = roll[i];
         roll[i] = old + total;
         char buf[0xB0];
-        SysSprintf(buf, lbl_80388F4C, old, total, roll[i]);
+        SysSprintf(buf, gStrSpeedRoll, old, total, roll[i]);
         BattleLogAdd(*(void**)(gBattle + i * 4 + 0xA3C), buf);
     }
     if (acted > 1) b[0xA50] = 1;

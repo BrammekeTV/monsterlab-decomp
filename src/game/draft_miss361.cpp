@@ -16,7 +16,7 @@ s32  fn_801D54B0(u8* p, s32 flags);
 
 extern u8  lbl_80412B20[];   // static record
 extern u8  lbl_80556AE0[];
-extern u8  lbl_803874F4[];   // vtable of the audio manager
+extern u8  gAudioManagerVtable[];   // vtable of the audio manager
 extern u8* lbl_805FB608;     // global object pointer
 extern s32 gAudioBusy;     // audio busy flag
 extern s32 lbl_805FBB30;
@@ -127,9 +127,9 @@ void* WiiDriver_Construct(void* self) {
     u8* p = (u8*)self;
 
     *(u8*)(p + 0xA0) = 0;
-    *(void**)p = lbl_803874F4;
+    *(void**)p = gAudioManagerVtable;
     *(s32*)(p + 0xA4) = 0;
-    (*(void (**)(void*))(lbl_803874F4 + 0x60))(self);
+    (*(void (**)(void*))(gAudioManagerVtable + 0x60))(self);
     lbl_805FBB30 = 0;
     if (lbl_805FBB60 == 0 && fn_801D54B0(lbl_80556AE0, 0x80000) != 0) {
         lbl_805FBB60 = 1;

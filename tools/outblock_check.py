@@ -31,7 +31,7 @@ LOAD = {'lwz': 4, 'lhz': 2, 'lha': 2, 'lbz': 1, 'lfs': 4, 'lfd': 8}
 STORE = {'stw': 4, 'sth': 2, 'stb': 1, 'stfs': 4, 'stfd': 8}
 ARGS = ['r%d' % i for i in range(3, 11)]
 VOLATILE = ['r0'] + ['r%d' % i for i in range(3, 13)]
-UI_VTABLES = ['lbl_80382C78', 'lbl_80382DA4', 'lbl_80382E2C', 'lbl_803830B4', 'lbl_80382F1C', 'lbl_803836EC', 'lbl_80382EA0',
+UI_VTABLES = ['lbl_80382C78', 'lbl_80382DA4', 'lbl_80382E2C', 'lbl_803830B4', 'lbl_80382F1C', 'gUIParticleEffectVtable', 'lbl_80382EA0',
               'lbl_8038336C', 'lbl_803832F4', 'lbl_80383278', 'lbl_803833E0', 'lbl_803835E8', 'lbl_80383638', 'lbl_80383790']
 SIZES = {'f32': 4, 's32': 4, 'u32': 4, 'int': 4, 'BOOL': 4, 'float': 4, 's16': 2, 'u16': 2, 'u8': 1, 's8': 1, 'char': 1, 'bool': 1,
          'f64': 8, 's64': 8, 'u64': 8, 'double': 8, 'Vec3': 12, 'Quat': 16, 'Scalar': 4, 'Vec2': 8, 'Vec4': 16}

@@ -1,0 +1,91 @@
+# naming_53: names from reading the code/asm (old new  # evidence)
+lbl_803836EC gUIParticleEffectVtable  # extern notes: UIParticleEffect vtable; used by UIParticleEffect_Create UIScreen_FixupNode UiBasePlan
+lbl_80382380 gUIRfFontVtable  # extern notes: vtable for kind 1; used by UIRfFont_Init UIRfFont_Delete
+lbl_803821D0 gUIReapFontVtable  # extern notes: vtable for kind 0 / vtable of the font object; used by UIReapFont_Delete
+lbl_80384430 gRenderObjectVtable  # extern notes: vtable, base class; used by RenderObject_Delete
+lbl_8035FC48 gPathCameraVtable  # extern notes: vtable (address only; used by PathCamera_Delete PathCamera_Create
+lbl_8035DC48 gGrowJuiceTentacleVtable  # extern notes: object vtable; used by GrowJuiceTentacle_Delete
+lbl_805FB5A0 gFilmDustTextureBuilt  # extern notes: film dust texture built; used by
+lbl_805FB054 gSavedAttachedIndex  # extern notes: index into lbl_803C4E60; used by SaveAndSetAttached RestoreAttached
+lbl_805F9968 gCameraAngleOverride  # extern notes: camera angle override, 90.0 = unset; used by
+lbl_805F9920 gStrSoErrorFallback  # extern notes: "?" fallback text; used by SoErrorName
+lbl_805F9908 gSavePathSeparators  # extern notes: path separators; used by SaveOpen
+lbl_805F96CC gSystemMessageLineFormat  # extern notes: line format; used by ShowSystemMessage
+lbl_805F96C8 gSystemMessageLineSeparator  # extern notes: line separator; used by ShowSystemMessage
+lbl_805F9558 gDebugMenuLabelFormat  # extern notes: "%s: %s"; used by DebugMenu_FormatLabel
+lbl_805F9339 gSgDrawListEnabled  # extern notes: draw enabled; used by SgDrawQueue_DrawList
+lbl_805F9338 gSgDrawObjectsEnabled  # extern notes: draw enable flag; used by SgDrawQueue_DrawObjects
+lbl_805F9328 gSgDrawListPassEnabled  # extern notes: draw enable byte; used by Sg_DrawListPass
+lbl_805F9254 gCopyVerticalFilter  # extern notes: copy vertical filter; used by
+lbl_805F90E8 gNetUiScreenHashes  # extern notes: two screen-hash ids; used by Net_IsUiScreenPushed
+lbl_805F8F94 gQuestCounterFormat  # extern notes: , "%d/%d" format; used by QuestLogBook_GetCounter
+lbl_805F8E90 gPrintTableName  # extern notes: table name, printed as %s by the PrintBit/PrintInt/PrintFloat helpers; used by PrintBit PrintInt PrintFloat Level_PrintBit Level_PrintInt
+lbl_805F8628 gBattleHudActionLabelHashes  # extern notes: HUD element hashes, one per side; used by BattleHud_SetActionLabel
+lbl_805F85E8 gSelectionHudNotReadyEvents  # extern notes: UI events sent while an action is not ready; used by ShowSelectionHUD
+lbl_805F84D8 gStrFlicker  # extern notes: "Flicker" name string; used by TomatoSlapMob_FindElements
+lbl_805F828C gTroublescopeCounterFormat  # extern notes: "%d/%d"; used by Troublescope_Init
+lbl_803C7130 gAssetNameBuffer  # extern notes: asset name buffer; used by SplashScreen_BuildAssetName BadgesBook_StepType
+lbl_803C7120 gMonsterNameBuffer  # extern notes: monster name buffer; used by InventoryPartGetMonsterName
+lbl_803C5670 gAiIdentityQuat  # extern notes: quat, identity once initialised; used by AiCharacterOrientBoneToTarget AiCharacterChooseGuard
+lbl_803C4E60 gSavedAttachedValues  # extern notes: saved per-object values, float bits / index into lbl_803C4E60; used by SaveAndSetAttached RestoreAttached
+lbl_803C4E50 gBattleDebugCameraAngles  # extern notes: debug angle table, degrees; used by Battle_DebugTweakCamera
+lbl_803C4DC0 gTextureCycleCounters  # extern notes: per-kind texture cycle counters; used by FindZoneObj
+lbl_803C4D48 gFieldRepairWheelCenter  # extern notes: wheel center, 3 floats; used by FieldRepair_SpinWheel FieldRepair_PickSlot
+lbl_803C44A0 gDefaultSettings  # extern notes: default settings, 13 words; used by Engine_BootSetup
+lbl_80398458 gRenderModeEurgb60Progressive  # extern notes: EURGB60 progressive; used by
+lbl_8039841C gRenderModeEurgb60Interlaced  # extern notes: EURGB60 interlaced; used by
+lbl_803983E0 gRenderModePal50  # extern notes: PAL 50 Hz; used by
+lbl_803983A4 gRenderModeMpalProgressive  # extern notes: MPAL progressive; used by
+lbl_80398368 gRenderModeMpalInterlaced  # extern notes: MPAL interlaced; used by
+lbl_8039832C gRenderModeNtscProgressive  # extern notes: NTSC progressive; used by
+lbl_803982F0 gRenderModeNtscInterlaced  # extern notes: NTSC interlaced; used by
+lbl_8038901C gBattleVtable  # extern notes: battle vtable; used by BattleCtor BattleDtor
+lbl_80388F4C gStrSpeedRoll  # extern notes: "Speed roll: %d + %d bonus = %d"; used by BattleSpeedRoll
+lbl_80388D28 gPartSlotNames  # extern notes: part slot names; used by AssignFieldRepairHealthPointsToPlayer PartSlotName
+lbl_80388D00 gDisciplineLetterHashes  # extern notes: 3 StringHash values; used by DisciplineLetter
+lbl_80387F68 gAnimNameHashes  # extern notes: 0x92 animation name hashes; used by CharacterStartAttack PlayCharacterAnimation
+lbl_80387D40 gStrEnumFallback  # extern notes: fallback string for out-of-range lookups; used by LimbEnumName PartDefEnumName DisciplineLetter
+lbl_803874F4 gAudioManagerVtable  # extern notes: vtable of the audio manager; used by WiiDriver_Construct
+lbl_80386EA8 gSaveIconNameFormat  # extern notes: icon file name format; used by Save_BuildBanner
+lbl_80386E98 gStrSaveBannerPath  # extern notes: "wiisave/banner"; used by Save_BuildBanner
+lbl_80386528 gHomeButtonArchiveSuffixes  # extern notes: home button archive suffixes, 0x10 apart per language; used by HomeButtonInit
+lbl_80383ED0 gEventMgrVtable  # extern notes: EventMgr vtable; used by EventMgrCtor EventMgr_Delete
+lbl_80383E58 gStrFadeToOverlayAlphaTask  # extern notes: "FadeToOverlayAlphaTask"; used by
+lbl_80383BAC gRumbleChannelVtable  # extern notes: rumble channel vtable; used by RumbleInit
+lbl_803836C0 gUIStrParticleAllocFailed  # extern notes: allocation failed message; used by UIParticleEffect_Create
+lbl_803836A8 gStrUIParticleEffectCpp  # extern notes: "UIParticleEffect.cpp"; used by UIParticleEffect_Create
+lbl_80383084 gUIStrEntityOffsetBoneNotFound  # extern notes: "UIEntity : unable to locate offset bone ..."; used by UIEntity_UpdateBones
+lbl_80383050 gUIStrEntityRootBoneNotFound  # extern notes: "UIEntity : unable to locate root bone position ..."; used by UIEntity_UpdateBones
+lbl_80382F80 gStrUIEntityCpp  # extern notes: "UIEntity.cpp"; used by UIEntity_SetBone UIEntity_Create
+lbl_80382F10 gStrUIModelCpp  # extern notes: "UIModel.cpp"; used by UIModel_Create
+lbl_80382E90 gStrUISlideshowCpp  # extern notes: "UISlideshow.cpp"; used by UISlideshow_Create
+lbl_80382CFC gStrNameToken  # extern notes: "$" name token string; used by UITextMeasureFormatLength
+lbl_80382AF0 gUIStrAnimNotFound  # extern notes: animation not found message; used by UIElement_AllocAnimPlayer
+lbl_80382970 gUIStrBadEntryKind  # extern notes: bad entry kind message; used by UIAssetMgr_Load
+lbl_803828C8 gStrUIAssetMgrSource  # extern notes: source file name for the allocator; used by UIAssetMgr_BuildPath UIAssetMgr_Load
+lbl_80382868 gUIStrSoundIndexOutOfRange  # extern notes: string (index out of range; used by UISoundList_GetSoundByIndex
+lbl_80382808 gUIStrTextureIndexOutOfRange  # extern notes: string (index out of range; used by UITextureList_GetTextureByIndex
+lbl_80382748 gUIStrDeferredRenderOverflow  # extern notes: overflow log string; used by UIScreen_AddDeferredRender
+lbl_80382048 gUIStrInvalidBlendMode  # extern notes: "UIRenderModule : attempt to set blend mode (%d) invalid ..."; used by UIRenderModule_SetBlendMode
+lbl_80382010 gUIStrListReallocStreaming  # extern notes: "UIList : reallocation attempt with streaming ...\n"; used by UIList_Realloc
+lbl_80381FC8 gUIStrNullScreenEntry  # extern notes: UI script: null screen entry; used by UIEvent_SendToAllScreens UIEvent_SendToTopScreenAndChildren
+lbl_80381E68 gUIStrTextureIndexNotFound  # extern notes: textureList index not found; used by UITextureList_GetTexture
+lbl_80381974 gUIStrScreenPopTrace  # extern notes: UIScreen_Pop trace; used by UIScreen_PopScreen
+lbl_803812F8 gUIStrEngineNotInitialized  # extern notes: "UIEngine : not initialized ...\n"; used by UIEngine_Update
+lbl_80376BE8 gSgDefaultMemCallbacks  # extern notes: default SG memory callback table; used by SgInit
+lbl_80376A10 gZcullStatFormats  # extern notes: stat format strings; used by DebugDrawZcullStats
+lbl_80376980 gStrFileVersionError  # extern notes: , file version error format; used by CheckWiiFileVersion
+lbl_80376840 gHueCycleChannelWeights  # extern notes: per-channel weights; used by FrameFx_HueCycle_Apply
+lbl_8037682C gStrFilmGrain1  # extern notes: "FilmGrain1"; used by
+lbl_80376820 gStrFilmGrain0  # extern notes: "FilmGrain0"; used by
+lbl_80376810 gStrFilmDust  # extern notes: "FilmDust"; used by
+lbl_80375D80 gAlertWidgetHashes  # extern notes: 6 widget hashes; used by AlertShowScreen
+lbl_80375BDC gStrZoneLoadQueueFull  # extern notes: ZoneLoadAsync: queue full message; used by ZoneLoadAsync
+lbl_8036D348 gRecipesBookPageVtable  # extern notes: UI page vtable; used by RecipesBook_Init
+lbl_8036D290 gStrMinSecFormat  # extern notes: "min:sec" time format; used by SortPairs213
+lbl_8036D230 gBadgesBookPageVtable  # extern notes: UI page vtable; used by BadgesBook_Init
+lbl_8036D1BC gPartsBookPageVtable  # extern notes: UI page vtable; used by PartsBook_Init
+lbl_8036CA20 gNetChunkSizeTable  # extern notes: word table, 0x50 entries; used by GameNetGetChunkSizeCallback
+lbl_803698F0 gStrPrintBitFormat  # extern notes: format string: "bit %s[%d] = %d"; used by PrintBit Level_PrintBit FSM_PrintBit
+lbl_803698DC gStrPrintIntFormat  # extern notes: format string: int print; used by PrintInt Level_PrintInt FSM_PrintBit FSM_PrintInt
+lbl_803698C8 gStrPrintFloatFormat  # extern notes: format string: "f32 %s[%d] = %5.2f"; used by PrintFloat Level_PrintFloat FSM_PrintInt FSM_PrintFloat

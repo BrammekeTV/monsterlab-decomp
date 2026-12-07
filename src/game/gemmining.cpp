@@ -98,7 +98,7 @@ extern f32 lbl_803475A8[];          // 0x803475A8
 
 extern f32 lbl_803475B4[];          // 0x803475B4
 
-extern s32 lbl_803C4DC0[];          // 0x803C4DC0 (per-kind texture cycle counters)
+extern s32 gTextureCycleCounters[];          // 0x803C4DC0 (per-kind texture cycle counters)
 
 extern f32 lbl_805FCDA4;            // 0x805FCDA4 (2.3283064e-10f, 1/2^32)
 
@@ -226,7 +226,7 @@ static void GemInit(u8* arg0, void* set, s32 idx, s32 cursor, const char* animNa
     *(s32*)(arg0 + 0x10) = lbl_80347578[idx];
     *(f32*)(arg0 + 0x28) = a + (b - a) * t;
     *(void**)(arg0 + 0x20) = UIAnim_FindByName(set, StringHash(animName));
-    switch (lbl_803C4DC0[cursor]) {
+    switch (gTextureCycleCounters[cursor]) {
     case 0:
         *(void**)(arg0 + 0x54) = ScreenSetFindElement(set, hashA);
         break;
@@ -237,7 +237,7 @@ static void GemInit(u8* arg0, void* set, s32 idx, s32 cursor, const char* animNa
         *(void**)(arg0 + 0x54) = ScreenSetFindElement(set, hashC);
         break;
     }
-    lbl_803C4DC0[cursor] = (lbl_803C4DC0[cursor] + 1) % 3;
+    gTextureCycleCounters[cursor] = (gTextureCycleCounters[cursor] + 1) % 3;
 }
 
 // Pointer-slot helpers for virtual calls that go through a sub-object stored at +0x138.

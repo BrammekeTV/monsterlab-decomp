@@ -35,7 +35,7 @@ extern f32 lbl_806002D8;                    // 0x806002D8
 extern s32 lbl_805FB970, lbl_805FB974;     // 0x805FB970 / 0x805FB974 (movie / session flags)
 extern u8* lbl_805FB964;                    // 0x805FB964 (session object, vtable call)
 extern s32 gPendingResponseId;                    // 0x805FB438 (pending response id)
-extern u32 lbl_805F90E8[];                  // 0x805F90E8 (two screen-hash ids)
+extern u32 gNetUiScreenHashes[];                  // 0x805F90E8 (two screen-hash ids)
 extern u8  lbl_803C4298[];                  // 0x803C4298 (level info block)
 extern u8  lbl_803F22D8[];                  // 0x803F22D8 (global object)
 extern u8  lbl_803F22C8[];                  // 0x803F22C8 (global object handle)
@@ -155,7 +155,7 @@ void SendResponse(void) {
 // Returns 1 if either of the two tracked UI screens is currently pushed, else 0.
 u32 Net_IsUiScreenPushed(void) {
     for (s32 i = 0; i < 2; i++) {
-        if (UIScreen_Is_Pushed(lbl_805F90E8[i]) == 1) return 1;
+        if (UIScreen_Is_Pushed(gNetUiScreenHashes[i]) == 1) return 1;
     }
     return 0;
 }
