@@ -16,8 +16,8 @@ s32   RaySceneTest(void* ray);                                      // 0x8007045
 int   SysSprintf(char* buf, const char* fmt, ...);
 
 void* MemAllocDefault(u32 size);                                    // 0x801D4650
-void  fn_800C1DC0(u8* p);                                           // 0x800C1DC0
-void  fn_800C1F18(u8* p);                                           // 0x800C1F18
+void  TrackPieceGroups_CountMatches(u8* p);                                           // 0x800C1DC0
+void  TrackPieceGroups_CollectMatches(u8* p);                                           // 0x800C1F18
 void  fn_800C6D98(u8* slot, u8* owner, u8* e);                      // 0x800C6D98
 void  fn_800C6CE4(u8* slot, u8* owner, u8* e);                      // 0x800C6CE4
 void  fn_800C6E48(u8* slot, u8* owner, u8* e);                      // 0x800C6E48
@@ -221,8 +221,8 @@ typedef void (*VCallThis)(u8* self);
 // 0x800C2180
 // Builds a table of arg2 entries (0x18 bytes each, at *(arg0)) from the source array arg1
 // (8-byte {data, count} items): each entry gets a copy of the source words (count at +4,
-// allocation mode 1 at +8, data at +0) and is then processed by fn_800C1DC0 / fn_800C1F18.
-void fn_800C2180(u8* arg0, u8* arg1, s32 arg2) {
+// allocation mode 1 at +8, data at +0) and is then processed by TrackPieceGroups_CountMatches / TrackPieceGroups_CollectMatches.
+void TrackPieceGroups_Build(u8* arg0, u8* arg1, s32 arg2) {
     *(s32*)(arg0 + 4) = arg2;
     *(s32*)(arg0 + 8) = 1;
     *(void**)arg0 = MemAllocDefault((u32)(arg2 * 0x18));
@@ -237,8 +237,8 @@ void fn_800C2180(u8* arg0, u8* arg1, s32 arg2) {
         for (s32 j = 0; j < cnt; j++) {
             *(s32*)(*(u8**)e + j * 4) = *(s32*)(data + j * 4);
         }
-        fn_800C1DC0(e);
-        fn_800C1F18(e);
+        TrackPieceGroups_CountMatches(e);
+        TrackPieceGroups_CollectMatches(e);
     }
 }
 
@@ -249,7 +249,7 @@ typedef void (*VCallThisInt)(u8* self, s32 a);
 // owner (vtable slot 0x14 of the table at +0xC) for an object, runs its slot 0xC8 with 0 and,
 // if there is one, pushes it at the front of the ring (+0x6C head, +0x70 tail, +0x74 capacity,
 // +0x78 slots, +0x7C last slot used).
-void fn_800C2760(u8* arg0, u8* arg1) {
+void TrackRing_Init(u8* arg0, u8* arg1) {
     *(s32*)(arg0 + 0x8) = 0;
     *(u8**)(arg0 + 0x60) = arg1;
     *(s32*)(arg0 + 0x0) = 0;
@@ -297,7 +297,7 @@ void fn_800C2760(u8* arg0, u8* arg1) {
 // Clears the same ring container: pops every slot from the tail (calling vtable slot 0xCC on
 // each popped object), then calls slot 0xC0 on each of the +0x5C objects stored at +0xC and
 // zeroes the +0xC..+0x5C words.
-void fn_800C28C4(u8* arg0) {
+void TrackRing_Clear(u8* arg0) {
     while (*(s32*)(arg0 + 0x6C) >= 0 && *(s32*)(arg0 + 0x70) >= 0) {
         u8* item = NULL;
         s32 head = *(s32*)(arg0 + 0x6C);
@@ -352,7 +352,7 @@ typedef f32 (*VCallRetF32)(u8* self);
 // (vtable slot 0xD0) from the total (vtable slot 0x20 of the table at +0xD4) until the remainder
 // is within +-0.0001 (return that object) or no longer positive (return the current object).
 // +0x7C is kept pointing at the current slot.
-u8* fn_800C2FF0(u8* arg0) {
+u8* TrackRing_GetCurrentPiece(u8* arg0) {
     s32 head = *(s32*)(arg0 + 0x6C);
     s32 tail = *(s32*)(arg0 + 0x70);
     u8* item = NULL;

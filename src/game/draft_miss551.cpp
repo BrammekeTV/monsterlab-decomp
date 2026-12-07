@@ -8,7 +8,7 @@ extern f32 lbl_805FDF1C;
 extern f32 lbl_805FDF60;
 extern f32 lbl_805FE258;
 
-extern "C" u8* fn_800C52F0(u8* p, s32 del);  // 0x800C52F0 (C++ linkage in small_800C.cpp)
+extern "C" u8* DistanceTrackRing_Delete(u8* p, s32 del);  // 0x800C52F0 (C++ linkage in small_800C.cpp)
 
 extern "C" {
 
@@ -16,8 +16,8 @@ extern u8 lbl_80347440[];
 
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);            // 0x8000C7F4
 
-u32 fn_800C2618(u8* a3, s32 a4);                            // 0x800C2618
-u8* fn_800C2028(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
+u32 TrackPieceGroups_GetEntry(u8* a3, s32 a4);                            // 0x800C2618
+u8* TrackPieceGroups_PickFreeInEntry(u8* p);                                     // 0x800C2028 (defined in draft_800Cd.cpp)
 void operator_delete(void* p);                              // 0x801D426C
 
 u8* fn_800CD7D8(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
@@ -39,9 +39,9 @@ void fn_80087EFC(u8* p, f32 dt) {
 }
 
 // 0x8009B780
-// Looks up the entry at index 1 via fn_800C2618 and passes it to fn_800C2028.
+// Looks up the entry at index 1 via TrackPieceGroups_GetEntry and passes it to TrackPieceGroups_PickFreeInEntry.
 void fn_8009B780(u8* p) {
-    fn_800C2028((u8*)(uintptr_t)fn_800C2618(p, 1));
+    TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(p, 1));
 }
 
 

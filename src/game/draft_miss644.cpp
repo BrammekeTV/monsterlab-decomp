@@ -35,8 +35,8 @@ void  fn_800B79D8(u8* p, f32 dt);                              // 0x800B79D8
 void  fn_800B7C64(u8* p, f32 dt);                              // 0x800B7C64
 void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                       // 0x800B82E0
 void  ArmWrestleMechArm_SetState(u8* arg0, s32 arg1, f32 farg0, f32 farg1);   // 0x800B8A68
-u8*   fn_800C2028(u8* a0);                                     // 0x800C2028
-u32   fn_800C2618(u8* a3, s32 a4);                             // 0x800C2618 (really returns a pointer)
+u8*   TrackPieceGroups_PickFreeInEntry(u8* a0);                                     // 0x800C2028
+u32   TrackPieceGroups_GetEntry(u8* a3, s32 a4);                             // 0x800C2618 (really returns a pointer)
 
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180 (rotate quat about axis)
 
@@ -117,7 +117,7 @@ u8* fn_8009B7A8(u8* arg0, u8* arg1) {
             r = lbl_805FDCE4 * (f32)RandomU32();
             kind = (r < lbl_803463D8[RaySceneTest(NULL)]) ? 3 : 2;
         }
-        obj = fn_800C2028((u8*)(uintptr_t)fn_800C2618(arg0, kind));
+        obj = TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(arg0, kind));
         f32 rot[3];
         rot[0] = lbl_805FDCCC;
         rot[1] = lbl_805FDCEC * yaw;
@@ -125,7 +125,7 @@ u8* fn_8009B7A8(u8* arg0, u8* arg1) {
         MtxFromLocatorRotation(m, rot);
         // Fall back to the pool entries from index 2 on until one yields an object.
         for (s32 i = 2; i < *(s32*)(arg0 + 0x4) && obj == NULL; i++) {
-            obj = fn_800C2028((u8*)(uintptr_t)fn_800C2618(arg0, i));
+            obj = TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(arg0, i));
         }
     } else {
         obj = (*(SpawnFn*)(*(u8**)(arg0 + 0xC) + 0x18))(arg0);

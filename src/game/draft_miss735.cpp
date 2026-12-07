@@ -13,7 +13,7 @@ s32  RaySceneTest(void* unused);                                      // 0x80070
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
 f32  cosf(f32 x);
 void fn_80070FAC(u8* p, f32 v);                               // 0x80070FAC
-f32  fn_800C3E84(u8* a);                                      // 0x800C3E84
+f32  TrackRing_GetTotalLength(u8* a);                                      // 0x800C3E84
 f32  fn_800C8A64(u8* a);                                      // 0x800C8A64
 void* fn_800CF71C(void);                                    // 0x800CF71C
 void fn_800CFCFC(u8* p, f32 a, f32 b);               // 0x800CFCFC
@@ -95,7 +95,7 @@ void fn_800CEF88(u8* arg0, f32 farg0) {
     fn_800CFCFC(arg0, farg0, angle);
     f32 t = fn_800C8A64(arg0 + 0xF4);
     fn_80070FAC(arg0, t);
-    f32 h = fn_800C3E84(arg0 + 0x3020);
+    f32 h = TrackRing_GetTotalLength(arg0 + 0x3020);
     f32 d = (*(f32 (**)(u8*))(*(u8**)(arg0 + 0x30F4) + 0x20))(arg0 + 0x3020) - h;
     bool settled = false;
     if (d > -0.0001f && d < 0.0001f) settled = true;

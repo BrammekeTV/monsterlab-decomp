@@ -18,8 +18,8 @@ void operator_delete(void* p);                                             // sm
 void* memcpy(void* d, const void* s, unsigned long n);
 
 void ExperimentBase_Delete(u8* p, s32 a);
-u8* fn_800C210C(u8* p, s32 del);                 // small_8009d.cpp
-u8* fn_800C42FC(u8* p, s32 del);                 // small_800Cb.cpp
+u8* TrackPieceGroups_Delete(u8* p, s32 del);                 // small_8009d.cpp
+u8* PathTrackRing_Delete(u8* p, s32 del);                 // small_800Cb.cpp
 u8* fn_800C7540(u8* p, s32 del);                 // return value unused by callers here
 void fn_800C7620(u8* p);
 void fn_800CCA88(u8* p);                         // small_800Cc.cpp
@@ -86,8 +86,8 @@ u8* fn_800CE6CC(u8* arg0, s32 arg1) {
         fn_800C7620(arg0 + 0xF4);
         fn_800CF71C();
         fn_800D01C0();                           // r3 is fn_800CF71C's result here; the callee takes none
-        fn_800C42FC(arg0 + 0x3020, -1);
-        fn_800C210C(arg0 + 0x2FFC, 0);           // arg0 is non-NULL here, so the asm always takes this call
+        PathTrackRing_Delete(arg0 + 0x3020, -1);
+        TrackPieceGroups_Delete(arg0 + 0x2FFC, 0);           // arg0 is non-NULL here, so the asm always takes this call
         fn_800C7540(arg0 + 0xF4, -1);
         fn_800CD9B0(arg0 + 0xA8, -1);
         ExperimentBase_Delete(arg0, 0);

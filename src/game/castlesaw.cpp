@@ -63,9 +63,9 @@ u8*   fn_800A5B4C(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll); //
 
 u8*   fn_800A59BC(u8* tree, u8* hint, u8 left, u8 all, void* val);            // 0x800A59BC
 
-void  fn_800C1B78(u8* p);                                                     // 0x800C1B78
+void  TrackPiece_Activate(u8* p);                                                     // 0x800C1B78
 
-void  fn_800C1D44(u8* p);                                                     // 0x800C1D44
+void  TrackPiece_Deactivate(u8* p);                                                     // 0x800C1D44
 
 BOOL  fn_801B50B0(void* unused, u8* obj);                                     // 0x801B50B0
 
@@ -141,9 +141,9 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                  // 0
 
 void  fn_800A23FC(u8* self, u8* node);                            // 0x800A23FC
 
-u8*   fn_800C210C(u8* p, s32 del);                                // 0x800C210C
+u8*   TrackPieceGroups_Delete(u8* p, s32 del);                                // 0x800C210C
 
-u8*   fn_800C42FC(u8* p, s32 del);                                // 0x800C42FC
+u8*   PathTrackRing_Delete(u8* p, s32 del);                                // 0x800C42FC
 
 void  fn_8020A398(s32 handle);                                    // 0x8020A398
 
@@ -399,8 +399,8 @@ u8* CastleSaw_Delete(u8* arg0, s32 arg1) {
             operator_delete(root2);
         }
 
-        fn_800C210C(arg0 + 0xc74, 0);
-        fn_800C42FC(arg0 + 0x8c, 0);
+        TrackPieceGroups_Delete(arg0 + 0xc74, 0);
+        PathTrackRing_Delete(arg0 + 0x8c, 0);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
@@ -819,7 +819,7 @@ void SawTrack_BindPath(u8* arg0) {
     f32 vec[3];
     u8* out[2];
 
-    fn_800C1B78(arg0);
+    TrackPiece_Activate(arg0);
     u8* link = *(u8**)(arg0 + 0x9C);
     u32 key = link ? *(u32*)(link + 0x8) : 0;
     u8* obj = CastleSaw_PickRandomPath(lbl_805FB160, key);
@@ -856,7 +856,7 @@ void SawTrack_ReleasePath(u8* arg0) {
         fn_801B50B0(arg0, obj);
         SawPath_ReleaseObstacles(*(u8**)(arg0 + 0x2A4));
     }
-    fn_800C1D44(arg0);
+    TrackPiece_Deactivate(arg0);
 }
 
 // 0x800A381C

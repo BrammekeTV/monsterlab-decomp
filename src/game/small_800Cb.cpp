@@ -20,8 +20,8 @@ s32   RaySceneTest(void* ray);                                  // 0x80070458
 }
 
 // Defined in small_800C.cpp without an extern "C" block, so they have C++ linkage.
-u8* fn_800C2720(u8* p, s32 del);                                // 0x800C2720
-extern "C" u8* fn_800C40C0(u8* p, s32 del);                                // 0x800C40C0
+u8* TrackRing_Delete(u8* p, s32 del);                                // 0x800C2720
+extern "C" u8* PathTrackPiece_Delete(u8* p, s32 del);                                // 0x800C40C0
 
 extern u8  lbl_8035ED08[];  // 0x8035ED08 (vtable)
 extern s32 lbl_805FB178;    // 0x805FB178 (skitter sound user count)
@@ -54,7 +54,7 @@ s32 fn_800C0AE8(u8* p) {
 // 0x800C1798
 // Copies 12 floats (0x38..0x64) of the entry selected by the index at +0x268 out of the table at +0x98
 // (entries are 0xC8 bytes each) into out.
-void fn_800C1798(void* out, void* arg) {
+void TrackPiece_GetEntryMatrix(void* out, void* arg) {
     u8* src = (u8*)arg;
     s32 idx = *(s32*)(src + 0x268);
     u8* entry = *(u8**)(src + 0x98) + idx * 0xC8;
@@ -68,7 +68,7 @@ void fn_800C1798(void* out, void* arg) {
 // Calls virtual slot 0xC on p; if it returns non-null, calls it again and clears bit 0x2 of the
 // returned object's word at +8. Then clears bit 0x2 of the word at +0x20 of the sub-object at +4
 // and clears the flag bytes at +0x26C and +0x26D.
-void fn_800C1D44(u8* p) {
+void TrackPiece_Deactivate(u8* p) {
     typedef u8* (*VFn)(u8*);
     if ((*(VFn*)(*(u8**)p + 0x0c))(p) != nullptr) {
         u8* rec = (*(VFn*)(*(u8**)p + 0x0c))(p);
@@ -83,7 +83,7 @@ void fn_800C1D44(u8* p) {
 // 0x800C210C
 // Deleting destructor: sets the vtable at +0xC and calls its slot 0x10 on p (base cleanup),
 // then frees p if del > 0.
-u8* fn_800C210C(u8* p, s32 del) {
+u8* TrackPieceGroups_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)(p + 0x0c) = lbl_8035ED08;
         void (*vfn)(u8*) = *(void (**)(u8*))(*(u8**)(p + 0x0c) + 0x10);
@@ -96,7 +96,7 @@ u8* fn_800C210C(u8* p, s32 del) {
 // 0x800C4224
 // Sums fn_8010B05C(list, i) over the list at +0x2A0 for i = 0 .. count-2, where count is the word at +0x24
 // of that list (the last entry is skipped). Returns the total.
-f32 fn_800C4224(u8* p) {
+f32 PathTrackPiece_GetLength(u8* p) {
     f32 sum = lbl_805FE3A0;
     s32 i = 0;
     while (i != *(s32*)(*(u8**)(p + 0x2a0) + 0x24) - 1) {
@@ -107,12 +107,12 @@ f32 fn_800C4224(u8* p) {
 }
 
 // 0x800C42FC
-// Deleting destructor: releases the sub-object at +0xD8 (fn_8010B4C0 with -1), base dtor fn_800C2720
+// Deleting destructor: releases the sub-object at +0xD8 (fn_8010B4C0 with -1), base dtor TrackRing_Delete
 // on p, then frees p if del > 0.
-u8* fn_800C42FC(u8* p, s32 del) {
+u8* PathTrackRing_Delete(u8* p, s32 del) {
     if (p) {
         fn_8010B4C0(p + 0xd8, -1);
-        fn_800C2720(p, 0);
+        TrackRing_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -274,10 +274,10 @@ void fn_800C89F0(u8* p) {
 }
 
 // 0x800C8DF8
-// Deleting destructor: base dtor fn_800C40C0(p, 0) when p is non-null, then frees p if del > 0.
+// Deleting destructor: base dtor PathTrackPiece_Delete(p, 0) when p is non-null, then frees p if del > 0.
 u8* fn_800C8DF8(u8* p, s32 del) {
     if (p) {
-        fn_800C40C0(p, 0);
+        PathTrackPiece_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

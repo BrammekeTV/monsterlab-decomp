@@ -17,7 +17,7 @@ void  PropPlayAnim(void* prop, int a, int b, BOOL once);                      //
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);            // 0x8006FA44
 
 void  fn_800C2174(u8* a3, void* a4, s32 a5);                                  // 0x800C2174
-void  fn_800C4118(u8* p);                                                     // 0x800C4118
+void  PathTrackPiece_Init(u8* p);                                                     // 0x800C4118
 
 extern u8   lbl_803C6BF0[];   // 0x803C6BF0 (block passed to fn_8006FA44)
 extern u8   lbl_803C6C08[];   // 0x803C6C08 (three 8-byte pairs)
@@ -87,7 +87,7 @@ void fn_800A3638(u8** out, u8* tree, u32* key) {
 // 0x800A3790
 // Base state init, then plays the clip from the anim set and flags the component.
 void fn_800A3790(u8* arg0) {
-    fn_800C4118(arg0);
+    PathTrackPiece_Init(arg0);
     u8* link = *(u8**)(arg0 + 0x9C);
     if (link != NULL) {
         u8* set = *(u8**)(link + 0x48);

@@ -41,7 +41,7 @@ static const u32 kHashAstralAvatar = 0x64073331u;    // "astral_avatar"
 extern "C" {
 void*  MemAllocSmall(u32 size);
 
-void   fn_800C2180(u8* self, u8* tbl, s32 n);                         // 0x800C2180
+void   TrackPieceGroups_Build(u8* self, u8* tbl, s32 n);                         // 0x800C2180
 
 extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)
 
@@ -180,9 +180,9 @@ void    fn_801B3378(u8* p, u8* key);                                            
 
 void    fn_80162990(u8* p, s32 h);                                                       // 0x80162990
 
-f32     fn_800C3E84(u8* a);                                                              // 0x800C3E84
+f32     TrackRing_GetTotalLength(u8* a);                                                              // 0x800C3E84
 
-void    fn_800C324C(u8* a, u8* b, f32 c);                                                // 0x800C324C
+void    TrackRing_AttachSorted(u8* a, u8* b, f32 c);                                                // 0x800C324C
 
 extern u8  lbl_8040E5F0[];   // 0x8040E5F0 (frame effects object)
 
@@ -194,7 +194,7 @@ f32 cosf(f32 x);
 
 f32 sinf(f32 x);
 
-void fn_800C597C(u8* outQuat, u8* pos, f32 t);  // 0x800C597C
+void DistanceTrackRing_GetRotationAt(u8* outQuat, u8* pos, f32 t);  // 0x800C597C
 
 extern f32 lbl_805FDC68;  // 10.0
 
@@ -700,7 +700,7 @@ void AstralRift_UpdatePickupSpawn(u8* arg0, f32 dt) {
     }
     if (slot != NULL) {
         u8* path = arg0 + 0x9C;
-        f32 len = fn_800C3E84(path);
+        f32 len = TrackRing_GetTotalLength(path);
         u8* tbl = *(u8**)(arg0 + 0x170);
         f32 step = lbl_805FDC80 * len;
         f32 t = (*(f32(**)(u8*))(tbl + 0x20))(path) + step;
@@ -727,12 +727,12 @@ void AstralRift_UpdatePickupSpawn(u8* arg0, f32 dt) {
             *(f32*)(slot + 0x274) = pos[0];
             *(f32*)(slot + 0x278) = pos[1];
             *(f32*)(slot + 0x27C) = pos[2];
-            fn_800C597C((u8*)quat, path, t);
+            DistanceTrackRing_GetRotationAt((u8*)quat, path, t);
             *(f32*)(slot + 0x280) = quat[0];
             *(f32*)(slot + 0x284) = quat[1];
             *(f32*)(slot + 0x288) = quat[2];
             *(f32*)(slot + 0x28C) = quat[3];
-            fn_800C324C(path, slot, t);
+            TrackRing_AttachSorted(path, slot, t);
         }
     }
     // the asm calls RaySceneTest with no argument (r3 is leftover)
@@ -751,7 +751,7 @@ void AstralRift_SpinRings(u8* arg0, f32 dt) {
 
     f32 t = lbl_805FDC68 + (*(FnF32Obj*)(*(u8**)(arg0 + 0x170) + 0x20))(arg0 + 0x9C);
     (*(FnVecOut*)(*(u8**)(arg0 + 0x170) + 0x24))(pos, arg0 + 0x9C, t);
-    fn_800C597C(quat, arg0 + 0x9C, t);
+    DistanceTrackRing_GetRotationAt(quat, arg0 + 0x9C, t);
     fn_801455E0(axis, quat);
     QuatGetForward(&fwd, (const Quat*)quat);
 
@@ -802,7 +802,7 @@ void AstralRift_SpinRings(u8* arg0, f32 dt) {
 // Counts the astral obstacles of the second zone into +0x14, allocates the pointer array at +0x10
 // and fills it, flagging each (0x400000), running its virtual +0x18 hook and clearing byte +0x270.
 void AstralObstacleList_Collect(u8* self) {
-    fn_800C2180(self, lbl_803C6B60, 6);
+    TrackPieceGroups_Build(self, lbl_803C6B60, 6);
     *(s32*)(self + 0x14) = 0;
     u8* res = ZoneRes(1);
     s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);
@@ -864,8 +864,8 @@ void AstralObstacleList_PlaceRandomFree(u8* arg0, u8* arg1, u8* arg2) {
             continue;
         }
         f32 t = (*(GetFloatFn*)(*(u8**)arg1 + 0xD0))(arg1);
-        f32 c = fn_800C3E84(arg2);
-        fn_800C324C(arg2, e, t + (c - t));
+        f32 c = TrackRing_GetTotalLength(arg2);
+        TrackRing_AttachSorted(arg2, e, t + (c - t));
         f32 tmp[4];
         (*(VecOutFn*)(*(u8**)arg1 + 0xD8))(tmp, arg1, t);
         u8* sub = *(u8**)(e + 0x4);

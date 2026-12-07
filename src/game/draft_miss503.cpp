@@ -23,7 +23,7 @@ void    SessionBegin(void* session);
 BOOL    PropIncrementState(void* prop);
 
 u8*     fn_8006FBDC(void);
-u8*     fn_800C253C(u8** obj, s32 kind);
+u8*     TrackPieceGroups_PickFree(u8** obj, s32 kind);
 
 extern u8 gGame[];
 extern u8 gWorldState[];
@@ -122,16 +122,16 @@ void fn_8009F66C(u8* arg0) {
     if (fn_8006FBDC() == NULL) {
         s32 k = *(s32*)(arg0 + 0x14);
         *(s32*)(arg0 + 0x14) = k + 1;
-        fn_800C253C((u8**)arg0, 0);
+        TrackPieceGroups_PickFree((u8**)arg0, 0);
         return;
     }
     if (*(f32*)(fn_8006FBDC() + 0xCD0) > lbl_805FDE40) {
         s32 k2 = *(s32*)(arg0 + 0x14);
         *(s32*)(arg0 + 0x14) = k2 + 1;
-        fn_800C253C((u8**)arg0, 0);
+        TrackPieceGroups_PickFree((u8**)arg0, 0);
         return;
     }
-    fn_800C253C((u8**)arg0, 2);
+    TrackPieceGroups_PickFree((u8**)arg0, 2);
 }
 
 // 0x800D7F24

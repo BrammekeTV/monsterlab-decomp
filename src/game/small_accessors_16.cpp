@@ -14,7 +14,7 @@ extern "C" f32 fn_800B9914(u8* a3) {
 }
 
 // 0x800C5450
-extern "C" f32 fn_800C5450(u8* a3) {
+extern "C" f32 DistanceTrackRing_GetDistance(u8* a3) {
     return *(f32*)(a3 + 0xD8);
 }
 

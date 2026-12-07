@@ -11,9 +11,9 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void  EntitySyncTransform(void* entity, int a);                 // 0x801B4F4C
 
 u32   OSGetBusClock(void);                                      // *(u32*)0x800000F8
-u32   fn_800C2618(u8* a3, s32 a4);                              // 0x800C2618
-u8*   fn_800C2028(u8* a0);                                       // 0x800C2028
-void  fn_800C2760(u8* p, u8* owner);                            // 0x800C2760
+u32   TrackPieceGroups_GetEntry(u8* a3, s32 a4);                              // 0x800C2618
+u8*   TrackPieceGroups_PickFreeInEntry(u8* a0);                                       // 0x800C2028
+void  TrackRing_Init(u8* p, u8* owner);                            // 0x800C2760
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
 
@@ -58,8 +58,8 @@ extern "C" {
 // 0x800C4364
 // Looks up the entry for index +0x6C in the table at +0x78 (range +0x70..+0x74), stores the
 // entry address at +0x7C and passes the entry's +0x2A0 value to fn_8010B5A0 (returned).
-s32 fn_800C4364(u8* arg0, u8* arg1) {
-    fn_800C2760(arg0, arg1);
+s32 PathTrackRing_Init(u8* arg0, u8* arg1) {
+    TrackRing_Init(arg0, arg1);
     s32 idx = *(s32*)(arg0 + 0x6C);
     u8* cur = 0;
     if (idx >= 0 && *(s32*)(arg0 + 0x70) >= 0) {
@@ -131,8 +131,8 @@ void fn_8007649C(u8* arg0) {
 // phase (fmod of 0 and 2*pi) at +0x2B4.
 u8* fn_8009B69C(u8* self) {
     // A method (AstralTileSetPool vtable lbl_8035CAC0 +0x14): r3 is the pool, passed on untouched to
-    // fn_800C2618, whose r3 result (the pool's first entry) is passed on to fn_800C2028 as the object.
-    u8* obj = fn_800C2028((u8*)(uintptr_t)fn_800C2618(self, 0));
+    // TrackPieceGroups_GetEntry, whose r3 result (the pool's first entry) is passed on to TrackPieceGroups_PickFreeInEntry as the object.
+    u8* obj = TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(self, 0));
     f32 pos[3];
     s32 sp8;
     u8* prop = fn_800E4D7C(fn_8006FBDC());

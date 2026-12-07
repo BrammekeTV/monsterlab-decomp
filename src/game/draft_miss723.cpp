@@ -4,7 +4,7 @@
 
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
-void  fn_800C1D44(u8* p);                                        // 0x800C1D44
+void  TrackPiece_Deactivate(u8* p);                                        // 0x800C1D44
 void  fn_800C72C4(u8* item, u8* other);                          // 0x800C72C4
 u8**  fn_800CBFC8(u8* p, s32 idx);                               // 0x800CBFC8 (ring slot lookup, NULL if none)
 }
@@ -62,7 +62,7 @@ void fn_800C924C(u8* arg0, u8* arg1) {
     s32 i;
     u8* item;
 
-    fn_800C1D44(arg0);
+    TrackPiece_Deactivate(arg0);
     for (i = 0; i < 50; ++i) {
         if (slots[i] != NULL) {
             fn_800C72C4((u8*)slots[i], arg1);

@@ -13,7 +13,7 @@ void QuatFromMtx(Quat* out, const f32 m[12]);                                   
 void fn_801455E0(f32* out, u8* quat);                                                           // 0x801455E0
 
 void fn_800C176C(f32* out, u8* obj);                                                            // 0x800C176C
-u8*  fn_800C2FF0(u8* p);                                                                        // 0x800C2FF0
+u8*  TrackRing_GetCurrentPiece(u8* p);                                                                        // 0x800C2FF0
 
 void fn_801EC080(u8* a, u8* b);                                                                 // 0x801EC080
 }
@@ -21,7 +21,7 @@ void fn_801EC080(u8* a, u8* b);                                                 
 typedef f32 (*DurFn)(u8*);
 typedef void (*EvalFn)(f32*, u8*, f32);
 typedef f32 (*RootDurFn)(u8*);
-// Slot 0xD8 writes the quaternion through r3 (fn_800C509C is void (out, obj, t)); a by-value return
+// Slot 0xD8 writes the quaternion through r3 (LineTrackPiece_GetRotation is void (out, obj, t)); a by-value return
 // type here would make the caller read the result through eax, which the callee leaves unset.
 typedef void (*QuatEvalFn)(Quat* out, u8*, f32);
 typedef s32 (*Fn2)(u8*, u8*);
@@ -94,7 +94,7 @@ extern "C" {
 // Concatenates the 3x4 matrix at entry+0x38 (entry = table at +0x98 of arg1, index +0x268, stride
 // 0xC8) with the matrix at arg0+0x270, writes translation + quaternion into arg0's transform,
 // syncs it, then calls virtual slot +0xC8 on arg0.
-s32 fn_800C180C(u8* arg0, u8* arg1) {
+s32 TrackPiece_PlaceAfter(u8* arg0, u8* arg1) {
     u8* e = *(u8**)(arg1 + 0x98) + *(s32*)(arg1 + 0x268) * 0xC8;
     f32 a0 = *(f32*)(arg0 + 0x270), a1 = *(f32*)(arg0 + 0x274), a2 = *(f32*)(arg0 + 0x278);
     f32 f11 = *(f32*)(e + 0x38);
@@ -148,7 +148,7 @@ s32 fn_800C180C(u8* arg0, u8* arg1) {
 // Walks the ring from the tail element backwards, subtracting each element's duration (slot +0xD0)
 // from t until t fits; evaluates that element at the remaining time (slot +0xD4). If t lands within
 // 0.0001 of an element boundary, hands off to fn_800C176C instead.
-void fn_800C5708(f32* arg0, u8* arg1, f32 farg0) {
+void DistanceTrackRing_GetPosition(f32* arg0, u8* arg1, f32 farg0) {
     f32 t = farg0;
     u8* obj = RingSeekTail(arg1);
     for (;;) {
@@ -167,9 +167,9 @@ void fn_800C5708(f32* arg0, u8* arg1, f32 farg0) {
 }
 
 // 0x800C5B98
-// Same ring walk as fn_800C5708 starting from t = total duration (slot +0x20 of arg1's +0xD4
+// Same ring walk as DistanceTrackRing_GetPosition starting from t = total duration (slot +0x20 of arg1's +0xD4
 // object); locates the element at t, evaluates its quaternion and writes the negated Y axis of it.
-void fn_800C5B98(f32* arg0, u8* arg1) {
+void DistanceTrackRing_GetDirection(f32* arg0, u8* arg1) {
     f32 t = (*(RootDurFn*)(*(u8**)(arg1 + 0xD4) + 0x20))(arg1);
     u8* obj = RingSeekTail(arg1);
     for (;;) {
@@ -182,7 +182,7 @@ void fn_800C5B98(f32* arg0, u8* arg1) {
         }
         obj = RingStepBack(arg1);
     }
-    u8* cur = fn_800C2FF0(arg1);
+    u8* cur = TrackRing_GetCurrentPiece(arg1);
     Quat q;
     (*(QuatEvalFn*)(*(u8**)cur + 0xD8))(&q, cur, t);
     Vec3 axis = QuatGetAxisY(&q);

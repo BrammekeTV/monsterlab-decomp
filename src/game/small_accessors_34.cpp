@@ -7,7 +7,7 @@
 extern "C" s32 fn_8004CB10(u8*);
 extern "C" s32 fn_8004E8CC(u8*);
 extern "C" u8* fn_8004B500(u8*, s32);
-extern "C" u8* fn_800C253C(u8**, s32);
+extern "C" u8* TrackPieceGroups_PickFree(u8**, s32);
 extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 extern "C" void GameFlowSignal(s32, s32, s32);
@@ -81,22 +81,22 @@ extern "C" void fn_800C6A28(u8* a3) {
 
 // 0x800A23EC
 extern "C" u8* fn_800A23EC(u8* a3) {
-    return fn_800C253C((u8**)a3, 2);
+    return TrackPieceGroups_PickFree((u8**)a3, 2);
 }
 
 // 0x800A23F4
 extern "C" u8* fn_800A23F4(u8* a3) {
-    return fn_800C253C((u8**)a3, 1);
+    return TrackPieceGroups_PickFree((u8**)a3, 1);
 }
 
 // 0x800CD778
 extern "C" u8* fn_800CD778(u8* a3) {
-    return fn_800C253C((u8**)a3, 0);
+    return TrackPieceGroups_PickFree((u8**)a3, 0);
 }
 
 // 0x800CD780
 extern "C" u8* fn_800CD780(u8* a3) {
-    return fn_800C253C((u8**)a3, 4);
+    return TrackPieceGroups_PickFree((u8**)a3, 4);
 }
 
 // 0x8004B5F4

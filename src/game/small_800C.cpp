@@ -5,10 +5,10 @@ extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                                       // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (base dtor)
-void  fn_800C2670(u8* p);                                       // 0x800C2670
-void  fn_800C2760(u8* p, u8* owner);                            // 0x800C2760
-void  fn_800C28C4(u8* p);                                       // 0x800C28C4
-void  fn_800C1798(void* out, void* arg);                        // 0x800C1798
+void  TrackRing_Construct(u8* p);                                       // 0x800C2670
+void  TrackRing_Init(u8* p, u8* owner);                            // 0x800C2760
+void  TrackRing_Clear(u8* p);                                       // 0x800C28C4
+void  TrackPiece_GetEntryMatrix(void* out, void* arg);                        // 0x800C1798
 void  fn_8010BB64(u8* obj, s32 v, void* tmp);                   // 0x8010BB64
 void  fn_8010B4AC(u8* a3);                                      // 0x8010B4AC
 void  fn_8010BB54(u8* a3);                                      // 0x8010BB54
@@ -49,7 +49,7 @@ void fn_800C0B54(u8* p) {
 
 // 0x800C11A4
 // Cross product: out = a x b (3-component f32 vectors).
-extern "C" void fn_800C11A4(f32* out, const f32* a, const f32* b) {
+extern "C" void Vec3Cross(f32* out, const f32* a, const f32* b) {
     out[0] = a[1] * b[2] - a[2] * b[1];
     out[1] = a[2] * b[0] - a[0] * b[2];
     out[2] = a[0] * b[1] - a[1] * b[0];
@@ -57,7 +57,7 @@ extern "C" void fn_800C11A4(f32* out, const f32* a, const f32* b) {
 
 // 0x800C13D8
 // Constructor: base init, then sets vtable and clears the trailing fields.
-u8* fn_800C13D8(u8* p, s32 a, void* params, s32 b) {
+u8* TrackPiece_Construct(u8* p, s32 a, void* params, s32 b) {
     fn_800690D4(p, a, params, b);
     *(s32*)(p + 0x264) = -1;
     *(u8**)(p + 0x0)   = lbl_8035ED2C;
@@ -69,7 +69,7 @@ u8* fn_800C13D8(u8* p, s32 a, void* params, s32 b) {
 
 // 0x800C142C
 // Deleting destructor: base dtor on p, then free if del > 0.
-u8* fn_800C142C(u8* p, s32 del) {
+u8* TrackPiece_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -79,7 +79,7 @@ u8* fn_800C142C(u8* p, s32 del) {
 
 // 0x800C2720
 // Deleting wrapper: frees p if del > 0 (no base dtor call).
-u8* fn_800C2720(u8* p, s32 del) {
+u8* TrackRing_Delete(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }
@@ -87,17 +87,17 @@ u8* fn_800C2720(u8* p, s32 del) {
 // 0x800C407C
 // Constructor: base init, sets vtable and clears the field at +0x2A0.
 extern "C" u8* fn_800C407C(u8* p, s32 a, void* params, s32 b) {
-    fn_800C13D8(p, a, params, b);
+    TrackPiece_Construct(p, a, params, b);
     *(u8**)(p + 0x0)   = lbl_8035EE40;
     *(s32*)(p + 0x2a0) = 0;
     return p;
 }
 
 // 0x800C40C0
-// Deleting destructor: base dtor (fn_800C142C) on p, then free if del > 0.
-extern "C" u8* fn_800C40C0(u8* p, s32 del) {
+// Deleting destructor: base dtor (TrackPiece_Delete) on p, then free if del > 0.
+extern "C" u8* PathTrackPiece_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800C142C(p, 0);
+        TrackPiece_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -105,8 +105,8 @@ extern "C" u8* fn_800C40C0(u8* p, s32 del) {
 
 // 0x800C42B8
 // Constructor: base init, sets vtable at +0 and then calls the sub-object init at +0xD8.
-u8* fn_800C42B8(u8* p) {
-    fn_800C2670(p);
+u8* PathTrackRing_Construct(u8* p) {
+    TrackRing_Construct(p);
     *(u8**)(p + 0xd4) = lbl_8035EF18;
     fn_8010B4AC(p + 0xd8);
     return p;
@@ -114,67 +114,67 @@ u8* fn_800C42B8(u8* p) {
 
 // 0x800C444C
 // Calls base cleanup, then the sub-object cleanup at +0xD8.
-void fn_800C444C(u8* p) {
-    fn_800C28C4(p);
+void PathTrackRing_Clear(u8* p) {
+    TrackRing_Clear(p);
     fn_8010BB54(p + 0xd8);
 }
 
 // 0x800C44C0
 // Reads the field at +0x2A0 of src, builds a temp from arg, and forwards both to the sub-object at +0xD8.
 void fn_800C44C0(u8* p, u8* src, void* arg) {
-    u8 tmp[0x30];  // a 3x4 matrix (fn_800C1798 writes 12 floats)
+    u8 tmp[0x30];  // a 3x4 matrix (TrackPiece_GetEntryMatrix writes 12 floats)
     s32 v = *(s32*)(src + 0x2a0);
-    fn_800C1798(tmp, arg);
+    TrackPiece_GetEntryMatrix(tmp, arg);
     fn_8010BB64(p + 0xd8, v, tmp);
 }
 
 // 0x800C4530
 // Constructor: base init, then sets vtable.
 extern "C" u8* fn_800C4530(u8* p, s32 a, void* params, s32 b) {
-    fn_800C13D8(p, a, params, b);
+    TrackPiece_Construct(p, a, params, b);
     *(u8**)(p + 0x0) = lbl_8035EF58;
     return p;
 }
 
 // 0x800C456C
-// Deleting destructor: base dtor (fn_800C142C) on p, then free if del > 0.
-extern "C" u8* fn_800C456C(u8* p, s32 del) {
+// Deleting destructor: base dtor (TrackPiece_Delete) on p, then free if del > 0.
+extern "C" u8* LineTrackPiece_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800C142C(p, 0);
+        TrackPiece_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x800C52B4
-// Constructor: base init (fn_800C2670), then sets vtable at +0xD4.
-extern "C" u8* fn_800C52B4(u8* p) {
-    fn_800C2670(p);
+// Constructor: base init (TrackRing_Construct), then sets vtable at +0xD4.
+extern "C" u8* DistanceTrackRing_Construct(u8* p) {
+    TrackRing_Construct(p);
     *(u8**)(p + 0xd4) = lbl_8035F038;
     return p;
 }
 
 // 0x800C52F0
-// Deleting destructor: base dtor (fn_800C2720) on p, then free if del > 0.
-extern "C" u8* fn_800C52F0(u8* p, s32 del) {
+// Deleting destructor: base dtor (TrackRing_Delete) on p, then free if del > 0.
+extern "C" u8* DistanceTrackRing_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800C2720(p, 0);
+        TrackRing_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x800C5348
-// Init: base init (fn_800C2760), then sets float at +0xD8 to the default constant.
-void fn_800C5348(u8* p, u8* owner) {
-    fn_800C2760(p, owner);
+// Init: base init (TrackRing_Init), then sets float at +0xD8 to the default constant.
+void DistanceTrackRing_Init(u8* p, u8* owner) {
+    TrackRing_Init(p, owner);
     *(f32*)(p + 0xd8) = lbl_805FE3E0;
 }
 
 // 0x800C537C
-// Init: base init (fn_800C28C4), then sets float at +0xD8 to the default constant.
-void fn_800C537C(u8* p) {
-    fn_800C28C4(p);
+// Init: base init (TrackRing_Clear), then sets float at +0xD8 to the default constant.
+void DistanceTrackRing_Clear(u8* p) {
+    TrackRing_Clear(p);
     *(f32*)(p + 0xd8) = lbl_805FE3E0;
 }
 

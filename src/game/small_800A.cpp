@@ -11,7 +11,7 @@ s32   RaySceneTest(void* ray);                                   // 0x80070458
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);    // 0x80209E70
 u8*   fn_8006FBDC(void);                                         // 0x8006FBDC
 u8*   GameEntity_Delete(u8* p, s32 del);                               // 0x80062CE0 (deleting dtor)
-u8*   fn_800C40C0(u8* p, s32 del);                               // 0x800C40C0 (deleting dtor)
+u8*   PathTrackPiece_Delete(u8* p, s32 del);                               // 0x800C40C0 (deleting dtor)
 u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);            // 0x800C407C (base ctor)
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 void* fn_801D40E0(s32 n);                                        // 0x801D40E0
@@ -111,10 +111,10 @@ void* fn_800A34C0(void* obj, s32 a, void* params, s32 b) {
 }
 
 // 0x800A3504
-// Deleting destructor: base dtor fn_800C40C0(p, 0) when p is non-null, then frees p when del > 0.
+// Deleting destructor: base dtor PathTrackPiece_Delete(p, 0) when p is non-null, then frees p when del > 0.
 u8* SawTrack_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800C40C0(p, 0);
+        PathTrackPiece_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

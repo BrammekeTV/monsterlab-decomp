@@ -32,8 +32,8 @@ void   MysticBrew_SetupZone(u8* p);                             // 0x800B9D94
 void fn_800BF97C(u8* arg0);               // 0x800BF97C
 void fn_800BFAC0(u8* arg0, f32* arg1);       // 0x800BFAC0
 s32    fn_800C0AE8(u8* p);                             // 0x800C0AE8
-u8*    fn_800C2FF0(u8* p);                             // 0x800C2FF0
-extern "C++" u8* fn_800C42B8(u8* p);                             // 0x800C42B8
+u8*    TrackRing_GetCurrentPiece(u8* p);                             // 0x800C2FF0
+extern "C++" u8* PathTrackRing_Construct(u8* p);                             // 0x800C42B8
 void   fn_800C719C(u8* entry);                         // 0x800C719C
 void*  fn_800C73D0(u8* p);                             // 0x800C73D0 (returns a pointer)
 f32    fn_800C7408(u8* obj, f32* pos);                 // 0x800C7408
@@ -105,13 +105,13 @@ static inline void EnsureVoiceHandle(void) {
 
 // 0x800A71F0
 // Per-frame "grab" check: finds the first active entry (groups 0..2 of the object at +0x2A4 of
-// fn_800C2FF0(arg1)) whose collision query hits arg0, then releases it and applies the penalty
+// TrackRing_GetCurrentPiece(arg1)) whose collision query hits arg0, then releases it and applies the penalty
 // (group 0/1: adjust the float meters at +0x264/+0x26C, group 2: bump counter +0x360).
 // Plays the loop sound at +0x298 when the active flag at +0x274 turns on, stops it when it turns off.
 void SawBlade_CheckObstacles(u8* arg0, u8* arg1) {
     u8* hit = NULL;
     s32 group = -1;
-    u8* obj = *(u8**)(fn_800C2FF0(arg1) + 0x2A4);
+    u8* obj = *(u8**)(TrackRing_GetCurrentPiece(arg1) + 0x2A4);
     if (obj != NULL) {
         u8* cur = obj;
         s32 g = 0;
@@ -424,7 +424,7 @@ u8* fn_800CE480(u8* arg0) {
     fn_800CD9A4(arg0 + 0xA8);
     fn_800C749C(arg0 + 0xF4);
     fn_800CD43C(arg0 + 0x2FFC);
-    fn_800C42B8(arg0 + 0x3020);
+    PathTrackRing_Construct(arg0 + 0x3020);
     CameraSetFov(lbl_8047C640,
                  2.0f * (1.5707964f * (0.63661975f * (f32)fn_8033E8EC((f64)((10.0f * (f32)tan(0.46364763f)) / 70.0f)))));
     fn_8006FC04();

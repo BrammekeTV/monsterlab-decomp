@@ -2,8 +2,8 @@
 // a few record lookups and float table fills, and registration of global objects.
 #include "types.h"
 
-// fn_800C52F0 is defined with C linkage in small_800C.cpp.
-extern "C" u8* fn_800C52F0(u8* p, s32 del);                   // 0x800C52F0 (deleting dtor)
+// DistanceTrackRing_Delete is defined with C linkage in small_800C.cpp.
+extern "C" u8* DistanceTrackRing_Delete(u8* p, s32 del);                   // 0x800C52F0 (deleting dtor)
 
 extern "C" {
 void     operator_delete(void* p);
@@ -18,10 +18,10 @@ extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
 extern "C" {
 
 // 0x8009BE68
-// Deleting destructor: base dtor (fn_800C52F0) on the object, then frees it if del > 0. Returns the object.
+// Deleting destructor: base dtor (DistanceTrackRing_Delete) on the object, then frees it if del > 0. Returns the object.
 u8* fn_8009BE68(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_800C52F0(arg0, 0);
+        DistanceTrackRing_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

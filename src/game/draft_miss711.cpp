@@ -52,7 +52,7 @@ void* fn_80209814(void* v);
 void RobotEvolution_ResetHud(u8* p);
 
 void GrowJuiceWeaponBase_StartReload(u8* p);
-s32 fn_800C180C(s32 a, s32 b);
+s32 TrackPiece_PlaceAfter(s32 a, s32 b);
 
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
 
@@ -267,7 +267,7 @@ void fn_800C3668(u8* p) {
         if (slot != NULL) r29 = *(s32*)slot;
     }
 
-    fn_800C180C(cnt, r29);
+    TrackPiece_PlaceAfter(cnt, r29);
     if (cnt != 0) {
         s32 size = *(s32*)(p + 0x74);
         s32 cur = *(s32*)(p + 0x6C);

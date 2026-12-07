@@ -30,7 +30,7 @@ void  SawBlade_UpdateNeedle(u8* p);                                        // 0x
 void  SawBlade_UpdateAnim(u8* p);                                        // 0x800A76B4
 void  SawBlade_UpdateStateCue(u8* p);                                        // 0x800A7828
 f32   SawBlade_GetPowerRatio(u8* p);                                        // 0x800A791C
-u8*   fn_800C2FF0(u8* p);                                        // 0x800C2FF0
+u8*   TrackRing_GetCurrentPiece(u8* p);                                        // 0x800C2FF0
 s32   fn_8018BDE0(u8* p, s32 key);                               // 0x8018BDE0
 f32   fn_8018BE30(u8* p, f32 t);                                 // 0x8018BE30
 void  fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
@@ -114,7 +114,7 @@ void CastleSaw_Reset(u8* p) {
 void CastleSaw_UpdateGame(u8* p, f32 dt) {
     f32 v[3];
     f32 v2[3];
-    // slot 0x14 is the clip ring's update (fn_800C3884): it takes dt, still in f1 from the entry
+    // slot 0x14 is the clip ring's update (TrackRing_Update): it takes dt, still in f1 from the entry
     void* ray = (*(void*(**)(u8*, f32))(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, dt);
     f32 t = *(f32*)(p + 0xCF4) + dt * lbl_80346B28[RaySceneTest(ray)];
     *(f32*)(p + 0xCF4) = t;
@@ -149,7 +149,7 @@ void CastleSaw_UpdateGame(u8* p, f32 dt) {
     SawBlade_UpdateStateCue(*(u8**)(p + 0xC8C));
     SawBlade_UpdateNeedle(*(u8**)(p + 0xC8C));
     CastleSaw_AimCamera(p);
-    fn_800C2FF0(p + 0x8C);
+    TrackRing_GetCurrentPiece(p + 0x8C);
     f32 left = *(f32*)(p + 0xCD0) - dt;
     *(f32*)(p + 0xCD0) = left;
     if (left < lbl_805FDE40) *(f32*)(p + 0xCD0) = lbl_805FDE40;

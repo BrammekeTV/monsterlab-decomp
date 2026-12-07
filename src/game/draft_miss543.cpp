@@ -3,7 +3,7 @@
 extern "C" {
 
 void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
-extern "C++" void fn_800C537C(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
+extern "C++" void DistanceTrackRing_Clear(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
 void fn_800C5F44(u8* p);                       // 0x800C5F44
 void fn_800CD014(void);                        // 0x800CD014
 
@@ -14,7 +14,7 @@ extern "C" {
 
 // 0x8009BFB0
 void fn_8009BFB0(u8* arg0) {
-    fn_800C537C(arg0);
+    DistanceTrackRing_Clear(arg0);
     *(s32*)(arg0 + 0xE0) = 0;
 }
 

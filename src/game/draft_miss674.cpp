@@ -1,6 +1,6 @@
 // Camera/path helpers and the pickup-throw setup, hand-verified against the asm:
 // GrowJuice_FindHitPoint (closest point on a character's collision shapes), MysticBrewProjectile_UpdateMove (move an object by its
-// velocity, with a collision query), fn_800C2C80 (pop a queued object and age the active list),
+// velocity, with a collision query), TrackRing_PopNext (pop a queued object and age the active list),
 // fn_800CA290 (build the smoothed path node list), fn_800CABD0 (sort Vec3s by distance),
 // fn_800CE7E8 (reset the throw state and place the camera target).
 #include <math.h>
@@ -44,7 +44,7 @@ s32 GrowJuiceHeart_TestHitPoint(u8* p, u8* a, f32* out);                        
 s32 fn_800B20A4(u8* p, u8* a, f32* out);                                                    // 0x800B20A4
 s32 MysticBrewProjectile_SpawnChild(u8* p, f32* pos, f32 a, f32 b);                                            // 0x800BF370
 s32 fn_800C0168(u8* a, u8* node, f32* move, f32* hit, f32* push, u8* flag);                // 0x800C0168
-void fn_800C1798(void* out, void* arg);                                                     // 0x800C1798
+void TrackPiece_GetEntryMatrix(void* out, void* arg);                                                     // 0x800C1798
 void fn_800C7620(u8* p);                                                                    // 0x800C7620
 u8* fn_800C9244(u8* p);                                                                     // 0x800C9244
 s32 fn_800C98A8(u8* p);                                                                     // 0x800C98A8
@@ -348,7 +348,7 @@ void MysticBrewProjectile_UpdateMove(u8* p, u8* a, u8* out, f32 dt) {
 // Pops the next queued object from the ring buffer (head +0x6C, tail +0x70, capacity +0x74, slots
 // at +0x78), makes it current, then ages the active list (count +0x5C, slots +0xC): objects whose
 // timer (+0x264) drops below zero are released, and the survivors are compacted to the front.
-void fn_800C2C80(u8* p) {
+void TrackRing_PopNext(u8* p) {
     s32 head = *(s32*)(p + 0x6C);
     s32 empty = 1;
     u8* item;
@@ -457,7 +457,7 @@ void fn_800CA290(u8* arg0, u8* arg1) {
     f32 minLen = lbl_805FE4F0;
 
     fn_80052638();
-    fn_800C1798(mat, arg0);
+    TrackPiece_GetEntryMatrix(mat, arg0);
     fn_801449A4(mat, &euler.x);
     s32 nExtra = *(s32*)(arg0 + 0x394);
     s32 yaw = (s32)Vec3GetY(&euler);

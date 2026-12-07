@@ -14,11 +14,11 @@ void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 
 u8*  GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8); // 0x8006FA44
 u8*   fn_800C4530(u8* p, s32 a, void* params, s32 b);             // 0x800C4530 (ctor)
-u8*   fn_800C456C(u8* p, s32 del);                                // 0x800C456C (deleting dtor)
-u8*   fn_800C52B4(u8* p);                                         // 0x800C52B4 (ctor)
-void  fn_800C20FC(u8* p);                                         // 0x800C20FC (sets vtable at +0xC)
-u8*   fn_800C210C(u8* p, s32 del);                                // 0x800C210C (deleting dtor)
-void  fn_800C2388(u8* p);                                         // 0x800C2388 (list cleanup)
+u8*   LineTrackPiece_Delete(u8* p, s32 del);                                // 0x800C456C (deleting dtor)
+u8*   DistanceTrackRing_Construct(u8* p);                                         // 0x800C52B4 (ctor)
+void  TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC (sets vtable at +0xC)
+u8*   TrackPieceGroups_Delete(u8* p, s32 del);                                // 0x800C210C (deleting dtor)
+void  TrackPieceGroups_Free(u8* p);                                         // 0x800C2388 (list cleanup)
 u8*   fn_801F94EC(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
 u32   fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
 void  ReactorLightSetLevelColour(u8* p, s32 b);                                  // 0x800988F0
@@ -199,19 +199,19 @@ void* fn_8009B19C(void* obj, s32 a, void* params, s32 b) {
 }
 
 // 0x8009B1D8
-// Deleting destructor: base dtor (fn_800C456C) on p, then frees p if del > 0.
+// Deleting destructor: base dtor (LineTrackPiece_Delete) on p, then frees p if del > 0.
 u8* fn_8009B1D8(u8* p, s32 del) {
     if (p) {
-        fn_800C456C(p, 0);
+        LineTrackPiece_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x8009B264
-// Constructor: base init (fn_800C20FC), clears +0x10 and +0x14, sets the vtable at +0xC.
+// Constructor: base init (TrackPieceGroups_Construct), clears +0x10 and +0x14, sets the vtable at +0xC.
 u8* AstralObstacleList_Construct(u8* p) {
-    fn_800C20FC(p);
+    TrackPieceGroups_Construct(p);
     *(void**)(p + 0x10) = NULL;
     *(void**)(p + 0xC) = lbl_8035CAC0;
     *(s32*)(p + 0x14) = 0;
@@ -220,23 +220,23 @@ u8* AstralObstacleList_Construct(u8* p) {
 
 // 0x8009B2AC
 // Deleting destructor: sets the vtable at +0xC, calls its slot 0x10 on p, then the base
-// cleanup (fn_800C210C), then frees p if del > 0.
+// cleanup (TrackPieceGroups_Delete), then frees p if del > 0.
 u8* AstralObstacleList_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)(p + 0xC) = lbl_8035CAC0;
         void (*vfn)(u8*) = *(void (**)(u8*))(lbl_8035CAC0 + 0x10);
         vfn(p);
-        fn_800C210C(p, 0);
+        TrackPieceGroups_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x8009B654
-// Frees the buffer at +0x10 (if any) after the base cleanup fn_800C2388, then clears it
+// Frees the buffer at +0x10 (if any) after the base cleanup TrackPieceGroups_Free, then clears it
 // together with the count at +0x14.
 void AstralObstacleList_Free(u8* p) {
-    fn_800C2388(p);
+    TrackPieceGroups_Free(p);
     void* buf = *(void**)(p + 0x10);
     if (buf != NULL) {
         MemFreeSmall(buf);
@@ -258,10 +258,10 @@ s32 fn_8009BB8C(s32 unused, u32 key) {
 }
 
 // 0x8009BE14
-// Constructor: base init (fn_800C52B4), then sets the vtable at +0xD4 and the fields at
+// Constructor: base init (DistanceTrackRing_Construct), then sets the vtable at +0xD4 and the fields at
 // +0xD0, +0xDC and +0xE0.
 u8* fn_8009BE14(u8* p) {
-    fn_800C52B4(p);
+    DistanceTrackRing_Construct(p);
     *(void**)(p + 0xD4) = lbl_8035CB18;
     *(s32*)(p + 0xDC) = 4;
     *(s32*)(p + 0xE0) = 0;

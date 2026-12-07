@@ -36,8 +36,8 @@ extern s32 lbl_805FB4B0;       // 0x805FB4B0
 
 void  EulerToQuat(Quat* out, const Vec3* euler);                // 0x80145B00
 Vec3  QuatGetAxisY(const Quat* q);                              // 0x801452A8
-void  fn_800C1798(void* out, void* arg);                        // 0x800C1798
-void  fn_800C1B78(u8* p);                                       // 0x800C1B78
+void  TrackPiece_GetEntryMatrix(void* out, void* arg);                        // 0x800C1798
+void  TrackPiece_Activate(u8* p);                                       // 0x800C1B78
 void  fn_800C72B4(u8* item, u8* base);                          // 0x800C72B4
 void* fn_800C73D0(u8* p);                                       // 0x800C73D0 (returns a pointer)
 u8*   fn_800C7974(u8* p);                                       // 0x800C7974
@@ -497,13 +497,13 @@ void fn_800C8F84(u8* arg0, u8* arg1) {
     u8* p28 = arg0;
     u8* p27 = arg0;
 
-    fn_800C1B78(arg0);
+    TrackPiece_Activate(arg0);
     if (fn_800CD4E8(arg0) != 0) return;
     if (fn_800CD744(arg0) != 0) return;
 
     fn_8010B4AC(ctx);
     u8* r25 = *(u8**)(arg0 + 0x2A0);
-    fn_800C1798(q30, arg1);
+    TrackPiece_GetEntryMatrix(q30, arg1);
     fn_8010B7C8(ctx, r25, q30);
 
     for (s32 i = 0; i < *(s32*)(arg0 + 0x394); i++) {
@@ -597,7 +597,7 @@ void fn_800CB2D8(u8* arg0) {
     f32 tmp[3];
     f32 cx[3];
 
-    fn_800C1798(q, arg0);
+    TrackPiece_GetEntryMatrix(q, arg0);
     fn_801449A4((f32*)q, euler);
     s32 axis = (s32)euler[1];
     s32 n = 0;

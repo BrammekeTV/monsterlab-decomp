@@ -41,7 +41,7 @@ s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   //
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
 void*  fn_80070F4C(void);                                                 // 0x80070F4C
-void   fn_800C148C(u8* p);                                                // 0x800C148C
+void   TrackPiece_Init(u8* p);                                                // 0x800C148C
 
 void   fn_800DE5B4(u8* p);                                                // 0x800DE5B4
 
@@ -203,7 +203,7 @@ void SawBlade_UpdateNeedle(u8* arg0) {
 // 0x800C2388
 // Frees and clears an array of 0x18-byte slots (two owned buffers each, freed when their kind is
 // 1 or 2), then frees and clears the array itself.
-void fn_800C2388(u8* arg0) {
+void TrackPieceGroups_Free(u8* arg0) {
     s32 i;
 
     for (i = 0; i < *(s32*)(arg0 + 0x4); i++) {
@@ -264,7 +264,7 @@ void fn_800C2388(u8* arg0) {
 // 0x800C253C
 // Picks a random entry from group `arg1` of the 0x18-byte group array whose flag byte at +0x26C is
 // 0 (NULL when none).
-u8* fn_800C253C(u8** arg0, s32 arg1) {
+u8* TrackPieceGroups_PickFree(u8** arg0, s32 arg1) {
     u8* grp = *arg0 + arg1 * 0x18;
     s32* idx = (s32*)MemAllocSmall(*(s32*)(grp + 0x10) * 4);
     s32 n = 0;
@@ -287,11 +287,11 @@ u8* fn_800C253C(u8** arg0, s32 arg1) {
 // 0x800C4118
 // Searches every zone's 0x4C-byte entries for the one whose id (+0x2C) matches an id in the
 // object's 0xC8-byte table (+0x98); stores it at +0x2A0 and clears its low flag bit.
-void fn_800C4118(u8* arg0) {
+void PathTrackPiece_Init(u8* arg0) {
     s32 found = 0;
     s32 z = 0;
 
-    fn_800C148C(arg0);
+    TrackPiece_Init(arg0);
     *(u8**)(arg0 + 0x2A0) = NULL;
     while (z <= *(s32*)(*(u8**)gWorldState + 0x4)) {
         u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;

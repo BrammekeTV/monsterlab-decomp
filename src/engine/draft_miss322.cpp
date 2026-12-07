@@ -37,7 +37,7 @@ void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);            // 
 u8*   fn_80067844(u8* e);                                         // 0x80067844 (leaf: pointer at +0x5C)
 void   fn_80082BE0(u8* out, u8* v);                                // 0x80082BE0
 void   fn_80082F20(u8* out, u8* v);                                // 0x80082F20 (copy Vec3)
-void  fn_800C11A4(Vec3* out, const Vec3* a, const Vec3* b);       // 0x800C11A4 (cross product)
+void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);       // 0x800C11A4 (cross product)
 void  fn_80144F78(u8* out, u8* in);                               // 0x80144F78 (fabs)
 void  fn_801467D4(void);                                          // 0x801467D4 (empty leaf)
 void   fn_8015EC78(u8* out, u8* in);                               // 0x8015EC78 (copy vec4)
@@ -789,18 +789,18 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             if (fn_801CC8F4(*(u8**)(obj + 0x5C), 3) != 0) {
                 Vec3 sp170, sp17C;
                 fn_80082F20((u8*)&sp170, obj + 0x30);
-                fn_800C11A4(&sp17C, &sp170, &sp28C);
+                Vec3Cross(&sp17C, &sp170, &sp28C);
                 Vec3Copy(&sp280, &sp17C);
             } else {
                 Vec3 sp158, sp164;
                 fn_80082F20((u8*)&sp158, fn_801CE718(*(u8**)(obj + 0x5C)));
-                fn_800C11A4(&sp164, &sp158, &sp28C);
+                Vec3Cross(&sp164, &sp158, &sp28C);
                 Vec3Copy(&sp280, &sp164);
             }
             {
                 Vec3 sp14C, sp128, sp134, sp140, spF0, spFC, sp108;
                 f32 sp118[4];
-                fn_800C11A4(&sp14C, (Vec3*)fn_801CE718(*(u8**)(obj + 0x5C)), &sp280);
+                Vec3Cross(&sp14C, (Vec3*)fn_801CE718(*(u8**)(obj + 0x5C)), &sp280);
                 Vec3Copy(&sp28C, &sp14C);
                 fn_800544CC((u8*)&sp2C);
                 fn_800544B8(&sp30, &sp2C, &sp64);

@@ -14,9 +14,9 @@ typedef void (*FnUpdate)(u8* self, f32 dt);
 typedef void (*FnVec)(u8* self, f32* v);
 
 extern "C" {
-void  fn_800C148C(u8* p);                                   // 0x800C148C
-void  fn_800C15E8(u8* p);                                   // 0x800C15E8
-void  fn_800C2C80(u8* p);                                   // 0x800C2C80 (return value unused by the caller)
+void  TrackPiece_Init(u8* p);                                   // 0x800C148C
+void  TrackPiece_UpdateVisibility(u8* p);                                   // 0x800C15E8
+void  TrackRing_PopNext(u8* p);                                   // 0x800C2C80 (return value unused by the caller)
 void  fn_800D1D3C(u8* p, f32 dt);                           // 0x800D1D3C
 void  fn_800D28B8(u8* p);                                   // 0x800D28B8
 void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
@@ -221,7 +221,7 @@ extern "C" {
 // the ones past the limit from vtable +0x20 as started, then lets the virtual hooks (+0x30,
 // +0x2C of the +0xD4 table) consume the ring, tests the ring's first visible clip and updates
 // every clip in the ring.
-void fn_800C3884(u8* arg0, f32 dt) {
+void TrackRing_Update(u8* arg0, f32 dt) {
     f32 limit = (*(FnF0*)(PlayerVt(arg0) + 0x20))(arg0);
     for (s32 i = 0; i < *(s32*)(arg0 + 0x5C); i++) {
         u8* o = ((u8**)(arg0 + 0xC))[i];
@@ -237,7 +237,7 @@ void fn_800C3884(u8* arg0, f32 dt) {
         done = TRUE;
         u8* first = RingFirst(arg0);  // the hooks take it too (left in r4)
         if (first != NULL && (*(FnHook*)(PlayerVt(arg0) + 0x30))(arg0, first) != 0) {
-            fn_800C2C80(arg0);
+            TrackRing_PopNext(arg0);
             done = FALSE;
         }
     } while (!done);
@@ -252,7 +252,7 @@ void fn_800C3884(u8* arg0, f32 dt) {
     u8* e = RingFirst(arg0);
     while (e != NULL) {
         if (*(u8*)(e + 0x26D) == 0) {
-            fn_800C15E8(e);
+            TrackPiece_UpdateVisibility(e);
             break;
         }
         e = RingNext(arg0);
@@ -269,8 +269,8 @@ void fn_800C3884(u8* arg0, f32 dt) {
 // (entries of 0xC8 bytes at +0x98: point +0x2C, direction +0x14). Stores the point on the first
 // line at +0x2A0, the "no hit" marker -1.0 at +0x2AC and the angle between the directions
 // (scaled to pi/2 per unit) at +0x2B0; stays at the defaults when the lines are parallel.
-void fn_800C45C4(u8* arg0) {
-    fn_800C148C(arg0);
+void LineTrackPiece_Init(u8* arg0) {
+    TrackPiece_Init(arg0);
     s32 idxA = *(s32*)(arg0 + 0x264);
     f32 ax = lbl_805FE3B0, ay = lbl_805FE3B0, az = lbl_805FE3B0;   // line A point
     f32 dax = lbl_805FE3B0, day = lbl_805FE3B4, daz = lbl_805FE3B0; // line A direction
