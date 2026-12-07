@@ -9,7 +9,7 @@ extern "C" void fn_8000B97C(u8* a3) {
 }
 
 // 0x8000BD68
-extern "C" void fn_8000BD68(u8* a3, s32 a4) {
+extern "C" void UIElement_SetFlags(u8* a3, s32 a4) {
     *(u32*)(a3 + 0x64) |= (u32)a4;
 }
 

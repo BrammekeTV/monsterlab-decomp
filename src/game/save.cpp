@@ -353,22 +353,22 @@ extern "C" void fn_800FB450(s32 a3) { *(s32*)(gSaveSystem + 0xA2C) = a3; }
 extern "C" s32 fn_800FB45C(void) { return *(s32*)(gSaveSystem + 0xA2C); }
 
 // 0x8011D71C
-extern "C" s32 fn_8011D71C(void) { return *(s32*)(gSaveSystem + 0x12C); }
+extern "C" s32 StatisticsBook_GetPlayerMSP(void) { return *(s32*)(gSaveSystem + 0x12C); }
 
 // 0x8011D97C
-extern "C" s32 fn_8011D97C(void) { return *(s32*)(gSaveSystem + 0x8EC); }
+extern "C" s32 StatisticsBook_GetMonstersBuilt(void) { return *(s32*)(gSaveSystem + 0x8EC); }
 
 // 0x8011D988
-extern "C" s32 fn_8011D988(void) { return *(s32*)(gSaveSystem + 0x8F0); }
+extern "C" s32 StatisticsBook_GetBattlesWon(void) { return *(s32*)(gSaveSystem + 0x8F0); }
 
 // 0x8011D994
-extern "C" s32 fn_8011D994(void) { return *(s32*)(gSaveSystem + 0x8F4); }
+extern "C" s32 StatisticsBook_GetBattlesLost(void) { return *(s32*)(gSaveSystem + 0x8F4); }
 
 // 0x8011D9A8
-extern "C" s32 fn_8011D9A8(void) { return *(s32*)(gSaveSystem + 0x908); }
+extern "C" s32 StatisticsBook_GetExperimentSuccess(void) { return *(s32*)(gSaveSystem + 0x908); }
 
 // 0x8011D9B4
-extern "C" s32 fn_8011D9B4(void) { return *(s32*)(gSaveSystem + 0x90C); }
+extern "C" s32 StatisticsBook_GetExperimentFailure(void) { return *(s32*)(gSaveSystem + 0x90C); }
 
 #include "types.h"
 #include "game/part.h"

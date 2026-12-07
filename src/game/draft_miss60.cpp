@@ -345,7 +345,7 @@ static const char* TextOther(void) {
 // 0x8011D038
 // Name text of the current selection (+0x12F4, 0..2) from the table at data+0x14D0 (8-byte
 // rows, hash at +4); larger values return string 0x43F of the main table.
-const char* fn_8011D038(u8* self) {
+const char* BadgesBook_GetCurrentTypeName(u8* self) {
     s32 sel = *(s32*)(self + 0x12F4);
     if (sel < 3) {
         u8* row = *(u8**)(gGameDb->data + 0x14D0) + sel * 8;

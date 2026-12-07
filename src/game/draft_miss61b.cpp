@@ -112,7 +112,7 @@ static void SendQueuedEvent(u8* world) {
 }
 
 // 0x8012660C
-void fn_8012660C(s32 v) {
+void WiiSelector_SetPaused(s32 v) {
     u8* world = gEventTargetList;
     *(s32*)(world + 0x14C) = v;
     if (v == 0) return;
@@ -120,7 +120,7 @@ void fn_8012660C(s32 v) {
 }
 
 // 0x80126684
-void fn_80126684(s32 v) {
+void WiiSelector_SetActive(s32 v) {
     u8* world = gEventTargetList;
     *(s32*)(world + 0x148) = v;
     if (v != 0) {

@@ -172,7 +172,7 @@ extern "C" void fn_80220A1C(s32 a3) {
 }
 
 // 0x80074D60
-extern "C" void fn_80074D60(s32 a3) {
+extern "C" void ControlFlow_SetActive(s32 a3) {
     lbl_805FB130 = (u8)a3;
 }
 

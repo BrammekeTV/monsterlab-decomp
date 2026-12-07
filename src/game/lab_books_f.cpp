@@ -19,7 +19,7 @@ extern u8    lbl_8036D29C[];           // 0x8036D29C (UI page vtable)
 u8*  fn_80116D00(u8* p, s32 del);      // 0x80116D00
 u8*  section_Delete(u8* p, s32 del);      // 0x80116C04
 void section_Construct(u8* p);               // 0x80116BE8 (base ctor, sets vtable)
-void fn_80116CA8(u8* p);               // 0x80116CA8
+void book_Init(u8* p);               // 0x80116CA8
 void operator_delete(void* p);         // 0x801D426C
 u32   fn_8021EE94(u8* p);               // 0x8021EE94
 s32  Lab_HasEnoughPartsOfSlot(u8* a, u8* b);        // 0x8022EC08 (return type assumed, tested for nonzero)
@@ -60,7 +60,7 @@ u8* PartsBook_Delete(u8* p, s32 del) {
 // Formats the page's delete/prompt text into the buffer at +0x2CE0 from the string table
 // (entry 0x594 when present, else the default string) and the current item's value.
 // Returns the buffer. (The asm returns a pointer; lab_books_c.cpp declares it as s32.)
-u8* fn_8011AFEC(u8* p) {
+u8* PartsBook_GetDeleteString(u8* p) {
     const char* fmt = gEmptyString;
     u8* strs = *(u8**)gStringTable;
     if (strs != NULL && (u32)*(u32*)((u8*)gStringTable + 0xC) > 0x594) {
@@ -76,7 +76,7 @@ u8* fn_8011AFEC(u8* p) {
 // 0x8011BAB8
 // Sets the page mode from a (via DisciplineIndexFromHash); invalid values become 3. Changing the mode
 // clears the value at +0x25A0.
-void fn_8011BAB8(u8* p, s32 a) {
+void PartsBook_SetCurrentScience(u8* p, s32 a) {
     s32 v = DisciplineIndexFromHash(a);
     s32 old = *(s32*)(p + 0x2CAC);
     s32 mode = (v < 0 || v >= 3) ? 3 : v;
@@ -97,7 +97,7 @@ s32 PartsBook_CurrentHasSecondaryIngredient(u8* p) {
 
 // 0x8011C130
 // True when the current item exists and its field at +0x58 is not -1.
-s32 fn_8011C130(u8* p) {
+s32 PartsBook_HasRecipe(u8* p) {
     s32 i = *(s32*)(p + 0x259C);
     if (i < *(s32*)(p + 0x2CA8)) {
         u8* entry = *(u8**)(p + i * 4 + 0x25A8);
@@ -108,7 +108,7 @@ s32 fn_8011C130(u8* p) {
 
 // 0x8011C168
 // True when the current item exists and the save-block check (Lab_HasEnoughPartsOfSlot) passes for it.
-s32 fn_8011C168(u8* p) {
+s32 PartsBook_CanDelete(u8* p) {
     s32 i = *(s32*)(p + 0x259C);
     if (i < *(s32*)(p + 0x2CA8)) {
         u8* base = *(u8**)gSaveSystem;
@@ -122,7 +122,7 @@ s32 fn_8011C168(u8* p) {
 
 // 0x8011C2B4
 // True when the current item exists and its save-block element passes fn_8021EE94.
-s32 fn_8011C2B4(u8* p) {
+s32 PartsBook_IsCurrentPartOnMonster(u8* p) {
     s32 i = *(s32*)(p + 0x259C);
     if (i < *(s32*)(p + 0x2CA8)) {
         u8* base = *(u8**)gSaveSystem;
@@ -147,7 +147,7 @@ u8* BadgesBook_Delete(u8* p, s32 del) {
 
 // 0x8011CF8C
 // Returns word +0x14 of entry (cursor + a) in the table at +0x1088, or 0 when out of range.
-s32 fn_8011CF8C(u8* p, s32 a) {
+s32 BadgesBook_GetBadgeTexture(u8* p, s32 a) {
     s32 idx = *(s32*)(p + 0x12EC) + a;
     if (idx >= 0 && idx < *(s32*)(p + 0x1084)) {
         u8* e = *(u8**)(p + 0x1088 + idx * 4);
@@ -158,7 +158,7 @@ s32 fn_8011CF8C(u8* p, s32 a) {
 
 // 0x8011CFC0
 // Returns word +0x04 of entry (cursor + a) in the table at +0x1088, or 0 when out of range.
-s32 fn_8011CFC0(u8* p, s32 a) {
+s32 BadgesBook_GetBadgeName(u8* p, s32 a) {
     s32 idx = *(s32*)(p + 0x12EC) + a;
     if (idx >= 0 && idx < *(s32*)(p + 0x1084)) {
         u8* e = *(u8**)(p + 0x1088 + idx * 4);
@@ -169,7 +169,7 @@ s32 fn_8011CFC0(u8* p, s32 a) {
 
 // 0x8011CFF4
 // Returns word +0x0C of entry (cursor + a) in the table at +0x1088, or 0 when out of range.
-s32 fn_8011CFF4(u8* p, s32 a) {
+s32 BadgesBook_GetBadgeDescription(u8* p, s32 a) {
     s32 idx = *(s32*)(p + 0x12EC) + a;
     if (idx >= 0 && idx < *(s32*)(p + 0x1084)) {
         u8* e = *(u8**)(p + 0x1088 + idx * 4);
@@ -181,7 +181,7 @@ s32 fn_8011CFF4(u8* p, s32 a) {
 // 0x8011D150
 // Formats the two values of the current pair (at +0x12F8/+0x12FC, indexed by +0x12F4)
 // into the text buffer at +0x1344 and returns the buffer.
-char* fn_8011D150(u8* p) {
+char* BadgesBook_GetBadgesEarned(u8* p) {
     s32 k = *(s32*)(p + 0x12F4);
     u8* e = p + k * 8;
     SysSprintf((char*)(p + 0x1344), lbl_805F8F54, *(s32*)(e + 0x12FC), *(s32*)(e + 0x12F8));
@@ -239,7 +239,7 @@ s32 LabBookSetB_IsPageOpen(u8* p, u32 hash) {
 u8* StatisticsBook_Init(u8* p) {
     section_Construct(p);
     *(void**)p = (void*)lbl_8036D29C;
-    fn_80116CA8(p + 0x24);
+    book_Init(p + 0x24);
     return p;
 }
 

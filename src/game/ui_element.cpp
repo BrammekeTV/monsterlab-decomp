@@ -86,7 +86,7 @@ void fn_800554DC(u8* out, const u8* a, const u8* b);
 
 void fn_800557B4(u8* out);
 
-void fn_80058BD4(Scalar* out, const Scalar* in);
+void ScalarReciprocal(Scalar* out, const Scalar* in);
 
 void fn_8016EB34(Scalar* out, const Vec3* v);
 
@@ -1176,7 +1176,7 @@ void UIElement_UpdateTransform(u8* self) {
         Vec3SetX(&v78, 10000.0f);
     } else {
         fn_8016EB34(&s2C, (const Vec3*)(self + 0x74));
-        fn_80058BD4(&s30, &s2C);
+        ScalarReciprocal(&s30, &s2C);
         fn_8019C710(&v78, &s30);
     }
     fn_8016EB40(&s28, (const Vec3*)(self + 0x74));
@@ -1184,7 +1184,7 @@ void UIElement_UpdateTransform(u8* self) {
         Vec3SetY(&v78, 10000.0f);
     } else {
         fn_8016EB40(&s20, (const Vec3*)(self + 0x74));
-        fn_80058BD4(&s24, &s20);
+        ScalarReciprocal(&s24, &s20);
         fn_8016F848(&v78, &s24);
     }
     fn_8016F778(&s1C, (const Vec3*)(self + 0x74));
@@ -1192,7 +1192,7 @@ void UIElement_UpdateTransform(u8* self) {
         Vec3SetZ(&v78, 10000.0f);
     } else {
         fn_8016F778(&s14, (const Vec3*)(self + 0x74));
-        fn_80058BD4(&s18, &s14);
+        ScalarReciprocal(&s18, &s14);
         fn_800676D4(&v78, &s18);
     }
     Mtx33ScaleRows(MP(mA), &v78);

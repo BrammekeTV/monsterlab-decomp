@@ -18,7 +18,7 @@ BOOL  fn_80142358(void);                                        // 0x80142358
 void  fn_80142470(void);                                        // 0x80142470
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32 HomeButtonIcon_Show(f32 x, f32 y);                                // 0x801FCA38
-u32   fn_80140CE0(void);                                        // 0x80140CE0
+u32   AlertBox_GetPendingResponseId(void);                                        // 0x80140CE0
 BOOL  fn_8013E464(void);                                        // 0x8013E464
 u8*   LogFile_Init(u8* p);                                       // 0x80143158
 u8*   LogFile_Delete(u8* p, s32 del);                                    // 0x8014328C (global destructor)
@@ -167,9 +167,9 @@ BOOL NotStreamingMatchScreenParts(void) {
 }
 
 // 0x8014242C
-// True when the value from fn_80140CE0 is the special alert box id 0x94B66F2D.
+// True when the value from AlertBox_GetPendingResponseId is the special alert box id 0x94B66F2D.
 BOOL IsSpecialAlertBox(void) {
-    return fn_80140CE0() == 0x94B66F2D ? 1 : 0;
+    return AlertBox_GetPendingResponseId() == 0x94B66F2D ? 1 : 0;
 }
 
 // 0x801424B8

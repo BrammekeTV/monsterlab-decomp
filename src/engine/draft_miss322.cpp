@@ -29,8 +29,8 @@ void  Vec3ScaleBy(Vec3* v, const f32* s);                         // 0x80054A3C
 void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80053370
 void  fn_80052638(void);                                       // 0x80052638 (empty leaf)
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80054484 (a + b)
-void   fn_800544B8(f32* out, f32* a, f32* b);                      // 0x800544B8 (out = a - b)
-void  fn_800544CC(u8* out);                                       // 0x800544CC (out = 1.0f)
+void   ScalarSub(f32* out, f32* a, f32* b);                      // 0x800544B8 (out = a - b)
+void  ScalarSetOne(u8* out);                                       // 0x800544CC (out = 1.0f)
 void  ScalarCopy(u8* out, u8* in);                               // 0x80054840 (copy float)
 void  fn_800636A0(void);                                          // 0x800636A0 (empty leaf)
 void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);            // 0x800676E0 (normalize, length out)
@@ -45,7 +45,7 @@ void  Vec4Sum(u8* out, u8* a, u8* b);                         // 0x8015FDA4 (vec
 void  Vec4MulScalar(u8* out, u8* v, f32* s);                        // 0x8015FDE8 (vec4 * scalar)
 void  Vec4Sub(u8* out, u8* a, u8* b);                         // 0x8015FED8 (vec4 sub)
 void  Vec4AddTo(u8* a, u8* b);                                  // 0x8015FFEC (a += b, vec4)
-void  fn_8016EB24(u8* out, u8* in);                               // 0x8016EB24 (negate float)
+void  ScalarNegate(u8* out, u8* in);                               // 0x8016EB24 (negate float)
 void  fn_8016EB60(u8* v, u8* w);                                  // 0x8016EB60 (v.w = *w)
 void  fn_8016F6F0(u8* out, u8* v);                                // 0x8016F6F0 (out = v.w)
 void   fn_8016F718(u8* out, u8* v);                                // 0x8016F718 (dot product with itself)
@@ -771,7 +771,7 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
             fn_80052638();
             fn_80052638();
             if (fn_801CE6D0(*(u8**)(obj + 0x5C)) < 0.0f) {
-                fn_8016EB24((u8*)&sp34, (u8*)&sp64);
+                ScalarNegate((u8*)&sp34, (u8*)&sp64);
                 ScalarCopy((u8*)&sp64, (u8*)&sp34);
             }
             if (fn_801CC8F4(fn_80067844(obj), 0) != 0) {
@@ -802,8 +802,8 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
                 f32 sp118[4];
                 Vec3Cross(&sp14C, (Vec3*)fn_801CE718(*(u8**)(obj + 0x5C)), &sp280);
                 Vec3Copy(&sp28C, &sp14C);
-                fn_800544CC((u8*)&sp2C);
-                fn_800544B8(&sp30, &sp2C, &sp64);
+                ScalarSetOne((u8*)&sp2C);
+                ScalarSub(&sp30, &sp2C, &sp64);
                 Vec3MulScalar(&sp128, &sp280, &sp30);
                 Vec3MulScalar(&sp134, &sp28C, &sp64);
                 fn_80054484(&sp140, &sp134, &sp128);

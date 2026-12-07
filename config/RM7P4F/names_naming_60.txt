@@ -1,0 +1,18 @@
+# naming_60: names from reading the code/asm (old new  # evidence)
+fn_8006F5B8 CountDeaths  # script callback registered under the name string "count_deaths"
+Camera_8006F5A0 RegisterCountDeathsScriptFunc  # RegisterScriptFunc("count_deaths", 0x16, callback)
+Camera_80021770 RegisterChallengeScriptFuncs  # calls the digging, puzzle, bug catching, gem mining, chest smash, machine and catch-minigame script registrations
+Camera_8006FBB8 RegisterExperimentScriptFuncs  # calls RegisterWeldingScriptFuncs and RobotEvolutionExperiment_RegisterScripts
+Camera_80074D80 RegisterMinigameScriptFuncs  # calls the challenge and the experiment script registrations
+fn_8000BD68 UIElement_SetFlags  # UIElement vtable slot 0x2C (all 15 UI classes): flags at +0x64 |= arg
+Session_8000BD78 UIElement_ClearFlags  # the function after it: flags at +0x64 &= ~arg
+Session_801514D4 Fog_EnableOnce  # if gFogEnabled is clear: sets it and tail-calls GX_SendFogRange
+Session_800544B8 ScalarSub  # *dst = *a - *b (one float); same helper family as ScalarSet
+Session_800544CC ScalarSetOne  # *dst = 1.0f
+Session_800548EC ScalarGet  # returns the float at *p
+Session_80058BD4 ScalarReciprocal  # *dst = 1.0f / *a
+Session_8016F740 ScalarGreaterEqual  # returns *a >= *b
+View_8016EB24 ScalarNegate  # *dst = -*a
+Session_8014879C Vec4SetOnes  # sets four floats to 1.0f
+Session_801487B4 Vec4SetZero  # sets four floats to 0.0f
+Spawn_8008CE28 Vec3Fill  # sets three floats to the same value

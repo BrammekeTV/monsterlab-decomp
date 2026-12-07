@@ -59,7 +59,7 @@ extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
 }
 
 // 0x8011F1C4
-extern "C" u32 fn_8011F1C4(u8* a3) {
+extern "C" u32 QuestLogBook_HasMainIcon(u8* a3) {
     return *(u32*)(a3 + 0x30) != 0;
 }
 

@@ -24,8 +24,8 @@ void Vec3Dot(f32* out, const Vec3* a, const Vec3* b);      // 0x800549C0
 void Vec3Length(f32* out, const Vec3* v);   // 0x80057128
 void Vec3NormalizeTo(Vec3* out, const Vec3* v);            // 0x80055D9C
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);     // 0x80053370
-void  fn_800544B8(u8* out, u8* a, u8* b);    // 0x800544B8 (leaf: out = a - b)
-f32  fn_800548EC(u8* p);                    // 0x800548EC (leaf)
+void  ScalarSub(u8* out, u8* a, u8* b);    // 0x800544B8 (leaf: out = a - b)
+f32  ScalarGet(u8* p);                    // 0x800548EC (leaf)
 BOOL fn_80058BE8(const f32* a, const f32* b);              // 0x80058BE8 (a < b)
 u8*  fn_80067844(u8* p);                    // 0x80067844 (leaf: pointer at +0x5C)
 void  fn_80082F20(u8* a3, u8* a4);           // 0x80082F20 (copies a Vec3)
@@ -605,9 +605,9 @@ void fn_801CB414(u8* arg0, s32 arg1) {
             fn_80082F20((u8*)&refPos, ref);
             Vec3Dot(&dot, &entPos, &refPos);
             fn_8016F6F0((u8*)&refW, ref);
-            fn_800544B8((u8*)&diff, (u8*)&refW, (u8*)&dot);
+            ScalarSub((u8*)&diff, (u8*)&refW, (u8*)&dot);
             f32 radius = fn_801CBD30(fn_80067844(ent));
-            *(f32*)(rec + 0x4) = fn_800548EC((u8*)&diff) + radius;
+            *(f32*)(rec + 0x4) = ScalarGet((u8*)&diff) + radius;
             count++;
             *(s32*)(rec + 0x8) = fn_801CBD38(*(u8**)(ent + 0x5C)) == 0;
             *(s32*)(rec + 0xC) = **(s32**)(ent + 0x5C);
@@ -632,7 +632,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
         Vec3Sub(&d1, p1, p0);
         Vec3Length(&len1, &d1);
         ScalarMul(&prod, &len3, &len1);
-        spread = fn_800548EC((u8*)&prod);
+        spread = ScalarGet((u8*)&prod);
     }
     rec = recs;
     for (s32 i = 0; i < count; i++, rec += 0x10) {

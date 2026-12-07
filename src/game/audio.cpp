@@ -178,7 +178,7 @@ extern "C" {
 void SoundVoice_SetVolume(u8* audio, s32 id, f32 v);                      // 0x8020001C (tail call target, return type assumed void)
 }
 
-extern "C" f32 fn_801FFC48(void);  // 0x801FFC48
+extern "C" f32 Audio_GetMasterVolume(void);  // 0x801FFC48
 
 extern "C" f32 fn_801FFF1C(void);  // 0x801FFF1C
 
@@ -554,7 +554,7 @@ s32 MusicPlay(const char* name, u8 loop, f32 volume) {
 
 // 0x8020B05C
 extern "C" f32 AudioGetMusicVolume(void) {
-    return fn_801FFC48();
+    return Audio_GetMasterVolume();
 }
 
 extern "C" {
@@ -945,7 +945,7 @@ extern s8   lbl_805FBB00;           // 0x805FBB00
 
 extern u8   lbl_805FBB08[];         // 0x805FBB08 (timer)
 
-void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
+void   Vec3Fill(u8* vec, f32 v);                              // 0x8008CE28
 
 extern s32  gAudioIdentityTable[];          // 0x8055C578 (256-entry identity table)
 
@@ -2783,9 +2783,9 @@ u8* AudioListeners_Reset(u8* p) {
     for (s32 i = 0; i < 256; i++) gAudioIdentityTable[i] = i;
     for (s32 i = 0; i < 4; i++) {
         f32 a[3], b[3], c[3];
-        fn_8008CE28((u8*)a, 0.0f);
-        fn_8008CE28((u8*)b, 0.0f);
-        fn_8008CE28((u8*)c, 0.0f);
+        Vec3Fill((u8*)a, 0.0f);
+        Vec3Fill((u8*)b, 0.0f);
+        Vec3Fill((u8*)c, 0.0f);
         gListenerPosValid[i] = 0;
     }
     return p;

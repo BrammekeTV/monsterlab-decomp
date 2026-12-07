@@ -14,8 +14,8 @@ void BrainHead_GoToTrapDoorImpl(u8* p);         // 0x80083C80  brain head: go to
 s32  BrazierSymbol_GetStatus(u8* p);         // 0x8008E290  brazier symbol status (draft_miss53b.cpp)
 void Prop_RemoveAttachedProjectile(u8* p);         // 0x8006B974  remove the projectile attached to a prop (small_8006c.cpp)
 void Entity_StopLoopingSound(u8* p);         // 0x801B69F8  stop an entity's looping sound effect (draft_miss10.cpp)
-void fn_8012660C(s32 v);         // 0x8012660C  pause the Wii selector (draft_miss61b.cpp)
-void fn_80126684(s32 v);         // 0x80126684  activate the Wii selector (draft_miss61b.cpp)
+void WiiSelector_SetPaused(s32 v);         // 0x8012660C  pause the Wii selector (draft_miss61b.cpp)
+void WiiSelector_SetActive(s32 v);         // 0x80126684  activate the Wii selector (draft_miss61b.cpp)
 void fn_80022D34(void);          // 0x80022D34  create the challenge cursor (small_8002.cpp)
 void fn_80022D88(void);          // 0x80022D88  delete the challenge cursor (small_8002.cpp)
 s32  ChallengeRollMonsterVoice(void);          // 0x80021DD0  the monster has a voice (small_8002b.cpp)
@@ -47,12 +47,12 @@ void StopEntityLoopingSoundFX(void* a3) {
 
 // 0x800F85B4
 void SetWiiSelectorPaused(u32 a3) {
-    fn_8012660C((s32)a3);
+    WiiSelector_SetPaused((s32)a3);
 }
 
 // 0x800F85B8
 void SetWiiSelectorActive(u32 a3) {
-    fn_80126684((s32)a3);
+    WiiSelector_SetActive((s32)a3);
 }
 
 // 0x800EFE2C

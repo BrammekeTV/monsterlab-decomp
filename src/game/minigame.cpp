@@ -1156,7 +1156,7 @@ extern "C" u8* fn_80021750(void) {
 
 extern "C" {
 // 0x80021770
-s32 fn_80021770(void) {
+s32 RegisterChallengeScriptFuncs(void) {
     fn_80024BDC();
     fn_80025CE0();
     RegisterBugCatchingScriptFuncs();

@@ -11,24 +11,24 @@ extern "C" {
 extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_801191C0(u8* p);                  // 0x801191C0
-s32  fn_80118BD4(void);                  // 0x80118BD4
+s32  IngredientsBook_IsTextureAsyncLoaded(void);                  // 0x80118BD4
 void Lab_RefreshMenu(u8* p);                  // 0x80119C6C
-void fn_8011B898(u8* p);                  // 0x8011B898
-s32  fn_8011BA5C(u8* p);                  // 0x8011BA5C
-void fn_8011BA48(u8* p, s32 a);           // 0x8011BA48
-void fn_8011C318(u8* p);                  // 0x8011C318
-BOOL fn_8011BA7C(u8* p);                  // 0x8011BA7C
-BOOL fn_8011BA90(u8* p);                  // 0x8011BA90
-BOOL fn_8011BAA4(u8* p);                  // 0x8011BAA4
-void fn_8011BCF8(u8* p, s32 a);           // 0x8011BCF8
-void fn_8011BDA8(u8* p, s32 a);           // 0x8011BDA8
-const char* fn_8011BB28(u8* p);                  // 0x8011BB28
-const char* fn_8011BF34(u8* arg0);                  // 0x8011BF34
-const char* fn_8011C018(u8* arg0, s32 arg1);           // 0x8011C018
+void PartsBook_SetupRenderList(u8* p);                  // 0x8011B898
+s32  PartsBook_RenderList_GetSelectedItem(u8* p);                  // 0x8011BA5C
+void PartsBook_RenderList_SetSelectedItem(u8* p, s32 a);           // 0x8011BA48
+void PartsBook_GetInfoImages(u8* p);                  // 0x8011C318
+BOOL PartsBook_GetTextureList(u8* p);                  // 0x8011BA7C
+BOOL PartsBook_GetModificationList(u8* p);                  // 0x8011BA90
+BOOL PartsBook_GetOnMonsterList(u8* p);                  // 0x8011BAA4
+void PartsBook_IncrementBodyPart(u8* p, s32 a);           // 0x8011BCF8
+void PartsBook_IncrementRow(u8* p, s32 a);           // 0x8011BDA8
+const char* PartsBook_GetBodyPartSlotName(u8* p);                  // 0x8011BB28
+const char* PartsBook_GetSelectedName(u8* arg0);                  // 0x8011BF34
+const char* PartsBook_GetNameByIndex(u8* arg0, s32 arg1);           // 0x8011C018
 BOOL fn_8011C214(u8* p);                  // 0x8011C214
-BOOL fn_8011C108(u8* p);                  // 0x8011C108
-s32  fn_8011C130(u8* p);                  // 0x8011C130
-s32  fn_8011C168(u8* p);                  // 0x8011C168
+BOOL PartsBook_GetImage(u8* p);                  // 0x8011C108
+s32  PartsBook_HasRecipe(u8* p);                  // 0x8011C130
+s32  PartsBook_CanDelete(u8* p);                  // 0x8011C168
 }
 
 // Defined in small_8011.cpp with C++ linkage.
@@ -98,7 +98,7 @@ void Ingredients_RemoveCurrentIngredient(void) {
 s32 Ingredients_IsTextureAsyncLoaded(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return fn_80118BD4();
+    return IngredientsBook_IsTextureAsyncLoaded();
 }
 
 // 0x8011243C
@@ -114,7 +114,7 @@ void UpdateSelectedIngredientsRecipe(void) {
 void Parts_SetupRenderList(void) {
     u8* p = PartsObj();
     if (p == 0) return;
-    fn_8011B898(p);
+    PartsBook_SetupRenderList(p);
 }
 
 // 0x8011254C
@@ -122,7 +122,7 @@ void Parts_SetupRenderList(void) {
 s32 Parts_RenderList_GetSelectedItem(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011BA5C(p);
+    return PartsBook_RenderList_GetSelectedItem(p);
 }
 
 // 0x801125BC
@@ -130,7 +130,7 @@ s32 Parts_RenderList_GetSelectedItem(void) {
 void Parts_RenderList_SetSelectedItem(s32 a0) {
     u8* p = PartsObj();
     if (p == 0) return;
-    fn_8011BA48(p, a0);
+    PartsBook_RenderList_SetSelectedItem(p, a0);
 }
 
 // 0x80112634
@@ -138,7 +138,7 @@ void Parts_RenderList_SetSelectedItem(s32 a0) {
 void Parts_GetInfoImages(void) {
     u8* p = PartsObj();
     if (p == 0) return;
-    fn_8011C318(p);
+    PartsBook_GetInfoImages(p);
 }
 
 // 0x8011269C
@@ -146,7 +146,7 @@ void Parts_GetInfoImages(void) {
 BOOL Parts_GetTextureList(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011BA7C(p);
+    return PartsBook_GetTextureList(p);
 }
 
 // 0x8011270C
@@ -154,7 +154,7 @@ BOOL Parts_GetTextureList(void) {
 BOOL Parts_GetModificationList(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011BA90(p);
+    return PartsBook_GetModificationList(p);
 }
 
 // 0x8011277C
@@ -162,7 +162,7 @@ BOOL Parts_GetModificationList(void) {
 BOOL Parts_GetOnMonsterList(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011BAA4(p);
+    return PartsBook_GetOnMonsterList(p);
 }
 
 // 0x801127EC
@@ -170,7 +170,7 @@ BOOL Parts_GetOnMonsterList(void) {
 void Parts_IncrementBodyPart(s32 a0) {
     u8* p = PartsObj();
     if (p == 0) return;
-    fn_8011BCF8(p, a0);
+    PartsBook_IncrementBodyPart(p, a0);
 }
 
 // 0x80112864
@@ -178,7 +178,7 @@ void Parts_IncrementBodyPart(s32 a0) {
 void Parts_IncrementRow(s32 a0) {
     u8* p = PartsObj();
     if (p == 0) return;
-    fn_8011BDA8(p, a0);
+    PartsBook_IncrementRow(p, a0);
 }
 
 // 0x801128DC
@@ -186,7 +186,7 @@ void Parts_IncrementRow(s32 a0) {
 BOOL Parts_GetBodyPartSlotName(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return (BOOL)(intptr_t)fn_8011BB28(p);  // lint:ok callback is typed BOOL in the generated header
+    return (BOOL)(intptr_t)PartsBook_GetBodyPartSlotName(p);  // lint:ok callback is typed BOOL in the generated header
 }
 
 // 0x8011294C
@@ -194,7 +194,7 @@ BOOL Parts_GetBodyPartSlotName(void) {
 ScriptValue Parts_GetSelectedName(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return (ScriptValue)fn_8011BF34(p);
+    return (ScriptValue)PartsBook_GetSelectedName(p);
 }
 
 // 0x801129BC
@@ -202,7 +202,7 @@ ScriptValue Parts_GetSelectedName(void) {
 ScriptValue Parts_GetNameByIndex(s32 a0) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return (ScriptValue)fn_8011C018(p, a0);
+    return (ScriptValue)PartsBook_GetNameByIndex(p, a0);
 }
 
 // 0x80112CC4
@@ -218,7 +218,7 @@ BOOL Parts_GetCurrentPart(void) {
 BOOL Parts_GetImage(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011C108(p);
+    return PartsBook_GetImage(p);
 }
 
 // 0x80112DA4
@@ -226,7 +226,7 @@ BOOL Parts_GetImage(void) {
 s32 Parts_HasRecipe(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011C130(p);
+    return PartsBook_HasRecipe(p);
 }
 
 // 0x80112E14
@@ -234,7 +234,7 @@ s32 Parts_HasRecipe(void) {
 s32 Parts_CanDelete(void) {
     u8* p = PartsObj();
     if (p == 0) return 0;
-    return fn_8011C168(p);
+    return PartsBook_CanDelete(p);
 }
 
 }  // extern "C"

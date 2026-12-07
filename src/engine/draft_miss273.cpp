@@ -34,9 +34,9 @@ void fn_801CD6A8(f32* angle, f32* cosOut, f32* sinOut);  // 0x801CD6A8
 void fn_800446BC(void*, int);               // 0x800446BC
 void fn_80052638(void);                  // 0x80052638 (empty leaf; the caller passes the vector)
 void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);  // 0x80054484
-void  fn_800544B8(f32* out, f32* a, f32* b); // 0x800544B8 (leaf: out = a - b)
-void fn_800544CC(f32* out);                 // 0x800544CC (leaf: out = 1.0f)
-void  fn_80058BD4(f32* out, f32* in);        // 0x80058BD4 (leaf: out = 1.0f / in)
+void  ScalarSub(f32* out, f32* a, f32* b); // 0x800544B8 (leaf: out = a - b)
+void ScalarSetOne(f32* out);                 // 0x800544CC (leaf: out = 1.0f)
+void  ScalarReciprocal(f32* out, f32* in);        // 0x80058BD4 (leaf: out = 1.0f / in)
 s32  fn_80058BE8(const f32* a, const f32* b);  // 0x80058BE8 (a > b)
 s32  fn_80058C00(f32 x);                    // 0x80058C00
 void fn_8005C158(Vec3* out, const Vec3* v); // 0x8005C158
@@ -45,7 +45,7 @@ void  fn_80082F20(u8* out, u8* v);           // 0x80082F20 (copies a Vec3)
 void fn_80121434(u8* vertex, f32 u, f32 v); // 0x80121434 (vertex u/v)
 f32* fn_80148D70(f32* dst, const f32* src); // 0x80148D70 (copies 4 floats, returns dst)
 void fn_8016F6F0(f32* out, f32* v);         // 0x8016F6F0 (leaf: out = v[3])
-s32  fn_8016F740(f32* a, f32* b);           // 0x8016F740 (leaf: a >= b)
+s32  ScalarGreaterEqual(f32* a, f32* b);           // 0x8016F740 (leaf: a >= b)
 void fn_801BB338(u8* vertex, u32 color);    // 0x801BB338
 void ScalarMul(f32* out, const f32* a, const f32* b);      // 0x80058214
 void ScalarSet(f32* out, f32 v);            // 0x80053250
@@ -379,9 +379,9 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
             fn_80082F20((u8*)&refDir, ref);
             Vec3Dot(&dist, &pos, &refDir);
             fn_8016F6F0(&refW, (f32*)ref);
-            fn_800544B8(&depth, &refW, &dist);
+            ScalarSub(&depth, &refW, &dist);
             ScalarZero(&zero);
-            if (fn_8016F740(&depth, &zero) != 0) {
+            if (ScalarGreaterEqual(&depth, &zero) != 0) {
                 fn_80148D70(size, (f32*)fn_801CC8EC(node));
                 u32 color = fn_801CCE08((f32*)fn_801CC8E4(node));
                 if (spread > 0.0f) {
@@ -393,10 +393,10 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
                             ScalarSet(&lbl_805FB734, 4.0f);
                             lbl_805FB730 = 1;
                         }
-                        fn_800544CC(&one);
+                        ScalarSetOne(&one);
                         fn_801CD680(&depth, &one);
                         fn_801CD694(&depth, &depth);
-                        fn_80058BD4(&inv, &depth);
+                        ScalarReciprocal(&inv, &depth);
                         fn_801CCFAC(&sy, size);
                         fn_801CCFB8(&sx, size);
                         ScalarMul(&prod, &sx, &sy);

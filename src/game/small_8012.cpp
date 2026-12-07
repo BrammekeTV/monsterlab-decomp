@@ -98,7 +98,7 @@ void EnterName_SaveNameToPlayerName(void) {
 // 0x801208F8
 // Maps a hash through DisciplineIndexFromHash to a slot 0..2 (3 when unknown) stored at obj+0xA650.
 // When the slot changes, obj+0xA648 is reset to 0.
-void fn_801208F8(u8* obj, s32 hash) {
+void RecipesBook_SetCurrentScience(u8* obj, s32 hash) {
     s32 v = DisciplineIndexFromHash(hash);
     s32 old = *(s32*)(obj + 0xA650);
     if (v < 0 || v >= 3) v = 3;

@@ -14,7 +14,7 @@ extern "C" {
 
 // 0x8016F740
 // Returns 1 when *a >= *b (fcmpo, then cror eq,gt,eq), 0 otherwise.
-s32 fn_8016F740(f32* a, f32* b) {
+s32 ScalarGreaterEqual(f32* a, f32* b) {
     return (s32)(*a >= *b);
 }
 

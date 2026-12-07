@@ -145,7 +145,7 @@ u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag) {
 
 // 0x8011C22C
 // Releases the current lab part and calls the object's vtable slots 0x10 and 0xC when the index is valid.
-u8* fn_8011C22C(u8* arg0) {
+u8* PartsBook_RemoveCurrentPart(u8* arg0) {
     s32 idx = *(s32*)(arg0 + 0x259C);
     u8* ret = arg0;
 

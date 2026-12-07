@@ -43,7 +43,7 @@ extern "C" f32 fn_800D8F90(u8* a3) {
 
 // 0x8011CF64
 // True when a4 plus the offset at +0x12EC lies in 0 .. the count at +0x1084 (exclusive).
-extern "C" s32 fn_8011CF64(u8* a3, s32 a4) {
+extern "C" s32 BadgesBook_DoesBadgeExist(u8* a3, s32 a4) {
     s32 index = *(s32*)(a3 + 0x12EC) + a4;
     if (index < 0) {
         return 0;

@@ -308,9 +308,9 @@ void* fn_80053BF0(u8* p);                                             // 0x80053
 
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80054484
 
-void   fn_800544B8(f32* out, f32* a, f32* b);                          // 0x800544B8
+void   ScalarSub(f32* out, f32* a, f32* b);                          // 0x800544B8
 
-void  fn_800544CC(f32* out);                                          // 0x800544CC
+void  ScalarSetOne(f32* out);                                          // 0x800544CC
 
 u32   fn_800544D8(u8* c, s32 bit);                                    // 0x800544D8
 
@@ -1873,8 +1873,8 @@ void CharacterBase_Update(u8* c, f32 dt) {
         ScalarSet(ten, 10.0f);
         ScalarSet(tenth, 0.1f);
         Vec3Sub(&delta, (Vec3*)node, (Vec3*)(c + 0x74C));
-        fn_800544CC(one);
-        fn_800544B8(nine, ten, one);
+        ScalarSetOne(one);
+        ScalarSub(nine, ten, one);
         Vec3MulScalar(&scaled, (Vec3*)(c + 0x770), nine);
         fn_80054484(&sum, &scaled, &delta);
         Vec3MulScalar(&vel, &sum, tenth);

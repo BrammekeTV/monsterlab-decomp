@@ -54,7 +54,7 @@ char* PageCounterFormat(u8* p) {
 // 0x80116CA8
 // Resets the record: six floats at +0 and two at +0x24/+0x28 to the default constant,
 // integers at +0x18, +0x1C and +0x20 cleared.
-void fn_80116CA8(u8* p) {
+void book_Init(u8* p) {
     f32 v = lbl_805FECD0;
     *(f32*)(p + 0x0)  = v;
     *(f32*)(p + 0x4)  = v;
@@ -100,7 +100,7 @@ u8* CreaturesBook_Delete(u8* p, s32 del) {
 // 0x80117970
 // Returns the monster name stored in the record at +0x40 (filled from the monster at +0x20),
 // or NULL when no monster is attached.
-char* fn_80117970(u8* p) {
+char* CreaturesBook_GetMonsterName(u8* p) {
     u8* m = *(u8**)(p + 0x20);
     if (m) {
         MonsterGetName(m, (char*)(p + 0x40), 0x10);
@@ -159,7 +159,7 @@ void IngredientsBook_SelectIngredient(u8* p, s32 a, s32 b) {
 // 0x801194E0
 // Moves the list selection: stores the new position (raw sum a + 4*top) at +0x2C and scrolls the
 // three-row window at +0x30 so the selected row stays visible.
-void fn_801194E0(u8* p, s32 a) {
+void IngredientsBook_RenderList_SetSelectedItem(u8* p, s32 a) {
     s32 top = *(s32*)(p + 0x30);
     s32 v = a + top * 4;
     *(s32*)(p + 0x2c) = v;
@@ -176,7 +176,7 @@ void fn_801194E0(u8* p, s32 a) {
 
 // 0x8011966C
 // Returns the value at +0x18 of the list entry at the current selection, or NULL when none.
-u8* fn_8011966C(u8* p) {
+u8* IngredientsBook_RenderList_GetSelectedName(u8* p) {
     s32 idx = *(s32*)(p + 0x2c);
     u8* e = NULL;
     if (idx >= 0 && idx < 0x75) e = *(u8**)(p + 0xd5c + idx * 4);
