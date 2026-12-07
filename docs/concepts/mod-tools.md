@@ -151,7 +151,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   Constructor's room (`castle_operating_theatre.sir`, bound 0.38) shows a part about 2.5 times as bright as it is
   drawn. The tool reads those settings from the player's disc, runs `ColorRampFade_BuildTables` and applies the tables (the same,
   entry for entry, as the running game's in that room), over black. Off: the model as drawn, as in a bright place.
-  The tables are applied by the game's own composite: the tool ends the scene with `fn_80150014` over the render
+  The tables are applied by the game's own composite: the tool ends the scene with `Rend_ApplyPendingMode` over the render
   targets `RendInitTargets` makes.
   **Room glow** (checkbox, on): the Monster Constructor's blur, frame effect level 3 (`fn_80162E4C`, alpha 0.37): the
   80x60 copy of the last frame blended over the scene before the exposure, the soft halo around bright things. It feeds

@@ -35,7 +35,7 @@ void  Vec3Zero(Vec3* v);                       // 0x800DB944
 void  Vec3Forward(Vec3* v);                    // 0x800DB888
 void  Vec3Up(Vec3* v);                         // 0x800DB8D4
 void  QuatGetAxisXY(const Quat* q, Vec3* out);   // 0x801453BC
-void  fn_801455E0(f32* out, u8* quat);         // 0x801455E0 (up vector of a quaternion)
+void  Quat_GetMatrixAxis(f32* out, u8* quat);         // 0x801455E0 (up vector of a quaternion)
 void  AudioSetListenerPos(int id, const Vec3* v);  // 0x8020AA04
 void  AudioSetListenerFwd(int id, const Vec3* v);  // 0x8020AA3C
 void  AudioSetListenerUp(int id, const Vec3* v);   // 0x8020AA68
@@ -403,7 +403,7 @@ void AudioUpdateListener(void) {
         Transform* xf = player->xform;
         pos = xf->pos;
         QuatGetAxisXY(&xf->rot, &fwd);
-        fn_801455E0((f32*)&up, (u8*)&player->xform->rot);
+        Quat_GetMatrixAxis((f32*)&up, (u8*)&player->xform->rot);
     }
 
     AudioSetListenerPos(0, &pos);

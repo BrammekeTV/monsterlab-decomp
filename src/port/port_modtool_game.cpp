@@ -17,7 +17,7 @@
 // scissor, the clear, the game's light rig (fn_8017514C: light 4 white, which a part's material turns towards the
 // camera from the item's +0xA4, as in the constructor; lights 5-7). Without a pose every bone of a skinned
 // mesh is at rest. The scene's own lights (fn_80185988 picks three per item in a level) are not used.
-// "Room exposure" (on by default): the game's own end of the 3D scene (fn_80150014) over the picture, with the
+// "Room exposure" (on by default): the game's own end of the 3D scene (Rend_ApplyPendingMode) over the picture, with the
 // Monster Constructor's picture settings from the player's files, at that room's lower exposure bound:
 //   - "room glow": the room's blur (frame effect level 3, fn_80162E4C): the 80x60 copy of the previous frame,
 //     blurred by the downsampling, blended over the scene at alpha 0.37 (fn_801598AC). The soft halo around bright
@@ -52,7 +52,7 @@ s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B
 void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
 void ColorRampFade_BuildTables(u8* p);                                              // 0x8015F4CC: the exposure's three colour tables from the settings
 void RendInitTargets(void);                                           // 0x80157668: the targets of the end of the scene
-void fn_80150014(void);                                               // 0x80150014: the end of the 3D scene
+void Rend_ApplyPendingMode(void);                                               // 0x80150014: the end of the 3D scene
 void fn_80150148(void);                                               // 0x80150148: the frame's default GX state
 void fn_80162E4C(u8* mgr, u8* rec);                                   // 0x80162E4C: a blur effect's vertex colours
 void fn_80156F40(s32 layer);                                          // 0x80156F40: a blur layer on
@@ -391,7 +391,7 @@ void RoomSettings(const u8* room) {
     ColorRampFade_BuildTables(lbl_8040D500);
 }
 
-// The end of the game's 3D scene (fn_80150014) over what is in the frame buffer: the blur layers that are on, the
+// The end of the game's 3D scene (Rend_ApplyPendingMode) over what is in the frame buffer: the blur layers that are on, the
 // copies of the picture (and its quarter, eighth and 48x36 sizes) and the exposure composite. `glow`: the Monster
 // Constructor's blur, the level 3 one, drawn from the last frame's 80x60 copy.
 void EndScene(bool glow) {
@@ -417,7 +417,7 @@ void EndScene(bool glow) {
         fn_80156F40(2);
     }
     lbl_805FB520 = 1;
-    fn_80150014();
+    Rend_ApplyPendingMode();
     GXFlush();
 }
 

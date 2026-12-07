@@ -22,7 +22,7 @@ f32  sinf(f32 x);                                                    // 0x8033F0
 
 void FreeLookCamera_ReadInput(u8* p, f32 dt);                                     // 0x800DF7C4
 s32  CameraMode_Update(u8* p, f32 dt);                                     // 0x800DECD8
-void fn_800E2E48(u8* p, f32 a, f32 b);                               // 0x800E2E48
+void CameraInfluence_AveragePitch(u8* p, f32 a, f32 b);                               // 0x800E2E48
 u8*  fn_801094F4(char* name, s32 flags);                             // 0x801094F4
 s32  fn_80109A0C(s32 id);                                            // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
@@ -162,7 +162,7 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
             if (*yawAcc > 3.0f * step) apply = 1;
         }
         if (apply != 0) *yawAcc = *yawAcc + step;
-        fn_800E2E48(*(u8**)(lbl_803C4298 + 8) + 0x68, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x44));
+        CameraInfluence_AveragePitch(*(u8**)(lbl_803C4298 + 8) + 0x68, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x44));
     }
     return 0;
 }

@@ -55,7 +55,7 @@ extern "C" {
 // 0x8015E6D0
 // Pushes a type-2 record (frame, value) into the 0x40-entry render request ring.
 // Only r4 (frame) and r7 (value) are inputs; r3, r5, r6 are overwritten before use.
-void fn_8015E6D0(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
+void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     u8* ring = sRendThread + 0x2318;
     s32 idx = lbl_805FB560;
@@ -72,8 +72,8 @@ void fn_8015E6D0(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 valu
 }
 
 // 0x8015E74C
-// Same as fn_8015E6D0 with record type 3.
-void fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
+// Same as RendQueue_PushType2 with record type 3.
+void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     u8* ring = sRendThread + 0x2318;
     s32 idx = lbl_805FB560;

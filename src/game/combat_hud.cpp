@@ -1041,7 +1041,7 @@ void SetActiveAction(s32 a0) {
 
 // 0x80047230
 // Builds the choice for the selected part: its first action (or the second when one is highlighted).
-void fn_80047230(u8* arg0) {
+void SelectedAction_GetChoice(u8* arg0) {
     PartDef def;
     u32 key;
     u8* fighter = *(u8**)(gBattle + 0xA00);

@@ -1219,10 +1219,10 @@ static SirError HudPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 add
 
 static const SirField kPoolTableEntryFields[5] = {
     { 0x00, SIR_U32, 1 },     // code: the pool's name hash (HashTableFind: SpawnHelper finds its template by it)
-    { 0x04, SIR_PTR, 1 },     // code: pool (fn_801DB1AC -> fn_801EBC74, fn_801EBBE0)
+    { 0x04, SIR_PTR, 1 },     // code: pool (TemplateTable_Teardown -> fn_801EBC74, fn_801EBBE0)
     { 0x0C, SIR_U32, 1 },     // code: s32 script function index, -1 for none
     { 0x10, SIR_U32, 1 },     // code: s32 index of the script function run when the zone is unloaded (fn_801DB248)
-    { 0x1C, SIR_U32, 1 },     // code: entity type FixUpEntityCallback passes to fn_8012F8B8
+    { 0x1C, SIR_U32, 1 },     // code: entity type FixUpEntityCallback passes to Entity_ConstructByType
 };
 
 static void ConvertRecords(SirReloc* r, u8* p, u32 size, u32 recSize, const SirField* fields, s32 n) {
@@ -1284,7 +1284,7 @@ static u32 ActionInstructionWords(u32 word) {
 //              last pick, +0x2D / +0x2E flags (bytes); +0x0C and +0x18..+0x2B have no reader yet
 //              and are words in the shipped files (0, a hash, zeros)
 //   info:      +0x00 word and +0x04 DSP header (Audio_StartSound: both 0 = not loaded yet), +0x0C u16
-//              (PlaySoundAt), +0x0E s16 zone (fn_801FF154), +0x18 name (bytes); +0x08 a word (size)
+//              (PlaySoundAt), +0x0E s16 zone (Audio_PlayOnZoneChecked), +0x18 name (bytes); +0x08 a word (size)
 //   DSP header: fn_80203340
 extern "C" const SirSoundCall kSirSoundCalls[SIR_SOUND_CALLS] = {
     {   48, 0x1, "PlayGlobalSound" },        {   49, 0x1, "PlayGlobalSoundSynced" },  {   50, 0x1, "PlayGlobalSoundWithEffect" },
@@ -1317,7 +1317,7 @@ static const SirField kSoundGroupFields[] = {
 static const SirField kSoundInfoFields[] = {
     { 0x00, SIR_PTR, 2 },     // code: word and DSP header, both tested against 0 (Audio_StartSound)
     { 0x08, SIR_U32, 1 },     // data: a size
-    { 0x0C, SIR_U16, 2 },     // code: u16 (PlaySoundAt), s16 zone (fn_801FF154)
+    { 0x0C, SIR_U16, 2 },     // code: u16 (PlaySoundAt), s16 zone (Audio_PlayOnZoneChecked)
     { 0x10, SIR_U32, 2 },     // data: zeros
 };
 static const SirField kDspHeaderFields[] = {
@@ -1429,7 +1429,7 @@ static SirError ActionRecordsPlan(ImagePlan* plan, const u8* image, u32 imageSiz
 
 // ---- effect definitions (header slots 0x82C-0x840) and the two pools of slots 0x10 and 0x418
 //
-// fn_80007D68 (the start of a level load) hands both tables to their managers: {count 0x82C,
+// GameSession_Start (the start of a level load) hands both tables to their managers: {count 0x82C,
 // entries 0x830, sorted flag 0x834} to lbl_8047C790 and {0x838, 0x83C, 0x840} to lbl_8047C7AC. It
 // stores the manager in every entry and sets up the entry's pools with fn_801EB908. An effect
 // instance keeps its definition at +0, so the fields are read as *(*(node) + off).
@@ -1443,11 +1443,11 @@ static const SirField kFxBoltFields[] = {
     { 0x2C, SIR_U32, 3 },     // code: draw mode (fn_801BF714 -> fn_801CA7B0), +0x30, +0x34 (Trail_Update)
     { 0x38, SIR_U32, 1 },     // code: deepest level that still gets branches (LightningBolt_Construct; 2 for lightning_boss)
     { 0x3C, SIR_U32, 2 },     // code: Trail_Update
-    { 0x44, SIR_F32, 4 },     // code: Trail_Update (+0x44, +0x48, +0x50), fn_801BD278, Lightning_CreateStrand, Lightning_DisplaceBolt (+0x48, +0x4C)
+    { 0x44, SIR_F32, 4 },     // code: Trail_Update (+0x44, +0x48, +0x50), LightningBolt_Setup, Lightning_CreateStrand, Lightning_DisplaceBolt (+0x48, +0x4C)
     { 0x54, SIR_F32, 1 },     // code: fn_801BF4B8
     { 0x5C, SIR_F32, 1 },     // code: Trail_Update
-    { 0x64, SIR_U32, 1 },     // code: fn_80007D68 stores the manager here (the file has a build-time address)
-    { 0x68, SIR_PTR, 1 },     // code: pool of the instances (fn_80007D68, fn_801BE44C)
+    { 0x64, SIR_U32, 1 },     // code: GameSession_Start stores the manager here (the file has a build-time address)
+    { 0x68, SIR_PTR, 1 },     // code: pool of the instances (GameSession_Start, fn_801BE44C)
     { 0x6C, SIR_PTR, 1 },     // code: callback run when an instance ends (fn_801BE44C); NULL in the file
 };
 
@@ -1460,10 +1460,10 @@ static const SirField kFxTrailFields[] = {
     { 0x50, SIR_F32, 1 },     // code: fn_801C4B90, fn_801C5444
     { 0x54, SIR_U32, 1 },     // code: fn_801C4338, fn_801C5444
     { 0x58, SIR_F32, 3 },     // code: fn_801C4338 (+0x58, +0x60), fn_801C5444 (+0x5C)
-    { 0x6C, SIR_U32, 1 },     // code: fn_80007D68 stores the manager here (the file has a build-time address)
+    { 0x6C, SIR_U32, 1 },     // code: GameSession_Start stores the manager here (the file has a build-time address)
     { 0x70, SIR_PTR, 1 },     // code: texture (fn_801C5B0C, fn_801C4338)
     { 0x74, SIR_U32, 1 },     // code: draw mode (fn_801C5B0C -> fn_801CA7B0)
-    { 0x78, SIR_PTR, 2 },     // code: the two pools of the instances (fn_80007D68, fn_801C3F6C)
+    { 0x78, SIR_PTR, 2 },     // code: the two pools of the instances (GameSession_Start, fn_801C3F6C)
 };
 
 // The memory an entry's pool pointer names: fn_801EB908 writes +0x00..+0x27 of it at level load
@@ -1471,7 +1471,7 @@ static const SirField kFxTrailFields[] = {
 // region of its own, so no other object may share it.
 static SirError FxPoolSlotPlan(ImagePlan* plan, u32 imageSize, u32 addr) {
     u32 off;
-    if (addr == 0) return SIR_OK;   // fn_80007D68 skips a NULL pool
+    if (addr == 0) return SIR_OK;   // GameSession_Start skips a NULL pool
     if (!ImageSpan(addr, FX_POOL_HEAD_SIZE, imageSize, &off)) return SIR_ERR_EFFECTS;
     if (PlanHas(plan, off, REGION_RUNTIME)) return SIR_ERR_OVERLAP;   // two entries would share one pool
     return PlanAdd(plan, off, FX_POOL_HEAD_SIZE, REGION_RUNTIME) ? SIR_OK : SIR_ERR_EFFECTS;
@@ -1576,12 +1576,12 @@ static void PoolConvert(SirReloc* r, u8* image, u8* pool, u32 imageSize) {
 // ---- entities of a level zone
 //
 // An entity (prop, character, ...) is an object the file holds ready-made; the level start runs
-// fn_8012F8B8 on each, which installs the vtable for its type and prepares what hangs off it.
+// Entity_ConstructByType on each, which installs the vtable for its type and prepares what hangs off it.
 // Only the fields that function and the constructors it calls read are converted so far
 // (docs/loader.md, "Entities"): this is a first layer of a much larger object.
 static const SirField kEntityFields[] = {
     { 0x000, SIR_U32, 1 },    // build-time vtable address; the constructor for the type stores the real one
-    { 0x004, SIR_PTR, 1 },    // code: the entity's record (fn_8012F8B8, Entity_Construct)
+    { 0x004, SIR_PTR, 1 },    // code: the entity's record (Entity_ConstructByType, Entity_Construct)
     { 0x008, SIR_F32, 3 },    // code: scale; EntitySyncTransform hands +0x08 to the scene object's transform
     { 0x02C, SIR_U32, 2 },    // code: id, which WorldFindZoneEntry compares for every entity of a zone's tables; +0x30 (Entity_PlaySoundFromEmitter)
     { 0x080, SIR_U32, 1 },    // code: fn_801260C8 tests its bits 0x78000000 (0x0003FFFF in the files)
@@ -1590,14 +1590,14 @@ static const SirField kEntityFields[] = {
                               //       passes the camera target's +0x14 to the volume test: unconverted it made every camera volume apply)
     { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (LabScan_UpdateTargetPick) aims at the Mechanist's +0x18..+0x20.
                               //       Unconverted it read as the origin and his Talk box sat in the middle of the Grand Hall
-    { 0x08C, SIR_PTR, 2 },    // code: part container (fn_8012F6B0), sub-object (fn_8012F8B8)
+    { 0x08C, SIR_PTR, 2 },    // code: part container (fn_8012F6B0), sub-object (Entity_ConstructByType)
     { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (AttachedEffects_Update; Entity_Construct clears it),
     { 0x098, SIR_PTR, 1 },    //       the attach points (kAttachPointFields)
-    { 0x09C, SIR_PTR, 1 },    // code: fn_8012F8B8 reads the id at +8 of it for type 6
+    { 0x09C, SIR_PTR, 1 },    // code: Entity_ConstructByType reads the id at +8 of it for type 6
     { 0x0A0, SIR_PTR, 1 },    // code: animation object (Entity_Teardown frees it; a prop's: Prop_Reset, Prop_UpdateNode)
-    { 0x0A4, SIR_PTR, 1 },    // code: state machine holder (fn_8012F8B8)
+    { 0x0A4, SIR_PTR, 1 },    // code: state machine holder (Entity_ConstructByType)
     { 0x0AC, SIR_U32, 1 },    // code: Entity_PlaySound, Entity_PlaySoundEx
-    { 0x0B0, SIR_PTR, 1 },    // code: list of child entities (fn_8012F8B8)
+    { 0x0B0, SIR_PTR, 1 },    // code: list of child entities (Entity_ConstructByType)
     { 0x0B8, SIR_U32, 1 },    // code: flags; UpdateZoneEntities updates an entity without bit 0
     { 0x0C8, SIR_F32, 3 },    // code: a position: EntityRefreshLinks tests it against the loaded zones' boxes before it
                               //       wakes an entity (vtable slot 0x30); a prop's: Prop_UpdateNode
@@ -1608,9 +1608,9 @@ static const SirField kEntityFields[] = {
     { 0x0EC, SIR_U32, 3 },    // code: the event that wakes a sleeping entity (EventTargetAccepts; WorldTick compares it with
                               //       0x6C938971), two event ids (EventMgrFlushFor)
     { 0x158, SIR_F32, 1 },    // code: fn_800690D4
-    { 0x194, SIR_PTR, 1 },    // code: more part containers (fn_8012F8B8),
+    { 0x194, SIR_PTR, 1 },    // code: more part containers (Entity_ConstructByType),
     { 0x1A4, SIR_U32, 2 },    //       their count; +0x1A8 (fn_800690D4)
-    { 0x1B0, SIR_U32, 1 },    // code: flags (fn_8012F8B8)
+    { 0x1B0, SIR_U32, 1 },    // code: flags (Entity_ConstructByType)
 };
 // What a type 9 entity (trigger_timed_script, fn_8006F6BC) has on top of kEntityFields: the action words at +0x50 / +0x54 (the
 // thunder script of the castle is the first) and the time-outs
@@ -1632,7 +1632,7 @@ static const SirField kAttachPointFields[] = {
 // Entity_Construct resets all of it; the bytes at +0x34..+0x3D need no conversion.
 static const SirField kEntityRecordFields[] = {
     { 0x00, SIR_F32, 7 },     // code: Entity_Construct (two vectors of three, then 1.0)
-    { 0x1C, SIR_U32, 2 },     // code: layer mask and flags (fn_8012F8B8, Entity_Construct)
+    { 0x1C, SIR_U32, 2 },     // code: layer mask and flags (Entity_ConstructByType, Entity_Construct)
     { 0x24, SIR_F32, 1 },     // code: fn_800690D4
     { 0x28, SIR_U32, 1 },     // code: s32; EntityRefreshLinks leaves an entity asleep when it is <= 0
     { 0x2C, SIR_U32, 1 },     // code: Entity_Construct
@@ -1651,7 +1651,7 @@ static const SirField kPropFields[] = {
 };
 // A prop's definition (entity +0x9C), read through the same methods.
 static const SirField kPropDefFields[] = {
-    { 0x08, SIR_U32, 1 },     // code: id (fn_8012F8B8, Prop_Reset, Prop_Update)
+    { 0x08, SIR_U32, 1 },     // code: id (Entity_ConstructByType, Prop_Reset, Prop_Update)
     { 0x0C, SIR_U32, 4 },     // code: flags, animation id, two words copied to the prop's +0xF0 / +0xF4 (Prop_SetState)
     { 0x24, SIR_F32, 1 },     // code: Prop_Reset copies it to the entity's +0x158 and the record's +0x24
     { 0x2C, SIR_U32, 1 },     // code: Prop_TakeDamage
@@ -1914,10 +1914,10 @@ static const SirField kCountPtrFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 1 },
 };
 
-// What the draw passes read of an item (the culling pass fn_80184C18 with fn_80171ABC, and
+// What the draw passes read of an item (the culling pass fn_80184C18 with SgNode_UpdateWorldTransform, and
 // fn_80171228, which queues the item's mesh parts), at image offset `item`:
 //   +0x04 its matrix: twelve floats, and behind them twelve more that fn_80171228 writes
-//   +0x08 scale; +0x10 its mesh; +0x14 seven floats fn_80171ABC writes (two positions, a radius)
+//   +0x08 scale; +0x10 its mesh; +0x14 seven floats SgNode_UpdateWorldTransform writes (two positions, a radius)
 //   +0x30 callback (a build-time address in the file) and +0x34 its argument
 //   +0x3C four floats the culling pass writes; +0x58 float; +0xB0 pointer (non-null: fn_801704F8)
 //   +0x3C..+0x5B is also the block `buf` that fn_80173438 hands to the material functions
@@ -1972,7 +1972,7 @@ static SirError SceneItemDrawPlan(ImagePlan* plan, const u8* image, u32 imageSiz
         !PlanAdd(plan, item + 0xB0, 4, REGION_PTR_ARRAY) || !PlanAdd(plan, item + 0x38, 4, REGION_PTR_ARRAY) ||
         !PlanAdd(plan, item + 0x4C, 0x0C, REGION_U32_ARRAY) || !PlanAdd(plan, item + 0x9C, 4, REGION_U32_ARRAY) ||
         !PlanAdd(plan, item + 0xA0, 4, REGION_PTR_ARRAY) || !PlanAdd(plan, item + 0xA4, 0x0C, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
-    // +0xB0: the item's skeleton; +0x38: a block freed with the item (both fn_80172708).
+    // +0xB0: the item's skeleton; +0x38: a block freed with the item (both RenderObjectModel_Teardown).
     if (SkeletonPlan(plan, image, imageSize, Be32(image + item + 0xB0)) != SIR_OK) return SIR_ERR_ENTITY;
     if (LevelSpan(Be32(image + item + 0x04), 0x60, imageSize, &x) &&
         (!PlanAdd(plan, x, 0x30, REGION_U32_ARRAY) || !PlanAdd(plan, x + 0x30, 0x30, REGION_U32_ARRAY))) return SIR_ERR_ENTITY;
@@ -2164,13 +2164,13 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     if (!LevelSpan(addr, ENTITY_USED, imageSize, &off) || PlanHas(plan, off, REGION_ENTITY) || PlanHas(plan, off, REGION_ENTITY_PROP) || PlanHas(plan, off, REGION_ENTITY_TIMED))
         return SIR_OK;
     const u8* ent = image + off;
-    // The type is the byte at +0x34 of the record (fn_8012F8B8 picks the constructor by it).
+    // The type is the byte at +0x34 of the record (Entity_ConstructByType picks the constructor by it).
     // The record of an entity outside zone 0 lies in zone 0, and so does a prop's definition.
     u32 otherRec = 0, q;
     bool recordHere = LevelSpan(Be32(ent + 0x04), ENTITY_RECORD_SIZE, imageSize, &o) != 0;
     bool recordOther = !recordHere && OtherSpan(Be32(ent + 0x04), ENTITY_RECORD_SIZE, &otherRec);
     // A pooled entity has no record in the file (fn_8012E420 gives it one when it is spawned): its
-    // type is the one its pool table entry names (+0x1C, which FixUpEntityCallback hands to fn_8012F8B8).
+    // type is the one its pool table entry names (+0x1C, which FixUpEntityCallback hands to Entity_ConstructByType).
     u32 kind = recordHere ? image[o + 0x34] : recordOther ? sOtherImage[otherRec + 0x34] : sPooledEntityType;
     // Types 0x0F (fn_8006CCC4; its vtable slot 0x30, Hazard_Reset, is the prop's Prop_Reset) and 0x10 (the
     // challenge projector, fn_8006CFA4) derive from the prop: same layout and definition.
@@ -2192,7 +2192,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
     if (CharDefKind(kind) && LevelSpan(addr + CHAR_EVENT_TARGET, 4, imageSize, &o) && !PlanHas(plan, o, REGION_U32_ARRAY) &&
         !PlanAdd(plan, o, 4, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
     if ((e = EntityContainerPlan(plan, image, imageSize, Be32(ent + 0x8C))) != SIR_OK) return e;
-    // Scene object (+0x90). Object at +0x9C: fn_8012F8B8 reads the id at +8 for a type 6 entity.
+    // Scene object (+0x90). Object at +0x9C: Entity_ConstructByType reads the id at +8 for a type 6 entity.
     if ((e = SceneObjectPlan(plan, image, imageSize, Be32(ent + 0x90))) != SIR_OK) return e;
     // The entity's attach points (+0x98, count +0x94).
     u32 points = Be32(ent + 0x94);
@@ -2228,7 +2228,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         AnyObj setPtr = AnyFind(plan, imageSize, Be32(ent + 0x9C) + 0x48, 4, REGION_PTR_ARRAY);
         if (setPtr.found && (e = AnimSetPlan(plan, image, imageSize, AnyPtr(image, imageSize, &setPtr, 0))) != SIR_OK) return e;
     }
-    // State machine holder: {machine, object}; fn_8012F8B8 hands the machine's definition to FSM_Fixup.
+    // State machine holder: {machine, object}; Entity_ConstructByType hands the machine's definition to FSM_Fixup.
     if (LevelSpan(Be32(ent + 0xA4), 8, imageSize, &o)) {
         if (!PlanAdd(plan, o, 8, REGION_PTR_ARRAY)) return SIR_ERR_ENTITY;
         u32 machine = Be32(image + o), m;
@@ -2374,7 +2374,7 @@ static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
 //   skeleton: +0x04 its bones (0x30 bytes each, twelve floats), +0x08 their count, +0x0C one 8-byte
 //           entry per bone whose second word says how the walk goes on (Skeleton_BuildBoneMatrices), +0x14 its
 //           player, +0x18 a block that is freed with it (fn_8017493C), +0x1C the matrix the walk
-//           starts from (Skeleton_BuildBoneMatrices). A scene item's +0xB0 is such a skeleton (fn_80172708).
+//           starts from (Skeleton_BuildBoneMatrices). A scene item's +0xB0 is such a skeleton (RenderObjectModel_Teardown).
 //           +0x00 a pointer to one 0x30-byte matrix (twelve floats) per bone: a[i] of fn_801704F8,
 //           which multiplies it with b[i] from the bones at +0x04 (the same block as +0x18 in the
 //           files).
@@ -3112,7 +3112,7 @@ static const SirField kGlobalBinaryHeaderFields[] = {
     { 0x81C, SIR_U32, 1 },    // code: ScreenText_Flush clears it
     // 0x820: u8 flag (code: cleared as a byte)
     { 0x824, SIR_PTR, 2 },    // code: texture "Icon-HomeButtonMenu_is_not_available", model "Generic_box"
-    { 0x82C, SIR_U32, 1 },    // code: number of effect definitions of the first kind (fn_80007D68)
+    { 0x82C, SIR_U32, 1 },    // code: number of effect definitions of the first kind (GameSession_Start)
     { 0x830, SIR_PTR, 1 },    // code: their 0x70-byte entries
     // 0x834: u8 flag (code: the entries are sorted by hash)
     { 0x838, SIR_U32, 1 },    // code: number of effect definitions of the second kind
@@ -3170,7 +3170,7 @@ static const SirField kLevelHeaderFields[] = {
     { 0x030, SIR_U32, 1 },    // code: its count
     { 0x038, SIR_PTR, 1 },    // code: second object list
     { 0x03C, SIR_U32, 1 },    // code: its count
-    { 0x044, SIR_PTR, 1 },    // code: the part list (fn_8003DB78, fn_8003DA7C, LimbRelease): pointers to 0x10-byte entries,
+    { 0x044, SIR_PTR, 1 },    // code: the part list (PartResource_Acquire, fn_8003DA7C, LimbRelease): pointers to 0x10-byte entries,
     { 0x048, SIR_U32, 1 },    //       and how many (PartListPlan)
     { 0x074, SIR_PTR, 2 },    // code: the objects projectiles are spawned from (SpawnCoffinProjectile +0x74, FireRocketAtEntity +0x78)
     { 0x07C, SIR_U32, 1 },    // code: fn_8012FFA4 copies +0x7C..+0x90 to the manager lbl_8047C730: count,
@@ -3210,7 +3210,7 @@ static const SirField kLevelSlotFields[] = {
     { 0x01C, SIR_F32, 3 },    // code: WorldGetEntityZone (+0x1C), WorldComputeZoneDistances (+0x20, +0x24)
     { 0x030, SIR_F32, 7 },    // code: ZoneLightAppend (+0x30..+0x3C fog colour, +0x40 / +0x44 fog range, +0x48 far distance; +0x4C / +0x50 have no reader)
     { 0x054, SIR_F32, 11 },   // code: ZoneLightAppend (+0x54..+0x70 two four-float colours, +0x74..+0x7C a direction)
-    { 0x050, SIR_PTR, 1 },    // code: resource released by WorldUnloadLevel (fn_8012F8B8)
+    { 0x050, SIR_PTR, 1 },    // code: resource released by WorldUnloadLevel (Entity_ConstructByType)
     { 0x080, SIR_PTR, 1 },    // code: pointers to the zone's placed effects (WorldOnZoneLoaded), their count at +0x9C
     { 0x08C, SIR_PTR, 2 },    // code: SessionBegin, SessionRestoreZoneObjects (two pointers in every slot of the file)
     { 0x094, SIR_U32, 2 },    // code: CharacterFind, SessionBegin
@@ -3220,7 +3220,7 @@ static const SirField kLevelSlotFields[] = {
     { 0x0BC, SIR_U32, 1 },    // word: fn_801C668C (u8 at +0xC0: AiCharacterTrackWaypointNode)
     { 0x0CC, SIR_U32, 2 },    // word: WaypointRef_GetRecord, fn_801C6C80
     { 0x0D4, SIR_PTR, 1 },    // code: the zone's action table (TriggerDoAction)
-    { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (Zone_TeardownObjects -> fn_801DB1AC),
+    { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (Zone_TeardownObjects -> TemplateTable_Teardown),
     { 0x0E8, SIR_U32, 1 },    //       their count
     { 0x0FC, SIR_PTR, 1 },    // code: the zone's record at the start of its image (WorldTick)
     { 0x100, SIR_U32, 1 },    // word: OnZoneScreensLoaded
@@ -3591,7 +3591,7 @@ static SirError ProjectileDefPlan(ImagePlan* plan, const u8* image, u32 imageSiz
 // The part list (level header +0x44, count +0x48): pointers to 0x10-byte entries, one per monster part model and
 // player: {+0x00 use count, +0x04 name hash of the part's geometry ("p_hd_sha001_geoA"), +0x08 the part's object
 // (a placeholder in the file; fn_8003DA7C stores the zone's resource index + 1), +0x0C the zone that holds the part}.
-// fn_8003DB78 looks a part up by hash, claims the entry and asks for its zone (ZoneLoadAsync).
+// PartResource_Acquire looks a part up by hash, claims the entry and asks for its zone (ZoneLoadAsync).
 #define PART_LIST_ENTRY_SIZE 0x10
 static SirError PartListPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr, u32 count) {
     u32 t;
@@ -3609,7 +3609,7 @@ static SirError PartListPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 }
 
 // A zone slot's pool table (slot +0xE4, count +0xE8): 0x2C-byte entries {+0x04 pool, +0x0C index
-// of a script function} (kPoolTableEntryFields). fn_801DB1AC runs that function over the pool's
+// of a script function} (kPoolTableEntryFields). TemplateTable_Teardown runs that function over the pool's
 // items at level start.
 
 // A zone slot's objects (slot +0xA8, count in the byte at +0xAC): pointers to objects whose type
@@ -3734,7 +3734,7 @@ static SirError PoolTablePlan(ImagePlan* plan, const u8* image, u32 imageSize, u
         SirError e = PoolPlan(plan, image, imageSize, pool, typed);
         if (e != SIR_OK) return e;
         if (!typed) continue;
-        // What an item is follows from the function fn_801DB1AC runs over the pool's items.
+        // What an item is follows from the function TemplateTable_Teardown runs over the pool's items.
         PoolLayout l;
         PoolLayoutRead(image + poolOff, imageSize, &l);
         for (u32 k = 0; k < l.count && e == SIR_OK; k++) {
@@ -3757,7 +3757,7 @@ static SirError PoolTablePlan(ImagePlan* plan, const u8* image, u32 imageSize, u
                 if (!PlanAdd(plan, itemOff, 4, REGION_PTR_ARRAY)) return SIR_ERR_ENTITY;
                 e = EntityPlan(plan, image, imageSize, Be32(image + itemOff), 0);
                 break;
-            case LEVEL_FIXUP_RENDER_OBJECT:    // a slot holding a scene object, which fn_8012F818 sets up by its type
+            case LEVEL_FIXUP_RENDER_OBJECT:    // a slot holding a scene object, which RenderObject_TeardownByType sets up by its type
                 if (!PlanAdd(plan, itemOff, 4, REGION_PTR_ARRAY)) return SIR_ERR_ENTITY;
                 e = SceneObjectPlan(plan, image, imageSize, Be32(image + itemOff));
                 break;
@@ -3893,7 +3893,7 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
     if (e == SIR_OK && roots->slotCopySize != 0 && (roots->slotCopySize > imageSize || !PlanAdd(&plan, 0, roots->slotCopySize, REGION_RUNTIME)))
         e = SIR_ERR_LEVEL;
     // Its two entity tables (slot +0x120, +0x12C), when they lie in the image: a part zone's second table holds the
-    // part's entity (Zone_TeardownObjects runs fn_8012F8B8 over both when the zone starts).
+    // part's entity (Zone_TeardownObjects runs Entity_ConstructByType over both when the zone starts).
     for (u32 t = 0; e == SIR_OK && roots->slotCopySize != 0 && t < 2; t++) {
         u32 entries = Be32(image + kLevelSlotTables[t] + 4), o;
         if (entries == 0 || entries > imageSize / 4 || !LevelSpan(Be32(image + kLevelSlotTables[t]), (u64)entries * 4, imageSize, &o)) continue;

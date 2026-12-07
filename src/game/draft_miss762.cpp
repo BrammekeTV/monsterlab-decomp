@@ -62,12 +62,12 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 void* fn_80209814(void* v);                                     // 0x80209814
 void  FloatStoreClamped(u8* p, f32 v);                                // 0x80070FAC
-void  fn_800B59E8(u8* p, f32 dt);                               // 0x800B59E8
+void  ArmWrestleCodeList_Update(u8* p, f32 dt);                               // 0x800B59E8
 void  fn_800B5B20(u8* p, f32 v);                                // 0x800B5B20
 void  fn_800B5B30(u8* p);                                       // 0x800B5B30
 f32   fn_800B5B44(u8* p);                                       // 0x800B5B44
 s32   fn_800B5B4C(u8* p);                                       // 0x800B5B4C
-void* fn_800B5B54(u8* p);                                       // 0x800B5B54
+void* ArmWrestleCodeList_BuildText(u8* p);                                       // 0x800B5B54
 void  fn_800B6510(u8* p, f32 a, f32 b);                         // 0x800B6510
 void  fn_800B6598(u8* p, f32 a, f32 b);                         // 0x800B6598
 s32   fn_800B66D0(u8* p);                                       // 0x800B66D0
@@ -247,7 +247,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     u8* obj;
 
     *(s32*)(arg0 + 0x614) = *(s32*)(arg0 + 0x618);
-    fn_800B59E8(arg0 + 0x620, dt);
+    ArmWrestleCodeList_Update(arg0 + 0x620, dt);
     *(f32*)(arg0 + 0xA18) = *(f32*)(arg0 + 0xA18) + dt;
     *(f32*)(arg0 + 0xA20) = *(f32*)(arg0 + 0xA20) + dt;
     *(f32*)(arg0 + 0xA1C) = *(f32*)(arg0 + 0xA1C) + dt;
@@ -412,7 +412,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     if (fn_800B5B44(arg0 + 0x620) > lbl_805FE108) {
         if (fn_800B5B4C(arg0 + 0x620) == 2) {
             f32 left = fn_800B5B44(arg0 + 0x620);
-            SysSprintf((char*)(arg0 + 0x914), "POWERUP, Press %s! %.2f seconds left\n", fn_800B5B54(arg0 + 0x620), left);
+            SysSprintf((char*)(arg0 + 0x914), "POWERUP, Press %s! %.2f seconds left\n", ArmWrestleCodeList_BuildText(arg0 + 0x620), left);
         }
     } else if (*(f32*)(arg0 + 0x994) > lbl_805FE164) {
         SysSprintf((char*)(arg0 + 0x914), "");

@@ -16,7 +16,7 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_801455E0(f32* out, u8* quat);                    // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                    // 0x801455E0
 
 extern u8  lbl_803C4298[];          // 0x803C4298
 
@@ -124,7 +124,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 
 void  operator_delete(void* p);
 
-u8*   fn_800C82C0(u8* p, s32 del);
+u8*   Stitching_Objects_DeletingDtor(u8* p, s32 del);
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 }
@@ -473,7 +473,7 @@ u8 * Stitching_Objects_Delete(u8 * p, s32 del) {
         __destroy_arr(p + 0xFB4, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
         __destroy_arr(p + 0x7E4, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
         __destroy_arr(p + 0x14, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
-        fn_800C82C0(p, -1);
+        Stitching_Objects_DeletingDtor(p, -1);
         if (del > 0) {
             operator_delete(p);
         }
@@ -1549,7 +1549,7 @@ s32 Stitching_Camera_Update(u8* arg0, f32* arg1, f32* arg2) {
     arg2[2] = axis.z;
     u8* g = *(u8**)(lbl_803C4298 + 4);
     *(u8*)(g + 0xFC) = 1;
-    fn_801455E0(sp8, arg0 + 0x64);
+    Quat_GetMatrixAxis(sp8, arg0 + 0x64);
     g = *(u8**)(lbl_803C4298 + 4);
     *(f32*)(g + 0xF0) = sp8[0];
     *(f32*)(g + 0xF4) = sp8[1];

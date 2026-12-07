@@ -74,7 +74,7 @@ void   fn_8013E43C(s32 v);                                            // 0x8013E
 void   fn_8013E45C(s32 v);                                            // 0x8013E45C
 void   fn_80140B30(void);                                             // 0x80140B30
 void   fn_80140B7C(s32 mask);                                         // 0x80140B7C
-void   fn_80140B8C(s32 mask);                                         // 0x80140B8C
+void   Net_ClearConnectionFlags(s32 mask);                                         // 0x80140B8C
 void   FrameCallbacks_Add(u8* cb);                                           // 0x80142878 (register per-frame callback)
 
 s32    FileStream_Open(u8* file, const char* name, const char* mode);     // 0x80146808
@@ -88,7 +88,7 @@ void   fn_801B1988(u8* p);                                            // 0x801B1
 
 void   fn_801B55F4(u8* obj, u8* out, s32 idx);                        // 0x801B55F4
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0 (alloc)
-u8*    fn_801E763C(u8* p);                                            // 0x801E763C
+u8*    HandleList_Reset(u8* p);                                            // 0x801E763C
 void   fn_801E7E28(void* p);                                          // 0x801E7E28
 
 void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EEB20
@@ -290,7 +290,7 @@ u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
         *(s32*)(arg0 + 0x94) = 0;
         *(s32*)(arg0 + 0x98) = 0;
     }
-    fn_801E763C(arg0 + 0xFC);
+    HandleList_Reset(arg0 + 0xFC);
     if (ent != NULL) {
         *(u8**)(arg0 + 0x4) = ent;
         if (reset != 0) {
@@ -754,7 +754,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         return 1;
     case 65:
         fn_8013E43C(1);
-        fn_80140B8C(0x10);
+        Net_ClearConnectionFlags(0x10);
         return 1;
     case 66:
         fn_8013E434(0);
@@ -769,7 +769,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
     case 69:
         fn_801F5814(1);
         fn_80140B7C(1);
-        fn_80140B8C(4);
+        Net_ClearConnectionFlags(4);
         EventPost(0x48, NULL);
         return 1;
     case 70:

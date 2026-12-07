@@ -32,9 +32,9 @@ void   UIImage_SetAlphaHitTest(u8* element, u32 value);                      // 
 
 void   UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);   // 0x8019BB1C
 
-void   fn_8019C9F4(u8* el, u32 hash, s32* value);                 // 0x8019C9F4
+void   UIGrid_SetEventValue(u8* el, u32 hash, s32* value);                 // 0x8019C9F4
 
-void   fn_8019CA2C(u8* el, u32 hash);                            // 0x8019CA2C
+void   UIGrid_ResetEventValue(u8* el, u32 hash);                            // 0x8019CA2C
 
 void   GameLogDebug(const char* fmt, ...);                                    // 0x8018D1FC (debug log)
 
@@ -1568,10 +1568,10 @@ s32 UIGrid_SetEventListImpl(u8* grid, u32 hash, const s32* const* values, s32 li
         if (cell == NULL) continue;
         const s32* event = values[valueIndex];
         if (event == NULL) {
-            fn_8019CA2C(cell, hash);
+            UIGrid_ResetEventValue(cell, hash);
         } else {
             s32 payload = *event;
-            fn_8019C9F4(cell, hash, &payload);
+            UIGrid_SetEventValue(cell, hash, &payload);
         }
         valueIndex++;
         used++;

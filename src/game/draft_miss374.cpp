@@ -24,7 +24,7 @@ void fn_801649B4(u8* a, u8* b);                                 // 0x801649B4
 void fn_80163C60(u8* a, u8* b);                                 // 0x80163C60
 void fn_80165EF0(u8* a, u8* b);                                 // 0x80165EF0
 u8*  Rend_BuildScreenGrid(s32 a);                                        // 0x80156AC0
-void fn_80150014(void);                                         // 0x80150014
+void Rend_ApplyPendingMode(void);                                         // 0x80150014
 void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
 void fn_80154974(void);                                         // 0x80154974
 void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8: orthographic projection
@@ -140,7 +140,7 @@ void fn_801620BC(u8* mgr) {
             }
         }
     }
-    fn_80150014();
+    Rend_ApplyPendingMode();
     Rend_LoadIdentityMatrix();
     fn_80154974();
     fn_801566E8(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
@@ -541,7 +541,7 @@ void fn_8016C2AC(u8* shape, f32* a, f32* b, void* cbp, u8* q) {
 
 }  // extern "C"
 
-// ---- View-volume test (fn_8016EC2C) ----
+// ---- View-volume test (View_TestSphere) ----
 
 // Plane through `point` with the normal already stored at `plane`.
 static inline void PlaneThrough(u8* plane, const Vec3* point) {
@@ -599,7 +599,7 @@ extern "C" {
 // plane and clipped against the view's own near rectangle; no overlap returns 1) rewrites the
 // view's frustum corners (+0x120..+0x174) and its six planes (+0xC0..+0x110) around the clipped
 // region and returns 2. A non-perspective view (+0x188 == 0) returns 1 at once.
-s32 fn_8016EC2C(u8* view, u8* sphere, u8* dir, u8* box) {
+s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     if (*(s32*)(view + 0x188) == 0) return 1;
 
     f32 sph[4];

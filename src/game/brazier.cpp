@@ -81,7 +81,7 @@ static const u32 kHashCastleBad    = 0xF3B2D25Eu;  // "castle_bad_symbolA"
 extern "C" {
 void  EulerToQuat(Quat* out, const Vec3* euler);                                // 0x80145B00
 
-void  fn_801455E0(f32* out, u8* quat);                                          // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                                          // 0x801455E0
 
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                             // 0x80145F9C
 
@@ -1727,7 +1727,7 @@ void BrazierWand_UpdateOrientation(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x274) = *(f32*)(arg0 + 0x288);
     *(f32*)(arg0 + 0x278) = *(f32*)(arg0 + 0x28C);
     f32 axis[4];
-    fn_801455E0(axis, arg0 + 0x280);
+    Quat_GetMatrixAxis(axis, arg0 + 0x280);
     fn_80146180(arg0 + 0x26C, (const Vec3*)axis, 4.0f * *(f32*)(arg0 + 0x27C));
 
     u8* node = *(u8**)(arg0 + 0x4);

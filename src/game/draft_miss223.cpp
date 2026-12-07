@@ -197,7 +197,7 @@ void CombatOMatic_ModItemText(u8* arg0) {
 // Recursive tree copy (std::map-style): clones the child of src on the given side (1 = +0, 0 = +4)
 // under dst, copying the 8-byte value (+0xC) and the colour bit (+8 bit 0), then recurses into
 // both children of the source node.
-void fn_800A5828(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+void CastleSaw_PropMap_CopySubtree(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     u8* node = (u8*)MemAllocCounted(0x14);
     if (node == NULL) {
         fn_80336BF8(__files + 0xA0, "Memory allocation failure");
@@ -230,8 +230,8 @@ void fn_800A5828(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     if (*(u32*)(src + 0x8) & 1) *(u32*)(parent + 0x8) |= 1;
     else *(u32*)(parent + 0x8) &= ~1u;
     *(s32*)(arg0 + 0x0) = *(s32*)(arg0 + 0x0) + 1;
-    if (*(s32*)(src + 0x4) != 0) fn_800A5828(arg0, parent, src, 0);
-    if (*(s32*)(src + 0x0) != 0) fn_800A5828(arg0, parent, src, 1);
+    if (*(s32*)(src + 0x4) != 0) CastleSaw_PropMap_CopySubtree(arg0, parent, src, 0);
+    if (*(s32*)(src + 0x0) != 0) CastleSaw_PropMap_CopySubtree(arg0, parent, src, 1);
     if (guard != NULL) operator_delete(guard);
 }
 

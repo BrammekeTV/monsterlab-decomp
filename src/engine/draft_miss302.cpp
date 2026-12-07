@@ -159,7 +159,7 @@ void fn_801D81FC(u8* arg0) {
 // 0x801DB1AC
 // Walks the table at arg0 (count at +4, base pointer at +0, 0x2C-byte entries) and, for every
 // entry whose tag is not -1, calls fn_801EBC74 and fn_801EBBE0 with the script handler of that tag.
-void fn_801DB1AC(u8* arg0) {
+void TemplateTable_Teardown(u8* arg0) {
     u32 count = *(u32*)(arg0 + 0x4);
     u8* base = *(u8**)arg0;
     for (u32 i = 0; i < count; i++) {

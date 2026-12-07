@@ -29,7 +29,7 @@ s32    WorldGetPhase(void* world);                               // 0x800D83A8
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
 void PathSetNodeLoopEffect(u8* arg0, s32 arg1);                              // 0x800D5C48
-void   fn_80126808(void);                                        // 0x80126808
+void   EventTargetList_FireNext(void);                                        // 0x80126808
 s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
 void   AnimTrack_ResolveKeyPointers(u8* p);                                       // 0x8016A3F8
 void   AnimTrack_SeekKeys(u8* p);                                       // 0x8016A43C
@@ -41,7 +41,7 @@ void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 
 void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
 
-void fn_801FF21C(u8* arg0, u8* arg1);                        // 0x801FF21C
+void Audio_StopSlotByOwner(u8* arg0, u8* arg1);                        // 0x801FF21C
 void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 }
 
@@ -120,7 +120,7 @@ void StartConversationID(u32 a0) {
         if (WorldGetPhase(gGame + 0xD5F0) == 2) {
             ExplorationPromptClear(1);
         } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-            fn_80126808();
+            EventTargetList_FireNext();
             u8* set = *(u8**)((u8*)gScreenSets + 0x88);
             if (set != NULL) {
                 u8* el = (u8*)ScreenSetFindWidget(set, 0xE7667FBEu);
@@ -133,7 +133,7 @@ void StartConversationID(u32 a0) {
         if (WorldGetPhase(gGame + 0xD5F0) == 2) {
             ExplorationPromptClear(1);
         } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-            fn_80126808();
+            EventTargetList_FireNext();
             u8* set = *(u8**)((u8*)gScreenSets + 0x88);
             if (set != NULL) {
                 u8* el = (u8*)ScreenSetFindWidget(set, 0xE7667FBEu);
@@ -414,7 +414,7 @@ void SoundVoice_ReleaseSound(u8* arg0) {
         }
     }
     if (arg0 != NULL) {
-        fn_801FF21C(gAudio, arg0);
+        Audio_StopSlotByOwner(gAudio, arg0);
     }
 }
 

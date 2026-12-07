@@ -14,7 +14,7 @@ void Rend_NextDisplayList(void);                                         // 0x80
 void fn_8014E3EC(s32 n);                                        // 0x8014E3EC
 void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
 s32  DisplayList_BytesWritten(void* p);                                      // 0x8015BA30
-u8*  fn_8016056C(u8* table, s32 handle, f32* v);                // 0x8016056C
+u8*  EffectHandlePool_Find(u8* table, s32 handle, f32* v);                // 0x8016056C
 void fn_801C85F0(u8* obj, s32 count, void* fxMgr);                          // 0x801C85F0 (spawns count particles)
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
 f32  sinf(f32 x);                                               // 0x8033F0A4 (MSL)
@@ -434,7 +434,7 @@ void fn_801C9260(u8* arg0, u8* arg1, f32 farg0) {
         pos[0] = px;
         pos[1] = *(f32*)(arg0 + 0x14);
         pos[2] = *(f32*)(arg0 + 0x18);
-        fn_8016056C(lbl_8040E260, *(s32*)(arg0 + 0x78), pos);
+        EffectHandlePool_Find(lbl_8040E260, *(s32*)(arg0 + 0x78), pos);
     }
 }
 

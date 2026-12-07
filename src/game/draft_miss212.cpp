@@ -32,7 +32,7 @@ void operator_delete(void* p);                                   // 0x801D426C
 s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
 void fn_8033B09C(void);                                          // 0x8033B09C
 void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            // 0x800A3188
-void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
+void CastleSaw_PropMap_CopySubtree(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 
 void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
 void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
@@ -375,7 +375,7 @@ u8* fn_8009F8E8(u8* p) {
 
 // 0x800A53B8
 // std::map assignment from another map: copies the source root node and its subtrees into a
-// temporary tree (fn_800A5828), swaps it into *dst, then erases the old contents. The erase is
+// temporary tree (CastleSaw_PropMap_CopySubtree), swaps it into *dst, then erases the old contents. The erase is
 // unrolled three levels deep in the original; deeper subtrees go through CastleSaw_TreeFreeSubtree.
 void CastleSaw_PropMap_Assign(u8* dst, u8* src) {
     if (*(u8**)(src + 4) == NULL) return;
@@ -404,9 +404,9 @@ void CastleSaw_PropMap_Assign(u8* dst, u8* src) {
     *(u8**)(tmp + 4) = node;
     *(u8**)(tmp + 8) = node;
     srcRoot = *(u8**)(src + 4);
-    if (*(s32*)(srcRoot + 4) != 0) fn_800A5828(tmp, node, srcRoot, 0);
+    if (*(s32*)(srcRoot + 4) != 0) CastleSaw_PropMap_CopySubtree(tmp, node, srcRoot, 0);
     srcRoot = *(u8**)(src + 4);
-    if (*(s32*)(srcRoot + 0) != 0) fn_800A5828(tmp, *(u8**)(tmp + 4), srcRoot, 1);
+    if (*(s32*)(srcRoot + 0) != 0) CastleSaw_PropMap_CopySubtree(tmp, *(u8**)(tmp + 4), srcRoot, 1);
     if (dst != tmp) {
         s32 w0 = *(s32*)(dst + 0);
         *(s32*)(dst + 0) = *(s32*)(tmp + 0);

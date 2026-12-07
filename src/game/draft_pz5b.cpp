@@ -40,7 +40,7 @@ extern "C" {
 
 // 0x8015E7C8
 // Pushes a type-4 record (value, value) into the 0x40-entry render request ring. Only r7
-// (value) is an input; r3..r6 are overwritten before use (same shape as fn_8015E6D0).
+// (value) is an input; r3..r6 are overwritten before use (same shape as RendQueue_PushType2).
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value) {
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     u8* ring = sRendThread + 0x2318;
@@ -61,7 +61,7 @@ void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 v
 // Looks up a handle in a 32-slot table (0x1C-byte entries, slot = handle & 0x1F, entry word 0 must
 // equal the handle). For a type-1 entry, copies the 3 floats of v to +0x10 and sets the dirty flag
 // +0xC when they differ. Returns the entry or NULL.
-u8* fn_8016056C(u8* table, s32 handle, f32* v) {
+u8* EffectHandlePool_Find(u8* table, s32 handle, f32* v) {
     u8* e;
     if (handle == 0) {
         e = NULL;

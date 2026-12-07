@@ -236,7 +236,7 @@ void fn_80148228(void) {
 // 0x80149428
 // Writes three floats to the GX command pipe as a load of the register at index idx (addressed as
 // (idx << 4) + 0x607), preceded by a 0x10 header and a 0x0002 word.
-void fn_80149428(s32 idx, f32* v) {
+void GX_LoadXFVec3(s32 idx, f32* v) {
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 2;
     GXWGFifo._u16 = (u16)((idx << 4) + 0x607);

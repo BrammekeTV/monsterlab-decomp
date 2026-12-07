@@ -309,7 +309,7 @@ s32   fn_8013E44C(void);                                               // 0x8013
 
 const char* fn_8013E774(void);                                         // 0x8013E774 (returns &lbl_803F2210)
 
-void  fn_80140B8C(s32 mask);                                           // 0x80140B8C (clears bits in lbl_805FB418)
+void  Net_ClearConnectionFlags(s32 mask);                                           // 0x80140B8C (clears bits in lbl_805FB418)
 
 extern s8   lbl_803F2098[];        // 0x803F2098 (text buffer)
 
@@ -994,8 +994,8 @@ void MatchupInit(void) {
             }
         }
     }
-    fn_80140B8C(0x10);
-    fn_80140B8C(8);
+    Net_ClearConnectionFlags(0x10);
+    Net_ClearConnectionFlags(8);
     SetMPSection(0x9D31BDABu);
     SetHitBoxes(1);
 }

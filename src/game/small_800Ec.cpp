@@ -209,7 +209,7 @@ void QuestCounterUpdateNumber(void) {
 // 0x800E6C60
 // Resets the current quest counter state record: clears its count and timers, and releases
 // its texture when the last reference goes away. Then clears the record pointer.
-void fn_800E6C60(void) {
+void QuestCounter_Reset(void) {
     u8* s = (u8*)lbl_805FB1C8;
     *(s32*)(s + 0x18) = 0;
     *(f32*)(s + 0x14) = lbl_805FEAF8;

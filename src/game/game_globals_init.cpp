@@ -7,7 +7,7 @@
 
 extern "C" {
 void  fn_80122B5C(u8* p);                       // 0x80122B5C
-u8*   fn_801E763C(u8* arg0);                    // 0x801E763C
+u8*   HandleList_Reset(u8* arg0);                    // 0x801E763C
 u8*   fn_80142500(u8* p);                       // 0x80142500: timer constructor
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);   // 0x8032EFC8
 
@@ -24,7 +24,7 @@ void* fn_80010B1C(void* self, s32 flags);       // 0x80010B1C: destructor of the
 // Constructor of the game object. The second argument (a vector) and the float are not used.
 extern "C" u8* fn_80007B38(u8* self) {
     fn_80122B5C(self + 0x20);
-    fn_801E763C(self + 0x40);
+    HandleList_Reset(self + 0x40);
     for (s32 i = 0; i < 8; i++) {
         memset(self + 0x6C + i * 0x18, 0, 0x18);
     }

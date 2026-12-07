@@ -27,7 +27,7 @@ void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  
 void  SirFinishLoad(void* loader, void** handle);           // 0x801E6C44
 u8*   GetGlobalSettings(void);                // 0x801D2BF8: returns 0x805FB7A4
 void  InputStages_ConstructAll(u32); void HomeButtonIcon_Init(u32); void fn_801D5D0C(u32);
-void  fn_80011018(void); void fn_8010F794(void); void fn_801F2EB8(void); void UiInit(void);
+void  fn_80011018(void); void fn_8010F794(void); void EventQueue_MarkPending(void); void UiInit(void);
 void  fn_80013D54(void*); void fn_80013F8C(void*); void GameInitLanguage(void);
 void  StringTableInit(void* table, u32 a, void* b);          // 0x801EFC7C
 void  fn_80011A08(void); void fn_8010711C(void);
@@ -175,7 +175,7 @@ extern "C" void GameStart(int argc, char** argv) {
 
     fn_80011018();
     fn_8010F794();
-    fn_801F2EB8();
+    EventQueue_MarkPending();
     UiInit();
     fn_80013D54(gGame + 0xC448);
     fn_80013F8C(gGame + 0xC448);

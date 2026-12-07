@@ -91,7 +91,7 @@ s32 Stitching_PathRing_Count(u8* p) {
 
 // 0x800CA938
 // Vec3 add: out = a + b. Also sets the int at +0xC to 0 and the flag byte at +0x10 to 0.
-void fn_800CA938(u8* out, u8* a, u8* b) {
+void StitchingVec_Add(u8* out, u8* a, u8* b) {
     f32 x = *(f32*)(a + 0x0) + *(f32*)(b + 0x0);
     f32 y = *(f32*)(a + 0x4) + *(f32*)(b + 0x4);
     f32 z = *(f32*)(a + 0x8) + *(f32*)(b + 0x8);
@@ -104,7 +104,7 @@ void fn_800CA938(u8* out, u8* a, u8* b) {
 
 // 0x800CA9B0
 // Vec3 divide: out = v / *div. Sets the int at +0xC to 3 and the flag byte at +0x10 to 0.
-void fn_800CA9B0(u8* out, u8* v, u8* div) {
+void StitchingVec_Div(u8* out, u8* v, u8* div) {
     f32 d = *(f32*)div;
     f32 x = *(f32*)(v + 0x0) / d;
     f32 y = *(f32*)(v + 0x4) / d;
@@ -118,7 +118,7 @@ void fn_800CA9B0(u8* out, u8* v, u8* div) {
 
 // 0x800CAA00
 // Vec3 length. Returns lbl_805FE4B8 when the squared length is <= that constant, else sqrt(x*x+y*y+z*z).
-f32 fn_800CAA00(u8* v) {
+f32 StitchingVec_Length(u8* v) {
     f32 x = *(f32*)(v + 0x0);
     f32 y = *(f32*)(v + 0x4);
     f32 z = *(f32*)(v + 0x8);
@@ -129,7 +129,7 @@ f32 fn_800CAA00(u8* v) {
 
 // 0x800CAA70
 // Vec3 subtract: out = a - b. Also sets the int at +0xC to 0 and the flag byte at +0x10 to 0.
-void fn_800CAA70(u8* out, u8* a, u8* b) {
+void StitchingVec_Sub(u8* out, u8* a, u8* b) {
     f32 x = *(f32*)(a + 0x0) - *(f32*)(b + 0x0);
     f32 y = *(f32*)(a + 0x4) - *(f32*)(b + 0x4);
     f32 z = *(f32*)(a + 0x8) - *(f32*)(b + 0x8);

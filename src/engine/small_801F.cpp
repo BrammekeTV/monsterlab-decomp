@@ -328,7 +328,7 @@ u8* fn_801F5A14(u8* p, u8* q) {
 // 0x801F2EB8
 // Marks the event queue for processing when it has entries and its saved head differs from the
 // current head word.
-void fn_801F2EB8(void) {
+void EventQueue_MarkPending(void) {
     if (lbl_805FB950 != 0 && lbl_805FB9F0 != *(u32*)lbl_804DD140) {
         lbl_805FB954 = 1;
     }

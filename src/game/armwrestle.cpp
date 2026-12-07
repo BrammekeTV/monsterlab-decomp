@@ -204,7 +204,7 @@ Locator* WorldFindLocator(void* world, u32 hash);         // 0x8012AA50
 
 f32   fn_800B7464(u8* p);                                                  // 0x800B7464
 
-void  fn_801455E0(f32* out, u8* quat);                                     // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                                     // 0x801455E0
 
 s32   fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f);            // 0x801B5420
 
@@ -218,7 +218,7 @@ void  operator_delete(void* p);                                        // 0x801D
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                       // 0x8006FAF4
 
-u8*   fn_800B59A8(u8* p, s32 del);                                     // 0x800B59A8
+u8*   ArmWrestle_DeletingDtor(u8* p, s32 del);                                     // 0x800B59A8
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                     // 0x801F6238
 
@@ -483,7 +483,7 @@ u8* ArmWrestle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035E2B8;
         ArmWrestle_Shutdown(arg0);
-        fn_800B59A8(arg0 + 0x620, -1);
+        ArmWrestle_DeletingDtor(arg0 + 0x620, -1);
         CyclicRotationRecognizer_Delete(arg0 + 0x514, -1);
         SpikeRecognizer_Delete(arg0 + 0x460, -1);
         CyclicRotationRecognizer_Delete(arg0 + 0x360, -1);
@@ -984,7 +984,7 @@ void ArmWrestleArm_Init(u8* self) {
     *(s32*)(self + 0x2E4) = 0;
     *(s32*)(self + 0x2E8) = 0;
     *(s32*)(self + 0x2EC) = 0;
-    fn_801455E0(fwd, self + 0x27C);
+    Quat_GetMatrixAxis(fwd, self + 0x27C);
     pos = *(u8**)(self + 0x4);
     *(f32*)(pos + 0x0) = *(f32*)(self + 0x264) - fwd[0] * scale;
     *(f32*)(pos + 0x4) = *(f32*)(self + 0x268) - fwd[1] * scale;

@@ -44,7 +44,7 @@ extern "C" {
 
 // 0x8002A814
 // Advances the cycle counter at +0x10C and wraps it, then refreshes the current slot at +0x110.
-void fn_8002A814(u8* p) {
+void BugCatchCurvedTarget_AdvanceCycle(u8* p) {
     u8* t = *(u8**)(p + *(s32*)(p + 0x110) * 4 + 0x104);
     (*(void (**)(u8*, s32))(*(u8**)(t + 0x138) + 0x30))(t, 2);
 

@@ -23,7 +23,7 @@ void  ReactorShell_UpdateShake(u8* p, f32 dt);                                  
 void  fn_800980C8(u8* p, s32 mode);                                  // 0x800980C8
 void  ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt);                                    // 0x80095BEC
 void  ReactorLeak_UpdateRingLights(u8* p, f32 dt);                                    // 0x80096038
-void  fn_8009677C(u8* p, f32 dt);                                    // 0x8009677C
+void  ReactorLeak_UpdateStickTimers(u8* p, f32 dt);                                    // 0x8009677C
 void  fn_80096BDC(u8* p);                                            // 0x80096BDC
 u8*   ReactorLeak_FindTopFastener(u8* p, s32 mode);                                 // 0x800964AC
 void  ReactorLeak_UpdateMeterSounds(u8* p, f32 dt);                                    // 0x80096D60
@@ -38,7 +38,7 @@ void  CastleSaw_TreeFreeSubtree(u8* self, u8* node);                            
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
 
 void  DistanceTrackRing_GetRotationAt(f32* out, u8* p, f32 t);                           // 0x800C597C
-void  fn_801455E0(f32* out, u8* quat);                               // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                               // 0x801455E0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180
 void  fn_801B7020(u8* p);                                            // 0x801B7020
 u8*   CollisionPrimitive_Construct(u8* obj, u8* src, s32 n);                          // 0x801ACFC4 (returns obj; r4/r5 go on to its init call)
@@ -109,7 +109,7 @@ static void BlendCorners(u8* base, f32 w0, f32 w1, f32 w2, f32 w3, f32* o) {
 static void CameraOffset(u8* p, f32* q, f32* v) {
     f32 axis[3];
     Vec3 fwd;
-    fn_801455E0(axis, (u8*)q);
+    Quat_GetMatrixAxis(axis, (u8*)q);
     QuatGetForward(&fwd, (const Quat*)q);
     f32 n1 = -*(f32*)(p + 0x2F8);
     f32 n2 = -*(f32*)(p + 0x2FC);
@@ -240,7 +240,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
         ReactorFastener_UpdateTimer(*(u8**)(p + 0x9C + i * 4), dt);
     }
     ReactorLeak_UpdateRingLights(p, dt);
-    fn_8009677C(p, dt);
+    ReactorLeak_UpdateStickTimers(p, dt);
 
     f32 fx = *(f32*)(p + 0x36C);
     if (fx > lbl_805FDB28) {
@@ -517,7 +517,7 @@ void ArmWrestleArm_UpdateTilt(u8* p, f32 dt) {
     }
     f32 dist = *(f32*)(p + 0x2F4);
     f32 dir[3];
-    fn_801455E0(dir, p + 0x27C);
+    Quat_GetMatrixAxis(dir, p + 0x27C);
     u8* obj = *(u8**)(p + 4);
     *(f32*)(obj + 0) = *(f32*)(p + 0x264) - dir[0] * dist;
     *(f32*)(obj + 4) = *(f32*)(p + 0x268) - dir[1] * dist;

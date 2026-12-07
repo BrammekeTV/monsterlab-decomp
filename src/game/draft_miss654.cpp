@@ -39,7 +39,7 @@ f32    fn_800C11F0(f32 x);                                        // 0x800C11F0
 f32    fn_800C121C(u8* a3, u8* a4);                               // 0x800C121C
 s32    fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1);  // 0x800C124C
 u8*    fn_800C73EC(u8* h);                                        // 0x800C73EC
-u8*    fn_8010C608(u8* path, s32 index);                          // 0x8010C608 (path point by ring index)
+u8*    Stitching_PathRing_GetPoint(u8* path, s32 index);                          // 0x8010C608 (path point by ring index)
 void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 (rotate quat about axis)
 BOOL   PadButtonPressedEdge(s32 button);                                   // 0x80147554
 s32    fn_80156A80(void);                                         // 0x80156A80 (screen width)
@@ -84,7 +84,7 @@ extern "C" {
 // point lists hanging off arg0 (list k at +k*4, entry count at +0x40+k*4, entries 8 bytes apart,
 // radius at +0x3C). Writes the contact point to arg2 and the contact normal to arg3, sets *arg4
 // to 1 for list 0 and 0 for list 1; returns 1 on contact.
-s32 fn_800C0C30(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
+s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
     Vec3 dir;
     Vec3 edge, edgeDir, perp, perpDir, n0, n1, tmp0, tmp1, rel, relA, relB, diff, pt;
     Vec3 cross, crossN, back, hit, hitN, scaled, scaledPt, offA, offB, towardsA, towardsB;
@@ -206,7 +206,7 @@ s32 fn_800C0C30(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
 // Walks the ring-buffer path of arg2 (start +0xB00, end +0xB04, capacity +0xB08) and returns the
 // first segment start point whose flattened length is longer than the distance from arg1 to it;
 // if none matches, the last point visited (NULL for fewer than two points). Y of the path is ignored.
-u8* fn_800C965C(u8* arg0, f32* arg1, u8* arg2) {
+u8* Stitching_PathRing_FindSegmentStart(u8* arg0, f32* arg1, u8* arg2) {
     s32 start = *(s32*)(arg2 + 0xB00);
     s32 end = *(s32*)(arg2 + 0xB04);
     s32 count;
@@ -228,9 +228,9 @@ u8* fn_800C965C(u8* arg0, f32* arg1, u8* arg2) {
     zero = lbl_805FE4B8;
     yd2 = (zero - zero) * (zero - zero);
     for (i = 0; i < count - 1; i++) {
-        u8* p0 = fn_8010C608(arg2, i);
+        u8* p0 = Stitching_PathRing_GetPoint(arg2, i);
         f32 x0, z0, dx, dz, d2, segLen, ex, ey, ez, e2, dist;
-        result = fn_8010C608(arg2, i + 1);
+        result = Stitching_PathRing_GetPoint(arg2, i + 1);
         x0 = *(f32*)(p0 + 0x0);
         z0 = *(f32*)(p0 + 0x8);
         dx = *(f32*)(result + 0x0) - x0;

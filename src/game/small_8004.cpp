@@ -8,7 +8,7 @@ extern "C" s32  PartDefCycleSameSlot(s32 def, BOOL backwards);             // 0x
 
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-void  fn_801B40E4(u8* p);                                       // 0x801B40E4
+void  DebugActionMenu_ReleaseNodes(u8* p);                                       // 0x801B40E4
 u8* SelectionCallback_Init(u8* arg0, s32 arg1);                               // 0x8020F3D4
 u8* SelectionCallback_Delete(u8* arg0, s32 arg1);                              // 0x8020F42C
 void  BattleListener_Delete(u8* p, s32 del);                              // 0x8020F23C
@@ -39,7 +39,7 @@ extern u8* lbl_805FB4D0;     // 0x805FB4D0
 // Clears the flag byte at +0x88, calls a helper on a global, then clears the byte at +0x98.
 void DebugActionMenu_Close(u8* p) {
     *(u8*)(p + 0x88) = 0;
-    fn_801B40E4(lbl_8047C7D8);
+    DebugActionMenu_ReleaseNodes(lbl_8047C7D8);
     *(u8*)(p + 0x98) = 0;
 }
 
@@ -81,7 +81,7 @@ void QueuedSelection_Push(u8* p, u8* q) {
 
 // 0x80041880
 // Deleting destructor with no base call: frees the object if del > 0.
-u8* fn_80041880(u8* p, s32 del) {
+u8* BattleScene_DeletingDtor(u8* p, s32 del) {
     if (p) {
         if (del > 0) operator_delete(p);
     }

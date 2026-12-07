@@ -18,7 +18,7 @@ void  ObjDbAddPath(void* db, u8* p);                             // 0x800D41F4
 void  ObjDbAddNode(void* db, u8* p);                             // 0x800D424C
 u8*   WorldFindZoneEntry(u8* a, u32 key);                              // 0x800D8724
 void  fn_801070B0(s32 a);                                       // 0x801070B0
-void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                       // 0x8012F8B8
+void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                       // 0x8012F8B8
 void  Zone_TeardownObjects(u8* self, u8* zones);                         // 0x8012FD0C
 void  fn_8012FFA4(void);                                        // 0x8012FFA4
 void  fn_80140B30(void);                                        // 0x80140B30
@@ -275,7 +275,7 @@ void WorldUnloadLevel(u8* self) {
     s32 i;
     for (i = 0; i <= *(s32*)(*(u8**)self + 4); i++) {
         u8* res = *(u8**)(*(u8**)(*(u8**)self + 0x1A4) + i * gZoneResourceSize + 0x50);
-        if (res != NULL) fn_8012F8B8(res, 1, 0);
+        if (res != NULL) Entity_ConstructByType(res, 1, 0);
     }
     fn_801070B0(0);
     if (gObjDb != NULL && *(s32*)(gGame + 0xFE0) == 0) {

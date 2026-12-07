@@ -81,7 +81,7 @@ void fn_80148314(s32 arg0, u8* arg1) {
 // 0x8015AAE8
 // Frees the two owned blocks at +0x18 and +0x1C (the latter only when the flag at +0xD is set)
 // and clears the low flag bit at +0xB.
-void fn_8015AAE8(void* arg0) {
+void Texture_FreeBlocks(void* arg0) {
     u8* p = (u8*)arg0;
     void* a = *(void**)(p + 0x18);
     if (a != NULL) {

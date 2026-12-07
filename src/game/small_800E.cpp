@@ -9,8 +9,8 @@ s32   CameraMode_Update(u8* p, f32 dt);                                    // 0x
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn); // 0x801DC91C
 void  CIWaypointPath_StaticSetPosition(const f32* src, u8* dst);   // 0x800E2F88
 void  CIWaypointPath_StaticSetOrientation(const f32* src, u8* dst); // 0x800E2FA4
-void  fn_800E2DF4(u8* p, f32 a, f32 b);
-void  fn_800E2E48(u8* p, f32 a, f32 b);
+void  CameraInfluence_AverageDist(u8* p, f32 a, f32 b);
+void  CameraInfluence_AveragePitch(u8* p, f32 a, f32 b);
 
 extern const char lbl_8035FFB0[];   // 0x8035FFB0 (script name string)
 extern const char lbl_8035FFD4[];   // 0x8035FFD4 (script name string)
@@ -69,7 +69,7 @@ void fn_800E0C28(u8* p) {
 
 // 0x800E2DF4
 // Running weighted average at +0xC4 with weight at +0xC8; skipped when the new weight is in (A, B).
-void fn_800E2DF4(u8* p, f32 f1, f32 f2) {
+void CameraInfluence_AverageDist(u8* p, f32 f1, f32 f2) {
     f32 w = *(f32*)(p + 0xc8) + f2;
     if (w > lbl_805FE958 && w < lbl_805FE95C) return;
     f32 oldW = *(f32*)(p + 0xc8);
@@ -78,8 +78,8 @@ void fn_800E2DF4(u8* p, f32 f1, f32 f2) {
 }
 
 // 0x800E2E48
-// Same running weighted average as fn_800E2DF4, on +0xCC / +0xD0.
-void fn_800E2E48(u8* p, f32 f1, f32 f2) {
+// Same running weighted average as CameraInfluence_AverageDist, on +0xCC / +0xD0.
+void CameraInfluence_AveragePitch(u8* p, f32 f1, f32 f2) {
     f32 w = *(f32*)(p + 0xd0) + f2;
     if (w > lbl_805FE958 && w < lbl_805FE95C) return;
     f32 oldW = *(f32*)(p + 0xd0);
@@ -129,7 +129,7 @@ u8* CIDirectionGuide_Delete(u8* p, s32 del) {
 s32 CIDist_Update(u8* p, f32 dt) {
     if (CameraMode_Update(p, dt)) {
         u8* avg = *(u8**)(lbl_803C4298 + 8) + 0x68;
-        fn_800E2DF4(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
+        CameraInfluence_AverageDist(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
     }
     return 0;
 }
@@ -145,11 +145,11 @@ u8* CIDist_Delete(u8* p, s32 del) {
 }
 
 // 0x800E3838
-// Same as CIDist_Update, but feeds fn_800E2E48.
+// Same as CIDist_Update, but feeds CameraInfluence_AveragePitch.
 s32 CIPitch_Update(u8* p, f32 dt) {
     if (CameraMode_Update(p, dt)) {
         u8* avg = *(u8**)(lbl_803C4298 + 8) + 0x68;
-        fn_800E2E48(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
+        CameraInfluence_AveragePitch(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
     }
     return 0;
 }

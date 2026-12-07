@@ -8,7 +8,7 @@ void EulerToQuat(Quat* out, const Vec3* euler);                                 
 u32  RandomU32(void);
 void GameEntity_Reset(u8* p, s32 a, s32 b);                                                       // 0x80062DC4
 s32  fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);              // 0x80138C40
-void fn_801455E0(f32* out, u8* quat);                                                        // 0x801455E0
+void Quat_GetMatrixAxis(f32* out, u8* quat);                                                        // 0x801455E0
 s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                                            // 0x8018BDE0
 s32  fn_801AC6B4(u8* a, u8* b, u8* obj);                                                     // 0x801AC6B4
 void fn_801B1778(void* p, s32 a);                                                            // 0x801B1778
@@ -289,7 +289,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
             pos[0] = *(f32*)(tr + 0x0);
             pos[1] = *(f32*)(tr + 0x4);
             pos[2] = *(f32*)(tr + 0x8);
-            fn_801455E0(dir, *(u8**)(p + 0x4) + 0xC);
+            Quat_GetMatrixAxis(dir, *(u8**)(p + 0x4) + 0xC);
             off[0] = dir[0] * 5.0f;
             off[1] = dir[1] * 5.0f;
             off[2] = dir[2] * 5.0f;

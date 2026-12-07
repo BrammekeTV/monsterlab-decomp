@@ -85,7 +85,7 @@ s32 PartGetCurrentHealth(const PartInstance* p);  // 0x8021EF68
 s32  Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
 u32* ColorTable_FillRamp(s32 table, s32 enable);                    // 0x80156F70
 u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
-void fn_8015D2B8(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
+void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
 void fn_80157494(void);                              // 0x80157494
 extern u8 lbl_80401C30[];                            // 0x80401C30 (render target table)
 extern const char lbl_803765C0[];                    // 0x803765C0 (target name strings)
@@ -749,7 +749,7 @@ void RendInitTargets(void) {
         ColorTable_FillRamp(i, 1);
     }
     Rend_BuildScreenGrid(1);
-    fn_8015D2B8(&gVideo, 1, fn_80157494);
+    Rend_RegisterDrawSyncHandler(&gVideo, 1, fn_80157494);
 }
 
 } // extern C

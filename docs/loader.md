@@ -395,7 +395,7 @@ and converts what their calls in action records point at:
 | Object | Bytes | Fields |
 |---|---|---|
 | variation | 0x30 each | `+0x00` sound info, `+0x04` count of variations (byte, 0 = one; `PlaySoundAt` picks one), `+0x06` volume, `+0x07` volume spread, `+0x08` pitch, `+0x10` float, `+0x14` kind, `+0x15`/`+0x16` distances, `+0x2D`/`+0x2E` flags. `+0x0C`, `+0x18`..`+0x2B` have no reader yet (words: 0, a hash, zeros) |
-| sound info | 0x18 + name | `+0x00` word and `+0x04` DSP header (`Audio_StartSound`), `+0x08` size, `+0x0C` u16 (`PlaySoundAt`), `+0x0E` zone (`fn_801FF154`), `+0x18` name |
+| sound info | 0x18 + name | `+0x00` word and `+0x04` DSP header (`Audio_StartSound`), `+0x08` size, `+0x0C` u16 (`PlaySoundAt`), `+0x0E` zone (`Audio_PlayOnZoneChecked`), `+0x18` name |
 | DSP header | 0x60 | as the start of a `.dsp` file (`fn_80203340`); the samples behind it are bytes |
 
 Arguments of type `0xD` (`LT_SetTutorialText`, `PlayVoiceSFX`, `StopVoiceSFX`) are still not converted.
@@ -465,7 +465,7 @@ no vtable from any code found so far; on the Wii it keeps the build-time address
 
 ### Effect definitions (header slots `0x82C`-`0x840`)
 
-`fn_80007D68`, the start of a level load, gives two tables to their managers: `{count 0x82C,
+`GameSession_Start`, the start of a level load, gives two tables to their managers: `{count 0x82C,
 entries 0x830, sorted flag 0x834}` to `lbl_8047C790` and `{0x838, 0x83C, 0x840}` to
 `lbl_8047C7AC`. It stores the manager in every entry and initialises the entry's pools. Both
 tables are sorted by name hash, and the lookups search them that way when the flag is set
@@ -481,8 +481,8 @@ First kind, 27 entries of 0x70 bytes (`lightning_scrying`, ...; code around `0x8
 | `0x28` | texture | `fn_801BF714` |
 | `0x2C` | draw mode | `fn_801BF714` -> `fn_801CA7B0` |
 | `0x30`, `0x34`, `0x3C`, `0x40` | words | `Trail_Update` |
-| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `Trail_Update`, `fn_801BD278`, `Lightning_CreateStrand`, `Lightning_DisplaceBolt`, `fn_801BF4B8` |
-| `0x64` | manager, stored at level load | `fn_80007D68`, `fn_801BF714` |
+| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `Trail_Update`, `LightningBolt_Setup`, `Lightning_CreateStrand`, `Lightning_DisplaceBolt`, `fn_801BF4B8` |
+| `0x64` | manager, stored at level load | `GameSession_Start`, `fn_801BF714` |
 | `0x68` | pool of the instances | `fn_801BE44C` |
 | `0x6C` | callback when an instance ends (NULL in the file) | `fn_801BE44C` |
 
@@ -496,7 +496,7 @@ Second kind, 70 entries of 0x80 bytes (`trail_plant`, ...; code around `0x801C2C
 | `0x08` | name, text | - |
 | `0x28`, `0x2C`, `0x4C`, `0x54` | words (`0x4C` picks the pool an instance comes from) | `fn_801C3F6C`, `fn_801C5444`, `fn_801C4338` |
 | `0x30`-`0x48`, `0x50`, `0x58`-`0x60` | floats | `fn_801C5444`, `fn_801C4338`, `fn_801C4B90`, `fn_801C3F6C` |
-| `0x6C` | manager, stored at level load | `fn_80007D68` |
+| `0x6C` | manager, stored at level load | `GameSession_Start` |
 | `0x70` | texture | `fn_801C5B0C`, `fn_801C4338` |
 | `0x74` | draw mode | `fn_801C5B0C` -> `fn_801CA7B0` |
 | `0x78`, `0x7C` | the two pools of the instances | `fn_801C3F6C` |
@@ -615,7 +615,7 @@ loader takes the size from the block: each slot's first table points at `slot + 
 | `0xA8`, byte `0xAC` | the zone's objects: pointers and their count; of an object the type word at `+0x08` is converted, the rest is not typed yet | `Zone_TeardownObjects` |
 | `0xA0`, `0xBC`, `0xCC`, `0xD0`, `0x100`, `0x10C` | words read with `lwz`; pointer or number not known yet (bytes at `0xA4`, `0xC0`) | `fn_800098F4`, `fn_801C668C`, `WaypointRef_GetRecord`, `OnZoneScreensLoaded`, `CharacterBuildFighter` |
 | `0xD4` | the zone's action table (`TriggerDoAction`, zone id other than 0x1FF) | `TriggerDoAction` |
-| `0xE4`, `0xE8` | pool table: 0x2C-byte entries and their count | `Zone_TeardownObjects` -> `fn_801DB1AC` |
+| `0xE4`, `0xE8` | pool table: 0x2C-byte entries and their count | `Zone_TeardownObjects` -> `TemplateTable_Teardown` |
 | `0xFC` | the zone's record at the start of its image | `WorldTick` |
 | `0x114`, `0x120`, `0x12C` | three tables `{pointer, capacity, used}`: 0x54-byte entries at `slot + 0x140`, and two tables of entity pointers | `World_LayoutZoneTables`, `Zone_TeardownObjects` |
 
@@ -646,25 +646,25 @@ zones that are loaded later are valid as they are.
 ### Entities
 
 An entity (prop, character, projectile, ...) is an object the file holds ready-made. At level
-start `Zone_TeardownObjects` runs `fn_8012F8B8` on every entity of a zone slot's two tables; that function
+start `Zone_TeardownObjects` runs `Entity_ConstructByType` on every entity of a zone slot's two tables; that function
 installs the vtable for the entity's type and prepares what hangs off it. The loader converts
 **only what that pass reads**; an entity has hundreds of bytes more that later code reads.
 
 | Offset | Field | Reader |
 |---|---|---|
 | `0x000` | vtable slot (build-time address; the constructor for the type stores the real one) | `Entity_Construct`, `fn_8006F61C`, `fn_800690D4`, ... |
-| `0x004` | record (below) | `fn_8012F8B8`, `Entity_Construct` |
+| `0x004` | record (below) | `Entity_ConstructByType`, `Entity_Construct` |
 | `0x08C` | part container: `{+0x08 entity, +0x0C items, +0x10 count}`; an item (group) has `{+0x04 container, +0x08 key, +0x20 flags, +0x24 parts, +0x28 count}`; a part is a collision shape of 0x40 bytes and gets its vtable by kind: `{vtable slot, word, +0x08 definition, +0x0C kind, +0x10 entity, +0x14 / +0x20 position now and before, +0x2C key, +0x30 bone hash, +0x34 bone index, +0x3C radius}`; its definition (often in zone 0) is `{kind, key, bone hash, +0x0C offset (3 floats), +0x24 radius}`. What a kind adds after +0x40 is not converted (only kind 0, the sphere, is used in the first levels) | `fn_8012F6B0`, `fn_801B1778`, `CollisionPrimitive_Sphere_UpdateTransform`, `CollisionShape_BuildWorldTransform` |
-| `0x090` | scene object (below) | `fn_8012F8B8` |
+| `0x090` | scene object (below) | `Entity_ConstructByType` |
 | `0x094`, `0x098` | words the base constructor clears | `Entity_Construct` |
-| `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `fn_8012F8B8` |
+| `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `Entity_ConstructByType` |
 | `0x0EC` | the event that wakes the entity while it sleeps (record state `0x100`): `EventSend` to it with this id sets `0x200` (`EventTargetAccepts`); `0x6C938971` is the plain wake-up. `0x0F0`, `0x0F4`: two event ids `EventMgrFlushFor` compares. Converted for every entity type: without it no character or effect entity ever wakes | `EventTargetAccepts`, `WorldTick`, `EventMgrFlushFor` |
 | `0x0C8`, `0x0D4` | start position and rotation (Euler angles, three floats each). An entity that starts through `GameEntity_Reset` (characters, props, trigger volumes) copies the position to its record and builds the record's quaternion from the angles. Converted for every entity type: without the angles a character turned in the level file (a battle's enemy) faces the default way | `Entity_Reset`, `EntityRefreshLinks` |
-| `0x0A4` | state machine holder `{machine, object}`; the machine's definition goes to `FSM_Fixup` | `fn_8012F8B8` |
-| `0x0B0` | child list: nodes `{+0x04 entity, +0x08 next}` | `fn_8012F8B8` |
+| `0x0A4` | state machine holder `{machine, object}`; the machine's definition goes to `FSM_Fixup` | `Entity_ConstructByType` |
+| `0x0B0` | child list: nodes `{+0x04 entity, +0x08 next}` | `Entity_ConstructByType` |
 | `0x158` | float | `fn_800690D4` |
-| `0x194`, `0x1A4` | more part containers and their count; `0x1A8` | `fn_8012F8B8`, `fn_800690D4` |
-| `0x1B0` | flags | `fn_8012F8B8` |
+| `0x194`, `0x1A4` | more part containers and their count; `0x1A8` | `Entity_ConstructByType`, `fn_800690D4` |
+| `0x1B0` | flags | `Entity_ConstructByType` |
 
 The record at `+0x04` is 0x40 bytes: two vectors of three floats and a 1.0 (`Entity_Construct` resets
 them), layer mask and flags at `0x1C` / `0x20`, a float at `0x24`, a word at `0x2C`, a `u16` at
@@ -687,9 +687,9 @@ What the draw passes read of an item and of the mesh it draws:
 
 | Object | Fields | Reader |
 |---|---|---|
-| item | `+0x04` its matrix, `+0x08` scale, `+0x10` its mesh, `+0x14` seven floats (two positions and a radius, written by `fn_80171ABC`), `+0x30` callback and `+0x34` its argument, `+0x3C` four floats the culling pass writes, `+0x58` float, `+0xB0` pointer (non-null: `fn_801704F8`) | `fn_80184C18` (culling), `fn_80171ABC`, `fn_80171228` |
-| matrix | twelve floats, and twelve more behind them that `fn_80171228` writes (the matrix scaled and turned to the camera) | `fn_80171ABC`, `fn_80171228` |
-| mesh | `+0x20` centre and radius, `+0x30` the bounding box (lowest corner, highest corner; the Weld-O-Tron places its seam tiles from it, `WeldingPlate_Place`), `+0x48` three floats, `+0x54` scale, `+0x64` a pointer (null in every level file), `+0x6C` number of parts, `+0x70` the parts: `{material, batch}` | `fn_80171ABC`, `fn_80171228` |
+| item | `+0x04` its matrix, `+0x08` scale, `+0x10` its mesh, `+0x14` seven floats (two positions and a radius, written by `SgNode_UpdateWorldTransform`), `+0x30` callback and `+0x34` its argument, `+0x3C` four floats the culling pass writes, `+0x58` float, `+0xB0` pointer (non-null: `fn_801704F8`) | `fn_80184C18` (culling), `SgNode_UpdateWorldTransform`, `fn_80171228` |
+| matrix | twelve floats, and twelve more behind them that `fn_80171228` writes (the matrix scaled and turned to the camera) | `SgNode_UpdateWorldTransform`, `fn_80171228` |
+| mesh | `+0x20` centre and radius, `+0x30` the bounding box (lowest corner, highest corner; the Weld-O-Tron places its seam tiles from it, `WeldingPlate_Place`), `+0x48` three floats, `+0x54` scale, `+0x64` a pointer (null in every level file), `+0x6C` number of parts, `+0x70` the parts: `{material, batch}` | `SgNode_UpdateWorldTransform`, `fn_80171228` |
 | batch | `+0x0C` flags | `fn_80171228` |
 
 The callback at `+0x30` is a build-time address in the file (0x802C5280 or 0x802C6FD4, neither
@@ -748,7 +748,7 @@ other levels have only the common fields.
 ### Pool tables
 
 A zone slot's `+0xE4` / `+0xE8` name a table of 0x2C-byte entries: `{+0x04 pool, +0x0C index of a
-script function, +0x1C entity type}`. `fn_801DB1AC` runs that function over every item of the
+script function, +0x1C entity type}`. `TemplateTable_Teardown` runs that function over every item of the
 pool, in use or free. The pool is the object of "Object pools" above, ready-made in the zone. What
 an item is follows from the function:
 
@@ -758,7 +758,7 @@ an item is follows from the function:
 | 652 | `FixUpEntityPartCallback` | an entity |
 | 653 | `FixUpPooledEntityCallback` | a slot holding an entity |
 | 654 | `FixUpProjectileEntityCallback` | an entity with a part pointer at `+0x22C` |
-| 655 | `FixUpRenderObjectCallback` | a slot holding a render object (`fn_8012F818` sets it up by its type at `+0x04`): a scene object, converted like the scene objects of the entities |
+| 655 | `FixUpRenderObjectCallback` | a slot holding a render object (`RenderObject_TeardownByType` sets it up by its type at `+0x04`): a scene object, converted like the scene objects of the entities |
 | 656 | `FixupFSMPoolCallback` | a slot holding a state machine |
 
 The index is the function's place in `gScriptFuncs`, which depends on the registration order.
@@ -788,7 +788,7 @@ The 34 level files have 189 tables. Their clips are converted as described next.
 ### Skeleton animation
 
 Every entity has an animation object at `+0xA0` (`Entity_Teardown` frees it; a prop's is started by
-`Prop_SetState`). A scene item's `+0xB0` is a skeleton too (`fn_80172708`).
+`Prop_SetState`). A scene item's `+0xB0` is a skeleton too (`RenderObjectModel_Teardown`).
 
 | Object | Fields | Reader |
 |---|---|---|
@@ -1038,7 +1038,7 @@ Read when the first map level (`village_level.sir`) starts:
   and player (432 in the arena): `+0x00` use count, `+0x04` name hash of the part's geometry
   (`p_hd_sha001_geoA`, `..._lr_geoA` for the map's low-detail parts), `+0x08` the part's object (a
   placeholder in the file; `fn_8003DA7C` stores the zone's resource index + 1), `+0x0C` the zone that
-  holds the part. `fn_8003DB78` finds a part by hash, claims the entry and asks for its zone
+  holds the part. `PartResource_Acquire` finds a part by hash, claims the entry and asks for its zone
   (`ZoneLoadAsync`); a battle's "Loading" screen waits until every part zone of both monsters is loaded
   (`IsPlayerLoaded` -> `CombatPartZonesAreLoaded`).
 - **Record arrays** (slot `+0x8C` statics, `+0x90` dynamics; capacity at slot `+0x124` / `+0x130`): the 0x40-byte entity
@@ -1081,7 +1081,7 @@ Read when the first map level (`village_level.sir`) starts:
 |---|---|---|
 | the rest of an entity | beyond the fields above: the action words without a reader, the name at `+0x108`, data of types other than 6 | the per-type update and script functions |
 | three of a zone record's four lists | `+0x04`, `+0x1C`, `+0x28` | none found yet |
-| render objects | pool items of fix-up 655 | `fn_8012F818` |
+| render objects | pool items of fix-up 655 | `RenderObject_TeardownByType` |
 | animation tables of props | definition `+0x48`, in zone 0 | `fn_801AC184`, when a prop whose definition has the byte `+0x1C` set changes state |
 | type 1 materials, and the skinned pass of a batch (`+0x1C`, `+0x28`) | zone images | `fn_8017ACCC`..`fn_80182A14` (type 1 draws through `fn_8017B9BC`, a record of more than 0xD20 bytes), `fn_801870AC` |
 | value tables of the HUD's machines | another zone's image | `HudEvalTrigger`, as soon as a state runs an action |

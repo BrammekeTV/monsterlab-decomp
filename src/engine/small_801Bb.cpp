@@ -150,7 +150,7 @@ extern "C" void fn_801B402C(void* obj) {
 
 // 0x801B4090
 // Allocates a node through fn_801EB94C; on success stores the value in it and marks the object active.
-void fn_801B4090(u8* p, u8* val) {
+void DebugActionMenu_AllocNode(u8* p, u8* val) {
     u8* node = (u8*)fn_801EB94C(*(u8**)(p + 0x8));
     if (node) {
         *(u8**)node = val;
@@ -161,7 +161,7 @@ void fn_801B4090(u8* p, u8* val) {
 
 // 0x801B40E4
 // Advances the node cursor at +4 along its link (node - 4), releasing the object at +8; clears the active flag at the end.
-extern "C" void fn_801B40E4(u8* p) {
+extern "C" void DebugActionMenu_ReleaseNodes(u8* p) {
     u8* node = *(u8**)(p + 0x4);
     if (!node) {
         *(u8*)(p + 0x0) = 0;

@@ -6,7 +6,7 @@ extern "C" {
 u32 RandomU32(void);                                            // 0x80143460
 void fn_80156CDC(s32 idx, s32 flag, void* c, u32** out);        // 0x80156CDC
 void fn_80156F3C(s32 idx);                                      // 0x80156F3C (empty)
-void fn_8015AAE8(void* p);                                      // 0x8015AAE8
+void Texture_FreeBlocks(void* p);                                      // 0x8015AAE8
 u8* fn_8015ECA0(u8* a3);                                        // 0x8015ECA0
 void fn_8016599C(u8* mgr, u8* slot, f32 dt);                    // 0x8016599C
 extern u8 lbl_8040D500[];                                       // 0x8040D500
@@ -197,8 +197,8 @@ void fn_80164864(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
         if (*(f32*)(slot + 0x18) <= 0.0f) {
             *state = 4;
             if (*(u8*)(slot + 0x20) != 0) {
-                fn_8015AAE8(slot + 0x28);
-                fn_8015AAE8(slot + 0x48);
+                Texture_FreeBlocks(slot + 0x28);
+                Texture_FreeBlocks(slot + 0x48);
                 *(u8*)(slot + 0x20) = 0;
             }
         }

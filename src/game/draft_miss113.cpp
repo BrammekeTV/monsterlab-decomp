@@ -47,7 +47,7 @@ u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);         
 u8* fn_800E5684(u8* p);                                          // 0x800E5684
 void* fn_800E60BC(void);                                         // 0x800E60BC
 void fn_8012649C(void);                                          // 0x8012649C
-void fn_80126808(void);                                          // 0x80126808
+void EventTargetList_FireNext(void);                                          // 0x80126808
 void Matchup_UpdateTimers(void);                                          // 0x8013F160
 void OptionsScreen_Update(void);                                          // 0x80140D3C
 s32 fn_801481FC(s32 chan);                                       // 0x801481FC
@@ -368,7 +368,7 @@ void Game_FrameUpdate(void) {
             }
             GameFlowSignal(fn_8000B8CC(gScriptCtx), 0, 0);
             fn_8000B98C(gScriptCtx);
-            fn_80126808();
+            EventTargetList_FireNext();
         }
         fn_8000B948(gScriptCtx);
     } else if (fn_8000B894(gScriptCtx) != 0) {
@@ -376,7 +376,7 @@ void Game_FrameUpdate(void) {
             fn_8000B880(gScriptCtx, 5);
             fn_8000AF80(gScriptCtx, 0, 0, 0);
             EventMgrRestoreQueue((u8*)gEventMgr);
-            fn_80126808();
+            EventTargetList_FireNext();
         }
         fn_8000B97C(gScriptCtx);
     }

@@ -16,7 +16,7 @@ extern f32 lbl_805FE238;           // float constant (1.0f)
 void*  UIWidgetFindChild(void* widget, u32 hash);
 void*  ExperimentHud_FindWidget(void);                                  // 0x80070F4C
 void   ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                          // 0x800715B8
-void   fn_800716D0(u8* p, u32 a);                          // 0x800716D0
+void   MysticBrew_ShowModeWidget(u8* p, u32 a);                          // 0x800716D0
 
 void   AstralObstacleList_PlaceRandomFree(s32 a, s32 b, u8* obj);                 // 0x8009BBCC
 
@@ -92,7 +92,7 @@ void fn_800BA988(u8* arg0) {
         *(void**)(arg0 + 0x478) = UIWidgetFindChild(root, 0x13902A64u);
     }
     ExperimentHudSetTwoDigitCounter(arg0, *(s32*)(arg0 + 0x488));
-    fn_800716D0(arg0, *(s32*)(arg0 + 0x488) > 0);
+    MysticBrew_ShowModeWidget(arg0, *(s32*)(arg0 + 0x488) > 0);
     u8* w = *(u8**)(arg0 + 0x478);
     if (w != NULL) {
         sp8 = *(f32*)(w + 0x80);

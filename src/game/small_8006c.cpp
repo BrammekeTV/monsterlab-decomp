@@ -34,7 +34,7 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);              // 0x801F53B0
 void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
 void  fn_80068B50(u8* p, s32 a1);                            // 0x80068B50
 void  Entity_Teardown(u8* p);                                    // 0x801B4520
-void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                    // 0x8012F8B8
+void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                    // 0x8012F8B8
 s32   AnimSetFindClip(void* set, s32 anim);                  // 0x801AC2FC
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);     // 0x80069350
 void  AnimPlayer_SetTimeFraction(void* p, f32 t);                           // 0x8018BEA4
@@ -106,11 +106,11 @@ void Projectile_Teardown(u8* obj) {
 }
 
 // 0x80068F78
-// Script callback (type 0x7): calls fn_8012F8B8(obj, 0, 7); if the record at obj+0x22C exists,
+// Script callback (type 0x7): calls Entity_ConstructByType(obj, 0, 7); if the record at obj+0x22C exists,
 // clears its +4 word and sets its vtable to lbl_80383A88. Always returns true.
 u32 FixUpProjectileEntityCallback(u32 a0, u32 a1) {
     u8* obj = (u8*)a0;
-    fn_8012F8B8(obj, 0, 7);
+    Entity_ConstructByType(obj, 0, 7);
     u8* rec = *(u8**)(obj + 0x22c);
     if (rec != 0) {
         *(u32*)(rec + 4) = 0;

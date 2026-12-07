@@ -206,7 +206,7 @@ extern "C" void VideoInit(RendVideo* video) {
 
 // 0x8015D2B8
 // Registers a handler for draw-sync tokens whose high byte is `key` (see fn_8015D23C).
-extern "C" void fn_8015D2B8(RendVideo* video, s32 key, void (*handler)(void)) {
+extern "C" void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 key, void (*handler)(void)) {
     (void)video;
     s32 count = lbl_805FB544;
     lbl_805FB548[count] = (u8)key;

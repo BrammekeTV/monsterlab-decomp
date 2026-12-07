@@ -39,13 +39,13 @@ u8* fn_800633D4(u8* attachment);
 void fn_800645AC(u8* a3, u8* a4);
 void Projectile_UpdateNode(u8* arg0, f32 dt);
 void Projectile_OrientToVelocity(u8* p);
-void fn_80065EC8(u8* p, f32 t);
+void Projectile_UpdateTimer(u8* p, f32 t);
 s32 fn_80065F40(u8* p);
 void Projectile_Move(u8* arg0, f32 farg0);
 u32 fn_80065FE4(u8* a3);
 s32 Vec3IsNearZero(const f32* v);
 void fn_8006680C(u8* list, const f32* vec);
-void fn_8006697C(u8* p);
+void Projectile_ComputeHalfExtent(u8* p);
 void Prop_Update(u8* p, f32 delta);
 
 s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
@@ -63,7 +63,7 @@ void Projectile_Update(u8* arg0, f32 dt) {
     if (fn_80053ACC(arg0, 1) == 0) return;
 
     if (*(f32*)(arg0 + 0x230) <= lbl_805FD468 && !(*(u32*)(arg0 + 0x244) & 0x20000)) {
-        fn_80065EC8(arg0, dt);
+        Projectile_UpdateTimer(arg0, dt);
         return;
     }
 
@@ -83,7 +83,7 @@ void Projectile_Update(u8* arg0, f32 dt) {
     }
 
     if (*(s32*)(arg0 + 0x234) != 0 || *(s32*)(arg0 + 0x238) != 0) {
-        fn_8006697C(arg0);
+        Projectile_ComputeHalfExtent(arg0);
     }
 
     if (*(void**)(arg0 + 0xA8) != NULL && !(*(u32*)(arg0 + 0x244) & 0x1000)) {

@@ -65,7 +65,7 @@ void   Vec3SetZero(Vec3* out);                                   // 0x800531A8
 
 void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);         // 0x80053370
 
-void   fn_80007CD4(u8* arg0);                                      // 0x80007CD4
+void   Projectile_ReleaseSlot(u8* arg0);                                      // 0x80007CD4
 
 void   fn_8005263C(f32* q);                                      // 0x8005263C (quat identity)
 
@@ -563,7 +563,7 @@ void Projectile_Move(u8* arg0, f32 farg0) {
 void Projectile_Destroy(u8* arg0) {
     u8* h = *(u8**)(arg0 + 0xA0);
     if (h != NULL) {
-        fn_80007CD4(h);
+        Projectile_ReleaseSlot(h);
         *(s32*)(arg0 + 0xA0) = 0;
     }
     if (fn_80053ACC(arg0, 0x04000000) == 0) {

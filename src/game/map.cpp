@@ -268,7 +268,7 @@ void  AstralFollowCamera_Construct(u8* p);                                      
 
 u8*   Stitching_Camera_Construct(u8* p);                                             // 0x800D00B4
 
-void  fn_801DB1AC(u8* p);                                             // 0x801DB1AC
+void  TemplateTable_Teardown(u8* p);                                             // 0x801DB1AC
 
 s32   fn_80133134(void* world, s32 zone);                         // 0x80133134
 
@@ -2417,7 +2417,7 @@ void fn_8012F6B0(u8* c) {
 
 // 0x8012F818
 // Dispatches a teardown by the type at +4 (1, 2, 3 or 4); does nothing for a null pointer.
-void fn_8012F818(u8* p) {
+void RenderObject_TeardownByType(u8* p) {
     if (p == NULL) return;
     switch (*(s32*)(p + 4)) {
     case 1:
@@ -2444,7 +2444,7 @@ void fn_8012F818(u8* p) {
 // or the type byte of its child when arg1 is set), re-runs the attached helper objects (+0x90,
 // +0xA4), propagates to the sub-objects, marks the child, and recurses over the child list
 // at +0xB0.
-void fn_8012F8B8(u8* obj, s32 arg1, s32 arg2) {
+void Entity_ConstructByType(u8* obj, s32 arg1, s32 arg2) {
     if (obj == NULL) return;
     if (arg1 != 0 && *(void**)(obj + 0x4) == NULL) return;
     u32 type;
@@ -2561,20 +2561,20 @@ void fn_8012F8B8(u8* obj, s32 arg1, s32 arg2) {
         }
     }
     for (u8* n = *(u8**)(obj + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
-        if (*(u8**)(n + 0x4) != NULL) fn_8012F8B8(*(u8**)(n + 0x4), 1, 0);
+        if (*(u8**)(n + 0x4) != NULL) Entity_ConstructByType(*(u8**)(n + 0x4), 1, 0);
     }
 }
 
 // 0x8012FD0C
-// Tears down a zone's objects: runs fn_8012F8B8 on both slot tables and the +0x50 object, then
+// Tears down a zone's objects: runs Entity_ConstructByType on both slot tables and the +0x50 object, then
 // resets each registered object by type (reinstalling its base vtable or running its cleanup).
 void Zone_TeardownObjects(u8* unused, u8* z) {
     for (s32 i = 0; i < *(s32*)(z + 0x94); i++)
-        fn_8012F8B8(*(u8**)(*(u8**)(z + 0x120) + i * 4), 1, 0);
+        Entity_ConstructByType(*(u8**)(*(u8**)(z + 0x120) + i * 4), 1, 0);
     for (s32 i = 0; i < *(s32*)(z + 0x98); i++)
-        fn_8012F8B8(*(u8**)(*(u8**)(z + 0x12c) + i * 4), 1, 0);
-    fn_8012F8B8(*(u8**)(z + 0x50), 1, 0);
-    fn_801DB1AC(z + 0xe4);
+        Entity_ConstructByType(*(u8**)(*(u8**)(z + 0x12c) + i * 4), 1, 0);
+    Entity_ConstructByType(*(u8**)(z + 0x50), 1, 0);
+    TemplateTable_Teardown(z + 0xe4);
 
     u32 count = *(u8*)(z + 0xac);
     for (u32 i = 0; i < count; i++) {

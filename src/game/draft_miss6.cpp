@@ -73,7 +73,7 @@ void   fn_80148D94(const f32* v);                                // 0x80148D94
 void   fn_80149094(Vec3* out);                                   // 0x80149094
 void   RendSetLight(s32 idx, const Vec3* a, const Vec3* b, f32 x, f32 y);   // 0x801490AC
 void   RendSetLightColor(s32 idx, const f32* color);                   // 0x8014930C
-void   fn_80149428(s32 idx, const Vec3* v);                      // 0x80149428
+void   GX_LoadXFVec3(s32 idx, const Vec3* v);                      // 0x80149428
 void   fn_80149464(s32 idx, s32 a, s32 b);                       // 0x80149464
 void   fn_80149468(s32 idx);                                     // 0x80149468
 void   fn_801494B4(void);                                        // 0x801494B4
@@ -541,7 +541,7 @@ void RendSetDefaultState(void) {
         RendSetLight(i, &b, &a, 0.0f, 0.0f);
         RendSetLightColor(i, fn_80148D70(c5, clear));
         Vec3Assign(&c, &unit);
-        fn_80149428(i, &c);
+        GX_LoadXFVec3(i, &c);
         fn_80149464(i, 0, 0);
         fn_80149468(i);
     }

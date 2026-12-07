@@ -401,7 +401,7 @@ s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
 // Snapshots the game state (copies the two 0x100-byte blocks, resets counters) and then walks the
 // zone slots (plus the extra slot after the last) looking for the first zone-resource entity
 // that RegisterMovingCharacter() rejects; slots of type 6 name the zone to scan (+8).
-void fn_80013340(u8* g) {
+void Checkpoint_Snapshot(u8* g) {
     fn_800126A0(g + 0xC5C, gWorldState, g + 0xD00, 0x258);
     *(s32*)(g + 0xA18) = 1;
     memcpy(g + 0xA1C, g, 0x100);

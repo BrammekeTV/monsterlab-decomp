@@ -19,7 +19,7 @@ f64   fn_8033F20C(f64 x, f64 y);                                // 0x8033F20C (p
 u32   RandomU32(void);                                          // 0x80143460
 BOOL  ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
-s32   fn_801FF154(u8* audio, void* desc);                       // 0x801FF154
+s32   Audio_PlayOnZoneChecked(u8* audio, void* desc);                       // 0x801FF154
 s32   Audio_PlayOnZone(u8* audio, void* desc);                       // 0x801FF090
 s32   Audio_StartSound(u8* audio, void* desc, s32 c);                // 0x801FE52C
 void  Audio_SetSlotCallback(u8* audio, s32 handle, s32 v);                // 0x801FF6A4
@@ -173,7 +173,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
                         s32 key = *(s32*)(v + 0x4);
                         d.owner = EntityHandle_Resolve(&key, 0);
                         if (d.owner != NULL) {
-                            *(s32*)(v + 0x14) = fn_801FF154(gAudio, &d);
+                            *(s32*)(v + 0x14) = Audio_PlayOnZoneChecked(gAudio, &d);
                         } else {
                             VoiceClear(lbl_80559D78 + ((idx | 0x0AB00000) & 0xFFFFF) * 0x28);
                         }

@@ -57,7 +57,7 @@ u8* fn_80208CE8(void);                                          // 0x80208CE8
 
 s32 SoundVoice_Alloc(u8* a, s32 b, u8* c, s32 d);                    // 0x802099B8
 
-s32 fn_801FF154(u8* audio, void* desc);                         // 0x801FF154
+s32 Audio_PlayOnZoneChecked(u8* audio, void* desc);                         // 0x801FF154
 
 s32 Audio_PlayOnZone(u8* audio, void* desc);                         // 0x801FF090
 
@@ -242,7 +242,7 @@ static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
     d.flags = (s32)*(u8*)(ent + 0x14);
     d.f24 = *(f32*)(ent + 0x10);
     d.b29 = *(u8*)(ent + 0x2E);
-    if (arg1 != 0) return fn_801FF154(gAudio, &d);
+    if (arg1 != 0) return Audio_PlayOnZoneChecked(gAudio, &d);
     if (arg2 != NULL) return Audio_PlayOnZone(gAudio, &d);
     return Audio_StartSound(gAudio, &d, 0);
 }

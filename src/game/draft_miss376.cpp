@@ -49,7 +49,7 @@ void fn_80154318(void);                                           // 0x80154318
 void fn_80158BC4(s32 extra);                                      // 0x80158BC4
 void fn_801590A0(void);                                           // 0x801590A0
 s32  DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
-void fn_80171ABC(u8* p);                                          // 0x80171ABC
+void SgNode_UpdateWorldTransform(u8* p);                                          // 0x80171ABC
 void fn_80174A80(void);                                           // 0x80174A80
 void fn_801759A8(void);                                           // 0x801759A8
 void fn_801759D0(void);                                           // 0x801759D0
@@ -408,7 +408,7 @@ void fn_80184C18(u8* arg0, s32 arg1) {
         u32 flags = *(u32*)(node - 0xAC);
         u32 keep = flags & ~0x80u;
         if ((flags & 0xC) != 0xC || (flags & 3) != 0) {
-            fn_80171ABC(e);
+            SgNode_UpdateWorldTransform(e);
         }
         f32 x = *(f32*)(e + 0x14);
         f32 y = *(f32*)(e + 0x18);

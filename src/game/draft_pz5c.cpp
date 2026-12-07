@@ -28,8 +28,8 @@ void   Skeleton_BuildBoneMatrices(u8* obj);                                     
 void   AudioFx_DelayAuxCallback(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
 void   AudioFx_ChorusAuxCallback(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
 void   AudioStreams_Shutdown(u8* audio);                                            // 0x801FD730
-s32    fn_801FD2D4(u8* audio, const char* name, s32 flag);                // 0x801FD2D4
-s32    fn_801FD420(u8* audio, s32 a, s32 b);                              // 0x801FD420
+s32    Music_LoadDsp(u8* audio, const char* name, s32 flag);                // 0x801FD2D4
+s32    Music_StartDspVoice(u8* audio, s32 a, s32 b);                              // 0x801FD420
 void   fn_801FFC04(u8* audio, f32 v);                                     // 0x801FFC04
 u8*    fn_80208CE8(void);                                                 // 0x80208CE8
 void   AXRegisterAuxACallback(void* cb, void* p);                                    // 0x80258904
@@ -471,8 +471,8 @@ s32 Music_StartByName(const char* name, s32 flag) {
         char buf[0x80];
         strncpy(buf, name, 0x7b);
         buf[0x7b] = 0;
-        if (fn_801FD2D4(gAudio, buf, 0) == 0) {
-            fn_801FD420(gAudio, 0, 0x40);
+        if (Music_LoadDsp(gAudio, buf, 0) == 0) {
+            Music_StartDspVoice(gAudio, 0, 0x40);
             GameLog(1, 2, lbl_803875D0 + 0x20, name);
             UIEvent_SendToAllScreens(kMusicLoadedEvent);
             lbl_805FBBB3 = 1;
@@ -487,7 +487,7 @@ s32 Music_StartByName(const char* name, s32 flag) {
     strncpy(buf, name, 0x79);
     buf[0x79] = 0;
     strcat(buf, "_L");
-    if (fn_801FD2D4(gAudio, buf, 0) != 0) {
+    if (Music_LoadDsp(gAudio, buf, 0) != 0) {
         GameLog(4, 2, lbl_803875D0 + 0x38, buf);
         return 0;
     }
@@ -495,9 +495,9 @@ s32 Music_StartByName(const char* name, s32 flag) {
     strncpy(buf, name, 0x79);
     buf[0x79] = 0;
     strcat(buf, "_R");
-    if (fn_801FD2D4(gAudio, buf, 1) == 0) {
-        fn_801FD420(gAudio, 0, 0);
-        fn_801FD420(gAudio, 1, 0x7f);
+    if (Music_LoadDsp(gAudio, buf, 1) == 0) {
+        Music_StartDspVoice(gAudio, 0, 0);
+        Music_StartDspVoice(gAudio, 1, 0x7f);
         UIEvent_SendToAllScreens(kMusicLoadedEvent);
         lbl_805FBBB3 = 1;
         lbl_805F9970 = -1.0f;

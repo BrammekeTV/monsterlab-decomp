@@ -232,7 +232,7 @@ void VideoGX_Release(void) {
 // 0x8015E654
 // Queues one render request: under the render semaphore, writes (1, a7, a4) into the next record
 // of the 0x40-entry ring at sRendThread+0x2318, then signals.
-void fn_8015E654(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7) {
+void RendQueue_PushType1(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7) {
     (void)r3; (void)r5; (void)r6;
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     s32 idx = lbl_805FB560;

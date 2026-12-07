@@ -35,7 +35,7 @@ extern "C" {
 // Computes the half-extent vector at +0x188 (a perpendicular to the direction towards the player
 // or towards +0x1A0 / +0x1AC, scaled by half of the value at +0xEC of the object at +0x228), then
 // feeds the two points pos +/- vector to the colliders at +0x234 and +0x238.
-void fn_8006697C(u8* p) {
+void Projectile_ComputeHalfExtent(u8* p) {
     f32 n[3];
     f32 a[3];
     f32 hi[3];

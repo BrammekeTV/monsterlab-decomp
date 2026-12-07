@@ -54,11 +54,11 @@ void fn_800CA91C(u8* p, f32 v);                                                 
 void fn_800CA924(u8* p, f32 v);                                                             // 0x800CA924
 void fn_800CA92C(u8* p, f32 v);                                                             // 0x800CA92C
 s32 fn_800CA934(s32 v);                                                                     // 0x800CA934 (abs)
-void fn_800CA938(u8* out, u8* a, u8* b);                                                    // 0x800CA938
+void StitchingVec_Add(u8* out, u8* a, u8* b);                                                    // 0x800CA938
 void fn_800CA98C(u8* a, u8* b);                                                              // 0x800CA98C
-void fn_800CA9B0(u8* out, u8* v, u8* div);                                                  // 0x800CA9B0
-f32 fn_800CAA00(u8* v);                                                                     // 0x800CAA00
-void fn_800CAA70(u8* out, u8* a, u8* b);                                                    // 0x800CAA70
+void StitchingVec_Div(u8* out, u8* v, u8* div);                                                  // 0x800CA9B0
+f32 StitchingVec_Length(u8* v);                                                                     // 0x800CAA00
+void StitchingVec_Sub(u8* out, u8* a, u8* b);                                                    // 0x800CAA70
 void fn_800CAAC4(u8* p);                                                                    // 0x800CAAC4
 s32 Stitching_PathRing_PushFront(u8* ring, u8* item);                                                        // 0x800CAAE0
 void Stitching_Aim_Shutdown(u8* p);                                                                    // 0x800CCA88
@@ -68,7 +68,7 @@ void* Stitching_FindCamera(void);                                               
 void Stitching_SetupZone(u8* p);                                                                    // 0x800CF7E8
 void Stitching_Flicker_Update(u8* p, f32 x);                                                             // 0x800CFDCC
 u8* fn_800D01C0(void);                                                                      // 0x800D01C0
-u8* fn_8010C608(u8* path, s32 index);                                                       // 0x8010C608
+u8* Stitching_PathRing_GetPoint(u8* path, s32 index);                                                       // 0x8010C608
 s32 Mtx3ToAngles(f32* mat, f32* out);                                                        // 0x801449A4
 void fn_801458B0(f32* quat, f32* a, f32* b);                                                // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);                                  // 0x80146180
@@ -367,16 +367,16 @@ void Stitching_Tile_BuildPathNodes(u8* arg0, u8* arg1) {
     s32 src = pathCount - baseM1;
     for (; k < baseM1; k++) {
         lastIdx = src;
-        Vec3Copy((Vec3*)dst, (Vec3*)fn_8010C608(arg1, src));
+        Vec3Copy((Vec3*)dst, (Vec3*)Stitching_PathRing_GetPoint(arg1, src));
         src++;
         dst += 0xC;
     }
     Vec3* tail = (Vec3*)((u8*)tmp + k * 0xC);
-    Vec3Copy(tail, (Vec3*)(fn_8010C608(arg1, lastIdx) + 0xC));
+    Vec3Copy(tail, (Vec3*)(Stitching_PathRing_GetPoint(arg1, lastIdx) + 0xC));
     Vec3SetY(tail, lbl_805FE4B8);
-    ScalarSet(&scaleSp, *(f32*)(fn_8010C608(arg1, lastIdx) + 0x18));
+    ScalarSet(&scaleSp, *(f32*)(Stitching_PathRing_GetPoint(arg1, lastIdx) + 0x18));
     Vec3ScaleBy(tail, &scaleSp);
-    Vec3AddTo(tail, (Vec3*)fn_8010C608(arg1, lastIdx));
+    Vec3AddTo(tail, (Vec3*)Stitching_PathRing_GetPoint(arg1, lastIdx));
     Vec3SetY(tail, lbl_805FE4B8);
 
     s32 kept = 0;
@@ -427,12 +427,12 @@ void Stitching_Tile_BuildPathNodes(u8* arg0, u8* arg1) {
             if (kept + moved >= total) break;
             if (tries >= total) break;
             if (pass <= 0 || *(s32*)(from[0] + 0xC) == 3 || *(s32*)(from[1] + 0xC) == 3) {
-                fn_800CA938(delta, from[0], from[1]);
+                StitchingVec_Add(delta, from[0], from[1]);
                 ScalarSet(&divSp, lbl_805FE4F8);
-                fn_800CA9B0(halved, delta, (u8*)&divSp);
+                StitchingVec_Div(halved, delta, (u8*)&divSp);
                 fn_800CA98C(delta, halved);
-                fn_800CAA70(seg, from[0], delta);
-                if (!(fn_800CAA00(seg) < minLen) && !(fn_800C9FB8(delta) > maxLen) &&
+                StitchingVec_Sub(seg, from[0], delta);
+                if (!(StitchingVec_Length(seg) < minLen) && !(fn_800C9FB8(delta) > maxLen) &&
                     !(fn_800CA288(delta) > maxLen)) {
                     fn_800CA98C(to[0], delta);
                     from++;

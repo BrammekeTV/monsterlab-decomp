@@ -61,7 +61,7 @@ void  fn_801C42A8(u8* obj);                                         // 0x801C42A
 void  fn_801C9000(u8* a, u8* b, f32 t);                             // 0x801C9000
 void   fn_801C911C(u8* a, u8* b, f32 t);                             // 0x801C911C
 void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);          // 0x801C9DF0
-void  fn_801BD278(u8* bolt, f32* a, f32* b);                        // 0x801BD278
+void  LightningBolt_Setup(u8* bolt, f32* a, f32* b);                        // 0x801BD278
 u8*   fn_801CBD28(u8* e);                                           // 0x801CBD28
 s32   fn_801CBD38(u8* obj);                                         // 0x801CBD38
 u8*   fn_801CC8E0(u8* node);                                        // 0x801CC8E0 (identity leaf)
@@ -346,7 +346,7 @@ u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u
                         child = fn_801EB94C(*(void**)(proto + 0x68));
                         if (child != NULL) {
                             LightningBolt_Construct(child, proto, from, to, depth + 1, NULL);
-                            fn_801BD278(child, from, to);
+                            LightningBolt_Setup(child, from, to);
                         }
                     }
                 }

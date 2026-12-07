@@ -43,7 +43,7 @@ void operator_delete(void* p);                                   // 0x801D426C
 s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
 void fn_8033B09C(void);                                          // 0x8033B09C
 void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            // 0x800A3188
-void fn_800A5828(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
+void CastleSaw_PropMap_CopySubtree(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 s32 fn_800AEF38(u8* t);                                          // 0x800AEF38
 s32 fn_800AEF98(u8* t, s32 a, u32 hash);                         // 0x800AEF98
 s32 GrowJuiceTentacle_AddVisibleComponent(u8* t, s32 a, s32 b, u32 hash);                  // 0x800AEF48

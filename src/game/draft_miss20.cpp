@@ -12,8 +12,8 @@ extern "C" {
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 
-void fn_8012F818(u8* p);                                     // 0x8012F818
-void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
+void RenderObject_TeardownByType(u8* p);                                     // 0x8012F818
+void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
 
 void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
 void  fn_8013A654(s32 a);                                            // 0x8013A654 (callback)
@@ -68,7 +68,7 @@ extern "C" {
 // 0x8010C8C8
 // Script callback (type 0x7): re-fixes the entity's parts (kind 0, slot from +0x1C). Returns true.
 u32 FixUpEntityCallback(u32 a0, u32 a1) {
-    fn_8012F8B8((u8*)a0, 0, *(s32*)((u8*)a1 + 0x1C));
+    Entity_ConstructByType((u8*)a0, 0, *(s32*)((u8*)a1 + 0x1C));
     return 1;
 }
 
@@ -77,7 +77,7 @@ u32 FixUpEntityCallback(u32 a0, u32 a1) {
 u32 FixUpPooledEntityCallback(u32 a0, u32 a1) {
     u8* ent = *(u8**)a0;
     if (ent != NULL) {
-        fn_8012F8B8(ent, 1, 0);
+        Entity_ConstructByType(ent, 1, 0);
     }
     return 1;
 }
@@ -85,7 +85,7 @@ u32 FixUpPooledEntityCallback(u32 a0, u32 a1) {
 // 0x8010C758
 // Script callback (type 0x7): re-fixes the render object stored in the slot. Returns true.
 u32 FixUpRenderObjectCallback(u32 a0, u32 a1) {
-    fn_8012F818(*(u8**)a0);
+    RenderObject_TeardownByType(*(u8**)a0);
     return 1;
 }
 

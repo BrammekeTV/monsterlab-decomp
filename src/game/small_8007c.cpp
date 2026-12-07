@@ -34,7 +34,7 @@ void  WeldingGun_BlendToOutroPos(u8* p, u8* pos, f32 t);                        
 void  fn_8007BED8(u8* p);                                               // 0x8007BED8
 void  WeldingGun_Reset(u8* p);                                               // 0x8007C0CC
 void  fn_8007A440(u8* p);                                               // 0x8007A440
-u8*   fn_8007A3B4(u8* p, s32 del);                                      // 0x8007A3B4
+u8*   WeldingGun_DeletingDtor(u8* p, s32 del);                                      // 0x8007A3B4
 }
 
 extern "C++" void* gEventMgr;                 // 0x805FB6C8
@@ -185,7 +185,7 @@ void fn_8007A34C(void) {
 
 // 0x8007A3B4
 // Frees the object when it is non-null and del > 0; returns the pointer.
-u8* fn_8007A3B4(u8* p, s32 del) {
+u8* WeldingGun_DeletingDtor(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }
@@ -209,7 +209,7 @@ void fn_8007A440(u8* p) {
 u8* WeldingGun_Delete(u8* p, s32 del) {
     if (p) {
         SpikeRecognizer_Delete(p + 0x2a0, -1);
-        fn_8007A3B4(p + 0x264, -1);
+        WeldingGun_DeletingDtor(p + 0x264, -1);
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
@@ -261,7 +261,7 @@ void WeldingGun_Reset(u8* p) {
 
 // 0x8007C4CC
 // Frees the object when it is non-null and del > 0; returns the pointer.
-u8* fn_8007C4CC(u8* p, s32 del) {
+u8* Welding_DeletingDtor(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }

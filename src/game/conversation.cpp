@@ -39,7 +39,7 @@ typedef s32 (*UIFlagFn)(void*, s32);                        // UI element (+0x13
 extern "C" {
 void   ExplorationPromptClear(BOOL animate);                              // 0x80016EA0
 
-void   fn_80126808(void);                                                 // 0x80126808
+void   EventTargetList_FireNext(void);                                                 // 0x80126808
 }
 
 extern s32 lbl_805FB0D8;
@@ -65,7 +65,7 @@ void ConversationHideHUDInfo(void) {
         return;
     }
     if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-        fn_80126808();
+        EventTargetList_FireNext();
         u8* set = *(u8**)((u8*)gScreenSets + 0x88);
         if (set != NULL) {
             u8* w = (u8*)ScreenSetFindWidget(set, 0xE7667FBEu);

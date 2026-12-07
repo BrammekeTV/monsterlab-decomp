@@ -218,7 +218,7 @@ u8* fn_800C7974(u8* p) {
 
 // 0x800C82C0
 // Deleting wrapper: frees p if p is non-null and del > 0 (no base dtor call).
-u8* fn_800C82C0(u8* p, s32 del) {
+u8* Stitching_Objects_DeletingDtor(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }

@@ -190,7 +190,7 @@ void SpikeRecognizer_Recognize(u8* p, f32 dt) {
 
 // 0x801FD2D4
 // Loads "<name>.dsp" into an aligned buffer for DSP slot 'flag' (0/1). Returns 0 on success, -1 on failure.
-s32 fn_801FD2D4(u8* audio, const char* name, s32 flag) {
+s32 Music_LoadDsp(u8* audio, const char* name, s32 flag) {
     char buf[0x80];
     if (lbl_805F98C0 != 0) return MusicLoadAsync(audio, name, flag);
     s32 room = 0x7F - (s32)strlen(lbl_805F98E4);
@@ -217,7 +217,7 @@ s32 fn_801FD2D4(u8* audio, const char* name, s32 flag) {
 // Starts DSP voice 'idx': acquires an AX voice, sets up its parameter blocks (volume from the
 // level at lbl_805F98C4 in dB, 'pan' byte at +0x58) and marks the audio slot as playing.
 // Returns 1 on success. (The original leaves a stale value in r3 on the early-out paths; 0 here.)
-s32 fn_801FD420(u8* audio, s32 idx, s32 pan) {
+s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
     s32 saved = lbl_805FBAE0;
     lbl_805FBAE0 = 1;
     if (lbl_805F98C0 != 0 && *(s32*)(lbl_8051DAD0 + 0xB4) != 0) {

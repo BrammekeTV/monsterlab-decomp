@@ -58,7 +58,7 @@ extern "C++" s32   gScreenHeight;   // viewport height
 extern "C" {
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 
-void  fn_801455E0(f32* out, u8* quat);                        // 0x801455E0
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                        // 0x801455E0
 
 void  QuatGetForward(Vec3* out, const Quat* q);               // 0x801454CC
 
@@ -624,7 +624,7 @@ s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out) {
         Vec3 axisA;
         Vec3 axisB;
         f32 tmp[3];
-        fn_801455E0(tmp, (u8*)&q);
+        Quat_GetMatrixAxis(tmp, (u8*)&q);
         axisA.x = tmp[0];
         axisA.y = tmp[1];
         axisA.z = tmp[2];

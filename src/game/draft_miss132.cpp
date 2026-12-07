@@ -24,7 +24,7 @@ void  Welding_LayoutPlates(u8* p);                                             /
 void  Brazier_Init(u8* self);                                          // 0x80086F84
 void  Welding_FindGun(u8* obj);                                           // 0x8007B20C
 void  fn_8007C4AC(u8* p);                                             // 0x8007C4AC
-u8*   fn_8007C4CC(u8* p, s32 del);                                    // 0x8007C4CC
+u8*   Welding_DeletingDtor(u8* p, s32 del);                                    // 0x8007C4CC
 u8*   WeldingMeter_Construct(u8* self);                                          // 0x8007CED8
 void  BrainToss_Init(u8* self);                                          // 0x8007D860
 void  BrainToss_FindZoneObjects(u8* self, f32 a);                                   // 0x8007DDEC
@@ -152,7 +152,7 @@ u8* fn_80077D1C(u8* arg0) {
     fn_8007C4AC(arg0 + 0x1D0);
     fn_8007C4AC(arg0 + 0x210);
     *(s32*)(arg0 + 0x250) = 0;
-    fn_8032F1E8(arg0 + 0x258, (void (*)(void))fn_8007C4AC, (void (*)(void))fn_8007C4CC, 0x40, 0x14);
+    fn_8032F1E8(arg0 + 0x258, (void (*)(void))fn_8007C4AC, (void (*)(void))Welding_DeletingDtor, 0x40, 0x14);
     *(s32*)(arg0 + 0x758) = 0;
     *(void**)(arg0 + 0x75C) = NULL;
     *(void**)(arg0 + 0x760) = NULL;

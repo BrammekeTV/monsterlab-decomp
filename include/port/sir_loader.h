@@ -370,7 +370,7 @@ enum {
 
 // ---------------------------------------------------------------------------------------------
 // Effect definitions (header slots 0x82C-0x840) and object pools (slots 0x10, 0x418).
-// fn_80007D68 gives the two definition tables to the managers lbl_8047C790 (0x70-byte entries)
+// GameSession_Start gives the two definition tables to the managers lbl_8047C790 (0x70-byte entries)
 // and lbl_8047C7AC (0x80-byte entries). The schemas in sir_loader.cpp name the reader of each
 // field. An entry's pool pointers name memory the game initialises itself (fn_801EB908).
 // A pool is the object NodePool_Construct builds: {items per block, item size, alignment, in use, free
@@ -418,7 +418,7 @@ SirError LevelHeaderConvert(SirReloc* r, u8* hdr, u32 size);
 #define POOL_TABLE_ENTRY     0x2C
 
 // A pool table entry names the script function the level start runs over the pool's items
-// (fn_801DB1AC), by its index in gScriptFuncs. That function says what an item is. The indices
+// (TemplateTable_Teardown), by its index in gScriptFuncs. That function says what an item is. The indices
 // are those of the retail build's registration order (the six are registered in a row); the
 // port checks them against the live table before it converts a zone.
 enum {

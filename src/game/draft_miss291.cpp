@@ -13,8 +13,8 @@ void  fn_801B42B4(void*);                                          // 0x801B42B4
 void  fn_801B420C(void*);                                          // 0x801B420C
 f32   TimerReset(u8* timer);                                       // 0x80142744
 s32   LoadingScreenTick(int, f32);                                 // 0x8000E254
-s32   fn_80007D68(void* p);                                        // 0x80007D68
-void  fn_80008298(void* p);                                        // 0x80008298
+s32   GameSession_Start(void* p);                                        // 0x80007D68
+void  GameSession_Shutdown(void* p);                                        // 0x80008298
 void  fn_80122B9C(u8* p, s32 v);                                   // 0x80122B9C
 void* ScreenSetsCurrent(void* sets);                               // 0x8018D1E4
 void* ScreenSetGetStrings(void* set);                              // 0x80198E20
@@ -208,7 +208,7 @@ void Game_UpdateMode(void) {
             TimerReset(gLoadingTimer);
             gLoadingActive = 1;
             if (LoadingScreenTick(0, lbl_805FC698) == 0) {
-                fn_80007D68(gScriptCtx);
+                GameSession_Start(gScriptCtx);
                 fn_80122B9C(gScriptCtx + 0x20, lbl_805FAEB8);
                 st = &sModeTable[gGameMode];
                 st->unkC &= ~2;
@@ -289,7 +289,7 @@ void Game_UpdateMode(void) {
             break;
         case 9:
             RendClear(7, 0, 0, lbl_805FC698);
-            fn_80008298(gScriptCtx);
+            GameSession_Shutdown(gScriptCtx);
             sModeTable[gGameMode].sub = 0;
             break;
         }

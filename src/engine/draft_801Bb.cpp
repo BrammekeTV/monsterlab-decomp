@@ -254,7 +254,7 @@ void fn_801B154C(u8* arg0, u32 arg1, ShapeFn arg2, u8* arg3) {
 
 // 0x801B1668
 // Frees every group of the container: its member buffers, the member table, then the group itself.
-void fn_801B1668(u8* arg0) {
+void EntityGroups_Free(u8* arg0) {
     u32 i, j;
     u8* grp;
     u8* p;
