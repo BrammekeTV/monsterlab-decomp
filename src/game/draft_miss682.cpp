@@ -20,7 +20,6 @@ extern f32 lbl_805FDF1C;
 extern f32 lbl_805FDF28;
 
 extern f32 lbl_805FE390;
-extern f32 lbl_805FE3B0;
 
 extern u8 lbl_80383A88[];
 
@@ -136,43 +135,6 @@ u8 fn_800C2EE4(u8* arg0, u8* arg1) {
     }
     (*(FnF32*)(*(u8**)arg1 + 0xC4))(arg1, lbl_805FE390);
     return *(u8*)(arg1 + 0x26D);
-}
-
-// 0x800C4B70
-// Returns the length of the segment from the object's 0x268 point to the 0x264 point (or to
-// the origin when 0x264 is negative), scaled by 0x2B0 when the 0x2AC value is non-negative.
-f32 LineTrackPiece_GetLength(u8* arg0) {
-    f32 pos = *(f32*)(arg0 + 0x2AC);
-
-    if (pos < lbl_805FE3B0) {
-        f32 base[3];
-        s32 k = *(s32*)(arg0 + 0x264);
-        u8* t;
-        f32 dx;
-        f32 dy;
-        f32 dz;
-        f32 total;
-
-        base[0] = lbl_805FE3B0;
-        base[1] = lbl_805FE3B0;
-        base[2] = lbl_805FE3B0;
-        if (k >= 0) {
-            u8* e = *(u8**)(arg0 + 0x98) + k * 0xC8;
-            base[0] = *(f32*)(e + 0x2C);
-            base[1] = *(f32*)(e + 0x30);
-            base[2] = *(f32*)(e + 0x34);
-        }
-        t = *(u8**)(arg0 + 0x98) + *(s32*)(arg0 + 0x268) * 0xC8;
-        dx = *(f32*)(t + 0x2C) - base[0];
-        dy = *(f32*)(t + 0x30) - base[1];
-        dz = *(f32*)(t + 0x34) - base[2];
-        total = (dz * dz) + ((dx * dx) + (dy * dy));
-        if (!(total <= lbl_805FE3B0)) {
-            return sqrtf(total);
-        }
-        return lbl_805FE3B0;
-    }
-    return pos * *(f32*)(arg0 + 0x2B0);
 }
 
 // 0x800CBFC8

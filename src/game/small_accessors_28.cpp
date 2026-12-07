@@ -7,8 +7,6 @@
 
 extern u8* lbl_805FB010;
 
-extern u8 lbl_805FB128[];
-
 extern s32 lbl_805FB438;
 extern u8 lbl_805FB650[];
 extern u8* lbl_805FB800;
@@ -315,11 +313,6 @@ extern "C" u8* Session_8003E39C(void) {
     return *(u8**)&lbl_805FB010;
 }
 
-// 0x80070448
-extern "C" s32 ExperimentMgr_GetDifficulty(void) {
-    return *(s32*)lbl_805FB128;
-}
-
 // 0x80140CE0
 extern "C" s32 fn_80140CE0(void) {
     return lbl_805FB438;
@@ -338,11 +331,6 @@ extern "C" u8* Session_801D66B4(void) {
 // 0x801F38F0
 extern "C" s32 fn_801F38F0(void) {
     return lbl_805FB9EC;
-}
-
-// 0x80070450
-extern "C" void ExperimentMgr_SetNextDifficulty(s32 a3) {
-    *(s32*)lbl_805FB128 = a3;
 }
 
 // 0x8018C8EC

@@ -2,16 +2,12 @@
 
 // Data symbols. gWorldState holds a pointer to the world block (deref with *(u8**)gWorldState).
 extern "C++" s32 gZoneResourceSize;
-extern "C++" u8 lbl_8035A760[];
-extern u8 gWorldState[];
 
-extern u8 lbl_8047C640[];
+extern u8 gWorldState[];
 
 extern u8 lbl_80383B60[];
 extern u8 lbl_803C4298[];
 extern u8 lbl_805FB1A1;
-extern f32 lbl_805FD5D8;
-extern f32 lbl_805FD5DC;
 
 extern f32 lbl_805FE348;
 extern f32 lbl_805FE34C;
@@ -21,9 +17,6 @@ extern f32 lbl_805FEA54;
 void fn_800C0B54(u8* p);
 
 extern "C" {
-
-u8* Instructions_Construct(u8* p, void* a);
-f32 fn_801D8AD4(u8* p);
 
 // 0x8032F1E8
 void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
@@ -40,21 +33,6 @@ void fn_8018C4D8(u8* p);
 void* EventPost(s32 id, void* sender);
 void BufferFree(void* p);
 void operator_delete(void* p);
-
-// 0x8006FA74
-// Base init for a world-object block: runs the base ctor, sets the type from arg1 and float defaults.
-u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
-    Instructions_Construct(arg0, (void*)1);
-    *(void**)(arg0 + 0x4) = lbl_8035A760;
-    *(s32*)(arg0 + 0x68) = arg1;
-    *(f32*)(arg0 + 0x6C) = lbl_805FD5D8;
-    *(f32*)(arg0 + 0x70) = fn_801D8AD4(lbl_8047C640);
-    *(f32*)(arg0 + 0x7C) = lbl_805FD5DC;
-    *(f32*)(arg0 + 0x80) = lbl_805FD5DC;
-    *(f32*)(arg0 + 0x84) = lbl_805FD5DC;
-    *(f32*)(arg0 + 0x88) = lbl_805FD5D8;
-    return arg0;
-}
 
 // 0x8006FC04
 // Clears bit 0 of the flags word (+0x30) on every entry of every zone's entry table.

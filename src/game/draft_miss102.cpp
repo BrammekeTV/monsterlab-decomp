@@ -14,8 +14,6 @@ extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (
 
 extern "C++" u8* fn_801330E4(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
 
-typedef void (*VFn_ps)(void*, s32);
-
 extern "C" {
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
@@ -23,18 +21,6 @@ struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 void ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
 
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
-
-void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
-void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
-
-void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
-void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-s32 UIElement_AttachAnimPlayer(void* el, void* aux, s32 n);                    // 0x8019BBA4
-void* fn_80209814(void* v);                                     // 0x80209814
-void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
-s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);     // 0x80209E70
-void GameFlowSignal(s32 id, s32 a, s32 b);                      // 0x8000C7F4
 s32 fn_8015BA30(void* p);                                       // 0x8015BA30
 void fn_8014DE68(void);                                         // 0x8014DE68
 void fn_801567CC(f32 a, f32 b, f32 c, f32 d);                   // 0x801567CC
@@ -70,11 +56,6 @@ void fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
 void fn_801F5B30(u8* slot);                                     // 0x801F5B30
 }
 
-struct StringTable;
-extern "C++" StringTable* gStringTable;                         // 0x805FB910
-extern "C++" void* gScreenSets;                                 // 0x805FB654
-extern void* lbl_805FBBAC;                                      // 0x805FBBAC (voice SFX handle)
-extern const char lbl_805F8200[];                               // 0x805F8200 (empty string)
 extern u8 sRendDLs[];                                           // 0x80401108 (display-list records, 0x94 bytes each)
 extern s32 gViewportIndex;                                      // 0x805FB4BC
 extern s32 gFrameBudget;                                        // 0x805FB4C8
@@ -116,56 +97,6 @@ extern u8 gIdPool[];                                            // 0x8048A8F0
 extern "C++" s32 gZoneResourceSize;                             // 0x805FB94C
 
 extern "C" {
-
-// Shows string table entry strIdx on the hint element, speaks the voice line and plays sfx.
-static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
-    u8* strs = *(u8**)gStringTable;
-    const char* text = lbl_805F8200;
-    if (strs != NULL && *(u32*)((u8*)gStringTable + 0xC) > strIdx) text = *(const char**)(strs + strIdx * 4);
-    UISetText(el, text, 0);
-    UIElement_AttachAnimPlayer(el, aux, 0xA);
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    PlaySound(sndHash, 0, 0, 0, 0, 0);
-}
-
-// 0x800704AC
-// Hint-text sequencer: advances the timer at +0x6C by dt and, as it crosses 0/1/2/3/4,
-// shows the matching hint line (strings 0x583/0x582/0x581/0x584), then signals game flow.
-void ExperimentBase_UpdateHints(u8* arg0, f32 dt) {
-    f32 t = *(f32*)(arg0 + 0x6C);
-    f32 tn = t + dt;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    u8* el = NULL;
-    void* aux = NULL;
-    if (set != NULL) {
-        void* w = ScreenSetFindWidget(set, 0xC62FBC4Eu);
-        if (w != NULL) {
-            el = (u8*)UIWidgetFindChild(w, 0xD07D25AEu);
-            aux = UIAnim_FindByName(set, 0x89F1B913u);
-        }
-    }
-    f32 cur = *(f32*)(arg0 + 0x6C);
-    if (0.0f == cur) {
-        if (el != NULL) {
-            (*(VFn_ps*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
-            HintShowText(el, aux, 0x583, 0xB3BFC7C1u);
-        }
-    } else if (cur <= 1.0f && tn >= 1.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x582, 0xB3BFC7C1u);
-    } else if (*(f32*)(arg0 + 0x6C) <= 2.0f && tn >= 2.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x581, 0xB3BFC7C1u);
-    } else if (*(f32*)(arg0 + 0x6C) <= 3.0f && tn >= 3.0f) {
-        if (el != NULL) HintShowText(el, aux, 0x584, 0x8EF2260Cu);
-    } else if (*(f32*)(arg0 + 0x6C) <= 4.0f && tn >= 4.0f) {
-        if (el != NULL) (*(VFn_ps*)(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        GameFlowSignal(0xF15918A6u, 0, 0);
-    }
-    *(f32*)(arg0 + 0x6C) = tn;
-}
 
 // 0x80170044
 // Pops the camera stack, sets the projection and builds the inverse view matrix from the

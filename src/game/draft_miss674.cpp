@@ -8,12 +8,10 @@
 #include "types.h"
 #include "engine/math.h"
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 typedef void (*VFn0)(u8* self);
-typedef f32 (*VFnF)(u8* self);
+
 typedef void (*VFn1)(u8* self, u8* a);
-typedef void (*VFnInt)(u8* self, s32 a);
+
 typedef void (*VFnF1)(u8* self, f32 a);
 typedef void (*VFn2)(u8* self, u8* a, u8* b);
 typedef void (*VFnOut)(f32* out, u8* self);
@@ -28,8 +26,7 @@ void MemFreeSmall(void* p);                                                     
 u32 RandomU32(void);                                                                        // 0x80143460
 s32 RaySceneTest(void* ray);                                                                // 0x80070458
 void ScalarSet(f32* out, f32 v);                                                            // 0x80053250
-void ScopedLockCtor(ScopedLock* l);                                                         // 0x801F5384
-void ScopedLockDtor(ScopedLock* l, s32 flags);                                              // 0x801F53B0
+
 void Vec3AddTo(Vec3* v, const Vec3* d);                                                     // 0x800544FC
 void Vec3Copy(Vec3* out, const Vec3* v);                                                    // 0x80052640
 f32 Vec3GetY(const Vec3* v);
@@ -93,7 +90,7 @@ extern f32 lbl_805FDF18;    // 0x805FDF18
 extern f32 lbl_805FE308;    // 0x805FE308
 extern f32 lbl_805FE320;    // 0x805FE320
 extern f32 lbl_805FE328;    // 0x805FE328
-extern f32 lbl_805FE390;    // 0x805FE390
+
 extern f32 lbl_805FE4B8;    // 0x805FE4B8
 extern f32 lbl_805FE4F0;    // 0x805FE4F0
 extern f32 lbl_805FE4F4;    // 0x805FE4F4
@@ -342,90 +339,6 @@ void MysticBrewProjectile_UpdateMove(u8* p, u8* a, u8* out, f32 dt) {
         MarkMoved(*(u8**)(p + 0x4));
     }
     fn_801B6F34(p);
-}
-
-// 0x800C2C80
-// Pops the next queued object from the ring buffer (head +0x6C, tail +0x70, capacity +0x74, slots
-// at +0x78), makes it current, then ages the active list (count +0x5C, slots +0xC): objects whose
-// timer (+0x264) drops below zero are released, and the survivors are compacted to the front.
-void TrackRing_PopNext(u8* p) {
-    s32 head = *(s32*)(p + 0x6C);
-    s32 empty = 1;
-    u8* item;
-    s32 i;
-
-    if (head >= 0 && *(s32*)(p + 0x70) >= 0) empty = 0;
-    if (empty == 0) {
-        s32 tail = *(s32*)(p + 0x70);
-        s32 idx = tail;
-        s32 valid;
-        s32 cap;
-        if (tail < 0 || !(tail < (cap = *(s32*)(p + 0x74)))) {
-            valid = 0;
-        } else {
-            s32 hi = tail;
-            if (tail < head) {
-                if (tail <= tail) idx = tail + cap;
-                hi = tail + cap;
-            }
-            valid = 0;
-            if (!(head > idx) && !(idx > hi)) valid = 1;
-        }
-        u8** slot = NULL;
-        if (valid != 0) slot = (u8**)(*(u8**)(p + 0x78) + tail * 4);
-        *(u8***)(p + 0x7C) = slot;
-        if (slot != NULL) {
-            item = *slot;
-            *slot = NULL;
-            s32 t = *(s32*)(p + 0x70);
-            if (t == *(s32*)(p + 0x6C)) {
-                *(s32*)(p + 0x70) = -1;
-                *(s32*)(p + 0x6C) = -1;
-            } else {
-                s32 n = t - 1;
-                if (n < 0) n = *(s32*)(p + 0x74) - 1;
-                *(s32*)(p + 0x70) = n;
-            }
-        } else {
-            item = NULL;
-        }
-    } else {
-        item = NULL;
-    }
-
-    if (item != NULL) {
-        (*(VFn0*)(*(u8**)item + 0xCC))(item);
-        *(u8**)p = item;
-        (*(VFn1*)(*(u8**)(p + 0xD4) + 0x38))(p, item);
-        f32 age = (*(VFnF*)(*(u8**)item + 0xD0))(item);
-        s32 released = 0;
-        for (i = 0; i < *(s32*)(p + 0x5C); i++) {
-            u8* obj = *(u8**)(p + 0xC + i * 4);
-            f32 t = *(f32*)(obj + 0x264) - age;
-            *(f32*)(obj + 0x264) = t;
-            if (t < lbl_805FE390) {
-                obj = *(u8**)(p + 0xC + i * 4);
-                (*(VFn0*)(*(u8**)obj + 0xC0))(obj);
-                u8* o2 = *(u8**)(p + 0xC + i * 4);
-                ScopedLock lock;
-                ScopedLockCtor(&lock);
-                (*(VFnInt*)(*(u8**)o2 + 0x18))(o2, 0);
-                ScopedLockDtor(&lock, -1);
-                released++;
-            }
-        }
-        if (released > 0) {
-            s32 count = *(s32*)(p + 0x5C);
-            *(s32*)(p + 0x5C) = count - released;
-            u8* dst = p;
-            u8* src = p + released * 4;
-            for (i = 0; i < *(s32*)(p + 0x5C); i++) {
-                *(s32*)(dst + 0xC) = *(s32*)(src + 0xC);
-                src += 4;
-                dst += 4;
-            }
-        }
-    }
 }
 
 }  // extern "C"
