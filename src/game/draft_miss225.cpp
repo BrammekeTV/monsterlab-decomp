@@ -66,7 +66,7 @@ extern u8   lbl_805FB50D;           // 0x805FB50D (GX shadow mask byte)
 extern s32  lbl_805FB514;           // 0x805FB514 (GX shadow word)
 extern void* lbl_805FB538[];        // 0x805FB538 (frame buffer pointers)
 extern s32  lbl_805FB598;           // 0x805FB598
-extern u8   lbl_805F921C;           // 0x805F921C
+extern s32  lbl_805F921C;           // 0x805F921C
 extern u8   lbl_805F9254[];         // 0x805F9254 (copy vertical filter)
 }
 

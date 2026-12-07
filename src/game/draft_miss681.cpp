@@ -40,7 +40,7 @@ extern const char lbl_805F8200[];
 extern const char lbl_80354800[];
 extern const char lbl_8035480C[];
 
-extern f32 lbl_805FCA48;
+extern f64 lbl_805FCA48;
 extern f32 lbl_805FCA58;
 
 // Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if that
