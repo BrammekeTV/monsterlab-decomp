@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "16:05",
+   "text": "75 more routines have proper names: frame effects, scene lights, image helpers and controller registers."
+  },
+  {
+   "date": "2026-12-07",
    "time": "15:56",
    "text": "54 routines of the Wii's Bluetooth stack (how the Wii Remote connects) now have proper names, taken from their own log messages."
   },
