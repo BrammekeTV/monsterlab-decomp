@@ -31,6 +31,8 @@
 extern "C" {
 u8*  fn_801F06FC(void);                                            // 0x801F06FC: the world's parameter block; **(+8) is the level header
 u32  StringHash(const char* s);                                    // 0x80347E68 table: CRC-32 of the upper-cased name
+s32  RoundGetAttacker(void* round);                                // 0x80214F48
+extern u8* gBattle;                                                 // 0x805FBBB8
 }
 
 namespace {
@@ -45,13 +47,37 @@ struct Light {                      // a block of kind 2, as it stands in the fi
     f32 scroll[2];                  // turns of the picture per second
     f32 gain;
 };
+struct FxGroup {                    // a group of an attack's effect (block of kind 3, tools/mods/blackhole/build_mod.py)
+    u32 mode;                       // 0 solid, 1 light (added to the frame)
+    u32 flags;                      // 1 billboard, 2 impact (shown from timeline[3])
+    f32 scroll[2], centre[3];
+    u32 firstStrip, strips;
+};
+struct FxHead {
+    u32 vertexBytes, strips, groups, textureBytes;
+    f32 timeline[6];                // frames at 60/s: wind-up end, grow from, grow to, impact from, fire end, recover end
+    f32 headScroll[2];              // the head lights' scroll at the end of the wind-up
+    f32 origin[3];                  // the effect's start in the space of the head's matrix
+    f32 length;                     // how far its +z reaches (stretched to the opponent)
+};
+struct Fx {                         // an attack's effect
+    u32 slot;                       // the part's attack it belongs to (1 or 2)
+    FxHead h;
+    const FxGroup* group;
+    const u32* strip;               // {offset in `verts`, vertices}
+    const u8* verts;                // big-endian GX vertices: f32 xyz, u8 rgba, f32 st
+    u8* texture;                    // its picture, 32-byte aligned (C heap), named by a texture register through sFxTex
+    u8* raw;
+    s32 texSlot;
+};
 struct Pack {                       // one .part file (host memory: read again by every run)
     char key[32];
     char mod[64];
     u32  templateHash, zone[2], zoneSize, defIdOff;
     std::vector<Block> blocks;
     std::vector<Light> lights;
-    u32  hash;                      // of "<key>_geoA": what the part list and the zone are asked for
+    std::vector<Fx> fx;
+    u32  hash;                     // of "<key>_geoA": what the part list and the zone are asked for
     u8*  backup[2];                 // the template's bytes under the blocks, per fighter zone
     u8*  file;                      // the .part file's bytes: the blocks point into them
     u32  fileSize, fileHash;        // to see whether a reload has anything new
@@ -88,6 +114,47 @@ u32 HashBytes(const u8* d, u32 n) {
     return h;
 }
 
+// Pictures of the effects, as texture registers name them: address FX_ALIAS + slot * FX_SLOT + offset (phys 0x0C000000
+// is not memory on the console). The pictures lie in the C heap, out of the savestates.
+#define FX_ALIAS 0x0C000000u
+#define FX_SLOT  0x00100000u
+#define MAX_FX_TEX 32
+u8* sFxTex[MAX_FX_TEX];
+
+void FreeFx(Pack& p) {
+    for (Fx& f : p.fx) {
+        if (f.texSlot >= 0) sFxTex[f.texSlot] = NULL;
+        free(f.raw);
+    }
+    p.fx.clear();
+}
+
+// A block of kind 3: checks it, and copies its picture to a place a texture register can name.
+BOOL ParseFx(const Block& b, Pack* p) {
+    Fx f = {};
+    f.slot = b.off;
+    f.texSlot = -1;
+    if (b.size < sizeof(FxHead) || (f.slot != 1 && f.slot != 2)) return FALSE;
+    memcpy(&f.h, b.data, sizeof(FxHead));
+    const u64 need = sizeof(FxHead) + (u64)f.h.groups * sizeof(FxGroup) + (u64)f.h.strips * 8 + f.h.vertexBytes + f.h.textureBytes;
+    if (need != b.size || f.h.textureBytes != 0xAAC0 || f.h.vertexBytes % 24 || !f.h.groups || !(f.h.length > 0)) return FALSE;
+    f.group = (const FxGroup*)(b.data + sizeof(FxHead));
+    f.strip = (const u32*)(f.group + f.h.groups);
+    f.verts = (const u8*)(f.strip + 2 * f.h.strips);
+    for (u32 i = 0; i < f.h.groups; i++)
+        if (f.group[i].mode > 1 || (u64)f.group[i].firstStrip + f.group[i].strips > f.h.strips) return FALSE;
+    for (u32 i = 0; i < f.h.strips; i++)
+        if (f.strip[2 * i + 1] < 3 || (u64)f.strip[2 * i] + f.strip[2 * i + 1] * 24ull > f.h.vertexBytes || f.strip[2 * i] % 24) return FALSE;
+    for (int i = 0; i < MAX_FX_TEX && f.texSlot < 0; i++) if (!sFxTex[i]) f.texSlot = i;
+    f.raw = (u8*)malloc(f.h.textureBytes + 32);
+    if (f.texSlot < 0 || !f.raw) { free(f.raw); return FALSE; }
+    f.texture = (u8*)(((uintptr_t)f.raw + 31) & ~(uintptr_t)31);
+    memcpy(f.texture, f.verts + f.h.vertexBytes, f.h.textureBytes);
+    sFxTex[f.texSlot] = f.texture;
+    p->fx.push_back(f);
+    return TRUE;
+}
+
 BOOL ParsePack(const char* mod, const char* path, Pack* out) {
     FILE* f = fopen(path, "rb");
     if (!f) return FALSE;
@@ -108,7 +175,11 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
             if (o + 12 > (u32)n) { ok = FALSE; break; }
             Block b = { Rd32(d + o), Rd32(d + o + 4), Rd32(d + o + 8), d + o + 12 };
             o += 12 + ((b.size + 3) & ~3u);
-            if (o > (u32)n || b.kind > 2) { ok = FALSE; break; }
+            if (o > (u32)n || b.kind > 3) { ok = FALSE; break; }
+            if (b.kind == 3) {
+                if (!ParseFx(b, &p)) { ok = FALSE; break; }
+                continue;
+            }
             if (b.kind == 2) {
                 Light l;
                 if (b.size != sizeof(l)) { ok = FALSE; break; }
@@ -124,7 +195,7 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
         }
         if (p.defIdOff + 4 > p.zoneSize) ok = FALSE;
     }
-    if (!ok) { fprintf(stderr, "[port] mods: %s: %s is not a part file this version reads; ignored\n", mod, path); free(d); return FALSE; }
+    if (!ok) { fprintf(stderr, "[port] mods: %s: %s is not a part file this version reads; ignored\n", mod, path); FreeFx(p); free(d); return FALSE; }
     char name[64];
     snprintf(name, sizeof(name), "%s_geoA", p.key);
     p.hash = StringHash(name);
@@ -136,7 +207,8 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
 }
 
 void LogPack(const Pack& p) {
-    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s))", p.mod, p.key, p.zone[0], p.zone[1], (u32)p.lights.size());
+    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s), %u attack effect(s))", p.mod, p.key,
+            p.zone[0], p.zone[1], (u32)p.lights.size(), (u32)p.fx.size());
 }
 
 BOOL LoadPack(const char* mod, const char* path) {
@@ -325,7 +397,12 @@ struct LightDraws {
 LightDraws* sLights;                // the draws waiting for the end of the scene
 u32 sLightCount, sLightSerial;
 
-void LightRegs(PortGx* r, const Light& l, u32 map) {
+// The scroll of each light of each pack and fighter zone, summed up frame by frame (NULL: from the frame count).
+#define MAX_LIGHTS 8
+f64 sPhase[MAX_PACKS][2][MAX_LIGHTS][2];
+BOOL sPhaseOn;
+
+void LightRegs(PortGx* r, const Light& l, u32 map, const f64* phase) {
     const u32 sampler = (map < 4 ? 0x80 : 0xA0) + (map & 3);
     r->bp[0x00] = (r->bp[0x00] & ~0x7FC7Fu) | 1 | (1 << 4);          // 1 texture coordinate, 1 colour, 1 stage, no culling, no indirect stage
     r->bp[0x28] = (r->bp[0x28] & ~0xFFFu) | map | (1 << 6);           // stage 0: this map, coordinate 0, colour channel 0
@@ -344,6 +421,7 @@ void LightRegs(PortGx* r, const Light& l, u32 map) {
     r->cp[0x30] = (r->cp[0x30] & ~(0x3Fu << 6)) | (60u << 6);
     const f32 t = (f32)PortFrameCount() / 60.0f;
     f32 su = l.scroll[0] * t, sv = l.scroll[1] * t;
+    if (phase) { su = (f32)phase[0]; sv = (f32)phase[1]; }           // an attack's wind-up changes the speed: kept summed up
     su -= floorf(su); sv -= floorf(sv);
     const f32 ident[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
     memcpy(&r->xfMem[60 * 4], ident, sizeof(ident));
@@ -376,7 +454,184 @@ void LightRegs(PortGx* r, const Light& l, u32 map) {
     r->xfMtxGen = (r->xfMtxGen ^ 0x80000000u) + sLightSerial; r->xfLightGen = (r->xfLightGen ^ 0x80000000u) + sLightSerial;
 }
 
+// ------------------------------------------------------------------ attack effects
+// A block of kind 3 is the effect of one of the part's attacks (the black hole's Singularity Beam). The game tells the
+// port each frame of an attack exchange which attack plays (AttackSequence_Update -> PortModPartsAttack); when it is
+// that attack of the mod's part, the effect runs on its own timeline (frames at 60/s from the start): the head's
+// draws of light scroll faster over the wind-up, the effect grows along +z, the impact shows, and it fades out.
+// It is drawn with the registers of the head's own draws of light (projection, viewport, the head's matrix, the
+// head's picture slot with the effect's picture in it), when the scene is complete. Effect space: the head's units,
+// origin at the effect's origin in the head's matrix space, x right, y up, z forward; z is turned at the opponent
+// and stretched to reach them, wherever the animation turns the head (the template has no animation of a beam).
+struct FxRun {
+    const void* seq;                // the exchange that started it
+    int pack, fx, side;             // whose effect, and which fighter wears the part
+    s32 start;                      // PortFrameCount() at its start
+    s32 lastTick;                   // the last frame an exchange told us its attack (a new one may reuse the address)
+    BOOL on;
+};
+FxRun sFx;
+struct FxCaptured {                 // the registers of the head's first draw of light in this scene
+    PortGx regs;
+    u32 map, matrix;
+    s32 foeParity;                  // the opponent's parts lie in the zones of shared_parts.sir of this parity
+    BOOL have;
+};
+FxCaptured* sFxCap;
+// Where the opponent is in view space: the box around the places of the matrices of their draws in this scene, per projection
+// (their shadows and silhouettes are drawn with other ones; only those with the head's own projection count).
+#define FX_PROJ 4
+struct FxFoe { u32 proj[2]; f32 lo[3], hi[3]; u32 n; } sFoe[FX_PROJ];
+
+f32 FxFrame(void) { return (f32)(PortFrameCount() - sFx.start); }
+
+f32 Clamp01(f32 v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+// The scroll of the head's lights at frame `f` of the effect: eased up to h.headScroll over the wind-up, held while
+// it fires, eased back over the recover.
+void FxHeadScroll(const FxHead& h, const Light& l, f32 f, f32 out[2]) {
+    f32 w = 0;
+    if (f < h.timeline[0]) { w = Clamp01(f / h.timeline[0]); w *= w; }
+    else if (f < h.timeline[4]) w = 1;
+    else if (f < h.timeline[5]) { const f32 u = Clamp01((f - h.timeline[4]) / (h.timeline[5] - h.timeline[4])); w = 1 - (1 - (1 - u) * (1 - u)); }
+    for (int i = 0; i < 2; i++) out[i] = l.scroll[i] + (h.headScroll[i] - l.scroll[i]) * w;
+}
+
+void FxCapture(const PortGx* g, int pi, int k, const Light& l, u32 map) {
+    if (!sFx.on || sFx.pack != pi || sFx.side != k || (sFxCap && sFxCap->have)) return;
+    if (!sFxCap) sFxCap = (FxCaptured*)calloc(1, sizeof(FxCaptured));
+    if (!sFxCap) return;
+    sFxCap->regs = *g;
+    sFxCap->map = map;
+    sFxCap->matrix = l.matrix & 63;
+    sFxCap->have = TRUE;
+}
+
+// Every draw while an effect runs: one of the opponent's (its display list lies in a zone of shared_parts.sir of the
+// other fighter: the zones of a part come in pairs, one per fighter, so their numbers' parity tells the fighters apart).
+// The place of the draw's position matrix is a point of their body; the middle of the box around a scene's is where to
+// aim (the middle of their body: an average would go to the legs, which have the most bones).
+void FxSample(const PortGx* g, const PortGxLayout* layout, const u8* data) {
+    if (!sFx.on || sFx.pack >= (int)sPacks.size()) return;
+    const s32 parity = (s32)(sPacks[sFx.pack].zone[sFx.side] & 1) ^ 1;
+    BOOL foe = FALSE;
+    for (const ZoneRead& z : sZoneReads)
+        if (z.at && (z.number & 1) == parity && data >= z.at && data < z.at + z.size) { foe = TRUE; break; }
+    if (!foe) return;
+    const u32 idx = (layout->attr[0].mode == 1 ? data[layout->attr[0].offset] : g->cp[0x30]) & 63;
+    const f32* m = &g->xfMem[idx * 4];
+    const u32 proj[2] = {g->xf[0x20], g->xf[0x22]};
+    for (int i = 0; i < FX_PROJ; i++) {
+        FxFoe& f = sFoe[i];
+        if (f.n && memcmp(f.proj, proj, sizeof(proj))) continue;
+        memcpy(f.proj, proj, sizeof(proj));
+        for (int k = 0; k < 3; k++) {
+            const f32 v = m[3 + 4 * k];
+            if (!f.n || v < f.lo[k]) f.lo[k] = v;
+            if (!f.n || v > f.hi[k]) f.hi[k] = v;
+        }
+        f.n++;
+        return;
+    }
+}
+
+// Where the opponent was drawn in this scene with projection `g`'s, in view space. FALSE: not drawn.
+BOOL FxFoePlace(const PortGx* g, f32 out[3]) {
+    const u32 proj[2] = {g->xf[0x20], g->xf[0x22]};
+    for (int i = 0; i < FX_PROJ; i++)
+        if (sFoe[i].n && !memcmp(sFoe[i].proj, proj, sizeof(proj))) {
+            for (int k = 0; k < 3; k++) out[k] = 0.5f * (sFoe[i].lo[k] + sFoe[i].hi[k]);
+            return TRUE;
+        }
+    return FALSE;
+}
+
+// The effect's matrix (effect space to view, rows of 4) for the head's matrix `m` (rows of 4), the target `t` (view
+// space) and how far it has grown: +z from the origin at the target, stretched to reach it; x stays level with the
+// screen. FALSE when it cannot be aimed.
+BOOL FxAim(const FxHead& h, const f32* m, const f32* t, f32 grow, f32 out[12]) {
+    f32 c[3], x[3], y[3], z[3];
+    const f32 up[3] = {0, 1, 0};
+    const f32 s = sqrtf(m[0] * m[0] + m[4] * m[4] + m[8] * m[8]);
+    if (!(s > 1e-6f)) return FALSE;
+    for (int i = 0; i < 3; i++) c[i] = m[i * 4] * h.origin[0] + m[i * 4 + 1] * h.origin[1] + m[i * 4 + 2] * h.origin[2] + m[i * 4 + 3];
+    for (int i = 0; i < 3; i++) z[i] = t[i] - c[i];
+    const f32 dist = sqrtf(z[0] * z[0] + z[1] * z[1] + z[2] * z[2]);
+    if (!(dist > 1e-4f)) return FALSE;
+    for (int i = 0; i < 3; i++) z[i] /= dist;
+    x[0] = up[1] * z[2] - up[2] * z[1]; x[1] = up[2] * z[0] - up[0] * z[2]; x[2] = up[0] * z[1] - up[1] * z[0];
+    f32 len = sqrtf(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+    if (len < 1e-4f) { x[0] = 1; x[1] = 0; x[2] = 0; len = 1; }          // shot straight up or down
+    for (int i = 0; i < 3; i++) x[i] /= len;
+    y[0] = z[1] * x[2] - z[2] * x[1]; y[1] = z[2] * x[0] - z[0] * x[2]; y[2] = z[0] * x[1] - z[1] * x[0];
+    const f32 stretch = grow * dist / (s * h.length);                    // d / length: the tip lands on the target
+    for (int i = 0; i < 3; i++) {
+        out[i * 4] = s * x[i]; out[i * 4 + 1] = s * y[i]; out[i * 4 + 2] = s * stretch * z[i]; out[i * 4 + 3] = c[i];
+    }
+    return TRUE;
+}
+
+void FxDraw(void) {
+    f32 target[3];
+    const BOOL seen = sFxCap && sFxCap->have && FxFoePlace(&sFxCap->regs, target);
+    memset(sFoe, 0, sizeof(sFoe));                                      // the next scene samples again
+    if (!sFxCap || !sFxCap->have) return;
+    sFxCap->have = FALSE;
+    if (!sFx.on || sFx.pack >= (int)sPacks.size() || sFx.fx >= (int)sPacks[sFx.pack].fx.size()) return;
+    const Fx& fx = sPacks[sFx.pack].fx[sFx.fx];
+    const FxHead& h = fx.h;
+    const f32 f = FxFrame();
+    if (f < h.timeline[1] || f >= h.timeline[5]) return;
+    const f32 grow = Clamp01((f - h.timeline[1]) / (h.timeline[2] > h.timeline[1] ? h.timeline[2] - h.timeline[1] : 1));
+    const f32 fade = f < h.timeline[4] ? 1.0f : 1.0f - Clamp01((f - h.timeline[4]) / (h.timeline[5] - h.timeline[4]));
+    f32 aim[12];
+    const f32* head = &sFxCap->regs.xfMem[sFxCap->matrix * 4];
+    if (!seen || !FxAim(h, head, target, grow > 0.02f ? grow : 0.02f, aim)) return;
+    static std::vector<u8> sVerts;                                      // the vertices with the fade: drawn from here
+    sVerts.assign(fx.verts, fx.verts + h.vertexBytes);
+    const f32 secs = f / 60.0f;
+    for (int pass = 0; pass < 2; pass++)                                // solid groups first
+        for (u32 gi = 0; gi < h.groups; gi++) {
+            const FxGroup& gr = fx.group[gi];
+            if ((int)gr.mode != pass || ((gr.flags & 2) && f < h.timeline[3])) continue;
+            static PortGx r;
+            r = sFxCap->regs;
+            memcpy(&r.xfMem[sFxCap->matrix * 4], aim, sizeof(aim));
+            Light l = {};
+            l.flags = gr.flags & 1;
+            l.matrix = sFxCap->matrix;
+            memcpy(l.centre, gr.centre, sizeof(l.centre));
+            const f64 phase[2] = {gr.scroll[0] * secs, gr.scroll[1] * secs};
+            LightRegs(&r, l, sFxCap->map, phase);
+            const u32 m = sFxCap->map, base = (m < 4 ? 0x80 : 0xA0) + (m & 3);
+            r.bp[base + 8] = (r.bp[base + 8] & 0xFF000000u) | 255 | (255 << 10) | (14u << 20);   // 256x256 CMPR
+            r.bp[base + 0x14] = (r.bp[base + 0x14] & 0xFF000000u) | ((FX_ALIAS + (u32)fx.texSlot * FX_SLOT) >> 5);
+            r.cp[0x30] = (r.cp[0x30] & ~0x3Fu) | sFxCap->matrix;          // no matrix index in the vertices
+            r.cp[0x50] = (1u << 9) | (1u << 13);                         // position and colour in the vertex
+            r.cp[0x60] = 1;                                              // and one texture coordinate
+            r.cp[0x70] = 1 | (4u << 1) | (1u << 13) | (5u << 14) | (1u << 21) | (4u << 22);   // xyz f32, RGBA8, st f32
+            r.xf[0x08] = 1 | (1u << 4);                                  // one colour, no normal, one texture coordinate
+            if (gr.mode == 0) {                                          // solid: blended by its alpha (the fade), writes depth
+                r.bp[0x41] = (r.bp[0x41] & 4) | 1 | (1 << 3) | (5 << 5) | (4 << 8);
+                r.bp[0x40] = 1 | (3 << 1) | (1 << 4);
+            }
+            PortGxLayout layout;
+            PortGxVertexLayout(&r, 0, &layout);
+            for (u32 si = gr.firstStrip; si < gr.firstStrip + gr.strips; si++) {
+                u8* d = &sVerts[fx.strip[2 * si]];
+                const u32 n = fx.strip[2 * si + 1];
+                for (u32 vi = 0; vi < n; vi++) {
+                    u8* c = d + vi * 24 + 12;
+                    if (gr.mode == 0) c[3] = (u8)(fx.verts[(d - &sVerts[0]) + vi * 24 + 15] * fade);
+                    else for (int ch = 0; ch < 3; ch++) c[ch] = (u8)(fx.verts[(d - &sVerts[0]) + vi * 24 + 12 + ch] * fade);
+                }
+                PortGxDraw(&r, 0x98, &layout, n, d);
+            }
+        }
+}
+
 BOOL LightTake(const PortGx* g, u32 prim, const PortGxLayout* layout, u32 count, const u8* data) {
+    if (sFx.on) FxSample(g, layout, data);
     for (size_t pi = 0; pi < sPacks.size(); pi++) {
         const Pack& p = sPacks[pi];
         for (int k = 0; k < 2; k++) {
@@ -398,7 +653,9 @@ BOOL LightTake(const PortGx* g, u32 prim, const PortGxLayout* layout, u32 count,
                     if (!sLights) return TRUE;
                     d = &sLights[sLightCount++];
                     d->regs = *g; d->layout = *layout; d->light = &l; d->zone = zone; d->n = 0;
-                    LightRegs(&d->regs, l, map);
+                    const size_t li = (size_t)(&l - &p.lights[0]);
+                    LightRegs(&d->regs, l, map, sPhaseOn && pi < MAX_PACKS && li < MAX_LIGHTS ? sPhase[pi][k][li] : NULL);
+                    FxCapture(g, (int)pi, k, l, map);
                 }
                 d->last = off;
                 d->draw[d->n].prim = prim; d->draw[d->n].count = count; d->draw[d->n].data = data;
@@ -413,6 +670,7 @@ BOOL LightTake(const PortGx* g, u32 prim, const PortGxLayout* layout, u32 count,
 void LightFlush(void) {
     const u32 n = sLightCount;
     sLightCount = 0;
+    FxDraw();                       // the solid part of an effect first: the light added after it is hidden where it is behind
     for (u32 i = 0; i < n; i++)
         for (u32 k = 0; k < sLights[i].n; k++)
             PortGxDraw(&sLights[i].regs, sLights[i].draw[k].prim, &sLights[i].layout, sLights[i].draw[k].count, sLights[i].draw[k].data);
@@ -475,6 +733,7 @@ void ReplacePack(int pi, Pack& next) {
     }
     const BOOL moved = p.zone[0] != next.zone[0] || p.zone[1] != next.zone[1] || p.templateHash != next.templateHash;
     for (int k = 0; k < 2; k++) free(p.backup[k]);
+    FreeFx(p);
     free(p.file);
     p = next;
     if (moved) FindZones(pi);
@@ -568,5 +827,120 @@ void PortModPartsFrame(void) {
         if (!gGameDb || !gGameDb->data) continue;   // the row is known before the game has its database pointer
         AddToList(sPacks[pi], (int)pi);
     }
+    // The scroll of the draws of light, summed up: an attack's effect changes the speed of its head's.
+    const f32 f = FxFrame();
+    if (sFx.on && (sFx.pack >= (int)sPacks.size() || sFx.fx >= (int)sPacks[sFx.pack].fx.size() ||
+                   f >= sPacks[sFx.pack].fx[sFx.fx].h.timeline[5])) {
+        sFx.on = FALSE;
+        PortLog("mods: attack effect done at frame %d of it", (int)f);
+    }
+    for (size_t pi = 0; pi < sPacks.size() && pi < MAX_PACKS; pi++)
+        for (int k = 0; k < 2; k++)
+            for (size_t li = 0; li < sPacks[pi].lights.size() && li < MAX_LIGHTS; li++) {
+                const Light& l = sPacks[pi].lights[li];
+                f32 sc[2] = {l.scroll[0], l.scroll[1]};
+                if (sFx.on && sFx.pack == (int)pi && sFx.side == k) FxHeadScroll(sPacks[pi].fx[sFx.fx].h, l, f, sc);
+                for (int i = 0; i < 2; i++) {
+                    f64& ph = sPhase[pi][k][li][i];
+                    ph += sc[i] / 60.0;
+                    ph -= floor(ph);
+                }
+            }
+    sPhaseOn = TRUE;
+}
+
+// AttackSequence_Update, every frame of an attack exchange: the attacker's action (+0x30 of its side of the round) and
+// the limb it attacks with (+0x38). When that limb is a mod's part and the action is an attack of it with an effect,
+// the effect starts (once per exchange) and follows the fighters.
+extern "C" void PortModPartsAttack(const void* seq, const u8* round, s32 attacker) {
+    if (!gBattle || !round || attacker < 0 || attacker > 1 || !gGameDb || !gGameDb->data) return;
+    const u8* rec = round + attacker * 0x38;
+    const s32 action = *(const s32*)(rec + 0x30), limb = *(const s32*)(rec + 0x38);
+    u8* const* fighters = (u8* const*)(gBattle + 0xA00);
+    if (limb < 0 || limb > 4 || !fighters[0] || !fighters[1]) return;
+    u8* part = ((u8**)fighters[attacker])[limb];
+    if (!part || !*(s32**)part) return;
+    const s32 row = **(s32**)part;
+    for (size_t pi = 0; pi < sPacks.size() && pi < MAX_PACKS; pi++) {
+        if (sRow[pi] <= 0 || sRow[pi] != row) continue;
+        PartDef def;
+        PartDbGetDef(&def, gGameDb, row);
+        for (size_t fi = 0; fi < sPacks[pi].fx.size(); fi++) {
+            const Fx& fx = sPacks[pi].fx[fi];
+            if (action != (fx.slot == 1 ? def.action1 : def.action2)) continue;
+            const BOOL fresh = sFx.seq != seq || PortFrameCount() - sFx.lastTick > 2;
+            sFx.lastTick = PortFrameCount();
+            if (!sFx.on || fresh) {
+                if (!fresh) return;                         // this exchange's effect has run already
+                sFx.seq = seq; sFx.pack = (int)pi; sFx.fx = (int)fi; sFx.side = attacker;
+                sFx.start = PortFrameCount();
+                sFx.on = TRUE;
+                PortLog("mods: %s: attack %u's effect starts (fighter %d, action %d)", sPacks[pi].key, fx.slot, attacker, action);
+            }
+            return;
+        }
+    }
+}
+
+// An effect's picture, as a texture register names it.
+u8* PortModPartsHostPtr(u32 phys) {
+    phys &= 0x3FFFFFFF;
+    if (phys < FX_ALIAS || phys >= FX_ALIAS + MAX_FX_TEX * FX_SLOT) return NULL;
+    u8* t = sFxTex[(phys - FX_ALIAS) / FX_SLOT];
+    return t ? t + (phys - FX_ALIAS) % FX_SLOT : NULL;
+}
+
+// An effect aimed: a head 2 units up and 4 units in front of the eye, turned a quarter round (its +z to the left);
+// two draws of the opponent (in a zone of the other fighter's parity) around (3, 1, -4), and one with another
+// projection (a shadow) that must not count. The tip must land on the opponent whatever way the head looks.
+int PortSelfTestModParts(void) {
+    FxHead h = {};
+    h.origin[1] = 0.5f;
+    h.length = 2.0f;
+    const f32 head[12] = {0, 0, -0.5f, 0,  0, 0.5f, 0, 2.0f,  0.5f, 0, 0, -4.0f};   // scale 0.5, at (0, 2, -4), +z to -x
+    Pack p = {};
+    p.zone[0] = 23; p.zone[1] = 24;
+    sPacks.push_back(p);
+    const FxRun keepRun = sFx;
+    ZoneRead keepZone = sZoneReads[MAX_ZONE_READS - 1];
+    static u8 foeZone[64];
+    sZoneReads[MAX_ZONE_READS - 1] = {24, foeZone, sizeof(foeZone)};
+    sFx = {}; sFx.on = TRUE; sFx.pack = (int)sPacks.size() - 1; sFx.side = 0;
+    memset(sFoe, 0, sizeof(sFoe));
+    static PortGx g;
+    memset(&g, 0, sizeof(g));
+    PortGxLayout layout = {};
+    g.xf[0x20] = 0x3F800000u;
+    g.cp[0x30] = 3;                                                  // position matrix 3
+    const f32 places[3][3] = {{2.5f, 1, -4}, {3.5f, 1, -4}, {0, -9, 0}};
+    for (int i = 0; i < 3; i++) {
+        if (i == 2) g.xf[0x20] = 0x40000000u;                        // another projection: a shadow
+        g.xfMem[3 * 4 + 3] = places[i][0]; g.xfMem[3 * 4 + 7] = places[i][1]; g.xfMem[3 * 4 + 11] = places[i][2];
+        FxSample(&g, &layout, foeZone + 8);
+    }
+    g.xf[0x20] = 0x3F800000u;
+    f32 target[3], m[12];
+    BOOL ok = FxFoePlace(&g, target) && FxAim(h, head, target, 1.0f, m);
+    f32 tip[3], tail[3];
+    for (int i = 0; i < 3; i++) {
+        tip[i] = m[i * 4 + 2] * h.length + m[i * 4 + 3];
+        tail[i] = m[i * 4 + 3];
+    }
+    ok = ok && fabsf(tail[1] - 2.25f) < 1e-4f && fabsf(tip[0] - 3) < 1e-4f && fabsf(tip[1] - 1) < 1e-4f &&
+         fabsf(tip[2] + 4) < 1e-4f && fabsf(m[0] * m[0] + m[4] * m[4] + m[8] * m[8] - 0.25f) < 1e-4f;
+    sPacks.pop_back();
+    sFx = keepRun;
+    sZoneReads[MAX_ZONE_READS - 1] = keepZone;
+    memset(sFoe, 0, sizeof(sFoe));
+    f32 sc[2];
+    Light l = {};
+    l.scroll[0] = 0.04f;
+    h.timeline[0] = 12; h.timeline[4] = 60; h.timeline[5] = 75; h.headScroll[0] = 0.15f;
+    FxHeadScroll(h, l, 30, sc);
+    ok = ok && fabsf(sc[0] - 0.15f) < 1e-6f;
+    FxHeadScroll(h, l, 80, sc);
+    ok = ok && fabsf(sc[0] - 0.04f) < 1e-6f;
+    PortLog(ok ? "selftest modparts: ok (an attack effect aimed at the opponent, the head's scroll eased)" : "selftest modparts: failed");
+    return ok ? 0 : 1;
 }
 #endif

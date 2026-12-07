@@ -477,8 +477,12 @@ void BuildPart(Doc* d, int root) {
     for (u32 i = 0; i < count; i++) {
         if (o + 12 > n) { d->error = "the blocks run past the end of the file"; return; }
         Blk k = {Le32(f + o), Le32(f + o + 4), Le32(f + o + 8), o + 12};
-        if (k.at + k.size > n || k.kind > 2) { d->error = "a block runs past the end of the file, or has an unknown kind"; return; }
-        if (k.kind == 2 && k.size == 56) {
+        if (k.at + k.size > n || k.kind > 3) { d->error = "a block runs past the end of the file, or has an unknown kind"; return; }
+        if (k.kind == 3 && k.size >= 16) {                  // an attack's effect: the port draws it in a fight (port_mod_parts.cpp)
+            snprintf(b, sizeof(b), "attack %u's effect: %u vertices in %u strips, %u groups", k.off, Le32(f + k.at) / 24, Le32(f + k.at + 4),
+                     Le32(f + k.at + 8));
+            Add(d, bn, K_PBLOCK, b, o, 12 + k.size, (int)blocks.size());
+        } else if (k.kind == 2 && k.size == 56) {
             const u8* l = f + k.at;
             MtLight ml = {Le32(l), Le32(l + 4), Le32(l + 12), {LeF(l + 44), LeF(l + 48)}, (Le32(l + 8) & 1) != 0};
             snprintf(b, sizeof(b), "light %u: draws %06X-%06X, picture at %06X%s", (u32)d->lights.size(), ml.first, ml.end, ml.texture,
@@ -914,8 +918,8 @@ void NodeFields(const Tool* t, std::vector<Field>* f) {
             break;
         }
         case K_PBLOCK:
-            Push(f, "kind", "u32", Le32(raw + n.off) == 0 ? "0: bytes" : "1: addresses", n.off, 4);
-            Push(f, "zone offset", "u32", Hex32(Le32(raw + n.off + 4)), n.off + 4, 4);
+            Push(f, "kind", "u32", Le32(raw + n.off) == 0 ? "0: bytes" : Le32(raw + n.off) == 1 ? "1: addresses" : "3: an attack's effect", n.off, 4);
+            Push(f, Le32(raw + n.off) == 3 ? "attack slot" : "zone offset", "u32", Hex32(Le32(raw + n.off + 4)), n.off + 4, 4);
             Push(f, "size", "u32", Hex32(Le32(raw + n.off + 8)), n.off + 8, 4);
             break;
         case K_PLIGHT: {
