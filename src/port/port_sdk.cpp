@@ -149,6 +149,9 @@ s32 DVDReadAsync(u8* infoBytes, void* addr, s32 len, s32 offset, void* cb, s32 p
     if (info->startAddr == 0 || info->startAddr > 64 || !sDvdFiles[info->startAddr - 1].used) return 0;
     DvdFile* d = &sDvdFiles[info->startAddr - 1];
     if (offset < 0 || (u32)offset > d->size) return 0;
+    // A level file's read starts a scene change (the next level preloads while the current one fades out, then
+    // loads): work that holds the game lock longer than the mixer's lead. Keep the sound device fed.
+    if (_strnicmp(d->path, "Streams/", 8) == 0 && _strnicmp(d->path + 8, "shared_", 7) != 0) PortAudioPrebuffer();
     s32 got;
     if (d->f) {
         fseek(d->f, offset, SEEK_SET);

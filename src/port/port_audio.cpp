@@ -47,6 +47,7 @@ static void (*sAxCallback)(void);
 static BOOL sAxInit;
 static s32  sAxMode;
 static struct { u32 frames, started, samplesOut, peak, dropped; } sStats;
+static u32 sDry, sDryMax;                        // paced: times the mixer used up its lead (a sound device ran dry), the longest in ms
 
 static inline u16& H(u8* v, u32 off) { return *(u16*)(v + off); }
 static inline u32  Get32(u8* v, u32 off) { return ((u32)H(v, off) << 16) | H(v, off + 2); }
@@ -639,12 +640,31 @@ static void Start(void) {
 // One AX frame (3 ms) in game clock ticks.
 static s64 FrameTicks(void) { return 60750000LL * AX_FRAME / AX_RATE; }
 
+// Paced only. The interrupt thread mixes when it gets the game lock, keeping the ring RING_TARGET ahead of
+// the clock. A scene change holds the lock longer than that: the preload of the next level while the current
+// one fades out (the read and its conversion), and the load after the fade. The sound device then ran dry
+// on every scene change (a crackle with each switch). From the read of a level file on, for BOOST_FRAMES, the
+// mixer keeps PREBUFFER more ahead; afterwards the clock catches up with it, as frames are only made when due.
+#define PREBUFFER    (AX_RATE * 35 / 100)              // 350 ms (with the lead, within the half ring Output allows)
+#define BOOST_FRAMES (AX_RATE * 4 / AX_FRAME)          // 4 s: from the preload to the end of the load
+static u64 sBoostUntil;                                // in AX frames of the clock
+
+static u64 ClockFrames(void) { return (u64)((PortTicks() - sClockStart) / FrameTicks()); }
+static u64 Lead(u64 now) { return (u64)(RING_TARGET / AX_FRAME) + (now < sBoostUntil ? (u64)(PREBUFFER / AX_FRAME) : 0); }
+
 // How many AX frames are due by the game clock, plus the lead the ring is kept at.
 static int FramesDue(void) {
-    u64 want = (u64)((PortTicks() - sClockStart) / FrameTicks()) + RING_TARGET / AX_FRAME;
+    u64 now = ClockFrames(), lead = Lead(now);
+    u64 want = now + lead;
     if (want <= sFramesDone) return 0;
     u64 due = want - sFramesDone;
-    if (due > 60) { sFramesDone = want - 60; due = 60; }             // far behind (180 ms): skip, do not catch up
+    if (!PortFastActive() && sFramesDone != 0 && due > lead + 1) {   // the lead was used up: a device ran dry
+        u32 ms = (u32)(due - lead) * 3;
+        sDry++;
+        if (ms > sDryMax) sDryMax = ms;
+        if (getenv("PORT_AUDIO_LOG")) PortLog("audio: the mixer was %u ms late (frame %d)", ms, PortFrameCount());
+    }
+    if (due > 60 + lead - RING_TARGET / AX_FRAME) { sFramesDone = want - 60; due = 60; }   // far behind (180 ms): skip, do not catch up
     sFramesDone += due;
     return (int)due;
 }
@@ -672,10 +692,27 @@ static void Output(const s16* frame) {
     sRingWrite = wr + AX_FRAME;
 }
 
+static void MixFrames(int due);
+
 void PortAudioTick(void) {
     if (!sAxInit || gPortOptions.selfTest) return;
     if (!sStarted) Start();
-    int due = FramesDue();
+    MixFrames(FramesDue());
+}
+
+// A level file is read (paced only): mix ahead now, and keep the larger lead until the load is over.
+void PortAudioPrebuffer(void) {
+    if (!sAxInit || !sStarted || gPortOptions.selfTest || PortFastActive() || !PortInterruptsDeliverable()) return;
+    u64 now = ClockFrames();
+    sBoostUntil = now + BOOST_FRAMES;
+    u64 want = now + Lead(now);
+    if (want <= sFramesDone) return;
+    int due = (int)(want - sFramesDone);
+    sFramesDone += due;
+    MixFrames(due);
+}
+
+static void MixFrames(int due) {
     for (int i = 0; i < due; i++) {
         if (sAxCallback) sAxCallback();
         s16 frame[AX_FRAME * 2];
@@ -699,6 +736,7 @@ const char* PortAudioStats(char* buf, u32 n) {
              sStats.frames, sStats.frames * 0.003, sStats.started, sStats.peak,
              sWave ? ", played on the sound device" : ", no sound device", sWav ? ", written to the --wav file" : "");
     if (sStats.dropped) snprintf(buf + strlen(buf), n - strlen(buf), ", %u frame(s) dropped", sStats.dropped);
+    if (sDry) snprintf(buf + strlen(buf), n - strlen(buf), ", the mixer fell behind its lead %u time(s) (longest %u ms)", sDry, sDryMax);
     return buf;
 }
 

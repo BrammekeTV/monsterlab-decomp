@@ -1208,6 +1208,8 @@ void PortInterruptPass(void) {
     sInPass = 0;
 }
 
+BOOL PortInterruptsDeliverable(void) { return sIntrEnabled && !sInPass; }
+
 void PortYield(void) {
     if (!sIntrEnabled || sInPass) return;
     if (PortFastActive()) PortInterruptPass();   // unpaced: what is due arrives here, between two instructions of this thread

@@ -197,9 +197,10 @@ void PortFileRead(const char* path, u32 offset, u8* dst, u32 len) {
 struct SectionRange { u8* lo; u8* hi; };
 static SectionRange sSectionRanges[128];
 static u32          sSectionRangeNext;
-static void NoteSectionRange(u8* lo, u32 size) {
+// grow: the range is only widened, never narrowed (see ConvertSection).
+static void NoteSectionRange(u8* lo, u32 size, BOOL grow = FALSE) {
     if (lo == NULL || size == 0) return;
-    for (SectionRange& r : sSectionRanges) if (r.lo == lo) { r.hi = lo + size; return; }
+    for (SectionRange& r : sSectionRanges) if (r.lo == lo) { if (!grow || lo + size > r.hi) r.hi = lo + size; return; }
     SectionRange& r = sSectionRanges[sSectionRangeNext++ % 128];
     r.lo = lo; r.hi = lo + size;
 }
@@ -213,7 +214,12 @@ void PortNoteSectionData(u8* lo, u32 size) { NoteSectionRange(lo, size); }
 static void ConvertSection(const char* name, const SirCatalogFile* file, const SirCatalogEntry* e, u8* dst) {
     if (e->type >= 0) {
         NoteSectionRange(dst, e->size);
-        NoteSectionRange(LevelFinalPlace(e->type, dst), e->size);
+        // A zone preloaded to a buffer (PreloadLevel, while the current level is still shown and faded out)
+        // reaches its place only when the game copies it there. Until then the place still holds the current
+        // level's zone, whose meshes the renderer keeps drawing: narrowing the place's range to a smaller new
+        // zone would make the tail of the old one read as host order (exploding models on every scene change).
+        u8* place = LevelFinalPlace(e->type, dst);
+        NoteSectionRange(place, e->size, place != dst);
         if (IsLevelFile(file)) PortModLevelApply(name, e->type, dst, e->size, LevelFinalPlace(e->type, dst));   // before the zone is converted
     }
 
