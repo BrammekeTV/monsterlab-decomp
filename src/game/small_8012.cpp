@@ -11,7 +11,7 @@ extern "C" {
 
 extern "C" {
 // Globals
-extern u8*   lbl_805FB2B8;        // 0x805FB2B8 name entry state (0x18 bytes)
+extern u8*   gNameEntryState;        // 0x805FB2B8 name entry state (0x18 bytes)
 extern void* lbl_805FBBE0;        // 0x805FBBE0 save block pointer
 extern u8    gSaveErrorFlag;        // 0x805FB2D5 save error flag
 extern void* lbl_805F8FD0;        // 0x805F8FD0 save-related pointer
@@ -53,7 +53,7 @@ extern "C" {
 void EnterName_Init(void) {
     UIScreen_Push(0x68B693B2);
     u8* st = (u8*)MemAllocCounted(0x18);
-    lbl_805FB2B8 = st;
+    gNameEntryState = st;
     memset(st, 0, 0x10);
     *(s32*)(st + 0x10) = 0;
     st[0x14] = 0;
@@ -65,15 +65,15 @@ void EnterName_Init(void) {
 void EnterName_Destroy(void) {
     UIScreen_PopScreen(0x68B693B2);
     fn_800E69EC(0);
-    operator_delete(lbl_805FB2B8);
-    lbl_805FB2B8 = 0;
+    operator_delete(gNameEntryState);
+    gNameEntryState = 0;
 }
 
 // 0x80120C60
 // Returns 1 when the entered name has at least one character after trimming trailing spaces,
 // 0 when it is empty. Trimmed characters are zeroed in the buffer.
 u32 EnterName_HasValidName(void) {
-    u8* st = lbl_805FB2B8;
+    u8* st = gNameEntryState;
     s32 n = *(s32*)(st + 0x10);
     if (n <= 0) return 0;
     for (;;) {
@@ -89,7 +89,7 @@ u32 EnterName_HasValidName(void) {
 // 0x80120CC4
 // Copies the entered name into the save block (only while a name is being entered).
 void EnterName_SaveNameToPlayerName(void) {
-    u8* st = lbl_805FB2B8;
+    u8* st = gNameEntryState;
     if (st == 0) return;
     GameLogDebug((const char*)st); // lint:ok r4 is whatever the caller left (printf-style varargs)
     fn_8022E3D8(lbl_805FBBE0, st);

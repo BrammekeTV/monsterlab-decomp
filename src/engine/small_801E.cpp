@@ -19,10 +19,10 @@ s32     inflateEnd(void* strm);                                          // 0x80
 extern "C" int SysSprintf(char* buf, const char* fmt, ...);                         // 0x80142EF8
 
 extern u8  lbl_805FB894[];      // 0x805FB894 (fallback handler pointer for ScriptDispatchEngine)
-extern u8  lbl_805FB8C8[];      // 0x805FB8C8 (zlib stream-active flag byte)
+extern u8  gZlibStreamActive[];      // 0x805FB8C8 (zlib stream-active flag byte)
 extern s32 lbl_805FB8E8;        // 0x805FB8E8 (script func id)
 extern s32 lbl_805FB8EC;        // 0x805FB8EC (script func id)
-extern u32 lbl_805F9690;        // 0x805F9690 (invalid-handle sentinel)
+extern u32 gInvalidRequestHandle;        // 0x805F9690 (invalid-handle sentinel)
 extern u32 gSirInvalidHandle;        // 0x805F969C (invalid-handle sentinel)
 extern const char lbl_805F96A0[]; // 0x805F96A0 (zlib version string)
 extern const char lbl_805F96A8[]; // 0x805F96A8 (format string)
@@ -97,7 +97,7 @@ u8* AsyncFile_AllocRecord(u8* p) {
 // Returns FALSE for the sentinel handle. Otherwise returns TRUE unless the handle's slot exists
 // and its state word at +4 is nonzero.
 BOOL AsyncFile_IsRequestDone(u8* obj, u32* handle) {
-    if (*handle == lbl_805F9690) return 0;
+    if (*handle == gInvalidRequestHandle) return 0;
     u8* slot = FindHandleSlot(obj, *handle, 0x28, 0x24);
     if (!slot) return 1;
     return *(u32*)(slot + 4) == 0;
@@ -153,7 +153,7 @@ s32 fn_801E6F08(u8* p) {
     }
     if (inflate(p + 0xc, 0) == 1) {
         inflateEnd(p + 0xc);
-        lbl_805FB8C8[0] = 0;
+        gZlibStreamActive[0] = 0;
         *(s32*)(p + 0x78) = 0;
     }
     return 0;

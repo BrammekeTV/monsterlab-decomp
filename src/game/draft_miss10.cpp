@@ -44,10 +44,10 @@ extern u8* lbl_805FB75C;            // 0x805FB75C (main view)
 extern u8  gFaderInitialized;            // 0x805FB7F0 (fader initialized)
 extern f32 gFaderElapsed;            // 0x805FB7F4 (fader elapsed)
 extern u8  lbl_805FB7FC;            // 0x805FB7FC
-extern u8* lbl_805FB800;            // 0x805FB800 (pointer to saved aspect pair)
+extern u8* gSavedAspectPtr;            // 0x805FB800 (pointer to saved aspect pair)
 extern f32 lbl_805FB804;            // 0x805FB804
 extern f32 lbl_805FB808;            // 0x805FB808
-extern s32 lbl_805FB950;            // 0x805FB950 (queue count)
+extern s32 gEventQueueCount;            // 0x805FB950 (queue count)
 extern s32 lbl_805FB954;            // 0x805FB954
 extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
 extern s32 lbl_805FB9A8;            // 0x805FB9A8
@@ -409,8 +409,8 @@ void fn_801D66C4(f32 a, f32 b) {
         if (redo != 0) {
             fn_8016FB20(lbl_805FB75C);
         }
-        *(f32*)(lbl_805FB800 + 0x0) = a;
-        *(f32*)(lbl_805FB800 + 0x4) = b;
+        *(f32*)(gSavedAspectPtr + 0x0) = a;
+        *(f32*)(gSavedAspectPtr + 0x4) = b;
     }
 }
 
@@ -455,7 +455,7 @@ u8* fn_801EF894(u8* p) {
 // the low byte). Returns the stored entry, or lbl_805FB9F0 if the queue is full.
 u32 fn_801F2C10(u32 key) {
     fn_801F5E4C(lbl_804DD168, 0);
-    s32 n = lbl_805FB950;
+    s32 n = gEventQueueCount;
     if ((u32)n == 0xa) {
         fn_801F5E48(lbl_804DD168, 0);
         return lbl_805FB9F0;
@@ -486,7 +486,7 @@ u32 fn_801F2C10(u32 key) {
     }
     u32 e = lbl_804DD140[idx];
     u32 k = 0xffffffffu;
-    lbl_805FB950 = lbl_805FB950 + 1;
+    gEventQueueCount = gEventQueueCount + 1;
     if ((u32)(e + 0x10000) != 0xffffu) {
         k = (e >> 8) & 0xff;
     }

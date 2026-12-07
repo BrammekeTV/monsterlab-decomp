@@ -9,7 +9,7 @@
 extern "C" {
 extern u8  lbl_80348950[];    // 0x80348950
 extern u8  lbl_80348A10[];    // 0x80348A10
-extern u32 lbl_80348AD0;      // 0x80348AD0 (u32 table, indexed by the texture format byte)
+extern u32 gTexFormatTable;      // 0x80348AD0 (u32 table, indexed by the texture format byte)
 extern s32 lbl_80348FB0[];    // 0x80348FB0 (per texture slot: base BP register of the texture-unit block)
 extern s32 lbl_80348FD0[];    // 0x80348FD0 (per tev-stage pair: base BP register)
 extern s32 gCachedTexImageAddr[8];   // 0x8040ADF0 (cached texture image address per slot)
@@ -188,7 +188,7 @@ s32 fn_8017B9BC(u8* cur, void* unused, u8* prev, u8* extra) {
                 continue;
             }
             gTextureLoadCounter += 1;
-            u32 fmtWord = ((u32*)&lbl_80348AD0)[fmtIdx];
+            u32 fmtWord = ((u32*)&gTexFormatTable)[fmtIdx];
             gCachedTexImageAddr[cacheIdx] = S32At(tex, 0x1C);
             gCachedTlutIndex[cacheIdx] = fmtIdx;
             u32 tblOfs = (u32)fmtIdx * 4 + (u32)U8At(tex, 0x17) * 32;

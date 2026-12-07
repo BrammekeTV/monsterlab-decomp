@@ -15,10 +15,10 @@ extern "C" void RendQueue_SetRetraceRate(u8*, s32);
 extern "C" void RendQueue_SetScreenOn(u8*, s32);
 
 extern s32 lbl_805FB448;
-extern s32 lbl_805FB4F0;
+extern s32 gFrameStartCallback;
 extern s32 lbl_805FB4F4;
-extern s32 lbl_805FB554;
-extern s32 lbl_805FB550;
+extern s32 gFrameBufferHeight;
+extern s32 gFrameBufferWidth;
 extern s32 lbl_805FB78C;
 extern u8* gGlobalSettings;
 extern u8* gSirInvalidHandle;
@@ -30,35 +30,35 @@ extern u8* gBattle;
 extern u8 lbl_805F86F8[];
 
 extern u8 lbl_803F2880[];
-extern s32 lbl_805FB594;
+extern s32 gRendThreadState;
 
 // Rend and video cells.
 // 0x80142460
 extern "C" s32 AlertGetTimer(void) { return lbl_805FB448; }
 
 // 0x8014DD74
-extern "C" void RendSetCallbackA(s32 a3) { lbl_805FB4F0 = a3; }
+extern "C" void RendSetCallbackA(s32 a3) { gFrameStartCallback = a3; }
 
 // 0x8014DD7C
 extern "C" void RendSetCallbackB(s32 a3) { lbl_805FB4F4 = a3; }
 
 // 0x8015DE24
-extern "C" s32 VideoIsPal50(RendVideo*) { return lbl_805FB554 == 0x208; }
+extern "C" s32 VideoIsPal50(RendVideo*) { return gFrameBufferHeight == 0x208; }
 
 // 0x8015DE48
-extern "C" s32 VideoGetWidth(RendVideo*) { return lbl_805FB550; }
+extern "C" s32 VideoGetWidth(RendVideo*) { return gFrameBufferWidth; }
 
 // 0x8015DE50
-extern "C" s32 VideoGetHeight(RendVideo*) { return lbl_805FB554; }
+extern "C" s32 VideoGetHeight(RendVideo*) { return gFrameBufferHeight; }
 
 // 0x80148540
 extern "C" void RendDefaultFree(u8* a3) { MEMFreeToAllocator(lbl_803F2880, a3); }
 
 // 0x8015124C
-extern "C" void RendSetFlagA(s32 a3) { RendQueue_SetRetraceRate((u8*)&lbl_805FB594, a3); }
+extern "C" void RendSetFlagA(s32 a3) { RendQueue_SetRetraceRate((u8*)&gRendThreadState, a3); }
 
 // 0x80151258
-extern "C" void SetRenderEnabled(s32 a3) { RendQueue_SetScreenOn((u8*)&lbl_805FB594, a3); }
+extern "C" void SetRenderEnabled(s32 a3) { RendQueue_SetScreenOn((u8*)&gRendThreadState, a3); }
 
 // Engine cells.
 // 0x801D1830

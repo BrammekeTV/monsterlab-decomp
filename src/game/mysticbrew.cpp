@@ -265,7 +265,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B
 }
 
 // Data labels (float/int constants and tables).
-extern u8* lbl_805FB120;
+extern u8* gTrackedActor;
 
 extern f32 lbl_805FE23C;
 
@@ -773,7 +773,7 @@ extern "C" {
 void MysticBrew_Reset(u8* arg0) {
     ExperimentBase_Reset(arg0);
     EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0xCA90298EU, 0, 0);
-    if (lbl_805FB120 != NULL) {
+    if (gTrackedActor != NULL) {
         u8* q = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
         Quat in = { *(f32*)(q + 0xC), *(f32*)(q + 0x10), *(f32*)(q + 0x14), *(f32*)(q + 0x18) };
         Vec3 axis = QuatGetAxisY(&in);
@@ -781,11 +781,11 @@ void MysticBrew_Reset(u8* arg0) {
         f32 nx = *(f32*)(q + 0x0) + axis.x * s;
         f32 ny = *(f32*)(q + 0x4) + axis.y * s;
         f32 nz = *(f32*)(q + 0x8) + axis.z * s;
-        u8* U = *(u8**)(lbl_805FB120 + 0x4);
+        u8* U = *(u8**)(gTrackedActor + 0x4);
         *(f32*)(U + 0x0) = nx;
         *(f32*)(U + 0x4) = ny;
         *(f32*)(U + 0x8) = nz;
-        U = *(u8**)(lbl_805FB120 + 0x4);
+        U = *(u8**)(gTrackedActor + 0x4);
         *(s32*)(U + 0x20) |= 0x8000;
         *(s32*)(U + 0x20) |= 0x10000000;
         *(s32*)(U + 0x20) |= 0x4000;

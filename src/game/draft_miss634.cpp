@@ -15,7 +15,7 @@ u8*   fn_801B0E34(u8* self, u8* src, s32 n);       // 0x801B0E34 (r4/r5 go on to
 f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);  // 0x801F5E94
 
 extern u8  lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera)
-extern u8* lbl_805FB188;            // 0x805FB188 (spawn record table)
+extern u8* gSpawnTable;            // 0x805FB188 (spawn record table)
 
 extern f32 lbl_805FE644;            // 0x805FE644 (RandomU32 scale)
 extern f32 lbl_805FE6F0;            // 0x805FE6F0 (0.0)
@@ -48,7 +48,7 @@ extern "C" {
 // Finds the spawn record whose handle (+0) is arg0 and gives it a random timer between its
 // floats at +0xC and +0x10 (stored at +0x14), sets its flag byte (+0x20) and clears +0x24.
 void SpawnTableStartRespawnTimer(u8* arg0) {
-    u8* tbl = lbl_805FB188;
+    u8* tbl = gSpawnTable;
     if (tbl == NULL) {
         return;
     }
@@ -64,15 +64,15 @@ void SpawnTableStartRespawnTimer(u8* arg0) {
     if (found < 0) {
         return;
     }
-    u8* t0 = lbl_805FB188;
+    u8* t0 = gSpawnTable;
     s32 c0 = *(s32*)(t0 + 0x320);
     f32 lo = *(f32*)(SpawnRecAt(t0, c0, found) + 0xC);
     f32 hi = *(f32*)(SpawnRecAt(tbl, c0, found) + 0x10);
     u8* rec = SpawnRecAt(tbl, c0, found);
     *(f32*)(rec + 0x14) = lo + ((hi - lo) * (lbl_805FE644 * (f32)RandomU32()));
-    u8* t1 = lbl_805FB188;
+    u8* t1 = gSpawnTable;
     *(u8*)(SpawnRecAt(t1, *(s32*)(t1 + 0x320), found) + 0x20) = 1;
-    u8* t2 = lbl_805FB188;
+    u8* t2 = gSpawnTable;
     *(s32*)(SpawnRecAt(t2, *(s32*)(t2 + 0x320), found) + 0x24) = 0;
 }
 

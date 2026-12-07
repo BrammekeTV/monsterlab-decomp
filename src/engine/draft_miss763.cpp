@@ -29,7 +29,7 @@ s32  fn_80178E9C(s32 id);                                               // 0x801
 
 extern u8   lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8   lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32  lbl_80348AD0;       // 0x80348AD0
+extern u32  gTexFormatTable;       // 0x80348AD0
 extern u8   lbl_80375E08[];     // 0x80375E08 (stream writer slots: +0 u16, +4 u32, +8 f32)
 extern s32  gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32  gCachedTlutIndex[8];    // 0x8040AE10
@@ -270,7 +270,7 @@ void fn_80177748(u8* arg0) {
     GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
     if ((u32)gCachedTexImageAddr[0] != *(u32*)(arg0 + 0x18) || gCachedTlutIndex[0] != 0) {
         gTextureLoadCounter = gTextureLoadCounter + 1;
-        u32 cfg = lbl_80348AD0;
+        u32 cfg = gTexFormatTable;
         gCachedTexImageAddr[0] = *(s32*)(arg0 + 0x18);
         gCachedTlutIndex[0] = 0;
         u8 tex = *(u8*)(arg0 + 0x13);

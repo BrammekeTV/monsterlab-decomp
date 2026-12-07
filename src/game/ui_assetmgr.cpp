@@ -44,7 +44,7 @@ u8*   fn_80196D0C(void* obj, const char* name, s32 flag);     // 0x80196D0C
 
 extern void* lbl_805FB658;              // 0x805FB658 (global render object)
 
-extern void* lbl_805FB660;              // 0x805FB660
+extern void* gFontList;              // 0x805FB660
 
 void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg);  // 0x8019B1C8
 }
@@ -127,10 +127,10 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
     u8* result = NULL;
     switch (kind) {
     case 0:
-        result = fn_80196D0C(lbl_805FB660, name, 0);
+        result = fn_80196D0C(gFontList, name, 0);
         break;
     case 1:
-        result = fn_80196D0C(lbl_805FB660, name, 1);
+        result = fn_80196D0C(gFontList, name, 1);
         break;
     case 2:
         result = (u8*)UIAssetMgr_LoadTexture(lbl_805FB658, name);

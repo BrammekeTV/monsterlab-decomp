@@ -13,10 +13,10 @@ void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
 
 extern u8   gWorldState[];                              // 0x803E6D00
 extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
-extern s32  lbl_80400FE0;                               // 0x80400FE0 (4-entry table)
+extern s32  gPadChannelState;                               // 0x80400FE0 (4-entry table)
 extern u8   gParticleEffectMgr[];                             // 0x8047C760 (effect manager)
 
-extern u8   lbl_805FB768[];                             // 0x805FB768 (timer object)
+extern u8   gPlayTimeTimer[];                             // 0x805FB768 (timer object)
 extern u8*  lbl_805FB678;                               // 0x805FB678 (current list head)
 
 extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
@@ -25,8 +25,8 @@ extern f32  lbl_805FB918;
 extern f32  gEventMgrTimeStep;
 extern f32  lbl_805FB920;
 extern f32  lbl_805FB924;
-extern s32  lbl_805FB928;                               // timer high word
-extern u32  lbl_805FB92C;                               // timer low word
+extern s32  gPlayTimeHi;                               // timer high word
+extern u32  gPlayTimeLo;                               // timer low word
 extern u8   lbl_805FB930;                               // timer-averaging flag
 extern f32  lbl_80600088;                               // 1000000.0f
 extern f32  lbl_80600090;                               // lower clamp
@@ -55,12 +55,12 @@ void Net_ClearConnectionFlags(s32 mask) {
 }
 
 // 0x801481FC
-// Returns entry idx (0..3) of the 4-word table at lbl_80400FE0, or 0 if out of range.
+// Returns entry idx (0..3) of the 4-word table at gPadChannelState, or 0 if out of range.
 s32 fn_801481FC(s32 idx) {
     if (idx < 0 || idx >= 4) {
         return 0;
     }
-    return (&lbl_80400FE0)[idx];
+    return (&gPadChannelState)[idx];
 }
 
 // 0x8019C9F4
@@ -172,14 +172,14 @@ void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
 // converts it to a clamped float interval (lbl_805FB920, max 0.125) and refreshes the
 // smoothed values gEventMgrTimeStep/918 (when lbl_805FB930 is 0) and lbl_805F95E0.
 void fn_801F0564(void) {
-    u64 now = fn_801425DC(lbl_805FB768);
-    u64 old = ((u64)(u32)lbl_805FB928 << 32) | (u64)lbl_805FB92C;
+    u64 now = fn_801425DC(gPlayTimeTimer);
+    u64 old = ((u64)(u32)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
     u64 delta = now - old;
-    u64 stamp = fn_801425DC(lbl_805FB768);
-    lbl_805FB928 = (s32)(stamp >> 32);
-    lbl_805FB92C = (u32)stamp;
+    u64 stamp = fn_801425DC(gPlayTimeTimer);
+    gPlayTimeHi = (s32)(stamp >> 32);
+    gPlayTimeLo = (u32)stamp;
     lbl_805FB920 = (__cvt_ull_flt(delta) * lbl_805F97F0) / lbl_80600088;
-    f32 rate = (lbl_805F97F0 * __cvt_ull_flt(fn_801425DC(lbl_805FB768))) / lbl_80600088;
+    f32 rate = (lbl_805F97F0 * __cvt_ull_flt(fn_801425DC(gPlayTimeTimer))) / lbl_80600088;
     lbl_805FB924 = rate;
     if (lbl_805FB920 < lbl_80600090) {
         lbl_805FB920 = lbl_8060008C;

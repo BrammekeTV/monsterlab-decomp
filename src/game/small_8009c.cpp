@@ -35,11 +35,11 @@ extern "C++" void* gEventMgr;                                           // 0x805
 extern u8    lbl_8035BD58[];                                      // registration name block
 extern u8    lbl_8035C3F0[];                                      // vtable
 extern u8    lbl_8035C0A0[];                                      // smasher callback names
-extern u8*   lbl_803C6A70[3];                                     // robot table (key at +4)
+extern u8*   gRobotTable[3];                                     // robot table (key at +4)
 extern u8*   lbl_803C6A88[3];                                     // smasher table (key at +4)
 extern u8    gParticleEffectMgr[];                                      // effect manager
 extern s32   lbl_803471B0[];                                      // table indexed by RaySceneTest result
-extern s32   lbl_805F8A38;                                        // last random value
+extern s32   gRobotEvolutionLastRandom;                                        // last random value
 extern void* gVoiceSfxHandle;                                        // voice sound resource
 extern f32   lbl_805FDB08;                                        // float threshold
 extern f32   lbl_805FDBA0;                                        // float 0.0
@@ -105,9 +105,9 @@ extern "C" void RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects) {
 // Sets the three robot slots' +0x40 values and selects a +0x3C flag among eligible slots.
 // 0x80092D10
 extern "C" void RobotEvolutionRobotsAssignScores(void) {
-    u8* first = lbl_803C6A70[0];
-    u8* second = lbl_803C6A70[1];
-    u8* third = lbl_803C6A70[2];
+    u8* first = gRobotTable[0];
+    u8* second = gRobotTable[1];
+    u8* third = gRobotTable[2];
 
     *(s32*)(first + 0x40) = 0;
     *(s32*)(second + 0x40) = (*(s32*)(first + 0x8) == 2) ? 2 : 0;
@@ -134,7 +134,7 @@ extern "C" void RobotEvolutionRobotsAssignScores(void) {
 // Finds the robot table entry whose key at +4 equals key, or NULL.
 static u8* RobotEntryFind(u8* key) {
     for (s32 i = 0; i < 3; i++) {
-        if (*(u8**)(lbl_803C6A70[i] + 0x4) == key) return lbl_803C6A70[i];
+        if (*(u8**)(gRobotTable[i] + 0x4) == key) return gRobotTable[i];
     }
     return NULL;
 }
@@ -189,7 +189,7 @@ extern "C" u8* RobotEvolutionRobotFind(u8* key) {
 s32 RobotEvolutionExperiment_RobotGetLastRandom(u8* obj) {
     u8* e = RobotEntryFind(*(u8**)(obj + 0x10));
     if (e == NULL) return -1;
-    s32 v = lbl_805F8A38;
+    s32 v = gRobotEvolutionLastRandom;
     *(s32*)(e + 0x44) = v;
     return v;
 }

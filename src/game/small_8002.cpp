@@ -18,7 +18,7 @@ extern u8  lbl_80355690[];           // 0x80355690
 extern s32 lbl_805FAF94;             // 0x805FAF94
 extern u8  lbl_805FAF99;             // 0x805FAF99
 extern u8  lbl_805FAF9B;             // 0x805FAF9B
-extern u32 lbl_805FAFA4;             // 0x805FAFA4 (screen element hash)
+extern u32 gCursorElementHash;             // 0x805FAFA4 (screen element hash)
 
 extern "C" {
 void  InputStage_Init(u8* a3);                                  // 0x800202FC (defined in leaf)
@@ -158,10 +158,10 @@ void fn_800225C8(void* a0) {
 }
 
 // 0x80022D34
-// If the hash lbl_805FAFA4 is set: activate it in gScreenSets, then call vslot 0x2C (arg 2)
+// If the hash gCursorElementHash is set: activate it in gScreenSets, then call vslot 0x2C (arg 2)
 // on the element found in the current set.
 void fn_80022D34(void) {
-    u32 hash = lbl_805FAFA4;
+    u32 hash = gCursorElementHash;
     if (hash == 0) return;
     ScreenSetsActivate(gScreenSets, hash);
     void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
@@ -171,10 +171,10 @@ void fn_80022D34(void) {
 }
 
 // 0x80022D88
-// If the hash lbl_805FAFA4 is set: flush gScreenSets, then call vslot 0x30 (arg 2)
+// If the hash gCursorElementHash is set: flush gScreenSets, then call vslot 0x30 (arg 2)
 // on the element found in the current set.
 void fn_80022D88(void) {
-    u32 hash = lbl_805FAFA4;
+    u32 hash = gCursorElementHash;
     if (hash == 0) return;
     ScreenSetsFlush(gScreenSets);
     void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);

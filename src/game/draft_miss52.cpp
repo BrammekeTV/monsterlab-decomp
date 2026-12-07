@@ -91,7 +91,7 @@ extern "C++" void* lbl_805FB094;          // 0x805FB094 (cached pointer, small_8
 extern "C++" u8   lbl_805FB098;           // 0x805FB098
 extern u8   lbl_805FB099[];         // 0x805FB099
 extern u8   lbl_805FB09C[];         // 0x805FB09C (per action ready flags)
-extern u32  lbl_805FB0A0;           // 0x805FB0A0
+extern u32  gLastDisabledHudInput;           // 0x805FB0A0
 extern s32  lbl_805FB0A4;           // 0x805FB0A4
 extern u8   lbl_805FB0A8[];         // 0x805FB0A8
 extern u8   lbl_805FB0A9[];         // 0x805FB0A9
@@ -114,8 +114,8 @@ extern s32  lbl_805FB03C;           // 0x805FB03C
 extern s32  lbl_805FB040;           // 0x805FB040
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 extern u32  gWorldLockFlag;           // 0x805FB9A4 (lock flag)
-extern s32  lbl_805FB1D8[];         // 0x805FB1D8 (2 entries)
-extern s32  lbl_805FB1E0[];         // 0x805FB1E0 (2 entries)
+extern s32  gLaserLocators[];         // 0x805FB1D8 (2 entries)
+extern s32  gLaserEffects[];         // 0x805FB1E0 (2 entries)
 extern u8*  gEventTargetList;           // 0x805FB2E8
 
 extern "C++" struct StringTable* gStringTable;           // 0x805FB910
@@ -365,7 +365,7 @@ void* CombatHudState_Init(void* arg) {
     *(f32*)(b + 0x98) = 0.0f;
     *(f32*)(b + 0x9c) = 1.0f;
     gHighlightedAction = -1;
-    lbl_805FB0A0 = 0;
+    gLastDisabledHudInput = 0;
     lbl_805FB0A4 = 0;
     lbl_805FB0A8[0] = 0;
     lbl_805FB0A9[0] = 0;
@@ -640,10 +640,10 @@ s32 Prop_Reset(u8* p, s32 unused, s32 a2) {
         if ((*(u32*)(p + 0x68) >> 27) & 0xF) TriggerDoAction(p + 0x68, p, NULL);
     }
     if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u) {
-        lbl_805FB1D8[0] = 0;
-        lbl_805FB1E0[0] = 0;
-        lbl_805FB1D8[1] = 0;
-        lbl_805FB1E0[1] = 0;
+        gLaserLocators[0] = 0;
+        gLaserEffects[0] = 0;
+        gLaserLocators[1] = 0;
+        gLaserEffects[1] = 0;
     }
     GameEntity_Reset(p, 0, a2);
     return 1; // asm returns r3 as left by the call chain (ends in Entity_Reset, which returns 1)
@@ -690,11 +690,11 @@ void Prop_Despawn(u8* p, s32 mode) {
     }
     if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u && mode != 0) {
         for (s32 i = 0; i < 2; i++) {
-            if (lbl_805FB1E0[i] != 0) {
-                fn_801C3E88(lbl_8047C7AC, (void*)(intptr_t)lbl_805FB1E0[i]);
-                lbl_805FB1E0[i] = 0;
+            if (gLaserEffects[i] != 0) {
+                fn_801C3E88(lbl_8047C7AC, (void*)(intptr_t)gLaserEffects[i]);
+                gLaserEffects[i] = 0;
             }
-            lbl_805FB1D8[i] = 0;
+            gLaserLocators[i] = 0;
         }
     }
 }

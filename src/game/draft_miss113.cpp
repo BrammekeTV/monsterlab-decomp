@@ -105,7 +105,7 @@ extern "C++" u8 sSirHeader[0x1000];                                    // 0x803C
 extern u8 gLabBooksSections[];                                        // 0x805FB248 (lab books section table pointer)
 extern u8 gAsyncFileQueue[];                                        // 0x8048A8B4
 extern u8 gSaveErrorMessages[];                                        // 0x80386C10 (save error messages)
-extern u8 lbl_80527140[];                                        // 0x80527140 (save buffer)
+extern u8 gSaveBuffer[];                                        // 0x80527140 (save buffer)
 
 extern s32 lbl_805FBAB0;                                         // 0x805FBAB0 (1 while the disc drive reports a problem)
 extern f32 lbl_805F95E0;                                         // 0x805F95E0
@@ -566,7 +566,7 @@ s32 SaveOpen(char* path, const char* mode) {
             return -1;
         }
     }
-    rc = NANDOpen(path, lbl_80527140, flags);
+    rc = NANDOpen(path, gSaveBuffer, flags);
     if (rc != 0) {
         Save_ReportError(rc, gSaveErrorMessages + 0x74);
         return -1;

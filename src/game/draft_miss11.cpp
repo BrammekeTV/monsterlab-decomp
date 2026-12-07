@@ -30,7 +30,7 @@ extern u8           lbl_803C5DB0[];              // 0x803C5DB0 (score trigger ta
 extern u8           lbl_8040D4C0[];              // 0x8040D4C0 (OSSemaphore)
 extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
 extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by fn_801E5E24)
-extern s32          lbl_805F90D8;                // 0x805F90D8
+extern s32          gCurrentScreenHash;                // 0x805F90D8
 extern s32          lbl_805FBAF8;                // 0x805FBAF8
 extern f32          lbl_805FBAF0;                // 0x805FBAF0
 extern const u32    lbl_80375D80[];              // 0x80375D80 (6 widget hashes)
@@ -300,7 +300,7 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
                 }
             }
         }
-        if (watched || (u32)lbl_805F90D8 == 0xE38B521Fu) {
+        if (watched || (u32)gCurrentScreenHash == 0xE38B521Fu) {
             (*(UiVFn*)(*(u8**)(backing + 0x138) + 0x2C))(backing, 2);   // show
         } else {
             (*(UiVFn*)(*(u8**)(backing + 0x138) + 0x30))(backing, 2);   // hide

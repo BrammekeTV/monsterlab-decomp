@@ -23,8 +23,8 @@ extern void* lbl_805FBA90;          // 0x805FBA90 (allocated block freed by Audi
 extern void* lbl_805FBADC;          // 0x805FBADC (buffer freed by Audio_Teardown)
 extern u8  lbl_805FBAB8;            // 0x805FBAB8 (flag byte cleared by Audio_Teardown)
 extern s32 gAudioBusy;            // 0x805FBAE0 (re-entrancy guard, set to 1 while a slot op runs)
-extern u8  lbl_8051DAD0[];          // 0x8051DAD0 (state block; +0xB4 checked by fn_801FD904)
-extern u8  lbl_8051E600[];          // 0x8051E600 (object passed to fn_80234418)
+extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (state block; +0xB4 checked by fn_801FD904)
+extern u8  gAudioAlarm[];          // 0x8051E600 (object passed to fn_80234418)
 extern u8  lbl_8051E680[];          // 0x8051E680 (0x28-byte records)
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (0x228-byte records, see fn_801FFF24)
 extern u8  gSoundTable[];          // 0x80524E28 (0x60 slot entries of 0x58 bytes)
@@ -127,7 +127,7 @@ void Audio_Teardown(void* arg0) {
         return;
     }
     if (lbl_805FBAB8 != 0) {
-        fn_80234418(lbl_8051E600);
+        fn_80234418(gAudioAlarm);
         lbl_805FBAB8 = 0;
     }
     *(s32*)(lbl_8051E680 + 0x24) = 0;
@@ -153,7 +153,7 @@ void fn_801FD904(u8* arg0) {
         return;
     }
     if (lbl_805F98C1 != 0) {
-        if (*(u32*)(lbl_8051DAD0 + 0xB4) != 2) {
+        if (*(u32*)(gMusicStreamBlocks + 0xB4) != 2) {
             return;
         }
         *(u8*)(arg0 + 0x29) = 1;

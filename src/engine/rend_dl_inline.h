@@ -9,7 +9,7 @@ void RendDLBegin(RendDL* dl, RendDLRecord* rec);          // 0x8015B9F8
 void RendDLEnd(RendDL* dl);                               // 0x8015BA4C
 u8*  RendDLGetBase(RendDL* dl);                           // 0x8015BBB8
 void RendThreadSubmitDL(RendDLRecord* rec, BOOL signalFree);   // 0x8015E5D0
-// Original passes lbl_805FB594 in r3; the callee ignores r3 (uses r4/r5), so it is not declared.
+// Original passes gRendThreadState in r3; the callee ignores r3 (uses r4/r5), so it is not declared.
 void RendThreadSync(void);                                // 0x8015E930
 void RendWaitFreeDL(void);                                // 0x8015EA34
 BOOL RendHasFreeDL(void);                                 // 0x8015EAF4
@@ -24,7 +24,7 @@ void fn_8015B7D4(void);                                   // 0x8015B7D4
 extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8   sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
 extern u8   lbl_803488F0[];             // 0x803488F0 (24 bytes: copy-filter sample pattern)
-extern u8   lbl_805FB594[];             // 0x805FB594 (render thread object)
+extern u8   gRendThreadState[];             // 0x805FB594 (render thread object)
 extern s32  lbl_805FB4BC;               // 0x805FB4BC (current display list)
 extern s32  lbl_805FB4C0;               // 0x805FB4C0 (a display list is open)
 extern s32  lbl_805FB4C4;               // 0x805FB4C4
@@ -38,7 +38,7 @@ extern s32  lbl_805FB4E0;               // 0x805FB4E0
 extern s32  lbl_805FB4E4;               // 0x805FB4E4
 extern s32  lbl_805FB4E8;               // 0x805FB4E8
 extern s32  lbl_805FB4EC;               // 0x805FB4EC (display lists left)
-extern s32  (*lbl_805FB4F0)(void);      // 0x805FB4F0 (optional callback asked at frame start)
+extern s32  (*gFrameStartCallback)(void);      // 0x805FB4F0 (optional callback asked at frame start)
 extern s32  lbl_805FB500;               // 0x805FB500
 extern s32  lbl_805FB504;               // 0x805FB504
 extern u8   gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)

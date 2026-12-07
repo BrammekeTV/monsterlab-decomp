@@ -25,7 +25,7 @@ extern f32  lbl_80347280[];        // float table indexed by RaySceneTest
 extern void* lbl_805FB4A0;         // particle pool block pointer
 extern s32  gDrawSyncCount;          // dispatch table count
 extern u8   gDrawSyncKeys[];        // dispatch table keys
-extern u8   lbl_8040AE88[];        // dispatch table handlers
+extern u8   gDrawSyncHandlers[];        // dispatch table handlers
 extern s32  lbl_805FB560;          // render request index
 extern u32  lbl_805FB570;
 extern u32  lbl_805FB574;
@@ -34,9 +34,9 @@ extern u8   lbl_8040D500[];
 extern u8   gEffectHandlePool[];
 extern u8   gFrameFx[];        // frame effects object
 extern u8*  lbl_805FB5A8;
-extern void* lbl_805FB5AC;         // particle list pending an update outside zones
+extern void* gPendingParticleList;         // particle list pending an update outside zones
 extern u8*  lbl_805FB608;          // global object pointer
-extern void* lbl_805FB5DC;
+extern void* gDefaultLight;
 extern s32  lbl_805FB5B8;
 extern u8   lbl_804126D8[];
 extern u8   lbl_804128D8[];
@@ -217,12 +217,12 @@ void fn_80169854(void* arg0, void* arg1) {
 }
 
 // 0x8016A254
-// Detaches the global object at lbl_805FB5AC, releases it, clears its first word and calls the
+// Detaches the global object at gPendingParticleList, releases it, clears its first word and calls the
 // destructor slot (+4) of lbl_805FB608.
 void fn_8016A254(void) {
-    void* obj = lbl_805FB5AC;
+    void* obj = gPendingParticleList;
     lbl_805FB5A8 = NULL;
-    lbl_805FB5AC = NULL;
+    gPendingParticleList = NULL;
     SgOwner_ReleaseAll(obj);
     *(s32*)obj = 0;
     (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(obj, lbl_805FB608);
@@ -243,10 +243,10 @@ void fn_8016B7AC(void) {
 }
 
 // 0x8016E2CC
-// Releases the object at lbl_805FB5DC, clears the pointer and runs fn_80188E14.
+// Releases the object at gDefaultLight, clears the pointer and runs fn_80188E14.
 void fn_8016E2CC(void) {
-    fn_80173164(lbl_805FB5DC);
-    lbl_805FB5DC = NULL;
+    fn_80173164(gDefaultLight);
+    gDefaultLight = NULL;
     fn_80188E14();
 }
 

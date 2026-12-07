@@ -30,7 +30,7 @@ s32  fn_80156A88(void);                                                       //
 extern u8         lbl_8040D500[];   // 0x8040D500 (object with a float at +0x14C)
 extern u8         lbl_80348950[];   // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8         lbl_80348A10[];   // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32        lbl_80348AD0;     // 0x80348AD0
+extern u32        gTexFormatTable;     // 0x80348AD0
 extern u8         lbl_80348AF0[];   // 0x80348AF0 (hex text of the 32x32 film dust texture)
 extern u8         lbl_80348EF8[];   // 0x80348EF8
 extern s32        lbl_80376008[];   // 0x80376008 (random generator index table)
@@ -93,7 +93,7 @@ static inline void LoadFilmTexture(u8* t) {
         gTextureLoadCounter++;
         gCachedTexImageAddr[0] = (s32)imgAddr;
         gCachedTlutIndex[0] = 0;
-        u32 cfg = lbl_80348AD0;
+        u32 cfg = gTexFormatTable;
         u8 idx = t[0x13];
         s32 second = *(s32*)(lbl_80348A10 + idx * 0x20);
         Bp(((u32)(t[0xF] - 1) & 0xF) << 12 | 0x84000000u);

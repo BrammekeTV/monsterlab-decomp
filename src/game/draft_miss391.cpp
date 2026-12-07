@@ -26,7 +26,7 @@ extern u8 gSgDrawStats[];     // 0x804129E8 (counters)
 extern u8 lbl_805F9328;       // 0x805F9328 (draw enable byte)
 extern void* gCurrentCamera;    // 0x805FB5F8 (current camera)
 extern s32 gCameraSetCounter;      // 0x805FB5FC (camera set counter)
-extern u8* lbl_805FB610;      // 0x805FB610 (object being drawn)
+extern u8* gSgCurrentObject;      // 0x805FB610 (object being drawn)
 }
 
 typedef void (*DispatchFn)(void* obj, u8* buf, u8* entry);
@@ -336,13 +336,13 @@ void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf) {
     for (s32 i = 0; i < *(s32*)(list + 0x6C); i++, node += 8) {
         u8* obj = *(u8**)(node + 0x70);
         if (type == *(u8*)(obj + 0xD)) {
-            lbl_805FB610 = obj;
+            gSgCurrentObject = obj;
             *(s32*)(gSgDrawStats + 0x34) += 1;
             u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
             (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), buf, e);
-            lbl_805FB610 = obj;
+            gSgCurrentObject = obj;
             fn_801873C0(*(u8**)(node + 0x74), flag, 1);
-            lbl_805FB610 = NULL;
+            gSgCurrentObject = NULL;
             e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
             (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), buf, e);
         }

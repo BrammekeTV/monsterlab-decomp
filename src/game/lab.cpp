@@ -313,7 +313,7 @@ u8*     AnimSetGetClip(void* set, s32 index);
 
 extern f32  lbl_805FDB08;       // 0x805FDB08 (float constant)
 
-extern u8*  lbl_803C6A70[3];    // 0x803C6A70 (robot table)
+extern u8*  gRobotTable[3];    // 0x803C6A70 (robot table)
 
 extern u8*  lbl_803C6A88[3];    // 0x803C6A88 (smasher table)
 
@@ -514,7 +514,7 @@ u32 LabBooks_SetRecipePopup(u8* p, s32 a4);                 // 0x801207D0 (leaf/
 
 void PropPlayAnim(void* prop, int a, int b, BOOL once);  // 0x80069350
 
-extern s32 lbl_805F8A38;
+extern s32 gRobotEvolutionLastRandom;
 }
 
 #define TEXT_UNKNOWN_PART 0x475
@@ -566,11 +566,11 @@ extern f32 lbl_805FDC2C;
 extern f32 lbl_805FDC44;
 }
 
-extern "C++" s32 lbl_805FAF84;                   // selected slot index in the save-block table
+extern "C++" s32 gTroublescopeSlot;                   // selected slot index in the save-block table
 
-extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
+extern "C++" u8* gTroublescopePartImage;                   // loaded part image object (refcount at +0x24)
 
-extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
+extern "C++" s32 gTroublescopePartDef;                   // current part def index, -1 = none
 
 extern "C" {
 u8* MemAllocCounted(s32);  // 0x801D40E0 (alloc)
@@ -907,7 +907,7 @@ s32      LightningTowerGetOnOperatingTable(void);
 void     SetMonsterInventoryPos(s32 a3);
 }
 
-extern u8 lbl_805F8F20[];         // 0x805F8F20 (selected entry pointer, -1 when none)
+extern u8 gIngredientSelection[];         // 0x805F8F20 (selected entry pointer, -1 when none)
 
 extern u8 lbl_805FB290[];         // 0x805FB290 (byte flag)
 
@@ -955,9 +955,9 @@ extern u8           lbl_803E6B28[];
 
 extern u8           lbl_803E6B34[];
 
-extern const char   lbl_805F8EB8[];           // ".sir" file name format
+extern const char   gSirNameFormat[];           // ".sir" file name format
 
-extern const char   lbl_805F8EDC[];           // id-name buffer format
+extern const char   gIdNameFormat[];           // id-name buffer format
 
 extern u8*          gTextureLoadBuffer;             // texture load buffer
 
@@ -1689,31 +1689,31 @@ static inline u8* TsHandle(u32 h) { return (u8*)(uintptr_t)h; }
 
 extern "C" {
 // Shared body of the Troublescope_Set* selectors: st+0x4 names a record whose field at `off` is a
-// part handle. lbl_805F8288 gets that handle's def index (-1 when missing) and lbl_805FAF84 the
+// part handle. gTroublescopePartDef gets that handle's def index (-1 when missing) and gTroublescopeSlot the
 // position of the handle in the save-block table (+0xA58, count at +0x10EC).
 static void TroublescopeSetSlot(s32 off) {
     u8* st = gTroublescopeState;
     if (st == NULL) return;
     u32 p = *(u32*)(st + 0x4);
     if (p == 0) {
-        lbl_805F8288 = -1;
-        lbl_805FAF84 = 0;
+        gTroublescopePartDef = -1;
+        gTroublescopeSlot = 0;
         return;
     }
     u32 q = *(u32*)(TsHandle(p) + off);
     if (q == 0) {
-        lbl_805F8288 = -1;
-        lbl_805FAF84 = 0;
+        gTroublescopePartDef = -1;
+        gTroublescopeSlot = 0;
         return;
     }
     s32 idx = *(s32*)TsHandle(q);
-    lbl_805F8288 = idx;
-    lbl_805FAF84 = 0;
+    gTroublescopePartDef = idx;
+    gTroublescopeSlot = 0;
     if (idx == -1) return;
     u8* save = lbl_805FBBE0;
     s32 count = *(s32*)(save + 0x10EC);
     for (s32 i = 0; i < count; i++) {
-        if (*(u32*)(save + 0xA58 + i * 4) == q) lbl_805FAF84 = i;
+        if (*(u32*)(save + 0xA58 + i * 4) == q) gTroublescopeSlot = i;
     }
 }
 }
@@ -1760,7 +1760,7 @@ static void ResetIdRecord(u8* rec) {
     *(void**)rec = IdPoolNext(gIdPool);
     *(s32*)(rec + 0x4) = 0;
     *(s32*)(rec + 0x38) = 0;
-    SysSprintf((char*)(rec + 8), lbl_805F8EDC);
+    SysSprintf((char*)(rec + 8), gIdNameFormat);
     *(s32*)(rec + 0x3C) = 0;
 }
 
@@ -1949,7 +1949,7 @@ void Troublescope_Init(void) {
     }
     *(s32*)(st + 0x10) = found;
     *(s32*)(gTroublescopeState + 0x14) = *(s32*)(gTroublescopeState + 0x10);
-    lbl_805FAF84 = 0;
+    gTroublescopeSlot = 0;
     *(s32*)(gTroublescopeState + 0x18) = *(s32*)(lbl_805FBBE0 + 0x10E8);
     u8* s = gTroublescopeState;
     SysSprintf((char*)(s + 0x34), lbl_805F828C, *(s32*)(s + 0x10) + 1, *(s32*)(s + 0x18));
@@ -2142,12 +2142,12 @@ ScriptValue Troublescope_GetMonsterName(void) {
 
 // 0x8001FC20
 void Troublescope_UnLoadPartImage(void) {
-    u8* img = lbl_805FAF88;
+    u8* img = gTroublescopePartImage;
     if (img == NULL) return;
     s32 refs = *(s32*)(img + 0x24) - 1;
     *(s32*)(img + 0x24) = refs;
     if (refs == 0) TextureRelease(img);
-    lbl_805FAF88 = NULL;
+    gTroublescopePartImage = NULL;
 }
 
 // 0x800232A4
@@ -3881,7 +3881,7 @@ void RobotEvolutionExperiment_RegisterRobotScripts(void) {
 // 0x8009231C
 // Registers arg0 in the robot table at idx, plays the UI anim and releases its texture.
 void RobotEvolutionRobot_Register(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    lbl_803C6A70[arg1] = arg0;
+    gRobotTable[arg1] = arg0;
     *(s32*)(arg0 + 0x0) = arg1;
     *(void**)(arg0 + 0x4) = arg2;
     *(s32*)(arg0 + 0x8) = 0;
@@ -3909,7 +3909,7 @@ void RobotEvolutionRobot_Register(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 ar
 void RobotEvolutionRobot_Reset(u8* arg0) {
     u8* mon = *(u8**)(arg0 + 0x4);
     if (mon != NULL) ClearEffectSlots(mon + 0x94);
-    lbl_803C6A70[*(s32*)arg0] = NULL;
+    gRobotTable[*(s32*)arg0] = NULL;
     *(s32*)(arg0 + 0x0) = -1;
     *(void**)(arg0 + 0x4) = NULL;
     *(s32*)(arg0 + 0x8) = -1;
@@ -4045,8 +4045,8 @@ void RobotEvolutionExperiment_RobotLanded(u8* arg0) {
     u32 key = *(u32*)(arg0 + 0x10);
     u8* e = 0;
     for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 4) == key) {
-            e = lbl_803C6A70[i];
+        if (*(u32*)(gRobotTable[i] + 4) == key) {
+            e = gRobotTable[i];
             break;
         }
     }
@@ -4067,8 +4067,8 @@ void RobotEvolutionExperiment_RobotReadyToPlay(u8* arg0) {
     u32 key = *(u32*)(arg0 + 0x10);
     u8* e = 0;
     for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 4) == key) {
-            e = lbl_803C6A70[i];
+        if (*(u32*)(gRobotTable[i] + 4) == key) {
+            e = gRobotTable[i];
             break;
         }
     }
@@ -4088,8 +4088,8 @@ void RobotEvolutionExperiment_RobotReadyToPlay(u8* arg0) {
 void RobotEvolutionExperiment_RobotShowAnswer(u8* self) {
     u8* entry = NULL;
     for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 4) == *(u32*)(self + 0x10)) {
-            entry = lbl_803C6A70[i];
+        if (*(u32*)(gRobotTable[i] + 4) == *(u32*)(self + 0x10)) {
+            entry = gRobotTable[i];
             break;
         }
     }
@@ -4114,17 +4114,17 @@ void RobotEvolutionExperiment_RobotGetUniqueRandomZeroToMax(s32 a0) {
     u32 n;
     u32 again;
     if (a0 < 0) {
-        lbl_805F8A38 = -1;
+        gRobotEvolutionLastRandom = -1;
         return;
     }
     n = (u32)a0 + 1u;
     do {
         s32 r = (s32)(RandomU32() % n);
-        lbl_805F8A38 = r;
+        gRobotEvolutionLastRandom = r;
         again = 0;
-        if (r == *(s32*)(lbl_803C6A70[0] + 0x44)) again = 1;
-        if (r == *(s32*)(lbl_803C6A70[1] + 0x44)) again = 1;
-        if (r == *(s32*)(lbl_803C6A70[2] + 0x44)) again = 1;
+        if (r == *(s32*)(gRobotTable[0] + 0x44)) again = 1;
+        if (r == *(s32*)(gRobotTable[1] + 0x44)) again = 1;
+        if (r == *(s32*)(gRobotTable[2] + 0x44)) again = 1;
     } while (again != 0);
 }
 
@@ -4134,8 +4134,8 @@ s32 RobotEvolutionExperiment_RobotGameOver(u8* arg0) {
     u32 key = *(u32*)(arg0 + 0x10);
     u8* e = 0;
     for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 4) == key) {
-            e = lbl_803C6A70[i];
+        if (*(u32*)(gRobotTable[i] + 4) == key) {
+            e = gRobotTable[i];
             break;
         }
     }
@@ -4152,8 +4152,8 @@ void RobotEvolutionExperiment_RobotPlayLoopingAnimSound(ScriptCtx* a0) {
     u8* found = NULL;
     s32 i;
     for (i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 0x4) == *(u32*)((u8*)a0 + 0x10)) {
-            found = lbl_803C6A70[i];
+        if (*(u32*)(gRobotTable[i] + 0x4) == *(u32*)((u8*)a0 + 0x10)) {
+            found = gRobotTable[i];
             break;
         }
     }
@@ -7068,7 +7068,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
             u8* buf = gTextureLoadBuffer;
             s32 mode = *(s32*)(gTextureSlots + ((u32)lbl_805FB22C << 6) + 0x38);
             char path[0x40];
-            SysSprintf(path, lbl_805F8EB8, lbl_8036C8DC);
+            SysSprintf(path, gSirNameFormat, lbl_8036C8DC);
             void* handle = SirLoad(gIdPool, path, buf, 0xC0000, mode);
             lbl_805FB228 = 1;
             *(void**)(gTextureSlots + ((u32)lbl_805FB22C << 6)) = handle;
@@ -7102,7 +7102,7 @@ s32 fn_801098DC(s32 id) {
             *(void**)rec = IdPoolNext(gIdPool);
             *(s32*)(rec + 0x4) = 0;
             *(s32*)(rec + 0x38) = 0;
-            SysSprintf((char*)(rec + 8), lbl_805F8EDC);
+            SysSprintf((char*)(rec + 8), gIdNameFormat);
             *(s32*)(rec + 0x3C) = 0;
             gTextureSlotsInUse = gTextureSlotsInUse - 1;
         } else {
@@ -7114,7 +7114,7 @@ s32 fn_801098DC(s32 id) {
             *(void**)rec = IdPoolNext(gIdPool);
             *(s32*)(rec + 0x4) = 0;
             *(s32*)(rec + 0x38) = 0;
-            SysSprintf((char*)(rec + 8), lbl_805F8EDC);
+            SysSprintf((char*)(rec + 8), gIdNameFormat);
             *(s32*)(rec + 0x3C) = 0;
             gTextureSlotsInUse = gTextureSlotsInUse - 1;
             lbl_805FB228 = 0;
@@ -8201,7 +8201,7 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
 // 1 when the selected-entry pointer is not the -1 sentinel.
 // 0x80119B78
 s32 IngredientSelection_IsActive(void) {
-    return *(s32*)lbl_805F8F20 != -1;
+    return *(s32*)gIngredientSelection != -1;
 }
 
 // 1 when the byte flag is not 1.
@@ -8213,7 +8213,7 @@ s32 IngredientSelection_IsFinished(void) {
 
 // 0x80119FF4
 extern "C" s32 IngredientSelection_GetRecipe(void) {
-    return *(s32*)lbl_805F8F20;
+    return *(s32*)gIngredientSelection;
 }
 
 // 0x80119FFC

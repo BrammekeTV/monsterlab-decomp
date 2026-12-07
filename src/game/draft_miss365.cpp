@@ -26,9 +26,9 @@ extern u8  lbl_80412B20[];    // 0x80412B20 (static record)
 extern u8  gSgDrawStats[];    // 0x804129E8 (draw statistics)
 extern u8  lbl_80401000[];    // 0x80401000
 extern u8  lbl_8055C978[];    // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
-extern u8  lbl_8055C9A8[];    // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
-extern u8  lbl_8055C9D8[];    // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
-extern u8  lbl_805FBBB4[];    // 0x805FBBB4 (listener-position valid flag per id)
+extern u8  gListenerForward[];    // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
+extern u8  gListenerUp[];    // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
+extern u8  gListenerPosValid[];    // 0x805FBBB4 (listener-position valid flag per id)
 extern s32 lbl_805FB4BC;      // 0x805FB4BC (current viewport index)
 extern s32 lbl_805FB4C0;      // 0x805FB4C0 (display-list recording flag)
 extern s32 lbl_805FB4C8;      // 0x805FB4C8 (render budget)
@@ -217,7 +217,7 @@ void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
         return;
     }
     f32* pos = (f32*)lbl_8055C978;
-    f32* fwdTab = (f32*)lbl_8055C9A8;
+    f32* fwdTab = (f32*)gListenerForward;
     f32 ox = *(f32*)(arg0 + 0x18);
     f32 oy = *(f32*)(arg0 + 0x1C);
     f32 oz = *(f32*)(arg0 + 0x20);
@@ -226,7 +226,7 @@ void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
     f32 dir[3] = {ox - pos[0], oy - pos[1], oz - pos[2]};
     s32 best = 0;
     for (s32 i = 1; i < 4; i++) {
-        if (lbl_805FBBB4[i] != 0) {
+        if (gListenerPosValid[i] != 0) {
             f32* p = pos + i * 3;
             f32 d[3] = {ox - p[0], oy - p[1], oz - p[2]};
             f32 bestL2 = (dir[0] * dir[0] + dir[1] * dir[1]) + dir[2] * dir[2];
@@ -263,7 +263,7 @@ void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
     f32 fn_[3];
     Normalize3(fwd, fn_);
     f32 up[3];
-    Normalize3((f32*)(lbl_8055C9D8 + best * 12), up);
+    Normalize3((f32*)(gListenerUp + best * 12), up);
 
     // right = fwd x up, up2 = right x fwd
     f32 right[3] = {fn_[1] * up[2] - fn_[2] * up[1], fn_[2] * up[0] - fn_[0] * up[2],

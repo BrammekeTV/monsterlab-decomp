@@ -43,7 +43,7 @@ void LightFogParams_Init(u8* p);                                                
 extern s32 lbl_80348938[6];             // 0x80348938
 extern u8 lbl_80348950[];               // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8 lbl_80348A10[];               // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 lbl_80348AD0;                // 0x80348AD0
+extern u32 gTexFormatTable;                // 0x80348AD0
 
 extern u8 gRenderTargetTables[];               // 0x80401C30
 extern u8 lbl_80401C40[];               // 0x80401C40
@@ -54,7 +54,7 @@ extern s32 gCachedTexImageAddr[8];             // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];             // 0x8040AE10
 extern s32 gTextureLoadCounter;                // 0x805FB4B0
 extern s32 lbl_805FB518;                // 0x805FB518
-extern void* lbl_805FB5DC;              // 0x805FB5DC
+extern void* gDefaultLight;              // 0x805FB5DC
 
 extern f32 lbl_805FF1BC;                // 0x805FF1BC
 extern f32 lbl_805FF228;                // 0x805FF228
@@ -74,7 +74,7 @@ static void GxBpWrite(u32 value) {
 // programs the GX copy/texture registers and draws its 17 tile blocks.
 static void RenderCaptureLayers(void) {
     Rend_SetupFullscreenLayer();
-    u32 cfg = lbl_80348AD0;
+    u32 cfg = gTexFormatTable;
     s32* enabled = (s32*)(gRenderTargetTables + 0x2410);
     u8* tblB = gRenderTargetTables + 0x7520;
     u8* tblA = gRenderTargetTables + 0x2420;
@@ -228,7 +228,7 @@ void fn_801601DC(u8* p) {
 
 // 0x8016DDAC
 // Rotates the vector at +0x18 by the quaternion built from the axis at +0/+4/+8 (angle lbl_805FF604) and
-// writes the result into the X/Y/Z fields at +0x38/+0x3C/+0x40 of the object at lbl_805FB5DC.
+// writes the result into the X/Y/Z fields at +0x38/+0x3C/+0x40 of the object at gDefaultLight.
 void fn_8016DDAC(u8* p) {
     Vec3 axis;
     Quat q;
@@ -252,9 +252,9 @@ void fn_8016DDAC(u8* p) {
     f32 rx = ((ty * nz) + ((tw * nx) + (tx * q.w))) - (tz * ny);
     f32 ry = (tz * nx) + ((ty * q.w) + ((tw * ny) - (tx * nz)));
     f32 rz = (tz * q.w) + (((tw * nz) + (tx * ny)) - (ty * nx));
-    *(f32*)((u8*)lbl_805FB5DC + 0x38) = rx;
-    *(f32*)((u8*)lbl_805FB5DC + 0x3C) = ry;
-    *(f32*)((u8*)lbl_805FB5DC + 0x40) = rz;
+    *(f32*)((u8*)gDefaultLight + 0x38) = rx;
+    *(f32*)((u8*)gDefaultLight + 0x3C) = ry;
+    *(f32*)((u8*)gDefaultLight + 0x40) = rz;
 }
 
 }  // extern "C"

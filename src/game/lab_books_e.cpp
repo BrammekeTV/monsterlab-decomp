@@ -8,11 +8,11 @@ extern "C" {
 
 extern "C" {
 extern u8  gLabBooksSections[];                   // 0x805FB248 (lab books section table pointer)
-extern u8  lbl_805FB250[];                   // 0x805FB250 (texture pointer, released by PartInfo_UnloadModel)
-extern u8  lbl_805FB254[];                   // 0x805FB254 (texture pointer, released by PartInfo_UnloadModel)
+extern u8  gPartModelTexture[];                   // 0x805FB250 (texture pointer, released by PartInfo_UnloadModel)
+extern u8  gPartDefectTexture[];                   // 0x805FB254 (texture pointer, released by PartInfo_UnloadModel)
 extern u8  lbl_805FB290[];                   // 0x805FB290 (byte flag)
 extern u8  lbl_805FB291[];                   // 0x805FB291 (byte flag)
-extern u8  lbl_805F8F20[];                   // 0x805F8F20 (pointer to the selected entry)
+extern u8  gIngredientSelection[];                   // 0x805F8F20 (pointer to the selected entry)
 extern u8  lbl_805FBBE0[];                   // 0x805FBBE0 (save block pointer)
 extern u8  lbl_803E6B28[];                   // 0x803E6B28 (list entry record: +0 kind, +4 index)
 extern u8  lbl_803E6B34[];                   // 0x803E6B34 (list entry record: +0 kind, +4 index)
@@ -158,10 +158,10 @@ const char* fn_80118F44(u8* p) {
 }
 
 // 0x80119798
-// Selects the entry p: records it in lbl_805F8F20, resets both list records (index -1, kind 0 /
+// Selects the entry p: records it in gIngredientSelection, resets both list records (index -1, kind 0 /
 // 1), sets the two flag bytes, refreshes the list and tells the lab about the new selection.
 void IngredientSelection_Start(u8* p) {
-    *(void**)lbl_805F8F20 = p;
+    *(void**)gIngredientSelection = p;
     *(s32*)(lbl_803E6B28 + 0x4) = -1;
     *(s32*)(lbl_803E6B28 + 0x0) = 0;
     *(s32*)(lbl_803E6B34 + 0x4) = -1;
@@ -175,7 +175,7 @@ void IngredientSelection_Start(u8* p) {
 // 0x80119BA8
 // Clears the selected-entry pointer and both list indices, then notifies the lab (-1 index).
 void IngredientSelection_Cancel(void) {
-    *(void**)lbl_805F8F20 = (void*)(intptr_t)-1;
+    *(void**)gIngredientSelection = (void*)(intptr_t)-1;
     *(s32*)(lbl_803E6B28 + 0x4) = -1;
     *(s32*)(lbl_803E6B34 + 0x4) = -1;
     fn_80218588((u8*)gLab, -1);
@@ -216,24 +216,24 @@ s32 LabBookSetA_PageIndexFromHash(u8* unused, s32 hash) {
 }
 
 // 0x801167D4
-// Drops one reference from each of the two cached model textures (lbl_805FB250 / lbl_805FB254);
+// Drops one reference from each of the two cached model textures (gPartModelTexture / gPartDefectTexture);
 // a texture is released when its count reaches zero, and the cache slot is cleared.
 void PartInfo_UnloadModel(void) {
-    u8* a = *(u8**)lbl_805FB250;
+    u8* a = *(u8**)gPartModelTexture;
     if (a != 0) {
         s32 refs = *(s32*)(a + 0x24) - 1;
         *(s32*)(a + 0x24) = refs;
         if (refs == 0) TextureRelease(a);
     }
-    *(u8**)lbl_805FB250 = 0;
+    *(u8**)gPartModelTexture = 0;
 
-    u8* b = *(u8**)lbl_805FB254;
+    u8* b = *(u8**)gPartDefectTexture;
     if (b != 0) {
         s32 refs = *(s32*)(b + 0x24) - 1;
         *(s32*)(b + 0x24) = refs;
         if (refs == 0) TextureRelease(b);
     }
-    *(u8**)lbl_805FB254 = 0;
+    *(u8**)gPartDefectTexture = 0;
 }
 
 }  // extern "C"

@@ -30,9 +30,9 @@ extern s32  lbl_80349000[];     // 0x80349000 (4-word block)
 extern f32  lbl_806001C8;       // 0x806001C8 (float constant)
 
 extern u8   lbl_804DD0F0[];     // 0x804DD0F0
-extern u8   lbl_805FB768[];     // 0x805FB768 (static object)
-extern s32  lbl_805FB928;       // 0x805FB928
-extern u32  lbl_805FB92C;       // 0x805FB92C
+extern u8   gPlayTimeTimer[];     // 0x805FB768 (static object)
+extern s32  gPlayTimeHi;       // 0x805FB928
+extern u32  gPlayTimeLo;       // 0x805FB92C
 extern u8   lbl_805FB930;       // 0x805FB930
 
 // 0x801F8110
@@ -123,9 +123,9 @@ void fn_801EF980(s32 arg0) {
 
 // 0x801F052C
 void fn_801F052C(void) {
-    u64 ret = fn_801425DC(lbl_805FB768);
-    lbl_805FB928 = (s32)(u32)(ret >> 32);
-    lbl_805FB92C = (u32)ret;
+    u64 ret = fn_801425DC(gPlayTimeTimer);
+    gPlayTimeHi = (s32)(u32)(ret >> 32);
+    gPlayTimeLo = (u32)ret;
     lbl_805FB930 = 0;
 }
 

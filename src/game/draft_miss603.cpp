@@ -55,7 +55,7 @@ extern u8 lbl_805FBAA4;         // 0x805FBAA4
 extern u8 lbl_805F98C0;         // 0x805F98C0
 extern u8 lbl_805F98C1;         // 0x805F98C1
 extern u8 gVoiceSlots[];       // 0x8051E6A8
-extern u8 lbl_80386ED0[];       // 0x80386ED0 (debug string block)
+extern u8 gNetErrorText[];       // 0x80386ED0 (debug string block)
 extern s32 lbl_805FBB4C;        // 0x805FBB4C
 extern s32 lbl_805FBB50;        // 0x805FBB50
 
@@ -589,7 +589,7 @@ s32 WiiDriver_InitSockets(void) { // lint:ok
     if (lbl_805FB380 != 0) {
         return 1;
     }
-    OSReport((const char*)(lbl_80386ED0 + 0x4D0));
+    OSReport((const char*)(gNetErrorText + 0x4D0));
     tbl[0] = (void*)WiiDriverHeap_AllocAligned;
     tbl[1] = (void*)WiiDriverHeap_FreeAligned;
     lbl_805FBB4C = 0;
@@ -597,18 +597,18 @@ s32 WiiDriver_InitSockets(void) { // lint:ok
     r = fn_80323644(tbl, (void*)WiiDriverHeap_FreeAligned, (void*)WiiDriverHeap_AllocAligned);
     lbl_805FBB4C = r;
     if (r == -28 || r == -49) {
-        OSReport((const char*)(lbl_80386ED0 + 0x4DC), lbl_805FBB4C, SoErrorName(lbl_805FBB4C));
+        OSReport((const char*)(gNetErrorText + 0x4DC), lbl_805FBB4C, SoErrorName(lbl_805FBB4C));
         return 0;
     }
-    OSReport((const char*)(lbl_80386ED0 + 0x4F0));
-    OSReport((const char*)(lbl_80386ED0 + 0x4FC));
+    OSReport((const char*)(gNetErrorText + 0x4F0));
+    OSReport((const char*)(gNetErrorText + 0x4FC));
     r2 = fn_80323908();
     lbl_805FBB50 = r2;
     if (r2 != 0 && (r2 >= 0 || r2 != -7)) {
-        OSReport((const char*)(lbl_80386ED0 + 0x4DC), lbl_805FBB50, SoErrorName(lbl_805FBB50));
+        OSReport((const char*)(gNetErrorText + 0x4DC), lbl_805FBB50, SoErrorName(lbl_805FBB50));
         return 0;
     }
-    OSReport((const char*)(lbl_80386ED0 + 0x4F0));
+    OSReport((const char*)(gNetErrorText + 0x4F0));
     return 1;
 }
 

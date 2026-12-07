@@ -156,7 +156,7 @@ void*   UIAnim_FindByName(void* set, u32 hash);        // 0x80198F1C
 
 void    Challenge_StartTimer(u8* p, f32 v);               // 0x800223F0
 
-extern u32   lbl_805FAFA4;                       // screen element hash
+extern u32   gCursorElementHash;                       // screen element hash
 
 extern f32   lbl_805FCEB8;                       // float constant (-1000.0)
 
@@ -545,7 +545,7 @@ void ScrubChallenge_Start(u8* a) {
         (*(VFnI*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 2);
 
         el = (u8*)ScreenSetsCurrent(gScreenSets);
-        lbl_805FAFA4 = 0x8F972075u;
+        gCursorElementHash = 0x8F972075u;
         if (el != NULL) {
             u8* set = el;
             *(void**)(a + 0x154) = ScreenSetFindElement(set, 0x0C0A089Au);

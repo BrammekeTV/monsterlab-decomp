@@ -27,7 +27,7 @@ extern u8         lbl_805FB50E;      // 0x805FB50E (GX shadow byte)
 extern u8         lbl_805F9211;      // 0x805F9211 (GX value byte)
 extern u8         gGXCopyFilter;      // 0x805F9212 (GX filter value)
 extern u8         lbl_80412B00[];    // 0x80412B00 (4 record pointers)
-extern u8         lbl_80412B10[];    // 0x80412B10 (4 record pointers)
+extern u8         gPassStateRecords[];    // 0x80412B10 (4 record pointers)
 
 extern "C" {
 
@@ -191,7 +191,7 @@ void fn_8017A56C(void) {
 }
 
 // 0x80182A1C
-// Create the four 0xD20-byte records stored in lbl_80412B10 and initialise each one.
+// Create the four 0xD20-byte records stored in gPassStateRecords and initialise each one.
 void fn_80182A1C(void) {
     s32 i;
     u8* rec;
@@ -200,7 +200,7 @@ void fn_80182A1C(void) {
         rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))lbl_805FB608)(0xD20, 0x10, 0x12, 0, 0);
         *(s32*)(rec + 0x0) = 0;
         fn_8017A618(rec);
-        *(void**)(lbl_80412B10 + i * 4) = rec;
+        *(void**)(gPassStateRecords + i * 4) = rec;
         fn_8017ABB8(rec, i);
     }
 }

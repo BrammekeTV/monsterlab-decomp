@@ -21,7 +21,7 @@ extern f32 lbl_805FF838;            // 0x805FF838 (default result)
 extern u8  lbl_80412B20[];          // 0x80412B20 (static record)
 extern u8  lbl_80412B80[];          // 0x80412B80 (static record)
 extern u8  lbl_80412BC0[];          // 0x80412BC0 (static table)
-extern u8  lbl_80412BE0[];          // 0x80412BE0 (static record)
+extern u8  gScreenSize[];          // 0x80412BE0 (static record)
 extern u8* lbl_805FB608;            // 0x805FB608 (global object pointer)
 extern s32 lbl_805FB628;            // 0x805FB628
 extern s32 lbl_805FB62C;            // 0x805FB62C
@@ -185,12 +185,12 @@ void fn_80188E14(void) {
 }
 
 // 0x80188E5C
-// Resets the static state: initialises lbl_80412BE0, runs the lbl_80412BC0 setup with p, clears
+// Resets the static state: initialises gScreenSize, runs the lbl_80412BC0 setup with p, clears
 // its entries, zeroes the two counters at lbl_805FB628/2C, sets lbl_805FB630 to -1, then calls
 // VideoMode_Select.
 void fn_80188E5C(u8* p) {
-    UI_ComputeViewport(lbl_80412BE0);
-    UIAtlas_DrawAll(lbl_80412BC0, lbl_80412BE0, p);
+    UI_ComputeViewport(gScreenSize);
+    UIAtlas_DrawAll(lbl_80412BC0, gScreenSize, p);
     fn_80187D50(lbl_80412BC0);
     lbl_805FB628 = 0;
     lbl_805FB62C = 0;

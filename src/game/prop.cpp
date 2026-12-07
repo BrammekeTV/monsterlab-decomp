@@ -83,9 +83,9 @@ extern u8 gWorldState[];                  // 0x803E6D00
 
 extern u8 lbl_803C4298[];                 // 0x803C4298
 
-extern u8 lbl_805FB1D8[];                 // 0x805FB1D8 (2 entries of 4 bytes: u16 flags, u8 locator index)
+extern u8 gLaserLocators[];                 // 0x805FB1D8 (2 entries of 4 bytes: u16 flags, u8 locator index)
 
-extern u8* lbl_805FB1E0[];                // 0x805FB1E0 (2 effect objects)
+extern u8* gLaserEffects[];                // 0x805FB1E0 (2 effect objects)
 
 extern f32 lbl_805FD520;                  // 0x805FD520
 
@@ -812,7 +812,7 @@ void Prop_TrackTarget(u8* self, f32 dt) {
 void Prop_UpdateLocatorBeams(u8* self) {
     for (s32 i = 0; i < 2; i++) {
         f32 e[12];
-        if (!LoadLocatorEntry(self, lbl_805FB1D8 + i * 4, e)) continue;
+        if (!LoadLocatorEntry(self, gLaserLocators + i * 4, e)) continue;
 
         f32 p[3] = { e[9], e[10], e[11] };
         Vec3 axis = QuatGetAxisY((const Quat*)(self + 0x17C));
@@ -823,7 +823,7 @@ void Prop_UpdateLocatorBeams(u8* self) {
             end[1] = hit[1];
             end[2] = hit[2];
         }
-        if (lbl_805FB1E0[i] != NULL) {
+        if (gLaserEffects[i] != NULL) {
             u8* tp = *(u8**)(*(u8**)(lbl_803C4298 + 4) + 4);
             f32 vx = *(f32*)(tp + 0x0) - p[0];
             f32 vy = *(f32*)(tp + 0x4) - p[1];
@@ -837,10 +837,10 @@ void Prop_UpdateLocatorBeams(u8* self) {
             f32 hz = n.z * 0.25f;
             f32 a[3] = { p[0] + hx, p[1] + hy, p[2] + hz };
             f32 b[3] = { p[0] - hx, p[1] - hy, p[2] - hz };
-            fn_801C5C74(lbl_805FB1E0[i], a, b);
+            fn_801C5C74(gLaserEffects[i], a, b);
             f32 a2[3] = { end[0] + hx, end[1] + hy, end[2] + hz };
             f32 b2[3] = { end[0] - hx, end[1] - hy, end[2] - hz };
-            fn_801C5CC0(lbl_805FB1E0[i], a2, b2);
+            fn_801C5CC0(gLaserEffects[i], a2, b2);
         }
     }
 }

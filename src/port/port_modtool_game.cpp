@@ -58,8 +58,8 @@ void FrameFx_Flash_Apply(u8* mgr, u8* rec);                                   //
 void fn_80156F40(s32 layer);                                          // 0x80156F40: a blur layer on
 void fn_80156F58(s32 layer);                                          // 0x80156F58: and off
 extern f32 lbl_805FF2B0;       // 0x805FF2B0: the strength of the level 3 blur (0.37)
-extern s32 lbl_805FB550;       // 0x805FB550: frame buffer width
-extern s32 lbl_805FB554;       // 0x805FB554: and height
+extern s32 gFrameBufferWidth;       // 0x805FB550: frame buffer width
+extern s32 gFrameBufferHeight;       // 0x805FB554: and height
 extern s32 gPendingRenderMode;       // 0x805FB520: the frame has a scene to end
 extern s32 gCachedTexImageAddr[];     // 0x8040ADF0: the images the post-process last loaded (it skips a reload)
 extern s32 gCachedTlutIndex[];     // 0x8040AE10
@@ -101,7 +101,7 @@ void GXSetTevSwapModeTable(s32 table, s32 r, s32 g, s32 b, s32 a);
 void GXSetTevDirect(s32 stage);
 void GXSetNumIndStages(s32 count);
 void GXFlush(void);
-extern u8  lbl_80412B10[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (fn_80182A1C makes them)
+extern u8  gPassStateRecords[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (fn_80182A1C makes them)
 extern s32 lbl_805FB4C8;      // 0x805FB4C8 (render budget)
 extern u8  lbl_80401000[];    // 0x80401000: the view matrix the skinned draws start from
 extern s32 lbl_805FB4C4;      // 0x805FB4C4 (display list write offset): the skinned pass's matrices go there
@@ -194,13 +194,13 @@ bool Start(std::string* error) {
     if (!sFifo) { *error = "out of memory"; return false; }
     GXInit(sFifo, kFifoSize);
     for (int i = 0; i < 4; i++) {
-        if (*(void**)(lbl_80412B10 + i * 4)) continue;
+        if (*(void**)(gPassStateRecords + i * 4)) continue;
         u8* rec = (u8*)PortHostAlloc(0xD20 + 16);
         if (!rec) { *error = "out of memory"; return false; }
         rec = (u8*)(((uintptr_t)rec + 15) & ~(uintptr_t)15);
         memset(rec, 0, 0xD20);
         fn_8017A618(rec);
-        *(void**)(lbl_80412B10 + i * 4) = rec;
+        *(void**)(gPassStateRecords + i * 4) = rec;
         fn_8017ABB8(rec, i);
     }
     lbl_805FB4C8 = 0x7FFFFFFF;
@@ -241,13 +241,13 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char
 
 inline f32 RdF(const u8* p) { f32 f; memcpy(&f, p, 4); return f; }
 
-// A material's draw sends its GX state record where it differs from the pass's record (lbl_80412B10[pass]), and the
+// A material's draw sends its GX state record where it differs from the pass's record (gPassStateRecords[pass]), and the
 // draw after it sends the pass's record back (fn_80181DE0, fn_80181F80): between materials the GX holds the pass's
 // state. The game starts from it; here the engine sends the whole of it at the start of a pass, against a record
 // that differs from it in every field (SirGxStateSlot: words, bytes and halves; the material pointer stays NULL).
 void SendPassState(s32 pass) {
     static u8 other[SIR_GX_STATE_SIZE + 16];
-    u8* rec = *(u8**)(lbl_80412B10 + pass * 4);
+    u8* rec = *(u8**)(gPassStateRecords + pass * 4);
     u8* o = (u8*)(((uintptr_t)other + 15) & ~(uintptr_t)15);
     memcpy(o, rec, SIR_GX_STATE_SIZE);
     for (u32 off = 4; off < SIR_GX_STATE_SIZE; off += 4) {
@@ -369,8 +369,8 @@ void Targets(void) {
     static EngineMemCallbacks mem;
     mem.alloc = TargetAlloc;
     gRendMem = &mem;
-    lbl_805FB550 = 640;
-    lbl_805FB554 = 480;
+    gFrameBufferWidth = 640;
+    gFrameBufferHeight = 480;
     RendInitTargets();
 }
 

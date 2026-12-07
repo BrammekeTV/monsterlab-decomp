@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-extern u8 lbl_804DD100[];   // bump pool block (see BumpPool_Advance / fn_801EE38C)
+extern u8 gBumpPoolBlock[];   // bump pool block (see BumpPool_Advance / fn_801EE38C)
 extern u8 lbl_805FB868[];   // holds a function pointer (called with the code, see fn_801DC430)
 extern u8 lbl_805FB900[];   // holds a pointer to an object whose first word is a function pointer
 
@@ -95,14 +95,14 @@ s32 fn_801EE1F8(u8* a, s32 n) {
     return 1;
 }
 
-// Shared helper for the pool allocators below: reserves `size` bytes from lbl_804DD100 so the
+// Shared helper for the pool allocators below: reserves `size` bytes from gBumpPoolBlock so the
 // returned address is a multiple of `align` (a power of two). Returns 0 if the pool is full.
 static s32 PoolAllocAligned(s32 size, s32 align) {
-    s32 cur = fn_801EE38C(lbl_804DD100);
+    s32 cur = fn_801EE38C(gBumpPoolBlock);
     s32 pad = 0;
     s32 low = (align - 1) & cur;
     if (low != 0) pad = align - low;
-    s32 base = BumpPool_Advance(lbl_804DD100, size + pad);
+    s32 base = BumpPool_Advance(gBumpPoolBlock, size + pad);
     if (base == 0) return 0;
     return base + pad;
 }

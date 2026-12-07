@@ -144,7 +144,7 @@ s32   SegmentVsTriangles(f32* boxMin, f32* boxMax, u8* shapes, s32 count, f32* o
 f64   fn_8033F20C(f64 x, f64 y);                                    // 0x8033F20C (pow)
 
 extern u8  gWorldState[];       // 0x803E6D00
-extern u8  lbl_803EA0D0[];      // 0x803EA0D0 (array of 0x48-byte collision shapes)
+extern u8  gCollectedTriangles[];      // 0x803EA0D0 (array of 0x48-byte collision shapes)
 extern f32 lbl_8047C5B8[12];    // 0x8047C5B8 (scratch 3x4 matrix)
 extern u8  lbl_8047C7AC[];      // 0x8047C7AC (effect table)
 extern s32 lbl_8048A830[];      // 0x8048A830 (16 corner masks, built by fn_801E40DC)
@@ -902,7 +902,7 @@ void fn_801E3CFC(u8* obj) {
         boxMin[0] = cx - ext[0];
         boxMin[1] = cy - ext[1];
         boxMin[2] = cz - ext[2];
-        if (SegmentVsTriangles(boxMin, boxMax, lbl_803EA0D0, lbl_805FB330, out) != 0) {
+        if (SegmentVsTriangles(boxMin, boxMax, gCollectedTriangles, lbl_805FB330, out) != 0) {
             *(f32*)(corner + 0x50) = out[0] + off[0];
             *(f32*)(corner + 0x54) = out[1] + off[1];
             *(f32*)(corner + 0x58) = out[2] + off[2];

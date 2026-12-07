@@ -49,14 +49,14 @@ s32 SaveCurrentScoreSlot(u8* s);                 // 0x802255FC
 
 extern "C++" void* gEventMgr;
 extern u8 gGame[];
-extern u8* lbl_803C6A70[3];
+extern u8* gRobotTable[3];
 extern u8* gLabBooksSections;
 extern u8* lbl_805FB2D0;
 extern u8* lbl_805FB8D8;
 extern u8* lbl_805FBBE0;
 extern u8 gSaveErrorFlag;
 extern s32 gSaveCurrentSlot;
-extern s32 lbl_805F8A38;
+extern s32 gRobotEvolutionLastRandom;
 extern const char gSaveDirString[];
 extern const char lbl_805F8FD8[];
 

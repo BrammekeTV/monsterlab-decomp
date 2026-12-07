@@ -78,9 +78,9 @@ static inline void DefaultStateTail(void) {
 // 0x8014F0A0
 extern "C" void RendBeginFrame(void) {
     lbl_805FB51C = 1;
-    fn_8015E9D8(lbl_805FB594, lbl_805FB518, 2);
+    fn_8015E9D8(gRendThreadState, lbl_805FB518, 2);
     // The original leaves r4-r7 as they are for this call; the queued command has no arguments.
-    fn_8015E7C8(lbl_805FB594, 0, 0, 0, 0);
+    fn_8015E7C8(gRendThreadState, 0, 0, 0, 0);
 
     OpenNextDL();
 
@@ -103,8 +103,8 @@ extern "C" void RendBeginFrame(void) {
     XfHead(0, 0x103F); GXWGFifo._u32 = 1;
 
     s32 wanted = 0;
-    if (lbl_805FB4F0 != NULL) {
-        wanted = lbl_805FB4F0();
+    if (gFrameStartCallback != NULL) {
+        wanted = gFrameStartCallback();
     }
 
     if (lbl_805F9214 != 0 && wanted != 0) {

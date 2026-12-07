@@ -124,7 +124,7 @@ extern u8  lbl_80385CE8[];      // 0x80385CE8 (script callback name table)
 
 extern u8  lbl_804DD0C8[];      // 0x804DD0C8 (vector3 interpolate ids)
 
-extern u8  lbl_804DD0D4[];      // 0x804DD0D4 (quaternion interpolate ids)
+extern u8  gInterpQuatScriptIds[];      // 0x804DD0D4 (quaternion interpolate ids)
 
 extern s32 lbl_805FB8E0;        // 0x805FB8E0
 
@@ -307,7 +307,7 @@ extern "C++" void fn_801B5248(u8* obj, u8* other);      // 0x801B5248
 extern "C" {
 f32    cosf(f32 x);                                                 // 0x8033EC98 (MSL)
 
-extern u8   lbl_803E9FC8[];        // 0x803E9FC8 (light table: array pointers)
+extern u8   gZoneLightTable[];        // 0x803E9FC8 (light table: array pointers)
 
 extern f32  lbl_805FB320;          // 0x805FB320
 
@@ -3088,7 +3088,7 @@ extern "C" void fn_80132BC4(u8* a3) {
 
 extern "C" {
 // 0x80133A84
-// Appends one light record for the zone object to the lbl_803E9FC8 tables at index
+// Appends one light record for the zone object to the gZoneLightTable tables at index
 // lbl_805FB324 (colours, directions, weights from the object) and computes a blend weight from
 // the distance to the player: 0 beyond 1.05 * the object's own extent, cosine falloff inside.
 // The weight is stored and added to the running total lbl_805FB320. Returns 1.
@@ -3101,28 +3101,28 @@ s32 ZoneLightAppend(u8* o, s32 arg1) {
         f32 radius = 0.0f;
         if (!(len2 <= 0.0f)) radius = sqrtf(len2);   // original: frsqrte with two Newton steps
         u8* t;
-        t = *(u8**)(lbl_803E9FC8 + 0xC) + lbl_805FB324 * 0x10;
+        t = *(u8**)(gZoneLightTable + 0xC) + lbl_805FB324 * 0x10;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x54);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x58);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x5C);
         *(f32*)(t + 0xC) = *(f32*)(o + 0x60);
-        t = *(u8**)(lbl_803E9FC8 + 0x3C) + lbl_805FB324 * 0x10;
+        t = *(u8**)(gZoneLightTable + 0x3C) + lbl_805FB324 * 0x10;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x64);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x68);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x6C);
         *(f32*)(t + 0xC) = *(f32*)(o + 0x70);
-        t = *(u8**)(lbl_803E9FC8 + 0x54) + lbl_805FB324 * 0xC;
+        t = *(u8**)(gZoneLightTable + 0x54) + lbl_805FB324 * 0xC;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x74);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x78);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x7C);
-        t = *(u8**)(lbl_803E9FC8 + 0x24) + lbl_805FB324 * 0x10;
+        t = *(u8**)(gZoneLightTable + 0x24) + lbl_805FB324 * 0x10;
         *(f32*)(t + 0x0) = *(f32*)(o + 0x30);
         *(f32*)(t + 0x4) = *(f32*)(o + 0x34);
         *(f32*)(t + 0x8) = *(f32*)(o + 0x38);
         *(f32*)(t + 0xC) = *(f32*)(o + 0x3C);
-        ((f32*)*(u8**)(lbl_803E9FC8 + 0x6C))[lbl_805FB324] = *(f32*)(o + 0x40);
-        ((f32*)*(u8**)(lbl_803E9FC8 + 0x84))[lbl_805FB324] = *(f32*)(o + 0x44);
-        ((f32*)*(u8**)(lbl_803E9FC8 + 0x9C))[lbl_805FB324] = *(f32*)(o + 0x48);
+        ((f32*)*(u8**)(gZoneLightTable + 0x6C))[lbl_805FB324] = *(f32*)(o + 0x40);
+        ((f32*)*(u8**)(gZoneLightTable + 0x84))[lbl_805FB324] = *(f32*)(o + 0x44);
+        ((f32*)*(u8**)(gZoneLightTable + 0x9C))[lbl_805FB324] = *(f32*)(o + 0x48);
         u8* pl = *(u8**)(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0) + 0x4);
         f32 dx = *(f32*)(o + 0x0) - *(f32*)(pl + 0x0);
         f32 dy = *(f32*)(o + 0x4) - *(f32*)(pl + 0x4);
@@ -3132,13 +3132,13 @@ s32 ZoneLightAppend(u8* o, s32 arg1) {
         if (!(d2 <= 0.0f)) dist = sqrtf(d2);   // original: frsqrte with two Newton steps
         f32 lim = 1.05f * radius;
         if (dist > lim) {
-            ((f32*)*(u8**)(lbl_803E9FC8 + 0xB4))[lbl_805FB324] = 0.0f;
+            ((f32*)*(u8**)(gZoneLightTable + 0xB4))[lbl_805FB324] = 0.0f;
         } else {
             f32 t2 = 0.5f * (1.0f + cosf(1.5707964f * (2.0f * (dist / lim))));
-            ((f32*)*(u8**)(lbl_803E9FC8 + 0xB4))[lbl_805FB324] = 0.0f * (1.0f - t2) + 1.0f * t2;
+            ((f32*)*(u8**)(gZoneLightTable + 0xB4))[lbl_805FB324] = 0.0f * (1.0f - t2) + 1.0f * t2;
         }
         u32 k = lbl_805FB324;
-        f32 sum = lbl_805FB320 + ((f32*)*(u8**)(lbl_803E9FC8 + 0xB4))[k];
+        f32 sum = lbl_805FB320 + ((f32*)*(u8**)(gZoneLightTable + 0xB4))[k];
         lbl_805FB324 = k + 1;
         lbl_805FB320 = sum;
     }
@@ -3454,12 +3454,12 @@ void InterpVec3Task_ComputeRate(u8* p, f32 scale) {
 void RegisterInterpolateQuaternionTaskScripts(void) {
     s32 slerp;
 
-    *(s32*)(lbl_804DD0D4 + 4) = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x80), 0xB,
+    *(s32*)(gInterpQuatScriptIds + 4) = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0x80), 0xB,
                                                    (void*)InterpolateQuaternionTask_Update_LERP);
     slerp = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0xA8), 0xB,
                                (void*)InterpolateQuaternionTask_Update_SLERP);
-    *(s32*)(lbl_804DD0D4 + 8) = slerp;
-    *(s32*)(lbl_804DD0D4 + 0) = slerp;
+    *(s32*)(gInterpQuatScriptIds + 8) = slerp;
+    *(s32*)(gInterpQuatScriptIds + 0) = slerp;
     lbl_805FB8E4 = RegisterScriptFunc((const char*)(lbl_80385CE8 + 0xD0), 0x8A,
                                       (void*)InterpolateQuaternionTask_DefaultSetQuaternionCallback);
 }

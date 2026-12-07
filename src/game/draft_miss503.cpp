@@ -40,7 +40,7 @@ extern f32 lbl_805FFAB8;
 extern f32 lbl_80600480;
 
 extern f32 lbl_805FDE40;
-extern s32 lbl_805FB368;
+extern s32 gConnectionState;
 extern s32 lbl_805FB36C;
 extern s32 lbl_805FB370;
 extern s32 lbl_805FB374;
@@ -67,7 +67,7 @@ void WiiDriver_Shutdown(u8* arg0) {
     lbl_805FB380 = 0;
     lbl_805FB36C = 0;
     lbl_805FB370 = 0;
-    lbl_805FB368 = 0;
+    gConnectionState = 0;
     lbl_805FB374 = 0;
     lbl_805FBB3C = lbl_80600480;
     if (lbl_805FBB30 != 0) {

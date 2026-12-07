@@ -132,7 +132,7 @@ s32 fn_802FABA4(u8* rec);                                             // 0x802FA
 extern void* gStringTable2;                  // 0x805FB90C
 extern u8 lbl_80348950[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
-extern u32 lbl_80348AD0;                     // 0x80348AD0
+extern u32 gTexFormatTable;                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48
 extern u8 lbl_80400FF0[];                    // 0x80400FF0
 extern u8 sRendDLs[];                    // 0x80401108 (display-list ring, 0x94 bytes each)

@@ -5,7 +5,7 @@ extern "C++" u8* lbl_805FB608;      // 0x805FB608: object; slot +4 is a function
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" void* lbl_805FAFB8;    // 0x805FAFB8: global object (+0x6C / +0x78 floats, +0xB4 cursor element)
 extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC: voice SFX handle
-extern "C++" u32 lbl_805FAFA4;      // 0x805FAFA4: current cursor element hash
+extern "C++" u32 gCursorElementHash;      // 0x805FAFA4: current cursor element hash
 
 extern "C++" f32 lbl_805FC99C;      // 0x805FC99C: float (cursor height)
 extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
@@ -232,7 +232,7 @@ void PuzzleSetCursor(s32 unused, u32 hash) {
         (*(void (**)(void*, s32))(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
         saved = *(u8**)((u8*)lbl_805FAFB8 + 0xB4) + 0x68;
     }
-    lbl_805FAFA4 = hash;
+    gCursorElementHash = hash;
     void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
     *(void**)((u8*)lbl_805FAFB8 + 0xB4) = el;
     if (saved != NULL) {

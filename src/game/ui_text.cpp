@@ -119,7 +119,7 @@ extern u8  gGXCopyFilter;            // 0x805F9212 (copy filter value)
 
 extern u8  gGXShadowFlags;            // 0x805FB50C (GX shadow flags byte)
 
-extern void* lbl_805FB660;          // 0x805FB660 (font list object)
+extern void* gFontList;          // 0x805FB660 (font list object)
 
 u32    strlen(const char* s);
 
@@ -601,7 +601,7 @@ s32 UIText_Draw(u8* arg0) {
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0;
     UIElement_ApplyBlendMode(arg0);
-    fn_80196E7C((u8*)lbl_805FB660, fn_8018C9DC(gScreenSets, *(s32*)(arg0 + 0x15C)));
+    fn_80196E7C((u8*)gFontList, fn_8018C9DC(gScreenSets, *(s32*)(arg0 + 0x15C)));
     if (*(s32*)(arg0 + 0x64) & 0x10) {
         u8* a = UIRenderModule_TopMatrix((u8*)lbl_805FB658);
 #define A(r, c) (*(f32*)(a + (r) * 0xC + (c) * 4))

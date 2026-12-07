@@ -57,7 +57,7 @@ extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
 extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
 extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
 extern u8 lbl_803C4298[];                    // 0x803C4298
-extern void* lbl_803F2830[];                 // 0x803F2830 (callback table)
+extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
 
 extern void* gQuestCounterState;                   // 0x805FB1C8 (state record pointer)
 extern s32 gFrameCallbackCount;                     // 0x805FB458 (callback table count)
@@ -344,14 +344,14 @@ void FrameCallbacks_Remove(void* arg0) {
 
     if (n > 0) {
         for (; i < n; i++) {
-            if (lbl_803F2830[i] == arg0) break;
+            if (gFrameCallbacks[i] == arg0) break;
         }
     }
     if (i < gFrameCallbackCount) {
         s32 last = gFrameCallbackCount - 1;
         gFrameCallbackCount = last;
         for (s32 k = i; k < last; k++) {
-            lbl_803F2830[k] = lbl_803F2830[k + 1];
+            gFrameCallbacks[k] = gFrameCallbacks[k + 1];
         }
     }
 }

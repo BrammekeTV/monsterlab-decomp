@@ -21,7 +21,7 @@ extern u8 lbl_805FFB08[];
 extern u8 lbl_803C4298[];
 extern u8 lbl_80556AE0[];
 extern u8 lbl_80412BF8[];
-extern u8 lbl_804DD100[];
+extern u8 gBumpPoolBlock[];
 extern u8 gFrameFx[];
 
 // Data table addresses.
@@ -84,7 +84,7 @@ extern "C" u8* fn_80208CDC(void) { return fn_801EF894(lbl_80556AE0); }
 extern "C" u8* fn_8018E0C0(void) { return fn_801EF894(lbl_80412BF8); }
 
 // 0x801EFA18
-extern "C" void fn_801EFA18(void* a3) { fn_801EE2C4(lbl_804DD100); }
+extern "C" void fn_801EFA18(void* a3) { fn_801EE2C4(gBumpPoolBlock); }
 
 // 0x80162C1C
 extern "C" void fn_80162C1C(void) { FrameFx_InitRecords(gFrameFx); }

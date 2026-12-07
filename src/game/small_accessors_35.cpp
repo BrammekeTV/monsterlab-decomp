@@ -14,8 +14,8 @@ extern u8  lbl_805FBB11[];
 extern u8  lbl_805FBB54[];
 extern s32 lbl_805FBB58;
 extern s32 lbl_805FBB5C;
-extern s32 lbl_805FB550;
-extern s32 lbl_805FB554;
+extern s32 gFrameBufferWidth;
+extern s32 gFrameBufferHeight;
 extern u32 gEngineFrameCounter;
 extern u8  lbl_805FB8A8[];
 
@@ -66,10 +66,10 @@ extern "C" u32 fn_80106988(u32 a3) {
 
 // 0x8015DE74
 extern "C" s32 fn_8015DE74(s32 a3, u8* a4, u8* a5, u8* a6) {
-    *(s32*)a5 = lbl_805FB550;
-    *(s32*)a6 = lbl_805FB554;
+    *(s32*)a5 = gFrameBufferWidth;
+    *(s32*)a6 = gFrameBufferHeight;
     *(s32*)a4 = 16;
-    return lbl_805FB554;
+    return gFrameBufferHeight;
 }
 
 // 1 when the object's id at +0xBC is the current one.

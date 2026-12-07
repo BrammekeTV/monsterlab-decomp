@@ -21,7 +21,7 @@ extern u8 lbl_80412BC0[];
 
 extern u8 lbl_80388DB0[];
 extern u8 lbl_803F2088[];
-extern u8 lbl_803F2210[];
+extern u8 gMonsterNameText[];
 extern u8 lbl_8047D2E8[];
 extern u8 lbl_8047D318[];
 
@@ -95,7 +95,7 @@ extern "C" void fn_8020EA84(u8* a3) { *(void**)a3 = lbl_80388DB0; }
 extern "C" u8* fn_8013E3F0(void) { return lbl_803F2088; }
 
 // 0x8013E774
-extern "C" u8* fn_8013E774(void) { return lbl_803F2210; }
+extern "C" u8* fn_8013E774(void) { return gMonsterNameText; }
 
 // 0x801D6790
 extern "C" u8* fn_801D6790(u8* cam) { return lbl_8047D2E8; }

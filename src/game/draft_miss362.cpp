@@ -11,7 +11,7 @@ s32  fn_80139514(void* a, void* b);                              // 0x80139514
 void fn_8016CA24(void* a, void* query, void* cb, void* result);  // 0x8016CA24
 
 extern u8  gWorldState[];       // 0x803E6D00
-extern u8  lbl_80412BE0[];      // 0x80412BE0 (screen size: s32 w, s32 h)
+extern u8  gScreenSize[];      // 0x80412BE0 (screen size: s32 w, s32 h)
 extern s32 lbl_805FB30C;        // 0x805FB30C (entity slot count)
 extern s32 lbl_805FB330;        // 0x805FB330
 extern s32 lbl_805FB628;        // 0x805FB628
@@ -50,10 +50,10 @@ void QuatRotateVec3(u8* out, u8* q, u8* v) {
 void ScreenText_DrawEntry(u8* p) {
     s32 h;
     s32 w;
-    f32 half = (f32)*(s32*)(lbl_80412BE0 + 0x0) * 0.5f;
+    f32 half = (f32)*(s32*)(gScreenSize + 0x0) * 0.5f;
     f32 scale = 1.6f * half;
     f32 x = half + (*(f32*)(p + 0x4) * scale);
-    f32 y = ((f32)*(s32*)(lbl_80412BE0 + 0x4) * 0.5f) + (*(f32*)(p + 0x8) * -scale);
+    f32 y = ((f32)*(s32*)(gScreenSize + 0x4) * 0.5f) + (*(f32*)(p + 0x8) * -scale);
     fn_80188EDC(*(const char**)(p + 0x0), &w, &h);
     switch (*(s32*)(p + 0x18)) {
     case 1:

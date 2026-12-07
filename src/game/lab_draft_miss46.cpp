@@ -137,8 +137,8 @@ void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  /
 void fn_80157494(void);                              // 0x80157494
 extern u8 gRenderTargetTables[];                            // 0x80401C30 (render target table)
 extern const char lbl_803765C0[];                    // 0x803765C0 (target name strings)
-extern const char lbl_805F9240[];                    // "hdrRed"
-extern const char lbl_805F9248[];                    // "hdrBlue"
+extern const char gStrHdrRed[];                    // "hdrRed"
+extern const char gStrHdrBlue[];                    // "hdrBlue"
 extern void* lbl_805FB528;
 extern void* lbl_805FB52C;
 extern u8* lbl_805FB8D8;

@@ -53,12 +53,12 @@ extern const char gEmptyString[];          // 0x805F8200 (empty string)
 
 extern u8   lbl_803C4298[];                // 0x803C4298
 extern u8   lbl_80413400[];                // 0x80413400 (pointer-sized results)
-extern u32  lbl_80413410[];                // 0x80413410 (pad button word, 4 channels)
+extern u32  gPadWords[];                // 0x80413410 (pad button word, 4 channels)
 extern u32  lbl_80413420[];                // 0x80413420 (pad button word, 4 channels)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (lightning manager)
 
 extern u8   lbl_805FB1B8;                  // 0x805FB1B8 (CompoundTask hash cached)
-extern const char* lbl_805FB258;           // 0x805FB258 (last enhancement text)
+extern const char* gDefectText;           // 0x805FB258 (last enhancement text)
 
 extern u8   gDefaultNodeRef[];                // 0x805FB710 (color)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
@@ -102,7 +102,7 @@ void ControlsLock(u8* arg0, s32 arg1) {
 // 0x80116870
 // Texture of an enhancement icon: "ui/msa_enhancements/enhancement_icon%03d" with the number
 // from the record, falling back to the temp icon. Also stores the record's description
-// text (looked up through the string tables) in lbl_805FB258.
+// text (looked up through the string tables) in gDefectText.
 void* EnhancementGetTexture(s32 arg0) {
     u8* rec = *(u8**)(gGameDb->data + 0x3610) + arg0 * 0x24;
     char numbered[0x100];
@@ -123,7 +123,7 @@ void* EnhancementGetTexture(s32 arg0) {
     } else {
         text = StringTableEntry(gStringTable, (u32)id, gEmptyString);
     }
-    lbl_805FB258 = text;
+    gDefectText = text;
 
     if (tex == NULL) {
         strcpy(path, "ui/msa_enhancements/");
@@ -289,7 +289,7 @@ u32 PadGetButtons(s32 arg0) {
 // Pad buttons currently held on channel arg0 (0..3), 0 for other channels.
 u32 PadGetHeld(s32 arg0) {
     if (arg0 < 0 || arg0 >= 4) return 0;
-    return lbl_80413410[arg0];
+    return gPadWords[arg0];
 }
 
 // 0x8022127C

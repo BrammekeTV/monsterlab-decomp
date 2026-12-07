@@ -51,14 +51,14 @@ s32   WPADCanSendStreamData(s32 a);                                           //
 s32   WPADSendStreamData(s32 a, u8* buf, s32 len);                         // 0x80275004
 s32   KPADRead(s32 chan, u8* buf, s32 len);                      // 0x8027F504
 
-extern u8   lbl_804FB8A0[];       // 0x804FB8A0 (4 pad records of 0x10: buf ptr, x, y, status)
+extern u8   gHomeMenuPadRecords[];       // 0x804FB8A0 (4 pad records of 0x10: buf ptr, x, y, status)
 extern u8   lbl_804FB8E0[];       // 0x804FB8E0 (4 pad buffers of 0x840)
 extern u8   lbl_804FDAA0[];       // 0x804FDAA0
 extern u8   lbl_8051E630[];       // 0x8051E630 (0x28-byte buffer)
 extern u8   lbl_8051E680[];       // 0x8051E680 (0x28-byte records)
 extern s32  lbl_805FB518;         // 0x805FB518 (frame counter)
 extern void* gFrameBuffers[];      // 0x805FB538 (frame buffer pointers)
-extern u8   lbl_805FB594[];       // 0x805FB594 (render thread state)
+extern u8   gRendThreadState[];       // 0x805FB594 (render thread state)
 extern u8*  lbl_805FB608;         // 0x805FB608 (heap object, slot +0 = alloc)
 extern u8   lbl_805FBA9C;         // 0x805FBA9C
 extern s32  gUnpausedLoopVoices;         // 0x805FBABC (count of unpaused looping voices)
@@ -98,7 +98,7 @@ void TiltDetector_SetReferenceVector(u8* p, f32* v) {
 // flips the frame buffer.
 void VideoGX_PresentFrame(void) {
     void* fb = gFrameBuffers[lbl_805FB518 & 1];
-    RendQueue_PushType3(lbl_805FB594, lbl_805FB518, 0, 0, 0);  // r5 = &gFrameBuffers (unused); r6/r7 stale
+    RendQueue_PushType3(gRendThreadState, lbl_805FB518, 0, 0, 0);  // r5 = &gFrameBuffers (unused); r6/r7 stale
     lbl_805FB518 += 1;
     GXSetZMode(1, 3, 1);
     GXSetColorUpdate(1);
@@ -333,7 +333,7 @@ void HomeMenu_PollPads(void) {
     u32 sp8[4];
     s32 sp28[4];
     for (s32 i = 0; i < 4; i++) {
-        u8* rec = lbl_804FB8A0 + i * 0x10;
+        u8* rec = gHomeMenuPadRecords + i * 0x10;
         u8* buf = lbl_804FB8E0 + i * 0x840;
         sp28[i] = WPADProbe(i, &sp8[i]);
         *(u32*)(rec + 0xC) = sp8[i];

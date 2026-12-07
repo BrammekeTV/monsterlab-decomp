@@ -31,13 +31,13 @@ void* WiiDriverHeap_Alloc(s32 user, s32 arg1, s32 arg2);     // 0x80207734
 void  fn_802E49B8(s32 a, const char* name, s32 b, void* cb0, void* cb1, f32 timeout);  // 0x802E49B8
 void  fn_802E4D98(s32 id);                       // 0x802E4D98
 
-extern u8  lbl_803E9FC8[];                       // 0x803E9FC8
+extern u8  gZoneLightTable[];                       // 0x803E9FC8
 extern u8  lbl_803EA0B4[];                       // 0x803EA0B4 (three floats)
 
 extern u8  lbl_804FDAA0[];                       // 0x804FDAA0
 extern u8  lbl_805FBB54[];                       // 0x805FBB54 (byte flag)
 extern u8  lbl_8038743C[];                       // 0x8038743C (string)
-extern s32 lbl_805FB368;                         // 0x805FB368
+extern s32 gConnectionState;                         // 0x805FB368
 extern s32 lbl_805FB380;                         // 0x805FB380
 extern s32 lbl_805FBB30;                         // 0x805FBB30
 extern s32 lbl_805FBB38;                         // 0x805FBB38
@@ -61,9 +61,9 @@ extern "C" {
 
 // 0x80135224
 // Sets the three floats of lbl_803EA0B4 and registers the global destructors of the objects
-// in lbl_803E9FC8 (one per 0x18-byte record, eight in all).
+// in gZoneLightTable (one per 0x18-byte record, eight in all).
 void fn_80135224(void) {
-    u8* base = lbl_803E9FC8;
+    u8* base = gZoneLightTable;
 
     *(f32*)(lbl_803EA0B4 + 0x0) = lbl_805FEF18;
     *(f32*)(lbl_803EA0B4 + 0x4) = lbl_805FEF40;
@@ -157,11 +157,11 @@ s32 WiiDriver_Startup(u8* arg0) {
     *(u8*)lbl_805FBB54 = 0;
     NANDInit();
     if (WiiDriver_InitSockets() == 0) {
-        lbl_805FB368 = 0;
+        gConnectionState = 0;
         lbl_805FBB30 = 7;
         return 0;
     }
-    lbl_805FB368 = 1;
+    gConnectionState = 1;
     lbl_805F991C = lbl_8060047C;
     lbl_805FBB3C = lbl_80600480;
     fn_802E49B8(1, (const char*)lbl_8038743C, lbl_805FBB38, (void*)WiiDriverHeap_Alloc, (void*)WiiDriverHeap_Free, lbl_8060047C);

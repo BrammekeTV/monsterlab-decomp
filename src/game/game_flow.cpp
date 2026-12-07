@@ -65,7 +65,7 @@ LoadingAnim* gLoadingAnim;                   ORIG(0x805FAECC)
 f32          gLoadingProgress;               ORIG(0x805FAED0)
 u8           gLoadingTimer[8];               ORIG(0x805FAEC0)
 extern s32   gAudioOverride;                 // 0x805FBA30
-extern f32   lbl_805FBA80, lbl_806002D8;
+extern f32   gScreenWidthScale, lbl_806002D8;
 extern "C++" void* gScreenSets;                    // 0x805FB654
 u32          gGameFlags;                     ORIG(0x805FAED4)
 static u32   sMusicHash;                     ORIG(0x805FAED8)
@@ -209,7 +209,7 @@ extern "C" s32 LoadingScreenTick(int unused, f32 dt) {
         gLoadingAnim->SetProgress(gLoadingProgress);
     }
 
-    if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+    if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
 
     if ((s32)TimerElapsed(gLoadingTimer) < 20000) return 0;
     TimerReset(gLoadingTimer);

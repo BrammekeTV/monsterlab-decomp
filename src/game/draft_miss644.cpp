@@ -7,7 +7,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern u8* lbl_805FB120;                     // 0x805FB120 (tracked actor)
+extern u8* gTrackedActor;                     // 0x805FB120 (tracked actor)
 
 extern "C" {
 
@@ -202,15 +202,15 @@ void GrowJuice_RotateAim(u8* arg0, f32 dt, f32 angle) {
     p8c[1] = e1;
     p8c[2] = e2;
 
-    if (lbl_805FB120 != NULL) {
+    if (gTrackedActor != NULL) {
         f32 dx = *(f32*)(arg0 + 0x6D0) - p98[0];
         f32 dy = *(f32*)(arg0 + 0x6D4) - p98[1];
         f32 dz = *(f32*)(arg0 + 0x6D8) - p98[2];
-        u8* t = *(u8**)(lbl_805FB120 + 4);
+        u8* t = *(u8**)(gTrackedActor + 4);
         *(f32*)(t + 0x0) = e0 + dx * lbl_805FDF90;
         *(f32*)(t + 0x4) = e1 + dy * lbl_805FDF90;
         *(f32*)(t + 0x8) = e2 + dz * lbl_805FDF90;
-        MarkXformDirty(*(u8**)(lbl_805FB120 + 4));
+        MarkXformDirty(*(u8**)(gTrackedActor + 4));
     }
 
     u8* a = *(u8**)(lbl_803C4298 + 4);

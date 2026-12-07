@@ -19,7 +19,7 @@ extern u8*   lbl_805FAF78;     // 0x805FAF78 (monster block pointer)
 extern s32   lbl_805FAE8C;     // 0x805FAE8C (global word, game flow flag)
 extern void* gSplashScreenSlots[];   // 0x805FB208 (splash screen slots)
 
-extern u8    lbl_804133D8[];   // 0x804133D8 (rumble channel slots, 4 entries)
+extern u8    gRumbleChannels[];   // 0x804133D8 (rumble channel slots, 4 entries)
 }
 
 extern "C" {
@@ -127,7 +127,7 @@ u32 IsSplashScreenReady(BOOL a0) {
 // 0x801B2DDC
 // Rumble channel a0: the byte at +0x10 of its slot, 0 when the slot is empty.
 u32 IsRumbling(s32 a0) {
-    u8* p = *(u8**)(lbl_804133D8 + a0 * 4);
+    u8* p = *(u8**)(gRumbleChannels + a0 * 4);
 
     if (p != NULL) {
         return *(u8*)(p + 0x10);

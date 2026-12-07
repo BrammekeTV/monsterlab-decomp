@@ -78,12 +78,12 @@ extern u8   gCombatPartZoneLoaded[];
 extern u8   lbl_803F0D10[];
 extern u8   lbl_803F1068[];
 extern u8   lbl_803F20C4[];
-extern u8   lbl_803F2250[];
-extern u8   lbl_80375E18[];
+extern u8   gMatchupMonsterPreset[];
+extern u8   gStrEndTest[];
 extern u8   gNetLock[];
 extern u8   gNetPlayerData[];
 extern u8   gSoundVoiceRecords[];
-extern s32  lbl_8055C578[];
+extern s32  gAudioIdentityTable[];
 extern s32  lbl_805F9030;
 extern u32  gViewMatrixMode;
 extern f32  lbl_805F9970;
@@ -229,7 +229,7 @@ void fn_8020A6C8(void) {
         }
         rec2 += 0x28;
     }
-    for (s32 i = 0; i < 0x100; i++) lbl_8055C578[i] = i;
+    for (s32 i = 0; i < 0x100; i++) gAudioIdentityTable[i] = i;
     Audio_ReleaseAllSounds(gAudio);
 }
 
@@ -456,7 +456,7 @@ void fn_8013E0EC(void) {
             }
             lbl_805FB3CC = (u8*)CharacterFind(0x3E5D2A8E);
             if (lbl_805FB3CC != NULL) {
-                fn_8020EDF0(lbl_803F20C4, lbl_803F2250);
+                fn_8020EDF0(lbl_803F20C4, gMatchupMonsterPreset);
                 *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
                 CharacterSetMonster(lbl_805FB3CC, lbl_803F20C4);
                 lbl_805FB3D0 = CharacterBuildFighter(lbl_805FB3CC, 1, 1);
@@ -561,9 +561,9 @@ s32 TestLog_OpenFile(u8* arg0) {
     s8 nameA = *(s8*)(arg0 + 0x4);
     s32 ok = (nameA != 0 && *(s8*)(arg0 + 0x104) != 0) ? 1 : 0;
     if (ok == 0) return 0;
-    const char* a = (nameA != 0) ? (const char*)(arg0 + 0x4) : (const char*)(lbl_80375E18 + 0xC);
-    const char* b = (*(s8*)(arg0 + 0x104) != 0) ? (const char*)(arg0 + 0x104) : (const char*)(lbl_80375E18 + 0x34);
-    SysSprintf((char*)(arg0 + 0x204), (const char*)(lbl_80375E18 + 0x1E0), (char*)(arg0 + 0x458), a, b);
+    const char* a = (nameA != 0) ? (const char*)(arg0 + 0x4) : (const char*)(gStrEndTest + 0xC);
+    const char* b = (*(s8*)(arg0 + 0x104) != 0) ? (const char*)(arg0 + 0x104) : (const char*)(gStrEndTest + 0x34);
+    SysSprintf((char*)(arg0 + 0x204), (const char*)(gStrEndTest + 0x1E0), (char*)(arg0 + 0x458), a, b);
     if (*(u32*)(arg0 + 0x308) & 1) {
         *(void**)(arg0 + 0x0) = UTF8ToUCS2String((const char*)(arg0 + 0x204), "wt");
     } else {

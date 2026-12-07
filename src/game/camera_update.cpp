@@ -15,7 +15,7 @@ void fn_800DD1EC(u8* cam, f32 dt);                                   // 0x800DD1
 void fn_800DD8B4(u8* cam, f32 dt);                                   // 0x800DD8B4
 f32  fn_800DE2AC(u8* zone);                                          // 0x800DE2AC
 extern u8  lbl_803C4298[];         // 0x803C4298 (+0x3C: flags)
-extern f32 lbl_805FB80C;           // 0x805FB80C (camera shake amount)
+extern f32 gCameraShakeAmount;           // 0x805FB80C (camera shake amount)
 }
 
 typedef void (*CamModeFn)(u8* sub, f32* pos, f32* dir, f32 dt);
@@ -131,7 +131,7 @@ extern "C" void GameCamera_Update(u8* cam, f32 dt) {
     }
     fn_800DD8B4(cam, dt);
     if ((*(u32*)(lbl_803C4298 + 0x3C) >> 1) & 1) {
-        lbl_805FB80C = 0.0f;
+        gCameraShakeAmount = 0.0f;
         return;
     }
     f32 shake = *(f32*)(cam + 0xC) - *(f32*)(cam + 0x10);
@@ -139,5 +139,5 @@ extern "C" void GameCamera_Update(u8* cam, f32 dt) {
     if (shake < 0.0f) {
         *(f32*)(cam + 0xC) = 0.0f;
     }
-    lbl_805FB80C = *(f32*)(cam + 0xC);
+    gCameraShakeAmount = *(f32*)(cam + 0xC);
 }

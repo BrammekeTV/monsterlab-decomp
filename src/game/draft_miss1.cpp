@@ -49,7 +49,7 @@ extern const char lbl_80360278[];    // 0x80360278 (character-not-found log form
 extern u8   gAudio[];
 extern u8   gWorldState[];           // 0x803E6D00 (first word: pointer to the world block)
 extern ScriptFunc gScriptFuncs[];    // 0x80484230
-extern s32  lbl_8055C578[];          // 0x8055C578 (256-entry identity table)
+extern s32  gAudioIdentityTable[];          // 0x8055C578 (256-entry identity table)
 extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
 
 extern u8   lbl_8047CAC0[];          // 0x8047CAC0 (main heap; second heap at +0x394)
@@ -57,16 +57,16 @@ extern u8   gSoundVoiceRecords[];          // 0x80559D78 (0x28-byte audio voice 
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
 extern s32  lbl_805F9800;            // script function index for the fallback call
 extern s32  lbl_805F9650;            // 0x805F9650 (script table capacity)
-extern s32  lbl_805FB880;            // 0x805FB880 (script table entry count)
+extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count)
 extern u8*  gAnimSetTable;            // 0x805FB698 (anim set table: first word is the count)
 extern s32  lbl_805FB6B8;            // 0x805FB6B8
 extern u8   lbl_805FB7A8[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
-extern u32  lbl_805FB7B0;            // 0x805FB7B0 (alloc count, high word)
-extern u32  lbl_805FB7B4;            // 0x805FB7B4 (alloc count, low word)
-extern u32  lbl_805FB7B8;            // 0x805FB7B8 (free count, high word)
-extern u32  lbl_805FB7BC;            // 0x805FB7BC (free count, low word)
-extern u32  lbl_805FB7C0;            // 0x805FB7C0 (alloc bytes, high word)
-extern u32  lbl_805FB7C4;            // 0x805FB7C4 (alloc bytes, low word)
+extern u32  gAllocCountHi;            // 0x805FB7B0 (alloc count, high word)
+extern u32  gAllocCountLo;            // 0x805FB7B4 (alloc count, low word)
+extern u32  gFreeCountHi;            // 0x805FB7B8 (free count, high word)
+extern u32  gFreeCountLo;            // 0x805FB7BC (free count, low word)
+extern u32  gAllocBytesHi;            // 0x805FB7C0 (alloc bytes, high word)
+extern u32  gAllocBytesLo;            // 0x805FB7C4 (alloc bytes, low word)
 extern u8*  lbl_805FB888;            // 0x805FB888 (table for zone id 0x1FF)
 extern u8*  lbl_805FB95C;            // 0x805FB95C (event pool)
 extern void* lbl_805FB964;           // 0x805FB964 (object with a virtual ready check at vtable +0x34)
@@ -78,7 +78,7 @@ extern u32  lbl_805FB9B0;            // 0x805FB9B0 (current posted size)
 extern s32  lbl_805FB9B8;            // 0x805FB9B8 (total posted size)
 extern u32  lbl_805FB9C0;            // 0x805FB9C0 (peak posted size)
 extern u32  lbl_805FB9C8;            // 0x805FB9C8 (peak posted size, second counter)
-extern u8   lbl_805FBBB4[];          // 0x805FBBB4 (listener-position valid flag per id)
+extern u8   gListenerPosValid[];          // 0x805FBBB4 (listener-position valid flag per id)
 }
 
 // 64-bit counter kept as two big-endian words (hi, lo): *hi:*lo += v.
@@ -184,8 +184,8 @@ void* MemAllocCounted(s32 size) {
         }
         return fn_80330D80(size);
     }
-    Add64(&lbl_805FB7B0, &lbl_805FB7B4, 1);
-    Add64(&lbl_805FB7C0, &lbl_805FB7C4, (u32)size);
+    Add64(&gAllocCountHi, &gAllocCountLo, 1);
+    Add64(&gAllocBytesHi, &gAllocBytesLo, (u32)size);
     void* r = fn_801EEB20(lbl_8047CAC0, (u32)size);
     if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EEB20(lbl_8047CAC0 + 0x394, (u32)size);
     return r;
@@ -196,7 +196,7 @@ void* MemAllocCounted(s32 size) {
 void BufferFree(void* p) {
     u8* b = (u8*)p;
     if (b == NULL || MemOwnsPointer(b) != 0) return;
-    Add64(&lbl_805FB7B8, &lbl_805FB7BC, 1);
+    Add64(&gFreeCountHi, &gFreeCountLo, 1);
     if (InHeap(lbl_8047CAC0, 0x37C, 0x384, b)) {
         fn_801EF070(lbl_8047CAC0, b);
         return;
@@ -232,9 +232,9 @@ s32 RegisterScriptFunc(const char* name, s32 type, void* fn) {
     if (name == NULL) return 0;
     u32 hash = StringHash(name);
     s32 idx = -1;
-    if ((u32)lbl_805FB880 < (u32)lbl_805F9650) {
-        idx = lbl_805FB880;
-        lbl_805FB880++;
+    if ((u32)gScriptFuncCount < (u32)lbl_805F9650) {
+        idx = gScriptFuncCount;
+        gScriptFuncCount++;
     }
     if (idx != -1) {
         ScriptFunc* f = &gScriptFuncs[idx];
@@ -317,8 +317,8 @@ void* EventPost(s32 id, void* sender) {
 void* MemAllocDefault(u32 size) {
     void* r = fn_801EEB20(lbl_8047CAC0, size);
     if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
-    Add64(&lbl_805FB7B0, &lbl_805FB7B4, 1);
-    Add64(&lbl_805FB7C0, &lbl_805FB7C4, size);
+    Add64(&gAllocCountHi, &gAllocCountLo, 1);
+    Add64(&gAllocBytesHi, &gAllocBytesLo, size);
     if (r != NULL && size >= 4) {
         u32 n = size >> 2;
         for (u32 i = 0; i < n; i++) ((u32*)r)[i] = 0x7F800001;
@@ -330,13 +330,13 @@ void* MemAllocDefault(u32 size) {
 // Fills the 256-entry identity table, then resets three vectors and the valid flag for each of
 // the four listener slots. Returns its argument.
 u8* fn_80209814(u8* p) {
-    for (s32 i = 0; i < 256; i++) lbl_8055C578[i] = i;
+    for (s32 i = 0; i < 256; i++) gAudioIdentityTable[i] = i;
     for (s32 i = 0; i < 4; i++) {
         f32 a[3], b[3], c[3];
         fn_8008CE28((u8*)a, 0.0f);
         fn_8008CE28((u8*)b, 0.0f);
         fn_8008CE28((u8*)c, 0.0f);
-        lbl_805FBBB4[i] = 0;
+        gListenerPosValid[i] = 0;
     }
     return p;
 }
@@ -486,7 +486,7 @@ s32 AttachedEffects_FindRecord(u8* tbl, u32 key) {
 // operator delete: counts the free and releases the block to whichever heap contains it.
 void operator_delete(void* p) {
     u8* b = (u8*)p;
-    Add64(&lbl_805FB7B8, &lbl_805FB7BC, 1);
+    Add64(&gFreeCountHi, &gFreeCountLo, 1);
     if (b == NULL) return;
     if (InHeap(lbl_8047CAC0, 0x37C, 0x384, b)) {
         fn_801EF070(lbl_8047CAC0, b);

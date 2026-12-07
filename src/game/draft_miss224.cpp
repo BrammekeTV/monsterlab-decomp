@@ -45,8 +45,8 @@ extern void* gObjDb;              // 0x805FB180
 extern u8    gWorldState[];       // 0x803E6D00 (first word: pointer to the world block)
 extern u8    gConnectionLock[];      // 0x80556AB0
 extern u8    gNetPlayerData[];      // 0x80556E80 (table of 64-bit ids, stride 0x20 at +0x350)
-extern s32   lbl_805FB388;        // 0x805FB388
-extern s32   lbl_805FB38C;        // 0x805FB38C
+extern s32   gInvitedFriendCodeHi;        // 0x805FB388
+extern s32   gInvitedFriendCodeLo;        // 0x805FB38C
 extern s32   gConnectionNesting;        // 0x805FBB48
 extern u8*   lbl_805FBBE0;        // 0x805FBBE0 (save block pointer)
 
@@ -318,8 +318,8 @@ void fn_8013A4A0(s32 hi, s32 lo) {
                 return;
             }
             StatusFlags_Set(0x800);
-            lbl_805FB38C = lo;
-            lbl_805FB388 = hi;
+            gInvitedFriendCodeLo = lo;
+            gInvitedFriendCodeHi = hi;
             return;
         }
         EventPost(0x4F, NULL);

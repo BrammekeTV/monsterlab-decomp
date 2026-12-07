@@ -55,8 +55,8 @@ extern s32 lbl_805FAFA0;
 
 extern void* lbl_805FAFB8;
 
-extern u8* lbl_805FB01C;
-extern u8* lbl_805FB020;
+extern u8* gStoredFighterA;
+extern u8* gStoredFighterB;
 extern u8 lbl_805FB024;
 extern s32 lbl_805FB034;
 extern s32 lbl_805FB038;
@@ -116,20 +116,20 @@ u8* SkullPuzzle_Init(u8* p) {
 }
 
 // 0x8003E0A4
-// Re-applies the two stored fighters (lbl_805FB01C / lbl_805FB020) to the battle when the level
+// Re-applies the two stored fighters (gStoredFighterA / gStoredFighterB) to the battle when the level
 // state is 0x1C: logs a broken torso slot, repairs its HP, creates fresh fighter owner objects
 // (0x5C bytes), then clears the pending list at gCombatPartZoneLoaded and the counters.
 void Battle_ReapplyStoredFighters(void) {
-    u8* sub = *(u8**)(lbl_805FB01C + 0x1C);
+    u8* sub = *(u8**)(gStoredFighterA + 0x1C);
     if (sub != NULL) sub -= 0xC48;
     CharacterAttachSpawnedLimbs(sub);
-    sub = *(u8**)(lbl_805FB020 + 0x1C);
+    sub = *(u8**)(gStoredFighterB + 0x1C);
     if (sub != NULL) sub -= 0xC48;
     CharacterAttachSpawnedLimbs(sub);
     if (gBattle != NULL && lbl_803C4298[0x1C] == 0x1C) {
-        BattleSetFighter(gBattle, 0, lbl_805FB01C, 0);
-        BattleSetFighter(gBattle, 1, lbl_805FB020, 0);
-        u8** slot = FighterGetSlot(lbl_805FB020, 4);
+        BattleSetFighter(gBattle, 0, gStoredFighterA, 0);
+        BattleSetFighter(gBattle, 1, gStoredFighterB, 0);
+        u8** slot = FighterGetSlot(gStoredFighterB, 4);
         if (slot == NULL) {
             ZoneLog(gIdPool, "Torso Missing combat Info!!!!\n");
         } else if (*(s32*)*slot <= 0) {
@@ -142,11 +142,11 @@ void Battle_ReapplyStoredFighters(void) {
             *(s32*)*slot = *(s32*)(*slot + 4);
         }
         u8* owner = (u8*)MemAllocCounted(0x5C);
-        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)lbl_805FB01C);  // lint:ok 32-bit slot
-        FighterStatsSetOwner(lbl_805FB01C + 0x20, owner);
+        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterA);  // lint:ok 32-bit slot
+        FighterStatsSetOwner(gStoredFighterA + 0x20, owner);
         owner = (u8*)MemAllocCounted(0x5C);
-        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)lbl_805FB020);  // lint:ok 32-bit slot
-        FighterStatsSetOwner(lbl_805FB020 + 0x20, owner);
+        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterB);  // lint:ok 32-bit slot
+        FighterStatsSetOwner(gStoredFighterB + 0x20, owner);
     }
     lbl_805FB024 = 1;
     for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;

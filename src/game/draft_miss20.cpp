@@ -49,12 +49,12 @@ extern s32  lbl_805FB34C;           // 0x805FB34C (verified code, low word)
 extern s32  gFriendListIndex;           // 0x805FB35C (list index)
 extern s32  gFriendListScrollOffset;           // 0x805FB360 (list scroll offset)
 
-extern s32  lbl_805FB388;           // 0x805FB388 (invited code, high word)
-extern s32  lbl_805FB38C;           // 0x805FB38C (invited code, low word)
+extern s32  gInvitedFriendCodeHi;           // 0x805FB388 (invited code, high word)
+extern s32  gInvitedFriendCodeLo;           // 0x805FB38C (invited code, low word)
 extern s32  gConnectionNesting;           // 0x805FBB48 (connection nesting counter)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
-extern s32  lbl_805F9028;           // 0x805F9028
+extern s32  gFriendListSortMode;           // 0x805F9028
 }
 
 // Friend record layout inside the player data block: 64 entries of 0xC bytes at +0x40 (codes),
@@ -170,12 +170,12 @@ void FriendListDelete(void) {
     fn_802E65C0(gNetPlayerData + slot * 0xC + 0x40);
     SaveManager_SaveOptions();
     fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
-    FriendListSort(lbl_805F9028);
+    FriendListSort(gFriendListSortMode);
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting -= 1;
 
     if (StatusFlags_Test(0x800) != 0) {
-        u64 invited = ((u64)(u32)lbl_805FB388 << 32) | (u32)lbl_805FB38C;
+        u64 invited = ((u64)(u32)gInvitedFriendCodeHi << 32) | (u32)gInvitedFriendCodeLo;
         bool found = false;
         for (s32 i = 0; i < 64; i++) {
             u64 c = ReadCode(gNetPlayerData + i * 0x20 + 0x340);
@@ -186,8 +186,8 @@ void FriendListDelete(void) {
         }
         if (!found) {
             StatusFlags_Clear(0x800);
-            lbl_805FB38C = 0;
-            lbl_805FB388 = 0;
+            gInvitedFriendCodeLo = 0;
+            gInvitedFriendCodeHi = 0;
             MatchupCleanup();
         }
     }

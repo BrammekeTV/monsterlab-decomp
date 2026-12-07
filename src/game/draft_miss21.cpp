@@ -11,7 +11,7 @@ extern u8   gGame[];                    // 0x803B53A0
 extern void* gLab;                      // 0x805FBBC8
 
 extern u8*  lbl_805FB5A8;               // 0x805FB5A8 texture manager (list head at +4)
-extern void* lbl_805FB5AC;              // 0x805FB5AC second list head
+extern void* gPendingParticleList;              // 0x805FB5AC second list head
 
 extern s32  lbl_805FAE8C;               // 0x805FAE8C (quit-to-menu flag)
 extern u8   lbl_80383F58[];             // 0x80383F58
@@ -74,8 +74,8 @@ static u8* SearchTextureList(u8* cur, const char* name) {
 // Looks a texture up by name in the main list, then in the second list if it is a different list.
 u8* fn_8016A08C(const char* name) {
     u8* found = SearchTextureList(*(u8**)(lbl_805FB5A8 + 0x4), name);
-    if ((found == NULL) && ((u8*)lbl_805FB5A8 != (u8*)lbl_805FB5AC)) {
-        found = SearchTextureList(*(u8**)((u8*)lbl_805FB5AC + 0x4), name);
+    if ((found == NULL) && ((u8*)lbl_805FB5A8 != (u8*)gPendingParticleList)) {
+        found = SearchTextureList(*(u8**)((u8*)gPendingParticleList + 0x4), name);
     }
     return found;
 }

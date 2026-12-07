@@ -16,13 +16,13 @@ void fn_80202EFC(s32 chan, s32 result);                         // 0x80202EFC (p
 
 extern u8 gAudio[];
 
-extern u8 lbl_8051DAD0[];
+extern u8 gMusicStreamBlocks[];
 extern u8 lbl_8051E680[];                                       // 0x28-byte records
 extern u8 lbl_805F98C1;
-extern u8 lbl_805FB594[];                                       // render thread state
-extern u8 lbl_805FB768[];                                       // timer object
-extern u32 lbl_805FB928;                                        // accumulated time, high word
-extern u32 lbl_805FB92C;                                        // accumulated time, low word
+extern u8 gRendThreadState[];                                       // render thread state
+extern u8 gPlayTimeTimer[];                                       // timer object
+extern u32 gPlayTimeHi;                                        // accumulated time, high word
+extern u32 gPlayTimeLo;                                        // accumulated time, low word
 extern u8 lbl_805FB931;                                         // timer running flag
 extern u32 lbl_805FB938;                                        // start stamp, high word
 extern u32 lbl_805FB93C;                                        // start stamp, low word
@@ -35,7 +35,7 @@ extern "C" {
 // 0x8015D578
 // Runs fn_8015E7C8 on the render thread state, then fn_8015BBC0(0).
 void fn_8015D578(void) {
-    fn_8015E7C8(lbl_805FB594, 0, 0, 0, 0 /* stale regs */);
+    fn_8015E7C8(gRendThreadState, 0, 0, 0, 0 /* stale regs */);
     fn_8015BBC0(0);
 }
 
@@ -84,31 +84,31 @@ void fn_801ACBEC(u8* hud, f32 dt) {
 void PlayTimeStopwatch_Toggle(s32 enable) {
     if (enable != 0) {
         if (lbl_805FB931 == 0) {
-            u64 t = fn_801425DC(lbl_805FB768);
+            u64 t = fn_801425DC(gPlayTimeTimer);
             lbl_805FB93C = (u32)t;
             lbl_805FB938 = (u32)(t >> 32);
             lbl_805FB931 = (u8)enable;
         }
     } else if (lbl_805FB931 != 0) {
-        u64 t = fn_801425DC(lbl_805FB768);
+        u64 t = fn_801425DC(gPlayTimeTimer);
         u64 start = ((u64)lbl_805FB938 << 32) | (u64)lbl_805FB93C;
-        u64 total = ((u64)lbl_805FB928 << 32) | (u64)lbl_805FB92C;
+        u64 total = ((u64)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
         total += t - start;
         lbl_805FB931 = (u8)enable;
-        lbl_805FB92C = (u32)total;
-        lbl_805FB928 = (u32)(total >> 32);
+        gPlayTimeLo = (u32)total;
+        gPlayTimeHi = (u32)(total >> 32);
     }
 }
 
 // 0x80203184
 // Unpauses the audio; counts down gAudio+0x2B4; at 0 sets the flag byte gAudio+0x29 (when
-// lbl_805F98C1 is set only if lbl_8051DAD0+0xB4 == 2). Then sets lbl_805FBAC4.
+// lbl_805F98C1 is set only if gMusicStreamBlocks+0xB4 == 2). Then sets lbl_805FBAC4.
 void Audio_ResumeFromHomeMenu(void) {
     AudioSetPaused(gAudio, 0);
     if (*(s32*)(gAudio + 0x2B4) > 0) *(s32*)(gAudio + 0x2B4) = *(s32*)(gAudio + 0x2B4) - 1;
     if (*(s32*)(gAudio + 0x2B4) == 0) {
         if (lbl_805F98C1 != 0) {
-            if (*(u32*)(lbl_8051DAD0 + 0xB4) == 2u) gAudio[0x29] = 1;
+            if (*(u32*)(gMusicStreamBlocks + 0xB4) == 2u) gAudio[0x29] = 1;
         } else {
             gAudio[0x29] = 1;
         }

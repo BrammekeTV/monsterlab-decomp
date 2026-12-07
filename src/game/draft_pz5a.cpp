@@ -44,10 +44,10 @@ void   Entity_StopLoopingSound(u8* p);                                         /
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
 extern u8   lbl_80348950[];         // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8   lbl_80348A10[];         // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32  lbl_80348AD0;           // 0x80348AD0
+extern u32  gTexFormatTable;           // 0x80348AD0
 extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
 extern s32  gCachedTlutIndex[8];        // 0x8040AE10
-extern u32  lbl_80413410[];         // 0x80413410 (3 x 4 pad words: held, pressed, released)
+extern u32  gPadWords[];         // 0x80413410 (3 x 4 pad words: held, pressed, released)
 extern u8   gGXCopyFilter;           // 0x805F9212 (copy filter value)
 extern u32  lbl_805FAEB8;           // 0x805FAEB8 (pad channel)
 extern s32  gTextureLoadCounter;           // 0x805FB4B0
@@ -56,8 +56,8 @@ extern s32  lbl_805FB4C0;           // 0x805FB4C0
 extern s32  lbl_805FB4C8;           // 0x805FB4C8
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 
-extern u32  lbl_805FB7D0;           // 0x805FB7D0
-extern u32  lbl_805FB7D4;           // 0x805FB7D4
+extern u32  gAllocCallsHi;           // 0x805FB7D0
+extern u32  gAllocCallsLo;           // 0x805FB7D4
 extern u32  lbl_805FB7D8;           // 0x805FB7D8
 extern u32  lbl_805FB7DC;           // 0x805FB7DC
 
@@ -139,7 +139,7 @@ void InputBlockUpdate(u8* p, f32 dt) {
     if (idx < 0 || idx >= 4) {
         padMask = 0;
     } else {
-        padMask = lbl_80413410[idx];
+        padMask = gPadWords[idx];
     }
     *(u32*)(p + 0xC) = padMask & *(u32*)(p + 0);
     StickRead(*(s32*)(p + 0x18) * 0x10 + 0xE, (f32*)(p + 0x328), (f32*)(p + 0x32C));
@@ -301,8 +301,8 @@ void fn_801B3C20(u8* arg0, u8* arg1) {
         if (upd != NULL) upd(first);
         first = MenuNext(first);
     }
-    lbl_805FB7D4 = 0;
-    lbl_805FB7D0 = 0;
+    gAllocCallsLo = 0;
+    gAllocCallsHi = 0;
     lbl_805FB7DC = 0;
     lbl_805FB7D8 = 0;
 }
@@ -433,20 +433,20 @@ static s32 PadTestHeld(s32 b) { return PadButtonHeld(b); }
 static s32 PadTestPressed(s32 b) { return PadButtonPressedEdge(b); }
 
 // 0x801B95EC
-// Rebuilds the pad word arrays lbl_80413410[chan] (held), [4 + chan] (pressed), [8 + chan]
+// Rebuilds the pad word arrays gPadWords[chan] (held), [4 + chan] (pressed), [8 + chan]
 // (released) for the four pad channels from the per-button queries; a channel that
 // fn_801481FC reports as unavailable gets zeros. Each channel owns 16 button indices.
 void InputRebuildPadWords(void) {
     for (s32 chan = 0; chan < 4; chan++) {
         s32 b = chan * 0x10;
         if (fn_801481FC(chan) == 0) {
-            lbl_80413410[chan] = 0;
-            lbl_80413410[4 + chan] = 0;
-            lbl_80413410[8 + chan] = 0;
+            gPadWords[chan] = 0;
+            gPadWords[4 + chan] = 0;
+            gPadWords[8 + chan] = 0;
         } else {
-            lbl_80413410[chan] = PadMask(PadTestHeld, b);
-            lbl_80413410[4 + chan] = PadMask(PadTestPressed, b);
-            lbl_80413410[8 + chan] = PadMask(PadButtonReleasedEdge, b);
+            gPadWords[chan] = PadMask(PadTestHeld, b);
+            gPadWords[4 + chan] = PadMask(PadTestPressed, b);
+            gPadWords[8 + chan] = PadMask(PadButtonReleasedEdge, b);
         }
     }
 }
@@ -523,7 +523,7 @@ void fn_801BF714(u8* node) {
             gTextureLoadCounter = gTextureLoadCounter + 1;
             gCachedTexImageAddr[0] = *(s32*)(tex + 0x1C);
             gCachedTlutIndex[0] = 0;
-            u32 cfg = lbl_80348AD0;
+            u32 cfg = gTexFormatTable;
             GxBp(((((u32)*(u8*)(tex + 0x13) - 1) << 12) & 0xF000u) | 0x84000000u);
             u32 idx = *(u8*)(tex + 0x17);
             u32 w0 = *(u32*)(lbl_80348950 + idx * 0x20);

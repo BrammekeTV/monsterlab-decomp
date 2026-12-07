@@ -5,7 +5,7 @@
 // Globals (C++ linkage, as defined in the C++ leaf and game files).
 extern u8 lbl_805F98C0;               // 0x805F98C0 (byte flag)
 extern const char lbl_805F98FC[];     // 0x805F98FC (file mode string)
-extern u8 lbl_805FB470[];             // 0x805FB470 (function-pointer slot, called with 0)
+extern u8 gDiscAttentionCallback[];             // 0x805FB470 (function-pointer slot, called with 0)
 extern s32 lbl_805FBAA8;              // 0x805FBAA8
 extern s32 lbl_805FBAAC;              // 0x805FBAAC
 extern const char lbl_80386E80[];     // 0x80386E80 (string appended to the buffer)
@@ -59,7 +59,7 @@ void fn_80203DE8(u8* arg0, u8* arg1) {
 
 // 0x80204978
 // Opens the named file in read-binary mode and, if that works, reads one item and closes it.
-// Otherwise calls the function stored in lbl_805FB470 with 0 (when it is set).
+// Otherwise calls the function stored in gDiscAttentionCallback with 0 (when it is set).
 void fn_80204978(const char* name) {
     u8 file[0x60];      // file handle block (size from the stack frame)
     s32 sp8;
@@ -70,7 +70,7 @@ void fn_80204978(const char* name) {
         return;
     }
     {
-        void* cb = *(void**)lbl_805FB470;
+        void* cb = *(void**)gDiscAttentionCallback;
         if (cb != NULL) {
             ((void (*)(s32))cb)(0);
         }

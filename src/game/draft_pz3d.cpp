@@ -59,15 +59,15 @@ s32    fn_802C8E04(void);                                         // 0x802C8E04
 extern u8   lbl_80386190[];     // 0x80386190 (vtable)
 extern u8   lbl_8047C640[];     // 0x8047C640 (camera)
 extern u8   lbl_804DD180[];     // 0x804DD180
-extern u8   lbl_804FB5E0[];     // 0x804FB5E0
-extern u8   lbl_804FB8A0[];     // 0x804FB8A0
+extern u8   gMovieLock[];     // 0x804FB5E0
+extern u8   gHomeMenuPadRecords[];     // 0x804FB8A0
 extern u8   gVoiceSlots[];     // 0x8051E6A8 (sound voices, 0x114 each)
 
 extern f32  lbl_805F9820;       // 0x805F9820 (countdown float)
 extern f32  lbl_805F98C8;       // 0x805F98C8
 extern s32  lbl_805F98A8;       // 0x805F98A8
 extern void* lbl_805FB964;      // 0x805FB964 movie player
-extern void* lbl_805FB968;      // 0x805FB968 (current target)
+extern void* gMovieCurrentTarget;      // 0x805FB968 (current target)
 extern u32  lbl_805FB96C;       // 0x805FB96C
 extern s32  lbl_805FB970;       // 0x805FB970 (movie player active flag)
 extern s32  lbl_805FB974;       // 0x805FB974
@@ -121,7 +121,7 @@ void HomeMenu_RunLoop(void) {
     s32 exitMode;
     do {
         HomeMenu_PollPads();
-        choice = fn_802C8C38(lbl_804FB8A0);
+        choice = fn_802C8C38(gHomeMenuPadRecords);
         fn_802C8E04();
         fn_8015D578();
         HomeMenu_Setup2D();
@@ -349,10 +349,10 @@ void fn_801F31A8(void) {
         fn_801F5E48(lbl_804DD180 + 0x3c4, 0);
         fn_801F5E44();
         if (lbl_805FB970 != 0) {
-            if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 6);
+            if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 6);
             s32 locked = gLockDepth;
-            lbl_805FB968 = NULL;
-            if (locked == 0) fn_801F5E48(lbl_804FB5E0, 6);
+            gMovieCurrentTarget = NULL;
+            if (locked == 0) fn_801F5E48(gMovieLock, 6);
         }
         fn_801F5E44();
         lbl_805FB974 = 0;

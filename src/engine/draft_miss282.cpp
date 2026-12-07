@@ -45,7 +45,7 @@ char*  strncpy(char* dst, const char* src, size_t n);
 
 extern MEMAllocator lbl_803F2870;   // 0x803F2870
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
-extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (audio state block)
+extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio state block)
 extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
 extern u8   lbl_805F98C0;           // 0x805F98C0
 extern f32  gMasterVolume;           // 0x805F98C4
@@ -220,7 +220,7 @@ s32 Music_LoadDsp(u8* audio, const char* name, s32 flag) {
 s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
     s32 saved = gAudioBusy;
     gAudioBusy = 1;
-    if (lbl_805F98C0 != 0 && *(s32*)(lbl_8051DAD0 + 0xB4) != 0) {
+    if (lbl_805F98C0 != 0 && *(s32*)(gMusicStreamBlocks + 0xB4) != 0) {
         gAudioBusy = saved;
         return 0;
     }
@@ -278,10 +278,10 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
     AXARTAddSound(v + 0x10);
     if (lbl_805F98C0 != 0) {
         if (idx == 0) {
-            *(s32*)(lbl_8051DAD0 + idx * 4 + 0x8C) = *(s32*)(v + 0x0);
+            *(s32*)(gMusicStreamBlocks + idx * 4 + 0x8C) = *(s32*)(v + 0x0);
             *(u8*)(audio + 0x28) = 1;
         } else if (idx == 1) {
-            *(s32*)(lbl_8051DAD0 + idx * 4 + 0x8C) = *(s32*)(v + 0x0);
+            *(s32*)(gMusicStreamBlocks + idx * 4 + 0x8C) = *(s32*)(v + 0x0);
             *(u8*)(audio + 0x28) = 1;
         }
     } else {

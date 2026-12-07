@@ -778,7 +778,7 @@ static const SirField kUiFontObjPages[] = {
     { 0x124, SIR_U32, 1 },
 };
 
-// Object of slot 0xDB4 (lbl_805FB660): fn_80196D0C falls back to the font object at +0x04,
+// Object of slot 0xDB4 (gFontList): fn_80196D0C falls back to the font object at +0x04,
 // fn_80196E7C copies +0x04 to +0x08 or stores another font object there.
 static const SirField kUiFontListFields[] = {
     { 0x04, SIR_PTR, 2 },
@@ -1810,7 +1810,7 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
 //   material, type 1 (fn_80181DE0 before the batch, fn_80181F80 after it): +0x1C eight textures
 //     and +0x3C eight 3x4 float matrices, one per texture unit (fn_8017B9BC)
 //   record, type 1: the GX state fn_8017B9BC sends when it differs from the last one sent
-//     (lbl_80412B10[pass]), SIR_GX_STATE_SIZE bytes of words except where SirGxStateSlot says:
+//     (gPassStateRecords[pass]), SIR_GX_STATE_SIZE bytes of words except where SirGxStateSlot says:
 //     +0x04 colour channels, +0x08 tex-gens, +0x0C TEV stages, +0x10 indirect stages, +0x14 two
 //     colour channels {light enable and address twice, two 0x1C-byte channel blocks}, +0xA4 eight
 //     0x24-byte texture units, +0x1C4 eight 0x34-byte tex-gens, +0x364 three TEV colours and

@@ -17,8 +17,8 @@ extern u8 gParticleEffectMgr[];         // effect manager
 extern s32 gCurrentMemPool;          // word, compared with -1
 extern f32 lbl_805FD240;          // float constant
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
-extern void* lbl_805FB01C;        // stored pointer (result of CharacterBuildFighter)
-extern void* lbl_805FB020;        // stored pointer (result of CharacterBuildFighter)
+extern void* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
+extern void* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
 extern u8 lbl_80359038[];         // vtable / data block
 
 extern u8 lbl_803C529C[];         // UI state block
@@ -200,14 +200,14 @@ void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x8003E000
-// Looks up two fixed characters, binds each to its arg with CharacterSetMonster and stores the results in lbl_805FB01C/20.
+// Looks up two fixed characters, binds each to its arg with CharacterSetMonster and stores the results in gStoredFighterA/20.
 void fn_8003E000(u8* arg0, u8* arg1, u8* arg2) {
     u8* c1 = (u8*)CharacterFind((s32)0x9C2CDBD4u);
     u8* c2 = (u8*)CharacterFind((s32)0xE9A6975Bu);
     CharacterSetMonster(c1, arg1);
-    lbl_805FB01C = CharacterBuildFighter(c1, 0, 0);
+    gStoredFighterA = CharacterBuildFighter(c1, 0, 0);
     CharacterSetMonster(c2, arg2);
-    lbl_805FB020 = CharacterBuildFighter(c2, 0, 1);
+    gStoredFighterB = CharacterBuildFighter(c2, 0, 1);
 }
 
 // 0x80046F5C

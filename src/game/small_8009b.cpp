@@ -20,7 +20,7 @@ extern f32 lbl_805FDBA0;                                          // 0x805FDBA0 
 extern f32 lbl_805FDBC8;                                          // 0x805FDBC8 (float)
 extern f32 lbl_803C6AB4[3];                                       // 0x803C6AB4
 extern u8  lbl_803C6AA0[];                                        // 0x803C6AA0
-extern u8* lbl_803C6A70[3];                                       // 0x803C6A70 (robot table)
+extern u8* gRobotTable[3];                                       // 0x803C6A70 (robot table)
 extern u8* lbl_803C6A88[3];                                       // 0x803C6A88 (smasher table)
 extern u8  lbl_8035C538[];                                        // 0x8035C538 (vtable)
 extern u8  lbl_8035C638[];                                        // 0x8035C638 (vtable)
@@ -41,7 +41,7 @@ void RobotEvolutionExperiment_RobotReadyToLaunch(u8* obj) {
     u32 key = *(u32*)(obj + 0x10);
     u8* r = NULL;
     for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 4) == key) { r = lbl_803C6A70[i]; break; }
+        if (*(u32*)(gRobotTable[i] + 4) == key) { r = gRobotTable[i]; break; }
     }
     if (r == NULL) return;
     *(s32*)(r + 0x8) = 0;
@@ -53,7 +53,7 @@ void RobotEvolutionExperiment_RobotStartFleeCycle(u8* obj) {
     u32 key = *(u32*)(obj + 0x10);
     u8* r = NULL;
     for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A70[i] + 4) == key) { r = lbl_803C6A70[i]; break; }
+        if (*(u32*)(gRobotTable[i] + 4) == key) { r = gRobotTable[i]; break; }
     }
     if (r == NULL) return;
     *(s32*)(r + 0x8) = 3;

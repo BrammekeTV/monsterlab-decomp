@@ -10,7 +10,7 @@ u8* fn_801FB098(u8* p, s32 del);              // 0x801FB098
 extern u8  lbl_804FB850[];                    // 0x804FB850 (__register_global_object handle)
 extern u8  lbl_805FBA10[];                    // 0x805FBA10 (global object)
 extern u32 lbl_805F8B10[];                    // 0x805F8B10 (word table of keys)
-extern f32 lbl_805FBA80;                      // 0x805FBA80 (screen width scale)
+extern f32 gScreenWidthScale;                      // 0x805FBA80 (screen width scale)
 
 extern f32 lbl_80600314;                      // 0x80600314 (float constant)
 }
@@ -97,7 +97,7 @@ s32 fn_8009F6F8(u8* p, u32 key) {
 // Stores the half-width-style scale: screen width times a float constant.
 // 0x801FCD64
 void fn_801FCD64(void) {
-    lbl_805FBA80 = (f32)gScreenWidth * lbl_80600314;
+    gScreenWidthScale = (f32)gScreenWidth * lbl_80600314;
 }
 
 }  // extern "C"

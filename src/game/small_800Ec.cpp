@@ -14,7 +14,7 @@ extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern u8  lbl_805FBBE0[];          // 0x805FBBE0 (save block pointer)
 extern void* gQuestCounterState;          // 0x805FB1C8 (texture/state record pointer)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
-extern void* lbl_805FB0F4;          // 0x805FB0F4 (pending voice SFX handle)
+extern void* gConversationVoiceHandle;          // 0x805FB0F4 (pending voice SFX handle)
 extern u8  gBattleMirrorY;            // 0x805FB1C0
 extern u8  gBattleMirrorX;            // 0x805FB1C1
 extern const char lbl_805F8D90[];   // 0x805F8D90 (format string)
@@ -307,7 +307,7 @@ u32 IsMonsterAttackAnimationDone(u32 a0) {
 
 // 0x800E95C0
 // Plays voice SFX object a0 (unless it is null or its flag bit 0 at +5 is set), at the
-// voice slot gVoiceSfxHandle, and remembers it in lbl_805FB0F4.
+// voice slot gVoiceSfxHandle, and remembers it in gConversationVoiceHandle.
 void PlayVoiceSFX(u32 a0) {
     u8* obj = EntityPtr(a0);
     if (!obj) return;
@@ -318,7 +318,7 @@ void PlayVoiceSFX(u32 a0) {
         gVoiceSfxHandle = v;
     }
     PlaySoundAt(obj, 0, NULL, 2);
-    lbl_805FB0F4 = obj;
+    gConversationVoiceHandle = obj;
 }
 
 // 0x800E96D0

@@ -31,10 +31,10 @@ extern u8  gWorldState[];            // 0x803E6D00 (holds a pointer to the world
 extern u8* gBattle;                  // 0x805FBBB8
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 extern u8  lbl_803C4298[];           // 0x803C4298
-extern u8  lbl_805FB768[];           // 0x805FB768 (timer object)
+extern u8  gPlayTimeTimer[];           // 0x805FB768 (timer object)
 extern u8* lbl_805FAF78;             // 0x805FAF78 (lightning manager)
 
-extern u32 lbl_805FB0A0;             // 0x805FB0A0 (last disabled HUD input hash)
+extern u32 gLastDisabledHudInput;             // 0x805FB0A0 (last disabled HUD input hash)
 
 extern u8  lbl_805F9618;             // 0x805F9618 (timer needs init)
 extern u32 lbl_805FB838;             // 0x805FB838 (frame counter, high word)
@@ -172,7 +172,7 @@ s32 CanAffordAction(s32 a0, s32 a1, s32 a2) {
         if (*(u8*)(*(u8**)(gBattle + 0xA04) + 0x19) == 0 || IsMultiPlayer() != 0) return 0;
     }
     if (FighterStatsHasEffect(*(u8**)(gBattle + 0xA00) + 0x20, 0xE) != 0 && a2 == 3) return 0;
-    switch (lbl_805FB0A0) {
+    switch (gLastDisabledHudInput) {
     case kHashActions:
     case kHashAll:
         return 1;
@@ -265,12 +265,12 @@ void CameraShakeSynced(void* a0, f32 a1, f32 a2, f32 a3) {
 void CameraUpdate(void* camera) {
     (void)camera;  // the original ignores its argument
     if (lbl_805F9618 != 0) {
-        u64 t = fn_801425DC(lbl_805FB768);
+        u64 t = fn_801425DC(gPlayTimeTimer);
         lbl_805FB84C = (u32)t;
         lbl_805FB848 = (u32)(t >> 32);
         lbl_805F9618 = 0;
     }
-    u64 now = fn_801425DC(lbl_805FB768);
+    u64 now = fn_801425DC(gPlayTimeTimer);
     u64 last = ((u64)lbl_805FB848 << 32) | lbl_805FB84C;
     if (last + 100000 < now) {
         u64 delta = now - last;

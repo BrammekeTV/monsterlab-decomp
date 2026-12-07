@@ -39,7 +39,7 @@ void  fn_801868D4(u8* m);                                      // 0x801868D4
 void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
 void  operator_delete(void* p);                                // 0x801D426C
 
-extern u8  lbl_803EA0D0[];   // 0x803EA0D0 (array of 0x48-byte collision shapes)
+extern u8  gCollectedTriangles[];   // 0x803EA0D0 (array of 0x48-byte collision shapes)
 extern u8  lbl_8040D500[];   // 0x8040D500
 extern u8  gEffectHandlePool[];   // 0x8040E260 (effect handle pool)
 extern u8  gSgDrawStats[];   // 0x804129E8 (draw statistics, 4 counters)
@@ -71,10 +71,10 @@ s32 fn_80139514(u8* arg0, u8* arg1) {
         *(s32*)(*(u8**)(*(u8**)(a + 0x4C) + 0x1C) + 0xC) > 0) {
         u32 flags = **(u32**)(arg0 + 0x14);
         *(u32*)(arg1 + 0x48) = flags;
-        entry = lbl_803EA0D0 + lbl_805FB330 * 0x48;
+        entry = gCollectedTriangles + lbl_805FB330 * 0x48;
         *(u32*)(entry + 0x44) = flags;
     } else {
-        entry = lbl_803EA0D0 + count * 0x48;
+        entry = gCollectedTriangles + count * 0x48;
         *(s32*)(entry + 0x44) = -1;
     }
     u32 mask = (*(u32*)(arg1 + 0x48) >> 16) & 0xF;
@@ -86,13 +86,13 @@ s32 fn_80139514(u8* arg0, u8* arg1) {
         return 1;
     }
     u8* p = *(u8**)(arg0 + 0x18);
-    entry = lbl_803EA0D0 + count * 0x48;
+    entry = gCollectedTriangles + count * 0x48;
     f32 one = lbl_805FEF68;
     s32 idx = lbl_805FB330;
     *(f32*)(entry + 0x24) = *(f32*)(p + 0x0);
     *(f32*)(entry + 0x28) = *(f32*)(p + 0x4);
     *(f32*)(entry + 0x2C) = *(f32*)(p + 0x8);
-    u8* e2 = lbl_803EA0D0 + idx * 0x48;
+    u8* e2 = gCollectedTriangles + idx * 0x48;
     p = *(u8**)(arg0 + 0x1C);
     *(f32*)(e2 + 0x30) = *(f32*)(p + 0x0);
     *(f32*)(e2 + 0x34) = *(f32*)(p + 0x4);

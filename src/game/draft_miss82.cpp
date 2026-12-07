@@ -35,9 +35,9 @@ extern u8      lbl_803F8240[];             // 0x803F8240 (read buffer)
 extern f32     gViewMatrix[12];           // 0x804010D8 (3x4 matrix)
 extern u8      sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
-extern u8      lbl_8051DAD0[];             // 0x8051DAD0 (audio state block)
+extern u8      gMusicStreamBlocks[];             // 0x8051DAD0 (audio state block)
 extern u8      gVoiceSlots[];             // 0x8051E6A8 (audio stream block)
-extern const char lbl_805F8EB8[];          // 0x805F8EB8 ("%s.sir")
+extern const char gSirNameFormat[];          // 0x805F8EB8 ("%s.sir")
 extern const char lbl_8036C8DC[];          // 0x8036C8DC ("shared_texture")
 extern u8*     lbl_805F91F0;               // 0x805F91F0 (register update list)
 extern s32     lbl_805F91F4;               // 0x805F91F4 (register update count)
@@ -151,9 +151,9 @@ void AudioStreams_Shutdown(u8* arg0) {
     *(u8*)(arg0 + 0x29) = 0;
     *(u8*)(arg0 + 0x28) = 0;
     gAudioBusy = saved;
-    if (lbl_805F98C0 != 0 && *(s32*)(lbl_8051DAD0 + 0xB4) != 0) {
-        fn_80203DE8(gAudio, lbl_8051DAD0);
-        while (*(volatile s32*)(lbl_8051DAD0 + 0xB4) != 0) {
+    if (lbl_805F98C0 != 0 && *(s32*)(gMusicStreamBlocks + 0xB4) != 0) {
+        fn_80203DE8(gAudio, gMusicStreamBlocks);
+        while (*(volatile s32*)(gMusicStreamBlocks + 0xB4) != 0) {
             WAIT_FOR_INTERRUPT();
         }
     }
@@ -164,7 +164,7 @@ void AudioStreams_Shutdown(u8* arg0) {
             if (*(u8*)(gVoiceSlots + 0xFE) != 0) {
                 AXARTRemoveSound(gVoiceSlots + 0x10);
             }
-            *(s32*)(lbl_8051DAD0 + 0x8C) = 0;
+            *(s32*)(gMusicStreamBlocks + 0x8C) = 0;
             AXFreeVoice(*(u8**)(gVoiceSlots + 0x0));
             *(s32*)(gVoiceSlots + 0x0) = 0;
             *(s32*)(gVoiceSlots + 0x4) = 0;
@@ -174,14 +174,14 @@ void AudioStreams_Shutdown(u8* arg0) {
         }
         gDspDataAligned[0] = 0;
         gDspDataRaw[0] = NULL;
-        *(s32*)(lbl_8051DAD0 + 0x94) = 0;
+        *(s32*)(gMusicStreamBlocks + 0x94) = 0;
     }
     if (gDspDataAligned[1] != 0) {
         if (*(s32*)(gVoiceSlots + 0x114) != 0) {
             if (*(u8*)(gVoiceSlots + 0x212) != 0) {
                 AXARTRemoveSound(gVoiceSlots + 0x124);
             }
-            *(s32*)(lbl_8051DAD0 + 0x90) = 0;
+            *(s32*)(gMusicStreamBlocks + 0x90) = 0;
             AXFreeVoice(*(u8**)(gVoiceSlots + 0x114));
             *(s32*)(gVoiceSlots + 0x114) = 0;
             *(s32*)(gVoiceSlots + 0x118) = 0;
@@ -191,7 +191,7 @@ void AudioStreams_Shutdown(u8* arg0) {
         }
         gDspDataAligned[1] = 0;
         gDspDataRaw[1] = NULL;
-        *(s32*)(lbl_8051DAD0 + 0x98) = 0;
+        *(s32*)(gMusicStreamBlocks + 0x98) = 0;
     }
     gAudioBusy = saved2;
     lbl_805FBB90 = 0;
@@ -206,7 +206,7 @@ extern "C" u8* PortModIcon(const char* name);   // PC port
 u8* fn_801094F4(char* arg0, s32 arg1) {
     char buf[0x80];
     u32 hash = StringHash(arg0);
-    SysSprintf(buf, lbl_805F8EB8, lbl_8036C8DC);
+    SysSprintf(buf, gSirNameFormat, lbl_8036C8DC);
     s32 found = fn_801E5F48(gIdPool, buf, hash);
     char* name = fn_801D8ADC(arg0);
     u8* tex = fn_8016A08C(name);

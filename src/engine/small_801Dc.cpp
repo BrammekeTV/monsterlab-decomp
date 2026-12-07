@@ -37,7 +37,7 @@ extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern u8  lbl_805FB860;            // 0x805FB860 (challenge frame-fx active flag)
 extern s32 lbl_805F9980;            // 0x805F9980 (looping group sound handle, -1 when none)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
-extern s32 lbl_805FB880;            // 0x805FB880 (script table entry count)
+extern s32 gScriptFuncCount;            // 0x805FB880 (script table entry count)
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
 
 extern f32 lbl_805FFF78;            // 0x805FFF78 (float, 4th component of the spawn position)
@@ -196,11 +196,11 @@ f32 GetGlobalSfxVolume(void) {
 }
 
 // Looks up the script table entry whose hash equals the key and returns its index,
-// or -1 if none matches. The count is lbl_805FB880.
+// or -1 if none matches. The count is gScriptFuncCount.
 // 0x801DC9B0
 extern "C" s32 fn_801DC9B0(void* p) {
     u32 key = (u32)(uintptr_t)p;
-    u32 n = (u32)lbl_805FB880;
+    u32 n = (u32)gScriptFuncCount;
     for (u32 i = 0; i < n; i++) {
         if (gScriptFuncs[i].hash == key) return (s32)i;
     }

@@ -47,7 +47,7 @@ extern u8   lbl_804010A8[];         // 0x804010A8 (base matrix)
 extern u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   lbl_80348950[];         // 0x80348950 (texture address table, 0x20 bytes per format)
 extern u8   lbl_80348A10[];         // 0x80348A10
-extern u32  lbl_80348AD0[];         // 0x80348AD0
+extern u32  gTexFormatTable[];         // 0x80348AD0
 extern u8   lbl_803765A0[];         // 0x803765A0 (7-byte texture parameter entries)
 extern u8   lbl_8040AE48[];         // 0x8040AE48 (display copy settings)
 extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
@@ -368,7 +368,7 @@ void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     GxBp(0xFE000060);
     GxBp((u32)*(u8*)(src + 0x12) << 5 | 0x80000000);
     if ((u32)gCachedTexImageAddr[0] != *(u32*)(src + 0x18) || gCachedTlutIndex[0] != 0) {
-        u32 maskAD0 = lbl_80348AD0[0];
+        u32 maskAD0 = gTexFormatTable[0];
         gTextureLoadCounter += 1;
         gCachedTexImageAddr[0] = *(s32*)(src + 0x18);
         gCachedTlutIndex[0] = 0;
@@ -462,7 +462,7 @@ void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
         s32 off = arg * 4 + ((s32)*(u8*)(p + 0x13) << 5);
         u32 tbl = *(u32*)(lbl_80348950 + off);
         s32 tbl2 = *(s32*)(lbl_80348A10 + off);
-        u32 mask = lbl_80348AD0[arg];
+        u32 mask = gTexFormatTable[arg];
         GxBp(((u32)(idx + 0x8C) << 24) | 0xD8000 | (tbl >> 5));
         if (tbl2 >= 0) {
             GxBp(((u32)tbl2 >> 5) | 0xD8000 | ((u32)(idx + 0x90) << 24));

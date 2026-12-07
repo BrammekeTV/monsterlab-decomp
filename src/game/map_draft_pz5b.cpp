@@ -35,7 +35,7 @@ extern u8     lbl_80382E2C[];           // 0x80382E2C (vtable)
 extern const char lbl_80382E20[];       // 0x80382E20 ("UIImage.cpp")
 extern u8     lbl_80385F58[];           // 0x80385F58 (text tag table, 0x10-byte entries)
 extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
-extern u8     lbl_804DD0D4[];           // 0x804DD0D4 (interpolate script ids)
+extern u8     gInterpQuatScriptIds[];           // 0x804DD0D4 (interpolate script ids)
 extern u8     lbl_805F9438;             // 0x805F9438 (alloc tag)
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
 extern s32    lbl_805F9738;             // 0x805F9738 (text tag table count)
@@ -123,7 +123,7 @@ void InterpQuatTask_Setup(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t,
         t = 0.0001f;
     }
     *(f32*)(task + 0x40) = 1.0f / t;
-    s32 fnIdx = *(s32*)(lbl_804DD0D4 + mode * 4);
+    s32 fnIdx = *(s32*)(gInterpQuatScriptIds + mode * 4);
     *(void**)(task + 0x6C) = *(void**)(gScriptFuncs + fnIdx * 0xC + 0x4);
     u32 typeA = (idA == -1) ? 0u : *(u32*)(gScriptFuncs + idA * 0xC);
     if (typeA != 0x8A) {

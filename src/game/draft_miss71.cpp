@@ -38,11 +38,11 @@ extern u8*   lbl_805FB3C0;                                       // 0x805FB3C0 (
 extern u8    lbl_805FB3C4[];                                     // 0x805FB3C4 (table A flag word)
 extern u8*   lbl_805FB3CC;                                       // 0x805FB3CC (table B)
 extern s32   gFrameCallbackCount;                                       // 0x805FB458 (callback table count)
-extern void* lbl_803F2830[];                                     // 0x803F2830 (callback table)
+extern void* gFrameCallbacks[];                                     // 0x803F2830 (callback table)
 extern u8*   gPadRegTable;                                       // 0x805FB490 (current register table)
 extern u8*   gPadRegTableSpare;                                       // 0x805FB494 (spare register table)
 extern u8    lbl_80400240[];                                     // 0x80400240 (stream buffer)
-extern s32   lbl_80400FE0;                                       // 0x80400FE0
+extern s32   gPadChannelState;                                       // 0x80400FE0
 extern u8    lbl_803F20C4[];                                     // 0x803F20C4
 extern char  lbl_80375E5C[];                                     // 0x80375E5C (format string)
 extern u8    lbl_805F9211;                                       // 0x805F9211 (GX value byte)
@@ -83,7 +83,7 @@ void Matchup_FreeMonsterEntries(void) {
 // 0x80142878
 // Appends a callback pointer to the callback table (count in gFrameCallbackCount).
 void FrameCallbacks_Add(u8* arg0) {
-    lbl_803F2830[gFrameCallbackCount] = arg0;
+    gFrameCallbacks[gFrameCallbackCount] = arg0;
     gFrameCallbackCount += 1;
 }
 
@@ -148,7 +148,7 @@ void PadInit(void) {
     s32 i;
 
     fn_8027FF24();
-    memset(&lbl_80400FE0, 0, 0x10);
+    memset(&gPadChannelState, 0, 0x10);
     for (i = 0; i <= 3; i++) {
         WPADSetConnectCallback(i, fn_80147990);
     }

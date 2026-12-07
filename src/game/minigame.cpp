@@ -99,7 +99,7 @@ extern s32  lbl_805FAF9C;               // 0x805FAF9C
 
 extern s32  lbl_805FAFA0;               // 0x805FAFA0
 
-extern s32  lbl_805FAFA4;               // 0x805FAFA4
+extern s32  gCursorElementHash;               // 0x805FAFA4
 
 extern s32  lbl_805FAFA8;               // 0x805FAFA8
 
@@ -1112,7 +1112,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     lbl_805FAF9A = 0;
     lbl_805FAF9C = a2;
     lbl_805FAFA0 = 0;
-    lbl_805FAFA4 = 0;
+    gCursorElementHash = 0;
     // asm passes the leftover r3 (address of lbl_80355970) as the id; not representable on x64
     u8* prop = fn_800E4D7C(0);
     if (prop != 0) {
@@ -1884,7 +1884,7 @@ void SkullPuzzle_Setup(u8* p) {
         (*(UIVFn*)(*(u8**)(f + 0x138) + 0x30))(f, 2);
         oldPos = (f32*)(*(u8**)((u8*)lbl_805FAFB8 + 0xb4) + 0x68);
     }
-    lbl_805FAFA4 = (s32)fingerHash;
+    gCursorElementHash = (s32)fingerHash;
     *(void**)((u8*)lbl_805FAFB8 + 0xb4) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), fingerHash);
     if (oldPos) {
         f32 x = oldPos[0], y = oldPos[1], z = oldPos[2];

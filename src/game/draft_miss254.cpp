@@ -100,19 +100,19 @@ s32    DisplayList_BytesWritten(void* p);                                       
 extern u8  gWorldState[];           // 0x803E6D00
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (particle effect manager)
 extern u8  lbl_8047C7AC[];          // 0x8047C7AC (handle table)
-extern u8  lbl_803589D8[];          // 0x803589D8 (combat rewards screen element hash table)
+extern u8  gCombatRewardsHashes[];          // 0x803589D8 (combat rewards screen element hash table)
 extern u8* lbl_803C5308[];          // 0x803C5308 (reward icon textures)
-extern s32 lbl_80400FE0[4];         // 0x80400FE0 (per-channel controller state)
+extern s32 gPadChannelState[4];         // 0x80400FE0 (per-channel controller state)
 extern const char lbl_8036CF70[];   // 0x8036CF70 (texture path pieces)
 extern const char lbl_805F866C[];   // 0x805F866C ("%d")
 extern u8* gLabBooksSections;            // 0x805FB248 (lab books section table)
 extern u8  lbl_805FB24D;            // 0x805FB24D
-extern u8* lbl_805FB250;            // 0x805FB250 (model texture)
-extern u8* lbl_805FB254;            // 0x805FB254 (enhancement / defect texture)
-extern const char* lbl_805FB258;    // 0x805FB258 (enhancement / defect text)
+extern u8* gPartModelTexture;            // 0x805FB250 (model texture)
+extern u8* gPartDefectTexture;            // 0x805FB254 (enhancement / defect texture)
+extern const char* gDefectText;    // 0x805FB258 (enhancement / defect text)
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
 extern u8  lbl_805F865D;            // 0x805F865D
-extern u32 lbl_805FB0A0;            // 0x805FB0A0 (last disabled HUD input hash)
+extern u32 gLastDisabledHudInput;            // 0x805FB0A0 (last disabled HUD input hash)
 extern s32 lbl_805FB0B8;            // 0x805FB0B8
 extern u8* gPadRegTable;            // 0x805FB490 (current register table)
 extern u8* gPadRegTableSpare;            // 0x805FB494 (spare register table)
@@ -206,7 +206,7 @@ static u8* SubQuery(s32 off, u32 hash) {
 }
 
 // Texture for the enhancement record `e` (0x24 bytes): builds "<prefix><formatted record>", falls back
-// to "<prefix><default suffix>", and stores the enhancement's display text in lbl_805FB258.
+// to "<prefix><default suffix>", and stores the enhancement's display text in gDefectText.
 static u8* EnhancementTexture(u8* e) {
     char name[0x100];
     char path[0x100];
@@ -215,7 +215,7 @@ static u8* EnhancementTexture(u8* e) {
     strcpy(path, lbl_8036CF70);
     strcat(path, name);
     u8* tex = (u8*)TextureLoadShared(path);
-    lbl_805FB258 = TextFromHash(*(u32*)(e + 0x8));
+    gDefectText = TextFromHash(*(u32*)(e + 0x8));
     if (tex == NULL) {
         strcpy(path, lbl_8036CF70);
         strcat(path, lbl_8036CF70 + 0x30);
@@ -583,7 +583,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
 // Polls the four Wii remote channels: reads up to 16 KPAD status records per channel, pushes them
 // into the channel's history ring (0x84-byte entries), and converts the newest record into the
 // register block at gPadRegTable + 0x400 + chan * 0xB4 (button bits as 0x2000000x words, analog values
-// as float bits >> 3 with the top bit set). lbl_80400FE0[chan] gets the controller state
+// as float bits >> 3 with the top bit set). gPadChannelState[chan] gets the controller state
 // (0 none, 6 plain remote, 7 with nunchuk-style stick, 8 other extension).
 void Pad_PollRemotes(void) {
     u32 words[0x840 / 4];
@@ -591,7 +591,7 @@ void Pad_PollRemotes(void) {
 
     for (s32 chan = 0; chan < 4; chan++) {
         s32 off = chan * 0xB4;
-        s32* state = &lbl_80400FE0[chan];
+        s32* state = &gPadChannelState[chan];
         s32 n = KPADRead(chan, buf, 0x10);
         u8* ring = fn_801483BC(chan);
         if (ring != NULL) {
@@ -720,10 +720,10 @@ void SetUpCombatRewardsScreen(void) {
         (*(ElementFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
     }
     CombatHud_SetLimbWidgetsFlag(1);
-    CombatHUDDisableInput(lbl_805FB0A0);
+    CombatHUDDisableInput(gLastDisabledHudInput);
     s32 n = 0;
-    u8* elText = (u8*)ScreenSetFindElement(set, *(u32*)(lbl_803589D8 + 0x138));
-    u8* elIcon = (u8*)ScreenSetFindElement(set, *(u32*)(lbl_803589D8 + 0x148));
+    u8* elText = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x138));
+    u8* elIcon = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x148));
     if (elText != NULL && elIcon != NULL) {
         s32* partSlot = *(s32**)((u8*)gLab + 0x3C);
         if (partSlot != NULL) {
@@ -744,12 +744,12 @@ void SetUpCombatRewardsScreen(void) {
         }
     }
     for (u32 idx = 0; idx < *(u32*)((u8*)gLab + 0x8); idx++) {
-        u8* elName = (u8*)ScreenSetFindElement(set, *(u32*)(lbl_803589D8 + 0x138 + n * 4));
-        u8* elTex = (u8*)ScreenSetFindElement(set, *(u32*)(lbl_803589D8 + 0x148 + n * 4));
+        u8* elName = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x138 + n * 4));
+        u8* elTex = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x148 + n * 4));
         if (elName == NULL || elTex == NULL) continue;
         u8* item = fn_80218B8C(gLab, (s32)idx);
         if (item == NULL) continue;
-        u8* elCount = (u8*)ScreenSetFindElement(set, *(u32*)(lbl_803589D8 + 0x178 + n * 4));
+        u8* elCount = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x178 + n * 4));
         if (elCount != NULL) {
             char numbuf[16];
             memset(numbuf, 0, sizeof(numbuf));
@@ -783,7 +783,7 @@ void SetUpCombatRewardsScreen(void) {
         n++;
     }
     if (n > 0) {
-        UIEvent_SendToScreen(*(u32*)(lbl_803589D8 + 0x128 + (n - 1) * 4), 0xCFBD5B9Eu);
+        UIEvent_SendToScreen(*(u32*)(gCombatRewardsHashes + 0x128 + (n - 1) * 4), 0xCFBD5B9Eu);
         lbl_805FB0B8 = 0;
         UIEvent_SendToScreen(0xB2133ED4u, 0xCFBD5B9Eu);
     }
@@ -845,8 +845,8 @@ void SetUpCombatRewardsScreen(void) {
 
 // 0x80115F28
 // Loads the model info shown on the lab part page: finds the selected part (parts page, recipes
-// page, or the operating table's selection), asks the model cache for its texture (lbl_805FB250),
-// and loads the enhancement/defect texture and text (lbl_805FB254 / lbl_805FB258). Also stores
+// page, or the operating table's selection), asks the model cache for its texture (gPartModelTexture),
+// and loads the enhancement/defect texture and text (gPartDefectTexture / gDefectText). Also stores
 // whether the part is allowed at its tier in lbl_805FB24D.
 void PartInfo_LoadModel(void) {
     s32 partId;
@@ -869,8 +869,8 @@ void PartInfo_LoadModel(void) {
     PartDef def;
     PartDbGetDef(&def, gGameDb, partId);
     PartDef copy = def;
-    lbl_805FB250 = (u8*)fn_8011AD88(&copy, 1);
-    lbl_805FB254 = NULL;
+    gPartModelTexture = (u8*)fn_8011AD88(&copy, 1);
+    gPartDefectTexture = NULL;
     if (PageActive(1, kHashRecipes)) {
         u8* page = SubQuery(8, kHashRecipes);
         u8 tier = (u8)fn_801203C0(page);
@@ -882,7 +882,7 @@ void PartInfo_LoadModel(void) {
             PartDef copy2 = def2;
             if (copy2.unk20 != -1) {
                 u8* rec = *(u8**)(gGameDb->data + 0x3610) + copy2.unk20 * 0x24;
-                lbl_805FB254 = EnhancementTexture(rec);
+                gPartDefectTexture = EnhancementTexture(rec);
             }
         }
         s32 tierIndex = (s32)tier - 1;
@@ -901,11 +901,11 @@ void PartInfo_LoadModel(void) {
     s32 enh = *(s32*)(slot + 0x8);
     if (enh != -1) {
         u8* rec = *(u8**)(gGameDb->data + 0x3610) + enh * 0x24;
-        lbl_805FB254 = EnhancementTexture(rec);
+        gPartDefectTexture = EnhancementTexture(rec);
     } else {
         s32 defect = *(s32*)(slot + 0x4);
         if (defect != -1) {
-            lbl_805FB254 = (u8*)DefectGetTexture(defect);
+            gPartDefectTexture = (u8*)DefectGetTexture(defect);
         }
     }
     PartComputeRequiredRank(gLab, *(s32*)slot, (s32)*(u8*)(slot + 0x11) - 1);

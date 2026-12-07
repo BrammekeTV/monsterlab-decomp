@@ -38,7 +38,7 @@ extern "C++" void* gScreenSets;                  // 0x805FB654
 
 extern const char gUIStringBlock[];          // 0x80381868 (string block)
 
-extern const char lbl_803818A8[];          // 0x803818A8 (string)
+extern const char gUIStrNoActiveScreenSet[];          // 0x803818A8 (string)
 
 extern const char lbl_80381AA0[];          // 0x80381AA0 (string)
 
@@ -228,11 +228,11 @@ static u8* FindElementA(u32 hash) {
     return el;
 }
 
-// Element lookup using the log strings lbl_803818A8 / lbl_80381AA0.
+// Element lookup using the log strings gUIStrNoActiveScreenSet / lbl_80381AA0.
 static u8* FindElementB(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -248,7 +248,7 @@ extern "C" {
 static u8* FindUIElement(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
@@ -267,7 +267,7 @@ static u8* UIFindScreenElement(u32 hash) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* el = NULL;
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
     } else {
         el = (u8*)ScreenSetFindElement(set, hash);
         if (el == NULL) {
@@ -306,7 +306,7 @@ void UIElement_Reset(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* el;
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         el = NULL;
     } else {
         el = ScreenSetFindElement(set, a0);
@@ -325,7 +325,7 @@ void UIElement_SetVisibleFlag(u32 a0, u32 a1) {
     u8* el;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         el = NULL;
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
@@ -420,7 +420,7 @@ void UIElement_RestoreZ(u32 a0) {
 void UIElement_SetX(u32 a0, f32 a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return;
     }
     void* el = ScreenSetFindElement(set, a0);

@@ -3,7 +3,7 @@
 #include "revolution.h"
 
 extern u8 gAudio[];          // audio manager
-extern u8 lbl_8051DAD0[];    // 0x8051DAD0 (two music stream blocks, 0xC0 each; DVD info at +0x3C / +0xFC)
+extern u8 gMusicStreamBlocks[];    // 0x8051DAD0 (two music stream blocks, 0xC0 each; DVD info at +0x3C / +0xFC)
 
 extern "C" {
 void fn_801FF590(u8* audio, s32 zone);                      // 0x801FF590
@@ -16,7 +16,7 @@ void fn_80235110(void* a, s32 b);                           // 0x80235110 (libra
 // DVD read callback: which of the two music stream blocks was the file info embedded in?
 // Calls fn_80201AD8 for that block; ignores any other file.
 void MusicStream_ReadCallbackA(s32 result, u8* fileInfo) {
-    u8* base = lbl_8051DAD0;
+    u8* base = gMusicStreamBlocks;
     if (fileInfo == base + 0x3C) {
         fn_80201AD8(gAudio, base);
     } else if (fileInfo == base + 0xFC) {
@@ -27,7 +27,7 @@ void MusicStream_ReadCallbackA(s32 result, u8* fileInfo) {
 // 0x80201B94
 // DVD read callback (second variant): the file info is the stream block itself.
 void MusicStream_ReadCallbackB(s32 result, u8* fileInfo) {
-    u8* base = lbl_8051DAD0;
+    u8* base = gMusicStreamBlocks;
     if (fileInfo == base) {
         MusicStream_RefillSecondHalf(gAudio, base);
     } else if (fileInfo == base + 0xC0) {

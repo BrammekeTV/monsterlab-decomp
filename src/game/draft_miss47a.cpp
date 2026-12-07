@@ -19,8 +19,8 @@ void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 
 }
 
-extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
-extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
+extern "C++" u8* gTroublescopePartImage;                   // loaded part image object (refcount at +0x24)
+extern "C++" s32 gTroublescopePartDef;                   // current part def index, -1 = none
 
 extern "C++" u32 gCrc32Table[];                 // CRC-32 table, 256 entries
 
@@ -62,19 +62,19 @@ u32 Crc32Update(s32 seed, void* data, u32 len) {
 
 // 0x8001FB88
 // Releases the previous part image (refcount at +0x24, freed at zero), then loads the image for
-// the current part def into lbl_805FAF88.
+// the current part def into gTroublescopePartImage.
 void Troublescope_LoadPartImage(void) {
-    if (lbl_805FAF88 != NULL) {
-        s32 refs = *(s32*)(lbl_805FAF88 + 0x24) - 1;
-        *(s32*)(lbl_805FAF88 + 0x24) = refs;
-        if (refs == 0) TextureRelease(lbl_805FAF88);
-        lbl_805FAF88 = NULL;
+    if (gTroublescopePartImage != NULL) {
+        s32 refs = *(s32*)(gTroublescopePartImage + 0x24) - 1;
+        *(s32*)(gTroublescopePartImage + 0x24) = refs;
+        if (refs == 0) TextureRelease(gTroublescopePartImage);
+        gTroublescopePartImage = NULL;
     }
-    if (lbl_805F8288 != -1) {
+    if (gTroublescopePartDef != -1) {
         PartDef def;
-        PartDbGetDef(&def, gGameDb, lbl_805F8288);
+        PartDbGetDef(&def, gGameDb, gTroublescopePartDef);
         PartDef copy = def;
-        lbl_805FAF88 = (u8*)fn_8011AD88(&copy, 1);
+        gTroublescopePartImage = (u8*)fn_8011AD88(&copy, 1);
     }
 }
 

@@ -58,14 +58,14 @@ extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
 extern void* lbl_805FB528;          // 0x805FB528
 extern void* lbl_805FB52C;          // 0x805FB52C
 extern u8*  lbl_805FB5A8;           // 0x805FB5A8 (texture manager)
-extern void* lbl_805FB5AC;          // 0x805FB5AC
+extern void* gPendingParticleList;          // 0x805FB5AC
 extern u8*  lbl_805FB5B0;           // 0x805FB5B0
-extern u8*  lbl_805FB5DC;           // 0x805FB5DC (default light)
+extern u8*  gDefaultLight;           // 0x805FB5DC (default light)
 extern s32  lbl_805FB5E0;           // 0x805FB5E0 (frame-time ring index)
 extern s32  lbl_805FB5E4;           // 0x805FB5E4 (frame-time ring count)
 extern u32  lbl_805FB5E8;           // 0x805FB5E8 (previous timer, high word)
 extern u32  lbl_805FB5EC;           // 0x805FB5EC (previous timer, low word)
-extern u8   lbl_805FB5F0[];         // 0x805FB5F0 (timer)
+extern u8   gStatsTimer[];         // 0x805FB5F0 (timer)
 extern u8*  lbl_805FB608;           // 0x805FB608 (allocator object; alloc fn at +0)
 extern s32  lbl_805FB628;           // 0x805FB628
 extern s32  lbl_805FB62C;           // 0x805FB62C
@@ -146,7 +146,7 @@ void Rend_ApplyPendingMode(void) {
 // 0x80150DEC
 // Finishes the display list being recorded (flush, submit or defer), advances to the next
 // display-list slot and starts recording into it.
-// (The original passes the render-thread object &lbl_805FB594 as a hidden first argument to the
+// (The original passes the render-thread object &gRendThreadState as a hidden first argument to the
 // Rend* thread calls; the repo's prototypes drop it.)
 void fn_80150DEC(void) {
     if (gViewportCount == 0) {
@@ -436,8 +436,8 @@ void fn_80169AA8(u8* arg0) {
 
 // 0x8016A14C
 // Allocates (0x34 bytes, align 0x10, via the allocator object's function at +0) and clears two
-// list-head records (tag 0x42) into lbl_805FB5AC / lbl_805FB5B0; the texture manager pointer
-// lbl_805FB5A8 ends up pointing at lbl_805FB5AC.
+// list-head records (tag 0x42) into gPendingParticleList / lbl_805FB5B0; the texture manager pointer
+// lbl_805FB5A8 ends up pointing at gPendingParticleList.
 void fn_8016A14C(void) {
     typedef u8* (*AllocFn)(s32, s32, s32, s32, s32);
     lbl_805FB5A8 = NULL;
@@ -446,7 +446,7 @@ void fn_8016A14C(void) {
         *(s32*)(t + o) = 0;
     }
     *(s32*)t = 0x42;
-    lbl_805FB5AC = t;
+    gPendingParticleList = t;
     if (lbl_805FB5B0 == NULL) {
         u8* t2 = (*(AllocFn*)lbl_805FB608)(0x34, 0x10, 0, 0, 0);
         for (s32 o = 0x4; o <= 0x30; o += 4) {
@@ -455,7 +455,7 @@ void fn_8016A14C(void) {
         *(s32*)t2 = 0x42;
         lbl_805FB5B0 = t2;
     }
-    lbl_805FB5A8 = (u8*)lbl_805FB5AC;
+    lbl_805FB5A8 = (u8*)gPendingParticleList;
 }
 
 // 0x8016D8C4
@@ -483,18 +483,18 @@ void DebugDrawZcullStats(void) {
 // (The original also fills unused stack locals with the same default values; omitted.)
 void fn_8016DFF0(void) {
     fn_80188D24();
-    lbl_805FB5DC = (u8*)fn_80172F70(0, "defaultLight");   // string at 0x80376BC4
-    *(f32*)(lbl_805FB5DC + 0x20) = 0.0f;
-    *(f32*)(lbl_805FB5DC + 0x24) = 0.0f;
-    *(f32*)(lbl_805FB5DC + 0x28) = 0.0f;
-    *(f32*)(lbl_805FB5DC + 0x38) = -0.0f;
-    *(f32*)(lbl_805FB5DC + 0x3C) = -0.0f;
-    *(f32*)(lbl_805FB5DC + 0x40) = -1.0f;
-    *(f32*)(lbl_805FB5DC + 0x44) = 0.5f;
-    *(f32*)(lbl_805FB5DC + 0x48) = 0.5f;
-    *(f32*)(lbl_805FB5DC + 0x4C) = 0.5f;
-    *(f32*)(lbl_805FB5DC + 0x50) = 1.0f;
-    fn_80172E84(lbl_805FB5DC);
+    gDefaultLight = (u8*)fn_80172F70(0, "defaultLight");   // string at 0x80376BC4
+    *(f32*)(gDefaultLight + 0x20) = 0.0f;
+    *(f32*)(gDefaultLight + 0x24) = 0.0f;
+    *(f32*)(gDefaultLight + 0x28) = 0.0f;
+    *(f32*)(gDefaultLight + 0x38) = -0.0f;
+    *(f32*)(gDefaultLight + 0x3C) = -0.0f;
+    *(f32*)(gDefaultLight + 0x40) = -1.0f;
+    *(f32*)(gDefaultLight + 0x44) = 0.5f;
+    *(f32*)(gDefaultLight + 0x48) = 0.5f;
+    *(f32*)(gDefaultLight + 0x4C) = 0.5f;
+    *(f32*)(gDefaultLight + 0x50) = 1.0f;
+    fn_80172E84(gDefaultLight);
 
     *(f32*)(lbl_80412998 + 0x4C) = 0.0f;
     u8* cur = lbl_80412998 + 0x50;
@@ -520,7 +520,7 @@ void fn_8016DFF0(void) {
     *(f32*)(lbl_80412998 + 0x48) = 0.0f;
     *(f32*)(lbl_80412998 + 0x4C) = 10.0f;
     for (s32 n = 0; n < 2; n++) {
-        u64 t = fn_801425DC(lbl_805FB5F0);
+        u64 t = fn_801425DC(gStatsTimer);
         u32 lo = (u32)t;
         u32 hi = (u32)(t >> 32);
         u64 d = t - (((u64)lbl_805FB5E8 << 32) | lbl_805FB5EC);

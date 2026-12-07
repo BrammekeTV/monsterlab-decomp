@@ -31,7 +31,7 @@ void  fn_802097E4(f32 f1);                                       // 0x802097E4 (
 extern u8  gAudio[];                 // audio manager object
 extern u8  gSoundVoiceRecords[];           // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern u8  lbl_8055C978[];           // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
-extern u8  lbl_805FBBB4[];           // 0x805FBBB4 (listener-position valid flag per id)
+extern u8  gListenerPosValid[];           // 0x805FBBB4 (listener-position valid flag per id)
 extern u8  lbl_805FBBB0;             // 0x805FBBB0 (music paused flag)
 extern u8  gMusicLoaded;             // 0x805FBBB3 (music enabled flag)
 extern s32 lbl_805FB6B8;             // 0x805FB6B8
@@ -103,7 +103,7 @@ void AudioSetListenerPos(int id, const Vec3* v) {
     *(f32*)(dst + 0) = v->x;
     *(f32*)(dst + 4) = v->y;
     *(f32*)(dst + 8) = v->z;
-    lbl_805FBBB4[id] = 1;
+    gListenerPosValid[id] = 1;
 }
 
 // 0x8020AFB0
