@@ -49,7 +49,7 @@ extern u8* lbl_805FB608;       // 0x805FB608 (heap object: slot +0 = alloc)
 
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EF8
 void  GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 dt);                  // 0x800D2B1C
-void  fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (draws a text line)
+void  ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (draws a text line)
 s32   fn_80156A80(void);                                        // 0x80156A80 (screen width)
 extern s32 gScreenHeight;      // 0x805F938C
 extern s32 gScreenWidth;       // 0x805F9388
@@ -445,7 +445,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
 
 // Debug overlay helpers for GestureTest_DrawOverlay.
 static void DbgText(const char* text, s32 x, s32 y, f32 size) {
-    fn_80121508((char*)text, x, y, -1, 1, 0, size, 0.0f);
+    ScreenText_Queue((char*)text, x, y, -1, 1, 0, size, 0.0f);
 }
 
 // One "recognized / none" line: when the flag byte at flagOff is set and the float at valOff is positive

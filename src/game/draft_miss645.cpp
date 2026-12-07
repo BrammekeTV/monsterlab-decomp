@@ -389,7 +389,7 @@ void FreeLookCamera_ReadInput(u8* arg0, f32 dt) {
 // Queues a text string for 3D drawing: appends it (max 64 chars) to the active text buffer
 // (the one at +0x10 or, when bit 1 of the flags at lbl_803C4298+0x3C is set, the one at +0x418)
 // and fills a list node with the screen position (from pixel x/y), two floats and three ints.
-void fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e) {
+void ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e) {
     u8* g = lbl_803C2A20;
     if (*(void**)(g + 0x10) == NULL) return;
     if (*(u8*)(g + 0x820) == 0) return;

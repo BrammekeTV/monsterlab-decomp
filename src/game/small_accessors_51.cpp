@@ -57,9 +57,9 @@ extern "C" void CharacterSetTurningRate(u8*, f32);
 extern "C" void BufferFree(void*);
 extern "C" void IngredientSelection_SetStoredText(s32);
 extern "C" s32 IngredientSelection_GetStoredText(void);
-extern "C" void fn_801F5724(u32);
-extern "C" void fn_801F5714(s32);
-extern "C" BOOL fn_801F56FC(s32);
+extern "C" void StatusFlags_Set(u32);
+extern "C" void StatusFlags_Clear(s32);
+extern "C" BOOL StatusFlags_Test(s32);
 extern "C" void fn_801F5814(s32);
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 extern "C" void fn_801629D0(void*, s32);
@@ -596,12 +596,12 @@ void PauseSoundEffects(BOOL a3) {
 
 // 0x801403FC
 void CancelConnect(void) {
-    fn_801F5724(2);
+    StatusFlags_Set(2);
 }
 
 // 0x80140498
 void ClearNetworkStall(void) {
-    fn_801F5714(0x10000);
+    StatusFlags_Clear(0x10000);
 }
 
 // 0x801409D4
@@ -621,42 +621,42 @@ BOOL DidOpponentCancelDuringPreparing(void) {
 
 // 0x80140AE4
 BOOL BattleRequestNoMonsters(void) {
-    return fn_801F56FC(0x400);
+    return StatusFlags_Test(0x400);
 }
 
 // 0x80140AEC
 void ClearNoMonstersFlag(void) {
-    fn_801F5714(0x400);
+    StatusFlags_Clear(0x400);
 }
 
 // 0x80140AF4
 BOOL BattleRequestOk(void) {
-    return fn_801F56FC(0x800);
+    return StatusFlags_Test(0x800);
 }
 
 // 0x80140AFC
 void ClearBattleRequest(void) {
-    fn_801F5714(0x800);
+    StatusFlags_Clear(0x800);
 }
 
 // 0x80140B04
 BOOL OpponentCancelled(void) {
-    return fn_801F56FC(0x1000);
+    return StatusFlags_Test(0x1000);
 }
 
 // 0x80140B0C
 BOOL MatchupTimerIsUp(void) {
-    return fn_801F56FC(0x2000);
+    return StatusFlags_Test(0x2000);
 }
 
 // 0x80140B14
 BOOL OpponentMatchupTimerIsUp(void) {
-    return fn_801F56FC(0x4000);
+    return StatusFlags_Test(0x4000);
 }
 
 // 0x80140B1C
 BOOL OpponentReadyForBattle(void) {
-    return fn_801F56FC(0x8000);
+    return StatusFlags_Test(0x8000);
 }
 
 // 0x80140B28
@@ -678,7 +678,7 @@ BOOL IsNetThreadRunning(void) {
 // 0x8014241C
 void SpecialAlertBoxGone(void) {
     lbl_805FB454 = 1;
-    fn_801F5724(0x140);
+    StatusFlags_Set(0x140);
 }
 
 // Global sounds and effects.

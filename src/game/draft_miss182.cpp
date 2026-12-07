@@ -95,7 +95,7 @@ void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EE
 void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070
 void*  fn_801EF484(u8* heap, u8* p, u32 size);                        // 0x801EF484
 
-void   fn_801F5724(u32 button);                                       // 0x801F5724
+void   StatusFlags_Set(u32 button);                                       // 0x801F5724
 void   fn_801F57A4(s32 v);                                            // 0x801F57A4
 void   fn_801F57B8(void);                                             // 0x801F57B8
 void   fn_801F5814(s32 a);                                            // 0x801F5814
@@ -703,10 +703,10 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         return 1;
     }
     case 59:
-        fn_801F5724(0x8000);
+        StatusFlags_Set(0x8000);
         return 1;
     case 60:
-        fn_801F5724(0x1000);
+        StatusFlags_Set(0x1000);
         fn_801F5814(1);
         EventPost(0x48, NULL);
         return 1;
@@ -782,14 +782,14 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         fn_80140B7C(4);
         return 1;
     case 72:
-        fn_801F5724(1);
+        StatusFlags_Set(1);
         return 1;
     case 73:
         fn_8013E42C(1);
         return 1;
     case 74:
         fn_801F5814(1);
-        fn_801F5724(0x4000);
+        StatusFlags_Set(0x4000);
         EventPost(0x48, NULL);
         return 1;
     case 75:
@@ -807,7 +807,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         fn_80140B7C(8);
         return 1;
     case 78:
-        fn_801F5724(0x1000);
+        StatusFlags_Set(0x1000);
         fn_801F5814(1);
         EventPost(0x48, NULL);
         return 1;

@@ -38,7 +38,7 @@ static const u32 kHashHudScreen = 0x1B66AC94u;       // "UI_MSA_Combat_HUD"
 extern "C" {
 void*  EventPost(s32 id, void* sender);                              // 0x801F3918
 
-void   fn_801F5714(s32 flags);                                       // 0x801F5714
+void   StatusFlags_Clear(s32 flags);                                       // 0x801F5714
 
 void   fn_801F5814(s32 a);                                           // 0x801F5814
 
@@ -237,7 +237,7 @@ int   SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF
 
 void  fn_80009840(u8* p);                                           // 0x80009840
 
-void  fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (signature from asm)
+void  ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (signature from asm)
 
 void  fn_8016F854(f32* out, u8* view, const f32* pos);              // 0x8016F854
 
@@ -585,7 +585,7 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
                 s32 sy = (s32)((f32)gScreenHeight * pos[1]) - (s32)(lbl_805FD124 * rise);
                 char buf[64];
                 SysSprintf(buf, lbl_805F853C, *(s32*)(arg0 + i * 0x14 + j * 4 + 0x484));
-                fn_80121508(buf, sx, sy, -1, 1, 0, lbl_805FD128, lbl_805FD118);
+                ScreenText_Queue(buf, sx, sy, -1, 1, 0, lbl_805FD128, lbl_805FD118);
                 *(f32*)(arg0 + i * 0x14 + j * 4 + 0x4AC) = *(f32*)(arg0 + i * 0x14 + j * 4 + 0x4AC) - farg0;
             }
         }
@@ -603,7 +603,7 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
     lbl_803C2A20[0x820] = 1;
 
     SysSprintf(buf, "ROUND: %d", *(s32*)(gBattle + 0xA10));
-    fn_80121508(buf, 0x140, 0x32, (s32)0xFF00FFFF, 1, 0, lbl_805FD138, lbl_805FD118);
+    ScreenText_Queue(buf, 0x140, 0x32, (s32)0xFF00FFFF, 1, 0, lbl_805FD138, lbl_805FD118);
 
     for (s32 f = 0; f < 2; f++) {
         s32 yRow = f * 0x1E;
@@ -622,14 +622,14 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
         // (dead struct temporaries); only its +4 field (action type) is used.
         u8* act = *(u8**)(gGameDb->data + 0x430) + id * 0x14;
         strcpy(buf, ReactionName(*(s32*)(act + 4)));
-        fn_80121508(buf, 0x12C, yRow + 0x64, -1, 1, 0, lbl_805FD13C, lbl_805FD118);
+        ScreenText_Queue(buf, 0x12C, yRow + 0x64, -1, 1, 0, lbl_805FD13C, lbl_805FD118);
 
         u8* torso = *(u8**)*(u8**)(FighterFromStats(stats) + 0x10);
         s32 energy = PartGetBattleEnergy((const PartInstance*)torso, (u8**)FighterFromStats(stats));
         SysSprintf(buf, "%d / %d", FighterStatsGet(stats, 3), energy);
-        fn_80121508(buf, xCol + 0xB9, 0x3C, -1, 1, 1, lbl_805FD128, lbl_805FD118);
+        ScreenText_Queue(buf, xCol + 0xB9, 0x3C, -1, 1, 1, lbl_805FD128, lbl_805FD118);
         SysSprintf(buf, "%d", FighterStatsGet(stats, 1));
-        fn_80121508(buf, xCol + 0x87, 0x3C, -1, 1, 1, lbl_805FD128, lbl_805FD118);
+        ScreenText_Queue(buf, xCol + 0x87, 0x3C, -1, 1, 1, lbl_805FD128, lbl_805FD118);
 
         for (s32 j = 0; j < 5; j++) {
             s32 yPart = j * 0x14;
@@ -666,10 +666,10 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
                     }
                 }
                 SysSprintf(buf, "%s (%d)", name, (s32)PartGetTier((const PartInstance*)inst));
-                fn_80121508(buf, xBlk + 0x78, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
+                ScreenText_Queue(buf, xBlk + 0x78, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
                 u8* cur = *gp;
                 SysSprintf(buf, "%d / %d", *(s32*)cur, *(s32*)(cur + 4));
-                fn_80121508(buf, xBlk + 0xC8, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
+                ScreenText_Queue(buf, xBlk + 0xC8, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
             }
 
             // Damage dealt to this slot (negated), 0 when the hit record chain is missing.
@@ -685,17 +685,17 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
                 }
             }
             SysSprintf(buf, "%d", dmg);
-            fn_80121508(buf, xBlk + 0xF0, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
+            ScreenText_Queue(buf, xBlk + 0xF0, yPart + 0x118, -1, 1, 1, lbl_805FD13C, lbl_805FD118);
         }
     }
 
     lbl_805FB05C = lbl_805FB05C + dt;
     SysSprintf(buf, "Total combat time: %.0f", (f64)lbl_805FB05C);
-    fn_80121508(buf, 0x1A4, 0x64, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
+    ScreenText_Queue(buf, 0x1A4, 0x64, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
     SysSprintf(buf, "Total animation time: %.0f", (f64)lbl_805FB060);
-    fn_80121508(buf, 0x1A4, 0x78, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
+    ScreenText_Queue(buf, 0x1A4, 0x78, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
     SysSprintf(buf, "Last combat time: %.0f", (f64)lbl_805FB064);
-    fn_80121508(buf, 0x1A4, 0x8C, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
+    ScreenText_Queue(buf, 0x1A4, 0x8C, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
 
     lbl_803C2A20[0x820] = saved;
 }
@@ -1200,9 +1200,9 @@ s32 BattlePresenter_Tick(u8* arg0, f32 farg0) {
 }
 
 // 0x8013FE28
-// Cancels the current battle: fn_801F5714(1), posts event 0x4E, then fn_801F5814(1).
+// Cancels the current battle: StatusFlags_Clear(1), posts event 0x4E, then fn_801F5814(1).
 void CancelBattle(void) {
-    fn_801F5714(1);
+    StatusFlags_Clear(1);
     EventPost(0x4E, NULL);
     fn_801F5814(1);
 }
@@ -1314,7 +1314,7 @@ void  MemFreeSmall(void* p);                                         // 0x801D43
 
 extern u8 lbl_80389160[];            // 0x80389160 (vtable)
 
-void fn_8021FB30(u8* p, u32* ticks);
+void MidiTrack_Step(u8* p, u32* ticks);
 
 extern u32 lbl_803497F0[];                                      // 0x803497F0 (CRC32 table)
 
@@ -1680,7 +1680,7 @@ void PlayCameraAnimation(u32 a0);  // 0x800F4EB4
 s32 LimbPlayNamedAnim(void* obj, const char* name, s32 arg2);  // 0x8004F0DC
 }
 
-extern "C" void fn_8021FF78(u8* a3);  // 0x8021FF78
+extern "C" void MidiTrack_Rewind(u8* a3);  // 0x8021FF78
 
 extern "C" {
 // 0x8003DCE0
@@ -3114,28 +3114,28 @@ extern "C" u8 fn_8021EFE8(u8* a3) {
 
 // 0x8021F32C
 // Clears the word at +0x1000.
-extern "C" void fn_8021F32C(u8* a3) {
+extern "C" void MidiEventList_Init(u8* a3) {
     *(s32*)(a3 + 0x1000) = 0;
 }
 
 extern "C" {
 // 0x8021F338
 // Appends a pointer to the list at a0 (pointers from +0, count at +0x1000).
-void fn_8021F338(u8* arg0, u8* arg1) {
+void MidiEventList_Append(u8* arg0, u8* arg1) {
     s32 n = *(s32*)(arg0 + 0x1000);
     *(u8**)(arg0 + n * 4) = arg1;
     *(s32*)(arg0 + 0x1000) = n + 1;
 }
 
 // 0x8021F350
-u8* fn_8021F350(u8* p, s32 idx) {
+u8* MidiEventList_Get(u8* p, s32 idx) {
     return *(u8**)(p + idx * 4);
 }
 }
 
 // 0x8021F35C
 // Clears the word at +0x1000.
-extern "C" void fn_8021F35C(u8* a3) {
+extern "C" void MidiEventList_Clear(u8* a3) {
     *(s32*)(a3 + 0x1000) = 0;
 }
 
@@ -3143,7 +3143,7 @@ extern "C" {
 // 0x8021F368
 // Binds the sequence data (arg1) and builds the table of chunk pointers at +8
 // (each chunk: u32 size at +4, payload follows an 8 byte header).
-u8* fn_8021F368(u8* arg0, u8* arg1) {
+u8* MidiFile_Construct(u8* arg0, u8* arg1) {
     u8* chunk = arg1;
     *(u8**)(arg0 + 0x4) = arg1;
     *(void**)(arg0 + 0x8) = MemAllocSmall(*(u16*)(arg1 + 0xA) * 4);
@@ -3156,7 +3156,7 @@ u8* fn_8021F368(u8* arg0, u8* arg1) {
 
 // 0x8021F3F0
 // Destructor: frees the buffer at +0x8 and frees the object itself when del > 0. Returns p.
-u8* fn_8021F3F0(u8* p, s32 del) {
+u8* MidiFile_Delete(u8* p, s32 del) {
     if (p != NULL) {
         MemFreeSmall(*(void**)(p + 0x8));
         if (del > 0) {
@@ -3169,14 +3169,14 @@ u8* fn_8021F3F0(u8* p, s32 del) {
 
 // 0x8021F448
 // Returns the halfword at +0xA of the object that the pointer at +0x4 refers to.
-extern "C" u32 fn_8021F448(u8* a3) {
+extern "C" u32 MidiFile_GetTrackCount(u8* a3) {
     u8* obj = *(u8**)(a3 + 0x4);
     return *(u16*)(obj + 0xA);
 }
 
 // 0x8021F454
 // Returns the halfword at +0xC of the object that the pointer at +0x4 refers to, without its top bit.
-extern "C" u32 fn_8021F454(u8* a3) {
+extern "C" u32 MidiFile_GetDivision(u8* a3) {
     u8* obj = *(u8**)(a3 + 0x4);
     return *(u16*)(obj + 0xC) & 0x7FFFu;
 }
@@ -3184,7 +3184,7 @@ extern "C" u32 fn_8021F454(u8* a3) {
 extern "C" {
 // 0x8021F464
 // Returns the pointer stored at index arg1 of the table pointed to by +0x8.
-u8* fn_8021F464(u8* arg0, s32 arg1) {
+u8* MidiFile_GetChunk(u8* arg0, s32 arg1) {
     u8* base = *(u8**)(arg0 + 0x8);
     return *(u8**)(base + arg1 * 4);
 }
@@ -3192,7 +3192,7 @@ u8* fn_8021F464(u8* arg0, s32 arg1) {
 // 0x8021F644
 // Deleting destructor: frees the track array (+4, allocated 0x10 before), name table (+8)
 // and length table (+0xC), then the object itself if del > 0.
-u8* fn_8021F644(u8* arg0, s32 arg1) {
+u8* MidiPlayer_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         u8* tracks = *(u8**)(arg0 + 0x4);
         *(u8**)(arg0 + 0x1C) = lbl_80389160;
@@ -3216,16 +3216,16 @@ u8* fn_8021F644(u8* arg0, s32 arg1) {
 
 
 // 0x8021F7C0
-// Passes the pointer at +0 to fn_8021F454 and returns its low 16 bits.
-u32 fn_8021F7C0(u8* arg0) {
-    return (u16)fn_8021F454(*(u8**)arg0);
+// Passes the pointer at +0 to MidiFile_GetDivision and returns its low 16 bits.
+u32 MidiPlayer_GetDivision(u8* arg0) {
+    return (u16)MidiFile_GetDivision(*(u8**)arg0);
 }
 
 
 // 0x8021F94C
-// Stores (u16)fn_8021F454(*arg0) * farg0 as an unsigned int at +0x10.
-void fn_8021F94C(u8* arg0, f32 farg0) {
-    u32 v = fn_8021F454(*(u8**)arg0) & 0xFFFFu;
+// Stores (u16)MidiFile_GetDivision(*arg0) * farg0 as an unsigned int at +0x10.
+void MidiPlayer_SetLeadIn(u8* arg0, f32 farg0) {
+    u32 v = MidiFile_GetDivision(*(u8**)arg0) & 0xFFFFu;
     f32 prod = farg0 * (f32)v;
     *(u32*)(arg0 + 0x10) = FloatToU32(prod);   // __cvt_fp2unsigned clamps
 }
@@ -3239,7 +3239,7 @@ extern "C" s32 fn_8021F9B8(u8* a3) {
 extern "C" {
 // 0x8021F9C0
 // Track reader constructor: binds the track data, event callback (arg3) and user pointer (arg4).
-u8* fn_8021F9C0(u8* arg0, u8* arg1, s32 arg2, void* arg3, void* arg4) {
+u8* MidiTrack_Construct(u8* arg0, u8* arg1, s32 arg2, void* arg3, void* arg4) {
     *(u8**)(arg0 + 0x0) = arg1;
     *(s32*)(arg0 + 0x4) = 0;
     *(s32*)(arg0 + 0x8) = 0;
@@ -3248,7 +3248,7 @@ u8* fn_8021F9C0(u8* arg0, u8* arg1, s32 arg2, void* arg3, void* arg4) {
     *(void**)(arg0 + 0x14) = arg3;
     *(void**)(arg0 + 0x18) = arg4;
     *(u8*)(arg0 + 0x1C) = 0;
-    u8* track = fn_8021F464(arg1, arg2);
+    u8* track = MidiFile_GetChunk(arg1, arg2);
     *(u8**)(arg0 + 0x4) = track;
     *(u8**)(arg0 + 0x8) = track + 8;
     *(s32*)(arg0 + 0x10) = 0;
@@ -3261,7 +3261,7 @@ u8* fn_8021F9C0(u8* arg0, u8* arg1, s32 arg2, void* arg3, void* arg4) {
 
 // 0x8021FA80
 // Returns 1 when the first byte is 0xFF and the second byte is 3, else 0.
-extern "C" s32 fn_8021FA80(u8* a3) {
+extern "C" s32 MidiEvent_IsTrackName(u8* a3) {
     if (*(u8*)(a3 + 0x0) == 0xFF && *(u8*)(a3 + 0x1) == 0x3) {
         return 1;
     }
@@ -3270,7 +3270,7 @@ extern "C" s32 fn_8021FA80(u8* a3) {
 
 // 0x8021FAA8
 // Returns 1 when the high nibble of the first byte is 9 and the third byte is not 0, else 0.
-extern "C" s32 fn_8021FAA8(u8* a3) {
+extern "C" s32 MidiEvent_IsNoteOn(u8* a3) {
     if ((*(u8*)(a3 + 0x0) >> 4) == 0x9 && *(u8*)(a3 + 0x2) != 0) {
         return 1;
     }
@@ -3279,7 +3279,7 @@ extern "C" s32 fn_8021FAA8(u8* a3) {
 
 // 0x8021FAD4
 // Returns 1 when the first byte is 0xFF and the second byte is 0x51, else 0.
-extern "C" s32 fn_8021FAD4(u8* a3) {
+extern "C" s32 MidiEvent_IsTempo(u8* a3) {
     if (*(u8*)(a3 + 0x0) == 0xFF && *(u8*)(a3 + 0x1) == 0x51) {
         return 1;
     }
@@ -3295,7 +3295,7 @@ extern "C" {
 // 0x8021FCF4
 // Returns the byte length of the event's data after its status byte(s): 3 for note/CC/pitch
 // (8x-Bx, Ex), 2 for program/pressure (Cx-Dx), VLQ-prefixed length for meta (FF) and sysex (F0).
-s32 fn_8021FCF4(u8* arg0, u8* ev) {
+s32 MidiEvent_GetDataLength(u8* arg0, u8* ev) {
     u32 hi = *ev >> 4;
     if (hi == 0xE) {
         return 3;
@@ -3324,13 +3324,13 @@ s32 fn_8021FCF4(u8* arg0, u8* ev) {
 }
 
 // 0x8021FEFC
-// Initialises a cursor block: stores the source (arg1), the entry from fn_8021F464(arg1, arg2) at +0x4,
+// Initialises a cursor block: stores the source (arg1), the entry from MidiFile_GetChunk(arg1, arg2) at +0x4,
 // +0x8 = entry + 8, zeroes +0x10 and stores arg3, arg4 and arg2. Returns the entry.
-u8* fn_8021FEFC(u8* arg0, u8* arg1, s32 arg2, u8* arg3, s32 arg4) {
+u8* MidiTrack_Init(u8* arg0, u8* arg1, s32 arg2, u8* arg3, s32 arg4) {
     u8* temp;
 
     *(u8**)arg0 = arg1;
-    temp = fn_8021F464(arg1, arg2);
+    temp = MidiFile_GetChunk(arg1, arg2);
     *(u8**)(arg0 + 0x4) = temp;
     *(u8**)(arg0 + 0x8) = temp + 8;
     *(s32*)(arg0 + 0x10) = 0;
@@ -3343,7 +3343,7 @@ u8* fn_8021FEFC(u8* arg0, u8* arg1, s32 arg2, u8* arg3, s32 arg4) {
 
 // 0x8021FF78
 // Clears the word at +0x10 and the byte at +0x1C, and sets the word at +0x8 to the word at +0x4 plus 8.
-extern "C" void fn_8021FF78(u8* a3) {
+extern "C" void MidiTrack_Rewind(u8* a3) {
     *(s32*)(a3 + 0x10) = 0;
     *(s32*)(a3 + 0x8) = *(s32*)(a3 + 0x4) + 8;
     *(u8*)(a3 + 0x1C) = 0;
@@ -3361,10 +3361,10 @@ extern "C" void fn_8021FF9C(u8* a3, s32 a4) {
 
 extern "C" {
 // 0x80220094
-// Deleting destructor: base dtor fn_8021F644 on arg0, frees it if arg1 > 0. Returns arg0.
+// Deleting destructor: base dtor MidiPlayer_Delete on arg0, frees it if arg1 > 0. Returns arg0.
 u8* fn_80220094(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_8021F644(arg0, 0);
+        MidiPlayer_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -3377,10 +3377,10 @@ u8* fn_80220094(u8* arg0, s32 arg1) {
 void fn_802200EC(u8* arg0) {
     u8* slot = arg0 + 0x5C;
     for (s32 i = 0; i < 4; i++) {
-        fn_8021F35C(slot);
+        MidiEventList_Clear(slot);
         slot += 0x1004;
     }
-    fn_8021F35C(arg0 + 0x406C);
+    MidiEventList_Clear(arg0 + 0x406C);
 }
 }
 

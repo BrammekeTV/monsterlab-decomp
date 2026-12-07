@@ -40,7 +40,7 @@ void     fn_801B4520(u8* p);                                                    
 void     BufferFree(void* p);                                                    // 0x801D4980
 void     fn_801ACCEC(void);                                                      // 0x801ACCEC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                     // 0x801E0054
-void     fn_80121C90(s32 action, void* obj, void* other, const f32* pos);       // 0x80121C90
+void     Impact_PlaySoundAndEffect(s32 action, void* obj, void* other, const f32* pos);       // 0x80121C90
 BOOL     PropIncrementState(void* prop);                                        // 0x80069FDC
 void     fn_80068B50(u8* obj, s32 mode);                                        // 0x80068B50
 u8*       fn_8005CAE8(u8* obj, s32 mode);                                       // 0x8005CAE8
@@ -433,7 +433,7 @@ void Projectile_OnCollide(u8* obj, u8* other, const f32* pos) {
     u8* def = *(u8**)(obj + 0x228);
     if (def != NULL && *(s32*)(def + 0x14C) != 0) {
         f32 p[3] = { pos[0], pos[1], pos[2] };
-        fn_80121C90(*(s32*)(def + 0x14C), obj, other, p);
+        Impact_PlaySoundAndEffect(*(s32*)(def + 0x14C), obj, other, p);
     }
     if (other != NULL) {
         u8* action = *(u8**)(other + 0x9C);

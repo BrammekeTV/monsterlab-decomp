@@ -23,7 +23,7 @@ BOOL  fn_80142358(void);
 void  fn_801B4160(u8* p);  // 0x801B4160
 s32   fn_801C71EC(u8* key);
 void* fn_801D40E0(s32 n);
-BOOL  fn_801F56FC(s32 flags);
+BOOL  StatusFlags_Test(s32 flags);
 u8    fn_8021EFE8(u8* a3);
 
 extern u8*    gSaveSystem;          // 0x805FBBE0
@@ -234,12 +234,12 @@ s32 LightningMonsterCharged(void) {
 // with fn_80142358; otherwise 0.
 ScriptValue LeaveInterlabLink(void) {
     s32 r31 = 0;
-    if (fn_801F56FC(0x100) == 0) {
+    if (StatusFlags_Test(0x100) == 0) {
         return 0;
     }
-    if (fn_801F56FC(0x10) != 0 && fn_80142358() != 0) {
+    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) {
         r31 = 1;
-    } else if ((fn_801F56FC(0x4) != 0 || fn_801F56FC(0x8) != 0) && fn_80142358() != 0) {
+    } else if ((StatusFlags_Test(0x4) != 0 || StatusFlags_Test(0x8) != 0) && fn_80142358() != 0) {
         r31 = 1;
     }
     return (r31 == 0) ? 1 : 0;

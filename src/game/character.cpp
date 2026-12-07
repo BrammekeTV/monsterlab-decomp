@@ -407,7 +407,7 @@ s32   fn_801C3E88(u8* tbl, u8* handle);
 
 extern u8 lbl_805FB118[];   // pointer slot
 
-void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);          // 0x80121C90
+void  Impact_PlaySoundAndEffect(s32 action, void* obj, void* other, const f32* pos);          // 0x80121C90
 
 void  LimbRelease(u8* p);                                       // 0x8003DCE0
 
@@ -2573,7 +2573,7 @@ void CharacterBase_OnTouch(u8* arg0, u8* arg1, u8* arg2) {
         pos[0] = *(f32*)(arg2 + 0x0);
         pos[1] = *(f32*)(arg2 + 0x4);
         pos[2] = *(f32*)(arg2 + 0x8);
-        fn_80121C90(*(s32*)(arg0 + 0x88), arg0, arg1, pos);
+        Impact_PlaySoundAndEffect(*(s32*)(arg0 + 0x88), arg0, arg1, pos);
     }
     if (arg1 != NULL) {
         sub = *(u8**)(arg1 + 0x9C);

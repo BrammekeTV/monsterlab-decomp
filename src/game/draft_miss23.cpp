@@ -26,7 +26,7 @@ void   fn_801E4918(u8* obj, s32 a, f32 t);                  // 0x801E4918
 
 s32    fn_801E6FAC(u8* ent, s32 flag, f32 t);               // 0x801E6FAC
 
-BOOL   fn_801F56FC(s32 flags);                              // 0x801F56FC
+BOOL   StatusFlags_Test(s32 flags);                              // 0x801F56FC
 void   SirFinishLoad(void* loader, void** handle);          // 0x801E6C44
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 
@@ -194,9 +194,9 @@ static inline bool MoviePlayerReady() {
 
 // Connection-state check: (flag 0x10 and fn_80142358) or ((flag 4 or flag 8) and fn_80142358).
 static bool FriendsOnlineCheck() {
-    bool a = fn_801F56FC(0x10) != 0 && fn_80142358() != 0;
+    bool a = StatusFlags_Test(0x10) != 0 && fn_80142358() != 0;
     if (a) return true;
-    bool b = (fn_801F56FC(4) != 0 || fn_801F56FC(8) != 0) && fn_80142358() != 0;
+    bool b = (StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0;
     return b;
 }
 
@@ -212,12 +212,12 @@ extern "C" {
 // Script check: returns 0 (do not head to the friends list) while the movie player is running,
 // while online play is active, or while a connection state forbids it; otherwise 1.
 ScriptValue HeadToFriendslist(void) {
-    if (fn_801F56FC(0x80) == 0 && lbl_805FAE8C == 0) {
+    if (StatusFlags_Test(0x80) == 0 && lbl_805FAE8C == 0) {
         bool ready = MoviePlayerReady();
         if (ready && lbl_805FB978 != 0) return 0;
     }
     if (FriendsOnlineCheck()) return 0;
-    if (fn_801F56FC(0x100) != 0 && !FriendsOnlineCheck()) return 0;
+    if (StatusFlags_Test(0x100) != 0 && !FriendsOnlineCheck()) return 0;
     if ((lbl_805FB418 & 2) != 0 && fn_80142358() != 0) return 0;
     return 1;
 }

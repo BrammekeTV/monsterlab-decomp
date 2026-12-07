@@ -23,8 +23,8 @@ s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                   // 0x801619
 void  fn_801629D0(void* obj, s32 n);                                 // 0x801629D0
 void*  fn_801BC574(void* p);                                          // 0x801BC574
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
-BOOL  fn_801F56FC(s32 flags);                                        // 0x801F56FC
-void  fn_801F5714(s32 flags);                                        // 0x801F5714
+BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
+void  StatusFlags_Clear(s32 flags);                                        // 0x801F5714
 void* fn_80209814(void* v);                                          // 0x80209814
 void  OSLockMutex(u8* p);                                            // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                            // 0x8023A68C
@@ -174,7 +174,7 @@ void FriendListDelete(void) {
     OSUnlockMutex(lbl_80556AB0);
     lbl_805FBB48 -= 1;
 
-    if (fn_801F56FC(0x800) != 0) {
+    if (StatusFlags_Test(0x800) != 0) {
         u64 invited = ((u64)(u32)lbl_805FB388 << 32) | (u32)lbl_805FB38C;
         bool found = false;
         for (s32 i = 0; i < 64; i++) {
@@ -185,7 +185,7 @@ void FriendListDelete(void) {
             }
         }
         if (!found) {
-            fn_801F5714(0x800);
+            StatusFlags_Clear(0x800);
             lbl_805FB38C = 0;
             lbl_805FB388 = 0;
             MatchupCleanup();

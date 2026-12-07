@@ -35,7 +35,7 @@ void*  UTF8ToUCS2String(const char* path, const char* mode);        // 0x80333D5
 void   fclose(void* obj);                                 // 0x80333B60
 s32    fn_8010F880(u32 sig, s32 func, u32* args);              // 0x8010F880
 BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
-void   fn_8012189C(void);                                      // 0x8012189C
+void   ScreenText_Flush(void);                                      // 0x8012189C
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 
 extern u8  lbl_803C4298[];

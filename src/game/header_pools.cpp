@@ -1,5 +1,5 @@
 // The two ready-made object pools of global_binary.sir (header slots 0x10 and 0x418): giving
-// every item in use back. fn_8012189C does the same after cleaning each item up.
+// every item in use back. ScreenText_Flush does the same after cleaning each item up.
 // Original: 0x801214E4 and 0x801219F4 - 0x80121B08 (parts of auto_03_8012148C_text.s)
 #include "types.h"
 

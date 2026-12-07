@@ -47,7 +47,7 @@ void QuatRotateVec3(u8* out, u8* q, u8* v) {
 // 0x80121B08
 // Prints the text at p+0 on screen at a position relative to the screen centre (p+4/p+8 scaled by
 // 1.6 * half the screen width), aligned by p+0x18 (1 = centre, 2 = right), colour/param p+0x14.
-void fn_80121B08(u8* p) {
+void ScreenText_DrawEntry(u8* p) {
     s32 h;
     s32 w;
     f32 half = (f32)*(s32*)(lbl_80412BE0 + 0x0) * 0.5f;

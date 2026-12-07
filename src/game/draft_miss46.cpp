@@ -26,7 +26,7 @@ s32* fn_800701A4(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
 void fn_8016A43C(u8* p);                    // 0x8016A43C
 void fn_8016A788(u8* p);                    // 0x8016A788
-BOOL fn_801F56FC(s32 flags);                // 0x801F56FC
+BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
 extern u8* lbl_805FBBE0;
@@ -165,17 +165,17 @@ void fn_8016A64C(u8* p, f32 dt) {
 // After a multiplayer fight: save options or save data unless the game is quitting.
 void PostMultiplayerFight(void) {
     if (IsGameFlowQuiting() != 0) return;
-    BOOL c1 = fn_801F56FC(0x10) && fn_80142358();
+    BOOL c1 = StatusFlags_Test(0x10) && fn_80142358();
     BOOL c2 = FALSE;
     BOOL any;
     if (c1) {
         any = TRUE;
     } else {
-        c2 = (fn_801F56FC(4) || fn_801F56FC(8)) && fn_80142358();
+        c2 = (StatusFlags_Test(4) || StatusFlags_Test(8)) && fn_80142358();
         any = c2 || fn_80142468() == 1;
     }
     if (any && IsMultiPlayer() != 0) return;
-    if ((fn_801F56FC(4) || fn_801F56FC(8)) && fn_80142358()) return;
+    if ((StatusFlags_Test(4) || StatusFlags_Test(8)) && fn_80142358()) return;
     if (*(s32*)(lbl_805FBBE0 + 0x138) == 1) {
         SaveManager_SaveOptions();
         return;

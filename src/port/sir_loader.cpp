@@ -3106,10 +3106,10 @@ static void ImagePlanConvert(const ImagePlan* plan, SirReloc* r, u8* image, u32 
 // Words not listed are 0 or -1 in the shipped file, which read the same in both byte orders.
 static const SirField kGlobalBinaryHeaderFields[] = {
     { 0x008, SIR_U32, 1 },    // code: text hash of the save comment (-1)
-    { 0x010, SIR_PTR, 1 },    // code: object pool (fn_8012189C); the 256 words behind it are 0 in the file
-    { 0x414, SIR_U32, 1 },    // code: fn_8012189C clears it
-    { 0x418, SIR_PTR, 1 },    // code: object pool (fn_8012189C)
-    { 0x81C, SIR_U32, 1 },    // code: fn_8012189C clears it
+    { 0x010, SIR_PTR, 1 },    // code: object pool (ScreenText_Flush); the 256 words behind it are 0 in the file
+    { 0x414, SIR_U32, 1 },    // code: ScreenText_Flush clears it
+    { 0x418, SIR_PTR, 1 },    // code: object pool (ScreenText_Flush)
+    { 0x81C, SIR_U32, 1 },    // code: ScreenText_Flush clears it
     // 0x820: u8 flag (code: cleared as a byte)
     { 0x824, SIR_PTR, 2 },    // code: texture "Icon-HomeButtonMenu_is_not_available", model "Generic_box"
     { 0x82C, SIR_U32, 1 },    // code: number of effect definitions of the first kind (fn_80007D68)

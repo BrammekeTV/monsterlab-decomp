@@ -38,9 +38,9 @@ char* StrCopy(char* dst, const char* src);                       // 0x8022127C
 void OSLockMutex(u8* p);                                         // 0x8023A5B0
 void OSUnlockMutex(u8* p);                                         // 0x8023A68C
 u8*  SelectionCallback_Init(u8* arg0, s32 arg1);                            // 0x8020F3D4
-void fn_8021FF78(u8* p);                                         // 0x8021FF78 (src/leaf)
-u16  fn_8021F448(u8* p);                                         // 0x8021F448 (src/leaf)
-u32  fn_8021F454(u8* p);                                         // 0x8021F454 (src/leaf)
+void MidiTrack_Rewind(u8* p);                                         // 0x8021FF78 (src/leaf)
+u16  MidiFile_GetTrackCount(u8* p);                                         // 0x8021F448 (src/leaf)
+u32  MidiFile_GetDivision(u8* p);                                         // 0x8021F454 (src/leaf)
 void fn_8020001C(u8* audio, s32 id, f32 v);                      // 0x8020001C (tail call target, return type assumed void)
 
 
@@ -54,14 +54,14 @@ void fn_8020001C(u8* audio, s32 id, f32 v);                      // 0x8020001C (
 
 
 // 0x8021F8D8
-// Calls fn_8021FF78 on each 0x20-byte entry (base +0x4) for the count reported by fn_8021F448
+// Calls MidiTrack_Rewind on each 0x20-byte entry (base +0x4) for the count reported by MidiFile_GetTrackCount
 // of the object at +0, then clears +0x14. The second argument is not read.
-void fn_8021F8D8(u8* arg0) {
+void MidiPlayer_Rewind(u8* arg0) {
     s32 i = 0;
     s32 off = 0;
 
-    while (i < (s32)fn_8021F448(*(u8**)arg0)) {
-        fn_8021FF78(*(u8**)(arg0 + 0x4) + off);
+    while (i < (s32)MidiFile_GetTrackCount(*(u8**)arg0)) {
+        MidiTrack_Rewind(*(u8**)(arg0 + 0x4) + off);
         off += 0x20;
         i += 1;
     }

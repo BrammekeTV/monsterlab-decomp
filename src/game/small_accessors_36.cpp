@@ -7,7 +7,7 @@
 extern "C" void fn_8004B87C(u8*, s32, s32);
 
 extern "C" void SpiritDrumsMidi_Start(u8*);
-extern "C" void fn_8021F338(void*, u8*);
+extern "C" void MidiEventList_Append(void*, u8*);
 
 extern "C" void RobotEvolution_SetRoundState(u8*, s32);
 
@@ -41,7 +41,7 @@ extern "C" void fn_8004B558(u8* a3, s32 a4, s32 a5) {
 extern "C" void fn_80076388(u8* a3) { SpiritDrumsMidi_Start(*(u8**)(a3 + 0x6CC)); }
 
 // 0x80077210
-extern "C" void fn_80077210(u8* a3, u8* a4) { fn_8021F338(a3 + 0x24, a4); }
+extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }
 
 // 0x80090038
 extern "C" void fn_80090038(u8* a3) { RobotEvolution_SetRoundState(a3, 0); }

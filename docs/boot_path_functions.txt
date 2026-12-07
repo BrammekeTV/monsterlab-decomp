@@ -819,7 +819,7 @@
 0x801EB858 fn_801EB858 src/game/draft_miss351.cpp
 0x800DE2AC fn_800DE2AC src/game/draft_miss352.cpp
 0x8010F880 fn_8010F880 src/game/draft_miss352.cpp
-0x8012189C fn_8012189C src/game/draft_miss352.cpp
+0x8012189C ScreenText_Flush src/game/draft_miss352.cpp
 0x801E40DC fn_801E40DC src/game/draft_miss353.cpp
 0x80185A64 fn_80185A64 src/game/draft_miss361.cpp
 0x80139684 fn_80139684 src/game/draft_miss362.cpp

@@ -336,7 +336,7 @@ u8* fn_801ED6E4(u8* arg0) {
 
 // 0x801F5714
 // Clears bits in the flag word.
-void fn_801F5714(u32 mask) {
+void StatusFlags_Clear(u32 mask) {
     lbl_805FB9DC &= ~mask;
 }
 

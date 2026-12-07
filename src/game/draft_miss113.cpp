@@ -94,8 +94,8 @@ void BadgesBook_ReadSliderLayout(u8* sub, s32 a, s32 b);                        
 void fn_8011D030(u8* sub, s32 a);                                // 0x8011D030
 void StatisticsBook_ReadSliderLayout(u8* sub, s32 a, s32 b);                         // 0x8011E9A8
 void fn_8011E9B0(u8* sub, s32 a);                                // 0x8011E9B0
-void fn_80120978(u8* sub, s32 a, s32 b);                         // 0x80120978
-u32 fn_80120984(u8* sub, s32 a);                                // 0x80120984
+void LabBooks_SetSliderTopAndBottom(u8* sub, s32 a, s32 b);                         // 0x80120978
+u32 LabBooks_SetSliderImage(u8* sub, s32 a);                                // 0x80120984
 
 extern u8 gGame[];                                               // 0x803B53A0
 extern u8 gIdPool[];                                             // global id pool
@@ -468,7 +468,7 @@ void Slider_SetTopAndBottom(u32 a0, u32 a1) {
         if (sub != 0) PartsBook_ReadSliderLayout(sub, (s32)a0, (s32)a1);
     } else if (LabScreenIs(1, kHashRecipes)) {
         u8* sub = LabSubQuery(8, kHashRecipes);
-        if (sub != 0) fn_80120978(sub, (s32)a0, (s32)a1);
+        if (sub != 0) LabBooks_SetSliderTopAndBottom(sub, (s32)a0, (s32)a1);
     } else if (LabScreenIs(1, kHashStatistics)) {
         u8* sub = LabSubQuery(8, kHashStatistics);
         if (sub != 0) StatisticsBook_ReadSliderLayout(sub, (s32)a0, (s32)a1);
@@ -489,7 +489,7 @@ void Slider_SetImage(u32 a0) {
         if (sub != 0) fn_8011BA74(sub, (s32)a0);
     } else if (LabScreenIs(1, kHashRecipes)) {
         u8* sub = LabSubQuery(8, kHashRecipes);
-        if (sub != 0) fn_80120984(sub, (s32)a0);
+        if (sub != 0) LabBooks_SetSliderImage(sub, (s32)a0);
     } else if (LabScreenIs(1, kHashStatistics)) {
         u8* sub = LabSubQuery(8, kHashStatistics);
         if (sub != 0) fn_8011E9B0(sub, (s32)a0);

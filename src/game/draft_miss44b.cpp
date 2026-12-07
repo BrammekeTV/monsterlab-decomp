@@ -7,7 +7,7 @@ extern "C" {
 
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);    // 0x8016195C
 void        StatisticsBook_StepDisplay(void* p, s32 a);                    // 0x8011D69C
-BOOL        fn_801F56FC(s32 flags);                         // 0x801F56FC
+BOOL        StatusFlags_Test(s32 flags);                         // 0x801F56FC
 BOOL        fn_80142358(void);                              // 0x80142358
 u32         fn_80142468(void);                              // 0x80142468
 u32         IsMultiPlayer(void);                            // src/game/small_800Fc.cpp
@@ -69,11 +69,11 @@ void StartNISTVStaticFrameFx(void) {
 // 0x801408F8
 ScriptValue ShouldWeLeaveCombat(void) {
     s32 ok = 0;
-    if (fn_801F56FC(0x10) != 0 && fn_80142358() != 0) {
+    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) {
         ok = 1;
     }
     if (ok != 1) {
-        if ((fn_801F56FC(4) != 0 || fn_801F56FC(8) != 0) && fn_80142358() != 0) {
+        if ((StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0) {
             ok = 1;
         }
     }

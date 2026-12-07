@@ -512,7 +512,7 @@ so a file in which it overlaps another object, or two entries share it, is refus
 ### Object pools (header slots `0x10`, `0x418`)
 
 These are not effect data, as this note said before: each slot points at a ready-made object
-pool, the same object `fn_801EB7A4` builds at run time. `fn_8012189C` walks both as lists and
+pool, the same object `fn_801EB7A4` builds at run time. `ScreenText_Flush` walks both as lists and
 gives the items back with `fn_801EBA20`; the header words `0x414` and `0x81C` are counters it
 clears, and the 256 words behind each slot are 0 in the file.
 

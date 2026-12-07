@@ -11,7 +11,7 @@ extern "C" {
 extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_8011BB20(u8* p);                  // 0x8011BB20 (reads +0x2CAC)
-s32  fn_8012096C(u8* p);                  // 0x8012096C (reads +0x1A650)
+s32  LabBooks_GetCurrentScience(u8* p);                  // 0x8012096C (reads +0x1A650)
 
 }
 
@@ -55,7 +55,7 @@ static s32 CurrentScienceIs(s32 science) {
     top = *(u8**)lbl_805FB248;
     if (top != 0 && *(s32*)top == 1 && CallVirt(*(u8**)(top + 4 + 1 * 4), 0x24, kHashRecipes) != 0) {
         u8* recipes = SubQuery(8, kHashRecipes);
-        if (recipes != 0 && fn_8012096C(recipes) == science) return 1;
+        if (recipes != 0 && LabBooks_GetCurrentScience(recipes) == science) return 1;
     }
     return 0;
 }

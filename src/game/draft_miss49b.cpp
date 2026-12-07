@@ -45,7 +45,7 @@ void UIDebugLog(const char* fmt, ...);               // 0x8018D370 (debug log)
 void UIScreen_StopLoopingSfx(void* obj);
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
 void fn_801ED788(f32* out, u8* a1);
-BOOL fn_801F56FC(s32 flags);
+BOOL StatusFlags_Test(s32 flags);
 u8* fn_800E4D7C(u32 a0);
 u8* fn_800E5684(u8* p);
 void* fn_800E60BC(void);
@@ -146,7 +146,7 @@ void VariableToNormalCamera(f32 a0) {
 
 // 0x8013FE60
 ScriptValue WasPacketDelivered(void) {
-    return (ScriptValue)(fn_801F56FC(1) == 1);
+    return (ScriptValue)(StatusFlags_Test(1) == 1);
 }
 
 // 0x8012642C

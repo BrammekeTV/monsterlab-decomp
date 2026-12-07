@@ -31,20 +31,20 @@ s32* Session_800701A4(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
 void fn_8016A43C(u8* p);                    // 0x8016A43C
 void fn_8016A788(u8* p);                    // 0x8016A788
-BOOL fn_801F56FC(s32 flags);                // 0x801F56FC
+BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
 extern u8* lbl_805FBBE0;
 // Generated leaf functions (src/leaf) and lab_books_f.cpp; they receive the page query result.
-s32 fn_80120444(s32 a3);  // 0x80120444
-s32 fn_80120474(s32 a3);  // 0x80120474
-s32 fn_801204A4(s32 a3);  // 0x801204A4
-s32 fn_801204D4(s32 a3);  // 0x801204D4
+s32 LabBooks_GetKeyIngredientImage(s32 a3);  // 0x80120444
+s32 LabBooks_GetKeyIngredientName(s32 a3);  // 0x80120474
+s32 LabBooks_GetSecondaryIngredientImage(s32 a3);  // 0x801204A4
+s32 LabBooks_GetSecondaryIngredientName(s32 a3);  // 0x801204D4
 s32 PartsBook_CurrentKeyIngredientImage(u8* a3);  // 0x8011BE84
 s32 PartsBook_CurrentKeyIngredientName(u8* a3);  // 0x8011BEB0
 s32 PartsBook_CurrentSecondaryIngredientImage(u8* a3);  // 0x8011BEDC
 s32 PartsBook_CurrentSecondaryIngredientName(u8* a3);  // 0x8011BF08
-u32 fn_801203F0(s32 a3);  // 0x801203F0
+u32 LabBooks_HasSecondaryIngredient(s32 a3);  // 0x801203F0
 s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
 extern u8* lbl_805FB248;
 u8* fn_801E7424(u8* base, u16* id);      // 0x801E7424
@@ -192,7 +192,7 @@ extern "C" {
 ScriptValue Recipes_GetKeyIngredientImage(void) {
     u8* st = lbl_805FB248;
     if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_80120444(r); }
+        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)LabBooks_GetKeyIngredientImage(r); }
         return 0;
     }
     st = lbl_805FB248;
@@ -208,7 +208,7 @@ ScriptValue Recipes_GetKeyIngredientImage(void) {
 ScriptValue Recipes_GetKeyIngredientName(void) {
     u8* st = lbl_805FB248;
     if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_80120474(r); }
+        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)LabBooks_GetKeyIngredientName(r); }
         return 0;
     }
     st = lbl_805FB248;
@@ -224,7 +224,7 @@ ScriptValue Recipes_GetKeyIngredientName(void) {
 ScriptValue Recipes_GetSecondaryIngredientImage(void) {
     u8* st = lbl_805FB248;
     if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_801204A4(r); }
+        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)LabBooks_GetSecondaryIngredientImage(r); }
         return 0;
     }
     st = lbl_805FB248;
@@ -240,7 +240,7 @@ ScriptValue Recipes_GetSecondaryIngredientImage(void) {
 ScriptValue Recipes_GetSecondaryIngredientName(void) {
     u8* st = lbl_805FB248;
     if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)fn_801204D4(r); }
+        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return (ScriptValue)LabBooks_GetSecondaryIngredientName(r); }
         return 0;
     }
     st = lbl_805FB248;
@@ -256,7 +256,7 @@ ScriptValue Recipes_GetSecondaryIngredientName(void) {
 s32 Recipes_HasSecondaryIngredient(void) {
     u8* st = lbl_805FB248;
     if (RecipePageActive(st, 1, 0x9C2C1CAFu)) {
-        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return fn_801203F0(r); }
+        if (st != NULL) { s32 r = RecipePageQuery(*(void**)(st + 8), 0x9C2C1CAFu); if (r != 0) return LabBooks_HasSecondaryIngredient(r); }
         return 0;
     }
     st = lbl_805FB248;

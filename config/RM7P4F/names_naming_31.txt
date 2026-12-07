@@ -1,0 +1,51 @@
+# naming_31: names from reading the code/asm (old new  # evidence)
+fn_8012006C LabBooks_SetSelectedRecipeItem  # body of script fn Recipes_RenderList_SetSelectedItem (its only caller); writes the selection index
+fn_8012029C LabBooks_GetRecipeNameByIndex  # body of Recipes_GetNameByIndex; page * 4 + index, "Not found" fallback, TextIdFromHash
+fn_801203F0 LabBooks_HasSecondaryIngredient  # body of Recipes_HasSecondaryIngredient; word +0x34 of the selected entry non-zero
+fn_80120444 LabBooks_GetKeyIngredientImage  # body of Recipes_GetKeyIngredientImage; word +0x1C of the selected entry
+fn_80120474 LabBooks_GetKeyIngredientName  # body of Recipes_GetKeyIngredientName; word +0x24 of the selected entry
+fn_801204A4 LabBooks_GetSecondaryIngredientImage  # body of Recipes_GetSecondaryIngredientImage; word +0x28 of the selected entry
+fn_801204D4 LabBooks_GetSecondaryIngredientName  # body of Recipes_GetSecondaryIngredientName; word +0x30 of the selected entry
+fn_80120534 LabBooks_IncrementRecipeBodyPart  # body of Recipes_IncrementBodyPart; steps the body-part cursor by arg
+fn_801205EC LabBooks_IncrementRecipeRow  # body of Recipes_IncrementRow; clamps the page counter at +0xA648
+fn_801206A0 LabBooks_HasValidRecipeOfKind  # body of script fn HasValidRecipe; any part of the kind has a seen tier in the save
+fn_8012078C LabBooks_IsValidRecipeIndex  # body of Recipes_IsValidRecipe; index + page * 4 below the entry count
+fn_801207B8 LabBooks_IsRecipePopupOn  # body of Recipes_IsRecipePopupOn; compares +0xA688
+fn_801207D0 LabBooks_SetRecipePopup  # body of Recipes_SetRecipePopup; writes +0xA688
+fn_801207DC LabBooks_SelectRecipe  # body of script fn SelectRecipe; stores recipe, its science and the part slot
+fn_8012096C LabBooks_GetCurrentScience  # returns +0xA650 (set by SelectRecipe); callers CurrentScience_Alchemy/Biological/Mechanical
+fn_80120978 LabBooks_SetSliderTopAndBottom  # body of Slider_SetTopAndBottom; forwards to SliderReadTopAndBottom on the slider member
+fn_80120984 LabBooks_SetSliderImage  # body of Slider_SetImage; same slider member
+fn_80120990 PartsBook_FindRecordIndex  # index of the record matching three keys in the table at db+0x5328, -1 if none; caller PartsBook_FillRecord
+fn_80121508 ScreenText_Queue  # appends a string (max 64 chars) plus position/colour/alignment to the pending text list; callers BattleScene_DrawFloatingNumbers, BattleScene_DrawDebugStatus, GestureTest_DrawOverlay
+fn_8012189C ScreenText_Flush  # walks both pending lists, draws each node with 80121B08 and unlinks it
+fn_80121B08 ScreenText_DrawEntry  # prints one queued node ("%s") at its position with its alignment and colour
+fn_80121C90 Impact_PlaySoundAndEffect  # maps the hit material to a sound and effect slot, plays both at the contact point; callers CharacterBase_OnTouch, Projectile_OnCollide, Prop_OnCollide
+fn_801F56FC StatusFlags_Test  # tests a mask in the flag word lbl_805FB9DC; callers DidNetworkStall, DidWeLoseConnection, DiscErrorHandler, ...
+fn_801F5714 StatusFlags_Clear  # clears a mask in the same flag word; callers ClearDiscError, ClearNetError, ClearLostConnection, ...
+Matchup_801F5724 StatusFlags_Set  # sets a mask in the same flag word (was the auto name Matchup_801F5724)
+fn_8021F32C MidiEventList_Init  # clears the count at +0x1000 of a pointer list; called from the MIDI player constructors
+fn_8021F338 MidiEventList_Append  # appends a pointer and bumps the count at +0x1000; caller is the track step 8021FB30
+fn_8021F350 MidiEventList_Get  # entry idx of the list; caller SpiritDrumsMidi_PlayNoteEvents
+fn_8021F35C MidiEventList_Clear  # clears the count; called each SpiritDrumsMidi_Update
+fn_8021F368 MidiFile_Construct  # binds the file data and builds the chunk pointer table (8 byte chunk headers with u32 size); caller SpiritDrumsMidi_Construct
+fn_8021F3F0 MidiFile_Delete  # frees the chunk table and the object; caller SpiritDrumsMidi_Delete
+fn_8021F448 MidiFile_GetTrackCount  # halfword +0xA of the header chunk (MThd ntrks)
+fn_8021F454 MidiFile_GetDivision  # halfword +0xC of the header chunk without the top bit (MThd division)
+fn_8021F464 MidiFile_GetChunk  # pointer idx of the chunk table
+fn_8021F474 MidiPlayer_Construct  # one track reader per track of the file, decodes each track name, scales the length
+fn_8021F644 MidiPlayer_Delete  # vtable lbl_80389160 slot 0x8; frees the track array, name table and length table
+fn_8021F6D8 MidiPlayer_Advance  # advances playback by ticks: lead-in, then the main track, then the others; caller SpiritDrumsMidi_Update
+fn_8021F7C0 MidiPlayer_GetDivision  # MidiFile_GetDivision of the bound file
+fn_8021F7E8 MidiPlayer_GetTicksPerSecond  # runs track 0 to the first tempo event (default 500000 us per beat) and returns division * 1000000 / tempo
+fn_8021F8D8 MidiPlayer_Rewind  # vtable lbl_80389160 slot 0xC; rewinds every track reader and clears the elapsed ticks
+fn_8021F94C MidiPlayer_SetLeadIn  # stores division * factor at +0x10, the lead-in that MidiPlayer_Advance waits for
+fn_8021F9C0 MidiTrack_Construct  # track reader ctor: binds track data, event callback and user pointer
+fn_8021FA80 MidiEvent_IsTrackName  # status FF, type 03
+fn_8021FAA8 MidiEvent_IsNoteOn  # status 9x with non-zero velocity
+fn_8021FAD4 MidiEvent_IsTempo  # status FF, type 51
+fn_8021FB30 MidiTrack_Step  # reads delta/event pairs (variable-length deltas), calls the callback for due events, handles end of track (FF 2F)
+fn_8021FCF4 MidiEvent_GetDataLength  # data bytes after the status: 3 for 8x-Bx/Ex, 2 for Cx-Dx, VLQ length for FF and F0
+fn_8021FDC8 MidiTrack_FindFirstMetaEvent  # first meta event of a track via a temporary reader; returns data pointer and length (used for the track name)
+fn_8021FEFC MidiTrack_Init  # sets a track cursor from MidiFile_GetChunk(file, idx): data start = chunk + 8, position 0
+fn_8021FF78 MidiTrack_Rewind  # resets the cursor to chunk + 8 and clears the position and running status

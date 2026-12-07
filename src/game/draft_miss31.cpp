@@ -45,7 +45,7 @@ s32   fn_801F1D64(u8* obj, f32 dt);                                      // 0x80
 s32   fn_801F2018(u8* task, f32 dt);                                      // 0x801F2018 (fade task callback)
 void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
 void* fn_801EF6E8(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
-BOOL  fn_801F56FC(s32 flags);                                    // 0x801F56FC
+BOOL  StatusFlags_Test(s32 flags);                                    // 0x801F56FC
 
 void* fn_80209814(void* v);                                      // 0x80209814
 u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
@@ -331,13 +331,13 @@ void LoginPoller(void) {
 
     lbl_805FB37C = 1;
     if (lbl_805FB368 == 0 || lbl_805FB36C == 0) {
-        if (fn_801F56FC(2) != 0) {
+        if (StatusFlags_Test(2) != 0) {
             GameFlowSignal(0x0A22EBA3, 0, 0);
             return;
         }
         if (IsShowingError() == 0) GameFlowSignal((s32)0xF82C50DEu, 0, 0);
     } else {
-        if (fn_801F56FC(2) != 0) {
+        if (StatusFlags_Test(2) != 0) {
             GameFlowSignal(0x0A22EBA3, 0, 0);
             return;
         }
