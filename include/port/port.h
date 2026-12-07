@@ -313,6 +313,7 @@ void PortDemoMain(void);              // port_demo.cpp
 // Prints the boot summary and ends the process.
 void PortStop(int exitCode, const char* fmt, ...);
 void PortAudioTick(void);     // port_audio.cpp: run the AX frames that are due (interrupt thread)
+void PortAudioPrebuffer(void);   // mix ahead before work that holds the game lock for long (a disc read and its conversion)
 const char* PortAudioStats(char* buf, u32 n);
 void PortAudioMoviePush(const float* stereo, u32 frames, int rate);   // a Bink movie's sound (port_bink.cpp)
 void PortAudioMovieStop(void);
@@ -338,6 +339,7 @@ u32             PortArenaLoMEM1(void);                 // first free byte after 
 void PortLockEnter(void);
 void PortLockLeave(void);
 void PortYield(void);                 // let waiting threads and interrupts run, if any
+BOOL PortInterruptsDeliverable(void); // an interrupt may run now (enabled, and not inside an interrupt pass)
 void PortWaitChange(void);            // leave the lock until another thread calls PortSignalChange
 void PortSignalChange(void);
 u32  PortDisableInterrupts(void);     // returns the previous state (1 = were enabled)
