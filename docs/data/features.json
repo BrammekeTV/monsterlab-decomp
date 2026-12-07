@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "15:40",
+   "text": "109 more routines have proper names: motion recognisers, the background file queue, sound voices, movie playback, saving and animation poses."
+  },
+  {
+   "date": "2026-12-07",
    "time": "15:30",
    "text": "102 more engine routines have proper names: animated actors, collision tests, tasks, attached effects, the data file loader, memory pools and the screen fader."
   },
