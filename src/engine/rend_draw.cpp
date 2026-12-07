@@ -4,9 +4,9 @@
 #include "rend_dl_inline.h"
 
 extern "C" {
-void fn_8014DE68(void);                 // 0x8014DE68: close the display list and open the next
+void Rend_NextDisplayList(void);                 // 0x8014DE68: close the display list and open the next
 void fn_801542DC(void);                 // 0x801542DC
-void fn_80155D70(void);                 // 0x80155D70
+void Rend_LoadIdentityMatrix(void);                 // 0x80155D70
 void fn_80154974(void);                 // 0x80154974
 void fn_801514F0(void);                 // 0x801514F0
 void fn_80154290(void);                 // 0x80154290
@@ -130,14 +130,14 @@ static inline void StateTwoStages(void) {
 // GX state for a textured full-screen layer: orthographic projection, white material colour,
 // identity position matrix, texturing on.
 extern "C" void fn_80159258(void) {
-    if (fn_8015BA30(CurDL()) + 0x134B > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(CurDL());
+    if (DisplayList_BytesWritten(CurDL()) + 0x134B > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(CurDL());
     }
     fn_801542DC();
     Bp(0xFE00000E);
     Bp(0x4000000E);
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_80154974();
 
     XfHead(6, 0x1020);
@@ -150,9 +150,9 @@ extern "C" void fn_80159258(void) {
     GXWGFifo._u32 = 0;
 
     f32 colour[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    if (fn_8015BA30(CurDL()) + 0x1107 > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(CurDL());
+    if (DisplayList_BytesWritten(CurDL()) + 0x1107 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(CurDL());
     }
     if (lbl_805FB50C & 1) {
         u32 tex = lbl_805FB50C & 2;

@@ -42,7 +42,7 @@ extern "C" {
 // 0x800C0AE8
 // Returns 0 if any of the words at +4, +8, +0xC or +0x10 is zero. Otherwise returns 1 unless the word
 // at +0 is -1 (sign bit of (~a | (a + 1))).
-s32 fn_800C0AE8(u8* p) {
+s32 MysticBrewZones_IsReady(u8* p) {
     if (*(s32*)(p + 0x04) == 0) return 0;
     if (*(s32*)(p + 0x08) == 0) return 0;
     if (*(s32*)(p + 0x0c) == 0) return 0;

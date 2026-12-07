@@ -25,12 +25,12 @@ s32 fn_800B66F0(u8* p, s32 mode);                            // 0x800B66F0
 f32   fn_800B7198(u8* p);                                      // 0x800B7198
 f32   fn_800B71A0(u8* p);                                      // 0x800B71A0
 f32   fn_800B71A8(u8* p);                                      // 0x800B71A8
-f32   fn_800B7380(u8* p);                                      // 0x800B7380
-f32   fn_800B7388(u8* p);                                      // 0x800B7388
-f32   fn_800B7390(u8* p);                                      // 0x800B7390
-f32   fn_800B7398(u8* p);                                      // 0x800B7398
-s32   fn_800B73A0(u8* p);                                      // 0x800B73A0
-s32   fn_800B73D0(u8* p);                                      // 0x800B73D0
+f32   ArmWrestleArm_GetGauge2(u8* p);                                      // 0x800B7380
+f32   ArmWrestleArm_GetGauge1(u8* p);                                      // 0x800B7388
+f32   ArmWrestleArm_GetGaugeTotal2(u8* p);                                      // 0x800B7390
+f32   ArmWrestleArm_GetGaugeTotal1(u8* p);                                      // 0x800B7398
+s32   ArmWrestleArm_IsGauge2Full(u8* p);                                      // 0x800B73A0
+s32   ArmWrestleArm_IsGauge1Full(u8* p);                                      // 0x800B73D0
 void  fn_800B79D8(u8* p, f32 dt);                              // 0x800B79D8
 void  fn_800B7C64(u8* p, f32 dt);                              // 0x800B7C64
 void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                       // 0x800B82E0
@@ -222,7 +222,7 @@ void GrowJuice_RotateAim(u8* arg0, f32 dt, f32 angle) {
 // 0x800B5478
 // Per-frame update of the status HUD: ticks the child widgets, picks the label text for the
 // current mode into +0x894 and updates the two icon widgets and the stat line (+0x998).
-void fn_800B5478(u8* arg0, f32 dt) {
+void ArmWrestle_UpdateStatusHud(u8* arg0, f32 dt) {
 #define WSLOT(w, off) (*(SlotFn_i*)(*(u8**)((w) + 0x138) + (off)))
     ArmWrestleArm_UpdateState(*(u8**)(arg0 + 0x94), dt);
     for (s32 i = 0; i < 2; i++) {
@@ -243,9 +243,9 @@ void fn_800B5478(u8* arg0, f32 dt) {
     if (fn_800B6848(*(u8**)(arg0 + 0x94)) == 3) {
         f32 val;
         if (fn_800B6850(*(u8**)(arg0 + 0x94)) == 1) {
-            val = fn_800B7398(*(u8**)(arg0 + 0x94));
+            val = ArmWrestleArm_GetGaugeTotal1(*(u8**)(arg0 + 0x94));
         } else {
-            val = fn_800B7390(*(u8**)(arg0 + 0x94));
+            val = ArmWrestleArm_GetGaugeTotal2(*(u8**)(arg0 + 0x94));
         }
         s32 sel = 0;
         if (fn_800B6850(*(u8**)(arg0 + 0x94)) == 1) {
@@ -289,13 +289,13 @@ void fn_800B5478(u8* arg0, f32 dt) {
         }
     }
 
-    s32 kindA = fn_800B73D0(*(u8**)(arg0 + 0x94));
-    f32 fa = fn_800B7398(*(u8**)(arg0 + 0x94));
-    f32 fb = fn_800B7388(*(u8**)(arg0 + 0x94));
+    s32 kindA = ArmWrestleArm_IsGauge1Full(*(u8**)(arg0 + 0x94));
+    f32 fa = ArmWrestleArm_GetGaugeTotal1(*(u8**)(arg0 + 0x94));
+    f32 fb = ArmWrestleArm_GetGauge1(*(u8**)(arg0 + 0x94));
     ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x98), kindA, fb, fa);
-    s32 kindB = fn_800B73A0(*(u8**)(arg0 + 0x94));
-    f32 fc = fn_800B7390(*(u8**)(arg0 + 0x94));
-    f32 fd = fn_800B7380(*(u8**)(arg0 + 0x94));
+    s32 kindB = ArmWrestleArm_IsGauge2Full(*(u8**)(arg0 + 0x94));
+    f32 fc = ArmWrestleArm_GetGaugeTotal2(*(u8**)(arg0 + 0x94));
+    f32 fd = ArmWrestleArm_GetGauge2(*(u8**)(arg0 + 0x94));
     ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x9C), kindB, fd, fc);
 
     f32 s3 = fn_800B71A8(*(u8**)(arg0 + 0x94));

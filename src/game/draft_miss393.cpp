@@ -7,10 +7,10 @@
 extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
-void fn_8014DE68(void);                  // 0x8014DE68
+void Rend_NextDisplayList(void);                  // 0x8014DE68
 void fn_80155724(u8* m);                 // 0x80155724
 void fn_801561C0(f32 scale);             // 0x801561C0
-s32  fn_8015BA30(void* p);               // 0x8015BA30
+s32  DisplayList_BytesWritten(void* p);               // 0x8015BA30
 void fn_801873C0(void* a, s32 b, s32 c); // 0x801873C0
 
 extern u8  lbl_805F9338;                 // 0x805F9338 (draw enable flag)
@@ -82,8 +82,8 @@ void fn_80183BD0(u8* arg0, u8** objs, s32 count) {
                 fn_801873C0(*(void**)(o + 0x4), *(s32*)(o + 0x14), *(s32*)(*(u8**)(o + 0xC) + 0xC) & 0x80);
             }
         }
-        if (lbl_805FB4C0 != 0 && fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
-            fn_8014DE68();
+        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+            Rend_NextDisplayList();
         }
     }
 }

@@ -27,9 +27,9 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 
 void  Prop_SetState(u8* prop, u32 state, f32 t);                   // 0x800699E4
 void  Prop_Kill(u8* prop);                                     // 0x80069EEC
-void  fn_801225F4(u8* prop, u8* data, s32 a, s32 b);             // 0x801225F4
+void  PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);             // 0x801225F4
 void  fn_8012F33C(u8* p);                                        // 0x8012F33C
-void  fn_80144C60(f32* m);                                       // 0x80144C60
+void  Basis_Orthonormalize(f32* m);                                       // 0x80144C60
 void  fn_80154294(void);                                         // 0x80154294
 void  fn_80154318(void);                                         // 0x80154318
 void  fn_8016E304(void* cam);                                    // 0x8016E304
@@ -148,7 +148,7 @@ Vec3 QuatGetAxisY(const Quat* q) {
 // 0x801D6814
 // Stores the 3x4 camera matrix into lbl_8047D318 and applies it to the main view. Unless
 // lbl_805F9614 is set (then fn_801D6A4C does it), the matrix is rearranged (rotation rows swapped
-// into fn_80144C60's layout), negated in the 2x3 axis blocks, copied into the view at +0x00..+0x2C
+// into Basis_Orthonormalize's layout), negated in the 2x3 axis blocks, copied into the view at +0x00..+0x2C
 // and fn_8016E304 is run. Afterwards the view is refreshed and two BP register writes are sent.
 void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
     const f32* m = (const f32*)mtx;
@@ -165,7 +165,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
         t[3] = v[6];  t[4] = v[7];  t[5] = v[8];
         t[6] = v[0];  t[7] = v[1];  t[8] = v[2];
         t[9] = v[9];  t[10] = v[10]; t[11] = v[11];
-        fn_80144C60(t);
+        Basis_Orthonormalize(t);
         t[0] = -t[0]; t[1] = -t[1]; t[2] = -t[2];
         t[6] = -t[6]; t[7] = -t[7]; t[8] = -t[8];
         f32* out = (f32*)cam;
@@ -261,7 +261,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
             }
             PlaySoundAt(*(void**)(def + 0xB8), 0, *(u8**)(prop + 0x4), 0);
             s8 volume = (s8)*(u8*)(def + 0xC0);
-            if (volume > 0) fn_801225F4(prop, *(u8**)(prop + 0x4), 0, volume);
+            if (volume > 0) PropBlast_Trigger(prop, *(u8**)(prop + 0x4), 0, volume);
             u8* item = *(u8**)(prop + 0xA8);
             if (item != NULL) {
                 fn_801C849C(lbl_8047C760, item);

@@ -811,7 +811,7 @@ struct ZoneDump {
     }
 
     // Skeleton animation: an entity's animation object (+0xA0), skeletons, their mode 0 players and
-    // the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and fn_8016A788 read them.
+    // the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and AnimTrack_Sample read them.
     std::vector<const u8*> animObjs, skels, clips, skelPlayers;
     void Clip(const u8* t) {
         if (!In(t, 0x30) || Seen(clips, t)) return;
@@ -915,7 +915,7 @@ struct ZoneDump {
     }
     }
     // The slots' placed effects (slot +0x80, count +0x9C), then the slots' objects (slot +0xA8):
-    // the list, and of each object the type fn_8012FD0C reads.
+    // the list, and of each object the type Zone_TeardownObjects reads.
     void SlotObjects(const LevelZoneRoots* roots, u32 zoneBase) {
         std::vector<const u8*> seen;
         // The level's locators (header +0x28, count +0x24), as WorldFindLocator and its callers read them.
@@ -1592,7 +1592,7 @@ static int DumpLevel(const char* path) {
     const u8* h = f.hdr;
     u32 count = *(const u32*)(h + 0x1A8);
     // The slot size (the game's gZoneResourceSize): the distance between the first tables of two
-    // slots (fn_80129CC8 puts each at slot + 0x140).
+    // slots (World_LayoutZoneTables puts each at slot + 0x140).
     u32 stride = LEVEL_SLOT_MIN_SIZE;
     if (count > 1) {
         const u8* first = *(const u8**)(h + LEVEL_HEADER_SLOTS + 0x114);
@@ -2816,7 +2816,7 @@ static void LevelSelfTest(void) {
     }
     LevelZoneDoneFree(&done0);
 
-    // The world state, read the way WorldUnloadLevel, fn_8012FD0C and HudReload do.
+    // The world state, read the way WorldUnloadLevel, Zone_TeardownObjects and HudReload do.
     CHECK(*(s32*)(hdr + 4) == 1 && hdr[0x94] == 0xFF && hdr[0x97] == 0x00);       // +0x94: the first enter action, a word
     u8* slots = *(u8**)(hdr + 0x1A4);
     CHECK(slots == hdr + L_SLOT0 && *(s32*)(hdr + 0x1A8) == 2 && *(u8**)(hdr + 0x1D4) == hdr + L_T1D4);
@@ -2853,7 +2853,7 @@ static void LevelSelfTest(void) {
     CHECK(*(const u32*)(ent + 0x2C) == 0xBA4E36A9 && *(const f32*)(ent + 0x14) == 2.0f && *(const u32*)(ent + 0x68) == 0x0003FFFF);
     CHECK(*(const u32*)(ent + 0xEC) == 0x6C938971 && def == zone + L_DEF && *(const u32*)(def + 8) == 0x325462E8);
     CHECK(*(const f32*)(def + 0x24) == 1.0f && *(const u32*)(def + 0xBC) == 0x00100080 && def[0x64] == 0x00 && def[0x67] == 0xFF);
-    // The zone record's list, as WorldTick walks it, and the player as fn_8016A64C and its helpers read it.
+    // The zone record's list, as WorldTick walks it, and the player as AnimTrack_Advance and its helpers read it.
     const u8* sys = *(const u8**)(zone + 0x10) - 0x10;
     const u8* pl = *(const u8**)(sys + 0x5C);
     CHECK(sys == zone + L_SYS && sys[3] == 0x53 && *(const u8**)(sys + 0x10) == NULL && *(const u32*)(zone + 0x50) != 0);
@@ -2909,7 +2909,7 @@ static void LevelSelfTest(void) {
     CHECK(holder == zone + L_HOLDER && *(const u8**)holder == list && *(const u8**)(holder + 4) == NULL);
     const u8* child = *(const u8**)(ent + 0xB0);
     CHECK(child == zone + L_CHILD && *(const u8**)(child + 4) == NULL && child[0] == 0x7F);
-    // The slot's objects as fn_8012FD0C walks them (the type picks the class; the hash at +4 is read by
+    // The slot's objects as Zone_TeardownObjects walks them (the type picks the class; the hash at +4 is read by
     // StopUsingAnimatedCamera), and its placed effects as WorldOnZoneLoaded reads them.
     const u8* obj = **(const u8***)(s0 + 0xA8);
     CHECK(obj == zone + L_OBJ && *(const u32*)(obj + 8) == 15 && *(const u32*)(obj + 4) == 0xCC05AC21u);

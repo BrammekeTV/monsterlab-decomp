@@ -105,10 +105,10 @@ void BrainTargetGetMouthPos(f32* out, u8* ctx);                                 
 void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x801088C0
 u8* fn_801094F4(char* name, s32 flags);                               // 0x801094F4
 void fn_80142ED0(u8* base, s32 size);                                 // 0x80142ED0
-void fn_80144624(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
-void fn_8014DE68(void);                                               // 0x8014DE68
+void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle);               // 0x80144624
+void Rend_NextDisplayList(void);                                               // 0x8014DE68
 void Rend_80154398(void);                                               // 0x80154398
-s32 fn_8015BA30(void* dl);                                            // 0x8015BA30
+s32 DisplayList_BytesWritten(void* dl);                                            // 0x8015BA30
 s32 fn_8016A324(u8* p);                                              // 0x8016A324
 s32 fn_80173568(u8* p);                                              // 0x80173568
 s32 fn_80175088(u8* p);                                              // 0x80175088

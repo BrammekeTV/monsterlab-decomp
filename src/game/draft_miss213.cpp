@@ -15,13 +15,13 @@ extern f32 lbl_805FE79C;  // 1.0f
 extern f32 lbl_805FEB04;  // 1.0f
 extern f32 lbl_805FEB0C;  // 0.0f
 void QuatGetAxisXY(const Quat* q, Vec3* out);  // 0x801453BC
-Vec3 fn_80124610(u8* a, f32* b);               // 0x80124610
+Vec3 Vec3PerpendicularRescaled(u8* a, f32* b);               // 0x80124610
 
 extern u8* lbl_805FBBE0;
 
 s32 TextIdFromHash(u32 hash);  // 0x80120D34
 int SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EFC
-u32 fn_80143974(s32 seed, void* data, u32 len);
+u32 Crc32Update(s32 seed, void* data, u32 len);
 u32 fn_8022CD34(u8* s, s32 idx);  // 0x8022CD34
 void UIText_SetString(u32 hash, const char* text);  // 0x80190E48
 void UIText_SetString_Int(u32 hash, s32 value);
@@ -70,9 +70,9 @@ void WorldUnloadLevel(u8* w);
 void fn_80132FE4(u8* w);
 void fn_801F5414(u8* p);
 BOOL NetDriver_IsServerOrOffline(void);
-u32 fn_80129928(void);
+u32 World_CalcDataSize(void);
 void fn_8012A790(void* dst, void* src);
-void fn_80129CC8(u8* p);
+void World_LayoutZoneTables(u8* p);
 void* fn_8012F62C(void* tbl, s32 idx);
 void* fn_8012F63C(void* tbl, s32 idx);
 u8* fn_8012A748(u8* g);
@@ -289,8 +289,8 @@ s32 PointVsTaperedCapsule(u8* self, void* p_, f32* a, f32* b, f32* out, f32 r, f
 // 0x800E9E54
 // Computes the launch direction for a projectile hash into out (default: +Y-ish constant, or the
 // location's offset for hash 0). Special hashes derive it from the owner's aim axis, from the
-// target object at +0xA14, or the owner's Y axis (optionally re-oriented by fn_80124610).
-void fn_800E9E54(f32* out, u8* ent, u8* loc, u32 hash) {
+// target object at +0xA14, or the owner's Y axis (optionally re-oriented by Vec3PerpendicularRescaled).
+void Projectile_GetLaunchDirection(f32* out, u8* ent, u8* loc, u32 hash) {
     f32 zero = lbl_805FEB0C;
     out[2] = zero;
     out[0] = zero;
@@ -376,7 +376,7 @@ void fn_800E9E54(f32* out, u8* ent, u8* loc, u32 hash) {
         out[1] = a.y;
         out[2] = a.z;
         if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x10) {
-            Vec3 b = fn_80124610(ent + 0x7A4, out);
+            Vec3 b = Vec3PerpendicularRescaled(ent + 0x7A4, out);
             out[0] = b.x;
             out[1] = b.y;
             out[2] = b.z;
@@ -521,8 +521,8 @@ void fn_8011D9C0(u8* self) {  // self unused
     for (s32 i = 0; i < 10; i++) {
         char buf[0x40];
         s32 len = SysSprintf(buf, lbl_805F8F80, i + 1);
-        u32 h1 = fn_80143974(kSeedA213, buf, len);
-        u32 h2 = fn_80143974(kSeedB213, buf, len);
+        u32 h1 = Crc32Update(kSeedA213, buf, len);
+        u32 h2 = Crc32Update(kSeedB213, buf, len);
         if (i < n) {
             UIText_SetString(h1, pairs[i].name);
             u32 t = (u32)pairs[i].val;
@@ -556,8 +556,8 @@ void fn_8011DF20(u8* self) {
     for (s32 j = 0; j < 10; j++) {
         char buf[0x40];
         s32 len = SysSprintf(buf, lbl_805F8F80, j + 1);
-        u32 h1 = fn_80143974(kSeedA213, buf, len);
-        u32 h2 = fn_80143974(kSeedB213, buf, len);
+        u32 h1 = Crc32Update(kSeedA213, buf, len);
+        u32 h2 = Crc32Update(kSeedB213, buf, len);
         if (start + j < n) {
             UIText_SetString(h1, pairs[start + j].name);
             UIText_SetString_Int(h2, pairs[start + j].val);
@@ -588,8 +588,8 @@ void fn_8011E440(u8* self) {  // self unused
     for (s32 i = 0; i < 10; i++) {
         char buf[0x40];
         s32 len = SysSprintf(buf, lbl_805F8F80, i + 1);
-        u32 h1 = fn_80143974(kSeedA213, buf, len);
-        u32 h2 = fn_80143974(kSeedB213, buf, len);
+        u32 h1 = Crc32Update(kSeedA213, buf, len);
+        u32 h2 = Crc32Update(kSeedB213, buf, len);
         if (i < n) {
             UIText_SetString(h1, pairs[i].name);
             UIText_SetString_Int(h2, pairs[i].val);
@@ -606,7 +606,7 @@ void fn_8011E440(u8* self) {  // self unused
 // every `self+0x140` frames projects each candidate entity (count at +0x100, pointers at +0)
 // to the screen and picks the one nearest the screen centre; sends "deselect" / "select" events
 // when the picked index (+0x104, 0x40 = none) changes. Button 1 confirms the current pick.
-void fn_80125970(u8* self, f32 dt) {  // dt unused
+void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     if (*(u8*)(self + 0x10C) != 0 && lbl_805FB1A1 == 0) {
         *(u8*)(self + 0x10C) = 0;
         u8* a = (u8*)fn_800E60BC();
@@ -738,7 +738,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
     }
     if (*(u8*)(self + 0x120) == 0) SysSprintf((char*)(self + 0x124), lbl_805F8FEC, name, lbl_805F8FF4);
     if (*(u8*)(self + 0x122) == 0) {
-        u32 size = fn_80129928();
+        u32 size = World_CalcDataSize();
         void* h = SirLoad(gIdPool, (const char*)(self + 0x124), *(void**)self, size & ~0x7FFu, -1);
         fn_8012A790(self + 0x118, &h);
         *(u8*)(self + 0x122) = 1;
@@ -750,7 +750,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
     }
     if (ready != 0) {
         if (*(u8*)(self + 0x123) == 0) {
-            fn_80129CC8(*(u8**)self);
+            World_LayoutZoneTables(*(u8**)self);
             u32 size = fn_801D3A84(0);
             u32* zone = (u32*)fn_8012F62C(&gZoneBase, 0);
             void* h = SirLoad(gIdPool, (const char*)(self + 0x124), (void*)(uintptr_t)*zone, size, 0);

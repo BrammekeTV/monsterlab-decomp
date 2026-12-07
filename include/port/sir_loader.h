@@ -27,7 +27,7 @@ typedef enum SirError {
     SIR_ERR_EFFECTS,          // effect definitions (header slots 0x82C-0x840): table or one of its pointers outside the image
     SIR_ERR_SCREEN_SETS,      // screen set database (header slot 0xDC0): table or record outside the image, keys not ascending
     SIR_ERR_POOL,             // object pool (header slots 0x10, 0x418): bad counts, block or list pointer
-    SIR_ERR_LEVEL,            // level file header block: zone slot table not laid out as fn_80129CC8 does
+    SIR_ERR_LEVEL,            // level file header block: zone slot table not laid out as World_LayoutZoneTables does
     SIR_ERR_ENTITY,           // entity of a level zone: part list outside the zone, child list that loops
     SIR_ERR_ZONE_RECORD,      // zone record of a level zone: list that leaves the zone or loops, bad animation player
     SIR_ERR_SOUND,            // voice line of shared_voice.sir: not a .dsp header (format, sample rate)
@@ -397,7 +397,7 @@ SirError GlobalBinaryConvert(SirReloc* r, u8* hdr, u8* image, u32 imageSize, s32
 // Level files (`*_level.sir`): a header block (section type -1) that is the world state, and one
 // image per zone (section type = zone number). See docs/loader.md, "Level files".
 // ---------------------------------------------------------------------------------------------
-#define LEVEL_HEADER_SLOTS    0x21E0   // offset of the zone slots (fn_80129CC8)
+#define LEVEL_HEADER_SLOTS    0x21E0   // offset of the zone slots (World_LayoutZoneTables)
 #define LEVEL_SLOT_MIN_SIZE   0x148    // a slot is 0x148 + 0x54 * n bytes (gZoneResourceSize)
 #define LEVEL_SLOT_MAX_SIZE   0x1000
 #define LEVEL_MAX_ZONES       4096

@@ -48,7 +48,7 @@ s32 ObjDbReleasePath(void* db, void* path, f32 a, f32 b) {
 // 0x80143974
 // CRC-32 (reflected, poly 0xEDB88320) of len bytes at data, continuing from seed. NULL data gives 0.
 // Length is compared as signed (ble in the asm): len <= 0 returns the seed unchanged.
-u32 fn_80143974(s32 seed, void* data, u32 len) {
+u32 Crc32Update(s32 seed, void* data, u32 len) {
     const u8* buf = (const u8*)data;
     if (buf == NULL) return 0;
     u32 c = (u32)seed ^ 0xFFFFFFFFu;

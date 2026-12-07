@@ -27,7 +27,7 @@ void* EventPost(s32 id, void* sender);                                          
 void  TriggerSendToZone(void* trigger, u32 event);                                          // 0x8006EBC4
 void* SpawnHelper(void* owner, s32 arg);                                                    // 0x8000C478
 s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);    // 0x80065200
-void  fn_800ECCCC(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);            // 0x800ECCCC
+void  Projectile_LaunchAtTarget(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);            // 0x800ECCCC
 u8*   CharacterGetGround(u8* c);                                                            // 0x8005A520
 s32   InstructionsGetCurrent(void);                                                                    // 0x80074D48
 u32   Instructions_IsFirstPage(u8* a3);                                                                  // 0x8007526C
@@ -154,7 +154,7 @@ extern "C" void FireProjectileUp(void* a0, u32 a1) {
 // address is passed on with the float a4.
 extern "C" void FireProjectileAtEntity(void* a0, u32 a1, void* a2, u32 a3, f32 a4) {
     u32 tmp = *(u32*)(uintptr_t)a3;
-    fn_800ECCCC(a0, a1, a2, &tmp, 0, 0, a4);
+    Projectile_LaunchAtTarget(a0, a1, a2, &tmp, 0, 0, a4);
 }
 
 // 0x800ED310

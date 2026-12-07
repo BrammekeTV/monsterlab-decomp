@@ -52,7 +52,7 @@ void* MemAllocDefault(u32 size);
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
-u8* fn_80169770(u8* arg0, const char* name);    // 0x80169770
+u8* TextureList_FindByName(u8* arg0, const char* name);    // 0x80169770
 
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2); // 0x8016B5E0
 
@@ -440,7 +440,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
             idx = *(s32*)(arg0 + 0x124);
             *(u8**)(arg0 + idx * 4 + 0x24) = fn_8016B724(state, list, name);
             if (*(u8**)(arg0 + idx * 4 + 0x24) == NULL && list != NULL) {
-                u8* r = fn_80169770(list, name);
+                u8* r = TextureList_FindByName(list, name);
                 if (r != NULL) {
                     *(s32*)(r + 0x24) = *(s32*)(r + 0x24) + 1;
                     *(u8**)(arg0 + idx * 4 + 0x24) = r;

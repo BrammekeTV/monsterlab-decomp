@@ -20,7 +20,7 @@ void  fn_8013A654(s32 a);                                            // 0x8013A6
 void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
 
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                   // 0x8016195C
-void  fn_801629D0(void* obj, s32 n);                                 // 0x801629D0
+void  FrameFx_FlagById(void* obj, s32 n);                                 // 0x801629D0
 void*  FSM_Fixup(void* p);                                          // 0x801BC574
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
 BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
@@ -128,7 +128,7 @@ void FrameFxBlur(s32 a0, f32 a1, f32 a2) {
     }
     args.duration = duration;
 
-    fn_801629D0(lbl_8040E5F0, 0);
+    FrameFx_FlagById(lbl_8040E5F0, 0);
     fn_8016195C(lbl_8040E5F0, 0, 0, &args);
 }
 
@@ -137,11 +137,11 @@ void FrameFxBlur(s32 a0, f32 a1, f32 a2) {
 void FrameFxPlay(u32 a0) {
     s32 n = (s32)a0;
     if (n >= 0 && n < 3) {
-        fn_801629D0(lbl_8040E5F0, 0);
-        fn_801629D0(lbl_8040E5F0, 1);
-        fn_801629D0(lbl_8040E5F0, 2);
+        FrameFx_FlagById(lbl_8040E5F0, 0);
+        FrameFx_FlagById(lbl_8040E5F0, 1);
+        FrameFx_FlagById(lbl_8040E5F0, 2);
     } else {
-        fn_801629D0(lbl_8040E5F0, n);
+        FrameFx_FlagById(lbl_8040E5F0, n);
     }
     fn_8016195C(lbl_8040E5F0, n, 0, NULL);
 }

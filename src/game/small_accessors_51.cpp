@@ -5,7 +5,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 fn_8001E508(s32);
+extern "C" s32 LT_SelectPartIndex(s32);
 extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
 extern "C" f32 MonsterRateHealth(u8*);
 extern "C" f32 MonsterRateEnergy(u8*);
@@ -62,7 +62,7 @@ extern "C" void StatusFlags_Clear(s32);
 extern "C" BOOL StatusFlags_Test(s32);
 extern "C" void fn_801F5814(s32);
 extern "C" s32 TriggerDoAction(void*, void*, void*);
-extern "C" void fn_801629D0(void*, s32);
+extern "C" void FrameFx_FlagById(void*, s32);
 extern "C" void fn_80162A70(u8*);
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
 extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
@@ -104,8 +104,8 @@ extern s32 lbl_805FB418;
 
 // Lightning Tower and Troublescope.
 // 0x8001C100
-void LT_ForceSelectPart(u32 a3) {  // lint:ok fn_8001E508 is the target in the asm
-    fn_8001E508((s32)a3);
+void LT_ForceSelectPart(u32 a3) {  // lint:ok LT_SelectPartIndex is the target in the asm
+    LT_SelectPartIndex((s32)a3);
 }
 
 // 0x8001E3A4
@@ -684,7 +684,7 @@ void SpecialAlertBoxGone(void) {
 // Global sounds and effects.
 // 0x801DBDB4
 void FrameFxStop(u32 a3) {
-    fn_801629D0(lbl_8040E5F0, (s32)a3);
+    FrameFx_FlagById(lbl_8040E5F0, (s32)a3);
 }
 
 // 0x801DBDC4

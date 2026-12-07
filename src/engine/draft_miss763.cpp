@@ -14,11 +14,11 @@ extern "C" {
 void fn_80148D94(const f32* v);                                          // 0x80148D94
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d); // 0x801487CC
 void fn_80149594(void);                                                 // 0x80149594
-void fn_8014DE68(void);                                                 // 0x8014DE68
+void Rend_NextDisplayList(void);                                                 // 0x8014DE68
 void fn_8015428C(s32 a);                                                // 0x8015428C
 void fn_80154318(void);                                                 // 0x80154318
 void fn_8015A39C(u8* a);                                                // 0x8015A39C (the call site also passes r4 = r31 + 4 and f1 = the width, which it ignores)
-s32  fn_8015BA30(void* p);                                              // 0x8015BA30
+s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
 void fn_80176D18(u8* p);                                                // 0x80176D18
 void fn_801776C8(f32* m);                                               // 0x801776C8
 void fn_80177748(u8* p);                                                // 0x80177748
@@ -310,9 +310,9 @@ void fn_80177940(u8* arg0, u8* arg1) {
         f32 sp38 = 0.0f, sp3C = 0.0f, sp40 = 0.0f;
         f32 sp48 = 0.0f, sp4C = 0.0f, sp50 = 0.0f, sp54 = 0.0f;
         f32 sp68 = 1.0f, sp6C = 1.0f, sp70 = 1.0f, sp74 = 1.0f;
-        if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x1139 > lbl_805FB4C8) {
-            fn_8014DE68();
-            fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+        if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1139 > lbl_805FB4C8) {
+            Rend_NextDisplayList();
+            DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
         }
         if (!(lbl_805FB50C & 1)) {
             u8 flags = lbl_805FB50C | 1;

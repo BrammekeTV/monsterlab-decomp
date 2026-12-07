@@ -11,10 +11,10 @@ void fn_800636A0(void);                                  // 0x800636A0 (no-op sc
 void ScalarMul(f32* out, const f32* a, const f32* b);    // 0x80058214
 void ScalarSet(f32* out, f32 v);                         // 0x80053250
 void fn_801467D4(void);                                  // 0x801467D4 (no-op vec4 ctor)
-u32* fn_80156F70(s32 table, s32 enable);                 // 0x80156F70 (returns the colour table)
+u32* ColorTable_FillRamp(s32 table, s32 enable);                 // 0x80156F70 (returns the colour table)
 void fn_80157320(void);                                  // 0x80157320 (empty)
 void  fn_8015EC78(u8* out, u8* in);                       // 0x8015EC78 (copy vec4)
-void fn_8015EF64(u8* p);                                 // 0x8015EF64
+void ColorRampFade_SampleLuma(u8* p);                                 // 0x8015EF64
 void  Vec4Copy(u8* out, u8* in);                       // 0x8015FD0C (copy vec4)
 void Vec4SetAll(u8* out, u8* in);                       // 0x8015FD30 (splat float)
 void fn_8015FD48(f32* out, s32 v);                       // 0x8015FD48 (int to float)
@@ -28,7 +28,7 @@ void Vec4Max(u8* out, u8* a, u8* b);                 // 0x8015FF1C (vec4 max)
 void Vec4ToInts(u8* in, s32* out);                      // 0x8015FF90 (vec4 to 4 ints, truncating)
 void Vec4AddTo(u8* a, u8* b);                          // 0x8015FFEC (a += b, vec4)
 void  fn_80160030(u8* out, u8* in);                       // 0x80160030 (out = sum of the 4 lanes)
-void fn_80160054(u8* p);                                 // 0x80160054
+void ColorRampFade_BuildGammaTables(u8* p);                                 // 0x80160054
 f64  fn_8033F20C(f64 x, f64 y);                          // 0x8033F20C (pow)
 
 extern u8  lbl_80376700[];       // 0x80376700 (vec4 constant)
@@ -134,7 +134,7 @@ void ColorRampFade_Update(u8* p, f32 dt) {
         *(f32*)(p + 0x14C) = 1.0f;
         return;
     }
-    fn_8015EF64(p);
+    ColorRampFade_SampleLuma(p);
 
     f32 t = 2.0f * *(f32*)(p + 0x154);
     *(f32*)(p + 0x150) = t;
@@ -203,15 +203,15 @@ void ColorRampFade_BuildTables(u8* p) {
     f32 s38, s1C, s14, s18, s34, s10, sC, s30, s2C, s28, s24, s8;
 
     if (*(u8*)(p + 0xA0) == 0) {
-        fn_80156F70(0, 1);
+        ColorTable_FillRamp(0, 1);
         fn_80157320();
-        fn_80156F70(1, 1);
+        ColorTable_FillRamp(1, 1);
         fn_80157320();
-        fn_80156F70(2, 1);
+        ColorTable_FillRamp(2, 1);
         fn_80157320();
         return;
     }
-    fn_80160054(p);
+    ColorRampFade_BuildGammaTables(p);
     Vec4Copy((u8*)v3F0, lbl_80376700);
     fn_8015FD48(&s1C, 0x3FF);
     Vec4SetAll((u8*)v3E0, (u8*)&s1C);
@@ -232,9 +232,9 @@ void ColorRampFade_BuildTables(u8* p) {
     } else {
         fn_8015EC78((u8*)v3D0, p + 0xF0);
     }
-    u32* t0 = fn_80156F70(0, 0);
-    u32* t1 = fn_80156F70(1, 0);
-    u32* t2 = fn_80156F70(2, 0);
+    u32* t0 = ColorTable_FillRamp(0, 0);
+    u32* t1 = ColorTable_FillRamp(1, 0);
+    u32* t2 = ColorTable_FillRamp(2, 0);
 
     Vec4Mul((u8*)tmp, p + 0x100, (u8*)v3D0);
     Vec4Mul((u8*)v3C0, (u8*)tmp, (u8*)v3E0);

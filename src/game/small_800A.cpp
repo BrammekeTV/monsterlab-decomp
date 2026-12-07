@@ -77,7 +77,7 @@ void CastleSaw_UpdateFailure(u8* p, f32 delta) {
 // have left at +0, right at +4 and a u32 key at +0xC. Returns the last node visited (p+4 when
 // the tree is empty). *outNode receives the last node the key was not below (0 if none);
 // *outLeft is 1 while the last step went left; *outAll stays 1 only while every step went left.
-u8* fn_800A3128(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll) {
+u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll) {
     *outNode = NULL;
     u8* last = p + 4;
     u8* cur = *(u8**)(p + 4);
@@ -145,7 +145,7 @@ u8* SawPath_Delete(u8* p, s32 del) {
 }
 
 // 0x800A5AEC
-// Same binary search tree lookup as fn_800A3128 (unsigned key compare).
+// Same binary search tree lookup as CastleSaw_TreeFindInsertPos (unsigned key compare).
 u8* fn_800A5AEC(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll) {
     *outNode = NULL;
     u8* last = p + 4;
@@ -169,8 +169,8 @@ u8* fn_800A5AEC(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll) {
 }
 
 // 0x800A5B4C
-// Binary search tree lookup like fn_800A3128, but the key compare is signed.
-u8* fn_800A5B4C(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll) {
+// Binary search tree lookup like CastleSaw_TreeFindInsertPos, but the key compare is signed.
+u8* SawPathTree_FindInsertPos(u8* p, s32* keyp, void** outNode, u8* outLeft, u8* outAll) {
     *outNode = NULL;
     u8* last = p + 4;
     u8* cur = *(u8**)(p + 4);

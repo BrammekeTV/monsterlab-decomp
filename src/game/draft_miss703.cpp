@@ -30,7 +30,7 @@ u8*  TextureLoadShared(const char* name);
 u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);
 s32  fn_80222994(u8* s);
 u8*  fn_801483BC(s32 idx);
-void fn_800CFDCC(u8* p, f32 x);
+void Stitching_Flicker_Update(u8* p, f32 x);
 void* Stitching_FindCamera(void);
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);
 void fn_801455E0(f32* out, u8* quat);
@@ -101,7 +101,7 @@ void Stitching_UpdateFailure(u8* arg0, f32 farg0) {
     obj2 = *(u8**)(lbl_803C4298 + 0x8);
     (*(Fn_Of*)(*(u8**)obj2 + 0x98))(obj2, lbl_805FE558);
 
-    fn_800CFDCC(arg0 + 0x90, farg0);
+    Stitching_Flicker_Update(arg0 + 0x90, farg0);
     st = (u8*)Stitching_FindCamera(); /* r3 (arg0) is unused by the callee */
 
     q[0] = lbl_805FE558;

@@ -116,7 +116,7 @@ static f32 HalfTurns(f32 x, f32 y) {
 // 0x801449A4
 // Converts a 3x3 rotation matrix (9 floats, row-major) into three normalised angles out[0..2];
 // returns 1 normally, 0 in the two singular cases (m[2] <= -1 or m[2] >= 1).
-s32 fn_801449A4(f32* m, f32* out) {
+s32 Mtx3ToAngles(f32* m, f32* out) {
     f32 a, b, c;
     if (m[2] < 1.0f) {
         if (m[2] > -1.0f) {

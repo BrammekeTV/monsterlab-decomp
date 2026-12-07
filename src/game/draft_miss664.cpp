@@ -15,7 +15,7 @@ void  GestureTest_DrawOverlay(u8* p, f32 dt);                           // 0x800
 void  GestureTest_PickOrthogonalDir(u8* p);                                   // 0x800D28B8
 void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
 s32   CameraMode_Update(u8* p, f32 dt);                           // 0x800DECD8
-BOOL  fn_80147554(s32 button);                              // 0x80147554
+BOOL  PadButtonPressedEdge(s32 button);                              // 0x80147554
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
@@ -137,11 +137,11 @@ extern "C" {
 // chosen vector to the four members +0x1464/+0x150C/+0x2860/+0x2908 through vtable +0x10).
 // Always ends with GestureTest_DrawOverlay(dt).
 void GestureTest_UpdateGame(u8* arg0, f32 dt) {
-    if (fn_80147554(4)) {
+    if (PadButtonPressedEdge(4)) {
         GameFlowSignal((s32)0xC608C842u, 0, 0);
-    } else if (fn_80147554(5)) {
+    } else if (PadButtonPressedEdge(5)) {
         GameFlowSignal((s32)0x117741C3u, 0, 0);
-    } else if (fn_80147554(6)) {
+    } else if (PadButtonPressedEdge(6)) {
         CycleStep(arg0, 0x184);
         if (!CycleOrthogonal(arg0)) {
             CycleFindOrthogonal(arg0);
@@ -155,7 +155,7 @@ void GestureTest_UpdateGame(u8* arg0, f32 dt) {
         (*(FnVec*)(*(u8**)(arg0 + 0x150C) + 0x10))(arg0 + 0x150C, v);
         (*(FnVec*)(*(u8**)(arg0 + 0x2860) + 0x10))(arg0 + 0x2860, v);
         (*(FnVec*)(*(u8**)(arg0 + 0x2908) + 0x10))(arg0 + 0x2908, v);
-    } else if (fn_80147554(7)) {
+    } else if (PadButtonPressedEdge(7)) {
         CycleFindOrthogonal(arg0);
     }
     GestureTest_DrawOverlay(arg0, dt);

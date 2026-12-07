@@ -5,7 +5,7 @@
 extern "C" {
 void  EulerToQuat(Quat* out, const Vec3* euler);                  
 
-u8*   fn_80073454(void);                                            // 0x80073454 (camera block; frustum planes at +0xC0)
+u8*   Experiment_ApplyLevelCamera(void);                                            // 0x80073454 (camera block; frustum planes at +0xC0)
 void  ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY);  // 0x80073A7C (world pos -> screen pixels)
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
 s32   fn_80156A80(void);                                            // 0x80156A80 (screen width)
@@ -27,7 +27,7 @@ extern f32 lbl_805FE450;  // 0x805FE450 (1.2)
 // +Z and (target - object position at +0x134), scaled by 2/pi, signed by which side of x it is
 // on, is applied as a rotation about +Z on top of the base euler angles of the active child.
 // The quat is then copied into the four child nodes and they are flagged dirty.
-void fn_800C0660(u8* arg0, f32* arg1) {
+void MysticBrewZones_AimAt(u8* arg0, f32* arg1) {
     Vec3 d;
     d.x = arg1[0] - *(f32*)(arg0 + 0x134);
     d.y = arg1[1] - *(f32*)(arg0 + 0x138);
@@ -104,7 +104,7 @@ void fn_800C6F18(u8* arg0) {
         p[0] = pos[0];
         p[1] = pos[1];
         p[2] = pos[2];
-        const f32* plane = (const f32*)(fn_80073454() + 0xC0);
+        const f32* plane = (const f32*)(Experiment_ApplyLevelCamera() + 0xC0);
         for (s32 i = 6; i != 0; i--, plane += 4) {
             f32 dist = p[2] * plane[2] + (p[0] * plane[0] + p[1] * plane[1]);
             if (dist > plane[3]) return;

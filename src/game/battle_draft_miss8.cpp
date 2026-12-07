@@ -44,7 +44,7 @@ u8*    Entity_80062C80(u8* p, s32 type, u8* rec, s32 reset);                    
 s32    Spawn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   Spawn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
-void*  fn_80070F4C(void);                                                 // 0x80070F4C
+void*  ExperimentHud_FindWidget(void);                                                 // 0x80070F4C
 void   TrackPiece_Init(u8* p);                                                // 0x800C148C
 u8*    ObjDbBindNearestNode(u8* db, f32* pos);                                     // 0x800D3AC4
 u32    fn_800D5660(u8* a3);                                               // 0x800D5660

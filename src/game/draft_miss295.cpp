@@ -269,7 +269,7 @@ void fn_800645C8(u8* arg0, u8* arg1) {
 // std::map<u32, std::map<...>>::operator[]-style insert: when no entry with the key arg1 exists in
 // the map arg0, builds a temporary (key, empty sub-map) pair and inserts it, then frees the
 // temporary trees (unrolled four levels deep in the original, deeper nodes through CastleSaw_TreeFreeSubtree).
-void fn_800A43C0(u8* arg0, u32 arg1) {
+void CastleSaw_PropMap_GetOrInsert(u8* arg0, u32 arg1) {
     // lower_bound(key): last node whose key is not below arg1.
     u8* end = arg0 + 4;
     u8* lb = end;

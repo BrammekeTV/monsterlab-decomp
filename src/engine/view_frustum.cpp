@@ -38,12 +38,12 @@ void fn_8016EB60(u8* a3, u8* a4);                            // 0x8016EB60: a3[3
 }
 
 extern "C" {
-s32  fn_8015BA30(void* dl);                                  // 0x8015BA30: bytes written to a display list
-void fn_8014DE68(void);                                      // 0x8014DE68: close the display list, open the next
+s32  DisplayList_BytesWritten(void* dl);                                  // 0x8015BA30: bytes written to a display list
+void Rend_NextDisplayList(void);                                      // 0x8014DE68: close the display list, open the next
 void fn_801567CC(f32 halfX, f32 halfY, f32 n, f32 f);        // 0x801567CC: perspective projection
 void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8: orthographic projection
 void fn_80154E54(u8* viewMtx);                               // 0x80154E54: loads the view matrix
-void fn_80155D70(void);                                      // 0x80155D70
+void Rend_LoadIdentityMatrix(void);                                      // 0x80155D70
 void fn_8016DDAC(u8* p);                                     // 0x8016DDAC
 
 extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
@@ -111,9 +111,9 @@ extern "C" void fn_8016FB20(u8* view) {
     v[0x16] = 0.0f;
     v[0x17] = 0.0f;
 
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x12A0 > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x12A0 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     if (*(s32*)(view + 0x188) != 0) {
         fn_801567CC(v[0x60], v[0x61], v[0x65], v[0x66]);
@@ -144,7 +144,7 @@ extern "C" void fn_8016FB20(u8* view) {
     v[0x2E] = m21 * pz + (m01 * px + m11 * py);
     v[0x2F] = m22 * pz + (m02 * px + m12 * py);
     fn_80154E54(view + 0x90);
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_8016DDAC(view);
 }
 

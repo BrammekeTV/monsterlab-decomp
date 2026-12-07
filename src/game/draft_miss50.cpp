@@ -341,7 +341,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
 // Pushes a 0x18-byte command record onto the ring buffer (head +0x5C, tail +0x60, capacity +0x64,
 // records at +0x68) when the movie player is ready; otherwise hands it to fn_801DFB58(cmd, 2).
 // On success switches the state at +0x18 to 8 (flag +0x50). Returns 1 when queued.
-s32 fn_8000B0E4(u8* q, u8* cmd) {
+s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
     s32 queued = 0;
     if (cmd == NULL) return 0;
     if (MoviePlayerReady()) {

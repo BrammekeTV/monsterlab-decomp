@@ -506,7 +506,7 @@ extern u8 lbl_80527140[];         // 0x80527140, save buffer
 extern "C" {
 void*  MemAllocDefault(u32 size);
 
-u32    fn_80143974(s32 seed, void* data, u32 len);    // 0x80143974, checksum
+u32    Crc32Update(s32 seed, void* data, u32 len);    // 0x80143974, checksum
 
 s32    fn_80265F80(u8* h, void* buf, u32 n);          // 0x80265F80
 
@@ -912,7 +912,7 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
         if (r == -4 || r == -1 || r == -0xF || r == -5 || r == -8) bad = 1;
     }
     if (bad == 0) {
-        u32 crc = fn_80143974(0, aligned, *(u32*)(save + 0xB90));
+        u32 crc = Crc32Update(0, aligned, *(u32*)(save + 0xB90));
         if (crc != *(u32*)(save + 0xB8C) || (u32)r != *(u32*)(save + 0xB90)) bad = 1;
     }
     if (mem != NULL) MemFreeSmall(mem);
@@ -940,7 +940,7 @@ u32 SaveManager_CanSaveGame(void) {
 // 0xB60-byte settings block, and - when the save has a payload (word +0x924 of the save block) -
 // its checksum (+0xB8C) and size (+0xB90), computed over a 32-byte aligned scratch copy built
 // from the game-name / title strings.
-void fn_80123954(s32 arg0, u8* arg1) {
+void SaveManager_FillSaveBuffer(s32 arg0, u8* arg1) {
     char title[0x100];
     char name[0x100];
     *(s16*)(arg1 + 0xB80) = (s16)arg0;
@@ -967,7 +967,7 @@ void fn_80123954(s32 arg0, u8* arg1) {
         u8* raw = (u8*)MemAllocSmall(0xF0C0);
         u8* aligned = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
         fn_80206F14(aligned, title, name);
-        *(u32*)(arg1 + 0xB8C) = fn_80143974(0, aligned, *(u32*)(lbl_805FBBE0 + 0x924));
+        *(u32*)(arg1 + 0xB8C) = Crc32Update(0, aligned, *(u32*)(lbl_805FBBE0 + 0x924));
         *(s32*)(arg1 + 0xB90) = *(s32*)(lbl_805FBBE0 + 0x924);
         MemFreeSmall(raw);
     }
@@ -985,10 +985,10 @@ void SaveManager_SaveOptions(void) {
             SaveGameRead("save", save, 0x31C0);
         }
         s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-        fn_80123954(lbl_805FB2CC, save);
+        SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
         SaveGameWrite("save", save, 0x31C0);
         if (complete == 0) {
-            fn_80123954(lbl_805FB2CC, save);
+            SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
             SaveGameWrite("save", save, 0x31C0);
         }
         __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
@@ -1007,11 +1007,11 @@ void SaveManager_SaveData(void) {
     fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0) SaveGameRead("save", save, 0x31C0);
     s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-    fn_80123954(lbl_805FB2C8, save);
+    SaveManager_FillSaveBuffer(lbl_805FB2C8, save);
     SaveCaptureSnapshot(slots + lbl_805FB2C8 * 0x988);
     SaveGameWrite("save", save, 0x31C0);
     if (complete == 0) {
-        fn_80123954(lbl_805FB2CC, save);
+        SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
         SaveGameWrite("save", save, 0x31C0);
     }
     PortModGrantSaved();   // PC port: record the mod parts this save holds
@@ -1058,10 +1058,10 @@ void SaveManager_EraseData(s32 a0) {
     memcpy(save + 0x2830, fresh, 0x988);
     SaveSnapshot_Delete(fresh, -1);
     s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-    fn_80123954(lbl_805FB2CC, save);
+    SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
     SaveGameWrite("save", save, 0x31C0);
     if (complete == 0) {
-        fn_80123954(lbl_805FB2CC, save);
+        SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
         SaveGameWrite("save", save, 0x31C0);
     }
     if (lbl_805FB2D0 == NULL && save != NULL) {
@@ -1103,7 +1103,7 @@ void SaveManager_FreeTmpData(void) {
 }
 
 // 0x80151014
-// Same display-list flush as fn_8014DE68 (skipped when nothing is being recorded), then always
+// Same display-list flush as Rend_NextDisplayList (skipped when nothing is being recorded), then always
 // runs fn_8015EA40 on the render-thread object.
 void fn_80151014(void) {
     if (gViewportCount != 0) {
@@ -1169,7 +1169,7 @@ s32 SaveRead(s32 handle, void* buf, u32 size) {
             u8* data = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
             result = fn_80265F80(lbl_80527140, data, total);
             if (result > 0) {
-                if (*(u32*)data == fn_80143974(0, data + 4, total - 4)) {
+                if (*(u32*)data == Crc32Update(0, data + 4, total - 4)) {
                     memcpy(buf, data + 4, size);
                 } else {
                     result = -4;
@@ -1195,7 +1195,7 @@ s32 SaveWriteData(s32 handle, const void* buf, u32 size) {
         u8* data = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
         memset(data, 0, total);
         memcpy(data + 4, buf, size);
-        *(u32*)data = fn_80143974(0, data + 4, total - 4);
+        *(u32*)data = Crc32Update(0, data + 4, total - 4);
         result = fn_80266060(lbl_80527140, data, total);
         if (result <= 0) result = -1;
         BufferFree(raw);

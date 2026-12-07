@@ -18,8 +18,8 @@ void   fn_80009840(u8* p);                                          // 0x8000984
 void   fn_8003EA7C(u8* p);                                          // 0x8003EA7C
 f32    fn_800DE2AC(u8* zone);                                       // 0x800DE2AC
 void fn_8006D774(u8* p);                              // 0x8006D774
-void   fn_8014DE68(void);                                           // 0x8014DE68
-s32    fn_8015BA30(void* p);                                        // 0x8015BA30
+void   Rend_NextDisplayList(void);                                           // 0x8014DE68
+s32    DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 void   fn_801719DC(void* p);                                        // 0x801719DC
 s32    fn_801DA780(u8* a3);                                         // 0x801DA780
 u8*    fn_801DA788(u8* a3, s32 i);                                  // 0x801DA788
@@ -180,8 +180,8 @@ void fn_8003ED08(u8* self) {
     u8* obj = (*(GetObjFn*)(*(u8**)self + 0xC))(self);
     f32 w = *(f32*)(obj + 0x44);
     if (w <= 0.0001f && w >= -0.0001f) return;
-    if (lbl_805FB4C0 != 0 && (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
-        fn_8014DE68();
+    if (lbl_805FB4C0 != 0 && (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
+        Rend_NextDisplayList();
     }
     for (s32 i = 0; i < fn_801DA780(obj); i++) {
         RenderEntry(obj, i, *(f32*)(*(u8**)(self + 0x4) + 0x8));

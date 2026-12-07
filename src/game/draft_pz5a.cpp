@@ -15,14 +15,14 @@ BOOL   PadButtonHeld(s32 button);                                  // 0x801474EC
 u32    PadGetButtons(s32 chan);                                    // 0x801B9B40
 u32    PadGetHeld(s32 chan);                                       // 0x801B9B98
 void   StickRead(s32 channel, f32* x, f32* y);                     // 0x80147704
-BOOL   fn_80147554(s32 button);                                    // 0x80147554 (button pressed)
-s32    fn_8014762C(s32 button);                                    // 0x8014762C (button released)
+BOOL   PadButtonPressedEdge(s32 button);                                    // 0x80147554 (button pressed)
+s32    PadButtonReleasedEdge(s32 button);                                    // 0x8014762C (button released)
 s32    fn_801481FC(s32 chan);                                      // 0x801481FC
-void   fn_8014DE68(void);                                          // 0x8014DE68
+void   Rend_NextDisplayList(void);                                          // 0x8014DE68
 void    fn_80151644(s32 a, s32 b, u8* quad);                        // 0x80151644
 void   fn_80154318(void);                                          // 0x80154318
 extern "C++" void fn_80154358(void);                                          // 0x80154358
-s32    fn_8015BA30(void* dl);                                      // 0x8015BA30
+s32    DisplayList_BytesWritten(void* dl);                                      // 0x8015BA30
 s32    fn_8018BDE0(u8* p, s32 key);                                // 0x8018BDE0
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                             // 0x801B7198
@@ -430,7 +430,7 @@ static u32 PadMask(s32 (*test)(s32), s32 b) {
     return m;
 }
 static s32 PadTestHeld(s32 b) { return PadButtonHeld(b); }
-static s32 PadTestPressed(s32 b) { return fn_80147554(b); }
+static s32 PadTestPressed(s32 b) { return PadButtonPressedEdge(b); }
 
 // 0x801B95EC
 // Rebuilds the pad word arrays lbl_80413410[chan] (held), [4 + chan] (pressed), [8 + chan]
@@ -446,7 +446,7 @@ void InputRebuildPadWords(void) {
         } else {
             lbl_80413410[chan] = PadMask(PadTestHeld, b);
             lbl_80413410[4 + chan] = PadMask(PadTestPressed, b);
-            lbl_80413410[8 + chan] = PadMask(fn_8014762C, b);
+            lbl_80413410[8 + chan] = PadMask(PadButtonReleasedEdge, b);
         }
     }
 }
@@ -465,9 +465,9 @@ void fn_801BF714(u8* node) {
         return;
     }
     u8* dl = sRendDLs + lbl_805FB4BC * 0x94;
-    if (fn_8015BA30(dl) + 0x1176 > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if (DisplayList_BytesWritten(dl) + 0x1176 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     fn_801BF4B8(node);
     fn_801CA7B0(*(u32*)(*(u8**)node + 0x2C));
@@ -486,8 +486,8 @@ void fn_801BF714(u8* node) {
     }
     if (tex != NULL) {
         if (lbl_805FB4C0 != 0) {
-            if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
-                fn_8014DE68();
+            if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+                Rend_NextDisplayList();
             }
         }
         if (!(lbl_805FB50C & 2)) {
@@ -585,9 +585,9 @@ void fn_801BF714(u8* node) {
     } else {
         fn_80151644(0x98, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
     }
-    if (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10E8 > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10E8 > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     fn_80154318();
     GxBp(0xFE000FE0);

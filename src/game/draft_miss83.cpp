@@ -261,7 +261,7 @@ void fn_80151264(void) {
 // 0x8015150C
 // Sets the fog range (a, b) and fog colour (RGBA floats 0..1, clamped to bytes) via BP register
 // 0xF2; re-sends the fog parameters when fog is enabled.
-void fn_8015150C(const f32* v, f32 a, f32 b) {
+void RendSetFog(const f32* v, f32 a, f32 b) {
     s32 r = (s32)(255.0f * v[0]);
     s32 g = (s32)(255.0f * v[1]);
     s32 bl = (s32)(255.0f * v[2]);
@@ -282,7 +282,7 @@ void fn_8015150C(const f32* v, f32 a, f32 b) {
 // 0x80156AC0
 // Fills the 18x32 grid of vertex positions (x in -1..1, y from 1 down, z = 1) and colours (-1)
 // when `fill` is non-zero. Returns the position buffer.
-u8* fn_80156AC0(s32 fill) {
+u8* Rend_BuildScreenGrid(s32 fill) {
     if (fill != 0) {
         for (s32 row = 0; row < 0x12; row++) {
             f32 y = 1.0f + (-2.0f * (0.05882353f * (f32)row));

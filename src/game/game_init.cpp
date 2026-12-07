@@ -21,7 +21,7 @@ BOOL  fn_8000CFA8(void);
 u8    fn_8000CFD0(void);
 void  GameFrameCallback(void);                  // 0x8000F5BC
 void  fn_801210E4(void*);
-void  fn_801F052C(void);  void fn_801F2BCC(void); void fn_8000E488(void); void fn_801D6780(void);
+void  fn_801F052C(void);  void fn_801F2BCC(void); void Engine_BootSetup(void); void fn_801D6780(void);
 void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);   // 0x801E6138
 void  SirFinishLoad(void* loader, void** handle);           // 0x801E6C44
@@ -153,7 +153,7 @@ extern "C" void GameStart(int argc, char** argv) {
 
     fn_801F052C();
     fn_801F2BCC();
-    fn_8000E488();
+    Engine_BootSetup();
     fn_801D6780();
 
     // The original flat-initialises a 3x3 identity into a 3x4 matrix, so the ones land at flat

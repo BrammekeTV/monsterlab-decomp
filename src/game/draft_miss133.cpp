@@ -1,5 +1,5 @@
 // Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, fn_800A79A0, fn_800B2384, ArmWrestleMechArm_UpdateMotion,
-// fn_800B9AA0, fn_800C8468, fn_800CE480, fn_801088F0, IngredientsBook_Init, fn_801186FC, fn_801191C8.
+// fn_800B9AA0, Stitching_Objects_ScoreStapleAim, fn_800CE480, ZoneMemory_ContainsAddress, IngredientsBook_Init, fn_801186FC, fn_801191C8.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -31,7 +31,7 @@ void   fn_800B5990(u8* p);                             // 0x800B5990
 void   MysticBrew_SetupZone(u8* p);                             // 0x800B9D94
 void MysticBrewZones_Init(u8* arg0);               // 0x800BF97C
 void MysticBrewZones_SetPosition(u8* arg0, f32* arg1);       // 0x800BFAC0
-s32    fn_800C0AE8(u8* p);                             // 0x800C0AE8
+s32    MysticBrewZones_IsReady(u8* p);                             // 0x800C0AE8
 u8*    TrackRing_GetCurrentPiece(u8* p);                             // 0x800C2FF0
 extern "C++" u8* PathTrackRing_Construct(u8* p);                             // 0x800C42B8
 void   fn_800C719C(u8* entry);                         // 0x800C719C
@@ -324,7 +324,7 @@ u8* fn_800B9AA0(u8* arg0) {
     pos[1] = *(f32*)(target + 0x4);
     pos[2] = *(f32*)(target + 0x8);
     MysticBrewZones_SetPosition(arg0 + 0x240, pos);
-    fn_800C0AE8(arg0 + 0x240);
+    MysticBrewZones_IsReady(arg0 + 0x240);
     *(f32*)(arg0 + 0x90) = 70.0f;
     idx = RaySceneTest(NULL);
     lo = lbl_80346EA0[idx];
@@ -361,7 +361,7 @@ static f32 ClampF(f32 v, f32 lo, f32 hi) {
 // Scores a target 'arg1' against a query position (arg2) and facing quaternion (arg3): distance
 // falloff and angle falloff are combined (average) and added to the float at +8 of arg0 scaled by
 // difficulty tables. Returns 0 if the target is missing or either falloff is <= 0.
-s32 fn_800C8468(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
+s32 Stitching_Objects_ScoreStapleAim(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     f32 pos[3];
     f32 q[4];
     f32 va[3];
@@ -478,7 +478,7 @@ static s32 SlotCountPlusOne(void) {
 // idx == -1)? On a hit stores the slot index to *out (if non-NULL) and returns 1. When the flag
 // lbl_805FB211 is 0 it instead checks addr against the heap window starting at 0x90400000 whose
 // size is derived from the global settings (no slot index is reported).
-s32 fn_801088F0(u8* addrp, s32 idx, s32* out) {
+s32 ZoneMemory_ContainsAddress(u8* addrp, s32 idx, s32* out) {
     uintptr_t addr = (uintptr_t)addrp;
     if (lbl_805FB211 == 0) {
         u32 total;

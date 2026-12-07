@@ -28,7 +28,7 @@ void   Vec3SetZero(Vec3* out);                                    // 0x800531A8
 void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);          // 0x80053370
 void   fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);      // 0x80054484 (a + b)
 f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
-u8*    fn_80073454(void);                                         // 0x80073454 (camera/frustum block)
+u8*    Experiment_ApplyLevelCamera(void);                                         // 0x80073454 (camera/frustum block)
 f32    CameraPointDepthFraction(u8* camera, f32* vec);                         // 0x800734B4
 void   ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
 f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
@@ -41,7 +41,7 @@ s32    fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0,
 u8*    fn_800C73EC(u8* h);                                        // 0x800C73EC
 u8*    fn_8010C608(u8* path, s32 index);                          // 0x8010C608 (path point by ring index)
 void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 (rotate quat about axis)
-BOOL   fn_80147554(s32 button);                                   // 0x80147554
+BOOL   PadButtonPressedEdge(s32 button);                                   // 0x80147554
 s32    fn_80156A80(void);                                         // 0x80156A80 (screen width)
 s32    fn_80156A88(void);                                         // 0x80156A88 (screen height)
 void   fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
@@ -284,7 +284,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
 
     if (*(s32*)(arg0 + 0x7C8) == 0) {
         u8* v3;
-        *(u8**)(arg0 + 0x7C8) = fn_80073454();
+        *(u8**)(arg0 + 0x7C8) = Experiment_ApplyLevelCamera();
         v3 = *(u8**)(*(u8**)(arg0 + 0x274) + 0x4);
         vec[0] = *(f32*)(v3 + 0x0);
         vec[1] = *(f32*)(v3 + 0x4);
@@ -356,7 +356,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
             EventSend(gEventMgr, tgt, NULL, 0x617478B3u, 0, 0, 0, 0);
         }
     } else {
-        fn_80147554(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x109B);
+        PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x109B);
     }
 
     // move the entity's transform to the world point
@@ -424,7 +424,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
 // While active the value ramps with a fade in/out envelope (scaled by the RaySceneTest-indexed
 // table); when the duration is reached it goes idle with a random pause. While idle it waits out
 // the pause, then (if the table allows) restarts with a random signed speed and duration.
-void fn_800CFDCC(u8* arg0, f32 farg0) {
+void Stitching_Flicker_Update(u8* arg0, f32 farg0) {
     f32 dur = *(f32*)(arg0 + 0x8);
     f32 t = *(f32*)(arg0 + 0xC) + farg0;
     *(f32*)(arg0 + 0xC) = t;

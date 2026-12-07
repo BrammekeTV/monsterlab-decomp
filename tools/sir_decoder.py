@@ -666,7 +666,7 @@ def level_dump(path):
     zone0 = [x for x in secs if x['type'] == 0][0]['data']
     u = lambda o: struct.unpack_from('>I', hdr, o)[0]
     i32 = lambda o: struct.unpack_from('>i', hdr, o)[0]
-    base = u(0x1A4) - LEVEL_SLOTS                    # the block points at its own +0x21E0 (fn_80129CC8)
+    base = u(0x1A4) - LEVEL_SLOTS                    # the block points at its own +0x21E0 (World_LayoutZoneTables)
     count = u(0x1A8)
     first = u(LEVEL_SLOTS + 0x114)
     stride = 0x148
@@ -1068,7 +1068,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
     ents, scene, machines, projectiles = [], [], [], []
     animsets = set()
     # Skeleton animation: an entity's animation object (+0xA0), skeletons, their mode 0 players and
-    # the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and fn_8016A788 read them.
+    # the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and AnimTrack_Sample read them.
     animobjs, skels, clipset, skelplayers = set(), set(), set(), set()
     def clip(t):
         if not inz(t, 0x30) or t in clipset: return
@@ -1158,7 +1158,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
             if inz(v, 0x20) and v not in seen_fx:
                 seen_fx.add(v)
                 L.append('sloteffect %s hash %08x floats %s instance %s' % (ptr(v), u(off(v)), ws(off(v) + 4, 6), ptr(u(off(v) + 0x1C))))
-    # The slots' objects (slot +0xA8): the list, and of each object the type fn_8012FD0C reads.
+    # The slots' objects (slot +0xA8): the list, and of each object the type Zone_TeardownObjects reads.
     seen_objs = set()
     for addr, n in slotobjs:
         if not inz(addr, n * 4): continue

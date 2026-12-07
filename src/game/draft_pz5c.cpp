@@ -18,10 +18,10 @@ void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x8
 void   fn_801DFE7C(s32 a);                                                // 0x801DFE7C (tail-jumps through a hook pointer)
 
 s32    fn_801F0448(char* text, const char* pattern, const char* replacement);  // 0x801F0448
-void   fn_8016A3F8(u8* p);                                                // 0x8016A3F8
-void   fn_8016A43C(u8* p);                                                // 0x8016A43C
-void   fn_8016A64C(u8* p, f32 dt);                                        // 0x8016A64C
-void   fn_8016A788(u8* p);                                                // 0x8016A788
+void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
+void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
+void   AnimTrack_Advance(u8* p, f32 dt);                                        // 0x8016A64C
+void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
 s32    fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls fn_8016ACB8)
 void   Skeleton_BuildBoneMatrices(u8* obj);                                              // 0x80173944
 
@@ -349,7 +349,7 @@ void fn_8018C508(u8* o, f32 dt) {
         if (anim != NULL) {
             f32 step = dt * *(f32*)(o + 0x1c);
             if (step > 0.0f) {
-                fn_8016A64C(anim, step);
+                AnimTrack_Advance(anim, step);
                 anim = *(u8**)(*(u8**)(o + 0x4) + 0x14);
                 if (*(s32*)(anim + 0x1c) != 0) {
                     s32 idx = *(s32*)(o + 0x20);
@@ -385,9 +385,9 @@ void fn_8018C508(u8* o, f32 dt) {
                         while (t > *(f32*)(q + 0x20)) t -= *(f32*)(q + 0x20);
                         *(f32*)(a + 0x24) = t;
                         *(s32*)(a + 0x1c) = 0;
-                        if (t < prev) fn_8016A3F8(a);
-                        fn_8016A43C(a);
-                        fn_8016A788(a);
+                        if (t < prev) AnimTrack_ResolveKeyPointers(a);
+                        AnimTrack_SeekKeys(a);
+                        AnimTrack_Sample(a);
                     }
                     *(u32*)(o + 0x14) |= 0x10;
                     *(s32*)(*(u8**)(*(u8**)(o + 0x4) + 0x14) + 0x1c) = 0;

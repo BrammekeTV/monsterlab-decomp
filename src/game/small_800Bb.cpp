@@ -85,7 +85,7 @@ s32 fn_800B6850(u8* p) {
 // 0x800B71B0
 // Ray-test driven value at +0x2D0: adds scale * table[RaySceneTest hit] (table lbl_80346068), clamped above at lbl_805FE17C.
 // The first float argument is forwarded to RaySceneTest in the original but is not used there.
-void fn_800B71B0(u8* p, f32 unused, f32 scale) {
+void ArmWrestleArm_ChargeGauge2(u8* p, f32 unused, f32 scale) {
     s32 idx = RaySceneTest(p);
     f32 v = *(f32*)(p + 0x2d0) + scale * lbl_80346068[idx];
     *(f32*)(p + 0x2d0) = v;
@@ -93,8 +93,8 @@ void fn_800B71B0(u8* p, f32 unused, f32 scale) {
 }
 
 // 0x800B7228
-// Same as fn_800B71B0 but on the float at +0x2CC.
-void fn_800B7228(u8* p, f32 unused, f32 scale) {
+// Same as ArmWrestleArm_ChargeGauge2 but on the float at +0x2CC.
+void ArmWrestleArm_ChargeGauge1(u8* p, f32 unused, f32 scale) {
     s32 idx = RaySceneTest(p);
     f32 v = *(f32*)(p + 0x2cc) + scale * lbl_80346068[idx];
     *(f32*)(p + 0x2cc) = v;
@@ -103,7 +103,7 @@ void fn_800B7228(u8* p, f32 unused, f32 scale) {
 
 // 0x800B72A0
 // Ray-test driven value at +0x2D0: subtracts scale * table[RaySceneTest hit] (table lbl_80346078), floored at lbl_805FE178.
-void fn_800B72A0(u8* p, f32 scale) {
+void ArmWrestleArm_DrainGauge2(u8* p, f32 scale) {
     s32 idx = RaySceneTest(p);
     f32 v = *(f32*)(p + 0x2d0) - scale * lbl_80346078[idx];
     *(f32*)(p + 0x2d0) = v;
@@ -111,8 +111,8 @@ void fn_800B72A0(u8* p, f32 scale) {
 }
 
 // 0x800B7310
-// Same as fn_800B72A0 but on the float at +0x2CC.
-void fn_800B7310(u8* p, f32 scale) {
+// Same as ArmWrestleArm_DrainGauge2 but on the float at +0x2CC.
+void ArmWrestleArm_DrainGauge1(u8* p, f32 scale) {
     s32 idx = RaySceneTest(p);
     f32 v = *(f32*)(p + 0x2cc) - scale * lbl_80346078[idx];
     *(f32*)(p + 0x2cc) = v;

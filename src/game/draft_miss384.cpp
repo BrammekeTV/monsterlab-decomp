@@ -15,12 +15,12 @@ extern "C" {
 
 extern "C" {
 void LaggedFibonacciRng_Seed(u32* state, u32 seed);                                       // 0x80146328: seeds the 32-word random generator state
-void fn_80149B4C(void* a, void* b, void* c, s32 w, s32 h, const char* name);  // 0x80149B4C
+void Image_Init4bppSwapped(void* a, void* b, void* c, s32 w, s32 h, const char* name);  // 0x80149B4C
 void fn_8014E3EC(s32 n);                                                      // 0x8014E3EC
 void fn_80151E38(s32 quads, void* verts);                                     // 0x80151E38
-s32  fn_801499F8(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);   // 0x801499F8
-void fn_801646E8(u8* arg0, u8* arg1);                                         // 0x801646E8
-u32* fn_80156F70(s32 table, s32 enable);                                      // 0x80156F70 (returns the colour table)
+s32  Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);   // 0x801499F8
+void FilmGrain_FillNoise(u8* arg0, u8* arg1);                                         // 0x801646E8
+u32* ColorTable_FillRamp(s32 table, s32 enable);                                      // 0x80156F70 (returns the colour table)
 void fn_80157320(void);                                                       // 0x80157320 (empty; the original calls pass 0..2 in r3, ignored)
 f32  fn_8015EF5C(u8* obj);                                                    // 0x8015EF5C (returns *(f32*)(obj + 0x14C))
 u32  RandomU32(void);                                                         // 0x80143460
@@ -177,7 +177,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
             src += 2;
             tex[i] = (u8)(lo | ((hi << 4) & 0xFF0));
         }
-        fn_80149B4C(lbl_804126B8, tex, lbl_80348EF8, 0x20, 0x20, lbl_80376810);
+        Image_Init4bppSwapped(lbl_804126B8, tex, lbl_80348EF8, 0x20, 0x20, lbl_80376810);
     }
 
     Bp(0xFE000FE0);
@@ -276,7 +276,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
 
 // 0x801649B4
 // Film grain overlay: builds two 32x32 grain textures on first use, flips between them (and
-// regenerates the other through fn_801646E8) every arg1[4] seconds, then tiles the screen with
+// regenerates the other through FilmGrain_FillNoise) every arg1[4] seconds, then tiles the screen with
 // 32x32-pixel quads of random texture offset tinted by arg1[8..0x14] and alpha arg1[0x18]/arg1[0].
 void fn_801649B4(u8* arg0, u8* arg1) {
     if (!(*(f32*)(arg1 + 0x18) > 0.0f)) return;
@@ -284,13 +284,13 @@ void fn_801649B4(u8* arg0, u8* arg1) {
     if (arg1[0x20] == 0) {
         arg1[0x20] = 1;
         *(s32*)(arg1 + 0x24) = 0;
-        fn_801499F8(arg1 + 0x28, 0x20, 0x20, 0x11, 0, 1, lbl_80376820);
-        fn_801499F8(arg1 + 0x48, 0x20, 0x20, 0x11, 0, 1, lbl_8037682C);
+        Image_InitHeader(arg1 + 0x28, 0x20, 0x20, 0x11, 0, 1, lbl_80376820);
+        Image_InitHeader(arg1 + 0x48, 0x20, 0x20, 0x11, 0, 1, lbl_8037682C);
     }
 
     if (*(f32*)(arg1 + 0x1C) >= *(f32*)(arg1 + 0x4)) {
         *(s32*)(arg1 + 0x24) ^= 1;
-        fn_801646E8(arg0, arg1);
+        FilmGrain_FillNoise(arg0, arg1);
         while (*(f32*)(arg1 + 0x1C) >= *(f32*)(arg1 + 0x4)) {
             *(f32*)(arg1 + 0x1C) -= *(f32*)(arg1 + 0x4);
         }
@@ -375,19 +375,19 @@ void fn_801649B4(u8* arg0, u8* arg1) {
 }
 
 // 0x80166FC4
-// Colour grading: blends each of the three 256-entry colour tables (fn_80156F70 0..2) towards a
+// Colour grading: blends each of the three 256-entry colour tables (ColorTable_FillRamp 0..2) towards a
 // shifted copy of itself (index shifted by offset + i * arg1[8/0xC/0x10]) by arg1[0x18] / arg1[0],
 // writes the result back into the tables and re-applies them via fn_80157320.
-void fn_80166FC4(u8* arg0, u8* arg1) {
+void ColorGrade_Apply(u8* arg0, u8* arg1) {
     u32 out0[0x100];
     u32 out1[0x100];
     u32 out2[0x100];
 
     if (!(*(f32*)(arg1 + 0x18) > 0.0f)) return;
 
-    u32* t0 = fn_80156F70(0, 0);
-    u32* t1 = fn_80156F70(1, 0);
-    u32* t2 = fn_80156F70(2, 0);
+    u32* t0 = ColorTable_FillRamp(0, 0);
+    u32* t1 = ColorTable_FillRamp(1, 0);
+    u32* t2 = ColorTable_FillRamp(2, 0);
     f32 wShift = *(f32*)(arg1 + 0x18) / *(f32*)(arg1 + 0x0);
     f32 wOrig = 1.0f - wShift;
     f32 offset = *(f32*)(arg1 + 0x4) * (255.0f * fn_8015EF5C(lbl_8040D500));

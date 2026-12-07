@@ -31,7 +31,7 @@ void   LimbRelease(u8* p);                                           // 0x8003DC
 void   CharacterSetLimb(u8* p, s32 idx, void* elem);                      // 0x8004C718
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);         // 0x8004D2C8
 void   CharacterClearPendingLimbAnims(u8* p);                                           // 0x8004D39C
-void   fn_8001D718(u8* mgr, s32 idx, u8* slot);                      // 0x8001D718
+void   LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot);                      // 0x8001D718
 void   GameDbRelease(void);                                            // 0x8005230C
 u8*   fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                           // 0x8005CA88
 void*  AiCharacterFindNearestTarget(u8* p);                                            // 0x80060A28
@@ -133,7 +133,7 @@ void CreateEmptyMonster(void) {
         for (s32 i = 0; i < 5; i++) {
             u8* slot = lbl_805FAF78 + i * 0x1A4;
             *(s32*)(slot + 0x198) = *(s32*)(slot + 0x1A0) - 1;
-            fn_8001D718(lbl_805FAF78, i, slot);
+            LT_UpdateSlotPart(lbl_805FAF78, i, slot);
         }
         *(s32*)(lbl_805FAF78 + 0xBF8) = 0;
         *(s32*)(lbl_805FAF78 + 0xAD8) = -1;

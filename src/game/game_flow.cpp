@@ -12,7 +12,7 @@ extern "C" {
 void  GameLog(int level, int category, const char* fmt, ...);   // 0x8000B2F0
 u8    SCGetLanguage(void);
 s32   GetRegion(void);                         // 0x8001425C: 0 = NA, 1 = EU
-BOOL  fn_80147554(s32);
+BOOL  PadButtonPressedEdge(s32);
 s32 HomeButtonIcon_Show(f32 x, f32 y);
 s64   TimerElapsed(void* timer);               // 0x801425DC
 f32 TimerReset(u8* timer);                 // 0x80142744
@@ -209,7 +209,7 @@ extern "C" s32 LoadingScreenTick(int unused, f32 dt) {
         gLoadingAnim->SetProgress(gLoadingProgress);
     }
 
-    if (gAudioOverride == 1 && fn_80147554(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+    if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
 
     if ((s32)TimerElapsed(gLoadingTimer) < 20000) return 0;
     TimerReset(gLoadingTimer);

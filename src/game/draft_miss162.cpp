@@ -20,10 +20,10 @@ void  fn_801C849C(u8* mgr, u8* item);                             // 0x801C849C
 void  fn_801C9DF0(u8* obj, const f32* v, f32* out, f32 s);        // 0x801C9DF0
 void  fn_801CA30C(u8* obj, const f32* v);                         // 0x801CA30C
 extern u8 lbl_8047C760[];           // 0x8047C760 (effect manager)
-void  fn_8016A64C(void* sys, f32 dt);                             // 0x8016A64C
-void  fn_8016A3F8(u8* p);                                         // 0x8016A3F8
-void  fn_8016A43C(u8* p);                                         // 0x8016A43C
-void  fn_8016A788(u8* p);                                         // 0x8016A788
+void  AnimTrack_Advance(void* sys, f32 dt);                             // 0x8016A64C
+void  AnimTrack_ResolveKeyPointers(u8* p);                                         // 0x8016A3F8
+void  AnimTrack_SeekKeys(u8* p);                                         // 0x8016A43C
+void  AnimTrack_Sample(u8* p);                                         // 0x8016A788
 s32   fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                    // 0x8016AFE8
 void fn_8016ACB8(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t);  // 0x8016ACB8
 void  fn_8017387C(f32* out, u8* obj);                             // 0x8017387C
@@ -41,7 +41,7 @@ void fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 valu
 
 void* EventPost(s32 id, void* sender);                            // 0x801F3918
 void  BufferFree(void* p);                                        // 0x801D4980
-u32   fn_80143974(s32 seed, void* data, u32 len);                 // 0x80143974
+u32   Crc32Update(s32 seed, void* data, u32 len);                 // 0x80143974
 void  fn_801F5E48(void* a, s32 b);                                // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                                // 0x801F5E4C
 s32   fn_801F5A90(u8* pkt);                                       // 0x801F5A90
@@ -388,8 +388,8 @@ void fn_8018A948(u8* a, f32 dt) {
         f32 t = dt * *(f32*)(a + 0xb0);
         if (t > 0.0f) {
             u8* p = *(u8**)(a + 0x78);
-            if (p != NULL && *(s32*)(p + 0x14) != 0) fn_8016A64C(p, t);
-            fn_8016A64C(*(u8**)(*(u8**)a + 0x14), dt * *(f32*)(a + 0xb0));
+            if (p != NULL && *(s32*)(p + 0x14) != 0) AnimTrack_Advance(p, t);
+            AnimTrack_Advance(*(u8**)(*(u8**)a + 0x14), dt * *(f32*)(a + 0xb0));
             obj = *(u8**)a;
             if (*(s32*)(*(u8**)(obj + 0x14) + 0x1c) != 0) {
                 *(s32*)(a + 0xd8) = 1;
@@ -405,9 +405,9 @@ void fn_8018A948(u8* a, f32 dt) {
                     while (tm > *(f32*)(an2 + 0x20)) tm -= *(f32*)(an2 + 0x20);
                     *(f32*)(c + 0x24) = tm;
                     *(s32*)(c + 0x1c) = 0;
-                    if (tm < old) fn_8016A3F8(c);
-                    fn_8016A43C(c);
-                    fn_8016A788(c);
+                    if (tm < old) AnimTrack_ResolveKeyPointers(c);
+                    AnimTrack_SeekKeys(c);
+                    AnimTrack_Sample(c);
                 }
                 *(s32*)(*(u8**)(*(u8**)a + 0x14) + 0x1c) = 0;
             }
@@ -426,7 +426,7 @@ void fn_8018A948(u8* a, f32 dt) {
         *(f32*)(a + 0x9c) = *(f32*)(a + 0x9c) - dt;
     }
     if (*(u8*)(a + 0x8c) != 0) {
-        fn_8016A64C(*(u8**)(a + 0x7c), *(f32*)(a + 0x88) * dt);
+        AnimTrack_Advance(*(u8**)(a + 0x7c), *(f32*)(a + 0x88) * dt);
         if (*(s32*)(*(u8**)(a + 0x7c) + 0x1c) != 0) *(u8*)(a + 0x8c) = 0;
         if (*(u8*)(a + 0x8c) != 0) {
             u8* c = *(u8**)(a + 0x7c);
@@ -741,7 +741,7 @@ void fn_801F3BB8(void) {
         *(f32*)(pkt + 0x8) = -1.0f;
         *(f32*)(lbl_805FB95C + 0xc) = lbl_805FB99C;
         if (fn_801F5A90(lbl_805FB95C) == 0) fn_801F5A90(lbl_805FB95C);
-        *(u32*)lbl_805FB95C = fn_80143974(0, lbl_805FB95C + 0x18, *(s32*)(lbl_805FB95C + 0x10) - 0x18);
+        *(u32*)lbl_805FB95C = Crc32Update(0, lbl_805FB95C + 0x18, *(s32*)(lbl_805FB95C + 0x10) - 0x18);
         lbl_805FB95C = NULL;
         lbl_805FB9D8 -= 1;
         if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 2);

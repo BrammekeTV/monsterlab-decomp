@@ -27,7 +27,7 @@ u32    SaveCheckFlag2(u8* s, u8 flag);           // 0x80225DF8
 u8*    ObjDbFindNearestNode(void* db, void* data);        // 0x800D4588
 void   SpawnTableCoffinLanded(void* obj);                   // 0x800D75D0
 void   ConversationSetEntity(void* ch);                    // 0x80050F08
-void   fn_801629D0(void* obj, s32 n);            // 0x801629D0
+void   FrameFx_FlagById(void* obj, s32 n);            // 0x801629D0
 void   CharacterAddParticleEffect(void* obj, u32 a1, f32* vec); // 0x80059810
 void   CharacterRemoveParticleEffect(void* obj, s32 on);           // 0x800598E8
 void   CharacterHideQuestGiverEffect(void* obj, s32 on);           // 0x8005979C
@@ -87,8 +87,8 @@ void Wii_SetConversationEntity(u32 a0) {
 // Stops the conversation effects on the frame effects object (both slots).
 void Wii_StopConversationFX(BOOL a0) {
     (void)a0;
-    fn_801629D0((void*)lbl_8040E5F0, 0x10);
-    fn_801629D0((void*)lbl_8040E5F0, 4);
+    FrameFx_FlagById((void*)lbl_8040E5F0, 0x10);
+    FrameFx_FlagById((void*)lbl_8040E5F0, 4);
 }
 
 // 0x800F81E4

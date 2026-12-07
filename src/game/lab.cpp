@@ -930,7 +930,7 @@ void   SirFinishLoad(void* loader, void** handle);                     // 0x801E
 
 void   fn_8011A04C(void);
 
-void   fn_8016964C(u8* mgr, u8* tex);                                  // 0x8016964C
+void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                                  // 0x8016964C
 
 u8*    fn_8016A08C(const char* name);                                  // 0x8016A08C
 
@@ -1266,7 +1266,7 @@ void GrowJuiceTentacle_FindNodes(u8* self);  // 0x800ADA70
 extern "C" s32 fn_800AEF38(u8* a3);  // 0x800AEF38
 
 extern "C" {
-s32 fn_800AEF48(u8* arg0, s32 arg1, s32 arg2, s32 arg3);  // 0x800AEF48
+s32 GrowJuiceTentacle_AddVisibleComponent(u8* arg0, s32 arg1, s32 arg2, s32 arg3);  // 0x800AEF48
 
 s32 fn_800AEF98(u8* arg0, s32 arg1, s32 arg2);  // 0x800AEF98
 
@@ -5971,7 +5971,7 @@ extern "C" {
 // 0x800AEF48
 // Appends an entry (three values) to the 15-slot list whose count is at +0xB4.
 // Returns 1 when added, 0 when the list is full.
-s32 fn_800AEF48(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 GrowJuiceTentacle_AddVisibleComponent(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 idx = *(s32*)(arg0 + 0xB4);
 
     if (idx >= 0xF) return 0;
@@ -5983,7 +5983,7 @@ s32 fn_800AEF48(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 // 0x800AEF98
-// Same as fn_800AEF48 but the middle value is always 0 and the last one is arg2.
+// Same as GrowJuiceTentacle_AddVisibleComponent but the middle value is always 0 and the last one is arg2.
 s32 fn_800AEF98(u8* arg0, s32 arg1, s32 arg2) {
     s32 idx = *(s32*)(arg0 + 0xB4);
 
@@ -7042,7 +7042,7 @@ ScriptValue InventoryPartAction2GetValue(s32 a0) {
 // (skipping idle ones), starts its load (or takes an already cached texture, storing it in *slot
 // and returning 1), and when *slot holds this record's id and its load has finished, builds the
 // texture, stores it in *slot and returns 1. Returns 0 while still waiting.
-s32 fn_80109600(void* slot) {
+s32 TextureLoadQueue_Poll(void* slot) {
     u8* rec = NULL;
     if (lbl_805FB234 != 0) {
         for (;;) {
@@ -7084,7 +7084,7 @@ s32 fn_80109600(void* slot) {
     CheckWiiFileVersion(obj, lbl_805FB220, *(s32*)(r + 4));
     u8* tex = fn_8016B724(obj, 0, (const char*)(r + 8));
     *(u8**)slot = tex;
-    if (tex != NULL) fn_8016964C(lbl_805FB5A8, tex);
+    if (tex != NULL) TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
     ResetIdRecord(lbl_803C75C8 + ((u32)lbl_805FB22C << 6));
     AdvanceIdRecord();
     lbl_805FB228 = 0;
@@ -7746,7 +7746,7 @@ void IngredientsBook_Update(u8* p) {
         s32 h = *(s32*)(e + 0x48);
         if (h != 0) {
             if (fn_80109A0C(h) == 0) {
-                fn_80109600(slot);
+                TextureLoadQueue_Poll(slot);
             } else if (i <= *(u32*)(p + 0x14DC)) {
                 *(s32*)(e + 0x44) = h;
                 *(s32*)(e + 0x48) = 0;
@@ -8372,7 +8372,7 @@ u8* PartsBook_Init(u8* p) {
 
 // 0x8011AC34
 // Per-slot pass over 0x60-byte entries (count at +0x25A4): moves pending handles
-// (+0x20/+0x30/+0x3C) into their active fields (+0x1C/+0x2C/+0x38) once fn_80109A0C/fn_80109600 accept them.
+// (+0x20/+0x30/+0x3C) into their active fields (+0x1C/+0x2C/+0x38) once fn_80109A0C/TextureLoadQueue_Poll accept them.
 void PartsBook_Update(u8* arg0) {
     u32 i;
     s32 done = 0;
@@ -8386,7 +8386,7 @@ void PartsBook_Update(u8* arg0) {
         s32 v = *(s32*)(p + 0x20);
         if (v != 0) {
             if (fn_80109A0C(v) == 0) {
-                fn_80109600(ka);
+                TextureLoadQueue_Poll(ka);
             } else if (i <= *(u32*)(arg0 + 0x2DE0)) {
                 *(s32*)(p + 0x1C) = *(s32*)(p + 0x20);
                 *(s32*)(p + 0x20) = 0;
@@ -8400,12 +8400,12 @@ void PartsBook_Update(u8* arg0) {
                 done = 1;
             }
         }
-        if (*(s32*)(p + 0x30) != 0 && fn_80109A0C(*(s32*)(p + 0x30)) == 0 && fn_80109600(kb) != 0) {
+        if (*(s32*)(p + 0x30) != 0 && fn_80109A0C(*(s32*)(p + 0x30)) == 0 && TextureLoadQueue_Poll(kb) != 0) {
             *(s32*)(p + 0x2C) = *(s32*)(p + 0x30);
             *(s32*)(p + 0x30) = 0;
             lbl_805FB2A4[0] = 1;
         }
-        if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && fn_80109600(kc) != 0) {
+        if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && TextureLoadQueue_Poll(kc) != 0) {
             *(s32*)(p + 0x38) = *(s32*)(p + 0x3C);
             *(s32*)(p + 0x3C) = 0;
             lbl_805FB2A4[0] = 1;
@@ -9117,7 +9117,7 @@ void RecipesBook_Update(u8* arg0) {
         s32 v = *(s32*)(p + 0x20);
         if (v != 0) {
             if (fn_80109A0C(v) == 0) {
-                fn_80109600(ka);
+                TextureLoadQueue_Poll(ka);
             } else if (i <= *(u32*)(arg0 + 0xA684)) {
                 *(s32*)(p + 0x1C) = *(s32*)(p + 0x20);
                 *(s32*)(p + 0x20) = 0;
@@ -9131,12 +9131,12 @@ void RecipesBook_Update(u8* arg0) {
                 done = 1;
             }
         }
-        if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && fn_80109600(kb) != 0) {
+        if (*(s32*)(p + 0x3C) != 0 && fn_80109A0C(*(s32*)(p + 0x3C)) == 0 && TextureLoadQueue_Poll(kb) != 0) {
             *(s32*)(p + 0x38) = *(s32*)(p + 0x3C);
             *(s32*)(p + 0x3C) = 0;
             lbl_805FB2B0[0] = 1;
         }
-        if (*(s32*)(p + 0x48) != 0 && fn_80109A0C(*(s32*)(p + 0x48)) == 0 && fn_80109600(kc) != 0) {
+        if (*(s32*)(p + 0x48) != 0 && fn_80109A0C(*(s32*)(p + 0x48)) == 0 && TextureLoadQueue_Poll(kc) != 0) {
             *(s32*)(p + 0x44) = *(s32*)(p + 0x48);
             *(s32*)(p + 0x48) = 0;
             lbl_805FB2B0[0] = 1;

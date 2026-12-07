@@ -16,7 +16,7 @@ void  ScopedLockDtor(ScopedLock* l, s32 flags);                                 
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);              // 0x801E6138
 f32   cosf(f32 x);
 f32   sinf(f32 x);
-void  fn_8012FD0C(u8* self, u8* zones);                                                     // 0x8012FD0C
+void  Zone_TeardownObjects(u8* self, u8* zones);                                                     // 0x8012FD0C
 void  fn_8012FF5C(u8* self, void* obj);                                                     // 0x8012FF5C
 s32   fn_80133134(void* world, s32 zone);                                                   // 0x80133134
 void  fn_8014B428(u8* dst, u8* src, s32 n);                                                 // 0x8014B428
@@ -110,7 +110,7 @@ extern "C" {
 // 0x8012D468
 // Sorts n draw-list entry pointers with DrawLess: median-of-three quicksort with an explicit
 // stack down to partitions of <= 4, then a minimum swap and insertion sort to finish.
-void fn_8012D468(u8** arr, u32 n) {
+void DrawList_Sort(u8** arr, u32 n) {
     if (n > 4) {
         u8** stk[8][2] = {};   // [i][0] = hi, [i][1] = lo; entry 0 is the terminator
         s32 sp = 1;
@@ -262,7 +262,7 @@ void fn_80135BC0(u8* world, s32 index) {
     }
     if (res != NULL && zone > 0) {
         ScopedLockCtor(&lock);
-        fn_8012FD0C(world, res);
+        Zone_TeardownObjects(world, res);
         fn_801E7E28(*(u8**)(*(u8**)world + 0x1C8) + zone * 0xC);
         u8* ws = *(u8**)gWorldState;
         fn_8012FF5C(world, ((void**)*(u8**)(ws + 0x1B0))[zone]);

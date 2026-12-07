@@ -29,12 +29,12 @@ extern "C" f32 fn_800B71A8(u8* a3) {
 }
 
 // 0x800B7390
-extern "C" f32 fn_800B7390(u8* a3) {
+extern "C" f32 ArmWrestleArm_GetGaugeTotal2(u8* a3) {
     return *(f32*)(a3 + 0x2D8);
 }
 
 // 0x800B7398
-extern "C" f32 fn_800B7398(u8* a3) {
+extern "C" f32 ArmWrestleArm_GetGaugeTotal1(u8* a3) {
     return *(f32*)(a3 + 0x2D4);
 }
 

@@ -13,7 +13,7 @@ f32   sinf(f32 x);                                                          // 0
 s32   fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void  fn_801514D4(void);                                                    // 0x801514D4
 void  fn_801514F0(void);                                                    // 0x801514F0
-void  fn_8015150C(const f32* v, f32 a, f32 b);                              // 0x8015150C
+void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
 void  fn_80154294(void);                                                    // 0x80154294
 void  fn_801542DC(void);                                                    // 0x801542DC
 void  fn_80155724(u8* m);                                                   // 0x80155724
@@ -221,7 +221,7 @@ void fn_801D7F18(u8* arg0) {
     col[1] = *(f32*)(arg0 + 0x54);
     col[2] = *(f32*)(arg0 + 0x58);
     col[3] = *(f32*)(arg0 + 0x5C);
-    fn_8015150C(col, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x64));
+    RendSetFog(col, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x64));
     fn_801514D4();
 }
 

@@ -30,10 +30,10 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
 void PathSetNodeLoopEffect(u8* arg0, s32 arg1);                              // 0x800D5C48
 void   fn_80126808(void);                                        // 0x80126808
-s32    fn_801478C8(u8* table, s32 idx);                          // 0x801478C8
-void   fn_8016A3F8(u8* p);                                       // 0x8016A3F8
-void   fn_8016A43C(u8* p);                                       // 0x8016A43C
-void   fn_8016A788(u8* p);                                       // 0x8016A788
+s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
+void   AnimTrack_ResolveKeyPointers(u8* p);                                       // 0x8016A3F8
+void   AnimTrack_SeekKeys(u8* p);                                       // 0x8016A43C
+void   AnimTrack_Sample(u8* p);                                       // 0x8016A788
 
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 
@@ -72,10 +72,10 @@ extern f32  lbl_805FF830;                // 0x805FF830 (float constant)
 
 extern "C" {
 
-// Pad register entry query used by fn_80147554: the top three bits select the form (1: bit 0,
+// Pad register entry query used by PadButtonPressedEdge: the top three bits select the form (1: bit 0,
 // 2: the entry shifted left 3 read as a float is greater than lbl_805FF084, else 0).
 static BOOL PadEntryHeld(u8* table, s32 idx) {
-    u32 v = (u32)fn_801478C8(table, idx);
+    u32 v = (u32)PadRegRead(table, idx);
     u32 kind = v >> 29;
     if (kind == 1) {
         return (BOOL)(v & 1);
@@ -148,7 +148,7 @@ void StartConversationID(u32 a0) {
 
 // 0x80147554
 // Pad edge query: the button is held in the current register table but not in the spare one.
-BOOL fn_80147554(s32 button) {
+BOOL PadButtonPressedEdge(s32 button) {
     if (PadEntryHeld(lbl_805FB494, button)) {
         return 0;
     }
@@ -158,7 +158,7 @@ BOOL fn_80147554(s32 button) {
 // 0x801629D0
 // For each of the 16 records (0x360 bytes, four 0xD8-byte sub-entries from +0xC4): sub-entries
 // that match the id and are in state 1 or 2 get their flag byte (+0x10 of the sub-entry) set.
-void fn_801629D0(u8* arg0, s32 arg1) {
+void FrameFx_FlagById(u8* arg0, s32 arg1) {
     u8* p = arg0;
     for (s32 i = 0; i < 0x10; i++) {
         if (arg1 == *(s32*)(p + 0xC4) && (u32)(*(s32*)(p + 0xD0) - 1) <= 1u) {
@@ -202,10 +202,10 @@ void fn_8018BEA4(u8* arg0, f32 farg0) {
     *(f32*)(st + 0x24) = t;
     *(s32*)(st + 0x1C) = 0;
     if (t < prev) {
-        fn_8016A3F8(st);
+        AnimTrack_ResolveKeyPointers(st);
     }
-    fn_8016A43C(st);
-    fn_8016A788(st);
+    AnimTrack_SeekKeys(st);
+    AnimTrack_Sample(st);
 }
 
 // 0x801DA758

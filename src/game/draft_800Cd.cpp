@@ -18,7 +18,7 @@ extern "C" {
 // 0x800C09D8
 // Switches the active entry of a pointer table (index at +0): the old entry's node is parked 100 units
 // below its target and flagged, the new entry's node is moved onto its target; stores the new blend value.
-void fn_800C09D8(u8* arg0, s32 arg1, f32 farg0) {
+void MysticBrewZones_SwitchActive(u8* arg0, s32 arg1, f32 farg0) {
     u8* old = *(u8**)(arg0 + *(s32*)(arg0 + 0x0) * 4 + 0x4);
     if (old != NULL) {
         f32 tx = *(f32*)(old + 0xC8);

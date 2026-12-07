@@ -5,6 +5,6 @@ CharacterBase_Die ObjDbReleasePath the callee does not read f1/f2 (void casts); 
 CheckNoGameEventsActive fn_800E4D7C script callback without arguments: r3 is the caller's leftover; the C passes 0
 JumpTo AiCharacterJumpTo the callee's third parameter is unused
 fn_8015D578 fn_8015E7C8 stale r4..r7 in the asm; the callee's parameters are named unused
-fn_8015D5A4 fn_8015E74C stale r6/r7 in the asm; the callee's parameters are named unused
+VideoGX_PresentFrame fn_8015E74C stale r6/r7 in the asm; the callee's parameters are named unused
 CollisionShape_BuildWorldTransform fn_801ACF80 vtable thunk: the callee's extra parameters are placeholders for registers it hands on itself
 PlayLoopingSoundFX fn_801B6878 r6 is not read by the callee

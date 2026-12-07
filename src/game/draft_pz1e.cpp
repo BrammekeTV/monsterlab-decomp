@@ -6,7 +6,7 @@ u32   StringHash(const char* s);                              // 0x801EB704
 void* MemAllocDefault(u32 size);                              // 0x801D4650
 void* ObjAlloc(u32 size);                                     // 0x801D4414
 
-void  fn_80144C60(f32* m);                                    // 0x80144C60
+void  Basis_Orthonormalize(f32* m);                                    // 0x80144C60
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 u8*   fn_801725C8(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
@@ -186,7 +186,7 @@ s32 fn_80173568(u8* p) {
 }
 
 // 0x801D6E4C
-// Builds a camera matrix (12 floats) from the 3x4 source at m: reorders the rows, runs fn_80144C60 on
+// Builds a camera matrix (12 floats) from the 3x4 source at m: reorders the rows, runs Basis_Orthonormalize on
 // them, negates rows 0 and 2, and hands the result to fn_8016E304. With the flag at lbl_805F9614 set,
 // defers to fn_801D6A4C instead.
 void fn_801D6E4C(u8* unused, f32* m, f32* cam) {
@@ -207,7 +207,7 @@ void fn_801D6E4C(u8* unused, f32* m, f32* cam) {
     t[9] = m[9];
     t[10] = m[10];
     t[11] = m[11];
-    fn_80144C60(t);
+    Basis_Orthonormalize(t);
     cam[0] = -t[0];
     cam[1] = -t[1];
     cam[2] = -t[2];

@@ -40,9 +40,9 @@ void  UISetProgress(void* widget, f32 t);
 
 void* UIWidgetFindChild(void* widget, u32 hash);                                  // 0x80199AEC
 
-void* fn_80070F4C(void);                                                          // 0x80070F4C
+void* ExperimentHud_FindWidget(void);                                                          // 0x80070F4C
 
-void  fn_80070FAC(u8* p, f32 v);                                                  // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                                  // 0x80070FAC
 
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                          // 0x800712BC
 
@@ -413,8 +413,8 @@ void RobotEvolution_FindZoneObjects(u8* arg0) {
 // Resets the HUD widgets and plays the four UI animations; the bar progress comes from two ray lookups.
 void RobotEvolution_ResetHud(u8* arg0) {
     ExperimentHudSetCountdown(arg0, (s32)*(f32*)(arg0 + 0x7E8), 0);
-    fn_80070FAC(arg0, lbl_805FDAA8);
-    u8* w = (u8*)fn_80070F4C();
+    FloatStoreClamped(arg0, lbl_805FDAA8);
+    u8* w = (u8*)ExperimentHud_FindWidget();
     if (w != NULL) {
         UISetNumber(UIWidgetFindChild(w, 0x57EFBC28U), 0);
         UISetText(UIWidgetFindChild(w, 0xCEE6ED92U), lbl_805F8A28, 1);
@@ -616,7 +616,7 @@ f32 RobotEvolution_GetMeter(u8* p) {
 // 0x800906EC
 // Updates the HUD widgets (score counters, progress bar, four gauges) and then the timer display.
 void RobotEvolution_UpdateHud(u8* p) {
-    u8* hud = (u8*)fn_80070F4C();
+    u8* hud = (u8*)ExperimentHud_FindWidget();
     if (hud != NULL) {
         s32 n = *(s32*)(p + 0x7F8) + 1;
         UISetNumber(UIWidgetFindChild(hud, 0x57EFBC28u), n / 2);
@@ -712,12 +712,12 @@ void RobotEvolution_UpdateSlots(u8* p, f32 dt) {
                 if (*(s32*)(p + 0x324) != i) pts = lbl_803471B0[RaySceneTest(p)];
                 else                         pts = lbl_803471E0[RaySceneTest(p)];
                 *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
-                fn_80070FAC(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
+                FloatStoreClamped(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
                 RobotEvolutionRobot_Finish(p + 0xA8 + i * 0x48);
             } else {
                 s32 pts = lbl_803471D0[RaySceneTest(p)];
                 *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
-                fn_80070FAC(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
+                FloatStoreClamped(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
             }
         }
     }
@@ -925,7 +925,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
                 if (*(s32*)(p + i * 0x48 + 0xB0) != 2) {
                     s32 pts = lbl_803471C0[RaySceneTest(NULL)];
                     *(s32*)(p + 0x7F4) = *(s32*)(p + 0x7F4) + pts;
-                    fn_80070FAC(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
+                    FloatStoreClamped(p, (*(VGetScoreFn*)(*(u8**)(p + 0x4) + 0x64))(p) / 100.0f);
                 }
             }
         } else {

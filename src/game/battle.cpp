@@ -22,7 +22,7 @@ void* ScreenSetsCurrent(void* sets);                                 // 0x8018D1
 
 void  UIPlayAnim(void* el, u32 anim);                                // 0x8019BE40
 
-s32   fn_80048CB4(s32 side);                                         // 0x80048CB4
+s32   BattleHud_SetActionLabel(s32 side);                                         // 0x80048CB4
 
 extern s32 lbl_805FB0B0[];           // 0x805FB0B0
 
@@ -158,7 +158,7 @@ void  CombatHud_DisableBrokenLimbWidgets(void);                                 
 
 void  fn_800E75E8(s32 a);                                             // 0x800E75E8
 
-s32   fn_80147554(s32 button);                                        // 0x80147554
+s32   PadButtonPressedEdge(s32 button);                                        // 0x80147554
 
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                    // 0x8016195C
 
@@ -519,7 +519,7 @@ void BattleScene_Update(u8* arg0, f32 farg0) {
     u8* g = lbl_803C4298;
 
     if ((*(u8*)(g + 0x1C) == 0x1D || *(u8*)(g + 0x1C) == 0x36) &&
-        fn_80147554(*(s32*)(g + 0x38) * 0x10 + 0x108D) != 0) {
+        PadButtonPressedEdge(*(s32*)(g + 0x38) * 0x10 + 0x108D) != 0) {
         BattleScene_NextMode(arg0);
     }
     if ((u32)gBattleSceneMode == 8U) {
@@ -731,7 +731,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     lbl_805FB068 = 0;
 
     if (UIScreen_Is_Pushed(0x3AB51700u) != 0 &&
-        fn_80147554(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1089) != 0) {
+        PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1089) != 0) {
         // Skip button: finish both fighters' intro immediately.
         GameFlowSignal((s32)0xF15918A6u, 0, 0);
         SendNISSignal(0xF15918A6u);
@@ -1050,7 +1050,7 @@ void BattleHudSetTurn(s32 side, BOOL on) {
     if (set == NULL) return;
     if (*(u32*)set != kHashHudScreen) return;
     void* el = ScreenSetFindElement(set, lbl_805F8630[side]);
-    if (el != NULL && on != lbl_805FB0B0[side] && (on == 1 || fn_80048CB4(side) != 0)) {
+    if (el != NULL && on != lbl_805FB0B0[side] && (on == 1 || BattleHud_SetActionLabel(side) != 0)) {
         lbl_805FB0B0[side] = on;
         UIPlayAnim(el, lbl_80358A08[side * 2 + on]);
     }
@@ -2624,7 +2624,7 @@ void fn_80050014(u8* obj) {
 // returns 2 when the action type is 1 or no targets decode, 3 when the targets give mixed
 // matchup results (a value other than 3 that differs from the first), else the first result
 // (0..2 per target from PartMatchup, 3 when unset).
-s32 fn_800F4564(void) {
+s32 SelectedAction_GetRPSResult(void) {
     u8 choice[12];
     fn_80047230(choice);
     u8* db = gGameDb->data;
@@ -2673,22 +2673,22 @@ s32 fn_800F4564(void) {
 
 // 0x800F47DC
 u32 IsSelectedActionRPSGood(void) {
-    return fn_800F4564() == 0;
+    return SelectedAction_GetRPSResult() == 0;
 }
 
 // 0x800F4804
 u32 IsSelectedActionRPSNeutral(void) {
-    return (fn_800F4564() - 2) == 0;
+    return (SelectedAction_GetRPSResult() - 2) == 0;
 }
 
 // 0x800F4830
 u32 IsSelectedActionRPSBad(void) {
-    return (fn_800F4564() - 1) == 0;
+    return (SelectedAction_GetRPSResult() - 1) == 0;
 }
 
 // 0x800F485C
 u32 IsSelectedActionRPSMixed(void) {
-    return (fn_800F4564() - 3) == 0;
+    return (SelectedAction_GetRPSResult() - 3) == 0;
 }
 
 // 0x800F49E8

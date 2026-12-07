@@ -8,8 +8,8 @@
 #include "system/sys.h"
 
 // Defined in C++ files (no extern "C" there).
-void fn_8015D530(void);                 // 0x8015D530
-void fn_8015DDEC(void);                 // 0x8015DDEC
+void VideoGX_Init(void);                 // 0x8015D530
+void VideoGX_Release(void);                 // 0x8015DDEC
 
 extern "C" {
 
@@ -28,7 +28,7 @@ void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 
 void    fn_80151644(s32 a, s32 b, u8* quad);                       // 0x80151644
 void    fn_80152620(s32 a, s32 b, u8* quad);                       // 0x80152620
 void   fn_8015D578(void);                                         // 0x8015D578
-void   fn_8015D5A4(void);                                         // 0x8015D5A4
+void   VideoGX_PresentFrame(void);                                         // 0x8015D5A4
 void   fn_8017493C(void* p);                                      // 0x8017493C
 void   fn_80174A24(u8* p, u32 color);                             // 0x80174A24
 void   fn_80174A70(u8* p, f32 x, f32 y, f32 z);                   // 0x80174A70
@@ -115,7 +115,7 @@ u8* fn_801F70AC(u8* p, s32 a) {
 // reports the choice through gSysEventCallback (1 -> event 2, 2 -> event 1) or lbl_805FBA20 + fn_80203184.
 void fn_801FB624(void) {
     fn_801F0668(1);
-    fn_8015D530();
+    VideoGX_Init();
     fn_802C8C04();
     s32 choice;
     s32 exitMode;
@@ -126,12 +126,12 @@ void fn_801FB624(void) {
         fn_8015D578();
         fn_801FB10C();
         fn_802C8C88();
-        fn_8015D5A4();
+        VideoGX_PresentFrame();
         exitMode = (s32)SysGetExitMode();
         if (exitMode != 0 || lbl_805F98A8 == 0) fn_802C8DF4();
     } while (choice == -1 && exitMode == 0 && lbl_805F98A8 != 0);
     lbl_805F98A8 = 1;
-    fn_8015DDEC();
+    VideoGX_Release();
     if (exitMode == 0) {
         if (choice == 1) {
             if (gSysEventCallback) gSysEventCallback(2);

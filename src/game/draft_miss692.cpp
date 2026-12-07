@@ -19,7 +19,7 @@ void  StickRead(s32 channel, f32* x, f32* y);                  // 0x80147704
 void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
 
 void  ExperimentBase_Reset(u8* p);                                      // 0x80070460
-void* fn_80070F4C(void);                                       // 0x80070F4C
+void* ExperimentHud_FindWidget(void);                                       // 0x80070F4C
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                        // 0x800712BC
 s32   ReactorLeakDirectionOctant(f32* pos);                                   // 0x80097064
 void  fn_800980C8(u8* obj, s32 mode);                          // 0x800980C8
@@ -354,7 +354,7 @@ void AstralRift_Reset(u8* p) {
     ExperimentBase_Reset(p);
     f = *(f32*)(p + 0x8C);
     ExperimentHudSetCountdown(p, (s32)f, (s32)(f <= lbl_805FDC68));
-    hud = fn_80070F4C();
+    hud = ExperimentHud_FindWidget();
     if (hud != NULL) {
         w = (u8*)UIWidgetFindChild(hud, kHashAstralRiftMeter);
         UISlider_SetMaxValueImpl(w, lbl_803462E8[RaySceneTest((void*)(intptr_t)UISlider_SetMinValueImpl(w, lbl_805FDC50))]);

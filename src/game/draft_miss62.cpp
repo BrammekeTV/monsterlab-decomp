@@ -71,7 +71,7 @@ u32 fn_8000B888(u8* ctx);                    // 0x8000B888
 extern u8 gScriptCtx[];                                          // 0x803C4298
 BOOL fn_800E6BD4(void);                    // 0x800E6BD4
 u8* fn_8019BF64(u8* container, u32 hash);  // 0x8019BF64
-void fn_80125970(u8* self, f32 dt);        // 0x80125970
+void LabScan_UpdateTargetPick(u8* self, f32 dt);        // 0x80125970
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
 void* fn_800E60BC(void);                   // 0x800E60BC
@@ -286,7 +286,7 @@ static BOOL FourFloatsNearZero(const u8* el) {
 // 0x8012570C
 // Per-frame update of the exploration markers: while exploring (phase 1, state 5, nothing
 // blocking) and both marker widgets have settled to zero, fires event 0x7E57AD29 at the pending
-// marker (slot at +0x104) and marks it handled (0x40); then runs fn_80125970.
+// marker (slot at +0x104) and marks it handled (0x40); then runs LabScan_UpdateTargetPick.
 void fn_8012570C(f32 dt) {
     if (WorldGetPhase(gGame + 0xD5F0) == 1 && *(s32*)(lbl_803C4298 + 0x18) == 5 &&
         fn_8000B888(gScriptCtx) == 0 && *(s32*)(lbl_805FB2E8 + 0x14C) == 0 &&
@@ -307,7 +307,7 @@ void fn_8012570C(f32 dt) {
                 }
             }
         }
-        fn_80125970(lbl_805FB2E8, dt);
+        LabScan_UpdateTargetPick(lbl_805FB2E8, dt);
     }
 }
 

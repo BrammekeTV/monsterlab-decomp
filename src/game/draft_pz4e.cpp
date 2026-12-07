@@ -17,9 +17,9 @@ u32   StringHash(const char* s);
 void  fn_80142ED0(u8* base, s32 size);                                            // 0x80142ED0
 
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                               // 0x80145F9C
-void  fn_8016A3F8(u8* p);                                                         // 0x8016A3F8
-void  fn_8016A43C(u8* p);                                                         // 0x8016A43C
-void  fn_8016A788(u8* p);                                                         // 0x8016A788
+void  AnimTrack_ResolveKeyPointers(u8* p);                                                         // 0x8016A3F8
+void  AnimTrack_SeekKeys(u8* p);                                                         // 0x8016A43C
+void  AnimTrack_Sample(u8* p);                                                         // 0x8016A788
 void  Skeleton_BuildBoneMatrices(u8* obj);                                                       // 0x80173944
 s32 fn_801B8474(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
 void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
@@ -489,10 +489,10 @@ f32 fn_8018AF28(u8* obj, f32* a, f32* b) {
         *(f32*)(track + 0x24) = v;
         *(s32*)(track + 0x1C) = 0;
         if (v < old) {
-            fn_8016A3F8(track);
+            AnimTrack_ResolveKeyPointers(track);
         }
-        fn_8016A43C(track);
-        fn_8016A788(track);
+        AnimTrack_SeekKeys(track);
+        AnimTrack_Sample(track);
         Skeleton_BuildBoneMatrices(*(u8**)obj);
         root = *(u8**)obj;
         u8* base = *(u8**)(root + 0x4);

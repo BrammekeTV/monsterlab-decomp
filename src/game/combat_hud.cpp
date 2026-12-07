@@ -540,7 +540,7 @@ void   Prop_ClearHighlight(u8* obj);                                     // 0x80
 
 void CombatHUDDisableInput(u32 a0);  // 0x800486A0
 
-void fn_8004739C(s32 which);  // 0x8004739C
+void BattleHud_MarkMatchupTargets(s32 which);  // 0x8004739C
 
 void CombatHud_SetLimbWidgetsFlag(s32 on);  // 0x800493A8
 }
@@ -1014,7 +1014,7 @@ void SetActiveAction(s32 a0) {
         CombatHudRefreshActions();
         return;
     }
-    fn_8004739C(a0);
+    BattleHud_MarkMatchupTargets(a0);
     CombatHudRefreshActions();
 
     PartDef def;
@@ -1063,7 +1063,7 @@ void fn_80047230(u8* arg0) {
 // Part matchup preview: marks every enemy limb targeted by the selected part's action
 // (index 0 = first action, else second) in gPartSlotState (2 = strong/neutral/weak result),
 // and fires the one-time tutorial NIS signals the first time a matchup is shown.
-void fn_8004739C(s32 which) {
+void BattleHud_MarkMatchupTargets(s32 which) {
     if (lbl_805FB09C[which] == 0) return;
 
     u8** arr = *(u8***)(gBattle + 0xA00);

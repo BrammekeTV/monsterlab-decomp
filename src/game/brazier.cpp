@@ -203,7 +203,7 @@ void UISetProgress(void* obj, f32 t);
 
 void* UIWidgetFindChild(void* widget, u32 hash);           // 0x80199AEC
 
-void* fn_80070F4C(void);                                   // 0x80070F4C
+void* ExperimentHud_FindWidget(void);                                   // 0x80070F4C
 
 s32 UISlider_SetMinValueImpl(u8* a3, f32 f1);                           // 0x801A403C
 
@@ -234,7 +234,7 @@ BOOL PadButtonHeld(s32 button);                                         // 0x801
 
 void fn_80009840(u8* p);                                                // 0x80009840
 
-void fn_80070FAC(u8* p, f32 v);                                         // 0x80070FAC
+void FloatStoreClamped(u8* p, f32 v);                                         // 0x80070FAC
 
 void fn_800712B4(void);                                                 // 0x800712B4
 
@@ -667,7 +667,7 @@ void Brazier_FindZoneObjects(u8* p) {
 // Finds the HUD child widgets: three progress bars (+0x7F0/+0x7F4/+0x7F8, each reset to 0..100
 // with its own colour) and four plain children (+0x7FC..+0x808), then clears +0x7EC.
 void Brazier_FindHudWidgets(u8* arg0) {
-    u8* hud = (u8*)fn_80070F4C();
+    u8* hud = (u8*)ExperimentHud_FindWidget();
     if (hud != NULL) {
         u8* w = (u8*)UIWidgetFindChild(hud, 0x57EFBC28u);
         *(u8**)(arg0 + 0x7F0) = w;
@@ -1020,7 +1020,7 @@ void Brazier_UpdateWandAim(u8* p, f32 dt) {
     if (hold != 0) {
         Brazier_ScoreSymbols(p);
     }
-    fn_80070FAC(p, (*(FloatVFn*)(*(u8**)(p + 0x4) + 0x64))(p) / lbl_805FD944);
+    FloatStoreClamped(p, (*(FloatVFn*)(*(u8**)(p + 0x4) + 0x64))(p) / lbl_805FD944);
 }
 
 // 0x8008853C
@@ -1160,7 +1160,7 @@ void Brazier_UpdateSymbols(u8* arg0, f32 dt) {
 // them white while a flash is pending, and refreshes the text fields (+0x7FC..+0x804 "%i/%i",
 // +0x808 "%i").
 void Brazier_UpdateHud(u8* arg0, f32 dt) {
-    if (fn_80070F4C() == NULL) return;
+    if (ExperimentHud_FindWidget() == NULL) return;
 
     s32 flash = 0;
     s32 cnt = *(s32*)(arg0 + 0x7EC);

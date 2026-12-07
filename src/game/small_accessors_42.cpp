@@ -34,7 +34,7 @@ extern s32 lbl_805FB518;
 
 // Clamps a float into a range and stores it.
 // 0x80070FAC
-extern "C" void fn_80070FAC(u8* a3, f32 f1) {
+extern "C" void FloatStoreClamped(u8* a3, f32 f1) {
     f32 lo = lbl_805FD5D8;
     if (!(f1 < lo)) {
         f32 hi = lbl_805FD5F0;

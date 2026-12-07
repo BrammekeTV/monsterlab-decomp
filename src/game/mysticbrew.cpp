@@ -178,9 +178,9 @@ void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                 // 0x8000C7F4
 
 void  StickRead(s32 channel, f32* x, f32* y);                     // 0x80147704
 
-BOOL  fn_80147554(s32 button);                                    // 0x80147554
+BOOL  PadButtonPressedEdge(s32 button);                                    // 0x80147554
 
-u8*   fn_80073454(void);                                          // 0x80073454 (camera/frustum block)
+u8*   Experiment_ApplyLevelCamera(void);                                          // 0x80073454 (camera/frustum block)
 
 void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58 (only f1, f2 are read)
 
@@ -190,7 +190,7 @@ void  fn_800716D0(u8* p, u32 a);                                  // 0x800716D0
 
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                           // 0x800712BC
 
-void  fn_80070FAC(u8* p, f32 v);                                  // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                  // 0x80070FAC
 
 void  MysticBrew_UpdateObjects(u8* p, f32 dt);                                 // 0x800BB658
 
@@ -198,11 +198,11 @@ void  MysticBrew_SpawnPowerUp(u8* p);                                         //
 
 void  fn_800BD3D4(u8* self, u8* other);                           // 0x800BD3D4
 
-void  fn_800BE148(f32* out, u8* a);                               // 0x800BE148
+void  MysticBrew_RandomPowerUpOffset(f32* out, u8* a);                               // 0x800BE148
 
 void  MysticBrewVortex_SetMeter(u8* p, f32 a);                                  // 0x800BF878
 
-void  fn_800C0660(u8* p, f32* pos);                               // 0x800C0660
+void  MysticBrewZones_AimAt(u8* p, f32* pos);                               // 0x800C0660
 
 extern f32 lbl_80346D50[];          // 0x80346D50
 
@@ -234,7 +234,7 @@ void  MysticBrewVortex_AddMeter(u8* target, f32 v);                        // 0x
 
 u8*   fn_800BF7F0(u8* p);                                    // 0x800BF7F0
 
-void  fn_800C09D8(u8* p, s32 mode, f32 v);                   // 0x800C09D8
+void  MysticBrewZones_SwitchActive(u8* p, s32 mode, f32 v);                   // 0x800C09D8
 
 extern f32 lbl_80346F70[];   // 0x80346F70
 
@@ -286,7 +286,7 @@ void  ExperimentBase_Reset(u8* p);                                              
 
 u32 RandomU32(void);                                                                          // 0x80143460
 
-void fn_800BD6D4(f32* out, f32* ref);                                                         // 0x800BD6D4
+void MysticBrew_RandomGhostOffset(f32* out, f32* ref);                                                         // 0x800BD6D4
 
 void fn_801B7020(u8* p);                                                                      // 0x801B7020
 
@@ -346,7 +346,7 @@ extern f32 lbl_805FE248;
 
 void MysticBrewZones_SetPosition(u8* arg0, f32* arg1);
 
-s32 fn_800C0AE8(u8* p);
+s32 MysticBrewZones_IsReady(u8* p);
 
 void PtrListAddUnique(u8* p, u8* q);
 
@@ -738,10 +738,10 @@ void MysticBrew_ResetGame(u8* arg0) {
     f32* src = *(f32**)(*(u8**)(arg0 + 0x238) + 4);
     f32 pos[3] = {src[0], src[1], src[2]};
     MysticBrewZones_SetPosition(arg0 + 0x240, pos);
-    s32 rayHandle = fn_800C0AE8(arg0 + 0x240);
+    s32 rayHandle = MysticBrewZones_IsReady(arg0 + 0x240);
 
     *(f32*)(arg0 + 0x90) = lbl_805FE234;
-    // The ray argument is the value left in r3 by fn_800C0AE8.
+    // The ray argument is the value left in r3 by MysticBrewZones_IsReady.
     s32 hit = RaySceneTest((void*)(intptr_t)rayHandle);
 
     *(f32*)(arg0 + 0x3AC) = lbl_80346EC0[hit];
@@ -794,7 +794,7 @@ void MysticBrew_Reset(u8* arg0) {
     f32 hv = *(f32*)(arg0 + 0x90);
     ExperimentHudSetCountdown(arg0, (s32)lrintf(hv), (s32)(hv < lbl_805FE240));
     f32 rate = (*(VFnF32*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
-    fn_80070FAC(arg0, rate / lbl_805FE244);
+    FloatStoreClamped(arg0, rate / lbl_805FE244);
     ExperimentHudSetTwoDigitCounter(arg0, 0);
     fn_800716D0(arg0, 0U);
 }
@@ -856,7 +856,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
     MysticBrewVortex_SetMeter(*(u8**)(arg0 + 0x238), dt * lbl_80346D50[RaySceneTest(NULL)]);
 
     f32 ray[6] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };   // 0x184..0x198: ray points
-    u8* cam = fn_80073454();
+    u8* cam = Experiment_ApplyLevelCamera();
     f32 halfW = 0.5f * (f32)gScreenWidth;
     f32 halfH = 0.5f * (f32)gScreenHeight;
     u8* target = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
@@ -881,11 +881,11 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
         np[0] = *(f32*)(tp + 0x0) + stickX;
         np[1] = *(f32*)(tp + 0x4) + 0.0f;
         np[2] = *(f32*)(tp + 0x8) + stickY;
-        fn_800C0660(arg0 + 0x240, np);
+        MysticBrewZones_AimAt(arg0 + 0x240, np);
     }
 
     s32 pad = *(s32*)(lbl_803C4298 + 0x38);
-    if (fn_80147554(pad * 16 + 0x1039) != 0 || fn_80147554(pad * 16 + 0x108a) != 0) {
+    if (PadButtonPressedEdge(pad * 16 + 0x1039) != 0 || PadButtonPressedEdge(pad * 16 + 0x108a) != 0) {
         if (*(s32*)(arg0 + 0x488) > 0) {
             u8* idle = FindIdleSlot(arg0);
             if (idle != NULL) {
@@ -923,7 +923,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
 
     f32 t = *(f32*)(arg0 + 0x90);
     ExperimentHudSetCountdown(arg0, (s32)lrintf(t), t < 10.0f);
-    fn_80070FAC(arg0, (*(VFnTimer*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / 100.0f);
+    FloatStoreClamped(arg0, (*(VFnTimer*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0) / 100.0f);
     MysticBrew_UpdateObjects(arg0, dt);
 
     if (*(f32*)(arg0 + 0x3b0) <= 0.0f) {
@@ -958,7 +958,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
                 s32 ok = 0;
                 for (s32 tries = 0; tries < 10; tries++) {
                     f32 cand[3];
-                    fn_800BE148(cand, *(u8**)(*(u8**)(arg0 + 0x238) + 0x4));
+                    MysticBrew_RandomPowerUpOffset(cand, *(u8**)(*(u8**)(arg0 + 0x238) + 0x4));
                     pos[0] = cand[0];
                     pos[1] = cand[1];
                     pos[2] = cand[2];
@@ -1013,13 +1013,13 @@ s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
                 if (SweepTest(other, self, &t) && t <= 1.0f) {
                     switch (*(s32*)(obj + 0x268)) {
                     case 1:
-                        fn_800C09D8(arg0 + 0x240, 2, lbl_80346F90[RaySceneTest(obj)]);
+                        MysticBrewZones_SwitchActive(arg0 + 0x240, 2, lbl_80346F90[RaySceneTest(obj)]);
                         break;
                     case 2:
-                        fn_800C09D8(arg0 + 0x240, 3, lbl_80346F70[RaySceneTest(obj)]);
+                        MysticBrewZones_SwitchActive(arg0 + 0x240, 3, lbl_80346F70[RaySceneTest(obj)]);
                         break;
                     case 0:
-                        fn_800C09D8(arg0 + 0x240, 1, lbl_80346F80[RaySceneTest(obj)]);
+                        MysticBrewZones_SwitchActive(arg0 + 0x240, 1, lbl_80346F80[RaySceneTest(obj)]);
                         break;
                     case 3: {
                         s32 v = *(s32*)(arg0 + 0x488) + 1;
@@ -1099,7 +1099,7 @@ s32 MysticBrew_SpawnGhost(u8* p) {
         pos[0] = lbl_805FE230;
         for (s32 tries = 0; tries < 10; tries++) {
             f32 tmp[3];
-            fn_800BD6D4(tmp, *(f32**)(*(u8**)(p + 0x238) + 4));
+            MysticBrew_RandomGhostOffset(tmp, *(f32**)(*(u8**)(p + 0x238) + 4));
             pos[0] = tmp[0];
             pos[1] = tmp[1];
             pos[2] = tmp[2];

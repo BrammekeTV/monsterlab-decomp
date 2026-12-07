@@ -16,7 +16,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_8014DE68(void);                                                     // 0x8014DE68
+void Rend_NextDisplayList(void);                                                     // 0x8014DE68
 
 void fn_801514F0(void);                                                     // 0x801514F0
 
@@ -24,7 +24,7 @@ void fn_80154294(void);                                                     // 0
 
 void fn_80154318(void);                                                     // 0x80154318
 
-s32 fn_8015BA30(void* p);                                                   // 0x8015BA30
+s32 DisplayList_BytesWritten(void* p);                                                   // 0x8015BA30
 }
 
 extern "C++" s32 gViewportIndex;    // 0x805FB4BC
@@ -64,7 +64,7 @@ extern u8* lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
 extern "C++" s32 gViewportCount;    // 0x805FB4C0
 
 extern "C" {
-void   fn_80155D70(void);
+void   Rend_LoadIdentityMatrix(void);
 
 void   fn_80154974(void);
 
@@ -200,8 +200,8 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
     lbl_805FB4CC = left - 0x60;
     memcpy(dst, quad, 0x60);
     if (rec != NULL) {
-        if (gViewportCount != 0 && fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
-            fn_8014DE68();
+        if (gViewportCount != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
+            Rend_NextDisplayList();
         }
         if (!(lbl_805FB50C & 2)) {
             u8 flags = lbl_805FB50C | 2;
@@ -298,13 +298,13 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
 // Makes sure the current display-list record has room, then sets up the frame's viewport and
 // ortho projection from the screen size.
 s32 UIRenderModule_BeginFrame(void* gx) {
-    if ((s32)(fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x13E8) > lbl_805FB4C8) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94);
+    if ((s32)(DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x13E8) > lbl_805FB4C8) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     fn_801D66C4(lbl_805F9390, lbl_805F9394);
     *(s32*)(lbl_805FB75C + 0x188) = lbl_805FB65C;
-    fn_80155D70();
+    Rend_LoadIdentityMatrix();
     fn_80154974();
     fn_801566E8(0.0f, (f32)gScreenWidth, (f32)gScreenHeight, 0.0f, -lbl_805F9390, -lbl_805F9394);
     return 0;
@@ -320,9 +320,9 @@ s32 UIRenderModule_EndFrame(void* gx) {
     col[1] = 1.0f;
     col[2] = 1.0f;
     col[3] = 1.0f;
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
     u8 flags = lbl_805FB50C;
     if (flags & 1) {
@@ -414,9 +414,9 @@ s32 UIRenderModule_EndFrame(void* gx) {
 // UIRenderModule blend mode setter: checks the display-list budget, then writes the BP
 // register selecting blend mode 0..7; other modes log an error. Returns 0.
 s32 UIRenderModule_SetBlendMode(u8* self, u32 mode) {
-    if (fn_8015BA30(sRendDLs + gViewportIndex * 0x94) + 0x10CA > gFrameBudget) {
-        fn_8014DE68();
-        fn_8015BA30(sRendDLs + gViewportIndex * 0x94);
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10CA > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
     u32 val;
     switch (mode) {

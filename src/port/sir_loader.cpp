@@ -584,7 +584,7 @@ static const SirField kInputStepFields[] = {
     { 0x40, SIR_F32, 2 },    // code: range
     { 0x48, SIR_U32, 2 },    // code: type; build-time vtable address
 };
-// One source (fn_8001FCA8): u32 id, f32 value (written before it is read), u32 kind (0..0x1C).
+// One source (InputSource_Update): u32 id, f32 value (written before it is read), u32 kind (0..0x1C).
 static const SirField kInputSourceFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_F32, 1 }, { 0x08, SIR_U32, 1 },
 };
@@ -1588,7 +1588,7 @@ static const SirField kEntityFields[] = {
     { 0x084, SIR_PTR, 1 },    // code: a table Entity_RefreshAction searches (the table itself is not converted)
     { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (Prop_Update); for every type the camera's sensor radius (CameraMode_Update
                               //       passes the camera target's +0x14 to the volume test: unconverted it made every camera volume apply)
-    { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (fn_80125970) aims at the Mechanist's +0x18..+0x20.
+    { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (LabScan_UpdateTargetPick) aims at the Mechanist's +0x18..+0x20.
                               //       Unconverted it read as the origin and his Talk box sat in the middle of the Grand Hall
     { 0x08C, SIR_PTR, 2 },    // code: part container (fn_8012F6B0), sub-object (fn_8012F8B8)
     { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (fn_801EC080; fn_801B4334 clears it),
@@ -1662,7 +1662,7 @@ static const SirField kPropDefFields[] = {
     { 0xBC, SIR_U32, 1 },     // code: flags, copied to the entity's +0x15C (Prop_Reset)
 };
 // A prop definition's animation table (+0x48), as Prop_SetState uses it:
-//   table:  +0x04 how many entries, one u16 per group (fn_801AC184; there is one group: fn_8000E488
+//   table:  +0x04 how many entries, one u16 per group (fn_801AC184; there is one group: Engine_BootSetup
 //           sets the count lbl_805FB698 points at to 1), +0x0C the entries, +0x10 two lists of
 //           clips, picked by the two u16 keys at +0x18, +0x1C how many clips a list has (AnimSet_GetSubAnim)
 //   entry:  0x44 bytes: +0x10 its events and +0x14 how many, +0x2C handle (fn_801AC184), +0x34 its
@@ -2282,7 +2282,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
 static const SirField kZoneSystemFields[] = {
     { 0x00, SIR_PTR, 1 },
 };
-// Animation player (fn_8016A64C, fn_8016A43C, fn_8016A788). Key pointers follow at +0x28, one
+// Animation player (AnimTrack_Advance, AnimTrack_SeekKeys, AnimTrack_Sample). Key pointers follow at +0x28, one
 // per channel; the elements (one per channel, `stride` bytes) are at +[+0x08].
 static const SirField kAnimPlayerFields[] = {
     { 0x04, SIR_U32, 2 },     // code: mode (0 or 1), offset of the elements
@@ -2293,11 +2293,11 @@ static const SirField kAnimPlayerFields[] = {
     { 0x24, SIR_F32, 1 },     // code: time
 };
 // Element of a mode 1 player: an id (ParticleSystemUpdateExtra) and at +8 the value, which
-// fn_8016A788 copies as a word from the key and ParticleEmitterUpdate reads as a float.
+// AnimTrack_Sample copies as a word from the key and ParticleEmitterUpdate reads as a float.
 static const SirField kAnimElemFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x08, SIR_U32, 1 },
 };
-// Track, from +0x20: length (fn_8016A64C) and the offset of its channel table, whose 8-byte
+// Track, from +0x20: length (AnimTrack_Advance) and the offset of its channel table, whose 8-byte
 // entries start with the offset of the channel's keys.
 static const SirField kAnimTrackFields[] = {
     { 0x00, SIR_F32, 1 }, { 0x04, SIR_U32, 1 },
@@ -2306,8 +2306,8 @@ static const SirField kAnimTrackFields[] = {
 // A clip: the track of a mode 0 player (a skeleton's animation). AnimPlayerBind reads +0x10 (how
 // many players use it) and +0x18 (channels); +0x20 is the length and +0x24 the offset of the
 // channel table, as in every track; +0x2C is the offset of six floats, scale and offset of the
-// positions (fn_8016A788). A channel is a run of 16-byte keys of eight 16-bit numbers {position
-// x y z, time, rotation x y z w}; fn_8016A43C steps on while the next key's time (+0x16) is below
+// positions (AnimTrack_Sample). A channel is a run of 16-byte keys of eight 16-bit numbers {position
+// x y z, time, rotation x y z w}; AnimTrack_SeekKeys steps on while the next key's time (+0x16) is below
 // the position, so the run ends with a key at time 0xFFFF. The second word of a table entry
 // (the key count) has no reader.
 static SirError AnimClipPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr) {
@@ -2332,7 +2332,7 @@ static SirError AnimClipPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
     return SIR_OK;
 }
 
-// A mode 1 channel is a run of 8-byte keys {u16 time, -, value}; fn_8016A43C steps to the next
+// A mode 1 channel is a run of 8-byte keys {u16 time, -, value}; AnimTrack_SeekKeys steps to the next
 // key while that one's time is below the position (at most 0xFFFF), so the run ends with a key
 // at time 0xFFFF.
 static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr) {
@@ -3155,7 +3155,7 @@ extern "C" SirError GlobalBinaryConvert(SirReloc* r, u8* hdr, u8* image, u32 ima
 //
 // A level file (`empty_level.sir`, `village_level.sir`, ...) has a header block (section type -1,
 // 0x47800 bytes) and one image per zone (section type = zone number). fn_801294CC reads the header
-// block into the world state (`*gWorldState`), runs fn_80129CC8 on it, then reads zone 0 to
+// block into the world state (`*gWorldState`), runs World_LayoutZoneTables on it, then reads zone 0 to
 // gZoneBase[0]. The header block is the world state itself: a few top-level fields and, from
 // +0x21E0, one slot per zone. Only fields with a reader in the decompiled code are converted;
 // docs/loader.md lists them and what is left.
@@ -3179,7 +3179,7 @@ static const SirField kLevelHeaderFields[] = {
     { 0x08C, SIR_PTR, 1 },    //       0x1F4-byte entries (u8 flag at +0x90)
     { 0x094, SIR_U32, 3 },    // code: three action words GameSessionUpdate runs when the level is entered (TriggerDoAction):
                               //       the level's set-up program (junction states, locked paths, enemy spawns by quest)
-    { 0x1A4, SIR_PTR, 1 }, { 0x1A8, SIR_U32, 2 },   // code: zone slots, count, used (fn_80129CC8 sets all five tables)
+    { 0x1A4, SIR_PTR, 1 }, { 0x1A8, SIR_U32, 2 },   // code: zone slots, count, used (World_LayoutZoneTables sets all five tables)
     { 0x1B0, SIR_PTR, 1 }, { 0x1B4, SIR_U32, 2 },
     { 0x1BC, SIR_PTR, 1 }, { 0x1C0, SIR_U32, 2 },
     { 0x1C8, SIR_PTR, 1 }, { 0x1CC, SIR_U32, 2 },
@@ -3216,17 +3216,17 @@ static const SirField kLevelSlotFields[] = {
     { 0x094, SIR_U32, 2 },    // code: CharacterFind, SessionBegin
     { 0x09C, SIR_U32, 1 },    // code: how many placed effects (WorldOnZoneLoaded)
     { 0x0A0, SIR_PTR, 1 },    // code: the zone's particle systems (0x4C bytes each, SlotRopesPlan), their count in the byte at +0xA4 (fn_800098F4)
-    { 0x0A8, SIR_PTR, 1 },    // code: pointers to the zone's objects, their count in the byte at +0xAC (fn_8012FD0C)
+    { 0x0A8, SIR_PTR, 1 },    // code: pointers to the zone's objects, their count in the byte at +0xAC (Zone_TeardownObjects)
     { 0x0BC, SIR_U32, 1 },    // word: fn_801C668C (u8 at +0xC0: AiCharacterTrackWaypointNode)
     { 0x0CC, SIR_U32, 2 },    // word: fn_801C6BCC, fn_801C6C80
     { 0x0D4, SIR_PTR, 1 },    // code: the zone's action table (TriggerDoAction)
-    { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (fn_8012FD0C -> fn_801DB1AC),
+    { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (Zone_TeardownObjects -> fn_801DB1AC),
     { 0x0E8, SIR_U32, 1 },    //       their count
     { 0x0FC, SIR_PTR, 1 },    // code: the zone's record at the start of its image (WorldTick)
     { 0x100, SIR_U32, 1 },    // word: OnZoneScreensLoaded
     { 0x10C, SIR_U32, 1 },    // word: CharacterBuildFighter
     { 0x110, SIR_PTR, 1 },    // code: the zone's chain of sound groups (PlaySound)
-    { 0x114, SIR_PTR, 1 }, { 0x118, SIR_U32, 2 },   // code: three tables fn_80129CC8 places: pointer, capacity, used
+    { 0x114, SIR_PTR, 1 }, { 0x118, SIR_U32, 2 },   // code: three tables World_LayoutZoneTables places: pointer, capacity, used
     { 0x120, SIR_PTR, 1 }, { 0x124, SIR_U32, 2 },
     { 0x12C, SIR_PTR, 1 }, { 0x130, SIR_U32, 2 },
 };
@@ -3237,7 +3237,7 @@ extern "C" u32 LevelHeaderWiiBase(const u8* hdr, u32 size) {
     return slots >= LEVEL_HEADER_SLOTS ? slots - LEVEL_HEADER_SLOTS : 0;
 }
 
-// Size of one zone slot: fn_80129CC8 points each slot's first table (+0x114) at slot + 0x140, so
+// Size of one zone slot: World_LayoutZoneTables points each slot's first table (+0x114) at slot + 0x140, so
 // the distance between two slots' tables is the slot size. 0 if the block is not laid out so.
 static u32 LevelSlotSize(const u8* hdr, u32 size, u32 base, u32 count) {
     if (count < 2 || size < LEVEL_HEADER_SLOTS + 0x118) return LEVEL_SLOT_MIN_SIZE;
@@ -3269,14 +3269,14 @@ static void LevelTableConvert(SirReloc* r, u8* hdr, u32 base, u32 addr, u32 coun
     for (u32 i = 0; i < count; i++) ConvertPtr(r, hdr + (addr - base) + i * 4);
 }
 
-// The pointer tables of the header block: per slot the two entity tables fn_80129CC8 places
-// (+0x120 and +0x12C, capacity behind each; fn_8012FD0C walks them), and the three per-zone tables
+// The pointer tables of the header block: per slot the two entity tables World_LayoutZoneTables places
+// (+0x120 and +0x12C, capacity behind each; Zone_TeardownObjects walks them), and the three per-zone tables
 // of the block (+0x1B0, +0x1BC; WorldUnloadLevel and others read *table[i]). Their entries are
 // pointers into the zones. The table at slot +0x114 (0x54-byte entries) and the one at +0x1D4
 // (12-byte entries) have no typed reader yet and are left.
 static const u32 kLevelSlotTables[] = { 0x120, 0x12C };
 static const u32 kLevelBlockTables[] = { 0x1B0, 0x1BC };
-// The table at +0x1C8 has one 12-byte entry per zone (fn_80129CC8 steps 0xC for it): the zone's
+// The table at +0x1C8 has one 12-byte entry per zone (World_LayoutZoneTables steps 0xC for it): the zone's
 // list of running effects, {u16 first, u16 last, u16 count, u16 flags, word} (PoolSpawn in
 // draft_miss285.cpp, fn_801E7E28). The files have it all zero.
 #define LEVEL_EFFECT_LISTS 0x1C8
@@ -3294,7 +3294,7 @@ extern "C" SirError LevelHeaderConvert(SirReloc* r, u8* hdr, u32 size) {
     if (used == NULL) return SIR_ERR_LEVEL;
     // The top of the block and the fixed part of every slot are taken. A slot's first table
     // (+0x114: 0x54-byte entries) starts at slot + 0x140; some slots keep their two pointer tables
-    // in the words behind it, the others in the space behind the slot array (fn_80129CC8).
+    // in the words behind it, the others in the space behind the slot array (World_LayoutZoneTables).
     memset(used, 1, LEVEL_HEADER_SLOTS / 4);
     bool ok = true;
     for (u32 i = 0; i < count && ok; i++) {
@@ -3387,7 +3387,7 @@ extern "C" void LevelZoneRootsFree(LevelZoneRoots* roots) {
 }
 
 // The slot size of a converted header block: the distance between the first tables of the first
-// two slots (fn_80129CC8 puts each at slot + 0x140).
+// two slots (World_LayoutZoneTables puts each at slot + 0x140).
 static bool HostSlotStride(const u8* hdr, u32 hdrSize, u32* countOut, u32* strideOut) {
     bool ok = hdrSize >= LEVEL_HEADER_SLOTS + 0x118;
     u32 count = ok ? Host32(hdr + 0x1A8) : 0, stride = LEVEL_SLOT_MIN_SIZE;
@@ -3613,7 +3613,7 @@ static SirError PartListPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 // items at level start.
 
 // A zone slot's objects (slot +0xA8, count in the byte at +0xAC): pointers to objects whose type
-// word at +0x08 picks the class fn_8012FD0C sets up again when the zone starts (types 0 to 5, 8,
+// word at +0x08 picks the class Zone_TeardownObjects sets up again when the zone starts (types 0 to 5, 8,
 // 9 and 15 to 18). That is all that is typed of them so far.
 #define CAMERA_BASE_USED 0x64
 #define CAMERA_NODE_SIZE 0x14
@@ -3893,7 +3893,7 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
     if (e == SIR_OK && roots->slotCopySize != 0 && (roots->slotCopySize > imageSize || !PlanAdd(&plan, 0, roots->slotCopySize, REGION_RUNTIME)))
         e = SIR_ERR_LEVEL;
     // Its two entity tables (slot +0x120, +0x12C), when they lie in the image: a part zone's second table holds the
-    // part's entity (fn_8012FD0C runs fn_8012F8B8 over both when the zone starts).
+    // part's entity (Zone_TeardownObjects runs fn_8012F8B8 over both when the zone starts).
     for (u32 t = 0; e == SIR_OK && roots->slotCopySize != 0 && t < 2; t++) {
         u32 entries = Be32(image + kLevelSlotTables[t] + 4), o;
         if (entries == 0 || entries > imageSize / 4 || !LevelSpan(Be32(image + kLevelSlotTables[t]), (u64)entries * 4, imageSize, &o)) continue;

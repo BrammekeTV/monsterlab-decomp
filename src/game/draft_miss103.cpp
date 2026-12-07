@@ -38,14 +38,14 @@ s32 fn_801F57C4(void);
 void fn_801F57B8(void);
 void fn_801F57AC(void);
 void StickRead(s32 channel, f32* x, f32* y);   // 0x80147704
-f32 fn_80147800(s32 id);                      // 0x80147800: analogue value of input id
+f32 PadRegReadFloat(s32 id);                      // 0x80147800: analogue value of input id
 void* fn_801DA798(void* p);
 
 s32 fn_801223C0(u8* self, s32 unused, u8** info);   // 0x801223C0
 u8* fn_801ED684(u8* handle);
 f64 fn_8033F1F8(f64 x);   // 0x8033F1F8, takes the ratio in f1, returns an angle in f1
 f32 fn_8033F1FC(f32 y, f32 x);
-u32 fn_80143974(s32 seed, void* data, u32 len);
+u32 Crc32Update(s32 seed, void* data, u32 len);
 void fn_801F5B30(u8* buf);
 u8* fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);
 void fn_801F5E48(void* a, s32 b);
@@ -154,13 +154,13 @@ extern "C" {
 // 14-21 are stick half-axes (left/right/up/down for both sticks, giving the magnitude on that
 // side); 22 does nothing; 23-26 are full stick axes with a 0.005 dead zone; 27 and 28 are the
 // negated stick angle (atan2 of y and x).
-void fn_8001FCA8(u8* p) {
+void InputSource_Update(u8* p) {
     s32 channel = *(s32*)(p + 0x0);
     f32 x, y;
     switch (*(u32*)(p + 0x8)) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6:
     case 7: case 8: case 9: case 10: case 11: case 12: case 13:
-        *(f32*)(p + 0x4) = fn_80147800(channel) > 0.005f ? 1.0f : 0.0f;
+        *(f32*)(p + 0x4) = PadRegReadFloat(channel) > 0.005f ? 1.0f : 0.0f;
         break;
     case 14:
         StickRead(channel, &x, &y);
@@ -366,7 +366,7 @@ u8* fn_800E5684(u8* p) {
 // power is outside 1..4), spawns the effect (when non-zero) and calls fn_801223C0 on every
 // entity (not `self`) of every zone (plus zone 0) whose flags (+0x1C & 0x50, +0x20 & 2) allow
 // it and which is within the slot's radius (+0xC). Finally sets three camera values scaled by power.
-void fn_801225F4(u8* self, u8* pos, s32 effect, s8 power) {
+void PropBlast_Trigger(u8* self, u8* pos, s32 effect, s8 power) {
     u8* slot;
     if (power > 0 && power <= 4) slot = lbl_803E6C20 + (power - 1) * 0x1C;
     else slot = lbl_803E6C20;
@@ -497,7 +497,7 @@ void fn_801F401C(void) {
         }
         lbl_805FB990 = 0;
         *(u32*)(buf + 0x4) = 0;
-        *(u32*)(buf + 0x0) = fn_80143974(0, buf + 0x18, *(u32*)(buf + 0x10) - 0x18);
+        *(u32*)(buf + 0x0) = Crc32Update(0, buf + 0x18, *(u32*)(buf + 0x10) - 0x18);
         (*(MovieFnSend*)(*(u8**)lbl_805FB964 + 0x18))(lbl_805FB964, buf, *(s32*)(buf + 0x10));
     }
 

@@ -1,4 +1,4 @@
-// Missing functions batch 31: lightning-manager part selection (fn_8001E508), combat part set-up
+// Missing functions batch 31: lightning-manager part selection (LT_SelectPartIndex), combat part set-up
 // (CharacterBuildFighter), string table lookup (PartTextGetString), screen widget removal (fn_80198A8C), the engine
 // memory allocator (MemAlloc / MemFree), effect slot removal (fn_801ECDE8), the matchup screen
 // callbacks (LoadLevel, LoginPoller, LostOpponent, MPNameEntryUpdateCursor, MatchupPreInit,
@@ -16,7 +16,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 
 void  fn_8000B7A8(u8* p, s32 a, s32 b);                          // 0x8000B7A8
-void  fn_8001D4FC(u8* mgr);                                      // 0x8001D4FC (lightning manager refresh)
+void  LT_RefreshSlotHighlights(u8* mgr);                                      // 0x8001D4FC (lightning manager refresh)
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
 void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
@@ -113,7 +113,7 @@ extern "C" {
 // Lightning manager: selects part index arg0 in the part picker. Deselects the old entry's widget,
 // selects the new one, writes the "n/m" counter text and plays the select sound. Returns 1 if the
 // selection changed.
-s32 fn_8001E508(s32 arg0) {
+s32 LT_SelectPartIndex(s32 arg0) {
     u8* mgr = lbl_805FAF78;
     if (mgr == NULL || *(s32*)(mgr + 0xA80) == arg0) return 0;
     void* set = ScreenSetsCurrent(gScreenSets);
@@ -149,7 +149,7 @@ s32 fn_8001E508(s32 arg0) {
         }
         PlaySound(0x175183F7u, 0, 0, 0, 0, 0);
     }
-    fn_8001D4FC(lbl_805FAF78);
+    LT_RefreshSlotHighlights(lbl_805FAF78);
     return 1;
 }
 

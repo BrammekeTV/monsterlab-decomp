@@ -1,6 +1,6 @@
 #include "types.h"
 
-// World zone-slot state machine: per-slot step (fn_801353C0), zone unload (fn_801360BC) and
+// World zone-slot state machine: per-slot step (ZoneSlot_Step), zone unload (fn_801360BC) and
 // finishing a zone load (fn_8013786C).
 
 extern "C" {
@@ -85,7 +85,7 @@ extern "C" {
 // 0x801353C0
 // Steps one zone slot by its state (slot +0x4); transitions start/finish loading and unloading.
 // Marks the world dirty (world +0xBC bit 0) whenever something changed.
-void fn_801353C0(u8* self, s32 idx) {
+void ZoneSlot_Step(u8* self, s32 idx) {
     u8* slot = SlotAt(self, idx);
     if (slot == NULL) return;
     u32 type = *(u32*)(slot + 4);

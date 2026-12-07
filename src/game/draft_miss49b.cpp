@@ -61,7 +61,7 @@ s32 fn_801B9E7C(u8* a3);
 s32 fn_801BA4A0(u8* a3);
 void fn_801BDA0C(void* a0);
 void fn_801E839C(u8* p);
-void fn_800E6A84(s32);
+void TexturePopup_Close(s32);
 u8* fn_80160A28(u8* arg0);
 void fn_80162A70(u8* p);
 void fn_801BB478(u8* p, s32 a1);
@@ -231,7 +231,7 @@ void fn_80009748(void* arg0, u8 arg1) {
     fn_801BA4A0((u8*)lbl_805FB6D0);
     fn_801BDA0C(lbl_8047C790);
     fn_801E839C((u8*)arg0 + 0x40);
-    fn_800E6A84(1);
+    TexturePopup_Close(1);
     fn_80160A28(lbl_8040E260);
     fn_80162A70(lbl_8040E5F0);
     flags = *(u32*)(lbl_803C4298 + 0x3C);

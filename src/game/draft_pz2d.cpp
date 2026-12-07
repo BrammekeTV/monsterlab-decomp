@@ -14,7 +14,7 @@ s32   fn_801B82A8(u8* p, u8* a4);                                 // 0x801B82A8
 u8*   fn_801724D4(s32 flag);                                      // 0x801724D4
 u8*   fn_80174524(u8* src);                                       // 0x80174524
 void fn_80174AC4(u8* p);                                  // 0x80174AC4
-BOOL  fn_80147554(s32 button);                                    // 0x80147554
+BOOL  PadButtonPressedEdge(s32 button);                                    // 0x80147554
 s32   fn_801481FC(s32 chan);                                      // 0x801481FC
 void  fn_801FB624(void);                                          // 0x801FB624
 u32   fn_801FCA24(void);                                          // 0x801FCA24
@@ -131,8 +131,8 @@ void fn_801FB760(void) {
     s32 button = 0x108B;
     for (s32 chan = 0; chan < 4; chan++) {
         s32 type = fn_801481FC(chan);
-        if (type != 0 && fn_80147554(button) != 0) pressed = 1;
-        if (type == 8 && fn_80147554(button + 0x1E) != 0) pressed = 1;
+        if (type != 0 && PadButtonPressedEdge(button) != 0) pressed = 1;
+        if (type == 8 && PadButtonPressedEdge(button + 0x1E) != 0) pressed = 1;
         button += 0x1000;
     }
     if (pressed == 0) return;

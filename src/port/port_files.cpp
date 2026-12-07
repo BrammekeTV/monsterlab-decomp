@@ -299,7 +299,7 @@ static void ConvertSection(const char* name, const SirCatalogFile* file, const S
             if (e->type > 0 && zone0Read != zone0 && (place == dst || memcmp(zone0, zone0Read, zone0Size) == 0)) zone0Read = zone0;
             LevelZoneOther other = { zone0Read, zone0Size, (u32)(uintptr_t)zone0, &zone0Done };
             const LevelZoneOther* in0 = e->type > 0 ? &other : NULL;
-            // The header block's tables have been laid out by fn_80129CC8 by now (in the copy they
+            // The header block's tables have been laid out by World_LayoutZoneTables by now (in the copy they
             // are still as the file has them, which is the same layout).
             if (!levelHdr || !LevelZoneRootsCollect(levelHdr, levelHdrSize, place, e->size, base, in0, &roots))
                 PortStop(8, "%s zone %d: %s", name, e->type, SirErrorText(SIR_ERR_LEVEL));

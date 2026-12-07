@@ -59,10 +59,10 @@ s32   SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   //
 
 void* WorldFindLocator(void* world, u32 hash);                                // 0x8012AA50
 
-void  fn_80070FAC(u8* p, f32 v);                                              // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                              // 0x80070FAC
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                       // 0x800712BC
 
-u8*   fn_80073454(void);                                                      // 0x80073454
+u8*   Experiment_ApplyLevelCamera(void);                                                      // 0x80073454
 
 void* AstralRift_FindFollowCamera(u8* p);                                                     // 0x8009A47C
 void  AstralRift_UpdatePickupSpawn(u8* p, f32 dt);                                             // 0x8009AC44
@@ -125,7 +125,7 @@ void fn_8009A7C4(u8* arg0) {
 void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x8C) = *(f32*)(arg0 + 0x8C) - farg0;
     f32 pct = (*(VFnF32*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
-    fn_80070FAC(arg0, pct / lbl_805FDC6C);
+    FloatStoreClamped(arg0, pct / lbl_805FDC6C);
     if (pct <= lbl_805FDC50) {
         GameFlowSignal(0x117741C3, 0, 0);
         return;
@@ -212,7 +212,7 @@ s32 fn_800C2AB0(u8* arg0, u8* arg1) {
     if (count <= *(s32*)(arg0 + 0xD0)) return 0;
     if (*(u8*)(arg1 + 0x26D) == 0) return 0;
 
-    u8* base = fn_80073454();
+    u8* base = Experiment_ApplyLevelCamera();
     f32 v[3];
     fn_800C176C(v, arg1);
     s32 found1 = 0;

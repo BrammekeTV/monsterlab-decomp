@@ -10,7 +10,7 @@ s32 RaySceneTest(void* ray);                                                    
 
 s32 MysticBrew_IsSpawnPointClear(u8* p, f32* pos);                                                             // 0x800BC704
 
-void fn_800BE148(f32* out, f32* ref);                                                         // 0x800BE148
+void MysticBrew_RandomPowerUpOffset(f32* out, f32* ref);                                                         // 0x800BE148
 void MysticBrewPowerUp_Launch(u8* obj, f32* pos, f32 radius);                                              // 0x800BD984
 
 extern f32 lbl_80346EE0[];  // 0x80346EE0
@@ -55,7 +55,7 @@ void MysticBrew_SpawnPowerUp(u8* p) {
     pos[0] = lbl_805FE230;
     for (s32 tries = 0; tries < 10; tries++) {
         f32 tmp[3];
-        fn_800BE148(tmp, *(f32**)(*(u8**)(p + 0x238) + 4));
+        MysticBrew_RandomPowerUpOffset(tmp, *(f32**)(*(u8**)(p + 0x238) + 4));
         pos[0] = tmp[0];
         pos[1] = tmp[1];
         pos[2] = tmp[2];

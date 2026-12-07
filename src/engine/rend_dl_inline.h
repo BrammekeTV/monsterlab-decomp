@@ -18,7 +18,7 @@ void fn_8015E9D8(void* unused, s32 frame, s32 maxAhead);  // 0x8015E9D8: wait fo
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E7C8: queue "timer start"
 void fn_8014ED64(s32 field);                              // 0x8014ED64
 void fn_80142ED0(u8* base, s32 size);                     // 0x80142ED0
-s32  fn_8015BA30(void* dl);                               // 0x8015BA30: bytes written to a display list
+s32  DisplayList_BytesWritten(void* dl);                               // 0x8015BA30: bytes written to a display list
 void fn_8015B7D4(void);                                   // 0x8015B7D4
 
 extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
@@ -110,9 +110,9 @@ static inline void CloseDL(void) {
 }
 
 // Makes sure the open display list has `need` more bytes; moves on to the next one if not.
-// (Inlined in the original; fn_8014DE68 is the out-of-line form of the inner part.)
+// (Inlined in the original; Rend_NextDisplayList is the out-of-line form of the inner part.)
 static inline void EnsureDLRoom(s32 need) {
-    if (fn_8015BA30(CurDL()) + need > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(CurDL()) + need > lbl_805FB4C8) {
         if (lbl_805FB4C0 != 0) {
             CloseDL();
             if (lbl_805FB4E0 != 0) {
@@ -123,6 +123,6 @@ static inline void EnsureDLRoom(s32 need) {
             }
             OpenNextDL();
         }
-        fn_8015BA30(CurDL());
+        DisplayList_BytesWritten(CurDL());
     }
 }

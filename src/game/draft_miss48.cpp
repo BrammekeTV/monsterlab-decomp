@@ -120,7 +120,7 @@ extern f32 lbl_805FD5A0;                   // 0.0001f
 extern f32 lbl_805FD5A4;                   // -0.0001f
 extern f32 lbl_805FD5A8;                   // 1.0f
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
-void  fn_800E9E54(f32* out, u8* ent, u8* loc, u32 hash);    // 0x800E9E54
+void  Projectile_GetLaunchDirection(f32* out, u8* ent, u8* loc, u32 hash);    // 0x800E9E54
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 void* SpawnHelper(void* owner, s32 arg);                    // 0x8000C478
 u32   RandomU32(void);                                      // 0x80143460
@@ -609,7 +609,7 @@ void SpawnParticleOnSkeleton(void* a0, u32 a1) {
 
 // 0x800EA3F8
 // Spawns a projectile (object a2 via SpawnHelper) at a child locator of entity a0 (spec a1, as in
-// SpawnParticleAtChild), aimed by fn_800E9E54. For two special projectile hashes the velocity is
+// SpawnParticleAtChild), aimed by Projectile_GetLaunchDirection. For two special projectile hashes the velocity is
 // scaled by a lob speed computed from the target when the shooter has the matching flag.
 void SpawnProjectileAtChild(void* a0, u32 a1, u32 a2, u32 a3) {
     u8* e = (u8*)a0;
@@ -618,7 +618,7 @@ void SpawnProjectileAtChild(void* a0, u32 a1, u32 a2, u32 a3) {
     u8* proj = (u8*)SpawnHelper((void*)(uintptr_t)a2, 0);
     if (proj == NULL) return;
     f32 vel[4];
-    fn_800E9E54(vel, e, loc, a3);
+    Projectile_GetLaunchDirection(vel, e, loc, a3);
     if (a3 == 0xCEFC060Eu && (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x20)) {
         if (*(s32*)(e + 0xA08) & 8) {
             u8* d = *(u8**)(proj + 0x228);

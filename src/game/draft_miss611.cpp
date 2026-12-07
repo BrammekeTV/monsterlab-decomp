@@ -80,7 +80,7 @@ void TomatoSlapMob_Update(u8* arg0, f32 farg0) {
 // 0x80076928
 // Claims the next free entry of the 4-slot ring at +0 (slots are 8 bytes: busy byte at +0xC,
 // value pointer at +0x10). Falls back to the pointer at +0x8 and returns 0 when none is free.
-s32 fn_80076928(u8* arg0, u8* arg1) {
+s32 SpiritDrums_ClaimStrikeSlot(u8* arg0, u8* arg1) {
     s32 var_r31 = 1;
     u8* r8 = NULL;
     u32 r6 = *(u32*)(arg0 + 0x2C);

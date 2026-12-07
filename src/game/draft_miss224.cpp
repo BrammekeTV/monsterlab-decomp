@@ -19,7 +19,7 @@ void  ObjDbAddNode(void* db, u8* p);                             // 0x800D424C
 u8*   WorldFindZoneEntry(u8* a, u32 key);                              // 0x800D8724
 void  fn_801070B0(s32 a);                                       // 0x801070B0
 void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                       // 0x8012F8B8
-void  fn_8012FD0C(u8* self, u8* zones);                         // 0x8012FD0C
+void  Zone_TeardownObjects(u8* self, u8* zones);                         // 0x8012FD0C
 void  fn_8012FFA4(void);                                        // 0x8012FFA4
 void  fn_80140B30(void);                                        // 0x80140B30
 
@@ -223,7 +223,7 @@ void WorldUpdateZoneTransition(u8* self) {
 // 0x80124610
 // Component of b perpendicular to a, rescaled to |b|: normalize(a x (b x a)) * |b|. Returns b
 // unchanged when the perpendicular direction degenerates (a parallel to b).
-Vec3 fn_80124610(const f32* a, const f32* b) {
+Vec3 Vec3PerpendicularRescaled(const f32* a, const f32* b) {
     f32 ax = a[0], ay = a[1], az = a[2];
     f32 bx = b[0], by = b[1], bz = b[2];
     f32 cx = by * az - bz * ay;   // b x a
@@ -260,7 +260,7 @@ Vec3 fn_80124610(const f32* a, const f32* b) {
 // re-registers the world's two object lists with it.
 void WorldUnloadLevel(u8* self) {
     fn_8012FFA4();
-    fn_8012FD0C(self, *(u8**)(*(u8**)self + 0x1A4));
+    Zone_TeardownObjects(self, *(u8**)(*(u8**)self + 0x1A4));
     fn_801E7E28(*(void**)(*(u8**)self + 0x1C8));
     u8* obj = **(u8***)(*(u8**)self + 0x1B0);
     if (obj != NULL) {

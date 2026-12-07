@@ -27,7 +27,7 @@ extern "C" void SessionStopTimer(u8*);
 extern "C" void TriggerEndCamera(u8*, int);
 extern "C" void WorldSendEvent(void*, s32, int, int, int);
 extern "C" void fn_80013340(u8*);
-extern "C" void fn_8001D4FC(u8*);
+extern "C" void LT_RefreshSlotHighlights(u8*);
 
 extern "C" void UpperBodyAnims_ClearAll(u8*, u8*);
 extern "C" void fn_801C9D74(u8*);
@@ -457,7 +457,7 @@ void SendQuestSignal(u32 a3) {
 // 0x8001D4E8
 void LT_UpdateHighlight(void) {
     if (lbl_805FAF78 == 0) return;
-    fn_8001D4FC(lbl_805FAF78);
+    LT_RefreshSlotHighlights(lbl_805FAF78);
 }
 
 // 0x80049374

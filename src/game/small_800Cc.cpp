@@ -80,7 +80,7 @@ void Stitching_Tile_RemoveItem(u8* p, u8* item) {
 // 0x800C98A8
 // Ring-buffer count: with head at +0xB00 and tail at +0xB04 (size at +0xB08), returns the number of
 // entries from tail to head inclusive, or 0 if either index is negative.
-s32 fn_800C98A8(u8* p) {
+s32 Stitching_PathRing_Count(u8* p) {
     s32 a = *(s32*)(p + 0xb00);
     if (a < 0) return 0;
     s32 b = *(s32*)(p + 0xb04);

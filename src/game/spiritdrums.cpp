@@ -117,7 +117,7 @@ void  MemFreeSmall(void* p);                                                   /
 
 u8* MidiFile_Delete(u8* p, s32 del);                                              // 0x8021F3F0
 
-void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
+void FloatStoreClamped(u8* p, f32 v);                           // 0x80070FAC
 
 s32 SpiritDrumsMidi_IsFinished(u8* p);                                   // 0x80077A90
 
@@ -179,7 +179,7 @@ extern s32 lbl_80347BF8[];        // 0x80347BF8 (+0: keys[10], +0x78: sound B[10
 extern "C" {
 s32 fn_800771F8(u8* p);                     // 0x800771F8
 
-s32 fn_80076928(u8* a, u8* b);              // 0x80076928
+s32 SpiritDrums_ClaimStrikeSlot(u8* a, u8* b);              // 0x80076928
 
 extern f32 lbl_805FD664;   // 0x805FD664
 
@@ -318,7 +318,7 @@ void SpiritDrums_CollectZoneObjects(u8* p) {
 void SpiritDrums_UpdateGame(u8* arg0, f32 farg0) {
     SpiritDrumsMidi_Update(*(u8**)(arg0 + 0x6CC), farg0);
     SpiritDrums_PollPads(arg0);
-    fn_80070FAC(arg0, lbl_805FD660 * *(f32*)(arg0 + 0x6BC));
+    FloatStoreClamped(arg0, lbl_805FD660 * *(f32*)(arg0 + 0x6BC));
     if (SpiritDrumsMidi_IsFinished(*(u8**)(arg0 + 0x6CC)) != 0) {
         GameFlowSignal(-0x39F737BE, 0, 0);
     }
@@ -414,7 +414,7 @@ void SpiritDrums_PopScreen(void) {
 // 0x80076654
 // Adjusts the meter at +0x6BC by a lookup table and sends three events for slot arg1.
 void SpiritDrums_StrikeSlot(u8* arg0, s32 arg1) {
-    s32 r30 = fn_80076928(arg0 + arg1 * 0x38 + 0x5D8, arg0);
+    s32 r30 = SpiritDrums_ClaimStrikeSlot(arg0 + arg1 * 0x38 + 0x5D8, arg0);
     if (fn_800771F8(*(u8**)(arg0 + 0x6CC)) != 0) {
         r30 = 0;
     }

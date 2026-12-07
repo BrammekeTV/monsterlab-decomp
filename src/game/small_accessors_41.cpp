@@ -11,8 +11,8 @@ extern "C" s32  CharacterPlayLimbAnim(void*, char*, s32, s32);
 extern "C" void PathAdvanceWaypoint(u8**);
 
 extern "C" void MEMFreeToAllocator(u8*, void*);
-extern "C" void fn_8015E838(u8*, s32);
-extern "C" void fn_8015E8B4(u8*, s32);
+extern "C" void RendQueue_SetRetraceRate(u8*, s32);
+extern "C" void RendQueue_SetScreenOn(u8*, s32);
 
 extern s32 lbl_805FB448;
 extern s32 lbl_805FB4F0;
@@ -55,10 +55,10 @@ extern "C" s32 VideoGetHeight(RendVideo*) { return lbl_805FB554; }
 extern "C" void RendDefaultFree(u8* a3) { MEMFreeToAllocator(lbl_803F2880, a3); }
 
 // 0x8015124C
-extern "C" void RendSetFlagA(s32 a3) { fn_8015E838((u8*)&lbl_805FB594, a3); }
+extern "C" void RendSetFlagA(s32 a3) { RendQueue_SetRetraceRate((u8*)&lbl_805FB594, a3); }
 
 // 0x80151258
-extern "C" void SetRenderEnabled(s32 a3) { fn_8015E8B4((u8*)&lbl_805FB594, a3); }
+extern "C" void SetRenderEnabled(s32 a3) { RendQueue_SetScreenOn((u8*)&lbl_805FB594, a3); }
 
 // Engine cells.
 // 0x801D1830

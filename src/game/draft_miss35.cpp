@@ -48,7 +48,7 @@ void   Prop_SetHighlight(u8* obj, s32 state);                               // 0
 void   Prop_ClearHighlight(u8* obj);                                          // 0x8006C6AC
 void   fn_8006CB54(u8* out, u8* obj);                                 // 0x8006CB54 (writes a vec3)
 void   fn_800DB370(void* cam, f32* a, f32* b, f32* c);                // 0x800DB370
-s32    fn_801088F0(u8* p, s32 a, s32* out);                           // 0x801088F0
+s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                           // 0x801088F0
 u32    fn_80114E14(void);                                             // 0x80114E14
 
 void   fn_801458B0(f32* quat, f32* a, f32* b);                        // 0x801458B0 (look-at quaternion)
@@ -189,7 +189,7 @@ extern "C" {
 // Refreshes the highlight state of the five part slots of the selection screen: a slot whose
 // current part is not allowed at the monster's rank is shown as state 7 (6 when not selected),
 // the selected slot gets state 5, others none. Then moves each slot's marker to its object.
-void fn_8001D4FC(u8* mgr) {
+void LT_RefreshSlotHighlights(u8* mgr) {
     u8* p;
     s32 i;
     s32 want;
@@ -305,13 +305,13 @@ s32 fn_801D4790(u8* p) {
     if (other != 0 && lbl_805FB211 == 0) {
         return 1;
     }
-    if (fn_801088F0(p, -1, &slot) != 0) {
+    if (ZoneMemory_ContainsAddress(p, -1, &slot) != 0) {
         if (lbl_805FB211 != 0) {
-            if (lbl_805F95F8 >= 0 && fn_801088F0(p, lbl_805F95F8, NULL) != 0) {
+            if (lbl_805F95F8 >= 0 && ZoneMemory_ContainsAddress(p, lbl_805F95F8, NULL) != 0) {
                 lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
                 return 1;
             }
-            fn_801088F0(p, 0, NULL);
+            ZoneMemory_ContainsAddress(p, 0, NULL);
             lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
             return 1;
         }

@@ -64,7 +64,7 @@ void  QuatGetForward(Vec3* out, const Quat* q);               // 0x801454CC
 
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 
-s32   fn_801449A4(f32* mat, f32* out);                        // 0x801449A4 (3x3 matrix to euler angles)
+s32   Mtx3ToAngles(f32* mat, f32* out);                        // 0x801449A4 (3x3 matrix to euler angles)
 }
 
 typedef f32* (*VFnMat)(void*);
@@ -648,7 +648,7 @@ s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out) {
     mat[6] = *(f32*)(cam + 0xC);
     mat[7] = *(f32*)(cam + 0x10);
     mat[8] = *(f32*)(cam + 0x14);
-    fn_801449A4(mat, (f32*)(e + 0x17C));
+    Mtx3ToAngles(mat, (f32*)(e + 0x17C));
     out[0] = *(f32*)(e + 0x17C);
     out[1] = *(f32*)(e + 0x180);
     out[2] = *(f32*)(e + 0x184);

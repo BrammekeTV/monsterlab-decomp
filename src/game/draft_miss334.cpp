@@ -1,4 +1,4 @@
-// Decompiled from drafts: WorldPostUpdate, WorldZoneDistanceBudget, fn_80131A1C, fn_8014762C, fn_8012636C, fn_8012CD90.
+// Decompiled from drafts: WorldPostUpdate, WorldZoneDistanceBudget, fn_80131A1C, PadButtonReleasedEdge, fn_8012636C, fn_8012CD90.
 // fn_8012636C / fn_8012CD90 access 4-byte pointer slots in game data: written with `*(u8**)` at the
 // original offsets (the PC build is Win32 for now, so the slots keep their 4-byte size).
 #include "types.h"
@@ -11,7 +11,7 @@ void*    IdPoolNext(void* pool);                                 // 0x801E6EB0
 
 Locator* WorldFindLocator(void* world, u32 hash);                // 0x8012AA50
 
-s32      fn_801478C8(u8* table, s32 idx);                        // 0x801478C8
+s32      PadRegRead(u8* table, s32 idx);                        // 0x801478C8
 
 void     fn_80137684(u8* world, s32 slot);                       // 0x80137684
 
@@ -36,7 +36,7 @@ void fn_80131A1C(u8* world, s32 slot) {
 // Register-table query: the top three bits of the entry select the form (1: bit 0; 2: the entry
 // shifted left 3 read as a float is greater than 0.0; else false).
 static BOOL RegisterHeld(u8* table, s32 button) {
-    u32 v = (u32)fn_801478C8(table, button);
+    u32 v = (u32)PadRegRead(table, button);
     u32 kind = v >> 29;
     if (kind == 1) return (BOOL)(v & 1);
     if (kind == 2) {
@@ -49,7 +49,7 @@ static BOOL RegisterHeld(u8* table, s32 button) {
 
 // 0x8014762C
 // Button released: held in the spare (previous) register table and not held in the current one.
-s32 fn_8014762C(s32 button) {
+s32 PadButtonReleasedEdge(s32 button) {
     if (RegisterHeld(lbl_805FB494, button) == 0) return 0;
     return RegisterHeld(lbl_805FB490, button) == 0;
 }

@@ -85,7 +85,7 @@ extern u8*          lbl_805FBBE0;             // save block pointer
 extern "C" {
 
 extern "C" {
-s32 fn_80109600(void* slot);  // 0x80109600
+s32 TextureLoadQueue_Poll(void* slot);  // 0x80109600
 }
 
 // 0x801455E0
@@ -206,7 +206,7 @@ u8* fn_800C7C98(u8* self, f32* pos) {
 // (lbl_803473A0[RaySceneTest()]), adds the matching bonus from lbl_803473C0 (scaled by
 // lbl_803473B0 when the distance is almost zero) to the float at +0xC, calls fn_800C719C on
 // the entry and returns 1; otherwise 0.
-u32 fn_800C8334(u8* self, u8* target, f32* pos) {
+u32 Stitching_Objects_ScoreStapleDistance(u8* self, u8* target, f32* pos) {
     if (target == NULL) return 0;
     f32 p[3];
     p[0] = pos[0];
@@ -299,8 +299,8 @@ s32 SphereGraph_TestSegments(u8* self, void* arg1, f32* best, f32 dt) {
 // Per-frame update of the on-screen texture/photo widget 0x353388F2: pops it when nothing is
 // queued (count at lbl_805FBBE0+0x8E8 <= 0 and +0x11 clear, releasing the held texture), else
 // pushes it, advances the timer at +0x14, plays the 0x9C543022 transition animation or calls
-// fn_800E6CD0 once the timer passes 1.0 and swaps in a freshly loaded texture from fn_80109600.
-void fn_800E6468(u8* self, f32 dt) {
+// fn_800E6CD0 once the timer passes 1.0 and swaps in a freshly loaded texture from TextureLoadQueue_Poll.
+void TexturePopup_Update(u8* self, f32 dt) {
     fn_800E6684(self);
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
@@ -338,7 +338,7 @@ void fn_800E6468(u8* self, f32 dt) {
             }
             if (*(u8**)(self + 4) != NULL && fn_80109A0C(*(s32*)(self + 4)) == 0 && *(u8*)(self + 0x11) != 0) {
                 *(f32*)(self + 0x14) = 0.0f;
-                if (fn_80109600(self + 4) != 0) {
+                if (TextureLoadQueue_Poll(self + 4) != 0) {
                     u8* tex = *(u8**)(self + 4);
                     *(u8**)self = tex;
                     *(u8**)(self + 4) = NULL;
@@ -518,7 +518,7 @@ void fn_8010C354(f32* out, u8* self, f32 t) {
 // scale at +8, sets the placement flags and zone id, and runs SpawnEntity. Returns the entity
 // or NULL when no template/slot/registration is available. `flag` sets state bit 0x04000000
 // before registering.
-void* fn_8010C90C(u32 key, f32* pos, s32 flag) {
+void* SpawnPooledEntityFromTemplate(u32 key, f32* pos, s32 flag) {
     ScopedLock lock;
     ScopedLockCtor(&lock);
     f32 px = pos[0];
@@ -640,7 +640,7 @@ void BadgesBook_StepType(u8* self, s32 delta) {
 // plus the language suffix chosen by `lang` (English / French / German / Italian / Spanish (US or
 // EU by flag) / Dutch / jp; 6 and 7 add nothing); the logo hashes append "legal_sony",
 // "logo_backbone", "logo_eidos", "legal" or "middleware_legal".
-char* fn_800FA608(u32 hash, u32 lang, s32 flag) {
+char* SplashScreen_BuildAssetName(u32 hash, u32 lang, s32 flag) {
     memset(lbl_803C7130, 0, 0xFF);
     if (hash == 0x4771D601u || hash == 0xDE7887BBu) {
         strcat(lbl_803C7130, hash == 0x4771D601u ? "strapA_640x480_" : "strapB_640x480_");

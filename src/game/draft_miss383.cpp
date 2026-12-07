@@ -8,7 +8,7 @@
 extern "C" {
 void fn_8014E3EC(s32 n);                                       // 0x8014E3EC
 void  fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
-u8*  fn_80156AC0(s32 a);                                       // 0x80156AC0
+u8*  Rend_BuildScreenGrid(s32 a);                                       // 0x80156AC0
 void fn_80156CD8(void);                                        // 0x80156CD8 (empty)
 
 // Per-slot state handlers called by the dispatcher (all tail calls with the arguments shifted
@@ -78,7 +78,7 @@ void fn_8016120C(u8* mgr, s32 type, u8* slot, u8* state, f32* dt, u32 b) {
 // itself) are summed into the back buffer (>>2 minus old value), then the buffers swap and
 // everything is damped by 0.75. Sets the "settled" flag at +0x40BC when all heights are zero
 // and decreases the timer at +0x40C0 by one fixed step.
-void fn_80161464(u8* arg0) {
+void WaterFx_StepHeightField(u8* arg0) {
     s32 i, j, k;
     s32 acc = 0;
     s32 cur;
@@ -143,12 +143,12 @@ void fn_80161464(u8* arg0) {
 
 // 0x80161810
 // Raises the wave mesh vertices (0x12 rows of 0x20 points, xyz+scale from the temp buffer
-// returned by fn_80156AC0) by sqrt(height * 0.015) for every cell with positive height.
-void fn_80161810(u8* arg0) {
+// returned by Rend_BuildScreenGrid) by sqrt(height * 0.015) for every cell with positive height.
+void WaterFx_RaiseMesh(u8* arg0) {
     f32* v;
     s32 i, j;
 
-    v = (f32*)fn_80156AC0(*(s32*)(arg0 + 0x3604) == 0);
+    v = (f32*)Rend_BuildScreenGrid(*(s32*)(arg0 + 0x3604) == 0);
     *(s32*)(arg0 + 0x3604) = 1;
     for (i = 0; i < 0x12; i++) {
         for (j = 0; j < 0x20; j++) {
@@ -187,9 +187,9 @@ static inline void WaveColors(u8* v) {
 
 // 0x80161BAC
 // Draws the four edge strips of the wave mesh border into the temp buffer (each a list of 0x20
-// or 0x12 vertex pairs from the xyz+w points of fn_80156AC0), submitting each with
+// or 0x12 vertex pairs from the xyz+w points of Rend_BuildScreenGrid), submitting each with
 // fn_80152620(0x98, n, buf), then closes the GX state bracket (0x61 register writes).
-void fn_80161BAC(u8* arg0) {
+void WaterFx_DrawBorder(u8* arg0) {
     u8* pts;
     u8* out;
     u8* src;
@@ -201,7 +201,7 @@ void fn_80161BAC(u8* arg0) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0x41000000;
 
-    pts = fn_80156AC0(0);
+    pts = Rend_BuildScreenGrid(0);
 
     // Strip 1: 0x20 points from the start.
     if (lbl_805FB4CC < 0x400) {

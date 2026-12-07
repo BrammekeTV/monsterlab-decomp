@@ -34,9 +34,9 @@ u8*    GameEntity_Delete(u8* p, s32 del);                                       
 void   fn_80126808(void);                                                 // 0x80126808
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 void   Save_8015EA40(void* p);                                              // 0x8015EA40
-void   fn_8016A3F8(u8* p);                                                // 0x8016A3F8
-void   fn_8016A43C(u8* p);                                                // 0x8016A43C
-void   fn_8016A788(u8* p);                                                // 0x8016A788
+void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
+void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
+void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
 u8*    Spawn_801842C8(u8* a);                                                // 0x801842C8
 void   Spawn_80184590(u8* a, u8* b);                                         // 0x80184590
 void   fn_8018BEA4(u8* p, f32 t);                                         // 0x8018BEA4

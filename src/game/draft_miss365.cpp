@@ -10,8 +10,8 @@ extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes ea
 
 extern "C" {
 
-void  fn_8014DE68(void);                                           // 0x8014DE68
-s32   fn_8015BA30(void* p);                                        // 0x8015BA30
+void  Rend_NextDisplayList(void);                                           // 0x8014DE68
+s32   DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 u8*   fn_80183FA0(u8* a);                                          // 0x80183FA0
 void  fn_80185C98(f32* out, u8* src, s32 n, s32 idx);              // 0x80185C98
 void  fn_80185F1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80185F1C
@@ -165,8 +165,8 @@ void fn_80184AB0(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 void fn_801873C0(u8* arg0, s32 arg1, s32 arg2) {
     f32 m[21];
 
-    if (lbl_805FB4C0 != 0 && (fn_8015BA30(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
-        fn_8014DE68();
+    if (lbl_805FB4C0 != 0 && (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
+        Rend_NextDisplayList();
     }
     s32 flags = *(s32*)(arg0 + 0xC) & 0x60;
     if (arg1 != 0) {

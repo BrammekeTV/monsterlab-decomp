@@ -21,7 +21,7 @@ static inline f32 RegBitsToF32(u32 v) {
 
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
-s32   fn_801478C8(u8* table, s32 idx);                           // 0x801478C8
+s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 void  fn_80147990(s32 a, s32 b);                                 // 0x80147990
 void  fn_80148228(void);                                         // 0x80148228
 void  fn_80148314(s32 n, u8* buf);                               // 0x80148314
@@ -126,8 +126,8 @@ s32 DvdStream_Read(u8* p, u8* dst, s32 count) {
 
 // 0x80147800
 // Decodes a register-table entry as a float: the top 3 bits pick the encoding.
-f32 fn_80147800(s32 arg0) {
-    u32 v = (u32)fn_801478C8(lbl_805FB490, arg0);
+f32 PadRegReadFloat(s32 arg0) {
+    u32 v = (u32)PadRegRead(lbl_805FB490, arg0);
 
     switch (v >> 29) {
     case 1:
@@ -144,7 +144,7 @@ f32 fn_80147800(s32 arg0) {
 
 // 0x8014826C
 // Sets up pad state: clears the pad block, hooks connect callbacks, inits register tables.
-void fn_8014826C(void) {
+void PadInit(void) {
     s32 i;
 
     fn_8027FF24();

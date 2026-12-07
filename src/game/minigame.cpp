@@ -4446,7 +4446,7 @@ u8* ThrowRecognizer_Delete(u8* p, s32 del);
 
 void  AimMinigame_Update(u8* g);                                 // 0x8007FE30
 
-void  fn_80070FAC(u8* p, f32 v);                                 // 0x80070FAC
+void  FloatStoreClamped(u8* p, f32 v);                                 // 0x80070FAC
 
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
 
@@ -4727,7 +4727,7 @@ void BrainToss_UpdateGame(u8* arg0, f32 dt) {
     else clamped = v;
     *(f32*)(arg0 + 0x328) = clamped;
     f32 score = (*(ScoreFn*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
-    fn_80070FAC(arg0, score / 100.0f);
+    FloatStoreClamped(arg0, score / 100.0f);
     if (score <= lbl_803465A0[RaySceneTest(NULL)]) {
         GameFlowSignal(0x117741C3, 0, 0);
         return;

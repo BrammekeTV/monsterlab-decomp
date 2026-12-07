@@ -47,7 +47,7 @@ static char sError[160];               // first malformed command
 
 // ------------------------------------------------------------------ the pipe
 // The processor interface's FIFO write pointer (0xCC003014). The game reads the register itself
-// to learn how many bytes the display list it is recording holds (fn_8015BA30: register minus the
+// to learn how many bytes the display list it is recording holds (DisplayList_BytesWritten: register minus the
 // list's base), and moves on to the next list when this one is nearly full.
 #define PI_FIFO_WRITE_PTR (*(volatile u32*)(uintptr_t)(PORT_HW_BASE + 0x3014))
 static inline void Put(u8 b) {
