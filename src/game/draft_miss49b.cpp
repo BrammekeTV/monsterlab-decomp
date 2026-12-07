@@ -236,7 +236,7 @@ void fn_80009748(void* arg0, u8 arg1) {
     fn_80162A70(lbl_8040E5F0);
     flags = *(u32*)(lbl_803C4298 + 0x3C);
     if ((flags >> 8) & 1) {
-        TriggerDoAction(gWorldState + 0xA0, NULL, NULL);
+        TriggerDoAction(*(u8**)gWorldState + 0xA0, NULL, NULL);
         *(u32*)(lbl_803C4298 + 0x3C) = *(u32*)(lbl_803C4298 + 0x3C) & 0xFFFFFEFFu;
     }
 }
