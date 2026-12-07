@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "15:08",
+   "text": "Two fixes to our own decompiled code: a prop taking damage no longer reads the world before it exists, and the event popup gets its missing argument. Also 87 more routines of the Home button menu now have proper names."
+  },
+  {
+   "date": "2026-12-07",
    "time": "15:00",
    "text": "107 routines of the Home button menu's screen layout now have proper names."
   },
