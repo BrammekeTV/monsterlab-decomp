@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "17:48",
+   "text": "Fixed in our PC port: renaming the video mode tables had cut them off from their data, so the PC build picked the wrong video mode (it broke the walk into the Mechanical Lab in the playthrough). The tables are now found by address, and the build stops if any data entry points nowhere."
+  },
+  {
+   "date": "2026-12-07",
    "time": "17:30",
    "text": "98 more routines have proper names: audio volume and voices, graphics state, movie playback and world zone loading."
   },
