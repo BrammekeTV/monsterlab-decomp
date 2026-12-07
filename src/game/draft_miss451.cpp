@@ -17,8 +17,8 @@ extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
 void  fn_800BF180(u8* a3);                                 // 0x800BF180
-f32   fn_800C54A0(u8* p);                                  // 0x800C54A0
-u8*   fn_800C2FF0(u8* p);                                  // 0x800C2FF0
+f32   DistanceTrackRing_GetRemainingInPiece(u8* p);                                  // 0x800C54A0
+u8*   TrackRing_GetCurrentPiece(u8* p);                                  // 0x800C2FF0
 u8*   fn_8018A41C(u8* p, s32 a);                           // 0x8018A41C
 
 extern u8* lbl_803C4000[16];            // 0x803C4000 (pointer table)
@@ -90,10 +90,10 @@ void fn_80054B38(u8* arg0, s32 arg1) {
 
 // 0x8009C1E8
 // Calls virtual slot +0xD8 of the object found from arg1, passing arg0, that object and the
-// float returned by fn_800C54A0(arg1).
+// float returned by DistanceTrackRing_GetRemainingInPiece(arg1).
 void fn_8009C1E8(u8* arg0, u8* arg1) {
-    f32 v = fn_800C54A0(arg1);
-    u8* obj = fn_800C2FF0(arg1);
+    f32 v = DistanceTrackRing_GetRemainingInPiece(arg1);
+    u8* obj = TrackRing_GetCurrentPiece(arg1);
     void (*slot)(u8*, u8*, f32) = (void (*)(u8*, u8*, f32)) * (void**)(*(u8**)obj + 0xD8);
     slot(arg0, obj, v);
 }

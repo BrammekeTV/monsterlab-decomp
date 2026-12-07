@@ -21,7 +21,7 @@ void MysticBrewProjectile_UpdateMove(u8* item, u8* ctx, u8* flag, f32 dt);      
 s32 MysticBrewProjectile_IsOutOfRange(u8* item, const f32* vec);                   // 0x800BF044
 void fn_800BF158(u8* item);                                  // 0x800BF158
 void fn_800BFF64(u8* p, f32 dt);                                      // 0x800BFF64
-u8* fn_800C253C(u8** obj, s32 kind);                         // 0x800C253C
+u8* TrackPieceGroups_PickFree(u8** obj, s32 kind);                         // 0x800C253C
 void fn_800C6F18(u8* item);                                   // 0x800C6F18
 void fn_800C72C4(u8* item, u8* other);                       // 0x800C72C4
 void fn_800C8984(u8* p);                                     // 0x800C8984
@@ -198,28 +198,28 @@ u8* fn_800CD7D8(u8* arg0, u8* arg1, s32 arg2) {
     u32 r;
     if (state == 3) {
         if ((RandomU32() & 0xF) < 0xEU) {
-            return fn_800C253C((u8**)arg0, 1);
+            return TrackPieceGroups_PickFree((u8**)arg0, 1);
         }
         *(s32*)(arg0 + 0x20) = 2;
-        return fn_800C253C((u8**)arg0, 2);
+        return TrackPieceGroups_PickFree((u8**)arg0, 2);
     }
     if (state == 2) {
         if ((RandomU32() & 0xF) < 0xEU) {
-            return fn_800C253C((u8**)arg0, 1);
+            return TrackPieceGroups_PickFree((u8**)arg0, 1);
         }
         *(s32*)(arg0 + 0x20) = 3;
-        return fn_800C253C((u8**)arg0, 3);
+        return TrackPieceGroups_PickFree((u8**)arg0, 3);
     }
     r = RandomU32() % 18U;
     if (r < 0xEU) {
-        return fn_800C253C((u8**)arg0, 1);
+        return TrackPieceGroups_PickFree((u8**)arg0, 1);
     }
     if (r < 0x10U) {
         *(s32*)(arg0 + 0x20) = 2;
-        return fn_800C253C((u8**)arg0, 2);
+        return TrackPieceGroups_PickFree((u8**)arg0, 2);
     }
     *(s32*)(arg0 + 0x20) = 3;
-    return fn_800C253C((u8**)arg0, 3);
+    return TrackPieceGroups_PickFree((u8**)arg0, 3);
 }
 
 // 0x800DD3D4

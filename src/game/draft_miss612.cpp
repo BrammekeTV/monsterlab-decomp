@@ -52,7 +52,7 @@ typedef void (*VFnVoidF)(u8*, f32);
 
 extern "C" {
 
-f32   fn_800C3E84(u8* arg0);                                                  // 0x800C3E84
+f32   TrackRing_GetTotalLength(u8* arg0);                                                  // 0x800C3E84
 void* CharacterFind(s32 id);                                                // 0x800E876C
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                // 0x80209E70
@@ -142,7 +142,7 @@ void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
     if (lbl_803462C8 > lbl_805FDC50) {
         cond = *(f32*)(arg0 + 0x8C) <= lbl_805FDC50;
     } else {
-        f32 pos = fn_800C3E84(arg0 + 0x9C);
+        f32 pos = TrackRing_GetTotalLength(arg0 + 0x9C);
         f32 d = (*(VFnF32*)(*(u8**)(arg0 + 0x170) + 0x20))(arg0 + 0x9C) - pos;
         cond = d > lbl_805FDC70 && d < lbl_805FDC74;
     }
@@ -244,7 +244,7 @@ s32 fn_800C2AB0(u8* arg0, u8* arg1) {
 // 0x800C3E84
 // Walks the ring of objects at +0x78 (start +0x70, count +0x74, cursor +0x7C, window +0x6C),
 // summing the value each one returns from its slot 0xD0.
-f32 fn_800C3E84(u8* arg0) {
+f32 TrackRing_GetTotalLength(u8* arg0) {
     f32 sum = lbl_805FE390;
     s32 s = *(s32*)(arg0 + 0x6C);
     s32 st = *(s32*)(arg0 + 0x70);
@@ -293,7 +293,7 @@ f32 fn_800C3E84(u8* arg0) {
 // 0x800C509C
 // Slerps the pose quaternions at the +0x264 and +0x268 indices (scaled by farg0 / the object's
 // duration), then multiplies arg0 by the conjugate of an axis-angle rotation about +Y.
-void fn_800C509C(f32* arg0, u8* arg1, f32 farg0) {
+void LineTrackPiece_GetRotation(f32* arg0, u8* arg1, f32 farg0) {
     f32 scale = farg0 / (*(VFnF32*)(*(u8**)arg1 + 0xD0))(arg1);
     f32 q1[4] = { lbl_805FE3B0, lbl_805FE3B0, lbl_805FE3B0, lbl_805FE3B4 };
     f32 q2[4];

@@ -3684,7 +3684,7 @@ static SirError SlotEffectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
 
 // A zone slot's particle systems (slot +0xA0, count in the byte at +0xA4), 0x4C bytes each: chains of points held
 // together by links, which the game steps every frame (fn_800098F4 -> fn_8010A76C -> fn_801D0C04, fn_801D0DDC)
-// and finds by name (Welding_FindZoneObjects: the Weld-O-Tron's "tile_start_cm", "tile%d%d_%s_cm"; fn_800C4118, fn_8006FC04).
+// and finds by name (Welding_FindZoneObjects: the Weld-O-Tron's "tile_start_cm", "tile%d%d_%s_cm"; PathTrackPiece_Init, fn_8006FC04).
 //   +0x00 the points and +0x04 how many: 0x28 bytes each, nine floats (position before, position now, push) and at
 //         +0x24 the "held in place" byte with three more bytes, left as they are
 //   +0x08 the links and +0x0C how many: 0x24 bytes, nine words (two point numbers, the kind, then floats)

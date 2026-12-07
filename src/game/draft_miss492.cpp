@@ -12,7 +12,7 @@ void fn_80121494(u8* p, u8* v, f32 f);                    // 0x80121494 (3 args 
 
 void Challenge_PlayChatter2(void);                                   // 0x80023160
 
-f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
+f32 TrackRing_GetTotalLength(u8* a);                                    // 0x800C3E84
 
 void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
 
@@ -87,7 +87,7 @@ void fn_800C53B0(u8* arg0, f32 farg0) {
     f32 t;
     f32 r;
 
-    m = fn_800C3E84(arg0);
+    m = TrackRing_GetTotalLength(arg0);
     c = lbl_805FE3E0;
     t = *(f32*)(arg0 + 0xD8) + farg0;
     if (m > c) {

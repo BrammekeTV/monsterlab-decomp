@@ -21,7 +21,7 @@ typedef void (*VFnVec1)(u8* self, f32* a);            // virtual slot taking one
 typedef void (*VFnInt)(u8* self, s32 v);              // virtual slot with one int argument
 
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-extern "C++" u8* fn_800C42B8(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
+extern "C++" u8* PathTrackRing_Construct(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
 
 extern "C" {
 // Callees
@@ -29,8 +29,8 @@ s32 ScrubChallenge_RemoveImageEntry(u8* p, s32 a, s32 b);                       
 
 u8* Entity_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
-void fn_800C20FC(u8* p);                                         // 0x800C20FC
-void fn_800C2180(u8* p, u8* tbl, s32 n);                         // 0x800C2180
+void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
+void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
 void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
 u8* fn_800A3128(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
 u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC

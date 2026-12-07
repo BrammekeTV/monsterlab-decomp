@@ -13,14 +13,14 @@ typedef void (*VFnSelfFloat)(u8* self, f32 v);        // virtual slot with one f
 typedef void (*VFnGetVec)(f32* out, u8* self);        // virtual slot writing a vec3
 
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-extern "C++" u8* fn_800C42B8(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
+extern "C++" u8* PathTrackRing_Construct(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
 
 extern "C" {
 
 u8* fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
-void fn_800C20FC(u8* p);                                         // 0x800C20FC
-void fn_800C2180(u8* p, u8* tbl, s32 n);                         // 0x800C2180
+void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
+void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
 void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
 u8* fn_800A3128(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
 u8* fn_800A29BC(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
@@ -278,11 +278,11 @@ u8* fn_8009F8E8(u8* p) {
     ExperimentBase_Construct(p, 2);
     u8* sub = p + 0x8C;
     *(void**)(p + 4) = lbl_8035CF88;
-    fn_800C42B8(sub);
+    PathTrackRing_Construct(sub);
     *(void**)(sub + 0xD4) = lbl_8035D020;
     *(s32*)(sub + 0xD0) = 1;
     u8* list = p + 0xC74;
-    fn_800C20FC(list);
+    TrackPieceGroups_Construct(list);
     *(void**)(list + 0xC) = lbl_8035D080;
     *(s32*)(list + 0x10) = 0;
     *(s32*)(list + 0x14) = 0;
@@ -362,7 +362,7 @@ u8* fn_8009F8E8(u8* p) {
     SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x2397C385u);
     CastleSaw_RegisterPaths(p);
     *(s32*)(p + 0xC84) = 1;
-    fn_800C2180(p + 0xC74, lbl_803C6C08, 3);
+    TrackPieceGroups_Build(p + 0xC74, lbl_803C6C08, 3);
     (*(VFnSelfArg*)(*(u8**)(p + 0x160) + 0xC))(p + 0x8C, p + 0xC74);
     (*(VFnSelfFloat*)(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, 0.0f);
     ClipRingPoint(vec, p + 0x8C);

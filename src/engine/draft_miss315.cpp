@@ -34,7 +34,7 @@ u8*   fn_800554D4(u8* mtx);                                     // 0x800554D4
 void  fn_800557B4(u8* out);                                     // 0x800557B4
 void  fn_8007FD98(u8* mtx, u8* node);                           // 0x8007FD98
 void  fn_800C09C0(Vec3* out);                                   // 0x800C09C0
-void  fn_800C11A4(Vec3* out, const Vec3* a, const Vec3* b);     // 0x800C11A4 (cross product)
+void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);     // 0x800C11A4 (cross product)
 void  fn_8010AB3C(void);                                        // 0x8010AB3C
 void  fn_8010AB70(void);                                        // 0x8010AB70
 void  fn_80149094(Vec3* out);                                   // 0x80149094
@@ -226,11 +226,11 @@ void fn_801D82AC(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f3
 
     Vec3NormalizeTo(&tmp, &spA4);
     Vec3Copy(&spA4, &tmp);
-    fn_800C11A4(&tmp, &spA4, &spB0);
+    Vec3Cross(&tmp, &spA4, &spB0);
     Vec3Copy(&spBC, &tmp);
     Vec3NormalizeTo(&tmp, &spBC);
     Vec3Copy(&spBC, &tmp);
-    fn_800C11A4(&tmp, &spBC, &spA4);
+    Vec3Cross(&tmp, &spBC, &spA4);
     Vec3Copy(&spB0, &tmp);
     Vec3NormalizeTo(&tmp, &spB0);
     Vec3Copy(&spB0, &tmp);

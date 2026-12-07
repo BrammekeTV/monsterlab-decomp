@@ -40,7 +40,7 @@ extern "C" u8* fn_801F5408(void) { return lbl_804FB5F8; }
 extern "C" void fn_800445E4(u8* a3) { *(void**)a3 = lbl_803589B8; }
 
 // 0x800C20FC
-extern "C" void fn_800C20FC(u8* a3) { *(void**)(a3 + 0xC) = lbl_8035ED08; }
+extern "C" void TrackPieceGroups_Construct(u8* a3) { *(void**)(a3 + 0xC) = lbl_8035ED08; }
 
 // 0x8010FD14
 extern "C" void fn_8010FD14(u8* a3) {

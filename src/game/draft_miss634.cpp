@@ -120,7 +120,7 @@ extern "C" {
 // the base point at +0x2A0, weighted by dt over the clip length (optionally eased by the sine
 // warp at +0x2B0), rotates the result by the quaternion at (+0x4)+0xC and adds that
 // transform's translation. Result vec3 goes to arg0.
-void fn_800C4C84(u8* arg0, u8* arg1, f32 dt) {
+void LineTrackPiece_GetPosition(u8* arg0, u8* arg1, f32 dt) {
     f32 w1 = dt / (*(FnF0*)(*(u8**)arg1 + 0xD0))(arg1);
     f32 warp = *(f32*)(arg1 + 0x2B0);
     f32 w0 = lbl_805FE3B4 - w1;
@@ -186,7 +186,7 @@ void fn_800C4C84(u8* arg0, u8* arg1, f32 dt) {
 // Time left inside the clip that contains time t (from the virtual at (+0xD4)+0x20): walks the
 // clip ring subtracting each clip's length (slot +0xD0) until t fits; returns the remainder (or
 // the clip length when the remainder is within epsilon of zero).
-f32 fn_800C54A0(u8* arg0) {
+f32 DistanceTrackRing_GetRemainingInPiece(u8* arg0) {
     f32 t = (*(FnF0*)(*(u8**)(arg0 + 0xD4) + 0x20))(arg0);
     u8* cur = RingFirst(arg0);
     while (t > (*(FnF0*)(*(u8**)cur + 0xD0))(cur)) {
@@ -200,9 +200,9 @@ f32 fn_800C54A0(u8* arg0) {
 }
 
 // 0x800C597C
-// Same walk as fn_800C54A0 over the ring of arg1 with the time dt given: once dt fits inside a
+// Same walk as DistanceTrackRing_GetRemainingInPiece over the ring of arg1 with the time dt given: once dt fits inside a
 // clip, samples that clip (virtual +0xD8) at the remaining time into arg0.
-void fn_800C597C(u8* arg0, u8* arg1, f32 dt) {
+void DistanceTrackRing_GetRotationAt(u8* arg0, u8* arg1, f32 dt) {
     u8* cur = RingFirst(arg1);
     while (dt > (*(FnF0*)(*(u8**)cur + 0xD0))(cur)) {
         dt -= (*(FnF0*)(*(u8**)cur + 0xD0))(cur);

@@ -182,7 +182,7 @@ void* fn_800BF654(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 // 0x800C2670
 // Sets the vtable at +0xD4 and clears the 20-entry table at +0x80 (4 bytes each), then
 // points +0x78 at that table and sets the count and index fields.
-void fn_800C2670(u8* arg0) {
+void TrackRing_Construct(u8* arg0) {
     *(s32*)(arg0 + 0x0) = 0;
     *(u8**)(arg0 + 0xD4) = lbl_8035EE00;
     *(s32*)(arg0 + 0x4) = 0;

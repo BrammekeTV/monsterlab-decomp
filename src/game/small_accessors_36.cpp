@@ -14,7 +14,7 @@ extern "C" void RobotEvolution_SetRoundState(u8*, s32);
 extern "C" void fn_8010BFB8(u8*, f32);
 extern "C" void fn_8010B50C(u8*, u8*);
 extern "C" void fn_8010BF6C(u8*, s32);
-extern "C" void fn_800C2180(u8*, u8*, s32);
+extern "C" void TrackPieceGroups_Build(u8*, u8*, s32);
 extern "C" void fn_800E04CC(u8*);
 extern "C" void fn_801F31A8(void);
 
@@ -75,7 +75,7 @@ extern "C" void fn_800CD490(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x14) = a4;
     *(s32*)(a3 + 0x18) = 0;
     *(s32*)(a3 + 0x1C) = 1;
-    fn_800C2180(a3, lbl_803C6ED8, 5);
+    TrackPieceGroups_Build(a3, lbl_803C6ED8, 5);
 }
 
 // 0x800DE4DC

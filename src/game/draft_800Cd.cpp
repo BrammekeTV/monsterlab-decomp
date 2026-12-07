@@ -163,7 +163,7 @@ s32 fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f3
 // 0x800C148C
 // Resets the node state: clears two flag bytes, looks up the "Start" and "end" hashes, and
 // sets the 3x4 matrix at +0x270 to identity.
-void fn_800C148C(u8* arg0) {
+void TrackPiece_Init(u8* arg0) {
     *(u8*)(arg0 + 0x26C) = 0;
     *(u8*)(arg0 + 0x26D) = 0;
     *(u32*)(arg0 + 0x264) = fn_801EC880(arg0 + 0x94, kHashStart);
@@ -193,7 +193,7 @@ void fn_800C148C(u8* arg0) {
 // 0x800C15E8
 // Per-frame visibility: if not yet hidden (+0x26D == 0), tests the node position and the target
 // "end" position against the frustum planes; +0x26D = node inside, or already set, or end inside.
-void fn_800C15E8(u8* arg0) {
+void TrackPiece_UpdateVisibility(u8* arg0) {
     if (*(u8*)(arg0 + 0x26D) == 0) {
         u8* planes = fn_80073454() + 0xC0;
         s32 nodeOut = PointOutsideAnyPlane(planes, *(f32**)(arg0 + 0x4));
@@ -209,9 +209,9 @@ void fn_800C15E8(u8* arg0) {
 }
 
 // 0x800C1B78
-// Like fn_800C15E8 but first sets the visible bit (2) on the object and node, sets +0x26C = 1 and
+// Like TrackPiece_UpdateVisibility but first sets the visible bit (2) on the object and node, sets +0x26C = 1 and
 // clears +0x26D, then runs the same frustum test.
-void fn_800C1B78(u8* arg0) {
+void TrackPiece_Activate(u8* arg0) {
     typedef u8* (*GetFn)(u8*);
     if ((*(GetFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
         u8* o = (*(GetFn*)(*(u8**)arg0 + 0xC))(arg0);
@@ -237,7 +237,7 @@ void fn_800C1B78(u8* arg0) {
 // Counts the zone objects (static + dynamic lists) whose flag 0x20000 is set and whose +0x9C->+8 hash
 // is in the list arg0 (ptr +0x0, count +0x4); stores the count at +0x10, mode 1 at +0x14, and
 // allocates the result array at +0xC. (The other allocator branch is dead: mode is constant 1.)
-void fn_800C1DC0(u8* arg0) {
+void TrackPieceGroups_CountMatches(u8* arg0) {
     s32 found = 0;
     s32 i = 0;
     u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
@@ -280,8 +280,8 @@ void fn_800C1DC0(u8* arg0) {
 }
 
 // 0x800C1F18
-// Second pass of fn_800C1DC0: stores each matching zone object pointer into the array at +0xC.
-void fn_800C1F18(u8* arg0) {
+// Second pass of TrackPieceGroups_CountMatches: stores each matching zone object pointer into the array at +0xC.
+void TrackPieceGroups_CollectMatches(u8* arg0) {
     s32 out = 0;
     s32 i = 0;
     s32 off64 = 0;
@@ -325,7 +325,7 @@ void fn_800C1F18(u8* arg0) {
 
 // 0x800C2028
 // Picks a random entry of the array at +0xC (count +0x10) whose byte +0x26C is 0; NULL if none.
-u8* fn_800C2028(u8* arg0) {
+u8* TrackPieceGroups_PickFreeInEntry(u8* arg0) {
     s32* idx = (s32*)MemAllocSmall((u32)*(s32*)(arg0 + 0x10) * 4);
     s32 count = 0;
     for (s32 i = 0; i < *(s32*)(arg0 + 0x10); i++) {

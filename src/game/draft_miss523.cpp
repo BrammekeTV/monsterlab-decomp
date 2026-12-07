@@ -20,8 +20,8 @@ void fn_800CD010(u8* p);
 void* fn_801ACCA0(u8* arg0, s32 arg1);
 u8* fn_800DE5E4(u8* p, s32 del);
 void ExperimentBase_Reset(u8* p);
-u8* fn_800C210C(u8* p, s32 del);
-u8* fn_800C42FC(u8* p, s32 del);
+u8* TrackPieceGroups_Delete(u8* p, s32 del);
+u8* PathTrackRing_Delete(u8* p, s32 del);
 }
 
 extern "C" {
@@ -63,10 +63,10 @@ u8* fn_8009D6B8(u8* arg0, s32 arg1) {
 }
 
 // 0x8009FD74
-// Deleting destructor: fn_800C210C on arg0, frees arg0 when arg1 > 0.
+// Deleting destructor: TrackPieceGroups_Delete on arg0, frees arg0 when arg1 > 0.
 u8* fn_8009FD74(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_800C210C(arg0, 0);
+        TrackPieceGroups_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -75,10 +75,10 @@ u8* fn_8009FD74(u8* arg0, s32 arg1) {
 }
 
 // 0x8009FDCC
-// Deleting destructor: fn_800C42FC on arg0, frees arg0 when arg1 > 0.
+// Deleting destructor: PathTrackRing_Delete on arg0, frees arg0 when arg1 > 0.
 u8* fn_8009FDCC(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_800C42FC(arg0, 0);
+        PathTrackRing_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -105,10 +105,10 @@ void fn_800CDC44(s32* arg0) {
 }
 
 // 0x800CE38C
-// Deleting destructor: fn_800C210C on arg0, frees arg0 when arg1 > 0.
+// Deleting destructor: TrackPieceGroups_Delete on arg0, frees arg0 when arg1 > 0.
 u8* fn_800CE38C(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_800C210C(arg0, 0);
+        TrackPieceGroups_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

@@ -34,7 +34,7 @@ void   ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, 
 f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
 s32    fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
-void   fn_800C11A4(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
+void   Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
 f32    fn_800C11F0(f32 x);                                        // 0x800C11F0
 f32    fn_800C121C(u8* a3, u8* a4);                               // 0x800C121C
 s32    fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1);  // 0x800C124C
@@ -137,18 +137,18 @@ s32 fn_800C0C30(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
                 Vec3NormalizeTo(&edgeDir, &edge);
                 ScalarSet(&sc0, *(f32*)(*(u8**)(ent + 0x0) + 0x3C));
                 fn_800C09C0(&perp);
-                fn_800C11A4(&perpDir, &edgeDir, &perp);
+                Vec3Cross(&perpDir, &edgeDir, &perp);
                 Vec3MulScalar(&offA, &perpDir, &sc0);
                 ScalarSet(&sc1, *(f32*)(*(u8**)(ent + 0x8) + 0x3C));
                 Vec3Negate(&n0, &edgeDir);
                 fn_800C09C0(&n1);
-                fn_800C11A4(&tmp0, &n1, &n0);
+                Vec3Cross(&tmp0, &n1, &n0);
                 Vec3MulScalar(&offB, &tmp0, &sc1);
                 fn_80054484(&towardsA, (Vec3*)(*(u8**)(ent + 0x0) + 0x14), &offA);
                 fn_80054484(&towardsB, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), &offB);
                 Vec3Sub(&cross, &towardsB, &towardsA);
                 fn_800C09C0(&tmp1);
-                fn_800C11A4(&crossN, &cross, &tmp1);
+                Vec3Cross(&crossN, &cross, &tmp1);
                 Vec3NormalizeTo(&back, &crossN);
                 Vec3Copy(arg3, &back);
                 Vec3Assign(&relA, (Vec3*)(arg1 + 0x20));

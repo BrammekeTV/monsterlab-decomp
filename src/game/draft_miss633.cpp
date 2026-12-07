@@ -30,7 +30,7 @@ static inline void XformTouch(u8* xf) {
     *(u32*)(xf + 0x20) |= 0x10000000;
 }
 
-// Sort key of an object in the list at +0xC of fn_800C324C's owner.
+// Sort key of an object in the list at +0xC of TrackRing_AttachSorted's owner.
 static inline f32 SortKey(u8* o) {
     return *(f32*)(o + 0x264);
 }
@@ -94,10 +94,10 @@ void fn_800BFF64(u8* arg0, f32 dt) {
 // Registers object arg1 (with sort key dt at +0x264) in the owner arg0's list (count at +0x5C,
 // entries from +0xC), then keeps that list sorted ascending by the key at +0x264 (an inlined
 // quicksort for large lists followed by an insertion sort).
-void fn_800C324C(u8* arg0, u8* arg1, f32 dt) {
+void TrackRing_AttachSorted(u8* arg0, u8* arg1, f32 dt) {
     typedef void (*VFn1)(u8*);
     typedef void (*VFn2)(u8*, s32);
-    // Slot 0x24 writes the position through r3 (fn_800C5708, fn_800C4490 are void (out, obj, t)); a
+    // Slot 0x24 writes the position through r3 (DistanceTrackRing_GetPosition, fn_800C4490 are void (out, obj, t)); a
     // by-value return type here would make the caller read the result through eax, which those leave unset.
     typedef void (*PosFn)(Vec3* out, u8*, f32);
     *(f32*)(arg1 + 0x264) = dt;

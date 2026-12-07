@@ -11,8 +11,8 @@ extern "C" {
 extern "C" {
 void  operator_delete(void* p);                                   // 0x801D426C
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);             // 0x800690D4 (base ctor)
-void  fn_800C20FC(u8* p);                                         // 0x800C20FC (base ctor, sets vtable at +0xC)
-void  fn_800C2388(u8* p);                                         // 0x800C2388 (base cleanup)
+void  TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC (base ctor, sets vtable at +0xC)
+void  TrackPieceGroups_Free(u8* p);                                         // 0x800C2388 (base cleanup)
 u8*   GameEntity_Delete(u8* p, s32 del);                                // 0x80062CE0 (deleting dtor)
 u8*   fn_801F94EC(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
 u8*   fn_801F6238(u8* p, s32 del);                                // 0x801F6238 (deleting dtor)
@@ -236,9 +236,9 @@ void fn_800CCA88(u8* p) {
 }
 
 // 0x800CD43C
-// Constructor: base init (fn_800C20FC), vtable at +0xC, clears +0x10, +0x18, +0x1C and sets +0x20 to -1.
+// Constructor: base init (TrackPieceGroups_Construct), vtable at +0xC, clears +0x10, +0x18, +0x1C and sets +0x20 to -1.
 u8* fn_800CD43C(u8* p) {
-    fn_800C20FC(p);
+    TrackPieceGroups_Construct(p);
     *(void**)(p + 0xc) = (void*)lbl_8035F76C;
     *(s32*)(p + 0x10) = 0;
     *(s32*)(p + 0x18) = 0;
@@ -248,9 +248,9 @@ u8* fn_800CD43C(u8* p) {
 }
 
 // 0x800CD4B4
-// Cleanup: base cleanup fn_800C2388, then clears the int at +0x10.
+// Cleanup: base cleanup TrackPieceGroups_Free, then clears the int at +0x10.
 void fn_800CD4B4(u8* p) {
-    fn_800C2388(p);
+    TrackPieceGroups_Free(p);
     *(s32*)(p + 0x10) = 0;
 }
 

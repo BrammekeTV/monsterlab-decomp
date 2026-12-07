@@ -1,7 +1,7 @@
 #include "types.h"
 
 extern "C" {
-u8* fn_800C52F0(u8* p, s32 del);
+u8* DistanceTrackRing_Delete(u8* p, s32 del);
 void operator_delete(void* p);
 
 // Float constants (sdata2).

@@ -1,0 +1,50 @@
+# naming_27: names from reading the code/asm (old new  # evidence)
+fn_800C11A4 Vec3Cross  # out = a x b for 3-float vectors (named like the existing Vec3Dot)
+fn_800C13D8 TrackPiece_Construct  # constructor used by Entity_800C407C and Entity_800C4530: base init, sets vtable lbl_8035ED2C
+fn_800C142C TrackPiece_Delete  # vtable lbl_8035ED2C slot 0x8; base of the saw track and astral path piece classes
+fn_800C148C TrackPiece_Init  # vtable slot 0xBC: clears the flag bytes, looks up the "Start" and "end" hashes, identity matrix at +0x270
+fn_800C15D8 TrackPiece_Reset  # vtable slot 0xC0: entry index +0x268 back to -1
+fn_800C15E8 TrackPiece_UpdateVisibility  # tests the piece position and its "end" position against the frustum planes, result at +0x26D
+fn_800C1798 TrackPiece_GetEntryMatrix  # copies the 3x4 matrix of the entry selected by +0x268 out of the 0xC8-byte table at +0x98
+fn_800C180C TrackPiece_PlaceAfter  # concatenates the previous piece's entry matrix with +0x270, writes the transform, then runs slot 0xC8
+fn_800C1B78 TrackPiece_Activate  # vtable slot 0xC8: sets the visible bit, +0x26C = 1, then the frustum test; SawTrack_BindPath chains to it
+fn_800C1D44 TrackPiece_Deactivate  # vtable slot 0xCC: clears the visible bit and the flag bytes +0x26C/+0x26D; SawTrack_ReleasePath chains to it
+fn_800C1DC0 TrackPieceGroups_CountMatches  # counts the zone objects whose hash is in the group's list, allocates the result array at +0xC
+fn_800C1F18 TrackPieceGroups_CollectMatches  # second pass: stores each matching zone object pointer into the array at +0xC
+fn_800C2028 TrackPieceGroups_PickFreeInEntry  # picks a random object of one group entry whose in-use byte +0x26C is 0
+fn_800C20FC TrackPieceGroups_Construct  # base constructor called by AstralObstacleList_Construct and the castle saw constructor
+fn_800C210C TrackPieceGroups_Delete  # vtable lbl_8035ED08 slot 0x8; base destructor of AstralObstacleList and the castle saw list
+fn_800C2180 TrackPieceGroups_Build  # vtable slot 0xC: builds the 0x18-byte group entries from the {hash list, count} items, then count and collect
+fn_800C2388 TrackPieceGroups_Free  # vtable slot 0x10: frees the buffers of every group entry and the array; AstralObstacleList_Free chains to it
+fn_800C253C TrackPieceGroups_PickFree  # picks a random free object (byte +0x26C clear) from group arg1
+fn_800C2618 TrackPieceGroups_GetEntry  # address of group entry n of the table at the first word
+fn_800C2670 TrackRing_Construct  # base constructor: sets the vtable at +0xD4, clears the 20-slot table at +0x80, points +0x78 at it
+fn_800C2720 TrackRing_Delete  # vtable lbl_8035EE00 slot 0x8
+fn_800C2760 TrackRing_Init  # vtable slot 0xC: clears the counters, asks the owner for the first piece, activates it and pushes it on the ring
+fn_800C28C4 TrackRing_Clear  # vtable slot 0x10: pops every ring slot (slot 0xCC on each piece), resets the attached objects at +0xC
+fn_800C2C80 TrackRing_PopNext  # pops the next queued piece from the ring, makes it current, ages and compacts the attached list
+fn_800C2FF0 TrackRing_GetCurrentPiece  # walks the ring subtracting each piece's length (slot 0xD0) from the travelled total to find the piece under it
+fn_800C324C TrackRing_AttachSorted  # registers an object in the list at +0xC (count +0x5C), kept sorted by the key at +0x264
+fn_800C3884 TrackRing_Update  # vtable slot 0x14: updates attached objects, lets the hooks consume the ring, visibility test, updates every piece
+fn_800C3E84 TrackRing_GetTotalLength  # walks the ring summing the value each piece returns from slot 0xD0
+fn_800C40C0 PathTrackPiece_Delete  # vtable lbl_8035EE40 slot 0x8; base destructor of SawTrack
+fn_800C4118 PathTrackPiece_Init  # vtable slot 0xBC: finds the zone path entry whose id matches the piece's table, stores it at +0x2A0
+fn_800C4224 PathTrackPiece_GetLength  # vtable slot 0xD0: sums the segment lengths of the path at +0x2A0
+fn_800C42B8 PathTrackRing_Construct  # constructor used by the castle saw and Session_800CE480: TrackRing base, then the path sub-object at +0xD8
+fn_800C42FC PathTrackRing_Delete  # vtable lbl_8035EF18 slot 0x8: releases the sub-object at +0xD8, base destructor
+fn_800C4364 PathTrackRing_Init  # vtable slot 0xC: looks up the current ring entry and hands its path (+0x2A0) to the sub-object
+fn_800C444C PathTrackRing_Clear  # vtable slot 0x10: base clear, then the sub-object cleanup at +0xD8
+fn_800C456C LineTrackPiece_Delete  # vtable lbl_8035EF58 slot 0x8; base destructor of the astral piece class lbl_8035C928
+fn_800C45C4 LineTrackPiece_Init  # vtable slot 0xBC: closest points between the lines of the two entries +0x264/+0x268, angle between them at +0x2B0
+fn_800C4B70 LineTrackPiece_GetLength  # vtable slot 0xD0: length of the segment between the +0x268 and +0x264 points, scaled by +0x2B0
+fn_800C4C84 LineTrackPiece_GetPosition  # vtable slot 0xD4: blends the two stored points by distance over the piece length, into world space
+fn_800C509C LineTrackPiece_GetRotation  # vtable slot 0xD8: slerps the pose quats of the two entries by distance over the piece length
+fn_800C52B4 DistanceTrackRing_Construct  # constructor used by the astral path object: TrackRing base, sets vtable lbl_8035F038
+fn_800C52F0 DistanceTrackRing_Delete  # vtable lbl_8035F038 slot 0x8
+fn_800C5348 DistanceTrackRing_Init  # vtable slot 0xC: base init, then the travelled distance +0xD8 to its default
+fn_800C537C DistanceTrackRing_Clear  # vtable slot 0x10: base clear, then +0xD8 to its default
+fn_800C5450 DistanceTrackRing_GetDistance  # vtable slot 0x20: returns the float at +0xD8
+fn_800C54A0 DistanceTrackRing_GetRemainingInPiece  # walks the ring subtracting piece lengths until the distance fits; returns the remainder
+fn_800C5708 DistanceTrackRing_GetPosition  # vtable slot 0x24: finds the piece under the distance and evaluates its slot 0xD4 there
+fn_800C597C DistanceTrackRing_GetRotationAt  # same walk with the distance given; samples the piece (slot 0xD8, the rotation) at the remainder
+fn_800C5B98 DistanceTrackRing_GetDirection  # vtable slot 0x28: finds the piece at the distance, evaluates its quat, writes the negated Y axis
