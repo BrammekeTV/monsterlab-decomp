@@ -53,16 +53,6 @@ extern "C" f32 fn_800B71A0(u8* a3) {
     return *(f32*)(a3 + 0x29C);
 }
 
-// 0x800B7380
-extern "C" f32 ArmWrestleArm_GetGauge2(u8* a3) {
-    return *(f32*)(a3 + 0x2D0);
-}
-
-// 0x800B7388
-extern "C" f32 ArmWrestleArm_GetGauge1(u8* a3) {
-    return *(f32*)(a3 + 0x2CC);
-}
-
 // 0x800B7464
 extern "C" f32 fn_800B7464(u8* a3) {
     return *(f32*)(a3 + 0x2F4);

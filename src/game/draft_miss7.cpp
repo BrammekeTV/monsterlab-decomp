@@ -10,20 +10,14 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct View;
-extern "C++" void* gScreenSets;     // 0x805FB654
-
-typedef void (*VFnP)(void*, void*);
-
 typedef u8   (*SlotFn)(void*, s32, f32);                          // animation slot callback (entry +0x6C)
 
 extern "C" {
-void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);       // 0x801D6814
+
 void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 void   PadConsumeButtons(s32 chan, u32 mask);                    // 0x801B9BC4
 u32    PadGetButtons(s32 chan);                                  // 0x801B9B40
 
-void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32    StringHash(const char* s);                                // 0x80143A5C
 s32    fn_8000C30C(u8* ctx);                                     // 0x8000C30C
 
@@ -31,17 +25,11 @@ s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);              // 0x8004EED0
 
 void*  fn_800E6228(void);                                        // 0x800E6228
 u32    fn_80122E88(u32 button);                                  // 0x80122E88
-void   fn_801514D4(void);                                  // 0x801514D4
-void   fn_80154294(void);                                        // 0x80154294
-void   fn_80154318(void);                                        // 0x80154318
+
 u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                       // 0x8015EC9C
 
-void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370
-void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
-s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
-
 u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
-void   fn_801D6780(void);                                        // 0x801D6780
+
 void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
 
 u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
@@ -55,23 +43,18 @@ void   SetMasterVolumeFractionClamped(f32 v);                                   
 
 extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the world tuning record)
 
-extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
-
 extern u8   gScriptCtx[];           // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_8040D500[];           // 0x8040D500 (shadow tuning curve)
-extern u8   gCamera[];           // 0x8047C640 (camera)
-extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
-extern u8   gGXCopyFilter;             // 0x805F9212 (copy filter value)
-extern u32  gViewMatrixMode;             // 0x805F9614
 
-extern u8   gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
+extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
+
 extern void* gFrameBuffers[];          // 0x805FB538 (frame buffer pointers)
 extern u8   gScriptResultRegister[];           // 0x805FB89C (float result register)
 extern u8*  lbl_805FB8D8;             // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern void* lbl_805FB964;            // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;             // 0x805FB970
 extern s32  lbl_805FB974;             // 0x805FB974
-extern "C" View* gMainView;         // 0x805FB75C
+
 }
 
 // Animation slots are addressed by a 16-bit handle: low byte = table index (0xFF = invalid),
@@ -121,31 +104,10 @@ s32 fn_801E9678(void* list, void* handle) {
     return 1;
 }
 
-// 0x8018C07C
-// Length of the animation: the f32 at +0x20 of the clip two links down, or the default constant.
-f32 AnimGetLength(void* anim) {
-    u8* a = *(u8**)anim;
-    if (a != NULL) {
-        u8* clip = *(u8**)(*(u8**)(a + 0x14) + 0x14);
-        if (clip != NULL) return *(f32*)(clip + 0x20);
-    }
-    return 0.0f;
-}
-
 // 0x8004F398
 // Plays the named reaction on the limb.
 void LimbPlayReaction(void* limb, const char* name, BOOL special) {
     LimbPlayAnimHash((u8*)limb, StringHash(name), special);
-}
-
-// 0x8019BB1C
-// Starts the looping animation with hash arg1 (looked up in the current screen set) on widget arg0.
-void UIWidgetPlayAnimLoop(void* arg0, u32 arg1, s32 arg2) {
-    void* anim = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), arg1);
-    if (anim == NULL) {
-        UIDebugLog(lbl_80382AB4, arg1);
-    }
-    UIElement_AttachAnimPlayer((u8*)arg0, (u8*)anim, (s32)(s8)arg2);
 }
 
 // 0x8015DE38
@@ -176,29 +138,6 @@ u32 /*0x06*/ WasButtonPressed(u32 /*0x36*/ a0) {
 // Returns the script float result register.
 f32 fGetResultRegister(void) {
     return *(f32*)gScriptResultRegister;
-}
-
-// 0x80009840
-// One-time (per frame) UI view setup: marks the view, sets the script camera matrix, clears the
-// GX shadow flag bit 3 inside the BP register writes.
-void UIView_BeginFrame(u8* arg0) {
-    if (gViewMatrixMode != 1) {
-        gViewMatrixMode = 1;
-        fn_801D6780();
-        *(s32*)((u8*)gMainView + 0x188) = 1;
-        fn_801514D4();
-        f32 m[3][4];
-        u8* cam = *(u8**)(gScriptCtx + 4);
-        (*(VFnP*)(*(u8**)cam + 0x38))(cam, m);
-        CameraSetMatrix(gCamera, m);
-        fn_80154294();
-        fn_80154318();
-        gGXShadowFlags |= 8;
-        GXWGFifo._u8  = 0x61;
-        GXWGFifo._u32 = 0xFE00C000u;
-        GXWGFifo._u8  = 0x61;
-        GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
-    }
 }
 
 // 0x8000B6A0

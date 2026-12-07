@@ -18,15 +18,9 @@ u8*   Stitching_PathRing_FindSegmentStart(u8* a, f32* pos, u8* obj);            
 void* Stitching_FindCamera(void);                                            // 0x800CF71C
 void  Stitching_Camera_Reset(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
 void  Stitching_Flicker_Update(u8* p, f32 x);                                    // 0x800CFDCC
-void* fn_801EB94C(void* p);                                         // 0x801EB94C
-
-s32   fn_801C08CC(u8* a, u8* b, u8* c, u8* d);                      // 0x801C08CC
-s32   fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1);   // 0x801C098C
-s32   RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C19F4
-s32   fn_801C1E04(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C1E04
 
 extern u8   gGame[];              // 0x803B53A0
-extern "C" u8   sSirHeader[];       // 0x803C2A20 (3D text queue)
+
 extern u8   gScriptCtx[];       // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel, +0x3C: flags)
 
 extern f32 lbl_80347290[];        // 0x80347290
@@ -64,13 +58,7 @@ extern f32 lbl_805FE874;          // 0x805FE874
 extern f32 lbl_805FE878;          // 0x805FE878
 extern f32 lbl_805FE87C;          // 0x805FE87C
 extern f32 lbl_805FE880;          // 0x805FE880
-extern f32 lbl_805FED90;          // 0x805FED90
-extern f32 lbl_805FED94;          // 0x805FED94
-extern f32 lbl_805FED98;          // 0x805FED98
 
-extern f32 lbl_805FFAB8;          // 0x805FFAB8
-extern f32 lbl_805FFABC;          // 0x805FFABC
-extern f32 lbl_805FFAC4;          // 0x805FFAC4
 }
 
 extern "C++" f32 GetSign10(u8* p);              // 0x80013F70
@@ -382,158 +370,6 @@ void FreeLookCamera_ReadInput(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0x28) = pan[2];
     } else {
         *(f32*)(arg0 + 0x28) = blend * pan[2] + (lbl_805FE854 - blend) * cur;
-    }
-}
-
-// 0x80121508
-// Queues a text string for 3D drawing: appends it (max 64 chars) to the active text buffer
-// (the one at +0x10 or, when bit 1 of the flags at gScriptCtx+0x3C is set, the one at +0x418)
-// and fills a list node with the screen position (from pixel x/y), two floats and three ints.
-void ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e) {
-    u8* g = sSirHeader;
-    if (*(void**)(g + 0x10) == NULL) return;
-    if (*(u8*)(g + 0x820) == 0) return;
-
-    void* list;
-    s32 offOff;    // offset of the buffer fill count
-    s32 baseOff;   // offset of the buffer data
-    if ((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1) {
-        list = *(void**)(g + 0x418);
-        offOff = 0x81C;
-        baseOff = 0x41C;
-    } else {
-        list = *(void**)(g + 0x10);
-        offOff = 0x414;
-        baseOff = 0x14;
-    }
-
-    u32 len = (u32)strlen(text);
-    if (len + *(u32*)(g + offOff) + 1 > 0x400u) return;
-
-    u8* node = (u8*)fn_801EB94C(list);
-    if (node == NULL) return;
-
-    *(u8**)node = g + *(s32*)(g + offOff) + baseOff;
-    // Copy up to 64 chars, stopping after the terminator (the original unrolled this 4x16).
-    for (s32 n = 0; n < 0x40; n++) {
-        s32 off = *(s32*)(g + offOff);
-        g[baseOff + off] = (u8)text[n];
-        *(s32*)(g + offOff) = off + 1;
-        if (text[n] == 0) break;
-    }
-
-    *(f32*)(node + 0x4) = lbl_805FED90 + lbl_805FED94 * (f32)x;
-    *(f32*)(node + 0x8) = lbl_805FED98 - lbl_805FED94 * (f32)y;
-    *(f32*)(node + 0xC) = d;
-    *(f32*)(node + 0x10) = e;
-    *(s32*)(node + 0x14) = a;
-    *(s32*)(node + 0x18) = b;
-    *(s32*)(node + 0x1C) = c;
-}
-
-// 0x801AFC98
-// Collision test of shape A (arg0) against shape C (arg2), dispatched on the type at C+0xC:
-// 0 = box vs box (axis of least overlap, written as a contact to out1 or out2), 4/5/6/7 = other
-// primitives through fn_801C08CC/19F4/1E04/098C. Returns nonzero on contact. arg5 (r8) is not used.
-s32 CollisionPrimitive_AABBox_Collide(u8* arg0, f32* arg1, u8* arg2, f32* arg3, s32 arg4, s32 arg5, s32 arg6) {
-    switch (*(s32*)(arg2 + 0xC)) {
-    case 4:
-        return fn_801C08CC(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x14, arg2 + 0x3C) != 0;
-    case 7:
-        return fn_801C098C(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x14, arg0 + 0x3C,
-                           arg3 + 0x3, arg1 + 0x3);
-    case 0: {
-        f32 dx = *(f32*)(arg2 + 0x14) - *(f32*)(arg0 + 0x14);
-        f32 dy = *(f32*)(arg2 + 0x18) - *(f32*)(arg0 + 0x18);
-        f32 dz = *(f32*)(arg2 + 0x1C) - *(f32*)(arg0 + 0x1C);
-        f32 hx = *(f32*)(arg0 + 0x3C);
-        f32 hy = *(f32*)(arg0 + 0x40);
-        f32 hz = *(f32*)(arg0 + 0x44);
-        f32 hc = *(f32*)(arg2 + 0x3C);
-        f32 ovx = (hc + hx) - fabsf(dx);
-        f32 ovy;
-        f32 ovz;
-        if (ovx < lbl_805FFAB8) return 0;
-        ovy = (hc + hy) - fabsf(dy);
-        if (ovy < lbl_805FFAB8) return 0;
-        ovz = (hc + hz) - fabsf(dz);
-        if (ovz < lbl_805FFAB8) return 0;
-        if (ovz > lbl_805FFAB8) arg4 = 0;
-
-        f32 nx, ny, nz, depth;
-        if (fabsf(ovx) < fabsf(ovy)) {
-            if (arg4 != 0 || fabsf(ovx) < fabsf(ovz)) {
-                // X axis
-                depth = fabsf(ovx);
-                ny = lbl_805FFAB8;
-                nz = ny;
-                nx = (dx < ny) ? lbl_805FFAC4 : lbl_805FFABC;
-            } else {
-                // Z axis
-                depth = fabsf(ovz);
-                nx = lbl_805FFAB8;
-                ny = nx;
-                nz = (dz < nx) ? lbl_805FFAC4 : lbl_805FFABC;
-            }
-        } else if (arg4 != 0 || fabsf(ovy) < fabsf(ovz)) {
-            // Y axis
-            depth = fabsf(ovy);
-            nx = lbl_805FFAB8;
-            nz = nx;
-            ny = (dy < nx) ? lbl_805FFAC4 : lbl_805FFABC;
-        } else {
-            // Z axis
-            depth = fabsf(ovz);
-            nx = lbl_805FFAB8;
-            ny = nx;
-            nz = (dz < nx) ? lbl_805FFAC4 : lbl_805FFABC;
-        }
-
-        f32 px = *(f32*)(arg0 + 0x14) + nx * depth;
-        f32 py = *(f32*)(arg0 + 0x18) + ny * depth;
-        f32 pz = *(f32*)(arg0 + 0x1C) + nz * depth;
-        f32* out = (arg6 != 0) ? arg3 : arg1;
-        out[0] = px;
-        out[1] = py;
-        out[2] = pz;
-        out[3] = nx;
-        out[4] = ny;
-        out[5] = nz;
-        out[6] = depth;
-        return 1;
-    }
-    case 5: {
-        s32 n;
-        f32 pos[6];  // up to two hits
-        f32 dist[2];
-        if (RayVsAABBox(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
-            if (n > 0) {
-                arg3[0] = pos[0];
-                arg3[1] = pos[1];
-                arg3[2] = pos[2];
-                arg3[6] = dist[0];
-            }
-            return 1;
-        }
-        return 0;
-    }
-    case 6: {
-        s32 n;
-        f32 pos[6];  // up to two hits
-        f32 dist[2];
-        if (fn_801C1E04(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x3C, arg2 + 0x48, &n, pos, dist) != 0) {
-            if (n > 0) {
-                arg3[0] = pos[0];
-                arg3[1] = pos[1];
-                arg3[2] = pos[2];
-                arg3[6] = dist[0];
-            }
-            return 1;
-        }
-        return 0;
-    }
-    default:
-        return 0;
     }
 }
 

@@ -11,9 +11,7 @@ extern u8  lbl_805FB069;
 extern u8  gFogEnabled;
 extern u8  lbl_805FBB10[];
 extern u8  lbl_805FBB11[];
-extern u8  lbl_805FBB54[];
-extern s32 lbl_805FBB58;
-extern s32 lbl_805FBB5C;
+
 extern s32 gFrameBufferWidth;
 extern s32 gFrameBufferHeight;
 extern u32 gEngineFrameCounter;
@@ -150,13 +148,6 @@ extern "C" void fn_802041F4(s32 a3) {
     }
     lbl_805FBB11[0] = 1;
     lbl_805FBB10[0] = 0;
-}
-
-// 0x80208C04
-extern "C" u32 WiiDriver_GetErrorState(s32 a3, u8* a4, u8* a5) {
-    *(s32*)a4 = lbl_805FBB5C;
-    *(s32*)a5 = lbl_805FBB58;
-    return lbl_805FBB54[0];
 }
 
 // 0x80058C00

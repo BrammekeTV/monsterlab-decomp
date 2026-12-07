@@ -4373,3 +4373,1226 @@ s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s3
 
 // 0x801F5534
 extern "C" void WorldIdleTick(void) { lbl_805FB9D0 = 0; }
+
+#include "game/fp_convert.h"
+
+struct WorldParams {
+    s32   dynamicSlots;   // 0x00
+    s32   staticSlots;    // 0x04
+    void** out;           // 0x08: receives the world data
+};
+
+extern "C++" u8* sWorldParams;   // 0x805FB944 (defined in world_alloc.cpp)
+
+extern "C++" u8* gGlobalSettings;     // 0x805FB7A4 (pointer to the settings block)
+
+extern "C++" u8  gLevelSingleBank;    // 0x805FB7E0 (level flag: one bank of zone memory)
+
+extern "C++" f32 lbl_805FE668;    // 0x805FE668 (float constant used as zero)
+
+extern "C++" u8* fn_801330E4(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
+
+extern "C" {
+void World_FinishZoneLoad(u8* world, s32 slot);                          // 0x8013786C
+
+void fn_801360BC(u8* world, s32 slot, s32 arg);                 // 0x801360BC
+
+s32 fn_801E5E90(u8* pool, void* idp);                           // 0x801E5E90
+
+extern u8 lbl_803C7390[];            // 0x803C7390 (+0x74 ranges, +0xA4 loaded flags, +0xBC valid flags)
+
+extern u8 gGameRunning;              // 0x805FB211
+
+extern void* gLab;                // 0x805FBBC8
+
+void  WorldReset(u8* w, s32 arg);                                // 0x80128500
+
+void  fn_80132F04(u8* a);                                          // 0x80132F04
+
+extern u8  lbl_805FB2F3;     // 0x805FB2F3
+
+extern s8  lbl_805FB210;     // 0x805FB210
+}
+
+extern u8  gZoneLists[];       // 0x803E9FD4 (8 lists of { data, count, owned }, 0x18 apart)
+
+typedef void (*FnV1)(void* self);
+
+extern "C" {
+s32   WaypointRef_IsValid(u8* key);
+}
+
+extern "C++" u32* gZoneBase;          // 0x803C7434 (world_alloc.cpp)
+
+extern "C++" void* UIScreen_FixupAllNodes(void* obj);   // 0x80199024 (small_8019.cpp)
+
+extern "C" {
+void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);              // 0x801E6138
+
+void  Zone_TeardownObjects(u8* self, u8* zones);                                                     // 0x8012FD0C
+
+void  fn_8012FF5C(u8* self, void* obj);                                                     // 0x8012FF5C
+
+void  fn_801E7E28(void* p);                                                                 // 0x801E7E28
+
+extern f32 lbl_805FB924;              // 0x805FB924
+
+extern f32 lbl_805F900C;              // 0x805F900C
+}
+
+extern "C++" u8* fn_80135380(u8* p, s32 del);
+
+extern "C++" u8* fn_80135340(u8* p, s32 del);
+
+extern "C++" u8* fn_80135300(u8* p, s32 del);
+
+extern "C" {
+extern u8  lbl_803EA0B4[];                       // 0x803EA0B4 (three floats)
+
+extern f32 lbl_805FEF18;                         // 0x805FEF18 (float constant)
+
+extern f32 lbl_805FEF40;                         // 0x805FEF40 (float constant)
+
+extern u8 gPathCameraVtable[];                                  // vtable (address only)
+}
+
+extern "C++" f32 lbl_805FEC18;             // float constant (distance threshold)
+
+extern "C" {
+extern f32 lbl_805FE66C;
+
+extern f32 lbl_805FE680;
+
+extern f32 lbl_805FE684;
+
+extern f32 lbl_805FE688;
+}
+
+extern "C" void fn_801DFEA8(u8*, s32, s32);
+
+extern "C" s32 fn_801DFF00(u8*, u32);
+
+extern "C" void fn_801DFF74(u8*, u32, f32);
+
+extern "C" f32 fn_801DFF9C(u8*, u32);
+
+extern "C" void fn_801DFFCC(u8*, s32, s32);
+
+extern "C" void fn_801E0004(u8*, u32, f32);
+
+extern "C" {
+u8* WorldFindZoneEntry(u8* arg0, u32 arg1);  // 0x800D8724
+
+u32 Zone_GetMemoryBudget(s32 id);  // 0x801D3A84
+
+// Total number of zone slots: sum of the slot counts in the global settings.
+static s32 ZoneSlotTotal(void) {
+    s32 a = *(s32*)(GetGlobalSettings() + 0x4C);
+    s32 b = *(s32*)(GetGlobalSettings() + 0x34);
+    s32 c = *(s32*)(GetGlobalSettings() + 0x50);
+    s32 sum = b + a;
+    s32 d = *(s32*)(GetGlobalSettings() + 0x54);
+    sum = c + sum;
+    s32 e = *(s32*)(GetGlobalSettings() + 0x58);
+    sum = d + sum;
+    s32 f = *(s32*)(GetGlobalSettings() + 0x5C);
+    sum = e + sum;
+    s32 g = *(s32*)(GetGlobalSettings() + 0x60);
+    sum = f + sum;
+    s32 h = *(s32*)(GetGlobalSettings() + 0x64);
+    sum = g + sum;
+    s32 i = *(s32*)(GetGlobalSettings() + 0x38);
+    sum = h + sum;
+    s32 j = *(s32*)(GetGlobalSettings() + 0x3C);
+    sum = i + sum;
+    s32 k = *(s32*)(GetGlobalSettings() + 0x40);
+    sum = j + sum;
+    s32 l = *(s32*)(GetGlobalSettings() + 0x44);
+    sum = k + sum;
+    s32 m = *(s32*)(GetGlobalSettings() + 0x48);
+    return m + (l + sum);
+}
+
+// Total number of zone resources (settings counts + 1).
+static s32 ZoneResourceTotal(void) {
+    s32 sum = *(s32*)(GetGlobalSettings() + 0x80);
+    sum = *(s32*)(GetGlobalSettings() + 0x68) + sum;
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x84);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x88);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x8C);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x90);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x94);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x98);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x6C);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x70);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x74);
+    sum = sum + *(s32*)(GetGlobalSettings() + 0x78);
+    return sum + *(s32*)(GetGlobalSettings() + 0x7C) + 1;
+}
+
+// Number of slots in the global settings table: the sum of the counts at +0x68..+0x98 and the
+// counts at +0x6C..+0x7C (as the original re-reads the settings per term), plus one.
+static s32 SlotCountPlusOne(void) {
+    s32 n = *(s32*)(GetGlobalSettings() + 0x80);
+    n = *(s32*)(GetGlobalSettings() + 0x68) + n;
+    n += *(s32*)(GetGlobalSettings() + 0x84);
+    n += *(s32*)(GetGlobalSettings() + 0x88);
+    n += *(s32*)(GetGlobalSettings() + 0x8C);
+    n += *(s32*)(GetGlobalSettings() + 0x90);
+    n += *(s32*)(GetGlobalSettings() + 0x94);
+    n += *(s32*)(GetGlobalSettings() + 0x98);
+    n += *(s32*)(GetGlobalSettings() + 0x6C);
+    n += *(s32*)(GetGlobalSettings() + 0x70);
+    n += *(s32*)(GetGlobalSettings() + 0x74);
+    n += *(s32*)(GetGlobalSettings() + 0x78);
+    n += *(s32*)(GetGlobalSettings() + 0x7C);
+    return n + 1;
+}
+}
+
+// Frees a { data, count, owned } block if it owns its memory (owned 1 or 2), then clears it.
+static void FreeBlock(u8* b) {
+    void* p = *(void**)b;
+    if (p != NULL) {
+        s32 owned = *(s32*)(b + 8);
+        if (owned == 2) BufferFree(p);
+        else if (owned == 1) BufferFree(p);
+    }
+    *(void**)b = NULL;
+    *(s32*)(b + 4) = 0;
+    *(s32*)(b + 8) = 0;
+}
+
+// Sum of the per-category slot counts in the global settings (valid slot index < this).
+static s32 SlotLimit() {
+    s32 s = *(s32*)(GetGlobalSettings() + 0x4C);
+    s += *(s32*)(GetGlobalSettings() + 0x34);
+    s += *(s32*)(GetGlobalSettings() + 0x50);
+    s += *(s32*)(GetGlobalSettings() + 0x54);
+    s += *(s32*)(GetGlobalSettings() + 0x58);
+    s += *(s32*)(GetGlobalSettings() + 0x5C);
+    s += *(s32*)(GetGlobalSettings() + 0x60);
+    s += *(s32*)(GetGlobalSettings() + 0x64);
+    s += *(s32*)(GetGlobalSettings() + 0x38);
+    s += *(s32*)(GetGlobalSettings() + 0x3C);
+    s += *(s32*)(GetGlobalSettings() + 0x40);
+    s += *(s32*)(GetGlobalSettings() + 0x44);
+    s += *(s32*)(GetGlobalSettings() + 0x48);
+    return s;
+}
+
+// Sum of the per-category zone counts in the global settings (valid zone id <= this).
+static s32 ZoneLimit() {
+    s32 s = *(s32*)(GetGlobalSettings() + 0x80);
+    s += *(s32*)(GetGlobalSettings() + 0x68);
+    s += *(s32*)(GetGlobalSettings() + 0x84);
+    s += *(s32*)(GetGlobalSettings() + 0x88);
+    s += *(s32*)(GetGlobalSettings() + 0x8C);
+    s += *(s32*)(GetGlobalSettings() + 0x90);
+    s += *(s32*)(GetGlobalSettings() + 0x94);
+    s += *(s32*)(GetGlobalSettings() + 0x98);
+    s += *(s32*)(GetGlobalSettings() + 0x6C);
+    s += *(s32*)(GetGlobalSettings() + 0x70);
+    s += *(s32*)(GetGlobalSettings() + 0x74);
+    s += *(s32*)(GetGlobalSettings() + 0x78);
+    s += *(s32*)(GetGlobalSettings() + 0x7C);
+    return s;
+}
+
+// Sum of the "parts" zone category counts (0x68, 0x7C, 0x6C..0x78) used for the shared_parts range.
+static s32 PartsZoneEnd() {
+    s32 s = *(s32*)(GetGlobalSettings() + 0x68);
+    s += *(s32*)(GetGlobalSettings() + 0x7C);
+    s += *(s32*)(GetGlobalSettings() + 0x6C);
+    s += *(s32*)(GetGlobalSettings() + 0x70);
+    s += *(s32*)(GetGlobalSettings() + 0x74);
+    s += *(s32*)(GetGlobalSettings() + 0x78);
+    return s;
+}
+
+// Slot record (0x30 bytes) in the world's slot table, or NULL when the index is out of range.
+static u8* ZoneSlot(u8* world, s32 index) {
+    if (index >= 0 && index < SlotLimit()) {
+        return *(u8**)(world + 0xB0) + index * 0x30;
+    }
+    return NULL;
+}
+
+extern "C" {
+// Zone sphere record 0x3C bytes at (zone, idx), or NULL if idx is 0xFF or the zone is not loaded.
+static u8* ZoneEntry(u8 idx, u8 zone) {
+    if (idx != 0xFF && ZoneIsLoaded(gWorldState, zone)) {
+        return *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize + 0xBC) + idx * 0x3C;
+    }
+    return NULL;
+}
+
+// One direction of the zone-link search for ZoneSpheres_MapIndexToZone: if the link pair (tblA[i], tblB[i])
+// connects zone a to zone b, writes out and returns 1.
+static s32 LinkPair(u8* out, u8* a, u8* b, u8* def, u32 i, s32 offA, s32 offB) {
+    u8* tA = *(u8**)(*(u8**)gWorldState + offA) + i * 4;
+    u8* tB = *(u8**)(*(u8**)gWorldState + offB) + i * 4;
+    if (a[1] != tA[1] || b[1] != tB[1]) return 0;
+    u8* def2 = ZoneEntry(tB[0], tB[1]);
+    if (def2 == NULL) return 0;
+    if (*(u8*)(*(u8**)(def2 + 0x38) + b[0]) == 0xFF) return 0;
+    u8* m = *(u8**)(*(u8**)gWorldState + offA) + i * 4;
+    if (a[0] == m[0] && a[1] == m[1]) {
+        u8* src = *(u8**)(*(u8**)gWorldState + offB) + i * 4;
+        out[0] = src[0];
+        out[1] = src[1];
+        *(u16*)(out + 2) = *(u16*)(src + 2);
+    } else {
+        out[1] = a[1];
+        out[0] = (*(u8**)(def + 0x38))[(*(u8**)(*(u8**)gWorldState + offA))[i * 4]];
+    }
+    return 1;
+}
+
+// Ring-buffer slot check used by fn_800C7C98: is `idx` inside the occupied span [S+8, S+0xC]
+// (wrapping at the capacity S+0x10)?
+static BOOL RingIndexValid(u8* s, s32 idx) {
+    s32 cap = *(s32*)(s + 0x10);
+    if (idx < 0 || !(idx < cap)) return FALSE;
+    s32 lo = *(s32*)(s + 0x8);
+    s32 hi = *(s32*)(s + 0xC);
+    s32 x = idx;
+    if (hi < lo) {
+        if (idx <= hi) x = idx + cap;
+        hi += cap;
+    }
+    return lo <= x && x <= hi;
+}
+
+// Entry `idx` (0x1C bytes) of the ring buffer at self+0xAF8, or NULL when the index is not in
+// the occupied span.
+static u8* RingEntry(u8* self, s32 idx) {
+    if (!RingIndexValid(self + 0xAF8, idx)) return NULL;
+    return *(u8**)(self + 0xB0C) + idx * 0x1C;
+}
+
+// Entry following `e` in the ring buffer at self+0xAF8, or NULL after the newest entry.
+static u8* RingNext(u8* self, u8* e) {
+    u8* data = *(u8**)(self + 0xB0C);
+    s32 idx = (s32)((e - data) / 0x1C);
+    if (idx == *(s32*)(self + 0xB04)) return NULL;
+    s32 next = (idx + 1) % *(s32*)(self + 0xB08);
+    return RingIndexValid(self + 0xAF8, next) ? data + next * 0x1C : NULL;
+}
+}
+
+extern "C" {
+// 0x8006FC04
+// Clears bit 0 of the flags word (+0x30) on every entry of every zone's entry table.
+void World_ClearEntryFlag0(void) {
+    s32 zone;
+    for (zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4); zone++) {
+        u8* zoneRes = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+        u8 i = 0;
+        while (i < *(u8*)(zoneRes + 0xA4)) {
+            u8* entry = *(u8**)(zoneRes + 0xA0) + i * 0x4C;
+            i++;
+            *(s32*)(entry + 0x30) &= ~1;
+        }
+    }
+}
+
+// 0x800D8604
+// Updates the zone-transition record: previous/current zone ids at +0x2C/+0x28, resolved entry
+// at +0x24 (via WorldFindZoneEntry) and the transition hash at +0x34 for the special 6->1, 6->2 and 3->1
+// zone changes.
+void WorldUpdateZoneTransition(u8* self) {
+    u8* w = *(u8**)gWorldState;
+    s32 prev = *(s32*)(self + 0x28);
+    s32 zone = *(s32*)(w + 0x1E0);
+    *(u8**)(self + 0x24) = *(u8**)(self + zone * 4 + 4);
+    *(s32*)(self + 0x2C) = prev;
+    *(s32*)(self + 0x28) = zone;
+    w = *(u8**)gWorldState;
+    u8* entry = WorldFindZoneEntry(self, *(u32*)(w + 0x1E8));
+    if (entry != NULL) {
+        *(u8**)(self + 0x24) = entry;
+        w = *(u8**)gWorldState;
+        *(u8**)(self + *(s32*)(w + 0x1E0) * 4 + 4) = entry;
+    }
+    s32 cur = *(s32*)(self + 0x28);
+    if (cur == 1 && *(s32*)(self + 0x2C) == 6) {
+        *(u32*)(self + 0x34) = 0xD5030FA4u;
+    } else if (cur == 2 && *(s32*)(self + 0x2C) == 6 && *(s32*)(gSaveSystem + 0x138) == 2) {
+        *(u32*)(self + 0x34) = 0xF700C412u;
+    } else if (cur == 1 && *(s32*)(self + 0x2C) == 3) {
+        if (*(u8*)((u8*)gLab + 0x6C) != 0) {
+            *(u32*)(self + 0x34) = 0xACA6B62Cu;
+        } else {
+            *(u32*)(self + 0x34) = 0xADCA036Fu;
+        }
+    }
+}
+
+// 0x800D8724
+// Searches the two per-zone tables of the current zone set for an entry whose id (+0x2C)
+// equals arg1; returns the first match, or NULL. arg0 is unused (r3 is clobbered by the code).
+u8* WorldFindZoneEntry(u8* arg0, u32 arg1) {
+    u8* ws = *(u8**)gWorldState;
+    u8* base = *(u8**)(ws + 0x1A4);
+
+    s32 n1 = *(s32*)(base + 0x94);
+    u8* arr1 = *(u8**)(base + 0x120);
+    for (s32 i = 0; i < n1; i++) {
+        u8* e = *(u8**)(arr1 + i * 4);
+        if (*(u32*)(e + 0x2C) == arg1) {
+            return e;
+        }
+    }
+
+    s32 n2 = *(s32*)(base + 0x98);
+    u8* arr2 = *(u8**)(base + 0x12C);
+    for (s32 i = 0; i < n2; i++) {
+        u8* e = *(u8**)(arr2 + i * 4);
+        if (*(u32*)(e + 0x2C) == arg1) {
+            return e;
+        }
+    }
+    return 0;
+}
+
+// 0x800D8A40
+void PathCamera_Delete(u8* arg0, s32 arg1) {
+    u8* temp;
+
+    if (arg0 != NULL) {
+        temp = *(u8**)(arg0 + 0x8);
+        *(void**)(arg0 + 0x0) = (void*)gPathCameraVtable;
+        if (temp != NULL) {
+            BufferFree(temp);
+            *(void**)(arg0 + 0x8) = NULL;
+        }
+        temp = *(u8**)(arg0 + 0x4);
+        if (temp != NULL) {
+            BufferFree(temp);
+            *(void**)(arg0 + 0x4) = NULL;
+        }
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+}
+
+// 0x800D8AD0
+void PathCamera_GetMatrix(u8* arg0, u8* arg1) {
+    u8* q = *(u8**)(arg0 + 0x4);
+    f32 qx = *(f32*)(q + 0xC);
+    f32 qy = *(f32*)(q + 0x10);
+    f32 qz = *(f32*)(q + 0x14);
+    f32 qw = *(f32*)(q + 0x18);
+    f32 n2 = (qx * qx) + ((qy * qy) + ((qz * qz) + (qw * qw)));
+    f32 X, Y, Z, W;
+    f32 t3, t12, t11, t8, t7, t0, t9, t4, t3b, t0b, t5, m0, t3c, m1, t0c, t9b, t4b, m2, t7b, t8b, t4c, t0d, t9c, t7c;
+
+    if (n2 > lbl_805FE680 && n2 < lbl_805FE684) {
+        X = lbl_805FE668;
+        Y = lbl_805FE668;
+        Z = lbl_805FE668;
+        W = lbl_805FE66C;
+    } else {
+        f32 inv = lbl_805FE66C / n2;
+        X = qx * inv;
+        Y = qy * inv;
+        Z = qz * inv;
+        W = qw * inv;
+    }
+
+    t3 = lbl_805FE688 * X;
+    t12 = lbl_805FE688 * Y;
+    t11 = lbl_805FE688 * Z;
+    t8 = t3 * X;
+    t7 = t12 * Y;
+    t0 = t11 * Z;
+    t9 = t3 * W;
+    t4 = t11 * Y;
+    t3b = t7 + t0;
+    t0b = t8 + t0;
+    t5 = t4 + t9;
+    m0 = lbl_805FE66C - t3b;
+    t3c = t4 - t9;
+    m1 = lbl_805FE66C - t0b;
+    t0c = t8 + t7;
+    t9b = t12 * W;
+    t4b = t11 * X;
+    m2 = lbl_805FE66C - t0c;
+    t7b = t11 * W;
+    t8b = t4b - t9b;
+    t4c = t4b + t9b;
+    t0d = t12 * X;
+    t9c = t0d + t7b;
+    t7c = t0d - t7b;
+
+    *(f32*)(arg1 + 0x0) = m0;
+    *(f32*)(arg1 + 0x4) = t9c;
+    *(f32*)(arg1 + 0x8) = t8b;
+    *(f32*)(arg1 + 0xC) = t7c;
+    *(f32*)(arg1 + 0x10) = m1;
+    *(f32*)(arg1 + 0x14) = t5;
+    *(f32*)(arg1 + 0x18) = t4c;
+    *(f32*)(arg1 + 0x1C) = t3c;
+    *(f32*)(arg1 + 0x20) = m2;
+    *(f32*)(arg1 + 0x24) = *(f32*)(q + 0x0);
+    *(f32*)(arg1 + 0x28) = *(f32*)(q + 0x4);
+    *(f32*)(arg1 + 0x2C) = *(f32*)(q + 0x8);
+}
+
+// 0x800D8D00
+// Builds the segment table (0x1C bytes each) for a set of paths: total segment count (sum of
+// point count - 1) at +0xC, table at +8, total length at +0x20. Each segment holds the start
+// position (first segment from the point's +0xC, later ones start at previous start + delta),
+// the delta vector to the next point (+0xC..+0x14) and its length at +0x18.
+void PathCamera_BuildSegments(u8* self, u8** paths, u32 count) {
+    *(s32*)(self + 0xC) = 0;
+    for (u32 i = 0; i < count; i++) {
+        *(s32*)(self + 0xC) = *(s32*)(self + 0xC) + *(s32*)(paths[i] + 0x24) - 1;
+    }
+    *(void**)(self + 8) = MemAllocDefault(*(s32*)(self + 0xC) * 0x1C);
+    s32 seg = 0;
+    *(f32*)(self + 0x20) = 0.0f;
+    for (u32 i = 0; i < count; i++) {
+        s32 npts = *(s32*)(paths[i] + 0x24) - 1;
+        for (s32 k = 0; k < npts; k++, seg++) {
+            u8* pts = *(u8**)paths[i] + k * 0x28;
+            u8* out = *(u8**)(self + 8) + seg * 0x1C;
+            if (seg == 0) {
+                *(f32*)(out + 0x0) = *(f32*)(pts + 0xC);
+                *(f32*)(out + 0x4) = *(f32*)(pts + 0x10);
+                *(f32*)(out + 0x8) = *(f32*)(pts + 0x14);
+            } else {
+                *(f32*)(out + 0x0) = *(f32*)(out - 0x1C) + *(f32*)(out - 0x10);
+                *(f32*)(out + 0x4) = *(f32*)(out - 0x18) + *(f32*)(out - 0xC);
+                *(f32*)(out + 0x8) = *(f32*)(out - 0x14) + *(f32*)(out - 0x8);
+            }
+            f32 dx = *(f32*)(pts + 0x34) - *(f32*)(pts + 0xC);
+            f32 dy = *(f32*)(pts + 0x38) - *(f32*)(pts + 0x10);
+            f32 dz = *(f32*)(pts + 0x3C) - *(f32*)(pts + 0x14);
+            *(f32*)(out + 0xC) = dx;
+            *(f32*)(out + 0x10) = dy;
+            f32 len2 = dz * dz + (dx * dx + dy * dy);
+            *(f32*)(out + 0x14) = dz;
+            f32 len = 0.0f;
+            if (!(len2 <= 0.0f)) len = sqrtf(len2);  // original: frsqrte with two Newton steps
+            *(f32*)(out + 0x18) = len;
+            *(f32*)(self + 0x20) = *(f32*)(self + 0x20) + *(f32*)(out + 0x18);
+        }
+    }
+}
+}
+
+// 0x800D8F70
+// Copies the three floats at the start of the block that a3 points at (+0x4) into a4; returns that block.
+extern "C" u8* PathCamera_GetPosition(u8* a3, u8* a4) {
+    u8* src = *(u8**)(a3 + 0x4);
+    *(f32*)(a4 + 0x0) = *(f32*)(src + 0x0);
+    *(f32*)(a4 + 0x4) = *(f32*)(src + 0x4);
+    *(f32*)(a4 + 0x8) = *(f32*)(src + 0x8);
+    return src;
+}
+
+extern "C" {
+// 0x800D8FA0
+// Path camera, slot 0x94: back to the start of the path (segment +0x10, time in the segment +0x14,
+// total time +0x1C), then the update in slot 0x98 with a time step of 0, which places the camera on
+// the first segment. The 0.0f is still in f1 at the tail call: the update (PathCamera_UpdatePosition, WeldingCamera_UpdatePosition)
+// takes it as its time step, so it has to be passed here.
+void PathCamera_Restart(u8* p) {
+    f32 z = lbl_805FE668;
+    *(s32*)(p + 0x10) = 0;
+    *(f32*)(p + 0x14) = z;
+    *(f32*)(p + 0x1c) = z;
+    (*(void (**)(u8*, f32))(*(u8**)p + 0x98))(p, z);
+}
+
+// 0x800D9044
+// Advances a timed sequence at p by delta. +0x18 is the time scale, +0x1C the running total
+// (clamped to +0x20), +0x8 the entry array (0x1C bytes each, duration at +0x18), +0xC the entry
+// count, +0x10 the current entry index and +0x14 the time spent in that entry.
+void PathCamera_Advance(u8* p, f32 delta) {
+    f32 rem = delta * *(f32*)(p + 0x18);
+    f32 total = *(f32*)(p + 0x1C) + rem;
+    *(f32*)(p + 0x1C) = total;
+    if (total > *(f32*)(p + 0x20)) {
+        *(f32*)(p + 0x1C) = *(f32*)(p + 0x20);
+    }
+    while (rem > lbl_805FE668) {
+        u32 idx = *(u32*)(p + 0x10);
+        f32 elapsed = *(f32*)(p + 0x14) + rem;
+        *(f32*)(p + 0x14) = elapsed;
+        f32 dur = *(f32*)(*(u8**)(p + 0x8) + idx * 0x1C + 0x18);
+        if (elapsed > dur) {
+            u32 count = *(u32*)(p + 0xC);
+            if (idx == count - 1) {
+                *(f32*)(p + 0x14) = dur;
+                return;
+            }
+            rem = elapsed - dur;
+            *(u32*)(p + 0x10) = idx + 1;
+            *(f32*)(p + 0x14) = lbl_805FE668;
+        } else {
+            rem = lbl_805FE668;
+        }
+    }
+}
+
+// 0x800D90D4
+// Maps the point at +0x4 along the segment record selected by index +0x10 (stride 0x1C) of the table at +0x8,
+// scaled by the ratio of the float at +0x14 to the segment's length at +0x18.
+void PathCamera_UpdatePosition(u8* arg0, f32 dt) {
+    PathCamera_Advance(arg0, dt);  // f1 passes through untouched (vtable slot 0x98 callers load it)
+
+    u8* out = *(u8**)(arg0 + 0x4);
+    u8* e = *(u8**)(arg0 + 0x8) + *(s32*)(arg0 + 0x10) * 0x1C;
+    f32 scale = *(f32*)(arg0 + 0x14) / *(f32*)(e + 0x18);
+
+    *(f32*)(out + 0x0) = *(f32*)(e + 0x0) + *(f32*)(e + 0xC) * scale;
+    *(f32*)(out + 0x4) = *(f32*)(e + 0x4) + *(f32*)(e + 0x10) * scale;
+    *(f32*)(out + 0x8) = *(f32*)(e + 0x8) + *(f32*)(e + 0x14) * scale;
+}
+}
+
+// 0x800D9180
+extern "C" void PathCamera_SetTimeScale(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x18) = f1;
+}
+
+extern "C" {
+// 0x800E4D7C
+// Finds the first object of kind 0xF in any loaded zone (zones 0..count); NULL when there is none.
+u8* World_FindObjectKind15(u32 a0) {
+    (void)a0;
+    u8* found = NULL;
+    for (s32 zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4) && found == NULL; zone++) {
+        if (ZoneIsLoaded(gWorldState, zone) != 0) {
+            u8* z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+            u8** objs = *(u8***)(z + 0xA8);
+            for (s32 i = 0; i < (s32)*(u8*)(z + 0xAC) && found == NULL; i++) {
+                if (*(s32*)(objs[i] + 0x8) == 0xF) found = objs[i];
+            }
+        }
+    }
+    return found;
+}
+
+// 0x800E60BC
+// Scans the loaded zones for the first zone entity whose type field is 0x10 and returns it (NULL if none).
+void* World_FindEntityType16(void) {
+    u8* found = NULL;
+    s32 zone = 0;
+    while (zone <= *(s32*)(*(u8**)gWorldState + 0x4) && found == NULL) {
+        if (ZoneIsLoaded(gWorldState, zone) != 0) {
+            u8* world = *(u8**)gWorldState;
+            u8* rec = *(u8**)(world + 0x1A4) + zone * gZoneResourceSize;
+            s32 i = 0;
+            while (i < (s32)*(u8*)(rec + 0xAC) && found == NULL) {
+                u8* entry = *(u8**)(*(u8**)(rec + 0xA8) + i * 4);
+                if (*(s32*)(entry + 0x8) == 0x10) {
+                    found = entry;
+                }
+                i += 1;
+            }
+        }
+        zone += 1;
+    }
+    return found;
+}
+}
+
+// 0x80106C70
+void Level_SetBit(u32 a3, s32 a4) {
+    fn_801DFEA8(gGame + 0x6C8, (s32)a3, a4);
+}
+
+// 0x80106C88
+s32 Level_GetBit(u32 a3) {
+    return fn_801DFF00(gGame + 0x6C8, a3);
+}
+
+// 0x80106CC8
+void Level_SetFloat(u32 a3, f32 f1) {
+    fn_801DFF74(gGame + 0x6C8, a3, f1);
+}
+
+// 0x80106CDC
+f32 Level_GetFloat(u32 a3) {
+    return fn_801DFF9C(gGame + 0x6C8, a3);
+}
+
+// 0x80106CF0
+void Level_AddToInt(u32 a3, s32 a4) {
+    fn_801DFFCC(gGame + 0x6C8, (s32)a3, a4);
+}
+
+// 0x80106D08
+void Level_AddToFloat(u32 a3, f32 f1) {
+    fn_801E0004(gGame + 0x6C8, a3, f1);
+}
+
+extern "C" {
+// 0x801088F0
+// Address lookup: does 'addr' fall inside the loaded range of slot 'idx' (or any loaded slot if
+// idx == -1)? On a hit stores the slot index to *out (if non-NULL) and returns 1. When the flag
+// gGameRunning is 0 it instead checks addr against the heap window starting at 0x90400000 whose
+// size is derived from the global settings (no slot index is reported).
+s32 ZoneMemory_ContainsAddress(u8* addrp, s32 idx, s32* out) {
+    uintptr_t addr = (uintptr_t)addrp;
+    if (gGameRunning == 0) {
+        u32 total;
+        if (addr >= 0x90400000u) {
+            u32 t = *(u32*)(GetGlobalSettings() + 0x24);
+            total = *(u32*)(GetGlobalSettings() + 0x50) * t;
+            t = *(u32*)(GetGlobalSettings() + 0x20);
+            u32 a = *(u32*)(GetGlobalSettings() + 0x4C) * t;
+            t = *(u32*)(GetGlobalSettings() + 0xC);
+            u32 b = (*(u32*)(GetGlobalSettings() + 0x38) - 1) * t;
+            t = *(u32*)(GetGlobalSettings() + 0x8);
+            u32 c = *(u32*)(GetGlobalSettings() + 0x34) * t;
+            t = *(u32*)(GetGlobalSettings() + 0x4);
+            c = c + t;
+            b = b + *(u32*)GetGlobalSettings();
+            t = *(u32*)(GetGlobalSettings() + 0x10);
+            b = c + b;
+            c = (*(u32*)(GetGlobalSettings() + 0x3C) - 1) * t;
+            t = *(u32*)(GetGlobalSettings() + 0x14);
+            b = c + b;
+            c = (*(u32*)(GetGlobalSettings() + 0x40) - 1) * t;
+            t = *(u32*)(GetGlobalSettings() + 0x18);
+            b = c + b;
+            c = (*(u32*)(GetGlobalSettings() + 0x44) - 1) * t;
+            t = *(u32*)(GetGlobalSettings() + 0x1C);
+            c = c + b;
+            u32 d = (*(u32*)(GetGlobalSettings() + 0x48) - 1) * t + c;
+            total = a + total;
+            total = d + total;
+            t = *(u32*)(GetGlobalSettings() + 0x28);
+            u32 e = *(u32*)(GetGlobalSettings() + 0x58) * t;
+            t = *(u32*)(GetGlobalSettings() + 0x2C);
+            u32 f = *(u32*)(GetGlobalSettings() + 0x64) * t;
+            total = e + total;
+            if (addr <= (uintptr_t)(u32)(f + (total + 0x90400000u))) return 1;
+        }
+        return 0;
+    }
+    if (idx == -1) {
+        s32 i = 0;
+        s32 off = 0;
+        for (;;) {
+            if (i >= SlotCountPlusOne()) return 0;
+            if (*(s32*)(*(u8**)(lbl_803C7390 + 0xA4) + i * 4) != 0 &&
+                *(u8*)(*(u8**)(lbl_803C7390 + 0xBC) + i) != 0) {
+                u8* ent = *(u8**)(lbl_803C7390 + 0x74) + off;
+                if (addr >= *(u32*)ent && addr < *(u32*)(ent + 4)) {
+                    if (out != NULL) *out = i;
+                    return 1;
+                }
+            }
+            off += 0x20;
+            i++;
+        }
+    }
+    if (idx < SlotCountPlusOne() && *(s32*)(*(u8**)(lbl_803C7390 + 0xA4) + idx * 4) != 0 &&
+        *(u8*)(*(u8**)(lbl_803C7390 + 0xBC) + idx) != 0) {
+        u8* ent = *(u8**)(lbl_803C7390 + 0x74) + (idx << 5);
+        if (addr >= *(u32*)ent && addr < *(u32*)(ent + 4)) {
+            if (out != NULL) *out = idx;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// 0x8010B05C
+// Distance between control point arg1 and the next one (or the previous one, for the last
+// index) in the list at arg0[0] (stride 0x28, count at +0x24). Returns sqrt of the squared
+// distance when it is greater than lbl_805FEC18, else lbl_805FEC18.
+f32 PathPoints_GetSegmentLength(u8* arg0, s32 arg1) {
+    s32 count = *(s32*)(arg0 + 0x24);
+    s32 j = (arg1 >= count - 1 || arg1 < 0) ? -1 : arg1 + 1;
+    u8* base = *(u8**)arg0;
+    u8* a = base + arg1 * 0x28;
+    u8* b = base + j * 0x28;
+
+    f32 dx = *(f32*)(b + 0xC) - *(f32*)(a + 0xC);
+    f32 dy = *(f32*)(b + 0x10) - *(f32*)(a + 0x10);
+    f32 dz = *(f32*)(b + 0x14) - *(f32*)(a + 0x14);
+    f32 d2 = dz * dz + (dx * dx + dy * dy);
+
+    if (!(d2 <= lbl_805FEC18)) {
+        return sqrtf(d2);
+    }
+    return lbl_805FEC18;
+}
+
+// 0x8010C194
+// Elapsed time of the timeline: sums the durations of the ring entries from the oldest up to
+// (not including) the cursor entry, plus the time within the current entry at +0.
+f32 PathRing_GetElapsed(u8* self) {
+    f32 sum = 0.0f;
+    u8* e = RingEntry(self, *(s32*)(self + 0xB00));
+    s32 cursor = *(s32*)(self + 4);
+    while (e != RingEntry(self, cursor)) {
+        u8* data = *(u8**)(self + 0xB0C);
+        sum += *(f32*)(e + 0x18);
+        s32 idx = (s32)((e - data) / 0x1C);
+        if (idx == *(s32*)(self + 0xB04)) {
+            e = NULL;
+        } else {
+            s32 next = (idx + 1) % *(s32*)(self + 0xB08);
+            e = RingIndexValid(self + 0xAF8, next) ? data + next * 0x1C : NULL;
+        }
+    }
+    return sum + *(f32*)self;
+}
+
+// 0x8010C354
+// Samples the timeline at time t: skips whole segments (duration at +0x18) from the oldest, then
+// writes position + delta * (t / duration) of the segment reached to out (3 floats; segment
+// start at +0, delta at +0xC). When t runs exactly past the last segment, the last one is used
+// at ratio 1.
+void PathRing_SampleAt(f32* out, u8* self, f32 t) {
+    u8* e = RingEntry(self, *(s32*)(self + 0xB00));
+    while (e != NULL && *(f32*)(e + 0x18) < t) {
+        t -= *(f32*)(e + 0x18);
+        e = RingNext(self, e);
+    }
+    if (t > -0.0001f && t < 0.0001f && e == NULL) {
+        u8* last = RingEntry(self, *(s32*)(self + 0xB04));
+        f32 x = *(f32*)(last + 0);
+        f32 y = *(f32*)(last + 4);
+        f32 z = *(f32*)(last + 8);
+        out[0] = x;
+        out[1] = y;
+        out[2] = z;
+        f32 dur = *(f32*)(last + 0x18);
+        f32 r = dur / *(f32*)(last + 0x18);
+        out[0] = x + *(f32*)(last + 0xC) * r;
+        out[1] = y + *(f32*)(last + 0x10) * r;
+        out[2] = z + *(f32*)(last + 0x14) * r;
+        return;
+    }
+    f32 x = *(f32*)(e + 0);
+    f32 y = *(f32*)(e + 4);
+    f32 z = *(f32*)(e + 8);
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    f32 r = t / *(f32*)(e + 0x18);
+    out[0] = x + *(f32*)(e + 0xC) * r;
+    out[1] = y + *(f32*)(e + 0x10) * r;
+    out[2] = z + *(f32*)(e + 0x14) * r;
+}
+
+// 0x80128C20
+// Tears down a loaded world: clears the ready flags and game tables, releases zone objects
+// and the shared zone lists, and frees the slot / zone arrays.
+void World_Teardown(u8* arg0) {
+    if (*(u8*)(arg0 + 4) == 0) return;
+
+    fn_80132F04(arg0);
+    sWorldReady = 0;
+    sReadyPending = 0;
+    sReadyRequested = 0;
+    lbl_805FB2F3 = 0;
+    lbl_805FB210 = 0;
+    *(u8*)(gGame + 0x1C0) = 0;
+    for (u8 i = 0; i != 0xFF; i++) ((s32*)(gGame + 0x1C4))[i] = 0;
+    *(u8*)(gGame + 0x13C) = 0;
+    for (u8 i = 0; i != 0x20; i++) ((s32*)(gGame + 0x140))[i] = 0;
+    WorldReset(arg0, 1);
+
+    if (*(u8*)(arg0 + 0x121) != 0) {
+        u8* z0 = *(u8**)(*(u8**)gWorldState + 0x1A4);
+        s32 total = *(s32*)(z0 + 0x94) + *(s32*)(z0 + 0x98);
+        for (s32 j = 0; j < total; j++) {
+            u8* Z = *(u8**)(*(u8**)gWorldState + 0x1A4);
+            u8* obj;
+            if (j < *(s32*)(Z + 0x94)) obj = ((u8**)*(void**)(Z + 0x120))[j];
+            else obj = ((u8**)*(void**)(Z + 0x12C))[j - *(s32*)(Z + 0x94)];
+            if (obj == NULL || *(s32*)(obj + 4) == 0) continue;
+            (*(FnV1*)(*(u8**)obj + 0x40))(obj);
+        }
+    }
+
+    *(s32*)(*(u8**)arg0 + 0x8) = 0;
+    *(s32*)(*(u8**)arg0 + 0x10) = 0;
+    *(s32*)(*(u8**)arg0 + 0x14) = 0;
+
+    if (*(u8*)(arg0 + 0x121) != 0) {
+        u8* p = *(u8**)(*(u8**)(*(u8**)arg0 + 0x1B0));
+        if (p != NULL) (*(FnV1*)(*(u8**)p + 0x10))(p);
+
+        FreeBlock(arg0 + 0xC8);
+        FreeBlock(arg0 + 0xD4);
+        for (s32 l = 0; l < 8; l++) FreeBlock(gZoneLists + l * 0x18);
+        FreeBlock(arg0 + 0x284);
+
+        if (*(u8*)(arg0 + 5) != 0) {
+            for (s32 zi = 0; zi <= *(s32*)(*(u8**)arg0 + 4); zi++) {
+                s32 off = zi * gZoneResourceSize;
+                if (*(s32*)(*(u8**)(*(u8**)arg0 + 0x1A4) + off + 0x50) == 0) continue;
+                bool shared = false;
+                for (s32 k = 0; k < *(s32*)(*(u8**)(*(u8**)arg0 + 0x1A4) + 0x98); k++) {
+                    u8* Z = *(u8**)(*(u8**)arg0 + 0x1A4);
+                    if (*(void**)(Z + off + 0x50) == ((void**)*(void**)(Z + 0x12C))[k]) {
+                        shared = true;
+                        break;
+                    }
+                }
+                if (shared) continue;
+                u8* o = *(u8**)(*(u8**)(*(u8**)arg0 + 0x1A4) + zi * gZoneResourceSize + 0x50);
+                (*(FnV1*)(*(u8**)o + 0x40))(o);
+                BufferFree(*(void**)(*(u8**)(*(u8**)arg0 + 0x1A4) + zi * gZoneResourceSize + 0x50));
+                *(void**)(*(u8**)(*(u8**)arg0 + 0x1A4) + zi * gZoneResourceSize + 0x50) = NULL;
+            }
+        }
+    }
+
+    FreeBlock(arg0 + 0xB0);
+    *(void**)(arg0 + 0xE0) = NULL;
+    *(u8*)(arg0 + 4) = 0;
+}
+}
+
+// 0x80131A14
+extern "C" void WorldRefreshZones(void*) {}
+
+extern "C" {
+// 0x80135224
+// Sets the three floats of lbl_803EA0B4 and registers the global destructors of the objects
+// in gZoneLightTable (one per 0x18-byte record, eight in all).
+void ZoneLightTable_StaticInit(void) {
+    u8* base = gZoneLightTable;
+
+    *(f32*)(lbl_803EA0B4 + 0x0) = lbl_805FEF18;
+    *(f32*)(lbl_803EA0B4 + 0x4) = lbl_805FEF40;
+    *(f32*)(lbl_803EA0B4 + 0x8) = lbl_805FEF18;
+    __register_global_object(base + 0xC,  (void (*)(void*))fn_80135380, base);
+    __register_global_object(base + 0x24, (void (*)(void*))fn_80135380, base + 0x18);
+    __register_global_object(base + 0x3C, (void (*)(void*))fn_80135380, base + 0x30);
+    __register_global_object(base + 0x54, (void (*)(void*))fn_80135340, base + 0x48);
+    __register_global_object(base + 0x6C, (void (*)(void*))fn_80135300, base + 0x60);
+    __register_global_object(base + 0x84, (void (*)(void*))fn_80135300, base + 0x78);
+    __register_global_object(base + 0x9C, (void (*)(void*))fn_80135300, base + 0x90);
+    __register_global_object(base + 0xB4, (void (*)(void*))fn_80135300, base + 0xA8);
+}
+
+// 0x80135854
+// Starts loading the zone assigned to slot `index`: marks it pending (state 1, timestamp) and
+// queues the SIR load into the zone's memory block, from shared_ui/shared_parts for those ranges.
+void World_StartZoneLoad(u8* world, s32 index) {
+    u8* slot = ZoneSlot(world, index);
+    s32 zone = ZoneSlot(world, index) ? *(s32*)(ZoneSlot(world, index) + 0x8) : -2;
+    if (zone >= 0 && zone < ZoneLimit() + 1) {
+        *(s32*)(slot + 0x4) = 1;
+        *(f32*)(slot + 0x14) = lbl_805FB924 + lbl_805F900C;
+        void* dst = (void*)(uintptr_t)gZoneBase[zone];
+        u32 size = Zone_GetMemoryBudget(zone);
+        const char* path = (const char*)(world + 0x124);
+        if (fn_80133134(world, zone) != 0) {
+            path = "shared_ui.sir";
+        } else if (*(s32*)(GetGlobalSettings() + 0x68) + 1 <= zone) {
+            if (zone <= PartsZoneEnd()) {
+                path = "shared_parts.sir";
+            }
+        }
+        *(void**)(slot + 0x20) = SirLoad(gSirLoader, path, dst, size, zone);
+    }
+}
+
+// 0x80135BC0
+// Activates slot `index` with its zone: copies the zone image into the zone resource block
+// (shared zones / non-shared range), sets up the zone objects under a scoped lock and marks the
+// slot loaded (state 3).
+void ZoneSlot_Activate(u8* world, s32 index) {
+    ScopedLock lock;
+    u8* slot = ZoneSlot(world, index);
+    s32 zone = ZoneSlot(world, index) ? *(s32*)(ZoneSlot(world, index) + 0x8) : -2;
+    s32 zone2 = ZoneSlot(world, index) ? *(s32*)(ZoneSlot(world, index) + 0x8) : -2;
+    u8* res = NULL;
+    if (zone2 >= 0 && zone2 < ZoneLimit() + 1) {
+        res = *(u8**)(*(u8**)world + 0x1A4) + zone2 * gZoneResourceSize;
+    }
+    if ((*(s32*)(GetGlobalSettings() + 0x68) + 1 <= zone && zone <= PartsZoneEnd()) ||
+        fn_80133134(world, zone) != 0) {
+        memcpy(res, (void*)(uintptr_t)gZoneBase[zone], *(s32*)(GetGlobalSettings() + 0x34) * 0x54 + 0x148);
+    }
+    if (res != NULL && zone > 0) {
+        ScopedLockCtor(&lock);
+        Zone_TeardownObjects(world, res);
+        fn_801E7E28(*(u8**)(*(u8**)world + 0x1C8) + zone * 0xC);
+        u8* ws = *(u8**)gWorldState;
+        fn_8012FF5C(world, ((void**)*(u8**)(ws + 0x1B0))[zone]);
+        fn_8012FF5C(world, ((void**)*(u8**)(ws + 0x1BC))[zone]);
+        Zone_GetMemoryBudget(zone);
+        u8* wb = *(u8**)world;
+        ((void**)*(u8**)(world + 0xC8))[index] = ((void**)*(u8**)(wb + 0x1B0))[zone];
+        ((void**)*(u8**)(world + 0xD4))[index] = ((void**)*(u8**)(wb + 0x1BC))[zone];
+        *(u32*)(slot + 0xC) &= ~1u;
+        *(s32*)(slot + 0x4) = 3;
+        *(s32*)(slot + 0x8) = zone;
+        *(u8**)(slot + 0x28) = res;
+        *(void**)(slot + 0x2C) = ((void**)*(u8**)(world + 0xC8))[index];
+        void* extra = *(void**)(*(u8**)(slot + 0x28) + 0x100);
+        if (extra != NULL) {
+            UIScreen_FixupAllNodes(extra);
+        }
+        ScopedLockDtor(&lock, -1);
+    }
+}
+
+// 0x801384B0
+// (Re)initialises zone slot arg1 of the world: loads its zone resource if needed, then runs the
+// per-kind setup (kind 0/2 reset, 1 allocate a fresh id, 3/4 and 6 run the zone scripts).
+void World_InitZoneSlot(u8* arg0, s32 arg1, s32 arg2) {
+    s32 ok = 0;
+    if (arg1 >= 0 && arg1 < ZoneSlotTotal()) ok = 1;
+    u8* slot;
+    if (ok != 0) slot = *(u8**)(arg0 + 0xB0) + arg1 * 0x30;
+    else slot = NULL;
+    if (slot == NULL) return;
+    s32 ok2 = 0;
+    if (arg1 >= 0 && arg1 < ZoneSlotTotal()) ok2 = 1;
+    s32 zoneIdx;
+    if (ok2 != 0) zoneIdx = *(s32*)(*(u8**)(arg0 + 0xB0) + arg1 * 0x30 + 8);
+    else zoneIdx = -2;
+    s32 ok3 = 0;
+    if (zoneIdx >= 0 && zoneIdx < ZoneResourceTotal()) ok3 = 1;
+    u8* zone;
+    if (ok3 != 0) zone = *(u8**)(*(u8**)arg0 + 0x1A4) + zoneIdx * gZoneResourceSize;
+    else zone = NULL;
+    if (zone == NULL) return;
+    if (fn_80133134(arg0, *(s32*)(zone + 0x18)) != 0) fn_801330E4(arg0, zone);
+    *(s32*)(slot + 0xC) = *(s32*)(slot + 0xC) | 8;
+    ScopedLock lock;
+    ScopedLockCtor(&lock);
+    switch (*(s32*)(slot + 4)) {
+    case 0:
+    case 2:
+        ZoneSlotInit(slot);
+        break;
+    case 1: {
+        void* idv = *(void**)(slot + 0x20);
+        fn_801E5E90(gSirLoader, &idv);
+        *(void**)(slot + 0x20) = IdPoolNext(gSirLoader);
+        *(s32*)(slot + 0x24) = -1;
+        ZoneSlotInit(slot);
+        break;
+    }
+    case 3:
+    case 4:
+        fn_801360BC(arg0, arg1, arg2);
+        break;
+    case 6:
+        World_FinishZoneLoad(arg0, arg1);
+        fn_801360BC(arg0, arg1, arg2);
+        break;
+    default:
+        break;
+    }
+    *(s32*)(slot + 0xC) = *(s32*)(slot + 0xC) & ~8;
+    ScopedLockDtor(&lock, -1);
+}
+
+// 0x801C6634
+// Returns 1 when the zone byte at +1 is loaded in gWorldState and the byte at +0
+// is not 0xFF, else 0.
+s32 ZoneRef_IsLoaded(u8* p) {
+    s32 result = 0;
+    if (*(u8*)p != 0xFF && ZoneIsLoaded(gWorldState, (s32)*(u8*)(p + 1)) != 0) {
+        result = 1;
+    }
+    return result;
+}
+
+// 0x801C6724
+// Picks the zone sphere (of zone arg2) nearest to the point arg1 and stores its index in
+// out[0]; out[1] = zone, out[2..3] cleared. Stops early once the point is inside a sphere.
+void ZoneSpheres_FindNearest(u8* out, f32* pos, s32 zone) {
+    *(u8*)(out + 0) = 0xFF;
+    *(u8*)(out + 1) = 0;
+    *(u16*)(out + 2) = 0;
+    if (zone <= 0) return;
+    *(u8*)(out + 1) = (u8)zone;
+
+    f32 best = 1000000.0f;
+    u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+    s32 count = *(u8*)(res + 0xC0);
+    for (s32 i = 0; i < count; i++) {
+        res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
+        u8* e = *(u8**)(res + 0xBC) + i * 0x3C;
+        f32 dx = pos[0] - *(f32*)(e + 0x4);
+        f32 dy = pos[1] - *(f32*)(e + 0x8);
+        f32 dz = pos[2] - *(f32*)(e + 0xC);
+        f32 dz2 = dz * dz;
+        f32 d2 = dz2 + (dx * dx + dy * dy);
+        if (d2 > 1.0f && dz2 > 0.5f * d2) continue;
+        f32 r = *(f32*)(e + 0x10);
+        f32 v = d2 - r * r;
+        if (v < best) {
+            best = v;
+            *(u8*)out = (u8)i;
+            if (v < 0.0f) return;
+        }
+    }
+}
+
+// 0x801C6838
+// Maps the zone-local sphere index b (key {index, zone}) to the matching index in zone a's
+// sphere set, directly if both are in the same zone, otherwise through the zone link table
+// (world +0x1C/+0x20, +0x18 entries). out = {index, zone, u16}; index 0xFF if no mapping.
+void ZoneSpheres_MapIndexToZone(u8* out, u8* a, u8* b) {
+    out[1] = 0;
+    out[0] = 0xFF;
+    *(u16*)(out + 2) = 0;
+
+    u8* def = (a[0] != 0xFF && ZoneIsLoaded(gWorldState, a[1])) ? ZoneEntry(a[0], a[1]) : NULL;
+    if (def == NULL) return;
+
+    if (b[1] == a[1]) {
+        out[1] = b[1];
+        out[0] = (*(u8**)(def + 0x38))[b[0]];
+        return;
+    }
+    for (u32 i = 0; i < *(u32*)(*(u8**)gWorldState + 0x18); i++) {
+        u8* t1 = *(u8**)(*(u8**)gWorldState + 0x1C) + i * 4;
+        if (a[1] == t1[1] && b[1] == (*(u8**)(*(u8**)gWorldState + 0x20))[i * 4 + 1]) {
+            if (LinkPair(out, a, b, def, i, 0x1C, 0x20)) return;
+        } else {
+            if (LinkPair(out, a, b, def, i, 0x20, 0x1C)) return;
+        }
+    }
+}
+
+// 0x801C6BCC
+// Returns the record pointer for (zone = byte 1, index = u16 at 2), or NULL if out of range.
+u8* WaypointRef_GetRecord(u8* arg0) {
+    u8* w = *(u8**)gWorldState;
+    u8* zr;
+    if ((s32)arg0[1] > *(s32*)(w + 0x4)) {
+        return NULL;
+    }
+    zr = *(u8**)(w + 0x1A4) + arg0[1] * gZoneResourceSize;
+    if (*(u16*)(arg0 + 0x2) >= *(u32*)(zr + 0xCC)) {
+        return NULL;
+    }
+    if (WaypointRef_IsValid(arg0) == 0) {
+        return NULL;
+    }
+    zr = *(u8**)(w + 0x1A4) + arg0[1] * gZoneResourceSize;
+    return *(u8**)(zr + 0xD0) + (*(u16*)(arg0 + 0x2)) * 0x50;
+}
+
+// 0x801D3A84
+// Memory budget for an item id: 0 gives the base amount, ids in the first 6 groups give their
+// per-group amount (with the level-single-bank adjustments), later groups give derived values.
+u32 Zone_GetMemoryBudget(s32 id) {
+    s32 result = 0;
+    if (id == 0) {
+        return *(s32*)(gGlobalSettings + 0x4);
+    }
+    u8* s = gGlobalSettings;
+    s32 size0 = *(s32*)(s + 0x34);
+    if (size0 > 0 && id <= *(s32*)(s + 0x68)) {
+        result = *(s32*)(s + 0x8);
+        if (gLevelSingleBank != 0) {
+            result -= *(s32*)(s + 0xC) + *(s32*)(s + 0x10) + *(s32*)(s + 0x14) + *(s32*)(s + 0x18) + *(s32*)(s + 0x1C);
+        }
+        return result;
+    }
+    s32 size1 = *(s32*)(s + 0x38);
+    s32 size2 = *(s32*)(s + 0x3C);
+    s32 size3 = *(s32*)(s + 0x40);
+    s32 size4 = *(s32*)(s + 0x44);
+    s32 size5 = *(s32*)(s + 0x48);
+    // Groups 1..5: one amount each, forced to 1 on odd offsets when the level has two banks.
+    s32 idBase = 0;
+    for (s32 i = 1; i <= 5; i++) {
+        s32 size = *(s32*)(s + 0x34 + i * 4);
+        idBase += *(s32*)(s + 0x68 + (i - 1) * 4);
+        s32 idEnd = idBase + *(s32*)(s + 0x68 + i * 4);
+        if (size > 0 && id <= idEnd) {
+            result = *(s32*)(s + 0x8 + i * 4);
+            if (gLevelSingleBank == 0 && (id - (idBase + 1)) % 2 == 1) {
+                result = 1;
+            }
+            return result;
+        }
+    }
+    // Groups 6..12: cumulative id ranges.
+    s32 idEnd = 0;
+    for (s32 i = 0; i < 6; i++) {
+        idEnd += *(s32*)(s + 0x68 + i * 4);
+    }
+    for (s32 i = 6; i < 13; i++) {
+        s32 size = *(s32*)(s + 0x34 + i * 4);
+        idEnd += *(s32*)(s + 0x68 + i * 4);
+        if (size > 0 && id <= idEnd) {
+            switch (i) {
+            case 6:
+                return *(s32*)(s + 0x20);
+            case 7:
+                return *(s32*)(s + 0x24);
+            case 8:
+                return (size1 - 1) * *(s32*)(s + 0xC) + (size2 - 1) * *(s32*)(s + 0x10) +
+                       (size3 - 1) * *(s32*)(s + 0x14) + (size4 - 1) * *(s32*)(s + 0x18) +
+                       (size5 - 1) * *(s32*)(s + 0x1C);
+            case 9:
+                return *(s32*)(s + 0x28);
+            case 10:
+                return (*(s32*)(s + 0x58) * *(s32*)(s + 0x28)) / size;
+            case 11:
+                return *(s32*)(s + 0x28);
+            default:
+                return *(s32*)(s + 0x2C);
+            }
+        }
+    }
+    return result;
+}
+
+// 0x801F1920
+// Frees the world data: its three tables (when owned), the block itself, then the params struct.
+void World_FreeData(void) {
+    u8* w = *(u8**)((WorldParams*)sWorldParams)->out;
+    u8* b = *(u8**)(w + 0x2C);
+    if (b != NULL) {
+        s32 t = *(s32*)(w + 0x34);
+        if (t == 2) BufferFree(b);
+        else if (t == 1) BufferFree(b);
+    }
+    *(void**)(w + 0x2C) = NULL;
+    *(s32*)(w + 0x30) = 0;
+    *(s32*)(w + 0x34) = 0;
+
+    w = *(u8**)((WorldParams*)sWorldParams)->out;
+    b = *(u8**)(w + 0x38);
+    if (b != NULL) {
+        s32 t = *(s32*)(w + 0x40);
+        if (t == 2) BufferFree(b);
+        else if (t == 1) BufferFree(b);
+    }
+    *(void**)(w + 0x38) = NULL;
+    *(s32*)(w + 0x3C) = 0;
+    *(s32*)(w + 0x40) = 0;
+
+    w = *(u8**)((WorldParams*)sWorldParams)->out;
+    b = *(u8**)(w + 0x44);
+    if (b != NULL) {
+        s32 t = *(s32*)(w + 0x4C);
+        if (t == 2) BufferFree(b);
+        else if (t == 1) BufferFree(b);
+    }
+    *(void**)(w + 0x44) = NULL;
+    *(s32*)(w + 0x48) = 0;
+    *(s32*)(w + 0x4C) = 0;
+
+    w = *(u8**)((WorldParams*)sWorldParams)->out;
+    if (w != NULL) BufferFree(*(void**)(w - 4));
+    BufferFree(sWorldParams);
+    sWorldParams = NULL;
+}
+}

@@ -16,18 +16,16 @@ s32   Experiment_GetGrade(void* ray);                                        // 
 
 u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
 void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
-u8*   SpiritDrumsMidi_Construct(u8* self, s32 a);                                   // 0x80076D38
-void  SpiritDrums_SetupObjects(u8* self);                                          // 0x800759E8
+
 void  Welding_FindZoneObjects(u8* self);                                          // 0x800784EC
 void  Welding_BuildPlates(u8* p);                                             // 0x80078BB8
 void  Welding_LayoutPlates(u8* p);                                             // 0x80079004
-void  Brazier_Init(u8* self);                                          // 0x80086F84
+
 void  Welding_FindGun(u8* obj);                                           // 0x8007B20C
 void  fn_8007C4AC(u8* p);                                             // 0x8007C4AC
 u8*   Welding_DeletingDtor(u8* p, s32 del);                                    // 0x8007C4CC
 u8*   WeldingMeter_Construct(u8* self);                                          // 0x8007CED8
-void  BrainToss_Init(u8* self);                                          // 0x8007D860
-void  BrainToss_FindZoneObjects(u8* self, f32 a);                                   // 0x8007DDEC
+
 void  RobotEvolution_Init(u8* p);                                             // 0x8008F068
 void  RobotEvolutionRobot_Construct(u8* p);                                             // 0x8009210C
 u8*   RobotEvolutionRobot_Delete(u8* p, s32 del);                                    // 0x8009215C
@@ -46,8 +44,7 @@ void  AstralRift_SetupZone(u8* self);                                          /
 u8*   AstralObstacleList_Construct(u8* p);                                             // 0x8009B264
 void AstralObstacleList_Collect(u8* self);                                             // 0x8009B320
 u8*   AstralTrack_Construct(u8* p);                                             // 0x8009BE14
-void  fn_8010B16C(u8* p);                                             // 0x8010B16C
-void* SegmentPath_Delete(void* p, s32 del);                                  // 0x8010B184
+
 u8*   NISCamera_GetProp(u8* p);                                             // 0x800E4BFC
 void fn_800E4CB0(u8* arg0);                                      // 0x800E4CB0
 u8*   World_FindObjectKind15(u32 a0);                                            // 0x800E4D7C
@@ -56,32 +53,25 @@ void  AnimActor_Update(u8* obj, f32 t);                                    // 0x
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                 // 0x801AC184
 void* MemAllocCounted(s32 n);                                             // 0x801D40E0
 
-u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F61AC
 u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F6848
-u8* ThrowRecognizer_Construct(u8* p, s32 a4);                             // 0x801F7800
+
 void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                      // 0x801F94B0
 u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                     // 0x801F9544
-void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                      // 0x801FAAE0
+
 u8*   ExperimentResult_Init(u8* p);                                             // 0x802168DC
 void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
-
-void* memset(void* p, int c, unsigned long n);
 
 extern u8  gWorldState[];         // 0x803E6D00 (first word = world block pointer)
 
 extern f32 lbl_803462C8[];        // 0x803462C8
 
-extern u8  lbl_8035A950[];        // 0x8035A950 (vtable)
-extern s32 lbl_8035A938;          // 0x8035A938
 extern u8  lbl_8035AD08[];        // 0x8035AD08 (vtable)
-extern u8  lbl_8035AFD0[];        // 0x8035AFD0 (vtable)
-extern u8  lbl_8035B830[];        // 0x8035B830 (vtable)
+
 extern u8  lbl_8035BC90[];        // 0x8035BC90 (vtable)
 extern u8  lbl_8035C208[];        // 0x8035C208 (vtable)
 extern u8  lbl_8035C890[];        // 0x8035C890 (vtable)
 extern u8  gScriptCtx[];        // 0x803C4298 (+0x38 = controller)
 
-extern u8  gDanceObject[];        // 0x805FB138 (dance object pointer slot)
 extern u8  gWeldingState[];        // 0x805FB140 (welding object pointer slot)
 
 }
@@ -96,50 +86,6 @@ static const u32 kHashScrewPhilA       = 0x9DCA0651u;  // "screw_philA"
 typedef u8*  (*GetObjFn)(u8* self);
 
 extern "C" {
-
-// 0x800756E0
-// Instrument-object constructor: base setup, two controller-bound sub-objects, an array of four,
-// zeroed slot tables, a 0x4428-byte helper object, and the "E_instr_haunted_organ" ids.
-u8* SpiritDrums_Construct(u8* arg0) {
-    ExperimentBase_Construct(arg0, 1);
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
-    DrumMotionRecognizer_Construct(arg0 + 0x8C, *(s32*)(gScriptCtx + 0x38));
-    DrumMotionRecognizer_Construct(arg0 + 0x14C, *(s32*)(gScriptCtx + 0x38));
-    __construct_array(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
-    *(s32*)(arg0 + 0x5D4) = 0;
-    for (u8* e = arg0 + 0x5D8; e < arg0 + 0x6B8; e += 0x38) {
-        *(s32*)(e + 0x8) = 0;
-        *(s32*)(e + 0x2C) = 0;
-        *(s32*)(e + 0x30) = 0;
-        memset(e + 0xC, 0, 0x20);
-    }
-    *(f32*)(arg0 + 0x6B8) = 0.0f;
-    *(f32*)(arg0 + 0x6BC) = 50.0f;
-    *(s32*)(arg0 + 0x6C0) = 0;
-    *(s32*)(arg0 + 0x6C4) = 0;
-    *(s32*)(arg0 + 0x6C8) = 0;
-    *(void**)(arg0 + 0x6CC) = NULL;
-    *(s32*)(arg0 + 0x6D0) = 0;
-    *(s32*)(arg0 + 0x6D4) = 0;
-    *(s32*)(arg0 + 0x6D8) = 0;
-    *(s32*)(arg0 + 0x6DC) = 0;
-    *(u8**)gDanceObject = arg0;
-    memset(arg0 + 0x23C, 0, 0x190);
-    memset(arg0 + 0x3E0, 0, 0x190);
-    memset(arg0 + 0x3CC, 0, 0x14);
-    memset(arg0 + 0x570, 0, 0x14);
-    memset(arg0 + 0x584, 0, 0x10);
-    SpiritDrums_SetupObjects(arg0);
-    u8* helper = (u8*)MemAllocCounted(0x4428);
-    if (helper != NULL) helper = SpiritDrumsMidi_Construct(helper, lbl_8035A938);
-    *(u8**)(arg0 + 0x6CC) = helper;
-    fn_80075264(arg0, 0x377);
-    *(s32*)(arg0 + 0x8) = 0x1013;
-    *(s32*)(arg0 + 0xC) = 0x1014;
-    *(u32*)(arg0 + 0x30) = 0x0C9524ACu;  // "E_instr_haunted_organ_1"
-    *(u32*)(arg0 + 0x34) = 0x959C7516u;  // "E_instr_haunted_organ_2"
-    return arg0;
-}
 
 // 0x80077D1C
 // Welding-object constructor: base setup, two sub-objects and an array of twenty, clears the
@@ -208,107 +154,6 @@ u8* Welding_Construct(u8* arg0) {
     *(s32*)(arg0 + 0xC) = 0x1092;
     *(u32*)(arg0 + 0x30) = 0xEC5A0BBEu;
     *(u32*)(arg0 + 0x34) = 0x75535A04u;
-    return arg0;
-}
-
-// 0x8007D4DC
-// Constructor for an experiment object (vtable lbl_8035AFD0): base setup, a controller-bound
-// sub-object at +0xC8, zeroed state fields (some are bytes) and two follow-up init calls.
-u8* BrainToss_Construct(u8* arg0) {
-    ExperimentBase_Construct(arg0, 3);
-    *(s32*)(arg0 + 0x8C) = 0;
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035AFD0;
-    *(f32*)(arg0 + 0xA8) = 0.0f;
-    *(f32*)(arg0 + 0xB4) = 0.0f;
-    *(f32*)(arg0 + 0xB8) = 0.0f;
-    *(f32*)(arg0 + 0xBC) = 0.0f;
-    *(u8*)(arg0 + 0xC0) = 0;
-    ThrowRecognizer_Construct(arg0 + 0xC8, *(s32*)(gScriptCtx + 0x38));
-    *(s32*)(arg0 + 0x1F4) = 0;
-    *(s32*)(arg0 + 0x298) = 0;
-    *(s32*)(arg0 + 0x29C) = 0;
-    *(s32*)(arg0 + 0x2A0) = 0;
-    *(s32*)(arg0 + 0x2A8) = 0;
-    *(s32*)(arg0 + 0x2AC) = 0;
-    *(s32*)(arg0 + 0x31C) = 0;
-    *(u8*)(arg0 + 0x320) = 0;
-    *(f32*)(arg0 + 0x324) = 0.0f;
-    *(f32*)(arg0 + 0x328) = 0.0f;
-    *(u8*)(arg0 + 0x384) = 0;
-    *(f32*)(arg0 + 0x388) = -1.0f;
-    *(f32*)(arg0 + 0x38C) = 0.0f;
-    *(u8*)(arg0 + 0x394) = 0;
-    *(s32*)(arg0 + 0x398) = 0;
-    *(s32*)(arg0 + 0x39C) = 0;
-    *(s32*)(arg0 + 0x3A0) = 0;
-    *(s32*)(arg0 + 0x3A4) = 0;
-    *(s32*)(arg0 + 0x3A8) = 0;
-    *(s32*)(arg0 + 0x3AC) = 0;
-    *(f32*)(arg0 + 0x9C) = 0.0f;
-    *(f32*)(arg0 + 0xA0) = 0.0f;
-    *(f32*)(arg0 + 0xA4) = 0.0f;
-    *(f32*)(arg0 + 0x90) = 0.0f;
-    *(f32*)(arg0 + 0x94) = 0.0f;
-    *(f32*)(arg0 + 0x98) = 0.0f;
-    *(f32*)(arg0 + 0xB0) = 0.0f;
-    *(f32*)(arg0 + 0xAC) = 0.0f;
-    BrainToss_FindZoneObjects(arg0, 0.0f);
-    BrainToss_Init(arg0);
-    fn_80075264(arg0, 0x37B);
-    *(s32*)(arg0 + 0x8) = 0x298;
-    *(s32*)(arg0 + 0xC) = 0x299;
-    *(u32*)(arg0 + 0x30) = 0xDB15586Cu;  // "E_instr_IQ_injector_1"
-    *(u32*)(arg0 + 0x34) = 0x421C09D6u;
-    return arg0;
-}
-
-// 0x80086BE8
-// Constructor for an experiment object (vtable lbl_8035B830): base setup, two controller-bound
-// sub-objects (+0x3C0, +0x730), a large zeroed state block (+0x94..+0x34F), default 320x240 / 1.0
-// and 0.05 float fields, then the follow-up init.
-u8* Brazier_Construct(u8* arg0) {
-    ExperimentBase_Construct(arg0, 8);
-    *(s32*)(arg0 + 0x90) = 0;
-    *(void**)(arg0 + 0x4) = (void*)lbl_8035B830;
-    *(s32*)(arg0 + 0x350) = 0;
-    *(s32*)(arg0 + 0x354) = 0;
-    *(f32*)(arg0 + 0x3A8) = 0.0f;
-    *(s32*)(arg0 + 0x3AC) = 0;
-    *(s32*)(arg0 + 0x3B0) = 0;
-    *(f32*)(arg0 + 0x3B4) = 0.0f;
-    *(s32*)(arg0 + 0x3B8) = 0;
-    *(f32*)(arg0 + 0x3BC) = 0.0f;
-    ScreenspacePositionDetector_Construct(arg0 + 0x3C0, *(s32*)(gScriptCtx + 0x38));
-    *(s32*)(arg0 + 0x494) = 0;
-    *(f32*)(arg0 + 0x484) = 0.0f;
-    *(f32*)(arg0 + 0x488) = 0.0f;
-    *(f32*)(arg0 + 0x48C) = 0.0f;
-    *(f32*)(arg0 + 0x490) = 0.0f;
-    *(s32*)(arg0 + 0x498) = 0;
-    *(s32*)(arg0 + 0x49C) = 0;
-    *(s32*)(arg0 + 0x4A0) = 0;
-    *(s32*)(arg0 + 0x4A4) = 0;
-    *(s32*)(arg0 + 0x4A8) = 5;
-    *(f32*)(arg0 + 0x4AC) = 0.0f;
-    SpikeRecognizer_Construct(arg0 + 0x730, *(s32*)(gScriptCtx + 0x38));
-    *(u8*)(arg0 + 0x7E4) = 0;
-    *(f32*)(arg0 + 0x7E8) = 0.0f;
-    *(s32*)(arg0 + 0x7EC) = 0;
-    for (s32 o = 0x80C; o <= 0x828; o += 4) *(s32*)(arg0 + o) = 0;
-    *(f32*)(arg0 + 0x82C) = 320.0f;
-    *(f32*)(arg0 + 0x830) = 240.0f;
-    *(f32*)(arg0 + 0x834) = 1.0f;
-    for (s32 o = 0x94; o < 0x350; o += 4) *(s32*)(arg0 + o) = 0;
-    for (s32 o = 0; o < 10; o++) {
-        *(s32*)(arg0 + 0x358 + o * 4) = 0;
-        *(f32*)(arg0 + 0x380 + o * 4) = 0.05f;
-    }
-    Brazier_Init(arg0);
-    fn_80075264(arg0, 0x378);
-    *(s32*)(arg0 + 0x8) = 0x29D;
-    *(s32*)(arg0 + 0xC) = 0x29E;
-    *(u32*)(arg0 + 0x30) = 0xF0A517D5u;
-    *(u32*)(arg0 + 0x34) = 0x69AC466Fu;
     return arg0;
 }
 

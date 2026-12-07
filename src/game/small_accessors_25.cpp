@@ -56,15 +56,6 @@ extern "C" u32 NetworkDriver_IsServer(u8* a3) {
     return *(s32*)(a3 + 0x4) == 6 ? 1u : 0u;
 }
 
-// 0x80208CA8
-// Returns 1 when the byte at +0x8 is 0 or the word at +0x4 is 6, else 0.
-extern "C" s32 WiiDriver_IsServerOrOffline(u8* a3) {
-    if (*(u8*)(a3 + 0x8) == 0 || *(s32*)(a3 + 0x4) == 6) {
-        return 1;
-    }
-    return 0;
-}
-
 // 0x801F59F0
 // Returns the address a3 + 0x18 when 0x18 is below the word at +0x10 (unsigned), else NULL.
 extern "C" u8* fn_801F59F0(u8* a3) {

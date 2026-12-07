@@ -19,8 +19,6 @@ void  GetFriendStatusString(s32 a, s32 b);                                     /
 void  NetPlayerRecord_Clear(s32 a);                                            // 0x8013A654 (callback)
 void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
 
-s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                   // 0x8016195C
-void  FrameFx_FlagById(void* obj, s32 n);                                 // 0x801629D0
 void*  FSM_Fixup(void* p);                                          // 0x801BC574
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
@@ -38,8 +36,6 @@ extern u8   gNetPlayerData[];         // 0x80556E80 (player data block)
 
 extern u32  gFriendDisplayOrder[];         // 0x803F0E30 (slot table)
 extern u32  gFriendSlotFlags[];         // 0x803F0F30 (flag table, indexed by slot table value)
-
-extern u8   gFrameFx[];         // 0x8040E5F0 (frame effects object)
 
 extern u8   lbl_805FB1A4[];         // 0x805FB1A4 ([0] != 0: camera frozen)
 
@@ -103,47 +99,6 @@ u32 FixupFSMPoolCallback(u32 a0, u32 a1) {
         }
     }
     return 1;
-}
-
-// 0x801DB7E0
-// Screen blur effect: level clamped to 1..3, strength to 0..1, duration to 0.1..10.
-void FrameFxBlur(s32 a0, f32 a1, f32 a2) {
-    struct { s32 level; f32 strength; f32 duration; } args;
-
-    s32 level = 1;
-    if (a0 >= 1) {
-        level = (a0 <= 3) ? a0 : 3;
-    }
-    args.level = level;
-
-    f32 strength = 0.0f;
-    if (a1 >= 0.0f) {
-        strength = (a1 <= 1.0f) ? a1 : 1.0f;
-    }
-    args.strength = strength;
-
-    f32 duration = 0.1f;
-    if (a2 >= 0.1f) {
-        duration = (a2 <= 10.0f) ? a2 : 10.0f;
-    }
-    args.duration = duration;
-
-    FrameFx_FlagById(gFrameFx, 0);
-    fn_8016195C(gFrameFx, 0, 0, &args);
-}
-
-// 0x801DB748
-// Plays frame effect a0; effects 0..2 are stopped as a group first, otherwise only effect a0.
-void FrameFxPlay(u32 a0) {
-    s32 n = (s32)a0;
-    if (n >= 0 && n < 3) {
-        FrameFx_FlagById(gFrameFx, 0);
-        FrameFx_FlagById(gFrameFx, 1);
-        FrameFx_FlagById(gFrameFx, 2);
-    } else {
-        FrameFx_FlagById(gFrameFx, n);
-    }
-    fn_8016195C(gFrameFx, n, 0, NULL);
 }
 
 // 0x800F7808

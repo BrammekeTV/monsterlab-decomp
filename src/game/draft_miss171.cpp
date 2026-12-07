@@ -3,31 +3,20 @@
 #include "types.h"
 #include "revolution.h"
 
-typedef void* (*HeapAllocFn)(s32 size, s32 align, s32 flags, s32 a4, s32 a5);
-
 extern "C" {
-void* memcpy(void* d, const void* s, size_t n);
 
 void UIElement_UpdateTransform(void* obj);                                       // 0x8019C348
 
 void HudSendEvent(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (returns r3)
-s32  FSMTransition_AllowsState(u8* a, s32 b);                                    // 0x801BC4C4
+
 void fn_801BF714(u8* node);                               // 0x801BF714
 
 extern u8    sRendThread[];                                        // 0x8040AEA8
 extern s32   sRendQueueWrite;                                         // 0x805FB560
-extern u8*   gSgMem;                                         // 0x805FB608 (allocator object)
 
 extern void* gStringTable2;                                        // 0x805FB90C
-extern f32   lbl_805FF5AC;                                         // 0x805FF5AC (0.0f)
-extern f32   lbl_805FF5B0;                                         // 0x805FF5B0
 
-extern u8    lbl_80383EE8[];                                       // 0x80383EE8
-extern u8    lbl_80383F20[];                                       // 0x80383F20
-extern u8    lbl_80383F58[];                                       // 0x80383F58
-extern u8    lbl_80383F90[];                                       // 0x80383F90
-extern u8    lbl_80383FC4[];                                       // 0x80383FC4
 }
 
 // Resolves a packed action word: type 3 indexes the context's table (ctx+0x54), others pass through.
@@ -87,81 +76,6 @@ void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, 
         sRendQueueWrite = 0;
     }
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
-}
-
-// 0x8016A570
-// Resets (kind 0) or copies (kind 1) a block of 0x1C/0xC-byte records; other kinds do nothing.
-void AnimPose_Reset(u8* arg0) {
-    s32 kind = *(s32*)(arg0 + 0x4);
-    if (kind == 0) {
-        u8* rec = arg0 + *(s32*)(arg0 + 0x8);
-        for (s32 i = 0; i < *(s32*)(arg0 + 0x10); i++) {
-            *(f32*)(rec + 0x0) = lbl_805FF5AC;
-            *(f32*)(rec + 0x4) = lbl_805FF5AC;
-            *(f32*)(rec + 0x8) = lbl_805FF5AC;
-            *(f32*)(rec + 0xC) = lbl_805FF5AC;
-            *(f32*)(rec + 0x10) = lbl_805FF5AC;
-            *(f32*)(rec + 0x14) = lbl_805FF5AC;
-            *(f32*)(rec + 0x18) = lbl_805FF5B0;
-            rec += 0x1C;
-        }
-    } else if (kind == 1) {
-        u8* srcBase = *(u8**)(arg0 + 0x14);
-        u8* src = srcBase + *(s32*)(srcBase + 0x30);
-        u8* dst = arg0 + *(s32*)(arg0 + 0x8);
-        for (s32 i = 0; i < *(s32*)(arg0 + 0x10); i++) {
-            *(s32*)(dst + 0x0) = *(s32*)(src + 0x0);
-            *(s32*)(dst + 0x4) = *(s32*)(src + 0x4);
-            *(s32*)(dst + 0x8) = 0;
-            src += 8;
-            dst += 0xC;
-        }
-    }
-}
-
-// 0x8016B478
-// Copies the header fields of arg1 into arg0, clamps the element count to arg0's capacity,
-// then copies the two data blocks.
-void AnimPose_Copy(u8* arg0, u8* arg1) {
-    s32 count = *(s32*)(arg1 + 0x10);
-    s32 cap = *(s32*)(arg0 + 0xC);
-    if (cap < count) {
-        count = cap;
-    }
-    *(s32*)(arg0 + 0x10) = count;
-    *(void**)(arg0 + 0x14) = *(void**)(arg1 + 0x14);
-    *(void**)(arg0 + 0x1C) = *(void**)(arg1 + 0x1C);
-    *(f32*)(arg0 + 0x24) = *(f32*)(arg1 + 0x24);
-    memcpy(arg0 + 0x28, arg1 + 0x28, count * 4);
-    memcpy(arg0 + *(s32*)(arg0 + 0x8), arg1 + *(s32*)(arg1 + 0x8),
-           *(s32*)(arg0 + 0x18) * count);
-}
-
-// 0x8016B50C
-// Allocates a 0x50-byte record plus kind-dependent header space and count*elemSize data
-// from the allocator object (slot 0 is alloc(size, 0x10, 2, 0, 0)).
-// kind 0 uses 0x1C-byte elements, kind 1 uses 0xC, others 0.
-u8* AnimPose_Alloc(s32 kind, s32 count) {
-    s32 elemSize = 0;
-    if (kind == 0) {
-        elemSize = 0x1C;
-    } else if (kind == 1) {
-        elemSize = 0xC;
-    }
-    s32 dataSize = (count * 4 + 0x37) & ~0xF;
-    HeapAllocFn alloc = *(HeapAllocFn*)gSgMem;
-    u8* rec = (u8*)alloc(dataSize + elemSize * count, 0x10, 2, 0, 0);
-    *(s32*)(rec + 0x0) = 0x50;
-    *(s32*)(rec + 0x4) = kind;
-    *(s32*)(rec + 0x8) = dataSize;
-    *(s32*)(rec + 0xC) = count;
-    *(s32*)(rec + 0x10) = 0;
-    *(s32*)(rec + 0x14) = 0;
-    *(s32*)(rec + 0x18) = elemSize;
-    *(s32*)(rec + 0x1C) = 0;
-    *(s32*)(rec + 0x20) = 0;
-    *(f32*)(rec + 0x24) = lbl_805FF5AC;
-    return rec;
 }
 
 // 0x8017387C
@@ -245,59 +159,6 @@ BOOL FSMTransition_CheckCondition(u8* arg0, u8* arg1) {
         return 1;
     }
     return FireActionWord(word, arg1);
-}
-
-// 0x801BC5F0
-// Initialises the object's pointer slots: obj+0x34 gets a static block, each entry of the
-// array at obj+0 gets a static pointer, and each entry of the pointer array at obj+0x10
-// gets a static block chosen by its type (0..4).
-void FSM_FixupVtables(void* obj) {
-    u8* o = (u8*)obj;
-    *(void**)(o + 0x34) = lbl_80383F58;
-    u8* base = *(u8**)o;
-    s32 count = *(s32*)(o + 0x4);
-    for (s32 i = 0, off = 0; i < count; i++, off += 0x30) {
-        u8* elt = base + off;
-        if (elt != NULL) {
-            *(void**)elt = lbl_80383F90;
-        }
-    }
-    s32 count2 = *(s32*)(o + 0x1C);
-    for (s32 i = 0, off = 0; i < count2; i++, off += 4) {
-        u8* node = *(u8**)(*(u8**)(o + 0x10) + off);
-        s32 type = *(s32*)(node + 0x8);
-        if (type == 0) {
-            if (node != NULL) {
-                *(void**)node = lbl_80383FC4;
-            }
-        } else if (type == 2) {
-            if (node != NULL) {
-                *(void**)node = lbl_80383F58;
-            }
-        } else if (type == 3) {
-            if (node != NULL) {
-                *(void**)node = lbl_80383F20;
-            }
-        } else if (type == 4) {
-            if (node != NULL) {
-                *(void**)node = lbl_80383EE8;
-            }
-        }
-    }
-}
-
-// 0x801BC6F0
-// Looks up the entry with key id in the table at base+0x20 (count at +0x2C) and returns its
-// value if FSMTransition_AllowsState(value, sub) is 0; NULL otherwise.
-u8* FSM_FindGlobalTransition(u8* base, s32 sub, s32 id) {
-    s32 count = *(s32*)(base + 0x2C);
-    for (s32 i = 0, off = 0; i < count; i++, off += 0xC) {
-        u8* arr = *(u8**)(base + 0x20);
-        if (*(s32*)(arr + off) == id && FSMTransition_AllowsState(*(u8**)(arr + off + 0x4), sub) == 0) {
-            return *(u8**)(arr + off + 0x4);
-        }
-    }
-    return NULL;
 }
 
 // 0x801BE3A4

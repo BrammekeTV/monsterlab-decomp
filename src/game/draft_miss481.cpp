@@ -11,7 +11,6 @@ s32   Experiment_GetGrade(void* ray);                                  // 0x8007
 extern "C++" f32    lbl_803473F0[];      // 0x803473F0 (f32 table indexed by Experiment_GetGrade)
 extern "C++" f32    lbl_805FE47C;        // 0x805FE47C (lower clamp)
 extern "C++" f32    lbl_805FE488;        // 0x805FE488 (upper clamp)
-extern "C++" f32    lbl_805FE668;        // 0x805FE668 (float constant used as zero)
 
 extern "C" {
 
@@ -29,37 +28,6 @@ void fn_800C8900(u8* p, f32 delta) {
         out = v;
     }
     *(f32*)p = out;
-}
-
-// 0x800D9044
-// Advances a timed sequence at p by delta. +0x18 is the time scale, +0x1C the running total
-// (clamped to +0x20), +0x8 the entry array (0x1C bytes each, duration at +0x18), +0xC the entry
-// count, +0x10 the current entry index and +0x14 the time spent in that entry.
-void PathCamera_Advance(u8* p, f32 delta) {
-    f32 rem = delta * *(f32*)(p + 0x18);
-    f32 total = *(f32*)(p + 0x1C) + rem;
-    *(f32*)(p + 0x1C) = total;
-    if (total > *(f32*)(p + 0x20)) {
-        *(f32*)(p + 0x1C) = *(f32*)(p + 0x20);
-    }
-    while (rem > lbl_805FE668) {
-        u32 idx = *(u32*)(p + 0x10);
-        f32 elapsed = *(f32*)(p + 0x14) + rem;
-        *(f32*)(p + 0x14) = elapsed;
-        f32 dur = *(f32*)(*(u8**)(p + 0x8) + idx * 0x1C + 0x18);
-        if (elapsed > dur) {
-            u32 count = *(u32*)(p + 0xC);
-            if (idx == count - 1) {
-                *(f32*)(p + 0x14) = dur;
-                return;
-            }
-            rem = elapsed - dur;
-            *(u32*)(p + 0x10) = idx + 1;
-            *(f32*)(p + 0x14) = lbl_805FE668;
-        } else {
-            rem = lbl_805FE668;
-        }
-    }
 }
 
 // 0x8019CE58

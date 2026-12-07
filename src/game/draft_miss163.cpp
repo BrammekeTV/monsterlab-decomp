@@ -75,10 +75,13 @@ extern u8* lbl_805FBA78;            // 0x805FBA78
 extern u8  gHomeButtonIconFade;            // 0x805FBA7C
 extern u8* gSaveSystem;            // 0x805FBBE0
 
-extern f32 lbl_805FF5A8;            // 0x805FF5A8 (time scale)
 }
 
 extern "C" {
+
+extern "C" {
+void AnimTrack_Sample(u8* a);  // 0x8016A788
+}
 
 // 0x801FC1EC
 // Draws the full-screen fade quad: with gHomeButtonIconFade (alpha byte) nonzero, sets the four vertex
@@ -361,89 +364,6 @@ void Rend_LoadIdentityMatrix(void) {
     GXWGFifo._u16 = 0xB;
     GXWGFifo._u16 = 0;
     for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = out[i];
-}
-
-// 0x8016A788
-// Samples a compressed key track at its current time. Mode 0 (keyframes): the time ratio
-// (+0x24 / header +0x20) is scaled by lbl_805FF5A8 and clamped to 0..0xFFFF, then for each of
-// the track's keys (pointer list at +0x28, count +0x10) the quantised position (3 x s16, scaled
-// by the header's scale/offset floats at +hdr[0x2C]) and quaternion (4 x s16 / 32768) are
-// decoded and, when the next sample is later (+0x16 > +0x6), blended with it through
-// fn_80145F9C. The 0x1C-byte result (pos 3 floats + quat 4 floats) goes to the output array at
-// +offset(+8). Mode 1: copies one word per key (key+4) to the output array (0xC stride, +8).
-void AnimTrack_Sample(u8* a) {
-    s32 mode = *(s32*)(a + 4);
-    if (mode == 1) {
-        u8** keys = (u8**)(a + 0x28);
-        u8* out = a + *(s32*)(a + 8);
-        for (s32 i = 0; i < *(s32*)(a + 0x10); i++) {
-            u8* key = *keys++;
-            *(s32*)(out + 8) = *(s32*)(key + 4);
-            out += 0xC;
-        }
-        return;
-    }
-    if (mode < 0 || mode > 1) return;
-
-    u8* hdr = *(u8**)(a + 0x14);
-    s32 frame = 0xFFFF;
-    u8** keys = (u8**)(a + 0x28);
-    u8* out = a + *(s32*)(a + 8);
-    s32 ft = (s32)lrintf(lbl_805FF5A8 * (*(f32*)(a + 0x24) / *(f32*)(hdr + 0x20)));
-    s32 ftc = ft & ~(ft >> 31);
-    if (ftc <= 0xFFFF) frame = ftc;
-    f32* sc = (f32*)(hdr + *(s32*)(hdr + 0x2C));
-    f32 sx = sc[0], sy = sc[1], sz = sc[2];
-    f32 ox = sc[3], oy = sc[4], oz = sc[5];
-    const f32 kQ = 0.00003051851f;
-    for (s32 i = 0; i < *(s32*)(a + 0x10); i++) {
-        u8* k = *keys++;
-        f32 x = (f32) * (s16*)(k + 0x0);
-        f32 y = (f32) * (s16*)(k + 0x2);
-        f32 z = (f32) * (s16*)(k + 0x4);
-        f32 qa[4];
-        qa[0] = (f32) * (s16*)(k + 0x8) * kQ;
-        qa[1] = (f32) * (s16*)(k + 0xA) * kQ;
-        qa[2] = (f32) * (s16*)(k + 0xC) * kQ;
-        qa[3] = (f32) * (s16*)(k + 0xE) * kQ;
-        f32 pax = x * sx + ox;
-        f32 pay = y * sy + oy;
-        f32 paz = z * sz + oz;
-        s32 dt = (s32) * (u16*)(k + 0x16) - (s32) * (u16*)(k + 0x6);
-        if (dt > 0) {
-            f32 x2 = (f32) * (s16*)(k + 0x10);
-            f32 y2 = (f32) * (s16*)(k + 0x12);
-            f32 z2 = (f32) * (s16*)(k + 0x14);
-            f32 qb[4];
-            qb[0] = (f32) * (s16*)(k + 0x18) * kQ;
-            qb[1] = (f32) * (s16*)(k + 0x1A) * kQ;
-            qb[2] = (f32) * (s16*)(k + 0x1C) * kQ;
-            qb[3] = (f32) * (s16*)(k + 0x1E) * kQ;
-            f32 pbx = x2 * sx + ox;
-            f32 pby = y2 * sy + oy;
-            f32 pbz = z2 * sz + oz;
-            f32 t = (f32)(frame - (s32) * (u16*)(k + 0x6)) / (f32)dt;
-            f32 inv = 1.0f - t;
-            *(f32*)(out + 0x0) = pax * inv + pbx * t;
-            *(f32*)(out + 0x4) = pay * inv + pby * t;
-            *(f32*)(out + 0x8) = paz * inv + pbz * t;
-            f32 q[4];
-            fn_80145F9C(q, qa, qb, t);
-            *(f32*)(out + 0xC) = q[0];
-            *(f32*)(out + 0x10) = q[1];
-            *(f32*)(out + 0x14) = q[2];
-            *(f32*)(out + 0x18) = q[3];
-        } else {
-            *(f32*)(out + 0x0) = pax;
-            *(f32*)(out + 0x4) = pay;
-            *(f32*)(out + 0x8) = paz;
-            *(f32*)(out + 0xC) = qa[0];
-            *(f32*)(out + 0x10) = qa[1];
-            *(f32*)(out + 0x14) = qa[2];
-            *(f32*)(out + 0x18) = qa[3];
-        }
-        out += 0x1C;
-    }
 }
 
 // Binds track `src` to player `dst`: takes a reference on src, drops the old track (freeing it

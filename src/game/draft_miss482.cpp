@@ -17,7 +17,6 @@ extern f32 lbl_805FE0B0;            // 0x805FE0B0 (lower clamp)
 extern f32 lbl_805FE0B8;            // 0x805FE0B8 (table divisor)
 extern f32 lbl_805FE0BC;            // 0x805FE0BC (upper clamp)
 extern f32 lbl_805FDD08;            // 0x805FDD08 (float constant)
-extern f32 lbl_805FF830;            // 0x805FF830 (default result)
 
 extern f32 lbl_806000D8;            // 0x806000D8 (zero)
 extern f32 lbl_806000F4;            // 0x806000F4 (epsilon)
@@ -25,9 +24,6 @@ extern f32 lbl_806000F8;            // 0x806000F8 (angle, returned for x > 0)
 extern f32 lbl_806000FC;            // 0x806000FC (angle, returned for x <= 0)
 extern f32 lbl_80600100;            // 0x80600100 (half turn, added for x > 0, y <= 0)
 extern f32 lbl_80600104;            // 0x80600104 (negative half turn, added for x <= 0, y < 0)
-
-// Virtual-call signatures used below (called through a vtable slot read from the object).
-typedef void (*VFnObj)(u8*);
 
 typedef f32 (*VFnObjRetF32)(u8*);
 typedef u8* (*VFnObjRetPtr)(u8*);
@@ -49,63 +45,10 @@ s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                      
 
 void* MemAllocCounted(s32 n);                                              // 0x801D40E0
 void* AudioListeners_Reset(void* v);                                            // 0x80209814
-void  AnimTrack_ResolveKeyPointers(u8* p);                                              // 0x8016A3F8
-void  AnimTrack_SeekKeys(u8* p);                                              // 0x8016A43C
-void  AnimTrack_Sample(u8* p);                                              // 0x8016A788
-s32   UIElement_RestoreDefaults(u8* p);                                              // 0x8019B4E8
-s32 UIElement_ReleaseAnimPlayer(u8* p);                                              // 0x8019B684
-u8*    fn_8019552C(u8* list, s32 index);                                // 0x8019552C (returns a slot pointer; declared u32 in small_8019c.cpp)
 
 }
 
 extern "C" {
-
-// 0x801A4824
-// For each of the (w * h) slots of the grid at +0x1BC, calls the function at +0xC of each node
-// of the object's child list (+0x120, linked by +0x124).
-s32 UIGrid_RestoreDefaults(u8* arg0) {
-    s32 i;
-    s32 count;
-
-    UIElement_RestoreDefaults(arg0);
-    count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
-    for (i = 0; i < count; i++) {
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
-        u8* obj = (slot != NULL) ? *slot : NULL;
-        if (obj != NULL) {
-            u8* n = *(u8**)(obj + 0x120);
-            while (n != NULL) {
-                u8* sub = *(u8**)(n + 0x138);
-                (*(VFnObj*)(sub + 0xC))(n);
-                n = *(u8**)(n + 0x124);
-            }
-        }
-    }
-    return 0;
-}
-
-// 0x801A48DC
-// Same walk as UIGrid_RestoreDefaults, but calls the function at +0x10 and uses UIElement_ReleaseAnimPlayer as the prologue.
-s32 UIGrid_ReleaseAnimPlayer(u8* arg0) {
-    s32 i;
-    s32 count;
-
-    UIElement_ReleaseAnimPlayer(arg0);
-    count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
-    for (i = 0; i < count; i++) {
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
-        u8* obj = (slot != NULL) ? *slot : NULL;
-        if (obj != NULL) {
-            u8* n = *(u8**)(obj + 0x120);
-            while (n != NULL) {
-                u8* sub = *(u8**)(n + 0x138);
-                (*(VFnObj*)(sub + 0x10))(n);
-                n = *(u8**)(n + 0x124);
-            }
-        }
-    }
-    return 0;
-}
 
 // 0x8009C134
 // Counts the wrapped range [+0x70 .. +0x6C] (both must be >= 0), and if it exceeds +0xD0, returns
@@ -147,41 +90,6 @@ void BuzzsawObstacle_Activate(u8* arg0) {
     *(s32*)(arg0 + 0x15C) |= 0x600000;
     SetPropState(arg0, (u32)RandomU32() % (u32)*(s32*)(arg0 + 0x1A4), 0);
     *(u8*)(arg0 + 0x266) = 1;
-}
-
-// 0x8018BF60
-// Wraps the animation time at +0x24 of the player held by *arg0 into [0, length), resets the
-// frame counter, and runs the update steps (the first one only if the time moved backwards).
-void AnimPlayer_WrapTime(u8** arg0, f32 farg0) {
-    u8* p = *arg0;
-    u8* r31;
-    u8* q;
-    f32 var;
-    f32 old;
-
-    if (p == NULL) {
-        return;
-    }
-    r31 = *(u8**)(p + 0x14);
-    if (*(u8**)(r31 + 0x14) == NULL) {
-        return;
-    }
-    old = *(f32*)(r31 + 0x24);
-    var = farg0;
-    q = *(u8**)(r31 + 0x14);
-    while (var < lbl_805FF830) {
-        var += *(f32*)(q + 0x20);
-    }
-    while (var > *(f32*)(q + 0x20)) {
-        var -= *(f32*)(q + 0x20);
-    }
-    *(f32*)(r31 + 0x24) = var;
-    *(s32*)(r31 + 0x1C) = 0;
-    if (var < old) {
-        AnimTrack_ResolveKeyPointers(r31);
-    }
-    AnimTrack_SeekKeys(r31);
-    AnimTrack_Sample(r31);
 }
 
 // 0x801F60F8

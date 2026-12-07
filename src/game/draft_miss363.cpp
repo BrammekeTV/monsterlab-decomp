@@ -25,18 +25,6 @@ static inline f32 RSqrtRefined(f32 x) {
     return (f32)(1.0 / sqrt((f64)x));
 }
 
-// Clamp x to the range between a and b (either order).
-static inline f32 ClampAny(f32 x, f32 a, f32 b) {
-    if (a < b) {
-        if (x < a) return a;
-        if (x > b) return b;
-        return x;
-    }
-    if (x < b) return b;
-    if (x > a) return a;
-    return x;
-}
-
 // Displaces the midpoint of nodes a and b by a random offset of +-amp and stores it in dst (xyz at +0x4C).
 static inline void MidpointJitter(u8* dst, const u8* a, const u8* b, f32 amp) {
     f32 sx = *(f32*)(a + 0x4C) + *(f32*)(b + 0x4C);
@@ -109,78 +97,6 @@ void LightningBolt_Setup(u8* arg0, f32* arg1, f32* arg2) {
             }
         }
     }
-}
-
-// 0x801CFEF4
-// Random vec4 uniformly between the vec4 at arg1 (min) and arg2 (max): out = min + (max - min) * rand.
-void Vec4RandomBetween(u8* arg0, u8* arg1, u8* arg2) {
-    f32 hi0 = *(f32*)(arg2 + 0x0);
-    f32 lo0 = *(f32*)(arg1 + 0x0);
-    f32 hi1 = *(f32*)(arg2 + 0x4);
-    f32 lo1 = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x0) = lo0 + (hi0 - lo0) * Rand01();
-    f32 hi2 = *(f32*)(arg2 + 0x8);
-    f32 lo2 = *(f32*)(arg1 + 0x8);
-    *(f32*)(arg0 + 0x4) = lo1 + (hi1 - lo1) * Rand01();
-    f32 hi3 = *(f32*)(arg2 + 0xC);
-    f32 lo3 = *(f32*)(arg1 + 0xC);
-    *(f32*)(arg0 + 0x8) = lo2 + (hi2 - lo2) * Rand01();
-    *(f32*)(arg0 + 0xC) = lo3 + (hi3 - lo3) * Rand01();
-}
-
-// 0x801D0580
-// Random vec4 in +-arg2[i], plus the offset vec4 at arg1+0x10, each component clamped to [farg0, farg1].
-void Vec4RandomSpreadClamped(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
-    f32 x = RandSpread(*(f32*)(arg2 + 0x0));
-    *(f32*)(arg0 + 0x0) = x;
-    f32 y = RandSpread(*(f32*)(arg2 + 0x4));
-    *(f32*)(arg0 + 0x4) = y;
-    f32 z = RandSpread(*(f32*)(arg2 + 0x8));
-    *(f32*)(arg0 + 0x8) = z;
-    f32 w = RandSpread(*(f32*)(arg2 + 0xC));
-    *(f32*)(arg0 + 0xC) = w;
-    x += *(f32*)(arg1 + 0x10);
-    *(f32*)(arg0 + 0x0) = x;
-    y += *(f32*)(arg1 + 0x14);
-    *(f32*)(arg0 + 0x4) = y;
-    z += *(f32*)(arg1 + 0x18);
-    *(f32*)(arg0 + 0x8) = z;
-    w += *(f32*)(arg1 + 0x1C);
-    *(f32*)(arg0 + 0xC) = w;
-    f32 cx = ClampAny(x, farg0, farg1);
-    f32 cy = ClampAny(y, farg0, farg1);
-    f32 cz = ClampAny(z, farg0, farg1);
-    f32 cw = ClampAny(w, farg0, farg1);
-    *(f32*)(arg0 + 0x0) = cx;
-    *(f32*)(arg0 + 0x4) = cy;
-    *(f32*)(arg0 + 0x8) = cz;
-    *(f32*)(arg0 + 0xC) = cw;
-}
-
-// 0x801D09B0
-// Random vec4 in [-1, 1]; the xyz part is then normalised (zero stays zero).
-void Vec4RandomUnit(u8* arg0, u8* arg1) {
-    f32 rx = -1.0f + 2.0f * Rand01();
-    *(f32*)(arg0 + 0x0) = rx;
-    f32 ry = -1.0f + 2.0f * Rand01();
-    *(f32*)(arg0 + 0x4) = ry;
-    f32 rz = -1.0f + 2.0f * Rand01();
-    *(f32*)(arg0 + 0x8) = rz;
-    f32 x = *(f32*)(arg0 + 0x0);
-    f32 y = *(f32*)(arg0 + 0x4);
-    f32 z = *(f32*)(arg0 + 0x8);
-    f32 len2 = z * z + (x * x + y * y);
-    *(f32*)(arg0 + 0xC) = -1.0f + 2.0f * Rand01();
-    f32 nx = 0.0f, ny = 0.0f, nz = 0.0f;
-    if (len2 != 0.0f) {
-        f32 inv = RSqrtRefined(len2);
-        nx = x * inv;
-        ny = y * inv;
-        nz = z * inv;
-    }
-    *(f32*)(arg0 + 0x0) = nx;
-    *(f32*)(arg0 + 0x4) = ny;
-    *(f32*)(arg0 + 0x8) = nz;
 }
 
 // 0x801E3A30

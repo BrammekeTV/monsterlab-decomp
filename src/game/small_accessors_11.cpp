@@ -53,24 +53,9 @@ extern "C" f32 fn_801CE310(u8* a3) {
     return *(f32*)(a3 + 0x4);
 }
 
-// 0x801CE318
-extern "C" f32 ParticleDef_GetLifetime(u8* a3) {
-    return *(f32*)(a3 + 0x188);
-}
-
-// 0x801CE320
-extern "C" f32 Particle_GetLifetime(u8* a3) {
-    return *(f32*)(a3 + 0x9C);
-}
-
 // 0x801CE398
 extern "C" f32 fn_801CE398(u8* a3) {
     return *(f32*)(a3 + 0x0);
-}
-
-// 0x801CE3A8
-extern "C" f32 Particle_GetLifeLeft(u8* a3) {
-    return *(f32*)(a3 + 0xA0);
 }
 
 // 0x801CE478
@@ -86,36 +71,6 @@ extern "C" f32 fn_801CE6D0(u8* a3) {
 // 0x801CE718
 extern "C" u8* fn_801CE718(u8* a3) {
     return a3 + 0x1C;
-}
-
-// 0x801CE764
-extern "C" void Particle_SetLifetime(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x9C) = f1;
-}
-
-// 0x801CE414
-extern "C" u8* ParticleDef_GetSizeCurve(u8* a3) {
-    return a3 + 0xFC;
-}
-
-// 0x801CE41C
-extern "C" u8* Particle_GetSize(u8* a3) {
-    return a3 + 0x50;
-}
-
-// 0x801CE53C
-extern "C" u8* Particle_GetRotation(u8* a3) {
-    return a3 + 0x60;
-}
-
-// 0x801CFEE4
-extern "C" u8* ParticleDef_GetSpinBase(u8* a3) {
-    return a3 + 0x9C;
-}
-
-// 0x801CFEEC
-extern "C" u8* ParticleDef_GetSpinVariance(u8* a3) {
-    return a3 + 0xAC;
 }
 
 // 0x801EE38C
@@ -136,9 +91,4 @@ extern "C" s32 fn_801EE504(u8* a3) {
 // 0x801FA0A0
 extern "C" void fn_801FA0A0(u8* a3, f32 f1) {
     *(f32*)(a3 + 0xF8) = f1;
-}
-
-// 0x80208904
-extern "C" u32 WiiDriver_IsConnected(u8* a3) {
-    return *(u8*)(a3 + 0x8);
 }

@@ -15,47 +15,6 @@ f32    SegmentSegmentDistSq(u8* a, f32* b, u8* c, u8* d, f32* outT0, f32* outT1)
 
 extern "C" {
 
-// 0x800C09D8
-// Switches the active entry of a pointer table (index at +0): the old entry's node is parked 100 units
-// below its target and flagged, the new entry's node is moved onto its target; stores the new blend value.
-void MysticBrewZones_SwitchActive(u8* arg0, s32 arg1, f32 farg0) {
-    u8* old = *(u8**)(arg0 + *(s32*)(arg0 + 0x0) * 4 + 0x4);
-    if (old != NULL) {
-        f32 tx = *(f32*)(old + 0xC8);
-        f32 ty = *(f32*)(old + 0xCC);
-        f32 tz = *(f32*)(old + 0xD0);
-        u8* node = *(u8**)(old + 0x4);
-        *(f32*)(node + 0x0) = tx;
-        *(f32*)(node + 0x4) = ty - 100.0f;
-        *(f32*)(node + 0x8) = tz;
-        node = *(u8**)(old + 0x4);
-        *(u32*)(node + 0x20) |= 0x8000;
-        node = *(u8**)(old + 0x4);
-        *(u32*)(node + 0x20) |= 0x10000000;
-        node = *(u8**)(old + 0x4);
-        *(u32*)(node + 0x20) |= 0x4000;
-        node = *(u8**)(old + 0x4);
-        *(u32*)(node + 0x20) |= 0x10000000;
-    }
-    *(s32*)(arg0 + 0x0) = arg1;
-    u8* cur = *(u8**)(arg0 + arg1 * 4 + 0x4);
-    if (cur != NULL) {
-        u8* node = *(u8**)(cur + 0x4);
-        *(f32*)(node + 0x0) = *(f32*)(cur + 0xC8);
-        *(f32*)(node + 0x4) = *(f32*)(cur + 0xCC);
-        *(f32*)(node + 0x8) = *(f32*)(cur + 0xD0);
-        node = *(u8**)(cur + 0x4);
-        *(u32*)(node + 0x20) |= 0x8000;
-        node = *(u8**)(cur + 0x4);
-        *(u32*)(node + 0x20) |= 0x10000000;
-        node = *(u8**)(cur + 0x4);
-        *(u32*)(node + 0x20) |= 0x4000;
-        node = *(u8**)(cur + 0x4);
-        *(u32*)(node + 0x20) |= 0x10000000;
-    }
-    *(f32*)(arg0 + 0x168) = farg0;
-}
-
 // 0x800C0BA4
 // Deleting destructor: clears the 9 pairs of words, frees the block if del > 0.
 u8* fn_800C0BA4(u8* arg0, s32 arg1) {

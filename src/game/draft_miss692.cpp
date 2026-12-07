@@ -4,10 +4,8 @@
 
 struct ScopedLock { u8 pad[4]; };
 
-extern "C++" void* gEventMgr;   // 0x805FB6C8
-
 extern "C" {
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
+
 void* CharacterFind(s32 id);                                    // 0x800E876C
 s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
@@ -36,8 +34,6 @@ u8*   World_FindObjectKind15(u8* p);                                      // 0x8
 s32   UISlider_SetMinValueImpl(u8* a3, f32 f1);                             // 0x801A403C
 s32   UISlider_SetMaxValueImpl(u8* a3, f32 f1);                             // 0x801A4050
 
-void  ArmWrestleCodeList_AdvanceSequence(u8* p);                                      // 0x800B5CB0
-
 extern f32 lbl_805FDB28;
 extern f32 lbl_805FDB38;
 extern f32 lbl_805FDB6C;
@@ -48,13 +44,12 @@ extern f32 lbl_805FDC50;
 extern f32 lbl_805FDC68;
 extern f32 lbl_805FDD7C;
 extern f32 lbl_805FDD80;
-extern f32 lbl_805FDF18;
 
 extern const f32 lbl_803462E8[];
 extern f32 lbl_803463F8[];
 extern f32 lbl_80346418[];
 extern f32 lbl_80346428[];
-extern s32 lbl_80346248[];
+
 extern s32 lbl_80346A68[];
 extern u8 gScriptCtx[];
 }
@@ -227,117 +222,6 @@ s32 fn_8009F730(u8* p) {
         return 0;
     }
     return 1;
-}
-
-// Sends event 0xC608C842 to obj. The guard bit 0 of the block at obj+4 (+0x20)
-// is set while the event is sent, then cleared again when this call set it.
-static void SendGuardedEvent(u8* obj) {
-    u8* sub = *(u8**)(obj + 0x4);
-    s32 flags = *(s32*)(sub + 0x20);
-
-    if (!(flags & 1)) {
-        *(s32*)(sub + 0x20) = flags | 1;
-        EventSend(gEventMgr, obj, NULL, 0xC608C842u, 0, 0, 1, 0);
-        sub = *(u8**)(obj + 0x4);
-        *(s32*)(sub + 0x20) &= ~1;
-    } else {
-        EventSend(gEventMgr, obj, NULL, 0xC608C842u, 0, 0, 1, 0);
-    }
-}
-
-// 0x800A9520
-void GrowJuice_BeginSuccess(u8* p) {
-    *(f32*)(p + 0x8C) = lbl_805FDF18;
-    SendGuardedEvent(*(u8**)(p + 0x90));
-    SendGuardedEvent(*(u8**)(p + 0x94));
-}
-
-// 0x800A9690
-void GrowJuice_BeginFailure(u8* p) {
-    *(f32*)(p + 0x8C) = lbl_805FDF18;
-    SendGuardedEvent(*(u8**)(p + 0x90));
-    SendGuardedEvent(*(u8**)(p + 0x94));
-}
-
-// State 1: clears the code list at +0x4..+0x28 and fills it with random item codes
-// (count from a lookup table). State 2: counts +0x2C down by dt.
-// 0x800B59E8
-void ArmWrestleCodeList_Update(u8* p, f32 dt) {
-    s32 kind;
-    s32 total;
-    s32 i;
-    u8* cur;
-
-    ArmWrestleCodeList_AdvanceSequence(p);
-    kind = *(s32*)p;
-    if (kind == 2) {
-        *(f32*)(p + 0x2C) = *(f32*)(p + 0x2C) - dt;
-        return;
-    }
-    if (kind != 1) {
-        return;
-    }
-    *(s32*)p = 2;
-    *(s32*)(p + 0x30) = 0;
-    for (i = 0x4; i <= 0x28; i += 4) {
-        *(s32*)(p + i) = 0;
-    }
-    total = lbl_80346248[Experiment_GetGrade((void*)2)];
-    cur = p;
-    for (i = 0; i < total; i++) {
-        s32 r = (s32)(RandomU32() & 3);
-        s32 code = 0;
-        switch (r) {
-        case 0: code = 0x1089; break;
-        case 1: code = 0x108A; break;
-        case 2: code = 0x109C; break;
-        case 3: code = 0x109B; break;
-        }
-        cur += 4;
-        *(s32*)cur = code;
-    }
-}
-
-// Converts the code list at +0x4.. (after the count at +0x30) to a text string at +0x34.
-// Each code writes one letter at +0x34 + 2k followed by 0x3E (or 0 for the last).
-// 0x800B5B54
-void* ArmWrestleCodeList_BuildText(u8* p) {
-    s32 count;
-    s32 off = 0;
-    s32 i;
-
-    for (i = 0; i < 0x20; i++) {
-        *(u8*)(p + 0x34 + i) = 0x20;
-    }
-    count = *(s32*)(p + 0x30);
-    if (count < 0xA) {
-        u8* entry = p + count * 4;
-        s32 wOff = count * 2;
-        s32 n;
-        for (n = 0xA - count; n > 0; n--) {
-            s32 code = *(s32*)(entry + 4);
-            u8 ch;
-            off = wOff;
-            if (code == 0x1089) {
-                ch = 0x41;
-            } else if (code == 0x108A) {
-                ch = 0x42;
-            } else if (code == 0x109C) {
-                ch = 0x43;
-            } else if (code == 0x109B) {
-                ch = 0x5A;
-            } else {
-                *(u8*)(p + wOff + 0x35) = 0;
-                return p + 0x34;
-            }
-            *(u8*)(p + wOff + 0x34) = ch;
-            *(u8*)(p + wOff + 0x35) = 0x3E;
-            wOff += 2;
-            entry += 4;
-        }
-    }
-    *(u8*)(p + off + 0x35) = 0;
-    return p + 0x34;
 }
 
 // Refreshes the HUD widget, then resets the child block at +0x54 and the character state.

@@ -7,7 +7,6 @@ extern "C++" {
 extern u8 gGame[];
 extern u8 gWorldState[];
 
-extern void* gScreenSets;
 extern void* gEventMgr;
 extern u8* gBattle;
 extern "C" u8 sSirHeader[];
@@ -15,34 +14,27 @@ extern u8 gScriptCtx[];
 extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
 extern u8 gEffectEntryList[];
-extern u8 lbl_805FB1A4[];
+
 extern u8 lbl_805FB030[];
 extern u8 gScriptResultRegister[];
 extern u8* gEventTargetList;
 
 extern void* lbl_805FB010;
 extern void* lbl_805FB6D0;
-extern u8 lbl_803584A0[];
+
 extern s32 lbl_803582E0[];
 extern void* lbl_80358470[];
 extern u32 lbl_80358488[];
 extern void* gVictoryShotHiddenUI[];
 
-extern const char gUIStringBlock[];
 }
 
 extern "C" {
-void* ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
 
 void* EventPost(s32 id, void* sender);
 
-void* MemAllocCounted(s32 n);
-u8* BattleCtor(u8* b);
-void* WorldFindLocator(void* world, u32 hash);
 s32 WorldGetPhase(u8* world);
-void UILogDebugf(const char* fmt, ...);               // 0x8018D2B8 (debug log)
-void UIDebugLog(const char* fmt, ...);               // 0x8018D370 (debug log)
-void UIScreen_StopLoopingSfx(void* obj);
+
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
 void NodeRef_GetPosition(f32* out, u8* a1);
 BOOL StatusFlags_Test(s32 flags);
@@ -67,40 +59,13 @@ void fn_80162A70(u8* p);
 void fn_801BB478(u8* p, s32 a1);
 s32 WPADProbe(s32 chan, u32* out);
 s32 fn_80272B64(s32 chan, u8* out);
-void operator_delete(void* p);
+
 void Audio_ResetVoiceRecords(void);
 void Fader_Start(u8 a, f32 b);
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);
-
-// 0x80195064
-void UITopScreen_StopLoopingSfx(void) {
-    u8* sets;
-    s32 idx;
-    u8* screen;
-
-    sets = (u8*)ScreenSetsCurrent(gScreenSets);
-    if (sets == NULL) {
-        UILogDebugf(gUIStringBlock + 0x40);
-        screen = NULL;
-    } else {
-        idx = *(s32*)(sets + 0x60);
-        if (idx <= 0) {
-            UILogDebugf(gUIStringBlock + 0x14C);
-            screen = NULL;
-        } else {
-            screen = *(u8**)(sets + idx * 4 + 0x3C);
-            if (screen == NULL) {
-                UIDebugLog(gUIStringBlock + 0x170);
-            }
-        }
-    }
-    if (screen != NULL) {
-        UIScreen_StopLoopingSfx(screen);
-    }
-}
 
 // 0x800E9B8C
 void UnspawnAttachedParticleAtChild(void* a0, u32 a1) {
@@ -325,34 +290,6 @@ void* fn_8003F7DC(void) {
     return result;
 }
 
-// 0x8003D4B0
-void CombatContext_Construct(void) {
-    u8* temp;
-    u8* var;
-    u8* old;
-
-    lbl_805FB1A4[1] = 1;
-    if (gScriptCtx[0x1C] != 0x1C) {
-        temp = (u8*)MemAllocCounted(4);
-        if (temp != NULL) {
-            *(void**)temp = (void*)lbl_803584A0;
-            old = (u8*)lbl_805FB010;
-            if (old != NULL) {
-                ((void (*)(void*, s32))(*(void**)(*(u8**)old + 0x8)))(old, 1);
-                lbl_805FB010 = NULL;
-            }
-            var = (u8*)MemAllocCounted(0xB04);
-            if (var != NULL) {
-                var = BattleCtor(var);
-            }
-            gBattle = var;
-            lbl_805FB010 = temp;
-        }
-    }
-    WorldFindLocator(gWorldState, 0x834C7963u);
-    WorldFindLocator(gWorldState, 0xAAE1A370u);
-}
-
 // 0x80042B30
 void VictoryShot_FlashAndRestoreUI(void) {
     s32 i;
@@ -366,22 +303,6 @@ void VictoryShot_FlashAndRestoreUI(void) {
         if (obj != NULL) {
             ((void (*)(void*, s32))(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 2);
             gVictoryShotHiddenUI[i] = NULL;
-        }
-    }
-}
-
-// 0x80031090
-void Vec2Array_Delete(u8* arg0, s32 arg1) {
-    u8* inner;
-
-    if (arg0 != NULL) {
-        *(s32*)(arg0 + 0x4) = 0;
-        inner = *(u8**)arg0;
-        if (inner != NULL) {
-            operator_delete(inner);
-        }
-        if (arg1 > 0) {
-            operator_delete(arg0);
         }
     }
 }

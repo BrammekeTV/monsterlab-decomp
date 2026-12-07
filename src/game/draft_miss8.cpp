@@ -35,27 +35,20 @@ u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8
 void   fn_8001B128(void* hud);                                            // 0x8001B128
 void   fn_8001B164(u8* hud);                                              // 0x8001B164
 
-u8*    Entity_Game_Construct(u8* p, s32 type, u8* rec, s32 reset);                                                // 0x80062C80
 s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
 void*  ExperimentHud_FindWidget(void);                                                 // 0x80070F4C
-
-void   SphereGraph_Construct(u8* p);                                                // 0x800DE5B4
 
 void*  MemAllocCounted(s32 n);                                                // 0x801D40E0
 
 u32    fn_801F38F8(u8* a3);                                               // 0x801F38F8
 void*  AudioListeners_Reset(void* v);                                              // 0x80209814
 
-extern void* gLab;                           // 0x805FBBC8
-
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: pointer to the world block)
 extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
 
-extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
-extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
 extern u8 gScriptCtx[];                    // 0x803C4298
 extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
 
@@ -65,19 +58,6 @@ extern s32 gFrameCallbackCount;                     // 0x805FB458 (callback tabl
 extern void* gVoiceSfxHandle;                   // 0x805FBBAC (voice SFX handle)
 extern f32 lbl_805FE8B0;                     // 0x805FE8B0
 extern f32 lbl_805FEAF8;                     // 0x805FEAF8
-extern u8 lbl_803C68B0[];                    // 0x803C68B0
-extern u8 lbl_803C6900[];                    // 0x803C6900
-extern u8 lbl_803C6970[];                    // 0x803C6970
-extern u8 lbl_803C69E8[];                    // 0x803C69E8
-extern u8 lbl_803C6A38[];                    // 0x803C6A38
-extern u8 lbl_803C6AA0[];                    // 0x803C6AA0
-extern u8 lbl_803C6B30[];                    // 0x803C6B30
-extern u8 lbl_803C6BF0[];                    // 0x803C6BF0
-extern u8 lbl_803C6C78[];                    // 0x803C6C78
-extern u8 lbl_803C6D18[];                    // 0x803C6D18
-extern u8 lbl_803C6D98[];                    // 0x803C6D98
-extern u8 lbl_803C6F10[];                    // 0x803C6F10
-extern u8 lbl_803C6F40[];                    // 0x803C6F40
 
 static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
 
@@ -133,41 +113,6 @@ s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32
         }
     }
     return 1;
-}
-
-// 0x8006F61C
-// Constructor: base constructor, sets the vtable and, if the child at +4 exists, flags it (|4) and
-// sets its state byte to 2. Returns the object.
-u8* Entity_Static_Construct(u8* arg0, s32 type, u8* rec, s32 reset) {
-    Entity_Game_Construct(arg0, type, rec, reset);
-    u8* child = *(u8**)(arg0 + 0x4);
-    *(void**)arg0 = lbl_8035A4C8;
-    if (child != NULL) {
-        *(u32*)(child + 0x1C) = *(u32*)(child + 0x1C) | 4;
-        *(u8*)(*(u8**)(arg0 + 0x4) + 0x34) = 2;
-    }
-    return arg0;
-}
-
-// 0x800701A4
-// Returns the HUD config block for the current lab state (gLab+0x48, -1..11), or NULL.
-void* Lab_GetHudConfig(void) {
-    switch (*(s32*)((u8*)gLab + 0x48)) {
-    case -1: return lbl_803C6F40;
-    case 0:  return lbl_803C6970;
-    case 1:  return lbl_803C6BF0;
-    case 2:  return lbl_803C6AA0;
-    case 3:  return lbl_803C6A38;
-    case 4:  return lbl_803C6900;
-    case 5:  return lbl_803C68B0;
-    case 6:  return lbl_803C6B30;
-    case 7:  return lbl_803C69E8;
-    case 8:  return lbl_803C6F10;
-    case 9:  return lbl_803C6D18;
-    case 10: return lbl_803C6D98;
-    case 11: return lbl_803C6C78;
-    }
-    return NULL;
 }
 
 // 0x800A75C8
@@ -252,19 +197,6 @@ void ConversationHud_ShowQuestGiver(u8* arg0) {
             }
         }
     }
-}
-
-// 0x800DEC78
-// Constructor: sets the vtable, initialises the subobject at +0xC, stores the owner at +8 and
-// zeroes three floats. Returns the object.
-u8* CameraMode_Construct(u8* arg0, s32 arg1) {
-    *(void**)arg0 = lbl_8035FDF8;
-    SphereGraph_Construct(arg0 + 0xC);
-    *(s32*)(arg0 + 0x8) = arg1;
-    *(f32*)(arg0 + 0x50) = lbl_805FE8B0;
-    *(f32*)(arg0 + 0x34) = lbl_805FE8B0;
-    *(f32*)(arg0 + 0x3C) = lbl_805FE8B0;
-    return arg0;
 }
 
 // 0x800E03F0

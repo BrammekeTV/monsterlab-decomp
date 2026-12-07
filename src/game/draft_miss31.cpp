@@ -10,13 +10,11 @@
 #include "types.h"
 #include "game/part.h"
 
-typedef void (*WidgetVFn)(void* self, s32 arg);
-
 extern "C" {
 #include "game/script_callbacks.h"
 
 void  fn_8000B7A8(u8* p, s32 a, s32 b);                          // 0x8000B7A8
-void  LT_RefreshSlotHighlights(u8* mgr);                                      // 0x8001D4FC (lightning manager refresh)
+
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
 void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
@@ -47,7 +45,6 @@ void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
 void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
 BOOL  StatusFlags_Test(s32 flags);                                    // 0x801F56FC
 
-void* AudioListeners_Reset(void* v);                                      // 0x80209814
 u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
 u32    fn_8021D310(u8* p);                                        // 0x8021D310
 u32    fn_8021D318(u8* p);                                        // 0x8021D318
@@ -57,13 +54,11 @@ s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d); 
 
 void* MemAllocDefault(u32 size);                                 // 0x801D4F18 (default allocator)
 s32   PartGetCurrentHealth(const PartInstance* p);               // 0x8021EF68
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
+
 void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 u32   StringHash(const char* s);                                 // 0x801EB704
-int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EF8
 
-void  UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
 extern "C++" void UpdateAllZoneEntities(void);                   // 0x80010228
@@ -81,7 +76,7 @@ extern u8 gMainHeap[];               // 0x8047CAC0 (engine heaps, second one at 
 extern u8 gConnectionLock[];               // 0x80556AB0 (connection lock object)
 
 extern "C" s32 gCurrentMemPool;                // 0x805F95F8 (current memory pool index, -1 = none)
-extern u8* lbl_805FAF78;                // 0x805FAF78 (lightning manager)
+
 extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
 extern s32 gConnectionState;                // 0x805FB368
 extern s32 lbl_805FB36C;                // 0x805FB36C
@@ -99,7 +94,6 @@ extern u32 gFreeCallsLo;                // 0x805FB7DC (free call counter, low wo
 extern u8 lbl_805FB7E1;                 // 0x805FB7E1 (pool allocation disabled flag)
 extern s32 gConnectionNesting;                // 0x805FBB48 (connection nesting counter)
 extern s32 lbl_805FBB64;                // 0x805FBB64
-extern void* gVoiceSfxHandle;              // 0x805FBBAC (voice SFX handle)
 
 }
 
@@ -108,50 +102,6 @@ extern "C++" void* gScreenSets;         // 0x805FB654
 extern "C++" s32 gZoneResourceSize;     // 0x805FB94C
 
 extern "C" {
-
-// 0x8001E508
-// Lightning manager: selects part index arg0 in the part picker. Deselects the old entry's widget,
-// selects the new one, writes the "n/m" counter text and plays the select sound. Returns 1 if the
-// selection changed.
-s32 LT_SelectPartIndex(s32 arg0) {
-    u8* mgr = lbl_805FAF78;
-    if (mgr == NULL || *(s32*)(mgr + 0xA80) == arg0) return 0;
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return 0;
-    void* root = ScreenSetFindWidget(set, 0xAD57FC00u);
-    if (root == NULL) return 0;
-
-    s32 prev = *(s32*)(mgr + 0xA80);
-    if (prev != -1) {
-        u8* w = (u8*)UIWidgetFindChild(root, *(u32*)(mgr + prev * 4 + 0xC1C));
-        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-    }
-    *(s32*)(lbl_805FAF78 + 0xA80) = arg0;
-    mgr = lbl_805FAF78;
-    s32 cur = *(s32*)(mgr + 0xA80);
-    if (cur != -1) {
-        u8* w = (u8*)UIWidgetFindChild(root, *(u32*)(mgr + cur * 4 + 0xC1C));
-        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 2);
-
-        void* text = UIWidgetFindChild(root, *(u32*)(mgr + cur * 4 + 0xC30));
-        if (text != NULL) {
-            char buf[16] = { 0 };
-            u8* entry = mgr + *(s32*)(mgr + 0xA80) * 0x1A4;
-            s32 sel = *(s32*)(entry + 0x198);
-            s32 last = *(s32*)(entry + 0x1A0) - 1;
-            SysSprintf(buf, "%d/%d", (sel + 1) % (last + 1), last, sel + 1);
-            UISetText(text, buf, 1);
-        }
-        if (gVoiceSfxHandle == NULL) {
-            void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
-            gVoiceSfxHandle = v;
-        }
-        PlaySound(0x175183F7u, 0, 0, 0, 0, 0);
-    }
-    LT_RefreshSlotHighlights(lbl_805FAF78);
-    return 1;
-}
 
 // 0x8004DAF8
 // Builds the part-record for a combat creature c (stored at c+0xC4C) and creates the entity for

@@ -4,14 +4,12 @@
 // Callees and globals (prototypes match the other files that declare them).
 extern "C" {
 
-BOOL   ZoneIsLoaded(void* world, s32 zone);             // 0x8012F408
 f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
 u64    fn_801425DC(u8* timer);                          // 0x801425DC (64-bit timer read)
 
 void   fn_801C83AC(u8* mgr, u8* item);                  // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
 
-extern u8   gWorldState[];                              // 0x803E6D00
 extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
 extern s32  gPadChannelState;                               // 0x80400FE0 (4-entry table)
 extern u8   gParticleEffectMgr[];                             // 0x8047C760 (effect manager)
@@ -63,45 +61,6 @@ s32 PadChannelState_Get(s32 idx) {
     return (&gPadChannelState)[idx];
 }
 
-// 0x8019C9F4
-// Walks the linked list at +0x4 and writes *value into the node whose key (+0x4)
-// equals key.
-void UIGrid_SetEventValue(u8* p, u32 key, s32* value) {
-    u8* node = *(u8**)(p + 0x4);
-    while (node != NULL) {
-        if (*(u32*)(node + 0x4) == key) {
-            *(s32*)(node + 0x8) = *value;
-            return;
-        }
-        node = *(u8**)node;
-    }
-}
-
-// 0x8019CA2C
-// Searches the three lists at +0x4, +0x8, +0xC for key; sets the first match's
-// value to 0x3FFFF (list 1) or 0 (lists 2 and 3).
-void UIGrid_ResetEventValue(u8* p, u32 key) {
-    u8* node;
-    for (node = *(u8**)(p + 0x4); node != NULL; node = *(u8**)node) {
-        if (*(u32*)(node + 0x4) == key) {
-            *(s32*)(node + 0x8) = 0x3FFFF;
-            return;
-        }
-    }
-    for (node = *(u8**)(p + 0x8); node != NULL; node = *(u8**)node) {
-        if (*(u32*)(node + 0x4) == key) {
-            *(s32*)(node + 0x8) = 0;
-            return;
-        }
-    }
-    for (node = *(u8**)(p + 0xC); node != NULL; node = *(u8**)node) {
-        if (*(u32*)(node + 0x4) == key) {
-            *(s32*)(node + 0x8) = 0;
-            return;
-        }
-    }
-}
-
 // 0x8019EA7C
 // Stores p as the current list head and marks every entry whose name string is
 // non-empty (entries are 0x14 bytes, name pointer at +0) with -1 at +0xC.
@@ -127,17 +86,6 @@ u8* FSMState_FindTransition(u8* p, s32 id) {
         }
     }
     return NULL;
-}
-
-// 0x801C6634
-// Returns 1 when the zone byte at +1 is loaded in gWorldState and the byte at +0
-// is not 0xFF, else 0.
-s32 ZoneRef_IsLoaded(u8* p) {
-    s32 result = 0;
-    if (*(u8*)p != 0xFF && ZoneIsLoaded(gWorldState, (s32)*(u8*)(p + 1)) != 0) {
-        result = 1;
-    }
-    return result;
 }
 
 // 0x801ED050

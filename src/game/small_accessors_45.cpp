@@ -251,9 +251,6 @@ extern "C" void fn_8012CDF8(void*) {}
 // 0x8012F33C
 extern "C" void fn_8012F33C(void*) {}
 
-// 0x80131A14
-extern "C" void WorldRefreshZones(void*) {}
-
 // 0x80132094
 extern "C" void fn_80132094(void) {}
 

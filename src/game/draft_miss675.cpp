@@ -18,25 +18,6 @@ u8*    fn_801483BC(s32 idx);                                                // 0
 void   ThrowRecognizer_FindPeak(u8* ring, u8* out);                                      // 0x801F76D4 (ring scan, fills 0x1C-byte result)
 void*  MemAllocDefault(u32 size);                                           // 0x801D4650
 
-void   Vec3Copy(Vec3* out, const Vec3* v);                                  // 0x80052640
-void   Vec3Assign(Vec3* out, const Vec3* v);                                // 0x80053354
-void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);                    // 0x80053370
-f32    Vec3LengthSqOf(const Vec3* v);                                       // 0x80054A90
-void   fn_80052638(void);                                                // 0x80052638 (empty leaf)
-u8*    fn_801ADF4C(u8* a3);                                                 // 0x801ADF4C
-u8*    fn_801ADF54(u8* a3);                                                 // 0x801ADF54
-u8*    fn_801ADF5C(u8* a3);                                                 // 0x801ADF5C
-u8*    fn_801ADF64(u8* a3);                                                 // 0x801ADF64
-s32    fn_801AD47C(u8* a, u8* b, u8* c, u8* out, s32 flag, f32 margin);     // 0x801AD47C
-s32    BoxBoxPenetration(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin);   // 0x801AD6AC
-s32    fn_801ADB44(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32 farg1);   // 0x801ADB44
-s32    fn_801AE544(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1);     // 0x801AE544
-s32    SegmentVsAabb(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin);   // 0x801AE9AC
-s32    SegmentVsObb(u8* a, u8* b, u8* c, u8* h, u8* m, u8* out, f32 margin); // 0x801AEE84
-s32    fn_801AF770(u8* c, u8* a, u8* b, u8* out, f32 r0, f32 r1); // 0x801AF770 (r7 is overwritten inside)
-s32    RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   // 0x801C2C60
-s32    fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   // 0x801C3170
-
 extern u8        gGame[];            // 0x803B53A0
 extern u8        gScriptCtx[];     // 0x803C4298 (+0x38: pad channel)
 
@@ -205,101 +186,6 @@ s32 CIPanner_Update(u8* p, f32* outPos, f32* outDir, f32 dt) {
     outPos[1] = py - (outDir[1] * back);
     outPos[2] = pz - (outDir[2] * back);
     return 1;
-}
-
-// 0x801AE608
-// Collision dispatch by the shape type at b+0xC (0..7): picks the swept-sphere / box / capsule
-// test for sphere a (centre +0x14 to +0x20, radius +0x3C) against shape b. `outside` is set when
-// a's travel segment is longer than its radius. Types 1 and 2 (and anything above 7) report no
-// hit. alt replaces out when e is zero.
-s32 CollisionPrimitive_Sphere_CollideSwept(u8* a, u8* alt, u8* b, u8* out, s32 flag, u8* d, s32 e) {
-    Vec3 seg;
-    Vec3Sub(&seg, (Vec3*)(a + 0x14), (Vec3*)(a + 0x20));
-    s32 outside = 0;
-    f32 r = *(f32*)(a + 0x3C);
-    if (Vec3LengthSqOf(&seg) > r * r) outside = 1;
-    switch (*(u32*)(b + 0xC)) {
-    case 0: {
-        if (outside != 0) {
-            if (e == 0) out = alt;
-            Vec3 cA14, cA20, cB14;
-            Vec3Assign(&cA14, (Vec3*)(a + 0x14));
-            Vec3Assign(&cA20, (Vec3*)(a + 0x20));
-            Vec3Assign(&cB14, (Vec3*)(b + 0x14));
-            return fn_801AF770((u8*)&cB14, (u8*)&cA20, (u8*)&cA14, out, *(f32*)(b + 0x3C), *(f32*)(a + 0x3C));
-        }
-        return fn_801ADB44(b + 0x14, a + 0x14, (e != 0) ? out : alt, flag, d, *(f32*)(b + 0x3C), *(f32*)(a + 0x3C));
-    }
-    case 3:
-        return fn_801AE544(a + 0x14, b + 0x14, b + 0x40, *(f32*)(a + 0x3C), *(f32*)(b + 0x3C));
-    case 4: {
-        if (outside != 0) {
-            if (e == 0) out = alt;
-            Vec3 cB3C, cB14, cA14, cA20;
-            Vec3Assign(&cB3C, (Vec3*)(b + 0x3C));
-            Vec3Assign(&cB14, (Vec3*)(b + 0x14));
-            Vec3Assign(&cA14, (Vec3*)(a + 0x14));
-            Vec3Assign(&cA20, (Vec3*)(a + 0x20));
-            // The asm also passes r8 = flag; SegmentVsAabb does not read it.
-            return SegmentVsAabb((u8*)&cA20, (u8*)&cA14, (u8*)&cB14, (u8*)&cB3C, out, *(f32*)(a + 0x3C));
-        }
-        if (e == 0) out = alt;
-        Vec3 cB3C;
-        Vec3Assign(&cB3C, (Vec3*)(b + 0x3C));
-        return fn_801AD47C(b + 0x14, (u8*)&cB3C, a + 0x14, out, flag, *(f32*)(a + 0x3C));
-    }
-    case 5: {
-        Vec3 pos[2];
-        s32 n;
-        f32 dist[2];
-        fn_80052638();
-        fn_80052638();
-        u8* c = fn_801ADF54(b);
-        u8* bb = fn_801ADF4C(b);
-        if (RayVsSphere(*(f32*)(a + 0x3C), a + 0x14, bb, c, &n, (f32*)pos, dist) != 0) {
-            if (n > 0) {
-                Vec3Copy((Vec3*)out, &pos[0]);
-                *(f32*)(out + 0x18) = dist[0];
-            }
-            return 1;
-        }
-        return 0;
-    }
-    case 6: {
-        Vec3 pos[2];
-        s32 n;
-        f32 dist[2];
-        fn_80052638();
-        fn_80052638();
-        u8* c = fn_801ADF64(b);
-        u8* bb = fn_801ADF5C(b);
-        if (fn_801C3170(*(f32*)(a + 0x3C), a + 0x14, bb, c, &n, (f32*)pos, dist) != 0) {
-            if (n > 0) {
-                Vec3Copy((Vec3*)out, &pos[0]);
-                *(f32*)(out + 0x18) = dist[0];
-            }
-            return 1;
-        }
-        return 0;
-    }
-    case 7: {
-        if (outside != 0) {
-            if (e == 0) out = alt;
-            Vec3 cB6C, cA14, cA20;
-            Vec3Assign(&cB6C, (Vec3*)(b + 0x6C));
-            Vec3Assign(&cA14, (Vec3*)(a + 0x14));
-            Vec3Assign(&cA20, (Vec3*)(a + 0x20));
-            // The asm also passes r9 = flag; SegmentVsObb does not read it.
-            return SegmentVsObb((u8*)&cA20, (u8*)&cA14, b + 0x14, (u8*)&cB6C, b + 0x3C, out, *(f32*)(a + 0x3C));
-        }
-        if (e == 0) out = alt;
-        Vec3 cB6C;
-        Vec3Assign(&cB6C, (Vec3*)(b + 0x6C));
-        return BoxBoxPenetration(b + 0x14, (u8*)&cB6C, b + 0x3C, a + 0x14, out, flag, *(f32*)(a + 0x3C));
-    }
-    default:
-        return 0;
-    }
 }
 
 // Result of ThrowRecognizer_FindPeak (peak scan over a ring of floats), 0x1C bytes.

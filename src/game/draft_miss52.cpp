@@ -16,11 +16,6 @@ void  fn_801B4C40(u8* ent);                                             // 0x801
 BOOL  ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
 void* memcpy(void* d, const void* s, size_t n);
 
-void  operator_delete(void* p);                                         // 0x801D426C
-void* MemAllocCounted(s32 n);                                               // 0x801D40E0
-s32   fn_80336BF8(u8* file, const char* fmt, ...);                      // 0x80336BF8
-void  fn_8033B09C(void);                                                // 0x8033B09C
-
 int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 
 u32   RandomU32(void);                                                  // 0x80143460
@@ -80,7 +75,7 @@ BOOL  NetDriver_IsServerOrOffline(void);                                        
 
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gGame[];                // 0x803B53A0
-extern u8   __files[];              // 0x803B4978
+
 extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
 extern u8   gEffectTable[];         // 0x8047C7AC
@@ -207,64 +202,6 @@ void GameUpdateCountdownTimer(u8* p, f32 dt) {
         (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 2);
         UIElement_SetVisibleFlag(kHashTimerGroup, 0);
     }
-}
-
-// 0x800311E8
-// vector<Vec2>::push_back for the container {data, size, capacity} (8-byte elements). Grows by
-// about 1.6x/1.5x when full, with the MSL "vector length error" / allocation checks.
-void Vec2Array_PushBack(u8* vec, f32* pt) {
-    f32 x = pt[0], y = pt[1];
-    u32 size = *(u32*)(vec + 4);
-    u32 cap = *(u32*)(vec + 8);
-    if (size < cap) {
-        u8* data = *(u8**)(vec + 0);
-        *(u32*)(vec + 4) = size + 1;
-        *(f32*)(data + size * 8) = x;
-        *(f32*)(data + size * 8 + 4) = y;
-        return;
-    }
-    if (0x1FFFFFFFu - cap < 1u) {
-        fn_80336BF8(__files + 0xA0, "vector length error");
-        fn_8033B09C();
-    }
-    u32 need = (*(u32*)(vec + 4) + 1) - *(u32*)(vec + 8);
-    u32 oldcap = *(u32*)(vec + 8);
-    if (need > 0x1FFFFFFFu - oldcap) {
-        fn_80336BF8(__files + 0xA0, "vector length error");
-        fn_8033B09C();
-    }
-    u32 newcap;
-    if (oldcap < 0x0AAAAAAAu) {
-        u32 g = (((oldcap + 1) * 4) - (oldcap + 1)) / 5;
-        newcap = oldcap + (g < need ? need : g);
-    } else if (oldcap < 0x15555554u) {
-        u32 g = (oldcap + 1) >> 1;
-        newcap = oldcap + (g < need ? need : g);
-    } else {
-        newcap = 0x1FFFFFFFu;
-    }
-    if (newcap > 0x1FFFFFFFu) {
-        fn_80336BF8(__files + 0xA0, "vector length error");
-        fn_8033B09C();
-    }
-    u8* nd = (u8*)MemAllocCounted((s32)(newcap * 8));
-    if (nd == NULL) {
-        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
-        fn_8033B09C();
-    }
-    u32 sz = *(u32*)(vec + 4);
-    u8* old = *(u8**)(vec + 0);
-    *(f32*)(nd + sz * 8) = x;
-    *(f32*)(nd + sz * 8 + 4) = y;
-    for (u32 i = 0; i < sz; i++) {
-        *(f32*)(nd + i * 8) = *(f32*)(old + i * 8);
-        *(f32*)(nd + i * 8 + 4) = *(f32*)(old + i * 8 + 4);
-    }
-    *(u32*)(vec + 4) = 0;
-    *(u8**)(vec + 0) = nd;
-    *(u32*)(vec + 8) = newcap;
-    *(u32*)(vec + 4) = sz + 1;
-    if (old != NULL) operator_delete(old);
 }
 
 // 0x8003D964

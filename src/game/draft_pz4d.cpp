@@ -14,17 +14,17 @@ extern "C" {
 
 void*  EventPost(s32 id, void* sender);                                  // 0x801F3918
 u8*    GetGlobalSettings(void);                                          // 0x801D2BF8
-u32    RandomU32(void);                                                  // 0x80143460
+
 void   ScopedLockCtor(ScopedLock* l);                                    // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                         // 0x801F53B0
 BOOL   ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
 s32    fn_8012F59C(void* world, s32 zone);                               // 0x8012F59C
-void   Basis_Orthonormalize(f32* m);                                              // 0x80144C60
+
 s32    EffectHandlePool_Alloc(u8* p);                                               // 0x801604FC
 u8* EffectHandlePool_Find(u8* table, s32 handle, f32* v);                                // 0x8016056C
 u8*    EffectHandlePool_SetValue(u8* p, s32 h, f32 v);                                 // 0x8016060C
 void   EffectHandlePool_AllocWithVec(u8* p, f32* v, f32 a);                                // 0x80160650
-void   fn_8016E304(void* cam);                                           // 0x8016E304
+
 u8*    fn_801842B0(u8* p);                                               // 0x801842B0
 void   fn_80188F00(const char* fmt, ...);                                // 0x80188F00
 void   fn_801B9EAC(void* mgr, u8* obj);                                  // 0x801B9EAC
@@ -60,7 +60,7 @@ extern s32 lbl_805FB62C;            // 0x805FB62C
 extern s32 lbl_805FB630;            // 0x805FB630
 extern s32 lbl_805FB640;            // 0x805FB640
 extern s32 lbl_805FB644;            // 0x805FB644
-extern f32 gCameraShakeAmount;            // 0x805FB80C (camera shake amount)
+
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
 extern s32 lbl_805FB970;            // 0x805FB970
 extern s32 lbl_805FB974;            // 0x805FB974
@@ -660,58 +660,6 @@ void fn_801DFB58(u8* cmd, s32 mode) {
         break;
     }
     lbl_805F9688 = saved;
-}
-
-// 0x801D6A4C
-// Builds the camera's 4x3 view matrix in cam (12 floats) from the 4x3 matrix a: rotation rows 1 and 2
-// both come from a[6..8], row 0 is a[0..2] negated, translation a[9..11] (plus a random camera shake of
-// +-gCameraShakeAmount/2 per axis when the shake amount is positive). The matrix goes through Basis_Orthonormalize, rows
-// 0 and 2 are negated again, and the result is stored and passed to fn_8016E304.
-void Camera_BuildViewMatrix(void* cam, const f32* a) {
-    f32 m[12];
-    m[1] = 0.0f;
-    m[0] = 1.0f;
-    m[2] = 0.0f;
-    m[3] = 0.0f;
-    m[4] = 1.0f;
-    m[5] = 0.0f;
-    m[6] = 0.0f;
-    m[7] = 0.0f;
-    m[8] = 1.0f;
-    m[9] = 0.0f;
-    m[10] = 0.0f;
-    m[11] = 0.0f;
-    m[6] = a[6];
-    m[7] = a[7];
-    m[8] = a[8];
-    m[3] = a[6];
-    m[4] = a[7];
-    m[5] = a[8];
-    m[0] = -a[0];
-    m[1] = -a[1];
-    m[2] = -a[2];
-    m[9] = a[9];
-    m[10] = a[10];
-    m[11] = a[11];
-    if (gCameraShakeAmount > 0.0f) {
-        f32 h = 0.5f * gCameraShakeAmount;
-        f32 sx = -h + ((h - -h) * (2.3283064e-10f * (f32)RandomU32()));
-        f32 sy = -h + ((h - -h) * (2.3283064e-10f * (f32)RandomU32()));
-        f32 sz = -h + ((h - -h) * (2.3283064e-10f * (f32)RandomU32()));
-        m[9] = m[9] + sx;
-        m[10] = m[10] + sy;
-        m[11] = m[11] + sz;
-    }
-    Basis_Orthonormalize(m);
-    m[0] = -m[0];
-    m[1] = -m[1];
-    m[2] = -m[2];
-    m[6] = -m[6];
-    m[7] = -m[7];
-    m[8] = -m[8];
-    f32* out = (f32*)cam;
-    for (s32 i = 0; i < 12; i++) out[i] = m[i];
-    fn_8016E304(cam);
 }
 
 }  // extern "C"

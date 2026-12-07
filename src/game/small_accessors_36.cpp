@@ -4,9 +4,6 @@
 // numbers until they are named.
 #include "types.h"
 
-extern "C" void Character_Reset(u8*, s32, s32);
-
-extern "C" void SpiritDrumsMidi_Start(u8*);
 extern "C" void MidiEventList_Append(void*, u8*);
 
 extern "C" void RobotEvolution_SetRoundState(u8*, s32);
@@ -28,17 +25,6 @@ extern "C" void* fn_801EB94C(void*);
 extern u8 gScriptCtx[];
 
 extern u8 gFlag805FB948;
-
-// Sets bit 30 of the flag word of the inner object at +4, then goes on.
-// 0x8004B558
-extern "C" void Entity_CompositeCharacterEnemy_Reset(u8* a3, s32 a4, s32 a5) {
-    u8* inner = *(u8**)(a3 + 4);
-    *(u32*)(inner + 0x20) = *(u32*)(inner + 0x20) | 0x40000000u;
-    Character_Reset(a3, a4, a5);
-}
-
-// 0x80076388
-extern "C" void SpiritDrums_OnGameplayEnter(u8* a3) { SpiritDrumsMidi_Start(*(u8**)(a3 + 0x6CC)); }
 
 // 0x80077210
 extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4); }

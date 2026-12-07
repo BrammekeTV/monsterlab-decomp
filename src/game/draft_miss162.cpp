@@ -20,21 +20,10 @@ void  fn_801C849C(u8* mgr, u8* item);                             // 0x801C849C
 void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);        // 0x801C9DF0
 void  fn_801CA30C(u8* obj, const f32* v);                         // 0x801CA30C
 extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
-void  AnimTrack_Advance(void* sys, f32 dt);                             // 0x8016A64C
-void  AnimTrack_ResolveKeyPointers(u8* p);                                         // 0x8016A3F8
-void  AnimTrack_SeekKeys(u8* p);                                         // 0x8016A43C
-void  AnimTrack_Sample(u8* p);                                         // 0x8016A788
-s32   AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t);                    // 0x8016AFE8
-void AnimPose_Blend(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t);  // 0x8016ACB8
-void  fn_8017387C(f32* out, u8* obj);                             // 0x8017387C
-void  Skeleton_BuildBoneMatrices(u8* obj);                                       // 0x80173944
-void  fn_8018C508(u8* p, f32 dt);                                 // 0x8018C508
-extern u8  gCamera[];          // 0x8047C640 (camera)
 
 void* fn_801DA798(void* p);                                       // 0x801DA798
 u8*   fn_8018C39C(u8* p, s32 idx);                                // 0x8018C39C
-extern u8  lbl_805FB64C;            // 0x805FB64C
-extern u32 gEngineFrameCounter;            // 0x805FB854 (32-bit frame counter)
+
 void  fn_80142ED0(u8* base, s32 size);                            // 0x80142ED0
 void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E6D0
 void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E74C
@@ -86,7 +75,6 @@ extern s32  lbl_805FB500;           // 0x805FB500
 extern s32  lbl_805FB504;           // 0x805FB504
 extern s32  lbl_805FB518;           // 0x805FB518 (frame counter)
 extern "C" s32  lbl_805FB51C;           // 0x805FB51C
-extern f32 lbl_805F9348;            // 0x805F9348
 
 extern u8   gWorldState[];          // 0x803E6D00
 extern u32  gMersenneState[];         // 0x803F6890 (Mersenne Twister state, 624 words)
@@ -342,165 +330,6 @@ void AttachedEffects_Start(u8* mgr, s32 idx, u32 effect) {
             if (child) fn_801CA30C(child, v);
         }
     }
-}
-
-// 0x8018A948
-// Per-frame update of an animated actor: advances its animation(s), blends the secondary
-// clips, steps the attached sub-records, tracks position velocity (+0xC0/+0xCC) and rebases
-// the node positions against the root node.
-void AnimActor_Update(u8* a, f32 dt) {
-    static const u32 kHashHead = 0x91661B28u;  // "head"
-    f32 pos[4];
-    u8* obj = *(u8**)a;
-    f32 ratio;
-    if (obj != NULL) {
-        u8* m = *(u8**)(obj + 0x14);
-        u8* an = *(u8**)(m + 0x14);
-        if (an != NULL) {
-            f32 len = *(f32*)(an + 0x20);
-            if (len <= 0.0f) ratio = 1.0f;
-            else ratio = *(f32*)(m + 0x24) / len;
-        } else {
-            ratio = 0.0f;
-        }
-    } else {
-        ratio = 0.0f;
-    }
-    *(f32*)(a + 0xb8) = ratio;
-    if (dt != 0.0f) {
-        *(u32*)(a + 0xf0) &= ~0x10u;
-        *(u32*)(a + 0xbc) = gEngineFrameCounter;
-    }
-    obj = *(u8**)a;
-    if (obj == NULL) {
-        *(f32*)(a + 0xc0) = 0.0f;
-        *(f32*)(a + 0xc4) = 0.0f;
-        *(f32*)(a + 0xc8) = 0.0f;
-        return;
-    }
-    if (*(s32*)(*(u8**)(obj + 0x14) + 0x14) == 0) {
-        *(f32*)(a + 0xc0) = 0.0f;
-        *(f32*)(a + 0xc4) = 0.0f;
-        *(f32*)(a + 0xc8) = 0.0f;
-        return;
-    }
-    if (!(*(u32*)(a + 0xf0) & 0x400)) {
-        f32 t = dt * *(f32*)(a + 0xb0);
-        if (t > 0.0f) {
-            u8* p = *(u8**)(a + 0x78);
-            if (p != NULL && *(s32*)(p + 0x14) != 0) AnimTrack_Advance(p, t);
-            AnimTrack_Advance(*(u8**)(*(u8**)a + 0x14), dt * *(f32*)(a + 0xb0));
-            obj = *(u8**)a;
-            if (*(s32*)(*(u8**)(obj + 0x14) + 0x1c) != 0) {
-                *(s32*)(a + 0xd8) = 1;
-                u32 fl = *(u32*)(a + 0xf0) | 0x10;
-                *(u32*)(a + 0xf0) = fl;
-                if (fl & 8) {
-                    *(u32*)(a + 0xf0) = fl | 0x400;
-                    u8* c = *(u8**)(obj + 0x14);
-                    f32 old = *(f32*)(c + 0x24);
-                    f32 tm = *(f32*)(*(u8**)(c + 0x14) + 0x20);
-                    while (tm < 0.0f) tm += *(f32*)(*(u8**)(c + 0x14) + 0x20);
-                    u8* an2 = *(u8**)(c + 0x14);
-                    while (tm > *(f32*)(an2 + 0x20)) tm -= *(f32*)(an2 + 0x20);
-                    *(f32*)(c + 0x24) = tm;
-                    *(s32*)(c + 0x1c) = 0;
-                    if (tm < old) AnimTrack_ResolveKeyPointers(c);
-                    AnimTrack_SeekKeys(c);
-                    AnimTrack_Sample(c);
-                }
-                *(s32*)(*(u8**)(*(u8**)a + 0x14) + 0x1c) = 0;
-            }
-        }
-    }
-    f32 w = *(f32*)(a + 0x94);
-    if (w > 0.0f) {
-        u8* m = *(u8**)(*(u8**)a + 0x14);
-        AnimPose_BlendAll(m, *(u8**)(a + 0x78), m, 1.0f - w);
-    }
-    fn_8017387C(pos, *(u8**)a);
-    w = *(f32*)(a + 0x9c);
-    if (w > 0.0f) {
-        u8* m = *(u8**)(*(u8**)a + 0x14);
-        AnimPose_BlendAll(m, *(u8**)(a + 0x74), m, 1.0f - w / *(f32*)(a + 0xac));
-        *(f32*)(a + 0x9c) = *(f32*)(a + 0x9c) - dt;
-    }
-    if (*(u8*)(a + 0x8c) != 0) {
-        AnimTrack_Advance(*(u8**)(a + 0x7c), *(f32*)(a + 0x88) * dt);
-        if (*(s32*)(*(u8**)(a + 0x7c) + 0x1c) != 0) *(u8*)(a + 0x8c) = 0;
-        if (*(u8*)(a + 0x8c) != 0) {
-            u8* c = *(u8**)(a + 0x7c);
-            f32 left = *(f32*)(*(u8**)(c + 0x14) + 0x20) - *(f32*)(c + 0x24);
-            f32 k;
-            *(f32*)(a + 0x90) = left;
-            k = (left - 0.25f) / -0.25f;
-            if (k < 0.0f) {
-                k = 0.0f;
-            } else if (k > 1.0f) {
-                k = 1.0f;
-            }
-            s32 first = *(s32*)(a + 0x80);
-            s32 last = *(s32*)(a + 0x84);
-            u8* m = *(u8**)(*(u8**)a + 0x14);
-            AnimPose_Blend(m, first, *(u8**)(a + 0x7c), first, m, first, last - first + 1, k);
-        }
-    }
-    Skeleton_BuildBoneMatrices(*(u8**)a);
-    {
-        u8* q = a + 4;
-        for (s32 i = 0; i < 3 && *(s32*)(q + i * 0x24) != -1; i++) {
-            fn_8018C508(q + i * 0x24, dt);
-        }
-    }
-    if (*(s32*)(a + 0xd8) != 0 && !(*(u32*)(a + 0xf0) & 0x400)) {
-        *(s32*)(a + 0xd8) = *(s32*)(a + 0xd8) - 1;
-        *(f32*)(a + 0xc0) = *(f32*)(a + 0xcc);
-        *(f32*)(a + 0xc4) = *(f32*)(a + 0xd0);
-        *(f32*)(a + 0xc8) = *(f32*)(a + 0xd4);
-    } else {
-        f32 v[3];
-        if (dt * *(f32*)(a + 0xb0) > 0.0f) {
-            v[0] = pos[0] - *(f32*)(a + 0xdc);
-            v[1] = pos[1] - *(f32*)(a + 0xe0);
-            v[2] = pos[2] - *(f32*)(a + 0xe4);
-        } else {
-            v[0] = 0.0f;
-            v[1] = 0.0f;
-            v[2] = 0.0f;
-        }
-        f32 sc = *(f32*)(a + 0xe8);
-        f32 x = v[0] * sc;
-        f32 y = v[1] * sc;
-        f32 z = v[2] * sc;
-        *(f32*)(a + 0xc0) = x;
-        *(f32*)(a + 0xc4) = y;
-        *(f32*)(a + 0xc8) = z;
-        *(f32*)(a + 0xcc) = x;
-        *(f32*)(a + 0xd0) = y;
-        *(f32*)(a + 0xd4) = z;
-    }
-    *(f32*)(a + 0xdc) = pos[0];
-    *(f32*)(a + 0xe0) = pos[1];
-    *(f32*)(a + 0xe4) = pos[2];
-    u8* m = *(u8**)(*(u8**)a + 0x14);
-    u8* root = *(u8**)(*(u8**)a + 0x4);
-    s32 n = *(s32*)(m + 0x10);
-    u8 flag = lbl_805FB64C;
-    for (s32 i = n - 1; i >= 0; i--) {
-        u8* node = *(u8**)(*(u8**)a + 0x4) + i * 0x30;
-        *(f32*)(node + 0x24) = *(f32*)(node + 0x24) - *(f32*)(root + 0x24);
-        *(f32*)(node + 0x28) = *(f32*)(node + 0x28) - *(f32*)(root + 0x28);
-        *(f32*)(node + 0x2c) = *(f32*)(node + 0x2c) - *(f32*)(root + 0x2c);
-        if (flag != 0) {
-            u32 id = *(u32*)(*(u8**)(*(u8**)a + 0xc) + i * 8);
-            if (id == kHashHead || id == 0xBC547CD3u || id == 0x9E216B17u) {
-                for (s32 o = 0; o <= 0x20; o += 4) {
-                    *(f32*)(node + o) = *(f32*)(node + o) * lbl_805F9348;
-                }
-            }
-        }
-    }
-    *(s32*)(gCamera + 0x88) = *(s32*)(gCamera + 0x88) + n;
 }
 
 // 0x801B55F4

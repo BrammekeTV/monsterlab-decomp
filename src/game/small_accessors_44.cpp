@@ -50,9 +50,6 @@ extern "C" void fn_800223D4(void) {}
 // 0x800223D8
 extern "C" void fn_800223D8(void) {}
 
-// 0x800223E8
-extern "C" void CatchMinigame_UpdatePointer(void*) {}
-
 // 0x800223EC
 extern "C" void fn_800223EC(void) {}
 

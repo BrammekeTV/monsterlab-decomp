@@ -26,16 +26,9 @@ u8* SpikeRecognizer_Construct(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
 extern u8 lbl_8040D500[];               // 0x8040D500
 
-void* MemAllocCounted(s32 n);               // 0x801D40E0
-
 void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
 
-void CastleSaw_TreeInsertFixup(u8* node, u8* root);  // 0x800A2AEC
-s32 fn_80336BF8(u8* file, const char* fmt, ...);  // 0x80336BF8
-void fn_8033B09C(void);                 // 0x8033B09C
-void operator_delete(void* p);          // 0x801D426C
-extern u8 __files[];                    // 0x803B4978
 extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
 extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
 extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
@@ -156,40 +149,6 @@ void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
         *(f32*)(arg0 + 0x290) = n[2];
     }
     *(f32*)(arg0 + 0x270) = 0.0f;
-}
-
-// 0x800A59BC
-// std::map-style node insert (as CastleSaw_TreeInsertNode for another tree type): allocates a 0x14-byte
-// node under `parent` (left if `left` else right), copies the 8-byte value, bumps the count,
-// rebalances via CastleSaw_TreeInsertFixup and optionally records it as root.
-u8* SawPathTree_InsertNode(u8* tree, u8* parent, u8 left, u8 setRoot, void* value) {
-    if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
-        fn_80336BF8(__files + 0xA0, "tree::insert length error");
-        fn_8033B09C();
-    }
-    u8* node = (u8*)MemAllocCounted(0x14);
-    if (node == NULL) {
-        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
-        fn_8033B09C();
-    }
-    u8* guard = node;
-    *(s32*)(node + 0xC) = ((s32*)value)[0];
-    *(s32*)(node + 0x10) = ((s32*)value)[1];
-    *(s32*)(node + 0x4) = 0;
-    guard = NULL;
-    *(s32*)(node + 0x0) = 0;
-    *(u8**)(node + 0x8) = parent;
-    if (left != 0) {
-        *(u8**)(parent + 0x0) = node;
-    } else {
-        *(u8**)(parent + 0x4) = node;
-    }
-    s32 count = *(s32*)tree;
-    *(s32*)tree = count + 1;
-    CastleSaw_TreeInsertFixup(node, *(u8**)(tree + 0x4));
-    if (setRoot != 0) *(u8**)(tree + 0x8) = node;
-    if (guard != NULL) operator_delete(guard);
-    return node;
 }
 
 // 0x800A5DD4

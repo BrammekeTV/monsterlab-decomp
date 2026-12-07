@@ -6,7 +6,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 
 u32   StringHash(const char* s);                                    // 0x801EB704
-void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E4
 
 void  UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1C
 
@@ -30,26 +29,12 @@ void  operator_delete(void* p);                                     // 0x801D426
 void  SpawnTableSpawnMonster(u8* tbl, s32 idx);                                // 0x800D795C
 void   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AFB4
 u8*   WorldFindZoneEntry(u8* a, u32 key);                                  // 0x800D8724
-Vec3  QuatGetAxisY(const Quat* q);                                  // 0x801452A8
-void  QuatGetForward(Vec3* out, const Quat* q);                     // 0x801454CC
-void  Quat_GetMatrixAxis(f32* out, u8* quat);                     // 0x801455E0
-s32   SphereGraph_TestSegments(u8* a, f32* pos, f32* out, f32 f1);              // 0x800DE678
-s32   WorldGetPhase(void* world);                                   // 0x800D83A8
-s32   fn_800517C0(void);                                            // 0x800517C0
-void  TexturePopup_Update(void* rec, f32 dt);                               // 0x800E6468
-s32   fn_80109A0C(s32 id);                                            // 0x80109A0C
-s32   TextureLoadQueue_Poll(void* p);                                         // 0x80109600
-s32   IdNameRecord_Reset(s32 a0);                                          // 0x801098DC
-BOOL  ScreenSet_HasScreen(void* set, void* w);                              // 0x80198C34
-void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
-void  TextureRelease(void* tex);                                    // 0x80184028
-void  TexturePopup_Close(s32 arg0);                                        // 0x800E6A84
+
 // PROTOS-END
 }
 
 extern s32 gScreenHeight;         // 0x805F938C
 extern s32 gScreenWidth;          // 0x805F9388
-extern "C++" void* gScreenSets;   // 0x805FB654
 
 extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
 
@@ -59,11 +44,9 @@ extern void* gBugCatching;        // 0x805FAFC0 (bug-catching object)
 extern f32 gTimeScale;          // 0x805F95A0 (time scale)
 
 extern void* gSpawnTable;        // 0x805FB188 (spawn record table)
-extern void* gQuestCounterState;        // 0x805FB1C8 (state record pointer)
+
 extern u8* gWorldState;           // 0x803E6D00 (first word: world block pointer)
-extern u8 gGame[];                // 0x803B53A0
-extern u8 gScriptCtx[];         // 0x803C4298
-extern u8 gIgcMode;               // 0x805FAF64
+
 extern const char lbl_80357368[]; // 0x80357368 (animation name string)
 
 typedef void (*UIVFn)(u8* self, s32 arg);
@@ -469,167 +452,6 @@ void fn_800D7FF0(u8* arg0, s32 arg1) {
             *(u8**)(arg0 + 0x24) = r;
             *(u8**)(arg0 + *(s32*)(gWorldState + 0x1e0) * 4 + 4) = r;
         }
-    }
-}
-
-// 0x800DB370
-// Outputs the camera-style basis of the object's orientation (quat at +4 -> +0xC): arg2 = axis Y,
-// arg3 = forward, arg1 = Quat_GetMatrixAxis vector; identity-like defaults when there is no orientation.
-void Entity_GetOrientationAxes(u8* arg0, f32* arg1, f32* arg2, f32* arg3) {
-    if (*(u8**)(arg0 + 4) == NULL) {
-        arg3[1] = 0.0f;
-        arg3[0] = 1.0f;
-        arg3[2] = 0.0f;
-        arg1[0] = 0.0f;
-        arg1[1] = 1.0f;
-        arg1[2] = 0.0f;
-        arg2[0] = 0.0f;
-        arg2[1] = 0.0f;
-        arg2[2] = 1.0f;
-        return;
-    }
-    Vec3 axis = QuatGetAxisY((const Quat*)(*(u8**)(arg0 + 4) + 0xc));
-    arg2[0] = axis.x;
-    arg2[1] = axis.y;
-    arg2[2] = axis.z;
-    Vec3 fwd;
-    QuatGetForward(&fwd, (const Quat*)(*(u8**)(arg0 + 4) + 0xc));
-    arg3[0] = fwd.x;
-    arg3[1] = fwd.y;
-    arg3[2] = fwd.z;
-    f32 v[3];
-    Quat_GetMatrixAxis(v, *(u8**)(arg0 + 4) + 0xc);
-    arg1[0] = v[0];
-    arg1[1] = v[1];
-    arg1[2] = v[2];
-}
-
-// 0x800DECD8
-// Per-frame update of a timed blend: wraps the angle at +0x34 into [-pi, pi], counts down +0x3C by dt,
-// and drives the blend factor at +0x44 from the timer at +0x50 (or the ratio +0x20/+0x48).
-// Returns whether the blend factor is non-zero.
-s32 CameraMode_Update(u8* arg0, f32 dt) {
-    u8* cam = *(u8**)(gScriptCtx + 8);
-    u8* sensor = *(u8**)(cam + 0x2c0);
-    u8* posp = *(u8**)(sensor + 4);
-    f32 pos[3];
-    pos[0] = *(f32*)(posp + 0x0);
-    pos[1] = *(f32*)(posp + 0x4);
-    pos[2] = *(f32*)(posp + 0x8);
-    *(u8*)(arg0 + 0x55) = (u8)SphereGraph_TestSegments(arg0 + 0xc, pos, (f32*)(arg0 + 0x20), *(f32*)(sensor + 0x14));
-    s32 blocked = 0;
-    s32 timed = 0;
-    if (*(f32*)(arg0 + 0x3c) > 0.0f && gIgcMode == 0) timed = 1;
-    if (timed != 0) {
-        s32 ok = 1;
-        u32 t = *(u32*)(arg0 + 0x8) - 4;
-        if (t <= 0xA && ((1u << t) & 0x423u)) ok = 0;
-        if (ok != 0) blocked = 1;
-    }
-    f32 ang = *(f32*)(arg0 + 0x34);
-    f32 a1;
-    if (ang < -6.2831855f) a1 = -6.2831855f;
-    else if (ang > 6.2831855f) a1 = 6.2831855f;
-    else a1 = ang;
-    if (a1 < -3.1415927f) a1 += 6.2831855f;
-    else if (a1 > 3.1415927f) a1 -= 6.2831855f;
-    f32 a2;
-    if (a1 < -3.1415927f) a2 = -3.1415927f;
-    else if (a1 > 3.1415927f) a2 = 3.1415927f;
-    else a2 = a1;
-    *(f32*)(arg0 + 0x34) = a2;
-    *(f32*)(arg0 + 0x3c) = *(f32*)(arg0 + 0x3c) - dt;
-    f32 dur = *(f32*)(arg0 + 0x4c);
-    if (dur > 0.0f) {
-        if (*(u8*)(arg0 + 0x54) != 0 && *(u8*)(arg0 + 0x55) != 0 && blocked == 0) {
-            *(f32*)(arg0 + 0x50) = *(f32*)(arg0 + 0x50) + dt;
-        } else {
-            *(f32*)(arg0 + 0x50) = *(f32*)(arg0 + 0x50) - dt;
-        }
-        f32 c = 0.0f;
-        f32 hi = *(f32*)(arg0 + 0x4c);
-        f32 v = *(f32*)(arg0 + 0x50);
-        if (0.0f < hi) {
-            if (v < 0.0f) c = 0.0f;
-            else c = (v > hi) ? hi : v;
-        } else {
-            if (v < hi) c = hi;
-            else c = (v > 0.0f) ? 0.0f : v;
-        }
-        *(f32*)(arg0 + 0x50) = c;
-        *(f32*)(arg0 + 0x44) = c / *(f32*)(arg0 + 0x4c);
-    } else if (*(u8*)(arg0 + 0x54) != 0 && *(u8*)(arg0 + 0x55) != 0 && blocked == 0) {
-        f32 ratio = *(f32*)(arg0 + 0x20) / *(f32*)(arg0 + 0x48);
-        f32 f3 = 0.0f;
-        if (ratio < 0.0f) f3 = 0.0f;
-        else f3 = (ratio > 1.0f) ? 1.0f : ratio;
-        *(f32*)(arg0 + 0x44) = f3;
-    } else {
-        *(f32*)(arg0 + 0x44) = 0.0f;
-    }
-    f32 blend = *(f32*)(arg0 + 0x44);
-    s32 nearZero = 0;
-    if (blend > -0.0001f && blend < 0.0001f) nearZero = 1;
-    return nearZero == 0;
-}
-
-// 0x800E6360
-// Per-frame hook: updates the state record at gQuestCounterState while in world phase 1 or 2 (and idle),
-// otherwise tears it down; then promotes a pending handle (+0xC) to current (+8) once it is ready.
-void QuestCounterState_FrameUpdate(f32 dt) {
-    s32 run = 0;
-    if ((WorldGetPhase(gGame + 0xD5F0) == 1 || WorldGetPhase(gGame + 0xD5F0) == 2)
-        && *(s32*)(gScriptCtx + 0x18) == 5
-        && fn_800517C0() == 0
-        && *(u8*)((u8*)gQuestCounterState + 0x10) == 0) {
-        run = 1;
-    }
-    if (run != 0) {
-        TexturePopup_Update(gQuestCounterState, dt);
-    } else {
-        TexturePopup_Close(0);
-    }
-    if (*(s32*)((u8*)gQuestCounterState + 0xc) != 0 && fn_80109A0C(*(s32*)((u8*)gQuestCounterState + 0xc)) == 0
-        && TextureLoadQueue_Poll((u8*)gQuestCounterState + 0xc) != 0) {
-        u8* r = (u8*)gQuestCounterState;
-        *(s32*)(r + 0x8) = *(s32*)(r + 0xc);
-        *(s32*)((u8*)gQuestCounterState + 0xc) = 0;
-    }
-}
-
-// 0x800E6A84
-// Closes the popup screen if open, clears the flag bytes (+0x11, and +0x10 if arg0), drops the
-// texture reference at +0 and releases the handle at +4.
-void TexturePopup_Close(s32 arg0) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        void* w = ScreenSetFindWidget(set, 0x353388F2u);
-        if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
-            UIElement_Reset(0x24542991u);
-            UIImage_SetTexture(0x5881687Au, 0);
-            UIScreen_PopScreen(0x353388F2u);
-        }
-    }
-    if (*(u8*)((u8*)gQuestCounterState + 0x11) != 0) *(u8*)((u8*)gQuestCounterState + 0x11) = 0;
-    if (arg0 != 0) *(u8*)((u8*)gQuestCounterState + 0x10) = 0;
-    u8* tex = *(u8**)gQuestCounterState;
-    if (tex != NULL) {
-        s32 rc = *(s32*)(tex + 0x24) - 1;
-        *(s32*)(tex + 0x24) = rc;
-        if (rc <= 0 && rc == 0) TextureRelease(tex);
-        *(u8**)gQuestCounterState = NULL;
-    }
-    u8* rec = (u8*)gQuestCounterState;
-    tex = *(u8**)rec;
-    if (tex != NULL) {
-        s32 rc = *(s32*)(tex + 0x24) - 1;
-        *(s32*)(tex + 0x24) = rc;
-        if (rc <= 0 && rc == 0) TextureRelease(tex);
-        *(u8**)rec = NULL;
-    }
-    if (*(s32*)(rec + 0x4) != 0) {
-        if (fn_80109A0C(*(s32*)(rec + 0x4)) == 0) IdNameRecord_Reset(*(s32*)(rec + 0x4));
-        *(s32*)(rec + 0x4) = 0;
     }
 }
 

@@ -28,34 +28,12 @@ extern f32 lbl_805FE594;        // 0x805FE594 (-70.0)
 extern f32 lbl_805FE598;        // 0x805FE598 (1.0)
 extern f32 lbl_805FE5A4;        // 0x805FE5A4 (0.2)
 
-extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
-extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
-extern s32 gCachedTlutIndex[8];    // 0x8040AE10
-extern s32 gTextureLoadCounter;       // 0x805FB4B0
-
-Vec3  QuatGetAxisY(const Quat* q);                              // 0x801452A8
-
-void  fn_801458B0(f32* quat, f32* a, f32* b);                   // 0x801458B0
-
-extern f32 lbl_805FE708;       // 0x805FE708 (0.0)
-extern f32 lbl_805FE70C;       // 0x805FE70C (1.0)
-extern f32 lbl_805FE74C;       // 0x805FE74C (3.0)
-extern f32 lbl_805FE758;       // 0x805FE758 (0.5)
-extern f32 lbl_805FE76C;       // 0x805FE76C (0.01)
 extern f32 lbl_805FF6F8;       // 0x805FF6F8 (1.0)
-extern u8  lbl_805FB1A1;       // 0x805FB1A1
+
 extern u8* gSgMem;       // 0x805FB608 (heap object: slot +0 = alloc)
 
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EF8
-void  GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 dt);                  // 0x800D2B1C
-void  ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (draws a text line)
-s32   fn_80156A80(void);                                        // 0x80156A80 (screen width)
-extern s32 gScreenHeight;      // 0x805F938C
-extern s32 gScreenWidth;       // 0x805F9388
-extern "C" u8  sSirHeader[];     // 0x803C2A20 (+0x820: flag byte)
-extern u8  gGestureSpikeNames[];     // 0x8035F898 (debug overlay strings)
-extern const char lbl_805F8CB0[];   // 0x805F8CB0 ("%s")
+
 BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
@@ -101,12 +79,6 @@ extern f32 lbl_805FE168;       // 0x805FE168 (0.25)
 extern f32 lbl_805FE16C;       // 0x805FE16C (20.0)
 extern void* gVoiceSfxHandle;     // 0x805FBBAC (voice SFX handle)
 
-}
-
-// Writes one BP register through the write-gather pipe (opcode 0x61 then the 32-bit word).
-static inline void GxBp(u32 v) {
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = v;
 }
 
 extern "C" {
@@ -167,42 +139,6 @@ void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     if (t >= lbl_805FE5A4) {
         GameFlowSignal((s32)0x88C6E941, 0, 0);
     }
-}
-
-// 0x8015A39C
-// Programs the GX copy/texture state from a 0x20-byte descriptor: size, format, address
-// (re-sent only when the address or the shadow word changed), optional second image.
-void Texture_ProgramGX(u8* arg0) {
-    GxBp(0xFE000060u);
-    GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
-    if ((u32)gCachedTexImageAddr[0] != *(u32*)(arg0 + 0x18) || gCachedTlutIndex[0] != 0) {
-        gTextureLoadCounter = gTextureLoadCounter + 1;
-        gCachedTexImageAddr[0] = *(s32*)(arg0 + 0x18);
-        gCachedTlutIndex[0] = 0;
-        u8 tex = *(u8*)(arg0 + 0x13);
-        s32 second = *(s32*)(lbl_80348A10 + tex * 0x20);
-        GxBp((((u32)*(u8*)(arg0 + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
-        GxBp(((u32)*(u16*)(arg0 + 0x4) - 1) | (((u32)*(u16*)(arg0 + 0x6) - 1) << 10) |
-             ((u32)*(u8*)(arg0 + 0x10) << 20) | 0x88000000u);
-        GxBp((*(u32*)(gTexAddressTable + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
-        if (second >= 0) {
-            GxBp(((u32)second >> 5) | 0x900D0000u | 0x8000u);
-        } else {
-            GxBp(0x90000000u);
-        }
-        GxBp(((*(u32*)(arg0 + 0x18) >> 5) & 0xFFFFFF) | 0x94000000u);
-        if (*(u8*)(arg0 + 0xD) != 0) {
-            GxBp(((u32)*(u8*)(arg0 + 0x11) << 10) | 0x98000200u);
-            GxBp(0xFEFFFF00u);
-            GxBp(0x0F000000u);
-            GxBp(((*(u32*)(arg0 + 0x1C) >> 5) & 0xFFFFFF) | 0x64000000u);
-            GxBp((((u32)*(u8*)(arg0 + 0xD) << 9) & 0xFFFFFC00u) | 0x65000200u);
-            GxBp(0xFEFFFF00u);
-            GxBp(0x0F000000u);
-        }
-    }
-    GxBp(((u32)*(u16*)(arg0 + 0x4) - 1) | 0x30000000u);
-    GxBp(((u32)*(u16*)(arg0 + 0x6) - 1) | 0x31000000u);
 }
 
 // Clamps the Experiment_GetGrade result to the 0..3 table range.
@@ -441,236 +377,6 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     // slot +0x64 of the object's vtable (at +4) returns a value in percent
     f32 pct = (*(f32 (**)(void*))(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
     FloatStoreClamped(arg0, pct / lbl_805FE118);
-}
-
-// Debug overlay helpers for GestureTest_DrawOverlay.
-static void DbgText(const char* text, s32 x, s32 y, f32 size) {
-    ScreenText_Queue((char*)text, x, y, -1, 1, 0, size, 0.0f);
-}
-
-// One "recognized / none" line: when the flag byte at flagOff is set and the float at valOff is positive
-// it is copied to dstOff; the line shows the yes-text or the no-text.
-static void DbgGestureLine(u8* o, s32 flagOff, s32 valOff, s32 dstOff, const char* yes, const char* no,
-                           char* buf, s32 x, s32 y) {
-    if (*(u8*)(o + flagOff) != 0) {
-        f32 v = *(f32*)(o + valOff);
-        if (v > 0.0f) *(f32*)(o + dstOff) = v;
-    }
-    if (*(u8*)(o + flagOff) != 0) {
-        SysSprintf(buf, yes);
-    } else {
-        SysSprintf(buf, no);
-    }
-    DbgText(buf, x, y, 40.0f);
-}
-
-// 0x800D1D3C
-// Debug overlay for the gesture-input test: draws two columns (Wii remote / Nunchuk) of recognizer
-// state (cyclic direction, directional motion, drum, throw, spike, shake, tilt), the result of
-// GestureTest_FormatRecognizer for each recognizer, the key help, the screen position of the plane normal and the
-// two gravity/normal vectors. The flag byte at sSirHeader+0x820 is set while it draws.
-void GestureTest_DrawOverlay(u8* arg0, f32 dt) {
-    char buf[0x100];
-    const char* str = (const char*)gGestureSpikeNames;
-    s32 wasClear = 0;
-
-    if (*(u8*)(sSirHeader + 0x820) == 0) {
-        wasClear = 1;
-        *(u8*)(sSirHeader + 0x820) = 1;
-    }
-    s32 xr = fn_80156A80() / 4;
-    s32 w = fn_80156A80();
-    s32 xl = (w * 4 - w) / 4;
-    DbgText(str + 0x2C, xl, 0x28, 50.0f);
-    DbgText(str + 0x38, xr, 0x28, 50.0f);
-
-    s32 cyc = *(s32*)(arg0 + 0x1698);
-    if (cyc == 1) {
-        SysSprintf(buf, str + 0x48, *(f32*)(arg0 + 0x169C));
-    } else if (cyc == 2) {
-        SysSprintf(buf, str + 0x64, *(f32*)(arg0 + 0x169C));
-    } else {
-        SysSprintf(buf, str + 0x80, *(f32*)(arg0 + 0x169C));
-    }
-    DbgText(buf, xl, 0x41, 40.0f);
-    cyc = *(s32*)(arg0 + 0x29C);
-    if (cyc == 1) {
-        SysSprintf(buf, str + 0x48, *(f32*)(arg0 + 0x2A0));
-    } else if (cyc == 2) {
-        SysSprintf(buf, str + 0x64, *(f32*)(arg0 + 0x2A0));
-    } else {
-        SysSprintf(buf, str + 0x80, *(f32*)(arg0 + 0x2A0));
-    }
-    DbgText(buf, xr, 0x41, 40.0f);
-
-    // directional motion (+0x175C / +0x360)
-    if (*(u8*)(arg0 + 0x175C) != 0) {
-        f32 v = *(f32*)(arg0 + 0x1760);
-        if (v > 0.0f) *(f32*)(arg0 + 0x16D4) = v;
-    }
-    if (*(u8*)(arg0 + 0x175C) != 0) {
-        SysSprintf(buf, str + 0x9C, *(f32*)(arg0 + 0x1778), *(f32*)(arg0 + 0x177C));
-    } else {
-        SysSprintf(buf, str + 0xC4);
-    }
-    DbgText(buf, xl, 0x55, 40.0f);
-    if (*(u8*)(arg0 + 0x360) != 0) {
-        f32 v = *(f32*)(arg0 + 0x364);
-        if (v > 0.0f) *(f32*)(arg0 + 0x2D8) = v;
-    }
-    if (*(u8*)(arg0 + 0x360) != 0) {
-        SysSprintf(buf, str + 0x9C, *(f32*)(arg0 + 0x37C), *(f32*)(arg0 + 0x380));
-    } else {
-        SysSprintf(buf, str + 0xC4);
-    }
-    DbgText(buf, xr, 0x55, 40.0f);
-
-    // drum motion (+0x1810 / +0x414)
-    DbgGestureLine(arg0, 0x1810, 0x1814, 0x1788, str + 0xD8, str + 0xF0, buf, xl, 0x69);
-    DbgGestureLine(arg0, 0x414, 0x418, 0x38C, str + 0xD8, str + 0xF0, buf, xr, 0x69);
-
-    // GestureTest_FormatRecognizer text for the six recognizers
-    GestureTest_FormatRecognizer(arg0 + 0x33CC, arg0 + 0x1840, dt);
-    SysSprintf(buf, lbl_805F8CB0, arg0 + 0x33CC);
-    DbgText(buf, xl, 0x7D, 40.0f);
-    GestureTest_FormatRecognizer(arg0 + 0x2A84, arg0 + 0x444, dt);
-    SysSprintf(buf, lbl_805F8CB0, arg0 + 0x2A84);
-    DbgText(buf, xr, 0x7D, 40.0f);
-    GestureTest_FormatRecognizer(arg0 + 0x36E4, arg0 + 0x1CC4, dt);
-    SysSprintf(buf, lbl_805F8CB0, arg0 + 0x36E4);
-    DbgText(buf, xl, 0x91, 40.0f);
-    GestureTest_FormatRecognizer(arg0 + 0x2D9C, arg0 + 0x8C8, dt);
-    SysSprintf(buf, lbl_805F8CB0, arg0 + 0x2D9C);
-    DbgText(buf, xr, 0x91, 40.0f);
-    GestureTest_FormatRecognizer(arg0 + 0x39FC, arg0 + 0x2148, dt);
-    SysSprintf(buf, lbl_805F8CB0, arg0 + 0x39FC);
-    DbgText(buf, xl, 0xA5, 40.0f);
-    GestureTest_FormatRecognizer(arg0 + 0x30B4, arg0 + 0xD4C, dt);
-    SysSprintf(buf, lbl_805F8CB0, arg0 + 0x30B4);
-    DbgText(buf, xr, 0xA5, 40.0f);
-
-    // throw, spike, shake
-    DbgGestureLine(arg0, 0x265C, 0x2660, 0x25D4, str + 0x104, str + 0x118, buf, xl, 0xB9);
-    DbgGestureLine(arg0, 0x1260, 0x1264, 0x11D8, str + 0x104, str + 0x118, buf, xr, 0xB9);
-    DbgGestureLine(arg0, 0x2780, 0x2784, 0x26F8, str + 0x124, str + 0x138, buf, xl, 0xCD);
-    DbgGestureLine(arg0, 0x1384, 0x1388, 0x12FC, str + 0x124, str + 0x138, buf, xr, 0xCD);
-    DbgGestureLine(arg0, 0x2834, 0x2838, 0x27AC, str + 0x144, str + 0x158, buf, xl, 0xE1);
-    DbgGestureLine(arg0, 0x1438, 0x143C, 0x13B0, str + 0x144, str + 0x158, buf, xr, 0xE1);
-
-    // tilt and planar tilt
-    SysSprintf(buf, str + 0x164, *(f32*)(arg0 + 0x2900));
-    DbgText(buf, xl, 0xF5, 40.0f);
-    SysSprintf(buf, str + 0x164, *(f32*)(arg0 + 0x1504));
-    DbgText(buf, xr, 0xF5, 40.0f);
-    SysSprintf(buf, str + 0x174, *(f32*)(arg0 + 0x29A8));
-    DbgText(buf, xl, 0x109, 40.0f);
-    SysSprintf(buf, str + 0x174, *(f32*)(arg0 + 0x15AC));
-    DbgText(buf, xr, 0x109, 40.0f);
-
-    // key help
-    DbgText(str + 0x188, xr, 0x145, 50.0f);
-    DbgText(str + 0x1A0, xl, 0x145, 50.0f);
-    DbgText(str + 0x1B4, xr, 0x15E, 50.0f);
-    DbgText(str + 0x1D0, xl, 0x15E, 50.0f);
-
-    // screen position of the plane-normal pointer
-    s32 xc = fn_80156A80();
-    xc = (xc + (s32)((u32)xc >> 31)) >> 1;
-    f32 px = *(f32*)(arg0 + 0x2A58);
-    f32 py = *(f32*)(arg0 + 0x2A5C);
-    f32 hw = 0.5f * (f32)gScreenWidth;
-    f32 hh = 0.5f * (f32)gScreenHeight;
-    f32 sx = hw + hw * (*(f32*)(arg0 + 0x2A78) * px);
-    f32 sy = hh + hh * (*(f32*)(arg0 + 0x2A7C) * py);
-    SysSprintf(buf, str + 0x1F0, sx, sy);
-    DbgText(buf, xc, 0x190, 40.0f);
-
-    u8* g = arg0 + *(s32*)(arg0 + 0x184) * 0xC;
-    SysSprintf(buf, str + 0x210, *(f32*)(g + 0x188), *(f32*)(g + 0x18C), *(f32*)(g + 0x190));
-    DbgText(buf, xc, 0x1A9, 40.0f);
-    g = arg0 + *(s32*)(arg0 + 0x180) * 0xC;
-    SysSprintf(buf, str + 0x230, *(f32*)(g + 0x188), *(f32*)(g + 0x18C), *(f32*)(g + 0x190));
-    DbgText(buf, xc, 0x1C2, 40.0f);
-
-    if (wasClear != 0) {
-        *(u8*)(sSirHeader + 0x820) = 0;
-    }
-}
-
-// 0x800DD58C
-// Refreshes the cached follow data of the state in arg0 for modes 3 and 4 (mode at +0x8):
-// mode 3 copies position/orientation of the object at +0x4, queries the sub-object at +0x68
-// (slot +0xC) for a point and a direction, builds the facing quaternion (fn_801458B0), stores the
-// offset to the target (+0x188..) and derives a ramp value at +0x1D8/+0x1DC from its length
-// (< 3.0 -> 0.5 * len / 3.0); mode 4 just stores the queried point at +0x1EC.
-void GameCamera_RefreshFollow(u8* arg0) {
-    typedef void (*VFnQuery)(void* self, f32* a, f32* b, f32 v);
-    f32 a[3];
-    f32 b[3];
-    f32 q[4];
-    f32 up[3];
-    f32 cc[3];
-
-    s32 mode = *(s32*)(arg0 + 0x8);
-    if (mode == 3) {
-        u8* r5 = *(u8**)(arg0 + 0x4);
-        *(f32*)(arg0 + 0x1B0) = *(f32*)(r5 + 0x0);
-        *(f32*)(arg0 + 0x1B4) = *(f32*)(r5 + 0x4);
-        *(f32*)(arg0 + 0x1B8) = *(f32*)(r5 + 0x8);
-        Vec3 ax = QuatGetAxisY((const Quat*)(r5 + 0xC));
-        *(f32*)(arg0 + 0x1BC) = ax.x;
-        u8* r6 = *(u8**)(arg0 + 0x4);
-        *(f32*)(arg0 + 0x1C0) = ax.y;
-        *(f32*)(arg0 + 0x1C4) = ax.z;
-        *(f32*)(arg0 + 0x1C8) = *(f32*)(r6 + 0xC);
-        *(f32*)(arg0 + 0x1CC) = *(f32*)(r6 + 0x10);
-        *(f32*)(arg0 + 0x1D0) = *(f32*)(r6 + 0x14);
-        *(f32*)(arg0 + 0x1D4) = *(f32*)(r6 + 0x18);
-        *(u8*)(arg0 + 0x18) = 1;
-        (*(VFnQuery*)(*(u8**)(arg0 + 0x68) + 0xC))(arg0 + 0x68, a, b, lbl_805FE76C);
-
-        f32 x = b[0], y = b[1], z = b[2];
-        up[0] = lbl_805FE708;
-        up[1] = lbl_805FE708;
-        up[2] = lbl_805FE70C;
-        f32 inv = 1.0f / sqrtf(z * z + (x * x + y * y));
-        b[0] = x * inv;
-        b[1] = y * inv;
-        b[2] = z * inv;
-        fn_801458B0(q, b, up);
-
-        *(f32*)(arg0 + 0x188) = a[0];
-        *(f32*)(arg0 + 0x18C) = a[1];
-        *(f32*)(arg0 + 0x190) = a[2];
-        Vec3 ay = QuatGetAxisY((const Quat*)q);
-        *(f32*)(arg0 + 0x194) = ay.x;
-        f32 dx = *(f32*)(arg0 + 0x188) - *(f32*)(arg0 + 0x1B0);
-        *(f32*)(arg0 + 0x198) = ay.y;
-        f32 dy = *(f32*)(arg0 + 0x18C) - *(f32*)(arg0 + 0x1B4);
-        *(f32*)(arg0 + 0x19C) = ay.z;
-        f32 dz = *(f32*)(arg0 + 0x190) - *(f32*)(arg0 + 0x1B8);
-        f32 len = lbl_805FE708;
-        *(f32*)(arg0 + 0x1A0) = q[0];
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        *(f32*)(arg0 + 0x1A4) = q[1];
-        *(f32*)(arg0 + 0x1A8) = q[2];
-        *(f32*)(arg0 + 0x1AC) = q[3];
-        if (len2 > len) {
-            len = sqrtf(len2);
-        }
-        if (len < lbl_805FE74C) {
-            *(f32*)(arg0 + 0x1DC) = lbl_805FE758 * (len / lbl_805FE74C);
-        }
-        *(f32*)(arg0 + 0x1D8) = *(f32*)(arg0 + 0x1DC);
-        lbl_805FB1A1 = 1;
-    } else if (mode == 4) {
-        *(u8*)(arg0 + 0x18) = 1;
-        (*(VFnQuery*)(*(u8**)(arg0 + 0x68) + 0xC))(arg0 + 0x68, cc, b, lbl_805FE76C);
-        *(f32*)(arg0 + 0x1EC) = cc[0];
-        *(f32*)(arg0 + 0x1F0) = cc[1];
-        *(f32*)(arg0 + 0x1F4) = cc[2];
-        lbl_805FB1A1 = 1;
-    }
 }
 
 // 0x80176458

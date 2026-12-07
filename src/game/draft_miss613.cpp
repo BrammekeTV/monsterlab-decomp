@@ -5,10 +5,6 @@ extern "C" {
 
 void* MemAllocDefault(u32 size);
 
-void fn_800CDEA0(u8* obj);     // 0x800CDEA0
-void fn_800CDFE0(u8* obj);     // 0x800CDFE0
-void fn_800CE124(u8* obj);     // 0x800CE124
-void fn_800CE258(u8* obj);     // 0x800CE258
 void PathCamera_BuildSegments(u8* obj, void* a1, s32 a2);   // 0x800D8D00
 void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
 
@@ -52,12 +48,10 @@ extern u32 lbl_805FB9C8;
 extern u32 lbl_805FB9CC;
 extern s32 lbl_805FB9D4;
 extern u32 lbl_805FB96C;
-extern f32 lbl_805FE540;
+
 extern f32 lbl_805FE668;
 extern f32 lbl_805FE66C;
-extern f32 lbl_805FE680;
-extern f32 lbl_805FE684;
-extern f32 lbl_805FE688;
+
 extern f32 lbl_805FED58;
 
 extern f32 lbl_80600280;
@@ -67,50 +61,6 @@ extern f32 lbl_8060028C;
 }
 
 extern "C" {
-
-// 0x800CDCC4
-void Stitching_TileGrid_Update(u8* arg0, u8* arg1, u8* arg2) {
-    f32 maxXNeg = lbl_805FE540;
-    f32 maxXPos = lbl_805FE540;
-    f32 maxZPos = lbl_805FE540;
-    f32 maxZNeg = lbl_805FE540;
-    s32 face;
-
-    for (face = 0; face < 3; face++) {
-        u8* vtx = arg0 + face * 4;
-        s32 v;
-        for (v = 0; v < 3; v++, vtx += 0xC) {
-            u8* p = *(u8**)(*(u8**)(vtx + 0x28) + 0x4);
-            f32 dx = *(f32*)(p + 0x0) - *(f32*)(arg1 + 0x0);
-            f32 dy = *(f32*)(p + 0x4) - *(f32*)(arg1 + 0x4);
-            f32 dz = *(f32*)(p + 0x8) - *(f32*)(arg1 + 0x8);
-            f32 dot = (dz * *(f32*)(arg2 + 0x8)) + ((dx * *(f32*)(arg2 + 0x0)) + (dy * *(f32*)(arg2 + 0x4)));
-            f32 ax = (f32)fabs(dx);
-            f32 az = (f32)fabs(dz);
-            if (dot > lbl_805FE540) {
-                if (!(maxXPos > ax)) maxXPos = ax;
-                if (!(maxZPos > az)) maxZPos = az;
-            } else {
-                if (!(maxXNeg > ax)) maxXNeg = ax;
-                if (!(maxZNeg > az)) maxZNeg = az;
-            }
-        }
-    }
-    if (maxXNeg > maxXPos) {
-        if (*(f32*)(arg2 + 0x0) > lbl_805FE540) {
-            fn_800CDEA0(arg0);
-        } else {
-            fn_800CDFE0(arg0);
-        }
-    }
-    if (maxZNeg > maxZPos) {
-        if (*(f32*)(arg2 + 0x8) > lbl_805FE540) {
-            fn_800CE124(arg0);
-            return;
-        }
-        fn_800CE258(arg0);
-    }
-}
 
 // 0x800D887C
 u8* PathCamera_Create(u8* arg0, u8* arg1, s32 arg2) {
@@ -173,69 +123,6 @@ u8* PathCamera_Create(u8* arg0, u8* arg1, s32 arg2) {
     fn_801458B0((f32*)(*(u8**)(arg0 + 0x4) + 0xC), vecA, vecB);
     (*(void (**)(u8*))(*(u8**)arg0 + 0x94))(arg0);
     return arg0;
-}
-
-// 0x800D8AD0
-void PathCamera_GetMatrix(u8* arg0, u8* arg1) {
-    u8* q = *(u8**)(arg0 + 0x4);
-    f32 qx = *(f32*)(q + 0xC);
-    f32 qy = *(f32*)(q + 0x10);
-    f32 qz = *(f32*)(q + 0x14);
-    f32 qw = *(f32*)(q + 0x18);
-    f32 n2 = (qx * qx) + ((qy * qy) + ((qz * qz) + (qw * qw)));
-    f32 X, Y, Z, W;
-    f32 t3, t12, t11, t8, t7, t0, t9, t4, t3b, t0b, t5, m0, t3c, m1, t0c, t9b, t4b, m2, t7b, t8b, t4c, t0d, t9c, t7c;
-
-    if (n2 > lbl_805FE680 && n2 < lbl_805FE684) {
-        X = lbl_805FE668;
-        Y = lbl_805FE668;
-        Z = lbl_805FE668;
-        W = lbl_805FE66C;
-    } else {
-        f32 inv = lbl_805FE66C / n2;
-        X = qx * inv;
-        Y = qy * inv;
-        Z = qz * inv;
-        W = qw * inv;
-    }
-
-    t3 = lbl_805FE688 * X;
-    t12 = lbl_805FE688 * Y;
-    t11 = lbl_805FE688 * Z;
-    t8 = t3 * X;
-    t7 = t12 * Y;
-    t0 = t11 * Z;
-    t9 = t3 * W;
-    t4 = t11 * Y;
-    t3b = t7 + t0;
-    t0b = t8 + t0;
-    t5 = t4 + t9;
-    m0 = lbl_805FE66C - t3b;
-    t3c = t4 - t9;
-    m1 = lbl_805FE66C - t0b;
-    t0c = t8 + t7;
-    t9b = t12 * W;
-    t4b = t11 * X;
-    m2 = lbl_805FE66C - t0c;
-    t7b = t11 * W;
-    t8b = t4b - t9b;
-    t4c = t4b + t9b;
-    t0d = t12 * X;
-    t9c = t0d + t7b;
-    t7c = t0d - t7b;
-
-    *(f32*)(arg1 + 0x0) = m0;
-    *(f32*)(arg1 + 0x4) = t9c;
-    *(f32*)(arg1 + 0x8) = t8b;
-    *(f32*)(arg1 + 0xC) = t7c;
-    *(f32*)(arg1 + 0x10) = m1;
-    *(f32*)(arg1 + 0x14) = t5;
-    *(f32*)(arg1 + 0x18) = t4c;
-    *(f32*)(arg1 + 0x1C) = t3c;
-    *(f32*)(arg1 + 0x20) = m2;
-    *(f32*)(arg1 + 0x24) = *(f32*)(q + 0x0);
-    *(f32*)(arg1 + 0x28) = *(f32*)(q + 0x4);
-    *(f32*)(arg1 + 0x2C) = *(f32*)(q + 0x8);
 }
 
 // 0x80120E00

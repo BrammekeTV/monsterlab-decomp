@@ -5,19 +5,9 @@
 extern "C" {
 u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x800DEC78
 
-void  CastleSaw_TreeInsertFixup(u8* node, u8* root);                          // 0x800A2AEC
-void  CastleSaw_PropMap_Assign(u8* dst, u8* src);                            // 0x800A53B8
-void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-s32   fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
-void  fn_8033B09C(void);                                        // 0x8033B09C
-f64   fn_8033E8EC(f64 x);                                       // 0x8033E8EC
-f64   fn_8033F1F8(f64 x);                                       // 0x8033F1F8
-void  operator_delete(void* p);                                 // 0x801D426C
 void* SharedTexture_FindOrRegister(char* name, s32 flags);                       // 0x801094F4
 
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
-
-extern u8 __files[];                // 0x803B4978
 
 extern u8 lbl_80360200[];           // 0x80360200 (vtable)
 
@@ -48,46 +38,6 @@ void CIPanner_Construct(u8* p) {
     *(f32*)(p + 0x44) = 1.0f;
 }
 
-// 0x800A526C
-// Red-black tree insert: allocates a 0x1C-byte node (key copied to +0xC, payload at +0x10),
-// links it under 'parent' (left if isLeft, else right), bumps the count, rebalances against the
-// root, and optionally records it as the head (tree +0xC).
-u8* CastleSaw_PropMap_InsertNode(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
-    u8* guard;
-    u8* node;
-    u8* sub;
-    if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
-        fn_80336BF8(__files + 0xA0, "tree::insert length error");
-        fn_8033B09C();
-    }
-    node = (u8*)MemAllocCounted(0x1C);
-    if (node == NULL) {
-        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
-        fn_8033B09C();
-    }
-    guard = node;
-    sub = node + 0xC;
-    if (sub != NULL) {
-        *(s32*)(node + 0xC) = *(s32*)key;
-        *(s32*)(sub + 0x4) = 0;
-        *(s32*)(sub + 0x8) = 0;
-        *(u8**)(sub + 0xC) = sub + 8;
-        CastleSaw_PropMap_Assign(sub + 4, key + 4);
-    }
-    node = guard;
-    *(s32*)(node + 0x4) = 0;
-    guard = NULL;
-    *(s32*)(node + 0x0) = 0;
-    if (node + 8 != NULL) *(u8**)(node + 8) = parent;
-    if (isLeft != 0) *(u8**)(parent + 0x0) = node;
-    else             *(u8**)(parent + 0x4) = node;
-    *(s32*)tree = *(s32*)tree + 1;
-    CastleSaw_TreeInsertFixup(node, *(u8**)(tree + 4));
-    if (setHead != 0) *(u8**)(tree + 0xC) = node;
-    if (guard != NULL) operator_delete(guard);
-    return node;
-}
-
 // 0x8011CC5C
 // Looks up the badge texture "<prefix>inventory_badge_%03d" for entry idx (0x18-byte records at
 // db+0x10A8, id at +0x14), falling back to the placeholder badge.
@@ -102,48 +52,6 @@ void* PartFormatBadgeIconName(s32 idx) {
         r = SharedTexture_FindOrRegister(buf, 0);
     }
     return r;
-}
-
-// Angle of (x, y) in half-turns: atan(y/x) * 2/pi, shifted by -2 for the lower half-plane.
-static f32 HalfTurns(f32 x, f32 y) {
-    f32 a = 1.0f;
-    if (x != 0.0f) a = 0.63661975f * (f32)fn_8033E8EC((f64)(y / x));
-    if (x < 0.0f) a -= 2.0f;
-    else if (x == 0.0f && y < 0.0f) a -= 2.0f;
-    return a;
-}
-
-// 0x801449A4
-// Converts a 3x3 rotation matrix (9 floats, row-major) into three normalised angles out[0..2];
-// returns 1 normally, 0 in the two singular cases (m[2] <= -1 or m[2] >= 1).
-s32 Mtx3ToAngles(f32* m, f32* out) {
-    f32 a, b, c;
-    if (m[2] < 1.0f) {
-        if (m[2] > -1.0f) {
-            f32 t = -m[2];
-            f32 s;
-            a = HalfTurns(m[0], m[1]);
-            if (t < -1.0f) s = -1.0f;
-            else if (t > 1.0f) s = 1.0f;
-            else s = t;
-            b = 0.63661975f * (f32)fn_8033F1F8((f64)s);
-            c = HalfTurns(m[8], m[5]);
-            out[0] = c;
-            out[1] = b;
-            out[2] = a;
-            return 1;
-        }
-        a = HalfTurns(m[6], m[3]);
-        out[0] = 0.0f;
-        out[1] = 1.0f;
-        out[2] = -a;
-        return 0;
-    }
-    a = HalfTurns(-m[6], -m[3]);
-    out[0] = 0.0f;
-    out[1] = -1.0f;
-    out[2] = a;
-    return 0;
 }
 
 }  // extern "C"

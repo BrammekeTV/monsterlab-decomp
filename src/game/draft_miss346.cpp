@@ -10,8 +10,7 @@ void  Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               /
 u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent);     // 0x801BEDBC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
 u32   RandomU32(void);                                              // 0x80143460
-void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
-void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 color);  // 0x801C4B90
+
 s32   FileStream_Open(u8* file, const char* name, const char* mode);   // 0x80146808
 s32   FileStream_Read(u8* file, void* buf, s32 size);                  // 0x80146930
 void  FileStream_Close(u8* file);                                       // 0x801469FC
@@ -20,7 +19,7 @@ void* MemAllocDefault(u32 size);                                   // 0x801D4650
 void  Subtitles_CountBlocks(char* text);                                     // 0x801C5E30
 char* Subtitles_ParseBlock(char* line, u8* entry);                          // 0x801C5F9C
 char* fn_80338BC0(char* s, const char* sub);                       // 0x80338BC0 (strstr)
-BOOL  ZoneIsLoaded(void* world, s32 zone);                         // 0x8012F408
+
 void* ObjAlloc(u32 size);                                          // 0x801D4414
 void  BufferFree(void* p);                                         // 0x801D4980
 void  NodePool_FreeBlocks(void* p);                                        // 0x801EB748
@@ -30,14 +29,12 @@ void* fn_801EBD2C(void* node);                                     // 0x801EBD2C
 void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    // 0x801CEC68
 
 extern f32 lbl_805FFAA8;  // 0x805FFAA8
-extern u8 gWorldState[];  // 0x803E6D00
+
 extern void* lbl_805FB700;  // 0x805FB700
 extern void* gSubtitleTable;  // 0x805FB704
 extern s32 gSubtitleCount;  // 0x805FB708
 extern s32 lbl_805FB718;  // 0x805FB718
 }
-
-extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 
 // Finds the 0x70-byte record with the given key in the table at tbl (+0xC count, +0x10 array,
 // +0x14 sorted flag): binary search when sorted, linear otherwise. NULL if absent.
@@ -187,53 +184,6 @@ u8* Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s
     return node;
 }
 
-// 0x801C4F30
-// Emits a ribbon segment through center (arg1, +0xC = angle) along the axis dir (arg2): the
-// perpendicular to dir is rotated by the dir/angle quaternion and the trail gets the two end
-// points center +/- rotated * scale, colored from the 4 floats in arg3 (0..1 -> RGBA bytes).
-void ParticleEmitter_EmitRibbonSegment(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32 scale) {
-    Vec3 center = { arg1[0], arg1[1], arg1[2] };
-    Vec3 n = Vec3Normalized(*(Vec3*)arg2);
-
-    // cross(n, +Z), normalized
-    f32 cx = n.y * 1.0f - n.z * 0.0f;
-    f32 cy = n.z * 0.0f - n.x * 1.0f;
-    f32 cz = n.x * 0.0f - n.y * 0.0f;
-    Vec3 w = Vec3Normalized(Vec3{ cx, cy, cz });
-
-    Quat q;
-    QuatFromAxisAngle(&q, &n, arg1[3]);
-
-    // p = q * (w, 0)
-    f32 px = (q.y * w.z + (q.w * w.x + q.x * 0.0f)) - q.z * w.y;
-    f32 py = q.z * w.x + (q.y * 0.0f + (q.w * w.y - q.x * w.z));
-    f32 pz = q.z * 0.0f + ((q.w * w.z + q.x * w.y) - q.y * w.x);
-    f32 pw = ((q.w * 0.0f - q.x * w.x) - q.y * w.y) - q.z * w.z;
-
-    // r = p * conj(q)
-    f32 nqx = -q.x;
-    f32 nqy = -q.y;
-    f32 nqz = -q.z;
-    f32 rx = (py * nqz + (pw * nqx + px * q.w)) - pz * nqy;
-    f32 ry = pz * nqx + (py * q.w + (pw * nqy - px * nqz));
-    f32 rz = (pz * q.w) + ((pw * nqz + px * nqy) - py * nqx);
-
-    f32 ox = rx * scale;
-    f32 oy = ry * scale;
-    f32 oz = rz * scale;
-    f32 p1[3] = { center.x + ox, center.y + oy, center.z + oz };
-    f32 p2[3] = { center.x - ox, center.y - oy, center.z - oz };
-
-    u32 c[4];
-    for (s32 i = 0; i < 4; i++) {
-        s32 v = (s32)(255.0f * arg3[i]);
-        if (v < 0) v = 0;
-        else if (v > 0xFF) v = 0xFF;
-        c[i] = (u32)v;
-    }
-    fn_801C4B90(arg0, p1, p2, 0, 0, c[0] | (c[1] << 8) | (c[2] << 16) | (c[3] << 24));
-}
-
 // 0x801C63E4
 // Loads a text file into lbl_805FB700 and parses it line by line into the table at
 // gSubtitleTable (0x10 bytes per line); returns 0 if the file cannot be opened.
@@ -259,95 +209,6 @@ s32 Subtitles_Load(const char* path) {
     }
     FileStream_Close(file);
     return 1;
-}
-
-// 0x801C6724
-// Picks the zone sphere (of zone arg2) nearest to the point arg1 and stores its index in
-// out[0]; out[1] = zone, out[2..3] cleared. Stops early once the point is inside a sphere.
-void ZoneSpheres_FindNearest(u8* out, f32* pos, s32 zone) {
-    *(u8*)(out + 0) = 0xFF;
-    *(u8*)(out + 1) = 0;
-    *(u16*)(out + 2) = 0;
-    if (zone <= 0) return;
-    *(u8*)(out + 1) = (u8)zone;
-
-    f32 best = 1000000.0f;
-    u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-    s32 count = *(u8*)(res + 0xC0);
-    for (s32 i = 0; i < count; i++) {
-        res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-        u8* e = *(u8**)(res + 0xBC) + i * 0x3C;
-        f32 dx = pos[0] - *(f32*)(e + 0x4);
-        f32 dy = pos[1] - *(f32*)(e + 0x8);
-        f32 dz = pos[2] - *(f32*)(e + 0xC);
-        f32 dz2 = dz * dz;
-        f32 d2 = dz2 + (dx * dx + dy * dy);
-        if (d2 > 1.0f && dz2 > 0.5f * d2) continue;
-        f32 r = *(f32*)(e + 0x10);
-        f32 v = d2 - r * r;
-        if (v < best) {
-            best = v;
-            *(u8*)out = (u8)i;
-            if (v < 0.0f) return;
-        }
-    }
-}
-
-// Zone sphere record 0x3C bytes at (zone, idx), or NULL if idx is 0xFF or the zone is not loaded.
-static u8* ZoneEntry(u8 idx, u8 zone) {
-    if (idx != 0xFF && ZoneIsLoaded(gWorldState, zone)) {
-        return *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize + 0xBC) + idx * 0x3C;
-    }
-    return NULL;
-}
-
-// One direction of the zone-link search for ZoneSpheres_MapIndexToZone: if the link pair (tblA[i], tblB[i])
-// connects zone a to zone b, writes out and returns 1.
-static s32 LinkPair(u8* out, u8* a, u8* b, u8* def, u32 i, s32 offA, s32 offB) {
-    u8* tA = *(u8**)(*(u8**)gWorldState + offA) + i * 4;
-    u8* tB = *(u8**)(*(u8**)gWorldState + offB) + i * 4;
-    if (a[1] != tA[1] || b[1] != tB[1]) return 0;
-    u8* def2 = ZoneEntry(tB[0], tB[1]);
-    if (def2 == NULL) return 0;
-    if (*(u8*)(*(u8**)(def2 + 0x38) + b[0]) == 0xFF) return 0;
-    u8* m = *(u8**)(*(u8**)gWorldState + offA) + i * 4;
-    if (a[0] == m[0] && a[1] == m[1]) {
-        u8* src = *(u8**)(*(u8**)gWorldState + offB) + i * 4;
-        out[0] = src[0];
-        out[1] = src[1];
-        *(u16*)(out + 2) = *(u16*)(src + 2);
-    } else {
-        out[1] = a[1];
-        out[0] = (*(u8**)(def + 0x38))[(*(u8**)(*(u8**)gWorldState + offA))[i * 4]];
-    }
-    return 1;
-}
-
-// 0x801C6838
-// Maps the zone-local sphere index b (key {index, zone}) to the matching index in zone a's
-// sphere set, directly if both are in the same zone, otherwise through the zone link table
-// (world +0x1C/+0x20, +0x18 entries). out = {index, zone, u16}; index 0xFF if no mapping.
-void ZoneSpheres_MapIndexToZone(u8* out, u8* a, u8* b) {
-    out[1] = 0;
-    out[0] = 0xFF;
-    *(u16*)(out + 2) = 0;
-
-    u8* def = (a[0] != 0xFF && ZoneIsLoaded(gWorldState, a[1])) ? ZoneEntry(a[0], a[1]) : NULL;
-    if (def == NULL) return;
-
-    if (b[1] == a[1]) {
-        out[1] = b[1];
-        out[0] = (*(u8**)(def + 0x38))[b[0]];
-        return;
-    }
-    for (u32 i = 0; i < *(u32*)(*(u8**)gWorldState + 0x18); i++) {
-        u8* t1 = *(u8**)(*(u8**)gWorldState + 0x1C) + i * 4;
-        if (a[1] == t1[1] && b[1] == (*(u8**)(*(u8**)gWorldState + 0x20))[i * 4 + 1]) {
-            if (LinkPair(out, a, b, def, i, 0x1C, 0x20)) return;
-        } else {
-            if (LinkPair(out, a, b, def, i, 0x20, 0x1C)) return;
-        }
-    }
 }
 
 // 0x801C76FC

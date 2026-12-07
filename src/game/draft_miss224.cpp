@@ -16,15 +16,12 @@ u32   ObjDbClearCounts(void* db);                                    // 0x800D3D
 void  PathCheckFullyConnected(void* db);                                    // 0x800D3D6C
 void  ObjDbAddPath(void* db, u8* p);                             // 0x800D41F4
 void  ObjDbAddNode(void* db, u8* p);                             // 0x800D424C
-u8*   WorldFindZoneEntry(u8* a, u32 key);                              // 0x800D8724
+
 void  fn_801070B0(s32 a);                                       // 0x801070B0
 void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                       // 0x8012F8B8
 void  Zone_TeardownObjects(u8* self, u8* zones);                         // 0x8012FD0C
 void  fn_8012FFA4(void);                                        // 0x8012FFA4
 void  fn_80140B30(void);                                        // 0x80140B30
-
-u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                              // 0x801B161C
-u8*   ChildNodes_FindByHash(u8* p, u32 key);                              // 0x801B1724
 
 void  RenderObjectWorld_Construct(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
@@ -40,9 +37,9 @@ void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void  fn_802E9CBC(s32 counter);                                 // 0x802E9CBC
 
 extern u8    gGame[];             // 0x803B53A0
-extern void* gLab;                // 0x805FBBC8
+
 extern void* gObjDb;              // 0x805FB180
-extern u8    gWorldState[];       // 0x803E6D00 (first word: pointer to the world block)
+
 extern u8    gConnectionLock[];      // 0x80556AB0
 extern u8    gNetPlayerData[];      // 0x80556E80 (table of 64-bit ids, stride 0x20 at +0x350)
 extern s32   gInvitedFriendCodeHi;        // 0x805FB388
@@ -67,86 +64,7 @@ static inline void MarkMoved(u8* obj) {
     *(u32*)(body + 0x20) |= 0x10000000;
 }
 
-// Appends v to the 8-byte-stride slot list at ent+base (count stored at ent+cntOff, max 8).
-static inline void PushSlot(u8* ent, u32 base, u32 cntOff, u8* v) {
-    s32 n = *(s32*)(ent + cntOff);
-    if (n < 8) {
-        *(u8**)(ent + base + n * 8) = v;
-        *(s32*)(ent + cntOff) = *(s32*)(ent + cntOff) + 1;
-    }
-}
-
 extern "C" {
-
-// 0x800BFBB0
-// Registers obj in slot idx of the list (obj pointers at +4+idx*4): places its body 100 units
-// below it, clears the entry's slot lists (0x48 bytes per entry) and refills them with the
-// child nodes looked up by hash under obj+0x8C (which hashes depend on idx 0..3).
-void MysticBrewZones_SetupZone(u8* list, u8* obj, s32 idx) {
-    *(u8**)(list + idx * 4 + 4) = obj;
-    if (obj != NULL) {
-        u8* o = *(u8**)(list + idx * 4 + 4);
-        f32 y = *(f32*)(o + 0xCC);
-        f32 x = *(f32*)(o + 0xC8);
-        f32 z = *(f32*)(o + 0xD0);
-        f32 ym = y - 100.0f;
-        u8* pos = *(u8**)(o + 4);
-        *(f32*)(pos + 0x0) = x;
-        *(f32*)(pos + 0x4) = ym;
-        *(f32*)(pos + 0x8) = z;
-        MarkMoved(o);
-    }
-    s32 off = idx * 0x48;
-    u8* ent = list + off;
-    *(s32*)(ent + 0x14) = 0;
-    *(s32*)(ent + 0x1C) = 0;
-    *(s32*)(ent + 0x24) = 0;
-    *(s32*)(ent + 0x2C) = 0;
-    *(s32*)(ent + 0x34) = 0;
-    *(s32*)(ent + 0x3C) = 0;
-    *(s32*)(ent + 0x44) = 0;
-    *(s32*)(ent + 0x4C) = 0;
-    *(s32*)(ent + 0x54) = 0;
-    *(s32*)(ent + 0x18) = 0;
-    *(s32*)(ent + 0x20) = 0;
-    *(s32*)(ent + 0x28) = 0;
-    *(s32*)(ent + 0x30) = 0;
-    *(s32*)(ent + 0x38) = 0;
-    *(s32*)(ent + 0x40) = 0;
-    *(s32*)(ent + 0x48) = 0;
-    *(s32*)(ent + 0x50) = 0;
-    *(s32*)(ent + 0x58) = 0;
-    u8* src = *(u8**)(obj + 0x8C);
-    if (src == NULL) return;
-    u8* node = ChildNodes_FindByHash(src, 0xF62113D5u);  // "BAse"
-    if (node == NULL) node = ChildNodes_FindByHash(src, 0x4C7ED036u);
-    if (node == NULL) return;
-    if (idx == 1) {
-        u8* a = PhysicsBody_FindShapeByKey(node, 0x8C9E3783u);
-        PushSlot(ent, 0x14, 0x54, a);
-        u8* b = PhysicsBody_FindShapeByKey(node, 0x15976639u);
-        PushSlot(ent, 0x14, 0x54, b);
-    } else if (idx == 2) {
-        u8* a = PhysicsBody_FindShapeByKey(node, 0x5BC47CC3u);
-        PushSlot(ent, 0x14, 0x54, a);
-        u8* b = PhysicsBody_FindShapeByKey(node, 0xC2CD2D79u);
-        PushSlot(ent, 0x14, 0x54, b);
-        u8* c = PhysicsBody_FindShapeByKey(node, 0x325CED02u);
-        PushSlot(ent, 0x18, 0x58, c);
-        u8* d = PhysicsBody_FindShapeByKey(node, 0xAC3878A1u);
-        PushSlot(ent, 0x18, 0x58, d);
-    } else if (idx == 3) {
-        u8* a = PhysicsBody_FindShapeByKey(node, 0x93A3A7D2u);
-        PushSlot(ent, 0x14, 0x54, a);
-        u8* b = PhysicsBody_FindShapeByKey(node, 0x0AAAF668u);
-        PushSlot(ent, 0x14, 0x54, b);
-    } else if (idx == 0) {
-        u8* a = PhysicsBody_FindShapeByKey(node, 0xECBBA032u);
-        PushSlot(ent, 0x14, 0x54, a);
-        u8* b = PhysicsBody_FindShapeByKey(node, 0x75B2F188u);
-        PushSlot(ent, 0x14, 0x54, b);
-    }
-}
 
 // 0x800CD9F0
 // Lays out a 3x3 grid of child objects (obj+4..) around the position at pos: spacing comes from
@@ -186,72 +104,6 @@ void Stitching_TileGrid_Layout(u8* obj, f32* pos) {
             *(u8**)(obj + 0x28 + row * 0xC + col * 4) = c;
         }
     }
-}
-
-// 0x800D8604
-// Updates the zone-transition record: previous/current zone ids at +0x2C/+0x28, resolved entry
-// at +0x24 (via WorldFindZoneEntry) and the transition hash at +0x34 for the special 6->1, 6->2 and 3->1
-// zone changes.
-void WorldUpdateZoneTransition(u8* self) {
-    u8* w = *(u8**)gWorldState;
-    s32 prev = *(s32*)(self + 0x28);
-    s32 zone = *(s32*)(w + 0x1E0);
-    *(u8**)(self + 0x24) = *(u8**)(self + zone * 4 + 4);
-    *(s32*)(self + 0x2C) = prev;
-    *(s32*)(self + 0x28) = zone;
-    w = *(u8**)gWorldState;
-    u8* entry = WorldFindZoneEntry(self, *(u32*)(w + 0x1E8));
-    if (entry != NULL) {
-        *(u8**)(self + 0x24) = entry;
-        w = *(u8**)gWorldState;
-        *(u8**)(self + *(s32*)(w + 0x1E0) * 4 + 4) = entry;
-    }
-    s32 cur = *(s32*)(self + 0x28);
-    if (cur == 1 && *(s32*)(self + 0x2C) == 6) {
-        *(u32*)(self + 0x34) = 0xD5030FA4u;
-    } else if (cur == 2 && *(s32*)(self + 0x2C) == 6 && *(s32*)(gSaveSystem + 0x138) == 2) {
-        *(u32*)(self + 0x34) = 0xF700C412u;
-    } else if (cur == 1 && *(s32*)(self + 0x2C) == 3) {
-        if (*(u8*)((u8*)gLab + 0x6C) != 0) {
-            *(u32*)(self + 0x34) = 0xACA6B62Cu;
-        } else {
-            *(u32*)(self + 0x34) = 0xADCA036Fu;
-        }
-    }
-}
-
-// 0x80124610
-// Component of b perpendicular to a, rescaled to |b|: normalize(a x (b x a)) * |b|. Returns b
-// unchanged when the perpendicular direction degenerates (a parallel to b).
-Vec3 Vec3PerpendicularRescaled(const f32* a, const f32* b) {
-    f32 ax = a[0], ay = a[1], az = a[2];
-    f32 bx = b[0], by = b[1], bz = b[2];
-    f32 cx = by * az - bz * ay;   // b x a
-    f32 cy = bz * ax - bx * az;
-    f32 cz = bx * ay - by * ax;
-    f32 dx = ay * cz - az * cy;   // a x c
-    f32 dy = az * cx - ax * cz;
-    f32 dz = ax * cy - ay * cx;
-    f32 nx, ny, nz;
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    if (len2 == 0.0f) {
-        nz = 0.0f;
-        ny = 0.0f;
-        nx = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-        nx = dx * inv;
-        ny = dy * inv;
-        nz = dz * inv;
-    }
-    f32 n2 = (nx * nx + ny * ny) + nz * nz - 0.0f;
-    if (n2 > -0.0001f && n2 < 0.0001f) {
-        return Vec3{ b[0], b[1], b[2] };
-    }
-    f32 blen2 = (b[0] * b[0] + b[1] * b[1]) + b[2] * b[2];
-    f32 blen = 0.0f;
-    if (!(blen2 <= 0.0f)) blen = blen2 * (1.0f / sqrtf(blen2));
-    return Vec3{ nx * blen, ny * blen, nz * blen };
 }
 
 // 0x8013006C

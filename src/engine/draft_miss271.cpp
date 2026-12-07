@@ -7,7 +7,7 @@ void* fn_801C3F6C(u8* table, u8* entry);                     // 0x801C3F6C
 }
 
 extern "C++" {
-extern void* gCurrentCamera;  // 0x805FB5F8 (current camera)
+
 extern void* lbl_805FB898;  // 0x805FB898 (hook function pointer, may be null)
 extern f32   lbl_805FFC70;  // 0x805FFC70 (0.0f)
 extern f32   lbl_805FFC74;  // 0x805FFC74 (1.0f)
@@ -19,46 +19,6 @@ extern "C" {
 // Returns bit `bit` of the flags word at p.
 s32 fn_801CBCF8(u8* p, s32 bit) {
     return (s32)PpcSrw(*(u32*)p & PpcSlw(1u, bit), bit);
-}
-
-// 0x801CB988
-// Tests the entity's sphere (pos at +0x10, radius at +0x1C) against two sets of three camera
-// planes; sets/clears the 0x20 flag in the entity's flags word.
-void Entity_TestCameraPlanes(u8* arg0) {
-    u8* cam = (u8*)gCurrentCamera;
-    s32 cnt = 0;
-    s32 res;
-    f32 x = *(f32*)(arg0 + 0x10);
-    f32 y = *(f32*)(arg0 + 0x14);
-    f32 z = *(f32*)(arg0 + 0x18);
-    f32 r = *(f32*)(arg0 + 0x1C);
-
-    f32 a = (z * *(f32*)(cam + 0xE8) + (x * *(f32*)(cam + 0xE0) + y * *(f32*)(cam + 0xE4))) - *(f32*)(cam + 0xEC);
-    f32 b = (z * *(f32*)(cam + 0xF8) + (x * *(f32*)(cam + 0xF0) + y * *(f32*)(cam + 0xF4))) - *(f32*)(cam + 0xFC);
-    f32 c = (z * *(f32*)(cam + 0x108) + (x * *(f32*)(cam + 0x100) + y * *(f32*)(cam + 0x104))) - *(f32*)(cam + 0x10C);
-    f32 m = (a > b) ? a : b;
-    m = (m > c) ? m : c;
-    if (m > r) {
-        res = 0;
-    } else {
-        if (m > -r) cnt = 1;
-        a = (z * *(f32*)(cam + 0xC8) + (x * *(f32*)(cam + 0xC0) + y * *(f32*)(cam + 0xC4))) - *(f32*)(cam + 0xCC);
-        b = (z * *(f32*)(cam + 0xD8) + (x * *(f32*)(cam + 0xD0) + y * *(f32*)(cam + 0xD4))) - *(f32*)(cam + 0xDC);
-        c = (z * *(f32*)(cam + 0x118) + (x * *(f32*)(cam + 0x110) + y * *(f32*)(cam + 0x114))) - *(f32*)(cam + 0x11C);
-        m = (a > b) ? a : b;
-        m = (m > c) ? m : c;
-        if (m > r) {
-            res = 0;
-        } else {
-            if (m > -r) cnt++;
-            res = cnt + 1;
-        }
-    }
-    if (res != 0) {
-        *(u32*)arg0 &= ~0x20u;
-    } else {
-        *(u32*)arg0 |= 0x20u;
-    }
 }
 
 // 0x801C217C

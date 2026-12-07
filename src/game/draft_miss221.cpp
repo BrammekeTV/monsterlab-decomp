@@ -43,38 +43,6 @@ void fn_801B4160(u8* arg0) {
     }
 }
 
-// Finds the table slot for key arg1 in the two-entry id table at +0x34 (ids at +0x18, u16)
-// and returns the entry at index +0x38 of that slot's array, if in range.
-// 0x801AC460
-void* AnimSet_GetSubAnim(u8* arg0, s32 arg1) {
-    u8* table = *(u8**)(arg0 + 0x34);
-    s32 key = arg1;
-    void* slot = NULL;
-    s32 i;
-    u8* p;
-    for (i = 0, p = table; i < 2; i++, p += 2) {
-        if (key == (s32)*(u16*)(p + 0x18)) {
-            slot = *(void**)(table + i * 4 + 0x10);
-            break;
-        }
-    }
-    if (slot == NULL) {
-        key = 0;
-    }
-    s32 idx = *(s32*)(arg0 + 0x38);
-    void* entries = NULL;
-    for (i = 0, p = table; i < 2; i++, p += 2) {
-        if (key == (s32)*(u16*)(p + 0x18)) {
-            entries = *(void**)(table + i * 4 + 0x10);
-            break;
-        }
-    }
-    if (entries != NULL && idx < *(s32*)(table + 0x1C) && idx >= 0) {
-        return *(void**)((u8*)entries + idx * 4);
-    }
-    return NULL;
-}
-
 // Debug menu callback: initialises the object, allocates a 0x9C-byte helper
 // and stores it at +0x4C. Returns arg0.
 // 0x8003F91C

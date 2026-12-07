@@ -14,10 +14,9 @@
 typedef void (*VFn)(void*);
 
 extern "C" {
-s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
+
 void* MemAllocSmall(u32 size);                                  // 0x801D41CC
 
-s32   FileStream_Read(u8* file, void* buf, s32 size);               // 0x80146930
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 void  fn_801F5E3C(void* a, const void* b, s32 c);               // 0x801F5E3C
@@ -25,9 +24,7 @@ void  fn_801F5E44(void);                                        // 0x801F5E44
 void  fn_801F5E48(void* a, s32 b);                              // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                              // 0x801F5E4C
 void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);         // 0x80200494 (args in f1..f4, none in r4)
-void  MusicStream_ReadCallbackA(s32 result, u8* fileInfo);                                     // 0x80201A94 (DVD read callback)
-void  fn_80201AD8(u8* audio, u8* state);                        // 0x80201AD8
-void  fn_80203DE8(u8* audio, u8* state);                        // 0x80203DE8
+
 s32   fn_80205208(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205208 (returns the bytes used)
 void  fn_80205310(u8* p, s32* a, s32* b, s32* c, s32* d, s32* e, u32* f, s32* g);  // 0x80205310
 void  fn_80208D00(u8* obj, void* a, void* b);                   // 0x80208D00
@@ -62,27 +59,20 @@ void  GXSetProjection(f32* mtx, s32 a);                             // 0x8024E1D
 void  GXLoadPosMtxImm(f32* mtx, s32 a);                             // 0x8024E280
 void  GXSetCurrentMtx(s32 a);                                       // 0x8024E328
 void  fn_8024E348(f32* mtx, s32 id, s32 type);                  // 0x8024E348
-s32   AXSetVoiceSrcType(u8* voice, s32 a);                            // 0x8025AC30
-void  AXSetVoiceState(u8* voice, s32 a);                            // 0x8025ACF0
-void  AXSetVoiceType(u8* voice, s32 a);                            // 0x8025AD60 (two arguments; r5 is not read)
-s32   AXSetVoiceAddr(u8* voice, u16* p);                           // 0x8025B0A4
-s32   AXSetVoiceAdpcm(u8* voice, u16* p);                           // 0x8025B19C
-s32   AXSetVoiceSrc(u8* voice, u16* p);                           // 0x8025B234
-s32   AXSetVoiceAdpcmLoop(u8* voice, u16* p);                           // 0x8025B330
-void  MIXInitChannel(u8* voice, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);  // 0x80260AD4 (9th argument on the stack)
+
 void* fn_802BE160(s32 size, s32 align);                         // 0x802BE160
 void  fn_802BE220(void* h);                                     // 0x802BE220
 
 extern const char lbl_805F9828[];   // 0x805F9828 ("Receive")
 extern const char gStrCreatedGameTrackerSema[];   // 0x80385FC0 ("CreatedGameTrackerSema")
 extern const char gStrNetErrorManager[];   // 0x80385FD8 ("NetErrorManager")
-extern u8   gAudio[];
+
 extern u8   lbl_804DD140[];         // 0x804DD140 (network manager block)
 extern u8   gMoviePacketRing[];         // 0x804EC590 (movie packet ring)
-extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio stream state)
+
 extern s32  lbl_805F97F8;           // 0x805F97F8
 extern s32  lbl_805F97FC;           // 0x805F97FC
-extern u8   lbl_805F98C1;           // 0x805F98C1
+
 extern f32  gCameraAngleOverride;           // 0x805F9968 (camera angle override, 90.0 = unset)
 extern f32  gEventMgrTimeStep;           // 0x805FB91C
 extern s32  gEventQueueCount;           // 0x805FB950
@@ -118,18 +108,11 @@ extern s32  lbl_805FB9E8;           // 0x805FB9E8
 extern s32  lbl_805FB9F4;           // 0x805FB9F4
 extern u8*  lbl_805FB9F8;           // 0x805FB9F8
 extern u8   lbl_805FBA9C;           // 0x805FBA9C
-extern s32  lbl_805FBAA8;           // 0x805FBAA8
-extern s32  gAudioBusy;           // 0x805FBAE0
+
 extern u8   lbl_80600418;           // 0x80600418 (quad colour, red)
 extern u8   lbl_80600419;           // 0x80600419 (quad colour, green)
 extern u8   lbl_8060041A;           // 0x8060041A (quad colour, blue)
 extern u8   lbl_8060041B;           // 0x8060041B (quad colour, alpha)
-
-// Console physical address of a cached pointer (the DSP and the stream code work in these).
-static inline u32 PhysAddr(const void* p) {
-    intptr_t addr = (intptr_t)p;
-    return (u32)addr + 0x80000000u;
-}
 
 // 0x801F2EE4
 // Network manager reset: allocates the receive buffer and the movie player once, sets up the
@@ -240,133 +223,6 @@ void fn_801F2EE4(void) {
     *(u8*)misc = 0;
     *(u8*)(misc + 0x80) = 0;
     *(s32*)(misc + 0x98) = 0;
-}
-
-// 0x80201BD4
-// Refills the second half of the audio stream buffer: zero-pads past the data that was read,
-// starts the DVD read (or the synchronous read when no disc is attached), updates the
-// remaining/offset counters and, at the very start, primes the loop info for the voice.
-void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
-    u16 loop[3];
-    s32 saved = gAudioBusy;
-    gAudioBusy = 1;
-    if (*(u8**)(arg1 + 0x94) == NULL ||
-        (*(u8**)(arg1 + 0x98) == NULL && *(s32*)(arg1 + 0xA0) == 2)) {
-        *(s32*)(arg1 + 0xB8) = 0;
-        gAudioBusy = saved;
-        return;
-    }
-    if (*(s32*)(arg1 + 0xA0) == 2) {
-        s32 remain = *(s32*)(arg1 + 0x80);
-        u8* dst = *(u8**)(arg1 + 0x98) + *(s32*)(arg1 + 0xA4);
-        s32 n = 0x8000;
-        if (remain <= 0x8000) n = remain;
-        s32 len = n & ~0x1F;
-        u32 pad = 0x8000 - len;
-        u8* padPtr = dst + len;
-        memset(padPtr, 0, pad);
-        DCFlushRange(padPtr, pad);
-        if (lbl_805F98C1 != 0) {
-            DVDReadAsync(arg1 + 0x3C, dst, len, *(s32*)(arg1 + 0x84), (void*)MusicStream_ReadCallbackA, 2);
-        } else {
-            FileStream_Read(arg0 + 0x1E4, dst, len);
-            DCFlushRange(dst, (u32)len);
-            // Both tests are address-of-member checks in the original and fold to constants.
-            if ((gMusicStreamBlocks + 0x3C) == NULL) {
-                fn_80201AD8(gAudio, gMusicStreamBlocks);
-            } else if ((gMusicStreamBlocks + 0xFC) == NULL) {
-                fn_80201AD8(gAudio, gMusicStreamBlocks + 0xC0);
-            }
-        }
-        *(s32*)(arg1 + 0x80) -= len;
-        *(s32*)(arg1 + 0x84) += len;
-    }
-    if (*(s32*)(arg1 + 0xA4) == 0 && *(u8**)(arg1 + 0x8C) != NULL) {
-        loop[0] = **(u8**)(arg1 + 0x94);
-        loop[1] = 0;
-        loop[2] = 0;
-        AXSetVoiceAdpcmLoop(*(u8**)(arg1 + 0x8C), loop);
-    }
-    if (*(s32*)(arg1 + 0xA0) == 1) {
-        fn_80201AD8(gAudio, arg1);
-    }
-    gAudioBusy = saved;
-}
-
-// 0x80203ABC
-// Starts the stream voices: sets up the buffer addresses, programs each voice (address, loop
-// and coefficient blocks, sample-rate ratio), then marks the stream as running.
-void MusicStream_StartVoices(u8* arg0, u8* arg1) {
-    u16 src[7];
-    u16 addr[8];
-    u16 coef[20];
-
-    if (arg1 == NULL) return;
-    if (*(s32*)(arg1 + 0xB4) != 0) return;
-    s32 remain = *(s32*)(arg1 + 0x80);
-    s32 n = 0x10000;
-    *(s32*)(arg1 + 0xB4) = 1;
-    if (remain <= 0x10000) n = remain;
-    if ((remain & ~0x1F) == 0) {
-        *(u32*)(arg1 + 0x88) = PhysAddr(*(u8**)(arg1 + 0x94)) + (u32)(n & ~0x1F);
-        *(s32*)(arg1 + 0x7C) += 1;
-    }
-    u32 half = PhysAddr(*(u8**)(arg1 + 0x94)) + 0x8000;
-    *(u32*)(arg1 + 0xA8) = half;
-    *(u32*)(arg1 + 0xAC) = half;
-    if (*(u8**)(arg1 + 0x8C) == NULL ||
-        (*(u8**)(arg1 + 0x90) == NULL && *(s32*)(arg1 + 0xA0) == 2)) {
-        fn_80203DE8(arg0, arg1);
-        return;
-    }
-    u8* slot = arg1;
-    for (s32 i = 0; i < *(s32*)(arg1 + 0xA0); i++) {
-        u8* hdr = *(u8**)(slot + 0x94);
-        if (hdr != NULL) {
-            u8* voice = *(u8**)(slot + 0x8C);
-            u32 base = PhysAddr(hdr) << 1;
-            u32 endAddr = base + 0x1FFFF;
-            u32 curAddr = base + *(u32*)(hdr + 0x18) + 0xC0;
-            u32 startAddr = base + 2;
-            MIXInitChannel(voice, 0, 0, -0x388, -0x388, -0x388, 0, 0x7F, 0);
-            addr[0] = 1;
-            addr[1] = 0;
-            addr[2] = (u16)(startAddr >> 16);
-            addr[3] = (u16)startAddr;
-            addr[4] = (u16)(endAddr >> 16);
-            addr[5] = (u16)endAddr;
-            addr[6] = (u16)(curAddr >> 16);
-            addr[7] = (u16)curAddr;
-            for (s32 k = 0; k < 20; k++) {
-                coef[k] = *(u16*)(hdr + 0x1C + k * 2);
-            }
-            u32 ratio = FloatToU32(65536.0f * ((f32) * (u32*)(hdr + 0x8) / 32000.0f));
-            src[0] = (u16)(ratio >> 16);
-            src[1] = (u16)ratio;
-            src[2] = 0;
-            src[3] = 0;
-            src[4] = 0;
-            src[5] = 0;
-            src[6] = 0;
-            AXSetVoiceType(voice, 1);
-            AXSetVoiceAdpcm(voice, coef);
-            AXSetVoiceAddr(voice, addr);
-            AXSetVoiceSrcType(voice, 1);
-            AXSetVoiceSrc(voice, src);
-            if (*(u32*)(arg1 + 0x9C) == 1U) {
-                AXSetVoiceState(voice, 1);
-            }
-        }
-        slot += 4;
-    }
-    u32 mode = *(u32*)(arg1 + 0x9C);
-    *(s32*)(arg1 + 0xB4) = 2;
-    if (mode == 0) {
-        *(u8*)(arg0 + 0x29) = 1;
-        *(u8*)(arg0 + 0x1D1) = 1;
-    } else if (mode == 1) {
-        lbl_805FBAA8 = 1;
-    }
 }
 
 // 0x802044C0

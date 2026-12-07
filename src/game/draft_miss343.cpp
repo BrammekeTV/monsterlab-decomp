@@ -231,14 +231,6 @@ void fn_801CE3B0(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x98) = *(s32*)(arg0 + 0x98) | (s32)PpcSlw(1u, arg1);
 }
 
-// 0x801CE3D0
-void Vec4MulComponents(u8* arg0, u8* arg1) {
-    *(f32*)(arg0 + 0x0) = *(f32*)(arg0 + 0x0) * *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) * *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x8) = *(f32*)(arg0 + 0x8) * *(f32*)(arg1 + 0x8);
-    *(f32*)(arg0 + 0xC) = *(f32*)(arg0 + 0xC) * *(f32*)(arg1 + 0xC);
-}
-
 // 0x801CE424
 f32 Emitter_GetScale(u8* arg0) {
     s32 t = *(s32*)(arg0 + 0x74);

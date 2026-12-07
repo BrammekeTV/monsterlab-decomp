@@ -6,7 +6,7 @@
 
 extern "C" {
 void fn_8014E3EC(s32 n);                                           // 0x8014E3EC
-void fn_80151E38(s32 quads, void* verts);                          // 0x80151E38
+
 void fn_8016A2B8(u8* p);                                           // 0x8016A2B8
 void AnimTrack_ResolveKeyPointers(u8* p);                                           // 0x8016A3F8
 void AnimTrack_SeekKeys(u8* p);                                           // 0x8016A43C
@@ -21,29 +21,18 @@ void fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);               // 0x80186E1C
 void AnimActor_Update(u8* obj, f32 t);                                  // 0x8018A948
 f32  AnimActor_AlignPhase(u8* obj, f32* a, f32* b);                         // 0x8018AF28
 
-extern u8  gTexAddressTable[];      // 0x80348950 (0x20-byte records, u32 at +0)
-extern u8  lbl_80348A10[];      // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 gTexFormatTable;        // 0x80348AD0
 extern u8  lbl_80400FF0[];      // 0x80400FF0 (the renderer's matrix block)
 extern f32 gViewMatrix[12];    // 0x804010D8 (3x4 matrix)
-extern s32 gCachedTexImageAddr[8];     // 0x8040ADF0
-extern s32 gCachedTlutIndex[8];     // 0x8040AE10
+
 extern u8  gSgDrawStats[];      // 0x804129E8 (draw statistics, +0x30 = vertex count)
 extern s32 gMatrixBuildFlags;        // 0x805F920C (matrix build flags)
-extern s32 gTextureLoadCounter;        // 0x805FB4B0
+
 extern s32 sRendDLCapacity;        // 0x805FB4C4 (display list write offset)
 extern s32 sRendDLBytesLeft;        // 0x805FB4CC (display list bytes left)
 extern u8* sRendDLCursor;        // 0x805FB4D0 (base of the open display list)
-extern u8  gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
+
 extern u8* gSgMem;        // 0x805FB608 (heap object: slot +4 = free, called as (p, heap))
 extern u8* lbl_805FB648;        // 0x805FB648 (pointer to a flag byte)
-}
-
-static inline void Bp(u32 v) { GXWGFifo._u8 = 0x61; GXWGFifo._u32 = v; }
-static inline void XfHead(u16 countMinus1, u16 reg) {
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = countMinus1;
-    GXWGFifo._u16 = reg;
 }
 
 // Normalizes (x, y, z) into out[0..2]; a zero-length vector gives zeros (original: frsqrte plus
@@ -60,10 +49,6 @@ static void Norm3(f32 x, f32 y, f32 z, f32* out) {
         out[1] = y * inv;
         out[2] = z * inv;
     }
-}
-
-static inline u32 Bswap32(u32 v) {
-    return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
 }
 
 extern "C" {
@@ -206,186 +191,6 @@ void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
     GXWGFifo._u8 = 0xBC;
     GXWGFifo._u32 = 4;
     *(s32*)(gSgDrawStats + 0x30) += n;
-}
-
-// Closes the vertices batched so far (`count` vertices at `base`) and hands them to the GX.
-static inline void FlushQuads(s32 count, u8* base) {
-    s32 size = ((count * 0x18) + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
-    }
-    sRendDLBytesLeft -= size;
-    sRendDLCapacity += size;
-    fn_80151E38(count >> 2, base);
-}
-
-typedef void (*GlyphDrawFn)(u8* info, s32 word, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1,
-                            f32 v0, f32 v1);
-
-// 0x80187E90
-// Draws the glyph/sprite list of entry `idx` of the atlas set in `arg0` (entry stride 0xC:
-// +0 = texture info, +4 = first node of a list of s16 {x,y,w,h,u,v} rects). `arg1` holds the
-// scale (+8/+0xC) and origin (+0x10/+0x14). With a callback each rect is handed to it with
-// screen and texture coordinates; without one the texture state is set up and the rects are
-// batched as quads (0x18-byte vertices) into the display list.
-void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
-    u8* obj = (u8*)arg0;
-    u8* params = (u8*)arg1;
-    GlyphDrawFn cb = (GlyphDrawFn)arg2;
-    s32 ent = idx * 0xC;
-    u8* info = *(u8**)(*(u8**)(obj + 0x4) + ent);
-    f32 sx = *(f32*)(params + 0x8);
-    f32 sy = *(f32*)(params + 0xC);
-    f32 ox = *(f32*)(params + 0x10);
-    f32 oy = *(f32*)(params + 0x14);
-    f32 invW = 1.0f / (f32)*(u16*)(info + 0x0);
-    f32 invH = 1.0f / (f32)*(u16*)(info + 0x2);
-    u8* node;
-    if (cb != NULL) {
-        for (node = *(u8**)(*(u8**)(obj + 0x4) + ent + 0x4); node != NULL; node = *(u8**)node) {
-            s16 x = *(s16*)(node + 0xC);
-            s16 y = *(s16*)(node + 0xE);
-            s16 w = *(s16*)(node + 0x8);
-            s16 h = *(s16*)(node + 0xA);
-            s16 u = *(s16*)(node + 0x10);
-            s16 v = *(s16*)(node + 0x12);
-            cb(info, *(s32*)(node + 0x4),
-               ox + ((f32)x * sx), ox + ((f32)(x + w) * sx),
-               oy + ((f32)y * sy), oy + ((f32)(y + h) * sy),
-               0.0f + ((f32)u * invW), invW + ((f32)((u + w) - 1) * invW),
-               0.0f + ((f32)v * invH), invH + ((f32)((v + h) - 1) * invH));
-        }
-        return;
-    }
-    Bp(0xFE000060);
-    Bp(((u32)*(u8*)(info + 0x12) << 5) | 0x80000000u);
-    if ((u32)gCachedTexImageAddr[0] != *(u32*)(info + 0x18) || gCachedTlutIndex[0] != 0) {
-        gTextureLoadCounter += 1;
-        gCachedTexImageAddr[0] = *(s32*)(info + 0x18);
-        u32 cfg = gTexFormatTable;
-        gCachedTlutIndex[0] = 0;
-        u32 recIdx = (u32)*(u8*)(info + 0x13) << 5;
-        u32 texAddr = *(u32*)(gTexAddressTable + recIdx);
-        s32 lutAddr = *(s32*)(lbl_80348A10 + recIdx);
-        Bp((((u32)*(u8*)(info + 0xF) - 1) << 12 & 0xF000u) | 0x84000000u);
-        Bp((((u32)*(u16*)(info + 0x4) - 1) |
-            (((u32)*(u16*)(info + 0x6) - 1) << 10) |
-            ((u32)*(u8*)(info + 0x10) << 20) | 0x88000000u));
-        Bp((texAddr >> 5) | 0x8C0D8000u);
-        if (lutAddr >= 0) {
-            Bp(((u32)lutAddr >> 5) | 0x900D8000u);
-        } else {
-            Bp(0x90000000);
-        }
-        Bp(((*(u32*)(info + 0x18) >> 5) & 0xFFFFFFu) | 0x94000000u);
-        if (*(u8*)(info + 0xD) != 0) {
-            u32 cfgBits = (cfg >> 9) & 0x3FFu;
-            Bp(((cfgBits | 0x98000000u) & ~0x3FC00u) |
-               (((u32)*(u8*)(info + 0x11) << 10) & 0x3FC00u));
-            Bp(0xFEFFFF00);
-            Bp(0x0F000000);
-            Bp(((*(u32*)(info + 0x1C) >> 5) & 0xFFFFFFu) | 0x64000000u);
-            Bp(((cfgBits | 0x65000000u) & ~0x1FC00u) |
-               ((((s32)*(u8*)(info + 0xD) >> 1) << 10) & 0x1FC00));
-            Bp(0xFEFFFF00);
-            Bp(0x0F000000);
-        }
-    }
-    Bp((u32)(*(u16*)(info + 0x4) - 1) | 0x30000000u);
-    Bp((u32)(*(u16*)(info + 0x6) - 1) | 0x31000000u);
-    if (!(gGXShadowFlags & 2)) {
-        gGXShadowFlags |= 2;
-        if (gGXShadowFlags & 1) {
-            Bp(0xFE00000F);
-            Bp(1);
-            XfHead(0, 0x103F);
-            GXWGFifo._u32 = 1;
-            Bp(0xFE003C00);
-            Bp(0x400);
-            XfHead(0, 0x1010);
-            GXWGFifo._u32 = 0x441;
-            Bp(0x283C0000);
-            Bp(0xC008F2A4);
-            Bp(0xC108E6F0);
-            Bp(0xC208F80F);
-            Bp(0xC308F070);
-        } else {
-            Bp(0xFE00000F);
-            Bp(1);
-            XfHead(0, 0x103F);
-            GXWGFifo._u32 = 1;
-            Bp(0xFE003C00);
-            Bp(0);
-            XfHead(0, 0x100E);
-            GXWGFifo._u32 = 0x442;
-            XfHead(0, 0x1010);
-            GXWGFifo._u32 = 0x442;
-            Bp(0x28380040);
-            Bp(0xC008F8AF);
-            Bp(0xC108F2F0);
-        }
-    }
-    if (sRendDLBytesLeft < 0xC00) {
-        fn_8014E3EC(0xC00);
-    }
-    s32 nverts = 0;
-    node = *(u8**)(*(u8**)(obj + 0x4) + ent + 0x4);
-    u8* base = sRendDLCursor + sRendDLCapacity;
-    for (; node != NULL; node = *(u8**)node) {
-        s16 x = *(s16*)(node + 0xC);
-        s16 y = *(s16*)(node + 0xE);
-        s16 w = *(s16*)(node + 0x8);
-        s16 h = *(s16*)(node + 0xA);
-        s16 u = *(s16*)(node + 0x10);
-        s16 v = *(s16*)(node + 0x12);
-        u32 color = Bswap32(*(u32*)(node + 0x4));
-        f32 x0 = ox + ((f32)x * sx);
-        f32 y0 = oy + ((f32)y * sy);
-        f32 u0 = 0.0f + ((f32)u * invW);
-        f32 v0 = 0.0f + ((f32)v * invH);
-        f32 x1 = ox + ((f32)(x + w) * sx);
-        f32 y1 = oy + ((f32)(y + h) * sy);
-        f32 u1 = invW + ((f32)((u + w) - 1) * invW);
-        f32 v1 = invH + ((f32)((v + h) - 1) * invH);
-        u8* q = base + (nverts * 0x18);
-        // Vertex layout: {f32 u, v; u32 color; f32 x, y, z}.
-        *(f32*)(q + 0x00) = u0;
-        *(f32*)(q + 0x04) = v0;
-        *(u32*)(q + 0x08) = color;
-        *(f32*)(q + 0x0C) = x0;
-        *(f32*)(q + 0x10) = y0;
-        *(f32*)(q + 0x14) = 0.0f;
-        *(f32*)(q + 0x18) = u1;
-        *(f32*)(q + 0x1C) = v0;
-        *(u32*)(q + 0x20) = color;
-        *(f32*)(q + 0x24) = x1;
-        *(f32*)(q + 0x28) = y0;
-        *(f32*)(q + 0x2C) = 0.0f;
-        *(f32*)(q + 0x30) = u0;
-        *(f32*)(q + 0x34) = v1;
-        *(u32*)(q + 0x38) = color;
-        *(f32*)(q + 0x3C) = x0;
-        *(f32*)(q + 0x40) = y1;
-        *(f32*)(q + 0x44) = 0.0f;
-        *(f32*)(q + 0x48) = u1;
-        *(f32*)(q + 0x4C) = v1;
-        *(u32*)(q + 0x50) = color;
-        *(f32*)(q + 0x54) = x1;
-        *(f32*)(q + 0x58) = y1;
-        *(f32*)(q + 0x5C) = 0.0f;
-        nverts += 4;
-        if (nverts >= 0x80) {
-            FlushQuads(nverts, base);
-            if (sRendDLBytesLeft < 0xC00) {
-                fn_8014E3EC(0xC00);
-            }
-            nverts = 0;
-            base = sRendDLCursor + sRendDLCapacity;
-        }
-    }
-    if (nverts > 0) {
-        FlushQuads(nverts, base);
-    }
 }
 
 // Attaches `anim` to `track` (reference-counted), clamps the track length and restarts it.

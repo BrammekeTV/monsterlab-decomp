@@ -30,100 +30,6 @@ extern "C" void View_8015EC78(u8* dst, u8* src) {
     *(f32*)(dst + 0xC) = v3;
 }
 
-// 0x8015FD0C
-extern "C" void Vec4Copy(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x0) = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-    *(f32*)(dst + 0xC) = v3;
-}
-
-// 0x801D0058
-extern "C" void Particle_SetPosition(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x0) = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-    *(f32*)(dst + 0xC) = v3;
-}
-
-// 0x801D0200
-extern "C" void Particle_SetVelocity(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x30) = v0;
-    *(f32*)(dst + 0x34) = v1;
-    *(f32*)(dst + 0x38) = v2;
-    *(f32*)(dst + 0x3C) = v3;
-}
-
-// 0x801D0538
-extern "C" void Particle_SetSpin(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x70) = v0;
-    *(f32*)(dst + 0x74) = v1;
-    *(f32*)(dst + 0x78) = v2;
-    *(f32*)(dst + 0x7C) = v3;
-}
-
-// 0x801D055C
-extern "C" void Particle_SetBaseColor(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x10) = v0;
-    *(f32*)(dst + 0x14) = v1;
-    *(f32*)(dst + 0x18) = v2;
-    *(f32*)(dst + 0x1C) = v3;
-}
-
-// 0x801D08A4
-extern "C" void Particle_SetBaseSize(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x20) = v0;
-    *(f32*)(dst + 0x24) = v1;
-    *(f32*)(dst + 0x28) = v2;
-    *(f32*)(dst + 0x2C) = v3;
-}
-
-// 0x801D0974
-extern "C" void Particle_SetPrevPosition(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x80) = v0;
-    *(f32*)(dst + 0x84) = v1;
-    *(f32*)(dst + 0x88) = v2;
-    *(f32*)(dst + 0x8C) = v3;
-}
-
-// 0x800553C0
-extern "C" void Mtx34SetTranslation(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    *(f32*)(dst + 0x24) = v0;
-    *(f32*)(dst + 0x28) = v1;
-    *(f32*)(dst + 0x2C) = v2;
-}
-
 // 0x800645AC
 extern "C" void fn_800645AC(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
@@ -136,16 +42,6 @@ extern "C" void fn_800645AC(u8* dst, u8* src) {
 
 // 0x800CA900
 extern "C" void fn_800CA900(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    *(f32*)(dst + 0x0) = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-}
-
-// 0x8016C290
-extern "C" void Camera_8016C290(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -246,18 +142,6 @@ extern "C" void fn_801D7900(u8* dst, u8* src) {
     *(f32*)(dst + 0x4) = v1;
     *(f32*)(dst + 0x8) = v2;
     *(f32*)(dst + 0xC) = v3;
-}
-
-// 0x801CE740
-extern "C" void Vec4FromVec3AndW(u8* dst, u8* a, u8* b) {
-    f32 x = *(f32*)a;
-    f32 y = *(f32*)(a + 0x4);
-    f32 z = *(f32*)(a + 0x8);
-    f32 w = *(f32*)b;
-    *(f32*)dst = x;
-    *(f32*)(dst + 0x4) = y;
-    *(f32*)(dst + 0x8) = z;
-    *(f32*)(dst + 0xC) = w;
 }
 
 // 0x80160030

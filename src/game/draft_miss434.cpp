@@ -6,122 +6,24 @@
 #include "revolution.h"
 
 extern u8  gScriptCtx[];   // 0x803C4298 (level info block; +4 = camera controller)
-extern u8  gWorldState[];    // 0x803E6D00 (first word: world block pointer)
-extern u8* gNearestOverlapObject;     // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
+
 extern "C" s32 sRendDLCapacity;     // 0x805FB4C4 (vertex buffer write offset)
 extern "C" s32 sRendDLBytesLeft;     // 0x805FB4CC (vertex buffer bytes left)
 extern "C" u8* sRendDLCursor;     // 0x805FB4D0 (vertex buffer base)
-extern s32 lbl_805FB6B8;     // 0x805FB6B8
-
-extern "C++" void fn_801B503C(u8* p);  // 0x801B503C (C++ linkage, defined in small_801Bb.cpp)
 
 extern "C" {
-void  CollisionShape_PlaceRefPoints(void* pos, s32 b, f32 strength, f32 blend);                // 0x80054B48
-BOOL  RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2);       // 0x801B203C
-void  RayQueryInit(u8* q);                                                   // 0x801B11DC
-s32   TriggerDoAction(void* action, void* a1, void* a2);                     // 0x801E0054
+
 void  fn_8014DB90(u8* verts, s32 count);                                     // 0x8014DB90
 void  fn_8014E3EC(s32 n);                                                    // 0x8014E3EC
 void   fn_80151644(s32 a, s32 b, u8* quad);                                   // 0x80151644
 void  fn_80152620(s32 a, s32 b, u8* quad);                                   // 0x80152620
-void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);                                       // 0x801ACCA0
-void* EntityHandle_Resolve(void* anim, s32 a);                                        // 0x801B7198
-}
 
-static const u32 kHashBAse = 0xF62113D5u;  // "BAse"
+}
 
 // 1 / sqrt, refined like the frsqrte + two Newton steps in the original.
 static f32 RSqrtRefined(f32 x) { return (f32)(1.0 / sqrt((f64)x)); }
 
 extern "C" {
-
-// 0x800558BC
-// Per-frame ground contact for the world's player object (gWorldState block +8) when it is not
-// hidden (+0x838 bit 0x80000) and an overlap object exists. The object it stands on is the handle
-// at +0x7B0; it is kept when +0x7B4 and its +0x8C are set, otherwise the handle is released (the
-// old object's triggers fire, +0x790 is set when it had no +0x8C) and reset. With a valid object
-// calls CollisionShape_PlaceRefPoints at the position (+4) at full blend; without one, casts a ray straight down
-// from the position and, when it hits within 5 units, calls CollisionShape_PlaceRefPoints with the hit and a blend
-// of (5 - distance) / 5. The asm also fills several dead stack vectors, not reproduced here.
-void Entity_Character_UpdateGroundContact(u8* arg0) {
-    f32 strength;
-    void* obj;
-    s32 handle;
-
-    fn_801B503C(arg0);
-    if (!((*(u32*)(arg0 + 0x838) >> 0x13) & 1) && arg0 == *(u8**)(*(u8**)gWorldState + 0x8) && gNearestOverlapObject != NULL) {
-        strength = *(f32*)(arg0 + 0x14);
-        if (*(s32*)(arg0 + 0x8C) != 0) {
-            strength *= 0.6f;
-        }
-        handle = *(s32*)(arg0 + 0x7B0);
-        obj = EntityHandle_Resolve(&handle, 0);
-        if (obj != NULL && *(s32*)(arg0 + 0x7B4) != 0 && *(s32*)((u8*)obj + 0x8C) != 0) {
-            // keep the current standing object
-        } else {
-            u8* old;
-            handle = *(s32*)(arg0 + 0x7B0);
-            old = (u8*)EntityHandle_Resolve(&handle, 0);
-            if (old != NULL) {
-                u8* sub;
-                if (*(s32*)(old + 0x8C) == 0) {
-                    *(s32*)(arg0 + 0x790) = 1;
-                    *(u32*)(arg0 + 0x838) |= 0x02000000;
-                }
-                sub = *(u8**)(old + 0x9C);
-                if (sub != NULL) {
-                    if ((*(u32*)(sub + 0xA4) >> 0x1B) & 0xF) {
-                        TriggerDoAction(sub + 0xA4, arg0, old);
-                    }
-                }
-                if ((*(u32*)(old + 0x74) >> 0x1B) & 0xF) {
-                    TriggerDoAction(old + 0x74, arg0, old);
-                }
-            }
-            obj = NULL;
-            *(s32*)(arg0 + 0x7B4) = 0;
-            *(s32*)(arg0 + 0x7B0) = lbl_805FB6B8;
-            *(f32*)(arg0 + 0x7B8) = 0.0f;
-            *(f32*)(arg0 + 0x7BC) = 0.0f;
-            *(f32*)(arg0 + 0x7C0) = 0.0f;
-            *(f32*)(arg0 + 0x7C4) = 0.0f;
-            *(f32*)(arg0 + 0x7C8) = 0.0f;
-            *(f32*)(arg0 + 0x7CC) = 0.0f;
-            *(f32*)(arg0 + 0x7D0) = 1.0f;
-        }
-        if (obj != NULL) {
-            CollisionShape_PlaceRefPoints(*(void**)(arg0 + 0x4), *(s32*)(arg0 + 0x7B4), strength, 1.0f);
-            return;
-        }
-        if (gNearestOverlapObject != NULL) {
-            u8 query[0x6C];    // asm: sp 0x14C
-            u8 hit[0x6C];      // asm: sp 0xE0
-            u8 hit2[0x6C];     // asm: sp 0x74
-            f32* start;
-            s32 i;
-
-            RayQueryInit(query);
-            *(s32*)(query + 0xC) = 6;
-            for (i = 0; i < 0x6C; i++) {
-                hit[i] = 0;
-                hit2[i] = 0;
-            }
-            *(s32*)(hit + 0x54) = 7;
-            *(s32*)(hit2 + 0x54) = 7;
-            start = *(f32**)(arg0 + 0x4);
-            *(f32*)(query + 0x3C) = start[0];
-            *(f32*)(query + 0x40) = start[1];
-            *(f32*)(query + 0x44) = start[2];
-            *(f32*)(query + 0x48) = -0.0f;     // ray direction: straight down
-            *(f32*)(query + 0x4C) = -0.0f;
-            *(f32*)(query + 0x50) = -1.0f;
-            if (RayQueryCast(query, *(void**)(gNearestOverlapObject + 0x8C), kHashBAse, hit, hit2) != 0 && *(f32*)(hit + 0x18) < 5.0f) {
-                CollisionShape_PlaceRefPoints(hit, *(s32*)(hit + 0x68), strength, (5.0f - *(f32*)(hit + 0x18)) / 5.0f);
-            }
-            CollisionPrimitive_Delete(query, 0);
-        }
-    }
-}
 
 // 0x8010ABA8
 // Builds a camera-facing ribbon strip from the path points in arg0 (0x28-byte records at +0,

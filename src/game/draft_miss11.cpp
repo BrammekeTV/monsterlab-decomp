@@ -17,7 +17,7 @@ struct StringTable;
 extern u8           gGame[];                     // 0x803B53A0
 extern u8           gWorldState[];               // 0x803E6D00 (first word: pointer to the world block)
 extern u8           gSirLoader[];                   // 0x8048A8F0
-extern s32          gZoneResourceSize;           // 0x805FB94C
+
 extern void*        gEventMgr;                   // 0x805FB6C8
 extern void*        gScreenSets;                 // 0x805FB654
 extern StringTable* gStringTable;                // 0x805FB910
@@ -317,40 +317,6 @@ void fn_8015EA40(void* unused) {
     while (OSGetSemaphoreCount((OSSemaphore*)lbl_8040D4C0) < 0x40) OSWaitSemaphore((OSSemaphore*)lbl_8040D4D8);
 }
 
-// 0x8016A3F8
-// Resolves the entry offsets of table a0 (count at +0x10, data block at +0x14) into pointers
-// stored from +0x28 on: entry i = block + *(block + *(block + 0x24) + i * 8).
-void AnimTrack_ResolveKeyPointers(u8* arg0) {
-    u8** out = (u8**)(arg0 + 0x28);
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x10); i++) {
-        u8* block = *(u8**)(arg0 + 0x14);
-        s32 off = *(s32*)(block + *(s32*)(block + 0x24) + i * 8);
-        *out = block + off;
-        out++;
-    }
-}
-
-// 0x8016A43C
-// Advances each entry pointer (+0x28 on, count at +0x10) to the first key >= the current position:
-// position = clamp(arg+0x24 / block+0x20 * 65535, 0, 65535). Mode (+4) 0 = 0x10-byte entries with
-// the u16 key at +0x16, mode 1 = 8-byte entries with the key at +8.
-void AnimTrack_SeekKeys(u8* arg0) {
-    s32 mode = *(s32*)(arg0 + 0x4);
-    if (mode != 0 && mode != 1) return;
-    f32 ratio = *(f32*)(arg0 + 0x24) / *(f32*)(*(u8**)(arg0 + 0x14) + 0x20);
-    s32 pos = (s32)lrintf(65535.0f * ratio);
-    s32 limit = 0xFFFF;
-    s32 clamped = pos & ~(pos >> 31);
-    if (clamped <= 0xFFFF) limit = clamped;
-    u32 stride = (mode == 0) ? 0x10 : 8;
-    u32 keyOff = (mode == 0) ? 0x16 : 8;
-    u8** slot = (u8**)(arg0 + 0x28);
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x10); i++) {
-        while ((s32)(*(u16*)(*slot + keyOff)) < limit) *slot += stride;
-        slot++;
-    }
-}
-
 // 0x8019BF64
 // Search of the widget tree (first child +0x120, next sibling +0x124) for the widget whose id
 // (+0) equals hash: checks the direct children first, then recurses into each child.
@@ -365,25 +331,6 @@ u8* fn_8019BF64(u8* widget, u32 hash) {
         if (r != NULL) return r;
     }
     return NULL;
-}
-
-// 0x801B5A60
-// Index of the zone resource of the object (pointer at +4) inside its zone resource block:
-// (ptr - block) >> 6 with the +0x8C block if flag 8 is set, else the +0x90 block if flag 4.
-// 0 if there is no object or the zone is out of range, -1 if neither flag is set.
-s32 Entity_GetZoneResourceIndex(u8* arg0) {
-    u8* obj = *(u8**)(arg0 + 0x4);
-    if (obj == NULL) return 0;
-    s32 zone = *(u16*)(obj + 0x32);
-    if (zone >= SettingsSum13(0x68) + 1) return 0;
-    u32 flags = *(u32*)(*(u8**)(arg0 + 0x4) + 0x1C);
-    u32 blockOff;
-    if (flags & 8) blockOff = 0x8C;
-    else if (flags & 4) blockOff = 0x90;
-    else return -1;
-    u8* zones = *(u8**)(*(u8**)gWorldState + 0x1A4);
-    u8* block = *(u8**)(zones + zone * gZoneResourceSize + blockOff);
-    return (s32)(((uintptr_t)(*(u8**)(arg0 + 0x4)) - (uintptr_t)block) >> 6);
 }
 
 // 0x801FFC04

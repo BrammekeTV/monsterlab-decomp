@@ -22,8 +22,7 @@ void   Rend_SetViewportScissor(s32 x, s32 y, s32 w, s32 h);                     
 void   ScreenCapture_RenderLayers(void);                                                  // 0x801598AC
 void   ScreenCapture_RenderLayersMode(s32 a);                                                 // 0x80159C60
 void   ScreenCapture_BuildDownsampleChain(void);                                                  // 0x8015A02C
-void   fn_801601DC(u8* p);                                                 // 0x801601DC
-void   fn_801608C8(u8* p);                                                 // 0x801608C8
+
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);              // 0x8014ACCC
 u64    fn_801425DC(u8* timer);                                             // 0x801425DC
 void   fn_8016A2B8(u8* p);                                                 // 0x8016A2B8
@@ -57,16 +56,14 @@ extern s32  gPendingRenderMode;           // 0x805FB520 (pending render-mode cha
 extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
 extern void* lbl_805FB528;          // 0x805FB528
 extern void* lbl_805FB52C;          // 0x805FB52C
-extern u8*  gTextureCache;           // 0x805FB5A8 (texture manager)
-extern void* gTextureCacheSecond;          // 0x805FB5AC
-extern u8*  lbl_805FB5B0;           // 0x805FB5B0
+
 extern u8*  gDefaultLight;           // 0x805FB5DC (default light)
 extern s32  gFrameTimeRingIndex;           // 0x805FB5E0 (frame-time ring index)
 extern s32  gFrameTimeRingCount;           // 0x805FB5E4 (frame-time ring count)
 extern u32  gStatsPrevTimeHi;           // 0x805FB5E8 (previous timer, high word)
 extern u32  gStatsPrevTimeLo;           // 0x805FB5EC (previous timer, low word)
 extern u8   gStatsTimer[];         // 0x805FB5F0 (timer)
-extern u8*  gSgMem;           // 0x805FB608 (allocator object; alloc fn at +0)
+
 extern s32  lbl_805FB628;           // 0x805FB628
 extern s32  lbl_805FB62C;           // 0x805FB62C
 extern s32  lbl_805FB630;           // 0x805FB630
@@ -79,8 +76,7 @@ extern f32  gFogRangeEnd;           // 0x805F922C (fog range end)
 extern u8   gScreenGridPositions[];         // 0x80401C40 (grid positions, 12 bytes each)
 extern u8   gScreenGridColors[];         // 0x80403740 (grid colours, 4 bytes each)
 extern u8   lbl_8040ADD0[];         // 0x8040ADD0
-extern u8   lbl_8040D500[];         // 0x8040D500
-extern u8   gEffectHandlePool[];         // 0x8040E260
+
 extern u8   gFrameStats[];         // 0x80412998 (frame stats, 2 x 0x44 + ring at +0xD8)
 extern s32  gZcullStats[];         // 0x80412A2C (second stats block)
 extern const char gZcullStatFormats[];   // 0x80376A10 (stat format strings)
@@ -339,31 +335,6 @@ void fn_80157494(void) {
     lbl_805FB52C = tmp;
 }
 
-// 0x80162840
-// Initialises a record: 64 entries (stride 0xD8 from +0xC0) with {j|0x40, j+1, 0} at +0/+8/+0x10,
-// plus the tail fields, then runs fn_801601DC / fn_801608C8 on the two global tables.
-void FrameFx_InitRecords(u8* arg0) {
-    for (s32 j = 0; j < 0x40; j++) {
-        u8* e = arg0 + 0xC0 + j * 0xD8;
-        *(s32*)(e + 0x0) = j | 0x40;
-        *(s32*)(e + 0x8) = j + 1;
-        *(s32*)(e + 0x10) = 0;
-    }
-    *(s32*)(arg0 + 0x35F0) = -1;
-    *(s32*)(arg0 + 0x3600) = 0;
-    memset(arg0 + 0x3618, 0, 0xAA0);
-    *(s32*)(arg0 + 0x40B8) = 0;
-    *(f32*)(arg0 + 0x40C0) = 0.0f;
-    *(s32*)(arg0 + 0x40BC) = 1;
-    *(s32*)(arg0 + 0x3614) = 0;
-    *(s32*)(arg0 + 0x3604) = 0;
-    *(s32*)(arg0 + 0x3608) = 0;
-    *(s32*)(arg0 + 0x360C) = 0;
-    *(s32*)(arg0 + 0x3610) = 0;
-    fn_801601DC(lbl_8040D500);
-    fn_801608C8(gEffectHandlePool);
-}
-
 // 0x80169AA8
 // Releases every entry of the four resource lists (+0x28, +0x10, +0x4, +0x1C) that is owned by
 // arg0: unlinks it and drops its refcount, freeing it when the count reaches zero.
@@ -432,30 +403,6 @@ void fn_80169AA8(u8* arg0) {
             }
         }
     }
-}
-
-// 0x8016A14C
-// Allocates (0x34 bytes, align 0x10, via the allocator object's function at +0) and clears two
-// list-head records (tag 0x42) into gTextureCacheSecond / lbl_805FB5B0; the texture manager pointer
-// gTextureCache ends up pointing at gTextureCacheSecond.
-void TextureCache_Create(void) {
-    typedef u8* (*AllocFn)(s32, s32, s32, s32, s32);
-    gTextureCache = NULL;
-    u8* t = (*(AllocFn*)gSgMem)(0x34, 0x10, 0, 0, 0);
-    for (s32 o = 0x4; o <= 0x30; o += 4) {
-        *(s32*)(t + o) = 0;
-    }
-    *(s32*)t = 0x42;
-    gTextureCacheSecond = t;
-    if (lbl_805FB5B0 == NULL) {
-        u8* t2 = (*(AllocFn*)gSgMem)(0x34, 0x10, 0, 0, 0);
-        for (s32 o = 0x4; o <= 0x30; o += 4) {
-            *(s32*)(t2 + o) = 0;
-        }
-        *(s32*)t2 = 0x42;
-        lbl_805FB5B0 = t2;
-    }
-    gTextureCache = (u8*)gTextureCacheSecond;
 }
 
 // 0x8016D8C4

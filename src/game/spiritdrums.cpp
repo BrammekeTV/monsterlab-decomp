@@ -647,3 +647,168 @@ void SpiritDrumsMidi_LaunchTokens(u8* arg0) {
     }
 }
 }
+
+extern "C" {
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
+
+void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
+
+u8*   SpiritDrumsMidi_Construct(u8* self, s32 a);                                   // 0x80076D38
+
+void  SpiritDrums_SetupObjects(u8* self);                                          // 0x800759E8
+
+void  fn_8010B16C(u8* p);                                             // 0x8010B16C
+
+void* SegmentPath_Delete(void* p, s32 del);                                  // 0x8010B184
+
+void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                      // 0x801FAAE0
+
+void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+
+extern u8  lbl_8035A950[];        // 0x8035A950 (vtable)
+
+extern s32 lbl_8035A938;          // 0x8035A938
+
+extern u8  gDanceObject[];        // 0x805FB138 (dance object pointer slot)
+
+void  fn_80077210(u8* a3, u8* a4);                                  // 0x80077210 (matches leaf/auto_03_80076D38_text.cpp)
+}
+
+extern "C" void GameFlowSignal(s32, s32, s32);
+
+extern "C" void SpiritDrumsMidi_Start(u8*);
+
+extern "C" {
+// 0x800756E0
+// Instrument-object constructor: base setup, two controller-bound sub-objects, an array of four,
+// zeroed slot tables, a 0x4428-byte helper object, and the "E_instr_haunted_organ" ids.
+u8* SpiritDrums_Construct(u8* arg0) {
+    ExperimentBase_Construct(arg0, 1);
+    *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
+    DrumMotionRecognizer_Construct(arg0 + 0x8C, *(s32*)(gScriptCtx + 0x38));
+    DrumMotionRecognizer_Construct(arg0 + 0x14C, *(s32*)(gScriptCtx + 0x38));
+    __construct_array(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
+    *(s32*)(arg0 + 0x5D4) = 0;
+    for (u8* e = arg0 + 0x5D8; e < arg0 + 0x6B8; e += 0x38) {
+        *(s32*)(e + 0x8) = 0;
+        *(s32*)(e + 0x2C) = 0;
+        *(s32*)(e + 0x30) = 0;
+        memset(e + 0xC, 0, 0x20);
+    }
+    *(f32*)(arg0 + 0x6B8) = 0.0f;
+    *(f32*)(arg0 + 0x6BC) = 50.0f;
+    *(s32*)(arg0 + 0x6C0) = 0;
+    *(s32*)(arg0 + 0x6C4) = 0;
+    *(s32*)(arg0 + 0x6C8) = 0;
+    *(void**)(arg0 + 0x6CC) = NULL;
+    *(s32*)(arg0 + 0x6D0) = 0;
+    *(s32*)(arg0 + 0x6D4) = 0;
+    *(s32*)(arg0 + 0x6D8) = 0;
+    *(s32*)(arg0 + 0x6DC) = 0;
+    *(u8**)gDanceObject = arg0;
+    memset(arg0 + 0x23C, 0, 0x190);
+    memset(arg0 + 0x3E0, 0, 0x190);
+    memset(arg0 + 0x3CC, 0, 0x14);
+    memset(arg0 + 0x570, 0, 0x14);
+    memset(arg0 + 0x584, 0, 0x10);
+    SpiritDrums_SetupObjects(arg0);
+    u8* helper = (u8*)MemAllocCounted(0x4428);
+    if (helper != NULL) helper = SpiritDrumsMidi_Construct(helper, lbl_8035A938);
+    *(u8**)(arg0 + 0x6CC) = helper;
+    fn_80075264(arg0, 0x377);
+    *(s32*)(arg0 + 0x8) = 0x1013;
+    *(s32*)(arg0 + 0xC) = 0x1014;
+    *(u32*)(arg0 + 0x30) = 0x0C9524ACu;  // "E_instr_haunted_organ_1"
+    *(u32*)(arg0 + 0x34) = 0x959C7516u;  // "E_instr_haunted_organ_2"
+    return arg0;
+}
+}
+
+// 0x80076278
+extern "C" void SpiritDrums_UpdateSuccess(void) {
+    GameFlowSignal(0x88C6E941, 0, 0);
+}
+
+// 0x8007628C
+extern "C" void SpiritDrums_UpdateFailure(void) {
+    GameFlowSignal(0x88C6E941, 0, 0);
+}
+
+// 0x80076388
+extern "C" void SpiritDrums_OnGameplayEnter(u8* a3) { SpiritDrumsMidi_Start(*(u8**)(a3 + 0x6CC)); }
+
+extern "C" {
+// 0x800763BC
+// Same event fan-out as SpiritDrums_Reset with event 0xC608C842 and no reset.
+void SpiritDrums_BeginSuccess(u8* arg0) {
+    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0xC608C842u, 0, 0, 1, 0);
+    u8* cur = arg0;
+    for (s32 i = 0; i < 4; i++) {
+        EventSend(gEventMgr, *(void**)(cur + 0x5A4), 0, 0xC608C842u, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(cur + 0x5B4), 0, 0xC608C842u, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(cur + 0x5C4), 0, 0xC608C842u, 0, 0, 1, 0);
+        cur += 4;
+    }
+}
+
+// 0x8007649C
+// Same event fan-out as SpiritDrums_Reset with event 0x117741C3 and no reset.
+void SpiritDrums_BeginFailure(u8* arg0) {
+    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0x117741C3u, 0, 0, 1, 0);
+    u8* cur = arg0;
+    for (s32 i = 0; i < 4; i++) {
+        EventSend(gEventMgr, *(void**)(cur + 0x5A4), 0, 0x117741C3u, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(cur + 0x5B4), 0, 0x117741C3u, 0, 0, 1, 0);
+        EventSend(gEventMgr, *(void**)(cur + 0x5C4), 0, 0x117741C3u, 0, 0, 1, 0);
+        cur += 4;
+    }
+}
+
+// 0x80076928
+// Claims the next free entry of the 4-slot ring at +0 (slots are 8 bytes: busy byte at +0xC,
+// value pointer at +0x10). Falls back to the pointer at +0x8 and returns 0 when none is free.
+s32 SpiritDrums_ClaimStrikeSlot(u8* arg0, u8* arg1) {
+    s32 var_r31 = 1;
+    u8* r8 = NULL;
+    u32 r6 = *(u32*)(arg0 + 0x2C);
+    u32 r5 = *(u32*)(arg0 + 0x30);
+    for (u32 k = 0; k < 4; k++) {
+        u32 idx = (r6 + k) & 3;
+        if (idx == r5) {
+            break;
+        }
+        u8* slot = arg0 + idx * 8;
+        if (*(u8*)(slot + 0xC) == 0) {
+            *(u8*)(slot + 0xC) = 1;
+            r8 = *(u8**)(slot + 0x10);
+            break;
+        }
+    }
+    if (r8 == NULL) {
+        r8 = *(u8**)(arg0 + 0x8);
+        var_r31 = 0;
+    }
+    fn_80077210(*(u8**)(arg1 + 0x6CC), r8);
+    return var_r31;
+}
+}
+
+// 0x80076A44
+s32 SpiritDrumsLeftDrumFocus(void) {
+    return PadButtonHeld(0x109B);
+}
+
+// 0x80076A4C
+s32 SpiritDrumsLeftGongFocus(void) {
+    return PadButtonHeld(0x109B);
+}
+
+// 0x80076A54
+s32 SpiritDrumsRightDrumFocus(void) {
+    return PadButtonHeld(0x108A);
+}
+
+// 0x80076A5C
+s32 SpiritDrumsRightGongFocus(void) {
+    return PadButtonHeld(0x108A);
+}

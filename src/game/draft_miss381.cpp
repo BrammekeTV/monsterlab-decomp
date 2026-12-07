@@ -4,7 +4,6 @@
 extern "C" {
 void fn_80152620(s32 prim, s32 count, u8* verts);  // 0x80152620
 void fn_8014E3EC(s32 n);                           // 0x8014E3EC
-void FrameFx_FireEvent(u8* arg0, u8* arg1);              // 0x801606A4 (return value unused by callers)
 
 extern s32 lbl_80404040[];   // 0x80404040 (per-index flag words)
 extern u8  gGXShadowFlags;     // 0x805FB50C (GX shadow flags byte)
@@ -70,22 +69,6 @@ s32 fn_8016F6FC(f32* arg0, f32* arg1) {
     return *arg0 <= *arg1;
 }
 
-// 0x8016F798
-// Componentwise minimum of arg1 and arg2 written to arg0.
-void Vec3_MinInto(f32* arg0, f32* arg1, f32* arg2) {
-    arg0[0] = (arg1[0] < arg2[0]) ? arg1[0] : arg2[0];
-    arg0[1] = (arg1[1] < arg2[1]) ? arg1[1] : arg2[1];
-    arg0[2] = (arg1[2] < arg2[2]) ? arg1[2] : arg2[2];
-}
-
-// 0x8016F7F0
-// Componentwise maximum of arg1 and arg2 written to arg0.
-void Vec3_MaxInto(f32* arg0, f32* arg1, f32* arg2) {
-    arg0[0] = (arg1[0] > arg2[0]) ? arg1[0] : arg2[0];
-    arg0[1] = (arg1[1] > arg2[1]) ? arg1[1] : arg2[1];
-    arg0[2] = (arg1[2] > arg2[2]) ? arg1[2] : arg2[2];
-}
-
 // 0x80174A80
 // If the GX shadow flag bit 0x4 is set, clears it and emits the two BP register writes
 // (mode word with bit 0x40 set, then 0xF33F0000) to the write-gather pipe.
@@ -112,31 +95,6 @@ void fn_801759D0(void) {
     GXWGFifo._u16 = 0;
     GXWGFifo._u16 = 0x1010;
     GXWGFifo._u32 = 0x400;
-}
-
-// 0x80160808
-// Walks the 32 records at arg0 (28 bytes each, type halfword at +4). Types 1 and 2 call
-// FrameFx_FireEvent; type 2 also advances the record's word at +0 by 0x20 (wrapped to 5 bits) and
-// swaps the value at arg0 + 0x380 into the record. Bumps the counter at arg0 + 0x384.
-void FrameFx_UpdateEvents(u8* arg0) {
-    s32 i = 0;
-    u8* p = arg0;
-    do {
-        s16 type = *(s16*)(p + 0x4);
-        if (type == 1 || type == 2) {
-            FrameFx_FireEvent(arg0, p);
-        }
-        if (type == 2) {
-            s32 next = *(s32*)p + 0x20;
-            *(s32*)p = next;
-            *(s16*)(p + 0x4) = 0;
-            *(s16*)(p + 0x6) = (s16)*(s32*)(arg0 + 0x380);
-            *(s32*)(arg0 + 0x380) = next & 0x1F;
-        }
-        i += 1;
-        p += 0x1C;
-    } while (i < 0x20);
-    *(s32*)(arg0 + 0x384) += 1;
 }
 
 // 0x80165EF0

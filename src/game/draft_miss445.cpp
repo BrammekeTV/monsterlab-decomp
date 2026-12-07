@@ -14,10 +14,7 @@ void   AnimPlayerRestart(void* p);                                              
 
 u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                       // 0x801AC184
 void*  EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
-s32    fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1); // 0x801C098C
-s32    OBBoxOverlapsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, u8* f);                // 0x801C10B4
-s32    SegmentVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist); // 0x801C217C
-s32    RayVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist); // 0x801C26A8
+
 s32    fn_801ED538(u8* a3);                                                  // 0x801ED538
 s32    fn_80187704(u8* table, s32 idx);                                            // 0x80187704
 f64    fn_8033E8EC(f64 x);                                                   // 0x8033E8EC (atan)
@@ -304,114 +301,6 @@ s32 SegmentVsObb(u8* a, u8* b, u8* c, u8* h, u8* m, u8* out, f32 margin) {
     *(f32*)(out + 0x8) = rz + *(f32*)(c + 0x8);
 #undef E
     return hit;
-}
-
-// 0x801B0644
-// Collision test between shape a and shape c, dispatched on c's shape type (+0xC): 0 = box vs
-// sphere-like (separating-axis test, fills the contact normal at +0xC, depth at +0x18 and the
-// contact point at +0 of o1, or of o2 when useSecond), 4/5/6/7 = the specialised queries.
-// flag is cleared by the box test when the z overlap is positive. The r8 argument is unused.
-// Returns 1 on contact.
-s32 CollisionPrimitive_OBBox_Collide(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s32 unused, s32 useSecond) {
-    switch (*(s32*)(c + 0xC)) {
-    case 0: {
-        f32 dx = *(f32*)(c + 0x14) - *(f32*)(a + 0x14);
-        f32 dy = *(f32*)(c + 0x18) - *(f32*)(a + 0x18);
-        f32 dz = *(f32*)(c + 0x1C) - *(f32*)(a + 0x1C);
-        f32 px = (*(f32*)(a + 0x44) * dz) + ((*(f32*)(a + 0x3C) * dx) + (*(f32*)(a + 0x40) * dy));
-        f32 py = (*(f32*)(a + 0x50) * dz) + ((*(f32*)(a + 0x48) * dx) + (*(f32*)(a + 0x4C) * dy));
-        f32 pz = (*(f32*)(a + 0x5C) * dz) + ((*(f32*)(a + 0x54) * dx) + (*(f32*)(a + 0x58) * dy));
-        f32 size = *(f32*)(c + 0x3C);
-        f32 ox = (size + *(f32*)(a + 0x6C)) - fabsf(px);
-        if (!(ox >= 0.0001f)) return 0;
-        f32 oy = (size + *(f32*)(a + 0x70)) - fabsf(py);
-        if (!(oy >= 0.0001f)) return 0;
-        f32 oz = (size + *(f32*)(a + 0x74)) - fabsf(pz);
-        if (!(oz >= 0.0001f)) return 0;
-        if (oz > 0.0f) flag = 0;
-        // Axis of least penetration.
-        s32 axis;
-        if (fabsf(ox) < fabsf(oy)) {
-            axis = (flag != 0 || fabsf(ox) < fabsf(oz)) ? 0 : 2;
-        } else {
-            axis = (flag != 0 || fabsf(oy) < fabsf(oz)) ? 1 : 2;
-        }
-        f32 n[3] = { 0.0f, 0.0f, 0.0f };
-        f32 depth;
-        if (axis == 0) {
-            depth = fabsf(ox);
-            n[0] = px < 0.0f ? -1.0f : 1.0f;
-        } else if (axis == 1) {
-            depth = fabsf(oy);
-            n[1] = py < 0.0f ? -1.0f : 1.0f;
-        } else {
-            depth = fabsf(oz);
-            n[2] = pz < 0.0f ? -1.0f : 1.0f;
-        }
-        // Normal to world space.
-        f32 wx = (*(f32*)(a + 0x54) * n[2]) + ((*(f32*)(a + 0x3C) * n[0]) + (*(f32*)(a + 0x48) * n[1]));
-        f32 wy = (*(f32*)(a + 0x58) * n[2]) + ((*(f32*)(a + 0x40) * n[0]) + (*(f32*)(a + 0x4C) * n[1]));
-        f32 wz = (*(f32*)(a + 0x5C) * n[2]) + ((*(f32*)(a + 0x44) * n[0]) + (*(f32*)(a + 0x50) * n[1]));
-        f32 wlen2 = (wz * wz) + ((wx * wx) + (wy * wy));
-        f32 ux, uy, uz;
-        if (wlen2 == 0.0f) {
-            ux = uy = uz = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(wlen2);   // original: frsqrte with two Newton steps
-            ux = wx * inv;
-            uy = wy * inv;
-            uz = wz * inv;
-        }
-        f32* t = useSecond != 0 ? o2 : o1;
-        t[3] = ux;
-        t[4] = uy;
-        t[5] = uz;
-        t[6] = depth;
-        f32 cx = t[3] * depth;
-        f32 cy = t[4] * depth;
-        f32 cz = t[5] * depth;
-        t[0] = *(f32*)(c + 0x14) + cx;
-        t[1] = *(f32*)(c + 0x18) + cy;
-        t[2] = *(f32*)(c + 0x1C) + cz;
-        return 1;
-    }
-    case 4:
-        return fn_801C098C(a + 0x14, a + 0x6C, a + 0x3C, c + 0x14, c + 0x3C, (f32*)((u8*)o1 + 0xC), (f32*)((u8*)o2 + 0xC));
-    case 5: {
-        s32 n;
-        f32 pos[6];  // up to two hits
-        f32 dist[2];
-        if (SegmentVsOBBox(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
-            if (n > 0) {
-                o2[0] = pos[0];
-                o2[1] = pos[1];
-                o2[2] = pos[2];
-                o2[6] = dist[0];
-            }
-            return 1;
-        }
-        return 0;
-    }
-    case 6: {
-        s32 n;
-        f32 pos[6];  // up to two hits
-        f32 dist[2];
-        if (RayVsOBBox(a + 0x14, a + 0x6C, a + 0x3C, c + 0x3C, c + 0x48, &n, pos, dist) != 0) {
-            if (n > 0) {
-                o2[0] = pos[0];
-                o2[1] = pos[1];
-                o2[2] = pos[2];
-                o2[6] = dist[0];
-            }
-            return 1;
-        }
-        return 0;
-    }
-    case 7:
-        return OBBoxOverlapsOBBox(a + 0x14, a + 0x6C, a + 0x3C, c + 0x14, c + 0x6C, c + 0x3C);
-    default:
-        return 0;
-    }
 }
 
 // Looks up the glyph record for character ch in the font table's hash chain (0x10-byte records,

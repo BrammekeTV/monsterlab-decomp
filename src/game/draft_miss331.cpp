@@ -5,10 +5,9 @@
 extern "C" {
 u32   RandomU32(void);                                                      // 0x80143460
 void* SpawnHelper(void* owner, s32 arg);                                    // 0x8000C478
-int   SysSprintf(char* buf, const char* fmt, ...);                          // 0x80142EF8
+
 s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
-u8*   ExperimentBase_Construct(u8* self, s32 n);                                         // 0x8006FA74 (base ctor, returns self)
-void  GestureTest_Init(u8* p);                                                   // 0x800D0DC0
+
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
 void* EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
 u8*   Lightning_CreateStrand(u8* list, s32 a, u8* b, u8* c, s32 d, s32 e);             // 0x801BE620 (spawns a list entry, returns it)
@@ -16,25 +15,11 @@ void  LightningTree_Free(u8* list, u8* item);                                   
 s32   NodeRef_IsValid(u8* ref);                                                 // 0x801ED368
 s32   fn_801ED538(u8* ref);                                                 // 0x801ED538
 void  NodeRef_GetPosition(f32* out, u8* ref);                                       // 0x801ED788
-u8*   ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F61AC
-u8*   PlanarTiltDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F6848
-void* TiltDetector_Construct(u8* p, s32 a);                                            // 0x801F70AC
-u8*   ThrowRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F7800
-u8*   AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F8110
-void  MultidirectionalSpikeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F8238
-void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                            // 0x801F94B0
-u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F9544
-u8*   ShakeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F9C2C
-u8*   CyclicRotationRecognizer_Construct(u8* p, s32 a);                                            // 0x801F9D3C
-u8*   DirectionalMotionRecognizer_Construct(u8* p, s32 a4);                                           // 0x801FA884
-void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                            // 0x801FAAE0
+
 }
 
 extern "C++" u8* fn_801B55A8(u8* ent);   // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
 
-extern u8 gGestureSpikeNames[];   // 0x8035F898 (spike names "Multi Dir Spike", "Axial Dir Spike", ...; 0x10 apart)
-extern u8 lbl_8035FB30[];   // 0x8035FB30 (vtable)
-extern u8 gScriptCtx[];   // 0x803C4298 (level info block, +0x38 passed to the sub-object constructors)
 extern u8 gEffectEntryList[];   // 0x8047C790 (effect entry list)
 
 static const f32 kU32ToUnit = 2.3283064e-10f;   // 1 / 2^32
@@ -162,88 +147,6 @@ static void DropBeamEntry(u8* p) {
 }
 
 extern "C" {
-
-// 0x800D02C0
-// Constructor of the spike-pit object: base ctor, vtable, smears the byte at +0x8E over +0x8C/+0x8D and
-// every triple in +0x8F..+0x17C, builds 2 x 11 sub-objects (+0x1D0..), six named spike slots (each
-// with a zeroed position/direction and its name written by SysSprintf) and the six axis directions
-// (+0x188..+0x1C4). Returns the object.
-u8* GestureTest_Construct(u8* self) {
-    ExperimentBase_Construct(self, 2);
-
-    u8 b = *(u8*)(self + 0x8E);
-    *(u8**)(self + 0x4) = lbl_8035FB30;
-    *(u8*)(self + 0x8D) = b;
-    *(u8*)(self + 0x8C) = b;
-
-    // Every triple takes the value of its last byte (the original unrolls this by 8).
-    u8* end = self + 0x17C;
-    for (u8* q = self + 0x8F; q < end; q += 3) {
-        u8 v = q[2];
-        q[1] = v;
-        q[0] = v;
-    }
-
-    *(s32*)(self + 0x180) = -1;
-    *(s32*)(self + 0x184) = -1;
-
-    s32 info = *(s32*)(gScriptCtx + 0x38);
-    CyclicRotationRecognizer_Construct(self + 0x1D0, info);
-    DirectionalMotionRecognizer_Construct(self + 0x2D0, info);
-    DrumMotionRecognizer_Construct(self + 0x384, info);
-    MultidirectionalSpikeRecognizer_Construct(self + 0x444, info);
-    AxialDirectionSpikeRecognizer_Construct(self + 0x8C8, info);
-    DirectionalSpikeRecognizer_Construct(self + 0xD4C, info);
-    ThrowRecognizer_Construct(self + 0x11D0, info);
-    SpikeRecognizer_Construct(self + 0x12F4, info);
-    ShakeRecognizer_Construct(self + 0x13A8, info);
-    TiltDetector_Construct(self + 0x1464, info);
-    PlanarTiltDetector_Construct(self + 0x150C, info);
-    CyclicRotationRecognizer_Construct(self + 0x15CC, info);
-    DirectionalMotionRecognizer_Construct(self + 0x16CC, info);
-    DrumMotionRecognizer_Construct(self + 0x1780, info);
-    MultidirectionalSpikeRecognizer_Construct(self + 0x1840, info);
-    AxialDirectionSpikeRecognizer_Construct(self + 0x1CC4, info);
-    DirectionalSpikeRecognizer_Construct(self + 0x2148, info);
-    ThrowRecognizer_Construct(self + 0x25CC, info);
-    SpikeRecognizer_Construct(self + 0x26F0, info);
-    ShakeRecognizer_Construct(self + 0x27A4, info);
-    TiltDetector_Construct(self + 0x2860, info);
-    PlanarTiltDetector_Construct(self + 0x2908, info);
-    ScreenspacePositionDetector_Construct(self + 0x29C8, info);
-
-    // Six spike slots: a name string at the slot start (written by SysSprintf), five zeroed floats at
-    // +0x200 and a zeroed int at +0x214; the three names repeat (offsets 0, 0x10, 0x20 in gGestureSpikeNames).
-    static const s32 kSlotBase[6] = {0x2B84, 0x2E9C, 0x31B4, 0x34CC, 0x37E4, 0x3AFC};
-    static const s32 kNameOff[6] = {0x0, 0x10, 0x20, 0x0, 0x10, 0x20};
-    for (s32 i = 0; i < 6; i++) {
-        u8* slot = self + kSlotBase[i];
-        *(s32*)(slot + 0x214) = 0;
-        *(f32*)(slot + 0x200) = 0.0f;
-        *(f32*)(slot + 0x204) = 0.0f;
-        *(f32*)(slot + 0x208) = 0.0f;
-        *(f32*)(slot + 0x20C) = 0.0f;
-        *(f32*)(slot + 0x210) = 0.0f;
-        SysSprintf((char*)slot, (const char*)(gGestureSpikeNames + kNameOff[i]));
-    }
-
-    // The six axis directions: -Y, +Y, +X, -X, -Z, +Z (normalized).
-    static const f32 kAxes[6][3] = {
-        {0.0f, -1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f, 0.0f},
-        {-1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f, 1.0f},
-    };
-    static const s32 kAxisOff[6] = {0x188, 0x194, 0x1A0, 0x1AC, 0x1B8, 0x1C4};
-    for (s32 i = 0; i < 6; i++) {
-        f32 n[3];
-        Normalize3(n, kAxes[i][0], kAxes[i][1], kAxes[i][2]);
-        *(f32*)(self + kAxisOff[i] + 0) = n[0];
-        *(f32*)(self + kAxisOff[i] + 4) = n[1];
-        *(f32*)(self + kAxisOff[i] + 8) = n[2];
-    }
-
-    GestureTest_Init(self);
-    return self;
-}
 
 // 0x800ED944
 // Per-frame update of a lightning/beam effect (callback of the effect entry); state byte at +0x7F:

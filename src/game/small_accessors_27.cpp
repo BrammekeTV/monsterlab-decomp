@@ -9,8 +9,6 @@ extern "C" {
 
 f32 fn_8007CFAC(u8* p);   // 0x8007CFAC
 f32 fn_8007CFD8(u8* p);   // 0x8007CFD8
-f32 GrowJuiceHeart_GetLevel(u8* p);   // 0x800B1D90
-f32 MysticBrewVortex_GetMeter(u8* p);   // 0x800BF870
 
 f32 PathRing_GetElapsed(u8* p);   // 0x8010C194
 
@@ -31,15 +29,15 @@ extern f32 lbl_805FDB38;
 
 extern u8 lbl_805FDC64[];
 extern f32 lbl_805FDE08;
-extern f32 lbl_805FDF18;
+
 extern f32 lbl_805FDF1C;
-extern f32 lbl_805FE230;
+
 extern f32 lbl_805FE244;
 
 extern f32 lbl_805FE488;
 extern f32 lbl_805FE5B0;
 extern f32 lbl_805FE5B4;
-extern f32 lbl_805FE5B8;
+
 extern f32 lbl_805FE70C;
 extern f32 lbl_805FE7C4;
 extern f32 lbl_805FE8B0;
@@ -111,11 +109,6 @@ extern "C" f32 fn_800D0290(void) {
 // 0x800D0298
 extern "C" f32 fn_800D0298(void) {
     return lbl_805FE5B4;
-}
-
-// 0x800D33D8
-extern "C" f32 GestureTest_GetMeter(void) {
-    return lbl_805FE5B8;
 }
 
 // 0x800DC504
@@ -251,21 +244,6 @@ extern "C" f32 Welding_GetScore(u8* a3) {
 // 0x80079FCC
 extern "C" f32 fn_80079FCC(u8* a3) {
     return fn_8007CFD8(*(u8**)(a3 + 0x760));
-}
-
-// Without the sub-record at +0x94 the constant comes back.
-// 0x800A9B7C
-extern "C" f32 GrowJuice_GetScore(u8* a3) {
-    u8* sub = *(u8**)(a3 + 0x94);
-    if (sub == 0) return lbl_805FDF18;
-    return GrowJuiceHeart_GetLevel(sub);
-}
-
-// 0x800BB638
-extern "C" f32 MysticBrew_GetScore(u8* a3) {
-    u8* sub = *(u8**)(a3 + 0x238);
-    if (sub == 0) return lbl_805FE230;
-    return MysticBrewVortex_GetMeter(sub);
 }
 
 // 0x800C4488

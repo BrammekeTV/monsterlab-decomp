@@ -7,8 +7,7 @@
 extern "C++" void* gEventMgr;           // 0x805FB6C8 (ai_states.cpp)
 
 extern f32 lbl_805FE280;                // float constant (zero-like default)
-extern f32 lbl_805FE33C;                // float constant (lower clamp)
-extern f32 lbl_805FE340;                // float constant (upper clamp)
+
 extern f32 lbl_805FE6FC;                // float constant (sign flip)
 extern f32 lbl_805FE700;                // float constant (pi)
 extern f32 lbl_805FE704;                // float constant (2 pi)
@@ -33,27 +32,6 @@ extern "C" {
 u32 fn_800544D8(u8* arg0, s32 arg1) {
     u8* sub = *(u8**)(arg0 + 0x4);
     return (*(s32*)(sub + 0x1C) & (1 << arg1)) != 0;
-}
-
-// 0x800BF878
-// Sets the value at +0x264, clamped to 0..100; sends the low-value event when it drops below
-// zero and the high-value event when it rises above the stored maximum at +0x268.
-void MysticBrewVortex_SetMeter(u8* arg0, f32 farg0) {
-    if (farg0 < lbl_805FE33C) {
-        EventSend(gEventMgr, arg0, NULL, 0x80E3B472U, 0, 0, 1, 0);
-        *(f32*)(arg0 + 0x268) = *(f32*)(arg0 + 0x264);
-    }
-    f32 t = farg0 + *(f32*)(arg0 + 0x264);
-    f32 v = t;
-    if (t < lbl_805FE33C) {
-        v = lbl_805FE33C;
-    } else if (t > lbl_805FE340) {
-        v = lbl_805FE340;
-    }
-    *(f32*)(arg0 + 0x264) = v;
-    if (v > *(f32*)(arg0 + 0x268)) {
-        EventSend(gEventMgr, arg0, NULL, 0xAE21DFE0U, 0, 0, 1, 0);
-    }
 }
 
 // 0x800DB844

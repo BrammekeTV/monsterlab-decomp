@@ -3,7 +3,6 @@
 
 extern "C" {
 
-void  fn_80077210(u8* a3, u8* a4);                                  // 0x80077210 (matches leaf/auto_03_80076D38_text.cpp)
 void  UIElement_SetVisibleFlag(void* el, u32 on);                   // conflicts with ai_states.cpp decl (u32 hash)
 
 extern f32 lbl_805FD074;   // 0x805FD074 (float constant, 1.0f)
@@ -75,34 +74,6 @@ void TomatoSlapMob_Update(u8* arg0, f32 farg0) {
             return;
         }
     }
-}
-
-// 0x80076928
-// Claims the next free entry of the 4-slot ring at +0 (slots are 8 bytes: busy byte at +0xC,
-// value pointer at +0x10). Falls back to the pointer at +0x8 and returns 0 when none is free.
-s32 SpiritDrums_ClaimStrikeSlot(u8* arg0, u8* arg1) {
-    s32 var_r31 = 1;
-    u8* r8 = NULL;
-    u32 r6 = *(u32*)(arg0 + 0x2C);
-    u32 r5 = *(u32*)(arg0 + 0x30);
-    for (u32 k = 0; k < 4; k++) {
-        u32 idx = (r6 + k) & 3;
-        if (idx == r5) {
-            break;
-        }
-        u8* slot = arg0 + idx * 8;
-        if (*(u8*)(slot + 0xC) == 0) {
-            *(u8*)(slot + 0xC) = 1;
-            r8 = *(u8**)(slot + 0x10);
-            break;
-        }
-    }
-    if (r8 == NULL) {
-        r8 = *(u8**)(arg0 + 0x8);
-        var_r31 = 0;
-    }
-    fn_80077210(*(u8**)(arg1 + 0x6CC), r8);
-    return var_r31;
 }
 
 }  // extern "C"

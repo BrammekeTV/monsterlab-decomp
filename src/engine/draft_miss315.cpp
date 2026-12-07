@@ -49,8 +49,7 @@ u8*   fn_8016EB20(u8* m);                                       // 0x8016EB20 (r
 u8*   fn_8016EB4C(u8* m);                                       // 0x8016EB4C (returns m + 0x18)
 void  fn_80174A24(u8* p, u32 color);                            // 0x80174A24
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-u8*   fn_801D6790(u8* cam);                                     // 0x801D6790 (returns the camera's matrix block)
-u8*   fn_801D6D78(void);                                        // 0x801D6D78 (camera record)
+
 void   fn_801D7900(u8* a3, u8* a4);                              // 0x801D7900
 void  Mat33_ScaleRows(f32* m, f32* v);                              // 0x801D7E9C
 void  Beam_BuildRingVerts(void);                                        // 0x801D8090
@@ -67,12 +66,10 @@ extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
-extern u8  gCamera[];     // 0x8047C640 (camera)
-extern u8  gCameraFacingMatrix[];     // 0x8047D1E8 (camera-facing 3x4 matrix, 12 floats)
-extern u8  gViewMatrixCopy[];     // 0x8047D218 (view matrix copy, 12 floats)
+
 extern u8  gBeamRingVerts[];     // 0x8047D498 (34 x 0x10-byte colour/vertex records)
 extern u8  gAsyncFileQueue[];     // 0x8048A8B4 (async read queue)
-extern u32 gViewMatrixMode;       // 0x805F9614 (view matrix mode)
+
 extern u32 gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
 extern s32 gTextureLoadCounter;       // 0x805FB4B0
 extern s32 sRendCurDL;       // 0x805FB4BC (current viewport index)
@@ -274,68 +271,6 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     }
     GX_EnableCopyFilter();
     fn_80154318();
-}
-
-// 0x801D5850
-// Returns the 3x4 view matrix block: a copy of the camera's matrix, or (mode 0) that matrix with the
-// x axis column of every row negated and composed with the current camera record into a second block.
-u8* Camera_GetViewMatrix(void) {
-    f32* src = (f32*)fn_801D6790(gCamera);
-    f32 sv[12];
-    for (s32 i = 0; i < 12; i++) sv[i] = src[i];
-    f32* view = (f32*)gViewMatrixCopy;
-
-    if ((s32)gViewMatrixMode != 0) {
-        for (s32 i = 0; i < 12; i++) view[i] = sv[i];
-        return gViewMatrixCopy;
-    }
-
-    for (s32 i = 0; i < 12; i++) view[i] = sv[i];
-    f32* c = (f32*)fn_801D6D78();
-    f32* out = (f32*)gCameraFacingMatrix;
-
-    f32 m0 = view[0] * -1.0f;
-    f32 m1 = view[1] * 1.0f;
-    f32 m2 = view[2] * 1.0f;
-    f32 m3 = view[3] * -1.0f;
-    f32 m4 = view[4] * 1.0f;
-    f32 m5 = view[5] * 1.0f;
-    f32 m6 = view[6] * -1.0f;
-    f32 m7 = view[7] * 1.0f;
-    f32 m8 = view[8] * 1.0f;
-    f32 m9 = view[9] * -1.0f;
-    f32 m10 = view[10] * 1.0f;
-    f32 m11 = view[11] * 1.0f;
-    view[0] = m0;
-    view[1] = m1;
-    view[2] = m2;
-    view[3] = m3;
-    view[4] = m4;
-    view[5] = m5;
-    view[6] = m6;
-    view[7] = m7;
-    view[8] = m8;
-    view[9] = m9;
-    view[10] = m10;
-    view[11] = m11;
-
-    f32 c0 = c[0], c3 = c[3], c6 = c[6];
-    f32 c1 = c[1], c4 = c[4], c7 = c[7];
-    f32 c2 = c[2], c5 = c[5], c8 = c[8];
-
-    out[0] = c6 * m2 + (c0 * m0 + c3 * m1);
-    out[1] = c7 * m2 + (c1 * m0 + c4 * m1);
-    out[3] = c6 * m5 + (c0 * m3 + c3 * m4);
-    out[4] = c7 * m5 + (c1 * m3 + c4 * m4);
-    out[6] = c6 * m8 + (c0 * m6 + c3 * m7);
-    out[7] = c7 * m8 + (c1 * m6 + c4 * m7);
-    out[9] = c[9] + (c6 * m11 + (c0 * m9 + c3 * m10));
-    out[10] = c[10] + (c7 * m11 + (c1 * m9 + c4 * m10));
-    out[2] = c8 * m2 + (c2 * m0 + c5 * m1);
-    out[5] = c8 * m5 + (c2 * m3 + c5 * m4);
-    out[8] = c8 * m8 + (c2 * m6 + c5 * m7);
-    out[11] = c[11] + (c8 * m11 + (c2 * m9 + c5 * m10));
-    return gCameraFacingMatrix;
 }
 
 // 0x801E2BB4

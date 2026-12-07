@@ -5,22 +5,12 @@
 #include "types.h"
 #include "engine/math.h"
 
-// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
-static inline f32 SqrtGuard(f32 v) {
-    return v <= 0.0f ? 0.0f : sqrtf(v);
-}
-
 extern "C" {
 
 void  SleepMicroseconds(int unused, u32 us);                                      // 0x80142818
 u32   StringHash(const char* s);
 void  fn_80142ED0(u8* base, s32 size);                                            // 0x80142ED0
 
-void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                               // 0x80145F9C
-void  AnimTrack_ResolveKeyPointers(u8* p);                                                         // 0x8016A3F8
-void  AnimTrack_SeekKeys(u8* p);                                                         // 0x8016A43C
-void  AnimTrack_Sample(u8* p);                                                         // 0x8016A788
-void  Skeleton_BuildBoneMatrices(u8* obj);                                                       // 0x80173944
 s32 PlayEffectTask_Update(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
 void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
 s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
@@ -65,60 +55,6 @@ extern f32  lbl_805FBAF0;              // 0x805FBAF0
 extern f32  lbl_805FBAF4;              // 0x805FBAF4
 extern s32  lbl_805FBAF8;              // 0x805FBAF8
 extern u32  gHashCompoundTask;              // 0x806010F0 (hash of "CompoundTask")
-
-// Blends / copies a run of keyframe records. mode (dst+4) 0: 0x1C-byte records (position blended
-// srcA*(1-t) + srcB*t, quaternion via fn_80145F9C); mode 1: 0xC-byte records copied from srcA.
-// The count is limited by maxCount and by what is left in both sources; dst's used length (+0x10)
-// is raised to dstStart + count.
-// 0x8016ACB8
-void AnimPose_Blend(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t) {
-    s32 count = *(s32*)(srcA + 0x10) - aStart;
-    if (maxCount < count) {
-        count = maxCount;
-    }
-    s32 countB = *(s32*)(srcB + 0x10) - bStart;
-    if (count < countB) {
-        countB = count;
-    }
-    count = countB;
-    s32 len = dstStart + count;
-    if (*(s32*)(dst + 0x10) > len) {
-        len = *(s32*)(dst + 0x10);
-    }
-    s32 mode = *(s32*)(dst + 0x4);
-    *(s32*)(dst + 0x10) = len;
-    if (mode == 0) {
-        f32 wb = t;
-        f32 wa = 1.0f - wb;
-        u8* d = dst + *(s32*)(dst + 0x8) + dstStart * 0x1C;
-        u8* a = srcA + *(s32*)(srcA + 0x8) + aStart * 0x1C;
-        u8* b = srcB + *(s32*)(srcB + 0x8) + bStart * 0x1C;
-        for (s32 i = 0; i < count; i++) {
-            f32 q[4];
-            *(f32*)(d + 0x0) = *(f32*)(a + 0x0) * wa + *(f32*)(b + 0x0) * wb;
-            *(f32*)(d + 0x4) = *(f32*)(a + 0x4) * wa + *(f32*)(b + 0x4) * wb;
-            *(f32*)(d + 0x8) = *(f32*)(a + 0x8) * wa + *(f32*)(b + 0x8) * wb;
-            fn_80145F9C(q, (f32*)(a + 0xC), (f32*)(b + 0xC), t);
-            a += 0x1C;
-            b += 0x1C;
-            *(f32*)(d + 0xC) = q[0];
-            *(f32*)(d + 0x10) = q[1];
-            *(f32*)(d + 0x14) = q[2];
-            *(f32*)(d + 0x18) = q[3];
-            d += 0x1C;
-        }
-    } else if (mode == 1) {
-        u8* d = dst + *(s32*)(dst + 0x8) + dstStart * 0xC;
-        u8* a = srcA + *(s32*)(srcA + 0x8) + aStart * 0xC;
-        for (s32 i = 0; i < count; i++) {
-            *(s32*)(d + 0x0) = *(s32*)(a + 0x0);
-            *(s32*)(d + 0x4) = *(s32*)(a + 0x4);
-            *(s32*)(d + 0x8) = *(s32*)(a + 0x8);
-            a += 0xC;
-            d += 0xC;
-        }
-    }
-}
 
 // Sound-name dispatch: maps a name hash to (voice group, index) and starts it with the matching
 // per-group helper (Audio_SetReverbPreset / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
@@ -459,62 +395,6 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
         *(u32*)(T4 + 0x64) = 0x9762A28Eu;
         TaskList_AddHead(res, slot, obj, T4);
     }
-}
-
-// Scans the 0x48-byte records of the effect list for the position along the track (time 0 to the
-// end in steps of 1/30) where the average distance of two marker points (indices obj+0xA0 and
-// obj+0xA4) from the targets a and b is smallest, advancing/evaluating the animation track each
-// step. Returns that time and sets the done flag at +0xD8.
-// 0x8018AF28
-f32 AnimActor_AlignPhase(u8* obj, f32* a, f32* b) {
-    f32 bestT = 0.0f;
-    f32 bestD = 99999.99f;
-    f32 t = 0.0f;
-    u8* root = *(u8**)obj;
-    f32 endT = *(f32*)(*(u8**)(*(u8**)(root + 0x14) + 0x14) + 0x20);
-    while (t < endT) {
-        u8* track = *(u8**)(root + 0x14);
-        f32 v = t;
-        f32 old = *(f32*)(track + 0x24);
-        if (!(t >= 0.0f)) {
-            u8* clip = *(u8**)(track + 0x14);
-            while (v < 0.0f) {
-                v += *(f32*)(clip + 0x20);
-            }
-        }
-        u8* clip = *(u8**)(track + 0x14);
-        while (v > *(f32*)(clip + 0x20)) {
-            v -= *(f32*)(clip + 0x20);
-        }
-        *(f32*)(track + 0x24) = v;
-        *(s32*)(track + 0x1C) = 0;
-        if (v < old) {
-            AnimTrack_ResolveKeyPointers(track);
-        }
-        AnimTrack_SeekKeys(track);
-        AnimTrack_Sample(track);
-        Skeleton_BuildBoneMatrices(*(u8**)obj);
-        root = *(u8**)obj;
-        u8* base = *(u8**)(root + 0x4);
-        u8* pa = base + *(s32*)(obj + 0xA0) * 0x30;
-        u8* pb = base + *(s32*)(obj + 0xA4) * 0x30;
-        f32 d1x = (*(f32*)(pa + 0x24) - *(f32*)(base + 0x24)) - a[0];
-        f32 d1y = (*(f32*)(pa + 0x28) - *(f32*)(base + 0x28)) - a[1];
-        f32 d1z = (*(f32*)(pa + 0x2C) - *(f32*)(base + 0x2C)) - a[2];
-        f32 d2x = (*(f32*)(pb + 0x24) - *(f32*)(base + 0x24)) - b[0];
-        f32 d2y = (*(f32*)(pb + 0x28) - *(f32*)(base + 0x28)) - b[1];
-        f32 d2z = (*(f32*)(pb + 0x2C) - *(f32*)(base + 0x2C)) - b[2];
-        f32 len1 = SqrtGuard(d1z * d1z + (d1x * d1x + d1y * d1y));
-        f32 len2 = SqrtGuard(d2z * d2z + (d2x * d2x + d2y * d2y));
-        f32 avg = 0.5f * (len1 + len2);
-        if (avg < bestD) {
-            bestT = t;
-            bestD = avg;
-        }
-        t += 0.033333335f;
-    }
-    *(s32*)(obj + 0xD8) = 1;
-    return bestT;
 }
 
 // Clamps v to [0, 1] (NaN becomes 0), as the original's compare chain does.

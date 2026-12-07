@@ -3,9 +3,6 @@
 #include "types.h"
 #include "game/part.h"
 
-// Globals (C++ linkage, defined in their owning files).
-extern u8 gWorldState[];          // 0x803E6D00 (first word is a pointer to the world block)
-extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 extern "C++" void* gScreenSets;   // 0x805FB654
 extern u8 gGame[];                // 0x803B53A0
 extern u32 lbl_805FAEB8;          // pad channel
@@ -14,12 +11,10 @@ extern "C++" u8 lbl_805FB098;           // part selection lock flag
 extern "C" u8 sCombatHudLocked;
 extern u8 gSaveSystem[];         // save block pointer (holds a pointer)
 extern u8 gParticleEffectMgr[];         // effect manager
-extern "C" s32 gCurrentMemPool;          // word, compared with -1
-extern f32 lbl_805FD240;          // float constant
+
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 extern void* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
 extern void* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
-extern u8 lbl_80359038[];         // vtable / data block
 
 extern u8 gCombatHudSelection[];         // UI state block
 extern s32 gPartSlotState[];      // 10 part slots
@@ -34,7 +29,7 @@ static void SetFlagIfStatusOne(u8* p, u32 statusOff, u32 flagOff) {
 extern "C" {
 // Callees (addresses from config/RM7P4F/symbols.txt).
 void   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
-BOOL  ZoneIsLoaded(void* world, s32 zone);          // 0x8012F408
+
 void* CharacterFind(s32 id);                        // 0x800E876C
 s32   WorldGetPhase(void* world);                   // 0x800D83A8
 u32   PadGetButtons(s32 chan);
@@ -50,9 +45,6 @@ void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
 s32   Settings_ItemIndexInGroup(s32 arg0);                        // 0x801D329C
 void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
 void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
-u8*   Entity_Enemy_Construct(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
-
-void  XIBaseEntity_Construct(u8* a3);                          // 0x8020EA34
 
 }
 
@@ -72,29 +64,6 @@ void fn_800D8114(u8* arg0) {
             *(s32*)(temp + 0x434) = 0;
         }
     }
-}
-
-// 0x800E60BC
-// Scans the loaded zones for the first zone entity whose type field is 0x10 and returns it (NULL if none).
-void* World_FindEntityType16(void) {
-    u8* found = NULL;
-    s32 zone = 0;
-    while (zone <= *(s32*)(*(u8**)gWorldState + 0x4) && found == NULL) {
-        if (ZoneIsLoaded(gWorldState, zone) != 0) {
-            u8* world = *(u8**)gWorldState;
-            u8* rec = *(u8**)(world + 0x1A4) + zone * gZoneResourceSize;
-            s32 i = 0;
-            while (i < (s32)*(u8*)(rec + 0xAC) && found == NULL) {
-                u8* entry = *(u8**)(*(u8**)(rec + 0xA8) + i * 4);
-                if (*(s32*)(entry + 0x8) == 0x10) {
-                    found = entry;
-                }
-                i += 1;
-            }
-        }
-        zone += 1;
-    }
-    return found;
 }
 
 // 0x80162A70
@@ -223,44 +192,6 @@ void CombatHud_ResetSelection(void) {
         gPartSlotState[i] = -1;
     }
     SetPartSelected(4);
-}
-
-// 0x8004B604
-// Initialises the entity block: vtable, sub-object at +0xC48, zeroed fields and, for a valid +0x4 link, flags it.
-void Entity_CompositeCharacter_Construct(u8* arg0, s32 type, u8* rec, s32 reset) {
-    Entity_Enemy_Construct(arg0, type, rec, reset);
-    XIBaseEntity_Construct(arg0 + 0xC48);
-    u8* temp6 = *(u8**)(arg0 + 0x4);
-    *(u8**)(arg0 + 0x0) = (u8*)lbl_80359038;
-    *(u8**)(arg0 + 0xC48) = (u8*)lbl_80359038 + 0xDC;
-    *(s32*)(arg0 + 0xC4C) = 0;
-    *(u8*)(arg0 + 0xC82) = 1;
-    *(u8*)(arg0 + 0xC83) = 1;
-    *(u8*)(arg0 + 0xC85) = 0;
-    *(u8*)(arg0 + 0xC86) = 0;
-    if (temp6 != NULL) {
-        *(s32*)(temp6 + 0x1C) = *(s32*)(temp6 + 0x1C) | 0x2000;
-        *(u8*)(temp6 + 0x34) = 0xD;
-    }
-    if (gCurrentMemPool != -1) {
-        *(s32*)(arg0 + 0xC50) = 0;
-        *(s32*)(arg0 + 0xC6C) = 0;
-        *(s32*)(arg0 + 0xC54) = 0;
-        *(s32*)(arg0 + 0xC70) = 0;
-        *(s32*)(arg0 + 0xC58) = 0;
-        *(s32*)(arg0 + 0xC74) = 0;
-        *(s32*)(arg0 + 0xC5C) = 0;
-        *(s32*)(arg0 + 0xC78) = 0;
-        *(s32*)(arg0 + 0xC60) = 0;
-        *(s32*)(arg0 + 0xC7C) = 0;
-        *(s32*)(arg0 + 0xC64) = 0;
-        *(s32*)(arg0 + 0xC68) = 0;
-        *(u8*)(arg0 + 0xC84) = 0;
-        *(u8*)(arg0 + 0xC80) = 0;
-        *(u8*)(arg0 + 0xC81) = 0;
-        *(f32*)(arg0 + 0xC88) = lbl_805FD240;
-        *(u8*)(arg0 + 0xC87) = 0;
-    }
 }
 
 // 0x80050F88

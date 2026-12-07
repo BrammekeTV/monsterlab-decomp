@@ -20,7 +20,6 @@ void* MemAllocDefault(u32 size);                                  // 0x801D4650
 BOOL  PathAtWaypoint(void* p);                                    // 0x800D56E0
 
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
-BOOL  ZoneIsLoaded(void* world, s32 zone);                        // 0x8012F408
 
 s32   fn_800517C0(void);                                          // 0x800517C0
 
@@ -43,9 +42,8 @@ extern "C++" {
 }
 extern "C" {
 extern "C++" void* gEventMgr;      // 0x805FB6C8
-extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
+
 extern u8   gGame[];               // 0x803B53A0
-extern u8   gWorldState[];         // 0x803E6D00 (first word points to the world block)
 
 extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
 extern u8   gParticleEffectMgr[];        // 0x8047C760 (effect manager)
@@ -175,23 +173,6 @@ u8* SphereGraph_Delete(u8* p, s32 del) {
         if (del > 0) operator_delete(p);
     }
     return p;
-}
-
-// 0x800E4D7C
-// Finds the first object of kind 0xF in any loaded zone (zones 0..count); NULL when there is none.
-u8* World_FindObjectKind15(u32 a0) {
-    (void)a0;
-    u8* found = NULL;
-    for (s32 zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4) && found == NULL; zone++) {
-        if (ZoneIsLoaded(gWorldState, zone) != 0) {
-            u8* z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-            u8** objs = *(u8***)(z + 0xA8);
-            for (s32 i = 0; i < (s32)*(u8*)(z + 0xAC) && found == NULL; i++) {
-                if (*(s32*)(objs[i] + 0x8) == 0xF) found = objs[i];
-            }
-        }
-    }
-    return found;
 }
 
 // 0x800E6BD4

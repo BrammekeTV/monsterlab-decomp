@@ -4,9 +4,8 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" BOOL PadButtonHeld(s32);
 extern "C" f32 Welding_GetQuality(void);
-extern "C" s32 BrazierWand_FlickSymbols(u8*);
+
 extern "C" s32 ChallengeTakeCountdownFlag(void);
 extern "C" s32 ExperimentMgr_GetDifficulty(void);
 extern "C" s32 Prop_HasAttachedProjectile(u8*);
@@ -26,8 +25,6 @@ extern "C" void SessionBegin(void*);
 extern "C" void SessionStopTimer(u8*);
 extern "C" void TriggerEndCamera(u8*, int);
 extern "C" void WorldSendEvent(void*, s32, int, int, int);
-extern "C" void Checkpoint_Snapshot(u8*);
-extern "C" void LT_RefreshSlotHighlights(u8*);
 
 extern "C" void UpperBodyAnims_ClearAll(u8*, u8*);
 extern "C" void fn_801C9D74(u8*);
@@ -37,7 +34,7 @@ extern u8 gGame[];
 extern u8 gCamera[];
 extern u8 gParticleEffectMgr[];
 extern u8 gWorldState[];
-extern u8* lbl_805FAF78;
+
 extern u8* gSaveSystem;
 extern u8* gBattle;
 extern u8* gBattleScene;
@@ -81,11 +78,6 @@ u32 IsFinalBuild(void) {
     return 1;
 }
 
-// 0x800F455C
-u32 CombatTestOn(void) {
-    return 0;
-}
-
 // 0x800EC7D4
 void ForceStrafeMode(s32 a3) {
 }
@@ -118,11 +110,6 @@ void SetSpawnPriority(u32 a3, BOOL a4) {
 // 0x800ECCC4
 void PropSetActiveTarget(u32 a3, void* a4) {
     *(void**)((u8*)(uintptr_t)a3 + 0x18C) = a4;
-}
-
-// 0x800EF958
-u32 CharacterIsAirborne(u32 a3) {
-    return *(s32*)((u8*)(uintptr_t)a3 + 0x78C) == 1;
 }
 
 // 0x800E862C
@@ -338,12 +325,6 @@ s32 GetRewardedItemId(void) {
     return *(s32*)(t + 0xC);
 }
 
-// 0x800F5ED8
-void CombatPanelAnimComplete(void) {
-    if (gBattleScene == 0) return;
-    *(u8*)(gBattleScene + 0x4E8) = 1;
-}
-
 // 0x800F4F94
 void SetAnimatedCamera(void* a3) {
     if (a3 == 0) return;
@@ -412,11 +393,6 @@ void ClearUBAnims(void* a3) {
     UpperBodyAnims_ClearAll(*(u8**)((u8*)a3 + 0xA0), (u8*)a3);
 }
 
-// 0x800EF7D4
-void SaveCheckPoint(void) {
-    Checkpoint_Snapshot(gGame + 0x5C8);
-}
-
 // 0x800EF7E4
 void RestoreCheckPoint(void) {
     SessionBegin(gGame + 0x5C8);
@@ -454,38 +430,7 @@ void SendQuestSignal(u32 a3) {
     WorldSendEvent(gGame + 0x10000 - 0x2A10, (s32)a3, 0, 0, 0);
 }
 
-// 0x8001D4E8
-void LT_UpdateHighlight(void) {
-    if (lbl_805FAF78 == 0) return;
-    LT_RefreshSlotHighlights(lbl_805FAF78);
-}
-
 // 0x80049374
 void CombatHUDStoreDisableState(void) {  // lint:ok CombatHud_SetLimbWidgetsFlag is fn_800493A8 in the asm
     CombatHud_SetLimbWidgetsFlag(0);
-}
-
-// 0x8008C8EC
-void BrazierWandFlickSymbols(void* a3) {  // lint:ok BrazierWand_FlickSymbols is fn_8008C204 in the asm
-    BrazierWand_FlickSymbols((u8*)a3);
-}
-
-// 0x80076A44
-s32 SpiritDrumsLeftDrumFocus(void) {
-    return PadButtonHeld(0x109B);
-}
-
-// 0x80076A4C
-s32 SpiritDrumsLeftGongFocus(void) {
-    return PadButtonHeld(0x109B);
-}
-
-// 0x80076A54
-s32 SpiritDrumsRightDrumFocus(void) {
-    return PadButtonHeld(0x108A);
-}
-
-// 0x80076A5C
-s32 SpiritDrumsRightGongFocus(void) {
-    return PadButtonHeld(0x108A);
 }

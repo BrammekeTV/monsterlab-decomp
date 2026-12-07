@@ -18,6 +18,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 RULES = [   # (system, regex on the function name), first match wins
+    ('f_datastore', r'^DS_'), ('f_entity', r'^Entity_'), ('f_framefx', r'^FrameFx'), ('f_wiidriver', r'^WiiDriver_'),
+    ('f_collision', r'^CollisionPrimitive_'), ('f_particle', r'^Particle(Def|Emitter|System)?_'), ('f_gesturetest', r'^GestureTest'),
+    ('f_fsm', r'^FSM_'), ('f_scenegraph', r'^Sg[A-Z]'), ('f_anim', r'^Anim[A-Z]'), ('f_texture', r'^Texture'),
+    ('f_part', r'^(PartInfo|Part_|PartSet|PartGet)'), ('f_animatedprop', r'^CIAnimatedProp'), ('f_camera', r'^(Camera|GameCamera)'),
+    ('f_vecmath', r'^(Vec[234]|Mtx|Mat33|Mat34|Quat)'),
     ('battle_ai', r'^(AiSelection|BattleAi)'),
     ('combat_hud', r'^(CombatHud|CombatHUD|CombatOMatic|CombatPart)'),
     ('matchup', r'^Matchup'),
@@ -76,6 +81,21 @@ RULES = [   # (system, regex on the function name), first match wins
 ]
 NAME_ONLY = {s for s, _ in RULES if s.startswith(('ui_', 'f_'))}   # per-class UI files: by name only, no neighbour inheritance
 FILES = {   # system -> destination file (existing system files are reused)
+    'f_datastore': 'src/game/datastore.cpp',
+    'f_entity': 'src/game/entity.cpp',
+    'f_framefx': 'src/engine/framefx.cpp',
+    'f_wiidriver': 'src/engine/wiidriver.cpp',
+    'f_collision': 'src/engine/collision.cpp',
+    'f_particle': 'src/engine/particle.cpp',
+    'f_gesturetest': 'src/game/gesturetest.cpp',
+    'f_fsm': 'src/game/fsm.cpp',
+    'f_scenegraph': 'src/engine/scenegraph.cpp',
+    'f_anim': 'src/engine/anim.cpp',
+    'f_texture': 'src/engine/texture.cpp',
+    'f_part': 'src/game/part.cpp',
+    'f_animatedprop': 'src/game/animatedprop.cpp',
+    'f_camera': 'src/game/camera.cpp',
+    'f_vecmath': 'src/engine/vecmath.cpp',
     'battle': 'src/game/battle.cpp', 'battle_ai': 'src/game/battle_ai.cpp', 'combat_hud': 'src/game/combat_hud.cpp',
     'matchup': 'src/game/matchup.cpp', 'save': 'src/game/save.cpp', 'session': 'src/game/session.cpp',
     'audio': 'src/game/audio.cpp', 'conversation': 'src/game/conversation.cpp', 'character': 'src/game/character.cpp',

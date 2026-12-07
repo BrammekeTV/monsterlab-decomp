@@ -12,9 +12,7 @@ void   TextureRelease(void* tex);                                               
 void   fn_80173164(void* p);                                                    // 0x80173164
 void   fn_801731C8(void* p);                                                    // 0x801731C8
 void   fn_8016A2B8(u8* p);                                                      // 0x8016A2B8
-void   SgOwner_ReleaseAll(void* p);                                                    // 0x8016992C
-void   FrameFx_StepRingCursors(u8* p);                                                      // 0x80160AFC
-void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes lbl_8040D500)
+
 void   fn_80188E14(void);                                                       // 0x80188E14
 void   WiiInputHistory_Construct(u8* a3);                                                     // 0x801483CC
 u8*    WiiInputHistory_Delete(u8* obj, s32 del);                                                      // 0x801483FC (address only)
@@ -30,12 +28,7 @@ extern s32  sRendQueueWrite;          // render request index
 extern u32  sRendFrameTag;
 extern u32  sRendShownFrameTag;
 extern u8   sRendThread[];         // render-thread request queue
-extern u8   lbl_8040D500[];
-extern u8   gEffectHandlePool[];
-extern u8   gFrameFx[];        // frame effects object
-extern u8*  gTextureCache;
-extern void* gTextureCacheSecond;         // particle list pending an update outside zones
-extern u8*  gSgMem;          // global object pointer
+
 extern void* gDefaultLight;
 extern s32  lbl_805FB5B8;
 extern u8   lbl_804126D8[];
@@ -76,23 +69,6 @@ void ParticlePool_Alloc(s32 arg0, u8* arg1) {
         *(void**)(e + 0x8) = MemAllocSmall(*(s32*)(e + 0xC) * 4);
         off += 0x1C;
     } while (i < 4);
-}
-
-// 0x8015AAE8
-// Frees the two owned blocks at +0x18 and +0x1C (the latter only when the flag at +0xD is set)
-// and clears the low flag bit at +0xB.
-void Texture_FreeBlocks(void* arg0) {
-    u8* p = (u8*)arg0;
-    void* a = *(void**)(p + 0x18);
-    if (a != NULL) {
-        gRendMem->free(a);
-    }
-    *(void**)(p + 0x18) = NULL;
-    if (*(u8*)(p + 0xD) != 0) {
-        gRendMem->free(*(void**)(p + 0x1C));
-        *(void**)(p + 0x1C) = NULL;
-    }
-    *(u8*)(p + 0xB) &= 0xFE;
 }
 
 // 0x8015EA90
@@ -137,51 +113,6 @@ u8* fn_80160A28(u8* arg0) {
     return arg0;
 }
 
-// 0x80162B6C
-// Returns 1 if n matches the id at +0xC4/+0x19C/+0x274/+0x34C of any of the 16 entries (stride
-// 0x360) with its state (+0xD0/+0x1A8/+0x280/+0x358) in 1..3, else 0.
-s32 FrameFx_IsActive(void* obj, s32 n) {
-    u8* p = (u8*)obj;
-    s32 i;
-    for (i = 0; i < 0x10; i++) {
-        if (*(s32*)(p + 0xC4) == n && (u32)(*(s32*)(p + 0xD0) - 1) <= 2U) {
-            return 1;
-        }
-        if (*(s32*)(p + 0x19C) == n && (u32)(*(s32*)(p + 0x1A8) - 1) <= 2U) {
-            return 1;
-        }
-        if (*(s32*)(p + 0x274) == n && (u32)(*(s32*)(p + 0x280) - 1) <= 2U) {
-            return 1;
-        }
-        if (*(s32*)(p + 0x34C) == n && (u32)(*(s32*)(p + 0x358) - 1) <= 2U) {
-            return 1;
-        }
-        p += 0x360;
-    }
-    return 0;
-}
-
-// 0x80162C28
-// Sets the per-slot flag bytes (+4 after each state word equal to 1 or 2) across the 8 entries
-// (stride 0x6C0) of gFrameFx, then runs the two init helpers.
-void FrameFx_InitSlots(void) {
-    u8* e = gFrameFx;
-    s32 i;
-    for (i = 0; i < 8; i++) {
-        if ((u32)(*(s32*)(e + 0xD0) - 1) <= 1U) *(u8*)(e + 0xD4) = 1;
-        if ((u32)(*(s32*)(e + 0x1A8) - 1) <= 1U) *(u8*)(e + 0x1AC) = 1;
-        if ((u32)(*(s32*)(e + 0x280) - 1) <= 1U) *(u8*)(e + 0x284) = 1;
-        if ((u32)(*(s32*)(e + 0x358) - 1) <= 1U) *(u8*)(e + 0x35C) = 1;
-        if ((u32)(*(s32*)(e + 0x430) - 1) <= 1U) *(u8*)(e + 0x434) = 1;
-        if ((u32)(*(s32*)(e + 0x508) - 1) <= 1U) *(u8*)(e + 0x50C) = 1;
-        if ((u32)(*(s32*)(e + 0x5E0) - 1) <= 1U) *(u8*)(e + 0x5E4) = 1;
-        if ((u32)(*(s32*)(e + 0x6B8) - 1) <= 1U) *(u8*)(e + 0x6BC) = 1;
-        e += 0x6C0;
-    }
-    FrameFx_StepRingCursors(gEffectHandlePool);
-    fn_801604F4(lbl_8040D500);
-}
-
 // 0x80169704
 // If the owner of arg1 (its +0x30 pointer minus 4) is arg0, releases arg1's header block and
 // drops its refcount at +0x24, calling TextureRelease when it reaches zero.
@@ -214,18 +145,6 @@ void fn_80169854(void* arg0, void* arg1) {
             fn_8016A2B8(p);
         }
     }
-}
-
-// 0x8016A254
-// Detaches the global object at gTextureCacheSecond, releases it, clears its first word and calls the
-// destructor slot (+4) of gSgMem.
-void TextureCache_Release(void) {
-    void* obj = gTextureCacheSecond;
-    gTextureCache = NULL;
-    gTextureCacheSecond = NULL;
-    SgOwner_ReleaseAll(obj);
-    *(s32*)obj = 0;
-    (*(void (**)(void*, void*))(gSgMem + 0x4))(obj, gSgMem);
 }
 
 // 0x8016B7AC

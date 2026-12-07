@@ -7,7 +7,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct PathFollower;
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 
 typedef void (*VoidSelfIntFn)(u8* self, s32 a);
@@ -15,15 +14,9 @@ typedef void (*ObjVisitFn)(u8* self, u8* other);
 
 extern "C++" void* gEventMgr;
 
-extern void* gObjDb;
-extern u8 gGame[];
-
 extern "C" {
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
-
-u8* ObjDbLookup(void* db, s32 id);
-BOOL PathIsAtJunction(PathFollower* p);
 
 void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
@@ -46,15 +39,12 @@ u32 fn_80065FE4(u8* a3);
 s32 Vec3IsNearZero(const f32* v);
 void Projectile_ApplyVectorToChildren(u8* list, const f32* vec);
 void Projectile_ComputeHalfExtent(u8* p);
-void Prop_Update(u8* p, f32 delta);
 
 s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
 
 s32 fn_801B52AC(u8* p);
 
 extern f32 lbl_805FD468;
-extern f32 lbl_805FD570;
-extern f32 lbl_805FD588;
 
 // 0x80065D1C
 // Per-frame update of a moving object: steps its timer and position, and sends the
@@ -134,40 +124,6 @@ void Prop_Collide(u8* arg0, u8* arg1) {
     if (((*(u32*)(arg1 + 0x4C)) >> 27) & 0xF) {
         TriggerDoAction(arg1 + 0x4C, arg1, arg0);
     }
-}
-
-// 0x8006D044
-// Follower update: compares the object's position with the target at gGame+0xD614 and,
-// when close enough and on a junction, posts an event (the flag at +0x264 selects which).
-void Entity_Challenge_Projector_Update(u8* arg0, f32 dt) {
-    Prop_Update(arg0, dt);
-    s32 id = *(s32*)(arg0 + 0x268);
-    if (id == 0) return;
-
-    f32* pos = *(f32**)(arg0 + 4);
-    f32* tgt = *(f32**)(*(u8**)(gGame + 0xD614) + 4);
-    f32 dx = pos[0] - tgt[0];
-    f32 dy = pos[1] - tgt[1];
-    f32 dz = pos[2] - tgt[2];
-    f32 d2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    // Length: sqrt of d2 when d2 exceeds the constant, otherwise the constant itself.
-    f32 len = lbl_805FD570;
-    if (d2 > lbl_805FD570) len = sqrtf(d2);
-
-    if (*(u8*)(arg0 + 0x264) == 0) {
-        if (len < lbl_805FD588 && PathIsAtJunction((PathFollower*)ObjDbLookup(gObjDb, id))) {
-            *(u8*)(arg0 + 0x264) = 1;
-            EventSend(gEventMgr, arg0, NULL, 0x59CFBC0Fu, 0, 0, 0, 0);
-        }
-        return;
-    }
-
-    if (!(len >= lbl_805FD588) &&
-        PathIsAtJunction((PathFollower*)ObjDbLookup(gObjDb, id))) {
-        return;
-    }
-    *(u8*)(arg0 + 0x264) = 0;
-    EventSend(gEventMgr, arg0, NULL, 0x0957DD45u, 0, 0, 0, 0);
 }
 
 // 0x80095160

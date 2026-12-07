@@ -5,7 +5,7 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FAF78;
-extern u8* gTroublescopeState;
+
 extern u8* gSaveSystem;
 extern u8* gBattle;
 extern u8 gWorldState[];
@@ -13,8 +13,6 @@ extern u8 gGame[];
 extern u8* lbl_805FB158;
 extern s32 lbl_805FB1D4;
 extern f32 lbl_805FD468;
-extern f32 lbl_805FD848;
-extern f32 lbl_805FD8C8;
 
 // Lightning Tower and Troublescope.
 // 0x8001CDE4
@@ -44,22 +42,6 @@ s32 CanCreateNewMonster(void) {
 BOOL GetCurrentMonster(void) {
     if (lbl_805FAF78 == 0) return 0;
     return *(s32*)lbl_805FAF78;
-}
-
-// 0x8001F794
-s32 Troublescope_MonstersInInventory(void) {
-    if (gSaveSystem == 0) return 0;
-    return *(s32*)(gSaveSystem + 0x10E8) > 0;
-}
-
-// 0x8001F828
-BOOL Troublescope_SetCurrentMonster(void) {
-    u8* t = gTroublescopeState;
-    if (t == 0) return 0;
-    u8* inv = gSaveSystem;
-    u8* e = inv + *(s32*)(t + 0x10) * 4;
-    *(s32*)(inv + 0x114) = *(s32*)(e + 0xA30);
-    return (BOOL)(s32)e;
 }
 
 // 0x8003F8DC
@@ -102,10 +84,6 @@ void PropSetAnimUpdate(u32 a3, u32 a4) {
     *(u32*)(a3 + 0x15C) &= 0xFFFFFFFEu;
 }
 
-// Constant returns and empty callbacks.
-// 0x80022D08
-s32 ChallengeCheckDebugCheat(void) { return 0; }
-
 // 0x80051648
 BOOL NotDebugging(void) { return 1; }
 
@@ -130,12 +108,6 @@ u32 WeldingPS2WeldButtonJustPressed(void) { return 0; }
 // 0x8007A2A4
 u32 WeldingPS2WeldButtonReleased(void) { return 0; }
 
-// 0x800819FC
-u32 BrainTossRumbleOnMiss(void) { return 0; }
-
-// 0x80083458
-void BrainChunkUpdateSplat(u32 a3) {}
-
 // 0x800E75EC
 void UIScreen_SetPS2SnapToEnabled(u32 a3) {}
 
@@ -156,37 +128,6 @@ s32 GetDifficultyLevel(void) {
 // Brain minigame.
 // 0x800837A8
 void BrainTargetWait(u32 a3) { *(f32*)(a3 + 0x268) = *(f32*)(a3 + 0x268) + *(f32*)(gWorldState + 12); }
-
-// 0x800837C4
-u32 BrainTargetWaitTimedOut(u32 a3) {
-    f32 t = *(f32*)(a3 + 0x268);
-    f32 limit = *(f32*)(a3 + 0x26C);
-    if (!(t >= limit)) return 0;
-    *(f32*)(a3 + 0x268) = lbl_805FD848;
-    return 1;
-}
-
-// 0x80086170
-void BrainPowerUpSetActive(u32 a3, u32 a4) {
-    u32 on = a4 != 0;
-    if (on == *(u8*)(a3 + 0x270)) {
-        *(f32*)(a3 + 0x268) = lbl_805FD8C8;
-        return;
-    }
-    *(f32*)(a3 + 0x268) = *(f32*)(a3 + 0x26C);
-}
-
-// Brazier, Reactor, GrowJuice and Stitching.
-// 0x8008EC3C
-s32 BrazierSymbolIsReadyToMoveBack(void* a3) {
-    s32 v = *(s32*)((u8*)a3 + 0x2D8);
-    if (v > 0) {
-        *(s32*)((u8*)a3 + 0x2D8) = v - 1;
-        return *(s32*)((u8*)a3 + 0x2D8);
-    }
-    *(s32*)((u8*)a3 + 0x2D8) = 0;
-    return *(s32*)((u8*)a3 + 0x2D8);
-}
 
 // 0x800A1998
 void SetSawInput(s32 a3) { lbl_805FB158[0xCC8] = a3 != 0; }

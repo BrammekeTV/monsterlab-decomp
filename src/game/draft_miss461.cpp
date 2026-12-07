@@ -1,27 +1,16 @@
 // Small functions from the miss461 batch (checked against the asm).
 #include "types.h"
 
-// Scoped lock record, as in props.cpp.
-struct ScopedLock { u8 pad[4]; };
-
 extern "C" {
 
 void*   EventPost(s32 id, void* sender);                       // 0x801F3918
 
-void    ScopedLockCtor(ScopedLock* l);                          // 0x801F5384
-void    ScopedLockDtor(ScopedLock* l, s32 flags);               // 0x801F53B0
 void    operator_delete(void* p);                               // 0x801D426C
-
-void    fn_8004BA50(u8* chr);                                   // 0x8004BA50
-s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
 
 void    fn_8017493C(void* p);                                   // 0x8017493C
 
 u8*     AnimActor_FindSlotByKey(u8* base, u32 key);                         // 0x8018C48C
 void    fn_8018C4D8(u8* p);                                     // 0x8018C4D8
-
-u8*     fn_801B3308(void);                                      // 0x801B3308
-void    fn_801B3378(u8* p, u8* key);                            // 0x801B3378
 
 extern u8  lbl_805FBB34;            // 0x805FBB34 (flag byte)
 
@@ -88,34 +77,6 @@ s32 fn_802085C8(u8* arg0, u8* arg1) {
     *(s32*)(arg0 + 0xA4) = *(s32*)(arg1 + 0x98);
     *(f32*)(arg0 + 0xA8) = *(f32*)(arg1 + 0x9C);
     return 1;
-}
-
-// 0x8004CC3C
-// Per-frame update: fn_8004BA50(arg0); vfunc 0x18(arg1) on each of the 5 objects at +0xC50 under a
-// scoped lock; for the 2 objects at +0xC64 detach, vfunc 0x8(1) and clear the slot; then AiCharacter_Deactivate.
-void Character_Deactivate(u8* arg0, s32 arg1) {
-    ScopedLock lock;
-    fn_8004BA50(arg0);
-    for (s32 i = 0; i < 5; i++) {
-        u8* obj = *(u8**)(arg0 + 0xC50 + i * 4);
-        if (obj != NULL) {
-            ScopedLockCtor(&lock);
-            ((void (*)(u8*, s32))(*(void**)(*(u8**)obj + 0x18)))(obj, arg1);
-            ScopedLockDtor(&lock, -1);
-        }
-    }
-    for (s32 i = 0; i < 2; i++) {
-        u8* obj = *(u8**)(arg0 + 0xC64 + i * 4);
-        if (obj != NULL) {
-            fn_801B3378(fn_801B3308(), obj);
-            u8* obj2 = *(u8**)(arg0 + 0xC64 + i * 4);
-            if (obj2 != NULL) {
-                ((void (*)(u8*, s32))(*(void**)(*(u8**)obj2 + 0x8)))(obj2, 1);
-            }
-            *(void**)(arg0 + 0xC64 + i * 4) = NULL;
-        }
-    }
-    AiCharacter_Deactivate(arg0, arg1);
 }
 
 }  // extern "C"

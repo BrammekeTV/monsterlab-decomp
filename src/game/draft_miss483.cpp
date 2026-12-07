@@ -5,14 +5,10 @@ extern "C" {
 
 u8*   SaveDtor(u8* s, s32 del);                                 // defined in player_api.cpp
 
-void  TextureRelease(void* tex);                                // 0x80184028
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
 
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
-void PathCamera_Advance(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
-s32   IdNameRecord_Reset(s32 a0);                                      // 0x801098DC
-s32   fn_80109A0C(s32 id);                                      // 0x80109A0C
 
 u8*   fn_8021824C(u8* lab, s32 del);                            // 0x8021824C
 void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
@@ -26,32 +22,6 @@ extern const char gStrHexScanFormat[];  // 0x805F9710 (scan format "%x")
 }
 
 extern "C" {
-
-// 0x8011CB0C
-// Walks the entry table (stride 0x1C, count at +0x12F0): releases the texture at +0x30 and the handle at +0x34.
-void BadgesBook_Close(u8* arg0) {
-    s32 i;
-    u8* e = arg0;
-
-    for (i = 0; i < *(s32*)(arg0 + 0x12F0); i++, e += 0x1C) {
-        u8* tex = *(u8**)(e + 0x30);
-        if (tex != NULL) {
-            s32 refs = *(s32*)(tex + 0x24) - 1;
-            *(s32*)(tex + 0x24) = refs;
-            if (refs == 0) {
-                TextureRelease(tex);
-            }
-            *(u8**)(e + 0x30) = NULL;
-        }
-        s32 h = *(s32*)(e + 0x34);
-        if (h != 0) {
-            if (fn_80109A0C(h) == 0) {
-                IdNameRecord_Reset(h);
-            }
-            *(s32*)(e + 0x34) = 0;
-        }
-    }
-}
 
 // 0x80007A8C
 // Deleting destructor: base-destroys the sub-objects at +0xD5F0, +0xD570, +0xC470 and the array at +0xAB98, frees if del > 0. Returns p.
@@ -70,21 +40,6 @@ u8* fn_80007A8C(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x800D90D4
-// Maps the point at +0x4 along the segment record selected by index +0x10 (stride 0x1C) of the table at +0x8,
-// scaled by the ratio of the float at +0x14 to the segment's length at +0x18.
-void PathCamera_UpdatePosition(u8* arg0, f32 dt) {
-    PathCamera_Advance(arg0, dt);  // f1 passes through untouched (vtable slot 0x98 callers load it)
-
-    u8* out = *(u8**)(arg0 + 0x4);
-    u8* e = *(u8**)(arg0 + 0x8) + *(s32*)(arg0 + 0x10) * 0x1C;
-    f32 scale = *(f32*)(arg0 + 0x14) / *(f32*)(e + 0x18);
-
-    *(f32*)(out + 0x0) = *(f32*)(e + 0x0) + *(f32*)(e + 0xC) * scale;
-    *(f32*)(out + 0x4) = *(f32*)(e + 0x4) + *(f32*)(e + 0x10) * scale;
-    *(f32*)(out + 0x8) = *(f32*)(e + 0x8) + *(f32*)(e + 0x14) * scale;
 }
 
 // 0x80142744

@@ -365,7 +365,7 @@ extern "C" u8 sSirHeader[];
 
 extern s32 gResourceDb;
 
-extern "C" u8* ScreenSetsCurrent(u8* a3);  // 0x8018D1E4
+extern "C" u8* ScreenSetsCurrent(u8*);   // 0x8018D1E4
 
 extern "C" {
 void UILogDebugf(const char* fmt, ...);  // 0x8018D2B8
@@ -2602,5 +2602,1039 @@ s32 fn_801EBE74(u8* p, u32 key, s32 def) {
         }
     }
     return def;
+}
+}
+
+extern s32        gGXShadowWord;      // 0x805FB514 (GX shadow word)
+
+extern u8         gGXShadowFlags;      // 0x805FB50C (GX shadow flags byte)
+
+extern u8         lbl_805FB50E;      // 0x805FB50E (GX shadow byte)
+
+extern u8         lbl_805F9211;      // 0x805F9211 (GX value byte)
+
+extern u8         gGXCopyFilter;      // 0x805F9212 (GX filter value)
+
+extern "C" {
+void* fn_80330D80(s32 size);                                                // 0x80330D80
+
+void fn_8014E3EC(s32 n);                                                  // 0x8014E3EC
+
+extern s32  sRendDLCapacity;           // 0x805FB4C4
+
+extern s32  sRendDLBytesLeft;           // 0x805FB4CC
+
+extern u8*  sRendDLCursor;           // 0x805FB4D0
+
+void   NodePool_FreeItem(void* list, void* item);                                    // 0x801EBA20
+
+void fn_80188EDC(const char* text, s32* w, s32* h);              // 0x80188EDC
+
+void fn_80188F00(const char* fmt, ...);                          // 0x80188F00
+
+extern u8  gScreenSize[];      // 0x80412BE0 (screen size: s32 w, s32 h)
+
+extern s32 lbl_805FB628;        // 0x805FB628
+
+extern s32 lbl_805FB62C;        // 0x805FB62C
+
+extern s32 lbl_805FB630;        // 0x805FB630
+
+void fn_80151E38(s32 quads, void* verts);                          // 0x80151E38
+
+extern u8  gTexAddressTable[];      // 0x80348950 (0x20-byte records, u32 at +0)
+
+extern u8  lbl_80348A10[];      // 0x80348A10 (0x20-byte records, s32 at +0)
+
+extern u32 gTexFormatTable;        // 0x80348AD0
+
+extern s32 gCachedTexImageAddr[8];     // 0x8040ADF0
+
+extern s32 gCachedTlutIndex[8];     // 0x8040AE10
+
+extern s32 gTextureLoadCounter;        // 0x805FB4B0
+
+typedef void (*GlyphDrawFn)(u8* info, s32 word, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1,
+                            f32 v0, f32 v1);
+
+void* UIScreenSet_FindSoundList(void* set, u32 hash);                 // 0x80198FCC
+
+s32   UISoundList_FindSound(void* obj, u32 hash);                 // 0x8019ADFC
+
+u32   UISoundList_GetSoundByIndex(void* obj, s32 index);                // 0x8019AD84
+
+void  UIScreen_PlayLoopingSoundFX(void* el, void* obj);                 // 0x80199B68
+}
+
+extern "C++" u8 lbl_803860E8[];     // 0x803860E8: vtable-like object address
+
+extern "C" {
+u8*    PositionDetector_Construct(u8* p, s32 a);    // 0x801B35C8
+
+void* fn_801EB94C(void* p);                                         // 0x801EB94C
+
+extern f32 lbl_805FED90;          // 0x805FED90
+
+extern f32 lbl_805FED94;          // 0x805FED94
+
+extern f32 lbl_805FED98;          // 0x805FED98
+}
+
+struct View;
+
+typedef void (*VFnP)(void*, void*);
+
+extern "C" {
+void   fn_801514D4(void);                                  // 0x801514D4
+
+void   fn_80154294(void);                                        // 0x80154294
+
+void   fn_80154318(void);                                        // 0x80154318
+
+void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
+
+s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
+
+void   fn_801D6780(void);                                        // 0x801D6780
+
+extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
+
+extern u32  gViewMatrixMode;             // 0x805F9614
+
+extern "C" View* gMainView;         // 0x805FB75C
+
+u8*   fn_801483BC(s32 idx);                               // 0x801483BC
+
+f32   fn_801F6610(u8* arg0, s32 arg1);                    // 0x801F6610
+
+void   Palette_ConvertTables(void);                        // 0x80157324
+
+void   Image_DrawQuad(u8* dst, u8* src, s32 w, s32 h);   // 0x80157D6C
+
+void   ScreenCapture_SetupGX(void);                        // 0x801588D8
+
+void   Rend_SetupFullscreenLayer(void);                        // 0x80159258
+
+u8*    fn_8015ECA0(u8* a3);                      // 0x8015ECA0
+
+extern u8   gDownsampleTargets[];              // 0x8040AD70 (blur/downsample target records)
+
+extern u8   lbl_8040ADD0[];              // 0x8040ADD0
+
+extern u8   lbl_8040D500[];              // 0x8040D500 (record passed to fn_8015ECA0)
+
+void  fn_8015DE58(void* video, f32* a, f32* b, f32* c, f32* d);                       // 0x8015DE58
+}
+
+extern "C" u8  sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
+
+extern "C++" s32 gViewportIndex;     // 0x805FB4BC
+
+extern "C++" s32 gFrameBudget;       // 0x805FB4C8
+
+extern "C" {
+void Rend_NextDisplayList(void);                     // 0x8014DE68
+
+s32  DisplayList_BytesWritten(void* p);                  // 0x8015BA30
+
+void fn_801514F0(void);                     // 0x801514F0
+
+void fn_80154290(void);                    // 0x80154290
+
+void fn_801542DC(void);                     // 0x801542DC
+
+void fn_80154974(void);                     // 0x80154974
+
+void Rend_LoadIdentityMatrix(void);                     // 0x80155D70
+
+void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8
+
+extern f32 lbl_805FF7E4;   // 0x805FF7E4 (float constant)
+
+extern f32 lbl_805FF7F0;   // 0x805FF7F0 (float constant, -1.0)
+
+extern f32 lbl_805FF7F4;   // 0x805FF7F4 (float constant, 1.0)
+
+extern f32 lbl_805FF7F8;   // 0x805FF7F8 (float constant, 0.0)
+
+extern f32 lbl_805FF7FC;   // 0x805FF7FC (float constant, 255.0)
+}
+
+extern u8 lbl_803589B8[];
+
+extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
+
+extern "C" {
+void ScreenText_DrawEntry(u8* p);  // 0x80121B08
+}
+
+static inline void Swap16At(u8* p) {
+    u16 v = *(u16*)p;
+    *(u16*)p = (u16)((v << 8) | (v >> 8));
+}
+
+static inline void Bp(u32 v) { GXWGFifo._u8 = 0x61; GXWGFifo._u32 = v; }
+
+static inline void XfHead(u16 countMinus1, u16 reg) {
+    GXWGFifo._u8 = 0x10;
+    GXWGFifo._u16 = countMinus1;
+    GXWGFifo._u16 = reg;
+}
+
+static inline u32 Bswap32(u32 v) {
+    return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
+}
+
+extern "C" {
+// Closes the vertices batched so far (`count` vertices at `base`) and hands them to the GX.
+static inline void FlushQuads(s32 count, u8* base) {
+    s32 size = ((count * 0x18) + 0x1F) & ~0x1F;
+    if (sRendDLBytesLeft < size) {
+        fn_8014E3EC(size);
+    }
+    sRendDLBytesLeft -= size;
+    sRendDLCapacity += size;
+    fn_80151E38(count >> 2, base);
+}
+}
+
+// Clamp x between the two bounds a and b; if a >= b the roles are swapped (as in the asm).
+static inline f32 ClampSwap(f32 x, f32 a, f32 b) {
+    if (a < b) {
+        if (x < a) return a;
+        if (x > b) return b;
+        return x;
+    }
+    if (x < b) return b;
+    if (x > a) return a;
+    return x;
+}
+
+extern "C" {
+static inline s32 ClampByte(s32 v) {
+    if (v < 0) return 0;
+    return v > 0xFF ? 0xFF : v;
+}
+}
+
+extern "C" {
+// 0x80009840
+// One-time (per frame) UI view setup: marks the view, sets the script camera matrix, clears the
+// GX shadow flag bit 3 inside the BP register writes.
+void UIView_BeginFrame(u8* arg0) {
+    if (gViewMatrixMode != 1) {
+        gViewMatrixMode = 1;
+        fn_801D6780();
+        *(s32*)((u8*)gMainView + 0x188) = 1;
+        fn_801514D4();
+        f32 m[3][4];
+        u8* cam = *(u8**)(gScriptCtx + 4);
+        (*(VFnP*)(*(u8**)cam + 0x38))(cam, m);
+        CameraSetMatrix(gCamera, m);
+        fn_80154294();
+        fn_80154318();
+        gGXShadowFlags |= 8;
+        GXWGFifo._u8  = 0x61;
+        GXWGFifo._u32 = 0xFE00C000u;
+        GXWGFifo._u8  = 0x61;
+        GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
+    }
+}
+}
+
+// Object initialisers: the first word (or +0xC, +0x10) gets a table address.
+// 0x800445E4
+extern "C" void HudPowerMeter_Construct(u8* a3) { *(void**)a3 = lbl_803589B8; }
+
+extern "C" {
+// 0x80121508
+// Queues a text string for 3D drawing: appends it (max 64 chars) to the active text buffer
+// (the one at +0x10 or, when bit 1 of the flags at gScriptCtx+0x3C is set, the one at +0x418)
+// and fills a list node with the screen position (from pixel x/y), two floats and three ints.
+void ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e) {
+    u8* g = sSirHeader;
+    if (*(void**)(g + 0x10) == NULL) return;
+    if (*(u8*)(g + 0x820) == 0) return;
+
+    void* list;
+    s32 offOff;    // offset of the buffer fill count
+    s32 baseOff;   // offset of the buffer data
+    if ((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1) {
+        list = *(void**)(g + 0x418);
+        offOff = 0x81C;
+        baseOff = 0x41C;
+    } else {
+        list = *(void**)(g + 0x10);
+        offOff = 0x414;
+        baseOff = 0x14;
+    }
+
+    u32 len = (u32)strlen(text);
+    if (len + *(u32*)(g + offOff) + 1 > 0x400u) return;
+
+    u8* node = (u8*)fn_801EB94C(list);
+    if (node == NULL) return;
+
+    *(u8**)node = g + *(s32*)(g + offOff) + baseOff;
+    // Copy up to 64 chars, stopping after the terminator (the original unrolled this 4x16).
+    for (s32 n = 0; n < 0x40; n++) {
+        s32 off = *(s32*)(g + offOff);
+        g[baseOff + off] = (u8)text[n];
+        *(s32*)(g + offOff) = off + 1;
+        if (text[n] == 0) break;
+    }
+
+    *(f32*)(node + 0x4) = lbl_805FED90 + lbl_805FED94 * (f32)x;
+    *(f32*)(node + 0x8) = lbl_805FED98 - lbl_805FED94 * (f32)y;
+    *(f32*)(node + 0xC) = d;
+    *(f32*)(node + 0x10) = e;
+    *(s32*)(node + 0x14) = a;
+    *(s32*)(node + 0x18) = b;
+    *(s32*)(node + 0x1C) = c;
+}
+
+// 0x8012189C
+// Tears down both effect lists: runs the per-node cleanup and unlinks each node.
+void ScreenText_Flush(void) {
+    u8* node;
+    u8* next;
+    u8* first;
+
+    first = *(u8**)(*(u8**)(sSirHeader + 0x10) + 0x14);
+    node = (first != NULL) ? first + 8 : NULL;
+    while (node != NULL) {
+        u8* link = *(u8**)(node - 4);
+        next = (link != NULL) ? link + 8 : NULL;
+        ScreenText_DrawEntry(node);
+        if (!((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1)) {
+            NodePool_FreeItem(*(void**)(sSirHeader + 0x10), node);
+        }
+        node = next;
+    }
+    if (!((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1)) {
+        *(s32*)(sSirHeader + 0x414) = 0;
+    }
+    first = *(u8**)(*(u8**)(sSirHeader + 0x418) + 0x14);
+    node = (first != NULL) ? first + 8 : NULL;
+    while (node != NULL) {
+        u8* link = *(u8**)(node - 4);
+        next = (link != NULL) ? link + 8 : NULL;
+        ScreenText_DrawEntry(node);
+        NodePool_FreeItem(*(void**)(sSirHeader + 0x418), node);
+        node = next;
+    }
+    *(s32*)(sSirHeader + 0x81C) = 0;
+}
+
+// 0x80121B08
+// Prints the text at p+0 on screen at a position relative to the screen centre (p+4/p+8 scaled by
+// 1.6 * half the screen width), aligned by p+0x18 (1 = centre, 2 = right), colour/param p+0x14.
+void ScreenText_DrawEntry(u8* p) {
+    s32 h;
+    s32 w;
+    f32 half = (f32)*(s32*)(gScreenSize + 0x0) * 0.5f;
+    f32 scale = 1.6f * half;
+    f32 x = half + (*(f32*)(p + 0x4) * scale);
+    f32 y = ((f32)*(s32*)(gScreenSize + 0x4) * 0.5f) + (*(f32*)(p + 0x8) * -scale);
+    fn_80188EDC(*(const char**)(p + 0x0), &w, &h);
+    switch (*(s32*)(p + 0x18)) {
+    case 1:
+        x -= (f32)((w + (s32)((u32)w >> 31)) >> 1);
+        break;
+    case 2:
+        x -= (f32)w;
+        break;
+    }
+    lbl_805FB628 = (s32)x;
+    lbl_805FB62C = (s32)y;
+    lbl_805FB630 = *(s32*)(p + 0x14);
+    fn_80188F00("%s", *(const char**)(p + 0x0));
+}
+}
+
+// 0x801409F0
+void ScreenIsOpen(void) {
+    lbl_805FB41C = 1;
+}
+
+extern "C" {
+// 0x80158530
+// Builds a 32 x 18 grid of vertices in the vertex scratch buffer (*outVerts, 0x3600 bytes, two
+// vertices of 0x18 bytes per step: u, v, color, x, y, z) from the position table `pos` (0x18 bytes
+// per vertex pair) and the color table `col` (byte-reversed 4-byte colors), with texture
+// coordinates scaled by (sx, sy), plus the matching u16 index buffer (*outIdx, 0x80 bytes).
+void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx, f32 sx, f32 sy) {
+    if (sRendDLBytesLeft < 0x3600) fn_8014E3EC(0x3600);
+    s32 base = sRendDLCapacity;
+    sRendDLCapacity = base + 0x3600;
+    u8* v = sRendDLCursor + base;
+    sRendDLBytesLeft -= 0x3600;
+    *outVerts = v;
+    for (s32 row = 0; row < 0x12; row++) {
+        const u8* ps = pos;
+        const u8* cs = col;
+        s32 c = 0;
+        f32 ty = ((f32)row / 17.0f) * sy;
+        for (s32 n = 0; n < 0x10; n++) {
+            s32 c0 = c;
+            s32 c1 = c + 1;
+            c = c1 + 1;
+            *(f32*)(v + 0x00) = ((f32)c0 / 31.0f) * sx;
+            *(f32*)(v + 0x04) = ty;
+            *(f32*)(v + 0x0C) = *(const f32*)(ps + 0x00);
+            *(f32*)(v + 0x10) = *(const f32*)(ps + 0x04);
+            *(f32*)(v + 0x14) = -*(const f32*)(ps + 0x08);
+            v[0x08] = cs[3];
+            v[0x09] = cs[2];
+            v[0x0A] = cs[1];
+            v[0x0B] = cs[0];
+            *(f32*)(v + 0x18) = ((f32)c1 / 31.0f) * sx;
+            *(f32*)(v + 0x1C) = ty;
+            *(f32*)(v + 0x24) = *(const f32*)(ps + 0x0C);
+            *(f32*)(v + 0x28) = *(const f32*)(ps + 0x10);
+            *(f32*)(v + 0x2C) = -*(const f32*)(ps + 0x14);
+            v[0x20] = cs[7];
+            v[0x21] = cs[6];
+            v[0x22] = cs[5];
+            v[0x23] = cs[4];
+            ps += 0x18;
+            cs += 8;
+            v += 0x30;
+        }
+        col += 0x80;
+        pos += 0x180;
+    }
+    if (sRendDLBytesLeft < 0x80) fn_8014E3EC(0x80);
+    s32 base2 = sRendDLCapacity;
+    sRendDLCapacity = base2 + 0x80;
+    sRendDLBytesLeft -= 0x80;
+    *outIdx = sRendDLCursor + base2;
+    for (s32 j = 0; j < 0x20; j++) {
+        *(u16*)(*outIdx + j * 4) = (u16)j;
+        *(u16*)(*outIdx + j * 4 + 2) = (u16)(j + 0x20);
+    }
+}
+
+// 0x8015A02C
+// Builds the downsample chain (1/4, 1/8, then 0x30x0x24) when the overlay record is enabled,
+// emitting the 0x43 mode word before each pass and the 0x48/0x47 BP writes at the end.
+void ScreenCapture_BuildDownsampleChain(void) {
+    Rend_SetupFullscreenLayer();
+    Palette_ConvertTables();
+    if (*fn_8015ECA0(lbl_8040D500) != 0) {
+        s32 w = VideoGetWidth(&gVideo);
+        s32 h = VideoGetHeight(&gVideo);
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
+        Image_DrawQuad(gDownsampleTargets + 0x20, gDownsampleTargets, w >> 2, h >> 2);
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
+        Image_DrawQuad(gDownsampleTargets + 0x40, gDownsampleTargets + 0x20, w >> 3, h >> 3);
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
+        Image_DrawQuad(lbl_8040ADD0, gDownsampleTargets + 0x40, 0x30, 0x24);
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = 0x48000100;
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = 0x47000100;
+        ScreenCapture_SetupGX();
+    }
+}
+
+// 0x80187B68
+// Pool init: count = n + 1, an entry pool of size nodes (0x14 bytes each) chained as a free list
+// (head at +0xC), a zeroed table of count * 0xC bytes at +4, and the last node's link cleared.
+void UIAtlasPool_Init(u8* p, s32 n, s32 size) {
+    *(s32*)(p + 0x0) = n + 1;
+    *(void**)(p + 0x8) = fn_80330D80(size * 0x14);
+    void* tbl = fn_80330D80(*(s32*)(p + 0x0) * 0xC);
+    *(void**)(p + 0x4) = tbl;
+    memset(tbl, 0, *(s32*)(p + 0x0) * 0xC);
+    *(void**)(p + 0xC) = *(void**)(p + 0x8);
+    for (s32 i = 0; i < size - 1; i++) {
+        u8* node = *(u8**)(p + 0x8) + i * 0x14;
+        *(u8**)node = node + 0x14;
+    }
+    *(void**)(*(u8**)(p + 0x8) + (size - 1) * 0x14) = NULL;
+    *(s32*)(p + 0x10) = 0;
+    *(s16*)(p + 0x16) = -1;
+    *(s16*)(p + 0x14) = -1;
+    *(s16*)(p + 0x1A) = 0;
+    *(s16*)(p + 0x18) = 0;
+}
+
+// 0x80187E90
+// Draws the glyph/sprite list of entry `idx` of the atlas set in `arg0` (entry stride 0xC:
+// +0 = texture info, +4 = first node of a list of s16 {x,y,w,h,u,v} rects). `arg1` holds the
+// scale (+8/+0xC) and origin (+0x10/+0x14). With a callback each rect is handed to it with
+// screen and texture coordinates; without one the texture state is set up and the rects are
+// batched as quads (0x18-byte vertices) into the display list.
+void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
+    u8* obj = (u8*)arg0;
+    u8* params = (u8*)arg1;
+    GlyphDrawFn cb = (GlyphDrawFn)arg2;
+    s32 ent = idx * 0xC;
+    u8* info = *(u8**)(*(u8**)(obj + 0x4) + ent);
+    f32 sx = *(f32*)(params + 0x8);
+    f32 sy = *(f32*)(params + 0xC);
+    f32 ox = *(f32*)(params + 0x10);
+    f32 oy = *(f32*)(params + 0x14);
+    f32 invW = 1.0f / (f32)*(u16*)(info + 0x0);
+    f32 invH = 1.0f / (f32)*(u16*)(info + 0x2);
+    u8* node;
+    if (cb != NULL) {
+        for (node = *(u8**)(*(u8**)(obj + 0x4) + ent + 0x4); node != NULL; node = *(u8**)node) {
+            s16 x = *(s16*)(node + 0xC);
+            s16 y = *(s16*)(node + 0xE);
+            s16 w = *(s16*)(node + 0x8);
+            s16 h = *(s16*)(node + 0xA);
+            s16 u = *(s16*)(node + 0x10);
+            s16 v = *(s16*)(node + 0x12);
+            cb(info, *(s32*)(node + 0x4),
+               ox + ((f32)x * sx), ox + ((f32)(x + w) * sx),
+               oy + ((f32)y * sy), oy + ((f32)(y + h) * sy),
+               0.0f + ((f32)u * invW), invW + ((f32)((u + w) - 1) * invW),
+               0.0f + ((f32)v * invH), invH + ((f32)((v + h) - 1) * invH));
+        }
+        return;
+    }
+    Bp(0xFE000060);
+    Bp(((u32)*(u8*)(info + 0x12) << 5) | 0x80000000u);
+    if ((u32)gCachedTexImageAddr[0] != *(u32*)(info + 0x18) || gCachedTlutIndex[0] != 0) {
+        gTextureLoadCounter += 1;
+        gCachedTexImageAddr[0] = *(s32*)(info + 0x18);
+        u32 cfg = gTexFormatTable;
+        gCachedTlutIndex[0] = 0;
+        u32 recIdx = (u32)*(u8*)(info + 0x13) << 5;
+        u32 texAddr = *(u32*)(gTexAddressTable + recIdx);
+        s32 lutAddr = *(s32*)(lbl_80348A10 + recIdx);
+        Bp((((u32)*(u8*)(info + 0xF) - 1) << 12 & 0xF000u) | 0x84000000u);
+        Bp((((u32)*(u16*)(info + 0x4) - 1) |
+            (((u32)*(u16*)(info + 0x6) - 1) << 10) |
+            ((u32)*(u8*)(info + 0x10) << 20) | 0x88000000u));
+        Bp((texAddr >> 5) | 0x8C0D8000u);
+        if (lutAddr >= 0) {
+            Bp(((u32)lutAddr >> 5) | 0x900D8000u);
+        } else {
+            Bp(0x90000000);
+        }
+        Bp(((*(u32*)(info + 0x18) >> 5) & 0xFFFFFFu) | 0x94000000u);
+        if (*(u8*)(info + 0xD) != 0) {
+            u32 cfgBits = (cfg >> 9) & 0x3FFu;
+            Bp(((cfgBits | 0x98000000u) & ~0x3FC00u) |
+               (((u32)*(u8*)(info + 0x11) << 10) & 0x3FC00u));
+            Bp(0xFEFFFF00);
+            Bp(0x0F000000);
+            Bp(((*(u32*)(info + 0x1C) >> 5) & 0xFFFFFFu) | 0x64000000u);
+            Bp(((cfgBits | 0x65000000u) & ~0x1FC00u) |
+               ((((s32)*(u8*)(info + 0xD) >> 1) << 10) & 0x1FC00));
+            Bp(0xFEFFFF00);
+            Bp(0x0F000000);
+        }
+    }
+    Bp((u32)(*(u16*)(info + 0x4) - 1) | 0x30000000u);
+    Bp((u32)(*(u16*)(info + 0x6) - 1) | 0x31000000u);
+    if (!(gGXShadowFlags & 2)) {
+        gGXShadowFlags |= 2;
+        if (gGXShadowFlags & 1) {
+            Bp(0xFE00000F);
+            Bp(1);
+            XfHead(0, 0x103F);
+            GXWGFifo._u32 = 1;
+            Bp(0xFE003C00);
+            Bp(0x400);
+            XfHead(0, 0x1010);
+            GXWGFifo._u32 = 0x441;
+            Bp(0x283C0000);
+            Bp(0xC008F2A4);
+            Bp(0xC108E6F0);
+            Bp(0xC208F80F);
+            Bp(0xC308F070);
+        } else {
+            Bp(0xFE00000F);
+            Bp(1);
+            XfHead(0, 0x103F);
+            GXWGFifo._u32 = 1;
+            Bp(0xFE003C00);
+            Bp(0);
+            XfHead(0, 0x100E);
+            GXWGFifo._u32 = 0x442;
+            XfHead(0, 0x1010);
+            GXWGFifo._u32 = 0x442;
+            Bp(0x28380040);
+            Bp(0xC008F8AF);
+            Bp(0xC108F2F0);
+        }
+    }
+    if (sRendDLBytesLeft < 0xC00) {
+        fn_8014E3EC(0xC00);
+    }
+    s32 nverts = 0;
+    node = *(u8**)(*(u8**)(obj + 0x4) + ent + 0x4);
+    u8* base = sRendDLCursor + sRendDLCapacity;
+    for (; node != NULL; node = *(u8**)node) {
+        s16 x = *(s16*)(node + 0xC);
+        s16 y = *(s16*)(node + 0xE);
+        s16 w = *(s16*)(node + 0x8);
+        s16 h = *(s16*)(node + 0xA);
+        s16 u = *(s16*)(node + 0x10);
+        s16 v = *(s16*)(node + 0x12);
+        u32 color = Bswap32(*(u32*)(node + 0x4));
+        f32 x0 = ox + ((f32)x * sx);
+        f32 y0 = oy + ((f32)y * sy);
+        f32 u0 = 0.0f + ((f32)u * invW);
+        f32 v0 = 0.0f + ((f32)v * invH);
+        f32 x1 = ox + ((f32)(x + w) * sx);
+        f32 y1 = oy + ((f32)(y + h) * sy);
+        f32 u1 = invW + ((f32)((u + w) - 1) * invW);
+        f32 v1 = invH + ((f32)((v + h) - 1) * invH);
+        u8* q = base + (nverts * 0x18);
+        // Vertex layout: {f32 u, v; u32 color; f32 x, y, z}.
+        *(f32*)(q + 0x00) = u0;
+        *(f32*)(q + 0x04) = v0;
+        *(u32*)(q + 0x08) = color;
+        *(f32*)(q + 0x0C) = x0;
+        *(f32*)(q + 0x10) = y0;
+        *(f32*)(q + 0x14) = 0.0f;
+        *(f32*)(q + 0x18) = u1;
+        *(f32*)(q + 0x1C) = v0;
+        *(u32*)(q + 0x20) = color;
+        *(f32*)(q + 0x24) = x1;
+        *(f32*)(q + 0x28) = y0;
+        *(f32*)(q + 0x2C) = 0.0f;
+        *(f32*)(q + 0x30) = u0;
+        *(f32*)(q + 0x34) = v1;
+        *(u32*)(q + 0x38) = color;
+        *(f32*)(q + 0x3C) = x0;
+        *(f32*)(q + 0x40) = y1;
+        *(f32*)(q + 0x44) = 0.0f;
+        *(f32*)(q + 0x48) = u1;
+        *(f32*)(q + 0x4C) = v1;
+        *(u32*)(q + 0x50) = color;
+        *(f32*)(q + 0x54) = x1;
+        *(f32*)(q + 0x58) = y1;
+        *(f32*)(q + 0x5C) = 0.0f;
+        nverts += 4;
+        if (nverts >= 0x80) {
+            FlushQuads(nverts, base);
+            if (sRendDLBytesLeft < 0xC00) {
+                fn_8014E3EC(0xC00);
+            }
+            nverts = 0;
+            base = sRendDLCursor + sRendDLCapacity;
+        }
+    }
+    if (nverts > 0) {
+        FlushQuads(nverts, base);
+    }
+}
+
+// 0x80188768
+// Draws the rectangles of one UI layer list as quads (4 vertices of 0x18 bytes) into the display list,
+// scaled/offset by the rect at arg1+8 and flushed in batches of 32 quads. Does nothing if arg2 is set.
+void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+    if (arg2 != NULL) return;
+    f32 scaleX = *(f32*)(arg1 + 0x8);
+    f32 scaleY = *(f32*)(arg1 + 0xC);
+    f32 offX = *(f32*)(arg1 + 0x10);
+    f32 offY = *(f32*)(arg1 + 0x14);
+    u8 flags = gGXShadowFlags;
+    if (flags & 2) {
+        gGXShadowFlags = flags & ~2;
+        if (flags & 1) {
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x441;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380000;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008F2A4;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108E6F0;
+        } else {
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380000;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008FFFA;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108FFD0;
+        }
+    }
+    if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
+    s32 n = 0;
+    u8* rect = *(u8**)(*(u8**)(arg0 + 0x4) + arg3 * 0xC + 0x4);
+    u8* verts = sRendDLCursor + sRendDLCapacity;
+    f32 zero = lbl_805FF7E4;
+    while (rect != NULL) {
+        s16 x = *(s16*)(rect + 0xC);
+        s16 y = *(s16*)(rect + 0xE);
+        s16 w = *(s16*)(rect + 0x8);
+        s16 h = *(s16*)(rect + 0xA);
+        u32 col = Bswap32(*(u32*)(rect + 0x4));
+        f32 x0 = offX + (f32)x * scaleX;
+        f32 y0 = offY + (f32)y * scaleY;
+        f32 x1 = offX + (f32)(x + w) * scaleX;
+        f32 y1 = offY + (f32)(y + h) * scaleY;
+        u8* q = verts + n * 0x18;
+        *(f32*)(q + 0x00) = zero; *(f32*)(q + 0x04) = zero; *(u32*)(q + 0x08) = col;
+        *(f32*)(q + 0x0C) = x0;   *(f32*)(q + 0x10) = y0;   *(f32*)(q + 0x14) = zero;
+        *(f32*)(q + 0x18) = zero; *(f32*)(q + 0x1C) = zero; *(u32*)(q + 0x20) = col;
+        *(f32*)(q + 0x24) = x1;   *(f32*)(q + 0x28) = y0;   *(f32*)(q + 0x2C) = zero;
+        *(f32*)(q + 0x30) = zero; *(f32*)(q + 0x34) = zero; *(u32*)(q + 0x38) = col;
+        *(f32*)(q + 0x3C) = x0;   *(f32*)(q + 0x40) = y1;   *(f32*)(q + 0x44) = zero;
+        *(f32*)(q + 0x48) = zero; *(f32*)(q + 0x4C) = zero; *(u32*)(q + 0x50) = col;
+        *(f32*)(q + 0x54) = x1;   *(f32*)(q + 0x58) = y1;   *(f32*)(q + 0x5C) = zero;
+        n += 4;
+        if (n >= 0x80) {
+            s32 size = (n * 0x18 + 0x1F) & ~0x1F;
+            if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+            sRendDLBytesLeft -= size;
+            sRendDLCapacity += size;
+            fn_80151E38(n >> 2, verts);
+            if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
+            n = 0;
+            verts = sRendDLCursor + sRendDLCapacity;
+        }
+        rect = *(u8**)rect;
+    }
+    if (n > 0) {
+        s32 size = (n * 0x18 + 0x1F) & ~0x1F;
+        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+        sRendDLBytesLeft -= size;
+        sRendDLCapacity += size;
+        fn_80151E38(n >> 2, verts);
+    }
+}
+
+// 0x80188FC0
+// Finishes the 2D overlay pass: resets the GX state for a full-screen ortho view, sets the TEV/fog
+// colour to opaque white, clears the dirty GX flags and ends with the fixed identity matrix block.
+void UIOverlay_EndPass(void) {
+    fn_801542DC();
+    fn_80154974();
+    Rend_LoadIdentityMatrix();
+    fn_801566E8(lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F8, lbl_805FF7F0);
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000090;
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x80000000;
+    f32 col[4];
+    col[0] = col[1] = col[2] = col[3] = lbl_805FF7F4;
+    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
+        Rend_NextDisplayList();
+        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
+    }
+    u8 flags = gGXShadowFlags;
+    if (flags & 1) {
+        gGXShadowFlags = flags & 0xFE;
+        if (flags & 2) {
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 1;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 1;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380040;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008F8AF;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108F2F0;
+        } else {
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
+            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380000;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008FFFA;
+            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108FFD0;
+        }
+    }
+    s32 c0 = ClampByte((s32)(lbl_805FF7FC * col[0]));
+    s32 c1 = ClampByte((s32)(lbl_805FF7FC * col[1]));
+    s32 c2 = ClampByte((s32)(lbl_805FF7FC * col[2]));
+    s32 c3 = ClampByte((s32)(lbl_805FF7FC * col[3]));
+    GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100C;
+    GXWGFifo._u32 = (u32)(c3 | (c2 << 8) | (c0 << 24) | (c1 << 16));
+    flags = gGXShadowFlags;
+    if (flags & 4) {
+        s32 v = gGXShadowWord | 0x40;
+        gGXShadowFlags = flags & ~4;
+        gGXShadowWord = v;
+        GXWGFifo._u8 = 0x61; GXWGFifo._u32 = (u32)v | 0x43000000u;
+        GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xF33F0000;
+    }
+    fn_801514F0();
+    gGXShadowFlags &= ~8;
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00C000;
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000001;
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x41000001;
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000FE0;
+    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x410004A0;
+    GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0xB; GXWGFifo._u16 = 0x500;
+    GXWGFifo._u32 = 0x3F800000; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0x3F800000; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0;
+    GXWGFifo._u32 = 0x3F800000; GXWGFifo._u32 = 0;
+    fn_80154290();
+}
+
+// 0x80189410
+// GX write-gather setup: fixed command sequence, then one-time register init guarded by flags bit 4, then filter register.
+void UIOverlay_BeginGX(void) {
+    u32 val;
+
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = 0xFE000090u;
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = 0x80000090u;
+    if ((gGXShadowFlags & 4) == 0) {
+        gGXShadowFlags |= 4;
+        val = (u32)gGXShadowWord & 0xFFFFFFBFu;
+        gGXShadowWord = (s32)val;
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = val | 0x43000000u;
+        GXWGFifo._u8 = 0x61;
+        GXWGFifo._u32 = (u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16);
+    }
+    gGXShadowFlags |= 8;
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = 0xFE00C000u;
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
+}
+
+// 0x801894F4
+// Byte-swaps the 16-bit fields of a font blob in place: header counts at +8/+0xA, the 8 x 8
+// halfword table at +0xC, then the glyph records (4 halfwords each) and the kerning records
+// (3 halfwords each) that follow the page pointer table.
+void UIFont_ByteSwap(u8* font) {
+    Swap16At(font + 0x8);
+    Swap16At(font + 0xA);
+    u8* t = font;
+    for (s32 i = 0; i < 8; i++) {
+        for (s32 k = 0; k < 8; k++) Swap16At(t + 0xC + k * 2);
+        t += 0x10;
+    }
+    u8* g = font + 0x8C + font[3] * 4;
+    s32 i = 0;
+    while (i < (s32)*(u16*)(font + 0x8) + 1) {
+        i++;
+        Swap16At(g + 0x0);
+        Swap16At(g + 0x2);
+        Swap16At(g + 0x4);
+        Swap16At(g + 0x6);
+        g += 0x10;
+    }
+    u8* k = font + 0x8C + font[3] * 4 + (u32)*(u16*)(font + 0x8) * 0x10;
+    s32 j = 0;
+    while (j < (s32)*(u16*)(font + 0xA) + 1) {
+        j++;
+        Swap16At(k + 0x0);
+        Swap16At(k + 0x2);
+        Swap16At(k + 0x4);
+        k += 0x6;
+    }
+}
+
+// 0x8018A1FC
+// Computes the UI viewport transform (pixel rect and normalized scale/offset) from the video size.
+void UI_ComputeViewport(void* arg0) {
+    u8* p = (u8*)arg0;
+    f32 sp14 = -1.0f;
+    f32 sp10 = 1.0f;
+    f32 spC = 1.0f;
+    f32 sp8 = -1.0f;
+    fn_8015DE58(&gVideo, &sp14, &sp10, &spC, &sp8);
+    s32 w = VideoGetWidth(&gVideo) >> 1;
+    s32 h = VideoGetHeight(&gVideo) >> 1;
+    *(f32*)(p + 0x8) = 1.0f / (f32)w;
+    *(f32*)(p + 0xC) = -1.0f / (f32)h;
+    s32 r4 = (s32)(sp10 * (f32)h);
+    s32 r5 = -(s32)(-sp14 * (f32)w);
+    *(f32*)(p + 0x10) = (f32)r5 / (f32)w;
+    *(s32*)(p + 0x0) = (s32)(spC * (f32)w) - r5;
+    *(s32*)(p + 0x4) = r4 - -(s32)(-sp8 * (f32)h);
+    *(f32*)(p + 0x14) = (f32)r4 / (f32)h;
+}
+
+// 0x80194F14
+// Looks up the sound list entry, then hands it to UIScreen_PlayLoopingSoundFX on the top element of the
+// current screen set (logging when there is no set, no element, or the top slot is empty).
+void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
+    void* set = ScreenSetsCurrent((u8*)gScreenSets);
+    void* list = UIScreenSet_FindSoundList(set, a0);
+    if (list == NULL) {
+        UIDebugLog(gUIStringBlock + 0x674, a0);
+        return;
+    }
+    s32 idx = UISoundList_FindSound(list, a1);
+    if (idx == -1) {
+        UIDebugLog(gUIStringBlock + 0x6d8, FormatHashString(a1));
+        return;
+    }
+    u32 sound = UISoundList_GetSoundByIndex(list, idx);
+    if (sound == 0) {
+        UIDebugLog(gUIStringBlock + 0x708, idx);
+        return;
+    }
+    u8* cur = (u8*)ScreenSetsCurrent((u8*)gScreenSets);
+    u8* top;
+    if (cur == NULL) {
+        UILogDebugf(gUIStringBlock + 0x40);
+        top = NULL;
+    } else {
+        s32 n = *(s32*)(cur + 0x60);
+        if (n <= 0) {
+            UILogDebugf(gUIStringBlock + 0x14c);
+            top = NULL;
+        } else {
+            top = *(u8**)(cur + 0x3c + n * 4);
+            if (top == NULL) UIDebugLog(gUIStringBlock + 0x170);
+        }
+    }
+    if (top != NULL) UIScreen_PlayLoopingSoundFX(top, (void*)(intptr_t)sound);
+}
+
+// 0x80195064
+void UITopScreen_StopLoopingSfx(void) {
+    u8* sets;
+    s32 idx;
+    u8* screen;
+
+    sets = (u8*)ScreenSetsCurrent((u8*)gScreenSets);
+    if (sets == NULL) {
+        UILogDebugf(gUIStringBlock + 0x40);
+        screen = NULL;
+    } else {
+        idx = *(s32*)(sets + 0x60);
+        if (idx <= 0) {
+            UILogDebugf(gUIStringBlock + 0x14C);
+            screen = NULL;
+        } else {
+            screen = *(u8**)(sets + idx * 4 + 0x3C);
+            if (screen == NULL) {
+                UIDebugLog(gUIStringBlock + 0x170);
+            }
+        }
+    }
+    if (screen != NULL) {
+        UIScreen_StopLoopingSfx(screen);
+    }
+}
+
+// 0x80198E68
+// Finds a widget by hash in the current screen set's list (+0x40, count +0x60), else checks the set's root widget at +0x7C.
+void* ScreenSet_FindScreen(void* set, u32 hash) {
+    u8* sets = (u8*)ScreenSetsCurrent((u8*)gScreenSets);
+    u8* found = NULL;
+    s32 count = *(s32*)(sets + 0x60);
+    for (s32 i = 0; i < count; i++) {
+        found = (u8*)UIWidgetFindChild(*(void**)(sets + 0x40 + i * 4), hash);
+        if (found != NULL) {
+            break;
+        }
+    }
+    if (found == NULL) {
+        u8* w = *(u8**)((u8*)gScreenSets + 0x7C);
+        if (w != NULL) {
+            if (hash != *(u32*)w) {
+                w = fn_8019BF64(w, hash);
+            }
+            found = w;
+        }
+    }
+    return found;
+}
+
+// 0x8019BB1C
+// Starts the looping animation with hash arg1 (looked up in the current screen set) on widget arg0.
+void UIWidgetPlayAnimLoop(void* arg0, u32 arg1, s32 arg2) {
+    void* anim = UIAnim_FindByName(ScreenSetsCurrent((u8*)gScreenSets), arg1);
+    if (anim == NULL) {
+        UIDebugLog(lbl_80382AB4, arg1);
+    }
+    UIElement_AttachAnimPlayer((u8*)arg0, (u8*)anim, (s32)(s8)arg2);
+}
+
+// 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1) {
+    PositionDetector_Construct(arg0, arg1);
+    *(void**)arg0 = lbl_803860E8;
+    *(f32*)(arg0 + 0x90) = 0.0f;
+    *(f32*)(arg0 + 0x94) = 0.0f;
+    *(f32*)(arg0 + 0x98) = 0.0f;
+    *(f32*)(arg0 + 0x9C) = 0.0f;
+    *(f32*)(arg0 + 0xA0) = 0.0f;
+    *(f32*)(arg0 + 0xA4) = 0.0f;
+    *(f32*)(arg0 + 0xA8) = 0.0f;
+    *(f32*)(arg0 + 0xAC) = 0.0f;
+    *(f32*)(arg0 + 0xB0) = 1.0f;
+    *(f32*)(arg0 + 0xB4) = 1.0f;
+    *(u8*)(arg0 + 0xB8) = 0;
+    return arg0;
+}
+
+// 0x801F6290
+// Camera-path follower: if the current path point (entry stride 0x84, flag byte at +0x5E) is
+// active, stores its XY (clamped to +-1/scale when +0xB8 is set) with Z = 0 at +0x90..+0x98 and
+// the path value at +0x9C. If the next point is also active, does the same for it and stores the
+// differences at +0xA0..+0xA8 and the value delta at +0xAC.
+// (The asm also converts gScreenWidth/gScreenHeight to float via the 0x4330 idiom, but never
+// reads the result.)
+void ScreenspacePositionDetector_Update(u8* arg0) {
+    u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
+    s32 count = *(s32*)(T + 0xC);
+    s32 cur = *(s32*)(T + 0x10);
+    u8* arr = *(u8**)(T + 0x4);
+    if (*(s8*)(arr + (cur % count) * 0x84 + 0x5E) > 0) {
+        s32 hasNext = *(s8*)(arr + ((cur + 1) % count) * 0x84 + 0x5E) > 0;
+
+        T = fn_801483BC(*(s32*)(arg0 + 0x4));
+        count = *(s32*)(T + 0xC);
+        cur = *(s32*)(T + 0x10);
+        u8* e = *(u8**)(T + 0x4) + (cur % count) * 0x84;
+        f32 px = *(f32*)(e + 0x20);
+        f32 py = *(f32*)(e + 0x24);
+        f32 pz = 0.0f;
+        if (*(u8*)(arg0 + 0xB8) != 0) {
+            f32 hx = 1.0f / *(f32*)(arg0 + 0xB0);
+            f32 hy = 1.0f / *(f32*)(arg0 + 0xB4);
+            px = ClampSwap(px, -hx, hx);
+            py = ClampSwap(py, -hy, hy);
+        }
+        *(f32*)(arg0 + 0x90) = px;
+        *(f32*)(arg0 + 0x94) = py;
+        *(f32*)(arg0 + 0x98) = pz;
+        *(f32*)(arg0 + 0x9C) = fn_801F6610(arg0, 0);
+
+        if (hasNext) {
+            T = fn_801483BC(*(s32*)(arg0 + 0x4));
+            count = *(s32*)(T + 0xC);
+            s32 nxt = *(s32*)(T + 0x10) + 1;
+            u8* e2 = *(u8**)(T + 0x4) + (nxt % count) * 0x84;
+            f32 nx = *(f32*)(e2 + 0x20);
+            f32 ny = *(f32*)(e2 + 0x24);
+            f32 nz = 0.0f;
+            if (*(u8*)(arg0 + 0xB8) != 0) {
+                f32 hx = 1.0f / *(f32*)(arg0 + 0xB0);
+                f32 hy = 1.0f / *(f32*)(arg0 + 0xB4);
+                nx = ClampSwap(nx, -hx, hx);
+                ny = ClampSwap(ny, -hy, hy);
+            }
+            f32 dx = *(f32*)(arg0 + 0x90) - nx;
+            f32 dy = *(f32*)(arg0 + 0x94) - ny;
+            f32 dz = *(f32*)(arg0 + 0x98) - nz;
+            *(f32*)(arg0 + 0xA0) = dx;
+            *(f32*)(arg0 + 0xA4) = dy;
+            *(f32*)(arg0 + 0xA8) = dz;
+            *(f32*)(arg0 + 0xAC) = *(f32*)(arg0 + 0x9C) - fn_801F6610(arg0, 1);
+        }
+    }
 }
 }

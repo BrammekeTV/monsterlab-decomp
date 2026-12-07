@@ -4,13 +4,10 @@
 #include <stdint.h>
 #include "types.h"
 
-extern "C++" void* gEventMgr;              // 0x805FB6C8
-
 extern "C" {
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
 void  EntitySyncTransform(void* entity, int a);                 // 0x801B4F4C
 
-u32   OSGetBusClock(void);                                      // *(u32*)0x800000F8
 u32   TrackPieceGroups_GetEntry(u8* a3, s32 a4);                              // 0x800C2618
 u8*   TrackPieceGroups_PickFreeInEntry(u8* a0);                                       // 0x800C2028
 
@@ -23,25 +20,15 @@ void  BugCatchCurvedTarget_AdvanceCycle(u8* p);                                 
 void  PathSegment_StepBezier(void* out, u8* src, f32 scale);               // 0x8002C540
 void  BugCatchTarget_SetXY(u8* p, void* vec);                            // 0x80029F30
 
-void  fn_802E93CC(void);                                        // 0x802E93CC
-
 void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
-void  OSLockMutex(u8* p);                                       // 0x8023A5B0
-void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
-void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
+
 f32   fn_8033F200(f32 a, f32 b);                                // 0x8033F200
 
-extern u8  gConnectionLock[];       // 0x80556AB0 (connection lock object)
 extern u32 lbl_805F8C78[];       // 0x805F8C78 (two tags: [0] at 805F8C78, [1] at 805F8C7C)
 extern u32 lbl_805F8C80[];       // 0x805F8C80 (two tags: [0] at 805F8C80, [1] at 805F8C84)
 
 extern u8  lbl_805FB2A4[];       // 0x805FB2A4 (byte flag)
-extern s32 lbl_805FB380;         // 0x805FB380
-extern s32 gConnectionNesting;         // 0x805FBB48 (connection nesting counter)
-extern s32 lbl_805FBB64;         // 0x805FBB64
-extern s32 lbl_805FBB68;         // 0x805FBB68
-extern s32 lbl_805FBB6C;         // 0x805FBB6C
-extern s32 lbl_805FBB70;         // 0x805FBB70
+
 extern u8  gSaveSystem[];       // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FCB18;         // 0x805FCB18 (float threshold)
 extern f32 lbl_805FCB24;         // 0x805FCB24 (float offset)
@@ -50,7 +37,6 @@ extern f32 lbl_805FDCCC;         // 0x805FDCCC (float argument)
 extern f64 lbl_805FDCD0;         // 0x805FDCD0 (double argument)
 extern f64 lbl_805FDCD8;         // 0x805FDCD8 (double argument, 2*pi)
 
-extern f32 lbl_805FFAB8;         // 0x805FFAB8 (float threshold)
 }
 
 extern "C" {
@@ -69,32 +55,6 @@ void BugCatchCurvedTarget_Update(u8* arg0, f32 farg0) {
     typedef void (*FnV)(void*);
     if ((*(f32*)(arg0 + 0xB8) - lbl_805FCB24) >= lbl_805FCB18) {
         (*(FnV*)(*(u8**)arg0 + 0x1C))(arg0);
-    }
-}
-
-// 0x800763BC
-// Same event fan-out as SpiritDrums_Reset with event 0xC608C842 and no reset.
-void SpiritDrums_BeginSuccess(u8* arg0) {
-    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0xC608C842u, 0, 0, 1, 0);
-    u8* cur = arg0;
-    for (s32 i = 0; i < 4; i++) {
-        EventSend(gEventMgr, *(void**)(cur + 0x5A4), 0, 0xC608C842u, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(cur + 0x5B4), 0, 0xC608C842u, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(cur + 0x5C4), 0, 0xC608C842u, 0, 0, 1, 0);
-        cur += 4;
-    }
-}
-
-// 0x8007649C
-// Same event fan-out as SpiritDrums_Reset with event 0x117741C3 and no reset.
-void SpiritDrums_BeginFailure(u8* arg0) {
-    EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0x117741C3u, 0, 0, 1, 0);
-    u8* cur = arg0;
-    for (s32 i = 0; i < 4; i++) {
-        EventSend(gEventMgr, *(void**)(cur + 0x5A4), 0, 0x117741C3u, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(cur + 0x5B4), 0, 0x117741C3u, 0, 0, 1, 0);
-        EventSend(gEventMgr, *(void**)(cur + 0x5C4), 0, 0x117741C3u, 0, 0, 1, 0);
-        cur += 4;
     }
 }
 
@@ -123,31 +83,6 @@ u8* fn_8009B69C(u8* self) {
     AttachedEffects_Update(obj + 0x94, obj);
     *(f32*)(obj + 0x2B4) = fn_8033F200((f32)lbl_805FDCD0, (f32)lbl_805FDCD8);
     return obj;
-}
-
-// 0x80207C5C
-// Loop while lbl_805FBB6C is set: lock/unlock gConnectionLock around a sleep of
-// (bus clock / 4000) ticks, and clear +0xB4 once the flag is seen. Returns 0.
-s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
-    typedef s32 (*Fn50)(void*);
-    lbl_805FBB68 = 1;
-    s32 r = (*(Fn50*)(*(u8**)arg0 + 0x50))(arg0);
-    lbl_805FB380 = 1;
-    lbl_805FBB70 = r;
-    lbl_805FBB64 = 0;
-    while (lbl_805FBB6C != 0) {
-        OSLockMutex(gConnectionLock);
-        gConnectionNesting += 1;
-        if (lbl_805FBB6C != 0 && *(s32*)(arg0 + 0xB4) > 0) {
-            fn_802E93CC();
-            *(s32*)(arg0 + 0xB4) = 0;
-        }
-        OSUnlockMutex(gConnectionLock);
-        gConnectionNesting -= 1;
-        OSSleepTicks(0, OSGetBusClock() / 4000);
-    }
-    lbl_805FBB68 = 0;
-    return 0;
 }
 
 // 0x800CD59C
@@ -192,22 +127,6 @@ void PartsBook_Open(u8* arg0, s32 arg_sp0) {
     *(s32*)(arg0 + 0x25A0) = 0;
     lbl_805FB2A4[0] = 0;
     *(s32*)(arg0 + 0x2DE4) = -1;
-}
-
-// 0x801AFADC
-// Sphere/plane test between two objects: returns 0 when the object at arg1 has +0xC set or when
-// the centre distance is larger than the radius sum; otherwise returns 1 when the dot product of
-// the offset with the plane vector at arg0 +0x40..+0x48 is at or below arg1 +0x3C.
-s32 CollisionPrimitive_Hemisphere_Overlaps(u8* arg0, u8* arg1) {
-    if (*(s32*)(arg1 + 0xC) != 0) return 0;
-    f32 dx = *(f32*)(arg1 + 0x14) - *(f32*)(arg0 + 0x14);
-    f32 dy = *(f32*)(arg1 + 0x18) - *(f32*)(arg0 + 0x18);
-    f32 dz = *(f32*)(arg1 + 0x1C) - *(f32*)(arg0 + 0x1C);
-    f32 rs = *(f32*)(arg1 + 0x3C) + *(f32*)(arg0 + 0x3C);
-    f32 d2 = (dx * dx + dy * dy) + dz * dz;
-    if (d2 - rs * rs > lbl_805FFAB8) return 0;
-    f32 dot = dz * *(f32*)(arg0 + 0x48) + (dx * *(f32*)(arg0 + 0x40) + dy * *(f32*)(arg0 + 0x44));
-    return (dot <= *(f32*)(arg1 + 0x3C)) ? 1 : 0;
 }
 
 }  // extern "C"

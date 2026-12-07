@@ -15,8 +15,6 @@ s32   Experiment_GetGrade(void* ray);                                      // 0x
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 
-u8*   PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b);               // 0x800C407C (base ctor)
-void* memset(void* p, int c, size_t n);
 s32   fn_800CD4E8(u8* p);                                            // 0x800CD4E8
 s32   fn_800CD744(u8* p);                                           // 0x800CD744
 s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                 // 0x801EC880
@@ -57,7 +55,6 @@ void  WeldingGunHeatDecrease(u8* a3);
 extern u8    lbl_8035D6D0[];        // 0x8035D6D0 (vtable)
 extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
 
-extern u8    lbl_8035F258[];        // 0x8035F258 (vtable)
 extern u8*   gSgMem;           // 0x805FB608 (heap-like object, free function at +4)
 
 extern "C" {
@@ -123,104 +120,6 @@ void* BuzzsawGate_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 }
 
 typedef void (*VCallSelf)(u8* self);
-
-// 0x800B20A4
-// Swept sphere test: moves arg1 (previous position +0x20.., current +0x14.., radius +0x3C)
-// against every sphere (centre +0x14.., radius +0x3C, skipping those with +0xC != 0) of every
-// group in the list at +0x8C of arg0 (groups: +0x28 count, +0x24 items; list: +0x10 count,
-// +0xC groups). Returns 1 on a hit with t <= 1 and writes the hit sphere centre to arg2
-// (if non-null); otherwise zeroes arg2 and returns 0.
-s32 GrowJuice_SweepSphereVsGroups(u8* arg0, u8* arg1, f32* arg2) {
-    f32 dx = *(f32*)(arg1 + 0x14) - *(f32*)(arg1 + 0x20);
-    f32 dy = *(f32*)(arg1 + 0x18) - *(f32*)(arg1 + 0x24);
-    f32 dz = *(f32*)(arg1 + 0x1C) - *(f32*)(arg1 + 0x28);
-    u8* list = *(u8**)(arg0 + 0x8C);
-    if (list != NULL) {
-        u32 nGroups = *(u32*)(list + 0x10);
-        for (u32 gi = 0; gi < nGroups; gi++) {
-            u8* group = *(u8**)(*(u8**)(list + 0xC) + gi * 4);
-            if (group == NULL) continue;
-            u32 nItems = *(u32*)(group + 0x28);
-            for (u32 k = 0; k < nItems; k++) {
-                u8* item = *(u8**)(*(u8**)(group + 0x24) + k * 4);
-                if (*(s32*)(item + 0xC) != 0) continue;
-                f32 px = *(f32*)(item + 0x14) - *(f32*)(arg1 + 0x20);
-                f32 py = *(f32*)(item + 0x18) - *(f32*)(arg1 + 0x24);
-                f32 pz = *(f32*)(item + 0x1C) - *(f32*)(arg1 + 0x28);
-                f32 rr = *(f32*)(item + 0x3C) + *(f32*)(arg1 + 0x3C);
-                f32 c = ((pz * pz) + ((px * px) + (py * py))) - (rr * rr);
-                f32 vx = 0.0f - dx;
-                f32 vy = 0.0f - dy;
-                f32 vz = 0.0f - dz;
-                f32 t = 0.0f;
-                BOOL ok;
-                if (c < 0.0f) {
-                    ok = 1;   // already overlapping at the start: t = 0
-                } else {
-                    f32 a = (vz * vz) + ((vx * vx) + (vy * vy));
-                    if (a < 0.0001f) {
-                        ok = 0;
-                    } else {
-                        f32 b = (vz * pz) + ((vx * px) + (vy * py));
-                        if (b >= 0.0f) {
-                            ok = 0;
-                        } else {
-                            f32 disc = (b * b) - (a * c);
-                            if (disc < 0.0f) {
-                                ok = 0;
-                            } else {
-                                f32 root = 0.0f;
-                                if (!(disc <= 0.0f)) {
-                                    root = (f32)sqrt((double)disc);  // original: frsqrte + 2 Newton steps
-                                }
-                                ok = 1;
-                                t = (-b - root) / a;
-                            }
-                        }
-                    }
-                }
-                if (ok && t <= 1.0f) {
-                    if (arg2 != NULL) {
-                        arg2[0] = *(f32*)(item + 0x14);
-                        arg2[1] = *(f32*)(item + 0x18);
-                        arg2[2] = *(f32*)(item + 0x1C);
-                    }
-                    return 1;
-                }
-            }
-        }
-    }
-    if (arg2 != NULL) {
-        arg2[0] = 0.0f;
-        arg2[1] = 0.0f;
-        arg2[2] = 0.0f;
-    }
-    return 0;
-}
-
-// 0x800C8C8C
-// Constructor: base ctor, then sets the vtable (lbl_8035F258), clears two fields and sets up the
-// 0x4B-slot ring container at +0x468 (head/tail -1, capacity 0x4B, slots at +0x480) plus 50
-// zeroed words at +0x39C.
-void* Stitching_Tile_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    PathTrackPiece_Construct(arg0, arg1, arg2, arg3);
-    *(s32*)(arg0 + 0x394) = 0;
-    *(void**)arg0 = lbl_8035F258;
-    *(s32*)(arg0 + 0x398) = 0;
-    u8* slot = arg0 + 0x480;
-    for (s32 i = 0; i < 0x4B; i++, slot += 4) {
-        memset(slot, 0, 4);
-    }
-    *(u8**)(arg0 + 0x478) = arg0 + 0x480;
-    *(s32*)(arg0 + 0x474) = 0x4B;
-    *(s32*)(arg0 + 0x470) = -1;
-    *(s32*)(arg0 + 0x46C) = -1;
-    *(s32*)(arg0 + 0x468) = 0;
-    for (s32 off = 0x39C; off <= 0x460; off += 4) {
-        *(s32*)(arg0 + off) = 0;
-    }
-    return arg0;
-}
 
 // 0x800C954C
 // Collects the guide ids of the staple tile: for each difficulty letter ('e','m','h','x' from

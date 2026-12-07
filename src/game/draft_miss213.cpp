@@ -34,27 +34,6 @@ extern const char gEmptyString[];  // ""
 extern const char lbl_805F8F80[];  // slot name format
 extern const char gStrMinSecFormat[];  // "min:sec" time format
 
-typedef void (*VCamFn213)(u8* self);
-typedef void (*VMtxFn213)(u8* self, f32* out);
-typedef void* (*VObjFn213)(u8* self);
-
-u32 WasButtonPressed(u32 button);
-u32 WasEntityDrawnLastFrame(void* e);
-void* World_FindEntityType16(void);
-u8* fn_800E5684(u8* p);
-u8* World_FindObjectKind15(u32 a0);
-void View_ProjectPointRatios(f32* out, void* view, void* pos);
-void UIEngine_GetCursorPosImpl(f32* out, void* sets);
-f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
-extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
-extern "C" int PortModRoomsHideEntities(void);
-extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f32 entityDist);
-void Entity_GetOrientationAxes(void* cam, f32* a, f32* b, f32* c);
-void* fn_801DA758(void* v);
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-void WorldSendEvent(void* world, s32 id, int a, int b, int c);  // 0x800D87EC
-void CameraSetMatrix(void* camera, const f32 mtx[3][4]);  // 0x801D6814
-void UIView_BeginFrame(u8* p);
 void WorldResetQueues(void* world);
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 BOOL SirLoader_IsRequestDone(u8* obj, u32* handle);
@@ -84,22 +63,18 @@ u8* fn_8012A780(u8* g);
 void fn_8012A79C(u8* a, u8* b);
 void fn_8012847C(u8* o, u32 flags);
 void fn_8012CDF8(u8* p);
-extern "C++" void* gScreenSets;  // 0x805FB654
+
 extern "C++" u32* gZoneBase;     // 0x803C7434
-extern "C++" void* gEventMgr;
+
 extern u8 gGame[];
 extern u8 gSirLoader[];
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
+
 extern u8 gFlag805FB948;
-extern f32 lbl_805FEE98;  // 0.0f
-extern f32 lbl_805FEE9C;  // 0.5f
-extern f32 lbl_805FEEA0;  // 1.0f
+
 extern u8 gScriptCtx[];
-extern u8 gCamera[];
+
 extern u8 lbl_8040D500[];
-extern void* gCurrentCamera;
-extern u8 lbl_805FB1A1;
+
 extern s8 lbl_805FB210;
 extern "C" s32 gCurrentMemPool;
 extern u8 lbl_805FB2F3;
@@ -110,7 +85,6 @@ extern "C++" u8 sWorldSuspended;   // 0x805FB2F4 (static in world_update.cpp)
 extern "C++" u32 sLoadFrames;      // 0x805FB2F8 (static in world_update.cpp)
 extern const char lbl_805F8FEC[];
 extern const char lbl_805F8FF4[];
-static const u32 kHashMechanist213 = 0xA2C2A850u;  // "mechanist"
 
 static f32 Sqrt213(f32 v) { return v <= 0.0f ? 0.0f : sqrtf(v); }
 
@@ -600,124 +574,6 @@ void fn_8011E440(u8* self) {  // self unused
     }
 }
 
-
-// 0x80125970
-// Per-frame target picker for the lab scan reticle: restores the camera/scan state once, then
-// every `self+0x140` frames projects each candidate entity (count at +0x100, pointers at +0)
-// to the screen and picks the one nearest the screen centre; sends "deselect" / "select" events
-// when the picked index (+0x104, 0x40 = none) changes. Button 1 confirms the current pick.
-void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
-    if (*(u8*)(self + 0x10C) != 0 && lbl_805FB1A1 == 0) {
-        *(u8*)(self + 0x10C) = 0;
-        u8* a = (u8*)World_FindEntityType16();
-        if (a != NULL) {
-            *(u8*)(a + 0x54) = 1;
-            fn_800E5684(a);
-            u8* b = World_FindObjectKind15(0);
-            if (b != NULL) *(u8*)(b + 0x54) = 0;
-            u8* cam = *(u8**)(gScriptCtx + 4);
-            (*(VCamFn213*)(*(u8**)cam + 0x10))(cam);
-        }
-    }
-    u8* p = World_FindObjectKind15(0);
-    if (p != NULL && *(u8*)(p + 0x54) != 0) return;
-    u8* q = (u8*)World_FindEntityType16();
-    if (q != NULL && *(u8*)(q + 0xA4) != 0) return;
-    if (PortModRoomsTick()) return;   // PC port: a mod's hotspot was clicked
-
-    if (*(s32*)(self + 0x104) < 0x40 && WasButtonPressed(1) != 0) {
-        *(s32*)(gSaveSystem + 0x100) = 0;
-        *(s32*)(self + 0x108) = *(s32*)(*(u8**)(self + *(s32*)(self + 0x104) * 4) + 0x2C);
-        WorldSendEvent(gGame + 0xD5F0, (s32)0xAE2DA05Du, 0, 0, 1);
-        if (*(s32*)(gSaveSystem + 0x100) == 0) {
-            EventSend(gEventMgr, *(u8**)(self + *(s32*)(self + 0x104) * 4), NULL, 0x6D2D1C4Fu, 0, 0, 1, 1);
-            *(s32*)(self + 0x108) = 0;
-        }
-        *(s32*)(self + 0x104) = 0x40;
-        return;
-    }
-    s32 t = *(s32*)(self + 0x144) + 1;
-    *(s32*)(self + 0x144) = t;
-    if (t < *(s32*)(self + 0x140)) return;
-    *(s32*)(self + 0x144) = 0;
-
-    f32 mtx[3][4];
-    u8* cam = *(u8**)(gScriptCtx + 4);
-    (*(VMtxFn213*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
-    CameraSetMatrix(gCamera, mtx);
-    UIView_BeginFrame(gScriptCtx);
-    void* view = gCurrentCamera;
-    f32 center[3];   // UIEngine_GetCursorPosImpl writes x, y, z
-    UIEngine_GetCursorPosImpl(center, gScreenSets);
-    // PC port: the cursor is placed for the narrowed 2D layer of widescreen; the projections below are of the 3D picture.
-    center[0] = (f32)gScreenWidth * 0.5f + (center[0] - (f32)gScreenWidth * 0.5f) * PortPointer3DScale();
-
-    f32 bestD = lbl_805FEE98;
-    s32 best = -1;
-    const s32 targets = PortModRoomsHideEntities() ? 0 : *(s32*)(self + 0x100);   // PC port: mod rooms
-    for (s32 i = 0; i < targets; i++) {
-        u8* e = *(u8**)(self + i * 4);
-        if (WasEntityDrawnLastFrame(e) == 0) continue;
-        if ((*(u32*)(*(u8**)(e + 4) + 0x20) & 2) == 0) continue;
-        u8* o = (u8*)fn_801DA758((*(VObjFn213*)(*(u8**)e + 0xC))(e));
-        f32 rad = *(f32*)(o + 0x20);
-        f32 pos[3] = {*(f32*)(o + 0x14), *(f32*)(o + 0x18), *(f32*)(o + 0x1C)};
-        if (*(u32*)(*(u8**)(e + 0x9C) + 8) == kHashMechanist213) {
-            pos[0] = *(f32*)(e + 0x18);
-            pos[1] = *(f32*)(e + 0x1C);
-            pos[2] = lbl_805FEE9C + *(f32*)(e + 0x20);
-            rad = lbl_805FEEA0;
-        }
-        f32 sp[3];                                   // View_ProjectPointRatios writes three ratios
-        View_ProjectPointRatios(sp, view, pos);
-        if (sp[0] < lbl_805FEE98) continue;
-        if (sp[1] < lbl_805FEE98) continue;
-        if (sp[0] > lbl_805FEEA0) continue;
-        if (sp[1] > lbl_805FEEA0) continue;
-        f32 va[3], vb[3], dir[3];
-        Entity_GetOrientationAxes(*(u8**)(gScriptCtx + 4), va, vb, dir);
-        Vec3 n = Vec3Normalized(Vec3{dir[0], dir[1], dir[2]});
-        f32 off[3] = {n.x * rad, n.y * rad, n.z * rad};
-        f32 pos2[3] = {pos[0] + off[0], pos[1] + off[1], pos[2] + off[2]};
-        f32 sp2[3];
-        View_ProjectPointRatios(sp2, view, pos2);
-        f32 w = (f32)gScreenWidth;
-        f32 h = (f32)gScreenHeight;
-        f32 sx = w * sp[0];
-        f32 dx = sx - center[0];
-        f32 dy = h * sp[1] - center[1];
-        f32 dist = dx * dx + dy * dy;
-        f32 rpx = fabsf(sx - w * sp2[0]);
-        if (rpx * rpx >= dist) {
-            if (best == -1) {
-                bestD = dist;
-                best = i;
-            } else if (dist < bestD) {
-                best = i;
-                bestD = dist;
-            }
-        }
-    }
-    {   // PC port: a mod's hotspot under the pointer, nearer than the level's target, takes the pointer from it
-        f32 va[3], vb[3], dir[3];
-        Entity_GetOrientationAxes(*(u8**)(gScriptCtx + 4), va, vb, dir);
-        if (PortModRoomsPick(view, center, dir, best != -1 ? bestD : -1.0f)) best = -1;
-    }
-    s32 cur = *(s32*)(self + 0x104);
-    if (best != -1) {
-        if (cur == best) return;
-        if (cur < 0x40) {
-            EventSend(gEventMgr, *(u8**)(self + cur * 4), NULL, 0x7E57AD29u, 0, 0, 1, 1);
-            *(s32*)(self + 0x104) = 0x40;
-        } else {
-            *(s32*)(self + 0x104) = best;
-            EventSend(gEventMgr, *(u8**)(self + best * 4), NULL, 0x28BA6AC7u, 0, 0, 0, 1);
-        }
-    } else if (cur < 0x40) {
-        EventSend(gEventMgr, *(u8**)(self + cur * 4), NULL, 0x7E57AD29u, 0, 0, 1, 1);
-        *(s32*)(self + 0x104) = 0x40;
-    }
-}
 
 // 0x801294CC
 // World/level loader step: on first call resets the load flags and builds the asset path, loads

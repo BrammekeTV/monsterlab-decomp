@@ -483,63 +483,6 @@ void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
     }
 }
 
-// 0x80158530
-// Builds a 32 x 18 grid of vertices in the vertex scratch buffer (*outVerts, 0x3600 bytes, two
-// vertices of 0x18 bytes per step: u, v, color, x, y, z) from the position table `pos` (0x18 bytes
-// per vertex pair) and the color table `col` (byte-reversed 4-byte colors), with texture
-// coordinates scaled by (sx, sy), plus the matching u16 index buffer (*outIdx, 0x80 bytes).
-void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx, f32 sx, f32 sy) {
-    if (sRendDLBytesLeft < 0x3600) fn_8014E3EC(0x3600);
-    s32 base = sRendDLCapacity;
-    sRendDLCapacity = base + 0x3600;
-    u8* v = sRendDLCursor + base;
-    sRendDLBytesLeft -= 0x3600;
-    *outVerts = v;
-    for (s32 row = 0; row < 0x12; row++) {
-        const u8* ps = pos;
-        const u8* cs = col;
-        s32 c = 0;
-        f32 ty = ((f32)row / 17.0f) * sy;
-        for (s32 n = 0; n < 0x10; n++) {
-            s32 c0 = c;
-            s32 c1 = c + 1;
-            c = c1 + 1;
-            *(f32*)(v + 0x00) = ((f32)c0 / 31.0f) * sx;
-            *(f32*)(v + 0x04) = ty;
-            *(f32*)(v + 0x0C) = *(const f32*)(ps + 0x00);
-            *(f32*)(v + 0x10) = *(const f32*)(ps + 0x04);
-            *(f32*)(v + 0x14) = -*(const f32*)(ps + 0x08);
-            v[0x08] = cs[3];
-            v[0x09] = cs[2];
-            v[0x0A] = cs[1];
-            v[0x0B] = cs[0];
-            *(f32*)(v + 0x18) = ((f32)c1 / 31.0f) * sx;
-            *(f32*)(v + 0x1C) = ty;
-            *(f32*)(v + 0x24) = *(const f32*)(ps + 0x0C);
-            *(f32*)(v + 0x28) = *(const f32*)(ps + 0x10);
-            *(f32*)(v + 0x2C) = -*(const f32*)(ps + 0x14);
-            v[0x20] = cs[7];
-            v[0x21] = cs[6];
-            v[0x22] = cs[5];
-            v[0x23] = cs[4];
-            ps += 0x18;
-            cs += 8;
-            v += 0x30;
-        }
-        col += 0x80;
-        pos += 0x180;
-    }
-    if (sRendDLBytesLeft < 0x80) fn_8014E3EC(0x80);
-    s32 base2 = sRendDLCapacity;
-    sRendDLCapacity = base2 + 0x80;
-    sRendDLBytesLeft -= 0x80;
-    *outIdx = sRendDLCursor + base2;
-    for (s32 j = 0; j < 0x20; j++) {
-        *(u16*)(*outIdx + j * 4) = (u16)j;
-        *(u16*)(*outIdx + j * 4 + 2) = (u16)(j + 0x20);
-    }
-}
-
 // 0x80158D58
 // Sends one packed BP register word built from twelve fields (a3 is unused). The bit layout
 // depends on bit 1 of a9.

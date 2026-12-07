@@ -7,37 +7,17 @@
 extern "C" {
 s32   CameraMode_Update(u8* p, f32 dt);                                        // 0x800DECD8
 
-void  StatusFlags_Set(u32 button);                                           // 0x801F5724
-BOOL  StatusFlags_Test(s32 flags);                                            // 0x801F56FC
-s32   Movie_ReadPackets(void);                                       // 0x801F43B0 (result unused by callers here)
-void  OSUnlockMutex(u8* p);                                                // 0x8023A68C
-void  OSSleepTicks(s32 hi, u32 lo);                                       // 0x8023D3C8
 f32   fn_8033F1FC(f32 y, f32 x);                                         // 0x8033F1FC (MSL atan2)
 u8*   fn_801483BC(s32 idx);                                              // 0x801483BC
 
-void  ConnectionLock_Step(u8* self);                                             // 0x8020890C
-u32   OSGetBusClock(void);                                               // 0x800000F8 read
-
 extern u8  gScriptCtx[];
-
-extern u8  gConnectionLock[];
-extern u8  gNetLock[];
-extern u8  lbl_805FBB54[];
 
 extern f32 lbl_805FE978;
 extern f32 lbl_805FE97C;
 extern f32 lbl_805FE980;
 extern f32 lbl_805FE984;
 extern f32 lbl_805FE988;
-extern s32 lbl_805FB380;
-extern void* lbl_805FB964;
-extern s32 lbl_805FB970;
-extern s32 lbl_805FB974;
-extern s32 lbl_805FB978;
-extern s32 lbl_805FB994;
-extern f32 gFrameTime;
-extern f32 lbl_805FBB3C;
-extern s32 lbl_805FBB6C;
+
 extern f32 lbl_80600110;
 extern f32 lbl_80600114;
 extern f32 lbl_80600118;
@@ -46,8 +26,7 @@ extern f32 lbl_80600120;
 extern f32 lbl_80600124;
 extern f32 lbl_80600128;
 extern f32 lbl_8060012C;
-extern f32 lbl_80600480;
-extern f32 lbl_80600484;
+
 extern f32 lbl_805FFAB8;
 extern f32 lbl_805FFABC;
 extern f32 lbl_805FFAC4;
@@ -216,78 +195,6 @@ f32 fn_801F6610(u8* arg0, s32 arg1) {
         f31 = f31 + lbl_80600124;
     }
     return f31;
-}
-
-// 0x802086B8
-void WiiDriver_Update(u8* arg0) {
-    if (lbl_805FB380 == 0) {
-        return;
-    }
-    if (((s32 (*)(u8*))(*(void**)(*(u8**)arg0 + 0x5C)))(arg0) == 0) {
-        *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
-        if (*(u8*)(arg0 + 0xB0) == 0) {
-            OSUnlockMutex(gConnectionLock);
-        } else {
-            OSUnlockMutex(gNetLock);
-        }
-        OSSleepTicks(0, (OSGetBusClock() >> 2) / 4000);
-        ConnectionLock_Step(arg0);
-    } else {
-        lbl_805FBB6C = 0;
-        if (*(u8*)(arg0 + 0xB0) == 0) {
-            OSUnlockMutex(gConnectionLock);
-        } else {
-            OSUnlockMutex(gNetLock);
-        }
-    }
-    if (((s32 (*)(u8*))(*(void**)(*(u8**)arg0 + 0x34)))(arg0) == 0) {
-        return;
-    }
-    if (StatusFlags_Test(4) != 0) {
-        return;
-    }
-    if (lbl_805FBB54[0] != 0) {
-        return;
-    }
-
-    s32 movieOk = 0;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        ((s32 (*)(u8*))(*(void**)(*(u8**)lbl_805FB964 + 0x34)))((u8*)lbl_805FB964) != 0) {
-        movieOk = 1;
-    }
-    if (lbl_805FB994 != 0) {
-        if (movieOk == 0) {
-            lbl_805FB994 = 0;
-        }
-    }
-    if (lbl_805FB994 != 0) {
-        s32 movieOk2 = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            ((s32 (*)(u8*))(*(void**)(*(u8**)lbl_805FB964 + 0x34)))((u8*)lbl_805FB964) != 0) {
-            movieOk2 = 1;
-        }
-        s32 active = 0;
-        if (movieOk2 != 0 && lbl_805FB978 != 0) {
-            active = 1;
-        }
-        if (active != 0) {
-            if (lbl_805FBB3C > lbl_80600480) {
-                f32 t = lbl_805FBB3C - gFrameTime;
-                lbl_805FBB3C = t;
-                if (!(t > lbl_80600480)) {
-                    lbl_805FBB3C = lbl_80600480;
-                    StatusFlags_Set(0x84u);
-                }
-            } else {
-                lbl_805FBB3C = lbl_80600484;
-            }
-        } else {
-            lbl_805FBB3C = lbl_80600480;
-        }
-    } else {
-        lbl_805FBB3C = lbl_80600480;
-    }
-    Movie_ReadPackets(); /* r3/r4 = 0 are unused by the callee */
 }
 
 }  // extern "C"

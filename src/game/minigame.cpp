@@ -4870,3 +4870,190 @@ void BrainToss_ResetGame(u8* arg0) {
     BrainToss_Init(arg0);
 }
 }
+
+extern "C" {
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
+
+void  BrainToss_FindZoneObjects(u8* self, f32 a);                                   // 0x8007DDEC
+
+u8* ThrowRecognizer_Construct(u8* p, s32 a4);                             // 0x801F7800
+
+void  EffectItem_Detach(u8* item, u8* mgr);                         // 0x801C7E9C
+}
+
+extern "C" u8* BrainToss_FindNearestMeatChunk(u8*);
+
+// 0x800223E8
+extern "C" void CatchMinigame_UpdatePointer(void*) {}
+
+// Constant returns and empty callbacks.
+// 0x80022D08
+s32 ChallengeCheckDebugCheat(void) { return 0; }
+
+extern "C" {
+// 0x8007D4DC
+// Constructor for an experiment object (vtable lbl_8035AFD0): base setup, a controller-bound
+// sub-object at +0xC8, zeroed state fields (some are bytes) and two follow-up init calls.
+u8* BrainToss_Construct(u8* arg0) {
+    ExperimentBase_Construct(arg0, 3);
+    *(s32*)(arg0 + 0x8C) = 0;
+    *(void**)(arg0 + 0x4) = (void*)lbl_8035AFD0;
+    *(f32*)(arg0 + 0xA8) = 0.0f;
+    *(f32*)(arg0 + 0xB4) = 0.0f;
+    *(f32*)(arg0 + 0xB8) = 0.0f;
+    *(f32*)(arg0 + 0xBC) = 0.0f;
+    *(u8*)(arg0 + 0xC0) = 0;
+    ThrowRecognizer_Construct(arg0 + 0xC8, *(s32*)(gScriptCtx + 0x38));
+    *(s32*)(arg0 + 0x1F4) = 0;
+    *(s32*)(arg0 + 0x298) = 0;
+    *(s32*)(arg0 + 0x29C) = 0;
+    *(s32*)(arg0 + 0x2A0) = 0;
+    *(s32*)(arg0 + 0x2A8) = 0;
+    *(s32*)(arg0 + 0x2AC) = 0;
+    *(s32*)(arg0 + 0x31C) = 0;
+    *(u8*)(arg0 + 0x320) = 0;
+    *(f32*)(arg0 + 0x324) = 0.0f;
+    *(f32*)(arg0 + 0x328) = 0.0f;
+    *(u8*)(arg0 + 0x384) = 0;
+    *(f32*)(arg0 + 0x388) = -1.0f;
+    *(f32*)(arg0 + 0x38C) = 0.0f;
+    *(u8*)(arg0 + 0x394) = 0;
+    *(s32*)(arg0 + 0x398) = 0;
+    *(s32*)(arg0 + 0x39C) = 0;
+    *(s32*)(arg0 + 0x3A0) = 0;
+    *(s32*)(arg0 + 0x3A4) = 0;
+    *(s32*)(arg0 + 0x3A8) = 0;
+    *(s32*)(arg0 + 0x3AC) = 0;
+    *(f32*)(arg0 + 0x9C) = 0.0f;
+    *(f32*)(arg0 + 0xA0) = 0.0f;
+    *(f32*)(arg0 + 0xA4) = 0.0f;
+    *(f32*)(arg0 + 0x90) = 0.0f;
+    *(f32*)(arg0 + 0x94) = 0.0f;
+    *(f32*)(arg0 + 0x98) = 0.0f;
+    *(f32*)(arg0 + 0xB0) = 0.0f;
+    *(f32*)(arg0 + 0xAC) = 0.0f;
+    BrainToss_FindZoneObjects(arg0, 0.0f);
+    BrainToss_Init(arg0);
+    fn_80075264(arg0, 0x37B);
+    *(s32*)(arg0 + 0x8) = 0x298;
+    *(s32*)(arg0 + 0xC) = 0x299;
+    *(u32*)(arg0 + 0x30) = 0xDB15586Cu;  // "E_instr_IQ_injector_1"
+    *(u32*)(arg0 + 0x34) = 0x421C09D6u;
+    return arg0;
+}
+}
+
+// 0x800819FC
+u32 BrainTossRumbleOnMiss(void) { return 0; }
+
+// Brain minigame objects.
+// 0x8008246C
+s32 BrainChunkGetHitType(u32 a3) { return *(s32*)(a3 + 0x2B8); }
+
+// 0x80083458
+void BrainChunkUpdateSplat(u32 a3) {}
+
+// 0x8008363C
+u32 BrainChunkBounceWasLeft(u32 a3) { return *(u8*)(a3 + 0x2BC); }
+
+// 0x80083644
+u32 BrainChunkSplatOnWall(u32 a3) { return *(u8*)(a3 + 0x2BD); }
+
+// 0x8008364C
+u32 BrainChunkIsOfType(u32 a3, u32 a4) { return *(u32*)(a3 + 0x264) == a4; }
+
+// 0x800837C4
+u32 BrainTargetWaitTimedOut(u32 a3) {
+    f32 t = *(f32*)(a3 + 0x268);
+    f32 limit = *(f32*)(a3 + 0x26C);
+    if (!(t >= limit)) return 0;
+    *(f32*)(a3 + 0x268) = lbl_805FD848;
+    return 1;
+}
+
+// 0x800837F4
+void BrainTargetSetStateTime(u32 a3, f32 f1) { *(f32*)(a3 + 0x268) = f1; }
+
+// 0x8008380C
+void BrainTargetSetWaiting(u32 a3, u32 a4) { *(u8*)(a3 + 0x270) = a4 != 0; }
+
+// 0x80083820
+u32 BrainTargetGetReceivedChunk(u32 a3) { return *(u32*)(a3 + 0x280); }
+
+// 0x80083828
+void BrainTargetSetReceivedChunk(void* a3, void* a4) { *(void**)((u8*)a3 + 0x280) = a4; }
+
+// 0x80084638
+u32 BrainHeadGetTrackedChunk(u32 a3) {
+    u8* t = *(u8**)((u8*)(uintptr_t)a3 + 0x264);
+    if (t == 0) return 0;
+    return (u32)(uintptr_t)BrainToss_FindNearestMeatChunk(t);  // lint:ok the script ABI hands the pointer back as a u32 (32-bit)
+}
+
+// 0x80084D04
+void BrainHeadSetEating(u32 a3, u32 a4) { *(u8*)(a3 + 0x284) = a4 != 0; }
+
+// 0x80084D2C
+u32 BrainHeadFreebieIsNext(u32 a3) { return *(u8*)(a3 + 0x285); }
+
+// 0x80084D34
+u32 BrainHeadMovingSideways(u32 a3) { return *(u8*)(a3 + 0x28C); }
+
+// 0x80084E6C
+u32 BrainHeadIsEating(u32 a3) { return *(u8*)(a3 + 0x284); }
+
+// 0x80086170
+void BrainPowerUpSetActive(u32 a3, u32 a4) {
+    u32 on = a4 != 0;
+    if (on == *(u8*)(a3 + 0x270)) {
+        *(f32*)(a3 + 0x268) = lbl_805FD8C8;
+        return;
+    }
+    *(f32*)(a3 + 0x268) = *(f32*)(a3 + 0x26C);
+}
+
+// 0x80086758
+s32 BrainPowerUpGetNextPowerUpType(u32 a3) { return *(s32*)(a3 + 0x284); }
+
+// 0x80086834
+void BrainHandSetHeldChunk(void* a3, void* a4) {
+    *(void**)((u8*)a3 + 0x264) = a4;
+    *(s32*)((u8*)a3 + 0x268) = -1;
+}
+
+extern "C" {
+// 0x801C79E4
+// Releases the items of slot `slot` from the owner's list, clears the slot at +0x28+slot*4 and, if it
+// was the current slot (+0x24), picks the nearest used slot (searching down first, then up), else slot 0.
+void Challenge_ReleaseSlot(u8* p, s32 slot) {
+    u8* list = *(u8**)(p + 0x18);
+    if (list != NULL) {
+        u8* link = *(u8**)(list + 0x14);
+        u8* node = link ? link + 8 : NULL;
+        while (node != NULL) {
+            u8* l = *(u8**)(node - 4);
+            u8* next = l ? l + 8 : NULL;
+            if (slot == *(s32*)(node + 0x7c)) EffectItem_Detach(node, p);
+            node = next;
+        }
+    }
+    *(s32*)(p + 0x28 + slot * 4) = -1;
+    s32 cur = *(s32*)(p + 0x24);
+    if (cur == slot) {
+        for (s32 i = cur - 1; i >= 0; i--) {
+            if (*(s32*)(p + 0x28 + i * 4) != -1) {
+                *(s32*)(p + 0x24) = i;
+                return;
+            }
+        }
+        for (s32 i = cur + 1; i < 2; i++) {
+            if (*(s32*)(p + 0x28 + i * 4) != -1) {
+                *(s32*)(p + 0x24) = i;
+                return;
+            }
+        }
+        *(s32*)(p + 0x24) = 0;
+        *(s32*)(p + 0x28) = 1;
+    }
+}
+}

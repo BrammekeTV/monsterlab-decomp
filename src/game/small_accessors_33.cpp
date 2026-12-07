@@ -15,7 +15,7 @@ extern u8*  gEventTargetList;
 extern u8   lbl_805FB1A0;
 extern u8   lbl_805FB1A1;
 extern u8   lbl_805FB1A4[];
-extern u8   lbl_805FBB54[];
+
 extern f32  lbl_805FE4B8;
 extern "C" u8   sDisplayFps[];
 extern "C" u8   sGpuFps[];
@@ -109,14 +109,6 @@ extern "C" u8* fn_800DD3BC(s32 a3, s32 a4) {
 
 // 0x800DD3C8
 extern "C" u32 fn_800DD3C8(void) { return lbl_805FB1A4[1]; }
-
-// 0x80208A38
-extern "C" void WiiDriver_ResetErrorState(u8* a3) {
-    *(s32*)(a3 + 0xB8) = 0;
-    *(s32*)(a3 + 0xBC) = -1;
-    *(s32*)(a3 + 0xC0) = 0;
-    lbl_805FBB54[0] = 0;
-}
 
 // 0x800CAAC4
 extern "C" void fn_800CAAC4(u8* a3) {

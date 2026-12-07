@@ -15,7 +15,6 @@ s32   RoundGetAttacker(void* round);                            // 0x80214F48
 
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
-int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
 
 void  UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
 
@@ -61,27 +60,7 @@ extern "C" {
 
 }  // extern "C"
 
-// True when the three floats equal the normalized axis vector.
-static bool DirIs(const f32* d, f32 x, f32 y, f32 z) {
-    Vec3 n = Vec3Normalized(Vec3{ x, y, z });
-    return d[0] == n.x && d[1] == n.y && d[2] == n.z;
-}
-
 extern "C" {
-
-// 0x800D2D38
-// Name of the axis direction a vector points along ("Down", "Up", "Left", "Right", "Forward",
-// "Back"); anything else is formatted into the buffer at +0x200 as "x y z" and returned.
-const char* GestureTest_DirectionName(u8* p, f32* v) {
-    if (DirIs(v, 0.0f, -1.0f, 0.0f)) return "Down";
-    if (DirIs(v, 0.0f, 1.0f, 0.0f)) return "Up";
-    if (DirIs(v, 1.0f, 0.0f, 0.0f)) return "Left";
-    if (DirIs(v, -1.0f, 0.0f, 0.0f)) return "Right";
-    if (DirIs(v, 0.0f, 0.0f, 1.0f)) return "Forward";
-    if (DirIs(v, 0.0f, 0.0f, -1.0f)) return "Back";
-    SysSprintf((char*)(p + 0x200), "%0.02f %0.02f %0.02f", v[0], v[1], v[2]);
-    return (const char*)(p + 0x200);
-}
 
 // 0x80048CB4
 // Fills the combat HUD action label of one side: the name of the selected action's item when one of

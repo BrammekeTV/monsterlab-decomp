@@ -10,11 +10,7 @@
 #include "engine/view.h"
 #include "game/character.h"
 
-typedef void (*VFn)(void*);
-
 extern "C" {
-// script_callbacks.h is not included: its SetPropState / PlayCharacterAnimation take u32 for pointers.
-void  BufferFree(void* p);                                       // 0x801D4980
 
 void* EventPost(s32 id, void* sender);                           // 0x801F3918
 
@@ -28,25 +24,22 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 void  Prop_SetState(u8* prop, u32 state, f32 t);                   // 0x800699E4
 void  Prop_Kill(u8* prop);                                     // 0x80069EEC
 void  PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);             // 0x801225F4
-void  fn_8012F33C(u8* p);                                        // 0x8012F33C
+
 void  Basis_Orthonormalize(f32* m);                                       // 0x80144C60
 void  fn_80154294(void);                                         // 0x80154294
 void  fn_80154318(void);                                         // 0x80154318
 void  fn_8016E304(void* cam);                                    // 0x8016E304
 void  fn_8016FB20(void* cam);                                    // 0x8016FB20
 void  CameraStack_Pop(void* cam);                                    // 0x80170044
-void  AnimActor_Destroy(void* p);                                      // 0x8018A78C
+
 void  AnimActor_Update(u8* obj, f32 t);                               // 0x8018A948
 void  AnimPlayerRestart(void* p);                                      // 0x8018C3D0
 
 s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                     // 0x801AC51C
-void  fn_801ACB98(void* p);                                      // 0x801ACB98
-void  EntityGroups_Free(void* p);                                      // 0x801B1668
-void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
+
 void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                    // 0x801D6A4C
-void  fn_801E839C(u8* p);                                        // 0x801E839C
 
 void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
 void  fn_801EF070(u8* pool, void* p);                            // 0x801EF070
@@ -122,27 +115,6 @@ void PropPlayAnim(u8* prop, s32 anim, s32 a2, s32 a3) {
         AnimPlayerRestart(*(void**)(prop + 0xA0));
     }
     AnimActor_Update(*(u8**)(prop + 0xA0), 0.0f);   // lbl_805FD4E8
-}
-
-// 0x801452A8
-// Y axis (second column) of the rotation quaternion. (The original also builds the full matrix
-// in dead stack slots.)
-Vec3 QuatGetAxisY(const Quat* q) {
-    f32 x = q->x, y = q->y, z = q->z, w = q->w;
-    f32 x2 = 2.0f * x;
-    f32 y2 = 2.0f * y;
-    f32 z2 = 2.0f * z;
-    f32 xx = x2 * x;
-    f32 zz = z2 * z;
-    f32 xw = x2 * w;
-    f32 zy = z2 * y;
-    f32 yx = y2 * x;
-    f32 zw = z2 * w;
-    Vec3 r;
-    r.z = zy + xw;
-    r.y = 1.0f - (xx + zz);
-    r.x = yx - zw;
-    return r;
 }
 
 // 0x801D6814
@@ -305,58 +277,6 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
     }
     Prop_Kill(prop);
     return (ScriptValue)old;
-}
-
-// 0x801B4520
-// Tears down an object's owned resources: base cleanup of the sub-record at +0xFC, then free the
-// buffers at +0x8C, +0x90 (virtual slot 0x10 first), +0xA4, release the item at +0xA8 and the
-// handle at +0xAC (-1 when none), destroy and free every node of the list at +0xB0 (node +4 is
-// the object, virtual slot 0x40, node +8 the next), run fn_8012F33C, free +0xA0 and clear +4.
-void Entity_Teardown(u8* arg0) {
-    fn_801E839C(arg0 + 0xFC);
-    if (*(void**)(arg0 + 0x8C) != NULL) {
-        EntityGroups_Free(*(void**)(arg0 + 0x8C));
-        BufferFree(*(void**)(arg0 + 0x8C));
-        *(void**)(arg0 + 0x8C) = NULL;
-    }
-    void* obj = *(void**)(arg0 + 0x90);
-    if (obj != NULL) {
-        (*(VFn*)(*(u8**)obj + 0x10))(obj);
-        BufferFree(*(void**)(arg0 + 0x90));
-        *(void**)(arg0 + 0x90) = NULL;
-    }
-    if (*(void**)(arg0 + 0xA4) != NULL) {
-        fn_801ACB98(*(void**)(arg0 + 0xA4));
-        BufferFree(*(void**)(arg0 + 0xA4));
-        *(void**)(arg0 + 0xA4) = NULL;
-    }
-    u8* item = *(u8**)(arg0 + 0xA8);
-    if (item != NULL) {
-        fn_801C83AC(gParticleEffectMgr, item);
-        *(void**)(arg0 + 0xA8) = NULL;
-    }
-    s32 handle = *(s32*)(arg0 + 0xAC);
-    if (handle != -1) {
-        SoundVoiceHandle_Release(handle);
-        *(s32*)(arg0 + 0xAC) = -1;
-    }
-    u8* node = *(u8**)(arg0 + 0xB0);
-    while (node != NULL) {
-        u8* cur = node;
-        node = *(u8**)(cur + 0x8);
-        void* o = *(void**)(cur + 0x4);
-        (*(VFn*)(*(u8**)o + 0x40))(o);
-        BufferFree(o);
-        BufferFree(cur);
-    }
-    *(void**)(arg0 + 0xB0) = NULL;
-    fn_8012F33C(arg0);
-    if (*(void**)(arg0 + 0xA0) != NULL) {
-        AnimActor_Destroy(*(void**)(arg0 + 0xA0));
-        BufferFree(*(void**)(arg0 + 0xA0));
-        *(void**)(arg0 + 0xA0) = NULL;
-    }
-    if (*(s32*)(arg0 + 0x4) != 0) *(s32*)(arg0 + 0x4) = 0;
 }
 
 // 0x801B7198

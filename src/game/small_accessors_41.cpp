@@ -106,15 +106,6 @@ extern "C" u32 EntityIsFrozen(u8* a3) { return (*(u32*)(*(u8**)(a3 + 4) + 0x2C) 
 // 0x8019F3AC
 extern "C" u8* UITextGetString(u8* a3) { return *(u8**)(a3 + 0x170); }
 
-// 0x801AC164
-extern "C" u8* AnimSetGetClip(u8* a3, s32 a4) {
-    if (a4 < 0) return 0;
-    return *(u8**)(a3 + 0xC) + a4 * 0x44;
-}
-
-// 0x801D8ACC
-extern "C" void CameraSetFov(u8* a3, f32 f1) { *(f32*)(a3 + 0xAC) = f1; }
-
 // 0x80169838
 extern "C" u8* ParticleSystemFirst(u8* a3) {
     u8* n = *(u8**)(a3 + 0x10);

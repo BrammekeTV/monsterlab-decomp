@@ -759,3 +759,224 @@ void SpawnLightningFromChildToNode(void* a0, u32 a1, u32 a2, f32 a3, u32 a4, u32
     TaskList_AddTail(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + *(u16*)(*(u8**)(e + 4) + 0x32) * 0xC, e, d);
 }
 }
+
+typedef void (*WidgetVFn)(void* self, s32 arg);
+
+extern "C" {
+s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
+
+void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
+
+void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
+
+int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EF8
+
+void  UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
+
+void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
+}
+
+extern "C++" void* gScreenSets;         // 0x805FB654
+
+extern "C" {
+BOOL   PartAllowedAtRank(void* coll, s32 defIndex, s32 tier);         // 0x802191CC
+
+void   Prop_ClearHighlight(u8* obj);                                          // 0x8006C6AC
+
+void   fn_8006CB54(u8* out, u8* obj);                                 // 0x8006CB54 (writes a vec3)
+
+extern void*   gLab;                   // 0x805FBBC8
+}
+
+// Lightning Tower.
+// 0x8001BF78
+s32 LT_GetShowingPartsInformation(void) {
+    if (lbl_805FAF78 == 0) return 0;
+    if (lbl_805FAF78[0xC19] == 0) return 0;
+    return 1;
+}
+
+// 0x8001BFA0
+void LT_TogglePartsMonsterInformation(void) {
+    u8* t = lbl_805FAF78;
+    if (t == 0) return;
+    t[0xC19] = t[0xC19] == 0;
+}
+
+// Lightning Tower and Troublescope.
+// 0x8001C100
+void LT_ForceSelectPart(u32 a3) {  // lint:ok LT_SelectPartIndex is the target in the asm
+    LT_SelectPartIndex((s32)a3);
+}
+
+// 0x8001C3B0
+u32 LT_GetMarkedBodyPart(void) {
+    if (lbl_805FAF78 == 0) return (u32)-1;
+    return *(s32*)(lbl_805FAF78 + 0xA84);
+}
+
+// 0x8001C4D0
+s32 LT_IsHoveringOverEnhancementDefect(void) {
+    if (lbl_805FAF78 == 0) return 0;
+    return *(s32*)(lbl_805FAF78 + 0xA7C);
+}
+
+// 0x8001C4EC
+void LT_SetHoveringOverEnhancementDefect(s32 a3) {
+    if (lbl_805FAF78 == 0) return;
+    *(s32*)(lbl_805FAF78 + 0xA7C) = a3;
+}
+
+// 0x8001D4E8
+void LT_UpdateHighlight(void) {
+    if (lbl_805FAF78 == 0) return;
+    LT_RefreshSlotHighlights(lbl_805FAF78);
+}
+
+extern "C" {
+// 0x8001D4FC
+// Refreshes the highlight state of the five part slots of the selection screen: a slot whose
+// current part is not allowed at the monster's rank is shown as state 7 (6 when not selected),
+// the selected slot gets state 5, others none. Then moves each slot's marker to its object.
+void LT_RefreshSlotHighlights(u8* mgr) {
+    u8* p;
+    s32 i;
+    s32 want;
+    s32 other;
+    s32 pid;
+    s32 cnt;
+    s32 pos;
+    u8* rec;
+    u8* obj28;
+    u8* obj27;
+    u8* attach;
+    f32 v[4];
+
+    if (*(s32*)mgr != 0) {
+        p = mgr;
+        for (i = 0; i < 5; i++) {
+            want = 5;
+            other = -1;
+            cnt = *(s32*)(p + 0x1A0);
+            obj27 = *(u8**)(p + 0x1A8);
+            obj28 = *(u8**)(*(u8**)mgr + i * 4 + 0xC50);
+            if (cnt > 0 && (pos = *(s32*)(p + 0x198)) < cnt) {
+                pid = *(s32*)(p + pos * 4 + 8);
+            } else {
+                pid = -1;
+            }
+            if (pid >= 0 && pid < *(s32*)(gSaveSystem + 0x10EC)) {
+                rec = *(u8**)(gSaveSystem + pid * 4 + 0xA58);
+                if (rec != NULL && PartAllowedAtRank(gLab, *(s32*)rec, *(u8*)(rec + 0x11) - 1) == 0) {
+                    want = 7;
+                    other = 6;
+                }
+            }
+            if (*(s32*)(mgr + 0xA80) == i) {
+                if (obj28 != NULL && want != fn_8006C664(obj28)) {
+                    Prop_SetHighlight(obj28, want);
+                }
+                if (obj27 != NULL && want != fn_8006C664(obj27)) {
+                    Prop_SetHighlight(obj27, want);
+                }
+            } else {
+                if (obj28 != NULL && other != fn_8006C664(obj28)) {
+                    if (other != -1) {
+                        Prop_SetHighlight(obj28, other);
+                    } else {
+                        Prop_ClearHighlight(obj28);
+                    }
+                }
+                if (obj27 != NULL && other != fn_8006C664(obj27) && fn_8006C664(obj27) != 8) {
+                    if (other != -1) {
+                        Prop_SetHighlight(obj27, other);
+                    } else {
+                        Prop_ClearHighlight(obj27);
+                    }
+                }
+            }
+            if (obj27 != NULL) {
+                fn_8006CB54((u8*)v, obj27);
+                v[3] = 1.0f;
+                attach = *(u8**)(obj27 + 0x90);
+                *(f32*)(attach + 0x38) = v[0];
+                *(f32*)(attach + 0x3C) = v[1];
+                *(f32*)(attach + 0x40) = v[2];
+                *(f32*)(attach + 0x44) = v[3];
+            }
+            p += 0x1A4;
+        }
+        UpdateAllZoneEntities();
+    }
+}
+}
+
+// 0x8001E3D0
+void LightningTowerSetSelectingMonster(s32 a3) {
+    if (lbl_805FAF78 == 0) return;
+    *(s32*)(lbl_805FAF78 + 0xAE0) = a3;
+}
+
+// 0x8001E3E4
+s32 LightningTowerGetSelectingMonster(void) {
+    if (lbl_805FAF78 == 0) return 0;
+    return *(s32*)(lbl_805FAF78 + 0xAE0);
+}
+
+// 0x8001E400
+void LightningTowerSetSelectingPart(s32 a3) {
+    if (lbl_805FAF78 == 0) return;
+    *(s32*)(lbl_805FAF78 + 0xADC) = a3;
+}
+
+// 0x8001E430
+s32 LightningTowerGetOnOperatingTable(void) {
+    if (lbl_805FAF78 == 0) return 0;
+    return *(s32*)(lbl_805FAF78 + 0xAE4);
+}
+
+extern "C" {
+// 0x8001E508
+// Lightning manager: selects part index arg0 in the part picker. Deselects the old entry's widget,
+// selects the new one, writes the "n/m" counter text and plays the select sound. Returns 1 if the
+// selection changed.
+s32 LT_SelectPartIndex(s32 arg0) {
+    u8* mgr = lbl_805FAF78;
+    if (mgr == NULL || *(s32*)(mgr + 0xA80) == arg0) return 0;
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return 0;
+    void* root = ScreenSetFindWidget(set, 0xAD57FC00u);
+    if (root == NULL) return 0;
+
+    s32 prev = *(s32*)(mgr + 0xA80);
+    if (prev != -1) {
+        u8* w = (u8*)UIWidgetFindChild(root, *(u32*)(mgr + prev * 4 + 0xC1C));
+        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
+    }
+    *(s32*)(lbl_805FAF78 + 0xA80) = arg0;
+    mgr = lbl_805FAF78;
+    s32 cur = *(s32*)(mgr + 0xA80);
+    if (cur != -1) {
+        u8* w = (u8*)UIWidgetFindChild(root, *(u32*)(mgr + cur * 4 + 0xC1C));
+        if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 2);
+
+        void* text = UIWidgetFindChild(root, *(u32*)(mgr + cur * 4 + 0xC30));
+        if (text != NULL) {
+            char buf[16] = { 0 };
+            u8* entry = mgr + *(s32*)(mgr + 0xA80) * 0x1A4;
+            s32 sel = *(s32*)(entry + 0x198);
+            s32 last = *(s32*)(entry + 0x1A0) - 1;
+            SysSprintf(buf, "%d/%d", (sel + 1) % (last + 1), last, sel + 1);
+            UISetText(text, buf, 1);
+        }
+        if (gVoiceSfxHandle == NULL) {
+            void* v = MemAllocCounted(1);
+            if (v != NULL) v = AudioListeners_Reset(v);
+            gVoiceSfxHandle = v;
+        }
+        PlaySound(0x175183F7u, 0, 0, 0, 0, 0);
+    }
+    LT_RefreshSlotHighlights(lbl_805FAF78);
+    return 1;
+}
+}

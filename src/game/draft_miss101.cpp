@@ -16,60 +16,15 @@ void     PassStateRecord_InitDefaults(void* p, s32 idx);                        
 u8*      fn_801842B0(u8* p);                                      // 0x801842B0
 void     fn_80184414(u8* owner, u8* node);                        // 0x80184414
 s32 fn_80198C78(u8* set);                                  // 0x80198C78
-s32      fn_8033B1C0(const char* name, u8* entry);                // 0x8033B1C0
 
 }
 
 extern u8*        gSgMem;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
-extern s32        gGXShadowWord;      // 0x805FB514 (GX shadow word)
-extern u8         gGXShadowFlags;      // 0x805FB50C (GX shadow flags byte)
-extern u8         lbl_805FB50E;      // 0x805FB50E (GX shadow byte)
-extern u8         lbl_805F9211;      // 0x805F9211 (GX value byte)
-extern u8         gGXCopyFilter;      // 0x805F9212 (GX filter value)
+
 extern u8         lbl_80412B00[];    // 0x80412B00 (4 record pointers)
 extern u8         gPassStateRecords[];    // 0x80412B10 (4 record pointers)
 
 extern "C" {
-
-// 0x8015A144
-// Copy the primary block (+0x14 bytes to +0x18) and the strided block (+0xD count x +0xE stride to +0x1C)
-// from *arg1, advance *arg1 with 4-byte alignment, then flush both destinations.
-void TextureRecord_ReadBlocks(u8* arg0, u8** arg1) {
-    u32 size;
-    u32 len;
-    u8 count;
-    u8* next;
-
-    size = *(u32*)(arg0 + 0x14);
-    memcpy(*(void**)(arg0 + 0x18), *arg1, size);
-    next = *arg1 + size;
-    *arg1 = next;
-    count = *(u8*)(arg0 + 0xD);
-    if (count != 0) {
-        len = (u32)*(u8*)(arg0 + 0xE) * count;
-        memcpy(*(void**)(arg0 + 0x1C), next, len);
-        *arg1 = *arg1 + len;
-    }
-    *arg1 = (u8*)(((uintptr_t)*arg1 + 3) & ~(uintptr_t)3);
-    DCFlushRange(*(void**)(arg0 + 0x18), *(u32*)(arg0 + 0x14));
-    if (count != 0) {
-        DCFlushRange(*(void**)(arg0 + 0x1C), (u32)*(u8*)(arg0 + 0xE) * count);
-    }
-}
-
-// 0x80169770
-// Walk the list headed at arg0+4 (link at node+0, entry at node-0x28, name at entry+0x35) and return the entry matching name, or NULL.
-u8* TextureList_FindByName(u8* arg0, const char* name) {
-    u8* node = *(u8**)(arg0 + 0x4);
-    while (node != NULL) {
-        u8* entry = node - 0x28;
-        if (fn_8033B1C0(name, entry + 0x35) == 0) {
-            return entry;
-        }
-        node = *(u8**)node;
-    }
-    return NULL;
-}
 
 // 0x801697E0
 // If arg1 is owned by arg0 (owner = arg1+0x18 - 0x10), release its sub-object at +0x10 and clear it via fn_80174C2C.
@@ -203,31 +158,6 @@ void PassStateRecords_Create(void) {
         *(void**)(gPassStateRecords + i * 4) = rec;
         PassStateRecord_InitDefaults(rec, i);
     }
-}
-
-// 0x80189410
-// GX write-gather setup: fixed command sequence, then one-time register init guarded by flags bit 4, then filter register.
-void UIOverlay_BeginGX(void) {
-    u32 val;
-
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE000090u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x80000090u;
-    if ((gGXShadowFlags & 4) == 0) {
-        gGXShadowFlags |= 4;
-        val = (u32)gGXShadowWord & 0xFFFFFFBFu;
-        gGXShadowWord = (s32)val;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = val | 0x43000000u;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16);
-    }
-    gGXShadowFlags |= 8;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE00C000u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
 }
 
 // 0x8018D648

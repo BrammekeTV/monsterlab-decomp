@@ -94,10 +94,6 @@ void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle);               // 0
 void Rend_NextDisplayList(void);                                               // 0x8014DE68
 void fn_80154398(void);                                               // 0x80154398
 s32 DisplayList_BytesWritten(void* dl);                                            // 0x8015BA30
-s32 fn_8016A324(u8* p);                                              // 0x8016A324
-s32 fn_80173568(u8* p);                                              // 0x80173568
-s32 fn_80175088(u8* p);                                              // 0x80175088
-u32 fn_8018409C(u8* p);                                               // 0x8018409C
 
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
@@ -153,34 +149,8 @@ extern f32 lbl_805FEB58;                     // 0x805FEB58
 extern f32 lbl_805FEB5C;                     // 0x805FEB5C
 extern const char lbl_8035ABC0[];            // 0x8035ABC0 (format)
 
-extern const char lbl_80376850[];            // 0x80376850 (format strings)
-
 extern const char gEmptyString[];            // 0x805F8200 (empty string)
 extern const char lbl_805F9068[];            // 0x805F9068
-extern const char lbl_805F9260[];            // 0x805F9260
-extern const char lbl_805F9264[];            // 0x805F9264
-extern const char lbl_805F926C[];            // 0x805F926C
-extern const char lbl_805F9274[];            // 0x805F9274
-extern const char lbl_805F927C[];            // 0x805F927C
-extern const char lbl_805F9284[];            // 0x805F9284
-extern const char lbl_805F9290[];            // 0x805F9290
-extern const char lbl_805F9298[];            // 0x805F9298
-extern const char lbl_805F92A0[];            // 0x805F92A0
-extern const char lbl_805F92A8[];            // 0x805F92A8
-extern const char lbl_805F92B0[];            // 0x805F92B0
-extern const char lbl_805F92B8[];            // 0x805F92B8
-extern const char lbl_805F92C0[];            // 0x805F92C0
-extern const char lbl_805F92C8[];            // 0x805F92C8
-extern const char lbl_805F92D0[];            // 0x805F92D0
-extern const char lbl_805F92D8[];            // 0x805F92D8
-extern const char lbl_805F92E0[];            // 0x805F92E0
-extern const char lbl_805F92E8[];            // 0x805F92E8
-extern const char lbl_805F92F0[];            // 0x805F92F0
-extern const char lbl_805F92F4[];            // 0x805F92F4
-extern const char lbl_805F9300[];            // 0x805F9300
-extern const char lbl_805F9308[];            // 0x805F9308
-extern const char lbl_805F9310[];            // 0x805F9310
-extern const char lbl_805F9318[];            // 0x805F9318
 
 // Write-gather pipe helpers: BP register write (0x61 + word) and XF register write.
 static void GxBpWrite(u32 value) {
@@ -806,95 +776,4 @@ void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, 
     if (outH) *outH = h;
 }
 
-// 0x80169C6C
-// Debug dump of the lists of a resource manager: for each entry of its four lists it runs the
-// per-entry pass (fn_8018409C / fn_8016A324 / fn_80175088 / fn_80173568) and, when arg1 is 0,
-// formats a description line into a local buffer.
-void TextureDescribe(u8* arg0, s32 arg1) {
-    char buf208[0x100];
-    char buf108[0x100];
-    char buf8[0x100];
-    for (u8* n = *(u8**)(arg0 + 0x4); n != NULL; n = *(u8**)n) {
-        u8* item = n - 0x28;
-        const char* s1 = lbl_805F9260;
-        switch (*(u8*)(n - 0x1A)) {
-        case 0x10: s1 = lbl_805F9264; break;
-        case 0x20: s1 = lbl_805F926C; break;
-        case 0x08: s1 = lbl_805F9274; break;
-        case 0x04: s1 = lbl_805F927C; break;
-        default: break;
-        }
-        const char* s2 = lbl_805F9260;
-        switch (*(u8*)(item + 0xD)) {
-        case 0: case 19: s2 = lbl_805F9284; break;
-        case 1: case 20: s2 = lbl_805F9290; break;
-        case 2: case 21: s2 = lbl_805F9298; break;
-        case 4: case 11: s2 = lbl_80376850 + 0x0; break;
-        case 5: s2 = lbl_80376850 + 0xC; break;
-        case 8: s2 = lbl_805F92A0; break;
-        case 9: s2 = lbl_805F92A8; break;
-        case 10: s2 = lbl_805F92B0; break;
-        case 12: s2 = lbl_80376850 + 0x18; break;
-        case 13: s2 = lbl_80376850 + 0x28; break;
-        case 14: case 15: case 17: s2 = lbl_80376850 + 0x38; break;
-        case 16: case 18: s2 = lbl_80376850 + 0x48; break;
-        case 23: s2 = lbl_805F92B8; break;
-        default: break;
-        }
-        const char* s3 = lbl_805F9260;
-        if ((s32)*(u8*)(item + 0x11) * 8 > 0) {
-            switch (*(u8*)(item + 0x10)) {
-            case 0: case 5: s3 = lbl_805F92C0; break;
-            case 1: s3 = lbl_805F92C8; break;
-            case 2: s3 = lbl_805F92D0; break;
-            case 3: s3 = lbl_805F92D8; break;
-            case 4: s3 = lbl_80376850 + 0x58; break;
-            case 6: s3 = lbl_805F92E0; break;
-            case 7: case 8: s3 = lbl_805F92E8; break;
-            default: break;
-            }
-        }
-        fn_8018409C(item);
-        if (arg1 == 0) {
-            SysSprintf(buf208, lbl_80376850 + 0x68, (s32)*(u16*)(item + 0x4), (s32)*(u16*)(item + 0x6),
-                       (s32)*(u8*)(item + 0x13), s1, s2, s3);
-        }
-    }
-    for (u8* n = *(u8**)(arg0 + 0x1C); n != NULL; n = *(u8**)n) {
-        u8* item = n - 0x4;
-        const char* s = lbl_805F9260;
-        s32 kind = *(s32*)(n + 0x10);
-        if (kind == 1) {
-            s = lbl_805F92F4;
-        } else if (kind >= 0) {
-            s = lbl_805F92F0;
-        }
-        s32 count = *(s32*)(item + 0x18);
-        s32 total = 0;
-        for (s32 i = 0; i < count; i++) {
-            total += *(s32*)(item + *(s32*)(item + 0x24) + i * 8 + 4);
-        }
-        fn_8016A324(item);
-        if (arg1 == 0) {
-            SysSprintf(buf108, lbl_80376850 + 0x78, s, count, total);
-        }
-    }
-    for (u8* n = *(u8**)(arg0 + 0x10); n != NULL; n = *(u8**)n) {
-        fn_80175088(n - 0x10);
-    }
-    for (u8* n = *(u8**)(arg0 + 0x28); n != NULL; n = *(u8**)n) {
-        u8* item = n - 0x4;
-        fn_80173568(item);
-        if (arg1 == 0) {
-            const char* s = lbl_805F9300;
-            switch (*(s32*)(item + 0x60)) {
-            case 1: s = lbl_805F9308; break;
-            case 2: s = lbl_805F9310; break;
-            case 3: s = lbl_805F9318; break;
-            default: break;
-            }
-            SysSprintf(buf8, lbl_80376850 + 0x90, s, *(s32*)(item + 0x1C), *(s32*)(item + 0x18));
-        }
-    }
-}
 }

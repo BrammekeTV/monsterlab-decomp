@@ -21,9 +21,7 @@ void*   MemAllocCounted(s32 n);
 void*   PartTextGetString(u8* out, s32 idx, u8* end);
 u8* LabBookSetA_Init(u8* arg0);
 u8* LabBookSetB_Init(u8* arg0);
-void    fn_801DFEA8(u8* p, s32 a, s32 b);                // 0x801DFEA8 (script FSM set bit)
-void    fn_801DFF74(u8* p, u32 idx, f32 v);              // 0x801DFF74 (asm: idx < 0x20, stores f1)
-void    fn_801DFFCC(u8* p, s32 a, s32 b);                // 0x801DFFCC (script FSM add int)
+
 void    CharacterExplode(u8* obj);
 void*   Prop_TriggerExplode(u8* obj);
 void    fn_80074D60(s32 a);
@@ -36,7 +34,7 @@ extern u8         lbl_805FB24C;
 
 extern u8*        gSaveSystem;
 extern u8         gScriptCtx[];
-extern u8         gDefaultFsmTable[];
+
 extern const char gEmptyString[];
 }
 
@@ -177,30 +175,6 @@ void Explode(void* a0) {
     if (flags & 0x20) {
         CharacterExplode((u8*)a0);
     }
-}
-
-// 0x80106E38
-// Script FSM set-bit: target is ctx->+0x58 when set, else the global FSM block gDefaultFsmTable.
-void FSM_SetBit(ScriptCtx* a0, u32 a1, s32 a2) {
-    u8* t = (a0 != NULL) ? *(u8**)((u8*)a0 + 0x58) : NULL;
-    if (t == NULL) t = gDefaultFsmTable;
-    fn_801DFEA8(t, (s32)a1, a2);
-}
-
-// 0x80106EC8
-// Script FSM set-float: same target selection as FSM_SetBit.
-void FSM_SetFloat(ScriptCtx* a0, u32 a1, f32 a2) {
-    u8* t = (a0 != NULL) ? *(u8**)((u8*)a0 + 0x58) : NULL;
-    if (t == NULL) t = gDefaultFsmTable;
-    fn_801DFF74(t, a1, a2);
-}
-
-// 0x80106F10
-// Script FSM add-int: same target selection as FSM_SetBit.
-void FSM_AddToInt(ScriptCtx* a0, u32 a1, s32 a2) {
-    u8* t = (a0 != NULL) ? *(u8**)((u8*)a0 + 0x58) : NULL;
-    if (t == NULL) t = gDefaultFsmTable;
-    fn_801DFFCC(t, (s32)a1, a2);
 }
 
 }  // extern "C"

@@ -34,10 +34,10 @@ s32 AnimSetFindClip(void* set, s32 anim);
 
 u32 StringHash(const char* s);
 int SysSprintf(char* buf, const char* fmt, ...);
-void* UIWidgetFindChild(void* widget, u32 hash);
+
 void* ScreenSetFindElement(void* set, u32 hash);
 void* ScreenSetsCurrent(void* sets);
-void* ExperimentHud_FindWidget(void);
+
 void ExperimentBase_Reset(u8* p);
 void Challenge_ResetHintTimer(u8* p);
 
@@ -51,7 +51,6 @@ void* MemAllocCounted(s32 n);
 void* AudioListeners_Reset(void* v);
 void RobotEvolution_ResetHud(u8* p);
 
-void GrowJuiceWeaponBase_StartReload(u8* p);
 s32 TrackPiece_PlaceAfter(s32 a, s32 b);
 
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
@@ -178,71 +177,6 @@ void RobotEvolution_Reset(u8* p) {
             EventSend(gEventMgr, obj, NULL, 0xCA90298Eu, 0, 0, 1, 0);
         }
     }
-}
-
-// 0x800A8ED4
-// Refreshes the two header widgets, then for each flagged zone object whose type code matches
-// one of the known values sends the event (bit 0 of its flags is toggled around the send).
-void GrowJuice_OnGameplayEnter(u8* p) {
-    void* r18 = ExperimentHud_FindWidget();
-    if (r18 != NULL) {
-        *(void**)(p + 0x6A8) = UIWidgetFindChild(r18, 0x13902A64u);
-        *(void**)(p + 0x6A4) = UIWidgetFindChild(r18, 0x7D3AC4FAu);
-    }
-
-    u8* zone0 = ZoneRecord();
-    s32 total = *(s32*)(zone0 + 0x94) + *(s32*)(zone0 + 0x98);
-    s32 off = 0;
-    s32 off4 = 0;
-    for (s32 i = 0; i < total; i++, off += 0x40, off4 += 4) {
-        u8* z = ZoneRecord();
-        u8* e;
-        u8* obj;
-        if (i < *(s32*)(z + 0x94)) {
-            obj = *(u8**)(*(u8**)(z + 0x120) + off4);
-            e = *(u8**)(z + 0x8C) + off;
-        } else {
-            s32 j = i - *(s32*)(z + 0x94);
-            obj = *(u8**)(*(u8**)(z + 0x12C) + j * 4);
-            e = *(u8**)(z + 0x90) + j * 0x40;
-        }
-        if ((*(u32*)(e + 0x1C) & 0x40) == 0) continue;
-        if (obj == NULL) continue;
-
-        // Type codes are compared as signed s32, as the asm does with cmpw.
-        const s32 kA = 0x0BE4259C;
-        const s32 kB = (s32)0xBAC5C3F2u;
-        const s32 kC = (s32)0x861FD133u;
-        const s32 kD = (s32)0xDCF3BBECu;
-        const s32 kE = 0x7EABE956;
-        const s32 kF = 0x6D3BDFAA;
-        u8* o9c = *(u8**)(obj + 0x9C);
-        s32 t = (o9c != NULL) ? *(s32*)(o9c + 0x8) : 0;
-        bool hit;
-        if (t == kA) {
-            hit = true;
-        } else if (t > kA) {
-            hit = (t == kE) || (t < kE && t == kF);
-        } else if (t == kB) {
-            hit = true;
-        } else if (t > kB) {
-            hit = (t == kD);
-        } else {
-            hit = (t == kC);
-        }
-        if (!hit) continue;
-
-        u8* q = *(u8**)(obj + 0x4);
-        if ((*(u32*)(q + 0x20) & 1) == 0) {
-            *(u32*)(q + 0x20) |= 1u;
-            EventSend(gEventMgr, obj, NULL, 0xF15918A6u, 0, 0, 1, 0);
-            u8* q2 = *(u8**)(obj + 0x4);
-            *(u32*)(q2 + 0x20) &= ~1u;
-        } else {
-            EventSend(gEventMgr, obj, NULL, 0xF15918A6u, 0, 0, 1, 0);
-        }
-    }
-    GrowJuiceWeaponBase_StartReload(*(u8**)(p + 0xB4));
 }
 
 // 0x800C3668

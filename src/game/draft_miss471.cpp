@@ -17,7 +17,6 @@ void* SegmentPath_Delete(void* p, s32 del);                                     
 void  ExperimentBase_Delete(u8* p, s32 a);
 u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
 
-void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
 u8*   fn_801B3308(void);
 void  fn_801B3378(u8* p, u8* key);
 
@@ -36,7 +35,6 @@ extern u8 lbl_805FAFC8[];   // s32 word
 
 extern u8 gDanceObject[];   // pointer slot
 
-extern f32 lbl_805FFAC0;    // float constant, the 1/3 factor of the average at +0x3C
 extern f32 lbl_805FFAF4;    // float constant compared against the alarm period
 }
 
@@ -83,34 +81,6 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         }
     }
     return p;
-}
-
-// 0x801AFA0C
-// Saves the current point at +0x14/+0x18/+0x1C into +0x20..+0x28, computes a new point from
-// the record at +8 through CollisionShape_BuildWorldTransform, and updates +0x3C..+0x48. When del != 0 the new point is
-// also written back to +0x20..+0x28.
-void CollisionPrimitive_Hemisphere_UpdateTransform(u8* p, s32 del) {
-    u8 out[0x30];  // CollisionShape_BuildWorldTransform writes its point at out+0x24..+0x2C
-
-    *(f32*)(p + 0x20) = *(f32*)(p + 0x14);
-    *(f32*)(p + 0x24) = *(f32*)(p + 0x18);
-    *(f32*)(p + 0x28) = *(f32*)(p + 0x1C);
-    CollisionShape_BuildWorldTransform(p, *(u8**)(p + 0x8) + 0xC, out, *(f32*)(p + 0x18), *(f32*)(p + 0x14));
-
-    u8* q = *(u8**)(p + 0x8);
-    u8* t = *(u8**)(p + 0x10);
-    *(f32*)(p + 0x14) = *(f32*)(out + 0x24);
-    *(f32*)(p + 0x18) = *(f32*)(out + 0x28);
-    *(f32*)(p + 0x1C) = *(f32*)(out + 0x2C);
-    *(f32*)(p + 0x40) = *(f32*)(q + 0x40);
-    *(f32*)(p + 0x44) = *(f32*)(q + 0x44);
-    *(f32*)(p + 0x48) = *(f32*)(q + 0x48);
-    *(f32*)(p + 0x3C) = *(f32*)(q + 0x24) * (lbl_805FFAC0 * (*(f32*)(t + 0x10) + (*(f32*)(t + 0x8) + *(f32*)(t + 0xC))));
-    if (del != 0) {
-        *(f32*)(p + 0x20) = *(f32*)(out + 0x24);
-        *(f32*)(p + 0x24) = *(f32*)(out + 0x28);
-        *(f32*)(p + 0x28) = *(f32*)(out + 0x2C);
-    }
 }
 
 // 0x801B2FF0

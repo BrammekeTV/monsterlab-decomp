@@ -17,35 +17,13 @@ extern "C" {
 void    ScopedLockCtor(ScopedLock* l);                                                   // 0x801F5384
 void    ScopedLockDtor(ScopedLock* l, s32 flags);                                        // 0x801F53B0
 void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-s32     Experiment_GetGrade(void* ray);                                                         // 0x80070458
 
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                          // 0x80209E70
 
 void*   MemAllocCounted(s32 n);                                                              // 0x801D40E0
 void*   AudioListeners_Reset(void* v);                                                            // 0x80209814
 
-BOOL    PadButtonPressedEdge(s32 button);                                                         // 0x80147554
-
-extern u8  gScriptCtx[];   // 0x803C4298
-
-extern f32 lbl_80346208[];   // 0x80346208
-extern f32 lbl_80346218[];   // 0x80346218
-
 extern f32 lbl_805FDB28;     // 0x805FDB28
-
-extern f32 lbl_805FE108;     // 0x805FE108
-extern f32 lbl_805FE11C;     // 0x805FE11C
-extern f32 lbl_805FE148;     // 0x805FE148
-extern f64 lbl_805FE150;     // 0x805FE150 (double)
-extern f32 lbl_805FE158;     // 0x805FE158
-extern f32 lbl_805FE170;     // 0x805FE170
-
-// Clamp a Experiment_GetGrade result to the 0..3 table range.
-static s32 ClampIdx3(s32 v) {
-    if (v < 0) return 0;
-    if (v > 3) return 3;
-    return v;
-}
 
 // Returns the zone record: *(gWorldState)->0x1A4 plus gZoneResourceSize bytes.
 static u8* ZoneRecord(void) {
@@ -57,14 +35,6 @@ static s32 IsEventKey(s32 v) {
     if (v == 0x0C898A89) return 1;
     if (v < 0x0C898A89) return v == (s32)0xB4CA5278U;
     return v == 0x5DB90DD2;
-}
-
-// Maps the 0..3 index to the button id used by ArmWrestleCodeList_AdvanceSequence.
-static s32 ButtonIdForIndex(s32 idx) {
-    if (idx == 0) return 0x1089;
-    if (idx == 1) return 0x108A;
-    if (idx == 2) return 0x109C;
-    return 0x109B;
 }
 
 // Sends an event to the 0x90 object, every entry in the 0x9C array (count at 0x1B4), and the 0x94 object.
@@ -145,69 +115,6 @@ void ReactorLeak_BeginSuccess(u8* arg0) {
 void ReactorLeak_BeginFailure(u8* arg0) {
     BroadcastSlotEvents(arg0, 0x117741C3U);
     *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
-}
-
-// 0x800B4070
-// Finds how many whole steps of lbl_80346218 fit in the span from the table at lbl_80346208 for arg0's hit;
-// on success writes a signed step count (scaled by the sign of t) to *arg1 and returns 1.
-s32 ArmWrestle_CountHoldSteps(u8* arg0, s32* arg1, f32 t) {
-    s32 i0 = ClampIdx3(Experiment_GetGrade(arg0));
-    f32 f31 = lbl_80346208[i0];
-    s32 i1 = ClampIdx3(Experiment_GetGrade((void*)(uintptr_t)i0));
-    f32 f3 = lbl_80346218[i1];
-    f32 v = (f32)((f64)fabsf(lbl_805FE148 * t) - lbl_805FE150 * (f64)f31);
-    s32 count = 0;
-    s32 flag = 0;
-    if (v <= lbl_805FE108) {
-        flag = 1;
-    } else {
-        while (v > lbl_805FE108) {
-            v = v - f3;
-            if (v > lbl_805FE108) count++;
-            if (v < f31) flag = 1;
-            v = v - f31;
-        }
-    }
-    if (flag == 0) return 0;
-    f32 sg = lbl_805FE108;
-    if (lbl_805FE108 != t) {
-        sg = (t >= lbl_805FE108) ? lbl_805FE11C : lbl_805FE158;
-    }
-    *arg1 = (s32)((f32)count * sg);
-    return 1;
-}
-
-// 0x800B5CB0
-// Advances the four-step input sequence (state 2): tracks which button ids are held and moves the
-// sequence index forward on a match, or resets the state.
-void ArmWrestleCodeList_AdvanceSequence(u8* arg0) {
-    if (*(s32*)arg0 != 2) return;
-    s32 held = 0;
-    s32 anyHeld = 0;
-    for (s32 r27 = 0; r27 < 4; r27++) {
-        s32 id = ButtonIdForIndex(r27);
-        if (PadButtonPressedEdge(id + *(s32*)(gScriptCtx + 0x38) * 16)) {
-            held = ButtonIdForIndex(r27);
-            if (anyHeld == 0) anyHeld = 1;
-        }
-    }
-    if (*(f32*)(arg0 + 0x2C) <= lbl_805FE170) {
-        *(s32*)arg0 = 4;
-        return;
-    }
-    if (anyHeld == 0) return;
-    s32 idx = *(s32*)(arg0 + 0x30);
-    if (held == *(s32*)(arg0 + 4 + idx * 4)) {
-        s32 nidx = idx + 1;
-        *(s32*)(arg0 + 0x30) = nidx;
-        if (nidx >= 10 || *(s32*)(arg0 + 4 + nidx * 4) == 0) {
-            *(f32*)(arg0 + 0x2C) = lbl_805FE170;
-            *(s32*)arg0 = 3;
-        }
-    } else {
-        *(f32*)(arg0 + 0x2C) = lbl_805FE170;
-        *(s32*)arg0 = 4;
-    }
 }
 
 }  // extern "C"

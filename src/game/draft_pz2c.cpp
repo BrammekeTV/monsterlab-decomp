@@ -9,10 +9,6 @@ extern u8 gDiscAttentionCallback[];             // 0x805FB470 (function-pointer 
 extern s32 lbl_805FBAA8;              // 0x805FBAA8
 extern s32 lbl_805FBAAC;              // 0x805FBAAC
 extern const char lbl_80386E80[];     // 0x80386E80 (string appended to the buffer)
-extern u16 gWiiDriverRingCounter;              // 0x805F9918 (ring counter)
-extern u8 gWiiDriverPacketRing[];             // 0x80536280 (ring buffer, 129 slots of 0x400 bytes)
-extern u8 gWiiDriverRingSync[];             // 0x80556A80 (sync object)
-extern u16 lbl_805FBB44;              // 0x805FBB44 (counter)
 
 extern "C" {
 
@@ -24,10 +20,6 @@ void MIXSetFader(s32 handle, s32 code);                          // 0x80262384 (
 s32  fn_80266944(u8* path, s32* out);                            // 0x80266944 (return used as status)
 s32  NANDGetHomeDir(u8* buf);                                       // 0x80267B14
 char* strcat(char* d, const char* s);
-void* memcpy(void* d, const void* s, u32 n);
-
-void OSLockMutex(u8* p);                                         // 0x8023A5B0
-void OSUnlockMutex(u8* p);                                         // 0x8023A68C
 
 // 0x80203DE8
 // Resets per-object counters from the state at arg1+0x9C; on state 1 also clears two globals.
@@ -89,21 +81,6 @@ s32 fn_80206DA4(void) {
     }
     strcat((char*)buf, lbl_80386E80);
     return fn_80266944((u8*)buf, &sp8) == 0;
-}
-
-// 0x80207A2C
-// Advances the u16 counter gWiiDriverRingCounter, copies one 0x400-byte block from src into the
-// 129-slot ring at gWiiDriverPacketRing (slot = new counter % 129), then bumps lbl_805FBB44 under the sync object.
-// r3 is overwritten before use; only r4 (src) is an input.
-void WiiDriver_OnPacketReceived(u32 unusedR3, const void* src) {
-    u32 slot;
-
-    gWiiDriverRingCounter = (u16)(gWiiDriverRingCounter + 1);
-    slot = gWiiDriverRingCounter % 129;
-    memcpy(gWiiDriverPacketRing + (slot << 10), src, 0x400);
-    OSLockMutex(gWiiDriverRingSync);
-    lbl_805FBB44 = (u16)(lbl_805FBB44 + 1);
-    OSUnlockMutex(gWiiDriverRingSync);
 }
 
 }  // extern "C"

@@ -1449,3 +1449,756 @@ void ArmWrestleLightBase_SetActiveLight(u8* arg0, s32 arg1) {
     }
 }
 }
+
+extern "C" {
+u8*    ExperimentBase_Construct(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
+
+void   fn_80075264(u8* p, s32 v);                      // 0x80075264
+
+void   ArmWrestle_Init(u8* p);                             // 0x800B2740
+
+void   fn_800B5990(u8* p);                             // 0x800B5990
+
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                      // 0x801F61AC
+
+u8*    SpikeRecognizer_Construct(u8* p, s32 a4);                     // 0x801F9544
+
+u8*    CyclicRotationRecognizer_Construct(u8* p, s32 a);                      // 0x801F9D3C
+
+extern u8 gScriptCtx[];            // 0x803C4298 (+0x38 = controller)
+
+u32    fn_800B9A78(u8* p);                                         // 0x800B9A78
+
+s32   fn_800B964C(u8* obj);                                       // 0x800B964C
+
+void  fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
+
+void  fn_800B990C(u8* obj, f32 a);                                // 0x800B990C
+
+f32   fn_800B68B8(u8* p);                                         // 0x800B68B8
+
+f64   floor(f64 x);                                         // 0x8033ED6C (MSL floor)
+
+extern f32 lbl_80346218[];                // 0x80346218
+
+extern f32 lbl_803460E8[];                // 0x803460E8
+
+extern f32 lbl_80346148[];                // 0x80346148
+
+extern f32 lbl_80346158[];                // 0x80346158
+
+extern f32 lbl_803461A8[];                // 0x803461A8
+
+extern f32 lbl_803461B8[];                // 0x803461B8
+
+extern f32 lbl_803460F8[];                // 0x803460F8
+
+extern f32 lbl_80346168[];                // 0x80346168
+
+extern f32 lbl_80346178[];                // 0x80346178
+
+extern f32 lbl_803461C8[];                // 0x803461C8
+
+extern f32 lbl_803461D8[];                // 0x803461D8
+
+extern f32 lbl_80346108[];                // 0x80346108
+
+extern f32 lbl_80346188[];                // 0x80346188
+
+extern f32 lbl_80346198[];                // 0x80346198
+
+extern f32 lbl_803461E8[];                // 0x803461E8
+
+extern f32 lbl_803461F8[];                // 0x803461F8
+}
+
+typedef void (*VFnMode)(u8* self, s32 mode);
+
+extern "C" {
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+}
+
+extern u8  lbl_8035E678[];          // 0x8035E678 (vtable)
+
+extern u8  lbl_8035E778[];          // 0x8035E778 (vtable)
+
+extern "C" {
+BOOL    PadButtonPressedEdge(s32 button);                                                         // 0x80147554
+
+extern f32 lbl_805FE148;     // 0x805FE148
+
+extern f64 lbl_805FE150;     // 0x805FE150 (double)
+
+extern f32 lbl_805FE158;     // 0x805FE158
+
+extern f32 lbl_805FE170;     // 0x805FE170
+
+void  ArmWrestleArm_UpdateState(u8* p, f32 dt);                              // 0x800B63F4
+
+s32   fn_800B6848(u8* p);                                      // 0x800B6848
+
+s32   ArmWrestleArm_ClassifyGauges(u8* p);                                      // 0x800B6850
+
+f32   fn_800B7198(u8* p);                                      // 0x800B7198
+
+f32   fn_800B71A0(u8* p);                                      // 0x800B71A0
+
+s32   ArmWrestleArm_IsGauge2Full(u8* p);                                      // 0x800B73A0
+
+s32   ArmWrestleArm_IsGauge1Full(u8* p);                                      // 0x800B73D0
+
+void  fn_800B79D8(u8* p, f32 dt);                              // 0x800B79D8
+
+void  fn_800B7C64(u8* p, f32 dt);                              // 0x800B7C64
+
+void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                       // 0x800B82E0
+
+void  ArmWrestleMechArm_SetState(u8* arg0, s32 arg1, f32 farg0, f32 farg1);   // 0x800B8A68
+
+extern u8  lbl_8035E138[];   // 0x8035E138 (format strings)
+}
+
+typedef void (*SlotFn_i)(u8*, s32);
+
+extern "C" {
+void  fn_800B665C(u8* p, s32 v);                                   // 0x800B665C
+
+void  fn_800B66D8(u8* p, s32 v);                                   // 0x800B66D8
+
+u32   fn_800B66E0(u8* p, u8* slot, s32 idx);                       // 0x800B66E0
+
+void  fn_800B7428(u8* p, s32 idx, s32 value);                      // 0x800B7428
+
+void  ArmWrestleLightBase_UpdateTurn(u8* obj, f32 dt);                                // 0x800B9138
+
+f32   fn_800B9914(u8* obj);                                        // 0x800B9914
+
+u32    fn_800B998C(u8* obj);                                        // 0x800B998C
+
+extern f32 lbl_805FE130;     // scale applied to the lbl_80346208 table
+
+extern s32 lbl_80346248[];
+
+s32 ArmWrestle_CountHoldSteps(u8* arg0, s32* arg1, f32 t);  // 0x800B4070
+}
+
+extern "C" f32 ArmWrestleArm_GetGaugeTotal2(u8* a3);  // 0x800B7390
+
+extern "C" f32 ArmWrestleArm_GetGaugeTotal1(u8* a3);  // 0x800B7398
+
+extern "C" {
+void ArmWrestleCodeList_AdvanceSequence(u8* arg0);  // 0x800B5CB0
+
+// Clamped scene level (0..3) from the Experiment_GetGrade getter.
+static s32 SceneLevel() {
+    s32 v = Experiment_GetGrade(NULL);
+    if (v < 0) v = 0;
+    else if (v > 3) v = 3;
+    return v;
+}
+
+// Uniform random in [0, 1).
+static f32 RandUnit() {
+    return 2.3283064e-10f * (f32)RandomU32();
+}
+}
+
+// Sends mode 2 through the slot-0x30 virtual of the sub-vtable stored at +0x138.
+static void SetObjMode2(u8* obj) {
+    (*(VFnMode*)(*(u8**)(obj + 0x138) + 0x30))(obj, 2);
+}
+
+extern "C" {
+// Clamp a Experiment_GetGrade result to the 0..3 table range.
+static s32 ClampIdx3(s32 v) {
+    if (v < 0) return 0;
+    if (v > 3) return 3;
+    return v;
+}
+
+// Maps the 0..3 index to the button id used by ArmWrestleCodeList_AdvanceSequence.
+static s32 ButtonIdForIndex(s32 idx) {
+    if (idx == 0) return 0x1089;
+    if (idx == 1) return 0x108A;
+    if (idx == 2) return 0x109C;
+    return 0x109B;
+}
+}
+
+extern "C" {
+// 0x800B2384
+// Constructor: base init (type 10), clears the 4 records of 0x14 bytes at +0xBC, builds sub-objects
+// at +0x1F0/+0x2AC/+0x360/+0x460/+0x514 and +0x620, clears the float slots, then ArmWrestle_Init.
+u8* ArmWrestle_Construct(u8* arg0) {
+    u8* e;
+    ExperimentBase_Construct(arg0, 0xA);
+    *(void**)(arg0 + 0x4) = lbl_8035E2B8;
+    *(f32*)(arg0 + 0x90) = 0.0f;
+    *(s32*)(arg0 + 0x94) = 0;
+    *(s32*)(arg0 + 0xA8) = 0;
+    *(s32*)(arg0 + 0xAC) = 0;
+    *(f32*)(arg0 + 0xB0) = 0.0f;
+    *(f32*)(arg0 + 0xB4) = 0.0f;
+    *(f32*)(arg0 + 0xB8) = 0.0f;
+    for (e = arg0 + 0xBC; e < arg0 + 0x10C; e += 0x14) {
+        *(s32*)(e + 0x0) = 0;
+        *(s32*)(e + 0x4) = 0;
+        *(f32*)(e + 0x8) = 0.0f;
+        *(f32*)(e + 0xC) = 0.0f;
+        *(f32*)(e + 0x10) = 0.0f;
+    }
+    ScreenspacePositionDetector_Construct(arg0 + 0x1F0, *(s32*)(gScriptCtx + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x2AC, *(s32*)(gScriptCtx + 0x38));
+    CyclicRotationRecognizer_Construct(arg0 + 0x360, *(s32*)(gScriptCtx + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x460, *(s32*)(gScriptCtx + 0x38));
+    CyclicRotationRecognizer_Construct(arg0 + 0x514, *(s32*)(gScriptCtx + 0x38));
+    *(s32*)(arg0 + 0x614) = 0;
+    fn_800B5990(arg0 + 0x620);
+    *(f32*)(arg0 + 0x674) = 0.0f;
+    *(f32*)(arg0 + 0x678) = 0.0f;
+    *(f32*)(arg0 + 0x67C) = 0.0f;
+    *(f32*)(arg0 + 0x680) = 0.0f;
+    *(f32*)(arg0 + 0x704) = 0.0f;
+    *(f32*)(arg0 + 0x788) = 0.0f;
+    *(f32*)(arg0 + 0x80C) = 0.0f;
+    *(f32*)(arg0 + 0x890) = 0.0f;
+    *(f32*)(arg0 + 0x994) = 0.0f;
+    *(f32*)(arg0 + 0xA24) = 0.0f;
+    *(f32*)(arg0 + 0xA28) = 0.0f;
+    *(s32*)(arg0 + 0x148) = 0;
+    *(s32*)(arg0 + 0x14C) = 0;
+    *(s32*)(arg0 + 0x150) = 0;
+    *(s32*)(arg0 + 0x154) = 0;
+    *(s32*)(arg0 + 0x158) = 0;
+    *(s32*)(arg0 + 0x15C) = 0;
+    ArmWrestle_Init(arg0);
+    fn_80075264(arg0, 0x37A);
+    *(s32*)(arg0 + 0x8) = 0x157;
+    *(s32*)(arg0 + 0xC) = 0x158;
+    *(u32*)(arg0 + 0x30) = 0xAF93C5C3u;
+    *(u32*)(arg0 + 0x34) = 0x369A9479u;
+    return arg0;
+}
+
+// 0x800B387C
+// Picks a new slot for the animation record `arg1` (records are 0x14 bytes apart from arg0): by
+// the current record kind (0/1/2) it re-rolls two random timer values at +0xB0/+0xB4 from
+// difficulty tables, then chooses a free slot (flag +0x160 per slot) at random, avoiding the
+// slot returned by ArmWrestle_CountHoldSteps, and updates the slot index at +0xAC.
+void ArmWrestle_PickHoldSlot(u8* arg0, s32 arg1) {
+    s32 chosen = 0;                  // r27
+    f32 a = lbl_80346208[SceneLevel()];
+    f32 sum = a + lbl_80346218[SceneLevel()];
+    s32 half = (s32)(f32)floor((f64)(50.0f / sum));    // r29
+    s32 slots = half * 2 + 1;                                // r26
+    u8* rec = arg0 + arg1 * 0x14;                            // r30
+    u8* obj = *(u8**)(rec + 0xa8);
+    if (obj == NULL) return;
+
+    s32 kind = fn_800B964C(obj);
+    if (kind >= 0 && kind <= 2) {
+        const f32* cmp;
+        const f32* lo0; const f32* hi0;
+        const f32* lo1; const f32* hi1;
+        if (kind == 0) {
+            cmp = lbl_803460E8; lo0 = lbl_80346148; hi0 = lbl_80346158; lo1 = lbl_803461A8; hi1 = lbl_803461B8;
+        } else if (kind == 1) {
+            cmp = lbl_803460F8; lo0 = lbl_80346168; hi0 = lbl_80346178; lo1 = lbl_803461C8; hi1 = lbl_803461D8;
+        } else {
+            cmp = lbl_80346108; lo0 = lbl_80346188; hi0 = lbl_80346198; lo1 = lbl_803461E8; hi1 = lbl_803461F8;
+        }
+        s32 i = SceneLevel();
+        f32 chance = 0.0f + 0.99f * RandUnit();
+        fn_800B999C(*(u8**)(rec + 0xa8), chance < cmp[i], 0);
+        i = SceneLevel();
+        s32 j = SceneLevel();
+        f32 hi = hi0[j];
+        f32 lo = lo0[i];
+        *(f32*)(arg0 + arg1 * 0x14 + 0xb0) = lo + ((hi - lo) * RandUnit());
+        i = SceneLevel();
+        j = SceneLevel();
+        hi = hi1[j];
+        lo = lo1[i];
+        *(f32*)(arg0 + arg1 * 0x14 + 0xb4) = lo + ((hi - lo) * RandUnit());
+    }
+
+    if (fn_800B9A78(*(u8**)(rec + 0xa8)) != 0 || fn_800B964C(*(u8**)(rec + 0xa8)) == 1) {
+        s32 sp8 = 0;
+        f32 t = fn_800B68B8(*(u8**)(arg0 + 0x94));   // f1 is passed straight through to ArmWrestle_CountHoldSteps
+        s32 have = ArmWrestle_CountHoldSteps(arg0, &sp8, t);
+        if (have != 0) sp8 += half;
+        s32 freeCount = 0;
+        for (s32 i = 0; i < slots; i++) {
+            if (*(s32*)(arg0 + i * 4 + 0x160) == 0) {
+                if (fn_800B964C(*(u8**)(rec + 0xa8)) == 0) {
+                    if (have == 0 || sp8 != i) freeCount++;
+                } else {
+                    freeCount++;
+                }
+            }
+        }
+        s32 done = 0;
+        if (freeCount <= 0) {
+            done = 1;
+            chosen = *(s32*)(rec + 0xac);
+        }
+        while (done == 0) {
+            chosen = (s32)(RandomU32() % (u32)slots);
+            if (*(s32*)(arg0 + chosen * 4 + 0x160) == 0) {
+                done = 1;
+                if (fn_800B964C(*(u8**)(rec + 0xa8)) == 0 && have != 0 && chosen == sp8) done = 0;
+            }
+        }
+        *(s32*)(arg0 + *(s32*)(rec + 0xac) * 4 + 0x160) = 0;
+        *(s32*)(rec + 0xac) = chosen;
+        *(s32*)(arg0 + chosen * 4 + 0x160) = 1;
+        s32 rel = *(s32*)(rec + 0xac) - half;
+        f32 lv = lbl_80346208[SceneLevel()];
+        lv += lbl_80346218[SceneLevel()];
+        fn_800B990C(*(u8**)(rec + 0xa8), 0.011111111f * ((f32)rel * lv));
+    }
+}
+
+// 0x800B4070
+// Finds how many whole steps of lbl_80346218 fit in the span from the table at lbl_80346208 for arg0's hit;
+// on success writes a signed step count (scaled by the sign of t) to *arg1 and returns 1.
+s32 ArmWrestle_CountHoldSteps(u8* arg0, s32* arg1, f32 t) {
+    s32 i0 = ClampIdx3(Experiment_GetGrade(arg0));
+    f32 f31 = lbl_80346208[i0];
+    s32 i1 = ClampIdx3(Experiment_GetGrade((void*)(uintptr_t)i0));
+    f32 f3 = lbl_80346218[i1];
+    f32 v = (f32)((f64)fabsf(lbl_805FE148 * t) - lbl_805FE150 * (f64)f31);
+    s32 count = 0;
+    s32 flag = 0;
+    if (v <= lbl_805FE108) {
+        flag = 1;
+    } else {
+        while (v > lbl_805FE108) {
+            v = v - f3;
+            if (v > lbl_805FE108) count++;
+            if (v < f31) flag = 1;
+            v = v - f31;
+        }
+    }
+    if (flag == 0) return 0;
+    f32 sg = lbl_805FE108;
+    if (lbl_805FE108 != t) {
+        sg = (t >= lbl_805FE108) ? lbl_805FE11C : lbl_805FE158;
+    }
+    *arg1 = (s32)((f32)count * sg);
+    return 1;
+}
+}
+
+// 0x800B42EC
+extern "C" void ArmWrestle_OnIntroExit(void) {
+    EventSendTo(gEventMgr, 0x016A38A5, (void*)0, 0xF15918A6, 0, 0);
+}
+
+extern "C" {
+// 0x800B4664
+// Ticks the five hold-slot timers (+0xA8 object, +0xB0 hold timer, +0xB4 release timer), then
+// picks the slot whose value is closest to the current target (within the difficulty-scaled
+// window) and pushes the per-slot state to the owner's table at +0x94.
+void ArmWrestle_UpdateHoldSlots(u8* arg0, f32 dt) {
+    for (s32 i = 0; i < 5; i++) {
+        u8* s = arg0 + i * 0x14;
+        if (*(u8**)(s + 0xA8) == NULL) continue;
+        f32 hold = *(f32*)(s + 0xB0);
+        if (hold <= lbl_805FE108) {
+            f32 rel = *(f32*)(s + 0xB4) - dt;
+            *(f32*)(s + 0xB4) = rel;
+            if (rel <= lbl_805FE108) ArmWrestle_PickHoldSlot(arg0, i);
+            else fn_800B999C(*(u8**)(s + 0xA8), 0, 0);
+        } else {
+            *(f32*)(s + 0xB0) = hold - dt;
+            fn_800B999C(*(u8**)(s + 0xA8), 1, 0);
+        }
+    }
+    u8* tbl = *(u8**)(arg0 + 0x94);
+    f32 target = fn_800B68B8(tbl);
+    s32 bestId = -1;
+    s32 bestSlot = -1;
+    // Experiment_GetGrade argument is a leftover register; the function ignores it.
+    s32 level = Experiment_GetGrade(NULL);
+    if (level < 0) level = 0;
+    else if (level > 3) level = 3;
+    f32 best = lbl_805FE130 * lbl_80346208[level];
+    for (s32 j = 0; j < 5; j++) {
+        u8* s = arg0 + j * 0x14;
+        u8* obj = *(u8**)(s + 0xA8);
+        if (obj != NULL) {
+            ArmWrestleLightBase_UpdateTurn(obj, dt);
+            if (fn_800B9A78(*(u8**)(s + 0xA8)) != 0) {
+                f32 d = (f32)fabs(fn_800B9914(*(u8**)(s + 0xA8)) - target);
+                if (d < best) {
+                    best = d;
+                    bestId = fn_800B964C(*(u8**)(s + 0xA8));
+                    bestSlot = j;
+                }
+            }
+            if (fn_800B998C(*(u8**)(s + 0xA8)) != 0 || fn_800B964C(*(u8**)(s + 0xA8)) == 1) {
+                fn_800B7428(*(u8**)(arg0 + 0x94), fn_800B964C(*(u8**)(s + 0xA8)), j);
+            }
+        }
+        fn_800B66E0(*(u8**)(arg0 + 0x94), arg0 + 0xA8 + j * 0x14, j);
+    }
+    fn_800B665C(*(u8**)(arg0 + 0x94), bestId);
+    fn_800B66D8(*(u8**)(arg0 + 0x94), bestSlot);
+}
+
+// 0x800B4874
+// Sends mode 2 to the four objects held at +0xA38, +0xA3C, +0xA40 and +0xA44.
+void ArmWrestle_OnGameplayExit(u8* p) {
+    SetObjMode2(*(u8**)(p + 0xA38));
+    SetObjMode2(*(u8**)(p + 0xA3C));
+    SetObjMode2(*(u8**)(p + 0xA40));
+    SetObjMode2(*(u8**)(p + 0xA44));
+}
+}
+
+// 0x800B48FC
+extern "C" void ArmWrestle_BeginSuccess(u8* a3) {
+    f32 t0 = lbl_805FE108;
+    *(f32*)(a3 + 0x8c) = t0;
+}
+
+// 0x800B4940
+extern "C" void ArmWrestle_BeginFailure(u8* a3) {
+    f32 t0 = lbl_805FE108;
+    *(f32*)(a3 + 0x8c) = t0;
+}
+
+extern "C" {
+// 0x800B5478
+// Per-frame update of the status HUD: ticks the child widgets, picks the label text for the
+// current mode into +0x894 and updates the two icon widgets and the stat line (+0x998).
+void ArmWrestle_UpdateStatusHud(u8* arg0, f32 dt) {
+#define WSLOT(w, off) (*(SlotFn_i*)(*(u8**)((w) + 0x138) + (off)))
+    ArmWrestleArm_UpdateState(*(u8**)(arg0 + 0x94), dt);
+    for (s32 i = 0; i < 2; i++) {
+        fn_800B7C64(*(u8**)(arg0 + 0xA0 + i * 4), dt);
+        ArmWrestleMechArm_UpdateMotion(*(u8**)(arg0 + 0x98 + i * 4), dt);
+        for (s32 j = 0; j < 3; j++) {
+            fn_800B79D8(*(u8**)(arg0 + 0x148 + i * 0xC + j * 4), dt);
+        }
+    }
+    ArmWrestle_UpdateHoldSlots(arg0, dt);
+
+    u8* w;
+    w = *(u8**)(arg0 + 0xA3C); WSLOT(w, 0x30)(w, 2);
+    w = *(u8**)(arg0 + 0xA38); WSLOT(w, 0x30)(w, 2);
+    w = *(u8**)(arg0 + 0xA44); WSLOT(w, 0x30)(w, 2);
+    w = *(u8**)(arg0 + 0xA40); WSLOT(w, 0x30)(w, 2);
+
+    if (fn_800B6848(*(u8**)(arg0 + 0x94)) == 3) {
+        f32 val;
+        if (ArmWrestleArm_ClassifyGauges(*(u8**)(arg0 + 0x94)) == 1) {
+            val = ArmWrestleArm_GetGaugeTotal1(*(u8**)(arg0 + 0x94));
+        } else {
+            val = ArmWrestleArm_GetGaugeTotal2(*(u8**)(arg0 + 0x94));
+        }
+        s32 sel = 0;
+        if (ArmWrestleArm_ClassifyGauges(*(u8**)(arg0 + 0x94)) == 1) {
+            sel = 0;
+        } else if (ArmWrestleArm_ClassifyGauges(*(u8**)(arg0 + 0x94)) == 2) {
+            sel = 1;
+        }
+        s32 idx = Experiment_GetGrade(NULL);
+        if (idx < 0) idx = 0;
+        else if (idx > 3) idx = 3;
+        if (sel == 0) {
+            SysSprintf((char*)(arg0 + 0x894), (const char*)(lbl_8035E138 + 0xC0), val, lbl_80346098[idx]);
+            w = *(u8**)(arg0 + 0xA44); WSLOT(w, 0x2C)(w, 2);
+            w = *(u8**)(arg0 + 0xA40); WSLOT(w, 0x30)(w, 2);
+        } else {
+            SysSprintf((char*)(arg0 + 0x894), (const char*)(lbl_8035E138 + 0xE4), val, lbl_80346098[idx]);
+            w = *(u8**)(arg0 + 0xA44); WSLOT(w, 0x30)(w, 2);
+            w = *(u8**)(arg0 + 0xA40); WSLOT(w, 0x2C)(w, 2);
+        }
+    } else {
+        if (fn_800B66F0(*(u8**)(arg0 + 0x94), 0) == 0) {
+            SysSprintf((char*)(arg0 + 0x894), (const char*)(lbl_8035E138 + 0x10C));
+            w = *(u8**)(arg0 + 0xA3C); WSLOT(w, 0x2C)(w, 2);
+            w = *(u8**)(arg0 + 0xA38); WSLOT(w, 0x2C)(w, 2);
+        } else {
+            s32 sel = 0;
+            if (fn_800B66F0(*(u8**)(arg0 + 0x94), 0) == 2) {
+                sel = 1;
+            } else if (fn_800B66F0(*(u8**)(arg0 + 0x94), 0) == 1) {
+                sel = 0;
+            }
+            if (sel == 0) {
+                SysSprintf((char*)(arg0 + 0x894), (const char*)(lbl_8035E138 + 0x124));
+                w = *(u8**)(arg0 + 0xA3C); WSLOT(w, 0x2C)(w, 2);
+                w = *(u8**)(arg0 + 0xA38); WSLOT(w, 0x30)(w, 2);
+            } else {
+                SysSprintf((char*)(arg0 + 0x894), (const char*)(lbl_8035E138 + 0x140));
+                w = *(u8**)(arg0 + 0xA3C); WSLOT(w, 0x30)(w, 2);
+                w = *(u8**)(arg0 + 0xA38); WSLOT(w, 0x2C)(w, 2);
+            }
+        }
+    }
+
+    s32 kindA = ArmWrestleArm_IsGauge1Full(*(u8**)(arg0 + 0x94));
+    f32 fa = ArmWrestleArm_GetGaugeTotal1(*(u8**)(arg0 + 0x94));
+    f32 fb = ArmWrestleArm_GetGauge1(*(u8**)(arg0 + 0x94));
+    ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x98), kindA, fb, fa);
+    s32 kindB = ArmWrestleArm_IsGauge2Full(*(u8**)(arg0 + 0x94));
+    f32 fc = ArmWrestleArm_GetGaugeTotal2(*(u8**)(arg0 + 0x94));
+    f32 fd = ArmWrestleArm_GetGauge2(*(u8**)(arg0 + 0x94));
+    ArmWrestleMechArm_SetState(*(u8**)(arg0 + 0x9C), kindB, fd, fc);
+
+    f32 s3 = fn_800B71A8(*(u8**)(arg0 + 0x94));
+    f32 s2 = fn_800B7198(*(u8**)(arg0 + 0x94));
+    f32 s1 = fn_800B71A0(*(u8**)(arg0 + 0x94));
+    SysSprintf((char*)(arg0 + 0x998), (const char*)(lbl_8035E138 + 0x158), s1, s2, s3);
+#undef WSLOT
+}
+
+// State 1: clears the code list at +0x4..+0x28 and fills it with random item codes
+// (count from a lookup table). State 2: counts +0x2C down by dt.
+// 0x800B59E8
+void ArmWrestleCodeList_Update(u8* p, f32 dt) {
+    s32 kind;
+    s32 total;
+    s32 i;
+    u8* cur;
+
+    ArmWrestleCodeList_AdvanceSequence(p);
+    kind = *(s32*)p;
+    if (kind == 2) {
+        *(f32*)(p + 0x2C) = *(f32*)(p + 0x2C) - dt;
+        return;
+    }
+    if (kind != 1) {
+        return;
+    }
+    *(s32*)p = 2;
+    *(s32*)(p + 0x30) = 0;
+    for (i = 0x4; i <= 0x28; i += 4) {
+        *(s32*)(p + i) = 0;
+    }
+    total = lbl_80346248[Experiment_GetGrade((void*)2)];
+    cur = p;
+    for (i = 0; i < total; i++) {
+        s32 r = (s32)(RandomU32() & 3);
+        s32 code = 0;
+        switch (r) {
+        case 0: code = 0x1089; break;
+        case 1: code = 0x108A; break;
+        case 2: code = 0x109C; break;
+        case 3: code = 0x109B; break;
+        }
+        cur += 4;
+        *(s32*)cur = code;
+    }
+}
+
+// Converts the code list at +0x4.. (after the count at +0x30) to a text string at +0x34.
+// Each code writes one letter at +0x34 + 2k followed by 0x3E (or 0 for the last).
+// 0x800B5B54
+void* ArmWrestleCodeList_BuildText(u8* p) {
+    s32 count;
+    s32 off = 0;
+    s32 i;
+
+    for (i = 0; i < 0x20; i++) {
+        *(u8*)(p + 0x34 + i) = 0x20;
+    }
+    count = *(s32*)(p + 0x30);
+    if (count < 0xA) {
+        u8* entry = p + count * 4;
+        s32 wOff = count * 2;
+        s32 n;
+        for (n = 0xA - count; n > 0; n--) {
+            s32 code = *(s32*)(entry + 4);
+            u8 ch;
+            off = wOff;
+            if (code == 0x1089) {
+                ch = 0x41;
+            } else if (code == 0x108A) {
+                ch = 0x42;
+            } else if (code == 0x109C) {
+                ch = 0x43;
+            } else if (code == 0x109B) {
+                ch = 0x5A;
+            } else {
+                *(u8*)(p + wOff + 0x35) = 0;
+                return p + 0x34;
+            }
+            *(u8*)(p + wOff + 0x34) = ch;
+            *(u8*)(p + wOff + 0x35) = 0x3E;
+            wOff += 2;
+            entry += 4;
+        }
+    }
+    *(u8*)(p + off + 0x35) = 0;
+    return p + 0x34;
+}
+
+// 0x800B5CB0
+// Advances the four-step input sequence (state 2): tracks which button ids are held and moves the
+// sequence index forward on a match, or resets the state.
+void ArmWrestleCodeList_AdvanceSequence(u8* arg0) {
+    if (*(s32*)arg0 != 2) return;
+    s32 held = 0;
+    s32 anyHeld = 0;
+    for (s32 r27 = 0; r27 < 4; r27++) {
+        s32 id = ButtonIdForIndex(r27);
+        if (PadButtonPressedEdge(id + *(s32*)(gScriptCtx + 0x38) * 16)) {
+            held = ButtonIdForIndex(r27);
+            if (anyHeld == 0) anyHeld = 1;
+        }
+    }
+    if (*(f32*)(arg0 + 0x2C) <= lbl_805FE170) {
+        *(s32*)arg0 = 4;
+        return;
+    }
+    if (anyHeld == 0) return;
+    s32 idx = *(s32*)(arg0 + 0x30);
+    if (held == *(s32*)(arg0 + 4 + idx * 4)) {
+        s32 nidx = idx + 1;
+        *(s32*)(arg0 + 0x30) = nidx;
+        if (nidx >= 10 || *(s32*)(arg0 + 4 + nidx * 4) == 0) {
+            *(f32*)(arg0 + 0x2C) = lbl_805FE170;
+            *(s32*)arg0 = 3;
+        }
+    } else {
+        *(f32*)(arg0 + 0x2C) = lbl_805FE170;
+        *(s32*)arg0 = 4;
+    }
+}
+
+// 0x800B5E64
+// Ctor: base ctor, then vtable and default state (timers at -1, scale 1.0 at +0x288).
+void* ArmWrestleArm_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+    u8* p = (u8*)arg0;
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
+    *(u8**)(p + 0x0) = lbl_8035E378;
+    *(f32*)(p + 0x27C) = 0.0f;
+    *(f32*)(p + 0x280) = 0.0f;
+    *(f32*)(p + 0x284) = 0.0f;
+    *(f32*)(p + 0x288) = 1.0f;
+    *(f32*)(p + 0x29C) = 0.0f;
+    *(f32*)(p + 0x2A0) = 0.0f;
+    *(f32*)(p + 0x2A4) = 0.0f;
+    *(f32*)(p + 0x2A8) = 0.0f;
+    *(f32*)(p + 0x2AC) = 0.0f;
+    *(s32*)(p + 0x2B0) = 0;
+    *(s32*)(p + 0x2B4) = 0;
+    *(s32*)(p + 0x2B8) = -1;
+    *(s32*)(p + 0x2C0) = -1;
+    *(f32*)(p + 0x2C4) = 0.0f;
+    *(f32*)(p + 0x2C8) = 0.0f;
+    *(f32*)(p + 0x2CC) = 0.0f;
+    *(f32*)(p + 0x2D0) = 0.0f;
+    *(f32*)(p + 0x2D4) = 0.0f;
+    *(f32*)(p + 0x2D8) = 0.0f;
+    *(f32*)(p + 0x2F0) = 0.0f;
+    *(f32*)(p + 0x2F4) = 0.0f;
+    *(s32*)(p + 0x2F8) = -1;
+    *(s32*)(p + 0x2FC) = -1;
+    *(s32*)(p + 0x300) = -1;
+    return arg0;
+}
+}
+
+// 0x800B7380
+extern "C" f32 ArmWrestleArm_GetGauge2(u8* a3) {
+    return *(f32*)(a3 + 0x2D0);
+}
+
+// 0x800B7388
+extern "C" f32 ArmWrestleArm_GetGauge1(u8* a3) {
+    return *(f32*)(a3 + 0x2CC);
+}
+
+// 0x800B7390
+extern "C" f32 ArmWrestleArm_GetGaugeTotal2(u8* a3) {
+    return *(f32*)(a3 + 0x2D8);
+}
+
+// 0x800B7398
+extern "C" f32 ArmWrestleArm_GetGaugeTotal1(u8* a3) {
+    return *(f32*)(a3 + 0x2D4);
+}
+
+// 0x800B7400
+// Adds f1 * f2 to the float at +0x2D8 and returns the product.
+extern "C" f32 ArmWrestleArm_AddGaugeTotal2(u8* a3, f32 f1, f32 f2) {
+    f32 product = f1 * f2;
+    *(f32*)(a3 + 0x2D8) = *(f32*)(a3 + 0x2D8) + product;
+    return product;
+}
+
+// 0x800B7414
+// Adds f1 * f2 to the float at +0x2D4 and returns the product.
+extern "C" f32 ArmWrestleArm_AddGaugeTotal1(u8* a3, f32 f1, f32 f2) {
+    f32 product = f1 * f2;
+    *(f32*)(a3 + 0x2D4) = *(f32*)(a3 + 0x2D4) + product;
+    return product;
+}
+
+extern "C" {
+// 0x800B7E34
+// Ctor: base ctor, then vtable, flag bytes at +0x264, +0x2C4, +0x2E8 and default state.
+void* ArmWrestleMechArm_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+    u8* p = (u8*)arg0;
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
+    *(u8*)(p + 0x264) = 1;
+    *(u8**)(p + 0x0) = lbl_8035E678;
+    *(f32*)(p + 0x268) = 0.0f;
+    *(f32*)(p + 0x26C) = 0.0f;
+    *(f32*)(p + 0x270) = 0.0f;
+    *(f32*)(p + 0x274) = 0.0f;
+    *(f32*)(p + 0x278) = 1.0f;
+    *(f32*)(p + 0x27C) = 0.0f;
+    *(f32*)(p + 0x280) = 0.0f;
+    *(f32*)(p + 0x284) = 0.0f;
+    *(f32*)(p + 0x288) = 1.0f;
+    *(s32*)(p + 0x28C) = 0;
+    *(s32*)(p + 0x290) = -1;
+    *(s32*)(p + 0x294) = -1;
+    *(s32*)(p + 0x298) = -1;
+    *(f32*)(p + 0x29C) = 0.0f;
+    *(f32*)(p + 0x2A0) = 0.0f;
+    *(f32*)(p + 0x2A8) = 0.0f;
+    *(f32*)(p + 0x2AC) = 0.0f;
+    *(f32*)(p + 0x2B0) = 0.0f;
+    *(f32*)(p + 0x2B4) = 0.0f;
+    *(f32*)(p + 0x2B8) = 0.0f;
+    *(s32*)(p + 0x2BC) = -1;
+    *(s32*)(p + 0x2C0) = -1;
+    *(u8*)(p + 0x2C4) = 0;
+    *(s32*)(p + 0x2E0) = 0;
+    *(s32*)(p + 0x2E4) = 1;
+    *(u8*)(p + 0x2E8) = 0;
+    *(f32*)(p + 0x2EC) = 0.0f;
+    return arg0;
+}
+
+// 0x800B8C54
+// Ctor: base ctor, then vtable and default state (flags at +0x2A8, +0x2A9 set to 1).
+void* ArmWrestleLightBase_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+    u8* p = (u8*)arg0;
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
+    *(u8**)(p + 0x0) = lbl_8035E778;
+    *(s32*)(p + 0x278) = 0;
+    *(f32*)(p + 0x27C) = 0.0f;
+    *(f32*)(p + 0x280) = 0.0f;
+    *(f32*)(p + 0x284) = 0.0f;
+    *(f32*)(p + 0x288) = 1.0f;
+    *(f32*)(p + 0x28C) = 0.0f;
+    *(f32*)(p + 0x290) = 0.0f;
+    *(f32*)(p + 0x294) = 0.0f;
+    *(f32*)(p + 0x298) = 1.0f;
+    *(f32*)(p + 0x29C) = 0.0f;
+    *(f32*)(p + 0x2A0) = 0.0f;
+    *(f32*)(p + 0x2A4) = 0.0f;
+    *(u8*)(p + 0x2A8) = 1;
+    *(u8*)(p + 0x2A9) = 1;
+    *(f32*)(p + 0x2AC) = 1.0f;
+    return arg0;
+}
+}

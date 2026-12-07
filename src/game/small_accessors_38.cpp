@@ -10,7 +10,6 @@ extern "C" void FrameFx_InitRecords(u8*);
 extern u8 gFriendCodeDashedText[];
 extern u8 lbl_803F2890[];
 extern u8 lbl_804FB5F8[];
-extern u8 lbl_803589B8[];
 
 extern u8 lbl_8036CF40[];
 extern u8 lbl_8036D008[];
@@ -33,10 +32,6 @@ extern "C" u8* fn_80142ED4(void) { return lbl_803F2890; }
 
 // 0x801F5408
 extern "C" u8* fn_801F5408(void) { return lbl_804FB5F8; }
-
-// Object initialisers: the first word (or +0xC, +0x10) gets a table address.
-// 0x800445E4
-extern "C" void HudPowerMeter_Construct(u8* a3) { *(void**)a3 = lbl_803589B8; }
 
 // 0x8010FD14
 extern "C" void book_Construct(u8* a3) {

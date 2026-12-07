@@ -145,12 +145,6 @@ extern "C" u8* fn_801CE49C(u8* a3) {
     return a3 + 0xA8;
 }
 
-// 0x801CE544
-// Returns the address of the block at +0x70.
-extern "C" u8* Particle_GetSpin(u8* a3) {
-    return a3 + 0x70;
-}
-
 // 0x801D050C
 // Stores the float at +0x0 of a4 at +0x0 of a3.
 extern "C" void fn_801D050C(u8* a3, u8* a4) {

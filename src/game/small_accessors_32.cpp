@@ -13,9 +13,7 @@ extern s32 gViewportWidth;
 extern s32 gViewportHeight;
 extern void* gCurrentCamera;
 extern u8  lbl_805FBBA0[];
-extern u8  lbl_805FE338[];
-extern f32 lbl_805FE558;
-extern f32 lbl_805FE5B8;
+
 extern f32 lbl_805FE47C;
 extern f32 lbl_805FB424;
 extern u8  lbl_805FEFEC[];
@@ -55,28 +53,6 @@ extern "C" s32 fn_801CB938(void) { return *(s32*)&gCurrentCamera; }
 
 // 0x80208CE8
 extern "C" u8* fn_80208CE8(void) { return *(u8**)lbl_805FBBA0; }
-
-// The next two write one constant into both float fields at +0x264 and +0x268.
-// 0x800BF700
-extern "C" void MysticBrewVortex_ResetMeter(u8* a3) {
-    f32 v = *(f32*)lbl_805FE338;
-    *(f32*)(a3 + 0x264) = v;
-    *(f32*)(a3 + 0x268) = v;
-}
-
-// 0x800CF2EC
-extern "C" void Stitching_BeginSuccess(u8* a3) { *(f32*)(a3 + 0x8C) = lbl_805FE558; }
-
-// The same code at a second address.
-// 0x800CF500
-extern "C" void Stitching_BeginFailure(u8* a3) { *(f32*)(a3 + 0x8C) = lbl_805FE558; }
-
-// 0x800D1C80
-extern "C" void GestureTest_BeginSuccess(u8* a3) { *(f32*)(a3 + 0x17C) = lbl_805FE5B8; }
-
-// The same code at a second address.
-// 0x800D1CC4
-extern "C" void GestureTest_BeginFailure(u8* a3) { *(f32*)(a3 + 0x17C) = lbl_805FE5B8; }
 
 // 0x800C8320
 extern "C" void fn_800C8320(u8* a3) {

@@ -6,14 +6,10 @@ char* fn_80338BC0(char* s, const char* sub);                    // 0x80338BC0 (s
 u32   strlen(const char* s);
 s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                   // 0x802737A8
 s32   TweenTask_Step(u8* task, f32 dt);                                   // 0x801F2118
-void  fn_8025E014(void* data, u8* ctx);                         // 0x8025E014
-void  fn_8025D7D0(void* data, u8* ctx);                         // 0x8025D7D0
-void  fn_8025F284(void* data, u8* ctx);                         // 0x8025F284
-void  fn_8025E7F8(void* data, u8* ctx);                         // 0x8025E7F8
 
 extern u8   lbl_80348F38[];     // 0x80348F38 (dispatch table)
 extern u8   lbl_8051E680[];     // 0x8051E680 (0x28-byte records)
-extern u8   lbl_805FBA9C;       // 0x805FBA9C (platform/mode, 2 = alternate)
+
 extern s32  gUnpausedLoopVoices;       // 0x805FBABC
 extern s32  gUnpausedLoopVoicesSaved;       // 0x805FBAC0
 extern s32  lbl_805FBAC8;       // 0x805FBAC8
@@ -88,26 +84,6 @@ s32 TweenTask_Update(u8* task, f32 dt) {
     default:
         return 0;
     }
-}
-
-// 0x801FCD9C
-// Aux bus callback of the delay effect (AX passes the three bus buffers and the effect record).
-void AudioFx_DelayAuxCallback(void* data, u8* ctx) {
-    if (lbl_805FBA9C == 2) {
-        fn_8025E014(data, ctx);
-        return;
-    }
-    fn_8025D7D0(data, ctx);
-}
-
-// 0x801FCDCC
-// Aux bus callback of the chorus effect.
-void AudioFx_ChorusAuxCallback(void* data, u8* ctx) {
-    if (lbl_805FBA9C == 2) {
-        fn_8025F284(data, ctx);
-        return;
-    }
-    fn_8025E7F8(data, ctx);
 }
 
 // 0x80202E24

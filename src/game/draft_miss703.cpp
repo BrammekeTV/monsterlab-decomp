@@ -33,8 +33,7 @@ u8*  fn_801483BC(s32 idx);
 void Stitching_Flicker_Update(u8* p, f32 x);
 void* Stitching_FindCamera(void);
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);
-void Quat_GetMatrixAxis(f32* out, u8* quat);
-void CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
+
 void TiltDetector_SetReferenceVector(u8* p, f32* v);
 s32  fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);
 void fn_801F59A4(u8* a3);
@@ -52,7 +51,6 @@ extern f32 lbl_805FE594;
 extern f32 lbl_805FE598;
 extern f32 lbl_805FE5A8;
 
-extern f32 lbl_805FFAC0;
 extern f32 lbl_80600130;
 extern f32 lbl_80600150;
 extern f32 lbl_80600154;
@@ -213,59 +211,6 @@ void RecipesBook_Close(u8* arg0) {
             }
             *(void**)(p + 0x48) = NULL;
         }
-    }
-}
-
-// 0x801AD050
-// Per-frame update of the object's position/velocity block (+0x14..+0x28) and its attached
-// rigid-body transform (+0x10); the tag word at +0x2C selects which correction runs.
-void CollisionPrimitive_Sphere_UpdateTransform(u8* arg0, s32 arg1) {
-    u8 outBuf[0x30];
-    f32 nrm[3];
-    u8* r4;
-
-    *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x14);
-    *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x18);
-    *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x1C);
-    u8* obj = *(u8**)(arg0 + 0x8);
-    CollisionShape_BuildWorldTransform(arg0, obj + 0xC, outBuf, *(f32*)(arg0 + 0x18), *(f32*)(arg0 + 0x14));
-    *(f32*)(arg0 + 0x14) = *(f32*)(outBuf + 0x24);
-    r4 = *(u8**)(arg0 + 0x10);
-    *(f32*)(arg0 + 0x18) = *(f32*)(outBuf + 0x28);
-    *(f32*)(arg0 + 0x1C) = *(f32*)(outBuf + 0x2C);
-    *(f32*)(arg0 + 0x3C) = *(f32*)(obj + 0x24) * (lbl_805FFAC0 * (*(f32*)(r4 + 0x8) + *(f32*)(r4 + 0xC) + *(f32*)(r4 + 0x10)));
-
-    if (*(s32*)(arg0 + 0x2C) == 0x7F20C9C6) {
-        *(f32*)(r4 + 0x18) = *(f32*)(arg0 + 0x14);
-        *(f32*)(r4 + 0x1C) = *(f32*)(arg0 + 0x18);
-        *(f32*)(r4 + 0x20) = *(f32*)(arg0 + 0x1C);
-        f32 k = *(f32*)(arg0 + 0x3C);
-        u8* b = *(u8**)(*(u8**)(arg0 + 0x10) + 0x4);
-        f32 bv[3];
-        bv[0] = *(f32*)(b + 0x0);
-        bv[1] = *(f32*)(b + 0x4);
-        bv[2] = *(f32*)(b + 0x8);
-        Quat_GetMatrixAxis(nrm, b + 0xC);
-        f32 px = *(f32*)(arg0 + 0x14);
-        f32 py = *(f32*)(arg0 + 0x18);
-        f32 pz = *(f32*)(arg0 + 0x1C);
-        f32 dotP = (nrm[0] * px) + ((nrm[1] * py) + (nrm[2] * pz));
-        f32 dotB = (nrm[0] * bv[0]) + ((nrm[1] * bv[1]) + (nrm[2] * bv[2]));
-        f32 lam = -((dotP - dotB) - k);
-        *(f32*)(arg0 + 0x14) = px + nrm[0] * lam;
-        *(f32*)(arg0 + 0x18) = py + nrm[1] * lam;
-        *(f32*)(arg0 + 0x1C) = pz + nrm[2] * lam;
-    }
-    if (*(s32*)(arg0 + 0x2C) == 0x0D5F8BC9) {
-        u8* r3 = *(u8**)(arg0 + 0x10);
-        *(f32*)(r3 + 0x18) = *(f32*)(arg0 + 0x14);
-        *(f32*)(r3 + 0x1C) = *(f32*)(arg0 + 0x18);
-        *(f32*)(r3 + 0x20) = *(f32*)(arg0 + 0x1C);
-    }
-    if (arg1 != 0) {
-        *(f32*)(arg0 + 0x20) = *(f32*)(arg0 + 0x14);
-        *(f32*)(arg0 + 0x24) = *(f32*)(arg0 + 0x18);
-        *(f32*)(arg0 + 0x28) = *(f32*)(arg0 + 0x1C);
     }
 }
 

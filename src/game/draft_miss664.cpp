@@ -7,26 +7,18 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef void (*FnVec)(u8* self, f32* v);
-
 extern "C" {
 
-void  GestureTest_DrawOverlay(u8* p, f32 dt);                           // 0x800D1D3C
-void  GestureTest_PickOrthogonalDir(u8* p);                                   // 0x800D28B8
 void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
 s32   CameraMode_Update(u8* p, f32 dt);                           // 0x800DECD8
-BOOL  PadButtonPressedEdge(s32 button);                              // 0x80147554
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
 f32   Atan2Safe(f32 farg0, f32 farg1);                    // 0x801F60F8
-void  fn_801F6B78(u8* p, f32* v);                           // 0x801F6B78
 
 extern u8  gScriptCtx[];          // 0x803C4298 (+0x8: camera)
 
-extern f32 lbl_805FE5DC;            // 0x805FE5DC (-0.0001)
-extern f32 lbl_805FE5E0;            // 0x805FE5E0 (0.0001)
 extern f32 lbl_805FE9A0;            // 0x805FE9A0 (0.0)
 extern f32 lbl_805FE9B8;            // 0x805FE9B8 (-2 pi)
 extern f32 lbl_805FE9BC;            // 0x805FE9BC (2 pi)
@@ -44,47 +36,6 @@ extern f32 lbl_805FEA38;            // 0x805FEA38 (pi/2)
 }
 // 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
 extern "C++" u8* fn_801B55A8(u8* ent);
-
-// Cycle-vector helpers of GestureTest_UpdateGame: six vec3 at +0x188, current index +0x180, chosen index +0x184.
-static void CycleStep(u8* p, s32 off) {
-    s32 i = *(s32*)(p + off) + 1;
-    *(s32*)(p + off) = i;
-    if (i >= 6) {
-        *(s32*)(p + off) = 0;
-    }
-}
-
-// Dot product of the chosen vector (+0x184) with the current one (+0x180) is near zero.
-static BOOL CycleOrthogonal(u8* p) {
-    f32* a = (f32*)(p + 0x188 + *(s32*)(p + 0x180) * 0xC);
-    f32* b = (f32*)(p + 0x188 + *(s32*)(p + 0x184) * 0xC);
-    f32 d = (b[2] * a[2]) + ((b[0] * a[0]) + (b[1] * a[1]));
-    return d > lbl_805FE5DC && d < lbl_805FE5E0;
-}
-
-// Feeds the current vector to the members at +0x150C and +0x2908.
-static void CycleFeed(u8* p) {
-    f32 v[3];
-    f32* a = (f32*)(p + 0x188 + *(s32*)(p + 0x180) * 0xC);
-    v[0] = a[0];
-    v[1] = a[1];
-    v[2] = a[2];
-    fn_801F6B78(p + 0x150C, v);
-    fn_801F6B78(p + 0x2908, v);
-}
-
-// Steps the current index up to three times until its vector is near-orthogonal to the chosen
-// one and feeds it; falls back to GestureTest_PickOrthogonalDir when none is.
-static void CycleFindOrthogonal(u8* p) {
-    for (s32 n = 0; n < 3; n++) {
-        CycleStep(p, 0x180);
-        if (CycleOrthogonal(p)) {
-            CycleFeed(p);
-            return;
-        }
-    }
-    GestureTest_PickOrthogonalDir(p);
-}
 
 // Clamps an angle to +-2pi, wraps it into +-pi and clamps again.
 static f32 NormalizeAngle(f32 a) {
@@ -129,37 +80,6 @@ struct CamResult {
 };
 
 extern "C" {
-
-// 0x800D163C
-// Debug/menu input: buttons 4 and 5 fire two game-flow signals; button 6 steps the chosen index
-// (+0x184) and button 7 the current index (+0x180) through the six vec3 at +0x188 until a
-// near-orthogonal pair is found and feeds it to +0x150C and +0x2908 (button 6 then sends the
-// chosen vector to the four members +0x1464/+0x150C/+0x2860/+0x2908 through vtable +0x10).
-// Always ends with GestureTest_DrawOverlay(dt).
-void GestureTest_UpdateGame(u8* arg0, f32 dt) {
-    if (PadButtonPressedEdge(4)) {
-        GameFlowSignal((s32)0xC608C842u, 0, 0);
-    } else if (PadButtonPressedEdge(5)) {
-        GameFlowSignal((s32)0x117741C3u, 0, 0);
-    } else if (PadButtonPressedEdge(6)) {
-        CycleStep(arg0, 0x184);
-        if (!CycleOrthogonal(arg0)) {
-            CycleFindOrthogonal(arg0);
-        }
-        f32 v[3];
-        f32* sel = (f32*)(arg0 + 0x188 + *(s32*)(arg0 + 0x184) * 0xC);
-        v[0] = sel[0];
-        v[1] = sel[1];
-        v[2] = sel[2];
-        (*(FnVec*)(*(u8**)(arg0 + 0x1464) + 0x10))(arg0 + 0x1464, v);
-        (*(FnVec*)(*(u8**)(arg0 + 0x150C) + 0x10))(arg0 + 0x150C, v);
-        (*(FnVec*)(*(u8**)(arg0 + 0x2860) + 0x10))(arg0 + 0x2860, v);
-        (*(FnVec*)(*(u8**)(arg0 + 0x2908) + 0x10))(arg0 + 0x2908, v);
-    } else if (PadButtonPressedEdge(7)) {
-        CycleFindOrthogonal(arg0);
-    }
-    GestureTest_DrawOverlay(arg0, dt);
-}
 
 // 0x800E3304
 // Camera-follow helper: writes the camera's eye point (+0x80) to arg1 and the unit direction to

@@ -9,10 +9,6 @@
 extern "C" {
 u8*   fn_801483BC(s32 idx);                                          // 0x801483BC
 
-void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);              // 0x801ACD08
-void  MtxFromLocatorRotation(f32 out[12], const void* rot);          // 0x80143CA8
-void  fn_801443B0(f32* m);                                           // 0x801443B0
-
 u8*   fn_801F59F0(u8* p);                                            // 0x801F59F0
 u8*   fn_801F5A14(u8* p, u8* q);                                     // 0x801F5A14
 void  fn_801F5E48(void* a, s32 b);                                   // 0x801F5E48
@@ -22,11 +18,9 @@ s32   fn_801FA0A8(u8* list, s32 mode, f32* plane, s32 index, f32* outT, f32* sta
 
 extern f32 lbl_805FFAB8;  // 0x805FFAB8 (0.0)
 extern f32 lbl_805FFABC;  // 0x805FFABC (1.0)
-extern f32 lbl_805FFAC0;  // 0x805FFAC0 (1/3)
-extern f32 lbl_805FFAC8;  // 0x805FFAC8 (+epsilon)
-extern f32 lbl_805FFAE0;  // 0x805FFAE0 (-epsilon)
+
 extern f32 lbl_805FFAE4;  // 0x805FFAE4 (tiny direction epsilon)
-extern f32 lbl_805FFAE8;  // 0x805FFAE8 (rotation scale)
+
 extern f32 lbl_806001DC;  // 0x806001DC (0.0)
 extern f32 lbl_806001D4;  // 0x806001D4 (-1.0)
 extern f32 lbl_80600208;  // 0x80600208 (5.0)
@@ -146,60 +140,6 @@ s32 SegmentVsAabb(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin) {
     *(f32*)(out + 0x18) = (lbl_805FFABC - t) * len;
     if (t > -margin && t < len + margin) return 1;
     return 0;
-}
-
-// 0x801B01A8
-// Recomputes the object's matrix (+0x3C, 4x3): the locator rotation of its definition (obj+8)
-// concatenated with the matrix from CollisionShape_BuildWorldTransform, new position at +0x14, scale at +0x6C.
-// If snap is set the previous position (+0x20) is also set to the new one.
-void CollisionPrimitive_OBBox_UpdateTransform(u8* obj, s32 snap) {
-    *(f32*)(obj + 0x20) = *(f32*)(obj + 0x14);
-    *(f32*)(obj + 0x24) = *(f32*)(obj + 0x18);
-    *(f32*)(obj + 0x28) = *(f32*)(obj + 0x1C);
-    f32 B[12];
-    // f1/f2 are the +0x18/+0x14 values loaded for the copy above and still live at the call
-    CollisionShape_BuildWorldTransform(obj, *(u8**)(obj + 0x8) + 0xC, (u8*)B, *(f32*)(obj + 0x18), *(f32*)(obj + 0x14));
-    u8* def = *(u8**)(obj + 0x8);
-    *(f32*)(obj + 0x14) = B[9];
-    *(f32*)(obj + 0x18) = B[10];
-    *(f32*)(obj + 0x1C) = B[11];
-    f32 rot[3];
-    rot[0] = *(f32*)(def + 0x34) * lbl_805FFAE8;
-    rot[1] = *(f32*)(def + 0x38) * lbl_805FFAE8;
-    rot[2] = *(f32*)(def + 0x3C) * lbl_805FFAE8;
-    MtxFromLocatorRotation((f32*)(obj + 0x3C), rot);
-    f32* M = (f32*)(obj + 0x3C);
-    f32 A[12];
-    for (s32 i = 0; i < 12; i++) A[i] = M[i];
-    // M = A * B (3x3 part); translation row = B.t + A.t * B
-    for (s32 i = 0; i < 3; i++) {
-        for (s32 j = 0; j < 3; j++) {
-            M[i * 3 + j] = (B[6 + j] * A[i * 3 + 2]) + ((B[j] * A[i * 3 + 0]) + (B[3 + j] * A[i * 3 + 1]));
-        }
-    }
-    for (s32 j = 0; j < 3; j++) {
-        M[9 + j] = B[9 + j] + ((B[6 + j] * A[11]) + ((B[j] * A[9]) + (B[3 + j] * A[10])));
-    }
-    u8* sc = *(u8**)(obj + 0x10);
-    f32 avg = lbl_805FFAC0 * (*(f32*)(sc + 0x10) + (*(f32*)(sc + 0x8) + *(f32*)(sc + 0xC)));
-    s32 unit = 0;
-    if (avg > lbl_805FFAE0 && avg < lbl_805FFAC8) unit = 1;
-    if (unit == 0) {
-        unit = 0;
-        f32 dev = lbl_805FFAC0 * (*(f32*)(sc + 0x10) + (*(f32*)(sc + 0x8) + *(f32*)(sc + 0xC))) - lbl_805FFABC;
-        if (dev > lbl_805FFAE0 && dev < lbl_805FFAC8) unit = 1;
-        if (unit == 0) fn_801443B0(M);
-    }
-    u8* sc2 = *(u8**)(obj + 0x10);
-    u8* def2 = *(u8**)(obj + 0x8);
-    *(f32*)(obj + 0x6C) = *(f32*)(def2 + 0x28) * *(f32*)(sc2 + 0x8);
-    *(f32*)(obj + 0x70) = *(f32*)(def2 + 0x2C) * *(f32*)(sc2 + 0xC);
-    *(f32*)(obj + 0x74) = *(f32*)(def2 + 0x30) * *(f32*)(sc2 + 0x10);
-    if (snap != 0) {
-        *(f32*)(obj + 0x20) = *(f32*)(obj + 0x14);
-        *(f32*)(obj + 0x24) = *(f32*)(obj + 0x18);
-        *(f32*)(obj + 0x28) = *(f32*)(obj + 0x1C);
-    }
 }
 
 // 0x801F43B0

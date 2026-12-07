@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern "C++" u8* gGlobalSettings;     // 0x805FB7A4 (pointer to the settings block)
-extern "C++" u8  gLevelSingleBank;    // 0x805FB7E0 (level flag: one bank of zone memory)
+
 extern u8        gScriptResultRegister[];      // 0x805FB89C (script result register, 32 bits)
 extern u8        lbl_805FB890[];      // 0x805FB890 (fallback hook handler pointer)
 extern const char lbl_80385BD8[];     // 0x80385BD8 ("Hook Parameters failed NULL check for HOOK%03d\n")
@@ -77,74 +77,6 @@ s32 Settings_ItemIndexInGroup(s32 id) {
         sizeBase += size;
     }
     return 0;
-}
-
-// 0x801D3A84
-// Memory budget for an item id: 0 gives the base amount, ids in the first 6 groups give their
-// per-group amount (with the level-single-bank adjustments), later groups give derived values.
-u32 Zone_GetMemoryBudget(s32 id) {
-    s32 result = 0;
-    if (id == 0) {
-        return *(s32*)(gGlobalSettings + 0x4);
-    }
-    u8* s = gGlobalSettings;
-    s32 size0 = *(s32*)(s + 0x34);
-    if (size0 > 0 && id <= *(s32*)(s + 0x68)) {
-        result = *(s32*)(s + 0x8);
-        if (gLevelSingleBank != 0) {
-            result -= *(s32*)(s + 0xC) + *(s32*)(s + 0x10) + *(s32*)(s + 0x14) + *(s32*)(s + 0x18) + *(s32*)(s + 0x1C);
-        }
-        return result;
-    }
-    s32 size1 = *(s32*)(s + 0x38);
-    s32 size2 = *(s32*)(s + 0x3C);
-    s32 size3 = *(s32*)(s + 0x40);
-    s32 size4 = *(s32*)(s + 0x44);
-    s32 size5 = *(s32*)(s + 0x48);
-    // Groups 1..5: one amount each, forced to 1 on odd offsets when the level has two banks.
-    s32 idBase = 0;
-    for (s32 i = 1; i <= 5; i++) {
-        s32 size = *(s32*)(s + 0x34 + i * 4);
-        idBase += *(s32*)(s + 0x68 + (i - 1) * 4);
-        s32 idEnd = idBase + *(s32*)(s + 0x68 + i * 4);
-        if (size > 0 && id <= idEnd) {
-            result = *(s32*)(s + 0x8 + i * 4);
-            if (gLevelSingleBank == 0 && (id - (idBase + 1)) % 2 == 1) {
-                result = 1;
-            }
-            return result;
-        }
-    }
-    // Groups 6..12: cumulative id ranges.
-    s32 idEnd = 0;
-    for (s32 i = 0; i < 6; i++) {
-        idEnd += *(s32*)(s + 0x68 + i * 4);
-    }
-    for (s32 i = 6; i < 13; i++) {
-        s32 size = *(s32*)(s + 0x34 + i * 4);
-        idEnd += *(s32*)(s + 0x68 + i * 4);
-        if (size > 0 && id <= idEnd) {
-            switch (i) {
-            case 6:
-                return *(s32*)(s + 0x20);
-            case 7:
-                return *(s32*)(s + 0x24);
-            case 8:
-                return (size1 - 1) * *(s32*)(s + 0xC) + (size2 - 1) * *(s32*)(s + 0x10) +
-                       (size3 - 1) * *(s32*)(s + 0x14) + (size4 - 1) * *(s32*)(s + 0x18) +
-                       (size5 - 1) * *(s32*)(s + 0x1C);
-            case 9:
-                return *(s32*)(s + 0x28);
-            case 10:
-                return (*(s32*)(s + 0x58) * *(s32*)(s + 0x28)) / size;
-            case 11:
-                return *(s32*)(s + 0x28);
-            default:
-                return *(s32*)(s + 0x2C);
-            }
-        }
-    }
-    return result;
 }
 
 // 0x801E1BD4

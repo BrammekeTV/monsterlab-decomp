@@ -5,8 +5,6 @@
 
 extern "C" {
 
-void OSReport(const char* fmt, ...);
-s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 u32 RandomU32(void);                                         // 0x80143460
 void TextureRelease(void* tex);                              // 0x80184028
 f32 cosf(f32 x);
@@ -21,30 +19,17 @@ void MysticBrewProjectile_UpdateMove(u8* item, u8* ctx, u8* flag, f32 dt);      
 s32 MysticBrewProjectile_IsOutOfRange(u8* item, const f32* vec);                   // 0x800BF044
 void fn_800BF158(u8* item);                                  // 0x800BF158
 void MysticBrewZones_Update(u8* p, f32 dt);                                      // 0x800BFF64
-u8* TrackPieceGroups_PickFree(u8** obj, s32 kind);                         // 0x800C253C
-void Stitching_Item_UpdateVisibility(u8* item);                                   // 0x800C6F18
-void fn_800C72C4(u8* item, u8* other);                       // 0x800C72C4
-void fn_800C8984(u8* p);                                     // 0x800C8984
-void fn_800C89F0(u8* p);                                     // 0x800C89F0
+
 s32 IdNameRecord_Reset(void* h);                                    // 0x801098DC
 s32 fn_80109A0C(void* h);                                    // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 
-void* MemAllocCounted(s32 n);                                    // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                  // 0x80209814
-void SoundVoiceHandle_Release(s32 handle);                                // 0x8020A398
-void* WiiDriverHeap_AllocAligned(void* unused, s32 value);                  // 0x80207814
-void WiiDriverHeap_FreeAligned(void* unused, s32 value);                   // 0x8020788C
-const char* SoErrorName(s32 code);                                       // 0x8020716C
-s32 fn_80323644(void* tbl, void* a, void* b);                // 0x80323644
-s32 fn_80323908(void);                                       // 0x80323908
 f32 fn_8033F1FC(f32 y, f32 x);                               // 0x8033F1FC (MSL atan2)
 f64 fn_8033F1F8(f64 x);                                      // 0x8033F1F8 (MSL asin)
 
 extern u8 lbl_805FB1A1;         // 0x805FB1A1
-extern void* gVoiceSfxHandle;      // 0x805FBBAC (voice SFX handle)
-extern s32 lbl_805FB380;        // 0x805FB380
+
 extern u8* lbl_805FB298;        // 0x805FB298
 extern u8* lbl_805FB29C;        // 0x805FB29C
 extern u8* lbl_805FB2A0;        // 0x805FB2A0
@@ -55,9 +40,6 @@ extern u8 lbl_805FBAA4;         // 0x805FBAA4
 extern u8 lbl_805F98C0;         // 0x805F98C0
 extern u8 lbl_805F98C1;         // 0x805F98C1
 extern u8 gVoiceSlots[];       // 0x8051E6A8
-extern u8 gNetErrorText[];       // 0x80386ED0 (debug string block)
-extern s32 lbl_805FBB4C;        // 0x805FBB4C
-extern s32 lbl_805FBB50;        // 0x805FBB50
 
 // Shared helper for the two spin-offset functions: scrambles a random offset of the
 // base vector and rotates a fixed axis by it. lo and span are in degrees (scaled by 1/90).
@@ -77,15 +59,6 @@ static void SpinOffset(f32* out, const f32* base, f32 lo, f32 span) {
     out[0] = base[0] + ay.x * scale;
     out[1] = base[1] + ay.y * scale;
     out[2] = base[2] + ay.z * scale;
-}
-
-// Voice-handle slot helper: lazily creates the shared object in gVoiceSfxHandle.
-static void EnsureVoiceSlot(void) {
-    if (gVoiceSfxHandle == NULL) {
-        void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
-        gVoiceSfxHandle = v;
-    }
 }
 
 // Returns the low 32 bits of a u64 as a pointer (matches the PPC r4 half of a 64-bit return).
@@ -138,88 +111,6 @@ void MysticBrew_UpdateObjects(u8* p, f32 dt) {
 // Random offset of arg1 into arg0 (spin by 60 + 75*rand degrees, scaled).
 void MysticBrew_RandomGhostOffset(u8* arg0, u8* arg1) {
     SpinOffset((f32*)arg0, (const f32*)arg1, 60.0f, 75.0f);
-}
-
-// 0x800BE148
-// Same as MysticBrew_RandomGhostOffset with a 45 + 90*rand degree spin.
-void MysticBrew_RandomPowerUpOffset(f32* arg0, u8* arg1) {
-    SpinOffset(arg0, (const f32*)arg1, 45.0f, 90.0f);
-}
-
-// 0x800C7FB0
-// Walks three record tables (0x14-byte stride); for types 2..5 it refreshes the item and,
-// for type 5, forwards the item to the callbacks fn_800C89F0 / fn_800C8984.
-void Stitching_Objects_UpdateRecords(u8* p) {
-    s32 i;
-    for (i = 0; i < *(s32*)(p + 0x1784); i++) {
-        u8* rec = p + 0x14 * i;
-        u8* item = p + 0x14 + 0x14 * i;
-        s32 type = *(s32*)(rec + 0x24);
-        if ((u32)(type - 2) <= 3U) {
-            s32 flagged = (type == 2 || type == 3 || type == 5) ? 1 : 0;
-            Stitching_Item_UpdateVisibility(item); // returns nothing; r4 is leftover below
-            if (*(s32*)(rec + 0x24) == 5) {
-                fn_800C72C4(item, 0 /* leftover r4 */);
-                if (flagged) {
-                    fn_800C89F0(p);
-                }
-            }
-        }
-    }
-    for (i = 0; i < *(s32*)(p + 0x1788); i++) {
-        u8* rec = p + 0x14 * i;
-        u8* item = p + 0x7E4 + 0x14 * i;
-        s32 type = *(s32*)(rec + 0x7F4);
-        if ((u32)(type - 2) <= 3U) {
-            Stitching_Item_UpdateVisibility(item); // returns nothing; r4 is leftover below
-            if (*(s32*)(rec + 0x7F4) == 5) {
-                fn_800C72C4(item, 0 /* leftover r4 */);
-                fn_800C8984(p);
-            }
-        }
-    }
-    for (i = 0; i < *(s32*)(p + 0x178C); i++) {
-        u8* rec = p + 0x14 * i;
-        u8* item = p + 0xFB4 + 0x14 * i;
-        s32 type = *(s32*)(rec + 0xFC4);
-        if ((u32)(type - 2) <= 3U) {
-            Stitching_Item_UpdateVisibility(item); // returns nothing; r4 is leftover below
-            if (*(s32*)(rec + 0xFC4) == 5) {
-                fn_800C72C4(item, 0 /* leftover r4 */);
-            }
-        }
-    }
-}
-
-// 0x800CD7D8
-// Picks a kind (1, 2 or 3) from a random roll and the object's current state at +0x20.
-u8* StitchingTileSetPool_PickKind(u8* arg0, u8* arg1, s32 arg2) {
-    s32 state = *(s32*)(arg0 + 0x20);
-    u32 r;
-    if (state == 3) {
-        if ((RandomU32() & 0xF) < 0xEU) {
-            return TrackPieceGroups_PickFree((u8**)arg0, 1);
-        }
-        *(s32*)(arg0 + 0x20) = 2;
-        return TrackPieceGroups_PickFree((u8**)arg0, 2);
-    }
-    if (state == 2) {
-        if ((RandomU32() & 0xF) < 0xEU) {
-            return TrackPieceGroups_PickFree((u8**)arg0, 1);
-        }
-        *(s32*)(arg0 + 0x20) = 3;
-        return TrackPieceGroups_PickFree((u8**)arg0, 3);
-    }
-    r = RandomU32() % 18U;
-    if (r < 0xEU) {
-        return TrackPieceGroups_PickFree((u8**)arg0, 1);
-    }
-    if (r < 0x10U) {
-        *(s32*)(arg0 + 0x20) = 2;
-        return TrackPieceGroups_PickFree((u8**)arg0, 2);
-    }
-    *(s32*)(arg0 + 0x20) = 3;
-    return TrackPieceGroups_PickFree((u8**)arg0, 3);
 }
 
 // 0x800DD3D4
@@ -376,63 +267,6 @@ void PartsBook_Close(u8* arg0) {
     }
 }
 
-// 0x801B6554
-// Plays sound arg1 for the object arg0. When arg2 is set the previous sound handle at +0xAC
-// is stopped first and the new handle is stored there (arg3 selects the 0 position variant).
-void Entity_PlaySound(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
-    if (arg1 == 0) {
-        return;
-    }
-    if (arg2 != 0) {
-        s32 h = *(s32*)(arg0 + 0xAC);
-        if (h != -1) {
-            SoundVoiceHandle_Release(h);
-            *(s32*)(arg0 + 0xAC) = -1;
-        }
-        EnsureVoiceSlot();
-        if (arg3 != 0) {
-            *(s32*)(arg0 + 0xAC) = PlaySound((u32)arg1, 0, 0, 0, arg2, 0);
-        } else {
-            *(s32*)(arg0 + 0xAC) = PlaySound((u32)arg1, (s32)(u64)arg0, *(s32*)(arg0 + 0x4), 0, arg2, 0);
-        }
-    } else {
-        EnsureVoiceSlot();
-        if (arg3 != 0) {
-            PlaySound((u32)arg1, 0, 0, 0, arg2, 0);
-        } else {
-            PlaySound((u32)arg1, (s32)(u64)arg0, *(s32*)(arg0 + 0x4), 0, arg2, 0);
-        }
-    }
-}
-
-// 0x801B66EC
-// Same as Entity_PlaySound with an extra sound parameter (arg4) passed as the last PlaySound argument.
-void Entity_PlaySoundEx(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    if (arg1 == 0) {
-        return;
-    }
-    if (arg2 != 0) {
-        s32 h = *(s32*)(arg0 + 0xAC);
-        if (h != -1) {
-            SoundVoiceHandle_Release(h);
-            *(s32*)(arg0 + 0xAC) = -1;
-        }
-        EnsureVoiceSlot();
-        if (arg3 != 0) {
-            *(s32*)(arg0 + 0xAC) = PlaySound((u32)arg1, 0, 0, 0, arg2, arg4);
-        } else {
-            *(s32*)(arg0 + 0xAC) = PlaySound((u32)arg1, (s32)(u64)arg0, *(s32*)(arg0 + 0x4), 0, arg2, arg4);
-        }
-    } else {
-        EnsureVoiceSlot();
-        if (arg3 != 0) {
-            PlaySound((u32)arg1, 0, 0, 0, arg2, arg4);
-        } else {
-            PlaySound((u32)arg1, (s32)(u64)arg0, *(s32*)(arg0 + 0x4), 0, arg2, arg4);
-        }
-    }
-}
-
 // 0x801CA624
 // Rotates the vector at arg0+0x5C+0x6C (x, y, z) by the three angles in arg1 (x, y, z times pi/2),
 // then stores the result into arg0+0x30..0x38 and the constant from +0x78 into +0x3C.
@@ -576,40 +410,6 @@ void fn_801FCDE4(u8* arg0) {
     lbl_805F98C0 = 1;
     lbl_805F98C1 = 1;
     lbl_805FBAA4 = 0;
-}
-
-// 0x802078E8
-// One-time setup: registers the two callbacks in a table and runs fn_80323644 / fn_80323908,
-// logging the outcome. Returns 1 on success, 0 on failure.
-s32 WiiDriver_InitSockets(void) { // lint:ok
-    void* tbl[2];
-    s32 r;
-    s32 r2;
-
-    if (lbl_805FB380 != 0) {
-        return 1;
-    }
-    OSReport((const char*)(gNetErrorText + 0x4D0));
-    tbl[0] = (void*)WiiDriverHeap_AllocAligned;
-    tbl[1] = (void*)WiiDriverHeap_FreeAligned;
-    lbl_805FBB4C = 0;
-    lbl_805FBB50 = 0;
-    r = fn_80323644(tbl, (void*)WiiDriverHeap_FreeAligned, (void*)WiiDriverHeap_AllocAligned);
-    lbl_805FBB4C = r;
-    if (r == -28 || r == -49) {
-        OSReport((const char*)(gNetErrorText + 0x4DC), lbl_805FBB4C, SoErrorName(lbl_805FBB4C));
-        return 0;
-    }
-    OSReport((const char*)(gNetErrorText + 0x4F0));
-    OSReport((const char*)(gNetErrorText + 0x4FC));
-    r2 = fn_80323908();
-    lbl_805FBB50 = r2;
-    if (r2 != 0 && (r2 >= 0 || r2 != -7)) {
-        OSReport((const char*)(gNetErrorText + 0x4DC), lbl_805FBB50, SoErrorName(lbl_805FBB50));
-        return 0;
-    }
-    OSReport((const char*)(gNetErrorText + 0x4F0));
-    return 1;
 }
 
 }  // extern "C"
