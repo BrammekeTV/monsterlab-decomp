@@ -98,6 +98,11 @@
  ],
  "changelog": [
   {
+   "date": "2026-12-08",
+   "time": "00:48",
+   "text": "Smoother scene changes: walking into a new area, like the Command Room to the Trouble-Scope, no longer makes the models on screen (such as Fuseless) burst into shards during the fade, and the sound no longer drops out while the next level loads (#543)."
+  },
+  {
    "date": "2026-12-07",
    "time": "20:48",
    "text": "The black hole head mod's first attack, Singularity Beam, now fires an animated beam: the disc spins up, a fiery beam twists out of the black hole into the opponent, and a vortex and shockwave play at the impact (#541). Naming batch 60 named 118 more functions, including the lab book screens and the UI and audio helpers (#542)."
