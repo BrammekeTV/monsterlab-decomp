@@ -204,7 +204,6 @@ const char* PortSoftSdk(u32 addr) {
         // Wii Remote library calls that do nothing while there is no controller on PC.
         {0x802727E0, "WPAD: rumble motor (WPADDisconnect)"},
         {0x80272AB0, "WPAD: WPADSetDataFormat"},
-        {0x80272B64, "WPAD: fn_80272B64"},
         {0x802737A8, "WPAD: speaker control (WPADControlSpeaker)"},
         {0x80274F80, "WPAD: can send speaker data (WPADCanSendStreamData)"},
         {0x80275004, "WPAD: send speaker data (WPADSendStreamData)"},

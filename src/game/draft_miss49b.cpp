@@ -244,7 +244,7 @@ void fn_80009748(void* arg0, u8 arg1) {
 // 0x8000C314
 void fn_8000C314(u8* arg0) {
     u32 sp8;
-    u8 sp10[0x10];
+    u8 sp10[0x18];   // WPADInfo
 
     sp8 = 0;
     if (WPADProbe(0, &sp8) == 0 && fn_80272B64(0, sp10) == 0 && *(u32*)(sp10 + 0xC) != 0) {

@@ -717,6 +717,18 @@ s32 WPADProbe(s32 chan, u32* type) {
     return 0;
 }
 
+// WPADGetInfo(channel, WPADInfo*): 0 and the remote's state, -1 without a controller. WPADInfo is 0x18 bytes:
+// BOOL dpd, speaker, attach, lowBat, nearempty, then u8 battery, led, protocol, firmware. The game reads lowBat
+// (+0xC) to show its low-battery warning, so the struct must always be written: left as it was, the warning
+// came and went with whatever the caller's stack held.
+s32 fn_80272B64(s32 chan, u8* info) {
+    if (chan != 0) return -1;
+    memset(info, 0, 0x18);
+    *(s32*)(info + 0x8) = 1;     // attach: the Nunchuk
+    info[0x14] = 4;              // battery: full
+    return 0;
+}
+
 }  // extern "C"
 
 // The self-test's pad: buttons, the left stick's x, the right stick's x and y, and the two triggers.
