@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "01:32",
+   "text": "54 more small script routines are decompiled (round 36), and two routines from the last round (the brain toss throw and the brazier wand) now read the world state from the right place."
+  },
+  {
+   "date": "2026-12-07",
    "time": "01:24",
    "text": "49 routines of the track framework shared by the castle saw and astral rift experiments (track pieces, groups and rings) now have proper names, and 115 more small script routines are decompiled (round 35)."
   },
