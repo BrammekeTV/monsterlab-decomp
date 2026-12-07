@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "14:53",
+   "text": "99 more routines have proper names: the mystic brew meter and zones, vector maths, state machines, upper-body animations, and the Home button menu's icon and font."
+  },
+  {
+   "date": "2026-12-07",
    "time": "14:41",
    "text": "21 of our decompiled yes/no checks (among them whether a conversation popup is showing) now hand back a clean answer to the routines and scripts that ask, as on the Wii."
   },
