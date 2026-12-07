@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "02:04",
+   "text": "Tidier lab: the stitching experiment's routines now live together in one place, with the game playing exactly as before."
+  },
+  {
+   "date": "2026-12-07",
    "time": "01:53",
    "text": "Milestone: every one of the game's 8548 routines is now accounted for in our code, and the last four calls that pointed at missing routines (in the battle flow and the lab books) now reach the right ones."
   },
