@@ -881,13 +881,92 @@ STAGES = [
           press=("A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
           pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490"),
           path="playthrough_neverglades_bug_path.txt"),
-    # Later stages go here (a deadline after 484900, frames counted from the run's start).
+    # Back on the map the monster stands at the next forcefield: A, then Electro-Trace again (the frame picks the
+    # picture; SHIFTS puts the start where it draws the recorded spiral and waves).
+    Stage("trace2", "the second forcefield: Electro-Trace again, the challenge won", 458100,
+          [call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000),
+           call("minigame_gameflow_control_success_outro_entry", 457000), call("SetFinalChallengeScore", 457000)],
+          press=("A@455263", "A@455863", "A@456263", "A@456760-457450"),
+          pointer=("1401,786@455763", "1401,786@455838", "1401,786@456138", "1401,930@456163", "1401,930@456238",
+                   "1401,930@456638"),
+          path="playthrough_neverglades_trace_path.txt"),
+    # The Success screen's A, then UP from the forcefield: another Bug Mashing, played with the first one's input (its frames, moved by SHIFTS).
+    Stage("bugmash2", "UP: Bug Mashing again, the bugs swatted, the Success screen", 463100,
+          [call("StartChallenge", 458900), call("minigame_gameflow_control_gameplay_entry", 461000),
+           call("minigame_gameflow_control_success_outro_entry", 461800), call("minigame_gameflow_control_success_outro_exit", 462300)],
+          press=("A@456964", "UP@458694-458794", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
+          pointer=("1320,855@456904", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("trace3", "UP is blocked by a forcefield: Electro-Trace, the challenge won", 458100,
+          [call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000),
+           call("minigame_gameflow_control_success_outro_entry", 457000), call("SetFinalChallengeScore", 457000)],
+          press=("A@455263", "A@455863", "A@456263", "A@456760-457450"),
+          pointer=("1401,786@455763", "1401,786@455838", "1401,786@456138", "1401,930@456163", "1401,930@456238",
+                   "1401,930@456638"),
+          path="playthrough_neverglades_trace_path.txt"),
+    Stage("bugmash3", "LEFT past the forcefield: Bug Mashing, the challenge won", 463100,
+          [call("StartChallenge", 458900), call("minigame_gameflow_control_gameplay_entry", 461000),
+           call("minigame_gameflow_control_success_outro_entry", 461800), call("minigame_gameflow_control_success_outro_exit", 462300)],
+          press=("LEFT@459048-459148", "A@457328", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
+          pointer=("1320,855@457273", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("trace4", "the next forcefield: Electro-Trace, the challenge won", 458100,
+          [call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000),
+           call("minigame_gameflow_control_success_outro_entry", 457000), call("SetFinalChallengeScore", 457000)],
+          press=("A@455263", "A@455863", "A@456263", "A@456760-457450"),
+          pointer=("1401,786@455763", "1401,786@455838", "1401,786@456138", "1401,930@456163", "1401,930@456238",
+                   "1401,930@456638"),
+          path="playthrough_neverglades_trace_path.txt"),
+    Stage("bugmash4", "the moving challenge arrives: Bug Mashing, the challenge won", 463100,
+          [call("StartChallenge", 458900), call("minigame_gameflow_control_gameplay_entry", 461000),
+           call("minigame_gameflow_control_success_outro_entry", 461800), call("minigame_gameflow_control_success_outro_exit", 462300)],
+          press=("A@457922", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530"),
+          pointer=("1320,855@457867", "1401,786@460400", "1401,930@460800", "1320,855@462490"),
+          path="playthrough_neverglades_bug_path.txt"),
+    # The way to the lab: north is blocked, east a patrol holds a forcefield.
+    Stage("swpatrol2", "UP to the character node, RIGHT: a patrol, won by the battle driver, results, Field Repair", 478932,
+          [state("battle won", r"battle result: victory", 472632),
+           call("ExplorationInit", 474632),
+           call("DeinitChallenge", 477632)],
+          press=("UP@465142-465242", "RIGHT@467141-467241", "A@475365", "A@475715", "A@476715", "A@476965", "STICK_UP@477365-477665",
+                 "SWING@477415-478315", "STICK_LEFT@477865-478015", "STICK_RIGHT@478065-478215"),
+          pointer=("1431,939@475165", "570,849@475665", "1395,786@476685", "1389,936@476865", "1350,855@478765"),
+          driver=("d@467131-478931:2",)),
+    Stage("trace5", "the forcefield behind the patrol: Electro-Trace, the challenge won", 458100,
+          [call("StartChallenge", 455000), call("minigame_gameflow_control_gameplay_entry", 456000),
+           call("minigame_gameflow_control_success_outro_entry", 457000), call("SetFinalChallengeScore", 457000)],
+          press=("A@455263", "A@455863", "A@456263", "A@456760-457450"),
+          pointer=("1401,786@455763", "1401,786@455838", "1401,786@456138", "1401,930@456163", "1401,930@456238",
+                   "1401,930@456638"),
+          path="playthrough_neverglades_trace_path.txt"),
+    # Zig's last words at the dome, then LEFT, LEFT and UP to Dr. Sonderbar.
+    Stage("zigdome", "Zig's thanks at the dome, the walk to Dr. Sonderbar's node", 469859,
+          [call("StartConversationID", 457559), call("AddJournalEntry", 457559),
+           state("on Dr. Sonderbar's node", r"map node -210920438 ", 468859)],
+          press=("A@457529", "A@460159-465359/300", "LEFT@465869-465969",
+                 "LEFT@467469-467569", "UP@469169-469269"),
+          pointer=("1320,855@457479",)),
+    Stage("sonderbar", "Dr. Sonderbar: her talk, the quest to find her ends, she asks for tree samples (Yes / No)", 477359,
+          [call("StartConversationID", 470059), call("EndQuest", 472859)],
+          press=("A@470159", "A@470959-476859/300")),
+    Stage("samples", "Yes: the tree samples quest starts (0/5)", 480059,
+          [call("StartQuest", 478859), call("AddJournalEntry", 478859), call("StopConversation", 479059)],
+          press=("A@479009", "A@479459"),
+          pointer=("1215,594@478909",)),
+    # Later stages go here (a deadline after 553200, frames counted from the run's start).
 ]
 
 # Stages that run later than the frames written above: (first stage, frames). Everything from that stage on is
 # moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
 # of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
 SHIFTS = [
+    ("trace5", 23773),   # the fifth forcefield
+    ("bugmash4", -389),  # the moving challenge arrives at 508552
+    ("trace4", 9284),    # the fourth forcefield
+    ("bugmash3", 216),   # this start frame lets the recorded swats win
+    ("trace3", 9441),    # the third forcefield
+    ("bugmash2", 572),   # the second Bug Mashing starts at 490000
+    ("trace2", 8443),    # the second forcefield: this start frame draws the recorded picture
     ("zig2", 1),         # the frame picks the Electro-Trace picture: this one draws the recorded spiral and waves
     ("fusion", -4023),   # the castle is reached at 320521 since the re-recorded pumpkin hunt
     ("pumpkin4", 850),   # the fourth pumpkin comes later now that patrol6 is short
