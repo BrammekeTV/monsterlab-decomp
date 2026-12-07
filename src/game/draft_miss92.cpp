@@ -41,7 +41,7 @@ extern s32  lbl_805FB500;                // 0x805FB500
 extern s32  lbl_805FB504;                // 0x805FB504
 extern u8   gGXShadowFlags;                // 0x805FB50C (GX shadow flags byte)
 extern s32  gGXShadowWord;                // 0x805FB514
-extern u8   lbl_803488F0[];              // 0x803488F0 (24 byte GX table)
+extern u8   gCopyFilterPattern[];              // 0x803488F0 (24 byte GX table)
 extern u8   lbl_80348F38[];              // 0x80348F38 (shader overlay dispatch table)
 extern f32  lbl_80376BD8[];              // 0x80376BD8 (3 floats)
 extern u8   lbl_8040AD70[];              // 0x8040AD70 (blur/downsample target records)
@@ -199,11 +199,11 @@ void DisplayList_DrainDeferred(void) {
 }
 
 // 0x8014EAF4
-// Writes the 24-byte table lbl_803488F0 to the GX BP registers (0x41/0x11 header, then the
+// Writes the 24-byte table gCopyFilterPattern to the GX BP registers (0x41/0x11 header, then the
 // 0x01..0x04 packed nibble words), a pair of 0xFE masks/0x0F clears, and the 0x43 mode word.
 // The stack copy of the table in the original is dead and omitted.
 void fn_8014EAF4(void) {
-    const u8* t = lbl_803488F0;
+    const u8* t = gCopyFilterPattern;
     u32 w1 = ((u32)t[4] << 16) | ((u32)t[3] << 12) | (((u32)t[2] << 8) | ((u32)t[0] | ((u32)t[1] << 4)))
              | (((u32)t[5] << 20) | 0x01000000);
     u32 w2 = ((u32)t[11] << 20);

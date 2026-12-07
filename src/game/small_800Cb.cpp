@@ -24,10 +24,10 @@ u8* TrackRing_Delete(u8* p, s32 del);                                // 0x800C27
 extern "C" u8* PathTrackPiece_Delete(u8* p, s32 del);                                // 0x800C40C0
 
 extern u8  lbl_8035ED08[];  // 0x8035ED08 (vtable)
-extern s32 lbl_805FB178;    // 0x805FB178 (skitter sound user count)
-extern s32 lbl_805F8C38;    // 0x805F8C38 (skitter sound handle, -1 = none)
-extern s32 lbl_805FB17C;    // 0x805FB17C (eating sound user count)
-extern s32 lbl_805F8C3C;    // 0x805F8C3C (eating sound handle, -1 = none)
+extern s32 gSkitterSoundUsers;    // 0x805FB178 (skitter sound user count)
+extern s32 gSkitterSoundHandle;    // 0x805F8C38 (skitter sound handle, -1 = none)
+extern s32 gEatingSoundUsers;    // 0x805FB17C (eating sound user count)
+extern s32 gEatingSoundHandle;    // 0x805F8C3C (eating sound handle, -1 = none)
 extern f32 lbl_805FE3A0;    // 0x805FE3A0
 extern f32 lbl_805FE440;    // 0x805FE440
 extern f32 lbl_805FE460;    // 0x805FE460
@@ -119,29 +119,29 @@ u8* PathTrackRing_Delete(u8* p, s32 del) {
 }
 
 // 0x800C6AF8
-// Stitching Bug skitter sound stop: drops the user count (lbl_805FB178); when it reaches zero, stops the
-// sound handle in lbl_805F8C38 if one is playing and resets the handle to -1.
+// Stitching Bug skitter sound stop: drops the user count (gSkitterSoundUsers); when it reaches zero, stops the
+// sound handle in gSkitterSoundHandle if one is playing and resets the handle to -1.
 void Stitching_Bug_StopSkitterSound(void* a0) {
     (void)a0;
-    lbl_805FB178 = lbl_805FB178 - 1;
-    if (lbl_805FB178 <= 0) {
-        if (lbl_805F8C38 != -1) {
-            fn_8020A398(lbl_805F8C38);
-            lbl_805F8C38 = -1;
+    gSkitterSoundUsers = gSkitterSoundUsers - 1;
+    if (gSkitterSoundUsers <= 0) {
+        if (gSkitterSoundHandle != -1) {
+            fn_8020A398(gSkitterSoundHandle);
+            gSkitterSoundHandle = -1;
         }
     }
 }
 
 // 0x800C6BC4
-// Stitching Bug eating sound stop: drops the user count (lbl_805FB17C); when it reaches zero, stops the
-// sound handle in lbl_805F8C3C if one is playing and resets the handle to -1.
+// Stitching Bug eating sound stop: drops the user count (gEatingSoundUsers); when it reaches zero, stops the
+// sound handle in gEatingSoundHandle if one is playing and resets the handle to -1.
 void Stitching_Bug_StopEatingSound(void* a0) {
     (void)a0;
-    lbl_805FB17C = lbl_805FB17C - 1;
-    if (lbl_805FB17C <= 0) {
-        if (lbl_805F8C3C != -1) {
-            fn_8020A398(lbl_805F8C3C);
-            lbl_805F8C3C = -1;
+    gEatingSoundUsers = gEatingSoundUsers - 1;
+    if (gEatingSoundUsers <= 0) {
+        if (gEatingSoundHandle != -1) {
+            fn_8020A398(gEatingSoundHandle);
+            gEatingSoundHandle = -1;
         }
     }
 }

@@ -14,13 +14,13 @@ extern u8 lbl_805F98B8[];
 extern u8 lbl_805FB130;
 
 extern u8 gDiscAttentionCallback[];
-extern u8 lbl_805FB638[];
+extern u8 gVideoModeSelect[];
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
 extern u8 lbl_805FB6E0[];
 extern u8 lbl_805FB6E8[];
 extern u8 lbl_805FB6F0[];
-extern u8 lbl_805FB7F8[];
+extern u8 gFaderTexture[];
 extern u8 lbl_805FB7FC;
 extern u8 lbl_805FB868[];
 extern u8 lbl_805FB86C[];
@@ -33,7 +33,7 @@ extern u8 gScriptResultRegister[];
 extern u8 lbl_805FB8A0[];
 extern u8 lbl_805FB908[];
 extern u8 lbl_805FB9E0[];
-extern u8 lbl_805FBB24[];
+extern u8 gSaveErrorCallback[];
 
 extern u8 lbl_805FBBD9[];
 extern u8* lbl_805FB648;
@@ -43,7 +43,7 @@ extern void* lbl_805FB898;
 
 // 0x80188ED4
 extern "C" void fn_80188ED4(s32 a3) {
-    *(s32*)lbl_805FB638 = a3;
+    *(s32*)gVideoModeSelect = a3;
 }
 
 // 0x8018A3E4
@@ -83,7 +83,7 @@ extern "C" void fn_801C37EC(s32 a3) {
 
 // 0x801D5D0C
 extern "C" void fn_801D5D0C(s32 a3) {
-    *(s32*)lbl_805FB7F8 = a3;
+    *(s32*)gFaderTexture = a3;
 }
 
 // 0x801DC574
@@ -138,7 +138,7 @@ extern "C" void fn_801EFC74(s32 a3) {
 
 // 0x80207164
 extern "C" void fn_80207164(s32 a3) {
-    *(s32*)lbl_805FBB24 = a3;
+    *(s32*)gSaveErrorCallback = a3;
 }
 
 // 0x801467F8

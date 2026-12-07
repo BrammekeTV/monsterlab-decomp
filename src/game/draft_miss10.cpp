@@ -36,7 +36,7 @@ extern u32 lbl_804DD140[];          // 0x804DD140 (sorted queue, 10 entries)
 extern u8  lbl_804DD168[];          // 0x804DD168 (queue lock object)
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
 extern u8  gSoundTable[];          // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
-extern u8  lbl_805F9608;            // 0x805F9608 (fader mode)
+extern u8  gFaderMode;            // 0x805F9608 (fader mode)
 extern f32 gFaderDuration;            // 0x805F960C (fader duration)
 extern void* gCurrentCamera;          // 0x805FB5F8
 extern s32 lbl_805FB6B8;            // 0x805FB6B8
@@ -309,7 +309,7 @@ void fn_801C9D74(u8* mgr) {
 // 0x801D5D14
 // Starts a screen fade (mode 0 = out, 1 = in, duration f): resets the fader quad and computes the initial alpha.
 void Fader_Start(u8 mode, f32 dur) {
-    if (gFaderInitialized == 0 || lbl_805F9608 != mode) {
+    if (gFaderInitialized == 0 || gFaderMode != mode) {
         u8* g = gFaderColor;
         u8* q = g + 0x10;
         u8* r = g + 0x70;
@@ -323,7 +323,7 @@ void Fader_Start(u8 mode, f32 dur) {
         *(f32*)(r + 0x14) = 0.0f;
         *(f32*)(r + 0x18) = 0.0f;
         gFaderInitialized = 1;
-        lbl_805F9608 = mode;
+        gFaderMode = mode;
         gFaderDuration = dur;
         gFaderElapsed = 0.0f;
         *(f32*)(g + 0x10) = 0.0f;

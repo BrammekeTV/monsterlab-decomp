@@ -16,7 +16,7 @@ extern "C" void RendQueue_SetScreenOn(u8*, s32);
 
 extern s32 lbl_805FB448;
 extern s32 gFrameStartCallback;
-extern s32 lbl_805FB4F4;
+extern s32 gCanRenderCallback;
 extern s32 gFrameBufferHeight;
 extern s32 gFrameBufferWidth;
 extern s32 lbl_805FB78C;
@@ -40,7 +40,7 @@ extern "C" s32 AlertGetTimer(void) { return lbl_805FB448; }
 extern "C" void RendSetCallbackA(s32 a3) { gFrameStartCallback = a3; }
 
 // 0x8014DD7C
-extern "C" void RendSetCallbackB(s32 a3) { lbl_805FB4F4 = a3; }
+extern "C" void RendSetCallbackB(s32 a3) { gCanRenderCallback = a3; }
 
 // 0x8015DE24
 extern "C" s32 VideoIsPal50(RendVideo*) { return gFrameBufferHeight == 0x208; }

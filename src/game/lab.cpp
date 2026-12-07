@@ -156,7 +156,7 @@ ScriptValue fn_801A1208(u8* el);                       // 0x801A1208
 
 extern u8 lbl_8036D0C8[];            // 0x8036D0C8 (vtable)
 
-extern const char* lbl_805F8F10;     // 0x805F8F10 ("ui/msa_ingredients/")
+extern const char* gStrIngredientIconDir;     // 0x805F8F10 ("ui/msa_ingredients/")
 
 extern "C++" void* gScreenSets;      // 0x805FB654
 }
@@ -315,7 +315,7 @@ extern f32  lbl_805FDB08;       // 0x805FDB08 (float constant)
 
 extern u8*  gRobotTable[3];    // 0x803C6A70 (robot table)
 
-extern u8*  lbl_803C6A88[3];    // 0x803C6A88 (smasher table)
+extern u8*  gSmasherTable[3];    // 0x803C6A88 (smasher table)
 
 void CharacterSetInCombat(Character* c, BOOL on);  // 0x8004D2B8
 
@@ -331,9 +331,9 @@ void GrowJuiceProjectile_ReleaseTrails(void* p);                      // 0x800AB
 
 void AttachedEffects_Start(u8* p, u32 a, u32 b);
 
-extern u8*  lbl_805FB170;                       // 0x805FB170 (tentacle in berserk state)
+extern u8*  gTentacleBerserk;                       // 0x805FB170 (tentacle in berserk state)
 
-extern f32  lbl_805FB174;                       // 0x805FB174 (float, tentacle berserk value)
+extern f32  gTentacleBerserkValue;                       // 0x805FB174 (float, tentacle berserk value)
 
 extern f32  lbl_805FDF98;                       // 0x805FDF98
 
@@ -947,7 +947,7 @@ extern u8           gIdPool[];                // 0x8048A8F0
 
 extern void*        gLab;                     // 0x805FBBC8
 
-extern const char   lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
+extern const char   gStrSharedTexture[];           // 0x8036C8DC (name for the ".sir" format)
 
 extern u8           gTextureSlots[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 
@@ -1193,7 +1193,7 @@ extern f32 lbl_805FDA28;
 
 extern u8 lbl_805FB291[];
 
-extern u8  lbl_805FB25C[];        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
+extern u8  gInputGate[];        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
 
 extern "C" void Challenge_UpdateHints(u8*, f32);
 
@@ -1403,22 +1403,22 @@ static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
     u8* data = gGameDb->data;
     if (type == 0) {
         u8* r = *(u8**)(data + 0x4F00) + idx * 0x10;
-        SysSprintf(buf, lbl_8036D060 + 0x14, lbl_805F8F10, (s32)*(s8*)(r + 0xA), *(s32*)(r + 4),
+        SysSprintf(buf, lbl_8036D060 + 0x14, gStrIngredientIconDir, (s32)*(s8*)(r + 0xA), *(s32*)(r + 4),
                    *(s32*)(r + 0));
         u8* icon = fn_801094F4(buf, 0);
         if (icon == NULL) {
-            SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
+            SysSprintf(buf, lbl_8036D060 + 0x2C, gStrIngredientIconDir);
             icon = fn_801094F4(buf, 0);
         }
         return icon;
     }
     if (type == 1) {
         u8* r = *(u8**)(data + 0x5328) + idx * 0x18;
-        SysSprintf(buf, lbl_8036D060 + 0x4C, lbl_805F8F10, (s32)*(s8*)(r + 0x12), *(s32*)(r + 0xC),
+        SysSprintf(buf, lbl_8036D060 + 0x4C, gStrIngredientIconDir, (s32)*(s8*)(r + 0x12), *(s32*)(r + 0xC),
                    *(s32*)(r + 8), *(s32*)(r + 4), *(s32*)(r + 0));
         u8* icon = fn_801094F4(buf, 0);
         if (icon == NULL) {
-            SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
+            SysSprintf(buf, lbl_8036D060 + 0x2C, gStrIngredientIconDir);
             icon = fn_801094F4(buf, 0);
         }
         return icon;
@@ -1902,7 +1902,7 @@ extern "C" {
 static u8* RobotEvolutionExperiment_FindSmasher(s32 key) {
     s32 i;
     for (i = 0; i < 3; i++) {
-        u8* rec = lbl_803C6A88[i];
+        u8* rec = gSmasherTable[i];
         if (*(s32*)(rec + 0x4) == key) {
             return rec;
         }
@@ -4195,7 +4195,7 @@ s32 RobotEvolutionExperiment_RegisterSmasherScripts(void) {
 // 0x800939EC
 // Registers arg0 in the smasher table at idx and looks up the clip length of the model in arg2.
 void RobotEvolutionSmasher_Register(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 arg4) {
-    lbl_803C6A88[arg1] = arg0;
+    gSmasherTable[arg1] = arg0;
     *(s32*)(arg0 + 0x0) = arg1;
     *(void**)(arg0 + 0x4) = arg2;
     *(s32*)(arg0 + 0x8) = 0;
@@ -4216,7 +4216,7 @@ void RobotEvolutionSmasher_Register(u8* arg0, s32 arg1, u8* arg2, s32 arg3, s32 
 
 // 0x80093A88
 void RobotEvolutionSmasher_Reset(u8* arg0) {
-    lbl_803C6A88[*(s32*)arg0] = NULL;
+    gSmasherTable[*(s32*)arg0] = NULL;
     u8* t14 = *(u8**)(arg0 + 0x14);
     *(s32*)(arg0 + 0x0) = -1;
     *(s32*)(arg0 + 0x4) = 0;
@@ -5744,7 +5744,7 @@ void GrowJuiceTentacle_SetStageTimeoutImpl(u8* arg0, u32 arg1) {
     } else if (arg1 == 0x39214CD8u) {
         *(f32*)(arg0 + 0x368) = lbl_80346C20[RaySceneTest(NULL)];
     } else if (arg1 == 0x5BF48D66u) {
-        if (lbl_805FB170 == arg0) {
+        if (gTentacleBerserk == arg0) {
             *(f32*)(arg0 + 0x368) = lbl_80346C10[RaySceneTest(NULL)];
         } else {
             *(f32*)(arg0 + 0x368) = lbl_80346C00[RaySceneTest(NULL)];
@@ -5765,7 +5765,7 @@ void GrowJuiceTentacle_SetStageTimeoutImpl(u8* arg0, u32 arg1) {
 
 // 0x800AE3A8
 extern "C" void fn_800AE3A8(f32 f1) {
-    lbl_805FB174 = lbl_805FB174 - f1;
+    gTentacleBerserkValue = gTentacleBerserkValue - f1;
 }
 
 extern "C" {
@@ -5796,19 +5796,19 @@ s32 GrowJuiceTentacle_CheckHitPlayer(void* a0) {
 
 // 0x800AE960
 // Berserk check: no while another tentacle is already berserk; the tentacle's float at +0x360 must
-// reach lbl_80346C60[ray]; then the global lbl_805FB174 must be below lbl_805FE03C. Returns 1 to go berserk.
+// reach lbl_80346C60[ray]; then the global gTentacleBerserkValue must be below lbl_805FE03C. Returns 1 to go berserk.
 s32 GrowJuiceTentacle_ShouldGoBerserk(void* a0) {
     if (a0 == NULL) {
         return 0;
     }
-    if (lbl_805FB170 != NULL) {
+    if (gTentacleBerserk != NULL) {
         return 0;
     }
     s32 idx = RaySceneTest(a0);
     if (*(f32*)((u8*)a0 + 0x360) < lbl_80346C60[idx]) {
         return 0;
     }
-    return !(lbl_805FB174 >= lbl_805FE03C);
+    return !(gTentacleBerserkValue >= lbl_805FE03C);
 }
 
 // 0x800AEA00
@@ -5834,17 +5834,17 @@ void GrowJuiceTentacle_HitHeart(void* a0) {
 }
 
 // 0x800AEA6C
-// Sends the tentacle berserk: stores it in lbl_805FB170, sets the four floats at +0x38..+0x44 of
+// Sends the tentacle berserk: stores it in gTentacleBerserk, sets the four floats at +0x38..+0x44 of
 // its sub-object (+0x90) to (P, Q, Q, P), and does the same for its child (+0x26C), which also gets
 // the 0xE2E205E8 / 0xBA5145F9 update.
 void GrowJuiceTentacle_GoBerserk(void* a0) {
-    lbl_805FB170 = (u8*)a0;
+    gTentacleBerserk = (u8*)a0;
     u8* sub = *(u8**)((u8*)a0 + 0x90);
     *(f32*)(sub + 0x38) = lbl_805FE038;
     *(f32*)(sub + 0x3C) = lbl_805FE03C;
     *(f32*)(sub + 0x40) = lbl_805FE03C;
     *(f32*)(sub + 0x44) = lbl_805FE038;
-    u8* child = *(u8**)(lbl_805FB170 + 0x26C);
+    u8* child = *(u8**)(gTentacleBerserk + 0x26C);
     if (child != NULL) {
         u8* csub = *(u8**)(child + 0x90);
         *(f32*)(csub + 0x38) = lbl_805FE038;
@@ -5859,13 +5859,13 @@ void GrowJuiceTentacle_GoBerserk(void* a0) {
 // Ends the berserk state of the grow-juice tentacle: resets the scale of the tentacle and its
 // child, retargets the child, then clears the berserk pointer and stores the ray-test value.
 void GrowJuiceTentacle_RecoverFromBerserk(void* a0) {
-    if (lbl_805FB170 != NULL) {
-        u8* t = *(u8**)(lbl_805FB170 + 0x90);
+    if (gTentacleBerserk != NULL) {
+        u8* t = *(u8**)(gTentacleBerserk + 0x90);
         *(f32*)(t + 0x38) = 1.0f;
         *(f32*)(t + 0x3C) = 1.0f;
         *(f32*)(t + 0x40) = 1.0f;
         *(f32*)(t + 0x44) = 1.0f;
-        u8* c = *(u8**)(lbl_805FB170 + 0x26C);
+        u8* c = *(u8**)(gTentacleBerserk + 0x26C);
         if (c != NULL) {
             u8* t2 = *(u8**)(c + 0x90);
             *(f32*)(t2 + 0x38) = 1.0f;
@@ -5876,9 +5876,9 @@ void GrowJuiceTentacle_RecoverFromBerserk(void* a0) {
             AttachedEffects_RemoveById(c + 0x94, (s32)h, 0xBA5145F9u, 0);
         }
     }
-    lbl_805FB170 = NULL;
+    gTentacleBerserk = NULL;
     // UNCERTAIN: r3 (ray argument) is not set on every path in the asm; NULL used here.
-    lbl_805FB174 = lbl_80346C70[RaySceneTest(NULL)];
+    gTentacleBerserkValue = lbl_80346C70[RaySceneTest(NULL)];
 }
 
 // 0x800AEBDC
@@ -7068,7 +7068,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
             u8* buf = gTextureLoadBuffer;
             s32 mode = *(s32*)(gTextureSlots + ((u32)lbl_805FB22C << 6) + 0x38);
             char path[0x40];
-            SysSprintf(path, gSirNameFormat, lbl_8036C8DC);
+            SysSprintf(path, gSirNameFormat, gStrSharedTexture);
             void* handle = SirLoad(gIdPool, path, buf, 0xC0000, mode);
             lbl_805FB228 = 1;
             *(void**)(gTextureSlots + ((u32)lbl_805FB22C << 6)) = handle;
@@ -7143,7 +7143,7 @@ void LabBooks_SetCurrentScience(u32 a0) {
 
 // 0x80111704
 s32 CanProcessInput(void) {
-    return *(s32*)lbl_805FB25C == 0;
+    return *(s32*)gInputGate == 0;
 }
 
 extern "C" {
@@ -7775,20 +7775,20 @@ void* fn_801186FC(u8* arg0) {
     s32 kind = *(s32*)(arg0 + 0x0);
     if (kind == 0) {
         rec = *(u8**)(gGameDb->data + 0x4F00) + (*(s32*)(arg0 + 0x4) << 4);
-        SysSprintf(buf, "%sinventory_icon_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0xA));
+        SysSprintf(buf, "%sinventory_icon_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0xA));
         tex = TextureLoadShared(buf);
         if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
+            SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
             return TextureLoadShared(buf);
         }
         return tex;
     }
     if (kind == 1) {
         rec = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(arg0 + 0x4) * 0x18;
-        SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0x12));
+        SysSprintf(buf, "%sinventory_icon_sec_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0x12));
         tex = TextureLoadShared(buf);
         if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
+            SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
             return TextureLoadShared(buf);
         }
         return tex;
@@ -7806,20 +7806,20 @@ void* IngredientRecordLoadIcon(s32* arg0) {
     s32 kind = arg0[0];
     if (kind == 0) {
         rec = *(u8**)(gGameDb->data + 0x4F00) + (arg0[1] << 4);
-        SysSprintf(buf, "%sinventory_icon_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0xA));
+        SysSprintf(buf, "%sinventory_icon_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0xA));
         tex = fn_801094F4(buf, 0);
         if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
+            SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
             return fn_801094F4(buf, 0);
         }
         return tex;
     }
     if (kind == 1) {
         rec = *(u8**)(gGameDb->data + 0x5328) + arg0[1] * 0x18;
-        SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0x12));
+        SysSprintf(buf, "%sinventory_icon_sec_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0x12));
         tex = fn_801094F4(buf, 0);
         if (tex == NULL) {
-            SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
+            SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
             return fn_801094F4(buf, 0);
         }
         return tex;
@@ -7833,10 +7833,10 @@ void* IngredientRecordLoadIcon(s32* arg0) {
 u8* IngredientLoadInventoryIcon(s32 idx) {
     char buf[0x100];
     u8* rec = *(u8**)(gGameDb->data + 0x4F00) + idx * 0x10;
-    SysSprintf(buf, "%sinventory_icon_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0xA));
+    SysSprintf(buf, "%sinventory_icon_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0xA));
     u8* tex = fn_801094F4(buf, 0);
     if (tex == NULL) {
-        SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
+        SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
         tex = fn_801094F4(buf, 0);
     }
     return tex;
@@ -7849,10 +7849,10 @@ void* PartFormatSecondaryIconName(s32 arg0) {
     u8* data = *(u8**)((u8*)gGameDb + 0xC);
     u8* e = *(u8**)(data + 0x5328) + arg0 * 0x18;
     char buf[0x80];
-    SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(e + 0x12));
+    SysSprintf(buf, "%sinventory_icon_sec_%03d", gStrIngredientIconDir, (s32)*(s8*)(e + 0x12));
     void* found = TextureLoadShared(buf);
     if (found == NULL) {
-        SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
+        SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
         found = TextureLoadShared(buf);
     }
     return found;
@@ -7863,10 +7863,10 @@ void* PartFormatSecondaryIconName(s32 arg0) {
 u8* SecondaryIngredientLoadInventoryIcon(s32 idx) {
     char buf[0x100];
     u8* rec = *(u8**)(gGameDb->data + 0x5328) + idx * 0x18;
-    SysSprintf(buf, "%sinventory_icon_sec_%03d", lbl_805F8F10, (s32)*(s8*)(rec + 0x12));
+    SysSprintf(buf, "%sinventory_icon_sec_%03d", gStrIngredientIconDir, (s32)*(s8*)(rec + 0x12));
     u8* tex = fn_801094F4(buf, 0);
     if (tex == NULL) {
-        SysSprintf(buf, "%sinventory_icon_placeholder", lbl_805F8F10);
+        SysSprintf(buf, "%sinventory_icon_placeholder", gStrIngredientIconDir);
         tex = fn_801094F4(buf, 0);
     }
     return tex;

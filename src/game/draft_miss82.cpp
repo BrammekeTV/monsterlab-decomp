@@ -38,9 +38,9 @@ extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 
 extern u8      gMusicStreamBlocks[];             // 0x8051DAD0 (audio state block)
 extern u8      gVoiceSlots[];             // 0x8051E6A8 (audio stream block)
 extern const char gSirNameFormat[];          // 0x805F8EB8 ("%s.sir")
-extern const char lbl_8036C8DC[];          // 0x8036C8DC ("shared_texture")
-extern u8*     lbl_805F91F0;               // 0x805F91F0 (register update list)
-extern s32     lbl_805F91F4;               // 0x805F91F4 (register update count)
+extern const char gStrSharedTexture[];          // 0x8036C8DC ("shared_texture")
+extern u8*     gPadRegUpdateList;               // 0x805F91F0 (register update list)
+extern s32     gPadRegUpdateCount;               // 0x805F91F4 (register update count)
 extern u8      lbl_805F98C0;               // 0x805F98C0
 extern u32     gNextTextureSlot;               // 0x805FB230 (next texture slot)
 extern u32     gTextureSlotsInUse;               // 0x805FB234 (texture slots in use)
@@ -206,7 +206,7 @@ extern "C" u8* PortModIcon(const char* name);   // PC port
 u8* fn_801094F4(char* arg0, s32 arg1) {
     char buf[0x80];
     u32 hash = StringHash(arg0);
-    SysSprintf(buf, gSirNameFormat, lbl_8036C8DC);
+    SysSprintf(buf, gSirNameFormat, gStrSharedTexture);
     s32 found = fn_801E5F48(gIdPool, buf, hash);
     char* name = fn_801D8ADC(arg0);
     u8* tex = fn_8016A08C(name);
@@ -346,12 +346,12 @@ u8* fn_80147150(u8* arg0, s32 arg1) {
 }
 
 // 0x801472A8
-// Applies the update list (lbl_805F91F0, lbl_805F91F4 entries of two u16 register ids): combines the
+// Applies the update list (gPadRegUpdateList, gPadRegUpdateCount entries of two u16 register ids): combines the
 // current values of the two registers (kind in the top 3 bits: 0 plain, 1 bit, 2 float) and writes the
 // result to the second register.
 void PadReg_ApplyUpdateList(void) {
-    s32 count = lbl_805F91F4;
-    u8* e = lbl_805F91F0;
+    s32 count = gPadRegUpdateCount;
+    u8* e = gPadRegUpdateList;
     for (s32 i = 0; i < count; i++, e += 4) {
         u32 a = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 0));
         u32 b = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 2));

@@ -88,7 +88,7 @@ extern f32 lbl_805FC890;
 extern f32 lbl_805FC8B0;
 extern f32 lbl_805FEB04;
 extern f32 lbl_805FEB4C;
-extern u8 lbl_803C7270[];
+extern u8 gDefaultFsmTable[];
 extern u8 lbl_803C4298[];
 extern u8 gNetPlayerData[];
 extern u8* lbl_805FB964;
@@ -98,7 +98,7 @@ extern u8 gFrameFx[];
 extern u8 lbl_805FBBB1;
 extern u8 gSfxMuted;
 extern u8 lbl_805FB454;
-extern s32 lbl_805F9980;
+extern s32 gLoopingGroupSoundHandle;
 extern s32 gCurrentScreenHash;
 extern s32 gConnectionFlags;
 
@@ -495,31 +495,31 @@ void Level_AddToFloat(u32 a3, f32 f1) {
 // 0x80106E5C
 s32 FSM_GetBit(ScriptCtx* a3, u32 a4) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF00(t != 0 ? t : lbl_803C7270, a4);
+    return fn_801DFF00(t != 0 ? t : gDefaultFsmTable, a4);
 }
 
 // 0x80106E80
 void FSM_SetInt(ScriptCtx* a3, u32 a4, s32 a5) {  // lint:ok callers ignore the result of fn_801DFF3C
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    fn_801DFF3C(t != 0 ? t : lbl_803C7270, (s32)a4, a5);
+    fn_801DFF3C(t != 0 ? t : gDefaultFsmTable, (s32)a4, a5);
 }
 
 // 0x80106EA4
 s32 FSM_GetInt(ScriptCtx* a3, u32 a4) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF54(t != 0 ? t : lbl_803C7270, (s32)a4);
+    return fn_801DFF54(t != 0 ? t : gDefaultFsmTable, (s32)a4);
 }
 
 // 0x80106EEC
 f32 FSM_GetFloat(ScriptCtx* a3, u32 a4) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF9C(t != 0 ? t : lbl_803C7270, a4);
+    return fn_801DFF9C(t != 0 ? t : gDefaultFsmTable, a4);
 }
 
 // 0x80106F34
 void FSM_AddToFloat(ScriptCtx* a3, u32 a4, f32 f1) {
     u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    fn_801E0004(t != 0 ? t : lbl_803C7270, a4, f1);
+    fn_801E0004(t != 0 ? t : gDefaultFsmTable, a4, f1);
 }
 
 // Entity pools and waypoints.
@@ -715,8 +715,8 @@ void PlayGlobalGroupSoundWithEffect_NoLoad(u32 a3, s32 a4) {  // lint:ok callers
 
 // 0x801DC298
 void StopGlobalLoopingGroupSound(void) {
-    if (lbl_805F9980 == -1) return;
-    fn_8020A398(lbl_805F9980);
+    if (gLoopingGroupSoundHandle == -1) return;
+    fn_8020A398(gLoopingGroupSoundHandle);
 }
 
 // 0x801DC31C

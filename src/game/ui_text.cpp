@@ -153,7 +153,7 @@ void   MemFreeSmall(void* p);                                   // 0x801D4234
 
 s32    fn_8033B1B8(const char* a, const char* b, s32 n);        // 0x8033B1B8 (strncmp thunk)
 
-extern u8*  lbl_805FB678;          // 0x805FB678 (substitution table)
+extern u8*  gTextSubstitutions;          // 0x805FB678 (substitution table)
 
 u8*    UIRenderModule_TopColor(u8* a3);                                        // 0x80196C9C
 
@@ -925,7 +925,7 @@ s32 UITextMeasureFormatLength(char* text) {
 
 // 0x8019EB94
 // UIText: expands "$NAME" substitutions in the element's text (+0x170, capacity +0x150) from the
-// table at lbl_805FB678 (entries of 0x14 bytes: name, callback, arg) and shifts the per-text
+// table at gTextSubstitutions (entries of 0x14 bytes: name, callback, arg) and shifts the per-text
 // marker offsets (12-byte entries at +0x140). Repeats until nothing is substituted.
 // Returns 1 if anything changed (and refreshes the element), else 0.
 s32 UIText_SubstituteText(u8* el) {
@@ -959,7 +959,7 @@ s32 UIText_SubstituteText(u8* el) {
             while (ent != NULL && *(s32*)(ent + 4) < pos && *(s32*)ent != -1) ent += 0xC;
             u8 ch = (u8)*src;
             if (ch == 0x24) {   // '$'
-                u8* sub = lbl_805FB678;
+                u8* sub = gTextSubstitutions;
                 src++;
                 if (sub != NULL) {
                     for (;;) {

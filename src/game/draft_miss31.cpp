@@ -74,7 +74,7 @@ extern u8 gGame[];                      // 0x803B53A0
 extern u8 gLevelFlags[];                // 0x80369D60: 0x20 bytes per level, hash at +4
 extern u8 gWorldState[];                // 0x803E6D00 (first word: world pointer)
 extern u8 lbl_803C4298[];               // 0x803C4298
-extern u8* lbl_803C7404;                // 0x803C7404 (memory pool records, 0x20 bytes each)
+extern u8* gMemPools;                // 0x803C7404 (memory pool records, 0x20 bytes each)
 
 extern u8 gParticleEffectMgr[];               // 0x8047C760 (effect manager)
 extern u8 lbl_8047CAC0[];               // 0x8047CAC0 (engine heaps, second one at +0x394)
@@ -94,8 +94,8 @@ extern s32* lbl_805FB79C;               // 0x805FB79C (per-pool allocation count
 extern u8 lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
 extern u32 gAllocCallsHi;                // 0x805FB7D0 (alloc call counter, high word)
 extern u32 gAllocCallsLo;                // 0x805FB7D4 (alloc call counter, low word)
-extern u32 lbl_805FB7D8;                // 0x805FB7D8 (free call counter, high word)
-extern u32 lbl_805FB7DC;                // 0x805FB7DC (free call counter, low word)
+extern u32 gFreeCallsHi;                // 0x805FB7D8 (free call counter, high word)
+extern u32 gFreeCallsLo;                // 0x805FB7DC (free call counter, low word)
 extern u8 lbl_805FB7E1;                 // 0x805FB7E1 (pool allocation disabled flag)
 extern s32 gConnectionNesting;                // 0x805FBB48 (connection nesting counter)
 extern s32 lbl_805FBB64;                // 0x805FBB64
@@ -364,7 +364,7 @@ void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
 
     if (pool >= 0 && (f & 0x180) != 0) {
         lbl_805FB798[idx] += size;
-        u8* rec = lbl_803C7404 + idx * 0x20;
+        u8* rec = gMemPools + idx * 0x20;
         if (lbl_805FB7E1 != 0) return (void*)1;
         u8* end = *(u8**)(rec + 0x10);
         uintptr_t mask = align - 1;
@@ -412,8 +412,8 @@ static u8* HeapFor(void* p) {
 // into whichever heap owns it.
 void MemFree(void* arg0) {
     if (MemOwnsPointer(arg0) != 0) return;
-    lbl_805FB7DC += 1;
-    if (lbl_805FB7DC == 0) lbl_805FB7D8 += 1;
+    gFreeCallsLo += 1;
+    if (gFreeCallsLo == 0) gFreeCallsHi += 1;
     u8* heap = HeapFor(arg0);
     if (heap != NULL) fn_801EF070(heap, arg0);
 }

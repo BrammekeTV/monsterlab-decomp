@@ -23,9 +23,9 @@ extern u8 gRendThreadState[];                                       // render th
 extern u8 gPlayTimeTimer[];                                       // timer object
 extern u32 gPlayTimeHi;                                        // accumulated time, high word
 extern u32 gPlayTimeLo;                                        // accumulated time, low word
-extern u8 lbl_805FB931;                                         // timer running flag
-extern u32 lbl_805FB938;                                        // start stamp, high word
-extern u32 lbl_805FB93C;                                        // start stamp, low word
+extern u8 gPlayTimeRunning;                                         // timer running flag
+extern u32 gPlayTimeStartHi;                                        // start stamp, high word
+extern u32 gPlayTimeStartLo;                                        // start stamp, low word
 extern s8 lbl_805FBA34;
 extern s8 lbl_805FBAC4;
 }
@@ -83,18 +83,18 @@ void fn_801ACBEC(u8* hud, f32 dt) {
 // the elapsed ticks to the 64-bit total.
 void PlayTimeStopwatch_Toggle(s32 enable) {
     if (enable != 0) {
-        if (lbl_805FB931 == 0) {
+        if (gPlayTimeRunning == 0) {
             u64 t = fn_801425DC(gPlayTimeTimer);
-            lbl_805FB93C = (u32)t;
-            lbl_805FB938 = (u32)(t >> 32);
-            lbl_805FB931 = (u8)enable;
+            gPlayTimeStartLo = (u32)t;
+            gPlayTimeStartHi = (u32)(t >> 32);
+            gPlayTimeRunning = (u8)enable;
         }
-    } else if (lbl_805FB931 != 0) {
+    } else if (gPlayTimeRunning != 0) {
         u64 t = fn_801425DC(gPlayTimeTimer);
-        u64 start = ((u64)lbl_805FB938 << 32) | (u64)lbl_805FB93C;
+        u64 start = ((u64)gPlayTimeStartHi << 32) | (u64)gPlayTimeStartLo;
         u64 total = ((u64)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
         total += t - start;
-        lbl_805FB931 = (u8)enable;
+        gPlayTimeRunning = (u8)enable;
         gPlayTimeLo = (u32)total;
         gPlayTimeHi = (u32)(total >> 32);
     }

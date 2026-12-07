@@ -22,7 +22,7 @@ extern u8  gDrawSyncKeys[];          // 0x805FB548 (dispatch table keys)
 extern u8  lbl_805FB540;            // 0x805FB540 (GX FIFO active flag)
 extern s32 lbl_805FB560;            // 0x805FB560 (render request index)
 extern s32 gRendThreadState;            // 0x805FB594 (GX init state block)
-extern void* lbl_805FB534;          // 0x805FB534 (GX init arena pointer)
+extern void* gGXFifoMemory;          // 0x805FB534 (GX init arena pointer)
 extern s32 gCachedTexImageAddr[8];         // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];         // 0x8040AE10
 extern u8  gDrawSyncHandlers[];          // 0x8040AE88 (dispatch table handlers)
@@ -218,7 +218,7 @@ void VideoGX_Init(void) {
     fn_8015EA40((void*)&gRendThreadState);
     OSWaitSemaphore(&gVideoGXLock);
     lbl_805FB540 = 1;
-    gVideoMainFifo = GXInit(lbl_805FB534, 0x10000);
+    gVideoMainFifo = GXInit(gGXFifoMemory, 0x10000);
 }
 
 // 0x8015DDEC

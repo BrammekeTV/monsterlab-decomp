@@ -14,8 +14,8 @@ void  fn_8015A5A4(u8* p, const char* name);                                     
 void  OSSleepTicks(s32 hi, u32 lo);                                                   // 0x8023D3C8 (sleep ticks)
 
 extern u8  gDiscAttentionCallback[];     // 0x805FB470 (function-pointer slot, called with 0 when the disc needs attention)
-extern u8  lbl_805FB47C[];     // 0x805FB47C (s32: async read pending)
-extern u8  lbl_805FB480[];     // 0x805FB480 (s32: async read result)
+extern u8  gDvdReadPending[];     // 0x805FB47C (s32: async read pending)
+extern u8  gDvdReadResult[];     // 0x805FB480 (s32: async read result)
 extern s32 gDrawSyncCount;       // 0x805FB544 (dispatch table count)
 extern u8  gDrawSyncKeys[];     // 0x805FB548 (dispatch table keys)
 extern u8  gDrawSyncHandlers[];     // 0x8040AE88 (dispatch table handlers)
@@ -29,13 +29,13 @@ extern u8  sRendThread[];      // 0x8040AEA8
 // the read could not be queued.
 u32 DvdStream_ReadBlocking(u8* fileInfo, u8* buf, u32 size, u32 offset) {
     s32 waiting;
-    *(s32*)lbl_805FB47C = 1;
-    *(s32*)lbl_805FB480 = 0;
+    *(s32*)gDvdReadPending = 1;
+    *(s32*)gDvdReadResult = 0;
     if (DVDReadAsync(fileInfo, buf, (s32)size, (s32)offset, (void*)DvdStream_ReadCallback, 2) == 0) {
         return 0;
     }
     waiting = 1;
-    while (*(s32*)lbl_805FB47C == 1 && waiting != 0) {
+    while (*(s32*)gDvdReadPending == 1 && waiting != 0) {
         u32 idx = (u32)(DVDGetDriveStatus() + 1);
         if (idx <= 12) {
             switch (idx) {
@@ -61,6 +61,6 @@ u32 DvdStream_ReadBlocking(u8* fileInfo, u8* buf, u32 size, u32 offset) {
             OSSleepTicks((s32)(ticks >> 32), (u32)ticks);
         }
     }
-    return *(u32*)lbl_805FB480;
+    return *(u32*)gDvdReadResult;
 }
 }  // extern "C"

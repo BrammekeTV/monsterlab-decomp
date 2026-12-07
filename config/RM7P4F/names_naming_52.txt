@@ -1,0 +1,128 @@
+# naming_52: names from reading the code/asm (old new  # evidence)
+lbl_803C7404 gMemPools  # extern notes: allocation pool table, 0x20 bytes each / memory pool records, 0x20 bytes each; used by MemRealloc ObjAlloc MemAlloc
+lbl_803C7270 gDefaultFsmTable  # extern notes: default FSM table when the context has none; used by FSM_GetBit Explode FSM_SetBit FSM_SetFloat FSM_AddToInt
+lbl_803C6A88 gSmasherTable  # extern notes: smasher table / smasher table (key at +4; used by RobotEvolutionExperiment_FindSmasher RobotEvolutionSmasher_Regis
+lbl_803C6990 gBrainChunkGravity  # extern notes: gravity vector / 3 floats; used by BrainChunk_SetupToss BrainChunk_SetupTossTo BrainChunk_EvalArc B
+lbl_803C5DB0 gScoreTriggers  # extern notes: score trigger table, 0x8C bytes each, count at +0xAF0 / score trigger table, 0x8C bytes per entry, count at +0xAF0; used by AddTrackableScoreTrigger AddTrackableScore ModifyScore ClearScor
+lbl_803C5740 gExperimentSounds  # extern notes: experiment sound table, 0x10 bytes per entry / experiment sound table (16-byte entries, handle at +0xC; used by RegisterExperimentSound PlayExperimentSoundAttached PlayExperime
+lbl_803C4040 gProjectileSlotInUse  # extern notes: per-slot "in use" flags / flag table; used by GameSession_Shutdown Projectile_ReleaseSlot
+lbl_803C4000 gProjectileSlots  # extern notes: per-slot record pointers / pointer table; used by GameSession_Shutdown Projectile_ReleaseSlot
+lbl_803881B4 gEmitterIdHash  # extern notes: emitter id -> emitter / emitter id -> emitter hash; used by PlayFootStepEffect AttackSequence_LoseLimb EffectEmitter
+lbl_80381318 gUIStrCursorNotDefined  # extern notes: log: cursor not defined / "UIEngine::ShowCursor : cursor not defined ..."; used by ScreenSetsFlush UIEngine_ShowCursor
+lbl_803765C0 gRendTargetNames  # extern notes: target name strings; used by RendInitTargets
+lbl_8036C8DC gStrSharedTexture  # extern notes: name for the ".sir" format / "shared_texture"; used by TextureLoadShared TextureLoadQueue_Poll
+lbl_803488F0 gCopyFilterPattern  # extern notes: 24 bytes: copy-filter sample pattern / 24 byte GX table; used by DisplayList_DrainDeferred
+lbl_806010F0 gHashCompoundTask  # extern notes: hash of "CompoundTask"; used by FollowWaypointPath
+lbl_805FBB24 gSaveErrorCallback  # extern notes: error callback; used by Save_ReportError
+lbl_805FBAE4 gSoundSlotSerial  # extern notes: slot serial; used by Audio_StartSound ApplyVoiceScale Audio_ReleaseAllSounds
+lbl_805FBAB0 gDiscErrorActive  # extern notes: 1 while the disc drive reports a problem; used by Audio_FrameCallback Game_FrameUpdate
+lbl_805FBA74 gHomeButtonIconFadeStart  # extern notes: fade state start tick; used by HomeButtonIcon_UpdateFade HomeButtonIcon_Show
+lbl_805FB83C gCameraFrameCountLo  # extern notes: 64-bit frame counter, low word / frame counter, low word; used by CameraEndFrame CameraUpdate
+lbl_805FB838 gCameraFrameCountHi  # extern notes: 64-bit frame counter, high word / frame counter, high word; used by CameraEndFrame CameraUpdate
+lbl_805FB7F8 gFaderTexture  # extern notes: holds a pointer: fader texture/target; used by Fader_Draw
+lbl_805FB7DC gFreeCallsLo  # extern notes: free call counter, low word; used by MemFree
+lbl_805FB7D8 gFreeCallsHi  # extern notes: free call counter, high word; used by MemFree
+lbl_805FB7CC gFreedBytesLo  # extern notes: freed bytes, low word; used by
+lbl_805FB7C8 gFreedBytesHi  # extern notes: freed bytes, high word; used by
+lbl_805FB678 gTextSubstitutions  # extern notes: current list head / substitution table; used by UITextMeasureFormatLength UIText_SubstituteText
+lbl_805FB638 gVideoModeSelect  # extern notes: video mode selector, read as s32; used by VideoMode_Select
+lbl_805FB5EC gStatsPrevTimeLo  # extern notes: last timestamp, low word / previous timer, low word; used by DebugDrawStats
+lbl_805FB5E8 gStatsPrevTimeHi  # extern notes: last timestamp, high word / previous timer, high word; used by DebugDrawStats
+lbl_805FB5E4 gFrameTimeRingCount  # extern notes: ring count / frame-time ring count; used by DebugDrawStats
+lbl_805FB5E0 gFrameTimeRingIndex  # extern notes: frame time ring index / frame-time ring index; used by DebugDrawStats
+lbl_805FB534 gGXFifoMemory  # extern notes: memory of the main GX FIFO (64 KB / GX init arena pointer; used by VideoGX_Init
+lbl_805FB4F4 gCanRenderCallback  # extern notes: optional "can render" callback; used by Rend_ApplyPendingMode
+lbl_805FB480 gDvdReadResult  # extern notes: s32: async read result; used by DvdStream_ReadBlocking
+lbl_805FB47C gDvdReadPending  # extern notes: s32: async read pending; used by DvdStream_ReadBlocking
+lbl_805FB34C gVerifiedFriendCodeLo  # extern notes: verified code, low word; used by FriendCodeInputInit FriendCodeInputVerify
+lbl_805FB348 gVerifiedFriendCodeHi  # extern notes: verified code, high word; used by FriendCodeInputInit FriendCodeInputVerify
+lbl_805FB340 gFriendCodeVerified  # extern notes: friend code verified; used by FriendCodeInputInit FriendCodeInputVerify
+lbl_805FB318 gNearestOverlapObject  # extern notes: nearest overlapping object found by WorldPostUpdate; used by Entity_Character_UpdateGroundContact WorldPostUpdate WorldFindLo
+lbl_805FB2D4 gInOverwriteScreen  # extern notes: overwrite screen flag; used by SaveManager_IsInOverwriteScreen SaveManager_SetInOverwriteScreen
+lbl_805FB25C gInputGate  # extern notes: input gate word, written by the setter at 0x8010FDA4; used by CanProcessInput LockInput
+lbl_805FB1E8 gLastRandomRoll  # extern notes: last random roll; used by GetLastRandomZeroToMax
+lbl_805FB1D0 gPlayMovieScriptIndex  # extern notes: script function index of PlayMovie; used by PlayMovie
+lbl_805FB1B8 gHashCompoundTaskCached  # extern notes: CompoundTask hash cached; used by FollowWaypointPath
+lbl_805FB17C gEatingSoundUsers  # extern notes: eating sound user count; used by Stitching_Bug_StopEatingSound Stitching_Bug_StartEatingSound Sti
+lbl_805FB178 gSkitterSoundUsers  # extern notes: skitter sound user count; used by Stitching_Bug_StopSkitterSound Stitching_Bug_StartSkitterSound P
+lbl_805FB0EC gPendingConversationId  # extern notes: pending conversation id; used by ConversationUpdate StartConversationID
+lbl_805FB0D8 gConversationNameId  # extern notes: name id; used by SetNpcLineID SetNameID
+lbl_805FAF94 gChallengeCountdown  # extern notes: countdown; used by ChallengeTickCountdown Challenge_Init ChallengeRollTimePressure
+lbl_805F9980 gLoopingGroupSoundHandle  # extern notes: looping group sound handle, -1 when none; used by PlayGlobalLoopingGroupSound_NoLoad StopGlobalLoopingGroupSound P
+lbl_805F990C gStrDirPathFormat  # extern notes: dir path format / format string "%s/%s"; used by SaveOpen SaveSetBanner
+lbl_805F9738 gTextTagCount  # extern notes: text tag table count; used by StringTable_ParseLineTags
+lbl_805F9650 gScriptFuncCapacity  # extern notes: script table capacity / capacity of gScriptFuncs (0x880; used by RegisterScriptFunc
+lbl_805F9608 gFaderMode  # extern notes: fader mode; used by Fader_Start
+lbl_805F8F50 gBadgeIconPrefix  # extern notes: icon path prefix; used by PartFormatBadgeIconName BadgesBook_Open
+lbl_805F8F10 gStrIngredientIconDir  # extern notes: "ui/msa_ingredients/"; used by IngredientIcon IngredientRecordLoadIcon IngredientLoadInventoryI
+lbl_805F8C3C gEatingSoundHandle  # extern notes: eating sound handle, -1 = none; used by Stitching_Bug_StopEatingSound Stitching_Bug_StartEatingSound Sti
+lbl_805F8C38 gSkitterSoundHandle  # extern notes: skitter sound handle, -1 = none; used by Stitching_Bug_StopSkitterSound Stitching_Bug_StartSkitterSound P
+lbl_805F8630 gBattleHudElementHashes  # extern notes: HUD element hashes; used by ShowSelectionHUD BattleHudSetTurn
+lbl_80601104 gHashFadeToOverlayAlphaTask  # extern notes: cached "FadeToOverlayAlphaTask" hash; used by
+lbl_80601100 gHashMoveEntityTask  # extern notes: cached MoveEntityTask hash; used by
+lbl_805FBBB0 gMusicPaused  # extern notes: music paused flag; used by PauseMusic
+lbl_805FBB18 gCurrentBinkHandle  # extern notes: current Bink handle; used by DspVoice_SetupFromHeader
+lbl_805FBAA0 gLastDvdDriveStatus  # extern notes: last DVD drive status; used by Audio_FrameCallback
+lbl_805FBA2C gHomeButtonAllocBytes  # extern notes: bytes allocated by the home button loader; used by HomeButtonInit LoadHomeArc
+lbl_805FBA28 gHomeButtonWorkMemory  # extern notes: home button work memory; used by HomeButtonInit
+lbl_805FBA24 gHomeButtonLayoutArchive  # extern notes: home button layout archive; used by HomeButtonInit
+lbl_805FBA20 gHomeMenuQuitCallback  # extern notes: callback run when the home menu asks to quit; used by TiltDetector_Construct HomeMenu_RunLoop
+lbl_805FB93C gPlayTimeStartLo  # extern notes: start stamp, low word; used by PlayTimeStopwatch_Toggle
+lbl_805FB938 gPlayTimeStartHi  # extern notes: start stamp, high word; used by PlayTimeStopwatch_Toggle
+lbl_805FB931 gPlayTimeRunning  # extern notes: timer running flag; used by PlayTimeStopwatch_Toggle
+lbl_805FB860 gChallengeFrameFxActive  # extern notes: challenge frame-fx active flag; used by StopChallengeFrameFx StartChallengeFrameFx
+lbl_805FB850 gFpsSampleCount  # extern notes: sample count; used by CameraUpdate
+lbl_805FB84C gFpsLastSampleTimeLo  # extern notes: last sample time, low word; used by CameraUpdate
+lbl_805FB848 gFpsLastSampleTimeHi  # extern notes: last sample time, high word; used by CameraUpdate
+lbl_805FB844 gMinFps  # extern notes: minimum fps over the last 30 samples; used by CameraUpdate CameraShakeSynced
+lbl_805FB840 gFramesPerSecond  # extern notes: frames per second; used by CameraUpdate
+lbl_805FB82C gBeamColorTableReady  # extern notes: beam colour table initialised; used by Beam_Draw
+lbl_805FB824 gDebugDrawBufferReady  # extern notes: debug draw buffer initialised flag; used by DebugDraw_Arrow
+lbl_805FB6C0 gHashMoveEntityTaskCached  # extern notes: MoveEntityTask hash cached flag; used by
+lbl_805FB634 gVideoModeIndex  # extern notes: current mode index; used by VideoMode_Select
+lbl_805FB620 gVideoModeRecords  # extern notes: per-mode record pointers, index 0..1; used by VideoMode_Select
+lbl_805FB468 gRandomSeed  # extern notes: MT seed, 0 = pick one; used by RandomU32
+lbl_805FB430 gMatchupPushedScreenHash  # extern notes: hash of the pushed matchup screen; used by LostOpponent PopOldScreen ShowScreen
+lbl_805FB400 gMonsterSelectHideCountdown  # extern notes: monster select hide countdown; used by MonsterSelectUpdate MonsterSelectInit SetMyMonsterName
+lbl_805FB358 gFriendListScrollTimer  # extern notes: scroll repeat timer; used by FriendListUpdate FriendListScrollUp FriendListScrollDown
+lbl_805FB354 gFriendListScrollDir  # extern notes: scroll direction; used by FriendListUpdate FriendListScrollUp FriendListScrollDown
+lbl_805FB33C gFriendCodeTextLength  # extern notes: typed text length incl. dashes; used by FriendCodeInputClickedKey FriendCodeInputInit
+lbl_805FB338 gFriendCodeDigitCount  # extern notes: typed digit count; used by FriendCodeInputClickedKey FriendCodeInputInit FriendCodeInputVer
+lbl_805FB1F4 gIsPlaytest  # extern notes: playtest flag; used by GetIsPlaytest
+lbl_805FB174 gTentacleBerserkValue  # extern notes: float, tentacle berserk value; used by GrowJuiceTentacle_SetStageTimeoutImpl GrowJuiceTentacle_CheckHit
+lbl_805FB170 gTentacleBerserk  # extern notes: tentacle in berserk state; used by GrowJuiceTentacle_RecoverFromBerserk GrowJuiceTentacle_GoBerserk
+lbl_805FB100 gGameDbReleased  # extern notes: one-shot flag for the GameDb release; used by GameDbRelease
+lbl_805FB0D0 gConversationNpcLineId  # extern notes: NPC line id; used by Conversation_reg_eq SetNpcLineID
+lbl_805FA0F0 gRngMag01  # extern notes: MT19937 mag01 table; used by RngNext
+lbl_805F9948 gStrOnlineState  # extern notes: "ONLINE"; used by WiiDriver_GetStateName
+lbl_805F9940 gStrLoginState  # extern notes: "LOGIN:"; used by WiiDriver_GetStateName
+lbl_805F96C0 gDefaultSystemMessage  # extern notes: default system message; used by BounceAlphaTask_Callback ShowSystemMessage
+lbl_805F9618 gFpsTimerNeedsInit  # extern notes: timer needs init; used by CameraUpdate
+lbl_805F922C gFogRangeEnd  # extern notes: fog range end; used by RendSetFog
+lbl_805F9228 gFogRangeStart  # extern notes: fog range start; used by RendSetFog
+lbl_805F91F4 gPadRegUpdateCount  # extern notes: register update count; used by PadReg_ApplyUpdateList
+lbl_805F91F0 gPadRegUpdateList  # extern notes: register update list; used by PadReg_ApplyUpdateList
+lbl_805F91D8 gRandomMag01  # extern notes: MT mag01 table {0, 0x9908B0DF}; used by RandomU32
+lbl_805F91D0 gRandomIndex  # extern notes: MT index; 0x271 = uninitialised; used by RandomU32
+lbl_805F9070 gInspectWidgetPosX  # extern notes: inspect widget position x, -1 = unset; used by InspectOpponentUpdate InspectOpponentInit
+lbl_805F9058 gStrServer  # extern notes: "Server"; used by GetFriendStatusString
+lbl_805F9050 gStrClient  # extern notes: "Client"; used by GetFriendStatusString
+lbl_805F9048 gStrPlaying  # extern notes: "Playing"; used by GetFriendStatusString
+lbl_805F9040 gStrOnline  # extern notes: "Online"; used by GetFriendStatusString
+lbl_805F9038 gStrOffline  # extern notes: "Offline"; used by GetFriendStatusString
+lbl_805F9018 gFriendCodeSavedCursorZ  # extern notes: saved cursor position z; used by FriendCodeInputInit FriendCodeInputUpdate
+lbl_805F9014 gFriendCodeSavedCursorY  # extern notes: saved cursor position y; used by FriendCodeInputInit FriendCodeInputUpdate
+lbl_805F9010 gFriendCodeSavedCursorX  # extern notes: saved cursor position x; used by FriendCodeInputInit FriendCodeInputUpdate
+lbl_805F8FF8 gNearestOverlapDistSq  # extern notes: its squared distance, -1 if none; used by WorldPostUpdate WorldFindLocator
+lbl_805F8DA8 gStrIdleReg  # extern notes: "idlereg"; used by ExplorationInit
+lbl_805F8BBC gGooBubbleSoundHandle  # extern notes: goo bubble sound handle, -1 when stopped; used by GrowJuiceHeart_Reset GrowJuiceHeart_StartGooBubble GrowJuiceHear
+lbl_805F8BB8 gHeartbeatSoundHandle  # extern notes: heartbeat sound handle, -1 when stopped; used by GrowJuiceHeart_StopHeartbeat GrowJuiceHeart_StartHeartbeat GrowJ
+lbl_805F88C8 gExperimentHudLastSeconds  # extern notes: last shown timer seconds; used by ExperimentHudSetCountdown
+lbl_805F8708 gMonsterNameCount  # extern notes: number of monster-name strings; used by PlayCharacterAnimation CharacterSetRandomMonster
+lbl_805F8648 gCombatHudEnergyBarHashes  # extern notes: element hashes: energy bars; used by UpdateCombatHUD
+lbl_805F8640 gCombatHudNameHashes  # extern notes: element hashes: names; used by UpdateCombatHUD
+lbl_805F8638 gCombatHudEnergyNumberHashes  # extern notes: element hashes: energy numbers; used by UpdateCombatHUD
+lbl_805F8280 gNameSpaceChar  # extern notes: character appended by NameAddSpace; used by NameAddLetter NameAddSpace
+lbl_805F81F0 gMusicVolumeScale  # extern notes: music volume/scale; used by app_PlayMusic
+lbl_8055CAB0 gPrescriptedChoices  # extern notes: choice table; used by PrescriptedSelection_Delete PrescriptedSelection_Update
+lbl_805271E0 gSaveFileBuffer  # extern notes: save file buffer; used by Save_LoadIntoBuffer Save_BuildBanner

@@ -88,13 +88,13 @@ void*       fn_80209814(void* v);                                 // 0x80209814
 
 s32         PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
 
-extern s32  lbl_805FB178;    // 0x805FB178
+extern s32  gSkitterSoundUsers;    // 0x805FB178
 
-extern s32  lbl_805FB17C;    // 0x805FB17C
+extern s32  gEatingSoundUsers;    // 0x805FB17C
 
-extern s32  lbl_805F8C38;    // 0x805F8C38
+extern s32  gSkitterSoundHandle;    // 0x805F8C38
 
-extern s32  lbl_805F8C3C;    // 0x805F8C3C
+extern s32  gEatingSoundHandle;    // 0x805F8C3C
 
 extern void* gVoiceSfxHandle;   // 0x805FBBAC
 
@@ -425,31 +425,31 @@ extern "C" {
 // 0x800C6A70
 void Stitching_Bug_StartSkitterSound(void* a0, u32 a1) {
     (void)a0;
-    s32 n = lbl_805FB178 + 1;
-    lbl_805FB178 = n;
+    s32 n = gSkitterSoundUsers + 1;
+    gSkitterSoundUsers = n;
     if (n <= 0) return;
-    if (lbl_805F8C38 != -1) return;
+    if (gSkitterSoundHandle != -1) return;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         gVoiceSfxHandle = v;
     }
-    lbl_805F8C38 = PlaySound(a1, 0, 0, 0, 0, 0);
+    gSkitterSoundHandle = PlaySound(a1, 0, 0, 0, 0, 0);
 }
 
 // 0x800C6B3C
 void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
     (void)a0;
-    s32 n = lbl_805FB17C + 1;
-    lbl_805FB17C = n;
+    s32 n = gEatingSoundUsers + 1;
+    gEatingSoundUsers = n;
     if (n <= 0) return;
-    if (lbl_805F8C3C != -1) return;
+    if (gEatingSoundHandle != -1) return;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         gVoiceSfxHandle = v;
     }
-    lbl_805F8C3C = PlaySound(a1, 0, 0, 0, 0, 0);
+    gEatingSoundHandle = PlaySound(a1, 0, 0, 0, 0, 0);
 }
 
 // 0x800C749C

@@ -29,7 +29,7 @@ s32   WaypointRef_IsValid(u8* key);                                 // 0x801C71E
 
 extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first word points at the world data)
 
-extern const u32 lbl_803881B4[];         // 0x803881B4 (emitter id -> emitter hash)
+extern const u32 gEmitterIdHash[];         // 0x803881B4 (emitter id -> emitter hash)
 extern s32 gCurrentScreenHash;                 // 0x805F90D8 (current screen hash)
 extern s32 lbl_805FB6B8;                 // 0x805FB6B8
 extern u8  gDefaultNodeRef[];               // 0x805FB710 (default id record)
@@ -59,7 +59,7 @@ u32 EffectEmitter(void* db, s32 effect, s32 limb) {
     (void)db;
     if (limb != 3 && limb != 2) {
         if (effect == -1 || effect >= 0x28) return 0;
-        return lbl_803881B4[effect];
+        return gEmitterIdHash[effect];
     }
     switch ((u32)(effect - 0x1E)) {
     case 0: return limb != 3 ? 0xCE4CC037u : 0x163C6F3Eu;

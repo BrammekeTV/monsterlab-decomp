@@ -44,8 +44,8 @@ extern u8  lbl_80384470[];          // 0x80384470 (vtable)
 extern u8  lbl_803844A8[];          // 0x803844A8 (vtable)
 extern u8  lbl_803844E0[];          // 0x803844E0 (vtable)
 extern u8  lbl_80384518[];          // 0x80384518 (vtable)
-extern u32 lbl_805FB838;            // 0x805FB838 (64-bit frame counter, high word)
-extern u32 lbl_805FB83C;            // 0x805FB83C (64-bit frame counter, low word)
+extern u32 gCameraFrameCountHi;            // 0x805FB838 (64-bit frame counter, high word)
+extern u32 gCameraFrameCountLo;            // 0x805FB83C (64-bit frame counter, low word)
 extern u32 gEngineFrameCounter;            // 0x805FB854 (32-bit frame counter)
 extern u32 gViewMatrixMode;            // 0x805F9614 (cleared at frame end)
 
@@ -136,12 +136,12 @@ void CameraInit(void* camera) {
 // End-of-frame camera bookkeeping: bumps the 64-bit frame counter and the 32-bit frame counter,
 // and clears the flag at gViewMatrixMode.
 void CameraEndFrame(void* /*camera*/) {
-    u32 lo = lbl_805FB83C;
-    u32 hi = lbl_805FB838;
+    u32 lo = gCameraFrameCountLo;
+    u32 hi = gCameraFrameCountHi;
     u32 newLo = lo + 1;
     u32 carry = (newLo < lo) ? 1 : 0;
-    lbl_805FB83C = newLo;
-    lbl_805FB838 = hi + carry;
+    gCameraFrameCountLo = newLo;
+    gCameraFrameCountHi = hi + carry;
     gEngineFrameCounter = gEngineFrameCounter + 1;
     gViewMatrixMode = 0;
 }

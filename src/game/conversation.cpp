@@ -42,7 +42,7 @@ void   ExplorationPromptClear(BOOL animate);                              // 0x8
 void   EventTargetList_FireNext(void);                                                 // 0x80126808
 }
 
-extern s32 lbl_805FB0D8;
+extern s32 gConversationNameId;
 
 extern u8  gConversationStarted;
 
@@ -52,7 +52,7 @@ extern u8  lbl_805FB0E3[];
 
 // 0x800508D0
 extern "C" s32 fn_800508D0(void) {
-    return lbl_805FB0D8;
+    return gConversationNameId;
 }
 
 extern "C" {

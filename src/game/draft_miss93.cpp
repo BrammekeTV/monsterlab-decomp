@@ -28,7 +28,7 @@ s32   fn_8019BC80(u8* arg0, u32 arg1);                                          
 u8*   fn_8019BF64(u8* widget, u32 hash);                                              // 0x8019BF64
 u8*   fn_801B3308(void);                                                              // 0x801B3308
 void  fn_801B3378(u8* p, u32 key);                                                    // 0x801B3378
-extern const char lbl_80381318[];   // 0x80381318 ("UIEngine::ShowCursor : cursor not defined ...")
+extern const char gUIStrCursorNotDefined[];   // 0x80381318 ("UIEngine::ShowCursor : cursor not defined ...")
 }
 
 extern "C" {
@@ -169,7 +169,7 @@ s32 fn_8018CF1C(u8* arg0, u8* arg1) {
                 (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
                 if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
             } else {
-                fn_8018D2B8(lbl_80381318);
+                fn_8018D2B8(gUIStrCursorNotDefined);
             }
             *(u8**)(s + 0x7C) = NULL;
         }

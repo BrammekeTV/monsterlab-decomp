@@ -20,7 +20,7 @@ s32   UIRenderModule_EndFrame(void* gx);                                     // 
 extern u8    gFaderColor[];     // 0x8047D248 (fader colour: 4 floats R,G,B,A in 0..1, then GX state blocks)
 extern void* lbl_805FB658;       // 0x805FB658 (global render object)
 extern u8    gFaderInitialized;       // 0x805FB7F0 (fader initialized)
-extern u8    lbl_805FB7F8[];     // 0x805FB7F8 (holds a pointer: fader texture/target)
+extern u8    gFaderTexture[];     // 0x805FB7F8 (holds a pointer: fader texture/target)
 extern u8    lbl_805FB7FC;       // 0x805FB7FC
 
 // Float 0..1 colour channel -> 0..255, truncated and clamped.
@@ -54,7 +54,7 @@ extern "C" {
 // state, writes the fader colour into the four vertex colour slots and draws it.
 void Fader_Draw(void) {
     if (gFaderInitialized == 0 || lbl_805FB7FC == 1) return;
-    if (*(void**)lbl_805FB7F8 == NULL) return;
+    if (*(void**)gFaderTexture == NULL) return;
     f32 alpha = *(f32*)(gFaderColor + 0xC);
     if (alpha > -0.0001f && alpha < 0.0001f) return;     // fully transparent: nothing to draw
     UIRenderModule_BeginFrame(lbl_805FB658);
@@ -65,7 +65,7 @@ void Fader_Draw(void) {
     *(u32*)(gFaderColor + 0x30) = col;
     *(u32*)(gFaderColor + 0x48) = col;
     *(u32*)(gFaderColor + 0x60) = col;
-    UIRenderModule_DrawQuad(lbl_805FB658, *(void**)lbl_805FB7F8, gFaderColor + 0x70, gFaderColor + 0x10);
+    UIRenderModule_DrawQuad(lbl_805FB658, *(void**)gFaderTexture, gFaderColor + 0x70, gFaderColor + 0x10);
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8  = 0x61;

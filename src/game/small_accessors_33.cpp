@@ -6,7 +6,7 @@
 extern u8*  gCurrentExperiment;
 extern u8   lbl_805FB06A;
 extern u8   lbl_805F8C88[];
-extern u8   lbl_805FB340;
+extern u8   gFriendCodeVerified;
 extern u8   lbl_805FB9E0[];
 extern u8   gFaderInitialized;
 extern u8*  lbl_805FB728;
@@ -57,7 +57,7 @@ extern "C" s32 fn_800CD7C0(s32 a3, s32 a4) {
 }
 
 // 0x80139FF0
-extern "C" u32 fn_80139FF0(void) { return lbl_805FB340 == 1; }
+extern "C" u32 fn_80139FF0(void) { return gFriendCodeVerified == 1; }
 
 // 0x801F581C
 extern "C" u32 fn_801F581C(void) { return lbl_805FB9E0[0] == 1; }

@@ -41,7 +41,7 @@ u8*  SpawnTableCreate(void);
 extern u8   gGame[];                                      // 0x803B53A0
 extern void* gObjDb;                                      // 0x805FB180
 extern u8*  gSaveSystem;                                  // 0x805FBBE0
-extern const char lbl_805F8DA8[];                         // "idlereg"
+extern const char gStrIdleReg[];                         // "idlereg"
 }
 
 #define WORLD   (gGame + 0xD5F0)
@@ -249,7 +249,7 @@ void ExplorationInit(void) {
                 CharacterBuildFighter(chr, 0, 0);
             }
             CharacterBindNearestNode(chr);
-            CharacterPlayLimbAnim(chr, lbl_805F8DA8, 1, 1);
+            CharacterPlayLimbAnim(chr, gStrIdleReg, 1, 1);
         }
     }
 }

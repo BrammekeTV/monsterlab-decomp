@@ -141,12 +141,12 @@ extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
 
 extern u8   gWorldState[];               // 0x803E6D00 (first word points to the world block)
-extern const char lbl_80381318[];        // 0x80381318 (log: cursor not defined)
+extern const char gUIStrCursorNotDefined[];        // 0x80381318 (log: cursor not defined)
 extern const char gUIStringBlock[];        // 0x80381868 (UI script log strings)
 
 extern const u32  lbl_80358A08[];        // 0x80358A08 (HUD animation hashes)
 extern const u32  lbl_805F85E8[];        // 0x805F85E8 (UI events sent while an action is not ready)
-extern const u32  lbl_805F8630[];        // 0x805F8630 (HUD element hashes)
+extern const u32  gBattleHudElementHashes[];        // 0x805F8630 (HUD element hashes)
 
 extern f32  lbl_805F9970;                // 0x805F9970
 extern f32  lbl_805F9974;                // 0x805F9974
@@ -203,7 +203,7 @@ void ShowSelectionHUD(void) {
 
     u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
     if (cur != NULL && *(u32*)cur == HUD_COMBAT) {
-        void* el = ScreenSetFindElement(cur, lbl_805F8630[0]);
+        void* el = ScreenSetFindElement(cur, gBattleHudElementHashes[0]);
         if (el != NULL && lbl_805FB0B0[0] != 1) {
             lbl_805FB0B0[0] = 1;
             UIPlayAnim(el, lbl_80358A08[1]);
@@ -211,7 +211,7 @@ void ShowSelectionHUD(void) {
     }
     cur = (u8*)ScreenSetsCurrent(gScreenSets);
     if (cur != NULL && *(u32*)cur == HUD_COMBAT) {
-        void* el = ScreenSetFindElement(cur, lbl_805F8630[1]);
+        void* el = ScreenSetFindElement(cur, gBattleHudElementHashes[1]);
         if (el != NULL && lbl_805FB0B0[1] != 1) {
             lbl_805FB0B0[1] = 1;
             UIPlayAnim(el, lbl_80358A08[3]);
@@ -603,7 +603,7 @@ void ScreenSetsFlush(void* sets) {
         (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
         if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
     } else {
-        fn_8018D2B8(lbl_80381318);   // "UIEngine::ShowCursor : cursor not defined ..."
+        fn_8018D2B8(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
     }
     *(u8**)(s + 0x7C) = NULL;
 }

@@ -28,7 +28,7 @@ extern u8     lbl_80385F58[];           // 0x80385F58 (text tag table, 0x10-byte
 extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
 
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
-extern s32    lbl_805F9738;             // 0x805F9738 (text tag table count)
+extern s32    gTextTagCount;             // 0x805F9738 (text tag table count)
 extern s32    lbl_805FB560;             // 0x805FB560 (render ring write index)
 
 extern s32    lbl_805FBAC8;             // 0x805FBAC8
@@ -156,7 +156,7 @@ void StringTable_ParseLineTags(u8* self, u8* line, u8* table) {
             u8* ent = lbl_80385F58;
             s32 off = (s32)(wr - line);
             rd += 1;
-            for (s32 i = 0; i < lbl_805F9738; i++) {
+            for (s32 i = 0; i < gTextTagCount; i++) {
                 const char* name = *(const char**)ent;
                 u32 n = (u32)strlen(name);
                 if (fn_80338A2C((const char*)rd, name, n) == 0) {

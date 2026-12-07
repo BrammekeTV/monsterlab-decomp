@@ -21,7 +21,7 @@ extern f32 lbl_805FDBC8;                                          // 0x805FDBC8 
 extern f32 lbl_803C6AB4[3];                                       // 0x803C6AB4
 extern u8  lbl_803C6AA0[];                                        // 0x803C6AA0
 extern u8* gRobotTable[3];                                       // 0x803C6A70 (robot table)
-extern u8* lbl_803C6A88[3];                                       // 0x803C6A88 (smasher table)
+extern u8* gSmasherTable[3];                                       // 0x803C6A88 (smasher table)
 extern u8  lbl_8035C538[];                                        // 0x8035C538 (vtable)
 extern u8  lbl_8035C638[];                                        // 0x8035C638 (vtable)
 extern u8  lbl_803C4298[];                                        // 0x803C4298 (level info block)
@@ -89,7 +89,7 @@ u8* RobotEvolutionSmasher_Delete(u8* p, s32 del) {
 // Returns the smasher table entry whose key at +4 matches key, or NULL.
 u8* RobotEvolutionSmasherFind(u32 key) {
     for (s32 i = 0; i < 3; i++) {
-        if (*(u32*)(lbl_803C6A88[i] + 4) == key) return lbl_803C6A88[i];
+        if (*(u32*)(gSmasherTable[i] + 4) == key) return gSmasherTable[i];
     }
     return NULL;
 }

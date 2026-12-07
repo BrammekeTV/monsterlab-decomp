@@ -10,8 +10,8 @@ extern "C" {
 }
 
 extern u8  lbl_803C4298[];        // 0x803C4298 (level info block: +0x38 the controller)
-extern u8  lbl_805FB1E8[];        // 0x805FB1E8 (last random roll)
-extern u8  lbl_805FB1F4[];        // 0x805FB1F4 (playtest flag)
+extern u8  gLastRandomRoll[];        // 0x805FB1E8 (last random roll)
+extern u8  gIsPlaytest[];        // 0x805FB1F4 (playtest flag)
 extern u8  lbl_805FB1A1[];        // 0x805FB1A1 (camera moving flag)
 extern u8  gSaveContinueSlot[];        // 0x805FB2CC (continue slot)
 extern u8  gSaveCurrentSlot[];        // 0x805FB2C8 (current slot)
@@ -40,12 +40,12 @@ s32 GetCurrentController(void) {
 
 // 0x800ED3F8
 s32 GetLastRandomZeroToMax(void) {
-    return *(s32*)lbl_805FB1E8;
+    return *(s32*)gLastRandomRoll;
 }
 
 // 0x800F0160
 u32 GetIsPlaytest(void) {
-    return (u32)*(s32*)lbl_805FB1F4;
+    return (u32)*(s32*)gIsPlaytest;
 }
 
 // 0x800F656C

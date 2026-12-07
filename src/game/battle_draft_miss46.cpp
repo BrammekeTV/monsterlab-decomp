@@ -147,7 +147,7 @@ u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
 void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
 void fn_80157494(void);                              // 0x80157494
 extern u8 gRenderTargetTables[];                            // 0x80401C30 (render target table)
-extern const char lbl_803765C0[];                    // 0x803765C0 (target name strings)
+extern const char gRendTargetNames[];                    // 0x803765C0 (target name strings)
 extern const char gStrHdrRed[];                    // "hdrRed"
 extern const char gStrHdrBlue[];                    // "hdrBlue"
 extern void* lbl_805FB528;

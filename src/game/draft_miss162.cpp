@@ -90,9 +90,9 @@ extern f32 lbl_805F9348;            // 0x805F9348
 
 extern u8   gWorldState[];          // 0x803E6D00
 extern u32  lbl_803F6890[];         // 0x803F6890 (Mersenne Twister state, 624 words)
-extern s32  lbl_805F91D0;           // 0x805F91D0 (MT index; 0x271 = uninitialised)
-extern u32  lbl_805F91D8[];         // 0x805F91D8 (MT mag01 table {0, 0x9908B0DF})
-extern s32  lbl_805FB468;           // 0x805FB468 (MT seed, 0 = pick one)
+extern s32  gRandomIndex;           // 0x805F91D0 (MT index; 0x271 = uninitialised)
+extern u32  gRandomMag01[];         // 0x805F91D8 (MT mag01 table {0, 0x9908B0DF})
+extern s32  gRandomSeed;           // 0x805FB468 (MT seed, 0 = pick one)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern s32  gAudioIdentityTable[];         // 0x8055C578 (identity index table, 128 entries)
 extern u8   gListenerPosValid[];         // 0x805FBBB4
@@ -111,33 +111,33 @@ void PortSoundLogGroup(u32 hash, const void* group);   // PC port (port_sound_lo
 // Mersenne Twister (MT19937 variant seeded with the 69069 LCG): returns the next tempered word,
 // regenerating the 624-word state when the index runs out.
 u32 RandomU32(void) {
-    if (lbl_805F91D0 >= 0x270) {
-        if (lbl_805F91D0 == 0x271) {
-            if (lbl_805FB468 == 0) lbl_805FB468 = GetRandomSeed();
-            u32 s = lbl_805FB468;
+    if (gRandomIndex >= 0x270) {
+        if (gRandomIndex == 0x271) {
+            if (gRandomSeed == 0) gRandomSeed = GetRandomSeed();
+            u32 s = gRandomSeed;
             for (s32 i = 0; i < 0x270; i++) {
                 u32 hi = s & 0xFFFF0000;
                 s = s * 0x10DCD + 1;
                 lbl_803F6890[i] = hi | (s >> 16);
                 s = s * 0x10DCD + 1;
             }
-            lbl_805FB468 = s + 1;
+            gRandomSeed = s + 1;
         }
         s32 k;
         for (k = 0; k < 0xE3; k++) {
             u32 y = (lbl_803F6890[k] & 0x80000000) | (lbl_803F6890[k + 1] & 0x7FFFFFFF);
-            lbl_803F6890[k] = (y >> 1) ^ lbl_803F6890[k + 0x18D] ^ lbl_805F91D8[y & 1];
+            lbl_803F6890[k] = (y >> 1) ^ lbl_803F6890[k + 0x18D] ^ gRandomMag01[y & 1];
         }
         for (; k < 0x26F; k++) {
             u32 y = (lbl_803F6890[k] & 0x80000000) | (lbl_803F6890[k + 1] & 0x7FFFFFFF);
-            lbl_803F6890[k] = (y >> 1) ^ lbl_803F6890[k - 0xE3] ^ lbl_805F91D8[y & 1];
+            lbl_803F6890[k] = (y >> 1) ^ lbl_803F6890[k - 0xE3] ^ gRandomMag01[y & 1];
         }
         u32 y = (lbl_803F6890[0x26F] & 0x80000000) | (lbl_803F6890[0] & 0x7FFFFFFF);
-        lbl_805F91D0 = 0;
-        lbl_803F6890[0x26F] = lbl_803F6890[0x18C] ^ (y >> 1) ^ lbl_805F91D8[y & 1];
+        gRandomIndex = 0;
+        lbl_803F6890[0x26F] = lbl_803F6890[0x18C] ^ (y >> 1) ^ gRandomMag01[y & 1];
     }
-    u32 y = lbl_803F6890[lbl_805F91D0];
-    lbl_805F91D0 += 1;
+    u32 y = lbl_803F6890[gRandomIndex];
+    gRandomIndex += 1;
     y ^= y >> 11;
     y ^= (y << 7) & 0x9D2C5680;
     y ^= (y << 15) & 0xEFC60000;

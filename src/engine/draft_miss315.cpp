@@ -82,7 +82,7 @@ extern s32 lbl_805FB4C8;       // 0x805FB4C8 (render budget)
 extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
-extern u8  lbl_805FB82C;       // 0x805FB82C (beam colour table initialised)
+extern u8  gBeamColorTableReady;       // 0x805FB82C (beam colour table initialised)
 }
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
@@ -241,8 +241,8 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     Mat33_ScaleRows((f32*)sp108, (f32*)&spC8);
     fn_8007FD98(sp108, arg1);
 
-    if (lbl_805FB82C == 0) {
-        lbl_805FB82C = 1;
+    if (gBeamColorTableReady == 0) {
+        gBeamColorTableReady = 1;
         Beam_BuildRingVerts();
     }
     u8* rec = lbl_8047D498;

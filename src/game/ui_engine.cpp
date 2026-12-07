@@ -26,7 +26,7 @@ extern f32  lbl_805FF87C;
 
 extern f32  lbl_805FF89C;
 
-extern const char lbl_80381318[];                       // ShowCursor log string
+extern const char gUIStrCursorNotDefined[];                       // ShowCursor log string
 }
 
 typedef f32 (*VFnFRet)(void*, f32);
@@ -245,7 +245,7 @@ u8* UIEngine_GetCursorPos(u8* arg0, s32 arg1) {
 void UIEngine_ShowCursor(u8* p, s32 show) {
     u8* cursor = *(u8**)(p + 0x7C);
     if (cursor == NULL) {
-        fn_8018D2B8(lbl_80381318);
+        fn_8018D2B8(gUIStrCursorNotDefined);
         return;
     }
     u8* vt = *(u8**)(cursor + 0x138);

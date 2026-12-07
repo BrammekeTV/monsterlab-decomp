@@ -47,7 +47,7 @@ extern u8   gEffectEntryList[];                                     // 0x8047C79
 extern const char lbl_805F9914[];                               // 0x805F9914
 
 extern f32  gCameraShakeAmount;                                       // 0x805FB80C
-extern void (*lbl_805FBB24)(s32);                               // 0x805FBB24 (error callback)
+extern void (*gSaveErrorCallback)(s32);                               // 0x805FBB24 (error callback)
 
 }
 extern "C++" void* gScreenSets;                                 // 0x805FB654
@@ -98,7 +98,7 @@ void Save_ReportError(s32 code, const u8* msg) {
     }
     OSReport((const char*)(gSaveErrorMessages + off), m);
 done:
-    if (lbl_805FBB24 != NULL) lbl_805FBB24(code);
+    if (gSaveErrorCallback != NULL) gSaveErrorCallback(code);
 }
 
 // 0x8000AF80

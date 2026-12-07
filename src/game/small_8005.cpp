@@ -23,9 +23,9 @@ extern void* gActiveConversation;            // active conversation object
 extern void* gConversationVoiceHandle;            // pending conversation voice SFX handle
 extern u32   gConversationFlags;            // conversation state flags
 extern u8    lbl_805FB0E2;            // player option flag
-extern s32   lbl_805FB0D0;            // NPC line id
-extern s32   lbl_805FB0D8;            // name id
-extern u8    lbl_805FB100;            // one-shot flag for the GameDb release
+extern s32   gConversationNpcLineId;            // NPC line id
+extern s32   gConversationNameId;            // name id
+extern u8    gGameDbReleased;            // one-shot flag for the GameDb release
 extern void* lbl_805FBBE0;            // save block pointer
 extern f32   lbl_805FD2D4;            // float constant
 extern f32   lbl_805F8738;            // float global
@@ -89,21 +89,21 @@ s32 Conversation_reg_eq(s32 idx, s32 value) {
 }
 
 // 0x80050810
-// Sets the NPC line shown in the conversation HUD (line id is also kept in lbl_805FB0D0).
+// Sets the NPC line shown in the conversation HUD (line id is also kept in gConversationNpcLineId).
 void SetNpcLineID(s32 a0) {
     ConversationStopVoiceHandle();
     UIActivationGrid_SetEnabled(0);
-    lbl_805FB0D0 = a0;
+    gConversationNpcLineId = a0;
     UIText_SetString_TextID(0xF8F01FEC, 0x557);
     UIText_SetString_TextID(0xF8F01FEC, a0);
 }
 
 // 0x80050884
-// Sets the speaker name text (name id is also kept in lbl_805FB0D8).
+// Sets the speaker name text (name id is also kept in gConversationNameId).
 void SetNameID(s32 a0) {
     UIText_SetString_TextID(0x009D8A77, a0);
     UIText_SetString_TextID(0xF8F01FEC, 0x557);
-    lbl_805FB0D8 = a0;
+    gConversationNameId = a0;
 }
 
 // 0x80050EB0
@@ -226,8 +226,8 @@ u8* TextVar_BuildString(void) {
 void GameDbRelease(void) {
     u8* obj = *(u8**)(lbl_803C2A20 + 0xDC8);
     if (obj != 0) {
-        if (lbl_805FB100 == 0) {
-            lbl_805FB100 = 1;
+        if (gGameDbReleased == 0) {
+            gGameDbReleased = 1;
         } else {
             void (*fn)(void*, s32) = *(void (**)(void*, s32))(*(u8**)obj + 0x8);
             fn(obj, -1);

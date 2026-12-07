@@ -24,10 +24,10 @@ u32   strlen(const char* s);
 void* memset(void* p, int c, unsigned long n);
 
 extern u32 gViewMatrixMode;                                      // 0x805F9614
-extern u8  lbl_805FB6C0;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
+extern u8  gHashMoveEntityTaskCached;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
 extern s32 lbl_805FB750;                                      // 0x805FB750
 
-extern u32 lbl_80601100;                                      // 0x80601100 (cached MoveEntityTask hash)
+extern u32 gHashMoveEntityTask;                                      // 0x80601100 (cached MoveEntityTask hash)
 extern f32 lbl_805FFB68;                                      // 0x805FFB68
 extern f32 lbl_805FFB70;                                      // 0x805FFB70
 extern f32 lbl_805FFE18;                                      // 0x805FFE18
@@ -97,11 +97,11 @@ u8* fn_801B8040(u8* p, f32* a, f32* b, u32 owner, s32 flag, f32 dur) {
     *(f32*)(p + 0x28) = inv;
     *(s32*)(p + 0x2c) = flag ? 1 : 2;
     *(u32*)(p + 0x30) = owner;
-    if ((s8)lbl_805FB6C0 == 0) {
-        lbl_80601100 = StringHash("MoveEntityTask");
-        lbl_805FB6C0 = 1;
+    if ((s8)gHashMoveEntityTaskCached == 0) {
+        gHashMoveEntityTask = StringHash("MoveEntityTask");
+        gHashMoveEntityTaskCached = 1;
     }
-    *(u32*)(p + 0x64) = lbl_80601100;
+    *(u32*)(p + 0x64) = gHashMoveEntityTask;
     return p;
 }
 

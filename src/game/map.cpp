@@ -287,9 +287,9 @@ void     fn_801B4EA4(u8* obj, s32 flag);                         // 0x801B4EA4
 
 void     DrawList_Sort(u8** list, s32 count);                      // 0x8012D468 (sorts the object list)
 
-extern u8* lbl_805FB318;          // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
+extern u8* gNearestOverlapObject;          // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
 
-extern f32 lbl_805F8FF8;          // 0x805F8FF8 (its squared distance, -1 if none)
+extern f32 gNearestOverlapDistSq;          // 0x805F8FF8 (its squared distance, -1 if none)
 
 extern f32 lbl_805FEEE4;          // 0x805FEEE4 (-1.0f)
 
@@ -1943,13 +1943,13 @@ void* WorldFindLocator(u8* world, u32 hash) {
 // (up to 0x28, sorted by DrawList_Sort) and tests every pair, and then each against the dynamic objects
 // of the zones; overlapping pairs on the same layer (+0x30 within 1) get the loser released and are
 // notified through the vtable (+0x28) and fn_801B5248. Also remembers the nearest overlapping object
-// the player (gWorldState +8) touches in lbl_805FB318 / lbl_805F8FF8.
+// the player (gWorldState +8) touches in gNearestOverlapObject / gNearestOverlapDistSq.
 void WorldPostUpdate(u8* arg0) {
     u8* root0 = *(u8**)gWorldState;
     if (*(u8*)(root0 + 0x1ec) == 0) return;
 
-    lbl_805FB318 = NULL;
-    lbl_805F8FF8 = lbl_805FEEE4;
+    gNearestOverlapObject = NULL;
+    gNearestOverlapDistSq = lbl_805FEEE4;
     s32 count = 0;       // number of gathered objects (r22)
     u8* list[0x28];      // gathered objects (sp80)
 
@@ -2057,9 +2057,9 @@ void WorldPostUpdate(u8* arg0) {
                 && ((*(u32*)(*(u8**)(p + 0x4) + 0x1c) >> 6) & 1)
                 && (*(u32*)(p + 0x15c) & 0x80000)
                 && *(f32*)(*(u8**)(p + 0x4) + 0x8) < *(f32*)(*(u8**)(player + 0x4) + 0x8)
-                && (lbl_805F8FF8 == lbl_805FEEE4 || d < lbl_805F8FF8)) {
-                lbl_805F8FF8 = d;
-                lbl_805FB318 = p;
+                && (gNearestOverlapDistSq == lbl_805FEEE4 || d < gNearestOverlapDistSq)) {
+                gNearestOverlapDistSq = d;
+                gNearestOverlapObject = p;
             }
             if (d == lbl_805FEEE4) continue;
 

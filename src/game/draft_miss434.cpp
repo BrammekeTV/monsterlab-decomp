@@ -7,7 +7,7 @@
 
 extern u8  lbl_803C4298[];   // 0x803C4298 (level info block; +4 = camera controller)
 extern u8  gWorldState[];    // 0x803E6D00 (first word: world block pointer)
-extern u8* lbl_805FB318;     // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
+extern u8* gNearestOverlapObject;     // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
 extern s32 lbl_805FB4C4;     // 0x805FB4C4 (vertex buffer write offset)
 extern s32 lbl_805FB4CC;     // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;     // 0x805FB4D0 (vertex buffer base)
@@ -49,7 +49,7 @@ void Entity_Character_UpdateGroundContact(u8* arg0) {
     s32 handle;
 
     fn_801B503C(arg0);
-    if (!((*(u32*)(arg0 + 0x838) >> 0x13) & 1) && arg0 == *(u8**)(*(u8**)gWorldState + 0x8) && lbl_805FB318 != NULL) {
+    if (!((*(u32*)(arg0 + 0x838) >> 0x13) & 1) && arg0 == *(u8**)(*(u8**)gWorldState + 0x8) && gNearestOverlapObject != NULL) {
         strength = *(f32*)(arg0 + 0x14);
         if (*(s32*)(arg0 + 0x8C) != 0) {
             strength *= 0.6f;
@@ -93,7 +93,7 @@ void Entity_Character_UpdateGroundContact(u8* arg0) {
             CollisionShape_PlaceRefPoints(*(void**)(arg0 + 0x4), *(s32*)(arg0 + 0x7B4), strength, 1.0f);
             return;
         }
-        if (lbl_805FB318 != NULL) {
+        if (gNearestOverlapObject != NULL) {
             u8 query[0x6C];    // asm: sp 0x14C
             u8 hit[0x6C];      // asm: sp 0xE0
             u8 hit2[0x6C];     // asm: sp 0x74
@@ -115,7 +115,7 @@ void Entity_Character_UpdateGroundContact(u8* arg0) {
             *(f32*)(query + 0x48) = -0.0f;     // ray direction: straight down
             *(f32*)(query + 0x4C) = -0.0f;
             *(f32*)(query + 0x50) = -1.0f;
-            if (RayQueryCast(query, *(void**)(lbl_805FB318 + 0x8C), kHashBAse, hit, hit2) != 0 && *(f32*)(hit + 0x18) < 5.0f) {
+            if (RayQueryCast(query, *(void**)(gNearestOverlapObject + 0x8C), kHashBAse, hit, hit2) != 0 && *(f32*)(hit + 0x18) < 5.0f) {
                 CollisionShape_PlaceRefPoints(hit, *(s32*)(hit + 0x68), strength, (5.0f - *(f32*)(hit + 0x18)) / 5.0f);
             }
             fn_801ACCA0(query, 0);

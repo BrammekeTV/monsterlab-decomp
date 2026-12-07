@@ -56,7 +56,7 @@ extern u8   lbl_8047CAC0[];          // 0x8047CAC0 (main heap; second heap at +0
 extern u8   gSoundVoiceRecords[];          // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
 extern s32  lbl_805F9800;            // script function index for the fallback call
-extern s32  lbl_805F9650;            // 0x805F9650 (script table capacity)
+extern s32  gScriptFuncCapacity;            // 0x805F9650 (script table capacity)
 extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count)
 extern u8*  gAnimSetTable;            // 0x805FB698 (anim set table: first word is the count)
 extern s32  lbl_805FB6B8;            // 0x805FB6B8
@@ -232,7 +232,7 @@ s32 RegisterScriptFunc(const char* name, s32 type, void* fn) {
     if (name == NULL) return 0;
     u32 hash = StringHash(name);
     s32 idx = -1;
-    if ((u32)gScriptFuncCount < (u32)lbl_805F9650) {
+    if ((u32)gScriptFuncCount < (u32)gScriptFuncCapacity) {
         idx = gScriptFuncCount;
         gScriptFuncCount++;
     }

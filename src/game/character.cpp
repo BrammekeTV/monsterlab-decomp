@@ -495,7 +495,7 @@ s32   fn_801C2B40(u8* a, u8* b, f32* c, f32 radius);                    // 0x801
 
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
-extern u32  lbl_805F8708;           // 0x805F8708 (number of monster-name strings)
+extern u32  gMonsterNameCount;           // 0x805F8708 (number of monster-name strings)
 }
 
 extern "C++" void  MonsterGenerateOpponent(void* builder, s32 tmplIndex);   // 0x8021A1D0 (opponent_gen.cpp)
@@ -1422,7 +1422,7 @@ void PlayCharacterAnimation(Character* c, int a, u32 anim, int loop) {
 
 // 0x8004D7E0
 // Spawns a random opponent: sets the speed constant (6.0 or 3.5 depending on spec flag 0x4000),
-// generates the monster, then names it from STRING_MONSTER_NAME%03d (random 1..N, N = lbl_805F8708).
+// generates the monster, then names it from STRING_MONSTER_NAME%03d (random 1..N, N = gMonsterNameCount).
 void* CharacterSetRandomMonster(u8* mon, s32 tmplIndex, s32 a2) {
     if (!(*(u32*)(*(u8**)(mon + 4) + 0x1c) & 0x4000)) *(f32*)(mon + 0x9f4) = lbl_805FD25C;
     else *(f32*)(mon + 0x9f4) = lbl_805FD268;
@@ -1431,7 +1431,7 @@ void* CharacterSetRandomMonster(u8* mon, s32 tmplIndex, s32 a2) {
     char buf[0x100];
     memset(buf, 0, 0x100);
     u32 r = RandomU32();
-    SysSprintf(buf, "STRING_MONSTER_NAME%03d", (s32)(r % (u32)lbl_805F8708) + 1);
+    SysSprintf(buf, "STRING_MONSTER_NAME%03d", (s32)(r % (u32)gMonsterNameCount) + 1);
     s32 id = TextIdFromHash(StringHash(buf));
     const char* name;
     if (id == -1) {

@@ -53,7 +53,7 @@ extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28
 extern u8  lbl_80400FF0[];          // 0x80400FF0 (GX state block)
 extern u8  lbl_804FD9E0[];          // 0x804FD9E0 (fade quad vertices, 0x18 bytes each)
 extern f32 lbl_804FDA60[];          // 0x804FDA60 (3x4 transform)
-extern u32 lbl_805FA0F0[];          // 0x805FA0F0 (MT19937 mag01 table)
+extern u32 gRngMag01[];          // 0x805FA0F0 (MT19937 mag01 table)
 extern u8* lbl_805FAF78;            // 0x805FAF78
 extern s32 lbl_805FB034;            // 0x805FB034
 extern s32 lbl_805FB4BC;            // 0x805FB4BC
@@ -134,11 +134,11 @@ u32 RngNext(void* rng) {
         for (s32 i = 0; i < 0x26F; i++) {
             u32 y = (mt[i] & 0x80000000u) | (mt[i + 1] & 0x7FFFFFFFu);
             u32 m = (i < 227) ? mt[i + 397] : mt[i - 227];
-            mt[i] = m ^ (y >> 1) ^ lbl_805FA0F0[y & 1];
+            mt[i] = m ^ (y >> 1) ^ gRngMag01[y & 1];
         }
         u32 y = (mt[0x26F] & 0x80000000u) | (mt[0] & 0x7FFFFFFFu);
         *(s32*)((u8*)rng + 0x9C0) = 0;
-        mt[0x26F] = mt[396] ^ (y >> 1) ^ lbl_805FA0F0[y & 1];
+        mt[0x26F] = mt[396] ^ (y >> 1) ^ gRngMag01[y & 1];
     }
     pos = *(s32*)((u8*)rng + 0x9C0);
     *(s32*)((u8*)rng + 0x9C0) = pos + 1;

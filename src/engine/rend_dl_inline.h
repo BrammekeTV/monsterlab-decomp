@@ -23,7 +23,7 @@ void fn_8015B7D4(void);                                   // 0x8015B7D4
 
 extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8   sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
-extern u8   lbl_803488F0[];             // 0x803488F0 (24 bytes: copy-filter sample pattern)
+extern u8   gCopyFilterPattern[];             // 0x803488F0 (24 bytes: copy-filter sample pattern)
 extern u8   gRendThreadState[];             // 0x805FB594 (render thread object)
 extern s32  lbl_805FB4BC;               // 0x805FB4BC (current display list)
 extern s32  lbl_805FB4C0;               // 0x805FB4C0 (a display list is open)

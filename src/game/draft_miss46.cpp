@@ -88,7 +88,7 @@ u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
 void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
 void fn_80157494(void);                              // 0x80157494
 extern u8 gRenderTargetTables[];                            // 0x80401C30 (render target table)
-extern const char lbl_803765C0[];                    // 0x803765C0 (target name strings)
+extern const char gRendTargetNames[];                    // 0x803765C0 (target name strings)
 extern const char gStrHdrRed[];                    // "hdrRed"
 extern const char gStrHdrBlue[];                    // "hdrBlue"
 extern void* lbl_805FB528;
@@ -728,19 +728,19 @@ void RendInitTargets(void) {
     s32 h = VideoGetHeight(&gVideo);
     u8* hdr = gRenderTargetTables + 0x9020;
     Image_InitHeader(hdr, w, h, 0x11, 0, 2, gStrHdrRed);  // "hdrRed"
-    Image_InitHeader(hdr + 0x20, w, h, 0x11, 0, 2, lbl_803765C0);
+    Image_InitHeader(hdr + 0x20, w, h, 0x11, 0, 2, gRendTargetNames);
     Image_InitHeader(hdr + 0x40, w, h, 0x11, 0, 2, gStrHdrBlue);  // "hdrBlue"
     u8* ramp = gRenderTargetTables + 0x9080;
     for (s32 i = 0; i < 2; i++, ramp += 0x60) {
-        Image_InitHeader(ramp, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0xC);
-        Image_InitHeader(ramp + 0x20, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x20);
-        Image_InitHeader(ramp + 0x40, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x30);
+        Image_InitHeader(ramp, 0x100, 1, 0x16, 0, 2, gRendTargetNames + 0xC);
+        Image_InitHeader(ramp + 0x20, 0x100, 1, 0x16, 0, 2, gRendTargetNames + 0x20);
+        Image_InitHeader(ramp + 0x40, 0x100, 1, 0x16, 0, 2, gRendTargetNames + 0x30);
     }
     u8* blur = gRenderTargetTables + 0x9140;
-    Image_InitHeader(blur, w >> 1, h >> 1, 0x16, 0, 0x12, lbl_803765C0 + 0x40);
-    Image_InitHeader(blur + 0x20, w >> 2, h >> 2, 0x16, 0, 0x12, lbl_803765C0 + 0x4C);
-    Image_InitHeader(blur + 0x40, w >> 3, h >> 3, 0x16, 0, 0x12, lbl_803765C0 + 0x58);
-    Image_InitHeader(gRenderTargetTables + 0x91A0, 0x30, 0x24, 0x16, 0, 2, lbl_803765C0 + 0x64);
+    Image_InitHeader(blur, w >> 1, h >> 1, 0x16, 0, 0x12, gRendTargetNames + 0x40);
+    Image_InitHeader(blur + 0x20, w >> 2, h >> 2, 0x16, 0, 0x12, gRendTargetNames + 0x4C);
+    Image_InitHeader(blur + 0x40, w >> 3, h >> 3, 0x16, 0, 0x12, gRendTargetNames + 0x58);
+    Image_InitHeader(gRenderTargetTables + 0x91A0, 0x30, 0x24, 0x16, 0, 2, gRendTargetNames + 0x64);
     lbl_805FB528 = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
     lbl_805FB52C = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
     u8* slot = gRenderTargetTables;

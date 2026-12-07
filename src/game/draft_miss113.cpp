@@ -107,7 +107,7 @@ extern u8 gAsyncFileQueue[];                                        // 0x8048A8B
 extern u8 gSaveErrorMessages[];                                        // 0x80386C10 (save error messages)
 extern u8 gSaveBuffer[];                                        // 0x80527140 (save buffer)
 
-extern s32 lbl_805FBAB0;                                         // 0x805FBAB0 (1 while the disc drive reports a problem)
+extern s32 gDiscErrorActive;                                         // 0x805FBAB0 (1 while the disc drive reports a problem)
 extern f32 lbl_805F95E0;                                         // 0x805F95E0
 extern f32 lbl_805FC698;                                         // 0x805FC698
 extern f32 lbl_805FB920;                                         // 0x805FB920
@@ -126,7 +126,7 @@ extern const char lbl_80353758[];                                // 0x80353758 (
 extern const char lbl_805F81E0[];                                // 0x805F81E0 ("%s%s")
 extern const char lbl_805F81E8[];                                // 0x805F81E8 ("fmv\")
 extern const char lbl_805F9908[];                                // 0x805F9908 (path separators)
-extern const char lbl_805F990C[];                                // 0x805F990C (dir path format)
+extern const char gStrDirPathFormat[];                                // 0x805F990C (dir path format)
 }
 
 extern "C++" void UiUpdate(f32 dt);                              // 0x8000C838
@@ -332,7 +332,7 @@ void Game_FrameUpdate(void) {
     if (*(u32*)(gScriptCtx + 0x3C) & 2) lbl_805F95E0 = lbl_805FC698;
     // While the disc drive reports a problem (flag set by the audio callback Audio_FrameCallback), read from
     // a movie file every frame, so the game keeps asking the drive for data.
-    if (lbl_805FBAB0 != 0) {
+    if (gDiscErrorActive != 0) {
         char buf[0x400];
         SysSprintf(buf, lbl_805F81E0, lbl_805F81E8, lbl_80353758);   // "%s%s": fmv\3_4_TowerDestroy_Village.bik
         fn_80204978(buf);
@@ -543,7 +543,7 @@ s32 SaveOpen(char* path, const char* mode) {
         if (i == 0) {
             strcpy(dir, tok[i]);
         } else {
-            SysSprintf(dir, lbl_805F990C, dir, tok[i]);
+            SysSprintf(dir, gStrDirPathFormat, dir, tok[i]);
         }
     }
     if (n == 1) {

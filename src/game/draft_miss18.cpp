@@ -80,10 +80,10 @@ extern s32  lbl_805FB5C4;                  // 0x805FB5C4
 extern s32  lbl_805FB5C8;                  // 0x805FB5C8
 extern s32  lbl_805FB5CC;                  // 0x805FB5CC
 extern s32  lbl_805FB5D0;                  // 0x805FB5D0
-extern s32  lbl_805FB5E0;                  // 0x805FB5E0 (frame time ring index)
-extern s32  lbl_805FB5E4;                  // 0x805FB5E4 (ring count)
-extern u32  lbl_805FB5E8;                  // 0x805FB5E8 (last timestamp, high word)
-extern u32  lbl_805FB5EC;                  // 0x805FB5EC (last timestamp, low word)
+extern s32  gFrameTimeRingIndex;                  // 0x805FB5E0 (frame time ring index)
+extern s32  gFrameTimeRingCount;                  // 0x805FB5E4 (ring count)
+extern u32  gStatsPrevTimeHi;                  // 0x805FB5E8 (last timestamp, high word)
+extern u32  gStatsPrevTimeLo;                  // 0x805FB5EC (last timestamp, low word)
 extern u8   gStatsTimer[];                // 0x805FB5F0 (timer object)
 extern s32  lbl_805FB628;                  // 0x805FB628
 extern s32  lbl_805FB62C;                  // 0x805FB62C
@@ -224,20 +224,20 @@ void DebugDrawStats(void) {
     u64 t = fn_801425DC(gStatsTimer);
     u32 lo = (u32)t;
     u32 hi = (u32)(t >> 32);
-    u64 prev = ((u64)lbl_805FB5E8 << 32) | lbl_805FB5EC;
+    u64 prev = ((u64)gStatsPrevTimeHi << 32) | gStatsPrevTimeLo;
     u64 diff = t - prev;
     s32 delta = 0x7FFFFFFF;
     if (diff <= 0x7FFFFFFFu) delta = (s32)diff;
-    lbl_805FB5EC = lo;
-    s32 idx = lbl_805FB5E0 + 1;
-    lbl_805FB5E8 = hi;
-    lbl_805FB5E0 = idx;
+    gStatsPrevTimeLo = lo;
+    s32 idx = gFrameTimeRingIndex + 1;
+    gStatsPrevTimeHi = hi;
+    gFrameTimeRingIndex = idx;
     if (idx >= 0x20) {
         idx = 0;
-        lbl_805FB5E0 = 0;
+        gFrameTimeRingIndex = 0;
     }
     *(s32*)(lbl_80412998 + 0xD8 + idx * 4) = delta;
-    if (lbl_805FB5E4 < 0x20) lbl_805FB5E4 += 1;
+    if (gFrameTimeRingCount < 0x20) gFrameTimeRingCount += 1;
 
     u8* src = lbl_80412998 + 0x50;
     u8* dst = lbl_80412998 + 0x94;

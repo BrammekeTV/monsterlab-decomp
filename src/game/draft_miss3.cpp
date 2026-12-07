@@ -50,7 +50,7 @@ extern u8   gWorldState[];         // 0x803E6D00 (first word points to the world
 extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
 extern u8   gParticleEffectMgr[];        // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];        // 0x8047CAC0 (main heap; second heap at +0x394)
-extern u8*  lbl_803C7404;          // 0x803C7404 (allocation pool table, 0x20 bytes each)
+extern u8*  gMemPools;          // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern s32* lbl_805FB798;          // 0x805FB798 (per-pool requested byte counters)
 extern s32  gCurrentMemPool;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
 
@@ -62,8 +62,8 @@ extern u32  gAllocCountHi;          // 0x805FB7B0 (alloc count, high word)
 extern u32  gAllocCountLo;          // 0x805FB7B4 (alloc count, low word)
 extern u32  gAllocBytesHi;          // 0x805FB7C0 (allocated bytes, high word)
 extern u32  gAllocBytesLo;          // 0x805FB7C4 (allocated bytes, low word)
-extern u32  lbl_805FB7C8;          // 0x805FB7C8 (freed bytes, high word)
-extern u32  lbl_805FB7CC;          // 0x805FB7CC (freed bytes, low word)
+extern u32  gFreedBytesHi;          // 0x805FB7C8 (freed bytes, high word)
+extern u32  gFreedBytesLo;          // 0x805FB7CC (freed bytes, low word)
 extern u8   lbl_805FB7E1[];        // 0x805FB7E1 (nonzero: allocation disabled)
 
 }
@@ -364,7 +364,7 @@ void* ObjAlloc(u32 size) {
     if (idx >= 0) {
         if (lbl_805FB7E1[0] != 0) return (void*)1;
         lbl_805FB798[idx] += (s32)size;
-        r = PoolAlloc(lbl_803C7404 + (idx << 5), size);
+        r = PoolAlloc(gMemPools + (idx << 5), size);
     } else {
         r = fn_801EEB20(lbl_8047CAC0, size);
         if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
@@ -412,7 +412,7 @@ void fn_801EF070(u8* heap, void* p) {
     if (p == NULL) return;
     u8* chunk = (u8*)p - 8;
     u32 size = *(u32*)(chunk + 4) & ~3u;
-    Add64(&lbl_805FB7C8, &lbl_805FB7CC, size);
+    Add64(&gFreedBytesHi, &gFreedBytesLo, size);
 
     u32 maxFast = *(u32*)heap;
     if (size <= maxFast) {

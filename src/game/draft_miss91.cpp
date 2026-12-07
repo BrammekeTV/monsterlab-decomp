@@ -36,12 +36,12 @@ extern u8        sRendDLs[];         // 0x80401108 (display-list records, 0x94 b
 extern s32       gViewportIndex;     // 0x805FB4BC
 extern s32       lbl_805FB4C0;       // 0x805FB4C0
 extern s32       gFrameBudget;       // 0x805FB4C8
-extern u8*       lbl_805FB620[];     // 0x805FB620 (per-mode record pointers, index 0..1)
+extern u8*       gVideoModeRecords[];     // 0x805FB620 (per-mode record pointers, index 0..1)
 extern s32       lbl_805FB628;       // 0x805FB628
 extern s32       lbl_805FB62C;       // 0x805FB62C
 extern s32       lbl_805FB630;       // 0x805FB630
-extern s32       lbl_805FB634;       // 0x805FB634 (current mode index)
-extern u8        lbl_805FB638[];     // 0x805FB638 (video mode selector, read as s32)
+extern s32       gVideoModeIndex;       // 0x805FB634 (current mode index)
+extern u8        gVideoModeSelect[];     // 0x805FB638 (video mode selector, read as s32)
 extern s32       lbl_805FB63C;       // 0x805FB63C
 extern s32       lbl_805FB640;       // 0x805FB640
 extern s32       lbl_805FB644;       // 0x805FB644
@@ -288,7 +288,7 @@ void UIAtlas_DrawAll(void* arg0, void* arg1, void* arg2) {
 // Selects the active video mode record: mode 0 is chosen by a height check (>= 0x2D0), modes 2 and 3 always pick record 1.
 // On change it refreshes the static table at lbl_80412BC0 and the three derived globals from the record.
 void VideoMode_Select(void) {
-    s32 sel = *(s32*)lbl_805FB638;
+    s32 sel = *(s32*)gVideoModeSelect;
     s32 want = 0;
     if (sel == 0) {
         if (VideoGetHeight(&gVideo) >= 0x2D0) {
@@ -297,9 +297,9 @@ void VideoMode_Select(void) {
     } else if (sel == 2 || sel == 3) {
         want = 1;
     }
-    if (lbl_805FB634 != want) {
-        lbl_805FB634 = want;
-        u8* rec = lbl_805FB620[want];
+    if (gVideoModeIndex != want) {
+        gVideoModeIndex = want;
+        u8* rec = gVideoModeRecords[want];
         if (*(u8**)(lbl_80412BC0 + 0x10) != rec) {
             *(u8**)(lbl_80412BC0 + 0x10) = rec;
             *(s16*)(lbl_80412BC0 + 0x16) = -1;
@@ -317,19 +317,19 @@ void VideoMode_Select(void) {
 // 0x80188D24
 // Initialises the two static debug records at lbl_80412B80 and lbl_80377938, clears the mode globals and refreshes the mode.
 void fn_80188D24(void) {
-    lbl_805FB620[0] = lbl_80377938 + 0x2040;
+    gVideoModeRecords[0] = lbl_80377938 + 0x2040;
     Image_Init4bppSwapped(lbl_80412B80, lbl_80377938 + 0x40, lbl_80377938, 0x80, 0x80, lbl_803812E0);
-    *(u8**)(lbl_805FB620[0] + 0x8C) = lbl_80412B80;
-    lbl_805FB620[1] = lbl_80377938 + 0x7B98;
+    *(u8**)(gVideoModeRecords[0] + 0x8C) = lbl_80412B80;
+    gVideoModeRecords[1] = lbl_80377938 + 0x7B98;
     Image_Init4bppSwapped(lbl_80412B80 + 0x20, lbl_80377938 + 0x3B98, lbl_80377938 + 0x3B58, 0x100, 0x80, lbl_803812EC);
-    *(u8**)(lbl_805FB620[1] + 0x8C) = lbl_80412B80 + 0x20;
+    *(u8**)(gVideoModeRecords[1] + 0x8C) = lbl_80412B80 + 0x20;
     UIAtlasPool_Init(lbl_80412B80 + 0x40, 2, 0x2000);
     UI_ComputeViewport(lbl_80412B80 + 0x60);
     lbl_805FB628 = 0;
     lbl_805FB62C = 0;
     lbl_805FB630 = -1;
-    lbl_805FB634 = -1;
-    *(s32*)lbl_805FB638 = 0;
+    gVideoModeIndex = -1;
+    *(s32*)gVideoModeSelect = 0;
     VideoMode_Select();
 }
 

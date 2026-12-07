@@ -35,8 +35,8 @@ extern s32   gConnectionNesting;          // 0x805FBB48 (connection nesting coun
 extern u8    lbl_805FBBE0[];        // 0x805FBBE0 (save block pointer)
 extern u8*   lbl_805FB964;          // 0x805FB964 (object with flag at +0xB1)
 extern s32   gFriendListScrollActive;          // 0x805FB350 (scroll active)
-extern s32   lbl_805FB354;          // 0x805FB354 (scroll direction)
-extern f32   lbl_805FB358;          // 0x805FB358 (scroll repeat timer)
+extern s32   gFriendListScrollDir;          // 0x805FB354 (scroll direction)
+extern f32   gFriendListScrollTimer;          // 0x805FB358 (scroll repeat timer)
 extern s32   gFriendListIndex;          // 0x805FB35C (list index)
 extern s32   gFriendListScrollOffset;          // 0x805FB360 (list scroll offset)
 extern s32   gConnectionState;          // 0x805FB368 (connection state, cleared on connect)
@@ -139,18 +139,18 @@ void fn_8013A03C(void) {
 // 0x8013B434
 // While the friends list is held (gFriendListScrollActive), counts the repeat timer down by frame
 // time. When the button is released the hold ends; when the timer runs out, it steps the
-// list again (FriendList_Scroll with lbl_805FB354) and restarts the timer.
+// list again (FriendList_Scroll with gFriendListScrollDir) and restarts the timer.
 void FriendListUpdate(void) {
     if (gFriendListScrollActive == 0) return;
     if (!IsButtonDown(1)) {
         gFriendListScrollActive = 0;
         return;
     }
-    f32 t = lbl_805FB358 - gFrameTime;
-    lbl_805FB358 = t;
+    f32 t = gFriendListScrollTimer - gFrameTime;
+    gFriendListScrollTimer = t;
     if (t <= lbl_805FEF90) {
-        FriendList_Scroll(lbl_805FB354);
-        lbl_805FB358 = lbl_805FEF94;
+        FriendList_Scroll(gFriendListScrollDir);
+        gFriendListScrollTimer = lbl_805FEF94;
     }
 }
 
@@ -237,8 +237,8 @@ u32 IsListFull(void) {
 void FriendListScrollUp(void) {
     FriendList_Scroll(1);
     gFriendListScrollActive = 1;
-    lbl_805FB354 = 1;
-    lbl_805FB358 = lbl_805FEF98;
+    gFriendListScrollDir = 1;
+    gFriendListScrollTimer = lbl_805FEF98;
 }
 
 // 0x8013BF58
@@ -246,8 +246,8 @@ void FriendListScrollUp(void) {
 void FriendListScrollDown(void) {
     FriendList_Scroll(-1);
     gFriendListScrollActive = 1;
-    lbl_805FB354 = -1;
-    lbl_805FB358 = lbl_805FEF98;
+    gFriendListScrollDir = -1;
+    gFriendListScrollTimer = lbl_805FEF98;
 }
 
 // 0x8013C16C

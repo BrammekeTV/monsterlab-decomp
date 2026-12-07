@@ -26,7 +26,7 @@ extern u8*          lbl_805FBBE0;                // 0x805FBBE0 (save block point
 extern void*        gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
 extern u8*          gEventTargetList;                // 0x805FB2E8 (list of 0x40 event targets, count at +0x104)
 extern u8           lbl_805FB09C[];              // 0x805FB09C (per-action "selectable" flags)
-extern u8           lbl_803C5DB0[];              // 0x803C5DB0 (score trigger table, 0x8C bytes each, count at +0xAF0)
+extern u8           gScoreTriggers[];              // 0x803C5DB0 (score trigger table, 0x8C bytes each, count at +0xAF0)
 extern u8           lbl_8040D4C0[];              // 0x8040D4C0 (OSSemaphore)
 extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
 extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by fn_801E5E24)
@@ -103,10 +103,10 @@ void AddTrackableScoreTrigger(u32 a0, f32 a1, u32 /*0x0A*/ a2, u32 a3) {
         cmp = ((s8)op[1] != '=') ? 1 : 0;
     }
     u8* entry = NULL;
-    u32 count = *(u32*)(lbl_803C5DB0 + 0xAF0);
+    u32 count = *(u32*)(gScoreTriggers + 0xAF0);
     for (u32 i = 0; i < count; i++) {
-        if (a0 == *(u32*)(lbl_803C5DB0 + i * 0x8C + 4)) {
-            entry = lbl_803C5DB0 + i * 0x8C;
+        if (a0 == *(u32*)(gScoreTriggers + i * 0x8C + 4)) {
+            entry = gScoreTriggers + i * 0x8C;
             break;
         }
     }

@@ -21,7 +21,7 @@ extern u8 __files[];                // 0x803B4978
 
 extern u8 lbl_80360200[];           // 0x80360200 (vtable)
 
-extern const char* lbl_805F8F50;    // 0x805F8F50
+extern const char* gBadgeIconPrefix;    // 0x805F8F50
 
 // 0x800E5550
 // Constructor: base init with kind 0x10, sets the vtable, zeroes the float block, scale = 1.
@@ -95,10 +95,10 @@ void* PartFormatBadgeIconName(s32 idx) {
     char buf[0x100];
     u8* rec = *(u8**)(gGameDb->data + 0x10A8) + idx * 0x18;
     void* r;
-    SysSprintf(buf, "%sinventory_badge_%03d", lbl_805F8F50, (s32)*(s16*)(rec + 0x14));
+    SysSprintf(buf, "%sinventory_badge_%03d", gBadgeIconPrefix, (s32)*(s16*)(rec + 0x14));
     r = fn_801094F4(buf, 0);
     if (r == NULL) {
-        SysSprintf(buf, "%sinventory_badge_placeholder", lbl_805F8F50);
+        SysSprintf(buf, "%sinventory_badge_placeholder", gBadgeIconPrefix);
         r = fn_801094F4(buf, 0);
     }
     return r;

@@ -58,8 +58,8 @@ extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 
 extern u32  gAllocCallsHi;           // 0x805FB7D0
 extern u32  gAllocCallsLo;           // 0x805FB7D4
-extern u32  lbl_805FB7D8;           // 0x805FB7D8
-extern u32  lbl_805FB7DC;           // 0x805FB7DC
+extern u32  gFreeCallsHi;           // 0x805FB7D8
+extern u32  gFreeCallsLo;           // 0x805FB7DC
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
 static void GxBp(u32 v) {
@@ -303,8 +303,8 @@ void fn_801B3C20(u8* arg0, u8* arg1) {
     }
     gAllocCallsLo = 0;
     gAllocCallsHi = 0;
-    lbl_805FB7DC = 0;
-    lbl_805FB7D8 = 0;
+    gFreeCallsLo = 0;
+    gFreeCallsHi = 0;
 }
 
 // 0x801B19C4

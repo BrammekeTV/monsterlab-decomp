@@ -36,14 +36,14 @@ extern u8* lbl_805FAF78;             // 0x805FAF78 (lightning manager)
 
 extern u32 gLastDisabledHudInput;             // 0x805FB0A0 (last disabled HUD input hash)
 
-extern u8  lbl_805F9618;             // 0x805F9618 (timer needs init)
-extern u32 lbl_805FB838;             // 0x805FB838 (frame counter, high word)
-extern u32 lbl_805FB83C;             // 0x805FB83C (frame counter, low word)
-extern f32 lbl_805FB840;             // 0x805FB840 (frames per second)
-extern f32 lbl_805FB844;             // 0x805FB844 (minimum fps over the last 30 samples)
-extern u32 lbl_805FB848;             // 0x805FB848 (last sample time, high word)
-extern u32 lbl_805FB84C;             // 0x805FB84C (last sample time, low word)
-extern s32 lbl_805FB850;             // 0x805FB850 (sample count)
+extern u8  gFpsTimerNeedsInit;             // 0x805F9618 (timer needs init)
+extern u32 gCameraFrameCountHi;             // 0x805FB838 (frame counter, high word)
+extern u32 gCameraFrameCountLo;             // 0x805FB83C (frame counter, low word)
+extern f32 gFramesPerSecond;             // 0x805FB840 (frames per second)
+extern f32 gMinFps;             // 0x805FB844 (minimum fps over the last 30 samples)
+extern u32 gFpsLastSampleTimeHi;             // 0x805FB848 (last sample time, high word)
+extern u32 gFpsLastSampleTimeLo;             // 0x805FB84C (last sample time, low word)
+extern s32 gFpsSampleCount;             // 0x805FB850 (sample count)
 extern u8* lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
 }
 
@@ -261,35 +261,35 @@ void CameraShakeSynced(void* a0, f32 a1, f32 a2, f32 a3) {
 // 0x801D8C04
 // Frame-rate sampler: once more than 100000 timer ticks passed since the last sample, computes
 // fps = 1000000 * frames / elapsed (elapsed clamped to 0x7FFFFFFF), keeps the minimum over 30
-// samples in lbl_805FB844, and restarts the frame counter.
+// samples in gMinFps, and restarts the frame counter.
 void CameraUpdate(void* camera) {
     (void)camera;  // the original ignores its argument
-    if (lbl_805F9618 != 0) {
+    if (gFpsTimerNeedsInit != 0) {
         u64 t = fn_801425DC(gPlayTimeTimer);
-        lbl_805FB84C = (u32)t;
-        lbl_805FB848 = (u32)(t >> 32);
-        lbl_805F9618 = 0;
+        gFpsLastSampleTimeLo = (u32)t;
+        gFpsLastSampleTimeHi = (u32)(t >> 32);
+        gFpsTimerNeedsInit = 0;
     }
     u64 now = fn_801425DC(gPlayTimeTimer);
-    u64 last = ((u64)lbl_805FB848 << 32) | lbl_805FB84C;
+    u64 last = ((u64)gFpsLastSampleTimeHi << 32) | gFpsLastSampleTimeLo;
     if (last + 100000 < now) {
         u64 delta = now - last;
         if (delta > 0x7FFFFFFF) delta = 0x7FFFFFFF;
-        f32 fps = (1000000.0f * (f32)(s32)lbl_805FB83C) / __cvt_ull_flt(delta);
-        lbl_805FB840 = fps;
-        if (lbl_805FB850 < 0x1E) {
-            f32 m = lbl_805FB844;
+        f32 fps = (1000000.0f * (f32)(s32)gCameraFrameCountLo) / __cvt_ull_flt(delta);
+        gFramesPerSecond = fps;
+        if (gFpsSampleCount < 0x1E) {
+            f32 m = gMinFps;
             if (m >= fps) m = fps;
-            lbl_805FB844 = m;
-            lbl_805FB850 += 1;
+            gMinFps = m;
+            gFpsSampleCount += 1;
         } else {
-            lbl_805FB844 = fps;
-            lbl_805FB850 = 0;
+            gMinFps = fps;
+            gFpsSampleCount = 0;
         }
-        lbl_805FB84C = (u32)now;
-        lbl_805FB83C = 0;
-        lbl_805FB838 = 0;
-        lbl_805FB848 = (u32)(now >> 32);
+        gFpsLastSampleTimeLo = (u32)now;
+        gCameraFrameCountLo = 0;
+        gCameraFrameCountHi = 0;
+        gFpsLastSampleTimeHi = (u32)(now >> 32);
     }
 }
 

@@ -319,7 +319,7 @@ extern f32  lbl_80346014[];        // 0x80346014 (3-float offset)
 
 extern u8   gNetPlayerData[];        // 0x80556E80
 
-extern f32  lbl_805F9070;          // 0x805F9070 (inspect widget position x, -1 = unset)
+extern f32  gInspectWidgetPosX;          // 0x805F9070 (inspect widget position x, -1 = unset)
 
 extern f32  lbl_805F9074;          // 0x805F9074
 
@@ -595,9 +595,9 @@ extern f32 lbl_805FB3F8;                // 0x805FB3F8 (attack)
 
 extern f32 lbl_805FB3FC;                // 0x805FB3FC (defense)
 
-extern s32 lbl_805FB400;                // 0x805FB400 (monster select hide countdown)
+extern s32 gMonsterSelectHideCountdown;                // 0x805FB400 (monster select hide countdown)
 
-extern s32 lbl_805FB430;                // 0x805FB430 (hash of the pushed matchup screen)
+extern s32 gMatchupPushedScreenHash;                // 0x805FB430 (hash of the pushed matchup screen)
 
 extern const f32 lbl_80346008[];        // 0x80346008 (3 floats: 0, 0, -0.2)
 }
@@ -813,9 +813,9 @@ void InspectOpponentInit(void) {
             w = ScreenSetFindWidget(set, 0xFEE5B157U);
             if (w != NULL) {
                 c = UIWidgetFindChild(w, 0x60B15D91U);
-                if (c != NULL && lbl_805F9070 == lbl_805FEFA0 && lbl_805F9074 == lbl_805FEFA0 &&
+                if (c != NULL && gInspectWidgetPosX == lbl_805FEFA0 && lbl_805F9074 == lbl_805FEFA0 &&
                     lbl_805F9078 == lbl_805FEFA0) {
-                    lbl_805F9070 = *(f32*)((u8*)c + 0x68);
+                    gInspectWidgetPosX = *(f32*)((u8*)c + 0x68);
                     lbl_805F9074 = *(f32*)((u8*)c + 0x6C);
                     lbl_805F9078 = *(f32*)((u8*)c + 0x70);
                 }
@@ -851,15 +851,15 @@ void InspectOpponentUpdate(void) {
         }
         u8* el = (u8*)UIWidgetFindChild(widget, 0x60B15D91u);
         if (el != NULL) {
-            if (lbl_805FEFA0 == lbl_805F9070) {
-                lbl_805F9070 = *(f32*)(el + 0x68);
+            if (lbl_805FEFA0 == gInspectWidgetPosX) {
+                gInspectWidgetPosX = *(f32*)(el + 0x68);
                 lbl_805F9074 = *(f32*)(el + 0x6C);
                 lbl_805F9078 = *(f32*)(el + 0x70);
             }
             UIEntity_SwapEntity(el, (void*)(intptr_t)fn_8013E44C());
             f32 pos[3];
             pos[1] = lbl_805F9074;
-            pos[0] = lbl_805F9070;
+            pos[0] = gInspectWidgetPosX;
             pos[2] = lbl_805F9078;
             void* anim = EntityHandle_Resolve(el + 0x140, 0);
             if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
@@ -1159,7 +1159,7 @@ void fn_8013E46C(void) {
 // and the "n/m" counter, then enters the multiplayer section.
 void MonsterSelectInit(void) {
     if ((u32)AlertGetLastError() == 0x13E20C39u) return;
-    lbl_805FB400 = 0;
+    gMonsterSelectHideCountdown = 0;
     gSelectedMonsterHealth = 0.0f;
     lbl_805FB3F4 = 0.0f;
     lbl_805FB3F8 = 0.0f;
@@ -1224,7 +1224,7 @@ char* SetMyMonsterName(const char* a0) {
 // 0x8013E898
 // Script callback: per-frame update of the monster select preview. Keeps the preview monster at
 // its saved position (lowered while it plays animation 13), refreshes its visibility and, after
-// the hide countdown (lbl_805FB400) runs out, hides the stat overlay and the preview.
+// the hide countdown (gMonsterSelectHideCountdown) runs out, hides the stat overlay and the preview.
 void MonsterSelectUpdate(void) {
     if (MatchupIsActive() == 0) return;
     void* set = ScreenSetsCurrent(gScreenSets);
@@ -1252,10 +1252,10 @@ void MonsterSelectUpdate(void) {
     *(f32*)(preview + 0x70) = pos[2];
     (*(WidgetVFn*)(*(u8**)(preview + 0x138) + 0x2C))(preview, 0x18);
 
-    if (!(*(u32*)(preview + 0x64) & 2) && lbl_805FB400 == 0) lbl_805FB400 = 3;
-    if (lbl_805FB400 > 0) {
-        lbl_805FB400 -= 1;
-        if (lbl_805FB400 == 0) {
+    if (!(*(u32*)(preview + 0x64) & 2) && gMonsterSelectHideCountdown == 0) gMonsterSelectHideCountdown = 3;
+    if (gMonsterSelectHideCountdown > 0) {
+        gMonsterSelectHideCountdown -= 1;
+        if (gMonsterSelectHideCountdown == 0) {
             UIElement_SetVisibleFlag(0x379F79BDu, 0);
             (*(WidgetVFn*)(*(u8**)(preview + 0x138) + 0x2C))(preview, 2);
         }
@@ -1609,12 +1609,12 @@ void ShowScreen(u32 a0) {
 
 // 0x8013F8E4
 // Script callback: the opponent left. Pops the previously pushed matchup screen, then pushes the
-// popup (0x9DE0B3FE) over whichever matchup screen is showing and remembers it in lbl_805FB430;
+// popup (0x9DE0B3FE) over whichever matchup screen is showing and remembers it in gMatchupPushedScreenHash;
 // signals the game flow when none is up.
 void LostOpponent(void) {
-    if (lbl_805FB430 != 0) {
-        UIScreen_PopScreen((u32)lbl_805FB430);
-        lbl_805FB430 = 0;
+    if (gMatchupPushedScreenHash != 0) {
+        UIScreen_PopScreen((u32)gMatchupPushedScreenHash);
+        gMatchupPushedScreenHash = 0;
     }
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
@@ -1630,7 +1630,7 @@ void LostOpponent(void) {
         if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
             UIWidgetPlayAnim(w, 0x39440BA2u);  // "HideScreen"
             UIScreen_Push(0x9DE0B3FEu);
-            lbl_805FB430 = (s32)kScreens[i];
+            gMatchupPushedScreenHash = (s32)kScreens[i];
             return;
         }
     }
@@ -1639,11 +1639,11 @@ void LostOpponent(void) {
 }
 
 // 0x8013FAAC
-// Pops the pushed matchup screen (hash lbl_805FB430), if any.
+// Pops the pushed matchup screen (hash gMatchupPushedScreenHash), if any.
 void PopOldScreen(void) {
-    if (lbl_805FB430 != 0) {
-        UIScreen_PopScreen((u32)lbl_805FB430);
-        lbl_805FB430 = 0;
+    if (gMatchupPushedScreenHash != 0) {
+        UIScreen_PopScreen((u32)gMatchupPushedScreenHash);
+        gMatchupPushedScreenHash = 0;
     }
 }
 

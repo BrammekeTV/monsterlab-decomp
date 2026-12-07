@@ -528,7 +528,7 @@ s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize);
 
 s32    fn_802665B0(u8* a, char* b);
 
-extern const char lbl_805F990C[];   // format string "%s/%s"
+extern const char gStrDirPathFormat[];   // format string "%s/%s"
 
 extern const char lbl_805F9914[];   // second path component
 
@@ -623,7 +623,7 @@ extern s32  lbl_805FB4EC;            // 0x805FB4EC (display-list balance)
 extern s32  gRendThreadState;            // 0x805FB594 (render-thread object)
 }
 
-extern u8  lbl_805FB2D4[];        // 0x805FB2D4 (overwrite screen flag)
+extern u8  gInOverwriteScreen[];        // 0x805FB2D4 (overwrite screen flag)
 
 extern "C" {
 void NoticePosted(u8* p, s32 idx);  // 0x8022DF3C
@@ -780,7 +780,7 @@ u8* fn_80010FF4(void) {
 
 // 0x801038C0
 s32 SaveManager_IsInOverwriteScreen(void) {
-    return (s32)*(u8*)lbl_805FB2D4;
+    return (s32)*(u8*)gInOverwriteScreen;
 }
 
 extern "C" {
@@ -1241,7 +1241,7 @@ s32 SaveSetBanner(const char* title, const char* sub, s32* out) {
         name[i] = 0;
     }
     NANDGetHomeDir(name);
-    SysSprintf(path, lbl_805F990C, (char*)name, lbl_805F9914);
+    SysSprintf(path, gStrDirPathFormat, (char*)name, lbl_805F9914);
     return fn_802665B0(lbl_80386CA0, path) == 0;
 }
 

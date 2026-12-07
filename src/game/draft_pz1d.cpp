@@ -30,7 +30,7 @@ extern const char lbl_80383E58[];       // 0x80383E58 ("FadeToOverlayAlphaTask")
 extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
 
 extern s8    lbl_805FB6C1;              // 0x805FB6C1 (hash cached flag)
-extern u32   lbl_80601104;              // 0x80601104 (cached "FadeToOverlayAlphaTask" hash)
+extern u32   gHashFadeToOverlayAlphaTask;              // 0x80601104 (cached "FadeToOverlayAlphaTask" hash)
 }
 
 typedef void (*VFnII)(void*, s32);
@@ -133,10 +133,10 @@ u8* fn_801B7D5C(u8* arg0, u32 a3, f32 a1, f32 a2) {
     *(f32*)(arg0 + 0x8) = inv;
     *(s32*)(arg0 + 0x10) = (a3 != 0) ? 1 : 2;
     if (lbl_805FB6C1 == 0) {
-        lbl_80601104 = StringHash(lbl_80383E58);
+        gHashFadeToOverlayAlphaTask = StringHash(lbl_80383E58);
         lbl_805FB6C1 = 1;
     }
-    *(u32*)(arg0 + 0x64) = lbl_80601104;
+    *(u32*)(arg0 + 0x64) = gHashFadeToOverlayAlphaTask;
     return arg0;
 }
 

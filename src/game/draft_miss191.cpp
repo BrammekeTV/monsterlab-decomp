@@ -21,7 +21,7 @@ extern u8   gFaderInitialized;
 extern f32  gFaderElapsed;
 extern u8   lbl_805FB7FC;
 extern u8   lbl_805FB810;
-extern u8   lbl_805F9608;
+extern u8   gFaderMode;
 extern f32  gFaderDuration;
 extern f32  lbl_805FFEA8;
 extern f32  lbl_805FFEAC;
@@ -136,7 +136,7 @@ void fn_801D5F98(f32 dt) {
             f = t;
         }
     }
-    if (lbl_805F9608 == 1) {
+    if (gFaderMode == 1) {
         f = lbl_805FFEAC - f;
     }
     *(f32*)(gFaderColor + 0xC) = f;

@@ -85,7 +85,7 @@ extern f32  lbl_805FC8F8;               // 0x805FC8F8
 
 extern s32  lbl_805FAF90;               // 0x805FAF90
 
-extern s32  lbl_805FAF94;               // 0x805FAF94 (countdown)
+extern s32  gChallengeCountdown;               // 0x805FAF94 (countdown)
 
 extern u8   lbl_805FAF98;               // 0x805FAF98
 
@@ -254,7 +254,7 @@ s32    PathGetNodeId(PathFollower* p);                               // 0x800D56
 void   SessionDisableFor(void* session, s32 id, f32 time);           // 0x80012820
 }
 
-extern f32 lbl_803C6990[];
+extern f32 gBrainChunkGravity[];
 
 extern f32 lbl_805FD808;
 
@@ -1106,7 +1106,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     *(u8*)(p + 0x82) = 0;
     *(s32*)(p + 0x84) = 0;
     lbl_805FAF90 = 0;
-    lbl_805FAF94 = 0;
+    gChallengeCountdown = 0;
     lbl_805FAF98 = 0;
     lbl_805FAF99 = 0;
     lbl_805FAF9A = 0;
@@ -1257,10 +1257,10 @@ void ChallengeEnd(void) {
 // 0x80021CAC
 // Per-tick countdown: decrement when above farg0; at <= 5 pulses the timer group once.
 void ChallengeTickCountdown(f32 farg0) {
-    s32 t = lbl_805FAF94;
+    s32 t = gChallengeCountdown;
     if ((f32)t > farg0) {
         t -= 1;
-        lbl_805FAF94 = t;
+        gChallengeCountdown = t;
         if (t < 5 && t >= 0) {
             lbl_805FAF98 = 1;
         }
@@ -1283,7 +1283,7 @@ void ChallengeTickCountdown(f32 farg0) {
 // 0x80021E30
 // Returns 1 with ~67% chance when the countdown just hit 5 (or the flag is set), else 0.
 s32 ChallengeRollTimePressure(void) {
-    s32 t = lbl_805FAF94;
+    s32 t = gChallengeCountdown;
     if ((t == 5 && lbl_805FAFA8 != 5) || lbl_805FAF99 != 0) {
         lbl_805FAFA8 = t;
         lbl_805FAF99 = 0;
@@ -1395,7 +1395,7 @@ void CatchMinigame_UpdateBase(void* g, f32 dt) {
             if (t < 6.0f) {
                 *(u8*)(a + 0x82) = 1;
                 s32 secs = (s32)t;
-                lbl_805FAF94 = secs;
+                gChallengeCountdown = secs;
                 if (secs >= 5) lbl_805FAF99 = 1;
             }
         }
@@ -3297,9 +3297,9 @@ void BrainChunk_SetupTossTo(u8* obj, f32* p) {
     f32 sx0 = *(f32*)(obj + 0x280);
     f32 sy1 = *(f32*)(obj + 0x284);
     f32 sz0 = *(f32*)(obj + 0x288);
-    f32 gx = lbl_803C6990[0] * k;
-    f32 gy = lbl_803C6990[1] * k;
-    f32 gz = lbl_803C6990[2] * k;
+    f32 gx = gBrainChunkGravity[0] * k;
+    f32 gy = gBrainChunkGravity[1] * k;
+    f32 gz = gBrainChunkGravity[2] * k;
     f32 vx = (ex - (gx + sx0)) * invDur;
     f32 vy = (ey - (gy + sy1)) * invDur;
     f32 vz = (ez - (gz + sz0)) * invDur;
@@ -3307,7 +3307,7 @@ void BrainChunk_SetupTossTo(u8* obj, f32* p) {
     *(f32*)(obj + 0x29C) = vy;
     *(f32*)(obj + 0x2A0) = vz;
     f32 z0 = sz0 - zero;
-    f32 a = *(f32*)(obj + 0x2B0) * (half * lbl_803C6990[2]);
+    f32 a = *(f32*)(obj + 0x2B0) * (half * gBrainChunkGravity[2]);
     f32 disc = (vz * vz) - ((4.0f * a) * z0);
     f32 root = zero;
     if (!(disc <= zero)) root = sqrtf(disc);
@@ -3366,12 +3366,12 @@ extern "C" s32 fn_8008294C(u8* a3) {
 extern "C" {
 // 0x80082954
 // Evaluates a cubic-style point at parameter t from the object's coefficient block (+0x280..+0x2B0)
-// and the three-float table lbl_803C6990, writing the xyz result to out.
+// and the three-float table gBrainChunkGravity, writing the xyz result to out.
 void BrainChunk_EvalArc(f32* out, u8* obj, f32 t) {
     f32 s = lbl_805FD808 * *(f32*)(obj + 0x2B0) * t * t;
-    out[0] = lbl_803C6990[0] * s + *(f32*)(obj + 0x298) * t + *(f32*)(obj + 0x280);
-    out[1] = lbl_803C6990[1] * s + *(f32*)(obj + 0x29C) * t + *(f32*)(obj + 0x284);
-    out[2] = lbl_803C6990[2] * s + *(f32*)(obj + 0x2A0) * t + *(f32*)(obj + 0x288);
+    out[0] = gBrainChunkGravity[0] * s + *(f32*)(obj + 0x298) * t + *(f32*)(obj + 0x280);
+    out[1] = gBrainChunkGravity[1] * s + *(f32*)(obj + 0x29C) * t + *(f32*)(obj + 0x284);
+    out[2] = gBrainChunkGravity[2] * s + *(f32*)(obj + 0x2A0) * t + *(f32*)(obj + 0x288);
 }
 }
 
@@ -3591,9 +3591,9 @@ s32 BrainChunk_CollideWithHead(u8* self, u8* other) {
         *(f32*)(self + 0x274) = lbl_805FD800;
         Vec3 n = Vec3Normalized(Vec3{ dx, dy, dz });
         f32 t = *(f32*)(self + 0x2B0) * *(f32*)(self + 0x274);
-        f32 gx = lbl_803C6990[0] * t;
-        f32 gy = lbl_803C6990[1] * t;
-        f32 gz = lbl_803C6990[2] * t;
+        f32 gx = gBrainChunkGravity[0] * t;
+        f32 gy = gBrainChunkGravity[1] * t;
+        f32 gz = gBrainChunkGravity[2] * t;
         f32 px = *(f32*)(self + 0x298) + gx;
         f32 py = *(f32*)(self + 0x29C) + gy;
         f32 pz = *(f32*)(self + 0x2A0) + gz;
