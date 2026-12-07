@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "17:30",
+   "text": "98 more routines have proper names: audio volume and voices, graphics state, movie playback and world zone loading."
+  },
+  {
+   "date": "2026-12-07",
    "time": "17:19",
    "text": "Fixed in our PC port: the Wii Remote's battery level was never filled in, so 'battery low' warnings could pop up at random and interrupt play (it broke the Electro-Trace challenge in the playthrough). The battery now reads full. Also 93 more pieces of shared game data have proper names."
   },
