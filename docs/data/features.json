@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "01:44",
+   "text": "56 routines of the stitching experiment (the bugs, tiles, reticle, aiming, score and camera) now have proper names."
+  },
+  {
+   "date": "2026-12-07",
    "time": "01:41",
    "text": "Tidier lab: the track framework shared by the castle saw and astral rift experiments, and the base every experiment is built on, now each live in their own place, with the game playing exactly as before."
   },
