@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "16:13",
+   "text": "63 more routines have proper names: render objects, display lists, screen capture, the Home button menu and music streams."
+  },
+  {
+   "date": "2026-12-07",
    "time": "16:05",
    "text": "75 more routines have proper names: frame effects, scene lights, image helpers and controller registers."
   },
