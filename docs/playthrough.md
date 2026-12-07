@@ -167,6 +167,17 @@ load messages, never from pictures.
 | swportal | the Success screen's A (`DeinitChallenge`): the forcefield is gone, the node is an Enter node and A walks to the pad beyond (`map node 1172547493`) |
 | bugpatrol | UP onto the Bug Mashing node meets a patrol (Soulcrusher) first: the battle driver wins it (round 21), results, Field Repair |
 | bugmash | Bug Mashing, the Neverglades' moving challenge: the monster's event (`+0x6B4`, converted by the loader) starts it, the instructions, the hand swats the bugs while the Nunchuk is swung (`tools/playthrough_neverglades_bug_path.txt`), the Success screen's A (`DeinitChallenge`), back on the map |
+| trace2 | the second forcefield: A, Electro-Trace (the start frame picks the recorded picture) |
+| bugmash2 | UP: Bug Mashing again, with the first one's input |
+| trace3 | UP is blocked by a forcefield: Electro-Trace |
+| bugmash3 | LEFT past the forcefield: Bug Mashing |
+| trace4 | the next forcefield: Electro-Trace |
+| bugmash4 | the moving challenge arrives by itself: Bug Mashing |
+| swpatrol2 | UP to the character node, RIGHT: a patrol, won by the battle driver; results, Field Repair |
+| trace5 | the forcefield behind the patrol: Electro-Trace |
+| zigdome | Zig's thanks at the dome (`AddJournalEntry`), then LEFT, LEFT, UP to `map node -210920438` |
+| sonderbar | Dr. Sonderbar's talk: the quest to find her ends (`EndQuest`) and she asks for tree samples |
+| samples | Yes: the tree samples quest starts (`StartQuest`, counter 0/5) |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
