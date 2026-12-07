@@ -17,7 +17,6 @@ void*  ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
 void*  UIWidgetFindChild(void* widget, u32 hash);
 void   UIWidgetPlayAnim(void* w, u32 anim);                 // 0x80199B38
 
-void   GrowJuiceTentacle_Sprout(void* obj, u32 hash);                    // 0x800AEE74
 BOOL   fn_80142358(void);                                   // 0x80142358
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);
@@ -177,35 +176,6 @@ void fn_8018A5F4(void* arg) {
     *(f32*)(p + 0xAC) = 0.075f;
     *(u8*)(p + 0x8C) = 0;
     *(s32*)(p + 0xBC) = 0;
-}
-
-// 0x800AC5F8
-// Turns the seed into a tentacle: sends the matching event for its state, resets the state fields,
-// places it at (-0, -0, -1) and sets the object's flag bits and the +0x38..0x44 scale to 1.0.
-void GrowJuiceSeed_ConvertToTentacle(void* a0_) {
-    u8* a0 = (u8*)a0_;
-    if (a0 == NULL) return;
-    s32 state = *(s32*)(a0 + 0x268);
-    if (state == 0) {
-        GrowJuiceTentacle_Sprout(*(void**)(a0 + 0x2A0), 0x8EAA2203u);
-    } else if (state == 1) {
-        GrowJuiceTentacle_Sprout(*(void**)(a0 + 0x2A0), 0x77F143B4u);
-    }
-    *(s32*)(a0 + 0x264) = 0;
-    u8* pos = *(u8**)(a0 + 0x4);
-    *(s32*)(a0 + 0x268) = -1;
-    *(f32*)(pos + 0x0) = -0.0f;
-    *(f32*)(pos + 0x4) = -0.0f;
-    *(f32*)(pos + 0x8) = -1.0f;
-    *(u32*)(*(u8**)(a0 + 0x4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(a0 + 0x4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(a0 + 0x4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(a0 + 0x4) + 0x20) |= 0x10000000;
-    u8* scale = *(u8**)(a0 + 0x90);
-    *(f32*)(scale + 0x38) = 1.0f;
-    *(f32*)(scale + 0x3C) = 1.0f;
-    *(f32*)(scale + 0x40) = 1.0f;
-    *(f32*)(scale + 0x44) = 1.0f;
 }
 
 }  // extern "C"

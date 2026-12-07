@@ -6,21 +6,11 @@ extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 Vec3  QuatGetAxisY(const Quat* q);
 void  QuatGetForward(Vec3* out, const Quat* q);              // 0x801454CC
-s32   RaySceneTest(void* ray);                               // 0x80070458
+
 void  StickRead(s32 channel, f32* x, f32* y);                // 0x80147704
-void  ExperimentHudSetTwoDigitCounter(u8* p, s32 v);                             // 0x800715B8
-void  fn_800716D0(u8* p, u32 v);                             // 0x800716D0
+
 u8*   fn_80073454(void);                                     // 0x80073454 (camera/frustum block; planes at +0xC0)
-void  fn_800BD440(u8* p);                                    // 0x800BD440
-void  fn_800BD468(u8* p);                                    // 0x800BD468
-u8*   fn_800BD644(u8* p);                                    // 0x800BD644
-void  fn_800BDFD8(u8* p);                                    // 0x800BDFD8
-u8*   fn_800BE0B8(u8* p);                                    // 0x800BE0B8
-u8*   fn_800BF2AC(u8* p);                                    // 0x800BF2AC
-void  fn_800BF710(u8* target, f32 v);                        // 0x800BF710
-u8*   fn_800BF7F0(u8* p);                                    // 0x800BF7F0
-void  fn_800BF878(u8* p, f32 v);               // 0x800BF878
-void  fn_800C09D8(u8* p, s32 mode, f32 v);                   // 0x800C09D8
+
 f32   fn_800DB844(f32 a, f32 b);                             // 0x800DB844
 void  fn_800E03F0(u8* p, s32 mode);                          // 0x800E03F0
 void  fn_800E084C(u8* p);                                    // 0x800E084C
@@ -30,9 +20,6 @@ void  fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f
 f64   fn_8033F1F4(f64 x);                                    // 0x8033F1F4 (MSL acos)
 f64   fn_8033F1F8(f64 x);                                    // 0x8033F1F8 (MSL asin)
 
-extern f32 lbl_80346F70[];   // 0x80346F70
-extern f32 lbl_80346F80[];   // 0x80346F80
-extern f32 lbl_80346F90[];   // 0x80346F90
 extern u8  gGame[];          // 0x803B53A0
 extern u8  lbl_803C4298[];   // 0x803C4298 (+0x38: pad channel)
 extern f32 lbl_805FB194;     // 0x805FB194
@@ -41,116 +28,7 @@ extern "C++" f32 GetSign10(u8* p);       // 0x80013F70
 extern "C++" f32 GetSignFlip11(u8* p);   // 0x80013F54
 extern "C++" void* gEventMgr;   // 0x805FB6C8
 
-// Moving-sphere test between two objects (centre +0x20, radius +0x3C, previous centre +0x14).
-// Returns 1 and the hit time *t (0..) if `other` and `self` touch.
-static s32 SweepTest(const u8* other, const u8* self, f32* t) {
-    f32 dx = *(f32*)(other + 0x20) - *(f32*)(self + 0x20);
-    f32 dy = *(f32*)(other + 0x24) - *(f32*)(self + 0x24);
-    f32 dz = *(f32*)(other + 0x28) - *(f32*)(self + 0x28);
-    f32 r  = *(f32*)(other + 0x3c) + *(f32*)(self + 0x3c);
-    f32 sx = *(f32*)(self + 0x14) - *(f32*)(self + 0x20);
-    f32 sy = *(f32*)(self + 0x18) - *(f32*)(self + 0x24);
-    f32 sz = *(f32*)(self + 0x1c) - *(f32*)(self + 0x28);
-    f32 ox = *(f32*)(other + 0x14) - *(f32*)(other + 0x20);
-    f32 oy = *(f32*)(other + 0x18) - *(f32*)(other + 0x24);
-    f32 oz = *(f32*)(other + 0x1c) - *(f32*)(other + 0x28);
-    f32 vx = ox - sx;
-    f32 vy = oy - sy;
-    f32 vz = oz - sz;
-    f32 c = (dz * dz + (dx * dx + dy * dy)) - r * r;
-    if (c < 0.0f) {
-        *t = 0.0f;      // already overlapping
-        return 1;
-    }
-    f32 a = vz * vz + (vx * vx + vy * vy);
-    if (a < 0.0001f) return 0;
-    f32 b = vz * dz + (vx * dx + vy * dy);
-    if (b >= 0.0f) return 0;
-    f32 disc = b * b - a * c;
-    if (disc < 0.0f) return 0;
-    f32 root = (disc <= 0.0f) ? 0.0f : sqrtf(disc);
-    *t = (-b - root) / a;
-    return 1;
-}
-
 extern "C" {
-
-// 0x800BB7D0
-// Tests the object arg1 against the hit objects of arg0 (two lists of 18 and 8, then the
-// single one at +0x238); on the first hit within this step applies its effect and returns 1.
-s32 MysticBrew_TestProjectileHit(u8* arg0, u8* arg1) {
-    if (arg1 == NULL) return 0;
-    u8* self = fn_800BF2AC(arg1);
-    if (self == NULL) return 0;
-    f32 t = 0.0f;
-    if ((u32)(*(s32*)(arg1 + 0x290) - 4) <= 1u) {
-        for (s32 i = 0; i < 0x12; i++) {
-            u8* obj = *(u8**)(arg0 + 0x94 + i * 4);
-            u8* other = fn_800BD644(obj);
-            if (*(u8*)(obj + 0x298) != 0 && other != NULL) {
-                if (SweepTest(other, self, &t) && t <= 1.0f) {
-                    obj = *(u8**)(arg0 + 0x94 + i * 4);
-                    fn_800BF878(*(u8**)(arg0 + 0x238), *(f32*)(obj + 0x27c));
-                    if (*(s32*)(arg1 + 0x290) == 5) fn_800BD440(*(u8**)(arg0 + 0x94 + i * 4));
-                    else fn_800BD468(*(u8**)(arg0 + 0x94 + i * 4));
-                    return 1;
-                }
-            }
-        }
-        for (s32 i = 0; i < 8; i++) {
-            u8* obj = *(u8**)(arg0 + 0x130 + i * 4);
-            u8* other = fn_800BE0B8(obj);
-            if (*(u8*)(obj + 0x264) != 0 && other != NULL) {
-                if (SweepTest(other, self, &t) && t <= 1.0f) {
-                    switch (*(s32*)(obj + 0x268)) {
-                    case 1:
-                        fn_800C09D8(arg0 + 0x240, 2, lbl_80346F90[RaySceneTest(obj)]);
-                        break;
-                    case 2:
-                        fn_800C09D8(arg0 + 0x240, 3, lbl_80346F70[RaySceneTest(obj)]);
-                        break;
-                    case 0:
-                        fn_800C09D8(arg0 + 0x240, 1, lbl_80346F80[RaySceneTest(obj)]);
-                        break;
-                    case 3: {
-                        s32 v = *(s32*)(arg0 + 0x488) + 1;
-                        if (v < 0) v = 0;
-                        else if (v > 5) v = 5;
-                        *(s32*)(arg0 + 0x488) = v;
-                        ExperimentHudSetTwoDigitCounter(arg0, v);
-                        fn_800716D0(arg0, v > 0);
-                        u8* o = *(u8**)(arg0 + 0x478);
-                        if (o != NULL) {
-                            f32 x = *(f32*)(o + 0x80);
-                            f32 y = *(f32*)(o + 0x84);
-                            f32 z = *(f32*)(o + 0x88);
-                            f32 w = (*(s32*)(arg0 + 0x488) > 0) ? 1.0f : 0.0f;
-                            *(f32*)(o + 0x80) = x;
-                            *(f32*)(o + 0x84) = y;
-                            *(f32*)(o + 0x88) = z;
-                            *(f32*)(o + 0x8c) = w;
-                            o = *(u8**)(arg0 + 0x478);
-                            typedef void (*Fn)(u8*, s32, f32, f32, f32);
-                            (*(Fn*)(*(u8**)(o + 0x138) + 0x2c))(o, 0x38, z, y, x);
-                        }
-                        break;
-                    }
-                    }
-                    fn_800BDFD8(*(u8**)(arg0 + 0x130 + i * 4));
-                    return 1;
-                }
-            }
-        }
-    }
-    u8* other = fn_800BF7F0(*(u8**)(arg0 + 0x238));
-    if (other != NULL) {
-        if (SweepTest(other, self, &t) && t <= 1.0f) {
-            fn_800BF710(*(u8**)(arg0 + 0x238), *(f32*)(arg1 + 0x288));
-            return 1;
-        }
-    }
-    return 0;
-}
 
 }   // extern "C"
 

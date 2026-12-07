@@ -4,38 +4,18 @@
 
 extern "C" {
 
-s32 RaySceneTest(void* ray);                                                // 0x80070458
-
-void GrowJuiceProjectile_Reset(u8* p);                      // 0x800AB0D4
-void GrowJuiceSeed_Reset(u8* p);                      // 0x800AC06C
-void GrowJuiceLauncher_Reset(u8* p);                      // 0x800ACE48
-void GrowJuiceTentacle_Reset(u8* p);                      // 0x800ADBE0
-void GrowJuiceWeapon_Reset(u8* p);                      // 0x800AF960
-void GrowJuiceWeaponBase_Reset(u8* p);                      // 0x800B0B88
-void GrowJuiceHeart_Reset(u8* p);                      // 0x800B1564
-void fn_800B1F88(u8* p);                      // 0x800B1F88
-
 void fn_801455E0(f32* out, u8* quat);         // 0x801455E0
 void fn_80146180(u8* quat, const f32* axis, f32 angle);  // 0x80146180
-u8* fn_801B3308(void);                        // 0x801B3308
-void fn_801B3378(u8* p, u8* key);             // 0x801B3378
+
 u8* fn_801C3DB8(u8* table, u32 key);          // 0x801C3DB8
 void* fn_801C3F6C(u8* table, u8* entry);      // 0x801C3F6C
 void fn_801C42A8(u8* obj);                    // 0x801C42A8
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);  // 0x801C4B90
 s32 fn_801C5C60(u8* a);                       // 0x801C5C60
 void fn_801C5C74(u8* obj, f32* a, f32* b);    // 0x801C5C74
-void* fn_801D40E0(s32 n);                     // 0x801D40E0
-void* fn_80209814(void* v);                   // 0x80209814
-void fn_8020B1D4(void* handle, s32 on);       // 0x8020B1D4
 
-extern void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
-extern f32 lbl_80346CF0[];    // 0x80346CF0
 extern u8 lbl_8047C7AC[];     // 0x8047C7AC
 
-extern f32 lbl_805FDF18;  // 0.0
-extern f32 lbl_805FDF1C;  // 1.0
-extern f32 lbl_805FDF28;  // 70.0
 extern f32 lbl_805FDF98;  // 0.0
 extern f32 lbl_805FDF9C;  // 1.0
 extern f32 lbl_805FDFB0;  // 0.5
@@ -46,90 +26,6 @@ extern f32 lbl_805FDFCC;
 extern f32 lbl_805FDFD0;
 extern f32 lbl_805FDFD4;  // 10.0
 extern f32 lbl_805FDFD8;  // 35.0
-
-// Creates the voice SFX handle once, then switches it off.
-static void ResetVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    fn_8020B1D4(lbl_805FBBAC, 0);
-}
-
-// 0x800A8810
-// Resets the effect manager: releases every slot table (6, 10, 14 and 7 entries plus single
-// handles), restores defaults and re-registers its sub-records.
-void GrowJuice_Clear(u8* arg0) {
-    u8* p = arg0;
-    for (s32 i = 0; i < 6; i++, p += 4) {
-        if (*(u8**)(p + 0x98) != NULL) {
-            GrowJuiceLauncher_Reset(*(u8**)(p + 0x98));
-            *(s32*)(p + 0x98) = 0;
-        }
-    }
-    if (*(u8**)(arg0 + 0x94) != NULL) {
-        GrowJuiceHeart_Reset(*(u8**)(arg0 + 0x94));
-        *(s32*)(arg0 + 0x94) = 0;
-    }
-    if (*(u8**)(arg0 + 0x90) != NULL) {
-        fn_800B1F88(*(u8**)(arg0 + 0x90));
-        *(s32*)(arg0 + 0x90) = 0;
-    }
-    if (*(u8**)(arg0 + 0xB0) != NULL) {
-        GrowJuiceWeapon_Reset(*(u8**)(arg0 + 0xB0));
-        *(s32*)(arg0 + 0xB0) = 0;
-    }
-    if (*(u8**)(arg0 + 0xB4) != NULL) {
-        GrowJuiceWeaponBase_Reset(*(u8**)(arg0 + 0xB4));
-        *(s32*)(arg0 + 0xB4) = 0;
-    }
-    p = arg0;
-    for (s32 i = 0; i < 10; i++, p += 4) {
-        if (*(u8**)(p + 0xB8) != NULL) {
-            GrowJuiceProjectile_Reset(*(u8**)(p + 0xB8));
-            *(s32*)(p + 0xB8) = 0;
-        }
-    }
-    p = arg0;
-    for (s32 i = 0; i < 14; i++, p += 4) {
-        if (*(u8**)(p + 0xE0) != NULL) {
-            GrowJuiceSeed_Reset(*(u8**)(p + 0xE0));
-            *(s32*)(p + 0xE0) = 0;
-        }
-    }
-    p = arg0;
-    for (s32 i = 0; i < 7; i++, p += 4) {
-        if (*(s32*)(p + 0x134) != 0) *(s32*)(p + 0x134) = 0;
-        if (*(u8**)(p + 0x118) != NULL) {
-            GrowJuiceTentacle_Reset(*(u8**)(p + 0x118));
-            *(s32*)(p + 0x118) = 0;
-        }
-    }
-    *(s32*)(arg0 + 0x6A4) = 0;
-    *(f32*)(arg0 + 0x6A0) = lbl_805FDF28;
-    // The asm passes the leftover r3 (the last GrowJuiceTentacle_Reset slot or 0) as the ray argument.
-    s32 idx = RaySceneTest(NULL);
-    f32 zero = lbl_805FDF18;
-    f32 one = lbl_805FDF1C;
-    *(f32*)(arg0 + 0x154) = zero;
-    *(f32*)(arg0 + 0x158) = zero;
-    *(f32*)(arg0 + 0x150) = lbl_80346CF0[idx];
-    *(f32*)(arg0 + 0x15C) = zero;
-    *(s32*)(arg0 + 0x6A8) = 0;
-    // 0x6AC..0x6FC cleared, then identity-like 1.0 entries at 0x700 and 0x710. (The original also
-    // fills a dead 3x4 matrix on the stack with the same pattern; omitted.)
-    for (s32 off = 0x6AC; off <= 0x6FC; off += 4) *(f32*)(arg0 + off) = zero;
-    *(f32*)(arg0 + 0x700) = one;
-    *(f32*)(arg0 + 0x704) = zero;
-    *(f32*)(arg0 + 0x708) = zero;
-    *(f32*)(arg0 + 0x70C) = zero;
-    *(f32*)(arg0 + 0x710) = one;
-    for (s32 off = 0x714; off <= 0x724; off += 4) *(f32*)(arg0 + off) = zero;
-    fn_801B3378(fn_801B3308(), arg0 + 0x160);
-    fn_801B3378(fn_801B3308(), arg0 + 0x21C);
-    ResetVoiceHandle();
-}
 
 // 0x800AB6A0
 // Sets up a sweep box from the endpoints at +0x264/+0x270: length 2*field14, a perpendicular

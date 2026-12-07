@@ -6,7 +6,6 @@ void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
 extern "C++" void fn_800C537C(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
 void fn_800C5F44(u8* p);                       // 0x800C5F44
 void fn_800CD014(void);                        // 0x800CD014
-s32 GrowJuiceTentacle_SweepParts(u8* p, s32 arg1, s32 arg2);    // 0x800AEFEC
 
 extern f32 lbl_805FDDD0;                       // 0x805FDDD0
 }
@@ -23,13 +22,6 @@ void fn_8009BFB0(u8* arg0) {
 void fn_8009E22C(u8* arg0) {
     fn_800C5F44(arg0);
     *(f32*)(arg0 + 0x298) = lbl_805FDDD0;
-}
-
-// 0x800AEF04
-// Returns 1 when GrowJuiceTentacle_SweepParts(arg0 + 0x27C, ...) is not -1, else 0.
-u32 GrowJuiceTentacle_TestHitPoint(u8* arg0, s32 arg1, s32 arg2) {
-    s32 t = GrowJuiceTentacle_SweepParts(arg0 + 0x27C, arg1, arg2);
-    return ((u32)((-1 - t) | (t + 1))) >> 31;
 }
 
 // 0x800CF294

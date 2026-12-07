@@ -14,20 +14,8 @@ extern "C" void GameFlowSignal(s32, s32, s32);
 
 extern "C" void app_PlayMusic(u32, f32);
 
-extern f32 lbl_805FDF1C;
-extern f32 lbl_805FE238;
 extern f32 lbl_805FE598;
 extern void* gEventMgr;
-
-// 0x800A8AEC
-extern "C" void GrowJuice_StartMusic(void) {
-    app_PlayMusic(0x02DFC379, lbl_805FDF1C);
-}
-
-// 0x800BA680
-extern "C" void MysticBrew_StartMusic(void) {
-    app_PlayMusic(0x05F60DC3, lbl_805FE238);
-}
 
 // 0x800CF22C
 extern "C" void fn_800CF22C(void) {

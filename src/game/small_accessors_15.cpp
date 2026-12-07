@@ -57,11 +57,6 @@ extern "C" void fn_800C5F50(u8* a3) {
     *(u8*)(a3 + 0x270) = 0;
 }
 
-// 0x800BD978
-extern "C" void MysticBrewPowerUp_Reset(u8* a3) {
-    *(s32*)(a3 + 0x268) = -1;
-}
-
 // 0x800BF180
 extern "C" void fn_800BF180(u8* a3) {
     *(s32*)(a3 + 0x290) = 2;

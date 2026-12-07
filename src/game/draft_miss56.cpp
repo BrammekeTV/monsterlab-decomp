@@ -13,28 +13,8 @@ s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 
 s32   RaySceneTest(void* ray);                                      // 0x80070458 (ignores its argument)
 
-void  fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0 (look-at quaternion)
-
-void  fn_801C4B90(u8* obj, f32* hi, f32* lo, s32 a, s32 b, u32 color);  // 0x801C4B90
-void  fn_801C5CC0(u8* obj, f32* hi, f32* lo);                       // 0x801C5CC0
-void  fn_801C3E7C(u8* tbl, void* handle);                           // 0x801C3E7C
-void   fn_801C3E88(u8* tbl, void* handle);                           // 0x801C3E88
-void  ArmWrestle_SetupRig(u8* p);                                           // 0x800B28E0
-void  fn_800B33CC(u8* p);                                           // 0x800B33CC
-void  fn_801FA0A0(u8* p, f32 v);                                    // 0x801FA0A0
-void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                   // 0x8020B1C8
-u8*   fn_801B3308(void);                                            // 0x801B3308
-void  PtrListAddUnique(u8* p, u8* q);                                    // 0x801B3310
 int   SysSprintf(char* buf, const char* fmt, ...);
-void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
-void  ArmWrestleMechArm_Reset(u8* p);                                           // 0x800B8180
-void  ArmWrestleHand_Release(u8* p);                                           // 0x800B7B50
-void  ArmWrestleArm_Reset(u8* p);                                           // 0x800B60A0
-void  ArmWrestleLightBase_ReleaseLights(u8* p);                                           // 0x800B9008
-void  fn_801B3378(u8* p, u8* key);                                  // 0x801B3378
-void  fn_8020B1D4(void* handle, s32 a);                             // 0x8020B1D4
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-void fn_801B6F34(u8* p);                                      // 0x801B6F34
+
 void* MemAllocDefault(u32 size);                                    // 0x801D4650
 void  fn_800C1DC0(u8* p);                                           // 0x800C1DC0
 void  fn_800C1F18(u8* p);                                           // 0x800C1F18
@@ -58,8 +38,6 @@ void fn_8016A2B8(u8* p);                                            // 0x8016A2B
 void  fn_8018A5F4(void* p);                                         // 0x8018A5F4
 
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
-void* fn_801D40E0(s32 n);                                           // 0x801D40E0
-void* fn_80209814(void* v);                                         // 0x80209814
 
 u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
 
@@ -88,15 +66,9 @@ void  StopWeldLightingEffect(u8* a3);
 void  WeldingGunHeatDecrease(u8* a3);
 }
 
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
-
 extern u8    lbl_8035D6D0[];        // 0x8035D6D0 (vtable)
 extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
 
-extern u8    lbl_8047C7AC[];        // 0x8047C7AC (handle table)
-
-extern f32   lbl_80346268[];         // float table
-extern "C++" void* gEventMgr;     // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 extern f32   lbl_803473D0[];
 extern f32   lbl_803473C0[];
@@ -169,51 +141,6 @@ void* fn_800A610C(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 typedef void (*VCallSelf)(u8* self);
 
 typedef u8* (*VCallRetPtr)(u8* self);
-
-// 0x800ABA44
-// Releases the two box-shaped handles at +0x290 / +0x294: sends the box (centre +0x27C..,
-// half extents +0x298..) to the handle with fn_801C4B90 / fn_801C5CC0, and frees it.
-void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
-    f32 hi[3], lo[3];
-    if (*(u8**)(arg0 + 0x290) != NULL) {
-        hi[0] = *(f32*)(arg0 + 0x27C) + *(f32*)(arg0 + 0x298);
-        hi[1] = *(f32*)(arg0 + 0x280) + *(f32*)(arg0 + 0x29C);
-        hi[2] = *(f32*)(arg0 + 0x284) + *(f32*)(arg0 + 0x2A0);
-        lo[0] = *(f32*)(arg0 + 0x27C) - *(f32*)(arg0 + 0x298);
-        lo[1] = *(f32*)(arg0 + 0x280) - *(f32*)(arg0 + 0x29C);
-        lo[2] = *(f32*)(arg0 + 0x284) - *(f32*)(arg0 + 0x2A0);
-        u8* h = *(u8**)(arg0 + 0x290);
-        fn_801C4B90(h, hi, lo, 0, 0, *(u32*)(*(u8**)h + 4));
-        u8* p = *(u8**)(arg0 + 4);
-        hi[0] = *(f32*)(p + 0x0) + *(f32*)(arg0 + 0x298);
-        hi[1] = *(f32*)(p + 0x4) + *(f32*)(arg0 + 0x29C);
-        hi[2] = *(f32*)(p + 0x8) + *(f32*)(arg0 + 0x2A0);
-        p = *(u8**)(arg0 + 4);
-        lo[0] = *(f32*)(p + 0x0) - *(f32*)(arg0 + 0x298);
-        lo[1] = *(f32*)(p + 0x4) - *(f32*)(arg0 + 0x29C);
-        lo[2] = *(f32*)(p + 0x8) - *(f32*)(arg0 + 0x2A0);
-        *(f32*)(*(u8**)(arg0 + 0x290) + 0x390) = 0.0f;
-        h = *(u8**)(arg0 + 0x290);
-        fn_801C4B90(h, hi, lo, 0, 0, *(u32*)(*(u8**)h + 4));
-        *(f32*)(*(u8**)(arg0 + 0x290) + 0x390) = 0.0f;
-        h = *(u8**)(arg0 + 0x290);
-        fn_801C4B90(h, hi, lo, 0, 0, *(u32*)(*(u8**)h + 4));
-        fn_801C3E7C(lbl_8047C7AC, *(void**)(arg0 + 0x290));
-        *(void**)(arg0 + 0x290) = NULL;
-        return;
-    }
-    if (*(u8**)(arg0 + 0x294) != NULL) {
-        hi[0] = *(f32*)(arg0 + 0x27C) + *(f32*)(arg0 + 0x298);
-        hi[1] = *(f32*)(arg0 + 0x280) + *(f32*)(arg0 + 0x29C);
-        hi[2] = *(f32*)(arg0 + 0x284) + *(f32*)(arg0 + 0x2A0);
-        lo[0] = *(f32*)(arg0 + 0x27C) - *(f32*)(arg0 + 0x298);
-        lo[1] = *(f32*)(arg0 + 0x280) - *(f32*)(arg0 + 0x29C);
-        lo[2] = *(f32*)(arg0 + 0x284) - *(f32*)(arg0 + 0x2A0);
-        fn_801C5CC0(*(u8**)(arg0 + 0x294), hi, lo);
-        fn_801C3E88(lbl_8047C7AC, *(void**)(arg0 + 0x294));
-        *(void**)(arg0 + 0x294) = NULL;
-    }
-}
 
 // 0x800B20A4
 // Swept sphere test: moves arg1 (previous position +0x20.., current +0x14.., radius +0x3C)
@@ -290,166 +217,6 @@ s32 fn_800B20A4(u8* arg0, u8* arg1, f32* arg2) {
 }
 
 typedef void (*VCallThis)(u8* self);
-
-// 0x800B2740
-// Init/reset: runs vtable slot 0x54 (via the table pointer at +4) and two helpers, resets a few
-// state fields, sets two gauge floats to 0.2, registers five sub-objects with the manager, clears
-// seven name buffers, sets the +0x67C rate from a table by RaySceneTest() (clamped to 0..3) and
-// triggers sound 0xA5237C5F on the voice SFX handle (created on first use).
-void ArmWrestle_Init(u8* arg0) {
-    (*(VCallThis*)(*(u8**)(arg0 + 4) + 0x54))(arg0);
-    ArmWrestle_SetupRig(arg0);
-    fn_800B33CC(arg0);
-    *(s32*)(arg0 + 0x344) = 0;
-    *(f32*)(arg0 + 0x674) = 50.0f;
-    *(s32*)(arg0 + 0x3F8) = 0;
-    *(s32*)(arg0 + 0x4F8) = 1;
-    *(s32*)(arg0 + 0x5AC) = 1;
-    fn_801FA0A0(arg0 + 0x360, 0.2f);
-    fn_801FA0A0(arg0 + 0x514, 0.2f);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x1F0);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x2AC);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x360);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x460);
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x514);
-    SysSprintf((char*)(arg0 + 0x684), "");
-    SysSprintf((char*)(arg0 + 0x708), "");
-    SysSprintf((char*)(arg0 + 0x78C), "");
-    SysSprintf((char*)(arg0 + 0x810), "");
-    SysSprintf((char*)(arg0 + 0x894), "");
-    SysSprintf((char*)(arg0 + 0x914), "");
-    SysSprintf((char*)(arg0 + 0x998), "");
-    s32 d = RaySceneTest(NULL);
-    if (d < 0) d = 0;
-    else if (d > 3) d = 3;
-    *(f32*)(arg0 + 0x67C) = 0.5f * lbl_80346268[d];
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
-}
-
-// 0x800B3180
-// Shutdown: sends six events to the event manager, releases the handles in the slot tables
-// (+0x98 x2, +0xA0 x2, +0x94, +0xA8 stride 0x14 x5), clears the state fields and unregisters the
-// five sub-objects, then calls fn_8020B1D4(voice SFX handle, 0) (handle created on first use).
-void ArmWrestle_Shutdown(u8* arg0) {
-    EventSendTo(gEventMgr, 0xB90A07A0u, NULL, 0x9B51AA64u, 0, 0);
-    EventSendTo(gEventMgr, 0x8E7FD4E3u, NULL, 0x9B51AA64u, 0, 0);
-    EventSendTo(gEventMgr, 0xB8E87466u, NULL, 0x9B51AA64u, 0, 0);
-    EventSendTo(gEventMgr, 0x93226470u, NULL, 0x9B51AA64u, 0, 0);
-    EventSendTo(gEventMgr, 0xB80F37B3u, NULL, 0x9B51AA64u, 0, 0);
-    EventSendTo(gEventMgr, 0xA11406F2u, NULL, 0x9B51AA64u, 0, 0);
-    for (s32 i = 0; i < 2; i++) {
-        u8* h = *(u8**)(arg0 + 0x98 + i * 4);
-        if (h != NULL) {
-            ArmWrestleMechArm_Reset(h);
-            *(s32*)(arg0 + 0x98 + i * 4) = 0;
-        }
-    }
-    for (s32 i = 0; i < 2; i++) {
-        u8* h = *(u8**)(arg0 + 0xA0 + i * 4);
-        if (h != NULL) {
-            ArmWrestleHand_Release(h);
-            *(s32*)(arg0 + 0xA0 + i * 4) = 0;
-        }
-    }
-    if (*(u8**)(arg0 + 0x94) != NULL) {
-        ArmWrestleArm_Reset(*(u8**)(arg0 + 0x94));
-        *(s32*)(arg0 + 0x94) = 0;
-    }
-    for (s32 i = 0; i < 5; i++) {
-        u8* h = *(u8**)(arg0 + 0xA8 + i * 0x14);
-        if (h != NULL) {
-            ArmWrestleLightBase_ReleaseLights(h);
-        }
-        *(s32*)(arg0 + 0x10C + i * 0xC) = 0;
-        *(s32*)(arg0 + 0x110 + i * 0xC) = 0;
-        *(s32*)(arg0 + 0x114 + i * 0xC) = 0;
-    }
-    *(s32*)(arg0 + 0x148) = 0;
-    *(s32*)(arg0 + 0x14C) = 0;
-    *(s32*)(arg0 + 0x150) = 0;
-    *(s32*)(arg0 + 0x154) = 0;
-    *(s32*)(arg0 + 0x158) = 0;
-    *(s32*)(arg0 + 0x15C) = 0;
-    *(f32*)(arg0 + 0x674) = 0.0f;
-    *(f32*)(arg0 + 0x678) = 0.0f;
-    *(f32*)(arg0 + 0x67C) = 0.0f;
-    *(f32*)(arg0 + 0x680) = 0.0f;
-    *(f32*)(arg0 + 0x704) = 0.0f;
-    fn_801B3378(fn_801B3308(), arg0 + 0x1F0);
-    fn_801B3378(fn_801B3308(), arg0 + 0x2AC);
-    fn_801B3378(fn_801B3308(), arg0 + 0x360);
-    fn_801B3378(fn_801B3308(), arg0 + 0x460);
-    fn_801B3378(fn_801B3308(), arg0 + 0x514);
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    fn_8020B1D4(lbl_805FBBAC, 0);
-}
-
-// 0x800BE3A8
-// Launches projectile arg0 from point arg1 toward arg2: stores speed fields (+0x288 = farg1,
-// +0x28C = arg3, +0x290 = 3), flattens y (both points' y set to 0), sets the velocity (+0x264) to
-// the normalised direction * farg0 and the orientation to a look-at of that velocity, marks the
-// object dirty, sends event arg3 to it and calls fn_801B6F34.
-s32 MysticBrewProjectile_Launch(u8* arg0, f32* arg1, f32* arg2, s32 arg3, f32 farg0, f32 farg1) {
-    f32 x1 = arg1[0];
-    f32 dx = arg2[0] - x1;
-    arg1[1] = 0.0f;
-    u8* obj = *(u8**)(arg0 + 4);
-    *(f32*)(arg0 + 0x288) = farg1;
-    f32 y1 = arg1[1];
-    f32 z1 = arg1[2];
-    *(s32*)(arg0 + 0x290) = 3;
-    f32 dz = arg2[2] - z1;
-    *(s32*)(arg0 + 0x28C) = arg3;
-    *(f32*)(obj + 0x0) = x1;
-    *(f32*)(obj + 0x4) = y1;
-    *(f32*)(obj + 0x8) = z1;
-    f32 dy = 0.0f - y1;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    arg2[1] = 0.0f;
-    f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    f32 n[3];
-    if (len2 == 0.0f) {
-        n[0] = 0.0f;
-        n[1] = 0.0f;
-        n[2] = 0.0f;
-    } else {
-        f32 inv = (f32)(1.0 / sqrt((double)len2));   // original: frsqrte + 2 Newton steps
-        n[0] = dx * inv;
-        n[1] = dy * inv;
-        n[2] = dz * inv;
-    }
-    f32 vx = n[0] * farg0;
-    f32 vy = n[1] * farg0;
-    f32 vz = n[2] * farg0;
-    *(f32*)(arg0 + 0x264) = vx;
-    *(f32*)(arg0 + 0x268) = vy;
-    *(f32*)(arg0 + 0x26C) = vz;
-    f32 quat[4], up[3] = {0.0f, 1.0f, 0.0f};
-    fn_801458B0(quat, (f32*)(arg0 + 0x264), up);
-    u8* p = *(u8**)(arg0 + 4);
-    *(f32*)(p + 0xC) = quat[0];
-    *(f32*)(p + 0x10) = quat[1];
-    *(f32*)(p + 0x14) = quat[2];
-    *(f32*)(p + 0x18) = quat[3];
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    EventSend(gEventMgr, arg0, NULL, (u32)arg3, 0, 0, 1, 0);
-    fn_801B6F34(arg0); return 0;  // r3 is left over from the callee
-}
 
 // 0x800C2180
 // Builds a table of arg2 entries (0x18 bytes each, at *(arg0)) from the source array arg1

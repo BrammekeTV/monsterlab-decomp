@@ -5,8 +5,6 @@
 extern "C" {
 s32  RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 
-s32  RaySceneTest(void* ray);
-
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 
 s32  CheckBugSound(void);
@@ -21,7 +19,6 @@ extern u8  lbl_8035D950[];       // object vtable
 
 extern u8  lbl_8035DC48[];       // object vtable
 
-extern f32 lbl_80346CB0[];       // f32 table indexed by RaySceneTest
 extern f32 lbl_805FB168;         // mutable float global
 
 extern "C" {
@@ -86,23 +83,6 @@ void fn_800A50B4(u8** out, u8* head, s32* keyPtr) {
     }
     out[0] = first;
     out[1] = after;
-}
-
-// 0x800AA5A0
-// Moves the value at +0x724 by the table entry selected by RaySceneTest (sign from arg1),
-// clamped to +-50. Also sets the field at +0x15C to 2.
-void GrowJuice_KnockAim(u8* arg0, s32 arg1) {
-    const f32 limit = 50.0f;
-    *(f32*)(arg0 + 0x15C) = 2.0f;
-    f32 sign = (arg1 != 0) ? -1.0f : 1.0f;
-    s32 idx = RaySceneTest(arg0);
-    f32 value = *(f32*)(arg0 + 0x724) + lbl_80346CB0[idx] * sign;
-    if (value < -limit) {
-        value = -limit;
-    } else if (value > limit) {
-        value = limit;
-    }
-    *(f32*)(arg0 + 0x724) = value;
 }
 
 // 0x800AAEE8

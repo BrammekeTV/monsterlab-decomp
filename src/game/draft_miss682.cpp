@@ -6,27 +6,19 @@ extern "C" {
 
 u32  RandomU32(void);                      // 0x80143460
 
-void ExperimentBase_UpdateHints(u8* p, f32 dt);           // 0x800704AC
-
 u8*  fn_800ABD80(u8* arg0);                // 0x800ABD80
 s32  GrowJuice_FindHitPoint(u8* p, u8* q, f32* out);  // 0x800AAAF8
 s32  fn_801C3624(u8* arg0, u8* arg1, u8* arg2, f32* arg3, u8* arg4);  // 0x801C3624
 void* fn_801ACCA0(u8* arg0, s32 arg1);     // 0x801ACCA0
 
-void MysticBrew_UpdateObjects(u8* p, f32 dt);           // 0x800BB658
-s32  MysticBrew_SpawnGhost(u8* p);                   // 0x800BC050
 s32  fn_800C2628(s32 a, s32 b);            // 0x800C2628 (a = word at obj+0x60, b = node value)
-s32  GrowJuiceTentacle_TestRoundHit(u8* a, u8* sphere);            // 0x800AEEA8
-s32  fn_800B2054(u8* p, u8* a);            // 0x800B2054
-s32  fn_800B1A20(u8* p, u8* sphere);            // 0x800B1A20
-s32  GrowJuiceLauncher_TestRoundHit(u8* p, u8* a);            // 0x800AD340
-s32  GrowJuiceSeed_TestRoundHit(u8* p, u8* a);            // 0x800AC850
+
 void fn_800AC390(u8* p, f32* a, f32 dt);  // 0x800AC390
 
 extern f32 lbl_805FDF18;
 extern f32 lbl_805FDF1C;
 extern f32 lbl_805FDF28;
-extern f32 lbl_805FE248;
+
 extern f32 lbl_805FE390;
 extern f32 lbl_805FE3B0;
 
@@ -109,75 +101,6 @@ void fn_800AA7A8(u8* arg0) {
             }
         }
     }
-}
-
-// 0x800AA9D4
-// Tries each child-list in turn; returns the first result that is not -1 (or -1 if none).
-u32 GrowJuice_TestRoundHit(u8* arg0, u8* arg1) {
-    s32 i;
-    s32 ret;
-
-    for (i = 0; i < 7; i++) {
-        ret = GrowJuiceTentacle_TestRoundHit(*(u8**)(arg0 + i * 4 + 0x118), arg1);
-        if (ret != -1) {
-            return (u32)ret;
-        }
-    }
-    ret = fn_800B2054(*(u8**)(arg0 + 0x90), arg1);
-    if (ret != -1) {
-        return (u32)ret;
-    }
-    ret = fn_800B1A20(*(u8**)(arg0 + 0x94), arg1);
-    if (ret != -1) {
-        return (u32)ret;
-    }
-    for (i = 0; i < 6; i++) {
-        ret = GrowJuiceLauncher_TestRoundHit(*(u8**)(arg0 + i * 4 + 0x98), arg1);
-        if (ret != -1) {
-            return (u32)ret;
-        }
-    }
-    for (i = 0; i < 14; i++) {
-        u8* o = *(u8**)(arg0 + i * 4 + 0xE0);
-        if (*(s32*)(o + 0x264) == 1) {
-            ret = GrowJuiceSeed_TestRoundHit(o, arg1);
-            if (ret != -1) {
-                return (u32)ret;
-            }
-        }
-    }
-    return 0xFFFFFFFFu;  // r3 still holds the last (-1) call result
-}
-
-// 0x800BA864
-// Advances the 0x124 step index when the position crosses its target this frame, then
-// advances the 0x128 counter up to 0x124 by calling MysticBrew_SpawnGhost once per missing step.
-void MysticBrew_UpdateHints(u8* arg0, f32 farg0) {
-    s32 cur = *(s32*)(arg0 + 0x124);
-    s32 lim = *(s32*)(arg0 + 0x12C);
-    f32 pos = *(f32*)(arg0 + 0x6C);
-    f32 posEnd = pos + farg0;
-    f32 target = (lbl_805FE248 * (f32)(cur + 1)) / (f32)(lim + 1);
-    s32 n;
-    s32 mn;
-    s32 count;
-    s32 k;
-
-    if (pos <= target && posEnd >= target && cur < lim) {
-        *(s32*)(arg0 + 0x124) = cur + 1;
-    }
-    ExperimentBase_UpdateHints(arg0, farg0);
-    n = *(s32*)(arg0 + 0x124);
-    mn = *(s32*)(arg0 + 0x128);
-    if (mn < n) {
-        count = n - mn;
-        for (k = 0; k < count; k++) {
-            if (MysticBrew_SpawnGhost(arg0) != 0) {
-                *(s32*)(arg0 + 0x128) += 1;
-            }
-        }
-    }
-    MysticBrew_UpdateObjects(arg0, farg0);
 }
 
 // 0x800C2EE4

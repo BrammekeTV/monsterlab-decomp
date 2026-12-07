@@ -11,15 +11,9 @@ extern "C" {
 
 struct ScopedLock { u8 pad[4]; };
 
-// Globals defined in C++ files.
-extern "C++" void* gEventMgr;
 extern "C++" u8 gWorldState[];
 extern "C++" void* lbl_805FBBAC;
 
-// Data labels (float/int constants and tables).
-extern u8* lbl_805FB120;
-
-extern u8 lbl_803C4298[];
 extern u8 lbl_8047C760[];
 
 extern f32 lbl_805FDC50;
@@ -28,24 +22,18 @@ extern f32 lbl_805FDC6C;
 extern f32 lbl_805FDC70;
 extern f32 lbl_805FDC74;
 extern f32 lbl_803462C8;
-extern f32 lbl_805FE108;
-extern f32 lbl_805FE118;
+
 extern f32 lbl_805FE178;
 extern f32 lbl_805FE194;
 extern f32 lbl_805FE198;
 extern f32 lbl_805FE19C;
 extern f32 lbl_805FE1A0;
-extern f32 lbl_805FE1C8;
-extern f32 lbl_805FE200;
-extern f32 lbl_805FE23C;
-extern f32 lbl_805FE240;
-extern f32 lbl_805FE244;
-extern f32 lbl_805FE32C;
+
 extern f32 lbl_805FE390;
 extern f32 lbl_805FE3B0;
 extern f32 lbl_805FE3B4;
 extern f32 lbl_805FE3D8;
-extern f32 lbl_80346068[];
+
 extern f32 lbl_80346388[];
 extern f32 lbl_80346478[];
 extern f32 lbl_80346488[];
@@ -62,17 +50,11 @@ typedef void (*VFnVoidArg)(u8*, u8*);
 typedef void (*VFnVoidInt)(u8*, s32);
 typedef void (*VFnVoidF)(u8*, f32);
 
-// Calls slot `off` of the widget's +0x138 table with (widget, 2).
-static void WidgetCall2(void* w, s32 off) {
-    (*(VFnVoidInt*)(*(u8**)((u8*)w + 0x138) + off))((u8*)w, 2);
-}
-
 extern "C" {
 
 f32   fn_800C3E84(u8* arg0);                                                  // 0x800C3E84
 void* CharacterFind(s32 id);                                                // 0x800E876C
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
+
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                // 0x80209E70
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);              // 0x80145EE8
 
@@ -80,15 +62,12 @@ s32   RaySceneTest(void* ray);                                                //
 void  ScopedLockCtor(ScopedLock* l);                                          // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                               // 0x801F53B0
 s32   SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
-void  UISetProgress(void* widget, f32 t);                                     // 0x801A3FA0
-void* UIWidgetFindChild(void* widget, u32 hash);                              // 0x80199AEC
+
 void* WorldFindLocator(void* world, u32 hash);                                // 0x8012AA50
-void  ExperimentBase_Reset(u8* p);                                                     // 0x80070460
-void* fn_80070F4C(void);                                                      // 0x80070F4C
+
 void  fn_80070FAC(u8* p, f32 v);                                              // 0x80070FAC
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                       // 0x800712BC
-void  ExperimentHudSetTwoDigitCounter(u8* p, s32 a);                                              // 0x800715B8
-void  fn_800716D0(u8* p, u32 a);                                              // 0x800716D0
+
 u8*   fn_80073454(void);                                                      // 0x80073454
 
 void* AstralRift_FindFollowCamera(u8* p);                                                     // 0x8009A47C
@@ -99,20 +78,11 @@ void  fn_800C176C(f32* out, u8* obj);                                         //
 u8*   fn_800E4D7C(u32 a0);                                                    // 0x800E4D7C
 void  fn_8014474C(u8* src, f32* out);                                         // 0x8014474C
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                           // 0x80145F9C
-s32 UISlider_SetMinValueImpl(u8* w, f32 t);                                              // 0x801A403C
-s32 UISlider_SetMaxValueImpl(u8* w, f32 t);                                              // 0x801A4050
 
 void* fn_801D40E0(s32 n);                                                     // 0x801D40E0
 void* fn_80209814(void* v);                                                   // 0x80209814
 
 s32 fn_800B66F0(u8* p, s32 mode);                                           // 0x800B66F0
-
-// Sets the three progress-bar fields of a UI widget to their start values.
-static void SetupProgressWidget(void* w) {
-    UISlider_SetMinValueImpl((u8*)w, lbl_805FE108);
-    UISlider_SetMaxValueImpl((u8*)w, lbl_805FE118);
-    UISetProgress(w, lbl_805FE108);
-}
 
 // 0x8009A7C4
 // Sets up the spawn/locator state: three effect spawns at the locators, the picked
@@ -193,49 +163,6 @@ void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
     AstralRift_SpinRings(arg0, farg0);
 }
 
-// 0x800B2F98
-// Clears the UI widget slots at +0xA2C..+0xA44 and, when the HUD root exists, looks up the
-// widgets, sets the progress bars and the per-widget states.
-void ArmWrestle_SetupHud(u8* arg0) {
-    *(void**)(arg0 + 0xA2C) = NULL;
-    *(void**)(arg0 + 0xA30) = NULL;
-    *(void**)(arg0 + 0xA34) = NULL;
-    *(void**)(arg0 + 0xA38) = NULL;
-    *(void**)(arg0 + 0xA3C) = NULL;
-    *(void**)(arg0 + 0xA40) = NULL;
-    *(void**)(arg0 + 0xA44) = NULL;
-    void* p = fn_80070F4C();
-    if (p == NULL) return;
-    void* w = UIWidgetFindChild(p, 0x57EFBC28U);
-    *(void**)(arg0 + 0xA2C) = w;
-    if (w != NULL) SetupProgressWidget(w);
-    w = UIWidgetFindChild(p, 0xCEE6ED92U);
-    *(void**)(arg0 + 0xA30) = w;
-    if (w != NULL) SetupProgressWidget(w);
-    w = UIWidgetFindChild(p, 0x552FC6C7U);
-    *(void**)(arg0 + 0xA34) = w;
-    if (w != NULL) {
-        s32 idx = RaySceneTest(w);
-        if (lbl_80346068[idx] <= lbl_805FE108) {
-            WidgetCall2(w, 0x30);
-        } else {
-            WidgetCall2(w, 0x2C);
-        }
-    }
-    w = UIWidgetFindChild(p, 0xD40638A9U);
-    *(void**)(arg0 + 0xA38) = w;
-    WidgetCall2(w, 0x30);
-    w = UIWidgetFindChild(p, 0x218007DCU);
-    *(void**)(arg0 + 0xA3C) = w;
-    WidgetCall2(w, 0x30);
-    w = UIWidgetFindChild(p, 0x58F351CCU);
-    *(void**)(arg0 + 0xA40) = w;
-    WidgetCall2(w, 0x30);
-    w = UIWidgetFindChild(p, 0xAD756EB9U);
-    *(void**)(arg0 + 0xA44) = w;
-    WidgetCall2(w, 0x30);
-}
-
 // 0x800B68C0
 // Adjusts the value at +0x2A0 by the event amount (arg1 2 = add, 1 = subtract), decays it,
 // fires a sound on a large jump, and syncs +0x2A4 to it.
@@ -277,123 +204,6 @@ void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     if (fabsf(cur - *(f32*)(arg0 + 0x2A4)) > lbl_805FE1A0) {
         *(f32*)(arg0 + 0x2A4) = cur;
     }
-}
-
-// 0x800B8A68
-// Sets the state byte at +0x2E8 and picks an event hash from the arguments, then sends that event
-// to the object list at +0xB0 and to the object at +0x28C.
-void ArmWrestleMechArm_SetState(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
-    u32 ev;
-    if (arg1 != 0) {
-        *(u8*)(arg0 + 0x2E8) = (u8)arg1;
-        ev = 0xB79D93B4U;
-    } else {
-        if (farg0 >= lbl_805FE200) {
-            ev = 0x1E7FD221U;
-        } else if (farg0 > lbl_805FE1C8) {
-            ev = 0xC2689D6BU;
-        } else {
-            ev = 0x8F4CEA5EU;
-        }
-    }
-    if (arg1 != 0 && *(f32*)(arg0 + 0x2EC) != farg1) {
-        *(f32*)(arg0 + 0x2EC) = farg1;
-        ev = 0xABB71F82U;
-    }
-    if (*(u8*)(arg0 + 0x2E8) == 1 && arg1 == 0) {
-        *(u8*)(arg0 + 0x2E8) = 0;
-        ev = 0x9C12D5FDU;
-        *(f32*)(arg0 + 0x2EC) = lbl_805FE1C8;
-    }
-    if (ev != 0) {
-        u8* node = *(u8**)(arg0 + 0xB0);
-        while (node != NULL) {
-            u8* obj = *(u8**)(node + 0x4);
-            if (obj != NULL) {
-                u8* sub = *(u8**)(obj + 0x4);
-                if (!(*(s32*)(sub + 0x20) & 1)) {
-                    *(s32*)(sub + 0x20) |= 1;
-                    EventSend(gEventMgr, obj, NULL, ev, 0, 0, 1, 0);
-                    sub = *(u8**)(obj + 0x4);
-                    *(s32*)(sub + 0x20) &= ~1;
-                } else {
-                    EventSend(gEventMgr, obj, NULL, ev, 0, 0, 1, 0);
-                }
-            }
-            node = *(u8**)(node + 0x8);
-        }
-        u8* owner = *(u8**)(arg0 + 0x28C);
-        u8* sub2 = *(u8**)(owner + 0x4);
-        *(s32*)(sub2 + 0x20) |= 1;
-        EventSend(gEventMgr, owner, NULL, ev, 0, 0, 1, 0);
-        sub2 = *(u8**)(*(u8**)(arg0 + 0x28C) + 0x4);
-        *(s32*)(sub2 + 0x20) &= ~1;
-    }
-}
-
-// 0x800BA690
-// Re-seeds the transform at the object's +0x4 slot from the global pose record, offsetting it
-// along the pose's Y axis, and resets the scale/flags of the object.
-void MysticBrew_Reset(u8* arg0) {
-    ExperimentBase_Reset(arg0);
-    EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0xCA90298EU, 0, 0);
-    if (lbl_805FB120 != NULL) {
-        u8* q = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
-        Quat in = { *(f32*)(q + 0xC), *(f32*)(q + 0x10), *(f32*)(q + 0x14), *(f32*)(q + 0x18) };
-        Vec3 axis = QuatGetAxisY(&in);
-        f32 s = lbl_805FE23C;
-        f32 nx = *(f32*)(q + 0x0) + axis.x * s;
-        f32 ny = *(f32*)(q + 0x4) + axis.y * s;
-        f32 nz = *(f32*)(q + 0x8) + axis.z * s;
-        u8* U = *(u8**)(lbl_805FB120 + 0x4);
-        *(f32*)(U + 0x0) = nx;
-        *(f32*)(U + 0x4) = ny;
-        *(f32*)(U + 0x8) = nz;
-        U = *(u8**)(lbl_805FB120 + 0x4);
-        *(s32*)(U + 0x20) |= 0x8000;
-        *(s32*)(U + 0x20) |= 0x10000000;
-        *(s32*)(U + 0x20) |= 0x4000;
-        *(s32*)(U + 0x20) |= 0x10000000;
-    }
-    f32 hv = *(f32*)(arg0 + 0x90);
-    ExperimentHudSetCountdown(arg0, (s32)lrintf(hv), (s32)(hv < lbl_805FE240));
-    f32 rate = (*(VFnF32*)(*(u8**)(arg0 + 0x4) + 0x64))(arg0);
-    fn_80070FAC(arg0, rate / lbl_805FE244);
-    ExperimentHudSetTwoDigitCounter(arg0, 0);
-    fn_800716D0(arg0, 0U);
-}
-
-// 0x800BF044
-// Returns 1 when the target at +0x4 is within the range for the current +0x290 type: type 4 =
-// sphere (squared distance to arg1 >= 255), type 5 = box (point beyond the +0x270..+0x284 range).
-s32 MysticBrewProjectile_IsOutOfRange(u8* arg0, f32* arg1) {
-    s32 type = *(s32*)(arg0 + 0x290);
-    if (type == 4) {
-        u8* p = *(u8**)(arg0 + 0x4);
-        f32 dx = *(f32*)(p + 0x0) - arg1[0];
-        f32 dy = *(f32*)(p + 0x4) - arg1[1];
-        f32 dz = *(f32*)(p + 0x8) - arg1[2];
-        f32 d2 = (dx * dx + dy * dy) + dz * dz;
-        if (d2 >= lbl_805FE32C) return 1;
-        return 0;
-    }
-    if (type == 5) {
-        u8* p = *(u8**)(arg0 + 0x4);
-        f32 lo0 = *(f32*)(arg0 + 0x270);
-        f32 lo1 = *(f32*)(arg0 + 0x274);
-        f32 lo2 = *(f32*)(arg0 + 0x278);
-        f32 rx = *(f32*)(arg0 + 0x27C) - lo0;
-        f32 ry = *(f32*)(arg0 + 0x280) - lo1;
-        f32 rz = *(f32*)(arg0 + 0x284) - lo2;
-        f32 px = *(f32*)(p + 0x0) - lo0;
-        f32 py = *(f32*)(p + 0x4) - lo1;
-        f32 pz = *(f32*)(p + 0x8) - lo2;
-        f32 pos2 = (px * px + py * py) + pz * pz;
-        f32 rng2 = (rx * rx + ry * ry) + rz * rz;
-        if (pos2 > rng2) return 1;
-        return 0;
-    }
-    return 0;
 }
 
 // 0x800C2AB0

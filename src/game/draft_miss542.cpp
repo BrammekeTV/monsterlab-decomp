@@ -6,13 +6,12 @@ void GameInitLanguage(void);
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void operator_delete(void* p);
 u8* fn_801FB098(u8* p, s32 del);              // 0x801FB098
-f32 GrowJuiceHeart_GetLevel(u8* p);                       // 0x800B1D90
+
 extern u8  lbl_804FB850[];                    // 0x804FB850 (__register_global_object handle)
 extern u8  lbl_805FBA10[];                    // 0x805FBA10 (global object)
 extern u32 lbl_805F8B10[];                    // 0x805F8B10 (word table of keys)
 extern f32 lbl_805FBA80;                      // 0x805FBA80 (screen width scale)
-extern f32 lbl_805FDF5C;                      // 0x805FDF5C (float constant)
-extern f32 lbl_805FDF64;                      // 0x805FDF64 (float constant)
+
 extern f32 lbl_80600314;                      // 0x80600314 (float constant)
 }
 
@@ -80,18 +79,6 @@ u8* fn_801FCF74(u8* p, s32 del) {
         operator_delete(p);
     }
     return p;
-}
-
-// Returns a scaled value: GrowJuiceHeart_GetLevel of the record's +0x94 pointer times a constant,
-// or a fallback constant when that pointer is NULL.
-// 0x800A9B40
-f32 GrowJuice_GetMeter(u8* p) {
-    u8* sub = *(u8**)(p + 0x94);
-    if (sub != NULL) {
-        f32 scale = GrowJuiceHeart_GetLevel(sub);
-        return lbl_805FDF5C * scale;
-    }
-    return lbl_805FDF64;
 }
 
 // Returns 1 if key appears in the table lbl_805F8B10 (count from record +0x10), else 0.

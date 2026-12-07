@@ -9,9 +9,6 @@ void  TextureRelease(void* tex);                                // 0x80184028
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
 
-u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
-
-void  GrowJuiceProjectile_ReleaseTrails(void* p);                                     // 0x800ABA44
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
 void fn_800D9044(u8* p, f32 delta);                            // 0x800D9044 (defined in draft_miss481.cpp)
 s32   fn_801098DC(s32 a0);                                      // 0x801098DC
@@ -22,10 +19,6 @@ void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x802
 s32   fn_80338A2C(const char* a, const char* b, u32 n);        // 0x80338A2C (strncmp)
 s32   fn_8033861C(const char* s, const char* fmt, ...);         // 0x8033861C (sscanf)
 void  operator_delete(void* p);                                 // 0x801D426C
-
-extern u8  lbl_8035D950[];   // 0x8035D950 (vtable)
-
-extern f32 lbl_805FDF98;     // 0x805FDF98
 
 extern const char lbl_805F9708[];  // 0x805F9708 ("default")
 extern const char lbl_80385F40[];  // 0x80385F40 ("emphasis")
@@ -72,27 +65,6 @@ u8* fn_80007A8C(u8* arg0, s32 arg1) {
                 __destroy_arr(arg0 + 0xAB98, (void (*)(void*, s32))OwnedMonster_Delete, 0x13C, 0x14);
             }
         }
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x800AAF7C
-// Deleting destructor: sets the vtable, zeroes six floats at +0x264..+0x278, runs GrowJuiceProjectile_ReleaseTrails, base-destroys with GameEntity_Delete, frees if del > 0. Returns p.
-u8* GrowJuiceProjectile_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        f32 zero = lbl_805FDF98;
-        *(void**)(arg0 + 0x0) = lbl_8035D950;
-        *(f32*)(arg0 + 0x264) = zero;
-        *(f32*)(arg0 + 0x268) = zero;
-        *(f32*)(arg0 + 0x26C) = zero;
-        *(f32*)(arg0 + 0x270) = zero;
-        *(f32*)(arg0 + 0x274) = zero;
-        *(f32*)(arg0 + 0x278) = zero;
-        GrowJuiceProjectile_ReleaseTrails(arg0);
-        GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

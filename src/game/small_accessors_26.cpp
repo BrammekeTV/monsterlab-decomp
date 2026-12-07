@@ -15,7 +15,7 @@ extern f32 lbl_805FDC50;
 extern f32 lbl_805FDE40;
 extern f32 lbl_805FE108;
 extern f32 lbl_805FE170;
-extern f32 lbl_805FE280;
+
 extern f32 lbl_805FEC50;
 extern f32 lbl_805FEC70;
 extern f32 lbl_805FF0EC;
@@ -180,13 +180,6 @@ extern "C" void fn_800B5B30(u8* a3) {
     f32 t0 = lbl_805FE170;
     *(s32*)(a3 + 0x0) = 0;
     *(f32*)(a3 + 0x2c) = t0;
-}
-
-// 0x800BCC10
-extern "C" void MysticBrewGhost_Reset(u8* a3) {
-    f32 t0 = lbl_805FE280;
-    *(s32*)(a3 + 0x264) = 0;
-    *(f32*)(a3 + 0x268) = t0;
 }
 
 // 0x8010B16C

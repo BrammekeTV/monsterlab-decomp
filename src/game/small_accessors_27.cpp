@@ -35,7 +35,7 @@ extern f32 lbl_805FDF18;
 extern f32 lbl_805FDF1C;
 extern f32 lbl_805FE230;
 extern f32 lbl_805FE244;
-extern u8 lbl_805FE268[];
+
 extern f32 lbl_805FE488;
 extern f32 lbl_805FE5B0;
 extern f32 lbl_805FE5B4;
@@ -259,13 +259,6 @@ extern "C" f32 fn_800A9B7C(u8* a3) {
     u8* sub = *(u8**)(a3 + 0x94);
     if (sub == 0) return lbl_805FDF18;
     return GrowJuiceHeart_GetLevel(sub);
-}
-
-// 0x800BB620
-extern "C" f32 MysticBrew_GetMeter(u8* a3) {
-    u8* sub = *(u8**)(a3 + 0x238);
-    if (sub == 0) return *(f32*)lbl_805FE268;
-    return fn_800BF870(sub);
 }
 
 // 0x800BB638

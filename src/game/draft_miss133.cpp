@@ -13,7 +13,7 @@ typedef void (*SetupVFn)(void* self, f32 a, f32 b, f32 c);
 typedef s32 (*QueryVFn)(void* self, f32* a, void* b, f32* c, s32 d, s32* e, s32 f);
 
 void   CameraSetFov(void* camera, f32 fov);            // 0x801D8ACC
-void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
 u8*    GetGlobalSettings(void);                        // 0x801D2BF8
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 u32    RandomU32(void);
@@ -27,7 +27,7 @@ u8*    fn_800A43A8(u8* p, s32 group, s32 idx);         // 0x800A43A8 (returns th
 void   GrowJuice_SetupZone(u8* p);                             // 0x800A81A8
 void   ArmWrestle_Init(u8* p);                             // 0x800B2740
 void   fn_800B5990(u8* p);                             // 0x800B5990
-void   ArmWrestleMechArm_UpdateGauge(u8* p, f32 v);                      // 0x800B8830
+
 void   MysticBrew_SetupZone(u8* p);                             // 0x800B9D94
 void fn_800BF97C(u8* arg0);               // 0x800BF97C
 void fn_800BFAC0(u8* arg0, f32* arg1);       // 0x800BFAC0
@@ -56,7 +56,7 @@ u8*    fn_801F9544(u8* p, s32 a4);                     // 0x801F9544
 u8*    fn_801F9D3C(u8* p, s32 a);                      // 0x801F9D3C
 void*  fn_80209814(void* v);                           // 0x80209814
 void   fn_8020A398(s32 handle);                        // 0x8020A398
-u32    fn_8020A9A8(s32 handle);                        // 0x8020A9A8
+
 void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);     // 0x8020B1C8
 f64    fn_8033E8EC(f64 x);                             // 0x8033E8EC
 f64    tan(f64 x);                             // 0x8033F17C
@@ -93,7 +93,6 @@ extern u8 lbl_8047C640[];            // 0x8047C640 (camera)
 
 extern u8 lbl_805FB211;              // 0x805FB211
 extern void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
-extern "C++" void* gEventMgr;        // 0x805FB6C8
 
 // Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
@@ -296,66 +295,6 @@ u8* fn_800B2384(u8* arg0) {
     *(u32*)(arg0 + 0x30) = 0xAF93C5C3u;
     *(u32*)(arg0 + 0x34) = 0x369A9479u;
     return arg0;
-}
-
-// Sends event 'hash' from arg0 to the global event manager with bit 0 of the flags word at
-// (*(arg0+4))+0x20 set for the duration of the send (unless it was already set).
-static void SendEventFlagged(u8* arg0, u32 hash) {
-    u8* d = *(u8**)(arg0 + 0x4);
-    u32 fl = *(u32*)(d + 0x20);
-    if (!(fl & 1)) {
-        *(u32*)(d + 0x20) = fl | 1;
-        EventSend(gEventMgr, arg0, NULL, hash, 0, 0, 1, 0);
-        u8* d2 = *(u8**)(arg0 + 0x4);
-        *(u32*)(d2 + 0x20) = *(u32*)(d2 + 0x20) & 0xFFFFFFFEu;
-    } else {
-        EventSend(gEventMgr, arg0, NULL, hash, 0, 0, 1, 0);
-    }
-}
-
-// 0x800B82E0
-// Per-frame update: accumulates dt at +0x268, tracks the range (min +0x29C, max +0x2A0, span +0x2A4)
-// of the distance between the current and previous entry (0xC8 bytes each, table at +0x98, field
-// +0x5C), and fires a stop/start event pair (with the loop sound at +0x2C0) when the current entry's
-// value stops/starts changing against the last-seen value at +0x2C8.
-void ArmWrestleMechArm_UpdateMotion(u8* arg0, f32 dt) {
-    f32 len = 0.0f;
-    u8* tbl;
-    u8* cur;
-    f32 diff;
-    f32 d2;
-    f32 delta;
-    *(f32*)(arg0 + 0x268) = *(f32*)(arg0 + 0x268) + dt;
-    tbl = *(u8**)(arg0 + 0x98);
-    diff = *(f32*)(tbl + *(s32*)(arg0 + 0x290) * 0xC8 + 0x5C) -
-           *(f32*)(tbl + *(s32*)(arg0 + 0x294) * 0xC8 + 0x5C);
-    d2 = diff * diff;
-    if (!(d2 <= 0.0f)) len = sqrtf(d2);
-    len = (f32)fabs(len);
-    *(f32*)(arg0 + 0x2AC) = len;
-    if (len > *(f32*)(arg0 + 0x2A0)) *(f32*)(arg0 + 0x2A0) = len;
-    if (*(f32*)(arg0 + 0x2AC) < *(f32*)(arg0 + 0x29C)) *(f32*)(arg0 + 0x29C) = *(f32*)(arg0 + 0x2AC);
-    *(f32*)(arg0 + 0x2A4) = *(f32*)(arg0 + 0x2A0) - *(f32*)(arg0 + 0x29C);
-    cur = *(u8**)(arg0 + 0x98) + *(s32*)(arg0 + 0x294) * 0xC8;
-    delta = *(f32*)(cur + 0x5C) - *(f32*)(arg0 + 0x2C8);
-    if (*(u8*)(arg0 + 0x264) != 0) ArmWrestleMechArm_UpdateGauge(arg0, delta);
-    if (delta > -0.0001f && delta < 0.0001f) {
-        if (*(u8*)(arg0 + 0x2C4) != 0) {
-            EnsureVoiceHandle();
-            if (fn_8020A9A8(*(s32*)(arg0 + 0x2C0)) == 0) {
-                EnsureVoiceHandle();
-                *(s32*)(arg0 + 0x2C0) = PlaySound(0x52CAA3D4u, 0, 0, 0, 0, 0);
-            }
-        }
-        *(u8*)(arg0 + 0x2C4) = 0;
-        SendEventFlagged(arg0, 0x3B28BA37u);
-    } else {
-        *(u8*)(arg0 + 0x2C4) = 1;
-        SendEventFlagged(arg0, 0x0C95C5BFu);
-    }
-    *(f32*)(arg0 + 0x2C8) = *(f32*)(cur + 0x5C);
-    *(f32*)(arg0 + 0x2CC) = *(f32*)(cur + 0x60);
-    *(f32*)(arg0 + 0x2D0) = *(f32*)(cur + 0x64);
 }
 
 // 0x800B9AA0

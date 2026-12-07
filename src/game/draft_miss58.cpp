@@ -25,8 +25,6 @@ void  WeldingPlate_StampMask(u8* a, u8* st, u8* b, u8* c);                     /
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
 
-void  GrowJuice_SendEventOnce(void* obj, u32 hash);                             // 0x800A7D88 (send event hash to obj)
-
 u8*   fn_800C73EC(u8* h);                                          // 0x800C73EC
 u8*   fn_800C7C98(u8* a, f32* pos);                                 // 0x800C7C98
 void  fn_800C94B0(u8* p, u8* item);                                 // 0x800C94B0
@@ -319,74 +317,6 @@ void fn_801C5CC0(u8* arg0, f32* arg1, f32* arg2) {
         *(f32*)(arg0 + 0x60) = arg2[1] + dy;
         *(f32*)(arg0 + 0x64) = arg2[2] + dz;
     }
-}
-
-// 0x800B1D98
-// Three-state hysteresis on the float at +0x268 (state at +0x26C): rising past 0.6/0.9 steps the
-// state up, falling below 0.5/0.7 steps it down; each change sends an event to both objects.
-void GrowJuiceHeart_UpdateStage(u8* arg0) {
-    s32 state = *(s32*)(arg0 + 0x26c);
-    if (state == 0) {
-        if (*(f32*)(arg0 + 0x268) >= 0.6f) {
-            GrowJuice_SendEventOnce(arg0, 0x8EAA2203u);
-            GrowJuice_SendEventOnce(*(void**)(arg0 + 0x264), 0x8EAA2203u);
-            *(s32*)(arg0 + 0x26c) = 1;
-        }
-    } else if (state == 1) {
-        f32 v = *(f32*)(arg0 + 0x268);
-        if (v >= 0.9f) {
-            GrowJuice_SendEventOnce(arg0, 0x8EAA2203u);
-            GrowJuice_SendEventOnce(*(void**)(arg0 + 0x264), 0x8EAA2203u);
-            *(s32*)(arg0 + 0x26c) = 2;
-        } else if (v <= 0.5f) {
-            GrowJuice_SendEventOnce(arg0, 0x36BCBA77u);
-            GrowJuice_SendEventOnce(*(void**)(arg0 + 0x264), 0x36BCBA77u);
-            *(s32*)(arg0 + 0x26c) = 0;
-        }
-    } else if (state == 2) {
-        if (*(f32*)(arg0 + 0x268) <= 0.7f) {
-            GrowJuice_SendEventOnce(arg0, 0x36BCBA77u);
-            GrowJuice_SendEventOnce(*(void**)(arg0 + 0x264), 0x36BCBA77u);
-            *(s32*)(arg0 + 0x26c) = 1;
-        }
-    }
-}
-
-// 0x800B60A0
-// Resets the object: copies its position (+0x264..) into the node at +4, marks the node dirty and
-// clears the motion fields.
-void ArmWrestleArm_Reset(u8* arg0) {
-    u8* node = *(u8**)(arg0 + 0x4);
-    *(f32*)(node + 0x0) = *(f32*)(arg0 + 0x264);
-    *(f32*)(node + 0x4) = *(f32*)(arg0 + 0x268);
-    *(f32*)(node + 0x8) = *(f32*)(arg0 + 0x26c);
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(f32*)(arg0 + 0x27c) = 0.0f;
-    node = *(u8**)(arg0 + 0x4);
-    *(f32*)(arg0 + 0x280) = 0.0f;
-    *(f32*)(arg0 + 0x284) = 0.0f;
-    *(f32*)(arg0 + 0x288) = 1.0f;
-    *(f32*)(arg0 + 0x2c4) = 0.0f;
-    *(f32*)(arg0 + 0x2cc) = 0.0f;
-    *(f32*)(arg0 + 0x2d0) = 0.0f;
-    *(s32*)(arg0 + 0x2b0) = 0;
-    *(s32*)(arg0 + 0x2b8) = -1;
-    *(s32*)(arg0 + 0x2c0) = -1;
-    *(s32*)(arg0 + 0x2f8) = -1;
-    *(s32*)(arg0 + 0x2fc) = -1;
-    *(s32*)(arg0 + 0x300) = -1;
-    *(s32*)(arg0 + 0x2b4) = 0;
-    *(f32*)(node + 0xc) = 0.0f;
-    *(f32*)(node + 0x10) = *(f32*)(arg0 + 0x280);
-    *(f32*)(node + 0x14) = *(f32*)(arg0 + 0x284);
-    *(f32*)(node + 0x18) = *(f32*)(arg0 + 0x288);
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
 }
 
 // 0x800C8118

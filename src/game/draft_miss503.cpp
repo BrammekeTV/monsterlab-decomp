@@ -21,7 +21,7 @@ void    fn_80162A70(u8* p);
 void    SessionBegin(void* session);
 
 BOOL    PropIncrementState(void* prop);
-s32     RaySceneTest(void* ray);
+
 u8*     fn_8006FBDC(void);
 u8*     fn_800C253C(u8** obj, s32 kind);
 
@@ -39,10 +39,6 @@ extern s32 lbl_805F95F8;
 extern f32 lbl_805FFAB8;
 extern f32 lbl_80600480;
 
-extern f32 lbl_80346268[];
-
-extern f32 lbl_805FE108;
-extern f32 lbl_805FE118;
 extern f32 lbl_805FDE40;
 extern s32 lbl_805FB368;
 extern s32 lbl_805FB36C;
@@ -136,25 +132,6 @@ void fn_8009F66C(u8* arg0) {
         return;
     }
     fn_800C253C((u8**)arg0, 2);
-}
-
-// 0x800B58B8
-// Same as Brazier_GetMeter but for the record at +0x67C with the second ratio table.
-f32 ArmWrestle_GetMeter(u8* arg0) {
-    s32 idx = RaySceneTest(arg0);
-    if (idx < 0) {
-        idx = 0;
-    } else if (idx > 3) {
-        idx = 3;
-    }
-    f32 v = lbl_805FE118 * (*(f32*)(arg0 + 0x67C) / lbl_80346268[idx]);
-    if (v < lbl_805FE108) {
-        return lbl_805FE108;
-    }
-    if (v > lbl_805FE118) {
-        return lbl_805FE118;
-    }
-    return v;
 }
 
 // 0x800D7F24

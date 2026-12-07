@@ -3,8 +3,6 @@
 #include "game/part.h"
 #include "engine/math.h"
 
-typedef u8* (*GetRootFn)(u8* obj);          // vtable slot 0xC: the object's flag block (or NULL)
-
 struct StringTable;
 extern u8* gBattle;                       // 0x805FBBB8
 extern "C++" StringTable* gStringTable;   // 0x805FB910
@@ -21,9 +19,9 @@ void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
 u8* fn_801B3938(s32 a);                                       // 0x801B3938
 void fn_801B4308(u8* p, const char* text);                    // 0x801B4308
-s32 fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);          // 0x801B5510
+
 void* fn_801D40E0(s32 n);                                     // 0x801D40E0
-u32 fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
+
 u8* fn_801FA7CC(u8* p, s32 a4);                               // 0x801FA7CC
 s32 fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
 void fn_8033B09C(void);                                       // 0x8033B09C
@@ -42,18 +40,6 @@ extern u8* lbl_805FB080[];         // 0x805FB080 (pointer table)
 extern f32 lbl_805FE208;           // 0x805FE208 (0.0f)
 extern f32 lbl_805FE20C;           // 0x805FE20C (1.0f)
 extern f32 lbl_805FE228;           // 0x805FE228 (2/pi)
-}
-
-// Sets or clears flag bits in the object's root block (vtable slot 0xC, +8) and in its child (+4, +0x20).
-static void ObjSetFlags(u8* o, u32 rootBits, u32 childBits, bool set) {
-    if ((*(GetRootFn*)(*(u8**)o + 0xC))(o) != NULL) {
-        u8* r = (*(GetRootFn*)(*(u8**)o + 0xC))(o);
-        if (set) *(u32*)(r + 0x8) |= rootBits;
-        else *(u32*)(r + 0x8) &= ~rootBits;
-    }
-    u8* c = *(u8**)(o + 0x4);
-    if (set) *(u32*)(c + 0x20) |= childBits;
-    else *(u32*)(c + 0x20) &= ~childBits;
 }
 
 // String-table lookup by text id: -1 gives the not-found text, the high bit selects the second table.
@@ -247,41 +233,6 @@ void fn_800A5828(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     if (*(s32*)(src + 0x4) != 0) fn_800A5828(arg0, parent, src, 0);
     if (*(s32*)(src + 0x0) != 0) fn_800A5828(arg0, parent, src, 1);
     if (guard != NULL) operator_delete(guard);
-}
-
-// 0x800B8E8C
-// Attaches an object to slot arg1 (+0x264 table): looks up the bone-like entry (hash 0x2974C997,
-// entries of 0xC8 bytes at +0x98), transforms the zero vector by its matrix (+8..+0x34), hides the
-// object and hands the position to fn_801B5510.
-void ArmWrestleLightBase_AttachLight(u8* arg0, s32 arg1, u8* arg2) {
-    u8* entry = *(u8**)(arg0 + 0x98) + fn_801EC880(arg0 + 0x94, 0x2974C997u) * 0xC8;
-    f32 z = lbl_805FE208;
-    s32 key = *(s32*)(entry + 0x4);
-    *(u8**)(arg0 + arg1 * 4 + 0x264) = arg2;
-    f32 px = *(f32*)(entry + 0x2C) + (*(f32*)(entry + 0x20) * z + (*(f32*)(entry + 0x8) * z + *(f32*)(entry + 0x14) * z));
-    f32 py = *(f32*)(entry + 0x30) + (*(f32*)(entry + 0x24) * z + (*(f32*)(entry + 0xC) * z + *(f32*)(entry + 0x18) * z));
-    f32 pz = *(f32*)(entry + 0x34) + (*(f32*)(entry + 0x28) * z + (*(f32*)(entry + 0x10) * z + *(f32*)(entry + 0x1C) * z));
-    ObjSetFlags(arg2, 2, 2, false);
-    f32 pos[3];
-    pos[0] = px;
-    pos[1] = py;
-    pos[2] = pz;
-    fn_801B5510(arg0, arg2, key, pos, 1);
-}
-
-// 0x800B9548
-// Switches the active slot (+0x278): hides the old slot's object (table at +0x264) and shows the new one.
-void ArmWrestleLightBase_SetActiveLight(u8* arg0, s32 arg1) {
-    s32 old = *(s32*)(arg0 + 0x278);
-    if (old != -1) {
-        u8* o = *(u8**)(arg0 + old * 4 + 0x264);
-        ObjSetFlags(o, 2, 2, false);
-    }
-    *(s32*)(arg0 + 0x278) = arg1;
-    if (arg1 != -1) {
-        u8* o = *(u8**)(arg0 + arg1 * 4 + 0x264);
-        ObjSetFlags(o, 2, 2, true);
-    }
 }
 
 // 0x800B9654

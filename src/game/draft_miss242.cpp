@@ -14,14 +14,7 @@ void  ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
 s32   WorldGetEntityZone(void* world, void* entity);              // 0x80132458
 s32   fn_800130E8(u8* obj, s32 zone, s32 flag);                   // 0x800130E8
-void  ArmWrestleArm_Init(u8* e);                                         // 0x800B61C0
-void  ArmWrestleHand_Init(u8* e, u32 a, u32 b);                             // 0x800B7B08
-s32   ArmWrestleHand_LockOnto(u8* e, u8* src, u32 hash);                      // 0x800B7C74
-void  fn_800B7F8C(u8* e, u32 a, u32 b, u32 c);                    // 0x800B7F8C
-s32   fn_800B8624(u8* a, u8* b);                                  // 0x800B8624
-s32   fn_800B8708(u8* a, u8* b, u32 hash);                        // 0x800B8708
-void  fn_800B8A3C(u8* e, s32 idx);                                // 0x800B8A3C
-void  ArmWrestleLightBase_Init(u8* e);                                         // 0x800B8D5C
+
 BOOL  fn_800E6BD4(void);                                          // 0x800E6BD4
 void  WorldReset(u8* w, s32 arg);                                // 0x80128500
 void  WorldPickFocusEntity(u8* w);                                         // 0x80130A38
@@ -38,7 +31,7 @@ s32   fn_801C0830(u8* zone, u8* box, u8* pos);                    // 0x801C0830
 s32   fn_801DA780(u8* a3);                                        // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                 // 0x801DA788
 BOOL  fn_801E6BD0(u8* obj, u32* handle);                          // 0x801E6BD0
-u32   fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
+
 BOOL  fn_801F5220(void);                                          // 0x801F5220
 
 extern u8  lbl_80348F38[];   // 0x80348F38 (shader/overlay dispatch table)
@@ -63,21 +56,6 @@ typedef void (*FnV2)(void* self, s32 a);
 typedef u8*  (*FnP1)(void* self);
 typedef s32  (*FnI3)(void* self, s32 a, s32 b);
 typedef void (*OverlayFn)(void* h, s32 mode, u32 bits);
-
-// Hashes of the part names that SessionBegin / ArmWrestle_SetupRig sort the arm and light objects by.
-static const u32 kHashWrestlingArmA     = 0xB90A07A0u;  // "wrestling_armA"
-static const u32 kHashWrestlingArmHandA = 0x8E7FD4E3u;  // "wrestling_arm_handA"
-static const u32 kHashGooArmA           = 0xB8E87466u;  // "goo_armA"
-static const u32 kHashLightBaseA        = 0x5C07B860u;  // "light_baseA"
-static const u32 kHashLight02A          = 0x1CE74895u;  // "light_02A"
-static const u32 kHashLight01A          = 0x37CA1B56u;  // "light_01A"
-static const u32 kHashLight03A          = 0x05FC79D4u;  // "light_03A"
-static const u32 kHashArmBolt01A        = 0x93226470u;  // "wrestling_arm_bolt01A"
-static const u32 kHashArmBolt02A        = 0xB80F37B3u;  // "wrestling_arm_bolt02A"
-static const u32 kHashArmBolt03A        = 0xA11406F2u;  // "wrestling_arm_bolt03A"
-static const u32 kHashArmGooPotA        = 0x8CFF596Cu;  // "arm_goo_potA"
-static const u32 kHashConnecter         = 0xAAA1B30Bu;  // "connecter"
-static const u32 kHashBAse              = 0xF62113D5u;  // "BAse"
 
 static inline s32 GS(s32 off) { return *(s32*)(GetGlobalSettings() + off); }
 
@@ -381,144 +359,6 @@ void fn_80128C20(u8* arg0) {
     FreeBlock(arg0 + 0xB0);
     *(void**)(arg0 + 0xE0) = NULL;
     *(u8*)(arg0 + 4) = 0;
-}
-
-// 0x800B28E0
-// Sorts a freshly loaded zone-1 model's objects by part-name hash into the arm / light /
-// bolt slots of the wrestling-arm rig (flagging each as claimed), then wires the rig up.
-void ArmWrestle_SetupRig(u8* a) {
-    u8* arm = a;
-    u8* hand = a + 8;
-    u8* lightBase = a;
-    s32 nArm = 0, nBase = 0, nHandLeft = 2, nL2 = 0, nL1 = 0, nL3 = 0;
-    u8* z1 = ZoneInfo(1);
-    s32 total = *(s32*)(z1 + 0x94) + *(s32*)(z1 + 0x98);
-
-    for (s32 i = 0; i < total; i++) {
-        u8* rec;
-        u8* obj = ZoneObj(ZoneInfo(1), i, &rec);
-        if (!(*(u32*)(rec + 0x1C) & 0x40) || obj == NULL) continue;
-        u8* mdl = *(u8**)(obj + 0x9C);
-        u32 hash = mdl ? *(u32*)(mdl + 8) : 0;
-        switch (hash) {
-        case kHashWrestlingArmA:
-            if (nArm >= 2) break;
-            *(u8**)(arm + 0x98) = obj;
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-            *(u32*)(obj + 0xF4) = 0x016A38A5;
-            fn_800B7F8C(obj, kHashConnecter, 0xC0D24151u, 0xE6A2C82Au);
-            arm += 4;
-            nArm++;
-            break;
-        case kHashWrestlingArmHandA:
-            if (nHandLeft <= 0) break;
-            *(u8**)(hand + 0x9C) = obj;
-            nHandLeft--;
-            hand -= 4;
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-            *(u32*)(obj + 0xF4) = 0x016A38A5;
-            ArmWrestleHand_Init(obj, kHashBAse, 0x07F0CBA7u);
-            break;
-        case kHashGooArmA:
-            *(u8**)(a + 0x94) = obj;
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-            *(u32*)(obj + 0xF4) = 0x016A38A5;
-            ArmWrestleArm_Init(obj);
-            break;
-        case kHashLightBaseA:
-            if (nBase < 5) {
-                *(u8**)(lightBase + 0xA8) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-                *(u32*)(obj + 0xF4) = 0x016A38A5;
-                ArmWrestleLightBase_Init(obj);
-                lightBase += 0x14;
-                nBase++;
-            } else {
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                ScopedLock lock;
-                ScopedLockCtor(&lock);
-                (*(FnV2*)(*(u8**)obj + 0x18))(obj, 1);
-                ScopedLockDtor(&lock, -1);
-            }
-            break;
-        case kHashLight02A:
-            if (nL2 < 5) {
-                s32 off = nL2 * 0xC;
-                nL2++;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                *(u8**)(a + off + 0x114) = obj;
-            }
-            break;
-        case kHashLight01A:
-            if (nL1 < 5) {
-                s32 off = nL1 * 0xC;
-                nL1++;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                *(u8**)(a + off + 0x10C) = obj;
-            }
-            break;
-        case kHashLight03A:
-            if (nL3 < 5) {
-                s32 off = nL3 * 0xC;
-                nL3++;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                *(u8**)(a + off + 0x110) = obj;
-            }
-            break;
-        case kHashArmBolt01A:
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-            *(u32*)(obj + 0xF4) = 0x016A38A5;
-            if (*(u8**)(a + 0x148) == NULL) *(u8**)(a + 0x148) = obj;
-            else if (*(u8**)(a + 0x154) == NULL) *(u8**)(a + 0x154) = obj;
-            break;
-        case kHashArmBolt02A:
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-            *(u32*)(obj + 0xF4) = 0x016A38A5;
-            if (*(u8**)(a + 0x14C) == NULL) *(u8**)(a + 0x14C) = obj;
-            else if (*(u8**)(a + 0x158) == NULL) *(u8**)(a + 0x158) = obj;
-            break;
-        case kHashArmBolt03A:
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-            *(u32*)(obj + 0xF4) = 0x016A38A5;
-            if (*(u8**)(a + 0x150) == NULL) *(u8**)(a + 0x150) = obj;
-            else if (*(u8**)(a + 0x15C) == NULL) *(u8**)(a + 0x15C) = obj;
-            break;
-        case kHashArmGooPotA:
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            *(u32*)(obj + 0xF0) = mdl ? *(u32*)(mdl + 8) : 0;
-            *(u32*)(obj + 0xF4) = 0x016A38A5;
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            break;
-        default:
-            *(u32*)(obj + 0x15C) |= 0x400000;
-            break;
-        }
-    }
-
-    *(u32*)(a + 0x1D8) = fn_801EC880(*(u8**)(a + 0x94) + 0x94, 0xE3D96AECu);
-    *(u32*)(a + 0x1DC) = fn_801EC880(*(u8**)(a + 0x94) + 0x94, 0x58115C13u);
-    *(u32*)(a + 0x1E0) = fn_801EC880(*(u8**)(a + 0x98) + 0x94, 0xC0D24151u);
-    *(u32*)(a + 0x1E4) = fn_801EC880(*(u8**)(a + 0x9C) + 0x94, 0xC0D24151u);
-    *(u32*)(a + 0x1E8) = fn_801EC880(*(u8**)(a + 0x98) + 0x94, 0xE6A2C82Au);
-    *(u32*)(a + 0x1EC) = fn_801EC880(*(u8**)(a + 0x9C) + 0x94, 0xE6A2C82Au);
-    for (s32 k = 0; k < 2; k++) fn_800B8A3C(*(u8**)(a + 0x98 + k * 4), k);
-    ArmWrestleHand_LockOnto(*(u8**)(a + 0xA0), *(u8**)(a + 0x94), 0xE3D96AECu);
-    ArmWrestleHand_LockOnto(*(u8**)(a + 0xA4), *(u8**)(a + 0x94), 0x58115C13u);
-    fn_800B8624(*(u8**)(a + 0x98), *(u8**)(a + 0xA0));
-    fn_800B8624(*(u8**)(a + 0x9C), *(u8**)(a + 0xA4));
-    fn_800B8708(*(u8**)(a + 0x98), *(u8**)(a + 0x148), 0x1C928056u);
-    fn_800B8708(*(u8**)(a + 0x98), *(u8**)(a + 0x14C), 0x8570E657u);
-    fn_800B8708(*(u8**)(a + 0x98), *(u8**)(a + 0x150), 0x44FE3997u);
-    fn_800B8708(*(u8**)(a + 0x9C), *(u8**)(a + 0x154), 0x1C928056u);
-    fn_800B8708(*(u8**)(a + 0x9C), *(u8**)(a + 0x158), 0x8570E657u);
-    fn_800B8708(*(u8**)(a + 0x9C), *(u8**)(a + 0x15C), 0x44FE3997u);
 }
 
 }  // extern "C"

@@ -3,14 +3,6 @@
 
 extern "C" {
 
-void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
-
-void  GrowJuice_Clear(u8* p);                                       // 0x800A8810
-void  MysticBrew_Clear(u8* p);                                       // 0x800BA2E8
-
-u8*   fn_801F94EC(u8* p, s32 del);                              // 0x801F94EC
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
-u8*   fn_800BFA58(u8* p, s32 del);                             // 0x800BFA58
 u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
 
 void  fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
@@ -22,8 +14,6 @@ u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 
 void* memcpy(void* d, const void* s, unsigned long n);
 void  operator_delete(void* p);                                 // 0x801D426C
 
-extern u8  lbl_8035D8B8[];   // 0x8035D8B8 (vtable)
-extern u8  lbl_8035E870[];   // 0x8035E870 (vtable)
 extern u8  lbl_8035A3C8[];   // 0x8035A3C8 (vtable)
 
 extern u8  lbl_803584D4[];   // 0x803584D4 (vtable)
@@ -34,38 +24,6 @@ extern f32 lbl_805FFD98;     // 0x805FFD98
 }
 
 extern "C" {
-
-// 0x800A7D04
-// Deleting destructor: sets vtable, tears down sub-objects at +0x21C and +0x160, then frees if del > 0.
-u8* GrowJuice_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035D8B8;
-        GrowJuice_Clear(arg0);
-        fn_801F94EC(arg0 + 0x21C, -1);
-        fn_801F6238(arg0 + 0x160, -1);
-        ExperimentBase_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x800B9D10
-// Deleting destructor: sets vtable, tears down sub-objects at +0x3BC and +0x240, then frees if del > 0.
-u8* MysticBrew_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035E870;
-        MysticBrew_Clear(arg0);
-        fn_801F6238(arg0 + 0x3BC, -1);
-        fn_800BFA58(arg0 + 0x240, -1);
-        ExperimentBase_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
 
 // 0x8006D34C
 // Deleting destructor: sets vtable, calls the virtual slot at +0x40 of the vtable (this = arg0),

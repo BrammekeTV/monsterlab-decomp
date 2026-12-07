@@ -11,7 +11,7 @@ s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
 void* EventPost(s32 id, void* sender);                          // 0x801F3918
 
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
-s32   RaySceneTest(void* ray);                                  // 0x80070458
+
 void  fn_8003DA7C(void);                                        // 0x8003DA7C
 void  fn_800CD020(u8* obj);                                     // 0x800CD020
 u32   fn_800D3D50(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
@@ -30,7 +30,7 @@ u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                              /
 u8*   fn_801B1724(u8* p, u32 key);                              // 0x801B1724
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
-void  fn_801B6F34(u8* p);                                       // 0x801B6F34
+
 void  fn_801DA81C(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
@@ -57,22 +57,6 @@ extern s32   lbl_805FB38C;        // 0x805FB38C
 extern s32   lbl_805FBB48;        // 0x805FBB48
 extern u8*   lbl_805FBBE0;        // 0x805FBBE0 (save block pointer)
 
-// Per-ray-result tables of f32 (indexed by the RaySceneTest result).
-extern f32 lbl_80346D70[];        // 0x80346D70
-extern f32 lbl_80346D80[];        // 0x80346D80
-extern f32 lbl_80346D90[];        // 0x80346D90
-extern f32 lbl_80346DA0[];        // 0x80346DA0
-extern f32 lbl_80346DB0[];        // 0x80346DB0
-extern f32 lbl_80346DC0[];        // 0x80346DC0
-extern f32 lbl_80346DD0[];        // 0x80346DD0
-extern f32 lbl_80346DE0[];        // 0x80346DE0
-extern f32 lbl_80346DF0[];        // 0x80346DF0
-extern f32 lbl_80346E00[];        // 0x80346E00
-extern f32 lbl_80346E10[];        // 0x80346E10
-extern f32 lbl_80346E20[];        // 0x80346E20
-extern f32 lbl_80346E40[];        // 0x80346E40
-extern f32 lbl_80346E50[];        // 0x80346E50
-extern f32 lbl_80346E60[];        // 0x80346E60
 }
 
 extern "C++" u32 fn_80141C38(void);    // 0x80141C38 (C++ linkage, small_8014.cpp)
@@ -100,43 +84,6 @@ static inline void PushSlot(u8* ent, u32 base, u32 cntOff, u8* v) {
 }
 
 extern "C" {
-
-// 0x800BCA44
-// Parks the object far below the world, ray-tests the scene and loads five per-hit-type floats
-// (+0x26C..+0x27C) from the table set selected by mode (1..3).
-s32 MysticBrewGhost_Init(u8* obj, s32 mode) {
-    *(s32*)(obj + 0x264) = mode;
-    u8* pos = *(u8**)(obj + 4);
-    *(u8*)(obj + 0x298) = 0;
-    *(f32*)(pos + 0x0) = 0.0f;
-    *(f32*)(pos + 0x4) = -100.0f;
-    *(f32*)(pos + 0x8) = 0.0f;
-    MarkMoved(obj);
-    *(f32*)(obj + 0x268) = 0.0f;
-    s32 hit = RaySceneTest(obj);
-    s32 m = *(s32*)(obj + 0x264);
-    if (m == 1) {
-        *(f32*)(obj + 0x26C) = lbl_80346D70[hit];
-        *(f32*)(obj + 0x270) = lbl_80346DA0[hit];
-        *(f32*)(obj + 0x274) = lbl_80346DD0[hit];
-        *(f32*)(obj + 0x278) = lbl_80346E00[hit];
-        *(f32*)(obj + 0x27C) = lbl_80346E40[hit];
-    } else if (m == 2) {
-        *(f32*)(obj + 0x26C) = lbl_80346D90[hit];
-        *(f32*)(obj + 0x270) = lbl_80346DC0[hit];
-        *(f32*)(obj + 0x274) = lbl_80346DF0[hit];
-        *(f32*)(obj + 0x278) = lbl_80346E20[hit];
-        *(f32*)(obj + 0x27C) = lbl_80346E60[hit];
-    } else if (m == 3) {
-        *(f32*)(obj + 0x26C) = lbl_80346D80[hit];
-        *(f32*)(obj + 0x270) = lbl_80346DB0[hit];
-        *(f32*)(obj + 0x274) = lbl_80346DE0[hit];
-        *(f32*)(obj + 0x278) = lbl_80346E10[hit];
-        *(f32*)(obj + 0x27C) = lbl_80346E50[hit];
-    }
-    fn_801B6F34(obj);
-    return 1;
-}
 
 // 0x800BFBB0
 // Registers obj in slot idx of the list (obj pointers at +4+idx*4): places its body 100 units

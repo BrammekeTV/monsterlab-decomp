@@ -16,42 +16,6 @@ extern u8* gBattleScene;                           // 0x805FB014 (battle camera 
 
 extern "C" {
 
-// 0x800BC9E4
-// Deleting destructor: base dtor on the object, then free if del > 0.
-u8* MysticBrewGhost_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        GameEntity_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x800BD8E8
-// Deleting destructor: base dtor on the object, then free if del > 0.
-u8* MysticBrewPowerUp_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        GameEntity_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
-// 0x800BE344
-// Deleting destructor: base dtor on the object, then free if del > 0.
-u8* MysticBrewProjectile_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        GameEntity_Delete(p, 0);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
-
 // 0x800BF69C
 // Deleting destructor: base dtor on the object, then free if del > 0.
 u8* fn_800BF69C(u8* p, s32 del) {

@@ -3,12 +3,12 @@
 #include "game/script_callbacks.h"
 
 struct StringTable;
-extern void* gEventMgr;             // C++ linkage
+
 extern void* gScreenSets;           // C++ linkage
 extern StringTable* gStringTable;   // C++ linkage
 
 extern "C" {
-void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
+
 int     SysSprintf(char* buf, const char* fmt, ...);
 
 void*   ScreenSetsCurrent(void* sets);
@@ -50,22 +50,6 @@ void GameFlowSetControlFlowActive(void) {
 // 0x8000CE0C
 void GameFlowQuitGame(void) {
     fn_8000B7A8(lbl_803C4298, 0x43, 0);
-}
-
-// 0x800A7D88
-// Sends event `hash` to obj once, guarded by bit 0 of obj->sub+0x20 (bit set while the event runs).
-void GrowJuice_SendEventOnce(void* obj, u32 hash) {
-    u8* o = (u8*)obj;
-    u8* sub = *(u8**)(o + 0x4);
-    s32 flags = *(s32*)(sub + 0x20);
-    if (!(flags & 1)) {
-        *(s32*)(sub + 0x20) = flags | 1;
-        EventSend(gEventMgr, o, NULL, hash, 0, 0, 1, 0);
-        sub = *(u8**)(o + 0x4);
-        *(s32*)(sub + 0x20) = *(s32*)(sub + 0x20) & ~1;
-        return;
-    }
-    EventSend(gEventMgr, o, NULL, hash, 0, 0, 1, 0);
 }
 
 // 0x801731C8

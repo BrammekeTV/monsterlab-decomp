@@ -12,10 +12,7 @@ void fn_80121494(u8* p, u8* v, f32 f);                    // 0x80121494 (3 args 
 
 void Challenge_PlayChatter2(void);                                   // 0x80023160
 
-u8* GameEntity_Delete(u8* p, s32 del);                          // 0x80062CE0
-
 f32 fn_800C3E84(u8* a);                                    // 0x800C3E84
-BOOL fn_801B50B0(void* unused, u8* obj);                  // 0x801B50B0
 
 void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
 
@@ -23,12 +20,10 @@ u8*  fn_8019552C(u8* list, s32 index);                     // 0x8019552C
 s32 fn_8022E438(u8* a);                                   // 0x8022E438
 
 void* memset(void* p, int c, unsigned long n);
-void operator_delete(void* p);
 
 extern u8 lbl_803C4258[];
 extern u8 lbl_803C2A00[];
 
-extern u8 lbl_8035E568[];
 extern u8 lbl_803C53E8[];
 extern u8 lbl_805F874C[];
 extern u8 lbl_805FBBE0[];
@@ -45,28 +40,6 @@ extern f32 lbl_805FE820;
 extern "C++" void* fn_8000C41C(void* self, s32 flags);  // 0x8000C41C (C++ linkage in game_spawn.cpp)
 
 extern "C" {
-
-// 0x800B7A64
-u8* ArmWrestleHand_Delete(u8* arg0, s32 arg1) {
-    u8* h;
-    u8* o;
-
-    if (arg0 != NULL) {
-        h = *(u8**)(arg0 + 0x268);
-        *(u8**)(arg0 + 0x0) = lbl_8035E568;
-        if (h != NULL) {
-            fn_801B50B0(h, arg0);
-            o = *(u8**)(arg0 + 0x4);
-            *(s32*)(o + 0x20) |= 1;
-            *(void**)(arg0 + 0x268) = NULL;
-        }
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
 
 // 0x801A51FC
 s32 fn_801A51FC(u8* arg0) {

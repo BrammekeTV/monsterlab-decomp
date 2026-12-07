@@ -6,17 +6,13 @@
 #include "engine/math.h"
 
 struct StringTable;
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
-typedef void (*VObjFn)(void* obj, s32 a);   // vtable +0x18 of a world object
 
 extern "C" {
 #include "game/script_callbacks.h"
 
 void* ChoiceDestroy(void* c, s32 del);                          // 0x8020F394
 s32   RoundGetAttacker(void* round);                            // 0x80214F48
-void  ScopedLockCtor(ScopedLock* l);                            // 0x801F5384
-void  ScopedLockDtor(ScopedLock* l, s32 flags);                 // 0x801F53B0
+
 void* ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
@@ -29,29 +25,15 @@ s32   fn_80214F50(u8* p);                                       // 0x80214F50
 s32   fn_80215274(u8* round, s32 side, s32 i);                  // 0x80215274
 s32   fn_8021529C(u8* round, s32 side, s32 i);                  // 0x8021529C
 
-void  GrowJuiceProjectile_Hide(u8* obj);                                     // 0x800AB028
-void  GrowJuiceSeed_Init(u8* a, u8* b);                                // 0x800ABFA8
-void  GrowJuiceLauncher_Init(u8* obj, u32 h0, u32 h1, u32 h2, s32 idx);    // 0x800ACDE0
-s32   fn_800AD130(u8* a, u8* b);                                // 0x800AD130
-void  GrowJuiceTentacle_Init(u8* a, u8* b);                                // 0x800AD9C4
-void  GrowJuiceWeapon_Place(u8* obj, f32* pos);                           // 0x800AF6A0
-s32   GrowJuiceWeapon_AddRound(u8* a, u8* b);                                // 0x800AFA54
-void  GrowJuiceWeaponBase_Place(u8* obj, f32* pos);                           // 0x800B07F0
-s32   GrowJuiceWeaponBase_AddRound(u8* p, u8* value);                            // 0x800B0CB4
-void  fn_800B154C(u8* p, u8* value);                            // 0x800B154C
-void  fn_800B1F80(u8* p, u8* value);                            // 0x800B1F80
-
 extern u32 lbl_805F8628[];      // 0x805F8628 (HUD element hashes, one per side)
 
 }
 
-extern u8 gWorldState[];                   // 0x803E6D00 (first word: pointer to the world block)
 extern u8* gBattle;                        // 0x805FBBB8
 
 extern "C++" void* gScreenSets;            // 0x805FB654
 extern "C++" StringTable* gStringTable;    // 0x805FB910
 extern "C++" void* gStringTable2;          // 0x805FB90C
-extern "C++" s32 gZoneResourceSize;        // 0x805FB94C
 
 // Localized string for a text hash (as inlined in the HUD callbacks): "Not found" when the hash is
 // unknown, otherwise the entry of the matching string table (empty string when out of range).
@@ -72,166 +54,6 @@ static const char* TextFromHash(u32 hash) {
 }
 
 extern "C" {
-
-// 0x800A81A8
-// Sorts the world object's loaded props into the controller's slots by the hash at +0x9C->+8
-// (each one is flagged 0x400000 and sent through its setup call), then wires the groups together.
-void GrowJuice_SetupZone(u8* p) {
-    u8* sub = p;      // +0xB8.. group
-    u8* grp2 = p;     // +0xE0.. group
-    u8* grp3 = p;     // +0x118.. group
-    u8* grp4 = p;     // +0x134.. group
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    s32 total = *(s32*)(zone + 0x94) + *(s32*)(zone + 0x98);
-    s32 recOff = 0;
-    s32 ptrOff = 0;
-    for (s32 i = 0; i < total; i++) {
-        zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-        s32 n0 = *(s32*)(zone + 0x94);
-        u8* obj;
-        u8* rec;
-        if (i < n0) {
-            obj = *(u8**)(*(u8**)(zone + 0x120) + ptrOff);
-            rec = *(u8**)(zone + 0x8C) + recOff;
-        } else {
-            s32 j = i - n0;
-            obj = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
-            rec = *(u8**)(zone + 0x90) + (j << 6);
-        }
-        if ((*(s32*)(rec + 0x1C) & 0x40) && obj != NULL) {
-            u8* info = *(u8**)(obj + 0x9C);
-            s32 key = info != NULL ? *(s32*)(info + 0x8) : 0;
-            switch (key) {
-            case 0x7EABE956:
-                *(u8**)(p + 0x90) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                break;
-            case 0x0BE4259C:
-                *(u8**)(p + 0x94) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                break;
-            case 0x0C46F507:
-                *(u8**)(p + 0x98) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                GrowJuiceLauncher_Init(*(u8**)(p + 0x98), 0x6EA76A13u, 0x18DB6703u, 0x429F3B83u, 1);
-                break;
-            case 0x276BA6C4:
-                *(u8**)(p + 0x9C) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                GrowJuiceLauncher_Init(*(u8**)(p + 0x9C), 0xE83318BDu, 0x29337D9Eu, 0xDB966A39u, 2);
-                break;
-            case 0x3E709785:
-                *(u8**)(p + 0xA0) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                GrowJuiceLauncher_Init(*(u8**)(p + 0xA0), 0x236FCB18u, 0x8F44762Au, 0xAC915AAFu, 3);
-                break;
-            case 0x71310142:
-                *(u8**)(p + 0xA4) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                GrowJuiceLauncher_Init(*(u8**)(p + 0xA4), 0x3E6AFBA0u, 0x4AE348A4u, 0x32F5CF0Cu, 4);
-                break;
-            case 0x682A3003:
-                *(u8**)(p + 0xA8) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                GrowJuiceLauncher_Init(*(u8**)(p + 0xA8), 0xF5362805u, 0xEC944310u, 0x45F2FF9Au, 5);
-                break;
-            case 0x430763C0:
-                *(u8**)(p + 0xAC) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                GrowJuiceLauncher_Init(*(u8**)(p + 0xAC), 0x73A25AABu, 0xDD7C598Du, 0xDCFBAE20u, 6);
-                break;
-            case 0x6D3BDFAA: {
-                f32 v[3];
-                *(u8**)(p + 0xB0) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                v[0] = *(f32*)(p + 0x6D0);
-                v[1] = *(f32*)(p + 0x6D4);
-                v[2] = *(f32*)(p + 0x6D8);
-                GrowJuiceWeapon_Place(*(u8**)(p + 0xB0), v);
-                break;
-            }
-            case (s32)0xBAC5C3F2: {
-                f32 v[3];
-                *(u8**)(p + 0xB4) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                v[0] = *(f32*)(p + 0x6D0);
-                v[1] = *(f32*)(p + 0x6D4);
-                v[2] = *(f32*)(p + 0x6D8);
-                GrowJuiceWeaponBase_Place(*(u8**)(p + 0xB4), v);
-                break;
-            }
-            case (s32)0x861FD133:
-                *(u8**)(sub + 0xB8) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                GrowJuiceProjectile_Hide(*(u8**)(sub + 0xB8));
-                sub += 4;
-                break;
-            case (s32)0xBA7D0996:
-                *(u8**)(grp2 + 0xE0) = obj;
-                grp2 += 4;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                break;
-            case (s32)0xDCF3BBEC:
-                *(u8**)(grp3 + 0x118) = obj;
-                grp3 += 4;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                break;
-            case (s32)0xF69C0A19:
-                *(u8**)(grp4 + 0x134) = obj;
-                grp4 += 4;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                break;
-            default: {
-                ScopedLock lock;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                ScopedLockCtor(&lock);
-                (*(VObjFn*)(*(u8**)obj + 0x18))(obj, 1);
-                ScopedLockDtor(&lock, -1);
-                break;
-            }
-            }
-        }
-        recOff += 0x40;
-        ptrOff += 4;
-    }
-    fn_800B154C(*(u8**)(p + 0x94), *(u8**)(p + 0x90));
-    fn_800B1F80(*(u8**)(p + 0x90), *(u8**)(p + 0x94));
-    for (s32 k = 0; k < 6; k++) {
-        fn_800AD130(*(u8**)(p + 0x98 + k * 4), *(u8**)(p + 0x94));
-    }
-    for (s32 k = 0; k < 5; k++) {
-        GrowJuiceWeaponBase_AddRound(*(u8**)(p + 0xB4), *(u8**)(p + 0xB8 + k * 4));
-    }
-    for (s32 k = 5; k < 10; k++) {
-        GrowJuiceWeapon_AddRound(*(u8**)(p + 0xB0), *(u8**)(p + 0x14 + 0xB8 + (k - 5) * 4));
-    }
-    u8* tmp[7];
-    for (s32 k = 0; k < 7; k++) {
-        GrowJuiceTentacle_Init(*(u8**)(p + 0x118 + k * 4), *(u8**)(p + 0x134 + k * 4));
-        tmp[k] = *(u8**)(p + 0x118 + k * 4);
-    }
-    for (s32 k = 0; k < 7; k++) {
-        u8* o = tmp[k];
-        switch (*(s32*)(o + 0x2C)) {
-        case (s32)0xC151C7F3: *(u8**)(p + 0x118) = o; break;
-        case 0x58589649:      *(u8**)(p + 0x11C) = o; break;
-        case (s32)0xB88D7F57: *(u8**)(p + 0x120) = o; break;
-        case 0x283262C6:      *(u8**)(p + 0x124) = o; break;
-        case 0x5F355250:      *(u8**)(p + 0x128) = o; break;
-        case (s32)0xC63C03EA: *(u8**)(p + 0x12C) = o; break;
-        case (s32)0xB13B337C: *(u8**)(p + 0x130) = o; break;
-        }
-    }
-    u8* q = p;
-    for (s32 k = 0; k < 14; k++) {
-        if (k < 7) {
-            GrowJuiceSeed_Init(*(u8**)(q + 0xE0), *(u8**)(q + 0x118));
-        } else {
-            GrowJuiceSeed_Init(*(u8**)(q + 0xE0), NULL);
-        }
-        q += 4;
-    }
-}
 
 }  // extern "C"
 
