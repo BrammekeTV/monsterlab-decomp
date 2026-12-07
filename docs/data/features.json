@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "15:48",
+   "text": "72 more routines have proper names: the game session, the render queue, effect handles, the stitching game's path ring and the music and sound slots."
+  },
+  {
+   "date": "2026-12-07",
    "time": "15:40",
    "text": "109 more routines have proper names: motion recognisers, the background file queue, sound voices, movie playback, saving and animation poses."
   },
