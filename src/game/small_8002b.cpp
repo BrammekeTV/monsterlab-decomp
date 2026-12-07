@@ -38,7 +38,7 @@ void  SkullPuzzle_Setup(u8* p);                                   // 0x80026C88
 void  SkullPuzzle_LayoutPieces(u8* p);                                   // 0x80027434
 u8*   fn_801B3308(void);                                    // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                            // 0x801B3310
-void* fn_801D40E0(s32 n);                                   // 0x801D40E0
+void* MemAllocCounted(s32 n);                                   // 0x801D40E0
 void* fn_80209814(void* v);                                 // 0x80209814
 void  BugCatching_UpdateTargets(u8* p, f32 v);                            // 0x80028A84
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
@@ -72,11 +72,11 @@ s32 ChallengeRollMonsterVoice(void) {
 }
 
 // 0x80021ECC
-// Creates the voice SFX handle lbl_805FBBAC once (via fn_801D40E0, then fn_80209814 if it
+// Creates the voice SFX handle lbl_805FBBAC once (via MemAllocCounted, then fn_80209814 if it
 // returned something), then plays sound 0x8E77F0E1.
 void Challenge_PlayStartVoice(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

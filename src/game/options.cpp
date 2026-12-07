@@ -19,7 +19,7 @@ extern u8  gWorldState[];              // 0x803E6D00
 
 extern u8* lbl_805FBBE0;               // 0x805FBBE0 (options record)
 
-void*   fn_801D40E0(s32 n);
+void*   MemAllocCounted(s32 n);
 
 void*   fn_80209814(void* v);
 
@@ -43,7 +43,7 @@ static f32 VolumeLevelScale(BOOL level) {
 // Creates the voice SFX handle on first use (lbl_805FBBAC).
 static void EnsureVolumeHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) {
             h = fn_80209814(h);
         }
@@ -126,7 +126,7 @@ void IncOptionsMusicVolume(s32 a0) {
     s32 q = ((u32)v < 10u) ? v : 10;
     f32 f = (f32)q / 10.0f;
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) {
             h = fn_80209814(h);
         }
@@ -207,7 +207,7 @@ void IncOptionsVoiceVolume(s32 a0) {
     s32 q = ((u32)v < 10u) ? v : 10;
     f32 f = (f32)q / 10.0f;
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) {
             h = fn_80209814(h);
         }

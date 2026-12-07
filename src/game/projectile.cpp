@@ -11,7 +11,7 @@ extern "C" {
 }
 
 extern "C" {
-void fn_8018A948(u8* obj, f32 t);
+void AnimActor_Update(u8* obj, f32 t);
 
 f32  fn_8018BE30(void* obj, f32 a);
 
@@ -160,11 +160,11 @@ u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                   
 
 void* fn_80007C54(void);                                                // 0x80007C54
 
-void  fn_8018C0A8(u8* h, void* a);                                      // 0x8018C0A8
+void  AnimActor_Reset(u8* h, void* a);                                      // 0x8018C0A8
 
 void* AnimSet_GetSubAnim(u8* anim, s32 a);                                     // 0x801AC460
 
-void  fn_8018B2CC(u8* h, void* a, s32 b, s32 c, f32 d, f32 e);          // 0x8018B2CC
+void  AnimActor_PlayClip(u8* h, void* a, s32 b, s32 c, f32 d, f32 e);          // 0x8018B2CC
 
 s32   AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                              // 0x801AC51C
 }
@@ -299,10 +299,10 @@ void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
         u8* h = (u8*)fn_80007C54();
         *(u8**)(p + 0xa0) = h;
         if (h != NULL) {
-            fn_8018C0A8(*(u8**)(p + 0xa0), (*(void*(**)(u8*))(*(u8**)p + 0xc))(p));
+            AnimActor_Reset(*(u8**)(p + 0xa0), (*(void*(**)(u8*))(*(u8**)p + 0xc))(p));
             void* a = AnimSet_GetSubAnim(anim, *(u16*)(*(u8**)(p + 4) + 0x32));
-            fn_8018B2CC(*(u8**)(p + 0xa0), a, 0, 0, 0.075f, 0.075f);
-            fn_8018A948(*(u8**)(p + 0xa0), 0.0f);
+            AnimActor_PlayClip(*(u8**)(p + 0xa0), a, 0, 0, 0.075f, 0.075f);
+            AnimActor_Update(*(u8**)(p + 0xa0), 0.0f);
         }
     }
     *(u32*)(p + 0x244) &= ~2u;
@@ -332,7 +332,7 @@ void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
 void Projectile_UpdateNode(u8* arg0, f32 dt) {
     u8* actor = *(u8**)(arg0 + 0xA0);
     if (actor == NULL || (*(s32*)(arg0 + 0x244) & 2)) return;
-    fn_8018A948(actor, dt);
+    AnimActor_Update(actor, dt);
     SetNodeAlpha(arg0);
     u8* node = *(u8**)(arg0 + 0x4);
     *(s32*)(node + 0x20) |= 0x8000;

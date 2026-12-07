@@ -38,7 +38,7 @@ void* memset(void* p, int c, unsigned long n);
 
 void PathSegment_StepLine(f32* out, u8* p, f32 v);    // 0x8002C444
 
-u8* fn_801B37C4(u8* p, s32 del);            // 0x801B37C4
+u8* DebugMenu_Delete(u8* p, s32 del);            // 0x801B37C4
 
 void fn_801B55F4(u8* obj, u8* out, s32 idx); // 0x801B55F4
 
@@ -138,7 +138,7 @@ void CombatOMatic_Delete(u8* arg0, s32 arg1) {
             }
             lbl_805FB088 = NULL;
         }
-        fn_801B37C4(*(u8**)(arg0 + 0x260), 1);
+        DebugMenu_Delete(*(u8**)(arg0 + 0x260), 1);
         *(void**)(arg0 + 0x260) = NULL;
         if (arg1 > 0) {
             operator_delete(arg0);

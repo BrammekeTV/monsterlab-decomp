@@ -147,7 +147,7 @@ extern "C" {
 // Oriented-box overlap test (separating axis theorem, 15 axes). Arguments are the two boxes as
 // (centre vec3, half extents vec3, 3x3 axis matrix of floats, rows = box axes). Returns 1 when the
 // boxes overlap, 0 as soon as a separating axis is found.
-s32 fn_801C10B4(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
+s32 OBBoxOverlapsOBBox(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
     const f32* pa = (const f32*)arg0;  // centre A
     const f32* ea = (const f32*)arg1;  // half extents A
     const f32* ra = (const f32*)arg2;  // axes A

@@ -20,7 +20,7 @@ void  TrackPieceGroups_Construct(u8* p);                                        
 u8*   TrackPieceGroups_Delete(u8* p, s32 del);                                // 0x800C210C (deleting dtor)
 void  TrackPieceGroups_Free(u8* p);                                         // 0x800C2388 (list cleanup)
 u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
-u32   fn_801EC880(u8* p, u32 hash);                               // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                               // 0x801EC880
 void  ReactorLightSetLevelColour(u8* p, s32 b);                                  // 0x800988F0
 void* AstralRift_FindFollowCamera(u8* p);                                         // 0x8009A47C
 void  AstralFollowCamera_AttachTarget(void* a, u8* p);                                // 0x8009E9C0
@@ -87,10 +87,10 @@ u8* Entity_ReactorLeakBolt_Delete(u8* p, s32 del) {
 }
 
 // 0x80098700
-// Finds the record for hash 0x60D49509 (fn_801EC880 index, 200-byte records at +0x98) and
+// Finds the record for hash 0x60D49509 (AttachedEffects_FindRecord index, 200-byte records at +0x98) and
 // returns its float at +0x60. The original also copies +0x5C and +0x64 to the stack, unused.
 f32 fn_80098700(u8* p) {
-    u32 idx = fn_801EC880(p + 0x94, 0x60D49509u);
+    u32 idx = AttachedEffects_FindRecord(p + 0x94, 0x60D49509u);
     u8* rec = *(u8**)(p + 0x98) + idx * 200u;
     return *(f32*)(rec + 0x60);
 }

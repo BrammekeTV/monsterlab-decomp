@@ -59,12 +59,12 @@ void   AlertScreen_UpdateButtons(void* widget, s32 a);                         /
 BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*    fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
 u8*    fn_801B8040(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
-void*  fn_801D40E0(s32 n);                                       // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
 void   fn_801E4918(u8* obj, s32 a, f32 t);                       // 0x801E4918
 void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
 BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
-void   fn_801E8D74(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
-void   fn_801ED788(f32* out, u32 a1);                            // 0x801ED788
+void   TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
+void   NodeRef_GetPosition(f32* out, u32 a1);                            // 0x801ED788
 s32    fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
 void   fn_801FF910(f32 v);                                       // 0x801FF910
 void*  fn_80209814(void* v);                                     // 0x80209814
@@ -126,10 +126,10 @@ void AddMoveEntityTask(void* a0, u32 /*0x17*/ a1, u32 /*0x17*/ a2, f32 a3, u32 /
     u8  anim[0x80];
     f32 from[3];
     f32 to[3];
-    fn_801ED788(from, a1);
-    fn_801ED788(to, a2);
+    NodeRef_GetPosition(from, a1);
+    NodeRef_GetPosition(to, a2);
     fn_801B8040(anim, from, to, a4, a5, a3);
-    fn_801E8D74(tween, (u8*)a0 + 0xFC, a0, anim);
+    TaskList_AddTail(tween, (u8*)a0 + 0xFC, a0, anim);
 }
 
 // 0x800F0B48
@@ -280,7 +280,7 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
     AlertScreen_UpdateButtons(screen, a2);
     SetHitBoxes(0);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -371,7 +371,7 @@ u8* fn_8019BF64(u8* widget, u32 hash) {
 // Index of the zone resource of the object (pointer at +4) inside its zone resource block:
 // (ptr - block) >> 6 with the +0x8C block if flag 8 is set, else the +0x90 block if flag 4.
 // 0 if there is no object or the zone is out of range, -1 if neither flag is set.
-s32 fn_801B5A60(u8* arg0) {
+s32 Entity_GetZoneResourceIndex(u8* arg0) {
     u8* obj = *(u8**)(arg0 + 0x4);
     if (obj == NULL) return 0;
     s32 zone = *(u16*)(obj + 0x32);

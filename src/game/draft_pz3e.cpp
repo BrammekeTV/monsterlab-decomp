@@ -49,7 +49,7 @@ void   ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
 s32    DVDGetDriveStatus(void);                                  // 0x8025394C
 s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 u8*    fn_8016B50C(void* a, s32 b);                              // 0x8016B50C
-u8*    fn_801ABF0C(u8* table, u32 hash, s32 key);                // 0x801ABF0C
+u8*    AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);                // 0x801ABF0C
 u8*    AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);      // 0x801AC024
 void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
 void*  EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
@@ -57,9 +57,9 @@ void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
 s32    FSMTransition_AllowsState(u8* a, s32 b);                                // 0x801BC4C4
 u8*    fn_801C668C(u8* key);                                     // 0x801C668C
-u8*    fn_801C6BCC(u8* key);                                     // 0x801C6BCC
+u8*    WaypointRef_GetRecord(u8* key);                                     // 0x801C6BCC
 
-s32    fn_801C71EC(u8* key);                                     // 0x801C71EC
+s32    WaypointRef_IsValid(u8* key);                                     // 0x801C71EC
 void   fn_801D949C(void* p, f32 dt);                             // 0x801D949C
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20
@@ -211,7 +211,7 @@ void Entity_Update(u8* obj, f32 dt) {
         if (*(s32*)(*(u8**)(obj + 0x9C) + 0x48) != 0) {
             u8* table = *(u8**)(obj + 0x84);
             if (table != NULL) {
-                u8* e = fn_801ABF0C(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj));
+                u8* e = AnimSet_FindActiveRecordByHash(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj));
                 while (e != NULL) {
                     if ((*(u32*)(e + 0x18) >> 27) & 0xF) TriggerDoAction(e + 0x18, obj, NULL);
                     e = AnimSet_FindNextRecordByHash(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj), e);
@@ -286,7 +286,7 @@ void HudCheckEventTriggers(u8* hud) {
 // Builds an orthonormal basis from the direction v: out[3..5] = normalized v, out[0..2] =
 // v x up, out[6..8] = (v x up) x v, out[9..11] = 0. up is +Y, or +Z when v is (anti)parallel
 // to the default (0,0,1) up. The extra float argument is unused.
-void fn_801C9DF0(u8* /*unused*/ obj, const f32* v, f32* out, f32 /*unused*/ s) {
+void Basis_FromDirection(u8* /*unused*/ obj, const f32* v, f32* out, f32 /*unused*/ s) {
     f32 n[3];
     f32 up[3] = { 0.0f, 0.0f, 1.0f };
     Normalize3(n, v);
@@ -351,7 +351,7 @@ u8* fn_801E7BC4(u8* p, s32 del) {
 // 2 = color table record (+0x30), 3 = record by key (+0x10), 4 = world table entry (value 0);
 // 0.0 when not found.
 // The reference word is read as a whole so the code does not depend on byte order.
-f32 fn_801EDD00(u8* ref) {
+f32 NodeRef_GetFloat(u8* ref) {
     u32 w = NodeRefWord(ref);
     switch (NodeRefKind(w)) {
     case 1: {
@@ -370,14 +370,14 @@ f32 fn_801EDD00(u8* ref) {
             k.c = NodeRefHalf2(w);
         }
         Key4 k2;
-        if (fn_801C71EC((u8*)&k) != 0) {
+        if (WaypointRef_IsValid((u8*)&k) != 0) {
             k2 = k;
         } else {
             k2.a = lbl_805FB710[0];
             k2.b = lbl_805FB710[1];
             k2.c = *(u16*)(lbl_805FB710 + 2);
         }
-        u8* r = fn_801C6BCC((u8*)&k2);
+        u8* r = WaypointRef_GetRecord((u8*)&k2);
         if (r != NULL) return *(f32*)(r + 0x30);
         return 0.0f;
     }

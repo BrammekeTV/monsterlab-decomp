@@ -34,14 +34,14 @@ void  FollowCamera_SetState(void* p, int a);                              // 0x8
 void  CIAnimatedProp_PlayClip(u8* p, s32 clip);                             // 0x800E4E80
 u8*   fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
 s32   fn_801ED538(u8* a3);                                      // 0x801ED538
-u8*   fn_801ED6E4(u32 a0);                                      // 0x801ED6E4
+u8*   NodeRef_GetZoneObject(u32 a0);                                      // 0x801ED6E4
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 u32   InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 u8*   SaveFindCountedJournalEntry(u8* save);                                    // 0x8022E2F0
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
 void  fn_801E839C(u8* p);                                       // 0x801E839C
 void  ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 void* fn_80209814(void* v);                                     // 0x80209814
 s32   PlaySoundAt(void* sound, int a, const Vec3* pos, int b);  // 0x80209ABC
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                   // 0x801B55F4
@@ -140,7 +140,7 @@ void NISCamera_Construct(u8* p) {
 // 0x800E507C
 // Looks up the animation set of the animated prop with handle a0 and enables clip a1 on it.
 void CIAnimatedPropEnable(u32 a0, u32 a1) {
-    u8* p = fn_801ED6E4(a0);
+    u8* p = NodeRef_GetZoneObject(a0);
     s32 h = fn_801ED538(p + 0x58);
     void* anim = EntityHandle_Resolve(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
@@ -230,7 +230,7 @@ void fn_800E7530(void) {
     *(f32*)(lbl_803C7110 + 0x0) = lbl_805FEAF8;
     *(f32*)(lbl_803C7110 + 0x4) = lbl_805FEAFC;
     *(f32*)(lbl_803C7110 + 0x8) = lbl_805FEAF8;
-    u8* s = (u8*)fn_801D40E0(0x28);
+    u8* s = (u8*)MemAllocCounted(0x28);
     if (s) {
         *(s32*)(s + 0x18) = 0;
         *(f32*)(s + 0x14) = lbl_805FEAF8;
@@ -313,7 +313,7 @@ void PlayVoiceSFX(u32 a0) {
     if (!obj) return;
     if (*(u8*)(obj + 0x5) & 1) return;
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

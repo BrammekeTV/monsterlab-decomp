@@ -7,7 +7,7 @@ u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x80
 
 void  CastleSaw_TreeInsertFixup(u8* node, u8* root);                          // 0x800A2AEC
 void  fn_800A53B8(u8* dst, u8* src);                            // 0x800A53B8
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 s32   fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
 void  fn_8033B09C(void);                                        // 0x8033B09C
 f64   fn_8033E8EC(f64 x);                                       // 0x8033E8EC
@@ -60,7 +60,7 @@ u8* fn_800A526C(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
         fn_80336BF8(__files + 0xA0, "tree::insert length error");
         fn_8033B09C();
     }
-    node = (u8*)fn_801D40E0(0x1C);
+    node = (u8*)MemAllocCounted(0x1C);
     if (node == NULL) {
         fn_80336BF8(__files + 0xA0, "Memory allocation failure");
         fn_8033B09C();

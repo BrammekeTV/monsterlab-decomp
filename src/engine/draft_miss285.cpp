@@ -9,7 +9,7 @@ extern "C" {
 extern "C" {
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
-void  fn_801C9DF0(u8* obj, const f32* v, f32* out, f32 s);       // 0x801C9DF0
+void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);       // 0x801C9DF0
 void  fn_801CA004(u8* obj, const f32* v);                        // 0x801CA004
 void* fn_801DA798(void* p);                                      // 0x801DA798
 void  fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
@@ -116,7 +116,7 @@ static u16 PoolPop(u8* pool) {
     return h;
 }
 
-// Shared body of fn_801E86FC / fn_801E8D74: allocates a pool entry from the template `tmpl`
+// Shared body of TaskList_AddHead / TaskList_AddTail: allocates a pool entry from the template `tmpl`
 // (an effect record: 0x64 bytes of data, owner at +0x68, callback at +0x6C, time at +0x70),
 // links it into the list at the head or the tail, runs its callback once, and writes the handle
 // to *out (0xFFFF when no entry could be allocated).
@@ -218,13 +218,13 @@ extern "C" {
 // Allocates an effect-pool entry from the template `tmpl` and links it at the HEAD of the entry
 // list `list` (head at +0, tail at +2, count at +4, flags at +6, busy counter at +8), runs its
 // callback once and stores the new handle in *out (0xFFFF on failure).
-void fn_801E86FC(void* out, void* list, void* owner, void* tmpl) {
+void TaskList_AddHead(void* out, void* list, void* owner, void* tmpl) {
     PoolSpawn((u16*)out, (u8*)list, owner, (u8*)tmpl, 0);
 }
 
 // 0x801E8D74
-// Same as fn_801E86FC but appends the new entry at the TAIL of the list.
-void fn_801E8D74(void* out, void* list, void* owner, void* tmpl) {
+// Same as TaskList_AddHead but appends the new entry at the TAIL of the list.
+void TaskList_AddTail(void* out, void* list, void* owner, void* tmpl) {
     PoolSpawn((u16*)out, (u8*)list, owner, (u8*)tmpl, 1);
 }
 
@@ -234,7 +234,7 @@ void fn_801E8D74(void* out, void* list, void* owner, void* tmpl) {
 // matrix (record local matrix at +8 times the bone matrix, written to +0x38), starts pending
 // effects in the 8 slots (ids at +0x68, instances at +0x88, started flags at +0xA8), and moves
 // each instance's emitters to the record position and orientation.
-void fn_801EC080(u8* arg0, u8* arg1) {
+void AttachedEffects_Update(u8* arg0, u8* arg1) {
     for (s32 n = 0, off = 0; n < *(s32*)arg0; n++, off += 0xC8) {
         u8* rec = *(u8**)(arg0 + 4) + off;
         s32 bone = *(s32*)(rec + 4);
@@ -280,12 +280,12 @@ void fn_801EC080(u8* arg0, u8* arg1) {
 
                 rec = *(u8**)(arg0 + 4) + off;
                 f32 q[4];
-                f32 out[12];   // fn_801C9DF0 writes a 3x4 basis
+                f32 out[12];   // Basis_FromDirection writes a 3x4 basis
                 q[0] = *(f32*)(rec + 0x44);
                 q[1] = *(f32*)(rec + 0x48);
                 q[2] = *(f32*)(rec + 0x4C);
                 q[3] = 0.0f;
-                fn_801C9DF0(*(u8**)(*(u8**)(*(u8**)(arg0 + 4) + (off + ko) + 0x88) + 0x14), q, out, pz);
+                Basis_FromDirection(*(u8**)(*(u8**)(*(u8**)(arg0 + 4) + (off + ko) + 0x88) + 0x14), q, out, pz);
 
                 rec = *(u8**)(arg0 + 4) + off;
                 f32 a = *(f32*)(rec + 0x44);

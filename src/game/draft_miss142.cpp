@@ -19,9 +19,9 @@ s32    RaySceneTest(void* ray);                                       // 0x80070
 
 void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                       // 0x80077090
 
-void   fn_8018BEA4(u8* p, f32 t);                                     // 0x8018BEA4
+void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                     // 0x8018BEA4
 
-void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 const char* FormatHashString(u32 hash);                                    // 0x801EB708
 
 void*  fn_80209814(void* v);                                          // 0x80209814
@@ -84,7 +84,7 @@ static inline void ZoneObjAt(u8* res, s32 i, u8** obj, u8** rec) {
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -112,22 +112,22 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     *(s32*)(self + 0x12E4) = -1;
     *(s32*)(self + 0x12E8) = -1;
     SpiritDrumsMidi_LoadFiles(self, name);
-    u8* seq = (u8*)fn_801D40E0(0xC);
+    u8* seq = (u8*)MemAllocCounted(0xC);
     if (seq != NULL) seq = MidiFile_Construct(seq, *(u8**)(self + 0x1234));
     *(u8**)(self + 0x1238) = seq;
     f32 f31 = lbl_80347250[RaySceneTest(NULL)];
     f32 f30 = f31 + lbl_80347230[RaySceneTest(NULL)];
     f32 f29 = f31 + lbl_80347240[RaySceneTest(NULL)];
-    u8* p = (u8*)fn_801D40E0(0x5074);
+    u8* p = (u8*)MemAllocCounted(0x5074);
     if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FAFC, (void*)fn_8021FAFC, f31);
     *(u8**)(self + 0x14) = p;
-    p = (u8*)fn_801D40E0(0x5074);
+    p = (u8*)MemAllocCounted(0x5074);
     if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, 0.0f);
     *(u8**)(self + 0x18) = p;
-    p = (u8*)fn_801D40E0(0x5074);
+    p = (u8*)MemAllocCounted(0x5074);
     if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f30);
     *(u8**)(self + 0x1C) = p;
-    p = (u8*)fn_801D40E0(0x5074);
+    p = (u8*)MemAllocCounted(0x5074);
     if (p != NULL) p = XSpiritDrumSongReader_Construct(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f29);
     *(u8**)(self + 0x20) = p;
     f32 rate = (f32)XMidiSongReader_GetTicksPerSecond(*(u8**)(self + 0x14));
@@ -231,7 +231,7 @@ void ArmWrestleMechArm_UpdateGauge(u8* self, f32 v) {
     else if (val > 1.0f) val = 1.0f;
     *(f32*)(self + 0x2B4) = val;
     u8* elem = (*(ObjVFn*)(*(u8**)self + 0x10))(self);
-    fn_8018BEA4(elem, *(f32*)(self + 0x2B4));
+    AnimPlayer_SetTimeFraction(elem, *(f32*)(self + 0x2B4));
     f32 delta = *(f32*)(self + 0x2B8) - *(f32*)(self + 0x2B4);
     bool still = (delta > -0.0001f && delta < 0.0001f);
     if (!still) {

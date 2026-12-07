@@ -528,7 +528,7 @@ middle of an update, which is stricter than the console.
 A loop that waits for an interrupt to change memory without calling any SDK function would hang
 (the time limit then reports where the main thread is). Such a loop gets `WAIT_FOR_INTERRUPT()`
 (`types.h`) as its body: it lets the interrupt thread in and moves game time on while
-fast-forwarding. Two so far, both waiting for a music stream to stop (`fn_801FD730`, `draft_miss348.cpp`).
+fast-forwarding. Two so far, both waiting for a music stream to stop (`AudioStreams_Shutdown`, `draft_miss348.cpp`).
 
 ### The game clock and fast-forward
 

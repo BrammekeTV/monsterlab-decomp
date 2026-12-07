@@ -28,12 +28,12 @@ void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x80
 void   UIFree(void* p);                                        // 0x8018D4CC (free)
 u8*    fn_80196E98(void* obj, const char* name, void* tag);         // 0x80196E98
 void   fn_801BB57C(u8* a, u8* b);                                   // 0x801BB57C
-void   fn_801BDB6C(u8* node, f32 dt);                               // 0x801BDB6C
+void   Trail_Update(u8* node, f32 dt);                               // 0x801BDB6C
 void   fn_801BF398(u8* list, u8* item);                             // 0x801BF398
 void   fn_801C4338(u8* node);                                       // 0x801C4338
 void   fn_801C5B0C(u8* node);                                       // 0x801C5B0C
 u8*    VerletSystem_Relax(u8* p, f64 dt);                                          // 0x801D0DDC
-void   fn_801EBA20(void* list, void* item);                         // 0x801EBA20
+void   NodePool_FreeItem(void* list, void* item);                         // 0x801EBA20
 void   fn_801F31A8(void);                                           // 0x801F31A8
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
@@ -402,7 +402,7 @@ void fn_801C3A64(u8* arg0) {
 // callbacks and sets up the copy (fn_8015DE74 / fn_8015A210 / fn_8015DE90), then copies one slice
 // of the rows per call (slice lbl_805FBA54 of lbl_805FBA50) with fn_8015DF1C, and on the last
 // slice finishes (fn_8015A2E8) and clears the job. A callback returning 0 aborts the step.
-void fn_801FBE68(void) {
+void TextureCopyJob_Step(void) {
     if (lbl_805FBA38 == 0) {
         return;
     }
@@ -472,13 +472,13 @@ static void SweepTree(u8* list, u8* node, s32 depth) {
                 }
             }
         }
-        fn_801EBA20(*(void**)(*(u8**)c + 0x68), c);
+        NodePool_FreeItem(*(void**)(*(u8**)c + 0x68), c);
     }
 }
 
 // 0x801BE44C
 // Per-frame update of the node lists (entries of 0x70 bytes at +0x10, count +0xC) unless +0x18 is
-// set: calls fn_801BDB6C on every node, and for finished nodes (+0x44) runs the entry's callback
+// set: calls Trail_Update on every node, and for finished nodes (+0x44) runs the entry's callback
 // (+0x6C, skipped when +0x45 is set) then releases the node's child tree and the node.
 void fn_801BE44C(u8* arg0, f32 dt) {
     if (*(u8*)(arg0 + 0x18) != 0) {
@@ -491,14 +491,14 @@ void fn_801BE44C(u8* arg0, f32 dt) {
         while (node != NULL) {
             u8* nextRaw = *(u8**)(node - 4);
             u8* next = nextRaw != NULL ? nextRaw + 8 : NULL;
-            fn_801BDB6C(node, dt);
+            Trail_Update(node, dt);
             if (*(u8*)(node + 0x44) != 0) {
                 CallbackFn cb = *(CallbackFn*)(ent + 0x6C);
                 if (cb != NULL && *(u8*)(node + 0x45) == 0) {
                     cb(node);
                 }
                 SweepTree(arg0, node, 0);
-                fn_801EBA20(*(void**)(*(u8**)node + 0x68), node);
+                NodePool_FreeItem(*(void**)(*(u8**)node + 0x68), node);
             }
             node = next;
         }

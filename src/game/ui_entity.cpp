@@ -61,7 +61,7 @@ void   fn_8016FB20(void*);                                   // 0x8016FB20
 
 void   fn_80170044(void*);                                   // 0x80170044
 
-s32    fn_8018BDE0(u8* p, s32 key);                          // 0x8018BDE0
+s32    Skeleton_FindBoneByHash(u8* p, s32 key);                          // 0x8018BDE0
 
 s32    UIRenderModule_BeginFrame(void* gx);                                // 0x8019600C
 
@@ -206,7 +206,7 @@ s32 UIEntity_Draw(u8* arg0) {
 }
 
 // 0x801A30C0
-// Selects the bone/anchor hash at +0x144 on the child's model: resolves it with fn_8018BDE0 and
+// Selects the bone/anchor hash at +0x144 on the child's model: resolves it with Skeleton_FindBoneByHash and
 // logs + returns -1 when the child, its model or the hash is missing. Returns 0 on success.
 s32 UIEntity_SetBone(void* obj, u32 arg1) {
     u8* arg0 = (u8*)obj;
@@ -220,7 +220,7 @@ s32 UIEntity_SetBone(void* obj, u32 arg1) {
     }
     child = EntityHandle_Resolve(arg0 + 0x140, 0);
     u8* model = (*(VFnP*)(*(u8**)child + 0x10))(child);
-    if (fn_8018BDE0(model, (s32)arg1) <= -1) {
+    if (Skeleton_FindBoneByHash(model, (s32)arg1) <= -1) {
         UIDebugLog(lbl_80382F80 + 0xAC, FormatHashString(arg1));
         return -1;
     }
@@ -266,7 +266,7 @@ s32 UIEntity_UpdateBones(u8* arg0) {
             *(s32*)(arg0 + 0x144) = 0;
         } else {
             h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
-            s32 idx = fn_8018BDE0((*(GetModelFn*)(*(u8**)h + 0x10))(h), *(s32*)(arg0 + 0x144));
+            s32 idx = Skeleton_FindBoneByHash((*(GetModelFn*)(*(u8**)h + 0x10))(h), *(s32*)(arg0 + 0x144));
             if (idx <= -1) {
                 fn_8018D2B8(lbl_80383084);
                 *(s32*)(arg0 + 0x144) = 0;

@@ -73,7 +73,7 @@ s32 Mtx3ToAngles(f32* mat, f32* out);                                           
 void fn_801458B0(f32* quat, f32* a, f32* b);                                                // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);                                  // 0x80146180
 void fn_801B6F34(u8* p);                                                                    // 0x801B6F34
-void* fn_801D40E0(s32 n);                                                                   // 0x801D40E0
+void* MemAllocCounted(s32 n);                                                                   // 0x801D40E0
 void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);                  // 0x8032F028
 void operator_delete(void* p);                                                              // 0x801D426C
 
@@ -325,7 +325,7 @@ void MysticBrewProjectile_UpdateMove(u8* p, u8* a, u8* out, f32 dt) {
 // Allocates a 0x18-byte path node, initialises it, copies the point into +0xC and queues it on
 // the ring buffer at ctx+0x464.
 static void QueuePathNode(u8* ctx, u8* rec) {
-    u8* node = (u8*)fn_801D40E0(0x18);
+    u8* node = (u8*)MemAllocCounted(0x18);
     if (node != NULL) fn_800CAAC4(node);  // constructor; returns node
     Vec3Copy((Vec3*)(node + 0xC), (Vec3*)rec);
     Stitching_PathRing_PushFront(ctx + 0x464, node);
@@ -385,7 +385,7 @@ void Stitching_Tile_BuildPathNodes(u8* arg0, u8* arg1) {
     s32 baseOff = 0;
     s32 extraOff = 0;
     for (s32 n = 0; n < total; n++) {
-        u8* rec = (u8*)fn_801D40E0(0x14);
+        u8* rec = (u8*)MemAllocCounted(0x14);
         if (rec != NULL) fn_800CA8F0(rec);  // constructor; returns rec
         arr[n] = rec;
         if (n < limit) {

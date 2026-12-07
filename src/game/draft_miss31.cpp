@@ -1,6 +1,6 @@
 // Missing functions batch 31: lightning-manager part selection (LT_SelectPartIndex), combat part set-up
 // (CharacterBuildFighter), string table lookup (PartTextGetString), screen widget removal (fn_80198A8C), the engine
-// memory allocator (MemAlloc / MemFree), effect slot removal (fn_801ECDE8), the matchup screen
+// memory allocator (MemAlloc / MemFree), effect slot removal (AttachedEffects_RemoveById), the matchup screen
 // callbacks (LoadLevel, LoginPoller, LostOpponent, MPNameEntryUpdateCursor, MatchupPreInit,
 // MonsterSelectInit / Update) and the overlay-mesh alpha callbacks.
 #include <stddef.h>
@@ -36,11 +36,11 @@ s32   fn_80199100(void* obj);                                    // 0x80199100
 
 void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
-s32   fn_801D4790(void* p);                                      // 0x801D4790
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
+s32   MemOwnsPointer(void* p);                                      // 0x801D4790
 void  fn_801D65C0(void);                                         // 0x801D65C0
-void  fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-s32   fn_801EDF58(u8* ref);                                        // 0x801EDF58 (current zone index)
+void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+s32   NodeRef_Resolve(u8* ref);                                        // 0x801EDF58 (current zone index)
 s32   fn_801F1D64(u8* obj, f32 dt);                                      // 0x801F1D64 (bounce task callback)
 s32   fn_801F2018(u8* task, f32 dt);                                      // 0x801F2018 (fade task callback)
 void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
@@ -143,7 +143,7 @@ s32 LT_SelectPartIndex(s32 arg0) {
             UISetText(text, buf, 1);
         }
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }
@@ -160,7 +160,7 @@ s32 LT_SelectPartIndex(s32 arg0) {
 // Returns the new record.
 void* CharacterBuildFighter(void* c, s32 a, s32 b) {
     u8* chr = (u8*)c;
-    u8* rec = (u8*)fn_801D40E0(0x68);
+    u8* rec = (u8*)MemAllocCounted(0x68);
     if (rec != NULL) {
         u8* owner = chr;
         if (chr != NULL) owner = chr + 0xC48;
@@ -256,7 +256,7 @@ s32 fn_80198A8C(u8* arg0, u8* arg1) {
 // records of 0xC8 bytes at +4: slot pointers at +0x88, ids at +0x68, extras at +0xA8, 8 slots).
 // A live slot is released through the effect manager (immediate if non-zero); an empty slot just
 // clears its id.
-void fn_801ECDE8(u8* p, s32 idx, u32 a, s32 immediate) {
+void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate) {
     if (idx < 0 || idx >= *(s32*)(p + 0x0)) return;
     s32 off = idx * 0xC8;
     u8* rec = *(u8**)(p + 0x4) + off;
@@ -408,10 +408,10 @@ static u8* HeapFor(void* p) {
 }
 
 // 0x801D52D0
-// Engine free: pool memory (fn_801D4790) is ignored; otherwise counts the call and releases p
+// Engine free: pool memory (MemOwnsPointer) is ignored; otherwise counts the call and releases p
 // into whichever heap owns it.
 void MemFree(void* arg0) {
-    if (fn_801D4790(arg0) != 0) return;
+    if (MemOwnsPointer(arg0) != 0) return;
     lbl_805FB7DC += 1;
     if (lbl_805FB7DC == 0) lbl_805FB7D8 += 1;
     u8* heap = HeapFor(arg0);
@@ -453,7 +453,7 @@ void MeshFadeToOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3) {
     const char* name = (rec != NULL) ? *(const char**)(rec + 0x5C) : NULL;
     *(u32*)(anim + 0x64) = (name != NULL) ? StringHash(name) : 0;
     u8 handle[8];
-    fn_801E8D74(handle, list, NULL, anim);
+    TaskList_AddTail(handle, list, NULL, anim);
 }
 
 // 0x801F26A0
@@ -461,7 +461,7 @@ void MeshFadeToOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3) {
 // (min 0.01), alpha oscillating between a3 and a4 (both clamped to 0..1) via fn_801F1D64.
 void MeshStartBouncingOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3, f32 a4) {
     if (a1 == NULL) return;
-    s32 zone = fn_801EDF58((u8*)(uintptr_t)a0);
+    s32 zone = NodeRef_Resolve((u8*)(uintptr_t)a0);
     if (ZoneIsLoaded(gWorldState, zone) == 0) return;
     u8* list = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
 
@@ -501,7 +501,7 @@ void MeshStartBouncingOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3, f32 a4) {
     const char* name = (rec != NULL) ? *(const char**)(rec + 0x5C) : NULL;
     *(u32*)(anim + 0x64) = (name != NULL) ? StringHash(name) : 0;
     u8 handle[8];
-    fn_801E8D74(handle, list, NULL, anim);
+    TaskList_AddTail(handle, list, NULL, anim);
 }
 
 }  // extern "C"

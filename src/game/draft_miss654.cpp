@@ -44,9 +44,9 @@ void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 
 BOOL   PadButtonPressedEdge(s32 button);                                   // 0x80147554
 s32    fn_80156A80(void);                                         // 0x80156A80 (screen width)
 s32    fn_80156A88(void);                                         // 0x80156A88 (screen height)
-void   fn_8018BEA4(u8* p, f32 t);                                 // 0x8018BEA4
+void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                 // 0x8018BEA4
 
-void   fn_801EC080(u8* a, u8* b);                                 // 0x801EC080
+void   AttachedEffects_Update(u8* a, u8* b);                                 // 0x801EC080
 
 extern s32 lbl_803472A0[];          // 0x803472A0
 extern f32 lbl_803472B0[];          // 0x803472B0
@@ -261,7 +261,7 @@ u8* fn_800C965C(u8* arg0, f32* arg1, u8* arg2) {
 // Aim camera update: projects the target to the screen, clamps the cursor to the screen range,
 // converts it back to a world point and moves the entity at +0x274 there, then re-orients it and
 // its linked entity (+0x268) from the Euler angles with the aim angle (+0x7D0), and finally calls
-// virtual slot 0x10 and passes its result to fn_8018BEA4 with the cursor Y fraction.
+// virtual slot 0x10 and passes its result to AnimPlayer_SetTimeFraction with the cursor Y fraction.
 void Stitching_Aim_Update(u8* arg0, f32 farg0) {
     f32 world[3];
     f32 vec[3];
@@ -413,10 +413,10 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
         }
     }
     EntitySyncTransform(ent, 0);
-    fn_801EC080(ent + 0x94, ent);
+    AttachedEffects_Update(ent + 0x94, ent);
     frac = *(f32*)(arg0 + 0x7BC);
     frac = frac / (f32)fn_80156A88();
-    fn_8018BEA4((*(VFnObjRetPtr*)(*(u8**)arg0 + 0x10))(arg0), frac);
+    AnimPlayer_SetTimeFraction((*(VFnObjRetPtr*)(*(u8**)arg0 + 0x10))(arg0), frac);
 }
 
 // 0x800CFDCC

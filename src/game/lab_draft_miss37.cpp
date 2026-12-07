@@ -23,9 +23,9 @@ u32 LabBooks_IsRecipePopupOn(s32 a3, s32 a4);                 // 0x801207B8 (lea
 u32 LabBooks_SetRecipePopup(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
 void fn_80142870(s32 a3);                        // 0x80142870
 void Session_800D81AC(void* w);                       // 0x800D81AC
-void* fn_801D40E0(s32 n);                        // 0x801D40E0
-void* fn_801E9D18(void* p, u32 hash, s32 size);  // 0x801E9D18
-BOOL fn_801E7460(u8* base, u16* id);             // 0x801E7460
+void* MemAllocCounted(s32 n);                        // 0x801D40E0
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);  // 0x801E9D18
+BOOL Task_IsValidId(u8* base, u16* id);             // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);       // 0x801E9678
 u8* Stub_8022E3DC(u8* s);                          // 0x8022E3DC
 u8* SaveSnapshot_Init(u8* p);                          // 0x8022ED60 (slot array ctor)

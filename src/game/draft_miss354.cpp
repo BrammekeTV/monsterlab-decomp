@@ -19,7 +19,7 @@ void* MemAllocSmall(u32 size);                                  // 0x801D41CC
 
 s32   FileStream_Read(u8* file, void* buf, s32 size);               // 0x80146930
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 void  fn_801F5E3C(void* a, const void* b, s32 c);               // 0x801F5E3C
 void  fn_801F5E44(void);                                        // 0x801F5E44
 void  fn_801F5E48(void* a, s32 b);                              // 0x801F5E48
@@ -145,7 +145,7 @@ void fn_801F2EE4(void) {
     }
     lbl_805FB9E0[0] = 0;
     if (lbl_805FB964 == NULL) {
-        void* player = fn_801D40E0(0xC4);
+        void* player = MemAllocCounted(0xC4);
         if (player != NULL) {
             player = WiiDriver_Construct(player);
         }

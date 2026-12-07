@@ -15,7 +15,7 @@ void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, i
 
 BOOL   ZoneIsLoaded(void* world, s32 zone);                                                     // 0x8012F408
 
-void   fn_801EBA20(void* list, void* item);                                                     // 0x801EBA20
+void   NodePool_FreeItem(void* list, void* item);                                                     // 0x801EBA20
 
 extern u8          gWorldState[];            // 0x803E6D00
 
@@ -192,12 +192,12 @@ void EventMgrTick(void* mgr, f32 dt) {
                           *(s32*)(it + 0x10), 1, 0);
                 f32 repeat = *(f32*)(it + 0x18) - 0.0f;
                 if (repeat > -0.0001f && repeat < 0.0001f) {
-                    fn_801EBA20(*(void**)mgr, it);
+                    NodePool_FreeItem(*(void**)mgr, it);
                 } else {
                     *(f32*)(it + 0x14) = *(f32*)(it + 0x18);
                 }
             } else {
-                fn_801EBA20(*(void**)mgr, it);
+                NodePool_FreeItem(*(void**)mgr, it);
             }
         }
         it = next;

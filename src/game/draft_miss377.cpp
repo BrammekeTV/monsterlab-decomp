@@ -18,7 +18,7 @@ u8*  fn_8016B50C(void* a, s32 b);                                  // 0x8016B50C
 u8*  fn_80174788(u8* res, s32 idx);                                // 0x80174788
 void fn_80185C98(f32* out, u8* src, s32 n, s32 idx);               // 0x80185C98
 void fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);               // 0x80186E1C
-void fn_8018A948(u8* obj, f32 t);                                  // 0x8018A948
+void AnimActor_Update(u8* obj, f32 t);                                  // 0x8018A948
 f32  fn_8018AF28(u8* obj, f32* a, f32* b);                         // 0x8018AF28
 
 extern u8  lbl_80348950[];      // 0x80348950 (0x20-byte records, u32 at +0)
@@ -430,7 +430,7 @@ static inline s32 FindKey(u8* res, s32 key) {
 // 0x24 bytes at obj+4; slot +0 = key, +4 = resource, +8 = player, +0xC/+0x10 = time/speed,
 // +0x14 = flags, +0x18 = track, +0x20 = user value), claiming a free slot if none is. Returns the
 // slot (at obj+4+i*0x24) or NULL.
-void* fn_8018B78C(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1, s32 key, s32 userVal) {
+void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1, s32 key, s32 userVal) {
     u8* res = NULL;       // r30: resource of the slot
     u8* slot = NULL;      // r29: slot (slot+0 = key)
     u8* clip = NULL;      // r28
@@ -546,7 +546,7 @@ void* fn_8018B78C(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1, s32 key, s
             }
             AnimTrack_SeekKeys(tr);
             AnimTrack_Sample(tr);
-            fn_8018A948(obj, 0.0f);
+            AnimActor_Update(obj, 0.0f);
         } else {
             BindTrack(*(u8**)(res + 0x14), anim);
         }

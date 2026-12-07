@@ -34,7 +34,7 @@ void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                    // 0x800359
 
 void UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 
-void* fn_801D40E0(s32 n);                                            // 0x801D40E0
+void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 void* fn_80209814(void* v);                                          // 0x80209814
 
 extern u8  lbl_803C4298[];            // 0x803C4298
@@ -71,10 +71,10 @@ static const u32 kHashBack = 0x5B5B2C83u;   // "back"
 
 extern "C" {
 
-// Creates the voice SFX handle on first use (fn_801D40E0, then fn_80209814 if that returned non-NULL).
+// Creates the voice SFX handle on first use (MemAllocCounted, then fn_80209814 if that returned non-NULL).
 static void EnsureVoiceSfx(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -106,7 +106,7 @@ void BugCatching_Start(u8* arg0) {
         Vec2Array_PushBack(*(u8**)(arg0 + 0xF8), (f32*)(m + 0x68));
     }
     fn_8002A8CC();
-    u8* shadow = (u8*)fn_801D40E0(0x5BC);
+    u8* shadow = (u8*)MemAllocCounted(0x5BC);
     if (shadow != NULL) {
         void* el = ScreenSetFindElement(set, StringHash("hand_shadow"));
         shadow = BugCatchHand_Init(shadow, el, *(s32*)(arg0 + 0xC8), arg0 + 0xDC, arg0 + 0xE4, *(u8**)(arg0 + 0xF8));

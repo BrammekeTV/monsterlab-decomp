@@ -23,7 +23,7 @@ u8*    fn_801B3308(void);                                             // 0x801B3
 
 void   PtrListAddUnique(u8* p, u8* q);                                     // 0x801B3310
 
-void*  fn_801D40E0(s32 n);                                            // 0x801D40E0
+void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
 void*  fn_80209814(void* v);                                          // 0x80209814
 
@@ -409,7 +409,7 @@ void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y);  // 0x8008C41C
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -446,7 +446,7 @@ static s32 ClampIdx3(s32 v) {
 // Creates the voice SFX handle once, then switches it off.
 static void ResetVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -1132,7 +1132,7 @@ void Brazier_UpdateSymbols(u8* arg0, f32 dt) {
             *(s32*)(arg0 + 0x3B0) = *(s32*)(arg0 + 0x3B0) +
                                     (s32)(gLo + ((gHi - gLo) * (lbl_805FD968 * (f32)RandomU32())));
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }

@@ -33,7 +33,7 @@ s32 fn_800ED944(u8* p, void* owner, f32 dt);                             // 0x80
 
 void fn_801B55F4(u8* obj, u8* out, s32 idx);                     // 0x801B55F4
 
-void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 
 extern u8 gWorldState[];                                         // 0x803E6D00
 
@@ -65,7 +65,7 @@ s32  MonsterPartsAllowedAtRank(u8* m);        // part_instance.cpp (BOOL)
 
 void fn_8020A474(s32 handle);                 // 0x8020A474
 
-void* fn_801D40E0(s32 n);                     // 0x801D40E0
+void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
 void* fn_80209814(void* v);                   // 0x80209814
 
@@ -81,15 +81,15 @@ extern f32 lbl_805FEB0C;                   // 0.0f
 
 extern f32 lbl_805FEB04;                   // 1.0f
 
-s32   fn_801ED368(u8* ref);                                 // 0x801ED368
+s32   NodeRef_IsValid(u8* ref);                                 // 0x801ED368
 
-u32   fn_801ED2FC(u8* ref);                                 // 0x801ED2FC
+u32   NodeRef_GetKind(u8* ref);                                 // 0x801ED2FC
 
 s32   fn_801ED538(u8* ref);                                 // 0x801ED538
 
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
-s32 fn_801EDF58(u8* ref);  // 0x801EDF58
+s32 NodeRef_Resolve(u8* ref);  // 0x801EDF58
 }
 
 extern "C++" {
@@ -420,7 +420,7 @@ void LT_SetTutorialText(u32 a0, u32 a1) {
     UIText_SetString_TextID(0xF8F01FECu, a0);
     if (hl != NULL && snd != NULL && !(*(u8*)(snd + 5) & 1)) {
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }
@@ -531,19 +531,19 @@ void SpawnLightningBetweenNodes(u32 a0, u32 a1, f32 a2, u32 a3) {
     u8* n0 = (u8*)(uintptr_t)a0;
     u8* n1 = (u8*)(uintptr_t)a1;
     u32 hash = a3;
-    s32 z1 = fn_801EDF58(n1);
-    s32 z0 = fn_801EDF58(n0);
+    s32 z1 = NodeRef_Resolve(n1);
+    s32 z0 = NodeRef_Resolve(n0);
     if (z0 != z1) return;
     if (hash == 0) hash = 0x62AECFDE;
-    if (fn_801ED368(n0) == 0) return;
-    if (fn_801ED368(n1) == 0) return;
-    s32 idx = fn_801EDF58(n0);
+    if (NodeRef_IsValid(n0) == 0) return;
+    if (NodeRef_IsValid(n1) == 0) return;
+    s32 idx = NodeRef_Resolve(n0);
     u8* owner = NULL;
-    if (fn_801ED2FC(n0) == 1) {
+    if (NodeRef_GetKind(n0) == 1) {
         s32 id = fn_801ED538(n0);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
-    } else if (fn_801ED2FC(n1) == 1) {
+    } else if (NodeRef_GetKind(n1) == 1) {
         s32 id = fn_801ED538(n1);
         owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
@@ -584,7 +584,7 @@ void SpawnLightningBetweenNodes(u32 a0, u32 a1, f32 a2, u32 a3) {
     *(f32*)(d + 0x38) = lbl_805FEB0C;
     *(s32*)(d + 0x50) = ((a2 < lbl_805FEB0C) ? 1 : 0) | 8;
     *(u32*)(d + 0x64) = LightningHash48();
-    fn_801E8D74(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + idx * 0xC, owner, d);
+    TaskList_AddTail(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + idx * 0xC, owner, d);
 }
 
 // 0x800EE9D0
@@ -698,7 +698,7 @@ void SpawnLightningBetweenChildren(void* a0, u32 /*0x30*/ a1, u32 /*0x30*/ a2, f
     tw[5] = 0.0f;
     tw[6] = 0.0f;
     u8* wl = *(u8**)(*(u8**)gWorldState + 0x1C8);
-    fn_801E8D74(tween, wl + *(u16*)(*(u8**)(obj + 4) + 0x32) * 0xC, obj, ent);
+    TaskList_AddTail(tween, wl + *(u16*)(*(u8**)(obj + 4) + 0x32) * 0xC, obj, ent);
 }
 
 // 0x800EED80
@@ -712,7 +712,7 @@ void SpawnLightningFromChildToNode(void* a0, u32 a1, u32 a2, f32 a3, u32 a4, u32
     u8 loc[0x30];
     if (e == NULL) return;
     if (!GetChildLocator48(e, spec, loc)) return;
-    if (fn_801ED368(node) == 0) return;
+    if (NodeRef_IsValid(node) == 0) return;
     if (hash == 0) hash = 0x62AECFDE;
     s32 nodeVal = *(s32*)node;
     s32 specVal = *(s32*)spec;
@@ -756,6 +756,6 @@ void SpawnLightningFromChildToNode(void* a0, u32 a1, u32 a2, f32 a3, u32 a4, u32
     *(s32*)(d + 0x40) = 0;
     *(s32*)(d + 0x50) = ((a3 < lbl_805FEB0C) ? 1 : 0) | 4;
     *(u32*)(d + 0x64) = LightningHash48();
-    fn_801E8D74(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + *(u16*)(*(u8**)(e + 4) + 0x32) * 0xC, e, d);
+    TaskList_AddTail(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + *(u16*)(*(u8**)(e + 4) + 0x32) * 0xC, e, d);
 }
 }

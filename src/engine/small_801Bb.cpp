@@ -13,10 +13,10 @@ void  fn_801B737C(void* a, void* b, void* c, s32 d);             // 0x801B737C
 void* fn_801DA798(void* p);                                      // 0x801DA798
 u8* fn_801E7BC4(u8* p, s32 del);                               // 0x801E7BC4
 s32 fn_801E9678(void* list, void* handle);                          // 0x801E9678
-void* fn_801E9D18(void* p, u32 hash, s32 size);                  // 0x801E9D18
-u8*  fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);      // 0x801EB7A4
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);                  // 0x801E9D18
+u8*  NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);      // 0x801EB7A4
 void* fn_801EB94C(void* p);                                      // 0x801EB94C
-void  fn_801EBA20(void* list, void* item);                                     // 0x801EBA20
+void  NodePool_FreeItem(void* list, void* item);                                     // 0x801EBA20
 void* MemAllocDefault(u32 size);                                 // 0x801D4650
 void* ObjAlloc(u32 size);                                        // 0x801D4414
 void  operator_delete(void* p);                                  // 0x801D426C
@@ -123,7 +123,7 @@ extern "C" void fn_801B3378(u8* p, u8* key) {
 }
 
 // 0x801B38BC
-// Walks the linked list hanging off the object at +0x60 and calls fn_801EBA20 on that object for each node.
+// Walks the linked list hanging off the object at +0x60 and calls NodePool_FreeItem on that object for each node.
 extern "C" void fn_801B38BC(u8* p) {
     u8* obj = *(u8**)(p + 0x60);
     u8* list = *(u8**)(obj + 0x14);
@@ -131,7 +131,7 @@ extern "C" void fn_801B38BC(u8* p) {
     while (cur) {
         u8* next = *(u8**)(cur - 4);
         next = next ? next + 8 : NULL;
-        fn_801EBA20(*(u8**)(p + 0x60), cur);
+        NodePool_FreeItem(*(u8**)(p + 0x60), cur);
         cur = next;
     }
 }
@@ -144,7 +144,7 @@ extern "C" void fn_801B402C(void* obj) {
     *(s32*)(p + 0x4) = 0;
     u8* buf = (u8*)MemAllocDefault(0x2c);
     *(u8**)(p + 0x8) = buf;
-    if (buf) fn_801EB7A4(buf, 4, 1, 0x10, 1);
+    if (buf) NodePool_Construct(buf, 4, 1, 0x10, 1);
     *(u8*)(p + 0x0) = 0;
 }
 
@@ -169,7 +169,7 @@ extern "C" void fn_801B40E4(u8* p) {
     }
     u8* next = *(u8**)(node - 0x4);
     next = next ? next + 8 : NULL;
-    fn_801EBA20(*(u8**)(p + 0x8), node);
+    NodePool_FreeItem(*(u8**)(p + 0x8), node);
     *(u8**)(p + 0x4) = next;
     if (!next) *(u8*)(p + 0x0) = 0;
 }
@@ -282,7 +282,7 @@ void StopBouncingOverlayAlpha(void* a0) {
         lbl_806010F8 = StringHash(lbl_80383E20);
         lbl_805FB6B0 = 1;
     }
-    u8* item = (u8*)fn_801E9D18(p + 0xfc, lbl_806010F8, 0xf8);
+    u8* item = (u8*)TaskList_FindByKey(p + 0xfc, lbl_806010F8, 0xf8);
     if (item) {
         u16 v = *(u16*)(item + 0x7c);
         fn_801E9678(p + 0xfc, &v);

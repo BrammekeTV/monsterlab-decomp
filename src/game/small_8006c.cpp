@@ -37,7 +37,7 @@ void  Entity_Teardown(u8* p);                                    // 0x801B4520
 void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                    // 0x8012F8B8
 s32   AnimSetFindClip(void* set, s32 anim);                  // 0x801AC2FC
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);     // 0x80069350
-void  fn_8018BEA4(void* p, f32 t);                           // 0x8018BEA4
+void  AnimPlayer_SetTimeFraction(void* p, f32 t);                           // 0x8018BEA4
 void  AnimPlayerRestart(void* p);                                  // 0x8018C3D0
 void  Entity_HandleEvent(u8* obj, u8* ev);                          // 0x801B5D94
 void  Prop_ApplyHighlight(u8* p);                                    // 0x8006C3FC
@@ -179,10 +179,10 @@ void fn_80069598(u8* obj, s32 anim) {
 }
 
 // 0x800695F0
-// Calls the object's virtual slot 0x10; if it returns a non-null object, calls fn_8018BEA4 on it with t.
+// Calls the object's virtual slot 0x10; if it returns a non-null object, calls AnimPlayer_SetTimeFraction on it with t.
 void fn_800695F0(u8* obj, f32 t) {
     void* r = (*(VFnRetPtr0*)(*(u8**)obj + 0x10))(obj);
-    if (r != 0) fn_8018BEA4(r, t);
+    if (r != 0) AnimPlayer_SetTimeFraction(r, t);
 }
 
 // 0x8006B974

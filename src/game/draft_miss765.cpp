@@ -16,7 +16,7 @@ u8* fn_801ADF4C(u8* a3);                                                  // 0x8
 u8* fn_801ADF54(u8* a3);                                                  // 0x801ADF54
 u8* fn_801ADF5C(u8* a3);                                                  // 0x801ADF5C
 u8* fn_801ADF64(u8* a3);                                                  // 0x801ADF64
-s32 fn_801C2C60(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist); // 0x801C2C60
+s32 RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist); // 0x801C2C60
 s32 fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist); // 0x801C3170
 s32 fn_801F72F0(u8* arg0, f32* arg1, u8* arg2);                           // 0x801F72F0
 f64 fn_8033F1F4(f64 x);                                                   // 0x8033F1F4 (MSL acos)
@@ -74,7 +74,7 @@ s32 CollisionPrimitive_Sphere_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s3
         fn_80052638();
         b = fn_801ADF54(arg2);
         a = fn_801ADF4C(arg2);
-        if (fn_801C2C60(*(f32*)(arg0 + 0x3C), arg0 + 0x14, a, b, &spC, &sp50[0].x, sp18) != 0) {
+        if (RayVsSphere(*(f32*)(arg0 + 0x3C), arg0 + 0x14, a, b, &spC, &sp50[0].x, sp18) != 0) {
             if (spC > 0) {
                 Vec3Copy((Vec3*)arg3, &sp50[0]);
                 *(f32*)(arg3 + 0x18) = sp18[0];

@@ -48,7 +48,7 @@ s32   DisplayList_BytesWritten(void* p);                                     // 
 u8*   fn_8016EB20(u8* m);                                       // 0x8016EB20 (returns its argument)
 u8*   fn_8016EB4C(u8* m);                                       // 0x8016EB4C (returns m + 0x18)
 void  fn_80174A24(u8* p, u32 color);                            // 0x80174A24
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 u8*   fn_801D6790(u8* cam);                                     // 0x801D6790 (returns the camera's matrix block)
 u8*   fn_801D6D78(void);                                        // 0x801D6D78 (camera record)
 void   fn_801D7900(u8* a3, u8* a4);                              // 0x801D7900
@@ -178,7 +178,7 @@ extern "C" {
 // Draws one camera-facing beam: builds an orthonormal frame around the direction vec (using a helper
 // axis picked from its smallest/largest component), posts it with the node, fills the colour records
 // and submits the 0x22 quads (twice in the second mode).
-void fn_801D82AC(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 farg1) {
+void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 farg1) {
     u8   sp108[0x48];
     u8   spD8[0x30];
     Vec3 spC8;
@@ -342,7 +342,7 @@ u8* fn_801D5850(void) {
 // Uploads the line-strip vertices of the draw object (3 vertices of 0x18 bytes per source triple) into
 // the vertex buffer, switches the GX line state on (texture setup from the strip's texture record, or
 // off when there is none) and submits the strip.
-void fn_801E2BB4(u8* arg0) {
+void LineStrip_DrawTextured(u8* arg0) {
     if (!(*(s32*)(arg0 + 0x4C) & 0x80000)) return;
     fn_801E29D4(arg0);
     if (!(*(s32*)(arg0 + 0x4C) & 0x3FFFF)) return;
@@ -424,9 +424,9 @@ void fn_801E2BB4(u8* arg0) {
 }
 
 // 0x801E32E4
-// Variant of fn_801E2BB4 for untextured strips: 3 vertices of 0x10 bytes per source triple, the line
+// Variant of LineStrip_DrawTextured for untextured strips: 3 vertices of 0x10 bytes per source triple, the line
 // state is only switched off when it was on, and the strip goes out through fn_80152620.
-void fn_801E32E4(u8* arg0) {
+void LineStrip_DrawPlain(u8* arg0) {
     if (!(*(s32*)(arg0 + 0x4C) & 0x80000)) return;
     fn_801E29D4(arg0);
     if (!(*(s32*)(arg0 + 0x4C) & 0x3FFFF)) return;
@@ -467,7 +467,7 @@ void fn_801E32E4(u8* arg0) {
 // Catalog loader start-up: allocates the loader's buffer and its 8 per-slot tables, reads the catalog
 // file (name) into buf through the async queue, copies the catalog's two record tables
 // (0x18-byte and 0x40-byte entries) into the loader and opens a stream handle for each named entry.
-void fn_801E54E4(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4) {
+void SirLoader_Startup(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4) {
     s32 mode;
     s32 handle;
     char name[0x100];
@@ -493,7 +493,7 @@ void fn_801E54E4(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4) {
     }
     ZoneLog(arg0, "Check catalog exists");
     ZoneLog(arg0, "Read catalog...");
-    *(void**)(arg0 + 0x7B4) = fn_801D40E0(0x1C);
+    *(void**)(arg0 + 0x7B4) = MemAllocCounted(0x1C);
 
     u8* rec = fn_801E4B98(lbl_8048A8B4);
     fn_801E4BE4(lbl_8048A8B4, rec, arg1, "r");

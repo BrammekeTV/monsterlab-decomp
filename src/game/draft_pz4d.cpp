@@ -247,7 +247,7 @@ void fn_801B3940(void* menu) {
 // manager mgr: timing/scale fields, position, a slot taken from the manager's slot ring (fx+0x60),
 // optional effect handles for light (+0x78) and a pooled marker; bumps the manager's live count.
 // Returns fx.
-u8* fn_801C7B20(u8* fx, u8* desc, const f32* pos, u8* mgr) {
+u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr) {
     *(s32*)(fx + 0x7C) = 0;
     if ((*(u32*)(desc + 0x1A8) >> 6) & 1) {
         f32 one = 1.0f;
@@ -667,7 +667,7 @@ void fn_801DFB58(u8* cmd, s32 mode) {
 // both come from a[6..8], row 0 is a[0..2] negated, translation a[9..11] (plus a random camera shake of
 // +-lbl_805FB80C/2 per axis when the shake amount is positive). The matrix goes through Basis_Orthonormalize, rows
 // 0 and 2 are negated again, and the result is stored and passed to fn_8016E304.
-void fn_801D6A4C(void* cam, const f32* a) {
+void Camera_BuildViewMatrix(void* cam, const f32* a) {
     f32 m[12];
     m[1] = 0.0f;
     m[0] = 1.0f;

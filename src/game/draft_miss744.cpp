@@ -27,8 +27,8 @@ u8*  fn_801094F4(char* name, s32 flags);                             // 0x801094
 s32  fn_80109A0C(s32 id);                                            // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
 
-void fn_801ED788(f32* out, u8* a1);                                  // 0x801ED788
-f32  fn_801F60F8(f32 farg0, f32 farg1);                              // 0x801F60F8
+void NodeRef_GetPosition(f32* out, u8* a1);                                  // 0x801ED788
+f32  Atan2Safe(f32 farg0, f32 farg1);                              // 0x801F60F8
 
 extern u8 lbl_803C4298[];                   // 0x803C4298 (+8: camera object)
 extern const char lbl_80354800[];           // 0x80354800 "Not found"
@@ -124,7 +124,7 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
         f32 pos[3];
         f32 d[3];
         f32 n[3];
-        fn_801ED788(pos, arg0 + 0x68);
+        NodeRef_GetPosition(pos, arg0 + 0x68);
         d[0] = pos[0] - *(f32*)(cam + 0x98);
         d[1] = pos[1] - *(f32*)(cam + 0x9C);
         d[2] = pos[2] - *(f32*)(cam + 0xA0);
@@ -139,7 +139,7 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
             n[1] = d[1] * inv;
             n[2] = d[2] * inv;
         }
-        f32 yaw = NormalizeYaw(fn_801F60F8(n[1], n[0]));
+        f32 yaw = NormalizeYaw(Atan2Safe(n[1], n[0]));
         cam = *(u8**)(lbl_803C4298 + 8);
         f32 diff = NormalizeYaw(yaw - *(f32*)(cam + 0xB4));
         f32 dead = *(f32*)(arg0 + 0x58);

@@ -9,7 +9,7 @@ void* MemAllocSmall(u32 size);                                       // 0x801D41
 
 u32   StrLength(const char* s);                                      // 0x80221284
 void* MemCopy(void* dst, const void* src, u32 n);
-void* fn_801D40E0(s32 n);                                            // 0x801D40E0
+void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 void  operator_delete(void* p);                                      // 0x801D426C
 u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
 void  MidiEventList_Append(void* p, u8* ev);                                  // 0x8021F338
@@ -89,7 +89,7 @@ u32 XMidiSongReader_GetTicksPerSecond(u8* arg0) {
     u32 tempo = 0x7A120;
     u8 seq[0x20];
     u16 div = MidiFile_GetDivision(*(u8**)arg0);
-    u8* buf = (u8*)fn_801D40E0(0x1004);
+    u8* buf = (u8*)MemAllocCounted(0x1004);
     if (buf != 0) {
         buf = MidiEventList_Init(buf);
     }
@@ -172,7 +172,7 @@ void MidiTrack_Step(u8* arg0, u32* arg1) {
 u8* MidiTrack_FindFirstMetaEvent(u8* arg0, u32* arg1) {
     s32 ticks;
     u8 seq[0x20];
-    u8* buf = (u8*)fn_801D40E0(0x1004);
+    u8* buf = (u8*)MemAllocCounted(0x1004);
     if (buf != 0) {
         buf = MidiEventList_Init(buf);
     }

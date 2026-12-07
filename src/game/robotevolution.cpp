@@ -62,7 +62,7 @@ void  RobotEvolutionSmasher_Start(u8* p);                                       
 
 void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                                                 // 0x80093C20
 
-void* fn_801D40E0(s32 n);                                                         // 0x801D40E0
+void* MemAllocCounted(s32 n);                                                         // 0x801D40E0
 
 void* fn_80209814(void* v);                                                       // 0x80209814
 
@@ -208,9 +208,9 @@ extern f32 lbl_805FDAA8;     // 0x805FDAA8
 
 void ExperimentBase_UpdateHints(u8* p, f32 dt);                                        // 0x800704AC
 
-void fn_8018BF60(u8** arg0, f32 farg0);                                 // 0x8018BF60
+void AnimPlayer_WrapTime(u8** arg0, f32 farg0);                                 // 0x8018BF60
 
-s32 fn_801EC880(u8* p, u32 hash);                                       // 0x801EC880
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);                                       // 0x801EC880
 
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);                        // 0x801ECD1C
 }
@@ -499,7 +499,7 @@ void RobotEvolution_UpdateHints(u8* arg0, f32 farg0) {
         for (s32 i = 0; i < 3; i++) {
             u8* obj = *(u8**)(slot + 0xAC);
             u8** r = (*(FnPtrObj*)(*(u8**)obj + 0x10))((u8**)obj);
-            if (r != NULL) fn_8018BF60(r, sp[i]);
+            if (r != NULL) AnimPlayer_WrapTime(r, sp[i]);
             slot += 0x48;
         }
     }
@@ -527,7 +527,7 @@ void RobotEvolution_UpdateHints(u8* arg0, f32 farg0) {
     u8* r4 = *(u8**)(arg0 + 0xA4);
     if (*(u32*)(*(u8**)(r4 + 0xA0) + 0xF0) & 0x10) {
         u8* tbl = r4 + 0x94;
-        fn_801ECD1C(tbl, fn_801EC880(tbl, 0xF3C07FC1u), 0);
+        fn_801ECD1C(tbl, AttachedEffects_FindRecord(tbl, 0xF3C07FC1u), 0);
     }
 }
 
@@ -673,7 +673,7 @@ void RobotEvolution_UpdateSelection(u8* p, f32 /*unused dt*/) {
         (*(VSetHiddenFn*)(*(u8**)obj + 0x14))(obj, 1);
         ScopedLockDtor(&lock, -1);
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }
@@ -759,7 +759,7 @@ void RobotEvolution_UpdateRound(u8* arg0, f32 farg0) {
         }
         if (expired != 0) {
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -861,7 +861,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
             *(f32*)(p + 0x7F0) = 1.0f + *(f32*)(p + 0x7EC);
         }
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }
@@ -889,7 +889,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
         *(s32*)(p + 0x7FC) = state;
         *(u8*)(p + 0x7E4) = 1;
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }

@@ -24,12 +24,12 @@ s32    ZoneSlot_GetZone(u8* world, s32 slot);                     // 0x80138964
 s32    fn_8016EC2C(u8* view, u8* a, u8* b, u8* c);           // 0x8016EC2C
 void   fn_8016FB20(void* view);                              // 0x8016FB20
 void   fn_80170044(void* view);                              // 0x80170044
-void   fn_80182ABC(u8* p);                                   // 0x80182ABC
-void   fn_80183CFC(u8* p);                                   // 0x80183CFC
-void   fn_80183E88(u8* p);                                   // 0x80183E88
+void   SgDrawQueue_Init(u8* p);                                   // 0x80182ABC
+void   SgDrawQueue_Flush(u8* p);                                   // 0x80183CFC
+void   SgDrawQueue_Free(u8* p);                                   // 0x80183E88
 s32    fn_801D3A60(s32 zone);                                // 0x801D3A60
 void   fn_801D6780(void);                                    // 0x801D6780
-void   fn_801D7F18(u8* cam);                                 // 0x801D7F18
+void   Fog_ApplyRecord(u8* cam);                                 // 0x801D7F18
 void   fn_801DAAFC(void* zoneObj);                           // 0x801DAAFC
 void   fn_801DAFEC(void* obj, f32* e, f32* d, f32* c);      // 0x801DAFEC
 void   fn_801DB0A0(void* obj, s32 a, s32 b);                 // 0x801DB0A0
@@ -239,9 +239,9 @@ void fn_80133E60(u8* arg0) {
     *(f32*)(lbl_8047C640 + 0x60) = sumA;
     *(f32*)(lbl_8047C640 + 0x64) = sumB;
     *(f32*)(lbl_8047C640 + 0x68) = sumC;
-    fn_801D7F18(lbl_8047C640);
+    Fog_ApplyRecord(lbl_8047C640);
     fn_8016FB20(lbl_805FB75C);
-    fn_80182ABC(lbl_80412B20);
+    SgDrawQueue_Init(lbl_80412B20);
 
     // The zone's own object.
     DrawZoneObj(((void**)*(u8**)(*(u8**)arg0 + 0x1B0))[0]);
@@ -313,8 +313,8 @@ void fn_80133E60(u8* arg0) {
         if (tmp != NULL) BufferFree(tmp);
     }
 
-    fn_80183CFC(lbl_80412B20);
-    fn_80183E88(lbl_80412B20);
+    SgDrawQueue_Flush(lbl_80412B20);
+    SgDrawQueue_Free(lbl_80412B20);
 
     u32 charHash = *(u32*)(*(u8**)(*(u8**)(*(u8**)arg0 + 0x8) + 0x9C) + 0x8);
     if (charHash != kHashCompositeCharacter) {

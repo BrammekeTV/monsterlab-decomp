@@ -15,8 +15,8 @@ u8*    AnimSetGetClip(void* set, s32 index);                   // 0x801AC164
 s32    AnimSetFindClip(void* set, s32 anim);                   // 0x801AC2FC
 void   operator_delete(void* p);                               // 0x801D426C
 s32 TriggerDoAction(void* action, void* a1, void* a2);      // 0x801E0054 (three arguments in the asm)
-u32    fn_801EC880(u8* p, u32 hash);                           // 0x801EC880
-void   fn_801ECFA0(u8* p, s32 idx);                            // 0x801ECFA0
+u32    AttachedEffects_FindRecord(u8* p, u32 hash);                           // 0x801EC880
+void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);                            // 0x801ECFA0
 void   fn_801C83AC(u8* mgr, u8* item);                         // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
 void* fn_801ACCA0(u8* arg0, s32 arg1);                         // 0x801ACCA0
@@ -173,12 +173,12 @@ extern "C" void GameEntity_FireTouchTriggers(u8* a, u8* b) {
 
 // 0x8005979C
 // Looks up hash 0xCC70BCDE in the table at self+0x94; if found, removes the record with
-// fn_801ECFA0. When clear is nonzero, zeroes the counter at self+0x9FC.
+// AttachedEffects_ReleaseRecord. When clear is nonzero, zeroes the counter at self+0x9FC.
 extern "C" void CharacterHideQuestGiverEffect(u8* self, s32 clear) {
     u8* table = self + 0x94;
-    s32 idx = (s32)fn_801EC880(table, 0xCC70BCDEu);
+    s32 idx = (s32)AttachedEffects_FindRecord(table, 0xCC70BCDEu);
     if (idx >= 0) {
-        fn_801ECFA0(table, idx);
+        AttachedEffects_ReleaseRecord(table, idx);
     }
     if (clear != 0) {
         *(s32*)(self + 0x9FC) = 0;

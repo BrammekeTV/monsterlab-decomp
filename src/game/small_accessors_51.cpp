@@ -27,7 +27,7 @@ extern "C" s32 VideoIsPal50(u8*);
 extern "C" void fn_8020A474(s32);
 extern "C" u32 fn_8010720C(u32);
 extern "C" s32 PathSetExitBlocked(u8*, s32, s32);
-extern "C" void fn_801D5D14(u8, f32);
+extern "C" void Fader_Start(u8, f32);
 extern "C" void SaveQueueNotice(u8*, s32, s32);
 extern "C" void HudShowConversation(void*, s32);
 extern "C" void CharacterRemoveParticleEffect(u8*, s32);
@@ -303,12 +303,12 @@ void UnlockCurrentJunctionPath(BOOL a3) {
 
 // 0x800F1A10
 void InitPreloadFader(s32 a3) {
-    fn_801D5D14(a3 != 0, lbl_805FEB04);
+    Fader_Start(a3 != 0, lbl_805FEB04);
 }
 
 // 0x801D663C
 void InitFader(s32 a3, f32 f1) {
-    fn_801D5D14(a3 != 0, f1);
+    Fader_Start(a3 != 0, f1);
 }
 
 // 0x800F7634

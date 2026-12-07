@@ -17,13 +17,13 @@ u32   RandomU32(void);                                              // 0x8014346
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);                  // 0x8016195C
 s32   FrameFx_IsActive(void* obj, s32 n);                                // 0x80162B6C
 void  FrameFx_FlagById(void* obj, s32 n);                                // 0x801629D0
-void  fn_801ED788(f32* out, u8* a1);                                // 0x801ED788
+void  NodeRef_GetPosition(f32* out, u8* a1);                                // 0x801ED788
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 void* EventPost(s32 id, void* sender);                              // 0x801F3918
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);      // 0x80209ABC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 void  fn_8020A398(s32 handle);                                      // 0x8020A398
-void* fn_801D40E0(s32 n);                                           // 0x801D40E0
+void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
 void  fn_8020B024(f32 v);                                           // 0x8020B024
 f32   AudioGetMusicVolume(void);                                            // 0x8020B05C
@@ -137,12 +137,12 @@ void Entity_SleepFSM(void* a0) {
     *(u32*)(fsm + 0x28) |= 0x200;
 }
 
-// Spawns effect a0 at the position given by a1 (fn_801ED788 fills x, y, z), with a
+// Spawns effect a0 at the position given by a1 (NodeRef_GetPosition fills x, y, z), with a
 // fixed fourth component.
 // 0x801DBED4
 void SpawnParticleAt(u32 a0, u32 a1) {
     f32 p[4];
-    fn_801ED788(p, (u8*)(uintptr_t)a1);
+    NodeRef_GetPosition(p, (u8*)(uintptr_t)a1);
     p[3] = lbl_805FFF78;
     SpawnEffectAt(lbl_8047C760, a0, p, 0);
 }
@@ -164,11 +164,11 @@ void PlayGlobalLoopingGroupSound_NoLoad(u32 a0) {
     lbl_805F9980 = PlaySound(a0, 0, 0, 0, 0, 0);
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if that
+// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
 // returned something). Shared by the global volume functions.
 static void EnsureVoiceSfxHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

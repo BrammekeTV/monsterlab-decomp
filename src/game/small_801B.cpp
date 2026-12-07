@@ -6,7 +6,7 @@ void  operator_delete(void* p);                                 // 0x801D426C
 void  BufferFree(void* p);                                      // 0x801D4980
 void  WPADControlMotor(s32 chan, u32 command);                  // 0x80272E3C
 void  fn_80234418(void* p);                                     // 0x80234418
-void  fn_801EB748(void* p);                                     // 0x801EB748
+void  NodePool_FreeBlocks(void* p);                                     // 0x801EB748
 void  fn_801B3430(u8* a3, s32 a4);                              // 0x801B3430
 void  fn_801B3940(void* p);                                     // 0x801B3940
 void  fn_801B7524(void* p);                                     // 0x801B7524
@@ -40,7 +40,7 @@ u8* PhysicsBody_FindShapeByKey(u8* p, u32 key) {
 
 // 0x801B1724
 // Linear search of the pointer array at +0xC (count at +0x10) for a non-null element whose u32 at +8 matches.
-u8* fn_801B1724(u8* p, u32 key) {
+u8* ChildNodes_FindByHash(u8* p, u32 key) {
     s32 count = *(s32*)(p + 0x10);
     for (s32 i = 0; i < count; i++) {
         u8* arr = *(u8**)(p + 0xc);
@@ -190,10 +190,10 @@ void MotionRecognizer_Update(u8* p, f32 f1) {
 }
 
 // 0x801B37C4
-// Deleting destructor: calls fn_801EB748 on the pointer at +0x60, then frees if del > 0.
-u8* fn_801B37C4(u8* p, s32 del) {
+// Deleting destructor: calls NodePool_FreeBlocks on the pointer at +0x60, then frees if del > 0.
+u8* DebugMenu_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801EB748(*(void**)(p + 0x60));
+        NodePool_FreeBlocks(*(void**)(p + 0x60));
         if (del > 0) operator_delete(p);
     }
     return p;

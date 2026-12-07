@@ -26,7 +26,7 @@ BOOL ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 void fn_8010A374(void);                                        // 0x8010A374
 
 s32 fn_801E9678(void* list, void* handle);                     // 0x801E9678
-void* fn_801E9D18(void* p, u32 hash, s32 size);                // 0x801E9D18
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);                // 0x801E9D18
 
 void fn_802209D0(void (*cb)(void));                            // 0x802209D0
 void fn_80220A1C(s32 a);                                       // 0x80220A1C
@@ -99,7 +99,7 @@ void MeshStopBouncingOverlayAlpha(void* a0, void* a1) {
     u8* rec = *(u8**)((u8*)a1 + 0x10);
     const char* name = (rec != NULL) ? *(const char**)(rec + 0x5C) : NULL;
     if (name == NULL) return;
-    u8* entry = (u8*)fn_801E9D18(list, StringHash(name), 0xF8);
+    u8* entry = (u8*)TaskList_FindByKey(list, StringHash(name), 0xF8);
     if (entry == NULL) return;
     u16 handle = *(u16*)(entry + 0x7C);
     fn_801E9678(list, &handle);

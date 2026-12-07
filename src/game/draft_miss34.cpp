@@ -19,7 +19,7 @@ f32   cosf(f32 x);                                                  // 0x8033EC9
 f32   sinf(f32 x);                                                  // 0x8033F0A4 (MSL)
 void  Prop_AttachProjectile(u8* a0, u32 a1, s32* a2);                         // 0x8006B808
 void  Projectile_LaunchAtTarget(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);  // 0x800ECCCC
-u32   fn_801EC880(u8* p, u32 hash);                                 // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                 // 0x801EC880
 void  fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
 s32   fn_801098DC(s32 a0);                                          // 0x801098DC
 s32   fn_80109A0C(s32 id);                                            // 0x80109A0C
@@ -90,7 +90,7 @@ void PropFireProjectileAtActiveTarget(u32 a0, u32 a1, u32 a2, f32 a3) {
         var_r0 = -1;
     }
     if (var_r0 < 0) {
-        hit = (s32)fn_801EC880(self + 0x94, *(u32*)(temp_r4 + 0xCC));
+        hit = (s32)AttachedEffects_FindRecord(self + 0x94, *(u32*)(temp_r4 + 0xCC));
         *(s32*)ap = 0;
         if (hit >= 0 && hit < 0x100) {
             *(u8*)(ap + 0x2) = (u8)hit;

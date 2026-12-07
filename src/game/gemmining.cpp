@@ -132,7 +132,7 @@ s32   Pickaxe_UpdateSwingState(u8* p);                                        //
 
 void  PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 
 u8*   fn_801F61AC(u8* arg0, s32 arg1);                           // 0x801F61AC
 
@@ -523,7 +523,7 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
         if (target != NULL && *(s32*)(target + 0x8) == 1) {
             *(u8**)(arg0 + 0x14) = target;
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -547,7 +547,7 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
         if (anim == NULL) {
             anim = (u8*)UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), 0xBB143141u);
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -827,7 +827,7 @@ void Gem_Update(u8* p, f32 dt) {
         }
         if (*(s32*)(p + 0x4) < *(s32*)(p + 0x0)) return;
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }
@@ -890,7 +890,7 @@ void Gem_Update(u8* p, f32 dt) {
             if (*(s32*)(q + 0x10) != 0) fn_8019BC80(q, 1);
         }
         if (lbl_805FBBAC == NULL) {
-            void* v = fn_801D40E0(1);
+            void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
             lbl_805FBBAC = v;
         }

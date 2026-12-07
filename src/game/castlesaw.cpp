@@ -71,7 +71,7 @@ BOOL  fn_801B50B0(void* unused, u8* obj);                                     //
 
 s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);          // 0x801B5338
 
-void  fn_801EC080(u8* a, u8* b);                                              // 0x801EC080
+void  AttachedEffects_Update(u8* a, u8* b);                                              // 0x801EC080
 
 void  CastleSaw_TreeEqualRange(u8** out, u8* tree, u32* key);                              // 0x800A3638
 
@@ -111,7 +111,7 @@ s32   RaySceneTest(void* ray);                                     // 0x80070458
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 
-void* fn_801D40E0(s32 n);                                          // 0x801D40E0
+void* MemAllocCounted(s32 n);                                          // 0x801D40E0
 
 void* fn_80209814(void* v);                                        // 0x80209814
 
@@ -159,7 +159,7 @@ extern f32 lbl_805FDEB0;                // float constant
 extern f32 lbl_805FDEB4;                // float constant
 
 extern "C" {
-u32   fn_801EC880(u8* p, u32 hash);                        // 0x801EC880
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                        // 0x801EC880
 
 void  fn_801ECD1C(u8* p, s32 idx, s32 immediate);          // 0x801ECD1C
 
@@ -182,11 +182,11 @@ u32 RandomU32(void);                    // 0x80143460
 
 void SawPathTree_EqualRange(u8** out, u8* tree, s32* key);   // 0x800A50B4
 
-void fn_801EC8C4(u8* p, u32 a, u32 b);                           // 0x801EC8C4
+void AttachedEffects_Start(u8* p, u32 a, u32 b);                           // 0x801EC8C4
 
 void SawBlade_CheckObstacles(u8* a, u8* b);                                  // 0x800A71F0
 
-void  fn_8018BEA4(u8* p, f32 t);                                    // 0x8018BEA4
+void  AnimPlayer_SetTimeFraction(u8* p, f32 t);                                    // 0x8018BEA4
 }
 
 extern s32   lbl_80346A78[];         // 3 weights per difficulty
@@ -982,7 +982,7 @@ void SawPath_Register(u8* arg0, u8* arg1, s32 arg2) {
 
 // 0x800A3E08
 // Copies position (3 floats) and orientation (4 floats) from arg1's transform into arg0's,
-// marks it dirty, syncs the entity, then runs fn_801EC080 and SawPath_AssignObstacles.
+// marks it dirty, syncs the entity, then runs AttachedEffects_Update and SawPath_AssignObstacles.
 void SawPath_PlaceAt(u8* arg0, u8* arg1) {
     u8* src = *(u8**)(arg1 + 0x4);
     u8* dst = *(u8**)(arg0 + 0x4);
@@ -1005,7 +1005,7 @@ void SawPath_PlaceAt(u8* arg0, u8* arg1) {
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
     *(u8*)(arg0 + 0x364) = 1;
     EntitySyncTransform(arg0, 0);
-    fn_801EC080(arg0 + 0x94, arg0);
+    AttachedEffects_Update(arg0 + 0x94, arg0);
     SawPath_AssignObstacles(arg0, arg1);
 }
 
@@ -1225,7 +1225,7 @@ void SawBlade_Shutdown(u8* arg0) {
     KPADSetHoriParam(0, lbl_805FDEB0, lbl_805FDEB4);
     fn_8020A398(*(s32*)(arg0 + 0x28C));
     u8* p = arg0 + 0x94;
-    fn_801ECD1C(p, (s32)fn_801EC880(p, 0xAEB44737U), 0);
+    fn_801ECD1C(p, (s32)AttachedEffects_FindRecord(p, 0xAEB44737U), 0);
 }
 
 // 0x800A6694
@@ -1233,7 +1233,7 @@ void SawBlade_Shutdown(u8* arg0) {
 // handle at +0x28C.
 s32 SawBlade_StartSound(u8* arg0) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) {
             v = fn_80209814(v);
         }
@@ -1329,7 +1329,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     if (charge != 0) {
         if (0.0f == *(f32*)(arg0 + 0x264)) {
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -1419,7 +1419,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
     EntitySyncTransform(arg0, 0);
-    fn_801EC080(arg0 + 0x94, arg0);
+    AttachedEffects_Update(arg0 + 0x94, arg0);
     if (*(f32*)(arg0 + 0x264) < 0.2f) {
         *(s32*)(arg0 + 0x288) = 3;
     } else if (*(u8*)(arg0 + 0x274) != 0) {
@@ -1500,13 +1500,13 @@ void SawBlade_UpdateOnArm(u8* arg0, f32 farg0) {
     *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
     EntitySyncTransform(arg0, 0);
-    fn_801EC080(arg0 + 0x94, arg0);
+    AttachedEffects_Update(arg0 + 0x94, arg0);
     lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)];
     f32 dt = *(f32*)(gWorldState + 0xC);
     f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
     *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
     u8* r = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
-    fn_8018BEA4(r, *(f32*)(arg0 + 0x270));
+    AnimPlayer_SetTimeFraction(r, *(f32*)(arg0 + 0x270));
 }
 }
 
@@ -1543,7 +1543,7 @@ void SawBlade_UpdateAnim(u8* arg0) {
     f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[RaySceneTest(NULL)]);
     *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
     u8* r2 = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
-    fn_8018BEA4(r2, *(f32*)(arg0 + 0x270));
+    AnimPlayer_SetTimeFraction(r2, *(f32*)(arg0 + 0x270));
 }
 
 // 0x800A7828
@@ -1554,17 +1554,17 @@ void SawBlade_UpdateStateCue(u8* arg0) {
         return;
     }
     u8* sub = arg0 + 0x94;
-    u32 hash = fn_801EC880(sub, 0xAEB44737u);
+    u32 hash = AttachedEffects_FindRecord(sub, 0xAEB44737u);
     fn_801ECD1C(sub, (s32)hash, 0);
     switch (*(s32*)(arg0 + 0x288)) {
     case 0:
-        fn_801EC8C4(sub, hash, 0x49D0C130u);
+        AttachedEffects_Start(sub, hash, 0x49D0C130u);
         break;
     case 1:
-        fn_801EC8C4(sub, hash, 0x074B1D43u);
+        AttachedEffects_Start(sub, hash, 0x074B1D43u);
         break;
     case 2:
-        fn_801EC8C4(sub, hash, 0xA42B7C2Cu);
+        AttachedEffects_Start(sub, hash, 0xA42B7C2Cu);
         break;
     default:
         break;

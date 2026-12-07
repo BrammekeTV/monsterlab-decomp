@@ -27,7 +27,7 @@ void   Skeleton_BuildBoneMatrices(u8* obj);                                     
 
 void   AudioFx_DelayAuxCallback(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
 void   AudioFx_ChorusAuxCallback(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
-void   fn_801FD730(u8* audio);                                            // 0x801FD730
+void   AudioStreams_Shutdown(u8* audio);                                            // 0x801FD730
 s32    fn_801FD2D4(u8* audio, const char* name, s32 flag);                // 0x801FD2D4
 s32    fn_801FD420(u8* audio, s32 a, s32 b);                              // 0x801FD420
 void   fn_801FFC04(u8* audio, f32 v);                                     // 0x801FFC04
@@ -105,7 +105,7 @@ s32 fn_801FB254(u32 dirs, f32* v) {
 // Text markup: replaces the button tags ([XB], [CB], [TB], [SB], [UP], [DN], [LE], [RI], [ST],
 // [SE], [HO], [L1], [R1], [NBSP], $nonbreakingspace) with their font glyph characters and the
 // literal "\n" with a newline, repeating each replacement until none is left. self is unused.
-void fn_801F020C(u8* self, char* line) {
+void StringTable_ReplaceButtonTags(u8* self, char* line) {
     static const char* const kTags[13] = {
         "[XB]", "[CB]", "[TB]", "[SB]", "[UP]", "[DN]", "[LE]", "[RI]", "[ST]", "[SE]", "[HO]", "[L1]", "[R1]"
     };
@@ -123,7 +123,7 @@ void fn_801F020C(u8* self, char* line) {
 // 0x801F1A48
 // Bounding box of four points (x,y,z triples at +0x1C, +0x28, +0x34, +0x40): writes the center to
 // center and the half extent (max - center) to half.
-void fn_801F1A48(u8* p, f32* center, f32* half) {
+void BoundsOfFourPoints(u8* p, f32* center, f32* half) {
     f32 mn[3], mx[3];
     for (s32 i = 0; i < 3; i++) {
         f32 a = *(f32*)(p + 0x1c + i * 4);
@@ -448,7 +448,7 @@ s32 fn_8020AB5C(const char* name, s32 flag) {
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }
-    fn_801FD730(gAudio);
+    AudioStreams_Shutdown(gAudio);
     lbl_805FBBB3 = 0;
     lbl_805FBBA8 = (u8)flag;
     if (name == NULL || *(s32*)fn_80208CE8() == 0) return 0;

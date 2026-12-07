@@ -31,7 +31,7 @@ void  fn_801B75AC(void* p);                                       // 0x801B75AC
 void  fn_801C7E9C(u8* item, u8* mgr);                             // 0x801C7E9C
 
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
-void  fn_801EBA20(void* list, void* item);                        // 0x801EBA20
+void  NodePool_FreeItem(void* list, void* item);                        // 0x801EBA20
 void  fn_801EF1A8(u8* heap, u8* arg);                             // 0x801EF1A8
 
 void  operator_delete(void* p);                                   // 0x801D426C
@@ -321,7 +321,7 @@ void fn_801C83AC(u8* mgr, u8* item) {
         u8* m = *(u8**)(item + 0x14 + i * 4);
         if (m != NULL) *(s32*)(m + 0x68) = 0;
     }
-    fn_801EBA20(*(void**)(mgr + 0xC), item);
+    NodePool_FreeItem(*(void**)(mgr + 0xC), item);
     *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
 }
 
@@ -349,7 +349,7 @@ void fn_801C849C(u8* mgr, u8* item) {
         u8* m = *(u8**)(item + 0x14 + i * 4);
         if (m != NULL) *(u32*)m |= 4;
     }
-    fn_801EBA20(*(void**)(mgr + 0xC), item);
+    NodePool_FreeItem(*(void**)(mgr + 0xC), item);
     *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
 }
 
@@ -378,7 +378,7 @@ void* ObjAlloc(u32 size) {
 // Removes an item from the list (item - 8 is its link node: +0 prev, +4 next; list +0x14 head,
 // +0x18 free-list owner or NULL for the list itself) and pushes the node onto the free list at
 // +0x10; decrements the list's count (+0xC).
-void fn_801EBA20(void* list, void* item) {
+void NodePool_FreeItem(void* list, void* item) {
     u8* l = (u8*)list;
     u8* node = (u8*)item - 8;
     u8* owner = *(u8**)(l + 0x18);

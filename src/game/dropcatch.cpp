@@ -54,7 +54,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E
 
 void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 
-void* fn_801D40E0(s32 n);                                             // 0x801D40E0
+void* MemAllocCounted(s32 n);                                             // 0x801D40E0
 
 void* fn_80209814(void* v);                                           // 0x80209814
 }
@@ -144,16 +144,16 @@ static void ObjControllerCall(u8* o, s32 arg) {
 // Creates the voice SFX handle lbl_805FBBAC once (inlined four times in the original).
 static void EnsureVoiceSfxHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
 }
 
-// Creates the voice SFX handle on first use (fn_801D40E0, then fn_80209814 if that returned non-NULL).
+// Creates the voice SFX handle on first use (MemAllocCounted, then fn_80209814 if that returned non-NULL).
 static void EnsureVoiceSfx(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -163,7 +163,7 @@ static void EnsureVoiceSfx(void) {
 // Lazily creates the voice SFX handle (lbl_805FBBAC) the first time a sound is played.
 static inline void EnsureVoiceHandle() {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }

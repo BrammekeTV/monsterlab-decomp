@@ -16,10 +16,10 @@ f32 ReactorHeart_AddPressure(u8* obj, f32 v);                                // 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32   RandomU32(void);                                            // 0x80143460
 void  TextureRelease(void* texture);                               // 0x80194028
-void  fn_801ECFA0(void* widget, u32 id);                           // 0x801ECFA0
-u32   fn_801EC880(void* widget, u32 hash);                         // 0x801EC880
-void  fn_801EC8C4(void* widget, u32 id, u32 value);                // 0x801EC8C4
-void* fn_801D40E0(s32 size);                                       // 0x801D40E0
+void  AttachedEffects_ReleaseRecord(void* widget, u32 id);                           // 0x801ECFA0
+u32   AttachedEffects_FindRecord(void* widget, u32 hash);                         // 0x801EC880
+void  AttachedEffects_Start(void* widget, u32 id, u32 value);                // 0x801EC8C4
+void* MemAllocCounted(s32 size);                                       // 0x801D40E0
 void* fn_80209814(void* resource);                                 // 0x80209814
 void  fn_8020A398(s32 handle);                                    // 0x8020A398
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
@@ -74,9 +74,9 @@ extern "C" void RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects) {
     *(s32*)(obj + 0x30) = 0;
     if (target != NULL) {
         u8* animations = target + 0x94;
-        fn_801ECFA0(animations, fn_801EC880(animations, 0x53B643B8u));
-        fn_801ECFA0(animations, fn_801EC880(animations, 0x37B4DA5Bu));
-        fn_801ECFA0(animations, fn_801EC880(animations, 0x8B9BD519u));
+        AttachedEffects_ReleaseRecord(animations, AttachedEffects_FindRecord(animations, 0x53B643B8u));
+        AttachedEffects_ReleaseRecord(animations, AttachedEffects_FindRecord(animations, 0x37B4DA5Bu));
+        AttachedEffects_ReleaseRecord(animations, AttachedEffects_FindRecord(animations, 0x8B9BD519u));
     }
 
     if (playEffects != 0) {

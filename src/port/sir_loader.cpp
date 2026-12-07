@@ -804,12 +804,12 @@ static bool ImagePtrOk(u32 addr, u32 imageSize) {
     return addr == 0 || ImageSpan(addr, 1, imageSize, &off);
 }
 
-// Font data (what a kind 1 font object's +0x08 names; fn_8018979C, fn_80189EFC, fn_80189988,
-// fn_801894F4): bytes +0x00..+0x07 and +0x0D..., then u16 glyph count +0x08 and kerning count
+// Font data (what a kind 1 font object's +0x08 names; UIRfFont_MeasureString, UIRfFont_DrawString, fn_80189988,
+// UIFont_ByteSwap): bytes +0x00..+0x07 and +0x0D..., then u16 glyph count +0x08 and kerning count
 // +0x0A, 64 u16 hash buckets at +0x0C, `pages` (byte +3) page texture pointers at +0x8C, glyph
 // records of 0x10 bytes (four u16 first, count + 1 of them) and kerning records of 6 bytes (three
 // u16, count + 1 of them). The blobs in the file are big-endian; the game byte-swaps the ones it
-// reads from a file with fn_801894F4.
+// reads from a file with UIFont_ByteSwap.
 #define UI_FONT_DATA_HEADER 0x8C
 #define UI_FONT_GLYPH_SIZE  0x10
 #define UI_FONT_KERN_SIZE   6
@@ -1440,12 +1440,12 @@ static SirError ActionRecordsPlan(ImagePlan* plan, const u8* image, u32 imageSiz
 static const SirField kFxBoltFields[] = {
     { 0x00, SIR_U32, 1 },     // code: name hash, the search key (FindRecord in draft_miss346.cpp; sorted when the flag is set)
     { 0x28, SIR_PTR, 1 },     // code: texture (fn_801BF714)
-    { 0x2C, SIR_U32, 3 },     // code: draw mode (fn_801BF714 -> fn_801CA7B0), +0x30, +0x34 (fn_801BDB6C)
+    { 0x2C, SIR_U32, 3 },     // code: draw mode (fn_801BF714 -> fn_801CA7B0), +0x30, +0x34 (Trail_Update)
     { 0x38, SIR_U32, 1 },     // code: deepest level that still gets branches (fn_801BEDBC; 2 for lightning_boss)
-    { 0x3C, SIR_U32, 2 },     // code: fn_801BDB6C
-    { 0x44, SIR_F32, 4 },     // code: fn_801BDB6C (+0x44, +0x48, +0x50), fn_801BD278, fn_801BE620, Lightning_DisplaceBolt (+0x48, +0x4C)
+    { 0x3C, SIR_U32, 2 },     // code: Trail_Update
+    { 0x44, SIR_F32, 4 },     // code: Trail_Update (+0x44, +0x48, +0x50), fn_801BD278, Lightning_CreateStrand, Lightning_DisplaceBolt (+0x48, +0x4C)
     { 0x54, SIR_F32, 1 },     // code: fn_801BF4B8
-    { 0x5C, SIR_F32, 1 },     // code: fn_801BDB6C
+    { 0x5C, SIR_F32, 1 },     // code: Trail_Update
     { 0x64, SIR_U32, 1 },     // code: fn_80007D68 stores the manager here (the file has a build-time address)
     { 0x68, SIR_PTR, 1 },     // code: pool of the instances (fn_80007D68, fn_801BE44C)
     { 0x6C, SIR_PTR, 1 },     // code: callback run when an instance ends (fn_801BE44C); NULL in the file
@@ -1493,8 +1493,8 @@ static SirError FxTablePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32
     return SIR_OK;
 }
 
-// Object pool (fn_801EB7A4 builds one at run time; the two of header slots 0x10 and 0x418 come
-// ready-made in the file). fn_801EB94C takes an item from the free list, fn_801EBA20 gives it back.
+// Object pool (NodePool_Construct builds one at run time; the two of header slots 0x10 and 0x418 come
+// ready-made in the file). fn_801EB94C takes an item from the free list, NodePool_FreeItem gives it back.
 static const SirField kPoolFields[] = {
     { 0x00, SIR_U32, 4 },     // code: items per block, item size, alignment, items in use
     { 0x10, SIR_PTR, 4 },     // code: free list, used list, parent pool, block list
@@ -1591,7 +1591,7 @@ static const SirField kEntityFields[] = {
     { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (LabScan_UpdateTargetPick) aims at the Mechanist's +0x18..+0x20.
                               //       Unconverted it read as the origin and his Talk box sat in the middle of the Grand Hall
     { 0x08C, SIR_PTR, 2 },    // code: part container (fn_8012F6B0), sub-object (fn_8012F8B8)
-    { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (fn_801EC080; fn_801B4334 clears it),
+    { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (AttachedEffects_Update; fn_801B4334 clears it),
     { 0x098, SIR_PTR, 1 },    //       the attach points (kAttachPointFields)
     { 0x09C, SIR_PTR, 1 },    // code: fn_8012F8B8 reads the id at +8 of it for type 6
     { 0x0A0, SIR_PTR, 1 },    // code: animation object (Entity_Teardown frees it; a prop's: Prop_Reset, Prop_UpdateNode)
@@ -1620,8 +1620,8 @@ static const SirField kTimedFields[] = {
     { 0x050, SIR_U32, 2 },    // code: the activate / deactivate action words (CallActivateHandler, CallDeactivateHandler)
     { 0x15C, SIR_F32, 2 }, { 0x170, SIR_F32, 2 },
 };
-// An entity's attach points (+0x98, count +0x94): where effects hang on it. fn_801EC080 updates
-// them every frame: +0x00 the point's name hash (fn_801EC880 finds a point by it), +0x04 the bone
+// An entity's attach points (+0x98, count +0x94): where effects hang on it. AttachedEffects_Update updates
+// them every frame: +0x00 the point's name hash (AttachedEffects_FindRecord finds a point by it), +0x04 the bone
 // it follows (-1: the entity itself), +0x08 its matrix on that bone, +0x38 the resulting world
 // matrix, +0x68 eight effect ids, +0x88 the eight running effects, +0xA8 eight started flags.
 static const SirField kAttachPointFields[] = {
@@ -1669,8 +1669,8 @@ static const SirField kPropDefFields[] = {
 //           table and +0x38 the clip's index in the lists (AnimSet_GetSubAnim)
 //   event:  0x1C bytes: +0x00 kind (0xA83AFCFD: an action), +0x04 a condition (action word, 0x0003FFFF
 //           = none), +0x08 / +0x0C the time window in seconds, +0x18 the action word to run. The
-//           entity's update (draft_pz3e.cpp) asks fn_801ABF0C / AnimSet_FindNextRecordByHash for the events of the
-//           playing animation whose window holds the current time (fn_801ABD84) and hands +0x18 to
+//           entity's update (draft_pz3e.cpp) asks AnimSet_FindActiveRecordByHash / AnimSet_FindNextRecordByHash for the events of the
+//           playing animation whose window holds the current time (AnimRecord_IsInFrameWindow) and hands +0x18 to
 //           TriggerDoAction. These are an attack's camera moves (PlayCameraAnimation), particle
 //           effects and sounds, and every other animation's timed actions.
 // The clips themselves are not converted yet. The table and the lists may lie in different zones.
@@ -1679,8 +1679,8 @@ static const SirField kAnimSetFields[] = {
 };
 static const SirField kAnimDefFields[] = {
     { 0x00, SIR_U32, 4 },     // code: speed (+0x00, AnimSet_BindSubAnim), flags (+0x0C)
-    { 0x10, SIR_PTR, 1 },     // code: events (fn_801ABF0C, AnimSet_FindNextRecordByHash),
-    { 0x14, SIR_U32, 6 },     //       their count; floats (+0x1C, +0x20) handed to fn_8018B2CC
+    { 0x10, SIR_PTR, 1 },     // code: events (AnimSet_FindActiveRecordByHash, AnimSet_FindNextRecordByHash),
+    { 0x14, SIR_U32, 6 },     //       their count; floats (+0x1C, +0x20) handed to AnimActor_PlayClip
     { 0x2C, SIR_U32, 2 }, { 0x34, SIR_PTR, 1 }, { 0x38, SIR_U32, 1 },
     { 0x3C, SIR_U32, 2 },
 };
@@ -2366,9 +2366,9 @@ static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
     return SIR_OK;
 }
 
-// A prop's animation object (prop +0xA0), as fn_8018B2CC, fn_8018A948 and fn_8018AF28 read it:
+// A prop's animation object (prop +0xA0), as AnimActor_PlayClip, AnimActor_Update and fn_8018AF28 read it:
 //   object: +0x00 its skeleton; three 0x24-byte slots from +0x00, each with a skeleton at +0x08 and
-//           a block at +0x1C that fn_8018A78C frees; +0x74 / +0x78 / +0x7C three players, +0x80 / +0x84 two indices,
+//           a block at +0x1C that AnimActor_Destroy frees; +0x74 / +0x78 / +0x7C three players, +0x80 / +0x84 two indices,
 //           +0x88..+0xB0 times and speeds, +0xA0 / +0xA4 two bone indices, +0xC0..+0xE8 floats and
 //           a word at +0xD8, +0xEC a word, +0xF0 flags. The byte at +0x8C needs no conversion.
 //   skeleton: +0x04 its bones (0x30 bytes each, twelve floats), +0x08 their count, +0x0C one 8-byte
@@ -2480,7 +2480,7 @@ static SirError ScreenSetDbPlan(ImagePlan* plan, const u8* image, u32 imageSize,
 
 // A locator (header +0x28, count at +0x24), 0x20 bytes: +0x00 the hash of its name
 // (WorldFindLocator), +0x08 position and +0x14 rotation (PlaceOnTableLocator in draft_miss182.cpp).
-// +0x04 is the locator's zone (fn_801EDF58, for a node reference of kind 4).
+// +0x04 is the locator's zone (NodeRef_Resolve, for a node reference of kind 4).
 static const SirField kLocatorFields[] = {
     { 0x00, SIR_U32, 2 }, { 0x08, SIR_F32, 6 },
 };
@@ -3218,7 +3218,7 @@ static const SirField kLevelSlotFields[] = {
     { 0x0A0, SIR_PTR, 1 },    // code: the zone's particle systems (0x4C bytes each, SlotRopesPlan), their count in the byte at +0xA4 (fn_800098F4)
     { 0x0A8, SIR_PTR, 1 },    // code: pointers to the zone's objects, their count in the byte at +0xAC (Zone_TeardownObjects)
     { 0x0BC, SIR_U32, 1 },    // word: fn_801C668C (u8 at +0xC0: AiCharacterTrackWaypointNode)
-    { 0x0CC, SIR_U32, 2 },    // word: fn_801C6BCC, fn_801C6C80
+    { 0x0CC, SIR_U32, 2 },    // word: WaypointRef_GetRecord, fn_801C6C80
     { 0x0D4, SIR_PTR, 1 },    // code: the zone's action table (TriggerDoAction)
     { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (Zone_TeardownObjects -> fn_801DB1AC),
     { 0x0E8, SIR_U32, 1 },    //       their count

@@ -5,7 +5,7 @@
 #include "engine/math.h"
 
 extern "C" {
-void  fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);  // 0x8018B2CC
+void  AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);  // 0x8018B2CC
 void  Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
 u8* fn_801BEDBC(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent);     // 0x801BEDBC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
@@ -23,7 +23,7 @@ char* fn_80338BC0(char* s, const char* sub);                       // 0x80338BC0
 BOOL  ZoneIsLoaded(void* world, s32 zone);                         // 0x8012F408
 void* ObjAlloc(u32 size);                                          // 0x801D4414
 void  BufferFree(void* p);                                         // 0x801D4980
-void  fn_801EB748(void* p);                                        // 0x801EB748
+void  NodePool_FreeBlocks(void* p);                                        // 0x801EB748
 void* fn_801EB858(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size);  // 0x801EB858
 s32   fn_801EBD1C(u8* node, void* owner);                          // 0x801EBD1C
 void* fn_801EBD2C(void* node);                                     // 0x801EBD2C
@@ -111,7 +111,7 @@ s32 fn_801AC6B4(u8* arg0, u8* arg1, u8* arg2) {
     if (list != NULL && idx < *(s32*)(tbl + 0x1C) && idx >= 0) entry = list[idx];
 
     if (entry != NULL) {
-        fn_8018B2CC(arg1, entry, 0x10000, *(s32*)(def + 0x2C), lbl_805FFAA8, lbl_805FFAA8);
+        AnimActor_PlayClip(arg1, entry, 0x10000, *(s32*)(def + 0x2C), lbl_805FFAA8, lbl_805FFAA8);
         *(f32*)(arg1 + 0xB0) = lbl_805FFAA8;
         *(f32*)(arg1 + 0xE8) = lbl_805FFAA8;
         *(u8**)(arg2 + 0x84) = def;
@@ -123,7 +123,7 @@ s32 fn_801AC6B4(u8* arg0, u8* arg1, u8* arg2) {
 // 0x801BE620
 // Creates a lightning/rope strand between two points from the record keyed by arg1: allocates
 // the node, fills its end points and length, then midpoint-displaces the interior points.
-u8* fn_801BE620(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5) {
+u8* Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5) {
     u8* e1 = FindRecord(arg0, arg1);
     u8* e2 = NULL;
     if (arg4 != 0) e2 = FindRecord(arg0, arg4);
@@ -237,7 +237,7 @@ void fn_801C4F30(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32 scale) {
 // 0x801C63E4
 // Loads a text file into lbl_805FB700 and parses it line by line into the table at
 // lbl_805FB704 (0x10 bytes per line); returns 0 if the file cannot be opened.
-s32 fn_801C63E4(const char* path) {
+s32 Subtitles_Load(const char* path) {
     u8 file[0x60];
     if (FileStream_Open(file, path, "rt") == 0) return 0;
 
@@ -264,7 +264,7 @@ s32 fn_801C63E4(const char* path) {
 // 0x801C6724
 // Picks the zone sphere (of zone arg2) nearest to the point arg1 and stores its index in
 // out[0]; out[1] = zone, out[2..3] cleared. Stops early once the point is inside a sphere.
-void fn_801C6724(u8* out, f32* pos, s32 zone) {
+void ZoneSpheres_FindNearest(u8* out, f32* pos, s32 zone) {
     *(u8*)(out + 0) = 0xFF;
     *(u8*)(out + 1) = 0;
     *(u16*)(out + 2) = 0;
@@ -301,7 +301,7 @@ static u8* ZoneEntry(u8 idx, u8 zone) {
     return NULL;
 }
 
-// One direction of the zone-link search for fn_801C6838: if the link pair (tblA[i], tblB[i])
+// One direction of the zone-link search for ZoneSpheres_MapIndexToZone: if the link pair (tblA[i], tblB[i])
 // connects zone a to zone b, writes out and returns 1.
 static s32 LinkPair(u8* out, u8* a, u8* b, u8* def, u32 i, s32 offA, s32 offB) {
     u8* tA = *(u8**)(*(u8**)gWorldState + offA) + i * 4;
@@ -327,7 +327,7 @@ static s32 LinkPair(u8* out, u8* a, u8* b, u8* def, u32 i, s32 offA, s32 offB) {
 // Maps the zone-local sphere index b (key {index, zone}) to the matching index in zone a's
 // sphere set, directly if both are in the same zone, otherwise through the zone link table
 // (world +0x1C/+0x20, +0x18 entries). out = {index, zone, u16}; index 0xFF if no mapping.
-void fn_801C6838(u8* out, u8* a, u8* b) {
+void ZoneSpheres_MapIndexToZone(u8* out, u8* a, u8* b) {
     out[1] = 0;
     out[0] = 0xFF;
     *(u16*)(out + 2) = 0;
@@ -388,7 +388,7 @@ void fn_801C76FC(u8* arg0, void* buf0, u32 size0, void* buf1, u32 size1, void* b
 // Destructor for the structure built above: releases the three pools and the lookup block.
 void fn_801C7874(u8* arg0) {
     if (*(u8**)(arg0 + 0xC) != NULL) {
-        fn_801EB748(*(u8**)(arg0 + 0xC));
+        NodePool_FreeBlocks(*(u8**)(arg0 + 0xC));
         BufferFree(*(u8**)(arg0 + 0xC));
         *(u8**)(arg0 + 0xC) = NULL;
     }
@@ -410,12 +410,12 @@ void fn_801C7874(u8* arg0) {
         *(u8**)(arg0 + 0x10) = NULL;
     }
     if (*(u8**)(arg0 + 0x14) != NULL) {
-        fn_801EB748(*(u8**)(arg0 + 0x14));
+        NodePool_FreeBlocks(*(u8**)(arg0 + 0x14));
         BufferFree(*(u8**)(arg0 + 0x14));
         *(u8**)(arg0 + 0x14) = NULL;
     }
     if (*(u8**)(arg0 + 0x18) != NULL) {
-        fn_801EB748(*(u8**)(arg0 + 0x18));
+        NodePool_FreeBlocks(*(u8**)(arg0 + 0x18));
         BufferFree(*(u8**)(arg0 + 0x18));
         *(u8**)(arg0 + 0x18) = NULL;
     }

@@ -13,7 +13,7 @@ void  UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1
 void  UIElement_AttachToParent(void* widget, u8* obj);                           // 0x8019CAD4
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0 (4th arg is really the owner slot pointer)
-void* fn_801D40E0(s32 n);                                           // 0x801D40E0
+void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 void  fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3);       // 0x800D8CB0
@@ -353,7 +353,7 @@ static inline u8* SpawnRecAt(u8* tbl, s32 count, s32 i) {
 u8* SpawnTableCreate(void) {
     if (lbl_805FB188 != NULL) operator_delete(lbl_805FB188);
     lbl_805FB188 = NULL;
-    u8* t = (u8*)fn_801D40E0(0x324);
+    u8* t = (u8*)MemAllocCounted(0x324);
     if (t != NULL) {
         for (s32 i = 0; i < 20; i++) {
             u8* r = t + i * 0x28;

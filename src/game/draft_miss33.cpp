@@ -14,9 +14,9 @@ s32     PlaySoundAt(void* sound, int a, const void* pos, int b);            // 0
 u8*     fn_80021750(void);
 s32     CharacterGetPartHealth(u8* fighters, s32 slot);
 void    LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);
-void*   fn_801D40E0(s32 n);
+void*   MemAllocCounted(s32 n);
 void*   fn_80209814(void* v);
-void    fn_801B6878(void* a0, u32 a1, s32 a2, s32 a3);
+void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);
 void    GameLog(int level, int category, const char* fmt, ...);             // 0x8000B2F0
 
 extern u8    gGame[];
@@ -37,7 +37,7 @@ extern "C" {
 // Lazily creates the shared voice SFX handle (lbl_805FBBAC) on first use.
 static void VoiceSfxEnsureHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -140,11 +140,11 @@ void Print(u32 a0) {
 }
 
 // 0x801DDDDC
-// Sets the byte at +0x2E of sound a1 to a3, then tail-calls fn_801B6878.
+// Sets the byte at +0x2E of sound a1 to a3, then tail-calls Entity_PlayLoopingSound.
 void PlayLoopingSoundFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
     if (a0 == NULL) return;
     *(u8*)((u8*)(uintptr_t)a1 + 0x2E) = (u8)a3;
-    fn_801B6878(a0, a1, a2, a3);
+    Entity_PlayLoopingSound(a0, a1, a2, a3);
 }
 
 // 0x801DDDF0

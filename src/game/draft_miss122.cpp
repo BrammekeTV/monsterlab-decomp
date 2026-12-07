@@ -34,7 +34,7 @@ s32   UIText_SetTextId(u8* widget, u32 id, s32 flag);                // 0x8019EE
 s32   fn_801AA730(u8* dst, u8* src);                      // 0x801AA730
 void  fn_801AA760(f32* out, u32 id);                            // 0x801AA760
 
-s32   fn_801D5F6C(void);                                        // 0x801D5F6C
+s32   Fader_IsDone(void);                                        // 0x801D5F6C
 void  fn_801D65CC(f32* out);                                    // 0x801D65CC
 
 f32   fn_801F0650(void);                                        // 0x801F0650
@@ -219,7 +219,7 @@ void fn_8000C17C(u8* self) {
             r[1] = *(f32*)(c + 0x30);
             r[2] = *(f32*)(c + 0x34);
             r[3] = *(f32*)(c + 0x38);
-            if (fn_801D5F6C() == 0) {
+            if (Fader_IsDone() == 0) {
                 fn_801D65CC(safe);
                 if (safe[3] > r[3]) r[3] = safe[3];
             }

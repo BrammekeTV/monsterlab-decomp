@@ -123,8 +123,8 @@ void fn_801DA1CC(u8* p);                                              // 0x801DA
 void fn_801DA7C8(u8* p);                                              // 0x801DA7C8
 void fn_801DA81C(u8* p);                                              // 0x801DA81C
 void fn_801DB160(u8* p);                                              // 0x801DB160
-void fn_801EC080(u8* a, u8* b);                                       // 0x801EC080
-u32 fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
+void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
+u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 void fn_8012F6B0(u8* p);                                              // 0x8012F6B0
 s32 fn_802FA554(u8* rec);                                             // 0x802FA554
 s32 fn_802FABA4(u8* rec);                                             // 0x802FABA4

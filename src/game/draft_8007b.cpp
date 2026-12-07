@@ -6,7 +6,7 @@ extern "C" {
 
 s32     PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 
-void*   fn_801D40E0(s32 n);                                       // 0x801D40E0
+void*   MemAllocCounted(s32 n);                                       // 0x801D40E0
 void*   fn_80209814(void* v);                                     // 0x80209814
 void    fn_8020A398(s32 handle);                                  // 0x8020A398
 u32     fn_8020A9A8(s32 handle);                                  // 0x8020A9A8 (signature guessed)
@@ -18,10 +18,10 @@ extern void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
 
 // Entry layout: +0 sound, +4 owner, +8 id, +0xC handle (-1 = none).
 
-// Creates the voice SFX handle once (fn_801D40E0, then fn_80209814 if non-null).
+// Creates the voice SFX handle once (MemAllocCounted, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

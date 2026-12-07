@@ -23,23 +23,23 @@ void    fn_80151644(s32 a, s32 b, u8* quad);                        // 0x8015164
 void   fn_80154318(void);                                          // 0x80154318
 extern "C++" void fn_80154358(void);                                          // 0x80154358
 s32    DisplayList_BytesWritten(void* dl);                                      // 0x8015BA30
-s32    fn_8018BDE0(u8* p, s32 key);                                // 0x8018BDE0
+s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                             // 0x801B7198
 void   fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* d, f32* e);  // 0x801B7484
 void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
-u8*    fn_801C6BCC(u8* key);                                       // 0x801C6BCC
+u8*    WaypointRef_GetRecord(u8* key);                                       // 0x801C6BCC
 void   fn_801CA7B0(u32 mode);                                      // 0x801CA7B0
 s32    fn_801E9678(void* list, void* handle);                      // 0x801E9678
 void*  fn_801EB94C(void* p);                                       // 0x801EB94C
-void*  fn_801F4B6C(s32 id);                                        // 0x801F4B6C
+void*  World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
 void*  EventPost(s32 id, void* sender);                            // 0x801F3918
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 u8*    AnimSetGetClip(void* set, s32 index);                       // 0x801AC164
 s32    AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                    // 0x801AC51C
 void   fn_801B1778(void* p, s32 a);                                // 0x801B1778
-void   fn_801B6878(u8* obj, void* a1, s32 a2, s32 a3);             // 0x801B6878
-void   fn_801B69F8(u8* p);                                         // 0x801B69F8
+void   Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);             // 0x801B6878
+void   Entity_StopLoopingSound(u8* p);                                         // 0x801B69F8
 
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
 extern u8   lbl_80348950[];         // 0x80348950 (0x20-byte records, u32 at +0)
@@ -83,7 +83,7 @@ s32 fn_801B8474(u8* arg0) {
         key[0] = *(u8*)(arg0 + 8);
         key[1] = *(u8*)(arg0 + 9);
         *(u16*)(key + 2) = *(u16*)(arg0 + 0xA);
-        u8* rec = fn_801C6BCC(key);
+        u8* rec = WaypointRef_GetRecord(key);
         if (rec != NULL) {
             s32 idx = *(s32*)(arg0 + 0xC);
             if (idx != -1) {
@@ -100,7 +100,7 @@ s32 fn_801B8474(u8* arg0) {
 
 // 0x801B5420
 // Tries to start a path/probe effect for object a: the object's vfunc 0x10 yields a lookup source;
-// fn_8018BDE0(src, c) must be >= 0. Allocates a 0x2C-byte record (flag byte +0x1C = f), then
+// Skeleton_FindBoneByHash(src, c) must be >= 0. Allocates a 0x2C-byte record (flag byte +0x1C = f), then
 // fn_801B7484 fills it in. Returns 1 when started, 0 otherwise.
 s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
     typedef u8* (*SrcFn)(u8*);
@@ -108,7 +108,7 @@ s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
     if (src(a) == NULL) {
         return 0;
     }
-    if (fn_8018BDE0(src(a), c) < 0) {
+    if (Skeleton_FindBoneByHash(src(a), c) < 0) {
         return 0;
     }
     u8* rec = (u8*)ObjAlloc(0x2C);
@@ -116,7 +116,7 @@ s32 fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f) {
         return 0;
     }
     *(u8*)(rec + 0x1C) = (u8)f;
-    fn_801B7484(rec, a, b, fn_8018BDE0(src(a), c), d, e);
+    fn_801B7484(rec, a, b, Skeleton_FindBoneByHash(src(a), c), d, e);
     return 1;
 }
 
@@ -603,8 +603,8 @@ void fn_801BF714(u8* node) {
 // UI object event dispatcher: obj (+4 body: +0..8 position, +0xC..0x18 orientation, +0x20 flags,
 // +0x24 f32, +0x28 value, +0x39 byte; +0x8C child ctl, +0x9C owner, +0xB0 child list with next
 // at +8 and the child object at +4), ev (+0 u32, type = bits 20..26 i.e. (ev0 >> 20) & 0x7F).
-// Types: 0x62 set value, 0x63/0x7A vfunc 0x18, 0x6B/0x6C send event, 0x71 fn_801B69F8, 0x72
-// fn_801B6878, 0x73 vfunc 0xA4, 0x75/0x76 set transform, 0x77 spawn, 0x78 set flag 0x200,
+// Types: 0x62 set value, 0x63/0x7A vfunc 0x18, 0x6B/0x6C send event, 0x71 Entity_StopLoopingSound, 0x72
+// Entity_PlayLoopingSound, 0x73 vfunc 0xA4, 0x75/0x76 set transform, 0x77 spawn, 0x78 set flag 0x200,
 // 0x79 vfunc 0x30, 0x7B activate/deactivate, 0x7D play clip.
 void Entity_HandleEvent(u8* obj, u8* ev) {
     u32 type = (*(u32*)ev >> 20) & 0x7F;
@@ -672,7 +672,7 @@ void Entity_HandleEvent(u8* obj, u8* ev) {
             found = EntityHandle_Resolve(&id, 1);
         }
         if (found == NULL) {
-            found = fn_801F4B6C(*(s32*)(ev + 0x24));
+            found = World_FindEntityByHandle(*(s32*)(ev + 0x24));
         }
         u8* body = *(u8**)(obj + 4);
         if (*(u32*)(body + 0x20) & 0x4000000) {
@@ -759,10 +759,10 @@ void Entity_HandleEvent(u8* obj, u8* ev) {
         break;
     }
     case 0x72:
-        fn_801B6878(obj, *(void**)(ev + 8), 0, 0);
+        Entity_PlayLoopingSound(obj, *(void**)(ev + 8), 0, 0);
         break;
     case 0x71:
-        fn_801B69F8(obj);
+        Entity_StopLoopingSound(obj);
         break;
     case 0x62: {
         u8* body = *(u8**)(obj + 4);

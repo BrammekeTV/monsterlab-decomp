@@ -13,8 +13,8 @@ u8*  GameEntity_Delete(u8* p, s32 del);                                      // 
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);      // 0x8006FA44
 void  fn_8020A398(s32 handle);                                          // 0x8020A398
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);           // 0x80209E70
-u32   fn_801EC880(u8* p, u32 hash);                                     // 0x801EC880
-void  fn_801EC8C4(u8* p, u32 a, u32 b);                                 // 0x801EC8C4
+u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
+void  AttachedEffects_Start(u8* p, u32 a, u32 b);                                 // 0x801EC8C4
 s32   GrowJuice_SweepSphereVsGroups(u8* p, u8* a, f32* out);                                 // 0x800B20A4
 void  fn_800B179C(s32 a);                                               // 0x800B179C
 void  ArmWrestle_Shutdown(u8* p);                                               // 0x800B3180
@@ -42,8 +42,8 @@ extern "C" {
 void GrowJuiceWeapon_PlayStruckEffect(void* a0) {
     u8* p = (u8*)a0;
     if (p) {
-        u32 r = fn_801EC880(p + 0x94, 0xCD7726D5u);
-        fn_801EC8C4(p + 0x94, r, 0x29249E87u);
+        u32 r = AttachedEffects_FindRecord(p + 0x94, 0xCD7726D5u);
+        AttachedEffects_Start(p + 0x94, r, 0x29249E87u);
     }
 }
 

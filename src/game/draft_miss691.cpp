@@ -10,7 +10,7 @@ void*    fn_802209D8(s32 kind);
 s32      fn_80220A2C(void);
 u32      fn_80220890(u8* data, s32 len);
 
-u8*      fn_801ABF0C(u8* table, u32 hash, u8* key);
+u8*      AnimSet_FindActiveRecordByHash(u8* table, u32 hash, u8* key);
 u8*      AnimSet_FindNextRecordByHash(u8* table, u32 hash, u8* key, u8* prev);
 
 extern f32 lbl_805FD194;     // 0x805FD194 (0.0f)
@@ -96,12 +96,12 @@ void CharacterBase_UpdateAnimSpeed(u8* arg0) {
         if (r30 != NULL) {
             f32 f31 = *(f32*)r30;
             u8* key = *(u8**)(arg0 + 0xA0);
-            u8* r6 = fn_801ABF0C(r30, 0xAF1BBABDu, key);
+            u8* r6 = AnimSet_FindActiveRecordByHash(r30, 0xAF1BBABDu, key);
             while (r6 != NULL) {
                 f31 = f31 * *(f32*)(r6 + 0x10);
                 r6 = AnimSet_FindNextRecordByHash(r30, 0xAF1BBABDu, key, r6);
             }
-            u8* r3 = fn_801ABF0C(r30, 0xB26372C0u, key);
+            u8* r3 = AnimSet_FindActiveRecordByHash(r30, 0xB26372C0u, key);
             if (r3 != NULL) {
                 f31 = *(f32*)(r3 + 0x10);
             }

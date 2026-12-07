@@ -31,8 +31,8 @@ BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
 extern u8* lbl_805FBBE0;
 
-u8* fn_801E7424(u8* base, u16* id);      // 0x801E7424
-BOOL fn_801E7460(u8* base, u16* id);     // 0x801E7460
+u8* Task_GetById(u8* base, u16* id);      // 0x801E7424
+BOOL Task_IsValidId(u8* base, u16* id);     // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);  // 0x801E9678
 u32 StringHash(const char* s);
 void* CharacterFind(s32 id);
@@ -64,12 +64,12 @@ void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
 u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
 
 BOOL ZoneIsLoaded(void* world, s32 zone);
-void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32  fn_801F2018(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
 s32 fn_801F1D64(u8* obj, f32 dt);                 // 0x801F1D64 (tween update callback)
-f32 fn_801EDD00(u8* obj);                    // 0x801EDD00
-void fn_801ED788(f32* out, u8* a1);          // 0x801ED788
-s32 fn_801EDF58(u8* ref);                      // 0x801EDF58
+f32 NodeRef_GetFloat(u8* obj);                    // 0x801EDD00
+void NodeRef_GetPosition(f32* out, u8* a1);          // 0x801ED788
+s32 NodeRef_Resolve(u8* ref);                      // 0x801EDF58
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
@@ -264,7 +264,7 @@ void RemoveLightning(void* a0, u32 a1) {
     u8* tbl = *(u8**)(*(u8**)gWorldState + 0x1C8);
     u16 id = *(u16*)(tbl + idx * 0xC + 0x2);
     u32 hash = lbl_805FB1EC;
-    u8* node = fn_801E7424(lbl_805FB8D8, &id);
+    u8* node = Task_GetById(lbl_805FB8D8, &id);
     while (node != NULL) {
         if ((s8)lbl_805FB1F0 == 0) {
             hash = StringHash(lbl_8036045C);  // "Lightning"
@@ -275,7 +275,7 @@ void RemoveLightning(void* a0, u32 a1) {
         u16 next = *(u16*)(node + 0x7A);
         u8* base = lbl_805FB8D8;
         id = next;
-        if (fn_801E7460(base, &id)) node = base + ((next & 0xFF) << 7);
+        if (Task_IsValidId(base, &id)) node = base + ((next & 0xFF) << 7);
         else node = NULL;
     }
     if (node != NULL) {
@@ -531,25 +531,25 @@ void ShaderFadeToOverlayAlpha(u32 a0, u32 a1, f32 a2, f32 a3) {
     if (dur > 0.0f) rate = 1.0f / a3;
     *(f32*)(desc + 0x10) = rate;
     *(u32*)(desc + 0x64) = StringHash((const char*)(obj + 0x80));
-    fn_801E8D74(out, entry, NULL, desc);
+    TaskList_AddTail(out, entry, NULL, desc);
 }
 
 // 0x801DB518
 // Sets overlay alpha 1 - (distance from the shader object to the entity) / range (id 0x10 on the
-// overlay target a2). Range is the object's own radius (fn_801EDD00), else a3, else 1.0.
+// overlay target a2). Range is the object's own radius (NodeRef_GetFloat), else a3, else 1.0.
 void ShaderSetOverlayAlphaFromDistance(void* a0, u32 a1, u32 a2, f32 a3) {
     u8* ent = (u8*)a0;
     u8* obj = (u8*)(uintptr_t)a1;
     u8* tgt = (u8*)(uintptr_t)a2;
     if (tgt == NULL || ent == NULL || *(u16*)(obj + 0x2) == 0xFFFF) return;
-    f32 range = fn_801EDD00(obj);
+    f32 range = NodeRef_GetFloat(obj);
     if (range <= 0.0f) {
         if (a3 > 0.0f) range = a3;
         else range = 1.0f;
     }
     u32 key = *(u32*)obj;
     f32 pos[3];
-    fn_801ED788(pos, (u8*)&key);
+    NodeRef_GetPosition(pos, (u8*)&key);
     u8* st = *(u8**)(ent + 0x4);
     f32 dx = *(f32*)(st + 0x0) - pos[0];
     f32 dy = *(f32*)(st + 0x4) - pos[1];
@@ -576,7 +576,7 @@ void ShaderStartBouncingOverlayAlpha(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4) {
     u8 desc[0x80];
     u8 out[8];
     if (obj == NULL) return;
-    s32 zone = fn_801EDF58((u8*)(uintptr_t)a0);
+    s32 zone = NodeRef_Resolve((u8*)(uintptr_t)a0);
     if (ZoneIsLoaded(gWorldState, zone) == 0) return;
     u8* entry = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
     if (a2 <= 0.01f) a2 = 0.01f;
@@ -599,7 +599,7 @@ void ShaderStartBouncingOverlayAlpha(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4) {
     *(u8*)(desc + 0x18) = 1;
     *(f32*)(desc + 0x14) = mx - mn;
     *(u32*)(desc + 0x64) = StringHash((const char*)(obj + 0x80));
-    fn_801E8D74(out, entry, NULL, desc);
+    TaskList_AddTail(out, entry, NULL, desc);
 }
 
 // 0x801DBF3C

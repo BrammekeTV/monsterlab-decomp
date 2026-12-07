@@ -17,7 +17,7 @@ s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x
 
 void    fn_8017493C(void* p);                                   // 0x8017493C
 
-u8*     fn_8018C48C(u8* base, u32 key);                         // 0x8018C48C
+u8*     AnimActor_FindSlotByKey(u8* base, u32 key);                         // 0x8018C48C
 void    fn_8018C4D8(u8* p);                                     // 0x8018C4D8
 
 u8*     fn_801B3308(void);                                      // 0x801B3308
@@ -38,7 +38,7 @@ u8* fn_8007CF54(u8* p, s32 del) {
 // Releases the entry for key arg1 in the table at arg0 (frees its +0x4 object, marks the slot -1),
 // then posts event 0x7C to arg2 unless the flag 0x04000000 is set in arg2's +0x4 object.
 void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
-    u8* slot = fn_8018C48C(arg0, (u32)arg1);
+    u8* slot = AnimActor_FindSlotByKey(arg0, (u32)arg1);
     if (slot != NULL) {
         u8* sub = *(u8**)(slot + 0x4);
         if (sub != NULL) {

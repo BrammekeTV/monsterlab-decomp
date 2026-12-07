@@ -178,7 +178,7 @@ static void FreeUiSlot(u8* obj) {
 // 0x8018A78C
 // Destructor: frees the three 0x24-byte slots (each with an owned object at +0x1C) and the
 // three extra slot objects at +0x74/+0x78/+0x7C, then runs the base destructor part.
-void fn_8018A78C(u8* arg0) {
+void AnimActor_Destroy(u8* arg0) {
     u8* e = arg0;
     for (s32 i = 0; i < 3; i++) {
         if (*(s32*)(e + 0x8) != 0) {

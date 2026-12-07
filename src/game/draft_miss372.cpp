@@ -227,7 +227,7 @@ void fn_8016CA24(u8* arg0, u8* arg1, TriCallback arg2, u8* arg3) {
 // 0x80183CFC
 // Flushes the four pending draw lists (counts at +0x18..+0x24, lists at +8..+0x14): updates the
 // draw statistics, sorts and draws each list, then clears its count.
-void fn_80183CFC(u8* arg0) {
+void SgDrawQueue_Flush(u8* arg0) {
     if (*(s32*)(arg0 + 0x18) > 0) {
         fn_8017514C(0);
         *(s32*)(lbl_804129E8 + 0x0) = *(s32*)(lbl_804129E8 + 0x0) + *(s32*)(arg0 + 0x18);

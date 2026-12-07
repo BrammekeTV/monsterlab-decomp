@@ -36,7 +36,7 @@ void* ScreenSetsCurrent(void* sets);                  // 0x8018D1E4
 
 void* EventPost(s32 id, void* sender);
 
-void* fn_801D40E0(s32 n);
+void* MemAllocCounted(s32 n);
 u8* BattleCtor(u8* b);
 void* WorldFindLocator(void* world, u32 hash);
 s32 WorldGetPhase(u8* world);
@@ -44,7 +44,7 @@ void fn_8018D2B8(const char* fmt, ...);               // 0x8018D2B8 (debug log)
 void UIDebugLog(const char* fmt, ...);               // 0x8018D370 (debug log)
 void UIScreen_StopLoopingSfx(void* obj);
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
-void fn_801ED788(f32* out, u8* a1);
+void NodeRef_GetPosition(f32* out, u8* a1);
 BOOL StatusFlags_Test(s32 flags);
 u8* fn_800E4D7C(u32 a0);
 u8* fn_800E5684(u8* p);
@@ -69,7 +69,7 @@ s32 WPADProbe(s32 chan, u32* out);
 s32 fn_80272B64(s32 chan, u8* out);
 void operator_delete(void* p);
 void fn_8020A6C8(void);
-void fn_801D5D14(u8 a, f32 b);
+void Fader_Start(u8 a, f32 b);
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 
@@ -201,7 +201,7 @@ s32 WithinRangeOf(void* a0, u32 a1, f32 a2) {
     f32 dy;
     f32 dz;
 
-    fn_801ED788(v, (u8*)(uintptr_t)a1);
+    NodeRef_GetPosition(v, (u8*)(uintptr_t)a1);
     pos = *(u8**)((u8*)a0 + 0x4);
     dx = *(f32*)(pos + 0x0) - v[0];
     dy = *(f32*)(pos + 0x4) - v[1];
@@ -333,7 +333,7 @@ void fn_8003D4B0(void) {
 
     lbl_805FB1A4[1] = 1;
     if (lbl_803C4298[0x1C] != 0x1C) {
-        temp = (u8*)fn_801D40E0(4);
+        temp = (u8*)MemAllocCounted(4);
         if (temp != NULL) {
             *(void**)temp = (void*)lbl_803584A0;
             old = (u8*)lbl_805FB010;
@@ -341,7 +341,7 @@ void fn_8003D4B0(void) {
                 ((void (*)(void*, s32))(*(void**)(*(u8**)old + 0x8)))(old, 1);
                 lbl_805FB010 = NULL;
             }
-            var = (u8*)fn_801D40E0(0xB04);
+            var = (u8*)MemAllocCounted(0xB04);
             if (var != NULL) {
                 var = BattleCtor(var);
             }
@@ -359,7 +359,7 @@ void VictoryShot_FlashAndRestoreUI(void) {
     u8* obj;
 
     FaderSetTargetColour(1.0f, 1.0f, 1.0f);
-    fn_801D5D14(1, 0.08f);
+    Fader_Start(1, 0.08f);
     PlaySound(0x4AE3C760u, 0, 0, 0, 0, 0);
     for (i = 0; i < 0x96; i++) {
         obj = (u8*)gVictoryShotHiddenUI[i];

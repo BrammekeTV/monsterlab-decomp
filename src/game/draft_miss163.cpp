@@ -38,7 +38,7 @@ void  fn_8016A570(u8* p);                                      // 0x8016A570
 void  fn_8016B478(u8* player, u8* track);                      // 0x8016B478
 u8*   fn_8016B50C(void* a, s32 b);                             // 0x8016B50C
 
-void  fn_8018A948(u8* obj, f32 t);                             // 0x8018A948
+void  AnimActor_Update(u8* obj, f32 t);                             // 0x8018A948
 f32   fn_8018AF28(u8* obj, f32* a, f32* b);                    // 0x8018AF28
 
 void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
@@ -474,7 +474,7 @@ static void AnimPlayerBind(u8* dst, u8* src) {
 // it either crossfades from it (flag bit 0x10000 clear and the time differs) or restarts it;
 // flag bit 0 additionally aligns the new clip's phase to the pose pair at +0xA0/+0xA4 via
 // fn_8018AF28. Clears flag 0x10 at the end.
-void fn_8018B2CC(u8* obj, u8* clip, s32 a, s32 b, f32 c, f32 d) {
+void AnimActor_PlayClip(u8* obj, u8* clip, s32 a, s32 b, f32 c, f32 d) {
     if (clip == NULL) return;
     u8* state = *(u8**)obj;
     if (state == NULL) return;
@@ -547,7 +547,7 @@ void fn_8018B2CC(u8* obj, u8* clip, s32 a, s32 b, f32 c, f32 d) {
             if (ph < oldT) AnimTrack_ResolveKeyPointers(tp);
             AnimTrack_SeekKeys(tp);
             AnimTrack_Sample(tp);
-            fn_8018A948(obj, 0.0f);
+            AnimActor_Update(obj, 0.0f);
         } else {
             AnimPlayerBind(*(u8**)(*(u8**)obj + 0x14), clip);
         }

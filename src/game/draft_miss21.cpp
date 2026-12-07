@@ -25,7 +25,7 @@ void   TextureRelease(void* tex);                                    // 0x801840
 void   fn_801731C8(void* p);                                         // 0x801731C8
 void   fn_8017323C(u8* list, u8* node);                              // 0x8017323C
 void FSM_FixupVtables(void* obj);                         // 0x801BC5F0
-void   fn_801ED788(f32* out, u8* ref);                               // 0x801ED788
+void   NodeRef_GetPosition(f32* out, u8* ref);                               // 0x801ED788
 s32    fn_8033B1C0(const char* name, u8* entry);                     // 0x8033B1C0
 
 }
@@ -140,7 +140,7 @@ f32 GetDistanceTo(void* a0, u32 a1) {
     u8* pos;
     f32 dx, dy, dz, d2;
 
-    fn_801ED788(ref, (u8*)(uintptr_t)a1);
+    NodeRef_GetPosition(ref, (u8*)(uintptr_t)a1);
     pos = *(u8**)((u8*)a0 + 0x4);
     dx = *(f32*)(pos + 0x0) - ref[0];
     dy = *(f32*)(pos + 0x4) - ref[1];

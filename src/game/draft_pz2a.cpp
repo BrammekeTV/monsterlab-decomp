@@ -86,7 +86,7 @@ void fn_801C9B60(u8* arg0, f32 farg0) {
 // Advances the cursor at +0xC by up to arg1 bytes, clamped to the end at +0x10, and moves
 // the position at +0x8 by the same amount. Returns the position before the advance, or 0
 // when fewer than arg1 bytes remain.
-s32 fn_801EE334(u8* arg0, s32 arg1) {
+s32 BumpPool_Advance(u8* arg0, s32 arg1) {
     s32 n = arg1;
     if ((u32)(*(s32*)(arg0 + 0x10) - *(s32*)(arg0 + 0xC)) < (u32)n) {
         return 0;
@@ -118,7 +118,7 @@ s32 fn_801EE46C(u8* arg0, const char* name) {
 
 // 0x801EE4B8
 // Frees the buffer at +0x4 (if any) and clears the pointer.
-void fn_801EE4B8(u8* arg0) {
+void ReadCursor_Free(u8* arg0) {
     u8* buf = *(u8**)(arg0 + 0x4);
     if (buf != NULL) {
         BufferFree(buf);

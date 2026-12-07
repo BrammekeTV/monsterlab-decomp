@@ -9,7 +9,7 @@ extern "C" {
 u32  RandomU32(void);                                   // 0x80143460
 s32  rand(void);                                        // 0x80337150
 s32  EntityFilter_Passes(u8* p, s32 mode);                      // 0x801B7A4C
-s32  fn_801C71EC(u8* key);                              // 0x801C71EC
+s32  WaypointRef_IsValid(u8* key);                              // 0x801C71EC
 extern u8  gWorldState[];                               // 0x803E6D00 (first word: world block pointer)
 extern f32 lbl_805F95A4;                                // 0x805F95A4 (float, 1.01)
 extern u8  lbl_805FB6F9;                                // 0x805FB6F9 (byte flag)
@@ -242,7 +242,7 @@ void fn_801C6C80(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
                 u8* res = *(u8**)(zone + 0x1A4) + key[1] * gZoneResourceSize;
                 if (*(u16*)(key + 2) >= *(u32*)(res + 0xCC)) {
                     p = NULL;
-                } else if (fn_801C71EC(key) == 0) {
+                } else if (WaypointRef_IsValid(key) == 0) {
                     p = NULL;
                 } else {
                     u8* res2 = *(u8**)(*(u8**)gWorldState + 0x1A4) + key[1] * gZoneResourceSize;
@@ -278,7 +278,7 @@ void fn_801C6C80(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     cur[1] = *(u8*)(arg2 + 1);
     *(u16*)(cur + 2) = *(u16*)(arg2 + 2);
     s32 pos;
-    if (fn_801C71EC(cur) == 0) {
+    if (WaypointRef_IsValid(cur) == 0) {
         pos = -1;
     } else {
         pos = -1;

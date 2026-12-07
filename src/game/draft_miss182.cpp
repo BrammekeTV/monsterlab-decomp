@@ -87,7 +87,7 @@ u8*    OperatingTable_FindZoneObjects(u8* p);                                   
 void   fn_801B1988(u8* p);                                            // 0x801B1988
 
 void   fn_801B55F4(u8* obj, u8* out, s32 idx);                        // 0x801B55F4
-void*  fn_801D40E0(s32 n);                                            // 0x801D40E0 (alloc)
+void*  MemAllocCounted(s32 n);                                            // 0x801D40E0 (alloc)
 u8*    fn_801E763C(u8* p);                                            // 0x801E763C
 void   fn_801E7E28(void* p);                                          // 0x801E7E28
 
@@ -334,7 +334,7 @@ void InitializeOperatingTable(void) {
         for (s32 i = 0; i < 10; i++) lbl_803C4E28[i] = 0;
         lbl_805FB038 = 10;
         lbl_805FB034 = 0;
-        u8* mem = (u8*)fn_801D40E0(0xC48);
+        u8* mem = (u8*)MemAllocCounted(0xC48);
         if (mem != NULL) mem = OperatingTable_Init(mem);
         lbl_805FAF78 = mem;
     }
@@ -369,7 +369,7 @@ void InitializeOperatingTable(void) {
         u8* c = *(u8**)(tt + i * 4 + 0xC04);
         if (c != NULL) {
             *(s32*)(tt + i * 0x30 + 0x83C) = sel[i];
-            u8* rec = (u8*)fn_801D40E0(0x40);
+            u8* rec = (u8*)MemAllocCounted(0x40);
             if (rec != NULL) {
                 u8* owner = *(u8**)(tt + i * 4 + 0xC04);
                 if (owner != NULL) owner += 0x264;

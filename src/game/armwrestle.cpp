@@ -127,7 +127,7 @@ s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 
 void   ArmWrestleMechArm_UpdateGauge(u8* p, f32 v);                      // 0x800B8830
 
-void*  fn_801D40E0(s32 n);                             // 0x801D40E0
+void*  MemAllocCounted(s32 n);                             // 0x801D40E0
 
 void*  fn_80209814(void* v);                           // 0x80209814
 
@@ -143,7 +143,7 @@ typedef u8* (*GetRootFn)(u8* obj);          // vtable slot 0xC: the object's fla
 extern "C" {
 s32 fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);          // 0x801B5510
 
-u32 fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
+u32 AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
 extern f32 lbl_805FE208;           // 0x805FE208 (0.0f)
 }
@@ -366,10 +366,10 @@ void ArmWrestleMechArm_Reset(u8* arg0);  // 0x800B8180
 
 void ArmWrestleArm_UpdateLean(u8* arg0, f32 farg0);  // 0x800B6E48
 
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if non-null).
+// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -530,7 +530,7 @@ void ArmWrestle_Init(u8* arg0) {
     else if (d > 3) d = 3;
     *(f32*)(arg0 + 0x67C) = 0.5f * lbl_80346268[d];
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -656,12 +656,12 @@ void ArmWrestle_SetupRig(u8* a) {
         }
     }
 
-    *(u32*)(a + 0x1D8) = fn_801EC880(*(u8**)(a + 0x94) + 0x94, 0xE3D96AECu);
-    *(u32*)(a + 0x1DC) = fn_801EC880(*(u8**)(a + 0x94) + 0x94, 0x58115C13u);
-    *(u32*)(a + 0x1E0) = fn_801EC880(*(u8**)(a + 0x98) + 0x94, 0xC0D24151u);
-    *(u32*)(a + 0x1E4) = fn_801EC880(*(u8**)(a + 0x9C) + 0x94, 0xC0D24151u);
-    *(u32*)(a + 0x1E8) = fn_801EC880(*(u8**)(a + 0x98) + 0x94, 0xE6A2C82Au);
-    *(u32*)(a + 0x1EC) = fn_801EC880(*(u8**)(a + 0x9C) + 0x94, 0xE6A2C82Au);
+    *(u32*)(a + 0x1D8) = AttachedEffects_FindRecord(*(u8**)(a + 0x94) + 0x94, 0xE3D96AECu);
+    *(u32*)(a + 0x1DC) = AttachedEffects_FindRecord(*(u8**)(a + 0x94) + 0x94, 0x58115C13u);
+    *(u32*)(a + 0x1E0) = AttachedEffects_FindRecord(*(u8**)(a + 0x98) + 0x94, 0xC0D24151u);
+    *(u32*)(a + 0x1E4) = AttachedEffects_FindRecord(*(u8**)(a + 0x9C) + 0x94, 0xC0D24151u);
+    *(u32*)(a + 0x1E8) = AttachedEffects_FindRecord(*(u8**)(a + 0x98) + 0x94, 0xE6A2C82Au);
+    *(u32*)(a + 0x1EC) = AttachedEffects_FindRecord(*(u8**)(a + 0x9C) + 0x94, 0xE6A2C82Au);
     for (s32 k = 0; k < 2; k++) fn_800B8A3C(*(u8**)(a + 0x98 + k * 4), k);
     ArmWrestleHand_LockOnto(*(u8**)(a + 0xA0), *(u8**)(a + 0x94), 0xE3D96AECu);
     ArmWrestleHand_LockOnto(*(u8**)(a + 0xA4), *(u8**)(a + 0x94), 0x58115C13u);
@@ -773,7 +773,7 @@ void ArmWrestle_Shutdown(u8* arg0) {
     fn_801B3378(fn_801B3308(), arg0 + 0x460);
     fn_801B3378(fn_801B3308(), arg0 + 0x514);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -1135,7 +1135,7 @@ s32 ArmWrestleHand_LockOnto(u8* self, u8* other, u32 hash) {
     f32 dz;
 
     *(u8**)(self + 0x268) = other;
-    idx = fn_801EC880(other + 0x94, hash);
+    idx = AttachedEffects_FindRecord(other + 0x94, hash);
     if (*(f32*)(self + 0x274) == 0.0f && *(f32*)(self + 0x278) == 0.0f && *(f32*)(self + 0x27C) == 0.0f) {
         u8* e = *(u8**)(*(u8**)(self + 0x268) + 0x98) + idx * 0xC8;
         *(f32*)(self + 0x274) = *(f32*)(e + 0x5C);
@@ -1318,7 +1318,7 @@ void ArmWrestleLightBase_Init(u8* arg0) {
 // entries of 0xC8 bytes at +0x98), transforms the zero vector by its matrix (+8..+0x34), hides the
 // object and hands the position to fn_801B5510.
 void ArmWrestleLightBase_AttachLight(u8* arg0, s32 arg1, u8* arg2) {
-    u8* entry = *(u8**)(arg0 + 0x98) + fn_801EC880(arg0 + 0x94, 0x2974C997u) * 0xC8;
+    u8* entry = *(u8**)(arg0 + 0x98) + AttachedEffects_FindRecord(arg0 + 0x94, 0x2974C997u) * 0xC8;
     f32 z = lbl_805FE208;
     s32 key = *(s32*)(entry + 0x4);
     *(u8**)(arg0 + arg1 * 4 + 0x264) = arg2;

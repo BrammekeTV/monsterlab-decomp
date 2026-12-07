@@ -44,10 +44,10 @@ void Challenge_ResetHintTimer(u8* p);
 void CatchMinigame_CountResult(u8* g, s32 kind);
 void CatchObject_Setup(u8* elem, void* found);
 
-u32 fn_801EC880(u8* p, u32 hash);
-void fn_801EC8C4(u8* p, u32 a, u32 b);
+u32 AttachedEffects_FindRecord(u8* p, u32 hash);
+void AttachedEffects_Start(u8* p, u32 a, u32 b);
 
-void* fn_801D40E0(s32 n);
+void* MemAllocCounted(s32 n);
 void* fn_80209814(void* v);
 void RobotEvolution_ResetHud(u8* p);
 
@@ -56,10 +56,10 @@ s32 TrackPiece_PlaceAfter(s32 a, s32 b);
 
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
 
-// Voice handle for the sound effect: created on first use (see fn_801D40E0 / fn_80209814).
+// Voice handle for the sound effect: created on first use (see MemAllocCounted / fn_80209814).
 static void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -142,8 +142,8 @@ void RobotEvolution_Reset(u8* p) {
         EnsureVoiceHandle();
         PlaySound(0xCADC05A2u, 0, 0, 0, 0, 0);
         u8* sub = *(u8**)(p + 0xA4) + 0x94;
-        u32 h = fn_801EC880(sub, 0xF3C07FC1u);
-        fn_801EC8C4(sub, h, 0xAF0DCAD7u);
+        u32 h = AttachedEffects_FindRecord(sub, 0xF3C07FC1u);
+        AttachedEffects_Start(sub, h, 0xAF0DCAD7u);
     }
     EnsureVoiceHandle();
     PlaySound(0xD8D839DEu, 0, 0, 0, 0, 0);

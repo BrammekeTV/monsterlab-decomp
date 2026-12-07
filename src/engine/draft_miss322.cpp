@@ -620,7 +620,7 @@ void fn_801CBD40(u8* arg0) {
 // particle list, removing dead particles, integrating position/velocity/color/size/spin with the
 // tweened keyframes, applying drag and the swirl force, and finally publishes the maximum extent
 // of the particles into the emitter (obj+0x1C).
-void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
+void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
     f32 zero74;       // running maximum of the squared extent (starts at 0)
     f32 dtScalar;     // dt wrapped in a scalar for the vector helpers
     u8* node;

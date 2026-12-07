@@ -43,7 +43,7 @@ u8* Entity_Sensor_Delete(u8* arg0, s32 arg1) {
 // 0x801EE50C
 // Copies up to arg2 elements of size arg3 from the buffer at arg0 (read cursor at +0xC, end at +0x8)
 // into arg1, advances the cursor, and returns the number of elements copied.
-s32 fn_801EE50C(u8* arg0, u8* arg1, s32 arg2, u32 arg3) {
+s32 ReadCursor_Read(u8* arg0, u8* arg1, s32 arg2, u32 arg3) {
     s32 cursor;
     u32 count;
     u32 bytes;

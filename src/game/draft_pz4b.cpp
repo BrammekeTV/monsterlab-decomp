@@ -13,7 +13,7 @@ s32   OSWaitSemaphore(OSSemaphore* sem);
 u8    SCGetAspectRatio(void);                                       // 0x8026A9D8: 1 = 16:9
 void  fn_8015E74C(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E74C
 
-s32   fn_801ABD84(u8* rec, s32 key);                                // 0x801ABD84
+s32   AnimRecord_IsInFrameWindow(u8* rec, s32 key);                                // 0x801ABD84
 
 s32   fn_801FB254(u32 type, f32* out);                              // 0x801FB254
 s32   fn_80244950(void);                                            // 0x80244950
@@ -116,7 +116,7 @@ void VideoGX_PresentFrame(void) {
 
 // 0x801AC024
 // Finds the next 0x1C-byte record after `prev` in the table (base +0x10, count +0x14) whose first
-// word equals `hash`, until fn_801ABD84(record, key) accepts one; NULL if none.
+// word equals `hash`, until AnimRecord_IsInFrameWindow(record, key) accepts one; NULL if none.
 u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev) {
     u8* e;
     {
@@ -132,7 +132,7 @@ u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev) {
         }
     }
     while (e != NULL) {
-        if (fn_801ABD84(e, key) != 0) return e;
+        if (AnimRecord_IsInFrameWindow(e, key) != 0) return e;
         u8* base = *(u8**)(table + 0x10);
         s32 count = *(s32*)(table + 0x14);
         s32 i = (s32)((e - base) / 0x1C) + 1;

@@ -18,9 +18,9 @@ int SysSprintf(char* buf, const char* fmt, ...);
 void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
 u8* fn_801B3938(s32 a);                                       // 0x801B3938
-void fn_801B4308(u8* p, const char* text);                    // 0x801B4308
+void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801B4308
 
-void* fn_801D40E0(s32 n);                                     // 0x801D40E0
+void* MemAllocCounted(s32 n);                                     // 0x801D40E0
 
 u8* fn_801FA7CC(u8* p, s32 a4);                               // 0x801FA7CC
 s32 fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
@@ -190,7 +190,7 @@ void CombatOMatic_ModItemText(u8* arg0) {
         strcpy(name, "None");
     }
     SysSprintf(text, " %s", name);
-    fn_801B4308(arg0, text);
+    DebugMenu_FormatLabel(arg0, text);
 }
 
 // 0x800A5828
@@ -198,7 +198,7 @@ void CombatOMatic_ModItemText(u8* arg0) {
 // under dst, copying the 8-byte value (+0xC) and the colour bit (+8 bit 0), then recurses into
 // both children of the source node.
 void fn_800A5828(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
-    u8* node = (u8*)fn_801D40E0(0x14);
+    u8* node = (u8*)MemAllocCounted(0x14);
     if (node == NULL) {
         fn_80336BF8(__files + 0xA0, "Memory allocation failure");
         fn_8033B09C();

@@ -19,7 +19,7 @@ void   operator_delete(void* p);                                      // 0x801D4
 
 u8*    Experiment_ApplyLevelCamera(void);                                             // 0x80073454 (returns the camera/frustum block; planes at +0xC0)
 
-u32    fn_801EC880(u8* p, u32 hash);                                  // 0x801EC880
+u32    AttachedEffects_FindRecord(u8* p, u32 hash);                                  // 0x801EC880
 
 extern u8  gWorldState[];       // 0x803E6D00
 
@@ -123,7 +123,7 @@ void fn_801455E0(f32* out, u8* quat);                                           
 
 void fn_800C176C(f32* out, u8* obj);                                                            // 0x800C176C
 
-void fn_801EC080(u8* a, u8* b);                                                                 // 0x801EC080
+void AttachedEffects_Update(u8* a, u8* b);                                                                 // 0x801EC080
 }
 
 typedef f32 (*DurFn)(u8*);
@@ -314,8 +314,8 @@ extern "C" {
 void TrackPiece_Init(u8* arg0) {
     *(u8*)(arg0 + 0x26C) = 0;
     *(u8*)(arg0 + 0x26D) = 0;
-    *(u32*)(arg0 + 0x264) = fn_801EC880(arg0 + 0x94, kHashStart);
-    *(u32*)(arg0 + 0x268) = fn_801EC880(arg0 + 0x94, kHashEnd);
+    *(u32*)(arg0 + 0x264) = AttachedEffects_FindRecord(arg0 + 0x94, kHashStart);
+    *(u32*)(arg0 + 0x268) = AttachedEffects_FindRecord(arg0 + 0x94, kHashEnd);
     *(u32*)(arg0 + 0x15C) |= 0x400000;
     typedef u8* (*GetFn)(u8*);
     if ((*(GetFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
@@ -414,7 +414,7 @@ s32 TrackPiece_PlaceAfter(u8* arg0, u8* arg1) {
     MarkXformDirty(*(u8**)(arg0 + 0x4));
 
     EntitySyncTransform(arg0, 0);
-    fn_801EC080(arg0 + 0x94, arg0);
+    AttachedEffects_Update(arg0 + 0x94, arg0);
     return (*(Fn2*)(*(u8**)arg0 + 0xC8))(arg0, arg1);
 }
 

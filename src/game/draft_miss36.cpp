@@ -15,9 +15,9 @@ static const u32 kHashRecipes = 0x9C2C1CAF;   // "Recipes"
 extern "C" {
 
 s32 fn_800EF70C(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
-void    fn_801B6878(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
+void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
 void EntityHandle_Pack(void* anim, void* child);                         // 0x801B72A0
-void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 u32  QuestLogBook_HasSubQuest(u8* obj, s32 idx);                                // 0x8011EFE0
 s32  QuestLogBook_IsComplete(u8* obj, s32 idx);                                // 0x8011EFFC
 s32  QuestLogBook_HasCounter(u8* obj, s32 idx);                                // 0x8011F080
@@ -75,7 +75,7 @@ void RayHitInit(u8* arg0) {
 
 // 0x800EF648
 // Builds a 0x80-byte sound-queue record (a1/a2 at +0/+4, callback fn_800EF70C at +0x6C) and
-// hands it to fn_801E8D74 together with the owner's list at +0xFC.
+// hands it to TaskList_AddTail together with the owner's list at +0xFC.
 void QueueSoundFX(void* a0, u32 a1, u32 a2) {
     u8 handle[8];
     u8 anim[0x80];
@@ -93,7 +93,7 @@ void QueueSoundFX(void* a0, u32 a1, u32 a2) {
     *(s16*)(anim + 0x7C) = -1;
     *(s8*)(anim + 0x7E) = 0;
     *(s8*)(anim + 0x7F) = 0;
-    fn_801E8D74(handle, (u8*)a0 + 0xFC, a0, anim);
+    TaskList_AddTail(handle, (u8*)a0 + 0xFC, a0, anim);
 }
 
 // 0x801DDDCC
@@ -102,7 +102,7 @@ void PlayLoopingSoundFX(void* a0, u32 a1, s32 a2) {
     if (a0 == NULL) {
         return;
     }
-    fn_801B6878(a0, a1, a2, 0);  // r6 is not read by the callee
+    Entity_PlayLoopingSound(a0, a1, a2, 0);  // r6 is not read by the callee
 }
 
 // 0x801EE078

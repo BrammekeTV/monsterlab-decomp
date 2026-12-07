@@ -9,7 +9,7 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                   // 
 u8*   fn_801B3308(void);                                           // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                 // 0x801B3378
 void  fn_801C83AC(u8* mgr, u8* item);                              // 0x801C83AC
-void* fn_801D40E0(s32 n);                                          // 0x801D40E0
+void* MemAllocCounted(s32 n);                                          // 0x801D40E0
 void  operator_delete(void* p);                                    // 0x801D426C
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                 // 0x801F6238
 u8*   MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                 // 0x801F858C
@@ -253,7 +253,7 @@ void GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 farg0) {
 // entries of 0xDC at +0x575C), initialises every 0x1AC entry at +0x13284, and clears the count.
 void ObjDbCreate(void) {
     ObjDbDestroy();
-    u8* p = (u8*)fn_801D40E0(0x3645C);
+    u8* p = (u8*)MemAllocCounted(0x3645C);
     if (p != NULL) {
         *(u8**)(p + 0x36458) = lbl_8035FC08;
         fn_800D50C4(p);

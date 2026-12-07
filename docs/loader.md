@@ -43,7 +43,7 @@ own structs and offsets) and all
 
 ## How the original loads a file
 
-1. At start-up `fn_801E54E4` reads `catalog.sir` into a buffer and copies two arrays out of it
+1. At start-up `SirLoader_Startup` reads `catalog.sir` into a buffer and copies two arrays out of it
    into the record at `loader + 0x7B4`: the section entries (count at buffer `+0x08`, 0x18 bytes
    each, from `+0x40`) and the file records (count at `+0x0C`, 0x40 bytes each, right after).
    `SirLoad(loader, name, dst, size, type)` (0x801E6138) hashes the name, finds the entry with
@@ -235,7 +235,7 @@ Result on PAL `RM7P4F`:
 
 ## catalog.sir
 
-Container header, then the two arrays `fn_801E54E4` copies:
+Container header, then the two arrays `SirLoader_Startup` copies:
 
 | Offset | Field |
 |---|---|
@@ -251,7 +251,7 @@ file record, and leaves the names alone. `SirCatalogFind` and `SirCatalogFileInd
 searches `SirLoad` does.
 
 On PC the port's file layer converts the buffer once, between the read and the copy in
-`fn_801E54E4`. File names in the records are lower-case (`castle_arm_wrestlec.sir` for
+`SirLoader_Startup`. File names in the records are lower-case (`castle_arm_wrestlec.sir` for
 `castle_arm_wrestleC.sir`), which Windows resolves; a case-sensitive file system needs a lookup.
 
 ## The other objects of `global_binary.sir`
@@ -453,7 +453,7 @@ Only fields with a reader in the code are converted.
 | UI root (`0xDB0`, `gScreenSets`, 0x98 bytes) | three font pointers at `+0x14` (`ScreenSetsInit`, `fn_8018C9DC`), 19 floats at `+0x20` (a 3x4 matrix and seven more, `fn_8018CE64`), the run-time words `+0x6C`-`+0x90`, the pointer at `+0x10` (holds the fill word) | `+0x00` (1), `+0x04`-`+0x0C` (pointers to the objects of `0xDB8`, `0xDB4`, `0xDBC`) |
 | font (0xD0 bytes): `converted_rf`, `MSA_Title_rf`, `strongman_fo...` | the font object pointer at `+0xCC` | `+0x00` (1); the name at `+0x04` is text |
 | font object, kind 1 (0x128 bytes, right behind the font) | vtable slot, kind, font data pointer (`+0x08`), page texture pointers from `+0x24`, page count at `+0x124` | - |
-| font data (the four blobs the kind 1 objects name: `0x26740`, `0x38220`, `0x390E0`, `0x626C0`) | the halfword fields `fn_801894F4` swaps: glyph and kerning counts (`+0x08`, `+0x0A`), 64 hash buckets (`+0x0C`), the glyph records (0x10 bytes, count + 1) and the kerning records (6 bytes, count + 1) behind the page pointers; the page pointers at `+0x8C` (byte `+0x03` of them, texture records of slot `0xD94` + 4) | the bytes (`+0x00`-`+0x07`, glyph bytes `+0x08`-`+0x0F`) |
+| font data (the four blobs the kind 1 objects name: `0x26740`, `0x38220`, `0x390E0`, `0x626C0`) | the halfword fields `UIFont_ByteSwap` swaps: glyph and kerning counts (`+0x08`, `+0x0A`), 64 hash buckets (`+0x0C`), the glyph records (0x10 bytes, count + 1) and the kerning records (6 bytes, count + 1) behind the page pointers; the page pointers at `+0x8C` (byte `+0x03` of them, texture records of slot `0xD94` + 4) | the bytes (`+0x00`-`+0x07`, glyph bytes `+0x08`-`+0x0F`) |
 | font object, kind 0 (0xC bytes; none in the file) | vtable slot, kind, pointer at `+0x08` | - |
 | `0xDB4` (`lbl_805FB660`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `fn_80196E7C`) and the font object they name | `+0x00` (1) |
 | `0xDB8` (`lbl_805FB658`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`UIRenderModule_DrawString`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
@@ -480,8 +480,8 @@ First kind, 27 entries of 0x70 bytes (`lightning_scrying`, ...; code around `0x8
 | `0x08` | name, text | - |
 | `0x28` | texture | `fn_801BF714` |
 | `0x2C` | draw mode | `fn_801BF714` -> `fn_801CA7B0` |
-| `0x30`, `0x34`, `0x3C`, `0x40` | words | `fn_801BDB6C` |
-| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `fn_801BDB6C`, `fn_801BD278`, `fn_801BE620`, `Lightning_DisplaceBolt`, `fn_801BF4B8` |
+| `0x30`, `0x34`, `0x3C`, `0x40` | words | `Trail_Update` |
+| `0x44`-`0x50`, `0x54`, `0x5C` | floats | `Trail_Update`, `fn_801BD278`, `Lightning_CreateStrand`, `Lightning_DisplaceBolt`, `fn_801BF4B8` |
 | `0x64` | manager, stored at level load | `fn_80007D68`, `fn_801BF714` |
 | `0x68` | pool of the instances | `fn_801BE44C` |
 | `0x6C` | callback when an instance ends (NULL in the file) | `fn_801BE44C` |
@@ -512,11 +512,11 @@ so a file in which it overlaps another object, or two entries share it, is refus
 ### Object pools (header slots `0x10`, `0x418`)
 
 These are not effect data, as this note said before: each slot points at a ready-made object
-pool, the same object `fn_801EB7A4` builds at run time. `ScreenText_Flush` walks both as lists and
-gives the items back with `fn_801EBA20`; the header words `0x414` and `0x81C` are counters it
+pool, the same object `NodePool_Construct` builds at run time. `ScreenText_Flush` walks both as lists and
+gives the items back with `NodePool_FreeItem`; the header words `0x414` and `0x81C` are counters it
 clears, and the 256 words behind each slot are 0 in the file.
 
-| Offset | Field (from `fn_801EB7A4`, `fn_801EBAB8`, `fn_801EB94C`, `fn_801EBA20`) |
+| Offset | Field (from `NodePool_Construct`, `fn_801EBAB8`, `fn_801EB94C`, `NodePool_FreeItem`) |
 |---|---|
 | `0x00`, `0x04`, `0x08`, `0x0C` | items per block (64 and 32), item size (0x28), alignment (0x10), items in use |
 | `0x10`, `0x14` | free list, used list: pointers to nodes |
@@ -570,7 +570,7 @@ files; the port tells them by their sections in the catalog). The rooms also hav
 
 The game does not always read a section to its final place. The level the front-end script loads
 (`castle_sea.sir`) is read whole to a buffer, and each section is copied from there by a thread
-when the game asks for it (`fn_801E6FAC` mode 1, `fn_801E6F78`). The port converts such a section
+when the game asks for it (`SirLoader_PumpRead` mode 1, `fn_801E6F78`). The port converts such a section
 in the buffer, for the place it is copied to: the world block for the header, `gZoneBase[N]` for
 zone N. The zones are converted before the header is copied, so their roots are read from a
 private copy of the header.
@@ -613,7 +613,7 @@ loader takes the size from the block: each slot's first table points at `slot + 
 | `0x80`, `0x9C` | the zone's placed effects: pointers to 0x20-byte records {name hash, position, direction, running instance} and their count | `WorldOnZoneLoaded` |
 | `0xA0`, byte `0xA4` | the zone's particle systems (0x4C bytes each): points (0x28 bytes, nine floats and a flag byte), links (0x24 bytes), a third list of 0x0C-byte entries, the name hash at `+0x2C`, flags at `+0x30`. The Weld-O-Tron's seam tiles are found among them by name | `fn_800098F4`, `fn_8010A76C`, `VerletSystem_Step`, `Welding_FindZoneObjects` |
 | `0xA8`, byte `0xAC` | the zone's objects: pointers and their count; of an object the type word at `+0x08` is converted, the rest is not typed yet | `Zone_TeardownObjects` |
-| `0xA0`, `0xBC`, `0xCC`, `0xD0`, `0x100`, `0x10C` | words read with `lwz`; pointer or number not known yet (bytes at `0xA4`, `0xC0`) | `fn_800098F4`, `fn_801C668C`, `fn_801C6BCC`, `OnZoneScreensLoaded`, `CharacterBuildFighter` |
+| `0xA0`, `0xBC`, `0xCC`, `0xD0`, `0x100`, `0x10C` | words read with `lwz`; pointer or number not known yet (bytes at `0xA4`, `0xC0`) | `fn_800098F4`, `fn_801C668C`, `WaypointRef_GetRecord`, `OnZoneScreensLoaded`, `CharacterBuildFighter` |
 | `0xD4` | the zone's action table (`TriggerDoAction`, zone id other than 0x1FF) | `TriggerDoAction` |
 | `0xE4`, `0xE8` | pool table: 0x2C-byte entries and their count | `Zone_TeardownObjects` -> `fn_801DB1AC` |
 | `0xFC` | the zone's record at the start of its image | `WorldTick` |
@@ -780,7 +780,7 @@ A prop definition's `+0x48` points at its animation table (`Prop_SetState`). The
 | table | `+0x04` pointer to the entry counts (one `u16` per group; there is one group), `+0x0C` the entries | `fn_801AC184` |
 | | `+0x10` two lists of clips, `+0x18` the two `u16` keys that pick a list, `+0x1C` clips per list | `AnimSet_GetSubAnim` |
 | entry (0x44 bytes) | `+0x00` playback speed, `+0x0C` flags, `+0x10` its events and `+0x14` how many, `+0x1C`, `+0x20` blend floats, `+0x2C` handle, `+0x34` its table, `+0x38` the clip's index (all 32-bit words; `+0x00..+0x30` and `+0x3C..+0x40` are converted) | `fn_801AC184`, `AnimSet_GetSubAnim`, `AnimSet_BindSubAnim` |
-| event (0x1C bytes) | `+0x00` kind (`0xA83AFCFD`: run an action), `+0x04` a condition (action word, `0x0003FFFF` = none), `+0x08`, `+0x0C` the time window in seconds, `+0x18` the action word. While the animation plays, the entity's update runs the action of every event whose window holds the current time: an attack's camera move (`PlayCameraAnimation`), particle effects and sounds in the part files, and other animations' timed actions. Unconverted, no event ever fired | `fn_801ABF0C`, `AnimSet_FindNextRecordByHash`, `fn_801ABD84` |
+| event (0x1C bytes) | `+0x00` kind (`0xA83AFCFD`: run an action), `+0x04` a condition (action word, `0x0003FFFF` = none), `+0x08`, `+0x0C` the time window in seconds, `+0x18` the action word. While the animation plays, the entity's update runs the action of every event whose window holds the current time: an attack's camera move (`PlayCameraAnimation`), particle effects and sounds in the part files, and other animations' timed actions. Unconverted, no event ever fired | `AnimSet_FindActiveRecordByHash`, `AnimSet_FindNextRecordByHash`, `AnimRecord_IsInFrameWindow` |
 | entity record | `+0x32` (`u16`): the key handed to `AnimSet_GetSubAnim` | `Prop_SetState` |
 
 The 34 level files have 189 tables. Their clips are converted as described next.
@@ -792,8 +792,8 @@ Every entity has an animation object at `+0xA0` (`Entity_Teardown` frees it; a p
 
 | Object | Fields | Reader |
 |---|---|---|
-| animation object | `+0x00` its skeleton; three 0x24-byte slots from `+0x00`, each with a skeleton at `+0x08` and a block at `+0x1C` | `fn_8018B2CC`, `fn_8018A78C` |
-| | `+0x74`, `+0x78`, `+0x7C` three players; `+0x80`, `+0x84` indices; `+0x88`..`+0xB0` times and speeds; `+0xA0`, `+0xA4` bone indices; `+0xC0`..`+0xE8` floats and a word at `+0xD8`; `+0xEC` a word, `+0xF0` flags | `fn_8018B2CC`, `fn_8018A948`, `fn_8018AF28` |
+| animation object | `+0x00` its skeleton; three 0x24-byte slots from `+0x00`, each with a skeleton at `+0x08` and a block at `+0x1C` | `AnimActor_PlayClip`, `AnimActor_Destroy` |
+| | `+0x74`, `+0x78`, `+0x7C` three players; `+0x80`, `+0x84` indices; `+0x88`..`+0xB0` times and speeds; `+0xA0`, `+0xA4` bone indices; `+0xC0`..`+0xE8` floats and a word at `+0xD8`; `+0xEC` a word, `+0xF0` flags | `AnimActor_PlayClip`, `AnimActor_Update`, `fn_8018AF28` |
 | skeleton | `+0x04` bones (0x30 bytes each, twelve floats), `+0x08` their count, `+0x0C` one 8-byte entry per bone whose second word steers the walk, `+0x14` its player, `+0x18` a block, `+0x1C` the root matrix | `Skeleton_BuildBoneMatrices`, `fn_8017493C` |
 | player | as the material players, plus `+0x0C` how many channels it has room for | `AnimPlayerBind` (draft_miss163.cpp), `fn_8016B478` |
 | clip (the track of a mode 0 player) | `+0x10` users, `+0x18` channels, `+0x20` length, `+0x24` offset of the channel table, `+0x2C` offset of six floats (scale and offset of the positions) | `AnimPlayerBind`, `AnimTrack_ResolveKeyPointers`, `AnimTrack_Sample` |
@@ -882,7 +882,7 @@ where it differs. It is words (and floats) except where `SirGxStateSlot` says by
   item (`fn_80185988`). Of a light, 0x60 bytes are converted: `+0x04` next, previous and list, `+0x10`
   kind and `+0x12` flags (halves), `+0x14`..`+0x5F` floats (factor, position, attenuation, direction,
   colours). The name behind them is text.
-- An entity's attach points (`+0x98`, count `+0x94`) are 0xC8-byte records that `fn_801EC080` updates
+- An entity's attach points (`+0x98`, count `+0x94`) are 0xC8-byte records that `AttachedEffects_Update` updates
   every frame: `+0x00` name hash, `+0x04` bone index (-1: the entity), `+0x08` local matrix, `+0x38`
   world matrix, `+0x68` eight effect ids, `+0x88` the running effects, `+0xA8` started flags.
 - Slot object type 16 (`CIPanner_Construct`, vtable `lbl_80360200`) aims between locators: its four

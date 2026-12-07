@@ -45,7 +45,7 @@ void   VideoGX_PresentFrame(void);
 void   fn_80188E5C(u8* p);
 void   fn_80188ED4(s32 a);
 void*  EntityHandle_Resolve(void* anim, s32 a);                         // 0x801B7198
-s32    fn_801C63E4(const char* name);                          // 0x801C63E4
+s32    Subtitles_Load(const char* name);                          // 0x801C63E4
 void   fn_801C64E8(void);                                      // 0x801C64E8
 BOOL   fn_801E6BD0(u8* obj, u32* handle);
 void   HomeButtonIcon_UpdateFade(void);
@@ -623,7 +623,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
     if (subtitleName != NULL) {
         strcpy(subPath, subtitleName);
         strcat(subPath, ".txt");
-        subtitles = fn_801C63E4(subPath);
+        subtitles = Subtitles_Load(subPath);
     }
     s32 buttonHeld = 0x108B + button * 0x1000;       // PadButtonPressedEdge code used while the movie starts
     s32 buttonPressed = button * 0x10 + 4;           // code used for the skip check

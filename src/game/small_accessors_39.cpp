@@ -6,7 +6,7 @@ extern "C" void fn_801EF980(s32);
 
 extern "C" void fn_80184314(void*, void*, s32);
 extern "C" void fn_80184490(void*, void*, s32);
-extern "C" void fn_8018979C(u8*, s8*, s32*, s32*);
+extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
 extern "C" s32  fn_801EBBE0(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
 extern "C" void fn_8020A348(s32, u8*);
@@ -55,7 +55,7 @@ extern "C" void fn_80184488(u8* a3, u8* a4) { fn_80184490(a3, a4, 0); }
 
 // 0x80188EDC
 extern "C" void fn_80188EDC(u8* a3, u8* a4, u8* a5) {
-    fn_8018979C(*(u8**)(lbl_80412BC0 + 0x10), (s8*)a3, (s32*)a4, (s32*)a5);
+    UIRfFont_MeasureString(*(u8**)(lbl_80412BC0 + 0x10), (s8*)a3, (s32*)a4, (s32*)a5);
 }
 
 // 0x801BA4A0

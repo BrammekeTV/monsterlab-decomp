@@ -169,7 +169,7 @@ s32 fn_801E6F78(u8* p) {
 // 0x801E7424
 // Maps a 16-bit id to a 0x80-byte record in the table at base. The low byte is the index (must be
 // below 0xFF) and the high byte must be nonzero. Returns NULL for an invalid id.
-u8* fn_801E7424(u8* base, u16* id) {
+u8* Task_GetById(u8* base, u16* id) {
     u16 h = *id;
     u32 idx = h & 0xFF;
     if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) {
@@ -179,8 +179,8 @@ u8* fn_801E7424(u8* base, u16* id) {
 }
 
 // 0x801E7460
-// Checks that the 16-bit id is valid (see fn_801E7424) and that the record stores the same id at +0x7C.
-BOOL fn_801E7460(u8* base, u16* id) {
+// Checks that the 16-bit id is valid (see Task_GetById) and that the record stores the same id at +0x7C.
+BOOL Task_IsValidId(u8* base, u16* id) {
     u16 h = *id;
     u32 idx = h & 0xFF;
     if (idx < 0xFF && ((h >> 8) & 0xFF) != 0) {
@@ -235,7 +235,7 @@ const char* FormatHashString(u32 hash) {
 // 0x801EB748
 // Frees a linked list of buffers starting at +0x1C, but only when the record at +0x24 is zero and
 // the word at +0x18 is zero.
-void fn_801EB748(void* p) {
+void NodePool_FreeBlocks(void* p) {
     u8* rec = (u8*)p;
     if (*(s32*)(rec + 0x24) != 0) return;
     if (*(s32*)(rec + 0x18) != 0) return;

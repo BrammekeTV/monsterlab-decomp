@@ -22,7 +22,7 @@ u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800
 void CharacterAttachSpawnedLimbs(u8* p);                                          // 0x8004DD30
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-void* fn_801D40E0(s32 n);                                         // 0x801D40E0
+void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 
 u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
 
@@ -141,10 +141,10 @@ void fn_8003E0A4(void) {
             ZoneLog(gIdPool, "Part KnockedOff %d\n", *(s32*)(*slot + 0x28));
             *(s32*)*slot = *(s32*)(*slot + 4);
         }
-        u8* owner = (u8*)fn_801D40E0(0x5C);
+        u8* owner = (u8*)MemAllocCounted(0x5C);
         if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)lbl_805FB01C);  // lint:ok 32-bit slot
         FighterStatsSetOwner(lbl_805FB01C + 0x20, owner);
-        owner = (u8*)fn_801D40E0(0x5C);
+        owner = (u8*)MemAllocCounted(0x5C);
         if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)lbl_805FB020);  // lint:ok 32-bit slot
         FighterStatsSetOwner(lbl_805FB020 + 0x20, owner);
     }

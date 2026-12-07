@@ -22,7 +22,7 @@ void  Pickaxe_SetGems(u8* p, s32 a, u8* b);                          // 0x80032E
 void  Gem_SetElements(u8* a, u8* b, u8* c);                          // 0x800336DC
 void  Gem_Hide(u8* p);                                        // 0x80033958
 
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 
 u8*   Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3);     // 0x80032208
 }
@@ -55,7 +55,7 @@ void GemMining_FindElements(u8* arg0) {
     end[1] = y + *(f32*)(rock + 0x78);
     u8* pick = (u8*)ScreenSetFindElement(set, StringHash("pickaxe"));
     (*(ElemVFn*)(*(u8**)(pick + 0x138) + 0x2C))(pick, 0x1A);
-    u8* obj = (u8*)fn_801D40E0(0x5C0);
+    u8* obj = (u8*)MemAllocCounted(0x5C0);
     if (obj != NULL) obj = Pickaxe_Init(obj, pick, pos, end);
     *(u8**)(arg0 + 0xCC) = obj;
     Pickaxe_SetSprayElement(*(u8**)(arg0 + 0xCC), (u8*)ScreenSetFindElement(set, StringHash("spray")));

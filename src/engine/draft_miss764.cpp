@@ -358,7 +358,7 @@ void fn_80181FA8(u8* p, u8** s) {
 // Byte-swaps the 16-bit fields of a font blob in place: header counts at +8/+0xA, the 8 x 8
 // halfword table at +0xC, then the glyph records (4 halfwords each) and the kerning records
 // (3 halfwords each) that follow the page pointer table.
-void fn_801894F4(u8* font) {
+void UIFont_ByteSwap(u8* font) {
     Swap16At(font + 0x8);
     Swap16At(font + 0xA);
     u8* t = font;
@@ -507,7 +507,7 @@ extern "C" {
 // Draws the NUL-terminated string `str` with `font` starting at (x, y), advancing x by each
 // glyph's advance (s8 at +8) plus the kerning between consecutive glyphs. colors[i] is the colour
 // of the i-th character (the index is clamped to count). Characters without a glyph are skipped.
-void fn_80189EFC(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u32* colors, u32 count) {
+void UIRfFont_DrawString(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u32* colors, u32 count) {
     u32 i = 0;
     u8* prev;
     for (;;) {

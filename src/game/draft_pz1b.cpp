@@ -6,11 +6,11 @@ void*  MemAllocDefault(u32 size);                              // 0x801D4650
 
 s32    fn_8019555C(u8* list);                                  // 0x8019555C
 
-u8*    fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
+u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
 void*  fn_801EB94C(void* p);                                   // 0x801EB94C
 void   fn_801EBDF0(u8* list, u8* node);                        // 0x801EBDF0
 s32 fn_801EE46C(u8* arg0, const char* name);                    // 0x801EE46C
-void fn_801EE4B8(u8* arg0);                      // 0x801EE4B8
+void ReadCursor_Free(u8* arg0);                      // 0x801EE4B8
 s32    fn_801EE504(u8* handle);                                // 0x801EE504
 s32    fn_801EE4FC(u8* handle);                                // 0x801EE4FC
 s32    CheckWiiFileVersion(u8* state, u8* data, s32 size);             // 0x8016B5E0
@@ -28,12 +28,12 @@ extern "C" {
 
 // 0x801B373C
 // Constructor for the 0x60-byte record: allocates a 0x2C-byte sub-object at +0x60 (set up
-// by fn_801EB7A4), clears the record and sets the 16-bit fields at +0x68/+0x6A/+0x6C.
-u8* fn_801B373C(u8* obj) {
+// by NodePool_Construct), clears the record and sets the 16-bit fields at +0x68/+0x6A/+0x6C.
+u8* DebugMenu_Construct(u8* obj) {
     u8* mem = (u8*)MemAllocDefault(0x2C);
     *(u8**)(obj + 0x60) = mem;
     if (mem != NULL) {
-        fn_801EB7A4(mem, 0xD8, 1, 0x10, 1);
+        NodePool_Construct(mem, 0xD8, 1, 0x10, 1);
     }
     *(s32*)(obj + 0x64) = 0;
     memset(obj, 0, 0x60);
@@ -47,7 +47,7 @@ u8* fn_801B373C(u8* obj) {
 // Adds a named entry: allocates a node from the sub-object at +0x60, makes it the head
 // at +0x64 if none is set, copies the name twice (at node and node+0x60) and stores six
 // pointers at node+0xC0..0xD4.
-void fn_801B381C(u8* obj, const char* name, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u8* a7) {
+void DebugMenu_AddEntry(u8* obj, const char* name, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u8* a7) {
     u8* node = (u8*)fn_801EB94C(*(void**)(obj + 0x60));
     if (node != NULL) {
         if (*(void**)(obj + 0x64) == NULL) {
@@ -119,11 +119,11 @@ u8* fn_801D8D80(char* name, char* fallbackName) {
     for (;;) {
         if (fn_8016B6DC(state) == 3) {
             tex = fn_8016B724(state, 0, fallbackName);
-            fn_801EE4B8(handle);
+            ReadCursor_Free(handle);
             return tex;
         }
         if (fn_8016B6DC(state) != 0) {
-            fn_801EE4B8(handle);
+            ReadCursor_Free(handle);
             return NULL;
         }
         fn_8016B704(state);

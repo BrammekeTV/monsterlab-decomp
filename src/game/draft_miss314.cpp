@@ -49,7 +49,7 @@ extern "C" {
 // Debug draw of an arrow / cone: builds a frame whose axis is `dir` (arg2) with a scale from
 // (arg5, arg6), moves it to `arg1`, fills the 0x120-byte vertex buffer with `color` (arg3; the
 // later entries use a half-brightness variant) and queues it (arg4 picks the draw mode).
-void fn_801D79D4(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scale, f32 angle) {
+void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scale, f32 angle) {
     if (fn_801CB938() == 0) return;
 
     u8 m[0x40];

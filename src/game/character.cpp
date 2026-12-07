@@ -56,7 +56,7 @@ void FighterSetSlot(u8* tbl, s32 a, u8* b);                        // 0x8020E610
 
 void FighterSlotSetLink(u8* tbl, u8* a, void* b, u8* c, void* d);      // 0x8020E650
 
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 
 u8* LimbLink_Init(u8* p, s32 a2);                            // 0x80049628
 
@@ -228,9 +228,9 @@ extern f32    lbl_805FD424;
 
 BOOL fn_801C6634(u8* col);                                                                   // 0x801C6634
 
-void fn_801C6724(u8* out, u8* obj, s32 zone);                                                // 0x801C6724
+void ZoneSpheres_FindNearest(u8* out, u8* obj, s32 zone);                                                // 0x801C6724
 
-void fn_801C6838(u8* out, u8* a, u8* b);                                                     // 0x801C6838
+void ZoneSpheres_MapIndexToZone(u8* out, u8* a, u8* b);                                                     // 0x801C6838
 }
 
 static const u32 kHashEventZoneNode = 0x30D6CC94u;
@@ -346,7 +346,7 @@ void  CharacterUpdateTargetRange(u8* c);                                        
 
 void  CharacterUpdateEffectTimer(u8* c);                                             // 0x80059EB0
 
-void  fn_8018A948(u8* obj, f32 t);                                    // 0x8018A948
+void  AnimActor_Update(u8* obj, f32 t);                                    // 0x8018A948
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 
@@ -356,7 +356,7 @@ u8*   fn_801C3EA4(u8* table, s32 key);                                // 0x801C3
 
 void  fn_801C42A8(u8* obj);                                           // 0x801C42A8
 
-s32   fn_801ED1F8(u8* arg0, u32 key);                                 // 0x801ED1F8
+s32   AttachedEffects_HasEffect(u8* arg0, u32 key);                                 // 0x801ED1F8
 
 s32   fn_80222994(u8* s);                                             // 0x80222994
 
@@ -387,7 +387,7 @@ typedef s32   (*FnVirtQuery)(u8* self);                         // slot 0x4C
 extern "C" {
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
 
-u8*   fn_801ABF0C(u8* table, u32 hash, s32 key);           // 0x801ABF0C
+u8*   AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);           // 0x801ABF0C
 
 u8*   AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev); // 0x801AC024
 
@@ -467,7 +467,7 @@ void fn_8020A398(s32 handle);                                                // 
 
 void Entity_Teardown(u8* p);                                                     // 0x801B4520
 
-void fn_801EC080(u8* a, u8* b);                                              // 0x801EC080
+void AttachedEffects_Update(u8* a, u8* b);                                              // 0x801EC080
 
 s32 fn_801ED538(u8* p);                                                      // 0x801ED538
 
@@ -487,7 +487,7 @@ s32   fn_801B5338(u8* obj, u8* target, u32 hash, f32* vec, u8 flag);    // 0x801
 
 void  fn_801ED624(u8* out, u8* src);                                    // 0x801ED624
 
-u32   fn_801ED2FC(u8* a3);                                              // 0x801ED2FC
+u32   NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 
 s32   fn_80138C40(void* world, u8* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
 
@@ -549,7 +549,7 @@ typedef s32 (*IntVFn)(u8*);
 typedef f32* (*PosVFn)(u8*, u8*, u8*);
 
 extern "C" {
-u8*  fn_801C6BCC(u8* key);                                                                    // 0x801C6BCC
+u8*  WaypointRef_GetRecord(u8* key);                                                                    // 0x801C6BCC
 
 void fn_801C6C80(u8* out, u8* rec, u8* color, u8* obj);                                       // 0x801C6C80 (4th arg: object pointer in these callers)
 
@@ -580,11 +580,11 @@ void RendClear(int flags, int a, int b, f32 depth);
 
 void fn_80171228(u8* a, u8* b, u8* c, f32 scale);
 
-void fn_80182ABC(u8* p);
+void SgDrawQueue_Init(u8* p);
 
-void fn_80183CFC(u8* p);
+void SgDrawQueue_Flush(u8* p);
 
-void fn_80183E88(u8* p);
+void SgDrawQueue_Free(u8* p);
 
 s32 fn_801DA780(u8* a3);
 
@@ -873,7 +873,7 @@ static void Key4(u8* dst, const u8* src) {
 }
 
 // The key at arg1+8 (the chosen waypoint) is reachable from the key at arg0+0xBA0 (the current
-// one): either they match in the first two bytes or fn_801C6838 yields a valid link.
+// one): either they match in the first two bytes or ZoneSpheres_MapIndexToZone yields a valid link.
 static BOOL KeyReachable(u8* arg0, u8* arg1) {
     u8 cur[4];
     u8 dst[4];
@@ -885,7 +885,7 @@ static BOOL KeyReachable(u8* arg0, u8* arg1) {
     }
     Key4(dst, arg1 + 0x8);
     Key4(cur, arg0 + 0xBA0);
-    fn_801C6838(link, cur, dst);
+    ZoneSpheres_MapIndexToZone(link, cur, dst);
     return fn_801C6634(link);
 }
 
@@ -1000,7 +1000,7 @@ void fn_8004BB64(u8* arg0) {
     f32 vecB[3] = {lbl_805FD240, lbl_805FD240, lbl_805FD248};
 
     RendClear(4, 0, 0, lbl_805FD244);
-    fn_80182ABC(lbl_80412B20);
+    SgDrawQueue_Init(lbl_80412B20);
     for (s32 k = 4; k >= 0; k--) {
         u8* r28 = *(u8**)(arg0 + 4 * k + 0xC50);
         if (r28 == NULL) continue;
@@ -1029,8 +1029,8 @@ void fn_8004BB64(u8* arg0) {
         rec = (*(GetRecFn*)(*(u8**)r28 + 0xC))(r28);
         *(s32*)(rec + 8) &= ~2;
     }
-    fn_80183CFC(lbl_80412B20);
-    fn_80183E88(lbl_80412B20);
+    SgDrawQueue_Flush(lbl_80412B20);
+    SgDrawQueue_Free(lbl_80412B20);
 }
 
 // 0x8004BE38
@@ -1279,10 +1279,10 @@ void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
         u8* a = *(u8**)(t + var_r28 * 4);
         u8* b = *(u8**)(t + off);
         if (a != NULL && b != NULL) {
-            void* m = fn_801D40E0(8);
+            void* m = MemAllocCounted(8);
             void* v27 = m;
             if (m != NULL) v27 = LimbLink_Init((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
-            void* m2 = fn_801D40E0(8);
+            void* m2 = MemAllocCounted(8);
             void* v5 = m2;
             if (m2 != NULL) v5 = LimbLink_Init((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
             FighterSlotSetLink(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
@@ -1295,10 +1295,10 @@ void CharacterSetLimb(u8* arg0, s32 arg1, u8* arg2) {
             u8* a = *(u8**)(t + off);
             u8* b = *(u8**)(t + wi);
             if (a != NULL && b != NULL) {
-                void* m = fn_801D40E0(8);
+                void* m = MemAllocCounted(8);
                 void* v27 = m;
                 if (m != NULL) v27 = LimbLink_Init((u8*)m, (s32)(intptr_t)a);  // lint:ok 32-bit slot
-                void* m2 = fn_801D40E0(8);
+                void* m2 = MemAllocCounted(8);
                 void* v5 = m2;
                 if (m2 != NULL) v5 = LimbLink_Init((u8*)m2, (s32)(intptr_t)b);  // lint:ok 32-bit slot
                 FighterSlotSetLink(*(u8**)(arg0 + 0xC4C), a, v5, b, v27);
@@ -1855,7 +1855,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
 
     if (*(s32*)(c + 0x9FC) != 0) {
         s32 flag = 0;
-        if (fn_801ED1F8(c + 0x94, 0x9AD02496u) != 0) flag = 1;
+        if (AttachedEffects_HasEffect(c + 0x94, 0x9AD02496u) != 0) flag = 1;
         if (fn_80222994(lbl_805FBBE0) != -1 && flag != 0) {
             CharacterHideQuestGiverEffect(c, 1);
         } else if (fn_80222994(lbl_805FBBE0) == -1 && flag == 0) {
@@ -1923,7 +1923,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
     }
     *(f32*)(c + 0x24) = step;
     u8* def = *(u8**)(c + 0x9C);
-    fn_8018A948(*(u8**)(c + 0xA0), step);
+    AnimActor_Update(*(u8**)(c + 0xA0), step);
 
     if (fn_80053ACC(c, 0x04000000) == 0) {
         // Build the root-motion movement vector at +0x810.
@@ -2823,7 +2823,7 @@ void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
 // Plays a sound for every entry in the list found under hash 0xB3FD94BD, walking the list
 // with AnimSet_FindNextRecordByHash.
 void CharacterPlayListedSounds(u8* arg0) {
-    u8* node = fn_801ABF0C(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0));
+    u8* node = AnimSet_FindActiveRecordByHash(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0));
     while (node != NULL) {
         PlaySoundAt(*(u8**)(node + 0x18), (int)(intptr_t)arg0, *(u8**)(arg0 + 0x4), 0);
         node = AnimSet_FindNextRecordByHash(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0), node);
@@ -3756,7 +3756,7 @@ u8* Entity_Dynamic_Delete(u8* arg0, s32 arg1) {
 // 0x8005CB40
 void Entity_Dynamic_Update(u8* arg0, f32 farg0, s32 arg1) {
     if (*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 1) {
-        fn_801EC080(arg0 + 0x94, arg0);
+        AttachedEffects_Update(arg0 + 0x94, arg0);
         GameEntity_Update(arg0, farg0);  // fmr f1, f31
     }
 }
@@ -4099,7 +4099,7 @@ void AiCharacterTrackWaypointNode(u8* p) {
 
     if (fn_801C6634(p + 0xBA0) == 0) {
         u8 tmp[4];
-        fn_801C6724(tmp, *(u8**)(p + 0x4), (s32)zone);
+        ZoneSpheres_FindNearest(tmp, *(u8**)(p + 0x4), (s32)zone);
         *(u8*)(p + 0xBA0) = tmp[0];
         *(u8*)(p + 0xBA1) = tmp[1];
         *(u16*)(p + 0xBA2) = *(u16*)(tmp + 2);
@@ -4123,7 +4123,7 @@ void AiCharacterTrackWaypointNode(u8* p) {
     }
     if (fn_801C6634(p + 0xBA4) == 0) {
         u8 tmp[4];
-        fn_801C6724(tmp, *(u8**)(p + 0x4), (s32)zone);
+        ZoneSpheres_FindNearest(tmp, *(u8**)(p + 0x4), (s32)zone);
         *(u8*)(p + 0xBA4) = tmp[0];
         *(u8*)(p + 0xBA5) = tmp[1];
         *(u16*)(p + 0xBA6) = *(u16*)(tmp + 2);
@@ -4161,7 +4161,7 @@ void AiCharacterTrackWaypointNode(u8* p) {
                     tgt[0] = *(u8*)(p + 0xBA0);
                     tgt[1] = *(u8*)(p + 0xBA1);
                     *(u16*)(tgt + 2) = *(u16*)(p + 0xBA2);
-                    fn_801C6838(res, tgt, cur);
+                    ZoneSpheres_MapIndexToZone(res, tgt, cur);
                     *(u8*)(p + 0xBA0) = res[0];
                     *(u8*)(p + 0xBA1) = res[1];
                     *(u16*)(p + 0xBA2) = *(u16*)(res + 2);
@@ -4281,7 +4281,7 @@ s32 AiGoal_PickWaypointTarget(u8* arg0, u8* arg1) {
                 return 0;
             }
         } else {
-            fn_801C6724(tmp, r + 0x18, *(u16*)(*(u8**)(r + 0x4) + 0x30));
+            ZoneSpheres_FindNearest(tmp, r + 0x18, *(u16*)(*(u8**)(r + 0x4) + 0x30));
             *(u8*)(arg1 + 0x8) = tmp[0];
             *(u8*)(arg1 + 0x9) = tmp[1];
             *(u16*)(arg1 + 0xA) = *(u16*)(tmp + 2);
@@ -4430,7 +4430,7 @@ s32 AiGoal_FollowWaypoints(u8* arg0, u8* arg1) {
     u8 tmp[4];
 
     Key4(key, arg1 + 0xC);
-    u8* rec = fn_801C6BCC(key);
+    u8* rec = WaypointRef_GetRecord(key);
     if (rec == NULL) return 0;
 
     u8* host = *(u8**)(arg0 + 0xA14);
@@ -4477,7 +4477,7 @@ s32 AiGoal_FollowWaypoints(u8* arg0, u8* arg1) {
         *(u8*)(arg1 + 0x8) = 0xFF;
         *(s32*)(arg0 + 0xA08) = *(s32*)(arg0 + 0xA08) & ~2;
         Key4(key, arg1 + 0xC);
-        rec = fn_801C6BCC(key);
+        rec = WaypointRef_GetRecord(key);
         if (rec == NULL) return 0;
     }
 
@@ -4488,7 +4488,7 @@ s32 AiGoal_FollowWaypoints(u8* arg0, u8* arg1) {
             *(u8*)(arg1 + 0x9) = *(u8*)(rec + 0x3D);
             *(u16*)(arg1 + 0xA) = *(u16*)(rec + 0x3E);
         } else {
-            fn_801C6724(tmp, rec + 0x18, *(u16*)(*(u8**)(arg0 + 0x4) + 0x30));
+            ZoneSpheres_FindNearest(tmp, rec + 0x18, *(u16*)(*(u8**)(arg0 + 0x4) + 0x30));
             *(u8*)(arg1 + 0x8) = tmp[0];
             *(u8*)(arg1 + 0x9) = tmp[1];
             *(u16*)(arg1 + 0xA) = *(u16*)(tmp + 2);
@@ -4985,7 +4985,7 @@ void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
         col[0] = t[0];
         col[1] = t[1];
         *(u16*)(col + 2) = *(u16*)(t + 2);
-    } else if (fn_801ED2FC(target) == 3) {
+    } else if (NodeRef_GetKind(target) == 3) {
         u8 t[4];
         fn_801ED624(t, target);
         col[0] = t[0];

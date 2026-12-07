@@ -119,7 +119,7 @@ void    fn_800E4CB0(u8* arg0);                                  // 0x800E4CB0
 
 u8*     fn_800E4D7C(u32 a0);                                    // 0x800E4D7C
 
-void    fn_8018A948(u8* obj, f32 t);                            // 0x8018A948
+void    AnimActor_Update(u8* obj, f32 t);                            // 0x8018A948
 
 u8*     AnimDefFindByHandle(u8* defs, s32 idx);                         // 0x801AC184
 
@@ -637,7 +637,7 @@ void AstralRift_ResetGame(u8* arg0) {
     u8* o = NISCamera_GetProp(p);
     u8* ret = ((u8*(*)(u8*))(*(void**)(*(u8**)o + 0x10)))(o);
     fn_800E4CB0(p);
-    fn_8018A948(ret, lbl_805FDC50);
+    AnimActor_Update(ret, lbl_805FDC50);
     u8* q = NISCamera_GetProp(p);
     *(s32*)(q + 0x15C) |= 1;
 }

@@ -8,7 +8,7 @@ f32    cosf(f32 x);                                                            /
 f32    sinf(f32 x);                                                            // 0x8033F0A4 (MSL)
 s32    fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void   ScreenText_DrawEntry(void* node);                                                // 0x80121B08
-void   fn_801EBA20(void* list, void* item);                                    // 0x801EBA20
+void   NodePool_FreeItem(void* list, void* item);                                    // 0x801EBA20
 char*  fn_80338A9C(char* s, const char* delim);                                // 0x80338A9C (strtok)
 char*  fn_80338BC0(char* s, const char* sub);                                  // 0x80338BC0 (strstr)
 s32    atoi(const char* s);                                             // 0x8033AB2C (atoi)
@@ -244,7 +244,7 @@ void ScreenText_Flush(void) {
         next = (link != NULL) ? link + 8 : NULL;
         ScreenText_DrawEntry(node);
         if (!((*(u32*)(lbl_803C4298 + 0x3C) >> 1) & 1)) {
-            fn_801EBA20(*(void**)(lbl_803C2A20 + 0x10), node);
+            NodePool_FreeItem(*(void**)(lbl_803C2A20 + 0x10), node);
         }
         node = next;
     }
@@ -257,7 +257,7 @@ void ScreenText_Flush(void) {
         u8* link = *(u8**)(node - 4);
         next = (link != NULL) ? link + 8 : NULL;
         ScreenText_DrawEntry(node);
-        fn_801EBA20(*(void**)(lbl_803C2A20 + 0x418), node);
+        NodePool_FreeItem(*(void**)(lbl_803C2A20 + 0x418), node);
         node = next;
     }
     *(s32*)(lbl_803C2A20 + 0x81C) = 0;

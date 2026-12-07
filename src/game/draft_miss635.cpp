@@ -23,7 +23,7 @@ void fn_800554DC(u8* out, const u8* a, const u8* b);                // 0x800554D
 void fn_800557B4(u8* out);                                          // 0x800557B4
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                 // 0x80055828
 
-s32  fn_8018BDE0(u8* p, s32 key);                                   // 0x8018BDE0
+s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                   // 0x8018BDE0
 u8*  fn_8018C39C(u8* p, s32 idx);                                   // 0x8018C39C
 void* fn_801DA798(void* p);                                         // 0x801DA798
 u8*  fn_801ACF80(u8* obj, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);                                          // 0x801ACF80 (vtable thunk, slot 0x10; returns a pointer)
@@ -155,7 +155,7 @@ void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0,
     if (*(s32*)(arg0 + 0x34) == -1) {
         s32 key = *(s32*)(arg0 + 0x30);
         if (key != 0) {
-            *(s32*)(arg0 + 0x34) = fn_8018BDE0(fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0), key);
+            *(s32*)(arg0 + 0x34) = Skeleton_FindBoneByHash(fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0), key);
         }
     }
     bone = NULL;

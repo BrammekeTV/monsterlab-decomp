@@ -24,7 +24,7 @@ s32    UIElement_SetHitTestFlag(void* el, u32 flag);
 
 void   fn_801E4918(u8* obj, s32 a, f32 t);                  // 0x801E4918
 
-s32    fn_801E6FAC(u8* ent, s32 flag, f32 t);               // 0x801E6FAC
+s32    SirLoader_PumpRead(u8* ent, s32 flag, f32 t);               // 0x801E6FAC
 
 BOOL   StatusFlags_Test(s32 flags);                              // 0x801F56FC
 void   SirFinishLoad(void* loader, void** handle);          // 0x801E6C44
@@ -81,7 +81,7 @@ extern "C" {
 
 // 0x801E6C44
 // Finishes the loads queued for the handle: pops entries off the loader's request ring and runs
-// them (fn_801E6FAC) until the handle's slot reports done.
+// them (SirLoader_PumpRead) until the handle's slot reports done.
 void SirFinishLoad(void* loader_, void** handle) {
     u8* loader = (u8*)loader_;
     u32 h = *(u32*)handle;
@@ -100,7 +100,7 @@ void SirFinishLoad(void* loader_, void** handle) {
                 RingPopBack(loader);
                 ent = RingEntry(loader, *(s32*)(loader + 0x14));
             }
-            if (ent != NULL && fn_801E6FAC(ent, 1, 0.01f) == 1) {
+            if (ent != NULL && SirLoader_PumpRead(ent, 1, 0.01f) == 1) {
                 *(s32*)(ent + 0x4) = 0;
                 RingPopBack(gIdPool);
             }

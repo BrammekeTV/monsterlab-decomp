@@ -559,7 +559,7 @@ void fn_8016DFF0(void) {
 // Projects the point arg2 through the 3x4 plane rows at arg1+0xC0.. (six rows of four floats:
 // 0xC0, 0xD0, 0xE0, 0xF0, 0x100, 0x110) and writes three perspective-style ratios
 // t = n / (n + m) for row pairs (D,F), (B,A), (E,C) to out[1], out[2], out[0].
-void fn_8016F854(f32* out, u8* arg1, const f32* arg2) {
+void View_ProjectPointRatios(f32* out, u8* arg1, const f32* arg2) {
     f32 x = arg2[0];
     f32 y = arg2[1];
     f32 z = arg2[2];

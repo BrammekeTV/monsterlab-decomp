@@ -50,7 +50,7 @@ void fn_801C37EC(void* blk);                               // 0x801C37EC
 void fn_801C3A64(u8* p);                                   // 0x801C3A64
 void fn_801CAD70(void);                   // 0x801CAD70
 void fn_801CB414(void* mgr, int a);                        // 0x801CB414
-void fn_801D2C00(void* blk);  // 0x801D2C00
+void MemPools_Init(void* blk);  // 0x801D2C00
 u8*  fn_801D66B4(void);                                    // 0x801D66B4
 void fn_801D66BC(void* blk);                               // 0x801D66BC
 void fn_801D66C4(f32 a, f32 b);                            // 0x801D66C4
@@ -66,7 +66,7 @@ void fn_801E28E0(void* p);                                 // 0x801E28E0
 void fn_801E47D8(void* pool);                              // 0x801E47D8
 void fn_801E5478(void* pool, void* fn);                    // 0x801E5478
 void fn_801E5480(void* pool, void* fn);                    // 0x801E5480
-void fn_801E54E4(void* pool, const char* name, u8* buf, u32 a, u32 size);  // 0x801E54E4
+void SirLoader_Startup(void* pool, const char* name, u8* buf, u32 a, u32 size);  // 0x801E54E4
 void fn_801EFC74(void* blk);                               // 0x801EFC74
 void fn_801ABD50(void* blk);                               // 0x801ABD50
 void fn_80204478(void);                                    // 0x80204478
@@ -342,7 +342,7 @@ void Engine_BootSetup(void) {
     *(s32*)(blk + 0x90) = 0;
     *(s32*)(blk + 0x94) = 0;
     *(s32*)(blk + 0x98) = 0;
-    fn_801D2C00(blk);
+    MemPools_Init(blk);
 
     blk = (u8*)MemAllocDefault(0x14);
     *(f32*)(blk + 0x8) = 0.4f;
@@ -405,7 +405,7 @@ void Engine_BootSetup(void) {
     fn_801E47D8(lbl_8048A8B4);
     fn_801E5478(lbl_8048A8B4, (void*)SysRequestReset);
     fn_801E5480(lbl_8048A8B4, (void*)DiscErrorHandlerExt);
-    fn_801E54E4(gIdPool, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);
+    SirLoader_Startup(gIdPool, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);
     fn_80204478();   // the original also passes lbl_805FB7E8 in r3, which the callee ignores
 
     // Per-zone tables, each {data, count, kind} with count = zones + 1 and kind 1 (owned).

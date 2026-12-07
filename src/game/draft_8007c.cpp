@@ -17,7 +17,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);
 
 void* fn_800701A4(void);                                            // 0x800701A4 (jump table; per-lab-state HUD config or NULL)
 
-void* fn_801D40E0(s32 n);                                           // 0x801D40E0
+void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 void* fn_80209814(void* v);                                         // 0x80209814
 void  fn_8020A398(s32 handle);                                      // 0x8020A398
 
@@ -159,7 +159,7 @@ void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
                     u8* snd = *(u8**)(e + 0x0);
                     if (snd != NULL) *(u8*)(snd + 0x2E) = 0;
                     if (lbl_805FBBAC == NULL) {
-                        void* v = fn_801D40E0(1);
+                        void* v = MemAllocCounted(1);
                         if (v != NULL) v = fn_80209814(v);
                         lbl_805FBBAC = v;
                     }

@@ -13,9 +13,9 @@ extern "C" {
 s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
 void Rend_NextDisplayList(void);                                                 // 0x8014DE68
 void fn_80151E38(s32 quads, void* verts);                               // 0x80151E38
-void fn_801EBA20(void* list, void* item);                               // 0x801EBA20
-void fn_801D79D4(u8* self, u8* node, u8* vec, s32 a, u8 b, f32 c, f32 d);  // 0x801D79D4
-void fn_801D82AC(u8* self, u8* node, u8* vec, u32 a, s32 b, f32 c, f32 d);  // 0x801D82AC
+void NodePool_FreeItem(void* list, void* item);                               // 0x801EBA20
+void DebugDraw_Arrow(u8* self, u8* node, u8* vec, s32 a, u8 b, f32 c, f32 d);  // 0x801D79D4
+void Beam_Draw(u8* self, u8* node, u8* vec, u32 a, s32 b, f32 c, f32 d);  // 0x801D82AC
 void fn_801EBC74(u8* a, void* fn, u8* entry);                           // 0x801EBC74
 s32  fn_801EBBE0(u8* a, void* fn, s32 entry);                           // 0x801EBBE0
 
@@ -103,7 +103,7 @@ void fn_801CCF00(f32* arg0, f32* arg1, f32* arg2) {
 }
 
 // 0x801D7728
-// Walks the node list hanging off lbl_805FB81C and calls fn_801EBA20 on every node.
+// Walks the node list hanging off lbl_805FB81C and calls NodePool_FreeItem on every node.
 // arg0 is not used by the original.
 void fn_801D7728(u8* arg0) {
     if (lbl_805FB81C == NULL) {
@@ -114,14 +114,14 @@ void fn_801D7728(u8* arg0) {
     while (node != NULL) {
         u8* raw = *(u8**)(node - 0x4);
         u8* next = (raw != NULL) ? raw + 0x8 : NULL;
-        fn_801EBA20(lbl_805FB81C, node);
+        NodePool_FreeItem(lbl_805FB81C, node);
         node = next;
     }
 }
 
 // 0x801D7924
-// Walks the node list hanging off lbl_805FB820 and runs fn_801D79D4 (with the node's fields)
-// and then removes each node with fn_801EBA20.
+// Walks the node list hanging off lbl_805FB820 and runs DebugDraw_Arrow (with the node's fields)
+// and then removes each node with NodePool_FreeItem.
 void fn_801D7924(u8* arg0) {
     if (lbl_805FB820 == NULL) {
         return;
@@ -131,15 +131,15 @@ void fn_801D7924(u8* arg0) {
     while (node != NULL) {
         u8* raw = *(u8**)(node - 0x4);
         u8* next = (raw != NULL) ? raw + 0x8 : NULL;
-        fn_801D79D4(arg0, node, node + 0xC, *(s32*)(node + 0x20), *(u8*)(node + 0x24),
+        DebugDraw_Arrow(arg0, node, node + 0xC, *(s32*)(node + 0x20), *(u8*)(node + 0x24),
                     *(f32*)(node + 0x18), *(f32*)(node + 0x1C));
-        fn_801EBA20(lbl_805FB820, node);
+        NodePool_FreeItem(lbl_805FB820, node);
         node = next;
     }
 }
 
 // 0x801D81FC
-// Same walk as fn_801D7924 over the list at lbl_805FB828, calling fn_801D82AC instead.
+// Same walk as fn_801D7924 over the list at lbl_805FB828, calling Beam_Draw instead.
 void fn_801D81FC(u8* arg0) {
     if (lbl_805FB828 == NULL) {
         return;
@@ -149,9 +149,9 @@ void fn_801D81FC(u8* arg0) {
     while (node != NULL) {
         u8* raw = *(u8**)(node - 0x4);
         u8* next = (raw != NULL) ? raw + 0x8 : NULL;
-        fn_801D82AC(arg0, node, node + 0xC, *(s32*)(node + 0x20), *(u8*)(node + 0x24),
+        Beam_Draw(arg0, node, node + 0xC, *(s32*)(node + 0x20), *(u8*)(node + 0x24),
                     *(f32*)(node + 0x18), *(f32*)(node + 0x1C));
-        fn_801EBA20(lbl_805FB828, node);
+        NodePool_FreeItem(lbl_805FB828, node);
         node = next;
     }
 }

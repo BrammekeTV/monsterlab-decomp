@@ -17,7 +17,7 @@ u8*   TrackPieceGroups_PickFreeInEntry(u8* a0);                                 
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
 
-void  fn_801EC080(u8* a, u8* b);                                // 0x801EC080
+void  AttachedEffects_Update(u8* a, u8* b);                                // 0x801EC080
 
 void  fn_8002A814(u8* p);                                       // 0x8002A814
 void  PathSegment_StepBezier(void* out, u8* src, f32 scale);               // 0x8002C540
@@ -120,7 +120,7 @@ u8* fn_8009B69C(u8* self) {
     *(s32*)(sub + 0x20) |= 0x4000;
     *(s32*)(sub + 0x20) |= 0x10000000;
     EntitySyncTransform(obj, 0);
-    fn_801EC080(obj + 0x94, obj);
+    AttachedEffects_Update(obj + 0x94, obj);
     *(f32*)(obj + 0x2B4) = fn_8033F200((f32)lbl_805FDCD0, (f32)lbl_805FDCD8);
     return obj;
 }

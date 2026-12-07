@@ -27,7 +27,7 @@ extern f32   lbl_805FEE18;        // 0x805FEE18 float constant (zero)
 // Prototypes for callees
 void    fn_800E69EC(s32 flag);                                   // 0x800E69EC
 void*   fn_800E6228(void);                                       // 0x800E6228
-void*   fn_801D40E0(s32 n);                                      // 0x801D40E0
+void*   MemAllocCounted(s32 n);                                      // 0x801D40E0
 void    operator_delete(void* p);                                // 0x801D426C
 void    GameLogDebug(const char* fmt, ...);                                       // 0x8018D1FC
 void    fn_8022E3D8(void* save, u8* name);                       // 0x8022E3D8
@@ -52,7 +52,7 @@ extern "C" {
 // length at +0x10, flag byte at +0x14.
 void EnterName_Init(void) {
     UIScreen_Push(0x68B693B2);
-    u8* st = (u8*)fn_801D40E0(0x18);
+    u8* st = (u8*)MemAllocCounted(0x18);
     lbl_805FB2B8 = st;
     memset(st, 0, 0x10);
     *(s32*)(st + 0x10) = 0;

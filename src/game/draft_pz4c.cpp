@@ -16,15 +16,15 @@ s32    TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
-u8*    fn_801C6BCC(u8* key);                                    // 0x801C6BCC
-s32    fn_801C71EC(u8* key);                                    // 0x801C71EC
+u8*    WaypointRef_GetRecord(u8* key);                                    // 0x801C6BCC
+s32    WaypointRef_IsValid(u8* key);                                    // 0x801C71EC
 void   fn_801D6780(void);                                       // 0x801D6780
 void   fn_801DA91C(u8* slot, u8* obj);                          // 0x801DA91C
 
-u8*    fn_801EBEFC(const char* path, s32* outSize, void* alloc);  // 0x801EBEFC (load file)
-void   fn_801EC080(u8* a, u8* b);                               // 0x801EC080
-void   fn_801F00DC(u8* self, u8* line, u8* table);              // 0x801F00DC
-void   fn_801F020C(u8* self, u8* line);                         // 0x801F020C
+u8*    LoadTextFile(const char* path, s32* outSize, void* alloc);  // 0x801EBEFC (load file)
+void   AttachedEffects_Update(u8* a, u8* b);                               // 0x801EC080
+void   StringTable_ParseLineTags(u8* self, u8* line, u8* table);              // 0x801F00DC
+void   StringTable_ReplaceButtonTags(u8* self, u8* line);                         // 0x801F020C
 s32    fn_8033861C(const char* s, const char* fmt, ...);        // 0x8033861C (sscanf)
 
 extern u8   gWorldState[];         // 0x803E6D00
@@ -55,7 +55,7 @@ static s32 SettingsTotal(void) {
 // 0x801F4B6C
 // Finds the live entity whose handle (+0x30) equals id: walks the zone table in the world state
 // (one 0x30-byte record per zone, kind 6 = zone slot) and each zone's two entity lists.
-void* fn_801F4B6C(s32 id) {
+void* World_FindEntityByHandle(s32 id) {
     if ((u32)id == 0xFFFFFFFFu) return NULL;
     u8* found = NULL;
     s32 i = 0;
@@ -195,7 +195,7 @@ void fn_801EDA4C(u8* out, u8* a1) {
             *(u16*)(key + 2) = NodeRefHalf2(w);
         }
         u8 key2[4];
-        if (fn_801C71EC(key) != 0) {
+        if (WaypointRef_IsValid(key) != 0) {
             key2[0] = key[0];
             key2[1] = key[1];
             *(u16*)(key2 + 2) = *(u16*)(key + 2);
@@ -204,7 +204,7 @@ void fn_801EDA4C(u8* out, u8* a1) {
             key2[1] = lbl_805FB710[1];
             *(u16*)(key2 + 2) = *(u16*)(lbl_805FB710 + 2);
         }
-        u8* rec = fn_801C6BCC(key2);
+        u8* rec = WaypointRef_GetRecord(key2);
         if (rec != NULL) {
             Vec3 e;
             Quat q;
@@ -267,7 +267,7 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
     s32 lineCount;
     s32 hex;
     SysSprintf(path, "%s/STR_%s%s%s.TXT", "TEXT", tag, sep, suffix);
-    u8* data = fn_801EBEFC(path, &size, lbl_805FB914);
+    u8* data = LoadTextFile(path, &size, lbl_805FB914);
     *(u8**)(self + 0x10) = data;
     if (data == NULL) return;
 
@@ -304,7 +304,7 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
             if (cur[-1] == 0xD) cur[-1] = 0;
         }
         cur++;
-        fn_801F020C(self, *(u8**)(*(u8**)(self + 0x0) + off));
+        StringTable_ReplaceButtonTags(self, *(u8**)(*(u8**)(self + 0x0) + off));
 
         s32 brackets = 0;
         u8* t = *(u8**)(*(u8**)(self + 0x0) + off);
@@ -317,7 +317,7 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
             table = (u8*)(*(AllocFn*)lbl_805FB914)((u32)(brackets + 1) * 0xC, "LocalStringTable", lbl_805FB914);
         }
         *(u8**)(*(u8**)(self + 0x4) + off) = table;
-        fn_801F00DC(self, *(u8**)(*(u8**)(self + 0x0) + off), *(u8**)(*(u8**)(self + 0x4) + off));
+        StringTable_ParseLineTags(self, *(u8**)(*(u8**)(self + 0x0) + off), *(u8**)(*(u8**)(self + 0x4) + off));
         off += 4;
         n++;
     }
@@ -325,7 +325,7 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
 
 // 0x801B468C
 // Activates a UI object: when the zone data of its entity (+4) is loaded it queues the zone slot
-// (fn_801DA91C), then clears/sets the entity state flags (+0x20), runs fn_801EC080 and fires the
+// (fn_801DA91C), then clears/sets the entity state flags (+0x20), runs AttachedEffects_Update and fires the
 // two trigger actions (+0x34, and the one inside the object at +0x9C) when arg1 is 0.
 void Entity_Activate(u8* self, s32 arg1) {
     u8* t = (*(u8* (**)(u8*))(*(u8**)self + 0xC))(self);
@@ -375,7 +375,7 @@ void Entity_Activate(u8* self, s32 arg1) {
     *(u32*)(*(u8**)(self + 4) + 0x20) |= 3;
     *(u32*)(*(u8**)(self + 4) + 0x20) |= 0x8000;
     *(u32*)(*(u8**)(self + 4) + 0x20) |= 0x4000;
-    fn_801EC080(self + 0x94, self);
+    AttachedEffects_Update(self + 0x94, self);
     if (arg1 == 0) {
         u8* other = *(u8**)(self + 0x9C);
         if (other != NULL && ((*(u32*)(other + 0x64) >> 27) & 0xF) != 0) {

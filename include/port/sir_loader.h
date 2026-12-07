@@ -64,7 +64,7 @@ BOOL SirContainerSection(const u8* file, u32 fileSize, s32 index, SirSection* ou
 // catalog.sir: the file table SirLoad (0x801E6138) searches. Same container header, but the
 // section table lists the sections of every .sir file (0x18 bytes each), followed by one
 // 0x40-byte record per file. The game reads the whole file into a buffer and copies both arrays
-// out of it (fn_801E54E4), so the buffer is converted in place before that copy.
+// out of it (SirLoader_Startup), so the buffer is converted in place before that copy.
 // ---------------------------------------------------------------------------------------------
 typedef struct SirCatalogEntry {
     s32 type;        // 0x00: section type; SirLoad's last argument (-1 header block, 0 image, ...)
@@ -373,7 +373,7 @@ enum {
 // fn_80007D68 gives the two definition tables to the managers lbl_8047C790 (0x70-byte entries)
 // and lbl_8047C7AC (0x80-byte entries). The schemas in sir_loader.cpp name the reader of each
 // field. An entry's pool pointers name memory the game initialises itself (fn_801EB908).
-// A pool is the object fn_801EB7A4 builds: {items per block, item size, alignment, in use, free
+// A pool is the object NodePool_Construct builds: {items per block, item size, alignment, in use, free
 // list, used list, parent, block list, grow flag, block, allocator}; its block holds the nodes
 // {prev, next, item} as fn_801EBAB8 lays them out.
 // ---------------------------------------------------------------------------------------------

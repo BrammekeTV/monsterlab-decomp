@@ -51,10 +51,10 @@ void* SegmentPath_Delete(void* p, s32 del);                                  // 
 u8*   NISCamera_GetProp(u8* p);                                             // 0x800E4BFC
 void fn_800E4CB0(u8* arg0);                                      // 0x800E4CB0
 u8*   fn_800E4D7C(u32 a0);                                            // 0x800E4D7C
-void  fn_8018A948(u8* obj, f32 t);                                    // 0x8018A948
+void  AnimActor_Update(u8* obj, f32 t);                                    // 0x8018A948
 
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                 // 0x801AC184
-void* fn_801D40E0(s32 n);                                             // 0x801D40E0
+void* MemAllocCounted(s32 n);                                             // 0x801D40E0
 
 u8* fn_801F61AC(u8* arg0, s32 arg1);                                      // 0x801F61AC
 u8* fn_801F6848(u8* arg0, s32 arg1);                                      // 0x801F6848
@@ -130,7 +130,7 @@ u8* fn_800756E0(u8* arg0) {
     memset(arg0 + 0x570, 0, 0x14);
     memset(arg0 + 0x584, 0, 0x10);
     SpiritDrums_SetupObjects(arg0);
-    u8* helper = (u8*)fn_801D40E0(0x4428);
+    u8* helper = (u8*)MemAllocCounted(0x4428);
     if (helper != NULL) helper = SpiritDrumsMidi_Construct(helper, lbl_8035A938);
     *(u8**)(arg0 + 0x6CC) = helper;
     fn_80075264(arg0, 0x377);
@@ -171,7 +171,7 @@ u8* fn_80077D1C(u8* arg0) {
             *(u32*)(e + 0x30) &= ~1u;
         }
     }
-    u8* helper = (u8*)fn_801D40E0(0x24);
+    u8* helper = (u8*)MemAllocCounted(0x24);
     if (helper != NULL) helper = WeldingMeter_Construct(helper);
     *(u8**)(arg0 + 0x760) = helper;
     Welding_FindZoneObjects(arg0);
@@ -429,7 +429,7 @@ u8* fn_80099AF4(u8* arg0) {
     u8* holder = NISCamera_GetProp(prop);
     u8* obj = (*(GetObjFn*)(*(u8**)holder + 0x10))(holder);
     fn_800E4CB0(prop);
-    fn_8018A948(obj, 0.0f);
+    AnimActor_Update(obj, 0.0f);
     u8* blk = NISCamera_GetProp(prop);
     *(u32*)(blk + 0x15C) |= 1;
     fn_80075264(arg0, 0x379);

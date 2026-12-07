@@ -6,12 +6,12 @@ extern "C" {
 void BufferFree(void* p);                                                                 // 0x801D4980
 s32  fn_801C08CC(u8* a, u8* b, u8* c, u8* d);                                             // 0x801C08CC
 s32  fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1);                // 0x801C098C
-s32  fn_801C10B4(u8* a, u8* b, u8* c, u8* d, u8* e, u8* f);                               // 0x801C10B4
-s32  fn_801C19F4(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);                // 0x801C19F4
+s32  OBBoxOverlapsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, u8* f);                               // 0x801C10B4
+s32  RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);                // 0x801C19F4
 s32  fn_801C1E04(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);                // 0x801C1E04
-s32  fn_801C217C(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist);         // 0x801C217C
-s32  fn_801C26A8(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist);         // 0x801C26A8
-s32  fn_801C2C60(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);                // 0x801C2C60
+s32  SegmentVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist);         // 0x801C217C
+s32  RayVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist);         // 0x801C26A8
+s32  RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);                // 0x801C2C60
 s32  fn_801C3074(u8* a, u8* b, u8* c, f32 r);                                             // 0x801C3074
 s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);                // 0x801C3170
 
@@ -61,7 +61,7 @@ s32 CollisionPrimitive_OBBox_Overlaps(u8* arg0, u8* arg1) {
     case 4:
         return fn_801C098C(arg0 + 0x14, arg0 + 0x6C, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x3C, sp14, sp8);
     case 7:
-        return fn_801C10B4(arg0 + 0x14, arg0 + 0x6C, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C);
+        return OBBoxOverlapsOBBox(arg0 + 0x14, arg0 + 0x6C, arg0 + 0x3C, arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C);
     default:
         return 0;
     }
@@ -105,7 +105,7 @@ s32 CollisionPrimitive_LineSeg_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s
     s32 sp8;
     switch (*(s32*)(arg2 + 0xC)) {
     case 4:
-        if (fn_801C19F4(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28) != 0) {
+        if (RayVsAABBox(arg2 + 0x14, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28) != 0) {
             if (arg6 != 0) {
                 if (sp10 > 0) StoreHit(arg3, sp60, sp28[0]);
             } else if (sp10 > 0) {
@@ -115,7 +115,7 @@ s32 CollisionPrimitive_LineSeg_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s
         }
         return 0;
     case 7:
-        if (fn_801C217C(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20) != 0) {
+        if (SegmentVsOBBox(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20) != 0) {
             if (arg6 != 0) {
                 if (spC > 0) StoreHit(arg3, sp48, sp20[0]);
             } else if (spC > 0) {
@@ -125,7 +125,7 @@ s32 CollisionPrimitive_LineSeg_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s
         }
         return 0;
     case 0:
-        if (fn_801C2C60(*(f32*)(arg2 + 0x3C), arg2 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, sp18) != 0) {
+        if (RayVsSphere(*(f32*)(arg2 + 0x3C), arg2 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, sp18) != 0) {
             if (arg6 != 0) {
                 if (sp8 > 0) StoreHit(arg3, sp30, sp18[0]);
             } else if (sp8 > 0) {
@@ -153,11 +153,11 @@ s32 CollisionPrimitive_LineSeg_Overlaps(u8* arg0, u8* arg1) {
     s32 sp8;
     switch (*(s32*)(arg1 + 0xC)) {
     case 4:
-        return fn_801C19F4(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28);
+        return RayVsAABBox(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp10, sp60, sp28);
     case 7:
-        return fn_801C217C(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20);
+        return SegmentVsOBBox(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20);
     case 0:
-        return fn_801C2C60(*(f32*)(arg1 + 0x3C), arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, sp18);
+        return RayVsSphere(*(f32*)(arg1 + 0x3C), arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, &sp8, sp30, sp18);
     default:
         return 0;
     }
@@ -187,7 +187,7 @@ s32 CollisionPrimitive_Ray_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 a
         }
         return 0;
     case 7:
-        if (fn_801C26A8(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20) != 0) {
+        if (RayVsOBBox(arg2 + 0x14, arg2 + 0x6C, arg2 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp48, sp20) != 0) {
             if (arg6 != 0) {
                 if (spC > 0) StoreHit(arg3, sp48, sp20[0]);
             } else if (spC > 0) {
@@ -224,7 +224,7 @@ s32 CollisionPrimitive_Ray_Overlaps(u8* arg0, u8* arg1) {
     case 4:
         return fn_801C1E04(arg1 + 0x14, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &spC, sp38, sp18);
     case 7:
-        return fn_801C26A8(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp8, sp20, sp10);
+        return RayVsOBBox(arg1 + 0x14, arg1 + 0x6C, arg1 + 0x3C, arg0 + 0x3C, arg0 + 0x48, &sp8, sp20, sp10);
     case 0:
         return fn_801C3074(arg1 + 0x14, arg0 + 0x3C, arg0 + 0x48, *(f32*)(arg1 + 0x3C));
     default:

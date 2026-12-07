@@ -30,7 +30,7 @@ void   DebugActionMenu_Close(u8* inner);
 void   WeldingMeter_TallyCells(s32 dst, u8* src, s32 cur, s32 delta);
 void   SelectionCallback_SetChoice(u8* p, u8* choice);
 f64    fn_8033ED6C(f64 x);
-u8*    fn_801EB7A4(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
+u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 void*  fn_801EB94C(void* p);
 void   fn_801FF2A8(u8* audio, s32 handle);
 }
@@ -153,7 +153,7 @@ void fn_801D87B4(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 
     if (lbl_805FB830 == NULL) {
         lbl_805FB830 = (u8*)MemAllocDefault(0x2C);
         if (lbl_805FB830 != NULL) {
-            fn_801EB7A4(lbl_805FB830, 0x28, 4, 8, 1);
+            NodePool_Construct(lbl_805FB830, 0x28, 4, 8, 1);
         }
     }
     u8* p = (u8*)fn_801EB94C(lbl_805FB830);

@@ -11,7 +11,7 @@ extern "C" {
 
 // Callee prototypes (C linkage, matching their definitions elsewhere or the asm call shape).
 void  operator_delete(void* p);                                  // 0x801D426C
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 u8* SelectionCallback_Init(u8* arg0, s32 arg1);                                // 0x8020F3D4
 u8* SelectionCallback_Delete(u8* arg0, s32 arg1);                               // 0x8020F42C
 void  SelectionCallback_SetChoice(u8* p, u8* choice);                            // 0x8020F46C
@@ -161,7 +161,7 @@ u8* AiSelection_Delete(u8* p, s32 del) {
 u8* AiSelectionCallback_Init(u8* p, s32 a2) {
     SelectionCallback_Init(p, a2);
     *(void**)p = lbl_80387660;
-    void* child = fn_801D40E0(0x134);
+    void* child = MemAllocCounted(0x134);
     if (child) child = AiSelection_Init(child, a2);
     *(void**)(p + 0x4C) = child;
     StrCopy((char*)(p + 0x0C), lbl_80387640);

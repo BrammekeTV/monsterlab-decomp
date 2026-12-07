@@ -35,14 +35,14 @@ void*  CharacterBuildFighter(void* c, s32 a, s32 b);                            
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
 s32    fn_80198A8C(void* set, void* widget);                             // 0x80198A8C
 void   fn_801B8DDC(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
-u8*    fn_801C6BCC(u8* key);                                             // 0x801C6BCC
+u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
 void   fn_801C6C80(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
-u8*    fn_801E7424(u8* base, u16* id);                                   // 0x801E7424
-BOOL   fn_801E7460(u8* base, u16* id);                                   // 0x801E7460
+u8*    Task_GetById(u8* base, u16* id);                                   // 0x801E7424
+BOOL   Task_IsValidId(u8* base, u16* id);                                   // 0x801E7460
 s32    fn_801EAFA4(u8* task, f32 t);                                     // 0x801EAFA4
-u32    fn_801ED2FC(u8* a3);                                              // 0x801ED2FC
+u32    NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 void   fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
-void   fn_801ED788(f32* out, u8* a1);                                    // 0x801ED788
+void   NodeRef_GetPosition(f32* out, u8* a1);                                    // 0x801ED788
 void   fn_801EDA4C(u8* out, u8* a1);                                     // 0x801EDA4C
 s32    DiscRead_StepRequest(u8* e);                                               // 0x80204210
 void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0
@@ -207,7 +207,7 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
     u8* entry = *(u8**)(world + 0x1C8) + slot * 0xC;
     u16 h = *(u16*)(entry + 0x2);
     u32 hash = lbl_805FB1EC;
-    u8* rec = fn_801E7424(lbl_805FB8D8, &h);
+    u8* rec = Task_GetById(lbl_805FB8D8, &h);
     while (rec != NULL) {
         if ((s8)lbl_805FB1F0 == 0) {
             hash = StringHash(lbl_8036045C);
@@ -218,7 +218,7 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
         u16 next = *(u16*)(rec + 0x7A);
         u8* table = lbl_805FB8D8;
         h = next;
-        if (fn_801E7460(table, &h)) {
+        if (Task_IsValidId(table, &h)) {
             rec = table + (((u32)next & 0xFF) << 7);
         } else {
             rec = NULL;
@@ -344,12 +344,12 @@ void InterpolateTo(void* a0, u32 /*0x17*/ a1, f32 a2, u32 /*0x06*/ a3) {
     u8 tmp[4];
     u8 col[4];
     u8* v = (u8*)(uintptr_t)a1;
-    fn_801ED788(pos, v);
+    NodeRef_GetPosition(pos, v);
     u8 c0 = lbl_805FB710[0];
     u8 c1 = lbl_805FB710[1];
     u16 c2 = *(u16*)(lbl_805FB710 + 2);
     s32 id = -1;
-    if (fn_801ED2FC(v) == 2) {
+    if (NodeRef_GetKind(v) == 2) {
         fn_801ED554(tmp, v);
         c2 = *(u16*)(tmp + 2);
         c1 = tmp[1];
@@ -408,7 +408,7 @@ void InterpolateToNextWaypointTask_SetVector3Callback(f32* v, u8* state, u8* tas
         *(u16*)(key + 2) = h3;
         key[1] = state[0xD];
         key[0] = state[0xC];
-        u8* rec = fn_801C6BCC(key);
+        u8* rec = WaypointRef_GetRecord(key);
         if (rec != NULL) {
             u8 col[4];
             u8 out[4];
@@ -428,7 +428,7 @@ void InterpolateToNextWaypointTask_SetVector3Callback(f32* v, u8* state, u8* tas
         *(u16*)(cur + 2) = *(u16*)(state + 0x6);
         cur[1] = state[0x5];
         cur[0] = state[0x4];
-        u8* r = fn_801C6BCC(cur);
+        u8* r = WaypointRef_GetRecord(cur);
         ((TaskValueFn)gScriptFuncs[*(s32*)(state + 0x48)].fn)(r, arg, state);
         return;
     }

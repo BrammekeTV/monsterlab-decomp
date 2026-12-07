@@ -15,11 +15,11 @@ s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B81
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
 void  fn_801C7E9C(u8* item, u8* mgr);                         // 0x801C7E9C
 void  fn_801C9B60(u8* p, f32 dt);                             // 0x801C9B60
-void  fn_801CD790(u8* node, u8* mgr, f32 dt);                           // 0x801CD790
-void  fn_801D6A4C(void* cam, const f32* mtx);                 // 0x801D6A4C
+void  ParticleEmitter_UpdateParticles(u8* node, u8* mgr, f32 dt);                           // 0x801CD790
+void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                 // 0x801D6A4C
 s32 fn_801DA34C(u8* a, u8* b);                                      // 0x801DA34C (callback stored below)
 
-void  fn_801EBA20(void* list, void* item);                    // 0x801EBA20
+void  NodePool_FreeItem(void* list, void* item);                    // 0x801EBA20
 u32   strlen(const char* s);
 void* memset(void* p, int c, unsigned long n);
 
@@ -121,9 +121,9 @@ void fn_801CE7FC(u8* p, f32 dt) {
         u8* next = l ? l + 8 : NULL;
         if (*(s32*)(p + 0x24) == *(s32*)(node + 0x7c)) {
             if (!((*(u32*)(node + 0x0) >> 5) & 1)) {
-                fn_801CD790(node, p, dt);
+                ParticleEmitter_UpdateParticles(node, p, dt);
             } else if (lbl_805FB750 == *(s32*)(p + 0x4) % 4) {
-                fn_801CD790(node, p, four * dt);
+                ParticleEmitter_UpdateParticles(node, p, four * dt);
             }
         }
         node = next;
@@ -188,11 +188,11 @@ s32 fn_80173568(u8* p) {
 // 0x801D6E4C
 // Builds a camera matrix (12 floats) from the 3x4 source at m: reorders the rows, runs Basis_Orthonormalize on
 // them, negates rows 0 and 2, and hands the result to fn_8016E304. With the flag at lbl_805F9614 set,
-// defers to fn_801D6A4C instead.
+// defers to Camera_BuildViewMatrix instead.
 void fn_801D6E4C(u8* unused, f32* m, f32* cam) {
     f32 t[12];
     if (lbl_805F9614 != 0) {
-        fn_801D6A4C(cam, m);
+        Camera_BuildViewMatrix(cam, m);
         return;
     }
     t[3] = m[6];
@@ -226,7 +226,7 @@ void fn_801D6E4C(u8* unused, f32* m, f32* cam) {
 // 0x801C3C2C
 // Per-frame update of all groups (count +0x18, 0x80-byte records at +0x1C): resets the counter at +0x24,
 // then for each group either counts its entries (when +0x4C != 0) or updates every node of the list at
-// +0x78 with fn_801C5444, retiring flagged nodes (clears bits 0/1/6/7 and removes via fn_801EBA20).
+// +0x78 with fn_801C5444, retiring flagged nodes (clears bits 0/1/6/7 and removes via NodePool_FreeItem).
 void fn_801C3C2C(u8* p, f32 dt) {
     *(s32*)(p + 0x24) = 0;
     u8* grp = *(u8**)(p + 0x1c);
@@ -250,7 +250,7 @@ void fn_801C3C2C(u8* p, f32 dt) {
                     s32 flags = *(s32*)(node + 0x4);
                     if (flags & 2) {
                         *(s32*)(node + 0x4) = flags & ~1 & 0xFFFFFF3F & ~2;
-                        if (flags & 8) fn_801EBA20(*(u8**)(grp + 0x78), node);
+                        if (flags & 8) NodePool_FreeItem(*(u8**)(grp + 0x78), node);
                     }
                 }
                 s32 f2 = *(s32*)(node + 0x4);

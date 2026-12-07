@@ -21,7 +21,7 @@ f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                               // 0x801B7198
 s32    fn_801ED538(u8* a3);                                          // 0x801ED538
-u8*    fn_801ED6E4(u32 a0);                                          // 0x801ED6E4
+u8*    NodeRef_GetZoneObject(u32 a0);                                          // 0x801ED6E4
 BOOL   NetDriver_IsServerOrOffline(void);                                            // 0x801F5220
 
 u32     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
@@ -217,7 +217,7 @@ void CIAnimatedPropEnableByProp(u32 /*0x31*/ a0, u32 /*0x2B*/ a1) {
 // 0x800E5238
 // Starts the influence blend on the animated prop with entity id a0.
 void CIAnimatedPropStartInfluenceBlend(u32 /*0x17*/ a0) {
-    CIAnimatedProp_StartInfluenceBlend(fn_801ED6E4(a0));
+    CIAnimatedProp_StartInfluenceBlend(NodeRef_GetZoneObject(a0));
 }
 
 // 0x800E525C
@@ -229,7 +229,7 @@ void CIAnimatedPropStartInfluenceBlendByProp(u32 /*0x31*/ a0) {
 // 0x800E5338
 // Per-frame influence blend update of the animated prop with entity id a0.
 void CIAnimatedPropUpdateInfluenceBlend(u32 /*0x17*/ a0) {
-    UpdateInfluenceBlend(fn_801ED6E4(a0));
+    UpdateInfluenceBlend(NodeRef_GetZoneObject(a0));
 }
 
 // 0x800E53E0
@@ -241,7 +241,7 @@ void CIAnimatedPropUpdateInfluenceBlendByProp(u32 /*0x31*/ a0) {
 // 0x800E6188
 // Flags the panner (+0xA4) to return to zero.
 void CIPannerReturnToZero(u32 /*0x17*/ a0) {
-    *(u8*)(fn_801ED6E4(a0) + 0xA4) = 1;
+    *(u8*)(NodeRef_GetZoneObject(a0) + 0xA4) = 1;
 }
 
 // 0x800E7884

@@ -44,7 +44,7 @@ void* ScreenSetsCurrent(void* sets);                // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34
 
 void  fn_801B3C20(u8* a, u8* b);                    // 0x801B3C20
-void  fn_801EBA20(void* list, void* item);          // 0x801EBA20
+void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
 void  fn_801C83AC(u8* mgr, u8* item);               // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
 s32   fn_801D329C(s32 arg0);                        // 0x801D329C
@@ -126,7 +126,7 @@ void fn_801B420C(u8* arg0) {
             if (cur != NULL) {
                 u8* next = *(u8**)(cur - 0x4);
                 u8* var = (next != NULL) ? next + 0x8 : NULL;
-                fn_801EBA20(*(void**)(arg0 + 0x8), cur);
+                NodePool_FreeItem(*(void**)(arg0 + 0x8), cur);
                 *(u8**)(arg0 + 0x4) = var;
                 if (var == NULL) {
                     *(u8*)arg0 = 0;

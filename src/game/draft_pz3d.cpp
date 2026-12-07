@@ -32,9 +32,9 @@ void   VideoGX_PresentFrame(void);                                         // 0x
 void   fn_8017493C(void* p);                                      // 0x8017493C
 void   fn_80174A24(u8* p, u32 color);                             // 0x80174A24
 void   fn_80174A70(u8* p, f32 x, f32 y, f32 z);                   // 0x80174A70
-void*  fn_8018B78C(u8* b, u8* entry, s32 a, f32 x, f32 y, s32 c, s32 d);  // 0x8018B78C
+void*  AnimActor_PlaySlotClip(u8* b, u8* entry, s32 a, f32 x, f32 y, s32 c, s32 d);  // 0x8018B78C
 f32    fn_8018C044(u8* anim, f32 fps);                            // 0x8018C044
-u8* fn_8018C48C(u8* base, u32 key);                                        // 0x8018C48C
+u8* AnimActor_FindSlotByKey(u8* base, u32 key);                                        // 0x8018C48C
 u32    fn_8018C8CC(u8* anim);                                     // 0x8018C8CC
 
 void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
@@ -246,7 +246,7 @@ void fn_80174AC4(u8* p) {
 // 0x801ABD84
 // Tests whether the anim's current frame lies inside the record's [+8, +0xC) frame window
 // (handling a degenerate/zero-length window and wrapped looping anims); gated by an optional trigger.
-s32 fn_801ABD84(u8* rec, u8* anim) {
+s32 AnimRecord_IsInFrameWindow(u8* rec, u8* anim) {
     if (anim == NULL) return 0;
     if (((*(u32*)(rec + 4) >> 27) & 0xf) != 0) {
         if (TriggerDoAction(rec + 4, NULL, NULL) == 0) return 0;
@@ -380,8 +380,8 @@ void fn_801F31A8(void) {
 
 // 0x801AC944
 // Starts (clip != NULL) or clears an anim clip slot: looks up the clip's track table entry for the
-// obj's key (u16 at obj->+4->+0x32) and index clip+0x38, starts it with fn_8018B78C on b and stores
-// the clip's +0 as the started object's +0x1C; or (clip == NULL) frees b's entry via fn_8018C48C.
+// obj's key (u16 at obj->+4->+0x32) and index clip+0x38, starts it with AnimActor_PlaySlotClip on b and stores
+// the clip's +0 as the started object's +0x1C; or (clip == NULL) frees b's entry via AnimActor_FindSlotByKey.
 // Posts event 0x7C (unless obj->+4->+0x20 bit 0x04000000 is set) carrying the clip id (+0x3C, or -1) and a.
 // Returns 1 if a clip was started.
 s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
@@ -402,7 +402,7 @@ s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
         if (ent != NULL && idx < *(s32*)(tbl + 0x1c) && idx >= 0) ent = *(u8**)(ent + idx * 4);
         else ent = NULL;
         if (ent != NULL) {
-            u8* r = (u8*)fn_8018B78C(b, ent, *(s32*)(clip + 0xc), *(f32*)(clip + 0x1c), *(f32*)(clip + 0x20), a, c);
+            u8* r = (u8*)AnimActor_PlaySlotClip(b, ent, *(s32*)(clip + 0xc), *(f32*)(clip + 0x1c), *(f32*)(clip + 0x20), a, c);
             if (r != NULL) {
                 started = 1;
                 *(f32*)(r + 0x1c) = *(f32*)clip;
@@ -416,7 +416,7 @@ s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
             }
         }
     } else {
-        u8* e = fn_8018C48C(b, (u32)a);  // r4 is still this function's own a
+        u8* e = AnimActor_FindSlotByKey(b, (u32)a);  // r4 is still this function's own a
         if (e != NULL) {
             void* payload = *(void**)(e + 4);
             if (payload != NULL) fn_8017493C(payload);

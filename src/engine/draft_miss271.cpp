@@ -65,7 +65,7 @@ void fn_801CB988(u8* arg0) {
 // Slab test of a swept segment (arg3 + t*arg4, t in [0,1]) against an oriented box
 // (center arg0, half extents arg1, axes arg2). Writes hit count (0..2) to *arg5, entry/exit
 // points to arg6[0..5] and entry/exit t to arg7[0..1]. Returns nonzero if the segment intersects.
-s32 fn_801C217C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, s32* arg5, f32* arg6, f32* arg7) {
+s32 SegmentVsOBBox(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, s32* arg5, f32* arg6, f32* arg7) {
     f32 d0 = *(f32*)(arg3 + 0x0) - *(f32*)(arg0 + 0x0);
     f32 d1 = *(f32*)(arg3 + 0x4) - *(f32*)(arg0 + 0x4);
     f32 d2 = *(f32*)(arg3 + 0x8) - *(f32*)(arg0 + 0x8);

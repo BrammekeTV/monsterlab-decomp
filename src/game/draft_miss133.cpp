@@ -46,7 +46,7 @@ void   fn_801455E0(f32* out, u8* quat);                // 0x801455E0
 
 u8*    fn_801B3308(void);                              // 0x801B3308
 void   PtrListAddUnique(u8* p, u8* q);                      // 0x801B3310
-void*  fn_801D40E0(s32 n);                             // 0x801D40E0
+void*  MemAllocCounted(s32 n);                             // 0x801D40E0
 u8* fn_801F61AC(u8* arg0, s32 arg1);                      // 0x801F61AC
 void fn_801F8628(u8* obj, s8* src, s32 n);               // 0x801F8628
 void   fn_801F8F34(u8* p, f32 v);                      // 0x801F8F34
@@ -94,10 +94,10 @@ extern u8 lbl_8047C640[];            // 0x8047C640 (camera)
 extern u8 lbl_805FB211;              // 0x805FB211
 extern void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
 
-// Creates the voice SFX handle lbl_805FBBAC once (fn_801D40E0, then fn_80209814 if non-null).
+// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

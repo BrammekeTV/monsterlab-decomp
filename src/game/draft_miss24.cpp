@@ -16,7 +16,7 @@ void*   ScreenSetFindWidget(void* set, u32 hash);
 
 void    UIWidgetPlayAnim(void* w, u32 anim);
 BOOL    ScreenSet_HasScreen(void* set, void* w);
-void*   fn_801D40E0(s32 n);
+void*   MemAllocCounted(s32 n);
 
 void*   PartTextGetString(u8* out, s32 idx, u8* end);
 u8* LabBookSetA_Init(u8* arg0);
@@ -145,17 +145,17 @@ void IncMonsterInventoryPos(s32 a0) {
 // Creates the lab book section table once (-1 counter, two sub-objects), then clears lbl_805FB24C.
 void InitLabBooks(void) {
     if (lbl_805FB248 == NULL) {
-        u8* t = (u8*)fn_801D40E0(0xC);
+        u8* t = (u8*)MemAllocCounted(0xC);
         if (t != NULL) {
             *(s32*)(t + 0x0) = -1;
             *(u8**)(t + 0x4) = NULL;
             *(u8**)(t + 0x8) = NULL;
-            u8* a = (u8*)fn_801D40E0(0x1C);
+            u8* a = (u8*)MemAllocCounted(0x1C);
             if (a != NULL) {
                 a = (u8*)LabBookSetA_Init(a);
             }
             *(u8**)(t + 0x4) = a;
-            u8* b = (u8*)fn_801D40E0(0x20);
+            u8* b = (u8*)MemAllocCounted(0x20);
             if (b != NULL) {
                 b = (u8*)LabBookSetB_Init(b);
             }

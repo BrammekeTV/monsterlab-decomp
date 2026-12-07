@@ -22,7 +22,7 @@ void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                   // 0x8016195C
 void  FrameFx_FlagById(void* obj, s32 n);                                 // 0x801629D0
 void*  FSM_Fixup(void* p);                                          // 0x801BC574
-void* fn_801D40E0(s32 n);                                            // 0x801D40E0
+void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
 void  StatusFlags_Clear(s32 flags);                                        // 0x801F5714
 void* fn_80209814(void* v);                                          // 0x80209814
@@ -200,7 +200,7 @@ void FriendListDelete(void) {
 void FriendListSetSelectedSlot(BOOL a0) {
     FriendListHideFloaty(TRUE);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }

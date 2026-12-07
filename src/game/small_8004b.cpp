@@ -23,13 +23,13 @@ void  LimbLink_BaseInit(u8* p, s32 a2);                               // 0x8020E
 void  LimbLink_BaseDelete(u8* p, s32 del);                              // 0x8020E9E0
 void  ChoiceInit(u8* c);                                        // 0x8020F36C
 void* ChoiceDestroy(void* c, s32 del);                          // 0x8020F394
-void  fn_801B4308(u8* p, const char* text);                     // 0x801B4308
+void  DebugMenu_FormatLabel(u8* p, const char* text);                     // 0x801B4308
 u8*   fn_801B3308(void);                                        // 0x801B3308: returns the global list at lbl_805FB6A0
 u8*   MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F858C
 void  fn_8000B8D4(u8* p, s32 a2);                               // 0x8000B8D4
 void  fn_8000B8FC(u8* p, s32 a2);                               // 0x8000B8FC
 void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 void* CombatHudState_Init(void* p);                                     // 0x80044CDC
 s32 UIElement_SetHitTestFlag(void* el, u32 flag);                            // 0x8019CC7C
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
@@ -133,7 +133,7 @@ void BattleIntroOutro_Init(u8* p) {
 
 // 0x800440E0
 // Shows a short text for the state at this+0xD4: a plain line when flag +4 is clear, otherwise
-// one of two variants chosen by flag +5. The text is handed to fn_801B4308.
+// one of two variants chosen by flag +5. The text is handed to DebugMenu_FormatLabel.
 void CombatOMatic_ForcedChargeText(u8* p) {
     char buf[0x40];
     u8* state = *(u8**)(p + 0xD4);
@@ -146,7 +146,7 @@ void CombatOMatic_ForcedChargeText(u8* p) {
         text = lbl_805F85B8;
     }
     strcpy(buf, text);
-    fn_801B4308(p, buf);
+    DebugMenu_FormatLabel(p, buf);
 }
 
 // 0x800442CC
@@ -170,11 +170,11 @@ void fn_80044F20(void) {
 }
 
 // 0x80044F54
-// Returns the cached pointer, building it on the first call (fn_801D40E0, then CombatHudState_Init
+// Returns the cached pointer, building it on the first call (MemAllocCounted, then CombatHudState_Init
 // on a non-null result). Each call also bumps the counter in lbl_805FB090.
 void* CombatHudState_AddRef(void) {
     if (lbl_805FB090 == 0) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = CombatHudState_Init(v);
         lbl_805FB094 = v;
     }

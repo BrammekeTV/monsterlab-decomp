@@ -1068,7 +1068,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
     ents, scene, machines, projectiles = [], [], [], []
     animsets = set()
     # Skeleton animation: an entity's animation object (+0xA0), skeletons, their mode 0 players and
-    # the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and AnimTrack_Sample read them.
+    # the clips (tracks of 16-byte keys), as AnimActor_PlayClip, Skeleton_BuildBoneMatrices and AnimTrack_Sample read them.
     animobjs, skels, clipset, skelplayers = set(), set(), set(), set()
     def clip(t):
         if not inz(t, 0x30) or t in clipset: return
@@ -1218,7 +1218,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
         L.append('entity %s vtable %08x record %s parts %s scene %s attach %d %s obj9c %s holder %s children %s f158 %08x more %s %d w1a8 %d flags %08x wb8 %08x' % (
             ptr(a), u(o), ptr(u(o + 4)), ptr(u(o + 0x8C)), ptr(u(o + 0x90)), i32(o + 0x94), ptr(u(o + 0x98)), ptr(u(o + 0x9C)), ptr(u(o + 0xA4)),
             ptr(u(o + 0xB0)), u(o + 0x158), ptr(u(o + 0x194)), i32(o + 0x1A4), i32(o + 0x1A8), u(o + 0x1B0), u(o + 0xB8)))
-        # The entity's attach points (+0x98, count +0x94), as fn_801EC080 reads them.
+        # The entity's attach points (+0x98, count +0x94), as AttachedEffects_Update reads them.
         if u(o + 0x94) and inz(u(o + 0x98), u(o + 0x94) * 0xC8):
             for k in range(u(o + 0x94)):
                 q = off(u(o + 0x98)) + k * 0xC8

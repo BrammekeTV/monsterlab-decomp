@@ -64,7 +64,7 @@ u32 UIText_IsLastPageShown(void* el);                                      // 0x
 s32 fn_8019DC48(void* el);                                      // 0x8019DC48
 s32 fn_8019DC50(void* el);                                      // 0x8019DC50
 
-void* fn_801D40E0(s32 n);                                       // 0x801D40E0
+void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 u8* fn_8020EAD4(u8* arg0);                                      // 0x8020EAD4
 void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
 s32 BattleAddListener(u8* battle, u8* x);                             // 0x80213130
@@ -345,20 +345,20 @@ void fn_8003CF7C(f32 dt) {
             ScopedLockDtor(&lock, -1);
         }
         if (lbl_803C4298[0x1C] != 0x1C) {
-            u8* obj = (u8*)fn_801D40E0(0x4F8);
+            u8* obj = (u8*)MemAllocCounted(0x4F8);
             if (obj != NULL) {
                 obj = BattleScene_Init(obj);
             }
             gBattleScene = obj;
             BattleScene_Start(obj, lbl_805FB01C, lbl_805FB020);
         } else if (gBattle != NULL) {
-            u8* a = (u8*)fn_801D40E0(0x48);
+            u8* a = (u8*)MemAllocCounted(0x48);
             u8* a2 = a;
             if (a != NULL) {
                 a2 = AttackSequence_Init(a);
             }
             BattleAddListener(gBattle, a2);
-            u8* b = (u8*)fn_801D40E0(4);
+            u8* b = (u8*)MemAllocCounted(4);
             u8* b2 = b;
             if (b != NULL) {
                 BattleIntroOutro_BaseInit(b);

@@ -137,7 +137,7 @@ void  fn_800712B8(void);                                                        
 
 void  fn_801C849C(u8* mgr, u8* item);                                                         // 0x801C849C
 
-void* fn_801D40E0(s32 n);                                                                     // 0x801D40E0
+void* MemAllocCounted(s32 n);                                                                     // 0x801D40E0
 
 void* fn_80209814(void* v);                                                                   // 0x80209814
 
@@ -751,7 +751,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     UISetText(el, text, 0);
     UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -771,7 +771,7 @@ extern "C" {
 // Allocates and constructs a lab experiment object, installs it in lbl_805FB134 and switches
 // the save system's game state to `state` (remembering the previous one).
 static void LabStartExperiment(s32 size, u8* (*ctor)(u8*), s32 state) {
-    u8* obj = (u8*)fn_801D40E0(size);
+    u8* obj = (u8*)MemAllocCounted(size);
     if (obj != NULL) {
         obj = ctor(obj);
     }
@@ -1608,7 +1608,7 @@ void DiggingChallenge_BuildDirtDistances(u8* arg0) {
             fn_80336BF8(__files + 0xA0, "vector length error");
             fn_8033B09C();
         }
-        u8* nd = (u8*)fn_801D40E0((s32)(newcap * 4));
+        u8* nd = (u8*)MemAllocCounted((s32)(newcap * 4));
         if (nd == NULL) {
             fn_80336BF8(__files + 0xA0, "Memory allocation failure");
             fn_8033B09C();
@@ -3183,7 +3183,7 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
             pos[3] = 0.0f;
             ((SpawnFn)SpawnEffectAt)(lbl_8047C760, 0xFDB35BFEu, pos, obj + 0x36C + i * 4);  // 4th arg: handle slot
             if (lbl_805FBBAC == NULL) {
-                void* h = fn_801D40E0(1);
+                void* h = MemAllocCounted(1);
                 if (h != NULL) h = fn_80209814(h);
                 lbl_805FBBAC = h;
             }
@@ -4086,7 +4086,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
     if ((u32)type <= 9) {
         switch (type) {
         case 0:
-            node = (u8*)fn_801D40E0(0x14);
+            node = (u8*)MemAllocCounted(0x14);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
@@ -4098,7 +4098,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 1:
-            node = (u8*)fn_801D40E0(0x10);
+            node = (u8*)MemAllocCounted(0x10);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(f32*)(node + 0xC) = 0.0f;
@@ -4109,7 +4109,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 2:
-            node = (u8*)fn_801D40E0(0x14);
+            node = (u8*)MemAllocCounted(0x14);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(f32*)(node + 0xC) = 0.0f;
@@ -4121,7 +4121,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 3:
-            node = (u8*)fn_801D40E0(0x14);
+            node = (u8*)MemAllocCounted(0x14);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
@@ -4132,7 +4132,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 4:
-            node = (u8*)fn_801D40E0(0x24);
+            node = (u8*)MemAllocCounted(0x24);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
@@ -4148,7 +4148,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 5:
-            node = (u8*)fn_801D40E0(0x14);
+            node = (u8*)MemAllocCounted(0x14);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
@@ -4160,7 +4160,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 6:
-            node = (u8*)fn_801D40E0(0x14);
+            node = (u8*)MemAllocCounted(0x14);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
@@ -4173,7 +4173,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 7:
-            node = (u8*)fn_801D40E0(0x14);
+            node = (u8*)MemAllocCounted(0x14);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
@@ -4185,7 +4185,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 8:
-            node = (u8*)fn_801D40E0(0x14);
+            node = (u8*)MemAllocCounted(0x14);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)(node + 4) = owner;
@@ -4199,7 +4199,7 @@ void BrainPowerUpEnact(u32 /*0x59*/ a0) {
             }
             break;
         case 9:
-            node = (u8*)fn_801D40E0(0x18);
+            node = (u8*)MemAllocCounted(0x18);
             if (node != NULL) {
                 *(u8**)node = lbl_8035B698;
                 *(u8**)node = lbl_8035B4B8;
@@ -4515,7 +4515,7 @@ extern "C" {
 // Handle of the voice SFX; created on first use (shared by BrainToss_ResetGame).
 static void EnsureVoiceHandle(void) {
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }

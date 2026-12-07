@@ -16,11 +16,11 @@ void fn_801B4090(u8* p, u8* val);
 extern "C" {
 char*   strncpy(char* dst, const char* src, size_t n);
 
-void*   fn_801B373C(void* p);                                   // 0x801B373C
+void*   DebugMenu_Construct(void* p);                                   // 0x801B373C
 
 u8*     fn_801B3938(u8* a3);                                    // 0x801B3938
 
-void*   fn_801D40E0(s32 n);                                     // 0x801D40E0
+void*   MemAllocCounted(s32 n);                                     // 0x801D40E0
 
 extern const char lbl_80358538[];   // 0x80358538 (name string)
 
@@ -29,7 +29,7 @@ extern u8  lbl_8047C7D8[];          // 0x8047C7D8
 // Callees (matched to existing definitions where they exist).
 void*  ChoiceDestroy(void* c, s32 del);                               // 0x8020F394
 
-u8*    fn_801B37C4(u8* p, s32 del);                                   // 0x801B37C4
+u8*    DebugMenu_Delete(u8* p, s32 del);                                   // 0x801B37C4
 
 void   operator_delete(void* p);                                      // 0x801D426C
 
@@ -41,7 +41,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);   // 0x80142EF8
 
 char*  BattleSideLabel(s32 idx, u8* buf);
 
-void   fn_801B381C(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);   // 0x801B381C
+void   DebugMenu_AddEntry(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);   // 0x801B381C
 
 void   fn_801B38BC(u8* p);   // 0x801B38BC
 
@@ -81,10 +81,10 @@ u8* DebugActionMenu_Init(u8* p) {
 }
 
 // 0x8003FB98
-// Deleting destructor: releases the pointer at +0x84 (fn_801B37C4), destroys the choice at +0x8C, frees if del > 0.
+// Deleting destructor: releases the pointer at +0x84 (DebugMenu_Delete), destroys the choice at +0x8C, frees if del > 0.
 u8* DebugActionMenu_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_801B37C4(*(u8**)(arg0 + 0x84), 1);
+        DebugMenu_Delete(*(u8**)(arg0 + 0x84), 1);
         ChoiceDestroy(arg0 + 0x8C, -1);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -94,12 +94,12 @@ u8* DebugActionMenu_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x8003FC00
-// Allocates the 0x70-byte record (fn_801D40E0, then fn_801B373C), stores it at +0x84 and copies
+// Allocates the 0x70-byte record (MemAllocCounted, then DebugMenu_Construct), stores it at +0x84 and copies
 // the name string into it (0x5F bytes, NUL at +0x5F).
 void DebugActionSelectionMenu(u8* arg0) {
-    u8* rec = (u8*)fn_801D40E0(0x70);
+    u8* rec = (u8*)MemAllocCounted(0x70);
     if (rec != NULL) {
-        rec = (u8*)fn_801B373C(rec);
+        rec = (u8*)DebugMenu_Construct(rec);
     }
     *(void**)(arg0 + 0x84) = rec;
     strncpy((char*)rec, lbl_80358538, 0x5F);
@@ -124,11 +124,11 @@ void DebugActionMenu_Build(u8* self, u8* arg1) {
     s32 found = 0;
 
     fn_801B38BC(*(u8**)(self + 0x84));
-    fn_801B381C(*(u8**)(self + 0x84), lbl_80358538 + 0x18, NULL, NULL, NULL, NULL,
+    DebugMenu_AddEntry(*(u8**)(self + 0x84), lbl_80358538 + 0x18, NULL, NULL, NULL, NULL,
                 *(void**)((u8*)gCombatOMatic + 0x260), self);
     BattleSideLabel(*(s32*)(arg1 + 0x44), (u8*)nameBuf);   // result unused, the text is in nameBuf
     SysSprintf(title, lbl_80358538 + 0x28, nameBuf);
-    fn_801B381C(*(u8**)(self + 0x84), title, NULL, NULL, NULL, NULL, NULL, self);
+    DebugMenu_AddEntry(*(u8**)(self + 0x84), title, NULL, NULL, NULL, NULL, NULL, self);
     s32 n = BattleListActions(arg1 + 0x20, opts);
     u8* list = *(u8**)(*(u8**)(*(u8**)(self + 0x84) + 0x60) + 0x14);
     sel = list != NULL ? list + 8 : NULL;
@@ -152,7 +152,7 @@ void DebugActionMenu_Build(u8* self, u8* arg1) {
         SysSprintf(line, lbl_80358538 + 0x4C, limbName, actName, s1, s2);
         *(void**)(rec + 0x4) = *(void**)ent;
         *(s32*)(rec + 0x8) = *(s32*)(ent + 4);
-        fn_801B381C(*(u8**)(self + 0x84), line, NULL, NULL, NULL, (void*)DebugActionMenu_OnItemPicked, NULL, rec);
+        DebugMenu_AddEntry(*(u8**)(self + 0x84), line, NULL, NULL, NULL, (void*)DebugActionMenu_OnItemPicked, NULL, rec);
         if (strcmp((const char*)(fn_801B3938(*(u8**)(self + 0x84)) + 0x60), line) == 0) found = 1;
         ent += 8;
         rec += 0xC;

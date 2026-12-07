@@ -379,9 +379,9 @@ typedef void (*UIElemNotifyFn)(void*, s32);
 typedef u8* (*ObjGetFn)(u8*);
 
 extern "C" {
-void*   fn_801D40E0(s32 n);                                  // 0x801D40E0
+void*   MemAllocCounted(s32 n);                                  // 0x801D40E0
 
-void*   fn_801B373C(void* p);                                // 0x801B373C
+void*   DebugMenu_Construct(void* p);                                // 0x801B373C
 
 extern s32  lbl_803C51D8[];     // 0x803C51D8
 
@@ -401,7 +401,7 @@ void PartSetEnhancement(u8* p, s32 e);
 
 u8* fn_801B3938(u8* a3);              // 0x801B3938
 
-void fn_801B4308(u8* p, const char* text);
+void DebugMenu_FormatLabel(u8* p, const char* text);
 
 const char* PartDefEnumName(s32 idx);
 
@@ -560,15 +560,15 @@ u8* CombatOMatic_Init(u8* p) {
     lbl_805FB078[1] = NULL;
     lbl_805FB080[1] = NULL;
     lbl_805FB088 = NULL;
-    obj = fn_801D40E0(0x70);
+    obj = MemAllocCounted(0x70);
     if (obj != NULL) {
-        obj = fn_801B373C(obj);
+        obj = DebugMenu_Construct(obj);
     }
     *(void**)(p + 0x260) = obj;
     return p;
 }
 
-// Pushes the current owner's stat text to the record's text field via fn_801B4308.
+// Pushes the current owner's stat text to the record's text field via DebugMenu_FormatLabel.
 // 0x80043400
 void CombatOMatic_PartItemText(u8* arg0) {
     u8* temp_r31 = *(u8**)(arg0 + 0xD4);
@@ -593,7 +593,7 @@ void CombatOMatic_PartItemText(u8* arg0) {
     }
     PartAnimKey(sp8, *(s32*)(temp_r31 + 0x8), var_r30);
     SysSprintf(sp28, lbl_803588F8, PartDefEnumName(var_r30), sp8);
-    fn_801B4308(arg0, sp28);
+    DebugMenu_FormatLabel(arg0, sp28);
 }
 
 // 0x80043538
@@ -1363,7 +1363,7 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
 
     for (i = 0, off = 0; i < 2; i++, off += 4) {
         u8* fighter = *(u8**)(gBattle + off + 0xA00);
-        void* owner = fn_801D40E0(0x4C);
+        void* owner = MemAllocCounted(0x4C);
         if (owner != NULL) {
             owner = PrescriptedSelection_Init(owner, fighter);
         }

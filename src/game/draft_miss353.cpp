@@ -60,7 +60,7 @@ u8* fn_801C3EA4(u8* table, s32 key);                              // 0x801C3EA4
 void  fn_801C42A8(u8* obj);                                         // 0x801C42A8
 void  fn_801C9000(u8* a, u8* b, f32 t);                             // 0x801C9000
 void   fn_801C911C(u8* a, u8* b, f32 t);                             // 0x801C911C
-void  fn_801C9DF0(u8* obj, const f32* v, f32* out, f32 s);          // 0x801C9DF0
+void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);          // 0x801C9DF0
 void  fn_801BD278(u8* bolt, f32* a, f32* b);                        // 0x801BD278
 u8*   fn_801CBD28(u8* e);                                           // 0x801CBD28
 s32   fn_801CBD38(u8* obj);                                         // 0x801CBD38
@@ -610,7 +610,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         fn_8015EC78(Particle_GetRotation(p), (u8*)spE8);
         if (fn_801CC8F4(proto, 10) != 0) {
             fn_800526D0((u8*)sp370);
-            fn_801C9DF0(em, (f32*)fn_801D0224(em), sp370, 0.0f);
+            Basis_FromDirection(em, (f32*)fn_801D0224(em), sp370, 0.0f);
             fn_80052638();
             Mtx3ToAngles(sp370, sp2A0);
             Vec4SetX(Particle_GetRotation(p), 1.5707964f * Vec3GetX((Vec3*)sp2A0));
@@ -639,7 +639,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             Vec4AddTo(Particle_GetRotation(p), (u8*)sp290);
         } else if (fn_801CC8F4(proto, 4) != 0) {
             fn_800526D0((u8*)sp340);
-            fn_801C9DF0(em, (f32*)Particle_GetVelocity(p), sp340, 0.0f);
+            Basis_FromDirection(em, (f32*)Particle_GetVelocity(p), sp340, 0.0f);
             fn_80052638();
             Mtx3ToAngles(sp340, sp280);
             Vec4SetX(Particle_GetRotation(p), 1.5707964f * Vec3GetX((Vec3*)sp280));

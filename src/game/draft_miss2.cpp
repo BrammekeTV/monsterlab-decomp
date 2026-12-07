@@ -35,8 +35,8 @@ void  fn_80154318(void);                                         // 0x80154318
 void  fn_8016E304(void* cam);                                    // 0x8016E304
 void  fn_8016FB20(void* cam);                                    // 0x8016FB20
 void  fn_80170044(void* cam);                                    // 0x80170044
-void  fn_8018A78C(void* p);                                      // 0x8018A78C
-void  fn_8018A948(u8* obj, f32 t);                               // 0x8018A948
+void  AnimActor_Destroy(void* p);                                      // 0x8018A78C
+void  AnimActor_Update(u8* obj, f32 t);                               // 0x8018A948
 void  AnimPlayerRestart(void* p);                                      // 0x8018C3D0
 
 s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                     // 0x801AC51C
@@ -44,8 +44,8 @@ void  fn_801ACB98(void* p);                                      // 0x801ACB98
 void  fn_801B1668(void* p);                                      // 0x801B1668
 void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
-void* fn_801D40E0(s32 n);                                        // 0x801D40E0
-void  fn_801D6A4C(void* cam, const f32* mtx);                    // 0x801D6A4C
+void* MemAllocCounted(s32 n);                                        // 0x801D40E0
+void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                    // 0x801D6A4C
 void  fn_801E839C(u8* p);                                        // 0x801E839C
 
 void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
@@ -121,7 +121,7 @@ void PropPlayAnim(u8* prop, s32 anim, s32 a2, s32 a3) {
         *(u32*)(a + 0xF0) &= ~0x10u;
         AnimPlayerRestart(*(void**)(prop + 0xA0));
     }
-    fn_8018A948(*(u8**)(prop + 0xA0), 0.0f);   // lbl_805FD4E8
+    AnimActor_Update(*(u8**)(prop + 0xA0), 0.0f);   // lbl_805FD4E8
 }
 
 // 0x801452A8
@@ -147,7 +147,7 @@ Vec3 QuatGetAxisY(const Quat* q) {
 
 // 0x801D6814
 // Stores the 3x4 camera matrix into lbl_8047D318 and applies it to the main view. Unless
-// lbl_805F9614 is set (then fn_801D6A4C does it), the matrix is rearranged (rotation rows swapped
+// lbl_805F9614 is set (then Camera_BuildViewMatrix does it), the matrix is rearranged (rotation rows swapped
 // into Basis_Orthonormalize's layout), negated in the 2x3 axis blocks, copied into the view at +0x00..+0x2C
 // and fn_8016E304 is run. Afterwards the view is refreshed and two BP register writes are sent.
 void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
@@ -158,7 +158,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
     for (s32 i = 0; i < 12; i++) dst[i] = v[i];
     u8* cam = (u8*)gMainView;
     if (lbl_805F9614 != 0) {
-        fn_801D6A4C(cam, dst);
+        Camera_BuildViewMatrix(cam, dst);
     } else {
         f32 t[12];
         t[0] = v[3];  t[1] = v[4];  t[2] = v[5];
@@ -255,7 +255,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
             void* fx = *(void**)(def + 0xB4);
             if (fx != NULL) PropPlayFx(prop, fx);
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -352,7 +352,7 @@ void Entity_Teardown(u8* arg0) {
     *(void**)(arg0 + 0xB0) = NULL;
     fn_8012F33C(arg0);
     if (*(void**)(arg0 + 0xA0) != NULL) {
-        fn_8018A78C(*(void**)(arg0 + 0xA0));
+        AnimActor_Destroy(*(void**)(arg0 + 0xA0));
         BufferFree(*(void**)(arg0 + 0xA0));
         *(void**)(arg0 + 0xA0) = NULL;
     }

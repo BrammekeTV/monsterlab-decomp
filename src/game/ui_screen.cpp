@@ -24,7 +24,7 @@ s32 PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 
 void UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debug log)
 
-void* fn_801D40E0(s32 n);                                     // 0x801D40E0
+void* MemAllocCounted(s32 n);                                     // 0x801D40E0
 
 void* fn_80209814(void* v);                                   // 0x80209814
 
@@ -462,7 +462,7 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
     }
     if (*(u8*)(arg1 + 0x5) & 1) {
         if (lbl_805FBBAC == NULL) {
-            v = fn_801D40E0(1);
+            v = MemAllocCounted(1);
             if (v != NULL) {
                 v = fn_80209814(v);
             }

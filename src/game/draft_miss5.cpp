@@ -30,12 +30,12 @@ void* TextureLoadShared(const char* name);                              // 0x801
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 
-void* fn_801D40E0(s32 n);                                         // 0x801D40E0
+void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 s32   fn_800E2F10(u8* p, f32 dt);                                 // 0x800E2F10
-s32   fn_801E7460(u8* table, u16* handle);                        // 0x801E7460 (is the handle live?)
-void  fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
+s32   Task_IsValidId(u8* table, u16* handle);                        // 0x801E7460 (is the handle live?)
+void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32 fn_801E9678(void* list, void* handle);                           // 0x801E9678
-void* fn_801E9D18(void* p, u32 hash, s32 size);                   // 0x801E9D18
+void* TaskList_FindByKey(void* p, u32 hash, s32 size);                   // 0x801E9D18
 void  fn_801EAA5C(u8* anim);                                      // 0x801EAA5C
 void  fn_801EAAEC(u8* anim, u8* rec, u8* obj, u8* col, s32 a5, s32 a6, s32 a7, s32 a8,
                   f32 f1, f32 f2, s32 s0, s32 s1, u8* s2, s32 s3, s32 s4, s32 s5);   // 0x801EAAEC
@@ -83,7 +83,7 @@ void ControlsLock(u8* arg0, s32 arg1) {
         u8* slot = arg0 + i * 4;
         if (*(s32*)(slot + 0xC64) != 0) continue;
 
-        u8* o = (u8*)fn_801D40E0(0x484);
+        u8* o = (u8*)MemAllocCounted(0x484);
         if (o != NULL) o = fn_801F8110(o, *(s32*)(lbl_803C4298 + 0x38));
         *(u8**)(slot + 0xC64) = o;
         *(s32*)(o + 0x98) = i;
@@ -174,18 +174,18 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
         return;
     }
 
-    u8* entry = (u8*)fn_801E9D18(obj + 0xFC, kHashFollowWaypointPath, 0xF8);
+    u8* entry = (u8*)TaskList_FindByKey(obj + 0xFC, kHashFollowWaypointPath, 0xF8);
     if (entry != NULL) {
         u16 v = *(u16*)(entry + 0x7C);
         fn_801E9678(obj + 0xFC, &v);
     }
     *(u32*)(tmpl + 0x64) = kHashFollowWaypointPath;
     u8 handleBuf[4];
-    fn_801E8D74(handleBuf, obj + 0xFC, obj, tmpl);
+    TaskList_AddTail(handleBuf, obj + 0xFC, obj, tmpl);
     u16 handle = *(u16*)handleBuf;
     u8* table = lbl_805FB8D8;
     u16 handleCopy = handle;
-    u8* rec = fn_801E7460(table, &handleCopy) ? table + ((u32)(handle & 0xFF) << 7) : NULL;
+    u8* rec = Task_IsValidId(table, &handleCopy) ? table + ((u32)(handle & 0xFF) << 7) : NULL;
     if (rec == NULL) return;
 
     u8* sub = *(u8**)(obj + 4);
@@ -213,7 +213,7 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
                 r1, -1, tail, 1, r2, *(s32*)(lbl_80413400 + 0xC));
     *(u32*)(anim + 0x64) = 0x9028DA4Eu;
     u8 handleBuf2[4];
-    fn_801E8D74(handleBuf2, rec, obj, anim);
+    TaskList_AddTail(handleBuf2, rec, obj, anim);
     (*(VFn*)(*(u8**)obj + 0xB0))(obj);
 }
 

@@ -209,7 +209,7 @@ extern "C" {
 // 0x8018979C
 // Measures a string with the font: *w = width (advance + kerning), *h = max glyph height.
 // Unknown glyphs are skipped.
-void fn_8018979C(u8* font, const s8* str, s32* w, s32* h) {
+void UIRfFont_MeasureString(u8* font, const s8* str, s32* w, s32* h) {
     if (*str == 0) {
         *h = 0;
         *w = 0;
@@ -217,7 +217,7 @@ void fn_8018979C(u8* font, const s8* str, s32* w, s32* h) {
     }
     u8 c = (u8)*str++;
     u8* g = FontFindGlyph(font, c);
-    if (g == NULL) return fn_8018979C(font, str, w, h);
+    if (g == NULL) return UIRfFont_MeasureString(font, str, w, h);
     *w = (s8)g[8];
     *h = (s8)g[9];
     while (*str != 0) {

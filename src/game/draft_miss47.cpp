@@ -41,10 +41,10 @@ void   fn_80154318(void);
 
 s32    UIEntity_SwapEntity(void* obj, void* data);
 void   fn_801BF398(u8* list, u8* item);
-void*  fn_801D40E0(s32 n);
+void*  MemAllocCounted(s32 n);
 void   fn_801D66C4(f32 a, f32 b);
 void   fn_801D6780(void);
-void   fn_801EBA20(void* list, void* item);
+void   NodePool_FreeItem(void* list, void* item);
 void   fn_801F357C(void);
 s32    fn_801F38F0(void);                                           // 0x801F38F0
 void   NetDriver_SetServerMode(s32 flag);
@@ -53,7 +53,7 @@ BOOL   StatusFlags_Test(s32 flags);
 void   NetDriver_SetConnected(void* arg);
 void   fn_801F57B8(void);
 s32    fn_801F57E0(f32 dt);
-void   fn_801FD730(u8* audio);
+void   AudioStreams_Shutdown(u8* audio);
 void   fn_801FF2A8(u8* audio, s32 handle);
 void   fn_801FFC04(u8* audio, f32 v);
 void fn_802000F0(u8* audio);                                      // 0x802000F0
@@ -162,19 +162,19 @@ void fn_801BDA0C(u8* arg0) {
                                     if (item != NULL) fn_801BF398(arg0, item);
                                     p21 += 4;
                                 }
-                                fn_801EBA20(*(void**)(*(u8**)c + 0x68), c);
+                                NodePool_FreeItem(*(void**)(*(u8**)c + 0x68), c);
                             }
                             p22 += 4;
                         }
-                        fn_801EBA20(*(void**)(*(u8**)b + 0x68), b);
+                        NodePool_FreeItem(*(void**)(*(u8**)b + 0x68), b);
                     }
                     p23 += 4;
                 }
-                fn_801EBA20(*(void**)(*(u8**)a + 0x68), a);
+                NodePool_FreeItem(*(void**)(*(u8**)a + 0x68), a);
             }
             p24 += 4;
         }
-        fn_801EBA20(*(void**)(*(u8**)n + 0x68), n);
+        NodePool_FreeItem(*(void**)(*(u8**)n + 0x68), n);
         n = nextN;
     }
 }
@@ -195,7 +195,7 @@ void fn_8020A6C8(void) {
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }
-    fn_801FD730(gAudio);
+    AudioStreams_Shutdown(gAudio);
     u8* rec2 = lbl_80559D78;
     lbl_805FBBB3 = 0;
     for (s32 i = 0; i < 0x100; i++) {
@@ -346,7 +346,7 @@ void FriendList_Scroll(s32 arg0) {
     if (arg0 == -1) {
         if (old != 0) {
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }
@@ -364,7 +364,7 @@ void FriendList_Scroll(s32 arg0) {
     } else if (arg0 == 1) {
         if (old < 0x3C) {
             if (lbl_805FBBAC == NULL) {
-                void* v = fn_801D40E0(1);
+                void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
                 lbl_805FBBAC = v;
             }

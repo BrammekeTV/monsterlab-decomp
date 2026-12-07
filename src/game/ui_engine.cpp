@@ -18,7 +18,7 @@ void   PtrListAddUnique(u8* p, u8* q);                       // 0x801B3310
 
 void   fn_801B3378(u8* p, u8* key);                     // 0x801B3378
 
-void*  fn_801D40E0(s32 n);                              // 0x801D40E0
+void*  MemAllocCounted(s32 n);                              // 0x801D40E0
 
 u8* fn_801F61AC(u8* arg0, s32 arg1);                       // 0x801F61AC
 
@@ -253,7 +253,7 @@ void UIEngine_ShowCursor(u8* p, s32 show) {
         ((void (*)(u8*, s32)) * (void**)(vt + 0x2C))(cursor, 2);
         if (fn_801B3308() != NULL) {
             if (*(u8**)(p + 0x78) == NULL) {
-                u8* obj = (u8*)fn_801D40E0(0xBC);
+                u8* obj = (u8*)MemAllocCounted(0xBC);
                 if (obj != NULL) {
                     fn_801F61AC(obj, 0);
                 }

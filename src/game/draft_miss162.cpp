@@ -12,12 +12,12 @@ u8*   GetGlobalSettings(void);                                    // 0x80143A04
 u32   GetRandomSeed(void);
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);    // 0x80209ABC
 s32   ZoneIsLoaded(void* world, s32 zone);
-void* fn_801D40E0(s32 n);                                         // 0x801D40E0
+void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 void  fn_8008CE28(u8* vec, f32 v);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 void  fn_801C849C(u8* mgr, u8* item);                             // 0x801C849C
-void  fn_801C9DF0(u8* obj, const f32* v, f32* out, f32 s);        // 0x801C9DF0
+void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);        // 0x801C9DF0
 void  fn_801CA30C(u8* obj, const f32* v);                         // 0x801CA30C
 extern u8 lbl_8047C760[];           // 0x8047C760 (effect manager)
 void  AnimTrack_Advance(void* sys, f32 dt);                             // 0x8016A64C
@@ -228,7 +228,7 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
     }
     if (snd) *(u8*)(snd + 0x2e) = (u8)vol;
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h) {
             for (s32 j = 0; j < 0x80; j++) lbl_8055C578[j] = j;
             for (s32 j = 0; j < 4; j++) {
@@ -247,7 +247,7 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
 // 0x801EC8C4
 // Starts effect `effect` in the first free effect slot (of 8) of record idx in the manager,
 // positions its children at the record position and applies the record orientation to them.
-void fn_801EC8C4(u8* mgr, s32 idx, u32 effect) {
+void AttachedEffects_Start(u8* mgr, s32 idx, u32 effect) {
     if (idx < 0 || idx >= *(s32*)mgr) return;
     s32 k;
     u8* rec = *(u8**)(mgr + 4) + idx * 0xc8;
@@ -300,13 +300,13 @@ void fn_801EC8C4(u8* mgr, s32 idx, u32 effect) {
     }
     rec = *(u8**)(mgr + 4) + idx * 0xc8;
     f32 q[4];
-    f32 out[12];   // fn_801C9DF0 writes a 3x4 basis (the orientation matrix), not four floats
+    f32 out[12];   // Basis_FromDirection writes a 3x4 basis (the orientation matrix), not four floats
     q[0] = *(f32*)(rec + 0x44);
     q[1] = *(f32*)(rec + 0x48);
     q[2] = *(f32*)(rec + 0x4c);
     q[3] = 0.0f;
     rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    fn_801C9DF0(*(u8**)(*(u8**)(rec + 0x88 + k * 4) + 0x14), q, out, 0.0f);
+    Basis_FromDirection(*(u8**)(*(u8**)(rec + 0x88 + k * 4) + 0x14), q, out, 0.0f);
     rec = *(u8**)(mgr + 4) + idx * 0xc8;
     eff = *(u8**)(rec + 0x88 + k * 4);
     f32 a = *(f32*)(rec + 0x44);
@@ -348,7 +348,7 @@ void fn_801EC8C4(u8* mgr, s32 idx, u32 effect) {
 // Per-frame update of an animated actor: advances its animation(s), blends the secondary
 // clips, steps the attached sub-records, tracks position velocity (+0xC0/+0xCC) and rebases
 // the node positions against the root node.
-void fn_8018A948(u8* a, f32 dt) {
+void AnimActor_Update(u8* a, f32 dt) {
     static const u32 kHashHead = 0x91661B28u;  // "head"
     f32 pos[4];
     u8* obj = *(u8**)a;

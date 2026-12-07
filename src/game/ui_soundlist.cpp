@@ -23,7 +23,7 @@ void*       UIScreenSet_FindSoundList(void* set, u32 hash);                    /
 
 u32         UISoundList_GetSoundByIndex(void* obj, s32 index);                   // 0x8019AD84
 
-void*       fn_801D40E0(s32 n);                                  // 0x801D40E0
+void*       MemAllocCounted(s32 n);                                  // 0x801D40E0
 
 void*       fn_80209814(void* v);                                // 0x80209814
 
@@ -66,7 +66,7 @@ static void UISoundList_Play(u32 listHash, u32 entryHash, int flag) {
         return;
     }
     if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
+        void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
         lbl_805FBBAC = v;
     }
@@ -117,7 +117,7 @@ void UISoundList_PlayRandomSfx(u32 a0) {
         return;
     }
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
@@ -151,7 +151,7 @@ void UISoundList_PlayRandomVoiceSfx(u32 a0) {
         return;
     }
     if (lbl_805FBBAC == NULL) {
-        void* h = fn_801D40E0(1);
+        void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
         lbl_805FBBAC = h;
     }
