@@ -104,7 +104,7 @@ void fn_8024EE38(void);                 // 0x8024EE38: GXClearGPMetric
 void fn_8015BBC0(s32 clear);            // 0x8015BBC0: resets GX state for a frame, clears the frame buffers
 s32  fn_8015D2E0(void);                 // 0x8015D2E0: draw-done callback, signals gVideoDrawDone
 }
-void fn_8015D23C(u32 arg);              // 0x8015D23C: draw-sync callback, dispatches the token
+void Rend_DispatchDrawSync(u32 arg);              // 0x8015D23C: draw-sync callback, dispatches the token
 
 // ---- video state ----
 extern "C" {
@@ -201,11 +201,11 @@ extern "C" void VideoInit(RendVideo* video) {
     fn_8015BBC0(1);
     fn_8024B358();
     fn_8024B5D4((void*)fn_8015D2E0);
-    fn_8024B50C((void*)fn_8015D23C);
+    fn_8024B50C((void*)Rend_DispatchDrawSync);
 }
 
 // 0x8015D2B8
-// Registers a handler for draw-sync tokens whose high byte is `key` (see fn_8015D23C).
+// Registers a handler for draw-sync tokens whose high byte is `key` (see Rend_DispatchDrawSync).
 extern "C" void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 key, void (*handler)(void)) {
     (void)video;
     s32 count = lbl_805FB544;

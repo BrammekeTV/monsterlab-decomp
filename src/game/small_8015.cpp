@@ -4,9 +4,9 @@
 
 extern "C" {
 void     Rend_NextDisplayList(void);                                                        // 0x8014DE68
-void     fn_80152D84(u32 a, u32 b, s32 c, u32 d, u8* e);                           // 0x80152D84
+void     Rend_DrawIndexed(u32 a, u32 b, s32 c, u32 d, u8* e);                           // 0x80152D84
 s32      DisplayList_BytesWritten(void* p);                                                     // 0x8015BA30
-void     fn_8015AB70(u8* p, s32 level);                                                       // 0x8015AB70
+void     Image_RowsToTiles(u8* p, s32 level);                                                       // 0x8015AB70
 void     fn_8015BBC0(s32 a);                                                       // 0x8015BBC0
 void     fn_8015EA40(void* p);                                                     // 0x8015EA40
 GXFifoObj* GXInit(void* base, u32 size);                                           // 0x802488E8
@@ -106,12 +106,12 @@ void fn_801584E8(u8* p, u32 idx) {
 }
 
 // 0x80158870
-// Calls fn_80152D84 for 17 consecutive 0x300-byte blocks starting at p.
-// r5-r7 are not forwarded (r5 and r7 are set per call, r6 is always 0x40); fn_80152D84 reads five arguments.
+// Calls Rend_DrawIndexed for 17 consecutive 0x300-byte blocks starting at p.
+// r5-r7 are not forwarded (r5 and r7 are set per call, r6 is always 0x40); Rend_DrawIndexed reads five arguments.
 void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10) {
     (void)unused5; (void)unused6; (void)unused7;
     for (s32 i = 0; i < 0x11; i++) {
-        fn_80152D84(0x98, 0x40, a4, 0x40, p + i * 0x300);
+        Rend_DrawIndexed(0x98, 0x40, a4, 0x40, p + i * 0x300);
     }
 }
 
@@ -165,12 +165,12 @@ void fn_80158FF4(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 } // extern "C"
 
 // 0x8015A2E8
-// Clears bit 0x2 of the flags byte at +0xB, calls fn_8015AB70 (the second argument, the mip
+// Clears bit 0x2 of the flags byte at +0xB, calls Image_RowsToTiles (the second argument, the mip
 // level, is passed through in r4), then flushes the cache range (+0x18, size +0x14) when bit 0
 // of flush is set.
 void fn_8015A2E8(u8* p, u32 unused4, u32 flush) {
     p[0xb] &= ~0x2;
-    fn_8015AB70(p, (s32)unused4);
+    Image_RowsToTiles(p, (s32)unused4);
     if (flush & 1) {
         DCFlushRange(*(void**)(p + 0x18), *(u32*)(p + 0x14));
     }
@@ -201,7 +201,7 @@ typedef void (*DispatchFn)(u32);
 // 0x8015D23C
 // Dispatches arg: the byte at bits 8..15 selects every entry of the table whose key matches, and
 // the handler is called with the low byte.
-void fn_8015D23C(u32 arg) {
+void Rend_DispatchDrawSync(u32 arg) {
     u32 key = (arg >> 8) & 0xff;
     u32 param = arg & 0xff;
     for (s32 i = 0; i < lbl_805FB544; i++) {

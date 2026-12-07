@@ -1793,7 +1793,7 @@ static int LevelSpan(u32 addr, u64 size, u32 imageSize, u32* off) {
     return ImageSpan(addr, size, imageSize, off) ? 1 : 0;
 }
 
-// Materials. A mesh part {material, batch} is drawn by fn_80173438: it takes the material's pass
+// Materials. A mesh part {material, batch} is drawn by Sg_DrawListPass: it takes the material's pass
 // byte (+0x0D), calls the "before" function of the column the type byte (+0x0C) picks in
 // lbl_80348F38 with the record at +0x08, draws the batch (fn_801873C0), then calls the "after"
 // function. The level files only have types 0 and 1. A material starts {0x53, a word (2 to 7), record
@@ -1902,10 +1902,10 @@ static SirError MaterialPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 //           (fn_801DA798 returns matrix[current]; RenderObject_SetTransform fills it)
 // A light of a type 2 object's list object (+0x10 head, +0x14 tail, +0x18 count: the same list
 // as the items', linked through the light's +0x04). The draw picks the three best lights of
-// every visible item from it (fn_80185988: fn_80185200 for a point light, fn_8018542C for kind 2):
+// every visible item from it (SgLights_SelectForRecords: SgLights_SelectPoint for a point light, SgLights_SelectSpot for kind 2):
 // +0x04 next, previous and the list, +0x10 kind (1 point, 3 ambient in the files) and +0x12
 // flags, +0x14 a factor, +0x20 position, +0x2C three attenuation coefficients, +0x38 direction
-// and colours up to +0x60 (fn_80184604). The name behind them is text.
+// and colours up to +0x60 (SgLights_Accumulate). The name behind them is text.
 static const SirField kSceneLightFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 3 }, { 0x10, SIR_U16, 2 }, { 0x14, SIR_F32, 19 },
 };
@@ -1914,13 +1914,13 @@ static const SirField kCountPtrFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 1 },
 };
 
-// What the draw passes read of an item (the culling pass fn_80184C18 with SgNode_UpdateWorldTransform, and
+// What the draw passes read of an item (the culling pass SgScene_BuildDrawArrays with SgNode_UpdateWorldTransform, and
 // fn_80171228, which queues the item's mesh parts), at image offset `item`:
 //   +0x04 its matrix: twelve floats, and behind them twelve more that fn_80171228 writes
 //   +0x08 scale; +0x10 its mesh; +0x14 seven floats SgNode_UpdateWorldTransform writes (two positions, a radius)
 //   +0x30 callback (a build-time address in the file) and +0x34 its argument
-//   +0x3C four floats the culling pass writes; +0x58 float; +0xB0 pointer (non-null: fn_801704F8)
-//   +0x3C..+0x5B is also the block `buf` that fn_80173438 hands to the material functions
+//   +0x3C four floats the culling pass writes; +0x58 float; +0xB0 pointer (non-null: SgModel_RebuildBoneMatrices)
+//   +0x3C..+0x5B is also the block `buf` that Sg_DrawListPass hands to the material functions
 //   (fn_80176E20: eight floats at buf +0x00..+0x1C, the last four are used when the material's
 //   record is disabled), so +0x4C..+0x57 are floats too (the file has 1.0 at +0x4C);
 //   +0x9C a float and +0xA0 a texture pointer that overrides the material's (buf +0x60 / +0x64),
@@ -1979,7 +1979,7 @@ static SirError SceneItemDrawPlan(ImagePlan* plan, const u8* image, u32 imageSiz
     return MeshDrawPlan(plan, image, imageSize, Be32(image + item + 0x10));
 }
 
-// A mesh as the draw reads it (fn_80173438 over its parts): the fields below, its materials and its batches.
+// A mesh as the draw reads it (Sg_DrawListPass over its parts): the fields below, its materials and its batches.
 static SirError MeshDrawPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 mesh) {
     u32 m;
     if (!LevelSpan(mesh, 0x70, imageSize, &m) || PlanHas(plan, m + 0x6C, REGION_U32_ARRAY)) return SIR_OK;
@@ -2375,7 +2375,7 @@ static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
 //           entry per bone whose second word says how the walk goes on (Skeleton_BuildBoneMatrices), +0x14 its
 //           player, +0x18 a block that is freed with it (fn_8017493C), +0x1C the matrix the walk
 //           starts from (Skeleton_BuildBoneMatrices). A scene item's +0xB0 is such a skeleton (RenderObjectModel_Teardown).
-//           +0x00 a pointer to one 0x30-byte matrix (twelve floats) per bone: a[i] of fn_801704F8,
+//           +0x00 a pointer to one 0x30-byte matrix (twelve floats) per bone: a[i] of SgModel_RebuildBoneMatrices,
 //           which multiplies it with b[i] from the bones at +0x04 (the same block as +0x18 in the
 //           files).
 static const SirField kAnimObjFields[] = {
@@ -3190,12 +3190,12 @@ static const SirField kLevelHeaderFields[] = {
     { 0x1F4, SIR_PTR, 1 },    // code: the level's HUD (HudReload, fn_800D8100)
     // 0x1F8: three light records of 0x82C bytes, of which +0x1A7C are in use. EntityUpdate gives an
     // entity the first record that has flag 0x10 or lists its definition's id: +0x00 six floats
-    // (colours: fn_8003E560, Prop_ApplyHighlight, EntityUpdate), +0x18 and +0x1C angles, +0x20 a word
+    // (colours: Battle_DebugTweakCamera, Prop_ApplyHighlight, EntityUpdate), +0x18 and +0x1C angles, +0x20 a word
     // without a reader, +0x24 up to 512 definition ids, +0x824 how many, +0x828 flags.
     { 0x1F8, SIR_F32, 8 },  { 0x218, SIR_U32, 515 },
     { 0xA24, SIR_F32, 8 },  { 0xA44, SIR_U32, 515 },
     { 0x1250, SIR_F32, 8 }, { 0x1270, SIR_U32, 515 },
-    { 0x1A7C, SIR_U32, 1 },   // code: EntityUpdate, fn_8003E560
+    { 0x1A7C, SIR_U32, 1 },   // code: EntityUpdate, Battle_DebugTweakCamera
     // 0x1A80: the level's picture settings, 0xA0 bytes: two flag bytes, then 39 floats
     { 0x1A84, SIR_F32, 39 },  // code: fn_8012A79C copies them all to lbl_8040D500 (ColorRampFade_BuildTables builds the
                               //       colour tables from them); the first two also SetOptionsBrightness

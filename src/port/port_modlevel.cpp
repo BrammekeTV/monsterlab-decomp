@@ -33,7 +33,7 @@ struct Op {
 PORT_SAVED_BEGIN
 static Op sOps[MAX_OPS];
 static int sOpsUsed;              // ops lie below this index
-static u8* sPalettes[MAX_COPIES]; // a skinned copy's own bone matrices (fn_801704F8 writes them to item +0x38)
+static u8* sPalettes[MAX_COPIES]; // a skinned copy's own bone matrices (SgModel_RebuildBoneMatrices writes them to item +0x38)
 static u8 sCopies[MAX_COPIES][PORT_LEVEL_ITEM_SIZE + PORT_LEVEL_MATRIX_SIZE];   // an item and its matrices behind it
 PORT_SAVED_END
 

@@ -132,7 +132,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   with an orbit camera (drag to turn, wheel to zoom).
   **As in game** (default, `src/port/port_modtool_game.cpp`): the zone is copied to its Wii address, the loader
   converts what the engine's draw reads (`SirSceneDrawConvert`: scene items, meshes, materials with their records
-  and textures, batches), and the engine draws it: `fn_80173438` per mesh and material pass (material "before"
+  and textures, batches), and the engine draws it: `Sg_DrawListPass` per mesh and material pass (material "before"
   and "after" functions, `fn_801873C0` with the display list; skinned meshes through the skinned pass
   `fn_801870AC`) into the game's GX interpreter and Direct3D 11 renderer, off screen
   (`PortGfxStart(FALSE)`), so textures, TEV, light channels, blending and the player's graphics settings are the
@@ -153,14 +153,14 @@ else as `#index` / hex, the same spellings the patch format accepts.
   entry for entry, as the running game's in that room), over black. Off: the model as drawn, as in a bright place.
   The tables are applied by the game's own composite: the tool ends the scene with `Rend_ApplyPendingMode` over the render
   targets `RendInitTargets` makes.
-  **Room glow** (checkbox, on): the Monster Constructor's blur, frame effect level 3 (`fn_80162E4C`, alpha 0.37): the
+  **Room glow** (checkbox, on): the Monster Constructor's blur, frame effect level 3 (`FrameFx_Flash_Apply`, alpha 0.37): the
   80x60 copy of the last frame blended over the scene before the exposure, the soft halo around bright things. It feeds
   back into itself, so a still picture is drawn a few frames. As in the game, copies are kept at the render scale, so
   the halo is widest at the console's resolution.
   **Pose** (monster parts): a part's zone carries its animation set (hundreds of clips). The picker lists them by name
   (the hashes resolved with the game's naming pattern, `<limb>_<animset>[_s_<limb>_<animset>]_<action>`), with a time
   slider and "play". The skeleton goes through the game's player and bone walk (`AnimTrack_Sample`, `Skeleton_BuildBoneMatrices`) and the
-  palette is made by `fn_801704F8`. A part opens in its "hanging" or "idlereg" clip. A part's own space has its up along
+  palette is made by `SgModel_RebuildBoneMatrices`. A part opens in its "hanging" or "idlereg" clip. A part's own space has its up along
   +z (the monster's bone stands it up), so the view turns it upright. `PORT_MODTOOL_ANIM=<name>` and
   `PORT_MODTOOL_TIME=<seconds>` pick a pose for headless captures, `PORT_MODTOOL_NOGLOW=1` unticks the glow.
   Not yet: the scene's own lights and posing in levels, whole assembled monsters.

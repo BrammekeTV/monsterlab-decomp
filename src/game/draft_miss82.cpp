@@ -22,7 +22,7 @@ void*  IdPoolNext(void* pool);                                        // 0x801E6
 u32    DvdStream_ReadBlocking(u8* p, u8* buf, u32 size, u32 offset);             // 0x80146B28
 void   operator_delete(void* p);                                      // 0x801D426C
 s32    PadRegRead(u8* table, s32 idx);                               // 0x801478C8
-void   fn_8014792C(u8* table, s32 idx, s32 val);                      // 0x8014792C
+void   PadRegWrite(u8* table, s32 idx, s32 val);                      // 0x8014792C
 s32    DisplayList_BytesWritten(void* p);                                          // 0x8015BA30
 void   Rend_NextDisplayList(void);                                             // 0x8014DE68
 void   fn_80142ED0(u8* base, s32 size);                               // 0x80142ED0
@@ -349,7 +349,7 @@ u8* fn_80147150(u8* arg0, s32 arg1) {
 // Applies the update list (lbl_805F91F0, lbl_805F91F4 entries of two u16 register ids): combines the
 // current values of the two registers (kind in the top 3 bits: 0 plain, 1 bit, 2 float) and writes the
 // result to the second register.
-void fn_801472A8(void) {
+void PadReg_ApplyUpdateList(void) {
     s32 count = lbl_805F91F4;
     u8* e = lbl_805F91F0;
     for (s32 i = 0; i < count; i++, e += 4) {
@@ -375,7 +375,7 @@ void fn_801472A8(void) {
                 out = PackClamped(BitsToF32(a << 3), BitsToF32(b << 3));
             }
         }
-        fn_8014792C(lbl_805FB490, *(u16*)(e + 2), (s32)out);
+        PadRegWrite(lbl_805FB490, *(u16*)(e + 2), (s32)out);
     }
 }
 

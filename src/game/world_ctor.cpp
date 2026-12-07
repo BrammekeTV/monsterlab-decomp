@@ -10,12 +10,12 @@ void fn_80132BC4(u8* world);       // 0x80132BC4
 extern "C++" u8 lbl_805FB210;      // 0x805FB210 (flag byte)
 
 // 0x801268C8
-// Run from the static initialiser fn_8012F64C. Clears the three zone slots (0x30 bytes each from
+// Run from the static initialiser World_StaticInit. Clears the three zone slots (0x30 bytes each from
 // +0x20), the id list header at +0x1B0 (empty: 0, -1, -1, room for 0x10 entries stored at +0x1C4),
 // the first word of each 0xC-byte record from +0x2A0 to +0x3294, and the flags and timers at
 // +0x4..+0xC. The original takes the world only and returns it; the prototype used by its caller
 // (draft_miss521.cpp) has two more parameters, which are not read.
-extern "C" void fn_801268C8(u8* world, u8* data, f32 v) {
+extern "C" void World_ClearZoneSlots(u8* world, u8* data, f32 v) {
     (void)data;
     (void)v;
     for (u8* slot = world + 0x20; slot < world + 0xB0; slot += 0x30) {

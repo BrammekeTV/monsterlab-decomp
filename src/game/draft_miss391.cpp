@@ -4,20 +4,20 @@
 #include <math.h>
 
 extern "C" {
-void fn_80162E4C(void* fx, u8* p);                      // 0x80162E4C
+void FrameFx_Flash_Apply(void* fx, u8* p);                      // 0x80162E4C
 void fn_80166468(void* fx, u8* p);                      // 0x80166468
-void fn_80168A58(void* fx, u8* p);                      // 0x80168A58
-void fn_801665E4(void* fx, u8* p);                      // 0x801665E4
-void fn_80168440(void* fx, u8* p);                      // 0x80168440
-void fn_80163890(void* fx, u8* p);                      // 0x80163890
+void FrameFx_ColorTint_Apply(void* fx, u8* p);                      // 0x80168A58
+void FrameFx_ColorBlend_Apply(void* fx, u8* p);                      // 0x801665E4
+void FrameFx_HueCycle_Apply(void* fx, u8* p);                      // 0x80168440
+void FrameFx_WaveGrid_Apply(void* fx, u8* p);                      // 0x80163890
 void fn_8016834C(void* fx, u8* p);                      // 0x8016834C
-void fn_80166114(void* fx, u8* p);                      // 0x80166114
+void FrameFx_RadialWave_Apply(void* fx, u8* p);                      // 0x80166114
 void fn_801630F0(void* fx, u8* p);                      // 0x801630F0
 void fn_80163514(void* fx, u8* p);                      // 0x80163514
-void fn_801692C0(void* fx, u8* p);                      // 0x801692C0
-void fn_80168E6C(void* fx, u8* p);                      // 0x80168E6C
+void FrameFx_Tint_Apply(void* fx, u8* p);                      // 0x801692C0
+void FrameFx_Vignette_Apply(void* fx, u8* p);                      // 0x80168E6C
 void fn_8016578C(void* fx, u8* p);                      // 0x8016578C
-void fn_80166C44(void* fx, u8* p);                      // 0x80166C44
+void FrameFx_ColorOverride_Apply(void* fx, u8* p);                      // 0x80166C44
 void fn_801873C0(u8* a, s32 b, s32 c);                  // 0x801873C0
 
 extern u8 lbl_8040E5F0[];     // 0x8040E5F0 (frame effects object)
@@ -55,34 +55,34 @@ extern "C" {
 
 // 0x80161398
 // Per-kind update thunk: forwards the frame-effects object and record to the handler for kind.
-void fn_80161398(u32 kind, u8* p) {
+void FrameFx_ApplySlot(u32 kind, u8* p) {
     switch (kind) {
     case 0:
     case 1:
     case 2:
-        fn_80162E4C(lbl_8040E5F0, p);
+        FrameFx_Flash_Apply(lbl_8040E5F0, p);
         return;
     case 3:
         fn_80166468(lbl_8040E5F0, p);
         return;
     case 4:
-        fn_80168A58(lbl_8040E5F0, p);
+        FrameFx_ColorTint_Apply(lbl_8040E5F0, p);
         return;
     case 5:
     case 6:
-        fn_801665E4(lbl_8040E5F0, p);
+        FrameFx_ColorBlend_Apply(lbl_8040E5F0, p);
         return;
     case 7:
-        fn_80168440(lbl_8040E5F0, p);
+        FrameFx_HueCycle_Apply(lbl_8040E5F0, p);
         return;
     case 8:
-        fn_80163890(lbl_8040E5F0, p);
+        FrameFx_WaveGrid_Apply(lbl_8040E5F0, p);
         return;
     case 9:
         fn_8016834C(lbl_8040E5F0, p);
         return;
     case 10:
-        fn_80166114(lbl_8040E5F0, p);
+        FrameFx_RadialWave_Apply(lbl_8040E5F0, p);
         return;
     case 11:
         fn_801630F0(lbl_8040E5F0, p);
@@ -91,16 +91,16 @@ void fn_80161398(u32 kind, u8* p) {
         fn_80163514(lbl_8040E5F0, p);
         return;
     case 13:
-        fn_801692C0(lbl_8040E5F0, p);
+        FrameFx_Tint_Apply(lbl_8040E5F0, p);
         return;
     case 14:
-        fn_80168E6C(lbl_8040E5F0, p);
+        FrameFx_Vignette_Apply(lbl_8040E5F0, p);
         return;
     case 19:
         fn_8016578C(lbl_8040E5F0, p);
         return;
     case 20:
-        fn_80166C44(lbl_8040E5F0, p);
+        FrameFx_ColorOverride_Apply(lbl_8040E5F0, p);
         return;
     default:  // 15..18 and anything above 20: nothing to do
         return;
@@ -256,7 +256,7 @@ s32 fn_8016CD60(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* t, u8* normal) {
 // 0x801704F8
 // Rebuilds the object's per-bone matrices once per camera set: out[i] = (a[i] . b[i]) . (camera
 // . object matrix), with the 3x3 part scaled by *scale. Returns the output array (obj + 0x38).
-u8* fn_801704F8(u8* obj, f32* scale) {
+u8* SgModel_RebuildBoneMatrices(u8* obj, f32* scale) {
     u8* out = *(u8**)(obj + 0x38);
     if (lbl_805FB5FC == *(s32*)(obj + 0xB4)) return out;
     *(s32*)(obj + 0xB4) = lbl_805FB5FC;
@@ -323,7 +323,7 @@ u8* fn_801704F8(u8* obj, f32* scale) {
 // 0x80173438
 // Runs the pre/post draw hooks around the draw of every object in list whose pass byte (+0xD)
 // equals type, and counts the draws.
-void fn_80173438(u8* list, s32 type, s32 flag, u8* buf) {
+void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf) {
     if (lbl_805F9328 == 0) return;
     if (type == 1) {
         if (flag != 0) {

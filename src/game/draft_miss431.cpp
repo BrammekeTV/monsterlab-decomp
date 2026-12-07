@@ -8,8 +8,8 @@ void fn_8010AAE0(void);                                           // 0x8010AAE0
 void fn_8010AB0C(s32 a, s32 b);                                   // 0x8010AB0C
 void fn_8010AB3C(void);                                           // 0x8010AB3C
 void fn_8010AB70(void);                                           // 0x8010AB70
-void fn_8010ABA8(u8* p, s32 v);                                   // 0x8010ABA8
-void fn_8010AED8(u8* p, s32 v);                                   // 0x8010AED8
+void Ribbon_BuildCameraFacingStrip(u8* p, s32 v);                                   // 0x8010ABA8
+void Ribbon_BuildVertexList(u8* p, s32 v);                                   // 0x8010AED8
 void Rend_LoadIdentityMatrix(void);                                           // 0x80155D70
 extern u8 lbl_80404050[];  // 0x80404050 (gradient vertex buffers, 0x1B00 per set)
 extern u8 lbl_80409150[];  // 0x80409150 (gradient color buffers, 0x900 per set)
@@ -54,7 +54,7 @@ void fn_80156CDC(s32 idx, s32 flag, void** c, u32** out) {
 // 0x8010AA0C
 // Renders one object inside the pass bracket (fn_8010AB0C), using the camera value at
 // (*(p+0x34))+0x70; flag byte +0x4A picks the draw routine.
-void fn_8010AA0C(u8* p) {
+void Ribbon_Render(u8* p) {
     if (fn_8010A9F4(p + 0x30, 1) != 0) {
         s32 v = 0;
         fn_8010AAE0();
@@ -70,9 +70,9 @@ void fn_8010AA0C(u8* p) {
             fn_800446BC(lbl_8047C640, 0);
         }
         if (*(u8*)(p + 0x4A) != 0) {
-            fn_8010AED8(p, v);
+            Ribbon_BuildVertexList(p, v);
         } else {
-            fn_8010ABA8(p, v);
+            Ribbon_BuildCameraFacingStrip(p, v);
         }
         fn_8010AB70();
         fn_80154358();
@@ -80,7 +80,7 @@ void fn_8010AA0C(u8* p) {
     }
 }
 
-// Hue-to-channel helper for fn_8014B1A8 (standard HSL conversion, t already offset).
+// Hue-to-channel helper for HslToColor (standard HSL conversion, t already offset).
 static inline f32 HslChan(f32 t, f32 p, f32 q) {
     if (t < 0.0f) {
         t += 1.0f;
@@ -103,7 +103,7 @@ static inline f32 HslChan(f32 t, f32 p, f32 q) {
 // 0x8014B1A8
 // HSL (h, s, l fractions) -> packed color 0xAARRGGBB-style word: alpha 0xFF in the top byte,
 // then the bytes of the three channels (r from h+1/3, g from h, b from h-1/3).
-u32 fn_8014B1A8(f32 h, f32 s, f32 l) {
+u32 HslToColor(f32 h, f32 s, f32 l) {
     f32 r, g, b;
     if (s == 0.0f) {
         r = g = b = 255.0f * l;

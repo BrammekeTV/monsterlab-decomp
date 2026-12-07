@@ -23,7 +23,7 @@ static void ApplyMtx(const f32* m, u8* v) {
 // 0x80168E6C
 // Radial alpha vignette: alpha ramps with the vertex's aspect-corrected distance from centre
 // between p[0] (alpha 0) and p[4] (full).
-void fn_80168E6C(u8* mgr, u8* p) {
+void FrameFx_Vignette_Apply(u8* mgr, u8* p) {
     if (!(*(f32*)(p + 0x1C) > 0.0f)) return;
     s32 idx = *(s32*)(p + 0x18) - 1;
     u8* slot = mgr + idx * 4;
@@ -71,7 +71,7 @@ void fn_80168E6C(u8* mgr, u8* p) {
 
 // 0x801692C0
 // Uniform full-screen tint: every vertex colour = 0xFFFFFF with alpha 255 * p[0x18] * p[0x10].
-void fn_801692C0(u8* mgr, u8* p) {
+void FrameFx_Tint_Apply(u8* mgr, u8* p) {
     f32 amt = *(f32*)(p + 0x18);
     if (!(amt > 0.0f)) return;
     s32 idx = *(s32*)(p + 0x14) - 1;

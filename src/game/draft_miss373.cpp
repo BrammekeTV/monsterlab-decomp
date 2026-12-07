@@ -178,7 +178,7 @@ void fn_80155724(u8* m) {
 // Converts a texture's pixel data from GX tiled order to linear rows, in place, for one mip level
 // (skipping `skip` levels first). tex: +4 width, +6 height, +9 format, +0xA bits per pixel, +0x18
 // pixel data. Each band of rows is rearranged in a scratch buffer and copied back.
-void fn_8015B19C(u8* tex, s32 skip) {
+void Image_TilesToRows(u8* tex, s32 skip) {
     if (tex[9] == 8) return;
     s32 w = *(u16*)(tex + 4);
     s32 h = *(u16*)(tex + 6);

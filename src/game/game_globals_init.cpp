@@ -22,7 +22,7 @@ void* fn_80010B1C(void* self, s32 flags);       // 0x80010B1C: destructor of the
 
 // 0x80007B38
 // Constructor of the game object. The second argument (a vector) and the float are not used.
-extern "C" u8* fn_80007B38(u8* self) {
+extern "C" u8* Game_Construct(u8* self) {
     fn_80122B5C(self + 0x20);
     HandleList_Reset(self + 0x40);
     for (s32 i = 0; i < 8; i++) {
@@ -58,7 +58,7 @@ extern "C" void fn_800109C4(void) {
     lbl_803C4998[0] = 0.0f;
     lbl_803C4998[1] = 1.0f;
     lbl_803C4998[2] = 0.0f;
-    fn_80007B38(lbl_803C4288 + 0x10);
+    Game_Construct(lbl_803C4288 + 0x10);
     __register_global_object(lbl_803C4288 + 0x10, (void (*)(void*))fn_80010AC0, lbl_803C4288);
     fn_80142500(lbl_805FAEC0);
 

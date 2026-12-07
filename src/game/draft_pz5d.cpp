@@ -418,7 +418,7 @@ static inline s32 ClampByte(s32 v) {
 // 0x80188FC0
 // Finishes the 2D overlay pass: resets the GX state for a full-screen ortho view, sets the TEV/fog
 // colour to opaque white, clears the dirty GX flags and ends with the fixed identity matrix block.
-void fn_80188FC0(void) {
+void UIOverlay_EndPass(void) {
     fn_801542DC();
     fn_80154974();
     Rend_LoadIdentityMatrix();

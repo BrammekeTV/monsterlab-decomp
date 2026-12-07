@@ -254,7 +254,7 @@ extern const char lbl_80358FD8[];
 
 extern u8 lbl_8047C760[];
 
-void fn_800558BC(u8* p);                                                            // 0x800558BC
+void Entity_Character_UpdateGroundContact(u8* p);                                                            // 0x800558BC
 
 typedef void (*ObjVFn)(void* obj, s32 arg);         // virtual call taking one int argument
 
@@ -995,7 +995,7 @@ void fn_8004BA50(u8* arg0) {
 // 0x8004BB64
 // Scene pass: clears the screen, then for each of five slots (arg0+0xC50 + 4k) pushes the
 // slot's attached records through fn_80171228, and finally resets the static record.
-void fn_8004BB64(u8* arg0) {
+void Entity_CompositeCharacter_DrawToTarget(u8* arg0) {
     s32 vecA[3] = {0, 0, 0};
     f32 vecB[3] = {lbl_805FD240, lbl_805FD240, lbl_805FD248};
 
@@ -4047,9 +4047,9 @@ void AiCharacter_Update(u8* p, f32 dt) {
 }
 
 // 0x8005E11C
-// Forwards to fn_800558BC (tail call).
-void fn_8005E11C(u8* p) {
-    fn_800558BC(p);
+// Forwards to Entity_Character_UpdateGroundContact (tail call).
+void Entity_Enemy_UpdateGroundContact(u8* p) {
+    Entity_Character_UpdateGroundContact(p);
 }
 }
 

@@ -8,7 +8,7 @@ void fn_80156CDC(s32 idx, s32 flag, void* c, u32** out);        // 0x80156CDC
 void fn_80156F3C(s32 idx);                                      // 0x80156F3C (empty)
 void Texture_FreeBlocks(void* p);                                      // 0x8015AAE8
 u8* fn_8015ECA0(u8* a3);                                        // 0x8015ECA0
-void fn_8016599C(u8* mgr, u8* slot, f32 dt);                    // 0x8016599C
+void FrameFx_Wobble_RandomWalk(u8* mgr, u8* slot, f32 dt);                    // 0x8016599C
 extern u8 lbl_8040D500[];                                       // 0x8040D500
 }
 
@@ -209,15 +209,15 @@ void fn_80164864(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
 }
 
 // 0x80165DB4
-// Fade state machine on +0x10 (target +0x0); calls fn_8016599C with the elapsed time each step.
-void fn_80165DB4(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
+// Fade state machine on +0x10 (target +0x0); calls FrameFx_Wobble_RandomWalk with the elapsed time each step.
+void FrameFx_Wobble_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
     switch (*state) {
     case 1:
         if ((s32)b != 0) {
             *state = 3;
             break;
         }
-        fn_8016599C(mgr, slot, *dt);
+        FrameFx_Wobble_RandomWalk(mgr, slot, *dt);
         *(f32*)(slot + 0x10) = *(f32*)(slot + 0x10) + *dt * 1.0f;
         *dt = 0.0f;
         if (*(f32*)(slot + 0x10) >= *(f32*)(slot + 0x0)) {
@@ -230,12 +230,12 @@ void fn_80165DB4(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
             *state = 3;
             break;
         }
-        fn_8016599C(mgr, slot, *dt);
+        FrameFx_Wobble_RandomWalk(mgr, slot, *dt);
         *dt = 0.0f;
         break;
     case 3:
         *(f32*)(slot + 0x10) = *(f32*)(slot + 0x10) - *dt * 1.0f;
-        fn_8016599C(mgr, slot, *dt);
+        FrameFx_Wobble_RandomWalk(mgr, slot, *dt);
         *dt = 0.0f;
         if (*(f32*)(slot + 0x10) <= 0.0f) {
             *state = 4;
@@ -295,7 +295,7 @@ void fn_8016633C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
 // 0x8016891C
 // Same ramp as fn_8016633C on +0x1C/+0x20 with durations +0x14 (up/down) and +0x18 (hold; a
 // non-positive hold just swallows the delta).
-void fn_8016891C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
+void FrameFx_ColorTint_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
     switch (*state) {
     case 1:
         if ((s32)b != 0) {

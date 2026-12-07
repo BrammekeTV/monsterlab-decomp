@@ -5,8 +5,8 @@
 extern "C" {
 void  fn_80155724(u8* m);                          // 0x80155724
 void Rend_SetUniformScale(f32 scale);                           // 0x801561C0
-u8* fn_801704F8(u8* obj, f32* scale);                     // 0x801704F8
-void  fn_80173438(u8* res, s32 type, s32 flag, u8* p);  // 0x80173438
+u8* SgModel_RebuildBoneMatrices(u8* obj, f32* scale);                     // 0x801704F8
+void  Sg_DrawListPass(u8* res, s32 type, s32 flag, u8* p);  // 0x80173438
 void* fn_80183FCC(u8* p, s32 idx);                 // 0x80183FCC
 extern u8 lbl_80400FF0[];                          // 0x80400FF0 (renderer matrix block)
 extern u8 lbl_804129E8[];                          // 0x804129E8 (counters)
@@ -79,7 +79,7 @@ static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
     u8* var_r31;
     if (*(s32*)(arg0 + 0xB0) != 0) {
         f32 sp8 = scale;
-        var_r31 = fn_801704F8(arg0, &sp8);
+        var_r31 = SgModel_RebuildBoneMatrices(arg0, &sp8);
         fn_80155724(*(u8**)(arg0 + 0x4));
         *(f32*)(lbl_80400FF0 + 0x0) = *(f32*)(arg0 + 0x24);
         *(f32*)(lbl_80400FF0 + 0x4) = *(f32*)(arg0 + 0x28);
@@ -109,7 +109,7 @@ static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
             Rend_SetUniformScale(scale);  // f1 still holds arg1+0x54 here (no call in between)
         }
     }
-    fn_80173438(arg1, arg2, (s32)(intptr_t)var_r31, arg0 + 0x3C);  // lint:ok pointer passed as a flag
+    Sg_DrawListPass(arg1, arg2, (s32)(intptr_t)var_r31, arg0 + 0x3C);  // lint:ok pointer passed as a flag
 }
 
 void fn_80170C28(u8* arg0, u8* arg1, s32 arg2) {
@@ -130,7 +130,7 @@ static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     if (*(s32*)(arg0 + 0xB0) != 0) {
         f32 sp8 = *(f32*)(res + 0x54);
         var_r30 = *(f32**)(arg0 + 0x4);
-        var_r31 = fn_801704F8(arg0, &sp8);
+        var_r31 = SgModel_RebuildBoneMatrices(arg0, &sp8);
         var_f14 = 1.0f;
     } else {
         u8* src = *(u8**)(arg0 + 0x4);

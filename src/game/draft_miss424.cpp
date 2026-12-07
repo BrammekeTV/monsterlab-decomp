@@ -5,7 +5,7 @@
 #include "engine/math.h"
 
 extern "C" {
-void   fn_8010AA0C(u8* res);                                     // 0x8010AA0C
+void   Ribbon_Render(u8* res);                                     // 0x8010AA0C
 void   fn_80155724(u8* m);                                       // 0x80155724
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 u8*    Camera_GetViewMatrix(void);                                        // 0x801D5850
@@ -237,7 +237,7 @@ void fn_80009BE0(void) {
             u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
             s32 off = 0;
             for (s32 i = 0; i < (s32)*(u8*)(res + 0xA4); i++) {
-                fn_8010AA0C(*(u8**)(res + 0xA0) + off);
+                Ribbon_Render(*(u8**)(res + 0xA0) + off);
                 off += 0x4C;
             }
         }

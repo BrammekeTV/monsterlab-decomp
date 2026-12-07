@@ -78,7 +78,7 @@ void fn_80122A10(u8* p, u32 handle) {
 // 0x80124824
 // Adds a volume contribution to gDebrisVolumeUnit depending on the entry type at +0xC
 // (0, 4 or 7), then bumps the counter at lbl_805FB2D8. Always returns 1.
-s32 fn_80124824(u8* p) {
+s32 Debris_AddVolume(u8* p) {
     s32 type = *(s32*)(p + 0xC);
     if (type == 4) {
         f32 t = *(f32*)(p + 0x3C) * *(f32*)(p + 0x40);

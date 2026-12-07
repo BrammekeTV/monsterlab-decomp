@@ -959,7 +959,7 @@ u8* TrackRing_GetCurrentPiece(u8* arg0) {
 void TrackRing_AttachSorted(u8* arg0, u8* arg1, f32 dt) {
     typedef void (*VFn1)(u8*);
     typedef void (*VFn2)(u8*, s32);
-    // Slot 0x24 writes the position through r3 (DistanceTrackRing_GetPosition, fn_800C4490 are void (out, obj, t)); a
+    // Slot 0x24 writes the position through r3 (DistanceTrackRing_GetPosition, ExWorldWireTrack_GetPosition are void (out, obj, t)); a
     // by-value return type here would make the caller read the result through eax, which those leave unset.
     typedef void (*PosFn)(Vec3* out, u8*, f32);
     *(f32*)(arg1 + 0x264) = dt;

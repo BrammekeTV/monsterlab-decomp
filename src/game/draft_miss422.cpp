@@ -1,7 +1,7 @@
 #include "types.h"
 
 extern "C" {
-u32  fn_8014B1A8(f32 x, f32 s, f32 v);  // 0x8014B1A8 (hue -> packed RGBA, x = hue fraction)
+u32  HslToColor(f32 x, f32 s, f32 v);  // 0x8014B1A8 (hue -> packed RGBA, x = hue fraction)
 u8*  fn_8015ECA0(u8* a3);               // 0x8015ECA0
 extern f32 lbl_80376840[4];             // 0x80376840 (per-channel weights)
 extern u8  lbl_8040D500[];              // 0x8040D500
@@ -13,13 +13,13 @@ extern "C" {
 // Effect-slot handler: builds three colours from a hue (*p, +1/3, +2/3 offsets), weights each
 // channel by lbl_80376840, normalises by the total and stores the three RGBA vectors into the
 // table at +0x60/+0x70/+0x80.
-void fn_80168440(void* fx, u8* p) {
+void FrameFx_HueCycle_Apply(void* fx, u8* p) {
     f32 t = *(f32*)p;
     f32 h1 = 0.33333334f + t;
     f32 h2 = 0.6666667f + t;
-    u32 c0 = fn_8014B1A8(t - (f32)(s32)t, 1.0f, 0.5f);
-    u32 c1 = fn_8014B1A8(h1 - (f32)(s32)h1, 1.0f, 0.5f);
-    u32 c2 = fn_8014B1A8(h2 - (f32)(s32)h2, 1.0f, 0.5f);
+    u32 c0 = HslToColor(t - (f32)(s32)t, 1.0f, 0.5f);
+    u32 c1 = HslToColor(h1 - (f32)(s32)h1, 1.0f, 0.5f);
+    u32 c2 = HslToColor(h2 - (f32)(s32)h2, 1.0f, 0.5f);
 
     f32 a[4], b[4], c[4];
     a[0] = 0.003921569f * (f32)(s32)(c0 & 0xFF);
@@ -64,7 +64,7 @@ void fn_80168440(void* fx, u8* p) {
 // 0x80168A58
 // Effect-slot handler: when p+0x20 > 0, blends the vector p[0..3] into each of the three
 // colour vectors at +0x60/+0x70/+0x80 of the table, with weight k = p[4] * p[8].
-void fn_80168A58(void* fx, u8* p) {
+void FrameFx_ColorTint_Apply(void* fx, u8* p) {
     f32 amt = *(f32*)(p + 0x20);
     if (amt > 0.0f) {
         f32 k = *(f32*)(p + 0x10) * amt;

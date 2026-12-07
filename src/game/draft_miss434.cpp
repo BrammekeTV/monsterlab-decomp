@@ -43,7 +43,7 @@ extern "C" {
 // calls fn_80054B48 at the position (+4) at full blend; without one, casts a ray straight down
 // from the position and, when it hits within 5 units, calls fn_80054B48 with the hit and a blend
 // of (5 - distance) / 5. The asm also fills several dead stack vectors, not reproduced here.
-void fn_800558BC(u8* arg0) {
+void Entity_Character_UpdateGroundContact(u8* arg0) {
     f32 strength;
     void* obj;
     s32 handle;
@@ -129,7 +129,7 @@ void fn_800558BC(u8* arg0) {
 // to the camera and offsets the point +/- width along the normalised result. Writes two
 // 0x18-byte vertices per point (position, colour word, u, 0/1) into the temp vertex buffer and
 // submits them with fn_8014DB90. arg1 is unused.
-void fn_8010ABA8(u8* arg0, s32 arg1) {
+void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
     s32 size = ((*(s32*)(arg0 + 0x24) * 2 * 0x18) + 0x1F) & ~0x1F;
     u8* base;
     u8* out;
@@ -221,11 +221,11 @@ void fn_8010ABA8(u8* arg0, s32 arg1) {
 }
 
 // 0x8010AED8
-// Builds a vertex list from the same ribbon record as fn_8010ABA8 (no camera facing): per point
+// Builds a vertex list from the same ribbon record as Ribbon_BuildCameraFacingStrip (no camera facing): per point
 // a vertex of 0x10 bytes (colour word, position) or, when arg1 is set, 0x18 bytes (u, 0.0, colour
 // word, position), and submits it with opcode 0xB0 through fn_80151644 (arg1 != 0) or
 // fn_80152620.
-void fn_8010AED8(u8* arg0, s32 arg1) {
+void Ribbon_BuildVertexList(u8* arg0, s32 arg1) {
     u32 vsize = 0x10;
     s32 size;
     u8* base;

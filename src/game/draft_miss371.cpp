@@ -7,8 +7,8 @@ void  fn_80142EF0(u8* a3);             // 0x80142EF0 (auto_03_80142E94_text.cpp)
 void  fn_80142EF4(void);               // 0x80142EF4 (auto_03_80142E94_text.cpp)
 void* fn_801EEB20(u8* heap, u32 size); // 0x801EEB20 (heap_alloc.cpp)
 s32   HeapInit(u8* arg0, u8* arg1, u32 arg2);  // 0x801EF8DC (engine.cpp)
-void  fn_80185200(u8* obj, u8* rec, s32 pos, s32 count);  // 0x80185200
-void  fn_8018542C(u8* obj, u8* rec, s32 pos, s32 count);  // 0x8018542C
+void  SgLights_SelectPoint(u8* obj, u8* rec, s32 pos, s32 count);  // 0x80185200
+void  SgLights_SelectSpot(u8* obj, u8* rec, s32 pos, s32 count);  // 0x8018542C
 
 extern u8*  lbl_805FB5D8;   // 0x805FB5D8 (head of the pending-record list)
 extern u8   lbl_805FB7A8[]; // 0x805FB7A8 (heap selector record, +4 is the flag)
@@ -99,9 +99,9 @@ void SgDrawQueue_Free(u8* obj) {
 
 // 0x80185988
 // Walks the record list at +0x10 in chunks of at most 0x80 units up to the total at +0x68,
-// dispatching each chunk to fn_80185200 (kind 1) or fn_8018542C (kind 2). A non-null
+// dispatching each chunk to SgLights_SelectPoint (kind 1) or SgLights_SelectSpot (kind 2). A non-null
 // lbl_805FB5D8 is handled as the first record and ends the walk for that chunk.
-void fn_80185988(u8* arg0) {
+void SgLights_SelectForRecords(u8* arg0) {
     s32 pos = 0;
     while (pos < *(s32*)(arg0 + 0x68)) {
         s32 n = *(s32*)(arg0 + 0x68) - pos;
@@ -119,9 +119,9 @@ void fn_80185988(u8* arg0) {
             }
             s16 kind = *(s16*)(cur + 0x10);
             if (kind == 1) {
-                fn_80185200(arg0, cur, pos, n);
+                SgLights_SelectPoint(arg0, cur, pos, n);
             } else if (kind == 2) {
-                fn_8018542C(arg0, cur, pos, n);
+                SgLights_SelectSpot(arg0, cur, pos, n);
             }
             if (lbl_805FB5D8 != NULL) {
                 break;

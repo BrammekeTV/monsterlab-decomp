@@ -115,7 +115,7 @@ s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* o
 // 0x801B25C4
 // Sets the rumble duration (+0xC) of a channel request; if it was idle (+0x10 set, +0xC == 0) the
 // running rumble is stopped first, then restarted with the saved time (or 10.0 when it was negative).
-void fn_801B25C4(u8* req, f32 duration) {
+void RumbleChannel_SetDuration(u8* req, f32 duration) {
     s32 idle = 0;
     if (*(u8*)(req + 0x10) != 0 && *(f32*)(req + 0xC) == 0.0f) {
         idle = 1;

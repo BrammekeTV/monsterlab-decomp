@@ -8,9 +8,9 @@
 extern "C" {
 void   fn_80142ED0(u8* base, s32 size);          // 0x80142ED0 (DCFlushRange)
 void   fn_80157324(void);                        // 0x80157324
-void   fn_80157D6C(u8* dst, u8* src, s32 w, s32 h);   // 0x80157D6C
+void   Image_DrawQuad(u8* dst, u8* src, s32 w, s32 h);   // 0x80157D6C
 void   ScreenCapture_SetupGX(void);                        // 0x801588D8
-void   fn_80159258(void);                        // 0x80159258
+void   Rend_SetupFullscreenLayer(void);                        // 0x80159258
 u8*    fn_8015ECA0(u8* a3);                      // 0x8015ECA0
 void   fn_801697E0(u8* a, u8* b);                // 0x801697E0
 void   fn_801698C0(u8* a, u8* b);                // 0x801698C0
@@ -283,20 +283,20 @@ void fn_80156898(s32 x, s32 y, s32 x2, s32 y2) {
 // Builds the downsample chain (1/4, 1/8, then 0x30x0x24) when the overlay record is enabled,
 // emitting the 0x43 mode word before each pass and the 0x48/0x47 BP writes at the end.
 void fn_8015A02C(void) {
-    fn_80159258();
+    Rend_SetupFullscreenLayer();
     fn_80157324();
     if (*fn_8015ECA0(lbl_8040D500) != 0) {
         s32 w = VideoGetWidth(&gVideo);
         s32 h = VideoGetHeight(&gVideo);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
-        fn_80157D6C(lbl_8040AD70 + 0x20, lbl_8040AD70, w >> 2, h >> 2);
+        Image_DrawQuad(lbl_8040AD70 + 0x20, lbl_8040AD70, w >> 2, h >> 2);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
-        fn_80157D6C(lbl_8040AD70 + 0x40, lbl_8040AD70 + 0x20, w >> 3, h >> 3);
+        Image_DrawQuad(lbl_8040AD70 + 0x40, lbl_8040AD70 + 0x20, w >> 3, h >> 3);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
-        fn_80157D6C(lbl_8040ADD0, lbl_8040AD70 + 0x40, 0x30, 0x24);
+        Image_DrawQuad(lbl_8040ADD0, lbl_8040AD70 + 0x40, 0x30, 0x24);
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
         GXWGFifo._u8 = 0x61;

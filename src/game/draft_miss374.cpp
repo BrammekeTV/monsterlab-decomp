@@ -11,7 +11,7 @@ typedef f32 Scalar;
 extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
-void fn_80161398(u32 kind, u8* p);                              // 0x80161398 (per-kind update thunk)
+void FrameFx_ApplySlot(u32 kind, u8* p);                              // 0x80161398 (per-kind update thunk)
 void WaterFx_RaiseMesh(u8* p);                                        // 0x80161810
 void WaterFx_DrawBorder(u8* p);                                        // 0x80161BAC
 void fn_8015ECA8(u8* p);                                        // 0x8015ECA8
@@ -112,7 +112,7 @@ void fn_801620BC(u8* mgr) {
     for (s32 i = 0; i < 0x40; i++, rec += 0xD8) {
         s32 state = *(s32*)(rec + 0xD0);
         if (state != 0 && state != 4) {
-            fn_80161398(*(u32*)(rec + 0xC4), rec);
+            FrameFx_ApplySlot(*(u32*)(rec + 0xC4), rec);
         }
     }
     if (*(s32*)(mgr + 0x40BC) == 0) {

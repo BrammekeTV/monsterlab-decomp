@@ -61,7 +61,7 @@ extern "C" void fn_80151644(s32 prim, s32 count, u8* verts) {
 
 // 0x80152D84
 // Draws `indexCount` vertices picked from the array by `indices`.
-extern "C" void fn_80152D84(s32 prim, s32 indexCount, const u16* indices, s32 numVerts, u8* verts) {
+extern "C" void Rend_DrawIndexed(s32 prim, s32 indexCount, const u16* indices, s32 numVerts, u8* verts) {
     fn_80142ED0(verts, numVerts * 0x18);
     SetVertexArrays(verts, numVerts);
     if (numVerts < 0xFF) {
@@ -129,7 +129,7 @@ static inline void StateTwoStages(void) {
 // 0x80159258
 // GX state for a textured full-screen layer: orthographic projection, white material colour,
 // identity position matrix, texturing on.
-extern "C" void fn_80159258(void) {
+extern "C" void Rend_SetupFullscreenLayer(void) {
     if (DisplayList_BytesWritten(CurDL()) + 0x134B > lbl_805FB4C8) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(CurDL());

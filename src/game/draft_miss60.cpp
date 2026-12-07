@@ -446,7 +446,7 @@ void SegmentRing_AdvanceTime(u8* self, f32 dt) {
 // 0x8010C194
 // Elapsed time of the timeline: sums the durations of the ring entries from the oldest up to
 // (not including) the cursor entry, plus the time within the current entry at +0.
-f32 fn_8010C194(u8* self) {
+f32 PathRing_GetElapsed(u8* self) {
     f32 sum = 0.0f;
     u8* e = RingEntry(self, *(s32*)(self + 0xB00));
     s32 cursor = *(s32*)(self + 4);
@@ -478,7 +478,7 @@ static u8* RingNext(u8* self, u8* e) {
 // writes position + delta * (t / duration) of the segment reached to out (3 floats; segment
 // start at +0, delta at +0xC). When t runs exactly past the last segment, the last one is used
 // at ratio 1.
-void fn_8010C354(f32* out, u8* self, f32 t) {
+void PathRing_SampleAt(f32* out, u8* self, f32 t) {
     u8* e = RingEntry(self, *(s32*)(self + 0xB00));
     while (e != NULL && *(f32*)(e + 0x18) < t) {
         t -= *(f32*)(e + 0x18);

@@ -81,7 +81,7 @@ extern "C" {
 // fighter table feeds the resulting Y axis and the world's two vectors into the parts' hit
 // records (property ids 0x135-0x137 and 0x13A-0x13C) when the world flag word has both low bits.
 // Always returns 0.
-s32 fn_8003E560(s32 idx) {
+s32 Battle_DebugTweakCamera(s32 idx) {
     if (lbl_805FB044 != 0) return 0;
 
     u8** table = *(u8***)(gBattle + idx * 4 + 0xA00);

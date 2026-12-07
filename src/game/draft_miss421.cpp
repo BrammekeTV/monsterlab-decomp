@@ -22,7 +22,7 @@ extern "C" {
 // 0x80166C44
 // Effect-slot handler: when the weight (p+0x20) is positive, overwrite the whole colour
 // record with fixed parameters and the colours stored in p (arg0 unused).
-void fn_80166C44(void* fx, u8* p) {
+void FrameFx_ColorOverride_Apply(void* fx, u8* p) {
     if (*(f32*)(p + 0x20) > 0.0f) {
         static const f32 kQuarter3 = 0.75f;
         f32 c75[4] = {kQuarter3, kQuarter3, kQuarter3, kQuarter3};
@@ -57,7 +57,7 @@ void fn_80166C44(void* fx, u8* p) {
 // 0x801665E4
 // Effect-slot handler: when the weight t (p+0x20) is positive, blend each colour slot of
 // the record towards its target by t (arg0 unused).
-void fn_801665E4(void* fx, u8* p) {
+void FrameFx_ColorBlend_Apply(void* fx, u8* p) {
     f32 t = *(f32*)(p + 0x20);
     if (t > 0.0f) {
         f32 a[4], b[4], c[4], d[4], e[4];

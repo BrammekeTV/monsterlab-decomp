@@ -48,7 +48,7 @@ void fn_801F2BCC(void) {
 
 // 0x801F3388
 // Deleting destructor with an empty base: frees the object if del > 0.
-u8* fn_801F3388(u8* p, s32 del) {
+u8* NetworkDriver_Shutdown(u8* p, s32 del) {
     if (p && del > 0) operator_delete(p);
     return p;
 }

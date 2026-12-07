@@ -14,16 +14,16 @@ void     fn_8017514C(s32 a);                                                    
 void     fn_80170C28(void* a, void* b, s32 c);                                         // 0x80170C28
 void fn_80175C48(void);                                                           // 0x80175C48
 void     fn_801731C8(void* p);                                                         // 0x801731C8
-void     fn_8018A1FC(void* p);                                                         // 0x8018A1FC
+void     UI_ComputeViewport(void* p);                                                         // 0x8018A1FC
 s32      DisplayList_BytesWritten(void* p);                                                         // 0x8015BA30
 void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
 void     fn_80182A1C(void);                                                            // 0x80182A1C
 void     fn_8017A56C(void);                                                            // 0x8017A56C
 void     fn_8017A614(void);                                                            // 0x8017A614
 void     fn_80182AB8(void);                                                            // 0x80182AB8
-void     fn_80187E90(void* a, void* b, void* c, s32 idx);                              // 0x80187E90
+void     UIAtlas_DrawEntry(void* a, void* b, void* c, s32 idx);                              // 0x80187E90
 void     fn_80188768(void* a, void* b, void* c, s32 idx);                              // 0x80188768
-void     fn_80188FC0(void);                                                            // 0x80188FC0
+void     UIOverlay_EndPass(void);                                                            // 0x80188FC0
 void     fn_80189410(void);                                                            // 0x80189410
 
 extern u8        lbl_8037617C[];     // 0x8037617C (vtable of the base object)
@@ -256,7 +256,7 @@ void fn_80184490(void* arg0, void* arg1, s32 arg2) {
 
 // 0x80187DB8
 // Walks the entry table at arg0+4 (count at +0, 0xC-byte entries). Entries with a non-zero second word are
-// dispatched to fn_80187E90 (first word set) or fn_80188768; the first live entry calls fn_80188FC0 when arg2 is NULL,
+// dispatched to UIAtlas_DrawEntry (first word set) or fn_80188768; the first live entry calls UIOverlay_EndPass when arg2 is NULL,
 // and fn_80189410 runs at the end in that case.
 void fn_80187DB8(void* arg0, void* arg1, void* arg2) {
     u8* a = (u8*)arg0;
@@ -268,11 +268,11 @@ void fn_80187DB8(void* arg0, void* arg1, void* arg2) {
             if (seen == 0) {
                 seen = 1;
                 if (arg2 == NULL) {
-                    fn_80188FC0();
+                    UIOverlay_EndPass();
                 }
             }
             if (*(s32*)(*(u8**)(a + 0x4) + off) != 0) {
-                fn_80187E90(arg0, arg1, arg2, i);
+                UIAtlas_DrawEntry(arg0, arg1, arg2, i);
             } else {
                 fn_80188768(arg0, arg1, arg2, i);
             }
@@ -287,7 +287,7 @@ void fn_80187DB8(void* arg0, void* arg1, void* arg2) {
 // 0x80188C2C
 // Selects the active video mode record: mode 0 is chosen by a height check (>= 0x2D0), modes 2 and 3 always pick record 1.
 // On change it refreshes the static table at lbl_80412BC0 and the three derived globals from the record.
-void fn_80188C2C(void) {
+void VideoMode_Select(void) {
     s32 sel = *(s32*)lbl_805FB638;
     s32 want = 0;
     if (sel == 0) {
@@ -324,13 +324,13 @@ void fn_80188D24(void) {
     Image_Init4bppSwapped(lbl_80412B80 + 0x20, lbl_80377938 + 0x3B98, lbl_80377938 + 0x3B58, 0x100, 0x80, lbl_803812EC);
     *(u8**)(lbl_805FB620[1] + 0x8C) = lbl_80412B80 + 0x20;
     fn_80187B68(lbl_80412B80 + 0x40, 2, 0x2000);
-    fn_8018A1FC(lbl_80412B80 + 0x60);
+    UI_ComputeViewport(lbl_80412B80 + 0x60);
     lbl_805FB628 = 0;
     lbl_805FB62C = 0;
     lbl_805FB630 = -1;
     lbl_805FB634 = -1;
     *(s32*)lbl_805FB638 = 0;
-    fn_80188C2C();
+    VideoMode_Select();
 }
 
 // 0x8018CD34

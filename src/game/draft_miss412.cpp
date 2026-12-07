@@ -34,7 +34,7 @@ void FilmGrain_FillNoise(u8* arg0, u8* arg1) {
 
 // 0x80166114
 // Wave mesh (0x12 rows of 0x20 points) is scaled radially from the slot amplitude *slot.
-void fn_80166114(u8* mgr, u8* slot) {
+void FrameFx_RadialWave_Apply(u8* mgr, u8* slot) {
     f32* v;
     s32 i, j;
 
@@ -96,7 +96,7 @@ void fn_8016578C(u8* mgr, u8* slot) {
 // 0x8016811C
 // Splats a bilinear height impulse (slot x,y in 0..1, strength slot[8] * 1000) into the four
 // grid cells (s16 heights, 0x20 x 0x12) around the point, then ends the slot (state 4).
-void fn_8016811C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
+void FrameFx_HeightSplat_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
     f32 fx = 31.0f * *(f32*)(slot + 0x0);
     f32 fy = 17.0f * *(f32*)(slot + 0x4);
     s32 ix = (s32)fx;
@@ -141,7 +141,7 @@ void fn_8016811C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
 // Phase (slot[0x20], wraps at 2*pi) advances by dt * slot[0x10]; slot[0x1c] fades in (state 1,
 // until 1.0 then state 2), holds in state 2, and fades out in state 3 (until 0.0 then state 4).
 // A nonzero flag in states 1/2 starts the fade-out.
-void fn_80168D64(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
+void FrameFx_Vignette_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
     f32 ph = *(f32*)(slot + 0x20) + *dt * *(f32*)(slot + 0x10);
     *(f32*)(slot + 0x20) = ph;
     if (ph >= 6.2831855f) {

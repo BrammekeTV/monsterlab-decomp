@@ -86,7 +86,7 @@ void Vec4ToInts(u8* in, s32* out) {
 // 0x80162D70
 // Slot step handler: state 1 adds dt * slot[+8] into slot[+0xC] and ends at 1, state 2 holds,
 // state 3 steps slot[+0xC] back to 0 and ends in state 4. The flag (nonzero) skips to state 3.
-void fn_80162D70(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+void FrameFx_Flash_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
     switch (*state) {
     case 1:
         if (flag != 0) {
@@ -184,7 +184,7 @@ void fn_8016344C(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
 
 // 0x80166040
 // Slot step handler on the float at slot[+0], step dt * lbl_805FF494, ends at lbl_805FF494.
-void fn_80166040(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+void FrameFx_RadialWave_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
     switch (*state) {
     case 1:
         if (flag != 0) {
@@ -217,7 +217,7 @@ void fn_80166040(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
 
 // 0x80166510
 // Slot step handler on the float at slot[+0x20], same shape as 0x80166040 with lbl_805FF4D4.
-void fn_80166510(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+void FrameFx_ColorBlend_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
     switch (*state) {
     case 1:
         if (flag != 0) {
@@ -250,7 +250,7 @@ void fn_80166510(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
 
 // 0x80166BB4
 // Slot handler that sets slot[+0x20] to lbl_805FF4EC (state 1) or lbl_805FF4E8 (state 3) and ends.
-void fn_80166BB4(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+void FrameFx_ColorOverride_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
     switch (*state) {
     case 1:
         if (flag != 0) {
@@ -311,7 +311,7 @@ void fn_80166EEC(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
 
 // 0x801691E4
 // Slot step handler on slot[+0x18], dt divided by slot[+0] (up) or slot[+4] (down).
-void fn_801691E4(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+void FrameFx_Tint_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
     switch (*state) {
     case 1:
         if (flag != 0) {
@@ -345,7 +345,7 @@ void fn_801691E4(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
 // 0x8016835C
 // Wrapping accumulator on the float at slot[+0]: state 2 adds dt * lbl_805FF534 and keeps the
 // fractional part; state 3 adds the same and moves to state 4 once the value is positive.
-void fn_8016835C(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
+void FrameFx_HueCycle_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 flag) {
     f32 v;
     switch (*state) {
     case 1:

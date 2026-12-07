@@ -361,7 +361,7 @@ u8*  fn_800D4BE8(u8* p, s32 del);                                 // 0x800D4BE8
 
 void     __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
-void     fn_801268C8(u8* world, u8* data, f32 v);       // 0x801268C8
+void     World_ClearZoneSlots(u8* world, u8* data, f32 v);       // 0x801268C8
 
 u8*      fn_801292D4(u8* p, s32 del);                   // 0x801292D4 (deleting dtor)
 
@@ -2361,12 +2361,12 @@ extern "C" {
 // 0x8012F64C
 // Sets up the world's three-float block (0, 1, 0 style defaults from the constant pool), then
 // registers the world with the global-object list.
-void fn_8012F64C(void) {
+void World_StaticInit(void) {
     u8* st = lbl_803E9F98;
     *(f32*)(st + 0x0) = lbl_805FEEC8;
     *(f32*)(st + 0x4) = lbl_805FEEE0;
     *(f32*)(st + 0x8) = lbl_805FEEC8;
-    fn_801268C8(gWorldState, st, lbl_805FEEC8);
+    World_ClearZoneSlots(gWorldState, st, lbl_805FEEC8);
     __register_global_object(gWorldState, (void (*)(void*))fn_801292D4, lbl_803E6CF0);
 }
 

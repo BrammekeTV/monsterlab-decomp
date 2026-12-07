@@ -228,7 +228,7 @@ typedef void (*GlyphDrawFn)(u8* info, s32 word, f32 x0, f32 x1, f32 y0, f32 y1, 
 // scale (+8/+0xC) and origin (+0x10/+0x14). With a callback each rect is handed to it with
 // screen and texture coordinates; without one the texture state is set up and the rects are
 // batched as quads (0x18-byte vertices) into the display list.
-void fn_80187E90(void* arg0, void* arg1, void* arg2, s32 idx) {
+void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
     u8* obj = (u8*)arg0;
     u8* params = (u8*)arg1;
     GlyphDrawFn cb = (GlyphDrawFn)arg2;

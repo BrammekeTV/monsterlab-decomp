@@ -93,7 +93,7 @@ void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
 // `light` (position +0x20, coefficients +0x2C: const/linear/quadratic) at the slot position
 // and inserts it into the slot's three-best list. Flags (s16 at +0x12): bit0/bit1 mask the
 // slot kind, bit3 forces zero attenuation.
-void fn_80185200(u8* arg0, u8* light, s32 first, s32 n) {
+void SgLights_SelectPoint(u8* arg0, u8* light, s32 first, s32 n) {
     f32 cx = *(f32*)(light + 0x20);
     f32 cy = *(f32*)(light + 0x24);
     f32 cz = *(f32*)(light + 0x28);
@@ -130,11 +130,11 @@ void fn_80185200(u8* arg0, u8* light, s32 first, s32 n) {
 }
 
 // 0x8018542C
-// Spot-light selection: like fn_80185200 but with a cone test. The cone axis is the negated
+// Spot-light selection: like SgLights_SelectPoint but with a cone test. The cone axis is the negated
 // direction at +0x38, the half-angle is (pi/2 * +0x14); a slot is tested through its bounding
 // sphere (x, y, z, radius at arg0[+0x64] + 0x10 * index) against the cone, and lit slots use the
 // attenuation at the slot position.
-void fn_8018542C(u8* arg0, u8* light, s32 first, s32 n) {
+void SgLights_SelectSpot(u8* arg0, u8* light, s32 first, s32 n) {
     f32 cx = *(f32*)(light + 0x20);
     f32 cy = *(f32*)(light + 0x24);
     f32 cz = *(f32*)(light + 0x28);

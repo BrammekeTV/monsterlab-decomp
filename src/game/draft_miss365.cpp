@@ -77,7 +77,7 @@ extern "C" {
 // 0x80184604
 // Accumulates the lights of the scene list (type 3 = ambient add, 4 = ambient multiply, 0 =
 // directional) into arg0: direction record at +0x58, clamped colour at +0x48.
-void fn_80184604(u8* arg0) {
+void SgLights_Accumulate(u8* arg0) {
     f32 dirSum[3] = {0.0f, 0.0f, 0.0f};
     f32 colSum[4] = {0.0f, 0.0f, 0.0f, 0.0f};
     f32 add[4] = {0.0f, 0.0f, 0.0f, 1.0f};
@@ -150,7 +150,7 @@ void fn_80184604(u8* arg0) {
 
 // 0x80184AB0
 // Sets the light colour (RGBA from arg1, clamped to [0, 1]) and the direction record pointer.
-void fn_80184AB0(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+void SgLight_SetColor(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     *(f32*)(arg0 + 0x48) = *(f32*)(arg1 + 0x0);
     *(f32*)(arg0 + 0x4C) = *(f32*)(arg1 + 0x4);
     *(f32*)(arg0 + 0x50) = *(f32*)(arg1 + 0x8);

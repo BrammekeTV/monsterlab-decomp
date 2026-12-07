@@ -23,7 +23,7 @@ extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
 s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 void  fn_80147990(s32 a, s32 b);                                 // 0x80147990
-void  fn_80148228(void);                                         // 0x80148228
+void  PadReg_SwapTables(void);                                         // 0x80148228
 void  fn_80148314(s32 n, u8* buf);                               // 0x80148314
 void  fn_8027FF24(void);                                         // 0x8027FF24
 void  LimbRelease(u8* p);                                        // 0x8003DCE0
@@ -152,7 +152,7 @@ void PadInit(void) {
     for (i = 0; i <= 3; i++) {
         WPADSetConnectCallback(i, fn_80147990);
     }
-    FrameCallbacks_Add((u8*)(uintptr_t)&fn_80148228);
+    FrameCallbacks_Add((u8*)(uintptr_t)&PadReg_SwapTables);
     memset(lbl_80400240, 0, 0xDA0);
     lbl_805FB494 = lbl_80400240;
     lbl_805FB490 = lbl_80400240 + 0x6D0;

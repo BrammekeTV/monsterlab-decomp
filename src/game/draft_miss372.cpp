@@ -20,7 +20,7 @@ void  fn_8005C158(Vec3* out, const Vec3* v);                   // 0x8005C158
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
 void  ColorRampFade_Update(u8* p, f32 dt);                              // 0x8015F224
 void  fn_80160808(u8* p);                                      // 0x80160808
-void  fn_8016120C(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  // 0x8016120C (jump table)
+void  FrameFx_StepSlot(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  // 0x8016120C (jump table)
 void  WaterFx_StepHeightField(u8* p);                                      // 0x80161464
 void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
 void  fn_8016C28C(u8* p, s32 v);                               // 0x8016C28C (empty leaf; leaf file declares void)
@@ -129,7 +129,7 @@ void fn_80161A28(u8* arg0, f32 dt) {
         if (*(s32*)(slot + 0xD0) != 0) {
             rem = dt;
             while (*(s32*)(slot + 0xD0) != 4 && rem > zero) {
-                fn_8016120C(arg0, *(s32*)(slot + 0xC4), slot, slot + 0xD0, &rem, *(u8*)(slot + 0xD4));
+                FrameFx_StepSlot(arg0, *(s32*)(slot + 0xC4), slot, slot + 0xD0, &rem, *(u8*)(slot + 0xD4));
             }
             if (*(s32*)(slot + 0xD0) == 4) {
                 s32 gen = *(s32*)(slot + 0xC0) + 0x40;

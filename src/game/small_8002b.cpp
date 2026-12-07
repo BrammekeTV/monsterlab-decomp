@@ -159,7 +159,7 @@ void SkullPuzzle_Start(u8* p) {
 
 // 0x80027BAC
 // Calls Challenge_ResetHintTimer, then sends event 0xF15918A6 to the target at +0x94.
-void fn_80027BAC(u8* p) {
+void AncientPuzzle_ResetHintTimer(u8* p) {
     Challenge_ResetHintTimer(p);
     EventSend(gEventMgr, *(void**)(p + 0x94), NULL, 0xF15918A6, 0, 0, 1, 0);
 }

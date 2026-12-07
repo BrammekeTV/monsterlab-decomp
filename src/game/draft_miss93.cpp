@@ -117,7 +117,7 @@ void RenderObjectWorld_Teardown(u8* arg0) {
 
 // 0x8018A1FC
 // Computes the UI viewport transform (pixel rect and normalized scale/offset) from the video size.
-void fn_8018A1FC(void* arg0) {
+void UI_ComputeViewport(void* arg0) {
     u8* p = (u8*)arg0;
     f32 sp14 = -1.0f;
     f32 sp10 = 1.0f;
