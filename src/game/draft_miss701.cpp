@@ -31,9 +31,9 @@ void   SelectionCallback_SetChoice(u8* p, u8* choice);                          
 void   CharacterStorePartHealth(u8* p);                                  // draft_miss511 defines it as void
 s32    HudSelection_ReadStickDir(void);
 void   HudSelection_HandleInput(s32 flags);
-u8     CombatHud_ChoiceMade(void);                                        // 0x80046F54 (leaf, returns u8)
+u32     CombatHud_ChoiceMade(void);                                        // 0x80046F54 (leaf, returns u8)
 void   CombatHud_GetChoice(u8* out);
-u8     fn_80049364(void);                                        // 0x80049364 (leaf, returns u8)
+u32     fn_80049364(void);                                        // 0x80049364 (leaf, returns u8)
 u32    fn_8018DEE0(u8* a3);                                      // 0x8018DEE0 (leaf, returns u32)
 
 extern u8   gGame[];                                             // 0x803B53A0

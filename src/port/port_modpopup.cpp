@@ -14,7 +14,7 @@ struct StringTable;
 extern "C++" StringTable* gStringTable;                    // 0x805FB910: strings at +0, count at +0xC
 extern "C" {
 void ShowConversationPopup(u32 character, s32 textId);     // 0x80051834, script 0x73
-u8   IsConversationPopupVisible(void);                     // 0x8005191C
+u32   IsConversationPopupVisible(void);                     // 0x8005191C
 void ShowEventPopup(s32 unusedR3, u32 textId);             // 0x800517F0, script 0x65
 BOOL IsEventPopupVisible(void);                            // 0x80051924
 ScriptValue UIText_GetString(u32 element);                 // 0x80191044: 0 when the screen has no such element

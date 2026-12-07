@@ -23,7 +23,7 @@ BOOL ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
 BOOL fn_800E6BD4(void);
 void fn_800DE5B4(u8* p);                                   // 0x800DE5B4
 
-u8 Token_IsMoving(u8* a3);                                    // 0x80076B9C
+u32 Token_IsMoving(u8* a3);                                    // 0x80076B9C
 void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
 void PathCamera_BuildSegments(u8* obj, void* a1, s32 a2);               // 0x800D8D00
 void HudShowConversation(void* hud, s32 conversation);     // 0x8001B0B8

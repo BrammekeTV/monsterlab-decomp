@@ -45,7 +45,7 @@ extern "C" u32 fn_800653E8(u8* a3) {
 }
 
 // 0x80076B9C
-extern "C" u8 Token_IsMoving(u8* a3) {
+extern "C" u32 Token_IsMoving(u8* a3) {
     return *(u8*)(a3 + 0x26C);
 }
 

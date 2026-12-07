@@ -24,7 +24,7 @@ s32    fn_801ED538(u8* a3);                                          // 0x801ED5
 u8*    fn_801ED6E4(u32 a0);                                          // 0x801ED6E4
 BOOL   NetDriver_IsServerOrOffline(void);                                            // 0x801F5220
 
-u8     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
+u32     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
 
 extern u8  gGame[];                  // 0x803B53A0
 extern u8  gWorldState[];            // 0x803E6D00 (holds a pointer to the world block)

@@ -41,7 +41,7 @@ u8*   CollisionPrimitive_LineSeg_Delete(u8* p, s32 del);                        
 void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
 void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
 BOOL  fn_80056834(u8* obj);                                   // 0x80056834
-u8    Prop_IsHighlighted(u8* obj);                                   // 0x8006C65C
+u32    Prop_IsHighlighted(u8* obj);                                   // 0x8006C65C
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180

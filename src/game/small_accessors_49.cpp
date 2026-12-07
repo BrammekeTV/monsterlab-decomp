@@ -12,7 +12,7 @@ extern "C" s32 ExperimentMgr_GetDifficulty(void);
 extern "C" s32 Prop_HasAttachedProjectile(u8*);
 extern "C" s32 fn_8012636C(u32, u32);
 extern "C" s32 fn_8012670C(void);
-extern "C" u8 fn_8004936C(void);
+extern "C" u32 fn_8004936C(void);
 extern "C" void CameraSetFov(void*, f32);
 extern "C" void ChallengeLoadUI(void);
 extern "C" void ChallengePlayMusic(void);

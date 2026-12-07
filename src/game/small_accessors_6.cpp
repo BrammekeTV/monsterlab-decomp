@@ -79,7 +79,7 @@ extern "C" void fn_800B990C(u8* a3, f32 f1) {
 }
 
 // 0x800B998C
-extern "C" u8 fn_800B998C(u8* a3) {
+extern "C" u32 fn_800B998C(u8* a3) {
     return *(u8*)(a3 + 0x2A8);
 }
 
@@ -89,7 +89,7 @@ extern "C" void fn_800B9994(u8* a3, f32 f1) {
 }
 
 // 0x800B9A78
-extern "C" u8 fn_800B9A78(u8* a3) {
+extern "C" u32 fn_800B9A78(u8* a3) {
     return *(u8*)(a3 + 0x2A9);
 }
 

@@ -530,7 +530,7 @@ void PartDbGetDef(PartDef* out, GameDb* db, s32 index);   // 0x80216838
 extern "C++" void UpdateAllZoneEntities(void);   // 0x80010228
 
 extern "C" {
-u8     Prop_IsHighlighted(u8* obj);                                     // 0x8006C65C
+u32     Prop_IsHighlighted(u8* obj);                                     // 0x8006C65C
 
 s32    fn_8006C664(u8* obj);                                     // 0x8006C664
 
@@ -1388,10 +1388,10 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
 }
 
 // 0x80049364
-extern "C" u8 fn_80049364(void) { return lbl_805FB0BE; }
+extern "C" u32 fn_80049364(void) { return lbl_805FB0BE; }
 
 // 0x8004936C
-extern "C" u8 fn_8004936C(void) { return lbl_805F865D; }
+extern "C" u32 fn_8004936C(void) { return lbl_805F865D; }
 
 extern "C" void CombatOMatic_ModItemStep(u8*, s32);
 

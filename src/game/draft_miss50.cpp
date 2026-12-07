@@ -60,7 +60,7 @@ void  fn_8020B078(f32 v);                               // 0x8020B078
 void  fn_8020B160(f32 v);                               // 0x8020B160
 
 BOOL  MonsterHasPart(u8* m, const PartInstance* p);
-u8    fn_8021EE94(u8* p);                               // 0x8021EE94
+u32    fn_8021EE94(u8* p);                               // 0x8021EE94
 void  fn_800126A0(u8* a, void* world, u8* b, s32 n);    // 0x800126A0
 void  ObjDbClearNodeTexts(void* objDb);                         // 0x800D46B0
 BOOL  RegisterMovingCharacter(u8* chr);                 // 0x80012F78

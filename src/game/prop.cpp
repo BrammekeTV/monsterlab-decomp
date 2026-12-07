@@ -1003,7 +1003,7 @@ void Prop_ApplyHighlight(u8* arg0) {
 }
 
 // 0x8006C65C
-extern "C" u8 Prop_IsHighlighted(u8* a3) {
+extern "C" u32 Prop_IsHighlighted(u8* a3) {
     return *(u8*)(a3 + 0x220);
 }
 

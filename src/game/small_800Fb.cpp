@@ -21,7 +21,7 @@ extern f32  lbl_805FEB78;             // 0x805FEB78 (float constant)
 
 extern "C" {
 s32   PartGetCurrentHealth(const PartInstance* p);    // 0x8021EF68
-u8    fn_8021EE94(u8* p);                             // 0x8021EE94
+u32    fn_8021EE94(u8* p);                             // 0x8021EE94
 s32   WorldGetPhase(void* world);                     // 0x800D83A8
 void  SessionAddTime(u8* s, f32 dt);                  // 0x80012F50
 f32   SessionGetTimer(u8* s);                         // 0x80012F70
