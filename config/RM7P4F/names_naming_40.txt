@@ -1,0 +1,108 @@
+# naming_40: names from reading the code/asm (old new  # evidence)
+fn_802D7100 nw4hbm_Pane_Delete  # RTTI nw4hbm::lyt::Pane slot 0x8: frees children, material and animation links; the four derived destructors chain to it
+fn_802D7524 nw4hbm_Pane_CalculateMtx  # slot 0x10: builds the pane matrix (PSMTXScale/Concat/TransApply) and recurses into the children
+fn_802D7824 nw4hbm_Pane_Draw  # slot 0x14: when visible (bit 0 of +0xCF) calls DrawSelf (slot 0x18) then Draw on each child
+fn_802D78A8 nw4hbm_Pane_DrawSelf  # slot 0x18 of the base pane: LoadMtx and an outline draw when the draw-info flag is set
+fn_802D7924 nw4hbm_Pane_Animate  # slot 0x1C: calls AnimateSelf (slot 0x20) then Animate on each child
+fn_802D79B0 nw4hbm_Pane_AnimateSelf  # slot 0x20: runs every enabled animation link at +0x1C on the pane and its material
+fn_802D7354 nw4hbm_Pane_GetVtxColor  # slot 0x24 of the base pane: returns white (-1)
+fn_802D7364 nw4hbm_Pane_GetColorElement  # slot 0x2C: element 0x10 is the alpha byte at +0xCD, others go to GetVtxColorElement
+fn_802D738C nw4hbm_Pane_SetColorElement  # slot 0x30: element 0x10 stores the alpha byte at +0xCD, others go to SetVtxColorElement
+fn_802D73B4 nw4hbm_Pane_GetVtxColorElement  # slot 0x34 of the base pane: returns 0xFF
+fn_802D73C0 nw4hbm_Pane_FindPaneByName  # slot 0x3C: 16-char name compare at +0xB4, then the same slot on each child
+fn_802D746C nw4hbm_Pane_FindMaterialByName  # slot 0x40: 20-char name compare on the material (+0x28), then each child
+fn_802D7A64 nw4hbm_Pane_BindAnimation  # slot 0x44: calls the transform's Bind(pane, recursive) (its slot 0x10)
+fn_802D7A80 nw4hbm_Pane_UnbindAnimation  # slot 0x48: UnbindAnimationSelf (slot 0x50), then each child when recursive
+fn_802D7B10 nw4hbm_Pane_UnbindAllAnimation  # slot 0x4C: slot 0x48 with a NULL transform
+fn_802D7B28 nw4hbm_Pane_UnbindAnimationSelf  # slot 0x50: unbinds on the material, then removes matching links from the list at +0x1C
+fn_802D7BFC nw4hbm_Pane_FindAnimationLink  # slot 0x54: searches the link list at +0x1C, then the material
+fn_802D7C74 nw4hbm_Pane_SetAnimationEnable  # slot 0x58: finds the link and sets its enable flag, on the material and children too
+fn_802D7D2C nw4hbm_Pane_LoadMtx  # slot 0x60: concatenates with the view matrix and calls GXLoadPosMtxImm / GXSetCurrentMtx
+fn_802D7BC8 nw4hbm_Pane_AddAnimationLink  # inserts a link at the end of the list at +0x1C; caller is the transform's Bind(pane)
+fn_802D7234 nw4hbm_Pane_AppendChild  # inserts a pane at the end of the child list at +0x10; caller Layout Build
+fn_802D17D8 nw4hbm_FindAnimationLink  # walks a link list for the given transform; used by the pane and material FindAnimationLink / SetAnimationEnable
+fn_802D1CFC nw4hbm_EqualsPaneName  # 16-byte name compare; used by FindPaneByName and the group lookup
+fn_802D1D28 nw4hbm_EqualsMaterialName  # 20-byte name compare; used by FindMaterialByName
+fn_802D1B98 nw4hbm_Bounding_Construct  # Pane constructor then the Bounding vtable (lbl_803AA2C8)
+fn_802D1BD4 nw4hbm_Bounding_Delete  # RTTI nw4hbm::lyt::Bounding slot 0x8
+fn_802D1C2C nw4hbm_Bounding_DrawSelf  # slot 0x18: LoadMtx (slot 0x60) and an outline draw when the draw-info flag is set
+fn_802D1CDC nw4hbm_Bounding_GetRuntimeTypeInfo  # slot 0xC: returns the class type-info object lbl_805C5358
+fn_802D8074 nw4hbm_Picture_Delete  # RTTI nw4hbm::lyt::Picture slot 0x8
+fn_802D8464 nw4hbm_Picture_GetRuntimeTypeInfo  # slot 0xC: returns lbl_805C5398
+fn_802D8388 nw4hbm_Picture_DrawSelf  # slot 0x18: LoadMtx, material setup, then the quad with the four vertex colours
+fn_802D8300 nw4hbm_Picture_GetVtxColor  # slot 0x24: the 4-byte colour idx at +0xD4
+fn_802D832C nw4hbm_Picture_SetVtxColor  # slot 0x28: stores the 4-byte colour idx at +0xD4
+fn_802D8358 nw4hbm_Picture_GetVtxColorElement  # slot 0x34: one byte of the colours at +0xD4
+fn_802D8370 nw4hbm_Picture_SetVtxColorElement  # slot 0x38: stores one byte of the colours at +0xD4
+fn_802D8144 nw4hbm_Picture_Append  # slot 0x64: builds a GXTexObj from the image and calls slot 0x68
+fn_802D8190 nw4hbm_Picture_AppendTexObj  # slot 0x68: adds the texture to the material and a texture-coordinate set
+fn_802D8844 nw4hbm_TextBox_Delete  # RTTI nw4hbm::lyt::TextBox slot 0x8
+fn_802D9B50 nw4hbm_TextBox_GetRuntimeTypeInfo  # slot 0xC: returns lbl_805C53A0
+fn_802D8AAC nw4hbm_TextBox_DrawSelf  # slot 0x18: text writer setup and print of the string buffer at +0xD4
+fn_802D89D4 nw4hbm_TextBox_GetVtxColor  # slot 0x24: top/bottom text colour (idx / 2) at +0xD8
+fn_802D8A08 nw4hbm_TextBox_SetVtxColor  # slot 0x28: stores the top/bottom text colour (idx / 2)
+fn_802D8A50 nw4hbm_TextBox_SetTextColor  # stores one of the two 4-byte text colours at +0xD8; called by SetVtxColor
+fn_802D8A7C nw4hbm_TextBox_GetVtxColorElement  # slot 0x34: one byte of the text colours at +0xD8
+fn_802D8A94 nw4hbm_TextBox_SetVtxColorElement  # slot 0x38: stores one byte of the text colours at +0xD8
+fn_802D9478 nw4hbm_TextBox_AllocStringBuffer  # slot 0x64: allocates (len + 1) wide chars from the layout allocator into +0xD4
+fn_802D94F4 nw4hbm_TextBox_FreeStringBuffer  # slot 0x68: frees the buffer at +0xD4
+fn_802D9540 nw4hbm_TextBox_SetString  # slot 0x6C: wcslen, then slot 0x70
+fn_802D95A8 nw4hbm_TextBox_SetStringLen  # slot 0x70: memcpy of the given length into the buffer, clamped to its size
+fn_802D9D80 nw4hbm_Window_Delete  # RTTI nw4hbm::lyt::Window slot 0x8
+fn_802DC000 nw4hbm_Window_GetRuntimeTypeInfo  # slot 0xC: returns lbl_805C53A8
+fn_802DA180 nw4hbm_Window_DrawSelf  # slot 0x18: LoadMtx, then content and frame draws by frame count (+0x100)
+fn_802DA2C0 nw4hbm_Window_AnimateSelf  # slot 0x20: Pane AnimateSelf, then animates the frame materials when visible
+fn_802DA0F8 nw4hbm_Window_GetVtxColor  # slot 0x24: the 4-byte content colour idx at +0xE4
+fn_802DA124 nw4hbm_Window_SetVtxColor  # slot 0x28: stores the content colour idx at +0xE4
+fn_802DA150 nw4hbm_Window_GetVtxColorElement  # slot 0x34: one byte of the colours at +0xE4
+fn_802DA168 nw4hbm_Window_SetVtxColorElement  # slot 0x38: stores one byte of the colours at +0xE4
+fn_802D9EC4 nw4hbm_Window_FindMaterialByName  # slot 0x40: content material, then the frame materials, then the children
+fn_802DA350 nw4hbm_Window_UnbindAnimationSelf  # slot 0x50: unbinds on the frame materials, then Pane UnbindAnimationSelf
+fn_802D9FC0 nw4hbm_Window_FindAnimationLink  # slot 0x54: Pane FindAnimationLink, then the frame materials
+fn_802DA064 nw4hbm_Window_SetAnimationEnable  # slot 0x58: frame materials, then Pane SetAnimationEnable
+fn_802DBFF0 nw4hbm_Window_GetContentMaterial  # slot 0x64: tail call to GetMaterial (slot 0x5C)
+fn_802DBFC8 nw4hbm_Window_GetFrameMaterial  # slot 0x68: frame material idx when idx < frame count (+0x100)
+fn_802DA3E0 nw4hbm_Window_DrawContent  # slot 0x6C: material setup and the content quad with the colours at +0xE4
+fn_802DA4F4 nw4hbm_Window_DrawFrame  # slot 0x70: frame draw with material setup and quads; follows DrawContent in the vtable
+fn_802D3098 nw4hbm_Layout_Construct  # writes the Layout vtable (lbl_803AA408) and clears the lists
+fn_802D30E0 nw4hbm_Layout_Delete  # RTTI nw4hbm::lyt::Layout slot 0x8: frees the group container, root pane and animation transforms
+fn_802D3208 nw4hbm_Layout_Build  # slot 0xC: parses an 'RLYT' file into panes, materials and groups
+fn_802D350C nw4hbm_Layout_CreateAnimTransform  # slot 0x10: finds the animation block, allocates an AnimTransformBasic and adds it to the list
+fn_802D3694 nw4hbm_Layout_BindAnimation  # slot 0x14: root pane BindAnimation (slot 0x44), recursive
+fn_802D36B8 nw4hbm_Layout_UnbindAnimation  # slot 0x18: root pane UnbindAnimation (slot 0x48), recursive
+fn_802D36DC nw4hbm_Layout_UnbindAllAnimation  # slot 0x1C: own slot 0x18 with a NULL transform
+fn_802D36F0 nw4hbm_Layout_SetAnimationEnable  # slot 0x20: root pane SetAnimationEnable (slot 0x58), recursive
+fn_802D3714 nw4hbm_Layout_CalculateMtx  # slot 0x24: root pane CalculateMtx (slot 0x10)
+fn_802D3734 nw4hbm_Layout_Draw  # slot 0x28: root pane Draw (slot 0x14)
+fn_802D3754 nw4hbm_Layout_Animate  # slot 0x2C: root pane Animate (slot 0x1C)
+fn_802D37E0 nw4hbm_Layout_SetTagProcessor  # slot 0x30: stores the tag processor in every TextBox under the root (type-info test against lbl_805C53A0)
+fn_802D2EF8 nw4hbm_Layout_SetTagProcessorImpl  # recursive helper of SetTagProcessor over a pane's children
+fn_802D2BCC nw4hbm_Group_Construct  # writes the Group vtable (lbl_803AA3E0), copies the name and allocates the pane links
+fn_802D2CD8 nw4hbm_Group_Delete  # RTTI nw4hbm::lyt::Group slot 0x8: frees the pane link list
+fn_802D2D80 nw4hbm_GroupContainer_Delete  # frees every group in the list at +0x4; caller Layout destructor
+fn_802D2E48 nw4hbm_GroupContainer_AppendGroup  # inserts a group at the end of the list; caller Layout Build
+fn_802D2E7C nw4hbm_GroupContainer_FindGroupByName  # walks the group list comparing the 16-char name
+fn_802D2B8C nw4hbm_DrawInfo_Delete  # RTTI nw4hbm::lyt::DrawInfo slot 0x8
+fn_802D0F68 nw4hbm_AnimTransformBasic_Delete  # RTTI nw4hbm::lyt::AnimTransformBasic slot 0x8: frees the link array
+fn_802D0FF4 nw4hbm_AnimTransformBasic_SetResource  # slot 0xC: stores the animation block and allocates one link per animated target
+fn_802D113C nw4hbm_AnimTransformBasic_BindPane  # slot 0x10: finds each animated pane/material by name under the pane and adds a link
+fn_802D123C nw4hbm_AnimTransformBasic_BindMaterial  # slot 0x14: adds a link for the material when its name matches a target
+fn_802D12F8 nw4hbm_AnimTransformBasic_AnimatePane  # slot 0x18: applies the 'RL..'-tagged tracks of target idx to a pane
+fn_802D14E8 nw4hbm_AnimTransformBasic_AnimateMaterial  # slot 0x1C: applies the 'RL..'-tagged tracks of target idx to a material (colour and texture setters)
+fn_802D6E40 nw4hbm_Material_AddAnimationLink  # inserts a link at the end of the material's list at +0x18; called by both Bind methods
+fn_802D5118 nw4hbm_Material_Delete  # RTTI nw4hbm::lyt::Material slot 0x8
+fn_802D5E64 nw4hbm_Material_SetupGX  # slot 0xC: programs channels, tex gens, TEV stages and blend from the material
+fn_802D6D18 nw4hbm_Material_BindAnimation  # slot 0x10: calls the transform's Bind(material) (its slot 0x14)
+fn_802D6D34 nw4hbm_Material_UnbindAnimation  # slot 0x14: removes matching links from the list at +0x18
+fn_802D6DB4 nw4hbm_Material_UnbindAllAnimation  # slot 0x18: own slot 0x14 with a NULL transform
+fn_802D6DC8 nw4hbm_Material_Animate  # slot 0x1C: runs every enabled link on the material
+fn_802D6E74 nw4hbm_Material_FindAnimationLink  # slot 0x20: link list search at +0x18
+fn_802D6E7C nw4hbm_Material_SetAnimationEnable  # slot 0x24: finds the link (slot 0x20) and sets its enable flag
+fn_802D1A30 nw4hbm_ArcResourceAccessor_Construct  # base constructor then the ArcResourceAccessor vtable (lbl_803AA250)
+fn_802D1A8C nw4hbm_ArcResourceAccessor_Attach  # ARCInitHandle on the archive and strncpy of the root directory name
+fn_802C8F5C nw4hbm_ArcResourceAccessor_Delete  # RTTI nw4hbm::lyt::ArcResourceAccessor slot 0x8
+fn_802D1B08 nw4hbm_ArcResourceAccessor_GetResource  # slot 0xC: archive lookup of (type, name) under the root directory
+fn_802D1B28 nw4hbm_ArcResourceAccessor_GetFont  # slot 0x10: strcmp search of the registered font list at +0x28
+fn_802D18E8 nw4hbm_ArcFindResource  # ARCConvertPathToEntrynum / ARCChangeDir / ARCFastOpen lookup behind GetResource
+fn_802D180C nw4hbm_ArcFindNameResource  # recursive ARCOpenDir / ARCReadDir search for a file name
+fn_802D8484 nw4hbm_ResourceAccessor_Delete  # RTTI nw4hbm::lyt::ResourceAccessor slot 0x8
