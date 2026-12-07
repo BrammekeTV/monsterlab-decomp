@@ -39,7 +39,7 @@ extern "C" s32 SaveInitMerchantIngredients(u8*, s32);
 extern "C" void SaveDoMerchantTrade(u8*);
 extern "C" void SaveDebugSetRank(u8*, s32);
 extern "C" s32 LoadingScreenTick(int, f32);
-extern "C" void fn_801FC1E4(s32);
+extern "C" void HomeButtonIcon_SetEnabled(s32);
 extern "C" void fn_800E69EC(s32);
 extern "C" void fn_801DFEA8(u8*, s32, s32);
 extern "C" s32 fn_801DFF00(u8*, u32);
@@ -328,7 +328,7 @@ void UpdateSplashScreen(void) {  // lint:ok callers ignore the result of Loading
 
 // 0x800FA9E4
 void SetEnableHomeButtonDisableIcon(u32 a3) {
-    fn_801FC1E4(a3 != 0);
+    HomeButtonIcon_SetEnabled(a3 != 0);
 }
 
 // 0x800FA9FC

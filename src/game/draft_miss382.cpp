@@ -15,18 +15,18 @@ u32* fn_80156F70(s32 table, s32 enable);                 // 0x80156F70 (returns 
 void fn_80157320(void);                                  // 0x80157320 (empty)
 void  fn_8015EC78(u8* out, u8* in);                       // 0x8015EC78 (copy vec4)
 void fn_8015EF64(u8* p);                                 // 0x8015EF64
-void  fn_8015FD0C(u8* out, u8* in);                       // 0x8015FD0C (copy vec4)
-void fn_8015FD30(u8* out, u8* in);                       // 0x8015FD30 (splat float)
+void  Vec4Copy(u8* out, u8* in);                       // 0x8015FD0C (copy vec4)
+void Vec4SetAll(u8* out, u8* in);                       // 0x8015FD30 (splat float)
 void fn_8015FD48(f32* out, s32 v);                       // 0x8015FD48 (int to float)
 f32  fn_8015FD74(u8* out, u8* in);                       // 0x8015FD74 (clamp to 0..1)
-void fn_8015FDA4(u8* out, u8* a, u8* b);                 // 0x8015FDA4 (vec4 add)
-void fn_8015FDE8(u8* out, u8* v, f32* s);                // 0x8015FDE8 (vec4 * scalar)
-void fn_8015FE20(u8* out, u8* a, u8* b);                 // 0x8015FE20 (vec4 multiply)
-void fn_8015FE64(u8* out, u8* a, u8* b);                 // 0x8015FE64 (vec4 min)
-void fn_8015FED8(u8* out, u8* a, u8* b);                 // 0x8015FED8 (vec4 sub)
-void fn_8015FF1C(u8* out, u8* a, u8* b);                 // 0x8015FF1C (vec4 max)
-void fn_8015FF90(u8* in, s32* out);                      // 0x8015FF90 (vec4 to 4 ints, truncating)
-void fn_8015FFEC(u8* a, u8* b);                          // 0x8015FFEC (a += b, vec4)
+void Vec4Sum(u8* out, u8* a, u8* b);                 // 0x8015FDA4 (vec4 add)
+void Vec4MulScalar(u8* out, u8* v, f32* s);                // 0x8015FDE8 (vec4 * scalar)
+void Vec4Mul(u8* out, u8* a, u8* b);                 // 0x8015FE20 (vec4 multiply)
+void Vec4Min(u8* out, u8* a, u8* b);                 // 0x8015FE64 (vec4 min)
+void Vec4Sub(u8* out, u8* a, u8* b);                 // 0x8015FED8 (vec4 sub)
+void Vec4Max(u8* out, u8* a, u8* b);                 // 0x8015FF1C (vec4 max)
+void Vec4ToInts(u8* in, s32* out);                      // 0x8015FF90 (vec4 to 4 ints, truncating)
+void Vec4AddTo(u8* a, u8* b);                          // 0x8015FFEC (a += b, vec4)
 void  fn_80160030(u8* out, u8* in);                       // 0x80160030 (out = sum of the 4 lanes)
 void fn_80160054(u8* p);                                 // 0x80160054
 f64  fn_8033F20C(f64 x, f64 y);                          // 0x8033F20C (pow)
@@ -106,7 +106,7 @@ void fn_8015ECA8(u8* p) {
 // Per-frame update of the colour-ramp fade: clamps its parameters, derives the target level
 // (+0x150) from the ramp state and moves the current level (+0x14C) towards it by at most
 // dt * rate per call.
-void fn_8015F224(u8* p, f32 dt) {
+void ColorRampFade_Update(u8* p, f32 dt) {
     f32 v;
 
     v = *(f32*)(p + 0xA4);
@@ -194,7 +194,7 @@ static inline u32 PackRamp(u8* p, const s32* idx) {
 // Builds the three 256-entry colour tables of the fade: for each of the 256 steps the colour is
 // ramped from the current colour towards the target and quantised through the object's lookup
 // tables. When the object is disabled the tables are reset to their plain ramps instead.
-void fn_8015F4CC(u8* p) {
+void ColorRampFade_BuildTables(u8* p) {
     f32 v3F0[4], v3E0[4], v3D0[4], v3C0[4], v3B0[4], v3A0[4];
     f32 v390[4], v380[4], v370[4], v360[4], v350[4], v340[4];
     f32 v330[4], v320[4], v310[4], v300[4], v2F0[4], v2E0[4];
@@ -212,9 +212,9 @@ void fn_8015F4CC(u8* p) {
         return;
     }
     fn_80160054(p);
-    fn_8015FD0C((u8*)v3F0, lbl_80376700);
+    Vec4Copy((u8*)v3F0, lbl_80376700);
     fn_8015FD48(&s1C, 0x3FF);
-    fn_8015FD30((u8*)v3E0, (u8*)&s1C);
+    Vec4SetAll((u8*)v3E0, (u8*)&s1C);
     fn_801467D4();
 
     f32 lo = *(f32*)(p + 0xBC);
@@ -223,11 +223,11 @@ void fn_8015F4CC(u8* p) {
         ScalarSet(&s38, (*(f32*)(p + 0x14C) - lo) / range);
         fn_8015FD74((u8*)&s1C, (u8*)&s38);
         ScalarCopy((u8*)&s38, (u8*)&s1C);
-        fn_8015FDE8((u8*)tmp, p + 0xF0, &s38);
+        Vec4MulScalar((u8*)tmp, p + 0xF0, &s38);
         fn_800544CC((u8*)&s14);
         fn_800544B8(&s18, &s14, &s38);
-        fn_8015FDE8((u8*)tmp2, p + 0xE0, &s18);
-        fn_8015FDA4((u8*)tmp3, (u8*)tmp2, (u8*)tmp);
+        Vec4MulScalar((u8*)tmp2, p + 0xE0, &s18);
+        Vec4Sum((u8*)tmp3, (u8*)tmp2, (u8*)tmp);
         fn_8015EC78((u8*)v3D0, (u8*)tmp3);
     } else {
         fn_8015EC78((u8*)v3D0, p + 0xF0);
@@ -236,12 +236,12 @@ void fn_8015F4CC(u8* p) {
     u32* t1 = fn_80156F70(1, 0);
     u32* t2 = fn_80156F70(2, 0);
 
-    fn_8015FE20((u8*)tmp, p + 0x100, (u8*)v3D0);
-    fn_8015FE20((u8*)v3C0, (u8*)tmp, (u8*)v3E0);
-    fn_8015FE20((u8*)tmp, p + 0x110, (u8*)v3D0);
-    fn_8015FE20((u8*)v3B0, (u8*)tmp, (u8*)v3E0);
-    fn_8015FE20((u8*)tmp, p + 0x120, (u8*)v3D0);
-    fn_8015FE20((u8*)v3A0, (u8*)tmp, (u8*)v3E0);
+    Vec4Mul((u8*)tmp, p + 0x100, (u8*)v3D0);
+    Vec4Mul((u8*)v3C0, (u8*)tmp, (u8*)v3E0);
+    Vec4Mul((u8*)tmp, p + 0x110, (u8*)v3D0);
+    Vec4Mul((u8*)v3B0, (u8*)tmp, (u8*)v3E0);
+    Vec4Mul((u8*)tmp, p + 0x120, (u8*)v3D0);
+    Vec4Mul((u8*)v3A0, (u8*)tmp, (u8*)v3E0);
     fn_801467D4();
     fn_801467D4();
     fn_801467D4();
@@ -249,14 +249,14 @@ void fn_8015F4CC(u8* p) {
     fn_801467D4();
     fn_801467D4();
 
-    fn_8015FE20((u8*)v330, (u8*)v3C0, p + 0x130);
-    fn_8015FE64((u8*)tmp, (u8*)v330, (u8*)v3E0);
+    Vec4Mul((u8*)v330, (u8*)v3C0, p + 0x130);
+    Vec4Min((u8*)tmp, (u8*)v330, (u8*)v3E0);
     fn_8015EC78((u8*)v330, (u8*)tmp);
-    fn_8015FE20((u8*)v320, (u8*)v3B0, p + 0x130);
-    fn_8015FE64((u8*)tmp, (u8*)v320, (u8*)v3E0);
+    Vec4Mul((u8*)v320, (u8*)v3B0, p + 0x130);
+    Vec4Min((u8*)tmp, (u8*)v320, (u8*)v3E0);
     fn_8015EC78((u8*)v320, (u8*)tmp);
-    fn_8015FE20((u8*)v310, (u8*)v3A0, p + 0x130);
-    fn_8015FE64((u8*)tmp, (u8*)v310, (u8*)v3E0);
+    Vec4Mul((u8*)v310, (u8*)v3A0, p + 0x130);
+    Vec4Min((u8*)tmp, (u8*)v310, (u8*)v3E0);
     fn_8015EC78((u8*)v310, (u8*)tmp);
     fn_800636A0();
 
@@ -266,43 +266,43 @@ void fn_8015F4CC(u8* p) {
     if (n > 0) {
         ScalarSet(&s10, 1.0f / scaled);
         ScalarCopy((u8*)&s34, (u8*)&s10);
-        fn_8015FE20((u8*)tmp, p + 0xD0, (u8*)v3E0);
+        Vec4Mul((u8*)tmp, p + 0xD0, (u8*)v3E0);
         fn_8015EC78((u8*)v390, (u8*)tmp);
-        fn_8015FE20((u8*)tmp, p + 0xD0, (u8*)v3E0);
+        Vec4Mul((u8*)tmp, p + 0xD0, (u8*)v3E0);
         fn_8015EC78((u8*)v380, (u8*)tmp);
-        fn_8015FE20((u8*)tmp, p + 0xD0, (u8*)v3E0);
+        Vec4Mul((u8*)tmp, p + 0xD0, (u8*)v3E0);
         fn_8015EC78((u8*)v370, (u8*)tmp);
-        fn_8015FED8((u8*)tmp, (u8*)v3C0, (u8*)v390);
-        fn_8015FDE8((u8*)tmp2, (u8*)tmp, &s34);
+        Vec4Sub((u8*)tmp, (u8*)v3C0, (u8*)v390);
+        Vec4MulScalar((u8*)tmp2, (u8*)tmp, &s34);
         fn_8015EC78((u8*)v360, (u8*)tmp2);
-        fn_8015FED8((u8*)tmp, (u8*)v3B0, (u8*)v380);
-        fn_8015FDE8((u8*)tmp2, (u8*)tmp, &s34);
+        Vec4Sub((u8*)tmp, (u8*)v3B0, (u8*)v380);
+        Vec4MulScalar((u8*)tmp2, (u8*)tmp, &s34);
         fn_8015EC78((u8*)v350, (u8*)tmp2);
-        fn_8015FED8((u8*)tmp, (u8*)v3A0, (u8*)v370);
-        fn_8015FDE8((u8*)tmp2, (u8*)tmp, &s34);
+        Vec4Sub((u8*)tmp, (u8*)v3A0, (u8*)v370);
+        Vec4MulScalar((u8*)tmp2, (u8*)tmp, &s34);
         fn_8015EC78((u8*)v340, (u8*)tmp2);
         u32* d0 = t0;
         u32* d1 = t1;
         u32* d2 = t2;
         while (i < n) {
-            fn_8015FE64((u8*)v300, (u8*)v390, (u8*)v3E0);
-            fn_8015FE64((u8*)v2F0, (u8*)v380, (u8*)v3E0);
-            fn_8015FE64((u8*)v2E0, (u8*)v370, (u8*)v3E0);
-            fn_8015FF1C((u8*)tmp, (u8*)v300, (u8*)v330);
+            Vec4Min((u8*)v300, (u8*)v390, (u8*)v3E0);
+            Vec4Min((u8*)v2F0, (u8*)v380, (u8*)v3E0);
+            Vec4Min((u8*)v2E0, (u8*)v370, (u8*)v3E0);
+            Vec4Max((u8*)tmp, (u8*)v300, (u8*)v330);
             fn_8015EC78((u8*)v300, (u8*)tmp);
-            fn_8015FF1C((u8*)tmp, (u8*)v2F0, (u8*)v320);
+            Vec4Max((u8*)tmp, (u8*)v2F0, (u8*)v320);
             fn_8015EC78((u8*)v2F0, (u8*)tmp);
-            fn_8015FF1C((u8*)tmp, (u8*)v2E0, (u8*)v310);
+            Vec4Max((u8*)tmp, (u8*)v2E0, (u8*)v310);
             fn_8015EC78((u8*)v2E0, (u8*)tmp);
-            fn_8015FF90((u8*)v300, i2D0);
-            fn_8015FF90((u8*)v2F0, i2C0);
-            fn_8015FF90((u8*)v2E0, i2B0);
+            Vec4ToInts((u8*)v300, i2D0);
+            Vec4ToInts((u8*)v2F0, i2C0);
+            Vec4ToInts((u8*)v2E0, i2B0);
             *d0 = PackRamp(p, i2D0);
             *d1 = PackRamp(p, i2C0);
             *d2 = PackRamp(p, i2B0);
-            fn_8015FFEC((u8*)v390, (u8*)v360);
-            fn_8015FFEC((u8*)v380, (u8*)v350);
-            fn_8015FFEC((u8*)v370, (u8*)v340);
+            Vec4AddTo((u8*)v390, (u8*)v360);
+            Vec4AddTo((u8*)v380, (u8*)v350);
+            Vec4AddTo((u8*)v370, (u8*)v340);
             d0++;
             d1++;
             d2++;
@@ -316,46 +316,46 @@ void fn_8015F4CC(u8* p) {
     fn_8015EC78((u8*)v390, (u8*)v3C0);
     fn_8015EC78((u8*)v380, (u8*)v3B0);
     fn_8015EC78((u8*)v370, (u8*)v3A0);
-    fn_8015FE20((u8*)tmp, (u8*)v3C0, (u8*)v3F0);
+    Vec4Mul((u8*)tmp, (u8*)v3C0, (u8*)v3F0);
     fn_80160030((u8*)&s30, (u8*)tmp);
-    fn_8015FE20((u8*)tmp, (u8*)v3B0, (u8*)v3F0);
+    Vec4Mul((u8*)tmp, (u8*)v3B0, (u8*)v3F0);
     fn_80160030((u8*)&s2C, (u8*)tmp);
-    fn_8015FE20((u8*)tmp, (u8*)v3A0, (u8*)v3F0);
+    Vec4Mul((u8*)tmp, (u8*)v3A0, (u8*)v3F0);
     fn_80160030((u8*)&s28, (u8*)tmp);
     ScalarSet(&s8, *(f32*)(p + 0xCC));
     ScalarMul(&s24, &s34, &s8);
-    fn_8015FDE8((u8*)tmp, (u8*)v3D0, &s30);
-    fn_8015FDE8((u8*)tmp2, (u8*)tmp, &s24);
+    Vec4MulScalar((u8*)tmp, (u8*)v3D0, &s30);
+    Vec4MulScalar((u8*)tmp2, (u8*)tmp, &s24);
     fn_8015EC78((u8*)v360, (u8*)tmp2);
-    fn_8015FDE8((u8*)tmp, (u8*)v3D0, &s2C);
-    fn_8015FDE8((u8*)tmp2, (u8*)tmp, &s24);
+    Vec4MulScalar((u8*)tmp, (u8*)v3D0, &s2C);
+    Vec4MulScalar((u8*)tmp2, (u8*)tmp, &s24);
     fn_8015EC78((u8*)v350, (u8*)tmp2);
-    fn_8015FDE8((u8*)tmp, (u8*)v3D0, &s28);
-    fn_8015FDE8((u8*)tmp2, (u8*)tmp, &s24);
+    Vec4MulScalar((u8*)tmp, (u8*)v3D0, &s28);
+    Vec4MulScalar((u8*)tmp2, (u8*)tmp, &s24);
     fn_8015EC78((u8*)v340, (u8*)tmp2);
 
     u32* e0 = t0 + i;
     u32* e1 = t1 + i;
     u32* e2 = t2 + i;
     while (i < 0x100) {
-        fn_8015FE64((u8*)v300, (u8*)v390, (u8*)v3E0);
-        fn_8015FE64((u8*)v2F0, (u8*)v380, (u8*)v3E0);
-        fn_8015FE64((u8*)v2E0, (u8*)v370, (u8*)v3E0);
-        fn_8015FF1C((u8*)tmp, (u8*)v300, (u8*)v330);
+        Vec4Min((u8*)v300, (u8*)v390, (u8*)v3E0);
+        Vec4Min((u8*)v2F0, (u8*)v380, (u8*)v3E0);
+        Vec4Min((u8*)v2E0, (u8*)v370, (u8*)v3E0);
+        Vec4Max((u8*)tmp, (u8*)v300, (u8*)v330);
         fn_8015EC78((u8*)v300, (u8*)tmp);
-        fn_8015FF1C((u8*)tmp, (u8*)v2F0, (u8*)v320);
+        Vec4Max((u8*)tmp, (u8*)v2F0, (u8*)v320);
         fn_8015EC78((u8*)v2F0, (u8*)tmp);
-        fn_8015FF1C((u8*)tmp, (u8*)v2E0, (u8*)v310);
+        Vec4Max((u8*)tmp, (u8*)v2E0, (u8*)v310);
         fn_8015EC78((u8*)v2E0, (u8*)tmp);
-        fn_8015FF90((u8*)v300, i2D0);
-        fn_8015FF90((u8*)v2F0, i2C0);
-        fn_8015FF90((u8*)v2E0, i2B0);
+        Vec4ToInts((u8*)v300, i2D0);
+        Vec4ToInts((u8*)v2F0, i2C0);
+        Vec4ToInts((u8*)v2E0, i2B0);
         *e0 = PackRamp(p, i2D0);
         *e1 = PackRamp(p, i2C0);
         *e2 = PackRamp(p, i2B0);
-        fn_8015FFEC((u8*)v390, (u8*)v360);
-        fn_8015FFEC((u8*)v380, (u8*)v350);
-        fn_8015FFEC((u8*)v370, (u8*)v340);
+        Vec4AddTo((u8*)v390, (u8*)v360);
+        Vec4AddTo((u8*)v380, (u8*)v350);
+        Vec4AddTo((u8*)v370, (u8*)v340);
         e0++;
         e1++;
         e2++;

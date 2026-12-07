@@ -38,7 +38,7 @@ u32 fn_800544D8(u8* arg0, s32 arg1) {
 // 0x800BF878
 // Sets the value at +0x264, clamped to 0..100; sends the low-value event when it drops below
 // zero and the high-value event when it rises above the stored maximum at +0x268.
-void fn_800BF878(u8* arg0, f32 farg0) {
+void MysticBrewVortex_SetMeter(u8* arg0, f32 farg0) {
     if (farg0 < lbl_805FE33C) {
         EventSend(gEventMgr, arg0, NULL, 0x80E3B472U, 0, 0, 1, 0);
         *(f32*)(arg0 + 0x268) = *(f32*)(arg0 + 0x264);

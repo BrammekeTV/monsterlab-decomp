@@ -109,7 +109,7 @@ static s32 PoolAllocAligned(s32 size, s32 align) {
 
 // 0x801EFA24
 // Pool allocation of a0 bytes aligned to a1 (see PoolAllocAligned).
-s32 fn_801EFA24(s32 a0, s32 a1) {
+s32 BumpPool_AllocAligned(s32 a0, s32 a1) {
     return PoolAllocAligned(a0, a1);
 }
 
@@ -127,7 +127,7 @@ s32 fn_801EFAA4(s32 a0, s32 a1, s32 a2) {
 
 // 0x801EFB48
 // Pool allocation of a0 bytes, 16-byte aligned.
-s32 fn_801EFB48(s32 a0) {
+s32 BumpPool_Alloc(s32 a0) {
     return PoolAllocAligned(a0, 16);
 }
 

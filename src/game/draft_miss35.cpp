@@ -324,7 +324,7 @@ s32 fn_801D4790(u8* p) {
 // Aligned allocation from a heap: alignment up to 16 uses the plain allocator; otherwise the
 // alignment is rounded up to a power of two, an over-sized block is allocated, and the front
 // (and tail) padding is split off and freed.
-void* fn_801EF6E8(u8* heap, u32 align, u32 size) {
+void* Heap_AllocAligned(u8* heap, u32 align, u32 size) {
     u32 need;
     u8* mem;
     u8* blk;

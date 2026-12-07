@@ -273,13 +273,13 @@ extern const char lbl_80382314[];  // 0x80382314 (debug string)
 
 typedef void (*VFn8)(u8*, s32, s32, s32, s32, s32, s32, f32);
 
-u8*   fn_801BC1C0(u8* node, s32 id);                                    // 0x801BC1C0
+u8*   FSMState_FindTransition(u8* node, s32 id);                                    // 0x801BC1C0
 
-u8*   fn_801BC6F0(u8* base, s32 sub, s32 id);                           // 0x801BC6F0
+u8*   FSM_FindGlobalTransition(u8* base, s32 sub, s32 id);                           // 0x801BC6F0
 
-BOOL  fn_801BC41C(u8* node, u8* mgr);                                   // 0x801BC41C
+BOOL  FSMTransition_CheckCondition(u8* node, u8* mgr);                                   // 0x801BC41C
 
-void fn_801BC350(u8* a, u8* b);         // 0x801BC350
+void FSMState_Enter(u8* a, u8* b);         // 0x801BC350
 
 void fn_801BB478(u8* p, s32 a1);        // 0x801BB478
 
@@ -325,7 +325,7 @@ s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                               
 
 void   HudCheckEventTriggers(u8* hud);                                              // 0x801BB8A0
 
-void   fn_801BC098(u8* state, u8* hud);                                   // 0x801BC098
+void   FSMState_Update(u8* state, u8* hud);                                   // 0x801BC098
 
 void  UIScreen_StartTransition(u8* screen);                                // 0x80199738
 }
@@ -341,7 +341,7 @@ f32     fn_801AA728(u8* entry);                                 // 0x801AA728 (l
 
 extern u32 lbl_805F9690;            // 0x805F9690 (invalid-handle sentinel)
 
-s32    fn_80204210(u8* e);                                       // 0x80204210
+s32    DiscRead_StepRequest(u8* e);                                       // 0x80204210
 
 s32  TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 
@@ -2194,7 +2194,7 @@ void HudUpdateScreens(u8* arg0, f32 farg0) {
         if (idx > -1) {
             st = **(u8***)arg0 + idx * 0x30;
         }
-        fn_801BC098(st, arg0);
+        FSMState_Update(st, arg0);
     }
     *(u32*)(arg0 + 0x28) = *(u32*)(arg0 + 0x28) & ~0x200u & ~0x2u;
 }
@@ -2243,16 +2243,16 @@ void HudSendEvent(void* mgr, s32 id, int a, int b) {
     s32 idx = *(s32*)(m + 4);
     u8* cur = NULL;
     if (idx > -1) cur = **(u8***)m + idx * 0x30;
-    u8* found = fn_801BC1C0(cur, id);
+    u8* found = FSMState_FindTransition(cur, id);
     if (found == NULL) {
         idx = *(s32*)(m + 4);
         u8* node = NULL;
         if (idx > -1) node = **(u8***)m + idx * 0x30;
         s32 sub = 0;
         if (node != NULL) sub = *(s32*)(node + 4);
-        found = fn_801BC6F0(*(u8**)m, sub, id);
+        found = FSM_FindGlobalTransition(*(u8**)m, sub, id);
     }
-    if (found != NULL && fn_801BC41C(found, m) != 0) {
+    if (found != NULL && FSMTransition_CheckCondition(found, m) != 0) {
         idx = *(s32*)(m + 4);
         u8* node = NULL;
         if (idx > -1) node = **(u8***)m + idx * 0x30;
@@ -2270,11 +2270,11 @@ void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2) {
     u8* node = arg2;
     *(s32*)(arg0 + 0x28) |= 0xC;
     if (*(s32*)(arg2 + 0x10) != 0) {
-        fn_801BC350(node, arg0);
+        FSMState_Enter(node, arg0);
     } else {
         s32 prev = *(s32*)(arg0 + 0x4);
         while (node != NULL) {
-            fn_801BC350(node, arg0);
+            FSMState_Enter(node, arg0);
             (*(VFn*)(*(u8**)owner + 0x14))(owner, arg0);
             owner = *(u8**)(node + 0x4);
             if (*(s32*)(owner + 0x8) == 1) {
@@ -2353,7 +2353,7 @@ s32 fn_801E4FE0(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
 // 0x801E5220
 // Drains the finished head of a request queue: resolves the handle (slot = id & 0x7F,
 // generation = id >> 7) and, while its slot is still busy (+4 != 0), pops ring-buffer entries
-// that are done (fn_80204210 == 1 clears the slot and pops the global queue lbl_8048A8B4).
+// that are done (DiscRead_StepRequest == 1 clears the slot and pops the global queue lbl_8048A8B4).
 void fn_801E5220(u8* q, s32* handle) {
     u32 h = (u32)*handle;
     u8* slot;
@@ -2373,8 +2373,8 @@ void fn_801E5220(u8* q, s32* handle) {
                 rec = RingTail(q);
             }
             if (rec != NULL) {
-                // the original also passes (1, 0.01f); fn_80204210 ignores both
-                if (fn_80204210(rec) == 1) {
+                // the original also passes (1, 0.01f); DiscRead_StepRequest ignores both
+                if (DiscRead_StepRequest(rec) == 1) {
                     *(s32*)(rec + 0x4) = 0;
                     RingPop(lbl_8048A8B4);
                 }

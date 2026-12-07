@@ -14,7 +14,7 @@ s32   NANDClose(u8* buf);                                      // 0x80266E24
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
 void  fn_801EF070(u8* obj, s32 v);                               // 0x801EF070
-void* fn_801EF6E8(u8* obj, s32 a, s32 v);                        // 0x801EF6E8
+void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                        // 0x801EF6E8
 void  fn_802E9C94(void* fn, s32 arg);                            // 0x802E9C94
 void  fn_802F7A2C(void* fn);                                     // 0x802F7A2C
 void  fn_802F7A4C(void* fn);                                     // 0x802F7A4C
@@ -175,12 +175,12 @@ void WiiDriverHeap_Free(void* unused, s32 value) {
 }
 
 // 0x80207814
-// Calls fn_801EF6E8 (size 0x20, value) on lbl_80556AE0 under the lock; reports a debug message on failure.
+// Calls Heap_AllocAligned (size 0x20, value) on lbl_80556AE0 under the lock; reports a debug message on failure.
 // Returns the call's result.
 void* WiiDriverHeap_AllocAligned(void* unused, s32 value) {
     (void)unused;
     OSLockMutex(lbl_80556A98);
-    void* r = fn_801EF6E8(lbl_80556AE0, 0x20, value);
+    void* r = Heap_AllocAligned(lbl_80556AE0, 0x20, value);
     OSUnlockMutex(lbl_80556A98);
     if (r == NULL) OSReport(lbl_80387380);
     return r;

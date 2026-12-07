@@ -117,7 +117,7 @@ void fn_8019EA7C(u8* p) {
 // 0x801BC1C0
 // Looks up id in the table at +0x20 (count at +0x2C, 0xC-byte entries, key at +0)
 // and returns that entry's value at +8, or NULL if not found.
-u8* fn_801BC1C0(u8* p, s32 id) {
+u8* FSMState_FindTransition(u8* p, s32 id) {
     s32 count = *(s32*)(p + 0x2C);
     s32 i;
     for (i = 0; i < count; i++) {

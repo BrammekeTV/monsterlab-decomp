@@ -267,7 +267,7 @@ static void AddUnique(std::vector<const u8*>& list, const u8* p) {
 
 // UI root, fonts, the objects of slots 0xDB4-0xDBC and the screen state machines, read at the
 // offsets the game code uses (ScreenSetsInit, fn_8018C9DC, HudReset, HudUpdateScreens, HudCheckEventTriggers,
-// fn_801BC5F0, ...), in the text format of `tools/sir_decoder.py --image`.
+// FSM_FixupVtables, ...), in the text format of `tools/sir_decoder.py --image`.
 static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* list, bool level,
                          const std::vector<const u8*>* extra = NULL);
 
@@ -811,7 +811,7 @@ struct ZoneDump {
     }
 
     // Skeleton animation: an entity's animation object (+0xA0), skeletons, their mode 0 players and
-    // the clips (tracks of 16-byte keys), as fn_8018B2CC, fn_80173944 and fn_8016A788 read them.
+    // the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and fn_8016A788 read them.
     std::vector<const u8*> animObjs, skels, clips, skelPlayers;
     void Clip(const u8* t) {
         if (!In(t, 0x30) || Seen(clips, t)) return;
@@ -875,7 +875,7 @@ struct ZoneDump {
         }
         Skeleton(*(const u8**)a);
     }
-    // A prop definition's animation table, as Prop_SetState uses it (fn_801AC184, fn_801AC460).
+    // A prop definition's animation table, as Prop_SetState uses it (fn_801AC184, AnimSet_GetSubAnim).
     std::vector<const u8*> animSets;
     void AnimSet(const u8* s) {
         if (!InAny(s, 0x20) || std::find(animSets.begin(), animSets.end(), s) != animSets.end()) return;
@@ -3147,7 +3147,7 @@ static int SelfTest(void) {
         CHECK(pad == img + T_PAD && *(const u32*)(pad + 4) == 2 && *(const u32*)(pad + 0xC) == 0x7F800001 && *(const f32*)(pad + 0x18) == 0.5f);
     }
 
-    // Screen state machines, read the way HudReset, fn_801BC5F0, HudCheckEventTriggers and fn_801BC4C4 do.
+    // Screen state machines, read the way HudReset, FSM_FixupVtables, HudCheckEventTriggers and FSMTransition_AllowsState do.
     {
         const u8* hud = *(const u8**)(hdr + 0xD9C);
         CHECK(hud == img + T_HUD && *(const u32*)(hud + 0x428) == 2 && *(const u32*)(hud + 0x24) == T_VTABLE);
@@ -3314,7 +3314,7 @@ static int SelfTest(void) {
         { T_DEF + 0x04, 0x08000000, SIR_ERR_SCREENS, -1 },                                  // more states than fit
         { T_NODES + 0x08, FSM_NODE_STATE, SIR_ERR_SCREENS, -1 },                            // a state in the node array
         { T_NODES + 0x30 + 0x08, 5, SIR_ERR_SCREENS, -1 },                                  // unknown node type
-        { T_NODEPTRS + 0x08, 0, SIR_ERR_SCREENS, -1 },                                      // NULL node (fn_801BC5F0 reads it)
+        { T_NODEPTRS + 0x08, 0, SIR_ERR_SCREENS, -1 },                                      // NULL node (FSM_FixupVtables reads it)
         { T_EVENTS + 0x08, T_ADDR(T_SIZE - 4), SIR_ERR_SCREENS, -1 },                       // transition runs off the image
         { T_STRANS + 0x20, 0x40000000, SIR_ERR_SCREENS, -1 },                               // key list runs off the image
         { T_EVENTS + 0x08, T_ADDR(T_STRANS), SIR_ERR_OVERLAP, -1 },                         // one transition used as both kinds

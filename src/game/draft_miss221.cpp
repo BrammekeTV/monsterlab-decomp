@@ -46,7 +46,7 @@ void fn_801B4160(u8* arg0) {
 // Finds the table slot for key arg1 in the two-entry id table at +0x34 (ids at +0x18, u16)
 // and returns the entry at index +0x38 of that slot's array, if in range.
 // 0x801AC460
-void* fn_801AC460(u8* arg0, s32 arg1) {
+void* AnimSet_GetSubAnim(u8* arg0, s32 arg1) {
     u8* table = *(u8**)(arg0 + 0x34);
     s32 key = arg1;
     void* slot = NULL;

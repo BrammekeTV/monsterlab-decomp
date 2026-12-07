@@ -21,8 +21,8 @@ void   fn_801C83AC(u8* mgr, u8* item);                         // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
 void* fn_801ACCA0(u8* arg0, s32 arg1);                         // 0x801ACCA0
 void   CharacterAttackCollide(u8* obj, u8* other, s32 flag);              // 0x80055E38
-s32 fn_801AC51C(u8* p, u8* obj, u8* target);                  // 0x801AC51C
-s32 fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj);    // 0x801AC944
+s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                  // 0x801AC51C
+s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj);    // 0x801AC944
 void   Entity_RefreshAction(u8* obj);                                   // 0x801B6AD4
 }
 
@@ -221,14 +221,14 @@ extern "C" BOOL CharacterBase_IsDead(u8* obj) {
 
 // 0x8005BE70
 // Stops the current animation: when the set at (self+0x9C)+0x48 has a clip for a1,
-// calls fn_801AC51C with it; then clears self+0x5E8. a1 is the caller's r4, passed through.
+// calls AnimSet_BindSubAnim with it; then clears self+0x5E8. a1 is the caller's r4, passed through.
 extern "C" void CharacterBase_StopAnim(u8* self, s32 a1) {
     u8* c = *(u8**)(self + 0x9C);
     void* set = *(void**)(c + 0x48);
     if (set != 0) {
         u8* clip = AnimSetGetClip(set, a1);
         if (clip != 0) {
-            fn_801AC51C(clip, *(u8**)(self + 0xA0), self);
+            AnimSet_BindSubAnim(clip, *(u8**)(self + 0xA0), self);
         }
     }
     *(s32*)(self + 0x5E8) = 0;
@@ -271,14 +271,14 @@ extern "C" void CharacterBase_QueueAnim(u8* self, s32 value) {
 
 // 0x8005BF7C
 // Starts the clip a4 in the set at (self+0x9C)+0x48 with a5 and the object's
-// (self+0xA0) value, via fn_801AC944 with mode -1. a4 is passed through to AnimSetGetClip.
+// (self+0xA0) value, via UpperBodyAnims_SetClip with mode -1. a4 is passed through to AnimSetGetClip.
 extern "C" void CharacterPlayAnimUpperBody(u8* self, s32 a4, s32 a5) {
     u8* c = *(u8**)(self + 0x9C);
     void* set = *(void**)(c + 0x48);
     if (set != 0) {
         u8* clip = AnimSetGetClip(set, a4);
         if (clip != 0) {
-            fn_801AC944(clip, a5, *(u8**)(self + 0xA0), -1, self);
+            UpperBodyAnims_SetClip(clip, a5, *(u8**)(self + 0xA0), -1, self);
         }
     }
 }

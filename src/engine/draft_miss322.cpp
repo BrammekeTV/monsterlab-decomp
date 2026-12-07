@@ -41,10 +41,10 @@ void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);       // 0x800C11A4 (c
 void  fn_80144F78(u8* out, u8* in);                               // 0x80144F78 (fabs)
 void  fn_801467D4(void);                                          // 0x801467D4 (empty leaf)
 void   fn_8015EC78(u8* out, u8* in);                               // 0x8015EC78 (copy vec4)
-void  fn_8015FDA4(u8* out, u8* a, u8* b);                         // 0x8015FDA4 (vec4 add)
-void  fn_8015FDE8(u8* out, u8* v, f32* s);                        // 0x8015FDE8 (vec4 * scalar)
-void  fn_8015FED8(u8* out, u8* a, u8* b);                         // 0x8015FED8 (vec4 sub)
-void  fn_8015FFEC(u8* a, u8* b);                                  // 0x8015FFEC (a += b, vec4)
+void  Vec4Sum(u8* out, u8* a, u8* b);                         // 0x8015FDA4 (vec4 add)
+void  Vec4MulScalar(u8* out, u8* v, f32* s);                        // 0x8015FDE8 (vec4 * scalar)
+void  Vec4Sub(u8* out, u8* a, u8* b);                         // 0x8015FED8 (vec4 sub)
+void  Vec4AddTo(u8* a, u8* b);                                  // 0x8015FFEC (a += b, vec4)
 void  fn_8016EB24(u8* out, u8* in);                               // 0x8016EB24 (negate float)
 void  fn_8016EB60(u8* v, u8* w);                                  // 0x8016EB60 (v.w = *w)
 void  fn_8016F6F0(u8* out, u8* v);                                // 0x8016F6F0 (out = v.w)
@@ -656,7 +656,7 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             if (fn_801CC8F4(*(u8**)(obj + 0x5C), 0) != 0) {
                 f32 sp240[4];
                 u8* p = fn_801CC8E0(node);
-                fn_8015FDA4((u8*)sp240, fn_801CBD28(obj), p);
+                Vec4Sum((u8*)sp240, fn_801CBD28(obj), p);
                 fn_801CE330(fn_801CE328(node), (u8*)sp240);
             } else {
                 u8* p = fn_801CC8E0(node);
@@ -672,12 +672,12 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             if (fn_801CC8F4(*(u8**)(obj + 0x5C), 0) != 0) {
                 f32 sp230[4], sp220[4], sp210[4];
                 u8* p = fn_801CC8E0(node);
-                fn_8015FDA4((u8*)sp230, fn_801CBD28(obj), p);
+                Vec4Sum((u8*)sp230, fn_801CBD28(obj), p);
                 fn_8015EC78((u8*)sp2A8, (u8*)sp230);
                 u8* v = Particle_GetVelocity(node);
                 u8* w = fn_801CE388(obj);
-                fn_8015FED8((u8*)sp210, fn_801CBD28(obj), w);
-                fn_8015FDA4((u8*)sp220, (u8*)sp210, v);
+                Vec4Sub((u8*)sp210, fn_801CBD28(obj), w);
+                Vec4Sum((u8*)sp220, (u8*)sp210, v);
                 fn_8015EC78((u8*)sp298, (u8*)sp220);
             } else {
                 fn_8015EC78((u8*)sp2A8, fn_801CC8E0(node));
@@ -728,10 +728,10 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
         // Integrate: color += colorRate*dt, size += sizeRate*dt, spin, velocity += gravity*dt, drag.
         {
             f32 sp200[4], sp1F0[4];
-            fn_8015FDE8((u8*)sp200, Particle_GetColor(node), &dtScalar);
-            fn_8015FFEC(fn_801CC8E4(node), (u8*)sp200);
-            fn_8015FDE8((u8*)sp1F0, Particle_GetSize(node), &dtScalar);
-            fn_8015FFEC(fn_801CC8EC(node), (u8*)sp1F0);
+            Vec4MulScalar((u8*)sp200, Particle_GetColor(node), &dtScalar);
+            Vec4AddTo(fn_801CC8E4(node), (u8*)sp200);
+            Vec4MulScalar((u8*)sp1F0, Particle_GetSize(node), &dtScalar);
+            Vec4AddTo(fn_801CC8EC(node), (u8*)sp1F0);
         }
         {
             f32 spinStep = dt * *(f32*)fn_801CE49C(node);
@@ -743,13 +743,13 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             ScalarSet(&sp48, Emitter_GetScale(obj));
             ScalarMul(&sp4C, &sp48, &dtScalar);
             fn_801CE4A4((u8*)sp1D0, obj);
-            fn_8015FDE8((u8*)sp1E0, (u8*)sp1D0, &sp4C);
-            fn_8015FFEC(Particle_GetVelocity(node), (u8*)sp1E0);
+            Vec4MulScalar((u8*)sp1E0, (u8*)sp1D0, &sp4C);
+            Vec4AddTo(Particle_GetVelocity(node), (u8*)sp1E0);
         }
         if (fn_801CBD38(*(u8**)(obj + 0x5C)) == 0) {
             f32 sp1C0[4];
-            fn_8015FDE8((u8*)sp1C0, Particle_GetSpin(node), &dtScalar);
-            fn_8015FFEC(Particle_GetRotation(node), (u8*)sp1C0);
+            Vec4MulScalar((u8*)sp1C0, Particle_GetSpin(node), &dtScalar);
+            Vec4AddTo(Particle_GetRotation(node), (u8*)sp1C0);
         }
         {
             f32 sp40, sp44, sp1B0[4];
@@ -779,10 +779,10 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
                 fn_80082F20((u8*)&sp1A4, fn_801CC8E0(node));
                 Vec3Copy(&sp28C, &sp1A4);
             } else {
-                f32 sp188[4];   // fn_8015FED8 writes four floats (the w difference too); only xyz is used
+                f32 sp188[4];   // Vec4Sub writes four floats (the w difference too); only xyz is used
                 Vec3 sp198;
                 u8* origin = fn_801CBD28(obj);
-                fn_8015FED8((u8*)sp188, fn_801CC8E0(node), origin);
+                Vec4Sub((u8*)sp188, fn_801CC8E0(node), origin);
                 fn_80082F20((u8*)&sp198, (u8*)sp188);
                 Vec3Copy(&sp28C, &sp198);
             }
@@ -813,13 +813,13 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
                 Vec3MulScalar(&spFC, &spF0, &sp28);
                 Vec3MulScalar(&sp108, &spFC, &dtScalar);
                 fn_80082BE0((u8*)sp118, (u8*)&sp108);
-                fn_8015FFEC(Particle_GetVelocity(node), (u8*)sp118);
+                Vec4AddTo(Particle_GetVelocity(node), (u8*)sp118);
             }
         }
         {
             f32 spE0[4];
-            fn_8015FDE8((u8*)spE0, Particle_GetVelocity(node), &dtScalar);
-            fn_8015FFEC(fn_801CC8E0(node), (u8*)spE0);
+            Vec4MulScalar((u8*)spE0, Particle_GetVelocity(node), &dtScalar);
+            Vec4AddTo(fn_801CC8E0(node), (u8*)spE0);
         }
 
         // Drag: remove up to (drag * dt * |v|^2) from the speed along the velocity direction.

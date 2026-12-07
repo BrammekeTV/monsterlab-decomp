@@ -29,8 +29,8 @@ void   ArmWrestle_Init(u8* p);                             // 0x800B2740
 void   fn_800B5990(u8* p);                             // 0x800B5990
 
 void   MysticBrew_SetupZone(u8* p);                             // 0x800B9D94
-void fn_800BF97C(u8* arg0);               // 0x800BF97C
-void fn_800BFAC0(u8* arg0, f32* arg1);       // 0x800BFAC0
+void MysticBrewZones_Init(u8* arg0);               // 0x800BF97C
+void MysticBrewZones_SetPosition(u8* arg0, f32* arg1);       // 0x800BFAC0
 s32    fn_800C0AE8(u8* p);                             // 0x800C0AE8
 u8*    TrackRing_GetCurrentPiece(u8* p);                             // 0x800C2FF0
 extern "C++" u8* PathTrackRing_Construct(u8* p);                             // 0x800C42B8
@@ -310,7 +310,7 @@ u8* fn_800B9AA0(u8* arg0) {
     ExperimentBase_Construct(arg0, 0xB);
     *(void**)(arg0 + 0x4) = lbl_8035E870;
     *(f32*)(arg0 + 0x90) = 0.0f;
-    fn_800BF97C(arg0 + 0x240);
+    MysticBrewZones_Init(arg0 + 0x240);
     fn_801F61AC(arg0 + 0x3BC, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(arg0 + 0x488) = 0;
     for (i = 0x94; i <= 0x120; i += 4) *(s32*)(arg0 + i) = 0;
@@ -323,7 +323,7 @@ u8* fn_800B9AA0(u8* arg0) {
     pos[0] = *(f32*)(target + 0x0);
     pos[1] = *(f32*)(target + 0x4);
     pos[2] = *(f32*)(target + 0x8);
-    fn_800BFAC0(arg0 + 0x240, pos);
+    MysticBrewZones_SetPosition(arg0 + 0x240, pos);
     fn_800C0AE8(arg0 + 0x240);
     *(f32*)(arg0 + 0x90) = 70.0f;
     idx = RaySceneTest(NULL);

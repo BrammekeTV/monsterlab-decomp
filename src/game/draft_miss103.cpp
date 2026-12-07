@@ -529,7 +529,7 @@ void fn_801F401C(void) {
 // (size read from the u16 pair at +4/+6 of lbl_805FBA78) stays inside the 82.4% x 78.8% safe area,
 // and fills the 3x4 transform at lbl_804FDA60 and the four corners at lbl_804FDA40.
 // Returns 1 when started, 0 when already running or not ready.
-s32 fn_801FCA38(f32 x, f32 y) {
+s32 HomeButtonIcon_Show(f32 x, f32 y) {
     if (lbl_805FBA70 != 0 || lbl_805FBA78 == NULL || lbl_805F98B8[0] == 0) return 0;
     lbl_805FBA70 = 1;
     lbl_805FBA74 = OSGetTick();

@@ -43,8 +43,8 @@ void  fn_801D2388(void* view, void* state);
 void* fn_8013F38C(void);   void  fn_8018CD70(void*, int);
 void  fn_801CB414(void*, int);
 void  fn_801BE3A4(void*);  void  fn_801C3A64(void*);
-void  fn_801D603C(void);   void  fn_801FC0A0(void);
-void  fn_801FC1EC(void);   void  FrameCallbacks_RunAll(void);
+void  fn_801D603C(void);   void  HomeButtonIcon_UpdateFade(void);
+void  HomeButtonIcon_Draw(void);   void  FrameCallbacks_RunAll(void);
 void  InputRebuildPadWords(void);
 s32   fn_8015BA30(void*);   void  fn_8014DE68(void);
 s32   fn_801CB938(void);    // returns 0x805FB5F8
@@ -241,8 +241,8 @@ static void EngineApplySuspend(void) {
             RendClear(7, 0, 0, 1.0f);
             fn_80150014();
             fn_801D603C();
-            fn_801FC0A0();
-            fn_801FC1EC();
+            HomeButtonIcon_UpdateFade();
+            HomeButtonIcon_Draw();
             RendEndFrame();
         }
     }
@@ -323,8 +323,8 @@ extern "C" void EngineFrame(void) {
         DebugDrawStats();
         fn_80150014();
         fn_801D603C();
-        fn_801FC0A0();
-        fn_801FC1EC();
+        HomeButtonIcon_UpdateFade();
+        HomeButtonIcon_Draw();
         RendEndFrame();
     } else {
         fn_8000F298();

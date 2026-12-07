@@ -86,7 +86,7 @@ u8* fn_8006F6BC(u8* p, s32 type, u8* rec, s32 reset);                        // 
 
 void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x801088C0
 
-void* fn_801BC574(void* p);                                           // 0x801BC574
+void* FSM_Fixup(void* p);                                           // 0x801BC574
 
 u8* fn_801B4334(u8*, s32, void*, s32);  // 0x801B4334
 
@@ -256,7 +256,7 @@ extern u8 lbl_80360120[];                   // 0x80360120 (vtable)
 
 extern u8 lbl_80360168[];                   // 0x80360168 (vtable)
 
-void  fn_800DEC28(u8* p, void* arg);                                  // 0x800DEC28
+void  CIDynamic_Construct(u8* p, void* arg);                                  // 0x800DEC28
 
 u8*   fn_800E2FE8(u8* p, void* a);                                     // 0x800E2FE8
 
@@ -2535,7 +2535,7 @@ void fn_8012F8B8(u8* obj, s32 arg1, s32 arg2) {
         u8* hc = *(u8**)(helper + 0x4);
         if (hc != NULL) *(u32*)(hc + 0x18) = *(u32*)(lbl_803C4298 + 0x38);
         u8** h0 = *(u8***)helper;
-        if (h0 != NULL && *h0 != NULL) fn_801BC574(*h0);
+        if (h0 != NULL && *h0 != NULL) FSM_Fixup(*h0);
     }
     fn_8012F6B0(*(u8**)(obj + 0x8C));
     if (arg1 != 0) {
@@ -2581,14 +2581,14 @@ void fn_8012FD0C(u8* unused, u8* z) {
         u8* obj = *(u8**)(*(u8**)(z + 0xa8) + i * 4);
         if (obj == NULL) continue;
         switch (*(u32*)(obj + 8)) {
-        case 0:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_8035FE60; *(s32*)(obj + 8) = 0; break;
+        case 0:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_8035FE60; *(s32*)(obj + 8) = 0; break;
         case 1:  fn_800E2FE8(obj, (void*)1); break;
-        case 2:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_8035FF30; *(s32*)(obj + 8) = 2; break;
-        case 3:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_80360060; *(s32*)(obj + 8) = 3; break;
-        case 8:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_80360120; *(s32*)(obj + 8) = 8; break;
-        case 9:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_80360168; *(s32*)(obj + 8) = 9; break;
-        case 4:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_803600E8; *(s32*)(obj + 8) = 4; break;
-        case 5:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_803600B0; *(s32*)(obj + 8) = 5; break;
+        case 2:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_8035FF30; *(s32*)(obj + 8) = 2; break;
+        case 3:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360060; *(s32*)(obj + 8) = 3; break;
+        case 8:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360120; *(s32*)(obj + 8) = 8; break;
+        case 9:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360168; *(s32*)(obj + 8) = 9; break;
+        case 4:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_803600E8; *(s32*)(obj + 8) = 4; break;
+        case 5:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_803600B0; *(s32*)(obj + 8) = 5; break;
         case 15: NISCamera_Construct(obj); break;
         case 16: CIPanner_Construct(obj); break;
         case 17: AstralFollowCamera_Construct(obj); break;

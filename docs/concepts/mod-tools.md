@@ -147,9 +147,9 @@ else as `#index` / hex, the same spellings the patch format accepts.
   big-endian only inside a section image, so without that every array is read byte-swapped.
   **Room exposure** (checkbox for parts, on by default): after the 3D scene the game passes the whole picture through three
   colour tables that follow how dark the place is, between bounds in the level's picture settings (0xA0 bytes at
-  +0x1A80 of the world header; `fn_8015F4CC` builds the tables). A dark room stays at the lower bound: the Monster
+  +0x1A80 of the world header; `ColorRampFade_BuildTables` builds the tables). A dark room stays at the lower bound: the Monster
   Constructor's room (`castle_operating_theatre.sir`, bound 0.38) shows a part about 2.5 times as bright as it is
-  drawn. The tool reads those settings from the player's disc, runs `fn_8015F4CC` and applies the tables (the same,
+  drawn. The tool reads those settings from the player's disc, runs `ColorRampFade_BuildTables` and applies the tables (the same,
   entry for entry, as the running game's in that room), over black. Off: the model as drawn, as in a bright place.
   The tables are applied by the game's own composite: the tool ends the scene with `fn_80150014` over the render
   targets `RendInitTargets` makes.
@@ -159,7 +159,7 @@ else as `#index` / hex, the same spellings the patch format accepts.
   the halo is widest at the console's resolution.
   **Pose** (monster parts): a part's zone carries its animation set (hundreds of clips). The picker lists them by name
   (the hashes resolved with the game's naming pattern, `<limb>_<animset>[_s_<limb>_<animset>]_<action>`), with a time
-  slider and "play". The skeleton goes through the game's player and bone walk (`fn_8016A788`, `fn_80173944`) and the
+  slider and "play". The skeleton goes through the game's player and bone walk (`fn_8016A788`, `Skeleton_BuildBoneMatrices`) and the
   palette is made by `fn_801704F8`. A part opens in its "hanging" or "idlereg" clip. A part's own space has its up along
   +z (the monster's bone stands it up), so the view turns it upright. `PORT_MODTOOL_ANIM=<name>` and
   `PORT_MODTOOL_TIME=<seconds>` pick a pose for headless captures, `PORT_MODTOOL_NOGLOW=1` unticks the glow.

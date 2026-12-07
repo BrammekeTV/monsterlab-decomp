@@ -21,7 +21,7 @@ void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6
 
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                   // 0x8016195C
 void  fn_801629D0(void* obj, s32 n);                                 // 0x801629D0
-void*  fn_801BC574(void* p);                                          // 0x801BC574
+void*  FSM_Fixup(void* p);                                          // 0x801BC574
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
 BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
 void  StatusFlags_Clear(s32 flags);                                        // 0x801F5714
@@ -90,7 +90,7 @@ u32 FixUpRenderObjectCallback(u32 a0, u32 a1) {
 }
 
 // 0x8010CCB0
-// Script callback (type 0x7): calls fn_801BC574 on the object two pointer levels down the slot
+// Script callback (type 0x7): calls FSM_Fixup on the object two pointer levels down the slot
 // (when every level is non-null). Returns true.
 u32 FixupFSMPoolCallback(u32 a0, u32 a1) {
     if (a0 != 0) {
@@ -98,7 +98,7 @@ u32 FixupFSMPoolCallback(u32 a0, u32 a1) {
         if (pool != NULL) {
             u8* fsm = *pool;
             if (fsm != NULL) {
-                fn_801BC574(fsm);
+                FSM_Fixup(fsm);
             }
         }
     }

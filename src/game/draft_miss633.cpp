@@ -33,7 +33,7 @@ extern "C" {
 // vertical offset, snaps the first entry's transform to its saved position, clears the
 // selection and sends event 0x5520DBE9. Then advances the follow position at +0x14C along the
 // axis of the quaternion at +0x158.
-void fn_800BFF64(u8* arg0, f32 dt) {
+void MysticBrewZones_Update(u8* arg0, f32 dt) {
     f32 t = *(f32*)(arg0 + 0x168) - dt;
     *(f32*)(arg0 + 0x168) = t;
     if (t < lbl_805FE348) {

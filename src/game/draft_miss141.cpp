@@ -49,7 +49,7 @@ void fn_8006FC04(void) {
 
 // 0x800BF97C
 // Initialises a block: sets the -1 state, runs the array setup with the two callbacks and zeroes the float fields.
-void fn_800BF97C(u8* arg0) {
+void MysticBrewZones_Init(u8* arg0) {
     *(s32*)(arg0 + 0x0) = -1;
     fn_8032F1E8(arg0 + 0x14, (void (*)(void))fn_800C0B54, (void (*)(void))fn_800C0BA4, 0x48, 4);
     *(f32*)(arg0 + 0x134) = lbl_805FE348;
@@ -74,7 +74,7 @@ void fn_800BF97C(u8* arg0) {
 
 // 0x800BFAC0
 // Sets the position from arg1 and, if an owner object is attached, copies its offset and sets four state flags on it.
-void fn_800BFAC0(u8* arg0, f32* arg1) {
+void MysticBrewZones_SetPosition(u8* arg0, f32* arg1) {
     u8* owner;
     u8* obj;
     *(s32*)(arg0 + 0x0) = 0;
@@ -157,7 +157,7 @@ void* fn_801ACCA0(u8* arg0, s32 arg1) {
 
 // 0x801AC7F0
 // Clears up to three 0x24-byte slots at arg0+4 (freeing their payload) and posts event 0x7C to arg1 unless its flag 0x04000000 is set.
-void fn_801AC7F0(u8* arg0, u8* arg1) {
+void UpperBodyAnims_ClearAll(u8* arg0, u8* arg1) {
     s32 n = 0;
     u8* slot = arg0 + 0x4;
     while (n < 3 && ((u32)*(s32*)slot + 0x10000u) != 0xFFFFu) {

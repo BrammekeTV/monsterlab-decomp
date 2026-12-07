@@ -51,7 +51,7 @@ u32    fn_800D5660(u8* a3);                                               // 0x8
 s32    fn_800D5680(u8* a3);                                               // 0x800D5680
 s32    fn_800D56A0(u8* a3);                                               // 0x800D56A0
 s32    fn_800D56C0(u8* a3);                                               // 0x800D56C0
-void   fn_800DE5B4(u8* p);                                                // 0x800DE5B4
+void   SphereGraph_Construct(u8* p);                                                // 0x800DE5B4
 void   Session_801C83AC(u8* mgr, u8* item);                                    // 0x801C83AC
 void*  fn_801D40E0(s32 n);                                                // 0x801D40E0
 s32    GetObj_54_801DA780(u8* a3);                                               // 0x801DA780

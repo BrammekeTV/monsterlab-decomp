@@ -21,7 +21,7 @@ u32 RandomU32(void);                                       // 0x80143460
 s32 WorldGetPhase(void* world);                            // 0x800D83A8
 BOOL ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
 BOOL fn_800E6BD4(void);
-void fn_800DE5B4(u8* p);                                   // 0x800DE5B4
+void SphereGraph_Construct(u8* p);                                   // 0x800DE5B4
 
 u32 Token_IsMoving(u8* a3);                                    // 0x80076B9C
 void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
@@ -317,9 +317,9 @@ s32 PathCamera_RebuildSegments(u8* arg0, void* arg1, s32 arg2) {
 }
 
 // 0x800DEC28
-void fn_800DEC28(u8* arg0, void* arg1) {
+void CIDynamic_Construct(u8* arg0, void* arg1) {
     *(void**)(arg0 + 0x0) = (void*)lbl_8035FDF8;
-    fn_800DE5B4(arg0 + 0xC);
+    SphereGraph_Construct(arg0 + 0xC);
     *(f32*)(arg0 + 0x50) = lbl_805FE7B0;
     *(f32*)(arg0 + 0x34) = lbl_805FE7B0;
     *(f32*)(arg0 + 0x3C) = lbl_805FE7B0;

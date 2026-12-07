@@ -50,12 +50,12 @@ s32    DVDGetDriveStatus(void);                                  // 0x8025394C
 s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 u8*    fn_8016B50C(void* a, s32 b);                              // 0x8016B50C
 u8*    fn_801ABF0C(u8* table, u32 hash, s32 key);                // 0x801ABF0C
-u8*    fn_801AC024(u8* table, u32 hash, s32 key, u8* prev);      // 0x801AC024
+u8*    AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);      // 0x801AC024
 void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
 void*  EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
-s32    fn_801BC4C4(u8* a, s32 b);                                // 0x801BC4C4
+s32    FSMTransition_AllowsState(u8* a, s32 b);                                // 0x801BC4C4
 u8*    fn_801C668C(u8* key);                                     // 0x801C668C
 u8*    fn_801C6BCC(u8* key);                                     // 0x801C6BCC
 
@@ -214,7 +214,7 @@ void Entity_Update(u8* obj, f32 dt) {
                 u8* e = fn_801ABF0C(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj));
                 while (e != NULL) {
                     if ((*(u32*)(e + 0x18) >> 27) & 0xF) TriggerDoAction(e + 0x18, obj, NULL);
-                    e = fn_801AC024(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj), e);
+                    e = AnimSet_FindNextRecordByHash(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj), e);
                 }
             }
         }
@@ -271,7 +271,7 @@ void HudCheckEventTriggers(u8* hud) {
         off = 0;
         while (j < *(s32*)(owner + 0x2C)) {
             u8* rec = *(u8**)(owner + 0x20) + off;
-            if (fn_801BC4C4(*(u8**)(rec + 0x4), key) == 0 && HudEvalTrigger(rec + 8, hud, 0) != 0) {
+            if (FSMTransition_AllowsState(*(u8**)(rec + 0x4), key) == 0 && HudEvalTrigger(rec + 8, hud, 0) != 0) {
                 HudSendEvent(hud, *(s32*)(rec + 0x0), 0, 0);
                 if (*(s32*)(*(u8**)(rec + 0x4) + 0x10) == 0) return;
             }
@@ -406,7 +406,7 @@ f32 fn_801EDD00(u8* ref) {
 // it already fits, grows in place into the top chunk or a free neighbour, otherwise allocates a
 // new block, copies and frees the old one. NULL p allocates; NULL when the size is too large
 // or the chunk is flagged 2.
-void* fn_801EF484(u8* heap, u8* p, u32 size) {
+void* Heap_Realloc(u8* heap, u8* p, u32 size) {
     if (p == NULL) return fn_801EEB20(heap, size);
     if (size >= 0xFFFFFFDFu) return NULL;
     u32 need = size + 0x13;
@@ -603,7 +603,7 @@ void fn_801FCFB4(u8* audio) {
 // the request is finished, 0 while pending; a request pending for more than 0x14 steps is
 // aborted through the callback at lbl_8048A8B4+0x24.
 // Callers pass extra (s32, f32) arguments that are ignored.
-s32 fn_80204210(u8* e) {
+s32 DiscRead_StepRequest(u8* e) {
     typedef void (*CbName)(u8*, s32);
     typedef void (*CbFile)(u8*, u8*);
     u8* rec = *(u8**)(e + 0xC);

@@ -155,8 +155,8 @@ void  RendBeginFrame(void);                                 // 0x8014F0A0
 void  RendEndFrame(void);                                   // 0x801508AC
 void  RendClear(int flags, int a, int b, f32 depth);        // 0x801534F0
 void  fn_80150148(void);
-void  fn_801FC0A0(void);
-void  fn_801FC1EC(void);
+void  HomeButtonIcon_UpdateFade(void);
+void  HomeButtonIcon_Draw(void);
 void  fn_80188ED4(s32 a);                                   // 0x80188ED4
 void  fn_80188E5C(u8* p);                                   // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);        // 0x80188EDC (text size)
@@ -890,8 +890,8 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
     if (lbl_805FB51C != 0) {
         wasRendering = 1;
         fn_80150148();
-        fn_801FC0A0();
-        fn_801FC1EC();
+        HomeButtonIcon_UpdateFade();
+        HomeButtonIcon_Draw();
         RendEndFrame();
     }
     s32 done = 0;
@@ -934,8 +934,8 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         fn_80188E5C(NULL);
         fn_80188ED4(0);
         fn_80188E5C(NULL);
-        fn_801FC0A0();
-        fn_801FC1EC();
+        HomeButtonIcon_UpdateFade();
+        HomeButtonIcon_Draw();
         RendEndFrame();
         if (a1() != 0) done = 1;
         FrameCallbacks_RunAll();

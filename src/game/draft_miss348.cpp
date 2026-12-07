@@ -186,7 +186,7 @@ extern "C" {
 // 0x801FC70C
 // Draws the full-screen overlay quad (movie/fade backdrop): ortho setup, TEV/blend state, a
 // palette texture and one textured quad through the write-gather pipe.
-void fn_801FC70C(void) {
+void Movie_DrawBackdrop(void) {
     f32 sp48[16];
     u8 sp28[0x20];
     u8 sp18[0x10];
@@ -603,7 +603,7 @@ void fn_80203220(void) {
 // 0x80204838
 // Draws the movie subtitle lines: picks the subtitle block for the current playback time and
 // prints its lines bottom-up, centred horizontally above the static record's baseline.
-void fn_80204838(u8* arg0) {
+void Movie_DrawSubtitles(u8* arg0) {
     s32 spC, sp8;
     fn_8015D660();
     GXSetCopyFilter(0, NULL, 0, NULL);

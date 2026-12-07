@@ -24,7 +24,7 @@ void fn_801BB338(u8* v, u32 color);                      // 0x801BB338
 void fn_801BB374(s32 size);                              // 0x801BB374 (commit the temp buffer)
 u8*  fn_801D5850(void);                                  // 0x801D5850
 u8*  fn_801D6D78(void);                                  // 0x801D6D78 (camera record: axes at +0/+0xC)
-void fn_801BC970(u8* obj, s32 a, s32 b, f32 f);  // 0x801BC970
+void Lightning_DisplacePath(u8* obj, s32 a, s32 b, f32 f);  // 0x801BC970
 void fn_801BD828(u8* obj, f32 t);                               // 0x801BD828
 
 // Text scratch block: 0x000 = decode buffer of FontMeasureByteString, 0x800 = four Vec3 (result bounds),
@@ -277,7 +277,7 @@ void fn_801BDB6C(u8* obj, f32 dt) {
     if (!(lenSq <= 0.0f)) len = sqrtf(lenSq);
     *(f32*)(obj + 0x34) = len;
 
-    fn_801BC970(obj, 0, n - 1, *(f32*)(def + 0x48));
+    Lightning_DisplacePath(obj, 0, n - 1, *(f32*)(def + 0x48));
     if (fabsf(*(f32*)(*(u8**)obj + 0x5C)) > 0.01f) fn_801BD828(obj, *(f32*)(*(u8**)obj + 0x5C));   // f1 is the signed value; only the test uses fabs
 
     // Camera right/up axes, normalised.

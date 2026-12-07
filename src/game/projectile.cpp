@@ -162,11 +162,11 @@ void* fn_80007C54(void);                                                // 0x800
 
 void  fn_8018C0A8(u8* h, void* a);                                      // 0x8018C0A8
 
-void* fn_801AC460(u8* anim, s32 a);                                     // 0x801AC460
+void* AnimSet_GetSubAnim(u8* anim, s32 a);                                     // 0x801AC460
 
 void  fn_8018B2CC(u8* h, void* a, s32 b, s32 c, f32 d, f32 e);          // 0x8018B2CC
 
-s32   fn_801AC51C(u8* p, u8* obj, u8* target);                              // 0x801AC51C
+s32   AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                              // 0x801AC51C
 }
 
 extern "C++" s32 gZoneResourceSize;      // 0x805FB94C
@@ -300,13 +300,13 @@ void ProjectileAnimate(u8* p, s32 idx, s32 playing, s32 restart) {
         *(u8**)(p + 0xa0) = h;
         if (h != NULL) {
             fn_8018C0A8(*(u8**)(p + 0xa0), (*(void*(**)(u8*))(*(u8**)p + 0xc))(p));
-            void* a = fn_801AC460(anim, *(u16*)(*(u8**)(p + 4) + 0x32));
+            void* a = AnimSet_GetSubAnim(anim, *(u16*)(*(u8**)(p + 4) + 0x32));
             fn_8018B2CC(*(u8**)(p + 0xa0), a, 0, 0, 0.075f, 0.075f);
             fn_8018A948(*(u8**)(p + 0xa0), 0.0f);
         }
     }
     *(u32*)(p + 0x244) &= ~2u;
-    fn_801AC51C(anim, *(u8**)(p + 0xa0), p);
+    AnimSet_BindSubAnim(anim, *(u8**)(p + 0xa0), p);
     if (playing != 0) {
         u8* q = *(u8**)(p + 4);
         *(u32*)(p + 0x244) |= 1;

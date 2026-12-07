@@ -12,7 +12,7 @@ void UIElement_UpdateTransform(void* obj);                                      
 
 void HudSendEvent(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (returns r3)
-s32  fn_801BC4C4(u8* a, s32 b);                                    // 0x801BC4C4
+s32  FSMTransition_AllowsState(u8* a, s32 b);                                    // 0x801BC4C4
 void fn_801BF714(u8* node);                               // 0x801BF714
 
 extern u8    sRendThread[];                                        // 0x8040AEA8
@@ -210,7 +210,7 @@ s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b) {
 
 // 0x801BC098
 // Fires the action packed in state's word +0x10 when its type field is non-zero.
-void fn_801BC098(u8* state, u8* hud) {
+void FSMState_Update(u8* state, u8* hud) {
     u32 word = *(u32*)(state + 0x10);
     if (((word >> 27) & 0xF) != 0) {
         FireActionWord(word, hud);
@@ -220,7 +220,7 @@ void fn_801BC098(u8* state, u8* hud) {
 // 0x801BC350
 // If state+0x14 is set, stores a pointer into the list entry selected by hud+8 (NULL if
 // none); otherwise fires the action packed in state+0xC when its type field is non-zero.
-void fn_801BC350(u8* arg0, u8* arg1) {
+void FSMState_Enter(u8* arg0, u8* arg1) {
     if (*(s32*)(arg0 + 0x14) != 0) {
         s32 idx = *(s32*)(arg1 + 0x8);
         u8* result = NULL;
@@ -239,7 +239,7 @@ void fn_801BC350(u8* arg0, u8* arg1) {
 // 0x801BC41C
 // Returns 1 when the action word at +8 has no type; otherwise fires it and returns the
 // result of TriggerDoAction.
-BOOL fn_801BC41C(u8* arg0, u8* arg1) {
+BOOL FSMTransition_CheckCondition(u8* arg0, u8* arg1) {
     u32 word = *(u32*)(arg0 + 0x8);
     if (((word >> 27) & 0xF) == 0) {
         return 1;
@@ -251,7 +251,7 @@ BOOL fn_801BC41C(u8* arg0, u8* arg1) {
 // Initialises the object's pointer slots: obj+0x34 gets a static block, each entry of the
 // array at obj+0 gets a static pointer, and each entry of the pointer array at obj+0x10
 // gets a static block chosen by its type (0..4).
-void fn_801BC5F0(void* obj) {
+void FSM_FixupVtables(void* obj) {
     u8* o = (u8*)obj;
     *(void**)(o + 0x34) = lbl_80383F58;
     u8* base = *(u8**)o;
@@ -288,12 +288,12 @@ void fn_801BC5F0(void* obj) {
 
 // 0x801BC6F0
 // Looks up the entry with key id in the table at base+0x20 (count at +0x2C) and returns its
-// value if fn_801BC4C4(value, sub) is 0; NULL otherwise.
-u8* fn_801BC6F0(u8* base, s32 sub, s32 id) {
+// value if FSMTransition_AllowsState(value, sub) is 0; NULL otherwise.
+u8* FSM_FindGlobalTransition(u8* base, s32 sub, s32 id) {
     s32 count = *(s32*)(base + 0x2C);
     for (s32 i = 0, off = 0; i < count; i++, off += 0xC) {
         u8* arr = *(u8**)(base + 0x20);
-        if (*(s32*)(arr + off) == id && fn_801BC4C4(*(u8**)(arr + off + 0x4), sub) == 0) {
+        if (*(s32*)(arr + off) == id && FSMTransition_AllowsState(*(u8**)(arr + off + 0x4), sub) == 0) {
             return *(u8**)(arr + off + 0x4);
         }
     }

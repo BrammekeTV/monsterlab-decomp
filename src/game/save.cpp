@@ -34,7 +34,7 @@ void  RendClear(int flags, int a, int b, f32 depth);         // 0x801534F0
 void  RendSetDefaultState(void);                             // 0x8014855C
 void  DrawFullscreenTexture(void* tex);                      // 0x80011C90
 void  fn_80150DEC(void); void fn_80151014(void); void fn_801F0564(void);
-void  fn_801FC0A0(void); void fn_801FC1EC(void);
+void  HomeButtonIcon_UpdateFade(void); void HomeButtonIcon_Draw(void);
 }
 
 // Parameters handed to the save wrapper (0x40 bytes).
@@ -258,8 +258,8 @@ s32 DrawLoadingImage(BOOL draw) {
     }
     fn_801F0564();
     if (draw) {
-        fn_801FC0A0();
-        fn_801FC1EC();
+        HomeButtonIcon_UpdateFade();
+        HomeButtonIcon_Draw();
         RendEndFrame();
         RendBeginFrame();
         RendFlush();

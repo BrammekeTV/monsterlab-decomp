@@ -113,7 +113,7 @@ s32 fn_8016A324(u8* p);                                              // 0x8016A3
 s32 fn_80173568(u8* p);                                              // 0x80173568
 s32 fn_80175088(u8* p);                                              // 0x80175088
 u32 fn_8018409C(u8* p);                                               // 0x8018409C
-void* fn_801BC574(void* p);                                           // 0x801BC574
+void* FSM_Fixup(void* p);                                           // 0x801BC574
 u8* fn_801B4334(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334
 void Entity_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34

@@ -38,7 +38,7 @@ void fn_8009DA24(u8* arg0) {
 
 // 0x800BFA58
 // Deleting destructor: destroys the 4-element array at +0x14 (0x48-byte elements), frees if del > 0.
-u8* fn_800BFA58(u8* arg0, s32 arg1) {
+u8* MysticBrewZones_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         __destroy_arr(arg0 + 0x14, (void (*)(void*, s32))fn_800C0BA4, 0x48u, 4u);
         if (arg1 > 0) {

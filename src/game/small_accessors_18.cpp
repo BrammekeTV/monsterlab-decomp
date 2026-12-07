@@ -58,7 +58,7 @@ extern "C" void fn_80147130(u8* a3) {
 
 // 0x8015FD30
 // Sets the four floats of a3 to the float at a4.
-extern "C" void fn_8015FD30(u8* a3, u8* a4) {
+extern "C" void Vec4SetAll(u8* a3, u8* a4) {
     f32 v = *(f32*)(a4 + 0x0);
     *(f32*)(a3 + 0x0) = v;
     *(f32*)(a3 + 0x4) = v;

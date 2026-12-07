@@ -33,7 +33,7 @@ u8*   WorldFindZoneEntry(u8* a, u32 key);                                  // 0x
 Vec3  QuatGetAxisY(const Quat* q);                                  // 0x801452A8
 void  QuatGetForward(Vec3* out, const Quat* q);                     // 0x801454CC
 void  fn_801455E0(f32* out, u8* quat);                     // 0x801455E0
-s32   fn_800DE678(u8* a, f32* pos, f32* out, f32 f1);              // 0x800DE678
+s32   SphereGraph_TestSegments(u8* a, f32* pos, f32* out, f32 f1);              // 0x800DE678
 s32   WorldGetPhase(void* world);                                   // 0x800D83A8
 s32   fn_800517C0(void);                                            // 0x800517C0
 void  fn_800E6468(void* rec, f32 dt);                               // 0x800E6468
@@ -516,7 +516,7 @@ s32 CameraMode_Update(u8* arg0, f32 dt) {
     pos[0] = *(f32*)(posp + 0x0);
     pos[1] = *(f32*)(posp + 0x4);
     pos[2] = *(f32*)(posp + 0x8);
-    *(u8*)(arg0 + 0x55) = (u8)fn_800DE678(arg0 + 0xc, pos, (f32*)(arg0 + 0x20), *(f32*)(sensor + 0x14));
+    *(u8*)(arg0 + 0x55) = (u8)SphereGraph_TestSegments(arg0 + 0xc, pos, (f32*)(arg0 + 0x20), *(f32*)(sensor + 0x14));
     s32 blocked = 0;
     s32 timed = 0;
     if (*(f32*)(arg0 + 0x3c) > 0.0f && gIgcMode == 0) timed = 1;

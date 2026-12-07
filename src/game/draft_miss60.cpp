@@ -272,7 +272,7 @@ void PathCamera_BuildSegments(u8* self, u8** paths, u32 count) {
 // Tests every segment (a byte pair of node indices at +0xC, count at +8, nodes of 0x14 bytes at
 // +4) with PointVsTaperedCapsule and keeps the hit with the smallest distance (float at +4 of the 5-float
 // result block `best`, preset to 9999). Returns 1 if any segment hit.
-s32 fn_800DE678(u8* self, void* arg1, f32* best, f32 dt) {
+s32 SphereGraph_TestSegments(u8* self, void* arg1, f32* best, f32 dt) {
     f32 hit[5];
     s32 found = 0;
     best[1] = 9999.0f;

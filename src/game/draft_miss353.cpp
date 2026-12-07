@@ -47,11 +47,11 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B
 void  fn_801467D4(void);                                            // 0x801467D4 (empty leaf)
 void  fn_8014879C(u8* out);                                         // 0x8014879C
 void   fn_8015EC78(u8* out, u8* in);                                 // 0x8015EC78 (copy vec4)
-void  fn_8015FD30(u8* out, u8* in);                                 // 0x8015FD30
-void  fn_8015FDA4(u8* out, u8* a, u8* b);                           // 0x8015FDA4 (vec4 add)
-void  fn_8015FDE8(u8* out, u8* v, f32* s);                          // 0x8015FDE8 (vec4 * scalar)
-void  fn_8015FED8(u8* out, u8* a, u8* b);                           // 0x8015FED8 (vec4 sub)
-void  fn_8015FFEC(u8* a, u8* b);                                    // 0x8015FFEC (a += b, vec4)
+void  Vec4SetAll(u8* out, u8* in);                                 // 0x8015FD30
+void  Vec4Sum(u8* out, u8* a, u8* b);                           // 0x8015FDA4 (vec4 add)
+void  Vec4MulScalar(u8* out, u8* v, f32* s);                          // 0x8015FDE8 (vec4 * scalar)
+void  Vec4Sub(u8* out, u8* a, u8* b);                           // 0x8015FED8 (vec4 sub)
+void  Vec4AddTo(u8* a, u8* b);                                    // 0x8015FFEC (a += b, vec4)
 void  fn_8016EB0C(u8* a3, f32 f1, f32 f2);                          // 0x8016EB0C
 void  fn_8016EB60(u8* v, u8* w);                                    // 0x8016EB60 (v.w = *w)
 void  fn_8016F6F0(u8* out, u8* v);                                  // 0x8016F6F0 (out = v.w)
@@ -172,7 +172,7 @@ extern "C" {
 // Midpoint displacement of the bolt's points between indices lo and hi (points are 0xC bytes
 // apart from +0x4C): the middle point is the average of the ends plus a random offset in
 // +-(scale * obj[0x34] * proto[0x4C]), then both halves recurse with a quarter of the scale.
-void fn_801BCD88(u8* obj, s32 lo, s32 hi, f32 scale) {
+void Lightning_DisplaceBolt(u8* obj, s32 lo, s32 hi, f32 scale) {
     s32 span = hi - lo;
     s32 mid = lo + ((s32)(((u32)span >> 31) + span) >> 1);
     if (span <= 1) return;
@@ -215,8 +215,8 @@ void fn_801BCD88(u8* obj, s32 lo, s32 hi, f32 scale) {
         *(f32*)(pq + 0x50) = by + py;
         *(f32*)(pq + 0x54) = bz + ((amp2 * r2) - amp2);
         if (span2 > 2) {
-            fn_801BCD88(obj, lo, mid2, 0.5f * (0.5f * scale));
-            fn_801BCD88(obj, mid2, mid, 0.5f * (0.5f * scale));
+            Lightning_DisplaceBolt(obj, lo, mid2, 0.5f * (0.5f * scale));
+            Lightning_DisplaceBolt(obj, mid2, mid, 0.5f * (0.5f * scale));
         }
     }
 
@@ -240,8 +240,8 @@ void fn_801BCD88(u8* obj, s32 lo, s32 hi, f32 scale) {
         *(f32*)(pq + 0x50) = by + py;
         *(f32*)(pq + 0x54) = bz + ((amp3 * r3) - amp3);
         if (span3 > 2) {
-            fn_801BCD88(obj, mid, mid3, 0.5f * (0.5f * scale));
-            fn_801BCD88(obj, mid3, hi, 0.5f * (0.5f * scale));
+            Lightning_DisplaceBolt(obj, mid, mid3, 0.5f * (0.5f * scale));
+            Lightning_DisplaceBolt(obj, mid3, hi, 0.5f * (0.5f * scale));
         }
     }
 }
@@ -403,7 +403,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     fn_800636A0();
     fn_80082F68(sp250, (f32*)defB);
     Vec4RandomBetween((u8*)sp310, (u8*)sp250, defB);
-    fn_8015FFEC((u8*)sp310, defA);
+    Vec4AddTo((u8*)sp310, defA);
 
     switch (ParticleDef_GetShapeKind(proto)) {
     case 1: {
@@ -414,7 +414,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         if (fn_801CC8F4(proto, 0) != 0) {
             Particle_SetPosition(p, fn_801D007C(*(u8**)(em + 0x5C)));
             if (Vec4IsNearZero(fn_801D010C(*(u8**)(em + 0x5C))) == 0) {
-                fn_8015FED8((u8*)sp240, (u8*)basePos, fn_801CBD28(em));
+                Vec4Sub((u8*)sp240, (u8*)basePos, fn_801CBD28(em));
                 Particle_SetPosition(p, (u8*)sp240);
             }
         } else {
@@ -433,7 +433,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         } else {
             Vec3SetUnitZ((Vec3*)sp200);
             fn_80082BE0((u8*)sp210, (u8*)sp200);
-            fn_8015FDE8((u8*)sp220, (u8*)sp210, &sp90);
+            Vec4MulScalar((u8*)sp220, (u8*)sp210, &sp90);
             fn_8015EC78(Particle_GetVelocity(p), (u8*)sp220);
         }
         break;
@@ -446,7 +446,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         if (fn_801CC8F4(proto, 0) != 0) {
             Particle_SetPosition(p, fn_801D007C(*(u8**)(em + 0x5C)));
             if (Vec4IsNearZero(fn_801D010C(*(u8**)(em + 0x5C))) == 0) {
-                fn_8015FED8((u8*)sp1F0, (u8*)basePos, fn_801CBD28(em));
+                Vec4Sub((u8*)sp1F0, (u8*)basePos, fn_801CBD28(em));
                 Particle_SetPosition(p, (u8*)sp1F0);
             }
         } else {
@@ -551,12 +551,12 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             if (fn_80058BE8(&sp80, &sp50) != 0) {
                 Vec3Length(&sp48, (Vec3*)fn_801CC8E0(p));
                 fn_8016F784((u8*)&sp4C, (u8*)&sp90, (u8*)&sp48);
-                fn_8015FDE8((u8*)sp150, fn_801CC8E0(p), &sp4C);
+                Vec4MulScalar((u8*)sp150, fn_801CC8E0(p), &sp4C);
                 fn_8015EC78((u8*)sp2D0, (u8*)sp150);
             } else {
                 Vec3SetUnitZ((Vec3*)sp124);
                 fn_80082BE0((u8*)sp130, (u8*)sp124);
-                fn_8015FDE8((u8*)sp140, (u8*)sp130, &sp90);
+                Vec4MulScalar((u8*)sp140, (u8*)sp130, &sp90);
                 fn_8015EC78((u8*)sp2D0, (u8*)sp140);
             }
         }
@@ -579,18 +579,18 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             ScalarCopy((u8*)&sp90, (u8*)&sp38);
             Vec3Length(&sp30, (Vec3*)fn_801D0224(em));
             fn_8016F784((u8*)&sp34, (u8*)&sp90, (u8*)&sp30);
-            fn_8015FDE8((u8*)sp108, fn_801D0224(em), &sp34);
+            Vec4MulScalar((u8*)sp108, fn_801D0224(em), &sp34);
             fn_8015EC78((u8*)sp2B0, (u8*)sp108);
         }
-        fn_8015FDA4((u8*)spF8, (u8*)sp2D0, (u8*)sp2C0);
+        Vec4Sum((u8*)spF8, (u8*)sp2D0, (u8*)sp2C0);
         fn_8015EC78(Particle_GetVelocity(p), (u8*)spF8);
-        fn_8015FFEC(Particle_GetVelocity(p), (u8*)sp2B0);
+        Vec4AddTo(Particle_GetVelocity(p), (u8*)sp2B0);
         fn_8016F6F0((u8*)&sp7C, fn_801CC8E0(p));
         ScalarSet(&sp2C, Emitter_GetScale(em));
         Vec3ScaleBy((Vec3*)fn_801CC8E0(p), &sp2C);
         fn_8016EB60(fn_801CC8E0(p), (u8*)&sp7C);
         if (fn_801CC8F4(proto, 0) == 0) {
-            fn_8015FFEC(fn_801CC8E0(p), (u8*)basePos);
+            Vec4AddTo(fn_801CC8E0(p), (u8*)basePos);
         }
         break;
     }
@@ -636,7 +636,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
                 ScalarZero(&sp1C);
                 fn_8016EB60((u8*)sp290, (u8*)&sp1C);
             }
-            fn_8015FFEC(Particle_GetRotation(p), (u8*)sp290);
+            Vec4AddTo(Particle_GetRotation(p), (u8*)sp290);
         } else if (fn_801CC8F4(proto, 4) != 0) {
             fn_800526D0((u8*)sp340);
             fn_801C9DF0(em, (f32*)Particle_GetVelocity(p), sp340, 0.0f);
@@ -659,10 +659,10 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     Particle_SetBaseSize(p, (u8*)spB8);
     if (fn_80058C00(Vec4GetW(ParticleDef_GetSizeVariance(proto))) == 0) {
         fn_8016F6F0((u8*)&sp18, ParticleDef_GetSizeVariance(proto));
-        fn_8015FD30((u8*)sp270, (u8*)&sp18);
+        Vec4SetAll((u8*)sp270, (u8*)&sp18);
         Vec4RandomSpreadClamped((u8*)sp260, ParticleDef_GetSizeCurve(proto), (u8*)sp270, 0.0001f, 65535.0f);
         fn_8016F6F0((u8*)&sp14, (u8*)sp260);
-        fn_8015FD30((u8*)spA8, (u8*)&sp14);
+        Vec4SetAll((u8*)spA8, (u8*)&sp14);
         Particle_SetBaseSize(p, (u8*)spA8);
     }
     f32 f30 = fn_801D0954(proto);
@@ -705,7 +705,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     if (ParticleDef_GetLinkedEffect(proto) != 0) {
         if (fn_801CC8F4(proto, 0) != 0) {
             u8* pos = fn_801CC8E0(p);
-            fn_8015FDA4((u8*)sp98, fn_801CBD28(em), pos);
+            Vec4Sum((u8*)sp98, fn_801CBD28(em), pos);
             if (SpawnEffectAt(fxMgr, (u32)ParticleDef_GetLinkedEffect(proto), sp98, (u8**)(p + 0x90)) == 0) {
                 *(u8**)(p + 0x90) = NULL;
             }

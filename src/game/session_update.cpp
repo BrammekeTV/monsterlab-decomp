@@ -60,7 +60,7 @@ void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void   fn_801E7E28(void* p);
 BOOL   NetDriver_IsServerOrOffline(void);  BOOL fn_801F525C(void);
 void   fn_801F357C(void);  void fn_801F3BB8(void);  void fn_801F401C(void);  void fn_801F487C(void);
-s32 fn_801FCA38(f32 x, f32 y);
+s32 HomeButtonIcon_Show(f32 x, f32 y);
 void   AudioSetPaused(void* audio, int paused);          // 0x801FF708
 void   SaveAddPlayTime(void* save, s64 seconds);         // 0x80225674
 void   fn_80225C10(void* save, s32 unused, s32 hi, s32 lo);   // 0x80225C10 (64-bit value at save +0x140: the Wii passes it in r5:r6)
@@ -359,7 +359,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             }
         }
         fn_8000B9CC(s, dt);
-        if (gAudioOverride == 1 && fn_80147554(0x108B)) fn_801FCA38(lbl_805FBA80, lbl_806002D8);
+        if (gAudioOverride == 1 && fn_80147554(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
 
         if (s->flags & SFLAG_ENTERED) {
             u32 status = 0;
@@ -415,7 +415,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
 
     case 7:
         fn_8000B9CC(s, dt);
-        if (gAudioOverride == 1 && fn_80147554(0x108B)) fn_801FCA38(lbl_805FBA80, lbl_806002D8);
+        if (gAudioOverride == 1 && fn_80147554(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
         WorldPreUpdate(gWorldState);
         break;
 

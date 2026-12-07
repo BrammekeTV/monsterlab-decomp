@@ -93,7 +93,7 @@ void   fn_801E7E28(void* p);                                          // 0x801E7
 
 void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EEB20
 void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070
-void*  fn_801EF484(u8* heap, u8* p, u32 size);                        // 0x801EF484
+void*  Heap_Realloc(u8* heap, u8* p, u32 size);                        // 0x801EF484
 
 void   StatusFlags_Set(u32 button);                                       // 0x801F5724
 void   fn_801F57A4(s32 v);                                            // 0x801F57A4
@@ -869,7 +869,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     if (p != NULL) {
         lbl_805FB7D4 += 1;
         if (lbl_805FB7D4 == 0) lbl_805FB7D0 += 1;
-        out = fn_801EF484(HeapOf(p), p, size);
+        out = Heap_Realloc(HeapOf(p), p, size);
     } else {
         lbl_805FB7D4 += 1;
         if (lbl_805FB7D4 == 0) lbl_805FB7D0 += 1;

@@ -20,7 +20,7 @@ void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                             
 void  fn_8016A3F8(u8* p);                                                         // 0x8016A3F8
 void  fn_8016A43C(u8* p);                                                         // 0x8016A43C
 void  fn_8016A788(u8* p);                                                         // 0x8016A788
-void  fn_80173944(u8* obj);                                                       // 0x80173944
+void  Skeleton_BuildBoneMatrices(u8* obj);                                                       // 0x80173944
 s32 fn_801B8474(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
 void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
 s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
@@ -493,7 +493,7 @@ f32 fn_8018AF28(u8* obj, f32* a, f32* b) {
         }
         fn_8016A43C(track);
         fn_8016A788(track);
-        fn_80173944(*(u8**)obj);
+        Skeleton_BuildBoneMatrices(*(u8**)obj);
         root = *(u8**)obj;
         u8* base = *(u8**)(root + 0x4);
         u8* pa = base + *(s32*)(obj + 0xA0) * 0x30;

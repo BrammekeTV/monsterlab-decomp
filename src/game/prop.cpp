@@ -47,7 +47,7 @@ u8*   fn_8018C47C(u8* obj);                                    // 0x8018C47C
 
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                          // 0x801AC184
 
-void* fn_801AC460(u8* anim, s32 a);                            // 0x801AC460
+void* AnimSet_GetSubAnim(u8* anim, s32 a);                            // 0x801AC460
 
 void  fn_801B1778(void* p, s32 a);                             // 0x801B1778
 
@@ -127,7 +127,7 @@ void  Impact_PlaySoundAndEffect(s32 action, void* obj, void* other, const f32* p
 
 u8*  AnimSetGetClip(void* set, s32 index);                        // 0x801AC164
 
-s32  fn_801AC51C(u8* p, u8* obj, u8* target);                     // 0x801AC51C
+s32  AnimSet_BindSubAnim(u8* p, u8* obj, u8* target);                     // 0x801AC51C
 
 void* SpawnHelper(void* owner, void* arg);                              // 0x8000C478 (arg is a pointer here, s32 elsewhere)
 
@@ -276,7 +276,7 @@ void Prop_SetAnimState(u8* arg0, s8 arg1) {
         *(s32*)(arg0 + 0x15C) = *(s32*)(arg0 + 0x15C) & ~1;
         u8* clip = AnimSetGetClip(set, (s32)arg1);
         if (clip != NULL) {
-            fn_801AC51C(clip, *(u8**)(arg0 + 0xA0), arg0);
+            AnimSet_BindSubAnim(clip, *(u8**)(arg0 + 0xA0), arg0);
             if (*(s32*)(clip + 0xC) & 8) {
                 u8* obj = *(u8**)(arg0 + 0x4);
                 *(s32*)(obj + 0x2C) = *(s32*)(obj + 0x2C) | 2;
@@ -387,7 +387,7 @@ void Prop_SetState(u8* prop, u32 state, f32 t) {
                 SysSprintf(buf, "ERROR - unable to find anim [%d] for prop (%s) ...\n", (s32)state, prop + 0x108);
                 return;
             }
-            u8* clip = (u8*)fn_801AC460(anim, *(u16*)(*(u8**)(prop + 4) + 0x32));
+            u8* clip = (u8*)AnimSet_GetSubAnim(anim, *(u16*)(*(u8**)(prop + 4) + 0x32));
             if (clip == NULL && *(s32*)*(u8**)(prop + 0xA0) != 0) clip = fn_8018C47C(*(u8**)(prop + 0xA0));
             if (clip != NULL) {
                 u32 fl = 0;

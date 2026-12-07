@@ -9,7 +9,7 @@ extern "C" {
 void   fn_80142ED0(u8* base, s32 size);          // 0x80142ED0 (DCFlushRange)
 void   fn_80157324(void);                        // 0x80157324
 void   fn_80157D6C(u8* dst, u8* src, s32 w, s32 h);   // 0x80157D6C
-void   fn_801588D8(void);                        // 0x801588D8
+void   ScreenCapture_SetupGX(void);                        // 0x801588D8
 void   fn_80159258(void);                        // 0x80159258
 u8*    fn_8015ECA0(u8* a3);                      // 0x8015ECA0
 void   fn_801697E0(u8* a, u8* b);                // 0x801697E0
@@ -303,7 +303,7 @@ void fn_8015A02C(void) {
         GXWGFifo._u32 = 0x48000100;
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = 0x47000100;
-        fn_801588D8();
+        ScreenCapture_SetupGX();
     }
 }
 

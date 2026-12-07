@@ -31,7 +31,7 @@ extern "C" void View_8015EC78(u8* dst, u8* src) {
 }
 
 // 0x8015FD0C
-extern "C" void fn_8015FD0C(u8* dst, u8* src) {
+extern "C" void Vec4Copy(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);

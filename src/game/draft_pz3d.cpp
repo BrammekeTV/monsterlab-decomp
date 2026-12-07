@@ -384,7 +384,7 @@ void fn_801F31A8(void) {
 // the clip's +0 as the started object's +0x1C; or (clip == NULL) frees b's entry via fn_8018C48C.
 // Posts event 0x7C (unless obj->+4->+0x20 bit 0x04000000 is set) carrying the clip id (+0x3C, or -1) and a.
 // Returns 1 if a clip was started.
-s32 fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
+s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
     s32 started = 0;
     if (clip != NULL) {
         u16 key = *(u16*)(*(u8**)(obj + 4) + 0x32);

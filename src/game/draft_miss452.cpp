@@ -88,7 +88,7 @@ u8* fn_800BF2AC(u8* p) {
 // 0x800BF710
 // Adds delta to the value at +0x264, clamps it to [lbl_805FE33C, lbl_805FE340], and fires
 // the two change events (below the lower bound, and above the stored maximum at +0x268).
-void fn_800BF710(u8* p, f32 delta) {
+void MysticBrewVortex_AddMeter(u8* p, f32 delta) {
     if (delta < lbl_805FE33C) {
         EventSend(gEventMgr, p, NULL, 0x80E3B472u, 0, 0, 1, 0);
         *(f32*)(p + 0x268) = *(f32*)(p + 0x264);

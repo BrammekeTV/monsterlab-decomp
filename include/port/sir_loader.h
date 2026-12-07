@@ -260,7 +260,7 @@ enum {
 // ---------------------------------------------------------------------------------------------
 typedef struct SirTexture {
     u32   headerSize;     // 0x00: 0x54 (data)
-    u16   size[2];        // 0x04: width, height (code: fn_801FCA38 safe-area test)
+    u16   size[2];        // 0x04: width, height (code: HomeButtonIcon_Show safe-area test)
     u16   gxSize[2];      // 0x08: width, height written to GX TX_SETIMAGE0 (code: UIRenderModule_DrawQuad)
     u8    unk0C[4];       // 0x0C: no reader found; +0x0E is the bits per pixel in every texture
     u8    unk10;
@@ -339,7 +339,7 @@ typedef struct SirActionTable {
 // ---------------------------------------------------------------------------------------------
 // Screen state machines (header slot 0xD98: the screen list; slot 0xD9C: the HUD, which holds up
 // to 256 of them). Layout from HudUpdateScreens (0x801BB5BC), HudCheckEventTriggers, HudSendEvent,
-// HudFollowTransition, fn_801BC5F0 and the five classes fn_801BC5F0 installs.
+// HudFollowTransition, FSM_FixupVtables and the five classes FSM_FixupVtables installs.
 //
 //   machine     0x70 bytes: definition, current / previous / pending state, flags, timer, value table
 //   definition  states (0x30 bytes each), node pointers, shared events, key, start node at +0x34

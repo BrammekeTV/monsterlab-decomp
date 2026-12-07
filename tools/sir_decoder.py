@@ -1068,7 +1068,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
     ents, scene, machines, projectiles = [], [], [], []
     animsets = set()
     # Skeleton animation: an entity's animation object (+0xA0), skeletons, their mode 0 players and
-    # the clips (tracks of 16-byte keys), as fn_8018B2CC, fn_80173944 and fn_8016A788 read them.
+    # the clips (tracks of 16-byte keys), as fn_8018B2CC, Skeleton_BuildBoneMatrices and fn_8016A788 read them.
     animobjs, skels, clipset, skelplayers = set(), set(), set(), set()
     def clip(t):
         if not inz(t, 0x30) or t in clipset: return
@@ -1257,7 +1257,7 @@ def zone_dump(L, sec, base, hud, roots, scene_roots, pooltabs, records=(), lists
             L.append('entdef %s f24 %08x w2c %08x acts %s %s %08x wbc %08x state %s anims %s' % (
                 ptr(u(o + 0x9C)), U(img, q + 0x24), U(img, q + 0x2C), W(img, q + 0x68, 3), W(img, q + 0x78, 4), U(img, q + 0x98), U(img, q + 0xBC),
                 W(img, q + 0x0C, 4), ptr(U(img, q + 0x48))))
-            # The definition's animation table, as Prop_SetState uses it (fn_801AC184, fn_801AC460).
+            # The definition's animation table, as Prop_SetState uses it (fn_801AC184, AnimSet_GetSubAnim).
             st = U(img, q + 0x48)
             sl = loc(st, 0x20)
             if sl and st not in animsets:

@@ -13,7 +13,7 @@ void  GameLog(int level, int category, const char* fmt, ...);   // 0x8000B2F0
 u8    SCGetLanguage(void);
 s32   GetRegion(void);                         // 0x8001425C: 0 = NA, 1 = EU
 BOOL  fn_80147554(s32);
-s32 fn_801FCA38(f32 x, f32 y);
+s32 HomeButtonIcon_Show(f32 x, f32 y);
 s64   TimerElapsed(void* timer);               // 0x801425DC
 f32 TimerReset(u8* timer);                 // 0x80142744
 void  RendClear(int flags, int a, int b, f32 depth);   // 0x801534F0
@@ -21,7 +21,7 @@ void  RendBeginFrame(void);                    // 0x8014F0A0
 void  RendEndFrame(void);                      // 0x801508AC
 void  RendFlush(void);                         // 0x80150148
 s32   ScreenSetsDraw(void* sets, int pass);    // 0x8018CD70
-void  fn_801FC0A0(void); void fn_801FC1EC(void);
+void  HomeButtonIcon_UpdateFade(void); void HomeButtonIcon_Draw(void);
 void* ScreenSetsCurrent(void* sets);           // 0x8018D1E4
 void* ScreenSetGetStrings(void* set);          // 0x80198E20
 void* StringsLookup(void* strings, s32 id);    // 0x80199AEC
@@ -209,7 +209,7 @@ extern "C" s32 LoadingScreenTick(int unused, f32 dt) {
         gLoadingAnim->SetProgress(gLoadingProgress);
     }
 
-    if (gAudioOverride == 1 && fn_80147554(0x108B)) fn_801FCA38(lbl_805FBA80, lbl_806002D8);
+    if (gAudioOverride == 1 && fn_80147554(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
 
     if ((s32)TimerElapsed(gLoadingTimer) < 20000) return 0;
     TimerReset(gLoadingTimer);
@@ -220,8 +220,8 @@ extern "C" s32 LoadingScreenTick(int unused, f32 dt) {
     ScreenSetsDraw(gScreenSets, 1);
     ScreenSetsDraw(gScreenSets, 2);
     if (gLoadingAnim != NULL) gLoadingAnim->Draw();
-    fn_801FC0A0();
-    fn_801FC1EC();
+    HomeButtonIcon_UpdateFade();
+    HomeButtonIcon_Draw();
     RendEndFrame();
     RendBeginFrame();
     RendFlush();

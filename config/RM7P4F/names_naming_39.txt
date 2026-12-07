@@ -1,0 +1,100 @@
+# naming_39: names from reading the code/asm (old new  # evidence)
+fn_800BF700 MysticBrewVortex_ResetMeter  # writes the start constant into the meter (+0x264) and its maximum (+0x268); caller MysticBrew_Clear
+fn_800BF710 MysticBrewVortex_AddMeter  # adds delta to the meter at +0x264, clamps, fires the low/high change events; caller MysticBrew_TestProjectileHit
+fn_800BF870 MysticBrewVortex_GetMeter  # returns the float at +0x264; caller MysticBrew_GetMeter
+fn_800BF878 MysticBrewVortex_SetMeter  # sets the meter at +0x264 clamped to 0..100 with the same low/high events; caller MysticBrew_UpdateGame
+fn_800BF97C MysticBrewZones_Init  # initialises the zone block (state -1, 4-element array setup, floats zeroed)
+fn_800BFA58 MysticBrewZones_Delete  # deleting destructor of the same block (4 x 0x48-byte array at +0x14); caller MysticBrew_Delete
+fn_800BFAC0 MysticBrewZones_SetPosition  # sets the block position and flags the attached owner; callers MysticBrew_ResetGame
+fn_800BFBB0 MysticBrewZones_SetupZone  # registers an object in slot idx 0..3 and fills its child-node lists; caller MysticBrew_SetupZone
+fn_800BFF64 MysticBrewZones_Update  # timer countdown, drops the selected target, sends event 0x5520DBE9, moves the follow point; caller MysticBrew_UpdateObjects
+fn_8015F224 ColorRampFade_Update  # per-frame update of the colour-ramp fade: moves the level (+0x14C) to the target (+0x150) by dt*rate
+fn_8015F4CC ColorRampFade_BuildTables  # builds the fade's three 256-entry colour tables
+fn_8015FD0C Vec4Copy  # copies four floats src -> dst
+fn_8015FD30 Vec4SetAll  # sets all four floats to one scalar
+fn_8015FDA4 Vec4Sum  # out = a + b over four floats
+fn_8015FDE8 Vec4MulScalar  # out = a * s over four floats
+fn_8015FE20 Vec4Mul  # out = a * b component-wise
+fn_8015FE64 Vec4Min  # out = min(a, b) component-wise
+fn_8015FED8 Vec4Sub  # out = a - b over four floats
+fn_8015FF1C Vec4Max  # out = max(a, b) component-wise
+fn_8015FF90 Vec4ToInts  # truncates the four floats to ints
+fn_8015FFEC Vec4AddTo  # a += b over four floats (same shape as Vec3AddTo)
+fn_800CA290 Stitching_Tile_BuildPathNodes  # builds the smoothed path node list of the tile; only caller Stitching_Tile_Activate
+fn_800CAAE0 Stitching_PathRing_PushFront  # ring buffer push at the head (fails when full); used by the path node builder
+fn_801EF484 Heap_Realloc  # dlmalloc-style realloc on a heap; only caller MemRealloc
+fn_801EF6E8 Heap_AllocAligned  # aligned allocation from a heap; callers MemAlloc, WiiDriverHeap_Alloc, WiiDriverHeap_AllocAligned
+fn_801EFA24 BumpPool_AllocAligned  # allocates a0 bytes aligned to a1 from the static bump pool lbl_804DD100
+fn_801EFB48 BumpPool_Alloc  # allocates a0 bytes, 16-byte aligned, from the same pool
+fn_801EFC2C BumpPool_StaticInit  # static initialiser: sets up the pool at lbl_804DD100 and registers its destructor
+fn_801EFC9C StringTable_LoadLanguageFile  # loads "%s/STR_%s%s%s.TXT" (FR/GE/IT/SP/EN) into the table; only caller StringTableInit
+fn_80173944 Skeleton_BuildBoneMatrices  # walks the bone table and builds each bone matrix as local * parent with push/pop ops
+fn_80173EB0 Skeleton_BuildBoneMatricesFrom  # same bone walk starting at one bone with a supplied local matrix; caller AiCharacterOrientBoneToTarget
+fn_80204838 Movie_DrawSubtitles  # picks the subtitle block for the playback time and prints its lines; only caller MoviePlay
+fn_801FC70C Movie_DrawBackdrop  # draws the full-screen backdrop quad; only caller MoviePlay
+fn_80204210 DiscRead_StepRequest  # steps one disc read request: DVDOpen, async read + drive status poll, close; returns 1 when finished
+fn_801FCD9C AudioFx_DelayAuxCallback  # AX aux bus callback of the delay effect
+fn_801FCDCC AudioFx_ChorusAuxCallback  # AX aux bus callback of the chorus effect
+fn_801FC038 HomeButtonIcon_Init  # stores the icon image (lbl_805FBA78) and presets the quad block lbl_804FD9E0; caller GameStart
+fn_801FC0A0 HomeButtonIcon_UpdateFade  # fade timer of the icon: 250 ms in, 1000 ms hold, 250 ms out
+fn_801FC1E4 HomeButtonIcon_SetEnabled  # stores the enable byte lbl_805F98B8; only caller SetEnableHomeButtonDisableIcon
+fn_801FC1EC HomeButtonIcon_Draw  # draws the quad lbl_804FD9E0 with the fade alpha; called from every frame loop next to the fade timer
+fn_801FCA38 HomeButtonIcon_Show  # starts the icon once, clamped to the safe area; callers HandleHomeButtonIcon, GameSessionUpdate, MoviePlay
+fn_801588D8 ScreenCapture_SetupGX  # GX state + region copies of the screen-capture pass
+fn_80158530 ScreenCapture_BuildVertexGrid  # builds the 32 x 18 vertex grid and index buffer of the capture pass
+fn_80158228 ScreenCapture_LoadImageSampler  # programs image sampler idx from an image header; only caller the capture setup
+fn_800DE5B4 SphereGraph_Construct  # sets the SphereGraph vtable (lbl_8035FDE0) and clears the fields; callers CameraMode_Construct, CIDynamic constructor
+fn_800DE678 SphereGraph_TestSegments  # PointVsTaperedCapsule over every segment, keeps the nearest hit; caller CameraMode_Update
+fn_800DEC28 CIDynamic_Construct  # sets the CIDynamic vtable (lbl_8035FDF8, RTTI) and builds its SphereGraph
+fn_801AC024 AnimSet_FindNextRecordByHash  # next 0x1C-byte record after prev whose first word equals hash
+fn_801AC460 AnimSet_GetSubAnim  # entry for the sub-animation index (+0x38) in the slot of the given key; callers ProjectileAnimate, Prop_SetState
+fn_801AC51C AnimSet_BindSubAnim  # looks up the sub-animation and binds it to the target, logs "Anim not found: %s"
+fn_801AC7F0 UpperBodyAnims_ClearAll  # frees up to three upper-body slots and posts event 0x7C; callers ClearUBAnims, CharacterBase_ApplyStateChange
+fn_801AC8A0 UpperBodyAnims_Release  # releases the slot of one key and posts event 0x7C; caller CharacterBase_ApplyStateChange
+fn_801AC944 UpperBodyAnims_SetClip  # starts (clip != NULL) or clears an upper-body clip slot; caller CharacterPlayAnimUpperBody
+fn_801ACFC4 CollisionPrimitive_Construct  # sets the vtable, runs the virtual init (CollisionPrimitive_Init) and the four floats
+fn_801BC098 FSMState_Update  # fires the state's action word at +0x10 (enter is +0xC, exit +0x14); caller HudUpdateScreens
+fn_801BC350 FSMState_Enter  # fires the state's action word at +0xC, or points a sub-machine state (+0x14 set); caller HudFollowTransition
+fn_801BC1C0 FSMState_FindTransition  # looks up an event id in the state's 0xC-byte table at +0x20; caller HudSendEvent
+fn_801BC41C FSMTransition_CheckCondition  # 1 when the action word at +8 is empty, else its result; caller HudSendEvent
+fn_801BC4C4 FSMTransition_AllowsState  # membership test on the id list at +0x1C (accept or reject list by bit 0 of +0x18)
+fn_801BC6F0 FSM_FindGlobalTransition  # machine-level transition for an event id that allows the current state; caller HudSendEvent
+fn_801BC574 FSM_Fixup  # points the machine at its static block and runs the pointer fixup; caller FixupFSMPoolCallback
+fn_801BC5F0 FSM_FixupVtables  # writes the vtable of every state and node by type (0..4); only caller the fixup
+fn_801BC970 Lightning_DisplacePath  # recursive midpoint displacement of the lightning path points
+fn_801BCD88 Lightning_DisplaceBolt  # recursive midpoint displacement of the bolt points between two indices
+fn_802DE51C nw4hbm_ResFontBase_Construct  # writes the Font then the ResFontBase vtable (lbl_803ABA28, lbl_803AB9D0) and clears the two pointers
+fn_802DE560 nw4hbm_ResFontBase_Delete  # RTTI nw4hbm::ut::detail::ResFontBase slot 0x8, calls operator_delete
+fn_802DE254 nw4hbm_ResFont_Delete  # RTTI nw4hbm::ut::ResFont slot 0x8, chains to the ResFontBase destructor
+fn_802DE2AC nw4hbm_ResFont_SetResource  # checks the file, rebuilds the offsets and calls SetResourceBuffer
+fn_802DE3F0 nw4hbm_ResFont_Rebuild  # walks the file blocks (FINF/TGLF/CWDH/CMAP magics) turning offsets into pointers
+fn_802DE5A0 nw4hbm_ResFontBase_SetResourceBuffer  # stores the buffer (+0x10) and font info (+0x14) pointers
+fn_802DE5AC nw4hbm_ResFontBase_GetWidth  # slot 0xC: font info byte +0x15 (width)
+fn_802DE5B8 nw4hbm_ResFontBase_GetHeight  # slot 0x10: font info byte +0x14 (height)
+fn_802DE5C4 nw4hbm_ResFontBase_GetAscent  # slot 0x14: font info byte +0x16 (ascent)
+fn_802DE5D0 nw4hbm_ResFontBase_GetDescent  # slot 0x18: height - ascent
+fn_802DE5E4 nw4hbm_ResFontBase_GetBaselinePos  # slot 0x1C: glyph block byte +2
+fn_802DE5F8 nw4hbm_ResFontBase_GetCellHeight  # slot 0x20: glyph block byte +1
+fn_802DE608 nw4hbm_ResFontBase_GetCellWidth  # slot 0x24: glyph block byte +0
+fn_802DE618 nw4hbm_ResFontBase_GetMaxCharWidth  # slot 0x28: glyph block byte +3
+fn_802DE628 nw4hbm_ResFontBase_GetType  # slot 0x2C: returns 2 (resource font)
+fn_802DE630 nw4hbm_ResFontBase_GetTextureFormat  # slot 0x30: glyph block u16 +0xA
+fn_802DE640 nw4hbm_ResFontBase_GetLineFeed  # slot 0x34: signed font info byte +1
+fn_802DE650 nw4hbm_ResFontBase_GetDefaultCharWidths  # slot 0x38: the three width bytes at font info +4
+fn_802DE668 nw4hbm_ResFontBase_SetDefaultCharWidths  # slot 0x3C: stores the three width bytes
+fn_802DE688 nw4hbm_ResFontBase_SetAlternateChar  # slot 0x40: looks up the glyph index of a character and stores it as the alternate
+fn_802DE720 nw4hbm_ResFontBase_SetLineFeed  # slot 0x44: stores font info byte +1
+fn_802DE72C nw4hbm_ResFontBase_GetCharWidth  # slot 0x48: calls slot 0x4C and returns the char width member
+fn_802DE778 nw4hbm_ResFontBase_GetCharWidths  # slot 0x4C: glyph index lookup, then the width table entry
+fn_802DE864 nw4hbm_ResFontBase_GetGlyph  # slot 0x50: glyph index lookup, then the glyph from that index
+fn_802DE908 nw4hbm_ResFontBase_GetEncoding  # slot 0x54: font info byte +7
+fn_802DE914 nw4hbm_ResFontBase_FindGlyphIndex  # character code to glyph index through the code map chain; used by the three lookups above
+fn_802DE9E8 nw4hbm_ResFontBase_GetGlyphFromIndex  # fills the glyph record (cell, sheet, texture) for an index
+fn_802DEAEC nw4hbm_TagProcessorChar_Construct  # writes the TagProcessorBase<char> vtable (lbl_803ABAC8)
+fn_802DEAFC nw4hbm_TagProcessorChar_Delete  # RTTI nw4hbm::ut::TagProcessorBase<char> slot 0x8
+fn_802DEB3C nw4hbm_TagProcessorChar_Process  # slot 0xC: handles control codes (0xA new line, tab) while printing
+fn_802DEC9C nw4hbm_TagProcessorChar_CalcRect  # slot 0x10: same control codes while measuring, with a rect out argument
+fn_802DEED4 nw4hbm_TagProcessorWChar_Construct  # writes the TagProcessorBase<wchar_t> vtable (lbl_803ABA80)
+fn_802DEEE4 nw4hbm_TagProcessorWChar_Delete  # RTTI nw4hbm::ut::TagProcessorBase<wchar_t> slot 0x8
+fn_802DEF24 nw4hbm_TagProcessorWChar_Process  # slot 0xC, wide-character twin of the char version
+fn_802DF084 nw4hbm_TagProcessorWChar_CalcRect  # slot 0x10, wide-character twin of the char version

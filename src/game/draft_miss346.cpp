@@ -6,7 +6,7 @@
 
 extern "C" {
 void  fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);  // 0x8018B2CC
-void  fn_801BCD88(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
+void  Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
 u8* fn_801BEDBC(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent);     // 0x801BEDBC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
 u32   RandomU32(void);                                              // 0x80143460
@@ -168,8 +168,8 @@ u8* fn_801BE620(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5) {
                 f32 amp2 = 0.5f * f30 * *(f32*)(node + 0x34) * *(f32*)(*(u8**)node + 0x4C);
                 MidDisplace(node, mid, node + q * 0xC, amp2);
                 if (half > 2) {
-                    fn_801BCD88(node, 0, q, 0.5f * (0.5f * f30));
-                    fn_801BCD88(node, q, half, 0.5f * (0.5f * f30));
+                    Lightning_DisplaceBolt(node, 0, q, 0.5f * (0.5f * f30));
+                    Lightning_DisplaceBolt(node, q, half, 0.5f * (0.5f * f30));
                 }
             }
             s32 rest = n - half;
@@ -178,8 +178,8 @@ u8* fn_801BE620(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5) {
                 f32 amp3 = 0.5f * f30 * *(f32*)(node + 0x34) * *(f32*)(*(u8**)node + 0x4C);
                 MidDisplace(mid, endp, node + q2 * 0xC, amp3);
                 if (rest > 2) {
-                    fn_801BCD88(node, half, q2, 0.5f * (0.5f * f30));
-                    fn_801BCD88(node, q2, n, 0.5f * (0.5f * f30));
+                    Lightning_DisplaceBolt(node, half, q2, 0.5f * (0.5f * f30));
+                    Lightning_DisplaceBolt(node, q2, n, 0.5f * (0.5f * f30));
                 }
             }
         }

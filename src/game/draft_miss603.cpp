@@ -20,7 +20,7 @@ void MysticBrewPowerUp_UpdateDrift(u8* item, f32 dt);                           
 void MysticBrewProjectile_UpdateMove(u8* item, u8* ctx, u8* flag, f32 dt);        // 0x800BE9E0
 s32 MysticBrewProjectile_IsOutOfRange(u8* item, const f32* vec);                   // 0x800BF044
 void fn_800BF158(u8* item);                                  // 0x800BF158
-void fn_800BFF64(u8* p, f32 dt);                                      // 0x800BFF64
+void MysticBrewZones_Update(u8* p, f32 dt);                                      // 0x800BFF64
 u8* TrackPieceGroups_PickFree(u8** obj, s32 kind);                         // 0x800C253C
 void fn_800C6F18(u8* item);                                   // 0x800C6F18
 void fn_800C72C4(u8* item, u8* other);                       // 0x800C72C4
@@ -97,7 +97,7 @@ static inline u8* LowWord(u64 v) {
 // Per-frame update of the 18 + 8 + 50 entry tables: calls the per-entry update helpers with dt.
 void MysticBrew_UpdateObjects(u8* p, f32 dt) {
     s32 i;
-    fn_800BFF64(p + 0x240, dt);
+    MysticBrewZones_Update(p + 0x240, dt);
     for (i = 0; i < 0x12; i++) {
         u8* e = *(u8**)(p + 4 * i + 0x94);
         if (*(u8*)(e + 0x298) != 0) {

@@ -44,7 +44,7 @@ s32   fn_801EDF58(u8* ref);                                        // 0x801EDF58
 s32   fn_801F1D64(u8* obj, f32 dt);                                      // 0x801F1D64 (bounce task callback)
 s32   fn_801F2018(u8* task, f32 dt);                                      // 0x801F2018 (fade task callback)
 void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
-void* fn_801EF6E8(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
+void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
 BOOL  StatusFlags_Test(s32 flags);                                    // 0x801F56FC
 
 void* fn_80209814(void* v);                                      // 0x80209814
@@ -390,8 +390,8 @@ void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
     if (pool >= 0 && pool != 0x1FF) lbl_805FB79C[pool] += size;
     lbl_805FB7D4 += 1;
     if (lbl_805FB7D4 == 0) lbl_805FB7D0 += 1;
-    void* r = fn_801EF6E8(lbl_8047CAC0, align, size);
-    if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EF6E8(lbl_8047CAC0 + 0x394, align, size);
+    void* r = Heap_AllocAligned(lbl_8047CAC0, align, size);
+    if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = Heap_AllocAligned(lbl_8047CAC0 + 0x394, align, size);
     return r;
 }
 

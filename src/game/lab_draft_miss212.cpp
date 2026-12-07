@@ -59,7 +59,7 @@ s32 MysticBrewGhost_Init(u8* obj, s32 idx);                              // 0x80
 void MysticBrewPowerUp_SetKind(u8* obj, s32 idx);                              // 0x800BD948
 void fn_800BE3A4(u8* obj);                                       // 0x800BE3A4
 void fn_800BF6FC(u8* obj);                                       // 0x800BF6FC
-void fn_800BFBB0(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
+void MysticBrewZones_SetupZone(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
 void ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
 s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)

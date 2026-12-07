@@ -111,7 +111,7 @@ void fn_800BA988(u8* arg0) {
 // 0x800CAAE0
 // Ring buffer push: when the ring is not full (head != (tail + 1) % cap), moves the head back one
 // slot, stores arg1 in that slot and returns 1; returns 0 when full or arg1 is 0.
-s32 fn_800CAAE0(u8* arg0, s32 arg1) {
+s32 Stitching_PathRing_PushFront(u8* arg0, s32 arg1) {
     if (arg1 == 0) return 0;
     s32 cap = *(s32*)(arg0 + 0x10);
     s32 head = *(s32*)(arg0 + 0x8);

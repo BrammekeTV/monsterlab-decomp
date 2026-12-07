@@ -84,7 +84,7 @@ extern "C" {
 // Draws the full-screen fade quad: with lbl_805FBA7C (alpha byte) nonzero, sets the four vertex
 // colours of lbl_804FD9E0 (stride 0x18, colour at +8) to white with alpha = byte / 255 and draws
 // the quad through UIRenderModule_DrawQuad, then writes the two BP register commands.
-void fn_801FC1EC(void) {
+void HomeButtonIcon_Draw(void) {
     if (lbl_805FBA7C == 0) return;
     UIRenderModule_BeginFrame(lbl_805FB658);
     UIRenderModule_EndFrame(lbl_805FB658);

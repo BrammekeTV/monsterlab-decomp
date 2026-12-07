@@ -675,7 +675,7 @@ static void InputStepConvert(SirReloc* r, u8* step, u32 size) {
 // data and palette stay in GX layout for the port's GX layer.
 static const SirField kTextureFields[] = {
     { 0x00, SIR_U32, 1 },    // data: 0x54
-    { 0x04, SIR_U16, 4 },    // code: fn_801FCA38 (+4, +6), UIRenderModule_DrawQuad (+8, +0xA)
+    { 0x04, SIR_U16, 4 },    // code: HomeButtonIcon_Show (+4, +6), UIRenderModule_DrawQuad (+8, +0xA)
     { 0x18, SIR_U32, 1 },    // data: size of the pixel data
     { 0x1C, SIR_PTR, 2 },    // code: UIRenderModule_DrawQuad (pixel data, palette)
     { 0x24, SIR_U32, 1 },    // data
@@ -930,7 +930,7 @@ static const SirField kFsmFields[] = {
 };
 // +0x58, +0x5C (0) and +0x60 (-1) have no reader in the decompiled code and are left.
 
-// Definition. fn_801BC5F0 walks the states and nodes; fn_801BC6F0 the shared events. The words
+// Definition. FSM_FixupVtables walks the states and nodes; FSM_FindGlobalTransition the shared events. The words
 // at +0x08, +0x14, +0x18, +0x24, +0x28 (sizes next to the three arrays) and everything behind
 // the byte at +0x44 have no reader and are left.
 static const SirField kFsmDefFields[] = {
@@ -942,7 +942,7 @@ static const SirField kFsmDefFields[] = {
     { 0x20, SIR_PTR, 1 },     // code: shared events (0xC bytes each)
     { 0x2C, SIR_U32, 1 },     // code: s32 shared event count
     { 0x30, SIR_U32, 1 },     // code: key (fn_8001B044)
-    { 0x34, SIR_U32, 3 },     // the start node, a node of type 2: build-time vtable address (fn_801BC574 stores the
+    { 0x34, SIR_U32, 3 },     // the start node, a node of type 2: build-time vtable address (FSM_Fixup stores the
                               // real one), key, type (HudFollowTransition reads the type of a transition's target)
     { 0x40, SIR_PTR, 1 },     // code: its transition (fn_801BC790)
     // 0x44: u8 (fn_801BB530, fn_801BB57C)
@@ -950,25 +950,25 @@ static const SirField kFsmDefFields[] = {
 
 // State (0x30 bytes). +0x24 and +0x28 have no reader.
 static const SirField kFsmStateFields[] = {
-    { 0x00, SIR_U32, 3 },     // build-time vtable address (fn_801BC5F0 stores the real one); code: key, type (1)
-    { 0x0C, SIR_U32, 3 },     // code: action words: enter (UiState_Enter), update (fn_801BC098), exit (FSMState_Exit)
+    { 0x00, SIR_U32, 3 },     // build-time vtable address (FSM_FixupVtables stores the real one); code: key, type (1)
+    { 0x0C, SIR_U32, 3 },     // code: action words: enter (UiState_Enter), update (FSMState_Update), exit (FSMState_Exit)
     { 0x18, SIR_F32, 1 },     // code: time-out, copied to the machine's timer on enter (UiState_Enter)
     { 0x1C, SIR_U32, 1 },     // code: flags (HudUpdateScreens)
-    { 0x20, SIR_PTR, 1 },     // code: events (fn_801BC1C0, HudCheckEventTriggers)
+    { 0x20, SIR_PTR, 1 },     // code: events (FSMState_FindTransition, HudCheckEventTriggers)
     { 0x2C, SIR_U32, 1 },     // code: s32 event count
 };
 // Event of a state (HudCheckEventTriggers): id, condition word, transition.
 static const SirField kFsmEventFields[] = {
     { 0x00, SIR_U32, 2 }, { 0x08, SIR_PTR, 1 },
 };
-// Shared event of a definition (fn_801BC6F0, HudCheckEventTriggers): id, transition, condition word.
+// Shared event of a definition (FSM_FindGlobalTransition, HudCheckEventTriggers): id, transition, condition word.
 static const SirField kFsmSharedEventFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 1 }, { 0x08, SIR_U32, 1 },
 };
 
-// Node (0x30 bytes), by the type word at +0x08. fn_801BC5F0 stores the vtable for the type.
+// Node (0x30 bytes), by the type word at +0x08. FSM_FixupVtables stores the vtable for the type.
 static const SirField kFsmNodeHead[] = {
-    { 0x00, SIR_U32, 3 },     // build-time vtable address; code: key (fn_801BC4C4), type
+    { 0x00, SIR_U32, 3 },     // build-time vtable address; code: key (FSMTransition_AllowsState), type
 };
 static const SirField kFsmNodeType2[] = {
     { 0x0C, SIR_PTR, 1 },     // code: transition (fn_801BC790)
@@ -989,8 +989,8 @@ static const SirField kFsmNodeType4[] = {
 static const SirField kFsmTransitionFields[] = {
     { 0x00, SIR_U32, 1 },     // build-time vtable address; nothing stores a vtable here and no code calls through it
     { 0x04, SIR_PTR, 1 },     // code: target state or node (HudFollowTransition)
-    { 0x08, SIR_U32, 2 },     // code: condition word (fn_801BC41C), action word (fn_801BC350)
-    { 0x10, SIR_U32, 2 },     // code: +0x10 (HudFollowTransition), +0x14 (fn_801BC350)
+    { 0x08, SIR_U32, 2 },     // code: condition word (FSMTransition_CheckCondition), action word (FSMState_Enter)
+    { 0x10, SIR_U32, 2 },     // code: +0x10 (HudFollowTransition), +0x14 (FSMState_Enter)
 };
 // Transition of a shared event (0x30 bytes): the same, then the states it does or does not apply to.
 static const SirField kFsmSharedTransitionFields[] = {
@@ -998,7 +998,7 @@ static const SirField kFsmSharedTransitionFields[] = {
     { 0x04, SIR_PTR, 1 },
     { 0x08, SIR_U32, 2 },
     { 0x10, SIR_U32, 2 },
-    { 0x18, SIR_U32, 1 },     // code: bit 0: the list names the states it does not apply to (fn_801BC4C4)
+    { 0x18, SIR_U32, 1 },     // code: bit 0: the list names the states it does not apply to (FSMTransition_AllowsState)
     { 0x1C, SIR_PTR, 1 },     // code: state keys
     { 0x20, SIR_U32, 1 },     // code: s32 key count
 };
@@ -1072,7 +1072,7 @@ static SirError FsmNodePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32
         break;
     }
     default:
-        return SIR_ERR_SCREENS;   // fn_801BC5F0 has no class for it (states, type 1, are not in the node array)
+        return SIR_ERR_SCREENS;   // FSM_FixupVtables has no class for it (states, type 1, are not in the node array)
     }
     if (e != SIR_OK) return e;
     return PlanAdd(plan, off, FSM_NODE_SIZE, REGION_FSM_NODE) ? SIR_OK : SIR_ERR_SCREENS;
@@ -1122,7 +1122,7 @@ static SirError FsmDefPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         if (!ImageSpan(Be32(def + 0x10), (u64)nodes * 4, imageSize, &nodesOff) ||
             !PlanAdd(plan, nodesOff, nodes * 4, REGION_PTR_ARRAY)) return SIR_ERR_SCREENS;
         for (u32 i = 0; i < nodes; i++) {
-            e = FsmNodePlan(plan, image, imageSize, Be32(image + nodesOff + i * 4));   // fn_801BC5F0 reads every node: none may be NULL
+            e = FsmNodePlan(plan, image, imageSize, Be32(image + nodesOff + i * 4));   // FSM_FixupVtables reads every node: none may be NULL
             if (e != SIR_OK) return e;
         }
     } else if (!ImagePtrOk(Be32(def + 0x10), imageSize)) {
@@ -1443,7 +1443,7 @@ static const SirField kFxBoltFields[] = {
     { 0x2C, SIR_U32, 3 },     // code: draw mode (fn_801BF714 -> fn_801CA7B0), +0x30, +0x34 (fn_801BDB6C)
     { 0x38, SIR_U32, 1 },     // code: deepest level that still gets branches (fn_801BEDBC; 2 for lightning_boss)
     { 0x3C, SIR_U32, 2 },     // code: fn_801BDB6C
-    { 0x44, SIR_F32, 4 },     // code: fn_801BDB6C (+0x44, +0x48, +0x50), fn_801BD278, fn_801BE620, fn_801BCD88 (+0x48, +0x4C)
+    { 0x44, SIR_F32, 4 },     // code: fn_801BDB6C (+0x44, +0x48, +0x50), fn_801BD278, fn_801BE620, Lightning_DisplaceBolt (+0x48, +0x4C)
     { 0x54, SIR_F32, 1 },     // code: fn_801BF4B8
     { 0x5C, SIR_F32, 1 },     // code: fn_801BDB6C
     { 0x64, SIR_U32, 1 },     // code: fn_80007D68 stores the manager here (the file has a build-time address)
@@ -1664,12 +1664,12 @@ static const SirField kPropDefFields[] = {
 // A prop definition's animation table (+0x48), as Prop_SetState uses it:
 //   table:  +0x04 how many entries, one u16 per group (fn_801AC184; there is one group: fn_8000E488
 //           sets the count lbl_805FB698 points at to 1), +0x0C the entries, +0x10 two lists of
-//           clips, picked by the two u16 keys at +0x18, +0x1C how many clips a list has (fn_801AC460)
+//           clips, picked by the two u16 keys at +0x18, +0x1C how many clips a list has (AnimSet_GetSubAnim)
 //   entry:  0x44 bytes: +0x10 its events and +0x14 how many, +0x2C handle (fn_801AC184), +0x34 its
-//           table and +0x38 the clip's index in the lists (fn_801AC460)
+//           table and +0x38 the clip's index in the lists (AnimSet_GetSubAnim)
 //   event:  0x1C bytes: +0x00 kind (0xA83AFCFD: an action), +0x04 a condition (action word, 0x0003FFFF
 //           = none), +0x08 / +0x0C the time window in seconds, +0x18 the action word to run. The
-//           entity's update (draft_pz3e.cpp) asks fn_801ABF0C / fn_801AC024 for the events of the
+//           entity's update (draft_pz3e.cpp) asks fn_801ABF0C / AnimSet_FindNextRecordByHash for the events of the
 //           playing animation whose window holds the current time (fn_801ABD84) and hands +0x18 to
 //           TriggerDoAction. These are an attack's camera moves (PlayCameraAnimation), particle
 //           effects and sounds, and every other animation's timed actions.
@@ -1678,8 +1678,8 @@ static const SirField kAnimSetFields[] = {
     { 0x04, SIR_PTR, 1 }, { 0x0C, SIR_PTR, 3 }, { 0x18, SIR_U16, 2 }, { 0x1C, SIR_U32, 1 },
 };
 static const SirField kAnimDefFields[] = {
-    { 0x00, SIR_U32, 4 },     // code: speed (+0x00, fn_801AC51C), flags (+0x0C)
-    { 0x10, SIR_PTR, 1 },     // code: events (fn_801ABF0C, fn_801AC024),
+    { 0x00, SIR_U32, 4 },     // code: speed (+0x00, AnimSet_BindSubAnim), flags (+0x0C)
+    { 0x10, SIR_PTR, 1 },     // code: events (fn_801ABF0C, AnimSet_FindNextRecordByHash),
     { 0x14, SIR_U32, 6 },     //       their count; floats (+0x1C, +0x20) handed to fn_8018B2CC
     { 0x2C, SIR_U32, 2 }, { 0x34, SIR_PTR, 1 }, { 0x38, SIR_U32, 1 },
     { 0x3C, SIR_U32, 2 },
@@ -2228,7 +2228,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         AnyObj setPtr = AnyFind(plan, imageSize, Be32(ent + 0x9C) + 0x48, 4, REGION_PTR_ARRAY);
         if (setPtr.found && (e = AnimSetPlan(plan, image, imageSize, AnyPtr(image, imageSize, &setPtr, 0))) != SIR_OK) return e;
     }
-    // State machine holder: {machine, object}; fn_8012F8B8 hands the machine's definition to fn_801BC574.
+    // State machine holder: {machine, object}; fn_8012F8B8 hands the machine's definition to FSM_Fixup.
     if (LevelSpan(Be32(ent + 0xA4), 8, imageSize, &o)) {
         if (!PlanAdd(plan, o, 8, REGION_PTR_ARRAY)) return SIR_ERR_ENTITY;
         u32 machine = Be32(image + o), m;
@@ -2372,9 +2372,9 @@ static SirError AnimPlayerPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
 //           +0x88..+0xB0 times and speeds, +0xA0 / +0xA4 two bone indices, +0xC0..+0xE8 floats and
 //           a word at +0xD8, +0xEC a word, +0xF0 flags. The byte at +0x8C needs no conversion.
 //   skeleton: +0x04 its bones (0x30 bytes each, twelve floats), +0x08 their count, +0x0C one 8-byte
-//           entry per bone whose second word says how the walk goes on (fn_80173944), +0x14 its
+//           entry per bone whose second word says how the walk goes on (Skeleton_BuildBoneMatrices), +0x14 its
 //           player, +0x18 a block that is freed with it (fn_8017493C), +0x1C the matrix the walk
-//           starts from (fn_80173944). A scene item's +0xB0 is such a skeleton (fn_80172708).
+//           starts from (Skeleton_BuildBoneMatrices). A scene item's +0xB0 is such a skeleton (fn_80172708).
 //           +0x00 a pointer to one 0x30-byte matrix (twelve floats) per bone: a[i] of fn_801704F8,
 //           which multiplies it with b[i] from the bones at +0x04 (the same block as +0x18 in the
 //           files).
@@ -3197,7 +3197,7 @@ static const SirField kLevelHeaderFields[] = {
     { 0x1250, SIR_F32, 8 }, { 0x1270, SIR_U32, 515 },
     { 0x1A7C, SIR_U32, 1 },   // code: EntityUpdate, fn_8003E560
     // 0x1A80: the level's picture settings, 0xA0 bytes: two flag bytes, then 39 floats
-    { 0x1A84, SIR_F32, 39 },  // code: fn_8012A79C copies them all to lbl_8040D500 (fn_8015F4CC builds the
+    { 0x1A84, SIR_F32, 39 },  // code: fn_8012A79C copies them all to lbl_8040D500 (ColorRampFade_BuildTables builds the
                               //       colour tables from them); the first two also SetOptionsBrightness
 };
 
@@ -3631,7 +3631,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
         // +0x04 is the class hash (0xCC05AC21 "CIAnimatedProp" on the animated camera prop): StopUsingAnimatedCamera
         // (fn_800F6774) looks for it, and without it never hands the camera back after the village fly-over.
         if (!PlanAdd(plan, o + 4, 4, REGION_U32_ARRAY)) return SIR_ERR_LEVEL;
-        // What every type starts with (CameraMode_Update, fn_800DE678): +0x0C how many boundary nodes, +0x10
+        // What every type starts with (CameraMode_Update, SphereGraph_TestSegments): +0x0C how many boundary nodes, +0x10
         // the nodes (0x14 bytes: a word, a position, a float), +0x14 how many segments, +0x18 the
         // segments (two node indices, bytes), +0x34..+0x53 eight floats (angle, timers, blend), +0x54
         // four bytes. Type 1 follows the object at +0x58 (CIFixedTrackPlayer_Update); type 2 has a position there.
