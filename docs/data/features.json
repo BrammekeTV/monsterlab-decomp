@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "19:17",
+   "text": "Widescreen done properly: in 16:9 the battle HUD now sits at the edges of the wide picture instead of being pulled toward the middle, and the floating battle numbers land on the monsters. The 3D was already wide and unstretched; menus and conversation boxes stay centred, and a new setting (on by default) switches the edge placement; 4:3 still looks like the original. Also 160 more routines have proper names."
+  },
+  {
+   "date": "2026-12-07",
    "time": "18:41",
    "text": "146 pieces of shared game data that went by two different names now have one name everywhere."
   },
