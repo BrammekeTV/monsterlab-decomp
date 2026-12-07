@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "20:26",
+   "text": "The scripted playthrough now goes past the bug mash into the Neverglades: Igor reaches Dr. Sonderbar and takes on her tree samples quest. All 134 stages pass from boot (#539)."
+  },
+  {
+   "date": "2026-12-07",
    "time": "19:41",
    "text": "The automatic playthrough is green again: re-recorded from the treasure hunt through Bug Mashing after the battery-warning fix, 123 of 123 stages pass from boot, including Electro-Trace."
   },
