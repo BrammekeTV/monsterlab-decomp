@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "15:00",
+   "text": "107 routines of the Home button menu's screen layout now have proper names."
+  },
+  {
+   "date": "2026-12-07",
    "time": "14:53",
    "text": "99 more routines have proper names: the mystic brew meter and zones, vector maths, state machines, upper-body animations, and the Home button menu's icon and font."
   },
