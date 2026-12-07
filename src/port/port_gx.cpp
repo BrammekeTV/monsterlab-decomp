@@ -36,6 +36,29 @@ PORT_SAVED_END
 static const PortGxFilter* sFilter;    // draws the port takes out of the stream (mods), NULL: none. Not part of a savestate:
 PORT_SAVED_BEGIN                       // a state made without mods is loaded with them, and the other way round
 
+extern "C++" void* gScreenSets;        // 0x805FB654: the UI's screen sets (+0x7C: the pointer's cursor widget)
+
+// Widescreen (16:9 with the 2D layer narrowed): ScreenSet_Draw calls this before each widget it draws (and with NULL
+// after a screen) to tag the draws that follow with the widget's group, its top-level ancestor on `screen`, in BP
+// PORT_BP_UI_GROUP. The renderer keeps groups that hug a side of the screen at that side (port_gfx_d3d11.cpp,
+// UiGroupShift). The cursor is never in a group: it stays where the pointer is. Nothing is written in 4:3 or with the
+// 2D layer stretched, so the display lists are the console's.
+extern "C" void PortUiGroupMark(u8* obj, u8* screen) {
+    if (!gPortSettings.wide || gPortSettings.stretchUi) return;
+    u32 id = 0;
+    if (obj) {
+        u8* cursor = gScreenSets ? *(u8**)((u8*)gScreenSets + 0x7C) : NULL;
+        u8* top = obj;
+        for (u8* p = obj; p && p != screen; p = *(u8**)(p + 0x128)) {     // +0x128: the parent widget
+            if (p == cursor) { top = NULL; break; }
+            top = p;
+        }
+        if (top) id = (((u32)(uintptr_t)top >> 2) & 0xFFFFFF) | 1;
+    }
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = ((u32)PORT_BP_UI_GROUP << 24) | id;
+}
+
 typedef void (*GXDrawDoneCallback)(void);
 typedef void (*GXDrawSyncCallback)(u16 token);
 static GXDrawDoneCallback sDrawDoneCb;

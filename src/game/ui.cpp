@@ -105,6 +105,7 @@ extern "C" {
 void RendClear(int flags, int a, int b, f32 depth);                         // 0x801534F0
 
 s32 UIScreen_CollectDrawList(u8* arg0, s32 arg1, u8* arg2);                        // 0x801999D4
+void PortUiGroupMark(u8* obj, u8* screen);                                       // PC port (port_gx.cpp)
 
 s32 UIElement_CompareDepth(u8** a, u8** b);                                            // 0x80199540 (sort compare)
 
@@ -1579,6 +1580,7 @@ s32 ScreenSet_Draw(u8* set, s32 pass) {
                         GXWGFifo._u8 = 0x61;
                         GXWGFifo._u32 = (u32)(newMode * 2) | 0x40000000u;
                     }
+                    PortUiGroupMark(obj, widget);   // PC port: widescreen, the widget's UI group (port_gx.cpp)
                     if (*(u8**)(obj + 0x130) != NULL) {
                         GXWGFifo._u8 = 0x61;
                         GXWGFifo._u32 = 0xFE000018u;
@@ -1595,6 +1597,7 @@ s32 ScreenSet_Draw(u8* set, s32 pass) {
                 }
             }
         }
+        PortUiGroupMark(NULL, NULL);        // PC port: no UI group after the screen
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = 0xFE00000Eu;
         GXWGFifo._u8 = 0x61;

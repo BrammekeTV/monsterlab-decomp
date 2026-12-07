@@ -53,6 +53,7 @@ build\pc\monsterlab.exe                        # the launcher (docs/launcher.md)
 | `--res WxH` | output size (default 1920x1080) |
 | `--aspect 4:3\|16:9` | picture shape and the console's widescreen setting (default 16:9) |
 | `--stretch-ui` | 16:9: stretch the 2D layer over the whole width, as the console does |
+| `--ui-centred` | 16:9: narrow all of the 2D layer about the middle (no HUD kept at the sides) |
 | `--peek ADDR[:WORDS]` | print four words (or WORDS, up to 1024) of memory at a hex address when the run stops or crashes: Wii memory, or a game thread's stack (the crash report gives `esp`). Up to 16 |
 | `--watch ADDR` | report every write of the game's threads to four bytes of Wii memory (hex address): writer, new value, stack |
 | `--press BUTTON@FRAME[-FRAME]` | hold a Wii Remote button (a name from the binding table: `A`, `B`, `PLUS`, `STICK_UP`, `SWING`...) during those frames; a press without an end lasts 6 frames; `A@FROM-TO/N` is a 6-frame press every N frames in that range. For headless tests; can be given up to 2048 times |
@@ -406,6 +407,13 @@ What it does:
   instead (`Draw`), except layers of the whole screen: draws that show a frame-buffer copy, and
   ones from edge to edge with no texture or a small one (fades, backdrops; a full-screen picture
   is narrowed). `--stretch-ui` gives the console's stretched 2D.
+  HUD at the sides: `ScreenSet_Draw` tags each widget's draws with its group, the widget's top-level
+  ancestor on its screen (`PortUiGroupMark`, BP 0x7E, which the console's GX does not use). A group
+  that reached the left edge in the last frame and stayed in the left half is narrowed about the
+  left edge instead of the centre (the battle's monster boxes keep to the sides of the wide picture);
+  the same on the right. Menus, conversation boxes and anything across the middle stay centred, and
+  the cursor is never grouped. `--ui-centred` (`[display] ui_edges = 0`) centres everything as before.
+  2D the game places over a 3D position goes through `PortUiRatioFrom3D` (the battle's floating numbers).
   The mouse pointer goes through the same mapping (`PortGfxPointer`). All of this is in
   `gPortSettings` (port.h), which the settings screen will edit.
 - **Vertices.** Decoded from the stream (or from the arrays a draw indexes), then transformed,

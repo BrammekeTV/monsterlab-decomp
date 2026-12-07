@@ -16,6 +16,7 @@ extern "C" {
 typedef void (*VFlagFn)(void* self, s32 flag);
 
 extern "C" {
+f32   PortUiRatioFrom3D(f32 r);                                       // PC port (port_gfx_d3d11.cpp): widescreen
 void* ScreenSetFindElement(void* set, u32 hash);                     // 0x80198F18
 
 void* ScreenSetsCurrent(void* sets);                                 // 0x8018D1E4
@@ -581,7 +582,7 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
                 UIView_BeginFrame(gScriptCtx);
                 f32 pos[3];                         // View_ProjectPointRatios writes three ratios
                 View_ProjectPointRatios(pos, (u8*)gCurrentCamera, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
-                s32 sx = (s32)((f32)gScreenWidth * pos[0]);
+                s32 sx = (s32)((f32)gScreenWidth * PortUiRatioFrom3D(pos[0]));   // PC port: widescreen (port_gfx_d3d11.cpp)
                 s32 sy = (s32)((f32)gScreenHeight * pos[1]) - (s32)(lbl_805FD124 * rise);
                 char buf[64];
                 SysSprintf(buf, lbl_805F853C, *(s32*)(arg0 + i * 0x14 + j * 4 + 0x484));

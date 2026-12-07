@@ -65,6 +65,7 @@ BOOL PortSettingsLoad(const char* path, PortSettings* s) {
             else if (!strcmp(key, "height")) s->height = Clamp(atoi(val), 240, 8192);
             else if (!strcmp(key, "aspect")) s->wide = strcmp(val, "4:3") != 0;
             else if (!strcmp(key, "stretch_ui")) s->stretchUi = atoi(val) != 0;
+            else if (!strcmp(key, "ui_edges")) s->uiCentred = atoi(val) == 0;
             else if (!strcmp(key, "vsync")) s->vsync = atoi(val) != 0;
             else if (!strcmp(key, "fullscreen")) s->fullscreen = atoi(val) != 0;
             else if (!strcmp(key, "windows_cursor")) s->windowsCursor = atoi(val) != 0;
@@ -130,6 +131,7 @@ BOOL PortSettingsSave(const char* path, const PortSettings* s) {
     fprintf(f, "; Monster Lab PC port settings (written by the settings screen: F1 in the game)\n");
     fprintf(f, "[display]\nwidth = %d\nheight = %d\naspect = %s\nstretch_ui = %d\nvsync = %d\nfullscreen = %d\n",
             s->width, s->height, s->wide ? "16:9" : "4:3", s->stretchUi ? 1 : 0, s->vsync ? 1 : 0, s->fullscreen ? 1 : 0);
+    fprintf(f, "; ui_edges (16:9): 1 keeps the HUD the game puts at a side of the screen at that side of the wide picture, 0 centres all of the 2D layer\nui_edges = %d\n", s->uiCentred ? 0 : 1);
     fprintf(f, "; windows_cursor: 1 shows the Windows mouse cursor over the game as well as the game's own hand\nwindows_cursor = %d\n", s->windowsCursor ? 1 : 0);
     fprintf(f, "; internal frame buffer size, percent of the output picture (50-200); texture_filter: game, nearest, bilinear, 2x, 4x, 8x, 16x (anisotropic)\nrender_scale = %d\ntexture_filter = %s\n\n",
             s->renderScale, kPortFilterNames[s->texFilter >= 0 && s->texFilter < PORT_FILTER_COUNT ? s->texFilter : 0]);
@@ -173,7 +175,7 @@ int PortSelfTestSettings(void) {
 
     PortSettings want = {};
     want.width = 2560; want.height = 1440; want.wide = FALSE; want.stretchUi = TRUE; want.vsync = TRUE; want.fullscreen = TRUE;
-    want.volume = 37; want.mute = TRUE; want.renderScale = 150; want.texFilter = PORT_FILTER_AF8; want.fpsCap = PORT_FPS_UNCAPPED; want.msaa = 4; want.remoteSpeaker = FALSE; want.lighting = PORT_LIGHTING_ORIGINAL; want.exposure = 120; want.shadows = PORT_SHADOWS_ORIGINAL; want.shadowDark = 45; want.giveModParts = FALSE; want.skipLauncher = TRUE;
+    want.volume = 37; want.mute = TRUE; want.renderScale = 150; want.texFilter = PORT_FILTER_AF8; want.fpsCap = PORT_FPS_UNCAPPED; want.msaa = 4; want.remoteSpeaker = FALSE; want.lighting = PORT_LIGHTING_ORIGINAL; want.exposure = 120; want.shadows = PORT_SHADOWS_ORIGINAL; want.shadowDark = 45; want.giveModParts = FALSE; want.skipLauncher = TRUE; want.uiCentred = TRUE;
     strcpy(want.gamePath, "D:\\My games\\Monster Lab (disc).iso");
     want.dumpTextures = TRUE;
     strcpy(want.dumpDir, "D:\\My dumps");
@@ -187,7 +189,7 @@ int PortSelfTestSettings(void) {
     if (!fails) {
         if (got.width != want.width || got.height != want.height || got.wide != want.wide || got.stretchUi != want.stretchUi ||
             got.vsync != want.vsync || got.fullscreen != want.fullscreen || got.volume != want.volume || got.mute != want.mute || got.renderScale != want.renderScale || got.texFilter != want.texFilter || got.fpsCap != want.fpsCap || got.msaa != want.msaa || got.remoteSpeaker != want.remoteSpeaker || strcmp(got.gamePath, want.gamePath) || got.dumpTextures != want.dumpTextures || strcmp(got.dumpDir, want.dumpDir) ||
-            got.lighting != want.lighting || got.exposure != want.exposure || got.shadows != want.shadows || got.shadowDark != want.shadowDark || got.giveModParts != want.giveModParts || got.skipLauncher != want.skipLauncher) {
+            got.lighting != want.lighting || got.exposure != want.exposure || got.shadows != want.shadows || got.shadowDark != want.shadowDark || got.giveModParts != want.giveModParts || got.skipLauncher != want.skipLauncher || got.uiCentred != want.uiCentred) {
             PortLog("selftest settings: read back %dx%d wide %d stretch %d vsync %d fullscreen %d volume %d mute %d",
                     got.width, got.height, got.wide, got.stretchUi, got.vsync, got.fullscreen, got.volume, got.mute);
             fails++;

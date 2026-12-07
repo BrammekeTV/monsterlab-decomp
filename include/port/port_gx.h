@@ -61,6 +61,10 @@ typedef struct PortGxFilter {
 void PortGxSetFilter(const PortGxFilter* filter);      // NULL: none
 void PortGxDraw(const PortGx* g, u32 prim, const PortGxLayout* layout, u32 count, const u8* data);
 
+// Widescreen: the UI group of the draws that follow (BP 0x7E, unused by the console's GX; 0 = none). Written by
+// PortUiGroupMark from ScreenSet_Draw; the renderer snaps groups at the screen's sides to the 16:9 edges.
+#define PORT_BP_UI_GROUP 0x7E
+
 typedef struct PortGxStats {
     u32 lists, bp, cp, xf, xfIndexed, calls, draws, vertices, copies, tluts, drawDone, tokens;
 } PortGxStats;
