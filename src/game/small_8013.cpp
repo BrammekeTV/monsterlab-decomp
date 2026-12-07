@@ -12,7 +12,7 @@ extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
-void  fn_801F5714(s32 flags);                                    // 0x801F5714
+void  StatusFlags_Clear(s32 flags);                                    // 0x801F5714
 void  fn_801F5734(void* arg);                                    // 0x801F5734
 void  fn_801F51DC(s32 flag);                                     // 0x801F51DC
 void* EventPost(s32 id, s32 flags);                              // 0x801F3918
@@ -156,7 +156,7 @@ void FriendListUpdate(void) {
 
 // 0x8013B990
 // Clears the connection state words, resets the link layer (fn_801F5734, fn_801F51DC,
-// fn_801F5714) and starts the network.
+// StatusFlags_Clear) and starts the network.
 void ServerConnect(void) {
     lbl_805FB368 = 0;
     lbl_805FB36C = 0;
@@ -167,14 +167,14 @@ void ServerConnect(void) {
     lbl_805FB384 = 0;
     fn_801F5734(0);
     fn_801F51DC(0);
-    fn_801F5714(-1);
+    StatusFlags_Clear(-1);
     InitNetwork();
 }
 
 // 0x8013BC2C
 // Sends the friend-list decline event (0x37) after raising the link flag 1.
 void FriendsListSendDecline(void) {
-    fn_801F5714(1);
+    StatusFlags_Clear(1);
     EventPost(0x37, 0);
 }
 
@@ -214,7 +214,7 @@ void TransmitMe(void) {
 // 0x8013BE7C
 // Sends the aggressor-declined event (0x3C) after raising the link flag 1.
 void AggressorDeclined(void) {
-    fn_801F5714(1);
+    StatusFlags_Clear(1);
     EventPost(0x3C, 0);
 }
 

@@ -34,7 +34,7 @@ void* fn_801D40E0(s32 n);                        // small_801Dc.cpp
 void fn_801F31A8(void);                          // src/leaf
 void fn_801F38E8(s32 a);                         // disc_error.cpp
 u32 fn_801F38F8(u8* a3);                         // src/leaf
-void fn_801F5724(u32 button);                    // matchup.cpp
+void StatusFlags_Set(u32 button);                    // matchup.cpp
 void* fn_80209814(void* v);                      // small_801Dc.cpp
 
 s32 OSInitMutex(u8* p);
@@ -295,7 +295,7 @@ void fn_8020890C(u8* arg0) {
                 *(u8*)(arg0 + 0xB0) = 1;
                 lbl_805FBB6C = 0;
                 if (lbl_805FB378 == 0) {
-                    fn_801F5724(0x10000u);
+                    StatusFlags_Set(0x10000u);
                 }
             }
         } else if (*(s32*)(arg0 + 0xB4) <= 0) {

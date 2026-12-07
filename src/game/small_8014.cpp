@@ -11,8 +11,8 @@ extern "C" {
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void  fn_802E9CBC(s32 counter);                                 // 0x802E9CBC
-BOOL  fn_801F56FC(s32 flags);                                   // 0x801F56FC
-void  fn_801F5714(s32 flags);                                   // 0x801F5714
+BOOL  StatusFlags_Test(s32 flags);                                   // 0x801F56FC
+void  StatusFlags_Clear(s32 flags);                                   // 0x801F5714
 void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
 BOOL  fn_80142358(void);                                        // 0x80142358
 void  fn_80142470(void);                                        // 0x80142470
@@ -57,14 +57,14 @@ void KillMatchConnection(void) {
 // 0x801403CC
 // Reports the inverse of the 0x8000 connection status flag (returns 1 when that flag is 0).
 BOOL IsOpponentLoading(void) {
-    return fn_801F56FC(0x8000) == 0;
+    return StatusFlags_Test(0x8000) == 0;
 }
 
 // 0x80140408
 // True when the opponent has closed the connection: flag 8 is set, the
 // connection-state bit 2 is clear, and the session check passes.
 BOOL DidOpponentCloseConnection(void) {
-    if (fn_801F56FC(0x8) == 0) return 0;
+    if (StatusFlags_Test(0x8) == 0) return 0;
     if (lbl_805FB418 & 0x2) return 0;
     return fn_80142358() != 0 ? 1 : 0;
 }
@@ -72,48 +72,48 @@ BOOL DidOpponentCloseConnection(void) {
 // 0x80140458
 // True while the network is stalled (flag 0x10000 is set).
 u32 /*0x06*/ DidNetworkStall(void) {
-    return fn_801F56FC(0x10000) != 0 ? 1 : 0;
+    return StatusFlags_Test(0x10000) != 0 ? 1 : 0;
 }
 
 // 0x801404A0
 // True when our side lost the connection (flag 4 or flag 8) and the session check passes.
 BOOL DidWeLoseConnection(void) {
-    if (fn_801F56FC(0x4) == 0 && fn_801F56FC(0x8) == 0) return 0;
+    if (StatusFlags_Test(0x4) == 0 && StatusFlags_Test(0x8) == 0) return 0;
     return fn_80142358() != 0 ? 1 : 0;
 }
 
 // 0x801407C0
 // Clears the lost-connection flag (4) and wipes the 16-byte level info block.
 void ClearLostConnection(void) {
-    fn_801F5714(0x4);
+    StatusFlags_Clear(0x4);
     fn_8000B964(lbl_803C4298, 0x10);
 }
 
 // 0x801407F4
 // Clears the disc error flag (0x10) and wipes the 16-byte level info block.
 void ClearDiscError(void) {
-    fn_801F5714(0x10);
+    StatusFlags_Clear(0x10);
     fn_8000B964(lbl_803C4298, 0x10);
 }
 
 // 0x80140838
 // True when the disc error flag (0x10) is set and the session check passes.
 BOOL WasThereADiscError(void) {
-    if (fn_801F56FC(0x10) == 0) return 0;
+    if (StatusFlags_Test(0x10) == 0) return 0;
     return fn_80142358() != 0 ? 1 : 0;
 }
 
 // 0x8014087C
 // True when the network error flag (0x40) is set and the session check passes.
 BOOL WasThereANetError(void) {
-    if (fn_801F56FC(0x40) == 0) return 0;
+    if (StatusFlags_Test(0x40) == 0) return 0;
     return fn_80142358() != 0 ? 1 : 0;
 }
 
 // 0x801408C0
 // Clears the network error flag (0x40), wipes the 16-byte level info block, then runs the follow-up step.
 void ClearNetError(void) {
-    fn_801F5714(0x40);
+    StatusFlags_Clear(0x40);
     fn_8000B964(lbl_803C4298, 0x10);
     fn_80142470();
 }

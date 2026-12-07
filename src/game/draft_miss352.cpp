@@ -7,7 +7,7 @@ void*  MemAllocDefault(u32 size);                                              /
 f32    cosf(f32 x);                                                            // 0x8033EC98 (MSL)
 f32    sinf(f32 x);                                                            // 0x8033F0A4 (MSL)
 s32    fn_80138C40(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
-void   fn_80121B08(void* node);                                                // 0x80121B08
+void   ScreenText_DrawEntry(void* node);                                                // 0x80121B08
 void   fn_801EBA20(void* list, void* item);                                    // 0x801EBA20
 char*  fn_80338A9C(char* s, const char* delim);                                // 0x80338A9C (strtok)
 char*  fn_80338BC0(char* s, const char* sub);                                  // 0x80338BC0 (strstr)
@@ -232,7 +232,7 @@ s32 fn_8010F880(u32 arg0, s32 arg1, u8** arg2) {
 
 // 0x8012189C
 // Tears down both effect lists: runs the per-node cleanup and unlinks each node.
-void fn_8012189C(void) {
+void ScreenText_Flush(void) {
     u8* node;
     u8* next;
     u8* first;
@@ -242,7 +242,7 @@ void fn_8012189C(void) {
     while (node != NULL) {
         u8* link = *(u8**)(node - 4);
         next = (link != NULL) ? link + 8 : NULL;
-        fn_80121B08(node);
+        ScreenText_DrawEntry(node);
         if (!((*(u32*)(lbl_803C4298 + 0x3C) >> 1) & 1)) {
             fn_801EBA20(*(void**)(lbl_803C2A20 + 0x10), node);
         }
@@ -256,7 +256,7 @@ void fn_8012189C(void) {
     while (node != NULL) {
         u8* link = *(u8**)(node - 4);
         next = (link != NULL) ? link + 8 : NULL;
-        fn_80121B08(node);
+        ScreenText_DrawEntry(node);
         fn_801EBA20(*(void**)(lbl_803C2A20 + 0x418), node);
         node = next;
     }

@@ -5,8 +5,8 @@
 extern "C" {
 
 u32   StrLength(const char* s);
-u16   fn_8021F448(void* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
-void fn_8021F8D8(u8* arg0);                              // 0x8021F8D8
+u16   MidiFile_GetTrackCount(void* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
+void MidiPlayer_Rewind(u8* arg0);                              // 0x8021F8D8
 void  fn_8021FB28(void);                                        // 0x8021FB28: returns 0
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 void  fn_8021FF9C(void* p, void* v);                            // 0x8021FF9C: stores v at +0x18
@@ -29,7 +29,7 @@ void fn_80220188(u8* arg0, u8* handled, u32 arg2) {
     fn_802209CC(arg0 + 0x20, 0, 0x30);
     *(u8**)(arg0 + 0x50) = 0;
     fn_802209CC(flags, 0, 3);
-    for (i = 0; i < (s32)fn_8021F448(*(void**)arg0); i++, off += 0x20) {
+    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
         if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
             u32 k = 4;
             u32 j;
@@ -83,11 +83,11 @@ void fn_80220188(u8* arg0, u8* handled, u32 arg2) {
 }
 
 // 0x80220404
-// Same slot binding as fn_80220188 without the handled flags, then reset the panel via fn_8021F8D8.
+// Same slot binding as fn_80220188 without the handled flags, then reset the panel via MidiPlayer_Rewind.
 void fn_80220404(u8* arg0, u32 arg1) {
     s32 i;
     s32 off = 0;
-    for (i = 0; i < (s32)fn_8021F448(*(void**)arg0); i++, off += 0x20) {
+    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
         if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
             u32 k = 4;
             u32 j;
@@ -126,7 +126,7 @@ void fn_80220404(u8* arg0, u32 arg1) {
             else        fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
         }
     }
-    fn_8021F8D8(arg0);
+    MidiPlayer_Rewind(arg0);
     *(s32*)(arg0 + 0x5070) = 0;
 }
 

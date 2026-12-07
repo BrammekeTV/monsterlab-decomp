@@ -22,7 +22,7 @@ void  SleepMicroseconds(int unused, u32 us);            // 0x80142818
 f32   TimerGetSeconds(void* timer);                     // 0x80142538
 f32 TimerReset(u8* timer);                          // 0x80142680
 s32   GetRegion(void);                                // 0x8001425C: 0 = NA, 1 = EU
-BOOL  fn_801F56FC(s32);  void fn_801F38E8(s32); void fn_8013BD7C(void); void fn_801F5724(s32);
+BOOL  StatusFlags_Test(s32);  void fn_801F38E8(s32); void fn_8013BD7C(void); void StatusFlags_Set(s32);
 void  ShowSystemMessage(const char* msg, BOOL (*poll)(void));   // 0x801EE588
 s32   GameHasSysEvent(void);                            // 0x8000CF8C
 s32   GameGetSysEvent(void);                            // 0x8000CFA0
@@ -133,10 +133,10 @@ static void DiscErrorHandler(void) {
         }
     }
 
-    if (lbl_805FB970 != 0 && !fn_801F56FC(2)) {
+    if (lbl_805FB970 != 0 && !StatusFlags_Test(2)) {
         if (lbl_805FBB64 != 0) fn_801F38E8(1);
         else                   fn_8013BD7C();
-        fn_801F5724(0x110);
+        StatusFlags_Set(0x110);
     }
 
     for (s32 chan = 0; chan < 4; chan++) WPADControlMotor(chan, 0);   // stop rumble

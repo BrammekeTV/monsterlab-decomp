@@ -27,11 +27,11 @@ const char* FormatHashString(u32 hash);                                    // 0x
 void*  fn_80209814(void* v);                                          // 0x80209814
 u32    fn_8020A9A8(s32 handle);                                       // 0x8020A9A8
 
-u8*    fn_8021F32C(u8* p);                                            // 0x8021F32C
-u8*    fn_8021F368(u8* p, u8* seq);                                   // 0x8021F368
-u32    fn_8021F7C0(u8* p);                                            // 0x8021F7C0
-u32    fn_8021F7E8(u8* p);                                            // 0x8021F7E8
-s32    fn_8021FAA8(u8* p);                                           // 0x8021FAA8
+u8*    MidiEventList_Init(u8* p);                                            // 0x8021F32C
+u8*    MidiFile_Construct(u8* p, u8* seq);                                   // 0x8021F368
+u32    MidiPlayer_GetDivision(u8* p);                                            // 0x8021F7C0
+u32    MidiPlayer_GetTicksPerSecond(u8* p);                                            // 0x8021F7E8
+s32    MidiEvent_IsNoteOn(u8* p);                                           // 0x8021FAA8
 s32    fn_8021FAFC(u8* p);                                           // 0x8021FAFC
 void   fn_8021FB28(void);                                             // 0x8021FB28
 u8*    fn_8021FFA4(u8* p, u8* seq, s32 idx, void* cbA, void* cbB, f32 f);  // 0x8021FFA4
@@ -101,7 +101,7 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     *(f32*)(self + 0x8) = 0.0f;
     *(f32*)(self + 0xC) = 0.0f;
     *(f32*)(self + 0x10) = 0.0f;
-    fn_8021F32C(self + 0x24);
+    MidiEventList_Init(self + 0x24);
     *(s32*)(self + 0x1228) = 0;
     *(s32*)(self + 0x122C) = 0;
     *(s32*)(self + 0x1230) = 0;
@@ -113,7 +113,7 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     *(s32*)(self + 0x12E8) = -1;
     SpiritDrumsMidi_LoadFiles(self, name);
     u8* seq = (u8*)fn_801D40E0(0xC);
-    if (seq != NULL) seq = fn_8021F368(seq, *(u8**)(self + 0x1234));
+    if (seq != NULL) seq = MidiFile_Construct(seq, *(u8**)(self + 0x1234));
     *(u8**)(self + 0x1238) = seq;
     f32 f31 = lbl_80347250[RaySceneTest(NULL)];
     f32 f30 = f31 + lbl_80347230[RaySceneTest(NULL)];
@@ -122,18 +122,18 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     if (p != NULL) p = fn_8021FFA4(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FAFC, (void*)fn_8021FAFC, f31);
     *(u8**)(self + 0x14) = p;
     p = (u8*)fn_801D40E0(0x5074);
-    if (p != NULL) p = fn_8021FFA4(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)fn_8021FAA8, 0.0f);
+    if (p != NULL) p = fn_8021FFA4(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, 0.0f);
     *(u8**)(self + 0x18) = p;
     p = (u8*)fn_801D40E0(0x5074);
-    if (p != NULL) p = fn_8021FFA4(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)fn_8021FAA8, f30);
+    if (p != NULL) p = fn_8021FFA4(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f30);
     *(u8**)(self + 0x1C) = p;
     p = (u8*)fn_801D40E0(0x5074);
-    if (p != NULL) p = fn_8021FFA4(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)fn_8021FAA8, f29);
+    if (p != NULL) p = fn_8021FFA4(p, *(u8**)(self + 0x1238), RaySceneTest(NULL), (void*)fn_8021FB28, (void*)MidiEvent_IsNoteOn, f29);
     *(u8**)(self + 0x20) = p;
-    f32 rate = (f32)fn_8021F7E8(*(u8**)(self + 0x14));
+    f32 rate = (f32)MidiPlayer_GetTicksPerSecond(*(u8**)(self + 0x14));
     *(f32*)(self + 0x4) = rate;
     *(f32*)(self + 0xC) = rate;
-    *(f32*)(self + 0xC) = *(f32*)(self + 0xC) * (1.0f / (f32)fn_8021F7C0(*(u8**)(self + 0x14)));
+    *(f32*)(self + 0xC) = *(f32*)(self + 0xC) * (1.0f / (f32)MidiPlayer_GetDivision(*(u8**)(self + 0x14)));
     memset(self + 0x1028, 0xFF, 0x200);
     return self;
 }

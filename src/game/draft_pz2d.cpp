@@ -21,7 +21,7 @@ u32   fn_801FCA24(void);                                          // 0x801FCA24
 void  fn_802030A8(void);                                          // 0x802030A8
 BOOL  fn_801F5220(void);                                          // 0x801F5220
 s32   fn_801F581C(void);                                          // 0x801F581C
-void  fn_801F5724(u32 button);                                    // 0x801F5724
+void  StatusFlags_Set(u32 button);                                    // 0x801F5724
 void  fn_801F5814(s32 a);                                         // 0x801F5814
 void  fn_801F5794(s32 a);                                         // 0x801F5794
 void  fn_801F5734(void* arg);                                     // 0x801F5734
@@ -276,7 +276,7 @@ void fn_80207AB8(s32 arg) {
             (*(VBoolFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
             active = 1;
         if (active != 0 && lbl_805FB978 != 0) {
-            fn_801F5724(8);
+            StatusFlags_Set(8);
             goto done;
         }
     }
@@ -285,7 +285,7 @@ void fn_80207AB8(s32 arg) {
         if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
             (*(VBoolFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
             active = 1;
-        if (active != 0) fn_801F5724(0x1000);
+        if (active != 0) StatusFlags_Set(0x1000);
     }
 done:
     fn_801F5814(0);

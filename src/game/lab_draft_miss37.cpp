@@ -16,11 +16,11 @@ s32 SaveGameRead(const char* name, void* data, u32 size);  // asm also passes r6
 extern "C" {
 
 // Callee prototypes. Definitions live in other files; types follow those definitions.
-u32 fn_8012006C(u8* p, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
-void fn_801205EC(u8* p, s32 arg1);                 // 0x801205EC
-u32 fn_8012078C(s32 a3, s32 a4);                 // 0x8012078C (leaf/auto_03_8011F410_text.cpp)
-u32 fn_801207B8(s32 a3, s32 a4);                 // 0x801207B8 (leaf/auto_03_8011F410_text.cpp)
-u32 fn_801207D0(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
+u32 LabBooks_SetSelectedRecipeItem(u8* p, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
+void LabBooks_IncrementRecipeRow(u8* p, s32 arg1);                 // 0x801205EC
+u32 LabBooks_IsValidRecipeIndex(s32 a3, s32 a4);                 // 0x8012078C (leaf/auto_03_8011F410_text.cpp)
+u32 LabBooks_IsRecipePopupOn(s32 a3, s32 a4);                 // 0x801207B8 (leaf/auto_03_8011F410_text.cpp)
+u32 LabBooks_SetRecipePopup(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
 void fn_80142870(s32 a3);                        // 0x80142870
 void Session_800D81AC(void* w);                       // 0x800D81AC
 void* fn_801D40E0(s32 n);                        // 0x801D40E0
@@ -74,37 +74,37 @@ static s32 RecipePopupQuery(void) {
 // 0x80114D90
 void Recipes_IncrementRow(s32 a0) {
     s32 r = RecipePopupQuery();
-    if (r != 0) fn_801205EC((u8*)(uintptr_t)r, a0);
+    if (r != 0) LabBooks_IncrementRecipeRow((u8*)(uintptr_t)r, a0);
 }
 
 // 0x801158F4
-// Returns the recipe-popup query result for a0 via fn_801207B8 (0 when the popup is off).
+// Returns the recipe-popup query result for a0 via LabBooks_IsRecipePopupOn (0 when the popup is off).
 s32 Recipes_IsRecipePopupOn(s32 a0) {
     s32 r = RecipePopupQuery();
-    if (r != 0) return (s32)fn_801207B8(r, a0);
+    if (r != 0) return (s32)LabBooks_IsRecipePopupOn(r, a0);
     return 0;
 }
 
 // 0x80115868
-// Returns the recipe validity result for a0 via fn_8012078C (0 when the popup query is off).
+// Returns the recipe validity result for a0 via LabBooks_IsValidRecipeIndex (0 when the popup query is off).
 s32 Recipes_IsValidRecipe(s32 a0) {
     s32 r = RecipePopupQuery();
-    if (r != 0) return (s32)fn_8012078C(r, a0);
+    if (r != 0) return (s32)LabBooks_IsValidRecipeIndex(r, a0);
     return 0;
 }
 
 // 0x801157E4
-// Forwards a0 to fn_8012006C as the selected list item when the popup query is on.
+// Forwards a0 to LabBooks_SetSelectedRecipeItem as the selected list item when the popup query is on.
 void Recipes_RenderList_SetSelectedItem(s32 a0) {
     s32 r = RecipePopupQuery();
-    if (r != 0) fn_8012006C((u8*)r, a0);
+    if (r != 0) LabBooks_SetSelectedRecipeItem((u8*)r, a0);
 }
 
 // 0x80115980
-// Forwards a0 to fn_801207D0 to set the recipe popup when the popup query is on.
+// Forwards a0 to LabBooks_SetRecipePopup to set the recipe popup when the popup query is on.
 void Recipes_SetRecipePopup(s32 a0) {
     s32 r = RecipePopupQuery();
-    if (r != 0) fn_801207D0((u8*)r, a0);
+    if (r != 0) LabBooks_SetRecipePopup((u8*)r, a0);
 }
 
 

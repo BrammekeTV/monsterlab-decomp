@@ -7,8 +7,8 @@
 extern "C" {
 s32   CameraMode_Update(u8* p, f32 dt);                                        // 0x800DECD8
 
-void  fn_801F5724(u32 button);                                           // 0x801F5724
-BOOL  fn_801F56FC(s32 flags);                                            // 0x801F56FC
+void  StatusFlags_Set(u32 button);                                           // 0x801F5724
+BOOL  StatusFlags_Test(s32 flags);                                            // 0x801F56FC
 s32   fn_801F43B0(void);                                       // 0x801F43B0 (result unused by callers here)
 void  OSUnlockMutex(u8* p);                                                // 0x8023A68C
 void  OSSleepTicks(s32 hi, u32 lo);                                       // 0x8023D3C8
@@ -243,7 +243,7 @@ void fn_802086B8(u8* arg0) {
     if (((s32 (*)(u8*))(*(void**)(*(u8**)arg0 + 0x34)))(arg0) == 0) {
         return;
     }
-    if (fn_801F56FC(4) != 0) {
+    if (StatusFlags_Test(4) != 0) {
         return;
     }
     if (lbl_805FBB54[0] != 0) {
@@ -276,7 +276,7 @@ void fn_802086B8(u8* arg0) {
                 lbl_805FBB3C = t;
                 if (!(t > lbl_80600480)) {
                     lbl_805FBB3C = lbl_80600480;
-                    fn_801F5724(0x84u);
+                    StatusFlags_Set(0x84u);
                 }
             } else {
                 lbl_805FBB3C = lbl_80600484;

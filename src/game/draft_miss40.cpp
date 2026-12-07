@@ -14,7 +14,7 @@ void*  ChoiceDestroy(void* c, s32 del);                         // 0x8020F394
 void   ChoiceInit(u8* c);
 void*  EventPost(s32 id, void* sender);                         // 0x801F3918
 
-void   fn_801F5714(s32 flags);                                  // 0x801F5714
+void   StatusFlags_Clear(s32 flags);                                  // 0x801F5714
 void   fn_8013A780(s32 a, s32 b);                                       // matchup callback
 s32    fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
 s32    fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, signature guessed by draft_batch
@@ -66,16 +66,16 @@ void SendMatchupRequest(void) {
 }
 
 // 0x8013FDBC
-// Sets the flag from fn_801F5714 and posts event 0x46 (rematch declined).
+// Sets the flag from StatusFlags_Clear and posts event 0x46 (rematch declined).
 void SendRematchDeclined(void) {
-    fn_801F5714(1);
+    StatusFlags_Clear(1);
     EventPost(0x46, NULL);
 }
 
 // 0x8013FDF8
-// Sets the flag from fn_801F5714 and posts event 0x4A (time is up).
+// Sets the flag from StatusFlags_Clear and posts event 0x4A (time is up).
 void SendTimeIsUp(void) {
-    fn_801F5714(1);
+    StatusFlags_Clear(1);
     EventPost(0x4A, NULL);
 }
 

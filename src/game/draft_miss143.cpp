@@ -46,9 +46,9 @@ void  fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016B
 void  fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
 BOOL  ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 
-BOOL  fn_801F56FC(s32 flags);                                         // 0x801F56FC
-void  fn_801F5714(s32 flags);                                         // 0x801F5714
-void  fn_801F5724(u32 button);                                        // 0x801F5724
+BOOL  StatusFlags_Test(s32 flags);                                         // 0x801F56FC
+void  StatusFlags_Clear(s32 flags);                                         // 0x801F5714
+void  StatusFlags_Set(u32 button);                                        // 0x801F5724
 s32   fn_801FCA38(f32 x, f32 y);                                      // 0x801FCA38
 void  RendSetDefaultState(void);
 
@@ -99,8 +99,8 @@ static inline s32 GS(s32 off) { return *(s32*)(GetGlobalSettings() + off); }
 
 // True when the button or pad combination that cancels the matchup countdown is pressed.
 static inline BOOL MatchupCancelPressed(void) {
-    if (fn_801F56FC(0x10) != 0 && fn_80142358() != 0) return 1;
-    if ((fn_801F56FC(4) != 0 || fn_801F56FC(8) != 0) && fn_80142358() != 0) return 1;
+    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) return 1;
+    if ((StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0) return 1;
     return 0;
 }
 
@@ -188,13 +188,13 @@ void fn_80140D3C(void) {
     }
     void* set = *(void**)((u8*)gScreenSets + 0x88);
     if (set != NULL && *(u32*)set == kHashMultiplayerScreen) {
-        fn_801F5724(0x20);
+        StatusFlags_Set(0x20);
         void* w = ScreenSetFindWidget(set, kHashWidget);
         if (w != NULL) {
             lbl_805FB43C = (u8)ScreenSet_HasScreen(set, w);
         }
     } else {
-        fn_801F5714(0x20);
+        StatusFlags_Clear(0x20);
         lbl_805FB43C = 0;
     }
     if (lbl_805FBA30 == 1 && fn_80147554(0x108B) != 0) {

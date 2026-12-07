@@ -13,17 +13,17 @@ u32   StrLength(const char* s);                                      // 0x802212
 void* MemCopy(void* dst, const void* src, u32 n);
 void* fn_801D40E0(s32 n);                                            // 0x801D40E0
 void  operator_delete(void* p);                                      // 0x801D426C
-u8*   fn_8021F32C(u8* p);                                            // 0x8021F32C
-void  fn_8021F338(void* p, u8* ev);                                  // 0x8021F338
-u8*   fn_8021F350(u8* p, s32 idx);                                   // 0x8021F350
-u16   fn_8021F448(u8* seqData);                                      // 0x8021F448
-u32   fn_8021F454(u8* seqData);                                      // 0x8021F454
-u8*   fn_8021F464(u8* seqData, s32 track);                           // 0x8021F464
+u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
+void  MidiEventList_Append(void* p, u8* ev);                                  // 0x8021F338
+u8*   MidiEventList_Get(u8* p, s32 idx);                                   // 0x8021F350
+u16   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
+u32   MidiFile_GetDivision(u8* seqData);                                      // 0x8021F454
+u8*   MidiFile_GetChunk(u8* seqData, s32 track);                           // 0x8021F464
 void  fn_8021FA50(u8* p);                                           // 0x8021FA50
-s32   fn_8021FA80(u8* p);                                           // 0x8021FA80
-s32   fn_8021FAD4(u8* p);                                           // 0x8021FAD4
+s32   MidiEvent_IsTrackName(u8* p);                                           // 0x8021FA80
+s32   MidiEvent_IsTempo(u8* p);                                           // 0x8021FAD4
 void  Stub_8021FB28(void);                                             // 0x8021FB28
-void* fn_8021FEFC(u8* p, u8* seqData, s32 idx, void* cb, s32 arg);   // 0x8021FEFC
+void* MidiTrack_Init(u8* p, u8* seqData, s32 idx, void* cb, s32 arg);   // 0x8021FEFC
 void  SetObj_18_8021FF9C(u8* p, u8* q);                                     // 0x8021FF9C
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028
 s32   fn_80221288(const char* a, const char* b, u32 n);              // 0x80221288
@@ -34,10 +34,10 @@ extern u8 lbl_80389160[];            // 0x80389160 (vtable)
 extern u8 lbl_80389198[];            // 0x80389198 (vtable)
 extern const char* lbl_805FA0C0;     // 0x805FA0C0 (name string pointer, SDA)
 
-u8*  fn_8021F9C0(u8* p, u8* seqData, s32 track, void* cb, void* user);
-void fn_8021FB30(u8* p, u32* ticks);
-s32  fn_8021FCF4(u8* p, u8* ev);
-u8*  fn_8021FDC8(u8* p, u32* outLen);
+u8*  MidiTrack_Construct(u8* p, u8* seqData, s32 track, void* cb, void* user);
+void MidiTrack_Step(u8* p, u32* ticks);
+s32  MidiEvent_GetDataLength(u8* p, u8* ev);
+u8*  MidiTrack_FindFirstMetaEvent(u8* p, u32* outLen);
 
 
 
@@ -46,7 +46,7 @@ u8*  fn_8021FDC8(u8* p, u32* outLen);
 // Advances playback by *arg1 ticks: while still inside the lead-in (+0x14 < +0x10) just
 // accumulates; otherwise steps the main track (+0x18), then all other tracks by the ticks
 // that were actually consumed. Returns 0 if the main track did not consume them all.
-s32 fn_8021F6D8(u8* arg0, u32* arg1) {
+s32 MidiPlayer_Advance(u8* arg0, u32* arg1) {
     u32 lead = *(u32*)(arg0 + 0x14);
     u32 limit = *(u32*)(arg0 + 0x10);
     s32 ret = 1;
@@ -59,17 +59,17 @@ s32 fn_8021F6D8(u8* arg0, u32* arg1) {
         *arg1 = t - limit;
     }
     s32 requested = *arg1;
-    fn_8021FB30(*(u8**)(arg0 + 0x4) + (*(s32*)(arg0 + 0x18) << 5), arg1);
+    MidiTrack_Step(*(u8**)(arg0 + 0x4) + (*(s32*)(arg0 + 0x18) << 5), arg1);
     if (*arg1 != 0) {
         requested -= *arg1;
         ret = 0;
     }
     u32 i = 0;
     s32 off = 0;
-    while (i < fn_8021F448(*(u8**)(arg0 + 0x0))) {
+    while (i < MidiFile_GetTrackCount(*(u8**)(arg0 + 0x0))) {
         if (i != *(u32*)(arg0 + 0x18)) {
             u32 ticks = requested;
-            fn_8021FB30(*(u8**)(arg0 + 0x4) + off, &ticks);
+            MidiTrack_Step(*(u8**)(arg0 + 0x4) + off, &ticks);
         }
         off += 0x20;
         i++;

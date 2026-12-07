@@ -97,11 +97,11 @@ extern "C" void fn_801F57AC(void) { lbl_805F9820 = *(f32*)lbl_806000D0; }
 extern "C" void fn_801F57B8(void) { lbl_805F9820 = *(f32*)lbl_806000B4; }
 
 // 0x801F5724
-extern "C" void fn_801F5724(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3; }
+extern "C" void StatusFlags_Set(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3; }
 
 // Non-zero when any bit of the mask is set in the flag cell.
 // 0x801F56FC
-extern "C" u32 fn_801F56FC(s32 a3) { return (lbl_805FB9DC & (u32)a3) != 0; }
+extern "C" u32 StatusFlags_Test(s32 a3) { return (lbl_805FB9DC & (u32)a3) != 0; }
 
 // 0x801F525C
 extern "C" u32 fn_801F525C(void) { return *(s32*)&lbl_805FB95C != 0; }

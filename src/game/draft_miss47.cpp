@@ -49,7 +49,7 @@ void   fn_801F357C(void);
 s32    fn_801F38F0(void);                                           // 0x801F38F0
 void   fn_801F51DC(s32 flag);
 s32    fn_801F525C(void);
-BOOL   fn_801F56FC(s32 flags);
+BOOL   StatusFlags_Test(s32 flags);
 void   fn_801F5734(void* arg);
 void   fn_801F57B8(void);
 s32    fn_801F57E0(f32 dt);
@@ -261,7 +261,7 @@ void fn_8012112C(void) {
 // 0x80121C90
 // Impact handler: maps the last hit material to a sound/effect slot, plays the sound, spawns the
 // hit effect at the contact position and fires the matching trigger action.
-void fn_80121C90(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
+void Impact_PlaySoundAndEffect(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
     s32 slot;
     switch (GetLastMatTypeHit(arg1)) {
     case kHashMatGoo:     slot = 1; break;
@@ -473,7 +473,7 @@ void fn_8013E0EC(void) {
 // +0x58) and, on an error state, shows the alert box that matches the error code.
 void fn_8014210C(void) {
     if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
-        if (fn_801F56FC(2) != 0) return;
+        if (StatusFlags_Test(2) != 0) return;
         if (fn_801F57E0(lbl_805FB918) == 0) {
             fn_801F57B8();
             MatchupCleanup();

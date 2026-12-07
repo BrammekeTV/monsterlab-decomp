@@ -123,7 +123,7 @@ void   fn_8006F67C(u8* p, f32 t);                             // 0x8006F67C
 
 void   fn_801EC080(u8* a, u8* b);                                // 0x801EC080
 
-void  fn_80121C90(s32 action, void* obj, void* other, const f32* pos);
+void  Impact_PlaySoundAndEffect(s32 action, void* obj, void* other, const f32* pos);
 
 u8*  AnimSetGetClip(void* set, s32 index);                        // 0x801AC164
 
@@ -498,7 +498,7 @@ void Prop_OnCollide(u8* p, u8* arg1, u8* arg2) {
         pos[0] = *(f32*)(arg2 + 0x0);
         pos[1] = *(f32*)(arg2 + 0x4);
         pos[2] = *(f32*)(arg2 + 0x8);
-        fn_80121C90(*(s32*)(p + 0x88), p, arg1, pos);
+        Impact_PlaySoundAndEffect(*(s32*)(p + 0x88), p, arg1, pos);
     }
     if (arg1 != NULL) {
         u8* t = *(u8**)(arg1 + 0x9C);

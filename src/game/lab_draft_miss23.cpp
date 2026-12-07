@@ -35,7 +35,7 @@ u32 fn_801E65B8(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 va
 s32    fn_801E6FAC(u8* ent, s32 flag, f32 t);               // 0x801E6FAC
 u32 fn_801E6934(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags);  // 0x801E6934
 void   fn_801EC8C4(u8* p, u32 a, u32 b);                    // 0x801EC8C4
-BOOL   fn_801F56FC(s32 flags);                              // 0x801F56FC
+BOOL   StatusFlags_Test(s32 flags);                              // 0x801F56FC
 void   SirFinishLoad(void* loader, void** handle);          // 0x801E6C44
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 
@@ -171,9 +171,9 @@ static inline bool MoviePlayerReady() {
 
 // Connection-state check: (flag 0x10 and fn_80142358) or ((flag 4 or flag 8) and fn_80142358).
 static bool FriendsOnlineCheck() {
-    bool a = fn_801F56FC(0x10) != 0 && fn_80142358() != 0;
+    bool a = StatusFlags_Test(0x10) != 0 && fn_80142358() != 0;
     if (a) return true;
-    bool b = (fn_801F56FC(4) != 0 || fn_801F56FC(8) != 0) && fn_80142358() != 0;
+    bool b = (StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0;
     return b;
 }
 

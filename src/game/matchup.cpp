@@ -24,7 +24,7 @@ void*  UIWidgetFindChild(void* w, u32 hash);
 void   UIWidgetPlayAnim(void* w, u32 anim);                // 0x80199B38
 void   UISetText(void* el, const char* text, s32 a);       // 0x8019EFC8
 void   UISetProgress(void* widget, f32 t);                 // 0x801A3FA0
-void   fn_801F5724(u32 button);
+void   StatusFlags_Set(u32 button);
 s32   SysSprintf(char* buf, const char* fmt, ...);
 void*  EventPost(s32 id, void* target);                    // 0x801F3918
 void   PartInit(PartInstance* p);                          // 0x8021D320
@@ -257,7 +257,7 @@ void MatchupUpdate(void) {
         if (w != NULL && UIWidgetFindChild(w, 0x9D841CAA) != NULL) {
             void* text = UIWidgetFindChild(w, 0x29DD4A4E);
             if (text != NULL) {
-                if (sCountdown == 0.0f) fn_801F5724(0x2000);
+                if (sCountdown == 0.0f) StatusFlags_Set(0x2000);
                 char buf[0x20];
                 SysSprintf(buf, "0:%0.02d", (s32)sCountdown);
                 UISetText(text, buf, 1);
@@ -395,7 +395,7 @@ BOOL  fn_80142358(void);                                              // 0x80142
 
 void  fn_801F33C8(f32 a, f32 b);                                      // 0x801F33C8
 
-BOOL  fn_801F56FC(s32 flags);                                         // 0x801F56FC
+BOOL  StatusFlags_Test(s32 flags);                                         // 0x801F56FC
 
 extern f32     lbl_805FB424;        // 0x805FB424
 
@@ -410,8 +410,8 @@ static const u32 kEventMatchupTimeout = 0x11A4EB2Bu;
 
 // True when the button or pad combination that cancels the matchup countdown is pressed.
 static inline BOOL MatchupCancelPressed(void) {
-    if (fn_801F56FC(0x10) != 0 && fn_80142358() != 0) return 1;
-    if ((fn_801F56FC(4) != 0 || fn_801F56FC(8) != 0) && fn_80142358() != 0) return 1;
+    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) return 1;
+    if ((StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0) return 1;
     return 0;
 }
 
@@ -519,7 +519,7 @@ s32    UIElement_SetHitTestFlag(void* el, u32 flag);                            
 
 s32    fn_801F57C4(void);                                            // 0x801F57C4
 
-void   fn_801F5714(s32 flags);                                       // 0x801F5714
+void   StatusFlags_Clear(s32 flags);                                       // 0x801F5714
 
 void   fn_801F5734(void* arg);                                       // 0x801F5734
 
@@ -677,7 +677,7 @@ extern "C" {
 // Matchup teardown: when no error is up and the movie player is idle, stops it, clears the
 // matchup state words and resets the alert word, then signals the matchup-exit event.
 void MatchupCleanup(void) {
-    if ((fn_801F57C4() == 0) && ((fn_801F56FC(0x800) == 0) || (IsShowingError() != 0))) {
+    if ((fn_801F57C4() == 0) && ((StatusFlags_Test(0x800) == 0) || (IsShowingError() != 0))) {
         if ((lbl_805FB964 != NULL) && (*(u8*)((u8*)lbl_805FB964 + 0xB0) == 0)) {
             (*(VFnThis*)(*(u8**)lbl_805FB964 + 0x54))(lbl_805FB964);
         }
@@ -689,7 +689,7 @@ void MatchupCleanup(void) {
         lbl_805FB38C = 0;
         gAlertPlayerWord = 0x40;
         lbl_805FB388 = 0;
-        fn_801F5714(-1);
+        StatusFlags_Clear(-1);
     }
     GameFlowSignal(0x32984033, 0, 0);
 }
@@ -888,7 +888,7 @@ void InspectOpponentUpdate(void) {
         if (w != NULL && UIWidgetFindChild(w, kHashTimer) != NULL) {
             u8* txt = (u8*)UIWidgetFindChild(w, 0x29DD4A4Eu);
             if (txt != NULL) {
-                if (lbl_805FEFA4 == lbl_805FB410) fn_801F5724(0x2000);
+                if (lbl_805FEFA4 == lbl_805FB410) StatusFlags_Set(0x2000);
                 char buf[16];
                 SysSprintf(buf, "0:%0.02d", (s32)lbl_805FB410);
                 UISetText(txt, buf, 1);
@@ -1424,7 +1424,7 @@ void MultiPlayerInit(void) {
     }
     lbl_805FB038 = 0;
     lbl_805FB034 = 0;
-    fn_801F5714(-1);
+    StatusFlags_Clear(-1);
     fn_801F5814(0);
     PauseSFX(1U);
     FriendListPreInit();

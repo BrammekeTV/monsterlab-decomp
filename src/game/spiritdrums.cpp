@@ -115,7 +115,7 @@ void  operator_delete(void* p);                                                 
 
 void  MemFreeSmall(void* p);                                                   // 0x801D4340
 
-u8* fn_8021F3F0(u8* p, s32 del);                                              // 0x8021F3F0
+u8* MidiFile_Delete(u8* p, s32 del);                                              // 0x8021F3F0
 
 void fn_80070FAC(u8* p, f32 v);                           // 0x80070FAC
 
@@ -129,7 +129,7 @@ void fn_80077948(u8* p);                // 0x80077948
 
 void fn_800779F4(u8* p);                // 0x800779F4
 
-s32 fn_8021F6D8(s32 h, s32* v);         // 0x8021F6D8
+s32 MidiPlayer_Advance(s32 h, s32* v);         // 0x8021F6D8
 
 s32 fn_80220170(s32 h);                 // 0x80220170
 
@@ -139,7 +139,7 @@ void fn_80220178(s32 h);                // 0x80220178
 
 void fn_802200EC(s32 h);                // 0x802200EC
 
-void fn_8021F35C(u8* p);                // 0x8021F35C
+void MidiEventList_Clear(u8* p);                // 0x8021F35C
 
 f64 fn_8033ED6C(f64 x);   // 0x8033ED6C
 
@@ -159,7 +159,7 @@ void* fn_80209814(void* v);                                         // 0x8020981
 
 u8*   fn_80220168(u8* a3);                                          // 0x80220168
 
-u8*   fn_8021F350(u8* p, s32 idx);                                  // 0x8021F350
+u8*   MidiEventList_Get(u8* p, s32 idx);                                  // 0x8021F350
 
 u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
 
@@ -465,7 +465,7 @@ void* SpiritDrumsMidi_Delete(u8* arg0, s32 arg1) {
                 ((void (*)(u8*, s32))(*(void**)(sub + 0x8)))(obj, 1);
             }
         }
-        fn_8021F3F0(*(u8**)(arg0 + 0x1238), 1);
+        MidiFile_Delete(*(u8**)(arg0 + 0x1238), 1);
         MemFreeSmall(*(void**)(arg0 + 0x1228));
         MemFreeSmall(*(void**)(arg0 + 0x122C));
         MemFreeSmall(*(void**)(arg0 + 0x1230));
@@ -545,7 +545,7 @@ void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
             s32 v = n;
             s32 r = 0;
             while (r == 0) {
-                r = fn_8021F6D8(h, &v);
+                r = MidiPlayer_Advance(h, &v);
                 if (r == 0) {
                     u8* slot = arg0 + fn_80220170(h) * 4;
                     if (*(s32*)(slot + 0x1028) == -1) {
@@ -562,7 +562,7 @@ void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
         fn_80077948(arg0);
         fn_800779F4(arg0);
         for (s32 i = 0; i < 4; i++) fn_802200EC(*(s32*)(arg0 + 0x14 + i * 4));
-        fn_8021F35C(arg0 + 0x24);
+        MidiEventList_Clear(arg0 + 0x24);
     }
 }
 
@@ -601,13 +601,13 @@ void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
 void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
     u8* list = fn_80220168(*(u8**)(arg0 + 0x14));
     for (u32 i = 0; i < *(u32*)(list + 0x1000); i++) {
-        u8* e = fn_8021F350(list, (s32)i);
+        u8* e = MidiEventList_Get(list, (s32)i);
         if (((*e >> 4) & 0xF) == 9) {
             SpiritDrumsMidi_PlayKeySounds(arg0, e);
         }
     }
     for (u32 i = 0; i < *(u32*)(arg0 + 0x1024); i++) {
-        u8* e = fn_8021F350(arg0 + 0x24, (s32)i);
+        u8* e = MidiEventList_Get(arg0 + 0x24, (s32)i);
         if (((*e >> 4) & 0xF) == 9) {
             if (lbl_805FBBAC == NULL) {
                 void* v = fn_801D40E0(1);

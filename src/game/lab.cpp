@@ -504,13 +504,13 @@ extern "C" {
 void ReactorLeak_ManipulateFastener(u8* p);                                           // 0x800968C4
 
 // Callee prototypes. Definitions live in other files; types follow those definitions.
-u32 fn_8012006C(u8* p, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
+u32 LabBooks_SetSelectedRecipeItem(u8* p, s32 a4);                 // 0x8012006C (leaf/auto_03_8011F410_text.cpp)
 
-u32 fn_8012078C(u8* p, s32 a4);                  // 0x8012078C
+u32 LabBooks_IsValidRecipeIndex(u8* p, s32 a4);                  // 0x8012078C
 
-u32 fn_801207B8(u8* p, s32 a4);                  // 0x801207B8
+u32 LabBooks_IsRecipePopupOn(u8* p, s32 a4);                  // 0x801207B8
 
-u32 fn_801207D0(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
+u32 LabBooks_SetRecipePopup(u8* p, s32 a4);                 // 0x801207D0 (leaf/auto_03_8011F410_text.cpp)
 
 void PropPlayAnim(void* prop, int a, int b, BOOL once);  // 0x80069350
 
@@ -539,15 +539,15 @@ extern f32 lbl_805FE088;           // float constant (2/pi)
 u8*    GameEntity_Delete(u8* p, s32 del);                        // 0x80062CE0
 
 // Generated leaf functions (src/leaf) and lab_books_f.cpp; they receive the page query result.
-s32 fn_80120444(u8* p);  // 0x80120444
+s32 LabBooks_GetKeyIngredientImage(u8* p);  // 0x80120444
 
-s32 fn_80120474(u8* p);  // 0x80120474
+s32 LabBooks_GetKeyIngredientName(u8* p);  // 0x80120474
 
-s32 fn_801204A4(u8* p);  // 0x801204A4
+s32 LabBooks_GetSecondaryIngredientImage(u8* p);  // 0x801204A4
 
-s32 fn_801204D4(u8* p);  // 0x801204D4
+s32 LabBooks_GetSecondaryIngredientName(u8* p);  // 0x801204D4
 
-u32 fn_801203F0(u8* p);  // 0x801203F0
+u32 LabBooks_HasSecondaryIngredient(u8* p);  // 0x801203F0
 
 s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
 }
@@ -1284,9 +1284,9 @@ void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags); 
 extern "C" s32 IngredientSelection_GetRecipe(void);  // 0x80119FF4
 
 extern "C" {
-s32 fn_801206A0(u8* unusedR3, s32 kind);  // 0x801206A0
+s32 LabBooks_HasValidRecipeOfKind(u8* unusedR3, s32 kind);  // 0x801206A0
 
-void fn_801207DC(u8* arg0, s32 a1);  // 0x801207DC
+void LabBooks_SelectRecipe(u8* arg0, s32 a1);  // 0x801207DC
 
 s32 IngredientsBook_HasValidIngredient(u8* unused, s32 idx, s32 mode);  // 0x80118C54
 
@@ -1296,7 +1296,7 @@ s32 IngredientSelection_IsActive(void);  // 0x80119B78
 
 s32 IngredientSelection_IsFinished(void);  // 0x80119B90
 
-void fn_801205EC(u8* p, s32 arg1);  // 0x801205EC
+void LabBooks_IncrementRecipeRow(u8* p, s32 arg1);  // 0x801205EC
 }
 
 extern "C" s32 PartsBook_CurrentKeyIngredientImage(u8* a3);  // 0x8011BE84
@@ -1316,7 +1316,7 @@ extern "C" void fn_802186D0(u8* a3, s32 a4);  // 0x802186D0
 extern "C" {
 u8* PartsBook_Init(u8* p);  // 0x8011A778
 
-s32 fn_80120990(s32 a, s32 b, s32 c);  // 0x80120990
+s32 PartsBook_FindRecordIndex(s32 a, s32 b, s32 c);  // 0x80120990
 
 u8* RecipesBook_Init(u8* p);  // 0x8011F410
 
@@ -7161,7 +7161,7 @@ void LabBooks_UpdateLabBooks(void) {
 // Recipe validity check for the selected entry on the recipes page.
 s32 HasValidRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
-    if (recipes != 0) return fn_801206A0(recipes, IngredientSelection_GetRecipe());
+    if (recipes != 0) return LabBooks_HasValidRecipeOfKind(recipes, IngredientSelection_GetRecipe());
     return 0;
 }
 
@@ -7169,7 +7169,7 @@ s32 HasValidRecipe(void) {
 // Selects the highlighted recipe and resets the list entry records.
 void SelectRecipe(void) {
     u8* recipes = SubQuery(8, kHashRecipes);
-    if (recipes != 0) fn_801207DC(recipes, IngredientSelection_GetRecipe());
+    if (recipes != 0) LabBooks_SelectRecipe(recipes, IngredientSelection_GetRecipe());
     IngredientSelection_ClearPicks();
 }
 
@@ -8565,7 +8565,7 @@ void PartsBook_FillRecord(PartInstance* arg0, u8* out) {
         *(const char**)(out + 0x18) = PartText(*(u32*)(defect + 0x4));
         *(s32*)(out + 0x5C) = 0;
         if (SavePartTierOwned(gSaveSystem, *(u32*)rec, PartGetTier(arg0)) != 0) {
-            s32 r = fn_80120990(*(s32*)(rec + 0x8), *(s32*)(rec + 0x14), PartGetTier(arg0));
+            s32 r = PartsBook_FindRecordIndex(*(s32*)(rec + 0x8), *(s32*)(rec + 0x14), PartGetTier(arg0));
             if (r != -1) {
                 u8* enh = *(u8**)(gGameDb->data + 0x5328) + r * 0x18;   // enhancement record (0x18 bytes)
                 *(s32*)(out + 0x5C) = 1;
@@ -9191,7 +9191,7 @@ s32 fn_80120390(u8* p) {
 
 // 0x801203F0
 // Whether word +0x34 of the selected entry is non-zero (no bounds check).
-u32 fn_801203F0(u8* p) {
+u32 LabBooks_HasSecondaryIngredient(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x34) != 0;
 }
@@ -9206,28 +9206,28 @@ s32 fn_80120418(u8* p) {
 
 // The next five read one word of the selected entry (+0x1C, +0x24, +0x28, +0x30, +0x14), 0 past the end.
 // 0x80120444
-s32 fn_80120444(u8* p) {
+s32 LabBooks_GetKeyIngredientImage(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx >= *(s32*)(p + 0xA644)) return 0;
     return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x1C);
 }
 
 // 0x80120474
-s32 fn_80120474(u8* p) {
+s32 LabBooks_GetKeyIngredientName(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx >= *(s32*)(p + 0xA644)) return 0;
     return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x24);
 }
 
 // 0x801204A4
-s32 fn_801204A4(u8* p) {
+s32 LabBooks_GetSecondaryIngredientImage(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx >= *(s32*)(p + 0xA644)) return 0;
     return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x28);
 }
 
 // 0x801204D4
-s32 fn_801204D4(u8* p) {
+s32 LabBooks_GetSecondaryIngredientName(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx >= *(s32*)(p + 0xA644)) return 0;
     return *(s32*)(*(u8**)(p + 0x9264 + idx * 4) + 0x30);
@@ -9242,36 +9242,36 @@ s32 fn_80120504(u8* p) {
 
 // 0x8012078C
 // Whether the entry count is above the first entry of the next page (a4 plus four per page).
-u32 fn_8012078C(u8* p, s32 a4) { return *(s32*)(p + 0xA644) > a4 + *(s32*)(p + 0xA648) * 4; }
+u32 LabBooks_IsValidRecipeIndex(u8* p, s32 a4) { return *(s32*)(p + 0xA644) > a4 + *(s32*)(p + 0xA648) * 4; }
 
 // 0x801207B8
-u32 fn_801207B8(u8* p, s32 a4) { return *(s32*)(p + 0xA688) == a4; }
+u32 LabBooks_IsRecipePopupOn(u8* p, s32 a4) { return *(s32*)(p + 0xA688) == a4; }
 
 // 0x8012096C
-s32 fn_8012096C(u8* p) { return *(s32*)(p + 0xA650); }
+s32 LabBooks_GetCurrentScience(u8* p) { return *(s32*)(p + 0xA650); }
 
 // 0x8012A748
 u8* fn_8012A748(u8* p) { return p + 0xD5F0; }
 
 // 0x8012006C
-u32 fn_8012006C(u8* p, s32 a4) {
+u32 LabBooks_SetSelectedRecipeItem(u8* p, s32 a4) {
     u8* b = p + 0x10000;
     *(s32*)(b - 28068) = a4 + *(s32*)(b - 22968) * 4;
     return (u32)b;
 }
 
 // 0x801207D0
-u32 fn_801207D0(u8* p, s32 a4) {
+u32 LabBooks_SetRecipePopup(u8* p, s32 a4) {
     u8* b = p + 0x10000;
     *(s32*)(b - 22904) = a4;
     return (u32)b;
 }
 
 // 0x80120978
-void fn_80120978(u8* p, u32 a4, u32 a5) { SliderReadTopAndBottom(p + 0x10000 - 0x59A8, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
+void LabBooks_SetSliderTopAndBottom(u8* p, u32 a4, u32 a5) { SliderReadTopAndBottom(p + 0x10000 - 0x59A8, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
 
 // 0x80120984
-u32 fn_80120984(u8* p, s32 a4) {
+u32 LabBooks_SetSliderImage(u8* p, s32 a4) {
     u8* b = p + 0x10000;
     *(s32*)(b - 22928) = a4;
     return (u32)b;
@@ -9302,7 +9302,7 @@ const char* fn_801201B4(u8* p) {
 }
 
 // 0x8012029C
-const char* fn_8012029C(u8* p, s32 arg1) {
+const char* LabBooks_GetRecipeNameByIndex(u8* p, s32 arg1) {
     s32 idx = arg1 + *(s32*)(p + 0xA648) * 4;
     if (idx >= 0 && idx < *(s32*)(p + 0xA644)) {
         u8* entry = (u8*)(uintptr_t)*(u32*)(p + 0x9264 + idx * 4);
@@ -9313,7 +9313,7 @@ const char* fn_8012029C(u8* p, s32 arg1) {
 
 // 0x80120534
 // Steps the cursor at +0x4 / +0xA654 by arg1 through six states (3 is skipped, 5 maps to 1).
-void fn_80120534(u8* p, s32 arg1) {
+void LabBooks_IncrementRecipeBodyPart(u8* p, s32 arg1) {
     s32 r6 = *(s32*)(p + 0xA654) + arg1;
     s32 r5 = (arg1 < 0) ? -1 : 1;
     u32 ctr = (u32)(5 - r6) / 6u;
@@ -9341,7 +9341,7 @@ void fn_80120534(u8* p, s32 arg1) {
 // 0x801205EC
 // Clamps the sub-step counter at +0xA648 (ceil(count / 4) blocks, advanced by 3 * arg1) and then
 // tail-calls fn_80116EF0 with the new counter.
-void fn_801205EC(u8* p, s32 arg1) {
+void LabBooks_IncrementRecipeRow(u8* p, s32 arg1) {
     s32 blocks = (*(s32*)(p + 0xA644) + 3) >> 2;   // ceil(n / 4)
     if (blocks <= 0) return;
     s32 r5 = *(s32*)(p + 0xA648) + arg1 * 3;
@@ -9355,7 +9355,7 @@ void fn_801205EC(u8* p, s32 arg1) {
 // 0x801206A0
 // Whether any part of the given kind (table at gGameDb->data + 0x6C18, 0x9C entries of 0x24 bytes,
 // kind at +0xC) has a seen tier in the save block.
-s32 fn_801206A0(u8* unusedR3, s32 kind) {
+s32 LabBooks_HasValidRecipeOfKind(u8* unusedR3, s32 kind) {
     u8* table = (u8*)(uintptr_t)*(u32*)(gGameDb->data + 0x6C18);
     for (s32 part = 0; part < 0x9C; part++) {
         u8* entry = table + part * 0x24;
@@ -9371,7 +9371,7 @@ s32 fn_801206A0(u8* unusedR3, s32 kind) {
 // Selects entry a1 of the table at data + 0x3E60 (12 bytes each): stores it at +0xA64C and its
 // word +8 at +0xA650, then finds the row of the table at data + 0x6C18 (0x24 bytes, 156 rows)
 // whose +0xC equals a1 and stores that part's slot at +0xA654.
-void fn_801207DC(u8* arg0, s32 a1) {
+void LabBooks_SelectRecipe(u8* arg0, s32 a1) {
     *(s32*)(arg0 + 0xA64C) = a1;
     *(s32*)(arg0 + 0xA650) = *(s32*)(*(u8**)(gGameDb->data + 0x3E60) + a1 * 0xC + 0x8);
     for (s32 i = 0; i < 0x9C; i++) {
@@ -9387,7 +9387,7 @@ void fn_801207DC(u8* arg0, s32 a1) {
 // 0x80120990
 // Index of the first entry in the 0x18-byte table at db+0x5328 whose word +0xC == a, word +0x8 == b
 // and signed byte +0x13 == c. Returns -1 when none matches.
-s32 fn_80120990(s32 a, s32 b, s32 c) {
+s32 PartsBook_FindRecordIndex(s32 a, s32 b, s32 c) {
     s32 count = *(s32*)(gGameDb->data + 0x532C);
     for (s32 i = 0; i < count; i++) {
         u8* e = *(u8**)(gGameDb->data + 0x5328) + i * 0x18;
@@ -9794,7 +9794,7 @@ extern "C" void fn_8022DE78(u8* a3) {
 typedef u8* (*QueryFn)(u8* obj, u32 hash);
 
 extern "C" {
-void fn_80120534(u8* obj, s32 idx);                                // 0x80120534
+void LabBooks_IncrementRecipeBodyPart(u8* obj, s32 idx);                                // 0x80120534
 }
 
 extern u8   lbl_805FB8CC[];
@@ -9866,7 +9866,7 @@ extern "C" {
 void Recipes_IncrementBodyPart(s32 a0) {
     u8* sub = SectionQuery(kHashRecipes);
     if (sub != NULL) {
-        fn_80120534(sub, a0);
+        LabBooks_IncrementRecipeBodyPart(sub, a0);
     }
 }
 }

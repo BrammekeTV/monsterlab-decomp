@@ -25,7 +25,7 @@ s32         fn_80042B0C(void);                                    // 0x80042B0C
 void        VictoryShot_FlashAndRestoreUI(void);                                    // 0x80042B30
 s32         fn_80042BE8(void);                                    // 0x80042BE8
 void        VictoryShot_HideUI(void);                                    // 0x800429C0
-BOOL        fn_801F56FC(s32 flags);                               // 0x801F56FC
+BOOL        StatusFlags_Test(s32 flags);                               // 0x801F56FC
 BOOL        fn_80142358(void);                                    // 0x80142358
 u32         fn_80142468(void);                                    // 0x80142468
 void*       EventPost(s32 id, void* sender);                      // 0x801F3918

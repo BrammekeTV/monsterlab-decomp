@@ -31,7 +31,7 @@ void  fn_801DB160(u8* p);                                       // 0x801DB160
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
 s32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
 
-void  fn_801F5724(u32 button);                                  // 0x801F5724
+void  StatusFlags_Set(u32 button);                                  // 0x801F5724
 void  fn_801F5814(s32 a);                                       // 0x801F5814
 
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
@@ -313,11 +313,11 @@ void fn_8013A4A0(s32 hi, s32 lo) {
             fn_80141C38() == 0) {
             if (*(s32*)(lbl_805FBBE0 + 0x10E8) == 0) {
                 fn_801F5814(1);
-                fn_801F5724(0x400);
+                StatusFlags_Set(0x400);
                 EventPost(0x4B, NULL);
                 return;
             }
-            fn_801F5724(0x800);
+            StatusFlags_Set(0x800);
             lbl_805FB38C = lo;
             lbl_805FB388 = hi;
             return;
