@@ -5146,7 +5146,7 @@ void GrowJuiceSeed_Reset(u8* arg0) {
 // 0x800AC390
 // Picks a random pose from the two weight tables for the hit object, updates the timing
 // fields and the orientation quaternion, and reseeds the 0x288..0x2A0 vectors.
-void fn_800AC390(u8* p, f32* a, f32 dt) {
+void GrowJuice_PickRandomPose(u8* p, f32* a, f32 dt) {
     s32 idx = RaySceneTest(p);
     s32 w1 = lbl_80346CE0[idx];
     s32 w2 = lbl_80346CD0[idx];

@@ -29,7 +29,7 @@ extern "C" {
 // matrix plus translation from the shape record arg1 (kind 4: axis-aligned box, kind 7: oriented
 // box with rotation matrix at +0x3C and half extents at +0x6C, else identity), transforms the
 // points by it, stores the shape position (arg0) and the two extra floats.
-void fn_80054B48(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
+void CollisionShape_PlaceRefPoints(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
     const f32* tbl = (const f32*)(jumptable_803597C0 + 0x40);
     for (s32 i = 0; i < 12; ++i) lbl_803C5498[i] = tbl[i];
 

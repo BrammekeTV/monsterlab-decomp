@@ -172,7 +172,7 @@ void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
 // 0x8015A39C
 // Programs the GX copy/texture state from a 0x20-byte descriptor: size, format, address
 // (re-sent only when the address or the shadow word changed), optional second image.
-void fn_8015A39C(u8* arg0) {
+void Texture_ProgramGX(u8* arg0) {
     GxBp(0xFE000060u);
     GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
     if ((u32)lbl_8040ADF0[0] != *(u32*)(arg0 + 0x18) || lbl_8040AE10[0] != 0) {

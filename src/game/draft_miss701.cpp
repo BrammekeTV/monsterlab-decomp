@@ -98,7 +98,7 @@ void CatchMinigame_Start(u8* arg0) {
 // 0x8003D7A8
 // Copies the two active battle monsters' names into the roster, then zeroes lbl_803C4E28[0..count)
 // (count = lbl_805FB038) and resets the roster state globals.
-void fn_8003D7A8(void) {
+void BattleRoster_CopyActiveNames(void) {
     s32 idxA = *(s32*)(gGame + 0xD62C);
     s32 idxB = *(s32*)(gGame + 0xD630);
     if (idxA >= 0 && idxB >= 0) {

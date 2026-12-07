@@ -136,7 +136,7 @@ void fn_8017ABB8(u8* p, s32 mode) {
 // 0x80187B68
 // Pool init: count = n + 1, an entry pool of size nodes (0x14 bytes each) chained as a free list
 // (head at +0xC), a zeroed table of count * 0xC bytes at +4, and the last node's link cleared.
-void fn_80187B68(u8* p, s32 n, s32 size) {
+void UIAtlasPool_Init(u8* p, s32 n, s32 size) {
     *(s32*)(p + 0x0) = n + 1;
     *(void**)(p + 0x8) = fn_80330D80(size * 0x14);
     void* tbl = fn_80330D80(*(s32*)(p + 0x0) * 0xC);

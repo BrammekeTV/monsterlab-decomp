@@ -34,7 +34,7 @@ extern "C" {
 // 0x8015A144
 // Copy the primary block (+0x14 bytes to +0x18) and the strided block (+0xD count x +0xE stride to +0x1C)
 // from *arg1, advance *arg1 with 4-byte alignment, then flush both destinations.
-void fn_8015A144(u8* arg0, u8** arg1) {
+void TextureRecord_ReadBlocks(u8* arg0, u8** arg1) {
     u32 size;
     u32 len;
     u8 count;
@@ -207,7 +207,7 @@ void fn_80182A1C(void) {
 
 // 0x80189410
 // GX write-gather setup: fixed command sequence, then one-time register init guarded by flags bit 4, then filter register.
-void fn_80189410(void) {
+void UIOverlay_BeginGX(void) {
     u32 val;
 
     GXWGFifo._u8 = 0x61;

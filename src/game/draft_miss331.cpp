@@ -252,7 +252,7 @@ u8* fn_800D02C0(u8* self) {
 // Returns 2 (keep updating) or 3 (finished).
 // The pool calls it as (entry, owner, dt) (dt in f1 on the Wii). The owner argument must be in the
 // signature: without it `dt` reads the owner pointer on x86 and the respawn timer never advances.
-s32 fn_800ED944(u8* p, void* /*owner*/, f32 dt) {
+s32 LightningEffectTask_Callback(u8* p, void* /*owner*/, f32 dt) {
     switch (*(u8*)(p + 0x7F)) {
     case 0x08:
         return 2;

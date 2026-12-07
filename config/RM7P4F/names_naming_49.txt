@@ -1,0 +1,50 @@
+# naming_49: names from reading the code/asm (old new  # evidence)
+fn_800126A0 Checkpoint_GatherZoneEntities  # gathers the zone-1 entity list (the +0x90 block, then the +0x8C block) into the output; called by Checkpoint_Snapshot
+fn_8003D7A8 BattleRoster_CopyActiveNames  # copies the two active battle monsters' names into the roster and clears the roster table
+fn_8003E0A4 Battle_ReapplyStoredFighters  # re-applies the two stored fighters to the battle when the level state is 0x1C
+fn_8003ED08 Entity_DrawCollapsedModel  # re-renders every entry of the model object collapsed to the entity's position (shadow / reflection capture)
+fn_8003F1B8 BattleSide_DrawCollapsedModels  # same as Entity_DrawCollapsedModel for each of the five fighters of a battle side
+fn_8004FCB4 Entity_CompositeCharacterPart_CopyState  # copies the state, list and colour/param block from another part and refreshes the model instance; called by PartResource_Acquire
+fn_80054B48 CollisionShape_PlaceRefPoints  # places a collision shape's four reference points in the world from the shape record's matrix and translation
+fn_8005265C CharacterBase_StorePosition  # copies the current position (or the path point when a path index is active) into the stored vector at +0x7DC
+fn_8006680C Projectile_ApplyVectorToChildren  # applies a vector to every child entry, or resets all child transforms when the vector is effectively zero
+fn_80069598 Prop_PlayClipForced  # Entity_Prop vtable slot 0x88: same lookup as Prop_PlayClip, plays the clip with both flags set and no negative check
+fn_800695F0 Prop_SetClipTimeFraction  # Entity_Prop vtable slot 0x90: calls AnimPlayer_SetTimeFraction on the object's anim player
+fn_8006F6BC Entity_Trigger_Script_Construct  # constructor: base init, then sets the Entity_Trigger_Script vtable lbl_8035A588
+fn_800AA7A8 GrowJuice_PickFreeSpawnEntry  # picks at random one of the 7 entries whose two linked sub-objects are both inactive
+fn_800AC390 GrowJuice_PickRandomPose  # picks a random pose from the two weight tables for the hit object and updates timing and orientation
+fn_800B387C ArmWrestle_PickHoldSlot  # picks a new slot for an animation record by the current record kind; called by ArmWrestle_UpdateHoldSlots
+fn_800B4070 ArmWrestle_CountHoldSteps  # finds how many whole steps fit in the span from the table for a hit; called by ArmWrestle_PickHoldSlot
+fn_800B5CB0 ArmWrestleCodeList_AdvanceSequence  # advances the four-step input sequence: tracks the held button ids and moves the sequence index
+fn_800C7FB0 Stitching_Objects_UpdateRecords  # walks three record tables and refreshes the items of types 2..5; called by Stitching_Objects_UpdateBugs
+fn_800C6F18 Stitching_Item_UpdateVisibility  # visibility state machine for an item against the six frustum planes; called by Stitching_Objects_UpdateRecords
+fn_800C7A70 Stitching_Objects_FindNearestItem  # nearest active entry of the second table to a position; called by Stitching_Objects_ScoreStaple
+fn_800CBD4C Stitching_ItemQueue_FindNearest  # finds the unflagged item in the ring queue closest to a point and writes its position
+fn_800CBFC8 Stitching_ItemQueue_GetEntry  # maps a logical ring index to an entry pointer; called by Stitching_ItemQueue_FindNearest
+fn_800CD7D8 StitchingTileSetPool_PickKind  # picks a kind (1, 2 or 3) from a random roll and the object's state; called from the StitchingTileSetPool vtable slot 0x1C
+fn_800E2F10 ZoneEffectsTask_Callback  # per-zone task callback by mode byte +0x7F: 0x20 updates the zone effects
+fn_800ED944 LightningEffectTask_Callback  # per-frame update of a lightning/beam effect entry by state byte +0x7F
+fn_800E4C30 NISCamera_SetPropFlag  # same chain as NISCamera_GetProp, then sets bit 0x04000000 in the prop block's +0x15C word
+fn_800E4C70 NISCamera_ClearPropFlag  # same chain as NISCamera_GetProp, then clears bit 0x04000000 in the prop block's +0x15C word
+fn_80126718 EventTargetList_Reset  # resets the event-target list block: counters, the 0x100-byte table and the words at +0x118..+0x13C
+fn_80133D74 Zone_HasRecord  # 1 when a record is the current zone's record or is in the zone's 0x54-byte list
+fn_80138A88 PathSegment_Advance  # advances a path segment when the interpolation factor leaves its range, normalising the direction
+fn_80138FB8 PathSegment_PointAt  # computes start + t * (end - start) for a path segment, nudging a near-zero vector
+fn_8013A654 NetPlayerRecord_Clear  # clears a player record (0x20 bytes each) and its counters under the lock
+fn_8013A780 NetSession_Start  # starts the multiplayer session: reads each other player's 0x1000-byte block and checks the stored code
+fn_8013C06C NetSlot_SetName  # stores the name string into the active slot record and sets its flag bit; called by GameNetDistributeChunkCallback
+fn_80141C38 Net_IsUiScreenPushed  # 1 if either of the two tracked UI screens is currently pushed
+fn_8014328C LogFile_Delete  # destructor of the log/file record: releases the handle, frees when del > 0
+fn_80149468 Rend_ClearShadowMaskBit  # clears a bit of the shadow mask lbl_805FB50D and sends the updated mask to the GX pipe when live
+fn_80157324 Palette_ConvertTables  # converts the three 256-entry colour tables into the uploaded palette blocks, swapping red and blue
+fn_8015A144 TextureRecord_ReadBlocks  # copies the primary block and the strided block of a texture record from a stream cursor
+fn_8015A39C Texture_ProgramGX  # programs the GX texture state from a 0x20-byte descriptor: size, format, address
+fn_801840E4 TextureRecord_ReadFromStream  # reads a texture record from a data stream, skipping it when TextureList_FindByName already has the name
+fn_80160808 FrameFx_UpdateEvents  # walks the 32 event records and fires types 1 and 2 through FrameFx_FireEvent
+fn_801606A4 FrameFx_FireEvent  # runs the trajectory callback for an event and spawns a frame effect of kind 9
+fn_80162840 FrameFx_InitRecords  # initialises the 64-entry record table (stride 0xD8) and the tail fields
+fn_8016992C SgOwner_ReleaseAll  # releases every resource still linked to the object through its four intrusive lists; called by SgShutdown's helper
+fn_80187DB8 UIAtlas_DrawAll  # walks the atlas entry table and draws every entry that has nodes through UIAtlas_DrawEntry
+fn_80187B68 UIAtlasPool_Init  # pool init: entry pool of 0x14-byte nodes chained as a free list and a zeroed entry table
+fn_80189410 UIOverlay_BeginGX  # GX write-gather set-up for the 2D overlay pass with one-time register init; called by UIAtlas_DrawAll
+fn_801A9A94 Emitter_RotateByEuler  # rotates a vector by the emitter's three Euler angles (quarter turns) at +0x17C

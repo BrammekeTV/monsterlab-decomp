@@ -21,7 +21,7 @@ extern "C" {
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
 void ExWorldTrackItem_Reset(u8* p);
-void fn_80126718(u8* arg0);
+void EventTargetList_Reset(u8* arg0);
 void UIFree(void* p);
 void* MemAllocCounted(s32 n);
 
@@ -52,7 +52,7 @@ void fn_80126878(void) {
     *(f32*)(lbl_803E6CE0 + 0x8) = lbl_805FEE98;
     var = (u8*)MemAllocCounted(0x150);
     if (var != NULL) {
-        fn_80126718(var);
+        EventTargetList_Reset(var);
     }
     lbl_805FB2E8 = var;
 }

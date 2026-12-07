@@ -21,7 +21,7 @@ s32 HomeButtonIcon_Show(f32 x, f32 y);                                // 0x801FC
 u32   fn_80140CE0(void);                                        // 0x80140CE0
 BOOL  fn_8013E464(void);                                        // 0x8013E464
 u8*   LogFile_Init(u8* p);                                       // 0x80143158
-u8*   fn_8014328C(u8* p, s32 del);                                    // 0x8014328C (global destructor)
+u8*   LogFile_Delete(u8* p, s32 del);                                    // 0x8014328C (global destructor)
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
 }
@@ -153,7 +153,7 @@ void SendResponse(void) {
 
 // 0x80141C38
 // Returns 1 if either of the two tracked UI screens is currently pushed, else 0.
-u32 fn_80141C38(void) {
+u32 Net_IsUiScreenPushed(void) {
     for (s32 i = 0; i < 2; i++) {
         if (UIScreen_Is_Pushed(lbl_805F90E8[i]) == 1) return 1;
     }
@@ -176,7 +176,7 @@ BOOL IsSpecialAlertBox(void) {
 // Static initializer: sets up the global object and registers its destructor.
 void fn_801424B8(void) {
     LogFile_Init(lbl_803F22D8);
-    __register_global_object(lbl_803F22D8, (void (*)(void*))fn_8014328C, lbl_803F22C8);
+    __register_global_object(lbl_803F22D8, (void (*)(void*))LogFile_Delete, lbl_803F22C8);
 }
 
 // 0x80142500

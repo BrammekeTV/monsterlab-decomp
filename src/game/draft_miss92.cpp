@@ -7,7 +7,7 @@
 
 extern "C" {
 void   fn_80142ED0(u8* base, s32 size);          // 0x80142ED0 (DCFlushRange)
-void   fn_80157324(void);                        // 0x80157324
+void   Palette_ConvertTables(void);                        // 0x80157324
 void   Image_DrawQuad(u8* dst, u8* src, s32 w, s32 h);   // 0x80157D6C
 void   ScreenCapture_SetupGX(void);                        // 0x801588D8
 void   Rend_SetupFullscreenLayer(void);                        // 0x80159258
@@ -284,7 +284,7 @@ void Rend_SetViewportScissor(s32 x, s32 y, s32 x2, s32 y2) {
 // emitting the 0x43 mode word before each pass and the 0x48/0x47 BP writes at the end.
 void ScreenCapture_BuildDownsampleChain(void) {
     Rend_SetupFullscreenLayer();
-    fn_80157324();
+    Palette_ConvertTables();
     if (*fn_8015ECA0(lbl_8040D500) != 0) {
         s32 w = VideoGetWidth(&gVideo);
         s32 h = VideoGetHeight(&gVideo);
@@ -332,7 +332,7 @@ void fn_801608C8(u8* arg0) {
 // Releases every resource still linked to this object through its four intrusive lists
 // (+0x28, +0x10, +0x4, +0x1C). A node is released only when its owner link (+8) points back
 // at the object; each list head is re-read after every step.
-void fn_8016992C(u8* arg0) {
+void SgOwner_ReleaseAll(u8* arg0) {
     u8* node;
     u8* owner;
     u8* base;

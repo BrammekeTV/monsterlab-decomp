@@ -342,7 +342,7 @@ void fn_80157494(void) {
 // 0x80162840
 // Initialises a record: 64 entries (stride 0xD8 from +0xC0) with {j|0x40, j+1, 0} at +0/+8/+0x10,
 // plus the tail fields, then runs fn_801601DC / fn_801608C8 on the two global tables.
-void fn_80162840(u8* arg0) {
+void FrameFx_InitRecords(u8* arg0) {
     for (s32 j = 0; j < 0x40; j++) {
         u8* e = arg0 + 0xC0 + j * 0xD8;
         *(s32*)(e + 0x0) = j | 0x40;

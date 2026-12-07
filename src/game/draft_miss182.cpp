@@ -60,7 +60,7 @@ s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                      
 s32 fn_8010A49C(u8* p, s32 kind);                                            // 0x8010A49C
 s32    SaveFindPartsOfDef(u8* p, s32 a);                                     // 0x8011BC40
 void   fn_8013A4A0(s32 a, s32 b);                                     // 0x8013A4A0
-void   fn_8013C06C(u8* p);                                            // 0x8013C06C
+void   NetSlot_SetName(u8* p);                                            // 0x8013C06C
 char* Matchup_SetOpponentName(const char* src);                                            // 0x8013E3BC
 void   Matchup_SetOpponentFloat0(f32 v);                                            // 0x8013E3D0
 void   Matchup_SetOpponentFloat1(f32 v);                                            // 0x8013E3D8
@@ -717,7 +717,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         fn_8013E41C(*(s32*)(msg + 4));
         fn_8013E424(*(s32*)(msg + 8));
         if (lbl_805F9030 != 0x40) {
-            if ((*(u32*)(lbl_80556E80 + lbl_805F9030 * 32 + 0x35C) & 1) != 0) fn_8013C06C(msg + 0xC);
+            if ((*(u32*)(lbl_80556E80 + lbl_805F9030 * 32 + 0x35C) & 1) != 0) NetSlot_SetName(msg + 0xC);
         }
         return 1;
     case 63: {
@@ -762,7 +762,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         fn_80140B7C(0x10);
         return 1;
     case 67:
-        fn_8013C06C(msg + 4);
+        NetSlot_SetName(msg + 4);
         return 1;
     case 68:
         return 1;

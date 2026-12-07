@@ -385,7 +385,7 @@
 0x8014792C PadRegWrite src/engine/small_8014c.cpp
 0x80148228 PadReg_SwapTables src/engine/small_8014c.cpp
 0x80149428 GX_LoadXFVec3 src/engine/small_8014c.cpp
-0x80149468 fn_80149468 src/engine/small_8014c.cpp
+0x80149468 Rend_ClearShadowMaskBit src/engine/small_8014c.cpp
 0x801494B4 fn_801494B4 src/engine/small_8014c.cpp
 0x8014950C fn_8014950C src/engine/small_8014c.cpp
 - SgInit src/engine/small_8016.cpp
@@ -536,7 +536,7 @@
 0x801D5D14 Fader_Start src/game/draft_miss10.cpp
 0x801D66C4 fn_801D66C4 src/game/draft_miss10.cpp
 0x801EF894 fn_801EF894 src/game/draft_miss10.cpp
-0x8015A144 fn_8015A144 src/game/draft_miss101.cpp
+0x8015A144 TextureRecord_ReadBlocks src/game/draft_miss101.cpp
 0x8017A56C fn_8017A56C src/game/draft_miss101.cpp
 0x80182A1C fn_80182A1C src/game/draft_miss101.cpp
 0x8018E808 UIHashTree_FindNode src/game/draft_miss101.cpp
@@ -585,7 +585,7 @@
 0x8014ED64 fn_8014ED64 src/game/draft_miss143.cpp
 0x8014FCB8 DisplayList_EnsureRoom src/game/draft_miss143.cpp
 0x80156F70 ColorTable_FillRamp src/game/draft_miss143.cpp
-0x80157324 fn_80157324 src/game/draft_miss143.cpp
+0x80157324 Palette_ConvertTables src/game/draft_miss143.cpp
 0x80058BE8 fn_80058BE8 src/game/draft_miss151.cpp
 0x801D8AD4 fn_801D8AD4 src/game/draft_miss151.cpp
 - RenderCaptureLayers src/game/draft_miss152.cpp
@@ -598,7 +598,7 @@
 - WidgetBlocks src/game/draft_miss153.cpp
 0x801785A8 fn_801785A8 src/game/draft_miss153.cpp
 0x8017ABB8 fn_8017ABB8 src/game/draft_miss153.cpp
-0x80187B68 fn_80187B68 src/game/draft_miss153.cpp
+0x80187B68 UIAtlasPool_Init src/game/draft_miss153.cpp
 0x8018CA38 UIEngine_Update src/game/draft_miss153.cpp
 0x801960E4 UIRenderModule_EndFrame src/game/draft_miss153.cpp
 0x801985BC ScreenSet_Draw src/game/draft_miss153.cpp
@@ -846,7 +846,7 @@
 - ScriptSigDefine src/game/draft_miss38.cpp
 0x8018CD70 fn_8018CD70 src/game/draft_miss38.cpp
 0x80156F58 fn_80156F58 src/game/draft_miss381.cpp
-0x80160808 fn_80160808 src/game/draft_miss381.cpp
+0x80160808 FrameFx_UpdateEvents src/game/draft_miss381.cpp
 - PackRamp src/game/draft_miss382.cpp
 0x8015ECA8 fn_8015ECA8 src/game/draft_miss382.cpp
 0x8015F224 ColorRampFade_Update src/game/draft_miss382.cpp
@@ -885,7 +885,7 @@
 0x801230DC fn_801230DC src/game/draft_miss46.cpp
 0x801453BC QuatGetAxisXY src/game/draft_miss46.cpp
 0x801456E4 QuatFromMtx src/game/draft_miss46.cpp
-0x80126718 fn_80126718 src/game/draft_miss461.cpp
+0x80126718 EventTargetList_Reset src/game/draft_miss461.cpp
 0x80135224 fn_80135224 src/game/draft_miss463.cpp
 0x80204080 fn_80204080 src/game/draft_miss463.cpp
 0x8014210C NetError_PollAndAlert src/game/draft_miss47.cpp
@@ -1255,7 +1255,7 @@
 0x8015150C RendSetFog src/game/draft_miss83.cpp
 0x80156AC0 Rend_BuildScreenGrid src/game/draft_miss83.cpp
 0x80157494 fn_80157494 src/game/draft_miss83.cpp
-0x80162840 fn_80162840 src/game/draft_miss83.cpp
+0x80162840 FrameFx_InitRecords src/game/draft_miss83.cpp
 0x8016A14C fn_8016A14C src/game/draft_miss83.cpp
 0x8016DFF0 fn_8016DFF0 src/game/draft_miss83.cpp
 - ScreenMgrUpdate src/game/draft_miss9.cpp
@@ -1270,7 +1270,7 @@
 0x801762E8 fn_801762E8 src/game/draft_miss91.cpp
 0x801842E0 fn_801842E0 src/game/draft_miss91.cpp
 0x80184314 fn_80184314 src/game/draft_miss91.cpp
-0x80187DB8 fn_80187DB8 src/game/draft_miss91.cpp
+0x80187DB8 UIAtlas_DrawAll src/game/draft_miss91.cpp
 0x80188C2C VideoMode_Select src/game/draft_miss91.cpp
 0x80188D24 fn_80188D24 src/game/draft_miss91.cpp
 0x8018CE64 fn_8018CE64 src/game/draft_miss91.cpp
@@ -1283,7 +1283,7 @@
 0x8015A02C ScreenCapture_BuildDownsampleChain src/game/draft_miss92.cpp
 0x801608C8 fn_801608C8 src/game/draft_miss92.cpp
 0x80172F70 fn_80172F70 src/game/draft_miss92.cpp
-0x801840E4 fn_801840E4 src/game/draft_miss93.cpp
+0x801840E4 TextureRecord_ReadFromStream src/game/draft_miss93.cpp
 0x8018A1FC UI_ComputeViewport src/game/draft_miss93.cpp
 - CodeTailCall src/game/draft_pz1c.cpp
 0x801DC430 fn_801DC430 src/game/draft_pz1c.cpp

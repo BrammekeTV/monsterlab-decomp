@@ -47,9 +47,9 @@ u8*    Instructions_Construct(u8* p, s32 a);                                // 0
 
 u8*    fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
 
-void   fn_800E4C30(u8* p);                                      // 0x800E4C30
+void   NISCamera_SetPropFlag(u8* p);                                      // 0x800E4C30
 
-void   fn_800E4C70(u8* p);                                      // 0x800E4C70
+void   NISCamera_ClearPropFlag(u8* p);                                      // 0x800E4C70
 
 s32    fn_801C79A4(u8* p);                                       // 0x801C79A4
 
@@ -1116,7 +1116,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     // asm passes the leftover r3 (address of lbl_80355970) as the id; not representable on x64
     u8* prop = fn_800E4D7C(0);
     if (prop != 0) {
-        fn_800E4C30(prop);
+        NISCamera_SetPropFlag(prop);
     }
     *(s32*)(p + 0x8C) = *(s32*)(lbl_8047C760 + 0x24);
     *(s32*)(p + 0x88) = fn_801C79A4(lbl_8047C760);
@@ -1138,7 +1138,7 @@ u8* Challenge_Delete(u8* p, s32 del) {
         // asm passes the leftover r3 (address of lbl_8047C760) as the id; not representable on x64
         u8* prop = fn_800E4D7C(0);
         if (prop != 0) {
-            fn_800E4C70(prop);
+            NISCamera_ClearPropFlag(prop);
         }
         if (del > 0) operator_delete(p);
     }

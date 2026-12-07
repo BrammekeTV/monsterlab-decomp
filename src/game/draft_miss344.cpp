@@ -176,7 +176,7 @@ extern "C" {
 // 0x8003ED08
 // Re-renders every entry of self's model object collapsed to self's position (for the shadow /
 // reflection capture); skipped when the object's W component is ~0.
-void fn_8003ED08(u8* self) {
+void Entity_DrawCollapsedModel(u8* self) {
     u8* obj = (*(GetObjFn*)(*(u8**)self + 0xC))(self);
     f32 w = *(f32*)(obj + 0x44);
     if (w <= 0.0001f && w >= -0.0001f) return;
@@ -189,9 +189,9 @@ void fn_8003ED08(u8* self) {
 }
 
 // 0x8003F1B8
-// Same as fn_8003ED08 for each of the five fighters of battle side arg0, using the height of
+// Same as Entity_DrawCollapsedModel for each of the five fighters of battle side arg0, using the height of
 // fighter 1 for every entry.
-void fn_8003F1B8(s32 arg0) {
+void BattleSide_DrawCollapsedModels(s32 arg0) {
     u8* rec = *(u8**)(gBattle + 0xA00 + arg0 * 4);
     if (rec == NULL) return;
     if (*(s32*)(rec + 0x1C) == 0) return;

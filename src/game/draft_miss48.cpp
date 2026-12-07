@@ -139,7 +139,7 @@ u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   fn_801C5C60(s32 a);                                   // 0x801C5C60
 s32   fn_800D59D4(u8* a3);                                  // 0x800D59D4
 void* CharacterSetPresetMonster(u8*, s32, s32);                           // 0x8004D968
-s32  fn_800ED944(u8* p, void* owner, f32 dt);                       // 0x800ED944 (lightning callback)
+s32  LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                       // 0x800ED944 (lightning callback)
 u32   StringHash(const char* s);
 extern u8 lbl_8047C7AC[];
 extern s32 lbl_805FB1D8[];
@@ -801,7 +801,7 @@ void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u3
     *(u8*)(d + 0x7E) = 0;
     *(u8*)(d + 0x7F) = 0;
     *(s32*)(d + 0x68) = 0;
-    *(void**)(d + 0x6C) = (void*)fn_800ED944;   // callback slot (32-bit on the original)
+    *(void**)(d + 0x6C) = (void*)LightningEffectTask_Callback;   // callback slot (32-bit on the original)
     *(u32*)(d + 0x48) = hash;
     *(s32*)(d + 0x4C) = 0;
     *(s32*)(d + 0x08) = v0;

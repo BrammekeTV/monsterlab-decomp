@@ -112,7 +112,7 @@ void  Stitching_Bug_UpdateMove(u8* p, f32 dt);                 // 0x800C60C0
 
 s32   fn_800C73B4(u8* p);                         // 0x800C73B4 (matches src/leaf definition; asm uses it as a pointer)
 
-void  fn_800C7FB0(u8* p);                         // 0x800C7FB0
+void  Stitching_Objects_UpdateRecords(u8* p);                         // 0x800C7FB0
 
 void  fn_800C8900(u8* p, f32 dt);                 // 0x800C8900
 
@@ -172,7 +172,7 @@ void  fn_800C8320(u8* a);                                           // 0x800C832
 
 u32   Stitching_Objects_ScoreStapleDistance(u8* a, u8* obj, f32* pos);                        // 0x800C8334
 
-u8*   fn_800C7A70(u8* a, f32* pos);                                 // 0x800C7A70
+u8*   Stitching_Objects_FindNearestItem(u8* a, f32* pos);                                 // 0x800C7A70
 
 s32   Stitching_Objects_ScoreStapleAim(u8* a, u8* obj, f32* p0, f32* p1);                // 0x800C8468
 
@@ -230,7 +230,7 @@ void   fn_800C6A0C(u8* a3, u8* a4);                              // 0x800C6A0C
 
 u8*   Stitching_Objects_FindFreeBug(u8* p);                                       // 0x800C7928
 
-s32   fn_800CBD4C(u8* arg0, f32* arg1, f32* arg2);              // 0x800CBD4C
+s32   Stitching_ItemQueue_FindNearest(u8* arg0, f32* arg1, f32* arg2);              // 0x800CBD4C
 
 s32   fn_800CD51C(u8* p);                                       // 0x800CD51C
 
@@ -576,7 +576,7 @@ u8* Stitching_Objects_NearestBug(u8* self, f32* pos) {
 // Walks the 0x14-byte records (count at +0x1784); for records of kind 2, 3 or 5 it runs the
 // per-record update, and a record whose +0x268 equals 3 triggers fn_800C8900.
 void Stitching_Objects_UpdateBugs(u8* arg0, f32 farg0) {
-    fn_800C7FB0(arg0);
+    Stitching_Objects_UpdateRecords(arg0);
     u8* rec = arg0;
     u8* slot = arg0 + 0x14;
     for (s32 i = 0; i < *(s32*)(arg0 + 0x1784); i++) {
@@ -623,7 +623,7 @@ f32 Stitching_Objects_ScoreStaple(u8* arg0, u8* arg1, u8* arg2) {
         r = Stitching_Objects_ScoreStapleDistance(arg0, t, p2);
         if (r == 1) *(u8*)arg2 = 1;
     }
-    u8* t2 = fn_800C7A70(arg0, pos);
+    u8* t2 = Stitching_Objects_FindNearestItem(arg0, pos);
     f32 b8[4] = { box[0], box[1], box[2], box[3] };
     f32 p18[3] = { pos[0], pos[1], pos[2] };
     if (Stitching_Objects_ScoreStapleAim(arg0, t2, p18, b8) == 0 && *(u8*)arg2 == 0) {
@@ -916,7 +916,7 @@ void Stitching_Tile_SortPointsByDistance(u8* center, u8* arr, u32 count) {
 // builds a path of control points from the positions at +0x2E0 (Stitching_Tile_SortPointsByDistance smooths it), samples
 // it into up to 50 points (stack array), then offsets each point sideways (axis chosen by the
 // rounded Y euler angle, 0 or 1) by a random amount in the radius band, spawns/positions the
-// resource at each one (Stitching_Bug_Spawn / fn_800CBD4C / fn_800C6A0C) and registers it in the 0x32-slot
+// resource at each one (Stitching_Bug_Spawn / Stitching_ItemQueue_FindNearest / fn_800C6A0C) and registers it in the 0x32-slot
 // table at +0x39C.
 void Stitching_Tile_SpawnBugs(u8* arg0) {
     u8 q[0x30];
@@ -1099,7 +1099,7 @@ void Stitching_Tile_SpawnBugs(u8* arg0) {
                 zero3[1] = zero;
                 zero3[0] = zero;
                 Stitching_Bug_Spawn(obj, (u8*)tmp);
-                if (fn_800CBD4C(arg0, cand, zero3) != 0) {
+                if (Stitching_ItemQueue_FindNearest(arg0, cand, zero3) != 0) {
                     f32 v[3];
                     v[0] = zero3[0];
                     v[1] = zero3[1];

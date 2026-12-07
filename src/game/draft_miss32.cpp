@@ -86,7 +86,7 @@ void SetBook(u32 a0) {
 // 0x8013A654
 // Clears the player record at lbl_80556E80 + arg0*0x20 under the lock, clears its counters,
 // marks the movie player's flag at +0xB1, and re-sorts the friend list.
-void fn_8013A654(s32 arg0) {
+void NetPlayerRecord_Clear(s32 arg0) {
     OSLockMutex(lbl_80556AC8);
     u8* rec = lbl_80556E80 + (arg0 << 5);
     *(u8*)(rec + 0x340) = 0;

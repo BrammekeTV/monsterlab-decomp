@@ -227,7 +227,7 @@ s32 fn_80128318(void* ent, s32 zone, s32 arg) {
 
 // 0x80133D74
 // Returns 1 when arg1's record (+0x18) is the current zone's record or is found in the zone's 0x54-byte list.
-s32 fn_80133D74(u8* arg0, u8* arg1) {
+s32 Zone_HasRecord(u8* arg0, u8* arg1) {
     s32 found = 0;
     u8* zone = *(u8**)(arg0 + 0xE0);
     u8* t = *(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0);

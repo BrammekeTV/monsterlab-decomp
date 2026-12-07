@@ -119,7 +119,7 @@ u8* SkullPuzzle_Init(u8* p) {
 // Re-applies the two stored fighters (lbl_805FB01C / lbl_805FB020) to the battle when the level
 // state is 0x1C: logs a broken torso slot, repairs its HP, creates fresh fighter owner objects
 // (0x5C bytes), then clears the pending list at lbl_803C4E28 and the counters.
-void fn_8003E0A4(void) {
+void Battle_ReapplyStoredFighters(void) {
     u8* sub = *(u8**)(lbl_805FB01C + 0x1C);
     if (sub != NULL) sub -= 0xC48;
     CharacterAttachSpawnedLimbs(sub);

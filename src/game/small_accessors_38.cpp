@@ -6,7 +6,7 @@
 extern "C" void fn_8000B6A0(u8*, s32);
 extern "C" u8*  fn_801EF894(u8*);
 extern "C" void fn_801EE2C4(u8*);
-extern "C" void fn_80162840(u8*);
+extern "C" void FrameFx_InitRecords(u8*);
 extern u8 lbl_803F0CF0[];
 extern u8 lbl_803F2890[];
 extern u8 lbl_804FB5F8[];
@@ -87,4 +87,4 @@ extern "C" u8* fn_8018E0C0(void) { return fn_801EF894(lbl_80412BF8); }
 extern "C" void fn_801EFA18(void* a3) { fn_801EE2C4(lbl_804DD100); }
 
 // 0x80162C1C
-extern "C" void fn_80162C1C(void) { fn_80162840(lbl_8040E5F0); }
+extern "C" void fn_80162C1C(void) { FrameFx_InitRecords(lbl_8040E5F0); }

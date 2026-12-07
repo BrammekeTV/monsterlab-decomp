@@ -1811,7 +1811,7 @@ static int DumpTextures(const char* path) {
         u8* d = file + sec.offset;
         SirError e = TextureStreamConvert(d, sec.size);
         if (e != SIR_OK) { fprintf(stderr, "%s section %d: %s\n", path, i, SirErrorText(e)); return 1; }
-        // Read the way fn_8016B5E0, fn_8016B724 and fn_801840E4 do.
+        // Read the way fn_8016B5E0, fn_8016B724 and TextureRecord_ReadFromStream do.
         const char* name = (const char*)(d + TEXTURE_STREAM_RECORD + 4);
         const u8* p = (const u8*)name + strlen(name) + 1;
         const u8* q = d + (((u32)(p - d) + 7) & ~3u);
@@ -2984,7 +2984,7 @@ static void LevelSelfTest(void) {
     free(hdr); free(zone); free(hdrCopy); free(zoneCopy); free(zone1); free(zone1Copy);
 }
 
-// A texture stream as fn_801840E4 reads it; broken ones are refused untouched.
+// A texture stream as TextureRecord_ReadFromStream reads it; broken ones are refused untouched.
 static void TextureStreamSelfTest(void) {
     u8 good[0x40], d[0x40];
     memset(good, 0xEE, sizeof(good));

@@ -4,7 +4,7 @@
 extern "C" {
 void fn_80152620(s32 prim, s32 count, u8* verts);  // 0x80152620
 void fn_8014E3EC(s32 n);                           // 0x8014E3EC
-void fn_801606A4(u8* arg0, u8* arg1);              // 0x801606A4 (return value unused by callers)
+void FrameFx_FireEvent(u8* arg0, u8* arg1);              // 0x801606A4 (return value unused by callers)
 
 extern s32 lbl_80404040[];   // 0x80404040 (per-index flag words)
 extern u8  lbl_805FB50C;     // 0x805FB50C (GX shadow flags byte)
@@ -116,15 +116,15 @@ void fn_801759D0(void) {
 
 // 0x80160808
 // Walks the 32 records at arg0 (28 bytes each, type halfword at +4). Types 1 and 2 call
-// fn_801606A4; type 2 also advances the record's word at +0 by 0x20 (wrapped to 5 bits) and
+// FrameFx_FireEvent; type 2 also advances the record's word at +0 by 0x20 (wrapped to 5 bits) and
 // swaps the value at arg0 + 0x380 into the record. Bumps the counter at arg0 + 0x384.
-void fn_80160808(u8* arg0) {
+void FrameFx_UpdateEvents(u8* arg0) {
     s32 i = 0;
     u8* p = arg0;
     do {
         s16 type = *(s16*)(p + 0x4);
         if (type == 1 || type == 2) {
-            fn_801606A4(arg0, p);
+            FrameFx_FireEvent(arg0, p);
         }
         if (type == 2) {
             s32 next = *(s32*)p + 0x20;

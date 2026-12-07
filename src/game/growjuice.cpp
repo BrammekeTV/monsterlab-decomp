@@ -190,7 +190,7 @@ extern f32 lbl_805FDF54;       // 0x805FDF54
 
 extern f32 lbl_805FDF58;       // 0x805FDF58
 
-void  fn_800AA7A8(u8* p);                                      // 0x800AA7A8
+void  GrowJuice_PickFreeSpawnEntry(u8* p);                                      // 0x800AA7A8
 
 void  fn_800AE3A8(f32 dt);                                     // 0x800AE3A8
 
@@ -1127,7 +1127,7 @@ void GrowJuice_UpdateObjects(u8* arg0, f32 dt) {
             f32 lo = lbl_80346D00[RaySceneTest(NULL)];
             *(f32*)(arg0 + 0x154) = lo + (hi - lo) * (lbl_805FDF80 * (f32)RandomU32());
         }
-        fn_800AA7A8(arg0);
+        GrowJuice_PickFreeSpawnEntry(arg0);
     }
 
     f32 t2 = *(f32*)(arg0 + 0x158) - dt;

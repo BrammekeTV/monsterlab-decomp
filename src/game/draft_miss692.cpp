@@ -36,7 +36,7 @@ u8*   fn_800E4D7C(u8* p);                                      // 0x800E4D7C (as
 s32   UISlider_SetMinValueImpl(u8* a3, f32 f1);                             // 0x801A403C
 s32   UISlider_SetMaxValueImpl(u8* a3, f32 f1);                             // 0x801A4050
 
-void  fn_800B5CB0(u8* p);                                      // 0x800B5CB0
+void  ArmWrestleCodeList_AdvanceSequence(u8* p);                                      // 0x800B5CB0
 
 extern f32 lbl_805FDB28;
 extern f32 lbl_805FDB38;
@@ -268,7 +268,7 @@ void ArmWrestleCodeList_Update(u8* p, f32 dt) {
     s32 i;
     u8* cur;
 
-    fn_800B5CB0(p);
+    ArmWrestleCodeList_AdvanceSequence(p);
     kind = *(s32*)p;
     if (kind == 2) {
         *(f32*)(p + 0x2C) = *(f32*)(p + 0x2C) - dt;

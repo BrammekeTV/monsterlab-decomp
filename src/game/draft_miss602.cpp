@@ -59,7 +59,7 @@ static s32 IsEventKey(s32 v) {
     return v == 0x5DB90DD2;
 }
 
-// Maps the 0..3 index to the button id used by fn_800B5CB0.
+// Maps the 0..3 index to the button id used by ArmWrestleCodeList_AdvanceSequence.
 static s32 ButtonIdForIndex(s32 idx) {
     if (idx == 0) return 0x1089;
     if (idx == 1) return 0x108A;
@@ -150,7 +150,7 @@ void ReactorLeak_BeginFailure(u8* arg0) {
 // 0x800B4070
 // Finds how many whole steps of lbl_80346218 fit in the span from the table at lbl_80346208 for arg0's hit;
 // on success writes a signed step count (scaled by the sign of t) to *arg1 and returns 1.
-s32 fn_800B4070(u8* arg0, s32* arg1, f32 t) {
+s32 ArmWrestle_CountHoldSteps(u8* arg0, s32* arg1, f32 t) {
     s32 i0 = ClampIdx3(RaySceneTest(arg0));
     f32 f31 = lbl_80346208[i0];
     s32 i1 = ClampIdx3(RaySceneTest((void*)(uintptr_t)i0));
@@ -180,7 +180,7 @@ s32 fn_800B4070(u8* arg0, s32* arg1, f32 t) {
 // 0x800B5CB0
 // Advances the four-step input sequence (state 2): tracks which button ids are held and moves the
 // sequence index forward on a match, or resets the state.
-void fn_800B5CB0(u8* arg0) {
+void ArmWrestleCodeList_AdvanceSequence(u8* arg0) {
     if (*(s32*)arg0 != 2) return;
     s32 held = 0;
     s32 anyHeld = 0;

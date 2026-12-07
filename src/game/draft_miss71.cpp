@@ -89,7 +89,7 @@ void FrameCallbacks_Add(u8* arg0) {
 
 // 0x8014328C
 // Destructor: releases the handle at *p, frees p when del > 0, returns p.
-void* fn_8014328C(u8* p, s32 del) {
+void* LogFile_Delete(u8* p, s32 del) {
     if (p != NULL) {
         if (*(u8**)p != NULL) {
             fn_80333424(lbl_80375E5C, *(u8**)p);

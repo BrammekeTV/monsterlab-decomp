@@ -52,7 +52,7 @@ extern u8*   lbl_805FBBE0;        // 0x805FBBE0 (save block pointer)
 
 }
 
-extern "C++" u32 fn_80141C38(void);    // 0x80141C38 (C++ linkage, small_8014.cpp)
+extern "C++" u32 Net_IsUiScreenPushed(void);    // 0x80141C38 (C++ linkage, small_8014.cpp)
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
 
 // Marks the object's body (+4) as moved: sets the four dirty flags at +0x20.
@@ -310,7 +310,7 @@ void fn_8013A4A0(s32 hi, s32 lo) {
     if (found) {
         if ((AlertGetLastError() + 0x0A100000u == 0x817Au ||
              AlertGetLastError() + 0x76320000u == 0x136Au) &&
-            fn_80141C38() == 0) {
+            Net_IsUiScreenPushed() == 0) {
             if (*(s32*)(lbl_805FBBE0 + 0x10E8) == 0) {
                 fn_801F5814(1);
                 StatusFlags_Set(0x400);

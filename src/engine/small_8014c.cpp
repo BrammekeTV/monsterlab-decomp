@@ -248,7 +248,7 @@ void GX_LoadXFVec3(s32 idx, f32* v) {
 // 0x80149468
 // Clears bit idx of the shadow mask lbl_805FB50D. When the flag in lbl_805FB50C is set, also sends the
 // updated mask to the GX pipe.
-void fn_80149468(s32 idx) {
+void Rend_ClearShadowMaskBit(s32 idx) {
     u8 flags = lbl_805FB50C;
     u32 sh = (u32)idx & 0x3f;
     u32 bit = (sh < 32) ? (1u << sh) : 0;

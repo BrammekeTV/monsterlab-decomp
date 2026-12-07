@@ -16,7 +16,7 @@ s32   fn_800B964C(u8* obj);                                       // 0x800B964C
 void  fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 void  fn_800B990C(u8* obj, f32 a);                                // 0x800B990C
 f32   fn_800B68B8(u8* p);                                         // 0x800B68B8
-s32   fn_800B4070(u8* p, s32* out, f32 t);                               // 0x800B4070
+s32   ArmWrestle_CountHoldSteps(u8* p, s32* out, f32 t);                               // 0x800B4070
 f64   floor(f64 x);                                         // 0x8033ED6C (MSL floor)
 
 extern f32 lbl_80346208[];                // 0x80346208
@@ -58,8 +58,8 @@ static f32 RandUnit() {
 // Picks a new slot for the animation record `arg1` (records are 0x14 bytes apart from arg0): by
 // the current record kind (0/1/2) it re-rolls two random timer values at +0xB0/+0xB4 from
 // difficulty tables, then chooses a free slot (flag +0x160 per slot) at random, avoiding the
-// slot returned by fn_800B4070, and updates the slot index at +0xAC.
-void fn_800B387C(u8* arg0, s32 arg1) {
+// slot returned by ArmWrestle_CountHoldSteps, and updates the slot index at +0xAC.
+void ArmWrestle_PickHoldSlot(u8* arg0, s32 arg1) {
     s32 chosen = 0;                  // r27
     f32 a = lbl_80346208[SceneLevel()];
     f32 sum = a + lbl_80346218[SceneLevel()];
@@ -98,8 +98,8 @@ void fn_800B387C(u8* arg0, s32 arg1) {
 
     if (fn_800B9A78(*(u8**)(rec + 0xa8)) != 0 || fn_800B964C(*(u8**)(rec + 0xa8)) == 1) {
         s32 sp8 = 0;
-        f32 t = fn_800B68B8(*(u8**)(arg0 + 0x94));   // f1 is passed straight through to fn_800B4070
-        s32 have = fn_800B4070(arg0, &sp8, t);
+        f32 t = fn_800B68B8(*(u8**)(arg0 + 0x94));   // f1 is passed straight through to ArmWrestle_CountHoldSteps
+        s32 have = ArmWrestle_CountHoldSteps(arg0, &sp8, t);
         if (have != 0) sp8 += half;
         s32 freeCount = 0;
         for (s32 i = 0; i < slots; i++) {

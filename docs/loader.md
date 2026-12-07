@@ -607,7 +607,7 @@ loader takes the size from the block: each slot's first table points at `slot + 
 | Offset | Field | Reader |
 |---|---|---|
 | `0x00`-`0x14`, `0x1C`-`0x24` | floats (bounds) | `WorldGetEntityZone`, `WorldZoneDistanceBudget`, `WorldComputeZoneDistances` |
-| `0x18` | word | `fn_80133D74` |
+| `0x18` | word | `Zone_HasRecord` |
 | `0x50` | resource | `WorldUnloadLevel` |
 | `0x8C`, `0x90` | two pointers; `0x94`, `0x98`: how many entries of the two entity tables are in use | `SessionBegin`, `CharacterFind`, `Zone_TeardownObjects` |
 | `0x80`, `0x9C` | the zone's placed effects: pointers to 0x20-byte records {name hash, position, direction, running instance} and their count | `WorldOnZoneLoaded` |
@@ -999,16 +999,16 @@ address the game reads the image to.
 
 `shared_texture.sir` has 607 sections, one texture each; the section type is the hash of the
 texture's name. A section is a stream: `fn_8016B5E0` compares its first two words with the tags
-"SG21" and "WI00", `fn_8016B724` skips two more words and hands the rest to `fn_801840E4`, which
+"SG21" and "WI00", `fn_8016B724` skips two more words and hands the rest to `TextureRecord_ReadFromStream`, which
 reads one texture record:
 
 | Where | Field | Reader |
 |---|---|---|
 | `+0x00`, `+0x04` | the tags, compared as words | `fn_8016B5E0` |
-| `+0x10` | size of the record | `fn_801840E4` |
-| `+0x14` | name, then four bytes: GX format, two more, a flag | `fn_801840E4` |
-| next multiple of four, as the code rounds it | `u16` width, `u16` height | `fn_801840E4` |
-| after that | pixel data, then the palette entries | `fn_8015A144` copies both |
+| `+0x10` | size of the record | `TextureRecord_ReadFromStream` |
+| `+0x14` | name, then four bytes: GX format, two more, a flag | `TextureRecord_ReadFromStream` |
+| next multiple of four, as the code rounds it | `u16` width, `u16` height | `TextureRecord_ReadFromStream` |
+| after that | pixel data, then the palette entries | `TextureRecord_ReadBlocks` copies both |
 
 The loader converts the tags, the size, the width and the height. Pixel data and palette stay in
 GX layout. The two words at `+0x08` and `+0x0C` have no reader.
@@ -1058,7 +1058,7 @@ Read when the first map level (`village_level.sir`) starts:
   the prop and are converted like one. A pooled entity has no record in the file; its type is the pool
   table entry's `+0x1C`. Every entity's position at `+0xC8` and the record's `+0x28` are converted:
   `EntityRefreshLinks` wakes a sleeping entity (vtable slot 0x30) only when `+0x28 > 0` and the position
-  lies in a loaded zone's box. Types 8 (`fn_8006D2D0`, trigger volume) and 9 (`fn_8006F6BC`) have fields
+  lies in a loaded zone's box. Types 8 (`fn_8006D2D0`, trigger volume) and 9 (`Entity_Trigger_Script_Construct`) have fields
   behind the common part: `+0x1BC` a float, `+0x1C4` four action words, `+0x1FE` a u16, `+0x204` a filter
   (`EntityFilter_Passes`: `+0x00` list of ids, `+0x04` / `+0x08` its length as entity or definition ids, `+0x0C`
   flags), `+0x208` a word.

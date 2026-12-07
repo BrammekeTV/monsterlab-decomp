@@ -25,7 +25,7 @@ s32 PlayEffectTask_Update(u8* arg0);                                           /
 void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
 s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
 
-s32   fn_800E2F10(u8* p, f32 dt);                                                 // 0x800E2F10
+s32   ZoneEffectsTask_Callback(u8* p, f32 dt);                                                 // 0x800E2F10
 BOOL  Task_IsValidId(u8* base, u16* id);                                             // 0x801E7460
 void  TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);                          // 0x801E86FC
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);                // 0x801E8D74
@@ -356,7 +356,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     memset(T1, 0, 0x64);
     *(s32*)(T1 + 0x64) = 0;
     *(s32*)(T1 + 0x68) = 0;
-    *(void**)(T1 + 0x6C) = (void*)fn_800E2F10;
+    *(void**)(T1 + 0x6C) = (void*)ZoneEffectsTask_Callback;
     *(f32*)(T1 + 0x70) = 0.0f;
     *(u16*)(T1 + 0x78) = 0xFFFF;
     *(u16*)(T1 + 0x7A) = 0xFFFF;

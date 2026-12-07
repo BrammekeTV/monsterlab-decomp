@@ -31,7 +31,7 @@ u8*   fn_801B3308(void);                                          // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
-s32   fn_800E2F10(u8* p, f32 dt);                                 // 0x800E2F10
+s32   ZoneEffectsTask_Callback(u8* p, f32 dt);                                 // 0x800E2F10
 s32   Task_IsValidId(u8* table, u16* handle);                        // 0x801E7460 (is the handle live?)
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32 fn_801E9678(void* list, void* handle);                           // 0x801E9678
@@ -153,7 +153,7 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
     *(s32*)(tmpl + 0x74) = 0;
     *(u8*)(tmpl + 0x7E) = 0;
     *(u8*)(tmpl + 0x7F) = 0;
-    *(void**)(tmpl + 0x6C) = (void*)fn_800E2F10;
+    *(void**)(tmpl + 0x6C) = (void*)ZoneEffectsTask_Callback;
     if ((s8)lbl_805FB1B8 == 0) {
         lbl_806010F0 = StringHash("CompoundTask");
         lbl_805FB1B8 = 1;

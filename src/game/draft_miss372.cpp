@@ -19,7 +19,7 @@ void  fn_800554DC(u8* out, const u8* a, const u8* b);          // 0x800554DC (ma
 void  fn_8005C158(Vec3* out, const Vec3* v);                   // 0x8005C158
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
 void  ColorRampFade_Update(u8* p, f32 dt);                              // 0x8015F224
-void  fn_80160808(u8* p);                                      // 0x80160808
+void  FrameFx_UpdateEvents(u8* p);                                      // 0x80160808
 void  FrameFx_StepSlot(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  // 0x8016120C (jump table)
 void  WaterFx_StepHeightField(u8* p);                                      // 0x80161464
 void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
@@ -121,7 +121,7 @@ void fn_80161A28(u8* arg0, f32 dt) {
     f32 rem;
     f32 zero;
 
-    fn_80160808(lbl_8040E260);
+    FrameFx_UpdateEvents(lbl_8040E260);
     *(s32*)(arg0 + 0x3614) = 0;
     zero = lbl_805FF2C8;
     u8* slot = arg0;

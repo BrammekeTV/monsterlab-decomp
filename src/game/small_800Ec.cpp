@@ -101,7 +101,7 @@ void fn_800E04CC(u8* p) {
 // Per-zone state dispatch on the mode byte at +0x7F: 0x20 updates zone effects (state 2),
 // 0x40 runs fn_801E839C (state 3), 0x08 runs fn_801E7E28 and 0x10 both yield state 2.
 // Any other mode yields 0.
-s32 fn_800E2F10(u8* p, f32 dt) {
+s32 ZoneEffectsTask_Callback(u8* p, f32 dt) {
     switch (*(u8*)(p + 0x7f)) {
     case 0x20:
         ZoneEffectsUpdate(p, dt);

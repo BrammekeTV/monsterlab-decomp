@@ -16,7 +16,7 @@ void RenderObject_TeardownByType(u8* p);                                     // 
 void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
 
 void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
-void  fn_8013A654(s32 a);                                            // 0x8013A654 (callback)
+void  NetPlayerRecord_Clear(s32 a);                                            // 0x8013A654 (callback)
 void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
 
 s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                   // 0x8016195C
@@ -169,7 +169,7 @@ void FriendListDelete(void) {
     lbl_803F0F30[slot] = 0;
     fn_802E65C0(lbl_80556E80 + slot * 0xC + 0x40);
     SaveManager_SaveOptions();
-    fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)fn_8013A654, 0);
+    fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
     FriendListSort(lbl_805F9028);
     OSUnlockMutex(lbl_80556AB0);
     lbl_805FBB48 -= 1;

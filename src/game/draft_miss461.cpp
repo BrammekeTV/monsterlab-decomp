@@ -59,7 +59,7 @@ void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
 
 // 0x80126718
 // Resets the state block: a few counters, the 0x100-byte table at +0x0 and the words at +0x118..+0x13C.
-void fn_80126718(u8* arg0) {
+void EventTargetList_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x140) = 4;
     *(s32*)(arg0 + 0x144) = 4;
     *(s32*)(arg0 + 0x148) = 0;

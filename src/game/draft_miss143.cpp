@@ -30,7 +30,7 @@ BOOL  fn_80058BE8(const f32* a, const f32* b);                        // 0x80058
 void  fn_800636A0(void);                                              // 0x800636A0 (no-op scalar ctor)
 void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);                // 0x800676E0 (normalize, length out)
 
-s32   fn_80138A88(u8* hit, u8* query);                                // 0x80138A88 (query callback)
+s32   PathSegment_Advance(u8* hit, u8* query);                                // 0x80138A88 (query callback)
 
 BOOL  fn_80142358(void);                                              // 0x80142358
 void  fn_80142ED0(u8* base, s32 size);                                // 0x80142ED0
@@ -155,9 +155,9 @@ s32 fn_80138C40(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 flag, s
         if (*(s32*)(shape + 0x1C) == 0) continue;
         *(u8**)(q + 0x4C) = obj;
         if (flag != 0) {
-            fn_8016C2AC(*(u8**)(shape + 0x1C), p0, p1, (void*)fn_80138A88, q);
+            fn_8016C2AC(*(u8**)(shape + 0x1C), p0, p1, (void*)PathSegment_Advance, q);
         } else {
-            fn_8016BB04(*(u8**)(shape + 0x1C), p0, p1, (void*)fn_80138A88, q);
+            fn_8016BB04(*(u8**)(shape + 0x1C), p0, p1, (void*)PathSegment_Advance, q);
         }
         if (*(f32*)(q + 0x18) < 1.1f) {
             hit = 1;
@@ -544,7 +544,7 @@ u32* ColorTable_FillRamp(s32 table, s32 enable) {
 // 0x80157324
 // Converts the three 256-entry colour tables (ARGB-style words) into the uploaded palette
 // blocks: swaps the red and blue bytes and forces alpha to 0xFF, then flushes each block.
-void fn_80157324(void) {
+void Palette_ConvertTables(void) {
     s32 sp8;
     u8** tables = (u8**)lbl_80401C30;
     u8* block = lbl_8040ACB0 + (*(u32*)lbl_805FB518 & 1) * 0x60;

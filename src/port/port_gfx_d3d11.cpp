@@ -2017,7 +2017,7 @@ static void FlushQueued() {
 
 // ------------------------------------------------------------------ soft shadows
 // The game draws its shadows as a second, flattened copy of each model whose TEV gets one more stage that outputs opaque
-// black (fn_8003EA7C appends it: colour a, b, c, d all zero, alpha d = konst 1.0; fn_8003F1B8 battle, fn_8003ED08 field).
+// black (fn_8003EA7C appends it: colour a, b, c, d all zero, alpha d = konst 1.0; BattleSide_DrawCollapsedModels battle, Entity_DrawCollapsedModel field).
 // With soft shadows such a draw writes only depth (as on the console) and stencil bit 0 = 1; every other draw sets it
 // back to 0 where it draws. ShadowComposite then turns the marked pixels into a mask, blurs it (a Gaussian, sigma 2.5
 // console pixels) and darkens the picture by it: shadow darkness * mask, so overlapping shadows darken only once.
