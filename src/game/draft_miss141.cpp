@@ -18,7 +18,6 @@ void fn_800C0B54(u8* p);
 
 extern "C" {
 
-// 0x8032F1E8
 void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 
 u8* fn_800C0BA4(u8* p, s32 del);
