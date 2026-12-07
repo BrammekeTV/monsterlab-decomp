@@ -48,7 +48,7 @@ extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 extern u8*  gSgCurrentObject;           // 0x805FB610
-extern u8*  lbl_805FB75C;           // 0x805FB75C (main view)
+extern "C" u8*  gMainView;           // 0x805FB75C (main view)
 extern s32  lbl_805FB778;           // 0x805FB778
 extern u8*  gSavedAspectPtr;           // 0x805FB800 (pointer to saved aspect pair)
 extern u8   lbl_805FB858;           // 0x805FB858
@@ -214,8 +214,8 @@ void Fog_ApplyRecord(u8* arg0) {
     f32 limit = *(f32*)(gSavedAspectPtr + 0x10);
     if (d > limit) d = limit;
     *(f32*)(gSavedAspectPtr + 0xC) = d;
-    *(f32*)(lbl_805FB75C + 0x198) = d;
-    fn_8016E304(lbl_805FB75C);
+    *(f32*)(gMainView + 0x198) = d;
+    fn_8016E304(gMainView);
     f32 col[4];
     col[0] = *(f32*)(arg0 + 0x50);
     col[1] = *(f32*)(arg0 + 0x54);

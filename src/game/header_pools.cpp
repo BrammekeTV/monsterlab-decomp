@@ -6,21 +6,21 @@
 extern "C" {
 void NodePool_FreeItem(void* list, void* item);   // 0x801EBA20: give an item back to its pool
 }
-extern u8 lbl_803C2A20[];                   // 0x803C2A20: the header block of global_binary.sir (sSirHeader)
+extern "C" u8 sSirHeader[];                   // 0x803C2A20: the header block of global_binary.sir (sSirHeader)
 
 // Gives every item of the pool's used list back and clears the counter that goes with the pool.
 static inline void ReleaseAll(u32 poolSlot, u32 countSlot) {
-    u8* pool = *(u8**)(lbl_803C2A20 + poolSlot);
+    u8* pool = *(u8**)(sSirHeader + poolSlot);
     if (pool == NULL) return;
     u8* node = *(u8**)(pool + 0x14);
     u8* item = node != NULL ? node + 8 : NULL;
     while (item != NULL) {
         u8* nextNode = *(u8**)(item - 4);
         u8* next = nextNode != NULL ? nextNode + 8 : NULL;
-        NodePool_FreeItem(*(void**)(lbl_803C2A20 + poolSlot), item);
+        NodePool_FreeItem(*(void**)(sSirHeader + poolSlot), item);
         item = next;
     }
-    *(s32*)(lbl_803C2A20 + countSlot) = 0;
+    *(s32*)(sSirHeader + countSlot) = 0;
 }
 
 // 0x801219F4

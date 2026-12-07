@@ -14,7 +14,7 @@ Locator* WorldFindLocator(void* world, u32 hash);                 // 0x8012AA50
 
 extern u8 gWorldState[];
 
-extern u8 lbl_803C4298[];     // 0x803C4298 (+4 and +8: objects with vtables)
+extern u8 gScriptCtx[];     // 0x803C4298 (+4 and +8: objects with vtables)
 
 extern f32 lbl_805FD5D8;      // 0x805FD5D8
 
@@ -57,7 +57,7 @@ extern const char gEmptyString[];                               // 0x805F8200 (e
 
 extern "C++" u8 lbl_8035A760[];
 
-extern u8 lbl_8047C640[];
+extern u8 gCamera[];
 
 extern f32 lbl_805FD5DC;
 
@@ -102,7 +102,7 @@ u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
     *(void**)(arg0 + 0x4) = lbl_8035A760;
     *(s32*)(arg0 + 0x68) = arg1;
     *(f32*)(arg0 + 0x6C) = lbl_805FD5D8;
-    *(f32*)(arg0 + 0x70) = fn_801D8AD4(lbl_8047C640);
+    *(f32*)(arg0 + 0x70) = fn_801D8AD4(gCamera);
     *(f32*)(arg0 + 0x7C) = lbl_805FD5DC;
     *(f32*)(arg0 + 0x80) = lbl_805FD5DC;
     *(f32*)(arg0 + 0x84) = lbl_805FD5DC;
@@ -114,7 +114,7 @@ u8* ExperimentBase_Construct(u8* arg0, s32 arg1) {
 void ExperimentBase_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035A760;
-        CameraSetFov(lbl_8047C640, *(f32*)(arg0 + 0x70));
+        CameraSetFov(gCamera, *(f32*)(arg0 + 0x70));
         gTrackedActor = 0;
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -175,15 +175,15 @@ void ExperimentBase_SetupCamera(void) {
     u8* a = (u8*)WorldFindLocator(gWorldState, 0x834C7963);
     u8* b = (u8*)WorldFindLocator(gWorldState, 0xAAE1A370);
     if (a != NULL && b != NULL) {
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
+        u8* cam = *(u8**)(gScriptCtx + 4);
         (*(Fn*)(*(u8**)cam + 0x50))(cam, 0);
-        cam = *(u8**)(lbl_803C4298 + 4);
+        cam = *(u8**)(gScriptCtx + 4);
         (*(Fn*)(*(u8**)cam + 0xC))(cam, 6);
-        cam = *(u8**)(lbl_803C4298 + 4);
+        cam = *(u8**)(gScriptCtx + 4);
         (*(Fn*)(*(u8**)cam + 0x2C))(cam, a + 8, b + 8);
-        cam = *(u8**)(lbl_803C4298 + 4);
+        cam = *(u8**)(gScriptCtx + 4);
         (*(Fn*)(*(u8**)cam + 0x1C))(cam, a + 8);
-        u8* o = *(u8**)(lbl_803C4298 + 8);
+        u8* o = *(u8**)(gScriptCtx + 8);
         typedef void (*FnF)(void* self, f32 v);
         (*(FnF*)(*(u8**)o + 0x98))(o, lbl_805FD5D8);
     }

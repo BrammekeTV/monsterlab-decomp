@@ -56,7 +56,7 @@ extern f32 lbl_80346418[];
 extern f32 lbl_80346428[];
 extern s32 lbl_80346248[];
 extern s32 lbl_80346A68[];
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 }
 
 extern "C" {
@@ -90,7 +90,7 @@ void ReactorLeak_UpdateStickTimers(u8* p, f32 dt) {
     // Stick values are read but not used by this step.
     stickX = lbl_805FDB28;
     stickY = lbl_805FDB28;
-    ch = *(s32*)(lbl_803C4298 + 0x38);
+    ch = *(s32*)(gScriptCtx + 0x38);
     StickRead(ch * 16 + 0xE, &stickX, &stickY);
     if (*(u8*)(p + 0x270) != 0) {
         f32 v = *(f32*)(p + 0x274);

@@ -14,26 +14,43 @@ void  RendInitTargets(void);            // 0x80157668: render targets ("hdrRed"/
 
 // ---- data ----
 EngineMemCallbacks* gRendMem;                           ORIG(0x805FB4A8)
-RendDL       sDLs[REND_DL_COUNT];                ORIG(0x80401108)
-RendDLRecord sDLRecords[REND_DL_COUNT];          ORIG(0x80401ADC)
-static void**       sScratchA;                          ORIG(0x805FB4F8) // 255 blocks of 0x3FC bytes
-static void**       sScratchB;                          ORIG(0x805FB4FC)
+extern "C" { extern RendDL       sRendDLs[REND_DL_COUNT]; }
+RendDL       sRendDLs[REND_DL_COUNT];                ORIG(0x80401108)
+extern "C" { extern RendDLRecord sRendDLRecords[REND_DL_COUNT]; }
+RendDLRecord sRendDLRecords[REND_DL_COUNT];          ORIG(0x80401ADC)
+static void**       lbl_805FB4F8;                          ORIG(0x805FB4F8) // 255 blocks of 0x3FC bytes
+static void**       lbl_805FB4FC;                          ORIG(0x805FB4FC)
 
-s32  sCurDL;            ORIG(0x805FB4BC) // DL currently being recorded
-s32  sRecording;        ORIG(0x805FB4C0)
-u32  sDLCapacity;       ORIG(0x805FB4C4)
-u32  sDLFlushedEnd;     ORIG(0x805FB4C8) // bytes [x, capacity) still need a cache flush
-u32  sDLUnkCC;          ORIG(0x805FB4CC)
-u8*  sDLCursor;         ORIG(0x805FB4D0)
-s32  sDeferSubmit;      ORIG(0x805FB4D4) // when set, finished DLs queue up instead of running
-s32  sDeferHead;        ORIG(0x805FB4D8)
-s32  sDeferCount;       ORIG(0x805FB4DC)
-s32  sKeepDLs;          ORIG(0x805FB4E0) // when set, finished DLs are not returned to the pool
-s32  sUnk4E4;           ORIG(0x805FB4E4)
-s32  sKeptDLCount;      ORIG(0x805FB4E8)
-s32  sDLBalance;        ORIG(0x805FB4EC)
-s32  sUnk518;           ORIG(0x805FB518)
-s32  sUnk51C;           ORIG(0x805FB51C)
+extern "C" { extern s32  sRendCurDL; }
+s32  sRendCurDL;            ORIG(0x805FB4BC) // DL currently being recorded
+extern "C" { extern s32  sRendRecording; }
+s32  sRendRecording;        ORIG(0x805FB4C0)
+extern "C" { extern u32  sRendDLCapacity; }
+u32  sRendDLCapacity;       ORIG(0x805FB4C4)
+extern "C" { extern u32  sRendDLFlushedEnd; }
+u32  sRendDLFlushedEnd;     ORIG(0x805FB4C8) // bytes [x, capacity) still need a cache flush
+extern "C" { extern u32  sRendDLBytesLeft; }
+u32  sRendDLBytesLeft;          ORIG(0x805FB4CC)
+extern "C" { extern u8*  sRendDLCursor; }
+u8*  sRendDLCursor;         ORIG(0x805FB4D0)
+extern "C" { extern s32  sRendDeferSubmit; }
+s32  sRendDeferSubmit;      ORIG(0x805FB4D4) // when set, finished DLs queue up instead of running
+extern "C" { extern s32  sRendDeferHead; }
+s32  sRendDeferHead;        ORIG(0x805FB4D8)
+extern "C" { extern s32  sRendDeferCount; }
+s32  sRendDeferCount;       ORIG(0x805FB4DC)
+extern "C" { extern s32  sRendKeepDLs; }
+s32  sRendKeepDLs;          ORIG(0x805FB4E0) // when set, finished DLs are not returned to the pool
+extern "C" { extern s32  lbl_805FB4E4; }
+s32  lbl_805FB4E4;           ORIG(0x805FB4E4)
+extern "C" { extern s32  sRendKeptDLCount; }
+s32  sRendKeptDLCount;      ORIG(0x805FB4E8)
+extern "C" { extern s32  sRendDLBalance; }
+s32  sRendDLBalance;        ORIG(0x805FB4EC)
+extern "C" { extern s32  lbl_805FB518; }
+s32  lbl_805FB518;           ORIG(0x805FB518)
+extern "C" { extern s32  lbl_805FB51C; }
+s32  lbl_805FB51C;           ORIG(0x805FB51C)
 
 // 0x80148530
 
@@ -54,60 +71,60 @@ static inline void NextDL(s32& index) {
     if (++index >= REND_DL_COUNT) index = 0;
 }
 
-// Submit every display list that was held back while sDeferSubmit was set.
+// Submit every display list that was held back while sRendDeferSubmit was set.
 static inline void RendFlushDeferred(void) {
-    if (sDeferSubmit && !RendHasFreeDL() && sDeferSubmit) {
+    if (sRendDeferSubmit && !RendHasFreeDL() && sRendDeferSubmit) {
         RendThreadSync();
-        while (sDeferCount > 0) {
-            RendThreadSubmitDL(&sDLRecords[sDeferHead], sKeepDLs == 0);
-            NextDL(sDeferHead);
-            sDeferCount--;
+        while (sRendDeferCount > 0) {
+            RendThreadSubmitDL(&sRendDLRecords[sRendDeferHead], sRendKeepDLs == 0);
+            NextDL(sRendDeferHead);
+            sRendDeferCount--;
         }
-        sDeferSubmit = 0;
-        sDeferHead = 0;
-        sDeferCount = 0;
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
     }
 }
 
 static inline void RendBeginDL(void) {
     RendWaitFreeDL();
-    RendDLBegin(&sDLs[sCurDL], &sDLRecords[sCurDL]);
-    sRecording = 1;
-    sDLCapacity = sDLFlushedEnd = REND_DL_SIZE;
-    sDLUnkCC = 0;
-    sDLCursor = RendDLGetBase(&sDLs[sCurDL]);
-    sDLBalance--;
+    RendDLBegin(&sRendDLs[sRendCurDL], &sRendDLRecords[sRendCurDL]);
+    sRendRecording = 1;
+    sRendDLCapacity = sRendDLFlushedEnd = REND_DL_SIZE;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase(&sRendDLs[sRendCurDL]);
+    sRendDLBalance--;
 }
 
 static inline void RendEndDL(void) {
-    RendDLEnd(&sDLs[sCurDL]);
-    u32 unflushed = REND_DL_SIZE - sDLFlushedEnd;
-    if (unflushed != 0) DCFlushRange(RendDLGetBase(&sDLs[sCurDL]) + sDLFlushedEnd, unflushed);
+    RendDLEnd(&sRendDLs[sRendCurDL]);
+    u32 unflushed = REND_DL_SIZE - sRendDLFlushedEnd;
+    if (unflushed != 0) DCFlushRange(RendDLGetBase(&sRendDLs[sRendCurDL]) + sRendDLFlushedEnd, unflushed);
 
-    if (sDeferSubmit) sDeferCount++;
-    else              RendThreadSubmitDL(&sDLRecords[sCurDL], sKeepDLs == 0);
+    if (sRendDeferSubmit) sRendDeferCount++;
+    else              RendThreadSubmitDL(&sRendDLRecords[sRendCurDL], sRendKeepDLs == 0);
 
-    sRecording = 0;
-    sDLCursor = NULL;
-    sDLCapacity = sDLFlushedEnd = sDLUnkCC = 0;
-    if (sKeepDLs) sKeptDLCount++;
-    NextDL(sCurDL);
+    sRendRecording = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = sRendDLFlushedEnd = sRendDLBytesLeft = 0;
+    if (sRendKeepDLs) sRendKeptDLCount++;
+    NextDL(sRendCurDL);
 }
 
 // 0x8014DD84
 static void RendDLPoolInit(void) {
-    sScratchA = (void**)MemAllocSmall(0xFF * sizeof(void*));
-    sScratchB = (void**)MemAllocSmall(0xFF * sizeof(void*));
+    lbl_805FB4F8 = (void**)MemAllocSmall(0xFF * sizeof(void*));
+    lbl_805FB4FC = (void**)MemAllocSmall(0xFF * sizeof(void*));
     for (int i = 0; i < 0xFF; i++) {
-        sScratchA[i] = MemAllocSmall(0x3FC);
-        sScratchB[i] = MemAllocSmall(0x3FC);
+        lbl_805FB4F8[i] = MemAllocSmall(0x3FC);
+        lbl_805FB4FC[i] = MemAllocSmall(0x3FC);
     }
-    for (int i = 0; i < REND_DL_COUNT; i++) RendDLCreate(&sDLs[i], REND_DL_SIZE);
+    for (int i = 0; i < REND_DL_COUNT; i++) RendDLCreate(&sRendDLs[i], REND_DL_SIZE);
 
-    sCurDL = sRecording = 0;
-    sDLCapacity = sDLFlushedEnd = sDLUnkCC = 0;
-    sDeferSubmit = sDeferHead = sDeferCount = 0;
-    sKeepDLs = sUnk4E4 = sKeptDLCount = sDLBalance = 0;
+    sRendCurDL = sRendRecording = 0;
+    sRendDLCapacity = sRendDLFlushedEnd = sRendDLBytesLeft = 0;
+    sRendDeferSubmit = sRendDeferHead = sRendDeferCount = 0;
+    sRendKeepDLs = lbl_805FB4E4 = sRendKeptDLCount = sRendDLBalance = 0;
 }
 
 // 0x8014E664
@@ -116,8 +133,8 @@ extern "C" void RendInit(EngineMemCallbacks* mem) {
     VideoInit(&gVideo);
     RendThreadInit(&gVideo, 16);
     RendDLPoolInit();
-    sUnk518 = 0;
-    sUnk51C = 0;
+    lbl_805FB518 = 0;
+    lbl_805FB51C = 0;
 
     // First display list: reset GX to known defaults and clear the 8 post-transform
     // texture matrices to identity.

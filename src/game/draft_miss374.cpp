@@ -8,7 +8,7 @@
 
 typedef f32 Scalar;
 
-extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
 void FrameFx_ApplySlot(u32 kind, u8* p);                              // 0x80161398 (per-kind update thunk)
@@ -73,8 +73,8 @@ void fn_8016F848(Vec3* out, const Scalar* s);                   // 0x8016F848 (o
 extern u8  lbl_8040D500[];   // 0x8040D500
 extern u8  gFrameFx[];   // 0x8040E5F0
 extern u8  gGXCopyFilter;     // 0x805F9212 (copy filter value)
-extern s32 lbl_805FB4BC;     // 0x805FB4BC (current display list)
-extern s32 lbl_805FB4C8;     // 0x805FB4C8 (render budget)
+extern s32 sRendCurDL;     // 0x805FB4BC (current display list)
+extern s32 sRendDLFlushedEnd;     // 0x805FB4C8 (render budget)
 extern u8  gGXShadowFlags;     // 0x805FB50C (GX shadow flags byte)
 extern s32 gGXShadowWord;     // 0x805FB514 (GX shadow word)
 }
@@ -211,9 +211,9 @@ void fn_801620BC(u8* mgr) {
     col[1] = 1.0f;
     col[2] = 1.0f;
     col[3] = 1.0f;
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1107 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
 
     flags = gGXShadowFlags;

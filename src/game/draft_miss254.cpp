@@ -24,7 +24,7 @@ extern void*        gStringTable2;   // 0x805FB90C
 extern s32          gScreenHeight;   // 0x805F938C
 extern s32          gViewportIndex;  // 0x805FB4BC
 extern s32          gFrameBudget;    // 0x805FB4C8
-extern u8           sRendDLs[];      // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8           sRendDLs[];      // 0x80401108 (display-list records, 0x94 bytes each)
 }
 
 extern "C" {
@@ -110,15 +110,15 @@ extern u8  lbl_805FB24D;            // 0x805FB24D
 extern u8* gPartModelTexture;            // 0x805FB250 (model texture)
 extern u8* gPartDefectTexture;            // 0x805FB254 (enhancement / defect texture)
 extern const char* gDefectText;    // 0x805FB258 (enhancement / defect text)
-extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 extern u8  lbl_805F865D;            // 0x805F865D
 extern u32 gLastDisabledHudInput;            // 0x805FB0A0 (last disabled HUD input hash)
 extern s32 lbl_805FB0B8;            // 0x805FB0B8
 extern u8* gPadRegTable;            // 0x805FB490 (current register table)
 extern u8* gPadRegTableSpare;            // 0x805FB494 (spare register table)
-extern s32 lbl_805FB4C4;            // 0x805FB4C4 (display-list capacity)
-extern s32 lbl_805FB4CC;            // 0x805FB4CC
-extern u8* lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
+extern s32 sRendDLCapacity;            // 0x805FB4C4 (display-list capacity)
+extern s32 sRendDLBytesLeft;            // 0x805FB4CC
+extern u8* sRendDLCursor;            // 0x805FB4D0 (display-list write cursor)
 extern u8  gGXShadowFlags;            // 0x805FB50C (GX shadow flags byte)
 extern s32 gGXShadowWord;            // 0x805FB514 (GX shadow word)
 extern s32 gPooledEntitySerial;            // 0x805FB6AC (entity serial counter)
@@ -347,15 +347,15 @@ void DrawFullscreenTexture(void* tex) {
             GxBpWrite(0xC108FFD0);
         }
     }
-    if (lbl_805FB4CC < 0x60) {
+    if (sRendDLBytesLeft < 0x60) {
         fn_8014E3EC(0x60);
     }
-    s32 cap = lbl_805FB4C4;
-    s32 left = lbl_805FB4CC;
-    u8* base = lbl_805FB4D0;
-    lbl_805FB4C4 = cap + 0x60;
+    s32 cap = sRendDLCapacity;
+    s32 left = sRendDLBytesLeft;
+    u8* base = sRendDLCursor;
+    sRendDLCapacity = cap + 0x60;
     u8* p = base + cap;
-    lbl_805FB4CC = left - 0x60;
+    sRendDLBytesLeft = left - 0x60;
 
     // Vertex 0: u, v, color, x, y, z
     *(f32*)(p + 0x0)  = 0.0f;
@@ -813,7 +813,7 @@ void SetUpCombatRewardsScreen(void) {
             }
         }
     }
-    if (fighter != *(u8**)(gBattle + 0xA00) || *(u8*)(lbl_805FBBE0 + 0xA25) == 0 || (healed && allFull) ||
+    if (fighter != *(u8**)(gBattle + 0xA00) || *(u8*)(gSaveSystem + 0xA25) == 0 || (healed && allFull) ||
         IsMultiPlayer() != 0 || AlertGetLastError() == 0xE38C521Fu) {
         lbl_805F865D = 0;
         el = (u8*)ScreenSetFindElement(set, 0x3F401183u);
@@ -854,7 +854,7 @@ void PartInfo_LoadModel(void) {
         u8* page = SubQuery(4, kHashParts);
         if (page != NULL) {
             s32 idx = fn_8011C214(page);
-            partId = **(s32**)(lbl_805FBBE0 + 0xA58 + idx * 4);
+            partId = **(s32**)(gSaveSystem + 0xA58 + idx * 4);
         } else {
             partId = 0;
         }
@@ -876,7 +876,7 @@ void PartInfo_LoadModel(void) {
         u8 tier = (u8)fn_801203C0(page);
         s32 part = fn_80120504(page);
         s32 recipePart = fn_80120390(page);
-        if (SavePartTierOwned(lbl_805FBBE0, (u32)part, (s32)tier)) {
+        if (SavePartTierOwned(gSaveSystem, (u32)part, (s32)tier)) {
             PartDef def2;
             PartDbGetDef(&def2, gGameDb, partId);
             PartDef copy2 = def2;
@@ -897,7 +897,7 @@ void PartInfo_LoadModel(void) {
     } else {
         idx = LightningGetInventoryPos();
     }
-    u8* slot = *(u8**)(lbl_805FBBE0 + 0xA58 + idx * 4);
+    u8* slot = *(u8**)(gSaveSystem + 0xA58 + idx * 4);
     s32 enh = *(s32*)(slot + 0x8);
     if (enh != -1) {
         u8* rec = *(u8**)(gGameDb->data + 0x3610) + enh * 0x24;

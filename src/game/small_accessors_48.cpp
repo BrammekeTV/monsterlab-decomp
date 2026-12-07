@@ -6,7 +6,7 @@
 
 extern u8* lbl_805FAF78;
 extern u8* gTroublescopeState;
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 extern u8* gBattle;
 extern u8 gWorldState[];
 extern u8 gGame[];
@@ -21,7 +21,7 @@ extern f32 lbl_805FD8C8;
 void SetMonsterInventoryPos(s32 a3) {
     if (lbl_805FAF78 == 0) return;
     if (a3 < 0) return;
-    if (a3 >= *(s32*)(lbl_805FBBE0 + 0x10E8)) return;
+    if (a3 >= *(s32*)(gSaveSystem + 0x10E8)) return;
     *(s32*)(lbl_805FAF78 + 0xAD8) = a3;
 }
 
@@ -36,7 +36,7 @@ void NameClear(void) {
 
 // 0x8001DFE0
 s32 CanCreateNewMonster(void) {
-    s32 t = *(s32*)(lbl_805FBBE0 + 0x10E8) ^ 0xA;
+    s32 t = *(s32*)(gSaveSystem + 0x10E8) ^ 0xA;
     return ((u32)((t >> 1) - (t & 0xA))) >> 31;
 }
 
@@ -48,15 +48,15 @@ BOOL GetCurrentMonster(void) {
 
 // 0x8001F794
 s32 Troublescope_MonstersInInventory(void) {
-    if (lbl_805FBBE0 == 0) return 0;
-    return *(s32*)(lbl_805FBBE0 + 0x10E8) > 0;
+    if (gSaveSystem == 0) return 0;
+    return *(s32*)(gSaveSystem + 0x10E8) > 0;
 }
 
 // 0x8001F828
 BOOL Troublescope_SetCurrentMonster(void) {
     u8* t = gTroublescopeState;
     if (t == 0) return 0;
-    u8* inv = lbl_805FBBE0;
+    u8* inv = gSaveSystem;
     u8* e = inv + *(s32*)(t + 0x10) * 4;
     *(s32*)(inv + 0x114) = *(s32*)(e + 0xA30);
     return (BOOL)(s32)e;

@@ -25,7 +25,7 @@ u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
 
 extern u8*  lbl_805FAF78;          // 0x805FAF78 (lightning manager)
 
-extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 u32 StringHash(const char* s);                                   // 0x801EB704
 
@@ -93,7 +93,7 @@ s32 NodeRef_Resolve(u8* ref);  // 0x801EDF58
 }
 
 extern "C++" {
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 }
 
 extern "C" {
@@ -108,7 +108,7 @@ static s32 ListEntryPartWord(u8* t) {
         if (pos >= 0) {
             s32 pid = *(s32*)(t + pos * 4);
             if (pid >= 0) {
-                return *(s32*)(*(u8**)(lbl_805FBBE0 + pid * 4 + 0xA58));
+                return *(s32*)(*(u8**)(gSaveSystem + pid * 4 + 0xA58));
             }
         }
     }
@@ -181,7 +181,7 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
                     s32 idx = *(s32*)(e + 8 + 0x190);
                     if (idx >= 0) {
                         s32 v = *(s32*)(e + 8 + idx * 4);
-                        if (v >= 0) sel = **(s32**)(lbl_805FBBE0 + v * 4 + 0xA58);
+                        if (v >= 0) sel = **(s32**)(gSaveSystem + v * 4 + 0xA58);
                     }
                 }
                 u8* cur = *(u8**)(*(u8**)lbl_805FAF78 + i * 4 + 0xC50);
@@ -272,7 +272,7 @@ s32 LT_ReadStickDirection(void) {
     f32 ax;
     f32 ay;
 
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0xE, &x, &y);
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 16 + 0xE, &x, &y);
     ax = x < 0.0f ? -x : x;
     ay = y < 0.0f ? -y : y;
     if (ax > ay) {
@@ -307,7 +307,7 @@ s32 LT_IsEdittingMonster(void) {
     u8* hl = lbl_805FAF78;
     if (hl != NULL) {
         s32 m = *(s32*)(hl + 0xAD8);
-        if (m >= 0 && m < *(s32*)(lbl_805FBBE0 + 0x10E8)) return 1;
+        if (m >= 0 && m < *(s32*)(gSaveSystem + 0x10E8)) return 1;
     }
     return 0;
 }
@@ -478,8 +478,8 @@ s32 LT_GetMonsterHasEnergyForCurrentPartAction(s32 a0) {
     s32 cur = *(s32*)(mgr + 0xA80);
     if (cur == -1) return 0;
     s32 item = EntrySelectedItem(mgr + cur * 0x1A4);
-    if (item >= 0 && item < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + item * 4 + 0xA58);
+    if (item >= 0 && item < *(s32*)(gSaveSystem + 0x10EC)) {
+        PartInstance* p = *(PartInstance**)(gSaveSystem + item * 4 + 0xA58);
         PartDef tmp;
         PartDef def;
         PartDbGetDef(&tmp, gGameDb, p->defIndex);
@@ -506,20 +506,20 @@ void LT_DeleteMonster(void) {
     if (hl == NULL) return;
     u8* sel = NULL;
     s32 idx = *(s32*)(hl + 0xAD8);
-    if (idx >= 0) sel = *(u8**)(lbl_805FBBE0 + idx * 4 + 0xA30);
+    if (idx >= 0) sel = *(u8**)(gSaveSystem + idx * 4 + 0xA30);
     for (s32 i = 0; i < 5; i++) {
         if (sel != NULL) (*(void (**)(u8*, s32))(*(u8**)sel + 0x18))(sel, i);
         u8* sub = hl + 0x940;
         (*(void (**)(u8*, s32))(*(u8**)sub + 0x18))(sub, i);
     }
-    s32 isCurrent = (sel == SaveGetCurrentMonster(lbl_805FBBE0));
-    if (sel != NULL) LabReleaseMonster(lbl_805FBBE0 + 0xA30, sel);
+    s32 isCurrent = (sel == SaveGetCurrentMonster(gSaveSystem));
+    if (sel != NULL) LabReleaseMonster(gSaveSystem + 0xA30, sel);
     if (isCurrent) {
-        if (*(s32*)(lbl_805FBBE0 + 0x10E8) != 0) {
-            *(s32*)(lbl_805FBBE0 + 0x114) = *(s32*)(lbl_805FBBE0 + 0xA30);
+        if (*(s32*)(gSaveSystem + 0x10E8) != 0) {
+            *(s32*)(gSaveSystem + 0x114) = *(s32*)(gSaveSystem + 0xA30);
             return;
         }
-        *(s32*)(lbl_805FBBE0 + 0x114) = 0;
+        *(s32*)(gSaveSystem + 0x114) = 0;
     }
 }
 

@@ -66,7 +66,7 @@ extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
 extern s32  gHomeButtonIconFadeState;                // 0x805FBA70 (fade state 0..3)
 extern u32  gHomeButtonIconFadeStart;                // 0x805FBA74 (fade state start tick)
 extern u8   gHomeButtonIconFade;                // 0x805FBA7C (fade alpha)
-extern u8*  lbl_805FBBE0;                // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;                // 0x805FBBE0 (save block pointer)
 extern f32  lbl_805FF084;                // 0x805FF084 (float constant)
 extern f32  lbl_805FF830;                // 0x805FF830 (float constant)
 
@@ -98,7 +98,7 @@ void StartConversationID(u32 a0) {
     u8* w = (u8*)ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu);
     s32 show = 0;
     if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL
-        && *(s32*)(lbl_805FBBE0 + 0xA1C) == 0
+        && *(s32*)(gSaveSystem + 0xA1C) == 0
         && lbl_805FB0E4 != 0
         && WorldGetPhase(gGame + 0xD5F0) != 4) {
         show = 1;

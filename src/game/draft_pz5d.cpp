@@ -11,7 +11,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" u8  sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8  sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
 extern "C++" s32 gViewportIndex;     // 0x805FB4BC
 extern "C++" s32 gFrameBudget;       // 0x805FB4C8
 extern "C++" u8 lbl_8047C730[];  // 0x8047C730 (combat results state)
@@ -90,9 +90,9 @@ s32  fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);  // 0x801C1960
 
 extern "C" {
 extern u8  gGXShadowFlags;   // 0x805FB50C (GX shadow flags byte)
-extern s32 lbl_805FB4C4;   // 0x805FB4C4
-extern s32 lbl_805FB4CC;   // 0x805FB4CC
-extern u8* lbl_805FB4D0;   // 0x805FB4D0
+extern s32 sRendDLCapacity;   // 0x805FB4C4
+extern s32 sRendDLBytesLeft;   // 0x805FB4CC
+extern u8* sRendDLCursor;   // 0x805FB4D0
 
 extern u8*  gBattle;       // 0x805FBBB8 (+0xA00 fighters[2])
 extern f32 lbl_8060055C;   // 0x8060055C (float constant)
@@ -117,7 +117,7 @@ extern s32* gPoolAllocBytes;  // 0x805FB798 (per-pool requested byte counters)
 extern s32* lbl_805FB79C;  // 0x805FB79C (per-pool allocation counters)
 extern s32* lbl_805FB7A0;  // 0x805FB7A0 (per-pool allocation counters)
 extern u8*  gGlobalSettings;  // 0x805FB7A4 (pointer to the settings block)
-extern u8* lbl_805FBBE0;   // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;   // 0x805FBBE0 (save block pointer)
 extern s32 lbl_80600620;   // 0x80600620 (table index)
 extern s32 lbl_80600624;   // 0x80600624 (table index)
 extern s32 lbl_80600628;   // 0x80600628 (flag id)
@@ -177,10 +177,10 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
             GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108FFD0;
         }
     }
-    if (lbl_805FB4CC < 0xC00) fn_8014E3EC(0xC00);
+    if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
     s32 n = 0;
     u8* rect = *(u8**)(*(u8**)(arg0 + 0x4) + arg3 * 0xC + 0x4);
-    u8* verts = lbl_805FB4D0 + lbl_805FB4C4;
+    u8* verts = sRendDLCursor + sRendDLCapacity;
     f32 zero = lbl_805FF7E4;
     while (rect != NULL) {
         s16 x = *(s16*)(rect + 0xC);
@@ -204,21 +204,21 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
         n += 4;
         if (n >= 0x80) {
             s32 size = (n * 0x18 + 0x1F) & ~0x1F;
-            if (lbl_805FB4CC < size) fn_8014E3EC(size);
-            lbl_805FB4CC -= size;
-            lbl_805FB4C4 += size;
+            if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+            sRendDLBytesLeft -= size;
+            sRendDLCapacity += size;
             fn_80151E38(n >> 2, verts);
-            if (lbl_805FB4CC < 0xC00) fn_8014E3EC(0xC00);
+            if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
             n = 0;
-            verts = lbl_805FB4D0 + lbl_805FB4C4;
+            verts = sRendDLCursor + sRendDLCapacity;
         }
         rect = *(u8**)rect;
     }
     if (n > 0) {
         s32 size = (n * 0x18 + 0x1F) & ~0x1F;
-        if (lbl_805FB4CC < size) fn_8014E3EC(size);
-        lbl_805FB4CC -= size;
-        lbl_805FB4C4 += size;
+        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+        sRendDLBytesLeft -= size;
+        sRendDLCapacity += size;
         fn_80151E38(n >> 2, verts);
     }
 }
@@ -548,7 +548,7 @@ static inline void PostNotice(u8* p, s32 type, s32 id) {
 
 // 0x80229030
 // Adds `amount` to the running total at +0x9D8 and unlocks (flag set, counter at +0x120, notice of
-// type 4, bonus added to the capped total at lbl_805FBBE0+0x12C) each of the two milestone entries
+// type 4, bonus added to the capped total at gSaveSystem+0x12C) each of the two milestone entries
 // whose threshold the total now reaches; then raises the level (+0x128, max 0x31) through the
 // level table while its thresholds are below the new total, posting a type-1 notice.
 void SaveCountFullFieldRepairs(u8* p, s32 amount) {
@@ -569,7 +569,7 @@ void SaveCountFullFieldRepairs(u8* p, s32 amount) {
         BadgeLogAward(id);
         PostNotice(p, 4, id);
         u8* reward = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
-        u8* g = lbl_805FBBE0;
+        u8* g = gSaveSystem;
         u32 sum = *(u32*)(g + 0x12C) + FloatToU32(*(f32*)(reward + 0x10));
         *(u32*)(g + 0x12C) = sum;
         if (sum > 0x5F5E0FFu) *(u32*)(g + 0x12C) = 0x5F5E0FFu;

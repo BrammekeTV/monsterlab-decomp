@@ -42,7 +42,7 @@ extern s32 gScreenWidth;            // 0x805F9388
 extern void* gLab;                  // 0x805FBBC8
 extern u8 gWorldState[];            // 0x803E6D00
 
-extern u8 lbl_803C4298[];           // 0x803C4298
+extern u8 gScriptCtx[];           // 0x803C4298
 
 extern u8* gTrackedActor;            // 0x805FB120 (tracked actor)
 extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
@@ -65,12 +65,12 @@ extern "C" {
 
 // 0x8006FD18
 // Experiment setup: caches the lab grade, creates the experiment object for the current experiment type
-// (lbl_803C4298 + 0x1C) into gCurrentExperiment, remembers and notifies the "test_object_01A" actor, then
+// (gScriptCtx + 0x1C) into gCurrentExperiment, remembers and notifies the "test_object_01A" actor, then
 // resets the experiment object's fields.
 void Experiment_Setup(void) {
     gExperimentGrade = LabExperimentGrade((u8*)gLab);
     u8* obj;
-    switch (lbl_803C4298[0x1C]) {
+    switch (gScriptCtx[0x1C]) {
     case 8:  obj = (u8*)MemAllocCounted(0xA48);  if (obj != NULL) obj = fn_800B2384(obj); gCurrentExperiment = obj; break;
     case 9:  obj = (u8*)MemAllocCounted(0x1C4);  if (obj != NULL) obj = fn_80099AF4(obj); gCurrentExperiment = obj; break;
     case 12: obj = (u8*)MemAllocCounted(0x3B0);  if (obj != NULL) obj = fn_8007D4DC(obj); gCurrentExperiment = obj; break;

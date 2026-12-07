@@ -52,12 +52,12 @@ void fn_801F5E48(void* a, s32 b);
 void fn_801F5E4C(void* a, s32 b);
 
 extern u8 gWorldState[];
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 extern u8 lbl_80375C48[];       // "Match Friend", "Match Anybody", "No idea!" at +0, +0x10, +0x20
 extern u8 gNetLock[];       // connection lock object
 extern u8 gNetPlayerData[];       // player data block
 extern u32 gFriendSlotFlags[];      // per-slot state flags
-extern u32 lbl_805F9030;
+extern u32 gAlertPlayerWord;
 extern s32 gFriendListSortMode;
 extern s32 lbl_805FB378;
 extern s32 lbl_805FB97C;
@@ -95,7 +95,7 @@ typedef s32 (*MovieFn0)(void*);
 typedef s32 (*MovieFnSend)(void*, void*, s32);
 typedef void (*CamFloatFn)(void*, f32);
 
-static u8* CamObj(void) { return *(u8**)(lbl_803C4298 + 0x4); }
+static u8* CamObj(void) { return *(u8**)(gScriptCtx + 0x4); }
 
 // Sum of the 13 per-category entity counters (+0x34..+0x64) of the global settings.
 static s32 SettingsEntityTotal(void) {
@@ -234,7 +234,7 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 0:
         SysSprintf(text, gStrOffline);
         gFriendSlotFlags[slot] = 0x10;
-        if (lbl_805F9030 == (u32)slot && fn_801F57C4() != 0) {
+        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
             fn_801F57B8();
             MatchupCleanup();
         }
@@ -242,7 +242,7 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 1:
         SysSprintf(text, gStrOnline);
         gFriendSlotFlags[slot] = 2;
-        if (lbl_805F9030 == (u32)slot && fn_801F57C4() != 0) {
+        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
             fn_801F57B8();
             MatchupCleanup();
         }
@@ -250,7 +250,7 @@ void GetFriendStatusString(s32 a, s32 b) {
     case 2:
         gFriendSlotFlags[slot] = 8;
         SysSprintf(text, gStrPlaying);
-        if (SessionObjectReady() && lbl_805F9030 != 0x40 && lbl_805FB378 != 0) {
+        if (SessionObjectReady() && gAlertPlayerWord != 0x40 && lbl_805FB378 != 0) {
             BOOL inCall = SessionObjectReady() && lbl_805FB97C != 0;
             if (inCall) {
                 SetResponse(0x099E8EEDu);
@@ -279,7 +279,7 @@ void GetFriendStatusString(s32 a, s32 b) {
             fn_802E63E4(rec, NULL, &arg.state);
             if (arg.state == 8) fn_802E63E4(rec, &arg.code, &arg.state);
             if (arg.code == fn_802FB094(gNetPlayerData)) {
-                lbl_805F9030 = (u32)slot;
+                gAlertPlayerWord = (u32)slot;
                 fn_801F57AC();
                 arg.slot = (u8)slot;
                 fn_802E9AB0((u8*)&arg, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);

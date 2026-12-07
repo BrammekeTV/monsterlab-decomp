@@ -40,12 +40,12 @@ extern u8   gGame[];                // 0x803B53A0
 extern u8   lbl_803C2A00[];         // 0x803C2A00
 extern u8*  gProjectileSlots[16];       // 0x803C4000 (per-slot record pointers)
 extern s32  gProjectileSlotInUse[16];       // 0x803C4040 (per-slot "in use" flags)
-extern u8   lbl_803C4298[];         // 0x803C4298 (+4 and +8: objects with vtables)
+extern u8   gScriptCtx[];         // 0x803C4298 (+4 and +8: objects with vtables)
 extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 extern u8   gEffectEntryList[];         // 0x8047C790
 extern u8   gEffectTable[];         // 0x8047C7AC
 
-extern s32  gCurrentMemPool;           // 0x805F95F8
+extern "C" s32  gCurrentMemPool;           // 0x805F95F8
 extern u8   lbl_805FB8A8[];         // 0x805FB8A8
 extern void* lbl_805FB6D0;          // 0x805FB6D0
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (effect pool)
@@ -95,9 +95,9 @@ s32 GameSession_Start(void* p) {
     LoadingScreenTick(0, lbl_805FC638);
 
     u8* obj = (u8*)MemAllocDefault(0x2C4);
-    *(u8**)(lbl_803C4298 + 0x8) = obj;
+    *(u8**)(gScriptCtx + 0x8) = obj;
     if (obj != NULL) GameCamera_Construct(obj);
-    *(u8**)(lbl_803C4298 + 0x4) = *(u8**)(lbl_803C4298 + 0x8);
+    *(u8**)(gScriptCtx + 0x4) = *(u8**)(gScriptCtx + 0x8);
 
     void* ev = MemAllocDefault(4);
     lbl_805FB6D0 = ev;
@@ -210,13 +210,13 @@ void GameSession_Shutdown(void* p) {
     BufferFree(gProjectileSlots[0]);
     memset(gProjectileSlots, 0, 0x40);
 
-    u8* obj = *(u8**)(lbl_803C4298 + 0x8);
+    u8* obj = *(u8**)(gScriptCtx + 0x8);
     if (obj != NULL) {
         (*(VFn*)(*(u8**)obj + 0x90))(obj);
-        BufferFree(*(u8**)(lbl_803C4298 + 0x8));
-        *(u8**)(lbl_803C4298 + 0x8) = NULL;
+        BufferFree(*(u8**)(gScriptCtx + 0x8));
+        *(u8**)(gScriptCtx + 0x8) = NULL;
     }
-    *(u8**)(lbl_803C4298 + 0x4) = NULL;
+    *(u8**)(gScriptCtx + 0x4) = NULL;
     if (lbl_805FB6D0 != NULL) {
         fn_801BA424(lbl_805FB6D0);
         BufferFree(lbl_805FB6D0);

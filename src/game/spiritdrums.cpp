@@ -97,7 +97,7 @@ static const u32 kHashSkullblast3  = 0xCA973B99u;  // "skullblast_3A"
 static const u32 kHashSkullblast4  = 0x85D6AD5Eu;  // "skullblast_4A"
 
 extern "C" {
-extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
+extern u8 gScriptCtx[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
 
 extern f32 lbl_805FD650;           // float constant (lower clamp)
 
@@ -363,7 +363,7 @@ void SpiritDrums_PollPads(u8* arg0) {
         if (v > lbl_805FD650) *(f32*)(arg0 + 0x94) = v;
     }
     if (*(u8*)(arg0 + 0x11C) != 0) {
-        s32 chan = *(s32*)(lbl_803C4298 + 0x38);
+        s32 chan = *(s32*)(gScriptCtx + 0x38);
         if (PadButtonHeld(chan * 0x10 + 0x108A) != 0) {
             SpiritDrums_StrikeSlot(arg0, 1);
         } else {
@@ -375,7 +375,7 @@ void SpiritDrums_PollPads(u8* arg0) {
         if (v > lbl_805FD650) *(f32*)(arg0 + 0x154) = v;
     }
     if (*(u8*)(arg0 + 0x1DC) != 0) {
-        s32 chan = *(s32*)(lbl_803C4298 + 0x38);
+        s32 chan = *(s32*)(gScriptCtx + 0x38);
         if (PadButtonHeld(chan * 0x10 + 0x109B) != 0) {
             SpiritDrums_StrikeSlot(arg0, 0);
             return;

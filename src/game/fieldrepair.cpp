@@ -28,7 +28,7 @@ extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
 extern "C" {
 extern u8 gWorldState[];             // 0x803E6D00
 
-extern u8 lbl_803C4298[];            // level info block
+extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80357880[];
 
@@ -275,8 +275,8 @@ u8* FieldRepair_Init(u8* p) {
         *(s32*)(e + 0x24) = 0;
         *(u8*)(e + 0x19) = 0;
     }
-    CyclicRotationRecognizer_Construct(p + 0x21C, *(s32*)(lbl_803C4298 + 0x38));
-    SpikeRecognizer_Construct(p + 0x31C, *(s32*)(lbl_803C4298 + 0x38));
+    CyclicRotationRecognizer_Construct(p + 0x21C, *(s32*)(gScriptCtx + 0x38));
+    SpikeRecognizer_Construct(p + 0x31C, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x3D4) = 0;
     *(f32*)(p + 0x3D0) = 1.0f;
     lbl_805FAFD8 = p;
@@ -595,7 +595,7 @@ void FieldRepair_ReadStick(u8* arg0) {
     (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
     f32 sx = lbl_805FCBB0;
     f32 sy = lbl_805FCBB0;
-    StickRead((*(s32*)(lbl_803C4298 + 0x38) << 4) + 0x109D, &sx, &sy);
+    StickRead((*(s32*)(gScriptCtx + 0x38) << 4) + 0x109D, &sx, &sy);
     if (sx < lbl_805FCC10) {
         *(s32*)(arg0 + 0xA8) = 3;
     } else if (sx > lbl_805FCC18) {

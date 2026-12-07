@@ -56,7 +56,7 @@ void*  MemAllocCounted(s32 n);                                           // 0x80
 extern u8   gGame[];                       // 0x803B53A0
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
 extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
-extern u8   lbl_803F22D8[];                // 0x803F22D8
+extern u8   gInput[];                // 0x803F22D8
 extern const char gDefectTexturePathPieces[];          // 0x8036CF70 (defect texture path pieces)
 extern const char gStrEndTest[];          // 0x80375E18 ("EndTest\n")
 extern const char gStrNotFound[];          // 0x80354800 ("Not found")
@@ -425,11 +425,11 @@ void EnemyFireLightningAtActiveTarget(u32 /*0x2F*/ a0, u32 /*0x30*/ a1, u32 a2, 
 }
 
 // 0x80142F90
-// Script callback: clears the word at lbl_803F22D8+0x304 and, when the log file handle in the first
+// Script callback: clears the word at gInput+0x304 and, when the log file handle in the first
 // word is set, writes the line "EndTest\n" to it.
 void EndTest(void) {
-    void* file = *(void**)lbl_803F22D8;
-    *(s32*)(lbl_803F22D8 + 0x304) = 0;
+    void* file = *(void**)gInput;
+    *(s32*)(gInput + 0x304) = 0;
     if (file == NULL) return;
     fn_80333424(gStrEndTest, file);
 }

@@ -31,11 +31,11 @@ extern s32 gCachedTlutIndex[8];     // 0x8040AE10
 extern u8  gSgDrawStats[];      // 0x804129E8 (draw statistics, +0x30 = vertex count)
 extern s32 gMatrixBuildFlags;        // 0x805F920C (matrix build flags)
 extern s32 gTextureLoadCounter;        // 0x805FB4B0
-extern s32 lbl_805FB4C4;        // 0x805FB4C4 (display list write offset)
-extern s32 lbl_805FB4CC;        // 0x805FB4CC (display list bytes left)
-extern u8* lbl_805FB4D0;        // 0x805FB4D0 (base of the open display list)
+extern s32 sRendDLCapacity;        // 0x805FB4C4 (display list write offset)
+extern s32 sRendDLBytesLeft;        // 0x805FB4CC (display list bytes left)
+extern u8* sRendDLCursor;        // 0x805FB4D0 (base of the open display list)
 extern u8  gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
-extern u8* lbl_805FB608;        // 0x805FB608 (heap object: slot +4 = free, called as (p, heap))
+extern u8* gSgMem;        // 0x805FB608 (heap object: slot +4 = free, called as (p, heap))
 extern u8* lbl_805FB648;        // 0x805FB648 (pointer to a flag byte)
 }
 
@@ -166,13 +166,13 @@ void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
         stride += 0xC;
     }
     s32 size = ((n * (stride * 4)) + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < size) {
+    if (sRendDLBytesLeft < size) {
         fn_8014E3EC(size);
     }
-    s32 off = lbl_805FB4C4;
-    lbl_805FB4C4 = off + size;
-    u8* buf = lbl_805FB4D0 + off;
-    lbl_805FB4CC -= size;
+    s32 off = sRendDLCapacity;
+    sRendDLCapacity = off + size;
+    u8* buf = sRendDLCursor + off;
+    sRendDLBytesLeft -= size;
     f32* dst = (f32*)buf;
     for (s32 i = 0; i < n; i++) {
         f32 w = *(f32*)(table + 0x8);
@@ -211,11 +211,11 @@ void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
 // Closes the vertices batched so far (`count` vertices at `base`) and hands them to the GX.
 static inline void FlushQuads(s32 count, u8* base) {
     s32 size = ((count * 0x18) + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < size) {
+    if (sRendDLBytesLeft < size) {
         fn_8014E3EC(size);
     }
-    lbl_805FB4CC -= size;
-    lbl_805FB4C4 += size;
+    sRendDLBytesLeft -= size;
+    sRendDLCapacity += size;
     fn_80151E38(count >> 2, base);
 }
 
@@ -325,12 +325,12 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
             Bp(0xC108F2F0);
         }
     }
-    if (lbl_805FB4CC < 0xC00) {
+    if (sRendDLBytesLeft < 0xC00) {
         fn_8014E3EC(0xC00);
     }
     s32 nverts = 0;
     node = *(u8**)(*(u8**)(obj + 0x4) + ent + 0x4);
-    u8* base = lbl_805FB4D0 + lbl_805FB4C4;
+    u8* base = sRendDLCursor + sRendDLCapacity;
     for (; node != NULL; node = *(u8**)node) {
         s16 x = *(s16*)(node + 0xC);
         s16 y = *(s16*)(node + 0xE);
@@ -376,11 +376,11 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
         nverts += 4;
         if (nverts >= 0x80) {
             FlushQuads(nverts, base);
-            if (lbl_805FB4CC < 0xC00) {
+            if (sRendDLBytesLeft < 0xC00) {
                 fn_8014E3EC(0xC00);
             }
             nverts = 0;
-            base = lbl_805FB4D0 + lbl_805FB4C4;
+            base = sRendDLCursor + sRendDLCapacity;
         }
     }
     if (nverts > 0) {
@@ -495,7 +495,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
             *(u8**)(track + 0x14) = NULL;
         }
         *(s32*)track = 0;
-        (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(track, lbl_805FB608);
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(track, gSgMem);
         *(u8**)(slot + 0x18) = AnimPose_Alloc(NULL, *(s32*)(res + 0x8));
     }
     if (*(s32*)(obj + 0x74) == 0) {

@@ -107,20 +107,20 @@ extern "C" void RendBeginFrame(void) {
         wanted = gFrameStartCallback();
     }
 
-    if (lbl_805F9214 != 0 && wanted != 0) {
+    if (gUseAltRenderSetup != 0 && wanted != 0) {
         gPendingRenderMode = 3;
         GX_SetupFieldPass(1);
         CloseDL();
-        s32 next = lbl_805FB4BC + 1;
-        lbl_805FB4BC = next;
+        s32 next = sRendCurDL + 1;
+        sRendCurDL = next;
         if (next >= 0x11) {
             next = 0;
-            lbl_805FB4BC = 0;
+            sRendCurDL = 0;
         }
-        lbl_805FB4E0 = 1;
+        sRendKeepDLs = 1;
         lbl_805FB4E4 = next;
-        lbl_805FB4E8 = 0;
-        lbl_805FB4EC = 0x11;
+        sRendKeptDLCount = 0;
+        sRendDLBalance = 0x11;
         OpenNextDL();
     } else {
         gPendingRenderMode = 1;
@@ -138,7 +138,7 @@ extern "C" void RendBeginFrame(void) {
 extern "C" void fn_80150148(void) {
     if (gPendingRenderMode != 0) {
         if (gPendingRenderMode == 3) {
-            lbl_805FB4E0 = 0;
+            sRendKeepDLs = 0;
         }
         SetFilterAndViewport();
         EnsureDLRoom(0x15BA);

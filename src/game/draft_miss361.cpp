@@ -17,7 +17,7 @@ s32  fn_801D54B0(u8* p, s32 flags);
 extern u8  lbl_80412B20[];   // static record
 extern u8  lbl_80556AE0[];
 extern u8  gAudioManagerVtable[];   // vtable of the audio manager
-extern u8* lbl_805FB608;     // global object pointer
+extern u8* gSgMem;     // global object pointer
 extern s32 gAudioBusy;     // audio busy flag
 extern s32 lbl_805FBB30;
 extern u8  lbl_805FBB60;
@@ -156,7 +156,7 @@ void fn_80185A64(u8* arg0, s32 arg1) {
         fn_80171228(*(s32*)(item + 0x10), *(s32*)(item + 0x18), *(s32*)(arg0 + 0x58), *(f32*)(item + 0x14));
         item += 0x20;
     }
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x10))(*(u8**)(arg0 + 0x5C), lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x10))(*(u8**)(arg0 + 0x5C), gSgMem);
     *(s32*)(arg0 + 0x5C) = 0;
     *(s32*)(arg0 + 0x60) = 0;
     *(s32*)(arg0 + 0x64) = 0;

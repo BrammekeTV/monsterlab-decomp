@@ -110,7 +110,7 @@ char*  strcat(char* dst, const char* src);
 char*  strcpy(char* d, const char* s);
 
 extern u8   gAudio[];               // 0x8047C7F0
-extern u8   gIdPool[];              // 0x8048A8F0
+extern u8   gSirLoader[];              // 0x8048A8F0
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
 extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
 extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
@@ -121,13 +121,13 @@ extern s32  gScreenWidth;           // 0x805F9388
 extern u32  lbl_805F98E0;           // 0x805F98E0
 extern u8   lbl_805F98C1;           // 0x805F98C1
 extern u8   gDiscAttentionCallback[];         // 0x805FB470 (function-pointer slot, called with 0)
-extern s32  lbl_805FB51C;           // 0x805FB51C
+extern "C" s32  lbl_805FB51C;           // 0x805FB51C
 extern s32  lbl_805FB630;           // 0x805FB630
 extern s32  lbl_805FB6B8;           // 0x805FB6B8
-extern s32  lbl_805FBA88;           // 0x805FBA88
+extern s32  sDiscRetraceFlag;           // 0x805FBA88
 extern s32  lbl_805FBA8C;           // 0x805FBA8C
 extern void* lbl_805FBA90;          // 0x805FBA90
-extern void* lbl_805FBA94;          // 0x805FBA94 (id from gIdPool)
+extern void* lbl_805FBA94;          // 0x805FBA94 (id from gSirLoader)
 extern s32  lbl_805FBA98;           // 0x805FBA98
 extern s32  gLastDvdDriveStatus;           // 0x805FBAA0 (last DVD drive status)
 extern s32  gDiscErrorActive;           // 0x805FBAB0
@@ -383,11 +383,11 @@ void Audio_FrameCallback(void) {
     }
 
     // Pending sound request: when the queued id changes, hand the new request to the mixer.
-    uintptr_t nextId = (uintptr_t)IdPoolNext(gIdPool);
+    uintptr_t nextId = (uintptr_t)IdPoolNext(gSirLoader);
     uintptr_t curId = (uintptr_t)lbl_805FBA94;
     if (curId != nextId) {
         u32 handle = (u32)curId;
-        if (SirLoader_IsRequestDone(gIdPool, &handle) != 0) {
+        if (SirLoader_IsRequestDone(gSirLoader, &handle) != 0) {
             *(void**)(*(u8**)(base + 0x0) + 0x4) = lbl_805FBA90;
             s32 want = lbl_805FBA8C;
             if (want != 0) {
@@ -406,7 +406,7 @@ void Audio_FrameCallback(void) {
         requestDone:
             lbl_805FBA8C = *(s32*)(base + 0x0);
             Audio_StartSound(gAudio, base, lbl_805FBA98);
-            lbl_805FBA94 = IdPoolNext(gIdPool);
+            lbl_805FBA94 = IdPoolNext(gSirLoader);
         }
     }
 
@@ -530,8 +530,8 @@ void Audio_FrameCallback(void) {
     AXARTServiceSounds();
     MIXUpdateSettings();
     OSRestoreInterrupts(irq);
-    lbl_805FBA88 = 1;
-    fn_80142ED0((u8*)&lbl_805FBA88, 4);
+    sDiscRetraceFlag = 1;
+    fn_80142ED0((u8*)&sDiscRetraceFlag, 4);
 }
 
 // 0x80203340

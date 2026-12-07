@@ -8,7 +8,7 @@
 #include "engine/engine.h"
 #include "engine/math.h"
 
-extern "C++" u8 sRendDLs[];                // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];                // 0x80401108 (display-list records, 0x94 bytes each)
 extern EngineMemCallbacks* gSgMem;         // 0x805FB608 (scene-graph memory callbacks)
 
 extern "C" {
@@ -71,8 +71,8 @@ extern u8  gGXCopyFilter;       // 0x805F9212
 extern u8  lbl_805F9340;       // 0x805F9340
 extern u8  lbl_805F9341;       // 0x805F9341
 extern f32 lbl_805F9208;       // 0x805F9208
-extern s32 lbl_805FB4BC;       // 0x805FB4BC (current viewport index)
-extern s32 lbl_805FB4C8;       // 0x805FB4C8 (render budget)
+extern s32 sRendCurDL;       // 0x805FB4BC (current viewport index)
+extern s32 sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8  lbl_805FB50E;       // 0x805FB50E
 extern u32 gGXShadowWord;       // 0x805FB514
@@ -255,9 +255,9 @@ void fn_8017514C(s32 mode) {
 // Resets the GX pipeline to the full-screen default state: identity position matrix, texture and
 // line-draw flags, then sets the colour register to opaque white (clamped 0..255 per channel).
 void fn_80175C48(void) {
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x11DA > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x11DA > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     lbl_805F9330 = -1;
     GxBpWrite(0xFE00000E);
@@ -336,9 +336,9 @@ void fn_80175C48(void) {
     GxBpWrite(0xFE000018);
     GxBpWrite(0x41000018);
     f32 color[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1107 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     if (gGXShadowFlags & 1) {
         u8 old = gGXShadowFlags;

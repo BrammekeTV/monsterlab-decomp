@@ -53,7 +53,7 @@ extern f32   gTimeScale;           // time scale (slow motion < 1)
 extern f32   lbl_805FB300;           // cull budget
 extern f32   gEventMgrTimeStep;           // event manager time step
 extern void* lbl_805FB6D0;
-extern void* gPendingParticleList;           // particle list pending an update outside zones
+extern void* gTextureCacheSecond;           // particle list pending an update outside zones
 extern u8    gParticleEffectMgr[];         // effect manager
 extern u32   gWorldLockFlag;
 
@@ -472,7 +472,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
     if (ScriptIsStopped(gScriptCtx)) return;
 
     // Particle systems of every loaded zone, then any detached list.
-    void* pending = gPendingParticleList;
+    void* pending = gTextureCacheSecond;
     for (s32 zone = 0; zone <= w->data->zoneCount; zone++) {
         if (!ZoneIsLoaded(w, zone)) continue;
         void* list = *(void**)(ZoneInfo(zone) + 0xFC);

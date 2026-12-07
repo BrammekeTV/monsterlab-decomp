@@ -102,11 +102,11 @@ void GXSetTevDirect(s32 stage);
 void GXSetNumIndStages(s32 count);
 void GXFlush(void);
 extern u8  gPassStateRecords[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (PassStateRecords_Create makes them)
-extern s32 lbl_805FB4C8;      // 0x805FB4C8 (render budget)
+extern s32 sRendDLFlushedEnd;      // 0x805FB4C8 (render budget)
 extern u8  gSkinnedViewMatrix[];    // 0x80401000: the view matrix the skinned draws start from
-extern s32 lbl_805FB4C4;      // 0x805FB4C4 (display list write offset): the skinned pass's matrices go there
-extern s32 lbl_805FB4CC;      // 0x805FB4CC (display list bytes left)
-extern u8* lbl_805FB4D0;      // 0x805FB4D0 (base of the open display list)
+extern s32 sRendDLCapacity;      // 0x805FB4C4 (display list write offset): the skinned pass's matrices go there
+extern s32 sRendDLBytesLeft;      // 0x805FB4CC (display list bytes left)
+extern u8* sRendDLCursor;      // 0x805FB4D0 (base of the open display list)
 extern u8  lbl_805FB618;      // 0x805FB618: type 1 materials put light 4 at the item's light direction
 }
 
@@ -203,7 +203,7 @@ bool Start(std::string* error) {
         *(void**)(gPassStateRecords + i * 4) = rec;
         PassStateRecord_InitDefaults(rec, i);
     }
-    lbl_805FB4C8 = 0x7FFFFFFF;
+    sRendDLFlushedEnd = 0x7FFFFFFF;
     SdkDefaults();
     sReady = TRUE;
     return true;
@@ -395,9 +395,9 @@ void RoomSettings(const u8* room) {
 // copies of the picture (and its quarter, eighth and 48x36 sizes) and the exposure composite. `glow`: the Monster
 // Constructor's blur, the level 3 one, drawn from the last frame's 80x60 copy.
 void EndScene(bool glow) {
-    lbl_805FB4C4 = 0;
-    lbl_805FB4CC = (s32)kScratchSize;
-    lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
+    sRendDLCapacity = 0;
+    sRendDLBytesLeft = (s32)kScratchSize;
+    sRendDLCursor = (u8*)(uintptr_t)kScratch;
     gPendingRenderMode = 1;
     fn_80150148();                                     // the state a frame starts with
     Cp(0x70, 0x41377009); Cp(0x80, 0xC8241209); Cp(0x90, 0x04824120);   // vertex format 0 (RendBeginFrame)
@@ -630,9 +630,9 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             SendPassState(pass);
             for (Draw& d : draws) {
                 LoadMatrix(view, d.model);
-                lbl_805FB4C4 = 0;                     // the skinned pass's arena: fresh for each mesh
-                lbl_805FB4CC = (s32)kScratchSize;
-                lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
+                sRendDLCapacity = 0;                     // the skinned pass's arena: fresh for each mesh
+                sRendDLBytesLeft = (s32)kScratchSize;
+                sRendDLCursor = (u8*)(uintptr_t)kScratch;
                 Sg_DrawListPass((u8*)d.mesh, pass, d.palette ? (s32)(uintptr_t)d.palette : d.skinned ? (s32)kPalette : 0, d.buf);
                 GXFlush();
             }

@@ -34,7 +34,7 @@ void AnimTrack_Sample(u8* p);                    // 0x8016A788
 BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 // Generated leaf functions (src/leaf) and lab_books_f.cpp; they receive the page query result.
 s32 LabBooks_GetKeyIngredientImage(s32 a3);  // 0x80120444
 s32 LabBooks_GetKeyIngredientName(s32 a3);  // 0x80120474

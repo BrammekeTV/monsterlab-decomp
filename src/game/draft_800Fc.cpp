@@ -30,7 +30,7 @@ extern u8    gGame[];       // 0x803B53A0
 extern void* gObjDb;        // 0x805FB180
 extern u8    lbl_805FB0E1;  // 0x805FB0E1
 extern u8    lbl_805FB1A1;  // 0x805FB1A1
-extern u8    lbl_805FBBE0[];  // 0x805FBBE0 (save block pointer)
+extern u8    gSaveSystem[];  // 0x805FBBE0 (save block pointer)
 
 // Player entity pointer lives at gGame + 0xD614.
 #define PLAYER_ENT() (*(u8**)(gGame + 0xD614))
@@ -51,7 +51,7 @@ static inline void CopyObjRef(u8* dst, const u8* src) {
 // 0x800F0FBC
 // Stores the castle location in the save block and signals the game flow by world phase.
 void GotoCastleLocation(u32 /*0x4B*/ a0) {
-    *(u32*)(*(u8**)lbl_805FBBE0 + 0x104) = a0;
+    *(u32*)(*(u8**)gSaveSystem + 0x104) = a0;
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         GameFlowSignal(0x06B0A31C, 0, 0);
         return;

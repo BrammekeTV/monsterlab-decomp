@@ -31,7 +31,7 @@ void Trail_SmoothPoints(u8* obj, f32 t);                               // 0x801B
 // 0x830 and 0x1030 = 16-bit char buffers of the two layout modes.
 extern u16 gDecodedTextBuffer[];   // 0x80413C40
 extern u8  gPutVertResultReady;     // 0x805FB6D8 (result record initialised flag)
-extern u8  lbl_8047C640[];   // 0x8047C640 (camera)
+extern u8  gCamera[];   // 0x8047C640 (camera)
 }
 
 extern "C" {
@@ -168,7 +168,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         s32 nQuads = verts >> 2;
         if (nQuads > 0) {
             fn_801BB374(verts * 0x18);
-            fn_800446BC(lbl_8047C640, *(s32*)(font + 0x4));
+            fn_800446BC(gCamera, *(s32*)(font + 0x4));
             if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
             fn_80151E38(nQuads, quads);
         }
@@ -237,7 +237,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     s32 nQuads = verts >> 2;
     if (nQuads > 0) {
         fn_801BB374(verts * 0x18);
-        fn_800446BC(lbl_8047C640, *(s32*)(font + 0x4));
+        fn_800446BC(gCamera, *(s32*)(font + 0x4));
         if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
         fn_80151E38(nQuads, quads);
     }

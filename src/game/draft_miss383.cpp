@@ -32,9 +32,9 @@ void FrameFx_Wobble_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x
 void fn_8016535C(u8* mgr, u8* slot, u8* state, f32* dt, u32 b);   // 0x8016535C
 void FrameFx_ColorOverride_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166BB4
 
-extern s32 lbl_805FB4C4;    // 0x805FB4C4 (temp buffer offset of the free area)
-extern s32 lbl_805FB4CC;    // 0x805FB4CC (temp buffer bytes left)
-extern u8* lbl_805FB4D0;    // 0x805FB4D0 (temp buffer base)
+extern s32 sRendDLCapacity;    // 0x805FB4C4 (temp buffer offset of the free area)
+extern s32 sRendDLBytesLeft;    // 0x805FB4CC (temp buffer bytes left)
+extern u8* sRendDLCursor;    // 0x805FB4D0 (temp buffer base)
 extern f32 lbl_805FF2B4;    // 0x805FF2B4 (0.75)
 extern f32 lbl_805FF2C4;    // 0x805FF2C4 (1.0)
 extern f32 lbl_805FF328;    // 0x805FF328 (-1.0)
@@ -204,12 +204,12 @@ void WaterFx_DrawBorder(u8* arg0) {
     pts = Rend_BuildScreenGrid(0);
 
     // Strip 1: 0x20 points from the start.
-    if (lbl_805FB4CC < 0x400) {
+    if (sRendDLBytesLeft < 0x400) {
         fn_8014E3EC(0x400);
     }
-    out = lbl_805FB4D0 + lbl_805FB4C4;
-    lbl_805FB4C4 += 0x400;
-    lbl_805FB4CC -= 0x400;
+    out = sRendDLCursor + sRendDLCapacity;
+    sRendDLCapacity += 0x400;
+    sRendDLBytesLeft -= 0x400;
     src = pts;
     for (i = 0; i < 0x20; i++) {
         f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);
@@ -229,12 +229,12 @@ void WaterFx_DrawBorder(u8* arg0) {
     fn_80152620(0x98, 0x40, out);
 
     // Strip 2: 0x12 points, stride 0x180, from the start.
-    if (lbl_805FB4CC < 0x240) {
+    if (sRendDLBytesLeft < 0x240) {
         fn_8014E3EC(0x240);
     }
-    out = lbl_805FB4D0 + lbl_805FB4C4;
-    lbl_805FB4C4 += 0x240;
-    lbl_805FB4CC -= 0x240;
+    out = sRendDLCursor + sRendDLCapacity;
+    sRendDLCapacity += 0x240;
+    sRendDLBytesLeft -= 0x240;
     src = pts;
     for (i = 0; i < 0x12; i++) {
         f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);
@@ -254,12 +254,12 @@ void WaterFx_DrawBorder(u8* arg0) {
     fn_80152620(0x98, 0x24, out);
 
     // Strip 3: 0x12 points, stride 0x180, starting at +0x174.
-    if (lbl_805FB4CC < 0x240) {
+    if (sRendDLBytesLeft < 0x240) {
         fn_8014E3EC(0x240);
     }
-    out = lbl_805FB4D0 + lbl_805FB4C4;
-    lbl_805FB4C4 += 0x240;
-    lbl_805FB4CC -= 0x240;
+    out = sRendDLCursor + sRendDLCapacity;
+    sRendDLCapacity += 0x240;
+    sRendDLBytesLeft -= 0x240;
     src = pts + 0x174;
     for (i = 0; i < 0x12; i++) {
         f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);
@@ -279,12 +279,12 @@ void WaterFx_DrawBorder(u8* arg0) {
     fn_80152620(0x98, 0x24, out);
 
     // Strip 4: 0x20 points starting at +0x1980.
-    if (lbl_805FB4CC < 0x400) {
+    if (sRendDLBytesLeft < 0x400) {
         fn_8014E3EC(0x400);
     }
-    out = lbl_805FB4D0 + lbl_805FB4C4;
-    lbl_805FB4C4 += 0x400;
-    lbl_805FB4CC -= 0x400;
+    out = sRendDLCursor + sRendDLCapacity;
+    sRendDLCapacity += 0x400;
+    sRendDLBytesLeft -= 0x400;
     src = pts + 0x1980;
     for (i = 0; i < 0x20; i++) {
         f32 x = *(f32*)(src + 0) / *(f32*)(src + 8);

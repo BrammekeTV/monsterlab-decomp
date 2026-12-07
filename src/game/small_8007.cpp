@@ -28,9 +28,9 @@ u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 extern "C++" void* gScreenSets;                                         // 0x805FB654
 extern void* gLab;                                                // 0x805FBBC8
 extern u8  gCurrentExperiment[];                                        // experiment object pointer
-extern u8  lbl_805FBBE0[];                                        // save block pointer
-extern u8  lbl_803C4298[];                                        // level info block
-extern u8  lbl_8047C640[];                                        // camera
+extern u8  gSaveSystem[];                                        // save block pointer
+extern u8  gScriptCtx[];                                        // level info block
+extern u8  gCamera[];                                        // camera
 extern u8  gScoreTriggers[];                                        // score tracker block
 extern u8  lbl_803C68A4[];                                        // score tracker float triple
 extern u8  gCurrentCamera[];                                        // global read by Experiment_ApplyLevelCamera
@@ -99,7 +99,7 @@ void SetSuccessExperimentScore(void) {
     *(u32*)(res + 8) = 0;
     *(u32*)(res + 0x10) = 0;
     LabShowBattleResult(gLab, res);
-    SaveRewardExperiment(*(u8**)lbl_805FBBE0, *(u32*)((u8*)gLab + 0x48), 0x64);
+    SaveRewardExperiment(*(u8**)gSaveSystem, *(u32*)((u8*)gLab + 0x48), 0x64);
 }
 
 // 0x80071AF8
@@ -122,10 +122,10 @@ s32 GetExperimentScore(void) {
 // Pulls the camera matrix from the level object and applies it to the camera; returns a global.
 u8* Experiment_ApplyLevelCamera(void) {
     f32 mtx[3][4];
-    u8* obj = *(u8**)(lbl_803C4298 + 4);
+    u8* obj = *(u8**)(gScriptCtx + 4);
     (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
-    CameraSetMatrix(lbl_8047C640, mtx);
-    UIView_BeginFrame(lbl_803C4298);
+    CameraSetMatrix(gCamera, mtx);
+    UIView_BeginFrame(gScriptCtx);
     return *(u8**)gCurrentCamera;
 }
 
@@ -168,7 +168,7 @@ s32 Instructions_CanExit(u8* p) {
     if (*(s32*)(p + 0x64) != 0) return 1;
     s32 flag = Instructions_GetProgressFlagId(p);
     if (flag == -1) return 0;
-    if (SaveCheckProgressFlag(*(u8**)lbl_805FBBE0, (u32)flag) != 0) return 1;
+    if (SaveCheckProgressFlag(*(u8**)gSaveSystem, (u32)flag) != 0) return 1;
     return 0;
 }
 
@@ -177,7 +177,7 @@ s32 Instructions_CanExit(u8* p) {
 void Instructions_MarkExited(u8* p) {
     s32 flag = Instructions_GetProgressFlagId(p);
     if (flag == -1) return;
-    SaveSetProgressFlag(*(u8**)lbl_805FBBE0, (u32)flag, 1);
+    SaveSetProgressFlag(*(u8**)gSaveSystem, (u32)flag, 1);
 }
 
 // 0x80075434

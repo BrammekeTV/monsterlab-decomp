@@ -63,6 +63,7 @@ u8           gLoadingActive;                 ORIG(0x805FAEC8)
 u8           lbl_805FAECA;                   ORIG(0x805FAECA)
 LoadingAnim* gLoadingAnim;                   ORIG(0x805FAECC)
 f32          gLoadingProgress;               ORIG(0x805FAED0)
+extern "C" { extern u8           gLoadingTimer[8]; }
 u8           gLoadingTimer[8];               ORIG(0x805FAEC0)
 extern s32   gAudioOverride;                 // 0x805FBA30
 extern f32   gScreenWidthScale, lbl_806002D8;

@@ -3,7 +3,7 @@
 
 extern "C" {
 extern u8  lbl_80400FF0[];        // 0x80400FF0 (renderer matrix block)
-extern u8* lbl_805FB608;          // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free)
+extern u8* gSgMem;          // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free)
 s32 fn_80332EE0(s32 x);           // 0x80332EE0 (abs)
 }
 extern "C++" f32 lbl_805FE668;    // 0x805FE668 (float constant used as zero)
@@ -65,10 +65,10 @@ u32 fn_8015B82C(u8* img, s32 x, s32 y) {
 }
 
 // 0x80176330
-// Allocates and initialises a 0x68-byte record owned by arg0 (heap alloc via slot +0 of lbl_805FB608).
+// Allocates and initialises a 0x68-byte record owned by arg0 (heap alloc via slot +0 of gSgMem).
 // (The asm also stores 1.0/0.0 to four dead stack Vec4 locals; they are not reproduced.)
 void fn_80176330(u8* arg0) {
-    u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))lbl_805FB608)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
+    u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))gSgMem)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
     *(u8**)(r + 0x0) = arg0;
     *(u8*)(r + 0x4) = 1;
     *(u8*)(r + 0x5) = 0;
@@ -104,9 +104,9 @@ void fn_80176330(u8* arg0) {
 }
 
 // 0x801767AC
-// Tail call: heap free slot (+4) of lbl_805FB608, called as (p, heap).
+// Tail call: heap free slot (+4) of gSgMem, called as (p, heap).
 void fn_801767AC(void* p) {
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(p, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x80176B98

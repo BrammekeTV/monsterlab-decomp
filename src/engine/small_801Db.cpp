@@ -34,9 +34,9 @@ extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
 extern u8  gUIRenderMatrix[];          // 0x8047D2E8 (12-float matrix, copied by UIRender_SetMatrix)
 extern u8  lbl_805FB7E1[];          // 0x805FB7E1 (debug logging suppressed when nonzero)
 extern u8  lbl_805F9600[];          // 0x805F9600 (debug format string)
-extern u8  lbl_805FB760[];          // 0x805FB760 (static object, sbss)
+extern u8  sEngineCtx[];          // 0x805FB760 (static object, sbss)
 extern u8  gPlayTimeTimer[];          // 0x805FB768 (static object, sbss)
-extern u8  lbl_805FB770[];          // 0x805FB770 (static object, sbss)
+extern u8  sEngineCtx2[];          // 0x805FB770 (static object, sbss)
 extern u8  lbl_8047C5E8[];          // 0x8047C5E8 (__register_global_object handle)
 extern u8  lbl_8047C5F4[];          // 0x8047C5F4 (__register_global_object handle)
 extern u8  gRenderObjectVtable[];          // 0x80384430 (vtable, base class)
@@ -69,13 +69,13 @@ static u8* DerivedDelete(u8* p, s32 del, u8* vtbl) {
 }
 
 // 0x801D2B54
-// Static initializer: registers the global objects at lbl_805FB760 and lbl_805FB770 with their destructors.
+// Static initializer: registers the global objects at sEngineCtx and sEngineCtx2 with their destructors.
 void PlayTimeTimer_StaticInit(void) {
-    fn_801D55F4(lbl_805FB760);
-    __register_global_object(lbl_805FB760, (void (*)(void*))fn_801D55F8, lbl_8047C5E8);
+    fn_801D55F4(sEngineCtx);
+    __register_global_object(sEngineCtx, (void (*)(void*))fn_801D55F8, lbl_8047C5E8);
     fn_80142500(gPlayTimeTimer);
-    fn_801D55F0(lbl_805FB770);
-    __register_global_object(lbl_805FB770, (void (*)(void*))fn_801D2BB8, lbl_8047C5F4);
+    fn_801D55F0(sEngineCtx2);
+    __register_global_object(sEngineCtx2, (void (*)(void*))fn_801D2BB8, lbl_8047C5F4);
 }
 
 // 0x801D5584

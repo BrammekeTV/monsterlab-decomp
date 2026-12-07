@@ -124,34 +124,34 @@ extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
 
 extern s32 gCombatPartZoneLoaded[];               // 0x803C4E28
 extern u8* gMemPools;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
-extern u8  lbl_803E69D8[];               // 0x803E69D8 (5 records of 0x10)
-extern MEMAllocator lbl_803F2870;        // 0x803F2870
+extern u8  gLocalParts[];               // 0x803E69D8 (5 records of 0x10)
+extern "C" MEMAllocator gSysAllocator;        // 0x803F2870
 extern u8  gMatchupMonsterPreset[];               // 0x803F2250
 
-extern u8  lbl_8047CAC0[];               // 0x8047CAC0 (main heap; second heap at +0x394)
+extern u8  gMainHeap[];               // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8  lbl_804FB860[];               // 0x804FB860 (home button data record)
 extern u8  gHomeMenuPadRecords[];               // 0x804FB8A0 (4 records of 0x10)
 extern u8  gNetPlayerData[];               // 0x80556E80 (player data block)
 extern const char gEmptyString[];        // 0x805F8200 (empty string)
-extern u32 lbl_805F9030;                 // 0x805F9030
-extern s32 gCurrentMemPool;                 // 0x805F95F8 (current allocation pool index, -1 = main heap)
+extern u32 gAlertPlayerWord;                 // 0x805F9030
+extern "C" s32 gCurrentMemPool;                 // 0x805F95F8 (current allocation pool index, -1 = main heap)
 extern const char lbl_805F98AC[];        // 0x805F98AC ("rb")
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB034;                 // 0x805FB034
 extern s32 lbl_805FB038;                 // 0x805FB038
 
-extern u8  lbl_805FB211;                 // 0x805FB211
+extern u8  gGameRunning;                 // 0x805FB211
 extern u32 lbl_805FB23C;                 // 0x805FB23C
 extern s32 lbl_805FB378;                 // 0x805FB378
 extern s32* lbl_805FB7A0;                // 0x805FB7A0 (per-pool allocation counters)
-extern u8  lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
+extern u8  sMemPoolObj[];               // 0x805FB7A8 (+4: second heap enabled)
 extern u32 gAllocCallsHi;                 // 0x805FB7D0 (alloc call counter, high word)
 extern u32 gAllocCallsLo;                 // 0x805FB7D4 (alloc call counter, low word)
 extern u8  lbl_805FB7E1[];               // 0x805FB7E1 (nonzero: allocation disabled)
 extern u8* gHomeButtonLayoutArchive;                 // 0x805FBA24 (home button layout archive)
 extern u8* gHomeButtonWorkMemory;                 // 0x805FBA28 (home button work memory)
 extern s32 gHomeButtonAllocBytes;                 // 0x805FBA2C (bytes allocated by the home button loader)
-extern u8* lbl_805FBBE0;                 // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;                 // 0x805FBBE0 (save block pointer)
 }
 
 extern "C++" u8  gIgcMode;               // 0x805FAF64
@@ -183,14 +183,14 @@ static inline void* PoolAlloc(u8* pool, u32 size) {
 
 // The heap record (main or second heap) whose block range contains p, or NULL.
 static u8* HeapOf(u8* p) {
-    if ((uintptr_t)p >= (uintptr_t)*(u8**)(lbl_8047CAC0 + 0x37C) - 0x10 &&
-        (uintptr_t)p < (uintptr_t)*(u8**)(lbl_8047CAC0 + 0x384)) {
-        return lbl_8047CAC0;
+    if ((uintptr_t)p >= (uintptr_t)*(u8**)(gMainHeap + 0x37C) - 0x10 &&
+        (uintptr_t)p < (uintptr_t)*(u8**)(gMainHeap + 0x384)) {
+        return gMainHeap;
     }
-    if (*(s32*)(lbl_805FB7A8 + 4) != 0) {
-        if ((uintptr_t)p >= (uintptr_t)*(u8**)(lbl_8047CAC0 + 0x710) - 0x10 &&
-            (uintptr_t)p < (uintptr_t)*(u8**)(lbl_8047CAC0 + 0x718)) {
-            return lbl_8047CAC0 + 0x394;
+    if (*(s32*)(sMemPoolObj + 4) != 0) {
+        if ((uintptr_t)p >= (uintptr_t)*(u8**)(gMainHeap + 0x710) - 0x10 &&
+            (uintptr_t)p < (uintptr_t)*(u8**)(gMainHeap + 0x718)) {
+            return gMainHeap + 0x394;
         }
     }
     return NULL;
@@ -270,7 +270,7 @@ static u8* LoadHomeArc(u8* file, const char* path, s32* readSize) {
     } else {
         s32 size = FileStream_GetSize(file);
         s32 alloc = (size + 0x1F) & ~0x1F;
-        buf = (u8*)MEMAllocFromAllocator(&lbl_803F2870, (u32)alloc);
+        buf = (u8*)MEMAllocFromAllocator(&gSysAllocator, (u32)alloc);
         s32 r = FileStream_Read(file, buf, size);
         FileStream_Close(file);
         gHomeButtonAllocBytes += alloc;
@@ -716,8 +716,8 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
     case 62:
         fn_8013E41C(*(s32*)(msg + 4));
         fn_8013E424(*(s32*)(msg + 8));
-        if (lbl_805F9030 != 0x40) {
-            if ((*(u32*)(gNetPlayerData + lbl_805F9030 * 32 + 0x35C) & 1) != 0) NetSlot_SetName(msg + 0xC);
+        if (gAlertPlayerWord != 0x40) {
+            if ((*(u32*)(gNetPlayerData + gAlertPlayerWord * 32 + 0x35C) & 1) != 0) NetSlot_SetName(msg + 0xC);
         }
         return 1;
     case 63: {
@@ -727,7 +727,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         Matchup_SetOpponentFloat2(*(f32*)(msg + 0xC));
         Matchup_SetOpponentFloat3(*(f32*)(msg + 0x10));
         u8* q = msg;
-        u8* dst = lbl_803E69D8;
+        u8* dst = gLocalParts;
         for (s32 i = 0; i < 5; i++) {
             *(u32*)(dst + 0x0) = *(u32*)(q + 0x24);
             *(u8*)(dst + 0x4) = *(u8*)(q + 0x28);
@@ -834,7 +834,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         (uintptr_t)p <= (uintptr_t)(u32)(*(s32*)gGlobalSettings + 0x90400000)) {
         inWindow = 1;
     }
-    if (inWindow != 0 && lbl_805FB211 == 0) {
+    if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
         if (lbl_805FB7E1[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool, size);
@@ -846,7 +846,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         (uintptr_t)p <= (uintptr_t)(u32)(*(s32*)(gGlobalSettings + 0x30) + 0x90400000)) {
         inWindow = 1;
     }
-    if (inWindow != 0 && lbl_805FB211 == 0) {
+    if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
         if (lbl_805FB7E1[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool + 0x20, size);
@@ -855,7 +855,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     }
     s32 slot = 0;
     if (ZoneMemory_ContainsAddress(p, gCurrentMemPool, &slot) != 0) {
-        if (lbl_805FB211 != 0) {
+        if (gGameRunning != 0) {
             lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
             u8* pool = gMemPools + (gCurrentMemPool << 5);
             if (lbl_805FB7E1[0] != 0) res = (void*)1;
@@ -873,10 +873,10 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     } else {
         gAllocCallsLo += 1;
         if (gAllocCallsLo == 0) gAllocCallsHi += 1;
-        out = fn_801EEB20(lbl_8047CAC0, size);
+        out = fn_801EEB20(gMainHeap, size);
     }
-    if (out == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) {
-        out = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
+    if (out == NULL && *(s32*)(sMemPoolObj + 4) != 0) {
+        out = fn_801EEB20(gMainHeap + 0x394, size);
         if (p != NULL) {
             memcpy(out, p, *(u32*)(p - 4) & ~3u);
             fn_801EF070(HeapOf(p), p);
@@ -938,7 +938,7 @@ void HomeButtonInit(void) {
     buf = LoadHomeArc(file, path, NULL);
     gHomeButtonLayoutArchive = buf;
 
-    u8* mem = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x80000);
+    u8* mem = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x80000);
     gHomeButtonAllocBytes = gHomeButtonAllocBytes + 0x80000;
     *(u8**)(lbl_804FB860 + 0x10) = mem;
     *(s32*)(lbl_804FB860 + 0x2C) = 0x80000;
@@ -956,7 +956,7 @@ void HomeButtonInit(void) {
     if (SCGetAspectRatio() == 1) fn_802C8DE4(1);
     else fn_802C8DE4(0);
 
-    gHomeButtonWorkMemory = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x1D128);
+    gHomeButtonWorkMemory = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x1D128);
     gHomeButtonAllocBytes = gHomeButtonAllocBytes + 0x1D128;
     fn_802C8E00(gHomeButtonLayoutArchive, gHomeButtonWorkMemory, 0x1D128);
     FrameCallbacks_Add((u8*)HomeButton_Check);

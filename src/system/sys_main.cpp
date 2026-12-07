@@ -11,13 +11,17 @@ extern "C" void fn_80264EE8(void);
 extern "C" void fn_80264F70(void);
 
 // ---- data ----
-static BOOL        sInitialized;               ORIG(0x805FB460)
+static BOOL        sSysInitialized;               ORIG(0x805FB460)
+extern "C" { extern MEMAllocator       gSysAllocator; }
 MEMAllocator       gSysAllocator;              ORIG(0x803F2870) // MEM1 OS heap
+extern "C" { extern MEMAllocator       gSysMEM2Allocator; }
 MEMAllocator       gSysMEM2Allocator;          ORIG(0x803F2880) // MEM2 expanded heap
-static SysExitMode sExitMode;                  ORIG(0x805FB45C) // requested by reset/power
+static SysExitMode sSysExitMode;                  ORIG(0x805FB45C) // requested by reset/power
+extern "C" { extern u8                 gSysExitEnabled; }
 u8                 gSysExitEnabled = 1;        ORIG(0x805F90F0)
 void SysSetExitMode(SysExitMode mode);
 SysEventCallback   gSysEventCallback = (SysEventCallback)SysSetExitMode;   ORIG(0x805F90F4) // lint:ok default handler
+extern "C" { extern char               gSysBuildInfo[64]; }
 char               gSysBuildInfo[64];          ORIG(0x803C5358) // header line on the crash screen
 GXColor            gSysFatalBg = {0x00, 0x00, 0xFF, 0x00};   ORIG(0x805FF008)
 GXColor            gSysFatalFg = {0xFF, 0xFF, 0xFF, 0x00};   ORIG(0x805FF00C)
@@ -40,7 +44,7 @@ BOOL SysFreeMEM2(void* ptr) {
 
 // 0x80142A0C
 void SysSetExitMode(SysExitMode mode) {
-    sExitMode = mode;
+    sSysExitMode = mode;
 }
 
 // 0x80142A14
@@ -82,8 +86,8 @@ static void SysErrorHandler(OSError error, OSContext* context, u32 dsisr, u32 da
 
 // 0x80142BBC
 extern "C" void SysInit(void) {
-    if (sInitialized) return;
-    sInitialized = TRUE;
+    if (sSysInitialized) return;
+    sSysInitialized = TRUE;
 
     OSInit();
     SCInit();
@@ -138,18 +142,18 @@ extern "C" void SysInit(void) {
 
 // 0x80142DC4
 SysExitMode SysGetExitMode(void) {
-    return gSysExitEnabled ? sExitMode : SYS_EXIT_NONE;
+    return gSysExitEnabled ? sSysExitMode : SYS_EXIT_NONE;
 }
 
 // 0x80142DE0
 SysExitMode SysGetRequestedExitMode(void) {
-    return sExitMode;
+    return sSysExitMode;
 }
 
 // 0x80142DE8
 // Same as SysSetExitMode; a second copy the linker kept from another translation unit.
 extern "C" void SysRequestExit(int mode) {
-    sExitMode = (SysExitMode)mode;
+    sSysExitMode = (SysExitMode)mode;
 }
 
 // 0x80142DF0

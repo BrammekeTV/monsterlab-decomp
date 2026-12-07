@@ -7,7 +7,7 @@
 struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes
 
 extern "C++" ScriptFunc gScriptFuncs[];   // 0x80484230
-extern "C++" u8 sRendDLs[];               // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];               // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
 s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
@@ -22,10 +22,10 @@ s32  fn_801EBBE0(u8* a, void* fn, s32 entry);                           // 0x801
 extern u8*  lbl_805FB81C;                 // 0x805FB81C (list head object)
 extern u8*  lbl_805FB820;                 // 0x805FB820 (list head object)
 extern u8*  lbl_805FB828;                 // 0x805FB828 (list head object)
-extern u8   lbl_803C4298[];               // 0x803C4298 (level info block)
-extern s32  lbl_805FB4BC;                 // 0x805FB4BC (current viewport index)
-extern s32  lbl_805FB4C0;                 // 0x805FB4C0 (display-list recording flag)
-extern s32  lbl_805FB4C8;                 // 0x805FB4C8 (render budget)
+extern u8   gScriptCtx[];               // 0x803C4298 (level info block)
+extern s32  sRendCurDL;                 // 0x805FB4BC (current viewport index)
+extern s32  sRendRecording;                 // 0x805FB4C0 (display-list recording flag)
+extern s32  sRendDLFlushedEnd;                 // 0x805FB4C8 (render budget)
 }
 
 extern "C" {
@@ -34,7 +34,7 @@ extern "C" {
 // Copies the position (3 floats) of the current entry of the level info block into arg0.
 // Returns 1 when a block is present, 0 otherwise.
 s32 fn_800DB944(f32* out, u8* obj) {
-    u8* p = *(u8**)(lbl_803C4298 + 0x4);
+    u8* p = *(u8**)(gScriptCtx + 0x4);
     if (p == NULL) {
         return 0;
     }
@@ -47,7 +47,7 @@ s32 fn_800DB944(f32* out, u8* obj) {
 
 // Checks the render budget for the current display-list record; flushes if it is over.
 static void CheckRendBudget(void) {
-    if (lbl_805FB4C0 != 0 && (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
+    if (sRendRecording != 0 && (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0) > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
     }
 }

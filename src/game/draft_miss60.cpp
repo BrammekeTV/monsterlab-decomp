@@ -80,7 +80,7 @@ extern char         gAssetNameBuffer[];           // 0x803C7130 (asset name buff
 
 extern const char   gEmptyString[];           // empty string
 
-extern u8*          lbl_805FBBE0;             // save block pointer
+extern u8*          gSaveSystem;             // save block pointer
 
 extern "C" {
 
@@ -297,7 +297,7 @@ s32 SphereGraph_TestSegments(u8* self, void* arg1, f32* best, f32 dt) {
 
 // 0x800E6468
 // Per-frame update of the on-screen texture/photo widget 0x353388F2: pops it when nothing is
-// queued (count at lbl_805FBBE0+0x8E8 <= 0 and +0x11 clear, releasing the held texture), else
+// queued (count at gSaveSystem+0x8E8 <= 0 and +0x11 clear, releasing the held texture), else
 // pushes it, advances the timer at +0x14, plays the 0x9C543022 transition animation or calls
 // PartInfoPanel_Refresh once the timer passes 1.0 and swaps in a freshly loaded texture from TextureLoadQueue_Poll.
 void TexturePopup_Update(u8* self, f32 dt) {
@@ -305,7 +305,7 @@ void TexturePopup_Update(u8* self, f32 dt) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     void* widget = ScreenSetFindWidget(set, 0x353388F2u);
-    s32 queued = *(s32*)(lbl_805FBBE0 + 0x8E8);
+    s32 queued = *(s32*)(gSaveSystem + 0x8E8);
     if (queued <= 0 && *(u8*)(self + 0x11) == 0) {
         if (widget != NULL && ScreenSet_HasScreen(set, widget) != 0 && UIElement_IsUIAnimPlaying(0x24542991u) == 0) {
             u8* tex = *(u8**)self;
@@ -331,7 +331,7 @@ void TexturePopup_Update(u8* self, f32 dt) {
                     UIElement_PlayUIAnim(0x24542991u, 0x9C543022u);
                     *(u8*)(self + 0x11) = 0;
                     *(f32*)(self + 0x14) = 0.0f;
-                    SaveRemoveNotice(lbl_805FBBE0, *(u32*)(self + 0x24));
+                    SaveRemoveNotice(gSaveSystem, *(u32*)(self + 0x24));
                 } else {
                     PartInfoPanel_Refresh(self);
                 }

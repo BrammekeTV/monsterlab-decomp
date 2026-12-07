@@ -29,7 +29,7 @@ void AnimTrack_Sample(u8* p);                    // 0x8016A788
 BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 
 u8* Task_GetById(u8* base, u16* id);      // 0x801E7424
 BOOL Task_IsValidId(u8* base, u16* id);     // 0x801E7460
@@ -176,7 +176,7 @@ void PostMultiplayerFight(void) {
     }
     if (any && IsMultiPlayer() != 0) return;
     if ((StatusFlags_Test(4) || StatusFlags_Test(8)) && fn_80142358()) return;
-    if (*(s32*)(lbl_805FBBE0 + 0x138) == 1) {
+    if (*(s32*)(gSaveSystem + 0x138) == 1) {
         SaveManager_SaveOptions();
         return;
     }
@@ -346,7 +346,7 @@ void SaveMonster(void) {
     if (*(s32*)ui == 0) return;
     s32 sel = *(s32*)(ui + 0xAD8);
     if (sel < 0) {
-        u8* mon = LabAllocMonster(lbl_805FBBE0 + 0xA30);
+        u8* mon = LabAllocMonster(gSaveSystem + 0xA30);
         for (s32 i = 0; i < 5; i++) {
             u8* cur = lbl_805FAF78;
             (*(void (**)(void*, s32))(*(u8**)(cur + 0x940) + 0x18))(cur + 0x940, i);
@@ -354,15 +354,15 @@ void SaveMonster(void) {
             s32 v = SaveMonsterSlotValue(slot);
             if (v >= 0) {
                 s32 v2 = SaveMonsterSlotValue(slot);
-                (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, *(s32*)(lbl_805FBBE0 + v2 * 4 + 0xA58));
+                (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, *(s32*)(gSaveSystem + v2 * 4 + 0xA58));
             }
         }
         MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
-        fn_80226C3C(lbl_805FBBE0, 1);
-        *(u8**)(lbl_805FBBE0 + 0x114) = mon;
+        fn_80226C3C(gSaveSystem, 1);
+        *(u8**)(gSaveSystem + 0x114) = mon;
         return;
     }
-    save = lbl_805FBBE0;
+    save = gSaveSystem;
     u8* mon = *(u8**)(save + sel * 4 + 0xA30);
     if (mon == NULL) return;
     for (s32 i = 0; i < 5; i++) (*(void (**)(void*, s32))(*(u8**)mon + 0x18))(mon, i);
@@ -372,7 +372,7 @@ void SaveMonster(void) {
         u8* slot = ui2 + i * 0x1A4 + 8;
         if (SaveMonsterSlotValue(slot) >= 0 && *(s32*)(ui2 + i * 4 + 0x944) != 0) {
             s32 v2 = SaveMonsterSlotValue(slot);
-            part = *(s32*)(lbl_805FBBE0 + v2 * 4 + 0xA58);
+            part = *(s32*)(gSaveSystem + v2 * 4 + 0xA58);
         }
         if (part != 0) {
             (*(void (**)(void*, s32))(*(u8**)(ui2 + 0x940) + 0x18))(ui2 + 0x940, i);
@@ -380,7 +380,7 @@ void SaveMonster(void) {
         }
     }
     MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
-    *(u8**)(lbl_805FBBE0 + 0x114) = mon;
+    *(u8**)(gSaveSystem + 0x114) = mon;
 }
 
 // 0x801DC658

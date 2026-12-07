@@ -81,7 +81,7 @@ BOOL  NetDriver_IsServerOrOffline(void);                                        
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gGame[];                // 0x803B53A0
 extern u8   __files[];              // 0x803B4978
-extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
+extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
 extern u8   gEffectTable[];         // 0x8047C7AC
 extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
@@ -89,8 +89,8 @@ extern s32  lbl_805FB034;           // 0x805FB034
 extern "C++" s32  lbl_805FB090;           // 0x805FB090 (call counter, small_8004b.cpp)
 extern "C++" void* lbl_805FB094;          // 0x805FB094 (cached pointer, small_8004b.cpp)
 extern "C++" u8   lbl_805FB098;           // 0x805FB098
-extern u8   lbl_805FB099[];         // 0x805FB099
-extern u8   lbl_805FB09C[];         // 0x805FB09C (per action ready flags)
+extern "C" u8   sCombatHudLocked[];         // 0x805FB099
+extern "C" u8   sCombatHudActionReady[];         // 0x805FB09C (per action ready flags)
 extern u32  gLastDisabledHudInput;           // 0x805FB0A0
 extern s32  lbl_805FB0A4;           // 0x805FB0A4
 extern u8   lbl_805FB0A8[];         // 0x805FB0A8
@@ -98,13 +98,13 @@ extern u8   lbl_805FB0A9[];         // 0x805FB0A9
 extern u8   lbl_805FB0AA[];         // 0x805FB0AA
 extern s32  lbl_805FB0B0[];         // 0x805FB0B0
 extern s32  lbl_805FB0B8;           // 0x805FB0B8
-extern u8   lbl_805FB0BC;           // 0x805FB0BC
-extern u8   lbl_805FB0BD;           // 0x805FB0BD
+extern u8   sCombatHudDefectShown;           // 0x805FB0BC
+extern u8   sCombatHudEnhancementShown;           // 0x805FB0BD
 extern u8   gSelectionHudVisible[];         // 0x805FB0BE
 extern u8   lbl_805FB0BF;           // 0x805FB0BF
 extern u8   lbl_805FB0C0;           // 0x805FB0C0
 extern s32  lbl_805F8658;           // 0x805F8658
-extern u8   lbl_805F865C;           // 0x805F865C
+extern u8   sCombatHudEnabled;           // 0x805F865C
 extern u8   lbl_805F865D[];         // 0x805F865D
 
 extern s32  lbl_805F84E0;           // 0x805F84E0
@@ -180,7 +180,7 @@ void GameUpdateCountdownTimer(u8* p, f32 dt) {
         UIElement_SetVisibleFlag(kHashTimerGroup, 1);
         el = (u8*)ScreenSetFindElement(set, 0x52B01273u);
     }
-    if (fn_800E6BD4() == 0 && *(s32*)(lbl_803C4298 + 0x18) == 5 && phase == 2) {
+    if (fn_800E6BD4() == 0 && *(s32*)(gScriptCtx + 0x18) == 5 && phase == 2) {
         f32 t = *(f32*)(p + 0x200) - dt;
         *(f32*)(p + 0x200) = t;
         if (t < 0.0f) *(f32*)(p + 0x200) = 0.0f;
@@ -349,7 +349,7 @@ void* CombatHudState_Init(void* arg) {
     *(u8*)(b + 0x60) = 0;
     *(s32*)(b + 0x64) = 4;
     *(s32*)(b + 0x5c) = 0x4e;
-    lbl_805FB099[0] = 0;
+    sCombatHudLocked[0] = 0;
     *(f32*)(b + 0x68) = 0.0f;
     *(f32*)(b + 0x6c) = 0.0f;
     *(f32*)(b + 0x70) = 0.0f;
@@ -372,15 +372,15 @@ void* CombatHudState_Init(void* arg) {
     lbl_805FB0AA[0] = 0;
     lbl_805F8658 = -1;
     lbl_805FB0B8 = 0;
-    lbl_805FB0BC = 0;
-    lbl_805FB0BD = 0;
-    lbl_805F865C = 1;
+    sCombatHudDefectShown = 0;
+    sCombatHudEnhancementShown = 0;
+    sCombatHudEnabled = 1;
     gSelectionHudVisible[0] = 0;
     lbl_805F865D[0] = 1;
     lbl_805FB0BF = 0;
     lbl_805FB0C0 = 0;
-    lbl_805FB09C[0] = 1;
-    lbl_805FB09C[1] = 1;
+    sCombatHudActionReady[0] = 1;
+    sCombatHudActionReady[1] = 1;
     lbl_805FB0B0[0] = 1;
     for (s32 i = 0; i < 10; i++) *(s32*)(b + 0xa0 + i * 4) = -1;
     lbl_805FB0B0[1] = 1;
@@ -749,7 +749,7 @@ void SetTimeoutFromPropertyImpl(u8* p, s32 hash) {
 // 0x8012649C
 // Camera/pose helper: takes the two vectors of the current slot (gEventTargetList +0x118/+0x11C entries,
 // +8..+0x10), lets the entity from World_FindEntityType16 offset the second by its virtual +0xC vector, then
-// hands the pair to the lbl_803C4298 object (virtual +0x2C, +0xC(6), +0x30(1.5)) and sets flag +0x10C.
+// hands the pair to the gScriptCtx object (virtual +0x2C, +0xC(6), +0x30(1.5)) and sets flag +0x10C.
 void fn_8012649C(void) {
     u8* g = gEventTargetList;
     f32 a[3], b[3];
@@ -772,11 +772,11 @@ void fn_8012649C(void) {
         b[2] = a[2] + off[2];
         *(u8*)(o + 0x54) = saved;
     }
-    u8* q = *(u8**)(lbl_803C4298 + 4);
+    u8* q = *(u8**)(gScriptCtx + 4);
     (*(void (**)(u8*, f32*, f32*))(*(u8**)q + 0x2c))(q, a, b);
-    q = *(u8**)(lbl_803C4298 + 4);
+    q = *(u8**)(gScriptCtx + 4);
     (*(void (**)(u8*, s32))(*(u8**)q + 0xc))(q, 6);
-    q = *(u8**)(lbl_803C4298 + 4);
+    q = *(u8**)(gScriptCtx + 4);
     (*(void (**)(u8*, f32))(*(u8**)q + 0x30))(q, 1.5f);
     *(u8*)(gEventTargetList + 0x10c) = 1;
 }

@@ -76,7 +76,7 @@ extern "C" void UIText_SetStringCommon(u32, char*, s32);
 extern u8* lbl_805FAF78;
 extern u8* gTroublescopeState;
 extern u8* lbl_805FB158;
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 extern u8* gDanceObject;
 extern u8 gWorldState[];
 extern u8 gGame[];
@@ -89,7 +89,7 @@ extern f32 lbl_805FC8B0;
 extern f32 lbl_805FEB04;
 extern f32 lbl_805FEB4C;
 extern u8 gDefaultFsmTable[];
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 extern u8 gNetPlayerData[];
 extern u8* lbl_805FB964;
 extern f32 lbl_805FB428;
@@ -284,7 +284,7 @@ void StopSoundEffect(u32 a3) {
 
 // 0x800F0044
 u32 GetCurrentLevelId(void) {
-    return fn_8010720C(*(u8*)(lbl_803C4298 + 0x1C));
+    return fn_8010720C(*(u8*)(gScriptCtx + 0x1C));
 }
 
 // 0x800F02FC
@@ -339,47 +339,47 @@ void SetSpecialGameEvent(u32 a3) {
 // Save and journal wrappers.
 // 0x800F49AC
 void ShowQuestCompleteEvent(u32 a3) {  // lint:ok the callee is fn_8022DE8C in the asm
-    SaveQueueNotice(lbl_805FBBE0, 3, (s32)a3);
+    SaveQueueNotice(gSaveSystem, 3, (s32)a3);
 }
 
 // 0x800F969C
 void AddJournalEntry(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is fn_8022E178 in the asm
-    SaveAddJournalEntry(lbl_805FBBE0, (s32)a3, (s32)a4, (s32)a5, a6, 1);
+    SaveAddJournalEntry(gSaveSystem, (s32)a3, (s32)a4, (s32)a5, a6, 1);
 }
 
 // 0x800F96C4
 void AddJournalEntryNoPopup(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is fn_8022E178 in the asm
-    SaveAddJournalEntry(lbl_805FBBE0, (s32)a3, (s32)a4, (s32)a5, a6, 0);
+    SaveAddJournalEntry(gSaveSystem, (s32)a3, (s32)a4, (s32)a5, a6, 0);
 }
 
 // 0x800F96EC
 void UpdateJournalEntryCount(u32 a3, s32 a4, u32 a5) {  // lint:ok the callee is fn_8022E2A4 in the asm
-    SaveUpdateJournalEntryCount(lbl_805FBBE0, (s32)a3, a4, a5 != 0);
+    SaveUpdateJournalEntryCount(gSaveSystem, (s32)a3, a4, a5 != 0);
 }
 
 // 0x800F971C
 void UpdateJournalEntryIcon(u32 a3, u32 a4) {  // lint:ok the callee is fn_8022E330 in the asm
-    SaveSetJournalEntryIcon(lbl_805FBBE0, (s32)a3, (s32)a4);
+    SaveSetJournalEntryIcon(gSaveSystem, (s32)a3, (s32)a4);
 }
 
 // 0x800F9730
 void CompleteJournalEntryStep(u32 a3) {  // lint:ok the callee is fn_8022E354 in the asm
-    SaveCompleteJournalEntryStep(lbl_805FBBE0, (s32)a3);
+    SaveCompleteJournalEntryStep(gSaveSystem, (s32)a3);
 }
 
 // 0x800FA5E8
 u32 InitializeMerchantIngredients(s32 a3) {  // lint:ok the callee is fn_8022E440 in the asm
-    return SaveInitMerchantIngredients(lbl_805FBBE0, a3);
+    return SaveInitMerchantIngredients(gSaveSystem, a3);
 }
 
 // 0x800FA5F4
 void DoTradeWithMerchant(void) {  // lint:ok the callee is fn_8022E658 in the asm
-    SaveDoMerchantTrade(lbl_805FBBE0);
+    SaveDoMerchantTrade(gSaveSystem);
 }
 
 // 0x800FA5FC
 void DebugSetPlayerRank(u32 a3) {  // lint:ok the callee is fn_8022E3E0 in the asm
-    SaveDebugSetRank(lbl_805FBBE0, (s32)a3);
+    SaveDebugSetRank(gSaveSystem, (s32)a3);
 }
 
 // Script properties.

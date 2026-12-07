@@ -1,7 +1,7 @@
 #include "types.h"
 
 // Globals defined elsewhere (or only referenced here), typed as their defining file uses them.
-extern "C++" u8* lbl_805FB608;      // 0x805FB608: object; slot +4 is a function pointer called as (p, obj)
+extern "C++" u8* gSgMem;      // 0x805FB608: object; slot +4 is a function pointer called as (p, obj)
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" void* lbl_805FAFB8;    // 0x805FAFB8: global object (+0x6C / +0x78 floats, +0xB4 cursor element)
 extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC: voice SFX handle
@@ -69,14 +69,14 @@ void fn_8016A2B8(u8* p) {
         fn_80169854(t, p);
     }
     *(void**)p = NULL;
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(p, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x8017493C
 void fn_8017493C(u8* p) {
     u8* a = *(u8**)(p + 0x18);
     if (a != NULL) {
-        (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(a, lbl_805FB608);
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(a, gSgMem);
         *(void**)(p + 0x18) = NULL;
     }
     u8* r30 = *(u8**)(p + 0x14);
@@ -94,11 +94,11 @@ void fn_8017493C(u8* p) {
         *(void**)(r30 + 0x14) = NULL;
     }
     *(s32*)(r30 + 0x0) = 0;
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(r30, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(r30, gSgMem);
     *(void**)(p + 0x14) = NULL;
     *(s32*)(p + 0x1C) = 0;
     *(s32*)(p + 0x20) = 0;
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(p, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x801F61AC

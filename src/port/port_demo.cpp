@@ -22,7 +22,7 @@ void fn_80151014(void);                 // 0x80151014
 void fn_800446BC(u8* arg0, u8* arg1);   // 0x800446BC: binds a texture (texture map 0) and its GX state
 void fn_80151644(s32 prim, s32 count, u8* verts);   // 0x80151644: draws from an array of {u, v, colour, x, y, z}
 void* MemAllocDefault(u32 size);        // 0x801D4650
-extern s32 lbl_805FB51C;                // 0x805FB51C: a frame is open
+extern "C" s32 lbl_805FB51C;                // 0x805FB51C: a frame is open
 }
 
 void PortDemoMain(void) {

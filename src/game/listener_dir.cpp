@@ -5,13 +5,13 @@
 
 struct Quat;
 extern "C" void QuatGetAxisXY(Quat* q, Vec3* out);   // 0x801453BC
-extern u8 lbl_803C4298[];               // 0x803C4298 (+4: the object whose +4 points at the transform)
+extern u8 gScriptCtx[];               // 0x803C4298 (+4: the object whose +4 points at the transform)
 
 // 0x800DB888
 // Writes the axis from the orientation at +0xC of the object's transform; returns 0 (and writes
 // nothing) while there is no object.
 extern "C" s32 fn_800DB888(Vec3* out) {
-    u8* obj = *(u8**)(lbl_803C4298 + 4);
+    u8* obj = *(u8**)(gScriptCtx + 4);
     if (obj == NULL) {
         return 0;
     }
@@ -24,7 +24,7 @@ extern "C" void Quat_GetMatrixAxis(f32* out, u8* quat);     // 0x801455E0: an ax
 // 0x800DB8D4
 // The second axis of the same orientation (the listener's "up"); returns 0 while there is no object.
 extern "C" s32 fn_800DB8D4(Vec3* out) {
-    u8* obj = *(u8**)(lbl_803C4298 + 4);
+    u8* obj = *(u8**)(gScriptCtx + 4);
     if (obj == NULL) {
         return 0;
     }

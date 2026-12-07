@@ -18,9 +18,9 @@ void EngineShutdown(void);        // 0x801D17FC
 void EngineCleanup(void* ctx);    // 0x801D1538
 }
 
-int    sArgc;              ORIG(0x805FB77C)
-char** sArgv;              ORIG(0x805FB780)
-static u8 sEngineCtx[8];   ORIG(0x805FB770)
+int    gArgc;              ORIG(0x805FB77C)
+char** gArgv;              ORIG(0x805FB780)
+static u8 sEngineCtx2[8];   ORIG(0x805FB770)
 u8            gFrameLimitEnabled; ORIG(0x805FBA08)
 s32           gTargetFps;         ORIG(0x805FBA0C)
 u8            gQuitRequested;     ORIG(0x805FB758)
@@ -44,11 +44,11 @@ extern "C" void SysFreeMEM2Block(void* ptr) {
 
 // 0x801FAED0
 int GameMain(int argc, char** argv) {
-    sArgc = argc;
-    sArgv = argv;
+    gArgc = argc;
+    gArgv = argv;
 
     fn_801467F8(1);
-    EngineStartup(sEngineCtx);
+    EngineStartup(sEngineCtx2);
     GameInit();
     EngineInit();
     HomeButtonInit();
@@ -84,6 +84,6 @@ int GameMain(int argc, char** argv) {
     }
     GameShutdown();
     EngineShutdown();
-    EngineCleanup(sEngineCtx);
+    EngineCleanup(sEngineCtx2);
     return 0;
 }

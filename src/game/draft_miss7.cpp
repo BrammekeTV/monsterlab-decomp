@@ -57,9 +57,9 @@ extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the 
 
 extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
 
-extern u8   lbl_803C4298[];           // 0x803C4298 (+4: camera object with vtable)
+extern u8   gScriptCtx[];           // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_8040D500[];           // 0x8040D500 (shadow tuning curve)
-extern u8   lbl_8047C640[];           // 0x8047C640 (camera)
+extern u8   gCamera[];           // 0x8047C640 (camera)
 extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
 extern u8   gGXCopyFilter;             // 0x805F9212 (copy filter value)
 extern u32  gViewMatrixMode;             // 0x805F9614
@@ -71,7 +71,7 @@ extern u8*  lbl_805FB8D8;             // 0x805FB8D8 (animation slot table, 0x80 
 extern void* lbl_805FB964;            // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;             // 0x805FB970
 extern s32  lbl_805FB974;             // 0x805FB974
-extern "C++" View* gMainView;         // 0x805FB75C
+extern "C" View* gMainView;         // 0x805FB75C
 }
 
 // Animation slots are addressed by a 16-bit handle: low byte = table index (0xFF = invalid),
@@ -160,7 +160,7 @@ void* VideoGetFrameBuffer(RendVideo* video, int index) {
 u32 /*0x06*/ WasButtonPressed(u32 /*0x36*/ a0) {
     u32 mask;
     if (*gInputLock != 0) return 0;
-    if (fn_8000C30C(lbl_803C4298) != 0) return 0;
+    if (fn_8000C30C(gScriptCtx) != 0) return 0;
     void* prof = fn_800E6228();
     if (prof != NULL) {
         mask = fn_80122E88(a0);
@@ -188,9 +188,9 @@ void UIView_BeginFrame(u8* arg0) {
         *(s32*)((u8*)gMainView + 0x188) = 1;
         fn_801514D4();
         f32 m[3][4];
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
+        u8* cam = *(u8**)(gScriptCtx + 4);
         (*(VFnP*)(*(u8**)cam + 0x38))(cam, m);
-        CameraSetMatrix(lbl_8047C640, m);
+        CameraSetMatrix(gCamera, m);
         fn_80154294();
         fn_80154318();
         gGXShadowFlags |= 8;

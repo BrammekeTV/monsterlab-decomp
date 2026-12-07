@@ -70,7 +70,7 @@ extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
 extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
 extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
 extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
-extern u8 lbl_803C4298[];                    // 0x803C4298
+extern u8 gScriptCtx[];                    // 0x803C4298
 extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
 extern u8 gParticleEffectMgr[];                    // 0x8047C760 (effect manager)
 extern void* gQuestCounterState;                   // 0x805FB1C8 (state record pointer)

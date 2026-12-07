@@ -216,7 +216,7 @@ extern s32 gScreenWidth;            // 0x805F9388
 
 extern s32 gScreenHeight;           // 0x805F938C
 
-extern u8  lbl_803C4298[];          // 0x803C4298
+extern u8  gScriptCtx[];          // 0x803C4298
 
 void  fn_800BD440(u8* p);                                    // 0x800BD440
 
@@ -774,7 +774,7 @@ void MysticBrew_Reset(u8* arg0) {
     ExperimentBase_Reset(arg0);
     EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0xCA90298EU, 0, 0);
     if (gTrackedActor != NULL) {
-        u8* q = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
+        u8* q = *(u8**)(*(u8**)(gScriptCtx + 0x4) + 0x4);
         Quat in = { *(f32*)(q + 0xC), *(f32*)(q + 0x10), *(f32*)(q + 0x14), *(f32*)(q + 0x18) };
         Vec3 axis = QuatGetAxisY(&in);
         f32 s = lbl_805FE23C;
@@ -874,7 +874,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
 
     f32 stickX = 0.0f;               // 0x10
     f32 stickY = 0.0f;               // 0xc
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0xe, &stickX, &stickY);
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 16 + 0xe, &stickX, &stickY);
     if (fabsf(stickY) >= 0.2f || fabsf(stickX) >= 0.2f) {
         u8* tp = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
         f32 np[3];                   // 0x178..0x180
@@ -884,7 +884,7 @@ void MysticBrew_UpdateGame(u8* arg0, f32 dt) {
         MysticBrewZones_AimAt(arg0 + 0x240, np);
     }
 
-    s32 pad = *(s32*)(lbl_803C4298 + 0x38);
+    s32 pad = *(s32*)(gScriptCtx + 0x38);
     if (PadButtonPressedEdge(pad * 16 + 0x1039) != 0 || PadButtonPressedEdge(pad * 16 + 0x108a) != 0) {
         if (*(s32*)(arg0 + 0x488) > 0) {
             u8* idle = FindIdleSlot(arg0);

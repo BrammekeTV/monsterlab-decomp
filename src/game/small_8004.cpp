@@ -31,9 +31,9 @@ extern u8* lbl_805FB080[];   // 0x805FB080 (pointer table)
 extern u8* lbl_805FB088;     // 0x805FB088
 extern const char lbl_805F85B4[];  // 0x805F85B4 (format string)
 extern f32 lbl_805FD0F8;     // 0x805FD0F8
-extern s32 lbl_805FB4C4;     // 0x805FB4C4
-extern s32 lbl_805FB4CC;     // 0x805FB4CC
-extern u8* lbl_805FB4D0;     // 0x805FB4D0
+extern s32 sRendDLCapacity;     // 0x805FB4C4
+extern s32 sRendDLBytesLeft;     // 0x805FB4CC
+extern u8* sRendDLCursor;     // 0x805FB4D0
 
 // 0x80040028
 // Clears the flag byte at +0x88, calls a helper on a global, then clears the byte at +0x98.
@@ -215,14 +215,14 @@ u8* HudPowerMeter_Delete(u8* p, s32 del) {
 }
 
 // 0x80044634
-// Carves a 32-byte aligned block from the pool (lbl_805FB4C4 offset, lbl_805FB4CC remaining, base lbl_805FB4D0).
+// Carves a 32-byte aligned block from the pool (sRendDLCapacity offset, sRendDLBytesLeft remaining, base sRendDLCursor).
 u8* fn_80044634(s32 n) {
     s32 sz = (n + 31) & ~31;
-    if (lbl_805FB4CC < sz) fn_8014E3EC(sz);
-    s32 old = lbl_805FB4C4;
-    lbl_805FB4C4 = old + sz;
-    lbl_805FB4CC = lbl_805FB4CC - sz;
-    return lbl_805FB4D0 + old;
+    if (sRendDLBytesLeft < sz) fn_8014E3EC(sz);
+    s32 old = sRendDLCapacity;
+    sRendDLCapacity = old + sz;
+    sRendDLBytesLeft = sRendDLBytesLeft - sz;
+    return sRendDLCursor + old;
 }
 
 // 0x80044C7C

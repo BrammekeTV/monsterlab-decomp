@@ -53,7 +53,7 @@ extern u8* gRobotTable[3];
 extern u8* gLabBooksSections;
 extern u8* lbl_805FB2D0;
 extern u8* lbl_805FB8D8;
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 extern u8 gSaveErrorFlag;
 extern s32 gSaveCurrentSlot;
 extern s32 gRobotEvolutionLastRandom;

@@ -26,7 +26,7 @@ void  WPADDisconnect(s32 a, s32 b);                                 // 0x802727E
 s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 }
 
-extern u8    lbl_803F22D8[];     // 0x803F22D8 (global object; flags word at +0x308)
+extern u8    gInput[];     // 0x803F22D8 (global object; flags word at +0x308)
 extern void* lbl_805FB478;       // 0x805FB478 (pointer; cleared when freed)
 extern void* lbl_805FB488;       // 0x805FB488 (pointer; set by fn_80146EEC)
 extern u8*   gPadRegTable;       // 0x805FB490 (current register table)
@@ -43,9 +43,9 @@ extern "C" {
 // Script callback: a0 == 1 sets bit 0x2 of the log flags, a0 == 0 clears it; other values do nothing.
 void FilenameTimestamp(BOOL a0) {
     if (a0 == 1) {
-        *(u32*)(lbl_803F22D8 + 0x308) |= 0x2;
+        *(u32*)(gInput + 0x308) |= 0x2;
     } else if (a0 == 0) {
-        *(u32*)(lbl_803F22D8 + 0x308) &= ~0x2u;
+        *(u32*)(gInput + 0x308) &= ~0x2u;
     }
 }
 
@@ -53,9 +53,9 @@ void FilenameTimestamp(BOOL a0) {
 // Script callback: a0 == 1 sets bit 0x4 of the log flags, a0 == 0 clears it; other values do nothing.
 void LineTimestamp(BOOL a0) {
     if (a0 == 1) {
-        *(u32*)(lbl_803F22D8 + 0x308) |= 0x4;
+        *(u32*)(gInput + 0x308) |= 0x4;
     } else if (a0 == 0) {
-        *(u32*)(lbl_803F22D8 + 0x308) &= ~0x4u;
+        *(u32*)(gInput + 0x308) &= ~0x4u;
     }
 }
 
@@ -63,9 +63,9 @@ void LineTimestamp(BOOL a0) {
 // Script callback: a0 == 1 sets bit 0x1 of the log flags, a0 == 0 clears it; other values do nothing.
 void LogAutoDelete(BOOL a0) {
     if (a0 == 1) {
-        *(u32*)(lbl_803F22D8 + 0x308) |= 0x1;
+        *(u32*)(gInput + 0x308) |= 0x1;
     } else if (a0 == 0) {
-        *(u32*)(lbl_803F22D8 + 0x308) &= ~0x1u;
+        *(u32*)(gInput + 0x308) &= ~0x1u;
     }
 }
 

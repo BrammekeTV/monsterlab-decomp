@@ -47,12 +47,13 @@ extern s32  lbl_805FB970, lbl_805FBB64;
 struct StringTable;
 extern StringTable* gStringTable;           // 0x805FB910
 extern const char gEmptyString[];
-volatile s32 sRetraceFlag;    ORIG(0x805FBA88)   // set by the retrace interrupt
+extern "C" { extern volatile s32 sDiscRetraceFlag; }
+volatile s32 sDiscRetraceFlag;    ORIG(0x805FBA88)   // set by the retrace interrupt
 
 static s32  sLastDriveStatus;        ORIG(0x805FAEE0)
-static f32  sStatusChangeTime;       ORIG(0x805FAEE4)
-static u8   sStatusChanged;          ORIG(0x805FAEE8)
-static u8   sErrorTimer[8];          ORIG(0x805FAEF0)
+static f32  sDiscStatusChangeTime;       ORIG(0x805FAEE4)
+static u8   sDiscStatusChanged;          ORIG(0x805FAEE8)
+static u8   sDiscErrorTimer[8];          ORIG(0x805FAEF0)
 
 static inline BOOL IsDriveError(s32 status) {
     return status == DVD_STATE_FATAL_ERROR || status == DVD_STATE_NO_DISK ||
@@ -81,14 +82,14 @@ void* fn_80010B1C(void* self, s32 flags) {
 static BOOL DiscErrorPoll(void) {
     BOOL close = FALSE;
     s32 status = DVDGetDriveStatus();
-    if (status != sLastDriveStatus && !sStatusChanged) {
-        sStatusChanged = TRUE;
-        sStatusChangeTime = TimerGetSeconds(sErrorTimer);
+    if (status != sLastDriveStatus && !sDiscStatusChanged) {
+        sDiscStatusChanged = TRUE;
+        sDiscStatusChangeTime = TimerGetSeconds(sDiscErrorTimer);
     }
 
-    if (sStatusChanged) {
+    if (sDiscStatusChanged) {
         if (IsDriveError(status) || status == DVD_STATE_END) close = TRUE;
-        else if (TimerGetSeconds(sErrorTimer) > 10.0f + sStatusChangeTime) close = TRUE;
+        else if (TimerGetSeconds(sDiscErrorTimer) > 10.0f + sDiscStatusChangeTime) close = TRUE;
     }
 
     if (GameHasSysEvent()) {
@@ -127,9 +128,9 @@ static void DiscErrorHandler(void) {
         for (s32 i = 0; i < 4; i++) PadSuspend(i);
         // Let four retraces pass so the audio DMA drains.
         for (int n = 4; n != 0; n--) {
-            sRetraceFlag = 0;
-            DCFlushRange((void*)&sRetraceFlag, sizeof(sRetraceFlag));
-            while (sRetraceFlag == 0) SleepMicroseconds(0, 1000);
+            sDiscRetraceFlag = 0;
+            DCFlushRange((void*)&sDiscRetraceFlag, sizeof(sDiscRetraceFlag));
+            while (sDiscRetraceFlag == 0) SleepMicroseconds(0, 1000);
         }
     }
 
@@ -144,9 +145,9 @@ static void DiscErrorHandler(void) {
     s32 status = DVDGetDriveStatus();
     while (IsDriveError(status)) {
         sLastDriveStatus = status;
-        TimerReset(sErrorTimer);
-        sStatusChangeTime = 0.0f;
-        sStatusChanged = FALSE;
+        TimerReset(sDiscErrorTimer);
+        sDiscStatusChangeTime = 0.0f;
+        sDiscStatusChanged = FALSE;
 
         switch (status) {
         case DVD_STATE_NO_DISK:

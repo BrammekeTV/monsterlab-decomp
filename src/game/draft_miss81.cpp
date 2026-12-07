@@ -26,16 +26,16 @@ extern void* gParticlePoolBlock;         // particle pool block pointer
 extern s32  gDrawSyncCount;          // dispatch table count
 extern u8   gDrawSyncKeys[];        // dispatch table keys
 extern u8   gDrawSyncHandlers[];        // dispatch table handlers
-extern s32  lbl_805FB560;          // render request index
-extern u32  lbl_805FB570;
-extern u32  lbl_805FB574;
+extern s32  sRendQueueWrite;          // render request index
+extern u32  sRendFrameTag;
+extern u32  sRendShownFrameTag;
 extern u8   sRendThread[];         // render-thread request queue
 extern u8   lbl_8040D500[];
 extern u8   gEffectHandlePool[];
 extern u8   gFrameFx[];        // frame effects object
-extern u8*  lbl_805FB5A8;
-extern void* gPendingParticleList;         // particle list pending an update outside zones
-extern u8*  lbl_805FB608;          // global object pointer
+extern u8*  gTextureCache;
+extern void* gTextureCacheSecond;         // particle list pending an update outside zones
+extern u8*  gSgMem;          // global object pointer
 extern void* gDefaultLight;
 extern s32  lbl_805FB5B8;
 extern u8   lbl_804126D8[];
@@ -103,7 +103,7 @@ void RendQueue_WaitIdle(void) {
     while (OSGetSemaphoreCount((OSSemaphore*)(rt + 0x2618)) < 0x40) {
         OSWaitSemaphore((OSSemaphore*)(rt + 0x2630));
     }
-    while (lbl_805FB574 != lbl_805FB570) {
+    while (sRendShownFrameTag != sRendFrameTag) {
         OSWaitSemaphore((OSSemaphore*)(rt + 0x263C));
     }
 }
@@ -217,15 +217,15 @@ void fn_80169854(void* arg0, void* arg1) {
 }
 
 // 0x8016A254
-// Detaches the global object at gPendingParticleList, releases it, clears its first word and calls the
-// destructor slot (+4) of lbl_805FB608.
-void fn_8016A254(void) {
-    void* obj = gPendingParticleList;
-    lbl_805FB5A8 = NULL;
-    gPendingParticleList = NULL;
+// Detaches the global object at gTextureCacheSecond, releases it, clears its first word and calls the
+// destructor slot (+4) of gSgMem.
+void TextureCache_Release(void) {
+    void* obj = gTextureCacheSecond;
+    gTextureCache = NULL;
+    gTextureCacheSecond = NULL;
     SgOwner_ReleaseAll(obj);
     *(s32*)obj = 0;
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(obj, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(obj, gSgMem);
 }
 
 // 0x8016B7AC

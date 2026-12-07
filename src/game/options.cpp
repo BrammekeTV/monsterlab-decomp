@@ -17,7 +17,7 @@ extern u8  lbl_8040D500[];             // 0x8040D500
 
 extern u8  gWorldState[];              // 0x803E6D00
 
-extern u8* lbl_805FBBE0;               // 0x805FBBE0 (options record)
+extern u8* gSaveSystem;               // 0x805FBBE0 (options record)
 
 void*   MemAllocCounted(s32 n);
 
@@ -102,13 +102,13 @@ void SetOptionsMusicVolumeTmp(BOOL a0) {
 void SetOptionsMusicVolume(BOOL a0) {
     EnsureVolumeHandle();
     SetMusicLevelClamped(VolumeLevelScale(a0));
-    *(s16*)(lbl_805FBBE0 + 0x916) = (s16)a0;
+    *(s16*)(gSaveSystem + 0x916) = (s16)a0;
 }
 }
 
 // 0x800FAB38
 BOOL GetOptionsMusicVolume(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x916);
+    return (BOOL)*(u16*)(gSaveSystem + 0x916);
 }
 
 extern "C" {
@@ -116,7 +116,7 @@ extern "C" {
 // Music volume option: adds a0 to the saved level (clamped 0..10), applies level/10 to the audio
 // bus and stores the new level.
 void IncOptionsMusicVolume(s32 a0) {
-    u8* sb = lbl_805FBBE0;
+    u8* sb = gSaveSystem;
     s32 v = (s32)*(u16*)(sb + 0x916) + a0;
     if (v < 0) {
         v = 0;
@@ -133,7 +133,7 @@ void IncOptionsMusicVolume(s32 a0) {
         gVoiceSfxHandle = h;
     }
     SetMusicLevelClamped(f);
-    *(u16*)(lbl_805FBBE0 + 0x916) = (u16)v;
+    *(u16*)(gSaveSystem + 0x916) = (u16)v;
 }
 
 // 0x800FAC00
@@ -146,20 +146,20 @@ void SetOptionsSfxVolumeTmp(BOOL a0) {
 // Sets the sound effects volume from level a0 (0..10) and stores the level in the save block.
 void SetOptionsSfxVolume(BOOL a0) {
     SetMasterVolumeFractionClamped(VolumeLevelScale(a0));
-    *(s16*)(lbl_805FBBE0 + 0x914) = (s16)a0;
+    *(s16*)(gSaveSystem + 0x914) = (s16)a0;
 }
 }
 
 // 0x800FACB4
 BOOL GetOptionsSfxVolume(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x914);
+    return (BOOL)*(u16*)(gSaveSystem + 0x914);
 }
 
 extern "C" {
 // 0x800FACC0
 // Sfx volume option: adds a0 to the saved level (clamped 0..10), applies level/10, stores the level.
 void IncOptionsSfxVolume(s32 a0) {
-    u8* sb = lbl_805FBBE0;
+    u8* sb = gSaveSystem;
     s32 v = (s32)*(u16*)(sb + 0x914) + a0;
     if (v < 0) {
         v = 0;
@@ -169,7 +169,7 @@ void IncOptionsSfxVolume(s32 a0) {
     s32 q = ((u32)v < 10u) ? v : 10;
     f32 f = (f32)q / 10.0f;
     SetMasterVolumeFractionClamped(f);
-    *(u16*)(lbl_805FBBE0 + 0x914) = (u16)v;
+    *(u16*)(gSaveSystem + 0x914) = (u16)v;
 }
 
 // 0x800FAD44
@@ -184,20 +184,20 @@ void SetOptionsVoiceVolumeTmp(BOOL a0) {
 void SetOptionsVoiceVolume(BOOL a0) {
     EnsureVolumeHandle();
     SetVoiceLevelClamped(VolumeLevelScale(a0));
-    *(s16*)(lbl_805FBBE0 + 0x918) = (s16)a0;
+    *(s16*)(gSaveSystem + 0x918) = (s16)a0;
 }
 }
 
 // 0x800FAE68
 BOOL GetOptionsVoiceVolume(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x918);
+    return (BOOL)*(u16*)(gSaveSystem + 0x918);
 }
 
 extern "C" {
 // 0x800FAE74
 // Voice volume option: adds a0 to the saved level (clamped 0..10), applies level/10, stores the level.
 void IncOptionsVoiceVolume(s32 a0) {
-    u8* sb = lbl_805FBBE0;
+    u8* sb = gSaveSystem;
     s32 v = (s32)*(u16*)(sb + 0x918) + a0;
     if (v < 0) {
         v = 0;
@@ -214,7 +214,7 @@ void IncOptionsVoiceVolume(s32 a0) {
         gVoiceSfxHandle = h;
     }
     SetVoiceLevelClamped(f);
-    *(u16*)(lbl_805FBBE0 + 0x918) = (u16)v;
+    *(u16*)(gSaveSystem + 0x918) = (u16)v;
 }
 
 // 0x800FAF30
@@ -227,13 +227,13 @@ void SetOptionsBrightnessTmp(BOOL a0) {
 // Applies the brightness option level and stores it (u16) in the save block at +0x91A.
 void SetOptionsBrightness(BOOL a0) {
     ApplyBrightness((u32)a0);
-    *(u16*)(lbl_805FBBE0 + 0x91A) = (u16)a0;
+    *(u16*)(gSaveSystem + 0x91A) = (u16)a0;
 }
 }
 
 // 0x800FB24C
 BOOL GetOptionsBrightness(void) {
-    return (BOOL)*(u16*)(lbl_805FBBE0 + 0x91A);
+    return (BOOL)*(u16*)(gSaveSystem + 0x91A);
 }
 
 extern "C" {
@@ -241,7 +241,7 @@ extern "C" {
 // Changes the brightness option by a0 steps (0..10) and rewrites the two brightness curve
 // points (+4, +8) of the table at lbl_8040D500 from the world-state limits.
 void IncOptionsBrightness(s32 a0) {
-    s32 v = (s32)*(u16*)(lbl_805FBBE0 + 0x91A) + a0;
+    s32 v = (s32)*(u16*)(gSaveSystem + 0x91A) + a0;
     if (v < 0) {
         v = 0;
     } else if (v > 10) {
@@ -278,11 +278,11 @@ void IncOptionsBrightness(s32 a0) {
         oHi = oHi + k2 * (0.15f - oHi);
         *(f32*)(fn_8015EC9C(lbl_8040D500, k2, 0.5f) + 0x8) = oHi;
     }
-    *(u16*)(lbl_805FBBE0 + 0x91A) = (u16)v;
+    *(u16*)(gSaveSystem + 0x91A) = (u16)v;
 }
 }
 
 // 0x800FB42C
 u32 GetOptionsRumble(void) {
-    return (u32)*(u8*)(lbl_805FBBE0 + 0x91C);
+    return (u32)*(u8*)(gSaveSystem + 0x91C);
 }

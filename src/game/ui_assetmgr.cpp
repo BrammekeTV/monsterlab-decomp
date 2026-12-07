@@ -24,7 +24,7 @@ extern const char gUIStrBadEntryKind[];   // 0x80382970 (bad entry kind message)
 extern char lbl_805F93F0[];         // 0x805F93F0 (empty string / allocation tag)
 }
 
-extern s32 gCurrentMemPool;            // 0x805F95F8 (current allocation pool index)
+extern "C" s32 gCurrentMemPool;            // 0x805F95F8 (current allocation pool index)
 
 // C++ linkage globals and functions (defined in C++ translation units).
 extern "C++" void* gScreenSets;                  // 0x805FB654

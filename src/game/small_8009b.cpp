@@ -24,7 +24,7 @@ extern u8* gRobotTable[3];                                       // 0x803C6A70 (
 extern u8* gSmasherTable[3];                                       // 0x803C6A88 (smasher table)
 extern u8  lbl_8035C538[];                                        // 0x8035C538 (vtable)
 extern u8  lbl_8035C638[];                                        // 0x8035C638 (vtable)
-extern u8  lbl_803C4298[];                                        // 0x803C4298 (level info block)
+extern u8  gScriptCtx[];                                        // 0x803C4298 (level info block)
 
 // 0x800929D8
 // Releases the texture at +0xC (decrements its refcount at +0x24) and clears +0xC.
@@ -196,7 +196,7 @@ void* fn_80098BD8(void* obj, s32 a, void* params, s32 b) {
     fn_800690D4(p, a, params, b);
     *(u8**)(p + 0x0) = lbl_8035C638;
     *(s32*)(p + 0x264) = 0;
-    DirectionalSpikeRecognizer_Construct(p + 0x268, *(s32*)(lbl_803C4298 + 0x38));
+    DirectionalSpikeRecognizer_Construct(p + 0x268, *(s32*)(gScriptCtx + 0x38));
     return obj;
 }
 }

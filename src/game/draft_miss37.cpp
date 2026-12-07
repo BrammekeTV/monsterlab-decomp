@@ -35,7 +35,7 @@ extern u8 gGame[];
 
 extern u8* lbl_805FB2D0;
 extern u8* lbl_805FB8D8;
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 extern u8 gSaveErrorFlag;
 extern s32 gSaveCurrentSlot;
 
@@ -103,7 +103,7 @@ void SaveManager_LoadData(void) {
     SaveGameRead(lbl_805F8FD8, buf, 0x31C0);
     SaveRestoreFromSnapshot(buf + 0xB98 + gSaveCurrentSlot * 0x988);
     PortModGrantLoaded();   // PC port: parts that mods add
-    t = *(s32*)(lbl_805FBBE0 + 0x6A8);
+    t = *(s32*)(gSaveSystem + 0x6A8);
     if (t != 0) {
         *(s32*)(gGame + 0xD5F0) = t;
         ConversationHud_Tick(gGame + 0xD5F0);

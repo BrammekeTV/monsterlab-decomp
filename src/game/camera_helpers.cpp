@@ -15,7 +15,7 @@ void FollowCamera_SetState(u8* p, s32 mode);                                    
 BOOL ZoneIsLoaded(void* world, s32 zone);                                     // 0x8012F408
 u8*  GetGlobalSettings(void);                                                 // 0x801D2BB8
 extern u8  gWorldState[];          // 0x803E6D00 (first word: world block pointer; +0xB0: zone records)
-extern u8  lbl_803C4298[];         // 0x803C4298 (+0x4: object, +0x38: pad channel)
+extern u8  gScriptCtx[];         // 0x803C4298 (+0x4: object, +0x38: pad channel)
 extern f32 lbl_8035FD08[3];        // 0x8035FD08 (0.1, 0, 0)
 }
 extern "C++" s32 gZoneResourceSize;            // 0x805FB94C
@@ -97,12 +97,12 @@ extern "C" void fn_800DC514(u8* cam, f32 dt) {
 // camera buttons (masks at 0x34 / 0x38): a flag while down (0x20 / 0x21) and the time since the
 // press (0x24 / 0x28). Pressing one while the other was pressed less than the time at 0x3C ago
 // sets the byte at 0x2C and restarts its timer (0x30). Before that, when slot 0x7C of the object
-// at lbl_803C4298+4 says so and the value at 0x13C is not 2, the follow state gets mode 1.
+// at gScriptCtx+4 says so and the value at 0x13C is not 2, the follow state gets mode 1.
 //
 // The original gets the index of the other button through the integer abs at 0x80332ED0 (named
 // __cvt_fp2signed in symbols.txt), also once in the release loop without using the result.
 extern "C" void fn_800DD1EC(u8* cam, f32 dt) {
-    u8* c = lbl_803C4298;
+    u8* c = gScriptCtx;
     u32 pressed = PadGetButtons(*(s32*)(c + 0x38));
     *(u32*)(cam + 0x1C) = PadGetHeld(*(s32*)(c + 0x38));
     u32 released = fn_801B9B6C(*(s32*)(c + 0x38));

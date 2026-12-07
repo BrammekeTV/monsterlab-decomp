@@ -41,7 +41,7 @@ u32    strlen(const char* s);
 
 char*  strncpy(char* dst, const char* src, size_t n);
 
-extern MEMAllocator lbl_803F2870;   // 0x803F2870
+extern "C" MEMAllocator gSysAllocator;   // 0x803F2870
 
 extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
 
@@ -134,7 +134,7 @@ typedef void (*SoundGroupFn4)(void* self, u32 a1, s32 a2, s32 a3);
 
 typedef void (*SoundGroupFn5)(void* self, u32 a1, s32 a2, s32 a3, s32 a4);
 
-extern "C++" u8 gIdPool[];
+extern "C++" u8 gSirLoader[];
 
 extern "C" {
 void*  IdPoolNext(void* pool);                                 // 0x801E6EB0
@@ -305,14 +305,14 @@ void* VoiceLoadShared(u8* name, void* dst, s32 size) {
     u32 hash;
     s32 found;
 
-    IdPoolNext(gIdPool);
+    IdPoolNext(gSirLoader);
     hash = StringHash((const char*)name);
-    found = fn_801E5F48(gIdPool, lbl_8036C8C8, hash);
+    found = fn_801E5F48(gSirLoader, lbl_8036C8C8, hash);
     if (found == 0) {
-        return IdPoolNext(gIdPool);
+        return IdPoolNext(gSirLoader);
     }
     SysSprintf(buf, gSirNameFormat, lbl_8036C8B8);
-    return SirLoad(gIdPool, buf, dst, (u32)size, (s32)hash);
+    return SirLoad(gSirLoader, buf, dst, (u32)size, (s32)hash);
 }
 
 // 0x801DDE3C
@@ -432,7 +432,7 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
         *(u8*)(file + 0x8) = 1;
     }
     lbl_805FBB90 = 0x10020;
-    u8* mem = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x10020);
+    u8* mem = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x10020);
     gDspDataRaw[slot] = mem;
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);
@@ -482,7 +482,7 @@ s32 MusicLoad(u8* arg0, u8* arg1) {
     GameLog(1, 2, (const char*)(lbl_803865F0 + 0x594), buf);
     if (DVDOpen(buf, gMusicStreamBlocks + 0xC0) == 0) return -1;
     lbl_805FBB9C = 0x10020;
-    lbl_805FBB98 = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x10020u);
+    lbl_805FBB98 = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x10020u);
     if (lbl_805FBB98 == NULL) return -1;
     memset(lbl_805FBB98, 0, lbl_805FBB9C);
     s32 size = *(s32*)(gMusicStreamBlocks + 0xF4);

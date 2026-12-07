@@ -95,7 +95,7 @@ typedef void (*VFnVec1)(u8* self, f32* a);            // virtual slot taking one
 extern "C" {
 f64 fn_8033F1F4(f64 x);                                          // 0x8033F1F4
 
-extern u8 lbl_803C4298[];    // 0x803C4298
+extern u8 gScriptCtx[];    // 0x803C4298
 }
 
 typedef void (*VFnF32)(void* self, f32 a);             // virtual slot (self, float)
@@ -411,9 +411,9 @@ u8* CastleSaw_Delete(u8* arg0, s32 arg1) {
 // Places the camera/guide pair: queries the ground vector below the actor, turns the offset
 // pair by the angle between the ground vector and the up axis, then publishes both points.
 void CastleSaw_SetupCamera(u8* arg0) {
-    u8* a = *(u8**)(lbl_803C4298 + 4);
+    u8* a = *(u8**)(gScriptCtx + 4);
     (*(SlotFn_i*)(*(u8**)a + 0x50))(a, 0);
-    a = *(u8**)(lbl_803C4298 + 4);
+    a = *(u8**)(gScriptCtx + 4);
     (*(SlotFn_i*)(*(u8**)a + 0xC))(a, 6);
 
     f32 p44[3];   // sp44
@@ -484,11 +484,11 @@ void CastleSaw_SetupCamera(u8* arg0) {
     *(f32*)(arg0 + 0xCA4) = p38[1];
     *(f32*)(arg0 + 0xCA8) = p38[2];
 
-    a = *(u8**)(lbl_803C4298 + 4);
+    a = *(u8**)(gScriptCtx + 4);
     (*(SlotFn_vv*)(*(u8**)a + 0x2C))(a, p44, p38);
-    a = *(u8**)(lbl_803C4298 + 4);
+    a = *(u8**)(gScriptCtx + 4);
     (*(SlotFn_vp*)(*(u8**)a + 0x1C))(a, p44);
-    a = *(u8**)(lbl_803C4298 + 8);
+    a = *(u8**)(gScriptCtx + 8);
     (*(SlotFn_f*)(*(u8**)a + 0x98))(a, lbl_805FDE40);
 }
 
@@ -546,10 +546,10 @@ void CastleSaw_AimCamera(u8* p) {
     *(f32*)(p + 0xCA0) = b[0];
     *(f32*)(p + 0xCA4) = b[1];
     *(f32*)(p + 0xCA8) = b[2];
-    u8* g1 = *(u8**)(lbl_803C4298 + 4);
+    u8* g1 = *(u8**)(gScriptCtx + 4);
     (*(VFnVec2*)(*(u8**)g1 + 0x2C))(g1, a, b);
     (*(VFnVec1*)(*(u8**)g1 + 0x1C))(g1, a);
-    u8* g2 = *(u8**)(lbl_803C4298 + 8);
+    u8* g2 = *(u8**)(gScriptCtx + 8);
     (*(VFnSelfFloat*)(*(u8**)g2 + 0x98))(g2, 0.0f);
 }
 
@@ -1318,7 +1318,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     if (*(f32*)(arg0 + 0x264) < floorVal) {
         *(f32*)(arg0 + 0x264) = floorVal;
     }
-    BOOL held = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0x108F);
+    BOOL held = PadButtonHeld(*(s32*)(gScriptCtx + 0x38) * 0x10 + 0x108F);
     s32 charge = 0;
     if (held != 0) {
         charge = 1;
@@ -1432,12 +1432,12 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 }
 
 // 0x800A6F00
-// Reads the current history entry (0x84-byte ring at +4) of the controller selected by lbl_803C4298+0x38,
+// Reads the current history entry (0x84-byte ring at +4) of the controller selected by gScriptCtx+0x38,
 // takes -value at +0x14 clamped to [-1, 1], and returns the signed table value of the highest threshold
 // in lbl_80346B68 that its magnitude exceeds (0 if none). Returns 0 with no history.
 f32 SawBlade_ReadTilt(void) {
     f32 sp[6];
-    u8* ctl = fn_801483BC(*(s32*)(lbl_803C4298 + 0x38));
+    u8* ctl = fn_801483BC(*(s32*)(gScriptCtx + 0x38));
     if (*(s32*)(ctl + 0x14) == 0) {
         return 0.0f;
     }

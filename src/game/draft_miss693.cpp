@@ -36,7 +36,7 @@ void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
 
 extern u8  lbl_8047C630[];                  // global object block
 
-extern u8  lbl_805FB7E8[];
+extern u8  gMoviePlayer[];
 extern s32 lbl_805FB6B8;
 
 extern f32 lbl_805FE540;                    // float constant (accumulator seed)
@@ -260,8 +260,8 @@ void fn_801D56A4(void) {
     fn_801B4028(base + 0x1A8);
     fn_801FCDE4(base + 0x1C0);
     __register_global_object(base + 0x1C0, (void (*)(void*))fn_801FCF74, base + 0x1B4);
-    fn_8020441C(lbl_805FB7E8);
-    __register_global_object(lbl_805FB7E8, (void (*)(void*))fn_80204430, base + 0x484);
+    fn_8020441C(gMoviePlayer);
+    __register_global_object(gMoviePlayer, (void (*)(void*))fn_80204430, base + 0x484);
     __construct_array(base + 0x490, (void (*)(void))fn_801EF894, 0, 0x394, 2);
 }
 

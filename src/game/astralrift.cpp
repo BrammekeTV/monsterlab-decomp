@@ -93,7 +93,7 @@ extern f32  lbl_805FDD24;       // 0x805FDD24 (float constant)
 
 extern f32  lbl_803462F8[];     // 0x803462F8 (f32 table)
 
-extern u8   lbl_803C4298[];     // 0x803C4298 (level info block)
+extern u8   gScriptCtx[];     // 0x803C4298 (level info block)
 
 u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x800DEC78
 
@@ -580,7 +580,7 @@ void AstralRift_Clear(u8* arg0) {
         *(void**)(arg0 + 0x19C) = NULL;
         *(s32*)(arg0 + 0x1A0) = 0;
     }
-    *(u8*)(*(u8**)(lbl_803C4298 + 4) + 0xFC) = 0;
+    *(u8*)(*(u8**)(gScriptCtx + 4) + 0xFC) = 0;
     fn_8009EC0C((u8*)AstralRift_FindFollowCamera(arg0));
     for (s32 i = 0; i < 3; i++) {
         *(s32*)(arg0 + 0x1A4 + i * 4) = 0;
@@ -899,7 +899,7 @@ u8* AstralAvatar_Delete(u8* arg0, s32 arg1) {
 // Stores the float parameters for the object at p and points its two sub-objects at the
 // level info block.
 void AstralAvatar_SetParams(u8* p, u8* arg1) {
-    KPADSetPosParam(*(s32*)(lbl_803C4298 + 0x38), lbl_805FDD18, lbl_805FDD1C);
+    KPADSetPosParam(*(s32*)(gScriptCtx + 0x38), lbl_805FDD18, lbl_805FDD1C);
     *(void**)(p + 0x264) = arg1;
     PtrListAddUnique(fn_801B3308(), p + 0x268);
     *(s32*)(p + 0x3BC) = 1;
@@ -1034,7 +1034,7 @@ void AstralAvatar_UpdateEaseLevel(u8* p, f32 dt) {
     }
     stick[1] = lbl_805FDD18;
     stick[0] = lbl_805FDD18;
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xE, &stick[0], &stick[1]);
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 0x10 + 0xE, &stick[0], &stick[1]);
     f32 a = lbl_80346438[Experiment_GetGrade(NULL)];  // r3 leftover from StickRead
     f32 b = lbl_80346438[Experiment_GetGrade(NULL)];  // r3 leftover
     f32 c = lbl_80346448[Experiment_GetGrade(NULL)];  // r3 leftover
@@ -1120,7 +1120,7 @@ void AstralObstacle_ApplyResult(u8* arg0) {
             r = v;
         }
         *(f32*)(p + 0x1C0) = r;
-        TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FDDB8, 4);
+        TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FDDB8, 4);
         EventSend(gEventMgr, o, NULL, 0x603649F2u, 0, 0, 1, 0);
         AstralAvatar_BeginEffectWait(o);
     } else {
@@ -1327,7 +1327,7 @@ u8* AstralFollowCamera_Delete(u8* p, s32 del) {
     if (p != 0) {
         *(void**)(p + 0x0) = (void*)lbl_8035CEF8;
         *(s32*)(p + 0x58) = 0;
-        *(u8*)(*(u8**)(lbl_803C4298 + 0x4) + 0xFC) = 0;
+        *(u8*)(*(u8**)(gScriptCtx + 0x4) + 0xFC) = 0;
         if (p + 0x98 != 0) {
             u8* q = *(u8**)(p + 0x9C);
             *(void**)(p + 0x98) = (void*)lbl_8035CF68;
@@ -1586,9 +1586,9 @@ s32 AstralFollowCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
         arg2[2] = nv[2];
     }
 
-    u8* cam = *(u8**)(lbl_803C4298 + 4);
+    u8* cam = *(u8**)(gScriptCtx + 4);
     *(u8*)(cam + 0xfc) = 1;
-    cam = *(u8**)(lbl_803C4298 + 4);
+    cam = *(u8**)(gScriptCtx + 4);
     *(f32*)(cam + 0xf0) = e[0];
     *(f32*)(cam + 0xf4) = e[1];
     *(f32*)(cam + 0xf8) = e[2];

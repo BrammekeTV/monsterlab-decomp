@@ -57,7 +57,7 @@ s32    fn_802C8DF4(void);                                         // 0x802C8DF4
 s32    fn_802C8E04(void);                                         // 0x802C8E04
 
 extern u8   lbl_80386190[];     // 0x80386190 (vtable)
-extern u8   lbl_8047C640[];     // 0x8047C640 (camera)
+extern u8   gCamera[];     // 0x8047C640 (camera)
 extern u8   lbl_804DD180[];     // 0x804DD180
 extern u8   gMovieLock[];     // 0x804FB5E0
 extern u8   gHomeMenuPadRecords[];     // 0x804FB8A0
@@ -158,7 +158,7 @@ void fn_801C5B0C(u8* node) {
     u8* tex = *(u8**)(def + 0x6c);
     s32 camArg = *(s32*)(def + 0x70);
     if (*(u8*)(tex + 6) != 0) {
-        fn_800446BC(lbl_8047C640, camArg);
+        fn_800446BC(gCamera, camArg);
         u8* quad = fn_80044634(0x60);
         u8* v = quad;
         for (u32 i = 0; i < 4; i++) {
@@ -170,7 +170,7 @@ void fn_801C5B0C(u8* node) {
         }
         fn_80151644(0x98, 4, quad);
     } else {
-        fn_800446BC(lbl_8047C640, 0);
+        fn_800446BC(gCamera, 0);
         u8* quad = fn_80044634(0x40);
         u8* v = quad;
         for (u32 i = 0; i < 4; i++) {

@@ -40,7 +40,7 @@ void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
 u8* ShakeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F9C2C
 
-extern u8 lbl_803C4298[];            // level info block
+extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80357E80[];
 
@@ -176,7 +176,7 @@ extern "C" {
 u8* DropCatch_Init(u8* p) {
     Challenge_Init(p, 7, 0x8FA001CA);
     *(void**)(p + 4) = lbl_80357E80;
-    ShakeRecognizer_Construct(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
+    ShakeRecognizer_Construct(p + 0x90, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x160) = 0;
     *(f32*)(p + 0x164) = 256.0f;
     *(u8*)(p + 0x168) = 0;
@@ -518,14 +518,14 @@ void DropCatch_Update(u8* arg0, f32 farg0) {
     // here, so only "result != 0 -> 2" is reachable.
     if (result != 0) {
         *(s32*)((u8*)gLab + 0x60) = 2;
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
         UIElement_SetVisibleFlag(kHashTimer, 0);
         UIElement_SetVisibleFlag(0x0CAF9C6Fu, 0);
         GameFlowSignal((s32)0xC608C842u, 0, 0);
     }
 
     if (*(f32*)(arg0 + 0x6C) <= lbl_805FCDBC) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
         GameFlowSignal(0x117741C3, 0, 0);
     }
     (*(ObjFn*)(*(u8**)(arg0 + 0x4) + 0x6C))(arg0);
@@ -674,7 +674,7 @@ void DropCatch_UpdateLane(u8* c, s32 team, f32 dt) {
                     landed[i] = 1;
                     EnsureVoiceSfxHandle();
                     PlaySound(0x7170FBC4u, 0, 0, 0, 0, 0);
-                    TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.2f, 4);
+                    TimedRumble(*(s32*)(gScriptCtx + 0x38), 0.2f, 4);
                     u8* cp = *(u8**)(c + 0x59C);
                     u8* fx = *(u8**)(c + 0x604);
                     f32 px = *(f32*)(cp + 0x68);
@@ -695,7 +695,7 @@ void DropCatch_UpdateLane(u8* c, s32 team, f32 dt) {
                     *missed = n + 1;
                     (*(ObjVFn*)(*(u8**)(c + 4) + 0x60))(c, n);
                     pos[1] = 480.0f;
-                    TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.2f, 4);
+                    TimedRumble(*(s32*)(gScriptCtx + 0x38), 0.2f, 4);
                     *(f32*)(*shadowSlot + 0x68) = -200.0f;
                     EnsureVoiceSfxHandle();
                     PlaySound(0x5842E875u, 0, 0, 0, 0, 0);

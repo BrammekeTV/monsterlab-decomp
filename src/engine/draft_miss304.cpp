@@ -28,18 +28,18 @@ void  NodePool_FreeItem(void* list, void* item);                   // 0x801EBA20
 s32   NodeRef_IsValid(u8* ref);                                  // 0x801ED368
 void  fn_801EE078(u8* params, void* a, void* b);             // 0x801EE078
 
-extern u8  lbl_8047C640[];     // 0x8047C640
-extern u8  lbl_8047CAC0[];     // 0x8047CAC0 (main heap; second heap at +0x394)
+extern u8  gCamera[];     // 0x8047C640
+extern u8  gMainHeap[];     // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8  gGXCopyFilter;       // 0x805F9212 (copy filter value)
-extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
-extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
-extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
+extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
+extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
+extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
 extern s32* gPoolAllocBytes;      // 0x805FB798 (per-pool requested byte counters)
 extern s32* lbl_805FB79C;      // 0x805FB79C (per-pool allocation counters)
 extern s32* lbl_805FB7A0;      // 0x805FB7A0
-extern u8  lbl_805FB7A8[];     // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
+extern u8  sMemPoolObj[];     // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
 extern u8* gQueuedLineRecords;       // 0x805FB814 (list of queued line records)
 extern u8* gQueuedQuadRecords;       // 0x805FB818 (list of queued quad records)
 extern u8* gQueuedBeamRecords;       // 0x805FB830 (list of queued beam records)
@@ -116,11 +116,11 @@ static void CopyColorSwapped(u8* dst, const u8* src) {
 
 // Reserves `size` bytes in the vertex buffer (making room first if needed) and returns the slot.
 static u8* ReserveVertexBytes(s32 size) {
-    if (lbl_805FB4CC < size) fn_8014E3EC(size);
-    s32 off = lbl_805FB4C4;
-    u8* base = lbl_805FB4D0;
-    lbl_805FB4C4 = off + size;
-    lbl_805FB4CC -= size;
+    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    s32 off = sRendDLCapacity;
+    u8* base = sRendDLCursor;
+    sRendDLCapacity = off + size;
+    sRendDLBytesLeft -= size;
     return base + off;
 }
 
@@ -201,7 +201,7 @@ void MemPools_Init(u8* arg0) {
     lbl_805FB7A0 = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
 
     s = gGlobalSettings;
-    u8* end = *(u8**)lbl_805FB7A8 + 0x3380000;
+    u8* end = *(u8**)sMemPoolObj + 0x3380000;
     u32 total = (u32)(*(s32*)(s + 0x0) + *(s32*)(s + 0x4) + *(s32*)(s + 0x34) * *(s32*)(s + 0x8) +
                       (*(s32*)(s + 0x38) - 1) * *(s32*)(s + 0xC) +
                       (*(s32*)(s + 0x3C) - 1) * *(s32*)(s + 0x10) +
@@ -213,12 +213,12 @@ void MemPools_Init(u8* arg0) {
     u8* start = (u8*)0x90400000 + total;
     if (end >= start) {
         if (end == start) {
-            *(s32*)(lbl_805FB7A8 + 4) = 0;
+            *(s32*)(sMemPoolObj + 4) = 0;
             return;
         }
         // The original stores the start address; readers only test the slot for non-zero.
-        *(s32*)(lbl_805FB7A8 + 4) = 1;
-        HeapInit(lbl_8047CAC0 + 0x394, start, (u32)(end - start));
+        *(s32*)(sMemPoolObj + 4) = 1;
+        HeapInit(gMainHeap + 0x394, start, (u32)(end - start));
     }
 }
 
@@ -411,7 +411,7 @@ void fn_801E28E0(u8* arg0) {
     if (*(u8**)(arg0 + 0x4) != NULL) {
         fn_8010AB0C(0, 0);
         if (fn_801E29C8(arg0) != 0) {
-            fn_800446BC(lbl_8047C640, 0);
+            fn_800446BC(gCamera, 0);
             u8* e = (u8*)(uintptr_t)fn_801CB96C(*(u8**)(arg0 + 0x4));
             while (e != NULL) {
                 LineStrip_DrawPlain(e);
@@ -423,7 +423,7 @@ void fn_801E28E0(u8* arg0) {
                 LineStrip_DrawTextured(e);
                 e = (u8*)(uintptr_t)fn_801CBCDC(*(u8**)(arg0 + 0x4), e);
             }
-            fn_800446BC(lbl_8047C640, 0);
+            fn_800446BC(gCamera, 0);
         }
         fn_8010AB0C(1, 1);
     }

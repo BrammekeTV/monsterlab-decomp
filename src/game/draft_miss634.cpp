@@ -14,7 +14,7 @@ void* fn_801ACCA0(u8* arg0, s32 arg1);                      // 0x801ACCA0
 u8*   fn_801B0E34(u8* self, u8* src, s32 n);       // 0x801B0E34 (r4/r5 go on to its init call)
 f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);  // 0x801F5E94
 
-extern u8  lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera)
+extern u8  gScriptCtx[];          // 0x803C4298 (+0x4: object, +0x8: camera)
 extern u8* gSpawnTable;            // 0x805FB188 (spawn record table)
 
 extern f32 lbl_805FE644;            // 0x805FE644 (RandomU32 scale)
@@ -141,7 +141,7 @@ f32 fn_800DB490(f32* a, f32* b, u8* arg2) {
 // (+0xCC) by the factor at +0xD0, converts the result to radians (+0x64) and eases the angle at
 // +0x68 towards it.
 void fn_800E0688(u8* arg0, f32 dt) {
-    u8* cam = *(u8**)(lbl_803C4298 + 0x8);
+    u8* cam = *(u8**)(gScriptCtx + 0x8);
     if (*(u8**)(cam + 0x2C0) == NULL) {
         return;
     }
@@ -155,13 +155,13 @@ void fn_800E0688(u8* arg0, f32 dt) {
         lo = lbl_805FE8F8;
         hi = lbl_805FE8FC;
     }
-    u8* obj = *(u8**)(lbl_803C4298 + 0x4);
+    u8* obj = *(u8**)(gScriptCtx + 0x4);
     if ((*(FnI0*)(*(u8**)obj + 0x7C))(obj) & 8) {
         lo = lbl_805FE900;
         hi = lo;
         *(f32*)(arg0 + 0x64) = lo;
     }
-    f32 v = lo + ((Actor_GroundHeightBelow(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0)) / lbl_805FE904) * (hi - lo));
+    f32 v = lo + ((Actor_GroundHeightBelow(*(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0)) / lbl_805FE904) * (hi - lo));
     *(f32*)(arg0 + 0x64) = v;
     if (lo < hi) {
         if (v < lo) {

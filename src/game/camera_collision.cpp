@@ -25,7 +25,7 @@ extern u8  gCollectedTriangles[];         // 0x803EA0D0 (collected triangles, 0x
 extern s32 lbl_805FB330;           // 0x805FB330 (their count)
 extern u8  lbl_805FB198[];         // 0x805FB198 ([0]: draw the triangles when there are more than 0x40)
 extern u8  lbl_805FB1A4[];         // 0x805FB1A4 ([3]: draw the triangles, each in its own colour)
-extern u8  lbl_8047C640[];         // 0x8047C640
+extern u8  gCamera[];         // 0x8047C640
 extern f32 lbl_805FB190;           // 0x805FB190 (radius of the running query)
 extern f32 lbl_805FB194;           // 0x805FB194 (the same: the solver works in units of it)
 extern f32 lbl_8035FCF8[3];        // 0x8035FCF8 (0, 0, 0.1)
@@ -51,7 +51,7 @@ extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
             f32 p0[3] = { tri[0], tri[1], tri[2] };
             f32 p1[3] = { tri[3], tri[4], tri[5] };
             f32 p2[3] = { tri[6], tri[7], tri[8] };
-            DebugQuad_Queue(lbl_8047C640, p0, p1, p2, 0x8000FFFF);
+            DebugQuad_Queue(gCamera, p0, p1, p2, 0x8000FFFF);
         }
     }
     if (lbl_805FB1A4[3] != 0) {
@@ -62,7 +62,7 @@ extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
             f32 p0[3] = { tri[0], tri[1], tri[2] };
             f32 p1[3] = { tri[3], tri[4], tri[5] };
             f32 p2[3] = { tri[6], tri[7], tri[8] };
-            DebugQuad_Queue(lbl_8047C640, p0, p1, p2, colour);
+            DebugQuad_Queue(gCamera, p0, p1, p2, colour);
         }
     }
 }
@@ -219,7 +219,7 @@ extern "C" void fn_800D9C24(u8* query, u8* result) {
             f32 inv = 1.0f / l;
             d[0] *= inv; d[1] *= inv; d[2] *= inv;
         }
-        Beam_Queue(lbl_8047C640, (f32*)query, d, 0x10FF00FF, 1, l, *(f32*)(query + 0x18));
+        Beam_Queue(gCamera, (f32*)query, d, 0x10FF00FF, 1, l, *(f32*)(query + 0x18));
     }
 
     f32 s = 1.0f / lbl_805FB194;

@@ -53,7 +53,8 @@ s32   fn_801CB938(void);    // returns 0x805FB5F8
 // ---- data ----
 u8                  sEngineCtx[8];        ORIG(0x805FB760)
 // 8 bytes in the original: the MEM2 block, then the start of the second heap (0 = none), which
-// MemPools_Init and the allocator read as lbl_805FB7A8 + 4.
+// MemPools_Init and the allocator read as sMemPoolObj + 4.
+extern "C" { extern void*               sMemPoolObj[2]; }
 void*               sMemPoolObj[2];       ORIG(0x805FB7A8)
 #define sMemPool sMemPoolObj[0]
 static EngineMemCallbacks  sSgMemCallbacks;      ORIG(0x8047C600)
@@ -64,20 +65,25 @@ extern u8                  lbl_8040D500[];
 extern u8                  gParticleEffectMgr[], gEffectEntryList[], gEffectTable[];
 extern u8                  lbl_80401108[];
 s32                        gRendInitialized = 1; ORIG(0x805F9610)
-s32                        gRendTexelsInMEM2 = -1;   ORIG(0x805F95F8) // >= 0: texels/CLUTs get flag 0x80
+extern "C" { extern s32                        gCurrentMemPool; }
+s32                        gCurrentMemPool = -1;   ORIG(0x805F95F8) // >= 0: texels/CLUTs get flag 0x80
+extern "C" { extern s32                        gUseAltRenderSetup; }
 s32                        gUseAltRenderSetup = 2; ORIG(0x805F9214)
+extern "C" { extern View*                      gMainView; }
 View*                      gMainView;            ORIG(0x805FB75C)
 static EngineFrameCallback sFrameCallback;       ORIG(0x805FB784)
 static s32                 sEngineSuspended;     ORIG(0x805FB788)
 s32                 sEngineSuspendRequest; ORIG(0x805FB78C)
+extern "C" { extern u8                         gMainHeap[0x728]; }
 u8                         gMainHeap[0x728];     ORIG(0x8047CAC0) // two heap states of 0x394 bytes (see heap_alloc.cpp)
 extern u8                  gInputLock[], lbl_8047C7F0[];
+extern "C" { extern s32                        sPendingWorldReset; }
 s32                        sPendingWorldReset;   ORIG(0x805FB790)
 static GameSettings*       sGameSettings;        ORIG(0x805FB794)
-extern s32                 gHomeMenuOpen;        ORIG(0x805FB51C)
-extern s32                 gViewportCount;       ORIG(0x805FB4C0)
-extern s32                 gViewportIndex;       ORIG(0x805FB4BC)
-extern s32                 gFrameBudget;         ORIG(0x805FB4C8)
+extern "C" s32                 lbl_805FB51C;        ORIG(0x805FB51C)
+extern "C" s32                 sRendRecording;       ORIG(0x805FB4C0)
+extern "C" s32                 sRendCurDL;       ORIG(0x805FB4BC)
+extern "C" s32                 sRendDLFlushedEnd;         ORIG(0x805FB4C8)
 extern s32                 gArgc;                ORIG(0x805FB77C)
 extern char**              gArgv;                ORIG(0x805FB780)
 
@@ -172,7 +178,7 @@ static void* RendMemAlloc(u32 size, u32 align, int type, const char* name, u32 e
     char tag[0x108];
     SysSprintf(tag, "%s: %s", sRendMemoryNames[type], name);
     u32 flags = 0;
-    if (gRendTexelsInMEM2 >= 0 && (u32)(type - REND_MEMORY_TEXELS) <= 1) flags = MEM_FLAG_0x80;
+    if (gCurrentMemPool >= 0 && (u32)(type - REND_MEMORY_TEXELS) <= 1) flags = MEM_FLAG_0x80;
     return MemAlloc(size, align, flags, tag, extra);
 }
 
@@ -256,9 +262,9 @@ static s32 EngineIsSuspended(void) {
 
 // 0x801D1AA8
 static void EngineSuspendedTick(void) {
-    if (gViewportCount) {
-        s32 used = DisplayList_BytesWritten(lbl_80401108 + gViewportIndex * 0x94);
-        if (used + 0x10C0 > gFrameBudget) Rend_NextDisplayList();
+    if (sRendRecording) {
+        s32 used = DisplayList_BytesWritten(lbl_80401108 + sRendCurDL * 0x94);
+        if (used + 0x10C0 > sRendDLFlushedEnd) Rend_NextDisplayList();
     }
 }
 
@@ -274,7 +280,7 @@ static void EngineRunFrameCallback(void) {
 
 // 0x801D1838
 extern "C" void EngineFrame(void) {
-    if (!gHomeMenuOpen) TextureCopyJob_Step();
+    if (!lbl_805FB51C) TextureCopyJob_Step();
     EngineApplySuspend();
 
     if (!EngineIsSuspended()) {

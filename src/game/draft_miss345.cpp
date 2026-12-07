@@ -27,11 +27,11 @@ void  fn_8014E3EC(s32 n);                                                       
 void   fn_80151644(s32 a, s32 b, u8* quad);                                                  // 0x80151644
 u32   Zone_GetMemoryBudget(s32 n);                                                                   // 0x801D3A84
 void  fn_801E7E28(void* p);                                                                 // 0x801E7E28
-extern u8 gIdPool[];                  // 0x8048A8F0
+extern u8 gSirLoader[];                  // 0x8048A8F0
 extern u8 gWorldState[];              // 0x803E6D00 (first word: world block pointer)
-extern s32 lbl_805FB4C4;              // 0x805FB4C4 (temp buffer offset of the free area)
-extern s32 lbl_805FB4CC;              // 0x805FB4CC (temp buffer bytes left)
-extern u8* lbl_805FB4D0;              // 0x805FB4D0 (temp buffer base)
+extern s32 sRendDLCapacity;              // 0x805FB4C4 (temp buffer offset of the free area)
+extern s32 sRendDLBytesLeft;              // 0x805FB4CC (temp buffer bytes left)
+extern u8* sRendDLCursor;              // 0x805FB4D0 (temp buffer base)
 extern f32 lbl_805FB924;              // 0x805FB924
 extern f32 lbl_805F900C;              // 0x805F900C
 }
@@ -239,7 +239,7 @@ void World_StartZoneLoad(u8* world, s32 index) {
                 path = "shared_parts.sir";
             }
         }
-        *(void**)(slot + 0x20) = SirLoad(gIdPool, path, dst, size, zone);
+        *(void**)(slot + 0x20) = SirLoad(gSirLoader, path, dst, size, zone);
     }
 }
 
@@ -352,29 +352,29 @@ void fn_8014DB90(u8* verts, s32 count) {
     if (count < 2) return;
     if (count == 2) {
         pairs = 2;
-        if (lbl_805FB4CC < 0x60) fn_8014E3EC(0x60);
-        s32 off = lbl_805FB4C4;
-        lbl_805FB4C4 = off + 0x60;
-        dst = lbl_805FB4D0 + off;
-        lbl_805FB4CC -= 0x60;
+        if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
+        s32 off = sRendDLCapacity;
+        sRendDLCapacity = off + 0x60;
+        dst = sRendDLCursor + off;
+        sRendDLBytesLeft -= 0x60;
         fn_8014D834(dst, verts);
         fn_8014D834(dst + 0x18, verts + 0x18);
     } else if (count == 3) {
         pairs = 0x11;
-        if (lbl_805FB4CC < 0x340) fn_8014E3EC(0x340);
-        s32 off = lbl_805FB4C4;
-        lbl_805FB4C4 = off + 0x340;
-        dst = lbl_805FB4D0 + off;
-        lbl_805FB4CC -= 0x340;
+        if (sRendDLBytesLeft < 0x340) fn_8014E3EC(0x340);
+        s32 off = sRendDLCapacity;
+        sRendDLCapacity = off + 0x340;
+        dst = sRendDLCursor + off;
+        sRendDLBytesLeft -= 0x340;
         fn_8014D190(dst, verts);
         fn_8014D190(dst + 0x18, verts + 0x18);
     } else if (count == 4) {
         pairs = 0x19;
-        if (lbl_805FB4CC < 0x4C0) fn_8014E3EC(0x4C0);
-        s32 off = lbl_805FB4C4;
-        lbl_805FB4C4 = off + 0x4C0;
-        dst = lbl_805FB4D0 + off;
-        lbl_805FB4CC -= 0x4C0;
+        if (sRendDLBytesLeft < 0x4C0) fn_8014E3EC(0x4C0);
+        s32 off = sRendDLCapacity;
+        sRendDLCapacity = off + 0x4C0;
+        dst = sRendDLCursor + off;
+        sRendDLBytesLeft -= 0x4C0;
         fn_8014C8F0(dst, verts);
         fn_8014C8F0(dst + 0x18, verts + 0x18);
     } else {
@@ -382,11 +382,11 @@ void fn_8014DB90(u8* verts, s32 count) {
         s32 k = count - 5;
         pairs = k * 8 + 0x21;
         s32 size = (pairs * 2 * 0x18 + 0x1F) & ~0x1F;
-        if (lbl_805FB4CC < size) fn_8014E3EC(size);
-        s32 off = lbl_805FB4C4;
-        lbl_805FB4C4 = off + size;
-        dst = lbl_805FB4D0 + off;
-        lbl_805FB4CC -= size;
+        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+        s32 off = sRendDLCapacity;
+        sRendDLCapacity = off + size;
+        dst = sRendDLCursor + off;
+        sRendDLBytesLeft -= size;
         fn_8014B428(dst, verts, k);
         fn_8014B428(dst + 0x18, verts + 0x18, k);
     }

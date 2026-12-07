@@ -29,7 +29,7 @@ void AnimPose_Blend(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 b
 void  fn_8017387C(f32* out, u8* obj);                             // 0x8017387C
 void  Skeleton_BuildBoneMatrices(u8* obj);                                       // 0x80173944
 void  fn_8018C508(u8* p, f32 dt);                                 // 0x8018C508
-extern u8  lbl_8047C640[];          // 0x8047C640 (camera)
+extern u8  gCamera[];          // 0x8047C640 (camera)
 
 void* fn_801DA798(void* p);                                       // 0x801DA798
 u8*   fn_8018C39C(u8* p, s32 idx);                                // 0x8018C39C
@@ -63,29 +63,29 @@ extern s32  lbl_805FB994;           // 0x805FB994
 extern f32  lbl_805FB99C;           // 0x805FB99C
 extern s32  gLockDepth;           // 0x805FB9D8 (lock depth)
 extern s32  lbl_805F97F8;           // 0x805F97F8
-extern u8   sRendDLs[];             // 0x80401108 (display lists, 0x94 bytes each)
+extern "C" u8   sRendDLs[];             // 0x80401108 (display lists, 0x94 bytes each)
 extern u8   sRendDLRecords[];       // 0x80401ADC (records, 0x14 bytes each)
 extern u8   gRendThreadState[];         // 0x805FB594 (render thread state)
 extern u8   gTexParamEntries[];         // 0x803765A0 (7-byte texture/copy config entries)
 extern s32  lbl_805F9218;           // 0x805F9218
 extern u8   gShadowDepthTest;           // 0x805F9231
 extern u8   gShadowDepthWrite;           // 0x805F9232
-extern s32  lbl_805FB4BC;           // 0x805FB4BC (current display list index)
-extern s32  lbl_805FB4C0;           // 0x805FB4C0
-extern s32  lbl_805FB4C4;           // 0x805FB4C4
-extern s32  lbl_805FB4C8;           // 0x805FB4C8
-extern s32  lbl_805FB4CC;           // 0x805FB4CC
-extern u8*  lbl_805FB4D0;           // 0x805FB4D0
-extern s32  lbl_805FB4D4;           // 0x805FB4D4
-extern s32  lbl_805FB4D8;           // 0x805FB4D8
-extern s32  lbl_805FB4DC;           // 0x805FB4DC
-extern s32  lbl_805FB4E0;           // 0x805FB4E0
-extern s32  lbl_805FB4E8;           // 0x805FB4E8
-extern s32  lbl_805FB4EC;           // 0x805FB4EC
+extern s32  sRendCurDL;           // 0x805FB4BC (current display list index)
+extern s32  sRendRecording;           // 0x805FB4C0
+extern s32  sRendDLCapacity;           // 0x805FB4C4
+extern s32  sRendDLFlushedEnd;           // 0x805FB4C8
+extern s32  sRendDLBytesLeft;           // 0x805FB4CC
+extern u8*  sRendDLCursor;           // 0x805FB4D0
+extern s32  sRendDeferSubmit;           // 0x805FB4D4
+extern s32  sRendDeferHead;           // 0x805FB4D8
+extern s32  sRendDeferCount;           // 0x805FB4DC
+extern s32  sRendKeepDLs;           // 0x805FB4E0
+extern s32  sRendKeptDLCount;           // 0x805FB4E8
+extern s32  sRendDLBalance;           // 0x805FB4EC
 extern s32  lbl_805FB500;           // 0x805FB500
 extern s32  lbl_805FB504;           // 0x805FB504
 extern s32  lbl_805FB518;           // 0x805FB518 (frame counter)
-extern s32  lbl_805FB51C;           // 0x805FB51C
+extern "C" s32  lbl_805FB51C;           // 0x805FB51C
 extern f32 lbl_805F9348;            // 0x805F9348
 
 extern u8   gWorldState[];          // 0x803E6D00
@@ -500,7 +500,7 @@ void AnimActor_Update(u8* a, f32 dt) {
             }
         }
     }
-    *(s32*)(lbl_8047C640 + 0x88) = *(s32*)(lbl_8047C640 + 0x88) + n;
+    *(s32*)(gCamera + 0x88) = *(s32*)(gCamera + 0x88) + n;
 }
 
 // 0x801B55F4
@@ -550,25 +550,25 @@ static inline void BPWrite(u32 v) {
 
 // Closes the current display list, submits it to the render thread and starts the next one.
 static void RendCycleDL(void) {
-    RendDLEnd((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
-    s32 left = 0x24000 - lbl_805FB4C8;
+    RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+    s32 left = 0x24000 - sRendDLFlushedEnd;
     if (left != 0) {
-        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94)) + lbl_805FB4C8, left);
+        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, left);
     }
-    if (lbl_805FB4D4 != 0) {
-        lbl_805FB4DC += 1;
+    if (sRendDeferSubmit != 0) {
+        sRendDeferCount += 1;
     } else {
-        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + lbl_805FB4BC * 0x14), lbl_805FB4E0 == 0);
+        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14), sRendKeepDLs == 0);
     }
-    lbl_805FB4C0 = 0;
-    lbl_805FB4D0 = NULL;
-    lbl_805FB4C4 = 0;
-    lbl_805FB4C8 = 0;
-    lbl_805FB4CC = 0;
-    if (lbl_805FB4E0 != 0) lbl_805FB4E8 += 1;
-    s32 next = lbl_805FB4BC + 1;
-    lbl_805FB4BC = next;
-    if (next >= 0x11) lbl_805FB4BC = 0;
+    sRendRecording = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = 0;
+    sRendDLFlushedEnd = 0;
+    sRendDLBytesLeft = 0;
+    if (sRendKeepDLs != 0) sRendKeptDLCount += 1;
+    s32 next = sRendCurDL + 1;
+    sRendCurDL = next;
+    if (next >= 0x11) sRendCurDL = 0;
 }
 
 // 0x801508AC
@@ -592,33 +592,33 @@ void RendEndFrame(void) {
     BPWrite(0x40000006u);
     RendCycleDL();
     RendQueue_PushType1(0, (u32)parity, 0, 0, 0);  // r3 = gRendThreadState (unused by callee)
-    if (lbl_805FB4D4 != 0 && RendHasFreeDL() == 0 && lbl_805FB4D4 != 0) {
+    if (sRendDeferSubmit != 0 && RendHasFreeDL() == 0 && sRendDeferSubmit != 0) {
         RendThreadSync();
-        s32 head = lbl_805FB4D8;
-        s32 pending = lbl_805FB4DC;
+        s32 head = sRendDeferHead;
+        s32 pending = sRendDeferCount;
         while (pending > 0) {
-            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), lbl_805FB4E0 == 0);
-            head = lbl_805FB4D8 + 1;
-            lbl_805FB4D8 = head;
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), sRendKeepDLs == 0);
+            head = sRendDeferHead + 1;
+            sRendDeferHead = head;
             if (head >= 0x11) {
-                lbl_805FB4D8 = 0;
+                sRendDeferHead = 0;
                 head = 0;
             }
-            pending = lbl_805FB4DC - 1;
-            lbl_805FB4DC = pending;
+            pending = sRendDeferCount - 1;
+            sRendDeferCount = pending;
         }
-        lbl_805FB4D4 = 0;
-        lbl_805FB4D8 = 0;
-        lbl_805FB4DC = 0;
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
     }
     RendWaitFreeDL();
-    RendDLBegin((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94), (RendDLRecord*)(sRendDLRecords + lbl_805FB4BC * 0x14));
-    lbl_805FB4C0 = 1;
-    lbl_805FB4C4 = 0x24000;
-    lbl_805FB4C8 = 0x24000;
-    lbl_805FB4CC = 0;
-    lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
-    lbl_805FB4EC -= 1;
+    RendDLBegin((RendDL*)(sRendDLs + sRendCurDL * 0x94), (RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14));
+    sRendRecording = 1;
+    sRendDLCapacity = 0x24000;
+    sRendDLFlushedEnd = 0x24000;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+    sRendDLBalance -= 1;
     void* fb = VideoGetFrameBuffer(&gVideo, parity);
     s32 w = VideoGetWidth(&gVideo);
     s32 h = VideoGetHeight(&gVideo);

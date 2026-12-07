@@ -12,10 +12,10 @@ extern "C" {
 extern "C" {
 // Globals
 extern u8*   gNameEntryState;        // 0x805FB2B8 name entry state (0x18 bytes)
-extern void* lbl_805FBBE0;        // 0x805FBBE0 save block pointer
+extern void* gSaveSystem;        // 0x805FBBE0 save block pointer
 extern u8    gSaveErrorFlag;        // 0x805FB2D5 save error flag
 extern void* lbl_805F8FD0;        // 0x805F8FD0 save-related pointer
-extern u8    lbl_803C4298[];      // 0x803C4298 level info block
+extern u8    gScriptCtx[];      // 0x803C4298 level info block
 extern u8    gGame[];             // 0x803B53A0
 extern "C++" u8    gIgcMode;            // 0x805FAF64 in-game cutscene mode
 extern u8    lbl_803E6C20[];      // 0x803E6C20 object block
@@ -92,7 +92,7 @@ void EnterName_SaveNameToPlayerName(void) {
     u8* st = gNameEntryState;
     if (st == 0) return;
     GameLogDebug((const char*)st); // lint:ok r4 is whatever the caller left (printf-style varargs)
-    fn_8022E3D8(lbl_805FBBE0, st);
+    fn_8022E3D8(gSaveSystem, st);
 }
 
 // 0x801208F8
@@ -217,7 +217,7 @@ u32 IsButtonDown(u32 a0) {
     } else {
         mask = InputButtonMask(0, a0);
     }
-    u32 held = PadGetHeld(*(s32*)(lbl_803C4298 + 0x38));
+    u32 held = PadGetHeld(*(s32*)(gScriptCtx + 0x38));
     return (mask & held) != 0;
 }
 
@@ -230,7 +230,7 @@ u32 WasButtonReleased(u32 a0) {
     } else {
         mask = InputButtonMask(0, a0);
     }
-    u32 released = fn_801B9B6C(*(s32*)(lbl_803C4298 + 0x38));
+    u32 released = fn_801B9B6C(*(s32*)(gScriptCtx + 0x38));
     return (mask & released) != 0;
 }
 

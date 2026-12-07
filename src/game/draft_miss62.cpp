@@ -21,10 +21,10 @@ struct StringTable {
 };
 extern "C++" StringTable* gStringTable;    // 0x805FB910
 extern "C++" StringTable* gStringTable2;   // 0x805FB90C
-extern u8 lbl_8047C640[];              // 0x8047C640 (camera)
+extern u8 gCamera[];              // 0x8047C640 (camera)
 extern u8 lbl_805FB2C0;                // 0x805FB2C0
-extern u8* lbl_805FB75C;               // 0x805FB75C (camera)
-extern u8 lbl_803C4298[];              // 0x803C4298 (+4: camera object with vtable, +8: object with vtable)
+extern "C" u8* gMainView;               // 0x805FB75C (camera)
+extern u8 gScriptCtx[];              // 0x803C4298 (+4: camera object with vtable, +8: object with vtable)
 extern u8 gInputLock[];              // 0x8047C7D8
 extern u8 lbl_805FB1A1;                // 0x805FB1A1
 extern u8* gEventTargetList;               // 0x805FB2E8 (marker state record)
@@ -34,9 +34,9 @@ extern u8 gGame[];                     // 0x80xxxxxx
 extern u8 gLevelFlags[];               // 0x80369D60: 0x20 bytes per level, name pointer at +0
 extern char lbl_80384390[];            // 0x80384390 (asset path buffer, initially "RW_ASSETS_nolevel")
 extern const char lbl_805F8FE8[];      // 0x805F8FE8
-extern "C++" void* lbl_805FB5A8;       // 0x805FB5A8 (handle passed to TextureDescribe)
+extern "C++" void* gTextureCache;       // 0x805FB5A8 (handle passed to TextureDescribe)
 
-extern u8* lbl_805FBBE0;               // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;               // 0x805FBBE0 (save block pointer)
 extern void* gQuestCounterState;             // 0x805FB1C8 (state record pointer)
 
 extern "C++" void WorldStateInit(u8* w, s32 level);   // 0x80127680 (world_alloc.cpp)
@@ -139,14 +139,14 @@ void TexturePopup_UpdateCounter(u8* arg0) {
     if (set == NULL) return;
     u8* el = (u8*)ScreenSet_FindScreen(set, 0xC8E7B245u);
     if (el == NULL) return;
-    u8* sv = SaveFindCountedJournalEntry(lbl_805FBBE0);
+    u8* sv = SaveFindCountedJournalEntry(gSaveSystem);
     if (arg0[0x1C] != 0 && *(s32*)(arg0 + 0x8) != 0) {
         UIImage_SetTexture(0xC796E203u, *(s32*)(arg0 + 0x8));
         UIEvent_SendToScreen(0x61E5B532u, 0xDB1E4D0Cu);   // "exploration_screen"
         arg0[0x1C] = 0;
         (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2C))(el, 2);
         char buf[0x80];
-        u8* sv2 = SaveFindCountedJournalEntry(lbl_805FBBE0);
+        u8* sv2 = SaveFindCountedJournalEntry(gSaveSystem);
         if (sv2 != NULL) {
             SysSprintf(buf, "%d/%d", *(s32*)(sv2 + 0xC), *(s32*)(sv2 + 0x10));
         } else {
@@ -159,8 +159,8 @@ void TexturePopup_UpdateCounter(u8* arg0) {
     if (sv != NULL) {
         if (*(s32*)(sv + 0x10) > 0) {
             if (*(u32*)(el + 0x64) & 2) {
-                if (*(s32*)(lbl_805FBBE0 + 0xA20) != 0) {
-                    *(s32*)(lbl_805FBBE0 + 0xA20) = 0;
+                if (*(s32*)(gSaveSystem + 0xA20) != 0) {
+                    *(s32*)(gSaveSystem + 0xA20) = 0;
                     UIEvent_SendToScreen(0x8159F179u, 0xDB1E4D0Cu);
                 }
             } else {
@@ -226,10 +226,10 @@ static const char* TextLookup(s32 id) {
 const char* QuestLogBook_GetSubQuestDescription(u8* arg0, s32 arg1) {
     u8* e = NULL;
     if (arg0[0x2B] != 0) {
-        e = SaveGetJournalMessage(lbl_805FBBE0, arg1 + 1, 0);
+        e = SaveGetJournalMessage(gSaveSystem, arg1 + 1, 0);
     } else {
         s32 n = *(s32*)(arg0 + 0x2C);
-        if (arg1 < n) e = SaveGetJournalMessage(lbl_805FBBE0, 0, n - arg1 - 1);
+        if (arg1 < n) e = SaveGetJournalMessage(gSaveSystem, 0, n - arg1 - 1);
     }
     if (e == NULL) return NULL;
     return TextLookup(TextIdFromHash(*(u32*)e));
@@ -245,7 +245,7 @@ void fn_80121254(u8* arg0) {
         lbl_805FB2C0 = 0;
     }
     RendClear(5, 0, 0, 0.0f);
-    fn_8016FB20(lbl_805FB75C);
+    fn_8016FB20(gMainView);
     MainCamera_Reset();
     u8 m1[0x30];
     u8 m2[0x30];
@@ -267,10 +267,10 @@ void fn_80121254(u8* arg0) {
     fn_80121434(q + 0x48, 1.0f, 0.0f);
     fn_80121440(q + 0x48, 0xFF, 0xFF, 0xFF, 0xFF);
     fn_8012145C(q + 0x48, 0.6666667f, 0.5f, 5.0f);
-    fn_800446BC(lbl_8047C640, *(s32*)arg0);
+    fn_800446BC(gCamera, *(s32*)arg0);
     fn_80151644(0x98, 4, q);
-    fn_800446BC(lbl_8047C640, 0);
-    CameraStack_Pop(lbl_805FB75C);
+    fn_800446BC(gCamera, 0);
+    CameraStack_Pop(gMainView);
 }
 
 // True when the four floats at +0x80..+0x8C of a UI element are all within +-0.0001 of zero.
@@ -288,7 +288,7 @@ static BOOL FourFloatsNearZero(const u8* el) {
 // blocking) and both marker widgets have settled to zero, fires event 0x7E57AD29 at the pending
 // marker (slot at +0x104) and marks it handled (0x40); then runs LabScan_UpdateTargetPick.
 void ExplorationMarkers_Update(f32 dt) {
-    if (WorldGetPhase(gGame + 0xD5F0) == 1 && *(s32*)(lbl_803C4298 + 0x18) == 5 &&
+    if (WorldGetPhase(gGame + 0xD5F0) == 1 && *(s32*)(gScriptCtx + 0x18) == 5 &&
         fn_8000B888(gScriptCtx) == 0 && *(s32*)(gEventTargetList + 0x14C) == 0 &&
         *(s32*)(gEventTargetList + 0x148) != 0 && fn_800E6BD4() == 0 &&
         gInputLock[0] == 0 && lbl_805FB1A1 == 0) {
@@ -344,23 +344,23 @@ void ExplorationMarkers_Rebuild(void) {
         *(s32*)(gEventTargetList + 0x114) = n + 1;
     }
     if (found) {
-        u8* cam = *(u8**)(lbl_803C4298 + 0x4);
+        u8* cam = *(u8**)(gScriptCtx + 0x4);
         (*(void (**)(void*, s32))(*(u8**)cam + 0x50))(cam, 0);
         u8* obj = (u8*)World_FindEntityType16();
         if (obj != NULL) {
             obj[0x54] = 1;
             u8* other = World_FindObjectKind15((u32)(uintptr_t)fn_800E5684(obj))  /* lint:ok r3 passthrough */;
             if (other != NULL) other[0x54] = 0;
-            cam = *(u8**)(lbl_803C4298 + 0x4);
+            cam = *(u8**)(gScriptCtx + 0x4);
             (*(void (**)(void*))(*(u8**)cam + 0x10))(cam);
         }
         u8* loc = *(u8**)(gEventTargetList + *(s32*)(gEventTargetList + 0x110) * 8 + 0x118);
-        cam = *(u8**)(lbl_803C4298 + 0x4);
+        cam = *(u8**)(gScriptCtx + 0x4);
         (*(void (**)(void*, void*))(*(u8**)cam + 0x1C))(cam, loc + 0x8);
-        u8* o2 = *(u8**)(lbl_803C4298 + 0x8);
+        u8* o2 = *(u8**)(gScriptCtx + 0x8);
         (*(void (**)(void*, f32))(*(u8**)o2 + 0x98))(o2, 0.0f);
         lbl_805FB1A1 = 0;
-        o2 = *(u8**)(lbl_803C4298 + 0x8);
+        o2 = *(u8**)(gScriptCtx + 0x8);
         (*(void (**)(void*, f32))(*(u8**)o2 + 0x30))(o2, 0.0f);
     }
     for (s32 z = 0; z < 2; z++) {
@@ -400,7 +400,7 @@ BOOL fn_80129334(void* world, u8 level) {
     SysSprintf(path, "%s - %s", name, lbl_805F8FE8);
     if (w[0x120] == 0) WorldStateInit(w, level);
     if (name != NULL) SysSprintf(path, "levels\\%s\\", name);
-    if (w[0x120] == 0) TextureDescribe(lbl_805FB5A8, 1);
+    if (w[0x120] == 0) TextureDescribe(gTextureCache, 1);
     WorldLoadLevelFiles(w, level, "Streams\\", name);
     ScopedLockDtor(lock, -1);
     return 1;

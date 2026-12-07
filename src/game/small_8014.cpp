@@ -29,15 +29,15 @@ void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
 extern u8  gConnectionLock[];                  // 0x80556AB0 (connection lock object)
 extern s32 gConnectionNesting;                    // 0x805FBB48 (connection nesting counter)
 extern s32 gConnectionFlags;                    // 0x805FB418 (connection state flags)
-extern s32 lbl_805FBA30;                    // 0x805FBA30 (home button icon state)
+extern s32 gAudioOverride;                    // 0x805FBA30 (home button icon state)
 extern f32 gScreenWidthScale;                    // 0x805FBA80
 extern f32 lbl_806002D8;                    // 0x806002D8
 extern s32 lbl_805FB970, lbl_805FB974;     // 0x805FB970 / 0x805FB974 (movie / session flags)
 extern u8* lbl_805FB964;                    // 0x805FB964 (session object, vtable call)
 extern s32 gPendingResponseId;                    // 0x805FB438 (pending response id)
 extern u32 gNetUiScreenHashes[];                  // 0x805F90E8 (two screen-hash ids)
-extern u8  lbl_803C4298[];                  // 0x803C4298 (level info block)
-extern u8  lbl_803F22D8[];                  // 0x803F22D8 (global object)
+extern u8  gScriptCtx[];                  // 0x803C4298 (level info block)
+extern u8  gInput[];                  // 0x803F22D8 (global object)
 extern u8  lbl_803F22C8[];                  // 0x803F22C8 (global object handle)
 extern void (*gFrameCallbacks[])(void);        // 0x803F2830 (callback table)
 extern s32 gFrameCallbackCount;                    // 0x805FB458 (callback table count)
@@ -86,14 +86,14 @@ BOOL DidWeLoseConnection(void) {
 // Clears the lost-connection flag (4) and wipes the 16-byte level info block.
 void ClearLostConnection(void) {
     StatusFlags_Clear(0x4);
-    fn_8000B964(lbl_803C4298, 0x10);
+    fn_8000B964(gScriptCtx, 0x10);
 }
 
 // 0x801407F4
 // Clears the disc error flag (0x10) and wipes the 16-byte level info block.
 void ClearDiscError(void) {
     StatusFlags_Clear(0x10);
-    fn_8000B964(lbl_803C4298, 0x10);
+    fn_8000B964(gScriptCtx, 0x10);
 }
 
 // 0x80140838
@@ -114,14 +114,14 @@ BOOL WasThereANetError(void) {
 // Clears the network error flag (0x40), wipes the 16-byte level info block, then runs the follow-up step.
 void ClearNetError(void) {
     StatusFlags_Clear(0x40);
-    fn_8000B964(lbl_803C4298, 0x10);
+    fn_8000B964(gScriptCtx, 0x10);
     fn_80142470();
 }
 
 // 0x80140A10
 // Plays the home button icon feedback sound (button 0x108B) while the icon state is 1.
 void HandleHomeButtonIcon(void) {
-    if (lbl_805FBA30 != 1) return;
+    if (gAudioOverride != 1) return;
     if (PadButtonPressedEdge(0x108B)) {
         HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
     }
@@ -175,8 +175,8 @@ BOOL IsSpecialAlertBox(void) {
 // 0x801424B8
 // Static initializer: sets up the global object and registers its destructor.
 void fn_801424B8(void) {
-    LogFile_Init(lbl_803F22D8);
-    __register_global_object(lbl_803F22D8, (void (*)(void*))LogFile_Delete, lbl_803F22C8);
+    LogFile_Init(gInput);
+    __register_global_object(gInput, (void (*)(void*))LogFile_Delete, lbl_803F22C8);
 }
 
 // 0x80142500

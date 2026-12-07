@@ -16,7 +16,7 @@ void* fn_8033AE04(u32* out);                    // 0x8033AE04
 void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);
 
 extern u8*  lbl_805FAF78;                       // 0x805FAF78 (current monster record)
-extern u8*  lbl_805FBBE0;                       // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;                       // 0x805FBBE0 (save block pointer)
 
 extern f32  lbl_80346C70[];                     // 0x80346C70 (float table)
 
@@ -80,7 +80,7 @@ ScriptValue GetMonsterName(void) {
 // 0x8001DFC8
 // 1 when the count at +0x10E8 of the save block is positive, else 0.
 s32 GetMonstersAvailableToModify(void) {
-    return *(s32*)(lbl_805FBBE0 + 0x10E8) > 0;
+    return *(s32*)(gSaveSystem + 0x10E8) > 0;
 }
 
 // 0x801427F0

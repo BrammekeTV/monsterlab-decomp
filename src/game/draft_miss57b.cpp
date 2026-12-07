@@ -34,8 +34,8 @@ extern u8 gWorldState[];
 extern void* lbl_805FAFB8;                                 // global object pointer
 extern u8* lbl_805FAFD8;                                   // global object pointer
 extern u8* gSpawnTable;                                   // global object pointer
-extern void* lbl_805FBBE0;                                 // save block pointer
-extern u8 lbl_803C4298[];                                  // level info block
+extern void* gSaveSystem;                                 // save block pointer
+extern u8 gScriptCtx[];                                  // level info block
 extern u8 gPathCameraVtable[];                                  // vtable (address only)
 extern u8 lbl_8035FDF8[];                                  // vtable (address only)
 extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
@@ -247,7 +247,7 @@ s32 fn_800CD744(u8* arg0) {
 // 0x800D6E14
 void fn_800D6E14(f32 farg0) {
     if (gSpawnTable != NULL && WorldGetPhase(gGame + 0xD5F0) == 2 &&
-        *(s32*)(lbl_803C4298 + 0x18) == 5 && fn_800E6BD4() == 0) {
+        *(s32*)(gScriptCtx + 0x18) == 5 && fn_800E6BD4() == 0) {
         SpawnTableUpdate(gSpawnTable, farg0);
     }
 }
@@ -256,7 +256,7 @@ void fn_800D6E14(f32 farg0) {
 void fn_800D816C(u8* arg0, s32 arg1) {
     u8* hud = *(u8**)(arg0 + 0x44);
 
-    if (*(s32*)(hud + 0x42C) == 0 && *(s32*)((u8*)lbl_805FBBE0 + 0xA1C) == 0 &&
+    if (*(s32*)(hud + 0x42C) == 0 && *(s32*)((u8*)gSaveSystem + 0xA1C) == 0 &&
         *(s32*)(arg0 + 0x28) != 4) {
         HudShowConversation(hud, arg1);
         return;

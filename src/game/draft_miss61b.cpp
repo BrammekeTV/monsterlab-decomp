@@ -11,11 +11,11 @@ extern "C++" u8* gEventTargetList;                  // world/event block pointer
 
 extern "C++" u8 lbl_805FB210;                   // flag byte
 extern "C++" s32 lbl_805FB2D8;                  // counter
-extern "C++" void* lbl_805FB5A8;                // handle passed to fn_80169AA8 / TextureDescribe
+extern "C++" void* gTextureCache;                // handle passed to fn_80169AA8 / TextureDescribe
 extern "C++" u8 gParticleEffectMgr[];
 extern "C++" u8 gEffectEntryList[];
 extern "C++" u8 gEffectTable[];
-extern "C++" u8 lbl_8047C640[];
+extern "C++" u8 gCamera[];
 extern "C++" f32 lbl_805FEE40;
 extern "C++" f32 lbl_805FEE60;
 extern "C++" f32 lbl_805FEE64;
@@ -142,8 +142,8 @@ void fn_80129438(u8* p) {
         fn_801BDA0C(gEffectEntryList);
     }
     fn_801D8D7C();
-    fn_80169AA8(lbl_805FB5A8);
-    TextureDescribe(lbl_805FB5A8, 1);
+    fn_80169AA8(gTextureCache);
+    TextureDescribe(gTextureCache, 1);
     p[4] = 0;
     p[5] = 0;
 }

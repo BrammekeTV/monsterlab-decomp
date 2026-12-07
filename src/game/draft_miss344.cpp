@@ -28,15 +28,15 @@ extern u8*  gBattle;               // 0x805FBBB8
 extern u8   gWorldState[];         // 0x803E6D00 (first word: world block pointer)
 extern u8   lbl_80348F38[];        // 0x80348F38 (per-type dispatch table)
 extern s32  gSavedAttachedValues[];        // 0x803C4E60 (saved per-object values, float bits)
-extern u8   lbl_803C4298[];        // 0x803C4298 (level info block)
+extern u8   gScriptCtx[];        // 0x803C4298 (level info block)
 extern u8   lbl_803E6C20[];        // 0x803E6C20 (4 records of 0x1C bytes)
 
-extern u8   lbl_8047C640[];        // 0x8047C640 (camera)
+extern u8   gCamera[];        // 0x8047C640 (camera)
 extern s32  gSavedAttachedIndex;          // 0x805FB054 (index into gSavedAttachedValues)
 
-extern s32  lbl_805FB4BC;          // 0x805FB4BC (current viewport index)
-extern s32  lbl_805FB4C0;          // 0x805FB4C0 (display-list recording flag)
-extern s32  lbl_805FB4C8;          // 0x805FB4C8 (render budget)
+extern s32  sRendCurDL;          // 0x805FB4BC (current viewport index)
+extern s32  sRendRecording;          // 0x805FB4C0 (display-list recording flag)
+extern s32  sRendDLFlushedEnd;          // 0x805FB4C8 (render budget)
 
 extern u8   lbl_8035FD14[];        // 0x8035FD14
 extern u8   lbl_8035FF78[];        // 0x8035FF78
@@ -45,7 +45,7 @@ extern u8   lbl_8035FE20[];        // 0x8035FE20
 extern u8   lbl_8035FEA8[];        // 0x8035FEA8
 }
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
-extern "C++" u8  sRendDLs[];          // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8  sRendDLs[];          // 0x80401108 (display-list records, 0x94 bytes each)
 
 // Per-type dispatch slots (table + type*4 + off): 0x30 reads a value, 0x24 writes one.
 typedef s32  (*SlotGetFn)(u8* obj, s32 id);
@@ -129,10 +129,10 @@ static void RenderEntry(u8* obj, s32 i, f32 height) {
     *(f32*)(obj + 0x40) = 0.0f;
     *(f32*)(obj + 0x44) = 1.0f;
     f32 mtx[3][4];
-    u8* cam = *(u8**)(lbl_803C4298 + 0x4);
+    u8* cam = *(u8**)(gScriptCtx + 0x4);
     (*(GetMtxFn*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
-    CameraSetMatrix(lbl_8047C640, mtx);
-    UIView_BeginFrame(lbl_803C4298);
+    CameraSetMatrix(gCamera, mtx);
+    UIView_BeginFrame(gScriptCtx);
     fn_801719DC(entry);
     RestoreAttached(info);
     *(f32*)(obj + 0x38) = sx;
@@ -180,7 +180,7 @@ void Entity_DrawCollapsedModel(u8* self) {
     u8* obj = (*(GetObjFn*)(*(u8**)self + 0xC))(self);
     f32 w = *(f32*)(obj + 0x44);
     if (w <= 0.0001f && w >= -0.0001f) return;
-    if (lbl_805FB4C0 != 0 && (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
+    if (sRendRecording != 0 && (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0) > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
     }
     for (s32 i = 0; i < fn_801DA780(obj); i++) {

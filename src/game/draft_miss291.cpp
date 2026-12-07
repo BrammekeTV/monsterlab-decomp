@@ -38,7 +38,7 @@ extern u8  lbl_805FAE80;      // 0x805FAE80 (movie hand-off flag)
 extern u8  lbl_805FAEC9;      // 0x805FAEC9
 extern u8  lbl_805FAEB0[];    // 0x805FAEB0
 extern u32 lbl_805FAEB8;      // 0x805FAEB8 (pad channel)
-extern f32 lbl_805FB918;      // 0x805FB918 (frame time step)
+extern f32 gFrameTime;      // 0x805FB918 (frame time step)
 extern f32 gEventMgrTimeStep;      // 0x805FB91C
 extern f32 lbl_805FC698;      // 0x805FC698
 extern f32 lbl_805FC69C;      // 0x805FC69C
@@ -56,11 +56,11 @@ extern u8  gInputLock[];               // 0x8047C7D8
 extern u8  gWorldState[];                // 0x803E6D00
 extern "C++" void* gScreenSets;          // 0x805FB654
 struct View;
-extern "C++" View* gMainView;        // 0x805FB75C
+extern "C" View* gMainView;        // 0x805FB75C
 class LoadingAnim;
 extern "C++" LoadingAnim* gLoadingAnim;         // 0x805FAECC
 extern "C++" u8    gLoadingActive;       // 0x805FAEC8
-extern "C++" u8    gLoadingTimer[8];     // 0x805FAEC0
+extern "C" u8    gLoadingTimer[8];     // 0x805FAEC0
 extern "C++" u8    lbl_805F81BC;         // 0x805F81BC
 extern "C++" s32   gLastSysEvent;        // 0x805FAEAC
 
@@ -242,7 +242,7 @@ void Game_UpdateMode(void) {
             } else {
                 LoadingScreenTick(0, lbl_805FC69C);
             }
-            GameSessionUpdate((GameSession*)gScriptCtx, gEventMgrTimeStep, lbl_805FB918);
+            GameSessionUpdate((GameSession*)gScriptCtx, gEventMgrTimeStep, gFrameTime);
             u32 flags = sModeTable[gGameMode].unkC;
             if (flags & 2) {
                 sets = (u8*)gScreenSets;
@@ -269,7 +269,7 @@ void Game_UpdateMode(void) {
         case 5:
             if (*(s32*)(gScriptCtx + 0x18) == 4) LoadingScreenTick(0, lbl_805FC698);
             else                                 gLoadingActive = 0;
-            GameSessionUpdate((GameSession*)gScriptCtx, gEventMgrTimeStep, lbl_805FB918);
+            GameSessionUpdate((GameSession*)gScriptCtx, gEventMgrTimeStep, gFrameTime);
             RequestModeAfterMovie();
             break;
         case 6:
@@ -285,7 +285,7 @@ void Game_UpdateMode(void) {
             break;
         case 8:
             fn_80121254(lbl_805FAEB0);
-            GameSessionUpdate((GameSession*)gScriptCtx, gEventMgrTimeStep, lbl_805FB918);
+            GameSessionUpdate((GameSession*)gScriptCtx, gEventMgrTimeStep, gFrameTime);
             break;
         case 9:
             RendClear(7, 0, 0, lbl_805FC698);
@@ -304,7 +304,7 @@ void Game_UpdateMode(void) {
         }
         // fall through
     case 2:
-        Fader_Update(lbl_805FB918);
+        Fader_Update(gFrameTime);
         gLoadingActive = 1;
         LoadingScreenTick(0, lbl_805FC69C);
         break;

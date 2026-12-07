@@ -32,7 +32,6 @@ void   UIPlayAnim(void* el, u32 anim);                // 0x8019BE40
 
 u32    SaveCheckProgressFlag(u8* s, u32 flag);        // 0x80225C90
 
-extern void* lbl_805FBBE0;                            // save block pointer (value, loaded by the asm)
 }
 
 extern u8* gCurrentExperiment;
@@ -133,7 +132,7 @@ void Instructions_UpdatePage(u8* p) {
                 var = 1;
             } else {
                 id = Instructions_GetProgressFlagId(p);
-                if (id != -1 && SaveCheckProgressFlag((u8*)lbl_805FBBE0, (u32)id) != 0) {
+                if (id != -1 && SaveCheckProgressFlag((u8*)gSaveSystem, (u32)id) != 0) {
                     var = 1;
                 } else {
                     var = 0;

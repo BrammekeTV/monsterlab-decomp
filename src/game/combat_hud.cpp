@@ -56,13 +56,18 @@ extern StringTable* gStringTable2;   ORIG(0x805FB90C)
 #define STATUS_DISABLED     0xD
 
 // ---- data ----
-u8  sHudLocked;                    ORIG(0x805FB099)
-u8  sHudEnabled = 1;               ORIG(0x805F865C)
+extern "C" { extern u8  sCombatHudLocked; }
+u8  sCombatHudLocked;                    ORIG(0x805FB099)
+extern "C" { extern u8  sCombatHudEnabled; }
+u8  sCombatHudEnabled = 1;               ORIG(0x805F865C)
 s32        gSelectedPart = -1;            ORIG(0x805F8650)
 s32        gHighlightedAction = -1;       ORIG(0x805F8654)
-u8  sDefectShown;                  ORIG(0x805FB0BC)
-u8  sEnhancementShown;             ORIG(0x805FB0BD)
-u8  sActionReady[2];               ORIG(0x805FB09C)
+extern "C" { extern u8  sCombatHudDefectShown; }
+u8  sCombatHudDefectShown;                  ORIG(0x805FB0BC)
+extern "C" { extern u8  sCombatHudEnhancementShown; }
+u8  sCombatHudEnhancementShown;             ORIG(0x805FB0BD)
+extern "C" { extern u8  sCombatHudActionReady[2]; }
+u8  sCombatHudActionReady[2];               ORIG(0x805FB09C)
 s32        gPartSlotState[10];            ORIG(0x803C52E0)
 
 static const u32 kDisciplineIcon[3] = { 0xF25835CB, 0x2D8AF405, 0x92825F01 };   // 0x803589EC
@@ -127,7 +132,7 @@ static void ShowPartModifier(void* set, u32 widget, s32 icon, BOOL tutorial, u32
 
 // 0x8004533C
 BOOL SetPartSelected(s32 slot) {
-    if (sHudLocked) return FALSE;
+    if (sCombatHudLocked) return FALSE;
     if (slot <= -1 || slot >= 5) return FALSE;
 
     void* set = ScreenSetsCurrent(gScreenSets);
@@ -137,7 +142,7 @@ BOOL SetPartSelected(s32 slot) {
     void* stats = fighter + 0x20;
     if (fighter == NULL || stats == NULL || ((u32*)fighter)[slot] == 0) return FALSE;
     if (FighterPartIsBroken((u8*)FighterGetSlot(fighter, slot))) return FALSE;
-    if (!sHudEnabled) return FALSE;
+    if (!sCombatHudEnabled) return FALSE;
 
     gSelectedPart = slot;
     PartInstance* part = *((PartInstance***)fighter)[slot];
@@ -175,11 +180,11 @@ BOOL SetPartSelected(s32 slot) {
     PartInstance* p = *FighterStatsGetPart(stats, gSelectedPart);
     ShowPartModifier(set, 0xCDC803FB, *(s32*)((u8*)p + 0x20),
                      *(u32*)(gSaveSystem + 0x118) > 300 && !CheckGameProgressBitFlag(0x13),
-                     0x67DFB6AA, 0x15182BF7, &sDefectShown, 0x96D26F95, 0x480CEFAF);
+                     0x67DFB6AA, 0x15182BF7, &sCombatHudDefectShown, 0x96D26F95, 0x480CEFAF);
     p = *FighterStatsGetPart(stats, gSelectedPart);
     ShowPartModifier(set, 0x938AC70D, *(s32*)((u8*)p + 0x24),
                      !CheckGameProgressBitFlag(0x14),
-                     0xC7395052, 0xFA143C1A, &sEnhancementShown, 0xB98AADF8, 0xDC945215);
+                     0xC7395052, 0xFA143C1A, &sCombatHudEnhancementShown, 0xB98AADF8, 0xDC945215);
 
     // Per action: up to two stat rows, then the cost / availability state.
     for (s32 a = 0; a < 2; a++) {
@@ -216,11 +221,11 @@ BOOL SetPartSelected(s32 slot) {
                       !(sp != NULL && FighterStatsHasStatus(sp, STATUS_DISABLED));
         if (usable) {
             if (void* el = ScreenSetFindElement(set, kCostTooHigh[a])) UIHide(el);
-            if (!sActionReady[a]) {
+            if (!sCombatHudActionReady[a]) {
                 if (void* el = ScreenSetFindElement(set, kActionButton[a])) {
                     UIPlayAnim(el, 0x42CCEF98);
                     UIEvent_SendToAllScreens(kActionReadyEvent[a]);
-                    sActionReady[a] = 1;
+                    sCombatHudActionReady[a] = 1;
                 }
             }
         } else {
@@ -230,11 +235,11 @@ BOOL SetPartSelected(s32 slot) {
                 UIElement_PlayUIAnim(kActionElem[gHighlightedAction], kActionAnimOff[gHighlightedAction]);
                 gHighlightedAction = -1;
             }
-            if (sActionReady[a]) {
+            if (sCombatHudActionReady[a]) {
                 if (void* el = ScreenSetFindElement(set, kActionButton[a])) {
                     UIPlayAnim(el, 0x88125C0F);
                     UIEvent_SendToAllScreens(kActionLostEvent[a]);
-                    sActionReady[a] = 0;
+                    sCombatHudActionReady[a] = 0;
                 }
             }
         }
@@ -302,7 +307,6 @@ extern u8 gCombatHudSelection[];                                        // 0x803
 
 extern u8 lbl_805FB0AA[];                                        // 0x805FB0AA
 
-extern u8 lbl_805FB099[];                                        // 0x805FB099
 
 extern u32 gLastDisabledHudInput;                                         // 0x805FB0A0 (last disabled HUD input hash)
 
@@ -328,9 +332,9 @@ static const u32 kHashLosses      = 0xDBD52F87u;  // "Losses"
 extern "C" {
 s32   PartMatchup(s32 defA, s32 defB);                          // 0x80213988
 
-extern u8   lbl_805FB09C[];                                     // 0x805FB09C (per action ready flags)
+extern "C" u8   sCombatHudActionReady[];                                     // 0x805FB09C (per action ready flags)
 
-extern u8*  lbl_805FBBE0;                                       // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;                                       // 0x805FBBE0 (save block pointer)
 
 s32    UIElement_SetHitTestFlag(void* el, u32 flag);                                                        // 0x8019CC7C
 
@@ -340,7 +344,7 @@ extern const u32   lbl_80358AD8[];        // 0x80358AD8 (HUD element hashes)
 
 extern const u32   lbl_805F85F8[];        // 0x805F85F8 (HUD element hashes)
 
-extern u8          lbl_805F865C;          // 0x805F865C
+extern u8          sCombatHudEnabled;          // 0x805F865C
 }
 
 static const u32 kHudSetTag = 0x1B66AC94u;  // value at +0 of the combat HUD screen set
@@ -509,9 +513,9 @@ extern const u32 lbl_80358AB8[];           // 0x80358AB8 (exploration HUD animat
 
 extern s32  lbl_803C5268[];                // 0x803C5268 (exploration HUD fighter states, 5 per side)
 
-extern u8   lbl_805FB0BC;                  // 0x805FB0BC
+extern u8   sCombatHudDefectShown;                  // 0x805FB0BC
 
-extern u8   lbl_805FB0BD;                  // 0x805FB0BD
+extern u8   sCombatHudEnhancementShown;                  // 0x805FB0BD
 
 extern u8   gSelectionHudVisible;                  // 0x805FB0BE (selection HUD visible)
 
@@ -956,7 +960,7 @@ void SetActionSelected(s32 a0) {
     gCombatHudSelection[4] = 0;
     *(s32*)(gCombatHudSelection + 8) = gSelectedPart;
     *(u32*)gCombatHudSelection = key;
-    lbl_805FB099[0] = 1;
+    sCombatHudLocked = 1;
     SendNISSignal(0x200523BE);
 }
 
@@ -972,12 +976,12 @@ void HideSelectionHUD(void) {
     UIEvent_SendToAllScreens(0x6F5C293Au);
     UIEvent_SendToAllScreens(0xFDD89CF0u);
     UIEvent_SendToAllScreens(0x3D77D92Du);
-    if (lbl_805FB0BC != 0) {
-        lbl_805FB0BC = 0;
+    if (sCombatHudDefectShown != 0) {
+        sCombatHudDefectShown = 0;
         UIEvent_SendToAllScreens(0x480CEFAFu);
     }
-    if (lbl_805FB0BD != 0) {
-        lbl_805FB0BD = 0;
+    if (sCombatHudEnhancementShown != 0) {
+        sCombatHudEnhancementShown = 0;
         UIEvent_SendToAllScreens(0xDC945215u);
     }
     ScreenSetsFlush(gScreenSets);
@@ -1064,7 +1068,7 @@ void SelectedAction_GetChoice(u8* arg0) {
 // (index 0 = first action, else second) in gPartSlotState (2 = strong/neutral/weak result),
 // and fires the one-time tutorial NIS signals the first time a matchup is shown.
 void BattleHud_MarkMatchupTargets(s32 which) {
-    if (lbl_805FB09C[which] == 0) return;
+    if (sCombatHudActionReady[which] == 0) return;
 
     u8** arr = *(u8***)(gBattle + 0xA00);
     u8* part = *(u8**)arr[gSelectedPart];
@@ -1095,7 +1099,7 @@ void BattleHud_MarkMatchupTargets(s32 which) {
                 }
             }
         }
-        if (*(u32*)(lbl_805FBBE0 + 0x118) > 0x12C && CheckGameProgressBitFlag(0x15) == 0) {
+        if (*(u32*)(gSaveSystem + 0x118) > 0x12C && CheckGameProgressBitFlag(0x15) == 0) {
             s32 inNis = (gBattle != NULL) ? (*(s32*)(gBattle + 0xAD0) == 4) : 0;
             if (inNis == 0 && IsMultiPlayer() == 0) {
                 CombatHUDDisableInput(0xADBF3357u);
@@ -1233,7 +1237,7 @@ void CombatHUDDisableInput(u32 a0) {
     switch (a0) {
     case 0xADBF3357u:  // "AlL": all limb elements, then fall through to the action buttons
         HudDisableElements(set, gCombatRewardsHashes, 5);
-        lbl_805F865C = 0;
+        sCombatHudEnabled = 0;
         // fall through
     case kHashActions:
         HudDisableElements(set, lbl_805F85F8, 2);
@@ -1270,7 +1274,7 @@ void CombatHUDEnableInput(void) {
     if (set == NULL) return;
     if (*(u32*)set != kHudSetTag) return;
     if (*(s32*)(gBattle + 0xA4C) == 0) {
-        lbl_805F865C = 1;
+        sCombatHudEnabled = 1;
         SetPartSelected(gSelectedPart);
     }
     for (s32 i = 0; i < 3; i++) {

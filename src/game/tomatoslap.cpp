@@ -31,7 +31,7 @@ void* TomatoSlapMob_Delete(void* p, s32 del);
 }
 
 extern "C" {
-extern u8 lbl_803C4298[];            // level info block
+extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80358218[];
 
@@ -286,8 +286,8 @@ u8* TomatoSlap_Construct(u8* p) {
     *(s32*)(p + 0x3D8) = 0;
     *(s32*)(p + 0x3DC) = -1;
     *(s32*)(p + 0x3E0) = -1;
-    AxialDirectionSpikeRecognizer_Construct(p + 0x3E4, *(s32*)(lbl_803C4298 + 0x38));
-    ScreenspacePositionDetector_Construct(p + 0x868, *(s32*)(lbl_803C4298 + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(p + 0x3E4, *(s32*)(gScriptCtx + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x868, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x924) = 0;
     *(s32*)(p + 0x928) = 0;
     *(s32*)(p + 0x92C) = 0;
@@ -556,7 +556,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
         }
     }
     if (anyAlive == 0) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
         UIElement_SetVisibleFlag(0x9D841CAAU, 0U);  // "timer"
         UIElement_SetVisibleFlag(0x0CAF9C6FU, 0U);
         GameFlowSignal((s32)0xC608C842U, 0, 0);
@@ -595,7 +595,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
     TomatoSlap_FindNearestTarget(arg0);
     TomatoSlap_UpdateHighlights(arg0);
     if (*(f32*)(arg0 + 0x6C) <= 0.0f) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
         GameFlowSignal(0x117741C3, 0, 0);
     }
     (*(void (**)(u8*))(*(u8**)(arg0 + 4) + 0x6C))(arg0);
@@ -751,7 +751,7 @@ void TomatoSlap_UpdateSlotElements(u8* arg0, f32 dt) {
                         a = *(u8**)(p4 + 0x1FC);
                         (*(ObjVFn*)(*(u8**)(a + 0x138) + 0x2C))(a, 8);
                         *(s32*)(arg0 + 0x3A4) = *(s32*)(arg0 + 0x3A4) - 1;
-                        TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FD014, 4);
+                        TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FD014, 4);
                     } else {
                         a = *(u8**)(p4 + 0x1FC);
                         f32 x = *(f32*)(a + 0x68) + dt * *(f32*)(p12 + 0x2A0);
@@ -887,7 +887,7 @@ void TomatoSlap_UpdateFlyEffects(u8* arg0, f32 dt) {
             *(s32*)(arg0 + 0x3A4) = *(s32*)(arg0 + 0x3A4) - 1;
             EnsureVoiceBank();
             PlaySound(0xBE4A33CCu, 0, 0, 0, 0, 0);
-            TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FCFD0, 4);
+            TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FCFD0, 4);
         } else {
             u8* el = *(u8**)(arg0 + 0x244 + i * 4);
             f32 px = *(f32*)(el + 0x68) + dt * *(f32*)(fx + 0x2E8);
@@ -981,7 +981,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
         *(f32*)(el + 0x70) = 0.0f;
         el = *(u8**)(arg0 + 0x948);
         (*(ElemVFn*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x1A);
-        TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.2f, 4);
+        TimedRumble(*(s32*)(gScriptCtx + 0x38), 0.2f, 4);
         s32 kind = *(s32*)(arg0 + 0x3DC);
         if (kind == 0) {
             *(u8*)(arg0 + *(s32*)(arg0 + 0x3E0) + 0x29A) = 1;
@@ -1058,7 +1058,7 @@ void TomatoSlap_PickTarget(u8* arg0) {
         *(f32*)(marker + 0x70) = lbl_805FCFAC;
         marker = *(u8**)(arg0 + 0x944);
         (*(ObjVFn*)(*(u8**)(marker + 0x138) + 0x2C))(marker, 0x1A);
-        TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FCFD0, 4);
+        TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FCFD0, 4);
         s32 mode = *(s32*)(arg0 + 0x3DC);
         if (mode == 0) {
             s32 idx = *(s32*)(arg0 + 0x3E0);

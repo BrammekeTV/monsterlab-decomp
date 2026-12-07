@@ -536,7 +536,7 @@ the pool and the node links. The items are fill words in the file and are not co
 | Slot | Image offset | What is known | Why not |
 |---|---|---|---|
 | sound objects named by action records | 42 objects between `0xDF2E0` and `0xF5D30` | argument 1 of `PlaySoundEffect`, argument 2 of `RegisterExperimentSound` and of `LT_SetTutorialText` (see "Action records") | their readers are not decompiled far enough to type the fields |
-| `0xDC0` | `0xF6CF0` | the screen set database: converted as far as it is read, see "Screen set database" | `ScreenSetsLoadCsv` stores the slot in `lbl_805FB218` |
+| `0xDC0` | `0xF6CF0` | the screen set database: converted as far as it is read, see "Screen set database" | `ScreenSetsLoadCsv` stores the slot in `gResourceDb` |
 
 With this the boot runs through `UiInit` (`ScreenSetsInit`, `ScreenMgrLoad`, `HudInit`,
 `HudReset`), and the first `HudUpdateScreens` runs a state's enter action through the
@@ -546,7 +546,7 @@ interpreter. The screen format of `shared_ui.sir` (title screen) is expected to 
 ## Screen set database
 
 Header slot `0xDC0` of `global_binary.sir` points at the screen set database; `ScreenSetsLoadCsv`
-(0x801091B4) stores it in `lbl_805FB218`. `UIEngine_LoadUIScreenSet` looks a set up by the hash
+(0x801091B4) stores it in `gResourceDb`. `UIEngine_LoadUIScreenSet` looks a set up by the hash
 of its name and loads the zone the record names.
 
 | Where | Field | Reader |

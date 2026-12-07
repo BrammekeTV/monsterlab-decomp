@@ -13,7 +13,7 @@ s32      fn_80220A2C(void);
 u8*      fn_801842C8(u8* a);                                 // 0x801842C8
 void     fn_80184590(u8* a, u8* b);                          // 0x80184590
 
-extern u8   lbl_805FBBE0[];
+extern u8   gSaveSystem[];
 extern u8   gFaderColor[];
 extern u8   lbl_8047D348[];
 extern void* gCurrentCamera;
@@ -77,7 +77,7 @@ s32 SaveFindPartsOfDef(u8* out, s32 target) {
     s32 i = 0;
     s32 n;
 
-    save = *(u8**)lbl_805FBBE0;
+    save = *(u8**)gSaveSystem;
     n = *(s32*)(save + 0x10EC);
     while (i < n) {
         u8* ent = *(u8**)(save + i * 4 + 0xA58);

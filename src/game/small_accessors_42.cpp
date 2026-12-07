@@ -21,8 +21,8 @@ extern f32 lbl_80600488;
 extern f32 lbl_8060048C;
 extern u8 lbl_80376138[];
 extern u8 lbl_8035FDE0[];
-extern s32 gCurrentMemPool;
-extern u8 lbl_803C4298[];
+extern "C" s32 gCurrentMemPool;
+extern u8 gScriptCtx[];
 extern u8 lbl_805FB2F3;
 extern u8 gFrameFx[];
 extern u8 lbl_804CD0C8[];
@@ -30,7 +30,7 @@ extern u8* lbl_805FB8CC;
 extern s32 lbl_805FB8D0;
 extern void* gStringTable2;
 extern u8 gVideo[];
-extern s32 lbl_805FB518;
+extern "C" s32 lbl_805FB518;
 
 // Clamps a float into a range and stores it.
 // 0x80070FAC
@@ -149,7 +149,7 @@ extern "C" void InterpolateToNextWaypointTask_DefaultReachedWaypointCallback(u8*
 extern "C" void* fn_80150DD4(void) { return VideoGetFrameBuffer(gVideo, (lbl_805FB518 & 1) == 0); }
 
 // 0x8004947C
-extern "C" void fn_8004947C(void) { fn_8000B924(lbl_803C4298, 16, 0x20CE505D); }
+extern "C" void fn_8004947C(void) { fn_8000B924(gScriptCtx, 16, 0x20CE505D); }
 
 // 0x80148308
 extern "C" void fn_80148308(void) { FrameCallbacks_Remove((u8*)PadReg_SwapTables); }

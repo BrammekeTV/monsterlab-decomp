@@ -25,7 +25,7 @@
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
 extern "C" { void SaveManager_SaveData(void); u32 SaveManager_CanLoadGame(void); s32 SaveManager_GetCurrentSlot(void); s32 SaveManager_GetContinueSlot(void); u8* fn_8022E3DC(u8* s); }
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 extern "C++" void* gScreenSets;
 extern "C" void fn_8022E3D8(void* save, const unsigned char* name);   // src/game/draft_miss37.cpp, draft_miss46.cpp
 extern "C" { void SaveReset(u8* s); u32 SaveCheckFlag2(u8* s, u8 flag); }   // src/game/draft_miss172.cpp, progress.cpp
@@ -583,7 +583,7 @@ static __declspec(noinline) void FrameWork(void) {
     // reaches. A slot is in use when it has a name, so an unnamed profile is saved as "Player".
     static s32 sSaveAt = getenv("PORT_SAVE_AT") ? atoi(getenv("PORT_SAVE_AT")) : 0;
     if (sSaveAt && sFrames == sSaveAt) {
-        if (!*fn_8022E3DC(lbl_805FBBE0)) fn_8022E3D8(lbl_805FBBE0, (const unsigned char*)"Player");
+        if (!*fn_8022E3DC(gSaveSystem)) fn_8022E3D8(gSaveSystem, (const unsigned char*)"Player");
         SaveManager_SaveData();
         PortLog("save: slot %d saved, can load %u, continue slot %d", (int)SaveManager_GetCurrentSlot(),
                 (unsigned)SaveManager_CanLoadGame(), (int)SaveManager_GetContinueSlot());

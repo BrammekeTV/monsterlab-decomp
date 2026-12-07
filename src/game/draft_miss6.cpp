@@ -96,7 +96,7 @@ void   fn_80154974(void);                                        // 0x80154974
 void   Rend_LoadIdentityMatrix(void);                                        // 0x80155D70
 void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
 void   fn_80156894(s32 i);                                       // 0x80156894
-u8*    fn_8016A08C(const char* name);                            // 0x8016A08C (texture cache lookup)
+u8*    TextureCache_FindByName(const char* name);                            // 0x8016A08C (texture cache lookup)
 void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                            // 0x8016964C
 s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
 void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
@@ -152,7 +152,7 @@ extern f32  lbl_805F9970;                // 0x805F9970
 extern f32  lbl_805F9974;                // 0x805F9974
 extern f32  gMusicLevelClamped;                // 0x805F9978 (last clamped music level)
 extern f32  lbl_805F997C;                // 0x805F997C
-extern u8   lbl_805FB09C[];              // 0x805FB09C (per action: ready flag, sActionReady in combat_hud.cpp)
+extern "C" u8   sCombatHudActionReady[];              // 0x805FB09C (per action: ready flag, sActionReady in combat_hud.cpp)
 extern u8   lbl_805FB0A8[];              // 0x805FB0A8
 extern u8   lbl_805FB0A9[];              // 0x805FB0A9
 extern s32  lbl_805FB0B0[];              // 0x805FB0B0
@@ -160,7 +160,7 @@ extern u8   gSelectionHudVisible[];              // 0x805FB0BE
 
 extern s32  lbl_805FB2D8;                // 0x805FB2D8
 extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
-extern u8*  lbl_805FB5A8;                // 0x805FB5A8 (texture manager)
+extern u8*  gTextureCache;                // 0x805FB5A8 (texture manager)
 extern void* gVoiceSfxHandle;               // 0x805FBBAC (sound context)
 extern u8   gMusicLoaded;                // 0x805FBBB3 (music enabled flag)
 extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
@@ -198,7 +198,7 @@ void ShowSelectionHUD(void) {
     UIEvent_SendToAllScreens(0x94B21702);
     ScreenSetsActivate(gScreenSets, 0x7A1060A7);
     for (s32 i = 0; i < 2; i++) {
-        if (lbl_805FB09C[i] == 0) UIEvent_SendToAllScreens(gSelectionHudNotReadyEvents[i]);
+        if (sCombatHudActionReady[i] == 0) UIEvent_SendToAllScreens(gSelectionHudNotReadyEvents[i]);
     }
 
     u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
@@ -713,36 +713,36 @@ void* TextureLoad(const char* name) {
         }
     }
 
-    u8* tex = fn_8016A08C(file);
+    u8* tex = TextureCache_FindByName(file);
     if (tex != NULL) {
         *(s32*)(tex + 0x24) += 1;
         return tex;
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
     }
 
     strcat(path, "_0");   // 0x805F961C
-    tex = fn_8016A08C(file);
+    tex = TextureCache_FindByName(file);
     if (tex != NULL) {
         *(s32*)(tex + 0x24) += 1;
         return tex;
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
     }
     tex = fn_801D8D80(path, file);
     if (tex != NULL) {
-        TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
+        TextureOwner_ReleaseSlot(gTextureCache, tex);
         return tex;
     }
     return NULL;

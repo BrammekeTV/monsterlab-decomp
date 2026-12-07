@@ -45,7 +45,7 @@ s32   ObjDbPickFreeNodeInGroup(void* db, s32 id);                        // 0x80
 
 extern u8 gGame[];                         // 0x803B53A0
 extern u8 gWorldState[];                   // 0x803E6D00
-extern u8 lbl_803C4298[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
+extern u8 gScriptCtx[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
 extern u8 lbl_805FB0E1;
 extern s32* gConversationVoiceHandle;
 extern u32 gConversationFlags;
@@ -90,7 +90,7 @@ s8    PartGetQuality(const PartInstance* p);
 
 extern u8 gGame[];                         // 0x803B53A0
 extern u8 gWorldState[];                   // 0x803E6D00
-extern u8 lbl_803C4298[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
+extern u8 gScriptCtx[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
 extern u8 lbl_805FB0E1;
 extern s32* gConversationVoiceHandle;
 extern u32 gConversationFlags;
@@ -103,7 +103,7 @@ extern f32 lbl_805FEB0C;                   // 0.0f
 extern f32 lbl_805FEB80;                   // 0.8f
 extern f32 lbl_805FEB48;                   // 2.0f
 
-extern u8* lbl_805FBBE0;                   // save block pointer
+extern u8* gSaveSystem;                   // save block pointer
 extern s32 lbl_805F90A0;
 extern char gMonsterNameText[];
 
@@ -169,12 +169,12 @@ extern const char gDefaultSystemMessage[];          // default system message
 extern const char gSystemMessageLineSeparator[];          // line separator
 extern const char gSystemMessageLineFormat[];          // line format
 extern f32 lbl_80600078;
-extern s32 lbl_805FB51C;
+extern "C" s32 lbl_805FB51C;
 extern s32 lbl_805FB63C;
 extern s32 lbl_805FB630;
 extern s32 lbl_805FB628;
 extern s32 lbl_805FB62C;
-extern s32 lbl_805FBA30;
+extern s32 gAudioOverride;
 // @@DECLS@@
 }
 extern "C++" {
@@ -309,15 +309,15 @@ void StopUsingAnimatedCamera(void) {
                 u8* ent = *(u8**)(*(u8**)(zone + 0xA8) + i * 4);
                 if (*(u32*)(ent + 0x4) == 0xCC05AC21u) {  // "CIAnimatedProp"
                     *(u8*)(ent + 0x54) = 0;
-                    u8* cam = *(u8**)(lbl_803C4298 + 4);
+                    u8* cam = *(u8**)(gScriptCtx + 4);
                     (*(void (**)(void*))(*(u8**)cam + 0x10))(cam);
-                    cam = *(u8**)(lbl_803C4298 + 4);
+                    cam = *(u8**)(gScriptCtx + 4);
                     (*(void (**)(void*, s32))(*(u8**)cam + 0x14))(cam, 0);
-                    cam = *(u8**)(lbl_803C4298 + 4);
+                    cam = *(u8**)(gScriptCtx + 4);
                     (*(void (**)(void*))(*(u8**)cam + 0x94))(cam);
-                    cam = *(u8**)(lbl_803C4298 + 4);
+                    cam = *(u8**)(gScriptCtx + 4);
                     (*(void (**)(void*, s32))(*(u8**)cam + 0x24))(cam, *(s32*)(*(u8**)(*(u8**)gWorldState + 0x8) + 0x4));
-                    cam = *(u8**)(lbl_803C4298 + 4);
+                    cam = *(u8**)(gScriptCtx + 4);
                     (*(void (**)(void*, s32))(*(u8**)cam + 0x50))(cam, 0);
                 }
             }
@@ -329,9 +329,9 @@ void StopUsingAnimatedCamera(void) {
 // Switches the camera object to mode 6 and aims it along the vector from target+0x80 to
 // target+0x98: positions it 0.8 units behind the start point and sets its blend time to 2.0.
 void TransitionToRopeCamera(void) {
-    u8* cam = *(u8**)(lbl_803C4298 + 4);
+    u8* cam = *(u8**)(gScriptCtx + 4);
     (*(void (**)(void*, s32))(*(u8**)cam + 0xC))(cam, 6);
-    u8* t = *(u8**)(lbl_803C4298 + 8);
+    u8* t = *(u8**)(gScriptCtx + 8);
     f32 dx = *(f32*)(t + 0x98) - *(f32*)(t + 0x80);
     f32 dy = *(f32*)(t + 0x9C) - *(f32*)(t + 0x84);
     f32 dz = *(f32*)(t + 0xA0) - *(f32*)(t + 0x88);
@@ -351,10 +351,10 @@ void TransitionToRopeCamera(void) {
     pos[0] = *(f32*)(t + 0x80) - back[0];
     pos[1] = *(f32*)(t + 0x84) - back[1];
     pos[2] = *(f32*)(t + 0x88) - back[2];
-    cam = *(u8**)(lbl_803C4298 + 4);
+    cam = *(u8**)(gScriptCtx + 4);
     // Slot 0x2C also receives two Vec3 by value on the stack: `back` then `dir`.
     (*(void (**)(void*, f32*, u8*, const f32*, const f32*))(*(u8**)cam + 0x2c))(cam, pos, t + 0x98, back, dir);
-    cam = *(u8**)(lbl_803C4298 + 4);
+    cam = *(u8**)(gScriptCtx + 4);
     (*(void (**)(void*, f32))(*(u8**)cam + 0x30))(cam, lbl_805FEB48);
 }
 
@@ -397,9 +397,9 @@ void TransmitMonster(void) {
     *(f32*)(ev + 0x10) = gSelectedMonsterDefense;
     s32 idx = fn_801138F8();
     lbl_805F90A0 = idx;
-    u8* mon = *(u8**)(lbl_805FBBE0 + 0xA30 + idx * 4);
+    u8* mon = *(u8**)(gSaveSystem + 0xA30 + idx * 4);
     fn_8013E454(mon);
-    *(u8**)(lbl_805FBBE0 + 0x114) = mon;
+    *(u8**)(gSaveSystem + 0x114) = mon;
     for (s32 i = 0; i < 5; i++) {
         u8* part = *(u8**)(mon + 4 + i * 4);
         u8* o = ev + i * 0x10;
@@ -880,10 +880,10 @@ s32 BounceAlphaTask_Callback(u8* obj, f32 dt) {
 // 0x801EE588
 // Blocking system-message screen: shows text a0 (default gDefaultSystemMessage), one line per "\n"
 // separator, centred on the screen, redrawing every frame until the callback a1 returns non-zero.
-// Suspends the home-button state lbl_805FBA30 while it runs and restores it afterwards.
+// Suspends the home-button state gAudioOverride while it runs and restores it afterwards.
 void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
-    s32 savedHome = lbl_805FBA30;
-    lbl_805FBA30 = 0;
+    s32 savedHome = gAudioOverride;
+    gAudioOverride = 0;
     const char* msg = a0;
     if (msg == NULL) msg = gDefaultSystemMessage;
     s32 wasRendering = 0;
@@ -944,7 +944,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         RendBeginFrame();
         RendClear(7, (s32)0xFF000000, 0, lbl_80600078);
     }
-    lbl_805FBA30 = savedHome;
+    gAudioOverride = savedHome;
 }
 
 // @@APPEND@@

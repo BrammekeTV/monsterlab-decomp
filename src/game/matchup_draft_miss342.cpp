@@ -7,14 +7,14 @@
 #include "game/part.h"
 
 extern "C++" u8 gFlag805FB948;
-extern "C++" u8 gIdPool[];
-extern "C++" MEMAllocator gSysAllocator;
+extern "C++" u8 gSirLoader[];
+extern "C" MEMAllocator gSysAllocator;
 extern "C++" u8* gWorldState;
 extern "C++" s32 gZoneResourceSize;
 struct StringTable;
 extern "C++" StringTable* gStringTable;  // 0x805FB910
 extern "C++" StringTable* gStringTable2;  // 0x805FB90C
-extern "C++" u8* lbl_805FBBE0;
+extern "C++" u8* gSaveSystem;
 
 typedef void (*VFn)(void* self, ...);
 typedef u8* (*VFnPtr)(void* self, ...);
@@ -38,10 +38,10 @@ BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
 void   ScreenText_Flush(void);                                      // 0x8012189C
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 
-extern u8  lbl_803C4298[];
+extern u8  gScriptCtx[];
 extern u8  gTextureSlots[];
-extern u8  lbl_803F22D8[];
-extern u8  lbl_803F2088[];
+extern u8  gInput[];
+extern u8  gLocalMonsterName[];
 extern s32 lbl_805FB22C;
 extern s32 gNextTextureSlot;
 extern s32 gTextureSlotsInUse;
@@ -76,7 +76,7 @@ static void ResetIdTable(s32 arg5) {
     gTextureSlotsInUse = 0;
     lbl_805FB228 = 0;
     do {
-        *(void**)(rec + 0x0) = IdPoolNext(gIdPool);
+        *(void**)(rec + 0x0) = IdPoolNext(gSirLoader);
         *(s32*)(rec + 0x4) = 0;
         *(s32*)(rec + 0x38) = 0;
         SysSprintf((char*)(rec + 0x8), gIdNameFormat, arg5);
@@ -129,7 +129,7 @@ static const char* LabTextFromId(s32 id) {
 // 0x8013E3BC
 // Copies up to 15 characters of src into the shared name buffer and returns it.
 char* Matchup_SetOpponentName(const char* src) {
-    return strncpy((char*)lbl_803F2088, src, 15);
+    return strncpy((char*)gLocalMonsterName, src, 15);
 }
 
 

@@ -66,7 +66,8 @@ struct ScreenList {          // SIR_SCREENS
 // ---- data ----
 extern s32   gUiActive;                         ORIG(0x805F81A8)
 s32          gUiQuitRequested;                  ORIG(0x805FAE88)
-s32          gUiFlag8C;                         ORIG(0x805FAE8C)
+extern "C" { extern s32          lbl_805FAE8C; }
+s32          lbl_805FAE8C;                         ORIG(0x805FAE8C)
 void*        gPendingScreens;                   ORIG(0x805FAE90)
 s32          gPendingScreenId;                  ORIG(0x805FAE94)
 s32          gPendingScreenArg1;                ORIG(0x805FAE98)
@@ -75,7 +76,7 @@ f32          gPendingScreenTimer;               ORIG(0x805FAEA0)
 void*        gEventMgr;                        ORIG(0x805FB6C8)
 void*        gScreenSets;                       ORIG(0x805FB654)
 extern void* lbl_805FB658; extern void* gFontList; extern void* gUIPadState;
-extern u32   gGlobalBinaryField844;             // 0x805FB888
+extern "C" u32   gGlobalBinaryField844;             // 0x805FB888
 struct StringTable;
 extern StringTable* gStringTable;                      // 0x805FB910
 extern u8    gGame[];                           // 0x803B53A0
@@ -88,7 +89,7 @@ extern u8    lbl_80359420[];
 extern "C++" s32   gZoneResourceSize;                 ORIG(0x805FB94C)
 extern void* gResourceDb;                       ORIG(0x805FB218)
 
-static const f32 kZero = 0.0f;                  ORIG(0x805FC690)
+static const f32 lbl_805FC690 = 0.0f;                  ORIG(0x805FC690)
 
 extern "C" void GameFlowDelayedSignal(s32 id, s32 arg1, s32 arg2, f32 delay);
 // 0x8000C7D0
@@ -121,11 +122,11 @@ BOOL GameFlowStopped(void) {
 // 0x8000C838
 void UiUpdate(f32 dt) {
     if (gUiActive != 0) {
-        if (gPendingScreenTimer > kZero) {
+        if (gPendingScreenTimer > lbl_805FC690) {
             gPendingScreenTimer -= dt;
-            if (gPendingScreenTimer <= kZero) {
+            if (gPendingScreenTimer <= lbl_805FC690) {
                 EventSend(gEventMgr, SIR_SCREENS, 0, gPendingScreenId, 0, 0, 0, 0);
-                gPendingScreenTimer = kZero;
+                gPendingScreenTimer = lbl_805FC690;
             }
         }
 

@@ -16,8 +16,8 @@ extern void* gLab;                    // 0x805FBBC8
 extern u8    gWorldState[];           // 0x803E6D00
 extern "C++" void* gEventMgr;               // 0x805FB6C8
 extern void* gStringTable2;           // 0x805FB90C
-extern u8    lbl_803C2A20[];          // block holding the GameDb pointer at +0xDC8
-extern u8    lbl_803C4298[];          // level info block
+extern "C" u8    sSirHeader[];          // block holding the GameDb pointer at +0xDC8
+extern u8    gScriptCtx[];          // level info block
 extern u8    gTextVarScratch[];          // 0x80-byte text scratch buffer
 extern void* gActiveConversation;            // active conversation object
 extern void* gConversationVoiceHandle;            // pending conversation voice SFX handle
@@ -26,7 +26,7 @@ extern u8    gPlayerOptionFlag;            // player option flag
 extern s32   gConversationNpcLineId;            // NPC line id
 extern s32   gConversationNameId;            // name id
 extern u8    gGameDbReleased;            // one-shot flag for the GameDb release
-extern void* lbl_805FBBE0;            // save block pointer
+extern void* gSaveSystem;            // save block pointer
 extern f32   lbl_805FD2D4;            // float constant
 extern f32   lbl_805F8738;            // float global
 
@@ -111,7 +111,7 @@ void SetNameID(s32 a0) {
 void ConversationCameraUpdate(f32 a0) {
     if (gActiveConversation != 0) {
         ConversationAimCamera();
-        u8* obj = *(u8**)(lbl_803C4298 + 4);
+        u8* obj = *(u8**)(gScriptCtx + 4);
         void (*fn)(void*, f32) = *(void (**)(void*, f32))(*(u8**)obj + 0x30);
         fn(obj, a0);
     }
@@ -185,7 +185,7 @@ void ShowEventPopup(s32 /*r3: overwritten before use*/, u32 a1) {
 // 0x80051F04
 // Writes the current monster's name into the scratch buffer and returns it.
 u8* TextVar_MonsterName(void) {
-    u8* m = SaveGetCurrentMonster((u8*)lbl_805FBBE0);
+    u8* m = SaveGetCurrentMonster((u8*)gSaveSystem);
     MonsterGetName(m, (char*)gTextVarScratch, 0x20);
     return gTextVarScratch;
 }
@@ -207,7 +207,7 @@ u8* TextVar_LabCounterDiff(void) {
     memset(gTextVarScratch, 0, 0x80);
     s32 v = 0;
     if (gLab != 0) {
-        v = *(s32*)((u8*)gLab + 0x68) - *(s32*)((u8*)lbl_805FBBE0 + 0x128);
+        v = *(s32*)((u8*)gLab + 0x68) - *(s32*)((u8*)gSaveSystem + 0x128);
     }
     fn_8033B310(v, gTextVarScratch, 10);
     return gTextVarScratch;
@@ -224,7 +224,7 @@ u8* TextVar_BuildString(void) {
 // Releases the GameDb buffer. The first call while the GameDb object exists only sets a flag;
 // later calls destroy the object (vtable slot 0x8 with -1) and free the buffer. Always clears both.
 void GameDbRelease(void) {
-    u8* obj = *(u8**)(lbl_803C2A20 + 0xDC8);
+    u8* obj = *(u8**)(sSirHeader + 0xDC8);
     if (obj != 0) {
         if (gGameDbReleased == 0) {
             gGameDbReleased = 1;
@@ -235,7 +235,7 @@ void GameDbRelease(void) {
         }
     }
     gGameDb = 0;
-    *(void**)(lbl_803C2A20 + 0xDC8) = 0;
+    *(void**)(sSirHeader + 0xDC8) = 0;
 }
 
 // 0x8005265C

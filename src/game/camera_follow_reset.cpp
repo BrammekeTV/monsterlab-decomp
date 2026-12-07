@@ -5,7 +5,7 @@
 extern "C" {
 void fn_800DE28C(u8* out, u8* obj, f32 up);    // 0x800DE28C (out = obj's 0x50 vector, z + up)
 f32  fn_8033F1FC(f32 y, f32 x);                // 0x8033F1FC (MSL atan2)
-extern u8 lbl_803C4298[];                      // 0x803C4298 (+8: the camera object)
+extern u8 gScriptCtx[];                      // 0x803C4298 (+8: the camera object)
 }
 
 // 0x800E02A8
@@ -16,7 +16,7 @@ extern u8 lbl_803C4298[];                      // 0x803C4298 (+8: the camera obj
 // 0x6C and 0x70 = 12.5; 0x48 = 1.3; 0xC0 = 1.0).
 extern "C" void FollowCamera_SetPose(u8* st, const f32* eye) {
     f32 at[3];
-    fn_800DE28C((u8*)at, *(u8**)(lbl_803C4298 + 0x8), 1.3f);
+    fn_800DE28C((u8*)at, *(u8**)(gScriptCtx + 0x8), 1.3f);
     *(f32*)(st + 0x24) = at[0];
     *(f32*)(st + 0x28) = at[1];
     *(f32*)(st + 0x2C) = at[2];

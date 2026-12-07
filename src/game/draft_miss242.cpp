@@ -35,14 +35,14 @@ BOOL  SirLoader_IsRequestDone(u8* obj, u32* handle);                          //
 BOOL  NetDriver_IsServerOrOffline(void);                                          // 0x801F5220
 
 extern u8  lbl_80348F38[];   // 0x80348F38 (shader/overlay dispatch table)
-extern u8  lbl_803C4298[];   // 0x803C4298
+extern u8  gScriptCtx[];   // 0x803C4298
 extern u8  lbl_805FB2F3;     // 0x805FB2F3
 extern s8  lbl_805FB210;     // 0x805FB210
 }
 
 extern "C++" void SessionRestoreZoneObjects(u8* s);   // 0x80012534
 extern u8  gGame[];            // 0x803B53A0
-extern u8  gIdPool[];          // 0x8048A8F0
+extern u8  gSirLoader[];          // 0x8048A8F0
 extern u8  gWorldState[];      // 0x803E6D00 (+0 holds the world pointer)
 extern u8  gZoneLists[];       // 0x803E9FD4 (8 lists of { data, count, owned }, 0x18 apart)
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
@@ -199,8 +199,8 @@ void WorldPreUpdate(void* world) {
         u8* e = fn_80138864(w, i);
         if (e == NULL) break;
         u32 handle = *(u32*)(e + 0x20);
-        if (SirLoader_IsRequestDone(gIdPool, &handle)) {
-            *(void**)(e + 0x20) = IdPoolNext(gIdPool);
+        if (SirLoader_IsRequestDone(gSirLoader, &handle)) {
+            *(void**)(e + 0x20) = IdPoolNext(gSirLoader);
             if (*(s32*)(e + 4) == 1) *(s32*)(e + 4) = 2;
             else *(s32*)(e + 4) = 0;
         }
@@ -448,7 +448,7 @@ void SessionBegin(void* session) {
         }
 
         *(f32*)(s + 0x204) = 0.5f;
-        u8* p = *(u8**)(lbl_803C4298 + 4);
+        u8* p = *(u8**)(gScriptCtx + 4);
         (*(FnV1*)(*(u8**)p + 0x94))(p);
     }
 

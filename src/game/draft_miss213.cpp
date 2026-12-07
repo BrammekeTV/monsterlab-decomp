@@ -17,7 +17,7 @@ extern f32 lbl_805FEB0C;  // 0.0f
 void QuatGetAxisXY(const Quat* q, Vec3* out);  // 0x801453BC
 Vec3 Vec3PerpendicularRescaled(u8* a, f32* b);               // 0x80124610
 
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 
 s32 TextIdFromHash(u32 hash);  // 0x80120D34
 int SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EFC
@@ -88,20 +88,20 @@ extern "C++" void* gScreenSets;  // 0x805FB654
 extern "C++" u32* gZoneBase;     // 0x803C7434
 extern "C++" void* gEventMgr;
 extern u8 gGame[];
-extern u8 gIdPool[];
+extern u8 gSirLoader[];
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 extern u8 gFlag805FB948;
 extern f32 lbl_805FEE98;  // 0.0f
 extern f32 lbl_805FEE9C;  // 0.5f
 extern f32 lbl_805FEEA0;  // 1.0f
-extern u8 lbl_803C4298[];
-extern u8 lbl_8047C640[];
+extern u8 gScriptCtx[];
+extern u8 gCamera[];
 extern u8 lbl_8040D500[];
 extern void* gCurrentCamera;
 extern u8 lbl_805FB1A1;
 extern s8 lbl_805FB210;
-extern s32 gCurrentMemPool;
+extern "C" s32 gCurrentMemPool;
 extern u8 lbl_805FB2F3;
 extern "C++" u8 sWorldReady;       // 0x805FB2F0
 extern "C++" u8 sReadyPending;     // 0x805FB2F1 (static in world_update.cpp)
@@ -508,7 +508,7 @@ void fn_8011D9C0(u8* self) {  // self unused
     Pair213 pairs[10];
     s32 n = 0;
     for (s32 i = 0; i < 10; i++) {
-        s32 v = *(s32*)(lbl_805FBBE0 + i * 4 + 0x9A8);
+        s32 v = *(s32*)(gSaveSystem + i * 4 + 0x9A8);
         if (v != 0) {
             u8* recs = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x80E0);
             u32 hash = *(u32*)(recs + i * 0x4C + 4);
@@ -542,7 +542,7 @@ void fn_8011DF20(u8* self) {
     Pair213 pairs[12];
     s32 n = 0;
     for (s32 i = 0; i < 12; i++) {
-        s32 v = (s32)fn_8022CD34(lbl_805FBBE0, i);
+        s32 v = (s32)fn_8022CD34(gSaveSystem, i);
         if (v != 0) {
             u8* recs = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x3E60);
             u32 hash = *(u32*)(recs + i * 0xC + 4);
@@ -575,7 +575,7 @@ void fn_8011E440(u8* self) {  // self unused
     Pair213 pairs[6];
     s32 n = 0;
     for (s32 i = 0; i < 6; i++) {
-        s32 v = *(s32*)(lbl_805FBBE0 + i * 4 + 0xA04);
+        s32 v = *(s32*)(gSaveSystem + i * 4 + 0xA04);
         if (v != 0) {
             u8* recs = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x7040);
             u32 hash = *(u32*)(recs + i * 8 + 4);
@@ -615,7 +615,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
             fn_800E5684(a);
             u8* b = World_FindObjectKind15(0);
             if (b != NULL) *(u8*)(b + 0x54) = 0;
-            u8* cam = *(u8**)(lbl_803C4298 + 4);
+            u8* cam = *(u8**)(gScriptCtx + 4);
             (*(VCamFn213*)(*(u8**)cam + 0x10))(cam);
         }
     }
@@ -626,10 +626,10 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     if (PortModRoomsTick()) return;   // PC port: a mod's hotspot was clicked
 
     if (*(s32*)(self + 0x104) < 0x40 && WasButtonPressed(1) != 0) {
-        *(s32*)(lbl_805FBBE0 + 0x100) = 0;
+        *(s32*)(gSaveSystem + 0x100) = 0;
         *(s32*)(self + 0x108) = *(s32*)(*(u8**)(self + *(s32*)(self + 0x104) * 4) + 0x2C);
         WorldSendEvent(gGame + 0xD5F0, (s32)0xAE2DA05Du, 0, 0, 1);
-        if (*(s32*)(lbl_805FBBE0 + 0x100) == 0) {
+        if (*(s32*)(gSaveSystem + 0x100) == 0) {
             EventSend(gEventMgr, *(u8**)(self + *(s32*)(self + 0x104) * 4), NULL, 0x6D2D1C4Fu, 0, 0, 1, 1);
             *(s32*)(self + 0x108) = 0;
         }
@@ -642,10 +642,10 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     *(s32*)(self + 0x144) = 0;
 
     f32 mtx[3][4];
-    u8* cam = *(u8**)(lbl_803C4298 + 4);
+    u8* cam = *(u8**)(gScriptCtx + 4);
     (*(VMtxFn213*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
-    CameraSetMatrix(lbl_8047C640, mtx);
-    UIView_BeginFrame(lbl_803C4298);
+    CameraSetMatrix(gCamera, mtx);
+    UIView_BeginFrame(gScriptCtx);
     void* view = gCurrentCamera;
     f32 center[3];   // UIEngine_GetCursorPosImpl writes x, y, z
     UIEngine_GetCursorPosImpl(center, gScreenSets);
@@ -675,7 +675,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
         if (sp[0] > lbl_805FEEA0) continue;
         if (sp[1] > lbl_805FEEA0) continue;
         f32 va[3], vb[3], dir[3];
-        Entity_GetOrientationAxes(*(u8**)(lbl_803C4298 + 4), va, vb, dir);
+        Entity_GetOrientationAxes(*(u8**)(gScriptCtx + 4), va, vb, dir);
         Vec3 n = Vec3Normalized(Vec3{dir[0], dir[1], dir[2]});
         f32 off[3] = {n.x * rad, n.y * rad, n.z * rad};
         f32 pos2[3] = {pos[0] + off[0], pos[1] + off[1], pos[2] + off[2]};
@@ -700,7 +700,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     }
     {   // PC port: a mod's hotspot under the pointer, nearer than the level's target, takes the pointer from it
         f32 va[3], vb[3], dir[3];
-        Entity_GetOrientationAxes(*(u8**)(lbl_803C4298 + 4), va, vb, dir);
+        Entity_GetOrientationAxes(*(u8**)(gScriptCtx + 4), va, vb, dir);
         if (PortModRoomsPick(view, center, dir, best != -1 ? bestD : -1.0f)) best = -1;
     }
     s32 cur = *(s32*)(self + 0x104);
@@ -739,28 +739,28 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
     if (*(u8*)(self + 0x120) == 0) SysSprintf((char*)(self + 0x124), lbl_805F8FEC, name, lbl_805F8FF4);
     if (*(u8*)(self + 0x122) == 0) {
         u32 size = World_CalcDataSize();
-        void* h = SirLoad(gIdPool, (const char*)(self + 0x124), *(void**)self, size & ~0x7FFu, -1);
+        void* h = SirLoad(gSirLoader, (const char*)(self + 0x124), *(void**)self, size & ~0x7FFu, -1);
         fn_8012A790(self + 0x118, &h);
         *(u8*)(self + 0x122) = 1;
     }
     s32 ready = 0;
     if (*(u8*)(self + 0x122) != 0) {
         u32 key = *(u32*)(self + 0x118);
-        if (SirLoader_IsRequestDone(gIdPool, &key)) ready = 1;
+        if (SirLoader_IsRequestDone(gSirLoader, &key)) ready = 1;
     }
     if (ready != 0) {
         if (*(u8*)(self + 0x123) == 0) {
             World_LayoutZoneTables(*(u8**)self);
             u32 size = Zone_GetMemoryBudget(0);
             u32* zone = (u32*)fn_8012F62C(&gZoneBase, 0);
-            void* h = SirLoad(gIdPool, (const char*)(self + 0x124), (void*)(uintptr_t)*zone, size, 0);
+            void* h = SirLoad(gSirLoader, (const char*)(self + 0x124), (void*)(uintptr_t)*zone, size, 0);
             fn_8012A790(self + 0x11C, &h);
             *(u8*)(self + 0x123) = 1;
         }
         ready = 0;
         if (*(u8*)(self + 0x123) != 0) {
             u32 key = *(u32*)(self + 0x11C);
-            if (SirLoader_IsRequestDone(gIdPool, &key)) ready = 1;
+            if (SirLoader_IsRequestDone(gSirLoader, &key)) ready = 1;
         }
         if (ready != 0) {
             WorldUnloadLevel(self);
@@ -806,7 +806,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
         *(u8*)(self + 6) = 0;
         fn_8012CDF8(*(u8**)(*(u8**)self + 0x10));
         fn_8012CDF8(*(u8**)(*(u8**)self + 0x14));
-        u8* c = lbl_803C4298;
+        u8* c = gScriptCtx;
         if (*(u8*)(c + 0x1F) != 0) {
             NetDriver_IsServerOrOffline();
             SessionBegin(gGame + 0x5C8);
@@ -814,7 +814,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
         } else {
             fn_8012A76C(c, 0x80);
         }
-        *(u8*)(lbl_803C4298 + 0x1F) = 0;
+        *(u8*)(gScriptCtx + 0x1F) = 0;
         fn_801F5414((u8*)(uintptr_t)3);
         u32 off = *(u32*)(GetGlobalSettings() + 4);
         u32* zone = (u32*)fn_8012F62C(&gZoneBase, 0);

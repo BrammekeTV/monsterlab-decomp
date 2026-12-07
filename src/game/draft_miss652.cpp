@@ -6,7 +6,7 @@ extern "C" {
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);         // 0x801C4B90
 void fn_801C5CC0(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
 
-extern u8  lbl_803C4298[];   // 0x803C4298
+extern u8  gScriptCtx[];   // 0x803C4298
 
 extern f32 lbl_805FD468;     // 0x805FD468 (0.0f)
 extern f32 lbl_805FD480;     // 0x805FD480 (0.5f)
@@ -44,7 +44,7 @@ void Projectile_ComputeHalfExtent(u8* p) {
 
     if (flags & 0x2000) {
         u8* pos = *(u8**)(p + 0x4);
-        u8* tgt = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
+        u8* tgt = *(u8**)(*(u8**)(gScriptCtx + 0x4) + 0x4);
         f32 px = *(f32*)(pos + 0x0);
         f32 py = *(f32*)(pos + 0x4);
         f32 pz = *(f32*)(pos + 0x8);

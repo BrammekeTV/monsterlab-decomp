@@ -2452,7 +2452,7 @@ static SirError ZoneRecordPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
     return ZoneListPlan(plan, image, imageSize, Be32(image + off + 0x10));
 }
 
-// ---- screen set database (header slot 0xDC0, the game's lbl_805FB218)
+// ---- screen set database (header slot 0xDC0, the game's gResourceDb)
 //
 // UIEngine_LoadUIScreenSet looks a screen set up by name hash: fn_801EBE74 does a binary search
 // in the table object at +0x20 of the database, {entries, count}, whose 8-byte entries are

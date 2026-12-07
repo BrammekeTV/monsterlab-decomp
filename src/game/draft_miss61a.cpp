@@ -2,8 +2,8 @@
 #include "game/fp_convert.h"
 #include "game/part.h"  // GameDb, gGameDb, TextIdFromHash
 
-// Save block pointer: the global holds a pointer to the save block (read as *(u8**)lbl_805FBBE0).
-extern "C++" u8 lbl_805FBBE0[];
+// Save block pointer: the global holds a pointer to the save block (read as *(u8**)gSaveSystem).
+extern "C++" u8 gSaveSystem[];
 extern "C++" u8 lbl_8036D314[];           // 0x8036D314, address stored into object vtable slot
 
 extern "C++" const char gQuestCounterFormat[];   // 0x805F8F94, "%d/%d" format
@@ -30,7 +30,7 @@ typedef void (*VSetupFn)(u8* self, u8* a, u8* b, u8* c);
 // List record lookup shared by QuestLogBook_IsComplete, QuestLogBook_HasCounter and QuestLogBook_GetCounter. NULL when index >= count (+0x2C).
 static u8* GetListRecord(u8* arg0, s32 arg1) {
     if (arg1 >= *(s32*)(arg0 + 0x2C)) return NULL;
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = *(u8**)gSaveSystem;
     if (*(u8*)(arg0 + 0x2B) != 0) return SaveGetJournalMessage(save, arg1 + 1, 0);
     return SaveGetJournalMessage(save, 0, *(s32*)(arg0 + 0x2C) - arg1 - 1);
 }
@@ -130,7 +130,7 @@ u8* QuestLogBook_Init(u8* arg0) {
 
 // 0x8011EDAC
 s32 fn_8011EDAC(u8* arg0) {
-    s32 id = fn_80222994(*(u8**)lbl_805FBBE0);
+    s32 id = fn_80222994(*(u8**)gSaveSystem);
     return id != -1;
 }
 
@@ -161,7 +161,7 @@ char* QuestLogBook_GetCounter(u8* arg0, s32 arg1) {
 
 // 0x8011F2FC
 s32 fn_8011F2FC(u8* arg0) {
-    return fn_80226C2C(*(u8**)lbl_805FBBE0) != 0;
+    return fn_80226C2C(*(u8**)gSaveSystem) != 0;
 }
 
 }  // extern "C"

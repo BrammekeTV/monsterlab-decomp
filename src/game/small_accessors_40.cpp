@@ -12,7 +12,7 @@ extern u8* gBugCatching;
 extern f32 lbl_805FCAAC;
 extern s32 lbl_805FAFD8;
 extern u8* lbl_805FAFE8;
-extern u8 lbl_805FB099;
+extern "C" u8 sCombatHudLocked;
 
 extern void* gActiveConversation;
 extern u8 lbl_805FB0E3;
@@ -20,7 +20,7 @@ extern u8 lbl_805FB0E4;
 extern u8 lbl_805F8740[];
 extern u8 lbl_805F8744[];
 extern u8* gGameDb;
-extern u8 lbl_803C2A20[];
+extern "C" u8 sSirHeader[];
 
 extern s32 gIngredientSelection;
 extern u8 lbl_805FB290;
@@ -78,7 +78,7 @@ extern "C" void CatchObject_Release(u8* a3, s32 a4) { *(s32*)(a3 + 0x38) = a4; }
 extern "C" s32 CheckResult(void) { return *(s32*)(*(u8**)(lbl_805FAFE8 + 0xCC) + 0x48); }
 
 // 0x80046F54
-extern "C" u32 CombatHud_ChoiceMade(void) { return lbl_805FB099; }
+extern "C" u32 CombatHud_ChoiceMade(void) { return sCombatHudLocked; }
 
 // Character.
 // 0x8004CED8
@@ -107,7 +107,7 @@ extern "C" u8* TextVar_Newline(void) { return lbl_805F8740; }
 extern "C" u8* TextVar_CarriageReturn(void) { return lbl_805F8744; }
 
 // 0x80052384
-extern "C" void GameDbRestorePointer(void) { gGameDb = *(u8**)(lbl_803C2A20 + 0xDC8); }
+extern "C" void GameDbRestorePointer(void) { gGameDb = *(u8**)(sSirHeader + 0xDC8); }
 
 // Math.
 // 0x800545EC

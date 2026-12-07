@@ -9,7 +9,7 @@ extern "C" {
 
 extern "C" {
 extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
-extern u8  lbl_805FBBE0[];                // 0x805FBBE0 (save block pointer)
+extern u8  gSaveSystem[];                // 0x805FBBE0 (save block pointer)
 
 void CreaturesBook_Step(u8* arg0, s32 arg1);   // 0x8011726C
 u8*  IngredientsBook_GetSelectedCount(u8* ingredients);        // 0x80118C24 (selected ingredient entry or NULL)

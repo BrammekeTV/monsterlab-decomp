@@ -17,8 +17,8 @@ extern u8   lbl_805FB1A1;
 extern u8   lbl_805FB1A4[];
 extern u8   lbl_805FBB54[];
 extern f32  lbl_805FE4B8;
-extern u8   lbl_805FB580[];
-extern u8   lbl_805FB590[];
+extern "C" u8   sDisplayFps[];
+extern "C" u8   sGpuFps[];
 extern u8   lbl_805FF490[];
 extern u8   lbl_805FF530[];
 extern s32  gExperimentGrade;
@@ -130,8 +130,8 @@ extern "C" void fn_800CAAC4(u8* a3) {
 // The next three store constants through their out pointers.
 // 0x8015EB28
 extern "C" void fn_8015EB28(s32 a3, u8* a4, u8* a5) {
-    *(f32*)a4 = *(f32*)lbl_805FB590;
-    *(f32*)a5 = *(f32*)lbl_805FB580;
+    *(f32*)a4 = *(f32*)sGpuFps;
+    *(f32*)a5 = *(f32*)sDisplayFps;
 }
 
 // 0x80166034

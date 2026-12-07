@@ -21,7 +21,7 @@ void* Stitching_FindCamera(void);                                        // 0x80
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (rotate quat about axis)
 
 extern f32 lbl_80347290[];      // 0x80347290
-extern u8  lbl_803C4298[];      // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel)
+extern u8  gScriptCtx[];      // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel)
 
 extern f32 lbl_805FE558;        // 0x805FE558 (0.0)
 extern f32 lbl_805FE594;        // 0x805FE594 (-70.0)
@@ -45,7 +45,7 @@ extern f32 lbl_805FE758;       // 0x805FE758 (0.5)
 extern f32 lbl_805FE76C;       // 0x805FE76C (0.01)
 extern f32 lbl_805FF6F8;       // 0x805FF6F8 (1.0)
 extern u8  lbl_805FB1A1;       // 0x805FB1A1
-extern u8* lbl_805FB608;       // 0x805FB608 (heap object: slot +0 = alloc)
+extern u8* gSgMem;       // 0x805FB608 (heap object: slot +0 = alloc)
 
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EF8
 void  GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 dt);                  // 0x800D2B1C
@@ -53,7 +53,7 @@ void  ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32
 s32   fn_80156A80(void);                                        // 0x80156A80 (screen width)
 extern s32 gScreenHeight;      // 0x805F938C
 extern s32 gScreenWidth;       // 0x805F9388
-extern u8  lbl_803C2A20[];     // 0x803C2A20 (+0x820: flag byte)
+extern "C" u8  sSirHeader[];     // 0x803C2A20 (+0x820: flag byte)
 extern u8  gGestureSpikeNames[];     // 0x8035F898 (debug overlay strings)
 extern const char lbl_805F8CB0[];   // 0x805F8CB0 ("%s")
 BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
@@ -113,7 +113,7 @@ extern "C" {
 
 // 0x800CF2F8
 // Per-frame step of a camera-attached effect: pushes the scale/offset through the vtable of the
-// block at +0x3020, moves the level objects (lbl_803C4298 +4/+8), sets the effect record's position
+// block at +0x3020, moves the level objects (gScriptCtx +4/+8), sets the effect record's position
 // (+0x58) and rotation (+0x64), advances the timer at +0x8C and signals the game flow after 0.2 s.
 void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     typedef void (*VFnF)(void* self, f32 v);
@@ -137,11 +137,11 @@ void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     pos[1] = pos[1] + off[1];
     pos[2] = pos[2] + off[2];
 
-    void* o4 = *(void**)(lbl_803C4298 + 0x4);
+    void* o4 = *(void**)(gScriptCtx + 0x4);
     (*(VFnP2*)(*(u8**)o4 + 0x2C))(o4, pos, off);
-    o4 = *(void**)(lbl_803C4298 + 0x4);
+    o4 = *(void**)(gScriptCtx + 0x4);
     (*(VFnP1*)(*(u8**)o4 + 0x1C))(o4, pos);
-    void* o8 = *(void**)(lbl_803C4298 + 0x8);
+    void* o8 = *(void**)(gScriptCtx + 0x8);
     (*(VFnF*)(*(u8**)o8 + 0x98))(o8, lbl_805FE558);
     Stitching_Flicker_Update(arg0 + 0x90, dt);
 
@@ -263,7 +263,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             if (v > lbl_805FE108) *(f32*)(arg0 + 0x2B4) = v;
         }
         s32 spike = 0;
-        if (*(u8*)(arg0 + 0x33C) != 0 || PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1039) != 0) {
+        if (*(u8*)(arg0 + 0x33C) != 0 || PadButtonPressedEdge(*(s32*)(gScriptCtx + 0x38) * 16 + 0x1039) != 0) {
             spike = 1;
         }
         if (spike != 0) {
@@ -281,7 +281,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             if (v > lbl_805FE108) *(f32*)(arg0 + 0x468) = v;
         }
         spike = 0;
-        if (*(u8*)(arg0 + 0x4F0) != 0 || PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x103B) != 0) {
+        if (*(u8*)(arg0 + 0x4F0) != 0 || PadButtonPressedEdge(*(s32*)(gScriptCtx + 0x38) * 16 + 0x103B) != 0) {
             spike = 1;
         }
         if (spike != 0) {
@@ -351,7 +351,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             hit = v > lbl_80346058[ClampIdx3(Experiment_GetGrade(0))];
         }
         if (hit == 0) {
-            hit = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1039) != 0;
+            hit = PadButtonHeld(*(s32*)(gScriptCtx + 0x38) * 16 + 0x1039) != 0;
         }
         if (hit != 0) {
             ArmWrestleArm_AddGaugeTotal2(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(Experiment_GetGrade(0))], dt);
@@ -364,7 +364,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
             hit = v > lbl_80346058[ClampIdx3(Experiment_GetGrade(0))];
         }
         if (hit == 0) {
-            hit = PadButtonHeld(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x103B) != 0;
+            hit = PadButtonHeld(*(s32*)(gScriptCtx + 0x38) * 16 + 0x103B) != 0;
         }
         if (hit != 0) {
             ArmWrestleArm_AddGaugeTotal1(*(u8**)(arg0 + 0x94), f - lbl_80346058[ClampIdx3(Experiment_GetGrade(0))], dt);
@@ -468,15 +468,15 @@ static void DbgGestureLine(u8* o, s32 flagOff, s32 valOff, s32 dstOff, const cha
 // Debug overlay for the gesture-input test: draws two columns (Wii remote / Nunchuk) of recognizer
 // state (cyclic direction, directional motion, drum, throw, spike, shake, tilt), the result of
 // GestureTest_FormatRecognizer for each recognizer, the key help, the screen position of the plane normal and the
-// two gravity/normal vectors. The flag byte at lbl_803C2A20+0x820 is set while it draws.
+// two gravity/normal vectors. The flag byte at sSirHeader+0x820 is set while it draws.
 void GestureTest_DrawOverlay(u8* arg0, f32 dt) {
     char buf[0x100];
     const char* str = (const char*)gGestureSpikeNames;
     s32 wasClear = 0;
 
-    if (*(u8*)(lbl_803C2A20 + 0x820) == 0) {
+    if (*(u8*)(sSirHeader + 0x820) == 0) {
         wasClear = 1;
-        *(u8*)(lbl_803C2A20 + 0x820) = 1;
+        *(u8*)(sSirHeader + 0x820) = 1;
     }
     s32 xr = fn_80156A80() / 4;
     s32 w = fn_80156A80();
@@ -593,7 +593,7 @@ void GestureTest_DrawOverlay(u8* arg0, f32 dt) {
     DbgText(buf, xc, 0x1C2, 40.0f);
 
     if (wasClear != 0) {
-        *(u8*)(lbl_803C2A20 + 0x820) = 0;
+        *(u8*)(sSirHeader + 0x820) = 0;
     }
 }
 
@@ -677,7 +677,7 @@ void GameCamera_RefreshFollow(u8* arg0) {
 // Reads a 0x68-byte record from the byte stream *arg1 into a new heap record owned by arg0:
 // flag bytes, small ints, then four float triples (each followed by 1.0) and three more floats.
 void fn_80176458(u8* arg0, u8** arg1) {
-    u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))lbl_805FB608)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
+    u8* r = (*(u8* (**)(s32, s32, s32, u8*, s32))gSgMem)(0x68, 0x10, 0x12, arg0 + 0x80, 0);
     *(u8**)(r + 0x0) = arg0;
     u8* s;
 #define RD_FLAG(off) s = *arg1; *arg1 = s + 1; *(u8*)(r + (off)) = (*s != 0)

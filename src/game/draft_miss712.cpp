@@ -18,7 +18,7 @@ u8*   fn_801483BC(s32 idx);                                              // 0x80
 void  ConnectionLock_Step(u8* self);                                             // 0x8020890C
 u32   OSGetBusClock(void);                                               // 0x800000F8 read
 
-extern u8  lbl_803C4298[];
+extern u8  gScriptCtx[];
 
 extern u8  gConnectionLock[];
 extern u8  gNetLock[];
@@ -35,7 +35,7 @@ extern s32 lbl_805FB970;
 extern s32 lbl_805FB974;
 extern s32 lbl_805FB978;
 extern s32 lbl_805FB994;
-extern f32 lbl_805FB918;
+extern f32 gFrameTime;
 extern f32 lbl_805FBB3C;
 extern s32 lbl_805FBB6C;
 extern f32 lbl_80600110;
@@ -60,7 +60,7 @@ s32 CIFixedTrackPlayer_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     if (CameraMode_Update(arg0, farg0) == 0) {
         return 0;
     }
-    u8* cam = *(u8**)(lbl_803C4298 + 0x8);
+    u8* cam = *(u8**)(gScriptCtx + 0x8);
     f32 camX = *(f32*)(cam + 0x80);
     f32 camY = *(f32*)(cam + 0x84);
     f32 camZ = *(f32*)(cam + 0x88);
@@ -272,7 +272,7 @@ void WiiDriver_Update(u8* arg0) {
         }
         if (active != 0) {
             if (lbl_805FBB3C > lbl_80600480) {
-                f32 t = lbl_805FBB3C - lbl_805FB918;
+                f32 t = lbl_805FBB3C - gFrameTime;
                 lbl_805FBB3C = t;
                 if (!(t > lbl_80600480)) {
                     lbl_805FBB3C = lbl_80600480;

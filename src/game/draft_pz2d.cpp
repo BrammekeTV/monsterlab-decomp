@@ -50,11 +50,11 @@ extern void* lbl_805FB964;          // 0x805FB964
 extern s32  lbl_805FB970;           // 0x805FB970
 extern s32  lbl_805FB974;           // 0x805FB974
 extern s32  lbl_805FB978;           // 0x805FB978
-extern s32  lbl_805FBA30;           // 0x805FBA30
+extern s32  gAudioOverride;           // 0x805FBA30
 extern void (*lbl_805FBA1C)(void);  // 0x805FBA1C
 extern s8   lbl_805FBA34;           // 0x805FBA34
 }
-extern "C++" u8* lbl_805FB608;      // 0x805FB608: heap-like object; +0 alloc fn
+extern "C++" u8* gSgMem;      // 0x805FB608: heap-like object; +0 alloc fn
 extern "C++" void* gLab;            // 0x805FBBC8
 
 typedef s32 (*VBoolFn)(void* self);
@@ -125,7 +125,7 @@ u8* AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key) {
 // Home-button check: if any pad pressed the home button (0x108B + 0x1000*chan, or +0x1E on chan type 8),
 // pauses audio and rumble, runs the home menu loop (HomeMenu_RunLoop), then unpauses rumble.
 void HomeButton_Check(void) {
-    if (lbl_805FBA30 != 0 || SysGetRequestedExitMode() != 0) return;
+    if (gAudioOverride != 0 || SysGetRequestedExitMode() != 0) return;
     if (fn_801FCA24() != 0) return;
     s32 pressed = 0;
     s32 button = 0x108B;
@@ -306,7 +306,7 @@ u8* SgModel_Clone(u8* src) {
         *(u8**)(o + 0xB0) = c;
         *(s32*)(c + 0x10) = *(s32*)(o + 0x4);
         u8* c2 = *(u8**)(o + 0xB0);
-        *(u8**)(o + 0x38) = (*(AllocFn*)lbl_805FB608)(*(s32*)(c2 + 0x8) * 0x30, 0x10, 9, 0, 0, c2);
+        *(u8**)(o + 0x38) = (*(AllocFn*)gSgMem)(*(s32*)(c2 + 0x8) * 0x30, 0x10, 9, 0, 0, c2);
     } else {
         *(s32*)(o + 0xB0) = 0;
         *(s32*)(o + 0x38) = 0;

@@ -7,7 +7,7 @@ extern "C" {
 
 extern "C" {
 extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
-extern u8  lbl_805FBBE0[];                // 0x805FBBE0 (save block pointer)
+extern u8  gSaveSystem[];                // 0x805FBBE0 (save block pointer)
 
 void CreaturesBook_Step(u8* arg0, s32 arg1);   // 0x8011726C
 u8*  IngredientsBook_GetSelectedCount(u8* ingredients);        // 0x80118C24 (selected ingredient entry or NULL)
@@ -82,7 +82,7 @@ ScriptValue GetActivePartID(void) {
     if (ScreenIs(0, kHashParts)) {
         u8* parts = SubQuery(4, kHashParts);
         if (parts == 0) return 0;
-        u8* save = *(u8**)lbl_805FBBE0;
+        u8* save = *(u8**)gSaveSystem;
         s32 idx = fn_8011C214(parts);
         return **(s32**)(save + idx * 4 + 0xA58);
     }
@@ -116,7 +116,7 @@ ScriptValue GetCurrentInventoryPart(void) {
 u8 fn_80112FFC(void) {
     u8* parts = SubQuery(4, kHashParts);
     if (parts != 0) {
-        u8* save = *(u8**)lbl_805FBBE0;
+        u8* save = *(u8**)gSaveSystem;
         s32 idx = fn_8011C214(parts);
         return *(u8*)(*(u8**)(save + idx * 4 + 0xA58) + 0x11);
     }

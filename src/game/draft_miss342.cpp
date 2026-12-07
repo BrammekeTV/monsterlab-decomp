@@ -5,12 +5,12 @@
 #include "game/part.h"
 
 extern "C++" u8 gFlag805FB948;
-extern "C++" u8 gIdPool[];
-extern "C++" MEMAllocator gSysAllocator;
+extern "C++" u8 gSirLoader[];
+extern "C" MEMAllocator gSysAllocator;
 extern "C++" u8* gWorldState;
 extern "C++" s32 gZoneResourceSize;
 
-extern "C++" u8* lbl_805FBBE0;
+extern "C++" u8* gSaveSystem;
 
 typedef void (*VFn)(void* self, ...);
 typedef u8* (*VFnPtr)(void* self, ...);
@@ -34,9 +34,9 @@ BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
 void   ScreenText_Flush(void);                                      // 0x8012189C
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 
-extern u8  lbl_803C4298[];
+extern u8  gScriptCtx[];
 extern u8  gTextureSlots[];
-extern u8  lbl_803F22D8[];
+extern u8  gInput[];
 
 extern s32 lbl_805FB22C;
 extern s32 gNextTextureSlot;
@@ -70,7 +70,7 @@ static void ResetIdTable(s32 arg5) {
     gTextureSlotsInUse = 0;
     lbl_805FB228 = 0;
     do {
-        *(void**)(rec + 0x0) = IdPoolNext(gIdPool);
+        *(void**)(rec + 0x0) = IdPoolNext(gSirLoader);
         *(s32*)(rec + 0x4) = 0;
         *(s32*)(rec + 0x38) = 0;
         SysSprintf((char*)(rec + 0x8), gIdNameFormat, arg5);
@@ -201,7 +201,7 @@ u8* fn_8011C22C(u8* arg0) {
     u8* ret = arg0;
 
     if (idx < *(s32*)(arg0 + 0x2CA8)) {
-        u8* base = lbl_805FBBE0;
+        u8* base = gSaveSystem;
         u8* el = *(u8**)(arg0 + idx * 4 + 0x25A8);
         s32 k = *(s32*)(el + 0x54);
 
@@ -230,7 +230,7 @@ s32 fn_80128318(void* ent, s32 zone, s32 arg) {
 s32 Zone_HasRecord(u8* arg0, u8* arg1) {
     s32 found = 0;
     u8* zone = *(u8**)(arg0 + 0xE0);
-    u8* t = *(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0);
+    u8* t = *(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0);
 
     if (t != NULL) {
         u8* ent = *(u8**)(t + 0x4);
@@ -256,28 +256,28 @@ s32 Zone_HasRecord(u8* arg0, u8* arg1) {
 }
 
 // 0x80142FBC
-// Reports the failed test: formats the message buffer at lbl_803F22D8+0x204 and reopens the report handle.
+// Reports the failed test: formats the message buffer at gInput+0x204 and reopens the report handle.
 void TestFailed(void) {
     char buf[0x100];
     const char* s = gStrEndTest;
     const char* p1;
     const char* p2;
 
-    if (*(void**)lbl_803F22D8 != NULL) {
-        fclose(*(void**)lbl_803F22D8);
-        *(void**)lbl_803F22D8 = NULL;
-        strcpy(buf, (const char*)(lbl_803F22D8 + 0x204));
+    if (*(void**)gInput != NULL) {
+        fclose(*(void**)gInput);
+        *(void**)gInput = NULL;
+        strcpy(buf, (const char*)(gInput + 0x204));
         p1 = s + 0xC;
-        if (*(u8*)(lbl_803F22D8 + 0x4) != 0) {
-            p1 = (const char*)(lbl_803F22D8 + 0x4);
+        if (*(u8*)(gInput + 0x4) != 0) {
+            p1 = (const char*)(gInput + 0x4);
         }
         p2 = s + 0x34;
-        if (*(u8*)(lbl_803F22D8 + 0x104) != 0) {
-            p2 = (const char*)(lbl_803F22D8 + 0x104);
+        if (*(u8*)(gInput + 0x104) != 0) {
+            p2 = (const char*)(gInput + 0x104);
         }
-        SysSprintf((char*)(lbl_803F22D8 + 0x204), s + 0x20, (char*)(lbl_803F22D8 + 0x458), p1, p2, lbl_803F22D8);
-        fn_80333B34(buf, (char*)(lbl_803F22D8 + 0x204));
-        *(void**)lbl_803F22D8 = UTF8ToUCS2String((const char*)(lbl_803F22D8 + 0x204), lbl_805F9178);
+        SysSprintf((char*)(gInput + 0x204), s + 0x20, (char*)(gInput + 0x458), p1, p2, gInput);
+        fn_80333B34(buf, (char*)(gInput + 0x204));
+        *(void**)gInput = UTF8ToUCS2String((const char*)(gInput + 0x204), lbl_805F9178);
     }
 }
 

@@ -18,7 +18,7 @@ extern "C" {
 extern "C" {
 void  Quat_GetMatrixAxis(f32* out, u8* quat);                    // 0x801455E0
 
-extern u8  lbl_803C4298[];          // 0x803C4298
+extern u8  gScriptCtx[];          // 0x803C4298
 
 void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 
@@ -1535,7 +1535,7 @@ void Stitching_UpdateObjects(u8* p, f32 a, f32 b) {
 
 // 0x800D01D8
 // Writes the position (+0x58) and the Y axis of the orientation (+0x64) to the out vectors, and
-// stores the transformed result into the global at lbl_803C4298+4 (flag at +0xFC, vector at +0xF0).
+// stores the transformed result into the global at gScriptCtx+4 (flag at +0xFC, vector at +0xF0).
 s32 Stitching_Camera_Update(u8* arg0, f32* arg1, f32* arg2) {
     Vec3 axis;
     f32 sp8[3];
@@ -1547,10 +1547,10 @@ s32 Stitching_Camera_Update(u8* arg0, f32* arg1, f32* arg2) {
     arg2[0] = axis.x;
     arg2[1] = axis.y;
     arg2[2] = axis.z;
-    u8* g = *(u8**)(lbl_803C4298 + 4);
+    u8* g = *(u8**)(gScriptCtx + 4);
     *(u8*)(g + 0xFC) = 1;
     Quat_GetMatrixAxis(sp8, arg0 + 0x64);
-    g = *(u8**)(lbl_803C4298 + 4);
+    g = *(u8**)(gScriptCtx + 4);
     *(f32*)(g + 0xF0) = sp8[0];
     *(f32*)(g + 0xF4) = sp8[1];
     *(f32*)(g + 0xF8) = sp8[2];

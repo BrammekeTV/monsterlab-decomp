@@ -13,7 +13,7 @@ extern u8  gPartDefectTexture[];                   // 0x805FB254 (texture pointe
 extern u8  lbl_805FB290[];                   // 0x805FB290 (byte flag)
 extern u8  lbl_805FB291[];                   // 0x805FB291 (byte flag)
 extern u8  gIngredientSelection[];                   // 0x805F8F20 (pointer to the selected entry)
-extern u8  lbl_805FBBE0[];                   // 0x805FBBE0 (save block pointer)
+extern u8  gSaveSystem[];                   // 0x805FBBE0 (save block pointer)
 extern u8  lbl_803E6B28[];                   // 0x803E6B28 (list entry record: +0 kind, +4 index)
 extern u8  lbl_803E6B34[];                   // 0x803E6B34 (list entry record: +0 kind, +4 index)
 extern const char gEmptyString[];            // 0x805F8200 (empty string, fallback text)
@@ -111,13 +111,13 @@ s32 Badges_IsTextureAsyncLoaded(void) {
 
 // 0x80117320
 // Selects entry idx (reset to 0 when past the count at +0x34), loads its value from the save
-// block table (lbl_805FBBE0 + 0xA30 + idx*4) into +0x20, sets +0x4 to idx + 1 and, when the
+// block table (gSaveSystem + 0xA30 + idx*4) into +0x20, sets +0x4 to idx + 1 and, when the
 // lightning tower is on the operating table, moves the monster inventory to that entry.
 void CreaturesBook_Select(u8* p, s32 idx) {
     *(s32*)(p + 0x2c) = idx;
     if (idx >= *(s32*)(p + 0x34)) *(s32*)(p + 0x2c) = 0;
     s32 cur = *(s32*)(p + 0x2c);
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = *(u8**)gSaveSystem;
     *(s32*)(p + 0x20) = *(s32*)(save + 0xa30 + cur * 4);
     *(s32*)(p + 0x4) = cur + 1;
     if (LightningTowerGetOnOperatingTable() > 0) SetMonsterInventoryPos(*(s32*)(p + 0x2c));
@@ -183,10 +183,10 @@ void IngredientSelection_Cancel(void) {
 }
 
 // 0x80119BFC
-// Takes one of each list record's material from the save block inventory (lbl_805FBBE0 + 0xA30).
+// Takes one of each list record's material from the save block inventory (gSaveSystem + 0xA30).
 void IngredientSelection_Confirm(void) {
-    LabTakeMaterial(*(u8**)lbl_805FBBE0 + 0xa30, *(s32*)(lbl_803E6B28 + 0x4), *(s32*)(lbl_803E6B28 + 0x0), 1);
-    LabTakeMaterial(*(u8**)lbl_805FBBE0 + 0xa30, *(s32*)(lbl_803E6B34 + 0x4), *(s32*)(lbl_803E6B34 + 0x0), 1);
+    LabTakeMaterial(*(u8**)gSaveSystem + 0xa30, *(s32*)(lbl_803E6B28 + 0x4), *(s32*)(lbl_803E6B28 + 0x0), 1);
+    LabTakeMaterial(*(u8**)gSaveSystem + 0xa30, *(s32*)(lbl_803E6B34 + 0x4), *(s32*)(lbl_803E6B34 + 0x0), 1);
 }
 
 // 0x8011A524

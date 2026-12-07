@@ -130,7 +130,7 @@ static inline void StateTwoStages(void) {
 // GX state for a textured full-screen layer: orthographic projection, white material colour,
 // identity position matrix, texturing on.
 extern "C" void Rend_SetupFullscreenLayer(void) {
-    if (DisplayList_BytesWritten(CurDL()) + 0x134B > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(CurDL()) + 0x134B > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(CurDL());
     }
@@ -150,7 +150,7 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
     GXWGFifo._u32 = 0;
 
     f32 colour[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    if (DisplayList_BytesWritten(CurDL()) + 0x1107 > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(CurDL()) + 0x1107 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(CurDL());
     }
@@ -351,12 +351,12 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     f32 y0 = 1.0f + -2.0f * ((f32)0 / (f32)fullH);
     f32 y1 = 1.0f + -2.0f * ((f32)h / (f32)fullH);
     f32 z = 0.99998474f * depth - 1.0f;
-    if (lbl_805FB4CC < 0x40) {
+    if (sRendDLBytesLeft < 0x40) {
         fn_8014E3EC(0x40);
     }
-    u8* v = lbl_805FB4D0 + lbl_805FB4C4;
-    lbl_805FB4C4 += 0x40;
-    lbl_805FB4CC -= 0x40;
+    u8* v = sRendDLCursor + sRendDLCapacity;
+    sRendDLCapacity += 0x40;
+    sRendDLBytesLeft -= 0x40;
     // The original reverses the colour's bytes in memory; as a value that is the same swap.
     const f32 xs[4] = {x0, x1, x0, x1};
     const f32 ys[4] = {y0, y0, y1, y1};

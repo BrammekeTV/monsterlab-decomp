@@ -5,12 +5,12 @@
 #include "types.h"
 #include "revolution.h"
 
-extern u8  lbl_803C4298[];   // 0x803C4298 (level info block; +4 = camera controller)
+extern u8  gScriptCtx[];   // 0x803C4298 (level info block; +4 = camera controller)
 extern u8  gWorldState[];    // 0x803E6D00 (first word: world block pointer)
 extern u8* gNearestOverlapObject;     // 0x805FB318 (nearest overlapping object found by WorldPostUpdate)
-extern s32 lbl_805FB4C4;     // 0x805FB4C4 (vertex buffer write offset)
-extern s32 lbl_805FB4CC;     // 0x805FB4CC (vertex buffer bytes left)
-extern u8* lbl_805FB4D0;     // 0x805FB4D0 (vertex buffer base)
+extern "C" s32 sRendDLCapacity;     // 0x805FB4C4 (vertex buffer write offset)
+extern "C" s32 sRendDLBytesLeft;     // 0x805FB4CC (vertex buffer bytes left)
+extern "C" u8* sRendDLCursor;     // 0x805FB4D0 (vertex buffer base)
 extern s32 lbl_805FB6B8;     // 0x805FB6B8
 
 extern "C++" void fn_801B503C(u8* p);  // 0x801B503C (C++ linkage, defined in small_801Bb.cpp)
@@ -137,12 +137,12 @@ void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
     s32 rec;   // byte offset into the 0x28-byte point records
     s32 uv;    // byte offset into the 0xC-byte uv/colour records
 
-    if (lbl_805FB4CC < size) {
+    if (sRendDLBytesLeft < size) {
         fn_8014E3EC(size);
     }
-    base = lbl_805FB4D0 + lbl_805FB4C4;
-    lbl_805FB4C4 += size;
-    lbl_805FB4CC -= size;
+    base = sRendDLCursor + sRendDLCapacity;
+    sRendDLCapacity += size;
+    sRendDLBytesLeft -= size;
     out = base;
     rec = 0;
     uv = 0;
@@ -168,7 +168,7 @@ void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
             dir[1] = *(f32*)(p + 0x38) - *(f32*)(p + 0x10);
             dir[2] = *(f32*)(p + 0x3C) - *(f32*)(p + 0x14);
         }
-        cam = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
+        cam = *(u8**)(*(u8**)(gScriptCtx + 0x4) + 0x4);
         to[0] = *(f32*)(cam + 0x0) - *(f32*)(cur + 0x0);
         to[1] = *(f32*)(cam + 0x4) - *(f32*)(cur + 0x4);
         to[2] = *(f32*)(cam + 0x8) - *(f32*)(cur + 0x8);
@@ -238,12 +238,12 @@ void Ribbon_BuildVertexList(u8* arg0, s32 arg1) {
         vsize = 0x18;
     }
     size = ((vsize * (*(s32*)(arg0 + 0x24) * 4) * 4) + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < size) {
+    if (sRendDLBytesLeft < size) {
         fn_8014E3EC(size);
     }
-    base = lbl_805FB4D0 + lbl_805FB4C4;
-    lbl_805FB4C4 += size;
-    lbl_805FB4CC -= size;
+    base = sRendDLCursor + sRendDLCapacity;
+    sRendDLCapacity += size;
+    sRendDLBytesLeft -= size;
     out = base;
     uv = 0;
     rec = 0;

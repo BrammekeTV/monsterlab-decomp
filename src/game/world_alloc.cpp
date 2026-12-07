@@ -136,7 +136,8 @@ void* memset(void* p, int c, size_t n);
 }
 extern u8   gGame[];                                // 0x803B53A0
 extern u8   gLevelFlags[];                          // 0x80369D60: 0x20 bytes per level
-extern u8   gIdPool[];                              // 0x8048A8F0
+extern u8   gSirLoader[];                              // 0x8048A8F0
+extern "C" { extern s32  sZoneBudget; }
 s32  sZoneBudget;                            ORIG(0x805FB30C)
 static u8   sZonesDirty;                            ORIG(0x805FB310)
 
@@ -189,8 +190,8 @@ void WorldStateInit(u8* w, s32 level) {
     w[0x120] = 0;
     w[0x122] = 0;
     w[0x123] = 0;
-    *(void**)(w + 0x118) = IdPoolNext(gIdPool);
-    *(void**)(w + 0x11C) = IdPoolNext(gIdPool);
+    *(void**)(w + 0x118) = IdPoolNext(gSirLoader);
+    *(void**)(w + 0x11C) = IdPoolNext(gSirLoader);
 
     ArrayAlloc(w, 0xC8, ZoneCount(), 4);
     for (s32 i = 0; i < *(s32*)(w + 0xCC); i++) ((void**)*(void**)(w + 0xC8))[i] = NULL;

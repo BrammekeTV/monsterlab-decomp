@@ -45,7 +45,7 @@ extern f32 lbl_805FF64C;               // float default for the object's scale f
 extern f32 lbl_805FFB68;               // float zero
 extern s32 gFrameBufferWidth;               // stride element count
 extern s32 gFrameBufferHeight;               // row count
-extern u8* lbl_805FB608;               // heap object (slot +0 = alloc)
+extern u8* gSgMem;               // heap object (slot +0 = alloc)
 extern u8 gAudioAlarm[];              // object passed to fn_80234418
 extern u8 lbl_8051E680[];              // 0x28-byte records
 extern u8 gVoiceSlots[];              // sound voices, 0x114 each
@@ -80,7 +80,7 @@ void TextureCopyJob_CopySlice(void* arg0, u8* arg1, s32 arg2) {
 // SgModel_AllocAxisTable is stored at +0x4 (otherwise zero).
 // 0x801724D4
 u8* SgModel_Alloc(s32 arg0) {
-    u8* obj = ((HeapAllocFn)(*(void**)lbl_805FB608))(0xC4, 0x10, 0xB, 0, 0);
+    u8* obj = ((HeapAllocFn)(*(void**)gSgMem))(0xC4, 0x10, 0xB, 0, 0);
     *(s32*)(obj + 0x0) = 0x47;
     if (arg0 != 0) {
         *(u8**)(obj + 0x4) = SgModel_AllocAxisTable();

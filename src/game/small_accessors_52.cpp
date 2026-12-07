@@ -51,9 +51,9 @@ extern u8 lbl_805FB0A8[];
 extern u8 lbl_805FB0A9[];
 extern u8 gWorldState[];
 extern void* gQuestCounterState;
-extern u8 lbl_803C2A20[];
-extern u8* lbl_805FBBE0;
-extern u8 lbl_803F22D8[];
+extern "C" u8 sSirHeader[];
+extern u8* gSaveSystem;
+extern u8 gInput[];
 extern u8 lbl_803F7250[];
 extern f32 gFaderDuration;
 extern u8 gFaderInitialized;
@@ -152,7 +152,7 @@ void SetEntityAggressive(void* a3, u32 a4) {
 // 0x800F0168
 void set_reg(BOOL a3, s32 a4) {
     if ((u32)a3 >= 4) return;
-    u8* base = *(u8**)(lbl_803C2A20 + 0xD98);
+    u8* base = *(u8**)(sSirHeader + 0xD98);
     if (base == 0) return;
     *(s32*)(base + (u32)a3 * 4 + 0x2C) = a4;
 }
@@ -169,8 +169,8 @@ void set_reg0(void* a3, s32 a4) {
 
 // 0x800FB468
 u32 IsCurrentInteractionID(u32 a3) {
-    if (lbl_805FBBE0 == 0) return 0;
-    return a3 == *(u32*)(lbl_805FBBE0 + 0x130);
+    if (gSaveSystem == 0) return 0;
+    return a3 == *(u32*)(gSaveSystem + 0x130);
 }
 
 // Ingredient selection forwards.
@@ -253,7 +253,7 @@ extern "C" void fn_80142EF0(u8* a3) {
 
 // 0x80142F84
 BOOL StartTest(void) {
-    return TestLog_OpenFile(lbl_803F22D8);
+    return TestLog_OpenFile(gInput);
 }
 
 // 0x801467D8

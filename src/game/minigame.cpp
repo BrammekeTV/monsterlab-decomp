@@ -105,7 +105,7 @@ extern s32  lbl_805FAFA8;               // 0x805FAFA8
 
 extern u8*  gCurrentExperiment;               // 0x805FB134 (experiment object)
 
-extern u8*  lbl_805FBBE0;               // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;               // 0x805FBBE0 (save block pointer)
 
 typedef s32 (*VFn2)(void* obj, s32 a);
 }
@@ -205,7 +205,7 @@ void   CatchObject_Release(void* obj, s32 a);                        // 0x80030A
 
 s32    fn_8019BC80(u8* arg0, u32 arg1);                              // 0x8019BC80
 
-extern u8  lbl_803C4298[];           // 0x803C4298
+extern u8  gScriptCtx[];           // 0x803C4298
 }
 
 typedef void (*VFn)(void* self, f32 a);
@@ -284,7 +284,6 @@ s32 fn_802188B8(void* lab, s32 idx);                            // 0x802188B8
 
 extern "C++" void* gLab;                                        // 0x805FBBC8
 
-extern "C++" u8* gSaveSystem;                                   // 0x805FBBE0
 
 extern "C" {
 void  fn_801CA004(u8* obj, const f32* v);                             // 0x801CA004
@@ -1241,7 +1240,7 @@ void ChallengeEnd(void) {
         gCurrentExperiment = 0;
         if (WorldGetPhase(gGame + 0xD5F0) == 4) {
             fn_800D83B8(gGame + 0xD5F0, *(s32*)(gWorldState + 0x1E0));
-            u8* sb = lbl_805FBBE0;
+            u8* sb = gSaveSystem;
             s32 a = *(s32*)(sb + 0x108);
             s32 b = *(s32*)(sb + 0x10C);
             *(s32*)(sb + 0x10C) = a;
@@ -1338,7 +1337,7 @@ void Challenge_StopTimer(u8* p) {
     f32 elapsed = *(f32*)(p + 0x78) - *(f32*)(p + 0x6C);
     u32 t = !(elapsed > 0.0f) ? 0u : elapsed >= 4294967296.0f ? 0xFFFFFFFFu : (u32)elapsed;
     if (t != 0) {
-        SaveRecordBestTime(lbl_805FBBE0, *(s32*)(obj + 0x7C), t);
+        SaveRecordBestTime(gSaveSystem, *(s32*)(obj + 0x7C), t);
     }
     *(f32*)(p + 0x6C) = lbl_805FC8E0;
 }
@@ -2105,8 +2104,8 @@ u8* CatchMinigame_Init(u8* p) {
     *(void**)(p + 4) = lbl_803579D8;
     CatchObject_Init(p + 0x90);
     CatchObject_Init(p + 0xC8);
-    ScreenspacePositionDetector_Construct(p + 0x100, *(s32*)(lbl_803C4298 + 0x38));
-    ShakeRecognizer_Construct(p + 0x1BC, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x100, *(s32*)(gScriptCtx + 0x38));
+    ShakeRecognizer_Construct(p + 0x1BC, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x278) = 0;
     *(s32*)(p + 0x27C) = 0;
     *(s32*)(p + 0x294) = 0;
@@ -2252,7 +2251,7 @@ void CatchMinigame_UpdateLane(void* g, void* lane, BOOL active, f32 dt) {
                     *(s32*)(a + 0x2A8) = 0;
                     UIWidgetPlayAnimLoop(*(void**)(a + 0x27C), 0xA8D5FBDFu, 10);
                     CatchMinigame_CountResult(a, *(s32*)(node + 0x1C));
-                    TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.1f, 4);
+                    TimedRumble(*(s32*)(gScriptCtx + 0x38), 0.1f, 4);
                 }
                 (*(VoidFn*)(*(u8**)node + 0x14))(node);
                 s32 slot = *(s32*)(node + 0x10);
@@ -2742,7 +2741,7 @@ void CatchObject1_Tick(u8* p) {
 
     if (st == 3) {
         if (*(s32*)(p + 0x3C) != 0) {
-            TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FCCDC, 4);
+            TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FCCDC, 4);
         }
         if (*(s32*)(p + 0x40) > 0 && SoundVoice_IsActive(*(s32*)(p + 0x40)) != 0) return;
         *(s32*)(p + 0x40) = PlaySound(0xBE77A95Eu, 0, 0, 0, 0, 0);
@@ -4789,10 +4788,10 @@ void fn_8007E880(u8* p) {
 }
 
 // 0x8007E8B8
-// Stops rumble on the channel stored in the global block lbl_803C4298 (+0x38) if it is rumbling.
+// Stops rumble on the channel stored in the global block gScriptCtx (+0x38) if it is rumbling.
 void fn_8007E8B8(void) {
-    if (IsRumbling(*(s32*)(lbl_803C4298 + 0x38)) != 0) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+    if (IsRumbling(*(s32*)(gScriptCtx + 0x38)) != 0) {
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
     }
 }
 }
@@ -4801,7 +4800,7 @@ void fn_8007E8B8(void) {
 // 0x8007E8FC
 extern "C" void fn_8007E8FC(u8* a3) {
     if (a3[0x320] == 0) return;
-    StartRumble(*(s32*)(lbl_803C4298 + 0x38), 0);
+    StartRumble(*(s32*)(gScriptCtx + 0x38), 0);
 }
 
 // 0x8007E920

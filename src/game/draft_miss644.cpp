@@ -49,7 +49,7 @@ extern f32 lbl_803463E8[];   // 0x803463E8
 extern f32 lbl_80346098[];   // 0x80346098
 
 extern u8  lbl_8035E138[];   // 0x8035E138 (format strings)
-extern u8  lbl_803C4298[];   // 0x803C4298
+extern u8  gScriptCtx[];   // 0x803C4298
 extern f32 lbl_805FDCCC;     // 0.0f
 extern f64 lbl_805FDCD8;     // 2*pi as a double
 extern f32 lbl_805FDCE0;     // 1.0f
@@ -213,9 +213,9 @@ void GrowJuice_RotateAim(u8* arg0, f32 dt, f32 angle) {
         MarkXformDirty(*(u8**)(gTrackedActor + 4));
     }
 
-    u8* a = *(u8**)(lbl_803C4298 + 4);
+    u8* a = *(u8**)(gScriptCtx + 4);
     (*(SlotFn_vv*)(*(u8**)a + 0x2C))(a, p8c, p98);
-    a = *(u8**)(lbl_803C4298 + 8);
+    a = *(u8**)(gScriptCtx + 8);
     (*(SlotFn_f*)(*(u8**)a + 0x98))(a, lbl_805FDF18);
 }
 

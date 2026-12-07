@@ -1,18 +1,18 @@
 // Small accessors (real bodies, not tail calls): the saved options values (volumes, brightness,
 // rumble) from the save block, the game progress marker, an entity's health, a prop's current
 // and previous state, the string-hash validity test and the input gate. Each one reads a field
-// at the offset in the comment; the save block is lbl_805FBBE0 (0x805FBBE0).
+// at the offset in the comment; the save block is gSaveSystem (0x805FBBE0).
 #include "types.h"
 
 extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 // 0x80221E90
 BOOL GetGameProgressMarker(void) {
-    return (BOOL)*(s32*)(lbl_805FBBE0 + 0x118);
+    return (BOOL)*(s32*)(gSaveSystem + 0x118);
 }
 
 // 0x800E8430

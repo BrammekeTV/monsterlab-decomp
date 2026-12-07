@@ -34,11 +34,11 @@ extern "C" void fn_801C9D74(u8*);
 
 extern s32 lbl_805FB02C;
 extern u8 gGame[];
-extern u8 lbl_8047C640[];
+extern u8 gCamera[];
 extern u8 gParticleEffectMgr[];
 extern u8 gWorldState[];
 extern u8* lbl_805FAF78;
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 extern u8* gBattle;
 extern u8* gBattleScene;
 extern void* gLab;
@@ -48,7 +48,7 @@ extern f32 lbl_805FEB0C;
 extern f32 lbl_805FEB48;
 extern f32 lbl_805FEB68;
 extern u8 lbl_805FEB6C[];
-extern s32 lbl_805FBA30;
+extern s32 gAudioOverride;
 
 // Empty callbacks and constant returns.
 // 0x800E8238
@@ -286,30 +286,30 @@ u32 IsCombatWon(void) {
 
 // 0x800F6048
 u32 CheckLastMonsterKilled(u32 a3) {
-    return *(u32*)(lbl_805FBBE0 + 0x134) == a3;
+    return *(u32*)(gSaveSystem + 0x134) == a3;
 }
 
 // 0x800F5A48
 u32 GetPerformFieldRepair(void) {
     if (*(s32*)(gGame + 0xFE0) != 0) return 0;
-    if (*(s32*)(lbl_805FBBE0 + 0xA1C) == 0) return 0;
+    if (*(s32*)(gSaveSystem + 0xA1C) == 0) return 0;
     return 1;
 }
 
 // 0x800F11E4
 void EnableFieldRepair(u32 a3) {
-    if (lbl_805FBBE0 == 0) return;
-    *(u8*)(lbl_805FBBE0 + 0xA25) = (a3 != 0);
+    if (gSaveSystem == 0) return;
+    *(u8*)(gSaveSystem + 0xA25) = (a3 != 0);
 }
 
 // 0x800FB410
 void SetOptionsRumble(u32 a3) {
-    *(u8*)(lbl_805FBBE0 + 0x91C) = ((a3 & 0xFF) != 0);
+    *(u8*)(gSaveSystem + 0x91C) = ((a3 & 0xFF) != 0);
 }
 
 // 0x800FA9D4
 void SetEnableHomeButton(u32 a3) {
-    lbl_805FBA30 = (a3 == 0);
+    gAudioOverride = (a3 == 0);
 }
 
 // 0x800EF844
@@ -429,7 +429,7 @@ void EndQuestTimer(void) {
 
 // 0x800F58F4
 void RestoreFOV(void) {
-    CameraSetFov(lbl_8047C640, *(f32*)(gGame + 0x20));
+    CameraSetFov(gCamera, *(f32*)(gGame + 0x20));
 }
 
 // 0x800ED58C

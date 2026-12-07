@@ -37,7 +37,7 @@ extern u8* lbl_805FB8D8;
 extern u8  gGXShadowFlags;
 extern void* gCurrentCamera;
 extern u8  gGXCopyFilter;
-extern u8  lbl_8047C640[];
+extern u8  gCamera[];
 extern u8  lbl_8040D500[];
 extern u8  lbl_80412B20[];
 
@@ -308,7 +308,7 @@ void fn_801DAFEC(u8* arg0, f32* arg1, f32* arg2, u8* arg3) {
 void fn_801DB0A0(u8* arg0, s32 arg1, s32 arg2) {
     if (*(s32*)(arg0 + 0x4C) != 0 && gCurrentCamera != NULL) {
         if (arg2 != 0) {
-            Fog_ApplyRecord(lbl_8047C640);
+            Fog_ApplyRecord(gCamera);
         }
         gGXShadowFlags |= 8;
         GXWGFifo._u8 = 0x61;

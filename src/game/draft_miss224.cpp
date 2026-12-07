@@ -48,7 +48,7 @@ extern u8    gNetPlayerData[];      // 0x80556E80 (table of 64-bit ids, stride 0
 extern s32   gInvitedFriendCodeHi;        // 0x805FB388
 extern s32   gInvitedFriendCodeLo;        // 0x805FB38C
 extern s32   gConnectionNesting;        // 0x805FBB48
-extern u8*   lbl_805FBBE0;        // 0x805FBBE0 (save block pointer)
+extern u8*   gSaveSystem;        // 0x805FBBE0 (save block pointer)
 
 }
 
@@ -209,7 +209,7 @@ void WorldUpdateZoneTransition(u8* self) {
     s32 cur = *(s32*)(self + 0x28);
     if (cur == 1 && *(s32*)(self + 0x2C) == 6) {
         *(u32*)(self + 0x34) = 0xD5030FA4u;
-    } else if (cur == 2 && *(s32*)(self + 0x2C) == 6 && *(s32*)(lbl_805FBBE0 + 0x138) == 2) {
+    } else if (cur == 2 && *(s32*)(self + 0x2C) == 6 && *(s32*)(gSaveSystem + 0x138) == 2) {
         *(u32*)(self + 0x34) = 0xF700C412u;
     } else if (cur == 1 && *(s32*)(self + 0x2C) == 3) {
         if (*(u8*)((u8*)gLab + 0x6C) != 0) {
@@ -311,7 +311,7 @@ void fn_8013A4A0(s32 hi, s32 lo) {
         if ((AlertGetLastError() + 0x0A100000u == 0x817Au ||
              AlertGetLastError() + 0x76320000u == 0x136Au) &&
             Net_IsUiScreenPushed() == 0) {
-            if (*(s32*)(lbl_805FBBE0 + 0x10E8) == 0) {
+            if (*(s32*)(gSaveSystem + 0x10E8) == 0) {
                 fn_801F5814(1);
                 StatusFlags_Set(0x400);
                 EventPost(0x4B, NULL);

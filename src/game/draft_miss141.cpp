@@ -6,7 +6,7 @@ extern "C++" s32 gZoneResourceSize;
 extern u8 gWorldState[];
 
 extern u8 lbl_80383B60[];
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 extern u8 lbl_805FB1A1;
 
 extern f32 lbl_805FE348;
@@ -124,7 +124,7 @@ void fn_800E4CB0(u8* arg0) {
             *(s32*)(item + 0xC) |= 0x10000;
             (*(void (**)(u8*, s32))(*(u8**)anim + 0x84))(anim, *(s32*)(arg0 + 0x5C));
             lbl_805FB1A1 = 0;
-            b = *(u8**)(lbl_803C4298 + 0x4);
+            b = *(u8**)(gScriptCtx + 0x4);
             (*(void (**)(u8*))(*(u8**)b + 0x10))(b);
         }
         (*(void (**)(u8*, f32))(*(u8**)anim + 0x90))(anim, lbl_805FEA54);

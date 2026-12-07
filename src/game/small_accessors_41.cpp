@@ -19,7 +19,7 @@ extern s32 gFrameStartCallback;
 extern s32 gCanRenderCallback;
 extern s32 gFrameBufferHeight;
 extern s32 gFrameBufferWidth;
-extern s32 lbl_805FB78C;
+extern s32 sEngineSuspendRequest;
 extern u8* gGlobalSettings;
 extern u8* gSirInvalidHandle;
 extern s32 gWorldLockFlag;
@@ -29,7 +29,7 @@ extern u8 lbl_805FBBD9;
 extern u8* gBattle;
 extern u8 lbl_805F86F8[];
 
-extern u8 lbl_803F2880[];
+extern "C" u8 gSysMEM2Allocator[];
 extern s32 gRendThreadState;
 
 // Rend and video cells.
@@ -52,7 +52,7 @@ extern "C" s32 VideoGetWidth(RendVideo*) { return gFrameBufferWidth; }
 extern "C" s32 VideoGetHeight(RendVideo*) { return gFrameBufferHeight; }
 
 // 0x80148540
-extern "C" void RendDefaultFree(u8* a3) { MEMFreeToAllocator(lbl_803F2880, a3); }
+extern "C" void RendDefaultFree(u8* a3) { MEMFreeToAllocator(gSysMEM2Allocator, a3); }
 
 // 0x8015124C
 extern "C" void RendSetFlagA(s32 a3) { RendQueue_SetRetraceRate((u8*)&gRendThreadState, a3); }
@@ -62,7 +62,7 @@ extern "C" void SetRenderEnabled(s32 a3) { RendQueue_SetScreenOn((u8*)&gRendThre
 
 // Engine cells.
 // 0x801D1830
-extern "C" void EngineRequestSuspend(s32 a3) { lbl_805FB78C = a3; }
+extern "C" void EngineRequestSuspend(s32 a3) { sEngineSuspendRequest = a3; }
 
 // 0x801D2BF8
 extern "C" u8* GetGlobalSettings(void) { return gGlobalSettings; }

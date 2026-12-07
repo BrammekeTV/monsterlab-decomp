@@ -37,7 +37,7 @@ void UIParticleEffect_SetVisible(u8* obj, s32 a1);                              
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 void* AudioListeners_Reset(void* v);                                          // 0x80209814
 
-extern u8  lbl_803C4298[];            // 0x803C4298
+extern u8  gScriptCtx[];            // 0x803C4298
 extern u8  lbl_805FAFC4;              // 0x805FAFC4
 
 extern f32 lbl_805FAFFC;              // 0x805FAFFC
@@ -208,7 +208,7 @@ void DropCatch_MoveCatcher(u8* arg0, f32 farg0) {
     *(f32*)(arg0 + 0x588) = *(f32*)(marker + 0x68);
     *(f32*)(arg0 + 0x58C) = *(f32*)(marker + 0x6C);
     if (*(s32*)(arg0 + 0x624) == 0) {
-        StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xE, &stickX, &stickY);
+        StickRead(*(s32*)(gScriptCtx + 0x38) * 0x10 + 0xE, &stickX, &stickY);
     }
     if (stickX <= lbl_805FCE9C) {
         if (stickX >= lbl_805FCEA0) stickX = lbl_805FCDBC;

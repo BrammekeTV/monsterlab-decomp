@@ -54,10 +54,10 @@ extern u8   gSoundTable[];            // 0x80524E28 (sound table entries, 0x58 e
 extern f32  lbl_805F98D4;              // 0x805F98D4
 extern u8   gHashCompoundTaskCached;              // 0x805FB1B8 (CompoundTask hash cached)
 extern s32  lbl_805FB6B8;              // 0x805FB6B8
-extern u8   lbl_805FB7E8[];            // 0x805FB7E8
+extern u8   gMoviePlayer[];            // 0x805FB7E8
 extern u8*  lbl_805FB8D8;              // 0x805FB8D8 (effect pool: 0x80-byte entries)
 
-extern s32  lbl_805FBA88;              // 0x805FBA88
+extern s32  sDiscRetraceFlag;              // 0x805FBA88
 extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
 extern s32  gSoundSlotSerial;              // 0x805FBAE4
 extern f32  lbl_805FBAEC;              // 0x805FBAEC
@@ -550,7 +550,7 @@ static void ApplyVoiceScale(f32 f) {
 }
 
 // Audio fade/shutdown step: releases every active entry of the sound table, clears the audio
-// counters at +0x2B0/+0x2B4, then flushes lbl_805FBA88 and waits (1 ms sleeps) until it becomes
+// counters at +0x2B0/+0x2B4, then flushes sDiscRetraceFlag and waits (1 ms sleeps) until it becomes
 // nonzero. If a volume change was pending (lbl_805FBAF8) the three volumes (lbl_805FBAEC,
 // lbl_805FBAF0, lbl_805FBAF4) are clamped to [0, 1] and applied. Finally clears gSoundSlotSerial.
 // The original returns the leftover r3 (the argument); the value is unused.
@@ -568,15 +568,15 @@ void Audio_ReleaseAllSounds(u8* audio) {
     gAudioBusy = saved;
     *(s32*)(audio + 0x2B0) = 0;
     *(s32*)(audio + 0x2B4) = 0;
-    lbl_805FBA88 = 0;
-    fn_80142ED0((u8*)&lbl_805FBA88, 4);
-    while (lbl_805FBA88 == 0) {
+    sDiscRetraceFlag = 0;
+    fn_80142ED0((u8*)&sDiscRetraceFlag, 4);
+    while (sDiscRetraceFlag == 0) {
         SleepMicroseconds(0, 1000);
     }
     if (lbl_805FBAF8 != 0) {
         lbl_805FBAF8 = 0;
         f32 v = Clamp01(lbl_805FBAEC);
-        fn_802044B8(lbl_805FB7E8, v);
+        fn_802044B8(gMoviePlayer, v);
         if (lbl_805FBAF8 != 0) {
             lbl_805FBAEC = v;
         } else {

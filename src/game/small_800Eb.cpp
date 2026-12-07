@@ -4,7 +4,7 @@
 extern u8  gWorldState[];          // 0x803E6D00 (holds a pointer to the world block)
 extern u8  gGame[];                // 0x803B53A0
 extern "C++" void* gEventMgr;            // 0x805FB6C8
-extern u32 lbl_805F81C0;           // movie state word
+extern "C" u32 gGameMode;           // movie state word
 extern f32 lbl_805FEAE4;           // float constant (lower bound)
 extern f32 lbl_805FEAE8;           // float constant (upper bound)
 extern f32 lbl_805FEB18;           // float constant (scale)
@@ -118,7 +118,7 @@ u32 IsDifficultyLevel(s32 a0) {
 u32 IsMovieDone(void) {
     u32 r = 0;
     if (MovieQueueIsEmpty()) {
-        u32 s = lbl_805F81C0;
+        u32 s = gGameMode;
         if (s == 2 || s == 0) r = 1;
     }
     return r;

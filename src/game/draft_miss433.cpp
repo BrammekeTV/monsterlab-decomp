@@ -4,8 +4,8 @@
 #include "types.h"
 #include "revolution.h"
 
-extern u8  lbl_803C4298[];   // 0x803C4298 (level info block; +4 = camera controller)
-extern u8* lbl_805FB608;     // 0x805FB608 (global object pointer)
+extern u8  gScriptCtx[];   // 0x803C4298 (level info block; +4 = camera controller)
+extern u8* gSgMem;     // 0x805FB608 (global object pointer)
 extern void* gSubtitleTable;   // 0x805FB704 (table of 0x10-byte records; +8 = array of string pointers)
 extern u8  lbl_80412BC0[];   // 0x80412BC0 (static table)
 extern s32 lbl_805FB628;     // 0x805FB628
@@ -25,7 +25,7 @@ extern "C" {
 // 0x800E7868
 // Tail-calls slot 0x94 of the camera controller (level info block +4) with the controller as argument.
 void WarpCamera(void) {
-    u8* cam = *(u8**)(lbl_803C4298 + 0x4);
+    u8* cam = *(u8**)(gScriptCtx + 0x4);
     (*(void (**)(u8*))(*(u8**)cam + 0x94))(cam);
 }
 
@@ -49,16 +49,16 @@ s32 AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t) {
 }
 
 // 0x8017385C
-// Clears +0x60 of the record, then tail-calls the free function at +4 of the heap object (lbl_805FB608).
+// Clears +0x60 of the record, then tail-calls the free function at +4 of the heap object (gSgMem).
 void fn_8017385C(void* p) {
     *(s32*)((u8*)p + 0x60) = 0;
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(p, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x80184268
-// Tail-calls the free function at +4 of the heap object (lbl_805FB608) with the record and the object.
+// Tail-calls the free function at +4 of the heap object (gSgMem) with the record and the object.
 void fn_80184268(void* p) {
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(p, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x801C6618

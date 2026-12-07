@@ -17,7 +17,7 @@ void  PathBindNode(u8* holder, u8* obj, u8* data);                      // 0x800
 }
 
 extern u8  lbl_8035F850[];   // 0x8035F850 (vtable)
-extern u8  lbl_803C4298[];   // 0x803C4298 (level info block)
+extern u8  gScriptCtx[];   // 0x803C4298 (level info block)
 extern u8  lbl_803C6F10[];   // 0x803C6F10 (block passed to fn_8006FA44)
 extern u8  lbl_803C6F24[];   // 0x803C6F24 (three floats)
 extern u8  lbl_803C6F40[];   // 0x803C6F40 (block passed to fn_8006FA44)
@@ -60,7 +60,7 @@ u8* Stitching_Camera_Construct(u8* p) {
 u8* Stitching_Camera_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)(p + 0x0) = lbl_8035F850;
-        u8* lvl = *(u8**)(lbl_803C4298 + 0x4);
+        u8* lvl = *(u8**)(gScriptCtx + 0x4);
         *(u8*)(lvl + 0xFC) = 0;
         SphereGraph_Delete(p + 0xC, -1);
         if (del > 0) operator_delete(p);

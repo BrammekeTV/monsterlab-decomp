@@ -30,12 +30,12 @@ void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458
 void NodeRef_GetPosition(f32* out, u8* a1);                                  // 0x801ED788
 f32  Atan2Safe(f32 farg0, f32 farg1);                              // 0x801F60F8
 
-extern u8 lbl_803C4298[];                   // 0x803C4298 (+8: camera object)
+extern u8 gScriptCtx[];                   // 0x803C4298 (+8: camera object)
 extern const char gStrNotFound[];           // 0x80354800 "Not found"
 extern const char gStrNotFoundUpper[];           // 0x8035480C "NOT FOUND"
 extern const char gEmptyString[];           // 0x805F8200 (empty string)
 extern const char* gBadgeIconPrefix;            // 0x805F8F50 (icon path prefix)
-extern u8* lbl_805FBBE0;                    // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;                    // 0x805FBBE0 (save block pointer)
 extern u8 lbl_805FB2A8;                     // 0x805FB2A8
 }
 
@@ -120,7 +120,7 @@ s32 FreeLookCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 farg0) {
 s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
     if (CameraMode_Update(arg0, farg0) == 0) return 0;
     if (*(u8*)(arg0 + 0x55) != 0) {
-        u8* cam = *(u8**)(lbl_803C4298 + 8);
+        u8* cam = *(u8**)(gScriptCtx + 8);
         f32 pos[3];
         f32 d[3];
         f32 n[3];
@@ -140,7 +140,7 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
             n[2] = d[2] * inv;
         }
         f32 yaw = NormalizeYaw(Atan2Safe(n[1], n[0]));
-        cam = *(u8**)(lbl_803C4298 + 8);
+        cam = *(u8**)(gScriptCtx + 8);
         f32 diff = NormalizeYaw(yaw - *(f32*)(cam + 0xB4));
         f32 dead = *(f32*)(arg0 + 0x58);
         f32 a = fabsf(diff);
@@ -153,7 +153,7 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
         f32 step = diff * rate * farg0;
         if (step < -10.0f)      step = -10.0f;
         else if (step > 10.0f)  step = 10.0f;
-        cam = *(u8**)(lbl_803C4298 + 8);
+        cam = *(u8**)(gScriptCtx + 8);
         f32* yawAcc = (f32*)(cam + 0xB8);
         s32 apply = 0;
         if (step > 0.0f) {
@@ -162,7 +162,7 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
             if (*yawAcc > 3.0f * step) apply = 1;
         }
         if (apply != 0) *yawAcc = *yawAcc + step;
-        CameraInfluence_AveragePitch(*(u8**)(lbl_803C4298 + 8) + 0x68, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x44));
+        CameraInfluence_AveragePitch(*(u8**)(gScriptCtx + 8) + 0x68, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x44));
     }
     return 0;
 }
@@ -258,7 +258,7 @@ void BadgesBook_Open(u8* arg0) {
         u32 hash1 = *(u32*)(ent + 0x4);
         u32 hash2 = *(u32*)(ent + 0x8);
         s32 cat   = *(s32*)(ent + 0xC);
-        if (SaveHasBadge(lbl_805FBBE0, (u32)i) != 0) {
+        if (SaveHasBadge(gSaveSystem, (u32)i) != 0) {
             u8* row = arg0 + *(s32*)(arg0 + 0x12F0) * 0x1C;
             char path[0x58];
             *(u32*)(row + 0x1C) = hash1;

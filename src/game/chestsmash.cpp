@@ -47,7 +47,7 @@ void fn_80038578(u8* p);
 }
 
 extern "C" {
-extern u8 lbl_803C4298[];            // level info block
+extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80358050[];
 
@@ -166,8 +166,8 @@ u8* ChestSmash_Construct(u8* p) {
     *(s32*)(p + 0x90) = 0;
     *(s32*)(p + 0x94) = 0;
     *(s32*)(p + 0xA0) = 0;
-    ScreenspacePositionDetector_Construct(p + 0xA4, *(s32*)(lbl_803C4298 + 0x38));
-    DirectionalSpikeRecognizer_Construct(p + 0x160, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0xA4, *(s32*)(gScriptCtx + 0x38));
+    DirectionalSpikeRecognizer_Construct(p + 0x160, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x5E4) = 0;
     *(s32*)(p + 0x5E8) = 0;
     __construct_array(p + 0x5EC, (void*)fn_800389A4, (void*)fn_800385A8, 0x28, 4);
@@ -388,7 +388,7 @@ void ChestSmash_Update(u8* c, f32 dt) {
                 PlaySound(0x4CEF2D0Du, 0, 0, 0, 0, 0);
             }
 
-            TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.1f, 1);
+            TimedRumble(*(s32*)(gScriptCtx + 0x38), 0.1f, 1);
 
             // Place and size the marker object for this tap.
             u8* m = *(u8**)(c + *(s32*)(c + 0x94) * 4 + 0x98);

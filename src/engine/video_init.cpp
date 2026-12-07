@@ -114,7 +114,7 @@ extern u8           lbl_8040AE48[];     // 0x8040AE48: the active render mode (V
 extern GXFifoObj*   gVideoMainFifo;     // 0x805FB530
 extern void*        gGXFifoMemory;       // 0x805FB534: memory of the main GX FIFO (64 KB)
 extern void*        gFrameBuffers[];     // 0x805FB538: the two external frame buffers
-extern u8           lbl_805FB540;       // 0x805FB540: a display list is being captured
+extern u8           gVideoCapturing;       // 0x805FB540: a display list is being captured
 extern s32          gDrawSyncCount;       // 0x805FB544: number of draw-sync handlers
 extern u8           gDrawSyncKeys[];     // 0x805FB548: draw-sync handler keys (the token's high byte)
 extern u8           gDrawSyncHandlers[];     // 0x8040AE88: draw-sync handlers (function pointers)
@@ -144,7 +144,7 @@ extern "C" void VideoInit(RendVideo* video) {
     OSInitSemaphore(&gVideoGXLock, 1);
     for (int i = 0; i < 2; i++) gFrameBuffers[i] = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FRAME_BUFFER_SIZE);
     gGXFifoMemory = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FIFO_SIZE);
-    lbl_805FB540 = 0;
+    gVideoCapturing = 0;
     gDrawSyncCount = 0;
 
     // Progressive scan needs both the console setting and a component cable.

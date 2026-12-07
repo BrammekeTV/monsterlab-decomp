@@ -19,7 +19,7 @@ extern u8  gDvdReadResult[];     // 0x805FB480 (s32: async read result)
 extern s32 gDrawSyncCount;       // 0x805FB544 (dispatch table count)
 extern u8  gDrawSyncKeys[];     // 0x805FB548 (dispatch table keys)
 extern u8  gDrawSyncHandlers[];     // 0x8040AE88 (dispatch table handlers)
-extern s32 lbl_805FB560;       // 0x805FB560 (render request ring write index)
+extern s32 sRendQueueWrite;       // 0x805FB560 (render request ring write index)
 extern u8  sRendThread[];      // 0x8040AEA8
 
 // 0x80146B28

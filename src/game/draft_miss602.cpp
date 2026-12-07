@@ -26,7 +26,7 @@ void*   AudioListeners_Reset(void* v);                                          
 
 BOOL    PadButtonPressedEdge(s32 button);                                                         // 0x80147554
 
-extern u8  lbl_803C4298[];   // 0x803C4298
+extern u8  gScriptCtx[];   // 0x803C4298
 
 extern f32 lbl_80346208[];   // 0x80346208
 extern f32 lbl_80346218[];   // 0x80346218
@@ -186,7 +186,7 @@ void ArmWrestleCodeList_AdvanceSequence(u8* arg0) {
     s32 anyHeld = 0;
     for (s32 r27 = 0; r27 < 4; r27++) {
         s32 id = ButtonIdForIndex(r27);
-        if (PadButtonPressedEdge(id + *(s32*)(lbl_803C4298 + 0x38) * 16)) {
+        if (PadButtonPressedEdge(id + *(s32*)(gScriptCtx + 0x38) * 16)) {
             held = ButtonIdForIndex(r27);
             if (anyHeld == 0) anyHeld = 1;
         }

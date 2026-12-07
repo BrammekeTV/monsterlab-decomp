@@ -43,7 +43,7 @@ char*  strcat(char* dst, const char* src);
 u32    strlen(const char* s);
 char*  strncpy(char* dst, const char* src, size_t n);
 
-extern MEMAllocator lbl_803F2870;   // 0x803F2870
+extern "C" MEMAllocator gSysAllocator;   // 0x803F2870
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
 extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio state block)
 extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
@@ -203,7 +203,7 @@ s32 Music_LoadDsp(u8* audio, const char* name, s32 flag) {
     *(s32*)(v + 0x7C) = size;
     if (size == 0) return -1;
     lbl_805FBB90 = size + 0x20;
-    u8* mem = (u8*)MEMAllocFromAllocator(&lbl_803F2870, (u32)(size + 0x20));
+    u8* mem = (u8*)MEMAllocFromAllocator(&gSysAllocator, (u32)(size + 0x20));
     gDspDataRaw[flag] = mem;
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);

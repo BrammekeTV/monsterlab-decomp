@@ -46,9 +46,9 @@ extern s32 gScreenHeight;         // 0x805F938C
 
 extern s32 gScreenWidth;          // 0x805F9388
 
-extern u8 lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
+extern u8 gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 
-extern u8 lbl_8047C640[];         // 0x8047C640
+extern u8 gCamera[];         // 0x8047C640
 
 extern void* gCurrentCamera;        // 0x805FB5F8
 
@@ -77,7 +77,7 @@ extern void* gUIPadState;
 
 s32   SirLoader_PumpRead(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
 
-extern u8   gIdPool[];                                          // 0x8048A8F0
+extern u8   gSirLoader[];                                          // 0x8048A8F0
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 
@@ -185,7 +185,7 @@ extern u8   lbl_805F940C;              // 0x805F940C (allocation tag)
 
 extern void* gQuestCounterState;
 
-extern u8*   lbl_805FBBE0;
+extern u8*   gSaveSystem;
 
 typedef struct ScopedLock { u8 pad[4]; } ScopedLock;
 
@@ -356,13 +356,13 @@ extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 
 extern "C" void fn_801EF070(u8*, s32);
 
-extern s32 gCurrentMemPool;
+extern "C" s32 gCurrentMemPool;
 
 extern u8 lbl_80412BF8[];
 
-extern u8 lbl_803C2A20[];
+extern "C" u8 sSirHeader[];
 
-extern s32 lbl_805FB218;
+extern s32 gResourceDb;
 
 extern "C" u8* ScreenSetsCurrent(u8* a3);  // 0x8018D1E4
 
@@ -558,10 +558,10 @@ static BOOL InLateZoneRanges(s32 x) {
 static u8* ResolveCamera(u8* cam) {
     if (cam == NULL) {
         f32 mtx[3][4];
-        u8* obj = *(u8**)(lbl_803C4298 + 0x4);
+        u8* obj = *(u8**)(gScriptCtx + 0x4);
         (*(void (**)(u8*, f32(*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
-        CameraSetMatrix(lbl_8047C640, mtx);
-        UIView_BeginFrame(lbl_803C4298);
+        CameraSetMatrix(gCamera, mtx);
+        UIView_BeginFrame(gScriptCtx);
         cam = (u8*)gCurrentCamera;
     }
     return cam;
@@ -820,7 +820,7 @@ s32 HudSelection_ReadStickDir(void) {
     f32 x = lbl_805FD0F8;
     f32 y = lbl_805FD0F8;
     s32 result = 0;
-    s32 chan = *(s32*)(lbl_803C4298 + 0x38);
+    s32 chan = *(s32*)(gScriptCtx + 0x38);
 
     StickRead(chan * 16 + 14, &x, &y);
     if (absf(x) >= absf(y)) {
@@ -846,11 +846,11 @@ void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
     f32 pos[3];                                      // View_ProjectPointRatios writes three ratios
     f32 mtx[3][4];
     if (arg0 == NULL) {
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
+        u8* cam = *(u8**)(gScriptCtx + 4);
         typedef void (*Fn)(void* self, void* out);
         (*(Fn*)(*(u8**)cam + 0x38))(cam, mtx);
-        CameraSetMatrix(lbl_8047C640, mtx);
-        UIView_BeginFrame(lbl_803C4298);
+        CameraSetMatrix(gCamera, mtx);
+        UIView_BeginFrame(gScriptCtx);
         arg0 = gCurrentCamera;
     }
     View_ProjectPointRatios(pos, arg0, arg1);
@@ -927,7 +927,7 @@ void ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pos, f32* nearOut, f32* f
 // Returns 1 if the last matched level-up record (by id at +0x75C of the save records, 0x1C each,
 // count at +0x8E8) has state 1 at +0x744, else 0.
 u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
-    u8* save = lbl_805FBBE0;
+    u8* save = gSaveSystem;
     s32 count = *(s32*)(save + 0x8E8);
     s32 found = -1;
     for (s32 i = 0; i < count; i++) {
@@ -955,7 +955,7 @@ void UIPlayGlobalGroupSound(u32 a0) {
 
 // Lab books and alerts.
 // 0x801091B4
-extern "C" void ScreenSetsLoadCsv(const char*) { lbl_805FB218 = *(s32*)(lbl_803C2A20 + 0xDC0); }
+extern "C" void ScreenSetsLoadCsv(const char*) { gResourceDb = *(s32*)(sSirHeader + 0xDC0); }
 
 extern "C" {
 // 0x80128348
@@ -1611,7 +1611,7 @@ s32 UIScreenSet_PushScreen(u8* arg0, u8* arg1) {
     char buf[64];
     memset(buf, 0, sizeof(buf));
     SysSprintf(buf, "PushScreen, Screen: %d", *(s32*)(arg1 + 0x0));
-    ZoneLog(gIdPool, buf);
+    ZoneLog(gSirLoader, buf);
     s32 n = *(s32*)(arg0 + 0x60);
     for (s32 i = 0; i < n; i++) {
         if (*(u8**)(arg0 + 0x40 + i * 4) == arg1) {
@@ -2446,7 +2446,7 @@ void fn_801E5C3C(u8* pool, s32 flag, f32 t) {
     }
     if (e != NULL && SirLoader_PumpRead(e, flag, t) == 1) {
         *(s32*)(e + 0x4) = 0;
-        RingPopTail(gIdPool);
+        RingPopTail(gSirLoader);
     }
 }
 

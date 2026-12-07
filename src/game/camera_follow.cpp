@@ -30,7 +30,7 @@ void ScalarSet(Scalar* out, f32 v);                                  // 0x800532
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);               // 0x80053370
 void Vec3SubFrom(Vec3* v, const Vec3* d);                            // 0x8005461C
 void Vec3NormalizeTo(Vec3* out, const Vec3* v);                      // 0x80055D9C
-extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera)
+extern u8 gScriptCtx[];          // 0x803C4298 (+0x4: object, +0x8: camera)
 }
 
 typedef void (*ObjSetFn)(u8* obj, s32 v);
@@ -74,19 +74,19 @@ extern "C" u8* FollowCamera_Delete(u8* self, s32 del) {
 // 0x800E054C
 // Moves the height above the followed object (+0x48) towards its wanted value: between 1.3
 // and 0.6 (0.3 in mode 1) by the object's ground value (Actor_GroundHeightBelow) over 3, or 1.3 while
-// bit 8 of slot 0x7C of the object at lbl_803C4298+4 is set.
+// bit 8 of slot 0x7C of the object at gScriptCtx+4 is set.
 extern "C" void fn_800E054C(u8* self, f32 dt) {
     f32 a = 1.3f;
     f32 b = 0.6f;
     if (*(s32*)(self + 0xD4) == 1) {
         b = 0.3f;
     }
-    u8* o = *(u8**)(lbl_803C4298 + 0x4);
+    u8* o = *(u8**)(gScriptCtx + 0x4);
     if ((*(ObjFlagsFn*)(*(u8**)o + 0x7C))(o) & 0x8) {
         a = 1.3f;
         b = a;
     }
-    f32 g = Actor_GroundHeightBelow(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0));
+    f32 g = Actor_GroundHeightBelow(*(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0));
     f32 v = a + (g / 3.0f) * (b - a);
     f32 want;
     if (b < a) {
@@ -134,7 +134,7 @@ extern "C" void fn_800E084C(u8* self) {
         f32 dy = freePoint.y - *(f32*)(self + 0x28);
         f32 dz = freePoint.z - *(f32*)(self + 0x2C);
         if (dz * dir.z + (dx * dir.x + dy * dir.y) > 0.0f) {
-            u8* obj = *(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0);
+            u8* obj = *(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0);
             f32 vx = *(f32*)(obj + 0x770), vy = *(f32*)(obj + 0x774), vz = *(f32*)(obj + 0x778);
             f32 len2 = vz * vz + (vx * vx + vy * vy);
             f32 speed = 0.0f;
@@ -165,14 +165,14 @@ extern "C" void fn_800E084C(u8* self) {
 }
 
 // 0x800E2728
-// Reset (slot 0x10). Calls slot 0x70 of the object at lbl_803C4298+4 with 1, puts the target
+// Reset (slot 0x10). Calls slot 0x70 of the object at gScriptCtx+4 with 1, puts the target
 // point 1.3 above the followed object and clears the state. The yaw comes from the X/Y axis
 // of the camera's transform when `fromCamera` is set, else from the vector (-0, 3, 0); the
 // pitch is 0.5236 plus 0.6 times the tilt of the up vector along that yaw, the distance stays
 // what it was (+0x70). The position is the target minus that offset, then corrected by the
 // collision (fn_800E084C).
 extern "C" void FollowCamera_Reset(u8* self, s32 fromCamera) {
-    u8* c = lbl_803C4298;
+    u8* c = gScriptCtx;
     u8* o = *(u8**)(c + 0x4);
     (*(ObjSetFn*)(*(u8**)o + 0x70))(o, 1);
     Vec3 p;
@@ -280,7 +280,7 @@ extern "C" void fn_800E2B8C(u8* self, f32 dt) {
 extern "C" s32 FollowCamera_Update(u8* self, f32* pos, f32* dir, f32 dt) {
     fn_800E054C(self, dt);
     fn_800E2B8C(self, dt);
-    u8* c = lbl_803C4298;
+    u8* c = gScriptCtx;
     Vec3 p;
     fn_800DE28C((u8*)&p, *(u8**)(c + 0x8), *(f32*)(self + 0x48));
     Vec3Copy((Vec3*)(self + 0x24), &p);

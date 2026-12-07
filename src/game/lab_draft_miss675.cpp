@@ -54,8 +54,8 @@ s32    RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   /
 s32    RaySphereIntersect(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   // 0x801C3170
 
 extern u8        gGame[];            // 0x803B53A0
-extern u8        lbl_803C4298[];     // 0x803C4298 (+0x38: pad channel)
-extern u8*       lbl_805FBBE0;       // 0x805FBBE0 (save block pointer)
+extern u8        gScriptCtx[];     // 0x803C4298 (+0x38: pad channel)
+extern u8*       gSaveSystem;       // 0x805FBBE0 (save block pointer)
 extern u8        lbl_805FB2B0[];     // 0x805FB2B0
 extern void*     lbl_805FB658;       // 0x805FB658 (global render object)
 extern const char gEmptyString[];    // 0x805F8200 (empty string)
@@ -202,7 +202,7 @@ void RecipesBook_Open(u8* p) {
 
     for (s32 part = 0; part < 0x9C; part++) {
         for (u32 tier = 1; tier <= 4; tier++) {
-            if (SavePartTierSeen(lbl_805FBBE0, (u32)part, (s32)(u8)tier) == 0) continue;
+            if (SavePartTierSeen(gSaveSystem, (u32)part, (s32)(u8)tier) == 0) continue;
 
             u8* entry = *(u8**)(gGameDb->data + 0x6C18) + part * 0x24;
             u32 partKey = *(u32*)(entry + 0x0);
@@ -264,7 +264,7 @@ void RecipesBook_Open(u8* p) {
             }
             row = p + *(s32*)(p + 0x9260) * 0x3C;
             if (found != -1) {
-                *(s32*)(row + 0x50) = SavePartTierOwned(lbl_805FBBE0, partKey, (s32)(u8)tier);
+                *(s32*)(row + 0x50) = SavePartTierOwned(gSaveSystem, partKey, (s32)(u8)tier);
             } else {
                 *(s32*)(row + 0x50) = 0;
             }

@@ -73,14 +73,14 @@ void fn_80204478(void);                                    // 0x80204478
 void fn_80208CF0(void* blk);                               // 0x80208CF0
 void* memset(void* p, int c, unsigned long n);
 
-extern u8  gIdPool[];                  // 0x8048A8F0
+extern u8  gSirLoader[];                  // 0x8048A8F0
 extern u8  gWorldState[];              // 0x803E6D00
 
 extern u8  lbl_803C2A00[];             // 0x803C2A00 (+0x20: screen-set owner)
-extern u8  lbl_803C4298[];             // 0x803C4298 (+4: object with vtable)
+extern u8  gScriptCtx[];             // 0x803C4298 (+4: object with vtable)
 extern s32 gDefaultSettings[];             // 0x803C44A0 (default settings, 13 words)
 extern u8  gFrameFx[];             // 0x8040E5F0 (frame effects object)
-extern u8  lbl_8047C640[];             // 0x8047C640 (camera)
+extern u8  gCamera[];             // 0x8047C640 (camera)
 extern u8  gParticleEffectMgr[];             // 0x8047C760 (effect manager)
 extern u8  gEffectEntryList[];             // 0x8047C790
 extern u8  gEffectTable[];             // 0x8047C7AC
@@ -96,20 +96,20 @@ extern u8  lbl_805FAE70;               // 0x805FAE70
 extern u8  lbl_805FAE71;               // 0x805FAE71
 extern u8  lbl_805FAE78[];             // 0x805FAE78 (timer)
 extern u8  lbl_805FB2F3;               // 0x805FB2F3
-extern s32 lbl_805FB4BC;               // 0x805FB4BC (current display list)
-extern s32 lbl_805FB4C0;               // 0x805FB4C0
-extern s32 lbl_805FB4C8;               // 0x805FB4C8
+extern s32 sRendCurDL;               // 0x805FB4BC (current display list)
+extern s32 sRendRecording;               // 0x805FB4C0
+extern s32 sRendDLFlushedEnd;               // 0x805FB4C8
 extern u8  gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
 extern u8  lbl_805FB50E;               // 0x805FB50E
 extern s32 gGXShadowWord;               // 0x805FB514 (GX shadow word)
-extern s32 lbl_805FB790;               // 0x805FB790
+extern s32 sPendingWorldReset;               // 0x805FB790
 extern u8  lbl_805FB8A8[];             // 0x805FB8A8
 }
 
 extern "C++" u8   sWorldReady;         // 0x805FB2F0
-extern "C++" View* gMainView;          // 0x805FB75C
+extern "C" View* gMainView;          // 0x805FB75C
 extern "C++" void* gUIActiveCamera;       // 0x805FB680 (active camera)
-extern "C++" u8   sRendDLs[];          // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8   sRendDLs[];          // 0x80401108 (display-list records, 0x94 bytes each)
 extern "C++" s32  fn_80014328(void);   // 0x80014328
 extern "C++" void AudioUpdateListener(void);    // 0x8001011C
 extern "C++" void SysRequestReset(void);        // 0x80010FE8
@@ -122,7 +122,7 @@ extern "C++" LoadedBuffer gBuffer803C73EC, gBuffer803C7404, gBuffer803C741C, gBu
 
 // Display-list overflow check used between draw stages: flushes when the current list is over budget.
 static inline void RendBudgetCheck(void) {
-    if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+    if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
     }
 }
@@ -147,9 +147,9 @@ void fn_8000A6AC(void) {
             view = (u8*)gMainView;
             *(s32*)(view + 0x188) = 1;
             fn_801514D4();
-            u8* cam = *(u8**)(lbl_803C4298 + 4);
+            u8* cam = *(u8**)(gScriptCtx + 4);
             (*(CamMatrixFn*)(*(u8**)cam + 0x38))(cam, &m[0][0]);
-            CameraSetMatrix(lbl_8047C640, m);
+            CameraSetMatrix(gCamera, m);
             fn_80154294();
             fn_80154318();
             gGXShadowFlags |= 8;
@@ -171,7 +171,7 @@ void fn_8000A6AC(void) {
         fn_801CB414(gParticleEffectMgr, 0);
         fn_801BE3A4(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
         fn_801C3A64(gEffectTable);
-        lbl_805FB790 = 0;
+        sPendingWorldReset = 0;
         CameraStack_Pop((void*)gMainView);
         RendBudgetCheck();
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 0);
@@ -202,10 +202,10 @@ void fn_8000A6AC(void) {
         RendBudgetCheck();
         fn_8016FB20((void*)gMainView);
         fn_80154294();
-        fn_801D7728(lbl_8047C640);
-        fn_801D7924(lbl_8047C640);
-        fn_801D81FC(lbl_8047C640);
-        Beam_DrawQueued(lbl_8047C640);
+        fn_801D7728(gCamera);
+        fn_801D7924(gCamera);
+        fn_801D81FC(gCamera);
+        Beam_DrawQueued(gCamera);
         DebugLine_FlushQueued();
         DebugQuad_FlushQueued();
         fn_801542DC();
@@ -220,9 +220,9 @@ void fn_8000A6AC(void) {
         fn_801D6780();
         view = (u8*)gMainView;
         *(s32*)(view + 0x188) = 1;
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
+        u8* cam = *(u8**)(gScriptCtx + 4);
         (*(CamMatrixFn*)(*(u8**)cam + 0x38))(cam, &m2[0][0]);
-        CameraSetMatrix(lbl_8047C640, m2);
+        CameraSetMatrix(gCamera, m2);
         fn_80154294();
         fn_80154318();
         gGXShadowFlags |= 8;
@@ -269,7 +269,7 @@ void fn_8000A6AC(void) {
         id[0][0] = 1.0f; id[0][1] = 0.0f; id[0][2] = 0.0f; id[0][3] = 0.0f;
         id[1][0] = 0.0f; id[1][1] = 1.0f; id[1][2] = 0.0f; id[1][3] = 0.0f;
         id[2][0] = 0.0f; id[2][1] = 0.0f; id[2][2] = 1.0f; id[2][3] = 0.0f;
-        CameraSetMatrix(lbl_8047C640, id);
+        CameraSetMatrix(gCamera, id);
         fn_801514F0();
         gGXShadowFlags &= ~8;
         GXWGFifo._u8  = 0x61;
@@ -405,8 +405,8 @@ void Engine_BootSetup(void) {
     AsyncFile_InitPools(gAsyncFileQueue);
     fn_801E5478(gAsyncFileQueue, (void*)SysRequestReset);
     fn_801E5480(gAsyncFileQueue, (void*)DiscErrorHandlerExt);
-    SirLoader_Startup(gIdPool, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);
-    fn_80204478();   // the original also passes lbl_805FB7E8 in r3, which the callee ignores
+    SirLoader_Startup(gSirLoader, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);
+    fn_80204478();   // the original also passes gMoviePlayer in r3, which the callee ignores
 
     // Per-zone tables, each {data, count, kind} with count = zones + 1 and kind 1 (owned).
     s32 n;

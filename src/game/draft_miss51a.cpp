@@ -11,10 +11,10 @@ extern u8 gGame[];                // 0x803B53A0
 extern u32 lbl_805FAEB8;          // pad channel
 extern u8 lbl_805FB0E4;           // flag
 extern "C++" u8 lbl_805FB098;           // part selection lock flag
-extern u8 lbl_805FB099;
-extern u8 lbl_805FBBE0[];         // save block pointer (holds a pointer)
+extern "C" u8 sCombatHudLocked;
+extern u8 gSaveSystem[];         // save block pointer (holds a pointer)
 extern u8 gParticleEffectMgr[];         // effect manager
-extern s32 gCurrentMemPool;          // word, compared with -1
+extern "C" s32 gCurrentMemPool;          // word, compared with -1
 extern f32 lbl_805FD240;          // float constant
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 extern void* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
@@ -218,7 +218,7 @@ void CombatHud_ResetSelection(void) {
     *(s32*)(gCombatHudSelection + 0x0) = 0x4E;
     *(u8*)(gCombatHudSelection + 0x4) = 0;
     *(s32*)(gCombatHudSelection + 0x8) = 4;
-    lbl_805FB099 = 0;
+    sCombatHudLocked = 0;
     for (s32 i = 0; i < 10; i++) {
         gPartSlotState[i] = -1;
     }
@@ -269,7 +269,7 @@ void fn_8004B604(u8* arg0, s32 type, u8* rec, s32 reset) {
 BOOL fn_80050F88(void) {
     BOOL result = FALSE;
     if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL &&
-        *(s32*)(*(u8**)lbl_805FBBE0 + 0xA1C) == 0 &&
+        *(s32*)(*(u8**)gSaveSystem + 0xA1C) == 0 &&
         lbl_805FB0E4 != 0 &&
         WorldGetPhase(gGame + 0xD5F0) != 4) {
         result = TRUE;

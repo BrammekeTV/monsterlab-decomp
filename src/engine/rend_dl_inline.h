@@ -25,19 +25,19 @@ extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x9
 extern u8   sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
 extern u8   gCopyFilterPattern[];             // 0x803488F0 (24 bytes: copy-filter sample pattern)
 extern u8   gRendThreadState[];             // 0x805FB594 (render thread object)
-extern s32  lbl_805FB4BC;               // 0x805FB4BC (current display list)
-extern s32  lbl_805FB4C0;               // 0x805FB4C0 (a display list is open)
-extern s32  lbl_805FB4C4;               // 0x805FB4C4
-extern s32  lbl_805FB4C8;               // 0x805FB4C8
-extern s32  lbl_805FB4CC;               // 0x805FB4CC
-extern u8*  lbl_805FB4D0;               // 0x805FB4D0 (base of the open display list)
-extern s32  lbl_805FB4D4;               // 0x805FB4D4 (submissions are being held back)
-extern s32  lbl_805FB4D8;               // 0x805FB4D8 (first held-back record)
-extern s32  lbl_805FB4DC;               // 0x805FB4DC (number of held-back records)
-extern s32  lbl_805FB4E0;               // 0x805FB4E0
+extern s32  sRendCurDL;               // 0x805FB4BC (current display list)
+extern s32  sRendRecording;               // 0x805FB4C0 (a display list is open)
+extern s32  sRendDLCapacity;               // 0x805FB4C4
+extern s32  sRendDLFlushedEnd;               // 0x805FB4C8
+extern s32  sRendDLBytesLeft;               // 0x805FB4CC
+extern u8*  sRendDLCursor;               // 0x805FB4D0 (base of the open display list)
+extern s32  sRendDeferSubmit;               // 0x805FB4D4 (submissions are being held back)
+extern s32  sRendDeferHead;               // 0x805FB4D8 (first held-back record)
+extern s32  sRendDeferCount;               // 0x805FB4DC (number of held-back records)
+extern s32  sRendKeepDLs;               // 0x805FB4E0
 extern s32  lbl_805FB4E4;               // 0x805FB4E4
-extern s32  lbl_805FB4E8;               // 0x805FB4E8
-extern s32  lbl_805FB4EC;               // 0x805FB4EC (display lists left)
+extern s32  sRendKeptDLCount;               // 0x805FB4E8
+extern s32  sRendDLBalance;               // 0x805FB4EC (display lists left)
 extern s32  (*gFrameStartCallback)(void);      // 0x805FB4F0 (optional callback asked at frame start)
 extern s32  lbl_805FB500;               // 0x805FB500
 extern s32  lbl_805FB504;               // 0x805FB504
@@ -47,7 +47,7 @@ extern s32  gGXShadowWord;               // 0x805FB514 (GX shadow word)
 extern s32  lbl_805FB518;               // 0x805FB518 (frame counter)
 extern s32  lbl_805FB51C;               // 0x805FB51C
 extern s32  gPendingRenderMode;               // 0x805FB520
-extern s32  lbl_805F9214;               // 0x805F9214
+extern s32  gUseAltRenderSetup;               // 0x805F9214
 extern s32  gViewportWidth;               // 0x805F9234 (viewport width)
 extern s32  gViewportHeight;               // 0x805F9238 (viewport height)
 }
@@ -60,66 +60,66 @@ static inline void XfHead(u16 countMinus1, u16 reg) {
     GXWGFifo._u16 = reg;
 }
 
-static inline RendDL* CurDL(void) { return (RendDL*)(sRendDLs + lbl_805FB4BC * 0x94); }
+static inline RendDL* CurDL(void) { return (RendDL*)(sRendDLs + sRendCurDL * 0x94); }
 static inline RendDLRecord* Record(s32 i) { return (RendDLRecord*)(sRendDLRecords + i * 0x14); }
 
 // Submits the records held back while submissions were deferred, if the render thread has no
 // free display list left; then waits for a free one and opens it. (Inlined three times in the
 // original.)
 static inline void OpenNextDL(void) {
-    if (lbl_805FB4D4 != 0 && !RendHasFreeDL() && lbl_805FB4D4 != 0) {
+    if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
         RendThreadSync();
-        while (lbl_805FB4DC > 0) {
-            RendThreadSubmitDL(Record(lbl_805FB4D8), lbl_805FB4E0 == 0);
-            if (++lbl_805FB4D8 >= 0x11) {
-                lbl_805FB4D8 = 0;
+        while (sRendDeferCount > 0) {
+            RendThreadSubmitDL(Record(sRendDeferHead), sRendKeepDLs == 0);
+            if (++sRendDeferHead >= 0x11) {
+                sRendDeferHead = 0;
             }
-            lbl_805FB4DC--;
+            sRendDeferCount--;
         }
-        lbl_805FB4D4 = 0;
-        lbl_805FB4D8 = 0;
-        lbl_805FB4DC = 0;
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
     }
     RendWaitFreeDL();
-    RendDLBegin(CurDL(), Record(lbl_805FB4BC));
-    lbl_805FB4C0 = 1;
-    lbl_805FB4C4 = 0x24000;
-    lbl_805FB4C8 = 0x24000;
-    lbl_805FB4CC = 0;
-    lbl_805FB4D0 = RendDLGetBase(CurDL());
-    lbl_805FB4EC--;
+    RendDLBegin(CurDL(), Record(sRendCurDL));
+    sRendRecording = 1;
+    sRendDLCapacity = 0x24000;
+    sRendDLFlushedEnd = 0x24000;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase(CurDL());
+    sRendDLBalance--;
 }
 
 // Ends the open display list and submits it (or counts it as held back).
 static inline void CloseDL(void) {
     RendDLEnd(CurDL());
-    s32 rem = 0x24000 - lbl_805FB4C8;
+    s32 rem = 0x24000 - sRendDLFlushedEnd;
     if (rem != 0) {
-        fn_80142ED0(RendDLGetBase(CurDL()) + lbl_805FB4C8, rem);
+        fn_80142ED0(RendDLGetBase(CurDL()) + sRendDLFlushedEnd, rem);
     }
-    if (lbl_805FB4D4 != 0) {
-        lbl_805FB4DC++;
+    if (sRendDeferSubmit != 0) {
+        sRendDeferCount++;
     } else {
-        RendThreadSubmitDL(Record(lbl_805FB4BC), lbl_805FB4E0 == 0);
+        RendThreadSubmitDL(Record(sRendCurDL), sRendKeepDLs == 0);
     }
-    lbl_805FB4C0 = 0;
-    lbl_805FB4D0 = NULL;
-    lbl_805FB4C4 = 0;
-    lbl_805FB4C8 = 0;
-    lbl_805FB4CC = 0;
+    sRendRecording = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = 0;
+    sRendDLFlushedEnd = 0;
+    sRendDLBytesLeft = 0;
 }
 
 // Makes sure the open display list has `need` more bytes; moves on to the next one if not.
 // (Inlined in the original; Rend_NextDisplayList is the out-of-line form of the inner part.)
 static inline void EnsureDLRoom(s32 need) {
-    if (DisplayList_BytesWritten(CurDL()) + need > lbl_805FB4C8) {
-        if (lbl_805FB4C0 != 0) {
+    if (DisplayList_BytesWritten(CurDL()) + need > sRendDLFlushedEnd) {
+        if (sRendRecording != 0) {
             CloseDL();
-            if (lbl_805FB4E0 != 0) {
-                lbl_805FB4E8++;
+            if (sRendKeepDLs != 0) {
+                sRendKeptDLCount++;
             }
-            if (++lbl_805FB4BC >= 0x11) {
-                lbl_805FB4BC = 0;
+            if (++sRendCurDL >= 0x11) {
+                sRendCurDL = 0;
             }
             OpenNextDL();
         }

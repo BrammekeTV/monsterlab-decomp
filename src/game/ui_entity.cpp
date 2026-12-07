@@ -65,11 +65,11 @@ s32    Skeleton_FindBoneByHash(u8* p, s32 key);                          // 0x80
 
 s32    UIRenderModule_BeginFrame(void* gx);                                // 0x8019600C
 
-extern u8 lbl_8047C640[];           // 0x8047C640 (camera)
+extern u8 gCamera[];           // 0x8047C640 (camera)
 
 struct View;
 
-extern "C++" View* gMainView;             // 0x805FB75C
+extern "C" View* gMainView;             // 0x805FB75C
 
 extern void* lbl_805FB658;          // 0x805FB658 (global render object)
 
@@ -196,7 +196,7 @@ s32 UIEntity_Draw(u8* arg0) {
         fn_8016FB20(gMainView);
         fn_80154294();
         *(s32*)((u8*)gMainView + 0x188) = 1;
-        CameraSetMatrix(lbl_8047C640, (const f32(*)[4])((u8*)gScreenSets + 0x3C));
+        CameraSetMatrix(gCamera, (const f32(*)[4])((u8*)gScreenSets + 0x3C));
         void* child = EntityHandle_Resolve(arg0 + 0x140, 0);
         (*(VFn*)(*(u8**)child + 0x34))(child);
         CameraStack_Pop(gMainView);

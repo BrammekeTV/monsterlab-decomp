@@ -60,16 +60,16 @@ extern u8*     gGlobalSettings;        // 0x805FB7A4 (pointer to the settings bl
 extern void*   gLab;                   // 0x805FBBC8
 extern void*   gObjDb;                 // 0x805FB180
 
-extern u8      lbl_803C4298[];         // 0x803C4298 (+4: camera object, +0x38 controller)
-extern u8      lbl_8047CAC0[];         // 0x8047CAC0 (engine heaps)
+extern u8      gScriptCtx[];         // 0x803C4298 (+4: camera object, +0x38 controller)
+extern u8      gMainHeap[];         // 0x8047CAC0 (engine heaps)
 
-extern s32     gCurrentMemPool;           // 0x805F95F8 (current memory pool index, -1 = none)
+extern "C" s32     gCurrentMemPool;           // 0x805F95F8 (current memory pool index, -1 = none)
 
-extern u8      lbl_805FB211;           // 0x805FB211
+extern u8      gGameRunning;           // 0x805FB211
 
 extern s32*    lbl_805FB7A0;           // 0x805FB7A0 (per-pool allocation counters)
-extern u8      lbl_805FB7A8[];         // 0x805FB7A8 (+4: second heap enabled)
-extern u8*     lbl_805FBBE0;           // 0x805FBBE0 (save block pointer)
+extern u8      sMemPoolObj[];         // 0x805FB7A8 (+4: second heap enabled)
+extern u8*     gSaveSystem;           // 0x805FBBE0 (save block pointer)
 }
 
 // Copies the PartDef image word by word, as the original does.
@@ -216,8 +216,8 @@ void LT_RefreshSlotHighlights(u8* mgr) {
             } else {
                 pid = -1;
             }
-            if (pid >= 0 && pid < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-                rec = *(u8**)(lbl_805FBBE0 + pid * 4 + 0xA58);
+            if (pid >= 0 && pid < *(s32*)(gSaveSystem + 0x10EC)) {
+                rec = *(u8**)(gSaveSystem + pid * 4 + 0xA58);
                 if (rec != NULL && PartAllowedAtRank(gLab, *(s32*)rec, *(u8*)(rec + 0x11) - 1) == 0) {
                     want = 7;
                     other = 6;
@@ -270,16 +270,16 @@ s32 MemOwnsPointer(u8* p) {
     s32 other = 0;
 
     if (gGlobalSettings == NULL) {
-        if (p != NULL && p >= *(u8**)(lbl_8047CAC0 + 0x37C) - 0x10 && p < *(u8**)(lbl_8047CAC0 + 0x384)) {
+        if (p != NULL && p >= *(u8**)(gMainHeap + 0x37C) - 0x10 && p < *(u8**)(gMainHeap + 0x384)) {
             inRange = 1;
         }
         if (inRange != 0) {
             return 0;
         }
-        if (*(s32*)(lbl_805FB7A8 + 4) != 0) {
+        if (*(s32*)(sMemPoolObj + 4) != 0) {
             if (p != NULL) {
                 other = 0;
-                if (p >= *(u8**)(lbl_8047CAC0 + 0x710) - 0x10 && p < *(u8**)(lbl_8047CAC0 + 0x718)) {
+                if (p >= *(u8**)(gMainHeap + 0x710) - 0x10 && p < *(u8**)(gMainHeap + 0x718)) {
                     other = 1;
                 }
             } else {
@@ -302,11 +302,11 @@ s32 MemOwnsPointer(u8* p) {
         (u32)(ScriptValue)p <= (u32)(*(s32*)(gGlobalSettings + 0x30) + 0x90400000)) {
         other = 1;
     }
-    if (other != 0 && lbl_805FB211 == 0) {
+    if (other != 0 && gGameRunning == 0) {
         return 1;
     }
     if (ZoneMemory_ContainsAddress(p, -1, &slot) != 0) {
-        if (lbl_805FB211 != 0) {
+        if (gGameRunning != 0) {
             if (gCurrentMemPool >= 0 && ZoneMemory_ContainsAddress(p, gCurrentMemPool, NULL) != 0) {
                 lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
                 return 1;
@@ -477,7 +477,7 @@ void NunchukUpdate(void* nunchuk) {
         *(f32*)(n + 0xC) = 0.0f;
         *(s32*)(n + 0x14) = *(s32*)(n + 0x10);
         *(s32*)(n + 0x10) = 0;
-        StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xE, &sx, &sy);
+        StickRead(*(s32*)(gScriptCtx + 0x38) * 0x10 + 0xE, &sx, &sy);
         *(f32*)(n + 0x0) = sx;
         if (sx != sx) {
             *(f32*)(n + 0x0) = 0.0f;
@@ -552,7 +552,7 @@ void PanCameraToJunction(u32 a0, f32 a1) {
         pos[0] = pp->x;
         pos[1] = pp->y;
         pos[2] = pp->z;
-        cam = *(u8**)(lbl_803C4298 + 4);
+        cam = *(u8**)(gScriptCtx + 4);
         Entity_GetOrientationAxes(cam, camUp, view, camAux);
         len2 = (view[2] * view[2]) + ((view[0] * view[0]) + (view[1] * view[1]));
         if (len2 == 0.0f) {
@@ -571,11 +571,11 @@ void PanCameraToJunction(u32 a0, f32 a1) {
         eye[0] = pos[0] - view[0];
         eye[1] = pos[1] - view[1];
         eye[2] = pos[2] - view[2];
-        cam = *(u8**)(lbl_803C4298 + 4);
+        cam = *(u8**)(gScriptCtx + 4);
         (*(CamModeFn*)(*(u8**)cam + 0xC))(cam, 6);
-        cam = *(u8**)(lbl_803C4298 + 4);
+        cam = *(u8**)(gScriptCtx + 4);
         (*(CamLookFn*)(*(u8**)cam + 0x2C))(cam, eye, pos);
-        cam = *(u8**)(lbl_803C4298 + 4);
+        cam = *(u8**)(gScriptCtx + 4);
         (*(CamBlendFn*)(*(u8**)cam + 0x30))(cam, a1);
         ObjRefDtor((u8*)rec, -1);
     }

@@ -41,9 +41,9 @@ void fn_801F59A4(u8* a3);
 u8*  fn_801F59B0(u8* p, s32 del);
 
 extern u8* gGameDb;
-extern u8  lbl_803C4298[];
+extern u8  gScriptCtx[];
 extern u8  lbl_804DD140[];
-extern u8  lbl_805FBBE0[];
+extern u8  gSaveSystem[];
 extern const char* gQuestIconPrefix;
 extern s32 lbl_805FB960;
 extern f32 lbl_80347290[];
@@ -95,10 +95,10 @@ void Stitching_UpdateFailure(u8* arg0, f32 farg0) {
     v[1] = v[1] + d[1];
     v[2] = v[2] + d[2];
 
-    obj = *(u8**)(lbl_803C4298 + 0x4);
+    obj = *(u8**)(gScriptCtx + 0x4);
     (*(Fn_OPP*)(*(u8**)obj + 0x2C))(obj, v, d);
     (*(Fn_OP*)(*(u8**)obj + 0x1C))(obj, v);
-    obj2 = *(u8**)(lbl_803C4298 + 0x8);
+    obj2 = *(u8**)(gScriptCtx + 0x8);
     (*(Fn_Of*)(*(u8**)obj2 + 0x98))(obj2, lbl_805FE558);
 
     Stitching_Flicker_Update(arg0 + 0x90, farg0);
@@ -137,7 +137,7 @@ void QuestLogBook_Open(u8* arg0) {
 
     *(u8*)(arg0 + 0x2B) = 0;
     *(s32*)(arg0 + 0x2C) = 0;
-    save = *(u8**)lbl_805FBBE0;
+    save = *(u8**)gSaveSystem;
     SaveGetJournalMessage(save, 1, 0);
     if (SaveGetQuestLevel(save, 0x16U) > 0) {
         *(u8*)(arg0 + 0x2B) = 1;

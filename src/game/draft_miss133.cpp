@@ -87,11 +87,11 @@ extern u8 lbl_8035E2B8[];            // 0x8035E2B8 (vtable)
 extern u8 lbl_8035E870[];            // 0x8035E870 (vtable)
 extern u8 lbl_8035F7B8[];            // 0x8035F7B8 (vtable)
 
-extern u8 lbl_803C4298[];            // 0x803C4298 (+0x38 = controller)
+extern u8 gScriptCtx[];            // 0x803C4298 (+0x38 = controller)
 extern u8 lbl_803C7390[];            // 0x803C7390 (+0x74 ranges, +0xA4 loaded flags, +0xBC valid flags)
-extern u8 lbl_8047C640[];            // 0x8047C640 (camera)
+extern u8 gCamera[];            // 0x8047C640 (camera)
 
-extern u8 lbl_805FB211;              // 0x805FB211
+extern u8 gGameRunning;              // 0x805FB211
 extern void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 
 // Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then AudioListeners_Reset if non-null).
@@ -198,8 +198,8 @@ u8* fn_800A79A0(u8* arg0) {
     *(s32*)(arg0 + 0x90) = 0;
     *(void**)(arg0 + 0x4) = lbl_8035D8B8;
     for (i = 0x94; i <= 0x15C; i += 4) *(s32*)(arg0 + i) = 0;
-    ScreenspacePositionDetector_Construct(arg0 + 0x160, *(s32*)(lbl_803C4298 + 0x38));
-    DirectionalSpikeRecognizer_Construct(arg0 + 0x21C, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x160, *(s32*)(gScriptCtx + 0x38));
+    DirectionalSpikeRecognizer_Construct(arg0 + 0x21C, *(s32*)(gScriptCtx + 0x38));
     *(f32*)(arg0 + 0x6A0) = 0.0f;
     *(s32*)(arg0 + 0x6A4) = 0;
     *(s32*)(arg0 + 0x6A8) = 0;
@@ -264,11 +264,11 @@ u8* fn_800B2384(u8* arg0) {
         *(f32*)(e + 0xC) = 0.0f;
         *(f32*)(e + 0x10) = 0.0f;
     }
-    ScreenspacePositionDetector_Construct(arg0 + 0x1F0, *(s32*)(lbl_803C4298 + 0x38));
-    SpikeRecognizer_Construct(arg0 + 0x2AC, *(s32*)(lbl_803C4298 + 0x38));
-    CyclicRotationRecognizer_Construct(arg0 + 0x360, *(s32*)(lbl_803C4298 + 0x38));
-    SpikeRecognizer_Construct(arg0 + 0x460, *(s32*)(lbl_803C4298 + 0x38));
-    CyclicRotationRecognizer_Construct(arg0 + 0x514, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x1F0, *(s32*)(gScriptCtx + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x2AC, *(s32*)(gScriptCtx + 0x38));
+    CyclicRotationRecognizer_Construct(arg0 + 0x360, *(s32*)(gScriptCtx + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x460, *(s32*)(gScriptCtx + 0x38));
+    CyclicRotationRecognizer_Construct(arg0 + 0x514, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(arg0 + 0x614) = 0;
     fn_800B5990(arg0 + 0x620);
     *(f32*)(arg0 + 0x674) = 0.0f;
@@ -311,7 +311,7 @@ u8* fn_800B9AA0(u8* arg0) {
     *(void**)(arg0 + 0x4) = lbl_8035E870;
     *(f32*)(arg0 + 0x90) = 0.0f;
     MysticBrewZones_Init(arg0 + 0x240);
-    ScreenspacePositionDetector_Construct(arg0 + 0x3BC, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x3BC, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(arg0 + 0x488) = 0;
     for (i = 0x94; i <= 0x120; i += 4) *(s32*)(arg0 + i) = 0;
     for (i = 0x150; i <= 0x16C; i += 4) *(s32*)(arg0 + i) = 0;
@@ -425,7 +425,7 @@ u8* fn_800CE480(u8* arg0) {
     Stitching_Objects_Construct(arg0 + 0xF4);
     Stitching_TileGroups_Construct(arg0 + 0x2FFC);
     PathTrackRing_Construct(arg0 + 0x3020);
-    CameraSetFov(lbl_8047C640,
+    CameraSetFov(gCamera,
                  2.0f * (1.5707964f * (0.63661975f * (f32)fn_8033E8EC((f64)((10.0f * (f32)tan(0.46364763f)) / 70.0f)))));
     World_ClearEntryFlag0();
     Stitching_SetupZone(arg0);
@@ -476,11 +476,11 @@ static s32 SlotCountPlusOne(void) {
 // 0x801088F0
 // Address lookup: does 'addr' fall inside the loaded range of slot 'idx' (or any loaded slot if
 // idx == -1)? On a hit stores the slot index to *out (if non-NULL) and returns 1. When the flag
-// lbl_805FB211 is 0 it instead checks addr against the heap window starting at 0x90400000 whose
+// gGameRunning is 0 it instead checks addr against the heap window starting at 0x90400000 whose
 // size is derived from the global settings (no slot index is reported).
 s32 ZoneMemory_ContainsAddress(u8* addrp, s32 idx, s32* out) {
     uintptr_t addr = (uintptr_t)addrp;
-    if (lbl_805FB211 == 0) {
+    if (gGameRunning == 0) {
         u32 total;
         if (addr >= 0x90400000u) {
             u32 t = *(u32*)(GetGlobalSettings() + 0x24);
