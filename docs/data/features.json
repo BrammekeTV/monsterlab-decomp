@@ -22,7 +22,7 @@
   },
   {
    "title": "Engine & game systems",
-   "detail": "Engine init/frame/shutdown, game startup, mode state machine and the renderer core (render thread, display lists, frame pacing) done; next: GX state, render targets, scene graph, UI, world, monsters, battles. Hand-decompiled: 6,604 of 8,548 game functions (77%). progress.py also counts the 1,944 generated src/leaf wrappers, which is why its headline reads 100%.",
+   "detail": "Every one of the 8,548 game functions is now in our code (#498): 8,546 hand-decompiled, and only two generated src/leaf wrappers are left (a hardware register read and a save-name helper). Next: naming, one file per system, named structs.",
    "status": "in_progress"
   },
   {
