@@ -127,7 +127,7 @@ void fn_8009584C(u8* p) {
 
 // 0x80095A04
 // Adds dt to the float at +0x8C; when it reaches lbl_805FDB64, signal the game flow.
-void fn_80095A04(u8* p, f32 dt) {
+void ReactorLeak_UpdateSuccess(u8* p, f32 dt) {
     f32 t = *(f32*)(p + 0x8C) + dt;
     *(f32*)(p + 0x8C) = t;
     if (!(t >= lbl_805FDB64)) return;
@@ -135,8 +135,8 @@ void fn_80095A04(u8* p, f32 dt) {
 }
 
 // 0x80095BB4
-// Same as fn_80095A04 with threshold lbl_805FDB80.
-void fn_80095BB4(u8* p, f32 dt) {
+// Same as ReactorLeak_UpdateSuccess with threshold lbl_805FDB80.
+void ReactorLeak_UpdateFailure(u8* p, f32 dt) {
     f32 t = *(f32*)(p + 0x8C) + dt;
     *(f32*)(p + 0x8C) = t;
     if (!(t >= lbl_805FDB80)) return;

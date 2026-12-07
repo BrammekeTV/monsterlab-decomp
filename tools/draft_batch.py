@@ -3,7 +3,7 @@
 compile it, and report which functions compile as-is and which need fixing.
 
     python tools/draft_batch.py --size 0x80 0x300 --region 0x8019 --count 12 --name draft_8019
-    python tools/draft_batch.py --names fn_801B00EC UIElement_SetRot --name draft_x
+    python tools/draft_batch.py --names CollisionPrimitive_AABBox_Overlaps UIElement_SetRot --name draft_x
 
 Output (never edit by hand what is generated; edit the staging copy):
   build/drafts/<name>.cpp        every drafted function (prelude + prototypes + bodies), compiled

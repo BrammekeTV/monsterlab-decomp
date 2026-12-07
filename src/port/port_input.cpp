@@ -647,7 +647,7 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     *(f32*)(buf + 0x10) = -1.0f;        // acc.y: gravity
     *(f32*)(buf + 0x18) = 1.0f;         // its length
     // SWING held: the acceleration goes round in the remote's x-y plane, three turns a second at 60
-    // samples, 2 g around gravity. The game's swing detectors (fn_801FA304, fn_801F95F0) follow the
+    // samples, 2 g around gravity. The game's swing detectors (CyclicRotationRecognizer_Recognize, SpikeRecognizer_Recognize) follow the
     // accelerometer from sample to sample across the axis planes; +0x1C is how far it moved.
     {
         f32 ax = 0.0f, ay = -1.0f;

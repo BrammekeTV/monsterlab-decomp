@@ -224,7 +224,7 @@ size, name, and the PC implementation if one is linked: 6,900 today).
   one PowerPC instruction: 4 bytes) gets a 2-byte short jump back to five free bytes in the dead part
   of a function before it, where the 5-byte jump goes. Before, a call to one trapped and the
   exception handler sent it on: about 150 exceptions a frame in the village (`Stub_801B62D4`,
-  `fn_801DA208`, the body updates `fn_8004CB18` / `fn_8004B56C`), about 3 ms of a 23 ms frame. The trap
+  `RenderObjectModel_SetTransform`, the body updates `fn_8004CB18` / `fn_8004B56C`), about 3 ms of a 23 ms frame. The trap
   is still there for any that finds no room (`--verbose` logs how many got the short jump).
 - **Functions that are not decompiled yet** (and SDK functions without a PC implementation) get
   a generated stub, `mov eax, <original address>; jmp eax`, which lands on a `ud2`. The
@@ -329,7 +329,7 @@ All bindings can be changed on the Controls page of the settings screen (F1 or E
 
 **Mouse motion.** While `MOUSE_MOTION` is held the game's pointer stays where it was and the mouse's movement is read as motion: mostly sideways drags give `RSTROKE`, mostly up-and-down flicks `RSHAKE`, circles `SWING` (the same way round), and with `MOUSE_NUNCHUK` any movement gives `NTHRUST`. The movement only picks the shape and when it runs; strength and length are the fixed strokes below. Shift is not also Z while it picks the Nunchuk. The game's on-screen button pictures stay the Wii's.
 
-`SWING` is the first motion input: while it is held the accelerometer sample goes round in the remote's x-y plane (2 g around gravity, three turns a second), which is what the Field Repair wheel follows (`fn_801FA304`). `NSWING` shakes the Nunchuk: its accelerometer jumps between 2.5 g below and above gravity every quarter second. The motion challenges' spike recognizers (`AxialDirectionSpikeRecognizer`, update `fn_801F8A00`) add up, sample by sample, how far the accelerometer goes past 0.2 g along an axis and want more than a set amount in one stroke (30 for Buried Treasure's shovel, which reads the Nunchuk), so short or gentle motions do not count. The game keeps every KPAD record in a history ring (`fn_801479D0`); the port gives one record a frame where a real remote gives about three, so strokes must be about three times as long. `--accel` scripts any other stroke.
+`SWING` is the first motion input: while it is held the accelerometer sample goes round in the remote's x-y plane (2 g around gravity, three turns a second), which is what the Field Repair wheel follows (`CyclicRotationRecognizer_Recognize`). `NSWING` shakes the Nunchuk: its accelerometer jumps between 2.5 g below and above gravity every quarter second. The motion challenges' spike recognizers (`AxialDirectionSpikeRecognizer`, update `fn_801F8A00`) add up, sample by sample, how far the accelerometer goes past 0.2 g along an axis and want more than a set amount in one stroke (30 for Buried Treasure's shovel, which reads the Nunchuk), so short or gentle motions do not count. The game keeps every KPAD record in a history ring (`fn_801479D0`); the port gives one record a frame where a real remote gives about three, so strokes must be about three times as long. `--accel` scripts any other stroke.
 
 `RSTROKE`, `NTHRUST` and `RSHAKE` are strokes of 15 samples each way that repeat while held; a stroke once begun is finished, so a tap is one whole stroke. They work in `--press` too.
 

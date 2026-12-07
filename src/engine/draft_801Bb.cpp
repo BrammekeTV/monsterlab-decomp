@@ -35,7 +35,7 @@ static void StoreHit(u8* dst, const f32* pos, f32 dist) {
 
 // 0x801B00EC
 // Does this shape overlap the other (dispatch on the other shape type)? Type 0 defers to its virtual (+0x1C).
-s32 fn_801B00EC(u8* arg0, u8* arg1) {
+s32 CollisionPrimitive_AABBox_Overlaps(u8* arg0, u8* arg1) {
     f32 sp14[3];
     f32 sp8[3];
     switch (*(s32*)(arg1 + 0xC)) {
@@ -52,7 +52,7 @@ s32 fn_801B00EC(u8* arg0, u8* arg1) {
 
 // 0x801B0D7C
 // Same overlap test with the shape roles swapped (type 0 defers to its virtual +0x1C).
-s32 fn_801B0D7C(u8* arg0, u8* arg1) {
+s32 CollisionPrimitive_OBBox_Overlaps(u8* arg0, u8* arg1) {
     f32 sp14[3];
     f32 sp8[3];
     switch (*(s32*)(arg1 + 0xC)) {
@@ -70,7 +70,7 @@ s32 fn_801B0D7C(u8* arg0, u8* arg1) {
 // 0x801B0E34
 // Constructor: sets base vtable (calling its virtual +0xC when the flag is set), then the derived
 // vtable and zeroes the two vec3s at +0x3C and +0x48.
-// The init in slot 0xC (fn_801ACC48) takes (this, source, n): the caller loads both for the init call it
+// The init in slot 0xC (CollisionPrimitive_Init) takes (this, source, n): the caller loads both for the init call it
 // makes itself right after, and the registers are still set when this function reaches its own call.
 u8* fn_801B0E34(u8* arg0, u8* src, s32 n) {
     f32 v;
@@ -93,7 +93,7 @@ u8* fn_801B0E34(u8* arg0, u8* src, s32 n) {
 
 // 0x801B0ED4
 // Sweep test against the other shape; on a hit with count > 0 writes the hit into arg3 (if arg6) or arg1.
-s32 fn_801B0ED4(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 CollisionPrimitive_LineSeg_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
     f32 sp60[6];
     f32 sp48[6];
     f32 sp30[6];
@@ -141,7 +141,7 @@ s32 fn_801B0ED4(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
 
 // 0x801B111C
 // Same sweep test without writing a hit record: returns the callee result.
-s32 fn_801B111C(u8* arg0, u8* arg1) {
+s32 CollisionPrimitive_LineSeg_Overlaps(u8* arg0, u8* arg1) {
     f32 sp60[6];
     f32 sp48[6];
     f32 sp30[6];
@@ -164,8 +164,8 @@ s32 fn_801B111C(u8* arg0, u8* arg1) {
 }
 
 // 0x801B1250
-// Variant of fn_801B0ED4 using the second family of sweep routines.
-s32 fn_801B1250(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
+// Variant of CollisionPrimitive_LineSeg_Collide using the second family of sweep routines.
+s32 CollisionPrimitive_Ray_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
     f32 sp60[6];
     f32 sp48[6];
     f32 sp30[6];
@@ -212,8 +212,8 @@ s32 fn_801B1250(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
 }
 
 // 0x801B1498
-// Same as fn_801B111C using the second family of sweep routines (type 0 uses the 4-arg form).
-s32 fn_801B1498(u8* arg0, u8* arg1) {
+// Same as CollisionPrimitive_LineSeg_Overlaps using the second family of sweep routines (type 0 uses the 4-arg form).
+s32 CollisionPrimitive_Ray_Overlaps(u8* arg0, u8* arg1) {
     f32 sp38[6];
     f32 sp20[6];
     f32 sp18[2];

@@ -74,7 +74,7 @@ void BugCatchCurvedTarget_Update(u8* arg0, f32 farg0) {
 
 // 0x800763BC
 // Same event fan-out as SpiritDrums_Reset with event 0xC608C842 and no reset.
-void fn_800763BC(u8* arg0) {
+void SpiritDrums_BeginSuccess(u8* arg0) {
     EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0xC608C842u, 0, 0, 1, 0);
     u8* cur = arg0;
     for (s32 i = 0; i < 4; i++) {
@@ -87,7 +87,7 @@ void fn_800763BC(u8* arg0) {
 
 // 0x8007649C
 // Same event fan-out as SpiritDrums_Reset with event 0x117741C3 and no reset.
-void fn_8007649C(u8* arg0) {
+void SpiritDrums_BeginFailure(u8* arg0) {
     EventSend(gEventMgr, *(void**)(arg0 + 0x5D4), 0, 0x117741C3u, 0, 0, 1, 0);
     u8* cur = arg0;
     for (s32 i = 0; i < 4; i++) {
@@ -198,7 +198,7 @@ void PartsBook_Open(u8* arg0, s32 arg_sp0) {
 // Sphere/plane test between two objects: returns 0 when the object at arg1 has +0xC set or when
 // the centre distance is larger than the radius sum; otherwise returns 1 when the dot product of
 // the offset with the plane vector at arg0 +0x40..+0x48 is at or below arg1 +0x3C.
-s32 fn_801AFADC(u8* arg0, u8* arg1) {
+s32 CollisionPrimitive_Hemisphere_Overlaps(u8* arg0, u8* arg1) {
     if (*(s32*)(arg1 + 0xC) != 0) return 0;
     f32 dx = *(f32*)(arg1 + 0x14) - *(f32*)(arg0 + 0x14);
     f32 dy = *(f32*)(arg1 + 0x18) - *(f32*)(arg0 + 0x18);

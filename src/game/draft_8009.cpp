@@ -33,7 +33,7 @@ extern "C" {
 
 // 0x80090154
 // Resets the three slots and event targets (mode 1), then plays the intro clip on the prop.
-void fn_80090154(u8* p) {
+void RobotEvolution_BeginSuccess(u8* p) {
     u8* a = p + 0xA8;
     u8* b = p + 0x1F8;
     *(f32*)(p + 0x8C) = 0.0f;
@@ -52,8 +52,8 @@ void fn_80090154(u8* p) {
 }
 
 // 0x80090248
-// Same as fn_80090154 but with mode 0.
-void fn_80090248(u8* p) {
+// Same as RobotEvolution_BeginSuccess but with mode 0.
+void RobotEvolution_BeginFailure(u8* p) {
     u8* a = p + 0xA8;
     u8* b = p + 0x1F8;
     *(f32*)(p + 0x8C) = 0.0f;

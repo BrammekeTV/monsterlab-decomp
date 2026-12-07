@@ -212,7 +212,7 @@ s32 CIPanner_Update(u8* p, f32* outPos, f32* outDir, f32 dt) {
 // test for sphere a (centre +0x14 to +0x20, radius +0x3C) against shape b. `outside` is set when
 // a's travel segment is longer than its radius. Types 1 and 2 (and anything above 7) report no
 // hit. alt replaces out when e is zero.
-s32 fn_801AE608(u8* a, u8* alt, u8* b, u8* out, s32 flag, u8* d, s32 e) {
+s32 CollisionPrimitive_Sphere_CollideSwept(u8* a, u8* alt, u8* b, u8* out, s32 flag, u8* d, s32 e) {
     Vec3 seg;
     Vec3Sub(&seg, (Vec3*)(a + 0x14), (Vec3*)(a + 0x20));
     s32 outside = 0;
@@ -340,7 +340,7 @@ static void TrackPoint(u8* q, s32 idx, s32 mode, f32* v, u8** recOut) {
 // once recording stopped it classifies the peaks into bucket indices and sets +0x90 / +0xA8 from
 // their weighted sum. Otherwise it looks for a downward crossing and starts a new recording
 // (re-creating the sample rings), pre-filling them from the next 99 points.
-void fn_801F79E4(u8* p) {
+void ThrowRecognizer_Recognize(u8* p) {
     u8* q = fn_801483BC(*(s32*)(p + 0x4));
     for (s32 i = *(s32*)(q + 0x14) - 1; i >= 0; i--) {
         f32 cur[5];

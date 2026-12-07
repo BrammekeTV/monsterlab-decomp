@@ -15,12 +15,12 @@ extern "C" void GameFlowSignal(s32, s32, s32);
 extern void* gEventMgr;
 
 // 0x80076278
-extern "C" void fn_80076278(void) {
+extern "C" void SpiritDrums_UpdateSuccess(void) {
     GameFlowSignal(0x88C6E941, 0, 0);
 }
 
 // 0x8007628C
-extern "C" void fn_8007628C(void) {
+extern "C" void SpiritDrums_UpdateFailure(void) {
     GameFlowSignal(0x88C6E941, 0, 0);
 }
 

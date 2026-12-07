@@ -69,7 +69,7 @@ void QuestLogBook_Close(u8* arg0) {
 
 // 0x801ACC48
 // Initialises the record from the source object arg1 (fields +0, +4, +8) and the int arg2.
-void fn_801ACC48(u8* arg0, u8* arg1, s32 arg2) {
+void CollisionPrimitive_Init(u8* arg0, u8* arg1, s32 arg2) {
     *(s32*)(arg0 + 0x2c) = *(s32*)(arg1 + 0x4);
     *(s32*)(arg0 + 0xc) = *(s32*)(arg1 + 0x0);
     *(u8**)(arg0 + 0x8) = arg1;

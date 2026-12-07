@@ -440,7 +440,7 @@ void fn_801F5540(void) {
 }
 
 // 0x801FA920
-void fn_801FA920(u8* arg0) {
+void DirectionalMotionRecognizer_Recognize(u8* arg0) {
     u8* list = fn_801483BC(*(s32*)(arg0 + 0x4));
     s32 idx = *(s32*)(list + 0x14) - 1;
     f32 thr = lbl_80600280;

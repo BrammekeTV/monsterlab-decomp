@@ -426,7 +426,7 @@ Node types, from the vtables `fn_801BC5F0` installs:
 | 1 | `0x80383F90` | a state: lives in the state array, never in the node array |
 | 2 | `0x80383F58` | transition (also the class of a definition's start node) |
 | 3 | `0x80383F20` | action word, transition, two words copied into the machine (`UiActionNode_Enter`) |
-| 4 | `0x80383EE8` | action word, pointer to transition pointers and their count, result, last choice: the action's result picks the transition (`FSMChoiceNode_Enter`, `fn_801BC2B8`) |
+| 4 | `0x80383EE8` | action word, pointer to transition pointers and their count, result, last choice: the action's result picks the transition (`FSMChoiceNode_Enter`, `FSMChoiceNode_GetTransition`) |
 
 The file uses types 1 and 4 only (759 states, 59 choice nodes); the loader also converts 0, 2
 and 3, typed from the same code, and refuses anything else.
@@ -654,7 +654,7 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 |---|---|---|
 | `0x000` | vtable slot (build-time address; the constructor for the type stores the real one) | `fn_801B4334`, `fn_8006F61C`, `fn_800690D4`, ... |
 | `0x004` | record (below) | `fn_8012F8B8`, `fn_801B4334` |
-| `0x08C` | part container: `{+0x08 entity, +0x0C items, +0x10 count}`; an item (group) has `{+0x04 container, +0x08 key, +0x20 flags, +0x24 parts, +0x28 count}`; a part is a collision shape of 0x40 bytes and gets its vtable by kind: `{vtable slot, word, +0x08 definition, +0x0C kind, +0x10 entity, +0x14 / +0x20 position now and before, +0x2C key, +0x30 bone hash, +0x34 bone index, +0x3C radius}`; its definition (often in zone 0) is `{kind, key, bone hash, +0x0C offset (3 floats), +0x24 radius}`. What a kind adds after +0x40 is not converted (only kind 0, the sphere, is used in the first levels) | `fn_8012F6B0`, `fn_801B1778`, `fn_801AD050`, `CollisionShape_BuildWorldTransform` |
+| `0x08C` | part container: `{+0x08 entity, +0x0C items, +0x10 count}`; an item (group) has `{+0x04 container, +0x08 key, +0x20 flags, +0x24 parts, +0x28 count}`; a part is a collision shape of 0x40 bytes and gets its vtable by kind: `{vtable slot, word, +0x08 definition, +0x0C kind, +0x10 entity, +0x14 / +0x20 position now and before, +0x2C key, +0x30 bone hash, +0x34 bone index, +0x3C radius}`; its definition (often in zone 0) is `{kind, key, bone hash, +0x0C offset (3 floats), +0x24 radius}`. What a kind adds after +0x40 is not converted (only kind 0, the sphere, is used in the first levels) | `fn_8012F6B0`, `fn_801B1778`, `CollisionPrimitive_Sphere_UpdateTransform`, `CollisionShape_BuildWorldTransform` |
 | `0x090` | scene object (below) | `fn_8012F8B8` |
 | `0x094`, `0x098` | words the base constructor clears | `fn_801B4334` |
 | `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `fn_8012F8B8` |
@@ -681,7 +681,7 @@ and the list behind `+0x4C` (below); for type 3 the count at `+0x54` and the poi
 | list object (type 2 `+0x4C`) | `+0x04` head, `+0x08` tail, `+0x0C` count; `+0x38` how many nodes are flagged | `fn_8017323C`, `fn_80184314` |
 | item (an entry of a type 3 object, a node of a list) | `+0x0C` flags; link at `+0xB8`: next, previous, the list it is in | `fn_80184314`, `fn_8017323C`, `fn_801DB160` |
 | type 3 object | `+0x48` the entity that uses it, `+0x50` current entry, `+0x5C` one matrix pointer per entry | `fn_801DA344`, `fn_801DA750`, `fn_801DA798` |
-| matrix | twelve floats (in the files it lies in its item, at `+0xD0`) | `fn_801D9164` writes all of it |
+| matrix | twelve floats (in the files it lies in its item, at `+0xD0`) | `RenderObject_SetTransform` writes all of it |
 
 What the draw passes read of an item and of the mesh it draws:
 

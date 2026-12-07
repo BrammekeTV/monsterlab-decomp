@@ -115,7 +115,7 @@ extern "C" {
 // Per-frame step of a camera-attached effect: pushes the scale/offset through the vtable of the
 // block at +0x3020, moves the level objects (lbl_803C4298 +4/+8), sets the effect record's position
 // (+0x58) and rotation (+0x64), advances the timer at +0x8C and signals the game flow after 0.2 s.
-void fn_800CF2F8(u8* arg0, f32 dt) {
+void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     typedef void (*VFnF)(void* self, f32 v);
     typedef void (*VFnOut)(f32* out, void* self);
     typedef void (*VFnP2)(void* self, f32* a, f32* b);

@@ -421,7 +421,7 @@ void fn_801225F4(u8* self, u8* pos, s32 effect, s8 power) {
 // when the object's kind at +4 is 3) from translation pos (3 floats), scale (3 floats) and
 // quaternion quat (x, y, z, w): rows 0..2 are the rotation rows scaled by sx, sy, sz and
 // the translation fills +0x24..+0x2C.
-void fn_801D9164(u8* obj, u8* pos, u8* scale, u8* quat) {
+void RenderObject_SetTransform(u8* obj, u8* pos, u8* scale, u8* quat) {
     u8* dest = *(u8**)(obj + 0x34);
     if (*(s32*)(obj + 0x4) == 3) dest = (u8*)fn_801DA798(obj);
 

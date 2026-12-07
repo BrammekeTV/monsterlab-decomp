@@ -126,43 +126,43 @@ extern "C" void fn_8007BED8(u8* a3) {
 }
 
 // 0x80087EAC
-extern "C" void fn_80087EAC(u8* a3) {
+extern "C" void Brazier_BeginSuccess(u8* a3) {
     f32 t0 = lbl_805FD928;
     *(f32*)(a3 + 0x8c) = t0;
 }
 
 // 0x80087EF0
-extern "C" void fn_80087EF0(u8* a3) {
+extern "C" void Brazier_BeginFailure(u8* a3) {
     f32 t0 = lbl_805FD928;
     *(f32*)(a3 + 0x8c) = t0;
 }
 
 // 0x8009ABBC
-extern "C" void fn_8009ABBC(u8* a3) {
+extern "C" void AstralRift_BeginSuccess(u8* a3) {
     f32 t0 = lbl_805FDC50;
     *(f32*)(a3 + 0x90) = t0;
 }
 
 // 0x8009AC00
-extern "C" void fn_8009AC00(u8* a3) {
+extern "C" void AstralRift_BeginFailure(u8* a3) {
     f32 t0 = lbl_805FDC50;
     *(f32*)(a3 + 0x90) = t0;
 }
 
 // 0x800A22E8
-extern "C" void fn_800A22E8(u8* a3) {
+extern "C" void CastleSaw_BeginFailure(u8* a3) {
     f32 t0 = lbl_805FDE40;
     *(f32*)(a3 + 0xd00) = t0;
 }
 
 // 0x800B48FC
-extern "C" void fn_800B48FC(u8* a3) {
+extern "C" void ArmWrestle_BeginSuccess(u8* a3) {
     f32 t0 = lbl_805FE108;
     *(f32*)(a3 + 0x8c) = t0;
 }
 
 // 0x800B4940
-extern "C" void fn_800B4940(u8* a3) {
+extern "C" void ArmWrestle_BeginFailure(u8* a3) {
     f32 t0 = lbl_805FE108;
     *(f32*)(a3 + 0x8c) = t0;
 }

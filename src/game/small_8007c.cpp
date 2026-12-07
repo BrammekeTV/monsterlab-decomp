@@ -75,7 +75,7 @@ void UpdateDanceAnimation(void* a0, f32 a1) {
 // 0x80079E8C
 // Starts the welding-gun event: resets the timer at +0x110C to the constant, sends the
 // event to the gun target, and refreshes its state via fn_8007BED8.
-void fn_80079E8C(u8* p) {
+void Welding_BeginFailure(u8* p) {
     PathCamera_SetTimeScale(*(u8**)(p + 0x758), lbl_805FD68C);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0x117741C3u, 0, 0, 1, 0);
     *(f32*)(p + 0x110C) = lbl_805FD68C;
@@ -85,15 +85,15 @@ void fn_80079E8C(u8* p) {
 // 0x80079EF8
 // Adds the frame delta to the timer at +0x110C; once it reaches the threshold, signals the
 // game flow with id 0x88C6E941.
-void fn_80079EF8(u8* p, f32 dt) {
+void Welding_UpdateSuccess(u8* p, f32 dt) {
     f32 t = *(f32*)(p + 0x110C) + dt;
     *(f32*)(p + 0x110C) = t;
     if (t >= lbl_805FD6BC) GameFlowSignal((s32)0x88C6E941u, 0, 0);
 }
 
 // 0x80079F2C
-// Same timer as fn_80079EF8 (identical code, second copy); signals 0x88C6E941 when it fires.
-void fn_80079F2C(u8* p, f32 dt) {
+// Same timer as Welding_UpdateSuccess (identical code, second copy); signals 0x88C6E941 when it fires.
+void Welding_UpdateFailure(u8* p, f32 dt) {
     f32 t = *(f32*)(p + 0x110C) + dt;
     *(f32*)(p + 0x110C) = t;
     if (t >= lbl_805FD6BC) GameFlowSignal((s32)0x88C6E941u, 0, 0);

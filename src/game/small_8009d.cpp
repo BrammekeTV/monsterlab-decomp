@@ -163,7 +163,7 @@ void AstralRift_SetupCamera(u8* p) {
 
 // 0x8009ABC8
 // Adds dt to the float at +0x90; when it reaches lbl_805FDC78, signals the game flow.
-void fn_8009ABC8(u8* p, f32 dt) {
+void AstralRift_UpdateSuccess(u8* p, f32 dt) {
     f32 t = *(f32*)(p + 0x90) + dt;
     *(f32*)(p + 0x90) = t;
     if (!(t >= lbl_805FDC78)) return;
@@ -171,8 +171,8 @@ void fn_8009ABC8(u8* p, f32 dt) {
 }
 
 // 0x8009AC0C
-// Same as fn_8009ABC8 with threshold lbl_805FDC5C.
-void fn_8009AC0C(u8* p, f32 dt) {
+// Same as AstralRift_UpdateSuccess with threshold lbl_805FDC5C.
+void AstralRift_UpdateFailure(u8* p, f32 dt) {
     f32 t = *(f32*)(p + 0x90) + dt;
     *(f32*)(p + 0x90) = t;
     if (!(t >= lbl_805FDC5C)) return;

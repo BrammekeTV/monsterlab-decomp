@@ -135,14 +135,14 @@ void fn_8008FEAC(void) {
 
 // 0x8009588C
 // Broadcasts event 0xC608C842 to the slot objects and clears the float at +0x8C.
-void fn_8009588C(u8* arg0) {
+void ReactorLeak_BeginSuccess(u8* arg0) {
     BroadcastSlotEvents(arg0, 0xC608C842U);
     *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
 }
 
 // 0x80095A3C
 // Broadcasts event 0x117741C3 to the slot objects and clears the float at +0x8C.
-void fn_80095A3C(u8* arg0) {
+void ReactorLeak_BeginFailure(u8* arg0) {
     BroadcastSlotEvents(arg0, 0x117741C3U);
     *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
 }

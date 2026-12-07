@@ -243,7 +243,7 @@ void fn_800B991C(u8* p, u8 flag) {
 
 // 0x800BB4E8
 // Adds delta to the float at +0x8C; when the total reaches lbl_805FE25C it raises game-flow signal 0x88C6E941.
-void fn_800BB4E8(u8* p, f32 delta) {
+void MysticBrew_UpdateSuccess(u8* p, f32 delta) {
     f32 v = *(f32*)(p + 0x8c) + delta;
     *(f32*)(p + 0x8c) = v;
     if (!(v >= lbl_805FE25C)) return;

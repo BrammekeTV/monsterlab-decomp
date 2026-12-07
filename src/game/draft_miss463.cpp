@@ -83,7 +83,7 @@ void fn_80135224(void) {
 // computes the new vector through CollisionShape_BuildWorldTransform, and scales the vector from the owner at +0x8 by
 // the average of the three values at +0x8..+0x10 of the record at +0x10. When arg1 != 0 it also
 // stores the new position to +0x20..+0x28.
-void fn_801AFBBC(u8* arg0, s32 arg1) {
+void CollisionPrimitive_AABBox_UpdateTransform(u8* arg0, s32 arg1) {
     u8 frame[0x48];
     u8* t3;
     u8* t4;

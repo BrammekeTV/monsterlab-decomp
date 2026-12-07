@@ -24,7 +24,7 @@ u8* fn_800CD7D8(u8* p, u8* q, s32 limit);                   // 0x800CD7D8
 
 // 0x80087EB8
 // Adds dt to the timer at +0x8c; when it reaches lbl_805FD934, signals the game flow.
-void fn_80087EB8(u8* p, f32 dt) {
+void Brazier_UpdateSuccess(u8* p, f32 dt) {
     f32 v = *(f32*)(p + 0x8c) + dt;
     *(f32*)(p + 0x8c) = v;
     if (v >= lbl_805FD934) GameFlowSignal((s32)0x88C6E941u, 0, 0);
@@ -32,7 +32,7 @@ void fn_80087EB8(u8* p, f32 dt) {
 
 // 0x80087EFC
 // Adds dt to the timer at +0x8c; when it reaches lbl_805FD940, signals the game flow.
-void fn_80087EFC(u8* p, f32 dt) {
+void Brazier_UpdateFailure(u8* p, f32 dt) {
     f32 v = *(f32*)(p + 0x8c) + dt;
     *(f32*)(p + 0x8c) = v;
     if (v >= lbl_805FD940) GameFlowSignal((s32)0x88C6E941u, 0, 0);
@@ -47,7 +47,7 @@ void fn_8009B780(u8* p) {
 
 // 0x800A9658
 // Adds dt to the timer at +0x8c; when it reaches lbl_805FDF1C, signals the game flow.
-void fn_800A9658(u8* p, f32 dt) {
+void GrowJuice_UpdateSuccess(u8* p, f32 dt) {
     f32 v = *(f32*)(p + 0x8c) + dt;
     *(f32*)(p + 0x8c) = v;
     if (v >= lbl_805FDF1C) GameFlowSignal((s32)0x88C6E941u, 0, 0);
@@ -55,7 +55,7 @@ void fn_800A9658(u8* p, f32 dt) {
 
 // 0x800A97C8
 // Adds dt to the timer at +0x8c; when it reaches lbl_805FDF60, signals the game flow.
-void fn_800A97C8(u8* p, f32 dt) {
+void GrowJuice_UpdateFailure(u8* p, f32 dt) {
     f32 v = *(f32*)(p + 0x8c) + dt;
     *(f32*)(p + 0x8c) = v;
     if (v >= lbl_805FDF60) GameFlowSignal((s32)0x88C6E941u, 0, 0);
@@ -63,7 +63,7 @@ void fn_800A97C8(u8* p, f32 dt) {
 
 // 0x800BB5E8
 // Adds dt to the timer at +0x8c; when it reaches lbl_805FE258, signals the game flow.
-void fn_800BB5E8(u8* p, f32 dt) {
+void MysticBrew_UpdateFailure(u8* p, f32 dt) {
     f32 v = *(f32*)(p + 0x8c) + dt;
     *(f32*)(p + 0x8c) = v;
     if (v >= lbl_805FE258) GameFlowSignal((s32)0x88C6E941u, 0, 0);

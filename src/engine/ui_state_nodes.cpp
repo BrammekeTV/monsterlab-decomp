@@ -39,7 +39,7 @@ extern "C" void UiActionNode_Enter(u8* node, u8* machine) {
 
 // 0x801BC12C
 // State, left: runs its exit action.
-extern "C" void fn_801BC12C(u8* state, u8* machine) {
+extern "C" void FSMState_Exit(u8* state, u8* machine) {
     if (ActionWordSet(*(u32*)(state + 0x14))) RunActionWord(*(u32*)(state + 0x14), machine);
 }
 
@@ -54,7 +54,7 @@ extern "C" void FSMChoiceNode_Enter(u8* node, u8* machine) {
 // 0x801BC2B8
 // Choice node: the transition for the kept result (0 when the result is out of range), or the
 // first transition there is when that one is missing. NULL for a node without transitions.
-extern "C" u8* fn_801BC2B8(u8* node) {
+extern "C" u8* FSMChoiceNode_GetTransition(u8* node) {
     s32 count = *(s32*)(node + 0x14);
     if (count == 0) return NULL;
 

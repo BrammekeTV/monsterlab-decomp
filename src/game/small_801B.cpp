@@ -177,7 +177,7 @@ u8* MotionRecognizer_Delete(u8* p, s32 del) {
 
 // 0x801B3700
 // Clears the flag at +0x90. If the float at +8 is >= 0, subtracts f1 from it; otherwise tail-calls vtable slot 0x10.
-void fn_801B3700(u8* p, f32 f1) {
+void MotionRecognizer_Update(u8* p, f32 f1) {
     typedef void (*VFn)(u8*, f32);
     f32 v = *(f32*)(p + 0x8);
     *(u8*)(p + 0x90) = 0;

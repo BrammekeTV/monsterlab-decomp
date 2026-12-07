@@ -440,9 +440,9 @@
 0x801BBFD0 UiState_Enter src/engine/ui_state_enter.cpp
 - ActionWordSet src/engine/ui_state_nodes.cpp
 - RunActionWord src/engine/ui_state_nodes.cpp
-0x801BC12C fn_801BC12C src/engine/ui_state_nodes.cpp
+0x801BC12C FSMState_Exit src/engine/ui_state_nodes.cpp
 0x801BC20C FSMChoiceNode_Enter src/engine/ui_state_nodes.cpp
-0x801BC2B8 fn_801BC2B8 src/engine/ui_state_nodes.cpp
+0x801BC2B8 FSMChoiceNode_GetTransition src/engine/ui_state_nodes.cpp
 - Rsqrt src/engine/vecmath.cpp
 0x80052640 Vec3Copy src/engine/vecmath.cpp
 0x800531A8 Vec3SetZero src/engine/vecmath.cpp
@@ -546,7 +546,7 @@
 0x801F357C fn_801F357C src/game/draft_miss102.cpp
 - MP src/game/draft_miss103.cpp
 0x8019C348 UIElement_UpdateTransform src/game/draft_miss103.cpp
-0x801D9164 fn_801D9164 src/game/draft_miss103.cpp
+0x801D9164 RenderObject_SetTransform src/game/draft_miss103.cpp
 0x801F401C fn_801F401C src/game/draft_miss103.cpp
 0x801FFC04 fn_801FFC04 src/game/draft_miss11.cpp
 0x80199DD4 UIElement_PushActionCallback src/game/draft_miss111.cpp
@@ -1775,7 +1775,7 @@
 0x801D8ACC CameraSetFov src/leaf/auto_03_801D66B4_text.cpp
 0x801D9028 fn_801D9028 src/leaf/auto_03_801D9028_text.cpp
 0x801D949C fn_801D949C src/leaf/auto_03_801D9028_text.cpp
-0x801DA208 fn_801DA208 src/leaf/auto_03_801D9028_text.cpp
+0x801DA208 RenderObjectModel_SetTransform src/leaf/auto_03_801D9028_text.cpp
 0x801DA344 fn_801DA344 src/leaf/auto_03_801D9028_text.cpp
 0x801DA750 fn_801DA750 src/leaf/auto_03_801D9028_text.cpp
 0x801DA780 fn_801DA780 src/leaf/auto_03_801D9028_text.cpp

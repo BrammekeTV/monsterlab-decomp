@@ -152,7 +152,7 @@ s32 SegmentVsAabb(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin) {
 // Recomputes the object's matrix (+0x3C, 4x3): the locator rotation of its definition (obj+8)
 // concatenated with the matrix from CollisionShape_BuildWorldTransform, new position at +0x14, scale at +0x6C.
 // If snap is set the previous position (+0x20) is also set to the new one.
-void fn_801B01A8(u8* obj, s32 snap) {
+void CollisionPrimitive_OBBox_UpdateTransform(u8* obj, s32 snap) {
     *(f32*)(obj + 0x20) = *(f32*)(obj + 0x14);
     *(f32*)(obj + 0x24) = *(f32*)(obj + 0x18);
     *(f32*)(obj + 0x28) = *(f32*)(obj + 0x1C);
@@ -410,7 +410,7 @@ void fn_801F8A00(u8* obj, f32 dt) {
 // Per-frame update of the four-direction hit detector: advances the timers (+0xD8..+0xE4, +0xFC),
 // sweeps the path segments against the four planes (+0xB4, negated copies) and records which
 // direction was crossed last (+0xD4), its repeat count (+0xF4) and the result (+0xCC).
-void fn_801FA304(u8* obj, f32 dt) {
+void CyclicRotationRecognizer_Recognize(u8* obj, f32 dt) {
     f32 planes[12];
     for (s32 i = 0; i < 6; i++) planes[i] = *(f32*)(obj + 0xB4 + i * 4);
     for (s32 i = 0; i < 6; i++) planes[6 + i] = -*(f32*)(obj + 0xB4 + i * 4);

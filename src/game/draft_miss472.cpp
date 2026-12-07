@@ -24,7 +24,7 @@ extern "C" {
 // 0x801D957C
 // Copies the vec4 constant at lbl_80384460 into +0x48, +0x58 (and the +0x48 slot again),
 // clears the flag bits at +0x6C bit 0x80 and +0x74 bits 0xE0, and zeroes the int at +0x70.
-void fn_801D957C(u8* arg0) {
+void RenderObjectDebug_Init(u8* arg0) {
     f32 v[4];
 
     v[0] = lbl_80384460[0];
@@ -53,7 +53,7 @@ void fn_801D957C(u8* arg0) {
 // 0x800BB420
 // Sends two events to the event manager, then sets the position at +0x240 from the
 // vector at *(+0x238)+4 offset by two constants, and clears +0x8C to lbl_805FE230.
-void fn_800BB420(u8* arg0) {
+void MysticBrew_BeginSuccess(u8* arg0) {
     f32 pos[3];
     u8* src;
 
@@ -68,8 +68,8 @@ void fn_800BB420(u8* arg0) {
 }
 
 // 0x800BB520
-// Same body as fn_800BB420 (duplicate of the same routine at a second address).
-void fn_800BB520(u8* arg0) {
+// Same body as MysticBrew_BeginSuccess (duplicate of the same routine at a second address).
+void MysticBrew_BeginFailure(u8* arg0) {
     f32 pos[3];
     u8* src;
 
