@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "17:03",
+   "text": "127 more pieces of shared game data have proper names: memory pools, the frame rate and play-time counters, friend code entry, the Home button menu, the random number state and text strings."
+  },
+  {
+   "date": "2026-12-07",
    "time": "16:41",
    "text": "97 more pieces of shared game data have proper names: memory counters, audio, conversations, controller, menu and render state."
   },
