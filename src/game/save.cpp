@@ -520,11 +520,11 @@ s32    NANDGetHomeDir(u32* buf);                         // 0x80267B14
 
 s32    NANDDelete(void* p);                          // 0x80265D78
 
-void   fn_80206B6C(s32 code, const u8* msg);          // 0x80206B6C
+void   Save_ReportError(s32 code, const u8* msg);          // 0x80206B6C
 
 void*  fn_802209CC(void* dst, s32 val, u32 n);
 
-s32 fn_8020703C(const char* title, const char* subtitle, u32* outSize);
+s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize);
 
 s32    fn_802665B0(u8* a, char* b);
 
@@ -570,7 +570,7 @@ s32   fn_800FB444(void);                                    // 0x800FB444
 
 s32   fn_800FB45C(void);                                    // 0x800FB45C
 
-void fn_80206F14(u8* p, const char* title, const char* subtitle);   // 0x80206F14
+void Save_BuildBanner(u8* p, const char* title, const char* subtitle);   // 0x80206F14
 
 extern const char lbl_805F8200[];
 }
@@ -966,7 +966,7 @@ void SaveManager_FillSaveBuffer(s32 arg0, u8* arg1) {
     if (*(s32*)(lbl_805FBBE0 + 0x924) != 0) {
         u8* raw = (u8*)MemAllocSmall(0xF0C0);
         u8* aligned = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
-        fn_80206F14(aligned, title, name);
+        Save_BuildBanner(aligned, title, name);
         *(u32*)(arg1 + 0xB8C) = Crc32Update(0, aligned, *(u32*)(lbl_805FBBE0 + 0x924));
         *(s32*)(arg1 + 0xB90) = *(s32*)(lbl_805FBBE0 + 0x924);
         MemFreeSmall(raw);
@@ -1211,14 +1211,14 @@ s32 SaveSetup(const char* name) {
     memset(buf, 0, sizeof buf);
     s32 r = NANDGetHomeDir(buf);
     if (r != 0) {
-        fn_80206B6C(r, lbl_80386C10 + 0x38);
+        Save_ReportError(r, lbl_80386C10 + 0x38);
     } else {
         r = fn_80267A54(buf);
-        if (r != 0) fn_80206B6C(r, lbl_80386C10 + 0x48);
+        if (r != 0) Save_ReportError(r, lbl_80386C10 + 0x48);
     }
     r = NANDDelete((void*)name);
     if (r != 0) {
-        fn_80206B6C(r, lbl_80386C10 + 0x80);
+        Save_ReportError(r, lbl_80386C10 + 0x80);
         return -1;
     }
     return 0;
@@ -1226,15 +1226,15 @@ s32 SaveSetup(const char* name) {
 
 // 0x80206AA4
 // Builds the save-banner path from the save name (NANDGetHomeDir) and checks it with fn_802665B0.
-// Returns 1 when the path lookup finds nothing, 0 otherwise; returns 0 early if fn_8020703C fails.
-// The title, subtitle and size pointer go on to fn_8020703C untouched (r3-r5 are not changed before
+// Returns 1 when the path lookup finds nothing, 0 otherwise; returns 0 early if Save_LoadIntoBuffer fails.
+// The title, subtitle and size pointer go on to Save_LoadIntoBuffer untouched (r3-r5 are not changed before
 // the call), which writes the banner to /tmp and stores its length in *out.
 s32 SaveSetBanner(const char* title, const char* sub, s32* out) {
     u32  name[16];
     char path[0x40];
     s32  i;
 
-    if (fn_8020703C(title, sub, (u32*)out) == 0) {
+    if (Save_LoadIntoBuffer(title, sub, (u32*)out) == 0) {
         return 0;
     }
     for (i = 0; i < 16; i++) {

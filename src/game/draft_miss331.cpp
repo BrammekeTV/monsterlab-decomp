@@ -12,22 +12,22 @@ void  GestureTest_Init(u8* p);                                                  
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
 void* EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
 u8*   Lightning_CreateStrand(u8* list, s32 a, u8* b, u8* c, s32 d, s32 e);             // 0x801BE620 (spawns a list entry, returns it)
-void  fn_801BF398(u8* list, u8* item);                                      // 0x801BF398 (removes an entry from the list)
+void  LightningTree_Free(u8* list, u8* item);                                      // 0x801BF398 (removes an entry from the list)
 s32   NodeRef_IsValid(u8* ref);                                                 // 0x801ED368
 s32   fn_801ED538(u8* ref);                                                 // 0x801ED538
 void  NodeRef_GetPosition(f32* out, u8* ref);                                       // 0x801ED788
-u8*   fn_801F61AC(u8* arg0, s32 arg1);                                      // 0x801F61AC
-u8*   fn_801F6848(u8* arg0, s32 arg1);                                      // 0x801F6848
-void* fn_801F70AC(u8* p, s32 a);                                            // 0x801F70AC
-u8*   fn_801F7800(u8* p, s32 a4);                                           // 0x801F7800
-u8*   fn_801F8110(u8* p, s32 a4);                                           // 0x801F8110
-void  fn_801F8238(u8* p, s32 a4);                                           // 0x801F8238
-void  fn_801F94B0(u8* p, s32 v);                                            // 0x801F94B0
-u8*   fn_801F9544(u8* p, s32 a4);                                           // 0x801F9544
-u8*   fn_801F9C2C(u8* p, s32 a4);                                           // 0x801F9C2C
-u8*   fn_801F9D3C(u8* p, s32 a);                                            // 0x801F9D3C
-u8*   fn_801FA884(u8* p, s32 a4);                                           // 0x801FA884
-void  fn_801FAAE0(u8* p, s32 a);                                            // 0x801FAAE0
+u8*   ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F61AC
+u8*   PlanarTiltDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F6848
+void* TiltDetector_Construct(u8* p, s32 a);                                            // 0x801F70AC
+u8*   ThrowRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F7800
+u8*   AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F8110
+void  MultidirectionalSpikeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F8238
+void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                            // 0x801F94B0
+u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F9544
+u8*   ShakeRecognizer_Construct(u8* p, s32 a4);                                           // 0x801F9C2C
+u8*   CyclicRotationRecognizer_Construct(u8* p, s32 a);                                            // 0x801F9D3C
+u8*   DirectionalMotionRecognizer_Construct(u8* p, s32 a4);                                           // 0x801FA884
+void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                            // 0x801FAAE0
 }
 
 extern "C++" u8* fn_801B55A8(u8* ent);   // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
@@ -156,7 +156,7 @@ static s32 UpdateBeamEnds(u8* p) {
 static void DropBeamEntry(u8* p) {
     u8* ent = *(u8**)(p + 0x40);
     if (ent != NULL) {
-        fn_801BF398(lbl_8047C790, ent);
+        LightningTree_Free(lbl_8047C790, ent);
         *(u8**)(p + 0x40) = NULL;
     }
 }
@@ -188,29 +188,29 @@ u8* fn_800D02C0(u8* self) {
     *(s32*)(self + 0x184) = -1;
 
     s32 info = *(s32*)(lbl_803C4298 + 0x38);
-    fn_801F9D3C(self + 0x1D0, info);
-    fn_801FA884(self + 0x2D0, info);
-    fn_801FAAE0(self + 0x384, info);
-    fn_801F8238(self + 0x444, info);
-    fn_801F8110(self + 0x8C8, info);
-    fn_801F94B0(self + 0xD4C, info);
-    fn_801F7800(self + 0x11D0, info);
-    fn_801F9544(self + 0x12F4, info);
-    fn_801F9C2C(self + 0x13A8, info);
-    fn_801F70AC(self + 0x1464, info);
-    fn_801F6848(self + 0x150C, info);
-    fn_801F9D3C(self + 0x15CC, info);
-    fn_801FA884(self + 0x16CC, info);
-    fn_801FAAE0(self + 0x1780, info);
-    fn_801F8238(self + 0x1840, info);
-    fn_801F8110(self + 0x1CC4, info);
-    fn_801F94B0(self + 0x2148, info);
-    fn_801F7800(self + 0x25CC, info);
-    fn_801F9544(self + 0x26F0, info);
-    fn_801F9C2C(self + 0x27A4, info);
-    fn_801F70AC(self + 0x2860, info);
-    fn_801F6848(self + 0x2908, info);
-    fn_801F61AC(self + 0x29C8, info);
+    CyclicRotationRecognizer_Construct(self + 0x1D0, info);
+    DirectionalMotionRecognizer_Construct(self + 0x2D0, info);
+    DrumMotionRecognizer_Construct(self + 0x384, info);
+    MultidirectionalSpikeRecognizer_Construct(self + 0x444, info);
+    AxialDirectionSpikeRecognizer_Construct(self + 0x8C8, info);
+    DirectionalSpikeRecognizer_Construct(self + 0xD4C, info);
+    ThrowRecognizer_Construct(self + 0x11D0, info);
+    SpikeRecognizer_Construct(self + 0x12F4, info);
+    ShakeRecognizer_Construct(self + 0x13A8, info);
+    TiltDetector_Construct(self + 0x1464, info);
+    PlanarTiltDetector_Construct(self + 0x150C, info);
+    CyclicRotationRecognizer_Construct(self + 0x15CC, info);
+    DirectionalMotionRecognizer_Construct(self + 0x16CC, info);
+    DrumMotionRecognizer_Construct(self + 0x1780, info);
+    MultidirectionalSpikeRecognizer_Construct(self + 0x1840, info);
+    AxialDirectionSpikeRecognizer_Construct(self + 0x1CC4, info);
+    DirectionalSpikeRecognizer_Construct(self + 0x2148, info);
+    ThrowRecognizer_Construct(self + 0x25CC, info);
+    SpikeRecognizer_Construct(self + 0x26F0, info);
+    ShakeRecognizer_Construct(self + 0x27A4, info);
+    TiltDetector_Construct(self + 0x2860, info);
+    PlanarTiltDetector_Construct(self + 0x2908, info);
+    ScreenspacePositionDetector_Construct(self + 0x29C8, info);
 
     // Six spike slots: a name string at the slot start (written by SysSprintf), five zeroed floats at
     // +0x200 and a zeroed int at +0x214; the three names repeat (offsets 0, 0x10, 0x20 in lbl_8035F898).
@@ -288,7 +288,7 @@ s32 fn_800ED944(u8* p, void* /*owner*/, f32 dt) {
             if (*(f32*)(p + 0x38) != 0.0f || *(f32*)(p + 0x34) != 0.0f) {
                 // Re-roll the time until the next respawn between +0x34 and +0x38 and drop the old entry.
                 if (*(u8**)(p + 0x40) != NULL) {
-                    fn_801BF398(lbl_8047C790, *(u8**)(p + 0x40));
+                    LightningTree_Free(lbl_8047C790, *(u8**)(p + 0x40));
                     *(u8**)(p + 0x40) = NULL;
                     f32 hi = *(f32*)(p + 0x38);
                     f32 lo = *(f32*)(p + 0x34);

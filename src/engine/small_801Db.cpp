@@ -31,7 +31,7 @@ extern f32 lbl_805FFE40;            // 0x805FFE40 (float constant, RandomU32 sca
 extern f32 lbl_805FFEF8;            // 0x805FFEF8 (camera aspect value, 4:3)
 extern f32 lbl_805FFEFC;            // 0x805FFEFC (camera aspect value, 16:9)
 extern u8  lbl_8040E5F0[];          // 0x8040E5F0 (frame effects object)
-extern u8  lbl_8047D2E8[];          // 0x8047D2E8 (12-float matrix, copied by fn_801D679C)
+extern u8  lbl_8047D2E8[];          // 0x8047D2E8 (12-float matrix, copied by UIRender_SetMatrix)
 extern u8  lbl_805FB7E1[];          // 0x805FB7E1 (debug logging suppressed when nonzero)
 extern u8  lbl_805F9600[];          // 0x805F9600 (debug format string)
 extern u8  lbl_805FB760[];          // 0x805FB760 (static object, sbss)
@@ -92,7 +92,7 @@ void* fn_801D5584(u32 size, s32, s32, s32, s32 a7, s32 a8) {
 
 // 0x801D679C
 // Copies the 12 floats at src into the global matrix at lbl_8047D2E8.
-void fn_801D679C(void* /*unused*/, f32* src) {
+void UIRender_SetMatrix(void* /*unused*/, f32* src) {
     f32* dst = (f32*)lbl_8047D2E8;
     for (s32 i = 0; i < 12; i++) {
         dst[i] = src[i];
@@ -101,7 +101,7 @@ void fn_801D679C(void* /*unused*/, f32* src) {
 
 // 0x801D7E9C
 // Scales each row of the 3x3 float matrix at m by the matching component of the vector v (in place).
-void fn_801D7E9C(f32* m, f32* v) {
+void Mat33_ScaleRows(f32* m, f32* v) {
     for (s32 row = 0; row < 3; row++) {
         for (s32 col = 0; col < 3; col++) {
             m[row * 3 + col] = m[row * 3 + col] * v[row];
@@ -148,7 +148,7 @@ void CameraEndFrame(void* /*camera*/) {
 
 // 0x801D08DC
 // Returns the float at p+4 plus a random offset in [-r, r) (r = first float argument).
-f32 fn_801D08DC(u8* p, f32 r) {
+f32 Particle_RandomAround(u8* p, f32 r) {
     u32 u = RandomU32();
     f32 t = lbl_805FFE40 * (f32)u;  // asm rounds u to single before the multiply
     return ((-r) + (2.0f * r) * t) + *(f32*)(p + 0x4);

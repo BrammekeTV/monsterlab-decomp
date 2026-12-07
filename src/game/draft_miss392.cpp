@@ -5,7 +5,7 @@
 #include "revolution.h"
 
 extern "C" {
-u8*  fn_8016B50C(s32 kind, s32 count);                        // 0x8016B50C
+u8*  AnimPose_Alloc(s32 kind, s32 count);                        // 0x8016B50C
 void fn_80155724(u8* m);                                      // 0x80155724
 void fn_801561C0(f32 scale);                                  // 0x801561C0
 void fn_801727EC(void* handle, s32 idx);                      // 0x801727EC
@@ -281,7 +281,7 @@ u8* fn_80174788(u8* arg0, s32 arg1) {
     *(u8**)(out + 0x0) = *(u8**)(arg0 + 0x0) + arg1 * 0x30;
     *(u8**)(out + 0x4) = *(u8**)(arg0 + 0x4) + arg1 * 0x30;
     *(u8**)(out + 0xC) = *(u8**)(arg0 + 0xC) + arg1 * 8;
-    *(u8**)(out + 0x14) = fn_8016B50C(0, total);
+    *(u8**)(out + 0x14) = AnimPose_Alloc(0, total);
     *(s32*)(out + 0x10) = 0;
     *(u8**)(out + 0x1C) = (parent >= 0) ? *(u8**)(arg0 + 0x4) + parent * 0x30 : NULL;
     return out;
@@ -327,13 +327,13 @@ void fn_80175A0C(s32 idx, const f32* dir) {
 
 // 0x80182B64
 // Sorts an array of record pointers by the s32 key at +8, ties broken by the f32 at +0.
-void fn_80182B64(u8** arr, u32 count) {
+void SgDrawQueue_SortByKey(u8** arr, u32 count) {
     SortPtrs(arr, count, KeyLess);
 }
 
 // 0x80182FAC
 // Sorts an array of record pointers by the f32 at +0, ties broken by address.
-void fn_80182FAC(u8** arr, u32 count) {
+void SgDrawQueue_SortByDepth(u8** arr, u32 count) {
     SortPtrs(arr, count, FloatLess);
 }
 
@@ -341,7 +341,7 @@ void fn_80182FAC(u8** arr, u32 count) {
 // Executes a list of draw entries: for each one binds the matrix (+0x10 / +0x18), the three
 // texture slots of the record at +0x1C, the light vector at +0x20 (uploaded with its colour),
 // then runs the type's pre-draw and post-draw hooks around fn_801873C0.
-void fn_801833B8(u8* ctx, u8** list, s32 count) {
+void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
     s32 i;
     if (lbl_805F9339 == 0) return;
     *(u8**)(ctx + 0x3C) = NULL;

@@ -28,7 +28,7 @@ void   CharacterSetLimb(u8* p, s32 idx, void* elem);
 void   CharacterSetMonster(u8* c, u8* monster);
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);
 void   CharacterResolveLimbHandle(u8* p, s32 idx);
-u8*    fn_8004EDD0(u8* obj, s32 flag, s32 a2);
+u8*    Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
 void*  LimbCreateSlot(void* id, void* part);
 void   fn_80116EF0(u8* p, s32 a);
 
@@ -40,7 +40,7 @@ void   fn_801542DC(void);
 void   fn_80154318(void);
 
 s32    UIEntity_SwapEntity(void* obj, void* data);
-void   fn_801BF398(u8* list, u8* item);
+void   LightningTree_Free(u8* list, u8* item);
 void*  MemAllocCounted(s32 n);
 void   fn_801D66C4(f32 a, f32 b);
 void   fn_801D6780(void);
@@ -56,7 +56,7 @@ s32    fn_801F57E0(f32 dt);
 void   AudioStreams_Shutdown(u8* audio);
 void   fn_801FF2A8(u8* audio, s32 handle);
 void   fn_801FFC04(u8* audio, f32 v);
-void fn_802000F0(u8* audio);                                      // 0x802000F0
+void Audio_ReleaseAllSounds(u8* audio);                                      // 0x802000F0
 void*  fn_80209814(void* v);
 void   fn_8020EDF0(u8* dst, u8* src);
 void   fn_80220A0C(s32 a);
@@ -137,7 +137,7 @@ extern "C" {
 
 // 0x801BDA0C
 // Walks a four-level tree of 6-slot node tables hanging off the world's list (arg0+4 -> +0x14),
-// handing each leaf item to fn_801BF398 and freeing each table node through its owner's list.
+// handing each leaf item to LightningTree_Free and freeing each table node through its owner's list.
 void fn_801BDA0C(u8* arg0) {
     u8* root = *(u8**)(*(u8**)(arg0 + 0x4) + 0x14);
     u8* n = root ? root + 8 : NULL;
@@ -159,7 +159,7 @@ void fn_801BDA0C(u8* arg0) {
                                 u8* p21 = c;
                                 for (s32 l = 0; l < 6; l++) {
                                     u8* item = *(u8**)(p21 + 0x4);
-                                    if (item != NULL) fn_801BF398(arg0, item);
+                                    if (item != NULL) LightningTree_Free(arg0, item);
                                     p21 += 4;
                                 }
                                 NodePool_FreeItem(*(void**)(*(u8**)c + 0x68), c);
@@ -230,7 +230,7 @@ void fn_8020A6C8(void) {
         rec2 += 0x28;
     }
     for (s32 i = 0; i < 0x100; i++) lbl_8055C578[i] = i;
-    fn_802000F0(gAudio);
+    Audio_ReleaseAllSounds(gAudio);
 }
 
 // 0x8012112C
@@ -405,7 +405,7 @@ void fn_8013DE7C(void) {
                     CharacterSetLimb(lbl_805FB3CC, i, p2);
                     u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
                     if (obj != NULL) {
-                        fn_8004EDD0(obj, 0, 0);
+                        Entity_CompositeCharacterPart_SetActive(obj, 0, 0);
                         u8* obj2 = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
                         *(u32*)(obj2 + 0x15C) |= 0x400000;
                     }

@@ -88,7 +88,7 @@ void* fn_801088C0(void* a0, u32 a1, void* a2);                        // 0x80108
 
 void* FSM_Fixup(void* p);                                           // 0x801BC574
 
-u8* fn_801B4334(u8*, s32, void*, s32);  // 0x801B4334
+u8* Entity_Construct(u8*, s32, void*, s32);  // 0x801B4334
 
 void fn_801D94CC(u8* p);                                              // 0x801D94CC
 
@@ -98,7 +98,7 @@ void fn_801DA1CC(u8* p);                                              // 0x801DA
 
 void fn_801DA7C8(u8* p);                                              // 0x801DA7C8
 
-void fn_801DA81C(u8* p);                                              // 0x801DA81C
+void RenderObjectWorld_Construct(u8* p);                                              // 0x801DA81C
 
 void fn_801DB160(u8* p);                                              // 0x801DB160
 
@@ -202,7 +202,7 @@ f32   fn_801C065C(const void* a, const void* b, const void* c);           // 0x8
 
 s32   fn_801D3A60(s32 zone);                                               // 0x801D3A60
 
-void  fn_801E4918(u8* obj, s32 a, f32 t);
+void  AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);
 
 void  fn_801E5C3C(u8* obj, s32 a, f32 t);
 
@@ -258,7 +258,7 @@ extern u8 lbl_80360168[];                   // 0x80360168 (vtable)
 
 void  CIDynamic_Construct(u8* p, void* arg);                                  // 0x800DEC28
 
-u8*   fn_800E2FE8(u8* p, void* a);                                     // 0x800E2FE8
+u8*   CIFixedTrackPlayer_Construct(u8* p, void* a);                                     // 0x800E2FE8
 
 void  NISCamera_Construct(u8* p);                                             // 0x800E42E8
 
@@ -458,7 +458,7 @@ s32 WorldGetEntityZone(void* world, void* entity);  // 0x80132458
 
 s32 InterpolateVector3Task_Update_LERP(u8* task, void* arg);  // 0x801EA134
 
-void fn_801EA3C8(u8* p, f32 scale);  // 0x801EA3C8
+void InterpVec3Task_ComputeRate(u8* p, f32 scale);  // 0x801EA3C8
 
 s32 InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg);  // 0x801EA7F8
 
@@ -1702,7 +1702,7 @@ void WorldReset(u8* self, s32 flag) {
                 ZoneLog(gIdPool, "World::Reset waiting...");
                 first = 0;
             }
-            fn_801E4918(lbl_8048A8B4, 1, 0.01f);
+            AsyncFile_PumpQueue(lbl_8048A8B4, 1, 0.01f);
             fn_801E5C3C(gIdPool, 1, 0.01f);
         }
     }
@@ -2138,7 +2138,7 @@ s32 fn_8012E420(u8* ctx, u8* obj, s32 type, s32 zone) {
         case 7:  fn_800636BC(obj, type, (u8*)rec, 1); break;
         case 8:  fn_8006D2D0(obj, type, (u8*)rec, 1); break;
         case 10: fn_8006307C(obj, type, (u8*)rec, 1); break;
-        default: fn_801B4334(obj, type, rec, 1); break;
+        default: Entity_Construct(obj, type, rec, 1); break;
         }
     }
     *(u32*)(obj + 0xb8) |= 4;
@@ -2254,7 +2254,7 @@ s32 Zones_SendEventFiltered(u8* arg0, u32 ev, s32 a, s32 b, s32 arg4, s32 arg5) 
 // Finds the zone slot (type 6 entries of the world slot table, 0x30 bytes each) whose zone
 // record contains the point pos (fn_801C0830 box test at record+0xC). Returns that slot's zone id
 // (+8 of the slot) or -1.
-s32 fn_8012EE30(u8* world, f32* pos) {
+s32 World_FindZoneSlotAtPoint(u8* world, f32* pos) {
     s32 i = 0;
     for (;;) {
         if (i >= SlotCount213()) {
@@ -2424,7 +2424,7 @@ void fn_8012F818(u8* p) {
         fn_801D94CC(p);
         break;
     case 2:
-        fn_801DA81C(p);
+        RenderObjectWorld_Construct(p);
         fn_801DB160(p);
         break;
     case 3:
@@ -2502,7 +2502,7 @@ void fn_8012F8B8(u8* obj, s32 arg1, s32 arg2) {
         fn_8006307C(obj, (s32)type, NULL, 0);
         break;
     default:
-        fn_801B4334(obj, (s32)type, NULL, 0);
+        Entity_Construct(obj, (s32)type, NULL, 0);
         break;
     }
 
@@ -2514,7 +2514,7 @@ void fn_8012F8B8(u8* obj, s32 arg1, s32 arg2) {
                 fn_801D94CC(sub);
                 break;
             case 2:
-                fn_801DA81C(sub);
+                RenderObjectWorld_Construct(sub);
                 fn_801DB160(sub);
                 break;
             case 3:
@@ -2582,7 +2582,7 @@ void Zone_TeardownObjects(u8* unused, u8* z) {
         if (obj == NULL) continue;
         switch (*(u32*)(obj + 8)) {
         case 0:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_8035FE60; *(s32*)(obj + 8) = 0; break;
-        case 1:  fn_800E2FE8(obj, (void*)1); break;
+        case 1:  CIFixedTrackPlayer_Construct(obj, (void*)1); break;
         case 2:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_8035FF30; *(s32*)(obj + 8) = 2; break;
         case 3:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360060; *(s32*)(obj + 8) = 3; break;
         case 8:  CIDynamic_Construct(obj, NULL); *(u8**)obj = lbl_80360120; *(s32*)(obj + 8) = 8; break;
@@ -2603,7 +2603,7 @@ void Zone_TeardownObjects(u8* unused, u8* z) {
 void fn_8012FF5C(u8* self, void* obj) {
     (void)self;
     if (obj != NULL) {
-        fn_801DA81C((u8*)obj);   // asm also passes r4 = 0; the 1-arg callee ignores it
+        RenderObjectWorld_Construct((u8*)obj);   // asm also passes r4 = 0; the 1-arg callee ignores it
         fn_801DB160((u8*)obj);
     }
 }
@@ -3358,7 +3358,7 @@ u8* InterpVec3Task_Init(u8* task) {
 // 0x801E9EE4
 // Sets up an interpolation task: copies up to four vec3 control points (null = zero) into
 // +4..+0x30, picks the mode (a, 1 if not 1..2), the script function indices at +0x38/+0x40, the
-// rate at +0 (1/t0, or whatever fn_801EA3C8 computes when c is set) and the end rate at +0x70.
+// rate at +0 (1/t0, or whatever InterpVec3Task_ComputeRate computes when c is set) and the end rate at +0x70.
 void InterpVec3Task_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e, f32 t0, f32 t1) {
     *(s32*)(task + 0x3c) = 5;
     for (s32 i = 0; i < 4; i++) {
@@ -3380,7 +3380,7 @@ void InterpVec3Task_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, s32 d, s32 e,
     *(s32*)(task + 0x38) = b;
     *(s32*)(task + 0x34) = a;
     if (c != 0) {
-        fn_801EA3C8(task, t0);
+        InterpVec3Task_ComputeRate(task, t0);
     } else {
         if (t0 > -0.0001f && t0 < 0.0001f) t0 = 0.0001f;
         *(f32*)(task + 0x0) = 1.0f / t0;
@@ -3436,7 +3436,7 @@ s32 InterpolateVector3Task_Update_LERP(u8* task, void* arg) {
 
 // 0x801EA3C8
 // Sets p[0] = scale / |p[4..6] - p[1..3]|; a length or result within (-0.0001, 0.0001) becomes 0.0001.
-void fn_801EA3C8(u8* p, f32 scale) {
+void InterpVec3Task_ComputeRate(u8* p, f32 scale) {
     f32 dy = *(f32*)(p + 0x10) - *(f32*)(p + 0x4);
     f32 dx = *(f32*)(p + 0x14) - *(f32*)(p + 0x8);
     f32 dz = *(f32*)(p + 0x18) - *(f32*)(p + 0xC);
@@ -3638,7 +3638,7 @@ s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t) {
 }
 
 // 0x801EAE20
-// Effect pool update: runs fn_801EA3C8 on the entry of id (+0x24); the entry of id2 (+0x34) gets
+// Effect pool update: runs InterpVec3Task_ComputeRate on the entry of id (+0x24); the entry of id2 (+0x34) gets
 // +0x40 = 1 / max(1/x, eps) where x is the first float of the first entry (0 when ~0). Stores dt at
 // +0x14 and sets bit 2 of +0x38.
 void fn_801EAE20(u8* p, f32 dt) {
@@ -3647,7 +3647,7 @@ void fn_801EAE20(u8* p, f32 dt) {
     u16 idTmp = id;
     u8* e1 = Task_IsValidId(pool, &idTmp) ? pool + ((id & 0xFF) << 7) : NULL;
     if (e1 != NULL) {
-        fn_801EA3C8(e1, dt);
+        InterpVec3Task_ComputeRate(e1, dt);
         u16 id2 = *(u16*)(p + 0x34);
         pool = lbl_805FB8D8;
         u16 id2Tmp = id2;

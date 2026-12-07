@@ -154,9 +154,9 @@ u8*    PathSegment_GetPoint(u8* p);                                            /
 
 void PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 
-u8* fn_801F61AC(u8* arg0, s32 arg1);                            // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                            // 0x801F61AC
 
-u8* fn_801F8110(u8* p, s32 a4);                                 // 0x801F8110
+u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                 // 0x801F8110
 
 void fn_801F903C(u8* obj, f32* dir, f32 v);                     // 0x801F903C
 
@@ -178,7 +178,7 @@ extern s32 lbl_805FAFC8;
 extern "C" {
 void PathSegment_StepLine(f32* out, u8* p, f32 v);
 
-void  fn_801F916C(f32* out, u8* p, s32 a);                       // 0x801F916C
+void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);                       // 0x801F916C
 }
 
 typedef void (*ElemVFn)(u8*, s32);
@@ -952,8 +952,8 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
     *(s32*)(arg0 + 0x2C) = 0;
     *(s32*)(arg0 + 0x48) = 0;
     *(s32*)(arg0 + 0x4C) = 2;
-    fn_801F8110(arg0 + 0x54, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F61AC(arg0 + 0x4D8, *(s32*)(lbl_803C4298 + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(arg0 + 0x54, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x4D8, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(arg0 + 0x594) = 0;
     *(s32*)(arg0 + 0x598) = 0;
     *(s32*)(arg0 + 0x59C) = 0;
@@ -1086,7 +1086,7 @@ void BugCatchHand_Update(u8* arg0, f32 dt) {
     }
     if (*(u8*)(arg0 + 0xE4) != 0) {
         f32 v[3];
-        fn_801F916C(v, arg0 + 0x54, 0);
+        MultidirectionalSpikeRecognizer_PickDirection(v, arg0 + 0x54, 0);
         fn_8019BC80(*(u8**)(arg0 + 0x48), 1);
         fn_8019BC80(*(u8**)arg0, 1);
         if (v[1] < 0.0f) {

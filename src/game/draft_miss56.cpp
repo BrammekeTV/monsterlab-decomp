@@ -25,7 +25,7 @@ u32   StringHash(const char* s);                                    // 0x801EB70
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (arc-cosine-like, f64 in/out)
 void  fn_8017493C(void* p);                                         // 0x8017493C
 void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
-void  fn_8018A5F4(void* p);                                         // 0x8018A5F4
+void  AnimActor_InitSlots(void* p);                                         // 0x8018A5F4
 
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
 
@@ -312,7 +312,7 @@ static s32 FindTableKey(u8* tbl, u32 key) {
 
 // 0x8018C0A8
 // Resets the three 0x24-byte slots (each with an owned object at +0x1C, notified through
-// fn_8017493C) and the three objects at +0x74/+0x78/+0x7C, runs fn_8018A5F4, stores arg1 at
+// fn_8017493C) and the three objects at +0x74/+0x78/+0x7C, runs AnimActor_InitSlots, stores arg1 at
 // +0x70, then (after releasing the slots again) looks up the table at *(+0x70)+0x4C and caches the
 // indices of the entries with keys 0x8AF38396 (+0xA0) and 0xBD126405 (+0xA4).
 void AnimActor_Reset(u8* arg0, u8* arg1) {
@@ -332,7 +332,7 @@ void AnimActor_Reset(u8* arg0, u8* arg1) {
             *(s32*)(arg0 + off) = 0;
         }
     }
-    fn_8018A5F4(arg0);
+    AnimActor_InitSlots(arg0);
     *(u8**)(arg0 + 0x70) = arg1;
     *(s32*)(arg0 + 0) = 0;
     for (s32 i = 0; i < 3; i++) {

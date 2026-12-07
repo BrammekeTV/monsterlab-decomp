@@ -260,7 +260,7 @@ s32 fn_8009BB8C(s32 unused, u32 key) {
 // 0x8009BE14
 // Constructor: base init (DistanceTrackRing_Construct), then sets the vtable at +0xD4 and the fields at
 // +0xD0, +0xDC and +0xE0.
-u8* fn_8009BE14(u8* p) {
+u8* AstralTrack_Construct(u8* p) {
     DistanceTrackRing_Construct(p);
     *(void**)(p + 0xD4) = lbl_8035CB18;
     *(s32*)(p + 0xDC) = 4;

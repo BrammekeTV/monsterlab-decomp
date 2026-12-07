@@ -92,7 +92,7 @@ extern f32  lbl_805F9394;
 typedef u8*  (*FnSpawn)(u8* self, const char* str, s32 a, s32 b, u32 len, s32 c, s32 d, f32 scale);
 
 extern "C" {
-void  fn_801D679C(void* unused, f32* src);                  // 0x801D679C
+void  UIRender_SetMatrix(void* unused, f32* src);                  // 0x801D679C
 
 extern u32 lbl_805F9614;            // 0x805F9614 (view matrix mode)
 
@@ -134,7 +134,7 @@ static void GxXfWrite(u16 count, u16 addr, u32 value) {
 extern "C" {
 // 0x8019578C
 // Spawns a named string/effect through the factory object at (obj+8)->+8. When a 3x4 matrix is
-// given it is first made current (mode 0: copied straight through fn_801D679C; mode 1: the 3x3
+// given it is first made current (mode 0: copied straight through UIRender_SetMatrix; mode 1: the 3x3
 // part is divided by the object's scale byte and loaded with fn_80155724). While spawning the
 // view-matrix mode (lbl_805F9614) is forced to 1. With e == 0 it calls the factory's vtable
 // slot 0x8 with scale 1.0, otherwise slot 0xC with e and the length of the matrix' first row
@@ -148,7 +148,7 @@ u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a,
     if (mat != NULL) {
         s32 mode = *(s32*)(fac + 0x4);
         if (mode == 0) {
-            fn_801D679C(*(void**)((u8*)obj + 0x4), (f32*)mat);
+            UIRender_SetMatrix(*(void**)((u8*)obj + 0x4), (f32*)mat);
         } else if (mode == 1) {
             f32 m[12];
             for (s32 i = 0; i < 12; i++) {

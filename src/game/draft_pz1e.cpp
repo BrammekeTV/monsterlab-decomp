@@ -35,7 +35,7 @@ extern f32 lbl_805FFE18;                                      // 0x805FFE18
 // 0x801C79E4
 // Releases the items of slot `slot` from the owner's list, clears the slot at +0x28+slot*4 and, if it
 // was the current slot (+0x24), picks the nearest used slot (searching down first, then up), else slot 0.
-void fn_801C79E4(u8* p, s32 slot) {
+void Challenge_ReleaseSlot(u8* p, s32 slot) {
     u8* list = *(u8**)(p + 0x18);
     if (list != NULL) {
         u8* link = *(u8**)(list + 0x14);

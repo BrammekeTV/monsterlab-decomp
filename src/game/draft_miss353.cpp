@@ -125,7 +125,7 @@ u8*   ParticleDef_GetColorVariance(u8* a);                                      
 void   Particle_SetBaseSize(u8* a, u8* b);                                    // 0x801D08A4
 u8*   ParticleDef_GetSizeVariance(u8* a);                                           // 0x801D08C8
 void  fn_801D08D0(u8* a, u8* b);                                    // 0x801D08D0
-f32   fn_801D08DC(u8* p, f32 r);                                    // 0x801D08DC
+f32   Particle_RandomAround(u8* p, f32 r);                                    // 0x801D08DC
 f32   fn_801D0954(u8* a);                                           // 0x801D0954
 f32   ParticleDef_GetLifetimeVariance(u8* a);                                           // 0x801D095C
 void  Particle_SetLifeLeft(u8* a, f32 v);                                    // 0x801D0964
@@ -252,7 +252,7 @@ void Lightning_DisplaceBolt(u8* obj, s32 lo, s32 hi, f32 scale) {
 // (faded ends, 0x7F alpha next to them), and builds up to 6 child bolts (each with a random life)
 // while the depth is below proto[0x38]. `parent` is read only for its word at +0x28.
 // Returns the bolt.
-u8* fn_801BEDBC(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent) {
+u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent) {
     *(u8**)obj = proto;
     *(f32*)(obj + 0x1F4) = 0.0f;
     *(s32*)(obj + 0x38) = 2;
@@ -345,7 +345,7 @@ u8* fn_801BEDBC(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent) {
                     } else {
                         child = fn_801EB94C(*(void**)(proto + 0x68));
                         if (child != NULL) {
-                            fn_801BEDBC(child, proto, from, to, depth + 1, NULL);
+                            LightningBolt_Construct(child, proto, from, to, depth + 1, NULL);
                             fn_801BD278(child, from, to);
                         }
                     }
@@ -666,7 +666,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         Particle_SetBaseSize(p, (u8*)spA8);
     }
     f32 f30 = fn_801D0954(proto);
-    sp10 = fn_801D08DC(fn_801CE480(proto), f30);
+    sp10 = Particle_RandomAround(fn_801CE480(proto), f30);
     fn_801D08D0(p, (u8*)&sp10);
     f30 = ParticleDef_GetLifetimeVariance(proto);
     f30 = ParticleDef_GetLifetime(proto) + f30;

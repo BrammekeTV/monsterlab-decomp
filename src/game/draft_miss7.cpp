@@ -181,7 +181,7 @@ f32 fGetResultRegister(void) {
 // 0x80009840
 // One-time (per frame) UI view setup: marks the view, sets the script camera matrix, clears the
 // GX shadow flag bit 3 inside the BP register writes.
-void fn_80009840(u8* arg0) {
+void UIView_BeginFrame(u8* arg0) {
     if (lbl_805F9614 != 1) {
         lbl_805F9614 = 1;
         fn_801D6780();

@@ -146,7 +146,7 @@ u8* SawPath_Delete(u8* p, s32 del) {
 
 // 0x800A5AEC
 // Same binary search tree lookup as CastleSaw_TreeFindInsertPos (unsigned key compare).
-u8* fn_800A5AEC(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll) {
+u8* CastleSaw_PropMap_FindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll) {
     *outNode = NULL;
     u8* last = p + 4;
     u8* cur = *(u8**)(p + 4);

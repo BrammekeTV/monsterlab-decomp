@@ -114,14 +114,14 @@ s32 fn_80173568(u8* p);                                              // 0x801735
 s32 fn_80175088(u8* p);                                              // 0x80175088
 u32 fn_8018409C(u8* p);                                               // 0x8018409C
 void* FSM_Fixup(void* p);                                           // 0x801BC574
-u8* fn_801B4334(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334
+u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334
 void Entity_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
 void fn_801D94CC(u8* p);                                              // 0x801D94CC
 void fn_801D9A24(u8* p);                                              // 0x801D9A24
 void fn_801DA1CC(u8* p);                                              // 0x801DA1CC
 void fn_801DA7C8(u8* p);                                              // 0x801DA7C8
-void fn_801DA81C(u8* p);                                              // 0x801DA81C
+void RenderObjectWorld_Construct(u8* p);                                              // 0x801DA81C
 void fn_801DB160(u8* p);                                              // 0x801DB160
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
 u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880

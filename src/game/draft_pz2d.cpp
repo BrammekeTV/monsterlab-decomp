@@ -26,10 +26,10 @@ void  fn_801F5814(s32 a);                                         // 0x801F5814
 void  fn_801F5794(s32 a);                                         // 0x801F5794
 void  NetDriver_SetConnected(void* arg);                                     // 0x801F5734
 void  NetDriver_SetServerMode(s32 flag);                                      // 0x801F51DC
-u8*   fn_801FA7CC(u8* p, s32 a4);                                 // 0x801FA7CC
+u8*   AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                                 // 0x801FA7CC
 s32   NANDInitBanner(u8* p, s32 a, s16* name, s16* comment);         // 0x80267F44
 void  fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt);  // 0x80206E40
-void  fn_80206B6C(s32 code, const u8* msg);                       // 0x80206B6C
+void  Save_ReportError(s32 code, const u8* msg);                       // 0x80206B6C
 s32   fn_80265C18(const char* path, s32 mode, s32 a);            // 0x80265C18
 s32   NANDOpen(const char* name, u8* handle, s32 flags);      // 0x80266BA4
 s32   fn_80266060(u8* h, void* buf, u32 n);                       // 0x80266060
@@ -64,7 +64,7 @@ extern "C" {
 
 // 0x802099B8
 // Allocates a 0x28-byte voice record (first free slot of 256) for a sound; returns handle 0x0AB00000|index or -1.
-s32 fn_802099B8(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
+s32 SoundVoice_Alloc(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
     u8* r = lbl_80559D78;
     s32 i = 0;
     while (i < 0x100 && *(s32*)r != 0) {
@@ -148,8 +148,8 @@ void fn_801FB760(void) {
 // 0x801F7800
 // Constructor: base init, vtable, default floats at +0xAC..+0xC4, zeroes +0xF8..+0x120, and copies the
 // 4x3 default table lbl_803861A8 into +0xC8..+0xF4.
-u8* fn_801F7800(u8* p, s32 a4) {
-    fn_801FA7CC(p, a4);
+u8* ThrowRecognizer_Construct(u8* p, s32 a4) {
+    AccelerometerMotionRecognizer_Construct(p, a4);
     *(u8**)p = lbl_803861D8;
     *(f32*)(p + 0xAC) = 0.5f;
     *(f32*)(p + 0xB0) = 1.0f;
@@ -207,7 +207,7 @@ s32 fn_801B8184(u8* p, u8* a4) {
 // 0x80206F14
 // Builds the Wii save-file banner: widens the two titles to UTF-16 (s16 per char), then loads the banner
 // texture (0xC0x0x40) and 7 icon textures, marking each icon in the 2-bit-per-icon field at +0x8.
-void fn_80206F14(u8* p, const char* title, const char* subtitle) {
+void Save_BuildBanner(u8* p, const char* title, const char* subtitle) {
     s16 wTitle[0x100];
     s16 wSub[0x100];
     char name[0x80];
@@ -233,33 +233,33 @@ void fn_80206F14(u8* p, const char* title, const char* subtitle) {
 
 // 0x8020703C
 // Loads the save file into lbl_805271E0 (building the banner on first use); *outSize gets the read size.
-// Returns 1 on success, 0 after reporting the failing step via fn_80206B6C.
-s32 fn_8020703C(const char* title, const char* subtitle, u32* outSize) {
+// Returns 1 on success, 0 after reporting the failing step via Save_ReportError.
+s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
     u8 handle[0x98];
     s32 r = fn_80265C18((const char*)(lbl_80386C10 + 0x90), 0x30, 0);
     if (r != 0) {
-        fn_80206B6C(r, lbl_80386C10 + 0x68);
+        Save_ReportError(r, lbl_80386C10 + 0x68);
         return 0;
     }
     r = NANDOpen((const char*)(lbl_80386C10 + 0x90), handle, 2);
     if (r != 0) {
-        fn_80206B6C(r, lbl_80386C10 + 0x74);
+        Save_ReportError(r, lbl_80386C10 + 0x74);
         return 0;
     }
     if (lbl_805FBB28 == 0) {
-        fn_80206F14(lbl_805271E0, title, subtitle);
+        Save_BuildBanner(lbl_805271E0, title, subtitle);
         lbl_805FBB28 = 1;
     }
     u32 n = (u32)fn_80266060(handle, lbl_805271E0, 0xDEA0);
     *outSize = n;
     if (n != 0xDEA0) {
-        fn_80206B6C((s32)n, lbl_80386C10 + 0x2A8);
+        Save_ReportError((s32)n, lbl_80386C10 + 0x2A8);
         NANDClose(handle);
         return 0;
     }
     r = NANDClose(handle);
     if (r != 0) {
-        fn_80206B6C(r, lbl_80386C10 + 0x2B4);
+        Save_ReportError(r, lbl_80386C10 + 0x2B4);
         return 0;
     }
     return 1;

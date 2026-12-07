@@ -23,7 +23,7 @@ void  fn_8018DEF4(void* sets);                              // 0x8018DEF4
 void fn_800D816C(u8* arg0, s32 arg1);                        // 0x800D816C
 void  ConversationHideHUDInfo(void);                        // 0x8004xxxx (draft_miss9.cpp)
 void  SessionResetUnk204(u8* s);                            // 0x80013684
-void  fn_8020A474(s32 handle);                              // 0x8020A474
+void  SoundVoice_ReleaseSound(s32 handle);                              // 0x8020A474
 void  UnPauseAllExplorationEnemies(void);                   // 0x80016DB0
 void  GameFlowSignal(s32 id, s32 a, s32 b);                 // 0x8000C7F4
 BOOL  PathIsAtJunction(PathFollower* p);                    // 0x800D5924
@@ -65,7 +65,7 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
 void  fn_8018DEF4(void* sets);                              // 0x8018DEF4
 void fn_800D816C(u8* arg0, s32 arg1);                        // 0x800D816C
 void  SessionResetUnk204(u8* s);                            // 0x80013684
-void  fn_8020A474(s32 handle);                              // 0x8020A474
+void  SoundVoice_ReleaseSound(s32 handle);                              // 0x8020A474
 BOOL  PathIsAtJunction(PathFollower* p);                    // 0x800D5924
 void  PathSetNodeLoopEffect(u8* arg0, s32 arg1);
 void  fn_80016FD0(Character* c, int animate);
@@ -132,7 +132,7 @@ u32   NodeRef_GetKind(u8* ref);                                 // 0x801ED2FC
 s32   fn_801ED538(u8* ref);                                 // 0x801ED538
 void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 void  NodeRef_GetPosition(f32* out, u8* a1);                        // 0x801ED788
-s32   fn_8012EE30(u8* world, f32* pos);                     // 0x8012EE30
+s32   World_FindZoneSlotAtPoint(u8* world, f32* pos);                     // 0x8012EE30
 
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
@@ -265,7 +265,7 @@ void StartNISFSM(u32 a0) {
 // player entity (event 0x6877205C), resumes exploration enemies and restores the HUD / path state.
 void StopConversation(void) {
     if (lbl_805FB0F4 != NULL) {
-        fn_8020A474(*lbl_805FB0F4);
+        SoundVoice_ReleaseSound(*lbl_805FB0F4);
         lbl_805FB0F4 = NULL;
     }
     SessionResetUnk204(gGame + 0x5C8);
@@ -650,7 +650,7 @@ void SpawnProjectileAtChild(void* a0, u32 a1, u32 a2, u32 a3) {
 // Resolves a node reference (4 bytes: kind in the low nibble, bit 7 = "by id") to a value:
 //   kind 1: id of an entity (from the ref or the global lbl_805FB6B8) -> u16 at +0x30 of its state
 //   kind 4: world zone table entry (u16 index at +2) -> word at +4
-//   other:  world position lookup through NodeRef_GetPosition + fn_8012EE30
+//   other:  world position lookup through NodeRef_GetPosition + World_FindZoneSlotAtPoint
 // The reference word is read as a whole so the code does not depend on byte order.
 s32 NodeRef_Resolve(u8* ref) {
     u32 w = NodeRefWord(ref);
@@ -674,7 +674,7 @@ s32 NodeRef_Resolve(u8* ref) {
     }
     f32 pos[3];
     NodeRef_GetPosition(pos, ref);
-    return fn_8012EE30(gWorldState, pos);
+    return World_FindZoneSlotAtPoint(gWorldState, pos);
 }
 
 // 0x800EC45C

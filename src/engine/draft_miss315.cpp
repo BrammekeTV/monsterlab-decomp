@@ -52,15 +52,15 @@ void* MemAllocCounted(s32 n);                                       // 0x801D40E
 u8*   fn_801D6790(u8* cam);                                     // 0x801D6790 (returns the camera's matrix block)
 u8*   fn_801D6D78(void);                                        // 0x801D6D78 (camera record)
 void   fn_801D7900(u8* a3, u8* a4);                              // 0x801D7900
-void  fn_801D7E9C(f32* m, f32* v);                              // 0x801D7E9C
-void  fn_801D8090(void);                                        // 0x801D8090
+void  Mat33_ScaleRows(f32* m, f32* v);                              // 0x801D7E9C
+void  Beam_BuildRingVerts(void);                                        // 0x801D8090
 s32   fn_801CB938(void);                                        // 0x801CB938
 void  fn_801E29D4(u8* p);                                       // 0x801E29D4
-u8*   fn_801E4B98(u8* pool);                                    // 0x801E4B98
-s32   fn_801E4BE4(u8* pool, u8* rec, const char* name, const char* mode); // 0x801E4BE4
+u8*   AsyncFile_AllocRecord(u8* pool);                                    // 0x801E4B98
+s32   AsyncFile_QueueOpen(u8* pool, u8* rec, const char* name, const char* mode); // 0x801E4BE4
 s32   fn_801E4E20(u8* pool, void* rec);                         // 0x801E4E20
-s32   fn_801E4FE0(u8* pool, void* rec, u8* buf, u32 size, s32 b); // 0x801E4FE0
-void  fn_801E5220(u8* pool, s32* handle);                       // 0x801E5220
+s32   AsyncFile_QueueRead(u8* pool, void* rec, u8* buf, u32 size, s32 b); // 0x801E4FE0
+void  AsyncFile_DrainFinished(u8* pool, s32* handle);                       // 0x801E5220
 
 extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
@@ -238,12 +238,12 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     Vec3Copy((Vec3*)fn_8016EB20(sp108), &spBC);
     Vec3Copy((Vec3*)fn_8016EB4C(sp108), (Vec3*)arg2);
     Vec3Copy((Vec3*)fn_800554D4(sp108), &spB0);
-    fn_801D7E9C((f32*)sp108, (f32*)&spC8);
+    Mat33_ScaleRows((f32*)sp108, (f32*)&spC8);
     fn_8007FD98(sp108, arg1);
 
     if (lbl_805FB82C == 0) {
         lbl_805FB82C = 1;
-        fn_801D8090();
+        Beam_BuildRingVerts();
     }
     u8* rec = lbl_8047D498;
     for (s32 i = 0; i < 0x22; i++) {
@@ -279,7 +279,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
 // 0x801D5850
 // Returns the 3x4 view matrix block: a copy of the camera's matrix, or (mode 0) that matrix with the
 // x axis column of every row negated and composed with the current camera record into a second block.
-u8* fn_801D5850(void) {
+u8* Camera_GetViewMatrix(void) {
     f32* src = (f32*)fn_801D6790(lbl_8047C640);
     f32 sv[12];
     for (s32 i = 0; i < 12; i++) sv[i] = src[i];
@@ -495,11 +495,11 @@ void SirLoader_Startup(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4)
     ZoneLog(arg0, "Read catalog...");
     *(void**)(arg0 + 0x7B4) = MemAllocCounted(0x1C);
 
-    u8* rec = fn_801E4B98(lbl_8048A8B4);
-    fn_801E4BE4(lbl_8048A8B4, rec, arg1, "r");
-    fn_801E4FE0(lbl_8048A8B4, rec, arg2, arg4, 0);
+    u8* rec = AsyncFile_AllocRecord(lbl_8048A8B4);
+    AsyncFile_QueueOpen(lbl_8048A8B4, rec, arg1, "r");
+    AsyncFile_QueueRead(lbl_8048A8B4, rec, arg2, arg4, 0);
     handle = fn_801E4E20(lbl_8048A8B4, rec);
-    fn_801E5220(lbl_8048A8B4, &handle);
+    AsyncFile_DrainFinished(lbl_8048A8B4, &handle);
 
     s32 n1 = *(s32*)(arg2 + 0x8);
     u8* src1 = arg2 + 0x40;
@@ -564,14 +564,14 @@ void SirLoader_Startup(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4)
         u8* ent = *(u8**)(*(u8**)(arg0 + 0x7B4) + 0xC) + i * 0x40 + 0x8;
         if ((s8)*ent != 0) {
             SysSprintf(name, "Streams/%s", ent);
-            u8* srec = fn_801E4B98(lbl_8048A8B4);
+            u8* srec = AsyncFile_AllocRecord(lbl_8048A8B4);
             *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4) = srec;
-            s32 h = fn_801E4BE4(lbl_8048A8B4, *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4), name, "r");
+            s32 h = AsyncFile_QueueOpen(lbl_8048A8B4, *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4), name, "r");
             if (h == -1) {
                 *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4) = NULL;
             } else {
                 handle = h;
-                fn_801E5220(lbl_8048A8B4, &handle);
+                AsyncFile_DrainFinished(lbl_8048A8B4, &handle);
             }
         }
     }

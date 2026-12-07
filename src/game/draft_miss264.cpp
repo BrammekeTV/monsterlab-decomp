@@ -22,10 +22,10 @@ s32  fn_801BA9BC(void);                                  // 0x801BA9BC (stub, re
 u8*  fn_801BB2F8(s32 size);                              // 0x801BB2F8 (temp vertex buffer)
 void fn_801BB338(u8* v, u32 color);                      // 0x801BB338
 void fn_801BB374(s32 size);                              // 0x801BB374 (commit the temp buffer)
-u8*  fn_801D5850(void);                                  // 0x801D5850
+u8*  Camera_GetViewMatrix(void);                                  // 0x801D5850
 u8*  fn_801D6D78(void);                                  // 0x801D6D78 (camera record: axes at +0/+0xC)
 void Lightning_DisplacePath(u8* obj, s32 a, s32 b, f32 f);  // 0x801BC970
-void fn_801BD828(u8* obj, f32 t);                               // 0x801BD828
+void Trail_SmoothPoints(u8* obj, f32 t);                               // 0x801BD828
 
 // Text scratch block: 0x000 = decode buffer of FontMeasureByteString, 0x800 = four Vec3 (result bounds),
 // 0x830 and 0x1030 = 16-bit char buffers of the two layout modes.
@@ -169,7 +169,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         if (nQuads > 0) {
             fn_801BB374(verts * 0x18);
             fn_800446BC(lbl_8047C640, *(s32*)(font + 0x4));
-            if (flag != 0) fn_80155724(fn_801D5850());
+            if (flag != 0) fn_80155724(Camera_GetViewMatrix());
             fn_80151E38(nQuads, quads);
         }
         return rec;
@@ -238,7 +238,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     if (nQuads > 0) {
         fn_801BB374(verts * 0x18);
         fn_800446BC(lbl_8047C640, *(s32*)(font + 0x4));
-        if (flag != 0) fn_80155724(fn_801D5850());
+        if (flag != 0) fn_80155724(Camera_GetViewMatrix());
         fn_80151E38(nQuads, quads);
     }
     return rec;
@@ -278,7 +278,7 @@ void Trail_Update(u8* obj, f32 dt) {
     *(f32*)(obj + 0x34) = len;
 
     Lightning_DisplacePath(obj, 0, n - 1, *(f32*)(def + 0x48));
-    if (fabsf(*(f32*)(*(u8**)obj + 0x5C)) > 0.01f) fn_801BD828(obj, *(f32*)(*(u8**)obj + 0x5C));   // f1 is the signed value; only the test uses fabs
+    if (fabsf(*(f32*)(*(u8**)obj + 0x5C)) > 0.01f) Trail_SmoothPoints(obj, *(f32*)(*(u8**)obj + 0x5C));   // f1 is the signed value; only the test uses fabs
 
     // Camera right/up axes, normalised.
     u8* cam = fn_801D6D78();

@@ -75,7 +75,7 @@ void fn_800B665C(u8* p, s32 v) {
 // 0x800B6850
 // Classifies the two floats at +0x2CC and +0x2D0 against lbl_805FE17C: returns 0 if both reach it,
 // 1 if only the first does, 2 if only the second does, 3 if neither does.
-s32 fn_800B6850(u8* p) {
+s32 ArmWrestleArm_ClassifyGauges(u8* p) {
     if (*(f32*)(p + 0x2cc) >= lbl_805FE17C && *(f32*)(p + 0x2d0) >= lbl_805FE17C) return 0;
     if (*(f32*)(p + 0x2cc) >= lbl_805FE17C) return 1;
     if (*(f32*)(p + 0x2d0) >= lbl_805FE17C) return 2;

@@ -20,7 +20,7 @@ u8* fn_801B3308(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
-u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                                    // 0x801F61AC
 
 extern void* gLab;                   // 0x805FBBC8
 
@@ -443,7 +443,7 @@ void ScrubImage_MarkStroke(u8* obj, f32* to, f32* from) {
 u8* ScrubChallenge_Construct(u8* p) {
     Challenge_Init(p, 9, 0x8F13FF01);
     *(void**)(p + 4) = lbl_80357F58;
-    fn_801F61AC(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x14C) = 0;
     *(s32*)(p + 0x150) = 0;
     *(s32*)(p + 0x154) = 0;

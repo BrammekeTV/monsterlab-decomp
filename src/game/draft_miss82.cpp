@@ -108,7 +108,7 @@ extern "C" {
 // 0x801BF398
 // Frees a 6-ary tree four levels deep: each node's slots (+4, 6 pointers) are walked recursively,
 // and every node is then released through NodePool_FreeItem on the list at (*node + 0x68).
-void fn_801BF398(u8* arg0, u8* arg1) {
+void LightningTree_Free(u8* arg0, u8* arg1) {
     if (arg1 != NULL) {
         u8* p1 = arg1;
         for (s32 i1 = 0; i1 < 6; i1++, p1 += 4) {
@@ -126,7 +126,7 @@ void fn_801BF398(u8* arg0, u8* arg1) {
                                 for (s32 i4 = 0; i4 < 6; i4++, p4 += 4) {
                                     u8* leaf = *(u8**)(p4 + 4);
                                     if (leaf != NULL) {
-                                        fn_801BF398(arg0, leaf);
+                                        LightningTree_Free(arg0, leaf);
                                     }
                                 }
                                 NodePool_FreeItem(*(void**)(*(u8**)n3 + 0x68), n3);

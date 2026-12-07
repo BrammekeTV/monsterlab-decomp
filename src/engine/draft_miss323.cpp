@@ -53,7 +53,7 @@ void   HomeButtonIcon_Draw(void);
 void   Movie_DrawBackdrop(void);                                      // 0x801FC70C
 s32    HomeButtonIcon_Show(f32 x, f32 y);
 s32    fn_801FD420(u8* audio, s32 idx, s32 pan);
-s32    fn_801FE52C(u8* audio, void* desc, s32 c);              // 0x801FE52C
+s32    Audio_StartSound(u8* audio, void* desc, s32 c);              // 0x801FE52C
 void   fn_801FF2A8(u8* audio, s32 handle);                     // 0x801FF2A8
 void*  IdPoolNext(void* pool);                                 // 0x801E6EB0
 void   fn_80201D9C(u8* audio, u8* stream);                     // 0x80201D9C
@@ -62,11 +62,11 @@ void   fn_802019C4(u8* voice);                                 // 0x802019C4
 void   fn_80203220(void);                                      // 0x80203220
 void   fn_80203DE8(u8* audio, u8* state);
 void   Movie_DrawSubtitles(u8* bink);                                  // 0x80204838
-s32    fn_80205454(u8* state);                                 // 0x80205454
-void   fn_80205894(u8* state, f32 x, f32 y, f32 a, f32 b, f32 c, s32 w, s32 h, s32 flag);   // 0x80205894
+s32    Movie_AllocPlaneTextures(u8* state);                                 // 0x80205454
+void   Movie_DrawFrameQuad(u8* state, f32 x, f32 y, f32 a, f32 b, f32 c, s32 w, s32 h, s32 flag);   // 0x80205894
 void   fn_802062F0(u8* state);                                 // 0x802062F0
 void   fn_8020506C(u8* p);
-void   fn_80206308(u8* p);
+void   Movie_WaitDrawSync(u8* p);
 void   GXSetCopyClear(u8* color, u32 z);
 
 void   DVDClose(u8* p);
@@ -405,7 +405,7 @@ void fn_80201F38(void) {
             }
         requestDone:
             lbl_805FBA8C = *(s32*)(base + 0x0);
-            fn_801FE52C(gAudio, base, lbl_805FBA98);
+            Audio_StartSound(gAudio, base, lbl_805FBA98);
             lbl_805FBA94 = IdPoolNext(gIdPool);
         }
     }
@@ -655,13 +655,13 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
             }
             VideoGX_Init();
             fn_802B4A1C(lbl_805FBB18, lbl_80526F28 + 0x100);
-            if (fn_80205454(lbl_80526F28) != 0) {
+            if (Movie_AllocPlaneTextures(lbl_80526F28) != 0) {
                 fn_802B4B14(lbl_805FBB18, lbl_80526F28 + 0x100);
                 fn_802B6574(lbl_805FBB18, startFrame, 0);
                 aborted = 0;
                 for (;;) {
                     // Decode until the frame is ready.
-                    fn_80206308(lbl_80526F28);
+                    Movie_WaitDrawSync(lbl_80526F28);
                     fn_802B5C6C(lbl_805FBB18);
                     bool failed = false;
                     while (fn_802B61D0(lbl_805FBB18) != 0) {
@@ -681,7 +681,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     s32 movieH = *(s32*)(lbl_805FBB18 + 0x4);
                     s32 screenW = VideoGetWidth(&gVideo);
                     s32 screenH = VideoGetHeight(&gVideo);
-                    fn_80205894(lbl_80526F28, (f32)((screenW - movieW) / 2), (f32)((screenH - movieH) / 2),
+                    Movie_DrawFrameQuad(lbl_80526F28, (f32)((screenW - movieW) / 2), (f32)((screenH - movieH) / 2),
                                 1.0f, 1.0f, 1.0f, movieW, movieH, 1);
                     if (subtitles != 0) Movie_DrawSubtitles(lbl_805FBB18);
                     BOOL held = 0;

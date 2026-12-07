@@ -152,7 +152,7 @@ void fn_801DA7C8(u8* p) {
 
 // 0x801DA81C
 // Constructor: base init, then sets the vtable to lbl_80384518.
-void fn_801DA81C(u8* p) {
+void RenderObjectWorld_Construct(u8* p) {
     fn_801D9028(p);
     *(void**)(p + 0x0) = (void*)lbl_80384518;
 }
@@ -199,7 +199,7 @@ void fn_801DB160(u8* p) {
 // 0x801DB2E4
 // Looks up a 0x2C-byte entry by its first word. Entries are at base (+0) with count (+4).
 // Returns the matching entry, or null if none matches.
-u8* fn_801DB2E4(u8* p, u32 key) {
+u8* TemplateTable_Find(u8* p, u32 key) {
     u32 count = *(u32*)(p + 0x4);
     u8* base = (u8*)(uintptr_t)*(u32*)(p + 0x0);
     for (u32 i = 0; i < count; i++) {

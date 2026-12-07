@@ -17,12 +17,12 @@ void   fn_801DFAC0(u8* a3, s32 a4, s32 a5);                               // 0x8
 void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x801DFB58
 void   fn_801DFE7C(s32 a);                                                // 0x801DFE7C (tail-jumps through a hook pointer)
 
-s32    fn_801F0448(char* text, const char* pattern, const char* replacement);  // 0x801F0448
+s32    String_ReplaceFirst(char* text, const char* pattern, const char* replacement);  // 0x801F0448
 void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
 void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
 void   AnimTrack_Advance(u8* p, f32 dt);                                        // 0x8016A64C
 void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
-s32    fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls fn_8016ACB8)
+s32    AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls AnimPose_Blend)
 void   Skeleton_BuildBoneMatrices(u8* obj);                                              // 0x80173944
 
 void   AudioFx_DelayAuxCallback(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
@@ -113,11 +113,11 @@ void StringTable_ReplaceButtonTags(u8* self, char* line) {
         "\xA4", "\xBA", "\x89", "\x7F", "\x86", "\x87", "\xAB", "\xBB", "\xA7", "\xB1", "\xB6", "\xF7", "\xAC"
     };
     for (s32 i = 0; i < 13; i++) {
-        while (fn_801F0448(line, kTags[i], kGlyphs[i]) != 0) {}
+        while (String_ReplaceFirst(line, kTags[i], kGlyphs[i]) != 0) {}
     }
-    while (fn_801F0448(line, "[NBSP]", "\xA0") != 0) {}
-    while (fn_801F0448(line, "$nonbreakingspace", "\xA0") != 0) {}
-    while (fn_801F0448(line, "\\n", "\n") != 0) {}
+    while (String_ReplaceFirst(line, "[NBSP]", "\xA0") != 0) {}
+    while (String_ReplaceFirst(line, "$nonbreakingspace", "\xA0") != 0) {}
+    while (String_ReplaceFirst(line, "\\n", "\n") != 0) {}
 }
 
 // 0x801F1A48
@@ -417,11 +417,11 @@ void fn_8018C508(u8* o, f32 dt) {
             }
         }
         u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
-        fn_8016AFE8(a, *(u8**)(o + 0x18), a, w);
+        AnimPose_BlendAll(a, *(u8**)(o + 0x18), a, w);
         *(f32*)(o + 0x8) = *(f32*)(o + 0x8) - dt;
     } else if (*(u32*)(o + 0x14) & 0x40000) {
         u8* a = *(u8**)(*(u8**)(o + 0x4) + 0x14);
-        fn_8016AFE8(a, *(u8**)(o + 0x18), a, 0.0f);
+        AnimPose_BlendAll(a, *(u8**)(o + 0x18), a, 0.0f);
         *(u32*)(o + 0x14) &= ~0x40000u;
         u8* owner = *(u8**)(o + 0x4);
         if (owner != NULL) *(s32*)(*(u8**)(owner + 0x14) + 0x1c) = 0;
@@ -435,7 +435,7 @@ void fn_8018C508(u8* o, f32 dt) {
 // Starts music by name: flag == 0 loads one voice from `name`, flag != 0 loads the stereo pair
 // `name_L` / `name_R`. If a track is already playing it is only queued (name copied to
 // lbl_80559CF8, fade state reset). Returns 1 on success or when queued, 0 on failure.
-s32 fn_8020AB5C(const char* name, s32 flag) {
+s32 Music_StartByName(const char* name, s32 flag) {
     if (lbl_805F9970 >= 0.0f) {
         f32 v = lbl_805F997C;
         f32 c = 0.0f;

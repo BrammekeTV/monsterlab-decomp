@@ -213,7 +213,7 @@ void  CharacterResolveLimbHandle(u8* p, s32 idx);                          // 0x
 
 s32   fn_8004E300(void* a, s32 b);                          // 0x8004E300
 
-u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
+u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
 
 void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
 
@@ -261,9 +261,9 @@ u8* fn_801B3308(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
-u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                                    // 0x801F61AC
 
-u8* fn_801F8110(u8* p, s32 a4);                                   // 0x801F8110
+u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F8110
 
 void fn_801F8F34(u8* p, f32 v);                                   // 0x801F8F34
 
@@ -605,7 +605,7 @@ extern f32 lbl_805FE0BC;
 
 extern f32 lbl_80346BB0[];
 
-void  fn_801F8628(u8* p, s8* src, s32 n);                       // 0x801F8628
+void  MultidirectionalSpikeRecognizer_SetAxisDirections(u8* p, s8* src, s32 n);                       // 0x801F8628
 
 extern u8  lbl_8035DD48[];   // 0x8035DD48 (vtable)
 
@@ -1026,7 +1026,7 @@ void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                             
 
 s32   UIAnimPlayer_SetRate(u8* obj, f32 rate);                                                  // 0x801AB80C
 
-void  fn_801F916C(f32* out, u8* p, s32 a);                                             // 0x801F916C
+void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);                                             // 0x801F916C
 
 extern const char lbl_80355A6C[];   // 0x80355A6C (format string)
 
@@ -1154,7 +1154,7 @@ static const u32 kHashSphereHitA = 0xE01EAA97u;
 extern "C" {
 extern u32  lbl_805F969C;       // 0x805F969C (invalid-handle sentinel)
 
-s32    fn_801E4FE0(u8* obj, void* a, void* buf, u32 size, s32 b);  // 0x801E4FE0
+s32    AsyncFile_QueueRead(u8* obj, void* a, void* buf, u32 size, s32 b);  // 0x801E4FE0
 
 u8*    fn_801E6570(s32 a, s32 b, s32 c);                        // 0x801E6570
 
@@ -2040,7 +2040,7 @@ void Troublescope_Update(void) {
                     CharacterSetLimb(*(u8**)(lbl_805FAF80 + 0xC), i, e);
                     u8* body = *(u8**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC50);
                     if (body != NULL) {
-                        fn_8004EDD0(body, 1, 0);
+                        Entity_CompositeCharacterPart_SetActive(body, 1, 0);
                         u8* body2 = *(u8**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC50);
                         *(u32*)(body2 + 0x15C) |= 0x400000;
                     }
@@ -2291,9 +2291,9 @@ u8* DiggingChallenge_Init(u8* p) {
     *(u8*)(p + 0xFD) = 0;
     *(s32*)(p + 0x100) = 0;
     *(u8*)(p + 0x110) = 0;
-    fn_801F8110(p + 0x114, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F8110(p + 0x598, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F61AC(p + 0xA1C, *(s32*)(lbl_803C4298 + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(p + 0x114, *(s32*)(lbl_803C4298 + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(p + 0x598, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0xA1C, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0xAD8) = 0;
     Vec2Array_Init(p + 0xAE0);
     *(u8*)(p + 0xAEC) = 0;
@@ -2516,7 +2516,7 @@ void DiggingChallenge_UpdatePointer(u8* arg0) {
                 if (t > lbl_805FC928) *(f32*)(arg0 + 0x11C) = t;
             }
             if (*(u8*)(arg0 + 0x1A4) != 0) {
-                fn_801F916C(v1, arg0 + 0x114, 0);
+                MultidirectionalSpikeRecognizer_PickDirection(v1, arg0 + 0x114, 0);
                 if (v1[1] < lbl_805FC928) flags = 1 | 2;
             }
             if (*(u8*)(arg0 + 0x628) != 0) {
@@ -2524,7 +2524,7 @@ void DiggingChallenge_UpdatePointer(u8* arg0) {
                 if (t > lbl_805FC928) *(f32*)(arg0 + 0x5A0) = t;
             }
             if (*(u8*)(arg0 + 0x628) != 0) {
-                fn_801F916C(v2, arg0 + 0x598, 0);
+                MultidirectionalSpikeRecognizer_PickDirection(v2, arg0 + 0x598, 0);
                 if (v2[0] < lbl_805FC928) flags |= 4;
                 else flags |= 8;
             }
@@ -4874,7 +4874,7 @@ void fn_80098CA8(u8* arg0) {
     buf[0] = 0;
     buf[1] = -1;
     buf[2] = 0;
-    fn_801F8628(arg0 + 0x268, buf, 1);
+    MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x268, buf, 1);
     *(s32*)(arg0 + 0x300) = 0;
     *(f32*)(arg0 + 0x2FC) = lbl_805FDC18;
     PtrListAddUnique(fn_801B3308(), arg0 + 0x268);
@@ -7540,7 +7540,7 @@ void fn_80117430(u8* self) {
                 CharacterSetLimb(*(u8**)(self + 0x28), i, part);
                 u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
                 if (limb != NULL) {
-                    fn_8004EDD0(limb, 0, 0);
+                    Entity_CompositeCharacterPart_SetActive(limb, 0, 0);
                     limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
                     *(u32*)(limb + 0x15C) |= 0x400000;
                 }
@@ -9682,7 +9682,7 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
 // Takes a free slot from the 0x88-byte id pool (gIdPool), returns its handle
 // ((generation << 7) | index) and fills it with a load request: source a, destination dst,
 // sizes b/c, completion callbacks fn_801E6570/fn_801E65A0 and, unless d is 0, e as the
-// immediate size, else starts the read (fn_801E4FE0).
+// immediate size, else starts the read (AsyncFile_QueueRead).
 u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags) {
     u8* slot;
     s32 cap = *(s32*)(gIdPool + 0x18);
@@ -9753,7 +9753,7 @@ u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, 
         *(s32*)(p + 0x4C) = 0;
         *(s32*)(p + 0x78) = 0;
         if (e == 0) {
-            *(s32*)(p + 0x50) = fn_801E4FE0(lbl_8048A8B4, a, dst, (*(u32*)(p + 0x60) + 0x1F) & 0xFFFFFFE0u,
+            *(s32*)(p + 0x50) = AsyncFile_QueueRead(lbl_8048A8B4, a, dst, (*(u32*)(p + 0x60) + 0x1F) & 0xFFFFFFE0u,
                                             *(s32*)(p + 0x68));
         } else {
             *(u32*)(p + 0x7C) = *(u32*)(loader + 0x20);

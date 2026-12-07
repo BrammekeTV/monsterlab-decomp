@@ -5,7 +5,7 @@
 
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
-void  fn_80200920(void* p, s32 zero, s32 idx);                   // 0x80200920
+void  Audio_SetReverbPreset(void* p, s32 zero, s32 idx);                   // 0x80200920
 void  fn_802B4140(void* fn, s32* args);                          // 0x802B4140
 void  fn_802B7DDC(void);                                         // 0x802B7DDC
 void  fn_802BE220(void* h);                                      // 0x802BE220
@@ -46,9 +46,9 @@ extern s32 lbl_805FBB30;            // 0x805FBB30
 extern "C" {
 
 // 0x802014D4
-// Sets the first argument's record through fn_80200920 and clears entry [idx] of the s32 table.
+// Sets the first argument's record through Audio_SetReverbPreset and clears entry [idx] of the s32 table.
 void fn_802014D4(u8* p, s32 idx) {
-    fn_80200920(p, 0, idx);
+    Audio_SetReverbPreset(p, 0, idx);
     lbl_8051E5F0[idx] = 0;
 }
 
@@ -114,7 +114,7 @@ void fn_8020506C(u8* p) {
 // Advances the index at +0x114 (wrapping at the count at +0x100) and, if the slot there is set,
 // polls GXReadDrawSync until its low halfword no longer matches idx + 0x4444, then clears the slot.
 // The advanced index is not written back (original behaviour).
-void fn_80206308(u8* p) {
+void Movie_WaitDrawSync(u8* p) {
     s32 idx = *(s32*)(p + 0x114) + 1;
     if (idx >= *(s32*)(p + 0x100)) idx = 0;
     s32* slots = (s32*)(p + 0x1d0);

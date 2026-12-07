@@ -8,8 +8,8 @@ extern "C" {
 void   fn_8010AA0C(u8* res);                                     // 0x8010AA0C
 void   fn_80155724(u8* m);                                       // 0x80155724
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
-u8*    fn_801D5850(void);                                        // 0x801D5850
-void   fn_801D679C(void* unused, f32* src);                      // 0x801D679C
+u8*    Camera_GetViewMatrix(void);                                        // 0x801D5850
+void   UIRender_SetMatrix(void* unused, f32* src);                      // 0x801D679C
 f64    fn_8033F20C(f64 x, f64 y);                                // 0x8033F20C (pow)
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
@@ -170,10 +170,10 @@ void fn_801727EC(void* handle, s32 idx) {
 // spawn/update, plus a GX block that the entry jump skips) are statically dead and omitted.
 void fn_80009BE0(void) {
     f32 mtx[12] = { 1.0f, 0.0f, 0.0f,  0.0f, 1.0f, 0.0f,  0.0f, 0.0f, 1.0f,  0.0f, 0.0f, 0.0f };
-    fn_801D679C(lbl_8047C640, mtx);
+    UIRender_SetMatrix(lbl_8047C640, mtx);
     Vec3 axis = QuatGetAxisY((const Quat*)(*(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4) + 0xC));
     (void)axis;
-    fn_80155724(fn_801D5850());
+    fn_80155724(Camera_GetViewMatrix());
 
     u8 flags = lbl_805FB50C;
     if (flags & 2) {

@@ -38,7 +38,7 @@ u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x800215
 
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
 
-u8* fn_801F9C2C(u8* p, s32 a4);                                   // 0x801F9C2C
+u8* ShakeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F9C2C
 
 extern u8 lbl_803C4298[];            // level info block
 
@@ -98,7 +98,7 @@ void CatchMinigame_UpdateBase(void* g, f32 dt);                      // 0x800224
 
 void DropCatch_MoveCatcher(u8* c, f32 dt);                                     // 0x80035DB8
 
-u32  fn_8020A9A8(s32 handle);                                        // 0x8020A9A8
+u32  SoundVoice_IsActive(s32 handle);                                        // 0x8020A9A8
 
 extern void* gLab;                    // 0x805FBBC8
 
@@ -176,7 +176,7 @@ extern "C" {
 u8* DropCatch_Init(u8* p) {
     Challenge_Init(p, 7, 0x8FA001CA);
     *(void**)(p + 4) = lbl_80357E80;
-    fn_801F9C2C(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
+    ShakeRecognizer_Construct(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x160) = 0;
     *(f32*)(p + 0x164) = 256.0f;
     *(u8*)(p + 0x168) = 0;
@@ -418,7 +418,7 @@ void DropCatch_Update(u8* arg0, f32 farg0) {
     }
     if (active != 0) {
         EnsureVoiceSfx();
-        if (fn_8020A9A8(*(s32*)(arg0 + 0x630)) == 0) {
+        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x630)) == 0) {
             *(f32*)(arg0 + 0x62C) = lbl_805FCDE0;
             EnsureVoiceSfx();
             *(s32*)(arg0 + 0x630) = PlaySound(0x4229832Du, 0, 0, 0, 0, 0);

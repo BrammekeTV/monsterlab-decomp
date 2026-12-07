@@ -20,7 +20,7 @@ void   fn_801B3378(u8* p, u8* key);                     // 0x801B3378
 
 void*  MemAllocCounted(s32 n);                              // 0x801D40E0
 
-u8* fn_801F61AC(u8* arg0, s32 arg1);                       // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                       // 0x801F61AC
 
 extern f32  lbl_805FF87C;
 
@@ -255,7 +255,7 @@ void UIEngine_ShowCursor(u8* p, s32 show) {
             if (*(u8**)(p + 0x78) == NULL) {
                 u8* obj = (u8*)MemAllocCounted(0xBC);
                 if (obj != NULL) {
-                    fn_801F61AC(obj, 0);
+                    ScreenspacePositionDetector_Construct(obj, 0);
                 }
                 *(u8**)(p + 0x78) = obj;
                 *(f32*)(obj + 0xB0) = lbl_805FF87C;

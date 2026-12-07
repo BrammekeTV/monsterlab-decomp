@@ -2,7 +2,7 @@
 // supported colour format. Used when a paletted image gets its palette.
 // Original: 0x80149D88, 0x80149E1C, 0x80149E98 (auto_03_801467F8_text.s)
 //
-// Format numbers as the two switches of fn_80149E98 use them (16 bits unless noted):
+// Format numbers as the two switches of Palette_Convert use them (16 bits unless noted):
 //   0  B5 G6 R5         (blue in the top bits)
 //   1  A1 B5 G5 R5
 //   2  A4 B4 G4 R4
@@ -69,7 +69,7 @@ extern "C" void fn_80149E1C(u16* dst, const u32* src, s32 unused, s32 count) {
 // 0x80149E98
 // Converts `count` palette entries from srcFmt to dstFmt through a 0x400-byte temporary
 // (256 entries of 32 bits) from the renderer's temporary allocator.
-extern "C" void fn_80149E98(void* dst, s32 dstFmt, const void* src, s32 srcFmt, s32 count) {
+extern "C" void Palette_Convert(void* dst, s32 dstFmt, const void* src, s32 srcFmt, s32 count) {
     u32* tmp = (u32*)gRendMem->allocTemp(0x400);
     const u16* s16 = (const u16*)src;
     s32 i;

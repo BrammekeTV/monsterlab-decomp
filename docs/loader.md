@@ -395,7 +395,7 @@ and converts what their calls in action records point at:
 | Object | Bytes | Fields |
 |---|---|---|
 | variation | 0x30 each | `+0x00` sound info, `+0x04` count of variations (byte, 0 = one; `PlaySoundAt` picks one), `+0x06` volume, `+0x07` volume spread, `+0x08` pitch, `+0x10` float, `+0x14` kind, `+0x15`/`+0x16` distances, `+0x2D`/`+0x2E` flags. `+0x0C`, `+0x18`..`+0x2B` have no reader yet (words: 0, a hash, zeros) |
-| sound info | 0x18 + name | `+0x00` word and `+0x04` DSP header (`fn_801FE52C`), `+0x08` size, `+0x0C` u16 (`PlaySoundAt`), `+0x0E` zone (`fn_801FF154`), `+0x18` name |
+| sound info | 0x18 + name | `+0x00` word and `+0x04` DSP header (`Audio_StartSound`), `+0x08` size, `+0x0C` u16 (`PlaySoundAt`), `+0x0E` zone (`fn_801FF154`), `+0x18` name |
 | DSP header | 0x60 | as the start of a `.dsp` file (`fn_80203340`); the samples behind it are bytes |
 
 Arguments of type `0xD` (`LT_SetTutorialText`, `PlayVoiceSFX`, `StopVoiceSFX`) are still not converted.
@@ -652,11 +652,11 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 
 | Offset | Field | Reader |
 |---|---|---|
-| `0x000` | vtable slot (build-time address; the constructor for the type stores the real one) | `fn_801B4334`, `fn_8006F61C`, `fn_800690D4`, ... |
-| `0x004` | record (below) | `fn_8012F8B8`, `fn_801B4334` |
+| `0x000` | vtable slot (build-time address; the constructor for the type stores the real one) | `Entity_Construct`, `fn_8006F61C`, `fn_800690D4`, ... |
+| `0x004` | record (below) | `fn_8012F8B8`, `Entity_Construct` |
 | `0x08C` | part container: `{+0x08 entity, +0x0C items, +0x10 count}`; an item (group) has `{+0x04 container, +0x08 key, +0x20 flags, +0x24 parts, +0x28 count}`; a part is a collision shape of 0x40 bytes and gets its vtable by kind: `{vtable slot, word, +0x08 definition, +0x0C kind, +0x10 entity, +0x14 / +0x20 position now and before, +0x2C key, +0x30 bone hash, +0x34 bone index, +0x3C radius}`; its definition (often in zone 0) is `{kind, key, bone hash, +0x0C offset (3 floats), +0x24 radius}`. What a kind adds after +0x40 is not converted (only kind 0, the sphere, is used in the first levels) | `fn_8012F6B0`, `fn_801B1778`, `CollisionPrimitive_Sphere_UpdateTransform`, `CollisionShape_BuildWorldTransform` |
 | `0x090` | scene object (below) | `fn_8012F8B8` |
-| `0x094`, `0x098` | words the base constructor clears | `fn_801B4334` |
+| `0x094`, `0x098` | words the base constructor clears | `Entity_Construct` |
 | `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `fn_8012F8B8` |
 | `0x0EC` | the event that wakes the entity while it sleeps (record state `0x100`): `EventSend` to it with this id sets `0x200` (`EventTargetAccepts`); `0x6C938971` is the plain wake-up. `0x0F0`, `0x0F4`: two event ids `EventMgrFlushFor` compares. Converted for every entity type: without it no character or effect entity ever wakes | `EventTargetAccepts`, `WorldTick`, `EventMgrFlushFor` |
 | `0x0C8`, `0x0D4` | start position and rotation (Euler angles, three floats each). An entity that starts through `GameEntity_Reset` (characters, props, trigger volumes) copies the position to its record and builds the record's quaternion from the angles. Converted for every entity type: without the angles a character turned in the level file (a battle's enemy) faces the default way | `Entity_Reset`, `EntityRefreshLinks` |
@@ -666,12 +666,12 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 | `0x194`, `0x1A4` | more part containers and their count; `0x1A8` | `fn_8012F8B8`, `fn_800690D4` |
 | `0x1B0` | flags | `fn_8012F8B8` |
 
-The record at `+0x04` is 0x40 bytes: two vectors of three floats and a 1.0 (`fn_801B4334` resets
+The record at `+0x04` is 0x40 bytes: two vectors of three floats and a 1.0 (`Entity_Construct` resets
 them), layer mask and flags at `0x1C` / `0x20`, a float at `0x24`, a word at `0x2C`, a `u16` at
 `0x30`, and bytes from `0x34` (the entity type is the byte at `0x34`).
 
 A **scene object** (entity `+0x90`, and the entries of the header block's tables `+0x1B0` and
-`+0x1BC`) has a type word at `+0x04` that picks its class (`fn_801D94CC` 1, `fn_801DA81C` 2,
+`+0x1BC`) has a type word at `+0x04` that picks its class (`fn_801D94CC` 1, `RenderObjectWorld_Construct` 2,
 `fn_801DA1CC` 3, `fn_801D9A24` 4). Converted: the type; for type 2 the two pointers at `+0x48`
 and the list behind `+0x4C` (below); for type 3 the count at `+0x54` and the pointer array at
 `+0x58` (`fn_801DA7C8`), and what the first frames read of the object and its entries:
@@ -793,9 +793,9 @@ Every entity has an animation object at `+0xA0` (`Entity_Teardown` frees it; a p
 | Object | Fields | Reader |
 |---|---|---|
 | animation object | `+0x00` its skeleton; three 0x24-byte slots from `+0x00`, each with a skeleton at `+0x08` and a block at `+0x1C` | `AnimActor_PlayClip`, `AnimActor_Destroy` |
-| | `+0x74`, `+0x78`, `+0x7C` three players; `+0x80`, `+0x84` indices; `+0x88`..`+0xB0` times and speeds; `+0xA0`, `+0xA4` bone indices; `+0xC0`..`+0xE8` floats and a word at `+0xD8`; `+0xEC` a word, `+0xF0` flags | `AnimActor_PlayClip`, `AnimActor_Update`, `fn_8018AF28` |
+| | `+0x74`, `+0x78`, `+0x7C` three players; `+0x80`, `+0x84` indices; `+0x88`..`+0xB0` times and speeds; `+0xA0`, `+0xA4` bone indices; `+0xC0`..`+0xE8` floats and a word at `+0xD8`; `+0xEC` a word, `+0xF0` flags | `AnimActor_PlayClip`, `AnimActor_Update`, `AnimActor_AlignPhase` |
 | skeleton | `+0x04` bones (0x30 bytes each, twelve floats), `+0x08` their count, `+0x0C` one 8-byte entry per bone whose second word steers the walk, `+0x14` its player, `+0x18` a block, `+0x1C` the root matrix | `Skeleton_BuildBoneMatrices`, `fn_8017493C` |
-| player | as the material players, plus `+0x0C` how many channels it has room for | `AnimPlayerBind` (draft_miss163.cpp), `fn_8016B478` |
+| player | as the material players, plus `+0x0C` how many channels it has room for | `AnimPlayerBind` (draft_miss163.cpp), `AnimPose_Copy` |
 | clip (the track of a mode 0 player) | `+0x10` users, `+0x18` channels, `+0x20` length, `+0x24` offset of the channel table, `+0x2C` offset of six floats (scale and offset of the positions) | `AnimPlayerBind`, `AnimTrack_ResolveKeyPointers`, `AnimTrack_Sample` |
 | key (16 bytes) | eight 16-bit numbers: position x y z, time, rotation x y z w; a run ends with a key at time 0xFFFF | `AnimTrack_SeekKeys`, `AnimTrack_Sample` |
 
@@ -902,7 +902,7 @@ non-zero), where `+0x1C` is a count and `+0x28` the influence list `fn_801870AC`
 
 A level file has the header block, zone 0 and one more image, section type 1: the level's own
 zone, which the game loads after the level start (`fn_80135854`) to `gZoneBase[1]` and starts
-with `fn_80135BC0` -> `Zone_TeardownObjects`. The same converter runs on it, with the same roots taken
+with `ZoneSlot_Activate` -> `Zone_TeardownObjects`. The same converter runs on it, with the same roots taken
 from the header block (entities of the slots' tables, scene objects, pool tables). Two things
 differ from zone 0:
 
@@ -928,7 +928,7 @@ its memory budget).
 `shared_ui.sir` (23 images) and `shared_parts.sir` hold the zones that every level shares; the
 section type is the zone number, and `fn_80135854` reads an image to the zone's address when a
 script asks for it (`UIEngine_LoadUIScreenSet` -> `ZoneLoadAsync`). Such an image **starts with
-a copy of its zone slot**: `fn_80135BC0` copies the first slot-size bytes into the header block
+a copy of its zone slot**: `ZoneSlot_Activate` copies the first slot-size bytes into the header block
 and then starts the zone like any other. The loader converts that copy with the slot's field
 table and takes the zone's roots from it instead of from the header block: entities, pool
 table, the zone record in zone 0 (`+0xFC`) and the screen set (`+0x100`). The copy's three

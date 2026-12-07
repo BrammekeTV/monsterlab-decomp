@@ -60,7 +60,7 @@ BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80
 u8*    fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
 u8*    fn_801B8040(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
 void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
-void   fn_801E4918(u8* obj, s32 a, f32 t);                       // 0x801E4918
+void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                       // 0x801E4918
 void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
 BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
 void   TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
@@ -229,7 +229,7 @@ s32 AcquireZoneSlot(u8* world) {
             first = FALSE;
         }
         fn_801E5C3C(gIdPool, 1, 0.01f);
-        fn_801E4918(lbl_8048A8B4, 1, 0.01f);
+        AsyncFile_PumpQueue(lbl_8048A8B4, 1, 0.01f);
     }
     if (!first) ZoneLog(gIdPool, "lock_available_zone_slot wait finished");
 

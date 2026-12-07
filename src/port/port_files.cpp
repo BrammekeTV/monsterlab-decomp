@@ -330,7 +330,7 @@ static void ConvertSection(const char* name, const SirCatalogFile* file, const S
         return;
     }
     // Shared zones (shared_ui.sir, shared_parts.sir): section type N is the image of zone N. It
-    // starts with a copy of the zone's slot, which fn_80135BC0 copies into the header block.
+    // starts with a copy of the zone's slot, which ZoneSlot_Activate copies into the header block.
     bool shared = (n >= 13 && _stricmp(name + n - 13, "shared_ui.sir") == 0) || (n >= 16 && _stricmp(name + n - 16, "shared_parts.sir") == 0);
     if (shared && e->type > 0 && zone0 != NULL && levelHdr != NULL) {
         u32 base = (u32)(uintptr_t)dst;

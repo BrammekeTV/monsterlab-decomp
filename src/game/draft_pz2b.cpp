@@ -6,7 +6,7 @@
 extern u8  gWorldState[];           // 0x803E6D00
 extern MEMAllocator lbl_803F2870;   // 0x803F2870 (heap allocator)
 extern u8  lbl_804FD9E0[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
-extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by fn_801FBE04)
+extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by Audio_ResetState)
 extern u8  lbl_805F98C1;            // 0x805F98C1 (flag byte checked by fn_801FD904)
 extern f32 lbl_805F98D0;            // 0x805F98D0 (last clamped level, see fn_801FFF24)
 extern u8  lbl_805FBA38[];          // 0x805FBA38
@@ -39,7 +39,7 @@ extern "C" {
 void  BufferFree(void* p);                                       // 0x801D4980
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 s32   fn_801B62A4(u8* a3);                                       // 0x801B62A4
-s32   fn_801FE52C(u8* audio, u8* desc, s32 c);                   // 0x801FE52C (return type from use)
+s32   Audio_StartSound(u8* audio, u8* desc, s32 c);                   // 0x801FE52C (return type from use)
 void  fn_801FF2A8(u8* audio, s32 handle);                        // 0x801FF2A8 (return value unused)
 void  fn_80234418(void* p);                                      // 0x80234418
 void  AXQuit(void);                                         // 0x80257C88 (return value unused)
@@ -72,7 +72,7 @@ extern "C" {
 
 // 0x801FBE04
 // Resets the audio state flags and counters to their idle values.
-void fn_801FBE04(void) {
+void Audio_ResetState(void) {
     *(u8*)lbl_805F98B0 = 1;
     *(u8*)lbl_805FBA38 = 0;
     *(s32*)lbl_805FBA3C = 0;
@@ -165,7 +165,7 @@ void fn_801FD904(u8* arg0) {
 // 0x801FF090
 // Plays the sound described by arg1 on the zone stored in its target record, after
 // checking that the zone is loaded. Clamps the record's volume (+0x24) to its maximum (+0x28).
-s32 fn_801FF090(u8* arg0, u8* arg1) {
+s32 Audio_PlayOnZone(u8* arg0, u8* arg1) {
     s32 prev;
     u8* target;
     s32 res;
@@ -185,13 +185,13 @@ s32 fn_801FF090(u8* arg0, u8* arg1) {
     if (*(f32*)(arg1 + 0x24) > *(f32*)(arg1 + 0x28)) {
         *(f32*)(arg1 + 0x24) = *(f32*)(arg1 + 0x28);
     }
-    res = fn_801FE52C(arg0, arg1, 2);
+    res = Audio_StartSound(arg0, arg1, 2);
     lbl_805FBAE0 = prev;
     return res;
 }
 
 // 0x801FF154
-// Same as fn_801FF090 but checks a second condition (fn_801B62A4 on +0x8) and uses kind 3.
+// Same as Audio_PlayOnZone but checks a second condition (fn_801B62A4 on +0x8) and uses kind 3.
 s32 fn_801FF154(u8* arg0, u8* arg1) {
     s32 prev;
     u8* target;
@@ -212,7 +212,7 @@ s32 fn_801FF154(u8* arg0, u8* arg1) {
     if (*(f32*)(arg1 + 0x24) > *(f32*)(arg1 + 0x28)) {
         *(f32*)(arg1 + 0x24) = *(f32*)(arg1 + 0x28);
     }
-    res = fn_801FE52C(arg0, arg1, 3);
+    res = Audio_StartSound(arg0, arg1, 3);
     lbl_805FBAE0 = prev;
     return res;
 }
@@ -239,7 +239,7 @@ void fn_801FF21C(u8* arg0, u8* arg1) {
 
 // 0x801FF47C
 // Stops every active slot (non-zero +0x10) through fn_801FF2A8.
-void fn_801FF47C(u8* arg0) {
+void Audio_StopAllSlots(u8* arg0) {
     s32 prev;
     s32 i;
 
@@ -255,7 +255,7 @@ void fn_801FF47C(u8* arg0) {
 }
 
 // 0x801FF500
-// Like fn_801FF47C, but skips slots whose +0x50 flags have bit 0x200 set.
+// Like Audio_StopAllSlots, but skips slots whose +0x50 flags have bit 0x200 set.
 void fn_801FF500(u8* arg0) {
     s32 prev;
     s32 i;
@@ -286,7 +286,7 @@ s32 fn_801FF620(u8* arg0, s32 arg1) {
 
 // 0x801FF6A4
 // Stores arg2 as the callback pointer (+0x54) of the slot identified by arg1.
-void fn_801FF6A4(u8* arg0, s32 arg1, u8* arg2) {
+void Audio_SetSlotCallback(u8* arg0, s32 arg1, u8* arg2) {
     u8* e;
 
     (void)arg0;

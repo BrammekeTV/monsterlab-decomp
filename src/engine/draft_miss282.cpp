@@ -98,7 +98,7 @@ extern "C" {
 
 // 0x801F1920
 // Frees the world data: its three tables (when owned), the block itself, then the params struct.
-void fn_801F1920(void) {
+void World_FreeData(void) {
     u8* w = *(u8**)((WorldParams*)sWorldParams)->out;
     u8* b = *(u8**)(w + 0x2C);
     if (b != NULL) {
@@ -299,7 +299,7 @@ s32 fn_801FD420(u8* audio, s32 idx, s32 pan) {
 // 0x80200920
 // Loads reverb preset 'a' (1..12; 0 = leave as is) into the effect block for slot 'idx' and then
 // enables (a != 0, with callback fn_801FCDB4) or clears the effect.
-void fn_80200920(void* p, s32 a, s32 idx) {
+void Audio_SetReverbPreset(void* p, s32 a, s32 idx) {
     u8* r;
     u8 mode = lbl_805FBA9C;
     u8* base = lbl_804FDAA0 + 0x20000;

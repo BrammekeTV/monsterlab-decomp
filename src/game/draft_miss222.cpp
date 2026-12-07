@@ -7,10 +7,10 @@ typedef u8* (*VCallPtr)(u8*);
 
 extern "C" {
 void  ChargeCallback_Init(u8* p, s32 a2);               // 0x8020F498 (small_8004.cpp)
-void  fn_801F8238(u8* p, s32 a4);               // 0x801F8238 (small_801F.cpp)
+void  MultidirectionalSpikeRecognizer_Construct(u8* p, s32 a4);               // 0x801F8238 (small_801F.cpp)
 void  fn_801F8F34(u8* p, f32 v);                // 0x801F8F34 (small_801F.cpp)
 void  fn_801F8FA0(u8* p, f32 v);                // 0x801F8FA0 (small_801F.cpp)
-void  fn_801F8628(u8* obj, s8* src, s32 n);     // 0x801F8628
+void  MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);     // 0x801F8628
 
 void  fn_800A63B4(u8* p);                       // 0x800A63B4 (small_800A.cpp)
 u8*   fn_80138864(u8* p, s32 idx);              // 0x80138864
@@ -42,7 +42,7 @@ u8* PlayerChargeCallback_Init(u8* arg0, s32 arg1) {
 
     ChargeCallback_Init(arg0, arg1);
     *(void**)arg0 = (void*)lbl_80358920;
-    fn_801F8238(arg0 + 0x48, *(s32*)(lbl_803C4298 + 0x38));
+    MultidirectionalSpikeRecognizer_Construct(arg0 + 0x48, *(s32*)(lbl_803C4298 + 0x38));
     *(f32*)(arg0 + 0x4CC) = lbl_805FD190;
     *(f32*)(arg0 + 0x4D0) = lbl_805FD194;
     ctl[0] = -1;
@@ -51,7 +51,7 @@ u8* PlayerChargeCallback_Init(u8* arg0, s32 arg1) {
     fn_801F8F34(arg0 + 0x48, lbl_805FD198);
     fn_801F8FA0(arg0 + 0x48, lbl_805FD19C);
     *(s32*)(arg0 + 0xE0) = 0;
-    fn_801F8628(arg0 + 0x48, ctl, 1);
+    MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x48, ctl, 1);
     *(f32*)(arg0 + 0xDC) = lbl_805FD1A0;
     return arg0;
 }

@@ -24,8 +24,8 @@ void  AnimTrack_Advance(void* sys, f32 dt);                             // 0x801
 void  AnimTrack_ResolveKeyPointers(u8* p);                                         // 0x8016A3F8
 void  AnimTrack_SeekKeys(u8* p);                                         // 0x8016A43C
 void  AnimTrack_Sample(u8* p);                                         // 0x8016A788
-s32   fn_8016AFE8(u8* a, u8* b, u8* c, f32 t);                    // 0x8016AFE8
-void fn_8016ACB8(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t);  // 0x8016ACB8
+s32   AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t);                    // 0x8016AFE8
+void AnimPose_Blend(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t);  // 0x8016ACB8
 void  fn_8017387C(f32* out, u8* obj);                             // 0x8017387C
 void  Skeleton_BuildBoneMatrices(u8* obj);                                       // 0x80173944
 void  fn_8018C508(u8* p, f32 dt);                                 // 0x8018C508
@@ -416,13 +416,13 @@ void AnimActor_Update(u8* a, f32 dt) {
     f32 w = *(f32*)(a + 0x94);
     if (w > 0.0f) {
         u8* m = *(u8**)(*(u8**)a + 0x14);
-        fn_8016AFE8(m, *(u8**)(a + 0x78), m, 1.0f - w);
+        AnimPose_BlendAll(m, *(u8**)(a + 0x78), m, 1.0f - w);
     }
     fn_8017387C(pos, *(u8**)a);
     w = *(f32*)(a + 0x9c);
     if (w > 0.0f) {
         u8* m = *(u8**)(*(u8**)a + 0x14);
-        fn_8016AFE8(m, *(u8**)(a + 0x74), m, 1.0f - w / *(f32*)(a + 0xac));
+        AnimPose_BlendAll(m, *(u8**)(a + 0x74), m, 1.0f - w / *(f32*)(a + 0xac));
         *(f32*)(a + 0x9c) = *(f32*)(a + 0x9c) - dt;
     }
     if (*(u8*)(a + 0x8c) != 0) {
@@ -442,7 +442,7 @@ void AnimActor_Update(u8* a, f32 dt) {
             s32 first = *(s32*)(a + 0x80);
             s32 last = *(s32*)(a + 0x84);
             u8* m = *(u8**)(*(u8**)a + 0x14);
-            fn_8016ACB8(m, first, *(u8**)(a + 0x7c), first, m, first, last - first + 1, k);
+            AnimPose_Blend(m, first, *(u8**)(a + 0x7c), first, m, first, last - first + 1, k);
         }
     }
     Skeleton_BuildBoneMatrices(*(u8**)a);

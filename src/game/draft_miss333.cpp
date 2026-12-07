@@ -18,7 +18,7 @@ void fn_80122B00(void* a, u8* b);                                               
 s32 fn_80128318(void* ent, s32 zone, s32 arg);                                      // 0x80128318
 s32 fn_80128348(void* ent, s32 zone, s32 arg);                                      // 0x80128348
 void fn_80135854(u8* world, s32 slot);                                              // 0x80135854
-void fn_80135BC0(u8* world, s32 slot);                                              // 0x80135BC0
+void ZoneSlot_Activate(u8* world, s32 slot);                                              // 0x80135BC0
 
 void fn_801384B0(u8* world, s32 slot, s32 a);                                       // 0x801384B0
 
@@ -107,7 +107,7 @@ void ZoneSlot_Step(u8* self, s32 idx) {
     case 2: {
         s32 target = *(s32*)(slot + 0x10);
         if (*(s32*)(slot + 8) == target || target == -1) {
-            fn_80135BC0(self, idx);
+            ZoneSlot_Activate(self, idx);
         } else {
             fn_801384B0(self, idx, 0);
         }

@@ -235,7 +235,7 @@ void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);           // 0x801D681
 
 int   SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EF8
 
-void  fn_80009840(u8* p);                                           // 0x80009840
+void  UIView_BeginFrame(u8* p);                                           // 0x80009840
 
 void  ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (signature from asm)
 
@@ -329,7 +329,7 @@ void* fn_8003E39C(void);                                        // 0x8003E39C
 
 void fn_8004183C(void);                                         // 0x8004183C
 
-u8* fn_8004EDD0(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
+u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
 
 extern s32 lbl_805F8580;            // 0x805F8580
 
@@ -578,7 +578,7 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
                 typedef void* (*MtxFn)(void*, f32*);
                 (*(MtxFn*)(*(u8**)obj + 0x38))(obj, mtx);
                 CameraSetMatrix(lbl_8047C640, (const f32(*)[4])mtx);
-                fn_80009840(lbl_803C4298);
+                UIView_BeginFrame(lbl_803C4298);
                 f32 pos[3];                         // View_ProjectPointRatios writes three ratios
                 View_ProjectPointRatios(pos, (u8*)lbl_805FB5F8, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
                 s32 sx = (s32)((f32)gScreenWidth * pos[0]);
@@ -996,7 +996,7 @@ s32 BattleIntroOutro_TickOutro(u8* arg0) {
             u8* subject = (inner != NULL) ? *(u8**)(inner + 0x20) : NULL;
             if (subject != NULL) subject -= 0x264;
             if (gBattle[0xA5C] != 0) {
-                fn_8004EDD0(subject, 0, 0);
+                Entity_CompositeCharacterPart_SetActive(subject, 0, 0);
                 PlaySound(0xA34660C4u, 0, 0, 0, 0, 0);
             } else if (other == fighterA) {
                 u8* hud = *(u8**)(arg0 + 0x1C);
@@ -1375,7 +1375,7 @@ s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                       // 0x8012E7
 
 void   AnimActor_Destroy(void* p);                                         // 0x8018A78C
 
-void   fn_801EC03C(u8* p);                                           // 0x801EC03C
+void   EntityPart_FreeBuffer(u8* p);                                           // 0x801EC03C
 
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
 }
@@ -1517,7 +1517,7 @@ extern f32 lbl_805FD220;           // 0x805FD220
 const char* AnimSetName(s32 id);
 
 
-u8*   fn_8020EA94(u8* p, s32 del);                  // 0x8020EA94
+u8*   Limb_DeletingDtor(u8* p, s32 del);                  // 0x8020EA94
 
 u8*   GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0
 
@@ -2077,7 +2077,7 @@ u8* Limb_Delete(u8* arg0, s32 arg1) {
         if (temp5 != NULL) {
             FighterSlot_Delete(temp5, 1);
         }
-        fn_8020EA94(arg0 + 0x264, 0);
+        Limb_DeletingDtor(arg0 + 0x264, 0);
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -2110,7 +2110,7 @@ extern "C" {
 // 0x8004E8E8
 // Once per entity (flag +0x38E): plays the three ability effects of its first part at the
 // matching emitters when the game db flag at +0x10 is 1.
-void fn_8004E8E8(u8* arg0) {
+void Entity_CompositeCharacterPart_PlayAbilityEffects(u8* arg0) {
     typedef u8* (*GetPart)(u8*);
     #define PART() ((*(GetPart*)(*(u8**)arg0 + 0xCC))(arg0))
     if (*(u8*)(arg0 + 0x38F) != 0 && PART() != 0 && *(void**)PART() != NULL && *(u8*)(arg0 + 0x38E) == 0) {
@@ -2215,7 +2215,7 @@ s32 fn_8004EDA0(u8* arg0, u32 arg1) {
 // 0x8004EDD0
 // Sets or clears the active flag (byte +0x38F): when set, marks the two linked objects; when clear, unmarks
 // them, calls AttachedEffects_ReleaseAll with the sub-block at +0x94 and zeroes +0x38E. Returns the +0x4 object after setting bit 0x8000.
-u8* fn_8004EDD0(u8* arg0, s32 arg1, s32 arg2) {
+u8* Entity_CompositeCharacterPart_SetActive(u8* arg0, s32 arg1, s32 arg2) {
     *(u8*)(arg0 + 0x38F) = (u8)arg1;
     if ((u8)arg1 != 0) {
         if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != NULL) {
@@ -2224,7 +2224,7 @@ u8* fn_8004EDD0(u8* arg0, s32 arg1, s32 arg2) {
         }
         u8* temp4 = *(u8**)(arg0 + 0x4);
         *(s32*)(temp4 + 0x20) = *(s32*)(temp4 + 0x20) | 2;
-        fn_8004E8E8(arg0);
+        Entity_CompositeCharacterPart_PlayAbilityEffects(arg0);
     } else {
         if ((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != NULL) {
             u8* temp3 = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
@@ -2534,7 +2534,7 @@ u32 /*0x06*/ DeallocEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
         (*(VFn*)(*(u8**)sub + 0x10))(sub);
     }
     if (*(s32*)(obj + 0x94) > 0) {
-        fn_801EC03C(obj + 0x94);
+        EntityPart_FreeBuffer(obj + 0x94);
     }
     u8* buf = *(u8**)(obj + 0xA0);
     if (buf != NULL) {
@@ -2548,7 +2548,7 @@ u32 /*0x06*/ DeallocEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
 // the object from the world if it has one at +4. Always returns 1.
 u32 EntityPartZoneUnloadCallback(u8* a0, void* a1) {
     if (*(s32*)(a0 + 0x94) > 0) {
-        fn_801EC03C(a0 + 0x94);
+        EntityPart_FreeBuffer(a0 + 0x94);
     }
     if (*(void**)(a0 + 0x4) != NULL) {
         fn_8012E7B0(gWorldState, a0, 1);

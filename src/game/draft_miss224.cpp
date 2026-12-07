@@ -26,7 +26,7 @@ void  fn_80140B30(void);                                        // 0x80140B30
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                              // 0x801B161C
 u8*   ChildNodes_FindByHash(u8* p, u32 key);                              // 0x801B1724
 
-void  fn_801DA81C(u8* p);                                       // 0x801DA81C
+void  RenderObjectWorld_Construct(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
 s32   AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
@@ -264,12 +264,12 @@ void WorldUnloadLevel(u8* self) {
     fn_801E7E28(*(void**)(*(u8**)self + 0x1C8));
     u8* obj = **(u8***)(*(u8**)self + 0x1B0);
     if (obj != NULL) {
-        fn_801DA81C(obj);
+        RenderObjectWorld_Construct(obj);
         fn_801DB160(obj);
     }
     obj = **(u8***)(*(u8**)self + 0x1BC);
     if (obj != NULL) {
-        fn_801DA81C(obj);
+        RenderObjectWorld_Construct(obj);
         fn_801DB160(obj);
     }
     s32 i;

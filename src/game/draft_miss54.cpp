@@ -22,7 +22,7 @@ extern u8 lbl_803C4298[];               // 0x803C4298
 void fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 void fn_8007A394(u8* a);                // 0x8007A394 (writes the fields at +0, +4, +8, +0x1C, +0x20)
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);   // 0x8015EC9C (stub, returns tbl)
-u8* fn_801F9544(u8* p, s32 a4);         // 0x801F9544
+u8* SpikeRecognizer_Construct(u8* p, s32 a4);         // 0x801F9544
 extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
 extern u8 lbl_8040D500[];               // 0x8040D500
 
@@ -87,7 +87,7 @@ void* fn_8007AFC4(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     fn_8007A394(arg0 + 0x264);
     *(s32*)(arg0 + 0x29C) = 0;
     *(f32*)(arg0 + 0x298) = 0.0f;
-    fn_801F9544(arg0 + 0x2A0, *(s32*)(lbl_803C4298 + 0x38));
+    SpikeRecognizer_Construct(arg0 + 0x2A0, *(s32*)(lbl_803C4298 + 0x38));
     u8* t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x358) = *(f32*)(t + 0x60);
     *(f32*)(arg0 + 0x35C) = *(f32*)(t + 0x64);

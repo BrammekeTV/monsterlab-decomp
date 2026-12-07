@@ -178,7 +178,7 @@ void fn_801F8F34(u8* p, f32 v);          // 0x801F8F34
 
 void fn_801F8FA0(u8* p, f32 v);          // 0x801F8FA0
 
-void fn_801F8628(u8* obj, s8* src, s32 n);   // 0x801F8628
+void MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n);   // 0x801F8628
 
 u8* fn_801B3308(void);                  // 0x801B3308
 
@@ -330,7 +330,7 @@ void RobotEvolution_Init(u8* arg0) {
     fn_801F8F34(arg0 + 0x35C, 0.1f);
     fn_801F8FA0(arg0 + 0x35C, 0.3f);
     s8 flags[3] = {0, -1, 0};
-    fn_801F8628(arg0 + 0x35C, flags, 1);
+    MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x35C, flags, 1);
     *(s32*)(arg0 + 0x3F4) = 0;
     PtrListAddUnique(fn_801B3308(), arg0 + 0x35C);
 }

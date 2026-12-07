@@ -63,7 +63,7 @@ void fn_801D81FC(void* cam);                               // 0x801D81FC
 void fn_801D88B0(void* cam);                               // 0x801D88B0
 void fn_801E27C8(void* blk);                               // 0x801E27C8
 void fn_801E28E0(void* p);                                 // 0x801E28E0
-void fn_801E47D8(void* pool);                              // 0x801E47D8
+void AsyncFile_InitPools(void* pool);                              // 0x801E47D8
 void fn_801E5478(void* pool, void* fn);                    // 0x801E5478
 void fn_801E5480(void* pool, void* fn);                    // 0x801E5480
 void SirLoader_Startup(void* pool, const char* name, u8* buf, u32 a, u32 size);  // 0x801E54E4
@@ -402,7 +402,7 @@ void Engine_BootSetup(void) {
     *(s32*)blk = 1;
     fn_801C37EC(blk);
 
-    fn_801E47D8(lbl_8048A8B4);
+    AsyncFile_InitPools(lbl_8048A8B4);
     fn_801E5478(lbl_8048A8B4, (void*)SysRequestReset);
     fn_801E5480(lbl_8048A8B4, (void*)DiscErrorHandlerExt);
     SirLoader_Startup(gIdPool, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);

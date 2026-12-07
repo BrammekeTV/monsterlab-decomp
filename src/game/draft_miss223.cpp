@@ -22,7 +22,7 @@ void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801
 
 void* MemAllocCounted(s32 n);                                     // 0x801D40E0
 
-u8* fn_801FA7CC(u8* p, s32 a4);                               // 0x801FA7CC
+u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                               // 0x801FA7CC
 s32 fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
 void fn_8033B09C(void);                                       // 0x8033B09C
 void operator_delete(void* p);                                // 0x801D426C
@@ -64,8 +64,8 @@ extern "C" {
 // 0x801F8238
 // Object init: base init, vtable, tuning floats at +0x3EC.., 26 slot floats cleared at +0x31C and
 // set to -1 at +0x384, slot timers at +0x2B4 set to 15.0 and decay floats at +0x1E4 set to 0.2.
-void fn_801F8238(u8* arg0, s32 arg1) {
-    fn_801FA7CC(arg0, arg1);
+void MultidirectionalSpikeRecognizer_Construct(u8* arg0, s32 arg1) {
+    AccelerometerMotionRecognizer_Construct(arg0, arg1);
     *(void**)arg0 = lbl_80386320;
     *(s32*)(arg0 + 0x1E0) = 0;
     *(f32*)(arg0 + 0x3EC) = 0.001f;

@@ -38,7 +38,7 @@ typedef s32  (*NodeFn)(u8* node, u8* entry);
 
 void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // signature from draft
 
-void  fn_80009840(u8* p);                                           // 0x80009840
+void  UIView_BeginFrame(u8* p);                                           // 0x80009840
 
 void  View_ProjectPointRatios(f32* out, void* a, s32 b);                        // 0x8016F854 (signature guessed)
 
@@ -143,7 +143,7 @@ void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B
 
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
 
-u8* fn_801F61AC(u8* arg0, s32 arg1);                                  // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                  // 0x801F61AC
 }
 
 extern "C++" void* fn_801953E4(u32 hash);                      // 0x801953E4
@@ -561,7 +561,7 @@ static u8* ResolveCamera(u8* cam) {
         u8* obj = *(u8**)(lbl_803C4298 + 0x4);
         (*(void (**)(u8*, f32(*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
-        fn_80009840(lbl_803C4298);
+        UIView_BeginFrame(lbl_803C4298);
         cam = (u8*)lbl_805FB5F8;
     }
     return cam;
@@ -610,7 +610,7 @@ static void PartSelectFeedback(u32 partEvent) {
 }
 
 extern "C" {
-// Queue slot allocation shared by fn_801E4E20 / fn_801E4FE0: pops the previous slot of the ring
+// Queue slot allocation shared by fn_801E4E20 / AsyncFile_QueueRead: pops the previous slot of the ring
 // (head +0x10, tail +0x14, capacity +0x18, slots of 0x28 bytes at the pointer +0x1C), or NULL
 // when the ring is full.
 static u8* QueueTakeSlot(void) {
@@ -850,7 +850,7 @@ void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
         typedef void (*Fn)(void* self, void* out);
         (*(Fn*)(*(u8**)cam + 0x38))(cam, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
-        fn_80009840(lbl_803C4298);
+        UIView_BeginFrame(lbl_803C4298);
         arg0 = lbl_805FB5F8;
     }
     View_ProjectPointRatios(pos, arg0, arg1);
@@ -1310,7 +1310,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
         if (fn_801B3308() != NULL) {
             if (*(u8**)(a + 0x78) == NULL) {
                 u8* o = (u8*)MemAllocCounted(0xbc);
-                if (o != NULL) o = fn_801F61AC(o, 0);
+                if (o != NULL) o = ScreenspacePositionDetector_Construct(o, 0);
                 *(u8**)(a + 0x78) = o;
                 *(f32*)(o + 0xb0) = 1.0f;
                 *(f32*)(o + 0xb4) = 1.25f;
@@ -2336,7 +2336,7 @@ s32 fn_801E4E20(u8* arg0, s32 arg1) {
 // 0x801E4FE0
 // Queues a kind-1 entry (value arg1 at +0xC, buffer arg2/size arg3/flag arg4 at +0x10/0x14/0x18)
 // in the ring at lbl_8048A8B4 and returns its handle.
-s32 fn_801E4FE0(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
+s32 AsyncFile_QueueRead(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
     u8* taken = QueueTakeSlot();
     u32 handle = QueueMakeHandle(taken);
     u8* slot = QueueFindSlot(arg0, handle);
@@ -2354,7 +2354,7 @@ s32 fn_801E4FE0(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
 // Drains the finished head of a request queue: resolves the handle (slot = id & 0x7F,
 // generation = id >> 7) and, while its slot is still busy (+4 != 0), pops ring-buffer entries
 // that are done (DiscRead_StepRequest == 1 clears the slot and pops the global queue lbl_8048A8B4).
-void fn_801E5220(u8* q, s32* handle) {
+void AsyncFile_DrainFinished(u8* q, s32* handle) {
     u32 h = (u32)*handle;
     u8* slot;
     if (h == 0xFFFFFFFFu) {
@@ -2422,7 +2422,7 @@ void SirLoaderShutdown(u8* a0) {
     for (s32 i = 0; i < *(s32*)(a0 + 0x7AC); i++) {
         if (*(s32*)(*(u8**)(a0 + 0x7A8) + i * 4) != 0) {
             sp8 = fn_801E4E20(lbl_8048A8B4, *(s32*)(*(u8**)(a0 + 0x7A8) + i * 4));  // lwzx r4: the entry just tested
-            fn_801E5220(lbl_8048A8B4, &sp8);
+            AsyncFile_DrainFinished(lbl_8048A8B4, &sp8);
         }
     }
     SirFreeBuf(*(u8**)(a0 + 0x7A8), *(s32*)(a0 + 0x7B0));

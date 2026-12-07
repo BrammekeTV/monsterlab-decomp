@@ -186,7 +186,7 @@ u8* AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del) {
 // 0x801F85E4
 // Stores the count at +0x1E0, then copies count 3-float records from src into the table at +0xA8 (stride 0xC).
 // The loop re-reads the count each pass, as the original does (the table can overlap the count).
-void fn_801F85E4(u8* p, const u8* src, s32 count) {
+void MultidirectionalSpikeRecognizer_SetDirections(u8* p, const u8* src, s32 count) {
     *(s32*)(p + 0x1e0) = count;
     u8* dst = p;
     s32 i = 0;
@@ -257,12 +257,12 @@ extern f32 lbl_80600278;                                // 0x80600278
 s32     fn_8033861C(const char* s, const char* fmt, ...);            // 0x8033861C (sscanf)
 void    fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C (leaf in src/leaf, takes args here)
 void    fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48 (leaf in src/leaf, takes args here)
-void    fn_801F8238(u8* p, s32 a4);                                  // 0x801F8238
+void    MultidirectionalSpikeRecognizer_Construct(u8* p, s32 a4);                                  // 0x801F8238
 void    SpikeRecognizer_Recognize(u8* p, f32 dt);                                  // 0x801F95F0
-u8*     fn_801B365C(u8* p, s32 a4);                                  // 0x801B365C (small_801B.cpp)
+u8*     MotionRecognizer_Construct(u8* p, s32 a4);                                  // 0x801B365C (small_801B.cpp)
 u8*     MotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801B36A8 (small_801B.cpp)
-u8*     fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC (defined below)
-u8*     fn_801F9544(u8* p, s32 a4);                                  // 0x801F9544 (defined below)
+u8*     AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                                  // 0x801FA7CC (defined below)
+u8*     SpikeRecognizer_Construct(u8* p, s32 a4);                                  // 0x801F9544 (defined below)
 u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA82C (defined below)
 
 // 0x801F005C
@@ -449,16 +449,16 @@ void fn_801F8FA0(u8* p, f32 v) {
 }
 
 // 0x801F94B0
-// Base init: runs fn_801F8238 on p (the second argument passes through), then sets the vtable.
-void fn_801F94B0(u8* p, s32 a4) {
-    fn_801F8238(p, a4);
+// Base init: runs MultidirectionalSpikeRecognizer_Construct on p (the second argument passes through), then sets the vtable.
+void DirectionalSpikeRecognizer_Construct(u8* p, s32 a4) {
+    MultidirectionalSpikeRecognizer_Construct(p, a4);
     *(void**)p = lbl_80386338;
 }
 
 // 0x801F9544
-// Base init: runs fn_801FA7CC, then sets the vtable and three floats at +0xA8..+0xB0.
-u8* fn_801F9544(u8* p, s32 a4) {
-    fn_801FA7CC(p, a4);
+// Base init: runs AccelerometerMotionRecognizer_Construct, then sets the vtable and three floats at +0xA8..+0xB0.
+u8* SpikeRecognizer_Construct(u8* p, s32 a4) {
+    AccelerometerMotionRecognizer_Construct(p, a4);
     *(void**)p = lbl_80386390;
     *(f32*)(p + 0xa8) = lbl_80600220;
     *(f32*)(p + 0xac) = lbl_80600224;
@@ -477,9 +477,9 @@ u8* SpikeRecognizer_Delete(u8* p, s32 del) {
 }
 
 // 0x801F9C2C
-// Init: runs fn_801F9544, then sets the vtable and two floats at +0xB4 and +0xB8.
-u8* fn_801F9C2C(u8* p, s32 a4) {
-    fn_801F9544(p, a4);
+// Init: runs SpikeRecognizer_Construct, then sets the vtable and two floats at +0xB4 and +0xB8.
+u8* ShakeRecognizer_Construct(u8* p, s32 a4) {
+    SpikeRecognizer_Construct(p, a4);
     *(void**)p = lbl_803863D8;
     *(f32*)(p + 0xb4) = lbl_80600248;
     *(f32*)(p + 0xb8) = lbl_8060024C;
@@ -518,9 +518,9 @@ u8* CyclicRotationRecognizer_Delete(u8* p, s32 del) {
 }
 
 // 0x801FA7CC
-// Base init: runs fn_801B365C, sets the vtable, clears the int at +0x98 and three floats at +0x9C..+0xA4.
-u8* fn_801FA7CC(u8* p, s32 a4) {
-    fn_801B365C(p, a4);
+// Base init: runs MotionRecognizer_Construct, sets the vtable, clears the int at +0x98 and three floats at +0x9C..+0xA4.
+u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4) {
+    MotionRecognizer_Construct(p, a4);
     *(void**)p = lbl_80386478;
     *(s32*)(p + 0x98) = 0;
     *(f32*)(p + 0x9c) = lbl_80600278;
@@ -540,9 +540,9 @@ u8* AccelerometerMotionRecognizer_Delete(u8* p, s32 del) {
 }
 
 // 0x801FA884
-// Init: runs fn_801FA7CC, clears the int at +0xA8 and sets the vtable.
-u8* fn_801FA884(u8* p, s32 a4) {
-    fn_801FA7CC(p, a4);
+// Init: runs AccelerometerMotionRecognizer_Construct, clears the int at +0xA8 and sets the vtable.
+u8* DirectionalMotionRecognizer_Construct(u8* p, s32 a4) {
+    AccelerometerMotionRecognizer_Construct(p, a4);
     *(s32*)(p + 0xa8) = 0;
     *(void**)p = lbl_80386490;
     return p;

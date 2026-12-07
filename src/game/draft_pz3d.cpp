@@ -39,7 +39,7 @@ u32    fn_8018C8CC(u8* anim);                                     // 0x8018C8CC
 
 void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
 
-u8*    fn_801B35C8(u8* p, s32 a);                                 // 0x801B35C8
+u8*    PositionDetector_Construct(u8* p, s32 a);                                 // 0x801B35C8
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
 
@@ -86,9 +86,9 @@ extern void (*lbl_805FBA20)(void);   // 0x805FBA20 (callback run when the home m
 extern "C" {
 
 // 0x801F70AC
-// Constructor: base init (fn_801B35C8), vtable, direction (0,-1,0) normalised at +0x90, zero +0x9C/+0xA0/+0xA4.
-u8* fn_801F70AC(u8* p, s32 a) {
-    fn_801B35C8(p, a);
+// Constructor: base init (PositionDetector_Construct), vtable, direction (0,-1,0) normalised at +0x90, zero +0x9C/+0xA0/+0xA4.
+u8* TiltDetector_Construct(u8* p, s32 a) {
+    PositionDetector_Construct(p, a);
     *(void**)p = (void*)lbl_80386190;
     f32 x = 0.0f, y = -1.0f, z = 0.0f;
     f32 len2 = y * y + x * x + z * z;

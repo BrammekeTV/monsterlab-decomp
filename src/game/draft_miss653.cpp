@@ -142,7 +142,7 @@ void fn_8009DA98(u8* arg0, f32 dt) {
 // Ticks the five hold-slot timers (+0xA8 object, +0xB0 hold timer, +0xB4 release timer), then
 // picks the slot whose value is closest to the current target (within the difficulty-scaled
 // window) and pushes the per-slot state to the owner's table at +0x94.
-void fn_800B4664(u8* arg0, f32 dt) {
+void ArmWrestle_UpdateHoldSlots(u8* arg0, f32 dt) {
     for (s32 i = 0; i < 5; i++) {
         u8* s = arg0 + i * 0x14;
         if (*(u8**)(s + 0xA8) == NULL) continue;

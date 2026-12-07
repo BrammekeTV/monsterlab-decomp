@@ -21,15 +21,15 @@ void   fn_8012CDF8(u8* p);                                          // 0x8012CDF
 void   fn_80154318(void);                                           // 0x80154318
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
 s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
-void   fn_8015DE90(RendVideo* v, u8* a, s32 b);                     // 0x8015DE90
-void   fn_8015DF1C(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF1C
+void   TextureCopyJob_CopySlice(RendVideo* v, u8* a, s32 b);                     // 0x8015DE90
+void   YuyvRowToRgb(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF1C
 void   fn_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
 void   UIFree(void* p);                                        // 0x8018D4CC (free)
 u8*    fn_80196E98(void* obj, const char* name, void* tag);         // 0x80196E98
 void   fn_801BB57C(u8* a, u8* b);                                   // 0x801BB57C
 void   Trail_Update(u8* node, f32 dt);                               // 0x801BDB6C
-void   fn_801BF398(u8* list, u8* item);                             // 0x801BF398
+void   LightningTree_Free(u8* list, u8* item);                             // 0x801BF398
 void   fn_801C4338(u8* node);                                       // 0x801C4338
 void   fn_801C5B0C(u8* node);                                       // 0x801C5B0C
 u8*    VerletSystem_Relax(u8* p, f64 dt);                                          // 0x801D0DDC
@@ -37,7 +37,7 @@ void   NodePool_FreeItem(void* list, void* item);                         // 0x8
 void   fn_801F31A8(void);                                           // 0x801F31A8
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
-void*  fn_801F70AC(u8* p, s32 a);                                   // 0x801F70AC
+void*  TiltDetector_Construct(u8* p, s32 a);                                   // 0x801F70AC
 void   fn_801FFC58(f32 v);                                          // 0x801FFC58
 void   fn_802044B8(u8* p, f32 v);                                   // 0x802044B8
 
@@ -216,8 +216,8 @@ u8* fn_80196D0C(u8* arg0, const char* name, s32 kind) {
 // 0x801F6848
 // Constructor: runs the base constructor, sets the vtable and builds an orthonormal frame:
 // forward (+0xA8..0xB0) = normalized (0,0,1), and +0xB4..0xBC = forward x (+0x90..0x98).
-u8* fn_801F6848(u8* arg0, s32 arg1) {
-    fn_801F70AC(arg0, arg1);
+u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1) {
+    TiltDetector_Construct(arg0, arg1);
     *(void**)arg0 = lbl_80386128;
     f32 x = 0.0f, y = 0.0f, z = 1.0f;
     f32 len2 = z * z + (x * x + y * y);
@@ -399,8 +399,8 @@ void fn_801C3A64(u8* arg0) {
 
 // 0x801FBE68
 // Incremental texture-copy job (state lbl_805FBA38): on the first step runs the optional
-// callbacks and sets up the copy (fn_8015DE74 / fn_8015A210 / fn_8015DE90), then copies one slice
-// of the rows per call (slice lbl_805FBA54 of lbl_805FBA50) with fn_8015DF1C, and on the last
+// callbacks and sets up the copy (fn_8015DE74 / fn_8015A210 / TextureCopyJob_CopySlice), then copies one slice
+// of the rows per call (slice lbl_805FBA54 of lbl_805FBA50) with YuyvRowToRgb, and on the last
 // slice finishes (fn_8015A2E8) and clears the job. A callback returning 0 aborts the step.
 void TextureCopyJob_Step(void) {
     if (lbl_805FBA38 == 0) {
@@ -416,7 +416,7 @@ void TextureCopyJob_Step(void) {
         s32 sp8 = 0;
         fn_8015DE74(&gVideo, &sp8, &lbl_805FBA64, &lbl_805FBA68);
         lbl_805FBA58 = fn_8015A210(tex, 0, &lbl_805FBA5C, 0);
-        fn_8015DE90(&gVideo, lbl_805FBA58, (u16)lbl_805FBA5C);
+        TextureCopyJob_CopySlice(&gVideo, lbl_805FBA58, (u16)lbl_805FBA5C);
         if (lbl_805FBA44 != NULL && lbl_805FBA44() == 0) {
             return;
         }
@@ -436,7 +436,7 @@ void TextureCopyJob_Step(void) {
     }
     while (row < end) {
         u8* p = lbl_805FBA58 + row * lbl_805FBA5C;
-        fn_8015DF1C(&gVideo, p, p, lbl_805FBA64, lbl_805FBA60);
+        YuyvRowToRgb(&gVideo, p, p, lbl_805FBA64, lbl_805FBA60);
         row++;
     }
     if (lbl_805FBA48 != NULL && lbl_805FBA48() == 0) {
@@ -455,7 +455,7 @@ void TextureCopyJob_Step(void) {
 }
 
 // Recursively releases the 6-way child tree below node: leaves (4th level) are handed to
-// fn_801BF398, every visited child is freed through its owner's list (+0x68 of its object).
+// LightningTree_Free, every visited child is freed through its owner's list (+0x68 of its object).
 static void SweepTree(u8* list, u8* node, s32 depth) {
     for (s32 i = 0; i < 6; i++) {
         u8* c = *(u8**)(node + 4 + i * 4);
@@ -468,7 +468,7 @@ static void SweepTree(u8* list, u8* node, s32 depth) {
             for (s32 k = 0; k < 6; k++) {
                 u8* leaf = *(u8**)(c + 4 + k * 4);
                 if (leaf != NULL) {
-                    fn_801BF398(list, leaf);
+                    LightningTree_Free(list, leaf);
                 }
             }
         }

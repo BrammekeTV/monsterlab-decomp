@@ -82,7 +82,7 @@ BOOL fn_801E4B2C(u8* obj, u32* handle) {
 // 0x801E4B98
 // Finds the first free 0x164-byte record (flag byte at +0 is zero) in the pool at *p, out of 64.
 // Marks it used and returns it, or NULL when the pool is full.
-u8* fn_801E4B98(u8* p) {
+u8* AsyncFile_AllocRecord(u8* p) {
     for (u32 i = 0; i < 0x40; i++) {
         u8* rec = *(u8**)p + i * 0x164;   // the original re-reads the pool pointer
         if (*rec == 0) {
@@ -96,7 +96,7 @@ u8* fn_801E4B98(u8* p) {
 // 0x801E51AC
 // Returns FALSE for the sentinel handle. Otherwise returns TRUE unless the handle's slot exists
 // and its state word at +4 is nonzero.
-BOOL fn_801E51AC(u8* obj, u32* handle) {
+BOOL AsyncFile_IsRequestDone(u8* obj, u32* handle) {
     if (*handle == lbl_805F9690) return 0;
     u8* slot = FindHandleSlot(obj, *handle, 0x28, 0x24);
     if (!slot) return 1;
@@ -127,7 +127,7 @@ BOOL fn_801E5E24(u8* p) {
 }
 
 // 0x801E6BD0
-// Same handle lookup as fn_801E51AC, with 0x88-byte slots and the generation word at +0x74.
+// Same handle lookup as AsyncFile_IsRequestDone, with 0x88-byte slots and the generation word at +0x74.
 BOOL fn_801E6BD0(u8* obj, u32* handle) {
     if (*handle == lbl_805F969C) return 0;
     u8* slot = FindHandleSlot(obj, *handle, 0x88, 0x74);
@@ -192,7 +192,7 @@ BOOL Task_IsValidId(u8* base, u16* id) {
 
 // 0x801EA350
 // Returns 1.0 / x when x lies outside (lbl_80600030, lbl_8060002C), or lbl_80600028 inside it.
-f32 fn_801EA350(const u8* p) {
+f32 SafeReciprocal(const u8* p) {
     f32 x = *(const f32*)p;
     if (x > lbl_80600030 && x < lbl_8060002C) {
         return lbl_80600028;

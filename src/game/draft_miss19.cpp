@@ -33,7 +33,7 @@ void fn_8016A2B8(u8* p);                                                        
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                                                // 0x8016B5E0
 u8*    fn_8016B724(u8* obj, s32 a, const char* name);                                           // 0x8016B724
 void   fn_8017493C(void* p);                                                                    // 0x8017493C
-void   fn_8018A5F4(void* p);                                                                    // 0x8018A5F4
+void   AnimActor_InitSlots(void* p);                                                                    // 0x8018A5F4
 
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                                         // 0x80198C34
 char*  fn_801D8ADC(char* s);                                                                    // 0x801D8ADC
@@ -196,7 +196,7 @@ void AnimActor_Destroy(u8* arg0) {
             *(void**)(arg0 + off) = NULL;
         }
     }
-    fn_8018A5F4(arg0);
+    AnimActor_InitSlots(arg0);
 }
 
 // 0x80120B48

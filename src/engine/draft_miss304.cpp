@@ -20,7 +20,7 @@ void* EntityHandle_Resolve(void* anim, s32 a);                        // 0x801B7
 u32   fn_801CB96C(u8* list);                                 // 0x801CB96C (leaf)
 u32   fn_801CBCDC(u8* list, u8* e);                          // 0x801CBCDC (leaf)
 void  Beam_Draw(u8* arg0, u8* node, u8* vec, u32 c, s32 d, f32 f1, f32 f2); // 0x801D82AC
-u8*   fn_801D5850(void);                                     // 0x801D5850
+u8*   Camera_GetViewMatrix(void);                                     // 0x801D5850
 void  LineStrip_DrawTextured(u8* e);                                    // 0x801E2BB4
 u32   fn_801E29C8(u8* p);                                    // 0x801E29C8
 void  LineStrip_DrawPlain(u8* e);                                    // 0x801E32E4
@@ -228,7 +228,7 @@ void MemPools_Init(u8* arg0) {
 // restores the draw state, submits it and releases the record.
 void fn_801D6FD0(void) {
     if (lbl_805FB814 != NULL) {
-        fn_80155724(fn_801D5850());
+        fn_80155724(Camera_GetViewMatrix());
         u8* link = *(u8**)(lbl_805FB814 + 0x14);
         u8* node = link != NULL ? link + 8 : NULL;
         while (node != NULL) {

@@ -11,7 +11,7 @@ void  fn_80330E20(void* p);                                     // 0x80330E20
 void  fn_8018A1FC(void* p);                                     // 0x8018A1FC
 void  fn_80187DB8(void* a, void* b, void* c);                   // 0x80187DB8
 void  fn_80188C2C(void);                                        // 0x80188C2C
-void  fn_8018A5F4(void* p);                                     // 0x8018A5F4
+void  AnimActor_InitSlots(void* p);                                     // 0x8018A5F4
 }
 
 extern f32 lbl_805FF780;            // 0x805FF780
@@ -207,9 +207,9 @@ void fn_801894B8(u8* p) {
 }
 
 // 0x8018A3EC
-// Runs fn_8018A5F4 on p and returns p.
+// Runs AnimActor_InitSlots on p and returns p.
 u8* fn_8018A3EC(u8* p) {
-    fn_8018A5F4(p);
+    AnimActor_InitSlots(p);
     return p;
 }
 

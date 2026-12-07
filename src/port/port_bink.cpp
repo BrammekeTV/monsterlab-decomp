@@ -6,7 +6,7 @@
 // BinkClose; the notes are in docs/sdk_libraries.md.
 //
 // Frames reach the screen the way the game draws them on the console: MoviePlay registers GX texture
-// memory for the planes (BinkRegisterFrameBuffers) and draws them through TEV (fn_80205894), which turns
+// memory for the planes (BinkRegisterFrameBuffers) and draws them through TEV (Movie_DrawFrameQuad), which turns
 // Y, Cr and Cb into RGB. BinkDoFrame decodes into those planes as plain rows (pitch = width).
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN

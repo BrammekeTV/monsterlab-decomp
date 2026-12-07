@@ -111,7 +111,7 @@ void fn_80161398(u32 kind, u8* p) {
 // Copies count elements from src (starting at element srcIdx) into dst (starting at dstIdx) in a
 // bone/vertex buffer; count is limited by what src holds. Raises dst's used count if needed.
 // Buffer kind (+4): 0 = 0x1C-byte elements, 1 = 0xC-byte elements, other kinds copy nothing.
-void fn_8016B024(u8* dst, s32 dstIdx, u8* src, s32 srcIdx, s32 maxCount) {
+void AnimPose_CopyRange(u8* dst, s32 dstIdx, u8* src, s32 srcIdx, s32 maxCount) {
     s32 count = *(s32*)(src + 0x10) - srcIdx;
     if (maxCount < count) count = maxCount;
     s32 used = dstIdx + count;

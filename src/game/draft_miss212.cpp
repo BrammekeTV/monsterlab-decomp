@@ -16,7 +16,7 @@ extern "C++" u8* PathTrackRing_Construct(u8* p);  // 0x800C42B8 (defined in smal
 
 extern "C" {
 
-u8* fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC
+u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
 void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
 void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
@@ -377,7 +377,7 @@ u8* fn_8009F8E8(u8* p) {
 // std::map assignment from another map: copies the source root node and its subtrees into a
 // temporary tree (fn_800A5828), swaps it into *dst, then erases the old contents. The erase is
 // unrolled three levels deep in the original; deeper subtrees go through CastleSaw_TreeFreeSubtree.
-void fn_800A53B8(u8* dst, u8* src) {
+void CastleSaw_PropMap_Assign(u8* dst, u8* src) {
     if (*(u8**)(src + 4) == NULL) return;
     u8* node = (u8*)MemAllocCounted(0x14);
     if (node == NULL) {
@@ -507,10 +507,10 @@ void ArmWrestle_AssignSlotKinds(u8* p) {
 }
 
 // 0x801F9D3C
-// Init: runs fn_801FA7CC, sets the vtable and some scalars, then builds an orthonormal basis
+// Init: runs AccelerometerMotionRecognizer_Construct, sets the vtable and some scalars, then builds an orthonormal basis
 // around the +Z axis stored at +0xA8 (forward at +0xA8, right/up vectors at +0xB4 and +0xC0).
-u8* fn_801F9D3C(u8* p, s32 a4) {
-    fn_801FA7CC(p, a4);
+u8* CyclicRotationRecognizer_Construct(u8* p, s32 a4) {
+    AccelerometerMotionRecognizer_Construct(p, a4);
     *(void**)p = lbl_80386428;
     *(s32*)(p + 0xCC) = 0;
     *(s32*)(p + 0xD4) = -1;

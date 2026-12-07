@@ -249,7 +249,7 @@ void Movie_DrawBackdrop(void) {
 // 0x801FD95C
 // Per-frame audio update: runs the 4-state music duck fade (0 idle, 1 fading down, 2 held,
 // 3 fading back), kicks the stream refill for the two DSP streams and recounts the active voices.
-void fn_801FD95C(u8* arg0, f32 farg0, f32 farg1) {
+void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
     s32 saved = lbl_805FBAE0;
     lbl_805FBAE0 = 1;
 

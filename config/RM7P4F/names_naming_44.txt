@@ -1,0 +1,110 @@
+# naming_44: names from reading the code/asm (old new  # evidence)
+fn_8000D3AC Game_UpdateMode  # per-frame body of the game-mode update, called from Game_FrameUpdate
+fn_80009840 UIView_BeginFrame  # per-frame UI view set-up run before the UI draw calls
+fn_8004EDD0 Entity_CompositeCharacterPart_SetActive  # sets the active byte at +0x38F of the composite character part
+fn_8004E8E8 Entity_CompositeCharacterPart_PlayAbilityEffects  # starts the ability effects of a composite character part
+fn_800A526C CastleSaw_PropMap_InsertNode  # inserts a node into the castle saw prop tree map
+fn_800A53B8 CastleSaw_PropMap_Assign  # copies one castle saw prop map into another
+fn_800A5AEC CastleSaw_PropMap_FindInsertPos  # finds the insert position for a key in the castle saw prop map
+fn_800B4664 ArmWrestle_UpdateHoldSlots  # per-frame update of the arm wrestle hold slots
+fn_800B6850 ArmWrestleArm_ClassifyGauges  # classifies the two arm gauges into a state
+fn_800E6CD0 PartInfoPanel_Refresh  # refreshes the part info panel texts
+fn_801223C0 PropBlast_HitEntity  # radial blast callback applied to each entity hit
+fn_8012EE30 World_FindZoneSlotAtPoint  # finds the zone slot containing a point
+fn_80135BC0 ZoneSlot_Activate  # activates a zone slot
+fn_80140D3C OptionsScreen_Update  # per-frame update of the options screen
+fn_80149E98 Palette_Convert  # converts palette entries between formats
+fn_8015DE90 TextureCopyJob_CopySlice  # copies one slice of a texture copy job
+fn_8015DF1C YuyvRowToRgb  # converts one YUYV row to RGB
+fn_8016ACB8 AnimPose_Blend  # blends two poses by a weight
+fn_8016AFE8 AnimPose_BlendAll  # runs AnimPose_Blend over every joint
+fn_8016B024 AnimPose_CopyRange  # copies a joint range from one pose to another
+fn_8016B478 AnimPose_Copy  # copies a whole pose
+fn_8016B50C AnimPose_Alloc  # allocates a pose buffer
+fn_8016A570 AnimPose_Reset  # resets a pose to identity
+fn_80182B64 SgDrawQueue_SortByKey  # sorts the draw queue by its key
+fn_80182FAC SgDrawQueue_SortByDepth  # sorts the draw queue by depth
+fn_801833B8 SgDrawQueue_DrawList  # draws one list of the queue
+fn_80183BD0 SgDrawQueue_DrawObjects  # draws the queued objects
+fn_80189988 UIRfFont_DrawGlyph  # draws one glyph quad of the UI font
+fn_8018A5F4 AnimActor_InitSlots  # initialises the animation slots of an actor
+fn_8018AF28 AnimActor_AlignPhase  # aligns the phase of one actor animation with another
+fn_801B38BC DebugMenu_FreeEntries  # frees the entries of the debug menu
+fn_801B4334 Entity_Construct  # constructor: sets the Entity vtable lbl_80383D68
+fn_8009BE14 AstralTrack_Construct  # constructor: base init, then sets the AstralTrack vtable lbl_8035CB18
+fn_800E2FE8 CIFixedTrackPlayer_Construct  # constructor: base init, then sets the CIFixedTrackPlayer vtable lbl_80360010
+fn_801DA81C RenderObjectWorld_Construct  # constructor: base init, then sets the RenderObjectWorld vtable lbl_80384518
+fn_801F6848 PlanarTiltDetector_Construct  # constructor: base init, PlanarTiltDetector vtable lbl_80386128, builds the plane frame
+fn_801F70AC TiltDetector_Construct  # constructor: base init, TiltDetector vtable lbl_80386190, direction (0,-1,0)
+fn_801F7800 ThrowRecognizer_Construct  # constructor: base init, ThrowRecognizer vtable lbl_803861D8, default floats
+fn_801F9C2C ShakeRecognizer_Construct  # runs the spike recognizer constructor, then sets the ShakeRecognizer vtable lbl_803863D8
+fn_801F9D3C CyclicRotationRecognizer_Construct  # runs the accelerometer recognizer constructor, then sets the CyclicRotationRecognizer vtable lbl_80386428
+fn_801FA884 DirectionalMotionRecognizer_Construct  # runs the accelerometer recognizer constructor, then sets the DirectionalMotionRecognizer vtable lbl_80386490
+fn_801FAAE0 DrumMotionRecognizer_Construct  # runs the accelerometer recognizer constructor, then sets the DrumMotionRecognizer vtable lbl_803864E0
+fn_801F8110 AxialDirectionSpikeRecognizer_Construct  # constructor that sets the AxialDirectionSpikeRecognizer vtable lbl_80386288
+Entity_801F8238 MultidirectionalSpikeRecognizer_Construct  # constructor that sets the MultidirectionalSpikeRecognizer vtable lbl_80386320
+Entity_801F94B0 DirectionalSpikeRecognizer_Construct  # constructor that sets the DirectionalSpikeRecognizer vtable lbl_80386338
+Entity_801F9544 SpikeRecognizer_Construct  # constructor that sets the SpikeRecognizer vtable lbl_80386390; base of ShakeRecognizer
+Entity_801FA7CC AccelerometerMotionRecognizer_Construct  # constructor that sets the AccelerometerMotionRecognizer vtable lbl_80386478; base of the cyclic/directional/drum recognizers
+Entity_801F61AC ScreenspacePositionDetector_Construct  # constructor that sets the ScreenspacePositionDetector vtable lbl_803860E8
+Entity_801B365C MotionRecognizer_Construct  # constructor that sets the MotionRecognizer vtable lbl_80383CC0
+Entity_801B35C8 PositionDetector_Construct  # constructor that sets the PositionDetector vtable lbl_80383C90; base init of TiltDetector
+fn_801F8A00 MultidirectionalSpikeRecognizer_Recognize  # vtable slot 0x10 of MultidirectionalSpikeRecognizer and DirectionalSpikeRecognizer (the Recognize slot of the other recognizers)
+fn_801F6CC4 PlanarTiltDetector_SetBasis  # sets the +0xA8 basis rows (the frame the constructor builds) from two direction vectors
+fn_801F76D4 ThrowRecognizer_FindPeak  # scans the value array for the best entry, counting ties; called by ThrowRecognizer_Recognize
+fn_801F85E4 MultidirectionalSpikeRecognizer_SetDirections  # stores the count at +0x1E0 and copies that many direction vectors into the table at +0xA8
+fn_801F8628 MultidirectionalSpikeRecognizer_SetAxisDirections  # stores the count at +0x1E0 and fills the +0xA8 table with unit axis vectors
+fn_801F916C MultidirectionalSpikeRecognizer_PickDirection  # picks the best direction from the +0xA8 candidate table (count +0x1E0)
+fn_801E47D8 AsyncFile_InitPools  # allocates the two pool buffers and clears the used byte of every 0x164-byte file record
+fn_801E4B98 AsyncFile_AllocRecord  # finds the first free 0x164-byte file record of 64 and marks it used
+fn_801E4BE4 AsyncFile_QueueOpen  # queues an open request (kind 0) for a file slot, storing name and mode
+fn_801E4FE0 AsyncFile_QueueRead  # queues a kind-1 request with buffer, size and flag; used by SirLoader_PumpRead
+fn_801E51AC AsyncFile_IsRequestDone  # false for the sentinel handle or while the handle's slot is still busy
+fn_801E5220 AsyncFile_DrainFinished  # drains the finished head of a request queue
+fn_801E4918 AsyncFile_PumpQueue  # drops finished records from the tail of the request ring, then starts the next one
+fn_801EA350 SafeReciprocal  # 1/x outside a small window around zero, a constant inside it
+fn_801EA3C8 InterpVec3Task_ComputeRate  # sets the rate to scale / distance between the two points, clamped away from zero
+fn_801F43B0 Movie_ReadPackets  # movie packet reader loop called from WiiDriver_Update
+fn_8020001C SoundVoice_SetVolume  # clamps the volume and stores it as 15-bit fixed on the matching voice record; called by SoundSetVolume
+fn_802099B8 SoundVoice_Alloc  # allocates a 0x28-byte voice record (first free of 256) and returns handle 0x0AB00000|index
+fn_8020A474 SoundVoice_ReleaseSound  # releases a sound and its voice record
+fn_8020A9A8 SoundVoice_IsActive  # for a 0x0AB-tagged voice handle, 1 when the record's id at +0x14 is set
+fn_802000F0 Audio_ReleaseAllSounds  # releases every active entry of the sound table and clears the audio counters
+fn_80200920 Audio_SetReverbPreset  # loads reverb preset 1..12 into the effect block of a slot and enables it
+fn_80203E8C Audio_InitEffectDefaults  # fills the default parameter blocks of the two effect objects and initialises them
+fn_8020AB5C Music_StartByName  # starts music by name: one voice, or the stereo pair name_L / name_R
+fn_80205454 Movie_AllocPlaneTextures  # allocates one block for the four texture planes of every mixer slot
+fn_80205894 Movie_DrawFrameQuad  # draws one screen-space textured quad with the TEV set-up for the video planes
+fn_80206308 Movie_WaitDrawSync  # advances the slot index and polls GXReadDrawSync until the slot's token arrives
+fn_80206B6C Save_ReportError  # reports a save/IO error code through OSReport, then calls the registered error callback
+fn_80206F14 Save_BuildBanner  # builds the Wii save-file banner (UTF-16 titles, banner texture)
+fn_8020703C Save_LoadIntoBuffer  # loads the save file into the save buffer, building the banner on first use
+fn_8020EA44 Character_DeletingDtor  # deleting destructor called by Character_Delete: frees the object if del > 0
+fn_8020EA94 Limb_DeletingDtor  # deleting destructor called by Limb_Delete: frees the object if del > 0
+fn_801DAAFC HardwareLights_Reset  # sets up the four hardware lights with default parameters
+fn_801B7A00 TriggerZone_FreeBuffer  # frees the buffer at +0 and clears the three words after it; called by TriggerZone_Teardown
+fn_801BD828 Trail_SmoothPoints  # blends each inner point of the trail chain with the average of its neighbours
+fn_801BEDBC LightningBolt_Construct  # constructor of a bolt: sizes the point list from the prototype; called by Lightning_CreateStrand
+fn_801BF398 LightningTree_Free  # frees the 6-ary strand tree four levels deep
+fn_801C5E30 Subtitles_CountBlocks  # counts the blocks of a subtitle text blob (first line plus each line after a blank one)
+fn_801C5F9C Subtitles_ParseBlock  # parses one subtitle block: "h:m:s,ms" start and end times, then the text
+fn_801C79E4 Challenge_ReleaseSlot  # releases the items of one slot from the owner's list and clears the slot
+fn_801C9C0C Particle_Step  # particle step: starts the fade once the age passes the fade start, then advances the particle
+fn_801C4F30 ParticleEmitter_EmitRibbonSegment  # emits a ribbon segment through a centre along an axis
+fn_801D08DC Particle_RandomAround  # returns the float at +4 plus a random offset in [-r, r)
+fn_801D7E9C Mat33_ScaleRows  # scales each row of a 3x3 matrix by the matching vector component
+fn_801D77C0 DebugDraw_BuildArc  # fills the debug vertex buffer with a quarter-circle arc; called by DebugDraw_Arrow
+fn_801D8090 Beam_BuildRingVerts  # fills the 34-record ring vertex table with sin/cos pairs; called by Beam_Draw
+fn_801D5850 Camera_GetViewMatrix  # returns the 3x4 view matrix block copied from the camera's matrix
+fn_801D679C UIRender_SetMatrix  # copies 12 floats into the global UI matrix; called by UIRenderModule_DrawString
+fn_801DB2E4 TemplateTable_Find  # looks up a 0x2C-byte template entry by its first word; called by SpawnPooledEntityFromTemplate
+fn_801F0448 String_ReplaceFirst  # replaces the first occurrence of a pattern in a text in place; called by StringTable_ReplaceButtonTags
+fn_801F1920 World_FreeData  # frees the world data tables, the block and the params struct; called by GameShutdown
+fn_801FBE04 Audio_ResetState  # resets the audio state flags and counters to idle; called by EngineInit
+fn_801FD95C Audio_UpdateMusicDuck  # per-frame audio step that runs the 4-state music duck fade
+fn_801FE52C Audio_StartSound  # starts a sound described by a descriptor (info, position/object, volume)
+fn_801FF090 Audio_PlayOnZone  # plays a described sound on the zone of its target record once the zone is loaded
+fn_801FF47C Audio_StopAllSlots  # stops every active slot; called by StopAllSFX
+fn_801FF6A4 Audio_SetSlotCallback  # stores the callback pointer at +0x54 of the slot for a handle
+fn_801EC03C EntityPart_FreeBuffer  # clears the first word and frees the buffer at +4; called by the entity part dealloc/unload callbacks
+Entity_801B3430 ControllerAction_Construct  # base constructor run by the PositionDetector and MotionRecognizer constructors

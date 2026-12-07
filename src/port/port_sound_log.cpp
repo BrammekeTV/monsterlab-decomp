@@ -31,7 +31,7 @@ static const char* SoundReason(const u8* snd) {
     const u8* info = *(u8* const*)snd;
     if (info == NULL) return "variation has no sound info";
     if (fn_80208CE8() == NULL || *(s32*)fn_80208CE8() == 0) return "sound settings off";
-    if (*(u16*)(info + 0xC) != 0) return "positional (fn_802099B8)";
+    if (*(u16*)(info + 0xC) != 0) return "positional (SoundVoice_Alloc)";
     if (lbl_805FBBB2[0] != 0) return "sound effects muted";
     if (!ZoneIsLoaded(gWorldState, *(s16*)(info + 0xE))) return "sample zone not loaded";
     if (gAudio[0x2B9] != 0) return "audio manager paused";

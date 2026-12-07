@@ -58,7 +58,7 @@ void   PtrListAddUnique(u8* p, u8* q);                                     // 0x
 
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void   fn_801F6CC4(u8* p, const f32* fwd, const f32* up);             // 0x801F6CC4
+void   PlanarTiltDetector_SetBasis(u8* p, const f32* fwd, const f32* up);             // 0x801F6CC4
 
 void*  fn_80209814(void* v);                                          // 0x80209814
 
@@ -324,7 +324,7 @@ u8* ReactorLeak_Delete(u8* arg0, s32 arg1) {
 
 // 0x800943CC
 // Init: releases the object at +0x1D8, sets the difficulty value at +0x35C, clears the eight
-// slots at +0x194, sets defaults and the two fixed orientation vectors for fn_801F6CC4.
+// slots at +0x194, sets defaults and the two fixed orientation vectors for PlanarTiltDetector_SetBasis.
 void ReactorLeak_Init(u8* self) {
     u8* old = *(u8**)(self + 0x1D8);
     if (old != NULL) {
@@ -351,7 +351,7 @@ void ReactorLeak_Init(u8* self) {
     PtrListAddUnique(fn_801B3308(), self + 0x1E0);
     Vec3 fwd = Vec3Normalized(Vec3{ 0.0f, 0.0f, -1.0f });
     Vec3 up = Vec3Normalized(Vec3{ 0.0f, -1.0f, 0.0f });
-    fn_801F6CC4(self + 0x294, &fwd.x, &up.x);
+    PlanarTiltDetector_SetBasis(self + 0x294, &fwd.x, &up.x);
     PtrListAddUnique(fn_801B3308(), self + 0x294);
     EnsureVoiceHandle();
     AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);

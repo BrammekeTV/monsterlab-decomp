@@ -170,7 +170,7 @@ s32 BounceOverlayAlphaTask_Update(u8* p, u8* obj, f32 dt) {
 // 0x801BD828
 // Smooths a point chain (stride 0xC from +0x4C, count at +0x38): each inner point is blended by t
 // with the average of two neighbouring control values (+0x40 and +0x58 sets).
-void fn_801BD828(u8* obj, f32 t) {
+void Trail_SmoothPoints(u8* obj, f32 t) {
     f32 tmp[0x190 / 4];
     f32 inv = lbl_805FFC08 - t;
     f32 half = lbl_805FFBD0;

@@ -1,5 +1,5 @@
 // Decompiled from drafts: SpiritDrumsMidi_Construct, Welding_FindGun, BrainToss_FindZoneObjects, Brazier_Init, ReactorLeak_Init,
-// AstralObstacleList_Collect, ArmWrestleMechArm_UpdateGauge, fn_80119C6C, fn_801223C0, UIElement_InitBase, AnimDefFindByHandle, fn_801F8628.
+// AstralObstacleList_Collect, ArmWrestleMechArm_UpdateGauge, fn_80119C6C, PropBlast_HitEntity, UIElement_InitBase, AnimDefFindByHandle, MultidirectionalSpikeRecognizer_SetAxisDirections.
 #include <math.h>
 #include <string.h>
 
@@ -25,7 +25,7 @@ void*  MemAllocCounted(s32 n);                                            // 0x8
 const char* FormatHashString(u32 hash);                                    // 0x801EB708
 
 void*  fn_80209814(void* v);                                          // 0x80209814
-u32    fn_8020A9A8(s32 handle);                                       // 0x8020A9A8
+u32    SoundVoice_IsActive(s32 handle);                                       // 0x8020A9A8
 
 u8*    MidiEventList_Init(u8* p);                                            // 0x8021F32C
 u8*    MidiFile_Construct(u8* p, u8* seq);                                   // 0x8021F368
@@ -236,7 +236,7 @@ void ArmWrestleMechArm_UpdateGauge(u8* self, f32 v) {
     bool still = (delta > -0.0001f && delta < 0.0001f);
     if (!still) {
         EnsureVoiceHandle();
-        if (fn_8020A9A8(*(s32*)(self + 0x2BC)) == 0) {
+        if (SoundVoice_IsActive(*(s32*)(self + 0x2BC)) == 0) {
             EnsureVoiceHandle();
             *(s32*)(self + 0x2BC) = PlaySound(0xA939364Fu, 0, 0, 0, 0, 1);
         }
@@ -322,7 +322,7 @@ void fn_80119C6C(u8* unused) {
 // Radial hit callback: for a hit info record (+0x0 other object, +0x4 hit data with position,
 // radius +0xC, strength +0x10/+0x14, values +0x18/+0x1A) builds a push vector falling off with
 // distance and calls the target's virtual +0x50 handler. Always returns 1.
-s32 fn_801223C0(u8* self, s32 unused, u8** info) {
+s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info) {
     if (self != info[0] && (*(s32(**)(u8*))(*(u8**)self + 0x4C))(self) == 0) {
         u8* pos = *(u8**)(self + 0x4);
         if ((*(u32*)(pos + 0x20) >> 1) & 1) {
@@ -376,7 +376,7 @@ u8* AnimDefFindByHandle(u8* defs, s32 handle) {
 // 0x801F8628
 // Stores the count at +0x1E0 and fills the unit vectors at +0xA8 (stride 0xC) from n signed-byte
 // xyz triples (zero length stays zero).
-void fn_801F8628(u8* obj, s8* src, s32 n) {
+void MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n) {
     *(s32*)(obj + 0x1E0) = n;
     u8* dst = obj;
     for (s32 i = 0; i < *(s32*)(obj + 0x1E0); i++) {

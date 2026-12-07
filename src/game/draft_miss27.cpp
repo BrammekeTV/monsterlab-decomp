@@ -305,7 +305,7 @@ static u8* RingTail(u8* q) {
 // Drops finished records from the tail of the ring buffer q, then, if the new tail record is
 // done (DiscRead_StepRequest == 1), clears it and pops one more entry off the global ring buffer.
 // Only q is read; callers pass two more arguments that the asm ignores.
-void fn_801E4918(u8* q, s32 /*unused*/ a, f32 /*unused*/ t) {
+void AsyncFile_PumpQueue(u8* q, s32 /*unused*/ a, f32 /*unused*/ t) {
     s32 head = *(s32*)(q + 0x10);
     if (head < 0 || *(s32*)(q + 0x14) < 0) return;
     u8* rec = RingTail(q);

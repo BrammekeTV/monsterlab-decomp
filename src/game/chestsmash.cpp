@@ -23,15 +23,15 @@ u8* fn_801B3308(void);                                            // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);                                   // 0x801B3310
 
-u8* fn_801F61AC(u8* p, s32 a);                                    // 0x801F61AC
+u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                                    // 0x801F61AC
 
-void fn_801F85E4(u8* p, const u8* src, s32 count);                // 0x801F85E4
+void MultidirectionalSpikeRecognizer_SetDirections(u8* p, const u8* src, s32 count);                // 0x801F85E4
 
 void fn_801F8F34(u8* p, f32 v);                                   // 0x801F8F34
 
 void fn_801F8FA0(u8* p, f32 v);                                   // 0x801F8FA0
 
-void fn_801F94B0(u8* p, s32 v);                                   // 0x801F94B0
+void DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                   // 0x801F94B0
 
 void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);  // 0x8032F028
 
@@ -107,7 +107,7 @@ void  UIWidgetPlayAnimLoop(void* widget, u32 anim, s32 count);      // 0x8019BB1
 
 s32   fn_8019BC80(u8* arg0, u32 arg1);                              // 0x8019BC80
 
-void  fn_801F916C(f32* out, u8* p, s32 a);                          // 0x801F916C
+void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);                          // 0x801F916C
 
 extern s32   gScreenHeight;         // 0x805F938C
 
@@ -166,8 +166,8 @@ u8* ChestSmash_Construct(u8* p) {
     *(s32*)(p + 0x90) = 0;
     *(s32*)(p + 0x94) = 0;
     *(s32*)(p + 0xA0) = 0;
-    fn_801F61AC(p + 0xA4, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F94B0(p + 0x160, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0xA4, *(s32*)(lbl_803C4298 + 0x38));
+    DirectionalSpikeRecognizer_Construct(p + 0x160, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x5E4) = 0;
     *(s32*)(p + 0x5E8) = 0;
     fn_8032F1E8(p + 0x5EC, (void*)fn_800389A4, (void*)fn_800385A8, 0x28, 4);
@@ -196,7 +196,7 @@ u8* ChestSmash_Construct(u8* p) {
     f32 dir[3] = {0.0f, -1.0f, 0.0f};
     PtrListAddUnique(fn_801B3308(), p + 0xA4);
     *(s32*)(p + 0x1F8) = 1;
-    fn_801F85E4(p + 0x160, (const u8*)dir, 1);
+    MultidirectionalSpikeRecognizer_SetDirections(p + 0x160, (const u8*)dir, 1);
     *(f32*)(p + 0x1FC) = 0.0f;
     *(f32*)(p + 0x200) = -1.0f;
     *(f32*)(p + 0x204) = 0.0f;
@@ -439,7 +439,7 @@ void ChestSmash_PlaceHitMarker(u8* arg0, f32 farg0) {
         }
         if (*(u8*)(arg0 + 0x1F0) != 0) {
             f32 out[4];
-            fn_801F916C(out, arg0 + 0x160, 0);
+            MultidirectionalSpikeRecognizer_PickDirection(out, arg0 + 0x160, 0);
             if (out[1] < lbl_805FCF00) behind = 1;
         }
         if (behind != 0) {

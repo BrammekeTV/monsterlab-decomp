@@ -58,7 +58,7 @@ extern "C" void fn_801D9028(u8* a3) { *(void**)a3 = lbl_80384430; }
 extern "C" void fn_8020EA34(u8* a3) { *(void**)a3 = lbl_80388D98; }
 
 // 0x801B3430
-extern "C" void fn_801B3430(u8* a3, s32 a4) {
+extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
     f32 v = *(f32*)lbl_805FFB08;
     *(void**)a3 = lbl_80383C68;
     *(s32*)(a3 + 4) = a4;

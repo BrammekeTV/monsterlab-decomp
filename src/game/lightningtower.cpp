@@ -21,7 +21,7 @@ void  CharacterSetLimb(u8* p, s32 idx, void* elem);
 
 s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 
-u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);
+u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
 
 extern u8*  lbl_805FAF78;          // 0x805FAF78 (lightning manager)
 
@@ -63,7 +63,7 @@ void LabReleaseMonster(u8* inv, u8* m);       // 0x80219908
 
 s32  MonsterPartsAllowedAtRank(u8* m);        // part_instance.cpp (BOOL)
 
-void fn_8020A474(s32 handle);                 // 0x8020A474
+void SoundVoice_ReleaseSound(s32 handle);                 // 0x8020A474
 
 void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
@@ -119,7 +119,7 @@ static s32 ListEntryPartWord(u8* t) {
 static void StopTutorialVoiceSlot(u8* hl) {
     u8* h = *(u8**)(hl + 0xC44);
     if (h != NULL) {
-        fn_8020A474(*(s32*)h);
+        SoundVoice_ReleaseSound(*(s32*)h);
         *(u8**)(hl + 0xC44) = NULL;
     }
 }
@@ -187,7 +187,7 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
                 u8* cur = *(u8**)(*(u8**)lbl_805FAF78 + i * 4 + 0xC50);
                 u8* want = *(u8**)(lbl_805FAF78 + i * 4 + 0xC04);
                 if (sel != -1 && cur != want) {
-                    if (cur != NULL) fn_8004EDD0(cur, 1, 0);
+                    if (cur != NULL) Entity_CompositeCharacterPart_SetActive(cur, 1, 0);
                     u8* vobj = *(u8**)(lbl_805FAF78 + i * 0x1A4 + 0x1A8);
                     if ((*(VFn*)(*(u8**)vobj + 0xC))(vobj) != NULL) {
                         u8* r = (*(VFn*)(*(u8**)vobj + 0xC))(vobj);
@@ -209,7 +209,7 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
                             u8* elem = (*(VFn*)(*(u8**)want2 + 0xCC))(want2);
                             CharacterSetLimb(m, i, elem);
                             u8* cur3 = *(u8**)(m + i * 4 + 0xC50);
-                            if (cur3 != NULL) fn_8004EDD0(cur3, 0, 1);
+                            if (cur3 != NULL) Entity_CompositeCharacterPart_SetActive(cur3, 0, 1);
                             if (lbl_805FAF78 != NULL && *(u8**)lbl_805FAF78 != NULL) {
                                 CharacterPlayLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
                             }
@@ -220,7 +220,7 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
         } else {
             for (s32 i = 0; i < 5; i++) {
                 u8* cur = *(u8**)(*(u8**)lbl_805FAF78 + i * 4 + 0xC50);
-                if (cur != NULL) fn_8004EDD0(cur, 0, 1);
+                if (cur != NULL) Entity_CompositeCharacterPart_SetActive(cur, 0, 1);
                 u8* vobj = *(u8**)(lbl_805FAF78 + i * 0x1A4 + 0x1A8);
                 if ((*(VFn*)(*(u8**)vobj + 0xC))(vobj) != NULL) {
                     u8* r = (*(VFn*)(*(u8**)vobj + 0xC))(vobj);

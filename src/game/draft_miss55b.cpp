@@ -5,8 +5,8 @@ extern "C" {
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 
 void fn_801B6F34(u8* p);                           // 0x801B6F34
-u8* fn_801F61AC(u8* arg0, s32 arg1);                        // 0x801F61AC
-void  fn_801F94B0(u8* p, s32 v);                        // 0x801F94B0
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                        // 0x801F61AC
+void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                        // 0x801F94B0
 void  Stitching_Tile_RemoveItem(u8* p, u8* item);                     // 0x800C9500
 void  fn_800C69DC(u8* obj);                             // 0x800C69DC
 
@@ -205,7 +205,7 @@ void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused 
 
 // 0x800CC71C
 // Ctor: base ctor, then vtable, flag byte 0 at +0x264, zeroed floats, and the sub-objects
-// set up from the level info block (lbl_803C4298 + 0x38) by fn_801F61AC and fn_801F94B0.
+// set up from the level info block (lbl_803C4298 + 0x38) by ScreenspacePositionDetector_Construct and DirectionalSpikeRecognizer_Construct.
 void* fn_800CC71C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     fn_800690D4(p, arg1, arg2, arg3);
@@ -214,8 +214,8 @@ void* fn_800CC71C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
     *(f32*)(p + 0x270) = 0.0f;
-    fn_801F61AC(p + 0x278, *(s32*)(lbl_803C4298 + 0x38));
-    fn_801F94B0(p + 0x334, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x278, *(s32*)(lbl_803C4298 + 0x38));
+    DirectionalSpikeRecognizer_Construct(p + 0x334, *(s32*)(lbl_803C4298 + 0x38));
     *(s32*)(p + 0x7C8) = 0;
     *(f32*)(p + 0x7B8) = 0.0f;
     *(f32*)(p + 0x7BC) = 0.0f;

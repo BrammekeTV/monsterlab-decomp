@@ -131,7 +131,7 @@ void*  MemAllocCounted(s32 n);                             // 0x801D40E0
 
 void*  fn_80209814(void* v);                           // 0x80209814
 
-u32    fn_8020A9A8(s32 handle);                        // 0x8020A9A8
+u32    SoundVoice_IsActive(s32 handle);                        // 0x8020A9A8
 
 extern void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
 
@@ -1223,7 +1223,7 @@ void ArmWrestleMechArm_UpdateMotion(u8* arg0, f32 dt) {
     if (delta > -0.0001f && delta < 0.0001f) {
         if (*(u8*)(arg0 + 0x2C4) != 0) {
             EnsureVoiceHandle();
-            if (fn_8020A9A8(*(s32*)(arg0 + 0x2C0)) == 0) {
+            if (SoundVoice_IsActive(*(s32*)(arg0 + 0x2C0)) == 0) {
                 EnsureVoiceHandle();
                 *(s32*)(arg0 + 0x2C0) = PlaySound(0x52CAA3D4u, 0, 0, 0, 0, 0);
             }

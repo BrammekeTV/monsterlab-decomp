@@ -21,7 +21,7 @@ s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b); // 0x8004D
 
 void  CharacterResolveLimbHandle(u8* p, s32 idx);                          // 0x8004DCEC
 
-u8*   fn_8004EDD0(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
+u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
 void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
@@ -83,7 +83,7 @@ void UpdatePartLoading(void) {
                 }
                 *(u32*)(*(u8**)(obj + 4) + 0x20) &= ~2u;
                 *(u32*)(*(u8**)(*(u8**)(lbl_805FAF78 + soff + 0x1A8) + 4) + 0x20) |= 0x8000;
-                fn_8004EDD0(*(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50), 1, 0);
+                Entity_CompositeCharacterPart_SetActive(*(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50), 1, 0);
                 u8* body2 = *(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50);
                 *(u32*)(body2 + 0x15C) |= 0x400000;
             }

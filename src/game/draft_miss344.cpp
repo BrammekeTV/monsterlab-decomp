@@ -14,7 +14,7 @@ void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // 0x801D681
 u8*    GetGlobalSettings(void);                                     // 0x801D2BF8
 void*  MemAllocDefault(u32 size);                                   // 0x801D4650
 
-void   fn_80009840(u8* p);                                          // 0x80009840
+void   UIView_BeginFrame(u8* p);                                          // 0x80009840
 void   fn_8003EA7C(u8* p);                                          // 0x8003EA7C
 f32    fn_800DE2AC(u8* zone);                                       // 0x800DE2AC
 void fn_8006D774(u8* p);                              // 0x8006D774
@@ -132,7 +132,7 @@ static void RenderEntry(u8* obj, s32 i, f32 height) {
     u8* cam = *(u8**)(lbl_803C4298 + 0x4);
     (*(GetMtxFn*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
     CameraSetMatrix(lbl_8047C640, mtx);
-    fn_80009840(lbl_803C4298);
+    UIView_BeginFrame(lbl_803C4298);
     fn_801719DC(entry);
     RestoreAttached(info);
     *(f32*)(obj + 0x38) = sx;

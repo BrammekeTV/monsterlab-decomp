@@ -21,9 +21,9 @@ void    ScopedLockDtor(ScopedLock* l, s32 flags);               // 0x801F53B0
 
 void    Entity_Teardown(u8* p);                                     // 0x801B4520
 
-void    fn_801B7A00(void* p);                                   // 0x801B7A00
+void    TriggerZone_FreeBuffer(void* p);                                   // 0x801B7A00
 
-void    fn_801BF398(u8* list, u8* item);                        // 0x801BF398
+void    LightningTree_Free(u8* list, u8* item);                        // 0x801BF398
 
 void    fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
 
@@ -195,7 +195,7 @@ void TriggerZone_Teardown(u8* arg0) {
     for (s32 i = 0; i < 2; i++) {
         u8* item = *(u8**)(arg0 + 0x17C + i * 4);
         if (item != NULL) {
-            fn_801BF398(lbl_8047C790, item);
+            LightningTree_Free(lbl_8047C790, item);
             *(void**)(arg0 + 0x17C + i * 4) = NULL;
         }
     }
@@ -210,7 +210,7 @@ void TriggerZone_Teardown(u8* arg0) {
     }
     *(s32*)(arg0 + 0x1AC) = 0;
     if (*(void**)(arg0 + 0x204) != NULL) {
-        fn_801B7A00(*(void**)(arg0 + 0x204));
+        TriggerZone_FreeBuffer(*(void**)(arg0 + 0x204));
         BufferFree(*(void**)(arg0 + 0x204));
         *(void**)(arg0 + 0x204) = NULL;
     }
@@ -245,7 +245,7 @@ void TriggerZone_Despawn(u8* arg0, s32 arg1) {
     for (i = 0; i < 2; i++) {
         u8* item = *(u8**)(slot + 0x17C);
         if (item != NULL) {
-            fn_801BF398(lbl_8047C790, item);
+            LightningTree_Free(lbl_8047C790, item);
             *(u8**)(slot + 0x17C) = NULL;
         }
         slot += 4;
@@ -698,7 +698,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
         for (s32 i = 0; i < 2; i++, p += 4) {
             u8* e = *(u8**)(p + 0x17C);
             if (e != NULL) {
-                fn_801BF398(lbl_8047C790, e);
+                LightningTree_Free(lbl_8047C790, e);
                 *(u8**)(p + 0x17C) = NULL;
             }
         }
