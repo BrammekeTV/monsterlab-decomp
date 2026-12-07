@@ -7,7 +7,7 @@
 // Globals (C++ linkage, as defined in the C++ leaf and game files).
 extern u8 lbl_805F98C0;               // 0x805F98C0 (byte flag)
 extern const char lbl_805F98FC[];     // 0x805F98FC (file mode string)
-extern u8 lbl_805FB470[];             // 0x805FB470 (function-pointer slot, called with 0)
+extern u8 gDiscAttentionCallback[];             // 0x805FB470 (function-pointer slot, called with 0)
 extern s32 lbl_805FBAA8;              // 0x805FBAA8
 extern s32 lbl_805FBAAC;              // 0x805FBAAC
 extern const char lbl_80386E80[];     // 0x80386E80 (string appended to the buffer)

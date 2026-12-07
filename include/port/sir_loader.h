@@ -332,7 +332,7 @@ typedef struct SirActionTable {
 #define UI_FONT_OBJ_SIZE_KIND0  0x0C
 #define UI_FONT_OBJ_SIZE_KIND1  0x128
 #define UI_FONT_PAGES           64     // page pointers at +0x24..+0x123
-#define UI_FONT_LIST_SIZE       0x0C   // slot 0xDB4 (lbl_805FB660)
+#define UI_FONT_LIST_SIZE       0x0C   // slot 0xDB4 (gFontList)
 #define UI_DRAW_SIZE            0x408  // slot 0xDB8 (lbl_805FB658)
 #define UI_PAD_SIZE             0x20   // slot 0xDBC (gUIPadState)
 

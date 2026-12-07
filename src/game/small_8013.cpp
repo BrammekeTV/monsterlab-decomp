@@ -39,7 +39,7 @@ extern s32   lbl_805FB354;          // 0x805FB354 (scroll direction)
 extern f32   lbl_805FB358;          // 0x805FB358 (scroll repeat timer)
 extern s32   gFriendListIndex;          // 0x805FB35C (list index)
 extern s32   gFriendListScrollOffset;          // 0x805FB360 (list scroll offset)
-extern s32   lbl_805FB368;          // 0x805FB368 (connection state, cleared on connect)
+extern s32   gConnectionState;          // 0x805FB368 (connection state, cleared on connect)
 extern s32   lbl_805FB36C;          // 0x805FB36C
 extern s32   lbl_805FB370;          // 0x805FB370
 extern s32   lbl_805FB374;          // 0x805FB374
@@ -49,7 +49,7 @@ extern s32   lbl_805FB384;          // 0x805FB384
 extern u32   gFriendDisplayOrder[];        // 0x803F0E30 (slot table)
 extern u32   gFriendSlotFlags[];        // 0x803F0F30 (flag table, indexed by slot table value)
 extern f32   lbl_803F0CD0[3];       // 0x803F0CD0 (three float slots)
-extern u8    lbl_803EA0D0[];        // 0x803EA0D0 (object passed to fn_8032F1E8)
+extern u8    gCollectedTriangles[];        // 0x803EA0D0 (object passed to fn_8032F1E8)
 extern f32   lbl_803F2068[3];       // 0x803F2068 (three float slots)
 extern u8    lbl_803F103C[];        // 0x803F103C (global object)
 extern u8    lbl_803F1030[];        // 0x803F1030 (global object handle)
@@ -115,12 +115,12 @@ u8* fn_80135380(u8* p, s32 del) {
 
 // 0x801399AC
 // Sets up the three-float state at lbl_803F0CD0 (values A, B, A) and starts the
-// fn_8032F1E8 animation on lbl_803EA0D0 with fn_801399E8 as its callback.
+// fn_8032F1E8 animation on gCollectedTriangles with fn_801399E8 as its callback.
 void fn_801399AC(void) {
     lbl_803F0CD0[0] = lbl_805FEF6C;
     lbl_803F0CD0[1] = lbl_805FEF68;
     lbl_803F0CD0[2] = lbl_805FEF6C;
-    fn_8032F1E8(lbl_803EA0D0, fn_801399E8, 0, 0x48, 0x180);
+    fn_8032F1E8(gCollectedTriangles, fn_801399E8, 0, 0x48, 0x180);
 }
 
 // 0x8013A03C
@@ -158,7 +158,7 @@ void FriendListUpdate(void) {
 // Clears the connection state words, resets the link layer (NetDriver_SetConnected, NetDriver_SetServerMode,
 // StatusFlags_Clear) and starts the network.
 void ServerConnect(void) {
-    lbl_805FB368 = 0;
+    gConnectionState = 0;
     lbl_805FB36C = 0;
     lbl_805FB370 = 0;
     lbl_805FB374 = 0;

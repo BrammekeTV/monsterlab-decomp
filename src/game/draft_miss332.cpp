@@ -37,7 +37,7 @@ void   fn_801DB0A0(void* obj, s32 a, s32 b);                 // 0x801DB0A0
 extern u8   gWorldState[];       // 0x803E6D00
 extern u8*  gBattle;             // 0x805FBBB8
 extern u8   lbl_803C4298[];      // 0x803C4298 (level info block)
-extern u8   lbl_803E9FC8[];      // 0x803E9FC8 (accumulated light/shadow data)
+extern u8   gZoneLightTable[];      // 0x803E9FC8 (accumulated light/shadow data)
 extern u8   lbl_80412B20[];      // 0x80412B20
 extern u8   lbl_8047C640[];      // 0x8047C640 (camera)
 extern u8   lbl_805F9000;        // 0x805F9000
@@ -123,20 +123,20 @@ static BOOL ZoneSlotIsType6(s32 zone) {
     return *(s32*)(*(u8**)(gWorldState + 0xB0) + zone * 0x30 + 4) == 6;
 }
 
-// Draws one zone object with the shared light vectors (colour A/B, direction E) from lbl_803E9FC8.
+// Draws one zone object with the shared light vectors (colour A/B, direction E) from gZoneLightTable.
 static void DrawZoneObj(void* obj) {
     f32 c[4], d[4], e[3];
-    c[0] = *(f32*)(lbl_803E9FC8 + 0xC0);
-    c[1] = *(f32*)(lbl_803E9FC8 + 0xC4);
-    c[2] = *(f32*)(lbl_803E9FC8 + 0xC8);
-    c[3] = *(f32*)(lbl_803E9FC8 + 0xCC);
-    d[0] = *(f32*)(lbl_803E9FC8 + 0xD0);
-    d[1] = *(f32*)(lbl_803E9FC8 + 0xD4);
-    d[2] = *(f32*)(lbl_803E9FC8 + 0xD8);
-    d[3] = *(f32*)(lbl_803E9FC8 + 0xDC);
-    e[0] = *(f32*)(lbl_803E9FC8 + 0xE0);
-    e[1] = *(f32*)(lbl_803E9FC8 + 0xE4);
-    e[2] = *(f32*)(lbl_803E9FC8 + 0xE8);
+    c[0] = *(f32*)(gZoneLightTable + 0xC0);
+    c[1] = *(f32*)(gZoneLightTable + 0xC4);
+    c[2] = *(f32*)(gZoneLightTable + 0xC8);
+    c[3] = *(f32*)(gZoneLightTable + 0xCC);
+    d[0] = *(f32*)(gZoneLightTable + 0xD0);
+    d[1] = *(f32*)(gZoneLightTable + 0xD4);
+    d[2] = *(f32*)(gZoneLightTable + 0xD8);
+    d[3] = *(f32*)(gZoneLightTable + 0xDC);
+    e[0] = *(f32*)(gZoneLightTable + 0xE0);
+    e[1] = *(f32*)(gZoneLightTable + 0xE4);
+    e[2] = *(f32*)(gZoneLightTable + 0xE8);
     fn_801DAFEC(obj, e, d, c);
     fn_801DB0A0(obj, 0, 0);
 }
@@ -167,7 +167,7 @@ void fn_80133E60(u8* arg0) {
     fn_801D6780();
     lbl_805FB324 = 0;
     lbl_805FB320 = 0.0f;
-    // Find the first zone for which ZoneLightAppend reports 0 (it fills the lbl_803E9FC8 tables).
+    // Find the first zone for which ZoneLightAppend reports 0 (it fills the gZoneLightTable tables).
     for (s32 i = 0; i <= *(s32*)(*(u8**)gWorldState + 0x4); i++) {
         if (ZoneLightAppend(*(u8**)(*(u8**)gWorldState + 0x1A4) + i * gZoneResourceSize, 0) == 0) break;
     }
@@ -175,20 +175,20 @@ void fn_80133E60(u8* arg0) {
     // Weighted accumulation of the table entries into the light sets.
     f32 sumA = 0.0f, sumB = 0.0f, sumC = 0.0f;
     f32 d[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    f32* A = (f32*)(lbl_803E9FC8 + 0xC0);   // vec4
-    f32* B = (f32*)(lbl_803E9FC8 + 0xD0);   // vec4
-    f32* E = (f32*)(lbl_803E9FC8 + 0xE0);   // vec3
+    f32* A = (f32*)(gZoneLightTable + 0xC0);   // vec4
+    f32* B = (f32*)(gZoneLightTable + 0xD0);   // vec4
+    f32* E = (f32*)(gZoneLightTable + 0xE0);   // vec3
     A[0] = A[1] = A[2] = A[3] = 0.0f;
     B[0] = B[1] = B[2] = B[3] = 0.0f;
     E[0] = E[1] = E[2] = 0.0f;
 
-    u8* tbl0C = *(u8**)(lbl_803E9FC8 + 0x0C);
-    u8* tbl3C = *(u8**)(lbl_803E9FC8 + 0x3C);
-    u8* tbl54 = *(u8**)(lbl_803E9FC8 + 0x54);
-    u8* tbl24 = *(u8**)(lbl_803E9FC8 + 0x24);
-    u8* tbl6C = *(u8**)(lbl_803E9FC8 + 0x6C);
-    u8* tbl84 = *(u8**)(lbl_803E9FC8 + 0x84);
-    u8* tbl9C = *(u8**)(lbl_803E9FC8 + 0x9C);
+    u8* tbl0C = *(u8**)(gZoneLightTable + 0x0C);
+    u8* tbl3C = *(u8**)(gZoneLightTable + 0x3C);
+    u8* tbl54 = *(u8**)(gZoneLightTable + 0x54);
+    u8* tbl24 = *(u8**)(gZoneLightTable + 0x24);
+    u8* tbl6C = *(u8**)(gZoneLightTable + 0x6C);
+    u8* tbl84 = *(u8**)(gZoneLightTable + 0x84);
+    u8* tbl9C = *(u8**)(gZoneLightTable + 0x9C);
     f32 total = lbl_805FB320;
     u32 count = lbl_805FB324;
     for (u32 i = 0; i < count; i++) {
@@ -196,7 +196,7 @@ void fn_80133E60(u8* arg0) {
         if (total > -0.0001f && total < 0.0001f) {
             w = 1.0f;
         } else {
-            w = *(f32*)(*(u8**)(lbl_803E9FC8 + 0xB4) + i * 4) / total;
+            w = *(f32*)(*(u8**)(gZoneLightTable + 0xB4) + i * 4) / total;
         }
         f32* v0C = (f32*)(tbl0C + i * 0x10);
         f32* v3C = (f32*)(tbl3C + i * 0x10);

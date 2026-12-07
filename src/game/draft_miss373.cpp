@@ -33,7 +33,7 @@ void fn_80168D1C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168D1C
 void fn_801691A8(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801691A8
 
 extern u8  lbl_80400FF0[];               // 0x80400FF0 (renderer matrix block: +0x10 GX matrix, +0x58 model, +0x88 view x model, +0xE8 view)
-extern f32 lbl_805FB510;                 // 0x805FB510
+extern f32 gCurrentModelScale;                 // 0x805FB510
 extern f32 lbl_805FF2A8;   // 0x805FF2A8 (default float of the effect parameter block)
 extern f32 lbl_805FF2AC;   // 0x805FF2AC (default float of the effect parameter block)
 extern f32 lbl_805FF2B0;   // 0x805FF2B0 (default float of the effect parameter block)
@@ -156,7 +156,7 @@ void fn_80155724(u8* m) {
     for (s32 i = 0; i < 12; i++) {
         model[i] = in[i];
     }
-    lbl_805FB510 = 0.0f;
+    gCurrentModelScale = 0.0f;
     for (s32 i = 0; i < 12; i++) {
         comb[i] = c[i];
     }

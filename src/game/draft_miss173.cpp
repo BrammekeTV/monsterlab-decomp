@@ -61,7 +61,7 @@ extern f32 lbl_803466D0[];          // 0x803466D0
 extern u8  gAsyncFileQueue[];          // 0x8048A8B4 (archive handle table)
 extern u8  lbl_8048A8E0[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
 
-extern u8  lbl_805FB8C8[];          // 0x805FB8C8 (zlib stream-active flag byte)
+extern u8  gZlibStreamActive[];          // 0x805FB8C8 (zlib stream-active flag byte)
 extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes)
 extern f32 lbl_80600020;            // 0x80600020 (0.0f)
 }
@@ -322,7 +322,7 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
             buf[off + 1] = 0xA6;
             buf[off + 2] = 0xA7;
             buf[off + 3] = 0xA8;
-            lbl_805FB8C8[0] = 1;
+            gZlibStreamActive[0] = 1;
             buf[off + 4] = 0xA9;
             *(u8**)(p + 0x78) = buf;
             *(s32*)(p + 0x50) = AsyncFile_QueueRead(gAsyncFileQueue, *(s32*)(p + 0x54), buf, (len + 0x1F) & 0xFFFFFFE0u,

@@ -43,10 +43,10 @@ extern f32 lbl_80600370;               // 32768.0 style scale constant
 extern f32 lbl_805FF648;               // float default for the object's float fields
 extern f32 lbl_805FF64C;               // float default for the object's scale field
 extern f32 lbl_805FFB68;               // float zero
-extern s32 lbl_805FB550;               // stride element count
-extern s32 lbl_805FB554;               // row count
+extern s32 gFrameBufferWidth;               // stride element count
+extern s32 gFrameBufferHeight;               // row count
 extern u8* lbl_805FB608;               // heap object (slot +0 = alloc)
-extern u8 lbl_8051E600[];              // object passed to fn_80234418
+extern u8 gAudioAlarm[];              // object passed to fn_80234418
 extern u8 lbl_8051E680[];              // 0x28-byte records
 extern u8 gVoiceSlots[];              // sound voices, 0x114 each
 extern u8 lbl_805FBAB8;                // flag byte, cleared after fn_80234418
@@ -68,9 +68,9 @@ void TextureCopyJob_CopySlice(void* arg0, u8* arg1, s32 arg2) {
 
     fn_80151014();
     fn_80151244();
-    while (i < lbl_805FB554) {
+    while (i < gFrameBufferHeight) {
         u8* src = (u8*)fn_80150DD4();
-        memcpy(arg1 + off, src + i * lbl_805FB550 * 2, lbl_805FB550 * 2);
+        memcpy(arg1 + off, src + i * gFrameBufferWidth * 2, gFrameBufferWidth * 2);
         off += arg2;
         i += 1;
     }
@@ -243,7 +243,7 @@ void Audio_PauseForHomeMenu(void) {
         *(s32*)(lbl_8051E680 + 0x24) = 6;
     }
     if (lbl_805FBAB8 != 0) {
-        fn_80234418(lbl_8051E600);
+        fn_80234418(gAudioAlarm);
         lbl_805FBAB8 = 0;
     }
 }

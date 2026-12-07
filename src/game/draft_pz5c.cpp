@@ -52,7 +52,7 @@ extern char gMusicNameBuffer[];          // 0x80559CF8 (0x80-byte music name buf
 extern char lbl_803875D0[];          // 0x803875D0 (log strings)
 extern s32  lbl_80386064[];          // 0x80386064
 
-extern void* lbl_805FB968;           // 0x805FB968
+extern void* gMovieCurrentTarget;           // 0x805FB968
 extern u32  lbl_805FB9B4;            // 0x805FB9B4
 extern u32  lbl_805FB9BC;            // 0x805FB9BC
 extern u32  lbl_805FB9C4;            // 0x805FB9C4
@@ -329,7 +329,7 @@ void fn_801F4E8C(u8* p) {
         break;
     default: {
         s32 r = ((ScriptCbP)gScriptFuncs[lbl_805F9804].fn)(p);
-        if (r == 0 && (intptr_t)lbl_805FB968 == 3) fn_801F4DFC(p);
+        if (r == 0 && (intptr_t)gMovieCurrentTarget == 3) fn_801F4DFC(p);
         break;
     }
     }

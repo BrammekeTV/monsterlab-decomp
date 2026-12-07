@@ -23,7 +23,7 @@ extern u8  lbl_80388DC0[];      // 0x80388DC0 (vtable)
 
 extern u8  lbl_8047C640[];      // 0x8047C640 (camera)
 
-extern const char* lbl_805F8F90;// 0x805F8F90
+extern const char* gQuestIconPrefix;// 0x805F8F90
 
 extern f32 lbl_805FD5E0;        // 0x805FD5E0
 extern f32 lbl_805FD5E4;        // 0x805FD5E4
@@ -57,10 +57,10 @@ void* QuestFormatIconName(s8 arg0) {
     char buf[0x108];
     void* tex;
 
-    SysSprintf(buf, "%squest_icon_%03d", lbl_805F8F90, arg0);
+    SysSprintf(buf, "%squest_icon_%03d", gQuestIconPrefix, arg0);
     tex = TextureLoadShared(buf);
     if (tex == NULL) {
-        SysSprintf(buf, "%squest_icon_placeholder", lbl_805F8F90);
+        SysSprintf(buf, "%squest_icon_placeholder", gQuestIconPrefix);
         tex = TextureLoadShared(buf);
     }
     return tex;

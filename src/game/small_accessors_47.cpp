@@ -6,16 +6,16 @@
 
 extern u8* lbl_805FAF78;
 extern u8* gTroublescopeState;
-extern s32 lbl_805F8288;
-extern s32 lbl_805FAF84;
-extern s32 lbl_805FAF88;
+extern s32 gTroublescopePartDef;
+extern s32 gTroublescopeSlot;
+extern s32 gTroublescopePartImage;
 extern u8 lbl_805FB098;
 extern u8 lbl_805FB0A8;
 extern u8 lbl_805FB0AA;
 extern s32 lbl_805FB0E8;
 extern f32 lbl_805FD318;
 extern f32 lbl_805FD300;
-extern s32 lbl_805FB12C;
+extern s32 gExperimentSoundCount;
 extern u8 lbl_805FB131;
 extern s32 lbl_805FB1A8;
 
@@ -118,13 +118,13 @@ BOOL Troublescope_GetInventoryPosString(void) {
 }
 
 // 0x8001FB78
-s32 Troublescope_GetPartID(void) { return lbl_805F8288; }
+s32 Troublescope_GetPartID(void) { return gTroublescopePartDef; }
 
 // 0x8001FB80
-s32 Troublescope_GetPartInventoryPos(void) { return lbl_805FAF84; }
+s32 Troublescope_GetPartInventoryPos(void) { return gTroublescopeSlot; }
 
 // 0x8001FC68
-BOOL Troublescope_GetPartImage(void) { return lbl_805FAF88; }
+BOOL Troublescope_GetPartImage(void) { return gTroublescopePartImage; }
 
 // 0x8001FC7C
 u32 Troublescope_IsMonsterLoaded(void) { return *(s32*)(gTroublescopeState + 0x1C); }
@@ -146,7 +146,7 @@ u32 CreateEntityPartCallback(u32 a3, u32 a4) { return 0; }
 void SetNPCDefaultAnimation(u32 a3) { lbl_805FB0E8 = a3; }
 
 // 0x80070F40
-void ClearExperimentSounds(void) { lbl_805FB12C = 0; }
+void ClearExperimentSounds(void) { gExperimentSoundCount = 0; }
 
 // 0x80074D68
 void minigame_gameflow_control_pause_transition(void) { lbl_805FB131 = 1; }

@@ -44,7 +44,7 @@ extern u8 gWorldState[];            // 0x803E6D00
 
 extern u8 lbl_803C4298[];           // 0x803C4298
 
-extern u8* lbl_805FB120;            // 0x805FB120 (tracked actor)
+extern u8* gTrackedActor;            // 0x805FB120 (tracked actor)
 extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
 extern s32 lbl_805FB124;            // 0x805FB124
 extern u8 lbl_8035B8F0[];            // 0x8035B8F0 (vtable)
@@ -106,7 +106,7 @@ void fn_8006FD18(void) {
             u8* sub = *(u8**)(actor + 0x9C);
             u32 hash = sub != NULL ? *(u32*)(sub + 0x8) : 0;
             if (hash == kHashTestObj) {
-                lbl_805FB120 = actor;
+                gTrackedActor = actor;
                 ScopedLock lock;
                 ScopedLockCtor(&lock);
                 (*(VFn*)(*(u8**)actor + 0x18))(actor, 0);

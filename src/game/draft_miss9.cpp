@@ -106,7 +106,7 @@ u32 fn_80122E88(u32 button) {
 // Ends the display list being recorded (flushes its unflushed tail, submits or queues it), advances
 // to the next of the 17 display lists (draining the deferred queue when no list is free) and
 // begins recording into it. Does nothing when no list is being recorded.
-// (The original passes the render-thread object &lbl_805FB594 as a hidden first argument to the
+// (The original passes the render-thread object &gRendThreadState as a hidden first argument to the
 // Rend* thread calls; the repo's prototypes drop it.)
 void Rend_NextDisplayList(void) {
     if (gViewportCount == 0) {

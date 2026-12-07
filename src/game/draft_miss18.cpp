@@ -58,7 +58,7 @@ extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to
 extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_803F22D8[];                // 0x803F22D8
 extern const char lbl_8036CF70[];          // 0x8036CF70 (defect texture path pieces)
-extern const char lbl_80375E18[];          // 0x80375E18 ("EndTest\n")
+extern const char gStrEndTest[];          // 0x80375E18 ("EndTest\n")
 extern const char gStrNotFound[];          // 0x80354800 ("Not found")
 extern const char gStrNotFoundUpper[];          // 0x8035480C ("NOT FOUND")
 extern const char gEmptyString[];          // 0x805F8200 (empty string)
@@ -71,11 +71,11 @@ extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
 extern u8   gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 extern u8   lbl_805FB24C;                  // 0x805FB24C
-extern const char* lbl_805FB258;           // 0x805FB258 (last defect text)
+extern const char* gDefectText;           // 0x805FB258 (last defect text)
 extern s32  gConnectionFlags;                  // 0x805FB418 (connection state flags)
 extern s32  gTextureLoadCounter;                  // 0x805FB4B0
 extern s32  lbl_805FB4B4;                  // 0x805FB4B4
-extern u8   lbl_805FB594[];                // 0x805FB594
+extern u8   gRendThreadState[];                // 0x805FB594
 extern s32  lbl_805FB5C4;                  // 0x805FB5C4
 extern s32  lbl_805FB5C8;                  // 0x805FB5C8
 extern s32  lbl_805FB5CC;                  // 0x805FB5CC
@@ -84,7 +84,7 @@ extern s32  lbl_805FB5E0;                  // 0x805FB5E0 (frame time ring index)
 extern s32  lbl_805FB5E4;                  // 0x805FB5E4 (ring count)
 extern u32  lbl_805FB5E8;                  // 0x805FB5E8 (last timestamp, high word)
 extern u32  lbl_805FB5EC;                  // 0x805FB5EC (last timestamp, low word)
-extern u8   lbl_805FB5F0[];                // 0x805FB5F0 (timer object)
+extern u8   gStatsTimer[];                // 0x805FB5F0 (timer object)
 extern s32  lbl_805FB628;                  // 0x805FB628
 extern s32  lbl_805FB62C;                  // 0x805FB62C
 extern s32  lbl_805FB630;                  // 0x805FB630
@@ -221,7 +221,7 @@ void DebugDrawStats(void) {
     f32 spC;
     f32 sp8;
 
-    u64 t = fn_801425DC(lbl_805FB5F0);
+    u64 t = fn_801425DC(gStatsTimer);
     u32 lo = (u32)t;
     u32 hi = (u32)(t >> 32);
     u64 prev = ((u64)lbl_805FB5E8 << 32) | lbl_805FB5EC;
@@ -262,7 +262,7 @@ void DebugDrawStats(void) {
         strcat(sp210, sp110);
     }
     if (lbl_805FB5CC != 0) {
-        fn_8015EB28(lbl_805FB594, &spC, &sp8);
+        fn_8015EB28(gRendThreadState, &spC, &sp8);
         SysSprintf(sp10, "  FPS=%.1f/%d (%.2fmsec)", spC, (s32)(0.5f + sp8), 1000.0f / spC);
         strcat(sp210, sp10);
     }
@@ -281,7 +281,7 @@ void DebugDrawStats(void) {
 // 0x80116A20
 // Looks up the texture of defect `arg0`: builds "<prefix><formatted defect record>" and finds it by
 // name (falling back to "<prefix><default suffix>"), and stores the defect's display text (string
-// table lookup of its name hash) in lbl_805FB258.
+// table lookup of its name hash) in gDefectText.
 void* DefectGetTexture(s32 arg0) {
     char sp128[0x100];
     char sp28[0x100];
@@ -311,7 +311,7 @@ void* DefectGetTexture(s32 arg0) {
             if (id == -1) str = gStrNotFoundUpper;
         }
     }
-    lbl_805FB258 = str;
+    gDefectText = str;
     if (tex == NULL) {
         strcpy(sp28, lbl_8036CF70 + 0x48);
         strcat(sp28, lbl_8036CF70 + 0x68);
@@ -431,7 +431,7 @@ void EndTest(void) {
     void* file = *(void**)lbl_803F22D8;
     *(s32*)(lbl_803F22D8 + 0x304) = 0;
     if (file == NULL) return;
-    fn_80333424(lbl_80375E18, file);
+    fn_80333424(gStrEndTest, file);
 }
 
 }  // extern "C"

@@ -47,10 +47,10 @@ extern u8   lbl_805F95D0;           // 0x805F95D0
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
-extern u8*  lbl_805FB610;           // 0x805FB610
+extern u8*  gSgCurrentObject;           // 0x805FB610
 extern u8*  lbl_805FB75C;           // 0x805FB75C (main view)
 extern s32  lbl_805FB778;           // 0x805FB778
-extern u8*  lbl_805FB800;           // 0x805FB800 (pointer to saved aspect pair)
+extern u8*  gSavedAspectPtr;           // 0x805FB800 (pointer to saved aspect pair)
 extern u8   lbl_805FB858;           // 0x805FB858
 extern s32* lbl_805FB8A0;           // 0x805FB8A0 (pointer to an s32 passed as the 4th arg of NodePool_Construct)
 }
@@ -142,15 +142,15 @@ void fn_801CAA10(u8* arg0, s32 arg1, u8* arg2) {
                 s32 counter = *(s32*)(gSgDrawStats + 0x34);
                 sp[0] = a; sp[1] = b; sp[2] = c; sp[3] = d;
                 sp[4] = a; sp[5] = b; sp[6] = c; sp[7] = d;
-                lbl_805FB610 = obj;
+                gSgCurrentObject = obj;
                 *(s32*)(gSgDrawStats + 0x34) = counter + 1;
                 u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
                 (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), sp, e);
-                lbl_805FB610 = obj;
+                gSgCurrentObject = obj;
                 void* drawObj = *(void**)(node + 0x74);
                 fn_80155724(mtx);
                 fn_801873C0(drawObj, 0, 1);
-                lbl_805FB610 = NULL;
+                gSgCurrentObject = NULL;
                 e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
                 (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), sp, e);
             }
@@ -211,9 +211,9 @@ void Fog_ApplyRecord(u8* arg0) {
     a = ClampByte(a);
     lbl_805FB778 = r | ((g << 8) | ((a << 24) | (b << 16)));
     f32 d = *(f32*)(arg0 + 0x68);
-    f32 limit = *(f32*)(lbl_805FB800 + 0x10);
+    f32 limit = *(f32*)(gSavedAspectPtr + 0x10);
     if (d > limit) d = limit;
-    *(f32*)(lbl_805FB800 + 0xC) = d;
+    *(f32*)(gSavedAspectPtr + 0xC) = d;
     *(f32*)(lbl_805FB75C + 0x198) = d;
     fn_8016E304(lbl_805FB75C);
     f32 col[4];

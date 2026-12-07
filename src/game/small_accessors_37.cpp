@@ -23,8 +23,8 @@ extern "C" u8*  fn_80142500(void*);
 extern "C" void fn_801D66C4(f32, f32);
 
 extern u8* lbl_805FBBE0;
-extern u8 lbl_805FB5F0[];
-extern u8* lbl_805FB800;
+extern u8 gStatsTimer[];
+extern u8* gSavedAspectPtr;
 extern f32 lbl_805FFD54;
 extern u8* lbl_805FAFB0;
 
@@ -68,11 +68,11 @@ extern "C" void RenderObjectModel_SetTransform(u8* a3, u8* a4, u8* a5, u8* a6) {
 extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(lbl_805FBBE0); }
 
 // 0x8016E2FC
-extern "C" u8* fn_8016E2FC(void) { return fn_80142500(lbl_805FB5F0); }
+extern "C" u8* fn_8016E2FC(void) { return fn_80142500(gStatsTimer); }
 
 // 0x801D6780
 extern "C" void fn_801D6780(void) {
-    u8* p = lbl_805FB800;
+    u8* p = gSavedAspectPtr;
     fn_801D66C4(*(f32*)(p + 8), *(f32*)(p + 12));
 }
 

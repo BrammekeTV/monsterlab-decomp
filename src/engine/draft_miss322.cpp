@@ -135,7 +135,7 @@ extern u8   lbl_80478570[];         // 0x80478570 (camera data: axes at +0xC/+0x
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 extern f32  lbl_805F95C8;           // 0x805F95C8 (150.0f)
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
-extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (audio state block)
+extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio state block)
 extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
 extern u8   gSoundTable[];         // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 extern f32  gMasterVolume;           // 0x805F98C4
@@ -200,7 +200,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
         FormatLocalizedName(nameBuf, (s32)(intptr_t)(*(u8**)(desc + 0x0) + 0x18), gTextLanguage);  // lint:ok
         if (lbl_805FBAA4 != 0) {
             if (MusicLoad(audio, nameBuf) == 0 && MusicLoad(audio, *(u8**)(desc + 0x0) + 0x18) == 0) return -1;
-            while (*(s32*)(lbl_8051DAD0 + 0x174) != 0) {
+            while (*(s32*)(gMusicStreamBlocks + 0x174) != 0) {
                 SleepMicroseconds(0, 100);
             }
         } else {
@@ -243,7 +243,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     s32 savedBusy = gAudioBusy;
     gAudioBusy = 1;
     if (lbl_805FBAA4 != 0 && *(s32*)(desc + 0x14) == 2) {
-        *(void**)(*(u8**)(desc + 0x0) + 0x4) = *(void**)(lbl_8051DAD0 + 0x154);
+        *(void**)(*(u8**)(desc + 0x0) + 0x4) = *(void**)(gMusicStreamBlocks + 0x154);
     }
     if (*(void**)(*(u8**)(desc + 0x0) + 0x4) == NULL) {
         gAudioBusy = savedBusy;
@@ -367,7 +367,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     *(s32*)(slot + 0x8) = vidx;
     *(u8**)(voice + 0xC) = slot;
     if (lbl_805FBAA4 != 0 && *(s32*)(desc + 0x14) == 2) {
-        *(s32*)(lbl_8051DAD0 + 0x14C) = *(s32*)(voice + 0x0);
+        *(s32*)(gMusicStreamBlocks + 0x14C) = *(s32*)(voice + 0x0);
     } else {
         DspVoice_SetupFromHeader(*(u8**)(*(u8**)(desc + 0x0) + 0x4), *(s32*)(voice + 0x0), (s32)((*(u32*)(slot + 0x50) >> 9) & 1));
     }

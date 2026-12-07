@@ -48,8 +48,8 @@ extern u8          gTextureSlots[];           // 0x803C75C8 (0x7D0 records of 0x
 extern MEMAllocator lbl_803F2870;            // 0x803F2870
 extern const char  lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
 
-extern const char  lbl_805F8EB8[];           // 0x805F8EB8 (".sir" file name format)
-extern const char  lbl_805F8EDC[];           // 0x805F8EDC (id-name buffer format)
+extern const char  gSirNameFormat[];           // 0x805F8EB8 (".sir" file name format)
+extern const char  gIdNameFormat[];           // 0x805F8EDC (id-name buffer format)
 
 extern s32         lbl_805FB038;             // 0x805FB038 (number of combat part zones)
 extern u8*         gTextureLoadBuffer;             // 0x805FB220 (texture load buffer)
@@ -58,7 +58,7 @@ extern u8          lbl_805FB228;             // 0x805FB228
 extern s32         lbl_805FB22C;             // 0x805FB22C
 extern s32         gNextTextureSlot;             // 0x805FB230
 extern s32         gTextureSlotsInUse;             // 0x805FB234
-extern u8*         lbl_805FB2B8;             // 0x805FB2B8 name entry state (0x18 bytes)
+extern u8*         gNameEntryState;             // 0x805FB2B8 name entry state (0x18 bytes)
 
 extern u8*         lbl_805FB5A8;             // 0x805FB5A8 (texture manager)
 extern u8*         lbl_805FB608;             // 0x805FB608 (heap-like object, free function at +4)
@@ -76,7 +76,7 @@ void* TextureLoadShared(const char* name) {
     void* handle;
 
     u32 hash = StringHash(name);
-    SysSprintf(path1, lbl_805F8EB8, lbl_8036C8DC);
+    SysSprintf(path1, gSirNameFormat, lbl_8036C8DC);
     s32 id = fn_801E5F48(gIdPool, path1, hash);
     char* shortName = fn_801D8ADC((char*)name);
     u8* tex = fn_8016A08C(shortName);
@@ -97,7 +97,7 @@ void* TextureLoadShared(const char* name) {
             *(void**)rec = IdPoolNext(gIdPool);
             *(s32*)(rec + 0x4) = 0;
             *(s32*)(rec + 0x38) = 0;
-            SysSprintf((char*)(rec + 8), lbl_805F8EDC);
+            SysSprintf((char*)(rec + 8), gIdNameFormat);
             *(s32*)(rec + 0x3C) = 0;
             rec += 0x40;
         }
@@ -108,7 +108,7 @@ void* TextureLoadShared(const char* name) {
         }
     }
     u8* dst = gTextureLoadBuffer;
-    SysSprintf(path2, lbl_805F8EB8, lbl_8036C8DC);
+    SysSprintf(path2, gSirNameFormat, lbl_8036C8DC);
     void* loaded = SirLoad(gIdPool, path2, dst, 0xC0000, (s32)hash);
     BOOL ok;
     if (loaded == (void*)-1) {
@@ -204,7 +204,7 @@ void AnimActor_Destroy(u8* arg0) {
 // (max 0xF characters; a full buffer overwrites the last one). Ignored while locked (+0x14)
 // and for a leading space.
 void EnterName_AddLetter(const char* a0) {
-    u8* st = lbl_805FB2B8;
+    u8* st = gNameEntryState;
     if (*(u8*)(st + 0x14) != 0) return;
     s32 n = *(s32*)(st + 0x10);
     if (n == 0 && *a0 == 0x20) return;
@@ -213,9 +213,9 @@ void EnterName_AddLetter(const char* a0) {
     if ((s8)raw != 0) {
         if (n < 0xF) {
             s32 cur = *(s32*)(st + 0x10);
-            lbl_805FB2B8[cur] = raw;
+            gNameEntryState[cur] = raw;
             *(s32*)(st + 0x10) = cur + 1;
-            lbl_805FB2B8[*(s32*)(lbl_805FB2B8 + 0x10)] = 0;
+            gNameEntryState[*(s32*)(gNameEntryState + 0x10)] = 0;
             return;
         }
         st[n - 1] = raw;
@@ -223,7 +223,7 @@ void EnterName_AddLetter(const char* a0) {
     }
     if (n > 0) {
         *(s32*)(st + 0x10) = *(s32*)(st + 0x10) - 1;
-        lbl_805FB2B8[*(s32*)(lbl_805FB2B8 + 0x10)] = 0;
+        gNameEntryState[*(s32*)(gNameEntryState + 0x10)] = 0;
     }
 }
 
@@ -231,7 +231,7 @@ void EnterName_AddLetter(const char* a0) {
 // Name entry: adds a space unless the entry is locked.
 void EnterName_AddSpace(void) {
     char c;
-    if (*(u8*)(lbl_805FB2B8 + 0x14) == 0) {
+    if (*(u8*)(gNameEntryState + 0x14) == 0) {
         c = 0x20;
         EnterName_AddLetter(&c);
     }
@@ -241,7 +241,7 @@ void EnterName_AddSpace(void) {
 // Name entry: deletes the last character unless the entry is locked.
 void EnterName_DelLetter(void) {
     char c;
-    if (*(u8*)(lbl_805FB2B8 + 0x14) == 0) {
+    if (*(u8*)(gNameEntryState + 0x14) == 0) {
         c = 0;
         EnterName_AddLetter(&c);
     }

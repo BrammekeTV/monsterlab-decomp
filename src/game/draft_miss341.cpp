@@ -24,7 +24,7 @@ f32 sinf(f32 x);
 extern f32 lbl_805FE380;
 
 extern u8 lbl_805FB0E3[];
-extern u8* lbl_805FB0FC;
+extern u8* gConversationBoxText;
 extern void* gSplashScreenSlots[];
 extern void* lbl_805FAFE0;
 
@@ -105,9 +105,9 @@ void ShowConversationPopup(u32 /*character*/, s32 textId) {   // script signatur
     UIElement_PlayUIAnim(0x3BD6A2A1U, 0xA0DD766CU);
     void* widget = ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEU);
     if (widget != NULL) {
-        lbl_805FB0FC = (u8*)UIWidgetFindChild(widget, 0xF8F01FECU);
+        gConversationBoxText = (u8*)UIWidgetFindChild(widget, 0xF8F01FECU);
         void* other = UIWidgetFindChild(widget, 0x9D8A77U);
-        UISetText(lbl_805FB0FC, NULL, 1);
+        UISetText(gConversationBoxText, NULL, 1);
         UISetText(other, NULL, 1);
     }
     UIText_SetString_TextID(0xF8F01FECU, textId);

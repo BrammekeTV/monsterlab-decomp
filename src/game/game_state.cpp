@@ -19,7 +19,7 @@ extern u8   gWorldState[];                   // 0x803E6D00
 extern u8   gFlag805FB948;                   ORIG(0x805FB948)  // two-player mode?
 extern u8*  gSaveSystem;                     // 0x805FBBE0
 extern u8*  lbl_805FBBC8;
-extern f32  lbl_805F95A0, lbl_805FB314, lbl_805FB300;
+extern f32  gTimeScale, lbl_805FB314, lbl_805FB300;
 extern u8   gIgcMode, lbl_805FB1A1, lbl_805FB1A0;     // gIgcMode: camera_script.cpp
 extern s32  gCameraLocks;
 struct Character;
@@ -72,7 +72,7 @@ extern "C" void GameStateReset(GameState* g) {
     g->unk138 = 0;
     g->turnTimer[0] = -1.0f;
     g->turnTimer[1] = -1.0f;
-    lbl_805F95A0 = 1.0f;
+    gTimeScale = 1.0f;
     lbl_805FB314 = 0.0f;
     gIgcMode = 0;
     lbl_805FB1A1 = 0;

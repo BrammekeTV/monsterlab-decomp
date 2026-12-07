@@ -94,8 +94,8 @@ extern f32 lbl_805F9408;
 extern u8 gCurrentMemPool[];
 extern u8* lbl_805FB010;
 extern u8* gBattleScene;
-extern u8* lbl_805FB01C;
-extern u8* lbl_805FB020;
+extern u8* gStoredFighterA;
+extern u8* gStoredFighterB;
 extern u8 lbl_805FB024;
 extern u8 lbl_805FB025;
 extern u8 lbl_805FB030[];
@@ -107,9 +107,9 @@ extern u8 lbl_805FB0E3[];
 extern u8 lbl_805FB0E4;
 extern s32 lbl_805FB0E8;
 extern s32 lbl_805FB0EC;
-extern u32 lbl_805FB0F0;
+extern u32 gConversationFlags;
 extern u8* gConversationTextWidget;
-extern u8* lbl_805FB0FC;
+extern u8* gConversationBoxText;
 
 extern f32 lbl_803475E0[];
 extern f32 lbl_805FEB0C;
@@ -350,7 +350,7 @@ void fn_8003CF7C(f32 dt) {
                 obj = BattleScene_Init(obj);
             }
             gBattleScene = obj;
-            BattleScene_Start(obj, lbl_805FB01C, lbl_805FB020);
+            BattleScene_Start(obj, gStoredFighterA, gStoredFighterB);
         } else if (gBattle != NULL) {
             u8* a = (u8*)MemAllocCounted(0x48);
             u8* a2 = a;
@@ -366,17 +366,17 @@ void fn_8003CF7C(f32 dt) {
             }
             BattleSetIntroOutro(gBattle, b2);
         }
-        u8* f1 = *(u8**)(lbl_805FB01C + 0x1C);
+        u8* f1 = *(u8**)(gStoredFighterA + 0x1C);
         if (f1 != NULL) f1 -= 0xC48;
         (*(VFnIF*)(*(u8**)f1 + 0x20))(f1, 0, 0.0f);
-        u8* f2 = *(u8**)(lbl_805FB020 + 0x1C);
+        u8* f2 = *(u8**)(gStoredFighterB + 0x1C);
         if (f2 != NULL) f2 -= 0xC48;
         (*(VFnIF*)(*(u8**)f2 + 0x20))(f2, 0, 0.0f);
 
-        u8* o2 = *(u8**)(lbl_805FB020 + 0x1C);
+        u8* o2 = *(u8**)(gStoredFighterB + 0x1C);
         if (o2 != NULL) o2 -= 0xC48;
         u8* pos2 = *(u8**)(o2 + 0x4);
-        u8* o1 = *(u8**)(lbl_805FB01C + 0x1C);
+        u8* o1 = *(u8**)(gStoredFighterA + 0x1C);
         f32 x2 = *(f32*)(pos2 + 0x0);
         f32 y2 = *(f32*)(pos2 + 0x4);
         f32 z2 = *(f32*)(pos2 + 0x8);
@@ -432,7 +432,7 @@ void fn_8003CF7C(f32 dt) {
                     f32 tx = x2 + ox;
                     f32 ty = y2 + oy;
                     f32 tz = z2 + oz;
-                    u8* o = *(u8**)(lbl_805FB020 + 0x1C);
+                    u8* o = *(u8**)(gStoredFighterB + 0x1C);
                     if (o != NULL) o -= 0xC48;
                     u8* tp = *(u8**)(o + 0x4);
                     *(f32*)(tp + 0x0) = tx;
@@ -608,7 +608,7 @@ void ConversationUpdate(f32 dt) {
             UIActivationGrid_SetEnabled(1);
             lbl_805FB0E2 = 0;
         }
-        if (((lbl_805FB0F0 >> 1) & 1) && lbl_805FB0E8 != 0 && gActiveConversation != NULL) {
+        if (((gConversationFlags >> 1) & 1) && lbl_805FB0E8 != 0 && gActiveConversation != NULL) {
             u8* d = gActiveConversation;
             f32 len = AnimGetLength((*(void* (**)(u8*))(*(u8**)d + 0x10))(d));
             f32 t = AnimGetTime((*(void* (**)(u8*))(*(u8**)gActiveConversation + 0x10))(gActiveConversation));
@@ -619,7 +619,7 @@ void ConversationUpdate(f32 dt) {
                 } else {
                     (*(VFnI*)(*(u8**)d + 0x88))(d, lbl_805FB0E8);
                 }
-                lbl_805FB0F0 &= 0xFFFFFFFD;
+                gConversationFlags &= 0xFFFFFFFD;
             }
         }
     }
@@ -633,25 +633,25 @@ void ConversationUpdate(f32 dt) {
         }
     }
     if (lbl_805FB0E3[0] != 0 && gConversationStarted == 0) {
-        if (UIElement_IsUIAnimPlaying(0x3BD6A2A1u) == 0 && lbl_805FB0FC != NULL
+        if (UIElement_IsUIAnimPlaying(0x3BD6A2A1u) == 0 && gConversationBoxText != NULL
             && WasButtonPressed(1) != 0) {
-            f32 pos = *(f32*)(lbl_805FB0FC + 0x14C);
-            if (*(u32*)(lbl_805FB0FC + 0x64) & 0x10000) {
+            f32 pos = *(f32*)(gConversationBoxText + 0x14C);
+            if (*(u32*)(gConversationBoxText + 0x64) & 0x10000) {
                 pos *= lbl_805F9408;
             }
-            if (UIText_IsLastPageShown(lbl_805FB0FC) != 0) {
+            if (UIText_IsLastPageShown(gConversationBoxText) != 0) {
                 lbl_805FB0E3[0] = 0;
             } else {
-                if (fn_8019DC48(lbl_805FB0FC) > 1) {
-                    s32 n = fn_8019DC48(lbl_805FB0FC);
-                    s32 last = fn_8019DC50(lbl_805FB0FC) / n;
+                if (fn_8019DC48(gConversationBoxText) > 1) {
+                    s32 n = fn_8019DC48(gConversationBoxText);
+                    s32 last = fn_8019DC50(gConversationBoxText) / n;
                     if (pos >= (f32)last) {
-                        UIText_NextPage(lbl_805FB0FC);
+                        UIText_NextPage(gConversationBoxText);
                         goto doneInput;
                     }
                 }
-                *(f32*)(lbl_805FB0FC + 0x14C) =
-                    1.0f + ((f32)*(s32*)(lbl_805FB0FC + 0x150) / lbl_805F9408);
+                *(f32*)(gConversationBoxText + 0x14C) =
+                    1.0f + ((f32)*(s32*)(gConversationBoxText + 0x150) / lbl_805F9408);
             }
         }
     doneInput:
@@ -661,10 +661,10 @@ void ConversationUpdate(f32 dt) {
             }
             UIElement_PlayUIAnim(0x3BD6A2A1u, 0xC54D0D97u);
         }
-    } else if (lbl_805FB0E3[0] == 0 && lbl_805FB0FC != NULL
+    } else if (lbl_805FB0E3[0] == 0 && gConversationBoxText != NULL
                && UIElement_IsUIAnimPlaying(0x3BD6A2A1u) == 0) {
         UIScreen_PopScreen(0xBEF77BAEu);
-        lbl_805FB0FC = NULL;
+        gConversationBoxText = NULL;
     }
 }
 

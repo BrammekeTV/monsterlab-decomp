@@ -30,7 +30,7 @@ extern u8  gConnectionLock[];                  // 0x80556AB0 (connection lock ob
 extern s32 gConnectionNesting;                    // 0x805FBB48 (connection nesting counter)
 extern s32 gConnectionFlags;                    // 0x805FB418 (connection state flags)
 extern s32 lbl_805FBA30;                    // 0x805FBA30 (home button icon state)
-extern f32 lbl_805FBA80;                    // 0x805FBA80
+extern f32 gScreenWidthScale;                    // 0x805FBA80
 extern f32 lbl_806002D8;                    // 0x806002D8
 extern s32 lbl_805FB970, lbl_805FB974;     // 0x805FB970 / 0x805FB974 (movie / session flags)
 extern u8* lbl_805FB964;                    // 0x805FB964 (session object, vtable call)
@@ -39,7 +39,7 @@ extern u32 lbl_805F90E8[];                  // 0x805F90E8 (two screen-hash ids)
 extern u8  lbl_803C4298[];                  // 0x803C4298 (level info block)
 extern u8  lbl_803F22D8[];                  // 0x803F22D8 (global object)
 extern u8  lbl_803F22C8[];                  // 0x803F22C8 (global object handle)
-extern void (*lbl_803F2830[])(void);        // 0x803F2830 (callback table)
+extern void (*gFrameCallbacks[])(void);        // 0x803F2830 (callback table)
 extern s32 gFrameCallbackCount;                    // 0x805FB458 (callback table count)
 
 // 0x8014034C
@@ -123,7 +123,7 @@ void ClearNetError(void) {
 void HandleHomeButtonIcon(void) {
     if (lbl_805FBA30 != 1) return;
     if (PadButtonPressedEdge(0x108B)) {
-        HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+        HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
     }
 }
 
@@ -204,6 +204,6 @@ extern "C" void FrameCallbacks_RunAll(void);
 // Calls every registered function in the table (count in gFrameCallbackCount), in order.
 void FrameCallbacks_RunAll(void) {
     for (s32 i = 0; i < gFrameCallbackCount; i++) {
-        lbl_803F2830[i]();
+        gFrameCallbacks[i]();
     }
 }

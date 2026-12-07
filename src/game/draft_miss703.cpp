@@ -44,7 +44,7 @@ extern u8* gGameDb;
 extern u8  lbl_803C4298[];
 extern u8  lbl_804DD140[];
 extern u8  lbl_805FBBE0[];
-extern const char* lbl_805F8F90;
+extern const char* gQuestIconPrefix;
 extern s32 lbl_805FB960;
 extern f32 lbl_80347290[];
 extern f32 lbl_805FE558;
@@ -158,10 +158,10 @@ void QuestLogBook_Open(u8* arg0) {
         u8* rec = table + idx * 0x1C;
         s8 icon = *(s8*)(rec + 0x18);
         if (icon != 0 && icon != -1) {
-            SysSprintf(name, "%squest_icon_%03d", lbl_805F8F90, (s32)icon);
+            SysSprintf(name, "%squest_icon_%03d", gQuestIconPrefix, (s32)icon);
             u8* tex = TextureLoadShared(name);
             if (tex == NULL) {
-                SysSprintf(name, "%squest_icon_placeholder", lbl_805F8F90);
+                SysSprintf(name, "%squest_icon_placeholder", gQuestIconPrefix);
                 tex = TextureLoadShared(name);
             }
             *(u8**)(arg0 + 0x30) = tex;

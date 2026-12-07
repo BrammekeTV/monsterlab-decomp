@@ -34,7 +34,7 @@ extern u8 lbl_80556A98[];
 extern u8 lbl_80556AE0[];
 extern u8 lbl_805FAFC8[];   // s32 word
 
-extern u8 lbl_805FB138[];   // pointer slot
+extern u8 gDanceObject[];   // pointer slot
 
 extern f32 lbl_805FFAC0;    // float constant, the 1/3 factor of the average at +0x3C
 extern f32 lbl_805FFAF4;    // float constant compared against the alarm period
@@ -73,7 +73,7 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         }
         fn_801B3378(fn_801B3308(), p + 0x8C);
         fn_801B3378(fn_801B3308(), p + 0x14C);
-        *(u8**)lbl_805FB138 = NULL;
+        *(u8**)gDanceObject = NULL;
         __destroy_arr(p + 0x20C, (void (*)(void*, s32))SegmentPath_Delete, 0xC, 4);
         DrumMotionRecognizer_Delete(p + 0x14C, -1);
         DrumMotionRecognizer_Delete(p + 0x8C, -1);

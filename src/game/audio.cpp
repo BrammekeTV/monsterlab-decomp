@@ -43,7 +43,7 @@ char*  strncpy(char* dst, const char* src, size_t n);
 
 extern MEMAllocator lbl_803F2870;   // 0x803F2870
 
-extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
+extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
 
 extern u8   lbl_805F98C1;           // 0x805F98C1
 
@@ -68,7 +68,7 @@ u32 RandomU32(void);                                            // 0x80143460
 
 extern u8 gAudio[];
 
-extern u8 lbl_805FBBB2[];
+extern u8 gSfxMuted[];
 
 extern "C" {
 void PortSoundLogPlay(const void* snd, s32 result);     // PC port (port_sound_log.cpp)
@@ -90,9 +90,9 @@ struct SoundDesc {
 
 static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3);
 
-extern u8  lbl_8055C9A8[];           // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
+extern u8  gListenerForward[];           // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
 
-extern u8  lbl_8055C9D8[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
+extern u8  gListenerUp[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
 
 void  fn_8020B068(s32 a3);                                        // 0x8020B068
 
@@ -147,7 +147,7 @@ void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);
 
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);
 
-extern const char lbl_805F8EB8[];
+extern const char gSirNameFormat[];
 
 extern const char lbl_8036C8B8[];
 
@@ -187,7 +187,7 @@ static s32 PlaySoundAtBody(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
     if (arg0 == NULL || *(u8**)arg0 == NULL || *(s32*)fn_80208CE8() == 0) return -1;
     u8* hdr = *(u8**)arg0;
     if (hdr != NULL && *(u16*)(hdr + 0xC) != 0) return SoundVoice_Alloc(arg0, arg1, arg2, arg3);
-    if (lbl_805FBBB2[0] != 0) return -1;
+    if (gSfxMuted[0] != 0) return -1;
     f32 jitter = (f32)*(u8*)(arg0 + 7);
     s32 count = *(u8*)(arg0 + 4);
     u32 idx;
@@ -311,7 +311,7 @@ void* VoiceLoadShared(u8* name, void* dst, s32 size) {
     if (found == 0) {
         return IdPoolNext(gIdPool);
     }
-    SysSprintf(buf, lbl_805F8EB8, lbl_8036C8B8);
+    SysSprintf(buf, gSirNameFormat, lbl_8036C8B8);
     return SirLoad(gIdPool, buf, dst, (u32)size, (s32)hash);
 }
 
@@ -406,17 +406,17 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     strncpy(buf, name, room - 1);
     buf[room - 1] = 0;
     strcat(buf, ".dsp");
-    if (*(s32*)(lbl_8051DAD0 + 0xB4) != 0) {
-        fn_80203DE8(audio, lbl_8051DAD0);
+    if (*(s32*)(gMusicStreamBlocks + 0xB4) != 0) {
+        fn_80203DE8(audio, gMusicStreamBlocks);
     }
     GameLog(1, 2, "SOUNDDEBUG: LoadMusicAsync %s\n", buf);
     GameLog(1, 2, "SOUNDDEBUG: Trying to stream %s\n", buf);
     u8* file = NULL;
     if (lbl_805F98C1 != 0) {
         if (slot == 0) {
-            if (DVDOpen(buf, lbl_8051DAD0) == 0) return -1;
+            if (DVDOpen(buf, gMusicStreamBlocks) == 0) return -1;
         } else if (slot == 1) {
-            if (DVDOpen(buf, lbl_8051DAD0 + 0x3C) == 0) return -1;
+            if (DVDOpen(buf, gMusicStreamBlocks + 0x3C) == 0) return -1;
         } else {
             return -1;
         }
@@ -437,29 +437,29 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);
     u8* aligned = (u8*)(((uintptr_t)gDspDataRaw[slot] + 0x1F) & ~(uintptr_t)0x1F);
-    *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94) = aligned;
+    *(u8**)(gMusicStreamBlocks + slot * 4 + 0x94) = aligned;
     gDspDataAligned[slot] = aligned;
-    *(u16*)(lbl_8051DAD0 + 0x78) = 0;
-    *(s32*)(lbl_8051DAD0 + 0x7C) = 0;
+    *(u16*)(gMusicStreamBlocks + 0x78) = 0;
+    *(s32*)(gMusicStreamBlocks + 0x7C) = 0;
     if (lbl_805F98C1 != 0) {
-        *(s32*)(lbl_8051DAD0 + 0x80) = *(s32*)(lbl_8051DAD0 + 0x34);
+        *(s32*)(gMusicStreamBlocks + 0x80) = *(s32*)(gMusicStreamBlocks + 0x34);
     } else {
-        *(s32*)(lbl_8051DAD0 + 0x80) = *(s32*)(file + 0x7C);
+        *(s32*)(gMusicStreamBlocks + 0x80) = *(s32*)(file + 0x7C);
     }
-    *(s32*)(lbl_8051DAD0 + 0x84) = 0;
-    s32 length = *(s32*)(lbl_8051DAD0 + 0x80);
+    *(s32*)(gMusicStreamBlocks + 0x84) = 0;
+    s32 length = *(s32*)(gMusicStreamBlocks + 0x80);
     if (length > 0x10000) length = 0x10000;
     u32 head = (u32)length & 0xFFFFFFE0u;          // bytes read into the buffer, 32-byte aligned
     u32 rest = 0x10000 - head;
-    u8* dst = *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94);
+    u8* dst = *(u8**)(gMusicStreamBlocks + slot * 4 + 0x94);
     memset(dst + head, 0, rest);
     DCFlushRange(dst + head, rest);
     if (lbl_805F98C1 != 0) {
         if (slot == 1) {
-            *(s32*)(lbl_8051DAD0 + 0xB4) = 7;
+            *(s32*)(gMusicStreamBlocks + 0xB4) = 7;
         }
     } else {
-        FileStream_Read(file + 0x1C, *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94), (s32)head);
+        FileStream_Read(file + 0x1C, *(u8**)(gMusicStreamBlocks + slot * 4 + 0x94), (s32)head);
     }
     return 0;
 }
@@ -472,35 +472,35 @@ s32 MusicLoad(u8* arg0, u8* arg1) {
     strcpy(buf, (const char*)(lbl_803865F0 + 0x5B8));
     strcat(buf, (const char*)arg1);
     strcat(buf, lbl_805F98E4);
-    if (lbl_805FBAA4 != 0 && *(s32*)(lbl_8051DAD0 + 0x174) != 0) {
-        fn_80203DE8(arg0, lbl_8051DAD0 + 0xC0);
-        while (*(volatile s32*)(lbl_8051DAD0 + 0x174) != 0) {
+    if (lbl_805FBAA4 != 0 && *(s32*)(gMusicStreamBlocks + 0x174) != 0) {
+        fn_80203DE8(arg0, gMusicStreamBlocks + 0xC0);
+        while (*(volatile s32*)(gMusicStreamBlocks + 0x174) != 0) {
             WAIT_FOR_INTERRUPT();
         }
     }
     GameLog(1, 2, (const char*)(lbl_803865F0 + 0x5C8), buf);
     GameLog(1, 2, (const char*)(lbl_803865F0 + 0x594), buf);
-    if (DVDOpen(buf, lbl_8051DAD0 + 0xC0) == 0) return -1;
+    if (DVDOpen(buf, gMusicStreamBlocks + 0xC0) == 0) return -1;
     lbl_805FBB9C = 0x10020;
     lbl_805FBB98 = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x10020u);
     if (lbl_805FBB98 == NULL) return -1;
     memset(lbl_805FBB98, 0, lbl_805FBB9C);
-    s32 size = *(s32*)(lbl_8051DAD0 + 0xF4);
-    *(s16*)(lbl_8051DAD0 + 0x138) = 0;
+    s32 size = *(s32*)(gMusicStreamBlocks + 0xF4);
+    *(s16*)(gMusicStreamBlocks + 0x138) = 0;
     u8* aligned = (u8*)(((uintptr_t)lbl_805FBB98 + 0x1F) & ~(uintptr_t)0x1F);
     lbl_805FBB94 = aligned;
-    *(u8**)(lbl_8051DAD0 + 0x154) = aligned;
-    *(s32*)(lbl_8051DAD0 + 0x13C) = 0;
-    *(s32*)(lbl_8051DAD0 + 0x140) = size;
-    *(s32*)(lbl_8051DAD0 + 0x144) = 0;
+    *(u8**)(gMusicStreamBlocks + 0x154) = aligned;
+    *(s32*)(gMusicStreamBlocks + 0x13C) = 0;
+    *(s32*)(gMusicStreamBlocks + 0x140) = size;
+    *(s32*)(gMusicStreamBlocks + 0x144) = 0;
     s32 chunk = 0x10000;
     if (size <= 0x10000) chunk = size;
     s32 head = chunk & ~0x1F;
     u32 rest = (u32)(0x10000 - head);
-    u8* tail = *(u8**)(lbl_8051DAD0 + 0x154) + head;
+    u8* tail = *(u8**)(gMusicStreamBlocks + 0x154) + head;
     memset(tail, 0, rest);
-    DCFlushRange(*(u8**)(lbl_8051DAD0 + 0x154) + head, rest);
-    *(s32*)(lbl_8051DAD0 + 0x174) = 7;
+    DCFlushRange(*(u8**)(gMusicStreamBlocks + 0x154) + head, rest);
+    *(s32*)(gMusicStreamBlocks + 0x174) = 7;
     return 1;
 }
 
@@ -516,7 +516,7 @@ s32 PlaySoundAt(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
 // 0x8020AA3C
 // Sets listener id's forward vector.
 void AudioSetListenerFwd(s32 id, const Vec3* v) {
-    f32* dst = (f32*)(lbl_8055C9A8 + id * 12);
+    f32* dst = (f32*)(gListenerForward + id * 12);
     dst[0] = v->x;
     dst[1] = v->y;
     dst[2] = v->z;
@@ -525,7 +525,7 @@ void AudioSetListenerFwd(s32 id, const Vec3* v) {
 // 0x8020AA68
 // Sets listener id's up vector.
 void AudioSetListenerUp(s32 id, const Vec3* v) {
-    f32* dst = (f32*)(lbl_8055C9D8 + id * 12);
+    f32* dst = (f32*)(gListenerUp + id * 12);
     dst[0] = v->x;
     dst[1] = v->y;
     dst[2] = v->z;

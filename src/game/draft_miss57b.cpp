@@ -33,7 +33,7 @@ extern u8 gGame[];
 extern u8 gWorldState[];
 extern void* lbl_805FAFB8;                                 // global object pointer
 extern u8* lbl_805FAFD8;                                   // global object pointer
-extern u8* lbl_805FB188;                                   // global object pointer
+extern u8* gSpawnTable;                                   // global object pointer
 extern void* lbl_805FBBE0;                                 // save block pointer
 extern u8 lbl_803C4298[];                                  // level info block
 extern u8 lbl_8035FC48[];                                  // vtable (address only)
@@ -246,9 +246,9 @@ s32 fn_800CD744(u8* arg0) {
 
 // 0x800D6E14
 void fn_800D6E14(f32 farg0) {
-    if (lbl_805FB188 != NULL && WorldGetPhase(gGame + 0xD5F0) == 2 &&
+    if (gSpawnTable != NULL && WorldGetPhase(gGame + 0xD5F0) == 2 &&
         *(s32*)(lbl_803C4298 + 0x18) == 5 && fn_800E6BD4() == 0) {
-        SpawnTableUpdate(lbl_805FB188, farg0);
+        SpawnTableUpdate(gSpawnTable, farg0);
     }
 }
 

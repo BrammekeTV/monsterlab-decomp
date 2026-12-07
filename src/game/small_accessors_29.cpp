@@ -13,7 +13,7 @@ extern u8 lbl_805F91E0[];
 extern u8 lbl_805F98B8[];
 extern u8 lbl_805FB130;
 
-extern u8 lbl_805FB470[];
+extern u8 gDiscAttentionCallback[];
 extern u8 lbl_805FB638[];
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
@@ -148,7 +148,7 @@ extern "C" void fn_801467F8(s32 a3) {
 
 // 0x80146800
 extern "C" void DvdStream_SetErrorCallback(s32 a3) {
-    *(s32*)lbl_805FB470 = a3;
+    *(s32*)gDiscAttentionCallback = a3;
 }
 
 // 0x80147988

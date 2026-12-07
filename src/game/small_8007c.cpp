@@ -39,7 +39,7 @@ u8*   WeldingGun_DeletingDtor(u8* p, s32 del);                                  
 
 extern "C++" void* gEventMgr;                 // 0x805FB6C8
 extern u8    gWorldState[];             // 0x803E6D00 (+0xC: frame delta)
-extern u8    lbl_805FB138[];            // dance object pointer block
+extern u8    gDanceObject[];            // dance object pointer block
 extern u8    gWeldingState[];            // welding state pointer block
 extern u8    lbl_8035ADA0[];            // vtable
 extern u8    lbl_8047C640[];            // camera
@@ -63,7 +63,7 @@ typedef u8* (*VirtPtrFn)(u8* obj);
 // delta, and the object's virtual slot 0x10 supplies the sub-object that is updated with it.
 void UpdateDanceAnimation(void* a0, f32 a1) {
     u8* p = (u8*)a0;
-    u8* g = *(u8**)lbl_805FB138;
+    u8* g = *(u8**)gDanceObject;
     if (g != NULL) {
         f32 speed = *(f32*)(*(u8**)(g + 0x6cc) + 0x8);
         f32 t = fn_8033F200(speed, a1) / a1;

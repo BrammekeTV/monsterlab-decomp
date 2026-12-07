@@ -30,7 +30,7 @@ s32   WaypointRef_IsValid(u8* key);                                 // 0x801C71E
 extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first word points at the world data)
 
 extern const u32 lbl_803881B4[];         // 0x803881B4 (emitter id -> emitter hash)
-extern s32 lbl_805F90D8;                 // 0x805F90D8 (current screen hash)
+extern s32 gCurrentScreenHash;                 // 0x805F90D8 (current screen hash)
 extern s32 lbl_805FB6B8;                 // 0x805FB6B8
 extern u8  gDefaultNodeRef[];               // 0x805FB710 (default id record)
 }
@@ -194,7 +194,7 @@ void BrainHandUpdateHeldChunk(u32 /*0x5A*/ a0) {
 // toggles combat HUD input.
 void SetHitBoxes(BOOL a0) {
     s32 on = (a0 != 0) ? 1 : 0;
-    switch ((u32)lbl_805F90D8) {
+    switch ((u32)gCurrentScreenHash) {
     case 0xF5F0817Au:
         FriendListHideFloaty(1);
         fn_8013C444(on);

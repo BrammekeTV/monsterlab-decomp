@@ -161,7 +161,7 @@ BOOL     fn_801E4B2C(u8* obj, u32* handle);                  // 0x801E4B2C
 
 extern u8   gAsyncFileQueue[];
 
-extern u8   lbl_805FB8C8[];
+extern u8   gZlibStreamActive[];
 }
 
 typedef s32 (*VFnII)(void*, s32);
@@ -339,7 +339,7 @@ u8*      fn_8019552C(u8* list, s32 index);                       // 0x8019552C (
 
 f32     fn_801AA728(u8* entry);                                 // 0x801AA728 (leaf)
 
-extern u32 lbl_805F9690;            // 0x805F9690 (invalid-handle sentinel)
+extern u32 gInvalidRequestHandle;            // 0x805F9690 (invalid-handle sentinel)
 
 s32    DiscRead_StepRequest(u8* e);                                       // 0x80204210
 
@@ -656,7 +656,7 @@ static u8* QueueTakeSlot(void) {
 // (generation << 7 | slot index); with no slot returns the invalid-handle sentinel.
 static u32 QueueMakeHandle(u8* slot) {
     u8* t = gAsyncFileQueue;
-    u32 handle = lbl_805F9690;
+    u32 handle = gInvalidRequestHandle;
     if (slot != NULL) {
         *(s32*)(slot + 0x4) = 1;
         *(s32*)(slot + 0x20) = 0;
@@ -2468,7 +2468,7 @@ s32 fn_801E5E90(u8* arg0, u32* arg1) {
             return 0;
         }
         if (*(s32*)(e + 0x78) != 0) {
-            lbl_805FB8C8[0] = 0;
+            gZlibStreamActive[0] = 0;
         }
         sp8 = *(u32*)(e + 0x50);
         fn_801E4B2C(gAsyncFileQueue, &sp8);

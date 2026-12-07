@@ -47,8 +47,8 @@ extern u8 gGame[];                         // 0x803B53A0
 extern u8 gWorldState[];                   // 0x803E6D00
 extern u8 lbl_803C4298[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
 extern u8 lbl_805FB0E1;
-extern s32* lbl_805FB0F4;
-extern u32 lbl_805FB0F0;
+extern s32* gConversationVoiceHandle;
+extern u32 gConversationFlags;
 extern void* gActiveConversation;
 extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
@@ -92,8 +92,8 @@ extern u8 gGame[];                         // 0x803B53A0
 extern u8 gWorldState[];                   // 0x803E6D00
 extern u8 lbl_803C4298[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
 extern u8 lbl_805FB0E1;
-extern s32* lbl_805FB0F4;
-extern u32 lbl_805FB0F0;
+extern s32* gConversationVoiceHandle;
+extern u32 gConversationFlags;
 extern void* gActiveConversation;
 extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
@@ -105,9 +105,9 @@ extern f32 lbl_805FEB48;                   // 2.0f
 
 extern u8* lbl_805FBBE0;                   // save block pointer
 extern s32 lbl_805F90A0;
-extern char lbl_803F2210[];
+extern char gMonsterNameText[];
 
-extern f32 lbl_805FB3F0;
+extern f32 gSelectedMonsterHealth;
 extern f32 lbl_805FB3F4;
 extern f32 lbl_805FB3F8;
 extern f32 lbl_805FB3FC;
@@ -142,8 +142,8 @@ void* CharacterSetPresetMonster(u8*, s32, s32);                           // 0x8
 s32  LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                       // 0x800ED944 (lightning callback)
 u32   StringHash(const char* s);
 extern u8 lbl_8047C7AC[];
-extern s32 lbl_805FB1D8[];
-extern s32 lbl_805FB1E0[];
+extern s32 gLaserLocators[];
+extern s32 gLaserEffects[];
 extern s32 lbl_805FB6B8;
 extern u32 gLightningHashCache;
 extern u8 gLightningHashCached;
@@ -163,7 +163,7 @@ void  fn_80188EDC(const char* text, s32* w, s32* h);        // 0x80188EDC (text 
 void  fn_80188F00(const char* fmt, ...);                    // 0x80188F00
 
 extern u8 lbl_80348F38[];                  // dispatch table
-extern u8 lbl_80412BE0[];                  // screen size record
+extern u8 gScreenSize[];                  // screen size record
 
 extern const char lbl_805F96C0[];          // default system message
 extern const char lbl_805F96C8[];          // line separator
@@ -264,16 +264,16 @@ void StartNISFSM(u32 a0) {
 // Ends the current conversation: releases its handle and state, clears button presses, tells the
 // player entity (event 0x6877205C), resumes exploration enemies and restores the HUD / path state.
 void StopConversation(void) {
-    if (lbl_805FB0F4 != NULL) {
-        SoundVoice_ReleaseSound(*lbl_805FB0F4);
-        lbl_805FB0F4 = NULL;
+    if (gConversationVoiceHandle != NULL) {
+        SoundVoice_ReleaseSound(*gConversationVoiceHandle);
+        gConversationVoiceHandle = NULL;
     }
     SessionResetUnk204(gGame + 0x5C8);
-    u32 flags = lbl_805FB0F0 & ~2u;
+    u32 flags = gConversationFlags & ~2u;
     gConversationTextWidget = 0;
     gConversationStarted = 0;
     lbl_805FB0E8 = 0;
-    lbl_805FB0F0 = flags;
+    gConversationFlags = flags;
     if (gActiveConversation != NULL) gActiveConversation = NULL;
     WasButtonPressed(1);
     WasButtonPressed(0xC);
@@ -390,8 +390,8 @@ void SetNextExperiment(u32 a0) {
 void TransmitMonster(void) {
     u8* ev = (u8*)EventPost(0x3F, NULL);
     if (ev == NULL) return;
-    strcpy((char*)(ev + 0x14), lbl_803F2210);
-    *(f32*)(ev + 0x4) = lbl_805FB3F0;
+    strcpy((char*)(ev + 0x14), gMonsterNameText);
+    *(f32*)(ev + 0x4) = gSelectedMonsterHealth;
     *(f32*)(ev + 0x8) = lbl_805FB3F4;
     *(f32*)(ev + 0xC) = lbl_805FB3F8;
     *(f32*)(ev + 0x10) = lbl_805FB3FC;
@@ -679,7 +679,7 @@ s32 NodeRef_Resolve(u8* ref) {
 
 // 0x800EC45C
 // Starts laser a1 (slot 0 or 1) on entity a0: posts event 0x27 (unless flagged 0x4000000), then
-// for player-type entities (state flag 0x40 uses the global slots lbl_805FB1D8/1E0, flag 0x20
+// for player-type entities (state flag 0x40 uses the global slots gLaserLocators/1E0, flag 0x20
 // uses the slots in the entity at +0xC2C/+0xC34) stores the target word *a2 and lazily
 // creates the laser effect (fn_801C3EA4 with a3), then starts it (fn_801C5C60).
 void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
@@ -695,10 +695,10 @@ void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
     s32 flags = *(s32*)(*(u8**)(e + 0x4) + 0x1C);
     if (flags & 0x40) {
         if (a1 >= 0 && a1 < 2) {
-            s32 had = lbl_805FB1E0[a1];
-            lbl_805FB1D8[a1] = *(s32*)(uintptr_t)a2;
-            if (had == 0) lbl_805FB1E0[a1] = (s32)(intptr_t)fn_801C3EA4(lbl_8047C7AC, (s32)a3);  // lint:ok
-            fn_801C5C60(lbl_805FB1E0[a1]);
+            s32 had = gLaserEffects[a1];
+            gLaserLocators[a1] = *(s32*)(uintptr_t)a2;
+            if (had == 0) gLaserEffects[a1] = (s32)(intptr_t)fn_801C3EA4(lbl_8047C7AC, (s32)a3);  // lint:ok
+            fn_801C5C60(gLaserEffects[a1]);
         }
     } else if (flags & 0x20) {
         if (a1 >= 0 && a1 < 2) {
@@ -926,8 +926,8 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
             }
             s32 w, h;
             fn_80188EDC(line, &w, &h);
-            lbl_805FB628 = (*(s32*)lbl_80412BE0 - w) / 2;
-            lbl_805FB62C = y + (*(s32*)(lbl_80412BE0 + 4) / 2 - h);
+            lbl_805FB628 = (*(s32*)gScreenSize - w) / 2;
+            lbl_805FB62C = y + (*(s32*)(gScreenSize + 4) / 2 - h);
             fn_80188F00(lbl_805F96CC, line);
             y += lineH;
         }

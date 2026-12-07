@@ -501,7 +501,7 @@ extern u8 lbl_805FB238[];         // 0x805FB238, byte flag
 
 extern u8 gSaveErrorMessages[];         // 0x80386C10
 
-extern u8 lbl_80527140[];         // 0x80527140, save buffer
+extern u8 gSaveBuffer[];         // 0x80527140, save buffer
 
 extern "C" {
 void*  MemAllocDefault(u32 size);
@@ -620,7 +620,7 @@ extern s32  lbl_805FB4E8;            // 0x805FB4E8 (kept display-list count)
 
 extern s32  lbl_805FB4EC;            // 0x805FB4EC (display-list balance)
 
-extern s32  lbl_805FB594;            // 0x805FB594 (render-thread object)
+extern s32  gRendThreadState;            // 0x805FB594 (render-thread object)
 }
 
 extern u8  lbl_805FB2D4[];        // 0x805FB2D4 (overwrite screen flag)
@@ -1152,22 +1152,22 @@ void fn_80151014(void) {
         lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
         lbl_805FB4EC -= 1;
     }
-    fn_8015EA40(&lbl_805FB594);
+    fn_8015EA40(&gRendThreadState);
 }
 
 // 0x8020681C
 // Reads a save block: allocates an aligned buffer, reads it through the NAND wrapper,
 // checks the checksum word and copies the payload out. Returns the byte count or a negative error.
 s32 SaveRead(s32 handle, void* buf, u32 size) {
-    (void)handle;  // unused: the wrapper always uses lbl_80527140
+    (void)handle;  // unused: the wrapper always uses gSaveBuffer
     u32 total = (size + 0x23) & ~(u32)0x1F;
     s32 result = -1;
     u8* raw = (u8*)MemAllocDefault(total + 0x20);
     if (raw != NULL) {
         u32 sz = 0;
-        if (NANDGetLength(lbl_80527140, &sz) == 0 && sz == total) {
+        if (NANDGetLength(gSaveBuffer, &sz) == 0 && sz == total) {
             u8* data = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
-            result = fn_80265F80(lbl_80527140, data, total);
+            result = fn_80265F80(gSaveBuffer, data, total);
             if (result > 0) {
                 if (*(u32*)data == Crc32Update(0, data + 4, total - 4)) {
                     memcpy(buf, data + 4, size);
@@ -1187,7 +1187,7 @@ s32 SaveRead(s32 handle, void* buf, u32 size) {
 // Writes a save block: copies the payload behind a checksum word, then sends it through the wrapper.
 // Returns the wrapper's byte count, or -1.
 s32 SaveWriteData(s32 handle, const void* buf, u32 size) {
-    (void)handle;  // unused: the wrapper always uses lbl_80527140
+    (void)handle;  // unused: the wrapper always uses gSaveBuffer
     u32 total = (size + 0x23) & ~(u32)0x1F;
     s32 result = -1;
     u8* raw = (u8*)MemAllocDefault(total + 0x20);
@@ -1196,7 +1196,7 @@ s32 SaveWriteData(s32 handle, const void* buf, u32 size) {
         memset(data, 0, total);
         memcpy(data + 4, buf, size);
         *(u32*)data = Crc32Update(0, data + 4, total - 4);
-        result = fn_80266060(lbl_80527140, data, total);
+        result = fn_80266060(gSaveBuffer, data, total);
         if (result <= 0) result = -1;
         BufferFree(raw);
     }

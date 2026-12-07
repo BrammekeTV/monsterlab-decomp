@@ -11,7 +11,7 @@
 extern "C" {
 extern u8 gWorldState[];            // 0x803E6D00
 extern u8 gAudio[];                 // 0x8047C7F0 (audio manager)
-extern u8 lbl_805FBBB2[];           // 0x805FBBB2 (sound effects muted)
+extern u8 gSfxMuted[];           // 0x805FBBB2 (sound effects muted)
 u8* fn_80208CE8(void);              // 0x80208CE8 (sound settings)
 BOOL ZoneIsLoaded(void* world, s32 zone); // 0x8012F408
 }
@@ -32,7 +32,7 @@ static const char* SoundReason(const u8* snd) {
     if (info == NULL) return "variation has no sound info";
     if (fn_80208CE8() == NULL || *(s32*)fn_80208CE8() == 0) return "sound settings off";
     if (*(u16*)(info + 0xC) != 0) return "positional (SoundVoice_Alloc)";
-    if (lbl_805FBBB2[0] != 0) return "sound effects muted";
+    if (gSfxMuted[0] != 0) return "sound effects muted";
     if (!ZoneIsLoaded(gWorldState, *(s16*)(info + 0xE))) return "sample zone not loaded";
     if (gAudio[0x2B9] != 0) return "audio manager paused";
     if (*(void* const*)(info + 4) == NULL) return *(u32*)info == 0 ? "sample not loaded (load queued)" : "no sample data";

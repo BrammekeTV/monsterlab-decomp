@@ -79,18 +79,18 @@ extern const char lbl_80385FD8[];   // 0x80385FD8 ("NetErrorManager")
 extern u8   gAudio[];
 extern u8   lbl_804DD140[];         // 0x804DD140 (network manager block)
 extern u8   gMoviePacketRing[];         // 0x804EC590 (movie packet ring)
-extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (audio stream state)
+extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio stream state)
 extern s32  lbl_805F97F8;           // 0x805F97F8
 extern s32  lbl_805F97FC;           // 0x805F97FC
 extern u8   lbl_805F98C1;           // 0x805F98C1
 extern f32  lbl_805F9968;           // 0x805F9968 (camera angle override, 90.0 = unset)
 extern f32  gEventMgrTimeStep;           // 0x805FB91C
-extern s32  lbl_805FB950;           // 0x805FB950
+extern s32  gEventQueueCount;           // 0x805FB950
 extern s32  lbl_805FB954;           // 0x805FB954
 extern s32  lbl_805FB958;           // 0x805FB958
 extern u8*  lbl_805FB95C;           // 0x805FB95C
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
-extern void* lbl_805FB968;          // 0x805FB968
+extern void* gMovieCurrentTarget;          // 0x805FB968
 extern u32  lbl_805FB96C;           // 0x805FB96C
 extern s32  lbl_805FB970;           // 0x805FB970
 extern s32  lbl_805FB980;           // 0x805FB980
@@ -156,7 +156,7 @@ void fn_801F2EE4(void) {
     gLockDepth = 0;
     fn_801F5E44();
     fn_801F5E3C(net + 0x28, lbl_80385FD8, 1);
-    lbl_805FB950 = 0;
+    gEventQueueCount = 0;
     lbl_805FB954 = 0;
     lbl_805FB958 = 0;
     lbl_805FB980 = 0;
@@ -206,7 +206,7 @@ void fn_801F2EE4(void) {
         if (gLockDepth == 0) {
             fn_801F5E4C(base - 0x1B60, 6);
         }
-        lbl_805FB968 = NULL;
+        gMovieCurrentTarget = NULL;
         if (gLockDepth == 0) {
             fn_801F5E48(base - 0x1B60, 6);
         }
@@ -272,10 +272,10 @@ void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
             FileStream_Read(arg0 + 0x1E4, dst, len);
             DCFlushRange(dst, (u32)len);
             // Both tests are address-of-member checks in the original and fold to constants.
-            if ((lbl_8051DAD0 + 0x3C) == NULL) {
-                fn_80201AD8(gAudio, lbl_8051DAD0);
-            } else if ((lbl_8051DAD0 + 0xFC) == NULL) {
-                fn_80201AD8(gAudio, lbl_8051DAD0 + 0xC0);
+            if ((gMusicStreamBlocks + 0x3C) == NULL) {
+                fn_80201AD8(gAudio, gMusicStreamBlocks);
+            } else if ((gMusicStreamBlocks + 0xFC) == NULL) {
+                fn_80201AD8(gAudio, gMusicStreamBlocks + 0xC0);
             }
         }
         *(s32*)(arg1 + 0x80) -= len;

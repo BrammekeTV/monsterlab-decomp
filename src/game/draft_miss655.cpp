@@ -37,14 +37,14 @@ extern f32 lbl_80600274;  // 0x80600274 (0.1)
 extern f32 lbl_805F9880;  // 0x805F9880
 extern f32 lbl_805FBA00;  // 0x805FBA00
 
-extern u8  lbl_804DD568[];  // 0x804DD568 (packet ring: +8 head, +0xC tail, +0x10 capacity, +0x14 base, 0x400-byte slots)
+extern u8  gPacketRing[];  // 0x804DD568 (packet ring: +8 head, +0xC tail, +0x10 capacity, +0x14 base, 0x400-byte slots)
 extern u8  gMoviePacketRing[];  // 0x804EC590 (movie packet ring, same layout, +0 flag)
-extern u8  lbl_804FB5E0[];  // 0x804FB5E0 (lock object of fn_801F5E4C / fn_801F5E48)
+extern u8  gMovieLock[];  // 0x804FB5E0 (lock object of fn_801F5E4C / fn_801F5E48)
 extern s32 lbl_804FB698[];  // 0x804FB698
 extern s32 lbl_805F97FC;    // 0x805F97FC
 extern u8* lbl_805FB95C;    // 0x805FB95C (current movie slot)
 extern void* lbl_805FB964;  // 0x805FB964 (movie player)
-extern void* lbl_805FB968;  // 0x805FB968 (current target)
+extern void* gMovieCurrentTarget;  // 0x805FB968 (current target)
 extern s32 lbl_805FB970;    // 0x805FB970
 extern s32 lbl_805FB974;    // 0x805FB974
 extern s32 lbl_805FB980;    // 0x805FB980
@@ -212,8 +212,8 @@ s32 Movie_ReadPackets(void) {
     lbl_805FB998 = 1;
     while (lbl_805FB998 != 0) {
         lbl_805FB998 = 0;
-        if (lbl_805FB970 == 0 || lbl_805FB974 == 0 || (u32)lbl_805FB990 == 0x20 || lbl_805FB968 == NULL) continue;
-        fn_801F5E4C(lbl_804FB5E0, 4);
+        if (lbl_805FB970 == 0 || lbl_805FB974 == 0 || (u32)lbl_805FB990 == 0x20 || gMovieCurrentTarget == NULL) continue;
+        fn_801F5E4C(gMovieLock, 4);
         s32 tries = 2;
         while (tries > 0) {
             got = 0x400;
@@ -237,17 +237,17 @@ s32 Movie_ReadPackets(void) {
                 while (e != NULL) {
                     u8* cur = lbl_805FB95C;
                     for (;;) {
-                        s32 head = *(s32*)(lbl_804DD568 + 0x8);
-                        u8* s = RingSlot(lbl_804DD568, head);
+                        s32 head = *(s32*)(gPacketRing + 0x8);
+                        u8* s = RingSlot(gPacketRing, head);
                         if (s == NULL) break;
                         if (*(u32*)(s + 4) > *(u32*)(e + 4)) break;
                         if (s == cur) break;
                         // drop the head entry
-                        if (*(s32*)(lbl_804DD568 + 0xC) == *(s32*)(lbl_804DD568 + 0x8)) {
-                            *(s32*)(lbl_804DD568 + 0xC) = -1;
-                            *(s32*)(lbl_804DD568 + 0x8) = -1;
+                        if (*(s32*)(gPacketRing + 0xC) == *(s32*)(gPacketRing + 0x8)) {
+                            *(s32*)(gPacketRing + 0xC) = -1;
+                            *(s32*)(gPacketRing + 0x8) = -1;
                         } else {
-                            *(s32*)(lbl_804DD568 + 0x8) = (*(s32*)(lbl_804DD568 + 0x8) + 1) % *(s32*)(lbl_804DD568 + 0x10);
+                            *(s32*)(gPacketRing + 0x8) = (*(s32*)(gPacketRing + 0x8) + 1) % *(s32*)(gPacketRing + 0x10);
                         }
                     }
                     e = fn_801F5A14(pkt, e);
@@ -267,7 +267,7 @@ s32 Movie_ReadPackets(void) {
                 continue;
             }
             if (seq == (u32)lbl_805F97FC) {
-                if (lbl_805FB968 != NULL) {
+                if (gMovieCurrentTarget != NULL) {
                     u8* q = gMoviePacketRing;
                     s32 next = (*(s32*)(q + 0xC) + 1) % *(s32*)(q + 0x10);
                     s32 head = *(s32*)(q + 0x8);
@@ -298,7 +298,7 @@ s32 Movie_ReadPackets(void) {
                 lbl_805FB988 += got;
             }
         }
-        fn_801F5E48(lbl_804FB5E0, 4);
+        fn_801F5E48(gMovieLock, 4);
     }
     return 0;
 }

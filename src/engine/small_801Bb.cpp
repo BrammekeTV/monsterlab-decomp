@@ -26,7 +26,7 @@ extern u8  lbl_803839A8[];      // 0x803839A8 (vtable)
 extern u8  lbl_80383D68[];      // 0x80383D68 (vtable)
 extern u8  lbl_80383B98[];      // 0x80383B98 (string table base)
 extern const char lbl_80383E20[]; // 0x80383E20 (string)
-extern u8  lbl_804133D8[];      // 0x804133D8 (rumble channel slots, 4 entries)
+extern u8  gRumbleChannels[];      // 0x804133D8 (rumble channel slots, 4 entries)
 extern u32 lbl_804133E8[];      // 0x804133E8 (StringHash results, 5 entries)
 extern u8  lbl_805FB6B0;        // 0x805FB6B0 (hash-resolved flag)
 extern u32 lbl_806010F8;        // 0x806010F8 (cached hash)
@@ -36,7 +36,7 @@ extern f32 lbl_805FFAF0;        // 0x805FFAF0
 
 // Rumble channel slot for a controller channel (pointer table of 4 entries).
 static u8* RumbleSlot(s32 chan) {
-    return *(u8**)(lbl_804133D8 + chan * 4);
+    return *(u8**)(gRumbleChannels + chan * 4);
 }
 
 // 0x801B11DC

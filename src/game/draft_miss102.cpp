@@ -63,11 +63,11 @@ extern u8* lbl_80412AF0[];                                      // 0x80412AF0 (c
 extern s32 lbl_805FB600;                                        // 0x805FB600 (camera stack depth)
 extern void* gCurrentCamera;                                      // 0x805FB5F8 (current camera)
 extern s32 gCameraSetCounter;                                        // 0x805FB5FC (camera set counter)
-extern u8 lbl_804DD568[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
-extern u8 lbl_804FB5E0[];                                       // 0x804FB5E0
+extern u8 gPacketRing[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
+extern u8 gMovieLock[];                                       // 0x804FB5E0
 extern u8* lbl_805FB95C;                                        // 0x805FB95C (current movie slot)
 extern void* lbl_805FB964;                                      // 0x805FB964 (movie player)
-extern void* lbl_805FB968;                                      // 0x805FB968 (current target)
+extern void* gMovieCurrentTarget;                                      // 0x805FB968 (current target)
 extern s32 lbl_805FB970;                                        // 0x805FB970
 extern s32 lbl_805FB974;                                        // 0x805FB974
 extern s32 lbl_805FB994;                                        // 0x805FB994
@@ -172,14 +172,14 @@ void fn_80170044(void* unused) {
 
 typedef s32 (*VFn_ret)(void*);
 
-// Number of queued slots in the ring at lbl_804DD568 (0 if empty/invalid).
+// Number of queued slots in the ring at gPacketRing (0 if empty/invalid).
 static s32 RingCount(void) {
-    s32 head = *(s32*)(lbl_804DD568 + 8);
+    s32 head = *(s32*)(gPacketRing + 8);
     s32 bad = 1;
-    if (head >= 0 && *(s32*)(lbl_804DD568 + 0xC) >= 0) bad = 0;
+    if (head >= 0 && *(s32*)(gPacketRing + 0xC) >= 0) bad = 0;
     if (bad != 0) return 0;
-    s32 t = *(s32*)(lbl_804DD568 + 0xC);
-    if (t < head) t += *(s32*)(lbl_804DD568 + 0x10);
+    s32 t = *(s32*)(gPacketRing + 0xC);
+    if (t < head) t += *(s32*)(gPacketRing + 0x10);
     return (t - head) + 1;
 }
 
@@ -189,8 +189,8 @@ static s32 RingCount(void) {
 void fn_801F357C(void) {
     if (lbl_805FB970 == 0) return;
     if (lbl_805FB974 == 0) return;
-    if (lbl_805FB968 == NULL) return;
-    if ((uintptr_t)lbl_805FB968 == 2) return;
+    if (gMovieCurrentTarget == NULL) return;
+    if ((uintptr_t)gMovieCurrentTarget == 2) return;
     s32 ok = 0;
     if (lbl_805FB964 != NULL && (*(VFn_ret*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) ok = 1;
     if (ok == 0) return;
@@ -209,43 +209,43 @@ void fn_801F357C(void) {
             return;
         }
     }
-    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 1);
+    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 1);
     s32 n = gLockDepth + 1;
     gLockDepth = n;
     if (RingCount() > 0x1E && lbl_805FB994 == 0) lbl_805FB994 = 1;
     if (lbl_805FB95C != NULL) {
         gLockDepth = n - 1;
-        if (n - 1 == 0) fn_801F5E48(lbl_804FB5E0, 1);
+        if (n - 1 == 0) fn_801F5E48(gMovieLock, 1);
         return;
     }
-    s32 cap = *(s32*)(lbl_804DD568 + 0x10);
-    s32 next = (*(s32*)(lbl_804DD568 + 0xC) + 1) % cap;
-    s32 head = *(s32*)(lbl_804DD568 + 8);
+    s32 cap = *(s32*)(gPacketRing + 0x10);
+    s32 next = (*(s32*)(gPacketRing + 0xC) + 1) % cap;
+    s32 head = *(s32*)(gPacketRing + 8);
     u8* slot;
     if (head == next) {
         slot = NULL;
     } else {
-        *(s32*)(lbl_804DD568 + 0xC) = next;
+        *(s32*)(gPacketRing + 0xC) = next;
         if (head < 0) {
-            *(s32*)(lbl_804DD568 + 8) = next;
-            *(s32*)(lbl_804DD568 + 0) = 1;
+            *(s32*)(gPacketRing + 8) = next;
+            *(s32*)(gPacketRing + 0) = 1;
         }
-        s32 t = *(s32*)(lbl_804DD568 + 0xC);
+        s32 t = *(s32*)(gPacketRing + 0xC);
         s32 valid;
-        if (t < 0 || t >= *(s32*)(lbl_804DD568 + 0x10)) {
+        if (t < 0 || t >= *(s32*)(gPacketRing + 0x10)) {
             valid = 0;
         } else {
-            s32 h = *(s32*)(lbl_804DD568 + 8);
+            s32 h = *(s32*)(gPacketRing + 8);
             s32 lo = t;
             s32 hi = t;
             if (t < h) {
-                lo = t + *(s32*)(lbl_804DD568 + 0x10);
-                hi = t + *(s32*)(lbl_804DD568 + 0x10);
+                lo = t + *(s32*)(gPacketRing + 0x10);
+                hi = t + *(s32*)(gPacketRing + 0x10);
             }
             valid = 0;
             if (h <= lo && lo <= hi) valid = 1;
         }
-        if (valid != 0) slot = *(u8**)(lbl_804DD568 + 0x14) + (t << 10);
+        if (valid != 0) slot = *(u8**)(gPacketRing + 0x14) + (t << 10);
         else slot = NULL;
     }
     lbl_805FB95C = slot;
@@ -256,7 +256,7 @@ void fn_801F357C(void) {
     }
     s32 m = gLockDepth - 1;
     gLockDepth = m;
-    if (m == 0) fn_801F5E48(lbl_804FB5E0, 1);
+    if (m == 0) fn_801F5E48(gMovieLock, 1);
 }
 
 // 0x8011A04C

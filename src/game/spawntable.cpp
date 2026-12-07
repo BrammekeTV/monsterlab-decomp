@@ -14,7 +14,7 @@ extern "C" {
 extern "C" {
 void* CharacterFind(s32 id);                                          // 0x800E876C
 
-extern u8* lbl_805FB188;           // 0x805FB188 (spawn record table)
+extern u8* gSpawnTable;           // 0x805FB188 (spawn record table)
 
 void operator_delete(void* p);                             // 0x801D426C
 
@@ -75,10 +75,10 @@ static inline u8* TimedEntry(u8* tbl, s32 i) {
 extern "C" {
 // 0x800D6DDC
 void SpawnTableDestroy(void) {
-    if (lbl_805FB188 != NULL) {
-        operator_delete(lbl_805FB188);
+    if (gSpawnTable != NULL) {
+        operator_delete(gSpawnTable);
     }
-    lbl_805FB188 = NULL;
+    gSpawnTable = NULL;
 }
 
 // 0x800D6E90
@@ -105,10 +105,10 @@ void SpawnTableUpdate(u8* self, f32 dt) {
 }
 
 // 0x800D70EC
-// Upserts a 0x28-byte record into the table at lbl_805FB188 (count at +0x320, max 20): replaces
+// Upserts a 0x28-byte record into the table at gSpawnTable (count at +0x320, max 20): replaces
 // the entry whose first word matches, else appends. The float argument is not used.
 void SpawnTableUpsert(s32* rec, f32 unused) {
-    u8* tbl = lbl_805FB188;
+    u8* tbl = gSpawnTable;
     if (tbl == NULL) return;
     u32 key = *(u32*)rec;
     s32 count = *(s32*)(tbl + 0x320);
@@ -120,10 +120,10 @@ void SpawnTableUpsert(s32* rec, f32 unused) {
         }
     }
     if (found >= 0) {
-        CopySpawnRecord(lbl_805FB188 + found * 0x28, (u8*)rec);
+        CopySpawnRecord(gSpawnTable + found * 0x28, (u8*)rec);
         return;
     }
-    u8* t = lbl_805FB188;
+    u8* t = gSpawnTable;
     if (*(s32*)(t + 0x320) >= 0x14) return;
     s32 n = *(s32*)(t + 0x320);
     CopySpawnRecord(t + n * 0x28, (u8*)rec);
@@ -135,7 +135,7 @@ void SpawnTableUpsert(s32* rec, f32 unused) {
 // (+0x8) when set, then spawns at a point 25 units above the object's path position and stores
 // the result at +0x24.
 void SpawnTableDropCoffin(u8* tbl, s32 idx) {
-    if (lbl_805FB188 == NULL) return;
+    if (gSpawnTable == NULL) return;
     if (*(s32*)(TimedEntry(tbl, idx) + 0x8) != 0) {
         u8* dst = TimedEntry(tbl, idx);
         *(s32*)(dst + 0x4) = ObjDbPickFreeNodeInGroup(gObjDb, *(s32*)(TimedEntry(tbl, idx) + 0x8));

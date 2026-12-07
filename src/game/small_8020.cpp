@@ -34,7 +34,7 @@ extern s32 lbl_806003F8;            // 0x806003F8
 extern s32 lbl_806003FC;            // 0x806003FC
 extern void* lbl_805FBB20;          // 0x805FBB20
 extern u8  gSaveErrorMessages[];          // 0x80386C10
-extern u8  lbl_80527140[];          // 0x80527140 (save buffer, 0x8C bytes)
+extern u8  gSaveBuffer[];          // 0x80527140 (save buffer, 0x8C bytes)
 extern u8  lbl_80556A98[];          // 0x80556A98 (lock)
 extern u8  lbl_80556AE0[];          // 0x80556AE0
 extern const char lbl_80387380[];   // 0x80387380 (debug message)
@@ -136,7 +136,7 @@ u8* fn_8020637C(u8* p) {
         fn_802063E4(gSaveErrorMessages);
     } else {
         lbl_805FBB20 = p;
-        memset(lbl_80527140, 0, 0x8c);
+        memset(gSaveBuffer, 0, 0x8c);
     }
     return p;
 }
@@ -157,9 +157,9 @@ u8* fn_80206434(u8* p, s32 del) {
 // Closes the save file. Returns 0 on success, or -1 if the close call fails (buffer is cleared on success).
 s32 SaveClose(s32 handle) {
     (void)handle;
-    s32 r = NANDClose(lbl_80527140);
+    s32 r = NANDClose(gSaveBuffer);
     if (r != 0) return -1;
-    memset(lbl_80527140, 0, 0x8c);
+    memset(gSaveBuffer, 0, 0x8c);
     return 0;
 }
 

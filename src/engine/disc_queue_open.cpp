@@ -6,7 +6,7 @@
 extern "C" {
 
 extern u8   gAsyncFileQueue[];                     // 0x8048A8B4 (disc request queue)
-extern u32  lbl_805F9690;                       // 0x805F9690 (-1: the invalid request handle)
+extern u32  gInvalidRequestHandle;                       // 0x805F9690 (-1: the invalid request handle)
 }
 
 // The three helpers below are inlined in every queue function of the original (the same code is in
@@ -57,7 +57,7 @@ static u8* QueueTakeSlot(void) {
 // (generation << 7 | slot index); with no slot returns the invalid-handle sentinel.
 static u32 QueueMakeHandle(u8* slot) {
     u8* t = gAsyncFileQueue;
-    u32 handle = lbl_805F9690;
+    u32 handle = gInvalidRequestHandle;
     if (slot != NULL) {
         *(s32*)(slot + 0x4) = 1;
         *(s32*)(slot + 0x20) = 0;

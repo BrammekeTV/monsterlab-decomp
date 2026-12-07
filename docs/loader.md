@@ -455,7 +455,7 @@ Only fields with a reader in the code are converted.
 | font object, kind 1 (0x128 bytes, right behind the font) | vtable slot, kind, font data pointer (`+0x08`), page texture pointers from `+0x24`, page count at `+0x124` | - |
 | font data (the four blobs the kind 1 objects name: `0x26740`, `0x38220`, `0x390E0`, `0x626C0`) | the halfword fields `UIFont_ByteSwap` swaps: glyph and kerning counts (`+0x08`, `+0x0A`), 64 hash buckets (`+0x0C`), the glyph records (0x10 bytes, count + 1) and the kerning records (6 bytes, count + 1) behind the page pointers; the page pointers at `+0x8C` (byte `+0x03` of them, texture records of slot `0xD94` + 4) | the bytes (`+0x00`-`+0x07`, glyph bytes `+0x08`-`+0x0F`) |
 | font object, kind 0 (0xC bytes; none in the file) | vtable slot, kind, pointer at `+0x08` | - |
-| `0xDB4` (`lbl_805FB660`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `fn_80196E7C`) and the font object they name | `+0x00` (1) |
+| `0xDB4` (`gFontList`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `fn_80196E7C`) and the font object they name | `+0x00` (1) |
 | `0xDB8` (`lbl_805FB658`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`UIRenderModule_DrawString`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
 | `0xDBC` (`gUIPadState`, 0x20 bytes) | five words from `+0x04` (button state, `UIInput_Pressed`), two floats (`UIInput_Update`) | `+0x00` (1) |
 
@@ -859,7 +859,7 @@ Not converted: `+0x10`, `+0x14`, `+0x18` of a type 0 material, `+0x48` of its re
 
 A type 1 material (`fn_80181DE0` before the batch, `fn_80181F80` after it) has eight textures at
 `+0x1C` and eight matrix pointers at `+0x3C`, one per texture unit. Its record is a GX state of
-0xD20 bytes that `fn_8017B9BC` compares with the last state sent (`lbl_80412B10[pass]`) and sends
+0xD20 bytes that `fn_8017B9BC` compares with the last state sent (`gPassStateRecords[pass]`) and sends
 where it differs. It is words (and floats) except where `SirGxStateSlot` says bytes or halves:
 
 | Offset | What |

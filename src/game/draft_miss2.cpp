@@ -69,12 +69,12 @@ extern u32  gViewMatrixMode;              // 0x805F9614
 
 extern u8   gGXShadowFlags;              // 0x805FB50C (GX shadow flags byte)
 extern void* gCurrentCamera;             // 0x805FB5F8
-extern s32  lbl_805FB7B0;              // 0x805FB7B0 (alloc count, high word)
-extern s32  lbl_805FB7B4;              // 0x805FB7B4 (alloc count, low word)
-extern s32  lbl_805FB7B8;              // 0x805FB7B8 (free count, high word)
-extern s32  lbl_805FB7BC;              // 0x805FB7BC (free count, low word)
-extern s32  lbl_805FB7C0;              // 0x805FB7C0 (allocated bytes, high word)
-extern s32  lbl_805FB7C4;              // 0x805FB7C4 (allocated bytes, low word)
+extern s32  gAllocCountHi;              // 0x805FB7B0 (alloc count, high word)
+extern s32  gAllocCountLo;              // 0x805FB7B4 (alloc count, low word)
+extern s32  gFreeCountHi;              // 0x805FB7B8 (free count, high word)
+extern s32  gFreeCountLo;              // 0x805FB7BC (free count, low word)
+extern s32  gAllocBytesHi;              // 0x805FB7C0 (allocated bytes, high word)
+extern s32  gAllocBytesLo;              // 0x805FB7C4 (allocated bytes, low word)
 extern u8   lbl_805FB7A8[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
 
 extern void* gVoiceSfxHandle;             // 0x805FBBAC (voice SFX handle)
@@ -191,18 +191,18 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
 // Small-block allocator: bumps the 64-bit allocation count and byte total, then allocates from
 // the primary pool, falling back to the spare pool (pool + 0x394) when enabled.
 void* MemAllocSmall(u32 size) {
-    u32 cntLo = (u32)lbl_805FB7B4;
-    u32 cntHi = (u32)lbl_805FB7B0;
+    u32 cntLo = (u32)gAllocCountLo;
+    u32 cntHi = (u32)gAllocCountHi;
     u32 newCntLo = cntLo + 1;
     u32 newCntHi = cntHi + (newCntLo < cntLo ? 1u : 0u);
-    u32 byteLo = (u32)lbl_805FB7C4;
-    u32 byteHi = (u32)lbl_805FB7C0;
+    u32 byteLo = (u32)gAllocBytesLo;
+    u32 byteHi = (u32)gAllocBytesHi;
     u32 newByteLo = byteLo + size;
     u32 newByteHi = byteHi + (newByteLo < byteLo ? 1u : 0u);
-    lbl_805FB7B4 = (s32)newCntLo;
-    lbl_805FB7B0 = (s32)newCntHi;
-    lbl_805FB7C4 = (s32)newByteLo;
-    lbl_805FB7C0 = (s32)newByteHi;
+    gAllocCountLo = (s32)newCntLo;
+    gAllocCountHi = (s32)newCntHi;
+    gAllocBytesLo = (s32)newByteLo;
+    gAllocBytesHi = (s32)newByteHi;
     void* p = fn_801EEB20(lbl_8047CAC0, size);
     if (p == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) {
         p = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
@@ -214,11 +214,11 @@ void* MemAllocSmall(u32 size) {
 // Small-block free: bumps the 64-bit free count, ignores NULL, and releases p to whichever pool
 // (primary, or spare at +0x394 when enabled) owns the address range.
 void MemFreeSmall(void* p) {
-    u32 cntLo = (u32)lbl_805FB7BC;
-    u32 cntHi = (u32)lbl_805FB7B8;
+    u32 cntLo = (u32)gFreeCountLo;
+    u32 cntHi = (u32)gFreeCountHi;
     u32 newLo = cntLo + 1;
-    lbl_805FB7BC = (s32)newLo;
-    lbl_805FB7B8 = (s32)(cntHi + (newLo < cntLo ? 1u : 0u));
+    gFreeCountLo = (s32)newLo;
+    gFreeCountHi = (s32)(cntHi + (newLo < cntLo ? 1u : 0u));
     if (p == NULL) return;
     u8* a = (u8*)p;
     if (a >= *(u8**)(lbl_8047CAC0 + 0x37C) - 0x10 && a < *(u8**)(lbl_8047CAC0 + 0x384)) {

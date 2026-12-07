@@ -50,7 +50,7 @@ extern u8     lbl_80358784[];                                   // 0x80358784 (v
 extern u8     lbl_80358920[];                                   // 0x80358920 (vtable)
 extern u8     lbl_80358B78[];                                   // 0x80358B78 (vtable)
 extern u8     lbl_80358BC8[];                                   // 0x80358BC8 (vtable)
-extern const u32 lbl_803589D8[];                                // 0x803589D8 (HUD element hashes per limb)
+extern const u32 gCombatRewardsHashes[];                                // 0x803589D8 (HUD element hashes per limb)
 extern const char lbl_805F85A8[];                               // 0x805F85A8 (text)
 extern const char lbl_805F85B8[];                               // 0x805F85B8 (text)
 extern const char lbl_805F85C0[];                               // 0x805F85C0 (text)
@@ -218,12 +218,12 @@ void LockPartSelected(void) {
 
 // 0x800477DC
 // Limb lost on the combat HUD: when the combat HUD screen is the current one, run the element
-// for this limb (table lbl_803589D8).
+// for this limb (table gCombatRewardsHashes).
 void BattleHudLimbLost(s32 limb) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     if (*(u32*)set != HUD_COMBAT_SCREEN) return;
-    void* el = ScreenSetFindElement(set, lbl_803589D8[limb]);
+    void* el = ScreenSetFindElement(set, gCombatRewardsHashes[limb]);
     if (el != NULL) UIElement_SetHitTestFlag(el, 0);
 }
 

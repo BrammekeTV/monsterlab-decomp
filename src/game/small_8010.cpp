@@ -217,7 +217,7 @@ extern u8 gTextureSlots[];          // object passed to fn_8032F1E8 by fn_80109B
 extern u8 lbl_803E69C8[];          // three-float table written by fn_80109BA4
 extern u8 lbl_803C4298[];          // level info block (flags at +0x3C, byte at +0x1F)
 extern u8 gIdPool[];               // 0x8048A8F0
-extern const char lbl_805F8EDC[];  // format string for the id-name buffer (SysSprintf, no args)
+extern const char gIdNameFormat[];  // format string for the id-name buffer (SysSprintf, no args)
 extern void* lbl_805FB964;         // movie player object
 extern u8 gGXShadowFlags;            // GX shadow flags byte
 extern u8 gGXCopyFilter;            // GX copy filter value
@@ -338,13 +338,13 @@ void fn_80109BA4(void) {
 
 // 0x80109BE0
 // Initializes a new object: id from gIdPool at +0, clears +4, +0x38 and +0x3C, and writes the
-// (argument-less) format string lbl_805F8EDC into the name buffer at +8.
+// (argument-less) format string gIdNameFormat into the name buffer at +8.
 void* fn_80109BE0(void* obj) {
     u8* o = (u8*)obj;
     *(void**)o = IdPoolNext(gIdPool);
     *(s32*)(o + 0x4) = 0;
     *(s32*)(o + 0x38) = 0;
-    SysSprintf((char*)(o + 0x8), lbl_805F8EDC);
+    SysSprintf((char*)(o + 0x8), gIdNameFormat);
     *(s32*)(o + 0x3C) = 0;
     return obj;
 }

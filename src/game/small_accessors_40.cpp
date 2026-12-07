@@ -8,7 +8,7 @@ extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
 
 extern "C" void WeldLightingSetBrokenGunPreset(u8*);
 
-extern u8* lbl_805FAFC0;
+extern u8* gBugCatching;
 extern f32 lbl_805FCAAC;
 extern s32 lbl_805FAFD8;
 extern u8* lbl_805FAFE8;
@@ -22,12 +22,12 @@ extern u8 lbl_805F8744[];
 extern u8* gGameDb;
 extern u8 lbl_803C2A20[];
 
-extern s32 lbl_805F8F20;
+extern s32 gIngredientSelection;
 extern u8 lbl_805FB290;
 extern u8 lbl_805FB291;
 
 extern u8 lbl_805FB41C;
-extern s32 lbl_805F90D8;
+extern s32 gCurrentScreenHash;
 
 // 0x80020068
 extern "C" f32 RemoteInputShake(u8* a3) { return *(f32*)(a3 + 0xC); }
@@ -40,8 +40,8 @@ extern "C" u8* RemoteInputGet(u8* a3, s32 a4) {
 
 // 0x8002931C
 extern "C" void ResetCounter(void) {
-    *(s32*)(lbl_805FAFC0 + 0xF0) = 0;
-    *(s32*)(lbl_805FAFC0 + 0xEC) = 0;
+    *(s32*)(gBugCatching + 0xF0) = 0;
+    *(s32*)(gBugCatching + 0xEC) = 0;
 }
 
 // 0x8002AA64
@@ -153,7 +153,7 @@ extern "C" s32 WorldGetPhase(u8* a3) { return *(s32*)(a3 + 0x28); }
 
 // 0x80119C58
 extern "C" s32 IngredientSelection_End(void) {
-    lbl_805F8F20 = -1;
+    gIngredientSelection = -1;
     lbl_805FB290 = 0;
     return -1;
 }
@@ -171,4 +171,4 @@ extern "C" u32 QuestLogBook_HasSubQuest(u8* a3, s32 a4) { return *(s32*)(a3 + 0x
 extern "C" u32 MatchupIsActive(void) { return lbl_805FB41C; }
 
 // 0x80140B58
-extern "C" s32 AlertGetLastError(void) { return lbl_805F90D8; }
+extern "C" s32 AlertGetLastError(void) { return gCurrentScreenHash; }

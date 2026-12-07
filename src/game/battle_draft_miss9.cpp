@@ -84,7 +84,7 @@ extern s32  lbl_805FB4DC;            // 0x805FB4DC (defer queue count)
 extern s32  lbl_805FB4E0;            // 0x805FB4E0 (keep-display-lists flag)
 extern s32  lbl_805FB4E8;            // 0x805FB4E8 (kept display-list count)
 extern s32  lbl_805FB4EC;            // 0x805FB4EC (display-list balance)
-extern s32  lbl_805FB594;            // 0x805FB594 (render-thread object)
+extern s32  gRendThreadState;            // 0x805FB594 (render-thread object)
 extern "C++" s32  gRendTexelsInMEM2;       // 0x805F95F8
 extern f32  lbl_80376BD8[];          // 0x80376BD8 (vec3)
 }

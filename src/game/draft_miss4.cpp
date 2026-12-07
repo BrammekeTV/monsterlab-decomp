@@ -63,7 +63,7 @@ extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
 extern u8*  gPadRegTableSpare;                // 0x805FB494 (spare register table)
 extern s32  lbl_805FB6B8;                // 0x805FB6B8
 extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
-extern s32  lbl_805FBA70;                // 0x805FBA70 (fade state 0..3)
+extern s32  gHomeButtonIconFadeState;                // 0x805FBA70 (fade state 0..3)
 extern u32  lbl_805FBA74;                // 0x805FBA74 (fade state start tick)
 extern u8   gHomeButtonIconFade;                // 0x805FBA7C (fade alpha)
 extern u8*  lbl_805FBBE0;                // 0x805FBBE0 (save block pointer)
@@ -344,17 +344,17 @@ void StatusFlags_Clear(u32 mask) {
 // Screen fade timer: state 1 fades the alpha in over 250 ms, state 2 holds for 1000 ms, state 3
 // fades out over 250 ms (alpha is a byte; time in ms since the state started).
 void HomeButtonIcon_UpdateFade(void) {
-    if (lbl_805FBA70 == 0) {
+    if (gHomeButtonIconFadeState == 0) {
         return;
     }
     u32 ticks = OSGetTick() - lbl_805FBA74;
     f32 t = (f32)(ticks / (OS_TIMER_CLOCK / 1000));
-    switch (lbl_805FBA70) {
+    switch (gHomeButtonIconFadeState) {
     case 1:
         gHomeButtonIconFade = (u8)(s32)(255.9f * (t / 250.0f));     // lbl_806002E4 / lbl_806002E8
         if (t >= 250.0f) {
             lbl_805FBA74 = OSGetTick();
-            lbl_805FBA70 = 2;
+            gHomeButtonIconFadeState = 2;
             gHomeButtonIconFade = 0xFF;
         }
         break;
@@ -362,14 +362,14 @@ void HomeButtonIcon_UpdateFade(void) {
         gHomeButtonIconFade = 0xFF;
         if (t >= 1000.0f) {                                   // lbl_806002EC
             lbl_805FBA74 = OSGetTick();
-            lbl_805FBA70 = 3;
+            gHomeButtonIconFadeState = 3;
         }
         break;
     case 3:
         gHomeButtonIconFade = (u8)(s32)(255.9f * ((250.0f - t) / 250.0f));
         if (t >= 250.0f) {
             gHomeButtonIconFade = 0;
-            lbl_805FBA70 = 0;
+            gHomeButtonIconFadeState = 0;
         }
         break;
     }

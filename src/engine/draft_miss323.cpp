@@ -112,7 +112,7 @@ char*  strcpy(char* d, const char* s);
 extern u8   gAudio[];               // 0x8047C7F0
 extern u8   gIdPool[];              // 0x8048A8F0
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
-extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
+extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
 extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
 extern u8   gSoundTable[];         // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 extern u8   lbl_80526F28[];         // 0x80526F28 (movie player state)
@@ -120,7 +120,7 @@ extern s32  gScreenHeight;          // 0x805F938C
 extern s32  gScreenWidth;           // 0x805F9388
 extern u32  lbl_805F98E0;           // 0x805F98E0
 extern u8   lbl_805F98C1;           // 0x805F98C1
-extern u8   lbl_805FB470[];         // 0x805FB470 (function-pointer slot, called with 0)
+extern u8   gDiscAttentionCallback[];         // 0x805FB470 (function-pointer slot, called with 0)
 extern s32  lbl_805FB51C;           // 0x805FB51C
 extern s32  lbl_805FB630;           // 0x805FB630
 extern s32  lbl_805FB6B8;           // 0x805FB6B8
@@ -221,7 +221,7 @@ void Audio_FrameCallback(void) {
 
     // The two music streams.
     for (s32 i = 0; i < 2; i++) {
-        u8* s = lbl_8051DAD0 + i * 0xC0;
+        u8* s = gMusicStreamBlocks + i * 0xC0;
         u32 state = *(u32*)(s + 0xB4);
         if (state > 8) continue;
         switch (state) {
@@ -775,7 +775,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                 FileStream_Read(file, readBuf, 1);
                 FileStream_Close(file);
             } else {
-                void* cb = *(void**)lbl_805FB470;
+                void* cb = *(void**)gDiscAttentionCallback;
                 if (cb != NULL) ((void (*)(s32))cb)(0);
             }
         }

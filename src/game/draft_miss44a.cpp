@@ -65,8 +65,8 @@ extern u8   lbl_805FB06A;    // 0x805FB06A
 extern s32  lbl_805FB6AC;    // 0x805FB6AC
 extern s32  lbl_805FB6B8;    // 0x805FB6B8
 extern u8   gLabBooksSections[];  // 0x805FB248 (lab books section table pointer)
-extern s32  lbl_805FB1D8[];  // 0x805FB1D8 (2 entries)
-extern s32  lbl_805FB1E0[];  // 0x805FB1E0 (2 entries)
+extern s32  gLaserLocators[];  // 0x805FB1D8 (2 entries)
+extern s32  gLaserEffects[];  // 0x805FB1E0 (2 entries)
 extern s32  lbl_8047C7AC;    // 0x8047C7AC
 extern u8   gParticleEffectMgr[];  // 0x8047C760 (particle effect manager)
 extern u8   gFrameFx[];  // 0x8040E5F0 (NIS effect manager)
@@ -227,11 +227,11 @@ void StopLaser(void* a0, s32 a1) {
     u32 flags = *(u32*)(*(u8**)(laser + 4) + 0x1C);
     if (flags & 0x40u) {
         if (a1 < 0 || a1 >= 2) return;
-        s32 h = lbl_805FB1E0[a1];
-        lbl_805FB1D8[a1] = 0;
+        s32 h = gLaserEffects[a1];
+        gLaserLocators[a1] = 0;
         if (h != 0) {
             fn_801C3E88((u8*)&lbl_8047C7AC, (void*)(intptr_t)h);
-            lbl_805FB1E0[a1] = 0;
+            gLaserEffects[a1] = 0;
         }
     } else if (flags & 0x20u) {
         if (a1 < 0 || a1 >= 2) return;

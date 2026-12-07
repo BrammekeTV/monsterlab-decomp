@@ -21,11 +21,11 @@ extern s32 gDrawSyncCount;            // 0x805FB544 (dispatch table count)
 extern u8  gDrawSyncKeys[];          // 0x805FB548 (dispatch table keys)
 extern u8  lbl_805FB540;            // 0x805FB540 (GX FIFO active flag)
 extern s32 lbl_805FB560;            // 0x805FB560 (render request index)
-extern s32 lbl_805FB594;            // 0x805FB594 (GX init state block)
+extern s32 gRendThreadState;            // 0x805FB594 (GX init state block)
 extern void* lbl_805FB534;          // 0x805FB534 (GX init arena pointer)
 extern s32 gCachedTexImageAddr[8];         // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];         // 0x8040AE10
-extern u8  lbl_8040AE88[];          // 0x8040AE88 (dispatch table handlers)
+extern u8  gDrawSyncHandlers[];          // 0x8040AE88 (dispatch table handlers)
 extern OSSemaphore gVideoGXLock;    // 0x8040AE3C
 extern GXFifoObj* gVideoMainFifo;   // 0x805FB530
 }
@@ -206,16 +206,16 @@ void Rend_DispatchDrawSync(u32 arg) {
     u32 param = arg & 0xff;
     for (s32 i = 0; i < gDrawSyncCount; i++) {
         if (gDrawSyncKeys[i] == key) {
-            (*(DispatchFn*)(lbl_8040AE88 + i * 4))(param);
+            (*(DispatchFn*)(gDrawSyncHandlers + i * 4))(param);
         }
     }
 }
 
 // 0x8015D530
-// Initialises the video GX state: runs fn_8015EA40 on lbl_805FB594, takes gVideoGXLock, marks the
+// Initialises the video GX state: runs fn_8015EA40 on gRendThreadState, takes gVideoGXLock, marks the
 // FIFO active and calls GXInit with a 64 KB buffer.
 void VideoGX_Init(void) {
-    fn_8015EA40((void*)&lbl_805FB594);
+    fn_8015EA40((void*)&gRendThreadState);
     OSWaitSemaphore(&gVideoGXLock);
     lbl_805FB540 = 1;
     gVideoMainFifo = GXInit(lbl_805FB534, 0x10000);

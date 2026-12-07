@@ -77,7 +77,7 @@ extern u8* lbl_805FAF78;
 extern u8* gTroublescopeState;
 extern u8* lbl_805FB158;
 extern u8* lbl_805FBBE0;
-extern u8* lbl_805FB138;
+extern u8* gDanceObject;
 extern u8 gWorldState[];
 extern u8 gGame[];
 extern u8 gVideo[];
@@ -96,10 +96,10 @@ extern f32 lbl_805FB428;
 extern f32 lbl_805FEFF0;
 extern u8 gFrameFx[];
 extern u8 lbl_805FBBB1;
-extern u8 lbl_805FBBB2;
+extern u8 gSfxMuted;
 extern u8 lbl_805FB454;
 extern s32 lbl_805F9980;
-extern s32 lbl_805F90D8;
+extern s32 gCurrentScreenHash;
 extern s32 gConnectionFlags;
 
 // Lightning Tower and Troublescope.
@@ -233,7 +233,7 @@ void TokenUpdate(ScriptCtx* a3) {  // lint:ok the callee is fn_80076BA4 in the a
 
 // 0x80075F98
 void RegisterMidiLoop(u32 a3, u32 a4) {  // lint:ok the callee is fn_8007739C in the asm
-    SpiritDrumsMidi_RegisterLoop(*(u8**)(lbl_805FB138 + 0x6CC), (s32)a3, (s32)a4);
+    SpiritDrumsMidi_RegisterLoop(*(u8**)(gDanceObject + 0x6CC), (s32)a3, (s32)a4);
 }
 
 // 0x80077CC0
@@ -606,7 +606,7 @@ void ClearNetworkStall(void) {
 
 // 0x801409D4
 BOOL SelectingMonster(void) {
-    return lbl_805F90D8 == 0x13E20C39;
+    return gCurrentScreenHash == 0x13E20C39;
 }
 
 // 0x80140A54
@@ -745,7 +745,7 @@ void PauseSFX(u32 a3) {
 // 0x8020A6B0
 void SuspendSFX(u32 a3) {
     lbl_805FBBB1 = (u8)a3;
-    lbl_805FBBB2 = (u8)a3;
+    gSfxMuted = (u8)a3;
     fn_801FF908(gAudio, (s32)a3);
 }
 

@@ -13,7 +13,7 @@ void* MemAllocCounted(s32 n);                             // 0x801D40E0
 extern u8 gWorldState[];       // 0x803E6D00
 extern u8 lbl_80383B98[];      // 0x80383B98 (rumble table base)
 extern u8 lbl_80383BAC[];      // 0x80383BAC (rumble channel vtable)
-extern u8 lbl_804133D8[];      // 0x804133D8 (rumble channel slots, 4 entries)
+extern u8 gRumbleChannels[];      // 0x804133D8 (rumble channel slots, 4 entries)
 
 void RumbleUpdate(void);
 }
@@ -123,29 +123,29 @@ void RumbleChannel_SetDuration(u8* req, f32 duration) {
     f32 saved = *(f32*)(req + 0x8);
     if (idle != 0) {
         s32 off = *(s32*)(req + 0x4) * 4;
-        u8* ch = *(u8**)(lbl_804133D8 + off);
+        u8* ch = *(u8**)(gRumbleChannels + off);
         if (ch != NULL) {
             (*(VFn0*)(*(u8**)ch + 0x14))(ch);
-            *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x10) = 0;
-            *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = -1.0f;
-            *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x11) = 0;
+            *(u8*)(*(u8**)(gRumbleChannels + off) + 0x10) = 0;
+            *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = -1.0f;
+            *(u8*)(*(u8**)(gRumbleChannels + off) + 0x11) = 0;
         }
     }
     *(f32*)(req + 0xC) = duration;
     if (idle != 0) {
         f32 t = (saved >= 0.0f) ? saved : 10.0f;
         s32 off = *(s32*)(req + 0x4) * 4;
-        u8* ch = *(u8**)(lbl_804133D8 + off);
+        u8* ch = *(u8**)(gRumbleChannels + off);
         if (ch != NULL) {
             if (*(f32*)(ch + 0x8) < 0.0f) {
                 (*(VFn1F*)(*(u8**)ch + 0xC))(ch, *(f32*)(lbl_80383B98 + 0x10));
-                *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = t;
-                *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x10) = 1;
-                u8* c2 = *(u8**)(lbl_804133D8 + off);
+                *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = t;
+                *(u8*)(*(u8**)(gRumbleChannels + off) + 0x10) = 1;
+                u8* c2 = *(u8**)(gRumbleChannels + off);
                 (*(VFn0*)(*(u8**)c2 + 0x10))(c2);
             } else {
                 (*(VFn1F*)(*(u8**)ch + 0xC))(ch, *(f32*)(lbl_80383B98 + 0x10));
-                *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = t;
+                *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = t;
             }
         }
     }
@@ -168,7 +168,7 @@ void RumbleInit(void) {
             OSCreateAlarm(p + 0x18);
             fn_80234840(p + 0x18, p);
         }
-        *(u8**)(lbl_804133D8 + i * 4) = p;
+        *(u8**)(gRumbleChannels + i * 4) = p;
     }
     FrameCallbacks_Add((u8*)(uintptr_t)&RumbleUpdate);
 }
@@ -178,19 +178,19 @@ void RumbleInit(void) {
 void RumbleShutdown(void) {
     FrameCallbacks_Remove((u8*)(uintptr_t)&RumbleUpdate);
     for (s32 i = 0; i < 4; i++) {
-        u8* ch = *(u8**)(lbl_804133D8 + i * 4);
+        u8* ch = *(u8**)(gRumbleChannels + i * 4);
         if (ch == NULL) continue;
         if (*(u8*)(ch + 0x10) != 0) {
             (*(VFn0*)(*(u8**)ch + 0x14))(ch);
-            *(u8*)(*(u8**)(lbl_804133D8 + i * 4) + 0x10) = 0;
-            *(f32*)(*(u8**)(lbl_804133D8 + i * 4) + 0x8) = -1.0f;
-            *(u8*)(*(u8**)(lbl_804133D8 + i * 4) + 0x11) = 0;
+            *(u8*)(*(u8**)(gRumbleChannels + i * 4) + 0x10) = 0;
+            *(f32*)(*(u8**)(gRumbleChannels + i * 4) + 0x8) = -1.0f;
+            *(u8*)(*(u8**)(gRumbleChannels + i * 4) + 0x11) = 0;
         }
-        ch = *(u8**)(lbl_804133D8 + i * 4);
+        ch = *(u8**)(gRumbleChannels + i * 4);
         if (ch != NULL) {
             (*(VFn1I*)(*(u8**)ch + 0x8))(ch, 1);   // deleting destructor
         }
-        *(u8**)(lbl_804133D8 + i * 4) = NULL;
+        *(u8**)(gRumbleChannels + i * 4) = NULL;
     }
 }
 
@@ -199,19 +199,19 @@ void RumbleShutdown(void) {
 // and stops the channel when it runs out.
 void RumbleUpdate(void) {
     for (s32 i = 0; i < 4; i++) {
-        u8* ch = *(u8**)(lbl_804133D8 + i * 4);
+        u8* ch = *(u8**)(gRumbleChannels + i * 4);
         if (ch == NULL || *(u8*)(ch + 0x11) != 0) continue;
         (*(VFn0*)(*(u8**)ch + 0x18))(ch);
-        ch = *(u8**)(lbl_804133D8 + i * 4);
+        ch = *(u8**)(gRumbleChannels + i * 4);
         f32 t = *(f32*)(ch + 0x8);
         if (t >= 0.0f) {
             *(f32*)(ch + 0x8) = t - *(f32*)(gWorldState + 0xC);
-            ch = *(u8**)(lbl_804133D8 + i * 4);
+            ch = *(u8**)(gRumbleChannels + i * 4);
             if (*(f32*)(ch + 0x8) < 0.0f && ch != NULL) {
                 (*(VFn0*)(*(u8**)ch + 0x14))(ch);
-                *(u8*)(*(u8**)(lbl_804133D8 + i * 4) + 0x10) = 0;
-                *(f32*)(*(u8**)(lbl_804133D8 + i * 4) + 0x8) = -1.0f;
-                *(u8*)(*(u8**)(lbl_804133D8 + i * 4) + 0x11) = 0;
+                *(u8*)(*(u8**)(gRumbleChannels + i * 4) + 0x10) = 0;
+                *(f32*)(*(u8**)(gRumbleChannels + i * 4) + 0x8) = -1.0f;
+                *(u8*)(*(u8**)(gRumbleChannels + i * 4) + 0x11) = 0;
             }
         }
     }
@@ -221,17 +221,17 @@ void RumbleUpdate(void) {
 // Starts rumble pattern a1 on channel a0 for the default 10 seconds.
 void StartRumble(s32 a0, u32 /*0x2A*/ a1) {
     s32 off = a0 * 4;
-    u8* ch = *(u8**)(lbl_804133D8 + off);
+    u8* ch = *(u8**)(gRumbleChannels + off);
     if (ch == NULL) return;
     if (*(f32*)(ch + 0x8) < 0.0f) {
         (*(VFn1F*)(*(u8**)ch + 0xC))(ch, *(f32*)(lbl_80383B98 + a1 * 4));
-        *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = 10.0f;
-        *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x10) = 1;
-        u8* c2 = *(u8**)(lbl_804133D8 + off);
+        *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = 10.0f;
+        *(u8*)(*(u8**)(gRumbleChannels + off) + 0x10) = 1;
+        u8* c2 = *(u8**)(gRumbleChannels + off);
         (*(VFn0*)(*(u8**)c2 + 0x10))(c2);
     } else {
         (*(VFn1F*)(*(u8**)ch + 0xC))(ch, *(f32*)(lbl_80383B98 + a1 * 4));
-        *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = 10.0f;
+        *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = 10.0f;
     }
 }
 
@@ -239,17 +239,17 @@ void StartRumble(s32 a0, u32 /*0x2A*/ a1) {
 // Starts rumble pattern a2 on channel a0 for a1 seconds.
 void TimedRumble(s32 a0, f32 a1, u32 /*0x2A*/ a2) {
     s32 off = a0 * 4;
-    u8* ch = *(u8**)(lbl_804133D8 + off);
+    u8* ch = *(u8**)(gRumbleChannels + off);
     if (ch == NULL) return;
     if (*(f32*)(ch + 0x8) < 0.0f) {
         (*(VFn1F*)(*(u8**)ch + 0xC))(ch, *(f32*)(lbl_80383B98 + a2 * 4));
-        *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = a1;
-        *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x10) = 1;
-        u8* c2 = *(u8**)(lbl_804133D8 + off);
+        *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = a1;
+        *(u8*)(*(u8**)(gRumbleChannels + off) + 0x10) = 1;
+        u8* c2 = *(u8**)(gRumbleChannels + off);
         (*(VFn0*)(*(u8**)c2 + 0x10))(c2);
     } else {
         (*(VFn1F*)(*(u8**)ch + 0xC))(ch, *(f32*)(lbl_80383B98 + a2 * 4));
-        *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = a1;
+        *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = a1;
     }
 }
 
@@ -257,16 +257,16 @@ void TimedRumble(s32 a0, f32 a1, u32 /*0x2A*/ a2) {
 // Pauses an active rumble on channel a0 (timed ones keep running state, untimed ones are cleared).
 void PauseRumble(s32 a0) {
     s32 off = a0 * 4;
-    u8* ch = *(u8**)(lbl_804133D8 + off);
+    u8* ch = *(u8**)(gRumbleChannels + off);
     if (ch == NULL || *(u8*)(ch + 0x10) == 0) return;
     if (*(f32*)(ch + 0x8) < 0.0f) {
         (*(VFn0*)(*(u8**)ch + 0x14))(ch);
-        *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x11) = 1;
+        *(u8*)(*(u8**)(gRumbleChannels + off) + 0x11) = 1;
     } else {
         (*(VFn0*)(*(u8**)ch + 0x14))(ch);
-        *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x10) = 0;
-        *(f32*)(*(u8**)(lbl_804133D8 + off) + 0x8) = -1.0f;
-        *(u8*)(*(u8**)(lbl_804133D8 + off) + 0x11) = 0;
+        *(u8*)(*(u8**)(gRumbleChannels + off) + 0x10) = 0;
+        *(f32*)(*(u8**)(gRumbleChannels + off) + 0x8) = -1.0f;
+        *(u8*)(*(u8**)(gRumbleChannels + off) + 0x11) = 0;
     }
 }
 

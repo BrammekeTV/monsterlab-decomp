@@ -18,7 +18,7 @@ u32   IsConversationPopupVisible(void);                     // 0x8005191C
 void ShowEventPopup(s32 unusedR3, u32 textId);             // 0x800517F0, script 0x65
 BOOL IsEventPopupVisible(void);                            // 0x80051924
 ScriptValue UIText_GetString(u32 element);                 // 0x80191044: 0 when the screen has no such element
-extern u8* lbl_805FB0FC;                                   // the conversation box's text widget, NULL once it is gone
+extern u8* gConversationBoxText;                                   // the conversation box's text widget, NULL once it is gone
 }
 
 namespace {
@@ -82,14 +82,14 @@ extern "C" int PortModPopupBusy(void) {
 extern "C" void PortModPopupTick(void) {
     if (gPortOptions.noMods) { sQ.count = 0; sQ.shown = 0; return; }
     if (sQ.shown) {                                         // wait for the box of the last page
-        const BOOL open = sQ.shown == kPopupConversation ? (IsConversationPopupVisible() != 0 || lbl_805FB0FC != NULL)
+        const BOOL open = sQ.shown == kPopupConversation ? (IsConversationPopupVisible() != 0 || gConversationBoxText != NULL)
                                                         : IsEventPopupVisible() != 0;
         if (open) return;
         sQ.shown = 0;
         sQ.wait = kStartDelay;
     }
     if (!sQ.count) return;
-    if (IsConversationPopupVisible() || lbl_805FB0FC != NULL || IsEventPopupVisible()) return;   // the game's own is up
+    if (IsConversationPopupVisible() || gConversationBoxText != NULL || IsEventPopupVisible()) return;   // the game's own is up
     if (sQ.wait > 0) { sQ.wait--; return; }
     int kind = sQ.kind[0];
     const u32 id = sQ.id[0];

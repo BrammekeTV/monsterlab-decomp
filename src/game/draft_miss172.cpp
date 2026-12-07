@@ -110,7 +110,7 @@ s32 fn_802FABA4(u8* rec);                                             // 0x802FA
 
 extern u8 lbl_80348950[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
-extern u32 lbl_80348AD0;                     // 0x80348AD0
+extern u32 gTexFormatTable;                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48
 extern u8 lbl_80400FF0[];                    // 0x80400FF0
 extern u8 lbl_80401108[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
@@ -302,7 +302,7 @@ void fn_800446BC(u8* arg0, u8* arg1) {
         if (gCachedTexImageAddr != w1c || gCachedTlutIndex != 0) {
             gTextureLoadCounter += 1;
             gCachedTexImageAddr = *(u32*)(arg1 + 0x1C);
-            u32 hw = lbl_80348AD0;
+            u32 hw = gTexFormatTable;
             gCachedTlutIndex = 0;
             GxBpWrite((((u32)*(u8*)(arg1 + 0x13) - 1) & 0xF) << 12 | 0x84000000);
             u32 fmt = *(u8*)(arg1 + 0x17);

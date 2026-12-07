@@ -5,11 +5,11 @@
 #include "game/script_callbacks.h"
 
 extern s32 gSaveContinueSlot, gSaveCurrentSlot, lbl_805FB02C, lbl_805FB25C, gScriptResultRegister, lbl_805FB420, lbl_805FB42C;
-extern u32 lbl_805F90D8, gPendingResponseId;
-extern s32 lbl_805FB23C, lbl_805FB3E0, lbl_805FB40C, lbl_805FB44C, lbl_805FB2B8, lbl_805FB250, lbl_805FB254;
-extern s32 lbl_805FB258, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, lbl_805FBA30;
+extern u32 gCurrentScreenHash, gPendingResponseId;
+extern s32 lbl_805FB23C, lbl_805FB3E0, lbl_805FB40C, lbl_805FB44C, gNameEntryState, gPartModelTexture, gPartDefectTexture;
+extern s32 gDefectText, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, lbl_805FBA30;
 extern u8 lbl_805FB2D4, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
-extern f32 lbl_805FB3F0, lbl_805FB3F4, lbl_805FB3F8, lbl_805FB3FC;
+extern f32 gSelectedMonsterHealth, lbl_805FB3F4, lbl_805FB3F8, lbl_805FB3FC;
 extern u8* gBattle;
 extern u8 gWorldState[];
 extern u8* lbl_805FB2D0;
@@ -723,7 +723,7 @@ void SetInterlabLink(BOOL a3) {
 
 // 0x80140B50
 void SetMPSection(u32 a3) {
-    lbl_805F90D8 = a3;
+    gCurrentScreenHash = a3;
 }
 
 // 0x80140CC4
@@ -758,33 +758,33 @@ u32 IsShowingError(void) {
 
 // 0x80120CBC
 BOOL EnterName_GetName(void) {
-    return lbl_805FB2B8;
+    return gNameEntryState;
 }
 
 // 0x80103610
 u32 EnterName_EnteringPlayerName(void) {
-    return lbl_805FB2B8 != 0;
+    return gNameEntryState != 0;
 }
 
 // 0x80120D00
 void EnterName_NameInputDone(u32 a3) {
-    if (lbl_805FB2B8 == 0) return;
-    *(u8*)((u8*)(uintptr_t)lbl_805FB2B8 + 0x14) = (u8)a3;
+    if (gNameEntryState == 0) return;
+    *(u8*)((u8*)(uintptr_t)gNameEntryState + 0x14) = (u8)a3;
 }
 
 // 0x80116848
 BOOL PartInfo_GetTexture(void) {
-    return lbl_805FB250;
+    return gPartModelTexture;
 }
 
 // 0x80116850
 BOOL PartInfo_GetEnhanceDefectTexture(void) {
-    return lbl_805FB254;
+    return gPartDefectTexture;
 }
 
 // 0x80116858
 BOOL PartInfo_GetEnhanceDefectDesc(void) {
-    return lbl_805FB258;
+    return gDefectText;
 }
 
 // 0x80116860
@@ -794,7 +794,7 @@ s32 PartInfo_PlayerNeedsMoreRanks(void) {
 
 // 0x8013E744
 void SetMyMonsterHitpoints(f32 f1) {
-    lbl_805FB3F0 = f1;
+    gSelectedMonsterHealth = f1;
 }
 
 // 0x8013E74C

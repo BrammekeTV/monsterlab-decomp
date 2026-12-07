@@ -83,7 +83,7 @@ extern u8 gConnectionLock[];               // 0x80556AB0 (connection lock object
 extern s32 gCurrentMemPool;                // 0x805F95F8 (current memory pool index, -1 = none)
 extern u8* lbl_805FAF78;                // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
-extern s32 lbl_805FB368;                // 0x805FB368
+extern s32 gConnectionState;                // 0x805FB368
 extern s32 lbl_805FB36C;                // 0x805FB36C
 extern s32 lbl_805FB37C;                // 0x805FB37C
 extern s32 lbl_805FB380;                // 0x805FB380
@@ -92,8 +92,8 @@ extern s32 lbl_805FB384;                // 0x805FB384
 extern s32* lbl_805FB798;               // 0x805FB798 (per-pool allocated byte counters)
 extern s32* lbl_805FB79C;               // 0x805FB79C (per-pool allocation counters)
 extern u8 lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
-extern u32 lbl_805FB7D0;                // 0x805FB7D0 (alloc call counter, high word)
-extern u32 lbl_805FB7D4;                // 0x805FB7D4 (alloc call counter, low word)
+extern u32 gAllocCallsHi;                // 0x805FB7D0 (alloc call counter, high word)
+extern u32 gAllocCallsLo;                // 0x805FB7D4 (alloc call counter, low word)
 extern u32 lbl_805FB7D8;                // 0x805FB7D8 (free call counter, high word)
 extern u32 lbl_805FB7DC;                // 0x805FB7DC (free call counter, low word)
 extern u8 lbl_805FB7E1;                 // 0x805FB7E1 (pool allocation disabled flag)
@@ -330,7 +330,7 @@ void LoginPoller(void) {
     if (ready == 0 || lbl_805FB37C != 0) return;
 
     lbl_805FB37C = 1;
-    if (lbl_805FB368 == 0 || lbl_805FB36C == 0) {
+    if (gConnectionState == 0 || lbl_805FB36C == 0) {
         if (StatusFlags_Test(2) != 0) {
             GameFlowSignal(0x0A22EBA3, 0, 0);
             return;
@@ -388,8 +388,8 @@ void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
     }
 
     if (pool >= 0 && pool != 0x1FF) lbl_805FB79C[pool] += size;
-    lbl_805FB7D4 += 1;
-    if (lbl_805FB7D4 == 0) lbl_805FB7D0 += 1;
+    gAllocCallsLo += 1;
+    if (gAllocCallsLo == 0) gAllocCallsHi += 1;
     void* r = Heap_AllocAligned(lbl_8047CAC0, align, size);
     if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = Heap_AllocAligned(lbl_8047CAC0 + 0x394, align, size);
     return r;

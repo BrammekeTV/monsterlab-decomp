@@ -307,7 +307,7 @@ u32    fn_8013E444(void);                                               // 0x801
 
 s32   fn_8013E44C(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
 
-const char* fn_8013E774(void);                                         // 0x8013E774 (returns &lbl_803F2210)
+const char* fn_8013E774(void);                                         // 0x8013E774 (returns &gMonsterNameText)
 
 void  Net_ClearConnectionFlags(s32 mask);                                           // 0x80140B8C (clears bits in gConnectionFlags)
 
@@ -506,9 +506,9 @@ extern void* lbl_805FB964;              // 0x805FB964 movie player
 
 extern s32  lbl_805FB378;               // 0x805FB378
 
-extern s32  lbl_805FB388;               // 0x805FB388 (invited code, high word)
+extern s32  gInvitedFriendCodeHi;               // 0x805FB388 (invited code, high word)
 
-extern s32  lbl_805FB38C;               // 0x805FB38C (invited code, low word)
+extern s32  gInvitedFriendCodeLo;               // 0x805FB38C (invited code, low word)
 
 extern f32  lbl_805FEFE8;               // 0x805FEFE8 float constant (countdown start)
 
@@ -567,9 +567,9 @@ void* CharacterFind(s32 id);                                     // 0x800E876C
 
 extern char lbl_803F2088[];             // 0x803F2088 (local monster name)
 
-extern char lbl_803F2210[];             // 0x803F2210 (monster name text buffer)
+extern char gMonsterNameText[];             // 0x803F2210 (monster name text buffer)
 
-extern u8 lbl_803F2250[];               // 0x803F2250 (matchup monster preset copy, 0x45 bytes)
+extern u8 gMatchupMonsterPreset[];               // 0x803F2250 (matchup monster preset copy, 0x45 bytes)
 
 extern f32 lbl_805F90A4;                // 0x805F90A4
 
@@ -587,7 +587,7 @@ extern u8 lbl_805FB3DD;                 // 0x805FB3DD
 
 extern u8 lbl_805FB3DE;                 // 0x805FB3DE
 
-extern f32 lbl_805FB3F0;                // 0x805FB3F0 (selected monster health)
+extern f32 gSelectedMonsterHealth;                // 0x805FB3F0 (selected monster health)
 
 extern f32 lbl_805FB3F4;                // 0x805FB3F4 (energy)
 
@@ -686,9 +686,9 @@ void MatchupCleanup(void) {
         fn_801F5794(0);
         NetDriver_SetServerMode(0);
         fn_801F57B8();
-        lbl_805FB38C = 0;
+        gInvitedFriendCodeLo = 0;
         gAlertPlayerWord = 0x40;
-        lbl_805FB388 = 0;
+        gInvitedFriendCodeHi = 0;
         StatusFlags_Clear(-1);
     }
     GameFlowSignal(0x32984033, 0, 0);
@@ -908,7 +908,7 @@ void fn_8013CA54(void) {
 // 0x8013CA74
 // Script callback: resets the matchup state, opens the "inventory"/"creatures" lab book section
 // and copies the 0x45-byte matchup monster preset (record at gGameDb data +0x9180, +0x35C) into
-// lbl_803F2250.
+// gMatchupMonsterPreset.
 void MatchupPreInit(void) {
     lbl_803F2088[0] = 0;
     lbl_805FB3B8 = 0;
@@ -926,8 +926,8 @@ void MatchupPreInit(void) {
     SetSection(0xE5368B8Bu);  // "creatures"
 
     u8* src = *(u8**)(gGameDb->data + 0x9180) + 0x35C + 4;
-    for (s32 k = 0; k <= 0x30; k += 4) *(u32*)(lbl_803F2250 + k) = *(u32*)(src + k);
-    for (s32 k = 0x34; k <= 0x44; k++) lbl_803F2250[k] = src[k];
+    for (s32 k = 0; k <= 0x30; k += 4) *(u32*)(gMatchupMonsterPreset + k) = *(u32*)(src + k);
+    for (s32 k = 0x34; k <= 0x44; k++) gMatchupMonsterPreset[k] = src[k];
 
     fn_8013F394(0);
     MatchupSetReady(0);
@@ -1160,11 +1160,11 @@ void fn_8013E46C(void) {
 void MonsterSelectInit(void) {
     if ((u32)AlertGetLastError() == 0x13E20C39u) return;
     lbl_805FB400 = 0;
-    lbl_805FB3F0 = 0.0f;
+    gSelectedMonsterHealth = 0.0f;
     lbl_805FB3F4 = 0.0f;
     lbl_805FB3F8 = 0.0f;
     lbl_805FB3FC = 0.0f;
-    lbl_803F2210[0] = 0;
+    gMonsterNameText[0] = 0;
     if (WeArePostMatchupScreen() == 0) lbl_805F90A0 = -1;
 
     void* set = ScreenSetsCurrent(gScreenSets);
@@ -1179,8 +1179,8 @@ void MonsterSelectInit(void) {
             }
             void* bar = UIWidgetFindChild(root, 0x3E22E495u);  // "Health"
             if (bar != NULL) {
-                lbl_805FB3F0 = Creatures_GetCurrentHP();
-                UISetProgress(bar, lbl_805FB3F0);
+                gSelectedMonsterHealth = Creatures_GetCurrentHP();
+                UISetProgress(bar, gSelectedMonsterHealth);
             }
             bar = UIWidgetFindChild(root, 0x67E9BE17u);  // "energy"
             if (bar != NULL) {
@@ -1199,8 +1199,8 @@ void MonsterSelectInit(void) {
             }
             void* nameText = UIWidgetFindChild(root, 0x2EADCD52u);
             if (nameText != NULL) {
-                SysSprintf(lbl_803F2210, "%s", (const char*)Creatures_GetMonsterName());
-                UISetText(nameText, lbl_803F2210, 1);
+                SysSprintf(gMonsterNameText, "%s", (const char*)Creatures_GetMonsterName());
+                UISetText(nameText, gMonsterNameText, 1);
             }
             void* counter = UIWidgetFindChild(root, 0x524A7A53u);
             if (counter != NULL) {
@@ -1218,7 +1218,7 @@ void MonsterSelectInit(void) {
 // 0x8013E764
 // Copies the monster name a0 into the monster name buffer and returns the buffer.
 char* SetMyMonsterName(const char* a0) {
-    return strcpy(lbl_803F2210, a0);
+    return strcpy(gMonsterNameText, a0);
 }
 
 // 0x8013E898

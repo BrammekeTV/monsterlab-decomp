@@ -23,9 +23,9 @@ const char* FormatHashString(u32 hash);                               // 0x801EB
 
 extern "C++" void* gScreenSets;          // 0x805FB654
 
-extern const char lbl_803818A8[];        // 0x803818A8 (UI script: no active screen set)
+extern const char gUIStrNoActiveScreenSet[];        // 0x803818A8 (UI script: no active screen set)
 
-extern const char lbl_803818D0[];        // 0x803818D0 (UI script: widget not found)
+extern const char gUIStrWidgetNotFound[];        // 0x803818D0 (UI script: widget not found)
 
 extern const char lbl_80381FC8[];        // 0x80381FC8 (UI script: null screen entry)
 
@@ -46,7 +46,7 @@ void UIEvent_SendToAllScreens(u32 a0) {
     }
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
+        fn_8018D2B8(gUIStrNoActiveScreenSet);
         return;
     }
     s32 count = *(s32*)(set + 0x60);
@@ -67,7 +67,7 @@ void UIEvent_SendToAllScreens(u32 a0) {
 void UIEvent_SendToTopScreenAndChildren(u32 a0) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return;
     }
     s32 count = *(s32*)(set + 0x60);
@@ -87,12 +87,12 @@ void UIEvent_SendToScreen(u32 a0, u32 a1) {
     void* w;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
+        fn_8018D2B8(gUIStrNoActiveScreenSet);
         w = NULL;
     } else {
         w = ScreenSetFindWidget(set, a1);
         if (w == NULL) {
-            UIDebugLog(lbl_803818D0, FormatHashString(a1));
+            UIDebugLog(gUIStrWidgetNotFound, FormatHashString(a1));
             w = NULL;
         }
     }
@@ -106,7 +106,7 @@ void UIEvent_SendToScreen(u32 a0, u32 a1) {
 void UIEvent_SendToElement(u32 a0, u32 a1) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return;
     }
     u8* el = (u8*)ScreenSetFindElement(set, a1);

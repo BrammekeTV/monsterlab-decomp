@@ -64,7 +64,7 @@ void  AsyncFile_DrainFinished(u8* pool, s32* handle);                       // 0
 
 extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 lbl_80348AD0;       // 0x80348AD0
+extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
 extern u8  lbl_8047C640[];     // 0x8047C640 (camera)
@@ -388,7 +388,7 @@ void LineStrip_DrawTextured(u8* arg0) {
             gTextureLoadCounter = gTextureLoadCounter + 1;
             gCachedTexImageAddr[0] = *(s32*)(f + 0x1C);
             gCachedTlutIndex[0] = 0;
-            u32 cfg = lbl_80348AD0;
+            u32 cfg = gTexFormatTable;
             u8 tex = *(u8*)(f + 0x17);
             s32 second = *(s32*)(lbl_80348A10 + tex * 0x20);
             GxBpWrite((((u32)*(u8*)(f + 0x13) - 1) & 0xF) << 12 | 0x84000000u);

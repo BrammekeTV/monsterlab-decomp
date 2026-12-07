@@ -46,7 +46,7 @@ extern u8   gSaveErrorMessages[];                                     // 0x80386
 extern u8   gEffectEntryList[];                                     // 0x8047C790
 extern const char lbl_805F9914[];                               // 0x805F9914
 
-extern f32  lbl_805FB80C;                                       // 0x805FB80C
+extern f32  gCameraShakeAmount;                                       // 0x805FB80C
 extern void (*lbl_805FBB24)(s32);                               // 0x805FBB24 (error callback)
 
 }
@@ -129,7 +129,7 @@ s32 fn_8000AF80(u8* p, s32 up, s32 unused, s32 which) {
         AudioSetPaused(gAudio, 1);
         *(u8*)((u8*)gScreenSets + 0x94) = 1;
         gEffectEntryList[2] = 1;
-        lbl_805FB80C = 0.0f;
+        gCameraShakeAmount = 0.0f;
     } else {
         AudioSetPaused(gAudio, 0);
         *(u8*)((u8*)gScreenSets + 0x94) = 0;

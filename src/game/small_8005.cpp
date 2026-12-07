@@ -20,8 +20,8 @@ extern u8    lbl_803C2A20[];          // block holding the GameDb pointer at +0x
 extern u8    lbl_803C4298[];          // level info block
 extern u8    lbl_803C53E8[];          // 0x80-byte text scratch buffer
 extern void* gActiveConversation;            // active conversation object
-extern void* lbl_805FB0F4;            // pending conversation voice SFX handle
-extern u32   lbl_805FB0F0;            // conversation state flags
+extern void* gConversationVoiceHandle;            // pending conversation voice SFX handle
+extern u32   gConversationFlags;            // conversation state flags
 extern u8    lbl_805FB0E2;            // player option flag
 extern s32   lbl_805FB0D0;            // NPC line id
 extern s32   lbl_805FB0D8;            // name id
@@ -54,10 +54,10 @@ static u8* ConversationRegs(void) {
 
 // Stops the pending conversation voice SFX (if any) and clears its handle.
 static void ConversationStopVoiceHandle(void) {
-    void* h = lbl_805FB0F4;
+    void* h = gConversationVoiceHandle;
     if (h != 0) {
         SoundVoice_ReleaseSound(*(s32*)h);
-        lbl_805FB0F4 = 0;
+        gConversationVoiceHandle = 0;
     }
 }
 
@@ -130,7 +130,7 @@ void ConversationPlayAnim(u32 a0) {
     if (obj != 0) {
         void (*fn)(void*, u32) = *(void (**)(void*, u32))(*(u8**)obj + 0x84);
         fn(obj, a0);
-        lbl_805FB0F0 |= 2;
+        gConversationFlags |= 2;
     }
 }
 

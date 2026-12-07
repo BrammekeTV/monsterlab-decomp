@@ -30,7 +30,7 @@ void  Welding_UpdateGunPos(u8* a);                                              
 }
 
 extern u8  lbl_803C5740[];         // experiment sound table (16-byte entries, handle at +0xC)
-extern s32 lbl_805FB12C;           // experiment sound table count
+extern s32 gExperimentSoundCount;           // experiment sound table count
 extern u8  lbl_8035A89C[];         // vtable
 extern u8  lbl_8035A9F0[];         // vtable
 extern u8  lbl_803C68B0[];         // block passed to fn_8006FA44
@@ -52,7 +52,7 @@ extern "C" {
 // stopped and its handle reset to -1.
 void StopAllExperimentSounds(void) {
     u8* e = lbl_803C5740;
-    for (s32 i = 0; i < lbl_805FB12C; i++, e += 0x10) {
+    for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(s32*)(e + 0xC) != -1) {
             fn_8020A398(*(s32*)(e + 0xC));
             *(s32*)(e + 0xC) = -1;

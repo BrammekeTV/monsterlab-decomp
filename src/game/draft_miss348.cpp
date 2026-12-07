@@ -68,10 +68,10 @@ extern u8  gAudio[];
 extern s32 gScreenHeight;
 extern s32 gScreenWidth;
 
-extern u8  lbl_80412BE0[];          // 0x80412BE0 (static record)
+extern u8  gScreenSize[];          // 0x80412BE0 (static record)
 extern f32 lbl_804FDA40[];          // 0x804FDA40 (quad vertex data)
-extern u8  lbl_8051DAD0[];          // 0x8051DAD0 (audio stream state)
-extern u8  lbl_8051E600[];          // 0x8051E600 (alarm)
+extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (audio stream state)
+extern u8  gAudioAlarm[];          // 0x8051E600 (alarm)
 extern u8  lbl_8051E680[];          // 0x8051E680
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (voice slot table, 0x114 bytes each)
 
@@ -331,9 +331,9 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         s32 ready;
         if (lbl_805F98C0 != 0) {
             if (lbl_805F98C1 != 0) {
-                if (*(s32*)(lbl_8051DAD0 + 0xBC) != 0) {
+                if (*(s32*)(gMusicStreamBlocks + 0xBC) != 0) {
                     ready = 0;
-                    if (*(s32*)(lbl_8051DAD0 + 0x34) != 0 && *(s32*)(lbl_8051DAD0 + 0x70) != 0) ready = 1;
+                    if (*(s32*)(gMusicStreamBlocks + 0x34) != 0 && *(s32*)(gMusicStreamBlocks + 0x70) != 0) ready = 1;
                 } else {
                     ready = 0;
                 }
@@ -344,16 +344,16 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         } else {
             ready = 0;
         }
-        if (ready != 0) MusicStream_StartVoices(arg0, lbl_8051DAD0);
+        if (ready != 0) MusicStream_StartVoices(arg0, gMusicStreamBlocks);
     }
     if (lbl_805FBAA8 == 0 && lbl_805FBAAC != 0) {
         s32 ready;
-        if (lbl_805FBAA4 != 0 && *(s32*)(lbl_8051DAD0 + 0x17C) != 0) {
-            ready = *(s32*)(lbl_8051DAD0 + 0xF4) != 0;
+        if (lbl_805FBAA4 != 0 && *(s32*)(gMusicStreamBlocks + 0x17C) != 0) {
+            ready = *(s32*)(gMusicStreamBlocks + 0xF4) != 0;
         } else {
             ready = 0;
         }
-        if (ready != 0) MusicStream_StartVoices(arg0, lbl_8051DAD0 + 0xC0);
+        if (ready != 0) MusicStream_StartVoices(arg0, gMusicStreamBlocks + 0xC0);
     }
 
     *(s32*)(arg0 + 0x2C0) = 0;
@@ -532,7 +532,7 @@ void MusicStream_RefillNextBlock(u8* arg0, u8* arg1) {
     } else {
         FileStream_Read(arg0 + 0x3C, buf, chunk);
         DCFlushRange(buf, (u32)chunk);
-        u8* st = lbl_8051DAD0;
+        u8* st = gMusicStreamBlocks;
         if (st == NULL) {
             MusicStream_RefillSecondHalf(gAudio, st);
         } else {
@@ -587,12 +587,12 @@ void fn_80203220(void) {
     }
     if (err == 0) {
         if (lbl_805FBAB8 == 0) {
-            OSCreateAlarm(lbl_8051E600);
+            OSCreateAlarm(gAudioAlarm);
             OSTime now = OSGetTime();
             u32 timer = OSGetBusClock() >> 2;
             u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
             u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
-            OSSetPeriodicAlarm(lbl_8051E600, ms, now, (OSTime)period, (void*)fn_80202CAC, 0x10624DD3u);
+            OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)fn_80202CAC, 0x10624DD3u);
             lbl_805FBAB8 = 1;
         }
     } else {
@@ -614,8 +614,8 @@ void Movie_DrawSubtitles(u8* arg0) {
     for (s32 i = count - 1; i >= 0; i--) {
         const char* text = Subtitles_GetLine(block, i);
         fn_80188EDC(text, &spC, &sp8);
-        s32 w = *(s32*)lbl_80412BE0 - spC;
-        lbl_805FB62C = *(s32*)(lbl_80412BE0 + 4) - ((count - i) + 2) * lbl_805FB63C;
+        s32 w = *(s32*)gScreenSize - spC;
+        lbl_805FB62C = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * lbl_805FB63C;
         lbl_805FB628 = (w + (s32)((u32)w >> 31)) >> 1;
         fn_80188F00(lbl_805F98F8, text);
     }

@@ -15,7 +15,7 @@ extern void*       gLab;                      // 0x805FBBC8
 extern u8          gLabBooksSections[];            // 0x805FB248 (book table pointer)
 extern void*       lbl_805FB964;              // 0x805FB964 (movie player)
 extern void*       gVoiceSfxHandle;              // 0x805FBBAC (voice SFX handle)
-extern s32         lbl_805F9028;              // 0x805F9028 (friend list flag)
+extern s32         gFriendListSortMode;              // 0x805F9028 (friend list flag)
 extern u8          gNetLock[];            // 0x80556AC8 (lock object)
 extern u8          gNetPlayerData[];            // 0x80556E80 (player data block)
 
@@ -98,7 +98,7 @@ void NetPlayerRecord_Clear(s32 arg0) {
     if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
         *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
     }
-    FriendListSort((BOOL)lbl_805F9028);
+    FriendListSort((BOOL)gFriendListSortMode);
     OSUnlockMutex(gNetLock);
 }
 

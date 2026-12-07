@@ -35,7 +35,7 @@ extern u8 lbl_80345FF0[];         // 0x80345FF0
 
 extern s32 lbl_805F88C8;          // 0x805F88C8 (last shown timer seconds)
 extern const char lbl_805F88CC[]; // 0x805F88CC (":")
-extern s32 lbl_805FB12C;          // 0x805FB12C (sound table entry count)
+extern s32 gExperimentSoundCount;          // 0x805FB12C (sound table entry count)
 extern u8* gCurrentExperiment;          // 0x805FB134 (object, tag at +0 == 1)
 
 extern void* gVoiceSfxHandle;        // 0x805FBBAC (voice SFX handle)
@@ -152,7 +152,7 @@ void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
             WidgetShow(w, 2);
             u32 hash = StringHash("Generic_Timer_Countdown_Mo_01");
             u8* e = lbl_803C5740;
-            for (s32 i = 0; i < lbl_805FB12C; i++, e += 0x10) {
+            for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
                 if (*(s32*)(e + 0x4) == 0 && *(u32*)(e + 0x8) == hash) {
                     s32 h = *(s32*)(e + 0xC);
                     if (h != -1) fn_8020A398(h);

@@ -304,7 +304,7 @@ extern u8 lbl_805FB0AA[];                                        // 0x805FB0AA
 
 extern u8 lbl_805FB099[];                                        // 0x805FB099
 
-extern u32 lbl_805FB0A0;                                         // 0x805FB0A0 (last disabled HUD input hash)
+extern u32 gLastDisabledHudInput;                                         // 0x805FB0A0 (last disabled HUD input hash)
 
 extern const char lbl_80358AF0[];                                // 0x80358AF0
 }
@@ -334,7 +334,7 @@ extern u8*  lbl_805FBBE0;                                       // 0x805FBBE0 (s
 
 s32    UIElement_SetHitTestFlag(void* el, u32 flag);                                                        // 0x8019CC7C
 
-extern const u32   lbl_803589D8[];        // 0x803589D8 (HUD element hashes per limb)
+extern const u32   gCombatRewardsHashes[];        // 0x803589D8 (HUD element hashes per limb)
 
 extern const u32   lbl_80358AD8[];        // 0x80358AD8 (HUD element hashes)
 
@@ -1153,7 +1153,7 @@ void SetUpCombatResultsScreen(void) {
     u8* el = (u8*)ScreenSetFindElement(set, 0x7A1060A7);
     if (el != 0) (*(VFnI*)(*(u8**)(el + 0x138) + 0x2C))(el, 2);
     CombatHud_SetLimbWidgetsFlag(1);
-    CombatHUDDisableInput(lbl_805FB0A0);
+    CombatHUDDisableInput(gLastDisabledHudInput);
     if (BattleFirstFighterWon(gBattle) != 0) {
         UIText_SetString_TextID(0xF16D9879, 0x685);
         UIEvent_SendToScreen(0x89200344, 0xB93CA1BD);
@@ -1224,15 +1224,15 @@ void ShowNextRewardItem(void) {
 
 // 0x800486A0
 // Greys out the combat HUD elements that belong to the input group a0 (remembered in
-// lbl_805FB0A0). Only acts while the combat HUD screen set is current.
+// gLastDisabledHudInput). Only acts while the combat HUD screen set is current.
 void CombatHUDDisableInput(u32 a0) {
-    lbl_805FB0A0 = a0;
+    gLastDisabledHudInput = a0;
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL || *(u32*)set != kHashCombatHud) return;
 
     switch (a0) {
     case 0xADBF3357u:  // "AlL": all limb elements, then fall through to the action buttons
-        HudDisableElements(set, lbl_803589D8, 5);
+        HudDisableElements(set, gCombatRewardsHashes, 5);
         lbl_805F865C = 0;
         // fall through
     case kHashActions:
@@ -1251,8 +1251,8 @@ void CombatHUDDisableInput(u32 a0) {
         break;
     }
     case 0x7B3219A5u: {
-        HudDisableElements(set, lbl_803589D8, 5);
-        void* el = ScreenSetFindElement(set, lbl_803589D8[4]);
+        HudDisableElements(set, gCombatRewardsHashes, 5);
+        void* el = ScreenSetFindElement(set, gCombatRewardsHashes[4]);
         if (el != NULL) UIElement_SetHitTestFlag(el, 1);
         SetPartSelected(4);
         break;
@@ -1265,7 +1265,7 @@ void CombatHUDDisableInput(u32 a0) {
 // 0x800488E4
 // Combat HUD: re-enables the HUD elements (limb elements + the 2 extra ones) and selects the part.
 void CombatHUDEnableInput(void) {
-    lbl_805FB0A0 = 0;
+    gLastDisabledHudInput = 0;
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     if (*(u32*)set != kHudSetTag) return;
@@ -1287,7 +1287,7 @@ void CombatHUDEnableInput(void) {
 // Re-enables all HUD elements, then restores the last disabled input.
 void CombatHUDRestoreDisableState(void) {
     CombatHud_SetLimbWidgetsFlag(1);
-    CombatHUDDisableInput(lbl_805FB0A0);
+    CombatHUDDisableInput(gLastDisabledHudInput);
 }
 
 // 0x800493A8
@@ -1297,7 +1297,7 @@ void CombatHud_SetLimbWidgetsFlag(s32 on) {
     if (set == NULL) return;
     if (*(u32*)set != kHudSetTag) return;
     for (s32 i = 0; i < 5; i++) {
-        void* el = ScreenSetFindElement(set, lbl_803589D8[i]);
+        void* el = ScreenSetFindElement(set, gCombatRewardsHashes[i]);
         if (el != NULL) UIElement_SetHitTestFlag(el, (u32)on);
     }
     for (s32 i = 0; i < 2; i++) {

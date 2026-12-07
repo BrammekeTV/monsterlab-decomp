@@ -35,7 +35,7 @@ extern u8  lbl_8047D2E8[];          // 0x8047D2E8 (12-float matrix, copied by UI
 extern u8  lbl_805FB7E1[];          // 0x805FB7E1 (debug logging suppressed when nonzero)
 extern u8  lbl_805F9600[];          // 0x805F9600 (debug format string)
 extern u8  lbl_805FB760[];          // 0x805FB760 (static object, sbss)
-extern u8  lbl_805FB768[];          // 0x805FB768 (static object, sbss)
+extern u8  gPlayTimeTimer[];          // 0x805FB768 (static object, sbss)
 extern u8  lbl_805FB770[];          // 0x805FB770 (static object, sbss)
 extern u8  lbl_8047C5E8[];          // 0x8047C5E8 (__register_global_object handle)
 extern u8  lbl_8047C5F4[];          // 0x8047C5F4 (__register_global_object handle)
@@ -73,7 +73,7 @@ static u8* DerivedDelete(u8* p, s32 del, u8* vtbl) {
 void fn_801D2B54(void) {
     fn_801D55F4(lbl_805FB760);
     __register_global_object(lbl_805FB760, (void (*)(void*))fn_801D55F8, lbl_8047C5E8);
-    fn_80142500(lbl_805FB768);
+    fn_80142500(gPlayTimeTimer);
     fn_801D55F0(lbl_805FB770);
     __register_global_object(lbl_805FB770, (void (*)(void*))fn_801D2BB8, lbl_8047C5F4);
 }

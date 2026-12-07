@@ -117,9 +117,9 @@ extern void*        gFrameBuffers[];     // 0x805FB538: the two external frame b
 extern u8           lbl_805FB540;       // 0x805FB540: a display list is being captured
 extern s32          gDrawSyncCount;       // 0x805FB544: number of draw-sync handlers
 extern u8           gDrawSyncKeys[];     // 0x805FB548: draw-sync handler keys (the token's high byte)
-extern u8           lbl_8040AE88[];     // 0x8040AE88: draw-sync handlers (function pointers)
-extern s32          lbl_805FB550;       // 0x805FB550: frame buffer width
-extern s32          lbl_805FB554;       // 0x805FB554: frame buffer height
+extern u8           gDrawSyncHandlers[];     // 0x8040AE88: draw-sync handlers (function pointers)
+extern s32          gFrameBufferWidth;       // 0x805FB550: frame buffer width
+extern s32          gFrameBufferHeight;       // 0x805FB554: frame buffer height
 extern u8           lbl_805F9250;       // 0x805F9250: when set, the picture is narrowed (viWidth 666/670)
 // TV mode tables (.data, GXRenderModeObj each)
 extern u8 lbl_803982F0[];               // 0x803982F0: NTSC interlaced
@@ -188,8 +188,8 @@ extern "C" void VideoInit(RendVideo* video) {
         mode->viHeight = 0x208;
         mode->viYOrigin = (0x23E - 0x208) / 2;
     }
-    lbl_805FB550 = mode->fbWidth;
-    lbl_805FB554 = mode->xfbHeight;
+    gFrameBufferWidth = mode->fbWidth;
+    gFrameBufferHeight = mode->xfbHeight;
 
     fn_80244ED0((u8*)mode);
     VISetNextFrameBuffer(gFrameBuffers[0]);
@@ -210,7 +210,7 @@ extern "C" void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 key, void (*h
     (void)video;
     s32 count = gDrawSyncCount;
     gDrawSyncKeys[count] = (u8)key;
-    *(void (**)(void))(lbl_8040AE88 + count * 4) = handler;
+    *(void (**)(void))(gDrawSyncHandlers + count * 4) = handler;
     gDrawSyncCount = count + 1;
 }
 

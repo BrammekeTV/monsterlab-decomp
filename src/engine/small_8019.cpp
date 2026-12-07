@@ -29,8 +29,8 @@ s32     UIScreen_FixupCallback(void* a, void* obj);                        // 0x
 
 extern "C++" void* gScreenSets;                       // 0x805FB654
 extern f32   lbl_805FF8E8;                      // 0x805FF8E8 (float constant)
-extern const char lbl_803818A8[];               // 0x803818A8 (string)
-extern const char lbl_803818D0[];               // 0x803818D0 (string)
+extern const char gUIStrNoActiveScreenSet[];               // 0x803818A8 (string)
+extern const char gUIStrWidgetNotFound[];               // 0x803818D0 (string)
 extern const char lbl_80381AA0[];               // 0x80381AA0 (string)
 extern const char lbl_80382428[];               // 0x80382428 (string)
 extern const char lbl_80382448[];               // 0x80382448 (string)
@@ -42,7 +42,7 @@ extern u8    lbl_80382380[];                    // 0x80382380 (vtable)
 void UIEvent_SendToTopScreen(u32 a0) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return;
     }
     s32 count = *(s32*)(set + 0x60);
@@ -59,14 +59,14 @@ void UIEvent_SendToTopScreen(u32 a0) {
 void* fn_801953E4(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
+        fn_8018D2B8(gUIStrNoActiveScreenSet);
         return NULL;
     }
     void* w = ScreenSetFindWidget(set, hash);
     if (w != NULL) {
         return w;
     }
-    UIDebugLog(lbl_803818D0, FormatHashString(hash));
+    UIDebugLog(gUIStrWidgetNotFound, FormatHashString(hash));
     return NULL;
 }
 
@@ -86,7 +86,7 @@ extern "C" s32 UISlider_Free(void* p) {
 extern "C" void* UIFindElement(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return NULL;
     }
     void* el = ScreenSetFindElement(set, hash);

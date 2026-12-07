@@ -42,7 +42,7 @@ extern u8 lbl_80357528[];
 
 extern s32 lbl_805FAFA0;
 
-extern void* lbl_805FAFC0;
+extern void* gBugCatching;
 
 void    operator_delete(void* p);                            // 0x801D426C
 
@@ -303,7 +303,7 @@ u8* BugCatching_Init(u8* p) {
     *(s32*)(p + 0x118) = 0;
     *(s32*)(p + 0x11C) = 0;
     *(s32*)(p + 0x120) = 0;
-    lbl_805FAFC0 = p;
+    gBugCatching = p;
     lbl_805FAFA0 = 0xA750E8D9;
     *(s32*)(p + 0xC0) = 0x1E;
     *(s32*)(p + 0xC4) = 3;
@@ -346,7 +346,7 @@ u8* BugCatching_Init(u8* p) {
 u8* BugCatching_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80357528;
-        lbl_805FAFC0 = NULL;
+        gBugCatching = NULL;
         fn_8032F358(*(void**)(p + 0xA4), (void*)BugCatchStraightTarget_Delete);
         fn_8032F358(*(void**)(p + 0xA8), (void*)BugCatchCurvedTarget_Delete);
         BugCatchHand_Delete(*(u8**)(p + 0xA0), 1);

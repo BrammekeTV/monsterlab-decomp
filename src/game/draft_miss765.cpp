@@ -27,7 +27,7 @@ s32 fn_802E925C(void);                                                    // 0x8
 void fn_80320968(void);                                                   // 0x80320968
 s32 fn_8032D3C0(s32 code);                                                // 0x8032D3C0
 
-extern u8 lbl_80386ED0[];            // 0x80386ED0 (string block)
+extern u8 gNetErrorText[];            // 0x80386ED0 (string block)
 extern const char lbl_805F9938[];    // 0x805F9938 "INIT"
 extern const char lbl_805F9940[];    // 0x805F9940 "LOGIN:"
 extern const char lbl_805F9948[];    // 0x805F9948 "ONLINE"
@@ -155,7 +155,7 @@ void TiltDetector_Update(u8* arg0) {
 // Name of the current network state (fn_802EA048): jump table of 7 strings, default at +0x50C.
 const char* WiiDriver_GetStateName(void) {
     const char* r;
-    u8* base = lbl_80386ED0;
+    u8* base = gNetErrorText;
     switch ((u32)fn_802EA048()) {
     case 0: r = lbl_805F9938; break;            // "INIT"
     case 1: r = (const char*)(base + 0x518); break;

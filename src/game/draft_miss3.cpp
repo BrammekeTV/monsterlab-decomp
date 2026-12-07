@@ -58,10 +58,10 @@ extern u8   gConversationStarted[];        // 0x805FB0E0
 extern void* gQuestCounterState;         // 0x805FB1C8 (state record pointer)
 
 extern u8   lbl_805FB7A8[];        // 0x805FB7A8 (+4: second heap enabled)
-extern u32  lbl_805FB7B0;          // 0x805FB7B0 (alloc count, high word)
-extern u32  lbl_805FB7B4;          // 0x805FB7B4 (alloc count, low word)
-extern u32  lbl_805FB7C0;          // 0x805FB7C0 (allocated bytes, high word)
-extern u32  lbl_805FB7C4;          // 0x805FB7C4 (allocated bytes, low word)
+extern u32  gAllocCountHi;          // 0x805FB7B0 (alloc count, high word)
+extern u32  gAllocCountLo;          // 0x805FB7B4 (alloc count, low word)
+extern u32  gAllocBytesHi;          // 0x805FB7C0 (allocated bytes, high word)
+extern u32  gAllocBytesLo;          // 0x805FB7C4 (allocated bytes, low word)
 extern u32  lbl_805FB7C8;          // 0x805FB7C8 (freed bytes, high word)
 extern u32  lbl_805FB7CC;          // 0x805FB7CC (freed bytes, low word)
 extern u8   lbl_805FB7E1[];        // 0x805FB7E1 (nonzero: allocation disabled)
@@ -369,8 +369,8 @@ void* ObjAlloc(u32 size) {
         r = fn_801EEB20(lbl_8047CAC0, size);
         if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
     }
-    Add64(&lbl_805FB7B0, &lbl_805FB7B4, 1);
-    Add64(&lbl_805FB7C0, &lbl_805FB7C4, size);
+    Add64(&gAllocCountHi, &gAllocCountLo, 1);
+    Add64(&gAllocBytesHi, &gAllocBytesLo, size);
     return r;
 }
 

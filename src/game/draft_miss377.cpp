@@ -23,7 +23,7 @@ f32  AnimActor_AlignPhase(u8* obj, f32* a, f32* b);                         // 0
 
 extern u8  lbl_80348950[];      // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];      // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 lbl_80348AD0;        // 0x80348AD0
+extern u32 gTexFormatTable;        // 0x80348AD0
 extern u8  lbl_80400FF0[];      // 0x80400FF0 (the renderer's matrix block)
 extern f32 gViewMatrix[12];    // 0x804010D8 (3x4 matrix)
 extern s32 gCachedTexImageAddr[8];     // 0x8040ADF0
@@ -262,7 +262,7 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
     if ((u32)gCachedTexImageAddr[0] != *(u32*)(info + 0x18) || gCachedTlutIndex[0] != 0) {
         gTextureLoadCounter += 1;
         gCachedTexImageAddr[0] = *(s32*)(info + 0x18);
-        u32 cfg = lbl_80348AD0;
+        u32 cfg = gTexFormatTable;
         gCachedTlutIndex[0] = 0;
         u32 recIdx = (u32)*(u8*)(info + 0x13) << 5;
         u32 texAddr = *(u32*)(lbl_80348950 + recIdx);

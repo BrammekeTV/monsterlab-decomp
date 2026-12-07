@@ -86,7 +86,7 @@ extern f32     lbl_805FB918;        // 0x805FB918 (frame time step)
 
 extern void*   lbl_805FB964;        // 0x805FB964 (movie player)
 extern s32     lbl_805FBA30;        // 0x805FBA30 (home button icon state)
-extern f32     lbl_805FBA80;        // 0x805FBA80
+extern f32     gScreenWidthScale;        // 0x805FBA80
 extern f32     lbl_806002D8;        // 0x806002D8
 }
 
@@ -198,7 +198,7 @@ void OptionsScreen_Update(void) {
         lbl_805FB43C = 0;
     }
     if (lbl_805FBA30 == 1 && PadButtonPressedEdge(0x108B) != 0) {
-        HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+        HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
     }
     if (IsShowingError() != 0 || MatchupCancelPressed()) {
         if (lbl_805FB414 != 0) {

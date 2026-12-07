@@ -25,7 +25,7 @@ extern s32  lbl_805FB4C8;           // 0x805FB4C8 (render budget)
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern u8*  lbl_805FB608;           // 0x805FB608 (allocator object, slot +0 = alloc)
-extern u8*  lbl_805FB610;           // 0x805FB610 (object being drawn)
+extern u8*  gSgCurrentObject;           // 0x805FB610 (object being drawn)
 extern f32  lbl_805FF6B0;           // 0x805FF6B0 (0.0)
 extern f32  lbl_805FF6B4;           // 0x805FF6B4 (1.0)
 extern f32  lbl_805FF6E4;           // 0x805FF6E4 (direction scale)
@@ -450,14 +450,14 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
             *(u8*)(inst + 0xD) = 3;
         }
         inst = *(u8**)(e + 8);
-        lbl_805FB610 = inst;
+        gSgCurrentObject = inst;
         *(s32*)(gSgDrawStats + 0x34) += 1;
         tbl = lbl_80348F38 + *(u8*)(inst + 0xC) * 4;
         (*(DrawFn*)(tbl + 0x48))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
-        lbl_805FB610 = inst;
+        gSgCurrentObject = inst;
         fn_801873C0(*(void**)(e + 4), *(s32*)(e + 0x14), *(s32*)(*(u8**)(e + 0xC) + 0xC) & 0x80);
         inst = *(u8**)(e + 8);
-        lbl_805FB610 = NULL;
+        gSgCurrentObject = NULL;
         tbl = lbl_80348F38 + *(u8*)(inst + 0xC) * 4;
         (*(DrawFn*)(tbl + 0x54))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
         *(u8*)(*(u8**)(e + 8) + 0xD) = savedByte;

@@ -21,7 +21,7 @@ u8*  GetGlobalSettings(void);                                                 //
 extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointer; +0xB0: zone records)
 }
 extern "C++" s32 gZoneResourceSize;            // 0x805FB94C
-extern u8  lbl_803EA0D0[];         // 0x803EA0D0 (collected triangles, 0x48 bytes each: three corners first)
+extern u8  gCollectedTriangles[];         // 0x803EA0D0 (collected triangles, 0x48 bytes each: three corners first)
 extern s32 lbl_805FB330;           // 0x805FB330 (their count)
 extern u8  lbl_805FB198[];         // 0x805FB198 ([0]: draw the triangles when there are more than 0x40)
 extern u8  lbl_805FB1A4[];         // 0x805FB1A4 ([3]: draw the triangles, each in its own colour)
@@ -34,7 +34,7 @@ typedef u8*  (*ObjGetFn)(u8* obj);
 typedef BOOL (*ObjBoolFn)(u8* obj);
 
 // 0x800D91A8
-// Collects the scenery triangles around a sphere into lbl_803EA0D0 (fn_80139684, with a record
+// Collects the scenery triangles around a sphere into gCollectedTriangles (fn_80139684, with a record
 // of 0x6C bytes on the stack: floats cleared, `a` at +0x50, `b` at +0x54, five zero words from
 // +0x58). The rest only draws them when one of two debug bytes is set.
 extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
@@ -46,7 +46,7 @@ extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
     fn_80139684(gWorldState, centre, rec, radius);
 
     if (lbl_805FB330 > 0x40 && lbl_805FB198[0] != 0) {
-        f32* tri = (f32*)lbl_803EA0D0;
+        f32* tri = (f32*)gCollectedTriangles;
         for (s32 i = 0; i < lbl_805FB330; i++, tri += 0x12) {
             f32 p0[3] = { tri[0], tri[1], tri[2] };
             f32 p1[3] = { tri[3], tri[4], tri[5] };
@@ -55,7 +55,7 @@ extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
         }
     }
     if (lbl_805FB1A4[3] != 0) {
-        f32* tri = (f32*)lbl_803EA0D0;
+        f32* tri = (f32*)gCollectedTriangles;
         for (s32 i = 0; i < lbl_805FB330; i++, tri += 0x12) {
             f32 sum = tri[8] + (tri[7] + (tri[6] + (tri[5] + (tri[4] + (tri[3] + (tri[2] + (tri[0] + tri[1])))))));
             u32 colour = (Crc32Update(0, &sum, 4) & 0x00FFFFFF) | 0x80000000;
@@ -151,7 +151,7 @@ extern "C" void fn_800D9410(u8* triRec, f32* point, f32* out) {
 
 // Closest point and distance of every collected triangle to `p` (solver units).
 static inline void TrisMeasure(f32 px, f32 py, f32 pz) {
-    f32* tri = (f32*)lbl_803EA0D0;
+    f32* tri = (f32*)gCollectedTriangles;
     for (s32 i = 0; i < lbl_805FB330; i++, tri += TRI_FLOATS) {
         f32 p[3] = { px, py, pz };
         fn_800D9410((u8*)tri, p, tri + 12);
@@ -166,7 +166,7 @@ static inline void TrisMeasure(f32 px, f32 py, f32 pz) {
 // The nearest triangle (index, or -1); with `facing`, triangles whose normal points along the
 // step by 0.1 or more are left out.
 static inline s32 TrisNearest(BOOL facing, f32 stepX, f32 stepY, f32 stepZ) {
-    f32* tri = (f32*)lbl_803EA0D0;
+    f32* tri = (f32*)gCollectedTriangles;
     f32 best = 1000000000.0f;
     s32 idx = -1;
     for (s32 i = 0; i < lbl_805FB330; i++, tri += TRI_FLOATS) {
@@ -183,7 +183,7 @@ static inline s32 TrisNearest(BOOL facing, f32 stepX, f32 stepY, f32 stepZ) {
 }
 
 static inline BOOL TriTouches(s32 idx) {
-    return idx >= 0 && ((f32*)lbl_803EA0D0)[idx * TRI_FLOATS + 15] <= 1.0f;
+    return idx >= 0 && ((f32*)gCollectedTriangles)[idx * TRI_FLOATS + 15] <= 1.0f;
 }
 
 // 0x800D9C24
@@ -267,7 +267,7 @@ extern "C" void fn_800D9C24(u8* query, u8* result) {
         s32 rounds = *(s32*)(query + 0x24);
         while (found && rounds-- != 0) {
             f32 ax = 0.0f, ay = 0.0f, az = 0.0f;
-            f32* tri = (f32*)lbl_803EA0D0;
+            f32* tri = (f32*)gCollectedTriangles;
             for (s32 i = 0; i < lbl_805FB330; i++, tri += TRI_FLOATS) {
                 f32 d = tri[15];
                 if (d < 1.0f) {
@@ -286,7 +286,7 @@ extern "C" void fn_800D9C24(u8* query, u8* result) {
                 pushZ = az * inv;
             }
             f32 cosBack = pushZ * backZ + (pushX * backX + pushY * backY);
-            f32 push = 1.01f * (1.0f - ((f32*)lbl_803EA0D0)[idx * TRI_FLOATS + 15]);
+            f32 push = 1.01f * (1.0f - ((f32*)gCollectedTriangles)[idx * TRI_FLOATS + 15]);
             f32 c = cosBack;
             if (cosBack < -1.0f) c = -1.0f;
             else if (cosBack > 1.0f) c = 1.0f;

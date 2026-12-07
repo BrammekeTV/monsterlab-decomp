@@ -49,11 +49,11 @@ extern u8    gScriptCtx[];           // 0x803C4298
 extern "C++" void* gEventMgr;              // 0x805FB6C8
 extern "C++" s32   gZoneResourceSize;      // 0x805FB94C
 extern u8    gFlag805FB948;          // 0x805FB948
-extern f32   lbl_805F95A0;           // time scale (slow motion < 1)
+extern f32   gTimeScale;           // time scale (slow motion < 1)
 extern f32   lbl_805FB300;           // cull budget
 extern f32   gEventMgrTimeStep;           // event manager time step
 extern void* lbl_805FB6D0;
-extern void* lbl_805FB5AC;           // particle list pending an update outside zones
+extern void* gPendingParticleList;           // particle list pending an update outside zones
 extern u8    gParticleEffectMgr[];         // effect manager
 extern u32   gWorldLockFlag;
 
@@ -434,7 +434,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
         // Pass F: advance every active entity. Slow motion scales everything but the player.
         if (!ScriptIsPaused(gScriptCtx)) {
             f32 worldDt = dt, playerDt = dt;
-            if (lbl_805F95A0 < 1.0f) worldDt = lbl_805F95A0 * (dt * lbl_805F95A0);
+            if (gTimeScale < 1.0f) worldDt = gTimeScale * (dt * gTimeScale);
             ForEachZoneEntity(FALSE, [w, worldDt, playerDt](s32, CharacterDef* rec, Character* e) {
                 if (!(rec->stateFlags & 1) || e == NULL || EntityIsFrozen(e)) return TRUE;
                 e->dt = (e == (Character*)w->data->player) ? playerDt : worldDt;
@@ -472,7 +472,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
     if (ScriptIsStopped(gScriptCtx)) return;
 
     // Particle systems of every loaded zone, then any detached list.
-    void* pending = lbl_805FB5AC;
+    void* pending = gPendingParticleList;
     for (s32 zone = 0; zone <= w->data->zoneCount; zone++) {
         if (!ZoneIsLoaded(w, zone)) continue;
         void* list = *(void**)(ZoneInfo(zone) + 0xFC);

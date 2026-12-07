@@ -68,7 +68,7 @@ extern s32 lbl_805FB4DC;            // 0x805FB4DC
 extern s32 lbl_805FB4E0;            // 0x805FB4E0
 extern s32 lbl_805FB4E8;            // 0x805FB4E8
 extern s32 lbl_805FB4EC;            // 0x805FB4EC
-extern f32 lbl_805FB510;            // 0x805FB510
+extern f32 gCurrentModelScale;            // 0x805FB510
 extern void* lbl_805FB658;          // 0x805FB658
 
 extern u8* lbl_805FBA78;            // 0x805FBA78
@@ -269,18 +269,18 @@ void LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot) {
 }
 
 // 0x80155D70
-// Loads the identity matrix into the GX state block lbl_80400FF0 (once; lbl_805FB510 = 1.0
+// Loads the identity matrix into the GX state block lbl_80400FF0 (once; gCurrentModelScale = 1.0
 // marks it done): resets the 3x4 matrix at +0x58 and snapshots +0xE8 into +0x88. Makes sure the
 // current display list has room (ends and submits it, starts the next one) and writes the
 // transposed matrix as a GX matrix load (cmd 0x10, reg 0x0B, 12 floats).
 void Rend_LoadIdentityMatrix(void) {
-    if (lbl_805FB510 == 1.0f) return;
+    if (gCurrentModelScale == 1.0f) return;
     f32* m58 = (f32*)(lbl_80400FF0 + 0x58);
     f32* m88 = (f32*)(lbl_80400FF0 + 0x88);
     f32* mE8 = (f32*)(lbl_80400FF0 + 0xE8);
     u8* dls = lbl_80400FF0 + 0x118;
     u8* recs = lbl_80400FF0 + 0xAEC;
-    lbl_805FB510 = 1.0f;
+    gCurrentModelScale = 1.0f;
     m58[0] = 1.0f;
     m58[1] = 0.0f;
     m58[2] = 0.0f;

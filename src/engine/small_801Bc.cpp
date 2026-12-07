@@ -31,7 +31,7 @@ extern f32 lbl_805FFBB0;      // 0x805FFBB0 (float, default value for texture sl
 extern u8  lbl_80383ED0[];    // 0x80383ED0 (EventMgr vtable)
 extern u8  lbl_80383E38[];    // 0x80383E38 (4 pointer-sized inputs)
 extern u8  lbl_80413400[];    // 0x80413400 (4 pointer-sized results)
-extern u32 lbl_80413410[];    // 0x80413410 (pad button word, 4 channels)
+extern u32 gPadWords[];    // 0x80413410 (pad button word, 4 channels)
 extern u32 lbl_80413420[];    // 0x80413420 (pad button word, 4 channels)
 }
 
@@ -181,7 +181,7 @@ void PadConsumeButtons(s32 chan, u32 mask) {
     if (chan < 0 || chan >= 4) return;
     u32 keep = ~mask;
     lbl_80413420[chan] &= keep;
-    lbl_80413410[chan] &= keep;
+    gPadWords[chan] &= keep;
 }
 
 // 0x801B9C0C

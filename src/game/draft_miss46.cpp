@@ -89,8 +89,8 @@ void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  /
 void fn_80157494(void);                              // 0x80157494
 extern u8 gRenderTargetTables[];                            // 0x80401C30 (render target table)
 extern const char lbl_803765C0[];                    // 0x803765C0 (target name strings)
-extern const char lbl_805F9240[];                    // "hdrRed"
-extern const char lbl_805F9248[];                    // "hdrBlue"
+extern const char gStrHdrRed[];                    // "hdrRed"
+extern const char gStrHdrBlue[];                    // "hdrBlue"
 extern void* lbl_805FB528;
 extern void* lbl_805FB52C;
 extern u8* lbl_805FB8D8;
@@ -727,9 +727,9 @@ void RendInitTargets(void) {
     s32 w = VideoGetWidth(&gVideo);
     s32 h = VideoGetHeight(&gVideo);
     u8* hdr = gRenderTargetTables + 0x9020;
-    Image_InitHeader(hdr, w, h, 0x11, 0, 2, lbl_805F9240);  // "hdrRed"
+    Image_InitHeader(hdr, w, h, 0x11, 0, 2, gStrHdrRed);  // "hdrRed"
     Image_InitHeader(hdr + 0x20, w, h, 0x11, 0, 2, lbl_803765C0);
-    Image_InitHeader(hdr + 0x40, w, h, 0x11, 0, 2, lbl_805F9248);  // "hdrBlue"
+    Image_InitHeader(hdr + 0x40, w, h, 0x11, 0, 2, gStrHdrBlue);  // "hdrBlue"
     u8* ramp = gRenderTargetTables + 0x9080;
     for (s32 i = 0; i < 2; i++, ramp += 0x60) {
         Image_InitHeader(ramp, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0xC);

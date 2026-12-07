@@ -50,7 +50,7 @@ extern ScriptFunc gScriptFuncs[];   // 0x80484230
 extern u8  gEffectHandlePool[];          // 0x8040E260 (effect handle pool)
 extern u8  gParticleEffectMgr[];          // 0x8047C760
 extern u8  gMoviePacketRing[];          // 0x804EC590 (movie packet ring: +8 head, +0xC tail, +0x10 count, +0x14 base)
-extern u8  lbl_804FB5E0[];          // 0x804FB5E0
+extern u8  gMovieLock[];          // 0x804FB5E0
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
 extern s32 lbl_805F954C;            // 0x805F954C (menu text colour)
 extern s32 lbl_805F9688;            // 0x805F9688
@@ -60,7 +60,7 @@ extern s32 lbl_805FB62C;            // 0x805FB62C
 extern s32 lbl_805FB630;            // 0x805FB630
 extern s32 lbl_805FB640;            // 0x805FB640
 extern s32 lbl_805FB644;            // 0x805FB644
-extern f32 lbl_805FB80C;            // 0x805FB80C (camera shake amount)
+extern f32 gCameraShakeAmount;            // 0x805FB80C (camera shake amount)
 extern void* lbl_805FB964;          // 0x805FB964 (movie player)
 extern s32 lbl_805FB970;            // 0x805FB970
 extern s32 lbl_805FB974;            // 0x805FB974
@@ -356,7 +356,7 @@ void fn_801F487C(void) {
     if (lbl_805FB974 == 0) return;
     if (lbl_805FB9D0 != 0) return;
 
-    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 5);
+    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 5);
     gLockDepth++;
 
     u8* ring = gMoviePacketRing;
@@ -440,7 +440,7 @@ void fn_801F487C(void) {
     }
 
     gLockDepth--;
-    if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 5);
+    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 5);
 }
 
 // 0x801FF910
@@ -665,7 +665,7 @@ void fn_801DFB58(u8* cmd, s32 mode) {
 // 0x801D6A4C
 // Builds the camera's 4x3 view matrix in cam (12 floats) from the 4x3 matrix a: rotation rows 1 and 2
 // both come from a[6..8], row 0 is a[0..2] negated, translation a[9..11] (plus a random camera shake of
-// +-lbl_805FB80C/2 per axis when the shake amount is positive). The matrix goes through Basis_Orthonormalize, rows
+// +-gCameraShakeAmount/2 per axis when the shake amount is positive). The matrix goes through Basis_Orthonormalize, rows
 // 0 and 2 are negated again, and the result is stored and passed to fn_8016E304.
 void Camera_BuildViewMatrix(void* cam, const f32* a) {
     f32 m[12];
@@ -693,8 +693,8 @@ void Camera_BuildViewMatrix(void* cam, const f32* a) {
     m[9] = a[9];
     m[10] = a[10];
     m[11] = a[11];
-    if (lbl_805FB80C > 0.0f) {
-        f32 h = 0.5f * lbl_805FB80C;
+    if (gCameraShakeAmount > 0.0f) {
+        f32 h = 0.5f * gCameraShakeAmount;
         f32 sx = -h + ((h - -h) * (2.3283064e-10f * (f32)RandomU32()));
         f32 sy = -h + ((h - -h) * (2.3283064e-10f * (f32)RandomU32()));
         f32 sz = -h + ((h - -h) * (2.3283064e-10f * (f32)RandomU32()));

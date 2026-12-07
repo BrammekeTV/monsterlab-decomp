@@ -37,14 +37,14 @@ const char* FormatHashString(u32 hash);                                // 0x801E
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 extern "C++" u8* gTroublescopeState;                   // Troublescope state (struct pointer, NULL when closed)
-extern "C++" s32 lbl_805FAF84;                   // selected slot index in the save-block table
-extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
-extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
+extern "C++" s32 gTroublescopeSlot;                   // selected slot index in the save-block table
+extern "C++" u8* gTroublescopePartImage;                   // loaded part image object (refcount at +0x24)
+extern "C++" s32 gTroublescopePartDef;                   // current part def index, -1 = none
 extern "C++" u8 lbl_805FBBE0[];                  // save block pointer (*(u8**)lbl_805FBBE0)
 extern "C++" void* gVoiceSfxHandle;                 // voice SFX handle
 extern "C++" u32 gCrc32Table[];                 // CRC-32 table, 256 entries
-extern "C++" const char lbl_803818A8[];
-extern "C++" const char lbl_803818D0[];
+extern "C++" const char gUIStrNoActiveScreenSet[];
+extern "C++" const char gUIStrWidgetNotFound[];
 extern "C++" const char lbl_80381994[];
 extern "C++" const char lbl_80381AA0[];
 extern "C++" const char lbl_8038191C[];
@@ -63,31 +63,31 @@ extern "C" {
 
 
 // Shared body of the Troublescope_Set* selectors: st+0x4 names a record whose field at `off` is a
-// part handle. lbl_805F8288 gets that handle's def index (-1 when missing) and lbl_805FAF84 the
+// part handle. gTroublescopePartDef gets that handle's def index (-1 when missing) and gTroublescopeSlot the
 // position of the handle in the save-block table (+0xA58, count at +0x10EC).
 static void TroublescopeSetSlot(s32 off) {
     u8* st = gTroublescopeState;
     if (st == NULL) return;
     u32 p = *(u32*)(st + 0x4);
     if (p == 0) {
-        lbl_805F8288 = -1;
-        lbl_805FAF84 = 0;
+        gTroublescopePartDef = -1;
+        gTroublescopeSlot = 0;
         return;
     }
     u32 q = *(u32*)(TsHandle(p) + off);
     if (q == 0) {
-        lbl_805F8288 = -1;
-        lbl_805FAF84 = 0;
+        gTroublescopePartDef = -1;
+        gTroublescopeSlot = 0;
         return;
     }
     s32 idx = *(s32*)TsHandle(q);
-    lbl_805F8288 = idx;
-    lbl_805FAF84 = 0;
+    gTroublescopePartDef = idx;
+    gTroublescopeSlot = 0;
     if (idx == -1) return;
     u8* save = *(u8**)lbl_805FBBE0;
     s32 count = *(s32*)(save + 0x10EC);
     for (s32 i = 0; i < count; i++) {
-        if (*(u32*)(save + 0xA58 + i * 4) == q) lbl_805FAF84 = i;
+        if (*(u32*)(save + 0xA58 + i * 4) == q) gTroublescopeSlot = i;
     }
 }
 

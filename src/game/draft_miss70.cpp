@@ -18,7 +18,7 @@ u8*   fn_801094F4(char* name, s32 flags);                       // 0x801094F4
 
 u8*   fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
 
-extern const char* lbl_805F8F90;    // string prefix pointer
+extern const char* gQuestIconPrefix;    // string prefix pointer
 extern const char  lbl_8036D2E4[];  // format string
 extern const char  lbl_8036D2F8[];  // format string
 
@@ -73,10 +73,10 @@ s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
 // Builds "quest_icon_<n>" (falls back to the placeholder name) and looks it up.
 u8* QuestLoadIcon(s32 arg0) {
     char name[0x100];
-    SysSprintf(name, lbl_8036D2E4, lbl_805F8F90, (s32)(s8)arg0);
+    SysSprintf(name, lbl_8036D2E4, gQuestIconPrefix, (s32)(s8)arg0);
     u8* r = fn_801094F4(name, 0);
     if (r == 0) {
-        SysSprintf(name, lbl_8036D2F8, lbl_805F8F90);
+        SysSprintf(name, lbl_8036D2F8, gQuestIconPrefix);
         r = fn_801094F4(name, 0);
     }
     return r;

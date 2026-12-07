@@ -49,10 +49,10 @@ u32   fn_801F5B94(u8* pkt);                                       // 0x801F5B94
 u8*   fn_801F5BA0(u8* pkt);                                       // 0x801F5BA0
 void* memcpy(void* d, const void* s, size_t n);
 extern u8   gScriptFuncs[];         // 0x80484230 (0xC bytes each: type, fn, hash)
-extern u8   lbl_804DD568[];         // 0x804DD568 (packet ring: +8 head, +0xC tail, +0x10 size)
+extern u8   gPacketRing[];         // 0x804DD568 (packet ring: +8 head, +0xC tail, +0x10 size)
 extern u8   lbl_804FB5A8[];         // 0x804FB5A8 (pending receive queue)
 extern u8   lbl_804FB5C4[];         // 0x804FB5C4 (pending message)
-extern u8   lbl_804FB5E0[];         // 0x804FB5E0 (lock)
+extern u8   gMovieLock[];         // 0x804FB5E0 (lock)
 extern s32  lbl_80386064[];         // 0x80386064 (thresholds)
 extern u8*  lbl_805FB95C;           // 0x805FB95C (current packet)
 extern void* lbl_805FB964;          // 0x805FB964 (link object)
@@ -65,7 +65,7 @@ extern s32  gLockDepth;           // 0x805FB9D8 (lock depth)
 extern s32  lbl_805F97F8;           // 0x805F97F8
 extern u8   sRendDLs[];             // 0x80401108 (display lists, 0x94 bytes each)
 extern u8   sRendDLRecords[];       // 0x80401ADC (records, 0x14 bytes each)
-extern u8   lbl_805FB594[];         // 0x805FB594 (render thread state)
+extern u8   gRendThreadState[];         // 0x805FB594 (render thread state)
 extern u8   lbl_803765A0[];         // 0x803765A0 (7-byte texture/copy config entries)
 extern s32  lbl_805F9218;           // 0x805F9218
 extern u8   lbl_805F9231;           // 0x805F9231
@@ -94,8 +94,8 @@ extern s32  lbl_805F91D0;           // 0x805F91D0 (MT index; 0x271 = uninitialis
 extern u32  lbl_805F91D8[];         // 0x805F91D8 (MT mag01 table {0, 0x9908B0DF})
 extern s32  lbl_805FB468;           // 0x805FB468 (MT seed, 0 = pick one)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
-extern s32  lbl_8055C578[];         // 0x8055C578 (identity index table, 128 entries)
-extern u8   lbl_805FBBB4[];         // 0x805FBBB4
+extern s32  gAudioIdentityTable[];         // 0x8055C578 (identity index table, 128 entries)
+extern u8   gListenerPosValid[];         // 0x805FBBB4
 
 }
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
@@ -230,13 +230,13 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h) {
-            for (s32 j = 0; j < 0x80; j++) lbl_8055C578[j] = j;
+            for (s32 j = 0; j < 0x80; j++) gAudioIdentityTable[j] = j;
             for (s32 j = 0; j < 4; j++) {
                 u8 v0[12], v1[12], v2[12];
                 fn_8008CE28(v0, 0.0f);
                 fn_8008CE28(v1, 0.0f);
                 fn_8008CE28(v2, 0.0f);
-                lbl_805FBBB4[j] = 0;
+                gListenerPosValid[j] = 0;
             }
         }
         gVoiceSfxHandle = h;
@@ -591,7 +591,7 @@ void RendEndFrame(void) {
     BPWrite(0xFE00000Eu);
     BPWrite(0x40000006u);
     RendCycleDL();
-    RendQueue_PushType1(0, (u32)parity, 0, 0, 0);  // r3 = lbl_805FB594 (unused by callee)
+    RendQueue_PushType1(0, (u32)parity, 0, 0, 0);  // r3 = gRendThreadState (unused by callee)
     if (lbl_805FB4D4 != 0 && RendHasFreeDL() == 0 && lbl_805FB4D4 != 0) {
         RendThreadSync();
         s32 head = lbl_805FB4D8;
@@ -645,14 +645,14 @@ typedef void (*MsgFn)(void* data, u8* entry);
 
 // Steps the packet ring's tail back by one slot (or resets it when empty).
 static void PacketRingStepBack(void) {
-    s32 tail = *(s32*)(lbl_804DD568 + 0xc);
-    if (tail == *(s32*)(lbl_804DD568 + 0x8)) {
-        *(s32*)(lbl_804DD568 + 0xc) = -1;
-        *(s32*)(lbl_804DD568 + 0x8) = -1;
+    s32 tail = *(s32*)(gPacketRing + 0xc);
+    if (tail == *(s32*)(gPacketRing + 0x8)) {
+        *(s32*)(gPacketRing + 0xc) = -1;
+        *(s32*)(gPacketRing + 0x8) = -1;
     } else {
         s32 v = tail - 1;
-        if (v < 0) v = *(s32*)(lbl_804DD568 + 0x10) - 1;
-        *(s32*)(lbl_804DD568 + 0xc) = v;
+        if (v < 0) v = *(s32*)(gPacketRing + 0x10) - 1;
+        *(s32*)(gPacketRing + 0xc) = v;
     }
 }
 
@@ -662,14 +662,14 @@ static void PacketRingStepBack(void) {
 // (type 0x18 packets, up to 30 times) or finalises it with a checksum.
 void fn_801F3BB8(void) {
     if (lbl_805FB95C == NULL) return;
-    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 2);
+    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 2);
     gLockDepth += 1;
     if (lbl_805FB970 == 0 || (*(LinkQueryFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) == 0 ||
         lbl_805FB974 == 0) {
         PacketRingStepBack();
         lbl_805FB95C = NULL;
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
         return;
     }
     if (*(s32*)(lbl_804FB5A8 + 0) != 0 && *(s32*)(lbl_804FB5A8 + 4) != 0 && lbl_805FB994 == 0) {
@@ -725,7 +725,7 @@ void fn_801F3BB8(void) {
     }
     if (lbl_805FB994 != 0 && fn_801F5B94(lbl_805FB95C) > 0x64) {
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
         return;
     }
     u8* pkt = lbl_805FB95C;
@@ -734,7 +734,7 @@ void fn_801F3BB8(void) {
         lbl_805FB95C = NULL;
         lbl_805FB96C += 1;
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
     } else {
         lbl_805FB96C = 0;
         lbl_805F97F8 += 1;
@@ -744,7 +744,7 @@ void fn_801F3BB8(void) {
         *(u32*)lbl_805FB95C = Crc32Update(0, lbl_805FB95C + 0x18, *(s32*)(lbl_805FB95C + 0x10) - 0x18);
         lbl_805FB95C = NULL;
         gLockDepth -= 1;
-        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
     }
 }
 

@@ -59,8 +59,8 @@ extern const f32 lbl_803463A8[];     // 0x803463A8
 extern const f32 lbl_803460B8[];     // 0x803460B8
 extern const f32 lbl_803460C8[];     // 0x803460C8
 extern const f32 lbl_803460D8[];     // 0x803460D8
-extern u8  lbl_8055C9A8[];           // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
-extern u8  lbl_8055C9D8[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
+extern u8  gListenerForward[];           // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
+extern u8  gListenerUp[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
 }
 
 extern const u32 kAbilityEffects[];  // 0x80388258

@@ -58,7 +58,7 @@ extern u8 gNetLock[];       // connection lock object
 extern u8 gNetPlayerData[];       // player data block
 extern u32 gFriendSlotFlags[];      // per-slot state flags
 extern u32 lbl_805F9030;
-extern s32 lbl_805F9028;
+extern s32 gFriendListSortMode;
 extern s32 lbl_805FB378;
 extern s32 lbl_805FB97C;
 extern const char lbl_805F9038[];   // "Offline"
@@ -68,9 +68,9 @@ extern const char lbl_805F9050[];   // "Client"
 extern const char lbl_805F9058[];   // "Server"
 extern u8 lbl_803E6C20[];
 extern u8 gParticleEffectMgr[];
-extern u8 lbl_804DD568[];
+extern u8 gPacketRing[];
 extern s32 lbl_804FB698[];
-extern u8 lbl_804FB5E0[];
+extern u8 gMovieLock[];
 extern f32 lbl_804FDA40[];   // quad corners (4 x,y pairs)
 extern f32 lbl_804FDA60[];   // 3x4 transform
 extern u8 lbl_805F98B8[];
@@ -85,7 +85,7 @@ extern f32 lbl_805FB99C;
 extern s32 gLockDepth;
 extern u32 lbl_805FB9E4;
 extern s32 lbl_805FB9E8;
-extern s32 lbl_805FBA70;
+extern s32 gHomeButtonIconFadeState;
 extern u32 lbl_805FBA74;
 extern u8* lbl_805FBA78;
 extern u8 gHomeButtonIconFade;
@@ -106,7 +106,7 @@ static s32 SettingsEntityTotal(void) {
 }
 
 // Ring-buffer membership test used by the movie packet queue (head at +8, tail at +0xC,
-// capacity at +0x10 of lbl_804DD568): true when idx lies between head and tail, wrapping.
+// capacity at +0x10 of gPacketRing): true when idx lies between head and tail, wrapping.
 static s32 RingContains(s32 head, s32 tail, s32 cap, s32 idx) {
     if (idx < 0 || idx >= cap) return 0;
     s32 v = idx;
@@ -225,7 +225,7 @@ void InputSource_Update(u8* p) {
 // 4 match friend, 5 client, 6 server). Records the event name and slot state in gFriendSlotFlags[a]
 // (0x10 offline, 2 online, 8 playing, 4 match friend), runs the matchup clean-up when the current
 // slot goes offline/online, starts a match with a friend whose code matches our own, or answers
-// an invitation when playing, then refreshes the friend list (or re-sorts it when lbl_805F9028 == 1).
+// an invitation when playing, then refreshes the friend list (or re-sorts it when gFriendListSortMode == 1).
 void GetFriendStatusString(s32 a, s32 b) {
     char text[0x100];
     s32 slot = a;
@@ -296,7 +296,7 @@ void GetFriendStatusString(s32 a, s32 b) {
         SysSprintf(text, (const char*)(lbl_80375C48 + 0x20));
         break;
     }
-    if (lbl_805F9028 == 1) {
+    if (gFriendListSortMode == 1) {
         FriendListSort(1);
     } else {
         gFriendSlotFlags[slot] = gFriendSlotFlags[slot] | 1;
@@ -471,13 +471,13 @@ void fn_801F401C(void) {
     if (lbl_805FB974 == 0) return;
     if ((*(MovieFn0*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) == 0) return;
 
-    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 3);
+    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 3);
     gLockDepth = gLockDepth + 1;
 
-    s32 head = *(s32*)(lbl_804DD568 + 0x8);
-    s32 tail = *(s32*)(lbl_804DD568 + 0xC);
-    s32 cap = *(s32*)(lbl_804DD568 + 0x10);
-    if (RingContains(head, tail, cap, head)) cur = *(u8**)(lbl_804DD568 + 0x14) + (head << 10);
+    s32 head = *(s32*)(gPacketRing + 0x8);
+    s32 tail = *(s32*)(gPacketRing + 0xC);
+    s32 cap = *(s32*)(gPacketRing + 0x10);
+    if (RingContains(head, tail, cap, head)) cur = *(u8**)(gPacketRing + 0x14) + (head << 10);
     else cur = NULL;
 
     sent = 0;
@@ -507,21 +507,21 @@ void fn_801F401C(void) {
             (*(MovieFnSend*)(*(u8**)lbl_805FB964 + 0x18))(lbl_805FB964, cur, *(s32*)(cur + 0x10));
             sent++;
         }
-        u8* base = *(u8**)(lbl_804DD568 + 0x14);
-        s32 tl = *(s32*)(lbl_804DD568 + 0xC);
+        u8* base = *(u8**)(gPacketRing + 0x14);
+        s32 tl = *(s32*)(gPacketRing + 0xC);
         s32 idx = (s32)(cur - base) / 1024;
         if (idx == tl) {
             cur = NULL;
         } else {
-            s32 cp = *(s32*)(lbl_804DD568 + 0x10);
+            s32 cp = *(s32*)(gPacketRing + 0x10);
             s32 next = (idx + 1) % cp;
-            if (RingContains(*(s32*)(lbl_804DD568 + 0x8), tl, cp, next)) cur = base + (next << 10);
+            if (RingContains(*(s32*)(gPacketRing + 0x8), tl, cp, next)) cur = base + (next << 10);
             else cur = NULL;
         }
     }
 
     gLockDepth = gLockDepth - 1;
-    if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 3);
+    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 3);
 }
 
 // 0x801FCA38
@@ -530,8 +530,8 @@ void fn_801F401C(void) {
 // and fills the 3x4 transform at lbl_804FDA60 and the four corners at lbl_804FDA40.
 // Returns 1 when started, 0 when already running or not ready.
 s32 HomeButtonIcon_Show(f32 x, f32 y) {
-    if (lbl_805FBA70 != 0 || lbl_805FBA78 == NULL || lbl_805F98B8[0] == 0) return 0;
-    lbl_805FBA70 = 1;
+    if (gHomeButtonIconFadeState != 0 || lbl_805FBA78 == NULL || lbl_805F98B8[0] == 0) return 0;
+    gHomeButtonIconFadeState = 1;
     lbl_805FBA74 = OSGetTick();
     gHomeButtonIconFade = 0;
 

@@ -29,7 +29,7 @@ extern u8   gAudio[];                                           // audio manager
 extern u8   gWorldState[];                                      // 0x803E6D00
 extern u8   gMusicNameBuffer[];                                     // 0x80559CF8 (music name buffer)
 extern u8   gSoundVoiceRecords[];                                     // 0x80559D78 (0x28-byte audio voice records)
-extern s32  lbl_8055C578[];                                     // 0x8055C578 (voice order table, 256 entries)
+extern s32  gAudioIdentityTable[];                                     // 0x8055C578 (voice order table, 256 entries)
 extern f32  lbl_805F9970;                                       // 0x805F9970
 extern f32  lbl_805F9974;                                       // 0x805F9974
 extern f32  gMusicLevelClamped;                                       // 0x805F9978
@@ -126,9 +126,9 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
             VoiceUpdateDistanceVolume(v, arg0);
         }
     }
-    fn_80336FE0(lbl_8055C578, 0x100, 4, (void*)fn_8020B548);
+    fn_80336FE0(gAudioIdentityTable, 0x100, 4, (void*)fn_8020B548);
     for (i = 0; i < 0x40; i++) {
-        s32 idx = lbl_8055C578[i];
+        s32 idx = gAudioIdentityTable[i];
         u8* v = gSoundVoiceRecords + idx * 0x28;
         if (*(f32*)(v + 0x18) != 0.0f) {
             last = i;
@@ -191,7 +191,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
         }
     }
     for (i = last + 1; i < 0x100; i++) {
-        u8* v = gSoundVoiceRecords + lbl_8055C578[i] * 0x28;
+        u8* v = gSoundVoiceRecords + gAudioIdentityTable[i] * 0x28;
         s32 h = *(s32*)(v + 0x14);
         if (h != -1) {
             fn_801FF2A8(gAudio, h);

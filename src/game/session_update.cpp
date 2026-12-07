@@ -97,7 +97,7 @@ extern u8     gGXShadowFlags, lbl_805F9210, gGXCopyFilter;
 extern s32    lbl_805FB1D4, lbl_805FB778, lbl_805F81A0;
 extern s32    lbl_805FB970, lbl_805FB974;
 extern void*  lbl_805FB964;        // movie player
-extern f32    lbl_805FBA80, lbl_806002D8;
+extern f32    gScreenWidthScale, lbl_806002D8;
 
 static u8 sLoadingScreenUp;        ORIG(0x805FAE60)
 
@@ -359,7 +359,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             }
         }
         fn_8000B9CC(s, dt);
-        if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+        if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
 
         if (s->flags & SFLAG_ENTERED) {
             u32 status = 0;
@@ -415,7 +415,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
 
     case 7:
         fn_8000B9CC(s, dt);
-        if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(lbl_805FBA80, lbl_806002D8);
+        if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B)) HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
         WorldPreUpdate(gWorldState);
         break;
 

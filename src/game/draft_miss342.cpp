@@ -52,10 +52,10 @@ extern const char lbl_805F8ECC[];
 extern const char lbl_805F8ED0[];
 extern const char lbl_805F8ED4[];
 extern const char lbl_805F8ED8[];
-extern const char lbl_805F8EDC[];
+extern const char gIdNameFormat[];
 extern const char lbl_805F9178[];
 
-extern const char lbl_80375E18[];
+extern const char gStrEndTest[];
 
 extern const char gStrNotFoundUpper[];
 
@@ -73,7 +73,7 @@ static void ResetIdTable(s32 arg5) {
         *(void**)(rec + 0x0) = IdPoolNext(gIdPool);
         *(s32*)(rec + 0x4) = 0;
         *(s32*)(rec + 0x38) = 0;
-        SysSprintf((char*)(rec + 0x8), lbl_805F8EDC, arg5);
+        SysSprintf((char*)(rec + 0x8), gIdNameFormat, arg5);
         i += 1;
         *(s32*)(rec + 0x3C) = 0;
         rec += 0x40;
@@ -259,7 +259,7 @@ s32 Zone_HasRecord(u8* arg0, u8* arg1) {
 // Reports the failed test: formats the message buffer at lbl_803F22D8+0x204 and reopens the report handle.
 void TestFailed(void) {
     char buf[0x100];
-    const char* s = lbl_80375E18;
+    const char* s = gStrEndTest;
     const char* p1;
     const char* p2;
 

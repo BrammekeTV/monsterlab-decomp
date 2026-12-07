@@ -74,9 +74,9 @@ s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019
 s32 fn_80198C78(u8* set);                                      // 0x80198C78
 }
 
-extern "C++" const char lbl_803818A8[];
+extern "C++" const char gUIStrNoActiveScreenSet[];
 
-extern "C++" const char lbl_803818D0[];
+extern "C++" const char gUIStrWidgetNotFound[];
 
 extern "C++" const char lbl_80381994[];
 
@@ -218,7 +218,7 @@ void UIScreen_PopScreen(u32 a0) {
 void UIScreen_ClearStack(void) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_803818A8);
+        UIDebugLog(gUIStrNoActiveScreenSet);
         return;
     }
     GameLogDebug(lbl_80381994);
@@ -232,15 +232,15 @@ void UIScreen_SetVisibleFlag(u32 a0, u32 a1) {
     void* w = NULL;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
+        fn_8018D2B8(gUIStrNoActiveScreenSet);
     } else {
         w = ScreenSetFindWidget(set, a0);
         if (w == NULL) {
-            UIDebugLog(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
+            UIDebugLog(gUIStrWidgetNotFound, FormatHashString(a0));  // logged twice, as in the original
         }
     }
     if (w == NULL) {
-        UIDebugLog(lbl_803818D0, FormatHashString(a0));
+        UIDebugLog(gUIStrWidgetNotFound, FormatHashString(a0));
         return;
     }
     u8* vt = *(u8**)((u8*)w + 0x138);
@@ -259,15 +259,15 @@ void UIScreen_SetEnableFlag(u32 a0, u32 a1) {
     void* w = NULL;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_803818A8);
+        fn_8018D2B8(gUIStrNoActiveScreenSet);
     } else {
         w = ScreenSetFindWidget(set, a0);
         if (w == NULL) {
-            UIDebugLog(lbl_803818D0, FormatHashString(a0));  // logged twice, as in the original
+            UIDebugLog(gUIStrWidgetNotFound, FormatHashString(a0));  // logged twice, as in the original
         }
     }
     if (w == NULL) {
-        UIDebugLog(lbl_803818D0, FormatHashString(a0));
+        UIDebugLog(gUIStrWidgetNotFound, FormatHashString(a0));
         return;
     }
     u8* vt = *(u8**)((u8*)w + 0x138);

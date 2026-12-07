@@ -33,19 +33,19 @@ f64  fn_8033F20C(f64 x, f64 y);                          // 0x8033F20C (pow)
 
 extern u8  lbl_80376700[];       // 0x80376700 (vec4 constant)
 extern u8  lbl_80400FF0[];       // 0x80400FF0 (renderer matrix block)
-extern f32 lbl_805FB510;         // 0x805FB510 (current model scale)
+extern f32 gCurrentModelScale;         // 0x805FB510 (current model scale)
 
 // 0x801561C0
 // Sets the renderer's model matrix to a uniform scale (once per distinct value), combines it with
 // the current view matrix into the position matrix and loads that into GX.
 void Rend_SetUniformScale(f32 scale) {
-    if (lbl_805FB510 == scale) return;
+    if (gCurrentModelScale == scale) return;
     f32* model = (f32*)(lbl_80400FF0 + 0x58);
     f32* comb = (f32*)(lbl_80400FF0 + 0x88);
     f32* gx = (f32*)(lbl_80400FF0 + 0x10);
     const f32* in = (const f32*)(lbl_80400FF0 + 0xE8);
 
-    lbl_805FB510 = scale;
+    gCurrentModelScale = scale;
     model[0] = scale;
     model[1] = 0.0f;
     model[2] = 0.0f;

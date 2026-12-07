@@ -9,7 +9,7 @@ extern u8* lbl_805FB010;
 
 extern s32 gPendingResponseId;
 extern u8 lbl_805FB650[];
-extern u8* lbl_805FB800;
+extern u8* gSavedAspectPtr;
 extern s32 lbl_805FB9EC;
 
 extern f32 lbl_805FD304;
@@ -325,7 +325,7 @@ extern "C" u8* fn_8018C8E4(void) {
 
 // 0x801D66B4
 extern "C" u8* Session_801D66B4(void) {
-    return *(u8**)&lbl_805FB800;
+    return *(u8**)&gSavedAspectPtr;
 }
 
 // 0x801F38F0
@@ -340,7 +340,7 @@ extern "C" void fn_8018C8EC(s32 a3) {
 
 // 0x801D66BC
 extern "C" void fn_801D66BC(s32 a3) {
-    *(s32*)&lbl_805FB800 = a3;
+    *(s32*)&gSavedAspectPtr = a3;
 }
 
 // 0x801F38E8

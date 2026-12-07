@@ -33,7 +33,7 @@ extern u8   gConnectionLock[];         // 0x80556AB0 (lock)
 
 extern u8   gNetPlayerData[];         // 0x80556E80 (friend records, 0x20 bytes each from +0x340)
 
-extern s32  lbl_805F9028;           // 0x805F9028 (friend list sort mode)
+extern s32  gFriendListSortMode;           // 0x805F9028 (friend list sort mode)
 
 extern s32  gFriendListIndex;           // 0x805FB35C
 
@@ -346,7 +346,7 @@ void FriendListInit(void) {
         SliderReadTopAndBottom(lbl_803F103C, 0x0B0260DEu, 0x8891E387u);
         fn_80116E54(lbl_803F103C, 4, 0x40);
         fn_80116EF0(lbl_803F103C, gFriendListIndex);
-        FriendListSort(lbl_805F9028);
+        FriendListSort(gFriendListSortMode);
         SetMPSection(0xF5F0817Au);
         SetHitBoxes(TRUE);
     }
@@ -364,7 +364,7 @@ void FriendListSort(BOOL a0) {
     s32 count;
     s32 gap;
     s32 swapped;
-    lbl_805F9028 = a0;
+    gFriendListSortMode = a0;
     for (i = 0; i < 0x40; i++) {
         gFriendDisplayOrder[i] = -1;
         if ((s8)gNetPlayerData[i * 0x20 + 0x340] != 0) gFriendDisplayOrder[n++] = i;

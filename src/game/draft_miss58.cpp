@@ -55,10 +55,10 @@ extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
 
 extern u8 gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 
-extern void* lbl_805FAFC0;        // 0x805FAFC0 (bug-catching object)
-extern f32 lbl_805F95A0;          // 0x805F95A0 (time scale)
+extern void* gBugCatching;        // 0x805FAFC0 (bug-catching object)
+extern f32 gTimeScale;          // 0x805F95A0 (time scale)
 
-extern void* lbl_805FB188;        // 0x805FB188 (spawn record table)
+extern void* gSpawnTable;        // 0x805FB188 (spawn record table)
 extern void* gQuestCounterState;        // 0x805FB1C8 (state record pointer)
 extern u8* gWorldState;           // 0x803E6D00 (first word: world block pointer)
 extern u8 gGame[];                // 0x803B53A0
@@ -209,9 +209,9 @@ s32 WeldingGun_WeldPlate(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
 // Bug-catching sound/state step: tracks the deltas of two counters, plays a sound for a catch and
 // returns a state code (0..3 from the first delta, 4 on a third consecutive tick, 5/6 on catches).
 s32 CheckBugSound(void) {
-    u8* g = (u8*)lbl_805FAFC0;
+    u8* g = (u8*)gBugCatching;
     *(u8*)(g + 0xfd) = 1;
-    g = (u8*)lbl_805FAFC0;
+    g = (u8*)gBugCatching;
     s32 c0 = *(s32*)(g + 0xec);
     s32 prev0 = *(s32*)(g + 0x114);
     s32 prev1 = *(s32*)(g + 0x118);
@@ -219,18 +219,18 @@ s32 CheckBugSound(void) {
     s32 d0 = c0 - prev0;
     *(s32*)(g + 0x114) = c0;
     s32 d1 = c1 - prev1;
-    g = (u8*)lbl_805FAFC0;
+    g = (u8*)gBugCatching;
     *(s32*)(g + 0x118) = *(s32*)(g + 0xf0);
     if (d0 > 0 && d1 == 0) {
-        g = (u8*)lbl_805FAFC0;
+        g = (u8*)gBugCatching;
         *(s32*)(g + 0xf4) = *(s32*)(g + 0xf4) + 1;
-        g = (u8*)lbl_805FAFC0;
+        g = (u8*)gBugCatching;
         if (*(s32*)(g + 0xf4) > 2) {
             *(s32*)(g + 0xf4) = 0;
             return 4;
         }
     } else {
-        *(s32*)((u8*)lbl_805FAFC0 + 0xf4) = 0;
+        *(s32*)((u8*)gBugCatching + 0xf4) = 0;
     }
     if (d1 == 1) {
         PlaySound(0xC1705E2Du, 0, 0, 0, 0, 0);
@@ -275,7 +275,7 @@ void fn_801C5CC0(u8* arg0, f32* arg1, f32* arg2) {
     u8* src = *(u8**)arg0;
     *(f32*)(arg0 + 0x38) = *(f32*)(src + 0x38);
     *(f32*)(arg0 + 0x50) = *(f32*)(src + 0x38);
-    if (lbl_805F95A0 > -0.0001f && lbl_805F95A0 < 0.0001f) nearZero = 1;
+    if (gTimeScale > -0.0001f && gTimeScale < 0.0001f) nearZero = 1;
     if (nearZero != 0) return;
     f32 ox = *(f32*)(arg0 + 0x14);
     f32 oy = *(f32*)(arg0 + 0x18);
@@ -295,8 +295,8 @@ void fn_801C5CC0(u8* arg0, f32* arg1, f32* arg2) {
     *(f32*)(arg0 + 0x2c) = arg2[0];
     *(f32*)(arg0 + 0x30) = arg2[1];
     *(f32*)(arg0 + 0x34) = arg2[2];
-    if (lbl_805F95A0 < 1.0f) {
-        f32 inv = 1.0f / lbl_805F95A0;
+    if (gTimeScale < 1.0f) {
+        f32 inv = 1.0f / gTimeScale;
         f32 dx = (ox - arg1[0]) * inv;
         f32 dy = (oy - arg1[1]) * inv;
         f32 dz = (oz - arg1[2]) * inv;
@@ -349,10 +349,10 @@ static inline u8* SpawnRecAt(u8* tbl, s32 count, s32 i) {
 }
 
 // 0x800D6B44
-// (Re)creates the 20-entry spawn record table (0x28-byte records, count at +0x320) at lbl_805FB188.
+// (Re)creates the 20-entry spawn record table (0x28-byte records, count at +0x320) at gSpawnTable.
 u8* SpawnTableCreate(void) {
-    if (lbl_805FB188 != NULL) operator_delete(lbl_805FB188);
-    lbl_805FB188 = NULL;
+    if (gSpawnTable != NULL) operator_delete(gSpawnTable);
+    gSpawnTable = NULL;
     u8* t = (u8*)MemAllocCounted(0x324);
     if (t != NULL) {
         for (s32 i = 0; i < 20; i++) {
@@ -370,7 +370,7 @@ u8* SpawnTableCreate(void) {
         }
         *(s32*)(t + 0x320) = 0;
     }
-    lbl_805FB188 = t;
+    gSpawnTable = t;
     *(s32*)(t + 0x320) = 0;
     return t;
 }
@@ -378,16 +378,16 @@ u8* SpawnTableCreate(void) {
 // 0x800D7288
 // Removes the spawn record whose first word equals handle, moving the last record into its slot.
 void SpawnTableRemove(s32 handle) {
-    u8* tbl = (u8*)lbl_805FB188;
+    u8* tbl = (u8*)gSpawnTable;
     if (tbl == NULL) return;
     s32 found = -1;
     s32 n = *(s32*)(tbl + 0x320);
     for (s32 i = 0; i < n; i++) {
-        u8* r = SpawnRecAt(tbl, *(s32*)((u8*)lbl_805FB188 + 0x320), i);
+        u8* r = SpawnRecAt(tbl, *(s32*)((u8*)gSpawnTable + 0x320), i);
         if ((u32)handle == *(u32*)r) { found = i; break; }
     }
     if (found < 0) return;
-    u8* t = (u8*)lbl_805FB188;
+    u8* t = (u8*)gSpawnTable;
     s32 count = *(s32*)(t + 0x320);
     if (found >= count) return;
     s32 last = count - 1;
@@ -411,7 +411,7 @@ void SpawnTableRemove(s32 handle) {
 // Finds the active spawn record (flag byte +0x20) whose owner (+0x24) is obj, clears it via
 // SpawnTableSpawnMonster and zeroes its owner.
 void SpawnTableCoffinLanded(u8* arg0) {
-    u8* tbl = (u8*)lbl_805FB188;
+    u8* tbl = (u8*)gSpawnTable;
     if (tbl == NULL) return;
     s32 n = *(s32*)(tbl + 0x320);
     for (s32 i = 0; i < n; i++) {
@@ -421,7 +421,7 @@ void SpawnTableCoffinLanded(u8* arg0) {
             r = SpawnRecAt(tbl, count, i);
             if (*(u8**)(r + 0x24) == arg0) {
                 SpawnTableSpawnMonster(tbl, i);
-                u8* t2 = (u8*)lbl_805FB188;
+                u8* t2 = (u8*)gSpawnTable;
                 u8* r2 = SpawnRecAt(t2, *(s32*)(t2 + 0x320), i);
                 *(s32*)(r2 + 0x24) = 0;
                 return;

@@ -126,11 +126,11 @@ extern s32 gCombatPartZoneLoaded[];               // 0x803C4E28
 extern u8* lbl_803C7404;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern u8  lbl_803E69D8[];               // 0x803E69D8 (5 records of 0x10)
 extern MEMAllocator lbl_803F2870;        // 0x803F2870
-extern u8  lbl_803F2250[];               // 0x803F2250
+extern u8  gMatchupMonsterPreset[];               // 0x803F2250
 
 extern u8  lbl_8047CAC0[];               // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8  lbl_804FB860[];               // 0x804FB860 (home button data record)
-extern u8  lbl_804FB8A0[];               // 0x804FB8A0 (4 records of 0x10)
+extern u8  gHomeMenuPadRecords[];               // 0x804FB8A0 (4 records of 0x10)
 extern u8  gNetPlayerData[];               // 0x80556E80 (player data block)
 extern const char gEmptyString[];        // 0x805F8200 (empty string)
 extern u32 lbl_805F9030;                 // 0x805F9030
@@ -145,8 +145,8 @@ extern u32 lbl_805FB23C;                 // 0x805FB23C
 extern s32 lbl_805FB378;                 // 0x805FB378
 extern s32* lbl_805FB7A0;                // 0x805FB7A0 (per-pool allocation counters)
 extern u8  lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
-extern u32 lbl_805FB7D0;                 // 0x805FB7D0 (alloc call counter, high word)
-extern u32 lbl_805FB7D4;                 // 0x805FB7D4 (alloc call counter, low word)
+extern u32 gAllocCallsHi;                 // 0x805FB7D0 (alloc call counter, high word)
+extern u32 gAllocCallsLo;                 // 0x805FB7D4 (alloc call counter, low word)
 extern u8  lbl_805FB7E1[];               // 0x805FB7E1 (nonzero: allocation disabled)
 extern u8* lbl_805FBA24;                 // 0x805FBA24 (home button layout archive)
 extern u8* lbl_805FBA28;                 // 0x805FBA28 (home button work memory)
@@ -735,11 +735,11 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
             *(u32*)(dst + 0x8) = *(u32*)(q + 0x2C);
             *(u32*)(dst + 0xC) = *(u32*)(q + 0x30);
             switch (i) {
-            case 0: *(u32*)(lbl_803F2250 + 0x14) = *(u32*)(q + 0x24); break;
-            case 1: *(u32*)(lbl_803F2250 + 0x2C) = *(u32*)(q + 0x24); break;
-            case 2: *(u32*)(lbl_803F2250 + 0x30) = *(u32*)(q + 0x24); break;
-            case 3: *(u32*)(lbl_803F2250 + 0x1C) = *(u32*)(q + 0x24); break;
-            case 4: *(u32*)(lbl_803F2250 + 0xC) = *(u32*)(q + 0x24); break;
+            case 0: *(u32*)(gMatchupMonsterPreset + 0x14) = *(u32*)(q + 0x24); break;
+            case 1: *(u32*)(gMatchupMonsterPreset + 0x2C) = *(u32*)(q + 0x24); break;
+            case 2: *(u32*)(gMatchupMonsterPreset + 0x30) = *(u32*)(q + 0x24); break;
+            case 3: *(u32*)(gMatchupMonsterPreset + 0x1C) = *(u32*)(q + 0x24); break;
+            case 4: *(u32*)(gMatchupMonsterPreset + 0xC) = *(u32*)(q + 0x24); break;
             }
             q += 0x10;
             dst += 0x10;
@@ -867,12 +867,12 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     ZoneMemory_ContainsAddress(p, -1, &slot);
     void* out;
     if (p != NULL) {
-        lbl_805FB7D4 += 1;
-        if (lbl_805FB7D4 == 0) lbl_805FB7D0 += 1;
+        gAllocCallsLo += 1;
+        if (gAllocCallsLo == 0) gAllocCallsHi += 1;
         out = Heap_Realloc(HeapOf(p), p, size);
     } else {
-        lbl_805FB7D4 += 1;
-        if (lbl_805FB7D4 == 0) lbl_805FB7D0 += 1;
+        gAllocCallsLo += 1;
+        if (gAllocCallsLo == 0) gAllocCallsHi += 1;
         out = fn_801EEB20(lbl_8047CAC0, size);
     }
     if (out == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) {
@@ -897,9 +897,9 @@ void HomeButtonInit(void) {
     u8* buf;
     lbl_805FBA2C = 0;
     for (s32 i = 0; i < 4; i++) {
-        *(f32*)(lbl_804FB8A0 + i * 0x10 + 0x4) = 0.0f;
-        *(f32*)(lbl_804FB8A0 + i * 0x10 + 0x8) = 0.0f;
-        *(s32*)(lbl_804FB8A0 + i * 0x10 + 0xC) = 0;
+        *(f32*)(gHomeMenuPadRecords + i * 0x10 + 0x4) = 0.0f;
+        *(f32*)(gHomeMenuPadRecords + i * 0x10 + 0x8) = 0.0f;
+        *(s32*)(gHomeMenuPadRecords + i * 0x10 + 0xC) = 0;
     }
     const char* dir = (const char*)lbl_80349010;
     strcpy(path, dir);

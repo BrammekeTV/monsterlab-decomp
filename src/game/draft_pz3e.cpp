@@ -11,8 +11,8 @@ extern u8  gWorldState[];               // 0x803E6D00 (first word points at the 
 extern MEMAllocator lbl_803F2870;       // 0x803F2870 (heap allocator)
 
 extern u8  gAsyncFileQueue[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
-extern u8  lbl_8051DAD0[];              // 0x8051DAD0 (audio state block)
-extern u8  lbl_8051E600[];              // 0x8051E600 (alarm object)
+extern u8  gMusicStreamBlocks[];              // 0x8051DAD0 (audio state block)
+extern u8  gAudioAlarm[];              // 0x8051E600 (alarm object)
 extern u8  lbl_8051E680[];              // 0x8051E680
 extern u8* lbl_805FB608;                // 0x805FB608 (heap object: slot +0 = alloc)
 extern s32 lbl_805FB6B8;                // 0x805FB6B8
@@ -545,9 +545,9 @@ void fn_801FCFB4(u8* audio) {
     gDspDataRaw[0] = NULL;
     gDspDataAligned[1] = 0;
     gDspDataRaw[1] = NULL;
-    *(s32*)(lbl_8051DAD0 + 0x9C) = 0;
-    *(s32*)(lbl_8051DAD0 + 0x15C) = 1;
-    *(s32*)(lbl_8051DAD0 + 0x160) = 1;
+    *(s32*)(gMusicStreamBlocks + 0x9C) = 0;
+    *(s32*)(gMusicStreamBlocks + 0x15C) = 1;
+    *(s32*)(gMusicStreamBlocks + 0x160) = 1;
     lbl_805FBA94 = IdPoolNext(gIdPool);
     AIInit(NULL);
     AXInit();
@@ -577,12 +577,12 @@ void fn_801FCFB4(u8* audio) {
     gUnpausedLoopVoicesSaved = 0;
     lbl_805FBAC4 = 0;
     if (started == 0) {
-        OSCreateAlarm(lbl_8051E600);
+        OSCreateAlarm(gAudioAlarm);
         OSTime now = OSGetTime();
         u32 timer = OSGetBusClock() >> 2;
         u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
         u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
-        OSSetPeriodicAlarm(lbl_8051E600, ms, now, (OSTime)period, (void*)fn_80202CAC, 0x10624DD3u);
+        OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)fn_80202CAC, 0x10624DD3u);
         lbl_805FBAB8 = 1;
     }
     fn_80147988((void*)fn_80202FFC);

@@ -14,7 +14,7 @@ extern u8* lbl_805FBBE0;
 extern u8 gGame[];
 extern u8 gScriptFuncs[];
 extern u8 lbl_804DD0C8[];
-extern u8 lbl_804DD0D4[];
+extern u8 gInterpQuatScriptIds[];
 extern f32 lbl_805FD5D8;
 
 // 0x80022DDC
@@ -63,6 +63,6 @@ extern "C" s32 InterpolateVector3Task_Update_SLERP(u8* a3, u8* a4) {
 // 0x801EA7C8
 extern "C" s32 InterpolateQuaternionTask_Update_LERP(u8* a3, u8* a4) {
     *(u32*)(a3 + 0x44) = 2;
-    *(u32*)(a3 + 0x6C) = *(u32*)(gScriptFuncs + *(s32*)(lbl_804DD0D4 + 8) * 12 + 4);
+    *(u32*)(a3 + 0x6C) = *(u32*)(gScriptFuncs + *(s32*)(gInterpQuatScriptIds + 8) * 12 + 4);
     return InterpolateQuaternionTask_Update_SLERP(a3, a4);
 }
