@@ -94,7 +94,7 @@ Also named earlier: `WPADInit`, `WPADControlMotor`, `WPADSetConnectCallback`, `W
 initialised): every sound is an AX voice. Music is two streamed `.dsp` files (left, right; DSP-ADPCM)
 on voices of type 1, whose 0x10000-byte ring buffers the game refills from the disc while it reads
 each voice's current address (voice+0xA2); sound effects are `.dsp` records in memory on voices of
-type 0, set up by `fn_80203340`. Levels and pitch come from AXART articulators through MIX.
+type 0, set up by `DspVoice_SetupFromHeader`. Levels and pitch come from AXART articulators through MIX.
 An AX address is a physical address in the format's units (ADPCM: nibbles, PCM16: samples, PCM8:
 bytes). The AXFX effects on the aux buses (`0x8025B4C0`-`0x8025F284`) are not mixed.
 

@@ -16,7 +16,7 @@ void  RenderObjectWorld_Teardown(void* p);                                      
 void  fn_80184488(void* a, void* b);                             // 0x80184488
 void  fn_801842E0(void* a, s32 b, s32 c);                        // 0x801842E0
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
-s32 fn_801DA34C(u8* a, u8* b);                                         // 0x801DA34C (callback stored by fn_801DA7C8)
+s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b);                                         // 0x801DA34C (callback stored by RenderObjectModel_BindKeyTracks)
 void  RegisterEngineScriptFuncs(void);                           // 0x801DC9F4
 void  RegisterInterpolateVector3TaskScripts(void);                                         // 0x801E9DB8
 void  RegisterInterpolateQuaternionTaskScripts(void);                                         // 0x801EA508
@@ -105,14 +105,14 @@ void fn_801D8BB4(u8* p, f32 dt) {
 
 // 0x801D94CC
 // Constructor: base init, then sets the vtable to lbl_80384470.
-void fn_801D94CC(u8* p) {
+void RenderObjectDebug_Construct(u8* p) {
     fn_801D9028(p);
     *(void**)(p + 0x0) = (void*)lbl_80384470;
 }
 
 // 0x801D9A24
 // Constructor: base init, then sets the vtable to lbl_803844A8.
-void fn_801D9A24(u8* p) {
+void RenderObjectLight_Construct(u8* p) {
     fn_801D9028(p);
     *(void**)(p + 0x0) = (void*)lbl_803844A8;
 }
@@ -131,21 +131,21 @@ void RenderObjectLight_Release(u8* p) {
 
 // 0x801DA1CC
 // Constructor: base init, then sets the vtable to lbl_803844E0.
-void fn_801DA1CC(u8* p) {
+void RenderObjectModel_Construct(u8* p) {
     fn_801D9028(p);
     *(void**)(p + 0x0) = (void*)lbl_803844E0;
 }
 
 // 0x801DA7C8
 // Points each entry of the pointer array at +0x58 (count at +0x54) back at this object:
-// stores fn_801DA34C at +0x30 and this object at +0x34 of every entry.
-void fn_801DA7C8(u8* p) {
+// stores RenderObjectModel_StepKeyTrack at +0x30 and this object at +0x34 of every entry.
+void RenderObjectModel_BindKeyTracks(u8* p) {
     if (*(u32*)(p + 0x58) == 0) return;
     if (*(s32*)(p + 0x54) <= 0) return;
     u8* arr = (u8*)(uintptr_t)*(u32*)(p + 0x58);
     for (s32 i = 0; i < *(s32*)(p + 0x54); i++) {
         u8* entry = (u8*)(uintptr_t)*(u32*)(arr + i * 4);
-        *(void**)(entry + 0x30) = (void*)fn_801DA34C;
+        *(void**)(entry + 0x30) = (void*)RenderObjectModel_StepKeyTrack;
         *(void**)(entry + 0x34) = (void*)p;
     }
 }

@@ -29,7 +29,7 @@ void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a
 void   fn_80333B34(char* dst, char* src);                      // 0x80333B34
 void*  UTF8ToUCS2String(const char* path, const char* mode);        // 0x80333D50
 void   fclose(void* obj);                                 // 0x80333B60
-s32    fn_8010F880(u32 sig, s32 func, u32* args);              // 0x8010F880
+s32    Script_CheckPointerArgs(u32 sig, s32 func, u32* args);              // 0x8010F880
 BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
 void   ScreenText_Flush(void);                                      // 0x8012189C
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
@@ -99,7 +99,7 @@ s32 FormatLocalizedName(u8* buf, s32 val, s32 kind) {
 
 // 0x80109A20
 // Resets the voice id table and allocates the 0xC0000-byte block on first use.
-void fn_80109A20(s32 arg5) {
+void VoiceIdTable_Init(s32 arg5) {
     ResetIdTable(arg5);
     if (lbl_805FB220 == NULL) {
         u8* p = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0xC0000);
@@ -109,8 +109,8 @@ void fn_80109A20(s32 arg5) {
 }
 
 // 0x80109AE0
-// Resets the voice id table and frees the block allocated by fn_80109A20.
-void fn_80109AE0(s32 arg5) {
+// Resets the voice id table and frees the block allocated by VoiceIdTable_Init.
+void VoiceIdTable_Shutdown(s32 arg5) {
     ResetIdTable(arg5);
     if (lbl_805FB220 != NULL) {
         MEMFreeToAllocator(&gSysAllocator, lbl_805FB224);
@@ -182,13 +182,13 @@ void SegmentRing_GetPosition(u8* out, u8* arg1) {
 
 // 0x8010F7F8
 // Dispatches script function func with signature sig when flag is set and the signature check passes.
-u32 fn_8010F7F8(s32 func, u32 sig, u32* args, s32 flag) {
+u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag) {
     u32 result = 0;
 
     if (flag == 0) {
         return 0;
     }
-    if (fn_8010F880(sig, func, args + 1) != 0) {
+    if (Script_CheckPointerArgs(sig, func, args + 1) != 0) {
         ScriptDispatch(func, sig, args, &result);
     }
     return result;

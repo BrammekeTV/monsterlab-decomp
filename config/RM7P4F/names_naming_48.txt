@@ -1,0 +1,64 @@
+# naming_48: names from reading the code/asm (old new  # evidence)
+fn_801D94CC RenderObjectDebug_Construct  # constructor: base init, then sets the RenderObjectDebug vtable lbl_80384470
+fn_801D9A24 RenderObjectLight_Construct  # constructor: base init, then sets the RenderObjectLight vtable lbl_803844A8
+fn_801DA1CC RenderObjectModel_Construct  # constructor: base init, then sets the RenderObjectModel vtable lbl_803844E0
+fn_801DA7C8 RenderObjectModel_BindKeyTracks  # points each entry of the track array at +0x58 back at the object and installs RenderObjectModel_StepKeyTrack as its callback
+fn_801DA34C RenderObjectModel_StepKeyTrack  # per-frame step of one animation key track; stored as callback by RenderObjectModel_BindKeyTracks
+fn_801DA5F4 RenderObjectModel_CopyTracks  # copies the track array (+0x54 count, +0x58 objects) of one model object into another
+fn_801724D4 SgModel_Alloc  # allocates and initialises a 0xC4-byte model node
+fn_801725C8 SgModel_Clone  # copy constructor: allocates via SgModel_Alloc and clones the child at +0xB0; used by RenderObjectModel_CopyTracks
+fn_80174524 SgSkeleton_Clone  # copy constructor of a 0x24-byte skeleton record: allocates the matrix block and copies the matrix array
+fn_80174AC4 SgTransform_Init  # initialises a 0x68-byte transform record with an identity-like float block
+fn_801736EC SgModel_AllocAxisTable  # allocates a 0x64-byte block holding six unit vectors; called by SgModel_Alloc
+fn_801B737C Entity_LinkChild  # links a child node into its parent's child list (+0xB0 chain) and zeroes its vector
+fn_801B52E0 Entity_CreateChild  # Entity vtable slot 0x2C: allocates an object and initialises it with Entity_LinkChild
+fn_801B7C58 BounceOverlayAlphaTask_UpdateThunk  # vtable-entry thunk to BounceOverlayAlphaTask_Update
+fn_801B7E7C FadeToOverlayAlphaTask_Callback  # task callback by kind byte +0x7F; kind 0x20 forwards to FadeToOverlayAlphaTask_Update
+fn_801B8474 PlayEffectTask_Update  # task update for a "play effect" event record (kind byte 0x20)
+fn_801C85F0 ParticleEffect_SpawnAlongSegment  # spawns count particle effects along the segment +0x10 -> +0x20
+fn_801EB858 FixedPool_Init  # sets up a fixed-block pool over a backing buffer: block size at least 16, rounded to 8
+fn_801D329C Settings_ItemIndexInGroup  # maps a global item id onto its 1-based index inside its group (13 group sizes in the settings block)
+fn_801D6E4C Camera_BuildMatrix  # builds the 12-float camera matrix from a 3x4 source: reorders the rows and orthonormalises
+fn_801D1AFC Camera_Refresh  # refreshes the camera block and pushes its matrix to Camera_BuildMatrix; called by EngineFrame
+fn_801D89C8 View_SetProjectionFov  # sets the main view's projection from a vertical FOV: FOV scale, aspect ratio, tan
+fn_801D6694 Fader_ResetColor  # sets the four floats of the fader colour block lbl_8047D248 to the default constant
+fn_801E41E4 SegmentVsTriangles  # sweeps a segment against count triangles (0x48 bytes each)
+fn_801E3CE0 Color_ScaleAlpha  # scales the alpha byte of a colour by (a + 1) / 256 and keeps RGB
+fn_801F0668 PlayTimeStopwatch_Toggle  # starts/stops the play-time stopwatch: remembers the timer stamp on start, adds the elapsed ticks on stop
+fn_801F1D64 BounceAlphaTask_Callback  # per-frame tween callback for a bouncing alpha task by kind byte +0x7F
+fn_801F1EB0 BounceAlphaTask_Step  # bounce step of the scalar value; called by BounceAlphaTask_Callback
+fn_801F2018 TweenTask_Update  # tween task update: returns keep / running / done
+fn_801F2118 TweenTask_Step  # tween step: moves the value toward the goal; called by TweenTask_Update
+fn_801FB10C HomeMenu_Setup2D  # sets up the 2D screen state for the home menu: GX/video init, view matrix, orthographic projection
+fn_801FB254 HomeMenu_DpadToStick  # d-pad direction bits nudge a 2D stick vector (cardinal or diagonal step)
+fn_801FB3F8 HomeMenu_PollPads  # polls the four pad channels for the home menu
+fn_801FB624 HomeMenu_RunLoop  # home-menu loop: runs the frame steps until the menu closes, then reports the choice
+fn_801FB760 HomeButton_Check  # home-button check: if any pad pressed home, pauses and runs HomeMenu_RunLoop
+fn_802030A8 Audio_PauseForHomeMenu  # pauses the audio manager and bumps its pause counter; called by HomeButton_Check
+fn_80203184 Audio_ResumeFromHomeMenu  # unpauses the audio and counts the pause counter down; called by HomeMenu_RunLoop
+fn_80200494 SoundVoice_SetVolumeRamp  # sets a sound voice's volume ramp: target params and delta from the old value
+fn_8020151C Audio_UpdateVoiceGains  # per-frame update of one voice: derives the two fixed-point dB gains from pan/volume
+fn_80201F38 Audio_FrameCallback  # per-frame audio update run as a callback with interrupts off: DVD status, music streams, voices
+fn_80201A94 MusicStream_ReadCallbackA  # DVD read callback: finds which of the two music stream blocks holds the file info
+fn_80201B94 MusicStream_ReadCallbackB  # DVD read callback, second variant: the file info is the stream block itself
+fn_80201BD4 MusicStream_RefillSecondHalf  # refills the second half of the audio stream buffer and starts the DVD read
+fn_80201D9C MusicStream_RefillNextBlock  # refills the next block of a DSP stream buffer: zero-fills the unread tail and reads the next block
+fn_80203ABC MusicStream_StartVoices  # starts the stream voices: buffer addresses, address/loop/coefficient blocks per voice
+fn_80203340 DspVoice_SetupFromHeader  # fills the DSP voice's parameter blocks from a Wii .dsp header (format, start/loop/end address)
+fn_80202B8C SoundVoice_OnFinished  # voice callback: clears the active flag, stops the list entry and frees the voice record
+fn_80109A20 VoiceIdTable_Init  # resets the voice id table and allocates its 0xC0000-byte block on first use; called by GameSession_Start
+fn_80109AE0 VoiceIdTable_Shutdown  # resets the voice id table and frees the block; called by GameSession_Shutdown
+fn_8010F7F8 Script_DispatchChecked  # dispatches a script function with its signature when the flag is set and the signature check passes
+fn_8010F880 Script_CheckPointerArgs  # checks that every pointer argument of a script function refers to a valid object; called by Script_DispatchChecked
+fn_8014E090 DisplayList_End  # finishes the display list being recorded: flushes the tail and submits or queues it
+fn_8014E198 DisplayList_Begin  # flushes deferred display lists when the pool is empty, then starts recording the next one
+fn_8014E2E4 DisplayList_DrainDeferred  # drains the deferred display lists, then resubmits the kept ones
+fn_8014FCB8 DisplayList_EnsureRoom  # ends and submits the current display list and starts the next when it has no room left
+fn_80156898 Rend_SetViewportScissor  # sets the GX viewport and scissor to the clamped rectangle of the video output
+fn_801598AC ScreenCapture_RenderLayers  # renders the three capture layers, then finishes the header blocks and the blur block with mode 0
+fn_80159C60 ScreenCapture_RenderLayersMode  # same as ScreenCapture_RenderLayers with finishing mode 1 or 2 by flag
+fn_8015A02C ScreenCapture_BuildDownsampleChain  # builds the downsample chain (1/4, 1/8, then 0x30 x 0x24) when the overlay record is enabled
+fn_8015EB3C LightFogParams_Init  # initialises a 0xA0-byte light/fog parameter block: enable flags and tuning floats
+fn_8016F648 Frustum_ClassifySphere  # classifies a bounding sphere against the six frustum planes; called by View_TestSphere
+fn_8016F798 Vec3_MinInto  # componentwise minimum of two vectors written to the output; called by View_TestSphere
+fn_8016F7F0 Vec3_MaxInto  # componentwise maximum of two vectors written to the output; called by View_TestSphere

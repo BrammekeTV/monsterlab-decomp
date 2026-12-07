@@ -165,7 +165,7 @@ f32 fn_800DE2AC(u8* arg0) {
 // 0x8010F880
 // Checks that every pointer argument of script function `id` (mask in sig+0x10, per-arg type in
 // sig+0x14) refers to an object whose flag for that arg type is set. Returns 1 when all pass.
-s32 fn_8010F880(u32 arg0, s32 arg1, u8** arg2) {
+s32 Script_CheckPointerArgs(u32 arg0, s32 arg1, u8** arg2) {
     s32 ok = 1;
     u32 mask;
     u32 count;

@@ -181,7 +181,7 @@ void EntityHandle_Pack(u8* p, u8* target) {
 
 // 0x801B737C
 // Links a child node into its parent's child list (+0xB0/+0x8 chain), zeroes its vector, optionally initializes it.
-void fn_801B737C(u8* node, u8* parent, u8* obj, s32 init) {
+void Entity_LinkChild(u8* node, u8* parent, u8* obj, s32 init) {
     *(s32*)(node + 0xc) = -1;
     *(u8*)(node + 0x1d) = 0;
     *(u8**)(node + 0x0) = parent;

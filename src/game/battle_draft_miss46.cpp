@@ -107,8 +107,8 @@ u32 CharacterHasPart(u8* fighters, s32 slot);     // 0x8004E2E4
 void FieldRepairSetHealthPoints(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
 BOOL ZoneIsLoaded(void* world, s32 zone);
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-s32  fn_801F2018(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
-s32 fn_801F1D64(u8* obj, f32 dt);                 // 0x801F1D64 (tween update callback)
+s32  TweenTask_Update(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
+s32 BounceAlphaTask_Callback(u8* obj, f32 dt);                 // 0x801F1D64 (tween update callback)
 f32 NodeRef_GetFloat(u8* obj);                    // 0x801EDD00
 void NodeRef_GetPosition(f32* out, u8* a1);          // 0x801ED788
 s32 NodeRef_Resolve(u8* ref);                      // 0x801EDF58

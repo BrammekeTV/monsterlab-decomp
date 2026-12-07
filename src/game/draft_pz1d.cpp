@@ -20,7 +20,7 @@ void  fn_8016FB20(void*);                                     // 0x8016FB20
 void  fn_80170044(void*);                                     // 0x80170044
 
 u8*   AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);              // 0x801ABF0C
-s32 fn_801B7E7C(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
+s32 FadeToOverlayAlphaTask_Callback(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
 
 f64   tan(f64 x);                                     // 0x8033F17C
 
@@ -42,7 +42,7 @@ extern "C" {
 // 0x801D89C8
 // Sets the main view's projection from a vertical FOV: stores the FOV scale (+0x18C), aspect
 // ratio (+0x190), tan of the half angle (+0x184) and tan*aspect (+0x180), then refreshes the view.
-void fn_801D89C8(f32 fov) {
+void View_SetProjectionFov(f32 fov) {
     s32 saved = 0;
     if (lbl_805FB5F8 != NULL) {
         saved = 1;
@@ -126,7 +126,7 @@ u8* fn_801B7D5C(u8* arg0, u32 a3, f32 a1, f32 a2) {
     *(u32*)(arg0 + 0x74) = 0;
     *(u8*)(arg0 + 0x7E) = 0;
     *(u8*)(arg0 + 0x7F) = 0;
-    *(void**)(arg0 + 0x6C) = (void*)fn_801B7E7C;   // lint:ok callback slot
+    *(void**)(arg0 + 0x6C) = (void*)FadeToOverlayAlphaTask_Callback;   // lint:ok callback slot
     *(f32*)(arg0 + 0x0) = a1;
     *(f32*)(arg0 + 0x4) = a2;
     if (a2 > 0.0f) inv = 1.0f / a2;

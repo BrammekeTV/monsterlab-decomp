@@ -66,7 +66,7 @@ Wii memory: the game threads are continued where they waited, and the port's emu
 statics. That memory holds addresses of the exe. Measured by linking one build at two base addresses and comparing
 the states of two runs that are otherwise identical (frame 6500, the village): about 400 words of MEM1 and MEM2
 are addresses in the exe (function pointers the decompiled code stored in game objects, nearly all of them to game
-functions: 336 to one callback, `fn_801DA34C`; the engine's memory callbacks; the AX voice array), plus the return
+functions: 336 to one callback, `RenderObjectModel_StepKeyTrack`; the engine's memory callbacks; the AX voice array), plus the return
 addresses and saved registers on the two threads' stacks (main: `main`, `GameMain`, `EngineFrame`, `RendBeginFrame`,
 waiting for the render thread; render thread: `RendThreadMain`, `VIFlush`, `PortFrameDone`, the save itself), and
 the pointers between the saved statics. Scanning the memory for such values to translate them is not safe: textures

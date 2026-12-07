@@ -760,7 +760,7 @@ void fn_8015BBC0(s32 clear) {
 // 0x8015EB3C
 // Initialises a 0xA0-byte light/fog parameter block: two enable flags, tuning floats
 // (0.86, 0.76, 2.0, 0.01) and rows of four floats (axis-aligned unit rows).
-void fn_8015EB3C(u8* p) {
+void LightFogParams_Init(u8* p) {
     *(u8*)(p + 0x0) = 1;
     *(u8*)(p + 0x1) = 1;
     *(f32*)(p + 0x04) = 1.0f;

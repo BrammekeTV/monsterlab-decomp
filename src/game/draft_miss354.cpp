@@ -24,8 +24,8 @@ void  fn_801F5E3C(void* a, const void* b, s32 c);               // 0x801F5E3C
 void  fn_801F5E44(void);                                        // 0x801F5E44
 void  fn_801F5E48(void* a, s32 b);                              // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                              // 0x801F5E4C
-void  fn_80200494(u8* obj, f32 a, f32 b, f32 c, f32 d);         // 0x80200494 (args in f1..f4, none in r4)
-void  fn_80201A94(s32 result, u8* fileInfo);                                     // 0x80201A94 (DVD read callback)
+void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);         // 0x80200494 (args in f1..f4, none in r4)
+void  MusicStream_ReadCallbackA(s32 result, u8* fileInfo);                                     // 0x80201A94 (DVD read callback)
 void  fn_80201AD8(u8* audio, u8* state);                        // 0x80201AD8
 void  fn_80203DE8(u8* audio, u8* state);                        // 0x80203DE8
 s32   fn_80205208(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205208 (returns the bytes used)
@@ -246,7 +246,7 @@ void fn_801F2EE4(void) {
 // Refills the second half of the audio stream buffer: zero-pads past the data that was read,
 // starts the DVD read (or the synchronous read when no disc is attached), updates the
 // remaining/offset counters and, at the very start, primes the loop info for the voice.
-void fn_80201BD4(u8* arg0, u8* arg1) {
+void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
     u16 loop[3];
     s32 saved = lbl_805FBAE0;
     lbl_805FBAE0 = 1;
@@ -267,7 +267,7 @@ void fn_80201BD4(u8* arg0, u8* arg1) {
         memset(padPtr, 0, pad);
         DCFlushRange(padPtr, pad);
         if (lbl_805F98C1 != 0) {
-            DVDReadAsync(arg1 + 0x3C, dst, len, *(s32*)(arg1 + 0x84), (void*)fn_80201A94, 2);
+            DVDReadAsync(arg1 + 0x3C, dst, len, *(s32*)(arg1 + 0x84), (void*)MusicStream_ReadCallbackA, 2);
         } else {
             FileStream_Read(arg0 + 0x1E4, dst, len);
             DCFlushRange(dst, (u32)len);
@@ -296,7 +296,7 @@ void fn_80201BD4(u8* arg0, u8* arg1) {
 // 0x80203ABC
 // Starts the stream voices: sets up the buffer addresses, programs each voice (address, loop
 // and coefficient blocks, sample-rate ratio), then marks the stream as running.
-void fn_80203ABC(u8* arg0, u8* arg1) {
+void MusicStream_StartVoices(u8* arg0, u8* arg1) {
     u16 src[7];
     u16 addr[8];
     u16 coef[20];
@@ -517,7 +517,7 @@ s32 Movie_AllocPlaneTextures(u8* arg0) {
 
 // 0x802095B0
 // Computes the camera-relative orientation for a listener slot of type 1/4..7 (sets the two
-// output scales and calls fn_80200494 with the angle) or fetches a position for type 3.
+// output scales and calls SoundVoice_SetVolumeRamp with the angle) or fetches a position for type 3.
 // Returns 1 if an argument or lookup is missing, else 0.
 s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
     f32* outA = (f32*)arg1;
@@ -549,16 +549,16 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
             break;
         case 4:
         case 6:
-            fn_80200494(arg0, 0.017453292f * -angle, 0.0f, 1.0f, 0.0f);
+            SoundVoice_SetVolumeRamp(arg0, 0.017453292f * -angle, 0.0f, 1.0f, 0.0f);
             *outA = 1.0f;
             *outB = 0.0f;
             break;
         case 5:
         case 7:
             if (lbl_805FBA9C == 0) {
-                fn_80200494(arg0, 0.017453292f * angle, 0.0f, 10000.0f, 0.0f);
+                SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 10000.0f, 0.0f);
             } else {
-                fn_80200494(arg0, 0.017453292f * angle, 0.0f, 1.0f, 0.0f);
+                SoundVoice_SetVolumeRamp(arg0, 0.017453292f * angle, 0.0f, 1.0f, 0.0f);
             }
             *outA = 0.0f;
             *outB = 1.0f;

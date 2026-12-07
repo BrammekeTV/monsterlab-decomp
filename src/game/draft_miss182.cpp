@@ -107,7 +107,7 @@ void   fn_802C8AB4(u8* p);                                            // 0x802C8
 void   fn_802C8DE4(s32 v);                                            // 0x802C8DE4
 void   fn_802C8E00(u8* a, u8* buf, s32 size);                         // 0x802C8E00
 void   fn_801FB0D8(void);                                             // 0x801FB0D8 (sound callback)
-void   fn_801FB760(void);                                             // 0x801FB760 (per-frame update)
+void   HomeButton_Check(void);                                             // 0x801FB760 (per-frame update)
 
 char*  strcat(char* d, const char* s);
 char*  strcpy(char* d, const char* s);
@@ -959,7 +959,7 @@ void HomeButtonInit(void) {
     lbl_805FBA28 = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x1D128);
     lbl_805FBA2C = lbl_805FBA2C + 0x1D128;
     fn_802C8E00(lbl_805FBA24, lbl_805FBA28, 0x1D128);
-    FrameCallbacks_Add((u8*)fn_801FB760);
+    FrameCallbacks_Add((u8*)HomeButton_Check);
 }
 
 }  // extern "C"

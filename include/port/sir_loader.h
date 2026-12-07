@@ -493,7 +493,7 @@ typedef struct LevelZoneRoots {
 SirError TextureStreamConvert(u8* data, u32 size);
 
 // A voice line section of shared_voice.sir (the section type is the hash of the line's name): a
-// .dsp header of 0x60 bytes, which fn_80203340 reads, and the samples. Converts the header in
+// .dsp header of 0x60 bytes, which DspVoice_SetupFromHeader reads, and the samples. Converts the header in
 // place; the samples stay in console order (the mixer reads them that way).
 SirError VoiceStreamConvert(u8* data, u32 size);
 

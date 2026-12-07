@@ -10,7 +10,7 @@ void* fn_80070400(u8* obj);                                     // 0x80070400
 s32   WeldingPlate_ClassifyTexture(u8* p);                  // 0x80079440
 void  SegmentPath_Build(u8* p, u8* item);                             // 0x8010B2D8
 void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
-s32   fn_801B7C58(u8* a, void* b, f32 dt);                    // 0x801B7C58
+s32   BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt);                    // 0x801B7C58
 void* memset(void* p, int c, unsigned long n);
 extern u8        gWorldState[];
 extern s32       lbl_805FB124;
@@ -225,7 +225,7 @@ void fn_801B7B60(void* anim, s32 mode, f32 rate) {
     *(s32*)(obj + 0x74) = 0;
     *(u8*)(obj + 0x7E) = 0;
     *(u8*)(obj + 0x7F) = 0;
-    *(void**)(obj + 0x6C) = (void*)fn_801B7C58;
+    *(void**)(obj + 0x6C) = (void*)BounceOverlayAlphaTask_UpdateThunk;
     *(f32*)(obj + 0x0) = scaled;
     *(s32*)(obj + 0x10) = mode;
     if (lbl_805FB6B0 == 0) {

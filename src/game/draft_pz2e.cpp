@@ -92,7 +92,7 @@ extern "C" {
 // handle at +0): adds dt * speed(+8) going up (+0x18 set) or subtracts it going down, reflecting
 // at the limits +0xC (low) and +0x10 (high). Returns 2 (3 when there is no target, 2 when the
 // state byte at +0x7F is neither 0 nor 0x20).
-s32 fn_801F1EB0(u8* arg0, f32 dt) {
+s32 BounceAlphaTask_Step(u8* arg0, f32 dt) {
     u8 mode = *(u8*)(arg0 + 0x7F);
     if (mode != 0x20 && mode != 0) {
         return 2;

@@ -13,7 +13,7 @@ s32   fn_8019555C(u8* list);                                              // 0x8
 s32   fn_801AA974(u8* self, s32 loop, s32 rev, f32 pos);                  // 0x801AA974
 s32   UIAnimTrack_Evaluate(u8* self, f32 pos);                                     // 0x801AAC08
 f32   fn_801AA728(u8* entry);                                             // 0x801AA728 (leaf)
-void  fn_801B737C(void* a, void* b, void* c, s32 d);                      // 0x801B737C
+void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                      // 0x801B737C
 void  fn_801B75AC(void* p);                                               // 0x801B75AC
 s32   BounceOverlayAlphaTask_Update(u8* a, void* b, f32 dt);                                // 0x801B7C5C
 void  FontMeasureText(void* a3, u16* text, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA74C
@@ -161,7 +161,7 @@ void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
     if (a == NULL) {
         return;
     }
-    fn_801B737C(self, a, b, 0);
+    Entity_LinkChild(self, a, b, 0);
     *(f32*)(self + 0x10) = pos[0];
     *(f32*)(self + 0x14) = pos[1];
     *(f32*)(self + 0x18) = pos[2];
@@ -175,7 +175,7 @@ void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
 
 // 0x801B7C58
 // Thunk to BounceOverlayAlphaTask_Update (vtable entry), same arguments.
-s32 fn_801B7C58(u8* a, void* b, f32 dt) {
+s32 BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt) {
     return BounceOverlayAlphaTask_Update(a, b, dt);
 }
 

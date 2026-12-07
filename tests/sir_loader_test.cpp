@@ -49,7 +49,7 @@ static void PrintPtr(const u8* slot, const GlobalBinaryFile* f) {
 }
 
 // The sound objects the calls of a converted action program (n words) name, as PlaySoundAt,
-// Audio_StartSound and fn_80203340 read them. An operand is the object's Wii address.
+// Audio_StartSound and DspVoice_SetupFromHeader read them. An operand is the object's Wii address.
 #define LEVEL_ZONE1_WII_BASE 0x90980000u   // where the game loads a level's zone 1
 static std::vector<u32> sFarSounds;   // sounds of the other zone that zone 0's action records name (Wii addresses)
 static void DumpSound(const GlobalBinaryFile* f, u32 wiiBase, u32 snd) {

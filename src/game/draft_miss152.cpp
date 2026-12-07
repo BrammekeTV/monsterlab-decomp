@@ -38,7 +38,7 @@ void Rend_DrawIndexed(u32 a, u32 b, s32 c, u32 d, u8* e);                      /
 void Rend_SetupFullscreenLayer(void);                                                 // 0x80159258
 void Image_SetupTexture(u8* p, u32 a, s32 mode);                               // 0x801578D8
 void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode);                               // 0x80157B28
-void fn_8015EB3C(u8* p);                                                // 0x8015EB3C
+void LightFogParams_Init(u8* p);                                                // 0x8015EB3C
 
 extern s32 lbl_80348938[6];             // 0x80348938
 extern u8 lbl_80348950[];               // 0x80348950 (0x20-byte records, u32 at +0)
@@ -70,7 +70,7 @@ static void GxBpWrite(u32 value) {
     GXWGFifo._u32 = value;
 }
 
-// Shared body of fn_801598AC / fn_80159C60: for each of the three capture layers that is enabled,
+// Shared body of ScreenCapture_RenderLayers / ScreenCapture_RenderLayersMode: for each of the three capture layers that is enabled,
 // programs the GX copy/texture registers and draws its 17 tile blocks.
 static void RenderCaptureLayers(void) {
     Rend_SetupFullscreenLayer();
@@ -184,7 +184,7 @@ void ScreenCapture_SetupGX(void) {
 
 // 0x801598AC
 // Renders the three capture layers, then finishes the three header blocks and the blur block with mode 0.
-void fn_801598AC(void) {
+void ScreenCapture_RenderLayers(void) {
     RenderCaptureLayers();
     Image_SetupTexture(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, 0);
     u8* hdr = lbl_80401C30 + 0x10000 - 0x6FE0;
@@ -194,8 +194,8 @@ void fn_801598AC(void) {
 }
 
 // 0x80159C60
-// Same as fn_801598AC but the finishing blocks use mode 1 when flag != 0, else 2.
-void fn_80159C60(s32 flag) {
+// Same as ScreenCapture_RenderLayers but the finishing blocks use mode 1 when flag != 0, else 2.
+void ScreenCapture_RenderLayersMode(s32 flag) {
     RenderCaptureLayers();
     s32 mode = flag != 0 ? 1 : 2;
     Image_SetupTexture(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, mode);
@@ -209,7 +209,7 @@ void fn_80159C60(s32 flag) {
 // Initialises a camera/light record: copies the 10 floats at +0x78 to +0x118, the bytes at +0/+1 and 29
 // floats at +4..+0x74 to +0xA0/+0xA1/+0xA4.., and sets the default state fields.
 void fn_801601DC(u8* p) {
-    fn_8015EB3C(p);
+    LightFogParams_Init(p);
     for (s32 i = 0; i < 10; i++) {
         *(f32*)(p + 0x118 + i * 4) = *(f32*)(p + 0x78 + i * 4);
     }

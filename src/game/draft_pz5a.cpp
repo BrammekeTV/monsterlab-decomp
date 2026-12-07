@@ -72,7 +72,7 @@ static void GxBp(u32 v) {
 // record: +0 u16 handle, +4 u32 anim id, +8 u8 key0, +9 u8 key1, +A u16 key2, +C s32 script index.
 // Looks up the anim object, runs the script callback gScriptFuncs[idx].fn(rec, anim, ev, entry)
 // when the key resolves and the index is not -1, then adds the handle to the anim's list at +0xFC.
-s32 fn_801B8474(u8* arg0) {
+s32 PlayEffectTask_Update(u8* arg0) {
     if (*(u8*)(arg0 + 0x7F) != 0x20) {
         return 1;
     }

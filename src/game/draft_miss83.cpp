@@ -8,20 +8,20 @@
 
 extern "C" {
 void   fn_80142ED0(u8* base, s32 size);                                    // 0x80142ED0 (DCFlushRange)
-void   fn_8014E090(void);                                                  // 0x8014E090
-void   fn_8014E198(void);                                                  // 0x8014E198
+void   DisplayList_End(void);                                                  // 0x8014E090
+void   DisplayList_Begin(void);                                                  // 0x8014E198
 void   fn_8014E2D8(void);                                                  // 0x8014E2D8
-void   fn_8014E2E4(void);                                                  // 0x8014E2E4
+void   DisplayList_DrainDeferred(void);                                                  // 0x8014E2E4
 void   fn_8014EAF4(void);                                                  // 0x8014EAF4
 void   fn_8014ED64(s32 a);                                                 // 0x8014ED64
-void   fn_8014FCB8(void);                                                  // 0x8014FCB8
+void   DisplayList_EnsureRoom(void);                                                  // 0x8014FCB8
 void   fn_80150148(void);                                                  // 0x80150148
 void   fn_801542DC(void);                                                  // 0x801542DC
 void   fn_80151264(void);                                                  // 0x80151264
-void   fn_80156898(s32 x, s32 y, s32 w, s32 h);                            // 0x80156898
-void   fn_801598AC(void);                                                  // 0x801598AC
-void   fn_80159C60(s32 a);                                                 // 0x80159C60
-void   fn_8015A02C(void);                                                  // 0x8015A02C
+void   Rend_SetViewportScissor(s32 x, s32 y, s32 w, s32 h);                            // 0x80156898
+void   ScreenCapture_RenderLayers(void);                                                  // 0x801598AC
+void   ScreenCapture_RenderLayersMode(s32 a);                                                 // 0x80159C60
+void   ScreenCapture_BuildDownsampleChain(void);                                                  // 0x8015A02C
 void   fn_801601DC(u8* p);                                                 // 0x801601DC
 void   fn_801608C8(u8* p);                                                 // 0x801608C8
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);              // 0x8014ACCC
@@ -114,30 +114,30 @@ void Rend_ApplyPendingMode(void) {
         fn_8014EAF4();
         s32 h = VideoGetHeight(&gVideo);
         s32 w = VideoGetWidth(&gVideo);
-        fn_80156898(0, 0, w, h);
-        fn_801598AC();
-        fn_8015A02C();
+        Rend_SetViewportScissor(0, 0, w, h);
+        ScreenCapture_RenderLayers();
+        ScreenCapture_BuildDownsampleChain();
         lbl_805FB520 = 0;
     } else if (lbl_805FB520 >= 1 && lbl_805FB520 < 4) {
-        fn_8014E090();
+        DisplayList_End();
         fn_8014E2D8();
-        fn_8014E198();
-        fn_80159C60(1);
+        DisplayList_Begin();
+        ScreenCapture_RenderLayersMode(1);
         fn_8014ED64(0);
-        fn_8014E090();
-        fn_8014E2E4();
-        fn_8014E198();
-        fn_8014FCB8();
-        fn_80159C60(0);
+        DisplayList_End();
+        DisplayList_DrainDeferred();
+        DisplayList_Begin();
+        DisplayList_EnsureRoom();
+        ScreenCapture_RenderLayersMode(0);
         fn_8014EAF4();
         s32 h = VideoGetHeight(&gVideo);
         s32 w = VideoGetWidth(&gVideo);
-        fn_80156898(0, 0, w, h);
-        fn_8014FCB8();
-        fn_8015A02C();
+        Rend_SetViewportScissor(0, 0, w, h);
+        DisplayList_EnsureRoom();
+        ScreenCapture_BuildDownsampleChain();
         lbl_805FB520 = 0;
     }
-    fn_8014FCB8();
+    DisplayList_EnsureRoom();
     if (lbl_805FB520 == 0) {
         fn_801542DC();
     }

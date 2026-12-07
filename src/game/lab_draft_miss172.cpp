@@ -117,10 +117,10 @@ void* FSM_Fixup(void* p);                                           // 0x801BC57
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset);                                              // 0x801B4334
 void Entity_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
-void fn_801D94CC(u8* p);                                              // 0x801D94CC
-void fn_801D9A24(u8* p);                                              // 0x801D9A24
-void fn_801DA1CC(u8* p);                                              // 0x801DA1CC
-void fn_801DA7C8(u8* p);                                              // 0x801DA7C8
+void RenderObjectDebug_Construct(u8* p);                                              // 0x801D94CC
+void RenderObjectLight_Construct(u8* p);                                              // 0x801D9A24
+void RenderObjectModel_Construct(u8* p);                                              // 0x801DA1CC
+void RenderObjectModel_BindKeyTracks(u8* p);                                              // 0x801DA7C8
 void RenderObjectWorld_Construct(u8* p);                                              // 0x801DA81C
 void fn_801DB160(u8* p);                                              // 0x801DB160
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080

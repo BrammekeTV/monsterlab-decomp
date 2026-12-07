@@ -137,10 +137,10 @@ s32   fn_801D09A8(u8* a);                                           // 0x801D09A
 void  Vec4RandomUnit(u8* a, u8* b);                                    // 0x801D09B0
 u8*   fn_801D6D78(void);                                            // 0x801D6D78 (camera record)
 u8*   fn_801EB94C(void* p);                                         // 0x801EB94C (allocates from the pool in p)
-u32   fn_801E3CE0(u32 color, s32 a);                                // 0x801E3CE0 (scales color alpha by (a+1)/256)
+u32   Color_ScaleAlpha(u32 color, s32 a);                                // 0x801E3CE0 (scales color alpha by (a+1)/256)
 void  fn_801E3A30(u8* obj, f32* m);                                 // 0x801E3A30
 void  fn_801E3CCC(u8* out, f32 v);                                  // 0x801E3CCC
-s32   fn_801E41E4(f32* boxMin, f32* boxMax, u8* shapes, s32 count, f32* out);  // 0x801E41E4
+s32   SegmentVsTriangles(f32* boxMin, f32* boxMax, u8* shapes, s32 count, f32* out);  // 0x801E41E4
 f64   fn_8033F20C(f64 x, f64 y);                                    // 0x8033F20C (pow)
 
 extern u8  gWorldState[];       // 0x803E6D00
@@ -794,7 +794,7 @@ void fn_801E361C(u8* obj) {
     QuatRotateVec3((u8*)&sp94, (u8*)sp140, (u8*)&sp10C);
     Vec3Copy(&sp10C, &sp94);
     Vec3AddTo(&sp10C, (Vec3*)(obj + 0xC));
-    u32 color = fn_801E3CE0(*(u32*)(obj + 0x48), 0x7F);
+    u32 color = Color_ScaleAlpha(*(u32*)(obj + 0x48), 0x7F);
 
     u8* rowFirst = obj + 0x50;
     s32 row = 0;
@@ -902,7 +902,7 @@ void fn_801E3CFC(u8* obj) {
         boxMin[0] = cx - ext[0];
         boxMin[1] = cy - ext[1];
         boxMin[2] = cz - ext[2];
-        if (fn_801E41E4(boxMin, boxMax, lbl_803EA0D0, lbl_805FB330, out) != 0) {
+        if (SegmentVsTriangles(boxMin, boxMax, lbl_803EA0D0, lbl_805FB330, out) != 0) {
             *(f32*)(corner + 0x50) = out[0] + off[0];
             *(f32*)(corner + 0x54) = out[1] + off[1];
             *(f32*)(corner + 0x58) = out[2] + off[2];

@@ -17,7 +17,7 @@ void  fn_80185C98(f32* out, u8* src, s32 n, s32 idx);              // 0x80185C98
 void  fn_80185F1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80185F1C
 void  fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80186E1C
 void  fn_801870AC(s32 n, u8* p, s32 arg, s32 flags);               // 0x801870AC
-void  fn_80200494(u8* obj, f32 a, f32 b, f32 c, f32 d);            // 0x80200494 (args in f1..f4, none in r4)
+void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);            // 0x80200494 (args in f1..f4, none in r4)
 f64   fn_8033F1F4(f64 x);                                          // 0x8033F1F4 (acos)
 f64   fn_8033F204(f64 x);                                          // 0x8033F204 (natural log)
 
@@ -211,7 +211,7 @@ void fn_801873C0(u8* arg0, s32 arg1, s32 arg2) {
 // 0x80208D00
 // Orients the object (arg0) towards the nearest valid listener: picks the listener closest to
 // the object, builds yaw / pitch angles from its forward and up vectors plus a distance-based
-// strength (log scale), then calls fn_80200494 with them.
+// strength (log scale), then calls SoundVoice_SetVolumeRamp with them.
 void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
     if (arg0 == NULL || arg1 == NULL || arg2 == NULL) {
         return;
@@ -310,7 +310,7 @@ void fn_80208D00(u8* arg0, void* arg1, void* arg2) {
         strength = 40.0f * ((10.0f * lg) / -6.0f);
         if (strength > 400.0f) strength = 400.0f;
     }
-    fn_80200494(arg0, yaw, pitch, dist, strength);
+    SoundVoice_SetVolumeRamp(arg0, yaw, pitch, dist, strength);
 }
 
 }  // extern "C"

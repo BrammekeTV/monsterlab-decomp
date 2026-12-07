@@ -86,7 +86,7 @@ void fn_801FCDB4(void* a, u8* b) {
 // 0x801F2118
 // Tween step: moves the value (at +0x9C of the target, or read through the dispatch table) toward
 // the goal at +0x8 by dt * speed * direction. Returns 3 = done / nothing to do, 2 = running.
-s32 fn_801F2118(u8* arg0, f32 dt) {
+s32 TweenTask_Step(u8* arg0, f32 dt) {
     u8* target = *(u8**)(arg0 + 0x4);
     f32 base;
     if (target == NULL && *(u8**)(arg0 + 0x0) == NULL) {

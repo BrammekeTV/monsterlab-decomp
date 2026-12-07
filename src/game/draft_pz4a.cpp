@@ -81,7 +81,7 @@ void fn_801ACBEC(u8* hud, f32 dt) {
 // 0x801F0668
 // Starts/stops the play-time stopwatch: on start remember the 64-bit timer stamp, on stop add
 // the elapsed ticks to the 64-bit total.
-void fn_801F0668(s32 enable) {
+void PlayTimeStopwatch_Toggle(s32 enable) {
     if (enable != 0) {
         if (lbl_805FB931 == 0) {
             u64 t = fn_801425DC(lbl_805FB768);
@@ -103,7 +103,7 @@ void fn_801F0668(s32 enable) {
 // 0x80203184
 // Unpauses the audio; counts down gAudio+0x2B4; at 0 sets the flag byte gAudio+0x29 (when
 // lbl_805F98C1 is set only if lbl_8051DAD0+0xB4 == 2). Then sets lbl_805FBAC4.
-void fn_80203184(void) {
+void Audio_ResumeFromHomeMenu(void) {
     AudioSetPaused(gAudio, 0);
     if (*(s32*)(gAudio + 0x2B4) > 0) *(s32*)(gAudio + 0x2B4) = *(s32*)(gAudio + 0x2B4) - 1;
     if (*(s32*)(gAudio + 0x2B4) == 0) {

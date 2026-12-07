@@ -1539,7 +1539,7 @@ void fn_801ED130(u8* p);
 
 void fn_801EBFBC(u8* arg0, u8* arg1);          // 0x801EBFBC
 
-void fn_801DA5F4(u8* dst, u8* src, s32 mode);          // 0x801DA5F4
+void RenderObjectModel_CopyTracks(u8* dst, u8* src, s32 mode);          // 0x801DA5F4
 
 void AnimActor_Reset(u8* h, void* a);       // 0x8018C0A8
 
@@ -2502,7 +2502,7 @@ s32 fn_8004FCB4(u8* arg0, u8* arg1) {
         if (*(s32*)(arg1 + 0x94) > 0) fn_801EBFBC(arg0 + 0x94, arg1 + 0x94);
         if (*(s32*)(arg0 + 0x90) != 0) {
             u8* m = (*(VFn0*)(*(u8**)arg1 + 0xC))(arg1);
-            if (m != 0) fn_801DA5F4(*(u8**)(arg0 + 0x90), m, 1);
+            if (m != 0) RenderObjectModel_CopyTracks(*(u8**)(arg0 + 0x90), m, 1);
             for (s32 o = 0xC8; o <= 0xE8; o += 4) *(f32*)(arg0 + o) = *(f32*)(arg1 + o);
             for (s32 o = 0xEC; o <= 0xF8; o += 4) *(s32*)(arg0 + o) = *(s32*)(arg1 + o);
             AnimActor_Reset(*(u8**)(arg0 + 0xA0), (*(VFn0*)(*(u8**)arg0 + 0xC))(arg0));

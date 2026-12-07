@@ -396,7 +396,7 @@ and converts what their calls in action records point at:
 |---|---|---|
 | variation | 0x30 each | `+0x00` sound info, `+0x04` count of variations (byte, 0 = one; `PlaySoundAt` picks one), `+0x06` volume, `+0x07` volume spread, `+0x08` pitch, `+0x10` float, `+0x14` kind, `+0x15`/`+0x16` distances, `+0x2D`/`+0x2E` flags. `+0x0C`, `+0x18`..`+0x2B` have no reader yet (words: 0, a hash, zeros) |
 | sound info | 0x18 + name | `+0x00` word and `+0x04` DSP header (`Audio_StartSound`), `+0x08` size, `+0x0C` u16 (`PlaySoundAt`), `+0x0E` zone (`Audio_PlayOnZoneChecked`), `+0x18` name |
-| DSP header | 0x60 | as the start of a `.dsp` file (`fn_80203340`); the samples behind it are bytes |
+| DSP header | 0x60 | as the start of a `.dsp` file (`DspVoice_SetupFromHeader`); the samples behind it are bytes |
 
 Arguments of type `0xD` (`LT_SetTutorialText`, `PlayVoiceSFX`, `StopVoiceSFX`) are still not converted.
 
@@ -671,10 +671,10 @@ them), layer mask and flags at `0x1C` / `0x20`, a float at `0x24`, a word at `0x
 `0x30`, and bytes from `0x34` (the entity type is the byte at `0x34`).
 
 A **scene object** (entity `+0x90`, and the entries of the header block's tables `+0x1B0` and
-`+0x1BC`) has a type word at `+0x04` that picks its class (`fn_801D94CC` 1, `RenderObjectWorld_Construct` 2,
-`fn_801DA1CC` 3, `fn_801D9A24` 4). Converted: the type; for type 2 the two pointers at `+0x48`
+`+0x1BC`) has a type word at `+0x04` that picks its class (`RenderObjectDebug_Construct` 1, `RenderObjectWorld_Construct` 2,
+`RenderObjectModel_Construct` 3, `RenderObjectLight_Construct` 4). Converted: the type; for type 2 the two pointers at `+0x48`
 and the list behind `+0x4C` (below); for type 3 the count at `+0x54` and the pointer array at
-`+0x58` (`fn_801DA7C8`), and what the first frames read of the object and its entries:
+`+0x58` (`RenderObjectModel_BindKeyTracks`), and what the first frames read of the object and its entries:
 
 | Object | Fields | Reader |
 |---|---|---|
@@ -1017,7 +1017,7 @@ GX layout. The two words at `+0x08` and `+0x0C` have no reader.
 
 A section's type is the hash of the line's name (`VoiceLoadShared`); the section is the first
 0x60 bytes of a `.dsp` file with the samples behind them, read into the shared voice buffer.
-`fn_80203340` reads the header (sample rate, loop flag, format, addresses, coefficients):
+`DspVoice_SetupFromHeader` reads the header (sample rate, loop flag, format, addresses, coefficients):
 `VoiceStreamConvert` converts it and leaves the samples as they are.
 
 ### The exploration map, camera objects and the ground's collision tree

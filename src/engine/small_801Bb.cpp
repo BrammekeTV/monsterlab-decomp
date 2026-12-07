@@ -9,7 +9,7 @@ extern "C" {
 extern "C" {
 void  PtrListAddUnique(u8* p, u8* q);                                 // 0x801B3310
 void  fn_801B1778(void* p, s32 a);                               // 0x801B1778
-void  fn_801B737C(void* a, void* b, void* c, s32 d);             // 0x801B737C
+void  Entity_LinkChild(void* a, void* b, void* c, s32 d);             // 0x801B737C
 void* fn_801DA798(void* p);                                      // 0x801DA798
 u8* fn_801E7BC4(u8* p, s32 del);                               // 0x801E7BC4
 s32 fn_801E9678(void* list, void* handle);                          // 0x801E9678
@@ -254,11 +254,11 @@ extern "C" s32 fn_801B52AC(u8* p) {
 }
 
 // 0x801B52E0
-// Allocates an object and initializes it with fn_801B737C from the two given arguments.
-void fn_801B52E0(void* a, void* b) {
+// Allocates an object and initializes it with Entity_LinkChild from the two given arguments.
+void Entity_CreateChild(void* a, void* b) {
     void* obj = ObjAlloc(0x2c);
     if (obj) {
-        fn_801B737C(obj, b, a, 1);
+        Entity_LinkChild(obj, b, a, 1);
     }
 }
 

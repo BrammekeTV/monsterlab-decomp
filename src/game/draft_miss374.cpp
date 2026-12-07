@@ -53,7 +53,7 @@ void  fn_80082F20(u8* out, u8* v);                               // 0x80082F20 (
 void fn_80082F68(f32* out, f32* in);                            // 0x80082F68 (negated 4-float vector)
 f32* fn_80148D70(f32* dst, const f32* src);                     // 0x80148D70 (copies 4 floats, returns dst)
 void  fn_8015EC78(u8* out, u8* in);                              // 0x8015EC78 (copies 4 floats)
-s32  fn_8016F648(u8* view, f32* sphere);                        // 0x8016F648 (sphere vs the six planes: 1 outside, 2 straddling)
+s32  Frustum_ClassifySphere(u8* view, f32* sphere);                        // 0x8016F648 (sphere vs the six planes: 1 outside, 2 straddling)
 void fn_8016EB34(u8* out, u8* v);                               // 0x8016EB34 (*out = v[0])
 void fn_8016EB40(u8* out, u8* v);                               // 0x8016EB40 (*out = v[1])
 void fn_8016EB60(u8* v, u8* w);                                 // 0x8016EB60 (v[3] = *w)
@@ -66,8 +66,8 @@ void fn_8016F778(u8* out, u8* v);                               // 0x8016F778 (*
 void  fn_8016F75C(u8* out, u8* x, u8* y, u8* z);                 // 0x8016F75C (out = {*x, *y, *z})
 void  fn_8016F784(u8* out, u8* a, u8* b);                        // 0x8016F784 (*out = *a / *b)
 void ScalarCopy(u8* out, u8* in);                              // 0x80054840 (copy float)
-void fn_8016F798(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8016F798 (component-wise min)
-void fn_8016F7F0(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8016F7F0 (component-wise max)
+void Vec3_MinInto(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8016F798 (component-wise min)
+void Vec3_MaxInto(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8016F7F0 (component-wise max)
 void fn_8016F848(Vec3* out, const Scalar* s);                   // 0x8016F848 (out.y = *s)
 
 extern u8  lbl_8040D500[];   // 0x8040D500
@@ -603,7 +603,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     if (*(s32*)(view + 0x188) == 0) return 1;
 
     f32 sph[4];
-    if (fn_8016F648(view, fn_80148D70(sph, (const f32*)sphere)) == 1) return 1;
+    if (Frustum_ClassifySphere(view, fn_80148D70(sph, (const f32*)sphere)) == 1) return 1;
 
     Vec3 e1, e2;
     Vec3 pos;
@@ -662,9 +662,9 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     Vec3Assign(&hi, &corners[0]);
     for (s32 i = 1; i < 8; i++) {
         Vec3 t;
-        fn_8016F798(&t, &lo, &corners[i]);
+        Vec3_MinInto(&t, &lo, &corners[i]);
         Vec3Copy(&lo, &t);
-        fn_8016F7F0(&t, &hi, &corners[i]);
+        Vec3_MaxInto(&t, &hi, &corners[i]);
         Vec3Copy(&hi, &t);
     }
 
@@ -677,9 +677,9 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     Vec3Assign(&nhi, &nearPts[0]);
     for (s32 i = 1; i < 4; i++) {
         Vec3 t;
-        fn_8016F798(&t, &nlo, &nearPts[i]);
+        Vec3_MinInto(&t, &nlo, &nearPts[i]);
         Vec3Copy(&nlo, &t);
-        fn_8016F7F0(&t, &nhi, &nearPts[i]);
+        Vec3_MaxInto(&t, &nhi, &nearPts[i]);
         Vec3Copy(&nhi, &t);
     }
 
@@ -702,9 +702,9 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
 
     // Intersection of the two rectangles, then pushed out to the far plane as well.
     Vec3 t;
-    fn_8016F7F0(&t, &lo, &nlo);
+    Vec3_MaxInto(&t, &lo, &nlo);
     Vec3Copy(&lo, &t);
-    fn_8016F798(&t, &hi, &nhi);
+    Vec3_MinInto(&t, &hi, &nhi);
     Vec3Copy(&hi, &t);
     Vec3 nearLo, nearHi;
     fn_8005C158(&nearLo, &lo);

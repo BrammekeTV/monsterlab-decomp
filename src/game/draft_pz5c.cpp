@@ -76,7 +76,7 @@ extern "C" {
 // 0x801FB254
 // D-pad direction bits (0xC003) nudge a 2D stick vector by 1/28.4 (cardinal) or by the diagonal
 // step (0.7071 of it); the result is clamped to [-1, 1]. Returns 0 if no direction is held.
-s32 fn_801FB254(u32 dirs, f32* v) {
+s32 HomeMenu_DpadToStick(u32 dirs, f32* v) {
     const f32 kStep = 0.03515625f;
     const f32 kDiag = 0.024858983f;
     switch (dirs & 0xC003) {

@@ -90,13 +90,13 @@ void* FSM_Fixup(void* p);                                           // 0x801BC57
 
 u8* Entity_Construct(u8*, s32, void*, s32);  // 0x801B4334
 
-void fn_801D94CC(u8* p);                                              // 0x801D94CC
+void RenderObjectDebug_Construct(u8* p);                                              // 0x801D94CC
 
-void fn_801D9A24(u8* p);                                              // 0x801D9A24
+void RenderObjectLight_Construct(u8* p);                                              // 0x801D9A24
 
-void fn_801DA1CC(u8* p);                                              // 0x801DA1CC
+void RenderObjectModel_Construct(u8* p);                                              // 0x801DA1CC
 
-void fn_801DA7C8(u8* p);                                              // 0x801DA7C8
+void RenderObjectModel_BindKeyTracks(u8* p);                                              // 0x801DA7C8
 
 void RenderObjectWorld_Construct(u8* p);                                              // 0x801DA81C
 
@@ -2421,18 +2421,18 @@ void RenderObject_TeardownByType(u8* p) {
     if (p == NULL) return;
     switch (*(s32*)(p + 4)) {
     case 1:
-        fn_801D94CC(p);
+        RenderObjectDebug_Construct(p);
         break;
     case 2:
         RenderObjectWorld_Construct(p);
         fn_801DB160(p);
         break;
     case 3:
-        fn_801DA1CC(p);
-        fn_801DA7C8(p);
+        RenderObjectModel_Construct(p);
+        RenderObjectModel_BindKeyTracks(p);
         break;
     case 4:
-        fn_801D9A24(p);
+        RenderObjectLight_Construct(p);
         break;
     default:
         break;
@@ -2511,18 +2511,18 @@ void Entity_ConstructByType(u8* obj, s32 arg1, s32 arg2) {
         if (sub != NULL) {
             switch (*(s32*)(sub + 0x4)) {
             case 1:
-                fn_801D94CC(sub);
+                RenderObjectDebug_Construct(sub);
                 break;
             case 2:
                 RenderObjectWorld_Construct(sub);
                 fn_801DB160(sub);
                 break;
             case 3:
-                fn_801DA1CC(sub);
-                fn_801DA7C8(sub);
+                RenderObjectModel_Construct(sub);
+                RenderObjectModel_BindKeyTracks(sub);
                 break;
             case 4:
-                fn_801D9A24(sub);
+                RenderObjectLight_Construct(sub);
                 break;
             default:
                 break;

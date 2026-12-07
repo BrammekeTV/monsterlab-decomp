@@ -117,7 +117,7 @@ s32 Subtitles_FindIndexAtTime(f32 key) {
 // Sets up a fixed-block pool at pool: block size is at least 16 and rounded to 8-byte steps,
 // buf is the backing store, and the block count is (size - 4 - blockSize) / stride.
 // Then the free list is initialised by fn_801EBAB8.
-void* fn_801EB858(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size) {
+void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size) {
     s32 b = align;
     s32 a = elemSize;
     if (b < 0x10) b = 0x10;

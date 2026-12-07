@@ -22,11 +22,11 @@ s32   fn_801C6604(s32 a3);                                         // 0x801C6604
 const char* Subtitles_GetLine(s32 a, s32 b);                             // 0x801C6618
 void  fn_801FF910(f32 v);                                          // 0x801FF910
 void  fn_801FFC58(f32 v);                                          // 0x801FFC58
-void  fn_80201B94(s32 result, u8* fileInfo);                       // 0x80201B94 (DVD read callback)
-void  fn_80201BD4(u8* audio, u8* state);                           // 0x80201BD4
+void  MusicStream_ReadCallbackB(s32 result, u8* fileInfo);                       // 0x80201B94 (DVD read callback)
+void  MusicStream_RefillSecondHalf(u8* audio, u8* state);                           // 0x80201BD4
 void  fn_80202CAC(void);                                           // 0x80202CAC (alarm callback)
 void  fn_80202EFC(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
-void  fn_80203ABC(u8* audio, u8* state);                           // 0x80203ABC
+void  MusicStream_StartVoices(u8* audio, u8* state);                           // 0x80203ABC
 
 void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1);                                           // 0x802044C0
 s32   fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t);         // 0x802097CC (vcall slot 0x54)
@@ -344,7 +344,7 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         } else {
             ready = 0;
         }
-        if (ready != 0) fn_80203ABC(arg0, lbl_8051DAD0);
+        if (ready != 0) MusicStream_StartVoices(arg0, lbl_8051DAD0);
     }
     if (lbl_805FBAA8 == 0 && lbl_805FBAAC != 0) {
         s32 ready;
@@ -353,7 +353,7 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         } else {
             ready = 0;
         }
-        if (ready != 0) fn_80203ABC(arg0, lbl_8051DAD0 + 0xC0);
+        if (ready != 0) MusicStream_StartVoices(arg0, lbl_8051DAD0 + 0xC0);
     }
 
     *(s32*)(arg0 + 0x2C0) = 0;
@@ -420,7 +420,7 @@ s32 Audio_FindFreeVoiceSlot(u8* arg0) {
 // Per-frame update of one voice: derives the two fixed-point dB gains (+0xC0, +0x70 of its slot)
 // from the pan/volume fields, fades the voice out and frees its list entries once quiet.
 // Returns 1 when the voice is finished.
-s32 fn_8020151C(u8* arg0) {
+s32 Audio_UpdateVoiceGains(u8* arg0) {
     f32 sp10, spC, sp8;
     if (arg0 == NULL) return 0;
     if (*(s32*)(arg0 + 0x8) == -1) return 1;
@@ -503,7 +503,7 @@ s32 fn_8020151C(u8* arg0) {
 // Refills the next block of a DSP stream buffer: zero-fills the unread tail (up to 0x8000
 // bytes), reads the next chunk (async from disc or through the file layer) and advances the
 // stream bookkeeping.
-void fn_80201D9C(u8* arg0, u8* arg1) {
+void MusicStream_RefillNextBlock(u8* arg0, u8* arg1) {
     s32 saved = lbl_805FBAE0;
     lbl_805FBAE0 = 1;
     if (arg1 == NULL) {
@@ -528,16 +528,16 @@ void fn_80201D9C(u8* arg0, u8* arg1) {
     memset(tail, 0, rest);
     DCFlushRange(tail, rest);
     if (lbl_805F98C1 != 0) {
-        DVDReadAsync(arg1, buf, chunk, *(s32*)(arg1 + 0x84), (void*)fn_80201B94, 2);
+        DVDReadAsync(arg1, buf, chunk, *(s32*)(arg1 + 0x84), (void*)MusicStream_ReadCallbackB, 2);
     } else {
         FileStream_Read(arg0 + 0x3C, buf, chunk);
         DCFlushRange(buf, (u32)chunk);
         u8* st = lbl_8051DAD0;
         if (st == NULL) {
-            fn_80201BD4(gAudio, st);
+            MusicStream_RefillSecondHalf(gAudio, st);
         } else {
             st += 0xC0;
-            if (st == NULL) fn_80201BD4(gAudio, st);
+            if (st == NULL) MusicStream_RefillSecondHalf(gAudio, st);
         }
     }
     if (*(s32*)(arg1 + 0xA0) == 1) {
@@ -557,7 +557,7 @@ void fn_80201D9C(u8* arg0, u8* arg1) {
 // 0x80202B8C
 // Voice callback: clears the voice's active flag, stops its list entry and frees its voice
 // record.
-void fn_80202B8C(u8* arg0) {
+void SoundVoice_OnFinished(u8* arg0) {
     u8* v = *(u8**)(arg0 + 0x14);
     if (v == NULL) return;
     *(s32*)(v + 0x0) = 0;

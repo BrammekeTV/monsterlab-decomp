@@ -44,7 +44,7 @@ void fn_80156F58(s32 index) {
 // Classifies a bounding sphere (xyz + radius at arg1) against the six frustum planes at
 // arg0 + 0xC0 (nx, ny, nz, d per plane). Returns 1 when the sphere lies past a plane, 2 when it
 // straddles one, otherwise 0.
-s32 fn_8016F648(u8* arg0, f32* arg1) {
+s32 Frustum_ClassifySphere(u8* arg0, f32* arg1) {
     u8* plane = arg0 + 0xC0;
     s32 result = 0;
     s32 i = 6;
@@ -72,7 +72,7 @@ s32 fn_8016F6FC(f32* arg0, f32* arg1) {
 
 // 0x8016F798
 // Componentwise minimum of arg1 and arg2 written to arg0.
-void fn_8016F798(f32* arg0, f32* arg1, f32* arg2) {
+void Vec3_MinInto(f32* arg0, f32* arg1, f32* arg2) {
     arg0[0] = (arg1[0] < arg2[0]) ? arg1[0] : arg2[0];
     arg0[1] = (arg1[1] < arg2[1]) ? arg1[1] : arg2[1];
     arg0[2] = (arg1[2] < arg2[2]) ? arg1[2] : arg2[2];
@@ -80,7 +80,7 @@ void fn_8016F798(f32* arg0, f32* arg1, f32* arg2) {
 
 // 0x8016F7F0
 // Componentwise maximum of arg1 and arg2 written to arg0.
-void fn_8016F7F0(f32* arg0, f32* arg1, f32* arg2) {
+void Vec3_MaxInto(f32* arg0, f32* arg1, f32* arg2) {
     arg0[0] = (arg1[0] > arg2[0]) ? arg1[0] : arg2[0];
     arg0[1] = (arg1[1] > arg2[1]) ? arg1[1] : arg2[1];
     arg0[2] = (arg1[2] > arg2[2]) ? arg1[2] : arg2[2];

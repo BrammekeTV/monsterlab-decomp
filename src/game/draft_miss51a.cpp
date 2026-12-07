@@ -47,7 +47,7 @@ void  fn_801B3C20(u8* a, u8* b);                    // 0x801B3C20
 void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
 void  fn_801C83AC(u8* mgr, u8* item);               // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
-s32   fn_801D329C(s32 arg0);                        // 0x801D329C
+s32   Settings_ItemIndexInGroup(s32 arg0);                        // 0x801D329C
 void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
 void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
 u8*   fn_8005CC30(u8* p, s32 a, void* b, s32 c);                           // 0x8005CC30
@@ -167,9 +167,9 @@ void fn_801BB478(u8* arg0, s32 arg1) {
 }
 
 // 0x801D3A60
-// Returns the count from fn_801D329C minus one.
+// Returns the count from Settings_ItemIndexInGroup minus one.
 s32 fn_801D3A60(s32 arg0) {
-    return fn_801D329C(arg0) - 1;
+    return Settings_ItemIndexInGroup(arg0) - 1;
 }
 
 // 0x801ECD1C

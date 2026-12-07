@@ -23,9 +23,9 @@ Group F is not diagnosed.
 | F. Not diagnosed | 13 | See below. | Unknown. |
 
 Group F: `TomatoSlap_UpdateDirection` (call to null), `Prop_TakeDamage` (damage), `WorldOnZoneLoaded`, `InterpolateTo`, `FontDrawString`,
-`FSM_Fixup`, `fn_801DA7C8`, `ZoneIsLoaded` (via `ScriptHook_ResolveArgs`), `fn_801EDA4C`, `NodeRef_Resolve`,
+`FSM_Fixup`, `RenderObjectModel_BindKeyTracks`, `ZoneIsLoaded` (via `ScriptHook_ResolveArgs`), `fn_801EDA4C`, `NodeRef_Resolve`,
 `MeshStartBouncingOverlayAlpha` (in `PoolReclaim`), `LabReleaseMonsterAt`, `RemovePlayerMonster`.
-`fn_801DA7C8` matches its asm, so it is probably overlapping random buffers. The zone, lab and effect-pool functions
+`RenderObjectModel_BindKeyTracks` matches its asm, so it is probably overlapping random buffers. The zone, lab and effect-pool functions
 run in normal play, so triage those first.
 
 ## How to find a real cause
