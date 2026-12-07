@@ -241,8 +241,8 @@ extern u8  lbl_80386478[];                              // 0x80386478 (vtable)
 extern u8  lbl_80386490[];                              // 0x80386490 (vtable)
 extern u8  lbl_804FB5E0[];                              // 0x804FB5E0 (object passed to fn_801F5E4C / fn_801F5E48)
 extern const char lbl_805F9714[];                       // 0x805F9714 (scan format for fn_8033861C)
-extern u32 lbl_805FB9A4;                                // 0x805FB9A4 (lock flag, see world_update.cpp)
-extern s32 lbl_805FB9D8;                                // 0x805FB9D8
+extern u32 gWorldLockFlag;                                // 0x805FB9A4 (lock flag, see world_update.cpp)
+extern s32 gLockDepth;                                // 0x805FB9D8
 extern void* lbl_805FB968;                              // 0x805FB968 (current target pointer)
 extern f32 lbl_80600080;                                // 0x80600080 (default float)
 extern f32 lbl_80600220;                                // 0x80600220
@@ -297,19 +297,19 @@ s32 fn_801F5308(u8* p) {
 // then frees the object if flags > 0.
 void ScopedLockDtor(ScopedLock* l, s32 flags) {
     if (l) {
-        if (*(s32*)l == 0) lbl_805FB9A4 = 0;
+        if (*(s32*)l == 0) gWorldLockFlag = 0;
         if (flags > 0) operator_delete(l);
     }
 }
 
 // 0x801F5414
 // While the movie player flag lbl_805FB970 is set, records p as the current target and runs the
-// lbl_804FB5E0 setup calls when no slot is set (lbl_805FB9D8 is re-read after the first call).
+// lbl_804FB5E0 setup calls when no slot is set (gLockDepth is re-read after the first call).
 void fn_801F5414(u8* p) {
     if (lbl_805FB970 == 0) return;
-    if (lbl_805FB9D8 == 0) fn_801F5E4C(lbl_804FB5E0, 6);
+    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 6);
     lbl_805FB968 = p;
-    if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 6);
+    if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 6);
 }
 
 // 0x801F5A14

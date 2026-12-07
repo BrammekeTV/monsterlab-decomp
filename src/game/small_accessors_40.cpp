@@ -14,7 +14,7 @@ extern s32 lbl_805FAFD8;
 extern u8* lbl_805FAFE8;
 extern u8 lbl_805FB099;
 
-extern void* lbl_805FB0DC;
+extern void* gActiveConversation;
 extern u8 lbl_805FB0E3;
 extern u8 lbl_805FB0E4;
 extern u8 lbl_805F8740[];
@@ -92,7 +92,7 @@ extern "C" s32 CharacterGetPartMaxHealth(u8* a3, s32 a4) {
 }
 
 // 0x80050F1C
-extern "C" s32 GetTalkingToCharacterEntity(void) { return (s32)lbl_805FB0DC; }
+extern "C" s32 GetTalkingToCharacterEntity(void) { return (s32)gActiveConversation; }
 
 // 0x8005191C
 extern "C" u32 IsConversationPopupVisible(void) { return lbl_805FB0E3; }

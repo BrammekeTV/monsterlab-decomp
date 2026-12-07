@@ -8,7 +8,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_8011BB20(u8* p);                  // 0x8011BB20 (reads +0x2CAC)
 s32  LabBooks_GetCurrentScience(u8* p);                  // 0x8012096C (reads +0x1A650)
@@ -28,9 +28,9 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
     return fn(obj, hash);
 }
 
-// lbl_805FB248 -> table pointer -> +off sub-object (NULL if the table is missing).
+// gLabBooksSections -> table pointer -> +off sub-object (NULL if the table is missing).
 static u8* LabBooksSub(s32 off) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     return *(u8**)(top + off);
 }
@@ -45,14 +45,14 @@ static u8* SubQuery(s32 off, u32 hash) {
 // Shared body of CurrentScience_*: true when the active screen (parts or recipes) is showing
 // the given science (0 mechanical, 1 biological, 2 alchemy).
 static s32 CurrentScienceIs(s32 science) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     if (*(s32*)top == 0 && CallVirt(*(u8**)(top + 4), 0x24, kHashParts) != 0) {
         u8* parts = SubQuery(4, kHashParts);
         if (parts != 0 && fn_8011BB20(parts) == science) return 1;
         return 0;
     }
-    top = *(u8**)lbl_805FB248;
+    top = *(u8**)gLabBooksSections;
     if (top != 0 && *(s32*)top == 1 && CallVirt(*(u8**)(top + 4 + 1 * 4), 0x24, kHashRecipes) != 0) {
         u8* recipes = SubQuery(8, kHashRecipes);
         if (recipes != 0 && LabBooks_GetCurrentScience(recipes) == science) return 1;

@@ -50,8 +50,8 @@ extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x9
 extern s32  lbl_805FB4BC;               // 0x805FB4BC (current display list)
 extern s32  lbl_805FB4C8;               // 0x805FB4C8
 extern u8*  lbl_80412AF0[];             // 0x80412AF0 (camera stack)
-extern void* lbl_805FB5F8;              // 0x805FB5F8 (current camera)
-extern s32  lbl_805FB5FC;               // 0x805FB5FC (camera set counter)
+extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
+extern s32  gCameraSetCounter;               // 0x805FB5FC (camera set counter)
 extern s32  lbl_805FB600;               // 0x805FB600 (camera stack depth)
 }
 
@@ -63,9 +63,9 @@ extern s32  lbl_805FB600;               // 0x805FB600 (camera stack depth)
 // carried through it), which goes to the renderer.
 extern "C" void fn_8016FB20(u8* view) {
     f32* v = (f32*)view;
-    lbl_80412AF0[lbl_805FB600] = (u8*)lbl_805FB5F8;
+    lbl_80412AF0[lbl_805FB600] = (u8*)gCurrentCamera;
     lbl_805FB600++;
-    lbl_805FB5F8 = view;
+    gCurrentCamera = view;
 
     f32 fx = v[6], fy = v[7], fz = v[8];        // +0x18: forward axis
     f32 nx = -fx, ny = -fy, nz = -fz;
@@ -122,7 +122,7 @@ extern "C" void fn_8016FB20(u8* view) {
         f32 hy = v[0x61];
         fn_801566E8(-hx, hx, -hy, hy, v[0x65], v[0x66]);
     }
-    lbl_805FB5FC++;
+    gCameraSetCounter++;
 
     f32 ia = 1.0f / (v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]));
     f32 ib = 1.0f / (v[5] * v[5] + (v[3] * v[3] + v[4] * v[4]));

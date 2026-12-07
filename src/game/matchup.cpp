@@ -309,7 +309,7 @@ s32   fn_8013E44C(void);                                               // 0x8013
 
 const char* fn_8013E774(void);                                         // 0x8013E774 (returns &lbl_803F2210)
 
-void  Net_ClearConnectionFlags(s32 mask);                                           // 0x80140B8C (clears bits in lbl_805FB418)
+void  Net_ClearConnectionFlags(s32 mask);                                           // 0x80140B8C (clears bits in gConnectionFlags)
 
 extern s8   lbl_803F2098[];        // 0x803F2098 (text buffer)
 
@@ -317,7 +317,7 @@ extern u8   lbl_803F20C4[];        // 0x803F20C4
 
 extern f32  lbl_80346014[];        // 0x80346014 (3-float offset)
 
-extern u8   lbl_80556E80[];        // 0x80556E80
+extern u8   gNetPlayerData[];        // 0x80556E80
 
 extern f32  lbl_805F9070;          // 0x805F9070 (inspect widget position x, -1 = unset)
 
@@ -403,7 +403,7 @@ extern f32     lbl_805FB428;        // 0x805FB428
 
 extern f32     lbl_805FB918;        // 0x805FB918 (frame time step)
 
-extern f32     lbl_805FB91C;        // 0x805FB91C
+extern f32     gEventMgrTimeStep;        // 0x805FB91C
 }
 
 static const u32 kEventMatchupTimeout = 0x11A4EB2Bu;
@@ -442,7 +442,7 @@ struct StringTable {
 extern "C++" StringTable* gStringTable;    // 0x805FB910
 
 extern "C" {
-extern const char  lbl_805F8200[];           // 0x805F8200 (empty string)
+extern const char  gEmptyString[];           // 0x805F8200 (empty string)
 
 extern f32         lbl_805F90C0;             // 0x805F90C0
 
@@ -462,11 +462,11 @@ char*    strcpy(char* d, const char* s);
 
 extern u32  lbl_805F9030;
 
-extern u32  lbl_803F0E30[];
+extern u32  gFriendDisplayOrder[];
 
-extern u32  lbl_803F0F30[];
+extern u32  gFriendSlotFlags[];
 
-extern s32  lbl_805FB35C;
+extern s32  gFriendListIndex;
 
 s32   fn_80139FF0(void);                                             // 0x80139FF0 (friend code verified flag == 1)
 
@@ -490,11 +490,11 @@ s32   fn_802FABA4(u8* rec);                                          // 0x802FAB
 
 void  fn_802FB13C(u8* rec, u64 code);                                // 0x802FB13C (store a friend code)
 
-extern u8   lbl_80556AB0[];         // 0x80556AB0 (connection lock object)
+extern u8   gConnectionLock[];         // 0x80556AB0 (connection lock object)
 
-extern s32  lbl_805FB360;           // 0x805FB360 (list scroll offset)
+extern s32  gFriendListScrollOffset;           // 0x805FB360 (list scroll offset)
 
-extern s32  lbl_805FBB48;           // 0x805FBB48 (connection nesting counter)
+extern s32  gConnectionNesting;           // 0x805FBB48 (connection nesting counter)
 }
 
 // Virtual slot calls: the vtable pointer is read from the object, the callee gets the object as this.
@@ -607,7 +607,7 @@ extern u8          lbl_803F2298[];            // 0x803F2298 (empty text)
 extern "C" {
 void   fn_801420EC(void);                                             // 0x801420EC
 
-extern s32     lbl_803C4E28[];         // 0x803C4E28 (combat part zone-loaded flags)
+extern s32     gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
 
 extern f32     lbl_805F90D0;           // 0x805F90D0
 
@@ -615,7 +615,7 @@ extern s32     lbl_805FB034;           // 0x805FB034
 
 extern s32     lbl_805FB038;           // 0x805FB038 (number of combat part zones)
 
-extern s32     lbl_805FB438;           // 0x805FB438
+extern s32     gPendingResponseId;           // 0x805FB438
 
 s32    fn_801132BC(s32 v);
 
@@ -702,15 +702,15 @@ void NetSlot_SetName(u8* name) {
     s32 k;
 
     if (lbl_805F9030 != 0x40) {
-        rec = lbl_80556E80 + (lbl_805F9030 << 5);
+        rec = gNetPlayerData + (lbl_805F9030 << 5);
         strcpy((char*)(rec + 0x340), (const char*)name);
-        rec = lbl_80556E80 + (lbl_805F9030 << 5);
+        rec = gNetPlayerData + (lbl_805F9030 << 5);
         *(u32*)(rec + 0x35C) &= ~1u;
         *(u32*)(rec + 0x358) &= ~0u;
         SaveManager_SaveOptions();
         for (k = 0; k < 4; k++) {
-            u32 slot = lbl_803F0E30[lbl_805FB35C + k];
-            lbl_803F0F30[slot] |= 1;
+            u32 slot = gFriendDisplayOrder[gFriendListIndex + k];
+            gFriendSlotFlags[slot] |= 1;
         }
         FriendList_RefreshSlots();
     }
@@ -725,23 +725,23 @@ void FriendListShowFloaty(void) {
     u8* w = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
     if (w == NULL) return;
 
-    u8* a = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xD8 + lbl_805FB360 * 4));
+    u8* a = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xD8 + gFriendListScrollOffset * 4));
     if (a == NULL) return;
     (*(ObjIntFn*)(*(u8**)(a + 0x138) + 0x2C))(a, 2);
 
-    u8* b = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xE8 + lbl_805FB360 * 4));
+    u8* b = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xE8 + gFriendListScrollOffset * 4));
     if (b != NULL) {
         (*(ObjIntFn*)(*(u8**)(b + 0x138) + 0x2C))(b, 2);
     }
-    u8* c = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xF8 + lbl_805FB360 * 4));
+    u8* c = (u8*)UIWidgetFindChild(w, *(u32*)(lbl_80375C48 + 0xF8 + gFriendListScrollOffset * 4));
     if (c != NULL) {
         (*(ObjIntFn*)(*(u8**)(c + 0x138) + 0x2C))(c, 2);
     }
     u8* hashes = lbl_80375C48 + 0x108;
-    u8* d = (u8*)UIWidgetFindChild(w, *(u32*)(hashes + lbl_805FB360 * 4));
+    u8* d = (u8*)UIWidgetFindChild(w, *(u32*)(hashes + gFriendListScrollOffset * 4));
     if (d != NULL) {
         (*(ObjIntFn*)(*(u8**)(d + 0x138) + 0x2C))(d, 2);
-        MatchupSetHighlight(w, *(u32*)(hashes + lbl_805FB360 * 4), TRUE);
+        MatchupSetHighlight(w, *(u32*)(hashes + gFriendListScrollOffset * 4), TRUE);
     }
 }
 
@@ -777,13 +777,13 @@ void FriendListHideFloaty(BOOL force) {
 void FriendsListAddFriend(void) {
     if (fn_80139FF0() == 0) return;
 
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 += 1;
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting += 1;
     u64 code = fn_8013A004();
     for (s32 i = 0; i < 64; i++) {
-        if (fn_802FABA4(lbl_80556E80 + 0x40 + i * 0xC) == 0) {
-            fn_802FB13C(lbl_80556E80 + i * 0xC + 0x40, code);
-            u8* e = lbl_80556E80 + i * 0x20;
+        if (fn_802FABA4(gNetPlayerData + 0x40 + i * 0xC) == 0) {
+            fn_802FB13C(gNetPlayerData + i * 0xC + 0x40, code);
+            u8* e = gNetPlayerData + i * 0x20;
             strcpy((char*)(e + 0x340), fn_8013A010());
             *(u32*)(e + 0x354) = (u32)code;
             *(u32*)(e + 0x350) = (u32)(code >> 32);
@@ -793,8 +793,8 @@ void FriendsListAddFriend(void) {
     }
     SaveManager_SaveOptions();
     fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
 }
 
 // 0x8013C600
@@ -970,7 +970,7 @@ void MatchupInit(void) {
             u8* a = (u8*)UIWidgetFindChild(widget, 0x514126CCu);
             u8* b = (u8*)UIWidgetFindChild(widget, 0xC3F30972u);
             if (a != NULL && b != NULL) {
-                UISetText(a, (const char*)(lbl_80556E80 + 0xB40), 1);
+                UISetText(a, (const char*)(gNetPlayerData + 0xB40), 1);
                 UISetText(b, fn_8013E774(), 1);
             }
             char buf[16];
@@ -1308,7 +1308,7 @@ void EnterScientistNameInit(void) {
                 if (gStringTable->strings != NULL && gStringTable->count > 0x5A4) {
                     text = gStringTable->strings[0x5A4];
                 } else {
-                    text = lbl_805F8200;
+                    text = gEmptyString;
                 }
                 UISetText(title, text, 1);
             }
@@ -1327,7 +1327,7 @@ void CheckName(void) {
         GameFlowSignal(0x68F56B4B, 0, 0);
         return;
     }
-    strcpy((char*)(lbl_80556E80 + 0xB40), lbl_803F2230);
+    strcpy((char*)(gNetPlayerData + 0xB40), lbl_803F2230);
     SaveManager_SaveOptions();
     GameFlowSignal(0x72C954E3, 0, 0);
 }
@@ -1420,7 +1420,7 @@ void MultiPlayerInit(void) {
     s32 i;
 
     for (i = 0; i < lbl_805FB038; i++) {
-        lbl_803C4E28[i] = 0;
+        gCombatPartZoneLoaded[i] = 0;
     }
     lbl_805FB038 = 0;
     lbl_805FB034 = 0;
@@ -1430,7 +1430,7 @@ void MultiPlayerInit(void) {
     FriendListPreInit();
     lbl_805F90D0 = 10.0f;
     fn_801420EC();
-    lbl_805FB438 = 0;
+    gPendingResponseId = 0;
     lbl_805FB424 = 0.0f;
     lbl_805FB428 = 0.0f;
     MultiplayerCleanup();
@@ -1440,7 +1440,7 @@ void MultiPlayerInit(void) {
 // Per-frame timers: the matchup cleanup countdown (runs MatchupCleanup at zero) and the second
 // countdown that raises the matchup timeout event unless an error or the cancel input is active.
 void Matchup_UpdateTimers(void) {
-    fn_801F33C8(lbl_805FB918, lbl_805FB91C);
+    fn_801F33C8(lbl_805FB918, gEventMgrTimeStep);
     NetError_PollAndAlert();
     if (lbl_805FB424 > 0.0f) {
         f32 t = lbl_805FB424 - lbl_805FB918;
@@ -1691,10 +1691,10 @@ extern "C" s32 fn_8013E44C(void) { return lbl_805FB3CC; }
 // 0x8013E464
 extern "C" u32 fn_8013E464(void) { return lbl_805FB3DD; }
 
-extern s32 lbl_805FB418;               // 0x805FB418
+extern s32 gConnectionFlags;               // 0x805FB418
 
 // 0x80140B7C
-extern "C" void fn_80140B7C(s32 a3) { lbl_805FB418 = lbl_805FB418 | a3; }
+extern "C" void fn_80140B7C(s32 a3) { gConnectionFlags = gConnectionFlags | a3; }
 
 extern "C" void UIGroup_DisableHitTest(u32);
 

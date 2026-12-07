@@ -53,12 +53,12 @@ extern s32  lbl_8055C578[];          // 0x8055C578 (256-entry identity table)
 extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
 
 extern u8   lbl_8047CAC0[];          // 0x8047CAC0 (main heap; second heap at +0x394)
-extern u8   lbl_80559D78[];          // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
+extern u8   gSoundVoiceRecords[];          // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
 extern s32  lbl_805F9800;            // script function index for the fallback call
 extern s32  lbl_805F9650;            // 0x805F9650 (script table capacity)
 extern s32  lbl_805FB880;            // 0x805FB880 (script table entry count)
-extern u8*  lbl_805FB698;            // 0x805FB698 (anim set table: first word is the count)
+extern u8*  gAnimSetTable;            // 0x805FB698 (anim set table: first word is the count)
 extern s32  lbl_805FB6B8;            // 0x805FB6B8
 extern u8   lbl_805FB7A8[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
 extern u32  lbl_805FB7B0;            // 0x805FB7B0 (alloc count, high word)
@@ -73,7 +73,7 @@ extern void* lbl_805FB964;           // 0x805FB964 (object with a virtual ready 
 extern s32  lbl_805FB970;            // 0x805FB970
 extern s32  lbl_805FB974;            // 0x805FB974
 extern s32  lbl_805FB994;            // 0x805FB994
-extern u32  lbl_805FB9A4;            // 0x805FB9A4 (lock flag)
+extern u32  gWorldLockFlag;            // 0x805FB9A4 (lock flag)
 extern u32  lbl_805FB9B0;            // 0x805FB9B0 (current posted size)
 extern s32  lbl_805FB9B8;            // 0x805FB9B8 (total posted size)
 extern u32  lbl_805FB9C0;            // 0x805FB9C0 (peak posted size)
@@ -260,7 +260,7 @@ void* EventPost(s32 id, void* sender) {
     }
     if (ready == 0) return NULL;
     if (lbl_805FB95C == NULL) return NULL;
-    if (lbl_805FB9A4 != 0) return NULL;
+    if (gWorldLockFlag != 0) return NULL;
     if (lbl_805FB994 != 0) {
         ready = 0;
         if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
@@ -357,7 +357,7 @@ int SysSprintf(char* buf, const char* fmt, ...) {
 void fn_8020A398(s32 handle) {
     if ((handle & 0xFFF00000) == 0x0AB00000) {
         u32 off = (u32)(handle & 0xFFFFF) * 0x28;
-        u8* rec = lbl_80559D78 + off;
+        u8* rec = gSoundVoiceRecords + off;
         if (*(s32*)(rec + 0x14) != -1) {
             fn_801FF2A8(gAudio, *(s32*)(rec + 0x14));
             *(s32*)(rec + 0x14) = -1;
@@ -383,7 +383,7 @@ void fn_8020A398(s32 handle) {
 // logs when not found.
 s32 AnimSetFindClip(u8* set, u32 key) {
     s32 total = 0;
-    s32 n = *(s32*)lbl_805FB698;
+    s32 n = *(s32*)gAnimSetTable;
     if (n > 0) {
         u16* counts = *(u16**)(set + 0x4);
         for (s32 i = 0; i < n; i++) total += counts[i];

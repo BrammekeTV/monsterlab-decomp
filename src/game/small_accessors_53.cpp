@@ -9,7 +9,7 @@ extern "C" void SaveSetFlag2(u8*, u8, BOOL);
 extern "C" s32 InterpolateVector3Task_Update_LERP(u8*, void*);
 extern "C" s32 InterpolateQuaternionTask_Update_SLERP(u8*, void*);
 
-extern u8* lbl_805FB134;
+extern u8* gCurrentExperiment;
 extern u8* lbl_805FBBE0;
 extern u8 gGame[];
 extern u8 gScriptFuncs[];
@@ -19,7 +19,7 @@ extern f32 lbl_805FD5D8;
 
 // 0x80022DDC
 void SetQuitPauseGame(void) {
-    u8* t = lbl_805FB134;
+    u8* t = gCurrentExperiment;
     if (t == 0) return;
     if (*(s32*)t != 0) return;
     *(u8*)(t + 0x81) = 1;
@@ -28,7 +28,7 @@ void SetQuitPauseGame(void) {
 // The asm stores through r3 = 0 unless the object's tag is 1, i.e. to address 0x88 (a quirk of the original).
 // 0x80070134
 void ResetCommentTimer(void) {
-    u8* t = lbl_805FB134;
+    u8* t = gCurrentExperiment;
     u8* p = t;
     if (t != 0 && *(s32*)t != 1) p = 0;
     *(f32*)(p + 0x88) = lbl_805FD5D8;

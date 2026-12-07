@@ -57,10 +57,10 @@ s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
 extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
-extern u8   lbl_8047C760[];         // 0x8047C760 (effect manager)
+extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 extern s32  lbl_805FB1D0;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 }
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
@@ -75,10 +75,10 @@ typedef void (*CamSetRetFn)(u8*, f32);
 
 // Lazily creates the voice SFX handle (inlined in the original).
 static void EnsureVoiceSfx(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = Spawn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -126,7 +126,7 @@ void PlayUnattachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
     posAndScale[1] = *(f32*)(emitter + 0x60);
     posAndScale[2] = *(f32*)(emitter + 0x64);
     posAndScale[3] = 0.0f;
-    SpawnEffectAt(lbl_8047C760, a1, posAndScale, 0);
+    SpawnEffectAt(gParticleEffectMgr, a1, posAndScale, 0);
 }
 
 

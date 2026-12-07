@@ -8,7 +8,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_80118F3C(u8* p);                  // 0x80118F3C
 const char* fn_80118F44(u8* p);                 // 0x80118F44
@@ -46,9 +46,9 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
     return fn(obj, hash);
 }
 
-// lbl_805FB248 -> pointer -> +4 sub-object (NULL if the table is missing).
+// gLabBooksSections -> pointer -> +4 sub-object (NULL if the table is missing).
 static u8* LabBooksSection(void) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     return *(u8**)(top + 4);
 }
@@ -63,7 +63,7 @@ static u8* IngredientsObj(void) {
 // Shared check for CurrentScreen_*: table[0] must equal index, then the screen at
 // table + 4 + index*4 answers the hash query through vfunc 0x24.
 static s32 CurrentScreenIs(s32 index, u32 hash) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     if (*(s32*)top != index) return 0;
     u8* cur = *(u8**)(top + 4 + index * 4);

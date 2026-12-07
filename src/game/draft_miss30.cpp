@@ -15,7 +15,7 @@ void TargetListDecode(void* t, const u32* mask, s32 side);                      
 void* TargetListDestroy(void* t, s32 del);                                                    // 0x80216200
 void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt);                                                    // 0x800625A4
 extern u8 gGame[];                                                                            // 0x803B53A0
-extern u8* lbl_805FB134;                                                                      // 0x805FB134
+extern u8* gCurrentExperiment;                                                                      // 0x805FB134
 }
 
 extern "C++" void* gEventMgr;   // 0x805FB6C8
@@ -29,10 +29,10 @@ struct TargetListBuf {
 extern "C" {
 
 // 0x800743A8
-// Calls the virtual slot 0x60 of the object in lbl_805FB134 (its secondary vtable at +4). The
+// Calls the virtual slot 0x60 of the object in gCurrentExperiment (its secondary vtable at +4). The
 // object is only used when its first word is 1; otherwise it is passed as NULL.
 void OnExperimentFadeIn(void) {
-    u8* obj = lbl_805FB134;
+    u8* obj = gCurrentExperiment;
     if (obj != NULL && *(s32*)obj != 1) obj = NULL;
     (*(void (**)(u8*))(*(u8**)(obj + 4) + 0x60))(obj);
 }

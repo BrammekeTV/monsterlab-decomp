@@ -26,9 +26,9 @@ void  fn_801B8550(void);                                         // 0x801B8550
 
 extern f32 lbl_805FFDF0;            // 0x805FFDF0 (float constant)
 extern f32 lbl_805FFEC8;            // 0x805FFEC8 (float constant)
-extern u8  lbl_8047D248[];          // 0x8047D248 (fader target colour, 3 floats used)
+extern u8  gFaderColor[];          // 0x8047D248 (fader target colour, 3 floats used)
 extern u8  lbl_80348F38[];          // 0x80348F38 (shader overlay dispatch table)
-extern u8  lbl_8040E5F0[];          // 0x8040E5F0 (frame effects object)
+extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
 extern u8  lbl_80384470[];          // 0x80384470 (vtable)
 extern u8  lbl_803844A8[];          // 0x803844A8 (vtable)
 extern u8  lbl_803844E0[];          // 0x803844E0 (vtable)
@@ -75,7 +75,7 @@ u8* fn_801D57FC(u8* p, s32 del) {
 // Stores the fader target colour: the first three floats of the global colour block.
 // The fourth float is written back to itself, so it is left alone.
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2) {
-    f32* c = (f32*)lbl_8047D248;
+    f32* c = (f32*)gFaderColor;
     c[0] = a0;
     c[1] = a1;
     c[2] = a2;
@@ -238,13 +238,13 @@ void ShaderSetOverlayAlpha(u32 a0, f32 a1) {
 // Starts the ripple frame effect (effect 9) with the three float parameters.
 void FrameFxRipple(f32 a0, f32 a1, f32 a2) {
     f32 v[3] = {a0, a1, a2};
-    fn_8016195C(lbl_8040E5F0, 9, 0, v);
+    fn_8016195C(gFrameFx, 9, 0, v);
 }
 
 // 0x801DB8DC
 // Starts the flash frame effect (effect 3) with the three float parameters.
 void FrameFxFlash(f32 a0, f32 a1, f32 a2) {
     f32 v[3] = {a0, a1, a2};
-    fn_8016195C(lbl_8040E5F0, 3, 0, v);
+    fn_8016195C(gFrameFx, 3, 0, v);
 }
 }

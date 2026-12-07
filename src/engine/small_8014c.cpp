@@ -29,11 +29,11 @@ s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
 extern u8    lbl_803F22D8[];     // 0x803F22D8 (global object; flags word at +0x308)
 extern void* lbl_805FB478;       // 0x805FB478 (pointer; cleared when freed)
 extern void* lbl_805FB488;       // 0x805FB488 (pointer; set by fn_80146EEC)
-extern u8*   lbl_805FB490;       // 0x805FB490 (current register table)
-extern u8*   lbl_805FB494;       // 0x805FB494 (spare register table)
+extern u8*   gPadRegTable;       // 0x805FB490 (current register table)
+extern u8*   gPadRegTableSpare;       // 0x805FB494 (spare register table)
 extern void* lbl_805FB498;       // 0x805FB498 (callback pointer)
-extern u8    lbl_805FB50C;       // 0x805FB50C (GX shadow flags byte)
-extern u8    lbl_805FB50D;       // 0x805FB50D (GX shadow mask byte)
+extern u8    gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
+extern u8    gGXShadowMask;       // 0x805FB50D (GX shadow mask byte)
 extern f32   lbl_805FF084;       // 0x805FF084 (float constant)
 extern s32   lbl_80400FE0;       // 0x80400FE0
 
@@ -166,7 +166,7 @@ void fn_80146F50(u8* p, s32 del) {
 // of the entry select the form: 1 gives bit 0; 2 compares the entry (shifted left 3) read as a float with
 // lbl_805FF084 and gives whether it is greater; anything else gives 0.
 BOOL PadButtonHeld(s32 button) {
-    u32 v = (u32)PadRegRead(lbl_805FB490, button);
+    u32 v = (u32)PadRegRead(gPadRegTable, button);
     u32 kind = v >> 29;
     if (kind == 1) {
         return (BOOL)(v & 1);
@@ -225,11 +225,11 @@ void fn_80147990(s32 a, s32 b) {
 // Swaps the current and spare register tables, runs Pad_PollRemotes on the old one, then clears the new
 // current table (0x400 bytes) and calls PadReg_ApplyUpdateList on it.
 void PadReg_SwapTables(void) {
-    u8* old = lbl_805FB490;
-    lbl_805FB490 = lbl_805FB494;
-    lbl_805FB494 = old;
+    u8* old = gPadRegTable;
+    gPadRegTable = gPadRegTableSpare;
+    gPadRegTableSpare = old;
     Pad_PollRemotes();
-    memset(lbl_805FB490, 0, 0x400);
+    memset(gPadRegTable, 0, 0x400);
     PadReg_ApplyUpdateList();
 }
 
@@ -246,14 +246,14 @@ void GX_LoadXFVec3(s32 idx, f32* v) {
 }
 
 // 0x80149468
-// Clears bit idx of the shadow mask lbl_805FB50D. When the flag in lbl_805FB50C is set, also sends the
+// Clears bit idx of the shadow mask gGXShadowMask. When the flag in gGXShadowFlags is set, also sends the
 // updated mask to the GX pipe.
 void Rend_ClearShadowMaskBit(s32 idx) {
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     u32 sh = (u32)idx & 0x3f;
     u32 bit = (sh < 32) ? (1u << sh) : 0;
-    u8 mask = (u8)(lbl_805FB50D & ~bit);
-    lbl_805FB50D = mask;
+    u8 mask = (u8)(gGXShadowMask & ~bit);
+    gGXShadowMask = mask;
     if ((flags & 1) == 0) return;
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 0;

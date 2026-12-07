@@ -9,9 +9,9 @@ extern u8  lbl_805FB130;
 extern u8  lbl_805FB2A8;
 
 extern u8  lbl_805FB444;
-extern s32 lbl_805F9234;
-extern s32 lbl_805F9238;
-extern void* lbl_805FB5F8;
+extern s32 gViewportWidth;
+extern s32 gViewportHeight;
+extern void* gCurrentCamera;
 extern u8  lbl_805FBBA0[];
 extern u8  lbl_805FE338[];
 extern f32 lbl_805FE558;
@@ -45,13 +45,13 @@ extern "C" u32 fn_8011CD10(void) { return lbl_805FB2A8; }
 extern "C" u32 fn_80142468(void) { return lbl_805FB444; }
 
 // 0x80156A80
-extern "C" s32 fn_80156A80(void) { return lbl_805F9234; }
+extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
 
 // 0x80156A88
-extern "C" s32 fn_80156A88(void) { return lbl_805F9238; }
+extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
 
 // 0x801CB938
-extern "C" s32 fn_801CB938(void) { return *(s32*)&lbl_805FB5F8; }
+extern "C" s32 fn_801CB938(void) { return *(s32*)&gCurrentCamera; }
 
 // 0x80208CE8
 extern "C" u8* fn_80208CE8(void) { return *(u8**)lbl_805FBBA0; }

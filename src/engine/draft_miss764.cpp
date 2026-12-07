@@ -11,9 +11,9 @@ void fn_80151E38(s32 quads, void* verts);   // 0x80151E38
 extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 lbl_80348AD0;       // 0x80348AD0
-extern s32 lbl_8040ADF0[8];    // 0x8040ADF0
-extern s32 lbl_8040AE10[8];    // 0x8040AE10
-extern s32 lbl_805FB4B0;       // 0x805FB4B0
+extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
+extern s32 gCachedTlutIndex[8];    // 0x8040AE10
+extern s32 gTextureLoadCounter;       // 0x805FB4B0
 extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
 extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
@@ -420,10 +420,10 @@ void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f3
     f32 u1 = invW * (hx + (f32)(u + rx));
     f32 v1 = invH * (hy + (f32)(v + ry));
 
-    if ((u32)lbl_8040ADF0[0] != *(u32*)(tex + 0x18) || lbl_8040AE10[0] != 0) {
-        lbl_805FB4B0 = lbl_805FB4B0 + 1;
-        lbl_8040ADF0[0] = *(s32*)(tex + 0x18);
-        lbl_8040AE10[0] = 0;
+    if ((u32)gCachedTexImageAddr[0] != *(u32*)(tex + 0x18) || gCachedTlutIndex[0] != 0) {
+        gTextureLoadCounter = gTextureLoadCounter + 1;
+        gCachedTexImageAddr[0] = *(s32*)(tex + 0x18);
+        gCachedTlutIndex[0] = 0;
         u32 cfg = lbl_80348AD0;
         u32 page = tex[0x13];
         GxBpWrite((((u32)tex[0xF] - 1) & 0xF) << 12 | 0x84000000u);

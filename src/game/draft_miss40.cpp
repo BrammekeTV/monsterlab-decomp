@@ -28,12 +28,12 @@ extern u8*  gBattle;
 extern u8   lbl_805F902C;
 extern s32  lbl_805F9030;
 
-extern u8   lbl_80556AB0[];
-extern u8   lbl_80556E80[];
+extern u8   gConnectionLock[];
+extern u8   gNetPlayerData[];
 extern u8*  lbl_805FAF78;
 extern u8   lbl_805FBBE0[];         // holds the save block pointer
 extern s32  lbl_805FB378;
-extern s32  lbl_805FBB48;
+extern s32  gConnectionNesting;
 
 extern f32  lbl_805FD1E8;
 extern f32  lbl_805FEB0C;
@@ -50,19 +50,19 @@ void SendMatchupRequest(void) {
     u8* slot;
 
     MatchupCleanup();
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 += 1;
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting += 1;
     res = fn_802E9AB0(&lbl_805F902C, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
     if (res != 0) {
-        slot = lbl_80556E80 + (lbl_805F902C << 5);
+        slot = gNetPlayerData + (lbl_805F902C << 5);
         lbl_805FB378 = 1;
         args[1] = *(s32*)(slot + 0x354);
         lbl_805F9030 = (s32)lbl_805F902C;
         args[0] = *(s32*)(slot + 0x350);
         fn_802E6528(args, 8, args[1], lbl_805F902C, 1);
     }
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
 }
 
 // 0x8013FDBC

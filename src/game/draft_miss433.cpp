@@ -6,7 +6,7 @@
 
 extern u8  lbl_803C4298[];   // 0x803C4298 (level info block; +4 = camera controller)
 extern u8* lbl_805FB608;     // 0x805FB608 (global object pointer)
-extern void* lbl_805FB704;   // 0x805FB704 (table of 0x10-byte records; +8 = array of string pointers)
+extern void* gSubtitleTable;   // 0x805FB704 (table of 0x10-byte records; +8 = array of string pointers)
 extern u8  lbl_80412BC0[];   // 0x80412BC0 (static table)
 extern s32 lbl_805FB628;     // 0x805FB628
 extern s32 lbl_805FB62C;     // 0x805FB62C
@@ -62,9 +62,9 @@ void fn_80184268(void* p) {
 }
 
 // 0x801C6618
-// String lookup: entry b of the string array of record a in the table at lbl_805FB704.
+// String lookup: entry b of the string array of record a in the table at gSubtitleTable.
 const char* Subtitles_GetLine(s32 a, s32 b) {
-    u8* rec = (u8*)lbl_805FB704 + a * 0x10;
+    u8* rec = (u8*)gSubtitleTable + a * 0x10;
     return ((const char**)*(void**)(rec + 0x8))[b];
 }
 

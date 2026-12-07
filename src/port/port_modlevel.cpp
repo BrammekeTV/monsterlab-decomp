@@ -20,7 +20,7 @@
 #define MAX_OPS 1024
 #define MAX_COPIES 48
 #define MAX_BONES 160
-extern "C" s32 lbl_805FB5FC;      // the engine's camera counter: a skinned item's bone matrices are made once for each
+extern "C" s32 gCameraSetCounter;      // the engine's camera counter: a skinned item's bone matrices are made once for each
 namespace {
 struct Op {
     u8* zone;                     // where the game uses the zone; NULL: free
@@ -290,7 +290,7 @@ extern "C" u8* PortModLevelCopy(const u8* item, int* n) {
             if (!sPalettes[o.copy]) sPalettes[o.copy] = (u8*)PortHostAlloc(MAX_BONES * 48);
             if (!sPalettes[o.copy]) continue;
             *(u8**)(copy + 0x38) = sPalettes[o.copy];
-            *(s32*)(copy + 0xB4) = lbl_805FB5FC - 1;
+            *(s32*)(copy + 0xB4) = gCameraSetCounter - 1;
         }
         return copy;
     }

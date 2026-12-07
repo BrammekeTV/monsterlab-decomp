@@ -73,12 +73,12 @@ extern f32 lbl_804FDA40[];          // 0x804FDA40 (quad vertex data)
 extern u8  lbl_8051DAD0[];          // 0x8051DAD0 (audio stream state)
 extern u8  lbl_8051E600[];          // 0x8051E600 (alarm)
 extern u8  lbl_8051E680[];          // 0x8051E680
-extern u8  lbl_8051E6A8[];          // 0x8051E6A8 (voice slot table, 0x114 bytes each)
+extern u8  gVoiceSlots[];          // 0x8051E6A8 (voice slot table, 0x114 bytes each)
 
 extern const char lbl_805F98F8[];   // 0x805F98F8 ("%s")
 extern u8  lbl_805F98C0;            // 0x805F98C0
 extern u8  lbl_805F98C1;            // 0x805F98C1
-extern f32 lbl_805F98C4;            // 0x805F98C4
+extern f32 gMasterVolume;            // 0x805F98C4
 extern f32 lbl_805F98C8;            // 0x805F98C8
 extern f32 lbl_805F98CC;            // 0x805F98CC
 extern f32 lbl_805F98D4;            // 0x805F98D4
@@ -91,15 +91,15 @@ extern s32 lbl_805FB62C;            // 0x805FB62C
 extern s32 lbl_805FB63C;            // 0x805FB63C
 extern s32 lbl_805FB6B8;            // 0x805FB6B8
 extern u8* lbl_805FBA78;            // 0x805FBA78
-extern u8  lbl_805FBA7C;            // 0x805FBA7C
+extern u8  gHomeButtonIconFade;            // 0x805FBA7C
 extern u8  lbl_805FBAA4;            // 0x805FBAA4
 extern s32 lbl_805FBAA8;            // 0x805FBAA8
 extern s32 lbl_805FBAAC;            // 0x805FBAAC
 extern u8  lbl_805FBAB8;            // 0x805FBAB8
-extern s32 lbl_805FBABC;            // 0x805FBABC
+extern s32 gUnpausedLoopVoices;            // 0x805FBABC
 extern u8  lbl_805FBAC4;            // 0x805FBAC4
 extern u8  lbl_805FBAD5;            // 0x805FBAD5
-extern s32 lbl_805FBAE0;            // 0x805FBAE0 (critical-section flag)
+extern s32 gAudioBusy;            // 0x805FBAE0 (critical-section flag)
 extern f32 lbl_805FBAE8;            // 0x805FBAE8
 extern f32 lbl_805FBAEC;            // 0x805FBAEC
 extern f32 lbl_805FBAF0;            // 0x805FBAF0
@@ -112,7 +112,7 @@ extern u8  lbl_805FBB78;            // 0x805FBB78
 
 // Voice slot i of the table (stride 0x114): the voice object pointer at +0xC.
 static inline u8* SlotVoice(s32 i) {
-    return *(u8**)(lbl_8051E6A8 + i * 0x114 + 0xC);
+    return *(u8**)(gVoiceSlots + i * 0x114 + 0xC);
 }
 
 // Moves from `from` toward `to` by u (0..1 over the fade) and clamps to the range between them.
@@ -138,8 +138,8 @@ static f32 Clamp01(f32 v) {
 // Publishes the fade volume and rescales the volume (+0x28) of every type 6/7 voice from its
 // base volume (+0x24).
 static void ApplyFadeVolume(f32 vol) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     lbl_805F98D4 = vol;
     for (s32 i = 2; i < 96; i++) {
         u8* v = SlotVoice(i);
@@ -147,19 +147,19 @@ static void ApplyFadeVolume(f32 vol) {
             *(s32*)(v + 0x28) = (s32)((f32)*(s32*)(v + 0x24) * vol);
         }
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // Frees a voice record: unlinks it from its parent slot, clears the animation back-reference and
 // resets every field to "unused" (-1 / 0).
 static void ReleaseVoice(u8* v, s32 saved) {
     if (v == NULL || *(s32*)(v + 0x0) == -1) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     s32 parent = *(s32*)(v + 0x8);
     if (parent != -1) {
-        *(u8**)(lbl_8051E6A8 + parent * 0x114 + 0xC) = NULL;
+        *(u8**)(gVoiceSlots + parent * 0x114 + 0xC) = NULL;
     }
     s32 sp8 = *(s32*)(v + 0x44);
     u8* anim = (u8*)EntityHandle_Resolve(&sp8, 0);
@@ -178,7 +178,7 @@ static void ReleaseVoice(u8* v, s32 saved) {
     *(s32*)(v + 0x30) = 0;
     *(f32*)(v + 0x34) = 0.0f;
     *(s32*)(v + 0x54) = 0;
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 extern "C" {
@@ -193,7 +193,7 @@ void Movie_DrawBackdrop(void) {
     u32 sp14;
     u8 sp10[4];
 
-    if (lbl_805FBA7C == 0) return;
+    if (gHomeButtonIconFade == 0) return;
     fn_8015D660();
     GXSetCopyFilter(0, NULL, 0, NULL);
     C_MTXOrtho(sp48, 0.0f, (f32)gScreenHeight, 0.0f, (f32)gScreenWidth, 0.0f, 500.0f);
@@ -211,7 +211,7 @@ void Movie_DrawBackdrop(void) {
     sp10[0] = lbl_80600300;
     sp10[1] = lbl_80600301;
     sp10[2] = lbl_80600302;
-    sp10[3] = lbl_805FBA7C;
+    sp10[3] = gHomeButtonIconFade;
     sp14 = *(u32*)sp10;
     fn_8024D6CC(1, &sp14);
     GXSetTevOrder(0, 0, 0, 0xFF);
@@ -250,8 +250,8 @@ void Movie_DrawBackdrop(void) {
 // Per-frame audio update: runs the 4-state music duck fade (0 idle, 1 fading down, 2 held,
 // 3 fading back), kicks the stream refill for the two DSP streams and recounts the active voices.
 void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
 
     // Any voice of type 2 active?
     s32 active = 0;
@@ -264,7 +264,7 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
     case 0:
         if (active != 0) {
             lbl_805FBAEC = lbl_805F98C8;
-            lbl_805FBAF0 = lbl_805F98C4;
+            lbl_805FBAF0 = gMasterVolume;
             lbl_805FBAF4 = lbl_805F98D4;
             lbl_805FBAE8 = 0.5f;
             lbl_805FBAF8 = 1;
@@ -372,7 +372,7 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
             if (*(s32*)(arg0 + 0x2BC) < w) *(s32*)(arg0 + 0x2BC) = w;
         }
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x801FE308
@@ -405,9 +405,9 @@ s32 Audio_FindFreeVoiceSlot(u8* arg0) {
         for (s32 i = 2; i < 96; i++) {
             u8* v = SlotVoice(i);
             if (v == NULL || *(s32*)(v + 0x14) != 2) {
-                s32 saved = lbl_805FBAE0;
+                s32 saved = gAudioBusy;
                 u8* victim = SlotVoice(i);
-                lbl_805FBAE0 = 1;
+                gAudioBusy = 1;
                 ReleaseVoice(victim, saved);
                 return i;
             }
@@ -429,7 +429,7 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
     sp10 = 0.5f;
     spC = 0.5f;
     s32 r31 = fn_802097CC(arg0, &sp10, &spC, &sp8, *(f32*)(arg0 + 0x38));
-    u8* slot = lbl_8051E6A8 + *(s32*)(arg0 + 0x8) * 0x114;
+    u8* slot = gVoiceSlots + *(s32*)(arg0 + 0x8) * 0x114;
     if (*(u8*)(slot + 0xFC) != 0) {
         f32 f30 = (f32)fn_8033F20C(10.0, (f64)(((f32)(*(s32*)(slot + 0x70) >> 16) / 10.0f) / 30.0f));
         if (f30 > -0.0001f && f30 < 0.0001f) f30 = 0.0f;
@@ -452,21 +452,21 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
             else if (g > 0x7FFF) g = 0x7FFF;
             *(s32*)(slot + 0xC0) = g << 16;
             if (f28 < 0.1f) {
-                s32 saved = lbl_805FBAE0;
-                lbl_805FBAE0 = 1;
+                s32 saved = gAudioBusy;
+                gAudioBusy = 1;
                 AXARTRemoveArticulator(slot + 0x10, slot + 0xB8);
                 AXARTRemoveArticulator(slot + 0x10, slot + 0xAC);
                 *(u8*)(slot + 0xFC) = 0;
                 if (*(u8*)(slot + 0xFD) != 0) {
-                    s32 n = lbl_805FBABC - 1;
-                    lbl_805FBABC = n;
-                    if (n < 0) lbl_805FBABC = 0;
+                    s32 n = gUnpausedLoopVoices - 1;
+                    gUnpausedLoopVoices = n;
+                    if (n < 0) gUnpausedLoopVoices = 0;
                     *(u8*)(slot + 0xFD) = 0;
                 }
-                lbl_805FBAE0 = saved;
+                gAudioBusy = saved;
             } else if (*(u8*)(slot + 0xFD) == 0) {
                 *(u8*)(slot + 0xFD) = 1;
-                lbl_805FBABC += 1;
+                gUnpausedLoopVoices += 1;
             }
         }
     }
@@ -475,7 +475,7 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
 
     f32 s = sp8;
     *(f32*)(arg0 + 0x38) = s;
-    *(s32*)(lbl_8051E6A8 + *(s32*)(arg0 + 0x8) * 0x114 + 0x64) = (s32)(1200.0f * (10.0f * (s - 1.0f))) << 16;
+    *(s32*)(gVoiceSlots + *(s32*)(arg0 + 0x8) * 0x114 + 0x64) = (s32)(1200.0f * (10.0f * (s - 1.0f))) << 16;
     f32 vol = (f32)*(s32*)(arg0 + 0x28);
     f32 f28 = vol / 32768.0f;
     *(f32*)(arg0 + 0x2C) = vol;
@@ -495,7 +495,7 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
     s32 g = (s32)(10.0f * db);
     if (g < -0x8000) g = -0x8000;
     else if (g > 0x7FFF) g = 0x7FFF;
-    *(s32*)(lbl_8051E6A8 + *(s32*)(arg0 + 0x8) * 0x114 + 0x70) = g << 16;
+    *(s32*)(gVoiceSlots + *(s32*)(arg0 + 0x8) * 0x114 + 0x70) = g << 16;
     return 0;
 }
 
@@ -504,16 +504,16 @@ s32 Audio_UpdateVoiceGains(u8* arg0) {
 // bytes), reads the next chunk (async from disc or through the file layer) and advances the
 // stream bookkeeping.
 void MusicStream_RefillNextBlock(u8* arg0, u8* arg1) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     if (arg1 == NULL) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     u8* base = *(u8**)(arg1 + 0x94);
     if (base == NULL) {
         *(s32*)(arg1 + 0xB8) = 0;
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     s32 remain = *(s32*)(arg1 + 0x80);
@@ -551,7 +551,7 @@ void MusicStream_RefillNextBlock(u8* arg0, u8* arg1) {
         }
         *(s32*)(arg1 + 0x7C) = *(s32*)(arg1 + 0x7C) + 1;
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x80202B8C
@@ -565,8 +565,8 @@ void SoundVoice_OnFinished(u8* arg0) {
         AXARTRemoveSound(v + 0x10);
     }
     u8* parent = *(u8**)(v + 0xC);
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     ReleaseVoice(parent, saved);
 }
 

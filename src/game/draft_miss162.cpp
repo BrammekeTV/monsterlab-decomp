@@ -19,7 +19,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x
 void  fn_801C849C(u8* mgr, u8* item);                             // 0x801C849C
 void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);        // 0x801C9DF0
 void  fn_801CA30C(u8* obj, const f32* v);                         // 0x801CA30C
-extern u8 lbl_8047C760[];           // 0x8047C760 (effect manager)
+extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
 void  AnimTrack_Advance(void* sys, f32 dt);                             // 0x8016A64C
 void  AnimTrack_ResolveKeyPointers(u8* p);                                         // 0x8016A3F8
 void  AnimTrack_SeekKeys(u8* p);                                         // 0x8016A43C
@@ -34,7 +34,7 @@ extern u8  lbl_8047C640[];          // 0x8047C640 (camera)
 void* fn_801DA798(void* p);                                       // 0x801DA798
 u8*   fn_8018C39C(u8* p, s32 idx);                                // 0x8018C39C
 extern u8  lbl_805FB64C;            // 0x805FB64C
-extern u32 lbl_805FB854;            // 0x805FB854 (32-bit frame counter)
+extern u32 gEngineFrameCounter;            // 0x805FB854 (32-bit frame counter)
 void  fn_80142ED0(u8* base, s32 size);                            // 0x80142ED0
 void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E6D0
 void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E74C
@@ -61,7 +61,7 @@ extern s32  lbl_805FB970;           // 0x805FB970
 extern s32  lbl_805FB974;           // 0x805FB974
 extern s32  lbl_805FB994;           // 0x805FB994
 extern f32  lbl_805FB99C;           // 0x805FB99C
-extern s32  lbl_805FB9D8;           // 0x805FB9D8 (lock depth)
+extern s32  gLockDepth;           // 0x805FB9D8 (lock depth)
 extern s32  lbl_805F97F8;           // 0x805F97F8
 extern u8   sRendDLs[];             // 0x80401108 (display lists, 0x94 bytes each)
 extern u8   sRendDLRecords[];       // 0x80401ADC (records, 0x14 bytes each)
@@ -93,7 +93,7 @@ extern u32  lbl_803F6890[];         // 0x803F6890 (Mersenne Twister state, 624 w
 extern s32  lbl_805F91D0;           // 0x805F91D0 (MT index; 0x271 = uninitialised)
 extern u32  lbl_805F91D8[];         // 0x805F91D8 (MT mag01 table {0, 0x9908B0DF})
 extern s32  lbl_805FB468;           // 0x805FB468 (MT seed, 0 = pick one)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern s32  lbl_8055C578[];         // 0x8055C578 (identity index table, 128 entries)
 extern u8   lbl_805FBBB4[];         // 0x805FBBB4
 
@@ -227,7 +227,7 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
         snd = *(u8**)(grp + 4 + idx * 4);
     }
     if (snd) *(u8*)(snd + 0x2e) = (u8)vol;
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h) {
             for (s32 j = 0; j < 0x80; j++) lbl_8055C578[j] = j;
@@ -239,7 +239,7 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
                 lbl_805FBBB4[j] = 0;
             }
         }
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
     return PlaySoundAt(snd, a, pos, b);
 }
@@ -260,7 +260,7 @@ void AttachedEffects_Start(u8* mgr, s32 idx, u32 effect) {
             rec = *(u8**)(mgr + 4) + idx * 0xc8;
             u8* old = *(u8**)(rec + 0x88);
             if (old) {
-                fn_801C849C(lbl_8047C760, old);
+                fn_801C849C(gParticleEffectMgr, old);
                 *(u32*)(*(u8**)(mgr + 4) + idx * 0xc8 + 0x88) = 0;
                 *(u32*)(*(u8**)(mgr + 4) + idx * 0xc8 + 0x68) = 0;
                 *(u32*)(*(u8**)(mgr + 4) + idx * 0xc8 + 0xa8) = 0;
@@ -281,7 +281,7 @@ void AttachedEffects_Start(u8* mgr, s32 idx, u32 effect) {
     pos[1] = *(f32*)(rec + 0x60);
     pos[2] = *(f32*)(rec + 0x64);
     pos[3] = 0.0f;
-    SpawnEffectAt(lbl_8047C760, *(u32*)(rec + 0x68 + k * 4), pos, (u8**)(rec + 0x88 + k * 4));
+    SpawnEffectAt(gParticleEffectMgr, *(u32*)(rec + 0x68 + k * 4), pos, (u8**)(rec + 0x88 + k * 4));
     rec = *(u8**)(mgr + 4) + idx * 0xc8;
     u8* eff = *(u8**)(rec + 0x88 + k * 4);
     if (eff == NULL) return;
@@ -369,7 +369,7 @@ void AnimActor_Update(u8* a, f32 dt) {
     *(f32*)(a + 0xb8) = ratio;
     if (dt != 0.0f) {
         *(u32*)(a + 0xf0) &= ~0x10u;
-        *(u32*)(a + 0xbc) = lbl_805FB854;
+        *(u32*)(a + 0xbc) = gEngineFrameCounter;
     }
     obj = *(u8**)a;
     if (obj == NULL) {
@@ -662,14 +662,14 @@ static void PacketRingStepBack(void) {
 // (type 0x18 packets, up to 30 times) or finalises it with a checksum.
 void fn_801F3BB8(void) {
     if (lbl_805FB95C == NULL) return;
-    if (lbl_805FB9D8 == 0) fn_801F5E4C(lbl_804FB5E0, 2);
-    lbl_805FB9D8 += 1;
+    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 2);
+    gLockDepth += 1;
     if (lbl_805FB970 == 0 || (*(LinkQueryFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) == 0 ||
         lbl_805FB974 == 0) {
         PacketRingStepBack();
         lbl_805FB95C = NULL;
-        lbl_805FB9D8 -= 1;
-        if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        gLockDepth -= 1;
+        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
         return;
     }
     if (*(s32*)(lbl_804FB5A8 + 0) != 0 && *(s32*)(lbl_804FB5A8 + 4) != 0 && lbl_805FB994 == 0) {
@@ -724,8 +724,8 @@ void fn_801F3BB8(void) {
         if (up == 0) lbl_805FB994 = 0;
     }
     if (lbl_805FB994 != 0 && fn_801F5B94(lbl_805FB95C) > 0x64) {
-        lbl_805FB9D8 -= 1;
-        if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        gLockDepth -= 1;
+        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
         return;
     }
     u8* pkt = lbl_805FB95C;
@@ -733,8 +733,8 @@ void fn_801F3BB8(void) {
         PacketRingStepBack();
         lbl_805FB95C = NULL;
         lbl_805FB96C += 1;
-        lbl_805FB9D8 -= 1;
-        if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        gLockDepth -= 1;
+        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
     } else {
         lbl_805FB96C = 0;
         lbl_805F97F8 += 1;
@@ -743,8 +743,8 @@ void fn_801F3BB8(void) {
         if (fn_801F5A90(lbl_805FB95C) == 0) fn_801F5A90(lbl_805FB95C);
         *(u32*)lbl_805FB95C = Crc32Update(0, lbl_805FB95C + 0x18, *(s32*)(lbl_805FB95C + 0x10) - 0x18);
         lbl_805FB95C = NULL;
-        lbl_805FB9D8 -= 1;
-        if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 2);
+        gLockDepth -= 1;
+        if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 2);
     }
 }
 

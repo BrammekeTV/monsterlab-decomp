@@ -45,14 +45,14 @@ extern u8 lbl_80348950[];               // 0x80348950 (0x20-byte records, u32 at
 extern u8 lbl_80348A10[];               // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 lbl_80348AD0;                // 0x80348AD0
 
-extern u8 lbl_80401C30[];               // 0x80401C30
+extern u8 gRenderTargetTables[];               // 0x80401C30
 extern u8 lbl_80401C40[];               // 0x80401C40
 extern u8 lbl_80403740[];               // 0x80403740
 extern u8 lbl_8040AC50[];               // 0x8040AC50
 extern u8 lbl_8040ACB0[];               // 0x8040ACB0
-extern s32 lbl_8040ADF0[8];             // 0x8040ADF0
-extern s32 lbl_8040AE10[8];             // 0x8040AE10
-extern s32 lbl_805FB4B0;                // 0x805FB4B0
+extern s32 gCachedTexImageAddr[8];             // 0x8040ADF0
+extern s32 gCachedTlutIndex[8];             // 0x8040AE10
+extern s32 gTextureLoadCounter;                // 0x805FB4B0
 extern s32 lbl_805FB518;                // 0x805FB518
 extern void* lbl_805FB5DC;              // 0x805FB5DC
 
@@ -75,10 +75,10 @@ static void GxBpWrite(u32 value) {
 static void RenderCaptureLayers(void) {
     Rend_SetupFullscreenLayer();
     u32 cfg = lbl_80348AD0;
-    s32* enabled = (s32*)(lbl_80401C30 + 0x2410);
-    u8* tblB = lbl_80401C30 + 0x7520;
-    u8* tblA = lbl_80401C30 + 0x2420;
-    u8* rec = lbl_80401C30 + 0x10000 - 0x6EC0;
+    s32* enabled = (s32*)(gRenderTargetTables + 0x2410);
+    u8* tblB = gRenderTargetTables + 0x7520;
+    u8* tblA = gRenderTargetTables + 0x2420;
+    u8* rec = gRenderTargetTables + 0x10000 - 0x6EC0;
     for (s32 i = 0; i < 3; i++) {
         if (*enabled != 0) {
             GxBpWrite(0xFE000FE0);
@@ -87,13 +87,13 @@ static void RenderCaptureLayers(void) {
             GxBpWrite(0x41000001);
             GxBpWrite(0xFE000060);
             GxBpWrite(((u32)*(u8*)(rec + 0x12) << 5) | 0x80000000u);
-            if ((u32)lbl_8040ADF0[0] != *(u32*)(rec + 0x18) || lbl_8040AE10[0] != 0) {
+            if ((u32)gCachedTexImageAddr[0] != *(u32*)(rec + 0x18) || gCachedTlutIndex[0] != 0) {
                 u32 src = *(u32*)(rec + 0x18);
                 u8 idx = *(u8*)(rec + 0x13);
-                lbl_805FB4B0 = lbl_805FB4B0 + 1;
-                lbl_8040ADF0[0] = (s32)src;
+                gTextureLoadCounter = gTextureLoadCounter + 1;
+                gCachedTexImageAddr[0] = (s32)src;
                 s32 second = *(s32*)(lbl_80348A10 + idx * 0x20);
-                lbl_8040AE10[0] = 0;
+                gCachedTlutIndex[0] = 0;
                 GxBpWrite((((u32)*(u8*)(rec + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
                 GxBpWrite(((u32)*(u16*)(rec + 0x4) - 1) | (((u32)*(u16*)(rec + 0x6) - 1) << 10) |
                           ((u32)*(u8*)(rec + 0x10) << 20) | 0x88000000u);
@@ -186,11 +186,11 @@ void ScreenCapture_SetupGX(void) {
 // Renders the three capture layers, then finishes the three header blocks and the blur block with mode 0.
 void ScreenCapture_RenderLayers(void) {
     RenderCaptureLayers();
-    Image_SetupTexture(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, 0);
-    u8* hdr = lbl_80401C30 + 0x10000 - 0x6FE0;
+    Image_SetupTexture(gRenderTargetTables + 0x10000 - 0x6FE0, 0x30008, 0);
+    u8* hdr = gRenderTargetTables + 0x10000 - 0x6FE0;
     Image_SetupTexture(hdr + 0x20, 0x30018, 0);
     Image_SetupTexture(hdr + 0x40, 0x30028, 0);
-    Image_SetupTextureDoubleWidth(lbl_80401C30 + 0x10000 - 0x6EC0, 0x10060, 0);
+    Image_SetupTextureDoubleWidth(gRenderTargetTables + 0x10000 - 0x6EC0, 0x10060, 0);
 }
 
 // 0x80159C60
@@ -198,11 +198,11 @@ void ScreenCapture_RenderLayers(void) {
 void ScreenCapture_RenderLayersMode(s32 flag) {
     RenderCaptureLayers();
     s32 mode = flag != 0 ? 1 : 2;
-    Image_SetupTexture(lbl_80401C30 + 0x10000 - 0x6FE0, 0x30008, mode);
-    u8* hdr = lbl_80401C30 + 0x10000 - 0x6FE0;
+    Image_SetupTexture(gRenderTargetTables + 0x10000 - 0x6FE0, 0x30008, mode);
+    u8* hdr = gRenderTargetTables + 0x10000 - 0x6FE0;
     Image_SetupTexture(hdr + 0x20, 0x30018, mode);
     Image_SetupTexture(hdr + 0x40, 0x30028, mode);
-    Image_SetupTextureDoubleWidth(lbl_80401C30 + 0x10000 - 0x6EC0, 0x10060, mode);
+    Image_SetupTextureDoubleWidth(gRenderTargetTables + 0x10000 - 0x6EC0, 0x10060, mode);
 }
 
 // 0x801601DC

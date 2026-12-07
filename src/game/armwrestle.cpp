@@ -133,7 +133,7 @@ void*  fn_80209814(void* v);                           // 0x80209814
 
 u32    SoundVoice_IsActive(s32 handle);                        // 0x8020A9A8
 
-extern void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 
 extern "C++" void* gEventMgr;        // 0x805FB6C8
 }
@@ -366,12 +366,12 @@ void ArmWrestleMechArm_Reset(u8* arg0);  // 0x800B8180
 
 void ArmWrestleArm_UpdateLean(u8* arg0, f32 farg0);  // 0x800B6E48
 
-// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if non-null).
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -529,12 +529,12 @@ void ArmWrestle_Init(u8* arg0) {
     if (d < 0) d = 0;
     else if (d > 3) d = 3;
     *(f32*)(arg0 + 0x67C) = 0.5f * lbl_80346268[d];
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
 }
 
 // 0x800B28E0
@@ -772,12 +772,12 @@ void ArmWrestle_Shutdown(u8* arg0) {
     fn_801B3378(fn_801B3308(), arg0 + 0x360);
     fn_801B3378(fn_801B3308(), arg0 + 0x460);
     fn_801B3378(fn_801B3308(), arg0 + 0x514);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(lbl_805FBBAC, 0);
+    fn_8020B1D4(gVoiceSfxHandle, 0);
 }
 
 // 0x800B41EC

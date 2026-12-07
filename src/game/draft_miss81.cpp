@@ -23,16 +23,16 @@ void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        
 extern f32  lbl_805FD650;          // float constant (lower clamp)
 extern f32  lbl_80347280[];        // float table indexed by RaySceneTest
 extern void* lbl_805FB4A0;         // particle pool block pointer
-extern s32  lbl_805FB544;          // dispatch table count
-extern u8   lbl_805FB548[];        // dispatch table keys
+extern s32  gDrawSyncCount;          // dispatch table count
+extern u8   gDrawSyncKeys[];        // dispatch table keys
 extern u8   lbl_8040AE88[];        // dispatch table handlers
 extern s32  lbl_805FB560;          // render request index
 extern u32  lbl_805FB570;
 extern u32  lbl_805FB574;
 extern u8   sRendThread[];         // render-thread request queue
 extern u8   lbl_8040D500[];
-extern u8   lbl_8040E260[];
-extern u8   lbl_8040E5F0[];        // frame effects object
+extern u8   gEffectHandlePool[];
+extern u8   gFrameFx[];        // frame effects object
 extern u8*  lbl_805FB5A8;
 extern void* lbl_805FB5AC;         // particle list pending an update outside zones
 extern u8*  lbl_805FB608;          // global object pointer
@@ -163,9 +163,9 @@ s32 FrameFx_IsActive(void* obj, s32 n) {
 
 // 0x80162C28
 // Sets the per-slot flag bytes (+4 after each state word equal to 1 or 2) across the 8 entries
-// (stride 0x6C0) of lbl_8040E5F0, then runs the two init helpers.
+// (stride 0x6C0) of gFrameFx, then runs the two init helpers.
 void fn_80162C28(void) {
-    u8* e = lbl_8040E5F0;
+    u8* e = gFrameFx;
     s32 i;
     for (i = 0; i < 8; i++) {
         if ((u32)(*(s32*)(e + 0xD0) - 1) <= 1U) *(u8*)(e + 0xD4) = 1;
@@ -178,7 +178,7 @@ void fn_80162C28(void) {
         if ((u32)(*(s32*)(e + 0x6B8) - 1) <= 1U) *(u8*)(e + 0x6BC) = 1;
         e += 0x6C0;
     }
-    fn_80160AFC(lbl_8040E260);
+    fn_80160AFC(gEffectHandlePool);
     fn_801604F4(lbl_8040D500);
 }
 

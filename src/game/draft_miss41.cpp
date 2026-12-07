@@ -53,8 +53,8 @@ extern "C++" s32   gTextLanguage;
 extern u8    lbl_803C4298[];
 extern u8    lbl_805FAF9B;
 extern s32   lbl_805FB028;
-extern u8*   lbl_805FB134;
-extern void* lbl_805FB208[];
+extern u8*   gCurrentExperiment;
+extern void* gSplashScreenSlots[];
 extern u8*   lbl_805FB8D8;
 
 extern u8*   lbl_805FBBE0;
@@ -69,7 +69,7 @@ void SetFinalChallengeScore(void) {
     // The 0x14-byte battle result: +0 won, +4 and +0xC zero, +0x10 the score (never negative).
     u8 result[0x14] = {0};
     result[0] = lbl_805FAF9B;
-    if (lbl_805FB134 != NULL) {
+    if (gCurrentExperiment != NULL) {
         s32 score = fn_80022608();                       // stw r3, 0x18(r1): result +0x10
         *(s32*)(result + 0x10) = score < 0 ? 0 : score;  // bge, else stw r31 (0)
     }
@@ -206,7 +206,7 @@ void SetupSplashScreen(u32 a0, BOOL a1) {
         s32 isDefaultRegion = (GetRegion() == 0);
         SysSprintf(buf, "%s", "ui/msa_legal/");
         strcat(buf, SplashScreen_BuildAssetName(a0, gTextLanguage, isDefaultRegion));
-        lbl_805FB208[a1] = TextureLoadShared(buf);
+        gSplashScreenSlots[a1] = TextureLoadShared(buf);
     }
 }
 

@@ -101,7 +101,7 @@ void* MemAllocCounted(s32 n);                                        // 0x801D40
 
 void* fn_80209814(void* v);                                      // 0x80209814
 
-extern void* lbl_805FBBAC;            // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;            // 0x805FBBAC (voice SFX handle)
 
 extern f32 lbl_805FCFD0;   // 0.4
 
@@ -230,30 +230,30 @@ void TomatoSlap_PickTarget(u8* arg0);  // 0x8003BC78
 
 // Creates the voice SFX handle once.
 static inline void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 
 extern "C" {
 // Creates the voice SFX bank object on first use (shared by the sound calls below).
 static inline void EnsureVoiceBank(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that
 // returned something). Same helper as in small_801Dc.cpp.
 static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 }
@@ -542,12 +542,12 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
         TomatoSlapMob_Update(slot, dt);
         if (fn_8003CB08(slot) != 0) {
             TomatoSlap_LaunchTomato(arg0, i);
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) {
                     v = fn_80209814(v);
                 }
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0x9A15501FU, 0, 0, 0, 0, 0);
         }
@@ -990,10 +990,10 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             u8* slot = *(u8**)(arg0 + idx * 4 + 0x244);
             *(f32*)(arg0 + idx * 0xC + 0x2E8) = (target - *(f32*)(slot + 0x68)) / spd;
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2F0) = *(f32*)(arg0 + 0x390);
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0xBC8DC241u, 0, 0, 0, 0, 0);
         } else if (kind == 1) {
@@ -1003,18 +1003,18 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             u8* slot = *(u8**)(arg0 + idx * 4 + 0x1FC);
             *(f32*)(arg0 + idx * 0xC + 0x2A0) = (target - *(f32*)(slot + 0x68)) / spd;
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2A8) = *(f32*)(arg0 + 0x390);
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0xB36206DBu, 0, 0, 0, 0, 0);
         }
     } else {
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0x16CB5F04u, 0, 0, 0, 0, 0);
     }

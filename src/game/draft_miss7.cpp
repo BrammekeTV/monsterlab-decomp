@@ -60,13 +60,13 @@ extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
 extern u8   lbl_803C4298[];           // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_8040D500[];           // 0x8040D500 (shadow tuning curve)
 extern u8   lbl_8047C640[];           // 0x8047C640 (camera)
-extern u8   lbl_8047C7D8[];           // 0x8047C7D8 (input lock byte)
-extern u8   lbl_805F9212;             // 0x805F9212 (copy filter value)
-extern u32  lbl_805F9614;             // 0x805F9614
+extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
+extern u8   gGXCopyFilter;             // 0x805F9212 (copy filter value)
+extern u32  gViewMatrixMode;             // 0x805F9614
 
-extern u8   lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
-extern void* lbl_805FB538[];          // 0x805FB538 (frame buffer pointers)
-extern u8   lbl_805FB89C[];           // 0x805FB89C (float result register)
+extern u8   gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
+extern void* gFrameBuffers[];          // 0x805FB538 (frame buffer pointers)
+extern u8   gScriptResultRegister[];           // 0x805FB89C (float result register)
 extern u8*  lbl_805FB8D8;             // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern void* lbl_805FB964;            // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;             // 0x805FB970
@@ -151,7 +151,7 @@ void UIWidgetPlayAnimLoop(void* arg0, u32 arg1, s32 arg2) {
 // 0x8015DE38
 // Returns frame buffer number index.
 void* VideoGetFrameBuffer(RendVideo* video, int index) {
-    return lbl_805FB538[index];
+    return gFrameBuffers[index];
 }
 
 // 0x80122FA0
@@ -159,7 +159,7 @@ void* VideoGetFrameBuffer(RendVideo* video, int index) {
 // pressed, consuming those buttons. 0 while input is locked.
 u32 /*0x06*/ WasButtonPressed(u32 /*0x36*/ a0) {
     u32 mask;
-    if (*lbl_8047C7D8 != 0) return 0;
+    if (*gInputLock != 0) return 0;
     if (fn_8000C30C(lbl_803C4298) != 0) return 0;
     void* prof = fn_800E6228();
     if (prof != NULL) {
@@ -175,15 +175,15 @@ u32 /*0x06*/ WasButtonPressed(u32 /*0x36*/ a0) {
 // 0x801E1BA4
 // Returns the script float result register.
 f32 fGetResultRegister(void) {
-    return *(f32*)lbl_805FB89C;
+    return *(f32*)gScriptResultRegister;
 }
 
 // 0x80009840
 // One-time (per frame) UI view setup: marks the view, sets the script camera matrix, clears the
 // GX shadow flag bit 3 inside the BP register writes.
 void UIView_BeginFrame(u8* arg0) {
-    if (lbl_805F9614 != 1) {
-        lbl_805F9614 = 1;
+    if (gViewMatrixMode != 1) {
+        gViewMatrixMode = 1;
         fn_801D6780();
         *(s32*)((u8*)gMainView + 0x188) = 1;
         fn_801514D4();
@@ -193,11 +193,11 @@ void UIView_BeginFrame(u8* arg0) {
         CameraSetMatrix(lbl_8047C640, m);
         fn_80154294();
         fn_80154318();
-        lbl_805FB50C |= 8;
+        gGXShadowFlags |= 8;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE00C000u;
         GXWGFifo._u8  = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+        GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
     }
 }
 

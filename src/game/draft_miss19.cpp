@@ -43,7 +43,7 @@ extern u8          gIdPool[];                // 0x8048A8F0
 extern u8          gWorldState[];            // 0x803E6D00
 
 extern f32         lbl_80345FC0[];           // 0x80345FC0 (3 floats)
-extern u8          lbl_803C75C8[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
+extern u8          gTextureSlots[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 
 extern MEMAllocator lbl_803F2870;            // 0x803F2870
 extern const char  lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
@@ -52,12 +52,12 @@ extern const char  lbl_805F8EB8[];           // 0x805F8EB8 (".sir" file name for
 extern const char  lbl_805F8EDC[];           // 0x805F8EDC (id-name buffer format)
 
 extern s32         lbl_805FB038;             // 0x805FB038 (number of combat part zones)
-extern u8*         lbl_805FB220;             // 0x805FB220 (texture load buffer)
+extern u8*         gTextureLoadBuffer;             // 0x805FB220 (texture load buffer)
 extern u8*         lbl_805FB224;             // 0x805FB224
 extern u8          lbl_805FB228;             // 0x805FB228
 extern s32         lbl_805FB22C;             // 0x805FB22C
-extern s32         lbl_805FB230;             // 0x805FB230
-extern s32         lbl_805FB234;             // 0x805FB234
+extern s32         gNextTextureSlot;             // 0x805FB230
+extern s32         gTextureSlotsInUse;             // 0x805FB234
 extern u8*         lbl_805FB2B8;             // 0x805FB2B8 name entry state (0x18 bytes)
 
 extern u8*         lbl_805FB5A8;             // 0x805FB5A8 (texture manager)
@@ -87,11 +87,11 @@ void* TextureLoadShared(const char* name) {
     // PC port: a name shared_texture.sir does not have (a mod's part has no picture on the disc) is not loaded:
     // SirLoad would find no entry and crash. NULL makes the callers ask for their placeholder picture.
     if (id == 0) return PortModIcon(shortName);   // but a mod can bring the picture (port_modicon.cpp)
-    if (lbl_805FB220 == NULL) {
-        lbl_805FB230 = 1;
-        u8* rec = lbl_803C75C8;
+    if (gTextureLoadBuffer == NULL) {
+        gNextTextureSlot = 1;
+        u8* rec = gTextureSlots;
         lbl_805FB22C = 1;
-        lbl_805FB234 = 0;
+        gTextureSlotsInUse = 0;
         lbl_805FB228 = 0;
         for (s32 i = 0; i < 0x7D0; i++) {
             *(void**)rec = IdPoolNext(gIdPool);
@@ -101,13 +101,13 @@ void* TextureLoadShared(const char* name) {
             *(s32*)(rec + 0x3C) = 0;
             rec += 0x40;
         }
-        if (lbl_805FB220 == NULL) {
+        if (gTextureLoadBuffer == NULL) {
             u8* buf = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0xC0000);
             lbl_805FB224 = buf;
-            lbl_805FB220 = buf;
+            gTextureLoadBuffer = buf;
         }
     }
-    u8* dst = lbl_805FB220;
+    u8* dst = gTextureLoadBuffer;
     SysSprintf(path2, lbl_805F8EB8, lbl_8036C8DC);
     void* loaded = SirLoad(gIdPool, path2, dst, 0xC0000, (s32)hash);
     BOOL ok;
@@ -119,7 +119,7 @@ void* TextureLoadShared(const char* name) {
         ok = TRUE;
     }
     if (ok) {
-        CheckWiiFileVersion(obj, lbl_805FB220, id);
+        CheckWiiFileVersion(obj, gTextureLoadBuffer, id);
         tex = fn_8016B724(obj, 0, shortName);
         if (tex != NULL) TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
     }

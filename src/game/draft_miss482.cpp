@@ -9,7 +9,7 @@ extern "C" {
 // Globals defined in C++ files use C++ linkage (see small_8019.cpp, ai_states.cpp).
 extern "C++" void* gEventMgr;       // 0x805FB6C8
 
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 extern f32 lbl_80346BD0[];          // 0x80346BD0 (per-ray-result float table)
 
@@ -219,12 +219,12 @@ void fn_800A6304(u8* arg0) {
     SetPropState(arg0, 2U, 0);
     fn_800A17A0(fn_8006FBDC());
     EventSend(gEventMgr, arg0, NULL, 0xA768564FU, 0, 0, 1, 0);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         var = MemAllocCounted(1);
         if (var != NULL) {
             var = fn_80209814(var);
         }
-        lbl_805FBBAC = var;
+        gVoiceSfxHandle = var;
     }
     PlaySound(0x9904AB9BU, 0, 0, 0, 0, 0);
 }

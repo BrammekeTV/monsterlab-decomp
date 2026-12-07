@@ -127,7 +127,7 @@ extern f32 lbl_80346AE8[];         // 0x80346AE8
 
 extern f32 lbl_805FB168;           // 0x805FB168
 
-extern void* lbl_805FBBAC;         // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;         // 0x805FBBAC (voice SFX handle)
 
 u8*   fn_801483BC(s32 idx);                                      // 0x801483BC
 
@@ -1229,15 +1229,15 @@ void SawBlade_Shutdown(u8* arg0) {
 }
 
 // 0x800A6694
-// Creates the voice SFX handle lbl_805FBBAC once, then plays the cue and stores its
+// Creates the voice SFX handle gVoiceSfxHandle once, then plays the cue and stores its
 // handle at +0x28C.
 s32 SawBlade_StartSound(u8* arg0) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) {
             v = fn_80209814(v);
         }
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     s32 handle = PlaySound(0xF03E563E, 0, 0, 0, 0, 0);
     *(s32*)(arg0 + 0x28C) = handle;
@@ -1328,10 +1328,10 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     }
     if (charge != 0) {
         if (0.0f == *(f32*)(arg0 + 0x264)) {
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0xC34E71F0u, 0, 0, 0, 0, 0);
         }

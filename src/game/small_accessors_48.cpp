@@ -5,7 +5,7 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FAF78;
-extern u8* lbl_805FAF80;
+extern u8* gTroublescopeState;
 extern u8* lbl_805FBBE0;
 extern u8* gBattle;
 extern u8 gWorldState[];
@@ -54,7 +54,7 @@ s32 Troublescope_MonstersInInventory(void) {
 
 // 0x8001F828
 BOOL Troublescope_SetCurrentMonster(void) {
-    u8* t = lbl_805FAF80;
+    u8* t = gTroublescopeState;
     if (t == 0) return 0;
     u8* inv = lbl_805FBBE0;
     u8* e = inv + *(s32*)(t + 0x10) * 4;

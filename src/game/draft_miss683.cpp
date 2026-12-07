@@ -50,8 +50,8 @@ extern u8 lbl_8035F7B8[];
 extern u8 lbl_8047C640[];                        // camera_collision.cpp
 extern u8 lbl_80536280[];
 extern u8 lbl_80556A80[];
-extern u8 lbl_80556AB0[];                        // small_8013.cpp
-extern u8 lbl_80556AC8[];                        // small_8013.cpp
+extern u8 gConnectionLock[];                        // small_8013.cpp
+extern u8 gNetLock[];                        // small_8013.cpp
 extern u8 lbl_804133C0[];
 extern u8 lbl_804133CC[];
 extern f32 lbl_805FE590;
@@ -63,10 +63,10 @@ extern s32 lbl_805FB378;                         // small_8013.cpp
 extern s32 lbl_805FB380;
 extern s32 lbl_805FB384;                         // small_8013.cpp
 extern u8 lbl_805FBB35;
-extern s32 lbl_805FBB48;                         // small_8013.cpp
+extern s32 gConnectionNesting;                         // small_8013.cpp
 extern s32 lbl_805FBB68;
 extern s32 lbl_805FBB6C;
-extern void* lbl_805FBBAC;                       // small_801Dc.cpp
+extern void* gVoiceSfxHandle;                       // small_801Dc.cpp
 }
 
 extern "C" {
@@ -197,12 +197,12 @@ void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
                 }
             }
         }
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) {
                 v = fn_80209814(v);
             }
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySoundAt(arg1, arg0, *(const void**)(arg0 + 0x4), arg2);
     }
@@ -258,31 +258,31 @@ void WiiDriver_StartThread(u8* arg0) {
     }
     lbl_805FBB6C = 1;
     OSLockMutex(base + 0x830);
-    if (lbl_805FBB48 < 0) {
-        lbl_805FBB48 = 0;
+    if (gConnectionNesting < 0) {
+        gConnectionNesting = 0;
     }
-    lbl_805FBB48 += 1;
+    gConnectionNesting += 1;
     OSCreateThread((OSThread*)(lbl_80536280 + 0x21760), (OSThreadFunc)WiiDriver_ThreadMain, arg0,
                    lbl_80536280 + 0x21A78 + 0x2000, 0x2000, 0xE, 1);
     OSResumeThread((OSThread*)(lbl_80536280 + 0x21760));
 }
 
 // 0x8020890C
-// Per-frame step for the connection lock lbl_80556AB0: while the lock is free and the
+// Per-frame step for the connection lock gConnectionLock: while the lock is free and the
 // counter at +0xB4 is positive it spins (at most 1000 iterations) and then sets the flag at +0xB0.
 void fn_8020890C(u8* arg0) {
-    if (OSTryLockMutex(lbl_80556AB0) == 0) {
+    if (OSTryLockMutex(gConnectionLock) == 0) {
         if (*(u8*)(arg0 + 0xB0) == 0) {
             s32 spin = 0;
             for (;;) {
                 u32 ticks = *(u32*)0x800000F8;
                 u32 hi = (u32)(((unsigned long long)(ticks >> 2) * 0x10624DD3ull) >> 32);
                 OSSleepTicks(0, hi >> 6);
-                if (OSTryLockMutex(lbl_80556AB0) != 0) {
+                if (OSTryLockMutex(gConnectionLock) != 0) {
                     break;
                 }
                 if (*(s32*)(arg0 + 0xB4) <= 0) {
-                    OSLockMutex(lbl_80556AB0);
+                    OSLockMutex(gConnectionLock);
                     break;
                 }
                 spin += 1;
@@ -291,7 +291,7 @@ void fn_8020890C(u8* arg0) {
                 }
             }
             if (spin >= 0x3E8) {
-                OSLockMutex(lbl_80556AC8);
+                OSLockMutex(gNetLock);
                 *(u8*)(arg0 + 0xB0) = 1;
                 lbl_805FBB6C = 0;
                 if (lbl_805FB378 == 0) {
@@ -299,7 +299,7 @@ void fn_8020890C(u8* arg0) {
                 }
             }
         } else if (*(s32*)(arg0 + 0xB4) <= 0) {
-            OSLockMutex(lbl_80556AB0);
+            OSLockMutex(gConnectionLock);
             *(u8*)(arg0 + 0xB0) = 0;
         }
     } else if (*(u8*)(arg0 + 0xB0) != 0) {

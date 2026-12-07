@@ -25,7 +25,7 @@ extern f32 lbl_805FE380;
 
 extern u8 lbl_805FB0E3[];
 extern u8* lbl_805FB0FC;
-extern void* lbl_805FB208[];
+extern void* gSplashScreenSlots[];
 extern void* lbl_805FAFE0;
 
 }
@@ -145,7 +145,7 @@ void ShowSplashScreen(BOOL a0) {
     if ((u32)a0 >= 2) {
         return;
     }
-    void* tex = lbl_805FB208[a0];
+    void* tex = gSplashScreenSlots[a0];
     if (tex == NULL) {
         return;
     }

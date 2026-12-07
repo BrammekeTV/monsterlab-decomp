@@ -136,15 +136,15 @@ extern u32 lbl_80348AD0;                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48
 extern u8 lbl_80400FF0[];                    // 0x80400FF0
 extern u8 sRendDLs[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
-extern u8 lbl_8047C760[];                    // 0x8047C760
-extern u8 lbl_80556E80[];                    // 0x80556E80
+extern u8 gParticleEffectMgr[];                    // 0x8047C760
+extern u8 gNetPlayerData[];                    // 0x80556E80
 extern u8 lbl_803C4298[];                    // 0x803C4298
-extern u32 lbl_803F0E30[];                   // 0x803F0E30
-extern u32 lbl_803F0F30[];                   // 0x803F0F30
-extern u32 lbl_8040ADF0;                     // 0x8040ADF0
-extern s32 lbl_8040AE10;                     // 0x8040AE10
-extern s32 lbl_805FB35C;                     // 0x805FB35C
-extern s32 lbl_805FB4B0;                     // 0x805FB4B0
+extern u32 gFriendDisplayOrder[];                   // 0x803F0E30
+extern u32 gFriendSlotFlags[];                   // 0x803F0F30
+extern u32 gCachedTexImageAddr;                     // 0x8040ADF0
+extern s32 gCachedTlutIndex;                     // 0x8040AE10
+extern s32 gFriendListIndex;                     // 0x805FB35C
+extern s32 gTextureLoadCounter;                     // 0x805FB4B0
 extern s32 lbl_805FB4BC;                     // 0x805FB4BC (DL being recorded)
 extern s32 lbl_805FB4C0;                     // 0x805FB4C0
 extern s32 lbl_805FB4C4;                     // 0x805FB4C4
@@ -157,7 +157,7 @@ extern s32 lbl_805FB4DC;                     // 0x805FB4DC
 extern s32 lbl_805FB4E0;                     // 0x805FB4E0
 extern s32 lbl_805FB4E8;                     // 0x805FB4E8
 extern s32 lbl_805FB4EC;                     // 0x805FB4EC
-extern u8 lbl_805FB50C;                      // 0x805FB50C (GX shadow flags byte)
+extern u8 gGXShadowFlags;                      // 0x805FB50C (GX shadow flags byte)
 extern u8* lbl_805FBBE0;                     // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FD6A8;                     // 0x805FD6A8
 extern f32 lbl_805FD800;                     // 0x805FD800 (0.0f)
@@ -174,13 +174,13 @@ extern f32 lbl_805FEB54;                     // 0x805FEB54
 extern f32 lbl_805FEB58;                     // 0x805FEB58
 extern f32 lbl_805FEB5C;                     // 0x805FEB5C
 extern const char lbl_8035ABC0[];            // 0x8035ABC0 (format)
-extern const char lbl_80354800[];            // 0x80354800
-extern const char lbl_8035480C[];            // 0x8035480C
+extern const char gStrNotFound[];            // 0x80354800
+extern const char gStrNotFoundUpper[];            // 0x8035480C
 extern const char lbl_8036D060[];            // 0x8036D060 (format strings)
 extern const char lbl_80376850[];            // 0x80376850 (format strings)
 extern const char* lbl_805F8F10;             // 0x805F8F10
 extern const char lbl_805F8F14[];            // 0x805F8F14 ("%d")
-extern const char lbl_805F8200[];            // 0x805F8200 (empty string)
+extern const char gEmptyString[];            // 0x805F8200 (empty string)
 extern const char lbl_805F9068[];            // 0x805F9068
 extern const char lbl_805F9260[];            // 0x805F9260
 extern const char lbl_805F9264[];            // 0x805F9264
@@ -233,19 +233,19 @@ static u8* SpawnRecord(u8* tbl, s32 idx) {
 // Looks up the display string for a text id (id -1 = "not found"), using the high-bit table
 // gStringTable2 for ids with bit 31 set and gStringTable otherwise.
 static const char* IngredientText(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         u8* t2 = (u8*)gStringTable2;
         const char** arr = *(const char***)t2;
         u32 i = (u32)id & 0x7FFFFFFFu;
         if (arr != NULL && i < *(u32*)(t2 + 0xC)) return arr[i];
-        return lbl_805F8200;
+        return gEmptyString;
     }
     u8* t = (u8*)gStringTable;
     const char** arr = *(const char***)t;
     if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return arr[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
 }
 
 // Finds the icon for ingredient/database entry idx of kind type (0: table 0x4F00, 1: table

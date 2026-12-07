@@ -19,7 +19,7 @@ extern void* gStringTable2;           // 0x805FB90C
 extern u8    lbl_803C2A20[];          // block holding the GameDb pointer at +0xDC8
 extern u8    lbl_803C4298[];          // level info block
 extern u8    lbl_803C53E8[];          // 0x80-byte text scratch buffer
-extern void* lbl_805FB0DC;            // active conversation object
+extern void* gActiveConversation;            // active conversation object
 extern void* lbl_805FB0F4;            // pending conversation voice SFX handle
 extern u32   lbl_805FB0F0;            // conversation state flags
 extern u8    lbl_805FB0E2;            // player option flag
@@ -109,7 +109,7 @@ void SetNameID(s32 a0) {
 // 0x80050EB0
 // Forwards a float (f1) to the conversation's presentation object, if a conversation is active.
 void ConversationCameraUpdate(f32 a0) {
-    if (lbl_805FB0DC != 0) {
+    if (gActiveConversation != 0) {
         ConversationAimCamera();
         u8* obj = *(u8**)(lbl_803C4298 + 4);
         void (*fn)(void*, f32) = *(void (**)(void*, f32))(*(u8**)obj + 0x30);
@@ -126,7 +126,7 @@ void ConversationStopVoiceSFX(void) {
 // 0x80051658
 // Plays a conversation animation on the active conversation and marks it as playing (flag bit 0x2).
 void ConversationPlayAnim(u32 a0) {
-    u8* obj = (u8*)lbl_805FB0DC;
+    u8* obj = (u8*)gActiveConversation;
     if (obj != 0) {
         void (*fn)(void*, u32) = *(void (**)(void*, u32))(*(u8**)obj + 0x84);
         fn(obj, a0);
@@ -137,7 +137,7 @@ void ConversationPlayAnim(u32 a0) {
 // 0x800516A4
 // Queues a conversation animation clip (looked up by name hash) if the actor has an animation set.
 void ConversationEnqueAnim(u32 a0) {
-    u8* obj = (u8*)lbl_805FB0DC;
+    u8* obj = (u8*)gActiveConversation;
     if (obj == 0) return;
     u8* sub = *(u8**)(obj + 4);
     if ((*(u32*)(sub + 0x1C) & 0x10) == 0) return;
@@ -154,7 +154,7 @@ void ConversationEnqueAnim(u32 a0) {
 // 0x80051744
 // Points the string table at the one used by the active conversation (or the world's level table).
 void SetLocalStringTable(void) {
-    u8* src = (u8*)lbl_805FB0DC;
+    u8* src = (u8*)gActiveConversation;
     if (src == 0) {
         u8* w = *(u8**)gWorldState;
         src = *(u8**)(w + 8);
@@ -168,7 +168,7 @@ void SetLocalStringTable(void) {
 // 0x8005178C
 // Sends an event to the active conversation through the event manager (no-op without a conversation).
 void ConversationSignal(u32 a0, BOOL a1, BOOL a2) {
-    void* conv = lbl_805FB0DC;
+    void* conv = gActiveConversation;
     if (conv == 0) return;
     EventSend(gEventMgr, conv, NULL, a0, a1, a2, 0, 0);
 }

@@ -50,10 +50,10 @@ extern u8   lbl_80348A10[];         // 0x80348A10
 extern u32  lbl_80348AD0[];         // 0x80348AD0
 extern u8   lbl_803765A0[];         // 0x803765A0 (7-byte texture parameter entries)
 extern u8   lbl_8040AE48[];         // 0x8040AE48 (display copy settings)
-extern s32  lbl_8040ADF0[8];        // 0x8040ADF0
-extern s32  lbl_8040AE10[8];        // 0x8040AE10
+extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
+extern s32  gCachedTlutIndex[8];        // 0x8040AE10
 extern s32  gViewportIndex;         // 0x805FB4BC
-extern s32  lbl_805FB4B0;           // 0x805FB4B0
+extern s32  gTextureLoadCounter;           // 0x805FB4B0
 extern s32  lbl_805FB4C4;           // 0x805FB4C4
 extern s32  gFrameBudget;           // 0x805FB4C8
 extern s32  lbl_805FB4CC;           // 0x805FB4CC
@@ -61,10 +61,10 @@ extern u8*  lbl_805FB4D0;           // 0x805FB4D0
 extern s32  lbl_805FB500;           // 0x805FB500
 extern s32  lbl_805FB504;           // 0x805FB504
 extern s32  lbl_805FB508;           // 0x805FB508
-extern u8   lbl_805FB50C;           // 0x805FB50C (GX shadow flags byte)
-extern u8   lbl_805FB50D;           // 0x805FB50D (GX shadow mask byte)
-extern s32  lbl_805FB514;           // 0x805FB514 (GX shadow word)
-extern void* lbl_805FB538[];        // 0x805FB538 (frame buffer pointers)
+extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
+extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
+extern s32  gGXShadowWord;           // 0x805FB514 (GX shadow word)
+extern void* gFrameBuffers[];        // 0x805FB538 (frame buffer pointers)
 extern s32  lbl_805FB598;           // 0x805FB598
 extern s32  lbl_805F921C;           // 0x805F921C
 extern u8   lbl_805F9254[];         // 0x805F9254 (copy vertical filter)
@@ -126,9 +126,9 @@ void fn_801487CC(const f32* arg0, const f32* arg1, const f32* arg2, const f32* a
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
-    if (!(lbl_805FB50C & 1)) {
-        u8 flags = lbl_805FB50C | 1;
-        lbl_805FB50C = flags;
+    if (!(gGXShadowFlags & 1)) {
+        u8 flags = gGXShadowFlags | 1;
+        gGXShadowFlags = flags;
         if (flags & 2) {
             GxBp(0xFE00000F);
             GxBp(1);
@@ -152,7 +152,7 @@ void fn_801487CC(const f32* arg0, const f32* arg1, const f32* arg2, const f32* a
             GxBp(0xC008F2A4);
             GxBp(0xC108E6F0);
         }
-        GxXf(0x100E, (u32)lbl_805FB50D * 4 | 0x742);
+        GxXf(0x100E, (u32)gGXShadowMask * 4 | 0x742);
     }
     // arg3: four colors 0..1 packed into two BP words (E2 = r/a, E3 = b/g).
     s32 c3 = ClampByte(255.0f * arg3[3]);
@@ -264,7 +264,7 @@ void fn_80154398(void) {
 // Texture setup for an image header p (u16 width/height, format byte at +9, address at +0x18):
 // mode 0 = progressive, 1 = even field, 2 = odd field of an interlaced image. Sends the BP
 // registers describing the image (size, address, format, filter) and finally the shadow word
-// lbl_805FB514.
+// gGXShadowWord.
 void Image_SetupTexture(u8* p, u32 a, s32 mode) {
     s32 sizeOut = 0;
     s32 strideOut = 0;
@@ -310,7 +310,7 @@ void Image_SetupTexture(u8* p, u32 a, s32 mode) {
     GxBp(((addr >> 5) & 0xFFFFFF) | 0x4B000000);
     GxBp(((s32)w >> ((a >> 16) & 0xFF)) | 0x4D000000);
     GxBp((a & 0xFFFF) | (u32)fmt | 0x52000000);
-    GxBp((u32)lbl_805FB514 | 0x43000000);
+    GxBp((u32)gGXShadowWord | 0x43000000);
 }
 
 // 0x80157B28
@@ -356,7 +356,7 @@ void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode) {
     GxBp(((addr >> 5) & 0xFFFFFF) | 0x4B000000);
     GxBp(((s32)w >> ((a >> 16) & 0xFF)) | 0x4D000000);
     GxBp((a & 0xFFFF) | 0x52000000 | 0x203);
-    GxBp((u32)lbl_805FB514 | 0x43000000);
+    GxBp((u32)gGXShadowWord | 0x43000000);
 }
 
 // 0x80157D6C
@@ -367,11 +367,11 @@ void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode) {
 void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     GxBp(0xFE000060);
     GxBp((u32)*(u8*)(src + 0x12) << 5 | 0x80000000);
-    if ((u32)lbl_8040ADF0[0] != *(u32*)(src + 0x18) || lbl_8040AE10[0] != 0) {
+    if ((u32)gCachedTexImageAddr[0] != *(u32*)(src + 0x18) || gCachedTlutIndex[0] != 0) {
         u32 maskAD0 = lbl_80348AD0[0];
-        lbl_805FB4B0 += 1;
-        lbl_8040ADF0[0] = *(s32*)(src + 0x18);
-        lbl_8040AE10[0] = 0;
+        gTextureLoadCounter += 1;
+        gCachedTexImageAddr[0] = *(s32*)(src + 0x18);
+        gCachedTlutIndex[0] = 0;
         u32 fmt = *(u8*)(src + 0x13);
         GxBp((((u32)*(u8*)(src + 0xF) - 1) & 0xF) << 12 | 0x84000000);
         u32 tbl = *(u32*)(lbl_80348950 + fmt * 0x20);
@@ -452,10 +452,10 @@ void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
     GxBp(0xFE000060);
     GxBp(((u32)(idx + 0x80) << 24) | (((u32)*(u8*)(p + 0x12) << 5) & 0x1FE0));
     s32 k = (idx & 3) | (idx >> 3);
-    if ((u32)lbl_8040ADF0[k] != *(u32*)(p + 0x18) || arg != lbl_8040AE10[k]) {
-        lbl_8040AE10[k] = arg;
-        lbl_805FB4B0 += 1;
-        lbl_8040ADF0[k] = *(s32*)(p + 0x18);
+    if ((u32)gCachedTexImageAddr[k] != *(u32*)(p + 0x18) || arg != gCachedTlutIndex[k]) {
+        gCachedTlutIndex[k] = arg;
+        gTextureLoadCounter += 1;
+        gCachedTexImageAddr[k] = *(s32*)(p + 0x18);
         GxBp((((u32)*(u8*)(p + 0xF) - 1) & 0xF) << 12 | ((u32)(idx + 0x84) << 24));
         GxBp(((u32)(idx + 0x88) << 24) | ((u32)*(u8*)(p + 0x10) << 20) |
              (((u32)U16(p, 6) - 1) << 10) | ((u32)U16(p, 4) - 1));
@@ -560,12 +560,12 @@ void fn_80158D58(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 }
 
 // 0x801590A0
-// One-shot: when flag bit 1 of lbl_805FB50C is clear, sets it and sends the vertex descriptor
+// One-shot: when flag bit 1 of gGXShadowFlags is clear, sets it and sends the vertex descriptor
 // setup (variant chosen by bit 0).
 void fn_801590A0(void) {
-    if (!(lbl_805FB50C & 2)) {
-        u8 flags = lbl_805FB50C | 2;
-        lbl_805FB50C = flags;
+    if (!(gGXShadowFlags & 2)) {
+        u8 flags = gGXShadowFlags | 2;
+        gGXShadowFlags = flags;
         if (flags & 1) {
             GxBp(0xFE00000F);
             GxBp(1);
@@ -751,9 +751,9 @@ void fn_8015BBC0(s32 clear) {
         GXSetCopyClear(color, 0xFFFFFF);
         GXSetZMode(1, 3, 1);
         GXSetColorUpdate(1);
-        GXCopyDisp(lbl_805FB538[0], 1);
-        GXCopyDisp(lbl_805FB538[0], 1);
-        GXCopyDisp(lbl_805FB538[1], 1);
+        GXCopyDisp(gFrameBuffers[0], 1);
+        GXCopyDisp(gFrameBuffers[0], 1);
+        GXCopyDisp(gFrameBuffers[1], 1);
     }
 }
 

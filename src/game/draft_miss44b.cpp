@@ -15,9 +15,9 @@ void        fn_801FF2A8(u8* audio, s32 handle);             // 0x801FF2A8 (audio
 void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
 }
 
-extern u8   lbl_805FB248[];                                 // 0x805FB248 (table pointer word)
-extern u8   lbl_8040E5F0[];                                 // 0x8040E5F0 (frame effects object)
-extern u8   lbl_80559D78[];                                 // 0x80559D78 (0x28-byte audio voice records)
+extern u8   gLabBooksSections[];                                 // 0x805FB248 (table pointer word)
+extern u8   gFrameFx[];                                 // 0x8040E5F0 (frame effects object)
+extern u8   gSoundVoiceRecords[];                                 // 0x80559D78 (0x28-byte audio voice records)
 extern s32  lbl_805FB6B8;                                   // 0x805FB6B8
 extern f32  lbl_806004F0;                                   // 0x806004F0 (zero constant)
 
@@ -31,7 +31,7 @@ extern "C" {
 
 // 0x801139F0
 void Statistics_IncDisplay(s32 a0) {
-    u8* table = *(u8**)lbl_805FB248;
+    u8* table = *(u8**)gLabBooksSections;
     void* found = NULL;
     if (table != NULL) {
         u8* sub = *(u8**)(table + 0x8);
@@ -46,24 +46,24 @@ void Statistics_IncDisplay(s32 a0) {
 
 // 0x801DBBC0
 void StartNISFrameFx(void) {
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x12, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x12, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x12, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x12, 0, NULL);
+    fn_8016195C(gFrameFx, 0x12, 0, NULL);
+    fn_8016195C(gFrameFx, 0x12, 0, NULL);
 }
 
 // 0x801DBC98
 void StartNISTVStaticFrameFx(void) {
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x10, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x12, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x12, 0, NULL);
-    fn_8016195C(lbl_8040E5F0, 0x12, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x10, 0, NULL);
+    fn_8016195C(gFrameFx, 0x12, 0, NULL);
+    fn_8016195C(gFrameFx, 0x12, 0, NULL);
+    fn_8016195C(gFrameFx, 0x12, 0, NULL);
 }
 
 // 0x801408F8
@@ -90,7 +90,7 @@ void StopAllSFX(void) {
     f32 zero = lbl_806004F0;
     s32 i;
     for (i = 0; i < 0x100; i++) {
-        u8* rec = lbl_80559D78 + i * 0x28;
+        u8* rec = gSoundVoiceRecords + i * 0x28;
         if (*(s32*)rec == 0) {
             continue;
         }

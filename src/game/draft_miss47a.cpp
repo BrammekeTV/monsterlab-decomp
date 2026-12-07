@@ -1,4 +1,4 @@
-// Troublescope part-picker state (lbl_805FAF80), its part-image load/unload, the UI screen and
+// Troublescope part-picker state (gTroublescopeState), its part-image load/unload, the UI screen and
 // element helpers (0x8001xxxx-0x8019xxxx), a 20-slot table search (0x800D3C60) and a CRC-32 helper
 // (0x80143974). Verified against the asm.
 //
@@ -22,7 +22,7 @@ void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
 extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
 
-extern "C++" u32 lbl_80347E68[];                 // CRC-32 table, 256 entries
+extern "C++" u32 gCrc32Table[];                 // CRC-32 table, 256 entries
 
 extern "C" {
 
@@ -54,7 +54,7 @@ u32 Crc32Update(s32 seed, void* data, u32 len) {
     u32 c = (u32)seed ^ 0xFFFFFFFFu;
     if ((s32)len > 0) {
         for (u32 i = 0; i < len; i++) {
-            c = (c >> 8) ^ lbl_80347E68[(c ^ buf[i]) & 0xFF];
+            c = (c >> 8) ^ gCrc32Table[(c ^ buf[i]) & 0xFF];
         }
     }
     return c ^ 0xFFFFFFFFu;

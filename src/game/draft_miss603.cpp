@@ -43,7 +43,7 @@ f32 fn_8033F1FC(f32 y, f32 x);                               // 0x8033F1FC (MSL 
 f64 fn_8033F1F8(f64 x);                                      // 0x8033F1F8 (MSL asin)
 
 extern u8 lbl_805FB1A1;         // 0x805FB1A1
-extern void* lbl_805FBBAC;      // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;      // 0x805FBBAC (voice SFX handle)
 extern s32 lbl_805FB380;        // 0x805FB380
 extern u8* lbl_805FB298;        // 0x805FB298
 extern u8* lbl_805FB29C;        // 0x805FB29C
@@ -54,7 +54,7 @@ extern f32 lbl_805FBAD8;        // 0x805FBAD8
 extern u8 lbl_805FBAA4;         // 0x805FBAA4
 extern u8 lbl_805F98C0;         // 0x805F98C0
 extern u8 lbl_805F98C1;         // 0x805F98C1
-extern u8 lbl_8051E6A8[];       // 0x8051E6A8
+extern u8 gVoiceSlots[];       // 0x8051E6A8
 extern u8 lbl_80386ED0[];       // 0x80386ED0 (debug string block)
 extern s32 lbl_805FBB4C;        // 0x805FBB4C
 extern s32 lbl_805FBB50;        // 0x805FBB50
@@ -79,12 +79,12 @@ static void SpinOffset(f32* out, const f32* base, f32 lo, f32 span) {
     out[2] = base[2] + ay.z * scale;
 }
 
-// Voice-handle slot helper: lazily creates the shared object in lbl_805FBBAC.
+// Voice-handle slot helper: lazily creates the shared object in gVoiceSfxHandle.
 static void EnsureVoiceSlot(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -478,7 +478,7 @@ void fn_801CA624(u8* arg0, u8* arg1) {
 }
 
 // 0x801FCDE4
-// Resets the object's state fields and the 12-entry table at lbl_8051E6A8 (stride 0x8A0).
+// Resets the object's state fields and the 12-entry table at gVoiceSlots (stride 0x8A0).
 void fn_801FCDE4(u8* arg0) {
     u8* p;
     s32 i;
@@ -521,7 +521,7 @@ void fn_801FCDE4(u8* arg0) {
     *(s32*)(arg0 + 0x2BC) = 0;
     *(s32*)(arg0 + 0x2C0) = 0;
 
-    p = lbl_8051E6A8;
+    p = gVoiceSlots;
     for (i = 0; i < 12; i++) {
         *(u8*)(p + 0xFC) = 0;
         *(s32*)(p + 0xC) = 0;

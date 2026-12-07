@@ -48,7 +48,7 @@ extern u8   gAudio[];                // audio manager object
 extern u8   lbl_804FDAA0[];          // 0x804FDAA0
 extern u8   lbl_804FB5A8[];          // 0x804FB5A8
 extern u8   lbl_804FB5C4[];          // 0x804FB5C4
-extern char lbl_80559CF8[];          // 0x80559CF8 (0x80-byte music name buffer)
+extern char gMusicNameBuffer[];          // 0x80559CF8 (0x80-byte music name buffer)
 extern char lbl_803875D0[];          // 0x803875D0 (log strings)
 extern s32  lbl_80386064[];          // 0x80386064
 
@@ -61,11 +61,11 @@ extern s32  lbl_805F9804;            // 0x805F9804
 extern s32  lbl_805F9808;            // 0x805F9808
 extern f32  lbl_805F9970;            // 0x805F9970
 extern f32  lbl_805F9974;            // 0x805F9974
-extern f32  lbl_805F9978;            // 0x805F9978
+extern f32  gMusicLevelClamped;            // 0x805F9978
 extern f32  lbl_805F997C;            // 0x805F997C
 extern u8   lbl_805FBA9C;            // 0x805FBA9C (platform/mode, 2 = alternate)
 extern u8   lbl_805FBBA8;            // 0x805FBBA8
-extern u8   lbl_805FBBB3;            // 0x805FBBB3 (music loaded flag)
+extern u8   gMusicLoaded;            // 0x805FBBB3 (music loaded flag)
 }
 
 typedef void (*ScriptCbV)(void*);
@@ -434,7 +434,7 @@ void fn_8018C508(u8* o, f32 dt) {
 // 0x8020AB5C
 // Starts music by name: flag == 0 loads one voice from `name`, flag != 0 loads the stereo pair
 // `name_L` / `name_R`. If a track is already playing it is only queued (name copied to
-// lbl_80559CF8, fade state reset). Returns 1 on success or when queued, 0 on failure.
+// gMusicNameBuffer, fade state reset). Returns 1 on success or when queued, 0 on failure.
 s32 Music_StartByName(const char* name, s32 flag) {
     if (lbl_805F9970 >= 0.0f) {
         f32 v = lbl_805F997C;
@@ -443,26 +443,26 @@ s32 Music_StartByName(const char* name, s32 flag) {
             c = 1.0f;
             if (v <= 1.0f) c = v;
         }
-        lbl_805F9978 = c;
+        gMusicLevelClamped = c;
         fn_801FFC04(gAudio, c);
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }
     AudioStreams_Shutdown(gAudio);
-    lbl_805FBBB3 = 0;
+    gMusicLoaded = 0;
     lbl_805FBBA8 = (u8)flag;
     if (name == NULL || *(s32*)fn_80208CE8() == 0) return 0;
-    if (lbl_805FBBB3 != 0) {
-        // (The original also has a recursive call here for lbl_805FBBB3 == 0; it is unreachable.)
+    if (gMusicLoaded != 0) {
+        // (The original also has a recursive call here for gMusicLoaded == 0; it is unreachable.)
         if (lbl_805F9974 >= 0.0f) {
-            strncpy(lbl_80559CF8, name, 0x7f);
-            lbl_80559CF8[0x7f] = 0;
+            strncpy(gMusicNameBuffer, name, 0x7f);
+            gMusicNameBuffer[0x7f] = 0;
         } else {
             lbl_805F9970 = 1.0f;
             lbl_805F9974 = 1.0f;
-            strncpy(lbl_80559CF8, name, 0x7f);
-            lbl_80559CF8[0x7f] = 0;
-            lbl_805F997C = lbl_805F9978;
+            strncpy(gMusicNameBuffer, name, 0x7f);
+            gMusicNameBuffer[0x7f] = 0;
+            lbl_805F997C = gMusicLevelClamped;
         }
         return 1;
     }
@@ -475,7 +475,7 @@ s32 Music_StartByName(const char* name, s32 flag) {
             Music_StartDspVoice(gAudio, 0, 0x40);
             GameLog(1, 2, lbl_803875D0 + 0x20, name);
             UIEvent_SendToAllScreens(kMusicLoadedEvent);
-            lbl_805FBBB3 = 1;
+            gMusicLoaded = 1;
             lbl_805F9970 = -1.0f;
             lbl_805F9974 = -1.0f;
             return 1;
@@ -499,7 +499,7 @@ s32 Music_StartByName(const char* name, s32 flag) {
         Music_StartDspVoice(gAudio, 0, 0);
         Music_StartDspVoice(gAudio, 1, 0x7f);
         UIEvent_SendToAllScreens(kMusicLoadedEvent);
-        lbl_805FBBB3 = 1;
+        gMusicLoaded = 1;
         lbl_805F9970 = -1.0f;
         lbl_805F9974 = -1.0f;
         return 1;

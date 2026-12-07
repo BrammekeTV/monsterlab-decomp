@@ -49,7 +49,7 @@ extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
 extern "C++" u8  sWorldReady;         // 0x805FB2F0
 extern "C++" u8  sReadyPending;       // 0x805FB2F1
 extern "C++" u8  sReadyRequested;     // 0x805FB2F2
-extern u32 lbl_805FB9A4;       // 0x805FB9A4 (lock flag)
+extern u32 gWorldLockFlag;       // 0x805FB9A4 (lock flag)
 
 typedef void (*FnV1)(void* self);
 typedef void (*FnV2)(void* self, s32 a);
@@ -264,11 +264,11 @@ BOOL EntityRefreshLinks(void* entity) {
     }
 
     if (*(u32*)(e + 0xEC) != 0x6C938971u && NetDriver_IsServerOrOffline()) {
-        u32 saved = lbl_805FB9A4;
-        lbl_805FB9A4 = 0;
+        u32 saved = gWorldLockFlag;
+        gWorldLockFlag = 0;
         void* p = EventPost(0x79, e);
         if (p != NULL) *(s32*)((u8*)p + 4) = 0;
-        lbl_805FB9A4 = saved;
+        gWorldLockFlag = saved;
     }
 
     if ((*(FnI3*)(*(u8**)e + 0x30))(e, 0, 0) != 0) {

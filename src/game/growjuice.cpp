@@ -144,7 +144,7 @@ void* fn_80209814(void* v);                   // 0x80209814
 
 void fn_8020B1D4(void* handle, s32 on);       // 0x8020B1D4
 
-extern void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;    // 0x805FBBAC (voice SFX handle)
 
 extern f32 lbl_80346CF0[];    // 0x80346CF0
 
@@ -364,12 +364,12 @@ static void SetSubFlags(u8* sub) {
 
 // Creates the voice SFX handle once, then switches it off.
 static void ResetVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(lbl_805FBBAC, 0);
+    fn_8020B1D4(gVoiceSfxHandle, 0);
 }
 }
 
@@ -980,12 +980,12 @@ void GrowJuice_ResetGame(u8* arg0) {
     *(s32*)(arg0 + 0x2B4) = 1;
     PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
     PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
 }
 
 // Returns a scaled value: GrowJuiceHeart_GetLevel of the record's +0x94 pointer times a constant,

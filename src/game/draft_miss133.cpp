@@ -92,14 +92,14 @@ extern u8 lbl_803C7390[];            // 0x803C7390 (+0x74 ranges, +0xA4 loaded f
 extern u8 lbl_8047C640[];            // 0x8047C640 (camera)
 
 extern u8 lbl_805FB211;              // 0x805FB211
-extern void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 
-// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if non-null).
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -234,7 +234,7 @@ u8* fn_800A79A0(u8* arg0) {
     PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
     PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
     EnsureVoiceHandle();
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
     fn_80075264(arg0, 0x37D);
     *(s32*)(arg0 + 0x8) = 0x3E4;
     *(s32*)(arg0 + 0xC) = 0x3E5;

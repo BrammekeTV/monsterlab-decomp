@@ -47,9 +47,9 @@ extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (two music stream blocks, 0xC0
 
 extern u8   lbl_805F98C1;           // 0x805F98C1
 
-extern u8*  lbl_805FBB80[2];        // 0x805FBB80 (aligned DSP data per slot)
+extern u8*  gDspDataAligned[2];        // 0x805FBB80 (aligned DSP data per slot)
 
-extern u8*  lbl_805FBB88[2];        // 0x805FBB88 (raw DSP allocation per slot)
+extern u8*  gDspDataRaw[2];        // 0x805FBB88 (raw DSP allocation per slot)
 
 extern s32  lbl_805FBB90;           // 0x805FBB90
 
@@ -102,29 +102,29 @@ extern f32  lbl_805F81F0;           // 0x805F81F0 (music volume/scale)
 extern "C++" void  MusicRequest(const char* name, u8 loop);   // 0x8000FA04
 
 extern "C" {
-extern u8   lbl_8051E6A8[];            // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8   gVoiceSlots[];            // 0x8051E6A8 (sound voices, 0x114 each)
 
-extern u8   lbl_80524E28[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
+extern u8   gSoundTable[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 
-extern s32  lbl_805FBABC;              // 0x805FBABC (count of unpaused looping voices)
+extern s32  gUnpausedLoopVoices;              // 0x805FBABC (count of unpaused looping voices)
 
-extern s32  lbl_805FBAE0;              // 0x805FBAE0 (audio busy flag)
+extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
 
 s32 Music_StartByName(const char* name, s32 flag);                                         // 0x8020AB5C
 
-extern char lbl_80559CF8[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
+extern char gMusicNameBuffer[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
 
 extern f32 lbl_805F9970;                 // 0x805F9970
 
 extern f32 lbl_805F9974;                 // 0x805F9974
 
-extern f32 lbl_805F9978;                 // 0x805F9978
+extern f32 gMusicLevelClamped;                 // 0x805F9978
 
 extern f32 lbl_805F997C;                 // 0x805F997C
 
 extern f32 lbl_806004F0;                 // 0x806004F0 (zero constant used by MusicPlay)
 
-extern u8 lbl_805FBBB3;                  // 0x805FBBB3 (music enabled flag)
+extern u8 gMusicLoaded;                  // 0x805FBBB3 (music enabled flag)
 }
 
 // Virtual call signatures used by the sound dispatchers below (vtable slot at 0xA4 / 0xA8 / 0xAC).
@@ -153,7 +153,7 @@ extern const char lbl_8036C8B8[];
 
 extern const char lbl_8036C8C8[];
 
-extern u8  lbl_80559D78[];
+extern u8  gSoundVoiceRecords[];
 
 extern u8  lbl_803865F0[];          // 0x803865F0 (string table)
 
@@ -344,27 +344,27 @@ void PlaySoundGroupFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
 // 0x801FF708
 // Pauses (arg1 != 0) or resumes every active voice in the sound table. Pausing bumps the pause
 // counter at +0x2B0 and stamps it into each voice's +0x110; resuming drops the counter and releases
-// voices stamped with a higher value. Looping voices (+0xFC and +0xFD) adjust lbl_805FBABC, and
+// voices stamped with a higher value. Looping voices (+0xFC and +0xFD) adjust gUnpausedLoopVoices, and
 // the voice state at +8 is remapped (4->3, 5->2, 0->1 when pausing; 1->0, 2->5, 3->4 on resume).
 void AudioSetPaused(u8* arg0, s32 arg1) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     *(u8*)(arg0 + 0x2B8) = (u8)arg1;
     if (arg1 != 0) {
         *(s32*)(arg0 + 0x2B0) = *(s32*)(arg0 + 0x2B0) + 1;
-        u8* entry = lbl_80524E28;
-        s32 loops = lbl_805FBABC;
+        u8* entry = gSoundTable;
+        s32 loops = gUnpausedLoopVoices;
         for (s32 i = 0; i < 0x60; i++, entry += 0x58) {
             if (*(s32*)(entry + 0x0) == -1) continue;
-            u8* v = lbl_8051E6A8 + *(s32*)(entry + 0x8) * 0x114;
+            u8* v = gVoiceSlots + *(s32*)(entry + 0x8) * 0x114;
             if (*(s32*)(v + 0x110) != 0) continue;
             *(s32*)(v + 0x110) = *(s32*)(arg0 + 0x2B0);
             if (*(u8*)(v + 0xFC) != 0 && *(u8*)(v + 0xFD) != 0) {
                 loops -= 1;
                 *(u8*)(v + 0xFD) = 0;
-                lbl_805FBABC = loops;
+                gUnpausedLoopVoices = loops;
                 if (loops < 0) {
-                    lbl_805FBABC = 0;
+                    gUnpausedLoopVoices = 0;
                     loops = 0;
                 }
             }
@@ -376,17 +376,17 @@ void AudioSetPaused(u8* arg0, s32 arg1) {
     } else {
         s32 count = *(s32*)(arg0 + 0x2B0);
         if (count > 0) *(s32*)(arg0 + 0x2B0) = count - 1;
-        u8* entry = lbl_80524E28;
-        s32 loops = lbl_805FBABC;
+        u8* entry = gSoundTable;
+        s32 loops = gUnpausedLoopVoices;
         for (s32 i = 0; i < 0x60; i++, entry += 0x58) {
             if (*(s32*)(entry + 0x0) == -1) continue;
-            u8* v = lbl_8051E6A8 + *(s32*)(entry + 0x8) * 0x114;
+            u8* v = gVoiceSlots + *(s32*)(entry + 0x8) * 0x114;
             if (!((u32)*(s32*)(arg0 + 0x2B0) < *(u32*)(v + 0x110))) continue;
             *(s32*)(v + 0x110) = 0;
             if (*(u8*)(v + 0xFC) != 0 && *(u8*)(v + 0xFD) == 0) {
                 loops += 1;
                 *(u8*)(v + 0xFD) = 1;
-                lbl_805FBABC = loops;
+                gUnpausedLoopVoices = loops;
             }
             s32 state = *(s32*)(v + 0x8);
             if (state == 1)      *(s32*)(v + 0x8) = 0;
@@ -394,7 +394,7 @@ void AudioSetPaused(u8* arg0, s32 arg1) {
             else if (state == 3) *(s32*)(v + 0x8) = 4;
         }
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x80203664
@@ -433,12 +433,12 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     }
     lbl_805FBB90 = 0x10020;
     u8* mem = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x10020);
-    lbl_805FBB88[slot] = mem;
+    gDspDataRaw[slot] = mem;
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);
-    u8* aligned = (u8*)(((uintptr_t)lbl_805FBB88[slot] + 0x1F) & ~(uintptr_t)0x1F);
+    u8* aligned = (u8*)(((uintptr_t)gDspDataRaw[slot] + 0x1F) & ~(uintptr_t)0x1F);
     *(u8**)(lbl_8051DAD0 + slot * 4 + 0x94) = aligned;
-    lbl_805FBB80[slot] = aligned;
+    gDspDataAligned[slot] = aligned;
     *(u16*)(lbl_8051DAD0 + 0x78) = 0;
     *(s32*)(lbl_8051DAD0 + 0x7C) = 0;
     if (lbl_805F98C1 != 0) {
@@ -536,17 +536,17 @@ void AudioSetListenerUp(s32 id, const Vec3* v) {
 // the name is copied; otherwise the fade timers are set first. Returns 1 when the name was taken.
 s32 MusicPlay(const char* name, u8 loop, f32 volume) {
     if (name == NULL) return 0;
-    if (lbl_805FBBB3 == 0) return Music_StartByName(name, loop);   // r4 is passed on as it came: the stereo flag
+    if (gMusicLoaded == 0) return Music_StartByName(name, loop);   // r4 is passed on as it came: the stereo flag
     if (lbl_805F9974 >= lbl_806004F0) {
-        strncpy(lbl_80559CF8, name, 0x7F);
-        lbl_80559CF8[0x7F] = 0;
+        strncpy(gMusicNameBuffer, name, 0x7F);
+        gMusicNameBuffer[0x7F] = 0;
     } else {
         if (volume <= lbl_806004F0) return 0;
         lbl_805F9970 = volume;
         lbl_805F9974 = volume;
-        strncpy(lbl_80559CF8, name, 0x7F);
-        lbl_80559CF8[0x7F] = 0;
-        lbl_805F997C = lbl_805F9978;
+        strncpy(gMusicNameBuffer, name, 0x7F);
+        gMusicNameBuffer[0x7F] = 0;
+        lbl_805F997C = gMusicLevelClamped;
     }
     return 1;
 }
@@ -586,7 +586,7 @@ void SoundSetVolume(s32 id, f32 v) {
     idx = (u32)id & 0xFFFFFu;
     if (idx >= 0x100) return;
 
-    rec = lbl_80559D78 + idx * 0x28;
+    rec = gSoundVoiceRecords + idx * 0x28;
     obj = *(u8**)rec;
     if (obj == NULL) return;
     *(f32*)(obj + 0x8) = c;
@@ -688,12 +688,12 @@ void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x18) = *(f32*)(cfg + 0x8) * (lo + (hi - lo));
 }
 
-// Comparator over two indices into the 0x28-byte voice records at lbl_80559D78: orders by the
+// Comparator over two indices into the 0x28-byte voice records at gSoundVoiceRecords: orders by the
 // record's flag, then by the float at +0x18; returns -1, 0 or 1.
 // 0x8020B548
 s32 fn_8020B548(u8* pa, u8* pb) {
-    u8* recA = lbl_80559D78 + *(s32*)pa * 0x28;
-    u8* recB = lbl_80559D78 + *(s32*)pb * 0x28;
+    u8* recA = gSoundVoiceRecords + *(s32*)pa * 0x28;
+    u8* recB = gSoundVoiceRecords + *(s32*)pb * 0x28;
     s32 flagA = *(s32*)(recA + 0x0);
     if (flagA != 0 && *(s32*)(recB + 0x0) == 0) {
         return -1;

@@ -11,11 +11,11 @@ extern "C" {
 
 extern u8    gGame[];              // 0x803B53A0
 extern void* gObjDb;               // 0x805FB180
-extern void* lbl_805FBBAC;         // 0x805FBBAC (aux effect handle)
+extern void* gVoiceSfxHandle;         // 0x805FBBAC (aux effect handle)
 extern void* lbl_805FBBE0;         // 0x805FBBE0 (save block pointer)
 extern f32   lbl_805FEB0C;         // 0x805FEB0C (float constant, zero)
 extern f32   lbl_805FEB84;         // 0x805FEB84 (float constant)
-extern u8    lbl_8040E5F0[];       // 0x8040E5F0 (frame effects object)
+extern u8    gFrameFx[];       // 0x8040E5F0 (frame effects object)
 
 // World pointer used by the phase checks (gGame + 0x10000 - 0x2A10).
 #define WORLD_PTR (gGame + 0xD5F0)
@@ -50,12 +50,12 @@ static u8* VirtGet10(void* obj) {
 
 // Returns the aux effect handle, creating it on first use.
 static void* EnsureAuxHandle(void) {
-    if (lbl_805FBBAC == 0) {
+    if (gVoiceSfxHandle == 0) {
         void* h = MemAllocCounted(1);
         if (h != 0) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
-    return lbl_805FBBAC;
+    return gVoiceSfxHandle;
 }
 
 // 0x800F7668
@@ -87,8 +87,8 @@ void Wii_SetConversationEntity(u32 a0) {
 // Stops the conversation effects on the frame effects object (both slots).
 void Wii_StopConversationFX(BOOL a0) {
     (void)a0;
-    FrameFx_FlagById((void*)lbl_8040E5F0, 0x10);
-    FrameFx_FlagById((void*)lbl_8040E5F0, 4);
+    FrameFx_FlagById((void*)gFrameFx, 0x10);
+    FrameFx_FlagById((void*)gFrameFx, 4);
 }
 
 // 0x800F81E4

@@ -27,7 +27,7 @@ void        UIImage_SetAlphaHitTest(u8* el, u32 v);                    // 0x801A
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 
-extern const char lbl_80381868[];          // 0x80381868 (string block)
+extern const char gUIStringBlock[];          // 0x80381868 (string block)
 }
 
 typedef void (*ElemFn)(u8*, s32);
@@ -37,9 +37,9 @@ void   UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0
 
 s32    UIElement_ApplyBlendMode(void* obj);                                  // 0x8019B7D8
 
-extern u8 lbl_805F9212;             // 0x805F9212 (copy filter value)
+extern u8 gGXCopyFilter;             // 0x805F9212 (copy filter value)
 
-extern u8 lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
+extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 
 extern void* lbl_805FB658;          // 0x805FB658 (global render object)
 
@@ -88,16 +88,16 @@ extern "C" {
 s32 UIImage_SetVertexColours(u8* arg0, f32* arg1);  // 0x801A1238
 }
 
-// Element lookup using the log strings at lbl_80381868 +0x40 / +0x238.
+// Element lookup using the log strings at gUIStringBlock +0x40 / +0x238.
 static u8* FindElementD(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -108,11 +108,11 @@ static u8* FindImage(u32 hash) {
     u8* el = FindElementD(hash);
     if (el == NULL) return NULL;
     if (*(s32*)(el + 0x60) != 2) {
-        UIDebugLog(lbl_80381868 + 0x3d0, FormatHashString(hash));
+        UIDebugLog(gUIStringBlock + 0x3d0, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x13c) != 0) {
-        UIDebugLog(lbl_80381868 + 0x498, FormatHashString(hash));
+        UIDebugLog(gUIStringBlock + 0x498, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -411,7 +411,7 @@ s32 UIImage_Update(u8* p, f32 dt) {
 // Draws the element's model through UIRenderModule_DrawQuad with GX flag bit 3 cleared, bracketed by BP
 // register writes. Returns 0.
 s32 UIImage_Draw(u8* arg0) {
-    lbl_805FB50C = (u8)(lbl_805FB50C & ~8);
+    gGXShadowFlags = (u8)(gGXShadowFlags & ~8);
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
@@ -427,11 +427,11 @@ s32 UIImage_Draw(u8* arg0) {
             UIRenderModule_DrawQuad(lbl_805FB658, NULL, arg0 + 0x240, arg0 + 0x1E0);
         }
     }
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
     return 0;
 }
 }

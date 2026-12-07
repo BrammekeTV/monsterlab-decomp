@@ -48,14 +48,14 @@ extern u8   gGame[];               // 0x803B53A0
 extern u8   gWorldState[];         // 0x803E6D00 (first word points to the world block)
 
 extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
-extern u8   lbl_8047C760[];        // 0x8047C760 (effect manager)
+extern u8   gParticleEffectMgr[];        // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];        // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8*  lbl_803C7404;          // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern s32* lbl_805FB798;          // 0x805FB798 (per-pool requested byte counters)
-extern s32  lbl_805F95F8;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
+extern s32  gCurrentMemPool;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
 
-extern u8   lbl_805FB0E0[];        // 0x805FB0E0
-extern void* lbl_805FB1C8;         // 0x805FB1C8 (state record pointer)
+extern u8   gConversationStarted[];        // 0x805FB0E0
+extern void* gQuestCounterState;         // 0x805FB1C8 (state record pointer)
 
 extern u8   lbl_805FB7A8[];        // 0x805FB7A8 (+4: second heap enabled)
 extern u32  lbl_805FB7B0;          // 0x805FB7B0 (alloc count, high word)
@@ -200,8 +200,8 @@ u8* fn_800E4D7C(u32 a0) {
 BOOL fn_800E6BD4(void) {
     BOOL r = 0;
     if (WorldGetPhase(gGame + 0xD5F0) == 6) {
-        if (lbl_805FB0E0[0] != 0 || *(u8*)((u8*)lbl_805FB1C8 + 0x10) != 0) r = 1;
-    } else if (fn_800517C0() != 0 || *(u8*)((u8*)lbl_805FB1C8 + 0x10) != 0) {
+        if (gConversationStarted[0] != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) r = 1;
+    } else if (fn_800517C0() != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) {
         r = 1;
     }
     return r;
@@ -354,11 +354,11 @@ void fn_801C849C(u8* mgr, u8* item) {
 }
 
 // 0x801D4414
-// Allocates size bytes from the current allocation pool (index lbl_805F95F8, 0x1FF means pool 0);
+// Allocates size bytes from the current allocation pool (index gCurrentMemPool, 0x1FF means pool 0);
 // a negative index uses the main heap, then the second heap. Counts the allocation. With
 // lbl_805FB7E1 set it just returns 1 (allocation disabled).
 void* ObjAlloc(u32 size) {
-    s32 idx = lbl_805F95F8;
+    s32 idx = gCurrentMemPool;
     if (idx == 0x1FF) idx = 0;
     void* r;
     if (idx >= 0) {

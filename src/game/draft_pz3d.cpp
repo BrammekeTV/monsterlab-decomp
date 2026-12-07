@@ -61,7 +61,7 @@ extern u8   lbl_8047C640[];     // 0x8047C640 (camera)
 extern u8   lbl_804DD180[];     // 0x804DD180
 extern u8   lbl_804FB5E0[];     // 0x804FB5E0
 extern u8   lbl_804FB8A0[];     // 0x804FB8A0
-extern u8   lbl_8051E6A8[];     // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8   gVoiceSlots[];     // 0x8051E6A8 (sound voices, 0x114 each)
 
 extern f32  lbl_805F9820;       // 0x805F9820 (countdown float)
 extern f32  lbl_805F98C8;       // 0x805F98C8
@@ -74,9 +74,9 @@ extern s32  lbl_805FB974;       // 0x805FB974
 extern s32  lbl_805FB978;       // 0x805FB978
 extern s32  lbl_805FB97C;       // 0x805FB97C
 extern s32  lbl_805FB994;       // 0x805FB994
-extern s32  lbl_805FB9D8;       // 0x805FB9D8
+extern s32  gLockDepth;       // 0x805FB9D8
 extern s32  lbl_805FB9EC;       // 0x805FB9EC
-extern s32  lbl_805FBAE0;       // 0x805FBAE0 (audio busy flag)
+extern s32  gAudioBusy;       // 0x805FBAE0 (audio busy flag)
 extern s32  lbl_805FBB64;       // 0x805FBB64
 extern s32  lbl_805FBB68;       // 0x805FBB68
 extern s32  lbl_805FBB6C;       // 0x805FBB6C
@@ -197,23 +197,23 @@ static void ScaleVoiceVolume(u8* v, f32 f) {
 
 // 0x801FFC58
 // Sets the global volume scale (clamped to 0..1) and rescales the +0x28 volume of every sound voice
-// from index 2 (94 voices, two per 0x228 step) from its +0x24 base; keeps lbl_805FBAE0 set meanwhile.
+// from index 2 (94 voices, two per 0x228 step) from its +0x24 base; keeps gAudioBusy set meanwhile.
 void fn_801FFC58(f32 v) {
     f32 f = 0.0f;
     if (v >= 0.0f) {
         f = 1.0f;
         if (v <= 1.0f) f = v;
     }
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     lbl_805F98C8 = f;
-    u8* p = lbl_8051E6A8 + 0x228;
+    u8* p = gVoiceSlots + 0x228;
     for (s32 i = 0; i < 0x2f; i++) {
         ScaleVoiceVolume(*(u8**)(p + 0xc), f);
         ScaleVoiceVolume(*(u8**)(p + 0x120), f);
         p += 0x228;
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x80174AC4
@@ -349,8 +349,8 @@ void fn_801F31A8(void) {
         fn_801F5E48(lbl_804DD180 + 0x3c4, 0);
         fn_801F5E44();
         if (lbl_805FB970 != 0) {
-            if (lbl_805FB9D8 == 0) fn_801F5E4C(lbl_804FB5E0, 6);
-            s32 locked = lbl_805FB9D8;
+            if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 6);
+            s32 locked = gLockDepth;
             lbl_805FB968 = NULL;
             if (locked == 0) fn_801F5E48(lbl_804FB5E0, 6);
         }

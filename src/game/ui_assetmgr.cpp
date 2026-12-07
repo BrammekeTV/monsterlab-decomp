@@ -24,7 +24,7 @@ extern const char lbl_80382970[];   // 0x80382970 (bad entry kind message)
 extern char lbl_805F93F0[];         // 0x805F93F0 (empty string / allocation tag)
 }
 
-extern s32 lbl_805F95F8;            // 0x805F95F8 (current allocation pool index)
+extern s32 gCurrentMemPool;            // 0x805F95F8 (current allocation pool index)
 
 // C++ linkage globals and functions (defined in C++ translation units).
 extern "C++" void* gScreenSets;                  // 0x805FB654
@@ -96,8 +96,8 @@ void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2) {
 // name at +4, optional second string at +0x68, handle from UIAssetMgr_BuildPath at +0xCC. Allocates from
 // the pool index stored at obj+0. Returns the entry.
 void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
-    s32 savedPool = lbl_805F95F8;
-    lbl_805F95F8 = *(s32*)obj;
+    s32 savedPool = gCurrentMemPool;
+    gCurrentMemPool = *(s32*)obj;
     void* handle = UIAssetMgr_BuildPath(obj, kind, name, arg);
     u8* e = (u8*)UIEngineAlloc(0xD0, lbl_803828C8, lbl_805F93F0, 0x19E);
     *(s32*)e = kind;
@@ -115,7 +115,7 @@ void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
         strcpy((char*)(e + 0x68), lbl_805F93F0);
     }
     fn_8018E208(*(void**)(obj + 0x18 + kind * 4), StringHash(fn_801D8ADC(name)), e);
-    lbl_805F95F8 = savedPool;
+    gCurrentMemPool = savedPool;
     return e;
 }
 

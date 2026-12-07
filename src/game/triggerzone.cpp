@@ -27,9 +27,9 @@ void    LightningTree_Free(u8* list, u8* item);                        // 0x801B
 
 void    fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
 
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 
-extern u8  lbl_8047C790[];          // 0x8047C790 (effect entry list)
+extern u8  gEffectEntryList[];          // 0x8047C790 (effect entry list)
 }
 
 extern "C++" void* gEventMgr;  // 0x805FB6C8
@@ -187,7 +187,7 @@ void TriggerZone_Reset(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x8006D68C
-// Teardown: removes the two entries at +0x17C from lbl_8047C790, posts event 0xC unless the flag
+// Teardown: removes the two entries at +0x17C from gEffectEntryList, posts event 0xC unless the flag
 // 0x04000000 is set on the object at +0x4, releases the entry at +0x178 under a lock, frees the
 // buffer at +0x204, then calls Entity_Teardown.
 void TriggerZone_Teardown(u8* arg0) {
@@ -195,7 +195,7 @@ void TriggerZone_Teardown(u8* arg0) {
     for (s32 i = 0; i < 2; i++) {
         u8* item = *(u8**)(arg0 + 0x17C + i * 4);
         if (item != NULL) {
-            LightningTree_Free(lbl_8047C790, item);
+            LightningTree_Free(gEffectEntryList, item);
             *(void**)(arg0 + 0x17C + i * 4) = NULL;
         }
     }
@@ -204,7 +204,7 @@ void TriggerZone_Teardown(u8* arg0) {
     }
     if (*(void**)(arg0 + 0x178) != NULL) {
         ScopedLockCtor(&lock);
-        fn_801C849C(lbl_8047C760, *(u8**)(arg0 + 0x178));
+        fn_801C849C(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
         *(void**)(arg0 + 0x178) = NULL;
         ScopedLockDtor(&lock, -1);
     }
@@ -245,7 +245,7 @@ void TriggerZone_Despawn(u8* arg0, s32 arg1) {
     for (i = 0; i < 2; i++) {
         u8* item = *(u8**)(slot + 0x17C);
         if (item != NULL) {
-            LightningTree_Free(lbl_8047C790, item);
+            LightningTree_Free(gEffectEntryList, item);
             *(u8**)(slot + 0x17C) = NULL;
         }
         slot += 4;
@@ -256,7 +256,7 @@ void TriggerZone_Despawn(u8* arg0, s32 arg1) {
     if (*(u8**)(arg0 + 0x178) != NULL) {
         ScopedLock lock;
         ScopedLockCtor(&lock);
-        fn_801C849C(lbl_8047C760, *(u8**)(arg0 + 0x178));
+        fn_801C849C(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
         *(u8**)(arg0 + 0x178) = NULL;
         ScopedLockDtor(&lock, -1);
     }
@@ -615,7 +615,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
                 pos[1] = *(f32*)(arg0 + 0x198);
                 pos[2] = *(f32*)(arg0 + 0x19C);
                 pos[3] = lbl_805FD598;
-                SpawnEffectAt(lbl_8047C760, (u32)effect, pos, (u8**)(arg0 + 0x178));
+                SpawnEffectAt(gParticleEffectMgr, (u32)effect, pos, (u8**)(arg0 + 0x178));
                 u8* fx = *(u8**)(arg0 + 0x178);
                 if (fx != NULL) {
                     f32 d[4];
@@ -666,7 +666,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
         if (*(u8**)(arg0 + 0x178) != NULL) {
             ScopedLock lock;
             ScopedLockCtor(&lock);
-            fn_801C849C(lbl_8047C760, *(u8**)(arg0 + 0x178));
+            fn_801C849C(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
             *(u8**)(arg0 + 0x178) = NULL;
             ScopedLockDtor(&lock, -1);
         }
@@ -683,7 +683,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
             pos[1] = *(f32*)(arg0 + 0x198);
             pos[2] = *(f32*)(arg0 + 0x19C);
             if (*(u8**)(p + 0x17C) == NULL) {
-                u8* e = Lightning_CreateStrand(lbl_8047C790, *(u32*)(arg0 + 0x16C), pos, pos, 0, 0);
+                u8* e = Lightning_CreateStrand(gEffectEntryList, *(u32*)(arg0 + 0x16C), pos, pos, 0, 0);
                 *(u8**)(p + 0x17C) = e;
                 if (e != NULL) TriggerZone_BuildJitteredBeam(arg0, e);
             }
@@ -698,7 +698,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
         for (s32 i = 0; i < 2; i++, p += 4) {
             u8* e = *(u8**)(p + 0x17C);
             if (e != NULL) {
-                LightningTree_Free(lbl_8047C790, e);
+                LightningTree_Free(gEffectEntryList, e);
                 *(u8**)(p + 0x17C) = NULL;
             }
         }

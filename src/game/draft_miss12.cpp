@@ -16,7 +16,7 @@ void  BadgesBook_StepType(u8* badges, s32 type);                             // 
 
 extern u8  gWorldState[];            // 0x803E6D00 (+0xC frame delta)
 
-extern u8  lbl_805FB248[];           // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];           // 0x805FB248 (lab books section table pointer)
 
 }
 
@@ -70,7 +70,7 @@ f32 AnimGetTime(void* anim) {
 // Increments the given badge type if the lab books section table has an object that answers the
 // "badges" query.
 void Badges_IncType(s32 a0) {
-    u8* table = *(u8**)lbl_805FB248;
+    u8* table = *(u8**)gLabBooksSections;
     u8* obj = NULL;
     if (table != NULL) obj = *(u8**)(table + 8);
     u8* badges = NULL;

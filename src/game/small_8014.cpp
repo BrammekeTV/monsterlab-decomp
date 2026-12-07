@@ -26,32 +26,32 @@ void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
 }
 
-extern u8  lbl_80556AB0[];                  // 0x80556AB0 (connection lock object)
-extern s32 lbl_805FBB48;                    // 0x805FBB48 (connection nesting counter)
-extern s32 lbl_805FB418;                    // 0x805FB418 (connection state flags)
+extern u8  gConnectionLock[];                  // 0x80556AB0 (connection lock object)
+extern s32 gConnectionNesting;                    // 0x805FBB48 (connection nesting counter)
+extern s32 gConnectionFlags;                    // 0x805FB418 (connection state flags)
 extern s32 lbl_805FBA30;                    // 0x805FBA30 (home button icon state)
 extern f32 lbl_805FBA80;                    // 0x805FBA80
 extern f32 lbl_806002D8;                    // 0x806002D8
 extern s32 lbl_805FB970, lbl_805FB974;     // 0x805FB970 / 0x805FB974 (movie / session flags)
 extern u8* lbl_805FB964;                    // 0x805FB964 (session object, vtable call)
-extern s32 lbl_805FB438;                    // 0x805FB438 (pending response id)
+extern s32 gPendingResponseId;                    // 0x805FB438 (pending response id)
 extern u32 lbl_805F90E8[];                  // 0x805F90E8 (two screen-hash ids)
 extern u8  lbl_803C4298[];                  // 0x803C4298 (level info block)
 extern u8  lbl_803F22D8[];                  // 0x803F22D8 (global object)
 extern u8  lbl_803F22C8[];                  // 0x803F22C8 (global object handle)
 extern void (*lbl_803F2830[])(void);        // 0x803F2830 (callback table)
-extern s32 lbl_805FB458;                    // 0x805FB458 (callback table count)
+extern s32 gFrameCallbackCount;                    // 0x805FB458 (callback table count)
 
 // 0x8014034C
 // Ends the online match connection: takes the connection lock, bumps the nesting
 // counter, shuts the link down, releases the lock, and decrements the counter.
 void KillMatchConnection(void) {
-    OSLockMutex(lbl_80556AB0);
-    s32 count = lbl_805FBB48;
-    lbl_805FBB48 = count + 1;
+    OSLockMutex(gConnectionLock);
+    s32 count = gConnectionNesting;
+    gConnectionNesting = count + 1;
     fn_802E9CBC(count);
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 = lbl_805FBB48 - 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting = gConnectionNesting - 1;
 }
 
 // 0x801403CC
@@ -65,7 +65,7 @@ BOOL IsOpponentLoading(void) {
 // connection-state bit 2 is clear, and the session check passes.
 BOOL DidOpponentCloseConnection(void) {
     if (StatusFlags_Test(0x8) == 0) return 0;
-    if (lbl_805FB418 & 0x2) return 0;
+    if (gConnectionFlags & 0x2) return 0;
     return fn_80142358() != 0 ? 1 : 0;
 }
 
@@ -143,9 +143,9 @@ BOOL DidWeConnectToOpponent(void) {
 // Sends the pending response: signals the game flow with the stored response id
 // (then clears it), or with the default id 0xCAA6159 when none is pending.
 void SendResponse(void) {
-    if (lbl_805FB438 != 0) {
-        GameFlowSignal(lbl_805FB438, 0, 0);
-        lbl_805FB438 = 0;
+    if (gPendingResponseId != 0) {
+        GameFlowSignal(gPendingResponseId, 0, 0);
+        gPendingResponseId = 0;
     } else {
         GameFlowSignal(0xCAA6159, 0, 0);
     }
@@ -201,9 +201,9 @@ extern "C" void SleepMicroseconds(s32 hi, u32 us) {
 
 extern "C" void FrameCallbacks_RunAll(void);
 // 0x80142970
-// Calls every registered function in the table (count in lbl_805FB458), in order.
+// Calls every registered function in the table (count in gFrameCallbackCount), in order.
 void FrameCallbacks_RunAll(void) {
-    for (s32 i = 0; i < lbl_805FB458; i++) {
+    for (s32 i = 0; i < gFrameCallbackCount; i++) {
         lbl_803F2830[i]();
     }
 }

@@ -36,9 +36,9 @@ extern u8 lbl_80345FF0[];         // 0x80345FF0
 extern s32 lbl_805F88C8;          // 0x805F88C8 (last shown timer seconds)
 extern const char lbl_805F88CC[]; // 0x805F88CC (":")
 extern s32 lbl_805FB12C;          // 0x805FB12C (sound table entry count)
-extern u8* lbl_805FB134;          // 0x805FB134 (object, tag at +0 == 1)
+extern u8* gCurrentExperiment;          // 0x805FB134 (object, tag at +0 == 1)
 
-extern void* lbl_805FBBAC;        // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;        // 0x805FBBAC (voice SFX handle)
 extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FD5DC;          // 0x805FD5DC
 extern f32 lbl_805FD5FC;          // 0x805FD5FC
@@ -158,10 +158,10 @@ void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
                     if (h != -1) fn_8020A398(h);
                     u8* snd = *(u8**)(e + 0x0);
                     if (snd != NULL) *(u8*)(snd + 0x2E) = 0;
-                    if (lbl_805FBBAC == NULL) {
+                    if (gVoiceSfxHandle == NULL) {
                         void* v = MemAllocCounted(1);
                         if (v != NULL) v = fn_80209814(v);
-                        lbl_805FBBAC = v;
+                        gVoiceSfxHandle = v;
                     }
                     *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0x0), 0, NULL, 0);
                 }
@@ -228,13 +228,13 @@ void GrowJuice_ShowModeWidget(u8* arg0, u32 arg1) {
 
 // 0x800719A0
 // Builds the battle result record (flag, score, ratio of the +0x74/+0x78 floats) from the
-// tag-1 object in lbl_805FB134 and shows it; on success saves the reward experiment.
+// tag-1 object in gCurrentExperiment and shows it; on success saves the reward experiment.
 void SetFinalExperimentScore(s32 a0) {
     struct { u8 ok; s32 score; s32 ratio; s32 pad; s32 zero; } r;
-    u8* o = lbl_805FB134;
+    u8* o = gCurrentExperiment;
     if (o != NULL && *(s32*)o != 1) o = NULL;
     f32 score = (*(WFnF*)(*(u8**)(o + 0x4) + 0x64))(o);
-    o = lbl_805FB134;
+    o = gCurrentExperiment;
     if (o != NULL && *(s32*)o != 1) o = NULL;
     f32 ratio = *(f32*)(o + 0x74) / *(f32*)(o + 0x78);
     if (a0 != 0) {

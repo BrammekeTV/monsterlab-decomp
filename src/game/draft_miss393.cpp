@@ -15,7 +15,7 @@ void fn_801873C0(void* a, s32 b, s32 c); // 0x801873C0
 
 extern u8  lbl_805F9338;                 // 0x805F9338 (draw enable flag)
 extern u8  lbl_80400FF0[];               // 0x80400FF0 (renderer matrix block; floats at +0..+8 = camera vector)
-extern f32 lbl_804010D8[12];             // 0x804010D8 (3x4 matrix)
+extern f32 gViewMatrix[12];             // 0x804010D8 (3x4 matrix)
 extern s32 lbl_805F920C;                 // 0x805F920C (matrix build flags)
 extern s32 lbl_805FB4BC;                 // 0x805FB4BC (current viewport index)
 extern s32 lbl_805FB4C0;                 // 0x805FB4C0 (display-list recording flag)
@@ -207,7 +207,7 @@ void SgLights_SelectSpot(u8* arg0, u8* light, s32 first, s32 n) {
 // matrix and the camera vector (else identity), bit 1 = +1 in z, bit 2 = scale (3,3,4) with a
 // -3.14 z offset.
 void fn_801868D4(u8* arg0) {
-    f32* m = lbl_804010D8;
+    f32* m = gViewMatrix;
     f32* o = (f32*)arg0;
     if (lbl_805F920C & 1) {
         f32 c0 = *(f32*)(lbl_80400FF0 + 0x0);

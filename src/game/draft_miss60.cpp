@@ -73,12 +73,12 @@ extern u8           gWorldState[];            // 0x803E6D00
 extern f32          lbl_803473A0[];
 extern f32          lbl_803473B0[];
 extern f32          lbl_803473C0[];
-extern const char   lbl_80354800[];           // "Not found"
-extern const char   lbl_8035480C[];           // "NOT FOUND"
+extern const char   gStrNotFound[];           // "Not found"
+extern const char   gStrNotFoundUpper[];           // "NOT FOUND"
 
 extern char         lbl_803C7130[];           // 0x803C7130 (asset name buffer)
 
-extern const char   lbl_805F8200[];           // empty string
+extern const char   gEmptyString[];           // empty string
 
 extern u8*          lbl_805FBBE0;             // save block pointer
 
@@ -584,18 +584,18 @@ void* SpawnPooledEntityFromTemplate(u32 key, f32* pos, s32 flag) {
 // second string table.
 static const char* TextFromHash(u32 hash) {
     s32 id = TextIdFromHash(hash);
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         if (gStringTable2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < gStringTable2->count) {
             return gStringTable2->strings[(u32)id & 0x7FFFFFFFu];
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count) {
         return gStringTable->strings[id];
     }
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
 }
 
 // String 0x43F of the main string table, or empty.
@@ -603,7 +603,7 @@ static const char* TextOther(void) {
     if (gStringTable->strings != NULL && gStringTable->count > 0x43F) {
         return gStringTable->strings[0x43F];
     }
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 // 0x8011D038

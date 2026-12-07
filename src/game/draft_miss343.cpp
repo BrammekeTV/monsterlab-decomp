@@ -31,12 +31,12 @@ f32    sqrtf(f32 x);                                    // MSL
 extern u8  lbl_80478470[];
 extern void* lbl_805FB6A0;
 extern void* lbl_805FB700;
-extern void* lbl_805FB704;
-extern s32 lbl_805FB708;
+extern void* gSubtitleTable;
+extern s32 gSubtitleCount;
 extern u8* lbl_805FB8D8;
-extern u8  lbl_805FB50C;
-extern void* lbl_805FB5F8;
-extern u8  lbl_805F9212;
+extern u8  gGXShadowFlags;
+extern void* gCurrentCamera;
+extern u8  gGXCopyFilter;
 extern u8  lbl_8047C640[];
 extern u8  lbl_8040D500[];
 extern u8  lbl_80412B20[];
@@ -181,11 +181,11 @@ void fn_801C42A8(u8* arg0) {
 void fn_801C64E8(void) {
     BufferFree(lbl_805FB700);
     lbl_805FB700 = NULL;
-    for (s32 i = 0; i < lbl_805FB708; i++) {
-        BufferFree(*(u8**)((u8*)lbl_805FB704 + i * 0x10 + 0x8));
+    for (s32 i = 0; i < gSubtitleCount; i++) {
+        BufferFree(*(u8**)((u8*)gSubtitleTable + i * 0x10 + 0x8));
     }
-    BufferFree(lbl_805FB704);
-    lbl_805FB704 = NULL;
+    BufferFree(gSubtitleTable);
+    gSubtitleTable = NULL;
 }
 
 // 0x801C767C
@@ -306,15 +306,15 @@ void fn_801DAFEC(u8* arg0, f32* arg1, f32* arg2, u8* arg3) {
 
 // 0x801DB0A0
 void fn_801DB0A0(u8* arg0, s32 arg1, s32 arg2) {
-    if (*(s32*)(arg0 + 0x4C) != 0 && lbl_805FB5F8 != NULL) {
+    if (*(s32*)(arg0 + 0x4C) != 0 && gCurrentCamera != NULL) {
         if (arg2 != 0) {
             Fog_ApplyRecord(lbl_8047C640);
         }
-        lbl_805FB50C |= 8;
+        gGXShadowFlags |= 8;
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = 0xFE00C000u;
         GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+        GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
         if (arg1 != 0) {
             SgLights_Accumulate(*(s32*)(arg0 + 0x4C));
         }

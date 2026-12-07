@@ -20,8 +20,8 @@ u32   OSGetBusClock(void);                                               // 0x80
 
 extern u8  lbl_803C4298[];
 
-extern u8  lbl_80556AB0[];
-extern u8  lbl_80556AC8[];
+extern u8  gConnectionLock[];
+extern u8  gNetLock[];
 extern u8  lbl_805FBB54[];
 
 extern f32 lbl_805FE978;
@@ -226,18 +226,18 @@ void WiiDriver_Update(u8* arg0) {
     if (((s32 (*)(u8*))(*(void**)(*(u8**)arg0 + 0x5C)))(arg0) == 0) {
         *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
         if (*(u8*)(arg0 + 0xB0) == 0) {
-            OSUnlockMutex(lbl_80556AB0);
+            OSUnlockMutex(gConnectionLock);
         } else {
-            OSUnlockMutex(lbl_80556AC8);
+            OSUnlockMutex(gNetLock);
         }
         OSSleepTicks(0, (OSGetBusClock() >> 2) / 4000);
         fn_8020890C(arg0);
     } else {
         lbl_805FBB6C = 0;
         if (*(u8*)(arg0 + 0xB0) == 0) {
-            OSUnlockMutex(lbl_80556AB0);
+            OSUnlockMutex(gConnectionLock);
         } else {
-            OSUnlockMutex(lbl_80556AC8);
+            OSUnlockMutex(gNetLock);
         }
     }
     if (((s32 (*)(u8*))(*(void**)(*(u8**)arg0 + 0x34)))(arg0) == 0) {

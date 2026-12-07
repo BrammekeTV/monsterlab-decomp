@@ -21,7 +21,7 @@ extern u8 lbl_80348F38[];     // 0x80348F38 (dispatch tables: +0x24 set, +0x30 g
 extern u8 lbl_803B4DD0[];     // 0x803B4DD0 (+0x38: locale block, +8: char class table)
 extern u8 lbl_803C2A20[];     // 0x803C2A20
 extern u8 lbl_803C4298[];     // 0x803C4298
-extern s32 lbl_805FB708;      // 0x805FB708
+extern s32 gSubtitleCount;      // 0x805FB708
 
 typedef s32 (*TblGetFn)(void* obj, s32 key);
 typedef void (*TblSetFn)(void* obj, s32 key, s32 val);
@@ -322,7 +322,7 @@ void Subtitles_CountBlocks(char* arg0) {
         }
         p = NextLine(p);
     }
-    lbl_805FB708 = count - 1;
+    gSubtitleCount = count - 1;
 }
 
 // 0x801C5F9C

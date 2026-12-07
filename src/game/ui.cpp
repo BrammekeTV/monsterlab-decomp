@@ -24,7 +24,7 @@ const char* FormatHashString(u32 hash);                         // 0x801EB708 (h
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 
-extern const char lbl_80381868[];          // 0x80381868 (string block)
+extern const char gUIStringBlock[];          // 0x80381868 (string block)
 
 void  fn_801AA760(u8* out, u8* key);                     // 0x801AA760 (leaf)
 
@@ -50,7 +50,7 @@ extern u8 lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
 
 extern u8 lbl_8047C640[];         // 0x8047C640
 
-extern void* lbl_805FB5F8;        // 0x805FB5F8
+extern void* gCurrentCamera;        // 0x805FB5F8
 
 void   GameLog(int level, int category, const char* fmt, ...);   // 0x8000B2F0
 
@@ -73,7 +73,7 @@ s32 fn_80199094(void* obj);   // src/engine/small_8019c.cpp
 
 s32 fn_80199100(void* obj);   // src/engine/small_8019c.cpp
 
-extern void* lbl_805FB670;
+extern void* gUIPadState;
 
 s32   SirLoader_PumpRead(u8* ent, s32 flag, f32 t);                    // 0x801E6FAC
 
@@ -159,7 +159,7 @@ extern f32   lbl_805FF920;                                         // 0x805FF920
 
 BOOL     fn_801E4B2C(u8* obj, u32* handle);                  // 0x801E4B2C
 
-extern u8   lbl_8048A8B4[];
+extern u8   gAsyncFileQueue[];
 
 extern u8   lbl_805FB8C8[];
 }
@@ -183,7 +183,7 @@ extern f32  lbl_805F9408;              // 0x805F9408 (45.0f)
 
 extern u8   lbl_805F940C;              // 0x805F940C (allocation tag)
 
-extern void* lbl_805FB1C8;
+extern void* gQuestCounterState;
 
 extern u8*   lbl_805FBBE0;
 
@@ -215,7 +215,7 @@ void fn_8020A68C(s32 zone);                                                     
 
 extern u8 gWorldState[];                                                            // 0x803E6D00
 
-extern u8 lbl_8047C760[];                                                           // effect manager
+extern u8 gParticleEffectMgr[];                                                           // effect manager
 }
 
 extern "C++" s32 gZoneResourceSize;                                                 // 0x805FB94C
@@ -266,7 +266,7 @@ s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 void* fn_80209814(void* v);                                       // 0x80209814
 }
 
-extern "C++" void* lbl_805FBBAC;                 // voice SFX handle
+extern "C++" void* gVoiceSfxHandle;                 // voice SFX handle
 
 extern "C" {
 extern const char lbl_80382314[];  // 0x80382314 (debug string)
@@ -356,7 +356,7 @@ extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 
 extern "C" void fn_801EF070(u8*, s32);
 
-extern s32 lbl_805F95F8;
+extern s32 gCurrentMemPool;
 
 extern u8 lbl_80412BF8[];
 
@@ -384,16 +384,16 @@ void UIPlayAnim(void* w, u32 anim);  // 0x8019BE40
 void HudFollowTransition(u8* arg0, u8* arg1, u8* arg2);  // 0x801BBC9C
 }
 
-// Element lookup using the log strings at lbl_80381868 +0x40 / +0x238.
+// Element lookup using the log strings at gUIStringBlock +0x40 / +0x238.
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent((u8*)gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -513,7 +513,7 @@ static inline void DespawnEffect(u8* e) {
     u8* model = *(u8**)(e + 0x9C);
     if (model == NULL) return;
     f32 p[4] = { *(f32*)(e + 0x18), *(f32*)(e + 0x1C), *(f32*)(e + 0x20), 0.0f };
-    SpawnEffectAt(lbl_8047C760, *(u32*)(model + 0x1E4), p, NULL);
+    SpawnEffectAt(gParticleEffectMgr, *(u32*)(model + 0x1E4), p, NULL);
     PlaySoundAt(*(void**)(model + 0x1F4), 0, e + 0x18, 0);
 }
 
@@ -562,7 +562,7 @@ static u8* ResolveCamera(u8* cam) {
         (*(void (**)(u8*, f32(*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
         UIView_BeginFrame(lbl_803C4298);
-        cam = (u8*)lbl_805FB5F8;
+        cam = (u8*)gCurrentCamera;
     }
     return cam;
 }
@@ -591,13 +591,13 @@ static void ScreenRay(u8* cam, f32 x, f32 y, f32* nr, f32* fr) {
 }
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that
 // returned something).
 static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -614,7 +614,7 @@ extern "C" {
 // (head +0x10, tail +0x14, capacity +0x18, slots of 0x28 bytes at the pointer +0x1C), or NULL
 // when the ring is full.
 static u8* QueueTakeSlot(void) {
-    u8* t = lbl_8048A8B4;
+    u8* t = gAsyncFileQueue;
     s32 head = *(s32*)(t + 0x10);
     s32 tail = *(s32*)(t + 0x14);
     s32 cap = *(s32*)(t + 0x18);
@@ -655,7 +655,7 @@ static u8* QueueTakeSlot(void) {
 // Initializes a taken slot (state 1, fresh generation) and returns its handle
 // (generation << 7 | slot index); with no slot returns the invalid-handle sentinel.
 static u32 QueueMakeHandle(u8* slot) {
-    u8* t = lbl_8048A8B4;
+    u8* t = gAsyncFileQueue;
     u32 handle = lbl_805F9690;
     if (slot != NULL) {
         *(s32*)(slot + 0x4) = 1;
@@ -851,7 +851,7 @@ void ScreenNormToPixels(void* arg0, s32 arg1, f32* arg2, f32* arg3) {
         (*(Fn*)(*(u8**)cam + 0x38))(cam, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
         UIView_BeginFrame(lbl_803C4298);
-        arg0 = lbl_805FB5F8;
+        arg0 = gCurrentCamera;
     }
     View_ProjectPointRatios(pos, arg0, arg1);
     *arg2 = (f32)gScreenWidth * pos[0];
@@ -932,7 +932,7 @@ u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
     s32 found = -1;
     for (s32 i = 0; i < count; i++) {
         u32 id = *(u32*)(save + i * 0x1C + 0x75C);
-        if (*(u32*)((u8*)lbl_805FB1C8 + 0x24) == id) found = i;
+        if (*(u32*)((u8*)gQuestCounterState + 0x24) == id) found = i;
     }
     if (found > -1) {
         s32 state = *(s32*)(save + found * 0x1C + 0x744);
@@ -942,12 +942,12 @@ u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
 }
 
 // 0x800EFFB4
-// Plays a global sound group entry; creates the voice SFX handle lbl_805FBBAC on first use.
+// Plays a global sound group entry; creates the voice SFX handle gVoiceSfxHandle on first use.
 void UIPlayGlobalGroupSound(u32 a0) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(a0, 0, 0, 0, 0, 0);
 }
@@ -1156,7 +1156,7 @@ void fn_8013786C(u8* self, s32 idx) {
     // Stop the zone's placed effects.
     for (u32 j = 0; j < *(u32*)(z + 0x9C); j++) {
         u8* fx = (*(u8***)(z + 0x80))[j];
-        if (fx != NULL && *(u8**)(fx + 0x1C) != NULL) fn_801C83AC(lbl_8047C760, *(u8**)(fx + 0x1C));
+        if (fx != NULL && *(u8**)(fx + 0x1C) != NULL) fn_801C83AC(gParticleEffectMgr, *(u8**)(fx + 0x1C));
     }
     fn_8020A68C(zone);
     if (*(u8**)(z + 0x100) != NULL) {
@@ -1253,7 +1253,7 @@ void UIDebugLog(const char* fmt, ...) {
 
 // 0x8018D4CC
 extern "C" void UIFree(u8* a3) {
-    if (lbl_805F95F8 <= 0) {
+    if (gCurrentMemPool <= 0) {
         fn_801EF070(lbl_80412BF8, (s32)a3);
         return;
     }
@@ -1328,7 +1328,7 @@ void UIGroup_DisableHitTest(u32 a0) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 0) {
-            fn_8018D2B8(lbl_80381868 + 0x378, FormatHashString(a0));
+            fn_8018D2B8(gUIStringBlock + 0x378, FormatHashString(a0));
             return;
         }
         (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2c))(el, 0x1000);
@@ -1341,7 +1341,7 @@ void UIGroup_EnableHitTest(u32 a0) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 0) {
-            fn_8018D2B8(lbl_80381868 + 0x378, FormatHashString(a0));
+            fn_8018D2B8(gUIStringBlock + 0x378, FormatHashString(a0));
             return;
         }
         (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 0x1000);
@@ -1474,14 +1474,14 @@ extern "C" s32 fn_8019829C(u8* a3, f32 f1) {
 extern "C" {
 // 0x80198350
 // Stick-to-direction flags: writes the held-buttons word to out, then, if the pad object
-// (lbl_805FB670) has flag 2, ORs in a direction bit (0x10000/0x20000 for X, 0x8000/0x4000 for Y)
+// (gUIPadState) has flag 2, ORs in a direction bit (0x10000/0x20000 for X, 0x8000/0x4000 for Y)
 // for the dominant stick axis when it is past the dead zone.
 void UIInput_StickToDirection(s32 pad, u32 held, u8* out) {
     if (out == NULL) {
         return;
     }
     *(u32*)out = held;
-    if ((*(s32*)((u8*)lbl_805FB670 + 0x4) & 2) == 0) {
+    if ((*(s32*)((u8*)gUIPadState + 0x4) & 2) == 0) {
         return;
     }
     f32 x;
@@ -1627,8 +1627,8 @@ s32 fn_801987BC(u8* arg0, u8* arg1) {
     *(s32*)(arg0 + 0x60) = cnt + 1;
     if (*(s32*)(arg1 + 0x144) != 0) UIActivationGrid_Reset(*(void**)(arg1 + 0x144));
     UIScreen_OnPush(arg1);
-    fn_80198290((u8*)lbl_805FB670, 2);
-    fn_8019829C((u8*)lbl_805FB670, *(f32*)(arg1 + 0x148));
+    fn_80198290((u8*)gUIPadState, 2);
+    fn_8019829C((u8*)gUIPadState, *(f32*)(arg1 + 0x148));
     fn_8018DEF4(gScreenSets);
     *(s32*)((u8*)gScreenSets + 0x74) = 0;
     return 0;
@@ -1637,7 +1637,7 @@ s32 fn_801987BC(u8* arg0, u8* arg1) {
 // 0x8019892C
 // Pops the top widget of the screen set's stack: runs the UI-engine notification, calls
 // fn_801D65C0 when no remaining widget is a blocking one, clears the popped widget's callbacks,
-// and hands the new top widget's value at +0x148 to lbl_805FB670. Returns 0.
+// and hands the new top widget's value at +0x148 to gUIPadState. Returns 0.
 s32 ScreenSet_PopScreen(u8* set) {
     if (*(s32*)(set + 0x60) > 0) {
         fn_8018DEF4(gScreenSets);
@@ -1660,8 +1660,8 @@ s32 ScreenSet_PopScreen(u8* set) {
         s32 left = *(s32*)(set + 0x60);
         if (left > 0) {
             u8* next = *(u8**)(set + 0x3C + left * 4);
-            fn_80198290((u8*)lbl_805FB670, 2);
-            fn_8019829C((u8*)lbl_805FB670, *(f32*)(next + 0x148));
+            fn_80198290((u8*)gUIPadState, 2);
+            fn_8019829C((u8*)gUIPadState, *(f32*)(next + 0x148));
         }
     }
     *(s32*)((u8*)gScreenSets + 0x74) = 0;
@@ -1672,7 +1672,7 @@ s32 ScreenSet_PopScreen(u8* set) {
 // Closes every widget of the screen set (widget list at +0x40, count at +0x60), topmost first:
 // pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
 // when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
-// child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to lbl_805FB670. Returns 0.
+// child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to gUIPadState. Returns 0.
 s32 fn_80198C78(u8* set) {
     while (*(s32*)(set + 0x60) != 0) {
         if (*(s32*)(set + 0x60) > 0) {
@@ -1701,8 +1701,8 @@ s32 fn_80198C78(u8* set) {
             s32 left = *(s32*)(set + 0x60);
             if (left > 0) {
                 u8* next = *(u8**)(set + 0x3C + left * 4);
-                fn_80198290((u8*)lbl_805FB670, 2);
-                fn_8019829C((u8*)lbl_805FB670, *(f32*)(next + 0x148));
+                fn_80198290((u8*)gUIPadState, 2);
+                fn_8019829C((u8*)gUIPadState, *(f32*)(next + 0x148));
             }
         }
         *(s32*)((u8*)gScreenSets + 0x74) = 0;
@@ -2321,7 +2321,7 @@ s32 HudEvalTrigger(u32* cond, u8* hud, s32 a) {
 }
 
 // 0x801E4E20
-// Queues a kind-3 entry (value arg1 at +0xC) in the ring at lbl_8048A8B4 and returns its handle.
+// Queues a kind-3 entry (value arg1 at +0xC) in the ring at gAsyncFileQueue and returns its handle.
 s32 fn_801E4E20(u8* arg0, s32 arg1) {
     u8* taken = QueueTakeSlot();
     u32 handle = QueueMakeHandle(taken);
@@ -2335,7 +2335,7 @@ s32 fn_801E4E20(u8* arg0, s32 arg1) {
 
 // 0x801E4FE0
 // Queues a kind-1 entry (value arg1 at +0xC, buffer arg2/size arg3/flag arg4 at +0x10/0x14/0x18)
-// in the ring at lbl_8048A8B4 and returns its handle.
+// in the ring at gAsyncFileQueue and returns its handle.
 s32 AsyncFile_QueueRead(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
     u8* taken = QueueTakeSlot();
     u32 handle = QueueMakeHandle(taken);
@@ -2353,7 +2353,7 @@ s32 AsyncFile_QueueRead(u8* arg0, s32 arg1, u8* arg2, u32 arg3, s32 arg4) {
 // 0x801E5220
 // Drains the finished head of a request queue: resolves the handle (slot = id & 0x7F,
 // generation = id >> 7) and, while its slot is still busy (+4 != 0), pops ring-buffer entries
-// that are done (DiscRead_StepRequest == 1 clears the slot and pops the global queue lbl_8048A8B4).
+// that are done (DiscRead_StepRequest == 1 clears the slot and pops the global queue gAsyncFileQueue).
 void AsyncFile_DrainFinished(u8* q, s32* handle) {
     u32 h = (u32)*handle;
     u8* slot;
@@ -2376,7 +2376,7 @@ void AsyncFile_DrainFinished(u8* q, s32* handle) {
                 // the original also passes (1, 0.01f); DiscRead_StepRequest ignores both
                 if (DiscRead_StepRequest(rec) == 1) {
                     *(s32*)(rec + 0x4) = 0;
-                    RingPop(lbl_8048A8B4);
+                    RingPop(gAsyncFileQueue);
                 }
             }
         }
@@ -2396,14 +2396,14 @@ extern "C" void fn_801E5480(u8* a3, s32 a4) {
 
 extern "C" {
 // 0x801E5488
-// Registers the global object at lbl_8048A8B4 with its destructor fn_801E54A4 (tail call).
+// Registers the global object at gAsyncFileQueue with its destructor fn_801E54A4 (tail call).
 void fn_801E5488(void) {
-    __register_global_object(lbl_8048A8B4, (void (*)(void*))fn_801E54A4, lbl_8048A8A8);
+    __register_global_object(gAsyncFileQueue, (void (*)(void*))fn_801E54A4, lbl_8048A8A8);
 }
 
 // 0x801E5AE0
 // Shuts down a SIR loader: frees the two buffers of the record at +0x7B4 and the record itself,
-// releases each loaded entry (+0x7A8, count +0x7AC) through lbl_8048A8B4, then frees the list.
+// releases each loaded entry (+0x7A8, count +0x7AC) through gAsyncFileQueue, then frees the list.
 void SirLoaderShutdown(u8* a0) {
     s32 sp8;
     u8* rec = *(u8**)(a0 + 0x7B4);
@@ -2421,8 +2421,8 @@ void SirLoaderShutdown(u8* a0) {
     *(void**)(a0 + 0x7B4) = NULL;
     for (s32 i = 0; i < *(s32*)(a0 + 0x7AC); i++) {
         if (*(s32*)(*(u8**)(a0 + 0x7A8) + i * 4) != 0) {
-            sp8 = fn_801E4E20(lbl_8048A8B4, *(s32*)(*(u8**)(a0 + 0x7A8) + i * 4));  // lwzx r4: the entry just tested
-            AsyncFile_DrainFinished(lbl_8048A8B4, &sp8);
+            sp8 = fn_801E4E20(gAsyncFileQueue, *(s32*)(*(u8**)(a0 + 0x7A8) + i * 4));  // lwzx r4: the entry just tested
+            AsyncFile_DrainFinished(gAsyncFileQueue, &sp8);
         }
     }
     SirFreeBuf(*(u8**)(a0 + 0x7A8), *(s32*)(a0 + 0x7B0));
@@ -2471,7 +2471,7 @@ s32 fn_801E5E90(u8* arg0, u32* arg1) {
             lbl_805FB8C8[0] = 0;
         }
         sp8 = *(u32*)(e + 0x50);
-        fn_801E4B2C(lbl_8048A8B4, &sp8);
+        fn_801E4B2C(gAsyncFileQueue, &sp8);
         *(s32*)(e + 0x70) = 1;
     }
     return 1;

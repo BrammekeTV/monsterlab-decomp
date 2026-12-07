@@ -22,7 +22,7 @@ void     fn_8011813C(u8* p);                                     // 0x8011813C
 
 extern "C" {
 extern const char lbl_805F8EF0[];   // 0x805F8EF0 (format string)
-extern u8  lbl_805FB248[];          // 0x805FB248 (section table pointer)
+extern u8  gLabBooksSections[];          // 0x805FB248 (section table pointer)
 extern u8  lbl_805FBBE0[];          // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FECD0;            // 0x805FECD0 (float constant)
 extern u8  lbl_805FB260[];          // 0x805FB260 (byte flag)
@@ -238,7 +238,7 @@ BOOL IngredientSelection_MadnessTooHigh(void) {
 // Script callback: formats the current section's page record (PageCounterFormat) and returns the
 // buffer pointer as a BOOL, or 0 when there is no section or no page.
 ScriptValue GetPageString(void) {
-    u8* sec = *(u8**)lbl_805FB248;
+    u8* sec = *(u8**)gLabBooksSections;
     u8* p = NULL;
     if (sec) {
         s32 idx = *(s32*)sec;
@@ -253,7 +253,7 @@ ScriptValue GetPageString(void) {
 // Script callback: forwards the section id to the current section object's virtual slot 0x20.
 // Does nothing when no section table exists or the current index is -1.
 void SetSection(u32 a0) {
-    u8* sec = *(u8**)lbl_805FB248;
+    u8* sec = *(u8**)gLabBooksSections;
     if (!sec) return;
     s32 idx = *(s32*)sec;
     if (idx == -1) return;

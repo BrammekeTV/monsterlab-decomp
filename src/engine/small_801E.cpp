@@ -23,12 +23,12 @@ extern u8  lbl_805FB8C8[];      // 0x805FB8C8 (zlib stream-active flag byte)
 extern s32 lbl_805FB8E8;        // 0x805FB8E8 (script func id)
 extern s32 lbl_805FB8EC;        // 0x805FB8EC (script func id)
 extern u32 lbl_805F9690;        // 0x805F9690 (invalid-handle sentinel)
-extern u32 lbl_805F969C;        // 0x805F969C (invalid-handle sentinel)
+extern u32 gSirInvalidHandle;        // 0x805F969C (invalid-handle sentinel)
 extern const char lbl_805F96A0[]; // 0x805F96A0 (zlib version string)
 extern const char lbl_805F96A8[]; // 0x805F96A8 (format string)
 extern const char lbl_80385DF0[]; // 0x80385DF0 (script name string)
 extern const char lbl_80385E30[]; // 0x80385E30 (script name string)
-extern u8  lbl_8048A8B4[];      // 0x8048A8B4 (object checked by fn_801E5E24)
+extern u8  gAsyncFileQueue[];      // 0x8048A8B4 (object checked by fn_801E5E24)
 extern char lbl_804DD0E0[];     // 0x804DD0E0 (16-byte format buffer)
 extern f32 lbl_80600028;        // 0x80600028
 extern f32 lbl_8060002C;        // 0x8060002C
@@ -119,17 +119,17 @@ u8* fn_801E73E4(u8* p, s32 del) {
 
 // 0x801E5E24
 // Returns TRUE when the two counters at +0x10 and +0x14 are both non-negative. Otherwise
-// returns the result of fn_801E4B00 on the global object at lbl_8048A8B4.
+// returns the result of fn_801E4B00 on the global object at gAsyncFileQueue.
 BOOL fn_801E5E24(u8* p) {
     s32 pending = (*(s32*)(p + 0x10) < 0) || (*(s32*)(p + 0x14) < 0);
     if (!pending) return 1;
-    return fn_801E4B00(lbl_8048A8B4) != 0;
+    return fn_801E4B00(gAsyncFileQueue) != 0;
 }
 
 // 0x801E6BD0
 // Same handle lookup as AsyncFile_IsRequestDone, with 0x88-byte slots and the generation word at +0x74.
 BOOL fn_801E6BD0(u8* obj, u32* handle) {
-    if (*handle == lbl_805F969C) return 0;
+    if (*handle == gSirInvalidHandle) return 0;
     u8* slot = FindHandleSlot(obj, *handle, 0x88, 0x74);
     if (!slot) return 1;
     return *(u32*)(slot + 4) == 0;

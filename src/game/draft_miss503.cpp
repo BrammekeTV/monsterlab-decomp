@@ -30,12 +30,12 @@ extern u8 gWorldState[];
 
 extern "C++" u8 gFlag805FB948;
 extern u8 lbl_803C4298[];
-extern u8 lbl_8040E260[];
-extern u8 lbl_8040E5F0[];
-extern u8 lbl_80556AB0[];
+extern u8 gEffectHandlePool[];
+extern u8 gFrameFx[];
+extern u8 gConnectionLock[];
 extern u8 lbl_80383A88[];
 extern u8 lbl_80383B60[];
-extern s32 lbl_805F95F8;
+extern s32 gCurrentMemPool;
 extern f32 lbl_805FFAB8;
 extern f32 lbl_80600480;
 
@@ -57,7 +57,7 @@ extern "C" {
 // Resets the global state of the 0x8020 subsystem (counters, timers and the pending flag).
 void WiiDriver_Shutdown(u8* arg0) {
     lbl_805FBB6C = 0;
-    OSUnlockMutex(lbl_80556AB0);
+    OSUnlockMutex(gConnectionLock);
     DWC_ClearError();
     fn_802E9CBC(fn_802E925C());
     fn_802E4A90();
@@ -81,8 +81,8 @@ void WiiDriver_Shutdown(u8* arg0) {
 void fn_800084B8(void) {
     *(s32*)(gGame + 0x5C4) = *(s32*)(gGame + 0x5C4) & ~0x2;
     ForceCameraRotateMode(0);
-    fn_80160A28(lbl_8040E260);
-    fn_80162A70(lbl_8040E5F0);
+    fn_80160A28(gEffectHandlePool);
+    fn_80162A70(gFrameFx);
     if (gFlag805FB948 != 0) {
         u8* world = *(u8**)gWorldState;
         s32 v = *(s32*)(world + 0x8);
@@ -163,11 +163,11 @@ void fn_800D7F24(u8* arg0) {
 // they make themselves right after, and the registers are still set when this function reaches its own call.
 void* CollisionPrimitive_Construct(u8* arg0, u8* src, s32 n) {
     *(void**)arg0 = lbl_80383B60;
-    if (lbl_805F95F8 != -1) {
+    if (gCurrentMemPool != -1) {
         (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);
     }
     *(void**)arg0 = lbl_80383A88;
-    if (lbl_805F95F8 != -1) {
+    if (gCurrentMemPool != -1) {
         *(f32*)(arg0 + 0x20) = lbl_805FFAB8;
         *(f32*)(arg0 + 0x24) = lbl_805FFAB8;
         *(f32*)(arg0 + 0x28) = lbl_805FFAB8;

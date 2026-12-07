@@ -49,7 +49,7 @@ extern u8 lbl_803C4298[];            // level info block
 
 extern u8 lbl_80357408[];
 
-extern s32 lbl_803C4E28[];
+extern s32 gCombatPartZoneLoaded[];
 
 extern s32 lbl_805FAFA0;
 
@@ -118,7 +118,7 @@ u8* SkullPuzzle_Init(u8* p) {
 // 0x8003E0A4
 // Re-applies the two stored fighters (lbl_805FB01C / lbl_805FB020) to the battle when the level
 // state is 0x1C: logs a broken torso slot, repairs its HP, creates fresh fighter owner objects
-// (0x5C bytes), then clears the pending list at lbl_803C4E28 and the counters.
+// (0x5C bytes), then clears the pending list at gCombatPartZoneLoaded and the counters.
 void Battle_ReapplyStoredFighters(void) {
     u8* sub = *(u8**)(lbl_805FB01C + 0x1C);
     if (sub != NULL) sub -= 0xC48;
@@ -149,7 +149,7 @@ void Battle_ReapplyStoredFighters(void) {
         FighterStatsSetOwner(lbl_805FB020 + 0x20, owner);
     }
     lbl_805FB024 = 1;
-    for (s32 i = 0; i < lbl_805FB038; i++) lbl_803C4E28[i] = 0;
+    for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB034 = 0;
     lbl_805FB038 = 0;
 }

@@ -4,7 +4,7 @@
 extern "C++" u8* lbl_805FB608;      // 0x805FB608: object; slot +4 is a function pointer called as (p, obj)
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" void* lbl_805FAFB8;    // 0x805FAFB8: global object (+0x6C / +0x78 floats, +0xB4 cursor element)
-extern "C++" void* lbl_805FBBAC;    // 0x805FBBAC: voice SFX handle
+extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC: voice SFX handle
 extern "C++" u32 lbl_805FAFA4;      // 0x805FAFA4: current cursor element hash
 
 extern "C++" f32 lbl_805FC99C;      // 0x805FC99C: float (cursor height)
@@ -202,22 +202,22 @@ void PlayHealthRecoverySound(void) {
     if (lbl_805FAFD8 == NULL) {
         return;
     }
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) {
             v = fn_80209814(v);
         }
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     if (SoundVoice_IsActive(*(s32*)(lbl_805FAFD8 + 0x94)) != 0) {
         return;
     }
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) {
             v = fn_80209814(v);
         }
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     s32 handle = PlaySound(0xC374641Eu, 0, 0, 0, 0, 0);
     *(s32*)(lbl_805FAFD8 + 0x94) = handle;

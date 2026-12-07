@@ -21,8 +21,8 @@ u32     UIGrid_CountValidRows(void* obj);                                  // 0x
 }
 
 extern "C++" void* gScreenSets;                       // 0x805FB654
-extern u8    lbl_805FB50C;                      // 0x805FB50C (GX shadow flags byte)
-extern u8    lbl_805F9212;                      // 0x805F9212 (copy filter value)
+extern u8    gGXShadowFlags;                      // 0x805FB50C (GX shadow flags byte)
+extern u8    gGXCopyFilter;                      // 0x805F9212 (copy filter value)
 extern const char lbl_80383190[];               // 0x80383190 (string)
 extern u8    lbl_80382EA0[];                    // 0x80382EA0 (vtable)
 extern u8    lbl_80382E2C[];                    // 0x80382E2C (vtable)
@@ -132,18 +132,18 @@ s32 UISlideshow_CollectChildren(void* obj, void* list) {
 }
 
 // 0x801A2388
-// Two-phase GX BP register write: clears then sets bit 0x08 of the shadow byte lbl_805FB50C, sending a
-// BP word (0xFE00C000, then 0 or lbl_805F9212 << 14) after each phase. Returns 0.
+// Two-phase GX BP register write: clears then sets bit 0x08 of the shadow byte gGXShadowFlags, sending a
+// BP word (0xFE00C000, then 0 or gGXCopyFilter << 14) after each phase. Returns 0.
 s32 UISlideshow_Draw(void) {
-    u8 flags = lbl_805FB50C & ~0x08;
-    lbl_805FB50C = flags;
+    u8 flags = gGXShadowFlags & ~0x08;
+    gGXShadowFlags = flags;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0;
-    flags = lbl_805FB50C | 0x08;
-    u8 filter = lbl_805F9212;
-    lbl_805FB50C = flags;
+    flags = gGXShadowFlags | 0x08;
+    u8 filter = gGXCopyFilter;
+    gGXShadowFlags = flags;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000;
     GXWGFifo._u8 = 0x61;

@@ -42,8 +42,8 @@ void  fn_801F0658(f32 t);                                       // 0x801F0658
 
 extern u8   gAudio[];                                           // 0x8048A8F0 region (audio state)
 
-extern u8   lbl_80386C10[];                                     // 0x80386C10 (save error messages)
-extern u8   lbl_8047C790[];                                     // 0x8047C790
+extern u8   gSaveErrorMessages[];                                     // 0x80386C10 (save error messages)
+extern u8   gEffectEntryList[];                                     // 0x8047C790
 extern const char lbl_805F9914[];                               // 0x805F9914
 
 extern f32  lbl_805FB80C;                                       // 0x805FB80C
@@ -93,10 +93,10 @@ void Save_ReportError(s32 code, const u8* msg) {
     case -64:  off = 0x220; break;
     case -128: off = 0x23C; break;
     default:
-        OSReport((const char*)(lbl_80386C10 + 0x260), code);
+        OSReport((const char*)(gSaveErrorMessages + 0x260), code);
         goto done;
     }
-    OSReport((const char*)(lbl_80386C10 + off), m);
+    OSReport((const char*)(gSaveErrorMessages + off), m);
 done:
     if (lbl_805FBB24 != NULL) lbl_805FBB24(code);
 }
@@ -128,12 +128,12 @@ s32 fn_8000AF80(u8* p, s32 up, s32 unused, s32 which) {
     if (*(u32*)(p + 0x3C) & 2) {
         AudioSetPaused(gAudio, 1);
         *(u8*)((u8*)gScreenSets + 0x94) = 1;
-        lbl_8047C790[2] = 1;
+        gEffectEntryList[2] = 1;
         lbl_805FB80C = 0.0f;
     } else {
         AudioSetPaused(gAudio, 0);
         *(u8*)((u8*)gScreenSets + 0x94) = 0;
-        lbl_8047C790[2] = 0;
+        gEffectEntryList[2] = 0;
     }
     if (up != 0) {
         *(f32*)(p + 0x144) = fn_801F0650();

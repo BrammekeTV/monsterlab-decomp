@@ -334,7 +334,7 @@ typedef struct SirActionTable {
 #define UI_FONT_PAGES           64     // page pointers at +0x24..+0x123
 #define UI_FONT_LIST_SIZE       0x0C   // slot 0xDB4 (lbl_805FB660)
 #define UI_DRAW_SIZE            0x408  // slot 0xDB8 (lbl_805FB658)
-#define UI_PAD_SIZE             0x20   // slot 0xDBC (lbl_805FB670)
+#define UI_PAD_SIZE             0x20   // slot 0xDBC (gUIPadState)
 
 // ---------------------------------------------------------------------------------------------
 // Screen state machines (header slot 0xD98: the screen list; slot 0xD9C: the HUD, which holds up
@@ -370,7 +370,7 @@ enum {
 
 // ---------------------------------------------------------------------------------------------
 // Effect definitions (header slots 0x82C-0x840) and object pools (slots 0x10, 0x418).
-// GameSession_Start gives the two definition tables to the managers lbl_8047C790 (0x70-byte entries)
+// GameSession_Start gives the two definition tables to the managers gEffectEntryList (0x70-byte entries)
 // and lbl_8047C7AC (0x80-byte entries). The schemas in sir_loader.cpp name the reader of each
 // field. An entry's pool pointers name memory the game initialises itself (fn_801EB908).
 // A pool is the object NodePool_Construct builds: {items per block, item size, alignment, in use, free

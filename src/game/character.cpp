@@ -158,7 +158,7 @@ void   EntityHandle_Pack(void* anim, void* child);                              
 
 void   fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6);                                            // 0x801BBAC0
 
-extern u32         lbl_805FB854;          // 0x805FB854 (32-bit frame counter)
+extern u32         gEngineFrameCounter;          // 0x805FB854 (32-bit frame counter)
 
 extern f32         lbl_805FD3DC;          // 8.0f
 }
@@ -252,7 +252,7 @@ extern const char* const lbl_80389058[];
 
 extern const char lbl_80358FD8[];
 
-extern u8 lbl_8047C760[];
+extern u8 gParticleEffectMgr[];
 
 void Entity_Character_UpdateGroundContact(u8* p);                                                            // 0x800558BC
 
@@ -433,11 +433,11 @@ extern f32 lbl_805FD25C;            // 0x805FD25C
 
 extern f32 lbl_805FD268;            // 0x805FD268
 
-extern const char lbl_805F8200[];   // 0x805F8200 (empty string)
+extern const char gEmptyString[];   // 0x805F8200 (empty string)
 
-extern const char lbl_80354800[];   // 0x80354800 (string)
+extern const char gStrNotFound[];   // 0x80354800 (string)
 
-extern const char lbl_8035480C[];   // 0x8035480C (string)
+extern const char gStrNotFoundUpper[];   // 0x8035480C (string)
 }
 
 struct StringTable;
@@ -571,7 +571,7 @@ extern u8   lbl_80359038[];           // 0x80359038 (vtable)
 // Vtable / function-pointer call shapes used below.
 typedef u8* (*GetRecFn)(u8* self);
 
-extern void* lbl_805FB5F8;
+extern void* gCurrentCamera;
 
 extern u8 lbl_80412B20[];
 
@@ -596,7 +596,7 @@ extern f32 lbl_805FD248;
 
 void Entity_TakeDamage(void* p, void* q, s32 a, s32 b, f32* vec, f32 scale);
 
-extern u32 lbl_805FB9A4;                                          // 0x805FB9A4
+extern u32 gWorldLockFlag;                                          // 0x805FB9A4
 
 extern f32 lbl_80359840[];                                        // 0x80359840 (4 floats)
 
@@ -1011,7 +1011,7 @@ void Entity_CompositeCharacter_DrawToTarget(u8* arg0) {
         *(s32*)(rec + 8) |= 2;
 
         for (s32 i = 0; i < count; i++) {
-            u8* cam = (u8*)lbl_805FB5F8;
+            u8* cam = (u8*)gCurrentCamera;
             u8* e = fn_801DA788((*(GetRecFn*)(*(u8**)r28 + 0xC))(r28), i);
             f32 f9 = *(f32*)(e + 0x14);
             f32 f8 = *(f32*)(e + 0x18);
@@ -1471,21 +1471,21 @@ void* CharacterSetPresetMonster(u8* obj, s32 preset, s32 arg2) {
     s32 id = TextIdFromHash(*(u32*)(spec + 0x4));
     const char* name;
     if (id == -1) {
-        name = lbl_80354800;
+        name = gStrNotFound;
     } else if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         const char** arr = *(const char***)t;
         u32 idx = (u32)id & 0x7FFFFFFFu;
         if (arr != NULL && idx < *(u32*)(t + 0xC)) name = arr[idx];
-        else name = lbl_805F8200;
+        else name = gEmptyString;
     } else {
         u8* t = (u8*)gStringTable;
         const char** arr = *(const char***)t;
         if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) {
             name = arr[(u32)id];
         } else {
-            name = lbl_805F8200;
-            if (id == -1) name = lbl_8035480C;   // unreachable: id == -1 handled above
+            name = gEmptyString;
+            if (id == -1) name = gStrNotFoundUpper;   // unreachable: id == -1 handled above
         }
     }
     if (name != NULL) MonsterSetName(obj + 0x898, name);
@@ -1770,7 +1770,7 @@ void CharacterBase_Activate(u8* arg0, s32 arg1) {
                 pos[1] = *(f32*)(p + 0x4);
                 pos[2] = *(f32*)(p + 0x8);
                 pos[3] = 0.0f;
-                SpawnEffectAt(lbl_8047C760, fx, pos, NULL);
+                SpawnEffectAt(gParticleEffectMgr, fx, pos, NULL);
                 PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x9C) + 0x1F0), 0, *(u8**)(arg0 + 0x4), 0);
             }
         }
@@ -2436,7 +2436,7 @@ s32 CharacterBase_OnImpact(u8* arg0, u8* arg1) {
     pos[1] = my;
     pos[2] = mz;
     pos[3] = lbl_805FD300;
-    SpawnEffectAt(lbl_8047C760, *(u32*)(info + 0x58), pos, &fx);
+    SpawnEffectAt(gParticleEffectMgr, *(u32*)(info + 0x58), pos, &fx);
     if (fx != NULL) {
         u8* c = *(u8**)(arg1 + 0x68);
         f32 d[4];
@@ -2615,7 +2615,7 @@ void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg
 
     f32 mult = 1.0f;
     if (arg2 < 0xE) mult = *(f32*)(*(u8**)(arg0 + 0x9C) + arg2 * 4 + 0x204);
-    if (gFlag805FB948 == 0 || lbl_805FB9A4 == 0) scale *= mult;
+    if (gFlag805FB948 == 0 || gWorldLockFlag == 0) scale *= mult;
 
     if (arg2 == 0) {
         s32 minStr = *(s32*)(arg0 + 0x634);
@@ -2637,7 +2637,7 @@ void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg
         f32 health = *(f32*)(obj + 0x24);
         if (health > 0.0f) {
             *(f32*)(obj + 0x24) = health - scale;
-            u32 now = lbl_805FB854;
+            u32 now = gEngineFrameCounter;
             if (now - *(u32*)(arg0 + 0xC4) > 3u) {
                 u8* d = *(u8**)(arg0 + 0x9C);
                 if (d != 0 && ((*(u32*)(d + 0x6C) >> 27) & 0xF)) TriggerDoAction(d + 0x6C, arg0, arg1);
@@ -2729,7 +2729,7 @@ void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg
                     pos[1] = *(f32*)(arg0 + 0x1C);
                     pos[2] = *(f32*)(arg0 + 0x20);
                     pos[3] = 0.0f;
-                    SpawnEffectAt(lbl_8047C760, (u32)effect, pos, &spawned);
+                    SpawnEffectAt(gParticleEffectMgr, (u32)effect, pos, &spawned);
                 }
                 if (spawned != 0) {
                     if (arg4 != 0) {
@@ -2805,7 +2805,7 @@ void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
     *(f32*)(arg0 + 0x168) = arg2[2];
     u8* item = *(u8**)(arg0 + 0x15C);
     if (item != NULL) {
-        fn_801C83AC(lbl_8047C760, item);
+        fn_801C83AC(gParticleEffectMgr, item);
         *(u8**)(arg0 + 0x15C) = NULL;
     }
     if (arg1 != 0) {
@@ -2815,7 +2815,7 @@ void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
         pos[1] = *(f32*)(base + 0x4) + *(f32*)(arg0 + 0x164);
         pos[2] = *(f32*)(base + 0x8) + *(f32*)(arg0 + 0x168);
         pos[3] = lbl_805FD300;
-        SpawnEffectAt(lbl_8047C760, arg1, pos, (u8**)(arg0 + 0x15C));
+        SpawnEffectAt(gParticleEffectMgr, arg1, pos, (u8**)(arg0 + 0x15C));
     }
 }
 
@@ -3366,7 +3366,7 @@ void CharacterResetGroundState(u8* ch, s32 mode, s32 force) {
         *(f32*)(ch + 0x7A8) = zero;
         *(f32*)(ch + 0x7AC) = one;
         *(s32*)(ch + 0x78C) = 1;
-        *(u32*)(ch + 0x794) = lbl_805FB854;
+        *(u32*)(ch + 0x794) = gEngineFrameCounter;
         *(f32*)(ch + 0x798) = *(f32*)(info + 0x0);
         *(f32*)(ch + 0x79C) = *(f32*)(info + 0x4);
         *(f32*)(ch + 0x7A0) = *(f32*)(info + 0x8);
@@ -3591,7 +3591,7 @@ void CharacterBase_Die(u8* arg0) {
         pos[1] = *(f32*)(arg0 + 0x1C);
         pos[2] = *(f32*)(arg0 + 0x20);
         pos[3] = lbl_805FD300;
-        SpawnEffectAt(lbl_8047C760, effect, pos, (u8**)&handle);
+        SpawnEffectAt(gParticleEffectMgr, effect, pos, (u8**)&handle);
     }
     if (handle != NULL) {
         u8* target = *handle;

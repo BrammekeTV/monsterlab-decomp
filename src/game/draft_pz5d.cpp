@@ -89,14 +89,14 @@ s32  fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);  // 0x801C1960
 }
 
 extern "C" {
-extern u8  lbl_805FB50C;   // 0x805FB50C (GX shadow flags byte)
+extern u8  gGXShadowFlags;   // 0x805FB50C (GX shadow flags byte)
 extern s32 lbl_805FB4C4;   // 0x805FB4C4
 extern s32 lbl_805FB4CC;   // 0x805FB4CC
 extern u8* lbl_805FB4D0;   // 0x805FB4D0
 
 extern u8*  gBattle;       // 0x805FBBB8 (+0xA00 fighters[2])
 extern f32 lbl_8060055C;   // 0x8060055C (float constant)
-extern void* lbl_805FBBAC;  // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;  // 0x805FBBAC (voice SFX handle)
 extern u8  lbl_80478570[];  // 0x80478570
 extern s32 lbl_805F95D4;    // 0x805F95D4
 extern s32 lbl_805F95D8;    // 0x805F95D8
@@ -122,7 +122,7 @@ extern s32 lbl_80600620;   // 0x80600620 (table index)
 extern s32 lbl_80600624;   // 0x80600624 (table index)
 extern s32 lbl_80600628;   // 0x80600628 (flag id)
 extern s32 lbl_8060062C;   // 0x8060062C (flag id)
-extern s32 lbl_805FB514;   // 0x805FB514 (GX shadow word)
+extern s32 gGXShadowWord;   // 0x805FB514 (GX shadow word)
 extern f32 lbl_805FF7E4;   // 0x805FF7E4 (float constant)
 extern f32 lbl_805FF7F0;   // 0x805FF7F0 (float constant, -1.0)
 extern f32 lbl_805FF7F4;   // 0x805FF7F4 (float constant, 1.0)
@@ -151,9 +151,9 @@ void fn_80188768(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     f32 scaleY = *(f32*)(arg1 + 0xC);
     f32 offX = *(f32*)(arg1 + 0x10);
     f32 offY = *(f32*)(arg1 + 0x14);
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 2) {
-        lbl_805FB50C = flags & ~2;
+        gGXShadowFlags = flags & ~2;
         if (flags & 1) {
             GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
             GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
@@ -431,9 +431,9 @@ void UIOverlay_EndPass(void) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 1) {
-        lbl_805FB50C = flags & 0xFE;
+        gGXShadowFlags = flags & 0xFE;
         if (flags & 2) {
             GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
             GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 1;
@@ -464,16 +464,16 @@ void UIOverlay_EndPass(void) {
     s32 c3 = ClampByte((s32)(lbl_805FF7FC * col[3]));
     GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100C;
     GXWGFifo._u32 = (u32)(c3 | (c2 << 8) | (c0 << 24) | (c1 << 16));
-    flags = lbl_805FB50C;
+    flags = gGXShadowFlags;
     if (flags & 4) {
-        s32 v = lbl_805FB514 | 0x40;
-        lbl_805FB50C = flags & ~4;
-        lbl_805FB514 = v;
+        s32 v = gGXShadowWord | 0x40;
+        gGXShadowFlags = flags & ~4;
+        gGXShadowWord = v;
         GXWGFifo._u8 = 0x61; GXWGFifo._u32 = (u32)v | 0x43000000u;
         GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xF33F0000;
     }
     fn_801514F0();
-    lbl_805FB50C &= ~8;
+    gGXShadowFlags &= ~8;
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00C000;
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000001;
@@ -671,10 +671,10 @@ static void AnimEntryFire(u8* self, u8* e) {
     case 3: {
         s32 snd = fn_801AA794(e);
         if (snd != 0) {
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySoundAt((void*)(uintptr_t)snd, 0, NULL, 0);
         }

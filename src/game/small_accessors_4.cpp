@@ -13,8 +13,8 @@ extern u8  lbl_803C4298[];        // 0x803C4298 (level info block: +0x38 the con
 extern u8  lbl_805FB1E8[];        // 0x805FB1E8 (last random roll)
 extern u8  lbl_805FB1F4[];        // 0x805FB1F4 (playtest flag)
 extern u8  lbl_805FB1A1[];        // 0x805FB1A1 (camera moving flag)
-extern u8  lbl_805FB2CC[];        // 0x805FB2CC (continue slot)
-extern u8  lbl_805FB2C8[];        // 0x805FB2C8 (current slot)
+extern u8  gSaveContinueSlot[];        // 0x805FB2CC (continue slot)
+extern u8  gSaveCurrentSlot[];        // 0x805FB2C8 (current slot)
 
 extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 
@@ -55,12 +55,12 @@ u32 IsCameraMoving(void) {
 
 // 0x801038B0
 s32 SaveManager_GetContinueSlot(void) {
-    return *(s32*)lbl_805FB2CC;
+    return *(s32*)gSaveContinueSlot;
 }
 
 // 0x801038B8
 s32 SaveManager_GetCurrentSlot(void) {
-    return *(s32*)lbl_805FB2C8;
+    return *(s32*)gSaveCurrentSlot;
 }
 
 // 0x80221E9C

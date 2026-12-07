@@ -52,20 +52,20 @@ extern "C++" void* gScreenSets;          // 0x805FB654
 extern u8   gWorldState[];               // 0x803E6D00
 extern "C++" s32   gZoneResourceSize;    // 0x805FB94C
 
-extern u8   lbl_8047C760[];              // 0x8047C760 (effect manager)
-extern u8   lbl_80559D78[];              // 0x80559D78 (0x28-byte audio voice records)
+extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
+extern u8   gSoundVoiceRecords[];              // 0x80559D78 (0x28-byte audio voice records)
 extern const char lbl_805F9558[];        // 0x805F9558 ("%s: %s")
-extern u8   lbl_805FB0E0[];              // 0x805FB0E0 (byte flag: set when a conversation starts)
+extern u8   gConversationStarted[];              // 0x805FB0E0 (byte flag: set when a conversation starts)
 extern u8   lbl_805FB0E4;                // 0x805FB0E4
 extern u32  lbl_805FB0EC;                // 0x805FB0EC (pending conversation id)
-extern u8   lbl_805FB0F8[];              // 0x805FB0F8 (pointer slot: conversation text widget)
-extern u8*  lbl_805FB490;                // 0x805FB490 (current register table)
-extern u8*  lbl_805FB494;                // 0x805FB494 (spare register table)
+extern u8   gConversationTextWidget[];              // 0x805FB0F8 (pointer slot: conversation text widget)
+extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
+extern u8*  gPadRegTableSpare;                // 0x805FB494 (spare register table)
 extern s32  lbl_805FB6B8;                // 0x805FB6B8
 extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
 extern s32  lbl_805FBA70;                // 0x805FBA70 (fade state 0..3)
 extern u32  lbl_805FBA74;                // 0x805FBA74 (fade state start tick)
-extern u8   lbl_805FBA7C;                // 0x805FBA7C (fade alpha)
+extern u8   gHomeButtonIconFade;                // 0x805FBA7C (fade alpha)
 extern u8*  lbl_805FBBE0;                // 0x805FBBE0 (save block pointer)
 extern f32  lbl_805FF084;                // 0x805FF084 (float constant)
 extern f32  lbl_805FF830;                // 0x805FF830 (float constant)
@@ -94,7 +94,7 @@ static BOOL PadEntryHeld(u8* table, s32 idx) {
 // blocks it, otherwise remembers the id for later; then resets the exploration prompt / HUD state.
 void StartConversationID(u32 a0) {
     fn_8018DEF4(gScreenSets);
-    lbl_805FB0E0[0] = 1;
+    gConversationStarted[0] = 1;
     u8* w = (u8*)ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu);
     s32 show = 0;
     if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL
@@ -104,9 +104,9 @@ void StartConversationID(u32 a0) {
         show = 1;
     }
     if (show != 0) {
-        *(void**)lbl_805FB0F8 = UIWidgetFindChild(w, 0xF8F01FECu);
+        *(void**)gConversationTextWidget = UIWidgetFindChild(w, 0xF8F01FECu);
         void* second = UIWidgetFindChild(w, 0x9D8A77u);
-        UISetText(*(void**)lbl_805FB0F8, NULL, 1);
+        UISetText(*(void**)gConversationTextWidget, NULL, 1);
         UISetText(second, NULL, 1);
         if (WorldGetPhase(gGame + 0xD5F0) == 2) {
             ScreenSetsActivate(gScreenSets, 0x7A1060A7u);
@@ -149,10 +149,10 @@ void StartConversationID(u32 a0) {
 // 0x80147554
 // Pad edge query: the button is held in the current register table but not in the spare one.
 BOOL PadButtonPressedEdge(s32 button) {
-    if (PadEntryHeld(lbl_805FB494, button)) {
+    if (PadEntryHeld(gPadRegTableSpare, button)) {
         return 0;
     }
-    return PadEntryHeld(lbl_805FB490, button) != 0;
+    return PadEntryHeld(gPadRegTable, button) != 0;
 }
 
 // 0x801629D0
@@ -302,7 +302,7 @@ void AttachedEffects_ReleaseRecord(u8* arg0, s32 arg1) {
         for (s32 i = 0; i < 8; i++) {
             u8* h = *(u8**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x88);
             if (h != NULL) {
-                fn_801C83AC(lbl_8047C760, h);
+                fn_801C83AC(gParticleEffectMgr, h);
                 *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x88) = NULL;
                 *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x68) = NULL;
                 *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0xA8) = NULL;
@@ -351,24 +351,24 @@ void HomeButtonIcon_UpdateFade(void) {
     f32 t = (f32)(ticks / (OS_TIMER_CLOCK / 1000));
     switch (lbl_805FBA70) {
     case 1:
-        lbl_805FBA7C = (u8)(s32)(255.9f * (t / 250.0f));     // lbl_806002E4 / lbl_806002E8
+        gHomeButtonIconFade = (u8)(s32)(255.9f * (t / 250.0f));     // lbl_806002E4 / lbl_806002E8
         if (t >= 250.0f) {
             lbl_805FBA74 = OSGetTick();
             lbl_805FBA70 = 2;
-            lbl_805FBA7C = 0xFF;
+            gHomeButtonIconFade = 0xFF;
         }
         break;
     case 2:
-        lbl_805FBA7C = 0xFF;
+        gHomeButtonIconFade = 0xFF;
         if (t >= 1000.0f) {                                   // lbl_806002EC
             lbl_805FBA74 = OSGetTick();
             lbl_805FBA70 = 3;
         }
         break;
     case 3:
-        lbl_805FBA7C = (u8)(s32)(255.9f * ((250.0f - t) / 250.0f));
+        gHomeButtonIconFade = (u8)(s32)(255.9f * ((250.0f - t) / 250.0f));
         if (t >= 250.0f) {
-            lbl_805FBA7C = 0;
+            gHomeButtonIconFade = 0;
             lbl_805FBA70 = 0;
         }
         break;
@@ -387,18 +387,18 @@ void DebugMenu_FormatLabel(u8* arg0, const char* arg1) {
 // them), stops the voice and resets the record; then tells the audio manager to release it.
 void SoundVoice_ReleaseSound(u8* arg0) {
     if (arg0 != NULL && *(u16*)(arg0 + 0xC) != 0) {
-        u8* ent = lbl_80559D78;
+        u8* ent = gSoundVoiceRecords;
         for (s32 i = 0; i < 0x100; i++) {
             u8* owner = *(u8**)ent;
             if (owner != NULL && *(u8**)owner == arg0) {
                 s32 off = (((u32)i | 0x0AB00000u) & 0xFFFFFu) * 0x28;
-                u8* rec = lbl_80559D78 + off;
+                u8* rec = gSoundVoiceRecords + off;
                 s32 handle = *(s32*)(rec + 0x14);
                 if (handle != -1) {
                     fn_801FF2A8(gAudio, handle);
                     *(s32*)(rec + 0x14) = -1;
                 }
-                *(void**)(lbl_80559D78 + off) = NULL;
+                *(void**)(gSoundVoiceRecords + off) = NULL;
                 *(s32*)(rec + 0x4) = lbl_805FB6B8;
                 *(f32*)(rec + 0x8) = 0.0f;               // lbl_806004F0
                 *(f32*)(rec + 0xC) = 0.0f;

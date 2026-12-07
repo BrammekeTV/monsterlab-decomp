@@ -59,7 +59,7 @@ void* MemAllocCounted(s32 n);                                             // 0x8
 void* fn_80209814(void* v);                                           // 0x80209814
 }
 
-extern "C++" void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
+extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC (voice SFX handle)
 
 extern "C" {
 void  Challenge_PlayChatter2(void);                                        // 0x80023160
@@ -141,31 +141,31 @@ static void ObjControllerCall(u8* o, s32 arg) {
     (*(VFnI*)(*(u8**)(o + 0x138) + 0x2C))(o, arg);
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (inlined four times in the original).
+// Creates the voice SFX handle gVoiceSfxHandle once (inlined four times in the original).
 static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
 // Creates the voice SFX handle on first use (MemAllocCounted, then fn_80209814 if that returned non-NULL).
 static void EnsureVoiceSfx(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 }
 
-// Lazily creates the voice SFX handle (lbl_805FBBAC) the first time a sound is played.
+// Lazily creates the voice SFX handle (gVoiceSfxHandle) the first time a sound is played.
 static inline void EnsureVoiceHandle() {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 

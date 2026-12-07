@@ -39,7 +39,7 @@ f32   fn_8018BE30(void* obj, f32 a);
 extern u8*   gBattle;               ORIG(0x805FBBB8)
 extern u8    gBattleAnims;          ORIG(0x805F8598)
 extern u8*   gBattleCamera;         ORIG(0x805FB014)
-extern u8    lbl_805FB1C0, lbl_805FB1C1;
+extern u8    gBattleMirrorY, gBattleMirrorX;
 extern const u32 kAbilityEffects[]; // 0x80388258
 
 struct AttackSequence {
@@ -156,8 +156,8 @@ static void UpdateCamera(AttackSequence* a) {
         f32 t = fn_8018BE30(shot, 0.0f) - 1.0f;
         if (t > -0.0001f && t < 0.0001f) {
             a->cameraDone = 1;
-            lbl_805FB1C0 = 0;
-            lbl_805FB1C1 = 0;
+            gBattleMirrorY = 0;
+            gBattleMirrorX = 0;
             ((void (*)(void*, void*))VT(cam, 0x84))(cam, fn_8003F7DC());
         } else {
             a->cameraDone = 0;

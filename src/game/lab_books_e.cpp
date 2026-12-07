@@ -7,7 +7,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  lbl_805FB248[];                   // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                   // 0x805FB248 (lab books section table pointer)
 extern u8  lbl_805FB250[];                   // 0x805FB250 (texture pointer, released by PartInfo_UnloadModel)
 extern u8  lbl_805FB254[];                   // 0x805FB254 (texture pointer, released by PartInfo_UnloadModel)
 extern u8  lbl_805FB290[];                   // 0x805FB290 (byte flag)
@@ -16,7 +16,7 @@ extern u8  lbl_805F8F20[];                   // 0x805F8F20 (pointer to the selec
 extern u8  lbl_805FBBE0[];                   // 0x805FBBE0 (save block pointer)
 extern u8  lbl_803E6B28[];                   // 0x803E6B28 (list entry record: +0 kind, +4 index)
 extern u8  lbl_803E6B34[];                   // 0x803E6B34 (list entry record: +0 kind, +4 index)
-extern const char lbl_805F8200[];            // 0x805F8200 (empty string, fallback text)
+extern const char gEmptyString[];            // 0x805F8200 (empty string, fallback text)
 struct StringTable;
 extern "C++" StringTable* gStringTable;                   // 0x805FB910
 extern void* gLab;                           // 0x805FBBC8
@@ -62,10 +62,10 @@ static void CallVoidVirt(u8* obj, s32 off) {
     fn(obj);
 }
 
-// Badges section: lbl_805FB248 -> table pointer -> +8 sub-object (NULL if the table is missing).
+// Badges section: gLabBooksSections -> table pointer -> +8 sub-object (NULL if the table is missing).
 // Its vfunc[0x28] with the "badges" hash returns the badge page object (NULL if none).
 static u8* BadgesObj(void) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     u8* sec = *(u8**)(top + 8);
     if (sec == 0) return 0;
@@ -77,7 +77,7 @@ static u8* BadgesObj(void) {
 static const char* StringTableEntry(u32 index, s32 byteOff) {
     u8* st = (u8*)gStringTable;
     u8* strings = *(u8**)st;
-    if (strings == 0 || *(u32*)(st + 0xc) <= index) return lbl_805F8200;
+    if (strings == 0 || *(u32*)(st + 0xc) <= index) return gEmptyString;
     return *(const char**)(strings + byteOff);
 }
 

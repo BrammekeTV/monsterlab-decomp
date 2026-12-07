@@ -49,7 +49,7 @@ void  fn_801B55F4(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
 
 extern const char lbl_80355530[];   // 0x80355530
 extern const char lbl_805F8270[];   // 0x805F8270 ("hanging")
-extern s32 lbl_803C4E28[];          // 0x803C4E28
+extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28
 extern u8  lbl_80400FF0[];          // 0x80400FF0 (GX state block)
 extern u8  lbl_804FD9E0[];          // 0x804FD9E0 (fade quad vertices, 0x18 bytes each)
 extern f32 lbl_804FDA60[];          // 0x804FDA60 (3x4 transform)
@@ -72,7 +72,7 @@ extern f32 lbl_805FB510;            // 0x805FB510
 extern void* lbl_805FB658;          // 0x805FB658
 
 extern u8* lbl_805FBA78;            // 0x805FBA78
-extern u8  lbl_805FBA7C;            // 0x805FBA7C
+extern u8  gHomeButtonIconFade;            // 0x805FBA7C
 extern u8* lbl_805FBBE0;            // 0x805FBBE0
 
 extern f32 lbl_805FF5A8;            // 0x805FF5A8 (time scale)
@@ -81,16 +81,16 @@ extern f32 lbl_805FF5A8;            // 0x805FF5A8 (time scale)
 extern "C" {
 
 // 0x801FC1EC
-// Draws the full-screen fade quad: with lbl_805FBA7C (alpha byte) nonzero, sets the four vertex
+// Draws the full-screen fade quad: with gHomeButtonIconFade (alpha byte) nonzero, sets the four vertex
 // colours of lbl_804FD9E0 (stride 0x18, colour at +8) to white with alpha = byte / 255 and draws
 // the quad through UIRenderModule_DrawQuad, then writes the two BP register commands.
 void HomeButtonIcon_Draw(void) {
-    if (lbl_805FBA7C == 0) return;
+    if (gHomeButtonIconFade == 0) return;
     UIRenderModule_BeginFrame(lbl_805FB658);
     UIRenderModule_EndFrame(lbl_805FB658);
     fn_801542DC();
     f32 one = 1.0f;
-    f32 alpha = (1.0f / 255.0f) * (f32)lbl_805FBA7C;
+    f32 alpha = (1.0f / 255.0f) * (f32)gHomeButtonIconFade;
     for (s32 i = 0; i < 4; i++) {
         s32 r = (s32)(255.0f * one);
         s32 g = (s32)(255.0f * one);
@@ -172,14 +172,14 @@ static void LightningSlotClear(u8* mgr, s32 idx) {
 
 // 0x8001D718
 // Updates the lightning/operating-table manager for slot idx: refreshes the hit-test flag of the
-// three table buttons from lbl_803C4E28 (all parts loaded), and when the slot's selection index
+// three table buttons from gCombatPartZoneLoaded (all parts loaded), and when the slot's selection index
 // (+0x198) differs from the applied one (+0x19C) swaps the slot's part: the old one is released
 // (unless it is one of the five preset parts), the new one is created with LimbSpawnForPart and the
 // slot object's flags updated (bit 1 cleared/set, 0x8000 set). Slot stride 0x1A4, list at +8.
 void LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot) {
     s32 allLoaded = 1;
     for (s32 i = 0; i < lbl_805FB034; i++) {
-        if (lbl_803C4E28[i] == 0) allLoaded = 0;
+        if (gCombatPartZoneLoaded[i] == 0) allLoaded = 0;
     }
     lbl_805FAF78[0xA8C] = (u8)allLoaded;
     u8 v = lbl_805FAF78[0xA8C];
@@ -203,7 +203,7 @@ void LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot) {
 
     s32 ok = 1;
     for (s32 i = 0; i < lbl_805FB034; i++) {
-        if (lbl_803C4E28[i] == 0) ok = 0;
+        if (gCombatPartZoneLoaded[i] == 0) ok = 0;
     }
     if (cnt <= 0) return;
     if (ok != 0) {

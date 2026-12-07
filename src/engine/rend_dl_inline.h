@@ -41,15 +41,15 @@ extern s32  lbl_805FB4EC;               // 0x805FB4EC (display lists left)
 extern s32  (*lbl_805FB4F0)(void);      // 0x805FB4F0 (optional callback asked at frame start)
 extern s32  lbl_805FB500;               // 0x805FB500
 extern s32  lbl_805FB504;               // 0x805FB504
-extern u8   lbl_805FB50C;               // 0x805FB50C (GX shadow flags byte)
-extern u8   lbl_805FB50D;               // 0x805FB50D (GX shadow mask byte)
-extern s32  lbl_805FB514;               // 0x805FB514 (GX shadow word)
+extern u8   gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
+extern u8   gGXShadowMask;               // 0x805FB50D (GX shadow mask byte)
+extern s32  gGXShadowWord;               // 0x805FB514 (GX shadow word)
 extern s32  lbl_805FB518;               // 0x805FB518 (frame counter)
 extern s32  lbl_805FB51C;               // 0x805FB51C
-extern s32  lbl_805FB520;               // 0x805FB520
+extern s32  gPendingRenderMode;               // 0x805FB520
 extern s32  lbl_805F9214;               // 0x805F9214
-extern s32  lbl_805F9234;               // 0x805F9234 (viewport width)
-extern s32  lbl_805F9238;               // 0x805F9238 (viewport height)
+extern s32  gViewportWidth;               // 0x805F9234 (viewport width)
+extern s32  gViewportHeight;               // 0x805F9238 (viewport height)
 }
 
 static inline void Bp(u32 v)  { GXWGFifo._u8 = 0x61; GXWGFifo._u32 = v; }

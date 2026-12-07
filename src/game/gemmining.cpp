@@ -151,7 +151,7 @@ extern f32 lbl_80347548[];       // 0x80347548 (3 floats)
 
 extern s32 lbl_805FAFF4;         // 0x805FAFF4
 
-extern void* lbl_805FBBAC;       // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;       // 0x805FBBAC (voice SFX handle)
 
 typedef void (*ElemVFn)(u8*, s32);
 
@@ -522,10 +522,10 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
         u8* target = *(u8**)(arg0 + 0x10);
         if (target != NULL && *(s32*)(target + 0x8) == 1) {
             *(u8**)(arg0 + 0x14) = target;
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0x7336F883u, 0, 0, 0, 0, 0);
             TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.2f, 4);
@@ -546,10 +546,10 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
         if (*(u8**)(arg0 + 0x10) != NULL) anim = Gem_GetShatterElement(*(u8**)(arg0 + 0x10));
         if (anim == NULL) {
             anim = (u8*)UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), 0xBB143141u);
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0xB31D9C02u, 0, 0, 0, 0, 0);
             f32 cy = *(f32*)(arg0 + 0x8);
@@ -826,10 +826,10 @@ void Gem_Update(u8* p, f32 dt) {
             if (cur != NULL) (*(SlotFn*)(*(u8**)(cur + 0x138) + 0x2C))(cur, 2);
         }
         if (*(s32*)(p + 0x4) < *(s32*)(p + 0x0)) return;
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0x961CE754u, 0, 0, 0, 0, 0);
         u8* fx = *(u8**)(p + 0x14);
@@ -889,10 +889,10 @@ void Gem_Update(u8* p, f32 dt) {
             q = *(u8**)(p + 0x1C);
             if (*(s32*)(q + 0x10) != 0) fn_8019BC80(q, 1);
         }
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0x22102C0Eu, 0, 0, 0, 0, 0);
         *(s32*)(p + 0x8) = 6;

@@ -10,13 +10,13 @@ extern "C++" void* gEventMgr;             // 0x805FB6C8
 extern u8  lbl_803C4298[];          // 0x803C4298
 extern u8  lbl_803C7110[];          // 0x803C7110 (three floats)
 extern u8  lbl_803601B8[];          // 0x803601B8 (vtable)
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern u8  lbl_805FBBE0[];          // 0x805FBBE0 (save block pointer)
-extern void* lbl_805FB1C8;          // 0x805FB1C8 (texture/state record pointer)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gQuestCounterState;          // 0x805FB1C8 (texture/state record pointer)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern void* lbl_805FB0F4;          // 0x805FB0F4 (pending voice SFX handle)
-extern u8  lbl_805FB1C0;            // 0x805FB1C0
-extern u8  lbl_805FB1C1;            // 0x805FB1C1
+extern u8  gBattleMirrorY;            // 0x805FB1C0
+extern u8  gBattleMirrorX;            // 0x805FB1C1
 extern const char lbl_805F8D90[];   // 0x805F8D90 (format string)
 extern f32 lbl_805FEA50;            // 0x805FEA50 (float constant)
 extern f32 lbl_805FEAF8;            // 0x805FEAF8 (float constant)
@@ -128,8 +128,8 @@ void NISCamera_Construct(u8* p) {
     *(void**)p = lbl_803601B8;
     *(f32*)(p + 0x44) = lbl_805FEA50;
     *(s32*)(p + 0x78) = 0;
-    lbl_805FB1C0 = 0;
-    lbl_805FB1C1 = 0;
+    gBattleMirrorY = 0;
+    gBattleMirrorX = 0;
     *(s32*)(p + 0x60) = -1;
     *(s32*)(p + 0x64) = -1;
     *(s32*)(p + 0x68) = -1;
@@ -200,7 +200,7 @@ void QuestCounterUpdateNumber(void) {
     if (rec) {
         SysSprintf(buf, lbl_805F8D90, *(s32*)(rec + 0xc), *(s32*)(rec + 0x10));
     } else {
-        s32 v = *(s32*)((u8*)lbl_805FB1C8 + 0x20);
+        s32 v = *(s32*)((u8*)gQuestCounterState + 0x20);
         SysSprintf(buf, lbl_805F8D90, v, v);
     }
     UIText_SetString(0xC216F8BCu, buf);
@@ -210,7 +210,7 @@ void QuestCounterUpdateNumber(void) {
 // Resets the current quest counter state record: clears its count and timers, and releases
 // its texture when the last reference goes away. Then clears the record pointer.
 void QuestCounter_Reset(void) {
-    u8* s = (u8*)lbl_805FB1C8;
+    u8* s = (u8*)gQuestCounterState;
     *(s32*)(s + 0x18) = 0;
     *(f32*)(s + 0x14) = lbl_805FEAF8;
     *(u8*)(s + 0x11) = 0;
@@ -224,7 +224,7 @@ void QuestCounter_Reset(void) {
 }
 
 // 0x800E7530
-// Creates the quest counter state record (0x28 bytes) and stores it in lbl_805FB1C8.
+// Creates the quest counter state record (0x28 bytes) and stores it in gQuestCounterState.
 // Also sets the three floats at lbl_803C7110 to {lbl_805FEAF8, lbl_805FEAFC, lbl_805FEAF8}.
 void fn_800E7530(void) {
     *(f32*)(lbl_803C7110 + 0x0) = lbl_805FEAF8;
@@ -244,7 +244,7 @@ void fn_800E7530(void) {
         *(u8*)(s + 0x1d) = 0;
         *(s32*)(s + 0x20) = 0;
     }
-    lbl_805FB1C8 = s;
+    gQuestCounterState = s;
 }
 
 // 0x800E83B4
@@ -307,15 +307,15 @@ u32 IsMonsterAttackAnimationDone(u32 a0) {
 
 // 0x800E95C0
 // Plays voice SFX object a0 (unless it is null or its flag bit 0 at +5 is set), at the
-// voice slot lbl_805FBBAC, and remembers it in lbl_805FB0F4.
+// voice slot gVoiceSfxHandle, and remembers it in lbl_805FB0F4.
 void PlayVoiceSFX(u32 a0) {
     u8* obj = EntityPtr(a0);
     if (!obj) return;
     if (*(u8*)(obj + 0x5) & 1) return;
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySoundAt(obj, 0, NULL, 2);
     lbl_805FB0F4 = obj;
@@ -345,7 +345,7 @@ void SpawnParticleOnBone(void* a0, u32 a1, s32 a2) {
     pos[1] = *(f32*)(out + 0x28);
     pos[2] = *(f32*)(out + 0x2c);
     pos[3] = lbl_805FEB0C;
-    SpawnEffectAt(lbl_8047C760, a1, pos, 0);
+    SpawnEffectAt(gParticleEffectMgr, a1, pos, 0);
 }
 
 // 0x800EBE3C

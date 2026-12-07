@@ -17,7 +17,7 @@ f32 PathRing_GetElapsed(u8* p);   // 0x8010C194
 }
 
 extern f32 lbl_805F97F0;
-extern f32 lbl_805F98C4;
+extern f32 gMasterVolume;
 extern f32 lbl_805F98C8;
 
 extern f32 lbl_805FC8BC;
@@ -175,7 +175,7 @@ extern "C" f32 fn_801F0650(void) {
 
 // 0x801FFC48
 extern "C" f32 fn_801FFC48(void) {
-    return lbl_805F98C4;
+    return gMasterVolume;
 }
 
 // 0x801FFF1C

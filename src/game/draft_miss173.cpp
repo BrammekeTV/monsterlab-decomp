@@ -58,7 +58,7 @@ extern s32 lbl_80346690[];          // 0x80346690
 extern f32 lbl_803466C0[];          // 0x803466C0
 extern f32 lbl_803466D0[];          // 0x803466D0
 
-extern u8  lbl_8048A8B4[];          // 0x8048A8B4 (archive handle table)
+extern u8  gAsyncFileQueue[];          // 0x8048A8B4 (archive handle table)
 extern u8  lbl_8048A8E0[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
 
 extern u8  lbl_805FB8C8[];          // 0x805FB8C8 (zlib stream-active flag byte)
@@ -308,7 +308,7 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
     }
     if (*(s32*)(p + 0x44) == 0) {
         u32 h = *(u32*)(p + 0x50);
-        if (AsyncFile_IsRequestDone(lbl_8048A8B4, &h) != 0 && *(s32*)p == 0) return 1;
+        if (AsyncFile_IsRequestDone(gAsyncFileQueue, &h) != 0 && *(s32*)p == 0) return 1;
         return 0;
     }
     OSThread* th = *(OSThread**)(p + 0x84);
@@ -325,11 +325,11 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
             lbl_805FB8C8[0] = 1;
             buf[off + 4] = 0xA9;
             *(u8**)(p + 0x78) = buf;
-            *(s32*)(p + 0x50) = AsyncFile_QueueRead(lbl_8048A8B4, *(s32*)(p + 0x54), buf, (len + 0x1F) & 0xFFFFFFE0u,
+            *(s32*)(p + 0x50) = AsyncFile_QueueRead(gAsyncFileQueue, *(s32*)(p + 0x54), buf, (len + 0x1F) & 0xFFFFFFE0u,
                                              *(s32*)(p + 0x68));
         }
         u32 h = *(u32*)(p + 0x50);
-        if (AsyncFile_IsRequestDone(lbl_8048A8B4, &h) != 0) {
+        if (AsyncFile_IsRequestDone(gAsyncFileQueue, &h) != 0) {
             u32 n = *(u32*)(p + 0x7C);
             u32 rem = *(u32*)(p + 0x60) - *(u32*)(p + 0x14);
             *(u8**)(p + 0xC) = *(u8**)(p + 0x78);
@@ -355,7 +355,7 @@ s32 SirLoader_PumpRead(u8* p, s32 wait, f32 t) {
         u32 n = *(u32*)(p + 0x7C);
         u32 rem = *(u32*)(p + 0x60) - *(u32*)(p + 0x14);
         if (!(n < rem)) n = rem;
-        *(s32*)(p + 0x50) = AsyncFile_QueueRead(lbl_8048A8B4, *(s32*)(p + 0x54), *(u8**)(p + 0x78), (n + 0x1F) & 0xFFFFFFE0u,
+        *(s32*)(p + 0x50) = AsyncFile_QueueRead(gAsyncFileQueue, *(s32*)(p + 0x54), *(u8**)(p + 0x78), (n + 0x1F) & 0xFFFFFFE0u,
                                          *(s32*)(p + 0x68) + (s32)(*(u32*)(p + 0x14) >> 11));
     }
     return 0;

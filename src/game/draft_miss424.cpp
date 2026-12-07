@@ -13,12 +13,12 @@ void   UIRender_SetMatrix(void* unused, f32* src);                      // 0x801
 f64    fn_8033F20C(f64 x, f64 y);                                // 0x8033F20C (pow)
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
-extern f32 lbl_804010D8[12];       // 0x804010D8 (3x4 view matrix)
-extern u8  lbl_804129E8[];         // 0x804129E8 (draw statistics)
+extern f32 gViewMatrix[12];       // 0x804010D8 (3x4 view matrix)
+extern u8  gSgDrawStats[];         // 0x804129E8 (draw statistics)
 extern u8  lbl_803C4298[];         // 0x803C4298
 extern u8  lbl_8047C640[];         // 0x8047C640
-extern u8  lbl_8047C760[];         // 0x8047C760 (effect manager)
-extern u8  lbl_805FB50C;           // 0x805FB50C (GX shadow flags byte)
+extern u8  gParticleEffectMgr[];         // 0x8047C760 (effect manager)
+extern u8  gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8  gGame[];                // 0x803B53A0
 extern u8  gWorldState[];          // 0x803E6D00
 }
@@ -39,7 +39,7 @@ extern "C" {
 void Sg_SubmitLight(void* handle, s32 idx) {
     u8* p = (u8*)handle;
     s32 base = idx << 4;
-    const f32* m = lbl_804010D8;
+    const f32* m = gViewMatrix;
 
     if (*(s16*)(p + 0x10) == 1) {
         f32 x = *(f32*)(p + 0x20);
@@ -160,7 +160,7 @@ void Sg_SubmitLight(void* handle, s32 idx) {
         GXWGFifo._f32 = e1;
         GXWGFifo._f32 = e2;
     }
-    *(s32*)(lbl_804129E8 + 0x3C) += 1;
+    *(s32*)(gSgDrawStats + 0x3C) += 1;
 }
 
 // 0x80009BE0
@@ -175,9 +175,9 @@ void fn_80009BE0(void) {
     (void)axis;
     fn_80155724(Camera_GetViewMatrix());
 
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 2) {
-        lbl_805FB50C = flags & ~2;
+        gGXShadowFlags = flags & ~2;
         if (flags & 1) {
             GXWGFifo._u8  = 0x61;
             GXWGFifo._u32 = 0xFE00000Fu;
@@ -244,7 +244,7 @@ void fn_80009BE0(void) {
     }
 
     u8* held = *(u8**)(gGame + 0x138);
-    if (held != NULL) fn_801C849C(lbl_8047C760, held);
+    if (held != NULL) fn_801C849C(gParticleEffectMgr, held);
 }
 
 }

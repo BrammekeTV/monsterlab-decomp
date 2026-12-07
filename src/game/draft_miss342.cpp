@@ -35,14 +35,14 @@ void   ScreenText_Flush(void);                                      // 0x8012189
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 
 extern u8  lbl_803C4298[];
-extern u8  lbl_803C75C8[];
+extern u8  gTextureSlots[];
 extern u8  lbl_803F22D8[];
 
 extern s32 lbl_805FB22C;
-extern s32 lbl_805FB230;
-extern s32 lbl_805FB234;
+extern s32 gNextTextureSlot;
+extern s32 gTextureSlotsInUse;
 extern u8  lbl_805FB228;
-extern u8* lbl_805FB220;
+extern u8* gTextureLoadBuffer;
 extern u8* lbl_805FB224;
 extern s32 lbl_805FBB38;
 
@@ -57,17 +57,17 @@ extern const char lbl_805F9178[];
 
 extern const char lbl_80375E18[];
 
-extern const char lbl_8035480C[];
+extern const char gStrNotFoundUpper[];
 
 // Fills the 0x7D0-entry id table (0x40 bytes each) and resets the table flags.
 // arg5 is the caller's r5 (not set in these functions), passed on to SysSprintf.
 static void ResetIdTable(s32 arg5) {
-    u8* rec = lbl_803C75C8;
+    u8* rec = gTextureSlots;
     s32 i = 0;
 
-    lbl_805FB230 = 1;
+    gNextTextureSlot = 1;
     lbl_805FB22C = 1;
-    lbl_805FB234 = 0;
+    gTextureSlotsInUse = 0;
     lbl_805FB228 = 0;
     do {
         *(void**)(rec + 0x0) = IdPoolNext(gIdPool);
@@ -101,10 +101,10 @@ s32 FormatLocalizedName(u8* buf, s32 val, s32 kind) {
 // Resets the voice id table and allocates the 0xC0000-byte block on first use.
 void VoiceIdTable_Init(s32 arg5) {
     ResetIdTable(arg5);
-    if (lbl_805FB220 == NULL) {
+    if (gTextureLoadBuffer == NULL) {
         u8* p = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0xC0000);
         lbl_805FB224 = p;
-        lbl_805FB220 = p;
+        gTextureLoadBuffer = p;
     }
 }
 
@@ -112,9 +112,9 @@ void VoiceIdTable_Init(s32 arg5) {
 // Resets the voice id table and frees the block allocated by VoiceIdTable_Init.
 void VoiceIdTable_Shutdown(s32 arg5) {
     ResetIdTable(arg5);
-    if (lbl_805FB220 != NULL) {
+    if (gTextureLoadBuffer != NULL) {
         MEMFreeToAllocator(&gSysAllocator, lbl_805FB224);
-        lbl_805FB220 = NULL;
+        gTextureLoadBuffer = NULL;
         lbl_805FB224 = NULL;
     }
 }

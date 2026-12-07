@@ -85,13 +85,13 @@ extern const char lbl_80355530[];
 extern s32 lbl_803582E0[];
 extern u8 lbl_803598A0[];
 extern u8 lbl_803C4298[];
-extern s32 lbl_803C4E28[];
+extern s32 gCombatPartZoneLoaded[];
 extern f32 lbl_805F8738;
 extern const char lbl_805F873C[];
 extern u8 lbl_805F91E0[];
 extern const char lbl_805F91E8[];
 extern f32 lbl_805F9408;
-extern u8 lbl_805F95F8[];
+extern u8 gCurrentMemPool[];
 extern u8* lbl_805FB010;
 extern u8* gBattleScene;
 extern u8* lbl_805FB01C;
@@ -100,15 +100,15 @@ extern u8 lbl_805FB024;
 extern u8 lbl_805FB025;
 extern u8 lbl_805FB030[];
 extern s32 lbl_805FB038;
-extern u8* lbl_805FB0DC;
-extern u8 lbl_805FB0E0;
+extern u8* gActiveConversation;
+extern u8 gConversationStarted;
 extern u8 lbl_805FB0E2;
 extern u8 lbl_805FB0E3[];
 extern u8 lbl_805FB0E4;
 extern s32 lbl_805FB0E8;
 extern s32 lbl_805FB0EC;
 extern u32 lbl_805FB0F0;
-extern u8* lbl_805FB0F8;
+extern u8* gConversationTextWidget;
 extern u8* lbl_805FB0FC;
 
 extern f32 lbl_803475E0[];
@@ -331,7 +331,7 @@ void fn_8003CF7C(f32 dt) {
         return;
     }
     for (s32 i = 0; i < lbl_805FB038; i++) {
-        if (lbl_803C4E28[i] == 0) {
+        if (gCombatPartZoneLoaded[i] == 0) {
             return;
         }
     }
@@ -483,7 +483,7 @@ void ConversationAimCamera(void) {
     };
     ShotEntry tbl[16];
     memcpy(tbl, lbl_80347A78, 0x180);
-    u8* obj = lbl_805FB0DC;
+    u8* obj = gActiveConversation;
     if (obj == NULL) {
         return;
     }
@@ -554,8 +554,8 @@ extern "C" void PortModPopupTick(void);   // PC port: port_modpopup.cpp
 // outro-animation and pop-screen state machines.
 void ConversationUpdate(f32 dt) {
     PortModPopupTick();   // PC port: pages of mods in the game's popup boxes (port_modpopup.cpp)
-    if (lbl_805FB0E0 != 0) {
-        if (lbl_805FB0F8 == NULL) {
+    if (gConversationStarted != 0) {
+        if (gConversationTextWidget == NULL) {
             void* w = ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu);
             s32 ok = 0;
             if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL
@@ -564,8 +564,8 @@ void ConversationUpdate(f32 dt) {
                 ok = 1;
             }
             if (ok != 0) {
-                lbl_805FB0F8 = (u8*)UIWidgetFindChild(w, 0xF8F01FECu);
-                UISetText(lbl_805FB0F8, lbl_805F873C, 0);
+                gConversationTextWidget = (u8*)UIWidgetFindChild(w, 0xF8F01FECu);
+                UISetText(gConversationTextWidget, lbl_805F873C, 0);
                 if (WorldGetPhase(gGame + 0xD5F0) == 2) {
                     ScreenSetsActivate(gScreenSets, 0x7A1060A7u);
                 }
@@ -587,20 +587,20 @@ void ConversationUpdate(f32 dt) {
                 }
             }
         }
-        if (lbl_805FB0F8 != NULL && fn_8019DC48(lbl_805FB0F8) > 1 && WasButtonPressed(1) != 0) {
-            f32 pos = *(f32*)(lbl_805FB0F8 + 0x14C);
-            if (*(u32*)(lbl_805FB0F8 + 0x64) & 0x10000) {
+        if (gConversationTextWidget != NULL && fn_8019DC48(gConversationTextWidget) > 1 && WasButtonPressed(1) != 0) {
+            f32 pos = *(f32*)(gConversationTextWidget + 0x14C);
+            if (*(u32*)(gConversationTextWidget + 0x64) & 0x10000) {
                 pos *= lbl_805F9408;
             }
-            if (fn_8019DC48(lbl_805FB0F8) > 1) {
-                s32 n = fn_8019DC48(lbl_805FB0F8);
-                s32 last = fn_8019DC50(lbl_805FB0F8) / n;
+            if (fn_8019DC48(gConversationTextWidget) > 1) {
+                s32 n = fn_8019DC48(gConversationTextWidget);
+                s32 last = fn_8019DC50(gConversationTextWidget) / n;
                 if (pos >= (f32)last) {
-                    UIText_NextPage(lbl_805FB0F8);
+                    UIText_NextPage(gConversationTextWidget);
                     goto sendEvent;
                 }
             }
-            *(f32*)(lbl_805FB0F8 + 0x14C) = 1.0f + ((f32)*(s32*)(lbl_805FB0F8 + 0x150) / lbl_805F9408);
+            *(f32*)(gConversationTextWidget + 0x14C) = 1.0f + ((f32)*(s32*)(gConversationTextWidget + 0x150) / lbl_805F9408);
         sendEvent:
             UIEvent_SendToElement(0xEA6C53A1u, 0xF8F01FECu);
         }
@@ -608,12 +608,12 @@ void ConversationUpdate(f32 dt) {
             UIActivationGrid_SetEnabled(1);
             lbl_805FB0E2 = 0;
         }
-        if (((lbl_805FB0F0 >> 1) & 1) && lbl_805FB0E8 != 0 && lbl_805FB0DC != NULL) {
-            u8* d = lbl_805FB0DC;
+        if (((lbl_805FB0F0 >> 1) & 1) && lbl_805FB0E8 != 0 && gActiveConversation != NULL) {
+            u8* d = gActiveConversation;
             f32 len = AnimGetLength((*(void* (**)(u8*))(*(u8**)d + 0x10))(d));
-            f32 t = AnimGetTime((*(void* (**)(u8*))(*(u8**)lbl_805FB0DC + 0x10))(lbl_805FB0DC));
+            f32 t = AnimGetTime((*(void* (**)(u8*))(*(u8**)gActiveConversation + 0x10))(gActiveConversation));
             if (t / len >= 1.0f) {
-                d = lbl_805FB0DC;
+                d = gActiveConversation;
                 if (*(u32*)(*(u8**)(d + 0x4) + 0x1C) & 0x10) {
                     (*(VFnI*)(*(u8**)d + 0x84))(d, lbl_805FB0E8);
                 } else {
@@ -632,7 +632,7 @@ void ConversationUpdate(f32 dt) {
             UIElement_PlayUIAnim(0x24542991u, 0x9C543022u);
         }
     }
-    if (lbl_805FB0E3[0] != 0 && lbl_805FB0E0 == 0) {
+    if (lbl_805FB0E3[0] != 0 && gConversationStarted == 0) {
         if (UIElement_IsUIAnimPlaying(0x3BD6A2A1u) == 0 && lbl_805FB0FC != NULL
             && WasButtonPressed(1) != 0) {
             f32 pos = *(f32*)(lbl_805FB0FC + 0x14C);
@@ -697,7 +697,7 @@ u8* fn_80052530(u8* p, s32 a1, u8* a2, s32 a3) {
             *(f32*)(t + 0x24) = *(f32*)(p + 0x5F4);
         }
     }
-    if (*(s32*)lbl_805F95F8 == -1) {
+    if (*(s32*)gCurrentMemPool == -1) {
         CharacterSetMode((Character*)p, *(u32*)(*(u8**)(p + 0x9C) + 0x8));
         fn_8001AFCC(p + 0x170);
     }

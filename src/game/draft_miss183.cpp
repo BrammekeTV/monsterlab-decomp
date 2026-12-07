@@ -33,7 +33,7 @@ void  QuatFromMtx(Quat* out, const f32 m[12]);              // 0x801456E4
 Locator* WorldFindLocator(void* world, u32 hash);           // 0x8012AA50
 
 extern u8   gWorldState[];       // 0x803E6D00
-extern s32  lbl_803C4E28[];      // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];      // 0x803C4E28 (combat part zone-loaded flags)
 extern u8*  lbl_805FAF78;        // 0x805FAF78 (lightning / operating table manager)
 
 extern s32  lbl_805FB034;        // 0x805FB034 (number of combat part zones)
@@ -54,7 +54,7 @@ void UpdatePartLoading(void) {
         LT_UpdateSlotPart(lbl_805FAF78, i, NULL);
     }
     for (i = 0; i < lbl_805FB034; i++) {
-        if (lbl_803C4E28[i] == 0) return;
+        if (gCombatPartZoneLoaded[i] == 0) return;
     }
     for (i = 0; i < 5; i++) {
         s32 off = i * 4;
@@ -124,7 +124,7 @@ void UpdatePartLoading(void) {
         }
     }
     *(u8*)(lbl_805FAF78 + 0xA8C) = 1;
-    for (i = 0; i < lbl_805FB034; i++) lbl_803C4E28[i] = 0;
+    for (i = 0; i < lbl_805FB034; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB034 = 0;
 }
 

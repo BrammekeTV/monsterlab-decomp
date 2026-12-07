@@ -142,7 +142,7 @@ extern "C++" void* gScreenSets;          // 0x805FB654
 
 extern u8   gWorldState[];               // 0x803E6D00 (first word points to the world block)
 extern const char lbl_80381318[];        // 0x80381318 (log: cursor not defined)
-extern const char lbl_80381868[];        // 0x80381868 (UI script log strings)
+extern const char gUIStringBlock[];        // 0x80381868 (UI script log strings)
 
 extern const u32  lbl_80358A08[];        // 0x80358A08 (HUD animation hashes)
 extern const u32  lbl_805F85E8[];        // 0x805F85E8 (UI events sent while an action is not ready)
@@ -150,21 +150,21 @@ extern const u32  lbl_805F8630[];        // 0x805F8630 (HUD element hashes)
 
 extern f32  lbl_805F9970;                // 0x805F9970
 extern f32  lbl_805F9974;                // 0x805F9974
-extern f32  lbl_805F9978;                // 0x805F9978 (last clamped music level)
+extern f32  gMusicLevelClamped;                // 0x805F9978 (last clamped music level)
 extern f32  lbl_805F997C;                // 0x805F997C
 extern u8   lbl_805FB09C[];              // 0x805FB09C (per action: ready flag, sActionReady in combat_hud.cpp)
 extern u8   lbl_805FB0A8[];              // 0x805FB0A8
 extern u8   lbl_805FB0A9[];              // 0x805FB0A9
 extern s32  lbl_805FB0B0[];              // 0x805FB0B0
-extern u8   lbl_805FB0BE[];              // 0x805FB0BE
+extern u8   gSelectionHudVisible[];              // 0x805FB0BE
 
 extern s32  lbl_805FB2D8;                // 0x805FB2D8
-extern u8*  lbl_805FB490;                // 0x805FB490 (current register table)
+extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
 extern u8*  lbl_805FB5A8;                // 0x805FB5A8 (texture manager)
-extern void* lbl_805FBBAC;               // 0x805FBBAC (sound context)
-extern u8   lbl_805FBBB3;                // 0x805FBBB3 (music enabled flag)
-extern u8   lbl_8047C760[];              // 0x8047C760 (effect manager)
-extern u8   lbl_8047C790[];              // 0x8047C790
+extern void* gVoiceSfxHandle;               // 0x805FBBAC (sound context)
+extern u8   gMusicLoaded;                // 0x805FBBB3 (music enabled flag)
+extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
+extern u8   gEffectEntryList[];              // 0x8047C790
 
 #define HUD_COMBAT 0x1B66AC94   // "UI_MSA_Combat_HUD"
 
@@ -173,10 +173,10 @@ static const u32 kHashZone = 0x967E2DB3u;   // "zONE"
 
 // Creates the sound context on first use.
 static void EnsureSoundContext(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* p = MemAllocCounted(1);
         if (p != NULL) p = fn_80209814(p);
-        lbl_805FBBAC = p;
+        gVoiceSfxHandle = p;
     }
 }
 
@@ -244,7 +244,7 @@ void ShowSelectionHUD(void) {
         PlayCameraAnimation(fn_8003F858());
     }
     SendNISSignal(0x10A8EECC);
-    lbl_805FB0BE[0] = 1;
+    gSelectionHudVisible[0] = 1;
 }
 
 // 0x80069FDC
@@ -269,7 +269,7 @@ BOOL PropIncrementState(void* prop) {
     if (effectDuration > 0) PropBlast_Trigger(p, *(u8**)(p + 4), 0, effectDuration);
     u8* emitter = *(u8**)(p + 0xA8);
     if (emitter != NULL) {
-        fn_801C849C(lbl_8047C760, emitter);
+        fn_801C849C(gParticleEffectMgr, emitter);
         *(u8**)(p + 0xA8) = NULL;
     }
     fn_801ED130(p + 0x94);
@@ -337,14 +337,14 @@ void TriggerEndCamera(u8* trigger, s32 immediate) {
     if (*(u8**)(t + 0x178) != NULL) {
         ScopedLock lock;
         ScopedLockCtor(&lock);
-        fn_801C849C(lbl_8047C760, *(u8**)(t + 0x178));
+        fn_801C849C(gParticleEffectMgr, *(u8**)(t + 0x178));
         *(u8**)(t + 0x178) = NULL;
         ScopedLockDtor(&lock, -1);
     }
     for (s32 i = 0; i < 2; i++) {
         u8* item = *(u8**)(t + 0x17C + i * 4);
         if (item != NULL) {
-            LightningTree_Free(lbl_8047C790, item);
+            LightningTree_Free(gEffectEntryList, item);
             *(u8**)(t + 0x17C + i * 4) = NULL;
         }
     }
@@ -432,7 +432,7 @@ void PropPlayFx(void* prop, u32 key) {
     gDebrisVolumeUnit = 0.0f;
     gDebrisVolume = 0.0f;
 
-    u8* table = *(u8**)(lbl_8047C760 + 0x1C);
+    u8* table = *(u8**)(gParticleEffectMgr + 0x1C);
     s32 idx = -1;
     if (*(u8*)(table + 0x14) != 0) {
         s32 hi = *(s32*)(table + 0xC);
@@ -463,7 +463,7 @@ void PropPlayFx(void* prop, u32 key) {
     if (collider != NULL) {
         if (*(s32*)(effect + 8) == 1) {
             f32 pos[4] = { *(f32*)(p + 0x18), *(f32*)(p + 0x1C), *(f32*)(p + 0x20), 0.0f };
-            SpawnEffectAtPos(lbl_8047C760, effect, pos, NULL);
+            SpawnEffectAtPos(gParticleEffectMgr, effect, pos, NULL);
             return;
         }
         fn_801B154C(collider, kHashBase, (ShapeFn)Debris_AddVolume, NULL);
@@ -471,7 +471,7 @@ void PropPlayFx(void* prop, u32 key) {
     } else {
         u8* at = *(u8**)(p + 4);
         f32 pos[4] = { *(f32*)(at + 0), *(f32*)(at + 4), *(f32*)(at + 8), 0.0f };
-        SpawnEffectAtPos(lbl_8047C760, effect, pos, NULL);
+        SpawnEffectAtPos(gParticleEffectMgr, effect, pos, NULL);
     }
 }
 
@@ -499,7 +499,7 @@ f32 TimerReset(u8* timer) {
 // of a half turn per step), bits 16-28 the magnitude (0..8191, scaled to 0..1). Writes x and y, or
 // zeros when the entry is not a stick.
 void StickRead(s32 arg0, f32* x, f32* y) {
-    u32 v = (u32)PadRegRead(lbl_805FB490, arg0);
+    u32 v = (u32)PadRegRead(gPadRegTable, arg0);
     if ((v >> 29) != 3) {
         *x = 0.0f;
         *y = 0.0f;
@@ -613,30 +613,30 @@ void ScreenSetsFlush(void* sets) {
 // Logs when there is no active screen set, no screen widgets or the widget has no grid (+0x144).
 void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
     if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return;
     }
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* el;
     if (set == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x40);
+        fn_8018D2B8(gUIStringBlock + 0x40);
         el = NULL;
     } else {
         s32 count = *(s32*)(set + 0x60);
         if (count <= 0) {
-            fn_8018D2B8(lbl_80381868 + 0x14C);
+            fn_8018D2B8(gUIStringBlock + 0x14C);
             el = NULL;
         } else {
             el = *(u8**)(set + count * 4 + 0x3C);
             if (el == NULL) {
-                UIDebugLog(lbl_80381868 + 0x170);
+                UIDebugLog(gUIStringBlock + 0x170);
                 el = NULL;
             }
         }
     }
     if (el != NULL) {
         if (*(u8**)(el + 0x144) == NULL) {
-            fn_8018D2B8(lbl_80381868 + 0x190);
+            fn_8018D2B8(gUIStringBlock + 0x190);
             return;
         }
         UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
@@ -759,13 +759,13 @@ void StopMusic(void) {
             c = 1.0f;
             if (v <= 1.0f) c = v;
         }
-        lbl_805F9978 = c;
+        gMusicLevelClamped = c;
         fn_801FFC04(gAudio, c);
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }
     AudioStreams_Shutdown(gAudio);
-    lbl_805FBBB3 = 0;
+    gMusicLoaded = 0;
 }
 
 }  // extern "C"

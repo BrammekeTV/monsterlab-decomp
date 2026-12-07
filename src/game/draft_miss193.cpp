@@ -40,7 +40,7 @@ extern f32 lbl_803465B0[];                // 0x803465B0
 extern f32 lbl_80346620[];                // 0x80346620
 extern f32 lbl_80346630[];                // 0x80346630
 
-extern void* lbl_805FBBAC;                // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
 
 }
 
@@ -152,12 +152,12 @@ void BrainToss_Init(u8* self) {
     *(f32*)(self + 0x178) = 1.0f;
     *(u8*)(self + 0x17C) = 0;
     PtrListAddUnique(fn_801B3308(), self + 0xC8);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
     u8* o1 = *(u8**)(self + 0x29C);
     (*(AttachFn*)(*(u8**)o1 + 0xBC))(o1, self);
     u8* o2 = *(u8**)(self + 0x2A0);

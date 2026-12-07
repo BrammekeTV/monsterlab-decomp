@@ -17,14 +17,14 @@ extern u8  sRendDLs[];              // 0x80401108 (display-list records, 0x94 by
 extern u8  sRendThread[];           // 0x8040AEA8 (render-thread request queue)
 extern s32 gViewportIndex;          // 0x805FB4BC
 extern s32 gFrameBudget;            // 0x805FB4C8
-extern s32 lbl_805FB544;            // 0x805FB544 (dispatch table count)
-extern u8  lbl_805FB548[];          // 0x805FB548 (dispatch table keys)
+extern s32 gDrawSyncCount;            // 0x805FB544 (dispatch table count)
+extern u8  gDrawSyncKeys[];          // 0x805FB548 (dispatch table keys)
 extern u8  lbl_805FB540;            // 0x805FB540 (GX FIFO active flag)
 extern s32 lbl_805FB560;            // 0x805FB560 (render request index)
 extern s32 lbl_805FB594;            // 0x805FB594 (GX init state block)
 extern void* lbl_805FB534;          // 0x805FB534 (GX init arena pointer)
-extern s32 lbl_8040ADF0[8];         // 0x8040ADF0
-extern s32 lbl_8040AE10[8];         // 0x8040AE10
+extern s32 gCachedTexImageAddr[8];         // 0x8040ADF0
+extern s32 gCachedTlutIndex[8];         // 0x8040AE10
 extern u8  lbl_8040AE88[];          // 0x8040AE88 (dispatch table handlers)
 extern OSSemaphore gVideoGXLock;    // 0x8040AE3C
 extern GXFifoObj* gVideoMainFifo;   // 0x805FB530
@@ -188,11 +188,11 @@ void fn_8015A368(u8* p, u32 flush) {
 }
 
 // 0x8015B7D4
-// Zeroes the two 8-word tables lbl_8040ADF0 and lbl_8040AE10.
+// Zeroes the two 8-word tables gCachedTexImageAddr and gCachedTlutIndex.
 extern "C" void fn_8015B7D4(void) {
     for (s32 i = 0; i < 8; i++) {
-        lbl_8040ADF0[i] = 0;
-        lbl_8040AE10[i] = 0;
+        gCachedTexImageAddr[i] = 0;
+        gCachedTlutIndex[i] = 0;
     }
 }
 
@@ -204,8 +204,8 @@ typedef void (*DispatchFn)(u32);
 void Rend_DispatchDrawSync(u32 arg) {
     u32 key = (arg >> 8) & 0xff;
     u32 param = arg & 0xff;
-    for (s32 i = 0; i < lbl_805FB544; i++) {
-        if (lbl_805FB548[i] == key) {
+    for (s32 i = 0; i < gDrawSyncCount; i++) {
+        if (gDrawSyncKeys[i] == key) {
             (*(DispatchFn*)(lbl_8040AE88 + i * 4))(param);
         }
     }

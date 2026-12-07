@@ -1,6 +1,6 @@
 // Functions of src/game/draft_miss47a.cpp that cannot share a file with the rest of lab.cpp: this file declares globals
 // (u8* vs u8[], u32 vs s32, ...) the way the original grab-bag file did, and the code depends on it.
-// Troublescope part-picker state (lbl_805FAF80), its part-image load/unload, the UI screen and
+// Troublescope part-picker state (gTroublescopeState), its part-image load/unload, the UI screen and
 // element helpers (0x8001xxxx-0x8019xxxx), a 20-slot table search (0x800D3C60) and a CRC-32 helper
 // (0x80143974). Verified against the asm.
 //
@@ -36,13 +36,13 @@ const char* FormatHashString(u32 hash);                                // 0x801E
 }
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
-extern "C++" u8* lbl_805FAF80;                   // Troublescope state (struct pointer, NULL when closed)
+extern "C++" u8* gTroublescopeState;                   // Troublescope state (struct pointer, NULL when closed)
 extern "C++" s32 lbl_805FAF84;                   // selected slot index in the save-block table
 extern "C++" u8* lbl_805FAF88;                   // loaded part image object (refcount at +0x24)
 extern "C++" s32 lbl_805F8288;                   // current part def index, -1 = none
 extern "C++" u8 lbl_805FBBE0[];                  // save block pointer (*(u8**)lbl_805FBBE0)
-extern "C++" void* lbl_805FBBAC;                 // voice SFX handle
-extern "C++" u32 lbl_80347E68[];                 // CRC-32 table, 256 entries
+extern "C++" void* gVoiceSfxHandle;                 // voice SFX handle
+extern "C++" u32 gCrc32Table[];                 // CRC-32 table, 256 entries
 extern "C++" const char lbl_803818A8[];
 extern "C++" const char lbl_803818D0[];
 extern "C++" const char lbl_80381994[];
@@ -66,7 +66,7 @@ extern "C" {
 // part handle. lbl_805F8288 gets that handle's def index (-1 when missing) and lbl_805FAF84 the
 // position of the handle in the save-block table (+0xA58, count at +0x10EC).
 static void TroublescopeSetSlot(s32 off) {
-    u8* st = lbl_805FAF80;
+    u8* st = gTroublescopeState;
     if (st == NULL) return;
     u32 p = *(u32*)(st + 0x4);
     if (p == 0) {

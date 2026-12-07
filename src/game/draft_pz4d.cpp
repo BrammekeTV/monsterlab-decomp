@@ -47,14 +47,14 @@ f64    fn_8033F204(f64 x);                                               // 0x80
 extern u8  gWorldState[];           // 0x803E6D00
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
 
-extern u8  lbl_8040E260[];          // 0x8040E260 (effect handle pool)
-extern u8  lbl_8047C760[];          // 0x8047C760
-extern u8  lbl_804EC590[];          // 0x804EC590 (movie packet ring: +8 head, +0xC tail, +0x10 count, +0x14 base)
+extern u8  gEffectHandlePool[];          // 0x8040E260 (effect handle pool)
+extern u8  gParticleEffectMgr[];          // 0x8047C760
+extern u8  gMoviePacketRing[];          // 0x804EC590 (movie packet ring: +8 head, +0xC tail, +0x10 count, +0x14 base)
 extern u8  lbl_804FB5E0[];          // 0x804FB5E0
-extern u8  lbl_8051E6A8[];          // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
 extern s32 lbl_805F954C;            // 0x805F954C (menu text colour)
 extern s32 lbl_805F9688;            // 0x805F9688
-extern f32 lbl_805F98C4;            // 0x805F98C4 (master volume)
+extern f32 gMasterVolume;            // 0x805F98C4 (master volume)
 extern s32 lbl_805FB628;            // 0x805FB628
 extern s32 lbl_805FB62C;            // 0x805FB62C
 extern s32 lbl_805FB630;            // 0x805FB630
@@ -67,9 +67,9 @@ extern s32 lbl_805FB974;            // 0x805FB974
 extern s32 lbl_805FB9AC;            // 0x805FB9AC
 extern s32 lbl_805FB9D0;            // 0x805FB9D0
 extern s32 lbl_805FB9D4;            // 0x805FB9D4
-extern s32 lbl_805FB9D8;            // 0x805FB9D8
-extern s32 lbl_805FBAE0;            // 0x805FBAE0 (audio busy flag)
-extern s32 lbl_805FBB80[2];         // 0x805FBB80
+extern s32 gLockDepth;            // 0x805FB9D8
+extern s32 gAudioBusy;            // 0x805FBAE0 (audio busy flag)
+extern s32 gDspDataAligned[2];         // 0x805FBB80
 
 typedef u8*  (*GetObjFn)(void*);
 typedef void (*VoidSelfFn)(void*, s32);
@@ -327,17 +327,17 @@ u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr) {
         v[0] = *(f32*)(fx + 0x10);
         v[1] = *(f32*)(fx + 0x14);
         v[2] = *(f32*)(fx + 0x18);
-        EffectHandlePool_AllocWithVec(lbl_8040E260, v, *(f32*)(desc + 0x1B8));
+        EffectHandlePool_AllocWithVec(gEffectHandlePool, v, *(f32*)(desc + 0x1B8));
     }
     f32 glow = *(f32*)(desc + 0x1B4);
     if (glow > 0.0f) {
-        *(s32*)(fx + 0x78) = EffectHandlePool_Alloc(lbl_8040E260);
+        *(s32*)(fx + 0x78) = EffectHandlePool_Alloc(gEffectHandlePool);
         f32 v[3];
         v[0] = *(f32*)(fx + 0x10);
         v[1] = *(f32*)(fx + 0x14);
         v[2] = *(f32*)(fx + 0x18);
-        EffectHandlePool_Find(lbl_8040E260, *(s32*)(fx + 0x78), v);
-        EffectHandlePool_SetValue(lbl_8040E260, *(s32*)(fx + 0x78), glow);
+        EffectHandlePool_Find(gEffectHandlePool, *(s32*)(fx + 0x78), v);
+        EffectHandlePool_SetValue(gEffectHandlePool, *(s32*)(fx + 0x78), glow);
     } else {
         *(s32*)(fx + 0x78) = 0;
     }
@@ -356,10 +356,10 @@ void fn_801F487C(void) {
     if (lbl_805FB974 == 0) return;
     if (lbl_805FB9D0 != 0) return;
 
-    if (lbl_805FB9D8 == 0) fn_801F5E4C(lbl_804FB5E0, 5);
-    lbl_805FB9D8++;
+    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 5);
+    gLockDepth++;
 
-    u8* ring = lbl_804EC590;
+    u8* ring = gMoviePacketRing;
     s32 head = *(s32*)(ring + 0x8);
     u8* blk;
     {
@@ -439,8 +439,8 @@ void fn_801F487C(void) {
         blk = ok ? base + (idx << 10) : NULL;
     }
 
-    lbl_805FB9D8--;
-    if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 5);
+    gLockDepth--;
+    if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 5);
 }
 
 // 0x801FF910
@@ -455,13 +455,13 @@ void fn_801FF910(f32 v) {
         vol = 1.0f;
         if (!(v > 1.0f)) vol = v;
     }
-    s32 busy = lbl_805FBAE0;
-    lbl_805F98C4 = vol;
-    lbl_805FBAE0 = 1;
-    if (lbl_805FBB80[0] != 0) *(s32*)(lbl_8051E6A8 + 0x70) = GainToLevel(vol);
-    if (lbl_805FBB80[1] != 0) *(s32*)(lbl_8051E6A8 + 0x184) = GainToLevel(vol);
+    s32 busy = gAudioBusy;
+    gMasterVolume = vol;
+    gAudioBusy = 1;
+    if (gDspDataAligned[0] != 0) *(s32*)(gVoiceSlots + 0x70) = GainToLevel(vol);
+    if (gDspDataAligned[1] != 0) *(s32*)(gVoiceSlots + 0x184) = GainToLevel(vol);
 
-    u8* e = lbl_8051E6A8 + 0x228;
+    u8* e = gVoiceSlots + 0x228;
     for (s32 i = 0; i < 0x2F; i++) {
         u8* a = *(u8**)(e + 0xC);
         if (a != NULL && (u32)(*(s32*)(a + 0x14) - 3) <= 2u) {
@@ -473,7 +473,7 @@ void fn_801FF910(f32 v) {
         }
         e += 0x228;
     }
-    lbl_805FBAE0 = busy;
+    gAudioBusy = busy;
 }
 
 // 0x801B4944
@@ -501,7 +501,7 @@ void fn_801B4944(u8* obj, s32 mode) {
         if (*(s32*)(obj + 0xA4) != 0) fn_801B9EAC(gEventMgr, obj);
         u8* item = *(u8**)(obj + 0xA8);
         if (item != NULL) {
-            fn_801C83AC(lbl_8047C760, item);
+            fn_801C83AC(gParticleEffectMgr, item);
             *(s32*)(obj + 0xA8) = 0;
         }
         s32 handle = *(s32*)(obj + 0xAC);

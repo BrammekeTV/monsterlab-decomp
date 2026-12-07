@@ -12,12 +12,12 @@
 extern "C++" void* gScreenSets;               // 0x805FB654
 extern void*       gLab;                      // 0x805FBBC8
 
-extern u8          lbl_805FB248[];            // 0x805FB248 (book table pointer)
+extern u8          gLabBooksSections[];            // 0x805FB248 (book table pointer)
 extern void*       lbl_805FB964;              // 0x805FB964 (movie player)
-extern void*       lbl_805FBBAC;              // 0x805FBBAC (voice SFX handle)
+extern void*       gVoiceSfxHandle;              // 0x805FBBAC (voice SFX handle)
 extern s32         lbl_805F9028;              // 0x805F9028 (friend list flag)
-extern u8          lbl_80556AC8[];            // 0x80556AC8 (lock object)
-extern u8          lbl_80556E80[];            // 0x80556E80 (player data block)
+extern u8          gNetLock[];            // 0x80556AC8 (lock object)
+extern u8          gNetPlayerData[];            // 0x80556E80 (player data block)
 
 extern u8          lbl_80348F38[];            // 0x80348F38 (particle dispatch table)
 
@@ -55,11 +55,11 @@ void   OSLockMutex(u8* p);
 void   OSUnlockMutex(u8* p);
 
 // 0x8010FF78
-// Book screen switch. lbl_805FB248 is a table: [0] = current index (-1 = none), then the
+// Book screen switch. gLabBooksSections is a table: [0] = current index (-1 = none), then the
 // screen objects at +4 + index*4. Leaving a screen calls its vfunc 0x10, entering calls 0x0C.
 void SetBook(u32 a0) {
     s32 var;
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == NULL) return;
     if (a0 == kHashInventory) {
         var = 0;
@@ -74,46 +74,46 @@ void SetBook(u32 a0) {
             u8* obj = *(u8**)(top + 4 + old * 4);
             (*(void (**)(void*))(*(u8**)obj + 0x10))(obj);
         }
-        *(s32*)(*(u8**)lbl_805FB248) = var;
-        s32 cur = *(s32*)(*(u8**)lbl_805FB248);
+        *(s32*)(*(u8**)gLabBooksSections) = var;
+        s32 cur = *(s32*)(*(u8**)gLabBooksSections);
         if (cur != -1) {
-            u8* obj = *(u8**)(*(u8**)lbl_805FB248 + 4 + cur * 4);
+            u8* obj = *(u8**)(*(u8**)gLabBooksSections + 4 + cur * 4);
             (*(void (**)(void*))(*(u8**)obj + 0x0C))(obj);
         }
     }
 }
 
 // 0x8013A654
-// Clears the player record at lbl_80556E80 + arg0*0x20 under the lock, clears its counters,
+// Clears the player record at gNetPlayerData + arg0*0x20 under the lock, clears its counters,
 // marks the movie player's flag at +0xB1, and re-sorts the friend list.
 void NetPlayerRecord_Clear(s32 arg0) {
-    OSLockMutex(lbl_80556AC8);
-    u8* rec = lbl_80556E80 + (arg0 << 5);
+    OSLockMutex(gNetLock);
+    u8* rec = gNetPlayerData + (arg0 << 5);
     *(u8*)(rec + 0x340) = 0;
     *(s32*)(rec + 0x354) = 0;
     *(s32*)(rec + 0x350) = 0;
     *(s32*)(rec + 0x35C) = 0;
     *(s32*)(rec + 0x358) = 0;
-    fn_802E65C0(lbl_80556E80 + arg0 * 0xC + 0x40);
+    fn_802E65C0(gNetPlayerData + arg0 * 0xC + 0x40);
     if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
         *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
     }
     FriendListSort((BOOL)lbl_805F9028);
-    OSUnlockMutex(lbl_80556AC8);
+    OSUnlockMutex(gNetLock);
 }
 
 // 0x8013A6F4
 // Under the lock: when arg0 == 0, registers fn_8013A03C; then if arg1 is set, sets the movie
 // player flag at +0xB1 (when it is already non-zero).
 void fn_8013A6F4(s32 arg0, s32 arg1) {
-    OSLockMutex(lbl_80556AC8);
+    OSLockMutex(gNetLock);
     if (arg0 == 0) {
         fn_802E6698((void*)fn_8013A03C, 0);
         if (arg1 != 0 && lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
             *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
         }
     }
-    OSUnlockMutex(lbl_80556AC8);
+    OSUnlockMutex(gNetLock);
 }
 
 // 0x800F1E3C
@@ -170,19 +170,19 @@ s32 PathFindNode(PathFollower* p, s32 node, int a) {
 }
 
 // 0x8010FB48
-// Ensures the voice SFX handle lbl_805FBBAC exists, plays sound a0 (id 6) and sound a1 (id 7),
+// Ensures the voice SFX handle gVoiceSfxHandle exists, plays sound a0 (id 6) and sound a1 (id 7),
 // creating the handle again before the second play if it was cleared.
 void PlayBackgroundSFX(u32 a0, u32 a1) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySoundAt((void*)(uintptr_t)a0, 0, NULL, 6);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySoundAt((void*)(uintptr_t)a1, 0, NULL, 7);
 }

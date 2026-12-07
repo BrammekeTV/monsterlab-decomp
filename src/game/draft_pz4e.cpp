@@ -48,8 +48,8 @@ void  fn_80209810(void);                                                        
 
 extern u8   lbl_80413400[];            // 0x80413400
 extern s32  lbl_8051E5F0[];            // 0x8051E5F0 (s32 table)
-extern u8   lbl_8051E6A8[];            // 0x8051E6A8 (sound voices, 0x228 each)
-extern u8   lbl_80524E28[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
+extern u8   gVoiceSlots[];            // 0x8051E6A8 (sound voices, 0x228 each)
+extern u8   gSoundTable[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 
 extern f32  lbl_805F98D4;              // 0x805F98D4
 extern u8   lbl_805FB1B8;              // 0x805FB1B8 (CompoundTask hash cached)
@@ -58,7 +58,7 @@ extern u8   lbl_805FB7E8[];            // 0x805FB7E8
 extern u8*  lbl_805FB8D8;              // 0x805FB8D8 (effect pool: 0x80-byte entries)
 
 extern s32  lbl_805FBA88;              // 0x805FBA88
-extern s32  lbl_805FBAE0;              // 0x805FBAE0 (audio busy flag)
+extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
 extern s32  lbl_805FBAE4;              // 0x805FBAE4
 extern f32  lbl_805FBAEC;              // 0x805FBAEC
 extern f32  lbl_805FBAF0;              // 0x805FBAF0
@@ -531,10 +531,10 @@ static f32 Clamp01(f32 v) {
 // Scales the +0x28 value (from +0x24) of each of the 0x2F voice pairs whose object (+0xC / +0x120
 // of each 0x228 record) is in state 6 or 7 by volume f.
 static void ApplyVoiceScale(f32 f) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     lbl_805F98D4 = f;
-    u8* rec = lbl_8051E6A8 + 0x228;
+    u8* rec = gVoiceSlots + 0x228;
     for (s32 i = 0; i < 0x2F; i++) {
         u8* v = *(u8**)(rec + 0xC);
         if (v != NULL && (u32)(*(s32*)(v + 0x14) - 6) <= 1u) {
@@ -546,7 +546,7 @@ static void ApplyVoiceScale(f32 f) {
         }
         rec += 0x228;
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // Audio fade/shutdown step: releases every active entry of the sound table, clears the audio
@@ -556,16 +556,16 @@ static void ApplyVoiceScale(f32 f) {
 // The original returns the leftover r3 (the argument); the value is unused.
 // 0x802000F0
 void Audio_ReleaseAllSounds(u8* audio) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
-    u8* ent = lbl_80524E28;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
+    u8* ent = gSoundTable;
     for (s32 i = 0; i < 0x60; i++) {
         if (*(s32*)(ent + 0x10) != 0) {
             fn_801FF2A8(audio, *(s32*)(ent + 0x0));
         }
         ent += 0x58;
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
     *(s32*)(audio + 0x2B0) = 0;
     *(s32*)(audio + 0x2B4) = 0;
     lbl_805FBA88 = 0;

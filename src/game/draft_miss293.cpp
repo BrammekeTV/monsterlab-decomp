@@ -16,8 +16,8 @@ void  OSSleepTicks(s32 hi, u32 lo);                                             
 extern u8  lbl_805FB470[];     // 0x805FB470 (function-pointer slot, called with 0 when the disc needs attention)
 extern u8  lbl_805FB47C[];     // 0x805FB47C (s32: async read pending)
 extern u8  lbl_805FB480[];     // 0x805FB480 (s32: async read result)
-extern s32 lbl_805FB544;       // 0x805FB544 (dispatch table count)
-extern u8  lbl_805FB548[];     // 0x805FB548 (dispatch table keys)
+extern s32 gDrawSyncCount;       // 0x805FB544 (dispatch table count)
+extern u8  gDrawSyncKeys[];     // 0x805FB548 (dispatch table keys)
 extern u8  lbl_8040AE88[];     // 0x8040AE88 (dispatch table handlers)
 extern s32 lbl_805FB560;       // 0x805FB560 (render request ring write index)
 extern u8  sRendThread[];      // 0x8040AEA8

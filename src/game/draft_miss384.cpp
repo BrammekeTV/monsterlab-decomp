@@ -36,10 +36,10 @@ extern u8         lbl_80348EF8[];   // 0x80348EF8
 extern s32        lbl_80376008[];   // 0x80376008 (random generator index table)
 extern s32        lbl_80376084[];   // 0x80376084 (random generator index table)
 extern const char lbl_80376810[];   // 0x80376810 ("FilmDust")
-extern s32        lbl_8040ADF0[8];  // 0x8040ADF0
-extern s32        lbl_8040AE10[8];  // 0x8040AE10
+extern s32        gCachedTexImageAddr[8];  // 0x8040ADF0
+extern s32        gCachedTlutIndex[8];  // 0x8040AE10
 extern u8         lbl_804126B8[];   // 0x804126B8 (film dust texture object)
-extern s32        lbl_805FB4B0;     // 0x805FB4B0
+extern s32        gTextureLoadCounter;     // 0x805FB4B0
 extern const char lbl_80376820[];   // 0x80376820 ("FilmGrain0")
 extern const char lbl_8037682C[];   // 0x8037682C ("FilmGrain1")
 extern s32        lbl_805FB5A0;     // 0x805FB5A0 (film dust texture built)
@@ -89,10 +89,10 @@ static inline void LoadFilmTexture(u8* t) {
     Bp(0xFE000060);
     Bp(((u32)t[0x12] << 5) | 0x80000000u);
     u32 imgAddr = *(u32*)(t + 0x18);
-    if ((u32)lbl_8040ADF0[0] != imgAddr || lbl_8040AE10[0] != 0) {
-        lbl_805FB4B0++;
-        lbl_8040ADF0[0] = (s32)imgAddr;
-        lbl_8040AE10[0] = 0;
+    if ((u32)gCachedTexImageAddr[0] != imgAddr || gCachedTlutIndex[0] != 0) {
+        gTextureLoadCounter++;
+        gCachedTexImageAddr[0] = (s32)imgAddr;
+        gCachedTlutIndex[0] = 0;
         u32 cfg = lbl_80348AD0;
         u8 idx = t[0x13];
         s32 second = *(s32*)(lbl_80348A10 + idx * 0x20);
@@ -182,9 +182,9 @@ void fn_80163C60(u8* arg0, u8* arg1) {
 
     Bp(0xFE000FE0);
     Bp(0x41000420);
-    if (!(lbl_805FB50C & 2)) {
-        lbl_805FB50C |= 2;
-        if (lbl_805FB50C & 1) {
+    if (!(gGXShadowFlags & 2)) {
+        gGXShadowFlags |= 2;
+        if (gGXShadowFlags & 1) {
             StateTwoStages();
         } else {
             StateOneChannelOneTex();
@@ -262,9 +262,9 @@ void fn_80163C60(u8* arg0, u8* arg1) {
 
     Bp(0xFE000FE0);
     Bp(0x410004A0);
-    if (lbl_805FB50C & 2) {
-        u8 f = lbl_805FB50C;
-        lbl_805FB50C = f & ~2;
+    if (gGXShadowFlags & 2) {
+        u8 f = gGXShadowFlags;
+        gGXShadowFlags = f & ~2;
         if (f & 1) {
             StateTwoStagesOff();
         } else {
@@ -298,9 +298,9 @@ void fn_801649B4(u8* arg0, u8* arg1) {
 
     Bp(0xFE000FE0);
     Bp(0x41000420);
-    if (!(lbl_805FB50C & 2)) {
-        lbl_805FB50C |= 2;
-        if (lbl_805FB50C & 1) {
+    if (!(gGXShadowFlags & 2)) {
+        gGXShadowFlags |= 2;
+        if (gGXShadowFlags & 1) {
             StateTwoStages();
         } else {
             StateOneChannelOneTex();
@@ -363,9 +363,9 @@ void fn_801649B4(u8* arg0, u8* arg1) {
 
     Bp(0xFE000FE0);
     Bp(0x410004A0);
-    if (lbl_805FB50C & 2) {
-        u8 f = lbl_805FB50C;
-        lbl_805FB50C = f & ~2;
+    if (gGXShadowFlags & 2) {
+        u8 f = gGXShadowFlags;
+        gGXShadowFlags = f & ~2;
         if (f & 1) {
             StateTwoStagesOff();
         } else {

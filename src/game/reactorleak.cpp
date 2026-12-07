@@ -66,7 +66,7 @@ void   AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                    /
 
 extern f32 lbl_80347010[];               // table indexed by RaySceneTest
 
-extern void* lbl_805FBBAC;               // voice SFX handle
+extern void* gVoiceSfxHandle;               // voice SFX handle
 }
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
@@ -254,10 +254,10 @@ static s32 CountActiveSlots(u8* p) {
 
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 
@@ -354,7 +354,7 @@ void ReactorLeak_Init(u8* self) {
     PlanarTiltDetector_SetBasis(self + 0x294, &fwd.x, &up.x);
     PtrListAddUnique(fn_801B3308(), self + 0x294);
     EnsureVoiceHandle();
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
     *(s32*)(self + 0x380) = -1;
 }
 
@@ -535,12 +535,12 @@ void ReactorLeak_Clear(u8* arg0) {
     StopExperimentSound(NULL, 0x29CB2881U);
     StopExperimentSound(NULL, 0x3EB03CC2U);
     for (s32 k = 0; k < 3; k++) StopExperimentSound(NULL, lbl_80347DA8[k]);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(lbl_805FBBAC, 0);
+    fn_8020B1D4(gVoiceSfxHandle, 0);
 }
 
 // 0x80094E08

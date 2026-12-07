@@ -20,7 +20,7 @@ void        UISetProgress(void* obj, f32 t);               // 0x801A....
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 
-extern const char lbl_80381868[];          // 0x80381868 (string block)
+extern const char gUIStringBlock[];          // 0x80381868 (string block)
 }
 
 typedef void (*VFn)(void*);
@@ -83,7 +83,7 @@ extern f32 lbl_805FF9F0;
 extern f32 lbl_805FFA04;
 }
 
-extern "C++" void* lbl_805FB670;    // 0x805FB670 (pad state)
+extern "C++" void* gUIPadState;    // 0x805FB670 (pad state)
 
 BOOL UIInput_Pressed(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
 
@@ -119,16 +119,16 @@ extern "C" {
 s32 UISlider_LayoutGraphics(u8* arg0);  // 0x801A413C
 }
 
-// Element lookup using the log strings at lbl_80381868 +0x40 / +0x238.
+// Element lookup using the log strings at gUIStringBlock +0x40 / +0x238.
 static u8* FindElementD(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -139,7 +139,7 @@ static u8* FindSlider(u32 hash) {
     u8* el = FindElementD(hash);
     if (el == NULL) return NULL;
     if (*(s32*)(el + 0x60) != 3) {
-        UIDebugLog(lbl_80381868 + 0x530, FormatHashString(hash));
+        UIDebugLog(gUIStringBlock + 0x530, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -151,12 +151,12 @@ static u8* FindSlider(u32 hash) {
 static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
@@ -171,19 +171,19 @@ extern "C" {
 static u8* UISlider_FindElement(u32 hash) {
     void* scr = ScreenSetsCurrent(gScreenSets);
     if (scr == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* e = (u8*)ScreenSetFindElement(scr, hash);
     if (e == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
     }
     return e;
 }
 
 // Logs a slider element whose type (+0x60) is not 3.
 static void UISlider_LogBadType(u32 hash) {
-    UIDebugLog(lbl_80381868 + 0x530, FormatHashString(hash));
+    UIDebugLog(gUIStringBlock + 0x530, FormatHashString(hash));
 }
 }
 
@@ -192,25 +192,25 @@ static void UISlider_LogBadType(u32 hash) {
 // useRelease selects UIInput_Repeated (element flag 0x100) instead of UIInput_Pressed.
 static inline void ReadDirs(bool useRelease, s32* d0, s32* d1, s32* d2, s32* d3) {
     if (useRelease) {
-        if (UIInput_Repeated(lbl_805FB670, 1) != 0 || UIInput_Repeated(lbl_805FB670, 0x4000) != 0) {
+        if (UIInput_Repeated(gUIPadState, 1) != 0 || UIInput_Repeated(gUIPadState, 0x4000) != 0) {
             *d0 = 1;
-        } else if (UIInput_Repeated(lbl_805FB670, 2) != 0 || UIInput_Repeated(lbl_805FB670, 0x8000) != 0) {
+        } else if (UIInput_Repeated(gUIPadState, 2) != 0 || UIInput_Repeated(gUIPadState, 0x8000) != 0) {
             *d1 = 1;
         }
-        if (UIInput_Repeated(lbl_805FB670, 4) != 0 || UIInput_Repeated(lbl_805FB670, 0x10000) != 0) {
+        if (UIInput_Repeated(gUIPadState, 4) != 0 || UIInput_Repeated(gUIPadState, 0x10000) != 0) {
             *d2 = 1;
-        } else if (UIInput_Repeated(lbl_805FB670, 8) != 0 || UIInput_Repeated(lbl_805FB670, 0x20000) != 0) {
+        } else if (UIInput_Repeated(gUIPadState, 8) != 0 || UIInput_Repeated(gUIPadState, 0x20000) != 0) {
             *d3 = 1;
         }
     } else {
-        if (UIInput_Pressed(lbl_805FB670, 1) != 0 || UIInput_Pressed(lbl_805FB670, 0x4000) != 0) {
+        if (UIInput_Pressed(gUIPadState, 1) != 0 || UIInput_Pressed(gUIPadState, 0x4000) != 0) {
             *d0 = 1;
-        } else if (UIInput_Pressed(lbl_805FB670, 2) != 0 || UIInput_Pressed(lbl_805FB670, 0x8000) != 0) {
+        } else if (UIInput_Pressed(gUIPadState, 2) != 0 || UIInput_Pressed(gUIPadState, 0x8000) != 0) {
             *d1 = 1;
         }
-        if (UIInput_Pressed(lbl_805FB670, 4) != 0 || UIInput_Pressed(lbl_805FB670, 0x10000) != 0) {
+        if (UIInput_Pressed(gUIPadState, 4) != 0 || UIInput_Pressed(gUIPadState, 0x10000) != 0) {
             *d2 = 1;
-        } else if (UIInput_Pressed(lbl_805FB670, 8) != 0 || UIInput_Pressed(lbl_805FB670, 0x20000) != 0) {
+        } else if (UIInput_Pressed(gUIPadState, 8) != 0 || UIInput_Pressed(gUIPadState, 0x20000) != 0) {
             *d3 = 1;
         }
     }
@@ -261,7 +261,7 @@ void UISlider_IncValue(u32 a0) {
 // 0x80192764
 // Steps a slider down (UISlider_StepValue with 0). Slider type 3 only.
 void UISlider_DecValue(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 3, lbl_80381868 + 0x530);
+    u8* el = UIFindTypedElement(a0, 3, gUIStringBlock + 0x530);
     if (el != NULL) {
         UISlider_StepValue(el, 0);
     }
@@ -390,7 +390,7 @@ void UISlider_SetIncValue_Int(u32 a0, s32 a1) {
 // 0x801931FC
 // Returns the slider's increment step (UISlider_GetIncValueImpl), or the constant lbl_805FF8A0 on a miss.
 f32 UISlider_GetIncValue(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 3, lbl_80381868 + 0x530);
+    u8* el = UIFindTypedElement(a0, 3, gUIStringBlock + 0x530);
     if (el == NULL) {
         return lbl_805FF8A0;
     }

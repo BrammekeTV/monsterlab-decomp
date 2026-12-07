@@ -17,7 +17,7 @@ void*    ScreenSetFindElement(void* set, u32 hash);                      // 0x80
 extern u8*   lbl_805FBBE0;     // 0x805FBBE0 (save/inventory block pointer)
 extern u8*   lbl_805FAF78;     // 0x805FAF78 (monster block pointer)
 extern s32   lbl_805FAE8C;     // 0x805FAE8C (global word, game flow flag)
-extern void* lbl_805FB208[];   // 0x805FB208 (splash screen slots)
+extern void* gSplashScreenSlots[];   // 0x805FB208 (splash screen slots)
 
 extern u8    lbl_804133D8[];   // 0x804133D8 (rumble channel slots, 4 entries)
 }
@@ -118,7 +118,7 @@ s32 IsUIAnimationFinished(u32 a0) {
 u32 IsSplashScreenReady(BOOL a0) {
     u32 ready = 0;
 
-    if ((u32)a0 < 2U && lbl_805FB208[a0] != NULL) {
+    if ((u32)a0 < 2U && gSplashScreenSlots[a0] != NULL) {
         ready = 1;
     }
     return ready;

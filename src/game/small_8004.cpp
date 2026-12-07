@@ -21,7 +21,7 @@ void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B33
 u8*   fn_801B3308(void);                                        // 0x801B3308
 void  DebugMenu_FormatLabel(u8*, s32);                                    // 0x801B4308
 
-extern u8  lbl_8047C7D8[];   // 0x8047C7D8
+extern u8  gInputLock[];   // 0x8047C7D8
 extern u8  lbl_803585A0[];   // 0x803585A0 (vtable)
 extern u8  lbl_803586D8[];   // 0x803586D8 (vtable)
 extern u8  lbl_80358978[];   // 0x80358978 (vtable)
@@ -39,7 +39,7 @@ extern u8* lbl_805FB4D0;     // 0x805FB4D0
 // Clears the flag byte at +0x88, calls a helper on a global, then clears the byte at +0x98.
 void DebugActionMenu_Close(u8* p) {
     *(u8*)(p + 0x88) = 0;
-    DebugActionMenu_ReleaseNodes(lbl_8047C7D8);
+    DebugActionMenu_ReleaseNodes(gInputLock);
     *(u8*)(p + 0x98) = 0;
 }
 

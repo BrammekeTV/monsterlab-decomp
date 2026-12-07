@@ -7,7 +7,7 @@
 
 extern u8* lbl_805FB010;
 
-extern s32 lbl_805FB438;
+extern s32 gPendingResponseId;
 extern u8 lbl_805FB650[];
 extern u8* lbl_805FB800;
 extern s32 lbl_805FB9EC;
@@ -315,7 +315,7 @@ extern "C" u8* Session_8003E39C(void) {
 
 // 0x80140CE0
 extern "C" s32 fn_80140CE0(void) {
-    return lbl_805FB438;
+    return gPendingResponseId;
 }
 
 // 0x8018C8E4

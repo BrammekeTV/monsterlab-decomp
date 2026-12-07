@@ -114,15 +114,15 @@ extern u32 lbl_80348AD0;                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48
 extern u8 lbl_80400FF0[];                    // 0x80400FF0
 extern u8 lbl_80401108[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
-extern u8 lbl_8047C760[];                    // 0x8047C760
-extern u8 lbl_80556E80[];                    // 0x80556E80
+extern u8 gParticleEffectMgr[];                    // 0x8047C760
+extern u8 gNetPlayerData[];                    // 0x80556E80
 
-extern u32 lbl_803F0E30[];                   // 0x803F0E30
-extern u32 lbl_803F0F30[];                   // 0x803F0F30
-extern u32 lbl_8040ADF0;                     // 0x8040ADF0
-extern s32 lbl_8040AE10;                     // 0x8040AE10
-extern s32 lbl_805FB35C;                     // 0x805FB35C
-extern s32 lbl_805FB4B0;                     // 0x805FB4B0
+extern u32 gFriendDisplayOrder[];                   // 0x803F0E30
+extern u32 gFriendSlotFlags[];                   // 0x803F0F30
+extern u32 gCachedTexImageAddr;                     // 0x8040ADF0
+extern s32 gCachedTlutIndex;                     // 0x8040AE10
+extern s32 gFriendListIndex;                     // 0x805FB35C
+extern s32 gTextureLoadCounter;                     // 0x805FB4B0
 extern s32 lbl_805FB4BC;                     // 0x805FB4BC (DL being recorded)
 extern s32 lbl_805FB4C0;                     // 0x805FB4C0
 extern s32 lbl_805FB4C4;                     // 0x805FB4C4
@@ -135,7 +135,7 @@ extern s32 lbl_805FB4DC;                     // 0x805FB4DC
 extern s32 lbl_805FB4E0;                     // 0x805FB4E0
 extern s32 lbl_805FB4E8;                     // 0x805FB4E8
 extern s32 lbl_805FB4EC;                     // 0x805FB4EC
-extern u8 lbl_805FB50C;                      // 0x805FB50C (GX shadow flags byte)
+extern u8 gGXShadowFlags;                      // 0x805FB50C (GX shadow flags byte)
 
 extern f32 lbl_805FD6A8;                     // 0x805FD6A8
 extern f32 lbl_805FD800;                     // 0x805FD800 (0.0f)
@@ -155,7 +155,7 @@ extern const char lbl_8035ABC0[];            // 0x8035ABC0 (format)
 
 extern const char lbl_80376850[];            // 0x80376850 (format strings)
 
-extern const char lbl_805F8200[];            // 0x805F8200 (empty string)
+extern const char gEmptyString[];            // 0x805F8200 (empty string)
 extern const char lbl_805F9068[];            // 0x805F9068
 extern const char lbl_805F9260[];            // 0x805F9260
 extern const char lbl_805F9264[];            // 0x805F9264
@@ -205,10 +205,10 @@ void FriendList_RefreshSlots(void) {
     u8* page = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
     if (page == NULL) return;
     for (s32 i = 0; i < 4; i++) {
-        s32 slot = (s32)lbl_803F0E30[lbl_805FB35C + i];
-        u32 flags = lbl_803F0F30[slot];
+        s32 slot = (s32)gFriendDisplayOrder[gFriendListIndex + i];
+        u32 flags = gFriendSlotFlags[slot];
         if (!(flags & 1)) continue;
-        lbl_803F0F30[slot] = flags & ~1u;
+        gFriendSlotFlags[slot] = flags & ~1u;
         u8* w0 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x48 + i * 4));
         u8* w1 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x58 + i * 4));
         u8* w2 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x68 + i * 4));
@@ -219,7 +219,7 @@ void FriendList_RefreshSlots(void) {
         u8* w7 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x98 + i * 4));
         u8* w8 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xA8 + i * 4));
         if (!w0 || !w1 || !w2 || !w3 || !w4 || !w5 || !w6 || !w7 || !w8) continue;
-        u8* rec = lbl_80556E80 + slot * 0xC + 0x40;
+        u8* rec = gNetPlayerData + slot * 0xC + 0x40;
         if (fn_802FABA4(rec) == 0) {
             (*(WidgetFn*)(*(u8**)(w3 + 0x138) + 0x30))(w3, 2);
             (*(WidgetFn*)(*(u8**)(w2 + 0x138) + 0x2C))(w2, 2);
@@ -230,22 +230,22 @@ void FriendList_RefreshSlots(void) {
         (*(WidgetFn*)(*(u8**)(w6 + 0x138) + 0x30))(w6, 2);
         (*(WidgetFn*)(*(u8**)(w8 + 0x138) + 0x30))(w8, 2);
         if (fn_802FA554(rec) == 0) {
-            UISetText(w0, (const char*)(lbl_80556E80 + slot * 0x20 + 0x340), 1);
+            UISetText(w0, (const char*)(gNetPlayerData + slot * 0x20 + 0x340), 1);
             UISetText(w1, lbl_805F9068, 1);
             u8* st = (u8*)gStringTable;
             const char* str;
             if (*(u8**)st != NULL && *(u32*)(st + 0xC) > 0x68Au) {
                 str = *(const char**)(*(u8**)st + 0x1A28);
             } else {
-                str = lbl_805F8200;
+                str = gEmptyString;
             }
             UISetText(w7, str, 1);
             (*(WidgetFn*)(*(u8**)(w8 + 0x138) + 0x2C))(w8, 2);
         } else {
             UISetText(w0, lbl_805F9068, 1);
-            UISetText(w1, (const char*)(lbl_80556E80 + slot * 0x20 + 0x340), 1);
+            UISetText(w1, (const char*)(gNetPlayerData + slot * 0x20 + 0x340), 1);
             UISetText(w7, lbl_805F9068, 1);
-            u32 f = lbl_803F0F30[slot];
+            u32 f = gFriendSlotFlags[slot];
             if (f & 2) {
                 (*(WidgetFn*)(*(u8**)(w4 + 0x138) + 0x2C))(w4, 2);
             } else if (f & 0x10) {
@@ -268,9 +268,9 @@ void fn_800446BC(u8* arg0, u8* arg1) {
             DisplayList_BytesWritten(lbl_80401108 + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
             Rend_NextDisplayList();
         }
-        if (!(lbl_805FB50C & 2)) {
-            u8 fl = lbl_805FB50C | 2;
-            lbl_805FB50C = fl;
+        if (!(gGXShadowFlags & 2)) {
+            u8 fl = gGXShadowFlags | 2;
+            gGXShadowFlags = fl;
             if (fl & 1) {
                 GxBpWrite(0xFE00000F);
                 GxBpWrite(1);
@@ -299,11 +299,11 @@ void fn_800446BC(u8* arg0, u8* arg1) {
         GxBpWrite(0xFE000060);
         GxBpWrite((u32)*(u8*)(arg1 + 0x16) << 5 | 0x80000000);
         u32 w1c = *(u32*)(arg1 + 0x1C);
-        if (lbl_8040ADF0 != w1c || lbl_8040AE10 != 0) {
-            lbl_805FB4B0 += 1;
-            lbl_8040ADF0 = *(u32*)(arg1 + 0x1C);
+        if (gCachedTexImageAddr != w1c || gCachedTlutIndex != 0) {
+            gTextureLoadCounter += 1;
+            gCachedTexImageAddr = *(u32*)(arg1 + 0x1C);
             u32 hw = lbl_80348AD0;
-            lbl_8040AE10 = 0;
+            gCachedTlutIndex = 0;
             GxBpWrite((((u32)*(u8*)(arg1 + 0x13) - 1) & 0xF) << 12 | 0x84000000);
             u32 fmt = *(u8*)(arg1 + 0x17);
             u32 v88 = (u32)*(u8*)(arg1 + 0x14) << 20 | 0x88000000 |
@@ -334,9 +334,9 @@ void fn_800446BC(u8* arg0, u8* arg1) {
         GxBpWrite(((u32)*(u16*)(arg1 + 0xA) - 1) | 0x31000000);
         return;
     }
-    if (lbl_805FB50C & 2) {
-        u8 fl = lbl_805FB50C;
-        lbl_805FB50C = fl & ~2;
+    if (gGXShadowFlags & 2) {
+        u8 fl = gGXShadowFlags;
+        gGXShadowFlags = fl & ~2;
         if (fl & 1) {
             GxBpWrite(0xFE00000F);
             GxBpWrite(0);
@@ -501,7 +501,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             u32 hash = 0x0B478219u;
             u8* entry = *(u8**)(arg0 + 0x98) + idx * 0xC8;
             if (*(s32*)(arg0 + 0x264) == 3) hash = 0xC467864Eu;
-            SpawnEffectAtVec3(lbl_8047C760, hash, (const f32*)fn_800526D4(entry + 0x38), &sp14);
+            SpawnEffectAtVec3(gParticleEffectMgr, hash, (const f32*)fn_800526D4(entry + 0x38), &sp14);
             fn_80054AC0(sp14, (const Vec3*)fn_800526D4(entry + 0x38));
             fn_800359F4((u8*)sp84, lbl_805FD800, lbl_805FD824, lbl_805FD800);
             fn_80082C04(sp14, sp84);

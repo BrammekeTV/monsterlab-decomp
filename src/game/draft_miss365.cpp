@@ -23,7 +23,7 @@ f64   fn_8033F204(f64 x);                                          // 0x8033F204
 
 extern u8* lbl_805FB5D8;      // 0x805FB5D8 (single light override, or NULL)
 extern u8  lbl_80412B20[];    // 0x80412B20 (static record)
-extern u8  lbl_804129E8[];    // 0x804129E8 (draw statistics)
+extern u8  gSgDrawStats[];    // 0x804129E8 (draw statistics)
 extern u8  lbl_80401000[];    // 0x80401000
 extern u8  lbl_8055C978[];    // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
 extern u8  lbl_8055C9A8[];    // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
@@ -198,14 +198,14 @@ void fn_801873C0(u8* arg0, s32 arg1, s32 arg2) {
     GXWGFifo._u32 = (u32)(size_t)(arg0 + *(s32*)(arg0 + 0x18));   // display-list address
     GXWGFifo._u32 = *(u32*)(arg0 + 0x24);                         // display-list size
     if (arg1 != 0) {
-        *(s32*)(lbl_804129E8 + 0x14) += 1;
-        *(s32*)(lbl_804129E8 + 0x18) += *(s32*)(arg0 + 0x4);
-        *(s32*)(lbl_804129E8 + 0x1C) += *(s32*)(arg0 + 0x8);
+        *(s32*)(gSgDrawStats + 0x14) += 1;
+        *(s32*)(gSgDrawStats + 0x18) += *(s32*)(arg0 + 0x4);
+        *(s32*)(gSgDrawStats + 0x1C) += *(s32*)(arg0 + 0x8);
         return;
     }
-    *(s32*)(lbl_804129E8 + 0x24) += 1;
-    *(s32*)(lbl_804129E8 + 0x28) += *(s32*)(arg0 + 0x4);
-    *(s32*)(lbl_804129E8 + 0x2C) += *(s32*)(arg0 + 0x8);
+    *(s32*)(gSgDrawStats + 0x24) += 1;
+    *(s32*)(gSgDrawStats + 0x28) += *(s32*)(arg0 + 0x4);
+    *(s32*)(gSgDrawStats + 0x2C) += *(s32*)(arg0 + 0x8);
 }
 
 // 0x80208D00

@@ -8,7 +8,7 @@ extern "C" void UIGroup_EnableHitTest(u32);
 extern "C" void fn_80151264(void);
 
 extern u8  lbl_805FB069;
-extern u8  lbl_805FB524;
+extern u8  gFogEnabled;
 extern u8  lbl_805FBB10[];
 extern u8  lbl_805FBB11[];
 extern u8  lbl_805FBB54[];
@@ -16,19 +16,19 @@ extern s32 lbl_805FBB58;
 extern s32 lbl_805FBB5C;
 extern s32 lbl_805FB550;
 extern s32 lbl_805FB554;
-extern u32 lbl_805FB854;
+extern u32 gEngineFrameCounter;
 extern u8  lbl_805FB8A8[];
 
 extern u8  gScriptSigs[];
 
 extern f32 lbl_805FD378;
 extern f32 lbl_805FD37C;
-extern void* lbl_805FB0DC;
-extern u8  lbl_805FB0E0;
+extern void* gActiveConversation;
+extern u8  gConversationStarted;
 extern u8  lbl_805FB0E1;
 
 extern s32 lbl_805FB0E8;
-extern u8* lbl_805FB0F8;
+extern u8* gConversationTextWidget;
 
 extern s32 lbl_805F9800;
 extern s32 lbl_805F9804;
@@ -74,7 +74,7 @@ extern "C" s32 fn_8015DE74(s32 a3, u8* a4, u8* a5, u8* a6) {
 
 // 1 when the object's id at +0xBC is the current one.
 // 0x8018C8CC
-extern "C" u32 fn_8018C8CC(u8* a3) { return lbl_805FB854 == *(u32*)(a3 + 0xBC); }
+extern "C" u32 fn_8018C8CC(u8* a3) { return gEngineFrameCounter == *(u32*)(a3 + 0xBC); }
 
 // Field at +0xCC of entry a4 - 1 of the pointer table at +0x14 (0 for a4 == 0).
 // 0x8018C9DC
@@ -130,15 +130,15 @@ extern "C" u8* fn_801E47BC(void) {
 // The next two flip the same flag in opposite directions and then call the same routine.
 // 0x801514D4
 extern "C" void fn_801514D4(void) {
-    if (lbl_805FB524 != 0) return;
-    lbl_805FB524 = 1;
+    if (gFogEnabled != 0) return;
+    gFogEnabled = 1;
     fn_80151264();
 }
 
 // 0x801514F0
 extern "C" void fn_801514F0(void) {
-    if (lbl_805FB524 == 0) return;
-    lbl_805FB524 = 0;
+    if (gFogEnabled == 0) return;
+    gFogEnabled = 0;
     fn_80151264();
 }
 
@@ -168,10 +168,10 @@ extern "C" s32 fn_80058C00(f32 f1) {
 
 // 0x800512D0
 extern "C" void fn_800512D0(void) {
-    if (*(s32*)&lbl_805FB0DC != 0) *(s32*)&lbl_805FB0DC = 0;
-    lbl_805FB0E0 = 0;
+    if (*(s32*)&gActiveConversation != 0) *(s32*)&gActiveConversation = 0;
+    gConversationStarted = 0;
     lbl_805FB0E1 = 0;
-    *(s32*)&lbl_805FB0F8 = 0;
+    *(s32*)&gConversationTextWidget = 0;
     lbl_805FB0E8 = 0;
 }
 

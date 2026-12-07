@@ -15,7 +15,7 @@ extern "C++" f32 lbl_805FEC18;             // float constant (distance threshold
 extern "C++" f32 lbl_803E6A48[];           // float table (4 entries)
 extern "C++" u8* lbl_805FB240;             // pointer to a table with count at +0xC
 extern "C++" u8 lbl_803C4298[];            // table, sub-object at +4
-extern "C++" u8 lbl_805FB248[];            // lab books section table pointer
+extern "C++" u8 gLabBooksSections[];            // lab books section table pointer
 extern "C++" s32 lbl_8036CA10[];           // event id table
 extern "C++" const char lbl_805F8DE8[];    // name string
 extern "C++" u8 gWorldState[];             // world state (pointer at offset 0)
@@ -223,7 +223,7 @@ void SegmentPath_GetPointAt(f32* arg0, u8* arg1, f32 farg0) {
 // with the creatures hash, and forwards arg0 to CreaturesBook_Select when a page is found.
 // Returns 0 (the asm leaves r3 as whatever CreaturesBook_Select left, which callers never read).
 s32 fn_801132BC(s32 arg0) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     u8* o = (top != 0) ? *(u8**)(top + 4) : 0;
     if (o != 0) {
         VcallObjHash fn = *(VcallObjHash*)(*(u8**)o + 0x28);

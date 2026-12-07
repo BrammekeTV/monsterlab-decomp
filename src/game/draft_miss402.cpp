@@ -13,10 +13,10 @@ void fn_80156CDC(s32 idx, s32 flag, void* c, u32** out);          // 0x80156CDC
 void fn_80156F3C(s32 idx);                                      // 0x80156F3C (empty)
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
 
-extern u32 lbl_80347E68[];          // 0x80347E68 (CRC32 table)
+extern u32 gCrc32Table[];          // 0x80347E68 (CRC32 table)
 extern s32 lbl_80376008[];          // 0x80376008 (random generator index table)
 extern s32 lbl_80376084[];          // 0x80376084 (random generator index table)
-extern u8  lbl_8040E5F0[];          // 0x8040E5F0 (frame effects object)
+extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
 
 typedef s32 (*TrajectoryFn)(f32* in, f32* outPos, f32* outScale);
 
@@ -33,7 +33,7 @@ void LaggedFibonacciRng_Seed(u32* arg0, u32 arg1) {
     u32 seed = arg1 ^ 0xBA530000u ^ 0xBA11u;
     u8 k = (u8)(seed ^ (seed >> 8) ^ ((seed >> 24) ^ (seed >> 16)));
     for (i = 0; i < 31; i++) {
-        arg0[i] = lbl_80347E68[k];
+        arg0[i] = gCrc32Table[k];
         k++;
     }
     arg0[0] ^= seed;
@@ -120,7 +120,7 @@ void FrameFx_FireEvent(u8* arg0, u8* arg1) {
                 v *= 2.0f * (2.3283064e-10f * (f32)RandomU32() - 0.5f);
             }
             eff[2] = v;
-            fn_8016195C(lbl_8040E5F0, 9, 0, eff);
+            fn_8016195C(gFrameFx, 9, 0, eff);
             *(s32*)(arg1 + 0xC) = 1;
         }
     }

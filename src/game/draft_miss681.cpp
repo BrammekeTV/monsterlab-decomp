@@ -33,23 +33,23 @@ extern "C++" StringTable* gStringTable2;
 
 extern u8 lbl_805FAFE8[];
 
-extern void* lbl_805FBBAC;
+extern void* gVoiceSfxHandle;
 extern u8 lbl_805FBBE0[];
 extern const char lbl_805F8748[];
-extern const char lbl_805F8200[];
-extern const char lbl_80354800[];
-extern const char lbl_8035480C[];
+extern const char gEmptyString[];
+extern const char gStrNotFound[];
+extern const char gStrNotFoundUpper[];
 
 extern f64 lbl_805FCA48;
 extern f32 lbl_805FCA58;
 
-// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that
 // returned something). Same helper as in small_801Dc.cpp.
 static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -151,7 +151,7 @@ const char* fn_80051F44(void) {
         u32 hash = *(u32*)(entry + 0x4);
         s32 id = TextIdFromHash(hash);
         if (id == -1) {
-            str = lbl_80354800;
+            str = gStrNotFound;
         } else if ((id & 0x80000000) && (u8*)gStringTable2 != NULL) {
             u8* st2 = (u8*)gStringTable2;
             u8* strs = *(u8**)st2;
@@ -159,7 +159,7 @@ const char* fn_80051F44(void) {
             if (strs != NULL && k < *(u32*)(st2 + 0xC)) {
                 str = (const char*)*(u8**)(strs + k * 4);
             } else {
-                str = lbl_805F8200;
+                str = gEmptyString;
             }
         } else {
             u8* st = (u8*)gStringTable;
@@ -167,8 +167,8 @@ const char* fn_80051F44(void) {
             if (strs != NULL && (u32)id < *(u32*)(st + 0xC)) {
                 str = (const char*)*(u8**)(strs + (u32)id * 4);
             } else {
-                str = lbl_805F8200;
-                if (id == -1) str = lbl_8035480C;
+                str = gEmptyString;
+                if (id == -1) str = gStrNotFoundUpper;
             }
         }
     }
@@ -186,7 +186,7 @@ const char* fn_800520F0(void) {
         u32 hash = *(u32*)(entry + 0x4);
         s32 id = TextIdFromHash(hash);
         if (id == -1) {
-            str = lbl_80354800;
+            str = gStrNotFound;
         } else if ((id & 0x80000000) && (u8*)gStringTable2 != NULL) {
             u8* st2 = (u8*)gStringTable2;
             u8* strs = *(u8**)st2;
@@ -194,7 +194,7 @@ const char* fn_800520F0(void) {
             if (strs != NULL && k < *(u32*)(st2 + 0xC)) {
                 str = (const char*)*(u8**)(strs + k * 4);
             } else {
-                str = lbl_805F8200;
+                str = gEmptyString;
             }
         } else {
             u8* st = (u8*)gStringTable;
@@ -202,8 +202,8 @@ const char* fn_800520F0(void) {
             if (strs != NULL && (u32)id < *(u32*)(st + 0xC)) {
                 str = (const char*)*(u8**)(strs + (u32)id * 4);
             } else {
-                str = lbl_805F8200;
-                if (id == -1) str = lbl_8035480C;
+                str = gEmptyString;
+                if (id == -1) str = gStrNotFoundUpper;
             }
         }
     }

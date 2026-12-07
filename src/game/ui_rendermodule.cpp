@@ -33,7 +33,7 @@ extern "C++" s32 gFrameBudget;      // 0x805FB4C8
 
 extern "C++" u8 sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
 
-extern u8 lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
+extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 
 extern "C" {
 void  fn_8014E3EC(s32 n);                                             // 0x8014E3EC
@@ -48,11 +48,11 @@ extern u8  lbl_80348A10[];          // 0x80348A10 (0x20-byte records, s32 at +0)
 
 extern u32 lbl_80348AD0;            // 0x80348AD0
 
-extern s32 lbl_8040ADF0[8];         // 0x8040ADF0
+extern s32 gCachedTexImageAddr[8];         // 0x8040ADF0
 
-extern s32 lbl_8040AE10[8];         // 0x8040AE10
+extern s32 gCachedTlutIndex[8];         // 0x8040AE10
 
-extern s32 lbl_805FB4B0;            // 0x805FB4B0
+extern s32 gTextureLoadCounter;            // 0x805FB4B0
 
 extern s32 lbl_805FB4C4;            // 0x805FB4C4 (display-list capacity)
 
@@ -94,7 +94,7 @@ typedef u8*  (*FnSpawn)(u8* self, const char* str, s32 a, s32 b, u32 len, s32 c,
 extern "C" {
 void  UIRender_SetMatrix(void* unused, f32* src);                  // 0x801D679C
 
-extern u32 lbl_805F9614;            // 0x805F9614 (view matrix mode)
+extern u32 gViewMatrixMode;            // 0x805F9614 (view matrix mode)
 
 extern f32 lbl_805FF8C0;            // 0x805FF8C0 (1.0)
 
@@ -136,7 +136,7 @@ extern "C" {
 // Spawns a named string/effect through the factory object at (obj+8)->+8. When a 3x4 matrix is
 // given it is first made current (mode 0: copied straight through UIRender_SetMatrix; mode 1: the 3x3
 // part is divided by the object's scale byte and loaded with fn_80155724). While spawning the
-// view-matrix mode (lbl_805F9614) is forced to 1. With e == 0 it calls the factory's vtable
+// view-matrix mode (gViewMatrixMode) is forced to 1. With e == 0 it calls the factory's vtable
 // slot 0x8 with scale 1.0, otherwise slot 0xC with e and the length of the matrix' first row
 // as the scale. Returns the spawned record, or NULL for an empty name.
 u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a, s32 b, u32 len, s32 c, s32 d, s32 e) {
@@ -163,8 +163,8 @@ u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a,
             scale = lbl_805FF8C0;
         }
     }
-    u32 savedMode = lbl_805F9614;
-    lbl_805F9614 = 1;
+    u32 savedMode = gViewMatrixMode;
+    gViewMatrixMode = 1;
     u8* ret;
     if (e == 0) {
         ret = (*(FnSpawn*)(*(u8**)fac + 0x8))(fac, str, a, b, len, c, d, scale);
@@ -178,7 +178,7 @@ u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a,
         }
         ret = (*(FnSpawn*)(*(u8**)fac + 0xC))(fac, str, e, b, len, c, d, scale);
     }
-    lbl_805F9614 = savedMode;
+    gViewMatrixMode = savedMode;
     return ret;
 }
 
@@ -203,9 +203,9 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
         if (gViewportCount != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
             Rend_NextDisplayList();
         }
-        if (!(lbl_805FB50C & 2)) {
-            u8 flags = lbl_805FB50C | 2;
-            lbl_805FB50C = flags;
+        if (!(gGXShadowFlags & 2)) {
+            u8 flags = gGXShadowFlags | 2;
+            gGXShadowFlags = flags;
             if (flags & 1) {
                 GxBpWrite(0xFE00000F);
                 GxBpWrite(1);
@@ -233,11 +233,11 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
         }
         GxBpWrite(0xFE000060);
         GxBpWrite(((u32)*(u8*)(rec + 0x16) << 5) | 0x80000000u);
-        if ((u32)lbl_8040ADF0[0] != *(u32*)(rec + 0x1C) || lbl_8040AE10[0] != 0) {
+        if ((u32)gCachedTexImageAddr[0] != *(u32*)(rec + 0x1C) || gCachedTlutIndex[0] != 0) {
             u32 cfg = lbl_80348AD0;
-            lbl_805FB4B0 = lbl_805FB4B0 + 1;
-            lbl_8040ADF0[0] = (s32)*(u32*)(rec + 0x1C);
-            lbl_8040AE10[0] = 0;
+            gTextureLoadCounter = gTextureLoadCounter + 1;
+            gCachedTexImageAddr[0] = (s32)*(u32*)(rec + 0x1C);
+            gCachedTlutIndex[0] = 0;
             u8 idx = *(u8*)(rec + 0x17);
             GxBpWrite((((u32)*(u8*)(rec + 0x13) - 1) & 0xF) << 12 | 0x84000000u);
             s32 second = *(s32*)(lbl_80348A10 + idx * 0x20);
@@ -264,9 +264,9 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
         }
         GxBpWrite(((u32)*(u16*)(rec + 0x8) - 1) | 0x30000000u);
         GxBpWrite(((u32)*(u16*)(rec + 0xA) - 1) | 0x31000000u);
-    } else if (lbl_805FB50C & 2) {
-        u8 old = lbl_805FB50C;
-        lbl_805FB50C = old & ~2;
+    } else if (gGXShadowFlags & 2) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & ~2;
         if (old & 1) {
             GxBpWrite(0xFE00000F);
             GxBpWrite(0);
@@ -324,9 +324,9 @@ s32 UIRenderModule_EndFrame(void* gx) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 1) {
-        lbl_805FB50C = flags & 0xFE;
+        gGXShadowFlags = flags & 0xFE;
         if (flags & 2) {
             GXWGFifo._u8 = 0x61;
             GXWGFifo._u32 = 0xFE00000Fu;
@@ -392,7 +392,7 @@ s32 UIRenderModule_EndFrame(void* gx) {
     GXWGFifo._u16 = 0x100C;
     GXWGFifo._u32 = a | (b << 8) | (r << 24) | (g << 16);
     fn_801514F0();
-    lbl_805FB50C &= 0xF7;
+    gGXShadowFlags &= 0xF7;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8 = 0x61;

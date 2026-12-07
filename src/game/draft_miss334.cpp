@@ -17,10 +17,10 @@ void     fn_80137684(u8* world, s32 slot);                       // 0x80137684
 
 extern u8  gIdPool[];             // 0x8048A8F0
 extern u8  gWorldState[];         // 0x803E6D00
-extern u8* lbl_805FB2E8;          // 0x805FB2E8 (list of event targets, count at +0x114)
+extern u8* gEventTargetList;          // 0x805FB2E8 (list of event targets, count at +0x114)
 
-extern u8* lbl_805FB490;          // 0x805FB490 (current register table)
-extern u8* lbl_805FB494;          // 0x805FB494 (spare register table)
+extern u8* gPadRegTable;          // 0x805FB490 (current register table)
+extern u8* gPadRegTableSpare;          // 0x805FB494 (spare register table)
 
 extern f32 lbl_805FF084;          // 0x805FF084 (0.0f)
 }
@@ -50,22 +50,22 @@ static BOOL RegisterHeld(u8* table, s32 button) {
 // 0x8014762C
 // Button released: held in the spare (previous) register table and not held in the current one.
 s32 PadButtonReleasedEdge(s32 button) {
-    if (RegisterHeld(lbl_805FB494, button) == 0) return 0;
-    return RegisterHeld(lbl_805FB490, button) == 0;
+    if (RegisterHeld(gPadRegTableSpare, button) == 0) return 0;
+    return RegisterHeld(gPadRegTable, button) == 0;
 }
 
 // 0x8012636C
-// Appends an entry to the event-target list (lbl_805FB2E8, count at +0x114, 8 bytes per entry at
+// Appends an entry to the event-target list (gEventTargetList, count at +0x114, 8 bytes per entry at
 // +0x118): looks up the two locators by hash; the entry is kept (count++) only if both exist.
 s32 EventTargetList_Add(u32 hashA, u32 hashB) {
     s32 ok = 0;
-    u8* t = lbl_805FB2E8;
+    u8* t = gEventTargetList;
     void* a = WorldFindLocator(gWorldState, hashA);
     *(void**)(t + *(s32*)(t + 0x114) * 8 + 0x118) = a;
-    t = lbl_805FB2E8;
+    t = gEventTargetList;
     void* b = WorldFindLocator(gWorldState, hashB);
     *(void**)(t + *(s32*)(t + 0x114) * 8 + 0x11c) = b;
-    u8* list = lbl_805FB2E8;
+    u8* list = gEventTargetList;
     s32 n = *(s32*)(list + 0x114);
     u8* entry = list + n * 8;
     if (*(u8**)(entry + 0x118) != NULL && *(u8**)(entry + 0x11c) != NULL) {

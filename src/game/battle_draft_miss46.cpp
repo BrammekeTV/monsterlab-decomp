@@ -46,7 +46,7 @@ s32 PartsBook_CurrentSecondaryIngredientImage(u8* a3);  // 0x8011BEDC
 s32 PartsBook_CurrentSecondaryIngredientName(u8* a3);  // 0x8011BF08
 u32 LabBooks_HasSecondaryIngredient(s32 a3);  // 0x801203F0
 s32 PartsBook_CurrentHasSecondaryIngredient(u8* p);   // 0x8011BE4C
-extern u8* lbl_805FB248;
+extern u8* gLabBooksSections;
 u8* Task_GetById(u8* base, u16* id);      // 0x801E7424
 BOOL Task_IsValidId(u8* base, u16* id);     // 0x801E7460
 s32 fn_801E9678(void* list, void* handle);  // 0x801E9678
@@ -73,12 +73,12 @@ void* MemAllocSmall(u32 size);             // 0x801D41CC
 void MemFreeSmall(void* p);                // 0x801D4340
 void fn_800FB438(s32 a3);                  // 0x800FB438
 void fn_800FB450(s32 a3);                  // 0x800FB450
-extern s32 lbl_805FB2C8;
-extern s32 lbl_805FB2CC;
-extern u8 lbl_805FB2D5;
-extern const char lbl_805F8FD4[];
+extern s32 gSaveCurrentSlot;
+extern s32 gSaveContinueSlot;
+extern u8 gSaveErrorFlag;
+extern const char gSaveDirString[];
 extern const char* lbl_805F8FD0;
-extern u8 lbl_80556E80[];
+extern u8 gNetPlayerData[];
 extern u8 gWorldState[];
 extern u8 gGame[];
 extern void* gObjDb;
@@ -127,15 +127,15 @@ void operator_delete(void* p);                       // 0x801D426C
 s32 fn_801E4E20(u8* arg0, s32 arg1);                                // 0x801E4E20
 void AsyncFile_DrainFinished(u8* q, s32* handle);                          // 0x801E5220
 extern void* gLab;                                   // 0x805FBBC8
-extern u8 lbl_805FB0E0;
+extern u8 gConversationStarted;
 extern s32 lbl_805FB0B8;
 extern u32 lbl_80358B30[];
 extern u32 lbl_80358B40[];
 extern const char lbl_805F8DA0[];                    // "1 / 1"
 extern const char lbl_805F90D4[];
 extern u8 lbl_805FB41C;
-extern u8 lbl_8047C760[];
-extern u8 lbl_8048A8B4[];
+extern u8 gParticleEffectMgr[];
+extern u8 gAsyncFileQueue[];
 void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D968
 void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets a spawn record)
 void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
@@ -146,16 +146,16 @@ u32* ColorTable_FillRamp(s32 table, s32 enable);                    // 0x80156F7
 u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
 void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
 void fn_80157494(void);                              // 0x80157494
-extern u8 lbl_80401C30[];                            // 0x80401C30 (render target table)
+extern u8 gRenderTargetTables[];                            // 0x80401C30 (render target table)
 extern const char lbl_803765C0[];                    // 0x803765C0 (target name strings)
 extern const char lbl_805F9240[];                    // "hdrRed"
 extern const char lbl_805F9248[];                    // "hdrBlue"
 extern void* lbl_805FB528;
 extern void* lbl_805FB52C;
 extern u8* lbl_805FB8D8;
-extern u32 lbl_805FB1EC;
-extern u8 lbl_805FB1F0;
-extern const char lbl_8036045C[];
+extern u32 gLightningHashCache;
+extern u8 gLightningHashCached;
+extern const char gLightningEffectName[];
 }
 
 typedef u8* (*GetFn)(void*);                  // object vtable +0xC: returns a sub-object
@@ -174,7 +174,7 @@ static inline s32 SaveMonsterSlotValue(u8* slot) {
 
 typedef s32 (*RecipeVFn)(void* obj, u32 hash);
 
-// Shared body of the Recipes_Get*/Has* script callbacks: lbl_805FB248 is a stack of recipe-page
+// Shared body of the Recipes_Get*/Has* script callbacks: gLabBooksSections is a stack of recipe-page
 // objects (count/index at +0, objects from +4). If the "Recipes" page (hash 0x9C2C1CAF) is at
 // index 1 and accepts the query, run onRecipes; else if the "parts" page (0x9E14654E) is at
 // index 0, run onParts. Returns 0 when neither applies.

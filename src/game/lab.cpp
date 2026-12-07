@@ -41,7 +41,7 @@ extern u8 lbl_8035DE40[];                                        // 0x8035DE40 (
 
 typedef void (*UpdateFn)(u8*, f32);
 
-extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 extern u8* lbl_805FBBE0;                 // 0x805FBBE0 (save block pointer)
 
@@ -191,15 +191,15 @@ u8* fn_801094F4(char*, s32);  // 0x801094F4
 
 extern StringTable* gStringTable2;                 // 0x805FB90C
 
-extern const char lbl_80354800[];            // 0x80354800
+extern const char gStrNotFound[];            // 0x80354800
 
-extern const char lbl_8035480C[];            // 0x8035480C
+extern const char gStrNotFoundUpper[];            // 0x8035480C
 
 extern const char lbl_8036D060[];            // 0x8036D060 (format strings)
 
 extern const char lbl_805F8F14[];            // 0x805F8F14 ("%d")
 
-extern const char lbl_805F8200[];            // 0x805F8200 (empty string)
+extern const char gEmptyString[];            // 0x805F8200 (empty string)
 
 void  LimbRelease(u8* p);                                   // 0x8003DCE0
 
@@ -225,9 +225,9 @@ void  WorldPreUpdate(void* world);                          // 0x80130418
 
 extern u8   gWorldState[];       // 0x803E6D00
 
-extern s32  lbl_803C4E28[];      // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];      // 0x803C4E28 (combat part zone-loaded flags)
 
-extern u8*  lbl_805FAF80;        // 0x805FAF80 (Troublescope state)
+extern u8*  gTroublescopeState;        // 0x805FAF80 (Troublescope state)
 
 extern s32  lbl_805FB034;        // 0x805FB034 (number of combat part zones)
 
@@ -495,7 +495,7 @@ extern f32 lbl_805FC964;
 
 extern f32 lbl_805FDB20;
 
-extern u8 lbl_8047C760[];
+extern u8 gParticleEffectMgr[];
 }
 
 typedef u8 (*ObjFn)(void* obj);  // the one override (fn_80098D60) returns a byte
@@ -639,7 +639,7 @@ s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 
 void* fn_80209814(void* v);             // 0x80209814
 
-extern void* lbl_805FBBAC;              // 0x805FBBAC
+extern void* gVoiceSfxHandle;              // 0x805FBBAC
 
 extern s8 lbl_805FB150;                 // 0x805FB150
 
@@ -949,7 +949,7 @@ extern void*        gLab;                     // 0x805FBBC8
 
 extern const char   lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
 
-extern u8           lbl_803C75C8[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
+extern u8           gTextureSlots[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 
 extern u8           lbl_803E6B28[];
 
@@ -959,13 +959,13 @@ extern const char   lbl_805F8EB8[];           // ".sir" file name format
 
 extern const char   lbl_805F8EDC[];           // id-name buffer format
 
-extern u8*          lbl_805FB220;             // texture load buffer
+extern u8*          gTextureLoadBuffer;             // texture load buffer
 
 extern u8           lbl_805FB228;
 
 extern s32          lbl_805FB22C;
 
-extern s32          lbl_805FB234;
+extern s32          gTextureSlotsInUse;
 
 extern u8*          lbl_805FB298;
 
@@ -1152,7 +1152,7 @@ extern f32 lbl_805FDFF0;
 static const u32 kHashSphereHitA = 0xE01EAA97u;
 
 extern "C" {
-extern u32  lbl_805F969C;       // 0x805F969C (invalid-handle sentinel)
+extern u32  gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
 
 s32    AsyncFile_QueueRead(u8* obj, void* a, void* buf, u32 size, s32 b);  // 0x801E4FE0
 
@@ -1160,7 +1160,7 @@ u8*    fn_801E6570(s32 a, s32 b, s32 c);                        // 0x801E6570
 
 s32    fn_801E65A0(void);                                       // 0x801E65A0
 
-extern u8   lbl_8048A8B4[];        // 0x8048A8B4
+extern u8   gAsyncFileQueue[];        // 0x8048A8B4
 }
 
 extern f32 lbl_805FDA1C;
@@ -1342,9 +1342,9 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
     return fn(obj, hash);
 }
 
-// lbl_805FB248 -> table pointer -> +off sub-object (NULL if the table is missing).
+// gLabBooksSections -> table pointer -> +off sub-object (NULL if the table is missing).
 static u8* LabBooksSub(s32 off) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     return *(u8**)(top + off);
 }
@@ -1612,7 +1612,7 @@ static const char* LabTextFromId(s32 id) {
     u32 idx;
 
     if (id == -1) {
-        return lbl_80354800;
+        return gStrNotFound;
     }
     if ((uid & 0x80000000u) != 0 && gStringTable2 != NULL) {
         strs = *(u8**)((u8*)gStringTable2 + 0x0);
@@ -1622,30 +1622,30 @@ static const char* LabTextFromId(s32 id) {
                 return *(const char**)(strs + idx * 4);
             }
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     strs = *(u8**)((u8*)gStringTable + 0x0);
     if (strs != NULL && uid < (u32)*(s32*)((u8*)gStringTable + 0xC)) {
         return *(const char**)(strs + uid * 4);
     }
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 }
 
 // Resolve a text id from TextIdFromHash; bit 31 selects the secondary table.
 static inline ScriptValue LookupText(s32 id) {
-    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)lbl_80354800;
+    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         u32 index = (u32)id & 0x7FFFFFFFu;
         if (gStringTable2->strings != NULL && index < gStringTable2->count)
             return (ScriptValue)gStringTable2->strings[index];
-        return (ScriptValue)lbl_805F8200;
+        return (ScriptValue)gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count)
         return (ScriptValue)gStringTable->strings[(u32)id];
-    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)lbl_8035480C;
-    return (ScriptValue)lbl_805F8200;
+    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)gStrNotFoundUpper;
+    return (ScriptValue)gEmptyString;
 }
 
 // Action record `index` and its type record, from the game database.
@@ -1670,7 +1670,7 @@ static const char* PartText(u32 hash) {
     return "";
 }
 
-// Shared body of the Recipes_Get*/Has* script callbacks: lbl_805FB248 is a stack of recipe-page
+// Shared body of the Recipes_Get*/Has* script callbacks: gLabBooksSections is a stack of recipe-page
 // objects (count/index at +0, objects from +4). If the "Recipes" page (hash 0x9C2C1CAF) is at
 // index 1 and accepts the query, run onRecipes; else if the "parts" page (0x9E14654E) is at
 // index 0, run onParts. Returns 0 when neither applies.
@@ -1692,7 +1692,7 @@ extern "C" {
 // part handle. lbl_805F8288 gets that handle's def index (-1 when missing) and lbl_805FAF84 the
 // position of the handle in the save-block table (+0xA58, count at +0x10EC).
 static void TroublescopeSetSlot(s32 off) {
-    u8* st = lbl_805FAF80;
+    u8* st = gTroublescopeState;
     if (st == NULL) return;
     u32 p = *(u32*)(st + 0x4);
     if (p == 0) {
@@ -1745,12 +1745,12 @@ static inline void CallSlot2C(u8* obj, s32 arg) {
     (*(UIVFn*)(*(u8**)(obj + 0x138) + 0x2c))(obj, arg);
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (see small_801Dc.cpp).
+// Creates the voice SFX handle gVoiceSfxHandle once (see small_801Dc.cpp).
 static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -1796,9 +1796,9 @@ static s32 DispatchByType(u8* d, s32 id) {
 }
 
 // Text lookup for a TextIdFromHash result (shared by fn_8011EEF4 and fn_8011F32C).
-// -1 gives lbl_80354800; an id with bit 31 set indexes gStringTable2 (bit cleared), else gStringTable.
+// -1 gives gStrNotFound; an id with bit 31 set indexes gStringTable2 (bit cleared), else gStringTable.
 static const char* TextLookupById(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         u8* st = (u8*)gStringTable2;
         const char** strings = *(const char***)st;
@@ -1806,18 +1806,18 @@ static const char* TextLookupById(s32 id) {
             u32 idx = (u32)id & 0x7FFFFFFF;
             if (idx < *(u32*)(st + 0xC)) return strings[idx];
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     u8* st = (u8*)gStringTable;
     const char** strings = *(const char***)st;
     if (strings != NULL && (u32)id < *(u32*)(st + 0xC)) return strings[id];
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 extern "C" {
 // Text lookup by id (TextIdFromHash result). -1 gives "Not found"; high bit selects gStringTable2.
 static const char* TextStringFromId(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
         u8* st = (u8*)gStringTable2;
         u8* arr = (u8*)(uintptr_t)*(u32*)st;
@@ -1825,31 +1825,31 @@ static const char* TextStringFromId(s32 id) {
             u32 i = (u32)id & 0x7FFFFFFFu;
             if (i < *(u32*)(st + 0xC)) return (const char*)(uintptr_t)*(u32*)(arr + i * 4);
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     u8* st = (u8*)gStringTable;
     u8* arr = (u8*)(uintptr_t)*(u32*)st;
     if (arr != NULL && (u32)id < *(u32*)(st + 0xC)) return (const char*)(uintptr_t)*(u32*)(arr + (u32)id * 4);
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 // Looks a text id up in the string tables (ids with the top bit set use the second table),
 // as the inlined text lookup in the callers below does.
 static const char* TextLookup(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((u32)id & 0x80000000u) {
         StringTable* t2 = gStringTable2;
         if (t2 != NULL) {
             if (t2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < t2->count) {
                 return t2->strings[(u32)id & 0x7FFFFFFFu];
             }
-            return lbl_805F8200;
+            return gEmptyString;
         }
     }
     StringTable* t = gStringTable;
     if (t->strings != NULL && (u32)id < t->count) return t->strings[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
 }
 }
 
@@ -1920,7 +1920,7 @@ static void RobotEvolutionExperiment_SpawnSmasherEffect(u8* arg0, u32 effect) {
         pos[1] = *(f32*)(posBlock + 0xC);
         pos[2] = *(f32*)(posBlock + 0x10);
         pos[3] = lbl_805FDB20;
-        SpawnEffectAt(lbl_8047C760, effect, pos, 0);
+        SpawnEffectAt(gParticleEffectMgr, effect, pos, 0);
     }
 }
 }
@@ -1930,17 +1930,17 @@ extern "C" {
 // Creates the troublescope state (0x3C bytes) once: current monster, its index in the save's
 // monster list (-1 if absent), the monster count and the "%d/%d" counter text.
 void Troublescope_Init(void) {
-    if (lbl_805FAF80 != NULL) return;
+    if (gTroublescopeState != NULL) return;
     u8* t = (u8*)MemAllocCounted(0x3C);
     if (t != NULL) *(s32*)(t + 0x4) = 0;
-    lbl_805FAF80 = t;
+    gTroublescopeState = t;
     *(s32*)(t + 0x8) = 0;
-    *(s32*)(lbl_805FAF80 + 0xC) = 0;
-    *(s32*)(lbl_805FAF80 + 0x1C) = 0;
-    *(s32*)(lbl_805FAF80 + 0x20) = 0;
+    *(s32*)(gTroublescopeState + 0xC) = 0;
+    *(s32*)(gTroublescopeState + 0x1C) = 0;
+    *(s32*)(gTroublescopeState + 0x20) = 0;
     u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
-    *(u8**)(lbl_805FAF80 + 0x4) = cur;
-    u8* st = lbl_805FAF80;
+    *(u8**)(gTroublescopeState + 0x4) = cur;
+    u8* st = gTroublescopeState;
     s32 count = *(s32*)(lbl_805FBBE0 + 0x10E8);
     s32 found = -1;
     cur = *(u8**)(st + 0x4);
@@ -1948,17 +1948,17 @@ void Troublescope_Init(void) {
         if (*(u8**)(lbl_805FBBE0 + 0xA30 + i * 4) == cur) { found = i; break; }
     }
     *(s32*)(st + 0x10) = found;
-    *(s32*)(lbl_805FAF80 + 0x14) = *(s32*)(lbl_805FAF80 + 0x10);
+    *(s32*)(gTroublescopeState + 0x14) = *(s32*)(gTroublescopeState + 0x10);
     lbl_805FAF84 = 0;
-    *(s32*)(lbl_805FAF80 + 0x18) = *(s32*)(lbl_805FBBE0 + 0x10E8);
-    u8* s = lbl_805FAF80;
+    *(s32*)(gTroublescopeState + 0x18) = *(s32*)(lbl_805FBBE0 + 0x10E8);
+    u8* s = gTroublescopeState;
     SysSprintf((char*)(s + 0x34), lbl_805F828C, *(s32*)(s + 0x10) + 1, *(s32*)(s + 0x18));
-    fn_8001F6A4(lbl_805FAF80);
+    fn_8001F6A4(gTroublescopeState);
 }
 
 // 0x8001EF50
 void Troublescope_Deinit(void) {
-    u8* st = lbl_805FAF80;
+    u8* st = gTroublescopeState;
     if (st == NULL) return;
     if (*(u32*)(st + 0xC) != 0) {
         for (s32 i = 0; i < 5; i++) {
@@ -1971,7 +1971,7 @@ void Troublescope_Deinit(void) {
     *(s32*)(st + 0x4) = 0;
     *(u32*)(st + 0xC) = 0;
     operator_delete(st);
-    lbl_805FAF80 = NULL;
+    gTroublescopeState = NULL;
 }
 
 // 0x8001EFFC
@@ -1980,15 +1980,15 @@ void Troublescope_Deinit(void) {
 // the picker object is up, resolves the freshly loaded part entities and keeps the picker object
 // at its own position (offset down while the object's status is 0xD).
 void Troublescope_Update(void) {
-    if (lbl_805FAF80 == NULL) return;
-    if (*(s32*)(lbl_805FAF80 + 0x1C) == 0 && *(s32*)(lbl_805FAF80 + 0x20) == 0) {
+    if (gTroublescopeState == NULL) return;
+    if (*(s32*)(gTroublescopeState + 0x1C) == 0 && *(s32*)(gTroublescopeState + 0x20) == 0) {
         s32 ready = 1;
         s32 i;
         for (i = 0; i < lbl_805FB034; i++) {
-            if (lbl_803C4E28[i] == 0) ready = 0;
+            if (gCombatPartZoneLoaded[i] == 0) ready = 0;
         }
         if (ready) {
-            u8* mgr = *(u8**)(lbl_805FAF80 + 0xC);
+            u8* mgr = *(u8**)(gTroublescopeState + 0xC);
             uintptr_t w = (uintptr_t)*(void**)(mgr + 0xC6C);
             if (w != 0 && w < 0x3E8) ready = 0;
             w = (uintptr_t)*(void**)(mgr + 0xC70);
@@ -2002,57 +2002,57 @@ void Troublescope_Update(void) {
         }
         if (ready) {
             for (i = 0; i < 5; i++) {
-                u8* m = *(u8**)(lbl_805FAF80 + 0xC);
+                u8* m = *(u8**)(gTroublescopeState + 0xC);
                 u8* body = *(u8**)(m + i * 4 + 0xC50);
                 CharacterSetLimb(m, i, NULL);
                 LimbRelease(body);
             }
-            *(u8**)(lbl_805FAF80 + 4) = *(u8**)(gSaveSystem + *(s32*)(lbl_805FAF80 + 0x10) * 4 + 0xA30);
-            if (*(u8**)(lbl_805FAF80 + 4) != NULL) {
-                CharacterSetMonster(*(u8**)(lbl_805FAF80 + 0xC), *(u8**)(lbl_805FAF80 + 4));
-                CharacterBuildFighter(*(u8**)(lbl_805FAF80 + 0xC), 1, 0);
+            *(u8**)(gTroublescopeState + 4) = *(u8**)(gSaveSystem + *(s32*)(gTroublescopeState + 0x10) * 4 + 0xA30);
+            if (*(u8**)(gTroublescopeState + 4) != NULL) {
+                CharacterSetMonster(*(u8**)(gTroublescopeState + 0xC), *(u8**)(gTroublescopeState + 4));
+                CharacterBuildFighter(*(u8**)(gTroublescopeState + 0xC), 1, 0);
                 lbl_805FB038 = 5;
             }
-            u8* obj = *(u8**)(lbl_805FAF80 + 8);
+            u8* obj = *(u8**)(gTroublescopeState + 8);
             if (obj != NULL) {
-                UIEntity_SwapEntity(obj, *(u8**)(lbl_805FAF80 + 0xC));
-                obj = *(u8**)(lbl_805FAF80 + 8);
+                UIEntity_SwapEntity(obj, *(u8**)(gTroublescopeState + 0xC));
+                obj = *(u8**)(gTroublescopeState + 8);
                 (*(UIElemNotifyFn*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x1A);
             }
-            *(s32*)(lbl_805FAF80 + 0x14) = *(s32*)(lbl_805FAF80 + 0x10);
+            *(s32*)(gTroublescopeState + 0x14) = *(s32*)(gTroublescopeState + 0x10);
         }
     }
-    u8* picker = *(u8**)(lbl_805FAF80 + 8);
+    u8* picker = *(u8**)(gTroublescopeState + 8);
     if (picker != NULL && EntityHandle_Resolve(picker + 0x140, 0) != NULL) {
         s32 i;
         WorldPreUpdate(gWorldState);
         for (i = 0; i < lbl_805FB034; i++) {
-            if (lbl_803C4E28[i] == 0) return;
+            if (gCombatPartZoneLoaded[i] == 0) return;
         }
         for (i = 0; i < 5; i++) {
             s32 off = i * 4;
-            CharacterResolveLimbHandle(*(u8**)(lbl_805FAF80 + 0xC), i);
-            void* ent = *(void**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC6C);
+            CharacterResolveLimbHandle(*(u8**)(gTroublescopeState + 0xC), i);
+            void* ent = *(void**)(*(u8**)(gTroublescopeState + 0xC) + off + 0xC6C);
             if (ent != NULL) {
-                void* e = LimbCreateSlot(ent, *(void**)(*(u8**)(lbl_805FAF80 + 4) + off + 4));
+                void* e = LimbCreateSlot(ent, *(void**)(*(u8**)(gTroublescopeState + 4) + off + 4));
                 if (e != NULL) {
-                    CharacterSetLimb(*(u8**)(lbl_805FAF80 + 0xC), i, NULL);
-                    CharacterSetLimb(*(u8**)(lbl_805FAF80 + 0xC), i, e);
-                    u8* body = *(u8**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC50);
+                    CharacterSetLimb(*(u8**)(gTroublescopeState + 0xC), i, NULL);
+                    CharacterSetLimb(*(u8**)(gTroublescopeState + 0xC), i, e);
+                    u8* body = *(u8**)(*(u8**)(gTroublescopeState + 0xC) + off + 0xC50);
                     if (body != NULL) {
                         Entity_CompositeCharacterPart_SetActive(body, 1, 0);
-                        u8* body2 = *(u8**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC50);
+                        u8* body2 = *(u8**)(*(u8**)(gTroublescopeState + 0xC) + off + 0xC50);
                         *(u32*)(body2 + 0x15C) |= 0x400000;
                     }
                 }
-                *(void**)(*(u8**)(lbl_805FAF80 + 0xC) + off + 0xC6C) = NULL;
+                *(void**)(*(u8**)(gTroublescopeState + 0xC) + off + 0xC6C) = NULL;
             }
         }
-        for (i = 0; i < lbl_805FB034; i++) lbl_803C4E28[i] = 0;
+        for (i = 0; i < lbl_805FB034; i++) gCombatPartZoneLoaded[i] = 0;
         lbl_805FB034 = 0;
-        if (*(s32*)(lbl_805FAF80 + 0x10) == *(s32*)(lbl_805FAF80 + 0x14)) *(s32*)(lbl_805FAF80 + 0x1C) = 1;
+        if (*(s32*)(gTroublescopeState + 0x10) == *(s32*)(gTroublescopeState + 0x14)) *(s32*)(gTroublescopeState + 0x1C) = 1;
     }
-    u8* obj = *(u8**)(lbl_805FAF80 + 8);
+    u8* obj = *(u8**)(gTroublescopeState + 8);
     if (obj != NULL) {
         f32 x = *(f32*)(obj + 0x14);
         f32 y = *(f32*)(obj + 0x18);
@@ -2063,11 +2063,11 @@ void Troublescope_Update(void) {
             y += lbl_80346020[1];
             z += lbl_80346020[2];
         }
-        obj = *(u8**)(lbl_805FAF80 + 8);
+        obj = *(u8**)(gTroublescopeState + 8);
         *(f32*)(obj + 0x68) = x;
         *(f32*)(obj + 0x6C) = y;
         *(f32*)(obj + 0x70) = z;
-        obj = *(u8**)(lbl_805FAF80 + 8);
+        obj = *(u8**)(gTroublescopeState + 8);
         (*(UIElemNotifyFn*)(*(u8**)(obj + 0x138) + 0x2C))(obj, 0x18);
     }
 }
@@ -2075,7 +2075,7 @@ void Troublescope_Update(void) {
 // 0x8001F4FC
 // Moves the selection by a0 (wrapping over the part count at +0x18) and refreshes the "n/m" label.
 void Troublescope_IncCreature(s32 a0) {
-    u8* st = lbl_805FAF80;
+    u8* st = gTroublescopeState;
     if (st == NULL) return;
     *(s32*)(st + 0x14) = *(s32*)(st + 0x10);
     s32 idx = *(s32*)(st + 0x10) + a0;
@@ -2102,11 +2102,11 @@ void fn_8001F6A4(u8* arg0) {
     u8* sub;
 
     *(void**)(arg0 + 0x8) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0x2C7D4AEAu);
-    lbl_803C4E28[0] = 0;
-    lbl_803C4E28[1] = 0;
-    lbl_803C4E28[2] = 0;
-    lbl_803C4E28[3] = 0;
-    lbl_803C4E28[4] = 0;
+    gCombatPartZoneLoaded[0] = 0;
+    gCombatPartZoneLoaded[1] = 0;
+    gCombatPartZoneLoaded[2] = 0;
+    gCombatPartZoneLoaded[3] = 0;
+    gCombatPartZoneLoaded[4] = 0;
     lbl_805FB038 = 5;
     lbl_805FB034 = 0;
     if (*(void**)(arg0 + 0xC) == NULL) {
@@ -2131,7 +2131,7 @@ void fn_8001F6A4(u8* arg0) {
 
 // 0x8001F7BC
 ScriptValue Troublescope_GetMonsterName(void) {
-    u8* st = lbl_805FAF80;
+    u8* st = gTroublescopeState;
     if (st != NULL && *(u32*)(st + 0x4) != 0) {
         MonsterGetName(TsHandle(*(u32*)(st + 0x4)), (char*)(st + 0x24), 0x10);
         return (ScriptValue)(st + 0x24);
@@ -3792,7 +3792,7 @@ void RobotEvolutionExperiment_IntroSmasherHit(u8* arg0) {
             pos[1] = *(f32*)(src + 0xc);
             pos[2] = *(f32*)(src + 0x10);
             pos[3] = w;
-            SpawnEffectAt(lbl_8047C760, 0xF7A1EDD6u, pos, 0);
+            SpawnEffectAt(gParticleEffectMgr, 0xF7A1EDD6u, pos, 0);
         }
         obj += 0x48;
         b += 0x48;
@@ -3984,16 +3984,16 @@ void RobotEvolutionRobot_Finish(u8* arg0) {
 // use), stores the second sound handle at +0x24 and sets the three effect slots of the monster.
 void RobotEvolutionRobot_ShowCountdown(u8* arg0) {
     UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x15726E29u);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(0xF6127B57u, 0, 0, 0, 0, 0);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     u8* mon = *(u8**)(arg0 + 0x4);
     *(s32*)(arg0 + 0x24) = PlaySound(0x7E9A2u, 0, 0, 0, 0, 0);
@@ -4057,7 +4057,7 @@ void RobotEvolutionExperiment_RobotLanded(u8* arg0) {
         pos[1] = *(f32*)(fx + 0xC);
         pos[2] = *(f32*)(fx + 0x10);
         pos[3] = lbl_805FDB08;
-        SpawnEffectAt(lbl_8047C760, 0xF5BB8364u, pos, 0);
+        SpawnEffectAt(gParticleEffectMgr, 0xF5BB8364u, pos, 0);
     }
 }
 
@@ -4224,12 +4224,12 @@ void RobotEvolutionSmasher_Reset(u8* arg0) {
     *(s32*)(arg0 + 0xC) = 0;
     *(s32*)(arg0 + 0x10) = 0;
     if (t14 != NULL) {
-        fn_801C83AC(lbl_8047C760, t14);
+        fn_801C83AC(gParticleEffectMgr, t14);
         *(u8**)(arg0 + 0x14) = NULL;
     }
     u8* t18 = *(u8**)(arg0 + 0x18);
     if (t18 != NULL) {
-        fn_801C83AC(lbl_8047C760, t18);
+        fn_801C83AC(gParticleEffectMgr, t18);
         *(u8**)(arg0 + 0x18) = NULL;
     }
     *(u8*)(arg0 + 0x24) = 0;
@@ -4266,16 +4266,16 @@ void RobotEvolutionSmasher_SetHighlight(u8* arg0, s32 arg1) {
         pos[1] = *(f32*)(src + 0xC);
         pos[2] = *(f32*)(src + 0x10);
         pos[3] = lbl_805FDB20;
-        SpawnEffectAt(lbl_8047C760, 0x040EE80CU, pos, (u8**)(arg0 + 0x14));
+        SpawnEffectAt(gParticleEffectMgr, 0x040EE80CU, pos, (u8**)(arg0 + 0x14));
     } else {
         u8* a = *(u8**)(arg0 + 0x14);
         if (a != NULL) {
-            fn_801C83AC(lbl_8047C760, a);
+            fn_801C83AC(gParticleEffectMgr, a);
             *(u8**)(arg0 + 0x14) = NULL;
         }
         u8* b = *(u8**)(arg0 + 0x18);
         if (b != NULL) {
-            fn_801C83AC(lbl_8047C760, b);
+            fn_801C83AC(gParticleEffectMgr, b);
             *(u8**)(arg0 + 0x18) = NULL;
         }
     }
@@ -6872,7 +6872,7 @@ ScriptValue InventoryGetPartName(s32 a0) {
     if (strs != NULL && (u32)*(s32*)((u8*)gStringTable + 0xC) > 0x476U) {
         return *(s32*)(strs + 0x11D8);
     }
-    return (ScriptValue)lbl_805F8200;
+    return (ScriptValue)gEmptyString;
 }
 
 
@@ -6915,7 +6915,7 @@ ScriptValue PartGetPartAction1(s32 a0) {
     }
     if (gStringTable->strings != NULL && gStringTable->count > TEXT_UNKNOWN_PART)
         return (ScriptValue)gStringTable->strings[TEXT_UNKNOWN_PART];
-    return (ScriptValue)lbl_805F8200;
+    return (ScriptValue)gEmptyString;
 }
 
 // 0x800F2734
@@ -6997,7 +6997,7 @@ ScriptValue PartGetPartAction2(s32 a0) {
     }
     if (gStringTable->strings != NULL && gStringTable->count > TEXT_UNKNOWN_PART)
         return (ScriptValue)gStringTable->strings[TEXT_UNKNOWN_PART];
-    return (ScriptValue)lbl_805F8200;
+    return (ScriptValue)gEmptyString;
 }
 
 // 0x800F3384
@@ -7044,9 +7044,9 @@ ScriptValue InventoryPartAction2GetValue(s32 a0) {
 // texture, stores it in *slot and returns 1. Returns 0 while still waiting.
 s32 TextureLoadQueue_Poll(void* slot) {
     u8* rec = NULL;
-    if (lbl_805FB234 != 0) {
+    if (gTextureSlotsInUse != 0) {
         for (;;) {
-            rec = lbl_803C75C8 + ((u32)lbl_805FB22C << 6);
+            rec = gTextureSlots + ((u32)lbl_805FB22C << 6);
             BOOL idle = FALSE;
             if (*(s32*)(rec + 0x38) == 0) {
                 if (*(void**)rec == IdPoolNext(gIdPool)) idle = TRUE;
@@ -7059,36 +7059,36 @@ s32 TextureLoadQueue_Poll(void* slot) {
             if (tex != NULL) {
                 *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
                 *(u8**)slot = tex;
-                ResetIdRecord(lbl_803C75C8 + ((u32)lbl_805FB22C << 6));
+                ResetIdRecord(gTextureSlots + ((u32)lbl_805FB22C << 6));
                 AdvanceIdRecord();
                 lbl_805FB228 = 0;
-                lbl_805FB234 = lbl_805FB234 - 1;
+                gTextureSlotsInUse = gTextureSlotsInUse - 1;
                 return 1;
             }
-            u8* buf = lbl_805FB220;
-            s32 mode = *(s32*)(lbl_803C75C8 + ((u32)lbl_805FB22C << 6) + 0x38);
+            u8* buf = gTextureLoadBuffer;
+            s32 mode = *(s32*)(gTextureSlots + ((u32)lbl_805FB22C << 6) + 0x38);
             char path[0x40];
             SysSprintf(path, lbl_805F8EB8, lbl_8036C8DC);
             void* handle = SirLoad(gIdPool, path, buf, 0xC0000, mode);
             lbl_805FB228 = 1;
-            *(void**)(lbl_803C75C8 + ((u32)lbl_805FB22C << 6)) = handle;
+            *(void**)(gTextureSlots + ((u32)lbl_805FB22C << 6)) = handle;
         }
     }
     uintptr_t id = (uintptr_t)*(void**)slot;
     if (id > 0x7D0) return 1;
     if ((u32)lbl_805FB22C != (u32)id) return 0;
-    u32 key = *(u32*)(lbl_803C75C8 + ((u32)lbl_805FB22C << 6));
+    u32 key = *(u32*)(gTextureSlots + ((u32)lbl_805FB22C << 6));
     if (fn_801E6BD0(gIdPool, &key) == 0) return 0;
     u8 obj[12];
-    u8* r = lbl_803C75C8 + ((u32)lbl_805FB22C << 6);
-    CheckWiiFileVersion(obj, lbl_805FB220, *(s32*)(r + 4));
+    u8* r = gTextureSlots + ((u32)lbl_805FB22C << 6);
+    CheckWiiFileVersion(obj, gTextureLoadBuffer, *(s32*)(r + 4));
     u8* tex = fn_8016B724(obj, 0, (const char*)(r + 8));
     *(u8**)slot = tex;
     if (tex != NULL) TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
-    ResetIdRecord(lbl_803C75C8 + ((u32)lbl_805FB22C << 6));
+    ResetIdRecord(gTextureSlots + ((u32)lbl_805FB22C << 6));
     AdvanceIdRecord();
     lbl_805FB228 = 0;
-    lbl_805FB234 = lbl_805FB234 - 1;
+    gTextureSlotsInUse = gTextureSlotsInUse - 1;
     return 1;
 }
 
@@ -7097,14 +7097,14 @@ s32 TextureLoadQueue_Poll(void* slot) {
 // handle is stale, then clears the record. Always returns 0.
 s32 fn_801098DC(s32 id) {
     if (id != 0 && (u32)id <= 0x7D0u) {
-        u8* rec = lbl_803C75C8 + (id << 6);
+        u8* rec = gTextureSlots + (id << 6);
         if (*(void**)rec == IdPoolNext(gIdPool)) {
             *(void**)rec = IdPoolNext(gIdPool);
             *(s32*)(rec + 0x4) = 0;
             *(s32*)(rec + 0x38) = 0;
             SysSprintf((char*)(rec + 8), lbl_805F8EDC);
             *(s32*)(rec + 0x3C) = 0;
-            lbl_805FB234 = lbl_805FB234 - 1;
+            gTextureSlotsInUse = gTextureSlotsInUse - 1;
         } else {
             u32 key = *(u32*)rec;
             if (fn_801E6BD0(gIdPool, &key) == 0) {
@@ -7116,7 +7116,7 @@ s32 fn_801098DC(s32 id) {
             *(s32*)(rec + 0x38) = 0;
             SysSprintf((char*)(rec + 8), lbl_805F8EDC);
             *(s32*)(rec + 0x3C) = 0;
-            lbl_805FB234 = lbl_805FB234 - 1;
+            gTextureSlotsInUse = gTextureSlotsInUse - 1;
             lbl_805FB228 = 0;
         }
     }
@@ -7493,7 +7493,7 @@ void fn_80117430(u8* self) {
     if (*(s32*)(self + 0x38) == 0 && *(s32*)(self + 0x3C) == 0) {
         s32 ok = 1;
         for (s32 i = 0; i < lbl_805FB034; i++) {
-            if (lbl_803C4E28[i] == 0) ok = 0;
+            if (gCombatPartZoneLoaded[i] == 0) ok = 0;
         }
         if (ok != 0) {
             u8* ch = *(u8**)(self + 0x28);
@@ -7527,7 +7527,7 @@ void fn_80117430(u8* self) {
     if (*(u8**)(self + 0x24) == NULL) return;
     WorldPreUpdate(gWorldState);
     for (s32 i = 0; i < lbl_805FB034; i++) {
-        if (lbl_803C4E28[i] == 0) return;
+        if (gCombatPartZoneLoaded[i] == 0) return;
     }
     for (s32 i = 0; i < 5; i++) {
         CharacterResolveLimbHandle(*(u8**)(self + 0x28), i);
@@ -7566,7 +7566,7 @@ void fn_80117430(u8* self) {
             (*(VCall213*)(*(u8**)(ui + 0x138) + 0x2C))(ui, 2);
         }
     }
-    for (s32 i = 0; i < lbl_805FB034; i++) lbl_803C4E28[i] = 0;
+    for (s32 i = 0; i < lbl_805FB034; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB034 = 0;
     if (*(s32*)(self + 0x2C) == *(s32*)(self + 0x30)) {
         *(s32*)(self + 0x38) = 1;
@@ -7576,17 +7576,17 @@ void fn_80117430(u8* self) {
 
 // 0x80117844
 // Sets up the lab monster-inventory scene: looks up the UI element 0x60B15D91 (+0x24), clears
-// the five-word table lbl_803C4E28, and on first run finds the character 0xA9638202 (+0x28),
+// the five-word table gCombatPartZoneLoaded, and on first run finds the character 0xA9638202 (+0x28),
 // readies it (CharacterSetMonster / CharacterBuildFighter with the monster at +0x20) and refreshes the element.
 // Then, while the lightning tower reports a monster on the operating table, repositions the
 // monster inventory (+0x2C).
 void fn_80117844(u8* self) {
     *(void**)(self + 0x24) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0x60B15D91u);
-    lbl_803C4E28[0] = 0;
-    lbl_803C4E28[1] = 0;
-    lbl_803C4E28[2] = 0;
-    lbl_803C4E28[3] = 0;
-    lbl_803C4E28[4] = 0;
+    gCombatPartZoneLoaded[0] = 0;
+    gCombatPartZoneLoaded[1] = 0;
+    gCombatPartZoneLoaded[2] = 0;
+    gCombatPartZoneLoaded[3] = 0;
+    gCombatPartZoneLoaded[4] = 0;
     lbl_805FB038 = 5;
     lbl_805FB034 = 0;
     if (*(void**)(self + 0x28) == NULL) {
@@ -8466,7 +8466,7 @@ void* PartTextGetString(u8* out, s32 idx, u8* end) {
         default: break;
     }
     s32 id = TextIdFromHash(hash);
-    if (id == -1) return (void*)lbl_80354800;
+    if (id == -1) return (void*)gStrNotFound;
     if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         const char** arr = *(const char***)(t + 0x0);
@@ -8474,12 +8474,12 @@ void* PartTextGetString(u8* out, s32 idx, u8* end) {
             u32 i = (u32)id & 0x7FFFFFFFu;
             if (i < *(u32*)(t + 0xC)) return (void*)arr[i];
         }
-        return (void*)lbl_805F8200;
+        return (void*)gEmptyString;
     }
     u8* t = (u8*)gStringTable;
     const char** arr = *(const char***)(t + 0x0);
     if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return (void*)arr[(u32)id];
-    return (void*)lbl_805F8200;
+    return (void*)gEmptyString;
 }
 
 // 0x8011B060
@@ -9288,7 +9288,7 @@ const char* fn_80120098(u8* arg0) {
     }
     StringTable* t = gStringTable;
     if (t->strings != NULL && t->count > 0x43F) return t->strings[0x43F];
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 // 0x801201B4
@@ -9499,7 +9499,7 @@ void* SirLoad(void* loader_, const char* path, void* dst, u32 size, s32 flags) {
 // the per-slot size, 0 = free): stores the two names (0x40-byte slots at +0x2C / +0x22C), hash/flags
 // (+0x42C), dst (+0x44C) and size, hashes the name, finds its table entry and starts the load with
 // SirLoader_AllocRequest, keeping the returned handle in the table at +0x48C. Returns the handle, or
-// lbl_805F969C (invalid) when all slots are busy.
+// gSirInvalidHandle (invalid) when all slots are busy.
 s32 SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash) {
     s32 slot = 0;
     for (s32 n = 0; n < 8; n++) {
@@ -9550,13 +9550,13 @@ s32 SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s
         }
         slot++;
     }
-    return (s32)lbl_805F969C;
+    return (s32)gSirInvalidHandle;
 }
 
 // Finds a table entry (in obj+0x7B4: entries of 0x18 bytes) whose key is `key` and whose hash
 // (+0xC) equals the hash of `name`, allocates a handle from the gIdPool slots (0x88 bytes each),
 // fills it from the entry (state 1, or state 2 with the two callbacks fn_801E6570/fn_801E65A0 when
-// the entry has a +0x10 value) and returns the handle (lbl_805F969C if no slot was free).
+// the entry has a +0x10 value) and returns the handle (gSirInvalidHandle if no slot was free).
 // As in the original, an entry that is not found is dereferenced (never happens in practice).
 // 0x801E65B8
 u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key, s32 val) {
@@ -9631,7 +9631,7 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
             slot = NULL;
         }
     }
-    u32 handle = lbl_805F969C;
+    u32 handle = gSirInvalidHandle;
     if (slot != NULL) {
         *(s32*)(slot + 0x4) = 1;
         *(s32*)(slot + 0x70) = 0;
@@ -9713,7 +9713,7 @@ u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, 
         }
         slot = ok ? *(u8**)(gIdPool + 0x1C) + lo * 0x88 : NULL;
     }
-    u32 handle = lbl_805F969C;
+    u32 handle = gSirInvalidHandle;
     if (slot != NULL) {
         *(s32*)(slot + 0x4) = 1;
         *(s32*)(slot + 0x70) = 0;
@@ -9753,7 +9753,7 @@ u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, 
         *(s32*)(p + 0x4C) = 0;
         *(s32*)(p + 0x78) = 0;
         if (e == 0) {
-            *(s32*)(p + 0x50) = AsyncFile_QueueRead(lbl_8048A8B4, a, dst, (*(u32*)(p + 0x60) + 0x1F) & 0xFFFFFFE0u,
+            *(s32*)(p + 0x50) = AsyncFile_QueueRead(gAsyncFileQueue, a, dst, (*(u32*)(p + 0x60) + 0x1F) & 0xFFFFFFE0u,
                                             *(s32*)(p + 0x68));
         } else {
             *(u32*)(p + 0x7C) = *(u32*)(loader + 0x20);
@@ -9804,9 +9804,9 @@ extern u8   lbl_805FB8D0[];
 extern f32  lbl_805FE0B4;
 
 // Section lookup shared by the QuestLog_* and Recipes_* callbacks:
-// lbl_805FB248 -> table pointer -> +8 sub-object -> vfunc 0x28(hash). NULL when a step is missing.
+// gLabBooksSections -> table pointer -> +8 sub-object -> vfunc 0x28(hash). NULL when a step is missing.
 static u8* SectionQuery(u32 hash) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     u8* obj = top ? *(u8**)(top + 0x8) : NULL;
     if (obj == NULL) {
         return NULL;
@@ -9819,18 +9819,18 @@ extern "C" {
 // second string table.
 static const char* TextFromHash(u32 hash) {
     s32 id = TextIdFromHash(hash);
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         if (gStringTable2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < gStringTable2->count) {
             return gStringTable2->strings[(u32)id & 0x7FFFFFFFu];
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count) {
         return gStringTable->strings[id];
     }
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
 }
 
 // String 0x43F of the main string table, or empty.
@@ -9838,7 +9838,7 @@ static const char* TextOther(void) {
     if (gStringTable->strings != NULL && gStringTable->count > 0x43F) {
         return gStringTable->strings[0x43F];
     }
-    return lbl_805F8200;
+    return gEmptyString;
 }
 }
 

@@ -57,13 +57,13 @@ extern u8   lbl_804FDAA0[];       // 0x804FDAA0
 extern u8   lbl_8051E630[];       // 0x8051E630 (0x28-byte buffer)
 extern u8   lbl_8051E680[];       // 0x8051E680 (0x28-byte records)
 extern s32  lbl_805FB518;         // 0x805FB518 (frame counter)
-extern void* lbl_805FB538[];      // 0x805FB538 (frame buffer pointers)
+extern void* gFrameBuffers[];      // 0x805FB538 (frame buffer pointers)
 extern u8   lbl_805FB594[];       // 0x805FB594 (render thread state)
 extern u8*  lbl_805FB608;         // 0x805FB608 (heap object, slot +0 = alloc)
 extern u8   lbl_805FBA9C;         // 0x805FBA9C
-extern s32  lbl_805FBABC;         // 0x805FBABC (count of unpaused looping voices)
-extern s32  lbl_805FBAC0;         // 0x805FBAC0 (saved copy of lbl_805FBABC)
-extern s32  lbl_805FBAE0;         // 0x805FBAE0 (audio busy flag)
+extern s32  gUnpausedLoopVoices;         // 0x805FBABC (count of unpaused looping voices)
+extern s32  gUnpausedLoopVoicesSaved;         // 0x805FBAC0 (saved copy of gUnpausedLoopVoices)
+extern s32  gAudioBusy;         // 0x805FBAE0 (audio busy flag)
 }
 
 typedef u8* (*HeapAllocFn)(s32 size, s32 a, s32 b, s32 c, s32 d);
@@ -97,8 +97,8 @@ void TiltDetector_SetReferenceVector(u8* p, f32* v) {
 // Presents the next frame: runs the queued render command, waits for the GPU to go idle and
 // flips the frame buffer.
 void VideoGX_PresentFrame(void) {
-    void* fb = lbl_805FB538[lbl_805FB518 & 1];
-    RendQueue_PushType3(lbl_805FB594, lbl_805FB518, 0, 0, 0);  // r5 = &lbl_805FB538 (unused); r6/r7 stale
+    void* fb = gFrameBuffers[lbl_805FB518 & 1];
+    RendQueue_PushType3(lbl_805FB594, lbl_805FB518, 0, 0, 0);  // r5 = &gFrameBuffers (unused); r6/r7 stale
     lbl_805FB518 += 1;
     GXSetZMode(1, 3, 1);
     GXSetColorUpdate(1);
@@ -197,17 +197,17 @@ u8* SgModel_AllocAxisTable(void) {
 // reads a 0x28-byte block and, when record 0 is active, advances its state machine.
 void fn_80202CAC(void) {
     s32 did = 0;
-    if (lbl_805FBABC != lbl_805FBAC0) {
-        if (lbl_805FBABC == 0) {
-            s32 saved = lbl_805FBAE0;
-            lbl_805FBAE0 = 1;
-            if (WPADControlSpeaker(0, 2, 0) == 0) lbl_805FBAC0 = lbl_805FBABC;
-            lbl_805FBAE0 = saved;
-        } else if (lbl_805FBABC >= 1 && lbl_805FBAC0 == 0) {
-            s32 saved = lbl_805FBAE0;
-            lbl_805FBAE0 = 1;
-            if (WPADControlSpeaker(0, 3, 0) == 0) lbl_805FBAC0 = lbl_805FBABC;
-            lbl_805FBAE0 = saved;
+    if (gUnpausedLoopVoices != gUnpausedLoopVoicesSaved) {
+        if (gUnpausedLoopVoices == 0) {
+            s32 saved = gAudioBusy;
+            gAudioBusy = 1;
+            if (WPADControlSpeaker(0, 2, 0) == 0) gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
+            gAudioBusy = saved;
+        } else if (gUnpausedLoopVoices >= 1 && gUnpausedLoopVoicesSaved == 0) {
+            s32 saved = gAudioBusy;
+            gAudioBusy = 1;
+            if (WPADControlSpeaker(0, 3, 0) == 0) gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
+            gAudioBusy = saved;
         }
     }
     if (AXRmtGetSamples(0, lbl_8051E630, 0x28) == 0x28) {

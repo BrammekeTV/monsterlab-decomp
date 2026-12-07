@@ -96,7 +96,7 @@ extern s32  lbl_805F8C38;    // 0x805F8C38
 
 extern s32  lbl_805F8C3C;    // 0x805F8C3C
 
-extern void* lbl_805FBBAC;   // 0x805FBBAC
+extern void* gVoiceSfxHandle;   // 0x805FBBAC
 
 void  fn_800C6EFC(u8* p);
 
@@ -429,10 +429,10 @@ void Stitching_Bug_StartSkitterSound(void* a0, u32 a1) {
     lbl_805FB178 = n;
     if (n <= 0) return;
     if (lbl_805F8C38 != -1) return;
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     lbl_805F8C38 = PlaySound(a1, 0, 0, 0, 0, 0);
 }
@@ -444,10 +444,10 @@ void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
     lbl_805FB17C = n;
     if (n <= 0) return;
     if (lbl_805F8C3C != -1) return;
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     lbl_805F8C3C = PlaySound(a1, 0, 0, 0, 0, 0);
 }

@@ -6,7 +6,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern void* lbl_805FB1C8;          // 0x805FB1C8 (quest counter state record pointer)
+extern void* gQuestCounterState;          // 0x805FB1C8 (quest counter state record pointer)
 extern u8 lbl_80360334[];           // 0x80360334 (level-name log format string)
 
 typedef s32 (*Fn)(void*);
@@ -118,7 +118,7 @@ void QuatFromAxisAngle(Quat* arg0, const Vec3* arg1, f32 farg0) {
 // Clears the quest counter state: resets the flag at +0x1D, releases the texture at +0x8 when its
 // refcount hits zero, and frees the handle at +0xC.
 void QuestCounterCleanUp(void) {
-    u8* st = (u8*)lbl_805FB1C8;
+    u8* st = (u8*)gQuestCounterState;
     s32 temp_r0;
     u8* temp_r3;
 

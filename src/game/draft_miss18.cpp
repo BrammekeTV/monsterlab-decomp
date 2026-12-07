@@ -55,13 +55,13 @@ void*  MemAllocCounted(s32 n);                                           // 0x80
 
 extern u8   gGame[];                       // 0x803B53A0
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
-extern s32  lbl_803C4E28[];                // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_803F22D8[];                // 0x803F22D8
 extern const char lbl_8036CF70[];          // 0x8036CF70 (defect texture path pieces)
 extern const char lbl_80375E18[];          // 0x80375E18 ("EndTest\n")
-extern const char lbl_80354800[];          // 0x80354800 ("Not found")
-extern const char lbl_8035480C[];          // 0x8035480C ("NOT FOUND")
-extern const char lbl_805F8200[];          // 0x805F8200 (empty string)
+extern const char gStrNotFound[];          // 0x80354800 ("Not found")
+extern const char gStrNotFoundUpper[];          // 0x8035480C ("NOT FOUND")
+extern const char gEmptyString[];          // 0x805F8200 (empty string)
 extern u8   lbl_80359ED8[];                // 0x80359ED8 (vtable)
 extern const char lbl_80359ECC[];          // 0x80359ECC ("projectile")
 extern u8   lbl_80412998[];                // 0x80412998 (render stats block)
@@ -69,11 +69,11 @@ extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / ligh
 
 extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
-extern u8   lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8   gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 extern u8   lbl_805FB24C;                  // 0x805FB24C
 extern const char* lbl_805FB258;           // 0x805FB258 (last defect text)
-extern s32  lbl_805FB418;                  // 0x805FB418 (connection state flags)
-extern s32  lbl_805FB4B0;                  // 0x805FB4B0
+extern s32  gConnectionFlags;                  // 0x805FB418 (connection state flags)
+extern s32  gTextureLoadCounter;                  // 0x805FB4B0
 extern s32  lbl_805FB4B4;                  // 0x805FB4B4
 extern u8   lbl_805FB594[];                // 0x805FB594
 extern s32  lbl_805FB5C4;                  // 0x805FB5C4
@@ -164,7 +164,7 @@ u32 /*0x06*/ CreateProjectileEntityCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
 // phase-7 world state, releases the five slot records and finally deletes the manager.
 void DeInitializeOperatingTable(void) {
     if (lbl_805FAF78 != NULL) {
-        for (s32 i = 0; i < 10; i++) lbl_803C4E28[i] = 0;
+        for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
         lbl_805FB038 = 0;
         lbl_805FB034 = 0;
         if (WorldGetPhase(gGame + 0xD5F0) == 7) {
@@ -244,9 +244,9 @@ void DebugDrawStats(void) {
     for (s32 off = 0; off <= 0x3C; off += 4) {
         if (off != 0x38) *(s32*)(dst + off) = *(s32*)(src + off);
     }
-    *(s32*)(dst + 0x38) = lbl_805FB4B0;
+    *(s32*)(dst + 0x38) = gTextureLoadCounter;
     *(s32*)(dst + 0x40) = lbl_805FB4B4;
-    lbl_805FB4B0 = 0;
+    gTextureLoadCounter = 0;
     lbl_805FB4B4 = 0;
     memset(src, 0, 0x44);
 
@@ -296,19 +296,19 @@ void* DefectGetTexture(s32 arg0) {
     s32 id = TextIdFromHash(hash);
     const char* str;
     if (id == -1) {
-        str = lbl_80354800;
+        str = gStrNotFound;
     } else if ((id & 0x80000000) && gStringTable2 != NULL) {
         const char** arr = *(const char***)((u8*)gStringTable2 + 0x0);
         u32 i = (u32)id & 0x7FFFFFFFu;
         if (arr != NULL && i < *(u32*)((u8*)gStringTable2 + 0xC)) str = arr[i];
-        else str = lbl_805F8200;
+        else str = gEmptyString;
     } else {
         const char** arr = *(const char***)((u8*)gStringTable + 0x0);
         if (arr != NULL && (u32)id < *(u32*)((u8*)gStringTable + 0xC)) {
             str = arr[id];
         } else {
-            str = lbl_805F8200;
-            if (id == -1) str = lbl_8035480C;
+            str = gEmptyString;
+            if (id == -1) str = gStrNotFoundUpper;
         }
     }
     lbl_805FB258 = str;
@@ -351,14 +351,14 @@ u32 /*0x06*/ DemolishRenderObjectCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
 // Script callback: destroys the lab book section table: closes the current section's object (when a
 // section is selected), releases both section objects, deletes the table and clears its pointer.
 void DestroyLabBooks(void) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top != NULL) {
         s32 cur = *(s32*)top;
         if (cur != -1) {
             u8* sub = *(u8**)(*(u8**)(top + 4 + cur * 4) + 0x4);
             (*(VFn*)(*(u8**)sub + 0x10))(sub);
         }
-        u8* table = *(u8**)lbl_805FB248;
+        u8* table = *(u8**)gLabBooksSections;
         if (table != NULL) {
             for (s32 i = 0; i < 2; i++) {
                 u8* sec = *(u8**)(table + 4 + i * 4);
@@ -369,7 +369,7 @@ void DestroyLabBooks(void) {
             }
             operator_delete(table);
         }
-        *(u8**)lbl_805FB248 = NULL;
+        *(u8**)gLabBooksSections = NULL;
     }
     if (lbl_805FB24C != 0) GameDbRelease();
 }
@@ -377,14 +377,14 @@ void DestroyLabBooks(void) {
 // 0x8013FD7C
 // Script callback: true when the connection flag 4 is set and fn_80142358 reports true.
 ScriptValue DidOpponentAcceptRematch(void) {
-    if ((lbl_805FB418 & 4) && fn_80142358() != 0) return 1;
+    if ((gConnectionFlags & 4) && fn_80142358() != 0) return 1;
     return 0;
 }
 
 // 0x8013FD3C
 // Script callback: true when the connection flag 2 is set and fn_80142358 reports true.
 ScriptValue DidOpponentDeclineRematch(void) {
-    if ((lbl_805FB418 & 2) && fn_80142358() != 0) return 1;
+    if ((gConnectionFlags & 2) && fn_80142358() != 0) return 1;
     return 0;
 }
 

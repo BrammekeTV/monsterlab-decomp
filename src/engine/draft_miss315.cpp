@@ -65,23 +65,23 @@ void  AsyncFile_DrainFinished(u8* pool, s32* handle);                       // 0
 extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 lbl_80348AD0;       // 0x80348AD0
-extern s32 lbl_8040ADF0[8];    // 0x8040ADF0
-extern s32 lbl_8040AE10[8];    // 0x8040AE10
+extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
+extern s32 gCachedTlutIndex[8];    // 0x8040AE10
 extern u8  lbl_8047C640[];     // 0x8047C640 (camera)
 extern u8  lbl_8047D1E8[];     // 0x8047D1E8 (camera-facing 3x4 matrix, 12 floats)
 extern u8  lbl_8047D218[];     // 0x8047D218 (view matrix copy, 12 floats)
 extern u8  lbl_8047D498[];     // 0x8047D498 (34 x 0x10-byte colour/vertex records)
-extern u8  lbl_8048A8B4[];     // 0x8048A8B4 (async read queue)
-extern u32 lbl_805F9614;       // 0x805F9614 (view matrix mode)
-extern u32 lbl_805F969C;       // 0x805F969C (invalid-handle sentinel)
-extern s32 lbl_805FB4B0;       // 0x805FB4B0
+extern u8  gAsyncFileQueue[];     // 0x8048A8B4 (async read queue)
+extern u32 gViewMatrixMode;       // 0x805F9614 (view matrix mode)
+extern u32 gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
+extern s32 gTextureLoadCounter;       // 0x805FB4B0
 extern s32 lbl_805FB4BC;       // 0x805FB4BC (current viewport index)
 extern s32 lbl_805FB4C0;       // 0x805FB4C0 (display-list recording flag)
 extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
 extern s32 lbl_805FB4C8;       // 0x805FB4C8 (render budget)
 extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
-extern u8  lbl_805FB50C;       // 0x805FB50C (GX shadow flags byte)
+extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8  lbl_805FB82C;       // 0x805FB82C (beam colour table initialised)
 }
 
@@ -285,7 +285,7 @@ u8* Camera_GetViewMatrix(void) {
     for (s32 i = 0; i < 12; i++) sv[i] = src[i];
     f32* view = (f32*)lbl_8047D218;
 
-    if ((s32)lbl_805F9614 != 0) {
+    if ((s32)gViewMatrixMode != 0) {
         for (s32 i = 0; i < 12; i++) view[i] = sv[i];
         return lbl_8047D218;
     }
@@ -378,16 +378,16 @@ void LineStrip_DrawTextured(u8* arg0) {
         if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
             Rend_NextDisplayList();
         }
-        if (!(lbl_805FB50C & 2)) {
-            lbl_805FB50C = lbl_805FB50C | 2;
-            GxLineStateOn((lbl_805FB50C & 1) != 0);
+        if (!(gGXShadowFlags & 2)) {
+            gGXShadowFlags = gGXShadowFlags | 2;
+            GxLineStateOn((gGXShadowFlags & 1) != 0);
         }
         GxBpWrite(0xFE000060);
         GxBpWrite(((u32)*(u8*)(f + 0x16) << 5) | 0x80000000u);
-        if ((u32)lbl_8040ADF0[0] != *(u32*)(f + 0x1C) || lbl_8040AE10[0] != 0) {
-            lbl_805FB4B0 = lbl_805FB4B0 + 1;
-            lbl_8040ADF0[0] = *(s32*)(f + 0x1C);
-            lbl_8040AE10[0] = 0;
+        if ((u32)gCachedTexImageAddr[0] != *(u32*)(f + 0x1C) || gCachedTlutIndex[0] != 0) {
+            gTextureLoadCounter = gTextureLoadCounter + 1;
+            gCachedTexImageAddr[0] = *(s32*)(f + 0x1C);
+            gCachedTlutIndex[0] = 0;
             u32 cfg = lbl_80348AD0;
             u8 tex = *(u8*)(f + 0x17);
             s32 second = *(s32*)(lbl_80348A10 + tex * 0x20);
@@ -415,9 +415,9 @@ void LineStrip_DrawTextured(u8* arg0) {
         }
         GxBpWrite(((u32)*(u16*)(f + 0x8) - 1) | 0x30000000u);
         GxBpWrite(((u32)*(u16*)(f + 0xA) - 1) | 0x31000000u);
-    } else if (lbl_805FB50C & 2) {
-        u8 flags = lbl_805FB50C;
-        lbl_805FB50C = flags & ~2;
+    } else if (gGXShadowFlags & 2) {
+        u8 flags = gGXShadowFlags;
+        gGXShadowFlags = flags & ~2;
         GxLineStateOff((flags & 1) != 0);
     }
     fn_80151644(0x90, count3, dst);
@@ -434,7 +434,7 @@ void LineStrip_DrawPlain(u8* arg0) {
     s32 count3 = (s32)(*(u32*)(arg0 + 0x208) * 3);
     s32 size = (count3 * 0x10 + 0x1F) & ~0x1F;
     if (lbl_805FB4CC < size) fn_8014E3EC(size);
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     s32 left = lbl_805FB4CC - size;
     s32 pos = lbl_805FB4C4;
     u8* base = lbl_805FB4D0;
@@ -442,7 +442,7 @@ void LineStrip_DrawPlain(u8* arg0) {
     lbl_805FB4C4 = pos + size;
     u8* dst = base + pos;
     if (flags & 2) {
-        lbl_805FB50C = flags & ~2;
+        gGXShadowFlags = flags & ~2;
         GxLineStateOff((flags & 1) != 0);
     }
     if (dst == NULL) return;
@@ -489,17 +489,17 @@ void SirLoader_Startup(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4)
         *(s32*)(arg0 + 0x42C + i * 4) = 0;
         *(s32*)(arg0 + 0x44C + i * 4) = 0;
         *(s32*)(arg0 + 0x46C + i * 4) = 0;
-        *(u32*)(*(u8**)(arg0 + 0x48C) + i * 4) = lbl_805F969C;
+        *(u32*)(*(u8**)(arg0 + 0x48C) + i * 4) = gSirInvalidHandle;
     }
     ZoneLog(arg0, "Check catalog exists");
     ZoneLog(arg0, "Read catalog...");
     *(void**)(arg0 + 0x7B4) = MemAllocCounted(0x1C);
 
-    u8* rec = AsyncFile_AllocRecord(lbl_8048A8B4);
-    AsyncFile_QueueOpen(lbl_8048A8B4, rec, arg1, "r");
-    AsyncFile_QueueRead(lbl_8048A8B4, rec, arg2, arg4, 0);
-    handle = fn_801E4E20(lbl_8048A8B4, rec);
-    AsyncFile_DrainFinished(lbl_8048A8B4, &handle);
+    u8* rec = AsyncFile_AllocRecord(gAsyncFileQueue);
+    AsyncFile_QueueOpen(gAsyncFileQueue, rec, arg1, "r");
+    AsyncFile_QueueRead(gAsyncFileQueue, rec, arg2, arg4, 0);
+    handle = fn_801E4E20(gAsyncFileQueue, rec);
+    AsyncFile_DrainFinished(gAsyncFileQueue, &handle);
 
     s32 n1 = *(s32*)(arg2 + 0x8);
     u8* src1 = arg2 + 0x40;
@@ -564,14 +564,14 @@ void SirLoader_Startup(u8* arg0, const char* arg1, u8* arg2, u32 arg3, u32 arg4)
         u8* ent = *(u8**)(*(u8**)(arg0 + 0x7B4) + 0xC) + i * 0x40 + 0x8;
         if ((s8)*ent != 0) {
             SysSprintf(name, "Streams/%s", ent);
-            u8* srec = AsyncFile_AllocRecord(lbl_8048A8B4);
+            u8* srec = AsyncFile_AllocRecord(gAsyncFileQueue);
             *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4) = srec;
-            s32 h = AsyncFile_QueueOpen(lbl_8048A8B4, *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4), name, "r");
+            s32 h = AsyncFile_QueueOpen(gAsyncFileQueue, *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4), name, "r");
             if (h == -1) {
                 *(u8**)(*(u8**)(arg0 + 0x7A8) + i * 4) = NULL;
             } else {
                 handle = h;
-                AsyncFile_DrainFinished(lbl_8048A8B4, &handle);
+                AsyncFile_DrainFinished(gAsyncFileQueue, &handle);
             }
         }
     }

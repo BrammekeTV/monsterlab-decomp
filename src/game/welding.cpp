@@ -111,7 +111,7 @@ extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0
 
 extern u8 lbl_8035AD08[];          // vtable
 
-extern u8 lbl_805FB140[];          // pointer slot (welding state)
+extern u8 gWeldingState[];          // pointer slot (welding state)
 
 u8*    Welding_DeletingDtor(u8* p, s32 del);                        // 0x8007C4CC
 
@@ -448,7 +448,7 @@ u8* Welding_Delete(u8* arg0, s32 arg1) {
         (*(void (**)(u8*, s32))(*(u8**)arr + 0x8))(arr, -1);
         BufferFree(*(void**)(arg0 + 0x758));
         WeldingGun_ResetPointer(*(u8**)(arg0 + 0x75C));
-        *(void**)lbl_805FB140 = NULL;
+        *(void**)gWeldingState = NULL;
         __destroy_arr(arg0 + 0x258, (void (*)(void*, s32))Welding_DeletingDtor, 0x40, 0x14);
         Welding_DeletingDtor(arg0 + 0x210, -1);
         Welding_DeletingDtor(arg0 + 0x1D0, -1);
@@ -486,9 +486,9 @@ void Welding_SetupCamera(u8* arg0) {
     *(u8**)(lbl_803C4298 + 0x4) = *(u8**)(arg0 + 0x758);
     u8* c2 = *(u8**)(arg0 + 0x758);
     (*(VirtFloatFn*)(*(u8**)c2 + 0x98))(c2, 0.0f);
-    if (*(u8**)lbl_805FB140 != NULL) {
-        PathCamera_GetPosition(*(u8**)(*(u8**)lbl_805FB140 + 0x758), sp8);
-        WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), sp8);
+    if (*(u8**)gWeldingState != NULL) {
+        PathCamera_GetPosition(*(u8**)(*(u8**)gWeldingState + 0x758), sp8);
+        WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)gWeldingState + 0x75C), sp8);
     }
 }
 
@@ -651,7 +651,7 @@ void Welding_FindZoneObjects(u8* p) {
 
 // 0x80078BB0
 extern "C" u8* WeldingGet(void) {
-    return *(u8**)lbl_805FB140;
+    return *(u8**)gWeldingState;
 }
 
 extern "C" {
@@ -702,7 +702,7 @@ void Welding_LayoutPlates(u8* arg0) {
 // The wrappers below hand a field of their object on to a float getter.
 // 0x80079190
 extern "C" f32 Welding_GetQuality(void) {
-    return WeldingMeter_GetScaledValue(*(u8**)(*(u8**)lbl_805FB140 + 0x760));
+    return WeldingMeter_GetScaledValue(*(u8**)(*(u8**)gWeldingState + 0x760));
 }
 
 extern "C" {
@@ -811,7 +811,7 @@ s32 WeldingPlate_ClassifyTexture(u8* p) {
 // arg0 is never read by the asm; kept to match the prototype in small_8007b.cpp.
 // 0x80079CBC
 void Welding_UpdateGunWeld(u8* arg0) {
-    u8* blk = *(u8**)lbl_805FB140;
+    u8* blk = *(u8**)gWeldingState;
     s32 n = *(s32*)(blk + 0x8C);
     u8* sp[24];   // original frame holds about 21 words; n is small in practice
     u8** table = (u8**)(blk + 0x90);

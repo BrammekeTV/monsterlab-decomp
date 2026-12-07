@@ -14,12 +14,12 @@ void  fn_8025E7F8(void* data, u8* ctx);                         // 0x8025E7F8
 extern u8   lbl_80348F38[];     // 0x80348F38 (dispatch table)
 extern u8   lbl_8051E680[];     // 0x8051E680 (0x28-byte records)
 extern u8   lbl_805FBA9C;       // 0x805FBA9C (platform/mode, 2 = alternate)
-extern s32  lbl_805FBABC;       // 0x805FBABC
-extern s32  lbl_805FBAC0;       // 0x805FBAC0
+extern s32  gUnpausedLoopVoices;       // 0x805FBABC
+extern s32  gUnpausedLoopVoicesSaved;       // 0x805FBAC0
 extern s32  lbl_805FBAC8;       // 0x805FBAC8
 extern void* lbl_805FBACC;      // 0x805FBACC
 extern s32  lbl_805FBAD0;       // 0x805FBAD0
-extern s32  lbl_805FBAE0;       // 0x805FBAE0 (audio busy flag)
+extern s32  gAudioBusy;       // 0x805FBAE0 (audio busy flag)
 
 typedef s32 (*QueryFn)(void* obj, s32 what);
 
@@ -119,13 +119,13 @@ void fn_80202E24(s32 chan, s32 result) {
         if (*(s32*)(rec + 0x24) == 2) {
             *(s32*)(rec + 0x24) = 3;
         }
-        if ((&lbl_805FBABC)[chan] == 0) {
-            saved = lbl_805FBAE0;
-            lbl_805FBAE0 = 1;
+        if ((&gUnpausedLoopVoices)[chan] == 0) {
+            saved = gAudioBusy;
+            gAudioBusy = 1;
             if (WPADControlSpeaker(chan, 2, 0) == 0) {
-                (&lbl_805FBAC0)[chan] = (&lbl_805FBABC)[chan];
+                (&gUnpausedLoopVoicesSaved)[chan] = (&gUnpausedLoopVoices)[chan];
             }
-            lbl_805FBAE0 = saved;
+            gAudioBusy = saved;
         }
     } else if (result != -1) {
         lbl_805FBAC8 = 5;

@@ -21,8 +21,8 @@ extern s32 lbl_805FB554;
 extern s32 lbl_805FB550;
 extern s32 lbl_805FB78C;
 extern u8* gGlobalSettings;
-extern u8* lbl_805F969C;
-extern s32 lbl_805FB9A4;
+extern u8* gSirInvalidHandle;
+extern s32 gWorldLockFlag;
 
 extern u8 lbl_805FBBD9;
 
@@ -68,15 +68,15 @@ extern "C" void EngineRequestSuspend(s32 a3) { lbl_805FB78C = a3; }
 extern "C" u8* GetGlobalSettings(void) { return gGlobalSettings; }
 
 // 0x801E6EB0
-extern "C" u8* IdPoolNext(void*) { return lbl_805F969C; }
+extern "C" u8* IdPoolNext(void*) { return gSirInvalidHandle; }
 
 // 0x801F5384
 extern "C" void ScopedLockCtor(u8* a3) {
-    if (lbl_805FB9A4 != 0) {
+    if (gWorldLockFlag != 0) {
         *(s32*)a3 = 1;
         return;
     }
-    lbl_805FB9A4 = 1;
+    gWorldLockFlag = 1;
     *(s32*)a3 = 0;
 }
 

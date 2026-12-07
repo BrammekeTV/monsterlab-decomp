@@ -28,9 +28,9 @@ void UIText_SetString_Int(u32 hash, s32 value);
 void UIElement_SetVisibleFlag(u32 hash, BOOL on);
 extern void* gStringTable2;
 extern u8* gGameDb;
-extern const char lbl_80354800[];  // "Not found"
-extern const char lbl_8035480C[];  // "NOT FOUND"
-extern const char lbl_805F8200[];  // ""
+extern const char gStrNotFound[];  // "Not found"
+extern const char gStrNotFoundUpper[];  // "NOT FOUND"
+extern const char gEmptyString[];  // ""
 extern const char lbl_805F8F80[];  // slot name format
 extern const char lbl_8036D290[];  // "min:sec" time format
 
@@ -98,10 +98,10 @@ extern f32 lbl_805FEEA0;  // 1.0f
 extern u8 lbl_803C4298[];
 extern u8 lbl_8047C640[];
 extern u8 lbl_8040D500[];
-extern void* lbl_805FB5F8;
+extern void* gCurrentCamera;
 extern u8 lbl_805FB1A1;
 extern s8 lbl_805FB210;
-extern s32 lbl_805F95F8;
+extern s32 gCurrentMemPool;
 extern u8 lbl_805FB2F3;
 extern "C++" u8 sWorldReady;       // 0x805FB2F0
 extern "C++" u8 sReadyPending;     // 0x805FB2F1 (static in world_update.cpp)
@@ -396,18 +396,18 @@ struct Pair213 {
 
 // String for a text id (same lookup as UIText_SetString_TextID): high bit selects the second table.
 static const char* TextFor213(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         const char** arr = *(const char***)(t + 0x0);
         u32 idx = (u32)id & 0x7FFFFFFFu;
         if (arr != NULL && idx < *(u32*)(t + 0xC)) return arr[idx];
-        return lbl_805F8200;
+        return gEmptyString;
     }
     u8* t = (u8*)gStringTable;
     const char** strings = *(const char***)t;
     if (strings != NULL && (u32)id < *(u32*)(t + 0xC)) return strings[(u32)id];
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 static void Swap213(Pair213* a, Pair213* b) {
@@ -646,7 +646,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     (*(VMtxFn213*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
     CameraSetMatrix(lbl_8047C640, mtx);
     UIView_BeginFrame(lbl_803C4298);
-    void* view = lbl_805FB5F8;
+    void* view = gCurrentCamera;
     f32 center[3];   // UIEngine_GetCursorPosImpl writes x, y, z
     UIEngine_GetCursorPosImpl(center, gScreenSets);
     // PC port: the cursor is placed for the narrowed 2D layer of widescreen; the projections below are of the 3D picture.
@@ -727,7 +727,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
     if (*(u8*)(self + 0x120) == 0) {
         lbl_805FB210 = 1;
         *(u8*)(self + 5) = 1;
-        lbl_805F95F8 = -1;
+        gCurrentMemPool = -1;
         sWorldReady = 0;
         sReadyPending = 0;
         sReadyRequested = 0;

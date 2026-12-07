@@ -18,7 +18,7 @@ extern u8  lbl_80412B20[];   // static record
 extern u8  lbl_80556AE0[];
 extern u8  lbl_803874F4[];   // vtable of the audio manager
 extern u8* lbl_805FB608;     // global object pointer
-extern s32 lbl_805FBAE0;     // audio busy flag
+extern s32 gAudioBusy;     // audio busy flag
 extern s32 lbl_805FBB30;
 extern u8  lbl_805FBB60;
 extern f32 lbl_805FFD54;     // 1.0f
@@ -101,12 +101,12 @@ void fn_80201AD8(u8* audio, u8* state) {
     s32 saved;
     u8* src;
 
-    saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    saved = gAudioBusy;
+    gAudioBusy = 1;
     src = *(u8**)(state + 0x98);
     if (src == 0 && *(s32*)(state + 0xA0) == 2) {
         *(s32*)(state + 0xB8) = 0;
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     if (*(s32*)(state + 0xA0) == 2 && *(s32*)(state + 0xA4) == 0 && *(u8**)(state + 0x90) != 0) {
@@ -117,7 +117,7 @@ void fn_80201AD8(u8* audio, u8* state) {
     }
     *(s32*)(state + 0xBC) = 1;
     *(s32*)(state + 0xB8) = 0;
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x802080B8

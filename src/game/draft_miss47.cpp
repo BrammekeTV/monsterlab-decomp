@@ -73,28 +73,28 @@ void   operator_delete(void* p);                                    // 0x801D426
 
 extern u8   gAudio[];
 extern u8   lbl_8047C640[];
-extern u8   lbl_8047C760[];
-extern u8   lbl_803C4E28[];
+extern u8   gParticleEffectMgr[];
+extern u8   gCombatPartZoneLoaded[];
 extern u8   lbl_803F0D10[];
 extern u8   lbl_803F1068[];
 extern u8   lbl_803F20C4[];
 extern u8   lbl_803F2250[];
 extern u8   lbl_80375E18[];
-extern u8   lbl_80556AC8[];
-extern u8   lbl_80556E80[];
-extern u8   lbl_80559D78[];
+extern u8   gNetLock[];
+extern u8   gNetPlayerData[];
+extern u8   gSoundVoiceRecords[];
 extern s32  lbl_8055C578[];
 extern s32  lbl_805F9030;
-extern u32  lbl_805F9614;
+extern u32  gViewMatrixMode;
 extern f32  lbl_805F9970;
 extern f32  lbl_805F9974;
-extern f32  lbl_805F9978;
+extern f32  gMusicLevelClamped;
 extern f32  lbl_805F997C;
 extern s32  lbl_805FB034;
 extern s32  lbl_805FB038;
 extern s32  lbl_805FB23C;
-extern s32  lbl_805FB350;
-extern s32  lbl_805FB35C;
+extern s32  gFriendListScrollActive;
+extern s32  gFriendListIndex;
 extern u8   lbl_805FB3B5;
 extern u8*  lbl_805FB3C8;
 extern u8*  lbl_805FB3CC;
@@ -110,13 +110,13 @@ extern s32  lbl_805FB448;
 extern s32  lbl_805FB44C;
 extern u8   lbl_805FB454;
 extern u8*  lbl_805FB488;
-extern u8   lbl_805FB50C;
+extern u8   gGXShadowFlags;
 extern s32  lbl_805FB6B8;
 extern u8*  lbl_805FB75C;
 extern f32  lbl_805FB918;
 extern void* lbl_805FB964;
-extern void* lbl_805FBBAC;
-extern u8   lbl_805FBBB3;
+extern void* gVoiceSfxHandle;
+extern u8   gMusicLoaded;
 }
 extern "C++" void* gScreenSets;                                      // 0x805FB654
 
@@ -190,16 +190,16 @@ void fn_8020A6C8(void) {
             v = 1.0f;
             if (!(x > 1.0f)) v = x;
         }
-        lbl_805F9978 = v;
+        gMusicLevelClamped = v;
         fn_801FFC04(gAudio, v);
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }
     AudioStreams_Shutdown(gAudio);
-    u8* rec2 = lbl_80559D78;
-    lbl_805FBBB3 = 0;
+    u8* rec2 = gSoundVoiceRecords;
+    gMusicLoaded = 0;
     for (s32 i = 0; i < 0x100; i++) {
-        u8* rec = lbl_80559D78 + (((u32)i | 0x0AB00000) & 0xFFFFF) * 0x28;
+        u8* rec = gSoundVoiceRecords + (((u32)i | 0x0AB00000) & 0xFFFFF) * 0x28;
         s32 handle = *(s32*)(rec + 0x14);
         if (handle != -1) {
             fn_801FF2A8(gAudio, handle);
@@ -241,11 +241,11 @@ void fn_8012112C(void) {
     fn_801D6780();
     fn_801D66C4(0.5f, 1000.0f);
     *(s32*)(lbl_805FB75C + 0x188) = 0;
-    lbl_805F9614 = 0;
+    gViewMatrixMode = 0;
     f32 m[3][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
     CameraSetMatrix(lbl_8047C640, m);
     fn_801514F0();
-    lbl_805FB50C &= ~8;
+    gGXShadowFlags &= ~8;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8 = 0x61;
@@ -285,7 +285,7 @@ void Impact_PlaySoundAndEffect(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
     pos[1] = arg3[1];
     pos[2] = arg3[2];
     pos[3] = 0.0f;
-    SpawnEffectAt(lbl_8047C760, *(u32*)(arg0 + idx * 4 + 0x68), pos, 0);
+    SpawnEffectAt(gParticleEffectMgr, *(u32*)(arg0 + idx * 4 + 0x68), pos, 0);
     if (arg2 != NULL) {
         if (((*(u32*)(arg0 + 0x60) >> 27) & 0xF) != 0) TriggerDoAction(arg0 + 0x60, arg1, arg2);
     } else if (((*(u32*)(arg0 + 0x64) >> 27) & 0xF) != 0) {
@@ -298,7 +298,7 @@ void Impact_PlaySoundAndEffect(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
 // player's 0x1000-byte block, and if the stored code is below our own, seeds the RNG and posts
 // event 0x3D with a random 0-5 value; otherwise sets the alternate state.
 void NetSession_Start(s32 arg0, s32 arg1) {
-    OSLockMutex(lbl_80556AC8);
+    OSLockMutex(gNetLock);
     s32 off = 0;
     lbl_805FB23C = 0;
     if (arg0 == 0 && arg1 == 0) {
@@ -314,8 +314,8 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         NetDriver_SetConnected((void*)1);
         bool start = false;
         if ((u32)lbl_805F9030 != 0x40) {
-            u64 mine = fn_802FB094(lbl_80556E80);
-            u8* ent = lbl_80556E80 + (lbl_805F9030 << 5);
+            u64 mine = fn_802FB094(gNetPlayerData);
+            u8* ent = gNetPlayerData + (lbl_805F9030 << 5);
             u64 stored = ((u64)*(u32*)(ent + 0x350) << 32) | *(u32*)(ent + 0x354);
             start = stored < mine;
         }
@@ -334,53 +334,53 @@ void NetSession_Start(s32 arg0, s32 arg1) {
             fn_80220A0C(1);
         }
     }
-    OSUnlockMutex(lbl_80556AC8);
+    OSUnlockMutex(gNetLock);
 }
 
 // 0x8013ADD8
-// Steps the list index (lbl_805FB35C) by dir (-1 / +1), clamped to 0..0x3C, and marks the four
+// Steps the list index (gFriendListIndex) by dir (-1 / +1), clamped to 0..0x3C, and marks the four
 // table entries at the new position as dirty; refreshes the UI when the index changed.
 void FriendList_Scroll(s32 arg0) {
     u8* base = lbl_803F0D10;
-    u32 old = (u32)lbl_805FB35C;
+    u32 old = (u32)gFriendListIndex;
     if (arg0 == -1) {
         if (old != 0) {
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
-            s32 idx = lbl_805FB35C - 1;
-            lbl_805FB35C = idx;
+            s32 idx = gFriendListIndex - 1;
+            gFriendListIndex = idx;
             for (s32 k = 0; k < 4; k++) {
                 s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
                 *(u32*)(base + 0x220 + e * 4) |= 1;
             }
             FriendList_RefreshSlots();
         } else {
-            lbl_805FB350 = 0;
+            gFriendListScrollActive = 0;
         }
     } else if (arg0 == 1) {
         if (old < 0x3C) {
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
-            s32 idx = lbl_805FB35C + 1;
-            lbl_805FB35C = idx;
+            s32 idx = gFriendListIndex + 1;
+            gFriendListIndex = idx;
             for (s32 k = 0; k < 4; k++) {
                 s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
                 *(u32*)(base + 0x220 + e * 4) |= 1;
             }
             FriendList_RefreshSlots();
         } else {
-            lbl_805FB350 = 0;
+            gFriendListScrollActive = 0;
         }
     }
-    if ((u32)lbl_805FB35C != old) fn_80116EF0(base + 0x32C, lbl_805FB35C);
+    if ((u32)gFriendListIndex != old) fn_80116EF0(base + 0x32C, gFriendListIndex);
 }
 
 // 0x8013DE7C
@@ -388,7 +388,7 @@ void FriendList_Scroll(s32 arg0) {
 // to the character, clears the flag list, re-enables the four hit-test groups.
 void fn_8013DE7C(void) {
     if (lbl_805FB3DD != 0 && Creatures_GetCreatureLoaded() != 0) {
-        s32* flags = (s32*)lbl_803C4E28;
+        s32* flags = (s32*)gCombatPartZoneLoaded;
         s32 n = lbl_805FB034;
         if (n > 0) {
             for (s32 i = 0; i < n; i++) {

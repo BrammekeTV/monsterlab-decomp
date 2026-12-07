@@ -59,10 +59,10 @@ extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
 extern u8 lbl_803C4298[];                    // 0x803C4298
 extern void* lbl_803F2830[];                 // 0x803F2830 (callback table)
 
-extern void* lbl_805FB1C8;                   // 0x805FB1C8 (state record pointer)
-extern s32 lbl_805FB458;                     // 0x805FB458 (callback table count)
+extern void* gQuestCounterState;                   // 0x805FB1C8 (state record pointer)
+extern s32 gFrameCallbackCount;                     // 0x805FB458 (callback table count)
 
-extern void* lbl_805FBBAC;                   // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;                   // 0x805FBBAC (voice SFX handle)
 extern f32 lbl_805FE8B0;                     // 0x805FE8B0
 extern f32 lbl_805FEAF8;                     // 0x805FEAF8
 extern u8 lbl_803C68B0[];                    // 0x803C68B0
@@ -97,10 +97,10 @@ s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s3
     if (snd != NULL) {
         if (*(u8*)(snd + 0x5) & 1) {
             if (*(s32*)(arg0 + 0x250) < 0) {
-                if (lbl_805FBBAC == NULL) {
+                if (gVoiceSfxHandle == NULL) {
                     void* v = MemAllocCounted(1);
                     if (v != NULL) v = fn_80209814(v);
-                    lbl_805FBBAC = v;
+                    gVoiceSfxHandle = v;
                 }
                 *(s32*)(arg0 + 0x250) = PlaySoundAt(*(u8**)(*(u8**)(arg0 + 0x228) + 0x108), arg0, *(void**)(arg0 + 0x4), 0);
             }
@@ -312,10 +312,10 @@ void FollowCamera_SetState(u8* arg0, s32 arg1) {
 // Shows or hides the conversation HUD info: stores the flag byte, and when showing again cancels
 // the pending hide animation first.
 void fn_800E69EC(s32 arg0) {
-    *(u8*)((u8*)lbl_805FB1C8 + 0x10) = (u8)arg0;
-    if (arg0 == 0 && *(u8*)((u8*)lbl_805FB1C8 + 0x11) != 0) {
-        *(u8*)((u8*)lbl_805FB1C8 + 0x11) = 0;
-        u8* rec = (u8*)lbl_805FB1C8;
+    *(u8*)((u8*)gQuestCounterState + 0x10) = (u8)arg0;
+    if (arg0 == 0 && *(u8*)((u8*)gQuestCounterState + 0x11) != 0) {
+        *(u8*)((u8*)gQuestCounterState + 0x11) = 0;
+        u8* rec = (u8*)gQuestCounterState;
         UIElement_PlayUIAnim(0x24542991u, 0x9C543022u);
         *(f32*)(rec + 0x14) = lbl_805FEAF8;
         *(u8*)(rec + 0x11) = 0;
@@ -340,16 +340,16 @@ u32 fn_8010720C(u32 arg0) {
 // Removes `arg0` from the callback table (first match), shifting later entries down by one.
 void FrameCallbacks_Remove(void* arg0) {
     s32 i = 0;
-    s32 n = lbl_805FB458;
+    s32 n = gFrameCallbackCount;
 
     if (n > 0) {
         for (; i < n; i++) {
             if (lbl_803F2830[i] == arg0) break;
         }
     }
-    if (i < lbl_805FB458) {
-        s32 last = lbl_805FB458 - 1;
-        lbl_805FB458 = last;
+    if (i < gFrameCallbackCount) {
+        s32 last = gFrameCallbackCount - 1;
+        gFrameCallbackCount = last;
         for (s32 k = i; k < last; k++) {
             lbl_803F2830[k] = lbl_803F2830[k + 1];
         }

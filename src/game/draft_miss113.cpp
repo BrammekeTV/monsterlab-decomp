@@ -102,9 +102,9 @@ extern u8 gIdPool[];                                             // global id po
 extern u8 gScriptCtx[];                                          // 0x803C4298
 extern u8 gWorldState[];                                         // 0x803E6D00
 extern "C++" u8 sSirHeader[0x1000];                                    // 0x803C2A20
-extern u8 lbl_805FB248[];                                        // 0x805FB248 (lab books section table pointer)
-extern u8 lbl_8048A8B4[];                                        // 0x8048A8B4
-extern u8 lbl_80386C10[];                                        // 0x80386C10 (save error messages)
+extern u8 gLabBooksSections[];                                        // 0x805FB248 (lab books section table pointer)
+extern u8 gAsyncFileQueue[];                                        // 0x8048A8B4
+extern u8 gSaveErrorMessages[];                                        // 0x80386C10 (save error messages)
 extern u8 lbl_80527140[];                                        // 0x80527140 (save buffer)
 
 extern s32 lbl_805FBAB0;                                         // 0x805FBAB0 (1 while the disc drive reports a problem)
@@ -158,7 +158,7 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
 
 // sub-object (+off of the lab books table)->vfunc[0x28](hash), or NULL when it is missing.
 static u8* LabSubQuery(s32 off, u32 hash) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     u8* sub = *(u8**)(top + off);
     if (sub == 0) return 0;
@@ -167,7 +167,7 @@ static u8* LabSubQuery(s32 off, u32 hash) {
 
 // True when the active lab books section is `screen` and its vfunc[0x24](hash) agrees.
 static bool LabScreenIs(s32 screen, u32 hash) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return false;
     if (*(s32*)top != screen) return false;
     return CallVirt(*(u8**)(top + screen * 4 + 4), 0x24, hash) != 0;
@@ -337,7 +337,7 @@ void Game_FrameUpdate(void) {
         SysSprintf(buf, lbl_805F81E0, lbl_805F81E8, lbl_80353758);   // "%s%s": fmv\3_4_TowerDestroy_Village.bik
         fn_80204978(buf);
     }
-    AsyncFile_PumpQueue(lbl_8048A8B4, 0, gFrameTime);
+    AsyncFile_PumpQueue(gAsyncFileQueue, 0, gFrameTime);
     fn_801E5C3C(gIdPool, 0, gFrameTime);
     Matchup_UpdateTimers();
     OptionsScreen_Update();
@@ -513,10 +513,10 @@ s32 SaveOpen(char* path, const char* mode) {
     memset(stat0, 0, sizeof(stat0));
     rc = NANDGetHomeDir(stat0);
     if (rc != 0) {
-        Save_ReportError(rc, lbl_80386C10 + 0x38);
+        Save_ReportError(rc, gSaveErrorMessages + 0x38);
     } else {
         rc = fn_80267A54(stat0);
-        if (rc != 0) Save_ReportError(rc, lbl_80386C10 + 0x48);
+        if (rc != 0) Save_ReportError(rc, gSaveErrorMessages + 0x48);
     }
 
     s32 n = 0;
@@ -532,12 +532,12 @@ s32 SaveOpen(char* path, const char* mode) {
     for (s32 i = 0; i < n - 1; i++) {
         rc = fn_8026631C(tok[i], 0x30, 0);
         if (rc != 0 && rc != -6) {
-            Save_ReportError(rc, lbl_80386C10 + 0x58);
+            Save_ReportError(rc, gSaveErrorMessages + 0x58);
             return -1;
         }
         rc = fn_80267A54((u32*)tok[i]);
         if (rc != 0) {
-            Save_ReportError(rc, lbl_80386C10 + 0x48);
+            Save_ReportError(rc, gSaveErrorMessages + 0x48);
             return -1;
         }
         if (i == 0) {
@@ -562,23 +562,23 @@ s32 SaveOpen(char* path, const char* mode) {
     if (flags & 2) {
         rc = fn_80265C18(path, 0x30, 0);
         if (rc != 0 && rc != -6) {
-            Save_ReportError(rc, lbl_80386C10 + 0x68);
+            Save_ReportError(rc, gSaveErrorMessages + 0x68);
             return -1;
         }
     }
     rc = NANDOpen(path, lbl_80527140, flags);
     if (rc != 0) {
-        Save_ReportError(rc, lbl_80386C10 + 0x74);
+        Save_ReportError(rc, gSaveErrorMessages + 0x74);
         return -1;
     }
 
     memset(stat1, 0, sizeof(stat1));
     rc = NANDGetHomeDir(stat1);
     if (rc != 0) {
-        Save_ReportError(rc, lbl_80386C10 + 0x38);
+        Save_ReportError(rc, gSaveErrorMessages + 0x38);
     } else {
         rc = fn_80267A54(stat1);
-        if (rc != 0) Save_ReportError(rc, lbl_80386C10 + 0x48);
+        if (rc != 0) Save_ReportError(rc, gSaveErrorMessages + 0x48);
     }
     return 0;
 }

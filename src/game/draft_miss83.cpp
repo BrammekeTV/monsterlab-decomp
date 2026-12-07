@@ -41,7 +41,7 @@ extern u8   sRendDLRecords[];       // 0x80401ADC (submit records, 0x14 bytes ea
 extern s32  gViewportIndex;         // 0x805FB4BC (display list being recorded)
 extern s32  gViewportCount;         // 0x805FB4C0 (1 while recording)
 extern s32  gFrameBudget;           // 0x805FB4C8 (bytes still needing a cache flush start here)
-extern s32  lbl_805FB4B0;           // 0x805FB4B0
+extern s32  gTextureLoadCounter;           // 0x805FB4B0
 extern s32  lbl_805FB4B4;           // 0x805FB4B4
 extern s32  lbl_805FB4C4;           // 0x805FB4C4 (display-list capacity)
 extern s32  lbl_805FB4CC;           // 0x805FB4CC
@@ -53,8 +53,8 @@ extern s32  lbl_805FB4E0;           // 0x805FB4E0 (keep-display-lists flag)
 extern s32  lbl_805FB4E8;           // 0x805FB4E8 (kept display-list count)
 extern s32  lbl_805FB4EC;           // 0x805FB4EC (display-list balance)
 extern s32 (*lbl_805FB4F4)(void);   // 0x805FB4F4 (optional "can render" callback)
-extern s32  lbl_805FB520;           // 0x805FB520 (pending render-mode change)
-extern u8   lbl_805FB524;           // 0x805FB524 (fog enable)
+extern s32  gPendingRenderMode;           // 0x805FB520 (pending render-mode change)
+extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
 extern void* lbl_805FB528;          // 0x805FB528
 extern void* lbl_805FB52C;          // 0x805FB52C
 extern u8*  lbl_805FB5A8;           // 0x805FB5A8 (texture manager)
@@ -80,7 +80,7 @@ extern u8   lbl_80401C40[];         // 0x80401C40 (grid positions, 12 bytes each
 extern u8   lbl_80403740[];         // 0x80403740 (grid colours, 4 bytes each)
 extern u8   lbl_8040ADD0[];         // 0x8040ADD0
 extern u8   lbl_8040D500[];         // 0x8040D500
-extern u8   lbl_8040E260[];         // 0x8040E260
+extern u8   gEffectHandlePool[];         // 0x8040E260
 extern u8   lbl_80412998[];         // 0x80412998 (frame stats, 2 x 0x44 + ring at +0xD8)
 extern s32  lbl_80412A2C[];         // 0x80412A2C (second stats block)
 extern const char lbl_80376A10[];   // 0x80376A10 (stat format strings)
@@ -101,24 +101,24 @@ static u32 FloatBits(f32 v) {
 extern "C" {
 
 // 0x80150014
-// Applies a pending render-mode change (lbl_805FB520: 1 = reset viewport, 2..3 = full re-setup).
+// Applies a pending render-mode change (gPendingRenderMode: 1 = reset viewport, 2..3 = full re-setup).
 void Rend_ApplyPendingMode(void) {
-    if (lbl_805FB520 == 0) {
+    if (gPendingRenderMode == 0) {
         return;
     }
     if (lbl_805FB4F4 != NULL && lbl_805FB4F4() == 0) {
         fn_80150148();
         return;
     }
-    if (lbl_805FB520 == 1) {
+    if (gPendingRenderMode == 1) {
         fn_8014EAF4();
         s32 h = VideoGetHeight(&gVideo);
         s32 w = VideoGetWidth(&gVideo);
         Rend_SetViewportScissor(0, 0, w, h);
         ScreenCapture_RenderLayers();
         ScreenCapture_BuildDownsampleChain();
-        lbl_805FB520 = 0;
-    } else if (lbl_805FB520 >= 1 && lbl_805FB520 < 4) {
+        gPendingRenderMode = 0;
+    } else if (gPendingRenderMode >= 1 && gPendingRenderMode < 4) {
         DisplayList_End();
         fn_8014E2D8();
         DisplayList_Begin();
@@ -135,10 +135,10 @@ void Rend_ApplyPendingMode(void) {
         Rend_SetViewportScissor(0, 0, w, h);
         DisplayList_EnsureRoom();
         ScreenCapture_BuildDownsampleChain();
-        lbl_805FB520 = 0;
+        gPendingRenderMode = 0;
     }
     DisplayList_EnsureRoom();
-    if (lbl_805FB520 == 0) {
+    if (gPendingRenderMode == 0) {
         fn_801542DC();
     }
 }
@@ -202,7 +202,7 @@ void fn_80150DEC(void) {
 // Sends the four BP fog-parameter registers (0xEE..0xF1) built from the fog range; sends the
 // disabled setting when fog is off.
 void fn_80151264(void) {
-    if (lbl_805FB524 == 0) {
+    if (gFogEnabled == 0) {
         f32 z = 0.0f;
         GxBpWrite(0xEE000000 | (FloatBits(z) >> 12));
         GxBpWrite(0xEF40000F);
@@ -274,7 +274,7 @@ void RendSetFog(const f32* v, f32 a, f32 b) {
     s32 ca = al < 0 ? 0 : (al > 0xFF ? 0xFF : al);
     u32 packed = (u32)ca | ((u32)cb << 8) | (((u32)cr << 24) | ((u32)cg << 16));
     GxBpWrite((packed >> 8) | 0xF2000000);
-    if (lbl_805FB524 != 0) {
+    if (gFogEnabled != 0) {
         fn_80151264();
     }
 }
@@ -361,7 +361,7 @@ void FrameFx_InitRecords(u8* arg0) {
     *(s32*)(arg0 + 0x360C) = 0;
     *(s32*)(arg0 + 0x3610) = 0;
     fn_801601DC(lbl_8040D500);
-    fn_801608C8(lbl_8040E260);
+    fn_801608C8(gEffectHandlePool);
 }
 
 // 0x80169AA8
@@ -479,7 +479,7 @@ void DebugDrawZcullStats(void) {
 // Frame-stat/lighting init: creates the "defaultLight" object and sets its fields, clears the
 // two stats blocks at lbl_80412998 (+0x00 and +0x50), then twice rolls the frame-time ring
 // (delta of the 64-bit timer, clamped to 0x7FFFFFFF) and shifts the stats block at +0x50 into
-// +0x94, taking the two counters lbl_805FB4B0/B4.
+// +0x94, taking the two counters gTextureLoadCounter/B4.
 // (The original also fills unused stack locals with the same default values; omitted.)
 void fn_8016DFF0(void) {
     fn_80188D24();
@@ -547,9 +547,9 @@ void fn_8016DFF0(void) {
             *(s32*)(prev + o) = *(s32*)(cur + o);
         }
         *(s32*)(prev + 0x3C) = *(s32*)(cur + 0x3C);
-        *(s32*)(prev + 0x38) = lbl_805FB4B0;
+        *(s32*)(prev + 0x38) = gTextureLoadCounter;
         *(s32*)(prev + 0x40) = lbl_805FB4B4;
-        lbl_805FB4B0 = 0;
+        gTextureLoadCounter = 0;
         lbl_805FB4B4 = 0;
         memset(cur, 0, 0x44);
     }

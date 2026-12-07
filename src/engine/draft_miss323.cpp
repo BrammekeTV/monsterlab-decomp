@@ -113,8 +113,8 @@ extern u8   gAudio[];               // 0x8047C7F0
 extern u8   gIdPool[];              // 0x8048A8F0
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
 extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (two music stream blocks, 0xC0 each)
-extern u8   lbl_8051E6A8[];         // 0x8051E6A8 (sound voices, 0x114 each)
-extern u8   lbl_80524E28[];         // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
+extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8   gSoundTable[];         // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 extern u8   lbl_80526F28[];         // 0x80526F28 (movie player state)
 extern s32  gScreenHeight;          // 0x805F938C
 extern s32  gScreenWidth;           // 0x805F9388
@@ -132,13 +132,13 @@ extern s32  lbl_805FBA98;           // 0x805FBA98
 extern s32  lbl_805FBAA0;           // 0x805FBAA0 (last DVD drive status)
 extern s32  lbl_805FBAB0;           // 0x805FBAB0
 extern s32  lbl_805FBAB4;           // 0x805FBAB4
-extern s32  lbl_805FBABC;           // 0x805FBABC (count of unpaused looping voices)
+extern s32  gUnpausedLoopVoices;           // 0x805FBABC (count of unpaused looping voices)
 extern s8   lbl_805FBAC4;           // 0x805FBAC4
 extern s32  lbl_805FBAC8;           // 0x805FBAC8
 extern void* lbl_805FBACC;          // 0x805FBACC
 extern s32  lbl_805FBAD0;           // 0x805FBAD0
 extern void* lbl_805FBADC;          // 0x805FBADC
-extern s32  lbl_805FBAE0;           // 0x805FBAE0 (audio busy flag)
+extern s32  gAudioBusy;           // 0x805FBAE0 (audio busy flag)
 extern s8   lbl_805FBB00;           // 0x805FBB00
 extern u8   lbl_805FBB08[];         // 0x805FBB08 (timer)
 extern u8*  lbl_805FBB18;           // 0x805FBB18 (current Bink handle)
@@ -151,10 +151,10 @@ extern "C" {
 // reference, drops the animation link at +0x44 and resets the slot to its idle values.
 // Inlined at two places in the original audio update.
 static void SoundSlotFree(u8* p, u8* voices) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     if (p == NULL || *(s32*)(p + 0x0) == -1) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     s32 voiceIdx = *(s32*)(p + 0x8);
@@ -178,7 +178,7 @@ static void SoundSlotFree(u8* p, u8* voices) {
     *(s32*)(p + 0x30) = 0;
     *(f32*)(p + 0x34) = 0.0f;
     *(s32*)(p + 0x54) = 0;
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x80201F38
@@ -187,9 +187,9 @@ static void SoundSlotFree(u8* p, u8* voices) {
 // sound-table slots, steps the 0x60 voices (start, stop, free) and refreshes per-voice volume.
 void Audio_FrameCallback(void) {
     u8* base = lbl_804FDAA0 + 0x20000;                 // 0x8051DAA0
-    u8* voices = lbl_8051E6A8;
+    u8* voices = gVoiceSlots;
     s32 irq = OSDisableInterrupts();
-    if (lbl_805FBAE0 != 0) {
+    if (gAudioBusy != 0) {
         OSRestoreInterrupts(irq);
         return;
     }
@@ -391,17 +391,17 @@ void Audio_FrameCallback(void) {
             *(void**)(*(u8**)(base + 0x0) + 0x4) = lbl_805FBA90;
             s32 want = lbl_805FBA8C;
             if (want != 0) {
-                s32 saved = lbl_805FBAE0;
-                lbl_805FBAE0 = 1;
+                s32 saved = gAudioBusy;
+                gAudioBusy = 1;
                 for (s32 i = 0; i < 0x60; i++) {
-                    u8* slot = lbl_80524E28 + i * 0x58;
+                    u8* slot = gSoundTable + i * 0x58;
                     if (*(s32*)(slot + 0xC) == want) {
                         fn_801FF2A8(gAudio, *(s32*)slot);
-                        lbl_805FBAE0 = saved;
+                        gAudioBusy = saved;
                         goto requestDone;
                     }
                 }
-                lbl_805FBAE0 = saved;
+                gAudioBusy = saved;
             }
         requestDone:
             lbl_805FBA8C = *(s32*)(base + 0x0);
@@ -412,7 +412,7 @@ void Audio_FrameCallback(void) {
 
     // Sound-table slots: free the ones whose voice is gone, step the ones with a voice.
     for (s32 i = 0; i < 0x60; i++) {
-        u8* slot = lbl_80524E28 + i * 0x58;
+        u8* slot = gSoundTable + i * 0x58;
         if (*(s32*)(slot + 0x10) == 0) continue;
         s32 voiceIdx = *(s32*)(slot + 0x8);
         if (voiceIdx == -1) {
@@ -491,8 +491,8 @@ void Audio_FrameCallback(void) {
                     }
                     if (*(u8*)(v + 0xFC) != 0) {
                         if (*(u8*)(v + 0xFD) != 0) {
-                            lbl_805FBABC--;
-                            if (lbl_805FBABC < 0) lbl_805FBABC = 0;
+                            gUnpausedLoopVoices--;
+                            if (gUnpausedLoopVoices < 0) gUnpausedLoopVoices = 0;
                             *(u8*)(v + 0xFD) = 0;
                         }
                         *(u8*)(v + 0xFC) = 0;

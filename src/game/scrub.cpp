@@ -87,7 +87,7 @@ extern f32 lbl_80347670[]; // 0x80347670
 }
 
 // Globals defined in C++ files: C++ linkage (see small_8002b.cpp).
-extern "C++" void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
+extern "C++" void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 
 extern "C" {
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
@@ -187,21 +187,21 @@ static void SetObjMode2(u8* obj) {
     (*(VFnMode*)(*(u8**)(obj + 0x138) + 0x30))(obj, 2);
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if non-null).
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if non-null).
 static void EnsureVoiceSfx(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
-// Lazily creates the voice SFX handle (lbl_805FBBAC) the first time a sound is played.
+// Lazily creates the voice SFX handle (gVoiceSfxHandle) the first time a sound is played.
 static inline void EnsureVoiceHandle() {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 
@@ -901,10 +901,10 @@ void ScrubChallenge_AdvanceImage(u8* p) {
             fn_8020A398(*(s32*)(p + 0xA5C));
             *(s32*)(p + 0xA5C) = -1;
         }
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0x742575F9, 0, 0, 0, 0, 0);
     } else {

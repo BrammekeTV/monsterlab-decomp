@@ -79,18 +79,18 @@ extern u8  gWorldState[];              // 0x803E6D00
 extern u8  lbl_803C2A00[];             // 0x803C2A00 (+0x20: screen-set owner)
 extern u8  lbl_803C4298[];             // 0x803C4298 (+4: object with vtable)
 extern s32 lbl_803C44A0[];             // 0x803C44A0 (default settings, 13 words)
-extern u8  lbl_8040E5F0[];             // 0x8040E5F0 (frame effects object)
+extern u8  gFrameFx[];             // 0x8040E5F0 (frame effects object)
 extern u8  lbl_8047C640[];             // 0x8047C640 (camera)
-extern u8  lbl_8047C760[];             // 0x8047C760 (effect manager)
-extern u8  lbl_8047C790[];             // 0x8047C790
+extern u8  gParticleEffectMgr[];             // 0x8047C760 (effect manager)
+extern u8  gEffectEntryList[];             // 0x8047C790
 extern u8  lbl_8047C7AC[];             // 0x8047C7AC
-extern u8  lbl_8047C7D8[];             // 0x8047C7D8
-extern u8  lbl_8048A8B4[];             // 0x8048A8B4 (SIR loader object)
+extern u8  gInputLock[];             // 0x8047C7D8
+extern u8  gAsyncFileQueue[];             // 0x8048A8B4 (SIR loader object)
 extern const char lbl_8035374C[];      // 0x8035374C ("catalog.sir")
 extern u8  lbl_805F81A4;               // 0x805F81A4
 extern u8  lbl_805F9211;               // 0x805F9211
-extern u8  lbl_805F9212;               // 0x805F9212 (copy filter value)
-extern u32 lbl_805F9614;               // 0x805F9614 (frame-setup done flag)
+extern u8  gGXCopyFilter;               // 0x805F9212 (copy filter value)
+extern u32 gViewMatrixMode;               // 0x805F9614 (frame-setup done flag)
 extern f32 lbl_805FAE6C;               // 0x805FAE6C
 extern u8  lbl_805FAE70;               // 0x805FAE70
 extern u8  lbl_805FAE71;               // 0x805FAE71
@@ -99,9 +99,9 @@ extern u8  lbl_805FB2F3;               // 0x805FB2F3
 extern s32 lbl_805FB4BC;               // 0x805FB4BC (current display list)
 extern s32 lbl_805FB4C0;               // 0x805FB4C0
 extern s32 lbl_805FB4C8;               // 0x805FB4C8
-extern u8  lbl_805FB50C;               // 0x805FB50C (GX shadow flags byte)
+extern u8  gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
 extern u8  lbl_805FB50E;               // 0x805FB50E
-extern s32 lbl_805FB514;               // 0x805FB514 (GX shadow word)
+extern s32 gGXShadowWord;               // 0x805FB514 (GX shadow word)
 extern s32 lbl_805FB790;               // 0x805FB790
 extern u8  lbl_805FB8A8[];             // 0x805FB8A8
 }
@@ -140,9 +140,9 @@ void fn_8000A6AC(void) {
     u8* sets = lbl_803C2A00 + 0x20;
     u8* view;
     if (sWorldReady != 0 && lbl_805FB2F3 != 0) {
-        if (lbl_805F9614 != 1) {
+        if (gViewMatrixMode != 1) {
             f32 m[3][4];
-            lbl_805F9614 = 1;
+            gViewMatrixMode = 1;
             fn_801D6780();
             view = (u8*)gMainView;
             *(s32*)(view + 0x188) = 1;
@@ -152,11 +152,11 @@ void fn_8000A6AC(void) {
             CameraSetMatrix(lbl_8047C640, m);
             fn_80154294();
             fn_80154318();
-            lbl_805FB50C |= 8;
+            gGXShadowFlags |= 8;
             GXWGFifo._u8  = 0x61;
             GXWGFifo._u32 = 0xFE00C000u;
             GXWGFifo._u8  = 0x61;
-            GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+            GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
         }
         fn_80133E60(gWorldState);
         RendBudgetCheck();
@@ -168,8 +168,8 @@ void fn_8000A6AC(void) {
         fn_801E28E0(lbl_805FB8A8);
         fn_801D6780();
         fn_80154318();
-        fn_801CB414(lbl_8047C760, 0);
-        fn_801BE3A4(lbl_8047C790);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
+        fn_801CB414(gParticleEffectMgr, 0);
+        fn_801BE3A4(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
         fn_801C3A64(lbl_8047C7AC);
         lbl_805FB790 = 0;
         fn_80170044((void*)gMainView);
@@ -180,17 +180,17 @@ void fn_8000A6AC(void) {
             lbl_805FAE71 = 1;
         }
         f32 frameDt = TimerReset(lbl_805FAE78);
-        fn_80161A28(lbl_8040E5F0, frameDt);  // dt is TimerReset's return value, still in f1 in the asm
-        fn_801620BC(lbl_8040E5F0);
+        fn_80161A28(gFrameFx, frameDt);  // dt is TimerReset's return value, still in f1 in the asm
+        fn_801620BC(gFrameFx);
         if (lbl_805FAE70 == 0) {
             RendClear(4, 0, 0, 1.0f);
         }
-        if (lbl_805F81A4 != 0 && !(lbl_805FB50C & 4)) {
-            u8 flags = lbl_805FB50C;
-            s32 w = lbl_805FB514;
-            lbl_805FB50C = flags | 4;
+        if (lbl_805F81A4 != 0 && !(gGXShadowFlags & 4)) {
+            u8 flags = gGXShadowFlags;
+            s32 w = gGXShadowWord;
+            gGXShadowFlags = flags | 4;
             w &= ~0x40;
-            lbl_805FB514 = w;
+            gGXShadowWord = w;
             GXWGFifo._u8  = 0x61;
             GXWGFifo._u32 = (u32)w | 0x43000000u;
             u32 b = lbl_805FB50E;
@@ -210,13 +210,13 @@ void fn_8000A6AC(void) {
         fn_801D7350();
         fn_801542DC();
         fn_801214E0();
-        fn_801B42B4(lbl_8047C7D8);
+        fn_801B42B4(gInputLock);
         fn_80170044((void*)gMainView);
         RendBudgetCheck();
 
         // Second view setup, then render again from the mirrored camera.
         f32 m2[3][4];
-        lbl_805F9614 = 1;
+        gViewMatrixMode = 1;
         fn_801D6780();
         view = (u8*)gMainView;
         *(s32*)(view + 0x188) = 1;
@@ -225,11 +225,11 @@ void fn_8000A6AC(void) {
         CameraSetMatrix(lbl_8047C640, m2);
         fn_80154294();
         fn_80154318();
-        lbl_805FB50C |= 8;
+        gGXShadowFlags |= 8;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE00C000u;
         GXWGFifo._u8  = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+        GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
         fn_8016FB20((void*)gMainView);
 
         // Mirrored view record (0x1A4 bytes) copied from the main view, first three floats negated.
@@ -254,7 +254,7 @@ void fn_8000A6AC(void) {
         *(f32*)(mir + 0x8) = nz;
         fn_8016E304(mir);
         lbl_805FB680 = mir;
-        fn_801CB414(lbl_8047C760, 1);
+        fn_801CB414(gParticleEffectMgr, 1);
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 2);
         *(s32*)((u8*)gMainView + 0x188) = 1;
         fn_801CAD70();
@@ -271,7 +271,7 @@ void fn_8000A6AC(void) {
         id[2][0] = 0.0f; id[2][1] = 0.0f; id[2][2] = 1.0f; id[2][3] = 0.0f;
         CameraSetMatrix(lbl_8047C640, id);
         fn_801514F0();
-        lbl_805FB50C &= ~8;
+        gGXShadowFlags &= ~8;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE00C000u;
         GXWGFifo._u8  = 0x61;
@@ -282,7 +282,7 @@ void fn_8000A6AC(void) {
         GXWGFifo._u32 = 0xFE000FE0u;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0x410004A0u;
-        fn_801B42B4(lbl_8047C7D8);
+        fn_801B42B4(gInputLock);
         fn_80170044((void*)gMainView);
     }
 }
@@ -402,9 +402,9 @@ void Engine_BootSetup(void) {
     *(s32*)blk = 1;
     fn_801C37EC(blk);
 
-    AsyncFile_InitPools(lbl_8048A8B4);
-    fn_801E5478(lbl_8048A8B4, (void*)SysRequestReset);
-    fn_801E5480(lbl_8048A8B4, (void*)DiscErrorHandlerExt);
+    AsyncFile_InitPools(gAsyncFileQueue);
+    fn_801E5478(gAsyncFileQueue, (void*)SysRequestReset);
+    fn_801E5480(gAsyncFileQueue, (void*)DiscErrorHandlerExt);
     SirLoader_Startup(gIdPool, lbl_8035374C, (u8*)(uintptr_t)0x90400000u, *(u32*)GetGlobalSettings(), 0x40000);
     fn_80204478();   // the original also passes lbl_805FB7E8 in r3, which the callee ignores
 

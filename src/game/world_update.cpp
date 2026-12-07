@@ -51,11 +51,11 @@ extern "C++" s32   gZoneResourceSize;      // 0x805FB94C
 extern u8    gFlag805FB948;          // 0x805FB948
 extern f32   lbl_805F95A0;           // time scale (slow motion < 1)
 extern f32   lbl_805FB300;           // cull budget
-extern f32   lbl_805FB91C;           // event manager time step
+extern f32   gEventMgrTimeStep;           // event manager time step
 extern void* lbl_805FB6D0;
 extern void* lbl_805FB5AC;           // particle list pending an update outside zones
-extern u8    lbl_8047C760[];         // effect manager
-extern u32   lbl_805FB9A4;
+extern u8    gParticleEffectMgr[];         // effect manager
+extern u32   gWorldLockFlag;
 
 u32   sLoadFrames;            ORIG(0x805FB2F8)
 u8           sWorldReady;            ORIG(0x805FB2F0)
@@ -194,7 +194,7 @@ static inline void SpawnDespawnEffect(Character* e) {
     if (model == NULL) return;
     const Vec3* pos = (const Vec3*)((u8*)e + 0x18);
     f32 p[4] = { pos->x, pos->y, pos->z, 0.0f };
-    SpawnEffectAt(lbl_8047C760, *(u32*)(model + 0x1E4), p, 0);
+    SpawnEffectAt(gParticleEffectMgr, *(u32*)(model + 0x1E4), p, 0);
     PlaySoundAt(*(void**)(model + 0x1F4), 0, pos, 0);
 }
 
@@ -252,7 +252,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
 
     if (sWorldReady && !sWorldSuspended) {
         if (gScriptCtx[0x4C]) return;
-        EventMgrTick(lbl_805FB6D0, lbl_805FB91C);
+        EventMgrTick(lbl_805FB6D0, gEventMgrTimeStep);
 
         ScopedLock outer;
         ScopedLockCtor(&outer);
@@ -265,11 +265,11 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
             u32 f = e->def->stateFlags;
             if (f & 0x800) {
                 if (*(u32*)((u8*)e + 0xEC) != ENTITY_TYPE_NO_EVENTS && NetDriver_IsServerOrOffline()) {
-                    u32 saved = lbl_805FB9A4;
-                    lbl_805FB9A4 = 0;
+                    u32 saved = gWorldLockFlag;
+                    gWorldLockFlag = 0;
                     u8* ev = (u8*)EventPost(0x79, e);
                     if (ev != NULL) *(s32*)(ev + 4) = 1;
-                    lbl_805FB9A4 = saved;
+                    gWorldLockFlag = saved;
                 }
                 if (VCALL(e, 0x30, ActivateFn)(e, 0, 1)) {
                     HideVisual(e);
@@ -552,7 +552,7 @@ void WorldOnZoneLoaded(WorldState* w, s32 slotIndex) {
         ZoneEffect* fx = (*(ZoneEffect***)(z + 0x80))[i];
         if (fx == NULL) continue;
         f32 pos[4] = { fx->pos[0], fx->pos[1], fx->pos[2], 0.0f };
-        if (((SpawnFn)SpawnEffectAt)(lbl_8047C760, fx->effect, pos, &fx->instance) == NULL) continue;
+        if (((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, fx->effect, pos, &fx->instance) == NULL) continue;
         f32 dir[4] = { fx->dir[0], fx->dir[1], fx->dir[2], 0.0f };
         if (NearZero(dir[0]) && NearZero(dir[1]) && NearZero(dir[2]) && NearZero(dir[3])) {
             static const f32 kUp[4] = { 0.0f, 0.0f, 1.0f, 0.0f };

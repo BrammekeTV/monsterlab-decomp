@@ -21,7 +21,7 @@ s32         UIEntity_SwapEntity(void* obj, void* data);            // 0x801A3010
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 
-extern const char lbl_80381868[];          // 0x80381868 (string block)
+extern const char gUIStringBlock[];          // 0x80381868 (string block)
 }
 
 typedef void (*VFnIF)(void*, s32, f32);
@@ -94,16 +94,16 @@ s32 UIEntity_SetBone(void* obj, u32 arg1);  // 0x801A30C0
 s32 UIEntity_UpdateBones(u8* arg0);  // 0x801A31BC
 }
 
-// Element lookup using the log strings at lbl_80381868 +0x40 / +0x238.
+// Element lookup using the log strings at gUIStringBlock +0x40 / +0x238.
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -116,11 +116,11 @@ void UIEntity_SetEntity(u32 a0, BOOL a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 2) {
-        UIDebugLog(lbl_80381868 + 0x3D0, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3D0, FormatHashString(a0));
         return;
     }
     if (*(s32*)(el + 0x13C) != 1) {
-        UIDebugLog(lbl_80381868 + 0x400, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x400, FormatHashString(a0));
         return;
     }
     UIEntity_SwapEntity(el, (void*)(uintptr_t)a1);
@@ -132,11 +132,11 @@ void UIEntity_SetOffsetBone(u32 a0, u32 a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 2) {
-        UIDebugLog(lbl_80381868 + 0x3D0, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3D0, FormatHashString(a0));
         return;
     }
     if (*(s32*)(el + 0x13C) != 1) {
-        UIDebugLog(lbl_80381868 + 0x400, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x400, FormatHashString(a0));
         return;
     }
     UIEntity_SetBone(el, a1);

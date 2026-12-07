@@ -15,7 +15,7 @@ extern f32 lbl_805FD568;            // 0x805FD568 (float constant stored into pr
 extern u8  lbl_80383A88[];          // 0x80383A88 (vtable)
 extern u8  lbl_8035A170[];          // 0x8035A170 (vtable)
 extern u8  lbl_8035A268[];          // 0x8035A268 (vtable)
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager, see debris.cpp)
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager, see debris.cpp)
 
 // ScopedLock is a 4-byte RAII guard (see props.cpp / small_800Fc.cpp).
 struct ScopedLock { u8 pad[4]; };
@@ -220,15 +220,15 @@ void Prop_SetHighlight(u8* obj, s32 state) {
 }
 
 // 0x8006CC14
-// If obj+0xA8 holds an item, hands it to the manager lbl_8047C760 (fn_801C83AC when a1 != 0,
+// If obj+0xA8 holds an item, hands it to the manager gParticleEffectMgr (fn_801C83AC when a1 != 0,
 // otherwise fn_801C849C) and clears +0xA8.
 void EntityReleaseParticleEffect(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item == 0) return;
     if (a1 != 0) {
-        fn_801C83AC(lbl_8047C760, item);
+        fn_801C83AC(gParticleEffectMgr, item);
     } else {
-        fn_801C849C(lbl_8047C760, item);
+        fn_801C849C(gParticleEffectMgr, item);
     }
     *(void**)(obj + 0xa8) = 0;
 }
@@ -259,11 +259,11 @@ s32 Hazard_Reset(u8* obj, s32 a1, s32 a2) {
 }
 
 // 0x8006CE08
-// Releases the item at obj+0xA8 through fn_801C849C (manager lbl_8047C760) and clears +0xA8.
+// Releases the item at obj+0xA8 through fn_801C849C (manager gParticleEffectMgr) and clears +0xA8.
 void Hazard_StopEffect(u8* obj) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item != 0) {
-        fn_801C849C(lbl_8047C760, item);
+        fn_801C849C(gParticleEffectMgr, item);
         *(void**)(obj + 0xa8) = 0;
     }
 }
@@ -282,12 +282,12 @@ void Entity_Hazard_Prop_Activate(u8* obj, s32 a1) {
 }
 
 // 0x8006CEC0
-// Releases the item at obj+0xA8 through fn_801C83AC (manager lbl_8047C760) if set and clears +0xA8,
+// Releases the item at obj+0xA8 through fn_801C83AC (manager gParticleEffectMgr) if set and clears +0xA8,
 // then calls Prop_Despawn(obj, a1).
 void Hazard_Despawn(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item != 0) {
-        fn_801C83AC(lbl_8047C760, item);
+        fn_801C83AC(gParticleEffectMgr, item);
         *(void**)(obj + 0xa8) = 0;
     }
     Prop_Despawn(obj, a1);
@@ -299,13 +299,13 @@ void Hazard_Despawn(u8* obj, s32 a1) {
 void EntitySpawnParticleEffect(u8* obj, u32 effect) {
     u8* old = *(u8**)(obj + 0xA8);
     if (old != NULL) {
-        fn_801C83AC(lbl_8047C760, old);
+        fn_801C83AC(gParticleEffectMgr, old);
         *(void**)(obj + 0xA8) = NULL;
     }
     if (effect != 0) {
         u8* node = *(u8**)(obj + 4);
         f32 pos[4] = { *(f32*)(node + 0), *(f32*)(node + 4), *(f32*)(node + 8), lbl_805FD4E8 };
-        ((SpawnFn)SpawnEffectAt)(lbl_8047C760, effect, pos, obj + 0xA8);  // 4th arg: handle slot
+        ((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, effect, pos, obj + 0xA8);  // 4th arg: handle slot
     }
 }
 
@@ -315,12 +315,12 @@ void EntitySpawnParticleEffect(u8* obj, u32 effect) {
 void Hazard_StartEffect(u8* obj, u32 effect) {
     u8* old = *(u8**)(obj + 0xA8);
     if (old != NULL) {
-        fn_801C849C(lbl_8047C760, old);
+        fn_801C849C(gParticleEffectMgr, old);
         *(void**)(obj + 0xA8) = NULL;
     }
     u8* node = *(u8**)(obj + 4);
     f32 pos[4] = { *(f32*)(node + 0), *(f32*)(node + 4), *(f32*)(node + 8), lbl_805FD568 };
-    ((SpawnFn)SpawnEffectAt)(lbl_8047C760, effect, pos, obj + 0xA8);  // 4th arg: handle slot
+    ((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, effect, pos, obj + 0xA8);  // 4th arg: handle slot
 }
 
 // 0x8006CF24

@@ -29,14 +29,14 @@ void*       fn_80209814(void* v);                                // 0x80209814
 
 s32         PlaySoundAt(void* sound, int a, const void* pos, int b); // 0x80209ABC
 
-// Screen-set debug strings (lbl_80381868 table: +0x40, +0x238, +0x530, +0x674, +0x708, +0x73c).
-extern const char lbl_80381868[];
+// Screen-set debug strings (gUIStringBlock table: +0x40, +0x238, +0x530, +0x674, +0x708, +0x73c).
+extern const char gUIStringBlock[];
 
 extern const char lbl_80381EDC[];                                // 0x80381EDC
 
 extern const char lbl_80381F0C[];                                // 0x80381F0C
 
-extern void* lbl_805FBBAC;                                       // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;                                       // 0x805FBBAC (voice SFX handle)
 
 extern "C++" void* gScreenSets;                                  // 0x805FB654
 
@@ -52,23 +52,23 @@ static void UISoundList_Play(u32 listHash, u32 entryHash, int flag) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* list = UIScreenSet_FindSoundList(set, listHash);
     if (list == NULL) {
-        UIDebugLog(lbl_80381868 + 0x674, listHash);
+        UIDebugLog(gUIStringBlock + 0x674, listHash);
         return;
     }
     s32 idx = UISoundList_FindSound((u8*)list, entryHash);
     if (idx == -1) {
-        UIDebugLog(lbl_80381868 + 0x6d8, FormatHashString(entryHash));
+        UIDebugLog(gUIStringBlock + 0x6d8, FormatHashString(entryHash));
         return;
     }
     u32 sound = UISoundList_GetSoundByIndex(list, idx);
     if (sound == 0) {
-        UIDebugLog(lbl_80381868 + 0x708, idx);
+        UIDebugLog(gUIStringBlock + 0x708, idx);
         return;
     }
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySoundAt((void*)(intptr_t)sound, 0, NULL, flag);
 }
@@ -102,24 +102,24 @@ void UISoundList_PlayRandomSfx(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindSoundList(set, a0);
     if (elem == NULL) {
-        UIDebugLog(lbl_80381868 + 0x674, a0);
+        UIDebugLog(gUIStringBlock + 0x674, a0);
         return;
     }
     s32 count = UISoundList_GetCount((u8*)elem);
     if (count == 0) {
-        UIDebugLog(lbl_80381868 + 0x73c);
+        UIDebugLog(gUIStringBlock + 0x73c);
         return;
     }
     s32 idx = IntervalRandomInt(0, count - 1);
     void* snd = (void*)(uintptr_t)UISoundList_GetSoundByIndex(elem, idx);
     if (snd == NULL) {
-        UIDebugLog(lbl_80381868 + 0x708, idx);
+        UIDebugLog(gUIStringBlock + 0x708, idx);
         return;
     }
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
     PlaySoundAt(snd, 0, NULL, 0);
 }
@@ -136,24 +136,24 @@ void UISoundList_PlayRandomVoiceSfx(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* elem = UIScreenSet_FindSoundList(set, a0);
     if (elem == NULL) {
-        UIDebugLog(lbl_80381868 + 0x674, a0);
+        UIDebugLog(gUIStringBlock + 0x674, a0);
         return;
     }
     s32 count = UISoundList_GetCount((u8*)elem);
     if (count == 0) {
-        UIDebugLog(lbl_80381868 + 0x73c);
+        UIDebugLog(gUIStringBlock + 0x73c);
         return;
     }
     s32 idx = IntervalRandomInt(0, count - 1);
     void* snd = (void*)(uintptr_t)UISoundList_GetSoundByIndex(elem, idx);
     if (snd == NULL) {
-        UIDebugLog(lbl_80381868 + 0x708, idx);
+        UIDebugLog(gUIStringBlock + 0x708, idx);
         return;
     }
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
     PlaySoundAt(snd, 0, NULL, 2);
 }

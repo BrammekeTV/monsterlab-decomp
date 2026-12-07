@@ -8,7 +8,7 @@ extern "C" {
 // Globals
 extern f32 lbl_805FD300;          // float constant (used as the 'zero' threshold)
 extern f32 lbl_805FD304;          // float constant (used as the 'one' value in fn_800557B4)
-extern u8  lbl_8047C760[];        // effect manager
+extern u8  gParticleEffectMgr[];        // effect manager
 
 // Callees (declared where they are defined elsewhere, or first referenced here)
 u8*    AnimSetGetClip(void* set, s32 index);                   // 0x801AC164
@@ -186,15 +186,15 @@ extern "C" void CharacterHideQuestGiverEffect(u8* self, s32 clear) {
 }
 
 // 0x800598E8
-// If self+0x15C holds an item, hands it to the effect manager lbl_8047C760 (fn_801C83AC
+// If self+0x15C holds an item, hands it to the effect manager gParticleEffectMgr (fn_801C83AC
 // when flag != 0, else fn_801C849C) and clears the slot.
 extern "C" void CharacterRemoveParticleEffect(u8* self, s32 flag) {
     u8* item = *(u8**)(self + 0x15C);
     if (item != 0) {
         if (flag != 0) {
-            fn_801C83AC(lbl_8047C760, item);
+            fn_801C83AC(gParticleEffectMgr, item);
         } else {
-            fn_801C849C(lbl_8047C760, item);
+            fn_801C849C(gParticleEffectMgr, item);
         }
         *(u8**)(self + 0x15C) = 0;
     }

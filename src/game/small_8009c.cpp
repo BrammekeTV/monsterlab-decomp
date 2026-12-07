@@ -37,10 +37,10 @@ extern u8    lbl_8035C3F0[];                                      // vtable
 extern u8    lbl_8035C0A0[];                                      // smasher callback names
 extern u8*   lbl_803C6A70[3];                                     // robot table (key at +4)
 extern u8*   lbl_803C6A88[3];                                     // smasher table (key at +4)
-extern u8    lbl_8047C760[];                                      // effect manager
+extern u8    gParticleEffectMgr[];                                      // effect manager
 extern s32   lbl_803471B0[];                                      // table indexed by RaySceneTest result
 extern s32   lbl_805F8A38;                                        // last random value
-extern void* lbl_805FBBAC;                                        // voice sound resource
+extern void* gVoiceSfxHandle;                                        // voice sound resource
 extern f32   lbl_805FDB08;                                        // float threshold
 extern f32   lbl_805FDBA0;                                        // float 0.0
 extern f32   lbl_805FDBC8;                                        // float constant
@@ -87,14 +87,14 @@ extern "C" void RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects) {
                 *(f32*)(position + 0x8), *(f32*)(position + 0xC),
                 *(f32*)(position + 0x10), lbl_805FDB08,
             };
-            SpawnEffectAt(lbl_8047C760, 0xFE6B32D9u, effectPos, 0);
+            SpawnEffectAt(gParticleEffectMgr, 0xFE6B32D9u, effectPos, 0);
 
             position = *(u8**)(obj + 0x20);
             effectPos[0] = *(f32*)(position + 0x8);
             effectPos[1] = *(f32*)(position + 0xC);
             effectPos[2] = *(f32*)(position + 0x10);
             effectPos[3] = lbl_805FDB08;
-            SpawnEffectAt(lbl_8047C760, 0xFC2DB371u, effectPos, 0);
+            SpawnEffectAt(gParticleEffectMgr, 0xFC2DB371u, effectPos, 0);
         }
     } else {
         EventSend(gEventMgr, *(void**)(obj + 0x4), NULL, 0xF78001C0u, 0, 0, 1, 0);

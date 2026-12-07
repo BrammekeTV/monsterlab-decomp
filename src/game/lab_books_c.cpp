@@ -8,7 +8,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 extern f32 lbl_805FECBC;                  // 0x805FECBC (default float for missing creature data)
 
 u32  fn_8011C1D0(u8* p, s32 a);           // 0x8011C1D0
@@ -46,9 +46,9 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
     return fn(obj, hash);
 }
 
-// lbl_805FB248 -> pointer -> +4 sub-object (NULL if the table is missing).
+// gLabBooksSections -> pointer -> +4 sub-object (NULL if the table is missing).
 static u8* LabBooksSection(void) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     return *(u8**)(top + 4);
 }

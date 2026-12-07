@@ -29,13 +29,13 @@ void  fn_801FFF24(u8* audio, f32 v);                             // 0x801FFF24
 void  fn_802097E4(f32 f1);                                       // 0x802097E4 (defined in the leaf file)
 
 extern u8  gAudio[];                 // audio manager object
-extern u8  lbl_80559D78[];           // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
+extern u8  gSoundVoiceRecords[];           // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern u8  lbl_8055C978[];           // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
 extern u8  lbl_805FBBB4[];           // 0x805FBBB4 (listener-position valid flag per id)
 extern u8  lbl_805FBBB0;             // 0x805FBBB0 (music paused flag)
-extern u8  lbl_805FBBB3;             // 0x805FBBB3 (music enabled flag)
+extern u8  gMusicLoaded;             // 0x805FBBB3 (music enabled flag)
 extern s32 lbl_805FB6B8;             // 0x805FB6B8
-extern f32 lbl_805F9978;             // 0x805F9978 (last clamped level)
+extern f32 gMusicLevelClamped;             // 0x805F9978 (last clamped level)
 extern f32 lbl_806004F0;             // 0x806004F0 (lower bound for the clamped levels)
 extern f32 lbl_806004F4;             // 0x806004F4 (upper bound for the clamped levels)
 extern u8  lbl_80387660[];           // 0x80387660 (vtable of the child object)
@@ -60,7 +60,7 @@ static f32 ClampToRange(f32 v) {
 // Any other non-negative id is forwarded to Audio_SetSlotCallback on the audio manager.
 void fn_8020A348(s32 id, u8* cb) {
     if (((u32)id & 0xFFF00000u) == 0x0AB00000u) {
-        u8* rec = lbl_80559D78 + ((u32)id & 0xFFFFFu) * 0x28;
+        u8* rec = gSoundVoiceRecords + ((u32)id & 0xFFFFFu) * 0x28;
         *(void**)(rec + 0x20) = cb;
         return;
     }
@@ -89,7 +89,7 @@ void fn_8020A958(u8* p) {
 // Other non-negative ids go to Audio_IsSlotActive on the audio manager; negative ids return 0.
 s32 SoundVoice_IsActive(s32 id) {
     if (((u32)id & 0xFFF00000u) == 0x0AB00000u) {
-        s32 st = *(s32*)(lbl_80559D78 + ((u32)id & 0xFFFFFu) * 0x28 + 0x14);
+        s32 st = *(s32*)(gSoundVoiceRecords + ((u32)id & 0xFFFFFu) * 0x28 + 0x14);
         return st != -1;
     }
     if (id < 0) return 0;
@@ -110,7 +110,7 @@ void AudioSetListenerPos(int id, const Vec3* v) {
 // Pauses or resumes the music (script callback). Does nothing unless the music-enabled flag is set.
 // The original also returns the previous paused flag in r3; the script header declares void.
 void PauseMusic(u32 a0) {
-    if (lbl_805FBBB3 == 0) return;
+    if (gMusicLoaded == 0) return;
     if (a0 != 0) {
         fn_801FD8EC(gAudio);
     } else {
@@ -120,10 +120,10 @@ void PauseMusic(u32 a0) {
 }
 
 // 0x8020B024
-// Clamps the level to [lbl_806004F0, lbl_806004F4], stores it in lbl_805F9978 and sets it on the audio manager.
+// Clamps the level to [lbl_806004F0, lbl_806004F4], stores it in gMusicLevelClamped and sets it on the audio manager.
 void fn_8020B024(f32 v) {
     f32 c = ClampToRange(v);
-    lbl_805F9978 = c;
+    gMusicLevelClamped = c;
     fn_801FFC04(gAudio, c);
 }
 

@@ -36,7 +36,7 @@ extern u32        gGameFlags;           ORIG(0x805FAED4)
 extern u8         gIsReturningPlayer;   ORIG(0x805FAEA8)
 extern u8         gWorldState[];        ORIG(0x803E6D00)
 extern "C++" View*      gMainView;            ORIG(0x805FB75C)
-extern u8         lbl_8047C7D8[], lbl_8047C7F0[], lbl_805FAEB0[], lbl_803C4298[];
+extern u8         gInputLock[], lbl_8047C7F0[], lbl_805FAEB0[], lbl_803C4298[];
 extern u8         gMoviePlayer[];       ORIG(0x805FB7E8)
 extern s32        gAudioOverride;       ORIG(0x805FBA30)
 extern u32        lbl_805FAEB8;
@@ -67,8 +67,8 @@ static inline void ClearScreen(void) {
 static void DrawWorld(void) {
     ClearScreen();
     fn_8016FB20(gMainView);
-    fn_801B42B4(lbl_8047C7D8);
-    fn_801B420C(lbl_8047C7D8);
+    fn_801B42B4(gInputLock);
+    fn_801B420C(gInputLock);
     fn_80170044(gMainView);
 }
 

@@ -15,7 +15,7 @@ void* fn_801DA798(void* p);                                      // 0x801DA798
 void  fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
 void* memset(void* p, int c, unsigned long n);
 void* memcpy(void* d, const void* s, unsigned long n);
-extern u8  lbl_8047C760[];       // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];       // 0x8047C760 (effect manager)
 extern u8* lbl_805FB8D8;         // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C, generation counter at +0x8380)
 }
 
@@ -256,7 +256,7 @@ void AttachedEffects_Update(u8* arg0, u8* arg1) {
                 pos[1] = *(f32*)(rec + 0x60);
                 pos[2] = *(f32*)(rec + 0x64);
                 pos[3] = 0.0f;
-                SpawnEffectAt(lbl_8047C760, *(u32*)(slot + 0x68), pos, (u8**)(slot + 0x88));
+                SpawnEffectAt(gParticleEffectMgr, *(u32*)(slot + 0x68), pos, (u8**)(slot + 0x88));
                 *(s32*)(*(u8**)(arg0 + 4) + (ko + off) + 0xA8) = 1;
             }
 

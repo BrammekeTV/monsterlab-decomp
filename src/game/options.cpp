@@ -29,7 +29,7 @@ void    fn_8020B078(f32 v);
 
 void    fn_8020B160(f32 v);                              // 0x8020B160 (asm reads f1 only)
 
-extern void*      lbl_805FBBAC;
+extern void*      gVoiceSfxHandle;
 
 // Volume level 0..10 (values >= 10 clamp to 10) as a 0..1 scale.
 static f32 VolumeLevelScale(BOOL level) {
@@ -40,14 +40,14 @@ static f32 VolumeLevelScale(BOOL level) {
     return (f32)v / 10.0f;   // divisor lbl_805FEB6C, assumed 10.0f
 }
 
-// Creates the voice SFX handle on first use (lbl_805FBBAC).
+// Creates the voice SFX handle on first use (gVoiceSfxHandle).
 static void EnsureVolumeHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
             h = fn_80209814(h);
         }
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 
@@ -125,12 +125,12 @@ void IncOptionsMusicVolume(s32 a0) {
     }
     s32 q = ((u32)v < 10u) ? v : 10;
     f32 f = (f32)q / 10.0f;
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
             h = fn_80209814(h);
         }
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
     fn_8020B024(f);
     *(u16*)(lbl_805FBBE0 + 0x916) = (u16)v;
@@ -206,12 +206,12 @@ void IncOptionsVoiceVolume(s32 a0) {
     }
     s32 q = ((u32)v < 10u) ? v : 10;
     f32 f = (f32)q / 10.0f;
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
             h = fn_80209814(h);
         }
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
     fn_8020B160(f);
     *(u16*)(lbl_805FBBE0 + 0x918) = (u16)v;

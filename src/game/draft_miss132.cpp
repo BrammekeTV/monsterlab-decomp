@@ -82,7 +82,7 @@ extern u8  lbl_8035C890[];        // 0x8035C890 (vtable)
 extern u8  lbl_803C4298[];        // 0x803C4298 (+0x38 = controller)
 
 extern u8  lbl_805FB138[];        // 0x805FB138 (dance object pointer slot)
-extern u8  lbl_805FB140[];        // 0x805FB140 (welding object pointer slot)
+extern u8  gWeldingState[];        // 0x805FB140 (welding object pointer slot)
 
 }
 
@@ -162,7 +162,7 @@ u8* fn_80077D1C(u8* arg0) {
     *(s32*)(arg0 + 0x10E8) = 0;
     *(s32*)(arg0 + 0x10EC) = 0;
     *(s32*)(arg0 + 0x10F0) = 0;
-    *(u8**)lbl_805FB140 = arg0;
+    *(u8**)gWeldingState = arg0;
     *(s32*)(arg0 + 0x8C) = 0xF;
     for (s32 i = 0; i <= *(s32*)(*(u8**)gWorldState + 0x4); i++) {
         for (u8 j = 0; j < *(u8*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + i * gZoneResourceSize + 0xA4); ) {

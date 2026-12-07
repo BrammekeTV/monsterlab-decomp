@@ -84,7 +84,7 @@ extern u8   __files[];              // 0x803B4978
 extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
 extern u8   lbl_8047C7AC[];         // 0x8047C7AC
-extern s32  lbl_803C4E28[];         // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
 extern s32  lbl_805FB034;           // 0x805FB034
 extern "C++" s32  lbl_805FB090;           // 0x805FB090 (call counter, small_8004b.cpp)
 extern "C++" void* lbl_805FB094;          // 0x805FB094 (cached pointer, small_8004b.cpp)
@@ -100,7 +100,7 @@ extern s32  lbl_805FB0B0[];         // 0x805FB0B0
 extern s32  lbl_805FB0B8;           // 0x805FB0B8
 extern u8   lbl_805FB0BC;           // 0x805FB0BC
 extern u8   lbl_805FB0BD;           // 0x805FB0BD
-extern u8   lbl_805FB0BE[];         // 0x805FB0BE
+extern u8   gSelectionHudVisible[];         // 0x805FB0BE
 extern u8   lbl_805FB0BF;           // 0x805FB0BF
 extern u8   lbl_805FB0C0;           // 0x805FB0C0
 extern s32  lbl_805F8658;           // 0x805F8658
@@ -113,10 +113,10 @@ extern s32  lbl_805F84E8;           // 0x805F84E8
 extern s32  lbl_805FB03C;           // 0x805FB03C
 extern s32  lbl_805FB040;           // 0x805FB040
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
-extern u32  lbl_805FB9A4;           // 0x805FB9A4 (lock flag)
+extern u32  gWorldLockFlag;           // 0x805FB9A4 (lock flag)
 extern s32  lbl_805FB1D8[];         // 0x805FB1D8 (2 entries)
 extern s32  lbl_805FB1E0[];         // 0x805FB1E0 (2 entries)
-extern u8*  lbl_805FB2E8;           // 0x805FB2E8
+extern u8*  gEventTargetList;           // 0x805FB2E8
 
 extern "C++" struct StringTable* gStringTable;           // 0x805FB910
 }
@@ -318,7 +318,7 @@ void* PartResource_Acquire(u32 hash, s32 a, s32 b) {
                 if (b == 0) {
                     s32 zone = *(s32*)(e2 + 0xc);
                     fn_80133698(gWorldState, zone);
-                    lbl_803C4E28[lbl_805FB034] = 0;
+                    gCombatPartZoneLoaded[lbl_805FB034] = 0;
                     ZoneLoadAsync(gWorldState, zone, 1, fn_8003DB60, lbl_805FB034);
                     lbl_805FB034 += 1;
                 }
@@ -375,7 +375,7 @@ void* CombatHudState_Init(void* arg) {
     lbl_805FB0BC = 0;
     lbl_805FB0BD = 0;
     lbl_805F865C = 1;
-    lbl_805FB0BE[0] = 0;
+    gSelectionHudVisible[0] = 0;
     lbl_805F865D[0] = 1;
     lbl_805FB0BF = 0;
     lbl_805FB0C0 = 0;
@@ -680,13 +680,13 @@ void Prop_Despawn(u8* p, s32 mode) {
         }
     }
     if (mode != 0) {
-        s32 saved = lbl_805FB9A4;
-        lbl_805FB9A4 = 0;
+        s32 saved = gWorldLockFlag;
+        gWorldLockFlag = 0;
         u8* o = *(u8**)(p + 0x160);
         if (o != NULL) (*(void (**)(u8*))(*(u8**)o + 0x58))(o);
         *(u8**)(p + 0x160) = NULL;
         *(s32*)(p + 0x164) = -1;
-        lbl_805FB9A4 = saved;
+        gWorldLockFlag = saved;
     }
     if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u && mode != 0) {
         for (s32 i = 0; i < 2; i++) {
@@ -747,11 +747,11 @@ void SetTimeoutFromPropertyImpl(u8* p, s32 hash) {
 }
 
 // 0x8012649C
-// Camera/pose helper: takes the two vectors of the current slot (lbl_805FB2E8 +0x118/+0x11C entries,
+// Camera/pose helper: takes the two vectors of the current slot (gEventTargetList +0x118/+0x11C entries,
 // +8..+0x10), lets the entity from fn_800E60BC offset the second by its virtual +0xC vector, then
 // hands the pair to the lbl_803C4298 object (virtual +0x2C, +0xC(6), +0x30(1.5)) and sets flag +0x10C.
 void fn_8012649C(void) {
-    u8* g = lbl_805FB2E8;
+    u8* g = gEventTargetList;
     f32 a[3], b[3];
     u8* e0 = *(u8**)(g + *(s32*)(g + 0x110) * 8 + 0x118);
     a[0] = *(f32*)(e0 + 0x8);
@@ -778,7 +778,7 @@ void fn_8012649C(void) {
     (*(void (**)(u8*, s32))(*(u8**)q + 0xc))(q, 6);
     q = *(u8**)(lbl_803C4298 + 4);
     (*(void (**)(u8*, f32))(*(u8**)q + 0x30))(q, 1.5f);
-    *(u8*)(lbl_805FB2E8 + 0x10c) = 1;
+    *(u8*)(gEventTargetList + 0x10c) = 1;
 }
 
 }  // extern "C"

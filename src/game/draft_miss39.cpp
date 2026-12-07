@@ -25,24 +25,24 @@ u8    fn_80112FFC(void);                              // 0x80112FFC
 u32   fn_80114E14(void);                              // 0x80114E14
 void* PartFormatSecondaryIconName(s32 index);                         // 0x80118A6C: texture of ingredient record `index`
 
-extern const char lbl_80354800[];   // 0x80354800 ("Not found")
-extern const char lbl_8035480C[];   // 0x8035480C ("NOT FOUND")
-extern const char lbl_805F8200[];   // 0x805F8200 (empty string)
+extern const char gStrNotFound[];   // 0x80354800 ("Not found")
+extern const char gStrNotFoundUpper[];   // 0x8035480C ("NOT FOUND")
+extern const char gEmptyString[];   // 0x805F8200 (empty string)
 }
 
 // Resolve a text id from TextIdFromHash; bit 31 selects the secondary table.
 static inline ScriptValue LookupText(s32 id) {
-    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)lbl_80354800;
+    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         u32 index = (u32)id & 0x7FFFFFFFu;
         if (gStringTable2->strings != NULL && index < gStringTable2->count)
             return (ScriptValue)gStringTable2->strings[index];
-        return (ScriptValue)lbl_805F8200;
+        return (ScriptValue)gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count)
         return (ScriptValue)gStringTable->strings[(u32)id];
-    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)lbl_8035480C;
-    return (ScriptValue)lbl_805F8200;
+    if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)gStrNotFoundUpper;
+    return (ScriptValue)gEmptyString;
 }
 
 extern "C" {

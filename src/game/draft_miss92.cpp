@@ -39,16 +39,16 @@ extern s32  lbl_805FB4E8;                // 0x805FB4E8 (kept display-list count)
 extern s32  lbl_805FB4EC;                // 0x805FB4EC (display-list balance)
 extern s32  lbl_805FB500;                // 0x805FB500
 extern s32  lbl_805FB504;                // 0x805FB504
-extern u8   lbl_805FB50C;                // 0x805FB50C (GX shadow flags byte)
-extern s32  lbl_805FB514;                // 0x805FB514
+extern u8   gGXShadowFlags;                // 0x805FB50C (GX shadow flags byte)
+extern s32  gGXShadowWord;                // 0x805FB514
 extern u8   lbl_803488F0[];              // 0x803488F0 (24 byte GX table)
 extern u8   lbl_80348F38[];              // 0x80348F38 (shader overlay dispatch table)
 extern f32  lbl_80376BD8[];              // 0x80376BD8 (3 floats)
 extern u8   lbl_8040AD70[];              // 0x8040AD70 (blur/downsample target records)
 extern u8   lbl_8040ADD0[];              // 0x8040ADD0
 extern u8   lbl_8040D500[];              // 0x8040D500 (record passed to fn_8015ECA0)
-extern s32  lbl_805F9234;                // 0x805F9234
-extern s32  lbl_805F9238;                // 0x805F9238
+extern s32  gViewportWidth;                // 0x805F9234
+extern s32  gViewportHeight;                // 0x805F9238
 extern u8*  lbl_805FB608;                // 0x805FB608 (heap object: alloc fn at +0, free fn at +4)
 }
 
@@ -234,15 +234,15 @@ void fn_8014EAF4(void) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0x0F000000;
     s32 mode = lbl_805FB500 | 0x40;
-    lbl_805FB514 = mode;
+    gGXShadowWord = mode;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = (u32)mode | 0x43000000;
-    lbl_805FB50C = (u8)(lbl_805FB50C & ~4);
+    gGXShadowFlags = (u8)(gGXShadowFlags & ~4);
 }
 
 // 0x80156898
 // Sets the GX viewport and scissor to the clamped rectangle (x, y)-(x2, y2) of the video
-// output, and records its size in lbl_805F9234 / lbl_805F9238.
+// output, and records its size in gViewportWidth / gViewportHeight.
 void Rend_SetViewportScissor(s32 x, s32 y, s32 x2, s32 y2) {
     s32 w = VideoGetWidth(&gVideo);
     s32 h = VideoGetHeight(&gVideo);
@@ -260,8 +260,8 @@ void Rend_SetViewportScissor(s32 x, s32 y, s32 x2, s32 y2) {
     f32 halfH = -0.5f * (f32)rh;
     f32 cx = 342.0f + 0.5f * (f32)(x2 + left);
     f32 cy = 342.0f + 0.5f * (f32)(top + y2);
-    lbl_805F9234 = rw;
-    lbl_805F9238 = rh;
+    gViewportWidth = rw;
+    gViewportHeight = rh;
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 5;
     GXWGFifo._u16 = 0x101A;
@@ -289,16 +289,16 @@ void ScreenCapture_BuildDownsampleChain(void) {
         s32 w = VideoGetWidth(&gVideo);
         s32 h = VideoGetHeight(&gVideo);
         GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
         Image_DrawQuad(lbl_8040AD70 + 0x20, lbl_8040AD70, w >> 2, h >> 2);
         GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
         Image_DrawQuad(lbl_8040AD70 + 0x40, lbl_8040AD70 + 0x20, w >> 3, h >> 3);
         GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
         Image_DrawQuad(lbl_8040ADD0, lbl_8040AD70 + 0x40, 0x30, 0x24);
         GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000;
+        GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000;
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = 0x48000100;
         GXWGFifo._u8 = 0x61;

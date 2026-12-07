@@ -122,7 +122,7 @@ extern const char lbl_80386528[];        // 0x80386528 (home button archive suff
 
 extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
 
-extern s32 lbl_803C4E28[];               // 0x803C4E28
+extern s32 gCombatPartZoneLoaded[];               // 0x803C4E28
 extern u8* lbl_803C7404;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern u8  lbl_803E69D8[];               // 0x803E69D8 (5 records of 0x10)
 extern MEMAllocator lbl_803F2870;        // 0x803F2870
@@ -131,10 +131,10 @@ extern u8  lbl_803F2250[];               // 0x803F2250
 extern u8  lbl_8047CAC0[];               // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8  lbl_804FB860[];               // 0x804FB860 (home button data record)
 extern u8  lbl_804FB8A0[];               // 0x804FB8A0 (4 records of 0x10)
-extern u8  lbl_80556E80[];               // 0x80556E80 (player data block)
-extern const char lbl_805F8200[];        // 0x805F8200 (empty string)
+extern u8  gNetPlayerData[];               // 0x80556E80 (player data block)
+extern const char gEmptyString[];        // 0x805F8200 (empty string)
 extern u32 lbl_805F9030;                 // 0x805F9030
-extern s32 lbl_805F95F8;                 // 0x805F95F8 (current allocation pool index, -1 = main heap)
+extern s32 gCurrentMemPool;                 // 0x805F95F8 (current allocation pool index, -1 = main heap)
 extern const char lbl_805F98AC[];        // 0x805F98AC ("rb")
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB034;                 // 0x805FB034
@@ -286,7 +286,7 @@ extern "C" {
 // entity record `ent` at +0x4 (optionally resetting it to a unit transform in layer `layer`).
 u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
     *(u8**)arg0 = lbl_80383D68;
-    if (lbl_805F95F8 != -1) {
+    if (gCurrentMemPool != -1) {
         *(s32*)(arg0 + 0x94) = 0;
         *(s32*)(arg0 + 0x98) = 0;
     }
@@ -315,10 +315,10 @@ u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
             *(u8*)(*(u8**)(arg0 + 0x4) + 0x3B) = 0;
             *(u8*)(*(u8**)(arg0 + 0x4) + 0x3D) = 0;
         }
-    } else if (lbl_805F95F8 != -1) {
+    } else if (gCurrentMemPool != -1) {
         *(u8**)(arg0 + 0x4) = NULL;
     }
-    if (lbl_805F95F8 == -1 && *(s32*)(arg0 + 0x8C) != 0) {
+    if (gCurrentMemPool == -1 && *(s32*)(arg0 + 0x8C) != 0) {
         fn_801B1988(*(u8**)(arg0 + 0x8C));
     }
     fn_801E7E28(arg0 + 0xFC);
@@ -331,7 +331,7 @@ u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
 // +0x8.. (0x1A4 bytes each) and the table's effect hashes.
 void InitializeOperatingTable(void) {
     if (lbl_805FAF78 == NULL) {
-        for (s32 i = 0; i < 10; i++) lbl_803C4E28[i] = 0;
+        for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
         lbl_805FB038 = 10;
         lbl_805FB034 = 0;
         u8* mem = (u8*)MemAllocCounted(0xC48);
@@ -347,7 +347,7 @@ void InitializeOperatingTable(void) {
     if (base != NULL && *(u32*)(st + 0xC) > 0x682u) {
         *(const char**)(t + 0xA90) = *(const char**)(base + 0x1A08);
     } else {
-        *(const char**)(t + 0xA90) = lbl_805F8200;
+        *(const char**)(t + 0xA90) = gEmptyString;
     }
     if (*(u8**)t != NULL) {
         PlaceOnTableLocator(t);
@@ -717,7 +717,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         fn_8013E41C(*(s32*)(msg + 4));
         fn_8013E424(*(s32*)(msg + 8));
         if (lbl_805F9030 != 0x40) {
-            if ((*(u32*)(lbl_80556E80 + lbl_805F9030 * 32 + 0x35C) & 1) != 0) NetSlot_SetName(msg + 0xC);
+            if ((*(u32*)(gNetPlayerData + lbl_805F9030 * 32 + 0x35C) & 1) != 0) NetSlot_SetName(msg + 0xC);
         }
         return 1;
     case 63: {
@@ -800,7 +800,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         return 1;
     case 76: {
         u8* r = (u8*)EventPost(0x43, NULL);
-        if (r != NULL) strcpy((char*)(r + 4), (const char*)(lbl_80556E80 + 0xB40));
+        if (r != NULL) strcpy((char*)(r + 4), (const char*)(gNetPlayerData + 0xB40));
         return 1;
     }
     case 77:
@@ -854,10 +854,10 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         return res;
     }
     s32 slot = 0;
-    if (ZoneMemory_ContainsAddress(p, lbl_805F95F8, &slot) != 0) {
+    if (ZoneMemory_ContainsAddress(p, gCurrentMemPool, &slot) != 0) {
         if (lbl_805FB211 != 0) {
             lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
-            u8* pool = lbl_803C7404 + (lbl_805F95F8 << 5);
+            u8* pool = lbl_803C7404 + (gCurrentMemPool << 5);
             if (lbl_805FB7E1[0] != 0) res = (void*)1;
             else res = PoolAlloc(pool, size);
             if (res != NULL && p != NULL) memcpy(res, p, size);

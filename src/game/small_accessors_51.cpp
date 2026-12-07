@@ -74,7 +74,7 @@ extern "C" void AudioSetPaused(void*, int);
 extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
 extern u8* lbl_805FAF78;
-extern u8* lbl_805FAF80;
+extern u8* gTroublescopeState;
 extern u8* lbl_805FB158;
 extern u8* lbl_805FBBE0;
 extern u8* lbl_805FB138;
@@ -90,17 +90,17 @@ extern f32 lbl_805FEB04;
 extern f32 lbl_805FEB4C;
 extern u8 lbl_803C7270[];
 extern u8 lbl_803C4298[];
-extern u8 lbl_80556E80[];
+extern u8 gNetPlayerData[];
 extern u8* lbl_805FB964;
 extern f32 lbl_805FB428;
 extern f32 lbl_805FEFF0;
-extern u8 lbl_8040E5F0[];
+extern u8 gFrameFx[];
 extern u8 lbl_805FBBB1;
 extern u8 lbl_805FBBB2;
 extern u8 lbl_805FB454;
 extern s32 lbl_805F9980;
 extern s32 lbl_805F90D8;
-extern s32 lbl_805FB418;
+extern s32 gConnectionFlags;
 
 // Lightning Tower and Troublescope.
 // 0x8001C100
@@ -154,48 +154,48 @@ f32 GetMaxPlayerMadness(void) {
 
 // 0x8001F5CC
 f32 Troublescope_GetCurrentAttack(void) {
-    if (lbl_805FAF80 == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(lbl_805FAF80 + 4);
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
     if (t == 0) return lbl_805FC8B0;
     return MonsterRateAttack(t);
 }
 
 // 0x8001F5F0
 f32 Troublescope_GetCurrentDefense(void) {
-    if (lbl_805FAF80 == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(lbl_805FAF80 + 4);
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
     if (t == 0) return lbl_805FC8B0;
     return MonsterRateDefence(t);
 }
 
 // 0x8001F614
 f32 Troublescope_GetCurrentEnergy(void) {
-    if (lbl_805FAF80 == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(lbl_805FAF80 + 4);
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
     if (t == 0) return lbl_805FC8B0;
     return MonsterRateEnergy(t);
 }
 
 // 0x8001F638
 f32 Troublescope_GetCurrentHP(void) {
-    if (lbl_805FAF80 == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(lbl_805FAF80 + 4);
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
     if (t == 0) return lbl_805FC8B0;
     return MonsterRateHealth(t);
 }
 
 // 0x8001F65C
 f32 Troublescope_GetCurrentMadness(void) {
-    if (lbl_805FAF80 == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(lbl_805FAF80 + 4);
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
     if (t == 0) return lbl_805FC8B0;
     return MonsterRateMadness(t);
 }
 
 // 0x8001F680
 f32 Troublescope_GetMaxMadness(void) {
-    if (lbl_805FAF80 == 0) return lbl_805FC8B0;
-    if (*(u8**)(lbl_805FAF80 + 4) == 0) return lbl_805FC8B0;
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    if (*(u8**)(gTroublescopeState + 4) == 0) return lbl_805FC8B0;
     return PlayerRankFraction();
 }
 
@@ -572,7 +572,7 @@ void FriendsListSendAccept(void) {  // lint:ok callers ignore the result of Even
 
 // 0x8013EB1C
 BOOL CheckPlayerName(void) {
-    return *(s8*)(lbl_80556E80 + 0xB40) != 0;
+    return *(s8*)(gNetPlayerData + 0xB40) != 0;
 }
 
 // 0x8013FDEC
@@ -611,12 +611,12 @@ BOOL SelectingMonster(void) {
 
 // 0x80140A54
 BOOL IsOpponentPreparing(void) {
-    return (lbl_805FB418 & 8) == 0;
+    return (gConnectionFlags & 8) == 0;
 }
 
 // 0x80140B60
 BOOL DidOpponentCancelDuringPreparing(void) {
-    return (lbl_805FB418 & 0x10) != 0;
+    return (gConnectionFlags & 0x10) != 0;
 }
 
 // 0x80140AE4
@@ -684,12 +684,12 @@ void SpecialAlertBoxGone(void) {
 // Global sounds and effects.
 // 0x801DBDB4
 void FrameFxStop(u32 a3) {
-    FrameFx_FlagById(lbl_8040E5F0, (s32)a3);
+    FrameFx_FlagById(gFrameFx, (s32)a3);
 }
 
 // 0x801DBDC4
 void FrameFxStopAll(void) {
-    fn_80162A70(lbl_8040E5F0);
+    fn_80162A70(gFrameFx);
 }
 
 // 0x801DC19C

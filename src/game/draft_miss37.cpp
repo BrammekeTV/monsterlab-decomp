@@ -36,10 +36,10 @@ extern u8 gGame[];
 extern u8* lbl_805FB2D0;
 extern u8* lbl_805FB8D8;
 extern u8* lbl_805FBBE0;
-extern u8 lbl_805FB2D5;
-extern s32 lbl_805FB2C8;
+extern u8 gSaveErrorFlag;
+extern s32 gSaveCurrentSlot;
 
-extern const char lbl_805F8FD4[];
+extern const char gSaveDirString[];
 extern const char lbl_805F8FD8[];
 
 // 0x801B8D34
@@ -80,7 +80,7 @@ s32 Return(s32 a0) {
 u32 SaveManager_CanLoadGame(void) {
     u8 buf[0x31C0];
     u8 flag;
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) == 0 || lbl_805FB2D5 != 0) {
+    if (SaveFileExists(gSaveDirString, gSaveDirString) == 0 || gSaveErrorFlag != 0) {
         return 0;
     }
     fn_8032F1E8(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
@@ -97,11 +97,11 @@ extern "C" void PortModGrantLoaded(void);   // src/port/port_modgrant.cpp
 void SaveManager_LoadData(void) {
     u8 buf[0x31C0];
     s32 t;
-    if (lbl_805FB2D5 != 0) return;
+    if (gSaveErrorFlag != 0) return;
     fn_80142870(0);
     fn_8032F1E8(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
     SaveGameRead(lbl_805F8FD8, buf, 0x31C0);
-    SaveRestoreFromSnapshot(buf + 0xB98 + lbl_805FB2C8 * 0x988);
+    SaveRestoreFromSnapshot(buf + 0xB98 + gSaveCurrentSlot * 0x988);
     PortModGrantLoaded();   // PC port: parts that mods add
     t = *(s32*)(lbl_805FBBE0 + 0x6A8);
     if (t != 0) {
@@ -116,7 +116,7 @@ void SaveManager_LoadData(void) {
 // Loads the save file into a freshly allocated temporary block (kept in lbl_805FB2D0).
 void SaveManager_LoadDataToTmp(void) {
     u8* t;
-    if (lbl_805FB2D5 != 0) return;
+    if (gSaveErrorFlag != 0) return;
     if (lbl_805FB2D0 != NULL) {
         fn_8032F358(lbl_805FB2D0, (void*)fn_80123364);
     }
@@ -129,13 +129,13 @@ void SaveManager_LoadDataToTmp(void) {
 }
 
 // 0x80123868
-// Scans the save file's four slots for the first unused one; stores its index in lbl_805FB2C8.
+// Scans the save file's four slots for the first unused one; stores its index in gSaveCurrentSlot.
 s32 SaveManager_SelectFirstEmptySlot(void) {
     u8 buf[0x31C0];
     u8* p;
     s32 i;
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) == 0) {
-        lbl_805FB2C8 = 0;
+    if (SaveFileExists(gSaveDirString, gSaveDirString) == 0) {
+        gSaveCurrentSlot = 0;
         return 1;
     }
     fn_8032F1E8(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
@@ -143,7 +143,7 @@ s32 SaveManager_SelectFirstEmptySlot(void) {
     p = buf;
     for (i = 0; i < 4; i++) {
         if ((s8)p[0xE00] == 0) {
-            lbl_805FB2C8 = i;
+            gSaveCurrentSlot = i;
             __destroy_arr(buf + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
             return 1;
         }

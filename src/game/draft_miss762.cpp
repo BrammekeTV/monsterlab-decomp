@@ -30,9 +30,9 @@ extern f32 lbl_805FE5A4;        // 0x805FE5A4 (0.2)
 
 extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern s32 lbl_8040ADF0[8];    // 0x8040ADF0
-extern s32 lbl_8040AE10[8];    // 0x8040AE10
-extern s32 lbl_805FB4B0;       // 0x805FB4B0
+extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
+extern s32 gCachedTlutIndex[8];    // 0x8040AE10
+extern s32 gTextureLoadCounter;       // 0x805FB4B0
 
 Vec3  QuatGetAxisY(const Quat* q);                              // 0x801452A8
 
@@ -99,7 +99,7 @@ extern f32 lbl_805FE160;       // 0x805FE160 (15.0)
 extern f32 lbl_805FE164;       // 0x805FE164 (2.0)
 extern f32 lbl_805FE168;       // 0x805FE168 (0.25)
 extern f32 lbl_805FE16C;       // 0x805FE16C (20.0)
-extern void* lbl_805FBBAC;     // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;     // 0x805FBBAC (voice SFX handle)
 
 }
 
@@ -175,10 +175,10 @@ void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
 void Texture_ProgramGX(u8* arg0) {
     GxBp(0xFE000060u);
     GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
-    if ((u32)lbl_8040ADF0[0] != *(u32*)(arg0 + 0x18) || lbl_8040AE10[0] != 0) {
-        lbl_805FB4B0 = lbl_805FB4B0 + 1;
-        lbl_8040ADF0[0] = *(s32*)(arg0 + 0x18);
-        lbl_8040AE10[0] = 0;
+    if ((u32)gCachedTexImageAddr[0] != *(u32*)(arg0 + 0x18) || gCachedTlutIndex[0] != 0) {
+        gTextureLoadCounter = gTextureLoadCounter + 1;
+        gCachedTexImageAddr[0] = *(s32*)(arg0 + 0x18);
+        gCachedTlutIndex[0] = 0;
         u8 tex = *(u8*)(arg0 + 0x13);
         s32 second = *(s32*)(lbl_80348A10 + tex * 0x20);
         GxBp((((u32)*(u8*)(arg0 + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
@@ -214,10 +214,10 @@ static s32 ClampIdx3(s32 v) {
 
 // Makes sure the shared voice SFX handle exists.
 static void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 

@@ -12,13 +12,13 @@ extern void* gEventMgr;
 extern u8* gBattle;
 extern u8 lbl_803C2A20[];
 extern u8 lbl_803C4298[];
-extern u8 lbl_8040E260[];
-extern u8 lbl_8040E5F0[];
-extern u8 lbl_8047C790[];
+extern u8 gEffectHandlePool[];
+extern u8 gFrameFx[];
+extern u8 gEffectEntryList[];
 extern u8 lbl_805FB1A4[];
 extern u8 lbl_805FB030[];
-extern u8 lbl_805FB89C[];
-extern u8* lbl_805FB2E8;
+extern u8 gScriptResultRegister[];
+extern u8* gEventTargetList;
 
 extern void* lbl_805FB010;
 extern void* lbl_805FB6D0;
@@ -28,7 +28,7 @@ extern void* lbl_80358470[];
 extern u32 lbl_80358488[];
 extern void* gVictoryShotHiddenUI[];
 
-extern const char lbl_80381868[];
+extern const char gUIStringBlock[];
 }
 
 extern "C" {
@@ -83,17 +83,17 @@ void UITopScreen_StopLoopingSfx(void) {
 
     sets = (u8*)ScreenSetsCurrent(gScreenSets);
     if (sets == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x40);
+        fn_8018D2B8(gUIStringBlock + 0x40);
         screen = NULL;
     } else {
         idx = *(s32*)(sets + 0x60);
         if (idx <= 0) {
-            fn_8018D2B8(lbl_80381868 + 0x14C);
+            fn_8018D2B8(gUIStringBlock + 0x14C);
             screen = NULL;
         } else {
             screen = *(u8**)(sets + idx * 4 + 0x3C);
             if (screen == NULL) {
-                UIDebugLog(lbl_80381868 + 0x170);
+                UIDebugLog(gUIStringBlock + 0x170);
             }
         }
     }
@@ -155,7 +155,7 @@ void WiiSelectorSetUpCameraView(void) {
     u8* obj;
     u8* view;
 
-    if (lbl_805FB2E8 != NULL) {
+    if (gEventTargetList != NULL) {
         cam = (u8*)fn_800E60BC();
         if (cam != NULL) {
             *(u8*)(cam + 0x54) = 1;
@@ -182,14 +182,14 @@ void Wii_StartConversationFX(BOOL a0) {
         v1[4] = 1.0f;
         v1[5] = 0.0f;
         v1[6] = 20.01f;
-        fn_8016195C(lbl_8040E5F0, 4, 0, v1);
+        fn_8016195C(gFrameFx, 4, 0, v1);
         v2[0] = 1.0f;
         v2[1] = 0.041666668f;
         v2[2] = 1.0f;
         v2[3] = 1.0f;
         v2[4] = 1.0f;
         v2[5] = 0.8f;
-        fn_8016195C(lbl_8040E5F0, 0x10, 0, v2);
+        fn_8016195C(gFrameFx, 0x10, 0, v2);
     }
 }
 
@@ -211,7 +211,7 @@ s32 WithinRangeOf(void* a0, u32 a1, f32 a2) {
 
 // 0x801E1BBC
 void fSetResultRegister(f32 a0) {
-    *(f32*)lbl_805FB89C = a0;
+    *(f32*)gScriptResultRegister = a0;
 }
 
 // 0x80009748
@@ -229,11 +229,11 @@ void fn_80009748(void* arg0, u8 arg1) {
     fn_801214E4(lbl_803C2A20 + 0x10);
     fn_801B9E7C((u8*)gEventMgr);
     fn_801BA4A0((u8*)lbl_805FB6D0);
-    fn_801BDA0C(lbl_8047C790);
+    fn_801BDA0C(gEffectEntryList);
     fn_801E839C((u8*)arg0 + 0x40);
     TexturePopup_Close(1);
-    fn_80160A28(lbl_8040E260);
-    fn_80162A70(lbl_8040E5F0);
+    fn_80160A28(gEffectHandlePool);
+    fn_80162A70(gFrameFx);
     flags = *(u32*)(lbl_803C4298 + 0x3C);
     if ((flags >> 8) & 1) {
         TriggerDoAction(*(u8**)gWorldState + 0xA0, NULL, NULL);

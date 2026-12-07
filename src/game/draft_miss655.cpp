@@ -38,7 +38,7 @@ extern f32 lbl_805F9880;  // 0x805F9880
 extern f32 lbl_805FBA00;  // 0x805FBA00
 
 extern u8  lbl_804DD568[];  // 0x804DD568 (packet ring: +8 head, +0xC tail, +0x10 capacity, +0x14 base, 0x400-byte slots)
-extern u8  lbl_804EC590[];  // 0x804EC590 (movie packet ring, same layout, +0 flag)
+extern u8  gMoviePacketRing[];  // 0x804EC590 (movie packet ring, same layout, +0 flag)
 extern u8  lbl_804FB5E0[];  // 0x804FB5E0 (lock object of fn_801F5E4C / fn_801F5E48)
 extern s32 lbl_804FB698[];  // 0x804FB698
 extern s32 lbl_805F97FC;    // 0x805F97FC
@@ -268,7 +268,7 @@ s32 Movie_ReadPackets(void) {
             }
             if (seq == (u32)lbl_805F97FC) {
                 if (lbl_805FB968 != NULL) {
-                    u8* q = lbl_804EC590;
+                    u8* q = gMoviePacketRing;
                     s32 next = (*(s32*)(q + 0xC) + 1) % *(s32*)(q + 0x10);
                     s32 head = *(s32*)(q + 0x8);
                     u8* slot;

@@ -14,15 +14,15 @@ u8*      fn_801842C8(u8* a);                                 // 0x801842C8
 void     fn_80184590(u8* a, u8* b);                          // 0x80184590
 
 extern u8   lbl_805FBBE0[];
-extern u8   lbl_8047D248[];
+extern u8   gFaderColor[];
 extern u8   lbl_8047D348[];
-extern void* lbl_805FB5F8;
-extern u8   lbl_805FB7F0;
-extern f32  lbl_805FB7F4;
+extern void* gCurrentCamera;
+extern u8   gFaderInitialized;
+extern f32  gFaderElapsed;
 extern u8   lbl_805FB7FC;
 extern u8   lbl_805FB810;
 extern u8   lbl_805F9608;
-extern f32  lbl_805F960C;
+extern f32  gFaderDuration;
 extern f32  lbl_805FFEA8;
 extern f32  lbl_805FFEAC;
 extern f32  lbl_805FFEB0;
@@ -106,28 +106,28 @@ s32 fn_801AA79C(u8* dst, u8* src) {
 }
 
 // 0x801D5F98
-// Advances the fader timer by dt (capped at lbl_805F960C) and writes the clamped, optionally
-// inverted, fade factor to lbl_8047D248 +0xC.
+// Advances the fader timer by dt (capped at gFaderDuration) and writes the clamped, optionally
+// inverted, fade factor to gFaderColor +0xC.
 void fn_801D5F98(f32 dt) {
     f32 v;
     f32 t;
     f32 f;
 
-    if (lbl_805FB7F0 == 0) {
+    if (gFaderInitialized == 0) {
         return;
     }
     if (lbl_805FB7FC == 1) {
         return;
     }
-    v = lbl_805FB7F4 + dt;
-    lbl_805FB7F4 = v;
-    if (v > lbl_805F960C) {
-        v = lbl_805F960C;
-        lbl_805FB7F4 = lbl_805F960C;
+    v = gFaderElapsed + dt;
+    gFaderElapsed = v;
+    if (v > gFaderDuration) {
+        v = gFaderDuration;
+        gFaderElapsed = gFaderDuration;
     }
     f = lbl_805FFEAC;
-    if (lbl_805F960C > lbl_805FFEB0) {
-        t = v / lbl_805F960C;
+    if (gFaderDuration > lbl_805FFEB0) {
+        t = v / gFaderDuration;
         if (t < lbl_805FFEA8) {
             f = lbl_805FFEA8;
         } else if (t > lbl_805FFEAC) {
@@ -139,20 +139,20 @@ void fn_801D5F98(f32 dt) {
     if (lbl_805F9608 == 1) {
         f = lbl_805FFEAC - f;
     }
-    *(f32*)(lbl_8047D248 + 0xC) = f;
+    *(f32*)(gFaderColor + 0xC) = f;
 }
 
 // 0x801D65CC
-// Copies the four floats of lbl_8047D248 into out.
+// Copies the four floats of gFaderColor into out.
 void fn_801D65CC(u8* out) {
-    *(f32*)(out + 0x0) = *(f32*)(lbl_8047D248 + 0x0);
-    *(f32*)(out + 0x4) = *(f32*)(lbl_8047D248 + 0x4);
-    *(f32*)(out + 0x8) = *(f32*)(lbl_8047D248 + 0x8);
-    *(f32*)(out + 0xC) = *(f32*)(lbl_8047D248 + 0xC);
+    *(f32*)(out + 0x0) = *(f32*)(gFaderColor + 0x0);
+    *(f32*)(out + 0x4) = *(f32*)(gFaderColor + 0x4);
+    *(f32*)(out + 0x8) = *(f32*)(gFaderColor + 0x8);
+    *(f32*)(out + 0xC) = *(f32*)(gFaderColor + 0xC);
 }
 
 // 0x801D6D78
-// Fills lbl_8047D348 with the negated/copied floats of the matrix at lbl_805FB5F8 and returns it.
+// Fills lbl_8047D348 with the negated/copied floats of the matrix at gCurrentCamera and returns it.
 u8* fn_801D6D78(void) {
     u8* src;
     u8* d;
@@ -160,7 +160,7 @@ u8* fn_801D6D78(void) {
     if (lbl_805FB810 == 0) {
         lbl_805FB810 = 1;
     }
-    src = (u8*)lbl_805FB5F8;
+    src = (u8*)gCurrentCamera;
     d = lbl_8047D348;
     *(f32*)(d + 0x0) = -*(f32*)(src + 0x0);
     *(f32*)(d + 0x4) = -*(f32*)(src + 0x4);
