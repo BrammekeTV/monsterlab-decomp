@@ -48,9 +48,7 @@ void        StatisticsBook_StepDisplay(void* obj, s32 a);                       
 void        fn_801FF2A8(u8* audio, s32 handle);                   // 0x801FF2A8
 void        fn_801FF47C(u8* audio);                               // 0x801FF47C
 void         fn_801C3E88(u8* tbl, void* handle);                                   // 0x801C3E88
-void*       fn_801D40E0(s32 n);                                   // 0x801D40E0
-void*       fn_80209814(void* v);                                 // 0x80209814
-s32         PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
+
 f64         fn_8032F9E8(u32 hi, u32 lo);                          // 0x8032F9E8 (u64 to f64)
 
 // Globals (addresses in the names or comments).
@@ -63,11 +61,7 @@ extern "C++" void* gScreenSets;
 extern u8   lbl_805FB068;    // 0x805FB068
 extern u8   lbl_805FB069;    // 0x805FB069
 extern u8   lbl_805FB06A;    // 0x805FB06A
-extern s32  lbl_805FB178;    // 0x805FB178
-extern s32  lbl_805FB17C;    // 0x805FB17C
-extern s32  lbl_805F8C38;    // 0x805F8C38
-extern s32  lbl_805F8C3C;    // 0x805F8C3C
-extern void* lbl_805FBBAC;   // 0x805FBBAC
+
 extern s32  lbl_805FB6AC;    // 0x805FB6AC
 extern s32  lbl_805FB6B8;    // 0x805FB6B8
 extern u8   lbl_805FB248[];  // 0x805FB248 (lab books section table pointer)
@@ -213,37 +207,6 @@ void StartWiiInputGame(void) {
     }
     ExplorationPromptClear(0);
     UIScreen_Push(0xAA7F5A69u);
-}
-
-
-// 0x800C6B3C
-void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
-    (void)a0;
-    s32 n = lbl_805FB17C + 1;
-    lbl_805FB17C = n;
-    if (n <= 0) return;
-    if (lbl_805F8C3C != -1) return;
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    lbl_805F8C3C = PlaySound(a1, 0, 0, 0, 0, 0);
-}
-
-// 0x800C6A70
-void Stitching_Bug_StartSkitterSound(void* a0, u32 a1) {
-    (void)a0;
-    s32 n = lbl_805FB178 + 1;
-    lbl_805FB178 = n;
-    if (n <= 0) return;
-    if (lbl_805F8C38 != -1) return;
-    if (lbl_805FBBAC == NULL) {
-        void* v = fn_801D40E0(1);
-        if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
-    }
-    lbl_805F8C38 = PlaySound(a1, 0, 0, 0, 0, 0);
 }
 
 

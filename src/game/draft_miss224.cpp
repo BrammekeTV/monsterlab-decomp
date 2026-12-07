@@ -7,13 +7,11 @@
 
 extern "C" {
 u32   AlertGetLastError(void);                                  // 0x801D3F3C
-s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
+
 void* EventPost(s32 id, void* sender);                          // 0x801F3918
 
-void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
-
 void  fn_8003DA7C(void);                                        // 0x8003DA7C
-void  Stitching_Aim_FindReticle(u8* obj);                                     // 0x800CD020
+
 u32   fn_800D3D50(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
 void  PathCheckFullyConnected(void* db);                                    // 0x800D3D6C
 void  ObjDbAddPath(void* db, u8* p);                             // 0x800D41F4
@@ -24,12 +22,9 @@ void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                       // 0x8012F8B8
 void  fn_8012FD0C(u8* self, u8* zones);                         // 0x8012FD0C
 void  fn_8012FFA4(void);                                        // 0x8012FFA4
 void  fn_80140B30(void);                                        // 0x80140B30
-s32   fn_80156A80(void);                                        // 0x80156A80
-s32   fn_80156A88(void);                                        // 0x80156A88
+
 u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                              // 0x801B161C
 u8*   fn_801B1724(u8* p, u32 key);                              // 0x801B1724
-u8*   fn_801B3308(void);                                        // 0x801B3308
-void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
 
 void  fn_801DA81C(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
@@ -38,12 +33,10 @@ s32   fn_801EC880(u8* p, u32 hash);                             // 0x801EC880
 
 void  fn_801F5724(u32 button);                                  // 0x801F5724
 void  fn_801F5814(s32 a);                                       // 0x801F5814
-void  fn_801F8628(u8* obj, s8* src, s32 n);                     // 0x801F8628
-void  fn_801F8F34(u8* p, f32 v);                                // 0x801F8F34
-void  fn_801F8FA0(u8* p, f32 v);                                // 0x801F8FA0
+
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
-void  KPADSetPosParam(s32 a, f32 b, f32 c);                         // 0x8027D270
+
 void  fn_802E9CBC(s32 counter);                                 // 0x802E9CBC
 
 extern u8    gGame[];             // 0x803B53A0
@@ -153,58 +146,6 @@ void fn_800BFBB0(u8* list, u8* obj, s32 idx) {
         u8* b = PhysicsBody_FindShapeByKey(node, 0x75B2F188u);
         PushSlot(ent, 0x14, 0x54, b);
     }
-}
-
-// 0x800CC854
-// Sets up the object at its saved start position (captured on first call at +0x268..), plays the
-// 0x73CDBFAC clip if the prop has an anim set, configures the sub-object at +0x334 and records the
-// half-screen centre at +0x7B8/+0x7BC. Returns the raw result of fn_80156A80.
-s32 Stitching_Aim_Init(u8* obj, u8* arg1) {
-    *(u8**)(obj + 0x7C4) = arg1;
-    if (*(u8*)(obj + 0x264) == 0) {
-        *(f32*)(obj + 0x268) = *(f32*)(obj + 0x8);
-        *(f32*)(obj + 0x26C) = *(f32*)(obj + 0xC);
-        *(f32*)(obj + 0x270) = *(f32*)(obj + 0x10);
-        *(u8*)(obj + 0x264) = 1;
-    }
-    f32 x = *(f32*)(obj + 0x268) * 1.0f;
-    f32 y = *(f32*)(obj + 0x26C) * 1.0f;
-    f32 z = *(f32*)(obj + 0x270) * 1.0f;
-    *(f32*)(obj + 0x8) = x;
-    *(f32*)(obj + 0xC) = y;
-    *(f32*)(obj + 0x10) = z;
-    MarkMoved(obj);
-    Stitching_Aim_FindReticle(obj);
-    u8* set = *(u8**)(obj + 0x9C);
-    if (set != NULL) {
-        u8* anims = *(u8**)(set + 0x48);
-        if (anims != NULL) {
-            PropPlayAnim(obj, AnimSetFindClip(anims, 0x73CDBFAC), 0, 1);
-            u8* r = (*(u8*(**)(u8*))(*(u8**)obj + 0x10))(obj);
-            *(s32*)(*(u8**)((*(u8***)r)[0] + 0x14) + 0x20) = 1;
-        }
-    }
-    fn_801F8F34(obj + 0x334, 0.3f);
-    fn_801F8FA0(obj + 0x334, 0.4f);
-    s8 mask[3];
-    mask[0] = 0;
-    mask[1] = -1;
-    mask[2] = 0;
-    fn_801F8628(obj + 0x334, mask, 1);
-    *(s32*)(obj + 0x3CC) = 1;
-    PtrListAddUnique(fn_801B3308(), obj + 0x278);
-    PtrListAddUnique(fn_801B3308(), obj + 0x334);
-    KPADSetPosParam(0, 0.0f, 1.0f);
-    s32 w = fn_80156A88();
-    f32 cx = (f32)(w / 2);
-    s32 h = fn_80156A80();
-    f32 cy = (f32)(h / 2);
-    *(f32*)(obj + 0x7BC) = cx;
-    *(f32*)(obj + 0x7C0) = 0.0f;
-    *(s32*)(obj + 0x7C8) = 0;
-    *(f32*)(obj + 0x7B8) = cy;
-    *(f32*)(obj + 0x7D0) = 0.0f;
-    return h;
 }
 
 // 0x800CD9F0

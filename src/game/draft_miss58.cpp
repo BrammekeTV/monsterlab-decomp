@@ -25,16 +25,6 @@ void  WeldingPlate_StampMask(u8* a, u8* st, u8* b, u8* c);                     /
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
 
-u8*   fn_800C73EC(u8* h);                                          // 0x800C73EC
-u8*   fn_800C7C98(u8* a, f32* pos);                                 // 0x800C7C98
-void  Stitching_Tile_AddItem(u8* p, u8* item);                                 // 0x800C94B0
-void  fn_800C8320(u8* a);                                           // 0x800C8320
-u8*   Stitching_Objects_NearestBug(u8* a, f32* pos);                                 // 0x800C7B84
-u32   fn_800C8334(u8* a, u8* obj, f32* pos);                        // 0x800C8334
-u8*   fn_800C7A70(u8* a, f32* pos);                                 // 0x800C7A70
-s32   fn_800C8468(u8* a, u8* obj, f32* p0, f32* p1);                // 0x800C8468
-void  fn_800C8860(u8* a);                                           // 0x800C8860
-f32   Stitching_Score_GetQuality(u8* a);                                           // 0x800C88D0
 void  fn_801C83AC(u8* mgr, u8* item);                               // 0x801C83AC
 void  operator_delete(void* p);                                     // 0x801D426C
 void  SpawnTableSpawnMonster(u8* tbl, s32 idx);                                // 0x800D795C
@@ -317,45 +307,6 @@ void fn_801C5CC0(u8* arg0, f32* arg1, f32* arg2) {
         *(f32*)(arg0 + 0x60) = arg2[1] + dy;
         *(f32*)(arg0 + 0x64) = arg2[2] + dz;
     }
-}
-
-// 0x800C8118
-// Prepares the path/ray state for object arg1, then steps it until fn_800C8334 stops returning 1,
-// flagging *arg2 if any step hit; returns Stitching_Score_GetQuality's result, or -1 if arg1 has no object.
-f32 Stitching_Objects_ScoreStaple(u8* arg0, u8* arg1, u8* arg2) {
-    f32 pos[3];
-    f32 box[4];
-    u8* obj = fn_800C73EC(arg1);
-    if (obj == NULL) return -1.0f;
-    u8* d = *(u8**)(obj + 4);
-    pos[0] = *(f32*)(d + 0x0);
-    pos[1] = *(f32*)(d + 0x4);
-    pos[2] = *(f32*)(d + 0x8);
-    d = *(u8**)(obj + 4);
-    box[0] = *(f32*)(d + 0xc);
-    box[1] = *(f32*)(d + 0x10);
-    box[2] = *(f32*)(d + 0x14);
-    box[3] = *(f32*)(d + 0x18);
-    u8* head = fn_800C7C98(arg0, pos);
-    Stitching_Tile_AddItem(head, arg1);
-    fn_800C8320(arg0);
-    u32 r = 1;
-    while (r == 1) {
-        u8* t = Stitching_Objects_NearestBug(arg0, pos);
-        f32 p2[3];
-        p2[0] = pos[0];
-        p2[1] = pos[1];
-        p2[2] = pos[2];
-        r = fn_800C8334(arg0, t, p2);
-        if (r == 1) *(u8*)arg2 = 1;
-    }
-    u8* t2 = fn_800C7A70(arg0, pos);
-    f32 b8[4] = { box[0], box[1], box[2], box[3] };
-    f32 p18[3] = { pos[0], pos[1], pos[2] };
-    if (fn_800C8468(arg0, t2, p18, b8) == 0 && *(u8*)arg2 == 0) {
-        fn_800C8860(arg0);
-    }
-    return Stitching_Score_GetQuality(arg0);
 }
 
 // 0x800D59F4

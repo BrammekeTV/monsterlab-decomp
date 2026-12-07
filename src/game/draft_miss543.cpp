@@ -2,10 +2,8 @@
 
 extern "C" {
 
-void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
 extern "C++" void DistanceTrackRing_Clear(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
 void fn_800C5F44(u8* p);                       // 0x800C5F44
-void fn_800CD014(void);                        // 0x800CD014
 
 extern f32 lbl_805FDDD0;                       // 0x805FDDD0
 }
@@ -22,14 +20,6 @@ void fn_8009BFB0(u8* arg0) {
 void fn_8009E22C(u8* arg0) {
     fn_800C5F44(arg0);
     *(f32*)(arg0 + 0x298) = lbl_805FDDD0;
-}
-
-// 0x800CF294
-// Calls ExperimentBase_UpdateHints with dt, then fn_800CD014. The +0xA4 word is loaded into r3 in the
-// asm, but fn_800CD014 is a bare blr and ignores its argument, so it is not passed.
-void Stitching_UpdateHints(u8* arg0, f32 farg0) {
-    ExperimentBase_UpdateHints(arg0, farg0);
-    fn_800CD014();
 }
 
 // 0x801ACF90

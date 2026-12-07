@@ -14,7 +14,7 @@ extern "C" void RobotEvolution_SetRoundState(u8*, s32);
 extern "C" void fn_8010BFB8(u8*, f32);
 extern "C" void fn_8010B50C(u8*, u8*);
 extern "C" void fn_8010BF6C(u8*, s32);
-extern "C" void TrackPieceGroups_Build(u8*, u8*, s32);
+
 extern "C" void fn_800E04CC(u8*);
 extern "C" void fn_801F31A8(void);
 
@@ -26,7 +26,6 @@ extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
 extern "C" void* fn_801EB94C(void*);
 extern u8 lbl_803C4298[];
-extern u8 lbl_803C6ED8[];
 
 extern u8 gFlag805FB948;
 
@@ -68,14 +67,6 @@ extern "C" void fn_800C44A0(u8* a3, u8* a4) {
     if (a4 == 0) return;
     u8* d = *(u8**)(a4 + 0x2A0);
     fn_8010BF6C(a3 + 0xD8, *(s32*)(d + 0x24) - 1);
-}
-
-// 0x800CD490
-extern "C" void Stitching_TileGroups_Build(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x14) = a4;
-    *(s32*)(a3 + 0x18) = 0;
-    *(s32*)(a3 + 0x1C) = 1;
-    TrackPieceGroups_Build(a3, lbl_803C6ED8, 5);
 }
 
 // 0x800DE4DC

@@ -12,7 +12,6 @@ u8*   fn_8022014C(u8* list, s32 idx);                           // leaf file dec
 u8*   fn_8021F350(u8* p, s32 idx);
 void  fn_80076584(u8* mgr, s32 idx, u8* item);                  // 0x80076584
 void  fn_800765D0(u8* mgr, s32 idx);                            // 0x800765D0
-u8*   fn_800C73EC(u8* h);                                       // 0x800C73EC (leaf file declares s32 return)
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 u8*   fn_801094F4(char* name, s32 flags);                       // 0x801094F4
@@ -26,7 +25,6 @@ extern const char  lbl_8036D2F8[];  // format string
 extern f32 lbl_805FB168;
 extern f32 lbl_805FDEB4;
 extern f32 lbl_805FDEB8;
-extern f32 lbl_805FE468;
 
 }
 
@@ -69,25 +67,6 @@ void fn_800779F4(u8* p) {
 s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
     *out = lbl_805FDEB4 + lbl_805FDEB8 * lbl_805FB168;
     return 0;
-}
-
-// 0x800C79C0
-// Finds the first entry (stride 0x14) whose state at +0xFC4 is outside 2..5, sets its sub-object's four floats to lbl_805FE468, and returns it.
-u8* Stitching_Objects_FindFreeStaple(u8* arg0) {
-    s32 count = *(s32*)(arg0 + 0x178C);
-    for (s32 i = 0; i < count; i++) {
-        if ((u32)(*(s32*)(arg0 + i * 0x14 + 0xFC4) - 2) > 3U) {
-            u8* slot = arg0 + i * 0x14 + 0xFB4;
-            u8* obj = fn_800C73EC(slot);
-            u8* t = *(u8**)(obj + 0x90);
-            *(f32*)(t + 0x38) = lbl_805FE468;
-            *(f32*)(t + 0x3C) = lbl_805FE468;
-            *(f32*)(t + 0x40) = lbl_805FE468;
-            *(f32*)(t + 0x44) = lbl_805FE468;
-            return slot;
-        }
-    }
-    return NULL;
 }
 
 // 0x8011ED38

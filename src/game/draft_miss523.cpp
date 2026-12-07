@@ -3,23 +3,17 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Defined in ai_states.cpp with C++ linkage.
-extern "C++" void* gEventMgr;
-
 extern "C" {
 
 extern f32 lbl_805FE540;    // 0x805FE540, float reset value
-
-void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 
 u8* fn_8006D34C(u8* p, s32 arg1);
 
 void operator_delete(void* p);
 
-void fn_800CD010(u8* p);
 void* fn_801ACCA0(u8* arg0, s32 arg1);
 u8* fn_800DE5E4(u8* p, s32 del);
-void ExperimentBase_Reset(u8* p);
+
 u8* TrackPieceGroups_Delete(u8* p, s32 del);
 u8* PathTrackRing_Delete(u8* p, s32 del);
 }
@@ -102,26 +96,6 @@ void fn_800CDC44(s32* arg0) {
         *(s32*)slot = 0;
     }
     *arg0 = 0;
-}
-
-// 0x800CE38C
-// Deleting destructor: TrackPieceGroups_Delete on arg0, frees arg0 when arg1 > 0.
-u8* Stitching_TileGroups_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0) {
-        TrackPieceGroups_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x800CF23C
-// Runs ExperimentBase_Reset on arg0, sends event 0x757B006F to the event manager, then fn_800CD010 on arg0 +0xA4.
-void Stitching_Reset(u8* arg0) {
-    ExperimentBase_Reset(arg0);
-    EventSendTo(gEventMgr, 0x757B006Fu, 0, 0xCA90298Eu, 0, 0);
-    fn_800CD010(*(u8**)(arg0 + 0xA4));
 }
 
 }  // extern "C"

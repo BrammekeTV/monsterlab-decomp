@@ -6,32 +6,12 @@ extern "C" {
 
 s32   RaySceneTest(void* ray);                                  // 0x80070458
 
-void  Prop_Update(u8* p, f32 delta);                            // 0x8006AADC
-
 }
 
 extern "C++" f32    lbl_803473F0[];      // 0x803473F0 (f32 table indexed by RaySceneTest)
 extern "C++" f32    lbl_805FE47C;        // 0x805FE47C (lower clamp)
 extern "C++" f32    lbl_805FE488;        // 0x805FE488 (upper clamp)
 extern "C++" f32    lbl_805FE668;        // 0x805FE668 (float constant used as zero)
-
-// Walks the linked list at p+0xB0 (node: +4 entry, +8 next; entry: +4 object) and sets or
-// clears bit 0 of each object's flags at +0x20.
-static void SetListObjBit0(u8* p, s32 on) {
-    u8* node = *(u8**)(p + 0xB0);
-    while (node != NULL) {
-        u8* entry = *(u8**)(node + 4);
-        if (entry != NULL) {
-            u8* obj = *(u8**)(entry + 4);
-            if (on) {
-                *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 1;
-            } else {
-                *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) & ~1;
-            }
-        }
-        node = *(u8**)(node + 8);
-    }
-}
 
 extern "C" {
 
@@ -115,15 +95,6 @@ void fn_801C7E0C(u8* p, s32 on) {
         }
         obj = (nextLink != NULL) ? nextLink + 8 : NULL;
     }
-}
-
-// 0x800CC32C
-// Same as ArmWrestleArm_Update (list bit 0 marking around a vtable update at +0x74).
-void Stitching_Reticle_Update(u8* p, f32 delta) {
-    SetListObjBit0(p, 1);
-    Prop_Update(p, delta);
-    (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
-    SetListObjBit0(p, 0);
 }
 
 }  // extern "C"

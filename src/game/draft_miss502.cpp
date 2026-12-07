@@ -5,13 +5,9 @@ extern "C" {
 
 void fn_80070FD8(u8* obj);                                        // 0x80070FD8
 
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-
 extern f32 lbl_805FD5F0;           // 0x805FD5F0
 
 }
-
-extern "C++" void* gEventMgr;      // 0x805FB6C8
 
 extern "C" {
 
@@ -47,24 +43,6 @@ void fn_800A5D2C(u8* arg0) {
     *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 2;
     *(u8*)(arg0 + 0x266) = 1;
     *(s32*)(arg0 + 0x15C) = *(s32*)(arg0 + 0x15C) | 0x600000;
-}
-
-// 0x800C694C
-// Copies the 3-float vector arg1 into the transform block of the object at +4 (the y component
-// comes from +0xCC), sets four flag bits in its +0x20 word, clears +0x268 and sends event 0xBF755822.
-void Stitching_Bug_Spawn(u8* arg0, u8* arg1) {
-    f32 y = *(f32*)(arg0 + 0xCC);
-    u8* obj = *(u8**)(arg0 + 0x4);
-    *(f32*)(obj + 0x0) = *(f32*)(arg1 + 0x0);
-    *(f32*)(obj + 0x4) = y;
-    *(f32*)(obj + 0x8) = *(f32*)(arg1 + 0x8);
-    *(f32*)(arg1 + 0x4) = y;
-    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x8000;
-    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x10000000;
-    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x4000;
-    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x10000000;
-    *(s32*)(arg0 + 0x268) = 0;
-    EventSend(gEventMgr, arg0, NULL, 0xBF755822u, 0, 0, 0, 0);
 }
 
 }  // extern "C"

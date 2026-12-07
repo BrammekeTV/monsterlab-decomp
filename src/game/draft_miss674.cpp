@@ -107,14 +107,6 @@ extern f32 lbl_805FE598;    // 0x805FE598
 
 static const u32 kHashStaplingGunA = 0x9B50E644u;  // "stapling_gunA"
 
-// Squared distance from point c to point p, summed in the original order (z + (x + y)).
-static inline f32 DistSq(const f32* c, const f32* p) {
-    f32 dx = p[0] - c[0];
-    f32 dy = p[1] - c[1];
-    f32 dz = p[2] - c[2];
-    return dz * dz + (dx * dx + dy * dy);
-}
-
 // Sqrt that returns zero (the constant) for non-positive input, as the original frsqrte path does.
 static inline f32 SqrtGuard(f32 v) {
     return v <= lbl_805FE308 ? lbl_805FE308 : sqrtf(v);
@@ -132,19 +124,6 @@ static inline void KeepCloser(const f32* hit, u8* from, f32* bestDist, f32* best
         best[1] = hit[1];
         best[2] = hit[2];
     }
-}
-
-// Swaps two 12-byte Vec3 records.
-static inline void SwapVec3(u8* a, u8* b) {
-    f32 x = *(f32*)(a + 0);
-    f32 y = *(f32*)(a + 4);
-    f32 z = *(f32*)(a + 8);
-    *(f32*)(a + 0) = *(f32*)(b + 0);
-    *(f32*)(a + 4) = *(f32*)(b + 4);
-    *(f32*)(a + 8) = *(f32*)(b + 8);
-    *(f32*)(b + 0) = x;
-    *(f32*)(b + 4) = y;
-    *(f32*)(b + 8) = z;
 }
 
 // Sets bits 0x8000, 0x10000000, 0x4000, 0x10000000 on the flags word at +0x20 of the position record.
@@ -499,128 +478,6 @@ void fn_800CA290(u8* arg0, u8* arg1) {
     }
     for (s32 n = 0; n < total; n++) operator_delete(arr[n]);
     operator_delete(arr);
-}
-
-// 0x800CABD0
-// Sorts the array of Vec3s (12 bytes each) by squared distance from the point at center:
-// median-of-three quicksort with an explicit range stack down to partitions of five or fewer,
-// then a minimum-first insertion sort.
-void Stitching_Tile_SortPointsByDistance(u8* center, u8* arr, u32 count) {
-    const f32* c = (const f32*)center;
-    u8* stack[2 + 2 * 32];
-    u8** sp = stack + 2;
-    u8* lo = arr;
-    u8* hi = arr + count * 0xC - 0xC;
-    u8* r30;
-    u8* r29;
-    u8* mid;
-    u32 i;
-
-    for (i = 0; i < 2 + 2 * 32; i++) stack[i] = NULL;
-
-    if (count > 4) {
-        while (stack < sp) {
-            mid = lo + (((hi - lo) / 12) / 2) * 12;
-            if (DistSq(c, (f32*)mid) < DistSq(c, (f32*)lo)) SwapVec3(lo, mid);
-            if (DistSq(c, (f32*)hi) < DistSq(c, (f32*)mid)) {
-                SwapVec3(mid, hi);
-                if (DistSq(c, (f32*)mid) < DistSq(c, (f32*)lo)) SwapVec3(lo, mid);
-            }
-            r30 = lo + 0xC;
-            r29 = hi - 0xC;
-            for (;;) {
-                while (DistSq(c, (f32*)r30) < DistSq(c, (f32*)mid)) r30 += 0xC;
-                while (DistSq(c, (f32*)mid) < DistSq(c, (f32*)r29)) r29 -= 0xC;
-                if (r30 < r29) {
-                    SwapVec3(r30, r29);
-                    if (mid == r30) {
-                        mid = r29;
-                    } else if (mid == r29) {
-                        mid = r30;
-                    }
-                    r30 += 0xC;
-                    r29 -= 0xC;
-                } else if (r30 == r29) {
-                    r30 += 0xC;
-                    r29 -= 0xC;
-                    break;
-                }
-                if (!(r30 <= r29)) break;
-            }
-            s32 left = (s32)((r29 - lo) / 12);
-            if (left <= 4) {
-                if ((s32)((hi - r30) / 12) <= 4) {
-                    lo = sp[-1];
-                    hi = sp[-2];
-                    sp -= 2;
-                } else {
-                    lo = r30;
-                }
-            } else {
-                s32 right = (s32)((hi - r30) / 12);
-                if (right <= 4) {
-                    hi = r29;
-                } else if (left > right) {
-                    sp[1] = lo;
-                    lo = r30;
-                    sp[0] = r29;
-                    sp += 2;
-                } else {
-                    sp[1] = r30;
-                    sp[0] = hi;
-                    hi = r29;
-                    sp += 2;
-                }
-            }
-        }
-    }
-
-    // Insertion sort: put the minimum of the first five at the front, then insert each element.
-    u8* last = arr + count * 0xC - 0xC;
-    u8* scanEnd = arr + 0x30;
-    u8* minP = arr;
-    if (scanEnd > last) scanEnd = last;
-    u8* scan = arr + 0xC;
-    if (!(scan > scanEnd)) {
-        u32 n = (u32)((scanEnd + 0xC) - scan) / 12u;
-        do {
-            if (DistSq(c, (f32*)scan) < DistSq(c, (f32*)minP)) minP = scan;
-            scan += 0xC;
-        } while (--n != 0);
-    }
-    if (minP != arr) SwapVec3(minP, arr);
-
-    u8* cur = arr + 0xC;
-    cur += 0xC;
-    while (cur <= last) {
-        u8* q = cur - 0xC;
-        while (DistSq(c, (f32*)cur) < DistSq(c, (f32*)q)) q -= 0xC;
-        u8* insertAt = q + 0xC;
-        if (insertAt != cur) {
-            u8* r = cur + 0xC;
-            for (;;) {
-                r -= 0xC;
-                if (!(r >= cur)) break;
-                f32 t0 = *(f32*)(r + 0);
-                f32 t1 = *(f32*)(r + 4);
-                f32 t2 = *(f32*)(r + 8);
-                u8* from = r;
-                u8* to = r;
-                for (;;) {
-                    from -= 0xC;
-                    if (!(from >= insertAt)) break;
-                    *(f32*)(to + 0) = *(f32*)(from + 0);
-                    *(f32*)(to + 4) = *(f32*)(from + 4);
-                    *(f32*)(to + 8) = *(f32*)(from + 8);
-                    to = from;
-                }
-                *(f32*)(to + 0) = t0;
-                *(f32*)(to + 4) = t1;
-                *(f32*)(to + 8) = t2;
-            }
-        }
-        cur += 0xC;
-    }
 }
 
 // 0x800CE7E8

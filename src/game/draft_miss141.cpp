@@ -20,11 +20,9 @@ extern "C" {
 
 // 0x8032F1E8
 void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
-void fn_800C82BC(void);
 
 u8* fn_800C0BA4(u8* p, s32 del);
-void fn_800C6C88(u8* p);
-u8* fn_800C6CA4(u8* p, s32 del);
+
 s32 fn_801ED538(u8* p);
 void* fn_801B7198(void* anim, s32 a);
 u8* AnimDefFindByHandle(u8* defs, s32 idx);
@@ -109,19 +107,6 @@ void fn_800BFAC0(u8* arg0, f32* arg1) {
         obj = *(u8**)(owner + 0x4);
         *(s32*)(obj + 0x20) |= 0x10000000;
     }
-}
-
-// 0x800C749C
-// Runs the sub-system init, then sets up the three 0x64-entry arrays with their ctor/dtor and clears four counters.
-void Stitching_Objects_Construct(u8* arg0) {
-    fn_800C82BC();
-    fn_8032F1E8(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    fn_8032F1E8(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    fn_8032F1E8(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    *(s32*)(arg0 + 0x1784) = 0;
-    *(s32*)(arg0 + 0x1788) = 0;
-    *(s32*)(arg0 + 0x178C) = 0;
-    *(s32*)(arg0 + 0x2F04) = 0;
 }
 
 // 0x800E4CB0

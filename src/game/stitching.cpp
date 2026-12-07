@@ -1,0 +1,1559 @@
+#include "types.h"
+#include "engine/math.h"
+#include "game/clip_ring.h"
+#include <string.h>
+#include <math.h>
+#include "revolution.h"
+#include "game/character.h"
+#include <stdint.h>
+#include <stdlib.h>
+#include "game/node_ref.h"
+#include "game/part.h"
+#include "engine/engine.h"
+#include "game/script_callbacks.h"
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+void  fn_801455E0(f32* out, u8* quat);                    // 0x801455E0
+
+extern u8  lbl_803C4298[];          // 0x803C4298
+
+void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+
+void fn_800C82BC(void);
+
+void fn_800C6C88(u8* p);
+
+u8* fn_800C6CA4(u8* p, s32 del);
+}
+
+typedef void (*VFnSelf)(u8* self);                    // virtual slot taking only the sub-object
+
+typedef void (*VFnSelfArg)(u8* self, u8* arg);        // virtual slot with one pointer argument
+
+typedef void (*VFnGetVec)(f32* out, u8* self);        // virtual slot writing a vec3
+
+extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
+
+extern "C" {
+s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
+
+void Stitching_Tile_Setup(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
+
+void fn_800CDC9C(u8* list, u8* obj);                             // 0x800CDC9C (appends obj to the 9-entry list: count at +0, entries from +4)
+
+void Stitching_Objects_Init(u8* a, u8* b);                                  // 0x800C75E8
+
+void fn_800CD9F0(u8* a, f32* b);                                 // 0x800CD9F0
+
+extern u8 gWorldState[];     // 0x803E6D00
+
+s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
+
+void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
+
+s32   fn_80156A80(void);                                        // 0x80156A80
+
+s32   fn_80156A88(void);                                        // 0x80156A88
+
+u8*   fn_801B3308(void);                                        // 0x801B3308
+
+void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
+
+void  fn_801F8628(u8* obj, s8* src, s32 n);                     // 0x801F8628
+
+void  fn_801F8F34(u8* p, f32 v);                                // 0x801F8F34
+
+void  fn_801F8FA0(u8* p, f32 v);                                // 0x801F8FA0
+
+void  KPADSetPosParam(s32 a, f32 b, f32 c);                         // 0x8027D270
+
+void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
+
+s32    fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);           // 0x801B5510
+
+u32    fn_801EC880(u8* p, u32 hash);                              // 0x801EC880
+
+extern f32 lbl_805FE510;                                          // 0.0f
+
+extern f32 lbl_805FE514;                                          // 1.0f
+
+extern f32 lbl_805FE518;                                          // 2/pi
+
+void*       fn_801D40E0(s32 n);                                   // 0x801D40E0
+
+void*       fn_80209814(void* v);                                 // 0x80209814
+
+s32         PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
+
+extern s32  lbl_805FB178;    // 0x805FB178
+
+extern s32  lbl_805FB17C;    // 0x805FB17C
+
+extern s32  lbl_805F8C38;    // 0x805F8C38
+
+extern s32  lbl_805F8C3C;    // 0x805F8C3C
+
+extern void* lbl_805FBBAC;   // 0x805FBBAC
+
+void  fn_800C6EFC(u8* p);
+
+void  fn_800C831C(u8* p);
+
+void  Stitching_Aim_Update(u8* p, f32 v);
+
+void  fn_800CDCC4(u8* p, u8* a, u8* b);
+
+BOOL  ZoneIsLoaded(void* world, s32 zone);                                      // 0x8012F408
+
+void  Stitching_Bug_UpdateMove(u8* p, f32 dt);                 // 0x800C60C0
+
+s32   fn_800C73B4(u8* p);                         // 0x800C73B4 (matches src/leaf definition; asm uses it as a pointer)
+
+void  fn_800C7FB0(u8* p);                         // 0x800C7FB0
+
+void  fn_800C8900(u8* p, f32 dt);                 // 0x800C8900
+
+u8*   fn_800C73EC(u8* h);                                    // 0x800C73EC
+
+void  Prop_Update(u8* p, f32 delta);                            // 0x8006AADC
+
+void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
+
+void  operator_delete(void* p);
+
+u8*   fn_800C82C0(u8* p, s32 del);
+
+void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+}
+
+extern "C++" void* gEventMgr;      // 0x805FB6C8
+
+extern "C" {
+void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
+
+void fn_800CD010(u8* p);
+
+void ExperimentBase_Reset(u8* p);
+
+u8* TrackPieceGroups_Delete(u8* p, s32 del);
+
+void ExperimentBase_UpdateHints(u8* arg0, f32 dt);            // 0x800704AC
+
+void fn_800CD014(void);                        // 0x800CD014
+
+BOOL  fn_801B50B0(void* unused, u8* obj);               // 0x801B50B0
+
+void  fn_800C6D98(u8* slot, u8* owner, u8* e);                      // 0x800C6D98
+
+void  fn_800C6CE4(u8* slot, u8* owner, u8* e);                      // 0x800C6CE4
+
+void  fn_800C6E48(u8* slot, u8* owner, u8* e);                      // 0x800C6E48
+
+void  fn_800C5FC8(u8* e);                                           // 0x800C5FC8
+
+void  fn_800712B8(void);                                            // 0x800712B8
+
+u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
+}
+
+extern f32   lbl_803473D0[];
+
+extern f32   lbl_803473C0[];
+
+extern "C" {
+u8*   fn_800C7C98(u8* a, f32* pos);                                 // 0x800C7C98
+
+void  Stitching_Tile_AddItem(u8* p, u8* item);                                 // 0x800C94B0
+
+void  fn_800C8320(u8* a);                                           // 0x800C8320
+
+u32   fn_800C8334(u8* a, u8* obj, f32* pos);                        // 0x800C8334
+
+u8*   fn_800C7A70(u8* a, f32* pos);                                 // 0x800C7A70
+
+s32   fn_800C8468(u8* a, u8* obj, f32* p0, f32* p1);                // 0x800C8468
+
+void  fn_800C8860(u8* a);                                           // 0x800C8860
+
+f32   Stitching_Score_GetQuality(u8* a);                                           // 0x800C88D0
+
+f32    Stitching_Slot_DistanceSqTo(u8* obj, f32* pos);                                 // 0x800C7408
+
+extern f32 lbl_805FE468;
+
+void  TrackPiece_Deactivate(u8* p);                                        // 0x800C1D44
+
+void  fn_800C72C4(u8* item, u8* other);                          // 0x800C72C4
+
+void  TrackPiece_GetEntryMatrix(void* out, void* arg);                        // 0x800C1798
+
+void  TrackPiece_Activate(u8* p);                                       // 0x800C1B78
+
+void  fn_800C72B4(u8* item, u8* base);                          // 0x800C72B4
+
+void* fn_800C73D0(u8* p);                                       // 0x800C73D0 (returns a pointer)
+
+u8*   fn_800C7974(u8* p);                                       // 0x800C7974
+
+void  fn_800C98F8(u8* arg0, u8* arg1, u8* arg2);                // 0x800C98F8
+
+void  fn_800CA290(u8* arg0, u8* arg1);                          // 0x800CA290
+
+s32   fn_800CD4E8(u8* p);                                       // 0x800CD4E8
+
+s32   fn_800CD744(u8* p);                                       // 0x800CD744
+
+void  fn_8010B4AC(u8* a3);                                      // 0x8010B4AC
+
+void  fn_8010B4C0(u8* obj, s32 v);                              // 0x8010B4C0
+
+void  fn_8010B7C8(u8* arg0, u8* arg1, u8* arg2);                // 0x8010B7C8
+
+s32   fn_801449A4(f32* mat, f32* out);                          // 0x801449A4 (3x3 matrix to euler angles)
+
+extern f32 lbl_805FE4B8;       // 0x805FE4B8 (0.0)
+
+extern f32 lbl_805FE4BC;       // 0x805FE4BC (1.0)
+
+u32   RandomU32(void);                                          // 0x80143460
+
+s32   fn_80332EE0(s32 x);                                       // 0x80332EE0 (abs)
+
+f64   floor(f64 x);                                       // 0x8033ED6C (MSL floor)
+
+void  fn_800C176C(f32* out, u8* obj);                           // 0x800C176C
+
+void   fn_800C6A0C(u8* a3, u8* a4);                              // 0x800C6A0C
+
+u8*   Stitching_Objects_FindFreeBug(u8* p);                                       // 0x800C7928
+
+s32   fn_800CBD4C(u8* arg0, f32* arg1, f32* arg2);              // 0x800CBD4C
+
+s32   fn_800CD51C(u8* p);                                       // 0x800CD51C
+
+s32   fn_800CD59C(u8* p);                                       // 0x800CD59C
+
+s32   fn_800CD67C(u8* p);                                       // 0x800CD67C
+
+s32   fn_800CD6E0(u8* p);                                       // 0x800CD6E0
+
+extern f32 lbl_80347320[];     // 0x80347320
+
+extern f32 lbl_80347330[];     // 0x80347330
+
+extern f32 lbl_80347340[];     // 0x80347340
+
+extern f32 lbl_80347350[];     // 0x80347350
+
+extern f32 lbl_805FE4D8;       // 0x805FE4D8 (-1.0)
+
+extern f32 lbl_805FE4E4;       // 0x805FE4E4 (2^-32)
+
+extern f32 lbl_805FE500;       // 0x805FE500 (0.5)
+
+extern f32 lbl_805FE504;       // 0x805FE504 (1e-10)
+}
+
+extern "C" void app_PlayMusic(u32, f32);
+
+extern f32 lbl_805FE598;
+
+extern "C" void TrackPieceGroups_Build(u8*, u8*, s32);
+
+extern u8 lbl_803C6ED8[];
+
+extern "C" {
+void Stitching_Objects_Clear(u8* p);  // 0x800C7620
+
+void Stitching_Tile_SpawnBugs(u8* arg0);  // 0x800CB2D8
+
+void Stitching_Aim_FindReticle(u8* arg0);  // 0x800CD020
+}
+
+// Marks the object's body (+4) as moved: sets the four dirty flags at +0x20.
+static inline void MarkMoved(u8* obj) {
+    u8* body = *(u8**)(obj + 4);
+    *(u32*)(body + 0x20) |= 0x8000;
+    body = *(u8**)(obj + 4);
+    *(u32*)(body + 0x20) |= 0x10000000;
+    body = *(u8**)(obj + 4);
+    *(u32*)(body + 0x20) |= 0x4000;
+    body = *(u8**)(obj + 4);
+    *(u32*)(body + 0x20) |= 0x10000000;
+}
+
+// Walks the linked list at p+0xB0 (node: +4 entry, +8 next; entry: +4 object) and sets or
+// clears bit 0 of each object's flags at +0x20.
+static void SetListObjBit0(u8* p, s32 on) {
+    u8* node = *(u8**)(p + 0xB0);
+    while (node != NULL) {
+        u8* entry = *(u8**)(node + 4);
+        if (entry != NULL) {
+            u8* obj = *(u8**)(entry + 4);
+            if (on) {
+                *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 1;
+            } else {
+                *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) & ~1;
+            }
+        }
+        node = *(u8**)(node + 8);
+    }
+}
+
+extern "C" {
+// Returns the entry (0x14 bytes each, state word at +0x10 in {2,3,5}) closest to pos according to
+// Stitching_Slot_DistanceSqTo, or NULL when no entry is in an active state.
+static u8* NearestActiveEntry(u8* entries, s32 count, f32* pos) {
+    u8* best = NULL;
+    f32 bestDist = 0.0f;
+    u8* e = entries;
+    for (s32 i = 0; i < count; i++, e += 0x14) {
+        s32 st = *(s32*)(e + 0x10);
+        if (st == 2 || st == 3 || st == 5) {
+            f32 p[3];
+            p[0] = pos[0];
+            p[1] = pos[1];
+            p[2] = pos[2];
+            if (best == NULL) {
+                best = e;
+                bestDist = Stitching_Slot_DistanceSqTo(e, p);
+            } else {
+                f32 d = Stitching_Slot_DistanceSqTo(e, p);
+                if (d < bestDist) {
+                    best = e;
+                    bestDist = d;
+                }
+            }
+        }
+    }
+    return best;
+}
+}
+
+// Squared distance from point c to point p, summed in the original order (z + (x + y)).
+static inline f32 DistSq(const f32* c, const f32* p) {
+    f32 dx = p[0] - c[0];
+    f32 dy = p[1] - c[1];
+    f32 dz = p[2] - c[2];
+    return dz * dz + (dx * dx + dy * dy);
+}
+
+// Swaps two 12-byte Vec3 records.
+static inline void SwapVec3(u8* a, u8* b) {
+    f32 x = *(f32*)(a + 0);
+    f32 y = *(f32*)(a + 4);
+    f32 z = *(f32*)(a + 8);
+    *(f32*)(a + 0) = *(f32*)(b + 0);
+    *(f32*)(a + 4) = *(f32*)(b + 4);
+    *(f32*)(a + 8) = *(f32*)(b + 8);
+    *(f32*)(b + 0) = x;
+    *(f32*)(b + 4) = y;
+    *(f32*)(b + 8) = z;
+}
+
+extern "C" {
+// Pops the head of the ring queue (tail +0x46C, head +0x470, capacity +0x474, table +0x478, last slot +0x47C).
+// Returns the popped item, or NULL when the queue is empty or the head is invalid.
+static u8* RingPop(u8* p) {
+    s32 tail = *(s32*)(p + 0x46c);
+    s32 head = *(s32*)(p + 0x470);
+    s32 cap = *(s32*)(p + 0x474);
+    void** slot = NULL;
+    u8* item;
+    if (tail < 0 || head < 0) {
+        return NULL;
+    }
+    if (head >= 0 && head < cap) {
+        s32 eff = (head < tail) ? head + cap : head;
+        if (tail <= eff) {
+            slot = (void**)*(void***)(p + 0x478) + head;
+        }
+    }
+    *(void***)(p + 0x47c) = slot;
+    if (slot == NULL) {
+        return NULL;
+    }
+    item = (u8*)*slot;
+    *slot = NULL;
+    if (head == tail) {
+        *(s32*)(p + 0x470) = -1;
+        *(s32*)(p + 0x46c) = -1;
+    } else {
+        s32 next = head - 1;
+        if (next < 0) {
+            next = cap - 1;
+        }
+        *(s32*)(p + 0x470) = next;
+    }
+    return item;
+}
+}
+
+extern "C" {
+// 0x800C694C
+// Copies the 3-float vector arg1 into the transform block of the object at +4 (the y component
+// comes from +0xCC), sets four flag bits in its +0x20 word, clears +0x268 and sends event 0xBF755822.
+void Stitching_Bug_Spawn(u8* arg0, u8* arg1) {
+    f32 y = *(f32*)(arg0 + 0xCC);
+    u8* obj = *(u8**)(arg0 + 0x4);
+    *(f32*)(obj + 0x0) = *(f32*)(arg1 + 0x0);
+    *(f32*)(obj + 0x4) = y;
+    *(f32*)(obj + 0x8) = *(f32*)(arg1 + 0x8);
+    *(f32*)(arg1 + 0x4) = y;
+    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x8000;
+    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x10000000;
+    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x4000;
+    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 0x10000000;
+    *(s32*)(arg0 + 0x268) = 0;
+    EventSend(gEventMgr, arg0, NULL, 0xBF755822u, 0, 0, 0, 0);
+}
+}
+
+// 0x800C6A58
+void Stitching_Bug_PositionToHide(void* a3) {}
+
+// 0x800C6A5C
+void Stitching_Bug_StartBugMoving(void* a3) {
+    if (a3 == 0) return;
+    *(s32*)((u8*)a3 + 0x268) = 2;
+}
+
+extern "C" {
+// 0x800C6A70
+void Stitching_Bug_StartSkitterSound(void* a0, u32 a1) {
+    (void)a0;
+    s32 n = lbl_805FB178 + 1;
+    lbl_805FB178 = n;
+    if (n <= 0) return;
+    if (lbl_805F8C38 != -1) return;
+    if (lbl_805FBBAC == NULL) {
+        void* v = fn_801D40E0(1);
+        if (v != NULL) v = fn_80209814(v);
+        lbl_805FBBAC = v;
+    }
+    lbl_805F8C38 = PlaySound(a1, 0, 0, 0, 0, 0);
+}
+
+// 0x800C6B3C
+void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
+    (void)a0;
+    s32 n = lbl_805FB17C + 1;
+    lbl_805FB17C = n;
+    if (n <= 0) return;
+    if (lbl_805F8C3C != -1) return;
+    if (lbl_805FBBAC == NULL) {
+        void* v = fn_801D40E0(1);
+        if (v != NULL) v = fn_80209814(v);
+        lbl_805FBBAC = v;
+    }
+    lbl_805F8C3C = PlaySound(a1, 0, 0, 0, 0, 0);
+}
+
+// 0x800C749C
+// Runs the sub-system init, then sets up the three 0x64-entry arrays with their ctor/dtor and clears four counters.
+void Stitching_Objects_Construct(u8* arg0) {
+    fn_800C82BC();
+    fn_8032F1E8(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    fn_8032F1E8(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    fn_8032F1E8(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    *(s32*)(arg0 + 0x1784) = 0;
+    *(s32*)(arg0 + 0x1788) = 0;
+    *(s32*)(arg0 + 0x178C) = 0;
+    *(s32*)(arg0 + 0x2F04) = 0;
+}
+
+// 0x800C7540
+// Deleting destructor: tears down the three 100-entry arrays, then the base, frees if del > 0.
+u8 * Stitching_Objects_Delete(u8 * p, s32 del) {
+    if (p != NULL) {
+        Stitching_Objects_Clear(p);
+        __destroy_arr(p + 0xFB4, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
+        __destroy_arr(p + 0x7E4, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
+        __destroy_arr(p + 0x14, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
+        fn_800C82C0(p, -1);
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+
+// 0x800C7620
+// Runs fn_800C6EFC over each of the three entry arrays (0x14-byte entries at +0x14, +0x7E4, +0xFB4,
+// counts at +0x1784, +0x1788, +0x178C), zeroing each count, then resets +0x2F04 and calls fn_800C831C.
+void Stitching_Objects_Clear(u8* p) {
+    s32 i;
+    for (i = 0; i < *(s32*)(p + 0x1784); i++) {
+        fn_800C6EFC(p + 0x14 + i * 0x14);
+    }
+    *(s32*)(p + 0x1784) = 0;
+    for (i = 0; i < *(s32*)(p + 0x1788); i++) {
+        fn_800C6EFC(p + 0x7E4 + i * 0x14);
+    }
+    *(s32*)(p + 0x1788) = 0;
+    for (i = 0; i < *(s32*)(p + 0x178C); i++) {
+        fn_800C6EFC(p + 0xFB4 + i * 0x14);
+    }
+    *(s32*)(p + 0x178C) = 0;
+    *(s32*)(p + 0x2F04) = 0;
+    fn_800C831C(p);
+}
+
+// 0x800C76F4
+// Registers the zone's pickup objects with arg0 by their type hash (*(*(e+0x9C)+8)): three
+// kinds go into the 0x14-byte-entry tables at +0x7E4 (count at +0x1788), +0x14 (+0x1784) and
+// +0xFB4 (+0x178C); the last kind also latches its position (+0x268..) and scales it by 1.0.
+void Stitching_Objects_Register(u8* arg0) {
+    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
+    for (s32 i = 0; i < *(s32*)(*(u8**)gWorldState + 4); i++) {
+        for (s32 j = 0; j < *(s32*)(zone + 0x98); j++) {
+            u8* e = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
+            u8* info = *(u8**)(e + 0x9C);
+            s32 hash = info != NULL ? *(s32*)(info + 8) : 0;
+            switch (hash) {
+                case 0x7679BB8A:
+                    fn_800C6D98(arg0 + *(s32*)(arg0 + 0x1788) * 0x14 + 0x7E4, arg0, e);
+                    *(s32*)(arg0 + 0x1788) = *(s32*)(arg0 + 0x1788) + 1;
+                    break;
+                case 0x7D4CAD3F:
+                    *(u32*)(e + 0xF0) = 0xD9D1E8B2u;
+                    fn_800C5FC8(e);
+                    fn_800C6CE4(arg0 + *(s32*)(arg0 + 0x1784) * 0x14 + 0x14, arg0, e);
+                    *(s32*)(arg0 + 0x1784) = *(s32*)(arg0 + 0x1784) + 1;
+                    break;
+                case (s32)0xA2D827D5:
+                    fn_800C6E48(arg0 + *(s32*)(arg0 + 0x178C) * 0x14 + 0xFB4, arg0, e);
+                    *(s32*)(arg0 + 0x178C) = *(s32*)(arg0 + 0x178C) + 1;
+                    *(u32*)(e + 0x15C) |= 0x400000;
+                    if (*(u8*)(e + 0x264) == 0) {
+                        *(f32*)(e + 0x268) = *(f32*)(e + 0x8);
+                        *(f32*)(e + 0x26C) = *(f32*)(e + 0xC);
+                        *(f32*)(e + 0x270) = *(f32*)(e + 0x10);
+                        *(u8*)(e + 0x264) = 1;
+                    }
+                    *(f32*)(e + 0x8) = *(f32*)(e + 0x268) * 1.0f;
+                    *(f32*)(e + 0xC) = *(f32*)(e + 0x26C) * 1.0f;
+                    *(f32*)(e + 0x10) = *(f32*)(e + 0x270) * 1.0f;
+                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x8000;
+                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x10000000;
+                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x4000;
+                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x10000000;
+                    break;
+            }
+        }
+    }
+}
+
+// 0x800C79C0
+// Finds the first entry (stride 0x14) whose state at +0xFC4 is outside 2..5, sets its sub-object's four floats to lbl_805FE468, and returns it.
+u8* Stitching_Objects_FindFreeStaple(u8* arg0) {
+    s32 count = *(s32*)(arg0 + 0x178C);
+    for (s32 i = 0; i < count; i++) {
+        if ((u32)(*(s32*)(arg0 + i * 0x14 + 0xFC4) - 2) > 3U) {
+            u8* slot = arg0 + i * 0x14 + 0xFB4;
+            u8* obj = fn_800C73EC(slot);
+            u8* t = *(u8**)(obj + 0x90);
+            *(f32*)(t + 0x38) = lbl_805FE468;
+            *(f32*)(t + 0x3C) = lbl_805FE468;
+            *(f32*)(t + 0x40) = lbl_805FE468;
+            *(f32*)(t + 0x44) = lbl_805FE468;
+            return slot;
+        }
+    }
+    return NULL;
+}
+
+// 0x800C7B84
+// Nearest active entry of the first table (0x14, count at +0x1784) to pos.
+u8* Stitching_Objects_NearestBug(u8* self, f32* pos) {
+    return NearestActiveEntry(self + 0x14, *(s32*)(self + 0x1784), pos);
+}
+
+// 0x800C7EEC
+// Walks the 0x14-byte records (count at +0x1784); for records of kind 2, 3 or 5 it runs the
+// per-record update, and a record whose +0x268 equals 3 triggers fn_800C8900.
+void Stitching_Objects_UpdateBugs(u8* arg0, f32 farg0) {
+    fn_800C7FB0(arg0);
+    u8* rec = arg0;
+    u8* slot = arg0 + 0x14;
+    for (s32 i = 0; i < *(s32*)(arg0 + 0x1784); i++) {
+        s32 kind = *(s32*)(rec + 0x24);
+        if (kind == 2 || kind == 3 || kind == 5) {
+            u8* ent = (u8*)(uintptr_t)fn_800C73B4(slot);
+            Stitching_Bug_UpdateMove(ent, farg0);
+            if (*(s32*)(ent + 0x268) == 3) {
+                fn_800C8900(arg0, farg0);
+            }
+        }
+        rec += 0x14;
+        slot += 0x14;
+    }
+}
+
+// 0x800C8118
+// Prepares the path/ray state for object arg1, then steps it until fn_800C8334 stops returning 1,
+// flagging *arg2 if any step hit; returns Stitching_Score_GetQuality's result, or -1 if arg1 has no object.
+f32 Stitching_Objects_ScoreStaple(u8* arg0, u8* arg1, u8* arg2) {
+    f32 pos[3];
+    f32 box[4];
+    u8* obj = fn_800C73EC(arg1);
+    if (obj == NULL) return -1.0f;
+    u8* d = *(u8**)(obj + 4);
+    pos[0] = *(f32*)(d + 0x0);
+    pos[1] = *(f32*)(d + 0x4);
+    pos[2] = *(f32*)(d + 0x8);
+    d = *(u8**)(obj + 4);
+    box[0] = *(f32*)(d + 0xc);
+    box[1] = *(f32*)(d + 0x10);
+    box[2] = *(f32*)(d + 0x14);
+    box[3] = *(f32*)(d + 0x18);
+    u8* head = fn_800C7C98(arg0, pos);
+    Stitching_Tile_AddItem(head, arg1);
+    fn_800C8320(arg0);
+    u32 r = 1;
+    while (r == 1) {
+        u8* t = Stitching_Objects_NearestBug(arg0, pos);
+        f32 p2[3];
+        p2[0] = pos[0];
+        p2[1] = pos[1];
+        p2[2] = pos[2];
+        r = fn_800C8334(arg0, t, p2);
+        if (r == 1) *(u8*)arg2 = 1;
+    }
+    u8* t2 = fn_800C7A70(arg0, pos);
+    f32 b8[4] = { box[0], box[1], box[2], box[3] };
+    f32 p18[3] = { pos[0], pos[1], pos[2] };
+    if (fn_800C8468(arg0, t2, p18, b8) == 0 && *(u8*)arg2 == 0) {
+        fn_800C8860(arg0);
+    }
+    return Stitching_Score_GetQuality(arg0);
+}
+}
+
+// 0x800C8A5C
+extern "C" f32 Stitching_Score_GetMeter(u8* a3) {
+    return *(f32*)(a3 + 0x0);
+}
+
+extern "C" {
+// 0x800C8A74
+// Recomputes the fill fraction p[1] (+0x4) from the two contributions p[2] (+0x8) and p[3] (+0xC),
+// each scaled by a per-difficulty table (clamped to 0..1; -1 when both are 0), triggers
+// fn_800712B8 when either has reached its limit, then accumulates p[3] + p[0] + p[2] into
+// p[0] clamped to 0..100.
+void Stitching_Score_Recompute(f32* p) {
+    if (p[2] == 0.0f && p[3] == 0.0f) {
+        p[1] = -1.0f;
+    } else if (p[3] == 0.0f) {
+        p[1] = p[2] / lbl_803473D0[RaySceneTest(NULL)];
+    } else if (p[2] == 0.0f) {
+        f32 t = (0.5f * p[3]) / lbl_803473C0[RaySceneTest(NULL)];
+        p[1] = t;
+        p[1] = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    } else {
+        f32 t0 = (0.5f * p[2]) / lbl_803473D0[RaySceneTest(NULL)];
+        f32 t = t0 + ((0.5f * p[3]) / lbl_803473C0[RaySceneTest(NULL)]);
+        p[1] = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
+    }
+    if (p[2] >= 0.75f * lbl_803473D0[RaySceneTest(NULL)] || p[3] >= lbl_803473C0[RaySceneTest(NULL)]) {
+        fn_800712B8();
+    }
+    f32 sum = p[3] + (p[0] + p[2]);
+    p[0] = sum < 0.0f ? 0.0f : (sum > 100.0f ? 100.0f : sum);
+}
+
+// 0x800C8EB4
+// Clears the 50 words from +0x39C to +0x460.
+void Stitching_Tile_Reset(u8* p) {
+    for (s32 off = 0x39C; off <= 0x460; off += 4) {
+        *(s32*)(p + off) = 0;
+    }
+}
+
+// 0x800C8F84
+// Per-frame update of the object list: for each entry (count at +0x394) finds its resource, builds
+// the entry's orientation from the matrix in the table at +0x98 (stride 0xC8), writes position/quat
+// and flags into the resource's transform, runs fn_800C98F8, copies the position to +0x2E0 and
+// registers the resource in the first free slot of the 0x32-entry table at +0x39C. Then fn_800CA290 / Stitching_Tile_SpawnBugs.
+void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
+    alignas(16) u8 ctx[0xB10];
+    u8 q30[0x30];
+    f32 quat[4];
+    f32 euler[3];
+    f32 pos[3];
+    u8* p28 = arg0;
+    u8* p27 = arg0;
+
+    TrackPiece_Activate(arg0);
+    if (fn_800CD4E8(arg0) != 0) return;
+    if (fn_800CD744(arg0) != 0) return;
+
+    fn_8010B4AC(ctx);
+    u8* r25 = *(u8**)(arg0 + 0x2A0);
+    TrackPiece_GetEntryMatrix(q30, arg1);
+    fn_8010B7C8(ctx, r25, q30);
+
+    for (s32 i = 0; i < *(s32*)(arg0 + 0x394); i++) {
+        u8* res = fn_800C7974(*(u8**)(arg0 + 0x5AC));
+        if (res != NULL) {
+            u8* tr = (u8*)fn_800C73D0(res);
+            if (tr != NULL) {
+                s32 off = *(s32*)(p28 + 0x2A4) * 0xC8;
+                u8* rec = *(u8**)(arg0 + 0x98) + off;
+                f32 px = *(f32*)(rec + 0x5C);
+                f32 pz = *(f32*)(rec + 0x64);
+                euler[2] = lbl_805FE4B8;
+                euler[1] = lbl_805FE4B8;
+                euler[0] = lbl_805FE4B8;
+                quat[2] = lbl_805FE4B8;
+                quat[1] = lbl_805FE4B8;
+                quat[0] = lbl_805FE4B8;
+                quat[3] = lbl_805FE4BC;
+                pos[0] = px;
+                pos[2] = pz;
+                pos[1] = *(f32*)(tr + 0xCC);
+                fn_801449A4((f32*)(*(u8**)(arg0 + 0x98) + off + 0x38), euler);
+                EulerToQuat((Quat*)quat, (const Vec3*)euler);
+                u8* t = *(u8**)(tr + 0x4);
+                *(f32*)(t + 0x0) = pos[0];
+                *(f32*)(t + 0x4) = pos[1];
+                *(f32*)(t + 0x8) = pos[2];
+                // the asm reloads *(tr + 4) before every flag update; the flags are or-ed in this order
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x8000u;
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x10000000u;
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x4000u;
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x10000000u;
+                t = *(u8**)(tr + 0x4);
+                *(f32*)(t + 0xC) = quat[0];
+                *(f32*)(t + 0x10) = quat[1];
+                *(f32*)(t + 0x14) = quat[2];
+                *(f32*)(t + 0x18) = quat[3];
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x8000u;
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x10000000u;
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x4000u;
+                t = *(u8**)(tr + 0x4);
+                *(u32*)(t + 0x20) |= 0x10000000u;
+
+                fn_800C98F8(arg0, tr, ctx);
+                t = *(u8**)(tr + 0x4);
+                *(f32*)(p27 + 0x2E0) = *(f32*)(t + 0x0);
+                *(f32*)(p27 + 0x2E4) = *(f32*)(t + 0x4);
+                *(f32*)(p27 + 0x2E8) = *(f32*)(t + 0x8);
+                // (the asm re-tests res != NULL here; always true on this path)
+                for (s32 j = 0; j < 0x32; j++) {
+                    if (*(s32*)(arg0 + 0x39C + j * 4) == 0) {
+                        *(u8**)(arg0 + 0x39C + j * 4) = res;
+                        fn_800C72B4(res, arg0);
+                        break;
+                    }
+                }
+            }
+        }
+        p28 += 4;
+        p27 += 0xC;
+    }
+    fn_800CA290(arg0, ctx);
+    Stitching_Tile_SpawnBugs(arg0);
+    fn_8010B4C0(ctx, -1);
+}
+
+// 0x800C924C
+// Clears the 50-slot table at +0x39C (calling fn_800C72C4 on each item still in it), then
+// pops and frees every item left in the ring queue. arg1 is forwarded unchanged (leftover r4).
+void Stitching_Tile_Deactivate(u8* arg0, u8* arg1) {
+    void** slots = (void**)(arg0 + 0x39c);
+    s32 i;
+    u8* item;
+
+    TrackPiece_Deactivate(arg0);
+    for (i = 0; i < 50; ++i) {
+        if (slots[i] != NULL) {
+            fn_800C72C4((u8*)slots[i], arg1);
+            slots[i] = NULL;
+        }
+    }
+    item = RingPop(arg0);
+    while (item != NULL) {
+        operator_delete(item);
+        item = RingPop(arg0);
+    }
+}
+
+// 0x800CABD0
+// Sorts the array of Vec3s (12 bytes each) by squared distance from the point at center:
+// median-of-three quicksort with an explicit range stack down to partitions of five or fewer,
+// then a minimum-first insertion sort.
+void Stitching_Tile_SortPointsByDistance(u8* center, u8* arr, u32 count) {
+    const f32* c = (const f32*)center;
+    u8* stack[2 + 2 * 32];
+    u8** sp = stack + 2;
+    u8* lo = arr;
+    u8* hi = arr + count * 0xC - 0xC;
+    u8* r30;
+    u8* r29;
+    u8* mid;
+    u32 i;
+
+    for (i = 0; i < 2 + 2 * 32; i++) stack[i] = NULL;
+
+    if (count > 4) {
+        while (stack < sp) {
+            mid = lo + (((hi - lo) / 12) / 2) * 12;
+            if (DistSq(c, (f32*)mid) < DistSq(c, (f32*)lo)) SwapVec3(lo, mid);
+            if (DistSq(c, (f32*)hi) < DistSq(c, (f32*)mid)) {
+                SwapVec3(mid, hi);
+                if (DistSq(c, (f32*)mid) < DistSq(c, (f32*)lo)) SwapVec3(lo, mid);
+            }
+            r30 = lo + 0xC;
+            r29 = hi - 0xC;
+            for (;;) {
+                while (DistSq(c, (f32*)r30) < DistSq(c, (f32*)mid)) r30 += 0xC;
+                while (DistSq(c, (f32*)mid) < DistSq(c, (f32*)r29)) r29 -= 0xC;
+                if (r30 < r29) {
+                    SwapVec3(r30, r29);
+                    if (mid == r30) {
+                        mid = r29;
+                    } else if (mid == r29) {
+                        mid = r30;
+                    }
+                    r30 += 0xC;
+                    r29 -= 0xC;
+                } else if (r30 == r29) {
+                    r30 += 0xC;
+                    r29 -= 0xC;
+                    break;
+                }
+                if (!(r30 <= r29)) break;
+            }
+            s32 left = (s32)((r29 - lo) / 12);
+            if (left <= 4) {
+                if ((s32)((hi - r30) / 12) <= 4) {
+                    lo = sp[-1];
+                    hi = sp[-2];
+                    sp -= 2;
+                } else {
+                    lo = r30;
+                }
+            } else {
+                s32 right = (s32)((hi - r30) / 12);
+                if (right <= 4) {
+                    hi = r29;
+                } else if (left > right) {
+                    sp[1] = lo;
+                    lo = r30;
+                    sp[0] = r29;
+                    sp += 2;
+                } else {
+                    sp[1] = r30;
+                    sp[0] = hi;
+                    hi = r29;
+                    sp += 2;
+                }
+            }
+        }
+    }
+
+    // Insertion sort: put the minimum of the first five at the front, then insert each element.
+    u8* last = arr + count * 0xC - 0xC;
+    u8* scanEnd = arr + 0x30;
+    u8* minP = arr;
+    if (scanEnd > last) scanEnd = last;
+    u8* scan = arr + 0xC;
+    if (!(scan > scanEnd)) {
+        u32 n = (u32)((scanEnd + 0xC) - scan) / 12u;
+        do {
+            if (DistSq(c, (f32*)scan) < DistSq(c, (f32*)minP)) minP = scan;
+            scan += 0xC;
+        } while (--n != 0);
+    }
+    if (minP != arr) SwapVec3(minP, arr);
+
+    u8* cur = arr + 0xC;
+    cur += 0xC;
+    while (cur <= last) {
+        u8* q = cur - 0xC;
+        while (DistSq(c, (f32*)cur) < DistSq(c, (f32*)q)) q -= 0xC;
+        u8* insertAt = q + 0xC;
+        if (insertAt != cur) {
+            u8* r = cur + 0xC;
+            for (;;) {
+                r -= 0xC;
+                if (!(r >= cur)) break;
+                f32 t0 = *(f32*)(r + 0);
+                f32 t1 = *(f32*)(r + 4);
+                f32 t2 = *(f32*)(r + 8);
+                u8* from = r;
+                u8* to = r;
+                for (;;) {
+                    from -= 0xC;
+                    if (!(from >= insertAt)) break;
+                    *(f32*)(to + 0) = *(f32*)(from + 0);
+                    *(f32*)(to + 4) = *(f32*)(from + 4);
+                    *(f32*)(to + 8) = *(f32*)(from + 8);
+                    to = from;
+                }
+                *(f32*)(to + 0) = t0;
+                *(f32*)(to + 4) = t1;
+                *(f32*)(to + 8) = t2;
+            }
+        }
+        cur += 0xC;
+    }
+}
+
+// 0x800CB2D8
+// Scatters a random number of effect objects around the object at +4 (e.g. a spray of pieces):
+// builds a path of control points from the positions at +0x2E0 (Stitching_Tile_SortPointsByDistance smooths it), samples
+// it into up to 50 points (stack array), then offsets each point sideways (axis chosen by the
+// rounded Y euler angle, 0 or 1) by a random amount in the radius band, spawns/positions the
+// resource at each one (Stitching_Bug_Spawn / fn_800CBD4C / fn_800C6A0C) and registers it in the 0x32-slot
+// table at +0x39C.
+void Stitching_Tile_SpawnBugs(u8* arg0) {
+    u8 q[0x30];
+    f32 euler[3];
+    f32 endv[3];       // fn_800C176C output (the path's last point)
+    f32 start[3];      // position of the object at +4
+    f32 pts[0xB8 / 4];     // path control points, 3 floats each
+    f32 outp[3 * 50];      // sampled points
+    f32 lim[3];            // clamped reference point (sp98)
+    f32 cand[3];           // candidate position (sp8c)
+    f32 zero3[3];
+    f32 tmp[3];
+    f32 cx[3];
+
+    TrackPiece_GetEntryMatrix(q, arg0);
+    fn_801449A4((f32*)q, euler);
+    s32 axis = (s32)euler[1];
+    s32 n = 0;
+
+    f32 hi = (f32)*(s32*)(arg0 + 0x394) * lbl_80347320[RaySceneTest(0)];
+    f32 lo = (f32)*(s32*)(arg0 + 0x394) * lbl_80347330[RaySceneTest(0)];
+    if (hi < lo) {
+        f32 t = lo;
+        lo = hi;
+        hi = t;
+    }
+    if (lo > lbl_805FE4B8) {
+        n = (s32)(hi + (lo - hi) * (lbl_805FE4E4 * (f32)RandomU32()));
+    }
+    if (n == 0) return;
+
+    u8* tgt = *(u8**)(arg0 + 0x4);
+    start[0] = *(f32*)(tgt + 0x0);
+    start[1] = *(f32*)(tgt + 0x4);
+    start[2] = *(f32*)(tgt + 0x8);
+    fn_800C176C(endv, arg0);
+    start[1] = lbl_805FE4B8;
+    endv[1] = lbl_805FE4B8;
+    pts[0] = start[0];
+    pts[1] = lbl_805FE4B8;
+    pts[2] = start[2];
+    for (s32 i = 0; i < *(s32*)(arg0 + 0x394); i++) {
+        pts[3 + i * 3 + 0] = *(f32*)(arg0 + 0x2E0 + i * 0xC);
+        pts[3 + i * 3 + 1] = *(f32*)(arg0 + 0x2E4 + i * 0xC);
+        pts[3 + i * 3 + 2] = *(f32*)(arg0 + 0x2E8 + i * 0xC);
+    }
+    {
+        s32 last = (*(s32*)(arg0 + 0x394) + 1) * 3;
+        pts[last + 0] = endv[0];
+        pts[last + 1] = endv[1];
+        pts[last + 2] = endv[2];
+    }
+    cx[0] = start[0];
+    cx[1] = start[1];
+    cx[2] = start[2];
+    Stitching_Tile_SortPointsByDistance((u8*)cx, (u8*)pts, (u32)(*(s32*)(arg0 + 0x394) + 2));
+
+    // sample the path at n evenly spaced parameters
+    for (s32 i = 0; i < n; i++) {
+        f32 t = lbl_805FE500 + (f32)i * ((f32)(*(s32*)(arg0 + 0x394) + 1) / (f32)n);
+        s32 j = (s32)t;
+        f32* a = pts + j * 3;
+        f32* b = pts + (j + 1) * 3;
+        s32 fl = (s32)(f32)floor((f64)t);
+        f32 frac = t - (f32)fl;
+        outp[i * 3 + 0] = a[0] + (b[0] - a[0]) * frac;
+        outp[i * 3 + 1] = a[1] + (b[1] - a[1]) * frac;
+        outp[i * 3 + 2] = a[2] + (b[2] - a[2]) * frac;
+    }
+
+    lim[0] = start[0];
+    lim[1] = start[1];
+    lim[2] = start[2];
+    if (fn_800CD59C(arg0) != 0) {
+        s32 ab = fn_80332EE0(axis);
+        if (ab == 0) {
+            f32 x = start[0] > endv[0] ? start[0] : endv[0];
+            f32 y = start[1] > endv[1] ? start[1] : endv[1];
+            f32 z = start[2] > endv[2] ? start[2] : endv[2];
+            lim[0] = x;
+            lim[1] = y;
+            lim[2] = z;
+            // (the asm passes stale f1/f2 here; the callee ignores them)
+            if (fn_800CD6E0(arg0) != 0) {
+                lim[2] = start[2] < endv[2] ? start[2] : endv[2];
+            }
+        } else if (ab == 1) {
+            f32 x = start[0] < endv[0] ? start[0] : endv[0];
+            f32 y = start[1] < endv[1] ? start[1] : endv[1];
+            f32 z = start[2] < endv[2] ? start[2] : endv[2];
+            lim[0] = x;
+            lim[1] = y;
+            lim[2] = z;
+            if (fn_800CD67C(arg0) != 0) {
+                lim[2] = start[2] > endv[2] ? start[2] : endv[2];
+            }
+        }
+    }
+
+    f32 r0 = lbl_80347340[RaySceneTest(0)];
+    f32 r1 = lbl_80347350[RaySceneTest(0)];
+    f32 zero = lbl_805FE4B8;
+    for (s32 k = 0; k < n; k++) {
+        f32* p = outp + k * 3;
+        cand[2] = zero;
+        cand[1] = zero;
+        cand[0] = zero;
+        f32 sign = (RandomU32() & 1) ? lbl_805FE4BC : lbl_805FE4D8;
+        s32 ab = fn_80332EE0(axis);
+        if (ab == 0) {
+            if (fn_800CD51C(arg0) != 0) {
+                r0 = sign * r0 + p[2];
+                cand[0] = p[0];
+                r1 = sign * r1 + p[2];
+                cand[2] = r0 + (r1 - r0) * (lbl_805FE4E4 * (f32)RandomU32());
+            } else {
+                f32 dx = p[0] - lim[0];
+                f32 dy = p[1] - lim[1];
+                f32 dz = p[2] - lim[2];
+                f32 len2 = dz * dz + (dx * dx + dy * dy);
+                f32 len = zero;
+                if (len2 > zero) len = sqrtf(len2);
+                r0 = r0 + len;
+                r1 = r1 + len;
+                if (len == zero) len = lbl_805FE504;
+                f32 nx = fabsf(dx / len);
+                f32 nz = fabsf(dz / len);
+                f32 u = r0 * nx;
+                f32 w = u + (r1 * nx - u) * (lbl_805FE4E4 * (f32)RandomU32());
+                f32 u2 = r0 * nz;
+                f32 w2 = u2 + (r1 * nz - u2) * (lbl_805FE4E4 * (f32)RandomU32());
+                if (fn_800CD6E0(arg0) != 0) {
+                    cand[0] = lim[0] - w;
+                    cand[2] = w2 + lim[2];
+                } else if (fn_800CD67C(arg0) != 0) {
+                    cand[0] = lim[0] - w;
+                    cand[2] = lim[2] - w2;
+                }
+            }
+        } else if (ab == 1) {
+            if (fn_800CD51C(arg0) != 0) {
+                r0 = sign * r0 + p[0];
+                r1 = sign * r1 + p[0];
+                cand[2] = p[2];
+                cand[0] = r0 + (r1 - r0) * (lbl_805FE4E4 * (f32)RandomU32());
+            } else {
+                f32 dx = p[0] - lim[0];
+                f32 dy = p[1] - lim[1];
+                f32 dz = p[2] - lim[2];
+                f32 len2 = dz * dz + (dx * dx + dy * dy);
+                f32 len = zero;
+                if (len2 > zero) len = sqrtf(len2);
+                r0 = r0 + len;
+                r1 = r1 + len;
+                if (len == zero) len = lbl_805FE504;
+                f32 nx = fabsf(dx / len);
+                f32 nz = fabsf(dz / len);
+                f32 u = r0 * nx;
+                f32 w = u + (r1 * nx - u) * (lbl_805FE4E4 * (f32)RandomU32());
+                f32 u2 = r0 * nz;
+                f32 w2 = u2 + (r1 * nz - u2) * (lbl_805FE4E4 * (f32)RandomU32());
+                if (fn_800CD6E0(arg0) != 0) {
+                    cand[0] = w + lim[0];
+                    cand[2] = w2 + lim[2];
+                } else if (fn_800CD67C(arg0) != 0) {
+                    cand[0] = w + lim[0];
+                    cand[2] = lim[2] - w2;
+                }
+            }
+        }
+
+        u8* res = Stitching_Objects_FindFreeBug(*(u8**)(arg0 + 0x5AC));
+        if (res != NULL) {
+            u8* obj = (u8*)(uintptr_t)fn_800C73B4(res);
+            if (obj != NULL) {
+                tmp[0] = cand[0];
+                tmp[1] = cand[1];
+                tmp[2] = cand[2];
+                zero3[2] = zero;
+                zero3[1] = zero;
+                zero3[0] = zero;
+                Stitching_Bug_Spawn(obj, (u8*)tmp);
+                if (fn_800CBD4C(arg0, cand, zero3) != 0) {
+                    f32 v[3];
+                    v[0] = zero3[0];
+                    v[1] = zero3[1];
+                    v[2] = zero3[2];
+                    fn_800C6A0C(obj, (u8*)v);
+                }
+                for (s32 j = 0; j < 0x32; j++) {
+                    if (*(s32*)(arg0 + 0x39C + j * 4) == 0) {
+                        *(u8**)(arg0 + 0x39C + j * 4) = res;
+                        fn_800C72B4(res, arg0);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 0x800CC29C
+// Clears the counters at +0x264..+0x26C, sets -1 at +0x270 and +0x274, then walks the list
+// at +0xB0 and sets the flag bit 0x1 on each item's object (as ArmWrestleMechArm_Reset does).
+void Stitching_Reticle_Reset(u8* arg0) {
+    *(s32*)(arg0 + 0x264) = 0;
+    u8* node = *(u8**)(arg0 + 0xB0);
+    *(s32*)(arg0 + 0x268) = 0;
+    *(s32*)(arg0 + 0x26C) = 0;
+    *(s32*)(arg0 + 0x270) = -1;
+    *(s32*)(arg0 + 0x274) = -1;
+    while (node != NULL) {
+        u8* item = *(u8**)(node + 0x4);
+        u8* next = *(u8**)(node + 0x8);
+        if (item != NULL) {
+            fn_801B50B0(arg0, item);
+            u8* sub = *(u8**)(item + 0x4);
+            *(u32*)(sub + 0x20) |= 0x1u;
+        }
+        node = next;
+    }
+}
+
+// 0x800CC32C
+// Same as ArmWrestleArm_Update (list bit 0 marking around a vtable update at +0x74).
+void Stitching_Reticle_Update(u8* p, f32 delta) {
+    SetListObjBit0(p, 1);
+    Prop_Update(p, delta);
+    (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);
+    SetListObjBit0(p, 0);
+}
+
+// 0x800CC3E8
+// If a target id is set (+0x268): measures it with Stitching_Objects_ScoreStaple(id +0x264, target, &flag), stores
+// the distance (+0x278) and a "far/blocked" byte (+0x27C = 0 only when dist >= 0.75 and flag 0),
+// then looks the target object up, reparents it (fn_801B50B0), raises its flag bit 0, copies
+// its +0xCC float into its y position and clears the target id.
+void Stitching_Reticle_FireStapleImpl(u8* arg0) {
+    fn_8006FBDC();
+    if (*(s32*)(arg0 + 0x268) != 0) {
+        u8 flag = 0;
+        f64 d = Stitching_Objects_ScoreStaple((u8*)(intptr_t)*(s32*)(arg0 + 0x264), (u8*)(intptr_t)*(s32*)(arg0 + 0x268), &flag);
+        f32 df = (f32)d;
+        *(f32*)(arg0 + 0x278) = (f32)d;
+        if (df >= 0.75f && flag == 0) {
+            *(u8*)(arg0 + 0x27C) = 0;
+        } else {
+            *(u8*)(arg0 + 0x27C) = 1;
+        }
+        u8* obj = fn_800C73EC((u8*)(intptr_t)*(s32*)(arg0 + 0x268));
+        if (obj != NULL) {
+            fn_801B50B0(arg0, obj);
+            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x1;
+            u8* p = *(u8**)(obj + 4);
+            f32 y = *(f32*)(obj + 0xCC);
+            f32 x = *(f32*)(p + 0x0);
+            f32 z = *(f32*)(p + 0x8);
+            *(f32*)(p + 0x0) = x;
+            *(f32*)(p + 0x4) = y;
+            *(f32*)(p + 0x8) = z;
+            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x8000;
+            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x10000000;
+            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x4000;
+            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x10000000;
+        }
+        *(s32*)(arg0 + 0x268) = 0;
+    }
+}
+}
+
+// 0x800CC51C
+void Stitching_Reticle_FireStaple(void* a3) {
+    if (a3 == 0) return;
+    Stitching_Reticle_FireStapleImpl((u8*)a3);
+}
+
+extern "C" {
+// 0x800CC52C
+// Stitching reticle: once the shot is ready, looks up the weapon slot's transformed origin and
+// tries to fire; on success clears bit 0 of the flags in the object returned by fn_800C73EC.
+void Stitching_Reticle_ReadyToFire(void* a0) {
+    u8* r = (u8*)a0;
+    if (r != NULL && *(s32*)(r + 0x268) == 0 && *(s32*)(r + 0x26C) != 0) {
+        u8* v = Stitching_Objects_FindFreeStaple((u8*)*(u8**)(r + 0x264));
+        *(u8**)(r + 0x268) = v;
+        if (v != 0) {
+            u8* obj = fn_800C73EC(v);
+            if (obj != NULL) {
+                const f32 k = lbl_805FE510;
+                u8* m = *(u8**)(r + 0x98) + *(s32*)(r + 0x270) * 0xC8;
+                // transform of the (k, k, k) point by the 3x4 matrix at m + 8
+                f32 pos[3];
+                pos[0] = *(f32*)(m + 0x2C) + (*(f32*)(m + 0x20) * k + (*(f32*)(m + 0x8) * k + *(f32*)(m + 0x14) * k));
+                pos[1] = *(f32*)(m + 0x30) + (*(f32*)(m + 0x24) * k + (*(f32*)(m + 0xC) * k + *(f32*)(m + 0x18) * k));
+                pos[2] = *(f32*)(m + 0x34) + (*(f32*)(m + 0x28) * k + (*(f32*)(m + 0x10) * k + *(f32*)(m + 0x1C) * k));
+                if (fn_801B5510(r, obj, *(s32*)(m + 0x4), pos, 1) != 0) {
+                    *(s32*)(*(u8**)(obj + 0x4) + 0x20) &= ~1;
+                }
+            }
+        }
+    }
+}
+}
+
+// 0x800CC6F8
+s32 Stitching_Reticle_LastStaplePatchedFlesh(void* a3) {
+    if (a3 == 0) return 0;
+    if (*((u8*)a3 + 0x27C) == 0) return 0;
+    return 1;
+}
+
+extern "C" {
+// 0x800CC854
+// Sets up the object at its saved start position (captured on first call at +0x268..), plays the
+// 0x73CDBFAC clip if the prop has an anim set, configures the sub-object at +0x334 and records the
+// half-screen centre at +0x7B8/+0x7BC. Returns the raw result of fn_80156A80.
+s32 Stitching_Aim_Init(u8* obj, u8* arg1) {
+    *(u8**)(obj + 0x7C4) = arg1;
+    if (*(u8*)(obj + 0x264) == 0) {
+        *(f32*)(obj + 0x268) = *(f32*)(obj + 0x8);
+        *(f32*)(obj + 0x26C) = *(f32*)(obj + 0xC);
+        *(f32*)(obj + 0x270) = *(f32*)(obj + 0x10);
+        *(u8*)(obj + 0x264) = 1;
+    }
+    f32 x = *(f32*)(obj + 0x268) * 1.0f;
+    f32 y = *(f32*)(obj + 0x26C) * 1.0f;
+    f32 z = *(f32*)(obj + 0x270) * 1.0f;
+    *(f32*)(obj + 0x8) = x;
+    *(f32*)(obj + 0xC) = y;
+    *(f32*)(obj + 0x10) = z;
+    MarkMoved(obj);
+    Stitching_Aim_FindReticle(obj);
+    u8* set = *(u8**)(obj + 0x9C);
+    if (set != NULL) {
+        u8* anims = *(u8**)(set + 0x48);
+        if (anims != NULL) {
+            PropPlayAnim(obj, AnimSetFindClip(anims, 0x73CDBFAC), 0, 1);
+            u8* r = (*(u8*(**)(u8*))(*(u8**)obj + 0x10))(obj);
+            *(s32*)(*(u8**)((*(u8***)r)[0] + 0x14) + 0x20) = 1;
+        }
+    }
+    fn_801F8F34(obj + 0x334, 0.3f);
+    fn_801F8FA0(obj + 0x334, 0.4f);
+    s8 mask[3];
+    mask[0] = 0;
+    mask[1] = -1;
+    mask[2] = 0;
+    fn_801F8628(obj + 0x334, mask, 1);
+    *(s32*)(obj + 0x3CC) = 1;
+    PtrListAddUnique(fn_801B3308(), obj + 0x278);
+    PtrListAddUnique(fn_801B3308(), obj + 0x334);
+    KPADSetPosParam(0, 0.0f, 1.0f);
+    s32 w = fn_80156A88();
+    f32 cx = (f32)(w / 2);
+    s32 h = fn_80156A80();
+    f32 cy = (f32)(h / 2);
+    *(f32*)(obj + 0x7BC) = cx;
+    *(f32*)(obj + 0x7C0) = 0.0f;
+    *(s32*)(obj + 0x7C8) = 0;
+    *(f32*)(obj + 0x7B8) = cy;
+    *(f32*)(obj + 0x7D0) = 0.0f;
+    return h;
+}
+}
+
+// 0x800CD018
+extern "C" void Stitching_Aim_SetAngle(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x7D0) = f1;
+}
+
+extern "C" {
+// 0x800CD020
+// Finds the zone object with id 0xF8772B70 (stapling_reticleA), makes it the active one at
+// arg0+0x274, tags it, rebuilds its transform, looks up its two node hashes and links it back.
+void Stitching_Aim_FindReticle(u8* arg0) {
+    f32 zero = lbl_805FE510;
+    f32 one = lbl_805FE514;
+    f32 k = lbl_805FE518;
+    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + (gZoneResourceSize * 2 - gZoneResourceSize);
+    s32 i = 0;
+    while (i < *(s32*)(*(u8**)gWorldState + 0x4)) {
+        s32 j = 0;
+        s32 off = 0;
+        while (j < *(s32*)(zone + 0x98)) {
+            u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + off);
+            u8* info = *(u8**)(obj + 0x9C);
+            s32 id = info != NULL ? *(s32*)(info + 0x8) : 0;
+            if (id == (s32)0xF8772B70u) {  // "stapling_reticleA"
+                *(u8**)(arg0 + 0x274) = obj;
+                *(u32*)(obj + 0xF0) = 0xD9D1E8B2u;
+                *(u32*)(obj + 0xF4) = 0x757B006Fu;
+                u8* o = *(u8**)(arg0 + 0x274);
+                *(u32*)(o + 0x15C) |= 0x400000;
+                u8* o2 = *(u8**)(arg0 + 0x274);
+                u8* xf = *(u8**)(o2 + 0x4);
+                *(f32*)(xf + 0x0) = *(f32*)(o2 + 0xC8);
+                *(f32*)(xf + 0x4) = *(f32*)(o2 + 0xCC);
+                *(f32*)(xf + 0x8) = *(f32*)(o2 + 0xD0);
+                *(u32*)(*(u8**)(o2 + 0x4) + 0x20) |= 0x8000;
+                *(u32*)(*(u8**)(o2 + 0x4) + 0x20) |= 0x10000000;
+                *(u32*)(*(u8**)(o2 + 0x4) + 0x20) |= 0x4000;
+                *(u32*)(*(u8**)(o2 + 0x4) + 0x20) |= 0x10000000;
+                f32 q[4];
+                f32 e[3];
+                q[0] = zero;
+                q[1] = zero;
+                q[2] = zero;
+                q[3] = one;
+                u8* o3 = *(u8**)(arg0 + 0x274);
+                e[0] = *(f32*)(o3 + 0xD4) * k;
+                e[1] = *(f32*)(o3 + 0xD8) * k;
+                e[2] = *(f32*)(o3 + 0xDC) * k;
+                EulerToQuat((Quat*)q, (const Vec3*)e);
+                u8* o4 = *(u8**)(arg0 + 0x274);
+                u8* xf2 = *(u8**)(o4 + 0x4);
+                *(f32*)(xf2 + 0xC) = q[0];
+                *(f32*)(xf2 + 0x10) = q[1];
+                *(f32*)(xf2 + 0x14) = q[2];
+                *(f32*)(xf2 + 0x18) = q[3];
+                *(u32*)(*(u8**)(o4 + 0x4) + 0x20) |= 0x8000;
+                *(u32*)(*(u8**)(o4 + 0x4) + 0x20) |= 0x10000000;
+                *(u32*)(*(u8**)(o4 + 0x4) + 0x20) |= 0x4000;
+                *(u32*)(*(u8**)(o4 + 0x4) + 0x20) |= 0x10000000;
+            }
+            j++;
+            off += 4;
+        }
+        i++;
+    }
+    u8* obj = *(u8**)(arg0 + 0x274);
+    *(u32*)(obj + 0x264) = *(u32*)(arg0 + 0x7C4);
+    *(s32*)(obj + 0x270) = -1;
+    *(s32*)(obj + 0x274) = -1;
+    *(u32*)(obj + 0x270) = fn_801EC880(obj + 0x94, 0x5B6F7FB7u);
+    *(u32*)(obj + 0x274) = fn_801EC880(obj + 0x94, 0x985CF4A4u);
+    if (*(u8*)(obj + 0x27D) == 0) {
+        *(f32*)(obj + 0x280) = *(f32*)(obj + 0x8);
+        *(f32*)(obj + 0x284) = *(f32*)(obj + 0xC);
+        *(f32*)(obj + 0x288) = *(f32*)(obj + 0x10);
+        *(u8*)(obj + 0x27D) = 1;
+    }
+    f32 s = lbl_805FE514;
+    f32 sx = *(f32*)(obj + 0x280) * s;
+    f32 sy = *(f32*)(obj + 0x284) * s;
+    f32 sz = *(f32*)(obj + 0x288) * s;
+    *(f32*)(obj + 0x8) = sx;
+    *(f32*)(obj + 0xC) = sy;
+    *(f32*)(obj + 0x10) = sz;
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+    u8* active = *(u8**)(arg0 + 0x274);
+    if (arg0 != NULL) {
+        *(u8**)(active + 0x26C) = arg0;
+        f32 z = lbl_805FE510;
+        u8* node = *(u8**)(active + 0x98) + *(s32*)(active + 0x274) * 0xC8;
+        f32 v[3];
+        v[0] = *(f32*)(node + 0x2C) + (*(f32*)(node + 0x20) * z + (*(f32*)(node + 0x8) * z + *(f32*)(node + 0x14) * z));
+        v[1] = *(f32*)(node + 0x30) + (*(f32*)(node + 0x24) * z + (*(f32*)(node + 0xC) * z + *(f32*)(node + 0x18) * z));
+        v[2] = *(f32*)(node + 0x34) + (*(f32*)(node + 0x28) * z + (*(f32*)(node + 0x10) * z + *(f32*)(node + 0x1C) * z));
+        if (fn_801B5510(active, arg0, *(s32*)(node + 0x4), v, 1) != 0) {
+            *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= 0xFFFFFFFEu;
+        }
+    }
+}
+}
+
+// 0x800CD490
+extern "C" void Stitching_TileGroups_Build(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x14) = a4;
+    *(s32*)(a3 + 0x18) = 0;
+    *(s32*)(a3 + 0x1C) = 1;
+    TrackPieceGroups_Build(a3, lbl_803C6ED8, 5);
+}
+
+extern "C" {
+// 0x800CE38C
+// Deleting destructor: TrackPieceGroups_Delete on arg0, frees arg0 when arg1 > 0.
+u8* Stitching_TileGroups_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != 0) {
+        TrackPieceGroups_Delete(arg0, 0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+}
+
+// 0x800CF22C
+extern "C" void Stitching_StartMusic(void) {
+    app_PlayMusic(0x95F4DBAB, lbl_805FE598);
+}
+
+extern "C" {
+// 0x800CF23C
+// Runs ExperimentBase_Reset on arg0, sends event 0x757B006F to the event manager, then fn_800CD010 on arg0 +0xA4.
+void Stitching_Reset(u8* arg0) {
+    ExperimentBase_Reset(arg0);
+    EventSendTo(gEventMgr, 0x757B006Fu, 0, 0xCA90298Eu, 0, 0);
+    fn_800CD010(*(u8**)(arg0 + 0xA4));
+}
+
+// 0x800CF294
+// Calls ExperimentBase_UpdateHints with dt, then fn_800CD014. The +0xA4 word is loaded into r3 in the
+// asm, but fn_800CD014 is a bare blr and ignores its argument, so it is not passed.
+void Stitching_UpdateHints(u8* arg0, f32 farg0) {
+    ExperimentBase_UpdateHints(arg0, farg0);
+    fn_800CD014();
+}
+}
+
+// 0x800CF714
+extern "C" f32 Stitching_GetMeter(u8* a3) {
+    return Stitching_Score_GetMeter(a3 + 0xF4);
+}
+
+extern "C" {
+// 0x800CF71C
+// Scans the loaded zones for the first resource entry whose type word is 0x12; returns it or NULL.
+void* Stitching_FindCamera(void) {
+    u8* result = NULL;
+    s32 i = 0;
+
+    while (i <= *(s32*)(*(u8**)gWorldState + 0x4) && result == NULL) {
+        if (ZoneIsLoaded(gWorldState, i) != 0) {
+            u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + i * gZoneResourceSize;
+            s32 j = 0;
+            s32 k = 0;
+            while (j < (s32)*(u8*)(zone + 0xAC) && result == NULL) {
+                u8* e = *(u8**)(*(u8**)(zone + 0xA8) + k);
+                if (*(s32*)(e + 0x8) == 0x12) result = e;
+                j += 1;
+                k += 4;
+            }
+        }
+        i += 1;
+    }
+    return result;
+}
+
+// 0x800CF7E8
+// Sets up the prop's sub-objects: seeds the rng-driven value at +0x2FFC, then for each zone
+// object of the known script hashes registers it with Stitching_Tile_Setup (kind 0..0x16) or stores it at
+// +0xA4 / +0xA8, and finally aims the camera object at +0x30F4 and refreshes dependent values.
+void Stitching_SetupZone(u8* p) {
+    f32 vec[3];
+    Stitching_TileGroups_Build(p + 0x2FFC, RaySceneTest(p));
+    u8* world = *(u8**)gWorldState;
+    u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
+    for (s32 n = 0; n < *(s32*)(*(u8**)gWorldState + 4); n++) {
+        for (s32 j = 0; j < *(s32*)(zone + 0x98); j++) {
+            u8* obj = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
+            if (*(u8**)(obj + 0x9C) == NULL) continue;
+            u8* o = *(u8**)(obj + 0x9C);
+            u32 tag = (o != NULL) ? *(u32*)(o + 8) : 0;
+            switch (tag) {
+            case 0x59B9FFDBu: Stitching_Tile_Setup(obj, p + 0xF4, 0); break;
+            case 0xBB2F4E0Bu: Stitching_Tile_Setup(obj, p + 0xF4, 1); break;
+            case 0x90021DC8u: Stitching_Tile_Setup(obj, p + 0xF4, 2); break;
+            case 0x89192C89u: Stitching_Tile_Setup(obj, p + 0xF4, 3); break;
+            case 0xC658BA4Eu: Stitching_Tile_Setup(obj, p + 0xF4, 4); break;
+            case 0xDF438B0Fu: Stitching_Tile_Setup(obj, p + 0xF4, 5); break;
+            case 0xED75E98Du: Stitching_Tile_Setup(obj, p + 0xF4, 7); break;
+            case 0x73F6C403u: Stitching_Tile_Setup(obj, p + 0xF4, 9); break;
+            case 0xA3F6157Du: Stitching_Tile_Setup(obj, p + 0xF4, 0xA); break;
+            case 0x91C077FFu: Stitching_Tile_Setup(obj, p + 0xF4, 0xC); break;
+            case 0x88DB46BEu: Stitching_Tile_Setup(obj, p + 0xF4, 0xD); break;
+            case 0xDE81E138u: Stitching_Tile_Setup(obj, p + 0xF4, 0xF); break;
+            case 0xF5ACB2FBu: Stitching_Tile_Setup(obj, p + 0xF4, 0x10); break;
+            case 0xECB783BAu: Stitching_Tile_Setup(obj, p + 0xF4, 0x11); break;
+            case 0x6B2F9F75u: Stitching_Tile_Setup(obj, p + 0xF4, 0x12); break;
+            case 0x7234AE34u: Stitching_Tile_Setup(obj, p + 0xF4, 0x13); break;
+            case 0xA1B0AB24u: Stitching_Tile_Setup(obj, p + 0xF4, 0x14); break;
+            case 0xB8AB9A65u: Stitching_Tile_Setup(obj, p + 0xF4, 0x15); break;
+            case 0x9386C9A6u: Stitching_Tile_Setup(obj, p + 0xF4, 0x16); break;
+            case 0x3A8BE3CBu: Stitching_Tile_Setup(obj, p + 0xF4, 0); break;
+            case 0x9B50E644u:
+                *(u8**)(p + 0xA4) = obj;
+                *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
+                break;
+            case 0x7E1D3A03u:
+                *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
+                fn_800CDC9C(p + 0xA8, obj);
+                break;
+            default:
+                break;
+            }
+        }
+    }
+    (*(VFnSelfArg*)(*(u8**)(p + 0x30F4) + 0xC))(p + 0x3020, p + 0x2FFC);
+    Stitching_Objects_Init(p + 0xF4, p + 0x3020);
+    (*(VFnSelf*)(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
+    (*(VFnGetVec*)(*(u8**)(p + 0x30F4) + 0x24))(vec, p + 0x3020);
+    fn_800CD9F0(p + 0xA8, vec);
+    Stitching_Aim_Init(*(u8**)(p + 0xA4), p + 0xF4);
+}
+
+// 0x800CFCFC
+// Updates the sub-objects at +0xA4, +0xF4 and +0xA8 from the float arguments; reads two
+// result words through the function table at +0x30F4 for the +0x3020 object.
+void Stitching_UpdateObjects(u8* p, f32 a, f32 b) {
+    s32 sp14;
+    s32 sp8;
+
+    Stitching_Aim_SetAngle(*(u8**)(p + 0xA4), b);
+    (*(void (**)(u8*, f32))(*(u8**)(p + 0x30F4) + 0x14))(p + 0x3020, a);
+    (*(void (**)(u8*))(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
+    (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x24))((u8*)&sp14, p + 0x3020);
+    (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x28))((u8*)&sp8, p + 0x3020);
+    fn_800CDCC4(p + 0xA8, (u8*)&sp14, (u8*)&sp8);
+    Stitching_Objects_UpdateBugs(p + 0xF4, a);
+    Stitching_Aim_Update(*(u8**)(p + 0xA4), a);
+}
+
+// 0x800D01D8
+// Writes the position (+0x58) and the Y axis of the orientation (+0x64) to the out vectors, and
+// stores the transformed result into the global at lbl_803C4298+4 (flag at +0xFC, vector at +0xF0).
+s32 Stitching_Camera_Update(u8* arg0, f32* arg1, f32* arg2) {
+    Vec3 axis;
+    f32 sp8[3];
+
+    arg1[0] = *(f32*)(arg0 + 0x58);
+    arg1[1] = *(f32*)(arg0 + 0x5C);
+    arg1[2] = *(f32*)(arg0 + 0x60);
+    axis = QuatGetAxisY((const Quat*)(arg0 + 0x64));
+    arg2[0] = axis.x;
+    arg2[1] = axis.y;
+    arg2[2] = axis.z;
+    u8* g = *(u8**)(lbl_803C4298 + 4);
+    *(u8*)(g + 0xFC) = 1;
+    fn_801455E0(sp8, arg0 + 0x64);
+    g = *(u8**)(lbl_803C4298 + 4);
+    *(f32*)(g + 0xF0) = sp8[0];
+    *(f32*)(g + 0xF4) = sp8[1];
+    *(f32*)(g + 0xF8) = sp8[2];
+    return 1;
+}
+}

@@ -31,9 +31,7 @@ void  PathSetNodeLoopEffect(u8* arg0, s32 arg1);
 void  fn_80016FD0(Character* c, int animate);
 void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
-u8*   Stitching_Objects_FindFreeStaple(u8* a);                                    // 0x800C79C0
-u8*   fn_800C73EC(u8* h);                                    // 0x800C73EC
-s32   fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);      // 0x801B5510
+
 void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
 u8*   ObjDbLookup(void* db, s32 id);
 u8*   ObjRefDtor(u8* ref, s32 flags);
@@ -55,7 +53,7 @@ extern void* lbl_805FB0DC;
 extern u8 lbl_805FB0E0;
 extern s32 lbl_805FB0E8;
 extern s32 lbl_805FB0F8;
-extern f32 lbl_805FE510;                   // 0.0f
+
 extern f32 lbl_805FEB0C;                   // 0.0f
 extern f32 lbl_805FEB80;                   // 0.8f
 extern f32 lbl_805FEB48;                   // 2.0f
@@ -73,9 +71,7 @@ void  PathSetNodeLoopEffect(u8* arg0, s32 arg1);
 void  fn_80016FD0(Character* c, int animate);
 void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
-u8*   Stitching_Objects_FindFreeStaple(u8* a);                                    // 0x800C79C0
-u8*   fn_800C73EC(u8* h);                                    // 0x800C73EC
-s32   fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);      // 0x801B5510
+
 void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
 u8*   ObjDbLookup(void* db, s32 id);
 u8*   ObjRefDtor(u8* ref, s32 flags);
@@ -102,7 +98,7 @@ extern void* lbl_805FB0DC;
 extern u8 lbl_805FB0E0;
 extern s32 lbl_805FB0E8;
 extern s32 lbl_805FB0F8;
-extern f32 lbl_805FE510;                   // 0.0f
+
 extern f32 lbl_805FEB0C;                   // 0.0f
 extern f32 lbl_805FEB80;                   // 0.8f
 extern f32 lbl_805FEB48;                   // 2.0f
@@ -258,32 +254,6 @@ void StartNISFSM(u32 a0) {
                     if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) && *(u8*)(e + 0x895) == 0) {
                         EventSend(gEventMgr, e, NULL, 0x4F9213C1u, 0, 0, 0, 0);
                     }
-                }
-            }
-        }
-    }
-}
-
-// 0x800CC52C
-// Stitching reticle: once the shot is ready, looks up the weapon slot's transformed origin and
-// tries to fire; on success clears bit 0 of the flags in the object returned by fn_800C73EC.
-void Stitching_Reticle_ReadyToFire(void* a0) {
-    u8* r = (u8*)a0;
-    if (r != NULL && *(s32*)(r + 0x268) == 0 && *(s32*)(r + 0x26C) != 0) {
-        u8* v = Stitching_Objects_FindFreeStaple((u8*)*(u8**)(r + 0x264));
-        *(u8**)(r + 0x268) = v;
-        if (v != 0) {
-            u8* obj = fn_800C73EC(v);
-            if (obj != NULL) {
-                const f32 k = lbl_805FE510;
-                u8* m = *(u8**)(r + 0x98) + *(s32*)(r + 0x270) * 0xC8;
-                // transform of the (k, k, k) point by the 3x4 matrix at m + 8
-                f32 pos[3];
-                pos[0] = *(f32*)(m + 0x2C) + (*(f32*)(m + 0x20) * k + (*(f32*)(m + 0x8) * k + *(f32*)(m + 0x14) * k));
-                pos[1] = *(f32*)(m + 0x30) + (*(f32*)(m + 0x24) * k + (*(f32*)(m + 0xC) * k + *(f32*)(m + 0x18) * k));
-                pos[2] = *(f32*)(m + 0x34) + (*(f32*)(m + 0x28) * k + (*(f32*)(m + 0x10) * k + *(f32*)(m + 0x1C) * k));
-                if (fn_801B5510(r, obj, *(s32*)(m + 0x4), pos, 1) != 0) {
-                    *(s32*)(*(u8**)(obj + 0x4) + 0x20) &= ~1;
                 }
             }
         }

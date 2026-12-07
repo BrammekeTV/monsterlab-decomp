@@ -99,11 +99,6 @@ extern "C" f32 fn_80094F98(u8* a3) {
     return *(f32*)(a3 + 0x35C);
 }
 
-// 0x800C8A5C
-extern "C" f32 Stitching_Score_GetMeter(u8* a3) {
-    return *(f32*)(a3 + 0x0);
-}
-
 // 0x8009A63C
 extern "C" f32 fn_8009A63C(u8* a3) {
     return *(f32*)(a3 + 0x1C0);

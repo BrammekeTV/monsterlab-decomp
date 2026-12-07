@@ -137,12 +137,6 @@ u8* fn_800C7A70(u8* self, f32* pos) {
     return NearestActiveEntry(self + 0x7E4, *(s32*)(self + 0x1788), pos);
 }
 
-// 0x800C7B84
-// Nearest active entry of the first table (0x14, count at +0x1784) to pos.
-u8* Stitching_Objects_NearestBug(u8* self, f32* pos) {
-    return NearestActiveEntry(self + 0x14, *(s32*)(self + 0x1784), pos);
-}
-
 // Ring-buffer slot check used by fn_800C7C98: is `idx` inside the occupied span [S+8, S+0xC]
 // (wrapping at the capacity S+0x10)?
 static BOOL RingIndexValid(u8* s, s32 idx) {

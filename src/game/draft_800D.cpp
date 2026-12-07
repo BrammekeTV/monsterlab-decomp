@@ -5,7 +5,7 @@
 extern "C" {
 int   SysSprintf(char* buf, const char* fmt, ...);                 // 0x80142EF8
 void  ExperimentBase_Delete(u8* p, s32 a);                                   // 0x8006FAF4
-void  fn_801455E0(f32* out, u8* quat);                    // 0x801455E0
+
 u8*   fn_801B3308(void);                                           // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                 // 0x801B3378
 void  fn_801C83AC(u8* mgr, u8* item);                              // 0x801C83AC
@@ -40,7 +40,7 @@ void  fn_800D14F0(u8* p);
 extern void* gObjDb;
 extern u8  lbl_8035FB30[];          // 0x8035FB30 (vtable)
 extern u8  lbl_8035FC08[];          // 0x8035FC08 (object db vtable)
-extern u8  lbl_803C4298[];          // 0x803C4298
+
 extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
 extern f32 lbl_805FE5B8;            // 0x805FE5B8 (0.0)
 extern f32 lbl_805FE5DC;            // 0x805FE5DC
@@ -75,30 +75,6 @@ static inline void ObjDbDestroy(void) {
         }
     }
     gObjDb = NULL;
-}
-
-// 0x800D01D8
-// Writes the position (+0x58) and the Y axis of the orientation (+0x64) to the out vectors, and
-// stores the transformed result into the global at lbl_803C4298+4 (flag at +0xFC, vector at +0xF0).
-s32 Stitching_Camera_Update(u8* arg0, f32* arg1, f32* arg2) {
-    Vec3 axis;
-    f32 sp8[3];
-
-    arg1[0] = *(f32*)(arg0 + 0x58);
-    arg1[1] = *(f32*)(arg0 + 0x5C);
-    arg1[2] = *(f32*)(arg0 + 0x60);
-    axis = QuatGetAxisY((const Quat*)(arg0 + 0x64));
-    arg2[0] = axis.x;
-    arg2[1] = axis.y;
-    arg2[2] = axis.z;
-    u8* g = *(u8**)(lbl_803C4298 + 4);
-    *(u8*)(g + 0xFC) = 1;
-    fn_801455E0(sp8, arg0 + 0x64);
-    g = *(u8**)(lbl_803C4298 + 4);
-    *(f32*)(g + 0xF0) = sp8[0];
-    *(f32*)(g + 0xF4) = sp8[1];
-    *(f32*)(g + 0xF8) = sp8[2];
-    return 1;
 }
 
 // 0x800D0C40

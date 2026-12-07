@@ -18,11 +18,6 @@ extern "C" void fn_800CA92C(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x4) = f1;
 }
 
-// 0x800CD018
-extern "C" void Stitching_Aim_SetAngle(u8* a3, f32 f1) {
-    *(f32*)(a3 + 0x7D0) = f1;
-}
-
 // 0x800D9180
 extern "C" void fn_800D9180(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x18) = f1;
