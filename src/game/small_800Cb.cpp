@@ -9,8 +9,8 @@ extern "C" {
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
 u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (deleting dtor)
-void  fn_8010B4C0(u8* obj, s32 v);                              // 0x8010B4C0
-f32   fn_8010B05C(u8* obj, s32 i);                              // 0x8010B05C
+void  SegmentRing_Delete(u8* obj, s32 v);                              // 0x8010B4C0
+f32   PathPoints_GetSegmentLength(u8* obj, s32 i);                              // 0x8010B05C
 void  Stitching_Objects_Register(u8* p);                                       // 0x800C76F4
 void   fn_800C8300(u8* p);                                       // 0x800C8300
 void  Stitching_Score_Recompute(u8* p);                                       // 0x800C8A74
@@ -94,24 +94,24 @@ u8* TrackPieceGroups_Delete(u8* p, s32 del) {
 }
 
 // 0x800C4224
-// Sums fn_8010B05C(list, i) over the list at +0x2A0 for i = 0 .. count-2, where count is the word at +0x24
+// Sums PathPoints_GetSegmentLength(list, i) over the list at +0x2A0 for i = 0 .. count-2, where count is the word at +0x24
 // of that list (the last entry is skipped). Returns the total.
 f32 PathTrackPiece_GetLength(u8* p) {
     f32 sum = lbl_805FE3A0;
     s32 i = 0;
     while (i != *(s32*)(*(u8**)(p + 0x2a0) + 0x24) - 1) {
-        sum += fn_8010B05C(*(u8**)(p + 0x2a0), i);
+        sum += PathPoints_GetSegmentLength(*(u8**)(p + 0x2a0), i);
         i++;
     }
     return sum;
 }
 
 // 0x800C42FC
-// Deleting destructor: releases the sub-object at +0xD8 (fn_8010B4C0 with -1), base dtor TrackRing_Delete
+// Deleting destructor: releases the sub-object at +0xD8 (SegmentRing_Delete with -1), base dtor TrackRing_Delete
 // on p, then frees p if del > 0.
 u8* PathTrackRing_Delete(u8* p, s32 del) {
     if (p) {
-        fn_8010B4C0(p + 0xd8, -1);
+        SegmentRing_Delete(p + 0xd8, -1);
         TrackRing_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }

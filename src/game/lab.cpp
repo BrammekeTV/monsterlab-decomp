@@ -219,7 +219,7 @@ void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
 
 s32   UIEntity_SwapEntity(void* obj, void* data);                   // 0x801A3010
 
-void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
 void  WorldPreUpdate(void* world);                          // 0x80130418
 
@@ -2023,7 +2023,7 @@ void Troublescope_Update(void) {
         }
     }
     u8* picker = *(u8**)(lbl_805FAF80 + 8);
-    if (picker != NULL && fn_801B7198(picker + 0x140, 0) != NULL) {
+    if (picker != NULL && EntityHandle_Resolve(picker + 0x140, 0) != NULL) {
         s32 i;
         WorldPreUpdate(gWorldState);
         for (i = 0; i < lbl_805FB034; i++) {
@@ -2057,7 +2057,7 @@ void Troublescope_Update(void) {
         f32 x = *(f32*)(obj + 0x14);
         f32 y = *(f32*)(obj + 0x18);
         f32 z = *(f32*)(obj + 0x1C);
-        void* anim = fn_801B7198(obj + 0x140, 0);
+        void* anim = EntityHandle_Resolve(obj + 0x140, 0);
         if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
             x += lbl_80346020[0];
             y += lbl_80346020[1];
@@ -7629,7 +7629,7 @@ void fn_801179C8(u8* arg0) {
     f32 p0 = *(f32*)(e + 0x14);
     f32 p1 = *(f32*)(e + 0x18);
     f32 p2 = *(f32*)(e + 0x1C);
-    u8* anim = (u8*)fn_801B7198(e + 0x140, 0);
+    u8* anim = (u8*)EntityHandle_Resolve(e + 0x140, 0);
     if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
         p0 += lbl_8034602C[0];
         p1 += lbl_8034602C[1];

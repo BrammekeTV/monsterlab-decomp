@@ -10,7 +10,7 @@ s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, 
 u8*   ExperimentBase_Construct(u8* self, s32 n);                                         // 0x8006FA74 (base ctor, returns self)
 void  GestureTest_Init(u8* p);                                                   // 0x800D0DC0
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
-void* fn_801B7198(void* anim, s32 a);                                       // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
 u8*   fn_801BE620(u8* list, s32 a, u8* b, u8* c, s32 d, s32 e);             // 0x801BE620 (spawns a list entry, returns it)
 void  fn_801BF398(u8* list, u8* item);                                      // 0x801BF398 (removes an entry from the list)
 s32   fn_801ED368(u8* ref);                                                 // 0x801ED368
@@ -122,7 +122,7 @@ static s32 UpdateBeamEnds(u8* p) {
     *(f32*)(p + 0x24) = v[2];
 
     s32 id = fn_801ED538(p + 0xC);
-    u8* target = (u8*)fn_801B7198(&id, 0);
+    u8* target = (u8*)EntityHandle_Resolve(&id, 0);
     if (target != NULL && (*(u32*)(*(u8**)(target + 4) + 0x1C) & 0x10)) {
         f32 drop = -*(f32*)(target + 0x7D4);
         *(f32*)(p + 0x1C) = *(f32*)(p + 0x1C) + 0.0f;

@@ -15,7 +15,7 @@ s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 s32    TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
 
-void*  fn_801B7198(void* anim, s32 a);                          // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
 u8*    fn_801C6BCC(u8* key);                                    // 0x801C6BCC
 s32    fn_801C71EC(u8* key);                                    // 0x801C71EC
 void   fn_801D6780(void);                                       // 0x801D6780
@@ -173,7 +173,7 @@ void fn_801EDA4C(u8* out, u8* a1) {
         s32 v = lbl_805FB6B8;
         if (NodeRefIsId(w)) v = (s32)w;
         s32 sp10 = v;
-        u8* r = (u8*)fn_801B7198(&sp10, 0);
+        u8* r = (u8*)EntityHandle_Resolve(&sp10, 0);
         if (r != NULL) {
             u8* q = *(u8**)(r + 4);
             *(f32*)(out + 0x0) = *(f32*)(q + 0xC);

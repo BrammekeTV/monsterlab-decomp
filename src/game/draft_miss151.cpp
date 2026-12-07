@@ -8,7 +8,7 @@ void* ObjAlloc(u32 size);                                       // 0x801D4414
 u32   StringHash(const char* s);                                // 0x801EB704
 void* fn_80070400(u8* obj);                                     // 0x80070400
 s32   WeldingPlate_ClassifyTexture(u8* p);                  // 0x80079440
-void  fn_8010B2D8(u8* p, u8* item);                             // 0x8010B2D8
+void  SegmentPath_Build(u8* p, u8* item);                             // 0x8010B2D8
 void  fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos); // 0x801B7410
 s32   fn_801B7C58(u8* a, void* b, f32 dt);                    // 0x801B7C58
 void* memset(void* p, int c, unsigned long n);
@@ -68,16 +68,16 @@ void fn_80075E8C(u8* obj) {
         u32 id = *(u32*)(entry + 0x2C);
         switch (id) {
         case 0x68702C6Cu:
-            fn_8010B2D8(obj + 0x224, entry);
+            SegmentPath_Build(obj + 0x224, entry);
             break;
         case 0xA255EB5Bu:
-            fn_8010B2D8(obj + 0x230, entry);
+            SegmentPath_Build(obj + 0x230, entry);
             break;
         case 0x27D89125u:
-            fn_8010B2D8(obj + 0x20C, entry);
+            SegmentPath_Build(obj + 0x20C, entry);
             break;
         case 0xEDFD5612u:
-            fn_8010B2D8(obj + 0x218, entry);
+            SegmentPath_Build(obj + 0x218, entry);
             break;
         }
         i += 1;

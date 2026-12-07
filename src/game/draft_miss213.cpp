@@ -146,7 +146,7 @@ static u8* Ring213Push(u8* o) {
 // 0x8010B2D8
 // Builds the segment array of a path: for each pair of consecutive 0x28-byte points, stores the
 // start position, the delta to the next point and the delta length; sums the lengths at +8.
-void fn_8010B2D8(u8* arg0, u8* arg1) {
+void SegmentPath_Build(u8* arg0, u8* arg1) {
     s32 n = *(s32*)(arg1 + 0x24) - 1;
     *(s32*)(arg0 + 0x4) = n;
     *(void**)(arg0 + 0x0) = MemAllocDefault(n * 0x1C);
@@ -178,7 +178,7 @@ void fn_8010B2D8(u8* arg0, u8* arg1) {
 // Appends one segment per point pair of arg1 to the ring buffer in arg0: start position is the
 // newest ring segment's position advanced by its direction scaled len/len, delta is the point
 // delta rotated by the 3x3 matrix arg2 (columns summed), then its length at +0x18.
-void fn_8010BB64(u8* arg0, u8* arg1, u8* arg2) {
+void SegmentRing_Append(u8* arg0, u8* arg1, u8* arg2) {
     s32 off = 0;
     s32 n = *(s32*)(arg1 + 0x24) - 1;
     if (n <= 0) return;

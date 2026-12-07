@@ -24,7 +24,7 @@ void fn_8032F1E8(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 
 u8* fn_800C0BA4(u8* p, s32 del);
 
 s32 fn_801ED538(u8* p);
-void* fn_801B7198(void* anim, s32 a);
+void* EntityHandle_Resolve(void* anim, s32 a);
 u8* AnimDefFindByHandle(u8* defs, s32 idx);
 void fn_8017493C(void* p);
 void fn_8018C4D8(u8* p);
@@ -117,7 +117,7 @@ void fn_800E4CB0(u8* arg0) {
     u8* item;
     u8* b;
     handle = fn_801ED538(arg0 + 0x58);
-    anim = (u8*)fn_801B7198(&handle, 0);
+    anim = (u8*)EntityHandle_Resolve(&handle, 0);
     if (anim != NULL) {
         if (*(s32*)(arg0 + 0x5C) != 0) {
             item = AnimDefFindByHandle(*(u8**)(*(u8**)(anim + 0x9C) + 0x48), *(s32*)(arg0 + 0x5C));

@@ -52,7 +52,7 @@ u8*    fn_8016B50C(void* a, s32 b);                              // 0x8016B50C
 u8*    fn_801ABF0C(u8* table, u32 hash, s32 key);                // 0x801ABF0C
 u8*    fn_801AC024(u8* table, u32 hash, s32 key, u8* prev);      // 0x801AC024
 void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
-void*  fn_801B7198(void* anim, s32 a);                           // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
 s32    fn_801BC4C4(u8* a, s32 b);                                // 0x801BC4C4
@@ -358,7 +358,7 @@ f32 fn_801EDD00(u8* ref) {
         s32 v = lbl_805FB6B8;
         if (NodeRefIsId(w)) v = (s32)w;
         s32 tmp = v;
-        u8* r = (u8*)fn_801B7198(&tmp, 0);
+        u8* r = (u8*)EntityHandle_Resolve(&tmp, 0);
         if (r != NULL) return *(f32*)(r + 0x14);
         return 0.0f;
     }

@@ -16,7 +16,7 @@ void  fn_8015D660(void);                                           // 0x8015D660
 void  fn_80188E5C(u8* p);                                          // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);               // 0x80188EDC (text size)
 void  fn_80188F00(const char* fmt, ...);                           // 0x80188F00
-void* fn_801B7198(void* anim, s32 a);                              // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                              // 0x801B7198
 s32   fn_801C6564(f32 v);                                          // 0x801C6564
 s32   fn_801C6604(s32 a3);                                         // 0x801C6604
 const char* fn_801C6618(s32 a, s32 b);                             // 0x801C6618
@@ -162,7 +162,7 @@ static void ReleaseVoice(u8* v, s32 saved) {
         *(u8**)(lbl_8051E6A8 + parent * 0x114 + 0xC) = NULL;
     }
     s32 sp8 = *(s32*)(v + 0x44);
-    u8* anim = (u8*)fn_801B7198(&sp8, 0);
+    u8* anim = (u8*)EntityHandle_Resolve(&sp8, 0);
     if (anim != NULL && *(s32*)(anim + 0xAC) == *(s32*)(v + 0x0)) {
         *(s32*)(anim + 0xAC) = -1;
     }

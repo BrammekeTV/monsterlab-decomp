@@ -18,7 +18,7 @@ s32   CameraMode_Update(u8* p, f32 dt);                           // 0x800DECD8
 BOOL  fn_80147554(s32 button);                              // 0x80147554
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
-void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
 f32   fn_801F60F8(f32 farg0, f32 farg1);                    // 0x801F60F8
 void  fn_801F6B78(u8* p, f32* v);                           // 0x801F6B78
@@ -245,7 +245,7 @@ s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     u8* ent;
     if (*(s32*)(arg0 + 0x68) != 0) {
         u32 handle = *(u32*)(arg0 + 0x6C);
-        ent = (u8*)fn_801B7198(&handle, 0);
+        ent = (u8*)EntityHandle_Resolve(&handle, 0);
     } else {
         ent = NULL;
     }

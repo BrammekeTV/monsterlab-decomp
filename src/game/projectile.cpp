@@ -152,7 +152,7 @@ static const u32 kSurfaceHash[16] = {
 
 void  Entity_HandleEvent(u8* obj, u8* event);
 
-void* fn_801B7198(void* anim, s32 a);
+void* EntityHandle_Resolve(void* anim, s32 a);
 
 int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 
@@ -1142,7 +1142,7 @@ s32 Projectile_SweepZoneObjects(u8* arg0) {
 void Projectile_HandleEvent(u8* arg0, u8* arg1) {
     if (((*(u32*)arg1 >> 0x14) & 0x7F) == 1) {
         u32 id = *(u32*)arg1;
-        u8* rec = (u8*)fn_801B7198(&id, 1);
+        u8* rec = (u8*)EntityHandle_Resolve(&id, 1);
         *(u8**)(arg0 + 0x24C) = rec;
         if (rec != NULL) {
             u8* sub = *(u8**)(rec + 0x9C);

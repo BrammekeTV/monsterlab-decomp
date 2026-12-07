@@ -15,7 +15,7 @@ extern "C" {
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
 
-void fn_8010B200(f32* out, void* a, f32 t);   // 0x8010B200
+void SegmentPath_GetPointAt(f32* out, void* a, f32 t);   // 0x8010B200
 
 extern u8 lbl_803C4298[];               // 0x803C4298
 
@@ -54,7 +54,7 @@ void Token_UpdateMove(u8* arg0, f32 dt) {
     f32 frac = t / *(f32*)(arg0 + 0x264);
     *(f32*)(arg0 + 0x268) = t;
     if (frac > 1.0f) frac = 1.0f;
-    fn_8010B200(pos, *(void**)(arg0 + 0x270), frac);
+    SegmentPath_GetPointAt(pos, *(void**)(arg0 + 0x270), frac);
     u8* o = *(u8**)(arg0 + 0x4);
     *(f32*)(o + 0x0) = pos[0];
     *(f32*)(o + 0x4) = pos[1];
@@ -66,7 +66,7 @@ void Token_UpdateMove(u8* arg0, f32 dt) {
     if (frac >= 1.0f) {
         *(u8*)(arg0 + 0x26C) = 0;
         EventSend(gEventMgr, arg0, NULL, 0x3B46FE41u, 0, 0, 1, 0);
-        fn_8010B200(pos, *(void**)(arg0 + 0x270), 0.0f);
+        SegmentPath_GetPointAt(pos, *(void**)(arg0 + 0x270), 0.0f);
         o = *(u8**)(arg0 + 0x4);
         *(f32*)(o + 0x0) = pos[0];
         *(f32*)(o + 0x4) = pos[1];

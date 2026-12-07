@@ -433,7 +433,7 @@ void fn_8010AB70(void) {
 // 0x8010B184
 // Resets a buffer holder: frees the buffer at +0 if set, clears +0 and +4, sets the float at +8 to
 // lbl_805FEC50, and frees the holder when del > 0. Returns p (no-op for null).
-void* fn_8010B184(void* p, s32 del) {
+void* SegmentPath_Delete(void* p, s32 del) {
     if (p != 0) {
         u8* o = (u8*)p;
         if (*(void**)o != 0) BufferFree(*(void**)o);
@@ -448,7 +448,7 @@ void* fn_8010B184(void* p, s32 del) {
 // 0x8010B4C0
 // Deleting-destructor helper: sets the two words at +0xB04 and +0xB00 to -1 and frees obj when del > 0.
 // Returns nothing (matches the existing prototype used by callers in small_800Cb.cpp).
-void fn_8010B4C0(u8* obj, s32 del) {
+void SegmentRing_Delete(u8* obj, s32 del) {
     if (obj == 0) return;
     *(s32*)(obj + 0xB04) = -1;
     *(s32*)(obj + 0xB00) = -1;
@@ -458,7 +458,7 @@ void fn_8010B4C0(u8* obj, s32 del) {
 // 0x8010BF6C
 // Advances a ring index at +0xB00 (modulus at +0xB08) count times. When the index equals the value at
 // +0xB04 it resets both to -1 instead.
-void fn_8010BF6C(u8* obj, s32 count) {
+void SegmentRing_PopFront(u8* obj, s32 count) {
     for (s32 i = 0; i < count; ++i) {
         s32 cur = *(s32*)(obj + 0xB00);
         if (*(s32*)(obj + 0xB04) == cur) {

@@ -149,7 +149,7 @@ void fn_8010A28C(void) {
 // 0x8010B50C
 // Looks up entry arg1->idx in the ring at +0xB0C (start/end window at +0xB00/+0xB04, count at +0xB08)
 // and writes its position (3 floats at +0xC..+0x14) to out. Entry is NULL when out of range.
-void fn_8010B50C(u8* out, u8* arg1) {
+void SegmentRing_GetPosition(u8* out, u8* arg1) {
     s32 idx = *(s32*)(arg1 + 0x4);
     s32 pos = idx;
     s32 n = 0;

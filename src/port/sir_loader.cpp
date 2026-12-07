@@ -2235,7 +2235,7 @@ static SirError EntityPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 
         if (LevelSpan(machine, FSM_USED, imageSize, &m) && (e = FsmPlan(plan, image, imageSize, machine)) != SIR_OK) return e;
     }
     // Type 8 (fn_8006D2D0, a trigger volume) and type 9 (fn_8006F6BC, derived from it) have more behind the common part: +0x1BC a float, +0x1C4 four
-    // action words, +0x1FE a u16, +0x204 a filter and +0x208 a word. The filter (fn_801B7A4C): +0x00 a list
+    // action words, +0x1FE a u16, +0x204 a filter and +0x208 a word. The filter (EntityFilter_Passes): +0x00 a list
     // of ids, +0x04 how many entity ids it holds or +0x08 how many definition ids, +0x0C flags.
     if ((kind == 8 || kind == 9) && (u64)off + 0x20C <= imageSize) {
         if (!PlanAdd(plan, off + 0x1BC, 4, REGION_U32_ARRAY) || !PlanAdd(plan, off + 0x1C4, 0x10, REGION_U32_ARRAY) ||

@@ -169,7 +169,7 @@ void fn_8010A678(void) {
 // Distance between control point arg1 and the next one (or the previous one, for the last
 // index) in the list at arg0[0] (stride 0x28, count at +0x24). Returns sqrt of the squared
 // distance when it is greater than lbl_805FEC18, else lbl_805FEC18.
-f32 fn_8010B05C(u8* arg0, s32 arg1) {
+f32 PathPoints_GetSegmentLength(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0x24);
     s32 j = (arg1 >= count - 1 || arg1 < 0) ? -1 : arg1 + 1;
     u8* base = *(u8**)arg0;
@@ -190,7 +190,7 @@ f32 fn_8010B05C(u8* arg0, s32 arg1) {
 // 0x8010B200
 // Walks the segment list at arg1 (base +0, count +4, total +8) with distance farg0 scaled by
 // the total, and writes the interpolated point into arg0 (stride 0x1C, duration at +0x18).
-void fn_8010B200(f32* arg0, u8* arg1, f32 farg0) {
+void SegmentPath_GetPointAt(f32* arg0, u8* arg1, f32 farg0) {
     f32 total = *(f32*)(arg1 + 0x8);
     s32 count = *(s32*)(arg1 + 0x4);
     u8* base = *(u8**)arg1;

@@ -111,7 +111,7 @@ s32 fn_801AA974(u8* p, s32 unused, s32 dir, f32 t) {
 
 // 0x801B7A4C
 // Filter test: is the object allowed by the id lists in p? Returns 1 when it passes.
-s32 fn_801B7A4C(u8* p, u8* obj) {
+s32 EntityFilter_Passes(u8* p, u8* obj) {
     if (obj == 0) return 0;
     u32 flags = *(u32*)(p + 0xC);
     if (flags != 0 && (flags & 1) != 0) {
@@ -144,7 +144,7 @@ s32 fn_801B7A4C(u8* p, u8* obj) {
 // 0x801B7C5C
 // Ping-pong a value (float at +0x30 of obj's virtual slot 0xC result) between 0 and 1 by dt * speed (p+0).
 // Returns 2.
-s32 fn_801B7C5C(u8* p, u8* obj, f32 dt) {
+s32 BounceOverlayAlphaTask_Update(u8* p, u8* obj, f32 dt) {
     if (*(u8*)(p + 0x7F) != 0x20) return 2;
     f32 speed = *(f32*)(p + 0x0);
     f32 cur = *(f32*)((*(VFn*)(*(u8**)obj + 0xC))(obj) + 0x30);

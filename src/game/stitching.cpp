@@ -206,11 +206,11 @@ s32   fn_800CD4E8(u8* p);                                       // 0x800CD4E8
 
 s32   fn_800CD744(u8* p);                                       // 0x800CD744
 
-void  fn_8010B4AC(u8* a3);                                      // 0x8010B4AC
+void  SegmentRing_Construct(u8* a3);                                      // 0x8010B4AC
 
-void  fn_8010B4C0(u8* obj, s32 v);                              // 0x8010B4C0
+void  SegmentRing_Delete(u8* obj, s32 v);                              // 0x8010B4C0
 
-void  fn_8010B7C8(u8* arg0, u8* arg1, u8* arg2);                // 0x8010B7C8
+void  SegmentRing_FillTransformed(u8* arg0, u8* arg1, u8* arg2);                // 0x8010B7C8
 
 s32   fn_801449A4(f32* mat, f32* out);                          // 0x801449A4 (3x3 matrix to euler angles)
 
@@ -691,10 +691,10 @@ void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
     if (fn_800CD4E8(arg0) != 0) return;
     if (fn_800CD744(arg0) != 0) return;
 
-    fn_8010B4AC(ctx);
+    SegmentRing_Construct(ctx);
     u8* r25 = *(u8**)(arg0 + 0x2A0);
     TrackPiece_GetEntryMatrix(q30, arg1);
-    fn_8010B7C8(ctx, r25, q30);
+    SegmentRing_FillTransformed(ctx, r25, q30);
 
     for (s32 i = 0; i < *(s32*)(arg0 + 0x394); i++) {
         u8* res = fn_800C7974(*(u8**)(arg0 + 0x5AC));
@@ -764,7 +764,7 @@ void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
     }
     fn_800CA290(arg0, ctx);
     Stitching_Tile_SpawnBugs(arg0);
-    fn_8010B4C0(ctx, -1);
+    SegmentRing_Delete(ctx, -1);
 }
 
 // 0x800C924C

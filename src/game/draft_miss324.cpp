@@ -18,7 +18,7 @@ void  fn_80336FE0(void* base, s32 n, s32 size, void* cmp);      // 0x80336FE0 (s
 f64   fn_8033F20C(f64 x, f64 y);                                // 0x8033F20C (pow)
 u32   RandomU32(void);                                          // 0x80143460
 BOOL  ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
-void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 s32   fn_801FF154(u8* audio, void* desc);                       // 0x801FF154
 s32   fn_801FF090(u8* audio, void* desc);                       // 0x801FF090
 s32   fn_801FE52C(u8* audio, void* desc, s32 c);                // 0x801FE52C
@@ -171,7 +171,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
                     d.b29 = *(u8*)(ent + 0x2E);
                     if (flags & 2) {
                         s32 key = *(s32*)(v + 0x4);
-                        d.owner = fn_801B7198(&key, 0);
+                        d.owner = EntityHandle_Resolve(&key, 0);
                         if (d.owner != NULL) {
                             *(s32*)(v + 0x14) = fn_801FF154(gAudio, &d);
                         } else {

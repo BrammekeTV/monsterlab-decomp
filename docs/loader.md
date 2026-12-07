@@ -1060,7 +1060,7 @@ Read when the first map level (`village_level.sir`) starts:
   `EntityRefreshLinks` wakes a sleeping entity (vtable slot 0x30) only when `+0x28 > 0` and the position
   lies in a loaded zone's box. Types 8 (`fn_8006D2D0`, trigger volume) and 9 (`fn_8006F6BC`) have fields
   behind the common part: `+0x1BC` a float, `+0x1C4` four action words, `+0x1FE` a u16, `+0x204` a filter
-  (`fn_801B7A4C`: `+0x00` list of ids, `+0x04` / `+0x08` its length as entity or definition ids, `+0x0C`
+  (`EntityFilter_Passes`: `+0x00` list of ids, `+0x04` / `+0x08` its length as entity or definition ids, `+0x0C`
   flags), `+0x208` a word.
 - **Camera objects** (a slot's objects, `+0xA8`): every type starts the same way (`CameraMode_Update`,
   `fn_800DE678`): `+0x0C` how many boundary nodes, `+0x10` the nodes (0x14 bytes: a word, a

@@ -107,7 +107,7 @@ void  Particle_SetLifetime(u8* node, f32 v);                               // 0x
 f32   ScalarMax(f32* out, f32* a, f32* b);                      // 0x801CE76C (max)
 void   ScalarAdd(f32* out, f32* a, f32* b);                      // 0x801CE78C (a + b)
 void  ScalarSqrt(f32* out, f32* in);                             // 0x801CE7A0 (sqrt, 0 for <= 0)
-void  fn_801B72A0(u8* p, u8* target);                            // 0x801B72A0
+void  EntityHandle_Pack(u8* p, u8* target);                            // 0x801B72A0
 s32   fn_801FE308(u8* slot);                                     // 0x801FE308 (allocate voice for slot)
 void  fn_801FF2A8(u8* audio, s32 handle);                        // 0x801FF2A8
 void fn_80202B8C(u8* arg0);                                          // 0x80202B8C (voice callback)
@@ -319,7 +319,7 @@ s32 fn_801FE52C(u8* audio, u8* desc, s32 mode) {
         *(s32*)(slot + 0x10) = mode;
         if (mode == 3) {
             sp8 = lbl_805FB6B8;
-            fn_801B72A0((u8*)&sp8, *(u8**)(desc + 0x8));
+            EntityHandle_Pack((u8*)&sp8, *(u8**)(desc + 0x8));
             *(s32*)(slot + 0x44) = sp8;
             *(s32*)(slot + 0x48) = fn_801B62C8(*(u8**)(desc + 0x8));
             *(f32*)(slot + 0x3C) = *(f32*)(desc + 0x24);

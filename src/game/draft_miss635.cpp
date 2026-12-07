@@ -60,7 +60,7 @@ extern f32 lbl_805FFAE0;            // 0x805FFAE0 (-epsilon)
 // Fills the 100-entry ring of 0x1C-byte segment records at arg0+8 from the segment list in arg1:
 // each entry gets the start point, the start-to-end delta and its length. Returns arg0.
 // (The original square root is a frsqrte + two Newton steps; sqrtf matches to float precision.)
-u8* fn_8010B5A0(u8* arg0, u8* arg1) {
+u8* SegmentRing_Fill(u8* arg0, u8* arg1) {
     s32 n = *(s32*)(arg1 + 0x24) - 1;
     s32 off = 0;
     *(s32*)(arg0 + 0xB08) = 100;

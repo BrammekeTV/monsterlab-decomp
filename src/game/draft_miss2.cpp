@@ -364,7 +364,7 @@ void Entity_Teardown(u8* arg0) {
 // bit 19 = valid, bit 18 selects the table (+0x94 count / +0x120 array, or +0x98 / +0x12C),
 // the zone index is bits 16-17 (or bits 7-15 when those are 3) and the entry index bits 2-15
 // (or bits 2-6). Returns NULL when invalid, the zone is not loaded or the index is out of range.
-void* fn_801B7198(void* arg0, s32 arg1) {
+void* EntityHandle_Resolve(void* arg0, s32 arg1) {
     u32 w = *(u32*)arg0;
     if (!((w >> 19) & 1)) return NULL;
     u32 mode = (w >> 16) & 3;

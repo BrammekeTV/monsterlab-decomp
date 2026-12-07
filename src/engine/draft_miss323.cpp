@@ -44,7 +44,7 @@ void   fn_8015D5A4(void);
 
 void   fn_80188E5C(u8* p);
 void   fn_80188ED4(s32 a);
-void*  fn_801B7198(void* anim, s32 a);                         // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                         // 0x801B7198
 s32    fn_801C63E4(const char* name);                          // 0x801C63E4
 void   fn_801C64E8(void);                                      // 0x801C64E8
 BOOL   fn_801E6BD0(u8* obj, u32* handle);
@@ -162,7 +162,7 @@ static void SoundSlotFree(u8* p, u8* voices) {
         *(s32*)(voices + voiceIdx * 0x114 + 0xC) = 0;
     }
     u32 anim = *(u32*)(p + 0x44);
-    u8* a = (u8*)fn_801B7198(&anim, 0);
+    u8* a = (u8*)EntityHandle_Resolve(&anim, 0);
     if (a != NULL && *(s32*)(a + 0xAC) == *(s32*)(p + 0x0)) {
         *(s32*)(a + 0xAC) = -1;
     }

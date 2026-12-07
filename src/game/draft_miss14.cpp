@@ -19,7 +19,7 @@ void   CIAnimatedProp_StartInfluenceBlend(u8* p);                               
 u64    fn_801425DC(u8* timer);                                       // 0x801425DC
 f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE30
 
-void*  fn_801B7198(void* anim, s32 a);                               // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                               // 0x801B7198
 s32    fn_801ED538(u8* a3);                                          // 0x801ED538
 u8*    fn_801ED6E4(u32 a0);                                          // 0x801ED6E4
 BOOL   NetDriver_IsServerOrOffline(void);                                            // 0x801F5220
@@ -67,7 +67,7 @@ static u8* FindAnimatedPropByProp(u32 prop) {
             u8* obj = *(u8**)(*(u8**)(res + 0xA8) + i * 4);
             if (*(s32*)(obj + 0x8) == 0xF) {
                 s32 h = fn_801ED538(obj + 0x58);
-                if (fn_801B7198(&h, 0) == (void*)(uintptr_t)prop) return obj;
+                if (EntityHandle_Resolve(&h, 0) == (void*)(uintptr_t)prop) return obj;
             }
         }
     }
@@ -80,7 +80,7 @@ static u8* FindAnimatedPropByProp(u32 prop) {
 static void UpdateInfluenceBlend(u8* p) {
     if (*(u8**)(p + 0x78) == NULL) return;
     s32 h = fn_801ED538(p + 0x58);
-    u8* anim = (u8*)fn_801B7198(&h, 0);
+    u8* anim = (u8*)EntityHandle_Resolve(&h, 0);
     void* obj = (*(void* (**)(void*))(*(u8**)anim + 0x10))(anim);
     f32 t = fn_8018BE30(obj, 0.0f);
     if (t == 1.0f) {

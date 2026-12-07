@@ -48,7 +48,7 @@ extern "C" void fn_800C72B4(u8* a3, s32 a4) {
 }
 
 // 0x8010BB54
-extern "C" void fn_8010BB54(u8* a3) {
+extern "C" void SegmentRing_Clear(u8* a3) {
     *(s32*)(a3 + 0xB04) = -1;
     *(s32*)(a3 + 0xB00) = -1;
 }
