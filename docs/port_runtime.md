@@ -412,7 +412,8 @@ What it does:
   that reached the left edge in the last frame and stayed in the left half is narrowed about the
   left edge instead of the centre (the battle's monster boxes keep to the sides of the wide picture);
   the same on the right. Menus, conversation boxes and anything across the middle stay centred, and
-  the cursor is never grouped. `--ui-centred` (`[display] ui_edges = 0`) centres everything as before.
+  so does anything the pointer can act on (pickable widgets, activation grids), so the pointer's mapping
+  and what a click hits are unchanged; the cursor is never grouped. `--ui-centred` (`[display] ui_edges = 0`) centres everything as before.
   2D the game places over a 3D position goes through `PortUiRatioFrom3D` (the battle's floating numbers).
   The mouse pointer goes through the same mapping (`PortGfxPointer`). All of this is in
   `gPortSettings` (port.h), which the settings screen will edit.

@@ -41,19 +41,22 @@ extern "C++" void* gScreenSets;        // 0x805FB654: the UI's screen sets (+0x7
 // Widescreen (16:9 with the 2D layer narrowed): ScreenSet_Draw calls this before each widget it draws (and with NULL
 // after a screen) to tag the draws that follow with the widget's group, its top-level ancestor on `screen`, in BP
 // PORT_BP_UI_GROUP. The renderer keeps groups that hug a side of the screen at that side (port_gfx_d3d11.cpp,
-// UiGroupShift). The cursor is never in a group: it stays where the pointer is. Nothing is written in 4:3 or with the
-// 2D layer stretched, so the display lists are the console's.
+// UiGroupShift). Bit 23 marks a group the pointer can act on (a widget in the chain is pickable, flag 0x200, or has an
+// activation grid, +0xBC): those are never moved, so what the pointer hits stays where it was. The cursor is never in a
+// group: it stays where the pointer is. Nothing is written in 4:3 or with the 2D layer stretched.
 extern "C" void PortUiGroupMark(u8* obj, u8* screen) {
     if (!gPortSettings.wide || gPortSettings.stretchUi) return;
     u32 id = 0;
     if (obj) {
         u8* cursor = gScreenSets ? *(u8**)((u8*)gScreenSets + 0x7C) : NULL;
         u8* top = obj;
+        u32 live = 0;
         for (u8* p = obj; p && p != screen; p = *(u8**)(p + 0x128)) {     // +0x128: the parent widget
             if (p == cursor) { top = NULL; break; }
+            if ((*(u32*)(p + 0x64) & 0x200) || *(s32*)(p + 0xBC) != 0) live = 0x800000;
             top = p;
         }
-        if (top) id = (((u32)(uintptr_t)top >> 2) & 0xFFFFFF) | 1;
+        if (top) id = (((u32)(uintptr_t)top >> 2) & 0x7FFFFF) | 1 | live;
     }
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = ((u32)PORT_BP_UI_GROUP << 24) | id;

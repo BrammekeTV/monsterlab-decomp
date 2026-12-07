@@ -223,18 +223,16 @@ void PortGfxSetFullscreen(BOOL on) {
 // cluster that reaches the left edge (within 5% of the width), stays in the left 3/8 and is less than 45% of the
 // screen high is narrowed about the left edge instead of the middle in the next frame: x * 0.75 - 0.25, so it keeps
 // its distance from that edge of the 16:9 picture; the same on the right. Everything else (menus, conversation boxes,
-// title art, anything across the middle) stays centred. The pointer takes the same way back.
-struct UiGroup { f32 x0, x1, y0, y1; };
+// title art, anything across the middle) stays centred, and so does a cluster with anything the pointer can act on
+// (PortUiGroupMark's bit 23): the pointer's mapping is unchanged, and a click lands where it did before.
+struct UiGroup { f32 x0, x1, y0, y1; BOOL live; };   // live: the pointer can act on it (never moved)
 static std::unordered_map<u32, UiGroup> sGroupsNow;       // this frame's groups, as drawn so far (drawing thread only)
 static std::unordered_map<u32, f32> sGroupShift;          // each group's shift, from the last frame
-struct UiSnap { f32 x0, x1, y0, y1, shift; };             // a snapped cluster where it is drawn, for the pointer
-static UiSnap sSnaps[32];
-static u32 sSnapCount;
-static std::mutex sSnapLock;
 static const f32 kUiNarrow = 0.75f;
 
 static f32 UiClusterShift(const UiGroup& u) {
     if (gPortSettings.uiCentred) return 0.0f;              // (the player's choice: all of the 2D layer centred)
+    if (u.live) return 0.0f;
     if (u.y1 - u.y0 > 0.9f) return 0.0f;
     if (u.x0 < -0.9f && u.x0 > -1.05f && u.x1 < -0.25f) return -(1.0f - kUiNarrow);
     if (u.x1 > 0.9f && u.x1 < 1.05f && u.x0 > 0.25f) return 1.0f - kUiNarrow;
@@ -242,7 +240,7 @@ static f32 UiClusterShift(const UiGroup& u) {
 }
 static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest x, lowest y, highest y (clip, not narrowed)
     auto it = sGroupsNow.find(id);
-    if (it == sGroupsNow.end()) { sGroupsNow[id] = {bnd[0], bnd[1], bnd[2], bnd[3]}; return; }
+    if (it == sGroupsNow.end()) { sGroupsNow[id] = {bnd[0], bnd[1], bnd[2], bnd[3], (id & 0x800000) != 0}; return; }
     UiGroup& u = it->second;
     u.x0 = std::min(u.x0, bnd[0]); u.x1 = std::max(u.x1, bnd[1]); u.y0 = std::min(u.y0, bnd[2]); u.y1 = std::max(u.y1, bnd[3]);
 }
@@ -275,18 +273,12 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
         if (r == i) continue;
         UiGroup& u = cl[r];
         u.x0 = std::min(u.x0, box[i].x0); u.x1 = std::max(u.x1, box[i].x1); u.y0 = std::min(u.y0, box[i].y0); u.y1 = std::max(u.y1, box[i].y1);
+        u.live |= box[i].live;
     }
     sGroupShift.clear();
-    std::lock_guard<std::mutex> lk(sSnapLock);
-    sSnapCount = 0;
     for (size_t i = 0; i < n; i++) {
-        const size_t r = find(i);
-        const f32 sh = UiClusterShift(cl[r]);
+        const f32 sh = UiClusterShift(cl[find(i)]);
         if (sh != 0.0f) sGroupShift[ids[i]] = sh;
-        if (r == i && sh != 0.0f && sSnapCount < 32) {
-            const UiGroup& u = cl[r];
-            sSnaps[sSnapCount++] = {u.x0 * kUiNarrow + sh, u.x1 * kUiNarrow + sh, u.y0, u.y1, sh};
-        }
     }
     if (getenv("PORT_UI_GROUPS")) {
         static u32 frames;
@@ -297,16 +289,6 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
     }
     sGroupsNow.clear();
 }
-// A narrowed picture x (clip, -1..1 across the picture) back to the 2D layer's.
-static f32 UiUnnarrow(f32 x, f32 yUp) {
-    std::lock_guard<std::mutex> lk(sSnapLock);
-    for (u32 i = 0; i < sSnapCount; i++) {
-        const UiSnap& s = sSnaps[i];
-        if (x >= s.x0 && x <= s.x1 && yUp >= s.y0 && yUp <= s.y1) return (x - s.shift) / kUiNarrow;
-    }
-    return x / kUiNarrow;
-}
-
 // Window position (0..1 across and down) -> the console pointer's -1..1, through the picture's
 // place in the window and the narrowed 2D layer of widescreen.
 static const f32 PORT_POINTER_Y_SCALE = 1.25f;
@@ -314,7 +296,7 @@ static u32 sShownLines = 480;          // the height of the last frame-buffer co
 f32 PortGfxPixelsPerLine(void) { return (f32)sPicH / (f32)(sShownLines ? sShownLines : 480); }   // output pixels per console line
 void PortGfxPointer(f32 wx, f32 wy, f32* px, f32* py) {
     f32 x = (wx * sOutW - sPicX) / sPicW * 2.0f - 1.0f, y = (wy * sOutH - sPicY) / sPicH * 2.0f - 1.0f;
-    if (gPortSettings.wide && !gPortSettings.stretchUi) x = UiUnnarrow(x, -y);
+    if (gPortSettings.wide && !gPortSettings.stretchUi) x /= 0.75f;
     // The 2D layer scales the pointer's y by 1.25 (UIEngine_Update reads it from the pointer block, +0xB4): the
     // remote's y runs -0.8..0.8 over the picture's height, x -1..1 over its width (the cursor sits at
     // 240 + 240 * 1.25 * y of 480 lines). Without this the cursor drifts away from the mouse towards the top and bottom.
