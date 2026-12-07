@@ -5,22 +5,16 @@ extern "C" {
 #include "game/script_callbacks.h"
 
 s32     PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
-struct Locator;
-Locator* WorldFindLocator(void* world, u32 hash);                 // 0x8012AA50
+
 void*   fn_801D40E0(s32 n);                                       // 0x801D40E0
 void*   fn_80209814(void* v);                                     // 0x80209814
 void    fn_8020A398(s32 handle);                                  // 0x8020A398
 u32     fn_8020A9A8(s32 handle);                                  // 0x8020A9A8 (signature guessed)
 void SoundSetVolume(s32 id, f32 v);                                       // 0x8020B0AC (signature guessed)
 
-extern u8 gWorldState[];
-extern u8 lbl_803C4298[];     // 0x803C4298 (+4 and +8: objects with vtables)
 extern u8 lbl_803C5740[];     // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
 extern s32 lbl_805FB12C;      // 0x805FB12C (entry count)
 extern void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
-extern f32 lbl_805FD5D8;      // 0x805FD5D8
-
-typedef void (*Fn)(void* self, ...);
 
 // Entry layout: +0 sound, +4 owner, +8 id, +0xC handle (-1 = none).
 
@@ -54,26 +48,6 @@ u32 ExperimentUIScreenHash(s32 mask) {
     case 0x4000: return 0x4AD84AA2;
     case 0x8000: return 0xF89709F6;
     default:     return 0;
-    }
-}
-
-// 0x80070884
-// Camera setup between two locators (hashes 0x834C7963 / 0xAAE1A370) via the camera object's vtable.
-void ExperimentBase_SetupCamera(void) {
-    u8* a = (u8*)WorldFindLocator(gWorldState, 0x834C7963);
-    u8* b = (u8*)WorldFindLocator(gWorldState, 0xAAE1A370);
-    if (a != NULL && b != NULL) {
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
-        (*(Fn*)(*(u8**)cam + 0x50))(cam, 0);
-        cam = *(u8**)(lbl_803C4298 + 4);
-        (*(Fn*)(*(u8**)cam + 0xC))(cam, 6);
-        cam = *(u8**)(lbl_803C4298 + 4);
-        (*(Fn*)(*(u8**)cam + 0x2C))(cam, a + 8, b + 8);
-        cam = *(u8**)(lbl_803C4298 + 4);
-        (*(Fn*)(*(u8**)cam + 0x1C))(cam, a + 8);
-        u8* o = *(u8**)(lbl_803C4298 + 8);
-        typedef void (*FnF)(void* self, f32 v);
-        (*(FnF*)(*(u8**)o + 0x98))(o, lbl_805FD5D8);
     }
 }
 

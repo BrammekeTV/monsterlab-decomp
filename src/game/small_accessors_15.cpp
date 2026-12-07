@@ -10,13 +10,6 @@ extern "C" u32 fn_800084A0(u8* a3) {
     return low == 0;
 }
 
-// 0x800C2618
-// Address of entry a4 (18 bytes each) of the table that starts at the first word of a3.
-extern "C" u32 TrackPieceGroups_GetEntry(u8* a3, s32 a4) {
-    u8* table = *(u8**)a3;
-    return (u32)(table + a4 * 0x18);
-}
-
 // 0x800D59D4
 extern "C" s32 fn_800D59D4(u8* a3) {
     u8* obj = *(u8**)a3;
@@ -60,12 +53,6 @@ extern "C" void fn_800C5F50(u8* a3) {
 // 0x800BF180
 extern "C" void fn_800BF180(u8* a3) {
     *(s32*)(a3 + 0x290) = 2;
-}
-
-// 0x800C15D8
-extern "C" void TrackPiece_Reset(u8* a3) {
-    *(s32*)(a3 + 0x268) = -1;
-    *(s32*)(a3 + 0x264) = -1;
 }
 
 // 0x8008C8E4

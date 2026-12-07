@@ -14,14 +14,13 @@ typedef void (*VisFn)(void*, s32);                 // object vtable slot (self, 
 typedef void (*UIAngleFn)(void*, s32, f32, f32);   // UI element (+0x138) vtable +0x2C
 
 extern "C" {
-void   BufferFree(void* p);                                               // 0x801D4980
+
 void*  EventPost(s32 id, void* sender);                                   // 0x801F3918
 
 void   HudShowConversation(void* hud, s32 conversation);                  // 0x8001B0B8
 void   HudUpdateScreens(void* screens, f32 dt);                           // 0x801BB5BC
-void*  MemAllocSmall(u32 size);                                           // 0x801D41CC
+
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
-u32    RandomU32(void);                                                   // 0x80143460
 
 s32    RaySceneTest(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
@@ -41,7 +40,6 @@ s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   //
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
 void*  fn_80070F4C(void);                                                 // 0x80070F4C
-void   TrackPiece_Init(u8* p);                                                // 0x800C148C
 
 void   fn_800DE5B4(u8* p);                                                // 0x800DE5B4
 
@@ -49,9 +47,7 @@ void*  fn_801D40E0(s32 n);                                                // 0x8
 
 u32    fn_801F38F8(u8* a3);                                               // 0x801F38F8
 void*  fn_80209814(void* v);                                              // 0x80209814
-void   operator_delete(void* p);                                          // 0x801D426C
 
-extern "C++" s32   gZoneResourceSize;        // 0x805FB94C
 extern void* gLab;                           // 0x805FBBC8
 
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
@@ -197,121 +193,6 @@ void SawBlade_UpdateNeedle(u8* arg0) {
         f32 deg = lo + k * (hi - lo);
         *(f32*)(needle + 0x98) = 0.017453292f * deg;
         (*(UIAngleFn*)(*(u8**)(needle + 0x138) + 0x2C))(needle, 0x18, 0.0f, deg);
-    }
-}
-
-// 0x800C2388
-// Frees and clears an array of 0x18-byte slots (two owned buffers each, freed when their kind is
-// 1 or 2), then frees and clears the array itself.
-void TrackPieceGroups_Free(u8* arg0) {
-    s32 i;
-
-    for (i = 0; i < *(s32*)(arg0 + 0x4); i++) {
-        u8* e = *(u8**)arg0 + i * 0x18;
-        void* p = *(void**)e;
-        if (p != NULL) {
-            s32 kind = *(s32*)(e + 0x8);
-            if (kind == 2) BufferFree(p);
-            else if (kind == 1) BufferFree(p);
-        }
-        *(s32*)(e + 0x0) = 0;
-        *(s32*)(e + 0x4) = 0;
-        *(s32*)(e + 0x8) = 0;
-        void* q = *(void**)(e + 0xC);
-        if (q != NULL) {
-            s32 kind = *(s32*)(e + 0x14);
-            if (kind == 2) BufferFree(q);
-            else if (kind == 1) BufferFree(q);
-        }
-        *(void**)(e + 0xC) = NULL;
-        *(s32*)(e + 0x10) = 0;
-        *(s32*)(e + 0x14) = 0;
-    }
-    for (i = 0; i < *(s32*)(arg0 + 0x4); i++) {
-        u8* e = *(u8**)arg0 + i * 0x18;
-        if (e != NULL) {
-            void* p = *(void**)e;
-            if (p != NULL) {
-                s32 kind = *(s32*)(e + 0x8);
-                if (kind == 2) BufferFree(p);
-                else if (kind == 1) BufferFree(p);
-            }
-            *(void**)e = NULL;
-            *(s32*)(e + 0x4) = 0;
-            *(s32*)(e + 0x8) = 0;
-            void* q = *(void**)(e + 0xC);
-            if (q != NULL) {
-                s32 kind = *(s32*)(e + 0x14);
-                if (kind == 2) BufferFree(q);
-                else if (kind == 1) BufferFree(q);
-            }
-            *(void**)(e + 0xC) = NULL;
-            *(s32*)(e + 0x10) = 0;
-            *(s32*)(e + 0x14) = 0;
-        }
-    }
-    void* data = *(void**)arg0;
-    if (data != NULL) {
-        s32 kind = *(s32*)(arg0 + 0x8);
-        if (kind == 2) BufferFree(data);
-        else if (kind == 1) BufferFree(data);
-    }
-    *(void**)arg0 = NULL;
-    *(s32*)(arg0 + 0x4) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-}
-
-// 0x800C253C
-// Picks a random entry from group `arg1` of the 0x18-byte group array whose flag byte at +0x26C is
-// 0 (NULL when none).
-u8* TrackPieceGroups_PickFree(u8** arg0, s32 arg1) {
-    u8* grp = *arg0 + arg1 * 0x18;
-    s32* idx = (s32*)MemAllocSmall(*(s32*)(grp + 0x10) * 4);
-    s32 n = 0;
-
-    for (s32 i = 0; i < *(s32*)(grp + 0x10); i++) {
-        u8* item = *(u8**)(*(u8**)(grp + 0xC) + i * 4);
-        if (*(u8*)(item + 0x26C) == 0) {
-            idx[n] = i;
-            n++;
-        }
-    }
-    u8* result = NULL;
-    if (n > 0) {
-        result = *(u8**)(*(u8**)(grp + 0xC) + idx[RandomU32() % (u32)n] * 4);
-    }
-    operator_delete(idx);
-    return result;
-}
-
-// 0x800C4118
-// Searches every zone's 0x4C-byte entries for the one whose id (+0x2C) matches an id in the
-// object's 0xC8-byte table (+0x98); stores it at +0x2A0 and clears its low flag bit.
-void PathTrackPiece_Init(u8* arg0) {
-    s32 found = 0;
-    s32 z = 0;
-
-    TrackPiece_Init(arg0);
-    *(u8**)(arg0 + 0x2A0) = NULL;
-    while (z <= *(s32*)(*(u8**)gWorldState + 0x4)) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;
-        u8* entries = *(u8**)(zone + 0xA0);
-        u8 b = 0;
-        while (b < *(u8*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize + 0xA4)) {
-            u8* entry = entries + b * 0x4C;
-            for (s32 j = 0; j < *(s32*)(arg0 + 0x94); j++) {
-                if (*(u32*)(entry + 0x2C) == *(u32*)(*(u8**)(arg0 + 0x98) + j * 0xC8)) {
-                    *(u8**)(arg0 + 0x2A0) = entry;
-                    found = 1;
-                    *(u32*)(entry + 0x30) = *(u32*)(entry + 0x30) & 0xFFFFFFFEu;
-                    break;
-                }
-            }
-            if (found != 0) break;
-            b++;
-        }
-        if (found != 0) break;
-        z++;
     }
 }
 

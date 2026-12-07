@@ -8,14 +8,7 @@ extern "C" {
 extern "C++" u8 gWorldState[];          // 0x803E6D00
 extern "C++" void* gEventMgr;           // 0x805FB6C8
 
-extern "C++" u8 lbl_8047C640[];         // 0x8047C640 (camera)
-extern "C++" u8 lbl_8035A760[];         // 0x8035A760 (0x70-byte static block)
-extern "C++" s32 lbl_805FB120;          // 0x805FB120
-
 extern "C" {
-
-void operator_delete(void* p);
-void CameraSetFov(void* camera, f32 fov);                                    // 0x801D8ACC
 
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                      // 0x801E0054
@@ -137,18 +130,6 @@ s32 fn_8006F5B8(u8* arg0) {
         return 0;
     }
     return *(f32*)(arg0 + 0x164) >= *(f32*)(arg0 + 0x158);
-}
-
-// 0x8006FAF4
-void ExperimentBase_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035A760;
-        CameraSetFov(lbl_8047C640, *(f32*)(arg0 + 0x70));
-        lbl_805FB120 = 0;
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
 }
 
 // 0x80074D80

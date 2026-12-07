@@ -29,11 +29,6 @@ extern f32 lbl_805FE198;
 extern f32 lbl_805FE19C;
 extern f32 lbl_805FE1A0;
 
-extern f32 lbl_805FE390;
-extern f32 lbl_805FE3B0;
-extern f32 lbl_805FE3B4;
-extern f32 lbl_805FE3D8;
-
 extern f32 lbl_80346388[];
 extern f32 lbl_80346478[];
 extern f32 lbl_80346488[];
@@ -56,7 +51,6 @@ f32   TrackRing_GetTotalLength(u8* arg0);                                       
 void* CharacterFind(s32 id);                                                // 0x800E876C
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                // 0x80209E70
-void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);              // 0x80145EE8
 
 s32   RaySceneTest(void* ray);                                                // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                                          // 0x801F5384
@@ -76,8 +70,6 @@ void  AstralRift_SpinRings(u8* p, f32 dt);                                      
 void  AstralAvatar_Update(void* h, f32 t);                                            // 0x8009C618
 void  fn_800C176C(f32* out, u8* obj);                                         // 0x800C176C
 u8*   fn_800E4D7C(u32 a0);                                                    // 0x800E4D7C
-void  fn_8014474C(u8* src, f32* out);                                         // 0x8014474C
-void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                           // 0x80145F9C
 
 void* fn_801D40E0(s32 n);                                                     // 0x801D40E0
 void* fn_80209814(void* v);                                                   // 0x80209814
@@ -239,86 +231,6 @@ s32 fn_800C2AB0(u8* arg0, u8* arg1) {
         if (pos[0] * pl[0] + pos[1] * pl[1] + pos[2] * pl[2] > pl[3]) return 1;
     }
     return 0;
-}
-
-// 0x800C3E84
-// Walks the ring of objects at +0x78 (start +0x70, count +0x74, cursor +0x7C, window +0x6C),
-// summing the value each one returns from its slot 0xD0.
-f32 TrackRing_GetTotalLength(u8* arg0) {
-    f32 sum = lbl_805FE390;
-    s32 s = *(s32*)(arg0 + 0x6C);
-    s32 st = *(s32*)(arg0 + 0x70);
-    if (s < 0 || st < 0) return sum;
-
-    s32 n = *(s32*)(arg0 + 0x74);
-    u8** base = *(u8***)(arg0 + 0x78);
-    u8** cur = NULL;
-    if (st >= 0 && st < n) {
-        s32 lo = st;
-        s32 hi = st;
-        if (st < s) {
-            lo = st + n;
-            hi = st + n;
-        }
-        if (s <= lo && lo <= hi) cur = base + st;
-    }
-    *(u8***)(arg0 + 0x7C) = cur;
-    u8* e = (cur != NULL) ? *cur : NULL;
-    while (e != NULL) {
-        sum += (*(VFnF32*)(*(u8**)e + 0xD0))(e);
-        u8** c = *(u8***)(arg0 + 0x7C);
-        if (c == NULL) break;
-        u8** next = NULL;
-        s32 ic = (s32)(c - base);
-        if (ic != s) {
-            s32 j = ic - 1;
-            if (j < 0) j = n - 1;
-            if (j >= 0 && j < n) {
-                s32 stv = *(s32*)(arg0 + 0x70);
-                s32 lo = j;
-                s32 hi = stv;
-                if (stv < s) {
-                    if (j <= stv) lo = j + n;
-                    hi = stv + n;
-                }
-                if (s <= lo && lo <= hi) next = base + j;
-            }
-        }
-        *(u8***)(arg0 + 0x7C) = next;
-        e = (next != NULL) ? *next : NULL;
-    }
-    return sum;
-}
-
-// 0x800C509C
-// Slerps the pose quaternions at the +0x264 and +0x268 indices (scaled by farg0 / the object's
-// duration), then multiplies arg0 by the conjugate of an axis-angle rotation about +Y.
-void LineTrackPiece_GetRotation(f32* arg0, u8* arg1, f32 farg0) {
-    f32 scale = farg0 / (*(VFnF32*)(*(u8**)arg1 + 0xD0))(arg1);
-    f32 q1[4] = { lbl_805FE3B0, lbl_805FE3B0, lbl_805FE3B0, lbl_805FE3B4 };
-    f32 q2[4];
-    s32 i264 = *(s32*)(arg1 + 0x264);
-    if (i264 >= 0) fn_8014474C(*(u8**)(arg1 + 0x98) + i264 * 0xC8 + 0x38, q1);
-    s32 i268 = *(s32*)(arg1 + 0x268);
-    fn_8014474C(*(u8**)(arg1 + 0x98) + i268 * 0xC8 + 0x38, q2);
-    fn_80145F9C(arg0, q1, q2, scale);
-
-    Vec3 axis = { lbl_805FE3B0, lbl_805FE3B4, lbl_805FE3B0 };
-    Quat qa;
-    QuatFromAxisAngle(&qa, &axis, lbl_805FE3D8 * *(f32*)(arg1 + 0x2B4));
-    f32 qx = -qa.x;
-    f32 qy = -qa.y;
-    f32 qz = -qa.z;
-    f32 qw = qa.w;
-
-    f32 ax = arg0[0];
-    f32 ay = arg0[1];
-    f32 az = arg0[2];
-    f32 aw = arg0[3];
-    arg0[0] = ay * qz + aw * qx + ax * qw - az * qy;
-    arg0[1] = az * qx + ay * qw + aw * qy - ax * qz;
-    arg0[2] = az * qw + aw * qz + ax * qy - ay * qx;
-    arg0[3] = aw * qw - ax * qx - ay * qy - az * qz;
 }
 
 }  // extern "C"

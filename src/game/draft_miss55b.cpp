@@ -11,7 +11,6 @@ void  fn_801F94B0(u8* p, s32 v);                        // 0x801F94B0
 void  fn_800C9500(u8* p, u8* item);                     // 0x800C9500
 void  fn_800C69DC(u8* obj);                             // 0x800C69DC
 
-void* memset(void* p, int c, unsigned long n);
 }
 
 extern u8  lbl_8035E378[];          // 0x8035E378 (vtable)
@@ -21,7 +20,7 @@ extern u8  lbl_8035E910[];          // 0x8035E910 (vtable)
 extern u8  lbl_8035EA08[];          // 0x8035EA08 (vtable)
 extern u8  lbl_8035EB08[];          // 0x8035EB08 (vtable)
 extern u8  lbl_8035EC08[];          // 0x8035EC08 (vtable)
-extern u8  lbl_8035EE00[];          // 0x8035EE00 (vtable)
+
 extern u8  lbl_8035F378[];          // 0x8035F378 (vtable)
 extern u8  lbl_8035F678[];          // 0x8035F678 (vtable)
 extern u8  lbl_803C4298[];          // 0x803C4298 (level info block)
@@ -177,28 +176,6 @@ void* fn_800BF654(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     *(f32*)(p + 0x264) = 50.0f;
     *(f32*)(p + 0x268) = 50.0f;
     return arg0;
-}
-
-// 0x800C2670
-// Sets the vtable at +0xD4 and clears the 20-entry table at +0x80 (4 bytes each), then
-// points +0x78 at that table and sets the count and index fields.
-void TrackRing_Construct(u8* arg0) {
-    *(s32*)(arg0 + 0x0) = 0;
-    *(u8**)(arg0 + 0xD4) = lbl_8035EE00;
-    *(s32*)(arg0 + 0x4) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0x60) = 0;
-    u8* q = arg0 + 0x80;
-    for (s32 i = 0; i < 20; i++) {
-        memset(q, 0, 4);
-        q += 4;
-    }
-    *(u8**)(arg0 + 0x78) = arg0 + 0x80;
-    *(s32*)(arg0 + 0x74) = 20;
-    *(s32*)(arg0 + 0x70) = -1;
-    *(s32*)(arg0 + 0x6C) = -1;
-    *(s32*)(arg0 + 0x68) = 0;
-    *(s32*)(arg0 + 0xD0) = 8;
 }
 
 // 0x800C72C4

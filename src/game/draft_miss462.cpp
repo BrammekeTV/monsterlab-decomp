@@ -13,7 +13,7 @@ void  EntitySyncTransform(void* entity, int a);                 // 0x801B4F4C
 u32   OSGetBusClock(void);                                      // *(u32*)0x800000F8
 u32   TrackPieceGroups_GetEntry(u8* a3, s32 a4);                              // 0x800C2618
 u8*   TrackPieceGroups_PickFreeInEntry(u8* a0);                                       // 0x800C2028
-void  TrackRing_Init(u8* p, u8* owner);                            // 0x800C2760
+
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
 u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
 
@@ -24,7 +24,7 @@ void  PathSegment_StepBezier(void* out, u8* src, f32 scale);               // 0x
 void  BugCatchTarget_SetXY(u8* p, void* vec);                            // 0x80029F30
 
 void  fn_802E93CC(void);                                        // 0x802E93CC
-u8*   fn_8010B5A0(u8* p, u8* src);                                // 0x8010B5A0
+
 void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
@@ -54,33 +54,6 @@ extern f32 lbl_805FFAB8;         // 0x805FFAB8 (float threshold)
 }
 
 extern "C" {
-
-// 0x800C4364
-// Looks up the entry for index +0x6C in the table at +0x78 (range +0x70..+0x74), stores the
-// entry address at +0x7C and passes the entry's +0x2A0 value to fn_8010B5A0 (returned).
-s32 PathTrackRing_Init(u8* arg0, u8* arg1) {
-    TrackRing_Init(arg0, arg1);
-    s32 idx = *(s32*)(arg0 + 0x6C);
-    u8* cur = 0;
-    if (idx >= 0 && *(s32*)(arg0 + 0x70) >= 0) {
-        s32 size = *(s32*)(arg0 + 0x74);
-        bool ok = false;
-        if (idx >= 0 && idx < size) {
-            s32 hi = *(s32*)(arg0 + 0x70);
-            if (hi < idx) hi += size;
-            ok = (idx <= hi);
-        }
-        u8* entry = 0;
-        if (ok) entry = *(u8**)(arg0 + 0x78) + idx * 4;
-        *(u8**)(arg0 + 0x7C) = entry;
-        if (entry != 0) cur = *(u8**)entry;
-    }
-    if (cur == 0) {
-        // The asm reads the word at address 0x2A0 here (NULL object); the PC build passes 0.
-        return (s32)(intptr_t)fn_8010B5A0(arg0 + 0xD8, NULL); // lint:ok
-    }
-    return (s32)(intptr_t)fn_8010B5A0(arg0 + 0xD8, *(u8**)(cur + 0x2A0)); // lint:ok
-}
 
 // 0x8002B3CC
 // For object kinds 3 and 4: refreshes the object, computes a scaled offset from its fields

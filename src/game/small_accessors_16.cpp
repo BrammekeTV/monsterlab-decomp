@@ -13,11 +13,6 @@ extern "C" f32 fn_800B9914(u8* a3) {
     return *(f32*)(a3 + 0x29C);
 }
 
-// 0x800C5450
-extern "C" f32 DistanceTrackRing_GetDistance(u8* a3) {
-    return *(f32*)(a3 + 0xD8);
-}
-
 // 0x800C9FB8
 extern "C" f32 fn_800C9FB8(u8* a3) {
     return *(f32*)(a3 + 0x0);

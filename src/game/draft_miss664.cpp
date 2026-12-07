@@ -7,16 +7,10 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-typedef f32  (*FnF0)(u8* self);
-typedef void (*FnV0)(u8* self);
-typedef s32  (*FnHook)(u8* self, u8* first);
-typedef void (*FnUpdate)(u8* self, f32 dt);
 typedef void (*FnVec)(u8* self, f32* v);
 
 extern "C" {
-void  TrackPiece_Init(u8* p);                                   // 0x800C148C
-void  TrackPiece_UpdateVisibility(u8* p);                                   // 0x800C15E8
-void  TrackRing_PopNext(u8* p);                                   // 0x800C2C80 (return value unused by the caller)
+
 void  fn_800D1D3C(u8* p, f32 dt);                           // 0x800D1D3C
 void  fn_800D28B8(u8* p);                                   // 0x800D28B8
 void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
@@ -28,17 +22,9 @@ void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
 
 f32   fn_801F60F8(f32 farg0, f32 farg1);                    // 0x801F60F8
 void  fn_801F6B78(u8* p, f32* v);                           // 0x801F6B78
-f64   fn_8033F1F4(f64 x);                                   // 0x8033F1F4 (MSL acos)
 
 extern u8  lbl_803C4298[];          // 0x803C4298 (+0x8: camera)
 
-extern f32 lbl_805FE3B0;            // 0x805FE3B0 (0.0)
-extern f32 lbl_805FE3B4;            // 0x805FE3B4 (1.0)
-extern f32 lbl_805FE3B8;            // 0x805FE3B8 (-1.0)
-extern f32 lbl_805FE3BC;            // 0x805FE3BC (0.0001)
-extern f32 lbl_805FE3C0;            // 0x805FE3C0 (-0.0001)
-extern f32 lbl_805FE3D8;            // 0x805FE3D8 (2/pi)
-extern f32 lbl_805FE3DC;            // 0x805FE3DC (pi/2)
 extern f32 lbl_805FE5DC;            // 0x805FE5DC (-0.0001)
 extern f32 lbl_805FE5E0;            // 0x805FE5E0 (0.0001)
 extern f32 lbl_805FE9A0;            // 0x805FE9A0 (0.0)
@@ -58,78 +44,6 @@ extern f32 lbl_805FEA38;            // 0x805FEA38 (pi/2)
 }
 // 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
 extern "C++" u8* fn_801B55A8(u8* ent);
-
-// Clip ring of an animation player: head (+0x6C), tail (+0x70), capacity (+0x74), slot array
-// (+0x78), current slot (+0x7C). A slot is only valid when its index lies within head..tail
-// (wrapping around the capacity).
-static u8** RingSlot(u8* r, s32 idx) {
-    s32 head = *(s32*)(r + 0x6C);
-    s32 tail = *(s32*)(r + 0x70);
-    s32 cap  = *(s32*)(r + 0x74);
-    if (idx < 0 || idx >= cap) {
-        return NULL;
-    }
-    s32 lo = idx;
-    s32 hi = tail;
-    if (tail < head) {
-        if (idx <= tail) {
-            lo = idx + cap;
-        }
-        hi = tail + cap;
-    }
-    if (head > lo || lo > hi) {
-        return NULL;
-    }
-    return *(u8***)(r + 0x78) + idx;
-}
-
-// Points the current slot at the tail clip (when the ring is not empty) and returns that clip.
-static u8* RingFirst(u8* r) {
-    if (*(s32*)(r + 0x6C) >= 0 && *(s32*)(r + 0x70) >= 0) {
-        u8** s = RingSlot(r, *(s32*)(r + 0x70));
-        *(u8***)(r + 0x7C) = s;
-        if (s != NULL) {
-            return *s;
-        }
-    }
-    return NULL;
-}
-
-// Steps the current slot one clip back towards the head and returns that clip (NULL at the head).
-static u8* RingNext(u8* r) {
-    u8** it = *(u8***)(r + 0x7C);
-    if (it == NULL) {
-        return NULL;
-    }
-    u8** base = *(u8***)(r + 0x78);
-    s32 head = *(s32*)(r + 0x6C);
-    s32 cur = (s32)(it - base);
-    u8** ns;
-    if (cur == head) {
-        ns = NULL;
-    } else {
-        s32 idx = cur - 1;
-        if (idx < 0) {
-            idx = *(s32*)(r + 0x74) - 1;
-        }
-        ns = RingSlot(r, idx);
-    }
-    *(u8***)(r + 0x7C) = ns;
-    if (ns != NULL) {
-        return *ns;
-    }
-    return NULL;
-}
-
-// Second vtable of the player object (+0xD4).
-static u8* PlayerVt(u8* p) {
-    return *(u8**)(p + 0xD4);
-}
-
-// True when |v| is within the small epsilon around zero.
-static BOOL NearZero(f32 v) {
-    return v <= lbl_805FE3BC && v >= lbl_805FE3C0;
-}
 
 // Cycle-vector helpers of fn_800D163C: six vec3 at +0x188, current index +0x180, chosen index +0x184.
 static void CycleStep(u8* p, s32 off) {
@@ -215,140 +129,6 @@ struct CamResult {
 };
 
 extern "C" {
-
-// 0x800C3884
-// Per-frame update of a clip player: runs every attached clip (+0xC array, count +0x5C), marks
-// the ones past the limit from vtable +0x20 as started, then lets the virtual hooks (+0x30,
-// +0x2C of the +0xD4 table) consume the ring, tests the ring's first visible clip and updates
-// every clip in the ring.
-void TrackRing_Update(u8* arg0, f32 dt) {
-    f32 limit = (*(FnF0*)(PlayerVt(arg0) + 0x20))(arg0);
-    for (s32 i = 0; i < *(s32*)(arg0 + 0x5C); i++) {
-        u8* o = ((u8**)(arg0 + 0xC))[i];
-        (*(FnUpdate*)(*(u8**)o + 0xC4))(o, dt);
-        o = ((u8**)(arg0 + 0xC))[i];
-        if (limit > *(f32*)(o + 0x264) && *(u8*)(o + 0x268) == 0) {
-            (*(FnV0*)(*(u8**)o + 0xC8))(o);
-            *(u8*)(((u8**)(arg0 + 0xC))[i] + 0x268) = 1;
-        }
-    }
-    BOOL done;
-    do {
-        done = TRUE;
-        u8* first = RingFirst(arg0);  // the hooks take it too (left in r4)
-        if (first != NULL && (*(FnHook*)(PlayerVt(arg0) + 0x30))(arg0, first) != 0) {
-            TrackRing_PopNext(arg0);
-            done = FALSE;
-        }
-    } while (!done);
-    do {
-        done = TRUE;
-        u8* first = RingFirst(arg0);  // the hooks take it too (left in r4)
-        if (first != NULL && (*(FnHook*)(PlayerVt(arg0) + 0x2C))(arg0, first) != 0) {
-            (*(FnV0*)(PlayerVt(arg0) + 0x18))(arg0);
-            done = FALSE;
-        }
-    } while (!done);
-    u8* e = RingFirst(arg0);
-    while (e != NULL) {
-        if (*(u8*)(e + 0x26D) == 0) {
-            TrackPiece_UpdateVisibility(e);
-            break;
-        }
-        e = RingNext(arg0);
-    }
-    e = RingFirst(arg0);
-    while (e != NULL) {
-        (*(FnUpdate*)(*(u8**)e + 0xC4))(e, dt);
-        e = RingNext(arg0);
-    }
-}
-
-// 0x800C45C4
-// Finds the closest points between the two lines of the clip entries named by +0x264 and +0x268
-// (entries of 0xC8 bytes at +0x98: point +0x2C, direction +0x14). Stores the point on the first
-// line at +0x2A0, the "no hit" marker -1.0 at +0x2AC and the angle between the directions
-// (scaled to pi/2 per unit) at +0x2B0; stays at the defaults when the lines are parallel.
-void LineTrackPiece_Init(u8* arg0) {
-    TrackPiece_Init(arg0);
-    s32 idxA = *(s32*)(arg0 + 0x264);
-    f32 ax = lbl_805FE3B0, ay = lbl_805FE3B0, az = lbl_805FE3B0;   // line A point
-    f32 dax = lbl_805FE3B0, day = lbl_805FE3B4, daz = lbl_805FE3B0; // line A direction
-    if (idxA >= 0) {
-        u8* ea = *(u8**)(arg0 + 0x98) + idxA * 0xC8;
-        ax = *(f32*)(ea + 0x2C);
-        ay = *(f32*)(ea + 0x30);
-        az = *(f32*)(ea + 0x34);
-        dax = *(f32*)(ea + 0x14);
-        day = *(f32*)(ea + 0x18);
-        daz = *(f32*)(ea + 0x1C);
-    }
-    u8* eb = *(u8**)(arg0 + 0x98) + *(s32*)(arg0 + 0x268) * 0xC8;
-    f32 dbx = *(f32*)(eb + 0x14);
-    f32 dby = *(f32*)(eb + 0x18);
-    f32 dbz = *(f32*)(eb + 0x1C);
-    f32 bx = *(f32*)(eb + 0x2C);
-    f32 by = *(f32*)(eb + 0x30);
-    f32 bz = *(f32*)(eb + 0x34);
-    // n = dA x dB
-    f32 nx = (day * dbz) - (daz * dby);
-    f32 ny = (daz * dbx) - (dax * dbz);
-    f32 nz = (dax * dby) - (day * dbx);
-    *(f32*)(arg0 + 0x2A0) = lbl_805FE3B0;
-    *(f32*)(arg0 + 0x2A4) = lbl_805FE3B0;
-    *(f32*)(arg0 + 0x2A8) = lbl_805FE3B0;
-    *(f32*)(arg0 + 0x2AC) = lbl_805FE3B8;
-    *(f32*)(arg0 + 0x2B0) = lbl_805FE3B0;
-    if (NearZero(nx) && NearZero(ny) && NearZero(nz)) {
-        return;   // parallel lines
-    }
-    // mA = dA x n, mB = dB x n
-    f32 mAx = (day * nz) - (daz * ny);
-    f32 mAy = (daz * nx) - (dax * nz);
-    f32 mAz = (dax * ny) - (day * nx);
-    f32 mBx = (dby * nz) - (dbz * ny);
-    f32 mBy = (dbz * nx) - (dbx * nz);
-    f32 mBz = (dbx * ny) - (dby * nx);
-    f32 dx = ax - bx;
-    f32 dy = ay - by;
-    f32 dz = az - bz;
-    f32 denX = mBx - mAx;
-    f32 denY = mBy - mAy;
-    f32 denZ = mBz - mAz;
-    f32 t = lbl_805FE3B0;
-    if (!NearZero(denX)) {
-        t = dx / denX;
-    } else if (!NearZero(denY)) {
-        t = dy / denY;
-    } else if (!NearZero(denZ)) {
-        t = dz / denZ;
-    }
-    *(f32*)(arg0 + 0x2A0) = ax + mAx * t;
-    *(f32*)(arg0 + 0x2A4) = ay + mAy * t;
-    *(f32*)(arg0 + 0x2A8) = az + mAz * t;
-    f32 la2 = (daz * daz) + ((dax * dax) + (day * day));
-    f32 la = lbl_805FE3B0;
-    if (la2 > lbl_805FE3B0) {
-        la = (f32)sqrt((f64)la2);
-    }
-    f32 lb2 = (dbz * dbz) + ((dbx * dbx) + (dby * dby));
-    f32 lb = lbl_805FE3B0;
-    if (lb2 > lbl_805FE3B0) {
-        lb = (f32)sqrt((f64)lb2);
-    }
-    f32 angle = lbl_805FE3B0;
-    f32 prod = la * lb;
-    if (!(prod <= lbl_805FE3B0)) {
-        f32 c = ((daz * dbz) + ((dax * dbx) + (day * dby))) / prod;
-        if (c < lbl_805FE3B8) {
-            c = lbl_805FE3B8;
-        } else if (c > lbl_805FE3B4) {
-            c = lbl_805FE3B4;
-        }
-        angle = lbl_805FE3D8 * (f32)fn_8033F1F4((f64)c);
-    }
-    *(f32*)(arg0 + 0x2B0) = lbl_805FE3DC * angle;
-}
 
 // 0x800D163C
 // Debug/menu input: buttons 4 and 5 fire two game-flow signals; button 6 steps the chosen index
