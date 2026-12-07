@@ -1,0 +1,46 @@
+# naming_36: names from reading the code/asm (old new  # evidence)
+fn_801D0058 Particle_SetPosition  # copies a vec4 to particle +0x00; Particle_InitFromEmitter passes the spawn position (emitter origin or base position)
+fn_801D055C Particle_SetBaseColor  # copies a vec4 to particle +0x10; value is the definition colour plus a random spread clamped to 0..1
+fn_801D08A4 Particle_SetBaseSize  # copies a vec4 to particle +0x20; value is the definition size plus a random spread clamped to 0.0001..65535
+fn_801D0200 Particle_SetVelocity  # copies a vec4 to particle +0x30; value is the random or emitter direction, later scaled by the speed
+fn_801CE390 Particle_GetVelocity  # address of particle +0x30, the vector Particle_SetVelocity writes and the speed scale is applied to
+fn_801CE3C8 Particle_GetColor  # address of particle +0x40, filled from the definition's colour curve and multiplied by the emitter tint
+fn_801CE41C Particle_GetSize  # address of particle +0x50, filled from the definition's size curve and scaled by the emitter scale
+fn_801CE53C Particle_GetRotation  # address of particle +0x60; gets the facing angles or a random 0..2pi start angle
+fn_801CE544 Particle_GetSpin  # address of particle +0x70; gets the random value between the definition's spin ranges
+fn_801D0538 Particle_SetSpin  # copies a vec4 to particle +0x70 (zeroed when the particle is aligned to its velocity)
+fn_801D0974 Particle_SetPrevPosition  # copies a vec4 to particle +0x80; called last with the particle's own position
+fn_801CE764 Particle_SetLifetime  # stores particle +0x9C; value is random in lifetime +- variance from the definition
+fn_801CE320 Particle_GetLifetime  # returns particle +0x9C
+fn_801D0964 Particle_SetLifeLeft  # stores particle +0xA0; initialised with the lifetime
+fn_801CE3A8 Particle_GetLifeLeft  # returns particle +0xA0, the time the colour and size curves are sampled at
+fn_801CE3A0 ParticleDef_GetColorCurve  # address of definition +0xBC; sampled into the particle colour and used as the base of the start colour
+fn_801CE414 ParticleDef_GetSizeCurve  # address of definition +0xFC; sampled into the particle size and used as the base of the start size
+fn_801D089C ParticleDef_GetColorVariance  # address of definition +0x7C, the random spread added to the start colour
+fn_801D08C8 ParticleDef_GetSizeVariance  # address of definition +0x8C, the random spread added to the start size
+fn_801CE318 ParticleDef_GetLifetime  # returns definition +0x188, centre of the random lifetime
+fn_801D095C ParticleDef_GetLifetimeVariance  # returns definition +0x18C, half-width of the random lifetime
+fn_801D0048 ParticleDef_GetSpeeds  # address of definition +0x164, the three speed values used per emitter shape
+fn_801D0050 ParticleDef_GetSpeedVariance  # returns definition +0x17C, the +- range added to each speed
+fn_801CFEE4 ParticleDef_GetSpinBase  # address of definition +0x9C, added to the random spin
+fn_801CFEEC ParticleDef_GetSpinVariance  # address of definition +0xAC, range of the random spin
+fn_801D04B0 ParticleDef_GetBoxMin  # address of definition +0x4C, lower corner of the box emitter volume (low bound of the random position)
+fn_801D04A8 ParticleDef_GetBoxMax  # address of definition +0x5C, upper corner of the box emitter volume
+GetObj_198_801D0040 ParticleDef_GetShapeKind  # returns definition +0x198 (was GetObj_198_801D0040); Particle_InitFromEmitter switches on it: 0 cone, 1 sphere, 2 box
+GetObj_1E8_801D0998 ParticleDef_GetLinkedEffect  # returns definition +0x1E8 (was GetObj_1E8_801D0998); passed to SpawnEffectAt for the particle
+fn_801CE424 Emitter_GetScale  # definition scale (+0x14 of the record at emitter +0x70) times the parent scale when the emitter has a parent
+fn_801D0338 Vec4GetX  # returns the float at +0x0; used on vec4 temporaries next to the Y/Z/W variants
+fn_801D0368 Vec4SetX  # stores the float at +0x0
+fn_801D0370 Vec4GetY  # returns the float at +0x4
+fn_801D0378 Vec4SetY  # stores the float at +0x4
+fn_801D0380 Vec4GetZ  # returns the float at +0x8
+fn_801D0388 Vec4SetZ  # stores the float at +0x8
+fn_801D0530 Vec4GetW  # returns the float at +0xC
+fn_801D04B8 Vec4SetW  # stores the float at +0xC
+fn_801CE3D0 Vec4MulComponents  # multiplies the four floats of a by those of b in place
+fn_801CE740 Vec4FromVec3AndW  # dst = (a.x, a.y, a.z, *b)
+fn_801D0580 Vec4RandomSpreadClamped  # random vec4 in +-range around the base at +0x10 of the curve, each component clamped to [lo, hi]; neighbour of Vec4RandomSpread
+fn_801CE720 ScalarMin  # stores and returns the smaller of two floats (same pointer style as ScalarSet/ScalarCopy)
+fn_801CE76C ScalarMax  # stores and returns the larger of two floats
+fn_801CE78C ScalarAdd  # *dst = *a + *b
+fn_801CE7A0 ScalarSqrt  # *dst = sqrt(*src), 0 when *src is not positive

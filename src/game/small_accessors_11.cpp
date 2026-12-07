@@ -54,12 +54,12 @@ extern "C" f32 fn_801CE310(u8* a3) {
 }
 
 // 0x801CE318
-extern "C" f32 fn_801CE318(u8* a3) {
+extern "C" f32 ParticleDef_GetLifetime(u8* a3) {
     return *(f32*)(a3 + 0x188);
 }
 
 // 0x801CE320
-extern "C" f32 fn_801CE320(u8* a3) {
+extern "C" f32 Particle_GetLifetime(u8* a3) {
     return *(f32*)(a3 + 0x9C);
 }
 
@@ -69,7 +69,7 @@ extern "C" f32 fn_801CE398(u8* a3) {
 }
 
 // 0x801CE3A8
-extern "C" f32 fn_801CE3A8(u8* a3) {
+extern "C" f32 Particle_GetLifeLeft(u8* a3) {
     return *(f32*)(a3 + 0xA0);
 }
 
@@ -89,32 +89,32 @@ extern "C" u8* fn_801CE718(u8* a3) {
 }
 
 // 0x801CE764
-extern "C" void fn_801CE764(u8* a3, f32 f1) {
+extern "C" void Particle_SetLifetime(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x9C) = f1;
 }
 
 // 0x801CE414
-extern "C" u8* fn_801CE414(u8* a3) {
+extern "C" u8* ParticleDef_GetSizeCurve(u8* a3) {
     return a3 + 0xFC;
 }
 
 // 0x801CE41C
-extern "C" u8* fn_801CE41C(u8* a3) {
+extern "C" u8* Particle_GetSize(u8* a3) {
     return a3 + 0x50;
 }
 
 // 0x801CE53C
-extern "C" u8* fn_801CE53C(u8* a3) {
+extern "C" u8* Particle_GetRotation(u8* a3) {
     return a3 + 0x60;
 }
 
 // 0x801CFEE4
-extern "C" u8* fn_801CFEE4(u8* a3) {
+extern "C" u8* ParticleDef_GetSpinBase(u8* a3) {
     return a3 + 0x9C;
 }
 
 // 0x801CFEEC
-extern "C" u8* fn_801CFEEC(u8* a3) {
+extern "C" u8* ParticleDef_GetSpinVariance(u8* a3) {
     return a3 + 0xAC;
 }
 

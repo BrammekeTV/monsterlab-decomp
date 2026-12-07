@@ -147,7 +147,7 @@ extern "C" u8* fn_801CE49C(u8* a3) {
 
 // 0x801CE544
 // Returns the address of the block at +0x70.
-extern "C" u8* fn_801CE544(u8* a3) {
+extern "C" u8* Particle_GetSpin(u8* a3) {
     return a3 + 0x70;
 }
 

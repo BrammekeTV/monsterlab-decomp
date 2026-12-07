@@ -43,7 +43,7 @@ extern "C" void fn_8015FD0C(u8* dst, u8* src) {
 }
 
 // 0x801D0058
-extern "C" void fn_801D0058(u8* dst, u8* src) {
+extern "C" void Particle_SetPosition(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -55,7 +55,7 @@ extern "C" void fn_801D0058(u8* dst, u8* src) {
 }
 
 // 0x801D0200
-extern "C" void fn_801D0200(u8* dst, u8* src) {
+extern "C" void Particle_SetVelocity(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -67,7 +67,7 @@ extern "C" void fn_801D0200(u8* dst, u8* src) {
 }
 
 // 0x801D0538
-extern "C" void fn_801D0538(u8* dst, u8* src) {
+extern "C" void Particle_SetSpin(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -79,7 +79,7 @@ extern "C" void fn_801D0538(u8* dst, u8* src) {
 }
 
 // 0x801D055C
-extern "C" void fn_801D055C(u8* dst, u8* src) {
+extern "C" void Particle_SetBaseColor(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -91,7 +91,7 @@ extern "C" void fn_801D055C(u8* dst, u8* src) {
 }
 
 // 0x801D08A4
-extern "C" void fn_801D08A4(u8* dst, u8* src) {
+extern "C" void Particle_SetBaseSize(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -103,7 +103,7 @@ extern "C" void fn_801D08A4(u8* dst, u8* src) {
 }
 
 // 0x801D0974
-extern "C" void fn_801D0974(u8* dst, u8* src) {
+extern "C" void Particle_SetPrevPosition(u8* dst, u8* src) {
     f32 v0 = *(f32*)(src + 0x0);
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -170,7 +170,7 @@ extern "C" void Session_800544B8(u8* dst, u8* a, u8* b) {
 }
 
 // 0x801CE78C
-extern "C" void fn_801CE78C(u8* dst, u8* a, u8* b) {
+extern "C" void ScalarAdd(u8* dst, u8* a, u8* b) {
     *(f32*)dst = *(f32*)a + *(f32*)b;
 }
 
@@ -249,7 +249,7 @@ extern "C" void fn_801D7900(u8* dst, u8* src) {
 }
 
 // 0x801CE740
-extern "C" void fn_801CE740(u8* dst, u8* a, u8* b) {
+extern "C" void Vec4FromVec3AndW(u8* dst, u8* a, u8* b) {
     f32 x = *(f32*)a;
     f32 y = *(f32*)(a + 0x4);
     f32 z = *(f32*)(a + 0x8);
