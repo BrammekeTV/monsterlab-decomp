@@ -51,9 +51,9 @@ extern "C++" StringTable* gStringTable;                         // 0x805FB910
 
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 
-extern void* lbl_805FBBAC;                                      // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;                                      // 0x805FBBAC (voice SFX handle)
 
-extern const char lbl_805F8200[];                               // 0x805F8200 (empty string)
+extern const char gEmptyString[];                               // 0x805F8200 (empty string)
 
 extern "C++" u8 lbl_8035A760[];
 
@@ -81,14 +81,14 @@ extern "C" {
 // Shows string table entry strIdx on the hint element, speaks the voice line and plays sfx.
 static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     u8* strs = *(u8**)gStringTable;
-    const char* text = lbl_805F8200;
+    const char* text = gEmptyString;
     if (strs != NULL && *(u32*)((u8*)gStringTable + 0xC) > strIdx) text = *(const char**)(strs + strIdx * 4);
     UISetText(el, text, 0);
     UIElement_AttachAnimPlayer(el, aux, 0xA);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(sndHash, 0, 0, 0, 0, 0);
 }

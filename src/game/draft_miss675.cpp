@@ -40,7 +40,7 @@ s32    fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   /
 extern u8        gGame[];            // 0x803B53A0
 extern u8        lbl_803C4298[];     // 0x803C4298 (+0x38: pad channel)
 
-extern const char lbl_8035480C[];    // 0x8035480C ("NOT FOUND")
+extern const char gStrNotFoundUpper[];    // 0x8035480C ("NOT FOUND")
 
 extern f32 lbl_805FEA88;             // 0x805FEA88 (0.0)
 extern f32 lbl_805FEA8C;             // 0x805FEA8C (1.0)

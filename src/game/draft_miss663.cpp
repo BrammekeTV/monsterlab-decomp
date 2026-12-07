@@ -50,7 +50,7 @@ extern s32 gScreenHeight;
 extern u8  lbl_803C4298[];       // 0x803C4298
 extern u8  lbl_8047C640[];       // 0x8047C640 (camera)
 
-extern void* lbl_805FB5F8;       // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;       // 0x805FB5F8 (current camera)
 extern s32 lbl_80347150[];       // 0x80347150
 extern s32 lbl_80347160[];       // 0x80347160
 extern f32 lbl_80346FB0[];       // 0x80346FB0
@@ -153,7 +153,7 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
         (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
         UIView_BeginFrame(lbl_803C4298);
-        cam = (u8*)lbl_805FB5F8;
+        cam = (u8*)gCurrentCamera;
     }
     pt[0] = pos[0];
     pt[1] = pos[1];
@@ -163,7 +163,7 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
         (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
         CameraSetMatrix(lbl_8047C640, mtx);
         UIView_BeginFrame(lbl_803C4298);
-        cam = (u8*)lbl_805FB5F8;
+        cam = (u8*)gCurrentCamera;
     }
     View_ProjectPointRatios(uv, cam, pt);
 

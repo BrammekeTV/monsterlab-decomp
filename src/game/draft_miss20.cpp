@@ -33,26 +33,26 @@ s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d); 
 s32   fn_802FA554(u8* rec);                                          // 0x802FA554 (record is a buddy)
 
 extern u8   gAlertPlayer;           ORIG(0x805F902C)
-extern u8   lbl_80556AB0[];         // 0x80556AB0 (connection lock object)
-extern u8   lbl_80556E80[];         // 0x80556E80 (player data block)
+extern u8   gConnectionLock[];         // 0x80556AB0 (connection lock object)
+extern u8   gNetPlayerData[];         // 0x80556E80 (player data block)
 
-extern u32  lbl_803F0E30[];         // 0x803F0E30 (slot table)
-extern u32  lbl_803F0F30[];         // 0x803F0F30 (flag table, indexed by slot table value)
+extern u32  gFriendDisplayOrder[];         // 0x803F0E30 (slot table)
+extern u32  gFriendSlotFlags[];         // 0x803F0F30 (flag table, indexed by slot table value)
 
-extern u8   lbl_8040E5F0[];         // 0x8040E5F0 (frame effects object)
+extern u8   gFrameFx[];         // 0x8040E5F0 (frame effects object)
 
 extern u8   lbl_805FB1A4[];         // 0x805FB1A4 ([0] != 0: camera frozen)
 
 extern s32  lbl_805FB348;           // 0x805FB348 (verified code, high word)
 extern s32  lbl_805FB34C;           // 0x805FB34C (verified code, low word)
 
-extern s32  lbl_805FB35C;           // 0x805FB35C (list index)
-extern s32  lbl_805FB360;           // 0x805FB360 (list scroll offset)
+extern s32  gFriendListIndex;           // 0x805FB35C (list index)
+extern s32  gFriendListScrollOffset;           // 0x805FB360 (list scroll offset)
 
 extern s32  lbl_805FB388;           // 0x805FB388 (invited code, high word)
 extern s32  lbl_805FB38C;           // 0x805FB38C (invited code, low word)
-extern s32  lbl_805FBB48;           // 0x805FBB48 (connection nesting counter)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern s32  gConnectionNesting;           // 0x805FBB48 (connection nesting counter)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 extern s32  lbl_805F9028;           // 0x805F9028
 }
@@ -128,8 +128,8 @@ void FrameFxBlur(s32 a0, f32 a1, f32 a2) {
     }
     args.duration = duration;
 
-    FrameFx_FlagById(lbl_8040E5F0, 0);
-    fn_8016195C(lbl_8040E5F0, 0, 0, &args);
+    FrameFx_FlagById(gFrameFx, 0);
+    fn_8016195C(gFrameFx, 0, 0, &args);
 }
 
 // 0x801DB748
@@ -137,13 +137,13 @@ void FrameFxBlur(s32 a0, f32 a1, f32 a2) {
 void FrameFxPlay(u32 a0) {
     s32 n = (s32)a0;
     if (n >= 0 && n < 3) {
-        FrameFx_FlagById(lbl_8040E5F0, 0);
-        FrameFx_FlagById(lbl_8040E5F0, 1);
-        FrameFx_FlagById(lbl_8040E5F0, 2);
+        FrameFx_FlagById(gFrameFx, 0);
+        FrameFx_FlagById(gFrameFx, 1);
+        FrameFx_FlagById(gFrameFx, 2);
     } else {
-        FrameFx_FlagById(lbl_8040E5F0, n);
+        FrameFx_FlagById(gFrameFx, n);
     }
-    fn_8016195C(lbl_8040E5F0, n, 0, NULL);
+    fn_8016195C(gFrameFx, n, 0, NULL);
 }
 
 // 0x800F7808
@@ -156,29 +156,29 @@ void FreezeCamera(u32 a0) {
 // Deletes the selected friend: clears its record and name, saves the options, re-sorts the list
 // and, when a pending invite (+0x800 flag) is no longer from any listed friend, cancels it.
 void FriendListDelete(void) {
-    OSLockMutex(lbl_80556AB0);
-    u32 slot = lbl_803F0E30[lbl_805FB35C + lbl_805FB360];
-    lbl_805FBB48 = lbl_805FBB48 + 1;
+    OSLockMutex(gConnectionLock);
+    u32 slot = gFriendDisplayOrder[gFriendListIndex + gFriendListScrollOffset];
+    gConnectionNesting = gConnectionNesting + 1;
 
-    u8* e = lbl_80556E80 + slot * 0x20;
+    u8* e = gNetPlayerData + slot * 0x20;
     *(u8*)(e + 0x340) = 0;
     *(u32*)(e + 0x354) = 0;
     *(u32*)(e + 0x350) = 0;
     *(u32*)(e + 0x35C) = 0;
     *(u32*)(e + 0x358) = 0;
-    lbl_803F0F30[slot] = 0;
-    fn_802E65C0(lbl_80556E80 + slot * 0xC + 0x40);
+    gFriendSlotFlags[slot] = 0;
+    fn_802E65C0(gNetPlayerData + slot * 0xC + 0x40);
     SaveManager_SaveOptions();
     fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
     FriendListSort(lbl_805F9028);
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
 
     if (StatusFlags_Test(0x800) != 0) {
         u64 invited = ((u64)(u32)lbl_805FB388 << 32) | (u32)lbl_805FB38C;
         bool found = false;
         for (s32 i = 0; i < 64; i++) {
-            u64 c = ReadCode(lbl_80556E80 + i * 0x20 + 0x340);
+            u64 c = ReadCode(gNetPlayerData + i * 0x20 + 0x340);
             if (c != 0 && c == invited) {
                 found = true;
                 break;
@@ -199,26 +199,26 @@ void FriendListDelete(void) {
 // friend slot's player index for alerts.
 void FriendListSetSelectedSlot(BOOL a0) {
     FriendListHideFloaty(TRUE);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(0xFBD5E144u, 0, 0, 0, 0, 0);
-    s32 base = lbl_805FB35C;
-    lbl_805FB360 = a0;
-    gAlertPlayer = (u8)lbl_803F0E30[base + a0];
+    s32 base = gFriendListIndex;
+    gFriendListScrollOffset = a0;
+    gAlertPlayer = (u8)gFriendDisplayOrder[base + a0];
 }
 
 // 0x8013BCE8
 // Script callback (type 0x2E): true when the selected list entry is a buddy.
 ScriptValue FriendsListIsBuddy(void) {
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 = lbl_805FBB48 + 1;
-    u32 slot = lbl_803F0E30[lbl_805FB35C + lbl_805FB360];
-    s32 buddy = fn_802FA554(lbl_80556E80 + slot * 0xC + 0x40) != 0;
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting = gConnectionNesting + 1;
+    u32 slot = gFriendDisplayOrder[gFriendListIndex + gFriendListScrollOffset];
+    s32 buddy = fn_802FA554(gNetPlayerData + slot * 0xC + 0x40) != 0;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
     return (ScriptValue)buddy;
 }
 

@@ -49,10 +49,10 @@ extern u8 lbl_803C4298[];                  // 0x803C4298 (+4 camera object, +8 c
 extern u8 lbl_805FB0E1;
 extern s32* lbl_805FB0F4;
 extern u32 lbl_805FB0F0;
-extern void* lbl_805FB0DC;
-extern u8 lbl_805FB0E0;
+extern void* gActiveConversation;
+extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
-extern s32 lbl_805FB0F8;
+extern s32 gConversationTextWidget;
 
 extern f32 lbl_805FEB0C;                   // 0.0f
 extern f32 lbl_805FEB80;                   // 0.8f
@@ -94,10 +94,10 @@ extern u8 lbl_803C4298[];                  // 0x803C4298 (+4 camera object, +8 c
 extern u8 lbl_805FB0E1;
 extern s32* lbl_805FB0F4;
 extern u32 lbl_805FB0F0;
-extern void* lbl_805FB0DC;
-extern u8 lbl_805FB0E0;
+extern void* gActiveConversation;
+extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
-extern s32 lbl_805FB0F8;
+extern s32 gConversationTextWidget;
 
 extern f32 lbl_805FEB0C;                   // 0.0f
 extern f32 lbl_805FEB80;                   // 0.8f
@@ -114,7 +114,7 @@ extern f32 lbl_805FB3FC;
 void  ScopedLockCtor(ScopedLock* l);
 void  ScopedLockDtor(ScopedLock* l, s32 flags);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
-extern u8 lbl_8047C760[];
+extern u8 gParticleEffectMgr[];
 extern f32 lbl_805FD598;                   // 0.0f
 extern f32 lbl_805FD5A0;                   // 0.0001f
 extern f32 lbl_805FD5A4;                   // -0.0001f
@@ -145,9 +145,9 @@ extern u8 lbl_8047C7AC[];
 extern s32 lbl_805FB1D8[];
 extern s32 lbl_805FB1E0[];
 extern s32 lbl_805FB6B8;
-extern u32 lbl_805FB1EC;
-extern u8 lbl_805FB1F0;
-extern const char lbl_8036045C[];
+extern u32 gLightningHashCache;
+extern u8 gLightningHashCached;
+extern const char gLightningEffectName[];
 s32 BounceAlphaTask_Step(u8* arg0, f32 dt);                                 // 0x801F1EB0
 
 char* fn_80338BC0(char* s, const char* sub);                // 0x80338BC0 (MSL strstr)
@@ -211,13 +211,13 @@ static BOOL GetChildLocator48(u8* ent, u8* spec, u8* out) {
     return 0;
 }
 
-// Hash of the lightning effect name, computed once and cached in lbl_805FB1EC.
+// Hash of the lightning effect name, computed once and cached in gLightningHashCache.
 static u32 LightningHash48(void) {
-    if ((s8)lbl_805FB1F0 == 0) {
-        lbl_805FB1EC = StringHash(lbl_8036045C);
-        lbl_805FB1F0 = 1;
+    if ((s8)gLightningHashCached == 0) {
+        gLightningHashCache = StringHash(gLightningEffectName);
+        gLightningHashCached = 1;
     }
-    return lbl_805FB1EC;
+    return gLightningHashCache;
 }
 
 // @@HELPERS@@
@@ -270,11 +270,11 @@ void StopConversation(void) {
     }
     SessionResetUnk204(gGame + 0x5C8);
     u32 flags = lbl_805FB0F0 & ~2u;
-    lbl_805FB0F8 = 0;
-    lbl_805FB0E0 = 0;
+    gConversationTextWidget = 0;
+    gConversationStarted = 0;
     lbl_805FB0E8 = 0;
     lbl_805FB0F0 = flags;
-    if (lbl_805FB0DC != NULL) lbl_805FB0DC = NULL;
+    if (gActiveConversation != NULL) gActiveConversation = NULL;
     WasButtonPressed(1);
     WasButtonPressed(0xC);
     WasButtonPressed(0xB);
@@ -438,7 +438,7 @@ void TriggerShowProximityText(u8* arg0, s32 arg1) {
     pos[1] = *(f32*)(arg0 + 0x198);
     pos[2] = *(f32*)(arg0 + 0x19C);
     pos[3] = lbl_805FD598;
-    SpawnEffectAt(lbl_8047C760, (u32)arg1, pos, (u8**)(arg0 + 0x178));
+    SpawnEffectAt(gParticleEffectMgr, (u32)arg1, pos, (u8**)(arg0 + 0x178));
     u8* fx = *(u8**)(arg0 + 0x178);
     if (fx != NULL) {
         f32 c0 = *(f32*)(arg0 + 0x1A0);
@@ -561,7 +561,7 @@ void SpawnParticleAtChild(void* a0, u32 a1, u32 a2) {
         pos[1] = *(f32*)(loc + 0x28);
         pos[2] = *(f32*)(loc + 0x2C);
         pos[3] = lbl_805FEB0C;
-        SpawnEffectAt(lbl_8047C760, a2, pos, 0);
+        SpawnEffectAt(gParticleEffectMgr, a2, pos, 0);
     }
 }
 
@@ -604,7 +604,7 @@ void SpawnParticleOnSkeleton(void* a0, u32 a1) {
     pos[1] = a[1] + d1 * t;
     pos[2] = a[2] + d2 * t;
     pos[3] = lbl_805FEB0C;
-    SpawnEffectAt(lbl_8047C760, a1, pos, 0);
+    SpawnEffectAt(gParticleEffectMgr, a1, pos, 0);
 }
 
 // 0x800EA3F8

@@ -52,7 +52,7 @@ extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable
 
 extern s32  lbl_805FB1D0;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 }
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
@@ -67,10 +67,10 @@ typedef void (*CamSetRetFn)(u8*, f32);
 
 // Lazily creates the voice SFX handle (inlined in the original).
 static void EnsureVoiceSfx(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 

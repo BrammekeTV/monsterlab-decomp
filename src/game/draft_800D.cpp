@@ -41,7 +41,7 @@ extern void* gObjDb;
 extern u8  lbl_8035FB30[];          // 0x8035FB30 (vtable)
 extern u8  lbl_8035FC08[];          // 0x8035FC08 (object db vtable)
 
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern f32 lbl_805FE5B8;            // 0x805FE5B8 (0.0)
 extern f32 lbl_805FE5DC;            // 0x805FE5DC
 extern f32 lbl_805FE5E0;            // 0x805FE5E0
@@ -65,7 +65,7 @@ static inline void ObjDbDestroy(void) {
         for (s32 i = *(s32*)(db + 0x2DCD8) - 1; i > -1; i--) {
             u8* e = ObjDbEntry((u8*)gObjDb, i);
             if (*(u8**)(e + 0x50) != NULL) {
-                fn_801C83AC(lbl_8047C760, *(u8**)(ObjDbEntry((u8*)gObjDb, i) + 0x50));
+                fn_801C83AC(gParticleEffectMgr, *(u8**)(ObjDbEntry((u8*)gObjDb, i) + 0x50));
                 *(u8**)(ObjDbEntry((u8*)gObjDb, i) + 0x50) = NULL;
             }
         }

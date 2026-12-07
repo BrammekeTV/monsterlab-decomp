@@ -25,19 +25,19 @@ void  OSUnlockMutex(u8* p);                                         // 0x8023A68
 
 int   strcmp(const char* a, const char* b);
 
-extern s32  lbl_803F0E30[];         // 0x803F0E30 (friend display order, 64 entries)
+extern s32  gFriendDisplayOrder[];         // 0x803F0E30 (friend display order, 64 entries)
 
-extern u32  lbl_803F0F30[];         // 0x803F0F30 (per-friend flags/sort keys)
+extern u32  gFriendSlotFlags[];         // 0x803F0F30 (per-friend flags/sort keys)
 
-extern u8   lbl_80556AB0[];         // 0x80556AB0 (lock)
+extern u8   gConnectionLock[];         // 0x80556AB0 (lock)
 
-extern u8   lbl_80556E80[];         // 0x80556E80 (friend records, 0x20 bytes each from +0x340)
+extern u8   gNetPlayerData[];         // 0x80556E80 (friend records, 0x20 bytes each from +0x340)
 
 extern s32  lbl_805F9028;           // 0x805F9028 (friend list sort mode)
 
-extern s32  lbl_805FB35C;           // 0x805FB35C
+extern s32  gFriendListIndex;           // 0x805FB35C
 
-extern s32  lbl_805FBB48;           // 0x805FBB48 (lock depth)
+extern s32  gConnectionNesting;           // 0x805FBB48 (lock depth)
 }
 
 extern "C++" void* gScreenSets;      // 0x805FB654
@@ -95,15 +95,15 @@ extern s32  lbl_805FB348;           // 0x805FB348 (verified code, high word)
 
 extern s32  lbl_805FB34C;           // 0x805FB34C (verified code, low word)
 
-extern s32  lbl_805FB350;           // 0x805FB350 (scroll active)
+extern s32  gFriendListScrollActive;           // 0x805FB350 (scroll active)
 
-extern s32  lbl_805FB360;           // 0x805FB360 (list scroll offset)
+extern s32  gFriendListScrollOffset;           // 0x805FB360 (list scroll offset)
 
 extern s32  lbl_805FB364;           // 0x805FB364
 
 extern s32  lbl_805FB378;           // 0x805FB378
 
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 extern f32  lbl_805F9010;           // 0x805F9010 (saved cursor position x)
 
@@ -127,11 +127,11 @@ void FriendListSort(BOOL a0);  // 0x8013B53C
 
 // Number of valid friend records (counted under the friend-list lock).
 static s32 FriendListCount(void) {
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 += 1;
-    s32 n = fn_802E64A0(lbl_80556E80 + 0x40, 0x40);
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting += 1;
+    s32 n = fn_802E64A0(gNetPlayerData + 0x40, 0x40);
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
     return n;
 }
 }
@@ -185,10 +185,10 @@ void FriendCodeInputInit(void) {
 // Friend code entry keypad: key 10 deletes the last digit, keys 0..9 append a digit (max 12,
 // dash after the 4th and 8th). The text element is refreshed afterwards.
 void FriendCodeInputClickedKey(BOOL a0) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(0xCA084594u, 0, 0, 0, 0, 0);
 
@@ -282,20 +282,20 @@ void FriendCodeInputVerify(void) {
         GameFlowSignal((s32)0x94B1685Fu, 0, 0);
         return;
     }
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 += 1;
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting += 1;
 
     u64 code;
     fn_8033861C((const char*)lbl_803F0CE0, "%012llu", &code);
 
-    if (code == fn_802FB094(lbl_80556E80) || fn_802FA5BC(lbl_80556E80, code) == 0) {
+    if (code == fn_802FB094(gNetPlayerData) || fn_802FA5BC(gNetPlayerData, code) == 0) {
         GameFlowSignal((s32)0x94B1685Fu, 0, 0);
     } else {
         for (s32 i = 0; i < 64; i++) {
-            if (ReadCode(lbl_80556E80 + i * 0x20 + 0x340) == code) {
+            if (ReadCode(gNetPlayerData + i * 0x20 + 0x340) == code) {
                 GameFlowSignal((s32)0xF719853Au, 0, 0);
-                OSUnlockMutex(lbl_80556AB0);
-                lbl_805FBB48 -= 1;
+                OSUnlockMutex(gConnectionLock);
+                gConnectionNesting -= 1;
                 return;
             }
         }
@@ -304,15 +304,15 @@ void FriendCodeInputVerify(void) {
         lbl_805FB348 = (s32)(u32)(code >> 32);
         GameFlowSignal((s32)0xD919921Eu, 0, 0);
     }
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
 }
 
 // 0x8013A910
 // Fills the 64-entry flag table (indexed by slot) with 0x10.
 void FriendListPreInit(void) {
     for (s32 i = 0; i < 64; i++) {
-        lbl_803F0F30[i] = 0x10;
+        gFriendSlotFlags[i] = 0x10;
     }
 }
 
@@ -320,19 +320,19 @@ void FriendListPreInit(void) {
 // Friends list init (skipped when the last alert is 0xF5F0817A): resets list state, builds the
 // player's own friend code as "XXXX-XXXX-XXXX", sets up the list scroller and sorts the list.
 void FriendListInit(void) {
-    OSLockMutex(lbl_80556AB0);
-    lbl_805FBB48 += 1;
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting += 1;
     if (AlertGetLastError() != 0xF5F0817Au) {
         lbl_805FAE8C = 0;
         lbl_805FB364 = 1;
         lbl_805FB378 = 0;
-        lbl_805FB35C = 0;
-        lbl_805FB360 = 0;
-        lbl_805FB350 = 0;
+        gFriendListIndex = 0;
+        gFriendListScrollOffset = 0;
+        gFriendListScrollActive = 0;
         fn_80142470();
 
         char digits[16];
-        SysSprintf(digits, "%012llu", fn_802FB094(lbl_80556E80));
+        SysSprintf(digits, "%012llu", fn_802FB094(gNetPlayerData));
         u8* out = lbl_803F2298;
         for (s32 i = 0; i < 12; i++) {
             if (i % 4 == 0 && i != 0) *out++ = '-';
@@ -345,13 +345,13 @@ void FriendListInit(void) {
         *(u32*)(lbl_803F103C + 0x18) = 0xC792EC44u;
         SliderReadTopAndBottom(lbl_803F103C, 0x0B0260DEu, 0x8891E387u);
         fn_80116E54(lbl_803F103C, 4, 0x40);
-        fn_80116EF0(lbl_803F103C, lbl_805FB35C);
+        fn_80116EF0(lbl_803F103C, gFriendListIndex);
         FriendListSort(lbl_805F9028);
         SetMPSection(0xF5F0817Au);
         SetHitBoxes(TRUE);
     }
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
 }
 
 // 0x8013B53C
@@ -366,22 +366,22 @@ void FriendListSort(BOOL a0) {
     s32 swapped;
     lbl_805F9028 = a0;
     for (i = 0; i < 0x40; i++) {
-        lbl_803F0E30[i] = -1;
-        if ((s8)lbl_80556E80[i * 0x20 + 0x340] != 0) lbl_803F0E30[n++] = i;
+        gFriendDisplayOrder[i] = -1;
+        if ((s8)gNetPlayerData[i * 0x20 + 0x340] != 0) gFriendDisplayOrder[n++] = i;
     }
     swapped = 1;
     gap = FriendListCount();
     if (a0 == 0) {
         while (swapped != 0 || gap > 1) {
-            s32* lo = lbl_803F0E30;
+            s32* lo = gFriendDisplayOrder;
             gap = (gap + 1) / 2;
-            s32* hi = lbl_803F0E30 + gap;
+            s32* hi = gFriendDisplayOrder + gap;
             swapped = 0;
             for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
                 s32 x = *lo;
                 s32 y = *hi;
-                if (strcmp((const char*)(lbl_80556E80 + y * 0x20 + 0x340),
-                           (const char*)(lbl_80556E80 + x * 0x20 + 0x340)) < 0) {
+                if (strcmp((const char*)(gNetPlayerData + y * 0x20 + 0x340),
+                           (const char*)(gNetPlayerData + x * 0x20 + 0x340)) < 0) {
                     *hi = x;
                     swapped = 1;
                     *lo = y;
@@ -390,14 +390,14 @@ void FriendListSort(BOOL a0) {
         }
     } else if (a0 == 1) {
         while (swapped != 0 || gap > 1) {
-            s32* lo = lbl_803F0E30;
+            s32* lo = gFriendDisplayOrder;
             gap = (gap + 1) / 2;
-            s32* hi = lbl_803F0E30 + gap;
+            s32* hi = gFriendDisplayOrder + gap;
             swapped = 0;
             for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
                 s32 y = *hi;
                 s32 x = *lo;
-                if (lbl_803F0F30[y] < lbl_803F0F30[x]) {
+                if (gFriendSlotFlags[y] < gFriendSlotFlags[x]) {
                     *hi = x;
                     swapped = 1;
                     *lo = y;
@@ -423,10 +423,10 @@ void FriendListSort(BOOL a0) {
         }
     }
     FriendListHideFloaty(1);
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C]] |= 1;
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 1]] |= 1;
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 2]] |= 1;
-    lbl_803F0F30[lbl_803F0E30[lbl_805FB35C + 3]] |= 1;
+    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex]] |= 1;
+    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex + 1]] |= 1;
+    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex + 2]] |= 1;
+    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex + 3]] |= 1;
     FriendList_RefreshSlots();
 }
 }

@@ -24,7 +24,7 @@ extern u8 lbl_8035FC48[];
 
 extern u8 lbl_804DD180[];
 extern u8 lbl_804DD568[];
-extern u8 lbl_804EC590[];
+extern u8 gMoviePacketRing[];
 extern u8 lbl_804FB5A8[];
 extern u8 lbl_804FB5C4[];
 extern u8 lbl_80385FC0[];
@@ -414,8 +414,8 @@ void fn_801F5540(void) {
     fn_801F5E48(base + 0x3C4, 0);
     *(s32*)(lbl_804DD568 + 0xC) = -1;
     *(s32*)(lbl_804DD568 + 0x8) = -1;
-    *(s32*)(lbl_804EC590 + 0xC) = -1;
-    *(s32*)(lbl_804EC590 + 0x8) = -1;
+    *(s32*)(gMoviePacketRing + 0xC) = -1;
+    *(s32*)(gMoviePacketRing + 0x8) = -1;
     lbl_805FB9A8 = 0;
     lbl_805FB9AC = 0;
     lbl_805FB96C = 0;

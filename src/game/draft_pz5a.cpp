@@ -45,16 +45,16 @@ extern ScriptFunc gScriptFuncs[];   // 0x80484230
 extern u8   lbl_80348950[];         // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8   lbl_80348A10[];         // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32  lbl_80348AD0;           // 0x80348AD0
-extern s32  lbl_8040ADF0[8];        // 0x8040ADF0
-extern s32  lbl_8040AE10[8];        // 0x8040AE10
+extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
+extern s32  gCachedTlutIndex[8];        // 0x8040AE10
 extern u32  lbl_80413410[];         // 0x80413410 (3 x 4 pad words: held, pressed, released)
-extern u8   lbl_805F9212;           // 0x805F9212 (copy filter value)
+extern u8   gGXCopyFilter;           // 0x805F9212 (copy filter value)
 extern u32  lbl_805FAEB8;           // 0x805FAEB8 (pad channel)
-extern s32  lbl_805FB4B0;           // 0x805FB4B0
+extern s32  gTextureLoadCounter;           // 0x805FB4B0
 extern s32  lbl_805FB4BC;           // 0x805FB4BC (current display list)
 extern s32  lbl_805FB4C0;           // 0x805FB4C0
 extern s32  lbl_805FB4C8;           // 0x805FB4C8
-extern u8   lbl_805FB50C;           // 0x805FB50C (GX shadow flags byte)
+extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 
 extern u32  lbl_805FB7D0;           // 0x805FB7D0
 extern u32  lbl_805FB7D4;           // 0x805FB7D4
@@ -471,7 +471,7 @@ void fn_801BF714(u8* node) {
     }
     fn_801BF4B8(node);
     fn_801CA7B0(*(u32*)(*(u8**)node + 0x2C));
-    lbl_805FB50C &= 0xF7;
+    gGXShadowFlags &= 0xF7;
     GxBp(0xFE00C000);
     GxBp(0);
     GxBp(0xFE00000F);
@@ -490,9 +490,9 @@ void fn_801BF714(u8* node) {
                 Rend_NextDisplayList();
             }
         }
-        if (!(lbl_805FB50C & 2)) {
-            lbl_805FB50C |= 2;
-            if (lbl_805FB50C & 1) {
+        if (!(gGXShadowFlags & 2)) {
+            gGXShadowFlags |= 2;
+            if (gGXShadowFlags & 1) {
                 GxBp(0xFE00000F);
                 GxBp(1);
                 GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 1;
@@ -519,10 +519,10 @@ void fn_801BF714(u8* node) {
         }
         GxBp(0xFE000060);
         GxBp(((u32)*(u8*)(tex + 0x16) << 5) | 0x80000000u);
-        if ((u32)lbl_8040ADF0[0] != *(u32*)(tex + 0x1C) || lbl_8040AE10[0] != 0) {
-            lbl_805FB4B0 = lbl_805FB4B0 + 1;
-            lbl_8040ADF0[0] = *(s32*)(tex + 0x1C);
-            lbl_8040AE10[0] = 0;
+        if ((u32)gCachedTexImageAddr[0] != *(u32*)(tex + 0x1C) || gCachedTlutIndex[0] != 0) {
+            gTextureLoadCounter = gTextureLoadCounter + 1;
+            gCachedTexImageAddr[0] = *(s32*)(tex + 0x1C);
+            gCachedTlutIndex[0] = 0;
             u32 cfg = lbl_80348AD0;
             GxBp(((((u32)*(u8*)(tex + 0x13) - 1) << 12) & 0xF000u) | 0x84000000u);
             u32 idx = *(u8*)(tex + 0x17);
@@ -553,9 +553,9 @@ void fn_801BF714(u8* node) {
         }
         GxBp((u32)(*(u16*)(tex + 8) - 1) | 0x30000000u);
         GxBp((u32)(*(u16*)(tex + 0xA) - 1) | 0x31000000u);
-    } else if (lbl_805FB50C & 2) {
-        u8 fl = lbl_805FB50C;
-        lbl_805FB50C = fl & 0xFD;
+    } else if (gGXShadowFlags & 2) {
+        u8 fl = gGXShadowFlags;
+        gGXShadowFlags = fl & 0xFD;
         if (fl & 1) {
             GxBp(0xFE00000F);
             GxBp(0);
@@ -592,9 +592,9 @@ void fn_801BF714(u8* node) {
     fn_80154318();
     GxBp(0xFE000FE0);
     GxBp(0x410004A0);
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     GxBp(0xFE00C000);
-    GxBp((u32)lbl_805F9212 << 14);
+    GxBp((u32)gGXCopyFilter << 14);
     GxBp(0xFE00000F);
     GxBp(0x80000005);
 }

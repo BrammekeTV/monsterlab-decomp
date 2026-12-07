@@ -30,7 +30,7 @@ void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);  /
 extern f32 lbl_805FFE40;            // 0x805FFE40 (float constant, RandomU32 scale)
 extern f32 lbl_805FFEF8;            // 0x805FFEF8 (camera aspect value, 4:3)
 extern f32 lbl_805FFEFC;            // 0x805FFEFC (camera aspect value, 16:9)
-extern u8  lbl_8040E5F0[];          // 0x8040E5F0 (frame effects object)
+extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
 extern u8  lbl_8047D2E8[];          // 0x8047D2E8 (12-float matrix, copied by UIRender_SetMatrix)
 extern u8  lbl_805FB7E1[];          // 0x805FB7E1 (debug logging suppressed when nonzero)
 extern u8  lbl_805F9600[];          // 0x805F9600 (debug format string)
@@ -46,8 +46,8 @@ extern u8  lbl_803844E0[];          // 0x803844E0 (vtable)
 extern u8  lbl_80384518[];          // 0x80384518 (vtable)
 extern u32 lbl_805FB838;            // 0x805FB838 (64-bit frame counter, high word)
 extern u32 lbl_805FB83C;            // 0x805FB83C (64-bit frame counter, low word)
-extern u32 lbl_805FB854;            // 0x805FB854 (32-bit frame counter)
-extern u32 lbl_805F9614;            // 0x805F9614 (cleared at frame end)
+extern u32 gEngineFrameCounter;            // 0x805FB854 (32-bit frame counter)
+extern u32 gViewMatrixMode;            // 0x805F9614 (cleared at frame end)
 
 extern "C" {
 
@@ -134,7 +134,7 @@ void CameraInit(void* camera) {
 
 // 0x801D8D48
 // End-of-frame camera bookkeeping: bumps the 64-bit frame counter and the 32-bit frame counter,
-// and clears the flag at lbl_805F9614.
+// and clears the flag at gViewMatrixMode.
 void CameraEndFrame(void* /*camera*/) {
     u32 lo = lbl_805FB83C;
     u32 hi = lbl_805FB838;
@@ -142,8 +142,8 @@ void CameraEndFrame(void* /*camera*/) {
     u32 carry = (newLo < lo) ? 1 : 0;
     lbl_805FB83C = newLo;
     lbl_805FB838 = hi + carry;
-    lbl_805FB854 = lbl_805FB854 + 1;
-    lbl_805F9614 = 0;
+    gEngineFrameCounter = gEngineFrameCounter + 1;
+    gViewMatrixMode = 0;
 }
 
 // 0x801D08DC
@@ -237,21 +237,21 @@ void* HashTableFind(void* table, u32 hash) {
 // Frame effect: tints the screen with seven float parameters (sent to the effect object as type 4).
 void FrameFxTint(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 a5, f32 a6) {
     f32 v[7] = {a0, a1, a2, a3, a4, a5, a6};
-    fn_8016195C(lbl_8040E5F0, 4, 0, v);
+    fn_8016195C(gFrameFx, 4, 0, v);
 }
 
 // 0x801DB98C
 // Frame effect: egg-crate pattern with three float parameters (effect type 8).
 void FrameFxEggcrate(f32 a0, f32 a1, f32 a2) {
     f32 v[3] = {a0, a1, a2};
-    fn_8016195C(lbl_8040E5F0, 8, 0, v);
+    fn_8016195C(gFrameFx, 8, 0, v);
 }
 
 // 0x801DB9CC
 // Frame effect: blur and tint with five float parameters (effect type 11).
 void FrameFxBlurAndTint(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
     f32 v[6] = {a0, a1, a2, a3, a4, 0.0f};
-    fn_8016195C(lbl_8040E5F0, 11, 0, v);
+    fn_8016195C(gFrameFx, 11, 0, v);
 }
 
 }  // extern "C"

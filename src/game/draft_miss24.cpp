@@ -31,13 +31,13 @@ void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args fro
 
 extern u8*        lbl_805FAF78;
 
-extern u8*        lbl_805FB248;
+extern u8*        gLabBooksSections;
 extern u8         lbl_805FB24C;
 
 extern u8*        lbl_805FBBE0;
 extern u8         lbl_803C4298[];
 extern u8         lbl_803C7270[];
-extern const char lbl_805F8200[];
+extern const char gEmptyString[];
 }
 
 extern "C" {
@@ -88,7 +88,7 @@ ScriptValue GetBatteryString(void) {
     u8* mgr = lbl_805FAF78;
     if (mgr == NULL) return 0;
     u8* st = (u8*)gStringTable;
-    const char* fmt = lbl_805F8200;
+    const char* fmt = gEmptyString;
     if (*(u8**)st != NULL && *(u32*)(st + 0xC) > 0x4BFu) {
         fmt = *(const char**)(*(u8**)st + 0x12FC);
     }
@@ -144,7 +144,7 @@ void IncMonsterInventoryPos(s32 a0) {
 // 0x8010FDA4
 // Creates the lab book section table once (-1 counter, two sub-objects), then clears lbl_805FB24C.
 void InitLabBooks(void) {
-    if (lbl_805FB248 == NULL) {
+    if (gLabBooksSections == NULL) {
         u8* t = (u8*)MemAllocCounted(0xC);
         if (t != NULL) {
             *(s32*)(t + 0x0) = -1;
@@ -161,7 +161,7 @@ void InitLabBooks(void) {
             }
             *(u8**)(t + 0x8) = b;
         }
-        lbl_805FB248 = t;
+        gLabBooksSections = t;
     }
     lbl_805FB24C = 0;
 }

@@ -212,7 +212,7 @@ void  BoundsOfFourPoints(u8* p, Vec3* a, Vec3* b);                              
 
 extern s32 lbl_805FB30C;             // 0x805FB30C (world object count)
 
-extern u8  lbl_8048A8B4[];           // 0x8048A8B4
+extern u8  gAsyncFileQueue[];           // 0x8048A8B4
 }
 
 extern u8  gIdPool[];                // 0x8048A8F0
@@ -395,7 +395,7 @@ void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0; 4th arg is a pointer in the asm
 
-extern u8  lbl_8047C760[];          // effect manager
+extern u8  gParticleEffectMgr[];          // effect manager
 
 extern f32 lbl_805FE618;
 
@@ -1260,7 +1260,7 @@ void PathSpawnNodeEffect(u8* arg0, s32 arg1, f32* arg2) {
     u8* sub = *(u8**)(*(u8**)arg0 + 0x14);
     if (sub != NULL) {
         if (*(u8**)(sub + 0x50) != NULL) {
-            fn_801C83AC(lbl_8047C760, *(u8**)(sub + 0x50));
+            fn_801C83AC(gParticleEffectMgr, *(u8**)(sub + 0x50));
             *(s32*)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = 0;
         }
         f32 vec[4];
@@ -1268,7 +1268,7 @@ void PathSpawnNodeEffect(u8* arg0, s32 arg1, f32* arg2) {
         vec[1] = arg2[1];
         vec[2] = arg2[2];
         vec[3] = lbl_805FE618;
-        SpawnEffectAt(lbl_8047C760, (u32)arg1, vec, (u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50));
+        SpawnEffectAt(gParticleEffectMgr, (u32)arg1, vec, (u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50));
     }
 }
 
@@ -1286,7 +1286,7 @@ void PathSetNodeLoopEffect(u8* arg0, s32 arg1) {
                 pos[1] = *(f32*)(rec + 0x38);
                 pos[2] = *(f32*)(rec + 0x3C);
                 pos[3] = 0.0f;
-                SpawnEffectAt(lbl_8047C760, 0x8BEBBC3Du, pos, (u8**)(rec + 0x50));
+                SpawnEffectAt(gParticleEffectMgr, 0x8BEBBC3Du, pos, (u8**)(rec + 0x50));
                 break;
             }
             case 16: {
@@ -1295,14 +1295,14 @@ void PathSetNodeLoopEffect(u8* arg0, s32 arg1) {
                 pos[1] = *(f32*)(rec + 0x38);
                 pos[2] = *(f32*)(rec + 0x3C);
                 pos[3] = 0.0f;
-                SpawnEffectAt(lbl_8047C760, 0xE8774AA7u, pos, (u8**)(rec + 0x50));
+                SpawnEffectAt(gParticleEffectMgr, 0xE8774AA7u, pos, (u8**)(rec + 0x50));
                 break;
             }
             }
         } else if (arg1 == 0) {
             u8* handle = *(u8**)(rec + 0x50);
             if (handle != NULL) {
-                fn_801C83AC(lbl_8047C760, handle);
+                fn_801C83AC(gParticleEffectMgr, handle);
                 *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
             }
         }
@@ -1702,7 +1702,7 @@ void WorldReset(u8* self, s32 flag) {
                 ZoneLog(gIdPool, "World::Reset waiting...");
                 first = 0;
             }
-            AsyncFile_PumpQueue(lbl_8048A8B4, 1, 0.01f);
+            AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
             fn_801E5C3C(gIdPool, 1, 0.01f);
         }
     }
@@ -3803,7 +3803,7 @@ extern f32 lbl_805FCB98;            // 0.5f
 extern f32 lbl_805FCB9C;            // 0.01f
 }
 
-extern u8  lbl_805FB710[];
+extern u8  gDefaultNodeRef[];
 
 extern "C" void fn_80173164(void*);
 
@@ -3997,10 +3997,10 @@ extern "C" void fn_80063520(u8* a3) {
 
 // 0x801C7244
 extern "C" u8* fn_801C7244(void) {
-    lbl_805FB710[0] = 0;
-    lbl_805FB710[1] = 0;
-    *(u16*)(lbl_805FB710 + 2) = 0xFFFF;
-    return lbl_805FB710;
+    gDefaultNodeRef[0] = 0;
+    gDefaultNodeRef[1] = 0;
+    *(u16*)(gDefaultNodeRef + 2) = 0xFFFF;
+    return gDefaultNodeRef;
 }
 
 // Set and get of word a4 (below 0x20) of a table that starts at +4.

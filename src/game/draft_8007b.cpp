@@ -14,16 +14,16 @@ void SoundSetVolume(s32 id, f32 v);                                       // 0x8
 
 extern u8 lbl_803C5740[];     // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
 extern s32 lbl_805FB12C;      // 0x805FB12C (entry count)
-extern void* lbl_805FBBAC;    // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;    // 0x805FBBAC (voice SFX handle)
 
 // Entry layout: +0 sound, +4 owner, +8 id, +0xC handle (-1 = none).
 
 // Creates the voice SFX handle once (MemAllocCounted, then fn_80209814 if non-null).
 static inline void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 

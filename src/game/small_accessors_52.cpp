@@ -50,14 +50,14 @@ extern u8 lbl_80358654[];
 extern u8 lbl_805FB0A8[];
 extern u8 lbl_805FB0A9[];
 extern u8 gWorldState[];
-extern void* lbl_805FB1C8;
+extern void* gQuestCounterState;
 extern u8 lbl_803C2A20[];
 extern u8* lbl_805FBBE0;
 extern u8 lbl_803F22D8[];
 extern u8 lbl_803F7250[];
-extern f32 lbl_805F960C;
-extern u8 lbl_805FB7F0;
-extern f32 lbl_805FB7F4;
+extern f32 gFaderDuration;
+extern u8 gFaderInitialized;
+extern f32 gFaderElapsed;
 
 // Script-table registrations.
 // 0x8002E370
@@ -121,7 +121,7 @@ void LoadExperimentUI(s32 a3) {
 
 // 0x800E6934
 void HideQuestCounter(void) {
-    if (*((u8*)lbl_805FB1C8 + 0x1D) == 0) return;
+    if (*((u8*)gQuestCounterState + 0x1D) == 0) return;
     UIEvent_SendToScreen(0xA737B200u, 0xDB1E4D0Cu);
 }
 
@@ -283,8 +283,8 @@ extern "C" void fn_801732AC(u8* a3) {
 
 // 0x801D6650
 s32 FaderFinished(void) {
-    if (lbl_805FB7F0 == 0) return 1;
-    return lbl_805FB7F4 >= lbl_805F960C;
+    if (gFaderInitialized == 0) return 1;
+    return gFaderElapsed >= gFaderDuration;
 }
 
 // 0x801DB4BC

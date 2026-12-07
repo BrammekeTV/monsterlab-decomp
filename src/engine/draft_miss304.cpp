@@ -30,12 +30,12 @@ void  fn_801EE078(u8* params, void* a, void* b);             // 0x801EE078
 
 extern u8  lbl_8047C640[];     // 0x8047C640
 extern u8  lbl_8047CAC0[];     // 0x8047CAC0 (main heap; second heap at +0x394)
-extern u8  lbl_805F9212;       // 0x805F9212 (copy filter value)
+extern u8  gGXCopyFilter;       // 0x805F9212 (copy filter value)
 extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
 extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
-extern u8  lbl_805FB50C;       // 0x805FB50C (GX shadow flags byte)
-extern void* lbl_805FB5F8;     // 0x805FB5F8 (current camera)
+extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
+extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
 extern s32* lbl_805FB798;      // 0x805FB798 (per-pool requested byte counters)
 extern s32* lbl_805FB79C;      // 0x805FB79C (per-pool allocation counters)
 extern s32* lbl_805FB7A0;      // 0x805FB7A0
@@ -43,7 +43,7 @@ extern u8  lbl_805FB7A8[];     // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap 
 extern u8* lbl_805FB814;       // 0x805FB814 (list of queued line records)
 extern u8* lbl_805FB818;       // 0x805FB818 (list of queued quad records)
 extern u8* lbl_805FB830;       // 0x805FB830 (list of queued beam records)
-extern u8  lbl_805FB89C[];     // 0x805FB89C (script result register, 32 bits)
+extern u8  gScriptResultRegister[];     // 0x805FB89C (script result register, 32 bits)
 }
 
 static const u32 kHashThis   = 0xC87B6F93u;  // "this"
@@ -77,9 +77,9 @@ static void BP(u32 v) {
 // Re-issues the cached BP state when GX flag bit 1 is set: bit 1 is cleared and one of two
 // register sequences is written depending on flag bit 0.
 static void GxRestoreDrawState(void) {
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 2) {
-        lbl_805FB50C = (u8)(flags & ~2);
+        gGXShadowFlags = (u8)(flags & ~2);
         if (flags & 1) {
             BP(0xFE00000Fu);
             BP(0);
@@ -234,7 +234,7 @@ void fn_801D6FD0(void) {
         while (node != NULL) {
             u8* nextLink = *(u8**)(node - 4);
             u8* next = nextLink != NULL ? nextLink + 8 : NULL;
-            if (lbl_805FB5F8 != NULL) {
+            if (gCurrentCamera != NULL) {
                 u8* dst = ReserveVertexBytes(0x20);
                 CopyColorSwapped(dst + 0x0, node + 0x18);
                 *(f32*)(dst + 0x4)  = *(f32*)(node + 0x0);
@@ -258,9 +258,9 @@ void fn_801D6FD0(void) {
 // identity 3x4 matrix, packs each record into a 0x40-byte vertex (three positions with swapped
 // colors) and submits it, then sets flag bit 3 again and restores the BP copy-filter register.
 void fn_801D7350(void) {
-    if (lbl_805FB5F8 == NULL || lbl_805FB818 == NULL) return;
+    if (gCurrentCamera == NULL || lbl_805FB818 == NULL) return;
 
-    lbl_805FB50C = (u8)(lbl_805FB50C & ~8);
+    gGXShadowFlags = (u8)(gGXShadowFlags & ~8);
     BP(0xFE00C000u);
     BP(0);
     GxRestoreDrawState();
@@ -291,9 +291,9 @@ void fn_801D7350(void) {
         node = next;
     }
 
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     BP(0xFE00C000u);
-    BP((u32)lbl_805F9212 << 14);
+    BP((u32)gGXCopyFilter << 14);
 }
 
 // 0x801D88B0
@@ -333,7 +333,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
                 } else if (h == kHashOther) {
                     slots[i] = PtrSlot(arg4);
                 } else if (h == kHashResult) {
-                    slots[i] = *(u32*)lbl_805FB89C;
+                    slots[i] = *(u32*)gScriptResultRegister;
                 } else if (h == kHashNull) {
                     slots[i] = 0;
                     isNull = 1;
@@ -374,7 +374,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
                 } else if (h == kHashOther) {
                     obj = (u8*)arg4;
                 } else if (h == kHashResult) {
-                    obj = *(u8**)lbl_805FB89C;
+                    obj = *(u8**)gScriptResultRegister;
                 } else {
                     u32 key = h;
                     obj = (u8*)EntityHandle_Resolve(&key, 0);
@@ -396,7 +396,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
     if (ok != 0 && (arg2 & 0xFF000000)) {
         for (u32 i = 0; i < arg1; i++) {
             if ((arg2 & (0x01000000u << i)) && slots[i] == kHashResult) {
-                slots[i] = *(u32*)lbl_805FB89C;
+                slots[i] = *(u32*)gScriptResultRegister;
             }
         }
     }

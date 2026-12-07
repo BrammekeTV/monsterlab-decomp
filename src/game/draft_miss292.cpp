@@ -9,7 +9,7 @@ struct StringTable;
 extern "C++" StringTable* gStringTable;     // 0x805FB910
 
 extern "C" {
-extern const char lbl_805F8200[];           // 0x805F8200 (empty string)
+extern const char gEmptyString[];           // 0x805F8200 (empty string)
 extern const char lbl_805F8D98[];           // 0x805F8D98 (format string)
 extern f32 lbl_805FEAF8;                    // 0x805FEAF8 (float constant)
 
@@ -183,7 +183,7 @@ void PartInfoPanel_Refresh(u8* p) {
         UIText_SetString_TextID(0x5193DD13, descId);
     } else if (number >= 0) {
         char buf[64];
-        const char* label = lbl_805F8200;
+        const char* label = gEmptyString;
         u8* st = (u8*)gStringTable;
         u8* tbl = *(u8**)st;
         if (tbl != NULL && *(u32*)(st + 0xc) > 0x5fc) label = *(const char**)(tbl + 0x17f0);

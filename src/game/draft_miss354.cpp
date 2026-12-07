@@ -78,13 +78,13 @@ extern const char lbl_80385FC0[];   // 0x80385FC0 ("CreatedGameTrackerSema")
 extern const char lbl_80385FD8[];   // 0x80385FD8 ("NetErrorManager")
 extern u8   gAudio[];
 extern u8   lbl_804DD140[];         // 0x804DD140 (network manager block)
-extern u8   lbl_804EC590[];         // 0x804EC590 (movie packet ring)
+extern u8   gMoviePacketRing[];         // 0x804EC590 (movie packet ring)
 extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (audio stream state)
 extern s32  lbl_805F97F8;           // 0x805F97F8
 extern s32  lbl_805F97FC;           // 0x805F97FC
 extern u8   lbl_805F98C1;           // 0x805F98C1
 extern f32  lbl_805F9968;           // 0x805F9968 (camera angle override, 90.0 = unset)
-extern f32  lbl_805FB91C;           // 0x805FB91C
+extern f32  gEventMgrTimeStep;           // 0x805FB91C
 extern s32  lbl_805FB950;           // 0x805FB950
 extern s32  lbl_805FB954;           // 0x805FB954
 extern s32  lbl_805FB958;           // 0x805FB958
@@ -110,7 +110,7 @@ extern u32  lbl_805FB9C4;           // 0x805FB9C4
 extern u32  lbl_805FB9C8;           // 0x805FB9C8
 extern u32  lbl_805FB9CC;           // 0x805FB9CC
 extern s32  lbl_805FB9D4;           // 0x805FB9D4
-extern s32  lbl_805FB9D8;           // 0x805FB9D8
+extern s32  gLockDepth;           // 0x805FB9D8
 extern u32  lbl_805FB9DC;           // 0x805FB9DC
 extern u8   lbl_805FB9E0[];         // 0x805FB9E0 (byte flag)
 extern u32  lbl_805FB9E4;           // 0x805FB9E4
@@ -119,7 +119,7 @@ extern s32  lbl_805FB9F4;           // 0x805FB9F4
 extern u8*  lbl_805FB9F8;           // 0x805FB9F8
 extern u8   lbl_805FBA9C;           // 0x805FBA9C
 extern s32  lbl_805FBAA8;           // 0x805FBAA8
-extern s32  lbl_805FBAE0;           // 0x805FBAE0
+extern s32  gAudioBusy;           // 0x805FBAE0
 extern u8   lbl_80600418;           // 0x80600418 (quad colour, red)
 extern u8   lbl_80600419;           // 0x80600419 (quad colour, green)
 extern u8   lbl_8060041A;           // 0x8060041A (quad colour, blue)
@@ -153,7 +153,7 @@ void fn_801F2EE4(void) {
         (*(VFn*)(*(u8**)player + 0xC))(player);
     }
     fn_801F5E3C(base - 0x1B60, lbl_805F9828, 1);
-    lbl_805FB9D8 = 0;
+    gLockDepth = 0;
     fn_801F5E44();
     fn_801F5E3C(net + 0x28, lbl_80385FD8, 1);
     lbl_805FB950 = 0;
@@ -199,15 +199,15 @@ void fn_801F2EE4(void) {
     u8* peer = net + 0x428;
     *(s32*)(peer + 0xC) = -1;
     *(s32*)(peer + 0x8) = -1;
-    *(s32*)(lbl_804EC590 + 0xC) = -1;
-    *(s32*)(lbl_804EC590 + 0x8) = -1;
+    *(s32*)(gMoviePacketRing + 0xC) = -1;
+    *(s32*)(gMoviePacketRing + 0x8) = -1;
     lbl_805FB9A8 = 0;
     if (lbl_805FB970 != 0) {
-        if (lbl_805FB9D8 == 0) {
+        if (gLockDepth == 0) {
             fn_801F5E4C(base - 0x1B60, 6);
         }
         lbl_805FB968 = NULL;
-        if (lbl_805FB9D8 == 0) {
+        if (gLockDepth == 0) {
             fn_801F5E48(base - 0x1B60, 6);
         }
     }
@@ -236,7 +236,7 @@ void fn_801F2EE4(void) {
     lbl_805FB994 = 0;
     lbl_805FB9DC = 0;
     lbl_805FB9E4 = 0;
-    lbl_805FB9E8 = (s32)lbl_805FB91C;
+    lbl_805FB9E8 = (s32)gEventMgrTimeStep;
     *(u8*)misc = 0;
     *(u8*)(misc + 0x80) = 0;
     *(s32*)(misc + 0x98) = 0;
@@ -248,12 +248,12 @@ void fn_801F2EE4(void) {
 // remaining/offset counters and, at the very start, primes the loop info for the voice.
 void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
     u16 loop[3];
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     if (*(u8**)(arg1 + 0x94) == NULL ||
         (*(u8**)(arg1 + 0x98) == NULL && *(s32*)(arg1 + 0xA0) == 2)) {
         *(s32*)(arg1 + 0xB8) = 0;
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     if (*(s32*)(arg1 + 0xA0) == 2) {
@@ -290,7 +290,7 @@ void MusicStream_RefillSecondHalf(u8* arg0, u8* arg1) {
     if (*(s32*)(arg1 + 0xA0) == 1) {
         fn_80201AD8(gAudio, arg1);
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x80203ABC

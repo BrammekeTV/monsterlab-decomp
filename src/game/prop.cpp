@@ -157,9 +157,9 @@ extern u8  gFlag805FB948;       // 0x805FB948
 
 extern f32 lbl_8035A080[];      // 0x8035A080 (4 floats)
 
-extern u32 lbl_805FB854;        // 0x805FB854 (32-bit frame counter)
+extern u32 gEngineFrameCounter;        // 0x805FB854 (32-bit frame counter)
 
-extern u32 lbl_805FB9A4;        // 0x805FB9A4 (lock flag)
+extern u32 gWorldLockFlag;        // 0x805FB9A4 (lock flag)
 }
 
 struct ScopedLock { u8 pad[4]; };   // as in props.cpp
@@ -470,12 +470,12 @@ void Prop_Kill(u8* arg0) {
             u8* r2 = *(u8**)(arg0 + 0x4);
             *(u32*)(r2 + 0x20) = *(u32*)(r2 + 0x20) | 0x40000;
         }
-        if (lbl_805FB9A4 != 0) {
+        if (gWorldLockFlag != 0) {
             (*(VisFn*)(*(u8**)arg0 + 0x18))(arg0, 2);
             return;
         }
         if (!(*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-            lbl_805FB9A4 = 0;
+            gWorldLockFlag = 0;
         }
         ScopedLockCtor(&lock);
         (*(VisFn*)(*(u8**)arg0 + 0x18))(arg0, 2);
@@ -528,7 +528,7 @@ void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0
     }
 
     if (arg1 != NULL && ((*(s32*)(arg0 + 0x15C) & 0x20) || *(s32*)(arg0 + 0x18C) != 0) &&
-        (gFlag805FB948 == 0 || lbl_805FB9A4 == 0)) {
+        (gFlag805FB948 == 0 || gWorldLockFlag == 0)) {
         dmg *= GetOne();   // the asm passes (arg1, arg0); GetOne ignores them
     }
     Entity_TakeDamage(arg0, arg1, arg2, arg3, arg4, dmg);
@@ -596,7 +596,7 @@ void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0
     u8* st = *(u8**)(arg0 + 0x4);
     *(f32*)(st + 0x24) = *(f32*)(st + 0x24) - dmg;
 
-    u32 frame = lbl_805FB854;
+    u32 frame = gEngineFrameCounter;
     if (frame - *(u32*)(arg0 + 0xC4) > 3) {
         u8* a = *(u8**)(arg0 + 0x9C);
         if (a != NULL && ((*(u32*)(a + 0x6C) >> 27) & 0xF)) {

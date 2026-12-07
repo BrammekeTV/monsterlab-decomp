@@ -37,16 +37,16 @@ void  NodePool_FreeItem(void* list, void* item);                                
 
 extern u8   gWorldState[];
 extern u8   lbl_80348F38[];         // 0x80348F38 (shader/object dispatch table)
-extern f32  lbl_804010D8[12];       // 0x804010D8 (3x4 matrix)
-extern u8   lbl_804129E8[];         // 0x804129E8
+extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
+extern u8   gSgDrawStats[];         // 0x804129E8
 extern u8   lbl_804785B8[];         // 0x804785B8 (0x30-byte matrices)
 extern f32  lbl_8047B5B8[];         // 0x8047B5B8 (4-float records)
 extern u8   lbl_8047D378[];         // 0x8047D378 (0x120-byte debug draw vertex buffer)
 extern u8   lbl_8047D498[];         // 0x8047D498 (34 x 0x10-byte colour/vertex records)
 extern u8   lbl_805F95D0;           // 0x805F95D0
-extern u8   lbl_805FB50C;           // 0x805FB50C (GX shadow flags byte)
-extern u8   lbl_805FB50D;           // 0x805FB50D (GX shadow mask byte)
-extern void* lbl_805FB5F8;          // 0x805FB5F8 (current camera)
+extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
+extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
+extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 extern u8*  lbl_805FB610;           // 0x805FB610
 extern u8*  lbl_805FB75C;           // 0x805FB75C (main view)
 extern s32  lbl_805FB778;           // 0x805FB778
@@ -139,11 +139,11 @@ void fn_801CAA10(u8* arg0, s32 arg1, u8* arg2) {
             u8* mtx = lbl_804785B8;
             for (s32 k = 0; k < arg1; k++, rec += 4, mtx += 0x30) {
                 f32 a = rec[0], b = rec[1], c = rec[2], d = rec[3];
-                s32 counter = *(s32*)(lbl_804129E8 + 0x34);
+                s32 counter = *(s32*)(gSgDrawStats + 0x34);
                 sp[0] = a; sp[1] = b; sp[2] = c; sp[3] = d;
                 sp[4] = a; sp[5] = b; sp[6] = c; sp[7] = d;
                 lbl_805FB610 = obj;
-                *(s32*)(lbl_804129E8 + 0x34) = counter + 1;
+                *(s32*)(gSgDrawStats + 0x34) = counter + 1;
                 u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
                 (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), sp, e);
                 lbl_805FB610 = obj;
@@ -270,7 +270,7 @@ void HardwareLights_Reset(u8* arg0) {
     f32 one = 1.0f;
     f32 nz = -0.0f;
     f32 k = 255.0f * z;
-    f32* m = lbl_804010D8;
+    f32* m = gViewMatrix;
     for (s32 i = 0; i < 4; i++) {
         s32 base = i * 0x10;
         f32 px = m[9] + ((m[6] * z) + ((m[0] * z) + (m[3] * z)));
@@ -302,9 +302,9 @@ void HardwareLights_Reset(u8* arg0) {
         GXWGFifo._f32 = one;
         GXWGFifo._f32 = z;
         GXWGFifo._f32 = z;
-        u8 mask = (u8)(lbl_805FB50D & ~(1 << i));
-        lbl_805FB50D = mask;
-        if (lbl_805FB50C & 1) {
+        u8 mask = (u8)(gGXShadowMask & ~(1 << i));
+        gGXShadowMask = mask;
+        if (gGXShadowFlags & 1) {
             XfHead(0, 0x100E);
             GXWGFifo._u32 = (u32)((((u32)mask & 0xff) << 2) | 0x742);
         }
@@ -314,7 +314,7 @@ void HardwareLights_Reset(u8* arg0) {
         RendClear(5, 0, 0, 1.0f);
         return;
     }
-    void* cam = lbl_805FB5F8;
+    void* cam = gCurrentCamera;
     SgNode_UpdateWorldTransform(obj);  // r3 still holds obj in the asm
     if (cam == NULL) {
         RendClear(5, 0, 0, 1.0f);

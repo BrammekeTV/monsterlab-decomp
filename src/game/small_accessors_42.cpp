@@ -21,10 +21,10 @@ extern f32 lbl_80600488;
 extern f32 lbl_8060048C;
 extern u8 lbl_80376138[];
 extern u8 lbl_8035FDE0[];
-extern s32 lbl_805F95F8;
+extern s32 gCurrentMemPool;
 extern u8 lbl_803C4298[];
 extern u8 lbl_805FB2F3;
-extern u8 lbl_8040E5F0[];
+extern u8 gFrameFx[];
 extern u8 lbl_804CD0C8[];
 extern u8* lbl_805FB8CC;
 extern s32 lbl_805FB8D0;
@@ -78,7 +78,7 @@ extern "C" void fn_801483CC(u8* a3) {
 // 0x800DE5B4
 extern "C" void SphereGraph_Construct(u8* a3) {
     *(void**)(a3 + 16) = lbl_8035FDE0;
-    if (lbl_805F95F8 == -1) return;
+    if (gCurrentMemPool == -1) return;
     *(s32*)a3 = 0;
     *(s32*)(a3 + 8) = 0;
     *(s32*)(a3 + 4) = 0;
@@ -114,7 +114,7 @@ extern "C" void fn_8012AAD8(void*) {
 }
 
 // 0x80162D20
-extern "C" u8* fn_80162D20(void) { return lbl_8040E5F0 + 0xD8; }
+extern "C" u8* fn_80162D20(void) { return gFrameFx + 0xD8; }
 
 // Hands out the next block of a fixed pool: the first call starts at lbl_804CD0C8, later calls continue from
 // the previous end. The block count is kept in lbl_805FB8D0.

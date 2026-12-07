@@ -76,11 +76,11 @@ extern u8   gLevelFlags[];         // 0x80369D60: 0x20 bytes per level, name poi
 extern u8   gWorldState[];         // 0x803E6D00
 
 extern const char lbl_8036A5F0[];  // 0x8036A5F0 (string)
-extern const char lbl_805F8200[];  // 0x805F8200 (empty string)
+extern const char gEmptyString[];  // 0x805F8200 (empty string)
 
-extern u8   lbl_805FB710[];        // 0x805FB710 (3-byte default key)
+extern u8   gDefaultNodeRef[];        // 0x805FB710 (3-byte default key)
 extern u8*  lbl_805FB8D8;          // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
-extern void* lbl_805FBBAC;         // 0x805FBBAC
+extern void* gVoiceSfxHandle;         // 0x805FBBAC
 
 extern f32  lbl_80600020;          // 0x80600020 (0.0f)
 
@@ -171,9 +171,9 @@ s32 NodeRef_IsValid(u8* ref) {
     if (NodeRefHalf2(w) == 0xFFFF) return 0;
     if (NodeRefKind(w) == 2) {
         u8 key[4];
-        key[0] = lbl_805FB710[0];
-        key[1] = lbl_805FB710[1];
-        *(u16*)(key + 2) = *(u16*)(lbl_805FB710 + 2);
+        key[0] = gDefaultNodeRef[0];
+        key[1] = gDefaultNodeRef[1];
+        *(u16*)(key + 2) = *(u16*)(gDefaultNodeRef + 2);
         if (NodeRefKind(w) == 2) {
             key[1] = NodeRefByte1(w);
             key[0] = (u8)NodeRefNibble(w);
@@ -185,9 +185,9 @@ s32 NodeRef_IsValid(u8* ref) {
             key2[1] = key[1];
             *(u16*)(key2 + 2) = *(u16*)(key + 2);
         } else {
-            key2[0] = lbl_805FB710[0];
-            key2[1] = lbl_805FB710[1];
-            *(u16*)(key2 + 2) = *(u16*)(lbl_805FB710 + 2);
+            key2[0] = gDefaultNodeRef[0];
+            key2[1] = gDefaultNodeRef[1];
+            *(u16*)(key2 + 2) = *(u16*)(gDefaultNodeRef + 2);
         }
         if (WaypointRef_IsValid(key2) == 0) return 0;
     }
@@ -445,16 +445,16 @@ void InitProgressScreen(u32 a0) {
     {
         u8* t = (u8*)gStringTable;
         const char** arr = *(const char***)t;
-        const char* str = lbl_805F8200;
+        const char* str = gEmptyString;
         if (arr != NULL && *(u32*)(t + 0xC) > strIdx) str = arr[strIdx];
         UISetText(text, str, 1);
     }
     (*(Fn*)(*(u8**)(ctl + 0x138) + vslot))(ctl, 2);
     SetHitBoxes(0);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* p = MemAllocCounted(1);
         if (p != NULL) p = fn_80209814(p);
-        lbl_805FBBAC = p;
+        gVoiceSfxHandle = p;
     }
     PlaySound(kHashAlertSound, 0, 0, 0, 0, 0);
 }

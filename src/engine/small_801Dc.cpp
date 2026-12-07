@@ -32,11 +32,11 @@ s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 f32   cosf(f32 x);                                                  // 0x8033EC98 (MSL)
 
 // Globals.
-extern u8  lbl_8040E5F0[];          // 0x8040E5F0 (frame effects object)
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
+extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern u8  lbl_805FB860;            // 0x805FB860 (challenge frame-fx active flag)
 extern s32 lbl_805F9980;            // 0x805F9980 (looping group sound handle, -1 when none)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern s32 lbl_805FB880;            // 0x805FB880 (script table entry count)
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
 
@@ -55,7 +55,7 @@ extern f32 lbl_805FFFBC;            // 0x805FFFBC (float, interpolation constant
 void FrameFxBlurBulge(f32 a0, f32 a1, f32 a2, f32 a3, s32 a4) {
     f32 v[4] = { a0, a1, a2, a3 };
     (void)a4;
-    fn_8016195C(lbl_8040E5F0, 0xC, 0, v);
+    fn_8016195C(gFrameFx, 0xC, 0, v);
 }
 
 // Vortex effect (id 0xD). The third parameter is scaled by lbl_805FFF9C.
@@ -63,7 +63,7 @@ void FrameFxBlurBulge(f32 a0, f32 a1, f32 a2, f32 a3, s32 a4) {
 void FrameFxVortex(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, s32 a5) {
     f32 v[5] = { a0, a1, lbl_805FFF9C * a2, a3, a4 };
     (void)a5;
-    fn_8016195C(lbl_8040E5F0, 0xD, 0, v);
+    fn_8016195C(gFrameFx, 0xD, 0, v);
 }
 
 // Tunnel effect (id 0xE), six float parameters.
@@ -71,14 +71,14 @@ void FrameFxVortex(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, s32 a5) {
 void FrameFxTunnel(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6) {
     f32 v[6] = { a0, a1, a2, a3, a4, a5 };
     (void)a6;
-    fn_8016195C(lbl_8040E5F0, 0xE, 0, v);
+    fn_8016195C(gFrameFx, 0xE, 0, v);
 }
 
 // Starts the challenge frame effect (id 2) unless it is already running; the flag is set.
 // 0x801DBB28
 void StartChallengeFrameFx(void) {
-    if (FrameFx_IsActive(lbl_8040E5F0, 2)) {
-        FrameFx_FlagById(lbl_8040E5F0, 2);
+    if (FrameFx_IsActive(gFrameFx, 2)) {
+        FrameFx_FlagById(gFrameFx, 2);
         lbl_805FB860 = 1;
     }
 }
@@ -87,7 +87,7 @@ void StartChallengeFrameFx(void) {
 // 0x801DBB78
 void StopChallengeFrameFx(void) {
     if (lbl_805FB860) {
-        fn_8016195C(lbl_8040E5F0, 2, 0, NULL);
+        fn_8016195C(gFrameFx, 2, 0, NULL);
         lbl_805FB860 = 0;
     }
 }
@@ -95,16 +95,16 @@ void StopChallengeFrameFx(void) {
 // Stops the NIS frame effects 5, 0x10 and 0x12.
 // 0x801DBC4C
 void StopNISFrameFx(void) {
-    FrameFx_FlagById(lbl_8040E5F0, 5);
-    FrameFx_FlagById(lbl_8040E5F0, 0x10);
-    FrameFx_FlagById(lbl_8040E5F0, 0x12);
+    FrameFx_FlagById(gFrameFx, 5);
+    FrameFx_FlagById(gFrameFx, 0x10);
+    FrameFx_FlagById(gFrameFx, 0x12);
 }
 
 // Stops the NIS TV-static frame effects 0x10 and 0x12.
 // 0x801DBD74
 void StopNISTVStaticFrameFx(void) {
-    FrameFx_FlagById(lbl_8040E5F0, 0x10);
-    FrameFx_FlagById(lbl_8040E5F0, 0x12);
+    FrameFx_FlagById(gFrameFx, 0x10);
+    FrameFx_FlagById(gFrameFx, 0x12);
 }
 
 // Random integer in [lo, hi] (inclusive): the RNG value modulo the range, offset by lo.
@@ -144,7 +144,7 @@ void SpawnParticleAt(u32 a0, u32 a1) {
     f32 p[4];
     NodeRef_GetPosition(p, (u8*)(uintptr_t)a1);
     p[3] = lbl_805FFF78;
-    SpawnEffectAt(lbl_8047C760, a0, p, 0);
+    SpawnEffectAt(gParticleEffectMgr, a0, p, 0);
 }
 
 // Plays sound a0 through the global sound path. If the event object from EventPost(0x68)
@@ -164,13 +164,13 @@ void PlayGlobalLoopingGroupSound_NoLoad(u32 a0) {
     lbl_805F9980 = PlaySound(a0, 0, 0, 0, 0, 0);
 }
 
-// Creates the voice SFX handle lbl_805FBBAC once (MemAllocCounted, then fn_80209814 if that
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that
 // returned something). Shared by the global volume functions.
 static void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 

@@ -22,7 +22,7 @@ extern u8  lbl_803C6F10[];   // 0x803C6F10 (block passed to fn_8006FA44)
 extern u8  lbl_803C6F24[];   // 0x803C6F24 (three floats)
 extern u8  lbl_803C6F40[];   // 0x803C6F40 (block passed to fn_8006FA44)
 extern u8  lbl_803C6F54[];   // 0x803C6F54 (three floats)
-extern u8  lbl_8047C760[];   // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];   // 0x8047C760 (effect manager)
 extern f32 lbl_805FE558;     // 0x805FE558
 extern f32 lbl_805FE598;     // 0x805FE598
 extern f32 lbl_805FE5B0;     // 0x805FE5B0
@@ -223,7 +223,7 @@ void PathKillNodeEffect(u8* p, u32 key) {
     if (item == 0) return;
     u8* sub = *(u8**)(item + 0x4);
     if (key != *(u32*)sub) return;
-    fn_801C83AC(lbl_8047C760, item);
+    fn_801C83AC(gParticleEffectMgr, item);
     rec = *(u8**)p;
     data = *(u8**)(rec + 0x14);
     *(void**)(data + 0x50) = 0;

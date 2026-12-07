@@ -13,7 +13,7 @@ extern "C" {
 }
 
 extern "C" {
-extern void* lbl_805FB0DC;                 // 0x805FB0DC (active conversation object)
+extern void* gActiveConversation;                 // 0x805FB0DC (active conversation object)
 }
 
 extern f32 lbl_805F8738;
@@ -44,7 +44,7 @@ void   EventTargetList_FireNext(void);                                          
 
 extern s32 lbl_805FB0D8;
 
-extern u8  lbl_805FB0E0;
+extern u8  gConversationStarted;
 
 extern u8  lbl_805FB0E1;
 
@@ -96,7 +96,7 @@ void ConversationShowHUDInfo(void) {
 // 0x80051724
 // Script callback: forwards a0 to the active conversation object's virtual slot 0xA0 (tail call).
 void EnqueIdleAnim(u32 a0) {
-    void* obj = lbl_805FB0DC;
+    void* obj = gActiveConversation;
     if (obj == NULL) return;
     (*(void (**)(void*, u32))(*(u8**)obj + 0xA0))(obj, a0);
 }
@@ -104,7 +104,7 @@ void EnqueIdleAnim(u32 a0) {
 
 // 0x800517C0
 extern "C" s32 fn_800517C0(void) {
-    if (lbl_805FB0E0 != 0) return 1;
+    if (gConversationStarted != 0) return 1;
     if (lbl_805FB0E1 != 0) return 1;
     if (lbl_805FB0E3[0] == 0) return 0;
     return 1;
@@ -130,6 +130,6 @@ extern "C" void SetPlayerLineID(s32 a3) {
 
 // 0x80050F08
 extern "C" void ConversationSetEntity(void* a3) {
-    if (lbl_805FB0DC == a3) return;
-    lbl_805FB0DC = a3;
+    if (gActiveConversation == a3) return;
+    gActiveConversation = a3;
 }

@@ -93,7 +93,7 @@ static inline u32 ClampByte(s32 v) {
     return (u32)v;
 }
 
-// The three register sets the shadow flags (lbl_805FB50C bit 0 and bit 1) choose between.
+// The three register sets the shadow flags (gGXShadowFlags bit 0 and bit 1) choose between.
 static inline void StateOneChannelOneTex(void) {
     Bp(0xFE00000F); Bp(1);
     XfHead(0, 0x103F); GXWGFifo._u32 = 1;
@@ -154,9 +154,9 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(CurDL());
     }
-    if (lbl_805FB50C & 1) {
-        u32 tex = lbl_805FB50C & 2;
-        lbl_805FB50C &= 0xFE;
+    if (gGXShadowFlags & 1) {
+        u32 tex = gGXShadowFlags & 2;
+        gGXShadowFlags &= 0xFE;
         if (tex) {
             StateOneChannelOneTex();
         } else {
@@ -168,22 +168,22 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
     u32 b = ClampByte((s32)(255.0f * colour[2]));
     u32 a = ClampByte((s32)(255.0f * colour[3]));
     XfHead(0, 0x100C); GXWGFifo._u32 = a | (b << 8) | (r << 24) | (g << 16);
-    if (lbl_805FB50C & 4) {
-        lbl_805FB50C &= ~4;
-        lbl_805FB514 |= 0x40;
-        Bp((u32)lbl_805FB514 | 0x43000000);
+    if (gGXShadowFlags & 4) {
+        gGXShadowFlags &= ~4;
+        gGXShadowWord |= 0x40;
+        Bp((u32)gGXShadowWord | 0x43000000);
         Bp(0xF33F0000);
     }
 
     fn_801514F0();
     Bp(0xFE000001);
     Bp(0x41000000);
-    lbl_805FB50C &= ~8;
+    gGXShadowFlags &= ~8;
     Bp(0xFE00C000);
     Bp(0);
-    if (!(lbl_805FB50C & 2)) {
-        lbl_805FB50C |= 2;
-        if (lbl_805FB50C & 1) {
+    if (!(gGXShadowFlags & 2)) {
+        gGXShadowFlags |= 2;
+        if (gGXShadowFlags & 1) {
             StateTwoStages();
         } else {
             StateOneChannelOneTex();
@@ -207,9 +207,9 @@ void fn_8014E3EC(s32 bytes);            // 0x8014E3EC: reserves vertex space at 
 extern u8  lbl_80400FF0[];              // 0x80400FF0: the renderer's matrix block (+0x10 GX position matrix, +0x40 projection)
 extern s32 lbl_805FB4B8;                // 0x805FB4B8: projection type (1 = orthographic)
 extern u8  lbl_805FB50E;                // 0x805FB50E
-extern u8  lbl_805FB524;                // 0x805FB524: fog enabled
+extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 extern u8  lbl_805F9211;                // 0x805F9211
-extern u8  lbl_805F9212;                // 0x805F9212
+extern u8  gGXCopyFilter;                // 0x805F9212
 extern u8  lbl_805F9231;                // 0x805F9231: depth test on (shadow)
 extern u8  lbl_805F9232;                // 0x805F9232: depth write on (shadow)
 }
@@ -285,24 +285,24 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     }
     Bp(0xFE00000E);
     Bp(0x4000000E);
-    if (lbl_805FB50C & 4) {
-        lbl_805FB50C &= ~4;
-        lbl_805FB514 |= 0x40;
-        Bp((u32)lbl_805FB514 | 0x43000000);
+    if (gGXShadowFlags & 4) {
+        gGXShadowFlags &= ~4;
+        gGXShadowWord |= 0x40;
+        Bp((u32)gGXShadowWord | 0x43000000);
         Bp(0xF33F0000);
     }
     Bp(0xFE000001);
     Bp(0x41000000);
-    lbl_805FB50C &= ~8;
+    gGXShadowFlags &= ~8;
     Bp(0xFE00C000);
     Bp(0);
-    if (lbl_805FB524 != 0) {
-        lbl_805FB524 = 0;
+    if (gFogEnabled != 0) {
+        gFogEnabled = 0;
         fn_80151264();
     }
-    if (lbl_805FB50C & 2) {
-        u32 two = lbl_805FB50C & 1;
-        lbl_805FB50C &= ~2;
+    if (gGXShadowFlags & 2) {
+        u32 two = gGXShadowFlags & 1;
+        gGXShadowFlags &= ~2;
         if (two) {
             Bp(0xFE00000F); Bp(0);
             XfHead(0, 0x103F); GXWGFifo._u32 = 0;
@@ -318,9 +318,9 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
 
     f32 colour[4] = {1.0f, 1.0f, 1.0f, 1.0f};
     EnsureDLRoom(0x1107);
-    if (lbl_805FB50C & 1) {
-        u32 tex = lbl_805FB50C & 2;
-        lbl_805FB50C &= 0xFE;
+    if (gGXShadowFlags & 1) {
+        u32 tex = gGXShadowFlags & 2;
+        gGXShadowFlags &= 0xFE;
         if (tex) {
             StateOneChannelOneTex();
         } else {
@@ -378,10 +378,10 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
 
     Bp(0xFE00000E);
     Bp(0x40000006);
-    if (!(lbl_805FB50C & 4)) {
-        lbl_805FB50C |= 4;
-        lbl_805FB514 &= ~0x40;
-        Bp((u32)lbl_805FB514 | 0x43000000);
+    if (!(gGXShadowFlags & 4)) {
+        gGXShadowFlags |= 4;
+        gGXShadowWord &= ~0x40;
+        Bp((u32)gGXShadowWord | 0x43000000);
         Bp((u32)lbl_805FB50E | 0xF3380000 | ((u32)lbl_805F9211 << 16));
     }
     if (lbl_805F9231 == 0) {
@@ -391,9 +391,9 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     }
     Bp(0xFE000001);
     Bp(0x41000001);
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     Bp(0xFE00C000);
-    Bp((u32)lbl_805F9212 << 14);
+    Bp((u32)gGXCopyFilter << 14);
     Bp(0xFE000018);
     Bp(0x41000018);
 }

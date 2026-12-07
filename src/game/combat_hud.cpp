@@ -362,9 +362,9 @@ extern u8   lbl_805FB0BF;        // 0x805FB0BF
 
 extern u8   lbl_805FB0C0;        // 0x805FB0C0
 
-extern u8   lbl_805FB1C0;        // 0x805FB1C0
+extern u8   gBattleMirrorY;        // 0x805FB1C0
 
-extern u8   lbl_805FB1C1;        // 0x805FB1C1
+extern u8   gBattleMirrorX;        // 0x805FB1C1
 
 extern u32  lbl_805F8638[];      // 0x805F8638 (element hashes: energy numbers)
 
@@ -513,7 +513,7 @@ extern u8   lbl_805FB0BC;                  // 0x805FB0BC
 
 extern u8   lbl_805FB0BD;                  // 0x805FB0BD
 
-extern u8   lbl_805FB0BE;                  // 0x805FB0BE (selection HUD visible)
+extern u8   gSelectionHudVisible;                  // 0x805FB0BE (selection HUD visible)
 
 // Disables (flag 0) every HUD element whose hash is in the list.
 static void HudDisableElements(void* set, const u32* hashes, s32 count) {
@@ -890,14 +890,14 @@ void UpdateCombatHUD(f32 a0) {
     if (fn_8003F8D4() != 0 && *(s32*)(gBattleScene + 0x4F4) == 1) {
         u8* cam = *(u8**)(gBattleScene + 0x4D4);
         u8* shot = (*(ObjGetFn*)(*(u8**)cam + 0x10))(cam);
-        lbl_805FB1C1 = 1;
+        gBattleMirrorX = 1;
         if ((uintptr_t) * (u32*)(shot + 0xEC) == (uintptr_t)fn_8003F7DC()) {
-            lbl_805FB1C0 = 1;
+            gBattleMirrorY = 1;
             return;
         }
         if (*(u32*)(shot + 0xEC) == fn_8003F858()) {
-            lbl_805FB1C0 = 0;
-            lbl_805FB1C1 = 0;
+            gBattleMirrorY = 0;
+            gBattleMirrorX = 0;
         }
     }
 }
@@ -967,7 +967,7 @@ void SetActionSelected(s32 a0) {
 void HideSelectionHUD(void) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL || *(u32*)set != kHashCombatHud) return;
-    if (lbl_805FB0BE == 0) return;
+    if (gSelectionHudVisible == 0) return;
 
     UIEvent_SendToAllScreens(0x6F5C293Au);
     UIEvent_SendToAllScreens(0xFDD89CF0u);
@@ -988,7 +988,7 @@ void HideSelectionHUD(void) {
     gHighlightedAction = -1;
     for (s32 i = 0; i < 10; i++) gPartSlotState[i] = -1;
     CombatHudRefreshActions();
-    lbl_805FB0BE = 0;
+    gSelectionHudVisible = 0;
 }
 
 // 0x80046F30
@@ -1343,7 +1343,7 @@ void FighterStatsSetOwner(u8* stats, void* owner);
 
 void* PrescriptedSelection_Init(void* mem, u8* owner);  // 0x8020F564
 
-extern u8 lbl_8047C7D8[];
+extern u8 gInputLock[];
 
 void fn_801B4160(u8* arg0);  // 0x801B4160
 }
@@ -1383,12 +1383,12 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
         }
     }
     BattleReset(gBattle);
-    fn_801B4160(lbl_8047C7D8);
+    fn_801B4160(gInputLock);
 }
 }
 
 // 0x80049364
-extern "C" u32 fn_80049364(void) { return lbl_805FB0BE; }
+extern "C" u32 fn_80049364(void) { return gSelectionHudVisible; }
 
 // 0x8004936C
 extern "C" u32 fn_8004936C(void) { return lbl_805F865D; }

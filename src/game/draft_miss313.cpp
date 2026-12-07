@@ -29,10 +29,10 @@ void* memset(void* p, int c, unsigned long n);
 s32  rand(void);
 extern u8  gWorldState[];       // 0x803E6D00 (first word: world block pointer)
 extern u8  lbl_803C4298[];      // 0x803C4298
-extern u8  lbl_8047C760[];      // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];      // 0x8047C760 (effect manager)
 extern u8  lbl_8047C7AC[];      // 0x8047C7AC
 extern s32 lbl_805FB6B8;        // 0x805FB6B8
-extern u32 lbl_805FB854;        // 0x805FB854 (32-bit frame counter)
+extern u32 gEngineFrameCounter;        // 0x805FB854 (32-bit frame counter)
 }
 
 static const u32 kHashCC70BCDE = 0xCC70BCDEu;
@@ -98,7 +98,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
     *(f32*)(p + 0x7D8) = neg1;
     *(f32*)(p + 0x7EC) = one;
     *(s32*)(p + 0x78C) = 0;
-    *(u32*)(p + 0x794) = lbl_805FB854;
+    *(u32*)(p + 0x794) = gEngineFrameCounter;
     *(f32*)(p + 0x868) = zero;
     *(f32*)(p + 0x86C) = zero;
     *(f32*)(p + 0x870) = zero;
@@ -156,7 +156,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
         *(s32*)(p + 0x60C) = -1;
         *(f32*)(p + 0x6D0) = zero;
         if (fx != NULL) {
-            fn_801C83AC(lbl_8047C760, fx);
+            fn_801C83AC(gParticleEffectMgr, fx);
             *(u8**)(p + 0x15C) = NULL;
         }
     }

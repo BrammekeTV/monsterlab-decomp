@@ -29,20 +29,20 @@ void        fn_8020A398(s32 handle);                                            
 
 extern s32 gScreenHeight;           // 0x805F938C
 extern s32 gScreenWidth;            // 0x805F9388
-extern s32 lbl_8040E260;            // 0x8040E260
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
-extern u8  lbl_8047D248[];          // 0x8047D248 (fader state)
+extern s32 gEffectHandlePool;            // 0x8040E260
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
+extern u8  gFaderColor[];          // 0x8047D248 (fader state)
 extern u32 lbl_804DD140[];          // 0x804DD140 (sorted queue, 10 entries)
 extern u8  lbl_804DD168[];          // 0x804DD168 (queue lock object)
-extern u8  lbl_8051E6A8[];          // 0x8051E6A8 (sound voices, 0x114 each)
-extern u8  lbl_80524E28[];          // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
+extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8  gSoundTable[];          // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 extern u8  lbl_805F9608;            // 0x805F9608 (fader mode)
-extern f32 lbl_805F960C;            // 0x805F960C (fader duration)
-extern void* lbl_805FB5F8;          // 0x805FB5F8
+extern f32 gFaderDuration;            // 0x805F960C (fader duration)
+extern void* gCurrentCamera;          // 0x805FB5F8
 extern s32 lbl_805FB6B8;            // 0x805FB6B8
 extern u8* lbl_805FB75C;            // 0x805FB75C (main view)
-extern u8  lbl_805FB7F0;            // 0x805FB7F0 (fader initialized)
-extern f32 lbl_805FB7F4;            // 0x805FB7F4 (fader elapsed)
+extern u8  gFaderInitialized;            // 0x805FB7F0 (fader initialized)
+extern f32 gFaderElapsed;            // 0x805FB7F4 (fader elapsed)
 extern u8  lbl_805FB7FC;            // 0x805FB7FC
 extern u8* lbl_805FB800;            // 0x805FB800 (pointer to saved aspect pair)
 extern f32 lbl_805FB804;            // 0x805FB804
@@ -52,7 +52,7 @@ extern s32 lbl_805FB954;            // 0x805FB954
 extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
 extern s32 lbl_805FB9A8;            // 0x805FB9A8
 extern u32 lbl_805FB9F0;            // 0x805FB9F0
-extern s32 lbl_805FBAE0;            // 0x805FBAE0 (audio busy flag)
+extern s32 gAudioBusy;            // 0x805FBAE0 (audio busy flag)
 
 // 0x801AB748
 // Stores a float at +0x24, clears two counters on each of five child records, and sets +8 of the one at +0x18 to -1.
@@ -278,7 +278,7 @@ void fn_801C7E9C(u8* item, u8* mgr) {
         }
     }
     if (*(s32*)(item + 0x78) != 0) {
-        fn_801609CC((u8*)&lbl_8040E260, *(s32*)(item + 0x78));
+        fn_801609CC((u8*)&gEffectHandlePool, *(s32*)(item + 0x78));
         *(s32*)(item + 0x78) = 0;
     }
 }
@@ -309,8 +309,8 @@ void fn_801C9D74(u8* mgr) {
 // 0x801D5D14
 // Starts a screen fade (mode 0 = out, 1 = in, duration f): resets the fader quad and computes the initial alpha.
 void Fader_Start(u8 mode, f32 dur) {
-    if (lbl_805FB7F0 == 0 || lbl_805F9608 != mode) {
-        u8* g = lbl_8047D248;
+    if (gFaderInitialized == 0 || lbl_805F9608 != mode) {
+        u8* g = gFaderColor;
         u8* q = g + 0x10;
         u8* r = g + 0x70;
         f32 w = (f32)gScreenWidth;
@@ -322,10 +322,10 @@ void Fader_Start(u8 mode, f32 dur) {
         *(f32*)(r + 0x10) = 1.0f;
         *(f32*)(r + 0x14) = 0.0f;
         *(f32*)(r + 0x18) = 0.0f;
-        lbl_805FB7F0 = 1;
+        gFaderInitialized = 1;
         lbl_805F9608 = mode;
-        lbl_805F960C = dur;
-        lbl_805FB7F4 = 0.0f;
+        gFaderDuration = dur;
+        gFaderElapsed = 0.0f;
         *(f32*)(g + 0x10) = 0.0f;
         *(f32*)(q + 0x4) = 0.0f;
         *(f32*)(q + 0xc) = 0.0f;
@@ -366,10 +366,10 @@ void Fader_Start(u8 mode, f32 dur) {
         if (lbl_805FB7FC != 1) {
             f32 t = 0.0f + 0.0f;
             f32 d = (f32)dur;
-            lbl_805FB7F4 = t;
+            gFaderElapsed = t;
             if (t > d) {
                 t = d;
-                lbl_805FB7F4 = d;
+                gFaderElapsed = d;
             }
             f32 total = (f32)dur;
             f32 alpha = 1.0f;
@@ -399,7 +399,7 @@ void fn_801D66C4(f32 a, f32 b) {
         s32 redo = 0;
         lbl_805FB804 = a;
         lbl_805FB808 = b;
-        if (lbl_805FB5F8 != NULL) {
+        if (gCurrentCamera != NULL) {
             redo = 1;
             fn_80170044(lbl_805FB75C);
         }
@@ -426,7 +426,7 @@ void fn_801ED130(u8* p) {
             do {
                 u8* item = *(u8**)(*(u8**)(p + 0x4) + (colOff + rowOff) + 0x88);
                 if (item != NULL) {
-                    fn_801C83AC(lbl_8047C760, item);
+                    fn_801C83AC(gParticleEffectMgr, item);
                     s32 off = colOff + rowOff;
                     *(s32*)(*(u8**)(p + 0x4) + off + 0x88) = 0;
                     *(s32*)(*(u8**)(p + 0x4) + off + 0x68) = 0;
@@ -501,10 +501,10 @@ u32 fn_801F2C10(u32 key) {
 // Frees a sound slot by handle (index in the high half, serial in the low half): detaches the owner handle,
 // stops the voice, and resets the slot record.
 void fn_801FF2A8(u8* self, s32 handle) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     if (handle == -1) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     u8* ent;
@@ -512,14 +512,14 @@ void fn_801FF2A8(u8* self, s32 handle) {
     if (hi < 0 || hi >= 0x60) {
         ent = NULL;
     } else {
-        ent = lbl_80524E28 + hi * 0x58;
+        ent = gSoundTable + hi * 0x58;
         if ((s32)(u16)handle == (s32)(u16) * (u32*)ent) {
         } else {
             ent = NULL;
         }
     }
     if (ent == NULL) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     s32 tmp = *(s32*)(ent + 0x44);
@@ -529,16 +529,16 @@ void fn_801FF2A8(u8* self, s32 handle) {
     }
     s32 voice = *(s32*)(ent + 0x8);
     if (voice != -1) {
-        *(s32*)(lbl_8051E6A8 + voice * 0x114 + 0x4) = 4;
+        *(s32*)(gVoiceSlots + voice * 0x114 + 0x4) = 4;
     } else {
-        s32 saved2 = lbl_805FBAE0;
-        lbl_805FBAE0 = 1;
+        s32 saved2 = gAudioBusy;
+        gAudioBusy = 1;
         if (ent == NULL || *(s32*)(ent + 0x0) == -1) {
-            lbl_805FBAE0 = saved2;
+            gAudioBusy = saved2;
         } else {
             s32 v2 = *(s32*)(ent + 0x8);
             if (v2 != -1) {
-                *(s32*)(lbl_8051E6A8 + v2 * 0x114 + 0xc) = 0;
+                *(s32*)(gVoiceSlots + v2 * 0x114 + 0xc) = 0;
             }
             s32 tmp2 = *(s32*)(ent + 0x44);
             u8* owner2 = (u8*)EntityHandle_Resolve(&tmp2, 0);
@@ -557,10 +557,10 @@ void fn_801FF2A8(u8* self, s32 handle) {
             *(s32*)(ent + 0x30) = 0;
             *(f32*)(ent + 0x34) = 0.0f;
             *(s32*)(ent + 0x54) = 0;
-            lbl_805FBAE0 = saved2;
+            gAudioBusy = saved2;
         }
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 }  // extern "C"

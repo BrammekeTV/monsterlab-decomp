@@ -15,13 +15,13 @@ s32 fn_801AB7E8(u8* a3);
 s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1);
 void UIAnimPlayer_SeekTracks(void* a0, void* a1);
 
-extern u8 lbl_805FB7F0;            // 0x805FB7F0 (fader initialized)
-extern f32 lbl_805FB7F4;           // 0x805FB7F4 (fader elapsed)
-extern f32 lbl_805F960C;           // 0x805F960C (fader duration)
+extern u8 gFaderInitialized;            // 0x805FB7F0 (fader initialized)
+extern f32 gFaderElapsed;           // 0x805FB7F4 (fader elapsed)
+extern f32 gFaderDuration;           // 0x805F960C (fader duration)
 extern u8* lbl_805FB68C;           // 0x805FB68C (UI pool A)
 extern u8* lbl_805FB690;           // 0x805FB690 (UI pool B)
 extern u8* lbl_805FB694;           // 0x805FB694 (UI pool C)
-extern u8* lbl_805FB698;           // 0x805FB698 (anim set table)
+extern u8* gAnimSetTable;           // 0x805FB698 (anim set table)
 }
 
 extern "C" {
@@ -29,10 +29,10 @@ extern "C" {
 // 0x801D5F6C
 // Returns 1 when the fader is not running or its elapsed time has reached the duration.
 s32 Fader_IsDone(void) {
-    if (lbl_805FB7F0 == 0) {
+    if (gFaderInitialized == 0) {
         return 1;
     }
-    return (lbl_805FB7F4 >= lbl_805F960C) ? 1 : 0;
+    return (gFaderElapsed >= gFaderDuration) ? 1 : 0;
 }
 
 // 0x800553DC
@@ -109,8 +109,8 @@ void UIAnimPlayer_Start(void* h, void* owner) {
 // 0x801ABD58
 // Frees the anim set table and clears its pointer.
 void AnimSetTable_Free(void) {
-    BufferFree(lbl_805FB698);
-    lbl_805FB698 = NULL;
+    BufferFree(gAnimSetTable);
+    gAnimSetTable = NULL;
 }
 
 }  // extern "C"

@@ -46,7 +46,7 @@ extern s32  gTextLanguage;           // 0x805F81B4
 extern s32  lbl_805FB970, lbl_805FBB64;
 struct StringTable;
 extern StringTable* gStringTable;           // 0x805FB910
-extern const char lbl_805F8200[];
+extern const char gEmptyString[];
 volatile s32 sRetraceFlag;    ORIG(0x805FBA88)   // set by the retrace interrupt
 
 static s32  sLastDriveStatus;        ORIG(0x805FAEE0)
@@ -185,7 +185,7 @@ extern "C" s32 SaveErrorCallback(s32 error) {
     if (error == -4) {
         struct StringTable { const char** strings; u8 pad[8]; u32 count; };
         StringTable* st = (StringTable*)gStringTable;
-        const char* msg = (st->strings != NULL && st->count > 0x1080) ? st->strings[0x1080] : lbl_805F8200;
+        const char* msg = (st->strings != NULL && st->count > 0x1080) ? st->strings[0x1080] : gEmptyString;
         ShowSystemMessage(msg, NeverClose);
     }
     return 0;

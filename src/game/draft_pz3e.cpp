@@ -10,13 +10,13 @@ extern u8  gWorldState[];               // 0x803E6D00 (first word points at the 
 
 extern MEMAllocator lbl_803F2870;       // 0x803F2870 (heap allocator)
 
-extern u8  lbl_8048A8B4[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
+extern u8  gAsyncFileQueue[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
 extern u8  lbl_8051DAD0[];              // 0x8051DAD0 (audio state block)
 extern u8  lbl_8051E600[];              // 0x8051E600 (alarm object)
 extern u8  lbl_8051E680[];              // 0x8051E680
 extern u8* lbl_805FB608;                // 0x805FB608 (heap object: slot +0 = alloc)
 extern s32 lbl_805FB6B8;                // 0x805FB6B8
-extern u8  lbl_805FB710[];              // 0x805FB710 (default 4-byte key)
+extern u8  gDefaultNodeRef[];              // 0x805FB710 (default 4-byte key)
 extern u8* lbl_805FB8D8;                // 0x805FB8D8 (table of 0x80-byte nodes)
 
 extern s32 lbl_805FBA8C;                // 0x805FBA8C
@@ -24,13 +24,13 @@ extern void* lbl_805FBA90;              // 0x805FBA90
 extern void* lbl_805FBA94;              // 0x805FBA94 (id from gIdPool)
 extern u8  lbl_805FBA9C;                // 0x805FBA9C
 extern u8  lbl_805FBAB8;                // 0x805FBAB8
-extern s32 lbl_805FBABC;                // 0x805FBABC
-extern s32 lbl_805FBAC0;                // 0x805FBAC0
+extern s32 gUnpausedLoopVoices;                // 0x805FBABC
+extern s32 gUnpausedLoopVoicesSaved;                // 0x805FBAC0
 extern s8  lbl_805FBAC4;                // 0x805FBAC4
 extern void* lbl_805FBADC;              // 0x805FBADC
-extern s32 lbl_805FBAE0;                // 0x805FBAE0 (re-entrancy guard)
-extern s32 lbl_805FBB80[2];             // 0x805FBB80
-extern u8* lbl_805FBB88[2];             // 0x805FBB88
+extern s32 gAudioBusy;                // 0x805FBAE0 (re-entrancy guard)
+extern s32 gDspDataAligned[2];             // 0x805FBB80
+extern u8* gDspDataRaw[2];             // 0x805FBB88
 extern u8  lbl_805FBB10[];              // 0x805FBB10 (flag, see fn_802041F4)
 extern u8  lbl_805FBB11[];              // 0x805FBB11
 
@@ -363,7 +363,7 @@ f32 NodeRef_GetFloat(u8* ref) {
         return 0.0f;
     }
     case 2: {
-        Key4 k = { lbl_805FB710[0], lbl_805FB710[1], *(u16*)(lbl_805FB710 + 2) };
+        Key4 k = { gDefaultNodeRef[0], gDefaultNodeRef[1], *(u16*)(gDefaultNodeRef + 2) };
         if (NodeRefKind(w) == 2) {
             k.b = NodeRefByte1(w);
             k.a = (u8)NodeRefNibble(w);
@@ -373,9 +373,9 @@ f32 NodeRef_GetFloat(u8* ref) {
         if (WaypointRef_IsValid((u8*)&k) != 0) {
             k2 = k;
         } else {
-            k2.a = lbl_805FB710[0];
-            k2.b = lbl_805FB710[1];
-            k2.c = *(u16*)(lbl_805FB710 + 2);
+            k2.a = gDefaultNodeRef[0];
+            k2.b = gDefaultNodeRef[1];
+            k2.c = *(u16*)(gDefaultNodeRef + 2);
         }
         u8* r = WaypointRef_GetRecord((u8*)&k2);
         if (r != NULL) return *(f32*)(r + 0x30);
@@ -530,10 +530,10 @@ void PlanarTiltDetector_SetBasis(u8* obj, const f32* a, const f32* b) {
 // and scratch buffer, resets the audio state block, initializes AI/AX, picks the output mode
 // from SCGetSoundMode, installs callbacks, starts the periodic alarm and clears the object fields.
 void fn_801FCFB4(u8* audio) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     if (*(u8*)(audio + 0x2AC) != 0) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return;
     }
     lbl_805FBA8C = 0;
@@ -541,10 +541,10 @@ void fn_801FCFB4(u8* audio) {
     lbl_805FBADC = MemAllocDefault(0x100);
     memset(lbl_805FBADC, 0, 0x100);
     DCFlushRange(lbl_805FBADC, 0x100);
-    lbl_805FBB80[0] = 0;
-    lbl_805FBB88[0] = NULL;
-    lbl_805FBB80[1] = 0;
-    lbl_805FBB88[1] = NULL;
+    gDspDataAligned[0] = 0;
+    gDspDataRaw[0] = NULL;
+    gDspDataAligned[1] = 0;
+    gDspDataRaw[1] = NULL;
     *(s32*)(lbl_8051DAD0 + 0x9C) = 0;
     *(s32*)(lbl_8051DAD0 + 0x15C) = 1;
     *(s32*)(lbl_8051DAD0 + 0x160) = 1;
@@ -571,10 +571,10 @@ void fn_801FCFB4(u8* audio) {
     AXRegisterCallback((void*)Audio_FrameCallback);
     Audio_InitEffectDefaults();
     u8 started = lbl_805FBAB8;
-    lbl_805FBABC = 0;
+    gUnpausedLoopVoices = 0;
     lbl_8051E680[0] = 0;
     *(s32*)(lbl_8051E680 + 0x24) = 0;
-    lbl_805FBAC0 = 0;
+    gUnpausedLoopVoicesSaved = 0;
     lbl_805FBAC4 = 0;
     if (started == 0) {
         OSCreateAlarm(lbl_8051E600);
@@ -593,15 +593,15 @@ void fn_801FCFB4(u8* audio) {
     *(u8*)(audio + 0x2B9) = 0;
     *(u8*)(audio + 0x2B8) = 0;
     *(u8*)(audio + 0x2AC) = 1;
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x80204210
 // Steps one disc read request e (state at +0, sub-state at +4): state 0 opens the file
 // (DVDOpen), state 1 starts the async read and then polls the drive status (calling the
-// queue's error callbacks at lbl_8048A8B4+0x24 / +0x28), state 3 closes the file. Returns 1 when
+// queue's error callbacks at gAsyncFileQueue+0x24 / +0x28), state 3 closes the file. Returns 1 when
 // the request is finished, 0 while pending; a request pending for more than 0x14 steps is
-// aborted through the callback at lbl_8048A8B4+0x24.
+// aborted through the callback at gAsyncFileQueue+0x24.
 // Callers pass extra (s32, f32) arguments that are ignored.
 s32 DiscRead_StepRequest(u8* e) {
     typedef void (*CbName)(u8*, s32);
@@ -623,7 +623,7 @@ s32 DiscRead_StepRequest(u8* e) {
                              *(s32*)(e + 0x18) << 11, (void*)fn_802041F4, 2) != 0) {
                 *(s32*)(e + 0x4) = 2;
             } else {
-                (*(CbName*)(lbl_8048A8B4 + 0x24))(rec + 1, 0);
+                (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
             }
         } else if (*(s32*)(e + 0x4) == 2) {
             if (lbl_805FBB10[0] != 0) {
@@ -631,10 +631,10 @@ s32 DiscRead_StepRequest(u8* e) {
                 if (idx <= 12) {
                     if (idx == 0) {
                         // status -1 (fatal error)
-                        (*(CbName*)(lbl_8048A8B4 + 0x24))(rec + 1, 0);
+                        (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
                     } else if (idx == 5 || idx == 7 || idx == 12) {
                         // status 4 (no disc), 6 (wrong disc), 11 (retry)
-                        (*(CbFile*)(lbl_8048A8B4 + 0x28))(rec + 1, rec + 0x128);
+                        (*(CbFile*)(gAsyncFileQueue + 0x28))(rec + 1, rec + 0x128);
                     }
                 }
             }
@@ -651,7 +651,7 @@ s32 DiscRead_StepRequest(u8* e) {
         break;
     }
     if (*(s32*)(e + 0x8) > 0x14) {
-        (*(CbName*)(lbl_8048A8B4 + 0x24))(rec + 1, 0);
+        (*(CbName*)(gAsyncFileQueue + 0x24))(rec + 1, 0);
         return 1;
     }
     return 0;

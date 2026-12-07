@@ -12,7 +12,7 @@ extern "C" {
 struct StringTable;
 extern "C++" StringTable* gStringTable;             // 0x805FB910 (string table pointer)
 extern u8    lbl_805FBBE0[];           // 0x805FBBE0 (save block pointer)
-extern const char lbl_805F8200[];      // 0x805F8200 (default format string)
+extern const char gEmptyString[];      // 0x805F8200 (default format string)
 extern const char lbl_805F8F54[];      // 0x805F8F54 (format string)
 extern u8    lbl_8036D29C[];           // 0x8036D29C (UI page vtable)
 
@@ -61,7 +61,7 @@ u8* PartsBook_Delete(u8* p, s32 del) {
 // (entry 0x594 when present, else the default string) and the current item's value.
 // Returns the buffer. (The asm returns a pointer; lab_books_c.cpp declares it as s32.)
 u8* fn_8011AFEC(u8* p) {
-    const char* fmt = lbl_805F8200;
+    const char* fmt = gEmptyString;
     u8* strs = *(u8**)gStringTable;
     if (strs != NULL && (u32)*(u32*)((u8*)gStringTable + 0xC) > 0x594) {
         fmt = *(const char**)(strs + 0x1650);

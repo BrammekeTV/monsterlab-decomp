@@ -7,8 +7,8 @@ void fn_8014E3EC(s32 n);                           // 0x8014E3EC
 void FrameFx_FireEvent(u8* arg0, u8* arg1);              // 0x801606A4 (return value unused by callers)
 
 extern s32 lbl_80404040[];   // 0x80404040 (per-index flag words)
-extern u8  lbl_805FB50C;     // 0x805FB50C (GX shadow flags byte)
-extern s32 lbl_805FB514;     // 0x805FB514 (GX shadow word)
+extern u8  gGXShadowFlags;     // 0x805FB50C (GX shadow flags byte)
+extern s32 gGXShadowWord;     // 0x805FB514 (GX shadow word)
 extern s32 lbl_805FB4C4;     // 0x805FB4C4
 extern s32 lbl_805FB4CC;     // 0x805FB4CC
 extern u8* lbl_805FB4D0;     // 0x805FB4D0 (base of the open display list)
@@ -90,10 +90,10 @@ void Vec3_MaxInto(f32* arg0, f32* arg1, f32* arg2) {
 // If the GX shadow flag bit 0x4 is set, clears it and emits the two BP register writes
 // (mode word with bit 0x40 set, then 0xF33F0000) to the write-gather pipe.
 void fn_80174A80(void) {
-    if (lbl_805FB50C & 0x4) {
-        lbl_805FB50C = (u8)(lbl_805FB50C & ~0x4);
-        s32 v = lbl_805FB514 | 0x40;
-        lbl_805FB514 = v;
+    if (gGXShadowFlags & 0x4) {
+        gGXShadowFlags = (u8)(gGXShadowFlags & ~0x4);
+        s32 v = gGXShadowWord | 0x40;
+        gGXShadowWord = v;
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)v | 0x43000000u;
         GXWGFifo._u8 = 0x61;

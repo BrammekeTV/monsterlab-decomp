@@ -12,9 +12,9 @@ extern "C" {
 struct ScopedLock { u8 pad[4]; };
 
 extern "C++" u8 gWorldState[];
-extern "C++" void* lbl_805FBBAC;
+extern "C++" void* gVoiceSfxHandle;
 
-extern u8 lbl_8047C760[];
+extern u8 gParticleEffectMgr[];
 
 extern f32 lbl_805FDC50;
 extern f32 lbl_805FDC68;
@@ -105,7 +105,7 @@ void fn_8009A7C4(u8* arg0) {
             pos[1] = *(f32*)(loc + 0xC);
             pos[2] = *(f32*)(loc + 0x10);
             pos[3] = zero;
-            lastRet = (intptr_t)SpawnEffectAt(lbl_8047C760, 0xBE21A016U, pos, (u8**)(arg0 + 0x1B0 + k * 4));
+            lastRet = (intptr_t)SpawnEffectAt(gParticleEffectMgr, 0xBE21A016U, pos, (u8**)(arg0 + 0x1B0 + k * 4));
         }
     }
     *(f32*)(arg0 + 0x1BC) = zero;
@@ -185,10 +185,10 @@ void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     f32 a4 = *(f32*)(arg0 + 0x2A4);
     f32 a0 = *(f32*)(arg0 + 0x2A0);
     if ((a4 * a0) < lbl_805FE178 && fabsf(a0 - a4) > lbl_805FE1A0) {
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* h = MemAllocCounted(1);
             if (h != NULL) h = fn_80209814(h);
-            lbl_805FBBAC = h;
+            gVoiceSfxHandle = h;
         }
         PlaySound(0x42A93043U, 0, 0, 0, 0, 1);
     }

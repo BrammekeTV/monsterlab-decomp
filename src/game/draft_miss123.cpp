@@ -45,7 +45,7 @@ extern u8 gWorldState[];            // 0x803E6D00
 extern u8 lbl_803C4298[];           // 0x803C4298
 
 extern u8* lbl_805FB120;            // 0x805FB120 (tracked actor)
-extern u8* lbl_805FB134;            // 0x805FB134 (experiment object)
+extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
 extern s32 lbl_805FB124;            // 0x805FB124
 extern u8 lbl_8035B8F0[];            // 0x8035B8F0 (vtable)
 }
@@ -65,25 +65,25 @@ extern "C" {
 
 // 0x8006FD18
 // Experiment setup: caches the lab grade, creates the experiment object for the current experiment type
-// (lbl_803C4298 + 0x1C) into lbl_805FB134, remembers and notifies the "test_object_01A" actor, then
+// (lbl_803C4298 + 0x1C) into gCurrentExperiment, remembers and notifies the "test_object_01A" actor, then
 // resets the experiment object's fields.
 void fn_8006FD18(void) {
     lbl_805FB124 = LabExperimentGrade((u8*)gLab);
     u8* obj;
     switch (lbl_803C4298[0x1C]) {
-    case 8:  obj = (u8*)MemAllocCounted(0xA48);  if (obj != NULL) obj = fn_800B2384(obj); lbl_805FB134 = obj; break;
-    case 9:  obj = (u8*)MemAllocCounted(0x1C4);  if (obj != NULL) obj = fn_80099AF4(obj); lbl_805FB134 = obj; break;
-    case 12: obj = (u8*)MemAllocCounted(0x3B0);  if (obj != NULL) obj = fn_8007D4DC(obj); lbl_805FB134 = obj; break;
-    case 13: obj = (u8*)MemAllocCounted(0x83C);  if (obj != NULL) obj = fn_80086BE8(obj); lbl_805FB134 = obj; break;
-    case 15: obj = (u8*)MemAllocCounted(0x3D14); if (obj != NULL) obj = fn_800D02C0(obj); lbl_805FB134 = obj; break;
-    case 16: obj = (u8*)MemAllocCounted(0x738);  if (obj != NULL) obj = fn_800A79A0(obj); lbl_805FB134 = obj; break;
-    case 19: obj = (u8*)MemAllocCounted(0x48C);  if (obj != NULL) obj = fn_800B9AA0(obj); lbl_805FB134 = obj; break;
-    case 21: obj = (u8*)MemAllocCounted(0x6E4);  if (obj != NULL) obj = fn_800940BC(obj); lbl_805FB134 = obj; break;
-    case 22: obj = (u8*)MemAllocCounted(0x828);  if (obj != NULL) obj = fn_8008ED38(obj); lbl_805FB134 = obj; break;
-    case 23: obj = (u8*)MemAllocCounted(0xD04);  if (obj != NULL) obj = fn_8009F8E8(obj); lbl_805FB134 = obj; break;
-    case 25: obj = (u8*)MemAllocCounted(0x6E0);  if (obj != NULL) obj = fn_800756E0(obj); lbl_805FB134 = obj; break;
-    case 26: obj = (u8*)MemAllocCounted(0x3C10); if (obj != NULL) obj = fn_800CE480(obj); lbl_805FB134 = obj; break;
-    case 27: obj = (u8*)MemAllocCounted(0x111C); if (obj != NULL) obj = fn_80077D1C(obj); lbl_805FB134 = obj; break;
+    case 8:  obj = (u8*)MemAllocCounted(0xA48);  if (obj != NULL) obj = fn_800B2384(obj); gCurrentExperiment = obj; break;
+    case 9:  obj = (u8*)MemAllocCounted(0x1C4);  if (obj != NULL) obj = fn_80099AF4(obj); gCurrentExperiment = obj; break;
+    case 12: obj = (u8*)MemAllocCounted(0x3B0);  if (obj != NULL) obj = fn_8007D4DC(obj); gCurrentExperiment = obj; break;
+    case 13: obj = (u8*)MemAllocCounted(0x83C);  if (obj != NULL) obj = fn_80086BE8(obj); gCurrentExperiment = obj; break;
+    case 15: obj = (u8*)MemAllocCounted(0x3D14); if (obj != NULL) obj = fn_800D02C0(obj); gCurrentExperiment = obj; break;
+    case 16: obj = (u8*)MemAllocCounted(0x738);  if (obj != NULL) obj = fn_800A79A0(obj); gCurrentExperiment = obj; break;
+    case 19: obj = (u8*)MemAllocCounted(0x48C);  if (obj != NULL) obj = fn_800B9AA0(obj); gCurrentExperiment = obj; break;
+    case 21: obj = (u8*)MemAllocCounted(0x6E4);  if (obj != NULL) obj = fn_800940BC(obj); gCurrentExperiment = obj; break;
+    case 22: obj = (u8*)MemAllocCounted(0x828);  if (obj != NULL) obj = fn_8008ED38(obj); gCurrentExperiment = obj; break;
+    case 23: obj = (u8*)MemAllocCounted(0xD04);  if (obj != NULL) obj = fn_8009F8E8(obj); gCurrentExperiment = obj; break;
+    case 25: obj = (u8*)MemAllocCounted(0x6E0);  if (obj != NULL) obj = fn_800756E0(obj); gCurrentExperiment = obj; break;
+    case 26: obj = (u8*)MemAllocCounted(0x3C10); if (obj != NULL) obj = fn_800CE480(obj); gCurrentExperiment = obj; break;
+    case 27: obj = (u8*)MemAllocCounted(0x111C); if (obj != NULL) obj = fn_80077D1C(obj); gCurrentExperiment = obj; break;
     default: break;
     }
 
@@ -115,17 +115,17 @@ void fn_8006FD18(void) {
         }
     }
 
-    if (lbl_805FB134 != NULL) {
-        u8* p = AsExperiment(lbl_805FB134);
+    if (gCurrentExperiment != NULL) {
+        u8* p = AsExperiment(gCurrentExperiment);
         (*(VFn0*)(*(u8**)(p + 0x4) + 0x54))(p);
     }
-    *(f32*)(AsExperiment(lbl_805FB134) + 0x74) = 0.0f;
-    *(f32*)(AsExperiment(lbl_805FB134) + 0x78) = 0.0f;
-    *(f32*)(AsExperiment(lbl_805FB134) + 0x7C) = 0.5f;
-    *(f32*)(AsExperiment(lbl_805FB134) + 0x80) = 0.5f;
-    *(f32*)(AsExperiment(lbl_805FB134) + 0x84) = 0.5f;
-    fn_80070FD8(AsExperiment(lbl_805FB134));
-    *(f32*)(AsExperiment(lbl_805FB134) + 0x88) = 0.0f;
+    *(f32*)(AsExperiment(gCurrentExperiment) + 0x74) = 0.0f;
+    *(f32*)(AsExperiment(gCurrentExperiment) + 0x78) = 0.0f;
+    *(f32*)(AsExperiment(gCurrentExperiment) + 0x7C) = 0.5f;
+    *(f32*)(AsExperiment(gCurrentExperiment) + 0x80) = 0.5f;
+    *(f32*)(AsExperiment(gCurrentExperiment) + 0x84) = 0.5f;
+    fn_80070FD8(AsExperiment(gCurrentExperiment));
+    *(f32*)(AsExperiment(gCurrentExperiment) + 0x88) = 0.0f;
 }
 
 // 0x8008B430

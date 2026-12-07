@@ -1,6 +1,6 @@
 // UISlider / UIGrid accessors and UIEvent senders (0x8019xxxx).
 // Shared pattern: look the widget up by hash in the current screen set, then check its type at +0x60
-// (3 = slider, 4 = grid). Log strings live in the lbl_80381868 block: +0x40 (no screen set),
+// (3 = slider, 4 = grid). Log strings live in the gUIStringBlock block: +0x40 (no screen set),
 // +0x238 (element not found, with the hash name), +0x530 (slider type mismatch), +0x558 (grid type mismatch).
 #include "types.h"
 
@@ -26,7 +26,7 @@ s32     UIGrid_SetActiveListImpl(u8* el, BOOL a2, s32 count, u32 a1);        // 
 
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 
-extern const char lbl_80381868[];                               // 0x80381868 (string block)
+extern const char gUIStringBlock[];                               // 0x80381868 (string block)
 
 // Looks up the widget with this hash in the current screen set and checks its type at +0x60.
 // Returns the widget, or NULL after logging: no screen set (+0x40), not found (+0x238 with the name),
@@ -34,12 +34,12 @@ extern const char lbl_80381868[];                               // 0x80381868 (s
 static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
@@ -60,7 +60,7 @@ extern "C" {
 
 // 0x80193E88
 void UIGrid_SetTextList(u32 a0, BOOL a1) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_SetTextListImpl(el, a1, UIGridCellCount(el));
     }
@@ -68,7 +68,7 @@ void UIGrid_SetTextList(u32 a0, BOOL a1) {
 
 // 0x80193F60
 void UIGrid_SetImageList(u32 a0, BOOL a1) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_SetImageListImpl(el, a1, UIGridCellCount(el));
     }
@@ -76,7 +76,7 @@ void UIGrid_SetImageList(u32 a0, BOOL a1) {
 
 // 0x80194038
 void UIGrid_SetEventList(u32 a0, u32 a1, BOOL a2) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_SetEventListImpl(el, a1, a2, UIGridCellCount(el));
     }
@@ -84,7 +84,7 @@ void UIGrid_SetEventList(u32 a0, u32 a1, BOOL a2) {
 
 // 0x80194120
 void UIGrid_SetTextColorList(u32 a0, BOOL a1) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_SetTextColorListImpl(el, a1, UIGridCellCount(el));
     }
@@ -92,7 +92,7 @@ void UIGrid_SetTextColorList(u32 a0, BOOL a1) {
 
 // 0x801941F8
 void UIGrid_SetActiveList(u32 a0, u32 a1, BOOL a2) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_SetActiveListImpl(el, a2, UIGridCellCount(el), a1);
     }

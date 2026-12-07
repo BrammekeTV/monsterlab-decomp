@@ -6,7 +6,7 @@
 
 extern "C" {
 extern f32 lbl_805FFEA8;             // 0x805FFEA8 (float constant written to the fader slots)
-extern u8  lbl_8047D248[];           // 0x8047D248 (fader colour: 4 floats)
+extern u8  gFaderColor[];           // 0x8047D248 (fader colour: 4 floats)
 
 extern u8  lbl_8048A8E0[];           // 0x8048A8E0 (thread block)
 extern u8  lbl_80388D70[];           // 0x80388D70 (table of 4-byte pointers)
@@ -20,13 +20,13 @@ void*      fn_80330F50(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s
 extern "C" {
 
 // 0x801D6694
-// Sets the four floats of the fader colour block (lbl_8047D248) to the constant lbl_805FFEA8.
+// Sets the four floats of the fader colour block (gFaderColor) to the constant lbl_805FFEA8.
 void Fader_ResetColor(void) {
     f32 c = lbl_805FFEA8;
-    *(f32*)(lbl_8047D248 + 0x0) = c;
-    *(f32*)(lbl_8047D248 + 0x4) = c;
-    *(f32*)(lbl_8047D248 + 0x8) = c;
-    *(f32*)(lbl_8047D248 + 0xC) = c;
+    *(f32*)(gFaderColor + 0x0) = c;
+    *(f32*)(gFaderColor + 0x4) = c;
+    *(f32*)(gFaderColor + 0x8) = c;
+    *(f32*)(gFaderColor + 0xC) = c;
 }
 
 // 0x801ED34C

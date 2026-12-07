@@ -47,8 +47,8 @@ extern s32 lbl_805F8F24;
 extern s32 lbl_805FB27C;
 extern s32 lbl_805FB280;
 extern s32 lbl_805FB284;
-extern void* lbl_805FBBAC;               // voice SFX handle
-extern s32* lbl_805FB698;                // group count pointer
+extern void* gVoiceSfxHandle;               // voice SFX handle
+extern s32* gAnimSetTable;                // group count pointer
 }
 extern "C++" s32 gZoneResourceSize;      // 0x805FB94C
 
@@ -83,10 +83,10 @@ static inline void ZoneObjAt(u8* res, s32 i, u8** obj, u8** rec) {
 
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 
@@ -359,11 +359,11 @@ s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info) {
 
 // 0x801AC184
 // Finds the anim_def entry with the given handle: sums the u16 counts at +0x4 (one per group,
-// group count read through lbl_805FB698), then scans that many 0x44-byte entries at +0xC.
+// group count read through gAnimSetTable), then scans that many 0x44-byte entries at +0xC.
 u8* AnimDefFindByHandle(u8* defs, s32 handle) {
     if (handle == 0) return NULL;
     s32 total = 0;
-    s32 groups = *lbl_805FB698;
+    s32 groups = *gAnimSetTable;
     for (s32 i = 0; i < groups; i++) total += ((u16*)*(u8**)(defs + 0x4))[i];
     for (s32 i = 0; i < total; i++) {
         u8* entry = *(u8**)(defs + 0xC) + i * 0x44;

@@ -10,7 +10,7 @@ extern "C" {
 extern u8 gGame[];                 // 0x803B53A0
 extern u8 gWorldState[];           // 0x803E6D00
 extern u8 lbl_803C2A20[];          // global block; tuning table pointer at +0x860 (used by fn_801070B0)
-extern u8 lbl_8047C760[];          // effect manager
+extern u8 gParticleEffectMgr[];          // effect manager
 extern f32 lbl_805FEBB8;           // float constant, fourth element of the effect position
 extern const char lbl_805F8E90[];  // table name, printed as %s by the PrintBit/PrintInt/PrintFloat helpers
 extern const char lbl_803698C8[];  // format string: "f32 %s[%d] = %5.2f"
@@ -68,7 +68,7 @@ void PlayEffectTransient(void* a0, u32 a1) {
     pos[1] = *(f32*)(obj + 0x1C);
     pos[2] = *(f32*)(obj + 0x20);
     pos[3] = lbl_805FEBB8;
-    SpawnEffectAt(lbl_8047C760, (u32)(uintptr_t)a1, pos, 0);  // lint:ok
+    SpawnEffectAt(gParticleEffectMgr, (u32)(uintptr_t)a1, pos, 0);  // lint:ok
 }
 
 // 0x801068A8
@@ -213,14 +213,14 @@ void* fn_80109134(void* p, s32 del) {
 // ---- Batch: PlayEffect, FSM debug prints, net/hello callbacks, GX helpers, misc deleting dtors ----
 
 extern u8 lbl_803C7270[];          // default FSM table when the context has none
-extern u8 lbl_803C75C8[];          // object passed to fn_8032F1E8 by fn_80109BA4
+extern u8 gTextureSlots[];          // object passed to fn_8032F1E8 by fn_80109BA4
 extern u8 lbl_803E69C8[];          // three-float table written by fn_80109BA4
 extern u8 lbl_803C4298[];          // level info block (flags at +0x3C, byte at +0x1F)
 extern u8 gIdPool[];               // 0x8048A8F0
 extern const char lbl_805F8EDC[];  // format string for the id-name buffer (SysSprintf, no args)
 extern void* lbl_805FB964;         // movie player object
-extern u8 lbl_805FB50C;            // GX shadow flags byte
-extern u8 lbl_805F9212;            // GX copy filter value
+extern u8 gGXShadowFlags;            // GX shadow flags byte
+extern u8 gGXCopyFilter;            // GX copy filter value
 extern f32 lbl_805FEBF8;           // float constant (first table entry)
 extern f32 lbl_805FEBFC;           // float constant (second table entry)
 extern f32 lbl_805FEC50;           // float constant (reset value for the +8 field)
@@ -252,7 +252,7 @@ void PlayEffect(void* a0, u32 a1) {
     pos[1] = *(f32*)(obj + 0x1C);
     pos[2] = *(f32*)(obj + 0x20);
     pos[3] = lbl_805FEBB8;
-    SpawnEffectAt(lbl_8047C760, (u32)(uintptr_t)a1, pos, (u8**)(obj + 0xA8));  // lint:ok
+    SpawnEffectAt(gParticleEffectMgr, (u32)(uintptr_t)a1, pos, (u8**)(obj + 0xA8));  // lint:ok
 }
 
 // 0x80106920
@@ -325,7 +325,7 @@ void* fn_80109174(void* p, s32 del) {
 }
 
 // 0x80109BA4
-// Stores three floats (A, B, A) in lbl_803E69C8 and calls fn_8032F1E8 on lbl_803C75C8 with
+// Stores three floats (A, B, A) in lbl_803E69C8 and calls fn_8032F1E8 on gTextureSlots with
 // callback fn_80109BE0, tags 0x40 / 0x7D0 and t = A.
 void fn_80109BA4(void) {
     f32 a = lbl_805FEBF8;
@@ -333,7 +333,7 @@ void fn_80109BA4(void) {
     *(f32*)(lbl_803E69C8 + 0x0) = a;
     *(f32*)(lbl_803E69C8 + 0x4) = b;
     *(f32*)(lbl_803E69C8 + 0x8) = a;
-    fn_8032F1E8(lbl_803C75C8, (void (*)(void))fn_80109BE0, 0, 0x40, 0x7D0);
+    fn_8032F1E8(gTextureSlots, (void (*)(void))fn_80109BE0, 0, 0x40, 0x7D0);
 }
 
 // 0x80109BE0
@@ -409,10 +409,10 @@ void GameNetStartClientGame(void) {
 }
 
 // 0x8010AB3C
-// Two-phase GX BP write: clears bit 0x08 of the shadow byte lbl_805FB50C and sends BP word 0xFE00C000
+// Two-phase GX BP write: clears bit 0x08 of the shadow byte gGXShadowFlags and sends BP word 0xFE00C000
 // then 0 (no filter value).
 void fn_8010AB3C(void) {
-    lbl_805FB50C = (u8)(lbl_805FB50C & ~0x08);
+    gGXShadowFlags = (u8)(gGXShadowFlags & ~0x08);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000;
     GXWGFifo._u8 = 0x61;
@@ -420,14 +420,14 @@ void fn_8010AB3C(void) {
 }
 
 // 0x8010AB70
-// Two-phase GX BP write: sets bit 0x08 of the shadow byte lbl_805FB50C and sends BP word 0xFE00C000
-// then (lbl_805F9212 << 14) as the filter value.
+// Two-phase GX BP write: sets bit 0x08 of the shadow byte gGXShadowFlags and sends BP word 0xFE00C000
+// then (gGXCopyFilter << 14) as the filter value.
 void fn_8010AB70(void) {
-    lbl_805FB50C = (u8)(lbl_805FB50C | 0x08);
+    gGXShadowFlags = (u8)(gGXShadowFlags | 0x08);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000;
     GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
 }
 
 // 0x8010B184

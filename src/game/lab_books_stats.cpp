@@ -7,7 +7,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_8011D71C(void);                  // 0x8011D71C
 s32  fn_8011D728(u8* p);                  // 0x8011D728
@@ -44,9 +44,9 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
     return fn(obj, hash);
 }
 
-// lbl_805FB248 -> pointer -> +8 sub-object, then its vfunc 0x28(Statistics). NULL if missing.
+// gLabBooksSections -> pointer -> +8 sub-object, then its vfunc 0x28(Statistics). NULL if missing.
 static u8* StatisticsObj(void) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     u8* sec = *(u8**)(top + 8);
     if (sec == 0) return 0;
@@ -56,7 +56,7 @@ static u8* StatisticsObj(void) {
 // 0x80113974
 // Remote (opponent) data for the matchup screen: section +4 -> vfunc 0x28(creatures) -> +0x28.
 void* MatchupGetRemoteData(void) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     u8* sec = *(u8**)(top + 4);
     if (sec == 0) return 0;

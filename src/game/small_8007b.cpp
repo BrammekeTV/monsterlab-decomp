@@ -41,7 +41,7 @@ extern f32 lbl_805FD668;           // float
 extern f32 lbl_805FD680;           // float
 extern f32 lbl_805FD68C;           // float
 extern u8  lbl_805FB124[];         // index into lbl_803474B8 (s32 value)
-extern u8  lbl_805FB140[];         // welding state pointer
+extern u8  gWeldingState[];         // welding state pointer
 extern u8  lbl_803474B8[];         // float table
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 
@@ -210,15 +210,15 @@ s32 WeldingShakeThresholdBeaten(ScriptCtx* a0) {
 }
 
 // 0x80079C78
-// Looks up the object at +0x758 and +0x75C of the global block at lbl_805FB140 and forwards
+// Looks up the object at +0x758 and +0x75C of the global block at gWeldingState and forwards
 // both to PathCamera_GetPosition and WeldingGun_PlaceAtAim with a scratch buffer.
 void Welding_UpdateGunPos(u8* a) {
     (void)a;
     u8 tmp[0x10];
-    u8* obj = *(u8**)lbl_805FB140;
+    u8* obj = *(u8**)gWeldingState;
     if (obj != NULL) {
         PathCamera_GetPosition(*(u8**)(obj + 0x758), tmp);
-        WeldingGun_PlaceAtAim(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), tmp);
+        WeldingGun_PlaceAtAim(*(u8**)(*(u8**)gWeldingState + 0x75C), tmp);
     }
 }
 

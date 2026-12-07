@@ -792,7 +792,7 @@ static const SirField kUiDrawFields[] = {
     { 0x404, SIR_U32, 1 },    // code: UIRenderModule_PushColor, UIRenderModule_PopColor, UIRenderModule_TopColor
 };
 
-// Object of slot 0xDBC (lbl_805FB670). +0x00 (1) has no reader.
+// Object of slot 0xDBC (gUIPadState). +0x00 (1) has no reader.
 static const SirField kUiPadFields[] = {
     { 0x04, SIR_U32, 5 },     // code: UIInput_StickToDirection (+0x04), UIInput_Pressed (+0x08..+0x10), UIInput_Repeated (+0x14)
     { 0x18, SIR_F32, 2 },     // code: UIInput_Update
@@ -1430,7 +1430,7 @@ static SirError ActionRecordsPlan(ImagePlan* plan, const u8* image, u32 imageSiz
 // ---- effect definitions (header slots 0x82C-0x840) and the two pools of slots 0x10 and 0x418
 //
 // GameSession_Start (the start of a level load) hands both tables to their managers: {count 0x82C,
-// entries 0x830, sorted flag 0x834} to lbl_8047C790 and {0x838, 0x83C, 0x840} to lbl_8047C7AC. It
+// entries 0x830, sorted flag 0x834} to gEffectEntryList and {0x838, 0x83C, 0x840} to lbl_8047C7AC. It
 // stores the manager in every entry and sets up the entry's pools with fn_801EB908. An effect
 // instance keeps its definition at +0, so the fields are read as *(*(node) + off).
 
@@ -1663,7 +1663,7 @@ static const SirField kPropDefFields[] = {
 };
 // A prop definition's animation table (+0x48), as Prop_SetState uses it:
 //   table:  +0x04 how many entries, one u16 per group (fn_801AC184; there is one group: Engine_BootSetup
-//           sets the count lbl_805FB698 points at to 1), +0x0C the entries, +0x10 two lists of
+//           sets the count gAnimSetTable points at to 1), +0x0C the entries, +0x10 two lists of
 //           clips, picked by the two u16 keys at +0x18, +0x1C how many clips a list has (AnimSet_GetSubAnim)
 //   entry:  0x44 bytes: +0x10 its events and +0x14 how many, +0x2C handle (fn_801AC184), +0x34 its
 //           table and +0x38 the clip's index in the lists (AnimSet_GetSubAnim)
@@ -1932,7 +1932,7 @@ static const SirField kCountPtrFields[] = {
 static SirError SkeletonPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr);
 
 // A mesh part's batch, as fn_801873C0 draws it (the pass where its second argument is zero):
-//   +0x04 and +0x08 words it adds to the draw statistics (lbl_804129E8), +0x0C flags (bits 5 and 6
+//   +0x04 and +0x08 words it adds to the draw statistics (gSgDrawStats), +0x0C flags (bits 5 and 6
 //   pick a bounding-volume shape), +0x18 the offset of the display list from the batch, +0x24 its
 //   size; the batch then hands the display list to the GX FIFO (command 0x40: its address and size).
 // The display list and the vertex arrays behind it stay in GX layout. Not converted: +0x00, +0x10,

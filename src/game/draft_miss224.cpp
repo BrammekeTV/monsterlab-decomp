@@ -43,11 +43,11 @@ extern u8    gGame[];             // 0x803B53A0
 extern void* gLab;                // 0x805FBBC8
 extern void* gObjDb;              // 0x805FB180
 extern u8    gWorldState[];       // 0x803E6D00 (first word: pointer to the world block)
-extern u8    lbl_80556AB0[];      // 0x80556AB0
-extern u8    lbl_80556E80[];      // 0x80556E80 (table of 64-bit ids, stride 0x20 at +0x350)
+extern u8    gConnectionLock[];      // 0x80556AB0
+extern u8    gNetPlayerData[];      // 0x80556E80 (table of 64-bit ids, stride 0x20 at +0x350)
 extern s32   lbl_805FB388;        // 0x805FB388
 extern s32   lbl_805FB38C;        // 0x805FB38C
-extern s32   lbl_805FBB48;        // 0x805FBB48
+extern s32   gConnectionNesting;        // 0x805FBB48
 extern u8*   lbl_805FBBE0;        // 0x805FBBE0 (save block pointer)
 
 }
@@ -297,7 +297,7 @@ void WorldUnloadLevel(u8* self) {
 // under the busy counter.
 void fn_8013A4A0(s32 hi, s32 lo) {
     BOOL found = FALSE;
-    u8* e = lbl_80556E80 + 0x350;
+    u8* e = gNetPlayerData + 0x350;
     s32 i;
     for (i = 0; i < 64; i++, e += 0x20) {
         u32 eh = *(u32*)e;
@@ -326,12 +326,12 @@ void fn_8013A4A0(s32 hi, s32 lo) {
         fn_80140B30();
         return;
     }
-    OSLockMutex(lbl_80556AB0);
-    s32 counter = lbl_805FBB48;
-    lbl_805FBB48 = counter + 1;
+    OSLockMutex(gConnectionLock);
+    s32 counter = gConnectionNesting;
+    gConnectionNesting = counter + 1;
     fn_802E9CBC(counter);
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 = lbl_805FBB48 - 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting = gConnectionNesting - 1;
 }
 
 // 0x801443B0

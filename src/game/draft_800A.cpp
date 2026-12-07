@@ -57,7 +57,7 @@ extern f32  lbl_805FDE80;           // 0x805FDE80 (threshold)
 extern f32  lbl_805FDE84;           // 0x805FDE84 (time limit)
 extern f32  lbl_805FDE88;           // 0x805FDE88 (threshold)
 extern s8   lbl_805FB15C;           // 0x805FB15C
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 // Sets the "position written / dirty" flag bits on a transform block (0x20 word), one load/store each.
 static void SetMoveFlags(u8* t) {
@@ -69,10 +69,10 @@ static void SetMoveFlags(u8* t) {
 
 // Creates the shared voice SFX handle if it does not exist yet.
 static void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 

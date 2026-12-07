@@ -5,7 +5,7 @@
 #include "game/script_callbacks.h"
 
 extern u8* lbl_805FAF78;
-extern u8* lbl_805FAF80;
+extern u8* gTroublescopeState;
 extern s32 lbl_805F8288;
 extern s32 lbl_805FAF84;
 extern s32 lbl_805FAF88;
@@ -107,14 +107,14 @@ u32 IsPartLoaded(void) { return lbl_805FAF78[0xA8C]; }
 // Troublescope.
 // 0x8001F80C
 s32 Troublescope_GetCreatureLoaded(void) {
-    if (lbl_805FAF80 == 0) return 0;
-    return *(s32*)(lbl_805FAF80 + 0x1C);
+    if (gTroublescopeState == 0) return 0;
+    return *(s32*)(gTroublescopeState + 0x1C);
 }
 
 // 0x8001F850
 BOOL Troublescope_GetInventoryPosString(void) {
-    if (lbl_805FAF80 == 0) return 0;
-    return (BOOL)(s32)(lbl_805FAF80 + 0x34);
+    if (gTroublescopeState == 0) return 0;
+    return (BOOL)(s32)(gTroublescopeState + 0x34);
 }
 
 // 0x8001FB78
@@ -127,7 +127,7 @@ s32 Troublescope_GetPartInventoryPos(void) { return lbl_805FAF84; }
 BOOL Troublescope_GetPartImage(void) { return lbl_805FAF88; }
 
 // 0x8001FC7C
-u32 Troublescope_IsMonsterLoaded(void) { return *(s32*)(lbl_805FAF80 + 0x1C); }
+u32 Troublescope_IsMonsterLoaded(void) { return *(s32*)(gTroublescopeState + 0x1C); }
 
 // HUD, conversation and experiment flags.
 // 0x80046B9C

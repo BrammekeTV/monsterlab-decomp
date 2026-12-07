@@ -37,11 +37,11 @@ void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801
 
 extern u8 gWorldState[];                                         // 0x803E6D00
 
-extern u32 lbl_805FB1EC;                                         // 0x805FB1EC (StringHash cache)
+extern u32 gLightningHashCache;                                         // 0x805FB1EC (StringHash cache)
 
-extern u8 lbl_805FB1F0;                                          // 0x805FB1F0 (cache valid flag)
+extern u8 gLightningHashCached;                                          // 0x805FB1F0 (cache valid flag)
 
-extern const char lbl_8036045C[];                                // 0x8036045C (effect name string)
+extern const char gLightningEffectName[];                                // 0x8036045C (effect name string)
 }
 
 extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
@@ -69,7 +69,7 @@ void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
 void* fn_80209814(void* v);                   // 0x80209814
 
-extern void* lbl_805FBBAC;                    // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;                    // 0x805FBBAC (voice SFX handle)
 
 s32    MonsterGetEnergy(u8* m);                                          // 0x8021CB78
 
@@ -157,13 +157,13 @@ static BOOL GetChildLocator48(u8* ent, u8* spec, u8* out) {
     return 0;
 }
 
-// Hash of the lightning effect name, computed once and cached in lbl_805FB1EC.
+// Hash of the lightning effect name, computed once and cached in gLightningHashCache.
 static u32 LightningHash48(void) {
-    if ((s8)lbl_805FB1F0 == 0) {
-        lbl_805FB1EC = StringHash(lbl_8036045C);
-        lbl_805FB1F0 = 1;
+    if ((s8)gLightningHashCached == 0) {
+        gLightningHashCache = StringHash(gLightningEffectName);
+        gLightningHashCached = 1;
     }
-    return lbl_805FB1EC;
+    return gLightningHashCache;
 }
 
 extern "C" {
@@ -419,10 +419,10 @@ void LT_SetTutorialText(u32 a0, u32 a1) {
     UIText_SetString_TextID(0xF8F01FECu, 0x557u);
     UIText_SetString_TextID(0xF8F01FECu, a0);
     if (hl != NULL && snd != NULL && !(*(u8*)(snd + 5) & 1)) {
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySoundAt(snd, 0, NULL, 2);
         *(u8**)(hl + 0xC44) = snd;
@@ -684,11 +684,11 @@ void SpawnLightningBetweenChildren(void* a0, u32 /*0x30*/ a1, u32 /*0x30*/ a2, f
     ent[0xC] = 0;
     ent[0xD] = 0;
     *(u16*)(ent + 0xE) = 0xFFFF;
-    if ((s8)lbl_805FB1F0 == 0) {
-        lbl_805FB1EC = StringHash(lbl_8036045C);
-        lbl_805FB1F0 = 1;
+    if ((s8)gLightningHashCached == 0) {
+        gLightningHashCache = StringHash(gLightningEffectName);
+        gLightningHashCached = 1;
     }
-    *(u32*)(ent + 0x64) = lbl_805FB1EC;
+    *(u32*)(ent + 0x64) = gLightningHashCache;
     u32 tween[8];
     f32* tw = (f32*)tween;
     tw[1] = 0.0f;

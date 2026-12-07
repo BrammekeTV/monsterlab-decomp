@@ -86,7 +86,7 @@ extern u8    lbl_803C4298[];       // 0x803C4298 (+0x38 = controller)
 
 extern s32   lbl_805FB124;         // 0x805FB124 (returned by RaySceneTest)
 
-extern void* lbl_805FBBAC;         // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;         // 0x805FBBAC (voice SFX handle)
 }
 
 static const u32 kHashRobotKid     = 0x0C898A89u;  // "robotkidA"
@@ -672,10 +672,10 @@ void RobotEvolution_UpdateSelection(u8* p, f32 /*unused dt*/) {
         ScopedLockCtor(&lock);
         (*(VSetHiddenFn*)(*(u8**)obj + 0x14))(obj, 1);
         ScopedLockDtor(&lock, -1);
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0x01C16BFEu, 0, 0, 0, 0, 0);
     }
@@ -758,10 +758,10 @@ void RobotEvolution_UpdateRound(u8* arg0, f32 farg0) {
             expired = *(f32*)(arg0 + 0x7EC) <= 0.0f;
         }
         if (expired != 0) {
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0xF48CB226u, 0, 0, 0, 0, 0);
             *(u8*)(arg0 + 0x7E4) = 0;
@@ -860,10 +860,10 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
         } else {
             *(f32*)(p + 0x7F0) = 1.0f + *(f32*)(p + 0x7EC);
         }
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0xD05A9099u, 0, 0, 0, 0, 0);
         RobotEvolution_StartRound(p);
@@ -888,10 +888,10 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
     } else if (state == 2) {
         *(s32*)(p + 0x7FC) = state;
         *(u8*)(p + 0x7E4) = 1;
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0x876455A2u, 0, 0, 0, 0, 0);
         if (*(u8**)(p + 0x358) != NULL) UIElement_PlayUIAnim(0x7DBA57FFu, 0x15726E29u);

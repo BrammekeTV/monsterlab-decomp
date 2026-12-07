@@ -71,12 +71,12 @@ void Vec3_MaxInto(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8016F7F0 (
 void fn_8016F848(Vec3* out, const Scalar* s);                   // 0x8016F848 (out.y = *s)
 
 extern u8  lbl_8040D500[];   // 0x8040D500
-extern u8  lbl_8040E5F0[];   // 0x8040E5F0
-extern u8  lbl_805F9212;     // 0x805F9212 (copy filter value)
+extern u8  gFrameFx[];   // 0x8040E5F0
+extern u8  gGXCopyFilter;     // 0x805F9212 (copy filter value)
 extern s32 lbl_805FB4BC;     // 0x805FB4BC (current display list)
 extern s32 lbl_805FB4C8;     // 0x805FB4C8 (render budget)
-extern u8  lbl_805FB50C;     // 0x805FB50C (GX shadow flags byte)
-extern s32 lbl_805FB514;     // 0x805FB514 (GX shadow word)
+extern u8  gGXShadowFlags;     // 0x805FB50C (GX shadow flags byte)
+extern s32 gGXShadowWord;     // 0x805FB514 (GX shadow word)
 }
 
 static inline void Bp(u32 v) { GXWGFifo._u8 = 0x61; GXWGFifo._u32 = v; }
@@ -136,7 +136,7 @@ void fn_801620BC(u8* mgr) {
         s32 state = *(s32*)(rec + 0xD0);
         if (state != 0 && state != 4) {
             if (*(s32*)(rec + 0xC4) == 0xF) {
-                ColorGrade_Apply(lbl_8040E5F0, rec);
+                ColorGrade_Apply(gFrameFx, rec);
             }
         }
     }
@@ -164,19 +164,19 @@ void fn_801620BC(u8* mgr) {
     Bp(0xFE00000F);
     Bp(0x80000005);
 
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 4) {
-        lbl_805FB50C = (u8)(flags & ~4);
-        s32 w = lbl_805FB514 | 0x40;
-        lbl_805FB514 = w;
+        gGXShadowFlags = (u8)(flags & ~4);
+        s32 w = gGXShadowWord | 0x40;
+        gGXShadowWord = w;
         Bp((u32)w | 0x43000000);
         Bp(0xF33F0000);
     }
     fn_801542DC();
 
-    flags = lbl_805FB50C;
+    flags = gGXShadowFlags;
     if (flags & 2) {
-        lbl_805FB50C = (u8)(flags & ~2);
+        gGXShadowFlags = (u8)(flags & ~2);
         if (flags & 1) {
             Bp(0xFE00000F);
             Bp(0);
@@ -216,9 +216,9 @@ void fn_801620BC(u8* mgr) {
         DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
 
-    flags = lbl_805FB50C;
+    flags = gGXShadowFlags;
     if (flags & 1) {
-        lbl_805FB50C = (u8)(flags & 0xFE);
+        gGXShadowFlags = (u8)(flags & 0xFE);
         if (flags & 2) {
             Bp(0xFE00000F);
             Bp(1);
@@ -261,18 +261,18 @@ void fn_801620BC(u8* mgr) {
     Bp(0x410004A0);
     Bp(0xFE000001);
     Bp(0x41000001);
-    lbl_805FB50C = (u8)(lbl_805FB50C | 8);
+    gGXShadowFlags = (u8)(gGXShadowFlags | 8);
     Bp(0xFE00C000);
-    Bp((u32)lbl_805F9212 << 14);
+    Bp((u32)gGXCopyFilter << 14);
 
     rec = mgr;
     for (s32 i = 0; i < 0x40; i++, rec += 0xD8) {
         s32 state = *(s32*)(rec + 0xD0);
         if (state != 0 && state != 4) {
             switch (*(s32*)(rec + 0xC4)) {
-            case 0x10: fn_801649B4(lbl_8040E5F0, rec); break;
-            case 0x11: fn_80163C60(lbl_8040E5F0, rec); break;
-            case 0x12: fn_80165EF0(lbl_8040E5F0, rec); break;
+            case 0x10: fn_801649B4(gFrameFx, rec); break;
+            case 0x11: fn_80163C60(gFrameFx, rec); break;
+            case 0x12: fn_80165EF0(gFrameFx, rec); break;
             default: break;
             }
         }

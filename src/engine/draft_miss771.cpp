@@ -12,12 +12,12 @@ extern u8  lbl_80348A10[];    // 0x80348A10
 extern u32 lbl_80348AD0;      // 0x80348AD0 (u32 table, indexed by the texture format byte)
 extern s32 lbl_80348FB0[];    // 0x80348FB0 (per texture slot: base BP register of the texture-unit block)
 extern s32 lbl_80348FD0[];    // 0x80348FD0 (per tev-stage pair: base BP register)
-extern s32 lbl_8040ADF0[8];   // 0x8040ADF0 (cached texture image address per slot)
-extern s32 lbl_8040AE10[8];   // 0x8040AE10 (cached tlut/format index per slot)
+extern s32 gCachedTexImageAddr[8];   // 0x8040ADF0 (cached texture image address per slot)
+extern s32 gCachedTlutIndex[8];   // 0x8040AE10 (cached tlut/format index per slot)
 extern f32 lbl_805F9208;      // 0x805F9208
 extern s32 lbl_805F920C;      // 0x805F920C
-extern s32 lbl_805FB4B0;      // 0x805FB4B0 (texture load counter)
-extern u8  lbl_805FB50D;      // 0x805FB50D (GX shadow flags byte)
+extern s32 gTextureLoadCounter;      // 0x805FB4B0 (texture load counter)
+extern u8  gGXShadowMask;      // 0x805FB50D (GX shadow flags byte)
 }
 
 // Field access on the raw state records.
@@ -75,7 +75,7 @@ static inline bool ChanDiffers(const u8* c, const u8* p, u32 b) {
 }
 static inline u32 ChanWord(const u8* c, u32 b) {
     u8 f1 = U8At(c, b + 1);
-    return (u32)S32At(c, b + 8) | ((u32)U8At(c, b) << 1) | (((u32)(f1 & lbl_805FB50D)) << 2) |
+    return (u32)S32At(c, b + 8) | ((u32)U8At(c, b) << 1) | (((u32)(f1 & gGXShadowMask)) << 2) |
            ((u32)S32At(c, b + 4) << 6) | ((u32)S32At(c, b + 0xC) << 7) |
            ((u32)S32At(c, b + 0x10) << 9) | (((u32)f1 << 7) & 0xFFFFF800u);
 }
@@ -184,13 +184,13 @@ s32 fn_8017B9BC(u8* cur, void* unused, u8* prev, u8* extra) {
                     ((u32)(base + 0x80) << 24));
             s32 cacheIdx = (base & 3) | (base >> 3);
             s32 fmtIdx = S32At(slot, 0xC4);
-            if (U32At(tex, 0x1C) == (u32)lbl_8040ADF0[cacheIdx] && fmtIdx == lbl_8040AE10[cacheIdx]) {
+            if (U32At(tex, 0x1C) == (u32)gCachedTexImageAddr[cacheIdx] && fmtIdx == gCachedTlutIndex[cacheIdx]) {
                 continue;
             }
-            lbl_805FB4B0 += 1;
+            gTextureLoadCounter += 1;
             u32 fmtWord = ((u32*)&lbl_80348AD0)[fmtIdx];
-            lbl_8040ADF0[cacheIdx] = S32At(tex, 0x1C);
-            lbl_8040AE10[cacheIdx] = fmtIdx;
+            gCachedTexImageAddr[cacheIdx] = S32At(tex, 0x1C);
+            gCachedTlutIndex[cacheIdx] = fmtIdx;
             u32 tblOfs = (u32)fmtIdx * 4 + (u32)U8At(tex, 0x17) * 32;
             BpWrite((((u32)(U8At(tex, 0x13) - 1) & 0xFu) << 12) | ((u32)(base + 0x84) << 24));
             s32 second = *(s32*)(lbl_80348A10 + tblOfs);

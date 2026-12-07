@@ -23,20 +23,20 @@ extern void*        gScreenSets;                 // 0x805FB654
 extern StringTable* gStringTable;                // 0x805FB910
 extern StringTable* gStringTable2;               // 0x805FB90C
 extern u8*          lbl_805FBBE0;                // 0x805FBBE0 (save block pointer)
-extern void*        lbl_805FBBAC;                // 0x805FBBAC (voice SFX handle)
-extern u8*          lbl_805FB2E8;                // 0x805FB2E8 (list of 0x40 event targets, count at +0x104)
+extern void*        gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
+extern u8*          gEventTargetList;                // 0x805FB2E8 (list of 0x40 event targets, count at +0x104)
 extern u8           lbl_805FB09C[];              // 0x805FB09C (per-action "selectable" flags)
 extern u8           lbl_803C5DB0[];              // 0x803C5DB0 (score trigger table, 0x8C bytes each, count at +0xAF0)
 extern u8           lbl_8040D4C0[];              // 0x8040D4C0 (OSSemaphore)
 extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
-extern u8           lbl_8048A8B4[];              // 0x8048A8B4 (object checked by fn_801E5E24)
+extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by fn_801E5E24)
 extern s32          lbl_805F90D8;                // 0x805F90D8
 extern s32          lbl_805FBAF8;                // 0x805FBAF8
 extern f32          lbl_805FBAF0;                // 0x805FBAF0
 extern const u32    lbl_80375D80[];              // 0x80375D80 (6 widget hashes)
-extern const char   lbl_805F8200[];              // 0x805F8200 (empty string)
-extern const char   lbl_80354800[];              // 0x80354800 (string)
-extern const char   lbl_8035480C[];              // 0x8035480C (string)
+extern const char   gEmptyString[];              // 0x805F8200 (empty string)
+extern const char   gStrNotFound[];              // 0x80354800 (string)
+extern const char   gStrNotFoundUpper[];              // 0x8035480C (string)
 
 extern "C" {
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -180,31 +180,31 @@ void AddPlayerMonsterFromDatabase(u32 /*0x44*/ a0) {
     s32 id = TextIdFromHash(*(u32*)(spec + 4));
     const char* name;
     if (id == -1) {
-        name = lbl_80354800;
+        name = gStrNotFound;
     } else if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         const char** arr = *(const char***)(t + 0x0);
         u32 idx = (u32)id & 0x7FFFFFFFu;
         if (arr != NULL && idx < *(u32*)(t + 0xC)) name = arr[idx];
-        else name = lbl_805F8200;
+        else name = gEmptyString;
     } else {
         u8* t = (u8*)gStringTable;
         const char** arr = *(const char***)(t + 0x0);
         if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) {
             name = arr[(u32)id];
         } else {
-            name = lbl_805F8200;
-            if (id == -1) name = lbl_8035480C;   // unreachable: id == -1 handled above
+            name = gEmptyString;
+            if (id == -1) name = gStrNotFoundUpper;   // unreachable: id == -1 handled above
         }
     }
     if (name != NULL) MonsterSetName(m, name);
 }
 
 // 0x80126808
-// Fires event 0x7E57AD29 at the next pending target of the list at lbl_805FB2E8 (index at
+// Fires event 0x7E57AD29 at the next pending target of the list at gEventTargetList (index at
 // +0x104, 0x40 = done) and marks the list as finished.
 void EventTargetList_FireNext(void) {
-    u8* list = lbl_805FB2E8;
+    u8* list = gEventTargetList;
     if (list != NULL) {
         s32 idx = *(s32*)(list + 0x104);
         if (idx < 0x40) {
@@ -229,7 +229,7 @@ s32 AcquireZoneSlot(u8* world) {
             first = FALSE;
         }
         fn_801E5C3C(gIdPool, 1, 0.01f);
-        AsyncFile_PumpQueue(lbl_8048A8B4, 1, 0.01f);
+        AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
     }
     if (!first) ZoneLog(gIdPool, "lock_available_zone_slot wait finished");
 
@@ -279,10 +279,10 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
     UISetText(textEl, text, 1);
     AlertScreen_UpdateButtons(screen, a2);
     SetHitBoxes(0);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(0xB74304F3u, 0, 0, 0, 0, 0);   // "ui_general_action_alert"
     u8* group = (u8*)UIWidgetFindChild(screen, 0x38569AA8u);

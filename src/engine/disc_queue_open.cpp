@@ -5,7 +5,7 @@
 
 extern "C" {
 
-extern u8   lbl_8048A8B4[];                     // 0x8048A8B4 (disc request queue)
+extern u8   gAsyncFileQueue[];                     // 0x8048A8B4 (disc request queue)
 extern u32  lbl_805F9690;                       // 0x805F9690 (-1: the invalid request handle)
 }
 
@@ -15,7 +15,7 @@ extern u32  lbl_805F9690;                       // 0x805F9690 (-1: the invalid r
 // (head +0x10, tail +0x14, capacity +0x18, slots of 0x28 bytes at the pointer +0x1C), or NULL
 // when the ring is full.
 static u8* QueueTakeSlot(void) {
-    u8* t = lbl_8048A8B4;
+    u8* t = gAsyncFileQueue;
     s32 head = *(s32*)(t + 0x10);
     s32 tail = *(s32*)(t + 0x14);
     s32 cap = *(s32*)(t + 0x18);
@@ -56,7 +56,7 @@ static u8* QueueTakeSlot(void) {
 // Initializes a taken slot (state 1, fresh generation) and returns its handle
 // (generation << 7 | slot index); with no slot returns the invalid-handle sentinel.
 static u32 QueueMakeHandle(u8* slot) {
-    u8* t = lbl_8048A8B4;
+    u8* t = gAsyncFileQueue;
     u32 handle = lbl_805F9690;
     if (slot != NULL) {
         *(s32*)(slot + 0x4) = 1;

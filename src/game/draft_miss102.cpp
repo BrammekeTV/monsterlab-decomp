@@ -61,8 +61,8 @@ extern s32 gViewportIndex;                                      // 0x805FB4BC
 extern s32 gFrameBudget;                                        // 0x805FB4C8
 extern u8* lbl_80412AF0[];                                      // 0x80412AF0 (camera stack)
 extern s32 lbl_805FB600;                                        // 0x805FB600 (camera stack depth)
-extern void* lbl_805FB5F8;                                      // 0x805FB5F8 (current camera)
-extern s32 lbl_805FB5FC;                                        // 0x805FB5FC (camera set counter)
+extern void* gCurrentCamera;                                      // 0x805FB5F8 (current camera)
+extern s32 gCameraSetCounter;                                        // 0x805FB5FC (camera set counter)
 extern u8 lbl_804DD568[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
 extern u8 lbl_804FB5E0[];                                       // 0x804FB5E0
 extern u8* lbl_805FB95C;                                        // 0x805FB95C (current movie slot)
@@ -71,7 +71,7 @@ extern void* lbl_805FB968;                                      // 0x805FB968 (c
 extern s32 lbl_805FB970;                                        // 0x805FB970
 extern s32 lbl_805FB974;                                        // 0x805FB974
 extern s32 lbl_805FB994;                                        // 0x805FB994
-extern s32 lbl_805FB9D8;                                        // 0x805FB9D8
+extern s32 gLockDepth;                                        // 0x805FB9D8
 extern s32 lbl_805FB9AC;                                        // 0x805FB9AC
 extern s32 lbl_805F97F8;                                        // 0x805F97F8
 extern void* gLab;                                              // 0x805FBBC8
@@ -90,9 +90,9 @@ extern s32 lbl_805FB288;                                        // 0x805FB288
 extern u8* lbl_805FBBE0;                                        // 0x805FBBE0 (save block pointer)
 extern u8* lbl_805FB8D8;                                        // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
 extern u8 gWorldState[];                                        // 0x803E6D00
-extern const char lbl_8036045C[];                               // 0x8036045C (effect name string)
-extern u32 lbl_805FB1EC;                                        // 0x805FB1EC (StringHash cache)
-extern u8 lbl_805FB1F0;                                         // 0x805FB1F0 (cache valid flag)
+extern const char gLightningEffectName[];                               // 0x8036045C (effect name string)
+extern u32 gLightningHashCache;                                        // 0x805FB1EC (StringHash cache)
+extern u8 gLightningHashCached;                                         // 0x805FB1F0 (cache valid flag)
 extern u8 gIdPool[];                                            // 0x8048A8F0
 extern "C++" s32 gZoneResourceSize;                             // 0x805FB94C
 
@@ -105,7 +105,7 @@ void fn_80170044(void* unused) {
     s32 depth = lbl_805FB600 - 1;
     lbl_805FB600 = depth;
     u8* cam = lbl_80412AF0[depth];
-    lbl_805FB5F8 = cam;
+    gCurrentCamera = cam;
     if (cam == NULL) return;
     if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x12A0 > gFrameBudget) {
         Rend_NextDisplayList();
@@ -118,7 +118,7 @@ void fn_80170044(void* unused) {
         f32 hh = *(f32*)(cam + 0x184);
         fn_801566E8(-hw, hw, -hh, hh, *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
     }
-    lbl_805FB5FC += 1;
+    gCameraSetCounter += 1;
     f32 m0 = *(f32*)(cam + 0x0);
     f32 m1 = *(f32*)(cam + 0x4);
     f32 m3 = *(f32*)(cam + 0xC);
@@ -209,12 +209,12 @@ void fn_801F357C(void) {
             return;
         }
     }
-    if (lbl_805FB9D8 == 0) fn_801F5E4C(lbl_804FB5E0, 1);
-    s32 n = lbl_805FB9D8 + 1;
-    lbl_805FB9D8 = n;
+    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 1);
+    s32 n = gLockDepth + 1;
+    gLockDepth = n;
     if (RingCount() > 0x1E && lbl_805FB994 == 0) lbl_805FB994 = 1;
     if (lbl_805FB95C != NULL) {
-        lbl_805FB9D8 = n - 1;
+        gLockDepth = n - 1;
         if (n - 1 == 0) fn_801F5E48(lbl_804FB5E0, 1);
         return;
     }
@@ -254,8 +254,8 @@ void fn_801F357C(void) {
         *(s32*)(lbl_805FB95C + 4) = lbl_805F97F8;
         *(s32*)(lbl_805FB95C + 0x14) = lbl_805FB9AC;
     }
-    s32 m = lbl_805FB9D8 - 1;
-    lbl_805FB9D8 = m;
+    s32 m = gLockDepth - 1;
+    gLockDepth = m;
     if (m == 0) fn_801F5E48(lbl_804FB5E0, 1);
 }
 
@@ -534,11 +534,11 @@ void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f
     *(f32*)(ent + 0x38) = 0.0f;
     *(s32*)(ent + 0x40) = 0;
     *(s32*)(ent + 0x50) = (a4 < 0.0f ? 1 : 0) | 4;
-    if ((s8)lbl_805FB1F0 == 0) {
-        lbl_805FB1EC = StringHash(lbl_8036045C);
-        lbl_805FB1F0 = 1;
+    if ((s8)gLightningHashCached == 0) {
+        gLightningHashCache = StringHash(gLightningEffectName);
+        gLightningHashCached = 1;
     }
-    *(u32*)(ent + 0x64) = lbl_805FB1EC;
+    *(u32*)(ent + 0x64) = gLightningHashCache;
     u32 tween[8];
     f32* tw = (f32*)tween;
     tw[1] = 0.0f;

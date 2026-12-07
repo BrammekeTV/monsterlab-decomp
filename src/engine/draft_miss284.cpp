@@ -5,7 +5,7 @@
 
 extern "C++" u8* gGlobalSettings;     // 0x805FB7A4 (pointer to the settings block)
 extern "C++" u8  gLevelSingleBank;    // 0x805FB7E0 (level flag: one bank of zone memory)
-extern u8        lbl_805FB89C[];      // 0x805FB89C (script result register, 32 bits)
+extern u8        gScriptResultRegister[];      // 0x805FB89C (script result register, 32 bits)
 extern u8        lbl_805FB890[];      // 0x805FB890 (fallback hook handler pointer)
 extern const char lbl_80385BD8[];     // 0x80385BD8 ("Hook Parameters failed NULL check for HOOK%03d\n")
 
@@ -219,14 +219,14 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
                 pc += len;
                 continue;
             }
-            if (ScriptDispatchEngine((s32)funcIdx, type, args, (u32*)lbl_805FB89C) == 0) {
+            if (ScriptDispatchEngine((s32)funcIdx, type, args, (u32*)gScriptResultRegister) == 0) {
                 HookFallbackFn fallback = *(HookFallbackFn*)lbl_805FB890;
                 if (fallback != NULL) {
                     u32 extra = 0;
-                    *(u32*)lbl_805FB89C = fallback(funcIdx, type, args, &extra);
+                    *(u32*)gScriptResultRegister = fallback(funcIdx, type, args, &extra);
                 }
             }
-            PortHookCall(pc, funcIdx, args + 1, count, *(u32*)lbl_805FB89C);   // PORT_HOOK_TRACE
+            PortHookCall(pc, funcIdx, args + 1, count, *(u32*)gScriptResultRegister);   // PORT_HOOK_TRACE
             pc += len;
             continue;
         }
@@ -247,8 +247,8 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
             pc += (s32)fn_801E239C((s32)word);
             break;
         case 5:  // jump if the result register is zero
-            PortHookJump(pc, 5, *(u32*)lbl_805FB89C, 0, *(u32*)lbl_805FB89C == 0);
-            if (*(u32*)lbl_805FB89C == 0) {
+            PortHookJump(pc, 5, *(u32*)gScriptResultRegister, 0, *(u32*)gScriptResultRegister == 0);
+            if (*(u32*)gScriptResultRegister == 0) {
                 pc += (s32)fn_801E239C((s32)word);
             } else {
                 pc += len;
@@ -320,12 +320,12 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
         }
         case 23: {  // run a trigger action
             u32 action = pc[1];
-            *(u32*)lbl_805FB89C = (u32)TriggerDoAction(&action, obj, a2);
+            *(u32*)gScriptResultRegister = (u32)TriggerDoAction(&action, obj, a2);
             pc += len;
             break;
         }
         case 24:  // push result register
-            *sp++ = *(u32*)lbl_805FB89C;
+            *sp++ = *(u32*)gScriptResultRegister;
             pc += len;
             break;
         case 25: {  // pop into result register
@@ -333,11 +333,11 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
             pc += len;
             sp -= 1;
             *sp = 0;
-            *(u32*)lbl_805FB89C = v;
+            *(u32*)gScriptResultRegister = v;
             break;
         }
         case 26:  // push result register as float bits
-            *sp++ = fn_801D0340(fn_801D0354(*(u32*)lbl_805FB89C));
+            *sp++ = fn_801D0340(fn_801D0354(*(u32*)gScriptResultRegister));
             pc += len;
             break;
         case 27: {  // pop float into result register as int
@@ -345,7 +345,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
             f32 f = fn_801D0354(*sp);
             pc += len;
             *sp = 0;
-            *(u32*)lbl_805FB89C = (u32)(s32)f;
+            *(u32*)gScriptResultRegister = (u32)(s32)f;
             break;
         }
         default:
@@ -353,7 +353,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
             break;
         }
     }
-    return (ScriptValue) * (u32*)lbl_805FB89C;
+    return (ScriptValue) * (u32*)gScriptResultRegister;
 }
 
 }  // extern "C"

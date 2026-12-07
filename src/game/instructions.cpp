@@ -35,7 +35,7 @@ u32    SaveCheckProgressFlag(u8* s, u32 flag);        // 0x80225C90
 extern void* lbl_805FBBE0;                            // save block pointer (value, loaded by the asm)
 }
 
-extern u8* lbl_805FB134;
+extern u8* gCurrentExperiment;
 
 extern "C" {
 s32 Instructions_GetProgressFlagId(u8* unused);  // 0x8007532C
@@ -43,7 +43,7 @@ s32 Instructions_GetProgressFlagId(u8* unused);  // 0x8007532C
 
 // 0x80074D48
 extern "C" s32 InstructionsGetCurrent(void) {
-    return *(s32*)&lbl_805FB134;
+    return *(s32*)&gCurrentExperiment;
 }
 
 extern "C" {

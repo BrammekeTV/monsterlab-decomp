@@ -41,11 +41,11 @@ extern u8   lbl_803C2A00[];         // 0x803C2A00
 extern u8*  lbl_803C4000[16];       // 0x803C4000 (per-slot record pointers)
 extern s32  lbl_803C4040[16];       // 0x803C4040 (per-slot "in use" flags)
 extern u8   lbl_803C4298[];         // 0x803C4298 (+4 and +8: objects with vtables)
-extern u8   lbl_8047C760[];         // 0x8047C760 (effect manager)
-extern u8   lbl_8047C790[];         // 0x8047C790
+extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
+extern u8   gEffectEntryList[];         // 0x8047C790
 extern u8   lbl_8047C7AC[];         // 0x8047C7AC
 
-extern s32  lbl_805F95F8;           // 0x805F95F8
+extern s32  gCurrentMemPool;           // 0x805F95F8
 extern u8   lbl_805FB8A8[];         // 0x805FB8A8
 extern void* lbl_805FB6D0;          // 0x805FB6D0
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (effect pool)
@@ -115,18 +115,18 @@ s32 GameSession_Start(void* p) {
     *(void**)(a + 0x10) = MemAllocDefault(0x20000);
     *(void**)(a + 0x14) = MemAllocDefault(0x6800);
     LoadingScreenTick(0, lbl_805FC638);
-    fn_801C76FC(lbl_8047C760, *(void**)(a + 0xC), 0x158000, *(void**)(a + 0x10), 0x20000,
+    fn_801C76FC(gParticleEffectMgr, *(void**)(a + 0xC), 0x158000, *(void**)(a + 0x10), 0x20000,
                 *(void**)(a + 0x14), 0x6800);
-    *(u8**)(lbl_8047C760 + 0x1C) = lbl_8047C730;
+    *(u8**)(gParticleEffectMgr + 0x1C) = lbl_8047C730;
     LoadingScreenTick(0, lbl_805FC638);
-    fn_801BD97C(lbl_8047C790);
+    fn_801BD97C(gEffectEntryList);
     fn_801C383C(lbl_8047C7AC);
     LoadingScreenTick(0, lbl_805FC638);
 
     u8* src = g + 0x20;
-    *(s32*)(lbl_8047C790 + 0x10) = *(s32*)(src + 0x830);
-    *(s32*)(lbl_8047C790 + 0xC)  = *(s32*)(src + 0x82C);
-    *(u8*)(lbl_8047C790 + 0x14)  = *(u8*)(src + 0x834);
+    *(s32*)(gEffectEntryList + 0x10) = *(s32*)(src + 0x830);
+    *(s32*)(gEffectEntryList + 0xC)  = *(s32*)(src + 0x82C);
+    *(u8*)(gEffectEntryList + 0x14)  = *(u8*)(src + 0x834);
     *(s32*)(lbl_8047C7AC + 0x1C) = *(s32*)(src + 0x83C);
     *(s32*)(lbl_8047C7AC + 0x18) = *(s32*)(src + 0x838);
     *(u8*)(lbl_8047C7AC + 0x20)  = *(u8*)(src + 0x840);
@@ -139,9 +139,9 @@ s32 GameSession_Start(void* p) {
         if (*(u8**)(e + 0x78) != NULL) fn_801EB908(*(u8**)(e + 0x78), *(u8**)(*(u8**)(e + 0x6C) + 0x10));
     }
     // same for the 0x70-byte entries of the second manager
-    for (s32 i = 0; i < *(s32*)(lbl_8047C790 + 0xC); i++) {
-        u8* e = *(u8**)(lbl_8047C790 + 0x10) + i * 0x70;
-        *(u8**)(e + 0x64) = lbl_8047C790;
+    for (s32 i = 0; i < *(s32*)(gEffectEntryList + 0xC); i++) {
+        u8* e = *(u8**)(gEffectEntryList + 0x10) + i * 0x70;
+        *(u8**)(e + 0x64) = gEffectEntryList;
         if (*(u8**)(e + 0x68) != NULL) fn_801EB908(*(u8**)(e + 0x68), *(u8**)(*(u8**)(e + 0x64) + 0x4));
     }
     // 0x1F4-byte result entries point back at the results state
@@ -151,7 +151,7 @@ s32 GameSession_Start(void* p) {
     LoadingScreenTick(0, lbl_805FC638);
     LoadingScreenTick(0, lbl_805FC638);
     fn_801BC870();
-    fn_801EBC74(*(u8**)(lbl_8047C790 + 0x4), (void*)fn_80007C20, NULL);
+    fn_801EBC74(*(u8**)(gEffectEntryList + 0x4), (void*)fn_80007C20, NULL);
 
     // drain the ring queue (head +0x5C, tail +0x60, capacity +0x64)
     *(s32*)(a + 0x50) = 0;
@@ -173,7 +173,7 @@ s32 GameSession_Start(void* p) {
     *(s32*)(a + 0x18) = 1;
     LoadingScreenTick(0, lbl_805FC638);
 
-    lbl_805F95F8 = -1;
+    gCurrentMemPool = -1;
     lbl_805FB8D8 = (u8*)MemAllocDefault(0x8384);
     fn_801E74AC(lbl_805FB8D8);
     RumbleInit();
@@ -222,7 +222,7 @@ void GameSession_Shutdown(void* p) {
         BufferFree(lbl_805FB6D0);
         lbl_805FB6D0 = NULL;
     }
-    fn_801C7874(lbl_8047C760);
+    fn_801C7874(gParticleEffectMgr);
     for (s32 off = 0xC; off <= 0x14; off += 4) {
         if (*(void**)(a + off) != NULL) {
             BufferFree(*(void**)(a + off));

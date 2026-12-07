@@ -32,7 +32,7 @@ extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first 
 extern const u32 lbl_803881B4[];         // 0x803881B4 (emitter id -> emitter hash)
 extern s32 lbl_805F90D8;                 // 0x805F90D8 (current screen hash)
 extern s32 lbl_805FB6B8;                 // 0x805FB6B8
-extern u8  lbl_805FB710[];               // 0x805FB710 (default id record)
+extern u8  gDefaultNodeRef[];               // 0x805FB710 (default id record)
 }
 
 // Marks the object's transform (sub-object at +4) as changed: the four flag ORs the engine does after moving it.
@@ -274,9 +274,9 @@ void NodeRef_GetPosition(f32* out, u8* ref) {
     }
     case 2: {
         IdRec rec;
-        rec.a = lbl_805FB710[0];
-        rec.b = lbl_805FB710[1];
-        rec.c = *(u16*)(lbl_805FB710 + 2);
+        rec.a = gDefaultNodeRef[0];
+        rec.b = gDefaultNodeRef[1];
+        rec.c = *(u16*)(gDefaultNodeRef + 2);
         if (NodeRefKind(w) == 2) {
             rec.b = NodeRefByte1(w);
             rec.a = (u8)NodeRefNibble(w);
@@ -286,9 +286,9 @@ void NodeRef_GetPosition(f32* out, u8* ref) {
         if (WaypointRef_IsValid((u8*)&rec) != 0) {
             use = rec;
         } else {
-            use.a = lbl_805FB710[0];
-            use.b = lbl_805FB710[1];
-            use.c = *(u16*)(lbl_805FB710 + 2);
+            use.a = gDefaultNodeRef[0];
+            use.b = gDefaultNodeRef[1];
+            use.c = *(u16*)(gDefaultNodeRef + 2);
         }
         u8* found = WaypointRef_GetRecord((u8*)&use);
         if (found != NULL) {

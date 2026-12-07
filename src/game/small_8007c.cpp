@@ -40,10 +40,10 @@ u8*   WeldingGun_DeletingDtor(u8* p, s32 del);                                  
 extern "C++" void* gEventMgr;                 // 0x805FB6C8
 extern u8    gWorldState[];             // 0x803E6D00 (+0xC: frame delta)
 extern u8    lbl_805FB138[];            // dance object pointer block
-extern u8    lbl_805FB140[];            // welding state pointer block
+extern u8    gWeldingState[];            // welding state pointer block
 extern u8    lbl_8035ADA0[];            // vtable
 extern u8    lbl_8047C640[];            // camera
-extern u8    lbl_8047C760[];            // effect manager
+extern u8    gParticleEffectMgr[];            // effect manager
 extern u8    lbl_803C6900[];            // block passed to fn_8006FA44
 extern f32   lbl_803C6914[];            // float triple
 extern f32   lbl_803474A8[];            // float table indexed by RaySceneTest
@@ -104,7 +104,7 @@ void Welding_UpdateFailure(u8* p, f32 dt) {
 // WeldingGun_Reset), the object at +0x760 (via WeldingMeter_Reset) and the shared state Welding_ResetPlates.
 void Welding_ResetGame(u8* p) {
     *(s32*)(p + 0x250) = 0;
-    fn_801C9D74(lbl_8047C760);
+    fn_801C9D74(gParticleEffectMgr);
     Welding_ResetPlates(p);
     WeldingGun_Reset(*(u8**)(p + 0x75C));
     WeldingMeter_Reset(*(u8**)(p + 0x760));
@@ -123,22 +123,22 @@ void Welding_StartMusic(u8* p) {
 // Places the welding gun at its intro position: reads the position from the object at +0x758
 // and applies it to the gun object at +0x75C.
 void UpdateWeldingGunIntroPos(void) {
-    u8* g = *(u8**)lbl_805FB140;
+    u8* g = *(u8**)gWeldingState;
     if (g != NULL) {
         u8 pos[0x10];
         PathCamera_GetPosition(*(u8**)(g + 0x758), pos);
-        WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
+        WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)gWeldingState + 0x75C), pos);
     }
 }
 
 // 0x8007A084
 // Places the welding gun at its outro position, same as UpdateWeldingGunIntroPos.
 void UpdateWeldingGunOutroPos(void) {
-    u8* g = *(u8**)lbl_805FB140;
+    u8* g = *(u8**)gWeldingState;
     if (g != NULL) {
         u8 pos[0x10];
         PathCamera_GetPosition(*(u8**)(g + 0x758), pos);
-        WeldingGun_PlaceAtOutroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos);
+        WeldingGun_PlaceAtOutroPos(*(u8**)(*(u8**)gWeldingState + 0x75C), pos);
     }
 }
 
@@ -147,16 +147,16 @@ void UpdateWeldingGunOutroPos(void) {
 // frame delta from the world state.
 void InterpolateGunFromIntroPosition(void) {
     u8 pos[0x10];
-    PathCamera_GetPosition(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
-    WeldingGun_BlendFromIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
+    PathCamera_GetPosition(*(u8**)(*(u8**)gWeldingState + 0x758), pos);
+    WeldingGun_BlendFromIntroPos(*(u8**)(*(u8**)gWeldingState + 0x75C), pos, *(f32*)(gWorldState + 0xC));
 }
 
 // 0x8007A110
 // Interpolates the gun toward its outro position, using the frame delta from the world state.
 void InterpolateGunToOutroPosition(void) {
     u8 pos[0x10];
-    PathCamera_GetPosition(*(u8**)(*(u8**)lbl_805FB140 + 0x758), pos);
-    WeldingGun_BlendToOutroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), pos, *(f32*)(gWorldState + 0xC));
+    PathCamera_GetPosition(*(u8**)(*(u8**)gWeldingState + 0x758), pos);
+    WeldingGun_BlendToOutroPos(*(u8**)(*(u8**)gWeldingState + 0x75C), pos, *(f32*)(gWorldState + 0xC));
 }
 
 // 0x8007A158

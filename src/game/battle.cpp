@@ -42,7 +42,7 @@ void   StatusFlags_Clear(s32 flags);                                       // 0x
 
 void   fn_801F5814(s32 a);                                           // 0x801F5814
 
-extern s32  lbl_803C4E28[];                // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
 }
@@ -96,7 +96,7 @@ extern u8  lbl_803C4298[];         // 0x803C4298
 
 extern u8* lbl_803C51D8[];       // 0x803C51D8
 
-extern u8  lbl_8047C7D8[];         // 0x8047C7D8
+extern u8  gInputLock[];         // 0x8047C7D8
 
 extern s32 gBattleSceneMode;           // 0x805F8538
 
@@ -164,7 +164,7 @@ s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                    // 0x80161
 
 f32   fn_8018BE30(void* obj, f32 a);                                  // 0x8018BE30
 
-extern u8 lbl_8040E5F0[];           // 0x8040E5F0 (frame effects object)
+extern u8 gFrameFx[];           // 0x8040E5F0 (frame effects object)
 
 extern s32 lbl_805F8560;            // 0x805F8560
 
@@ -249,7 +249,7 @@ extern u8    lbl_803C2A20[];        // 0x803C2A20
 
 extern u8    lbl_8047C640[];        // 0x8047C640 (camera)
 
-extern void* lbl_805FB5F8;          // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 
 extern const char lbl_805F853C[];   // 0x805F853C ("%d")
 
@@ -291,11 +291,11 @@ u8**  FighterStatsGetPart(u8* stats, s32 slot);               // 0x80213FE0
 
 s32   PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
 
-extern const char lbl_80354800[];   // 0x80354800 "Not found"
+extern const char gStrNotFound[];   // 0x80354800 "Not found"
 
-extern const char lbl_8035480C[];   // 0x8035480C "NOT FOUND"
+extern const char gStrNotFoundUpper[];   // 0x8035480C "NOT FOUND"
 
-extern const char lbl_805F8200[];   // 0x805F8200 (empty string)
+extern const char gEmptyString[];   // 0x805F8200 (empty string)
 
 extern f32  lbl_805FB05C;           // 0x805FB05C
 
@@ -335,9 +335,9 @@ extern s32 lbl_805F8580;            // 0x805F8580
 
 extern s32 lbl_805F8584;            // 0x805F8584
 
-extern u8 lbl_805FB1C0;             // 0x805FB1C0
+extern u8 gBattleMirrorY;             // 0x805FB1C0
 
-extern u8 lbl_805FB1C1;             // 0x805FB1C1
+extern u8 gBattleMirrorX;             // 0x805FB1C1
 
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
 
@@ -379,7 +379,7 @@ extern "C" {
 // Script callback: true when every combat part zone slot (lbl_805FB038 of them) is loaded.
 u32 /*0x06*/ CombatPartZonesAreLoaded(void) {
     for (s32 i = 0; i < lbl_805FB038; i++) {
-        if (lbl_803C4E28[i] == 0) return 0;
+        if (gCombatPartZoneLoaded[i] == 0) return 0;
     }
     return 1;
 }
@@ -476,7 +476,7 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     u8* ch = (u8*)CharacterFind(0x01AE9B07);
     *(u8**)(arg0 + 0x4D4) = ch;
     *(u32*)(ch + 0x15C) |= 0x400000;
-    fn_801B4160(lbl_8047C7D8);
+    fn_801B4160(gInputLock);
 
     u8* f0 = ((u8**)(gBattle + 0xA00))[0];
     ((void**)(gBattle + 0xA54))[0] = NULL;
@@ -543,7 +543,7 @@ void BattleScene_NextMode(u8* p) {
             if (bit == 2) {
                 *(u8**)(gBattle + 0xA54) = NULL;
                 *(u8**)(gBattle + 0xA58) = NULL;
-                fn_801B4160(lbl_8047C7D8);
+                fn_801B4160(gInputLock);
                 FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, lbl_803C51D8[4]);
                 *(void**)(gBattle + 0xA54) = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 0);
                 FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, lbl_803C51D8[3]);
@@ -580,7 +580,7 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
                 CameraSetMatrix(lbl_8047C640, (const f32(*)[4])mtx);
                 UIView_BeginFrame(lbl_803C4298);
                 f32 pos[3];                         // View_ProjectPointRatios writes three ratios
-                View_ProjectPointRatios(pos, (u8*)lbl_805FB5F8, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
+                View_ProjectPointRatios(pos, (u8*)gCurrentCamera, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
                 s32 sx = (s32)((f32)gScreenWidth * pos[0]);
                 s32 sy = (s32)((f32)gScreenHeight * pos[1]) - (s32)(lbl_805FD124 * rise);
                 char buf[64];
@@ -643,16 +643,16 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
                 s32 tid = TextIdFromHash(def.tierName[0]);
                 const char* name;
                 if ((u32)(tid + 0x10000) == 0xFFFF) {
-                    name = lbl_80354800;
+                    name = gStrNotFound;
                 } else if ((tid & 0x80000000) && gStringTable2 != NULL) {
                     u8* t2 = (u8*)gStringTable2;
                     u8* arr = *(u8**)t2;
                     if (arr != NULL && (u32)(tid & 0x7FFFFFFF) < *(u32*)(t2 + 0xC)) {
                         name = *(const char**)(arr + ((u32)tid << 2));
                     } else if ((u32)((tid & 0x7FFFFFFF) + 0x10000) == 0xFFFF) {
-                        name = lbl_8035480C;
+                        name = gStrNotFoundUpper;
                     } else {
-                        name = lbl_805F8200;
+                        name = gEmptyString;
                     }
                 } else {
                     u8* t1 = (u8*)gStringTable;
@@ -660,9 +660,9 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
                     if (arr != NULL && (u32)tid < *(u32*)(t1 + 0xC)) {
                         name = *(const char**)(arr + ((u32)tid << 2));
                     } else if ((u32)(tid + 0x10000) == 0xFFFF) {
-                        name = lbl_8035480C;
+                        name = gStrNotFoundUpper;
                     } else {
-                        name = lbl_805F8200;
+                        name = gEmptyString;
                     }
                 }
                 SysSprintf(buf, "%s (%d)", name, (s32)PartGetTier((const PartInstance*)inst));
@@ -825,7 +825,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     switch (*(u32*)(c + 0x10)) {
     case 0: {
         *(s32*)(gBattleScene + 0x4F4) = 0;
-        fn_8016195C(lbl_8040E5F0, 3, 0, NULL);
+        fn_8016195C(gFrameFx, 3, 0, NULL);
         fn_8004504C();
         u32 h = StringHash("combat3_monster2");
         u8* cam = *(u8**)(c + 0x1C);
@@ -846,7 +846,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     case 2:
         break;
     case 3: {
-        fn_8016195C(lbl_8040E5F0, 3, 0, NULL);
+        fn_8016195C(gFrameFx, 3, 0, NULL);
         u32 h = StringHash("combat2_monster1");
         u8* cam = *(u8**)(c + 0x1C);
         (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, h);
@@ -878,7 +878,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
         shake[0] = 3.0f;
         shake[1] = 0.02f;
         shake[2] = 0.2f;
-        fn_8016195C(lbl_8040E5F0, 3, 0, shake);
+        fn_8016195C(gFrameFx, 3, 0, shake);
         *(f32*)(c + 4) = 0.0f;
         break;
     }
@@ -1015,10 +1015,10 @@ s32 BattleIntroOutro_TickOutro(u8* arg0) {
             if (fn_8003F8D4() != 0 && fighterB == *(u8**)(gBattle + 0xA04)) {
                 FighterPlayReaction(arg0, &lbl_805F8580, 0x24, fighterB, 0);
             } else {
-                lbl_805FB1C1 = 0;
+                gBattleMirrorX = 0;
                 FighterPlayReaction(arg0, &lbl_805F8584, 0x34, fighterB, 0);
             }
-            lbl_805FB1C0 = (fighterB != *(u8**)(gBattle + 0xA00));
+            gBattleMirrorY = (fighterB != *(u8**)(gBattle + 0xA00));
             if (fighterB == fighterA) {
                 PlaySound(0xA71D3E8Eu, 0, 0, 0, 0, 0);
             }
@@ -1413,7 +1413,7 @@ BOOL   FighterPartIsBroken(u8** slot);                                        //
 
 s32    fn_80216754(GameDb* db, u32 key);                              // 0x80216754
 
-extern u8  lbl_8047C760[];               // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];               // 0x8047C760 (effect manager)
 
 extern s32 lbl_805FB1C4;                 // 0x805FB1C4
 
@@ -1447,17 +1447,17 @@ void*  fn_80209814(void* v);                                          // 0x80209
 
 s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
 
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 }
 
 typedef u8* (*ObjGetFn)(u8*);
 
 // Lazily creates the voice SFX handle (inlined in the original).
 static void EnsureVoiceSfx(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 
@@ -1730,7 +1730,7 @@ void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
         strcat(key, "_propgroup1");
         hash = StringHash(key);
         r = CharacterFind((s32)hash);
-        lbl_803C4E28[lbl_805FB034++] = 1;
+        gCombatPartZoneLoaded[lbl_805FB034++] = 1;
         lbl_805FB030[0] = 1;
     } else {
         strcat(key, "A");
@@ -1873,8 +1873,8 @@ void AttackSequence_Begin(u8* arg0) {
     }
     *(s32*)(arg0 + 0x18) = 0;
     u8* round = *(u8**)(arg0 + 4);
-    lbl_805FB1C0 = 0;
-    lbl_805FB1C1 = 0;
+    gBattleMirrorY = 0;
+    gBattleMirrorX = 0;
     u8* entry = round;
     for (s32 side = 0; side < 2; side++) {
         *(s32*)(choice + 0) = *(s32*)(entry + 0x30);
@@ -1925,7 +1925,7 @@ void AttackSequence_Begin(u8* arg0) {
         }
     }
     if (RoundGetAttacker(round) == 1) {
-        lbl_805FB1C0 = 1;
+        gBattleMirrorY = 1;
     }
     if (gBattleAnims != 0) {
         s32 loser = *(s32*)(arg0 + 0x18);
@@ -1982,8 +1982,8 @@ void AttackSequence_Finish(u8* arg0) {
     *(u8*)(arg0 + 0x44) = 0;
     *(f32*)(arg0 + 0x3C) = lbl_805FD200;
     *(f32*)(arg0 + 0x40) = lbl_805FD200;
-    lbl_805FB1C0 = 0;
-    lbl_805FB1C1 = 0;
+    gBattleMirrorY = 0;
+    gBattleMirrorX = 0;
     lbl_805FB1C4 = 0;
     BattleListener_Done(arg0);
 }
@@ -2707,7 +2707,7 @@ void PlayParticleEffectAtOffsetFromFeet(void* a0, u32 a1, f32 a2, f32 a3, f32 a4
         pos[1] = *(f32*)(feet + 0x4) + a3;
         pos[2] = *(f32*)(feet + 0x8) + a4;
         pos[3] = 0.0f;
-        SpawnEffectAt(lbl_8047C760, a1, pos, 0);
+        SpawnEffectAt(gParticleEffectMgr, a1, pos, 0);
     }
 }
 
@@ -2869,7 +2869,7 @@ void PlayFootStepEffect(void* a0) {
     pos[1] = *(f32*)(e + 0x60);
     pos[2] = *(f32*)(e + 0x64);
     pos[3] = 0.0f;
-    SpawnEffectAt(lbl_8047C760, effect, pos, 0);
+    SpawnEffectAt(gParticleEffectMgr, effect, pos, 0);
 }
 
 

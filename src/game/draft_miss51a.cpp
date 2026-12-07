@@ -13,8 +13,8 @@ extern u8 lbl_805FB0E4;           // flag
 extern "C++" u8 lbl_805FB098;           // part selection lock flag
 extern u8 lbl_805FB099;
 extern u8 lbl_805FBBE0[];         // save block pointer (holds a pointer)
-extern u8 lbl_8047C760[];         // effect manager
-extern s32 lbl_805F95F8;          // word, compared with -1
+extern u8 gParticleEffectMgr[];         // effect manager
+extern s32 gCurrentMemPool;          // word, compared with -1
 extern f32 lbl_805FD240;          // float constant
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 extern void* lbl_805FB01C;        // stored pointer (result of CharacterBuildFighter)
@@ -182,9 +182,9 @@ void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
         u8* item = *(u8**)(rec + 0x88);
         if (item != NULL) {
             if (arg2 != 0) {
-                fn_801C83AC(lbl_8047C760, item);
+                fn_801C83AC(gParticleEffectMgr, item);
             } else {
-                fn_801C849C(lbl_8047C760, item);
+                fn_801C849C(gParticleEffectMgr, item);
             }
             rec = *(u8**)(arg0 + 0x4) + off;
             *(void**)(rec + 0x88) = NULL;
@@ -242,7 +242,7 @@ void fn_8004B604(u8* arg0, s32 type, u8* rec, s32 reset) {
         *(s32*)(temp6 + 0x1C) = *(s32*)(temp6 + 0x1C) | 0x2000;
         *(u8*)(temp6 + 0x34) = 0xD;
     }
-    if (lbl_805F95F8 != -1) {
+    if (gCurrentMemPool != -1) {
         *(s32*)(arg0 + 0xC50) = 0;
         *(s32*)(arg0 + 0xC6C) = 0;
         *(s32*)(arg0 + 0xC54) = 0;

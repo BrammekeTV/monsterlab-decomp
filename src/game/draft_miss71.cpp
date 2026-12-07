@@ -37,19 +37,19 @@ void  WPADSetConnectCallback(s32 chan, void (*cb)(s32, s32));    // SDK call, no
 extern u8*   lbl_805FB3C0;                                       // 0x805FB3C0 (table A)
 extern u8    lbl_805FB3C4[];                                     // 0x805FB3C4 (table A flag word)
 extern u8*   lbl_805FB3CC;                                       // 0x805FB3CC (table B)
-extern s32   lbl_805FB458;                                       // 0x805FB458 (callback table count)
+extern s32   gFrameCallbackCount;                                       // 0x805FB458 (callback table count)
 extern void* lbl_803F2830[];                                     // 0x803F2830 (callback table)
-extern u8*   lbl_805FB490;                                       // 0x805FB490 (current register table)
-extern u8*   lbl_805FB494;                                       // 0x805FB494 (spare register table)
+extern u8*   gPadRegTable;                                       // 0x805FB490 (current register table)
+extern u8*   gPadRegTableSpare;                                       // 0x805FB494 (spare register table)
 extern u8    lbl_80400240[];                                     // 0x80400240 (stream buffer)
 extern s32   lbl_80400FE0;                                       // 0x80400FE0
 extern u8    lbl_803F20C4[];                                     // 0x803F20C4
 extern char  lbl_80375E5C[];                                     // 0x80375E5C (format string)
 extern u8    lbl_805F9211;                                       // 0x805F9211 (GX value byte)
-extern u8    lbl_805F9212;                                       // 0x805F9212 (copy filter value)
-extern u8    lbl_805FB50C;                                       // 0x805FB50C (GX shadow flags byte)
+extern u8    gGXCopyFilter;                                       // 0x805F9212 (copy filter value)
+extern u8    gGXShadowFlags;                                       // 0x805FB50C (GX shadow flags byte)
 extern u8    lbl_805FB50E;                                       // 0x805FB50E (GX shadow byte)
-extern s32   lbl_805FB514;                                       // 0x805FB514 (GX shadow word)
+extern s32   gGXShadowWord;                                       // 0x805FB514 (GX shadow word)
 extern f32   lbl_805FF080;                                       // 0x805FF080 (float constant)
 extern f32   lbl_805FF084;                                       // 0x805FF084 (float constant)
 extern f32   lbl_805FF088;                                       // 0x805FF088 (float scale)
@@ -81,10 +81,10 @@ void Matchup_FreeMonsterEntries(void) {
 }
 
 // 0x80142878
-// Appends a callback pointer to the callback table (count in lbl_805FB458).
+// Appends a callback pointer to the callback table (count in gFrameCallbackCount).
 void FrameCallbacks_Add(u8* arg0) {
-    lbl_803F2830[lbl_805FB458] = arg0;
-    lbl_805FB458 += 1;
+    lbl_803F2830[gFrameCallbackCount] = arg0;
+    gFrameCallbackCount += 1;
 }
 
 // 0x8014328C
@@ -127,7 +127,7 @@ s32 DvdStream_Read(u8* p, u8* dst, s32 count) {
 // 0x80147800
 // Decodes a register-table entry as a float: the top 3 bits pick the encoding.
 f32 PadRegReadFloat(s32 arg0) {
-    u32 v = (u32)PadRegRead(lbl_805FB490, arg0);
+    u32 v = (u32)PadRegRead(gPadRegTable, arg0);
 
     switch (v >> 29) {
     case 1:
@@ -154,21 +154,21 @@ void PadInit(void) {
     }
     FrameCallbacks_Add((u8*)(uintptr_t)&PadReg_SwapTables);
     memset(lbl_80400240, 0, 0xDA0);
-    lbl_805FB494 = lbl_80400240;
-    lbl_805FB490 = lbl_80400240 + 0x6D0;
+    gPadRegTableSpare = lbl_80400240;
+    gPadRegTable = lbl_80400240 + 0x6D0;
     fn_80148314(0x64, lbl_80400240);
 }
 
 // 0x80149540
 // Sets GX shadow flag bit 4 and writes the matching BP command pair.
 void fn_80149540(void) {
-    if (lbl_805FB50C & 4) {
+    if (gGXShadowFlags & 4) {
         return;
     }
-    lbl_805FB50C = (u8)(lbl_805FB50C | 4);
-    lbl_805FB514 = (s32)((u32)lbl_805FB514 & 0xFFFFFFBFU);
+    gGXShadowFlags = (u8)(gGXShadowFlags | 4);
+    gGXShadowWord = (s32)((u32)gGXShadowWord & 0xFFFFFFBFU);
     GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805FB514 | 0x43000000U;
+    GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000U;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = (u32)lbl_805FB50E | 0xF3380000U | ((u32)lbl_805F9211 << 16);
 }
@@ -178,7 +178,7 @@ void fn_80149540(void) {
 void fn_8014970C(s32 arg0, s32 arg1) {
     lbl_805F9211 = (u8)arg0;
     lbl_805FB50E = (u8)arg1;
-    if (lbl_805FB50C & 4) {
+    if (gGXShadowFlags & 4) {
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)(u8)arg1 | 0xF3380000U | ((u32)(u8)arg0 << 16);
     }
@@ -187,8 +187,8 @@ void fn_8014970C(s32 arg0, s32 arg1) {
 // 0x80149744
 // Stores the filter byte; when flag bit 8 is set, also writes the BP command pair.
 void fn_80149744(s32 arg0) {
-    lbl_805F9212 = (u8)arg0;
-    if (lbl_805FB50C & 8) {
+    gGXCopyFilter = (u8)arg0;
+    if (gGXShadowFlags & 8) {
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = 0xFE00C000U;
         GXWGFifo._u8 = 0x61;

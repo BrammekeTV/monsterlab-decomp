@@ -53,13 +53,13 @@ extern "C++" void* gScreenSets;   // 0x805FB654
 
 extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
 
-extern u8 lbl_8047C760[];         // 0x8047C760 (effect manager)
+extern u8 gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 
 extern void* lbl_805FAFC0;        // 0x805FAFC0 (bug-catching object)
 extern f32 lbl_805F95A0;          // 0x805F95A0 (time scale)
 
 extern void* lbl_805FB188;        // 0x805FB188 (spawn record table)
-extern void* lbl_805FB1C8;        // 0x805FB1C8 (state record pointer)
+extern void* gQuestCounterState;        // 0x805FB1C8 (state record pointer)
 extern u8* gWorldState;           // 0x803E6D00 (first word: world block pointer)
 extern u8 gGame[];                // 0x803B53A0
 extern u8 lbl_803C4298[];         // 0x803C4298
@@ -326,18 +326,18 @@ void fn_800D59F4(u8* arg0, s32 arg1) {
             pos[1] = *(f32*)(obj + 0x38);
             pos[2] = *(f32*)(obj + 0x3c);
             pos[3] = 0.0f;
-            SpawnEffectAt(lbl_8047C760, 0xE8774AA7u, pos, (u8**)(obj + 0x50));
+            SpawnEffectAt(gParticleEffectMgr, 0xE8774AA7u, pos, (u8**)(obj + 0x50));
         } else if (kind == 4) {
             pos[0] = *(f32*)(obj + 0x34);
             pos[1] = *(f32*)(obj + 0x38);
             pos[2] = *(f32*)(obj + 0x3c);
             pos[3] = 0.0f;
-            SpawnEffectAt(lbl_8047C760, 0x8BEBBC3Du, pos, (u8**)(obj + 0x50));
+            SpawnEffectAt(gParticleEffectMgr, 0x8BEBBC3Du, pos, (u8**)(obj + 0x50));
         }
     } else if (arg1 == 0) {
         u8* fx = *(u8**)(obj + 0x50);
         if (fx != NULL) {
-            fn_801C83AC(lbl_8047C760, fx);
+            fn_801C83AC(gParticleEffectMgr, fx);
             *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
         }
     }
@@ -574,26 +574,26 @@ s32 CameraMode_Update(u8* arg0, f32 dt) {
 }
 
 // 0x800E6360
-// Per-frame hook: updates the state record at lbl_805FB1C8 while in world phase 1 or 2 (and idle),
+// Per-frame hook: updates the state record at gQuestCounterState while in world phase 1 or 2 (and idle),
 // otherwise tears it down; then promotes a pending handle (+0xC) to current (+8) once it is ready.
 void fn_800E6360(f32 dt) {
     s32 run = 0;
     if ((WorldGetPhase(gGame + 0xD5F0) == 1 || WorldGetPhase(gGame + 0xD5F0) == 2)
         && *(s32*)(lbl_803C4298 + 0x18) == 5
         && fn_800517C0() == 0
-        && *(u8*)((u8*)lbl_805FB1C8 + 0x10) == 0) {
+        && *(u8*)((u8*)gQuestCounterState + 0x10) == 0) {
         run = 1;
     }
     if (run != 0) {
-        TexturePopup_Update(lbl_805FB1C8, dt);
+        TexturePopup_Update(gQuestCounterState, dt);
     } else {
         TexturePopup_Close(0);
     }
-    if (*(s32*)((u8*)lbl_805FB1C8 + 0xc) != 0 && fn_80109A0C(*(s32*)((u8*)lbl_805FB1C8 + 0xc)) == 0
-        && TextureLoadQueue_Poll((u8*)lbl_805FB1C8 + 0xc) != 0) {
-        u8* r = (u8*)lbl_805FB1C8;
+    if (*(s32*)((u8*)gQuestCounterState + 0xc) != 0 && fn_80109A0C(*(s32*)((u8*)gQuestCounterState + 0xc)) == 0
+        && TextureLoadQueue_Poll((u8*)gQuestCounterState + 0xc) != 0) {
+        u8* r = (u8*)gQuestCounterState;
         *(s32*)(r + 0x8) = *(s32*)(r + 0xc);
-        *(s32*)((u8*)lbl_805FB1C8 + 0xc) = 0;
+        *(s32*)((u8*)gQuestCounterState + 0xc) = 0;
     }
 }
 
@@ -610,16 +610,16 @@ void TexturePopup_Close(s32 arg0) {
             UIScreen_PopScreen(0x353388F2u);
         }
     }
-    if (*(u8*)((u8*)lbl_805FB1C8 + 0x11) != 0) *(u8*)((u8*)lbl_805FB1C8 + 0x11) = 0;
-    if (arg0 != 0) *(u8*)((u8*)lbl_805FB1C8 + 0x10) = 0;
-    u8* tex = *(u8**)lbl_805FB1C8;
+    if (*(u8*)((u8*)gQuestCounterState + 0x11) != 0) *(u8*)((u8*)gQuestCounterState + 0x11) = 0;
+    if (arg0 != 0) *(u8*)((u8*)gQuestCounterState + 0x10) = 0;
+    u8* tex = *(u8**)gQuestCounterState;
     if (tex != NULL) {
         s32 rc = *(s32*)(tex + 0x24) - 1;
         *(s32*)(tex + 0x24) = rc;
         if (rc <= 0 && rc == 0) TextureRelease(tex);
-        *(u8**)lbl_805FB1C8 = NULL;
+        *(u8**)gQuestCounterState = NULL;
     }
-    u8* rec = (u8*)lbl_805FB1C8;
+    u8* rec = (u8*)gQuestCounterState;
     tex = *(u8**)rec;
     if (tex != NULL) {
         s32 rc = *(s32*)(tex + 0x24) - 1;

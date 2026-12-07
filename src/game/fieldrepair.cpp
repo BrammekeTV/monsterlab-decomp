@@ -109,7 +109,7 @@ void  fn_8020A398(s32 handle);                                                  
 
 s32   SoundVoice_IsActive(s32 handle);                                                         // 0x8020A9A8
 
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 extern f32 lbl_805FCBC4;            // 0.04f
 
@@ -180,12 +180,12 @@ static void FindZoneObj(u8** out, u32 hash) {
 }
 
 extern "C" {
-// Creates the voice SFX handle lbl_805FBBAC once (inlined in the asm at every use).
+// Creates the voice SFX handle gVoiceSfxHandle once (inlined in the asm at every use).
 static inline void EnsureVoiceSfxHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 }

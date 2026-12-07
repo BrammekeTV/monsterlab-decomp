@@ -317,7 +317,7 @@ extern u8 gScriptCtx[];    // 0x803C4298
 extern u8 sWorldReady;     // 0x805FB2F0
 extern "C" { extern u8 gGame[]; }   // 0x803B53A0
 extern "C" { extern u8* gBattle; }  // 0x805FBBB8
-extern "C" { extern s32 lbl_803C4E28[]; extern s32 lbl_805FB038; extern s32 lbl_805FB034; }   // combat part zones: loaded flags, wanted, requested
+extern "C" { extern s32 gCombatPartZoneLoaded[]; extern s32 lbl_805FB038; extern s32 lbl_805FB034; }   // combat part zones: loaded flags, wanted, requested
 extern "C" {
 s32  PathGetNodeId(u8* p);        // 0x800D56F8
 s32  PathGetNodeType(u8* p);      // 0x800D5944
@@ -339,7 +339,7 @@ static void PortStateLog(void) {
     if (on < 0) on = getenv("PORT_STATE_LOG") != NULL;
     if (!on) return;
     s32 loaded = 0;
-    for (s32 i = 0; i < 10; i++) if (lbl_803C4E28[i]) loaded |= 1 << i;
+    for (s32 i = 0; i < 10; i++) if (gCombatPartZoneLoaded[i]) loaded |= 1 << i;
     s32 now[12] = { gGameMode, sModeTable[0].sub, sModeTable[0].unkC, *(s32*)(gScriptCtx + 0x18), *(s32*)(gScriptCtx + 0x3C),
                    *(s32*)(gWorldState + 0x114), *(s32*)(gWorldState + 0x1A8), sWorldReady,
                     *(s32*)(gWorldState + 0x290), lbl_805FB038, lbl_805FB034, loaded };

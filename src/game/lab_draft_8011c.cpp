@@ -8,7 +8,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 extern u8  lbl_805FBBE0[];                // 0x805FBBE0 (save block pointer)
 
 void CreaturesBook_Step(u8* arg0, s32 arg1);   // 0x8011726C
@@ -41,9 +41,9 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
     return fn(obj, hash);
 }
 
-// lbl_805FB248 -> table pointer -> +off sub-object (NULL if the table is missing).
+// gLabBooksSections -> table pointer -> +off sub-object (NULL if the table is missing).
 static u8* LabBooksSub(s32 off) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     return *(u8**)(top + off);
 }
@@ -57,7 +57,7 @@ static u8* SubQuery(s32 off, u32 hash) {
 
 // True when the active screen is the one named by `hash` (vfunc[0x24] on the current section).
 static bool ScreenIs(s32 screen, u32 hash) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return false;
     if (*(s32*)top != screen) return false;
     return CallVirt(*(u8**)(top + screen * 4 + 4), 0x24, hash) != 0;

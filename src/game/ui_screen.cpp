@@ -12,7 +12,7 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern void* lbl_805FBBAC;               // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;               // 0x805FBBAC (voice SFX handle)
 
 // Log strings (0x803829F8 base + offset, see UIElement_CreateBaseRefused).
 extern const char lbl_803826A8[];        // 0x803826A8 (log string)
@@ -61,7 +61,7 @@ const char* FormatHashString(u32 hash);                               // 0x801EB
 
 extern "C++" void* gScreenSets;        // 0x805FB654
 
-extern const char lbl_80381868[];      // 0x80381868 (UI script message strings)
+extern const char gUIStringBlock[];      // 0x80381868 (UI script message strings)
 
 extern const char lbl_8038191C[];      // 0x8038191C (UIScreen_Pop: no active screen set)
 
@@ -98,7 +98,7 @@ s32   UIElement_UpdatePostCallback(void);                                       
 void  UIFree(void* p);                                             // 0x8018D4CC
 }
 
-extern void* lbl_805FB670;          // 0x805FB670
+extern void* gUIPadState;          // 0x805FB670
 
 // C++ linkage, as in src/engine/small_8019.cpp where it is defined.
 BOOL UIInput_Pressed(void* obj, u32 mask);  // 0x801982A8
@@ -168,23 +168,23 @@ u32 /*0x06*/ UIScreen_Is_Pushed(u32 a0) {
 void UIScreen_Push(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(lbl_80381868);
+        fn_8018D2B8(gUIStringBlock);
         return;
     }
     void* w;
     void* set2 = ScreenSetsCurrent(gScreenSets);
     if (set2 == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x40);
+        fn_8018D2B8(gUIStringBlock + 0x40);
         w = NULL;
     } else {
         w = ScreenSetFindWidget(set2, a0);
         if (w == NULL) {
-            UIDebugLog(lbl_80381868 + 0x68, FormatHashString(a0));
+            UIDebugLog(gUIStringBlock + 0x68, FormatHashString(a0));
             w = NULL;
         }
     }
     if (w != NULL) {
-        GameLogDebug(lbl_80381868 + 0x94, a0);
+        GameLogDebug(gUIStringBlock + 0x94, a0);
         fn_801987BC((u8*)set, (u8*)w);
     }
 }
@@ -410,7 +410,7 @@ void UIScreen_StartTransition(u8* arg0) {
         if (*(s32*)(cur + 0x144) == pending) return;
     }
 
-    if (UIInput_Pressed(lbl_805FB670, 0x40) == 0) return;
+    if (UIInput_Pressed(gUIPadState, 0x40) == 0) return;
     u8* el = *(u8**)((u8*)gScreenSets + 0x70);
     if (*(s32*)(el + 0x64) & 1) {
         UIPlayAnim(el, 0x43D82AB2U);
@@ -461,12 +461,12 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
         return;
     }
     if (*(u8*)(arg1 + 0x5) & 1) {
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             v = MemAllocCounted(1);
             if (v != NULL) {
                 v = fn_80209814(v);
             }
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         *(s32*)(arg0 + 0x14C) = PlaySoundAt(arg1, 0, NULL, 0);
         return;

@@ -8,7 +8,7 @@ extern u8* gBattle;                 // 0x805FBBB8
 extern void* gScreenSets;
 extern s32 gSelectedPart;
 
-extern u8 lbl_805FB0BE;             // 0x805FB0BE
+extern u8 gSelectionHudVisible;             // 0x805FB0BE
 extern u8* lbl_805FB088;            // 0x805FB088
 extern u8* lbl_805FB078[];          // 0x805FB078
 extern u8* lbl_805FB080[];          // 0x805FB080
@@ -183,7 +183,7 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
         }
     }
     gSelectedPart = -1;
-    lbl_805FB0BE = 0;
+    gSelectionHudVisible = 0;
 }
 
 // 0x80077218

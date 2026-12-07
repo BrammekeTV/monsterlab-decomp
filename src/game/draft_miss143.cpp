@@ -56,7 +56,7 @@ extern u8      gWorldState[];       // 0x803E6D00
 extern u8      sRendDLs[];          // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];    // 0x80401ADC (display-list records, 0x14 bytes each)
 extern u8      lbl_80348908[];      // 0x80348908 (GX register table, 0x18 bytes per entry)
-extern u8      lbl_80401C30[];      // 0x80401C30 (three pointers to 256-entry colour tables)
+extern u8      gRenderTargetTables[];      // 0x80401C30 (three pointers to 256-entry colour tables)
 extern u8      lbl_8040ACB0[];      // 0x8040ACB0
 extern s32     lbl_805F9214;        // 0x805F9214
 extern s32     lbl_805FB30C;        // 0x805FB30C (world object count)
@@ -78,9 +78,9 @@ extern s32     lbl_805FB4E0;        // 0x805FB4E0
 extern s32     lbl_805FB4E8;        // 0x805FB4E8
 extern s32     lbl_805FB4EC;        // 0x805FB4EC
 extern s32     lbl_805FB508;        // 0x805FB508
-extern u8      lbl_805FB50C;        // 0x805FB50C (GX shadow flags byte)
-extern u8      lbl_805FB50D;        // 0x805FB50D
-extern s32     lbl_805FB514;        // 0x805FB514 (GX shadow word)
+extern u8      gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
+extern u8      gGXShadowMask;        // 0x805FB50D
+extern s32     gGXShadowWord;        // 0x805FB514 (GX shadow word)
 extern u8      lbl_805FB518[];      // 0x805FB518
 extern f32     lbl_805FB918;        // 0x805FB918 (frame time step)
 
@@ -418,10 +418,10 @@ void fn_8014ED64(s32 field) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = ((((u32)top) << 9) & 0x01FFFC00u) | 0x59000000u | 0xABu;
     s32 reg = lbl_805FB508 | 0x42;
-    lbl_805FB514 = reg;
+    gGXShadowWord = reg;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = (u32)reg | 0x43000000u;
-    lbl_805FB50C = (u8)(lbl_805FB50C & ~4);
+    gGXShadowFlags = (u8)(gGXShadowFlags & ~4);
 }
 
 // 0x8014FCB8
@@ -483,8 +483,8 @@ void DisplayList_EnsureRoom(void) {
         DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
     RendSetDefaultState();
-    lbl_805FB50C = 0;
-    lbl_805FB50D = 0;
+    gGXShadowFlags = 0;
+    gGXShadowMask = 0;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8 = 0x61;
@@ -515,8 +515,8 @@ void DisplayList_EnsureRoom(void) {
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0;
-    s32 reg = lbl_805FB514 | 0x40;
-    lbl_805FB514 = reg;
+    s32 reg = gGXShadowWord | 0x40;
+    gGXShadowWord = reg;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = (u32)reg | 0x43000000u;
     GXWGFifo._u8 = 0x61;
@@ -529,7 +529,7 @@ void DisplayList_EnsureRoom(void) {
 // table 0 steps the low byte, table 1 the next byte, table 2 the third byte. Does nothing when
 // `enable` is 0.
 u32* ColorTable_FillRamp(s32 table, s32 enable) {
-    u32* p = *(u32**)(lbl_80401C30 + table * 4);   // returned in every case
+    u32* p = *(u32**)(gRenderTargetTables + table * 4);   // returned in every case
     if (enable == 0) return p;
     if (table < 0 || table > 2) return p;
     u32 step = (table == 0) ? 1u : (table == 1) ? 0x100u : 0x10000u;
@@ -546,7 +546,7 @@ u32* ColorTable_FillRamp(s32 table, s32 enable) {
 // blocks: swaps the red and blue bytes and forces alpha to 0xFF, then flushes each block.
 void Palette_ConvertTables(void) {
     s32 sp8;
-    u8** tables = (u8**)lbl_80401C30;
+    u8** tables = (u8**)gRenderTargetTables;
     u8* block = lbl_8040ACB0 + (*(u32*)lbl_805FB518 & 1) * 0x60;
     for (s32 t = 0; t < 3; t++) {
         u32* d = (u32*)fn_8015A210(block, 0, &sp8, 6);

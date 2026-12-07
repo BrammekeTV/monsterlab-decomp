@@ -10,7 +10,7 @@ void  operator_delete(void* p);                              // 0x801D426C
 void* BattleScene_Delete(u8* arg0, s32 arg1);                       // 0x80040A08
 
 extern u8   lbl_803584A0[];         // 0x803584A0 (vtable)
-extern s32  lbl_803C4E28[];         // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loaded flags)
 extern void* lbl_805FB010;          // 0x805FB010
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 extern u8*  lbl_805FB018;           // 0x805FB018
@@ -24,8 +24,8 @@ extern u8   lbl_805FB030;           // 0x805FB030
 extern s32  lbl_805FB034;           // 0x805FB034
 extern s32  lbl_805FB038;           // 0x805FB038 (number of combat part zones)
 
-extern u8   lbl_805FB1C0;           // 0x805FB1C0
-extern u8   lbl_805FB1C1;           // 0x805FB1C1
+extern u8   gBattleMirrorY;           // 0x805FB1C0
+extern u8   gBattleMirrorX;           // 0x805FB1C1
 }
 
 extern "C++" u8*   gBattle;         // 0x805FBBB8
@@ -45,8 +45,8 @@ u8* CombatContext_Delete(u8* p, s32 del) {
         (*(SlotFn*)(*(u8**)gBattle + 8))(gBattle, 1);
         gBattle = NULL;
     }
-    lbl_805FB1C0 = 0;
-    lbl_805FB1C1 = 0;
+    gBattleMirrorY = 0;
+    gBattleMirrorX = 0;
     if (gBattleScene != NULL) {
         BattleScene_Delete(gBattleScene, 1);
         gBattleScene = NULL;
@@ -63,7 +63,7 @@ u8* CombatContext_Delete(u8* p, s32 del) {
     lbl_805FB028 = 0;
     lbl_805FB02C = 0;
     lbl_805FB030 = 0;
-    for (s32 i = 0; i < lbl_805FB038; i++) lbl_803C4E28[i] = 0;
+    for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB038 = 0;
     lbl_805FB034 = 0;
     if (del > 0) operator_delete(p);

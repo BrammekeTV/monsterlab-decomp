@@ -26,16 +26,16 @@ void* QuestLogBook_GetSubQuestDescription(u8* obj, s32 idx);                    
 void* LabBooks_GetRecipeNameByIndex(u8* obj, s32 idx);                               // 0x8012029C
 
 void* memset(void* p, int c, unsigned long n);
-extern u8  lbl_805FB248[];   // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];   // 0x805FB248 (lab books section table pointer)
 extern s32 lbl_805FB6B8;     // 0x805FB6B8
 extern f32 lbl_805FD300;     // 0x805FD300 (float 0.0)
 extern f32 lbl_805FEB0C;     // 0x805FEB0C (float 0.0)
 }
 
 // Section lookup shared by the QuestLog_* and Recipes_* callbacks:
-// lbl_805FB248 -> table pointer -> +8 sub-object -> vfunc 0x28(hash). NULL when a step is missing.
+// gLabBooksSections -> table pointer -> +8 sub-object -> vfunc 0x28(hash). NULL when a step is missing.
 static u8* SectionQuery(u32 hash) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     u8* obj = top ? *(u8**)(top + 0x8) : NULL;
     if (obj == NULL) {
         return NULL;

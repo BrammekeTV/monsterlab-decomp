@@ -72,11 +72,11 @@ extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
 extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
 extern u8 lbl_803C4298[];                    // 0x803C4298
 extern void* lbl_803F2830[];                 // 0x803F2830 (callback table)
-extern u8 lbl_8047C760[];                    // 0x8047C760 (effect manager)
-extern void* lbl_805FB1C8;                   // 0x805FB1C8 (state record pointer)
-extern s32 lbl_805FB458;                     // 0x805FB458 (callback table count)
-extern u32 lbl_805FB9A4;                     // 0x805FB9A4 (lock flag)
-extern void* lbl_805FBBAC;                   // 0x805FBBAC (voice SFX handle)
+extern u8 gParticleEffectMgr[];                    // 0x8047C760 (effect manager)
+extern void* gQuestCounterState;                   // 0x805FB1C8 (state record pointer)
+extern s32 gFrameCallbackCount;                     // 0x805FB458 (callback table count)
+extern u32 gWorldLockFlag;                     // 0x805FB9A4 (lock flag)
+extern void* gVoiceSfxHandle;                   // 0x805FBBAC (voice SFX handle)
 extern f32 lbl_805FE8B0;                     // 0x805FE8B0
 extern f32 lbl_805FEAF8;                     // 0x805FEAF8
 extern u8 lbl_803C68B0[];                    // 0x803C68B0

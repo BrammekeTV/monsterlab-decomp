@@ -1,0 +1,103 @@
+# naming_50: names from reading the code/asm (old new  # evidence)
+lbl_805FBBAC gVoiceSfxHandle  # voice SFX handle created by EnsureVoiceSfxHandle
+lbl_8047C760 gParticleEffectMgr  # particle effect manager used by PropPlayFx and Projectile_Destroy
+lbl_805FB50C gGXShadowFlags  # GX shadow flags byte tested by the draw routines
+lbl_805F8200 gEmptyString  # empty string used as fallback text by TextFromHash and TextLookup
+lbl_805FB248 gLabBooksSections  # lab books section table pointer
+lbl_805FB5F8 gCurrentCamera  # current camera, read by Experiment_ApplyLevelCamera and CameraPointDepthFraction
+lbl_8040E5F0 gFrameFx  # frame effects object used by FrameFxPlay and FrameFx_ApplySlot
+lbl_8035480C gStrNotFoundUpper  # the string "NOT FOUND"
+lbl_80354800 gStrNotFound  # the string "Not found"
+lbl_805F9212 gGXCopyFilter  # GX copy filter value byte
+lbl_805FBAE0 gAudioBusy  # audio critical-section flag set around voice updates
+lbl_803C4E28 gCombatPartZoneLoaded  # per-slot loaded flags of the combat part zones
+lbl_80556E80 gNetPlayerData  # network player data block (64-bit ids, 0x20-byte records)
+lbl_8048A8B4 gAsyncFileQueue  # ring buffer of 0x28-byte file requests used by the AsyncFile functions
+lbl_805FB4B0 gTextureLoadCounter  # texture load counter shown by DebugDrawStats
+lbl_8047C7D8 gInputLock  # input lock byte block
+lbl_8040AE10 gCachedTlutIndex  # cached tlut/format index per texture slot
+lbl_8040ADF0 gCachedTexImageAddr  # cached texture image address per slot (skips a reload)
+lbl_80381868 gUIStringBlock  # UI string block used by the element finders
+lbl_8051E6A8 gVoiceSlots  # sound voice slot table, 0x114 bytes each
+lbl_805FB514 gGXShadowWord  # GX shadow word
+lbl_805F95F8 gCurrentMemPool  # current memory pool index, -1 = main heap
+lbl_80556AB0 gConnectionLock  # connection lock object
+lbl_8047C790 gEffectEntryList  # effect entry list
+lbl_805FBB48 gConnectionNesting  # connection nesting counter
+lbl_805FB9A4 gWorldLockFlag  # world lock flag set around entity list walks
+lbl_805FB134 gCurrentExperiment  # current experiment object used by SetFinalExperimentScore and ChallengeEnd
+lbl_805FB0E0 gConversationStarted  # byte flag set when a conversation starts
+lbl_80559D78 gSoundVoiceRecords  # 0x28-byte audio voice records indexed by handle & 0xFFFFF
+lbl_805FB710 gDefaultNodeRef  # default node reference key
+lbl_805FB670 gUIPadState  # UI pad state
+lbl_805FB50D gGXShadowMask  # GX shadow mask byte
+lbl_805FB1C8 gQuestCounterState  # quest counter state record pointer
+lbl_804129E8 gSgDrawStats  # scene graph draw statistics counters
+lbl_805FB418 gConnectionFlags  # connection state flags
+lbl_805FB2E8 gEventTargetList  # list of event targets used by EventTargetList_Add
+lbl_805FB1F0 gLightningHashCached  # lightning effect name hash cached flag
+lbl_805FB1EC gLightningHashCache  # cached StringHash of the lightning effect name
+lbl_8036045C gLightningEffectName  # lightning effect name string
+lbl_805F9614 gViewMatrixMode  # view matrix mode, cleared at frame end
+lbl_8040E260 gEffectHandlePool  # the 32-slot effect handle pool
+lbl_805FBABC gUnpausedLoopVoices  # count of unpaused looping voices
+lbl_805FBAC0 gUnpausedLoopVoicesSaved  # saved copy of gUnpausedLoopVoices taken by Audio_PauseForHomeMenu
+lbl_805FB9D8 gLockDepth  # lock depth counted by the scoped lock
+lbl_805FB91C gEventMgrTimeStep  # event manager time step
+lbl_805FB7F0 gFaderInitialized  # fader initialised flag
+lbl_805FB7F4 gFaderElapsed  # fader elapsed time
+lbl_805F960C gFaderDuration  # fader duration
+lbl_8047D248 gFaderColor  # fader colour: four floats R, G, B, A
+lbl_805FB854 gEngineFrameCounter  # 32-bit engine frame counter
+lbl_805FB490 gPadRegTable  # current pad register table
+lbl_805FB494 gPadRegTableSpare  # spare pad register table
+lbl_805FB35C gFriendListIndex  # friend list index
+lbl_805FB360 gFriendListScrollOffset  # friend list scroll offset
+lbl_805FB350 gFriendListScrollActive  # friend list scroll active
+lbl_803F0E30 gFriendDisplayOrder  # friend display order, 64 entries
+lbl_803F0F30 gFriendSlotFlags  # per-slot friend state flags
+lbl_805FB2C8 gSaveCurrentSlot  # current save slot
+lbl_805FB2CC gSaveContinueSlot  # continue save slot
+lbl_805FB2D5 gSaveErrorFlag  # save error flag
+lbl_805F8FD4 gSaveDirString  # save directory string
+lbl_80386C10 gSaveErrorMessages  # save error messages used by Save_ReportError
+lbl_80556AC8 gNetLock  # network lock object
+lbl_80524E28 gSoundTable  # sound table, 0x60 entries of 0x58 bytes
+lbl_805FBBB3 gMusicLoaded  # music loaded flag
+lbl_805F9978 gMusicLevelClamped  # last clamped music level
+lbl_805F98C4 gMasterVolume  # master volume
+lbl_80559CF8 gMusicNameBuffer  # music name buffer, 0x80 bytes
+lbl_805FBB80 gDspDataAligned  # aligned DSP data per slot
+lbl_805FBB88 gDspDataRaw  # raw DSP allocation per slot
+lbl_805FBA7C gHomeButtonIconFade  # home button icon fade alpha
+lbl_805FB89C gScriptResultRegister  # script result register
+lbl_805FB5FC gCameraSetCounter  # camera set counter: bone matrices are rebuilt once per camera set
+lbl_805FB438 gPendingResponseId  # pending response id
+lbl_805FB1C1 gBattleMirrorX  # battle camera mirror X flag
+lbl_805FB1C0 gBattleMirrorY  # battle camera mirror Y flag
+lbl_805FB0DC gActiveConversation  # active conversation object
+lbl_805FAF80 gTroublescopeState  # Troublescope state pointer, NULL when closed
+lbl_80401C30 gRenderTargetTables  # three pointers to 256-entry colour tables
+lbl_804010D8 gViewMatrix  # 3x4 view matrix used by Sg_SubmitLight and RendSetLight
+lbl_803C75C8 gTextureSlots  # texture slot table, 0x40 bytes per slot
+lbl_805FB234 gTextureSlotsInUse  # texture slots in use
+lbl_805FB230 gNextTextureSlot  # next texture slot
+lbl_805FB220 gTextureLoadBuffer  # texture load buffer
+lbl_80347E68 gCrc32Table  # CRC-32 table, 256 entries
+lbl_805FB698 gAnimSetTable  # anim set table (first word is the count)
+lbl_805FB704 gSubtitleTable  # subtitle table of 0x10-byte records
+lbl_805FB708 gSubtitleCount  # subtitle table count
+lbl_805FB548 gDrawSyncKeys  # draw-sync handler keys
+lbl_805FB544 gDrawSyncCount  # number of draw-sync handlers
+lbl_805FB538 gFrameBuffers  # the two external frame buffers
+lbl_805FB524 gFogEnabled  # fog enable flag
+lbl_805FB520 gPendingRenderMode  # pending render-mode change applied by Rend_ApplyPendingMode
+lbl_805FB458 gFrameCallbackCount  # frame callback table count
+lbl_805FB208 gSplashScreenSlots  # splash screen texture slots
+lbl_805FB140 gWeldingState  # welding state pointer
+lbl_805FB0F8 gConversationTextWidget  # conversation text widget pointer
+lbl_805FB0BE gSelectionHudVisible  # selection HUD visible flag
+lbl_805F969C gSirInvalidHandle  # invalid-handle sentinel of the sir loader
+lbl_805F9238 gViewportHeight  # viewport height
+lbl_805F9234 gViewportWidth  # viewport width
+lbl_804EC590 gMoviePacketRing  # movie packet ring read by Movie_ReadPackets

@@ -37,11 +37,11 @@ s32   NANDClose(u8* handle);                                    // 0x80266E24
 int   SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EF8
 BOOL  PartAllowedAtRank(void* coll, s32 defIndex, s32 tier);     // 0x802191CC
 
-extern u8   lbl_80559D78[];         // 0x80559D78 (0x28-byte voice records)
+extern u8   gSoundVoiceRecords[];         // 0x80559D78 (0x28-byte voice records)
 extern s32  lbl_805FB6B8;           // 0x805FB6B8
 extern s32  lbl_803861A8[];         // 0x803861A8 (3 columns x 4 rows of s32/f32 defaults)
 extern u8   lbl_803861D8[];         // 0x803861D8 (vtable)
-extern u8   lbl_80386C10[];         // 0x80386C10 (save error messages)
+extern u8   gSaveErrorMessages[];         // 0x80386C10 (save error messages)
 extern const char lbl_80386E98[];   // 0x80386E98 ("wiisave/banner")
 extern const char lbl_80386EA8[];   // 0x80386EA8 (icon file name format)
 extern u8   lbl_805271E0[];         // 0x805271E0 (save file buffer)
@@ -65,14 +65,14 @@ extern "C" {
 // 0x802099B8
 // Allocates a 0x28-byte voice record (first free slot of 256) for a sound; returns handle 0x0AB00000|index or -1.
 s32 SoundVoice_Alloc(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
-    u8* r = lbl_80559D78;
+    u8* r = gSoundVoiceRecords;
     s32 i = 0;
     while (i < 0x100 && *(s32*)r != 0) {
         r += 0x28;
         i += 1;
     }
     if (i >= 0x100) return -1;
-    u8* rec = lbl_80559D78 + i * 0x28;
+    u8* rec = gSoundVoiceRecords + i * 0x28;
     *(s32*)rec = (s32)(intptr_t)arg0;  // lint:ok  (32-bit slot in the original layout)
     *(s32*)(rec + 0x1C) = arg3;
     if (arg1 != 0) {
@@ -236,14 +236,14 @@ void Save_BuildBanner(u8* p, const char* title, const char* subtitle) {
 // Returns 1 on success, 0 after reporting the failing step via Save_ReportError.
 s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
     u8 handle[0x98];
-    s32 r = fn_80265C18((const char*)(lbl_80386C10 + 0x90), 0x30, 0);
+    s32 r = fn_80265C18((const char*)(gSaveErrorMessages + 0x90), 0x30, 0);
     if (r != 0) {
-        Save_ReportError(r, lbl_80386C10 + 0x68);
+        Save_ReportError(r, gSaveErrorMessages + 0x68);
         return 0;
     }
-    r = NANDOpen((const char*)(lbl_80386C10 + 0x90), handle, 2);
+    r = NANDOpen((const char*)(gSaveErrorMessages + 0x90), handle, 2);
     if (r != 0) {
-        Save_ReportError(r, lbl_80386C10 + 0x74);
+        Save_ReportError(r, gSaveErrorMessages + 0x74);
         return 0;
     }
     if (lbl_805FBB28 == 0) {
@@ -253,13 +253,13 @@ s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
     u32 n = (u32)fn_80266060(handle, lbl_805271E0, 0xDEA0);
     *outSize = n;
     if (n != 0xDEA0) {
-        Save_ReportError((s32)n, lbl_80386C10 + 0x2A8);
+        Save_ReportError((s32)n, gSaveErrorMessages + 0x2A8);
         NANDClose(handle);
         return 0;
     }
     r = NANDClose(handle);
     if (r != 0) {
-        Save_ReportError(r, lbl_80386C10 + 0x2B4);
+        Save_ReportError(r, gSaveErrorMessages + 0x2B4);
         return 0;
     }
     return 1;

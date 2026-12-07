@@ -27,7 +27,7 @@ f64   tan(f64 x);                                     // 0x8033F17C
 extern ScriptFunc gScriptFuncs[];       // 0x80484230
 
 extern const char lbl_80383E58[];       // 0x80383E58 ("FadeToOverlayAlphaTask")
-extern void* lbl_805FB5F8;              // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
 
 extern s8    lbl_805FB6C1;              // 0x805FB6C1 (hash cached flag)
 extern u32   lbl_80601104;              // 0x80601104 (cached "FadeToOverlayAlphaTask" hash)
@@ -44,7 +44,7 @@ extern "C" {
 // ratio (+0x190), tan of the half angle (+0x184) and tan*aspect (+0x180), then refreshes the view.
 void View_SetProjectionFov(f32 fov) {
     s32 saved = 0;
-    if (lbl_805FB5F8 != NULL) {
+    if (gCurrentCamera != NULL) {
         saved = 1;
         fn_80170044(gMainView);
     }

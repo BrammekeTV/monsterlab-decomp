@@ -3,15 +3,15 @@
 // size. The cells keep their lbl_ names (nothing that reads them names them yet).
 #include "types.h"
 
-extern u8*  lbl_805FB134;
+extern u8*  gCurrentExperiment;
 extern u8   lbl_805FB06A;
 extern u8   lbl_805F8C88[];
 extern u8   lbl_805FB340;
 extern u8   lbl_805FB9E0[];
-extern u8   lbl_805FB7F0;
+extern u8   gFaderInitialized;
 extern u8*  lbl_805FB728;
 extern u8*  lbl_805FB72C;
-extern u8*  lbl_805FB2E8;
+extern u8*  gEventTargetList;
 extern u8   lbl_805FB1A0;
 extern u8   lbl_805FB1A1;
 extern u8   lbl_805FB1A4[];
@@ -31,13 +31,13 @@ extern s32  lbl_805FB44C;
 extern u8   lbl_805FB450[];
 extern u8   lbl_805FB454;
 
-extern void* lbl_805FB704;
+extern void* gSubtitleTable;
 extern void* lbl_805FB4A0;
 
 // The same with the first word equal to 1.
 // 0x8006FBDC
 extern "C" u8* fn_8006FBDC(void) {
-    u8* p = lbl_805FB134;
+    u8* p = gCurrentExperiment;
     if (p == 0) return p;
     if (*(s32*)p == 1) return p;
     return 0;
@@ -64,8 +64,8 @@ extern "C" u32 fn_801F581C(void) { return lbl_805FB9E0[0] == 1; }
 
 // 0x801D659C
 extern "C" void fn_801D659C(void) {
-    if (lbl_805FB7F0 == 0) return;
-    lbl_805FB7F0 = 0;
+    if (gFaderInitialized == 0) return;
+    gFaderInitialized = 0;
 }
 
 // 0x801CAD70
@@ -74,24 +74,24 @@ extern "C" void fn_801CAD70(void) {
     *(s32*)&lbl_805FB72C = 0;
 }
 
-// The next three read or clear fields of the object behind lbl_805FB2E8 (the first two allow a null cell).
+// The next three read or clear fields of the object behind gEventTargetList (the first two allow a null cell).
 // 0x80126354
 extern "C" s32 fn_80126354(void) {
-    u8* p = lbl_805FB2E8;
+    u8* p = gEventTargetList;
     if (p == 0) return 0;
     return *(s32*)(p + 0x108);
 }
 
 // 0x801265F4
 extern "C" u8* fn_801265F4(void) {
-    u8* p = lbl_805FB2E8;
+    u8* p = gEventTargetList;
     if (p == 0) return p;
     p[0x10C] = 0;
     return p;
 }
 
 // 0x8012670C
-extern "C" s32 fn_8012670C(void) { return *(s32*)(lbl_805FB2E8 + 0x148); }
+extern "C" s32 fn_8012670C(void) { return *(s32*)(gEventTargetList + 0x148); }
 
 // 0x800DD8A0
 extern "C" void fn_800DD8A0(u8* a3) {
@@ -205,7 +205,7 @@ extern "C" s32 fn_800D3930(u8* a3) { return *(s32*)(a3 + 0x30000 - 9000); }
 extern "C" s32 fn_802152E4(u8* a3, s32 a4, s32 a5) { return *(s32*)(a3 + a4 * 20 + a5 * 4 + 0xA8); }
 
 // 0x801C6604
-extern "C" s32 fn_801C6604(s32 a3) { return *(s32*)(*(u8**)&lbl_805FB704 + a3 * 16 + 12); }
+extern "C" s32 fn_801C6604(s32 a3) { return *(s32*)(*(u8**)&gSubtitleTable + a3 * 16 + 12); }
 
 // 0x801483BC
 extern "C" u8* fn_801483BC(s32 a3) { return *(u8**)&lbl_805FB4A0 + a3 * 28; }

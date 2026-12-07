@@ -20,12 +20,12 @@ void fn_8016578C(void* fx, u8* p);                      // 0x8016578C
 void FrameFx_ColorOverride_Apply(void* fx, u8* p);                      // 0x80166C44
 void fn_801873C0(u8* a, s32 b, s32 c);                  // 0x801873C0
 
-extern u8 lbl_8040E5F0[];     // 0x8040E5F0 (frame effects object)
+extern u8 gFrameFx[];     // 0x8040E5F0 (frame effects object)
 extern u8 lbl_80348F38[];     // 0x80348F38 (shader/object dispatch table)
-extern u8 lbl_804129E8[];     // 0x804129E8 (counters)
+extern u8 gSgDrawStats[];     // 0x804129E8 (counters)
 extern u8 lbl_805F9328;       // 0x805F9328 (draw enable byte)
-extern void* lbl_805FB5F8;    // 0x805FB5F8 (current camera)
-extern s32 lbl_805FB5FC;      // 0x805FB5FC (camera set counter)
+extern void* gCurrentCamera;    // 0x805FB5F8 (current camera)
+extern s32 gCameraSetCounter;      // 0x805FB5FC (camera set counter)
 extern u8* lbl_805FB610;      // 0x805FB610 (object being drawn)
 }
 
@@ -60,47 +60,47 @@ void FrameFx_ApplySlot(u32 kind, u8* p) {
     case 0:
     case 1:
     case 2:
-        FrameFx_Flash_Apply(lbl_8040E5F0, p);
+        FrameFx_Flash_Apply(gFrameFx, p);
         return;
     case 3:
-        fn_80166468(lbl_8040E5F0, p);
+        fn_80166468(gFrameFx, p);
         return;
     case 4:
-        FrameFx_ColorTint_Apply(lbl_8040E5F0, p);
+        FrameFx_ColorTint_Apply(gFrameFx, p);
         return;
     case 5:
     case 6:
-        FrameFx_ColorBlend_Apply(lbl_8040E5F0, p);
+        FrameFx_ColorBlend_Apply(gFrameFx, p);
         return;
     case 7:
-        FrameFx_HueCycle_Apply(lbl_8040E5F0, p);
+        FrameFx_HueCycle_Apply(gFrameFx, p);
         return;
     case 8:
-        FrameFx_WaveGrid_Apply(lbl_8040E5F0, p);
+        FrameFx_WaveGrid_Apply(gFrameFx, p);
         return;
     case 9:
-        fn_8016834C(lbl_8040E5F0, p);
+        fn_8016834C(gFrameFx, p);
         return;
     case 10:
-        FrameFx_RadialWave_Apply(lbl_8040E5F0, p);
+        FrameFx_RadialWave_Apply(gFrameFx, p);
         return;
     case 11:
-        fn_801630F0(lbl_8040E5F0, p);
+        fn_801630F0(gFrameFx, p);
         return;
     case 12:
-        fn_80163514(lbl_8040E5F0, p);
+        fn_80163514(gFrameFx, p);
         return;
     case 13:
-        FrameFx_Tint_Apply(lbl_8040E5F0, p);
+        FrameFx_Tint_Apply(gFrameFx, p);
         return;
     case 14:
-        FrameFx_Vignette_Apply(lbl_8040E5F0, p);
+        FrameFx_Vignette_Apply(gFrameFx, p);
         return;
     case 19:
-        fn_8016578C(lbl_8040E5F0, p);
+        fn_8016578C(gFrameFx, p);
         return;
     case 20:
-        FrameFx_ColorOverride_Apply(lbl_8040E5F0, p);
+        FrameFx_ColorOverride_Apply(gFrameFx, p);
         return;
     default:  // 15..18 and anything above 20: nothing to do
         return;
@@ -258,11 +258,11 @@ s32 fn_8016CD60(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* t, u8* normal) {
 // . object matrix), with the 3x3 part scaled by *scale. Returns the output array (obj + 0x38).
 u8* SgModel_RebuildBoneMatrices(u8* obj, f32* scale) {
     u8* out = *(u8**)(obj + 0x38);
-    if (lbl_805FB5FC == *(s32*)(obj + 0xB4)) return out;
-    *(s32*)(obj + 0xB4) = lbl_805FB5FC;
+    if (gCameraSetCounter == *(s32*)(obj + 0xB4)) return out;
+    *(s32*)(obj + 0xB4) = gCameraSetCounter;
 
     const f32* m = *(const f32**)(obj + 0x4);          // object matrix (3x3 + translation)
-    const f32* g = (const f32*)((u8*)lbl_805FB5F8 + 0x90);  // camera matrix
+    const f32* g = (const f32*)((u8*)gCurrentCamera + 0x90);  // camera matrix
 
     // T = camera * object matrix.
     f32 T[12];
@@ -327,9 +327,9 @@ void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf) {
     if (lbl_805F9328 == 0) return;
     if (type == 1) {
         if (flag != 0) {
-            *(s32*)(lbl_804129E8 + 0x10) += 1;
+            *(s32*)(gSgDrawStats + 0x10) += 1;
         } else {
-            *(s32*)(lbl_804129E8 + 0x20) += 1;
+            *(s32*)(gSgDrawStats + 0x20) += 1;
         }
     }
     u8* node = list;
@@ -337,7 +337,7 @@ void Sg_DrawListPass(u8* list, s32 type, s32 flag, u8* buf) {
         u8* obj = *(u8**)(node + 0x70);
         if (type == *(u8*)(obj + 0xD)) {
             lbl_805FB610 = obj;
-            *(s32*)(lbl_804129E8 + 0x34) += 1;
+            *(s32*)(gSgDrawStats + 0x34) += 1;
             u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
             (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), buf, e);
             lbl_805FB610 = obj;

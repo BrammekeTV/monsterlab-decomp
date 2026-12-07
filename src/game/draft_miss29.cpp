@@ -37,8 +37,8 @@ void DWC_ClearError(void);                                        // 0x802E4970
 extern u8 gWorldState[];                 // 0x803E6D00
 
 extern u8 lbl_803C5DB0[];                // 0x803C5DB0 (score trigger table, 0x8C bytes per entry, count at +0xAF0)
-extern u8 lbl_80556AB0[];                // 0x80556AB0
-extern u8 lbl_80556AC8[];                // 0x80556AC8
+extern u8 gConnectionLock[];                // 0x80556AB0
+extern u8 gNetLock[];                // 0x80556AC8
 
 extern u8 lbl_805F8280;                  // 0x805F8280 (character appended by NameAddSpace)
 
@@ -49,7 +49,7 @@ extern u8 lbl_805FB3B2;                  // 0x805FB3B2
 extern f32 lbl_805FB3D8;                 // 0x805FB3D8
 
 extern void* lbl_805FB964;               // 0x805FB964 (movie player)
-extern s32 lbl_805FBB48;                 // 0x805FBB48
+extern s32 gConnectionNesting;                 // 0x805FBB48
 extern s32 lbl_805FBB6C;                 // 0x805FBB6C
 
 extern f32 lbl_805FEFB4;                 // 0x805FEFB4
@@ -187,9 +187,9 @@ void MultiplayerCleanup(void) {
         DWC_ClearError();
     }
     lbl_805FBB6C = 0;
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 -= 1;
-    OSUnlockMutex(lbl_80556AC8);
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
+    OSUnlockMutex(gNetLock);
     GameFlowSignal((s32)0xCF1260FE, 0, 0);
 }
 

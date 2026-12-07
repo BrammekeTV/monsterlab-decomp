@@ -12,9 +12,9 @@ void   fn_801C83AC(u8* mgr, u8* item);                  // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
 
 extern u8   gWorldState[];                              // 0x803E6D00
-extern s32  lbl_805FB418;                               // 0x805FB418 (connection flags)
+extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
 extern s32  lbl_80400FE0;                               // 0x80400FE0 (4-entry table)
-extern u8   lbl_8047C760[];                             // 0x8047C760 (effect manager)
+extern u8   gParticleEffectMgr[];                             // 0x8047C760 (effect manager)
 
 extern u8   lbl_805FB768[];                             // 0x805FB768 (timer object)
 extern u8*  lbl_805FB678;                               // 0x805FB678 (current list head)
@@ -22,7 +22,7 @@ extern u8*  lbl_805FB678;                               // 0x805FB678 (current l
 extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
 extern f32  lbl_805F95E0;                               // 0x805F95E0
 extern f32  lbl_805FB918;
-extern f32  lbl_805FB91C;
+extern f32  gEventMgrTimeStep;
 extern f32  lbl_805FB920;
 extern f32  lbl_805FB924;
 extern s32  lbl_805FB928;                               // timer high word
@@ -49,9 +49,9 @@ void fn_8000B98C(u8* p) {
 }
 
 // 0x80140B8C
-// Clears the given bits in the connection flags lbl_805FB418.
+// Clears the given bits in the connection flags gConnectionFlags.
 void Net_ClearConnectionFlags(s32 mask) {
-    lbl_805FB418 &= ~mask;
+    gConnectionFlags &= ~mask;
 }
 
 // 0x801481FC
@@ -155,9 +155,9 @@ void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
             u8* item = *(u8**)(*(u8**)(p + 0x4) + base + k * 4 + 0x88);
             if (item != NULL) {
                 if (flag != 0) {
-                    fn_801C83AC(lbl_8047C760, item);
+                    fn_801C83AC(gParticleEffectMgr, item);
                 } else {
-                    fn_801C849C(lbl_8047C760, item);
+                    fn_801C849C(gParticleEffectMgr, item);
                 }
                 *(s32*)(*(u8**)(p + 0x4) + base + k * 4 + 0x88) = 0;
                 *(s32*)(*(u8**)(p + 0x4) + base + k * 4 + 0x68) = 0;
@@ -170,7 +170,7 @@ void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
 // 0x801F0564
 // Per-frame timer update: measures the 64-bit timer delta since the previous call,
 // converts it to a clamped float interval (lbl_805FB920, max 0.125) and refreshes the
-// smoothed values lbl_805FB91C/918 (when lbl_805FB930 is 0) and lbl_805F95E0.
+// smoothed values gEventMgrTimeStep/918 (when lbl_805FB930 is 0) and lbl_805F95E0.
 void fn_801F0564(void) {
     u64 now = fn_801425DC(lbl_805FB768);
     u64 old = ((u64)(u32)lbl_805FB928 << 32) | (u64)lbl_805FB92C;
@@ -188,7 +188,7 @@ void fn_801F0564(void) {
         lbl_805FB920 = lbl_8060008C;
     }
     if (lbl_805FB930 == 0) {
-        lbl_805FB91C = rate * lbl_805F97F0;
+        gEventMgrTimeStep = rate * lbl_805F97F0;
         lbl_805FB918 = lbl_805FB920 * lbl_805F97F0;
     }
     lbl_805F95E0 = lbl_805FB918;

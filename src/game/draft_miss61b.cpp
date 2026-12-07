@@ -7,13 +7,13 @@ extern "C++" u8 gGame[];                        // 0x803B53A0
 
 extern "C++" void* gEventMgr;                   // 0x805FB6C8
 extern "C++" f32 gDebrisVolumeUnit;             // 0x805FB2DC
-extern "C++" u8* lbl_805FB2E8;                  // world/event block pointer
+extern "C++" u8* gEventTargetList;                  // world/event block pointer
 
 extern "C++" u8 lbl_805FB210;                   // flag byte
 extern "C++" s32 lbl_805FB2D8;                  // counter
 extern "C++" void* lbl_805FB5A8;                // handle passed to fn_80169AA8 / TextureDescribe
-extern "C++" u8 lbl_8047C760[];
-extern "C++" u8 lbl_8047C790[];
+extern "C++" u8 gParticleEffectMgr[];
+extern "C++" u8 gEffectEntryList[];
 extern "C++" u8 lbl_8047C7AC[];
 extern "C++" u8 lbl_8047C640[];
 extern "C++" f32 lbl_805FEE40;
@@ -22,7 +22,7 @@ extern "C++" f32 lbl_805FEE64;
 extern "C++" f32 lbl_805FEE68;
 extern "C++" f32 lbl_805FEE6C;
 
-extern const char lbl_8035480C[];               // "NOT FOUND"
+extern const char gStrNotFoundUpper[];               // "NOT FOUND"
 extern const char lbl_80375950[];               // SysSprintf format string
 
 extern "C" {
@@ -113,7 +113,7 @@ static void SendQueuedEvent(u8* world) {
 
 // 0x8012660C
 void fn_8012660C(s32 v) {
-    u8* world = lbl_805FB2E8;
+    u8* world = gEventTargetList;
     *(s32*)(world + 0x14C) = v;
     if (v == 0) return;
     SendQueuedEvent(world);
@@ -121,7 +121,7 @@ void fn_8012660C(s32 v) {
 
 // 0x80126684
 void fn_80126684(s32 v) {
-    u8* world = lbl_805FB2E8;
+    u8* world = gEventTargetList;
     *(s32*)(world + 0x148) = v;
     if (v != 0) {
         *(s32*)(world + 0x14C) = 0;
@@ -136,10 +136,10 @@ void fn_80129438(u8* p) {
     lbl_805FB210 = 0;
     fn_80128C20(p);
     if (p[5] != 0) {
-        fn_801C9D74(lbl_8047C760);
+        fn_801C9D74(gParticleEffectMgr);
         fn_8020A6C8();
         fn_801C3924(lbl_8047C7AC);
-        fn_801BDA0C(lbl_8047C790);
+        fn_801BDA0C(gEffectEntryList);
     }
     fn_801D8D7C();
     fn_80169AA8(lbl_805FB5A8);

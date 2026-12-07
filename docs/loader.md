@@ -457,7 +457,7 @@ Only fields with a reader in the code are converted.
 | font object, kind 0 (0xC bytes; none in the file) | vtable slot, kind, pointer at `+0x08` | - |
 | `0xDB4` (`lbl_805FB660`, 0xC bytes) | two font object pointers (`fn_80196D0C`, `fn_80196E7C`) and the font object they name | `+0x00` (1) |
 | `0xDB8` (`lbl_805FB658`, 0x408 bytes) | `+0x04` (`UiInit` stores `gCamera`), pointer to the `0xDB4` object (`UIRenderModule_DrawString`), counters at `+0x40` and `+0x404` | `+0x00` (1), texture pointer at `+0x0C` |
-| `0xDBC` (`lbl_805FB670`, 0x20 bytes) | five words from `+0x04` (button state, `UIInput_Pressed`), two floats (`UIInput_Update`) | `+0x00` (1) |
+| `0xDBC` (`gUIPadState`, 0x20 bytes) | five words from `+0x04` (button state, `UIInput_Pressed`), two floats (`UIInput_Update`) | `+0x00` (1) |
 
 `ScreenSetsInit` (0x8018C8F4) stores the vtable for the kind word in each font object the root
 names, so the build-time address in the file is not used. The font object of slot `0xDB4` gets
@@ -466,7 +466,7 @@ no vtable from any code found so far; on the Wii it keeps the build-time address
 ### Effect definitions (header slots `0x82C`-`0x840`)
 
 `GameSession_Start`, the start of a level load, gives two tables to their managers: `{count 0x82C,
-entries 0x830, sorted flag 0x834}` to `lbl_8047C790` and `{0x838, 0x83C, 0x840}` to
+entries 0x830, sorted flag 0x834}` to `gEffectEntryList` and `{0x838, 0x83C, 0x840}` to
 `lbl_8047C7AC`. It stores the manager in every entry and initialises the entry's pools. Both
 tables are sorted by name hash, and the lookups search them that way when the flag is set
 (`FindRecord` in `draft_miss346.cpp`, `fn_801C3EA4`). An effect instance keeps its definition

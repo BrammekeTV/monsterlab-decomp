@@ -10,7 +10,7 @@ BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x8
 u32   RandomU32(void);
 }
 
-extern u8   lbl_8047C760[];         // effect manager
+extern u8   gParticleEffectMgr[];         // effect manager
 extern f32  gDebrisVolumeUnit;      ORIG(0x805FB2DC)
 extern f32  gDebrisVolume;          ORIG(0x805FB2E0)   // running total for this break
 extern u8*  gDebrisEffect;          ORIG(0x805FB2E4)   // +0x8: pieces per volume unit
@@ -36,7 +36,7 @@ static inline f32 SphereRadius(u8* col) {
 
 static inline void Spawn(f32 x, f32 y, f32 z) {
     f32 p[4] = { x, y, z, 0.0f };
-    SpawnEffectAtPos(lbl_8047C760, gDebrisEffect, p, 0);
+    SpawnEffectAtPos(gParticleEffectMgr, gDebrisEffect, p, 0);
 }
 
 // 0x80124900

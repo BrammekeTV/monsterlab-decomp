@@ -63,7 +63,7 @@ extern void*   gObjDb;                 // 0x805FB180
 extern u8      lbl_803C4298[];         // 0x803C4298 (+4: camera object, +0x38 controller)
 extern u8      lbl_8047CAC0[];         // 0x8047CAC0 (engine heaps)
 
-extern s32     lbl_805F95F8;           // 0x805F95F8 (current memory pool index, -1 = none)
+extern s32     gCurrentMemPool;           // 0x805F95F8 (current memory pool index, -1 = none)
 
 extern u8      lbl_805FB211;           // 0x805FB211
 
@@ -307,7 +307,7 @@ s32 MemOwnsPointer(u8* p) {
     }
     if (ZoneMemory_ContainsAddress(p, -1, &slot) != 0) {
         if (lbl_805FB211 != 0) {
-            if (lbl_805F95F8 >= 0 && ZoneMemory_ContainsAddress(p, lbl_805F95F8, NULL) != 0) {
+            if (gCurrentMemPool >= 0 && ZoneMemory_ContainsAddress(p, gCurrentMemPool, NULL) != 0) {
                 lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
                 return 1;
             }

@@ -60,18 +60,18 @@ void fn_80156F58(s32 layer);                                          // 0x80156
 extern f32 lbl_805FF2B0;       // 0x805FF2B0: the strength of the level 3 blur (0.37)
 extern s32 lbl_805FB550;       // 0x805FB550: frame buffer width
 extern s32 lbl_805FB554;       // 0x805FB554: and height
-extern s32 lbl_805FB520;       // 0x805FB520: the frame has a scene to end
-extern s32 lbl_8040ADF0[];     // 0x8040ADF0: the images the post-process last loaded (it skips a reload)
-extern s32 lbl_8040AE10[];     // 0x8040AE10
+extern s32 gPendingRenderMode;       // 0x805FB520: the frame has a scene to end
+extern s32 gCachedTexImageAddr[];     // 0x8040ADF0: the images the post-process last loaded (it skips a reload)
+extern s32 gCachedTlutIndex[];     // 0x8040AE10
 void AnimTrack_ResolveKeyPointers(u8* player);                                         // 0x8016A3F8: the channels' first keys
 void AnimTrack_SeekKeys(u8* player);                                         // 0x8016A43C: the keys at the player's time
 void AnimTrack_Sample(u8* player);                                         // 0x8016A788: the bones' positions and rotations from them
 void Skeleton_BuildBoneMatrices(u8* skeleton);                                       // 0x80173944: the bones' matrices (each on its parent)
 u8*  SgModel_RebuildBoneMatrices(u8* item, f32* scale);                               // 0x801704F8: the skinned draw's matrix palette
-extern void* lbl_805FB5F8;     // 0x805FB5F8: the camera in use (its view at +0x90)
-extern s32   lbl_805FB5FC;     // 0x805FB5FC: counts the cameras set (an item's palette is made once per camera)
+extern void* gCurrentCamera;     // 0x805FB5F8: the camera in use (its view at +0x90)
+extern s32   gCameraSetCounter;     // 0x805FB5FC: counts the cameras set (an item's palette is made once per camera)
 extern u8 lbl_8040D500[];      // 0x8040D500: the picture settings in use
-extern u8 lbl_80401C30[];      // 0x80401C30 (render targets; the first three words: the colour tables)
+extern u8 gRenderTargetTables[];      // 0x80401C30 (render targets; the first three words: the colour tables)
 extern u8 lbl_805FB598[];      // 0x805FB598
 // The SDK's GX state calls (port_gxstate.cpp)
 void GXSetZMode(s32 enable, s32 func, s32 update);
@@ -333,8 +333,8 @@ u8* Palette(u8* item, const f32* view, f32 scale, size_t slot) {
         for (int c = 0; c < 3; c++) g[c * 3 + r] = view[r * 4 + c];
         g[9 + r] = view[r * 4 + 3];
     }
-    lbl_805FB5F8 = camera;
-    *(s32*)(item + 0xB4) = lbl_805FB5FC - 1;                    // not made for this camera yet
+    gCurrentCamera = camera;
+    *(s32*)(item + 0xB4) = gCameraSetCounter - 1;                    // not made for this camera yet
     return SgModel_RebuildBoneMatrices(item, &scale);
 }
 
@@ -398,14 +398,14 @@ void EndScene(bool glow) {
     lbl_805FB4C4 = 0;
     lbl_805FB4CC = (s32)kScratchSize;
     lbl_805FB4D0 = (u8*)(uintptr_t)kScratch;
-    lbl_805FB520 = 1;
+    gPendingRenderMode = 1;
     fn_80150148();                                     // the state a frame starts with
     Cp(0x70, 0x41377009); Cp(0x80, 0xC8241209); Cp(0x90, 0x04824120);   // vertex format 0 (RendBeginFrame)
     Xf1(0x1040, 0x5280); Xf1(0x1050, 0);
     Cp(0x30, 0x3CF3CF00); Cp(0x40, 0x00F3CF3C);                         // identity texture matrices
     Xf1(0x1018, 0x3CF3CF00); Xf1(0x1019, 0x00F3CF3C);
     Xf1(0x1009, 1); Xf1(0x103F, 1);
-    for (int i = 0; i < 8; i++) lbl_8040ADF0[i] = lbl_8040AE10[i] = 0;  // the scene's draws used the samplers
+    for (int i = 0; i < 8; i++) gCachedTexImageAddr[i] = gCachedTlutIndex[i] = 0;  // the scene's draws used the samplers
     for (s32 i = 0; i < 3; i++) fn_80156F58(i);
     if (glow) {
         static u8 mgr[0x3620], rec[0xD8];              // what FrameFx_Flash_Apply reads of the effects and of one effect
@@ -416,7 +416,7 @@ void EndScene(bool glow) {
         FrameFx_Flash_Apply(mgr, rec);
         fn_80156F40(2);
     }
-    lbl_805FB520 = 1;
+    gPendingRenderMode = 1;
     Rend_ApplyPendingMode();
     GXFlush();
 }

@@ -67,17 +67,17 @@ extern u8  lbl_80412B20[];     // 0x80412B20 (static record)
 extern s32 lbl_805F9330;       // 0x805F9330
 extern u8  lbl_805F9210;       // 0x805F9210
 extern u8  lbl_805F9211;       // 0x805F9211
-extern u8  lbl_805F9212;       // 0x805F9212
+extern u8  gGXCopyFilter;       // 0x805F9212
 extern u8  lbl_805F9340;       // 0x805F9340
 extern u8  lbl_805F9341;       // 0x805F9341
 extern f32 lbl_805F9208;       // 0x805F9208
 extern s32 lbl_805FB4BC;       // 0x805FB4BC (current viewport index)
 extern s32 lbl_805FB4C8;       // 0x805FB4C8 (render budget)
-extern u8  lbl_805FB50C;       // 0x805FB50C (GX shadow flags byte)
+extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8  lbl_805FB50E;       // 0x805FB50E
-extern u32 lbl_805FB514;       // 0x805FB514
+extern u32 gGXShadowWord;       // 0x805FB514
 extern u8  lbl_805FB598[];     // 0x805FB598
-extern void* lbl_805FB5F8;     // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
 extern s32 lbl_805FB614;       // 0x805FB614
 }
 
@@ -281,21 +281,21 @@ void fn_80175C48(void) {
     GxBpWrite(0x80000090);
     GxBpWrite(0xFE00000F);
     GxBpWrite(0x80000005);
-    if (!(lbl_805FB50C & 4)) {
-        lbl_805FB50C |= 4;
-        u32 r = lbl_805FB514 & 0xFFFFFFBFu;
-        lbl_805FB514 = r;
+    if (!(gGXShadowFlags & 4)) {
+        gGXShadowFlags |= 4;
+        u32 r = gGXShadowWord & 0xFFFFFFBFu;
+        gGXShadowWord = r;
         GxBpWrite(r | 0x43000000u);
         GxBpWrite((u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16));
     }
     GxBpWrite(0xFE000001);
     GxBpWrite(0x41000001);
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     GxBpWrite(0xFE00C000);
-    GxBpWrite((u32)lbl_805F9212 << 14);
-    if (lbl_805FB50C & 2) {
-        u8 old = lbl_805FB50C;
-        lbl_805FB50C = old & 0xFD;
+    GxBpWrite((u32)gGXCopyFilter << 14);
+    if (gGXShadowFlags & 2) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & 0xFD;
         if (old & 1) {
             GxBpWrite(0xFE00000F);
             GxBpWrite(0);
@@ -321,14 +321,14 @@ void fn_80175C48(void) {
     }
     lbl_805F9211 = 6;
     lbl_805FB50E = 8;
-    if (lbl_805FB50C & 4) {
+    if (gGXShadowFlags & 4) {
         GxBpWrite(0xF33E0008);
     }
     GxBpWrite(0xFE000FE0);
     GxBpWrite(0x410004A0);
     fn_80154318();
-    lbl_805F9212 = 2;
-    if (lbl_805FB50C & 8) {
+    gGXCopyFilter = 2;
+    if (gGXShadowFlags & 8) {
         GxBpWrite(0xFE00C000);
         GxBpWrite(0x8000);
     }
@@ -340,9 +340,9 @@ void fn_80175C48(void) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
-    if (lbl_805FB50C & 1) {
-        u8 old = lbl_805FB50C;
-        lbl_805FB50C = old & 0xFE;
+    if (gGXShadowFlags & 1) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & 0xFE;
         if (old & 2) {
             GxBpWrite(0xFE00000F);
             GxBpWrite(1);
@@ -397,7 +397,7 @@ void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
     rec3 = rec2 + bytes;
     *(u8**)(arg0 + 0x60) = rec2;
     *(u8**)(arg0 + 0x64) = rec3;
-    cam = (u8*)lbl_805FB5F8;
+    cam = (u8*)gCurrentCamera;
     if (arg1 != 0) {
         size = 48.0f;
     } else {

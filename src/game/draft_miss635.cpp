@@ -46,7 +46,7 @@ void DWC_ClearError(void);                                             // 0x802E
 extern s32 lbl_805FB36C;            // 0x805FB36C
 extern s32 lbl_805FB374;            // 0x805FB374
 extern s32 lbl_805FB380;            // 0x805FB380
-extern u8  lbl_80556E80[];          // player data block
+extern u8  gNetPlayerData[];          // player data block
 extern u8  lbl_80386ED0[];          // 0x80386ED0 (debug string block)
 extern u8  lbl_805F9950;            // 0x805F9950
 extern f32 lbl_80600478;            // 0x80600478 (timeout, seconds)
@@ -322,16 +322,16 @@ s32 fn_80207DCC(void) {
     if (lbl_805FB380 != 0) {
         return 1;
     }
-    if (fn_802FAC0C(lbl_80556E80) == 0) {
-        fn_802FABD4(lbl_80556E80);
-        memset(lbl_80556E80 + 0x40, 0, 0x300);
+    if (fn_802FAC0C(gNetPlayerData) == 0) {
+        fn_802FABD4(gNetPlayerData);
+        memset(gNetPlayerData + 0x40, 0, 0x300);
     }
-    fn_802E8FD4(0, lbl_80556E80, 0x2C61, (const void*)(lbl_80386ED0 + 0x56C), (void*)&lbl_805F9950,
-                0x3E80, 0x3E80, lbl_80556E80 + 0x40, 0x40);
+    fn_802E8FD4(0, gNetPlayerData, 0x2C61, (const void*)(lbl_80386ED0 + 0x56C), (void*)&lbl_805F9950,
+                0x3E80, 0x3E80, gNetPlayerData + 0x40, 0x40);
     lbl_805FB374 = 0;
     // Widen the NUL-terminated byte string at +0xB40 into name[] (at most 16 entries).
     for (s32 i = 0; i < 16; i++) {
-        s32 c = (s8) * (lbl_80556E80 + 0xB40 + i);
+        s32 c = (s8) * (gNetPlayerData + 0xB40 + i);
         name[i] = (s16)c;
         if (c == 0) break;
     }

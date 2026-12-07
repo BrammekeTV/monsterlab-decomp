@@ -24,7 +24,7 @@ void*   MemAllocCounted(s32 n);                                     // 0x801D40E
 
 extern const char lbl_80358538[];   // 0x80358538 (name string)
 
-extern u8  lbl_8047C7D8[];          // 0x8047C7D8
+extern u8  gInputLock[];          // 0x8047C7D8
 
 // Callees (matched to existing definitions where they exist).
 void*  ChoiceDestroy(void* c, s32 del);                               // 0x8020F394
@@ -161,10 +161,10 @@ void DebugActionMenu_Build(u8* self, u8* arg1) {
 }
 
 // 0x8003FF30
-// Once only (while the first byte of lbl_8047C7D8 is 0): registers the record at +0x84 and sets +0x98.
+// Once only (while the first byte of gInputLock is 0): registers the record at +0x84 and sets +0x98.
 void DebugActionMenu_Open(u8* arg0) {
-    if (lbl_8047C7D8[0] == 0) {
-        DebugActionMenu_AllocNode(lbl_8047C7D8, *(u8**)(arg0 + 0x84));
+    if (gInputLock[0] == 0) {
+        DebugActionMenu_AllocNode(gInputLock, *(u8**)(arg0 + 0x84));
         *(u8*)(arg0 + 0x98) = 1;
     }
 }

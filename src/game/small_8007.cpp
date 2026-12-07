@@ -27,13 +27,13 @@ void  fn_8007043C(void);                                          // 0x8007043C
 u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 extern "C++" void* gScreenSets;                                         // 0x805FB654
 extern void* gLab;                                                // 0x805FBBC8
-extern u8  lbl_805FB134[];                                        // experiment object pointer
+extern u8  gCurrentExperiment[];                                        // experiment object pointer
 extern u8  lbl_805FBBE0[];                                        // save block pointer
 extern u8  lbl_803C4298[];                                        // level info block
 extern u8  lbl_8047C640[];                                        // camera
 extern u8  lbl_803C5DB0[];                                        // score tracker block
 extern u8  lbl_803C68A4[];                                        // score tracker float triple
-extern u8  lbl_805FB5F8[];                                        // global read by Experiment_ApplyLevelCamera
+extern u8  gCurrentCamera[];                                        // global read by Experiment_ApplyLevelCamera
 extern f32 lbl_805FD5DC;                                          // float
 extern f32 lbl_805FD5D8;                                          // float
 extern f32 lbl_805FD638;                                          // float (music volume)
@@ -43,7 +43,7 @@ extern f32 lbl_805FD64C;                                          // float
 
 // Returns the experiment object if it is valid (state != 1), else NULL.
 static u8* ExperimentObj(void) {
-    u8* p = *(u8**)lbl_805FB134;
+    u8* p = *(u8**)gCurrentExperiment;
     if (p != NULL && *(s32*)p != 1) p = NULL;
     return p;
 }
@@ -53,10 +53,10 @@ extern "C" {
 // 0x8007015C
 // Calls the object's slot 2 with arg 1 (if present), then clears the global.
 void fn_8007015C(void) {
-    u8* p = *(u8**)lbl_805FB134;
+    u8* p = *(u8**)gCurrentExperiment;
     if (p == NULL) return;
     (*(void (**)(u8*, s32))(*(u8**)(p + 4) + 8))(p, 1);
-    *(u8**)lbl_805FB134 = NULL;
+    *(u8**)gCurrentExperiment = NULL;
 }
 
 // 0x80070400
@@ -126,7 +126,7 @@ u8* Experiment_ApplyLevelCamera(void) {
     (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
     CameraSetMatrix(lbl_8047C640, mtx);
     UIView_BeginFrame(lbl_803C4298);
-    return *(u8**)lbl_805FB5F8;
+    return *(u8**)gCurrentCamera;
 }
 
 // 0x80074BD8

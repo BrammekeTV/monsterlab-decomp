@@ -28,17 +28,17 @@ void  __register_global_object(void* obj, void (*dtor)(void*), void* handle); //
 
 extern "C++" void* gScreenSets;           // 0x805FB654
 extern f32   gFrameTime;            // 0x805FB918
-extern u8    lbl_80556AB0[];        // 0x80556AB0 (connection lock object)
-extern u8    lbl_80556AC8[];        // 0x80556AC8 (lock object)
-extern u8    lbl_80556E80[];        // 0x80556E80 (player data block)
-extern s32   lbl_805FBB48;          // 0x805FBB48 (connection nesting counter)
+extern u8    gConnectionLock[];        // 0x80556AB0 (connection lock object)
+extern u8    gNetLock[];        // 0x80556AC8 (lock object)
+extern u8    gNetPlayerData[];        // 0x80556E80 (player data block)
+extern s32   gConnectionNesting;          // 0x805FBB48 (connection nesting counter)
 extern u8    lbl_805FBBE0[];        // 0x805FBBE0 (save block pointer)
 extern u8*   lbl_805FB964;          // 0x805FB964 (object with flag at +0xB1)
-extern s32   lbl_805FB350;          // 0x805FB350 (scroll active)
+extern s32   gFriendListScrollActive;          // 0x805FB350 (scroll active)
 extern s32   lbl_805FB354;          // 0x805FB354 (scroll direction)
 extern f32   lbl_805FB358;          // 0x805FB358 (scroll repeat timer)
-extern s32   lbl_805FB35C;          // 0x805FB35C (list index)
-extern s32   lbl_805FB360;          // 0x805FB360 (list scroll offset)
+extern s32   gFriendListIndex;          // 0x805FB35C (list index)
+extern s32   gFriendListScrollOffset;          // 0x805FB360 (list scroll offset)
 extern s32   lbl_805FB368;          // 0x805FB368 (connection state, cleared on connect)
 extern s32   lbl_805FB36C;          // 0x805FB36C
 extern s32   lbl_805FB370;          // 0x805FB370
@@ -46,8 +46,8 @@ extern s32   lbl_805FB374;          // 0x805FB374
 extern s32   lbl_805FB378;          // 0x805FB378
 extern s32   lbl_805FB37C;          // 0x805FB37C
 extern s32   lbl_805FB384;          // 0x805FB384
-extern u32   lbl_803F0E30[];        // 0x803F0E30 (slot table)
-extern u32   lbl_803F0F30[];        // 0x803F0F30 (flag table, indexed by slot table value)
+extern u32   gFriendDisplayOrder[];        // 0x803F0E30 (slot table)
+extern u32   gFriendSlotFlags[];        // 0x803F0F30 (flag table, indexed by slot table value)
 extern f32   lbl_803F0CD0[3];       // 0x803F0CD0 (three float slots)
 extern u8    lbl_803EA0D0[];        // 0x803EA0D0 (object passed to fn_8032F1E8)
 extern f32   lbl_803F2068[3];       // 0x803F2068 (three float slots)
@@ -124,26 +124,26 @@ void fn_801399AC(void) {
 }
 
 // 0x8013A03C
-// Under the lock at lbl_80556AC8: sends a flow signal, and sets the flag at +0xB1 of the
+// Under the lock at gNetLock: sends a flow signal, and sets the flag at +0xB1 of the
 // object at lbl_805FB964 to 1 when that flag is non-zero.
 void fn_8013A03C(void) {
-    OSLockMutex(lbl_80556AC8);
+    OSLockMutex(gNetLock);
     GameFlowSignal((s32)0xE2C48A06, 0, 0);
     u8* obj = lbl_805FB964;
     if (obj != 0 && obj[0xB1] != 0) {
         obj[0xB1] = 1;
     }
-    OSUnlockMutex(lbl_80556AC8);
+    OSUnlockMutex(gNetLock);
 }
 
 // 0x8013B434
-// While the friends list is held (lbl_805FB350), counts the repeat timer down by frame
+// While the friends list is held (gFriendListScrollActive), counts the repeat timer down by frame
 // time. When the button is released the hold ends; when the timer runs out, it steps the
 // list again (FriendList_Scroll with lbl_805FB354) and restarts the timer.
 void FriendListUpdate(void) {
-    if (lbl_805FB350 == 0) return;
+    if (gFriendListScrollActive == 0) return;
     if (!IsButtonDown(1)) {
-        lbl_805FB350 = 0;
+        gFriendListScrollActive = 0;
         return;
     }
     f32 t = lbl_805FB358 - gFrameTime;
@@ -182,9 +182,9 @@ void FriendsListSendDecline(void) {
 // Looks up the current list entry's status word (through the two tables) and returns its
 // online bit (bit 1).
 BOOL FriendsListIsPlayerOnline(void) {
-    s32 slot = lbl_805FB35C + lbl_805FB360;
-    u32 v = lbl_803F0E30[slot];
-    u32 w = lbl_803F0F30[v];
+    s32 slot = gFriendListIndex + gFriendListScrollOffset;
+    u32 v = gFriendDisplayOrder[slot];
+    u32 w = gFriendSlotFlags[v];
     return (BOOL)((w >> 1) & 1);
 }
 
@@ -192,23 +192,23 @@ BOOL FriendsListIsPlayerOnline(void) {
 // Same lookup as FriendsListIsPlayerOnline; returns 1 when the entry's bit 2 or bit 3 is set
 // (busy), otherwise 0.
 BOOL FriendsListIsPlayerBusy(void) {
-    s32 slot = lbl_805FB35C + lbl_805FB360;
-    u32 v = lbl_803F0E30[slot];
-    u32 w = lbl_803F0F30[v];
+    s32 slot = gFriendListIndex + gFriendListScrollOffset;
+    u32 v = gFriendDisplayOrder[slot];
+    u32 w = gFriendSlotFlags[v];
     if ((w & 0x4) != 0 || (w & 0x8) != 0) return 1;
     return 0;
 }
 
 // 0x8013BE18
 // Fills the local-player record from EventPost(0x3E): two words from the save block (0xA28,
-// 0xA2C) and the name string at lbl_80556E80+0xB40.
+// 0xA2C) and the name string at gNetPlayerData+0xB40.
 void TransmitMe(void) {
     u8* p = (u8*)EventPost(0x3E, 0);
     if (p == 0) return;
     u8* save = *(u8**)lbl_805FBBE0;
     *(s32*)(p + 0x4) = *(s32*)(save + 0xA28);
     *(s32*)(p + 0x8) = *(s32*)(save + 0xA2C);
-    strcpy((char*)(p + 0xC), (const char*)(lbl_80556E80 + 0xB40));
+    strcpy((char*)(p + 0xC), (const char*)(gNetPlayerData + 0xB40));
 }
 
 // 0x8013BE7C
@@ -219,16 +219,16 @@ void AggressorDeclined(void) {
 }
 
 // 0x8013BEAC
-// Under the lock at lbl_80556AB0 (with the nesting counter bumped), reports whether the list
-// at lbl_80556E80+0x40 is full: fn_802E64A0 returns its count, full when that is 0x40.
+// Under the lock at gConnectionLock (with the nesting counter bumped), reports whether the list
+// at gNetPlayerData+0x40 is full: fn_802E64A0 returns its count, full when that is 0x40.
 u32 IsListFull(void) {
-    OSLockMutex(lbl_80556AB0);
-    s32 count = lbl_805FBB48;
-    lbl_805FBB48 = count + 1;
-    s32 n = fn_802E64A0(lbl_80556E80 + 0x40, 0x40);
+    OSLockMutex(gConnectionLock);
+    s32 count = gConnectionNesting;
+    gConnectionNesting = count + 1;
+    s32 n = fn_802E64A0(gNetPlayerData + 0x40, 0x40);
     u32 full = (n == 0x40) ? 1 : 0;
-    OSUnlockMutex(lbl_80556AB0);
-    lbl_805FBB48 = lbl_805FBB48 - 1;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting = gConnectionNesting - 1;
     return full;
 }
 
@@ -236,7 +236,7 @@ u32 IsListFull(void) {
 // Starts a continuous scroll of the friends list upward (step +1).
 void FriendListScrollUp(void) {
     FriendList_Scroll(1);
-    lbl_805FB350 = 1;
+    gFriendListScrollActive = 1;
     lbl_805FB354 = 1;
     lbl_805FB358 = lbl_805FEF98;
 }
@@ -245,7 +245,7 @@ void FriendListScrollUp(void) {
 // Starts a continuous scroll of the friends list downward (step -1).
 void FriendListScrollDown(void) {
     FriendList_Scroll(-1);
-    lbl_805FB350 = 1;
+    gFriendListScrollActive = 1;
     lbl_805FB354 = -1;
     lbl_805FB358 = lbl_805FEF98;
 }

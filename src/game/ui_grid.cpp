@@ -75,7 +75,7 @@ BOOL    UIGrid_IsVScrollingImpl(void* obj);                                 // 0
 
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 
-extern const char lbl_80381868[];                               // 0x80381868 (string block)
+extern const char gUIStringBlock[];                               // 0x80381868 (string block)
 
 extern "C" {
 const char* UITextGetString(void* text);                   // 0x8019F3AC
@@ -135,7 +135,7 @@ extern "C" {
 extern f32 lbl_805FFA70;
 }
 
-extern "C++" void* lbl_805FB670;    // 0x805FB670 (pad state)
+extern "C++" void* gUIPadState;    // 0x805FB670 (pad state)
 
 BOOL UIInput_Pressed(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
 
@@ -219,12 +219,12 @@ static inline f32 absf(f32 v) { return v < 0.0f ? -v : v; }
 static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
@@ -241,16 +241,16 @@ static s32 UIGridCellCount(u8* el) {
     return (s32)((u32)w * (u32)h);
 }
 
-// Element lookup in the current screen set, logging with the strings at lbl_80381868.
+// Element lookup in the current screen set, logging with the strings at gUIStringBlock.
 static u8* FindElement48(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -261,7 +261,7 @@ static u8* FindGrid48(u32 hash) {
     u8* el = FindElement48(hash);
     if (el == NULL) return NULL;
     if (*(s32*)(el + 0x60) != 4) {
-        UIDebugLog(lbl_80381868 + 0x558, FormatHashString(hash));
+        UIDebugLog(gUIStringBlock + 0x558, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -279,25 +279,25 @@ static inline void* SlotAt(u8* obj, s32 off) {
 // useRelease selects UIInput_Repeated (element flag 0x100) instead of UIInput_Pressed.
 static inline void ReadDirs(bool useRelease, s32* d0, s32* d1, s32* d2, s32* d3) {
     if (useRelease) {
-        if (UIInput_Repeated(lbl_805FB670, 1) != 0 || UIInput_Repeated(lbl_805FB670, 0x4000) != 0) {
+        if (UIInput_Repeated(gUIPadState, 1) != 0 || UIInput_Repeated(gUIPadState, 0x4000) != 0) {
             *d0 = 1;
-        } else if (UIInput_Repeated(lbl_805FB670, 2) != 0 || UIInput_Repeated(lbl_805FB670, 0x8000) != 0) {
+        } else if (UIInput_Repeated(gUIPadState, 2) != 0 || UIInput_Repeated(gUIPadState, 0x8000) != 0) {
             *d1 = 1;
         }
-        if (UIInput_Repeated(lbl_805FB670, 4) != 0 || UIInput_Repeated(lbl_805FB670, 0x10000) != 0) {
+        if (UIInput_Repeated(gUIPadState, 4) != 0 || UIInput_Repeated(gUIPadState, 0x10000) != 0) {
             *d2 = 1;
-        } else if (UIInput_Repeated(lbl_805FB670, 8) != 0 || UIInput_Repeated(lbl_805FB670, 0x20000) != 0) {
+        } else if (UIInput_Repeated(gUIPadState, 8) != 0 || UIInput_Repeated(gUIPadState, 0x20000) != 0) {
             *d3 = 1;
         }
     } else {
-        if (UIInput_Pressed(lbl_805FB670, 1) != 0 || UIInput_Pressed(lbl_805FB670, 0x4000) != 0) {
+        if (UIInput_Pressed(gUIPadState, 1) != 0 || UIInput_Pressed(gUIPadState, 0x4000) != 0) {
             *d0 = 1;
-        } else if (UIInput_Pressed(lbl_805FB670, 2) != 0 || UIInput_Pressed(lbl_805FB670, 0x8000) != 0) {
+        } else if (UIInput_Pressed(gUIPadState, 2) != 0 || UIInput_Pressed(gUIPadState, 0x8000) != 0) {
             *d1 = 1;
         }
-        if (UIInput_Pressed(lbl_805FB670, 4) != 0 || UIInput_Pressed(lbl_805FB670, 0x10000) != 0) {
+        if (UIInput_Pressed(gUIPadState, 4) != 0 || UIInput_Pressed(gUIPadState, 0x10000) != 0) {
             *d2 = 1;
-        } else if (UIInput_Pressed(lbl_805FB670, 8) != 0 || UIInput_Pressed(lbl_805FB670, 0x20000) != 0) {
+        } else if (UIInput_Pressed(gUIPadState, 8) != 0 || UIInput_Pressed(gUIPadState, 0x20000) != 0) {
             *d3 = 1;
         }
     }
@@ -443,12 +443,12 @@ s32 UIGrid_GetCurrentText(u32 a0) {
     if (g == NULL) return 0;
     u8* cur = UIGrid_GetCurrentTextImpl(g);
     if (cur == NULL) {
-        UIDebugLog(lbl_80381868 + 0x580);
+        UIDebugLog(gUIStringBlock + 0x580);
         return 0;
     }
     u8* cell = UIGridItem_FindGroupType(cur, 1);
     if (cell == NULL) {
-        UIDebugLog(lbl_80381868 + 0x5A8);
+        UIDebugLog(gUIStringBlock + 0x5A8);
         return 0;
     }
     if (*UITextGetString(cell) == 0) return 0;
@@ -458,7 +458,7 @@ s32 UIGrid_GetCurrentText(u32 a0) {
 // 0x801939D0
 // Grid cell count (width * height). Grid type 4 only, 0 on a miss.
 s32 UIGrid_GetSize(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el == NULL) {
         return 0;
     }
@@ -467,7 +467,7 @@ s32 UIGrid_GetSize(u32 a0) {
 
 // 0x80193AA0
 u32 UIGrid_IsHScrolling(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el == NULL) {
         return 0;
     }
@@ -476,7 +476,7 @@ u32 UIGrid_IsHScrolling(u32 a0) {
 
 // 0x80193B68
 u32 UIGrid_IsVScrolling(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el == NULL) {
         return 0;
     }
@@ -485,7 +485,7 @@ u32 UIGrid_IsVScrolling(u32 a0) {
 
 // 0x80193C30
 s32 UIGrid_GetNumValidCols(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el == NULL) {
         return 0;
     }
@@ -494,7 +494,7 @@ s32 UIGrid_GetNumValidCols(u32 a0) {
 
 // 0x80193CF8
 s32 UIGrid_GetNumValidRows(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el == NULL) {
         return 0;
     }
@@ -503,7 +503,7 @@ s32 UIGrid_GetNumValidRows(u32 a0) {
 
 // 0x80193DC0
 s32 UIGrid_GetNumValidItems(u32 a0) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el == NULL) {
         return 0;
     }
@@ -512,7 +512,7 @@ s32 UIGrid_GetNumValidItems(u32 a0) {
 
 // 0x801942E0
 void UIGrid_PlayUIAnim(u32 a0, s32 a1, s32 a2, u32 a3) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_PlayCellAnim(el, a1, a2, a3);
     }
@@ -520,7 +520,7 @@ void UIGrid_PlayUIAnim(u32 a0, s32 a1, s32 a2, u32 a3) {
 
 // 0x801943B4
 void UIGrid_PlayUIAnimOnType(u32 a0, s32 a1, u32 a2) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_PlayCellAnimOnType(el, a1, a2);
     }
@@ -528,7 +528,7 @@ void UIGrid_PlayUIAnimOnType(u32 a0, s32 a1, u32 a2) {
 
 // 0x80194490
 void UIGrid_PlayUIAnimAll(u32 a0, u32 a1) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_PlayCellAnimAll(el, a1);
     }
@@ -536,7 +536,7 @@ void UIGrid_PlayUIAnimAll(u32 a0, u32 a1) {
 
 // 0x8019455C
 void UIGrid_SetHighlightVisibleFlag(u32 a0, u32 a1) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_SetHighlightVisible(el, a1);
     }
@@ -549,7 +549,7 @@ void UIGrid_SetHighlightColor(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
     if (g == NULL) return;
     u8* h = *(u8**)(g + 0x1B4);     // fn_801A7DB8(g): leaf returning the word at +0x1B4
     if (h == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x5DC);
+        fn_8018D2B8(gUIStringBlock + 0x5DC);
         return;
     }
     f32 v[8] = {a1, a2, a3, a4, a1, a2, a3, a4};
@@ -562,7 +562,7 @@ void UIGrid_SetHighlightColor(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
 
 // 0x801947A0
 ScriptValue UIGrid_GetElementPos(u32 a0, s32 a1) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el == NULL) {
         return 0;
     }
@@ -571,7 +571,7 @@ ScriptValue UIGrid_GetElementPos(u32 a0, s32 a1) {
 
 // 0x80194878
 void UIGrid_SetIgnoreAlphaPixels(u32 a0, u32 a1) {
-    u8* el = UIFindTypedElement(a0, 4, lbl_80381868 + 0x558);
+    u8* el = UIFindTypedElement(a0, 4, gUIStringBlock + 0x558);
     if (el != NULL) {
         UIGrid_SetAlphaHitTest(el, a1);
     }
@@ -765,7 +765,7 @@ s32 UIGrid_HandleInput(u8* arg0) {
     if (var_r31 != 0 || var_r30 != 0 || var_r29 != 0 || var_r28 != 0) {
         fn_801A72EC(arg0);
     }
-    if (UIInput_Pressed(lbl_805FB670, 0x40) != 0) {
+    if (UIInput_Pressed(gUIPadState, 0x40) != 0) {
         s32 row = *(s32*)(arg0 + 0x14C) + *(s32*)(arg0 + 0x15C);
         s32 col = *(s32*)(arg0 + 0x150) + *(s32*)(arg0 + 0x160);
         if (row < 0) {

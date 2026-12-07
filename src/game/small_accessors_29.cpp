@@ -6,7 +6,7 @@
 extern s32 lbl_805FAFC8;
 
 extern s32 lbl_805FB4E0;
-extern s32 lbl_805FB5FC;
+extern s32 gCameraSetCounter;
 extern s32 lbl_805FB630;
 extern s32 lbl_805FB9D0;
 extern u8 lbl_805F91E0[];
@@ -29,7 +29,7 @@ extern u8 lbl_805FB874[];
 extern u8 lbl_805FB878[];
 extern u8 lbl_805FB890[];
 extern u8 lbl_805FB894[];
-extern u8 lbl_805FB89C[];
+extern u8 gScriptResultRegister[];
 extern u8 lbl_805FB8A0[];
 extern u8 lbl_805FB908[];
 extern u8 lbl_805FB9E0[];
@@ -37,7 +37,7 @@ extern u8 lbl_805FBB24[];
 
 extern u8 lbl_805FBBD9[];
 extern u8* lbl_805FB648;
-extern u8* lbl_805FB698;
+extern u8* gAnimSetTable;
 extern void* lbl_805FB498;
 extern void* lbl_805FB898;
 
@@ -58,7 +58,7 @@ extern "C" void fn_801ABD48(s32 a3) {
 
 // 0x801ABD50
 extern "C" void fn_801ABD50(s32 a3) {
-    *(s32*)&lbl_805FB698 = a3;
+    *(s32*)&gAnimSetTable = a3;
 }
 
 // 0x801B432C
@@ -183,7 +183,7 @@ extern "C" void fn_8002A8CC(void) {
 
 // 0x801704E8
 extern "C" void fn_801704E8(void) {
-    lbl_805FB5FC = 0;
+    gCameraSetCounter = 0;
 }
 
 // 0x8014E2D8
@@ -198,7 +198,7 @@ extern "C" void fn_8016DAE8(void) {
 
 // 0x801E27BC
 extern "C" void fn_801E27BC(void) {
-    *(s32*)lbl_805FB89C = 0;
+    *(s32*)gScriptResultRegister = 0;
 }
 
 // 0x801D65B4

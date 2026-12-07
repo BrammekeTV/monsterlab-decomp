@@ -23,7 +23,7 @@ u32   RandomU32(void);                                // 0x80143460
 
 void  fn_8006784C(u8* self);                          // 0x8006784C
 
-extern u8 lbl_8047C760[];     // 0x8047C760 (effect manager)
+extern u8 gParticleEffectMgr[];     // 0x8047C760 (effect manager)
 }
 
 typedef BOOL (*SpawnFn)(void*, u32, const f32*, u8**);
@@ -543,7 +543,7 @@ void Projectile_Move(u8* arg0, f32 farg0) {
         u32 fx = *(u32*)(rec + 0xF4);
         if (fx == 0) return;
         u8* eff;
-        if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1B8), &eff) == 0) return;
+        if (SpawnEffectAtVec3(gParticleEffectMgr, fx, (const f32*)(arg0 + 0x1B8), &eff) == 0) return;
         Projectile_ApplyVectorToChildren(eff, (const f32*)(arg0 + 0x1C4));
         fn_80066960(eff);
     } else if (fl & 0x10) {
@@ -586,7 +586,7 @@ void Projectile_Destroy(u8* arg0) {
 
     if (fn_80054988(arg0 + 0x244, 0x10) != 0) {
         u8* rec = *(u8**)(arg0 + 0x228);
-        SpawnEffectAtVec3(lbl_8047C760, *(u32*)(rec + 0xF8), *(const f32**)(arg0 + 0x4), NULL);
+        SpawnEffectAtVec3(gParticleEffectMgr, *(u32*)(rec + 0xF8), *(const f32**)(arg0 + 0x4), NULL);
         rec = *(u8**)(arg0 + 0x228);
         void* snd = *(void**)(rec + 0x110);
         if (snd != NULL && fn_800653E8(snd) == 0) {
@@ -699,7 +699,7 @@ void Projectile_Destroy(u8* arg0) {
                 u32 fx = *(u32*)(*(u8**)(*(u8**)(arg0 + 0x24C) + 0x9C) + 0x28);
                 if (fx != 0) {
                     u8* eff;
-                    if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
+                    if (SpawnEffectAtVec3(gParticleEffectMgr, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
                         Projectile_ApplyVectorToChildren(eff, (const f32*)&toUs);
                         fn_80066960(eff);
                     }
@@ -725,7 +725,7 @@ void Projectile_Destroy(u8* arg0) {
         }
         if (fx != 0) {
             u8* eff;
-            if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
+            if (SpawnEffectAtVec3(gParticleEffectMgr, fx, (const f32*)(arg0 + 0x1D0), &eff) != 0) {
                 Projectile_ApplyVectorToChildren(eff, (const f32*)&up);
                 fn_80066960(eff);
             }
@@ -736,7 +736,7 @@ void Projectile_Destroy(u8* arg0) {
         u32 fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0xF4);
         if (fx != 0) {
             u8* eff;
-            if (SpawnEffectAtVec3(lbl_8047C760, fx, (const f32*)&at, &eff) != 0) {
+            if (SpawnEffectAtVec3(gParticleEffectMgr, fx, (const f32*)&at, &eff) != 0) {
                 Projectile_ApplyVectorToChildren(eff, (const f32*)(arg0 + 0x1C4));
                 fn_80066960(eff);
             }
@@ -752,7 +752,7 @@ void Projectile_Destroy(u8* arg0) {
     } else if (*(u8**)(arg0 + 0x24C) == NULL) {
         u32 fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0xF8);
         if (fx != 0) {
-            SpawnEffectAtVec3(lbl_8047C760, fx, *(const f32**)(arg0 + 0x4), NULL);
+            SpawnEffectAtVec3(gParticleEffectMgr, fx, *(const f32**)(arg0 + 0x4), NULL);
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x110);
             if (snd != NULL && fn_800653E8(snd) == 0) {
                 PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 0);
@@ -767,10 +767,10 @@ void Projectile_Destroy(u8* arg0) {
             if (list == NULL || i >= *(s32*)(list + 0xC)) break;
             u8* item = *(u8**)(*(u8**)(arg0 + 0xA8) + i * 4 + 0x14);
             if (item != NULL && *(s32*)(fn_80067844(item) + 0x1D4) == 0) {
-                fn_801C85E0(lbl_8047C760, *(u8**)(*(u8**)(arg0 + 0xA8) + i * 4 + 0x14));
+                fn_801C85E0(gParticleEffectMgr, *(u8**)(*(u8**)(arg0 + 0xA8) + i * 4 + 0x14));
             }
         }
-        if (*(u8**)(arg0 + 0xA8) != NULL) fn_801C849C(lbl_8047C760, *(u8**)(arg0 + 0xA8));
+        if (*(u8**)(arg0 + 0xA8) != NULL) fn_801C849C(gParticleEffectMgr, *(u8**)(arg0 + 0xA8));
         if (*(s32*)(arg0 + 0xAC) != -1) {
             fn_8020A398(*(s32*)(arg0 + 0xAC));
             *(s32*)(arg0 + 0xAC) = -1;
@@ -901,7 +901,7 @@ s32 Projectile_SweepShapeCallback(u8* arg0, u8* arg1) {
             fpos[1] = *(f32*)(o8 + 0x1A4);
             fpos[2] = *(f32*)(o8 + 0x1A8);
             fpos[3] = 0.0f;
-            if (((SpawnFn)SpawnEffectAt)(lbl_8047C760, fx, fpos, &handle)) {
+            if (((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, fx, fpos, &handle)) {
                 f32 ex = nx, ey = ny, ez = nz, ew = 0.0f;
                 BOOL zero = FALSE;
                 if (ex <= 0.0001f && ex >= -0.0001f && ey <= 0.0001f && ey >= -0.0001f &&

@@ -17,7 +17,7 @@ s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);      
 
 extern u8  lbl_803839F0[];   // 0x803839F0 (vtable)
 extern u8  lbl_80383B60[];   // 0x80383B60 (vtable)
-extern u8  lbl_805F95F8[];   // 0x805F95F8 (s32 flag)
+extern u8  gCurrentMemPool[];   // 0x805F95F8 (s32 flag)
 extern f32 lbl_805FFAB8;     // 0x805FFAB8
 
 typedef s32 (*ShapeFn)(u8*, u8*);
@@ -75,11 +75,11 @@ s32 CollisionPrimitive_OBBox_Overlaps(u8* arg0, u8* arg1) {
 u8* fn_801B0E34(u8* arg0, u8* src, s32 n) {
     f32 v;
     *(u8**)arg0 = lbl_80383B60;
-    if (*(s32*)lbl_805F95F8 != -1) {
+    if (*(s32*)gCurrentMemPool != -1) {
         (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);
     }
     *(u8**)arg0 = lbl_803839F0;
-    if (*(s32*)lbl_805F95F8 != -1) {
+    if (*(s32*)gCurrentMemPool != -1) {
         v = lbl_805FFAB8;
         *(f32*)(arg0 + 0x3C) = v;
         *(f32*)(arg0 + 0x40) = v;

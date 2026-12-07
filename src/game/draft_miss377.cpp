@@ -25,16 +25,16 @@ extern u8  lbl_80348950[];      // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];      // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 lbl_80348AD0;        // 0x80348AD0
 extern u8  lbl_80400FF0[];      // 0x80400FF0 (the renderer's matrix block)
-extern f32 lbl_804010D8[12];    // 0x804010D8 (3x4 matrix)
-extern s32 lbl_8040ADF0[8];     // 0x8040ADF0
-extern s32 lbl_8040AE10[8];     // 0x8040AE10
-extern u8  lbl_804129E8[];      // 0x804129E8 (draw statistics, +0x30 = vertex count)
+extern f32 gViewMatrix[12];    // 0x804010D8 (3x4 matrix)
+extern s32 gCachedTexImageAddr[8];     // 0x8040ADF0
+extern s32 gCachedTlutIndex[8];     // 0x8040AE10
+extern u8  gSgDrawStats[];      // 0x804129E8 (draw statistics, +0x30 = vertex count)
 extern s32 lbl_805F920C;        // 0x805F920C (matrix build flags)
-extern s32 lbl_805FB4B0;        // 0x805FB4B0
+extern s32 gTextureLoadCounter;        // 0x805FB4B0
 extern s32 lbl_805FB4C4;        // 0x805FB4C4 (display list write offset)
 extern s32 lbl_805FB4CC;        // 0x805FB4CC (display list bytes left)
 extern u8* lbl_805FB4D0;        // 0x805FB4D0 (base of the open display list)
-extern u8  lbl_805FB50C;        // 0x805FB50C (GX shadow flags byte)
+extern u8  gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
 extern u8* lbl_805FB608;        // 0x805FB608 (heap object: slot +4 = free, called as (p, heap))
 extern u8* lbl_805FB648;        // 0x805FB648 (pointer to a flag byte)
 }
@@ -78,7 +78,7 @@ void fn_80185F1C(f32* out, u8* src, s32 n, s32 stride) {
     s32 flags = lbl_805F920C;
     if (flags & 1) {
         const f32* c = (const f32*)lbl_80400FF0;
-        const f32* u = lbl_804010D8;
+        const f32* u = gViewMatrix;
         f32 px = u[9] + ((u[6] * c[2]) + ((u[0] * c[0]) + (u[3] * c[1])));
         f32 py = u[10] + ((u[7] * c[2]) + ((u[1] * c[0]) + (u[4] * c[1])));
         f32 pz = (f32)-(u[11] + ((u[8] * c[2]) + ((u[2] * c[0]) + (u[5] * c[1]))));
@@ -205,7 +205,7 @@ void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
     GXWGFifo._u8 = 8;
     GXWGFifo._u8 = 0xBC;
     GXWGFifo._u32 = 4;
-    *(s32*)(lbl_804129E8 + 0x30) += n;
+    *(s32*)(gSgDrawStats + 0x30) += n;
 }
 
 // Closes the vertices batched so far (`count` vertices at `base`) and hands them to the GX.
@@ -259,11 +259,11 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
     }
     Bp(0xFE000060);
     Bp(((u32)*(u8*)(info + 0x12) << 5) | 0x80000000u);
-    if ((u32)lbl_8040ADF0[0] != *(u32*)(info + 0x18) || lbl_8040AE10[0] != 0) {
-        lbl_805FB4B0 += 1;
-        lbl_8040ADF0[0] = *(s32*)(info + 0x18);
+    if ((u32)gCachedTexImageAddr[0] != *(u32*)(info + 0x18) || gCachedTlutIndex[0] != 0) {
+        gTextureLoadCounter += 1;
+        gCachedTexImageAddr[0] = *(s32*)(info + 0x18);
         u32 cfg = lbl_80348AD0;
-        lbl_8040AE10[0] = 0;
+        gCachedTlutIndex[0] = 0;
         u32 recIdx = (u32)*(u8*)(info + 0x13) << 5;
         u32 texAddr = *(u32*)(lbl_80348950 + recIdx);
         s32 lutAddr = *(s32*)(lbl_80348A10 + recIdx);
@@ -293,9 +293,9 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
     }
     Bp((u32)(*(u16*)(info + 0x4) - 1) | 0x30000000u);
     Bp((u32)(*(u16*)(info + 0x6) - 1) | 0x31000000u);
-    if (!(lbl_805FB50C & 2)) {
-        lbl_805FB50C |= 2;
-        if (lbl_805FB50C & 1) {
+    if (!(gGXShadowFlags & 2)) {
+        gGXShadowFlags |= 2;
+        if (gGXShadowFlags & 1) {
             Bp(0xFE00000F);
             Bp(1);
             XfHead(0, 0x103F);

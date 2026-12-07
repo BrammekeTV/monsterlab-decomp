@@ -32,11 +32,11 @@ void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags); 
 
 extern u8  gIdPool[];                  // 0x8048A8F0
 
-extern u8  lbl_8048A8B4[];             // 0x8048A8B4
+extern u8  gAsyncFileQueue[];             // 0x8048A8B4
 
 extern s32 lbl_805FAE8C;               // 0x805FAE8C
-extern s32 lbl_805FB418;               // 0x805FB418 (connection state flags)
-extern s32 lbl_805FB438;               // 0x805FB438 (pending response id)
+extern s32 gConnectionFlags;               // 0x805FB418 (connection state flags)
+extern s32 gPendingResponseId;               // 0x805FB438 (pending response id)
 extern void* lbl_805FB964;             // 0x805FB964 (object with a virtual ready check at vtable +0x34)
 extern s32 lbl_805FB970;               // 0x805FB970
 extern s32 lbl_805FB974;               // 0x805FB974
@@ -93,7 +93,7 @@ void SirFinishLoad(void* loader_, void** handle) {
         if ((h >> 7) != *(u32*)(slot + 0x74)) slot = NULL;
     }
     while (slot != NULL && *(s32*)(slot + 0x4) != 0) {
-        AsyncFile_PumpQueue(lbl_8048A8B4, 1, 0.0f);
+        AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.0f);
         if (*(s32*)(loader + 0x10) >= 0 && *(s32*)(loader + 0x14) >= 0) {
             u8* ent = RingEntry(loader, *(s32*)(loader + 0x14));
             while (ent != NULL && *(s32*)(ent + 0x70) != 0) {
@@ -218,7 +218,7 @@ ScriptValue HeadToFriendslist(void) {
     }
     if (FriendsOnlineCheck()) return 0;
     if (StatusFlags_Test(0x100) != 0 && !FriendsOnlineCheck()) return 0;
-    if ((lbl_805FB418 & 2) != 0 && fn_80142358() != 0) return 0;
+    if ((gConnectionFlags & 2) != 0 && fn_80142358() != 0) return 0;
     return 1;
 }
 
@@ -238,9 +238,9 @@ void HideAlertBox(void) {
         HideChildWidget(box, 0x0980A68Du);
         UIWidgetPlayAnim(box, 0x7C61C5F9u);
     } else {
-        if (lbl_805FB438 != 0) {
-            GameFlowSignal(lbl_805FB438, 0, 0);
-            lbl_805FB438 = 0;
+        if (gPendingResponseId != 0) {
+            GameFlowSignal(gPendingResponseId, 0, 0);
+            gPendingResponseId = 0;
         } else {
             GameFlowSignal(0x0CAA6159, 0, 0);
         }

@@ -58,9 +58,9 @@ extern u8        lbl_803C4298[];     // 0x803C4298 (+0x38: pad channel)
 extern u8*       lbl_805FBBE0;       // 0x805FBBE0 (save block pointer)
 extern u8        lbl_805FB2B0[];     // 0x805FB2B0
 extern void*     lbl_805FB658;       // 0x805FB658 (global render object)
-extern const char lbl_805F8200[];    // 0x805F8200 (empty string)
-extern const char lbl_80354800[];    // 0x80354800 ("Not found")
-extern const char lbl_8035480C[];    // 0x8035480C ("NOT FOUND")
+extern const char gEmptyString[];    // 0x805F8200 (empty string)
+extern const char gStrNotFound[];    // 0x80354800 ("Not found")
+extern const char gStrNotFoundUpper[];    // 0x8035480C ("NOT FOUND")
 
 extern f32 lbl_805FEA88;             // 0x805FEA88 (0.0)
 extern f32 lbl_805FEA8C;             // 0x805FEA8C (1.0)
@@ -106,18 +106,18 @@ static f32 WrapAngle(f32 v) {
 
 // Resolves a string id (bit 31 selects the secondary table); -1 gives "Not found".
 static const char* StrLookup(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     u32 u = (u32)id;
     if ((u & 0x80000000u) != 0 && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         const char** arr = *(const char***)(t + 0x0);
         if (arr != NULL && (u & 0x7FFFFFFFu) < *(u32*)(t + 0xC)) return arr[u & 0x7FFFFFFFu];
-        return lbl_805F8200;
+        return gEmptyString;
     }
     u8* t = (u8*)gStringTable;
     const char** arr = *(const char***)(t + 0x0);
     if (arr != NULL && u < *(u32*)(t + 0xC)) return arr[u];
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 // Same lookup through the second string array at +4 of each table; NULL when missing.

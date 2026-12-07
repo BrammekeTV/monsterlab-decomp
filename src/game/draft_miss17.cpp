@@ -35,8 +35,8 @@ extern u8          lbl_803C4298[];        // 0x803C4298 (+4: object with vtable)
 
 extern u8*         lbl_805FAF78;          // 0x805FAF78 (lightning manager)
 
-extern void*       lbl_805FB208[];        // 0x805FB208 (splash textures)
-extern u8*         lbl_805FB248;          // 0x805FB248 (lab books section table pointer)
+extern void*       gSplashScreenSlots[];        // 0x805FB208 (splash textures)
+extern u8*         gLabBooksSections;          // 0x805FB248 (lab books section table pointer)
 
 extern u8*         lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 
@@ -178,12 +178,12 @@ u32 CheckQuestInterrupt(u32 a0) {
 // Drops the reference on splash texture slot a0 (0 or 1), releasing it when the count hits 0.
 void CleanupSplashScreen(BOOL a0) {
     if ((u32)a0 < 2) {
-        u8* tex = (u8*)lbl_805FB208[a0];
+        u8* tex = (u8*)gSplashScreenSlots[a0];
         if (tex != NULL) {
             s32 cnt = *(s32*)(tex + 0x24) - 1;
             *(s32*)(tex + 0x24) = cnt;
             if (cnt == 0) TextureRelease(tex);
-            lbl_805FB208[a0] = NULL;
+            gSplashScreenSlots[a0] = NULL;
         }
     }
 }
@@ -191,13 +191,13 @@ void CleanupSplashScreen(BOOL a0) {
 // 0x8010FF1C
 // Closes the currently open lab book (virtual slot 0x10 of the open section) and marks none open.
 void CloseBooks(void) {
-    u8* tbl = lbl_805FB248;
+    u8* tbl = gLabBooksSections;
     if (tbl == NULL) return;
     s32 idx = *(s32*)tbl;
     if (idx == -1) return;
     u8* obj = *(u8**)(tbl + 4 + idx * 4);
     (*(ObjFn*)(*(u8**)obj + 0x10))(obj);
-    *(s32*)lbl_805FB248 = -1;
+    *(s32*)gLabBooksSections = -1;
 }
 
 // 0x80140404

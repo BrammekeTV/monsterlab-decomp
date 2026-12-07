@@ -27,8 +27,8 @@ extern u8   lbl_803C4298[];         // 0x803C4298 (level info block; +4 = object
 extern u8   lbl_8047C640[];         // 0x8047C640 (camera)
 extern u8   lbl_805FB1A1;           // 0x805FB1A1
 extern u8   lbl_805FB1A4[];         // 0x805FB1A4
-extern u8   lbl_805FB1C0;           // 0x805FB1C0 (mirror Y)
-extern u8   lbl_805FB1C1;           // 0x805FB1C1 (mirror X)
+extern u8   gBattleMirrorY;           // 0x805FB1C0 (mirror Y)
+extern u8   gBattleMirrorX;           // 0x805FB1C1 (mirror X)
 extern u8*  lbl_805FB1C4;           // 0x805FB1C4 (optional look-at target object, +4 = position)
 
 }
@@ -123,11 +123,11 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
     // Focus joint (the +0x6C joint is read by the original but never used).
     u8* jf = *(u8**)(data + 0x4) + *(s32*)(arg0 + 0x68) * 0x30;
     f32 fx = *(f32*)(jf + 0x24), fy = *(f32*)(jf + 0x28), fz = *(f32*)(jf + 0x2C);
-    if (lbl_805FB1C0 != 0) {
+    if (gBattleMirrorY != 0) {
         outPos[1] = -outPos[1];
         fy = -fy;
     }
-    if (lbl_805FB1C1 != 0) {
+    if (gBattleMirrorX != 0) {
         outPos[0] = -outPos[0];
         fx = -fx;
     }

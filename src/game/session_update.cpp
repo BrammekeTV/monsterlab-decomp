@@ -90,10 +90,10 @@ extern "C++" View*  gMainView;           ORIG(0x805FB75C)
 extern s32    gAudioOverride;      ORIG(0x805FBA30)
 extern s32    gGameMode;           // 0x805F81C0
 extern u8     sWorldReady;         // 0x805FB2F0
-extern u8     lbl_8047C7D8[], lbl_8047C790[], lbl_803C2A20[], lbl_8040E5F0[], lbl_803C4400[];
+extern u8     gInputLock[], gEffectEntryList[], lbl_803C2A20[], gFrameFx[], lbl_803C4400[];
 extern u8     lbl_8047C640[];      // camera
 extern u8     lbl_805F81B0, lbl_805FB308, lbl_805FB1A1;
-extern u8     lbl_805FB50C, lbl_805F9210, lbl_805F9212;
+extern u8     gGXShadowFlags, lbl_805F9210, gGXCopyFilter;
 extern s32    lbl_805FB1D4, lbl_805FB778, lbl_805F81A0;
 extern s32    lbl_805FB970, lbl_805FB974;
 extern void*  lbl_805FB964;        // movie player
@@ -185,13 +185,13 @@ static void DrawBlankFrame(void) {
     *(u32*)((u8*)gMainView + 0x188) = 0;
     CameraSetMatrix(lbl_8047C640, kIdentity);
     fn_801514F0();
-    lbl_805FB50C &= ~0x08;
+    gGXShadowFlags &= ~0x08;
     SetCopyFilter(0);
     fn_801542DC();
     fn_80154318();
     GXWriteBP(0xFE000FE0);
     GXWriteBP(0x410004A0);
-    fn_801B42B4(lbl_8047C7D8);
+    fn_801B42B4(gInputLock);
     fn_80170044(gMainView);
 }
 
@@ -297,7 +297,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             s->flags &= ~SFLAG_PAUSED;
             AudioSetPaused(gAudio, 0);
             ((u8*)gScreenSets)[0x94] = 0;
-            lbl_8047C790[2] = 0;
+            gEffectEntryList[2] = 0;
             s->unk4C = 0;
             if (s->flags & SFLAG_RESET_GAME) {
                 fn_80006F44();
@@ -322,7 +322,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             break;
         case 6:
             lbl_805F9210 = 0;
-            lbl_805FB50C &= ~0x08;
+            gGXShadowFlags &= ~0x08;
             SetCopyFilter(0);
             fn_8003D4B0();
             if (fn_8003E39C()) fn_8003D580(fn_8003E39C());
@@ -386,7 +386,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         }
 
         if (*(s32*)(WORLD_DATA() + 0x1F0) != 0) {
-            fn_8016195C(lbl_8040E5F0, 2, 0, 0);
+            fn_8016195C(gFrameFx, 2, 0, 0);
             *(s32*)(WORLD_DATA() + 0x1F0) = 0;
         }
         fn_801D5F98(*(f32*)(gWorldState + 0xC));
@@ -403,8 +403,8 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         fn_80009748(s, s->level);
         fn_80129438(gWorldState);
         lbl_805F9210 = 1;
-        lbl_805FB50C |= 0x08;
-        SetCopyFilter((u32)lbl_805F9212 << 14);
+        gGXShadowFlags |= 0x08;
+        SetCopyFilter((u32)gGXCopyFilter << 14);
         s->prevLevel = s->level;
         s->level = s->nextLevel;
         s->nextLevel = 0;

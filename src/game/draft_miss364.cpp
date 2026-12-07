@@ -28,7 +28,7 @@ void   GXSetZMode(s32 a, s32 b, s32 c);                           // 0x8024DF80
 void   GXSetProjection(f32* mtx, s32 a);                               // 0x8024E1D0
 void   GXLoadPosMtxImm(f32* mtx, s32 a);                               // 0x8024E280
 void   GXSetCurrentMtx(s32 a);                                         // 0x8024E328
-extern u8 lbl_8051E6A8[];          // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8 gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
 }
 
 // Smallest power of two above v (v is not a power of two here): 1 << (32 - cntlzw(v)).
@@ -153,7 +153,7 @@ s32 SegmentVsTriangles(f32* org, f32* end, u8* tri, s32 count, f32* out) {
 // delta from the old value, and a 0..23 step derived from where `pos` falls in the range at
 // +0x3C..+0x40 (only in its upper half).
 void SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d) {
-    u8* voice = lbl_8051E6A8 + (*(u32*)(obj + 0x8) * 0x114);
+    u8* voice = gVoiceSlots + (*(u32*)(obj + 0x8) * 0x114);
     f32 old = *(f32*)(voice + 0x34);
     s32 level = OSDisableInterrupts();
     *(f32*)(voice + 0x2C) = a;

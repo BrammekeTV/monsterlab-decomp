@@ -28,7 +28,7 @@ void   TreeNodeFreeSubtree(u8* self, u8* node);   // 0x8006F794
 extern u8 gGame[];   // 0x803B53A0
 extern u8 gWorldState[];   // 0x803E6D00
 
-extern u8 lbl_8047C760[];   // effect manager
+extern u8 gParticleEffectMgr[];   // effect manager
 extern u8 lbl_8047C7AC[];
 
 extern f32 lbl_805FCEF8, lbl_805FD0E0, lbl_805FD300;
@@ -67,7 +67,7 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
     if (*(u32*)(inner + 0x20) & 0x20000) return;
     u8* item = *(u8**)(p + 0x15C);
     if (item != NULL) {
-        fn_801C83AC(lbl_8047C760, item);
+        fn_801C83AC(gParticleEffectMgr, item);
         *(u8**)(p + 0x15C) = NULL;
     }
     s32 hi = (s32)AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);

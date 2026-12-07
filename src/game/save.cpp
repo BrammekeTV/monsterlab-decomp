@@ -420,13 +420,13 @@ void  fn_8032F1E8(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s
 
 void* memcpy(void* d, const void* s, size_t n);
 
-extern s32  lbl_805FB2C8;          // 0x805FB2C8
+extern s32  gSaveCurrentSlot;          // 0x805FB2C8
 
-extern s32  lbl_805FB2CC;          // 0x805FB2CC
+extern s32  gSaveContinueSlot;          // 0x805FB2CC
 
 extern u8*  lbl_805FB2D0;          // 0x805FB2D0
 
-extern u8   lbl_805FB2D5;          // 0x805FB2D5
+extern u8   gSaveErrorFlag;          // 0x805FB2D5
 
 extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
 
@@ -452,7 +452,7 @@ BOOL  SaveFileExists(const char* dir, const char* file);          // 0x80011960
 }
 
 extern "C" {
-extern const char lbl_805F8FD4[];  // 0x805F8FD4 (save directory string)
+extern const char gSaveDirString[];  // 0x805F8FD4 (save directory string)
 
 extern const s32 lbl_80349D00[3];                               // 0x80349D00 (flag ids)
 
@@ -499,7 +499,7 @@ void SaveEndQuest(u8* s, BOOL abandon);          // 0x802229D8
 
 extern u8 lbl_805FB238[];         // 0x805FB238, byte flag
 
-extern u8 lbl_80386C10[];         // 0x80386C10
+extern u8 gSaveErrorMessages[];         // 0x80386C10
 
 extern u8 lbl_80527140[];         // 0x80527140, save buffer
 
@@ -560,7 +560,7 @@ void fn_800FB450(s32 a3);                  // 0x800FB450
 
 extern const char* lbl_805F8FD0;
 
-extern u8 lbl_80556E80[];
+extern u8 gNetPlayerData[];
 
 extern "C" void PortModGrantSaved(void);   // src/port/port_modgrant.cpp
 
@@ -572,7 +572,7 @@ s32   fn_800FB45C(void);                                    // 0x800FB45C
 
 void Save_BuildBanner(u8* p, const char* title, const char* subtitle);   // 0x80206F14
 
-extern const char lbl_805F8200[];
+extern const char gEmptyString[];
 }
 
 extern f32 lbl_805FC6C4;
@@ -794,17 +794,17 @@ void SavedGameMCReceivedCallback(u8* a0) {
 
 // 0x801230DC
 // Loads the save file into the live state: options (volumes, brightness, rumble), profile
-// records and the per-slot name/stat table lbl_80556E80; defaults when there is no valid save.
+// records and the per-slot name/stat table gNetPlayerData; defaults when there is no valid save.
 void SaveManager_Init(void) {
     alignas(32) u8 save[0x31C0];
-    lbl_805FB2D5 = 0;
-    lbl_805FB2C8 = 0;
+    gSaveErrorFlag = 0;
+    gSaveCurrentSlot = 0;
     SaveResetBanner();
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0 && SaveManager_IsSaveDataCorrupted() == 0) {
+    if (SaveFileExists(gSaveDirString, gSaveDirString) != 0 && SaveManager_IsSaveDataCorrupted() == 0) {
         u8* slots = save + 0xB98;
         fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
         SaveGameRead("save", save, 0x31C0);
-        lbl_805FB2CC = *(s16*)(save + 0xB80);
+        gSaveContinueSlot = *(s16*)(save + 0xB80);
         SetOptionsMusicVolume(*(u16*)(save + 0xB84));
         SetOptionsVoiceVolume(*(u16*)(save + 0xB86));
         SetOptionsSfxVolume(*(u16*)(save + 0xB82));
@@ -814,25 +814,25 @@ void SaveManager_Init(void) {
         fn_800FB450(*(s32*)(save + 0x4));
         *(s32*)(lbl_805FBBE0 + 0x920) = *(s32*)(save + 0xB8C);
         *(s32*)(lbl_805FBBE0 + 0x924) = *(s32*)(save + 0xB90);
-        for (s32 k = 0; k < 16; k++) *(s32*)(lbl_80556E80 + k * 4) = *(s32*)(save + 0x20 + k * 4);
+        for (s32 k = 0; k < 16; k++) *(s32*)(gNetPlayerData + k * 4) = *(s32*)(save + 0x20 + k * 4);
         u8* src = save;
-        u8* dst = lbl_80556E80;
+        u8* dst = gNetPlayerData;
         for (s32 i = 0; i < 0x40; i++) {
             *(s32*)(dst + 0x40) = *(s32*)(src + 0x60);
             *(s32*)(dst + 0x44) = *(s32*)(src + 0x64);
             *(s32*)(dst + 0x48) = *(s32*)(src + 0x68);
-            strcpy((char*)(lbl_80556E80 + 0x340 + i * 0x20), (const char*)(save + 0x360 + i * 0x20));
-            *(s32*)(lbl_80556E80 + 0x354 + i * 0x20) = *(s32*)(save + 0x374 + i * 0x20);
-            *(s32*)(lbl_80556E80 + 0x350 + i * 0x20) = *(s32*)(save + 0x370 + i * 0x20);
-            *(s32*)(lbl_80556E80 + 0x35C + i * 0x20) = *(s32*)(save + 0x37C + i * 0x20);
-            *(s32*)(lbl_80556E80 + 0x358 + i * 0x20) = *(s32*)(save + 0x378 + i * 0x20);
+            strcpy((char*)(gNetPlayerData + 0x340 + i * 0x20), (const char*)(save + 0x360 + i * 0x20));
+            *(s32*)(gNetPlayerData + 0x354 + i * 0x20) = *(s32*)(save + 0x374 + i * 0x20);
+            *(s32*)(gNetPlayerData + 0x350 + i * 0x20) = *(s32*)(save + 0x370 + i * 0x20);
+            *(s32*)(gNetPlayerData + 0x35C + i * 0x20) = *(s32*)(save + 0x37C + i * 0x20);
+            *(s32*)(gNetPlayerData + 0x358 + i * 0x20) = *(s32*)(save + 0x378 + i * 0x20);
             src += 0xC;
             dst += 0xC;
         }
-        memcpy(lbl_80556E80 + 0xB40, save + 0xB60, 0x10);
+        memcpy(gNetPlayerData + 0xB40, save + 0xB60, 0x10);
         __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
     } else {
-        lbl_805FB2CC = -1;
+        gSaveContinueSlot = -1;
         SetOptionsMusicVolume(4);
         SetOptionsSfxVolume(5);
         SetOptionsVoiceVolume(7);
@@ -840,7 +840,7 @@ void SaveManager_Init(void) {
         SetOptionsRumble(1);
         fn_800FB438(0);
         fn_800FB450(0);
-        memset(lbl_80556E80, 0, 0xB60);
+        memset(gNetPlayerData, 0, 0xB60);
     }
 }
 
@@ -858,7 +858,7 @@ ScriptValue SaveManager_GetNumBlocksNeededToBeFreed(void) {
     u32 freeBlocks, freeInodes;
     fn_8026829C(&freeBlocks, &freeInodes);
     u32 needed = 5;
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) && !SaveFileExists(lbl_805F8FD4, lbl_805F8FD0)) {
+    if (SaveFileExists(gSaveDirString, gSaveDirString) && !SaveFileExists(gSaveDirString, lbl_805F8FD0)) {
         needed = 4;
     }
     if (freeBlocks >= needed) return 0;
@@ -870,17 +870,17 @@ ScriptValue SaveManager_GetNumBlocksNeededToBeFreed(void) {
 // without a save directory, 4/1 with one) reports nothing to free. Otherwise sets the save error flag
 // and returns 0.
 u32 /*0x06*/ SaveManager_HasEnoughFreeMemory(void) {
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) && SaveFileExists(lbl_805F8FD4, lbl_805F8FD0)) {
+    if (SaveFileExists(gSaveDirString, gSaveDirString) && SaveFileExists(gSaveDirString, lbl_805F8FD0)) {
         return 1;
     }
     u32 answer;
-    if (!SaveFileExists(lbl_805F8FD4, lbl_805F8FD4)) {
+    if (!SaveFileExists(gSaveDirString, gSaveDirString)) {
         NANDCheck(5, 2, &answer);
     } else {
         NANDCheck(4, 1, &answer);
     }
     BOOL ok = (answer == 0);
-    if (!ok) lbl_805FB2D5 = 1;
+    if (!ok) gSaveErrorFlag = 1;
     return ok;
 }
 
@@ -891,13 +891,13 @@ u32 /*0x06*/ SaveManager_HasEnoughFreeMemory(void) {
 u32 SaveManager_IsSaveDataCorrupted(void) {
     alignas(32) u8 save[0x31C0];
     u8 handle[0xA0];
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) == 0) return 0;
+    if (SaveFileExists(gSaveDirString, gSaveDirString) == 0) return 0;
     u8* slots = save + 0xB98;
     s32 bad = 0;
     fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     s32 r = SaveGameRead("save", save, 0x31C0);
     if (r == -4 || r == -1 || r == -0xF || r == -5 || r == -8) {
-        lbl_805FB2D5 = 1;
+        gSaveErrorFlag = 1;
         __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
         return 1;
     }
@@ -925,10 +925,10 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
 }
 
 // 0x80123818
-// Returns 1 when the current save block reports a flag and saving is not blocked (lbl_805FB2D5 clear).
+// Returns 1 when the current save block reports a flag and saving is not blocked (gSaveErrorFlag clear).
 u32 SaveManager_CanSaveGame(void) {
     u32 r = 0;
-    if ((s8)*fn_8022E3DC(lbl_805FBBE0) != 0 && lbl_805FB2D5 == 0) {
+    if ((s8)*fn_8022E3DC(lbl_805FBBE0) != 0 && gSaveErrorFlag == 0) {
         r = 1;
     }
     return r;
@@ -953,16 +953,16 @@ void SaveManager_FillSaveBuffer(s32 arg0, u8* arg1) {
     *(s32*)(arg1 + 0x4) = fn_800FB45C();
     *(s32*)(arg1 + 0xB8C) = 0;
     *(s32*)(arg1 + 0xB90) = 0;
-    memcpy(arg1 + 0x20, lbl_80556E80, 0xB60);
+    memcpy(arg1 + 0x20, gNetPlayerData, 0xB60);
     u8* tbl = (u8*)gStringTable;
     const char* src;
     if (*(u8**)tbl != NULL && *(u32*)(tbl + 0xC) > 0x5B5u) {
         src = *(const char**)(*(u8**)tbl + 0x16D4);
     } else {
-        src = lbl_805F8200;
+        src = gEmptyString;
     }
     strcpy(title, src);
-    strcpy(name, lbl_805F8FD4);
+    strcpy(name, gSaveDirString);
     if (*(s32*)(lbl_805FBBE0 + 0x924) != 0) {
         u8* raw = (u8*)MemAllocSmall(0xF0C0);
         u8* aligned = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
@@ -979,16 +979,16 @@ void SaveManager_FillSaveBuffer(s32 arg0, u8* arg1) {
 // writes it; writes a second time when the save block has no completed flag (+0x924).
 void SaveManager_SaveOptions(void) {
     alignas(32) u8 save[0x31C0];
-    if (lbl_805FB2D5 == 0) {
+    if (gSaveErrorFlag == 0) {
         fn_8032F1E8(save + 0xB98, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-        if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0) {
+        if (SaveFileExists(gSaveDirString, gSaveDirString) != 0) {
             SaveGameRead("save", save, 0x31C0);
         }
         s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-        SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
+        SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
         SaveGameWrite("save", save, 0x31C0);
         if (complete == 0) {
-            SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
+            SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
             SaveGameWrite("save", save, 0x31C0);
         }
         __destroy_arr(save + 0xB98, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
@@ -996,26 +996,26 @@ void SaveManager_SaveOptions(void) {
 }
 
 // 0x80123B78
-// Writes the current profile slot (lbl_805FB2C8) into the save file (loading the existing file
+// Writes the current profile slot (gSaveCurrentSlot) into the save file (loading the existing file
 // first if there is one); writes a second time with the previous slot when the save block has no
 // completed flag (+0x924).
 void SaveManager_SaveData(void) {
     alignas(32) u8 save[0x31C0];
-    if (lbl_805FB2D5 != 0) return;
+    if (gSaveErrorFlag != 0) return;
     u8* slots = save + 0xB98;
     fn_80142870(0);
     fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
-    if (SaveFileExists(lbl_805F8FD4, lbl_805F8FD4) != 0) SaveGameRead("save", save, 0x31C0);
+    if (SaveFileExists(gSaveDirString, gSaveDirString) != 0) SaveGameRead("save", save, 0x31C0);
     s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-    SaveManager_FillSaveBuffer(lbl_805FB2C8, save);
-    SaveCaptureSnapshot(slots + lbl_805FB2C8 * 0x988);
+    SaveManager_FillSaveBuffer(gSaveCurrentSlot, save);
+    SaveCaptureSnapshot(slots + gSaveCurrentSlot * 0x988);
     SaveGameWrite("save", save, 0x31C0);
     if (complete == 0) {
-        SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
+        SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
         SaveGameWrite("save", save, 0x31C0);
     }
     PortModGrantSaved();   // PC port: record the mod parts this save holds
-    lbl_805FB2CC = lbl_805FB2C8;
+    gSaveContinueSlot = gSaveCurrentSlot;
     fn_80142870(1);
     __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
 }
@@ -1034,12 +1034,12 @@ void SaveManager_ResetCurrentData(void) {
 // slot to a fresh one, rewrites the file (twice when the save block has no completed flag).
 void SaveManager_EraseData(s32 a0) {
     s32 slot = a0;
-    if (lbl_805FB2D5 != 0) return;
-    if (a0 == -1) slot = lbl_805FB2C8;
-    if (lbl_805FB2C8 == slot) lbl_805FB2C8 = 0;
-    else if (slot < lbl_805FB2C8) lbl_805FB2C8 = lbl_805FB2C8 - 1;
-    if (lbl_805FB2CC == slot) lbl_805FB2CC = -1;
-    else if (slot < lbl_805FB2CC) lbl_805FB2CC = lbl_805FB2CC - 1;
+    if (gSaveErrorFlag != 0) return;
+    if (a0 == -1) slot = gSaveCurrentSlot;
+    if (gSaveCurrentSlot == slot) gSaveCurrentSlot = 0;
+    else if (slot < gSaveCurrentSlot) gSaveCurrentSlot = gSaveCurrentSlot - 1;
+    if (gSaveContinueSlot == slot) gSaveContinueSlot = -1;
+    else if (slot < gSaveContinueSlot) gSaveContinueSlot = gSaveContinueSlot - 1;
     u8* save = lbl_805FB2D0;
     if (save == NULL) {
         save = (u8*)MemAllocCounted(0x31C0);
@@ -1058,10 +1058,10 @@ void SaveManager_EraseData(s32 a0) {
     memcpy(save + 0x2830, fresh, 0x988);
     SaveSnapshot_Delete(fresh, -1);
     s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
-    SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
+    SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
     SaveGameWrite("save", save, 0x31C0);
     if (complete == 0) {
-        SaveManager_FillSaveBuffer(lbl_805FB2CC, save);
+        SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
         SaveGameWrite("save", save, 0x31C0);
     }
     if (lbl_805FB2D0 == NULL && save != NULL) {
@@ -1071,15 +1071,15 @@ void SaveManager_EraseData(s32 a0) {
 }
 
 // 0x80124130
-// TRUE if one of the first lbl_805FB2C8 saved profiles has the given name (profile name at
+// TRUE if one of the first gSaveCurrentSlot saved profiles has the given name (profile name at
 // +0x268 of each 0x988-byte slot). The save buffer is 0x31C0 bytes with the four slots at +0xB98.
 u32 SaveManager_DoesProfileNameExist(BOOL a0) {
     alignas(32) u8 save[0x31C0];
-    if (lbl_805FB2D5 != 0) return 0;
+    if (gSaveErrorFlag != 0) return 0;
     u8* slots = save + 0xB98;
     fn_8032F1E8(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     SaveGameRead("save", save, 0x31C0);
-    s32 count = lbl_805FB2C8;
+    s32 count = gSaveCurrentSlot;
     u8* slot = slots;
     for (s32 i = 0; i < 4; i++, slot += 0x988) {
         if (i != count && strcmp((const char*)(intptr_t)a0, (const char*)(slot + 0x268)) == 0) {
@@ -1211,14 +1211,14 @@ s32 SaveSetup(const char* name) {
     memset(buf, 0, sizeof buf);
     s32 r = NANDGetHomeDir(buf);
     if (r != 0) {
-        Save_ReportError(r, lbl_80386C10 + 0x38);
+        Save_ReportError(r, gSaveErrorMessages + 0x38);
     } else {
         r = fn_80267A54(buf);
-        if (r != 0) Save_ReportError(r, lbl_80386C10 + 0x48);
+        if (r != 0) Save_ReportError(r, gSaveErrorMessages + 0x48);
     }
     r = NANDDelete((void*)name);
     if (r != 0) {
-        Save_ReportError(r, lbl_80386C10 + 0x80);
+        Save_ReportError(r, gSaveErrorMessages + 0x80);
         return -1;
     }
     return 0;

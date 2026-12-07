@@ -35,7 +35,7 @@ extern "C++" u8* fn_801B55A8(u8* ent);   // 0x801B55A8 (C++ linkage; returns the
 extern u8 lbl_8035F898[];   // 0x8035F898 (spike names "Multi Dir Spike", "Axial Dir Spike", ...; 0x10 apart)
 extern u8 lbl_8035FB30[];   // 0x8035FB30 (vtable)
 extern u8 lbl_803C4298[];   // 0x803C4298 (level info block, +0x38 passed to the sub-object constructors)
-extern u8 lbl_8047C790[];   // 0x8047C790 (effect entry list)
+extern u8 gEffectEntryList[];   // 0x8047C790 (effect entry list)
 
 static const f32 kU32ToUnit = 2.3283064e-10f;   // 1 / 2^32
 
@@ -156,7 +156,7 @@ static s32 UpdateBeamEnds(u8* p) {
 static void DropBeamEntry(u8* p) {
     u8* ent = *(u8**)(p + 0x40);
     if (ent != NULL) {
-        LightningTree_Free(lbl_8047C790, ent);
+        LightningTree_Free(gEffectEntryList, ent);
         *(u8**)(p + 0x40) = NULL;
     }
 }
@@ -260,7 +260,7 @@ s32 LightningEffectTask_Callback(u8* p, void* /*owner*/, f32 dt) {
     case 0x10: {
         s32 status = UpdateBeamEnds(p);
         if (status != 3) {
-            u8* ent = Lightning_CreateStrand(lbl_8047C790, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
+            u8* ent = Lightning_CreateStrand(gEffectEntryList, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
             *(u8**)(p + 0x40) = ent;
             if (ent == NULL) status = 3;
         } else {
@@ -288,7 +288,7 @@ s32 LightningEffectTask_Callback(u8* p, void* /*owner*/, f32 dt) {
             if (*(f32*)(p + 0x38) != 0.0f || *(f32*)(p + 0x34) != 0.0f) {
                 // Re-roll the time until the next respawn between +0x34 and +0x38 and drop the old entry.
                 if (*(u8**)(p + 0x40) != NULL) {
-                    LightningTree_Free(lbl_8047C790, *(u8**)(p + 0x40));
+                    LightningTree_Free(gEffectEntryList, *(u8**)(p + 0x40));
                     *(u8**)(p + 0x40) = NULL;
                     f32 hi = *(f32*)(p + 0x38);
                     f32 lo = *(f32*)(p + 0x34);
@@ -299,7 +299,7 @@ s32 LightningEffectTask_Callback(u8* p, void* /*owner*/, f32 dt) {
                 if (t > *(f32*)(p + 0x2C)) {
                     *(f32*)(p + 0x30) = 0.0f;
                     *(f32*)(p + 0x70) = 0.0f;
-                    *(u8**)(p + 0x40) = Lightning_CreateStrand(lbl_8047C790, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
+                    *(u8**)(p + 0x40) = Lightning_CreateStrand(gEffectEntryList, *(s32*)(p + 0x48), p + 0x10, p + 0x1C, 0, 0);
                 }
                 return 2;
             }

@@ -20,13 +20,13 @@ const char* FormatHashString(u32 hash);                         // 0x801EB708 (h
 
 extern "C++" void* gScreenSets;                  // 0x805FB654
 
-extern const char lbl_80381868[];          // 0x80381868 (string block)
+extern const char gUIStringBlock[];          // 0x80381868 (string block)
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 
 void        fn_801C83AC(u8* mgr, u8* item);                                     // 0x801C83AC
 
-extern u8  lbl_8047C760[];          // 0x8047C760 (effect manager)
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 
 typedef void* (*SpawnFn)(void*, u32, const f32*, void*);
 
@@ -95,16 +95,16 @@ void UIParticleEffect_FindActive(u8* arg0);  // 0x801A904C
 s32 UIParticleEffect_Unproject(u8* e, f32* pos, f32* out);  // 0x801A9174
 }
 
-// Element lookup using the log strings at lbl_80381868 +0x40 / +0x238.
+// Element lookup using the log strings at gUIStringBlock +0x40 / +0x238.
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -117,11 +117,11 @@ void UIParticleEffect_SetActive(u32 a0, u32 /*0x06*/ a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 2) {
-        UIDebugLog(lbl_80381868 + 0x3D0, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3D0, FormatHashString(a0));
         return;
     }
     if (*(s32*)(el + 0x13C) != 3) {
-        UIDebugLog(lbl_80381868 + 0x460, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x460, FormatHashString(a0));
         return;
     }
     UIParticleEffect_SetVisible(el, (s32)a1 > 0);
@@ -160,7 +160,7 @@ s32 UIParticleEffect_Destroy(u8* arg0) {
             }
         }
     }
-    fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
+    fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
     *(void**)(arg0 + 0x178) = NULL;
     UIFree(arg0);
     return 0;
@@ -180,7 +180,7 @@ void UIParticleEffect_SetVisible(u8* p, s32 on) {
         args[1] = pos[1];
         args[2] = pos[2];
         args[3] = 0.0f;
-        ((SpawnFn)SpawnEffectAt)(lbl_8047C760, *(u32*)(p + 0x140), args, p + 0x178);
+        ((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, *(u32*)(p + 0x140), args, p + 0x178);
         u8* item = *(u8**)(p + 0x178);
         if (item != NULL) {
             *(u8*)(item + 8) = 0;
@@ -197,7 +197,7 @@ void UIParticleEffect_SetVisible(u8* p, s32 on) {
                 u8* part = *(u8**)(*(u8**)(p + 0x178) + off + 0x14);
                 if (part != NULL) {
                     *(u8**)(part + 0x74) = p;
-                    *(s32*)(*(u8**)(*(u8**)(p + 0x178) + off + 0x14) + 0x7c) = *(s32*)(lbl_8047C760 + 0x24);
+                    *(s32*)(*(u8**)(*(u8**)(p + 0x178) + off + 0x14) + 0x7c) = *(s32*)(gParticleEffectMgr + 0x24);
                 }
                 off += 4;
             }
@@ -243,7 +243,7 @@ s32 UIParticleEffect_LoadAsset(u8* arg0, const char* arg1) {
                 }
             }
         }
-        fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
+        fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
         *(u8**)(arg0 + 0x178) = NULL;
     }
     *(u32*)(arg0 + 0x140) = StringHash(arg1);
@@ -262,7 +262,7 @@ s32 UIParticleEffect_UnloadAsset(u8* arg0) {
             }
         }
     }
-    fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
+    fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
     *(void**)(arg0 + 0x178) = NULL;
     *(s32*)(arg0 + 0x140) = -1;
     return 0;
@@ -330,7 +330,7 @@ s32 UIParticleEffect_Release(u8* p) {
             off += 4;
         }
     }
-    fn_801C83AC(lbl_8047C760, *(u8**)(p + 0x178));
+    fn_801C83AC(gParticleEffectMgr, *(u8**)(p + 0x178));
     *(u8**)(p + 0x178) = NULL;
     return 0;
 }
@@ -352,7 +352,7 @@ void UIParticleEffect_SetFlags(u8* arg0, s32 arg1) {
             args[1] = pos[1];
             args[2] = pos[2];
             args[3] = 0.0f;
-            SpawnEffectAt(lbl_8047C760, *(u32*)(arg0 + 0x140), args, (u8**)(arg0 + 0x178));
+            SpawnEffectAt(gParticleEffectMgr, *(u32*)(arg0 + 0x140), args, (u8**)(arg0 + 0x178));
             u8* list = *(u8**)(arg0 + 0x178);
             if (list != NULL) {
                 u8* cur = list;
@@ -368,7 +368,7 @@ void UIParticleEffect_SetFlags(u8* arg0, s32 arg1) {
                     u8* e = *(u8**)(*(u8**)(arg0 + 0x178) + off + 0x14);
                     if (e != NULL) {
                         *(u8**)(e + 0x74) = arg0;
-                        *(s32*)(*(u8**)(*(u8**)(arg0 + 0x178) + off + 0x14) + 0x7C) = *(s32*)(lbl_8047C760 + 0x24);
+                        *(s32*)(*(u8**)(*(u8**)(arg0 + 0x178) + off + 0x14) + 0x7C) = *(s32*)(gParticleEffectMgr + 0x24);
                     }
                     off += 4;
                 }
@@ -455,7 +455,7 @@ void UIParticleEffect_Restart(u8* arg0, s32 arg1) {
                 }
             }
         }
-        fn_801C83AC(lbl_8047C760, *(u8**)(arg0 + 0x178));
+        fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
         *(u8**)(arg0 + 0x178) = NULL;
     }
     if (*(u8**)(arg0 + 0x178) == NULL && arg1 != 0 && (u32)(*(s32*)(arg0 + 0x140) + 0x10000) != 0xFFFFu) {
@@ -464,7 +464,7 @@ void UIParticleEffect_Restart(u8* arg0, s32 arg1) {
         fx[1] = p8[1];
         fx[2] = p8[2];
         fx[3] = lbl_805FFA38;
-        SpawnEffectAt(lbl_8047C760, (u32)*(s32*)(arg0 + 0x140), fx, (u8**)(arg0 + 0x178));
+        SpawnEffectAt(gParticleEffectMgr, (u32)*(s32*)(arg0 + 0x140), fx, (u8**)(arg0 + 0x178));
         {
             u8* L = *(u8**)(arg0 + 0x178);
             if (L != NULL) {
@@ -481,7 +481,7 @@ void UIParticleEffect_Restart(u8* arg0, s32 arg1) {
                     u8* e = *(u8**)(L + off + 0x14);
                     if (e != NULL) {
                         *(u8**)(e + 0x74) = arg0;
-                        *(s32*)(e + 0x7C) = *(s32*)(lbl_8047C760 + 0x24);
+                        *(s32*)(e + 0x7C) = *(s32*)(gParticleEffectMgr + 0x24);
                     }
                 }
             }

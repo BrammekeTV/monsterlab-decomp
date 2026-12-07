@@ -60,15 +60,15 @@ extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 extern "C++" View* gMainView;          // 0x805FB75C
 extern u8   gWorldState[];             // 0x803E6D00
 
-extern u8   lbl_8047C760[];            // 0x8047C760 (effect manager)
+extern u8   gParticleEffectMgr[];            // 0x8047C760 (effect manager)
 extern u8   lbl_8047CAC0[];            // 0x8047CAC0 (small-block pool)
 extern u8   lbl_8047D318[];            // 0x8047D318 (camera matrix copy, 12 floats)
 
-extern u8   lbl_805F9212;              // 0x805F9212 (copy filter value)
-extern u32  lbl_805F9614;              // 0x805F9614
+extern u8   gGXCopyFilter;              // 0x805F9212 (copy filter value)
+extern u32  gViewMatrixMode;              // 0x805F9614
 
-extern u8   lbl_805FB50C;              // 0x805FB50C (GX shadow flags byte)
-extern void* lbl_805FB5F8;             // 0x805FB5F8
+extern u8   gGXShadowFlags;              // 0x805FB50C (GX shadow flags byte)
+extern void* gCurrentCamera;             // 0x805FB5F8
 extern s32  lbl_805FB7B0;              // 0x805FB7B0 (alloc count, high word)
 extern s32  lbl_805FB7B4;              // 0x805FB7B4 (alloc count, low word)
 extern s32  lbl_805FB7B8;              // 0x805FB7B8 (free count, high word)
@@ -77,7 +77,7 @@ extern s32  lbl_805FB7C0;              // 0x805FB7C0 (allocated bytes, high word
 extern s32  lbl_805FB7C4;              // 0x805FB7C4 (allocated bytes, low word)
 extern u8   lbl_805FB7A8[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
 
-extern void* lbl_805FBBAC;             // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;             // 0x805FBBAC (voice SFX handle)
 extern void* lbl_805FB964;             // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;              // 0x805FB970 (movie player active flag)
 
@@ -147,7 +147,7 @@ Vec3 QuatGetAxisY(const Quat* q) {
 
 // 0x801D6814
 // Stores the 3x4 camera matrix into lbl_8047D318 and applies it to the main view. Unless
-// lbl_805F9614 is set (then Camera_BuildViewMatrix does it), the matrix is rearranged (rotation rows swapped
+// gViewMatrixMode is set (then Camera_BuildViewMatrix does it), the matrix is rearranged (rotation rows swapped
 // into Basis_Orthonormalize's layout), negated in the 2x3 axis blocks, copied into the view at +0x00..+0x2C
 // and fn_8016E304 is run. Afterwards the view is refreshed and two BP register writes are sent.
 void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
@@ -157,7 +157,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
     f32* dst = (f32*)lbl_8047D318;
     for (s32 i = 0; i < 12; i++) dst[i] = v[i];
     u8* cam = (u8*)gMainView;
-    if (lbl_805F9614 != 0) {
+    if (gViewMatrixMode != 0) {
         Camera_BuildViewMatrix(cam, dst);
     } else {
         f32 t[12];
@@ -172,7 +172,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
         for (s32 i = 0; i < 12; i++) out[i] = t[i];
         fn_8016E304(cam);
     }
-    if (lbl_805FB5F8 != NULL) fn_80170044(gMainView);
+    if (gCurrentCamera != NULL) fn_80170044(gMainView);
     fn_8016FB20(gMainView);
     fn_80154294();
     fn_80154318();
@@ -180,11 +180,11 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
     GXWGFifo._u32 = 0xFE000FE0u;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0x410004A0u;
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
 }
 
 // 0x801D41CC
@@ -254,17 +254,17 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
         if (def != NULL) {
             void* fx = *(void**)(def + 0xB4);
             if (fx != NULL) PropPlayFx(prop, fx);
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySoundAt(*(void**)(def + 0xB8), 0, *(u8**)(prop + 0x4), 0);
             s8 volume = (s8)*(u8*)(def + 0xC0);
             if (volume > 0) PropBlast_Trigger(prop, *(u8**)(prop + 0x4), 0, volume);
             u8* item = *(u8**)(prop + 0xA8);
             if (item != NULL) {
-                fn_801C849C(lbl_8047C760, item);
+                fn_801C849C(gParticleEffectMgr, item);
                 *(void**)(prop + 0xA8) = NULL;
             }
             fn_801ED130(prop + 0x94);
@@ -277,7 +277,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
     } else {
         u8* item = *(u8**)(prop + 0xA8);
         if (item != NULL) {
-            fn_801C849C(lbl_8047C760, item);
+            fn_801C849C(gParticleEffectMgr, item);
             *(void**)(prop + 0xA8) = NULL;
         }
         s32 handle = *(s32*)(prop + 0xAC);
@@ -332,7 +332,7 @@ void Entity_Teardown(u8* arg0) {
     }
     u8* item = *(u8**)(arg0 + 0xA8);
     if (item != NULL) {
-        fn_801C83AC(lbl_8047C760, item);
+        fn_801C83AC(gParticleEffectMgr, item);
         *(void**)(arg0 + 0xA8) = NULL;
     }
     s32 handle = *(s32*)(arg0 + 0xAC);

@@ -27,17 +27,17 @@ void  Audio_UpdateMusicDuck(u8* audio, f32 a, f32 b);                     // 0x8
 
 extern u8   gAudio[];                                           // audio manager
 extern u8   gWorldState[];                                      // 0x803E6D00
-extern u8   lbl_80559CF8[];                                     // 0x80559CF8 (music name buffer)
-extern u8   lbl_80559D78[];                                     // 0x80559D78 (0x28-byte audio voice records)
+extern u8   gMusicNameBuffer[];                                     // 0x80559CF8 (music name buffer)
+extern u8   gSoundVoiceRecords[];                                     // 0x80559D78 (0x28-byte audio voice records)
 extern s32  lbl_8055C578[];                                     // 0x8055C578 (voice order table, 256 entries)
 extern f32  lbl_805F9970;                                       // 0x805F9970
 extern f32  lbl_805F9974;                                       // 0x805F9974
-extern f32  lbl_805F9978;                                       // 0x805F9978
+extern f32  gMusicLevelClamped;                                       // 0x805F9978
 extern f32  lbl_805F997C;                                       // 0x805F997C
 extern s32  lbl_805FB6B8;                                       // 0x805FB6B8
 extern u8   lbl_805FBBA8;                                       // 0x805FBBA8
 extern u8   lbl_805FBBB1;                                       // 0x805FBBB1
-extern u8   lbl_805FBBB3;                                       // 0x805FBBB3 (music enabled flag)
+extern u8   gMusicLoaded;                                       // 0x805FBBB3 (music enabled flag)
 }
 
 static const f32 kU32ToUnit = 2.3283064e-10f;   // 1 / 2^32
@@ -102,24 +102,24 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
         f32 t = lbl_805F9974 - farg1;
         lbl_805F9974 = t;
         if (t >= 0.0f) {
-            lbl_805F9978 = Clamp01(lbl_805F997C * (t / lbl_805F9970));
-            fn_801FFC04(gAudio, lbl_805F9978);
+            gMusicLevelClamped = Clamp01(lbl_805F997C * (t / lbl_805F9970));
+            fn_801FFC04(gAudio, gMusicLevelClamped);
         } else {
-            lbl_805FBBB3 = 0;
-            Music_StartByName((const char*)lbl_80559CF8, lbl_805FBBA8);
-            lbl_805F9978 = Clamp01(lbl_805F997C);
-            fn_801FFC04(gAudio, lbl_805F9978);
+            gMusicLoaded = 0;
+            Music_StartByName((const char*)gMusicNameBuffer, lbl_805FBBA8);
+            gMusicLevelClamped = Clamp01(lbl_805F997C);
+            fn_801FFC04(gAudio, gMusicLevelClamped);
         }
     }
     for (i = 0; i < 0x100; i++) {
-        u8* v = lbl_80559D78 + i * 0x28;
+        u8* v = gSoundVoiceRecords + i * 0x28;
         if (*(s32*)v != 0) {
             if ((*(s32*)(v + 0x24) & 2) && lbl_805FBBB1 == 0) {
                 u32 w = *(u32*)(v + 0x4);
                 u32 zone = (w >> 16) & 3;
                 if (zone == 3) zone = (w >> 7) & 0x1FF;
                 if (ZoneIsLoaded(gWorldState, (s32)zone) == 0) {
-                    VoiceClear(lbl_80559D78 + ((i | 0x0AB00000) & 0xFFFFF) * 0x28);
+                    VoiceClear(gSoundVoiceRecords + ((i | 0x0AB00000) & 0xFFFFF) * 0x28);
                     continue;
                 }
             }
@@ -129,7 +129,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
     fn_80336FE0(lbl_8055C578, 0x100, 4, (void*)fn_8020B548);
     for (i = 0; i < 0x40; i++) {
         s32 idx = lbl_8055C578[i];
-        u8* v = lbl_80559D78 + idx * 0x28;
+        u8* v = gSoundVoiceRecords + idx * 0x28;
         if (*(f32*)(v + 0x18) != 0.0f) {
             last = i;
             if (*(s32*)(v + 0x14) == -1) {
@@ -175,7 +175,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
                         if (d.owner != NULL) {
                             *(s32*)(v + 0x14) = Audio_PlayOnZoneChecked(gAudio, &d);
                         } else {
-                            VoiceClear(lbl_80559D78 + ((idx | 0x0AB00000) & 0xFFFFF) * 0x28);
+                            VoiceClear(gSoundVoiceRecords + ((idx | 0x0AB00000) & 0xFFFFF) * 0x28);
                         }
                     } else if (flags & 1) {
                         d.obj = v + 8;
@@ -191,7 +191,7 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
         }
     }
     for (i = last + 1; i < 0x100; i++) {
-        u8* v = lbl_80559D78 + lbl_8055C578[i] * 0x28;
+        u8* v = gSoundVoiceRecords + lbl_8055C578[i] * 0x28;
         s32 h = *(s32*)(v + 0x14);
         if (h != -1) {
             fn_801FF2A8(gAudio, h);

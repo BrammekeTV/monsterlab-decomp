@@ -23,7 +23,7 @@ void  NodePool_FreeItem(void* list, void* item);                    // 0x801EBA2
 u32   strlen(const char* s);
 void* memset(void* p, int c, unsigned long n);
 
-extern u32 lbl_805F9614;                                      // 0x805F9614
+extern u32 gViewMatrixMode;                                      // 0x805F9614
 extern u8  lbl_805FB6C0;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
 extern s32 lbl_805FB750;                                      // 0x805FB750
 
@@ -187,11 +187,11 @@ s32 fn_80173568(u8* p) {
 
 // 0x801D6E4C
 // Builds a camera matrix (12 floats) from the 3x4 source at m: reorders the rows, runs Basis_Orthonormalize on
-// them, negates rows 0 and 2, and hands the result to fn_8016E304. With the flag at lbl_805F9614 set,
+// them, negates rows 0 and 2, and hands the result to fn_8016E304. With the flag at gViewMatrixMode set,
 // defers to Camera_BuildViewMatrix instead.
 void Camera_BuildMatrix(u8* unused, f32* m, f32* cam) {
     f32 t[12];
-    if (lbl_805F9614 != 0) {
+    if (gViewMatrixMode != 0) {
         Camera_BuildViewMatrix(cam, m);
         return;
     }

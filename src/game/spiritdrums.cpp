@@ -170,7 +170,7 @@ u8*   fn_80075964(u8* a, s32 b);                                    // 0x8007596
 void  Token_StartMove(u8* p, void* a, f32 f);                           // 0x80076B5C
 }
 
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 extern f32   lbl_80347250[];        // per-difficulty float table
 
@@ -579,16 +579,16 @@ void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
         }
     }
     if (soundA != 0 && soundB != 0) {
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         *(s32*)(arg0 + 0x12e4) = PlaySound((u32)soundA, 0, 0, 4, 0, 0);
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         *(s32*)(arg0 + 0x12e8) = PlaySound((u32)soundB, 0, 0, 5, 0, 0);
     }
@@ -609,10 +609,10 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
     for (u32 i = 0; i < *(u32*)(arg0 + 0x1024); i++) {
         u8* e = MidiEventList_Get(arg0 + 0x24, (s32)i);
         if (((*e >> 4) & 0xF) == 9) {
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(e[1] == 2 ? 0xF7544DF9u : 0x3F2E4C43u, 0, 0, 0, 0, 0);
         }

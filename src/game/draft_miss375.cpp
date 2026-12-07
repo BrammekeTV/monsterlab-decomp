@@ -9,9 +9,9 @@ u8* SgModel_RebuildBoneMatrices(u8* obj, f32* scale);                     // 0x8
 void  Sg_DrawListPass(u8* res, s32 type, s32 flag, u8* p);  // 0x80173438
 void* fn_80183FCC(u8* p, s32 idx);                 // 0x80183FCC
 extern u8 lbl_80400FF0[];                          // 0x80400FF0 (renderer matrix block)
-extern u8 lbl_804129E8[];                          // 0x804129E8 (counters)
+extern u8 gSgDrawStats[];                          // 0x804129E8 (counters)
 extern u8 lbl_80412B20[];                          // 0x80412B20 (record pool, float range at +0x54/+0x58)
-extern void* lbl_805FB5F8;                         // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;                         // 0x805FB5F8 (current camera)
 }
 
 // out = L * P for 4x3 row-vector matrices (3 rotation rows then translation). Operands are
@@ -94,9 +94,9 @@ static void DrawItem(u8* arg0, u8* arg1, s32 arg2) {
             m[9] = m[10] = m[11] = 0.0f;
             for (int i = 0; i < 12; i++) sp[i] = m[i];
             if (flags & 2) {
-                Mat43Mul(sp, m, (f32*)((u8*)lbl_805FB5F8 + 0x60));
+                Mat43Mul(sp, m, (f32*)((u8*)gCurrentCamera + 0x60));
             } else if (flags & 1) {
-                Mat43Mul(sp, m, (f32*)((u8*)lbl_805FB5F8 + 0x30));
+                Mat43Mul(sp, m, (f32*)((u8*)gCurrentCamera + 0x30));
             }
             sp[9] = *(f32*)(src + 0x24);
             sp[10] = *(f32*)(src + 0x28);
@@ -142,10 +142,10 @@ static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
             for (int i = 0; i < 9; i++) var_r30[i] = *(f32*)(src + i * 4) * scale;
             if (flags & 2) {
                 var_r30[9] = var_r30[10] = var_r30[11] = 0.0f;
-                Mat43Mul(var_r30, var_r30, (f32*)((u8*)lbl_805FB5F8 + 0x60));
+                Mat43Mul(var_r30, var_r30, (f32*)((u8*)gCurrentCamera + 0x60));
             } else if (flags & 1) {
                 var_r30[9] = var_r30[10] = var_r30[11] = 0.0f;
-                Mat43Mul(var_r30, var_r30, (f32*)((u8*)lbl_805FB5F8 + 0x30));
+                Mat43Mul(var_r30, var_r30, (f32*)((u8*)gCurrentCamera + 0x30));
             }
             var_f14 = 1.0f;
             var_r30[9] = *(f32*)(src + 0x24);
@@ -179,10 +179,10 @@ static void QueueItem(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
         }
     }
     if (var_r31 != 0) {
-        *(s32*)(lbl_804129E8 + 0x10) += 1;
+        *(s32*)(gSgDrawStats + 0x10) += 1;
         return;
     }
-    *(s32*)(lbl_804129E8 + 0x20) += 1;
+    *(s32*)(gSgDrawStats + 0x20) += 1;
 }
 
 void fn_80171228(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {

@@ -32,7 +32,7 @@ s32 fn_802EB534(void);                                                      // 0
 extern const f32 lbl_803460B8[];                                            // 0x803460B8
 
 extern u8 lbl_804FB718[];                                                   // 0x804FB718 (global object)
-extern u8 lbl_80556AB0[];                                                   // 0x80556AB0 (lock)
+extern u8 gConnectionLock[];                                                   // 0x80556AB0 (lock)
 extern s32 lbl_805FB994;                                                    // 0x805FB994
 extern u32 lbl_805FB9F0;                                                    // 0x805FB9F0
 extern f32 lbl_805FBB3C;                                                    // 0x805FBB3C
@@ -83,18 +83,18 @@ void fn_801F5CAC(void) {
 }
 
 // 0x80208C1C
-// Takes the lock lbl_80556AB0 when the byte at +0xB0 is 0, runs fn_802E9CBC on the result of fn_802EB534,
+// Takes the lock gConnectionLock when the byte at +0xB0 is 0, runs fn_802E9CBC on the result of fn_802EB534,
 // releases the lock if it was taken, sends a zeroed two-word block to fn_802E6528, and clears two globals.
 void WiiDriver_CloseConnections(u8* p) {
     s32 took = 0;
     s32 args[2];
     if (*(u8*)(p + 0xB0) == 0) {
-        OSLockMutex(lbl_80556AB0);
+        OSLockMutex(gConnectionLock);
         took = 1;
     }
     fn_802E9CBC(fn_802EB534());
     if (took != 0) {
-        OSUnlockMutex(lbl_80556AB0);
+        OSUnlockMutex(gConnectionLock);
     }
     args[0] = 0;
     args[1] = 0;

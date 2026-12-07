@@ -22,12 +22,12 @@ extern u32 lbl_805FBA78;            // 0x805FBA78 (value stored by HomeButtonIco
 extern void* lbl_805FBA90;          // 0x805FBA90 (allocated block freed by Audio_Teardown)
 extern void* lbl_805FBADC;          // 0x805FBADC (buffer freed by Audio_Teardown)
 extern u8  lbl_805FBAB8;            // 0x805FBAB8 (flag byte cleared by Audio_Teardown)
-extern s32 lbl_805FBAE0;            // 0x805FBAE0 (re-entrancy guard, set to 1 while a slot op runs)
+extern s32 gAudioBusy;            // 0x805FBAE0 (re-entrancy guard, set to 1 while a slot op runs)
 extern u8  lbl_8051DAD0[];          // 0x8051DAD0 (state block; +0xB4 checked by fn_801FD904)
 extern u8  lbl_8051E600[];          // 0x8051E600 (object passed to fn_80234418)
 extern u8  lbl_8051E680[];          // 0x8051E680 (0x28-byte records)
-extern u8  lbl_8051E6A8[];          // 0x8051E6A8 (0x228-byte records, see fn_801FFF24)
-extern u8  lbl_80524E28[];          // 0x80524E28 (0x60 slot entries of 0x58 bytes)
+extern u8  gVoiceSlots[];          // 0x8051E6A8 (0x228-byte records, see fn_801FFF24)
+extern u8  gSoundTable[];          // 0x80524E28 (0x60 slot entries of 0x58 bytes)
 extern f32 lbl_806002DC;            // 0x806002DC (float constant, value not verified)
 extern f32 lbl_806002E0;            // 0x806002E0 (float constant, value not verified)
 extern f32 lbl_80600354;            // 0x80600354 (lower clamp bound, fn_801FFF24)
@@ -61,7 +61,7 @@ static u8* FindSlotEntry(s32 id) {
     if (idx < 0 || idx >= 0x60) {
         return NULL;
     }
-    e = lbl_80524E28 + idx * 0x58;
+    e = gSoundTable + idx * 0x58;
     if ((u16)id != (u16)*(s32*)e) {
         return NULL;
     }
@@ -120,10 +120,10 @@ void Audio_Teardown(void* arg0) {
     u8* self = (u8*)arg0;
     s32 prev;
 
-    prev = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    prev = gAudioBusy;
+    gAudioBusy = 1;
     if (*(u8*)(self + 0x2AC) == 0) {
-        lbl_805FBAE0 = prev;
+        gAudioBusy = prev;
         return;
     }
     if (lbl_805FBAB8 != 0) {
@@ -139,7 +139,7 @@ void Audio_Teardown(void* arg0) {
     MEMFreeToAllocator(&lbl_803F2870, lbl_805FBA90);
     lbl_805FBA90 = NULL;
     *(u8*)(self + 0x2AC) = 0;
-    lbl_805FBAE0 = prev;
+    gAudioBusy = prev;
 }
 
 // 0x801FD904
@@ -170,23 +170,23 @@ s32 Audio_PlayOnZone(u8* arg0, u8* arg1) {
     u8* target;
     s32 res;
 
-    prev = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    prev = gAudioBusy;
+    gAudioBusy = 1;
     target = *(u8**)arg1;
     if (target == NULL || *(s32*)(target + 0x4) == 0 ||
         ZoneIsLoaded(gWorldState, *(s16*)(target + 0xE)) == 0) {
-        lbl_805FBAE0 = prev;
+        gAudioBusy = prev;
         return -1;
     }
     if (*(s32*)(arg1 + 0x4) == 0) {
-        lbl_805FBAE0 = prev;
+        gAudioBusy = prev;
         return -1;
     }
     if (*(f32*)(arg1 + 0x24) > *(f32*)(arg1 + 0x28)) {
         *(f32*)(arg1 + 0x24) = *(f32*)(arg1 + 0x28);
     }
     res = Audio_StartSound(arg0, arg1, 2);
-    lbl_805FBAE0 = prev;
+    gAudioBusy = prev;
     return res;
 }
 
@@ -197,23 +197,23 @@ s32 Audio_PlayOnZoneChecked(u8* arg0, u8* arg1) {
     u8* target;
     s32 res;
 
-    prev = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    prev = gAudioBusy;
+    gAudioBusy = 1;
     target = *(u8**)arg1;
     if (target == NULL || *(s32*)(target + 0x4) == 0 ||
         ZoneIsLoaded(gWorldState, *(s16*)(target + 0xE)) == 0) {
-        lbl_805FBAE0 = prev;
+        gAudioBusy = prev;
         return -1;
     }
     if (fn_801B62A4((u8*)(uintptr_t)*(s32*)(arg1 + 0x8)) == 0) {
-        lbl_805FBAE0 = prev;
+        gAudioBusy = prev;
         return -1;
     }
     if (*(f32*)(arg1 + 0x24) > *(f32*)(arg1 + 0x28)) {
         *(f32*)(arg1 + 0x24) = *(f32*)(arg1 + 0x28);
     }
     res = Audio_StartSound(arg0, arg1, 3);
-    lbl_805FBAE0 = prev;
+    gAudioBusy = prev;
     return res;
 }
 
@@ -223,18 +223,18 @@ void Audio_StopSlotByOwner(u8* arg0, u8* arg1) {
     s32 prev;
     s32 i;
 
-    prev = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    prev = gAudioBusy;
+    gAudioBusy = 1;
     if (arg1 != NULL) {
         for (i = 0; i < 0x60; i++) {
-            u8* e = lbl_80524E28 + i * 0x58;
+            u8* e = gSoundTable + i * 0x58;
             if (*(u8**)(e + 0xC) == arg1) {
                 fn_801FF2A8(arg0, *(s32*)e);
                 break;
             }
         }
     }
-    lbl_805FBAE0 = prev;
+    gAudioBusy = prev;
 }
 
 // 0x801FF47C
@@ -243,15 +243,15 @@ void Audio_StopAllSlots(u8* arg0) {
     s32 prev;
     s32 i;
 
-    prev = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    prev = gAudioBusy;
+    gAudioBusy = 1;
     for (i = 0; i < 0x60; i++) {
-        u8* e = lbl_80524E28 + i * 0x58;
+        u8* e = gSoundTable + i * 0x58;
         if (*(s32*)(e + 0x10) != 0) {
             fn_801FF2A8(arg0, *(s32*)e);
         }
     }
-    lbl_805FBAE0 = prev;
+    gAudioBusy = prev;
 }
 
 // 0x801FF500
@@ -260,15 +260,15 @@ void fn_801FF500(u8* arg0) {
     s32 prev;
     s32 i;
 
-    prev = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    prev = gAudioBusy;
+    gAudioBusy = 1;
     for (i = 0; i < 0x60; i++) {
-        u8* e = lbl_80524E28 + i * 0x58;
+        u8* e = gSoundTable + i * 0x58;
         if (*(s32*)(e + 0x10) != 0 && (*(s32*)(e + 0x50) & 0x200) == 0) {
             fn_801FF2A8(arg0, *(s32*)e);
         }
     }
-    lbl_805FBAE0 = prev;
+    gAudioBusy = prev;
 }
 
 // 0x801FF620
@@ -298,7 +298,7 @@ void Audio_SetSlotCallback(u8* arg0, s32 arg1, u8* arg2) {
 
 // 0x801FFF24
 // Clamps arg farg0 to [lbl_80600354, lbl_80600358], stores it in lbl_805F98D0, and rescales
-// the level of the 0x2F pairs of records in lbl_8051E6A8 (type-2 entries at +0x24 -> +0x28).
+// the level of the 0x2F pairs of records in gVoiceSlots (type-2 entries at +0x24 -> +0x28).
 void fn_801FFF24(u8* arg0, f32 farg0) {
     f32 v;
     s32 prev;
@@ -313,10 +313,10 @@ void fn_801FFF24(u8* arg0, f32 farg0) {
     } else {
         v = farg0;
     }
-    prev = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    prev = gAudioBusy;
+    gAudioBusy = 1;
     lbl_805F98D0 = v;
-    p = lbl_8051E6A8 + 0x228;
+    p = gVoiceSlots + 0x228;
     for (i = 0; i < 0x2F; i++) {
         u8* a = *(u8**)(p + 0xC);
         u8* b;
@@ -329,7 +329,7 @@ void fn_801FFF24(u8* arg0, f32 farg0) {
         }
         p += 0x228;
     }
-    lbl_805FBAE0 = prev;
+    gAudioBusy = prev;
 }
 
 }  // extern "C"

@@ -33,7 +33,7 @@ extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block 
 
 extern f32 lbl_803469A8[];               // table indexed by RaySceneTest (clamped 0..3)
 
-extern void* lbl_805FBBAC;               // voice SFX handle
+extern void* gVoiceSfxHandle;               // voice SFX handle
 }
 
 typedef u8* (*ObjVFn)(u8* self);
@@ -255,7 +255,7 @@ extern u8  lbl_803C4298[];   // 0x803C4298
 
 extern u8  lbl_8047C640[];   // 0x8047C640 (camera)
 
-extern void* lbl_805FB5F8;   // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;   // 0x805FB5F8 (current camera)
 
 extern f32 lbl_805FD95C;     // 0x805FD95C (-7.0f)
 
@@ -408,10 +408,10 @@ void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y);  // 0x8008C41C
 
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 
@@ -445,12 +445,12 @@ static s32 ClampIdx3(s32 v) {
 
 // Creates the voice SFX handle once, then switches it off.
 static void ResetVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
-    fn_8020B1D4(lbl_805FBBAC, 0);
+    fn_8020B1D4(gVoiceSfxHandle, 0);
 }
 }
 
@@ -563,7 +563,7 @@ void Brazier_Init(u8* self) {
     else if (d > 3) d = 3;
     *(f32*)(self + 0x484) = 0.5f * lbl_803469A8[d];
     EnsureVoiceHandle();
-    AudioPlaySoundByHash(lbl_805FBBAC, 0xA5237C5Fu, 0);
+    AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
 }
 
 // 0x80087144
@@ -1131,10 +1131,10 @@ void Brazier_UpdateSymbols(u8* arg0, f32 dt) {
             f32 gLo = (f32)iLo;
             *(s32*)(arg0 + 0x3B0) = *(s32*)(arg0 + 0x3B0) +
                                     (s32)(gLo + ((gHi - gLo) * (lbl_805FD968 * (f32)RandomU32())));
-            if (lbl_805FBBAC == NULL) {
+            if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) v = fn_80209814(v);
-                lbl_805FBBAC = v;
+                gVoiceSfxHandle = v;
             }
             PlaySound(0xE99FEADBu, 0, 0, 0, 0, 0);
         }
@@ -1920,7 +1920,7 @@ void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y) {
     CameraSetMatrix(lbl_8047C640, mtx);
     UIView_BeginFrame(lbl_803C4298);
 
-    gcam = (u8*)lbl_805FB5F8;
+    gcam = (u8*)gCurrentCamera;
     if (gcam != NULL) {
         f32 u = x / (f32)gScreenWidth;
         f32 v = lbl_805FD9B4 - y / (f32)gScreenHeight;

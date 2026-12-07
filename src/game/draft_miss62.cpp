@@ -11,9 +11,9 @@ extern u8 gWorldState[];               // 0x803E6D00
 
 extern u8 lbl_8036D230[];              // 0x8036D230 (UI page vtable)
 
-extern const char lbl_80354800[];      // 0x80354800 (string)
-extern const char lbl_8035480C[];      // 0x8035480C (string)
-extern const char lbl_805F8200[];      // 0x805F8200 (empty string)
+extern const char gStrNotFound[];      // 0x80354800 (string)
+extern const char gStrNotFoundUpper[];      // 0x8035480C (string)
+extern const char gEmptyString[];      // 0x805F8200 (empty string)
 struct StringTable {
     const char** strings;
     u8           pad[8];
@@ -25,9 +25,9 @@ extern u8 lbl_8047C640[];              // 0x8047C640 (camera)
 extern u8 lbl_805FB2C0;                // 0x805FB2C0
 extern u8* lbl_805FB75C;               // 0x805FB75C (camera)
 extern u8 lbl_803C4298[];              // 0x803C4298 (+4: camera object with vtable, +8: object with vtable)
-extern u8 lbl_8047C7D8[];              // 0x8047C7D8
+extern u8 gInputLock[];              // 0x8047C7D8
 extern u8 lbl_805FB1A1;                // 0x805FB1A1
-extern u8* lbl_805FB2E8;               // 0x805FB2E8 (marker state record)
+extern u8* gEventTargetList;               // 0x805FB2E8 (marker state record)
 extern "C++" void* gEventMgr;          // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 extern u8 gGame[];                     // 0x80xxxxxx
@@ -37,7 +37,7 @@ extern const char lbl_805F8FE8[];      // 0x805F8FE8
 extern "C++" void* lbl_805FB5A8;       // 0x805FB5A8 (handle passed to TextureDescribe)
 
 extern u8* lbl_805FBBE0;               // 0x805FBBE0 (save block pointer)
-extern void* lbl_805FB1C8;             // 0x805FB1C8 (state record pointer)
+extern void* gQuestCounterState;             // 0x805FB1C8 (state record pointer)
 
 extern "C++" void WorldStateInit(u8* w, s32 level);   // 0x80127680 (world_alloc.cpp)
 
@@ -150,7 +150,7 @@ void TexturePopup_UpdateCounter(u8* arg0) {
         if (sv2 != NULL) {
             SysSprintf(buf, "%d/%d", *(s32*)(sv2 + 0xC), *(s32*)(sv2 + 0x10));
         } else {
-            s32 v = *(s32*)((u8*)lbl_805FB1C8 + 0x20);
+            s32 v = *(s32*)((u8*)gQuestCounterState + 0x20);
             SysSprintf(buf, "%d/%d", v, v);
         }
         UIText_SetString(0xC216F8BCu, buf);
@@ -204,20 +204,20 @@ u8* BadgesBook_Init(u8* p) {
 // Looks a text id up in the string tables (ids with the top bit set use the second table),
 // as the inlined text lookup in the callers below does.
 static const char* TextLookup(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((u32)id & 0x80000000u) {
         StringTable* t2 = gStringTable2;
         if (t2 != NULL) {
             if (t2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < t2->count) {
                 return t2->strings[(u32)id & 0x7FFFFFFFu];
             }
-            return lbl_805F8200;
+            return gEmptyString;
         }
     }
     StringTable* t = gStringTable;
     if (t->strings != NULL && (u32)id < t->count) return t->strings[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
 }
 
 // 0x8011F1E0
@@ -289,15 +289,15 @@ static BOOL FourFloatsNearZero(const u8* el) {
 // marker (slot at +0x104) and marks it handled (0x40); then runs LabScan_UpdateTargetPick.
 void fn_8012570C(f32 dt) {
     if (WorldGetPhase(gGame + 0xD5F0) == 1 && *(s32*)(lbl_803C4298 + 0x18) == 5 &&
-        fn_8000B888(gScriptCtx) == 0 && *(s32*)(lbl_805FB2E8 + 0x14C) == 0 &&
-        *(s32*)(lbl_805FB2E8 + 0x148) != 0 && fn_800E6BD4() == 0 &&
-        lbl_8047C7D8[0] == 0 && lbl_805FB1A1 == 0) {
+        fn_8000B888(gScriptCtx) == 0 && *(s32*)(gEventTargetList + 0x14C) == 0 &&
+        *(s32*)(gEventTargetList + 0x148) != 0 && fn_800E6BD4() == 0 &&
+        gInputLock[0] == 0 && lbl_805FB1A1 == 0) {
         u8* scr = *(u8**)((u8*)gScreenSets + 0x7C);
         if (scr != NULL) {
             u8* a = fn_8019BF64(scr, 0x0517EA02u);
             u8* b = fn_8019BF64(*(u8**)((u8*)gScreenSets + 0x7C), 0x9C1EBBB8u);
             if (a != NULL && b != NULL && FourFloatsNearZero(a) && FourFloatsNearZero(b)) {
-                u8* st = lbl_805FB2E8;
+                u8* st = gEventTargetList;
                 if (st != NULL) {
                     s32 slot = *(s32*)(st + 0x104);
                     if (slot < 0x40) {
@@ -307,7 +307,7 @@ void fn_8012570C(f32 dt) {
                 }
             }
         }
-        LabScan_UpdateTargetPick(lbl_805FB2E8, dt);
+        LabScan_UpdateTargetPick(gEventTargetList, dt);
     }
 }
 
@@ -315,14 +315,14 @@ void fn_8012570C(f32 dt) {
 // Resets the marker state record: counters, the 8 x 0x20-byte slot area at +0 and the locator
 // pairs at +0x118..+0x13C.
 void fn_80125F68(void) {
-    *(s32*)(lbl_805FB2E8 + 0x148) = 0;
-    *(s32*)(lbl_805FB2E8 + 0x110) = 0;
-    *(s32*)(lbl_805FB2E8 + 0x114) = 0;
-    *(s32*)(lbl_805FB2E8 + 0x108) = 0;
-    *(s32*)(lbl_805FB2E8 + 0x100) = 0;
-    *(s32*)(lbl_805FB2E8 + 0x104) = 0x40;
-    for (s32 i = 0; i < 0x100; i += 4) *(s32*)(lbl_805FB2E8 + i) = 0;
-    for (s32 i = 0x118; i <= 0x13C; i += 4) *(s32*)(lbl_805FB2E8 + i) = 0;
+    *(s32*)(gEventTargetList + 0x148) = 0;
+    *(s32*)(gEventTargetList + 0x110) = 0;
+    *(s32*)(gEventTargetList + 0x114) = 0;
+    *(s32*)(gEventTargetList + 0x108) = 0;
+    *(s32*)(gEventTargetList + 0x100) = 0;
+    *(s32*)(gEventTargetList + 0x104) = 0x40;
+    for (s32 i = 0; i < 0x100; i += 4) *(s32*)(gEventTargetList + i) = 0;
+    for (s32 i = 0x118; i <= 0x13C; i += 4) *(s32*)(gEventTargetList + i) = 0;
 }
 
 // 0x801260C8
@@ -333,15 +333,15 @@ void fn_801260C8(void) {
     fn_80125F68();
     if (WorldGetPhase(gGame + 0xD5F0) != 1) return;
     BOOL found = 0;
-    u8* st = lbl_805FB2E8;
+    u8* st = gEventTargetList;
     *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x118) = WorldFindLocator(gWorldState, 0x834C7963u);
-    st = lbl_805FB2E8;
+    st = gEventTargetList;
     *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x11C) = WorldFindLocator(gWorldState, 0xAAE1A370u);
-    s32 n = *(s32*)(lbl_805FB2E8 + 0x114);
-    u8* rec = lbl_805FB2E8 + n * 8;
+    s32 n = *(s32*)(gEventTargetList + 0x114);
+    u8* rec = gEventTargetList + n * 8;
     if (*(void**)(rec + 0x118) != NULL && *(void**)(rec + 0x11C) != NULL) {
         found = 1;
-        *(s32*)(lbl_805FB2E8 + 0x114) = n + 1;
+        *(s32*)(gEventTargetList + 0x114) = n + 1;
     }
     if (found) {
         u8* cam = *(u8**)(lbl_803C4298 + 0x4);
@@ -354,7 +354,7 @@ void fn_801260C8(void) {
             cam = *(u8**)(lbl_803C4298 + 0x4);
             (*(void (**)(void*))(*(u8**)cam + 0x10))(cam);
         }
-        u8* loc = *(u8**)(lbl_805FB2E8 + *(s32*)(lbl_805FB2E8 + 0x110) * 8 + 0x118);
+        u8* loc = *(u8**)(gEventTargetList + *(s32*)(gEventTargetList + 0x110) * 8 + 0x118);
         cam = *(u8**)(lbl_803C4298 + 0x4);
         (*(void (**)(void*, void*))(*(u8**)cam + 0x1C))(cam, loc + 0x8);
         u8* o2 = *(u8**)(lbl_803C4298 + 0x8);
@@ -378,9 +378,9 @@ void fn_801260C8(void) {
             if (v == NULL) continue;
             u32 fl = *(u32*)(*(u8**)(v + 0x4) + 0x1C);
             if ((fl & 0x10) || ((fl & 0x40) && ((*(u32*)(v + 0x80) >> 27) & 0xF))) {
-                s32 c = *(s32*)(lbl_805FB2E8 + 0x100);
-                ((u8**)lbl_805FB2E8)[c] = v;
-                *(s32*)(lbl_805FB2E8 + 0x100) = c + 1;
+                s32 c = *(s32*)(gEventTargetList + 0x100);
+                ((u8**)gEventTargetList)[c] = v;
+                *(s32*)(gEventTargetList + 0x100) = c + 1;
             }
         }
     }

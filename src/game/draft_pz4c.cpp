@@ -33,7 +33,7 @@ extern u8   lbl_8047C640[];        // 0x8047C640 (counters)
 extern u8*  lbl_805F96D8;          // 0x805F96D8 (default string slot)
 
 extern s32  lbl_805FB6B8;          // 0x805FB6B8
-extern u8   lbl_805FB710[];        // 0x805FB710 (3-byte default key)
+extern u8   gDefaultNodeRef[];        // 0x805FB710 (3-byte default key)
 extern u8*  lbl_805FB914;          // 0x805FB914 (allocator object, first word = alloc fn)
 extern f32  lbl_805FFF50;          // 0x805FFF50
 extern f32  lbl_805FFF54;          // 0x805FFF54
@@ -186,9 +186,9 @@ void fn_801EDA4C(u8* out, u8* a1) {
     }
     case 2: {
         u8 key[4];
-        key[0] = lbl_805FB710[0];
-        key[1] = lbl_805FB710[1];
-        *(u16*)(key + 2) = *(u16*)(lbl_805FB710 + 2);
+        key[0] = gDefaultNodeRef[0];
+        key[1] = gDefaultNodeRef[1];
+        *(u16*)(key + 2) = *(u16*)(gDefaultNodeRef + 2);
         if (NodeRefKind(w) == 2) {
             key[1] = NodeRefByte1(w);
             key[0] = (u8)NodeRefNibble(w);
@@ -200,9 +200,9 @@ void fn_801EDA4C(u8* out, u8* a1) {
             key2[1] = key[1];
             *(u16*)(key2 + 2) = *(u16*)(key + 2);
         } else {
-            key2[0] = lbl_805FB710[0];
-            key2[1] = lbl_805FB710[1];
-            *(u16*)(key2 + 2) = *(u16*)(lbl_805FB710 + 2);
+            key2[0] = gDefaultNodeRef[0];
+            key2[1] = gDefaultNodeRef[1];
+            *(u16*)(key2 + 2) = *(u16*)(gDefaultNodeRef + 2);
         }
         u8* rec = WaypointRef_GetRecord(key2);
         if (rec != NULL) {

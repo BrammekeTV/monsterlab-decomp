@@ -46,16 +46,16 @@ char*  strncpy(char* dst, const char* src, size_t n);
 extern MEMAllocator lbl_803F2870;   // 0x803F2870
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
 extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (audio state block)
-extern u8   lbl_8051E6A8[];         // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
 extern u8   lbl_805F98C0;           // 0x805F98C0
-extern f32  lbl_805F98C4;           // 0x805F98C4
+extern f32  gMasterVolume;           // 0x805F98C4
 extern u32  lbl_805F98E0;           // 0x805F98E0
 extern const char lbl_805F98E4[];   // 0x805F98E4 (".dsp")
 extern const char lbl_805F98EC[];   // 0x805F98EC ("rb")
 extern u8   lbl_805FBA9C;           // 0x805FBA9C (platform/mode, 2 = alternate)
-extern s32  lbl_805FBAE0;           // 0x805FBAE0 (audio busy flag)
-extern u8*  lbl_805FBB80[2];        // 0x805FBB80 (aligned DSP data per slot)
-extern u8*  lbl_805FBB88[2];        // 0x805FBB88 (raw DSP allocation per slot)
+extern s32  gAudioBusy;           // 0x805FBAE0 (audio busy flag)
+extern u8*  gDspDataAligned[2];        // 0x805FBB80 (aligned DSP data per slot)
+extern u8*  gDspDataRaw[2];        // 0x805FBB88 (raw DSP allocation per slot)
 extern s32  lbl_805FBB90;           // 0x805FBB90
 extern f32  lbl_8060022C;           // 0x8060022C (0.0)
 extern f32  lbl_80600224;           // 0x80600224 (-1.0)
@@ -204,31 +204,31 @@ s32 Music_LoadDsp(u8* audio, const char* name, s32 flag) {
     if (size == 0) return -1;
     lbl_805FBB90 = size + 0x20;
     u8* mem = (u8*)MEMAllocFromAllocator(&lbl_803F2870, (u32)(size + 0x20));
-    lbl_805FBB88[flag] = mem;
+    gDspDataRaw[flag] = mem;
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);
-    lbl_805FBB80[flag] = (u8*)(((uintptr_t)lbl_805FBB88[flag] + 0x1F) & ~(uintptr_t)0x1F);
-    s32 got = FileStream_Read(v + 0x1C, lbl_805FBB80[flag], size);
+    gDspDataAligned[flag] = (u8*)(((uintptr_t)gDspDataRaw[flag] + 0x1F) & ~(uintptr_t)0x1F);
+    s32 got = FileStream_Read(v + 0x1C, gDspDataAligned[flag], size);
     FileStream_Close(v + 0x1C);
     return (got != size) ? -1 : 0;
 }
 
 // 0x801FD420
 // Starts DSP voice 'idx': acquires an AX voice, sets up its parameter blocks (volume from the
-// level at lbl_805F98C4 in dB, 'pan' byte at +0x58) and marks the audio slot as playing.
+// level at gMasterVolume in dB, 'pan' byte at +0x58) and marks the audio slot as playing.
 // Returns 1 on success. (The original leaves a stale value in r3 on the early-out paths; 0 here.)
 s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     if (lbl_805F98C0 != 0 && *(s32*)(lbl_8051DAD0 + 0xB4) != 0) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return 0;
     }
     if (idx == -1) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return 0;
     }
-    u8* v = lbl_8051E6A8 + idx * 0x114;
+    u8* v = gVoiceSlots + idx * 0x114;
     s32 silent = 0;
     *(u8*)(v + 0xFE) = 0;
     *(u8*)(v + 0x105) = 0;
@@ -236,14 +236,14 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
     s32 handle = AXAcquireVoice(0x1F, (void*)fn_80202CA8, v);
     *(s32*)(v + 0x0) = handle;
     if (handle == 0) {
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
         return 0;
     }
     *(s32*)(v + 0xC) = 0;
-    AXARTInitSound(v + 0x10, *(s32*)(v + 0x0), *(s32*)(lbl_805FBB80[idx] + 0x8));
+    AXARTInitSound(v + 0x10, *(s32*)(v + 0x0), *(s32*)(gDspDataAligned[idx] + 0x8));
     AXARTInitArtVolume(v + 0x68);
     AXARTAddArticulator(v + 0x10, v + 0x68);
-    f32 level = lbl_805F98C4;
+    f32 level = gMasterVolume;
     if (level > -0.0001f && level < 0.0001f) silent = 1;
     f32 db;
     if (silent != 0) {
@@ -285,14 +285,14 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
             *(u8*)(audio + 0x28) = 1;
         }
     } else {
-        *(u16*)(lbl_805FBB80[idx] + 0xC) = (u16)lbl_805F98E0;
-        DspVoice_SetupFromHeader(lbl_805FBB80[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
+        *(u16*)(gDspDataAligned[idx] + 0xC) = (u16)lbl_805F98E0;
+        DspVoice_SetupFromHeader(gDspDataAligned[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
         *(u8*)(audio + 0x28) = 1;
         *(u8*)(audio + 0x29) = 1;
     }
     *(s32*)(v + 0x4) = 1;
     *(s32*)(v + 0x8) = 0;
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
     return 1;
 }
 

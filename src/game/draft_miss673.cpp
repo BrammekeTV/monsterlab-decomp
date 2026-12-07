@@ -34,7 +34,7 @@ extern f32 lbl_803462D8[];  // 0x803462D8
 extern f32 lbl_803462E8[];  // 0x803462E8
 extern f32 lbl_80346308[];  // 0x80346308
 
-extern u8  lbl_8040E5F0[];  // 0x8040E5F0 (frame effects object)
+extern u8  gFrameFx[];  // 0x8040E5F0 (frame effects object)
 }
 
 static const u32 kHashAstralRiftMeter = 0xEB3D5086u;  // "astral_rift_meter"
@@ -131,7 +131,7 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
             PlayExperimentSound(NULL, 0x3925C988u, 0);
             s32 h = *(s32*)(p + 0x400);
             if (h != 0) {
-                fn_80162990(lbl_8040E5F0, h);
+                fn_80162990(gFrameFx, h);
                 *(s32*)(p + 0x400) = 0;
             }
         }
@@ -156,7 +156,7 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
             fx[7] = lbl_805FDD24;
             fx[8] = lbl_805FDD24;
             fx[9] = lbl_805FDD24;
-            *(s32*)(p + 0x400) = fn_8016195C(lbl_8040E5F0, 0xF, 0, &fx[4]);
+            *(s32*)(p + 0x400) = fn_8016195C(gFrameFx, 0xF, 0, &fx[4]);
         } else {
             f32 lim;
             f32 v;

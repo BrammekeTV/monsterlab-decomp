@@ -48,11 +48,11 @@ extern s32 lbl_805FB554;               // row count
 extern u8* lbl_805FB608;               // heap object (slot +0 = alloc)
 extern u8 lbl_8051E600[];              // object passed to fn_80234418
 extern u8 lbl_8051E680[];              // 0x28-byte records
-extern u8 lbl_8051E6A8[];              // sound voices, 0x114 each
+extern u8 gVoiceSlots[];              // sound voices, 0x114 each
 extern u8 lbl_805FBAB8;                // flag byte, cleared after fn_80234418
-extern s32 lbl_805FBABC;               // count of unpaused looping voices
-extern s32 lbl_805FBAC0;               // saved copy of lbl_805FBABC
-extern s32 lbl_805FBAE0;               // audio busy flag
+extern s32 gUnpausedLoopVoices;               // count of unpaused looping voices
+extern s32 gUnpausedLoopVoicesSaved;               // saved copy of gUnpausedLoopVoices
+extern s32 gAudioBusy;               // audio busy flag
 extern u8 lbl_805F96B8[];              // file mode string used by fn_801EE394
 }
 
@@ -187,7 +187,7 @@ s32 fn_801EE394(u8* arg0, const char* name) {
 
 // Clamps farg0 to [lbl_80600354, lbl_80600358], then stores it as a 15-bit fixed value at
 // +0x24 on the matching voice record (entry with first word == arg1, found within 0x5E
-// records of lbl_8051E6A8+0x228), and rescales it into +0x28. audio is unused (r3).
+// records of gVoiceSlots+0x228), and rescales it into +0x28. audio is unused (r3).
 // 0x8020001C
 void SoundVoice_SetVolume(u8* audio, s32 arg1, f32 farg0) {
     f32 clamped;
@@ -204,9 +204,9 @@ void SoundVoice_SetVolume(u8* audio, s32 arg1, f32 farg0) {
         clamped = farg0;
     }
 
-    saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
-    var_r3 = lbl_8051E6A8 + 0x228;
+    saved = gAudioBusy;
+    gAudioBusy = 1;
+    var_r3 = gVoiceSlots + 0x228;
     ctr = 0x5E;
     do {
         if (var_r3 != NULL && *(u8**)(var_r3 + 0xC) != NULL && *(s32*)(*(u8**)(var_r3 + 0xC)) == arg1) {
@@ -218,7 +218,7 @@ void SoundVoice_SetVolume(u8* audio, s32 arg1, f32 farg0) {
         var_r3 += 0x114;
         ctr -= 1;
     } while (ctr != 0);
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // Pauses the audio manager and does the per-frame audio housekeeping: bumps its pause
@@ -231,13 +231,13 @@ void Audio_PauseForHomeMenu(void) {
     AudioSetPaused(gAudio, 1);
     *(u8*)(gAudio + 0x29) = 0;
     *(s32*)(gAudio + 0x2B4) = *(s32*)(gAudio + 0x2B4) + 1;
-    if (lbl_805FBABC == 0) {
-        saved = lbl_805FBAE0;
-        lbl_805FBAE0 = 1;
+    if (gUnpausedLoopVoices == 0) {
+        saved = gAudioBusy;
+        gAudioBusy = 1;
         if (WPADControlSpeaker(0, 2, 0) == 0) {
-            lbl_805FBAC0 = lbl_805FBABC;
+            gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
         }
-        lbl_805FBAE0 = saved;
+        gAudioBusy = saved;
     }
     if (*(s32*)(lbl_8051E680 + 0x24) > 0) {
         *(s32*)(lbl_8051E680 + 0x24) = 6;

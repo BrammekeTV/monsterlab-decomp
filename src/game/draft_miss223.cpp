@@ -31,9 +31,9 @@ char* strcpy(char* d, const char* s);
 extern u8 __files[];               // 0x803B4978
 extern u8 lbl_80386320[];          // 0x80386320 (vtable)
 extern s32 lbl_803C51D8[];         // 0x803C51D8
-extern const char lbl_805F8200[];  // 0x805F8200 (empty string)
-extern const char lbl_80354800[];  // 0x80354800 ("Not found")
-extern const char lbl_8035480C[];  // 0x8035480C ("NOT FOUND")
+extern const char gEmptyString[];  // 0x805F8200 (empty string)
+extern const char gStrNotFound[];  // 0x80354800 ("Not found")
+extern const char gStrNotFoundUpper[];  // 0x8035480C ("NOT FOUND")
 extern u8 lbl_805FB070[];          // 0x805FB070
 extern u8* lbl_805FB078[];         // 0x805FB078 (pointer table)
 extern u8* lbl_805FB080[];         // 0x805FB080 (pointer table)
@@ -44,19 +44,19 @@ extern f32 lbl_805FE228;           // 0x805FE228 (2/pi)
 
 // String-table lookup by text id: -1 gives the not-found text, the high bit selects the second table.
 static const char* LookupText(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         const char** arr = *(const char***)(t + 0x0);
         u32 idx = (u32)id & 0x7FFFFFFFu;
         if (arr != NULL && idx < *(u32*)(t + 0xC)) return arr[idx];
-        return lbl_805F8200;
+        return gEmptyString;
     }
     u8* t = (u8*)gStringTable;
     const char** arr = *(const char***)(t + 0x0);
     if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) return arr[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
 }
 
 extern "C" {

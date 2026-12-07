@@ -4,11 +4,11 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern s32 lbl_805FB2CC, lbl_805FB2C8, lbl_805FB02C, lbl_805FB25C, lbl_805FB89C, lbl_805FB420, lbl_805FB42C;
-extern u32 lbl_805F90D8, lbl_805FB438;
+extern s32 gSaveContinueSlot, gSaveCurrentSlot, lbl_805FB02C, lbl_805FB25C, gScriptResultRegister, lbl_805FB420, lbl_805FB42C;
+extern u32 lbl_805F90D8, gPendingResponseId;
 extern s32 lbl_805FB23C, lbl_805FB3E0, lbl_805FB40C, lbl_805FB44C, lbl_805FB2B8, lbl_805FB250, lbl_805FB254;
-extern s32 lbl_805FB258, lbl_805FB350, lbl_805FB418, lbl_805FB434, lbl_805FBA30;
-extern u8 lbl_805FB2D4, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, lbl_805FB7F0;
+extern s32 lbl_805FB258, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, lbl_805FBA30;
+extern u8 lbl_805FB2D4, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
 extern f32 lbl_805FB3F0, lbl_805FB3F4, lbl_805FB3F8, lbl_805FB3FC;
 extern u8* gBattle;
 extern u8 gWorldState[];
@@ -652,12 +652,12 @@ void SetQuestGiverIcon(u32 a3) {
 
 // 0x801038C8
 void SaveManager_SetContinueSlot(s32 a3) {
-    lbl_805FB2CC = a3;
+    gSaveContinueSlot = a3;
 }
 
 // 0x801038D0
 void SaveManager_SetCurrentSlot(s32 a3) {
-    lbl_805FB2C8 = a3;
+    gSaveCurrentSlot = a3;
 }
 
 // 0x801038D8
@@ -667,7 +667,7 @@ void SaveManager_SetInOverwriteScreen(u32 a3) {
 
 // 0x801038A0
 u32 SaveManager_CanContinue(void) {
-    return ((u32)lbl_805FB2CC >> 31) ^ 1;
+    return ((u32)gSaveContinueSlot >> 31) ^ 1;
 }
 
 // 0x801038E0
@@ -698,12 +698,12 @@ void LockInput(s32 a3) {
 
 // 0x801E1B94
 s32 GetResultRegister(void) {
-    return lbl_805FB89C;
+    return gScriptResultRegister;
 }
 
 // 0x801E1B9C
 void SetResultRegister(s32 a3) {
-    lbl_805FB89C = a3;
+    gScriptResultRegister = a3;
 }
 
 // 0x80140828
@@ -728,12 +728,12 @@ void SetMPSection(u32 a3) {
 
 // 0x80140CC4
 void SetResponse(u32 a3) {
-    lbl_805FB438 = a3;
+    gPendingResponseId = a3;
 }
 
 // 0x80140CCC
 BOOL GotResponse(void) {
-    return lbl_805FB438 != 0;
+    return gPendingResponseId != 0;
 }
 
 // 0x8013BE74
@@ -814,7 +814,7 @@ void SetMyMonsterDefense(f32 f1) {
 
 // 0x8013B984
 void FriendListDisableAutoScroll(void) {
-    lbl_805FB350 = 0;
+    gFriendListScrollActive = 0;
 }
 
 // 0x8013EC58
@@ -824,7 +824,7 @@ void EnterScientistNameDeInit(void) {
 
 // 0x8013FC10
 void InitRematchFlow(void) {
-    lbl_805FB418 = 0;
+    gConnectionFlags = 0;
 }
 
 // 0x801409F0
@@ -855,8 +855,8 @@ void ReturnHomeButton(void) {
 
 // 0x801D667C
 void ReleaseFader(void) {
-    if (lbl_805FB7F0 == 0) return;
-    lbl_805FB7F0 = 0;
+    if (gFaderInitialized == 0) return;
+    gFaderInitialized = 0;
 }
 
 // 0x801F2B1C

@@ -30,23 +30,23 @@ f64    fn_8033F20C(f64 x, f64 y);                                     // 0x8033F
 
 extern u8      gAudio[];
 extern u8      gIdPool[];                  // 0x8048A8F0
-extern u8      lbl_803C75C8[];             // 0x803C75C8 (texture slot table, 0x40 bytes per slot)
+extern u8      gTextureSlots[];             // 0x803C75C8 (texture slot table, 0x40 bytes per slot)
 extern u8      lbl_803F8240[];             // 0x803F8240 (read buffer)
-extern f32     lbl_804010D8[12];           // 0x804010D8 (3x4 matrix)
+extern f32     gViewMatrix[12];           // 0x804010D8 (3x4 matrix)
 extern u8      sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
 extern u8      lbl_8051DAD0[];             // 0x8051DAD0 (audio state block)
-extern u8      lbl_8051E6A8[];             // 0x8051E6A8 (audio stream block)
+extern u8      gVoiceSlots[];             // 0x8051E6A8 (audio stream block)
 extern const char lbl_805F8EB8[];          // 0x805F8EB8 ("%s.sir")
 extern const char lbl_8036C8DC[];          // 0x8036C8DC ("shared_texture")
 extern u8*     lbl_805F91F0;               // 0x805F91F0 (register update list)
 extern s32     lbl_805F91F4;               // 0x805F91F4 (register update count)
 extern u8      lbl_805F98C0;               // 0x805F98C0
-extern u32     lbl_805FB230;               // 0x805FB230 (next texture slot)
-extern u32     lbl_805FB234;               // 0x805FB234 (texture slots in use)
+extern u32     gNextTextureSlot;               // 0x805FB230 (next texture slot)
+extern u32     gTextureSlotsInUse;               // 0x805FB234 (texture slots in use)
 extern void*   lbl_805FB478;               // 0x805FB478
 extern void*   lbl_805FB488;               // 0x805FB488
-extern u8*     lbl_805FB490;               // 0x805FB490 (current register table)
+extern u8*     gPadRegTable;               // 0x805FB490 (current register table)
 extern s32     lbl_805FB4BC;               // 0x805FB4BC (current display list)
 extern s32     lbl_805FB4C0;               // 0x805FB4C0
 extern s32     lbl_805FB4C4;               // 0x805FB4C4
@@ -59,10 +59,10 @@ extern s32     lbl_805FB4DC;               // 0x805FB4DC
 extern s32     lbl_805FB4E0;               // 0x805FB4E0
 extern s32     lbl_805FB4E8;               // 0x805FB4E8
 extern s32     lbl_805FB4EC;               // 0x805FB4EC
-extern u8      lbl_805FB50C;               // 0x805FB50C (GX shadow flags byte)
-extern s32     lbl_805FBAE0;               // 0x805FBAE0
-extern s32     lbl_805FBB80[2];            // 0x805FBB80
-extern u8*     lbl_805FBB88[2];            // 0x805FBB88
+extern u8      gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
+extern s32     gAudioBusy;               // 0x805FBAE0
+extern s32     gDspDataAligned[2];            // 0x805FBB80
+extern u8*     gDspDataRaw[2];            // 0x805FBB88
 extern s32     lbl_805FBB90;               // 0x805FBB90
 extern f32     lbl_805FF080;               // 0x805FF080 (1.0f)
 extern f32     lbl_805FF084;               // 0x805FF084 (0.0f)
@@ -144,56 +144,56 @@ void LightningTree_Free(u8* arg0, u8* arg1) {
 
 // 0x801FD730
 // Audio shutdown: clears two flag bytes on arg0, waits for pending audio work, then stops and frees
-// both streams (channels 0 and 1) with the busy flag lbl_805FBAE0 raised.
+// both streams (channels 0 and 1) with the busy flag gAudioBusy raised.
 void AudioStreams_Shutdown(u8* arg0) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     *(u8*)(arg0 + 0x29) = 0;
     *(u8*)(arg0 + 0x28) = 0;
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
     if (lbl_805F98C0 != 0 && *(s32*)(lbl_8051DAD0 + 0xB4) != 0) {
         fn_80203DE8(gAudio, lbl_8051DAD0);
         while (*(volatile s32*)(lbl_8051DAD0 + 0xB4) != 0) {
             WAIT_FOR_INTERRUPT();
         }
     }
-    s32 saved2 = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
-    if (lbl_805FBB80[0] != 0) {
-        if (*(s32*)(lbl_8051E6A8 + 0x0) != 0) {
-            if (*(u8*)(lbl_8051E6A8 + 0xFE) != 0) {
-                AXARTRemoveSound(lbl_8051E6A8 + 0x10);
+    s32 saved2 = gAudioBusy;
+    gAudioBusy = 1;
+    if (gDspDataAligned[0] != 0) {
+        if (*(s32*)(gVoiceSlots + 0x0) != 0) {
+            if (*(u8*)(gVoiceSlots + 0xFE) != 0) {
+                AXARTRemoveSound(gVoiceSlots + 0x10);
             }
             *(s32*)(lbl_8051DAD0 + 0x8C) = 0;
-            AXFreeVoice(*(u8**)(lbl_8051E6A8 + 0x0));
-            *(s32*)(lbl_8051E6A8 + 0x0) = 0;
-            *(s32*)(lbl_8051E6A8 + 0x4) = 0;
+            AXFreeVoice(*(u8**)(gVoiceSlots + 0x0));
+            *(s32*)(gVoiceSlots + 0x0) = 0;
+            *(s32*)(gVoiceSlots + 0x4) = 0;
         }
-        if (lbl_805FBB88[0] != NULL) {
-            MEMFreeToAllocator(&gSysAllocator, lbl_805FBB88[0]);
+        if (gDspDataRaw[0] != NULL) {
+            MEMFreeToAllocator(&gSysAllocator, gDspDataRaw[0]);
         }
-        lbl_805FBB80[0] = 0;
-        lbl_805FBB88[0] = NULL;
+        gDspDataAligned[0] = 0;
+        gDspDataRaw[0] = NULL;
         *(s32*)(lbl_8051DAD0 + 0x94) = 0;
     }
-    if (lbl_805FBB80[1] != 0) {
-        if (*(s32*)(lbl_8051E6A8 + 0x114) != 0) {
-            if (*(u8*)(lbl_8051E6A8 + 0x212) != 0) {
-                AXARTRemoveSound(lbl_8051E6A8 + 0x124);
+    if (gDspDataAligned[1] != 0) {
+        if (*(s32*)(gVoiceSlots + 0x114) != 0) {
+            if (*(u8*)(gVoiceSlots + 0x212) != 0) {
+                AXARTRemoveSound(gVoiceSlots + 0x124);
             }
             *(s32*)(lbl_8051DAD0 + 0x90) = 0;
-            AXFreeVoice(*(u8**)(lbl_8051E6A8 + 0x114));
-            *(s32*)(lbl_8051E6A8 + 0x114) = 0;
-            *(s32*)(lbl_8051E6A8 + 0x118) = 0;
+            AXFreeVoice(*(u8**)(gVoiceSlots + 0x114));
+            *(s32*)(gVoiceSlots + 0x114) = 0;
+            *(s32*)(gVoiceSlots + 0x118) = 0;
         }
-        if (lbl_805FBB88[1] != NULL) {
-            MEMFreeToAllocator(&gSysAllocator, lbl_805FBB88[1]);
+        if (gDspDataRaw[1] != NULL) {
+            MEMFreeToAllocator(&gSysAllocator, gDspDataRaw[1]);
         }
-        lbl_805FBB80[1] = 0;
-        lbl_805FBB88[1] = NULL;
+        gDspDataAligned[1] = 0;
+        gDspDataRaw[1] = NULL;
         *(s32*)(lbl_8051DAD0 + 0x98) = 0;
     }
-    lbl_805FBAE0 = saved2;
+    gAudioBusy = saved2;
     lbl_805FBB90 = 0;
 }
 
@@ -217,21 +217,21 @@ u8* fn_801094F4(char* arg0, s32 arg1) {
     // PC port: a name shared_texture.sir does not have (a mod's part has no picture on the disc) must not be
     // queued: SirLoad finds no entry and crashes. NULL makes the callers ask for their placeholder picture.
     if (found == 0) return PortModIcon(name);     // but a mod can bring the picture (port_modicon.cpp)
-    if (lbl_805FB234 < 0x7CF) {
+    if (gTextureSlotsInUse < 0x7CF) {
         void* id = IdPoolNext(gIdPool);
-        u8* slot = lbl_803C75C8 + (lbl_805FB230 << 6);
+        u8* slot = gTextureSlots + (gNextTextureSlot << 6);
         *(void**)slot = id;
         SysSprintf((char*)(slot + 8), name);
-        u32 idx = lbl_805FB230;
+        u32 idx = gNextTextureSlot;
         u32 next = idx + 1;
-        slot = lbl_803C75C8 + (idx << 6);
+        slot = gTextureSlots + (idx << 6);
         *(u32*)(slot + 0x38) = hash;
         *(s32*)(slot + 0x3C) = arg1;
         *(s32*)(slot + 0x4) = found;
-        lbl_805FB234 = lbl_805FB234 + 1;
-        lbl_805FB230 = next;
+        gTextureSlotsInUse = gTextureSlotsInUse + 1;
+        gNextTextureSlot = next;
         if (next >= 0x7D0) {
-            lbl_805FB230 = 1;
+            gNextTextureSlot = 1;
         }
         return (u8*)(uintptr_t)idx;
     }
@@ -353,8 +353,8 @@ void PadReg_ApplyUpdateList(void) {
     s32 count = lbl_805F91F4;
     u8* e = lbl_805F91F0;
     for (s32 i = 0; i < count; i++, e += 4) {
-        u32 a = (u32)PadRegRead(lbl_805FB490, *(u16*)(e + 0));
-        u32 b = (u32)PadRegRead(lbl_805FB490, *(u16*)(e + 2));
+        u32 a = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 0));
+        u32 b = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 2));
         u32 kb = b >> 29;
         u32 ka = a >> 29;
         u32 out = b;
@@ -375,23 +375,23 @@ void PadReg_ApplyUpdateList(void) {
                 out = PackClamped(BitsToF32(a << 3), BitsToF32(b << 3));
             }
         }
-        PadRegWrite(lbl_805FB490, *(u16*)(e + 2), (s32)out);
+        PadRegWrite(gPadRegTable, *(u16*)(e + 2), (s32)out);
     }
 }
 
 // 0x80148D94
 // Sets the GX clear colour: makes sure the current display list has room (0x1107 bytes), resets the
-// shadowed Z/colour-update state if bit 0 of lbl_805FB50C is set, then writes arg0 (4 floats 0..1 as RGBA)
+// shadowed Z/colour-update state if bit 0 of gGXShadowFlags is set, then writes arg0 (4 floats 0..1 as RGBA)
 // to the BP register 0x100C.
 void fn_80148D94(f32* arg0) {
     if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
     }
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 1) {
         u32 bit1 = flags & 2;
-        lbl_805FB50C = (u8)(flags & 0xFE);
+        gGXShadowFlags = (u8)(flags & 0xFE);
         if (bit1) {
             GXWGFifo._u8 = 0x61;
             GXWGFifo._u32 = 0xFE00000Fu;
@@ -459,11 +459,11 @@ void fn_80148D94(f32* arg0) {
 }
 
 // 0x801490AC
-// Sets up GX light arg0: position (arg1, transformed by the 3x4 matrix lbl_804010D8) and negated
+// Sets up GX light arg0: position (arg1, transformed by the 3x4 matrix gViewMatrix) and negated
 // direction (arg2, rotated by its 3x3 part) are written to light registers 0x60A+/0x60D+, then the
 // attenuation triple at 0x604+ (from distance arg3 / scale arg4: linear below 2, pow-based above).
 void RendSetLight(s32 arg0, Vec3* arg1, Vec3* arg2, f32 arg3, f32 arg4) {
-    f32* m = lbl_804010D8;
+    f32* m = gViewMatrix;
     s32 base = arg0 * 0x10;
     f32 x = arg1->x;
     f32 y = arg1->y;
@@ -534,10 +534,10 @@ void RendSetLightColor(s32 arg0, f32* arg1) {
 // When bit 1 of the GX shadow flags is set, clears it and re-sends the matching state block (which one
 // depends on whether bit 0 was set).
 void fn_80149594(void) {
-    u8 flags = lbl_805FB50C;
+    u8 flags = gGXShadowFlags;
     if (flags & 2) {
         u32 bit0 = flags & 1;
-        lbl_805FB50C = (u8)(flags & 0xFD);
+        gGXShadowFlags = (u8)(flags & 0xFD);
         if (bit0) {
             GXWGFifo._u8 = 0x61;
             GXWGFifo._u32 = 0xFE00000Fu;

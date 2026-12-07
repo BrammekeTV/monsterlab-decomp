@@ -31,9 +31,9 @@ void NodeRef_GetPosition(f32* out, u8* a1);                                  // 
 f32  Atan2Safe(f32 farg0, f32 farg1);                              // 0x801F60F8
 
 extern u8 lbl_803C4298[];                   // 0x803C4298 (+8: camera object)
-extern const char lbl_80354800[];           // 0x80354800 "Not found"
-extern const char lbl_8035480C[];           // 0x8035480C "NOT FOUND"
-extern const char lbl_805F8200[];           // 0x805F8200 (empty string)
+extern const char gStrNotFound[];           // 0x80354800 "Not found"
+extern const char gStrNotFoundUpper[];           // 0x8035480C "NOT FOUND"
+extern const char gEmptyString[];           // 0x805F8200 (empty string)
 extern const char* lbl_805F8F50;            // 0x805F8F50 (icon path prefix)
 extern u8* lbl_805FBBE0;                    // 0x805FBBE0 (save block pointer)
 extern u8 lbl_805FB2A8;                     // 0x805FB2A8
@@ -41,14 +41,14 @@ extern u8 lbl_805FB2A8;                     // 0x805FB2A8
 
 // Resolve a string id; bit 31 selects the secondary table.
 static const char* BadgeText(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         u32 index = (u32)id & 0x7FFFFFFF;
         if (gStringTable2->strings != NULL && index < gStringTable2->count) return gStringTable2->strings[index];
-        return lbl_805F8200;
+        return gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count) return gStringTable->strings[(u32)id];
-    return id == -1 ? lbl_8035480C : lbl_805F8200;
+    return id == -1 ? gStrNotFoundUpper : gEmptyString;
 }
 
 // Clamp to [-2pi, 2pi], wrap into [-pi, pi], clamp again.

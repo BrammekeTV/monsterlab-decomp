@@ -38,7 +38,7 @@ extern void* gObjDb;               // 0x805FB180
 
 typedef void* (*GetFighterFn)(Character*);
 
-extern u8 lbl_8047C7D8[];
+extern u8 gInputLock[];
 
 #define WORLD       (gGame + 0xD5F0)
 #define PLAYER      ((Character*)*(void**)(gGame + 0xD614))
@@ -715,7 +715,7 @@ void character_exploration_idle_update(ScriptCtx* ctx) {
     }
 
     if (!(PadGetButtons(*(void**)(gScriptCtx + 0x38)) & PAD_BUTTON_A)) return;
-    if (lbl_8047C7D8[0] || fn_800E6BD4() || !lbl_805FB0E4 || fn_8004D170(c) || c->path == NULL) return;
+    if (gInputLock[0] || fn_800E6BD4() || !lbl_805FB0E4 || fn_8004D170(c) || c->path == NULL) return;
 
     *(s32*)(gSaveSystem + 0x100) = 0;
     WorldSendEvent(WORLD, 0xAE2DA05D, PathGetNodeId(c->path), 0, 1);
@@ -791,7 +791,7 @@ BOOL target_node_selected(ScriptCtx* ctx) {
     u32 held = PadGetHeld(chan);
     Character* c = ctx->chr;
     BOOL selected = FALSE;
-    if (c == NULL || lbl_8047C7D8[0] || fn_800E6BD4() || *(s32*)(gSaveSystem + 0xA1C) != 0) return FALSE;
+    if (c == NULL || gInputLock[0] || fn_800E6BD4() || *(s32*)(gSaveSystem + 0xA1C) != 0) return FALSE;
     if (fn_8004D170(c) || WorldGetPhase(WORLD) != WORLD_PHASE_EXPLORE) return FALSE;
 
     Mtx view;

@@ -25,7 +25,7 @@ s32 RobotEvolutionExperiment_RegisterScripts(void);
 
 extern u8* lbl_803C4000[16];      // per-slot record pointers
 extern s32 lbl_803C4040[16];      // per-slot "in use" flags
-extern s32 lbl_803C4E28[];        // per-slot flags set by fn_8003DB60
+extern s32 gCombatPartZoneLoaded[];        // per-slot flags set by fn_8003DB60
 
 }
 
@@ -100,7 +100,7 @@ u8* fn_80007C54(void) {
 // arg0 is never read (r3 is overwritten before use); arg1 is the slot index.
 // 0x8003DB60
 void fn_8003DB60(u8* arg0, s32 arg1) {
-    lbl_803C4E28[arg1] = 1;
+    gCombatPartZoneLoaded[arg1] = 1;
 }
 
 // Clears the 0x42-byte per-object record at p (used by 80062DC4 and 80062EA8).

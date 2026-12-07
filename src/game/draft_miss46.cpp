@@ -75,7 +75,7 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32 fn_801F38F8(u8* a3);                             // 0x801F38F8
 
-extern u8 lbl_8047C760[];
+extern u8 gParticleEffectMgr[];
 
 void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D968
 void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets a spawn record)
@@ -87,16 +87,16 @@ u32* ColorTable_FillRamp(s32 table, s32 enable);                    // 0x80156F7
 u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
 void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
 void fn_80157494(void);                              // 0x80157494
-extern u8 lbl_80401C30[];                            // 0x80401C30 (render target table)
+extern u8 gRenderTargetTables[];                            // 0x80401C30 (render target table)
 extern const char lbl_803765C0[];                    // 0x803765C0 (target name strings)
 extern const char lbl_805F9240[];                    // "hdrRed"
 extern const char lbl_805F9248[];                    // "hdrBlue"
 extern void* lbl_805FB528;
 extern void* lbl_805FB52C;
 extern u8* lbl_805FB8D8;
-extern u32 lbl_805FB1EC;
-extern u8 lbl_805FB1F0;
-extern const char lbl_8036045C[];
+extern u32 gLightningHashCache;
+extern u8 gLightningHashCached;
+extern const char gLightningEffectName[];
 }
 
 typedef u8* (*GetFn)(void*);                  // object vtable +0xC: returns a sub-object
@@ -263,13 +263,13 @@ void RemoveLightning(void* a0, u32 a1) {
     if (a0 != NULL) idx = *(u16*)(*(u8**)((u8*)a0 + 0x4) + 0x32);
     u8* tbl = *(u8**)(*(u8**)gWorldState + 0x1C8);
     u16 id = *(u16*)(tbl + idx * 0xC + 0x2);
-    u32 hash = lbl_805FB1EC;
+    u32 hash = gLightningHashCache;
     u8* node = Task_GetById(lbl_805FB8D8, &id);
     while (node != NULL) {
-        if ((s8)lbl_805FB1F0 == 0) {
-            hash = StringHash(lbl_8036045C);  // "Lightning"
-            lbl_805FB1EC = hash;
-            lbl_805FB1F0 = 1;
+        if ((s8)gLightningHashCached == 0) {
+            hash = StringHash(gLightningEffectName);  // "Lightning"
+            gLightningHashCache = hash;
+            gLightningHashCached = 1;
         }
         if (*(u32*)(node + 0x64) == hash && a1 == *(u32*)(node + 0x4C)) break;
         u16 next = *(u16*)(node + 0x7A);
@@ -631,14 +631,14 @@ void SpawnAttachedParticle(void* a0, u32 a1, u32 a2) {
         pos[1] = *(f32*)(e + 0x1C);
         pos[2] = *(f32*)(e + 0x20);
         pos[3] = 0.0f;
-        SpawnEffectAt(lbl_8047C760, a1, pos, (u8**)(e + 0xA8));
+        SpawnEffectAt(gParticleEffectMgr, a1, pos, (u8**)(e + 0xA8));
     } else if (a2 == 1) {
         u8* st = *(u8**)(e + 0x4);
         pos[0] = *(f32*)(st + 0x0);
         pos[1] = *(f32*)(st + 0x4);
         pos[2] = *(f32*)(st + 0x8);
         pos[3] = 0.0f;
-        SpawnEffectAt(lbl_8047C760, a1, pos, (u8**)(e + 0xA8));
+        SpawnEffectAt(gParticleEffectMgr, a1, pos, (u8**)(e + 0xA8));
     }
 }
 // 0x800E909C
@@ -726,24 +726,24 @@ u32 SpawnDatabseMonsterAtNodeGroup(void* a0, u32 a1, s32 a2, s32 a3, s32 a4) {
 void RendInitTargets(void) {
     s32 w = VideoGetWidth(&gVideo);
     s32 h = VideoGetHeight(&gVideo);
-    u8* hdr = lbl_80401C30 + 0x9020;
+    u8* hdr = gRenderTargetTables + 0x9020;
     Image_InitHeader(hdr, w, h, 0x11, 0, 2, lbl_805F9240);  // "hdrRed"
     Image_InitHeader(hdr + 0x20, w, h, 0x11, 0, 2, lbl_803765C0);
     Image_InitHeader(hdr + 0x40, w, h, 0x11, 0, 2, lbl_805F9248);  // "hdrBlue"
-    u8* ramp = lbl_80401C30 + 0x9080;
+    u8* ramp = gRenderTargetTables + 0x9080;
     for (s32 i = 0; i < 2; i++, ramp += 0x60) {
         Image_InitHeader(ramp, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0xC);
         Image_InitHeader(ramp + 0x20, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x20);
         Image_InitHeader(ramp + 0x40, 0x100, 1, 0x16, 0, 2, lbl_803765C0 + 0x30);
     }
-    u8* blur = lbl_80401C30 + 0x9140;
+    u8* blur = gRenderTargetTables + 0x9140;
     Image_InitHeader(blur, w >> 1, h >> 1, 0x16, 0, 0x12, lbl_803765C0 + 0x40);
     Image_InitHeader(blur + 0x20, w >> 2, h >> 2, 0x16, 0, 0x12, lbl_803765C0 + 0x4C);
     Image_InitHeader(blur + 0x40, w >> 3, h >> 3, 0x16, 0, 0x12, lbl_803765C0 + 0x58);
-    Image_InitHeader(lbl_80401C30 + 0x91A0, 0x30, 0x24, 0x16, 0, 2, lbl_803765C0 + 0x64);
+    Image_InitHeader(gRenderTargetTables + 0x91A0, 0x30, 0x24, 0x16, 0, 2, lbl_803765C0 + 0x64);
     lbl_805FB528 = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
     lbl_805FB52C = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
-    u8* slot = lbl_80401C30;
+    u8* slot = gRenderTargetTables;
     for (s32 i = 0; i < 3; i++, slot += 4) {
         *(void**)slot = gRendMem->alloc(0x400, 0x10, 3, NULL, 0);
         ColorTable_FillRamp(i, 1);

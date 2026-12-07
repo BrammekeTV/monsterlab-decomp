@@ -22,7 +22,7 @@ void    GameLog(int level, int category, const char* fmt, ...);             // 0
 extern u8    gGame[];
 extern u8*   gBattle;
 
-extern void* lbl_805FBBAC;
+extern void* gVoiceSfxHandle;
 
 extern const char lbl_805F9648[];
 }
@@ -34,12 +34,12 @@ typedef void (*MonsterVoiceFn)(void* self);
 
 extern "C" {
 
-// Lazily creates the shared voice SFX handle (lbl_805FBBAC) on first use.
+// Lazily creates the shared voice SFX handle (gVoiceSfxHandle) on first use.
 static void VoiceSfxEnsureHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 

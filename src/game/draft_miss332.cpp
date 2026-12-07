@@ -41,11 +41,11 @@ extern u8   lbl_803E9FC8[];      // 0x803E9FC8 (accumulated light/shadow data)
 extern u8   lbl_80412B20[];      // 0x80412B20
 extern u8   lbl_8047C640[];      // 0x8047C640 (camera)
 extern u8   lbl_805F9000;        // 0x805F9000
-extern u8   lbl_805F9212;        // 0x805F9212 (copy filter value)
+extern u8   gGXCopyFilter;        // 0x805F9212 (copy filter value)
 extern f32  lbl_805FB320;        // 0x805FB320
 extern u32  lbl_805FB324;        // 0x805FB324
 extern u8   lbl_805FB328;        // 0x805FB328
-extern u8   lbl_805FB50C;        // 0x805FB50C (GX shadow flags byte)
+extern u8   gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
 extern u8*  lbl_805FB75C;        // 0x805FB75C (main view)
 }
 
@@ -157,9 +157,9 @@ void fn_80133E60(u8* arg0) {
 
     u8* world = *(u8**)arg0;
     u8* zoneRec = *(u8**)(world + 0x1A4) + zone * gZoneResourceSize;
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     BP(0xFE00C000u);
-    BP((u32)lbl_805F9212 << 14);
+    BP((u32)gGXCopyFilter << 14);
     HardwareLights_Reset(((void**)*(u8**)(*(u8**)arg0 + 0x1B0))[zone]);
 
     if (lbl_805FB328 != 0) return;

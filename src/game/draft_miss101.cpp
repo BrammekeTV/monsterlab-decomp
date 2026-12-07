@@ -21,11 +21,11 @@ s32      fn_8033B1C0(const char* name, u8* entry);                // 0x8033B1C0
 }
 
 extern u8*        lbl_805FB608;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
-extern s32        lbl_805FB514;      // 0x805FB514 (GX shadow word)
-extern u8         lbl_805FB50C;      // 0x805FB50C (GX shadow flags byte)
+extern s32        gGXShadowWord;      // 0x805FB514 (GX shadow word)
+extern u8         gGXShadowFlags;      // 0x805FB50C (GX shadow flags byte)
 extern u8         lbl_805FB50E;      // 0x805FB50E (GX shadow byte)
 extern u8         lbl_805F9211;      // 0x805F9211 (GX value byte)
-extern u8         lbl_805F9212;      // 0x805F9212 (GX filter value)
+extern u8         gGXCopyFilter;      // 0x805F9212 (GX filter value)
 extern u8         lbl_80412B00[];    // 0x80412B00 (4 record pointers)
 extern u8         lbl_80412B10[];    // 0x80412B10 (4 record pointers)
 
@@ -214,20 +214,20 @@ void UIOverlay_BeginGX(void) {
     GXWGFifo._u32 = 0xFE000090u;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0x80000090u;
-    if ((lbl_805FB50C & 4) == 0) {
-        lbl_805FB50C |= 4;
-        val = (u32)lbl_805FB514 & 0xFFFFFFBFu;
-        lbl_805FB514 = (s32)val;
+    if ((gGXShadowFlags & 4) == 0) {
+        gGXShadowFlags |= 4;
+        val = (u32)gGXShadowWord & 0xFFFFFFBFu;
+        gGXShadowWord = (s32)val;
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = val | 0x43000000u;
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = (u32)lbl_805FB50E | 0xF3380000u | ((u32)lbl_805F9211 << 16);
     }
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
 }
 
 // 0x8018D648

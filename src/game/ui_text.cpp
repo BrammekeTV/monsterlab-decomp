@@ -41,13 +41,13 @@ extern "C++" StringTable* gStringTable;                 // 0x805FB910
 
 extern void* gStringTable2;                // 0x805FB90C
 
-extern const char lbl_80381868[];          // 0x80381868 (string block)
+extern const char gUIStringBlock[];          // 0x80381868 (string block)
 
-extern const char lbl_80354800[];          // 0x80354800 (string)
+extern const char gStrNotFound[];          // 0x80354800 (string)
 
-extern const char lbl_8035480C[];          // 0x8035480C (string)
+extern const char gStrNotFoundUpper[];          // 0x8035480C (string)
 
-extern const char lbl_805F8200[];          // 0x805F8200 (string)
+extern const char gEmptyString[];          // 0x805F8200 (string)
 
 extern const char lbl_805F9378[];          // 0x805F9378 (string)
 
@@ -115,9 +115,9 @@ s32    UIElement_ApplyBlendMode(void* obj);                                    /
 
 extern f32 lbl_805FF958;            // 0x805FF958 (0.0f)
 
-extern u8  lbl_805F9212;            // 0x805F9212 (copy filter value)
+extern u8  gGXCopyFilter;            // 0x805F9212 (copy filter value)
 
-extern u8  lbl_805FB50C;            // 0x805FB50C (GX shadow flags byte)
+extern u8  gGXShadowFlags;            // 0x805FB50C (GX shadow flags byte)
 
 extern void* lbl_805FB660;          // 0x805FB660 (font list object)
 
@@ -184,16 +184,16 @@ s32 UIText_WordWrap(u8* el);  // 0x8019F5A8
 void UIText_CacheCurrentPage(u8* p);  // 0x8019DB40
 }
 
-// Element lookup using the log strings at lbl_80381868 +0x40 / +0x238.
+// Element lookup using the log strings at gUIStringBlock +0x40 / +0x238.
 static u8* FindElementA(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        UIDebugLog(lbl_80381868 + 0x40);
+        UIDebugLog(gUIStringBlock + 0x40);
         return NULL;
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x238, FormatHashString(hash));
+        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -208,18 +208,18 @@ static inline s32 TableEntry(u8* tbl, s32 off, u32 idx) {
 
 // Resolves a string id (bit 31 selects the secondary table); -1 gives "Not found".
 static const char* StrLookup(s32 id) {
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     u32 u = (u32)id;
     if ((u & 0x80000000u) != 0 && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         const char** arr = *(const char***)(t + 0x0);
         if (arr != NULL && (u & 0x7FFFFFFFu) < *(u32*)(t + 0xC)) return arr[u & 0x7FFFFFFFu];
-        return lbl_805F8200;
+        return gEmptyString;
     }
     u8* t = (u8*)gStringTable;
     const char** arr = *(const char***)(t + 0x0);
     if (arr != NULL && u < *(u32*)(t + 0xC)) return arr[u];
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 // Same lookup through the second string array at +4 of each table; NULL when missing.
@@ -295,7 +295,7 @@ void UIText_SetStringCommon(u32 a0, const char* a1, s32 a2) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 1) {
-            UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
+            UIDebugLog(gUIStringBlock + 0x3a8, FormatHashString(a0));
             return;
         }
         if (a1 != NULL && strcmp(a1, lbl_805F9378) != 0) {
@@ -314,27 +314,27 @@ void UIText_SetString_TextID(u32 a0, u32 /*0x11*/ a1) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 1) {
-            UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
+            UIDebugLog(gUIStringBlock + 0x3a8, FormatHashString(a0));
             return;
         }
         *(void**)(el + 0x13c) = gStringTable2;
         const char* str;
         if (a1 == 0xFFFFFFFFu) {
-            str = lbl_80354800;
+            str = gStrNotFound;
         } else if ((a1 & 0x80000000u) && gStringTable2 != NULL) {
             u8* t = (u8*)gStringTable2;
             const char** arr = *(const char***)(t + 0x0);
             u32 idx = a1 & 0x7FFFFFFFu;
             if (arr != NULL && idx < *(u32*)(t + 0xc)) str = arr[idx];
-            else str = lbl_805F8200;
+            else str = gEmptyString;
         } else {
             u8* t = (u8*)gStringTable;
             const char** arr = *(const char***)(t + 0x0);
             if (arr != NULL && a1 < *(u32*)(t + 0xc)) {
                 str = arr[a1];
             } else {
-                str = lbl_805F8200;
-                if (a1 == 0xFFFFFFFFu) str = lbl_8035480C;
+                str = gEmptyString;
+                if (a1 == 0xFFFFFFFFu) str = gStrNotFoundUpper;
             }
         }
         s32 v;
@@ -355,7 +355,7 @@ ScriptValue UIText_GetString(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return 0;
     if (*(s32*)(el + 0x60) != 1) {
-        UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3a8, FormatHashString(a0));
         return 0;
     }
     return (ScriptValue)UITextGetString(el);
@@ -367,7 +367,7 @@ void UIText_RefreshText(u32 a0) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 1) {
-            UIDebugLog(lbl_80381868 + 0x3a8, FormatHashString(a0));
+            UIDebugLog(gUIStringBlock + 0x3a8, FormatHashString(a0));
             return;
         }
         UIText_UpdateMatrix(el);
@@ -380,7 +380,7 @@ void UIText_SetString_Int(u32 a0, s32 a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 1) {
-        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return;
     }
     UISetNumber(el, a1);
@@ -392,7 +392,7 @@ void UIText_SetString_Float(u32 a0, f32 a1, BOOL a2) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 1) {
-        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return;
     }
     UIText_SetFloat(el, a2, a1);
@@ -403,7 +403,7 @@ void UIText_SetString_Float(u32 a0, f32 a1, BOOL a2) {
 void UIText_ForceTypeout(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL || *(s32*)(el + 0x60) != 1) {
-        fn_8018D2B8(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        fn_8018D2B8(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return;
     }
     *(f32*)(el + 0x14C) = lbl_805FF8A4 + (f32)*(s32*)(el + 0x150) / lbl_805F9408;
@@ -415,7 +415,7 @@ u32 /*0x06*/ UIText_IsTypeoutDone(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return 1;
     if (*(s32*)(el + 0x60) != 1) {
-        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return 1;
     }
     return (*(f32*)(el + 0x14C) * lbl_805F9408 - (f32)*(s32*)(el + 0x150)) >= lbl_805FF8A4;
@@ -427,7 +427,7 @@ u32 /*0x06*/ UIText_IsOnLastPage(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return 1;
     if (*(s32*)(el + 0x60) != 1) {
-        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return 1;
     }
     return UIText_IsLastPageShown(el);
@@ -439,7 +439,7 @@ void UIText_SetWrapLength(u32 a0, s32 a1) {
     u8* el = FindElementA(a0);
     if (el == NULL) return;
     if (*(s32*)(el + 0x60) != 1) {
-        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return;
     }
     UIText_SetWrapWidth(el, a1);
@@ -452,7 +452,7 @@ f32 UIText_GetRightXPos(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL) return lbl_805FF8A0;
     if (*(s32*)(el + 0x60) != 1) {
-        UIDebugLog(lbl_80381868 + 0x3A8, FormatHashString(a0));
+        UIDebugLog(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return lbl_805FF8A0;
     }
     UIText_UpdateMatrix(el);
@@ -595,7 +595,7 @@ s32 UIText_Draw(u8* arg0) {
     s32 extra;
     u8* rec;
 
-    lbl_805FB50C = (u8)(lbl_805FB50C & ~8);
+    gGXShadowFlags = (u8)(gGXShadowFlags & ~8);
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
@@ -654,11 +654,11 @@ s32 UIText_Draw(u8* arg0) {
             *(f32*)(arg0 + 0x1B0 + i * 4) = lbl_805FF958;
         }
     }
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
     return 0;
 }
 }
@@ -1035,17 +1035,17 @@ s32 UIText_SetTextId(u8* el, u32 id, s32 mode) {
     }
     const char* text;
     if (id == 0xFFFFFFFFu) {
-        text = lbl_80354800;
+        text = gStrNotFound;
     } else if ((id & 0x80000000u) && gStringTable2 != NULL) {
         u8* t = (u8*)gStringTable2;
         u8* arr = *(u8**)(t + 0x0);
         u32 idx = id & 0x7FFFFFFFu;
-        text = (arr != NULL && idx < *(u32*)(t + 0xc)) ? *(const char**)(arr + idx * 4) : lbl_805F8200;
+        text = (arr != NULL && idx < *(u32*)(t + 0xc)) ? *(const char**)(arr + idx * 4) : gEmptyString;
     } else {
         u8* t = (u8*)gStringTable;
         u8* arr = *(u8**)(t + 0x0);
         // (the original has a further id == 0xFFFFFFFF -> "NOT FOUND" fallback here; unreachable)
-        text = (arr != NULL && id < *(u32*)(t + 0xc)) ? *(const char**)(arr + id * 4) : lbl_805F8200;
+        text = (arr != NULL && id < *(u32*)(t + 0xc)) ? *(const char**)(arr + id * 4) : gEmptyString;
     }
     UISetText(el, text, mode);
     *(u32*)(el + 0x16c) = id;

@@ -33,7 +33,7 @@ extern s32 lbl_805FB6B8;            // 0x805FB6B8
 extern s32 lbl_806003F8;            // 0x806003F8
 extern s32 lbl_806003FC;            // 0x806003FC
 extern void* lbl_805FBB20;          // 0x805FBB20
-extern u8  lbl_80386C10[];          // 0x80386C10
+extern u8  gSaveErrorMessages[];          // 0x80386C10
 extern u8  lbl_80527140[];          // 0x80527140 (save buffer, 0x8C bytes)
 extern u8  lbl_80556A98[];          // 0x80556A98 (lock)
 extern u8  lbl_80556AE0[];          // 0x80556AE0
@@ -133,7 +133,7 @@ void Movie_WaitDrawSync(u8* p) {
 // Later calls: stash varargs through fn_802063E4 instead. Returns p.
 u8* fn_8020637C(u8* p) {
     if (lbl_805FBB20 != nullptr) {
-        fn_802063E4(lbl_80386C10);
+        fn_802063E4(gSaveErrorMessages);
     } else {
         lbl_805FBB20 = p;
         memset(lbl_80527140, 0, 0x8c);

@@ -39,17 +39,17 @@ void   ScreenText_Flush(void);                                      // 0x8012189
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 
 extern u8  lbl_803C4298[];
-extern u8  lbl_803C75C8[];
+extern u8  gTextureSlots[];
 extern u8  lbl_803F22D8[];
 extern u8  lbl_803F2088[];
 extern s32 lbl_805FB22C;
-extern s32 lbl_805FB230;
-extern s32 lbl_805FB234;
+extern s32 gNextTextureSlot;
+extern s32 gTextureSlotsInUse;
 extern u8  lbl_805FB228;
-extern u8* lbl_805FB220;
+extern u8* gTextureLoadBuffer;
 extern u8* lbl_805FB224;
 extern s32 lbl_805FBB38;
-extern const char lbl_805F8200[];
+extern const char gEmptyString[];
 extern const char lbl_805F8EB8[];
 extern const char lbl_805F8EC0[];
 extern const char lbl_805F8EC8[];
@@ -62,18 +62,18 @@ extern const char lbl_805F9178[];
 extern const char lbl_8036C8B8[];
 extern const char lbl_8036C8C8[];
 extern const char lbl_80375E18[];
-extern const char lbl_80354800[];
-extern const char lbl_8035480C[];
+extern const char gStrNotFound[];
+extern const char gStrNotFoundUpper[];
 
 // Fills the 0x7D0-entry id table (0x40 bytes each) and resets the table flags.
 // arg5 is the caller's r5 (not set in these functions), passed on to SysSprintf.
 static void ResetIdTable(s32 arg5) {
-    u8* rec = lbl_803C75C8;
+    u8* rec = gTextureSlots;
     s32 i = 0;
 
-    lbl_805FB230 = 1;
+    gNextTextureSlot = 1;
     lbl_805FB22C = 1;
-    lbl_805FB234 = 0;
+    gTextureSlotsInUse = 0;
     lbl_805FB228 = 0;
     do {
         *(void**)(rec + 0x0) = IdPoolNext(gIdPool);
@@ -93,7 +93,7 @@ static const char* LabTextFromId(s32 id) {
     u32 idx;
 
     if (id == -1) {
-        return lbl_80354800;
+        return gStrNotFound;
     }
     if ((uid & 0x80000000u) != 0 && gStringTable2 != NULL) {
         strs = *(u8**)((u8*)gStringTable2 + 0x0);
@@ -103,13 +103,13 @@ static const char* LabTextFromId(s32 id) {
                 return *(const char**)(strs + idx * 4);
             }
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     strs = *(u8**)((u8*)gStringTable + 0x0);
     if (strs != NULL && uid < (u32)*(s32*)((u8*)gStringTable + 0xC)) {
         return *(const char**)(strs + uid * 4);
     }
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 

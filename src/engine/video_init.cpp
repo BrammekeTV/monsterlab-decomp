@@ -113,10 +113,10 @@ extern OSSemaphore  gVideoGXLock;       // 0x8040AE3C
 extern u8           lbl_8040AE48[];     // 0x8040AE48: the active render mode (VideoRenderMode)
 extern GXFifoObj*   gVideoMainFifo;     // 0x805FB530
 extern void*        lbl_805FB534;       // 0x805FB534: memory of the main GX FIFO (64 KB)
-extern void*        lbl_805FB538[];     // 0x805FB538: the two external frame buffers
+extern void*        gFrameBuffers[];     // 0x805FB538: the two external frame buffers
 extern u8           lbl_805FB540;       // 0x805FB540: a display list is being captured
-extern s32          lbl_805FB544;       // 0x805FB544: number of draw-sync handlers
-extern u8           lbl_805FB548[];     // 0x805FB548: draw-sync handler keys (the token's high byte)
+extern s32          gDrawSyncCount;       // 0x805FB544: number of draw-sync handlers
+extern u8           gDrawSyncKeys[];     // 0x805FB548: draw-sync handler keys (the token's high byte)
 extern u8           lbl_8040AE88[];     // 0x8040AE88: draw-sync handlers (function pointers)
 extern s32          lbl_805FB550;       // 0x805FB550: frame buffer width
 extern s32          lbl_805FB554;       // 0x805FB554: frame buffer height
@@ -142,10 +142,10 @@ extern "C" void VideoInit(RendVideo* video) {
     VIInit();
     OSInitSemaphore(&gVideoDrawDone, 0);
     OSInitSemaphore(&gVideoGXLock, 1);
-    for (int i = 0; i < 2; i++) lbl_805FB538[i] = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FRAME_BUFFER_SIZE);
+    for (int i = 0; i < 2; i++) gFrameBuffers[i] = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FRAME_BUFFER_SIZE);
     lbl_805FB534 = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FIFO_SIZE);
     lbl_805FB540 = 0;
-    lbl_805FB544 = 0;
+    gDrawSyncCount = 0;
 
     // Progressive scan needs both the console setting and a component cable.
     u8 progressiveSetting = SCGetProgressiveMode();
@@ -192,7 +192,7 @@ extern "C" void VideoInit(RendVideo* video) {
     lbl_805FB554 = mode->xfbHeight;
 
     fn_80244ED0((u8*)mode);
-    VISetNextFrameBuffer(lbl_805FB538[0]);
+    VISetNextFrameBuffer(gFrameBuffers[0]);
     VIFlush();
     fn_80244950();
     if (mode->viTVMode & 1) fn_80244950();
@@ -208,10 +208,10 @@ extern "C" void VideoInit(RendVideo* video) {
 // Registers a handler for draw-sync tokens whose high byte is `key` (see Rend_DispatchDrawSync).
 extern "C" void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 key, void (*handler)(void)) {
     (void)video;
-    s32 count = lbl_805FB544;
-    lbl_805FB548[count] = (u8)key;
+    s32 count = gDrawSyncCount;
+    gDrawSyncKeys[count] = (u8)key;
     *(void (**)(void))(lbl_8040AE88 + count * 4) = handler;
-    lbl_805FB544 = count + 1;
+    gDrawSyncCount = count + 1;
 }
 
 // 0x8015D660

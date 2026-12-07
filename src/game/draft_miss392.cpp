@@ -17,13 +17,13 @@ s32  DisplayList_BytesWritten(void* p);                                    // 0x
 extern u8   lbl_805F9339;           // 0x805F9339 (draw enabled)
 extern u8   lbl_80348F38[];         // 0x80348F38 (per-type dispatch table)
 extern u8   lbl_80400FF0[];         // 0x80400FF0 (GX state block)
-extern f32  lbl_804010D8[12];       // 0x804010D8 (3x4 matrix)
-extern u8   lbl_804129E8[];         // 0x804129E8 (draw statistics)
+extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
+extern u8   gSgDrawStats[];         // 0x804129E8 (draw statistics)
 extern s32  lbl_805FB4BC;           // 0x805FB4BC (current display list)
 extern s32  lbl_805FB4C0;           // 0x805FB4C0 (display list open)
 extern s32  lbl_805FB4C8;           // 0x805FB4C8 (render budget)
-extern u8   lbl_805FB50C;           // 0x805FB50C (GX shadow flags byte)
-extern u8   lbl_805FB50D;           // 0x805FB50D (GX shadow mask byte)
+extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
+extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern u8*  lbl_805FB608;           // 0x805FB608 (allocator object, slot +0 = alloc)
 extern u8*  lbl_805FB610;           // 0x805FB610 (object being drawn)
 extern f32  lbl_805FF6B0;           // 0x805FF6B0 (0.0)
@@ -48,17 +48,17 @@ static inline void SyncMask(u8 mask) {
 
 // Sets (bit) in the shadow mask byte and forwards it.
 static inline void MaskSet(u8 bit) {
-    u8 flags = lbl_805FB50C;
-    u8 m = (u8)(lbl_805FB50D | bit);
-    lbl_805FB50D = m;
+    u8 flags = gGXShadowFlags;
+    u8 m = (u8)(gGXShadowMask | bit);
+    gGXShadowMask = m;
     if (flags & 1) SyncMask(m);
 }
 
 // Clears (bit) in the shadow mask byte and forwards it.
 static inline void MaskClear(u8 bit) {
-    u8 flags = lbl_805FB50C;
-    u8 m = (u8)(lbl_805FB50D & ~bit);
-    lbl_805FB50D = m;
+    u8 flags = gGXShadowFlags;
+    u8 m = (u8)(gGXShadowMask & ~bit);
+    gGXShadowMask = m;
     if (flags & 1) SyncMask(m);
 }
 
@@ -288,14 +288,14 @@ u8* fn_80174788(u8* arg0, s32 arg1) {
 }
 
 // 0x80175A0C
-// Sends light direction `dir` (transformed by the 3x3 part of lbl_804010D8 and scaled) to the
+// Sends light direction `dir` (transformed by the 3x3 part of gViewMatrix and scaled) to the
 // GX transform unit as register block `idx`, followed by three constant vectors.
 void fn_80175A0C(s32 idx, const f32* dir) {
     s32 base = idx * 0x10;
     f32 x = dir[0];
     f32 y = dir[1];
     f32 z = dir[2];
-    const f32* m = lbl_804010D8;
+    const f32* m = gViewMatrix;
     f32 tx = (m[6] * z) + ((m[0] * x) + (m[3] * y));
     f32 ty = (m[7] * z) + ((m[1] * x) + (m[4] * y));
     f32 tz = (m[8] * z) + ((m[2] * x) + (m[5] * y));
@@ -434,7 +434,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
                 GXWGFifo._u16 = 0x633;
                 GXWGFifo._u32 = (u32)(c3 | (c2 << 8) | (c0 << 24) | (c1 << 16));
                 MaskSet(8);
-                *(s32*)(lbl_804129E8 + 0x3C) += 1;
+                *(s32*)(gSgDrawStats + 0x3C) += 1;
             } else {
                 MaskClear(8);
             }
@@ -451,7 +451,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
         }
         inst = *(u8**)(e + 8);
         lbl_805FB610 = inst;
-        *(s32*)(lbl_804129E8 + 0x34) += 1;
+        *(s32*)(gSgDrawStats + 0x34) += 1;
         tbl = lbl_80348F38 + *(u8*)(inst + 0xC) * 4;
         (*(DrawFn*)(tbl + 0x48))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
         lbl_805FB610 = inst;

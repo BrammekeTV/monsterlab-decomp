@@ -31,7 +31,7 @@ void  MonsterBuildPreset(u8* m, s32 preset);
 void* ScreenSetsFind(void* sets, s32 zone);
 
 extern s32 lbl_805FB034;            // 0x805FB034
-extern s32 lbl_803C4E28[];          // 0x803C4E28 (combat part zone-loaded flags)
+extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28 (combat part zone-loaded flags)
 extern u8 lbl_805FB030[];           // 0x805FB030
 extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 
@@ -80,16 +80,16 @@ void  fn_8003E000(u8* a, u8* b, u8* c);                 // 0x8003E000
 void  fn_8003D964(u8* a);                               // 0x8003D964
 
 
-extern u8 lbl_8047C790[];           // 0x8047C790
+extern u8 gEffectEntryList[];           // 0x8047C790
 extern u8 gIdPool[];                // 0x803xxxxx (zone loader / id pool)
 extern u8 lbl_8047C7AC[];           // 0x8047C7AC
-extern u8 lbl_8047C7D8[];           // 0x8047C7D8
+extern u8 gInputLock[];           // 0x8047C7D8
 extern u8 lbl_8047C640[];           // 0x8047C640
 extern u8 lbl_803C2A20[];           // 0x803C2A20
 extern u8 lbl_8040D500[];           // 0x8040D500
 extern u8 lbl_805FB8A8[];           // 0x805FB8A8
 
-extern u8* lbl_805FB134;            // 0x805FB134 (experiment object)
+extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
 extern u8* lbl_805FAF78;            // 0x805FAF78
 
 extern u8 lbl_805FB130;            // 0x805FB130
@@ -109,9 +109,9 @@ extern u8 gGame[];
 extern u8 lbl_803C4298[];           // 0x803C4298
 extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
 
-extern const char lbl_80381868[];   // 0x80381868 (UI string block)
+extern const char gUIStringBlock[];   // 0x80381868 (UI string block)
 
-extern u8 lbl_8047C760[];           // 0x8047C760 (effect manager)
+extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
 }
 extern "C++" void* gScreenSets;     // 0x805FB654
 extern "C++" {
@@ -153,32 +153,32 @@ void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* list = UIScreenSet_FindSoundList(set, a0);
     if (list == NULL) {
-        UIDebugLog(lbl_80381868 + 0x674, a0);
+        UIDebugLog(gUIStringBlock + 0x674, a0);
         return;
     }
     s32 idx = UISoundList_FindSound(list, a1);
     if (idx == -1) {
-        UIDebugLog(lbl_80381868 + 0x6d8, FormatHashString(a1));
+        UIDebugLog(gUIStringBlock + 0x6d8, FormatHashString(a1));
         return;
     }
     u32 sound = UISoundList_GetSoundByIndex(list, idx);
     if (sound == 0) {
-        UIDebugLog(lbl_80381868 + 0x708, idx);
+        UIDebugLog(gUIStringBlock + 0x708, idx);
         return;
     }
     u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* top;
     if (cur == NULL) {
-        fn_8018D2B8(lbl_80381868 + 0x40);
+        fn_8018D2B8(gUIStringBlock + 0x40);
         top = NULL;
     } else {
         s32 n = *(s32*)(cur + 0x60);
         if (n <= 0) {
-            fn_8018D2B8(lbl_80381868 + 0x14c);
+            fn_8018D2B8(gUIStringBlock + 0x14c);
             top = NULL;
         } else {
             top = *(u8**)(cur + 0x3c + n * 4);
-            if (top == NULL) UIDebugLog(lbl_80381868 + 0x170);
+            if (top == NULL) UIDebugLog(gUIStringBlock + 0x170);
         }
     }
     if (top != NULL) UIScreen_PlayLoopingSoundFX(top, (void*)(intptr_t)sound);
@@ -205,9 +205,9 @@ void UnspawnAttachedParticle(void* a0, u32 a1) {
             }
         }
         if (a1 != 0) {
-            fn_801C83AC(lbl_8047C760, *(u8**)(p + 0xA8));
+            fn_801C83AC(gParticleEffectMgr, *(u8**)(p + 0xA8));
         } else {
-            fn_801C849C(lbl_8047C760, *(u8**)(p + 0xA8));
+            fn_801C849C(gParticleEffectMgr, *(u8**)(p + 0xA8));
         }
         *(s32*)(p + 0xA8) = 0;
     }
@@ -303,7 +303,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
         WorldTick(gWorldState, dt);
         fn_8003CF7C(dt);
         fn_8012570C(dt);
-        u8* mini = lbl_805FB134;
+        u8* mini = gCurrentExperiment;
         if (mini != NULL && lbl_805FB130 == 0) {
             typedef void (*Fn)(u8*, f32);
             (*(Fn*)(*(u8**)(mini + 0x4) + 0x20))(mini, dt);
@@ -312,12 +312,12 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
         fn_800D6E14(dt);
         if (*(u8*)(g + 0x4C) == 0) {
             if (!((*(u32*)(g + 0x3C) >> 2) & 1)) {
-                fn_801CE7FC(lbl_8047C760, dt);
-                fn_801BE44C(lbl_8047C790, dt);
+                fn_801CE7FC(gParticleEffectMgr, dt);
+                fn_801BE44C(gEffectEntryList, dt);
                 fn_801C3C2C(lbl_8047C7AC, dt);
                 fn_8010A678();
             }
-            fn_801B420C(lbl_8047C7D8);
+            fn_801B420C(gInputLock);
             fn_801D8BB4(lbl_8047C640, dt);
         } else {
             fn_801214D8(lbl_803C2A20 + 0x10, f1, dt);
@@ -549,7 +549,7 @@ void fn_8003D580(u8* arg) {
     lbl_805FB020 = 0;
     lbl_805FB030[0] = 0;
     lbl_805FB038 = 10;
-    for (s32 i = 0; i < 10; i++) lbl_803C4E28[i] = 0;
+    for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB034 = 0;
     lbl_805FB025 = 1;
     s32 idxA = *(s32*)(gGame + 0xD62C);

@@ -34,7 +34,7 @@ u64   fn_8032FB38(u32 clk, f32 secs);                                   // 0x803
 void  operator_delete(void* p);                                         // 0x801D426C
 
 extern u8   gFlag805FB948;              // 0x805FB948
-extern u32  lbl_805FB9A4;               // 0x805FB9A4
+extern u32  gWorldLockFlag;               // 0x805FB9A4
 extern s32  lbl_805FB9E4;               // 0x805FB9E4 (counter)
 extern u8   lbl_8035CF68[];             // 0x8035CF68 (vtable)
 extern u32  lbl_8035F640[];             // 0x8035F640 (tag table)
@@ -45,7 +45,7 @@ extern u32  lbl_805F8C78[];             // 0x805F8C78 (tag table)
 extern u32  lbl_805F8C80[];             // 0x805F8C80 (tag table)
 extern u8   lbl_805F8C88[];             // 0x805F8C88
 extern u8   lbl_805FB2A8[];             // 0x805FB2A8 (flag byte)
-extern u8   lbl_80559CF8[];             // 0x80559CF8 (pool block)
+extern u8   gMusicNameBuffer[];             // 0x80559CF8 (pool block)
 
 extern f32  lbl_805FFAF4;               // 0x805FFAF4
 extern f32  lbl_805FFB2C;               // 0x805FFB2C
@@ -58,11 +58,11 @@ extern f32  lbl_805FE550;               // 0x805FE550
 extern "C" {
 
 // 0x8005F460
-// Scales farg0 by GetOne() unless the global flag is set and lbl_805FB9A4 is nonzero, then calls CharacterBase_TakeDamage.
+// Scales farg0 by GetOne() unless the global flag is set and gWorldLockFlag is nonzero, then calls CharacterBase_TakeDamage.
 // The asm passes (arg1, arg0) to GetOne; session.cpp defines GetOne(void), so the args are not passed.
 void AiCharacter_TakeDamage(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
     f32 scale = farg0;
-    if (gFlag805FB948 == 0 || lbl_805FB9A4 == 0) {
+    if (gFlag805FB948 == 0 || gWorldLockFlag == 0) {
         scale *= GetOne();
     }
     CharacterBase_TakeDamage(arg0, arg1, arg2, arg3, arg4, scale);
@@ -175,12 +175,12 @@ s32 WiiDriver_SendToPeers(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x8020BC50
-// Sets up the four object pools inside lbl_80559CF8 (element size and count per pool).
+// Sets up the four object pools inside gMusicNameBuffer (element size and count per pool).
 void AudioPools_StaticInit(void) {
-    fn_8032F1E8(lbl_80559CF8 + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
-    fn_8032F1E8(lbl_80559CF8 + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    fn_8032F1E8(lbl_80559CF8 + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    fn_8032F1E8(lbl_80559CF8 + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    fn_8032F1E8(gMusicNameBuffer + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
+    fn_8032F1E8(gMusicNameBuffer + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    fn_8032F1E8(gMusicNameBuffer + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    fn_8032F1E8(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
 }
 
 }  // extern "C"

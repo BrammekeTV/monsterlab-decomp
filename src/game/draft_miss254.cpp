@@ -98,14 +98,14 @@ void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566
 s32    DisplayList_BytesWritten(void* p);                                         // 0x8015BA30
 
 extern u8  gWorldState[];           // 0x803E6D00
-extern u8  lbl_8047C760[];          // 0x8047C760 (particle effect manager)
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (particle effect manager)
 extern u8  lbl_8047C7AC[];          // 0x8047C7AC (handle table)
 extern u8  lbl_803589D8[];          // 0x803589D8 (combat rewards screen element hash table)
 extern u8* lbl_803C5308[];          // 0x803C5308 (reward icon textures)
 extern s32 lbl_80400FE0[4];         // 0x80400FE0 (per-channel controller state)
 extern const char lbl_8036CF70[];   // 0x8036CF70 (texture path pieces)
 extern const char lbl_805F866C[];   // 0x805F866C ("%d")
-extern u8* lbl_805FB248;            // 0x805FB248 (lab books section table)
+extern u8* gLabBooksSections;            // 0x805FB248 (lab books section table)
 extern u8  lbl_805FB24D;            // 0x805FB24D
 extern u8* lbl_805FB250;            // 0x805FB250 (model texture)
 extern u8* lbl_805FB254;            // 0x805FB254 (enhancement / defect texture)
@@ -114,13 +114,13 @@ extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
 extern u8  lbl_805F865D;            // 0x805F865D
 extern u32 lbl_805FB0A0;            // 0x805FB0A0 (last disabled HUD input hash)
 extern s32 lbl_805FB0B8;            // 0x805FB0B8
-extern u8* lbl_805FB490;            // 0x805FB490 (current register table)
-extern u8* lbl_805FB494;            // 0x805FB494 (spare register table)
+extern u8* gPadRegTable;            // 0x805FB490 (current register table)
+extern u8* gPadRegTableSpare;            // 0x805FB494 (spare register table)
 extern s32 lbl_805FB4C4;            // 0x805FB4C4 (display-list capacity)
 extern s32 lbl_805FB4CC;            // 0x805FB4CC
 extern u8* lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
-extern u8  lbl_805FB50C;            // 0x805FB50C (GX shadow flags byte)
-extern s32 lbl_805FB514;            // 0x805FB514 (GX shadow word)
+extern u8  gGXShadowFlags;            // 0x805FB50C (GX shadow flags byte)
+extern s32 gGXShadowWord;            // 0x805FB514 (GX shadow word)
 extern s32 lbl_805FB6AC;            // 0x805FB6AC (entity serial counter)
 }
 
@@ -191,7 +191,7 @@ static u8* CallVirtHash(u8* obj, s32 off, u32 hash) {
 
 // True when the lab books screen is on page `state` and that page answers to `hash` (vfunc 0x24).
 static s32 PageActive(s32 state, u32 hash) {
-    u8* top = lbl_805FB248;
+    u8* top = gLabBooksSections;
     if (top == NULL) return 0;
     if (*(s32*)top != state) return 0;
     return CallVirtHash(*(u8**)(top + 4 + state * 4), 0x24, hash) != NULL;
@@ -199,7 +199,7 @@ static s32 PageActive(s32 state, u32 hash) {
 
 // Sub-object at +off of the lab books table, queried for `hash` (vfunc 0x28), or NULL.
 static u8* SubQuery(s32 off, u32 hash) {
-    u8* top = lbl_805FB248;
+    u8* top = gLabBooksSections;
     u8* sub = (top != NULL) ? *(u8**)(top + off) : NULL;
     if (sub == NULL) return NULL;
     return CallVirtHash(sub, 0x28, hash);
@@ -245,9 +245,9 @@ void DrawFullscreenTexture(void* tex) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
-    if (lbl_805FB50C & 1) {
-        u8 old = lbl_805FB50C;
-        lbl_805FB50C = old & 0xFE;
+    if (gGXShadowFlags & 1) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & 0xFE;
         if (old & 2) {
             GxBpWrite(0xFE00000F);
             GxBpWrite(1);
@@ -278,24 +278,24 @@ void DrawFullscreenTexture(void* tex) {
     s32 b = ClampByte((s32)(255.0f * col[2]));
     s32 a = ClampByte((s32)(255.0f * col[3]));
     GxXfWrite(0, 0x100C, (u32)((r << 24) | (g << 16) | (b << 8) | a));
-    if (lbl_805FB50C & 4) {
-        lbl_805FB50C = lbl_805FB50C & ~4;
-        s32 v = lbl_805FB514 | 0x40;
-        lbl_805FB514 = v;
+    if (gGXShadowFlags & 4) {
+        gGXShadowFlags = gGXShadowFlags & ~4;
+        s32 v = gGXShadowWord | 0x40;
+        gGXShadowWord = v;
         GxBpWrite((u32)v | 0x43000000u);
         GxBpWrite(0xF33F0000);
     }
     fn_801514F0();
-    lbl_805FB50C = lbl_805FB50C & ~8;
+    gGXShadowFlags = gGXShadowFlags & ~8;
     GxBpWrite(0xFE00C000);
     GxBpWrite(0);
     GxBpWrite(0xFE000001);
     GxBpWrite(0x41000000);
     fn_80154290();
     if (tex != NULL) {
-        if (!(lbl_805FB50C & 2)) {
-            u8 flags = lbl_805FB50C | 2;
-            lbl_805FB50C = flags;
+        if (!(gGXShadowFlags & 2)) {
+            u8 flags = gGXShadowFlags | 2;
+            gGXShadowFlags = flags;
             if (flags & 1) {
                 GxBpWrite(0xFE00000F);
                 GxBpWrite(1);
@@ -321,9 +321,9 @@ void DrawFullscreenTexture(void* tex) {
                 GxBpWrite(0xC108F2F0);
             }
         }
-    } else if (lbl_805FB50C & 2) {
-        u8 old = lbl_805FB50C;
-        lbl_805FB50C = old & ~2;
+    } else if (gGXShadowFlags & 2) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & ~2;
         if (old & 1) {
             GxBpWrite(0xFE00000F);
             GxBpWrite(0);
@@ -400,7 +400,7 @@ void DrawFullscreenTexture(void* tex) {
 s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6) {
     u8* fx = *(u8**)(arg0 + 0xA8);
     if (fx != NULL) {
-        fn_801C849C(lbl_8047C760, fx);
+        fn_801C849C(gParticleEffectMgr, fx);
         *(u8**)(arg0 + 0xA8) = NULL;
     }
     s32 handle = *(s32*)(arg0 + 0xAC);
@@ -453,7 +453,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     u32 effect = *(u32*)(def + 0xF0);
     if (effect != 0) {
         f32 posAndScale[4] = { x, y, z, 0.0f };
-        SpawnEffectAt(lbl_8047C760, effect, posAndScale, (u8**)(arg0 + 0xA8));
+        SpawnEffectAt(gParticleEffectMgr, effect, posAndScale, (u8**)(arg0 + 0xA8));
     }
     if (fn_8012E420(gWorldState, arg0, 7, 0) == 0) {
         fn_80068B50(arg0, 0);
@@ -582,7 +582,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
 // 0x801479D0
 // Polls the four Wii remote channels: reads up to 16 KPAD status records per channel, pushes them
 // into the channel's history ring (0x84-byte entries), and converts the newest record into the
-// register block at lbl_805FB490 + 0x400 + chan * 0xB4 (button bits as 0x2000000x words, analog values
+// register block at gPadRegTable + 0x400 + chan * 0xB4 (button bits as 0x2000000x words, analog values
 // as float bits >> 3 with the top bit set). lbl_80400FE0[chan] gets the controller state
 // (0 none, 6 plain remote, 7 with nunchuk-style stick, 8 other extension).
 void Pad_PollRemotes(void) {
@@ -612,10 +612,10 @@ void Pad_PollRemotes(void) {
         s8 err = *(s8*)(buf + 0x5D);
         if (n < 1 || err != 0) {
             if (err == -1) {
-                memset(lbl_805FB490 + off + 0x400, 0, 0xB4);
+                memset(gPadRegTable + off + 0x400, 0, 0xB4);
                 *state = 0;
             } else {
-                memcpy(lbl_805FB490 + off + 0x400, lbl_805FB494 + off + 0x400, 0xB4);
+                memcpy(gPadRegTable + off + 0x400, gPadRegTableSpare + off + 0x400, 0xB4);
                 u32 type = 0;
                 if (WPADProbe(0, &type) == -1) {
                     *state = 0;
@@ -633,7 +633,7 @@ void Pad_PollRemotes(void) {
                 *state = 6;
             }
             u32 hold = *(u32*)(buf + 0x0);
-            u8* rec = lbl_805FB490 + off + 0x400;
+            u8* rec = gPadRegTable + off + 0x400;
             *(u32*)(rec + 0x00) = ((hold >> 3) & 1) | 0x20000000u;
             *(u32*)(rec + 0x04) = ((hold >> 2) & 1) | 0x20000000u;
             *(u32*)(rec + 0x08) = (hold & 1) | 0x20000000u;

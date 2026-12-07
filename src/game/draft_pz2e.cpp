@@ -46,14 +46,14 @@ extern u8 lbl_80348F38[];           // 0x80348F38 (dispatch table)
 extern u8 lbl_80386128[];           // 0x80386128 (vtable)
 
 extern u8 lbl_804DD180[];           // 0x804DD180
-extern u8 lbl_8051E6A8[];           // 0x8051E6A8 (sound voices, 0x114 each)
-extern u8 lbl_805F9212;             // 0x805F9212 (copy filter value)
+extern u8 gVoiceSlots[];           // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8 gGXCopyFilter;             // 0x805F9212 (copy filter value)
 extern s32 lbl_805F9398;            // 0x805F9398
 extern s32 lbl_805F939C;            // 0x805F939C
 
 extern f32 lbl_805F98D4;            // 0x805F98D4
 extern u8 lbl_805F98B0;             // 0x805F98B0
-extern u8 lbl_805FB50C;             // 0x805FB50C (GX shadow flags byte)
+extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 extern u8 lbl_805FB7E8[];           // 0x805FB7E8
 extern void* lbl_805FB964;          // 0x805FB964
 extern s32 lbl_805FB970;            // 0x805FB970
@@ -75,7 +75,7 @@ extern s32 lbl_805FBA5C;            // 0x805FBA5C
 extern s32 lbl_805FBA60;            // 0x805FBA60
 extern s32 lbl_805FBA64;            // 0x805FBA64
 extern s32 lbl_805FBA68;            // 0x805FBA68
-extern s32 lbl_805FBAE0;            // 0x805FBAE0
+extern s32 gAudioBusy;            // 0x805FBAE0
 extern f32 lbl_805FBAEC;            // 0x805FBAEC
 extern s32 lbl_805FBAF8;            // 0x805FBAF8
 extern s32 lbl_805FBB64;            // 0x805FBB64
@@ -159,10 +159,10 @@ void fn_801FFDB0(u8* audio, f32 vol) {
         return;
     }
     fn_801FFC58(v);
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
     lbl_805F98D4 = v;
-    u8* e = lbl_8051E6A8 + 0x228;
+    u8* e = gVoiceSlots + 0x228;
     for (s32 i = 0; i < 0x2F; i++) {
         u8* a = *(u8**)(e + 0xC);
         if (a != NULL && (u32)(*(s32*)(a + 0x14) - 6) <= 1u) {
@@ -174,7 +174,7 @@ void fn_801FFDB0(u8* audio, f32 vol) {
         }
         e += 0x228;
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x80196D0C
@@ -385,11 +385,11 @@ void fn_801C3A64(u8* arg0) {
     GXWGFifo._u32 = 0xFE000FE0u;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0x410004A0u;
-    lbl_805FB50C |= 8;
+    gGXShadowFlags |= 8;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805F9212 << 14;
+    GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8  = 0x61;

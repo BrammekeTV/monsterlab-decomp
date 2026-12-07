@@ -6,7 +6,7 @@ extern "C" {
 }
 
 extern "C++" void* gEventMgr;              // 0x805FB6C8
-extern void* lbl_805FBBAC;           // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 extern void* lbl_805FAFB8;           // 0x805FAFB8 (global object, +0x6C / +0x78 floats)
 extern s32   lbl_805FAFBC;           // 0x805FAFBC (toggle counter, -1 or 0)
 extern u8    lbl_805F8310;           // 0x805F8310 (flag byte)
@@ -72,13 +72,13 @@ s32 ChallengeRollMonsterVoice(void) {
 }
 
 // 0x80021ECC
-// Creates the voice SFX handle lbl_805FBBAC once (via MemAllocCounted, then fn_80209814 if it
+// Creates the voice SFX handle gVoiceSfxHandle once (via MemAllocCounted, then fn_80209814 if it
 // returned something), then plays sound 0x8E77F0E1.
 void Challenge_PlayStartVoice(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(0x8E77F0E1, 0, 0, 0, 0, 0);
 }

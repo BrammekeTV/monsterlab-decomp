@@ -17,9 +17,9 @@ static inline void SetFilterAndViewport(void) {
     Bp(0x0F000000);
     Bp(0xFEFFFF00);
     Bp(0x0F000000);
-    lbl_805FB514 = lbl_805FB500 | 0x40;
-    Bp((u32)lbl_805FB514 | 0x43000000);
-    lbl_805FB50C &= ~4;
+    gGXShadowWord = lbl_805FB500 | 0x40;
+    Bp((u32)gGXShadowWord | 0x43000000);
+    gGXShadowFlags &= ~4;
 
     // Full-screen viewport and scissor, clamped to the frame buffer.
     s32 h = VideoGetHeight(&gVideo);
@@ -34,8 +34,8 @@ static inline void SetFilterAndViewport(void) {
     if (vh > maxH) vh = maxH;
     s32 x = (vw - 1) & ((vw - 1) >> 31);    // min(vw - 1, 0): 0 here
     s32 y = (vh - 1) & ((vh - 1) >> 31);
-    lbl_805F9234 = vw - x;
-    lbl_805F9238 = vh - y;
+    gViewportWidth = vw - x;
+    gViewportHeight = vh - y;
     f32 sx = 0.5f * (f32)(vw - x);
     f32 sy = -0.5f * (f32)(vh - y);
     f32 ox = 342.0f + 0.5f * (f32)(vw + x);
@@ -55,8 +55,8 @@ static inline void SetFilterAndViewport(void) {
 // The engine's default GX state and the shadow flags that go with it.
 static inline void DefaultStateTail(void) {
     RendSetDefaultState();
-    lbl_805FB50C = 0;
-    lbl_805FB50D = 0;
+    gGXShadowFlags = 0;
+    gGXShadowMask = 0;
     Bp(0xFE00000F);
     Bp(0);
     XfHead(0, 0x103F); GXWGFifo._u32 = 0;
@@ -69,8 +69,8 @@ static inline void DefaultStateTail(void) {
     Bp(0xC108FFD0);
     Bp(0xFE00C000);
     Bp(0);
-    lbl_805FB514 |= 0x40;
-    Bp((u32)lbl_805FB514 | 0x43000000);
+    gGXShadowWord |= 0x40;
+    Bp((u32)gGXShadowWord | 0x43000000);
     Bp(0xF33F0000);
     fn_8015B7D4();
 }
@@ -108,7 +108,7 @@ extern "C" void RendBeginFrame(void) {
     }
 
     if (lbl_805F9214 != 0 && wanted != 0) {
-        lbl_805FB520 = 3;
+        gPendingRenderMode = 3;
         fn_8014ED64(1);
         CloseDL();
         s32 next = lbl_805FB4BC + 1;
@@ -123,7 +123,7 @@ extern "C" void RendBeginFrame(void) {
         lbl_805FB4EC = 0x11;
         OpenNextDL();
     } else {
-        lbl_805FB520 = 1;
+        gPendingRenderMode = 1;
         SetFilterAndViewport();
     }
 
@@ -133,16 +133,16 @@ extern "C" void RendBeginFrame(void) {
 }
 
 // 0x80150148
-// Applies a pending render-mode change (lbl_805FB520 != 0): the same registers RendBeginFrame
+// Applies a pending render-mode change (gPendingRenderMode != 0): the same registers RendBeginFrame
 // sets at the start of a normal frame. Mode 3 also ends the "kept display lists" mode.
 extern "C" void fn_80150148(void) {
-    if (lbl_805FB520 != 0) {
-        if (lbl_805FB520 == 3) {
+    if (gPendingRenderMode != 0) {
+        if (gPendingRenderMode == 3) {
             lbl_805FB4E0 = 0;
         }
         SetFilterAndViewport();
         EnsureDLRoom(0x15BA);
         DefaultStateTail();
-        lbl_805FB520 = 0;
+        gPendingRenderMode = 0;
     }
 }

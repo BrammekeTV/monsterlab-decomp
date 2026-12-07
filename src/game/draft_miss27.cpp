@@ -50,21 +50,21 @@ void   OwnedMonster_Copy(u8* p, u8* b);                                        /
 extern u8   gLevelFlags[];                 // 0x80xxxxxx (0x20-byte records, hash at +4)
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
 extern ScriptFunc gScriptFuncs[];          // 0x80484230
-extern u32  lbl_80347E68[];                // 0x80347E68 (CRC32 table)
+extern u32  gCrc32Table[];                // 0x80347E68 (CRC32 table)
 extern u8   lbl_803B4DD0[];                // 0x803B4DD0 (+0x38: locale block, +0xC: case-fold table)
 extern u8   lbl_803C4298[];                // 0x803C4298
-extern s32  lbl_803C4E28[];                // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_80413400[];                // 0x80413400
-extern u8   lbl_8048A8B4[];                // 0x8048A8B4 (ring buffer of 0x28-byte records)
+extern u8   gAsyncFileQueue[];                // 0x8048A8B4 (ring buffer of 0x28-byte records)
 
-extern const char lbl_8036045C[];          // 0x8036045C
+extern const char gLightningEffectName[];          // 0x8036045C
 
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
 extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
-extern u32  lbl_805FB1EC;                  // 0x805FB1EC (cached string hash)
-extern u8   lbl_805FB1F0;                  // 0x805FB1F0 (hash cached flag)
-extern u8   lbl_805FB710[];                // 0x805FB710 (default id record)
+extern u32  gLightningHashCache;                  // 0x805FB1EC (cached string hash)
+extern u8   gLightningHashCached;                  // 0x805FB1F0 (hash cached flag)
+extern u8   gDefaultNodeRef[];                // 0x805FB710 (default id record)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (handle table)
 extern u8*  lbl_805FBBE0;                  // 0x805FBBE0 (save block pointer)
 extern f32  lbl_80600028;                  // 0x80600028 (0.0)
@@ -110,7 +110,7 @@ void LoadInventoryMonster(void) {
     if (mgr == NULL || *(u8**)mgr == NULL) return;
     s32 sel = *(s32*)(mgr + 0xAD8);
     if (sel < 0) return;
-    for (s32 k = 0; k < 10; k++) lbl_803C4E28[k] = 0;
+    for (s32 k = 0; k < 10; k++) gCombatPartZoneLoaded[k] = 0;
     s32 loaded = 0;
     lbl_805FB038 = 10;
     lbl_805FB034 = 0;
@@ -206,13 +206,13 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
     if (a0 != NULL) slot = *(u16*)(*(u8**)((u8*)a0 + 0x4) + 0x32);
     u8* entry = *(u8**)(world + 0x1C8) + slot * 0xC;
     u16 h = *(u16*)(entry + 0x2);
-    u32 hash = lbl_805FB1EC;
+    u32 hash = gLightningHashCache;
     u8* rec = Task_GetById(lbl_805FB8D8, &h);
     while (rec != NULL) {
-        if ((s8)lbl_805FB1F0 == 0) {
-            hash = StringHash(lbl_8036045C);
-            lbl_805FB1EC = hash;
-            lbl_805FB1F0 = 1;
+        if ((s8)gLightningHashCached == 0) {
+            hash = StringHash(gLightningEffectName);
+            gLightningHashCache = hash;
+            gLightningHashCached = 1;
         }
         if (*(u32*)(rec + 0x64) == hash && a1 == *(u32*)(rec + 0x4C)) break;
         u16 next = *(u16*)(rec + 0x7A);
@@ -279,7 +279,7 @@ u32 fn_80143A5C(const char* s) {
     s32 n = (s32)strlen(buf);
     u32 crc = 0xFFFFFFFFu;
     for (s32 i = 0; i < n; i++) {
-        crc = (crc >> 8) ^ lbl_80347E68[(crc ^ (u8)buf[i]) & 0xFF];
+        crc = (crc >> 8) ^ gCrc32Table[(crc ^ (u8)buf[i]) & 0xFF];
     }
     return crc ^ 0xFFFFFFFFu;
 }
@@ -323,14 +323,14 @@ void AsyncFile_PumpQueue(u8* q, s32 /*unused*/ a, f32 /*unused*/ t) {
     }
     if (rec != NULL && DiscRead_StepRequest(rec) == 1) {
         *(s32*)(rec + 0x4) = 0;
-        if (*(s32*)(lbl_8048A8B4 + 0x14) == *(s32*)(lbl_8048A8B4 + 0x10)) {
-            *(s32*)(lbl_8048A8B4 + 0x14) = -1;
-            *(s32*)(lbl_8048A8B4 + 0x10) = -1;
+        if (*(s32*)(gAsyncFileQueue + 0x14) == *(s32*)(gAsyncFileQueue + 0x10)) {
+            *(s32*)(gAsyncFileQueue + 0x14) = -1;
+            *(s32*)(gAsyncFileQueue + 0x10) = -1;
             return;
         }
-        s32 v = *(s32*)(lbl_8048A8B4 + 0x14) - 1;
-        if (v < 0) v = *(s32*)(lbl_8048A8B4 + 0x18) - 1;
-        *(s32*)(lbl_8048A8B4 + 0x14) = v;
+        s32 v = *(s32*)(gAsyncFileQueue + 0x14) - 1;
+        if (v < 0) v = *(s32*)(gAsyncFileQueue + 0x18) - 1;
+        *(s32*)(gAsyncFileQueue + 0x14) = v;
     }
 }
 
@@ -345,9 +345,9 @@ void InterpolateTo(void* a0, u32 /*0x17*/ a1, f32 a2, u32 /*0x06*/ a3) {
     u8 col[4];
     u8* v = (u8*)(uintptr_t)a1;
     NodeRef_GetPosition(pos, v);
-    u8 c0 = lbl_805FB710[0];
-    u8 c1 = lbl_805FB710[1];
-    u16 c2 = *(u16*)(lbl_805FB710 + 2);
+    u8 c0 = gDefaultNodeRef[0];
+    u8 c1 = gDefaultNodeRef[1];
+    u16 c2 = *(u16*)(gDefaultNodeRef + 2);
     s32 id = -1;
     if (NodeRef_GetKind(v) == 2) {
         fn_801ED554(tmp, v);

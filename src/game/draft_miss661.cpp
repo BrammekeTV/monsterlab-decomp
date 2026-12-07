@@ -43,7 +43,7 @@ extern u8  lbl_805FAFC4;              // 0x805FAFC4
 extern f32 lbl_805FAFFC;              // 0x805FAFFC
 extern s32 lbl_805FB000;              // 0x805FB000 (frame counter)
 extern f32 lbl_805FB004;              // 0x805FB004
-extern void* lbl_805FBBAC;            // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;            // 0x805FBBAC (voice SFX handle)
 
 extern f32 lbl_805FCA38;              // 0x805FCA38 (0.0f)
 extern f32 lbl_805FCA44;              // 0x805FCA44 (0.25f)
@@ -73,10 +73,10 @@ extern "C" {
 
 // Creates the voice SFX handle on first use (MemAllocCounted, then fn_80209814 if that returned non-NULL).
 static void EnsureVoiceSfx(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
 }
 

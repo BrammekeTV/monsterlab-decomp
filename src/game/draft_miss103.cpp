@@ -54,9 +54,9 @@ void fn_801F5E4C(void* a, s32 b);
 extern u8 gWorldState[];
 extern u8 lbl_803C4298[];
 extern u8 lbl_80375C48[];       // "Match Friend", "Match Anybody", "No idea!" at +0, +0x10, +0x20
-extern u8 lbl_80556AC8[];       // connection lock object
-extern u8 lbl_80556E80[];       // player data block
-extern u32 lbl_803F0F30[];      // per-slot state flags
+extern u8 gNetLock[];       // connection lock object
+extern u8 gNetPlayerData[];       // player data block
+extern u32 gFriendSlotFlags[];      // per-slot state flags
 extern u32 lbl_805F9030;
 extern s32 lbl_805F9028;
 extern s32 lbl_805FB378;
@@ -67,7 +67,7 @@ extern const char lbl_805F9048[];   // "Playing"
 extern const char lbl_805F9050[];   // "Client"
 extern const char lbl_805F9058[];   // "Server"
 extern u8 lbl_803E6C20[];
-extern u8 lbl_8047C760[];
+extern u8 gParticleEffectMgr[];
 extern u8 lbl_804DD568[];
 extern s32 lbl_804FB698[];
 extern u8 lbl_804FB5E0[];
@@ -75,20 +75,20 @@ extern f32 lbl_804FDA40[];   // quad corners (4 x,y pairs)
 extern f32 lbl_804FDA60[];   // 3x4 transform
 extern u8 lbl_805F98B8[];
 
-extern f32 lbl_805FB91C;
+extern f32 gEventMgrTimeStep;
 extern u8* lbl_805FB95C;
 extern void* lbl_805FB964;
 extern s32 lbl_805FB970;
 extern s32 lbl_805FB974;
 extern s32 lbl_805FB990;
 extern f32 lbl_805FB99C;
-extern s32 lbl_805FB9D8;
+extern s32 gLockDepth;
 extern u32 lbl_805FB9E4;
 extern s32 lbl_805FB9E8;
 extern s32 lbl_805FBA70;
 extern u32 lbl_805FBA74;
 extern u8* lbl_805FBA78;
-extern u8 lbl_805FBA7C;
+extern u8 gHomeButtonIconFade;
 }
 
 typedef s32 (*MovieFn0)(void*);
@@ -222,18 +222,18 @@ void InputSource_Update(u8* p) {
 
 // 0x8013A0A4
 // Matchup callback: slot a's connection event b (0 offline, 1 online, 2 playing, 3 match anybody,
-// 4 match friend, 5 client, 6 server). Records the event name and slot state in lbl_803F0F30[a]
+// 4 match friend, 5 client, 6 server). Records the event name and slot state in gFriendSlotFlags[a]
 // (0x10 offline, 2 online, 8 playing, 4 match friend), runs the matchup clean-up when the current
 // slot goes offline/online, starts a match with a friend whose code matches our own, or answers
 // an invitation when playing, then refreshes the friend list (or re-sorts it when lbl_805F9028 == 1).
 void GetFriendStatusString(s32 a, s32 b) {
     char text[0x100];
     s32 slot = a;
-    OSLockMutex(lbl_80556AC8);
+    OSLockMutex(gNetLock);
     switch ((u32)b) {
     case 0:
         SysSprintf(text, lbl_805F9038);
-        lbl_803F0F30[slot] = 0x10;
+        gFriendSlotFlags[slot] = 0x10;
         if (lbl_805F9030 == (u32)slot && fn_801F57C4() != 0) {
             fn_801F57B8();
             MatchupCleanup();
@@ -241,14 +241,14 @@ void GetFriendStatusString(s32 a, s32 b) {
         break;
     case 1:
         SysSprintf(text, lbl_805F9040);
-        lbl_803F0F30[slot] = 2;
+        gFriendSlotFlags[slot] = 2;
         if (lbl_805F9030 == (u32)slot && fn_801F57C4() != 0) {
             fn_801F57B8();
             MatchupCleanup();
         }
         break;
     case 2:
-        lbl_803F0F30[slot] = 8;
+        gFriendSlotFlags[slot] = 8;
         SysSprintf(text, lbl_805F9048);
         if (SessionObjectReady() && lbl_805F9030 != 0x40 && lbl_805FB378 != 0) {
             BOOL inCall = SessionObjectReady() && lbl_805FB97C != 0;
@@ -259,7 +259,7 @@ void GetFriendStatusString(s32 a, s32 b) {
             if (fn_801F525C() == 0) fn_801F357C();
             u8* ev = (u8*)EventPost(0x36, NULL);
             if (ev != NULL) {
-                u64 own = fn_802FB094(lbl_80556E80);
+                u64 own = fn_802FB094(gNetPlayerData);
                 *(u32*)(ev + 0x8) = (u32)(own >> 32);
                 *(u32*)(ev + 0xC) = (u32)own;
             }
@@ -270,15 +270,15 @@ void GetFriendStatusString(s32 a, s32 b) {
         break;
     case 4:
         SysSprintf(text, (const char*)(lbl_80375C48 + 0x0));
-        lbl_803F0F30[slot] = 4;
+        gFriendSlotFlags[slot] = 4;
         if (!SessionObjectReady() && lbl_805FB378 == 0 && fn_801F57C4() == 0) {
             MatchupStartArg arg;
             arg.state = 0;
             arg.code = 0;
-            u8* rec = lbl_80556E80 + slot * 0xC + 0x40;
+            u8* rec = gNetPlayerData + slot * 0xC + 0x40;
             fn_802E63E4(rec, NULL, &arg.state);
             if (arg.state == 8) fn_802E63E4(rec, &arg.code, &arg.state);
-            if (arg.code == fn_802FB094(lbl_80556E80)) {
+            if (arg.code == fn_802FB094(gNetPlayerData)) {
                 lbl_805F9030 = (u32)slot;
                 fn_801F57AC();
                 arg.slot = (u8)slot;
@@ -299,10 +299,10 @@ void GetFriendStatusString(s32 a, s32 b) {
     if (lbl_805F9028 == 1) {
         FriendListSort(1);
     } else {
-        lbl_803F0F30[slot] = lbl_803F0F30[slot] | 1;
+        gFriendSlotFlags[slot] = gFriendSlotFlags[slot] | 1;
         FriendList_RefreshSlots();
     }
-    OSUnlockMutex(lbl_80556AC8);
+    OSUnlockMutex(gNetLock);
 }
 
 // 0x800E5684
@@ -381,7 +381,7 @@ void PropBlast_Trigger(u8* self, u8* pos, s32 effect, s8 power) {
         fx[1] = *(f32*)(pos + 0x4);
         fx[2] = *(f32*)(pos + 0x8);
         fx[3] = 0.0f;
-        SpawnEffectAt(lbl_8047C760, (u32)effect, fx, 0);
+        SpawnEffectAt(gParticleEffectMgr, (u32)effect, fx, 0);
     }
     for (s32 zoneIdx = 0, off = 0; zoneIdx < SettingsEntityTotal() + 1; zoneIdx++, off += 0x30) {
         s32 zone = -1;
@@ -471,8 +471,8 @@ void fn_801F401C(void) {
     if (lbl_805FB974 == 0) return;
     if ((*(MovieFn0*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) == 0) return;
 
-    if (lbl_805FB9D8 == 0) fn_801F5E4C(lbl_804FB5E0, 3);
-    lbl_805FB9D8 = lbl_805FB9D8 + 1;
+    if (gLockDepth == 0) fn_801F5E4C(lbl_804FB5E0, 3);
+    gLockDepth = gLockDepth + 1;
 
     s32 head = *(s32*)(lbl_804DD568 + 0x8);
     s32 tail = *(s32*)(lbl_804DD568 + 0xC);
@@ -481,7 +481,7 @@ void fn_801F401C(void) {
     else cur = NULL;
 
     sent = 0;
-    s32 timeStep = (s32)lbl_805FB91C;
+    s32 timeStep = (s32)gEventMgrTimeStep;
     if ((f32)(timeStep - lbl_805FB9E8) >= 1.0f) {
         lbl_805FB9E4 = 0;
         lbl_805FB9E8 = timeStep;
@@ -520,8 +520,8 @@ void fn_801F401C(void) {
         }
     }
 
-    lbl_805FB9D8 = lbl_805FB9D8 - 1;
-    if (lbl_805FB9D8 == 0) fn_801F5E48(lbl_804FB5E0, 3);
+    gLockDepth = gLockDepth - 1;
+    if (gLockDepth == 0) fn_801F5E48(lbl_804FB5E0, 3);
 }
 
 // 0x801FCA38
@@ -533,7 +533,7 @@ s32 HomeButtonIcon_Show(f32 x, f32 y) {
     if (lbl_805FBA70 != 0 || lbl_805FBA78 == NULL || lbl_805F98B8[0] == 0) return 0;
     lbl_805FBA70 = 1;
     lbl_805FBA74 = OSGetTick();
-    lbl_805FBA7C = 0;
+    gHomeButtonIconFade = 0;
 
     u16 sizeW = *(u16*)(lbl_805FBA78 + 0x4);
     u16 sizeH = *(u16*)(lbl_805FBA78 + 0x6);

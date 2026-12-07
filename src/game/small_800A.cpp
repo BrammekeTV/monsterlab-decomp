@@ -28,7 +28,7 @@ extern f32 lbl_805FDEB0;            // 0x805FDEB0 (default float)
 extern u8  lbl_8035D120[];          // 0x8035D120 (vtable)
 extern u8  lbl_8035D280[];          // 0x8035D280 (vtable)
 extern u8  lbl_8035D7C8[];          // 0x8035D7C8 (vtable)
-extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
 // 0x800A1758
 // Adds the f32 from lbl_80346B58 indexed by RaySceneTest(self) to the value at +0xCF4.
@@ -218,15 +218,15 @@ void SawObstacle_Deactivate(u8* p) {
 }
 
 // 0x800A5F8C
-// If the flag byte at +0x266 is set, clears it, makes sure the voice SFX handle lbl_805FBBAC
+// If the flag byte at +0x266 is set, clears it, makes sure the voice SFX handle gVoiceSfxHandle
 // exists, plays sound 0x9189B7A9 and runs fn_800A1758 on the global object.
 void fn_800A5F8C(u8* p) {
     if (*(u8*)(p + 0x266) == 0) return;
     *(u8*)(p + 0x266) = 0;
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(0x9189B7A9u, 0, 0, 0, 0, 0);
     fn_800A1758(fn_8006FBDC());

@@ -41,8 +41,8 @@ void  operator_delete(void* p);                                // 0x801D426C
 
 extern u8  lbl_803EA0D0[];   // 0x803EA0D0 (array of 0x48-byte collision shapes)
 extern u8  lbl_8040D500[];   // 0x8040D500
-extern u8  lbl_8040E260[];   // 0x8040E260 (effect handle pool)
-extern u8  lbl_804129E8[];   // 0x804129E8 (draw statistics, 4 counters)
+extern u8  gEffectHandlePool[];   // 0x8040E260 (effect handle pool)
+extern u8  gSgDrawStats[];   // 0x804129E8 (draw statistics, 4 counters)
 extern s32 lbl_805FB330;     // 0x805FB330 (number of recorded shapes)
 extern u8* lbl_805FB608;     // 0x805FB608 (heap-like object, free function at +4)
 extern f32 lbl_805F9208;     // 0x805F9208
@@ -121,7 +121,7 @@ void fn_80161A28(u8* arg0, f32 dt) {
     f32 rem;
     f32 zero;
 
-    FrameFx_UpdateEvents(lbl_8040E260);
+    FrameFx_UpdateEvents(gEffectHandlePool);
     *(s32*)(arg0 + 0x3614) = 0;
     zero = lbl_805FF2C8;
     u8* slot = arg0;
@@ -230,7 +230,7 @@ void fn_8016CA24(u8* arg0, u8* arg1, TriCallback arg2, u8* arg3) {
 void SgDrawQueue_Flush(u8* arg0) {
     if (*(s32*)(arg0 + 0x18) > 0) {
         fn_8017514C(0);
-        *(s32*)(lbl_804129E8 + 0x0) = *(s32*)(lbl_804129E8 + 0x0) + *(s32*)(arg0 + 0x18);
+        *(s32*)(gSgDrawStats + 0x0) = *(s32*)(gSgDrawStats + 0x0) + *(s32*)(arg0 + 0x18);
         SgDrawQueue_SortByKey(*(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
         SgDrawQueue_DrawObjects(arg0, *(u8**)(arg0 + 0x8), *(s32*)(arg0 + 0x18));
         *(s32*)(arg0 + 0x18) = 0;
@@ -238,7 +238,7 @@ void SgDrawQueue_Flush(u8* arg0) {
     }
     if (*(s32*)(arg0 + 0x1C) > 0) {
         fn_8017514C(1);
-        *(s32*)(lbl_804129E8 + 0x4) = *(s32*)(lbl_804129E8 + 0x4) + *(s32*)(arg0 + 0x1C);
+        *(s32*)(gSgDrawStats + 0x4) = *(s32*)(gSgDrawStats + 0x4) + *(s32*)(arg0 + 0x1C);
         SgDrawQueue_SortByKey(*(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
         SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0xC), *(s32*)(arg0 + 0x1C));
         *(s32*)(arg0 + 0x1C) = 0;
@@ -246,7 +246,7 @@ void SgDrawQueue_Flush(u8* arg0) {
     }
     if (*(s32*)(arg0 + 0x20) > 0) {
         fn_8017514C(2);
-        *(s32*)(lbl_804129E8 + 0x8) = *(s32*)(lbl_804129E8 + 0x8) + *(s32*)(arg0 + 0x20);
+        *(s32*)(gSgDrawStats + 0x8) = *(s32*)(gSgDrawStats + 0x8) + *(s32*)(arg0 + 0x20);
         SgDrawQueue_SortByKey(*(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
         SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0x10), *(s32*)(arg0 + 0x20));
         *(s32*)(arg0 + 0x20) = 0;
@@ -254,7 +254,7 @@ void SgDrawQueue_Flush(u8* arg0) {
     }
     if (*(s32*)(arg0 + 0x24) > 0) {
         fn_8017514C(3);
-        *(s32*)(lbl_804129E8 + 0xC) = *(s32*)(lbl_804129E8 + 0xC) + *(s32*)(arg0 + 0x24);
+        *(s32*)(gSgDrawStats + 0xC) = *(s32*)(gSgDrawStats + 0xC) + *(s32*)(arg0 + 0x24);
         SgDrawQueue_SortByDepth(*(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
         SgDrawQueue_DrawList(arg0, *(u8**)(arg0 + 0x14), *(s32*)(arg0 + 0x24));
         *(s32*)(arg0 + 0x24) = 0;

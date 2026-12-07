@@ -11,7 +11,7 @@ typedef void (*ObjMethod14Fn)(void* obj, s32 arg);
 extern "C++" u8 gWorldState[];
 extern "C++" s32 gZoneResourceSize;
 extern "C++" void* gEventMgr;
-extern "C++" void* lbl_805FBBAC;
+extern "C++" void* gVoiceSfxHandle;
 
 extern "C" {
 void    ScopedLockCtor(ScopedLock* l);                                                   // 0x801F5384
@@ -125,10 +125,10 @@ void fn_8008FEAC(void) {
             }
         }
     }
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(0x58D10FEFU, 0, 0, 0, 0, 0);
 }

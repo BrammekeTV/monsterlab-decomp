@@ -4,7 +4,7 @@
 #include <math.h>
 
 extern "C++" {
-extern void* lbl_805FB5F8;  // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;  // 0x805FB5F8 (current camera)
 extern f32   lbl_805FF648;  // 0x805FF648 (0.0f)
 }
 
@@ -46,7 +46,7 @@ void SgNode_UpdateWorldTransform(u8* p) {
         f32 r1a = *(f32*)(xf + 0xC), r1b = *(f32*)(xf + 0x10), r1c = *(f32*)(xf + 0x14);
         f32 r2a = *(f32*)(xf + 0x18), r2b = *(f32*)(xf + 0x1C), r2c = *(f32*)(xf + 0x20);
         // Camera basis: flag bit 0 selects the set at +0x30, otherwise the set at +0x60.
-        u8* cam = (u8*)lbl_805FB5F8;
+        u8* cam = (u8*)gCurrentCamera;
         s32 o = (flags & 1) ? 0x30 : 0x60;
         f32 x0 = *(f32*)(cam + o + 0x00), y0 = *(f32*)(cam + o + 0x04), z0 = *(f32*)(cam + o + 0x08);
         f32 x1 = *(f32*)(cam + o + 0x0C), y1 = *(f32*)(cam + o + 0x10), z1 = *(f32*)(cam + o + 0x14);

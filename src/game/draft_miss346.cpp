@@ -32,8 +32,8 @@ void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    /
 extern f32 lbl_805FFAA8;  // 0x805FFAA8
 extern u8 gWorldState[];  // 0x803E6D00
 extern void* lbl_805FB700;  // 0x805FB700
-extern void* lbl_805FB704;  // 0x805FB704
-extern s32 lbl_805FB708;  // 0x805FB708
+extern void* gSubtitleTable;  // 0x805FB704
+extern s32 gSubtitleCount;  // 0x805FB708
 extern s32 lbl_805FB718;  // 0x805FB718
 }
 
@@ -236,7 +236,7 @@ void ParticleEmitter_EmitRibbonSegment(u8* arg0, f32* arg1, f32* arg2, f32* arg3
 
 // 0x801C63E4
 // Loads a text file into lbl_805FB700 and parses it line by line into the table at
-// lbl_805FB704 (0x10 bytes per line); returns 0 if the file cannot be opened.
+// gSubtitleTable (0x10 bytes per line); returns 0 if the file cannot be opened.
 s32 Subtitles_Load(const char* path) {
     u8 file[0x60];
     if (FileStream_Open(file, path, "rt") == 0) return 0;
@@ -246,11 +246,11 @@ s32 Subtitles_Load(const char* path) {
     s32 got = FileStream_Read(file, lbl_805FB700, FileStream_GetSize(file));
     ((char*)lbl_805FB700)[got] = 0;
     Subtitles_CountBlocks((char*)lbl_805FB700);
-    lbl_805FB704 = MemAllocDefault((u32)(lbl_805FB708 * 0x10));
+    gSubtitleTable = MemAllocDefault((u32)(gSubtitleCount * 0x10));
 
     char* p = (char*)lbl_805FB700;
     while (p != NULL && *p != 0) {
-        u8* entry = (u8*)lbl_805FB704 + off;
+        u8* entry = (u8*)gSubtitleTable + off;
         off += 0x10;
         char* next = Subtitles_ParseBlock(p, entry);
         p = fn_80338BC0(next, "\n");

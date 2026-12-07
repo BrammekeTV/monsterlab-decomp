@@ -57,22 +57,22 @@ void   OwnedMonster_Copy(u8* p, u8* b);                                        /
 extern u8   gLevelFlags[];                 // 0x80xxxxxx (0x20-byte records, hash at +4)
 extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
 extern ScriptFunc gScriptFuncs[];          // 0x80484230
-extern u32  lbl_80347E68[];                // 0x80347E68 (CRC32 table)
+extern u32  gCrc32Table[];                // 0x80347E68 (CRC32 table)
 extern u8   lbl_803B4DD0[];                // 0x803B4DD0 (+0x38: locale block, +0xC: case-fold table)
 extern u8   lbl_803C4298[];                // 0x803C4298
-extern s32  lbl_803C4E28[];                // 0x803C4E28 (combat part zone-loaded flags)
+extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_80413400[];                // 0x80413400
-extern u8   lbl_8048A8B4[];                // 0x8048A8B4 (ring buffer of 0x28-byte records)
-extern const char lbl_80354800[];          // 0x80354800 ("Not found")
-extern const char lbl_8035480C[];          // 0x8035480C ("NOT FOUND")
-extern const char lbl_8036045C[];          // 0x8036045C
-extern const char lbl_805F8200[];          // 0x805F8200 (empty string)
+extern u8   gAsyncFileQueue[];                // 0x8048A8B4 (ring buffer of 0x28-byte records)
+extern const char gStrNotFound[];          // 0x80354800 ("Not found")
+extern const char gStrNotFoundUpper[];          // 0x8035480C ("NOT FOUND")
+extern const char gLightningEffectName[];          // 0x8036045C
+extern const char gEmptyString[];          // 0x805F8200 (empty string)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
 extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
-extern u32  lbl_805FB1EC;                  // 0x805FB1EC (cached string hash)
-extern u8   lbl_805FB1F0;                  // 0x805FB1F0 (hash cached flag)
-extern u8   lbl_805FB710[];                // 0x805FB710 (default id record)
+extern u32  gLightningHashCache;                  // 0x805FB1EC (cached string hash)
+extern u8   gLightningHashCached;                  // 0x805FB1F0 (hash cached flag)
+extern u8   gDefaultNodeRef[];                // 0x805FB710 (default id record)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (handle table)
 extern u8*  lbl_805FBBE0;                  // 0x805FBBE0 (save block pointer)
 extern f32  lbl_80600028;                  // 0x80600028 (0.0)
@@ -114,18 +114,18 @@ static void EntryStepIndex(u8* entry, s32 delta) {
 // the hash is unknown, otherwise the entry of the matching string table (empty string when out of range).
 static const char* TextFromHash(u32 hash) {
     s32 id = TextIdFromHash(hash);
-    if (id == -1) return lbl_80354800;
+    if (id == -1) return gStrNotFound;
     if ((id & 0x80000000) && gStringTable2 != NULL) {
         const char** arr = *(const char***)((u8*)gStringTable2 + 0x0);
         if (arr != NULL && ((u32)id & 0x7FFFFFFFu) < *(u32*)((u8*)gStringTable2 + 0xC)) {
             return arr[(u32)id & 0x7FFFFFFFu];
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     const char** arr = *(const char***)((u8*)gStringTable + 0x0);
     if (arr != NULL && (u32)id < *(u32*)((u8*)gStringTable + 0xC)) return arr[id];
-    if (id == -1) return lbl_8035480C;
-    return lbl_805F8200;
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
 }
 
 // Value of action 1 (second == 0) or action 2 (second != 0) of inventory part a0, as shown in the
@@ -172,7 +172,7 @@ ScriptValue InventoryGetPartEnhancement(s32 a0) {
     }
     u8* arr = *(u8**)gStringTable;
     if (arr != NULL && *(u32*)((u8*)gStringTable + 0xC) > 0x471u) return *(ScriptValue*)(arr + 0x11C4);
-    return (ScriptValue)lbl_805F8200;
+    return (ScriptValue)gEmptyString;
 }
 
 // 0x800F22B4
@@ -187,7 +187,7 @@ ScriptValue InventoryGetPartDefect(s32 a0) {
     }
     u8* arr = *(u8**)gStringTable;
     if (arr != NULL && *(u32*)((u8*)gStringTable + 0xC) > 0x470u) return *(ScriptValue*)(arr + 0x11C0);
-    return (ScriptValue)lbl_805F8200;
+    return (ScriptValue)gEmptyString;
 }
 
 

@@ -64,13 +64,13 @@ extern u8   lbl_805FB06A;    // 0x805FB06A
 
 extern s32  lbl_805FB6AC;    // 0x805FB6AC
 extern s32  lbl_805FB6B8;    // 0x805FB6B8
-extern u8   lbl_805FB248[];  // 0x805FB248 (lab books section table pointer)
+extern u8   gLabBooksSections[];  // 0x805FB248 (lab books section table pointer)
 extern s32  lbl_805FB1D8[];  // 0x805FB1D8 (2 entries)
 extern s32  lbl_805FB1E0[];  // 0x805FB1E0 (2 entries)
 extern s32  lbl_8047C7AC;    // 0x8047C7AC
-extern u8   lbl_8047C760[];  // 0x8047C760 (particle effect manager)
-extern u8   lbl_8040E5F0[];  // 0x8040E5F0 (NIS effect manager)
-extern u8   lbl_80559D78[];  // 0x80559D78 (SFX voice table, 256 x 0x28)
+extern u8   gParticleEffectMgr[];  // 0x8047C760 (particle effect manager)
+extern u8   gFrameFx[];  // 0x8040E5F0 (NIS effect manager)
+extern u8   gSoundVoiceRecords[];  // 0x80559D78 (SFX voice table, 256 x 0x28)
 }
 
 extern "C" {
@@ -171,7 +171,7 @@ void SpawnParticleAtLocator(u32 a0, u32 a1) {
         pos[1] = *(f32*)(e + 0xC);
         pos[2] = *(f32*)(e + 0x10);
         pos[3] = 0.0f;
-        SpawnEffectAt(lbl_8047C760, a0, pos, 0);
+        SpawnEffectAt(gParticleEffectMgr, a0, pos, 0);
     }
 }
 

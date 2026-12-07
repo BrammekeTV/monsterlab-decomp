@@ -24,7 +24,7 @@ extern f32        lbl_80413390[12];  // 0x80413390 (last quad: 4 vertices xyz)
 
 extern s8         lbl_805FB668;      // 0x805FB668 (quad zeroed)
 
-extern u8         lbl_805FB50C;      // 0x805FB50C (GX shadow flags byte)
+extern u8         gGXShadowFlags;      // 0x805FB50C (GX shadow flags byte)
 }
 
 extern "C++" void* gScreenSets;  // 0x805FB654
@@ -189,9 +189,9 @@ f32* UIRfFont_DrawText(u8* ctx, u8* text, u32 width, u32* colors, s32 count, s32
 
     s8 ctrl[8] = {2, 3, 1, 4, 5, 10, 0, 0};
 
-    if (!(lbl_805FB50C & 2)) {
-        lbl_805FB50C = lbl_805FB50C | 2;
-        GxLineStateOn((lbl_805FB50C & 1) != 0);
+    if (!(gGXShadowFlags & 2)) {
+        gGXShadowFlags = gGXShadowFlags | 2;
+        GxLineStateOn((gGXShadowFlags & 1) != 0);
     }
 
     f32 lineY = 0.0f;  // f22: accumulated line offset

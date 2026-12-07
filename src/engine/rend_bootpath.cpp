@@ -13,7 +13,7 @@ extern f32 lbl_805F9220;                // 0x805F9220: projection near
 extern f32 lbl_805F9224;                // 0x805F9224: projection far
 extern u8  lbl_805F9230;                // 0x805F9230: cleared when the projection changes
 extern s32 lbl_805FB4B8;                // 0x805FB4B8: projection type (1 = orthographic)
-extern u8  lbl_805FB524;                // 0x805FB524: fog enabled
+extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 }
 
 // 0x801567CC
@@ -36,7 +36,7 @@ extern "C" void fn_801567CC(f32 halfX, f32 halfY, f32 n, f32 f) {
     for (int i = 0; i < 6; i++) GXWGFifo._f32 = lbl_80401030[i];
     GXWGFifo._u32 = 0;
 
-    if (lbl_805FB524) fn_80151264();
+    if (gFogEnabled) fn_80151264();
 }
 
 // 0x801499F8
@@ -115,7 +115,7 @@ extern "C" void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     for (int i = 0; i < 6; i++) GXWGFifo._f32 = lbl_80401030[i];
     GXWGFifo._u32 = 1;
 
-    if (lbl_805FB524) fn_80151264();
+    if (gFogEnabled) fn_80151264();
 }
 
 extern "C" {

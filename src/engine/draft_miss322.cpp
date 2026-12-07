@@ -132,13 +132,13 @@ f64   fn_8033F204(f64 x);                                        // 0x8033F204 (
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gIdPool[];              // 0x8048A8F0
 extern u8   lbl_80478570[];         // 0x80478570 (camera data: axes at +0xC/+0x18/+0x30, pos +0x3C, particle batch +0x48)
-extern void* lbl_805FB5F8;          // 0x805FB5F8 (current camera)
+extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 extern f32  lbl_805F95C8;           // 0x805F95C8 (150.0f)
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
 extern u8   lbl_8051DAD0[];         // 0x8051DAD0 (audio state block)
-extern u8   lbl_8051E6A8[];         // 0x8051E6A8 (sound voices, 0x114 each)
-extern u8   lbl_80524E28[];         // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
-extern f32  lbl_805F98C4;           // 0x805F98C4
+extern u8   gVoiceSlots[];         // 0x8051E6A8 (sound voices, 0x114 each)
+extern u8   gSoundTable[];         // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
+extern f32  gMasterVolume;           // 0x805F98C4
 extern f32  lbl_805F98C8;           // 0x805F98C8
 extern f32  lbl_805F98D0;           // 0x805F98D0
 extern f32  lbl_805F98D4;           // 0x805F98D4
@@ -152,7 +152,7 @@ extern s32  lbl_805FBA98;           // 0x805FBA98
 extern u8   lbl_805FBAA4;           // 0x805FBAA4
 extern s32  lbl_805FBAAC;           // 0x805FBAAC
 extern u8   lbl_805FBAD4;           // 0x805FBAD4
-extern s32  lbl_805FBAE0;           // 0x805FBAE0 (audio busy flag)
+extern s32  gAudioBusy;           // 0x805FBAE0 (audio busy flag)
 extern s32  lbl_805FBAE4;           // 0x805FBAE4 (slot serial)
 
 // Level (x10) clamped to s16 and moved to the high half-word, as the voice params want it.
@@ -211,15 +211,15 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
             if (lbl_805FBA94 == IdPoolNext(gIdPool)) return -1;
             if (lbl_805FBA8C != 0) {
                 // Release the slot that was waiting for this load.
-                s32 saved = lbl_805FBAE0;
-                lbl_805FBAE0 = 1;
+                s32 saved = gAudioBusy;
+                gAudioBusy = 1;
                 for (s32 i = 0; i < 0x60; i++) {
-                    if (*(u32*)(lbl_80524E28 + i * 0x58 + 0xC) == (u32)lbl_805FBA8C) {
-                        fn_801FF2A8(audio, *(s32*)(lbl_80524E28 + i * 0x58));
+                    if (*(u32*)(gSoundTable + i * 0x58 + 0xC) == (u32)lbl_805FBA8C) {
+                        fn_801FF2A8(audio, *(s32*)(gSoundTable + i * 0x58));
                         break;
                     }
                 }
-                lbl_805FBAE0 = saved;
+                gAudioBusy = saved;
                 lbl_805FBA8C = 0;
             }
             // Remember the request so it can be replayed once the data is loaded.
@@ -240,13 +240,13 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
         }
     }
 
-    s32 savedBusy = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
+    s32 savedBusy = gAudioBusy;
+    gAudioBusy = 1;
     if (lbl_805FBAA4 != 0 && *(s32*)(desc + 0x14) == 2) {
         *(void**)(*(u8**)(desc + 0x0) + 0x4) = *(void**)(lbl_8051DAD0 + 0x154);
     }
     if (*(void**)(*(u8**)(desc + 0x0) + 0x4) == NULL) {
-        lbl_805FBAE0 = savedBusy;
+        gAudioBusy = savedBusy;
         return -1;
     }
 
@@ -256,23 +256,23 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
         scale = lbl_805F98D0;
     } else if (kind < 2) {
         if (kind < 0) {
-            lbl_805FBAE0 = savedBusy;
+            gAudioBusy = savedBusy;
             return -1;
         }
         scale = lbl_805F98C8;
     } else if (kind >= 8) {
-        lbl_805FBAE0 = savedBusy;
+        gAudioBusy = savedBusy;
         return -1;
     } else if (kind >= 6) {
         scale = lbl_805F98D4;
     } else {
-        scale = lbl_805F98C4;
+        scale = gMasterVolume;
     }
 
     // Find a free slot in the sound table and reset it.
     u8* slot = NULL;
     for (s32 i = 0; i < 0x60; i++) {
-        u8* ent = lbl_80524E28 + i * 0x58;
+        u8* ent = gSoundTable + i * 0x58;
         if (*(s32*)(ent + 0x10) == 0) {
             s32 serial = lbl_805FBAE4;
             slot = ent;
@@ -295,7 +295,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
         }
     }
     if (slot == NULL) {
-        lbl_805FBAE0 = savedBusy;
+        gAudioBusy = savedBusy;
         return -1;
     }
 
@@ -344,10 +344,10 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     s32 vidx = Audio_FindFreeVoiceSlot(slot);
     if (vidx == -1) {
         *(s32*)(slot + 0x10) = 0;
-        lbl_805FBAE0 = savedBusy;
+        gAudioBusy = savedBusy;
         return -1;
     }
-    u8* voice = lbl_8051E6A8 + vidx * 0x114;
+    u8* voice = gVoiceSlots + vidx * 0x114;
     *(u8*)(voice + 0xFE) = 0;
     *(u8*)(voice + 0x105) = 0;
     *(u8*)(voice + 0xFC) = (u8)(*(u8*)(desc + 0x20) != 0);
@@ -361,7 +361,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     s32 h = AXAcquireVoice(*(s32*)(voice + 0x100), (void*)SoundVoice_OnFinished, voice);
     *(s32*)(voice + 0x0) = h;
     if (h == 0) {
-        lbl_805FBAE0 = savedBusy;
+        gAudioBusy = savedBusy;
         return -1;
     }
     *(s32*)(slot + 0x8) = vidx;
@@ -432,7 +432,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     if (*(s32*)(info + 0x0) == 0) {
         *(void**)(info + 0x4) = NULL;
     }
-    lbl_805FBAE0 = savedBusy;
+    gAudioBusy = savedBusy;
     return *(s32*)(slot + 0x0);
 }
 
@@ -444,7 +444,7 @@ void fn_801CBD40(u8* arg0) {
     u8* cam = lbl_80478570;
     u8* proto = *(u8**)(arg0 + 0x5C);
     u8* link = *(u8**)(proto + 0x1D8);
-    if (link == NULL || lbl_805FB5F8 == NULL) return;
+    if (link == NULL || gCurrentCamera == NULL) return;
     u8* batch = *(u8**)(link + 0x10);
     if (batch == NULL || *(s32*)(batch + 0x60) != 3) return;
     f32 scale = *(f32*)(batch + 0x54);

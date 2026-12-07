@@ -32,12 +32,12 @@ extern "C++" s32    gZoneResourceSize;
 extern s32    lbl_80375900;
 extern u8     lbl_803C4298[];
 
-extern u8     lbl_8047C7D8[];
+extern u8     gInputLock[];
 extern u32    lbl_805F81C0;
 extern "C++" u8     lbl_805FAECA;
 extern u8*    lbl_805FAF78;
 
-extern u8     lbl_805FB710[];
+extern u8     gDefaultNodeRef[];
 
 extern f32    lbl_805FED5C;
 }
@@ -47,7 +47,7 @@ extern "C" {
 // 0x8000B7A8
 void fn_8000B7A8(u8* arg0, s32 arg1, s32 arg2) {
     *(u8*)(lbl_803C4298 + 0x1D) = (u8)arg1;
-    fn_801B4160(lbl_8047C7D8);
+    fn_801B4160(gInputLock);
     if (!(*(s32*)(lbl_803C4298 + 0x3C) & 1)) {
         GameSetNextMode(0);
     } else {
@@ -108,16 +108,16 @@ void fn_801DFEA8(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x801ED554
-// Builds a 4-byte key from the default record (lbl_805FB710) or from arg1 (mode 2), looks it up,
+// Builds a 4-byte key from the default record (gDefaultNodeRef) or from arg1 (mode 2), looks it up,
 // and copies the found or default record into arg0.
 void fn_801ED554(u8* arg0, u8* arg1) {
     u8 key[4];
     u32 mode;
     u32 w;
 
-    key[0] = lbl_805FB710[0];
-    key[1] = lbl_805FB710[1];
-    *(u16*)(key + 0x2) = *(u16*)(lbl_805FB710 + 0x2);
+    key[0] = gDefaultNodeRef[0];
+    key[1] = gDefaultNodeRef[1];
+    *(u16*)(key + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
 
     // The reference word is read as a whole so the code does not depend on byte order.
     w = NodeRefWord(arg1);
@@ -133,9 +133,9 @@ void fn_801ED554(u8* arg0, u8* arg1) {
         arg0[0] = key[0];
         return;
     }
-    *(u16*)(arg0 + 0x2) = *(u16*)(lbl_805FB710 + 0x2);
-    arg0[1] = lbl_805FB710[1];
-    arg0[0] = lbl_805FB710[0];
+    *(u16*)(arg0 + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
+    arg0[1] = gDefaultNodeRef[1];
+    arg0[0] = gDefaultNodeRef[0];
 }
 
 // 0x8020ECB0

@@ -7,7 +7,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  lbl_805FB248[];                // 0x805FB248 (lab books section table pointer)
+extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 void fn_8011D6F4(u8* p);                  // 0x8011D6F4
 void fn_8011D708(u8* p);                  // 0x8011D708
@@ -40,9 +40,9 @@ static u8* CallHashVirt(u8* obj, u32 hash) {
     return fn(obj, hash);
 }
 
-// lbl_805FB248 -> table pointer -> +8 sub-object (NULL if the table is missing).
+// gLabBooksSections -> table pointer -> +8 sub-object (NULL if the table is missing).
 static u8* LabBooksSub(void) {
-    u8* top = *(u8**)lbl_805FB248;
+    u8* top = *(u8**)gLabBooksSections;
     if (top == 0) return 0;
     return *(u8**)(top + 8);
 }

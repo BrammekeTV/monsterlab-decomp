@@ -22,18 +22,18 @@ f32  sinf(f32 x);                                               // 0x8033F0A4 (M
 extern u8  lbl_80348950[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 lbl_80348AD0;       // 0x80348AD0
-extern s32 lbl_8040ADF0[8];    // 0x8040ADF0
-extern s32 lbl_8040AE10[8];    // 0x8040AE10
-extern u8  lbl_8040E260[];     // 0x8040E260 (effect handle pool)
-extern u8  lbl_805F9212;       // 0x805F9212
-extern s32 lbl_805FB4B0;       // 0x805FB4B0
+extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
+extern s32 gCachedTlutIndex[8];    // 0x8040AE10
+extern u8  gEffectHandlePool[];     // 0x8040E260 (effect handle pool)
+extern u8  gGXCopyFilter;       // 0x805F9212
+extern s32 gTextureLoadCounter;       // 0x805FB4B0
 extern s32 lbl_805FB4BC;       // 0x805FB4BC (current viewport index)
 extern s32 lbl_805FB4C0;       // 0x805FB4C0 (display-list recording flag)
 extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
 extern s32 lbl_805FB4C8;       // 0x805FB4C8 (render budget)
 extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
-extern u8  lbl_805FB50C;       // 0x805FB50C (GX shadow flags byte)
+extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 }
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
@@ -244,16 +244,16 @@ void fn_801C4338(u8* arg0) {
         if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
             Rend_NextDisplayList();
         }
-        if (!(lbl_805FB50C & 2)) {
-            lbl_805FB50C = lbl_805FB50C | 2;
-            GxLineStateOn((lbl_805FB50C & 1) != 0);
+        if (!(gGXShadowFlags & 2)) {
+            gGXShadowFlags = gGXShadowFlags | 2;
+            GxLineStateOn((gGXShadowFlags & 1) != 0);
         }
         GxBpWrite(0xFE000060);
         GxBpWrite(((u32)*(u8*)(f + 0x16) << 5) | 0x80000000u);
-        if ((u32)lbl_8040ADF0[0] != *(u32*)(f + 0x1C) || lbl_8040AE10[0] != 0) {
-            lbl_805FB4B0 = lbl_805FB4B0 + 1;
-            lbl_8040ADF0[0] = *(s32*)(f + 0x1C);
-            lbl_8040AE10[0] = 0;
+        if ((u32)gCachedTexImageAddr[0] != *(u32*)(f + 0x1C) || gCachedTlutIndex[0] != 0) {
+            gTextureLoadCounter = gTextureLoadCounter + 1;
+            gCachedTexImageAddr[0] = *(s32*)(f + 0x1C);
+            gCachedTlutIndex[0] = 0;
             u32 cfg = lbl_80348AD0;
             u8 texIdx = *(u8*)(f + 0x17);
             s32 second = *(s32*)(lbl_80348A10 + texIdx * 0x20);
@@ -281,15 +281,15 @@ void fn_801C4338(u8* arg0) {
         }
         GxBpWrite(((u32)*(u16*)(f + 0x8) - 1) | 0x30000000u);
         GxBpWrite(((u32)*(u16*)(f + 0xA) - 1) | 0x31000000u);
-    } else if (lbl_805FB50C & 2) {
-        u8 old = lbl_805FB50C;
-        lbl_805FB50C = old & ~2;
+    } else if (gGXShadowFlags & 2) {
+        u8 old = gGXShadowFlags;
+        gGXShadowFlags = old & ~2;
         GxLineStateOff((old & 1) != 0);
     }
 
     fn_80154358();
     Rend_LoadIdentityMatrix();
-    lbl_805FB50C = lbl_805FB50C & ~8;
+    gGXShadowFlags = gGXShadowFlags & ~8;
     GxBpWrite(0xFE00C000);
     GxBpWrite(0);
 
@@ -328,9 +328,9 @@ void fn_801C4338(u8* arg0) {
         src += 0x30;
     }
     fn_8014DB90(dst, pairs);
-    lbl_805FB50C = lbl_805FB50C | 8;
+    gGXShadowFlags = gGXShadowFlags | 8;
     GxBpWrite(0xFE00C000);
-    GxBpWrite((u32)lbl_805F9212 << 14);
+    GxBpWrite((u32)gGXCopyFilter << 14);
     fn_80154358();
     GxBpWrite(0xFE00000F);
     GxBpWrite(0x80000005);
@@ -434,7 +434,7 @@ void fn_801C9260(u8* arg0, u8* arg1, f32 farg0) {
         pos[0] = px;
         pos[1] = *(f32*)(arg0 + 0x14);
         pos[2] = *(f32*)(arg0 + 0x18);
-        EffectHandlePool_Find(lbl_8040E260, *(s32*)(arg0 + 0x78), pos);
+        EffectHandlePool_Find(gEffectHandlePool, *(s32*)(arg0 + 0x78), pos);
     }
 }
 

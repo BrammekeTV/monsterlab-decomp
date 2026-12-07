@@ -49,7 +49,7 @@ u8*   AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                   
 extern StringTable* gStringTable;          // 0x805FB910
 extern StringTable* gStringTable2;         // 0x805FB90C
 
-extern const char lbl_805F8200[];          // 0x805F8200 (empty string)
+extern const char gEmptyString[];          // 0x805F8200 (empty string)
 
 extern u8   lbl_803C4298[];                // 0x803C4298
 extern u8   lbl_80413400[];                // 0x80413400 (pointer-sized results)
@@ -60,7 +60,7 @@ extern u8*  lbl_805FAF78;                  // 0x805FAF78 (lightning manager)
 extern u8   lbl_805FB1B8;                  // 0x805FB1B8 (CompoundTask hash cached)
 extern const char* lbl_805FB258;           // 0x805FB258 (last enhancement text)
 
-extern u8   lbl_805FB710[];                // 0x805FB710 (color)
+extern u8   gDefaultNodeRef[];                // 0x805FB710 (color)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern u8*  lbl_805FBBE0;                  // 0x805FBBE0 (save block pointer)
 extern u32  lbl_806010F0;                  // 0x806010F0 (hash of "CompoundTask")
@@ -119,9 +119,9 @@ void* EnhancementGetTexture(s32 arg0) {
     if (id == -1) {
         text = "Not found";
     } else if ((id & 0x80000000) && gStringTable2 != NULL) {
-        text = StringTableEntry(gStringTable2, (u32)id & 0x7FFFFFFFu, lbl_805F8200);
+        text = StringTableEntry(gStringTable2, (u32)id & 0x7FFFFFFFu, gEmptyString);
     } else {
-        text = StringTableEntry(gStringTable, (u32)id, lbl_805F8200);
+        text = StringTableEntry(gStringTable, (u32)id, gEmptyString);
     }
     lbl_805FB258 = text;
 
@@ -201,9 +201,9 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
     }
 
     u8 tail[4];
-    tail[0] = lbl_805FB710[0];
-    tail[1] = lbl_805FB710[1];
-    *(u16*)(tail + 2) = *(u16*)(lbl_805FB710 + 2);
+    tail[0] = gDefaultNodeRef[0];
+    tail[1] = gDefaultNodeRef[1];
+    *(u16*)(tail + 2) = *(u16*)(gDefaultNodeRef + 2);
     u8 head[4];
     head[0] = tint[0];
     head[1] = tint[1];

@@ -76,11 +76,11 @@ extern u8 gWorldState[];                // 0x803E6D00 (first word: world pointer
 extern u8 lbl_803C4298[];               // 0x803C4298
 extern u8* lbl_803C7404;                // 0x803C7404 (memory pool records, 0x20 bytes each)
 
-extern u8 lbl_8047C760[];               // 0x8047C760 (effect manager)
+extern u8 gParticleEffectMgr[];               // 0x8047C760 (effect manager)
 extern u8 lbl_8047CAC0[];               // 0x8047CAC0 (engine heaps, second one at +0x394)
-extern u8 lbl_80556AB0[];               // 0x80556AB0 (connection lock object)
+extern u8 gConnectionLock[];               // 0x80556AB0 (connection lock object)
 
-extern s32 lbl_805F95F8;                // 0x805F95F8 (current memory pool index, -1 = none)
+extern s32 gCurrentMemPool;                // 0x805F95F8 (current memory pool index, -1 = none)
 extern u8* lbl_805FAF78;                // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
 extern s32 lbl_805FB368;                // 0x805FB368
@@ -97,9 +97,9 @@ extern u32 lbl_805FB7D4;                // 0x805FB7D4 (alloc call counter, low w
 extern u32 lbl_805FB7D8;                // 0x805FB7D8 (free call counter, high word)
 extern u32 lbl_805FB7DC;                // 0x805FB7DC (free call counter, low word)
 extern u8 lbl_805FB7E1;                 // 0x805FB7E1 (pool allocation disabled flag)
-extern s32 lbl_805FBB48;                // 0x805FBB48 (connection nesting counter)
+extern s32 gConnectionNesting;                // 0x805FBB48 (connection nesting counter)
 extern s32 lbl_805FBB64;                // 0x805FBB64
-extern void* lbl_805FBBAC;              // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;              // 0x805FBBAC (voice SFX handle)
 
 }
 
@@ -142,10 +142,10 @@ s32 LT_SelectPartIndex(s32 arg0) {
             SysSprintf(buf, "%d/%d", (sel + 1) % (last + 1), last, sel + 1);
             UISetText(text, buf, 1);
         }
-        if (lbl_805FBBAC == NULL) {
+        if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) v = fn_80209814(v);
-            lbl_805FBBAC = v;
+            gVoiceSfxHandle = v;
         }
         PlaySound(0x175183F7u, 0, 0, 0, 0, 0);
     }
@@ -270,8 +270,8 @@ void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate) {
     u8* slot = *(u8**)(p + 0x4) + off + so;
     u8* item = *(u8**)(slot + 0x88);
     if (item != NULL) {
-        if (immediate != 0) fn_801C83AC(lbl_8047C760, item);
-        else fn_801C849C(lbl_8047C760, item);
+        if (immediate != 0) fn_801C83AC(gParticleEffectMgr, item);
+        else fn_801C849C(gParticleEffectMgr, item);
         *(s32*)(*(u8**)(p + 0x4) + off + so + 0x88) = 0;
         *(s32*)(*(u8**)(p + 0x4) + off + so + 0x68) = 0;
         *(s32*)(*(u8**)(p + 0x4) + off + so + 0xA8) = 0;
@@ -341,23 +341,23 @@ void LoginPoller(void) {
             GameFlowSignal(0x0A22EBA3, 0, 0);
             return;
         }
-        OSLockMutex(lbl_80556AB0);
-        lbl_805FBB48 += 1;
+        OSLockMutex(gConnectionLock);
+        gConnectionNesting += 1;
         SaveManager_SaveOptions();
         GameFlowSignal((s32)0xB90F7B7Du, 0, 0);
         fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
-        OSUnlockMutex(lbl_80556AB0);
-        lbl_805FBB48 -= 1;
+        OSUnlockMutex(gConnectionLock);
+        gConnectionNesting -= 1;
     }
 }
 
 // 0x801D4A90
-// Engine allocator. In pool mode (pool index lbl_805F95F8 >= 0 and flag 0x80 / 0x100 set) bumps
+// Engine allocator. In pool mode (pool index gCurrentMemPool >= 0 and flag 0x80 / 0x100 set) bumps
 // the pool record's cursor (record: cursor +0xC, end +0x10, stats +0x14/+0x18/+0x1C), falling back
 // to the default allocator when the pool is exhausted. Otherwise allocates from the main heap,
 // then from the second heap if it is enabled.
 void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
-    s32 pool = lbl_805F95F8;
+    s32 pool = gCurrentMemPool;
     u32 f = 0;
     if (pool >= 0) f = flags;
     s32 idx = (pool == 0x1FF) ? 0 : pool;

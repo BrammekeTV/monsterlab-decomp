@@ -61,7 +61,7 @@ static EngineMemCallbacks  sRendMemCallbacks;    ORIG(0x8047C614)
 extern u8                  gCamera[];            ORIG(0x8047C640)
 extern u8                  gWorldState[];        ORIG(0x803E6D00) // byte at 0xF5: split-update mode
 extern u8                  lbl_8040D500[];
-extern u8                  lbl_8047C760[], lbl_8047C790[], lbl_8047C7AC[];
+extern u8                  gParticleEffectMgr[], gEffectEntryList[], lbl_8047C7AC[];
 extern u8                  lbl_80401108[];
 s32                        gRendInitialized = 1; ORIG(0x805F9610)
 s32                        gRendTexelsInMEM2 = -1;   ORIG(0x805F95F8) // >= 0: texels/CLUTs get flag 0x80
@@ -71,7 +71,7 @@ static EngineFrameCallback sFrameCallback;       ORIG(0x805FB784)
 static s32                 sEngineSuspended;     ORIG(0x805FB788)
 s32                 sEngineSuspendRequest; ORIG(0x805FB78C)
 u8                         gMainHeap[0x728];     ORIG(0x8047CAC0) // two heap states of 0x394 bytes (see heap_alloc.cpp)
-extern u8                  lbl_8047C7D8[], lbl_8047C7F0[];
+extern u8                  gInputLock[], lbl_8047C7F0[];
 s32                        sPendingWorldReset;   ORIG(0x805FB790)
 static GameSettings*       sGameSettings;        ORIG(0x805FB794)
 extern s32                 gHomeMenuOpen;        ORIG(0x805FB51C)
@@ -117,7 +117,7 @@ void CoreInit(void* ctx) {
     fn_80146A74();
     PadInit();
     CameraInit(gCamera);
-    fn_801B402C(lbl_8047C7D8);
+    fn_801B402C(gInputLock);
 }
 
 // 0x801D5674
@@ -312,9 +312,9 @@ extern "C" void EngineFrame(void) {
         fn_8016FB20(gMainView);
 
         if (sPendingWorldReset) {
-            fn_801CB414(lbl_8047C760, 0);
+            fn_801CB414(gParticleEffectMgr, 0);
             WorldGetField0C(gWorldState);   // result unused
-            fn_801BE3A4(lbl_8047C790);
+            fn_801BE3A4(gEffectEntryList);
             fn_801C3A64(lbl_8047C7AC);
             sPendingWorldReset = 0;
         }

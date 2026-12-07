@@ -20,9 +20,9 @@ extern u8*  lbl_805FBBE0;                       // 0x805FBBE0 (save block pointe
 
 extern f32  lbl_80346C70[];                     // 0x80346C70 (float table)
 
-extern const char lbl_805F8200[];               // 0x805F8200 (empty string)
-extern const char lbl_80354800[];               // 0x80354800 (string)
-extern const char lbl_8035480C[];               // 0x8035480C (string)
+extern const char gEmptyString[];               // 0x805F8200 (empty string)
+extern const char gStrNotFound[];               // 0x80354800 (string)
+extern const char gStrNotFoundUpper[];               // 0x8035480C (string)
 
 // 0x800FA564
 // Table row (+0x8) of the chosen experiment ingredient; 0 when no ingredient is chosen.
@@ -101,12 +101,12 @@ void* GetTHIS(void* a0) {
 }
 
 // 0x801401FC
-// Text for an id: 0xFFFFFFFF gives lbl_80354800; ids with bit 31 index gStringTable2 (id & 0x7FFFFFFF),
+// Text for an id: 0xFFFFFFFF gives gStrNotFound; ids with bit 31 index gStringTable2 (id & 0x7FFFFFFF),
 // others index gStringTable; anything else gives the empty string.
 const char* GetText(s32 id) {
     u32 uid = (u32)id;
     if (uid + 0x10000u == 0xFFFFu) {
-        return lbl_80354800;
+        return gStrNotFound;
     }
     if ((uid & 0x80000000u) && gStringTable2 != NULL) {
         u8* tbl2 = (u8*)gStringTable2;
@@ -115,7 +115,7 @@ const char* GetText(s32 id) {
         if (strings2 != NULL && idx < *(u32*)(tbl2 + 0xC)) {
             return strings2[idx];
         }
-        return lbl_805F8200;
+        return gEmptyString;
     }
     {
         u8* tbl = (u8*)gStringTable;
@@ -125,9 +125,9 @@ const char* GetText(s32 id) {
         }
     }
     if (uid + 0x10000u == 0xFFFFu) {
-        return lbl_8035480C;
+        return gStrNotFoundUpper;
     }
-    return lbl_805F8200;
+    return gEmptyString;
 }
 
 }  // extern "C"

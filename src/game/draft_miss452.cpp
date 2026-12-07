@@ -5,9 +5,9 @@
 
 extern "C++" void* gEventMgr;           // 0x805FB6C8
 extern u8* lbl_805FB830;                // 0x805FB830 (list of queued beam records)
-extern s32 lbl_805FBAE0;                // 0x805FBAE0 (audio busy flag)
-extern u8 lbl_80524E28[];               // 0x80524E28 (sound table, 0x60 entries of 0x58 bytes)
-extern u8 lbl_8047C7D8[];               // 0x8047C7D8
+extern s32 gAudioBusy;                // 0x805FBAE0 (audio busy flag)
+extern u8 gSoundTable[];               // 0x80524E28 (sound table, 0x60 entries of 0x58 bytes)
+extern u8 gInputLock[];               // 0x8047C7D8
 
 extern f32 lbl_805FE2C8;                // float constant (zero)
 extern f32 lbl_805FE308;                // float constant
@@ -173,11 +173,11 @@ void fn_801D87B4(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 
 
 // 0x801FF590
 // Releases every sound voice in the sound table whose record zone (signed halfword +0xE) equals
-// zone. lbl_805FBAE0 is held at 1 while it runs.
+// zone. gAudioBusy is held at 1 while it runs.
 void fn_801FF590(u8* audio, s32 zone) {
-    s32 saved = lbl_805FBAE0;
-    lbl_805FBAE0 = 1;
-    u8* entry = lbl_80524E28;
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
+    u8* entry = gSoundTable;
     for (s32 i = 0; i < 0x60; i++, entry += 0x58) {
         if (*(s32*)(entry + 0x10) != 0) {
             u8* rec = *(u8**)(entry + 0xC);
@@ -186,12 +186,12 @@ void fn_801FF590(u8* audio, s32 zone) {
             }
         }
     }
-    lbl_805FBAE0 = saved;
+    gAudioBusy = saved;
 }
 
 // 0x8003FA08
 // Refreshes the object's choice state: fills the inner block when empty, recomputes the flag at
-// obj+0x50 from the global at lbl_8047C7D8, then runs the choice step (apply and finish, or only
+// obj+0x50 from the global at gInputLock, then runs the choice step (apply and finish, or only
 // finish) depending on the result.
 void DebugMenuSelection_Update(u8* obj) {
     u8 choice[12];
@@ -201,7 +201,7 @@ void DebugMenuSelection_Update(u8* obj) {
     }
     u8* inner2 = *(u8**)(obj + 0x4C);
     s32 cur = *(s32*)(inner2 + 0x84);
-    u8 match = (fn_801B41F0(lbl_8047C7D8, inner2) == cur);
+    u8 match = (fn_801B41F0(gInputLock, inner2) == cur);
     u8* inner3 = *(u8**)(obj + 0x4C);
     if (*(u8*)(inner3 + 0x98) == 0 || (match == 1 && *(u8*)(obj + 0x50) == 0)) {
         DebugActionMenu_Build(inner3, *(s32*)(obj + 0x8));

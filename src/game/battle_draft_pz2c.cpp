@@ -16,7 +16,7 @@ extern u8 lbl_80536280[];             // 0x80536280 (ring buffer, 129 slots of 0
 extern u8 lbl_80556A80[];             // 0x80556A80 (sync object)
 extern u16 lbl_805FBB44;              // 0x805FBB44 (counter)
 extern u8 gAudio[];                   // audio manager object
-extern u8 lbl_80559D78[];             // 0x80559D78 (0x28-byte audio voice records)
+extern u8 gSoundVoiceRecords[];             // 0x80559D78 (0x28-byte audio voice records)
 extern f32 lbl_806004F0;              // 0x806004F0 (lower volume bound)
 extern f32 lbl_806004F4;              // 0x806004F4 (upper volume bound)
 extern s32 lbl_80349620[];            // 0x80349620 (s32 table)

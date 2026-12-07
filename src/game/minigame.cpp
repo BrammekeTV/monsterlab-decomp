@@ -73,7 +73,7 @@ extern u8   lbl_80355940[];             // 0x80355940 (4 ints, reset to -1)
 
 extern u8   lbl_80355970[];             // 0x80355970
 
-extern u8   lbl_8047C760[];             // 0x8047C760 (effect manager)
+extern u8   gParticleEffectMgr[];             // 0x8047C760 (effect manager)
 
 extern f32  lbl_805FC8E0;               // 0x805FC8E0 (float constant)
 
@@ -103,7 +103,7 @@ extern s32  lbl_805FAFA4;               // 0x805FAFA4
 
 extern s32  lbl_805FAFA8;               // 0x805FAFA8
 
-extern u8*  lbl_805FB134;               // 0x805FB134 (experiment object)
+extern u8*  gCurrentExperiment;               // 0x805FB134 (experiment object)
 
 extern u8*  lbl_805FBBE0;               // 0x805FBBE0 (save block pointer)
 
@@ -167,7 +167,7 @@ extern f32   lbl_80346780[];       // 0x80346780
 
 extern f32   lbl_80346790[];       // 0x80346790
 
-extern void* lbl_805FBBAC;         // 0x805FBBAC (voice SFX handle)
+extern void* gVoiceSfxHandle;         // 0x805FBBAC (voice SFX handle)
 }
 
 typedef u8*  (*GetSubFn)(u8*);
@@ -188,7 +188,7 @@ struct StringTable;
 
 extern "C++" StringTable* gStringTable;                         // 0x805FB910
 
-extern const char lbl_805F8200[];                               // 0x805F8200 (empty string)
+extern const char gEmptyString[];                               // 0x805F8200 (empty string)
 
 extern "C" {
 f32   fn_8018BE30(u8* p, f32 t);                                     // 0x8018BE30
@@ -355,7 +355,7 @@ extern void* lbl_805FAFE0;
 
 void ScreenSetsFlush(void* sets);
 
-extern u8   lbl_805FB0E0;                       // 0x805FB0E0 (byte flag)
+extern u8   gConversationStarted;                       // 0x805FB0E0 (byte flag)
 }
 
 typedef void (*VFnS32)(void* self, s32 a);             // virtual slot (self, int)
@@ -746,14 +746,14 @@ extern "C" {
 // Shows string table entry strIdx on the hint element, speaks the voice line and plays sfx.
 static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     u8* strs = *(u8**)gStringTable;
-    const char* text = lbl_805F8200;
+    const char* text = gEmptyString;
     if (strs != NULL && *(u32*)((u8*)gStringTable + 0xC) > strIdx) text = *(const char**)(strs + strIdx * 4);
     UISetText(el, text, 0);
     UIElement_AttachAnimPlayer(el, aux, 0xA);
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = fn_80209814(v);
-        lbl_805FBBAC = v;
+        gVoiceSfxHandle = v;
     }
     PlaySound(sndHash, 0, 0, 0, 0, 0);
 }
@@ -768,14 +768,14 @@ static inline void MarkTransformDirty(u8* def) {
 }
 
 extern "C" {
-// Allocates and constructs a lab experiment object, installs it in lbl_805FB134 and switches
+// Allocates and constructs a lab experiment object, installs it in gCurrentExperiment and switches
 // the save system's game state to `state` (remembering the previous one).
 static void LabStartExperiment(s32 size, u8* (*ctor)(u8*), s32 state) {
     u8* obj = (u8*)MemAllocCounted(size);
     if (obj != NULL) {
         obj = ctor(obj);
     }
-    lbl_805FB134 = obj;
+    gCurrentExperiment = obj;
     u8* s = gSaveSystem;
     s32 old = *(s32*)(s + 0x108);
     *(s32*)(s + 0x10C) = old;
@@ -795,7 +795,7 @@ static void ObjControllerCall(u8* o, s32 arg) {
 // must have the float at +0x6C >= 2.0 and none of the four sound handles may still be playing.
 // (The original reads +0x6C even through a NULL object; NULL is treated as "not ready" here.)
 static BOOL ChatterReady(void) {
-    u8* obj = lbl_805FB134;
+    u8* obj = gCurrentExperiment;
     if (obj != NULL && *(s32*)obj != 0) obj = NULL;
     if (obj == NULL || !(*(f32*)(obj + 0x6C) >= 2.0f)) return 0;   // lbl_805FC908
     for (s32 i = 0; i < 4; i++) {
@@ -1118,8 +1118,8 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     if (prop != 0) {
         NISCamera_SetPropFlag(prop);
     }
-    *(s32*)(p + 0x8C) = *(s32*)(lbl_8047C760 + 0x24);
-    *(s32*)(p + 0x88) = fn_801C79A4(lbl_8047C760);
+    *(s32*)(p + 0x8C) = *(s32*)(gParticleEffectMgr + 0x24);
+    *(s32*)(p + 0x88) = fn_801C79A4(gParticleEffectMgr);
     *(s32*)(lbl_80355940 + 0x0) = -1;
     *(s32*)(lbl_80355940 + 0x4) = -1;
     *(s32*)(lbl_80355940 + 0x8) = -1;
@@ -1133,9 +1133,9 @@ u8* Challenge_Delete(u8* p, s32 del) {
     if (p != 0) {
         *(s32*)(p + 0x68) = 0;
         *(u8**)(p + 0x4) = lbl_80355970;
-        Challenge_ReleaseSlot(lbl_8047C760, *(s32*)(p + 0x88));
-        *(s32*)(lbl_8047C760 + 0x24) = *(s32*)(p + 0x8C);
-        // asm passes the leftover r3 (address of lbl_8047C760) as the id; not representable on x64
+        Challenge_ReleaseSlot(gParticleEffectMgr, *(s32*)(p + 0x88));
+        *(s32*)(gParticleEffectMgr + 0x24) = *(s32*)(p + 0x8C);
+        // asm passes the leftover r3 (address of gParticleEffectMgr) as the id; not representable on x64
         u8* prop = fn_800E4D7C(0);
         if (prop != 0) {
             NISCamera_ClearPropFlag(prop);
@@ -1149,7 +1149,7 @@ u8* Challenge_Delete(u8* p, s32 del) {
 // Return the pointer cell when it is null or its first word is 0.
 // 0x80021750
 extern "C" u8* fn_80021750(void) {
-    u8* p = lbl_805FB134;
+    u8* p = gCurrentExperiment;
     if (p == 0) return p;
     if (*(s32*)p == 0) return p;
     return 0;
@@ -1232,13 +1232,13 @@ void ChallengeStart(u32 hash) {
 // Ends the experiment: unpauses audio, destroys the experiment object, and in phase 4 swaps
 // the two save-block slots at +0x108/+0x10C.
 void ChallengeEnd(void) {
-    if (lbl_805FB134 != 0) {
+    if (gCurrentExperiment != 0) {
         AudioSetPaused(gAudio, 0);
-        if (lbl_805FB134 != 0) {
-            u8* obj = lbl_805FB134;
+        if (gCurrentExperiment != 0) {
+            u8* obj = gCurrentExperiment;
             (*(VFn2*)(*(u8**)(obj + 0x4) + 0x8))(obj, 1);
         }
-        lbl_805FB134 = 0;
+        gCurrentExperiment = 0;
         if (WorldGetPhase(gGame + 0xD5F0) == 4) {
             fn_800D83B8(gGame + 0xD5F0, *(s32*)(gWorldState + 0x1E0));
             u8* sb = lbl_805FBBE0;
@@ -1329,7 +1329,7 @@ void Challenge_UpdateHints(u8* arg0, f32 dt) {
 // Stops the timer: stores the elapsed time and records the best time for the experiment.
 void Challenge_StopTimer(u8* p) {
     lbl_805FAF9B = 1;
-    u8* obj = lbl_805FB134;
+    u8* obj = gCurrentExperiment;
     lbl_805FAF90 = (s32)*(f32*)(p + 0x6C);
     if (obj != 0 && *(s32*)obj != 0) {
         obj = 0;
@@ -1415,7 +1415,7 @@ extern "C" {
 // item record, or a part when no item is selected) and its icon texture.
 void ChallengeRefreshRewardScreen(void) {
     u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    u8* exp = lbl_805FB134;
+    u8* exp = gCurrentExperiment;
     if (exp != NULL && *(s32*)exp != 0) exp = NULL;
     Rec4C rec = *(Rec4C*)(*(u8**)(gGameDb->data + 0x80E0) + *(s32*)(exp + 0x7C) * 0x4C);
     if (set == NULL) return;
@@ -1494,11 +1494,11 @@ void Challenge_PlayChatter1(void) {
 }
 
 // 0x80023044
-// Occasional ambient sound for the experiment object: when it is active (lbl_805FB134 with tag 0)
+// Occasional ambient sound for the experiment object: when it is active (gCurrentExperiment with tag 0)
 // and its value at +0x6C is at least 2.0 and none of the four handles at lbl_80355940 is
 // still playing, there is a 67 percent chance to start a sound into handle slot 3.
 void Challenge_PlayChatter3(void) {
-    u8* obj = lbl_805FB134;
+    u8* obj = gCurrentExperiment;
     if (obj != NULL && *(s32*)obj != 0) obj = NULL;
     f32 v = obj != NULL ? *(f32*)(obj + 0x6C) : 0.0f;
     s32 idle;
@@ -1527,7 +1527,7 @@ void Challenge_PlayChatter3(void) {
 // (The original reads +0x6C even through a NULL object.)
 void Challenge_PlayChatter2(void) {
     BOOL ready;
-    u8* obj = lbl_805FB134;
+    u8* obj = gCurrentExperiment;
     if (obj != NULL && *(s32*)obj != 0) obj = NULL;
     if (*(f32*)(obj + 0x6C) < 2.0f) {
         ready = FALSE;
@@ -3181,17 +3181,17 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
             pos[1] = *(f32*)(node + 0xC);
             pos[2] = *(f32*)(node + 0x10);
             pos[3] = 0.0f;
-            ((SpawnFn)SpawnEffectAt)(lbl_8047C760, 0xFDB35BFEu, pos, obj + 0x36C + i * 4);  // 4th arg: handle slot
-            if (lbl_805FBBAC == NULL) {
+            ((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, 0xFDB35BFEu, pos, obj + 0x36C + i * 4);  // 4th arg: handle slot
+            if (gVoiceSfxHandle == NULL) {
                 void* h = MemAllocCounted(1);
                 if (h != NULL) h = fn_80209814(h);
-                lbl_805FBBAC = h;
+                gVoiceSfxHandle = h;
             }
             PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
         } else {
             u8* fx = *(u8**)(obj + 0x36C + i * 4);
             if (fx != NULL) {
-                fn_801C849C(lbl_8047C760, fx);
+                fn_801C849C(gParticleEffectMgr, fx);
                 *(u8**)(obj + 0x36C + i * 4) = NULL;
             }
         }
@@ -4309,7 +4309,7 @@ void BrainHand_GetHoldPos(f32* arg0, u8* arg1) {
 // (0 and unknown -> 0xBA036DE3, 1 -> 0x0C9524AC, 2 -> 0xFD805850); a3 != 0 sends event 0x4F9213C1
 // to every live character that qualifies.
 void ShowInstructionScreen(u32 a0, u32 a1, BOOL a2, u32 a3) {
-    if (lbl_805FB0E0 == 0) ScreenSetsActivate(gScreenSets, 0x7A1060A7u);
+    if (gConversationStarted == 0) ScreenSetsActivate(gScreenSets, 0x7A1060A7u);
     UIScreen_Push(0x0C4FC83Bu);
     UIText_SetString_TextID(0xA0139595u, a0);
     UIText_SetString_TextID(0x0281E9F9u, a1);
@@ -4334,10 +4334,10 @@ void ShowInstructionScreen(u32 a0, u32 a1, BOOL a2, u32 a3) {
 }
 
 // 0x800EFB88
-// Hides the instruction screen: flushes the screen sets unless lbl_805FB0E0 is set, hides three
+// Hides the instruction screen: flushes the screen sets unless gConversationStarted is set, hides three
 // UI elements, pops the screen, and unpauses the exploration characters when a0 is nonzero.
 void HideInstructionScreen(u32 a0) {
-    if (lbl_805FB0E0 == 0) {
+    if (gConversationStarted == 0) {
         ScreenSetsFlush(gScreenSets);
     }
     UIElement_SetVisibleFlag(0xBA036DE3u, 0u);
@@ -4514,10 +4514,10 @@ static void LockedVCall14(u8* obj) {
 extern "C" {
 // Handle of the voice SFX; created on first use (shared by BrainToss_ResetGame).
 static void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 }
@@ -4596,18 +4596,18 @@ u8* BrainToss_Delete(u8* p, s32 del) {
             pos[1] = *(f32*)(obj + 0xC);
             pos[2] = *(f32*)(obj + 0x10);
             pos[3] = lbl_805FD770;
-            SpawnEffectAt(lbl_8047C760, 0xFDB35BFEu, pos, slot);
+            SpawnEffectAt(gParticleEffectMgr, 0xFDB35BFEu, pos, slot);
             EnsureVoiceHandle();
             PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
         } else if (*slot != NULL) {
-            fn_801C849C(lbl_8047C760, *slot);
+            fn_801C849C(gParticleEffectMgr, *slot);
             *slot = NULL;
         }
     }
 
     fn_801B3378(fn_801B3308(), p + 0xC8);
     EnsureVoiceHandle();
-    fn_8020B1D4(lbl_805FBBAC, 0);
+    fn_8020B1D4(gVoiceSfxHandle, 0);
     ThrowRecognizer_Delete(p + 0xC8, -1);
     ExperimentBase_Delete(p, 0);
     if (del > 0) operator_delete(p);
@@ -4853,13 +4853,13 @@ void BrainToss_ResetGame(u8* arg0) {
         if ((mask >> i) & 1) {
             u8* rec = *(u8**)(arg0 + 4 * i + 0x354);
             f32 pos[4] = {*(f32*)(rec + 0x8), *(f32*)(rec + 0xC), *(f32*)(rec + 0x10), f31};
-            SpawnEffectAt(lbl_8047C760, 0xFDB35BFEu, pos, (u8**)(arg0 + 0x36C + 4 * i));
+            SpawnEffectAt(gParticleEffectMgr, 0xFDB35BFEu, pos, (u8**)(arg0 + 0x36C + 4 * i));
             EnsureVoiceHandle();
             PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
         } else {
             u8* item = *(u8**)(arg0 + 0x36C + 4 * i);
             if (item != NULL) {
-                fn_801C849C(lbl_8047C760, item);
+                fn_801C849C(gParticleEffectMgr, item);
                 *(u8**)(arg0 + 0x36C + 4 * i) = NULL;
             }
         }
@@ -4867,7 +4867,7 @@ void BrainToss_ResetGame(u8* arg0) {
 
     fn_801B3378(fn_801B3308(), arg0 + 0xC8);
     EnsureVoiceHandle();
-    fn_8020B1D4(lbl_805FBBAC, 0);
+    fn_8020B1D4(gVoiceSfxHandle, 0);
     BrainToss_Init(arg0);
 }
 }

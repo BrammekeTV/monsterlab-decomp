@@ -6,7 +6,7 @@ extern "C" {
 }
 
 // Data labels (global scope, same linkage as the other files that name them).
-extern u8* lbl_805FB2E8;      // list of event targets, written by fn_80126878
+extern u8* gEventTargetList;      // list of event targets, written by fn_80126878
 extern u8 lbl_804DD0F0[];     // global object handle for BumpPool_StaticInit
 extern u8 lbl_804DD100[];     // bump pool block (see fn_801EE144)
 extern u8 lbl_803E6CE0[];     // 12-byte float block written by fn_80126878
@@ -54,7 +54,7 @@ void fn_80126878(void) {
     if (var != NULL) {
         EventTargetList_Reset(var);
     }
-    lbl_805FB2E8 = var;
+    gEventTargetList = var;
 }
 
 // 0x801EFFFC

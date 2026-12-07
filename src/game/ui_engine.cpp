@@ -57,11 +57,11 @@ extern "C++" s32 gScreenWidth;      // 0x805F9388
 
 extern "C++" s32 gScreenHeight;     // 0x805F938C
 
-extern u8 lbl_8047C7D8[];           // 0x8047C7D8
+extern u8 gInputLock[];           // 0x8047C7D8
 
 extern void* lbl_805FB658;          // 0x805FB658 (global render object)
 
-extern void* lbl_805FB670;          // 0x805FB670
+extern void* gUIPadState;          // 0x805FB670
 
 extern "C" {
 s32 UIElement_UpdateTransformCallback(void* obj);                                      // 0x8018D534 (callback, address only)
@@ -117,9 +117,9 @@ s32 UIEngine_Update(u8* sets, f32 dt) {
     if (*(s32*)(sets + 0x84) == 0) {
         return 0;
     }
-    if (lbl_8047C7D8[0] == 0) {
-        UIInput_Update((u8*)lbl_805FB670, t);
-        u32 pad = UIInput_PressedMask(lbl_805FB670);
+    if (gInputLock[0] == 0) {
+        UIInput_Update((u8*)gUIPadState, t);
+        u32 pad = UIInput_PressedMask(gUIPadState);
         if (pad & 0x1000) UIEvent_SendToTopScreen(0x23369815u);
         if (pad & 0x2000) UIEvent_SendToTopScreen(0xF777A7CAu);
         if (pad & 0x10) UIEvent_SendToTopScreen(0xBA3FC9AFu);
@@ -157,7 +157,7 @@ s32 UIEngine_Update(u8* sets, f32 dt) {
 }
 
 // 0x8018D428
-// UI engine allocator: when lbl_805F95F8 > 0 allocates through fn_801D5584 with a
+// UI engine allocator: when gCurrentMemPool > 0 allocates through fn_801D5584 with a
 // "ui engine: <tag>" name ("zone_malloc" zone), otherwise from the heap lbl_80412BF8.
 void* UIEngineAlloc(s32 arg0, const char* arg1, const char* arg2, s32 arg3) {
     char name[0x400];

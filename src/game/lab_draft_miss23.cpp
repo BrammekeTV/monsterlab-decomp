@@ -42,14 +42,14 @@ void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags); 
 extern u8  gIdPool[];                  // 0x8048A8F0
 extern u8  lbl_803C4298[];             // 0x803C4298
 extern u8  lbl_8040D500[];             // 0x8040D500
-extern u8  lbl_8048A8B4[];             // 0x8048A8B4
+extern u8  gAsyncFileQueue[];             // 0x8048A8B4
 extern u8  gWorldState[];              // 0x803E6D00
 extern u32 lbl_80346C80[];             // 0x80346C80 (weights indexed by RaySceneTest result)
 extern u32 lbl_80346C90[];             // 0x80346C90
 extern u32 lbl_80346CA0[];             // 0x80346CA0
 extern s32 lbl_805FAE8C;               // 0x805FAE8C
-extern s32 lbl_805FB418;               // 0x805FB418 (connection state flags)
-extern s32 lbl_805FB438;               // 0x805FB438 (pending response id)
+extern s32 gConnectionFlags;               // 0x805FB418 (connection state flags)
+extern s32 gPendingResponseId;               // 0x805FB438 (pending response id)
 extern void* lbl_805FB964;             // 0x805FB964 (object with a virtual ready check at vtable +0x34)
 extern s32 lbl_805FB970;               // 0x805FB970
 extern s32 lbl_805FB974;               // 0x805FB974

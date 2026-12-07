@@ -6,7 +6,7 @@ extern "C++" void* gEventMgr;
 extern "C++" void* gScreenSets;
 extern "C++" s32 gZoneResourceSize;
 extern u8 gWorldState[];
-extern void* lbl_805FBBAC;
+extern void* gVoiceSfxHandle;
 extern u8 lbl_805FB1A1;
 
 extern const char lbl_80357950[];
@@ -58,10 +58,10 @@ void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
 
 // Voice handle for the sound effect: created on first use (see MemAllocCounted / fn_80209814).
 static void EnsureVoiceHandle(void) {
-    if (lbl_805FBBAC == NULL) {
+    if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) h = fn_80209814(h);
-        lbl_805FBBAC = h;
+        gVoiceSfxHandle = h;
     }
 }
 

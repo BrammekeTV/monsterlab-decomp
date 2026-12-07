@@ -39,13 +39,13 @@ u32    fn_8018DEE0(u8* a3);                                      // 0x8018DEE0 (
 extern u8   gGame[];                                             // 0x803B53A0
 extern u8*  gBattle;                                             // 0x805FBBB8
 
-extern s32  lbl_803C4E28[];
+extern s32  gCombatPartZoneLoaded[];
 extern s32  lbl_805FB034;
 extern s32  lbl_805FB038;
 extern u8   lbl_805FB024;
 extern u8   lbl_805FB025;
 extern s32  lbl_805FB028;
-extern u8   lbl_805FB0E0;
+extern u8   gConversationStarted;
 extern s32  lbl_805FB970;
 extern s32  lbl_805FB974;
 extern void* lbl_805FB964;
@@ -96,7 +96,7 @@ void CatchMinigame_Start(u8* arg0) {
 }
 
 // 0x8003D7A8
-// Copies the two active battle monsters' names into the roster, then zeroes lbl_803C4E28[0..count)
+// Copies the two active battle monsters' names into the roster, then zeroes gCombatPartZoneLoaded[0..count)
 // (count = lbl_805FB038) and resets the roster state globals.
 void BattleRoster_CopyActiveNames(void) {
     s32 idxA = *(s32*)(gGame + 0xD62C);
@@ -116,7 +116,7 @@ void BattleRoster_CopyActiveNames(void) {
         }
     }
     s32 count = lbl_805FB038;
-    for (s32 i = 0; i < count; i++) lbl_803C4E28[i] = 0;
+    for (s32 i = 0; i < count; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB038 = 0;
     lbl_805FB034 = 0;
     lbl_805FB024 = 0;
@@ -128,7 +128,7 @@ void BattleRoster_CopyActiveNames(void) {
 // Per-frame selection HUD update: shows the HUD, or opens/closes a choice when the menu is active.
 void HudSelection_Update(u8* p) {
     *(f32*)(p + 0x4C) = lbl_805FD0F8;
-    if (lbl_805FB0E0 != 0) return;
+    if (gConversationStarted != 0) return;
     if (fn_80049364() == 0) {
         ShowSelectionHUD();
         return;

@@ -31,13 +31,13 @@ void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void  OSSleepTicks(s32 hi, u32 lo);                              // 0x8023D3C8
 f32   fn_8033F200(f32 a, f32 b);                                // 0x8033F200
 
-extern u8  lbl_80556AB0[];       // 0x80556AB0 (connection lock object)
+extern u8  gConnectionLock[];       // 0x80556AB0 (connection lock object)
 extern u32 lbl_805F8C78[];       // 0x805F8C78 (two tags: [0] at 805F8C78, [1] at 805F8C7C)
 extern u32 lbl_805F8C80[];       // 0x805F8C80 (two tags: [0] at 805F8C80, [1] at 805F8C84)
 
 extern u8  lbl_805FB2A4[];       // 0x805FB2A4 (byte flag)
 extern s32 lbl_805FB380;         // 0x805FB380
-extern s32 lbl_805FBB48;         // 0x805FBB48 (connection nesting counter)
+extern s32 gConnectionNesting;         // 0x805FBB48 (connection nesting counter)
 extern s32 lbl_805FBB64;         // 0x805FBB64
 extern s32 lbl_805FBB68;         // 0x805FBB68
 extern s32 lbl_805FBB6C;         // 0x805FBB6C
@@ -126,7 +126,7 @@ u8* fn_8009B69C(u8* self) {
 }
 
 // 0x80207C5C
-// Loop while lbl_805FBB6C is set: lock/unlock lbl_80556AB0 around a sleep of
+// Loop while lbl_805FBB6C is set: lock/unlock gConnectionLock around a sleep of
 // (bus clock / 4000) ticks, and clear +0xB4 once the flag is seen. Returns 0.
 s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
     typedef s32 (*Fn50)(void*);
@@ -136,14 +136,14 @@ s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
     lbl_805FBB70 = r;
     lbl_805FBB64 = 0;
     while (lbl_805FBB6C != 0) {
-        OSLockMutex(lbl_80556AB0);
-        lbl_805FBB48 += 1;
+        OSLockMutex(gConnectionLock);
+        gConnectionNesting += 1;
         if (lbl_805FBB6C != 0 && *(s32*)(arg0 + 0xB4) > 0) {
             fn_802E93CC();
             *(s32*)(arg0 + 0xB4) = 0;
         }
-        OSUnlockMutex(lbl_80556AB0);
-        lbl_805FBB48 -= 1;
+        OSUnlockMutex(gConnectionLock);
+        gConnectionNesting -= 1;
         OSSleepTicks(0, OSGetBusClock() / 4000);
     }
     lbl_805FBB68 = 0;
