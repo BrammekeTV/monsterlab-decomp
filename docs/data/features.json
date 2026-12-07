@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "13:34",
+   "text": "48 more routines have proper names: the Wii network driver, the music file readers and the random number seed."
+  },
+  {
+   "date": "2026-12-07",
    "time": "13:26",
    "text": "50 more routines have proper names: the recipe book, the on-screen text queue, status flags and the music (MIDI) player."
   },
