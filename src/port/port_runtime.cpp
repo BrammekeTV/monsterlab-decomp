@@ -1426,6 +1426,7 @@ static int SelfTest(void) {
     fails += PortSelfTestModRooms();
     fails += PortSelfTestModPopup();
     fails += PortSelfTestModModels();
+    fails += PortSelfTestModParts();
     fails += PortSelfTestSettings();
 #undef CHECK
     PortLog("self-test: %u functions, %u linked; %s", gPortFuncCount, linked, fails ? "FAILED" : "ok");

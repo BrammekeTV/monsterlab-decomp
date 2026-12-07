@@ -18,6 +18,7 @@
 #include "port/port.h"
 #include "port/port_gx.h"
 #include "port/port_modmodels.h"
+#include "port/port_mods.h"
 #include "revolution.h"
 
 PORT_SAVED_BEGIN   // the emulated console state of this file goes into a savestate (docs/savestates.md)
@@ -176,7 +177,8 @@ u8* PortGxHostPtr(u32 phys) {
     phys &= 0x3FFFFFFF;
     if (phys < PORT_MEM1_SIZE) return (u8*)(uintptr_t)(PORT_MEM1_BASE + phys);
     if (phys >= 0x10000000 && phys < 0x10000000 + PORT_MEM2_SIZE) return (u8*)(uintptr_t)(PORT_MEM2_BASE + (phys - 0x10000000));
-    return PortModModelsHostPtr(phys);                     // a mod's model (port_modmodels.h)
+    if (u8* p = PortModModelsHostPtr(phys)) return p;     // a mod's model (port_modmodels.h)
+    return PortModPartsHostPtr(phys);                      // a mod part's attack effect (port_mods.h)
 }
 
 static void Fail(const char* what, u32 op, const u8* at, const u8* start) {

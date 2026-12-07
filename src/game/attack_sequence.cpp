@@ -32,6 +32,7 @@ void  BattleHudLimbLost(s32 limb);                         // 0x800477DC
 void  AttackSequence_LoseLimb(void* seq, s32 side, void* part);   // 0x8004A9DC
 BOOL  LimbUpdateFall(void* limb, f32 dt);                  // 0x8004F774
 void  fn_801F0658(f32 t);
+void  PortModPartsAttack(const void* seq, const u8* round, s32 attacker);   // PC port: a mod part's attack effect (port_mod_parts.cpp)
 void* fn_8003F7DC(void);
 f32   fn_8018BE30(void* obj, f32 a);
 }
@@ -170,6 +171,7 @@ static void UpdateCamera(AttackSequence* a) {
 // 0x80049928
 void AttackSequence_Update(AttackSequence* a, f32 dt) {
     s32 att = RoundGetAttacker(a->round);
+    PortModPartsAttack(a, a->round, att);   // PC port: draws the effect of a mod part's attack
     if (a->round[0x74 + att] != 0 || !gBattleAnims) {
         Finish(a);
         return;

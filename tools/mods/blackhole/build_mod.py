@@ -33,6 +33,19 @@ The .part file (little-endian; src/port/port_mod_parts.cpp reads it):
              u32 matrix: the position matrix index their vertices name; f32 centre[3], axis[3]: a billboard's
              middle and the direction its y follows, in that matrix's space; f32 scroll[2]: turns of the picture
              per second along u and v; f32 gain: not used yet}
+     kind 3: an attack's effect, drawn by the port while the part's attack plays (offset: the attack slot, 1 or 2):
+             u32 vertexBytes, strips, groups, textureBytes
+             f32 timeline[6]   frames at 60 per second from the start of the attack: wind-up ends, the beam grows from
+                               .. to, the impact shows from, fire ends, recover ends (the effect is gone)
+             f32 headScroll[2] the scroll the head's draws of light reach at the end of the wind-up (eased there and back)
+             f32 origin[3]     where the effect starts, in the space of the head's matrix (the core's centre)
+             f32 length        how far its +z reaches in effect space; the port stretches z so that it ends on the opponent
+             groups x {u32 mode (0 solid, 1 light: added to the frame); u32 flags (1 billboard, 2 impact: shown from
+                       timeline[3]); f32 scroll[2]; f32 centre[3] (a billboard's, in effect space); u32 firstStrip, strips}
+             strips x {u32 offset in the vertex data, u32 vertices}
+             vertex data: per vertex f32 x, y, z, u8 r, g, b, a, f32 s, t (big-endian, as a GX stream), effect space:
+                          the head's units, origin at `origin`, x right, y up, z forward (the port aims z at the opponent)
+             texture: 256x256 CMPR, 7 levels
 """
 import argparse
 import json
@@ -46,6 +59,7 @@ import numpy as np
 from PIL import Image
 
 import make_assets
+import make_beam
 
 KEY = "p_hd_sha077"
 TEMPLATE_KEY = "p_hd_sha002"
@@ -152,7 +166,46 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         a.assets = a.assets or temp
         make_assets.write(a.assets)
+        make_beam.write(os.path.join(a.assets, "textures", "bho_h_01.png"), os.path.join(a.assets, "effects"))
         build(a)
+
+
+def effect_block(assets, slot, origin):
+    """The Singularity Beam (make_beam.py) as a block of kind 3, for attack `slot`."""
+    with open(os.path.join(assets, "effects", "singularity_beam.json")) as f:
+        m = json.load(f)
+    with open(os.path.join(assets, "effects", "singularity_beam_attack.json")) as f:
+        t = {p["name"]: p for p in json.load(f)["phases"]}
+    centre = np.array(m["centre"])
+    pos = (np.array(m["positions"]) - centre) * SCALE
+    billboard = {g for light in m["light"] if light["billboard"] for g in light["groups"]}
+    groups = [(g, 0, [0.0, 0.0, 0.0], s["scroll"]) for s in m["solid"] for g in s["groups"]]
+    for light in m["light"]:
+        c = (np.array(light.get("centre", centre)) - centre) * SCALE
+        groups += [(g, 1, list(c), light["scroll"]) for g in light["groups"]]
+    verts, strips, grp = bytearray(), bytearray(), bytearray()
+    nstrips = 0
+    for name, mode, c, scroll in groups:
+        first = nstrips
+        for s in m["strips"][name]:
+            strips += struct.pack("<II", len(verts), len(s))
+            for i in s:
+                col = m["colours"][i]
+                level = 128 if col is None else min(255, int(round(col / 2 * 255)))   # the port draws x 2
+                p = pos[i] if name not in billboard else np.array(m["positions"][i]) * SCALE   # a billboard's: offsets
+                verts += struct.pack(">3f4B2f", *p, level, level, level, 255, *m["uvs"][i])
+            nstrips += 1
+        flags = (1 | 2) if name in billboard else 0                    # the impact's rings face the camera
+        grp += struct.pack("<II2f3fII", mode, flags, *scroll, *c, first, nstrips - first)
+    with Image.open(os.path.join(assets, "effects", "bho_fx_01.png")) as img:
+        tex = cmpr_chain(img)
+    assert len(tex) == TEX_BYTES
+    timeline = (t["windup"]["frames"][1], *t["fire"]["grow_along_forward"]["frames"], t["fire"]["impact_visible_from"],
+                t["fire"]["frames"][1], t["recover"]["frames"][1])
+    length = (m["tip"] - centre[2]) * SCALE                          # the tip from the core's centre
+    head = struct.pack("<4I6f2f3ff", len(verts), nstrips, len(groups), len(tex), *timeline,
+                       *t["windup"]["head_light_scroll"]["to"], *origin, length)
+    return block(3, slot, head + bytes(grp) + bytes(strips) + bytes(verts) + tex)
 
 
 def build(a):
@@ -227,6 +280,7 @@ def build(a):
     blocks = [block(0, POS, pos_b), block(0, NRM, nrm_b), block(0, COLOUR + 2, col_b), block(0, UV, uv_b), block(0, LIST, bytes(setup)),
               block(0, LIST_DRAWS, bytes(draws)), block(0, TEX_COLOUR, colour), block(0, TEX_GLOSS, gloss),
               block(1, 0, b"".join(struct.pack("<II", w, t) for w, t in fix))] + [block(2, 0, l) for l in lights]
+    blocks.append(effect_block(a.assets, 1, to_bone(np.array(make_beam.CENTRE) * SCALE + np.array(OFFSET))))   # Singularity Beam
     head = b"MLP1" + struct.pack("<I", 2) + KEY.encode().ljust(32, b"\0")
     head += struct.pack("<III", TEMPLATE_ROW, MODEL_NUMBER, string_hash(TEMPLATE_KEY + "_geoA"))
     head += struct.pack("<IIII", ZONES[0], ZONES[1], ZONE_SIZE, DEF_ID)

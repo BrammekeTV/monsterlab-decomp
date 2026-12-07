@@ -19,6 +19,7 @@ four tiers), but **nobody is given one yet**: see "Owning it".
 | File | What |
 |---|---|
 | `icon.png` | the part's own icon (512x512, transparent); the build scales it to 64 and 256. Without it one is drawn |
+| `make_beam.py` | run by `build_mod.py`: the Singularity Beam (the first attack's effect, the user's design): its mesh, its 256x256 picture and its timing |
 | `make_assets.py` | run by `build_mod.py`; draws from code: the 256x256 colour and gloss sheets, the 64x64 and 256x256 part icons, the model (core, projector, disc, halo) as `.obj` and `.json` |
 | `build_mod.py` | the one command: runs `make_assets.py` into a temporary folder and writes `parts/p_hd_sha077.part` (the format is in its header), `icons/` and `patches/head.json` |
 | `sirlib.py` | small reader for the game's `.sir` containers, for looking at a template |
@@ -100,6 +101,28 @@ game: that is what the put-back of the template's bytes is for.
   the same limb: it never reaches row 186) and `PartDefEnumName` (a name per row, with a fallback for
   other rows). A save stores a part's row in one byte (0xFF = none), so row 186 fits. Without the mod the
   row of a saved black hole shows as the template head (`save.modparts`).
+
+## Singularity Beam
+
+The head's first attack plays the Sea Splatter's animation (the template has no beam clip: the game's own Optical
+Beam is meshes of its head's model moved by that head's animation). The beam is drawn by the port on top, from the
+`.part` file's block of kind 3 (`make_beam.py` makes it, `build_mod.py` writes it):
+
+| frames (60/s) | what |
+|---|---|
+| 0-12 | wind-up: the disc and halo scroll from 0.04 to 0.15 turns/s, eased in |
+| 12-16 | the beam grows out of the core's centre to the opponent |
+| 16-60 | fire: the impact (an implosion vortex and a shockwave ring, facing the camera) shows on the opponent |
+| 60-75 | recover: the beam fades out and the scroll eases back to 0.04 |
+
+The beam starts at the core's centre and its +z is turned at the middle of the opponent and stretched to reach them
+(their parts' draws in the scene tell the port where they are), so it hits wherever the animation turns the head.
+The dark core is drawn solid; sheath, ribbons, vortex and shockwave are added to the picture as the head's own light.
+The timeline does not depend on the exchange: the effect ends at frame 75 whatever the animation does.
+
+Checked in the first battle (every fighter given the head with `PORT_MODPART_EQUIP=1`, the playthrough's input):
+the effect starts when the player picks Singularity Beam, ends cleanly 75 frames later, and the game keeps 59 fps
+(16.7 ms a frame during the effect, as before it).
 
 ## What is left
 

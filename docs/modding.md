@@ -280,6 +280,16 @@ template's. The mod's patch must add that part with the id `head`. Nobody is giv
 A `.part` file can also mark some of its draws as light (glow, beams): the port draws those itself, added to the
 picture, unlit, after the solid things of the scene, with a scrolling picture, and turned to the camera if asked.
 
+**An attack's effect.** A `.part` file can carry an effect for one of the part's two attacks (a block of kind 3:
+its own mesh and 256x256 picture, groups drawn solid or as light, and a timeline). While a fight plays that attack
+of the part, the port runs the timeline from the start of the exchange: the head's light scrolls faster over the
+wind-up, the effect grows out of the part, an impact shows on the opponent, and it fades out. The effect starts at
+a point of the part and its +z is turned at the opponent and stretched to reach them, whatever the attack's
+animation does with the head: the port finds the opponent among the draws of the scene (their parts' zones of
+`shared_parts.sir`). The game's own beam attacks work differently: the Optical Beam head carries its beam as meshes
+of its own model, moved by its own animation, so a template head without that animation cannot show one. The black
+hole's Singularity Beam (`tools/mods/blackhole/make_beam.py`) is the example; `build_mod.py`'s header has the format.
+
 `tools/mods/blackhole` is the worked example (a black hole head). One command builds the whole mod into
 `build/pc/mods/BlackHoleHead`:
 
