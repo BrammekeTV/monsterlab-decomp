@@ -59,7 +59,7 @@ extern u8   lbl_8051E680[];       // 0x8051E680 (0x28-byte records)
 extern s32  lbl_805FB518;         // 0x805FB518 (frame counter)
 extern void* gFrameBuffers[];      // 0x805FB538 (frame buffer pointers)
 extern u8   gRendThreadState[];       // 0x805FB594 (render thread state)
-extern u8*  lbl_805FB608;         // 0x805FB608 (heap object, slot +0 = alloc)
+extern u8*  gSgMem;         // 0x805FB608 (heap object, slot +0 = alloc)
 extern u8   lbl_805FBA9C;         // 0x805FBA9C
 extern s32  gUnpausedLoopVoices;         // 0x805FBABC (count of unpaused looping voices)
 extern s32  gUnpausedLoopVoicesSaved;         // 0x805FBAC0 (saved copy of gUnpausedLoopVoices)
@@ -181,7 +181,7 @@ void HomeMenu_Setup2D(void) {
 // Allocates a 0x64-byte block holding six unit vectors (1,0,0,0 rows on the diagonal of a 6x4
 // float table) and the word 0x56 at +0x60. Returns it.
 u8* SgModel_AllocAxisTable(void) {
-    u8* p = (*(HeapAllocFn*)lbl_805FB608)(0x64, 0x10, 0xF, 0, 0);
+    u8* p = (*(HeapAllocFn*)gSgMem)(0x64, 0x10, 0xF, 0, 0);
     for (s32 i = 0; i < 6; i++) {
         *(f32*)(p + i * 0x10 + 0x0) = 1.0f;
         *(f32*)(p + i * 0x10 + 0x4) = 0.0f;

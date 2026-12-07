@@ -15,8 +15,8 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
 extern f32 gViewMatrix[12];       // 0x804010D8 (3x4 view matrix)
 extern u8  gSgDrawStats[];         // 0x804129E8 (draw statistics)
-extern u8  lbl_803C4298[];         // 0x803C4298
-extern u8  lbl_8047C640[];         // 0x8047C640
+extern u8  gScriptCtx[];         // 0x803C4298
+extern u8  gCamera[];         // 0x8047C640
 extern u8  gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 extern u8  gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8  gGame[];                // 0x803B53A0
@@ -170,8 +170,8 @@ void Sg_SubmitLight(void* handle, s32 idx) {
 // spawn/update, plus a GX block that the entry jump skips) are statically dead and omitted.
 void fn_80009BE0(void) {
     f32 mtx[12] = { 1.0f, 0.0f, 0.0f,  0.0f, 1.0f, 0.0f,  0.0f, 0.0f, 1.0f,  0.0f, 0.0f, 0.0f };
-    UIRender_SetMatrix(lbl_8047C640, mtx);
-    Vec3 axis = QuatGetAxisY((const Quat*)(*(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4) + 0xC));
+    UIRender_SetMatrix(gCamera, mtx);
+    Vec3 axis = QuatGetAxisY((const Quat*)(*(u8**)(*(u8**)(gScriptCtx + 0x4) + 0x4) + 0xC));
     (void)axis;
     Rend_SetModelMatrix(Camera_GetViewMatrix());
 

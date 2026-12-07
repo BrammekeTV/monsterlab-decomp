@@ -10,7 +10,7 @@ extern "C" s32 InterpolateVector3Task_Update_LERP(u8*, void*);
 extern "C" s32 InterpolateQuaternionTask_Update_SLERP(u8*, void*);
 
 extern u8* gCurrentExperiment;
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 extern u8 gGame[];
 extern u8 gScriptFuncs[];
 extern u8 gInterpVec3ScriptIds[];
@@ -50,7 +50,7 @@ u32 HasActiveQuest(void) {
 
 // 0x800F826C
 void SetCastleAccess(u32 a3, u32 a4) {
-    SaveSetFlag2(lbl_805FBBE0, (u8)a3, a4 != 0);
+    SaveSetFlag2(gSaveSystem, (u8)a3, a4 != 0);
 }
 
 // 0x801EA320

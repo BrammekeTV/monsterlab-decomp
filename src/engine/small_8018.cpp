@@ -22,7 +22,7 @@ extern u8  lbl_80412B20[];          // 0x80412B20 (static record)
 extern u8  lbl_80412B80[];          // 0x80412B80 (static record)
 extern u8  lbl_80412BC0[];          // 0x80412BC0 (static table)
 extern u8  gScreenSize[];          // 0x80412BE0 (static record)
-extern u8* lbl_805FB608;            // 0x805FB608 (global object pointer)
+extern u8* gSgMem;            // 0x805FB608 (global object pointer)
 extern s32 lbl_805FB628;            // 0x805FB628
 extern s32 lbl_805FB62C;            // 0x805FB62C
 extern s32 lbl_805FB630;            // 0x805FB630
@@ -103,7 +103,7 @@ void TextureRelease(void* tex) {
     Texture_FreeBlocks(p + 4);
     *(s32*)p = 0;
     // The free function at +4 of the heap object, called as (p, heap).
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(p, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x8018409C

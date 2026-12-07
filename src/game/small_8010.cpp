@@ -9,7 +9,7 @@ extern "C" {
 
 extern u8 gGame[];                 // 0x803B53A0
 extern u8 gWorldState[];           // 0x803E6D00
-extern u8 lbl_803C2A20[];          // global block; tuning table pointer at +0x860 (used by fn_801070B0)
+extern "C" u8 sSirHeader[];          // global block; tuning table pointer at +0x860 (used by fn_801070B0)
 extern u8 gParticleEffectMgr[];          // effect manager
 extern f32 lbl_805FEBB8;           // float constant, fourth element of the effect position
 extern const char gPrintTableName[];  // table name, printed as %s by the PrintBit/PrintInt/PrintFloat helpers
@@ -141,12 +141,12 @@ void Level_PrintFloat(u32 a0) {
 }
 
 // 0x801070B0
-// Code 0x1FF: fn_801DFE94 on the global table (gGame + 0x5C8) with the block at lbl_803C2A20 + 0x860.
+// Code 0x1FF: fn_801DFE94 on the global table (gGame + 0x5C8) with the block at sSirHeader + 0x860.
 // Code 0: fn_801DFE94 on the level table (gGame + 0x6C8) with gWorldState's pointer + 0xA4.
 // Any other code does nothing. (Return value of fn_801DFE94 is not used.)
 void fn_801070B0(s32 a0) {
     if (a0 == 0x1FF) {
-        fn_801DFE94(gGame + 0x5C8, lbl_803C2A20 + 0x860);
+        fn_801DFE94(gGame + 0x5C8, sSirHeader + 0x860);
         return;
     }
     if (a0 != 0) return;
@@ -215,8 +215,8 @@ void* fn_80109134(void* p, s32 del) {
 extern u8 gDefaultFsmTable[];          // default FSM table when the context has none
 extern u8 gTextureSlots[];          // object passed to __construct_array by TextureSlots_StaticInit
 extern u8 lbl_803E69C8[];          // three-float table written by TextureSlots_StaticInit
-extern u8 lbl_803C4298[];          // level info block (flags at +0x3C, byte at +0x1F)
-extern u8 gIdPool[];               // 0x8048A8F0
+extern u8 gScriptCtx[];          // level info block (flags at +0x3C, byte at +0x1F)
+extern u8 gSirLoader[];               // 0x8048A8F0
 extern const char gIdNameFormat[];  // format string for the id-name buffer (SysSprintf, no args)
 extern void* lbl_805FB964;         // movie player object
 extern u8 gGXShadowFlags;            // GX shadow flags byte
@@ -337,11 +337,11 @@ void TextureSlots_StaticInit(void) {
 }
 
 // 0x80109BE0
-// Initializes a new object: id from gIdPool at +0, clears +4, +0x38 and +0x3C, and writes the
+// Initializes a new object: id from gSirLoader at +0, clears +4, +0x38 and +0x3C, and writes the
 // (argument-less) format string gIdNameFormat into the name buffer at +8.
 void* IdNameRecord_Init(void* obj) {
     u8* o = (u8*)obj;
-    *(void**)o = IdPoolNext(gIdPool);
+    *(void**)o = IdPoolNext(gSirLoader);
     *(s32*)(o + 0x4) = 0;
     *(s32*)(o + 0x38) = 0;
     SysSprintf((char*)(o + 0x8), gIdNameFormat);
@@ -364,46 +364,46 @@ void GameNetObserveChunkCallback(u32 a0) {
 
 // 0x8010A1C8
 // Builds the hello-payload word: bit 31 = flag at gGame+0xC464 (bit 0), bits 0-1 = index at gGame+0xC45C
-// (1 when outside 0..3), bits 30-31 = low two bits of the byte at lbl_803C4298+0x1F.
+// (1 when outside 0..3), bits 30-31 = low two bits of the byte at gScriptCtx+0x1F.
 ScriptValue GetHelloPayloadCallback(void) {
     u32 flag = *(u32*)(gGame + 0xC464) & 1;
     s32 idx = *(s32*)(gGame + 0xC45C);
     if (idx < 0 || idx > 3) idx = 1;
     u32 packed = (flag << 31) | (u32)idx;
-    u32 b = *(u8*)(lbl_803C4298 + 0x1F);
+    u32 b = *(u8*)(gScriptCtx + 0x1F);
     return (ScriptValue)(s32)(packed | (b << 30));
 }
 
 // 0x8010A21C
 // Applies a hello payload: stores bit 31 at gGame+0xC464 and its inverse at +0xC468, passes the low two
-// bits to GameSetOption3 on gGame+0x5C8, and stores bit 30 in the byte at lbl_803C4298+0x1F.
+// bits to GameSetOption3 on gGame+0x5C8, and stores bit 30 in the byte at gScriptCtx+0x1F.
 void ProcessHelloPayloadCallback(BOOL a0) {
     u32 payload = (u32)a0;
     u32 flag = payload >> 31;
     *(u32*)(gGame + 0xC464) = flag;
     *(s32*)(gGame + 0xC468) = (flag == 0);
     GameSetOption3(gGame + 0x5C8, (s32)(payload & 3));
-    lbl_803C4298[0x1F] = (u8)((payload >> 30) & 1);
+    gScriptCtx[0x1F] = (u8)((payload >> 30) & 1);
 }
 
 // 0x8010A3C0
-// Starts hosting: sets flag 0x20 in lbl_803C4298+0x3C when the movie player's vslot 0x3C returns bit 30,
+// Starts hosting: sets flag 0x20 in gScriptCtx+0x3C when the movie player's vslot 0x3C returns bit 30,
 // then signals the game flow with event 0xA6DC3EC0.
 void GameNetStartHostGame(void) {
     fn_80132094();
     u8* movie = (u8*)lbl_805FB964;
     u32 r = (*(u32 (**)(u8*))(*(u8**)movie + 0x3C))(movie);
-    if ((r >> 30) & 1) *(u32*)(lbl_803C4298 + 0x3C) |= 0x20;
+    if ((r >> 30) & 1) *(u32*)(gScriptCtx + 0x3C) |= 0x20;
     GameFlowSignal((s32)0xA6DC3EC0u, 0, 0);
 }
 
 // 0x8010A434
-// Starts joining: if the object from fn_801F5408 exists, sets flag 0x40 in lbl_803C4298+0x3C when its
+// Starts joining: if the object from fn_801F5408 exists, sets flag 0x40 in gScriptCtx+0x3C when its
 // +0x98 word has bit 30 set, then signals the game flow with event 0xA6DC3EC0.
 void GameNetStartClientGame(void) {
     u8* net = fn_801F5408();
     if (net == 0) return;
-    if ((*(u32*)(net + 0x98) >> 30) & 1) *(u32*)(lbl_803C4298 + 0x3C) |= 0x40;
+    if ((*(u32*)(net + 0x98) >> 30) & 1) *(u32*)(gScriptCtx + 0x3C) |= 0x40;
     fn_80132094();
     GameFlowSignal((s32)0xA6DC3EC0u, 0, 0);
 }

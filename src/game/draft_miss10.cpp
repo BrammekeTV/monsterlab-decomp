@@ -40,7 +40,7 @@ extern u8  gFaderMode;            // 0x805F9608 (fader mode)
 extern f32 gFaderDuration;            // 0x805F960C (fader duration)
 extern void* gCurrentCamera;          // 0x805FB5F8
 extern s32 lbl_805FB6B8;            // 0x805FB6B8
-extern u8* lbl_805FB75C;            // 0x805FB75C (main view)
+extern "C" u8* gMainView;            // 0x805FB75C (main view)
 extern u8  gFaderInitialized;            // 0x805FB7F0 (fader initialized)
 extern f32 gFaderElapsed;            // 0x805FB7F4 (fader elapsed)
 extern u8  lbl_805FB7FC;            // 0x805FB7FC
@@ -401,13 +401,13 @@ void Camera_SetAspect(f32 a, f32 b) {
         lbl_805FB808 = b;
         if (gCurrentCamera != NULL) {
             redo = 1;
-            CameraStack_Pop(lbl_805FB75C);
+            CameraStack_Pop(gMainView);
         }
-        *(f32*)(lbl_805FB75C + 0x194) = a;
-        *(f32*)(lbl_805FB75C + 0x198) = b;
-        fn_8016E304(lbl_805FB75C);
+        *(f32*)(gMainView + 0x194) = a;
+        *(f32*)(gMainView + 0x198) = b;
+        fn_8016E304(gMainView);
         if (redo != 0) {
-            fn_8016FB20(lbl_805FB75C);
+            fn_8016FB20(gMainView);
         }
         *(f32*)(gSavedAspectPtr + 0x0) = a;
         *(f32*)(gSavedAspectPtr + 0x4) = b;

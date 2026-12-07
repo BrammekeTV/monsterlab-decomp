@@ -54,7 +54,7 @@ void* fn_801B50FC(u8* p);                                        // 0x801B50FC (
 
 extern "C++" void* gEventMgr;     // 0x805FB6C8
 extern u8   gWorldState[];        // 0x803E6D00 (first word: world block pointer)
-extern u8   lbl_803C4298[];       // 0x803C4298 (+0x4: object, +0x38: pad channel)
+extern u8   gScriptCtx[];       // 0x803C4298 (+0x4: object, +0x38: pad channel)
 
 extern f32  lbl_803464F0[];       // 0x803464F0
 
@@ -114,7 +114,7 @@ static void PlaceProp(u8* o, f32 x, f32 y, f32 z) {
 void BrainToss_UpdateTurntable(u8* arg0, f32 /*unused dt*/) {
     f32 sy = 0.0f;
     f32 sx = 0.0f;
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0xE, &sx, &sy);
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 16 + 0xE, &sx, &sy);
     f32 sign = 0.0f;
     if (sx != 0.0f) {
         if (sx < 0.0f) sign = -1.0f;
@@ -244,7 +244,7 @@ void BrainToss_SetupCamera(u8* arg0) {
     f32 negX = -Vec3GetX((Vec3*)(arg0 + 0x9C));
     fn_800359F4((u8*)sp5C, Vec3GetY((Vec3*)(arg0 + 0x9C)), negX, 0.0f);
     Vec3Copy((Vec3*)(arg0 + 0x90), (Vec3*)sp5C);
-    u8* lvlObj = *(u8**)(lbl_803C4298 + 0x4);
+    u8* lvlObj = *(u8**)(gScriptCtx + 0x4);
     (*(VoidFn*)(*(u8**)lvlObj + 0x10))(lvlObj);
     fn_80052638();
     Vec3Sub(&sp50, (Vec3*)(hi + 8), (Vec3*)(ref + 8));

@@ -9,13 +9,13 @@ extern "C" {
 
 extern u8   gGame[];                  // 0x803B53A0
 extern u8*  gBattle;                  // 0x805FBBB8
-extern u8   lbl_803C4298[];           // 0x803C4298 (level info block)
-extern u8   lbl_805FBBE0[];           // 0x805FBBE0 (inventory block pointer)
+extern u8   gScriptCtx[];           // 0x803C4298 (level info block)
+extern u8   gSaveSystem[];           // 0x805FBBE0 (inventory block pointer)
 extern u8   gBattleScene[];           // 0x805FB014 (global object pointer)
 extern void* lbl_805FB964;            // 0x805FB964 (network object)
 extern s32  lbl_805FB974;             // 0x805FB974
 extern u8   lbl_804DD180[];           // 0x804DD180 (0xA0-byte entries)
-extern u8   lbl_8047C640[];           // 0x8047C640 (camera)
+extern u8   gCamera[];           // 0x8047C640 (camera)
 extern f32  lbl_805FEB0C;             // 0x805FEB0C (float constant)
 extern f32  lbl_805FEB78;             // 0x805FEB78 (float constant)
 
@@ -44,7 +44,7 @@ void  fn_80220A0C(s32 a);                             // 0x80220A0C
 // Returns the inventory part at index idx, or null if the index is out of range or the slot is empty.
 static u8* InventoryPartAt(s32 idx) {
     if (idx < 0) return 0;
-    u8* inv = *(u8**)lbl_805FBBE0;
+    u8* inv = *(u8**)gSaveSystem;
     if (idx >= *(s32*)(inv + 0x10EC)) return 0;
     return *(u8**)(inv + idx * 4 + 0xA58);
 }
@@ -145,7 +145,7 @@ void PlayBossCameraAnimation(u32 a0) {
 void fn_800F4FB0(void) {
     s32 r = fn_80214F50((u8*)*(void**)(gBattle + 0xA0C));
     if (r == 0) {
-        TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FEB78, 1);
+        TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FEB78, 1);
     }
     CombatHud_RefreshFighters();
 }
@@ -153,14 +153,14 @@ void fn_800F4FB0(void) {
 // 0x800F58C0
 // Stores the field of view returned by fn_801D8AD4 for the camera block into the game state at +0x20.
 void StoreFOV(void) {
-    f32 fov = fn_801D8AD4(lbl_8047C640);
+    f32 fov = fn_801D8AD4(gCamera);
     *(f32*)(gGame + 0x20) = fov;
 }
 
 // 0x800F5DF0
-// Sends the combat exit location signal, chosen by the state of the object at lbl_805FBBE0.
+// Sends the combat exit location signal, chosen by the state of the object at gSaveSystem.
 void SendSignalCombatExitLocation(void) {
-    u8* obj = *(u8**)lbl_805FBBE0;
+    u8* obj = *(u8**)gSaveSystem;
     if (obj == 0) {
         GameFlowSignal(0x1F511018, 0, 0);
     } else if (*(s32*)(obj + 0x138) == 1) {
@@ -206,9 +206,9 @@ void JoinGame(s32 a0) {
 void LockCameraToEntity(u32 a0) {
     void* e = CharacterFind((s32)a0);
     if (e != 0) {
-        u8* cam = *(u8**)(lbl_803C4298 + 0x8);
+        u8* cam = *(u8**)(gScriptCtx + 0x8);
         *(void**)(cam + 0x2C0) = e;
-        u8* obj = *(u8**)(lbl_803C4298 + 0x4);
+        u8* obj = *(u8**)(gScriptCtx + 0x4);
         (*(void (**)(void*))(*(u8**)obj + 0x10))(obj);
     }
 }
@@ -218,12 +218,12 @@ void LockCameraToEntity(u32 a0) {
 void InstantLockCameraToEntity(u32 a0) {
     void* e = CharacterFind((s32)a0);
     if (e != 0) {
-        u8* cam = *(u8**)(lbl_803C4298 + 0x8);
+        u8* cam = *(u8**)(gScriptCtx + 0x8);
         *(void**)(cam + 0x2C0) = e;
-        u8* obj = *(u8**)(lbl_803C4298 + 0x4);
+        u8* obj = *(u8**)(gScriptCtx + 0x4);
         (*(void (**)(void*))(*(u8**)obj + 0x10))(obj);
     }
-    *(u8*)(*(u8**)(lbl_803C4298 + 0x4) + 0x18) = 1;
+    *(u8*)(*(u8**)(gScriptCtx + 0x4) + 0x18) = 1;
 }
 
 // 0x800F6E28

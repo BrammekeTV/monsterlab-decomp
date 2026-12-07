@@ -37,7 +37,7 @@ void GXSetBlendMode(s32 a, s32 b, s32 c, s32 d);                                
 void fn_8024E348(f32* mtx, s32 id, s32 type);                                // 0x8024E348
 
 extern u8*  gGameDb;                // 0x805FBBC0
-extern u8*  lbl_805FBBE0;           // 0x805FBBE0 (the save)
+extern u8*  gSaveSystem;           // 0x805FBBE0 (the save)
 extern f32  lbl_80349020[];         // 0x80349020
 extern f32  lbl_80349040[];         // 0x80349040
 
@@ -346,7 +346,7 @@ void SaveCountMerchantTrades(u8* obj, s32 delta) {
         PostNotice(obj, 4, id);
 
         u8* reward = *(u8**)(GameDbData() + 0x10A8) + id * 0x18;
-        u8* save = lbl_805FBBE0;
+        u8* save = gSaveSystem;
         u32 money = *(u32*)(save + 0x12C) + FloatToU32(*(f32*)(reward + 0x10));
         *(u32*)(save + 0x12C) = money;
         if (money > 0x05F5E0FFu) *(u32*)(save + 0x12C) = 0x05F5E0FFu;

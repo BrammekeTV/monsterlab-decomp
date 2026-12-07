@@ -14,7 +14,7 @@ void*    ScreenSetsCurrent(void* sets);                                  // 0x80
 
 void*    ScreenSetFindElement(void* set, u32 hash);                      // 0x80198F18
 
-extern u8*   lbl_805FBBE0;     // 0x805FBBE0 (save/inventory block pointer)
+extern u8*   gSaveSystem;     // 0x805FBBE0 (save/inventory block pointer)
 extern u8*   lbl_805FAF78;     // 0x805FAF78 (monster block pointer)
 extern s32   lbl_805FAE8C;     // 0x805FAE8C (global word, game flow flag)
 extern void* gSplashScreenSlots[];   // 0x805FB208 (splash screen slots)
@@ -38,7 +38,7 @@ s32 IsInventoryMonster(void) {
 
     if (lbl_805FAF78 != NULL) {
         idx = *(s32*)(lbl_805FAF78 + 0xAD8);
-        if (idx >= 0 && idx < *(s32*)((u8*)lbl_805FBBE0 + 0x10E8)) {
+        if (idx >= 0 && idx < *(s32*)((u8*)gSaveSystem + 0x10E8)) {
             return 1;
         }
     }
@@ -63,7 +63,7 @@ s32 IsValidMonster(void) {
     for (n = 5; n > 0; n--) {
         var = -1;
         if (*(s32*)(p + 0x198) > 0 && (t0 = *(s32*)(p + 0x190)) >= 0 && (t2 = *(s32*)(p + t0 * 4)) >= 0) {
-            var = *(s32*)*(u8**)((u8*)lbl_805FBBE0 + t2 * 4 + 0xA58);
+            var = *(s32*)*(u8**)((u8*)gSaveSystem + t2 * 4 + 0xA58);
         }
         if (var == -1) {
             return 0;

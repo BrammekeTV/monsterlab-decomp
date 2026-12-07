@@ -34,7 +34,7 @@ extern "C++" StringTable* gStringTable2;
 extern u8 lbl_805FAFE8[];
 
 extern void* gVoiceSfxHandle;
-extern u8 lbl_805FBBE0[];
+extern u8 gSaveSystem[];
 extern const char lbl_805F8748[];
 extern const char gEmptyString[];
 extern const char gStrNotFound[];
@@ -144,7 +144,7 @@ void Character_Activate(u8* arg0, s32 arg1) {
 // (high bit set = the second table). Falls back to a placeholder when nothing matches.
 const char* fn_80051F44(void) {
     const char* str = lbl_805F8748;
-    s32 idx = fn_8022E438(*(u8**)lbl_805FBBE0);
+    s32 idx = fn_8022E438(*(u8**)gSaveSystem);
     if (idx != -1) {
         u8* table = *(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x4F00);
         u8* entry = table + idx * 0x10;
@@ -179,7 +179,7 @@ const char* fn_80051F44(void) {
 // Same lookup as fn_80051F44, using the selector fn_8022E430.
 const char* fn_800520F0(void) {
     const char* str = lbl_805F8748;
-    s32 idx = fn_8022E430(*(u8**)lbl_805FBBE0);
+    s32 idx = fn_8022E430(*(u8**)gSaveSystem);
     if (idx != -1) {
         u8* table = *(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x4F00);
         u8* entry = table + idx * 0x10;

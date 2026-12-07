@@ -43,7 +43,7 @@ typedef void (*UpdateFn)(u8*, f32);
 
 extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
-extern u8* lbl_805FBBE0;                 // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;                 // 0x805FBBE0 (save block pointer)
 
 void fn_80118ED4(u8* p, s32 val);         // 0x80118ED4
 
@@ -236,7 +236,6 @@ extern s32  lbl_805FB038;        // 0x805FB038
 extern const f32 lbl_80346020[]; // 0x80346020 (Vec3 offset)
 }
 
-extern "C++" u8* gSaveSystem;        // 0x805FBBE0
 
 // UI element virtual (table pointer at +0x138, slot +0x2C): notify the element of an event.
 typedef void (*UIElemNotifyFn)(void*, s32);
@@ -275,7 +274,7 @@ void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);  // 0
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
 
 extern "C" {
-extern u8 lbl_803C4298[];            // level info block
+extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80355C80[];            // vtables
 
@@ -932,7 +931,7 @@ void   fn_8011A04C(void);
 
 void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                                  // 0x8016964C
 
-u8*    fn_8016A08C(const char* name);                                  // 0x8016A08C
+u8*    TextureCache_FindByName(const char* name);                                  // 0x8016A08C
 
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                       // 0x8016B5E0
 
@@ -943,7 +942,7 @@ s32    SirLoader_IsRequestDone(void* pool, u32* key);                           
 void   fn_80218588(u8* lab, s32 id);
 }
 
-extern u8           gIdPool[];                // 0x8048A8F0
+extern u8           gSirLoader[];                // 0x8048A8F0
 
 extern void*        gLab;                     // 0x805FBBC8
 
@@ -973,7 +972,7 @@ extern u8*          lbl_805FB29C;
 
 extern u8*          lbl_805FB2A0;
 
-extern u8*          lbl_805FB5A8;             // texture manager
+extern u8*          gTextureCache;             // texture manager
 
 typedef u8* (*GetPtrFn)(void* self);
 
@@ -1459,10 +1458,10 @@ static inline void NodeMarkDirty(u8* obj) {
 }
 
 // Angle measure between the tentacle's (negated) position vector and the (negated) vector at
-// lbl_803C4298->+4->+4, scaled so 90 degrees = 1 (0 when either vector is degenerate).
+// gScriptCtx->+4->+4, scaled so 90 degrees = 1 (0 when either vector is degenerate).
 static f32 TentacleAimAngle(u8* a0) {
     u8* p = *(u8**)(a0 + 0x4);
-    u8* q = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
+    u8* q = *(u8**)(*(u8**)(gScriptCtx + 0x4) + 0x4);
     f32 ax = -*(f32*)(p + 0x0);
     f32 ay = -*(f32*)(p + 0x4);
     f32 az = -*(f32*)(p + 0x8);
@@ -1531,8 +1530,8 @@ static ScriptValue InventoryPartCostAbs(s32 a0, s32 keyOff) {
     s32 cost;
     s32 sign;
 
-    if (a0 >= 0 && a0 < *(s32*)((u8*)lbl_805FBBE0 + 0x10EC)) {
-        part = *(PartInstance**)((u8*)lbl_805FBBE0 + a0 * 4 + 0xA58);
+    if (a0 >= 0 && a0 < *(s32*)((u8*)gSaveSystem + 0x10EC)) {
+        part = *(PartInstance**)((u8*)gSaveSystem + a0 * 4 + 0xA58);
         if (part != NULL) {
             PartDbGetDef(&def, gGameDb, part->defIndex);
             CopyPartDef(copy, &def);
@@ -1569,8 +1568,8 @@ static void SetModeColor(u8* self, s32 mode) {
 // Value of action 1 (second == 0) or action 2 (second != 0) of inventory part a0, as shown in the
 // part list: stat type 0 uses PartActionStat0, type 1 PartActionStat1, anything else gives 0.
 static ScriptValue InventoryPartActionValue(s32 a0, s32 second) {
-    if (a0 >= 0 && a0 < *(s32*)(lbl_805FBBE0 + 0x10EC)) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + a0 * 4 + 0xA58);
+    if (a0 >= 0 && a0 < *(s32*)(gSaveSystem + 0x10EC)) {
+        PartInstance* p = *(PartInstance**)(gSaveSystem + a0 * 4 + 0xA58);
         PartDef tmp;
         PartDef def;
         PartDbGetDef(&tmp, gGameDb, p->defIndex);
@@ -1710,7 +1709,7 @@ static void TroublescopeSetSlot(s32 off) {
     gTroublescopePartDef = idx;
     gTroublescopeSlot = 0;
     if (idx == -1) return;
-    u8* save = lbl_805FBBE0;
+    u8* save = gSaveSystem;
     s32 count = *(s32*)(save + 0x10EC);
     for (s32 i = 0; i < count; i++) {
         if (*(u32*)(save + 0xA58 + i * 4) == q) gTroublescopeSlot = i;
@@ -1757,7 +1756,7 @@ static void EnsureVoiceSfxHandle(void) {
 extern "C" {
 // Clears an id-name record: fresh pool marker, zeroed fields, name buffer reset.
 static void ResetIdRecord(u8* rec) {
-    *(void**)rec = IdPoolNext(gIdPool);
+    *(void**)rec = IdPoolNext(gSirLoader);
     *(s32*)(rec + 0x4) = 0;
     *(s32*)(rec + 0x38) = 0;
     SysSprintf((char*)(rec + 8), gIdNameFormat);
@@ -1938,19 +1937,19 @@ void Troublescope_Init(void) {
     *(s32*)(gTroublescopeState + 0xC) = 0;
     *(s32*)(gTroublescopeState + 0x1C) = 0;
     *(s32*)(gTroublescopeState + 0x20) = 0;
-    u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
+    u8* cur = SaveGetCurrentMonster(gSaveSystem);
     *(u8**)(gTroublescopeState + 0x4) = cur;
     u8* st = gTroublescopeState;
-    s32 count = *(s32*)(lbl_805FBBE0 + 0x10E8);
+    s32 count = *(s32*)(gSaveSystem + 0x10E8);
     s32 found = -1;
     cur = *(u8**)(st + 0x4);
     for (s32 i = 0; i < count; i++) {
-        if (*(u8**)(lbl_805FBBE0 + 0xA30 + i * 4) == cur) { found = i; break; }
+        if (*(u8**)(gSaveSystem + 0xA30 + i * 4) == cur) { found = i; break; }
     }
     *(s32*)(st + 0x10) = found;
     *(s32*)(gTroublescopeState + 0x14) = *(s32*)(gTroublescopeState + 0x10);
     gTroublescopeSlot = 0;
-    *(s32*)(gTroublescopeState + 0x18) = *(s32*)(lbl_805FBBE0 + 0x10E8);
+    *(s32*)(gTroublescopeState + 0x18) = *(s32*)(gSaveSystem + 0x10E8);
     u8* s = gTroublescopeState;
     SysSprintf((char*)(s + 0x34), gTroublescopeCounterFormat, *(s32*)(s + 0x10) + 1, *(s32*)(s + 0x18));
     fn_8001F6A4(gTroublescopeState);
@@ -2089,7 +2088,7 @@ void Troublescope_IncCreature(s32 a0) {
         idx += *(s32*)(st + 0x18);
         *(s32*)(st + 0x10) = idx;
     }
-    u8* save = lbl_805FBBE0;
+    u8* save = gSaveSystem;
     *(u32*)(st + 0x4) = *(u32*)(save + 0xA30 + idx * 4);
     SysSprintf((char*)(st + 0x34), "%d/%d", *(s32*)(st + 0x10) + 1, *(s32*)(st + 0x18));
     *(s32*)(st + 0x1C) = 0;
@@ -2291,9 +2290,9 @@ u8* DiggingChallenge_Init(u8* p) {
     *(u8*)(p + 0xFD) = 0;
     *(s32*)(p + 0x100) = 0;
     *(u8*)(p + 0x110) = 0;
-    AxialDirectionSpikeRecognizer_Construct(p + 0x114, *(s32*)(lbl_803C4298 + 0x38));
-    AxialDirectionSpikeRecognizer_Construct(p + 0x598, *(s32*)(lbl_803C4298 + 0x38));
-    ScreenspacePositionDetector_Construct(p + 0xA1C, *(s32*)(lbl_803C4298 + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(p + 0x114, *(s32*)(gScriptCtx + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(p + 0x598, *(s32*)(gScriptCtx + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0xA1C, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0xAD8) = 0;
     Vec2Array_Init(p + 0xAE0);
     *(u8*)(p + 0xAEC) = 0;
@@ -6860,8 +6859,8 @@ ScriptValue InventoryGetPartName(s32 a0) {
     PartInstance* part;
     u8* strs;
 
-    if (a0 >= 0 && a0 < *(s32*)((u8*)lbl_805FBBE0 + 0x10EC)) {
-        part = *(PartInstance**)((u8*)lbl_805FBBE0 + a0 * 4 + 0xA58);
+    if (a0 >= 0 && a0 < *(s32*)((u8*)gSaveSystem + 0x10EC)) {
+        part = *(PartInstance**)((u8*)gSaveSystem + a0 * 4 + 0xA58);
         if (part != NULL) {
             PartDbGetDef(&def, gGameDb, part->defIndex);
             CopyPartDef(copy, &def);
@@ -6885,13 +6884,13 @@ ScriptValue InventoryPartGetMonsterName(s32 a0) {
     s32 off;
     s32 count;
 
-    if (a0 >= 0 && a0 < *(s32*)((u8*)lbl_805FBBE0 + 0x10EC)) {
-        part = *(PartInstance**)((u8*)lbl_805FBBE0 + a0 * 4 + 0xA58);
+    if (a0 >= 0 && a0 < *(s32*)((u8*)gSaveSystem + 0x10EC)) {
+        part = *(PartInstance**)((u8*)gSaveSystem + a0 * 4 + 0xA58);
         if (part != NULL && fn_8021EE94((u8*)part) != 0) {
-            count = *(s32*)((u8*)lbl_805FBBE0 + 0x10E8);
+            count = *(s32*)((u8*)gSaveSystem + 0x10E8);
             off = 0;
             for (i = 0; i < count; i++) {
-                m = *(u8**)((u8*)lbl_805FBBE0 + off + 0xA30);
+                m = *(u8**)((u8*)gSaveSystem + off + 0xA30);
                 if (m != NULL && MonsterHasPart(m, part)) {
                     MonsterGetName(m, gMonsterNameBuffer, 0x10);
                     return (ScriptValue)gMonsterNameBuffer;
@@ -7049,13 +7048,13 @@ s32 TextureLoadQueue_Poll(void* slot) {
             rec = gTextureSlots + ((u32)lbl_805FB22C << 6);
             BOOL idle = FALSE;
             if (*(s32*)(rec + 0x38) == 0) {
-                if (*(void**)rec == IdPoolNext(gIdPool)) idle = TRUE;
+                if (*(void**)rec == IdPoolNext(gSirLoader)) idle = TRUE;
             }
             if (!idle) break;
             AdvanceIdRecord();
         }
         if (lbl_805FB228 == 0) {
-            u8* tex = fn_8016A08C((const char*)(rec + 8));
+            u8* tex = TextureCache_FindByName((const char*)(rec + 8));
             if (tex != NULL) {
                 *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
                 *(u8**)slot = tex;
@@ -7069,7 +7068,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
             s32 mode = *(s32*)(gTextureSlots + ((u32)lbl_805FB22C << 6) + 0x38);
             char path[0x40];
             SysSprintf(path, gSirNameFormat, gStrSharedTexture);
-            void* handle = SirLoad(gIdPool, path, buf, 0xC0000, mode);
+            void* handle = SirLoad(gSirLoader, path, buf, 0xC0000, mode);
             lbl_805FB228 = 1;
             *(void**)(gTextureSlots + ((u32)lbl_805FB22C << 6)) = handle;
         }
@@ -7078,13 +7077,13 @@ s32 TextureLoadQueue_Poll(void* slot) {
     if (id > 0x7D0) return 1;
     if ((u32)lbl_805FB22C != (u32)id) return 0;
     u32 key = *(u32*)(gTextureSlots + ((u32)lbl_805FB22C << 6));
-    if (SirLoader_IsRequestDone(gIdPool, &key) == 0) return 0;
+    if (SirLoader_IsRequestDone(gSirLoader, &key) == 0) return 0;
     u8 obj[12];
     u8* r = gTextureSlots + ((u32)lbl_805FB22C << 6);
     CheckWiiFileVersion(obj, gTextureLoadBuffer, *(s32*)(r + 4));
     u8* tex = fn_8016B724(obj, 0, (const char*)(r + 8));
     *(u8**)slot = tex;
-    if (tex != NULL) TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
+    if (tex != NULL) TextureOwner_ReleaseSlot(gTextureCache, tex);
     ResetIdRecord(gTextureSlots + ((u32)lbl_805FB22C << 6));
     AdvanceIdRecord();
     lbl_805FB228 = 0;
@@ -7098,8 +7097,8 @@ s32 TextureLoadQueue_Poll(void* slot) {
 s32 IdNameRecord_Reset(s32 id) {
     if (id != 0 && (u32)id <= 0x7D0u) {
         u8* rec = gTextureSlots + (id << 6);
-        if (*(void**)rec == IdPoolNext(gIdPool)) {
-            *(void**)rec = IdPoolNext(gIdPool);
+        if (*(void**)rec == IdPoolNext(gSirLoader)) {
+            *(void**)rec = IdPoolNext(gSirLoader);
             *(s32*)(rec + 0x4) = 0;
             *(s32*)(rec + 0x38) = 0;
             SysSprintf((char*)(rec + 8), gIdNameFormat);
@@ -7107,11 +7106,11 @@ s32 IdNameRecord_Reset(s32 id) {
             gTextureSlotsInUse = gTextureSlotsInUse - 1;
         } else {
             u32 key = *(u32*)rec;
-            if (SirLoader_IsRequestDone(gIdPool, &key) == 0) {
+            if (SirLoader_IsRequestDone(gSirLoader, &key) == 0) {
                 void* handle = *(void**)rec;
-                SirFinishLoad(gIdPool, &handle);
+                SirFinishLoad(gSirLoader, &handle);
             }
-            *(void**)rec = IdPoolNext(gIdPool);
+            *(void**)rec = IdPoolNext(gSirLoader);
             *(s32*)(rec + 0x4) = 0;
             *(s32*)(rec + 0x38) = 0;
             SysSprintf((char*)(rec + 8), gIdNameFormat);
@@ -7180,7 +7179,7 @@ s32 KnowsSecondaryForRecipe(void) {
     if (recipes != 0) {
         u32 part = (u32)fn_80120504(recipes);
         u8 tier = (u8)fn_801203C0(recipes);
-        if (SavePartTierOwned(lbl_805FBBE0, part, tier) != 0) return 1;
+        if (SavePartTierOwned(gSaveSystem, part, tier) != 0) return 1;
     }
     return 0;
 }
@@ -7194,7 +7193,7 @@ s32 HasPrimaryForRecipe(void) {
     s32 idx = fn_80120504(recipes);
     u8* rec = *(u8**)(gGameDb->data + 0x6C18) + idx * 0x24;
     s32 want = *(s32*)(rec + 0x10);
-    u8* slot = lbl_805FBBE0 + 0xBE8;
+    u8* slot = gSaveSystem + 0xBE8;
     for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
         if (*(s32*)(slot + 4) == want && *(s32*)(slot + 0) == 0 && *(u8*)(slot + 8) != 0) return 1;
     }
@@ -7209,7 +7208,7 @@ s32 HasSecondaryForRecipe(void) {
     if (recipes == 0) return 0;
     u32 part = (u32)fn_80120504(recipes);
     u8 tier = (u8)fn_801203C0(recipes);
-    if (SavePartTierOwned(lbl_805FBBE0, part, tier) == 0) return 0;
+    if (SavePartTierOwned(gSaveSystem, part, tier) == 0) return 0;
     s32 idx = fn_80120504(recipes);
     u8* rec = *(u8**)(gGameDb->data + 0x6C18) + idx * 0x24;
     s32 recId = *(s32*)(rec + 0x8);
@@ -7222,7 +7221,7 @@ s32 HasSecondaryForRecipe(void) {
             break;
         }
     }
-    u8* slot = lbl_805FBBE0 + 0xBE8;
+    u8* slot = gSaveSystem + 0xBE8;
     for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
         if (*(s32*)(slot + 4) == found && *(s32*)(slot + 0) == 1 && *(u8*)(slot + 8) != 0) return 1;
     }
@@ -7366,7 +7365,7 @@ void fn_80117070(void) {
 
 // 0x8011712C
 // Fills the monster-index block at arg0 from the current save: clears four words and +0x50, stores the
-// current monster, finds its slot in the list at lbl_805FBBE0+0xA30 (count at +0x6B8, -1 if absent),
+// current monster, finds its slot in the list at gSaveSystem+0xA30 (count at +0x6B8, -1 if absent),
 // and stores the save word at +0x10E8 plus slot+1.
 void CreaturesBook_Open(u8* p) {
     *(s32*)(p + 0x24) = 0;
@@ -7374,9 +7373,9 @@ void CreaturesBook_Open(u8* p) {
     *(s32*)(p + 0x38) = 0;
     *(s32*)(p + 0x3C) = 0;
     *(s32*)(p + 0x50) = 0;
-    u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
+    u8* cur = SaveGetCurrentMonster(gSaveSystem);
     *(u8**)(p + 0x20) = cur;
-    u8* list = lbl_805FBBE0 + 0xA30;
+    u8* list = gSaveSystem + 0xA30;
     s32 count = *(s32*)(list + 0x6B8);
     s32 slot = -1;
     for (s32 i = 0; i < count; i++) {
@@ -7387,7 +7386,7 @@ void CreaturesBook_Open(u8* p) {
     }
     *(s32*)(p + 0x2C) = slot;
     *(s32*)(p + 0x30) = slot;
-    s32 saved = *(s32*)(lbl_805FBBE0 + 0x10E8);
+    s32 saved = *(s32*)(gSaveSystem + 0x10E8);
     *(s32*)(p + 0x34) = saved;
     *(s32*)(p + 0x8) = saved;
     *(s32*)(p + 0x4) = slot + 1;
@@ -7428,7 +7427,7 @@ void CreaturesBook_Step(u8* arg0, s32 arg1) {
     }
     s32 idx = *(s32*)(arg0 + 0x2C);
     if (idx != old) {
-        *(s32*)(arg0 + 0x20) = *(s32*)(lbl_805FBBE0 + idx * 4 + 0xA30);
+        *(s32*)(arg0 + 0x20) = *(s32*)(gSaveSystem + idx * 4 + 0xA30);
         *(s32*)(arg0 + 0x4) = idx + 1;
         if (LightningTowerGetOnOperatingTable() > 0) {
             SetMonsterInventoryPos(*(s32*)(arg0 + 0x2C));
@@ -7514,7 +7513,7 @@ void fn_80117430(u8* self) {
                 CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
                 LimbRelease(limb);
             }
-            u8* mon = *(u8**)(lbl_805FBBE0 + *(s32*)(self + 0x2C) * 4 + 0xA30);
+            u8* mon = *(u8**)(gSaveSystem + *(s32*)(self + 0x2C) * 4 + 0xA30);
             *(u8**)(self + 0x20) = mon;
             if (mon != NULL) {
                 CharacterSetMonster(*(u8**)(self + 0x28), mon);
@@ -7886,7 +7885,7 @@ extern "C" s32 IngredientsBook_GetSelectedCount(u8* a3) {
 
 extern "C" {
 // 0x80118C54
-// Checks the save block's 0x69 owned-item slots (0xC bytes each at lbl_805FBBE0+0xBE8: kind at
+// Checks the save block's 0x69 owned-item slots (0xC bytes each at gSaveSystem+0xBE8: kind at
 // +0, index at +4, flag byte at +8) against database entry `idx` of the 0xC-byte table at
 // data+0x3E60. mode 1: true if an owned kind-1 slot's row (data+0x5328, 0x18 bytes) has the
 // entry's key (+8) at +0xC. mode 0: collects the 0x24-byte rows of table data+0x6C18 whose +0xC
@@ -7898,7 +7897,7 @@ s32 IngredientsBook_HasValidIngredient(u8* unused, s32 idx, s32 mode) {
     u8* entry = *(u8**)(data + 0x3E60) + idx * 0xC;
     s32 key = *(s32*)(entry + 8);
     if (mode == 1) {
-        u8* slot = lbl_805FBBE0 + 0xBE8;
+        u8* slot = gSaveSystem + 0xBE8;
         for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
             if (*(u8*)(slot + 8) != 0 && *(s32*)slot == 1) {
                 u8* row = *(u8**)(data + 0x5328) + *(s32*)(slot + 4) * 0x18;
@@ -7915,7 +7914,7 @@ s32 IngredientsBook_HasValidIngredient(u8* unused, s32 idx, s32 mode) {
         keys[count] = *(s32*)(row + 0x10);
         if (idx == *(s32*)(row + 0xC)) count++;
     }
-    u8* slot = lbl_805FBBE0 + 0xBE8;
+    u8* slot = gSaveSystem + 0xBE8;
     for (s32 i = 0; i < 0x69; i++, slot += 0xC) {
         if (*(u8*)(slot + 8) != 0 && *(s32*)slot == 0) {
             u8* row = *(u8**)(data + 0x4F00) + *(s32*)(slot + 4) * 0x10;
@@ -8152,7 +8151,7 @@ void fn_801196D4(void) {
 
 // 0x801198A0
 // Part `part` at tier `tier` was acquired: finds the first save slot (0x69 of 0xC bytes at
-// lbl_805FBBE0+0xBE8) of kind 0 whose index equals the part row's key (+0x10 of the 0x24-byte
+// gSaveSystem+0xBE8) of kind 0 whose index equals the part row's key (+0x10 of the 0x24-byte
 // row at data+0x6C18), marks it in lbl_803E6B28 (+4) when its flag byte is set and notifies the
 // lab. If that part tier is then owned, finds the matching row (same tier byte, +0xC, +8 vs the
 // part's +8/+0x14) among the first 0x3C rows at data+0x5328 and does the same for the kind-1
@@ -8162,7 +8161,7 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
     s32 key = *(s32*)(row + 0x10);
     s32 i = 0;
     while (i < 0x69 && *(s32*)(lbl_803E6B28 + 4) == -1) {
-        u8* slot = lbl_805FBBE0 + i * 0xC;
+        u8* slot = gSaveSystem + i * 0xC;
         if (*(s32*)(slot + 0xBEC) == key && *(s32*)(slot + 0xBE8) == 0) {
             if (*(u8*)(slot + 0xBF0) != 0) {
                 *(s32*)(lbl_803E6B28 + 4) = i;
@@ -8172,7 +8171,7 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
         }
         i++;
     }
-    if (*(s32*)(lbl_803E6B28 + 4) != -1 && SavePartTierOwned(lbl_805FBBE0, (u32)part, (u8)tier) != 0) {
+    if (*(s32*)(lbl_803E6B28 + 4) != -1 && SavePartTierOwned(gSaveSystem, (u32)part, (u8)tier) != 0) {
         s32 found = 0x3C;
         for (s32 j = 0; j < 0x3C; j++) {
             u8* r = *(u8**)(gGameDb->data + 0x5328) + j * 0x18;
@@ -8184,7 +8183,7 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
         }
         i = 0;
         while (i < 0x69 && *(s32*)(lbl_803E6B34 + 4) == -1) {
-            u8* slot = lbl_805FBBE0 + i * 0xC;
+            u8* slot = gSaveSystem + i * 0xC;
             if (*(s32*)(slot + 0xBEC) == found && *(s32*)(slot + 0xBE8) == 1) {
                 if (*(u8*)(slot + 0xBF0) != 0) {
                     *(s32*)(lbl_803E6B34 + 4) = found;
@@ -8798,10 +8797,10 @@ void fn_8011C318(u8* self) {
     if (el != NULL) lbl_805FB29C = (u8*)fn_801A1208((u8*)el);
     el = ScreenSetFindElement(set, kHashInstalled);
     if (el != NULL) lbl_805FB2A0 = (u8*)fn_801A1208((u8*)el);
-    *(s32*)(self + 0x25A4) = *(s32*)(lbl_805FBBE0 + 0x10EC);
+    *(s32*)(self + 0x25A4) = *(s32*)(gSaveSystem + 0x10EC);
     u8* row = self;
     for (s32 i = 0; i < *(s32*)(self + 0x25A4); i++, row += 0x60) {
-        u8* part = *(u8**)(lbl_805FBBE0 + 0xA58 + i * 4);
+        u8* part = *(u8**)(gSaveSystem + 0xA58 + i * 4);
         if (*(s32*)(part + 8) != -1) {
             *(u8**)(row + 0x24) = lbl_805FB298;
         } else if (*(s32*)(part + 4) != -1) {
@@ -8950,7 +8949,7 @@ void StatisticsBook_StepDisplay(u8* arg0, s32 arg1) {
 // 0x8011D728
 s32 fn_8011D728(u8* arg0) {
     (void)arg0;
-    s32 next = *(s32*)(lbl_805FBBE0 + 0x128) + 1;
+    s32 next = *(s32*)(gSaveSystem + 0x128) + 1;
     if ((u32)next == 0x32) return 0;
     u8* data = *(u8**)((u8*)gGameDb + 0xC);
     u8* e = *(u8**)(data + 0x63C8) + next * 16;
@@ -8962,7 +8961,7 @@ s32 fn_8011D728(u8* arg0) {
 const char* fn_8011D79C(void) {
     u8* data = *(u8**)((u8*)gGameDb + 0xC);
     u8* table = *(u8**)(data + 0x63C8);
-    s32 idx = *(s32*)(lbl_805FBBE0 + 0x128);
+    s32 idx = *(s32*)(gSaveSystem + 0x128);
     u8* rec = table + idx * 16;
     u32 hash = *(u32*)(rec + 0x4);
 
@@ -8972,7 +8971,7 @@ const char* fn_8011D79C(void) {
 // 0x8011D894
 s32 fn_8011D894(u8* arg0) {
     u8* db = gGameDb->data;
-    u8* save = lbl_805FBBE0;
+    u8* save = gSaveSystem;
     u8* table = *(u8**)(db + 0x63C8);
     u8* ent = table + *(s32*)(save + 0x128) * 0x10;
     u8* extra = *(u8**)(db + 0x99D0);
@@ -8984,7 +8983,7 @@ s32 fn_8011D894(u8* arg0) {
 // 0x8011D930
 s32 fn_8011D930(u8* arg0) {
     u8* db = gGameDb->data;
-    u8* save = lbl_805FBBE0;
+    u8* save = gSaveSystem;
     u8* table = *(u8**)(db + 0x63C8);
     u8* ent = table + *(s32*)(save + 0x128) * 0x10;
     return (s32)*(s16*)(ent + 0xC);
@@ -9037,24 +9036,24 @@ void fn_8011E9B8(u8* arg0) {
 // 0x8011EDE0
 // Text of the entry (0x1C bytes each, table at data + 0x8508) selected by fn_80222994(save).
 const char* fn_8011EDE0(u8* arg0) {
-    u8* rec = *(u8**)(gGameDb->data + 0x8508) + fn_80222994(lbl_805FBBE0) * 0x1C;
+    u8* rec = *(u8**)(gGameDb->data + 0x8508) + fn_80222994(gSaveSystem) * 0x1C;
     return TextLookup(TextIdFromHash(*(u32*)(rec + 0x4)));
 }
 
 // 0x8011EEF4
 const char* fn_8011EEF4(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C24(lbl_805FBBE0)));
+    return TextLookupById(TextIdFromHash(fn_80226C24(gSaveSystem)));
 }
 
 // 0x8011EFB8
 s32 fn_8011EFB8(u8* arg0) {
-    fn_80222994(lbl_805FBBE0);
+    fn_80222994(gSaveSystem);
     return 0;
 }
 
 // 0x8011F32C
 const char* fn_8011F32C(u8* arg0) {
-    return TextLookupById(TextIdFromHash(fn_80226C2C(lbl_805FBBE0)));
+    return TextLookupById(TextIdFromHash(fn_80226C2C(gSaveSystem)));
 }
 
 // 0x8011F3F0
@@ -9361,7 +9360,7 @@ s32 LabBooks_HasValidRecipeOfKind(u8* unusedR3, s32 kind) {
         u8* entry = table + part * 0x24;
         if (*(s32*)(entry + 0xC) != kind) continue;
         for (s32 tier = 0; tier < 4; tier++) {
-            if (SavePartTierSeen(lbl_805FBBE0, (u32)part, tier) != 0) return 1;
+            if (SavePartTierSeen(gSaveSystem, (u32)part, tier) != 0) return 1;
         }
     }
     return 0;
@@ -9554,7 +9553,7 @@ s32 SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s
 }
 
 // Finds a table entry (in obj+0x7B4: entries of 0x18 bytes) whose key is `key` and whose hash
-// (+0xC) equals the hash of `name`, allocates a handle from the gIdPool slots (0x88 bytes each),
+// (+0xC) equals the hash of `name`, allocates a handle from the gSirLoader slots (0x88 bytes each),
 // fills it from the entry (state 1, or state 2 with the two callbacks fn_801E6570/fn_801E65A0 when
 // the entry has a +0x10 value) and returns the handle (gSirInvalidHandle if no slot was free).
 // As in the original, an entry that is not found is dereferenced (never happens in practice).
@@ -9591,34 +9590,34 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
         }
     }
 
-    // Inlined pool allocation from the ring in gIdPool (head +0x10, tail +0x14, capacity +0x18,
+    // Inlined pool allocation from the ring in gSirLoader (head +0x10, tail +0x14, capacity +0x18,
     // slots +0x1C, generation counter +0x28).
     u8* slot;
-    s32 cap = *(s32*)(gIdPool + 0x18);
-    if (*(s32*)(gIdPool + 0x10) == (*(s32*)(gIdPool + 0x14) + 1) % cap) {
+    s32 cap = *(s32*)(gSirLoader + 0x18);
+    if (*(s32*)(gSirLoader + 0x10) == (*(s32*)(gSirLoader + 0x14) + 1) % cap) {
         slot = NULL;
     } else {
-        s32 head = *(s32*)(gIdPool + 0x10) - 1;
+        s32 head = *(s32*)(gSirLoader + 0x10) - 1;
         if (head < 0) {
             head = cap - 1;
         }
-        *(s32*)(gIdPool + 0x10) = head;
-        if (*(s32*)(gIdPool + 0x14) < 0) {
-            *(s32*)(gIdPool + 0x14) = head;
-            *(s32*)(gIdPool + 0x8) = 0;
+        *(s32*)(gSirLoader + 0x10) = head;
+        if (*(s32*)(gSirLoader + 0x14) < 0) {
+            *(s32*)(gSirLoader + 0x14) = head;
+            *(s32*)(gSirLoader + 0x8) = 0;
         }
-        s32 h2 = *(s32*)(gIdPool + 0x10);
+        s32 h2 = *(s32*)(gSirLoader + 0x10);
         s32 h3 = h2;
         s32 inRange;
-        if (h2 < 0 || h2 >= *(s32*)(gIdPool + 0x18)) {
+        if (h2 < 0 || h2 >= *(s32*)(gSirLoader + 0x18)) {
             inRange = 0;
         } else {
-            s32 tail = *(s32*)(gIdPool + 0x14);
+            s32 tail = *(s32*)(gSirLoader + 0x14);
             if (tail < h2) {
                 if (!(h2 > tail)) {
-                    h3 = h2 + *(s32*)(gIdPool + 0x18);
+                    h3 = h2 + *(s32*)(gSirLoader + 0x18);
                 }
-                tail += *(s32*)(gIdPool + 0x18);
+                tail += *(s32*)(gSirLoader + 0x18);
             }
             inRange = 0;
             if (!(h2 > h3) && !(h3 > tail)) {
@@ -9626,7 +9625,7 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
             }
         }
         if (inRange) {
-            slot = *(u8**)(gIdPool + 0x1C) + h2 * 0x88;
+            slot = *(u8**)(gSirLoader + 0x1C) + h2 * 0x88;
         } else {
             slot = NULL;
         }
@@ -9636,13 +9635,13 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
         *(s32*)(slot + 0x4) = 1;
         *(s32*)(slot + 0x70) = 0;
         *(s32*)(slot + 0x8) = 0;
-        *(u32*)(slot + 0x74) = *(u32*)(gIdPool + 0x28);
-        *(u32*)(gIdPool + 0x28) = *(u32*)(gIdPool + 0x28) + 1;
+        *(u32*)(slot + 0x74) = *(u32*)(gSirLoader + 0x28);
+        *(u32*)(gSirLoader + 0x28) = *(u32*)(gSirLoader + 0x28) + 1;
         *(s32*)(slot + 0x84) = 0;
-        if (*(u32*)(gIdPool + 0x28) >= 0x1FFFFFFu) {
-            *(u32*)(gIdPool + 0x28) = 0;
+        if (*(u32*)(gSirLoader + 0x28) >= 0x1FFFFFFu) {
+            *(u32*)(gSirLoader + 0x28) = 0;
         }
-        handle = (*(u32*)(slot + 0x74) << 7) | (u32)((s32)(slot - *(u8**)(gIdPool + 0x1C)) / 0x88);
+        handle = (*(u32*)(slot + 0x74) << 7) | (u32)((s32)(slot - *(u8**)(gSirLoader + 0x1C)) / 0x88);
     }
 
     // Handle -> record in the owner's table (obj+4), checking the generation.
@@ -9679,50 +9678,50 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
 }
 
 // 0x801E6934
-// Takes a free slot from the 0x88-byte id pool (gIdPool), returns its handle
+// Takes a free slot from the 0x88-byte id pool (gSirLoader), returns its handle
 // ((generation << 7) | index) and fills it with a load request: source a, destination dst,
 // sizes b/c, completion callbacks fn_801E6570/fn_801E65A0 and, unless d is 0, e as the
 // immediate size, else starts the read (AsyncFile_QueueRead).
 u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags) {
     u8* slot;
-    s32 cap = *(s32*)(gIdPool + 0x18);
-    s32 head = *(s32*)(gIdPool + 0x10);
-    if (head == (*(s32*)(gIdPool + 0x14) + 1) % cap) {
+    s32 cap = *(s32*)(gSirLoader + 0x18);
+    s32 head = *(s32*)(gSirLoader + 0x10);
+    if (head == (*(s32*)(gSirLoader + 0x14) + 1) % cap) {
         slot = NULL;
     } else {
         s32 nh = head - 1;
         if (nh < 0) nh = cap - 1;
-        *(s32*)(gIdPool + 0x10) = nh;
-        if (*(s32*)(gIdPool + 0x14) < 0) {
-            *(s32*)(gIdPool + 0x14) = nh;
-            *(s32*)(gIdPool + 0x8) = 0;
+        *(s32*)(gSirLoader + 0x10) = nh;
+        if (*(s32*)(gSirLoader + 0x14) < 0) {
+            *(s32*)(gSirLoader + 0x14) = nh;
+            *(s32*)(gSirLoader + 0x8) = 0;
         }
-        s32 lo = *(s32*)(gIdPool + 0x10);
+        s32 lo = *(s32*)(gSirLoader + 0x10);
         s32 lo2 = lo;
         s32 ok;
-        if (lo < 0 || lo >= *(s32*)(gIdPool + 0x18)) {
+        if (lo < 0 || lo >= *(s32*)(gSirLoader + 0x18)) {
             ok = 0;
         } else {
-            s32 tail = *(s32*)(gIdPool + 0x14);
+            s32 tail = *(s32*)(gSirLoader + 0x14);
             if (tail < lo) {
-                if (lo <= tail) lo2 = lo + *(s32*)(gIdPool + 0x18);
-                tail += *(s32*)(gIdPool + 0x18);
+                if (lo <= tail) lo2 = lo + *(s32*)(gSirLoader + 0x18);
+                tail += *(s32*)(gSirLoader + 0x18);
             }
             ok = 0;
             if (lo <= lo2 && lo2 <= tail) ok = 1;
         }
-        slot = ok ? *(u8**)(gIdPool + 0x1C) + lo * 0x88 : NULL;
+        slot = ok ? *(u8**)(gSirLoader + 0x1C) + lo * 0x88 : NULL;
     }
     u32 handle = gSirInvalidHandle;
     if (slot != NULL) {
         *(s32*)(slot + 0x4) = 1;
         *(s32*)(slot + 0x70) = 0;
         *(s32*)(slot + 0x8) = 0;
-        *(u32*)(slot + 0x74) = *(u32*)(gIdPool + 0x28);
-        *(u32*)(gIdPool + 0x28) = *(u32*)(gIdPool + 0x28) + 1;
+        *(u32*)(slot + 0x74) = *(u32*)(gSirLoader + 0x28);
+        *(u32*)(gSirLoader + 0x28) = *(u32*)(gSirLoader + 0x28) + 1;
         *(s32*)(slot + 0x84) = 0;
-        if (*(u32*)(gIdPool + 0x28) >= 0x01FFFFFFu) *(u32*)(gIdPool + 0x28) = 0;
-        handle = (*(u32*)(slot + 0x74) << 7) | (u32)((s32)(slot - *(u8**)(gIdPool + 0x1C)) / 0x88);
+        if (*(u32*)(gSirLoader + 0x28) >= 0x01FFFFFFu) *(u32*)(gSirLoader + 0x28) = 0;
+        handle = (*(u32*)(slot + 0x74) << 7) | (u32)((s32)(slot - *(u8**)(gSirLoader + 0x1C)) / 0x88);
     }
     u8* p;
     if (handle == 0xFFFFFFFFu) {
@@ -9882,7 +9881,7 @@ extern "C" void fn_80116EF0(u8* a3, s32 a4) {
 // 1 when the save block exists and the count at +0x10E8 is positive.
 // 0x80117948
 extern "C" s32 fn_80117948(void) {
-    u8* p = lbl_805FBBE0;
+    u8* p = gSaveSystem;
     if (p == 0) return 0;
     if (*(s32*)(p + 0x10E8) <= 0) return 0;
     return 1;

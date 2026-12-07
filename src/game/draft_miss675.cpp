@@ -38,7 +38,7 @@ s32    RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   /
 s32    fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);   // 0x801C3170
 
 extern u8        gGame[];            // 0x803B53A0
-extern u8        lbl_803C4298[];     // 0x803C4298 (+0x38: pad channel)
+extern u8        gScriptCtx[];     // 0x803C4298 (+0x38: pad channel)
 
 extern const char gStrNotFoundUpper[];    // 0x8035480C ("NOT FOUND")
 
@@ -93,7 +93,7 @@ s32 CIPanner_Update(u8* p, f32* outPos, f32* outDir, f32 dt) {
     vel[1] = lbl_805FEA88;
     vel[2] = lbl_805FEA88;
     f32 sx, sy;                 // sy is read but unused
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0xE, &sx, &sy);
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 16 + 0xE, &sx, &sy);
     if (*(u8*)(p + 0xA4) != 0) {
         sx = (*(f32*)(p + 0x98) < *(f32*)(p + 0xA0)) ? lbl_805FEAB4 : lbl_805FEAB8;
     }

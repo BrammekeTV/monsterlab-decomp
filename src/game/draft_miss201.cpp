@@ -21,7 +21,7 @@ void    PartDestroy(PartInstance* p, s32 del);                          // 0x802
 
 extern u8  lbl_80388DC0[];      // 0x80388DC0 (vtable)
 
-extern u8  lbl_8047C640[];      // 0x8047C640 (camera)
+extern u8  gCamera[];      // 0x8047C640 (camera)
 
 extern const char* gQuestIconPrefix;// 0x805F8F90
 
@@ -48,7 +48,7 @@ u8* fn_8020EAD4(u8* arg0) {
 // 0x8006FB68
 void fn_8006FB68(u8* p, f32 v) {
     f32 r = (f32)fn_8033E8EC((f64)(lbl_805FD5E0 / v));
-    CameraSetFov(lbl_8047C640, lbl_805FD5E8 * (lbl_805FD5EC * (lbl_805FD5E4 * r)));
+    CameraSetFov(gCamera, lbl_805FD5E8 * (lbl_805FD5EC * (lbl_805FD5E4 * r)));
 }
 
 // Loads the quest icon texture for the index, falling back to the placeholder.

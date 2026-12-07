@@ -92,7 +92,7 @@ void* MemAllocCounted(s32 n);                                                   
 
 void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
 
-extern u8  lbl_803C4298[];         // 0x803C4298
+extern u8  gScriptCtx[];         // 0x803C4298
 
 extern u8* lbl_803C51D8[];       // 0x803C51D8
 
@@ -245,9 +245,9 @@ extern s32   gScreenHeight;         // 0x805F938C
 
 extern s32   gScreenWidth;          // 0x805F9388
 
-extern u8    lbl_803C2A20[];        // 0x803C2A20
+extern "C" u8    sSirHeader[];        // 0x803C2A20
 
-extern u8    lbl_8047C640[];        // 0x8047C640 (camera)
+extern u8    gCamera[];        // 0x8047C640 (camera)
 
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 
@@ -271,7 +271,7 @@ void* fn_8003F7DC(void);                                         // 0x8003F7DC (
 
 extern const u32 kAbilityEffects[];   // 0x80388258
 
-extern char lbl_803C5358[];           // 0x803C5358 (debug text buffer)
+extern char gSysBuildInfo[];           // 0x803C5358 (debug text buffer)
 
 extern const char lbl_80358C68[];     // 0x80358C68 (debug format strings)
 
@@ -339,7 +339,7 @@ extern u8 gBattleMirrorY;             // 0x805FB1C0
 
 extern u8 gBattleMirrorX;             // 0x805FB1C1
 
-extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 
 extern f32 lbl_805FD150;            // 0x805FD150 (0.0f)
 
@@ -480,7 +480,7 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
 
     u8* f0 = ((u8**)(gBattle + 0xA00))[0];
     ((void**)(gBattle + 0xA54))[0] = NULL;
-    if (lbl_803C4298[0x1C] == 1) {
+    if (gScriptCtx[0x1C] == 1) {
         FighterStatsSetOwner(f0 + 0x20, lbl_803C51D8[1]);
         ((void**)(gBattle + 0xA54))[0] = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 1);
     } else {
@@ -504,7 +504,7 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     }
 
     *(void**)(arg0 + 0x4F0) = CombatHudState_AddRef();
-    if (lbl_803C4298[0x1C] == 0x1D) BattleScene_NextMode(arg0);
+    if (gScriptCtx[0x1C] == 0x1D) BattleScene_NextMode(arg0);
     if (fn_8003F8D4() != 0) {
         app_PlayMusic(0x06BE5C73u, 1.0f);
     } else {
@@ -516,7 +516,7 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
 // Per-frame HUD update: fires BattleScene_NextMode for the special level states, then calls the HUD
 // update for the current HUD mode (8 or 7), then the common update.
 void BattleScene_Update(u8* arg0, f32 farg0) {
-    u8* g = lbl_803C4298;
+    u8* g = gScriptCtx;
 
     if ((*(u8*)(g + 0x1C) == 0x1D || *(u8*)(g + 0x1C) == 0x36) &&
         PadButtonPressedEdge(*(s32*)(g + 0x38) * 0x10 + 0x108D) != 0) {
@@ -566,19 +566,19 @@ void BattleScene_NextMode(u8* p) {
 // Draws the floating score numbers: 2 groups x 5 slots, each with a timer (+0x4AC) and a value
 // (+0x484); shown at the projected screen position, rising as the timer (3..0) runs down.
 void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
-    u8 savedFlag = lbl_803C2A20[0x820];
-    lbl_803C2A20[0x820] = 1;
+    u8 savedFlag = sSirHeader[0x820];
+    sSirHeader[0x820] = 1;
     for (s32 i = 0; i < 2; i++) {
         for (s32 j = 0; j < 5; j++) {
             f32 timer = *(f32*)(arg0 + i * 0x14 + j * 4 + 0x4AC);
             if (timer > lbl_805FD118) {
                 f32 rise = lbl_805FD120 - timer;
                 f32 mtx[12];
-                u8* obj = *(u8**)(lbl_803C4298 + 4);
+                u8* obj = *(u8**)(gScriptCtx + 4);
                 typedef void* (*MtxFn)(void*, f32*);
                 (*(MtxFn*)(*(u8**)obj + 0x38))(obj, mtx);
-                CameraSetMatrix(lbl_8047C640, (const f32(*)[4])mtx);
-                UIView_BeginFrame(lbl_803C4298);
+                CameraSetMatrix(gCamera, (const f32(*)[4])mtx);
+                UIView_BeginFrame(gScriptCtx);
                 f32 pos[3];                         // View_ProjectPointRatios writes three ratios
                 View_ProjectPointRatios(pos, (u8*)gCurrentCamera, (const f32*)(arg0 + i * 0x3C + j * 0xC + 0x40C));
                 s32 sx = (s32)((f32)gScreenWidth * pos[0]);
@@ -590,7 +590,7 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
             }
         }
     }
-    lbl_803C2A20[0x820] = savedFlag;
+    sSirHeader[0x820] = savedFlag;
 }
 
 // 0x800412DC
@@ -599,8 +599,8 @@ void BattleScene_DrawFloatingNumbers(u8* arg0, f32 farg0) {
 // then three timers (round, total combat, total animation, last combat).
 void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
     char buf[0x100];
-    u8 saved = lbl_803C2A20[0x820];
-    lbl_803C2A20[0x820] = 1;
+    u8 saved = sSirHeader[0x820];
+    sSirHeader[0x820] = 1;
 
     SysSprintf(buf, "ROUND: %d", *(s32*)(gBattle + 0xA10));
     ScreenText_Queue(buf, 0x140, 0x32, (s32)0xFF00FFFF, 1, 0, lbl_805FD138, lbl_805FD118);
@@ -697,7 +697,7 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
     SysSprintf(buf, "Last combat time: %.0f", (f64)lbl_805FB064);
     ScreenText_Queue(buf, 0x1A4, 0x8C, (s32)0xFF00FFFF, 1, 0, lbl_805FD13C, lbl_805FD118);
 
-    lbl_803C2A20[0x820] = saved;
+    sSirHeader[0x820] = saved;
 }
 }
 
@@ -731,7 +731,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     lbl_805FB068 = 0;
 
     if (UIScreen_Is_Pushed(0x3AB51700u) != 0 &&
-        PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x1089) != 0) {
+        PadButtonPressedEdge(*(s32*)(gScriptCtx + 0x38) * 16 + 0x1089) != 0) {
         // Skip button: finish both fighters' intro immediately.
         GameFlowSignal((s32)0xF15918A6u, 0, 0);
         SendNISSignal(0xF15918A6u);
@@ -781,7 +781,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
         *(u8**)(c + 0x1C) = cam;
         *(u8**)(c + 0x18) = (*(GetFn*)(*(u8**)cam + 0x10))(cam);
         CIAnimatedPropEnableByID(*(u32*)(*(u8**)(c + 0x1C) + 0x2C), 0x36013FB2u);
-        u8* hud = *(u8**)(lbl_803C4298 + 4);
+        u8* hud = *(u8**)(gScriptCtx + 4);
         (*(ObjVFnD*)(*(u8**)hud + 0x98))(hud, 0.0f);
         PlaySound(0xB9B09F83u, 0, 0, 0, 0, 0);
         *(u8*)(c + 0xB) = 1;
@@ -958,8 +958,8 @@ void FighterPlayReaction(u8* arg0, s32* arg1, s32 arg2, u8* arg3, s32 arg4) {
 // fighter reaction setup, 2 = idle, otherwise finish: pick the result flag for the save block,
 // signal the game flow and call the owner's virtual slot 0x18. Returns 1 when done.
 s32 BattleIntroOutro_TickOutro(u8* arg0) {
-    if (lbl_803C4298[0x1C] == 0x1D) {
-        if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0) {
+    if (gScriptCtx[0x1C] == 0x1D) {
+        if (PadGetButtons(*(s32*)(gScriptCtx + 0x38)) != 0) {
             *(f32*)(arg0 + 0x4) = lbl_805FD150;
             fn_8004183C();
             BattleReset(gBattle);
@@ -1033,9 +1033,9 @@ s32 BattleIntroOutro_TickOutro(u8* arg0) {
         BattleRoster_CopyActiveNames();
     }
     if (arg0[0x8] != 0) {
-        *(s32*)(lbl_805FBBE0 + 0x138) = (final == 0) ? 0 : 3;
+        *(s32*)(gSaveSystem + 0x138) = (final == 0) ? 0 : 3;
     } else {
-        *(s32*)(lbl_805FBBE0 + 0x138) = (final == 0) ? 1 : 2;
+        *(s32*)(gSaveSystem + 0x138) = (final == 0) ? 1 : 2;
     }
     fn_800E75E8(1);
     GameFlowSignal(0xBB234A92, 0, 0);
@@ -1061,7 +1061,7 @@ void BattleHudSetTurn(s32 side, BOOL on) {
 // of the two fighters, looks up the chosen action/limb, flags which side reacts and spawns the
 // ability particle effect on the limb. Most of the body is debug text output (SysSprintf).
 void BattlePresenter_BeginRound(u8* arg0, s32* arg1) {
-    SysSprintf(lbl_803C5358, lbl_80358C68);
+    SysSprintf(gSysBuildInfo, lbl_80358C68);
     *(f32*)(arg0 + 0x8) = lbl_805FD22C;
     if (fn_8003F8D4() != 0) {
         PlayBossCameraAnimation((u32)(uintptr_t)fn_8003F7DC());  // lint:ok id, not a pointer
@@ -1072,16 +1072,16 @@ void BattlePresenter_BeginRound(u8* arg0, s32* arg1) {
     *(u8*)(arg0 + 0x14) = 1;
     if (*arg1 != 6) {
         for (s32 i = 0; i < 2; i++) {
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x10);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x10);
             u8* fighter = ((u8**)(gBattle + 0xA00))[i];
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x20, fighter);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x20, fighter);
             u8* choiceSrc = fighter + 0x20;
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x38, choiceSrc);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x38, choiceSrc);
             s32 choice[3];
             FighterStatsGetChoice((u8*)choice, choiceSrc);
             s32 limbIdx = choice[2];
             ChoiceDestroy(choice, -1);
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x38, choiceSrc);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x38, choiceSrc);
             u8* limb = ((u8**)fighter)[limbIdx];
             if (limb == NULL) continue;
             s32 choice2[3];
@@ -1100,18 +1100,18 @@ void BattlePresenter_BeginRound(u8* arg0, s32* arg1) {
             if ((statKey == 1 || i == *(s32*)(arg0 + 0x10)) && ability == 0xA) {
                 *(u8*)(arg0 + i + 0x4) = 1;
             }
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x50);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x50);
             if (*(u8*)(arg0 + i + 0x4) == 0) continue;
             if (*(f32*)(arg0 + 0x8) < lbl_805FD230) *(f32*)(arg0 + 0x8) = lbl_805FD230;
             if (ability == -1 || ability >= 0x10) continue;
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x60);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x60);
             u8* rec = *(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x3610) + ability * 0x24;
             s32 effect = *(s32*)(rec + 0x10);
             if (effect == -1 || effect >= 0x2A9) continue;
             s32 effectId = *(s32*)((u8*)AbilityEffect(gGameDb, ability) + 0xC);
             s32 limbSlot = *(s32*)((u8*)AbilityEffect(gGameDb, ability) + 0x8);
             u32 emitter = EffectEmitter(gGameDb, effectId, limbSlot);
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0x70);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x70);
             u8* fx = ((u8**)((u8**)(gBattle + 0xA00))[i])[limbSlot];
             if (fx != NULL) {
                 u8* target = *(u8**)(fx + 0x20);
@@ -1121,7 +1121,7 @@ void BattlePresenter_BeginRound(u8* arg0, s32* arg1) {
         }
     }
     *(f32*)(arg0 + 0xC) = lbl_805FD228;
-    SysSprintf(lbl_803C5358, lbl_805F8698);
+    SysSprintf(gSysBuildInfo, lbl_805F8698);
 }
 
 // 0x8004B0E4
@@ -1129,7 +1129,7 @@ void BattlePresenter_BeginRound(u8* arg0, s32* arg1) {
 // effects, and when a limb's counter is positive (and no turn lock) notes ability 7 and
 // plays its effect.
 void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
-    SysSprintf(lbl_803C5358, lbl_80358C68 + 0x80);
+    SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x80);
     *(u8*)(arg0 + 0x14) = 0;
     for (s32 side = 0; side < 2; side++) {
         s32 noted = 0;
@@ -1139,7 +1139,7 @@ void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
             round = *(void**)(gBattle + 0xA0C);
             u8* obj = (*(u8***)(gBattle + 0xA00 + side * 4))[limb];
             if (obj != 0) {
-                SysSprintf(lbl_803C5358, lbl_80358C68 + 0x8C);
+                SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x8C);
                 u8* emitterObj = *(u8**)(obj + 0x20);
                 if (emitterObj != 0) emitterObj -= 0x264;
                 s32 ab = fn_802152E4(round, side, limb);
@@ -1152,7 +1152,7 @@ void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
                 }
             }
             if (cnt[limb] > 0 && *(s32*)(gBattle + 0xA4C) == 0) {
-                SysSprintf(lbl_803C5358, lbl_80358C68 + 0x98);
+                SysSprintf(gSysBuildInfo, lbl_80358C68 + 0x98);
                 noted = 1;
                 RoundNoteAbility(round, side, limb, 7);
                 BattleHudSetTurn(side, 0);
@@ -1160,7 +1160,7 @@ void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
             }
         }
         if (noted != 0) {
-            SysSprintf(lbl_803C5358, lbl_80358C68 + 0xA4);
+            SysSprintf(gSysBuildInfo, lbl_80358C68 + 0xA4);
             s32 effect = *(s32*)((u8*)AbilityEffect(gGameDb, 7) + 0xC);
             s32 limb = *(s32*)((u8*)AbilityEffect(gGameDb, 7) + 0x8);
             u32 em = EffectEmitter(gGameDb, effect, limb);
@@ -1175,7 +1175,7 @@ void BattlePresenter_EndRound(u8* arg0, s32* arg1) {
     }
     CombatHud_RefreshFighters();
     *(u8*)(arg0 + 0x6) = 0;
-    SysSprintf(lbl_803C5358, lbl_805F8698);
+    SysSprintf(gSysBuildInfo, lbl_805F8698);
 }
 
 // 0x8004B3E0
@@ -1784,26 +1784,26 @@ void fn_800418C0(void) {
 
 // 0x80041994
 // Per-frame menu check: when no pad button is held, BattleScene_GetMode() bit 0 is set and the byte at
-// +0xC is nonzero, refreshes the two name buffers for both sides (with the side flag at lbl_803C2A20+0x820
+// +0xC is nonzero, refreshes the two name buffers for both sides (with the side flag at sSirHeader+0x820
 // forced to 1); otherwise calls the object's slot-0x14 update.
 void StepListener_Update(u8* arg0) {
     u8 buf0[0x100];
     u8 buf1[0x100];
-    if (PadGetButtons(*(s32*)(lbl_803C4298 + 0x38)) != 0 || !(BattleScene_GetMode() & 1) || *(u8*)(arg0 + 0xC) == 0) {
+    if (PadGetButtons(*(s32*)(gScriptCtx + 0x38)) != 0 || !(BattleScene_GetMode() & 1) || *(u8*)(arg0 + 0xC) == 0) {
         (*(void (**)(u8*))(*(u8**)arg0 + 0x14))(arg0);
         return;
     }
     u8* round = *(u8**)(arg0 + 0x4);
-    u8 saved = *(u8*)(lbl_803C2A20 + 0x820);
+    u8 saved = *(u8*)(sSirHeader + 0x820);
     s32 i = 0;
-    *(u8*)(lbl_803C2A20 + 0x820) = 1;
+    *(u8*)(sSirHeader + 0x820) = 1;
     do {
         s32 isAttacker = (RoundGetAttacker(round) == i);
         BattleRoleLabel(isAttacker, buf0);
         BattleSideLabel(i, buf1);
         i += 1;
     } while (i < 2);
-    *(u8*)(lbl_803C2A20 + 0x820) = saved;
+    *(u8*)(sSirHeader + 0x820) = saved;
 }
 
 // 0x80041A94
@@ -2915,9 +2915,9 @@ void AssignFieldRepairHealthPointsToPlayer(void) {
             if (repaired < maxHp) allRepaired = 0;
         }
     }
-    if (allRepaired != 0) SaveCountFullFieldRepairs(lbl_805FBBE0, 1);
-    if (SaveGetFieldRepairRecord((SaveProgress*)lbl_805FBBE0) < total) {
-        SaveSetFieldRepairRecord((SaveProgress*)lbl_805FBBE0, total);
+    if (allRepaired != 0) SaveCountFullFieldRepairs(gSaveSystem, 1);
+    if (SaveGetFieldRepairRecord((SaveProgress*)gSaveSystem) < total) {
+        SaveSetFieldRepairRecord((SaveProgress*)gSaveSystem, total);
     };
 }
 

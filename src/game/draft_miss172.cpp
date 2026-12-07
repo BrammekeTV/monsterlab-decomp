@@ -123,18 +123,18 @@ extern u32 gCachedTexImageAddr;                     // 0x8040ADF0
 extern s32 gCachedTlutIndex;                     // 0x8040AE10
 extern s32 gFriendListIndex;                     // 0x805FB35C
 extern s32 gTextureLoadCounter;                     // 0x805FB4B0
-extern s32 lbl_805FB4BC;                     // 0x805FB4BC (DL being recorded)
-extern s32 lbl_805FB4C0;                     // 0x805FB4C0
-extern s32 lbl_805FB4C4;                     // 0x805FB4C4
-extern s32 lbl_805FB4C8;                     // 0x805FB4C8
-extern s32 lbl_805FB4CC;                     // 0x805FB4CC
-extern u8* lbl_805FB4D0;                     // 0x805FB4D0
-extern s32 lbl_805FB4D4;                     // 0x805FB4D4
-extern s32 lbl_805FB4D8;                     // 0x805FB4D8
-extern s32 lbl_805FB4DC;                     // 0x805FB4DC
-extern s32 lbl_805FB4E0;                     // 0x805FB4E0
-extern s32 lbl_805FB4E8;                     // 0x805FB4E8
-extern s32 lbl_805FB4EC;                     // 0x805FB4EC
+extern s32 sRendCurDL;                     // 0x805FB4BC (DL being recorded)
+extern s32 sRendRecording;                     // 0x805FB4C0
+extern s32 sRendDLCapacity;                     // 0x805FB4C4
+extern s32 sRendDLFlushedEnd;                     // 0x805FB4C8
+extern s32 sRendDLBytesLeft;                     // 0x805FB4CC
+extern u8* sRendDLCursor;                     // 0x805FB4D0
+extern s32 sRendDeferSubmit;                     // 0x805FB4D4
+extern s32 sRendDeferHead;                     // 0x805FB4D8
+extern s32 sRendDeferCount;                     // 0x805FB4DC
+extern s32 sRendKeepDLs;                     // 0x805FB4E0
+extern s32 sRendKeptDLCount;                     // 0x805FB4E8
+extern s32 sRendDLBalance;                     // 0x805FB4EC
 extern u8 gGXShadowFlags;                      // 0x805FB50C (GX shadow flags byte)
 
 extern f32 lbl_805FD6A8;                     // 0x805FD6A8
@@ -264,8 +264,8 @@ void FriendList_RefreshSlots(void) {
 // arg1 NULL, restores the normal state; emits BP/XF writes to the write-gather pipe.
 void fn_800446BC(u8* arg0, u8* arg1) {
     if (arg1 != NULL) {
-        if (lbl_805FB4C0 != 0 &&
-            DisplayList_BytesWritten(lbl_80401108 + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+        if (sRendRecording != 0 &&
+            DisplayList_BytesWritten(lbl_80401108 + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
             Rend_NextDisplayList();
         }
         if (!(gGXShadowFlags & 2)) {
@@ -649,56 +649,56 @@ void fn_80154974(void) {
     f32* mB8 = (f32*)(lbl_80400FF0 + 0xB8);
     for (s32 i = 0; i < 12; i++) mE8[i] = (i % 4 == 0) ? 1.0f : 0.0f;  // 3x4 identity
     for (s32 i = 0; i < 12; i++) m88[i] = m58[i];
-    if (DisplayList_BytesWritten(DlAt(lbl_805FB4BC)) + 0x10FC > lbl_805FB4C8) {
-        if (lbl_805FB4C0 != 0) {
-            RendDLEnd(DlAt(lbl_805FB4BC));
-            s32 rest = 0x24000 - lbl_805FB4C8;
+    if (DisplayList_BytesWritten(DlAt(sRendCurDL)) + 0x10FC > sRendDLFlushedEnd) {
+        if (sRendRecording != 0) {
+            RendDLEnd(DlAt(sRendCurDL));
+            s32 rest = 0x24000 - sRendDLFlushedEnd;
             if (rest != 0) {
-                fn_80142ED0(RendDLGetBase(DlAt(lbl_805FB4BC)) + lbl_805FB4C8, rest);
+                fn_80142ED0(RendDLGetBase(DlAt(sRendCurDL)) + sRendDLFlushedEnd, rest);
             }
-            if (lbl_805FB4D4 != 0) {
-                lbl_805FB4DC += 1;
+            if (sRendDeferSubmit != 0) {
+                sRendDeferCount += 1;
             } else {
-                RendThreadSubmitDL(DlRecAt(lbl_805FB4BC), lbl_805FB4E0 == 0);
+                RendThreadSubmitDL(DlRecAt(sRendCurDL), sRendKeepDLs == 0);
             }
-            lbl_805FB4C0 = 0;
-            lbl_805FB4D0 = NULL;
-            lbl_805FB4C4 = 0;
-            lbl_805FB4C8 = 0;
-            lbl_805FB4CC = 0;
-            if (lbl_805FB4E0 != 0) lbl_805FB4E8 += 1;
-            s32 next = lbl_805FB4BC + 1;
-            lbl_805FB4BC = next;
-            if (next >= 0x11) lbl_805FB4BC = 0;
-            if (lbl_805FB4D4 != 0 && RendHasFreeDL() == 0 && lbl_805FB4D4 != 0) {
+            sRendRecording = 0;
+            sRendDLCursor = NULL;
+            sRendDLCapacity = 0;
+            sRendDLFlushedEnd = 0;
+            sRendDLBytesLeft = 0;
+            if (sRendKeepDLs != 0) sRendKeptDLCount += 1;
+            s32 next = sRendCurDL + 1;
+            sRendCurDL = next;
+            if (next >= 0x11) sRendCurDL = 0;
+            if (sRendDeferSubmit != 0 && RendHasFreeDL() == 0 && sRendDeferSubmit != 0) {
                 RendThreadSync();
-                s32 head = lbl_805FB4D8;
-                s32 count = lbl_805FB4DC;
+                s32 head = sRendDeferHead;
+                s32 count = sRendDeferCount;
                 while (count > 0) {
-                    RendThreadSubmitDL(DlRecAt(head), lbl_805FB4E0 == 0);
-                    head = lbl_805FB4D8 + 1;
-                    lbl_805FB4D8 = head;
+                    RendThreadSubmitDL(DlRecAt(head), sRendKeepDLs == 0);
+                    head = sRendDeferHead + 1;
+                    sRendDeferHead = head;
                     if (head >= 0x11) {
-                        lbl_805FB4D8 = 0;
+                        sRendDeferHead = 0;
                         head = 0;
                     }
-                    count = lbl_805FB4DC - 1;
-                    lbl_805FB4DC = count;
+                    count = sRendDeferCount - 1;
+                    sRendDeferCount = count;
                 }
-                lbl_805FB4D4 = 0;
-                lbl_805FB4D8 = 0;
-                lbl_805FB4DC = 0;
+                sRendDeferSubmit = 0;
+                sRendDeferHead = 0;
+                sRendDeferCount = 0;
             }
             RendWaitFreeDL();
-            RendDLBegin(DlAt(lbl_805FB4BC), DlRecAt(lbl_805FB4BC));
-            lbl_805FB4C0 = 1;
-            lbl_805FB4C4 = 0x24000;
-            lbl_805FB4C8 = 0x24000;
-            lbl_805FB4CC = 0;
-            lbl_805FB4D0 = RendDLGetBase(DlAt(lbl_805FB4BC));
-            lbl_805FB4EC -= 1;
+            RendDLBegin(DlAt(sRendCurDL), DlRecAt(sRendCurDL));
+            sRendRecording = 1;
+            sRendDLCapacity = 0x24000;
+            sRendDLFlushedEnd = 0x24000;
+            sRendDLBytesLeft = 0;
+            sRendDLCursor = RendDLGetBase(DlAt(sRendCurDL));
+            sRendDLBalance -= 1;
         }
-        DisplayList_BytesWritten(DlAt(lbl_805FB4BC));
+        DisplayList_BytesWritten(DlAt(sRendCurDL));
     }
     // transpose the 3x4 matrix at +0x88 into +0x10 and upload it as XF matrix 0 (12 words)
     f32 t[12];

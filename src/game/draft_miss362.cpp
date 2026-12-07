@@ -12,7 +12,7 @@ void fn_8016CA24(void* a, void* query, void* cb, void* result);  // 0x8016CA24
 
 extern u8  gWorldState[];       // 0x803E6D00
 extern u8  gScreenSize[];      // 0x80412BE0 (screen size: s32 w, s32 h)
-extern s32 lbl_805FB30C;        // 0x805FB30C (entity slot count)
+extern s32 sZoneBudget;        // 0x805FB30C (entity slot count)
 extern s32 lbl_805FB330;        // 0x805FB330
 extern s32 lbl_805FB628;        // 0x805FB628
 extern s32 lbl_805FB62C;        // 0x805FB62C
@@ -97,7 +97,7 @@ void fn_80139684(u8* unused, f32* from, u8* result, f32 dt) {
     query[2] = from[2];
     query[3] = dt;
 
-    for (i = 0; i < lbl_805FB30C; i++) {
+    for (i = 0; i < sZoneBudget; i++) {
         u8* ent = (*(u8***)(gWorldState + 0xD4))[i];
         if (ent != NULL) {
             s32 ok = 0;

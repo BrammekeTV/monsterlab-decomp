@@ -13,14 +13,14 @@ GXFifoObj* GXInit(void* base, u32 size);                                        
 
 extern u8  gShadowDepthTest;            // 0x805F9231 (GX display-state flag)
 extern u8  gShadowDepthWrite;            // 0x805F9232 (GX display-state value)
-extern u8  sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8  sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8  sRendThread[];           // 0x8040AEA8 (render-thread request queue)
 extern s32 gViewportIndex;          // 0x805FB4BC
 extern s32 gFrameBudget;            // 0x805FB4C8
 extern s32 gDrawSyncCount;            // 0x805FB544 (dispatch table count)
 extern u8  gDrawSyncKeys[];          // 0x805FB548 (dispatch table keys)
-extern u8  lbl_805FB540;            // 0x805FB540 (GX FIFO active flag)
-extern s32 lbl_805FB560;            // 0x805FB560 (render request index)
+extern u8  gVideoCapturing;            // 0x805FB540 (GX FIFO active flag)
+extern s32 sRendQueueWrite;            // 0x805FB560 (render request index)
 extern s32 gRendThreadState;            // 0x805FB594 (GX init state block)
 extern void* gGXFifoMemory;          // 0x805FB534 (GX init arena pointer)
 extern s32 gCachedTexImageAddr[8];         // 0x8040ADF0
@@ -217,7 +217,7 @@ void Rend_DispatchDrawSync(u32 arg) {
 void VideoGX_Init(void) {
     fn_8015EA40((void*)&gRendThreadState);
     OSWaitSemaphore(&gVideoGXLock);
-    lbl_805FB540 = 1;
+    gVideoCapturing = 1;
     gVideoMainFifo = GXInit(gGXFifoMemory, 0x10000);
 }
 
@@ -225,7 +225,7 @@ void VideoGX_Init(void) {
 // Releases gVideoGXLock, clears the FIFO active flag and calls Rend_ResetFrameState(0).
 void VideoGX_Release(void) {
     OSSignalSemaphore(&gVideoGXLock);
-    lbl_805FB540 = 0;
+    gVideoCapturing = 0;
     Rend_ResetFrameState(0);
 }
 
@@ -235,13 +235,13 @@ void VideoGX_Release(void) {
 void RendQueue_PushType1(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7) {
     (void)r3; (void)r5; (void)r6;
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
-    s32 idx = lbl_805FB560;
+    s32 idx = sRendQueueWrite;
     u8* rec = sRendThread + 0x2318 + idx * 0xc;
     *(u32*)(rec + 0x0) = 1;
     *(u32*)(rec + 0x4) = a7;
     *(u32*)(rec + 0x8) = a4;
     s32 next = idx + 1;
-    lbl_805FB560 = next;
-    if (next >= 0x40) lbl_805FB560 = 0;
+    sRendQueueWrite = next;
+    if (next >= 0x40) sRendQueueWrite = 0;
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
 }

@@ -4,7 +4,7 @@
 
 #include "types.h"
 
-extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
 void Rend_NextDisplayList(void);                  // 0x8014DE68
@@ -17,9 +17,9 @@ extern u8  gSgDrawObjectsEnabled;                 // 0x805F9338 (draw enable fla
 extern u8  lbl_80400FF0[];               // 0x80400FF0 (renderer matrix block; floats at +0..+8 = camera vector)
 extern f32 gViewMatrix[12];             // 0x804010D8 (3x4 matrix)
 extern s32 gMatrixBuildFlags;                 // 0x805F920C (matrix build flags)
-extern s32 lbl_805FB4BC;                 // 0x805FB4BC (current viewport index)
-extern s32 lbl_805FB4C0;                 // 0x805FB4C0 (display-list recording flag)
-extern s32 lbl_805FB4C8;                 // 0x805FB4C8 (render budget)
+extern s32 sRendCurDL;                 // 0x805FB4BC (current viewport index)
+extern s32 sRendRecording;                 // 0x805FB4C0 (display-list recording flag)
+extern s32 sRendDLFlushedEnd;                 // 0x805FB4C8 (render budget)
 }
 
 // Light slot update shared by both light selectors: a slot (0x20 bytes) keeps the three lowest
@@ -82,7 +82,7 @@ void SgDrawQueue_DrawObjects(u8* arg0, u8** objs, s32 count) {
                 Sg_DrawRecordedMesh(*(void**)(o + 0x4), *(s32*)(o + 0x14), *(s32*)(*(u8**)(o + 0xC) + 0xC) & 0x80);
             }
         }
-        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+        if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
             Rend_NextDisplayList();
         }
     }

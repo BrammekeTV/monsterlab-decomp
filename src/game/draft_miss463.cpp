@@ -11,7 +11,7 @@ extern "C++" u8* fn_80135380(u8* p, s32 del);
 extern "C++" u8* fn_80135340(u8* p, s32 del);
 extern "C++" u8* fn_80135300(u8* p, s32 del);
 
-extern u8 gIdPool[];                             // 0x8048A8F0
+extern u8 gSirLoader[];                             // 0x8048A8F0
 
 extern "C" {
 
@@ -123,7 +123,7 @@ void fn_80204080(void) {
     u8* base = lbl_804FDAA0;
     u8* r31 = base + 0x20000;
 
-    lbl_805FBA94 = IdPoolNext(gIdPool);
+    lbl_805FBA94 = IdPoolNext(gSirLoader);
     *(s32*)(r31 + 0x0) = 0;
     *(s32*)(r31 + 0x4) = 0;
     *(s32*)(r31 + 0x8) = 0;

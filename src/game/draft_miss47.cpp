@@ -72,7 +72,7 @@ s32    fn_8033ADCC(s32* out);                                       // 0x8033ADC
 void   operator_delete(void* p);                                    // 0x801D426C
 
 extern u8   gAudio[];
-extern u8   lbl_8047C640[];
+extern u8   gCamera[];
 extern u8   gParticleEffectMgr[];
 extern u8   gCombatPartZoneLoaded[];
 extern u8   lbl_803F0D10[];
@@ -84,7 +84,7 @@ extern u8   gNetLock[];
 extern u8   gNetPlayerData[];
 extern u8   gSoundVoiceRecords[];
 extern s32  gAudioIdentityTable[];
-extern s32  lbl_805F9030;
+extern s32  gAlertPlayerWord;
 extern u32  gViewMatrixMode;
 extern f32  lbl_805F9970;
 extern f32  lbl_805F9974;
@@ -95,14 +95,14 @@ extern s32  lbl_805FB038;
 extern s32  lbl_805FB23C;
 extern s32  gFriendListScrollActive;
 extern s32  gFriendListIndex;
-extern u8   lbl_805FB3B5;
-extern u8*  lbl_805FB3C8;
+extern u8   sMatchupRemoteReady;
+extern u8*  sMatchupRemotePreview;
 extern u8*  lbl_805FB3CC;
 extern void* lbl_805FB3D0;
 extern s32  lbl_805FB3D4;
 extern u8   lbl_805FB3DC;
 extern u8   lbl_805FB3DD;
-extern s32  lbl_805FB3E4;
+extern s32  sMatchupRemoteDelay;
 extern s32  lbl_805FB3EC;
 extern s32  lbl_805FB440;
 extern u8   lbl_805FB444;
@@ -112,8 +112,8 @@ extern u8   lbl_805FB454;
 extern u8*  lbl_805FB488;
 extern u8   gGXShadowFlags;
 extern s32  lbl_805FB6B8;
-extern u8*  lbl_805FB75C;
-extern f32  lbl_805FB918;
+extern "C" u8*  gMainView;
+extern f32  gFrameTime;
 extern void* lbl_805FB964;
 extern void* gVoiceSfxHandle;
 extern u8   gMusicLoaded;
@@ -240,10 +240,10 @@ void MainCamera_Reset(void) {
     fn_80150148();
     fn_801D6780();
     Camera_SetAspect(0.5f, 1000.0f);
-    *(s32*)(lbl_805FB75C + 0x188) = 0;
+    *(s32*)(gMainView + 0x188) = 0;
     gViewMatrixMode = 0;
     f32 m[3][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
-    CameraSetMatrix(lbl_8047C640, m);
+    CameraSetMatrix(gCamera, m);
     fn_801514F0();
     gGXShadowFlags &= ~8;
     GXWGFifo._u8 = 0x61;
@@ -313,9 +313,9 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         }
         NetDriver_SetConnected((void*)1);
         bool start = false;
-        if ((u32)lbl_805F9030 != 0x40) {
+        if ((u32)gAlertPlayerWord != 0x40) {
             u64 mine = fn_802FB094(gNetPlayerData);
-            u8* ent = gNetPlayerData + (lbl_805F9030 << 5);
+            u8* ent = gNetPlayerData + (gAlertPlayerWord << 5);
             u64 stored = ((u64)*(u32*)(ent + 0x350) << 32) | *(u32*)(ent + 0x354);
             start = stored < mine;
         }
@@ -416,13 +416,13 @@ void CreaturePreview_Leave(void) {
         for (s32 i = 0; i < lbl_805FB034; i++) flags[i] = 0;
         lbl_805FB034 = 0;
         lbl_805FB038 = 0;
-        if (lbl_805FB3C8 != NULL) {
-            UIEntity_SwapEntity(lbl_805FB3C8, lbl_805FB3CC);
-            (*(VSlotFn*)(*(u8**)(lbl_805FB3C8 + 0x138) + 0x2C))(lbl_805FB3C8, 0x18);
-            lbl_805FB3E4 = 5;
+        if (sMatchupRemotePreview != NULL) {
+            UIEntity_SwapEntity(sMatchupRemotePreview, lbl_805FB3CC);
+            (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x2C))(sMatchupRemotePreview, 0x18);
+            sMatchupRemoteDelay = 5;
         }
         lbl_805FB3DD = 0;
-        lbl_805FB3B5 = 1;
+        sMatchupRemoteReady = 1;
         UIGroup_EnableHitTest(0x4DD41D3Du);
         UIGroup_EnableHitTest(0x4D2C3770u);
         UIGroup_EnableHitTest(0x7CC42DEDu);
@@ -442,10 +442,10 @@ void CreaturePreview_Enter(void) {
         lbl_805FB3D4 = 0;
         void* set = ScreenSetsCurrent(gScreenSets);
         if (set != NULL) {
-            lbl_805FB3C8 = (u8*)ScreenSetFindElement(set, 0x6530D136u);
-            if (lbl_805FB3C8 != NULL) {
-                UIEntity_SwapEntity(lbl_805FB3C8, NULL);
-                (*(VSlotFn*)(*(u8**)(lbl_805FB3C8 + 0x138) + 0x30))(lbl_805FB3C8, 0x1A);
+            sMatchupRemotePreview = (u8*)ScreenSetFindElement(set, 0x6530D136u);
+            if (sMatchupRemotePreview != NULL) {
+                UIEntity_SwapEntity(sMatchupRemotePreview, NULL);
+                (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x30))(sMatchupRemotePreview, 0x1A);
             }
             if (lbl_805FB3CC != NULL) {
                 for (s32 i = 0; i < 5; i++) {
@@ -474,7 +474,7 @@ void CreaturePreview_Enter(void) {
 void NetError_PollAndAlert(void) {
     if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
         if (StatusFlags_Test(2) != 0) return;
-        if (fn_801F57E0(lbl_805FB918) == 0) {
+        if (fn_801F57E0(gFrameTime) == 0) {
             fn_801F57B8();
             MatchupCleanup();
         }

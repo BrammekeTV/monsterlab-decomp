@@ -54,7 +54,7 @@ extern s32 lbl_805F939C;            // 0x805F939C
 extern f32 lbl_805F98D4;            // 0x805F98D4
 extern u8 lbl_805F98B0;             // 0x805F98B0
 extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
-extern u8 lbl_805FB7E8[];           // 0x805FB7E8
+extern u8 gMoviePlayer[];           // 0x805FB7E8
 extern void* lbl_805FB964;          // 0x805FB964
 extern s32 lbl_805FB970;            // 0x805FB970
 extern s32 lbl_805FB974;            // 0x805FB974
@@ -153,7 +153,7 @@ void Audio_SetMasterVolumeFraction(u8* audio, f32 vol) {
             v = vol;
         }
     }
-    fn_802044B8(lbl_805FB7E8, v);
+    fn_802044B8(gMoviePlayer, v);
     if (lbl_805FBAF8 != 0) {
         lbl_805FBAEC = v;
         return;

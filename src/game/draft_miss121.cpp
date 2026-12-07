@@ -21,7 +21,7 @@ extern u8*  gTextSubstitutions;                               // 0x805FB678 (cur
 
 extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
 extern f32  lbl_805F95E0;                               // 0x805F95E0
-extern f32  lbl_805FB918;
+extern f32  gFrameTime;
 extern f32  gEventMgrTimeStep;
 extern f32  lbl_805FB920;
 extern f32  lbl_805FB924;
@@ -189,9 +189,9 @@ void PlayTimeStopwatch_Update(void) {
     }
     if (lbl_805FB930 == 0) {
         gEventMgrTimeStep = rate * lbl_805F97F0;
-        lbl_805FB918 = lbl_805FB920 * lbl_805F97F0;
+        gFrameTime = lbl_805FB920 * lbl_805F97F0;
     }
-    lbl_805F95E0 = lbl_805FB918;
+    lbl_805F95E0 = gFrameTime;
 }
 
 }  // extern "C"

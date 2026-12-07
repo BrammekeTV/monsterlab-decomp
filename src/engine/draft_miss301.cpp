@@ -12,9 +12,9 @@ extern "C" {
 void fn_8014E3EC(s32 n);                  // 0x8014E3EC
 f32  cosf(f32 x);                         // 0x8033EC98 (MSL)
 f32  sinf(f32 x);                         // 0x8033F0A4 (MSL)
-extern s32 lbl_805FB4C4;                  // 0x805FB4C4 (temp buffer offset of the free area)
-extern s32 lbl_805FB4CC;                  // 0x805FB4CC (temp buffer bytes left)
-extern u8* lbl_805FB4D0;                  // 0x805FB4D0 (temp buffer base)
+extern s32 sRendDLCapacity;                  // 0x805FB4C4 (temp buffer offset of the free area)
+extern s32 sRendDLBytesLeft;                  // 0x805FB4CC (temp buffer bytes left)
+extern u8* sRendDLCursor;                  // 0x805FB4D0 (temp buffer base)
 extern u8* lbl_805FB728;                  // 0x805FB728 (vertex batch start)
 extern u8* lbl_805FB72C;                  // 0x805FB72C (vertex batch write cursor)
 extern f32 lbl_805FFDB8;                  // 0x805FFDB8 (lower bound of the float compare)
@@ -35,21 +35,21 @@ u16 fn_801BA6E4(u8* font, u16 ch) {
 // 0x801BB2F8
 u8* fn_801BB2F8(s32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < n) {
+    if (sRendDLBytesLeft < n) {
         fn_8014E3EC(n);
     }
-    return lbl_805FB4D0 + lbl_805FB4C4;
+    return sRendDLCursor + sRendDLCapacity;
 }
 
 // Commits a block reserved with fn_801BB2F8: it is taken off the free area.
 // 0x801BB374
 void fn_801BB374(s32 size) {
     s32 n = (size + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < n) {
+    if (sRendDLBytesLeft < n) {
         fn_8014E3EC(n);
     }
-    lbl_805FB4CC -= n;
-    lbl_805FB4C4 += n;
+    sRendDLBytesLeft -= n;
+    sRendDLCapacity += n;
 }
 
 // Bit test on the flags word at +0x98 of a node: returns the bit as 0 or 1.
@@ -71,10 +71,10 @@ s32 fn_801CC8F4(u8* obj, s32 bit) {
 void fn_801CCDC4(void) {
     u8* start;
 
-    if (lbl_805FB4CC < 0x400) {
+    if (sRendDLBytesLeft < 0x400) {
         fn_8014E3EC(0x400);
     }
-    start = lbl_805FB4D0 + lbl_805FB4C4;
+    start = sRendDLCursor + sRendDLCapacity;
     lbl_805FB728 = start;
     lbl_805FB72C = start;
 }
@@ -84,11 +84,11 @@ void fn_801CCDC4(void) {
 void fn_801CCFE0(void) {
     s32 n = (s32)(lbl_805FB72C - lbl_805FB728);
     n = (n + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < n) {
+    if (sRendDLBytesLeft < n) {
         fn_8014E3EC(n);
     }
-    lbl_805FB4CC -= n;
-    lbl_805FB4C4 += n;
+    sRendDLBytesLeft -= n;
+    sRendDLCapacity += n;
 }
 
 // Returns 1 when a - b lies strictly between the two float bounds, 0 otherwise.

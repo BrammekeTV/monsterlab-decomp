@@ -26,7 +26,7 @@ void* AstralRift_FindFollowCamera(u8* p);                                       
 void  AstralFollowCamera_AttachTarget(void* a, u8* p);                                // 0x8009E9C0
 u8*   fn_801B3308(void);                                          // 0x801B3308 (global list)
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378 (list remove)
-extern u8  lbl_803C4298[];                                        // 0x803C4298 (level info block)
+extern u8  gScriptCtx[];                                        // 0x803C4298 (level info block)
 extern f32 lbl_805FDBA0;                                          // 0x805FDBA0 (float)
 extern f32 lbl_805FDBC8;                                          // 0x805FDBC8 (float)
 extern f32 lbl_805FDC28;                                          // 0x805FDC28 (float)
@@ -156,7 +156,7 @@ void ReactorHeart_SetMagnetLight(u8* p, u8* b) {
 void AstralRift_SetupCamera(u8* p) {
     void* r = AstralRift_FindFollowCamera(p);
     AstralFollowCamera_AttachTarget(r, p);
-    u8* obj = *(u8**)(lbl_803C4298 + 4);
+    u8* obj = *(u8**)(gScriptCtx + 4);
     void (*vfn)(u8*) = *(void (**)(u8*))(*(u8**)obj + 0x10);
     vfn(obj);
 }

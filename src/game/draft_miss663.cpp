@@ -47,8 +47,8 @@ void  CastleSaw_PropMap_DestroyNode(u8* self, u8* node);                        
 
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
-extern u8  lbl_803C4298[];       // 0x803C4298
-extern u8  lbl_8047C640[];       // 0x8047C640 (camera)
+extern u8  gScriptCtx[];       // 0x803C4298
+extern u8  gCamera[];       // 0x8047C640 (camera)
 
 extern void* gCurrentCamera;       // 0x805FB5F8 (current camera)
 extern s32 lbl_80347150[];       // 0x80347150
@@ -149,20 +149,20 @@ f32 CameraPointDepthFraction(u8* cam, f32* pos) {
     f32 b[3];
 
     if (cam == NULL) {
-        u8* obj = *(u8**)(lbl_803C4298 + 4);
+        u8* obj = *(u8**)(gScriptCtx + 4);
         (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
-        CameraSetMatrix(lbl_8047C640, mtx);
-        UIView_BeginFrame(lbl_803C4298);
+        CameraSetMatrix(gCamera, mtx);
+        UIView_BeginFrame(gScriptCtx);
         cam = (u8*)gCurrentCamera;
     }
     pt[0] = pos[0];
     pt[1] = pos[1];
     pt[2] = pos[2];
     if (cam == NULL) {
-        u8* obj = *(u8**)(lbl_803C4298 + 4);
+        u8* obj = *(u8**)(gScriptCtx + 4);
         (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
-        CameraSetMatrix(lbl_8047C640, mtx);
-        UIView_BeginFrame(lbl_803C4298);
+        CameraSetMatrix(gCamera, mtx);
+        UIView_BeginFrame(gScriptCtx);
         cam = (u8*)gCurrentCamera;
     }
     View_ProjectPointRatios(uv, cam, pt);

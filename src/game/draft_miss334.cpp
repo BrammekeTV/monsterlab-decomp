@@ -15,7 +15,7 @@ s32      PadRegRead(u8* table, s32 idx);                        // 0x801478C8
 
 void     fn_80137684(u8* world, s32 slot);                       // 0x80137684
 
-extern u8  gIdPool[];             // 0x8048A8F0
+extern u8  gSirLoader[];             // 0x8048A8F0
 extern u8  gWorldState[];         // 0x803E6D00
 extern u8* gEventTargetList;          // 0x805FB2E8 (list of event targets, count at +0x114)
 
@@ -76,15 +76,15 @@ s32 EventTargetList_Add(u32 hashA, u32 hashB) {
 }
 
 // 0x8012CD90
-// Resets the four flag bytes at +0x120..+0x123 and gives the object two fresh ids from gIdPool
+// Resets the four flag bytes at +0x120..+0x123 and gives the object two fresh ids from gSirLoader
 // (pointer slots at +0x118 and +0x11C).
 void fn_8012CD90(u8* arg0) {
     *(u8*)(arg0 + 0x121) = 0;
     *(u8*)(arg0 + 0x120) = 0;
     *(u8*)(arg0 + 0x122) = 0;
     *(u8*)(arg0 + 0x123) = 0;
-    *(void**)(arg0 + 0x118) = IdPoolNext(gIdPool);
-    *(void**)(arg0 + 0x11c) = IdPoolNext(gIdPool);
+    *(void**)(arg0 + 0x118) = IdPoolNext(gSirLoader);
+    *(void**)(arg0 + 0x11c) = IdPoolNext(gSirLoader);
 }
 
 }  // extern "C"

@@ -130,7 +130,7 @@ s32   AXARTAddArticulator(u8* p, u8* q);                                 // 0x80
 f64   fn_8033F204(f64 x);                                        // 0x8033F204 (natural log)
 
 extern u8   gWorldState[];          // 0x803E6D00
-extern u8   gIdPool[];              // 0x8048A8F0
+extern u8   gSirLoader[];              // 0x8048A8F0
 extern u8   lbl_80478570[];         // 0x80478570 (camera data: axes at +0xC/+0x18/+0x30, pos +0x3C, particle batch +0x48)
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
 extern f32  lbl_805F95C8;           // 0x805F95C8 (150.0f)
@@ -147,7 +147,7 @@ extern f32  lbl_805F98DC;           // 0x805F98DC
 extern s32  lbl_805FB6B8;           // 0x805FB6B8
 extern s32  lbl_805FBA8C;           // 0x805FBA8C
 extern void* lbl_805FBA90;          // 0x805FBA90
-extern void* lbl_805FBA94;          // 0x805FBA94 (id from gIdPool)
+extern void* lbl_805FBA94;          // 0x805FBA94 (id from gSirLoader)
 extern s32  lbl_805FBA98;           // 0x805FBA98
 extern u8   lbl_805FBAA4;           // 0x805FBAA4
 extern s32  lbl_805FBAAC;           // 0x805FBAAC
@@ -205,10 +205,10 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
             }
         } else {
             lbl_805FBA94 = VoiceLoadShared(nameBuf, lbl_805FBA90, 0x60000);
-            if (lbl_805FBA94 == IdPoolNext(gIdPool)) {
+            if (lbl_805FBA94 == IdPoolNext(gSirLoader)) {
                 lbl_805FBA94 = VoiceLoadShared(*(u8**)(desc + 0x0) + 0x18, lbl_805FBA90, 0x60000);
             }
-            if (lbl_805FBA94 == IdPoolNext(gIdPool)) return -1;
+            if (lbl_805FBA94 == IdPoolNext(gSirLoader)) return -1;
             if (lbl_805FBA8C != 0) {
                 // Release the slot that was waiting for this load.
                 s32 saved = gAudioBusy;

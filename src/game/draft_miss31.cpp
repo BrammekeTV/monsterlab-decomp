@@ -73,14 +73,14 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 extern u8 gGame[];                      // 0x803B53A0
 extern u8 gLevelFlags[];                // 0x80369D60: 0x20 bytes per level, hash at +4
 extern u8 gWorldState[];                // 0x803E6D00 (first word: world pointer)
-extern u8 lbl_803C4298[];               // 0x803C4298
+extern u8 gScriptCtx[];               // 0x803C4298
 extern u8* gMemPools;                // 0x803C7404 (memory pool records, 0x20 bytes each)
 
 extern u8 gParticleEffectMgr[];               // 0x8047C760 (effect manager)
-extern u8 lbl_8047CAC0[];               // 0x8047CAC0 (engine heaps, second one at +0x394)
+extern u8 gMainHeap[];               // 0x8047CAC0 (engine heaps, second one at +0x394)
 extern u8 gConnectionLock[];               // 0x80556AB0 (connection lock object)
 
-extern s32 gCurrentMemPool;                // 0x805F95F8 (current memory pool index, -1 = none)
+extern "C" s32 gCurrentMemPool;                // 0x805F95F8 (current memory pool index, -1 = none)
 extern u8* lbl_805FAF78;                // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
 extern s32 gConnectionState;                // 0x805FB368
@@ -91,7 +91,7 @@ extern s32 lbl_805FB384;                // 0x805FB384
 
 extern s32* gPoolAllocBytes;               // 0x805FB798 (per-pool allocated byte counters)
 extern s32* lbl_805FB79C;               // 0x805FB79C (per-pool allocation counters)
-extern u8 lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
+extern u8 sMemPoolObj[];               // 0x805FB7A8 (+4: second heap enabled)
 extern u32 gAllocCallsHi;                // 0x805FB7D0 (alloc call counter, high word)
 extern u32 gAllocCallsLo;                // 0x805FB7D4 (alloc call counter, low word)
 extern u32 gFreeCallsHi;                // 0x805FB7D8 (free call counter, high word)
@@ -304,14 +304,14 @@ void LoadLevel(u32 a0) {
             }
         }
     }
-    if (found != 0 && level != lbl_803C4298[0x1C]) {
+    if (found != 0 && level != gScriptCtx[0x1C]) {
         for (s32 ch = 0; ch < 4; ch++) StopRumble(ch);
         void* set = ScreenSetsCurrent(gScreenSets);
         if (set != NULL) {
             void* w = ScreenSetFindWidget(set, 0xBEF77BAEu);
             if (ScreenSet_HasScreen(set, w) != 0) UIScreenSet_RemoveWidget((u8*)set, (u8*)w);
         }
-        fn_8000B7A8(lbl_803C4298, level, 0);
+        fn_8000B7A8(gScriptCtx, level, 0);
     }
 }
 
@@ -390,20 +390,20 @@ void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
     if (pool >= 0 && pool != 0x1FF) lbl_805FB79C[pool] += size;
     gAllocCallsLo += 1;
     if (gAllocCallsLo == 0) gAllocCallsHi += 1;
-    void* r = Heap_AllocAligned(lbl_8047CAC0, align, size);
-    if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = Heap_AllocAligned(lbl_8047CAC0 + 0x394, align, size);
+    void* r = Heap_AllocAligned(gMainHeap, align, size);
+    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = Heap_AllocAligned(gMainHeap + 0x394, align, size);
     return r;
 }
 
-// Returns the engine heap (lbl_8047CAC0 or the second heap at +0x394) whose address range
+// Returns the engine heap (gMainHeap or the second heap at +0x394) whose address range
 // (+0x37C - 0x10 .. +0x384, resp. +0x710 - 0x10 .. +0x718) contains p, or NULL.
 static u8* HeapFor(void* p) {
     if (p == NULL) return NULL;
     u8* b = (u8*)p;
-    if (b >= *(u8**)(lbl_8047CAC0 + 0x37C) - 0x10 && b < *(u8**)(lbl_8047CAC0 + 0x384)) return lbl_8047CAC0;
-    if (*(s32*)(lbl_805FB7A8 + 4) != 0 && b >= *(u8**)(lbl_8047CAC0 + 0x710) - 0x10 &&
-        b < *(u8**)(lbl_8047CAC0 + 0x718))
-        return lbl_8047CAC0 + 0x394;
+    if (b >= *(u8**)(gMainHeap + 0x37C) - 0x10 && b < *(u8**)(gMainHeap + 0x384)) return gMainHeap;
+    if (*(s32*)(sMemPoolObj + 4) != 0 && b >= *(u8**)(gMainHeap + 0x710) - 0x10 &&
+        b < *(u8**)(gMainHeap + 0x718))
+        return gMainHeap + 0x394;
     return NULL;
 }
 

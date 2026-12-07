@@ -44,7 +44,7 @@ extern u8  lbl_8040D500[];   // 0x8040D500
 extern u8  gEffectHandlePool[];   // 0x8040E260 (effect handle pool)
 extern u8  gSgDrawStats[];   // 0x804129E8 (draw statistics, 4 counters)
 extern s32 lbl_805FB330;     // 0x805FB330 (number of recorded shapes)
-extern u8* lbl_805FB608;     // 0x805FB608 (heap-like object, free function at +4)
+extern u8* gSgMem;     // 0x805FB608 (heap-like object, free function at +4)
 extern f32 lbl_805F9208;     // 0x805F9208
 extern f32 lbl_805FEF68;     // 0x805FEF68 (1.0f)
 extern f32 lbl_805FF2C4;     // 0x805FF2C4 (1.0f)
@@ -276,7 +276,7 @@ static void ReleaseHeapObject(u8* o) {
         *(u8**)(o + 0x14) = NULL;
     }
     *(s32*)(o + 0x0) = 0;
-    (*(HeapFreeFn*)(lbl_805FB608 + 0x4))(o, lbl_805FB608);
+    (*(HeapFreeFn*)(gSgMem + 0x4))(o, gSgMem);
 }
 
 // 0x8018A41C

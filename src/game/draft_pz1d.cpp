@@ -8,7 +8,7 @@
 struct View;
 struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
 
-extern "C++" View* gMainView;   // 0x805FB75C
+extern "C" View* gMainView;   // 0x805FB75C
 
 extern "C" {
 void* MemAllocDefault(u32 size);                              // 0x801D4650

@@ -5,7 +5,7 @@
 #include "types.h"
 #include "revolution.h"
 
-extern "C++" u8 sRendDLs[];           // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];           // 0x80401108 (display-list records, 0x94 bytes each)
 extern "C++" void ShadowDepthWrite_Disable(void);  // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
 extern "C" {
@@ -27,12 +27,12 @@ extern s32 gCachedTlutIndex[8];    // 0x8040AE10
 extern u8  gEffectHandlePool[];     // 0x8040E260 (effect handle pool)
 extern u8  gGXCopyFilter;       // 0x805F9212
 extern s32 gTextureLoadCounter;       // 0x805FB4B0
-extern s32 lbl_805FB4BC;       // 0x805FB4BC (current viewport index)
-extern s32 lbl_805FB4C0;       // 0x805FB4C0 (display-list recording flag)
-extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
-extern s32 lbl_805FB4C8;       // 0x805FB4C8 (render budget)
-extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
-extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
+extern s32 sRendCurDL;       // 0x805FB4BC (current viewport index)
+extern s32 sRendRecording;       // 0x805FB4C0 (display-list recording flag)
+extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
+extern s32 sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
+extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
+extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 }
 
@@ -241,7 +241,7 @@ void fn_801C4338(u8* arg0) {
     u8* f = *(u8**)(def + 0x70);
     u8 hasTex = *(u8*)(tex + 0x6);
     if (hasTex != 0 && f != NULL) {
-        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+        if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
             Rend_NextDisplayList();
         }
         if (!(gGXShadowFlags & 2)) {
@@ -296,11 +296,11 @@ void fn_801C4338(u8* arg0) {
     count = *(u32*)(arg0 + 0x8);
     s32 pairs = (s32)(count >> 1);
     s32 size = (s32)((((count & ~1u) * 0x18) + 0x1F) & ~0x1Fu);
-    if (lbl_805FB4CC < size) fn_8014E3EC(size);
-    s32 pos = lbl_805FB4C4;
-    u8* dst = lbl_805FB4D0 + pos;
-    lbl_805FB4C4 = pos + size;
-    lbl_805FB4CC = lbl_805FB4CC - size;
+    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    s32 pos = sRendDLCapacity;
+    u8* dst = sRendDLCursor + pos;
+    sRendDLCapacity = pos + size;
+    sRendDLBytesLeft = sRendDLBytesLeft - size;
 
     u8* src = arg0 + 0xC;
     u8* d = dst;

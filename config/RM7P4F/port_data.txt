@@ -21,7 +21,7 @@ lbl_8039EF30 1
 # The level table: name pointer, name hash (filled in at start-up), four words, then a flags byte
 # at +0x18 that the code reads as a byte (bits 2 and 3)
 gLevelFlags 4 4 4 4 4 4 1x8
-# The input mapping list fn_801472A8 walks (lbl_805F91F0, 0x56 entries): pairs of u16 register
+# The input mapping list fn_801472A8 walks (gPadRegUpdateList, 0x56 entries): pairs of u16 register
 # numbers, source then target (0x1087 -> register 0 and so on)
 lbl_80348268 2
 # Field Repair tuning: five floats, then its strings ("fr_paper_doll_sparks_particle_%d", FSM value names):

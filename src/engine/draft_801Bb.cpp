@@ -17,7 +17,7 @@ s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);      
 
 extern u8  lbl_803839F0[];   // 0x803839F0 (vtable)
 extern u8  lbl_80383B60[];   // 0x80383B60 (vtable)
-extern u8  gCurrentMemPool[];   // 0x805F95F8 (s32 flag)
+extern "C" u8  gCurrentMemPool[];   // 0x805F95F8 (s32 flag)
 extern f32 lbl_805FFAB8;     // 0x805FFAB8
 
 typedef s32 (*ShapeFn)(u8*, u8*);

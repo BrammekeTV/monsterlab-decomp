@@ -47,7 +47,7 @@ u8* fn_801ACB3C(u8* arg0, s32 arg1);            // destructor registered by fn_8
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // small_801Db.cpp
 
 extern u8 lbl_8035F7B8[];
-extern u8 lbl_8047C640[];                        // camera_collision.cpp
+extern u8 gCamera[];                        // camera_collision.cpp
 extern u8 gWiiDriverPacketRing[];
 extern u8 gWiiDriverRingSync[];
 extern u8 gConnectionLock[];                        // small_8013.cpp
@@ -77,7 +77,7 @@ extern "C" {
 u8* Stitching_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035F7B8;
-        CameraSetFov(lbl_8047C640, lbl_805FE590);
+        CameraSetFov(gCamera, lbl_805FE590);
         EventSendTo(gEventMgr, 0x9B50E644u, NULL, 0x9B51AA64u, 0, 0);
         Stitching_TileGrid_Clear(arg0 + 0xA8);
         Stitching_Aim_Shutdown(*(u8**)(arg0 + 0xA4));

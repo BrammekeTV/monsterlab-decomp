@@ -24,9 +24,9 @@ extern u8 lbl_80348F38[];
 extern u8 lbl_8035A3C8[];
 extern u8 lbl_8035A588[];
 
-extern u8 lbl_8047C640[];
+extern u8 gCamera[];
 extern u8 gEffectTable[];
-extern u8* lbl_805FB75C;
+extern "C" u8* gMainView;
 
 extern "C" {
 
@@ -186,13 +186,13 @@ void Camera_Refresh(void) {
     u8* src;
     s32 i;
 
-    f32 fov = fn_801D8AD4(lbl_8047C640);        // stays in f1 for the next call
+    f32 fov = fn_801D8AD4(gCamera);        // stays in f1 for the next call
     View_SetProjectionFov(fov);
-    src = fn_801D6808(lbl_8047C640);
+    src = fn_801D6808(gCamera);
     for (i = 0; i < 12; i++) {
         m[i] = *(f32*)(src + i * 4);
     }
-    Camera_BuildMatrix(lbl_8047C640, m, lbl_805FB75C);
+    Camera_BuildMatrix(gCamera, m, gMainView);
 }
 
 }  // extern "C"

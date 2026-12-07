@@ -32,9 +32,9 @@ extern u8        lbl_80412B80[];     // 0x80412B80 (static record)
 extern u8        lbl_80412BC0[];     // 0x80412BC0 (static table)
 extern const char lbl_803812E0[];    // 0x803812E0 (debug name string)
 extern const char lbl_803812EC[];    // 0x803812EC (debug name string)
-extern u8        sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8        sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
 extern s32       gViewportIndex;     // 0x805FB4BC
-extern s32       lbl_805FB4C0;       // 0x805FB4C0
+extern s32       sRendRecording;       // 0x805FB4C0
 extern s32       gFrameBudget;       // 0x805FB4C8
 extern u8*       gVideoModeRecords[];     // 0x805FB620 (per-mode record pointers, index 0..1)
 extern s32       lbl_805FB628;       // 0x805FB628
@@ -150,7 +150,7 @@ void fn_801719DC(u8* arg0) {
                 fn_80175C48();
             }
         }
-        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
+        if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
             Rend_NextDisplayList();
         }
     }

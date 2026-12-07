@@ -9,10 +9,10 @@ extern "C" {
 
 extern u8 gGame[];                 // 0x803B53A0
 extern u8 gWorldState[];           // 0x803E6D00
-extern u8 lbl_803C2A20[];          // holds the register-table pointer at +0xD98
-extern u8 lbl_803C4298[];          // level info block
+extern "C" u8 sSirHeader[];          // holds the register-table pointer at +0xD98
+extern u8 gScriptCtx[];          // level info block
 extern u8 lbl_80360334[];          // level-name log format string
-extern u8 lbl_805FBBE0[];          // inventory block pointer
+extern u8 gSaveSystem[];          // inventory block pointer
 extern u8 lbl_805FEB0C[];          // float constant
 
 extern "C" {
@@ -29,7 +29,7 @@ s32   fn_80126354(void);                                       // 0x80126354
 // 0x800F00BC
 // Logs the current level name (the level-name check is never taken as written).
 void PrintCurrentLevelName(void) {
-    u32 v = lbl_803C4298[0x1c];
+    u32 v = gScriptCtx[0x1c];
     if (v <= 0xff) return;
     GameLog(4, 3, (const char*)lbl_80360334);
 }
@@ -43,10 +43,10 @@ static u8* RegBase(u8* obj) {
 }
 
 // 0x800F0194
-// Returns global register idx (0..3) from the table at lbl_803C2A20 + 0xD98, or 0.
+// Returns global register idx (0..3) from the table at sSirHeader + 0xD98, or 0.
 s32 get_reg(BOOL a0) {
     if ((u32)a0 >= 4) return 0;
-    u8* base = *(u8**)(lbl_803C2A20 + 0xD98);
+    u8* base = *(u8**)(sSirHeader + 0xD98);
     if (base == 0) return 0;
     return *(s32*)(base + a0 * 4 + 0x2C);
 }
@@ -160,7 +160,7 @@ void SetPlayerConfused(u32 a0) {
 // 0x800F1FC0
 // Returns the madness of the inventory part at index a0, or 0 if out of range or empty.
 s32 InventoryGetPartMadness(s32 a0) {
-    u8* inv = *(u8**)lbl_805FBBE0;
+    u8* inv = *(u8**)gSaveSystem;
     if (a0 < 0 || a0 >= *(s32*)(inv + 0x10EC)) return 0;
     u8* p = *(u8**)(inv + a0 * 4 + 0xA58);
     if (p == 0) return 0;
@@ -170,7 +170,7 @@ s32 InventoryGetPartMadness(s32 a0) {
 // 0x800F2018
 // Returns the quality of the inventory part at index a0, or 0 if out of range or empty.
 s32 InventoryGetPartQuality(s32 a0) {
-    u8* inv = *(u8**)lbl_805FBBE0;
+    u8* inv = *(u8**)gSaveSystem;
     if (a0 < 0 || a0 >= *(s32*)(inv + 0x10EC)) return 0;
     u8* p = *(u8**)(inv + a0 * 4 + 0xA58);
     if (p == 0) return 0;

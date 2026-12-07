@@ -16,11 +16,11 @@ extern "C" void UIElement_GetParentScale(u8*, u8*);
 
 extern f32 lbl_805FFA3C;
 extern OSSemaphore gVideoDrawDone;
-extern MEMAllocator lbl_803F2880;
+extern "C" MEMAllocator gSysMEM2Allocator;
 extern u8 lbl_80412BC0[];
 
 extern u8 lbl_80388DB0[];
-extern u8 lbl_803F2088[];
+extern u8 gLocalMonsterName[];
 extern u8 gMonsterNameText[];
 extern u8 gUIRenderMatrix[];
 extern u8 gCameraMatrixCopy[];
@@ -71,10 +71,10 @@ extern "C" void fn_80151244(void) { RendQueue_WaitIdle(); }
 extern "C" s32 fn_8015D2E0(void) { return OSSignalSemaphore(&gVideoDrawDone); }
 
 // 0x80173284
-extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&lbl_803F2880, a3); }
+extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2Allocator, a3); }
 
 // 0x80173294
-extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&lbl_803F2880, a3); }
+extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3); }
 
 // 0x801A883C
 extern "C" void UIParticleEffect_GetParentScale(u8* a3, u8* a4) {
@@ -92,7 +92,7 @@ extern "C" void UIParticleEffect_GetParentScale(u8* a3, u8* a4) {
 extern "C" void fn_8020EA84(u8* a3) { *(void**)a3 = lbl_80388DB0; }
 
 // 0x8013E3F0
-extern "C" u8* fn_8013E3F0(void) { return lbl_803F2088; }
+extern "C" u8* fn_8013E3F0(void) { return gLocalMonsterName; }
 
 // 0x8013E774
 extern "C" u8* fn_8013E774(void) { return gMonsterNameText; }

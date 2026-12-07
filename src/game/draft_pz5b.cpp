@@ -29,7 +29,7 @@ extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
 
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
 extern s32    gTextTagCount;             // 0x805F9738 (text tag table count)
-extern s32    lbl_805FB560;             // 0x805FB560 (render ring write index)
+extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
 
 extern s32    lbl_805FBAC8;             // 0x805FBAC8
 extern void*  lbl_805FBACC;             // 0x805FBACC
@@ -44,15 +44,15 @@ extern "C" {
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value) {
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     u8* ring = sRendThread + 0x2318;
-    s32 idx = lbl_805FB560;
+    s32 idx = sRendQueueWrite;
     s32 next = idx + 1;
-    lbl_805FB560 = next;
+    sRendQueueWrite = next;
     u8* rec = ring + idx * 0xC;
     *(s32*)rec = 4;
     *(s32*)(rec + 0x4) = value;
     *(s32*)(rec + 0x8) = value;
     if (next >= 0x40) {
-        lbl_805FB560 = 0;
+        sRendQueueWrite = 0;
     }
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
 }

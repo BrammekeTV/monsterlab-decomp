@@ -85,7 +85,7 @@ extern f32 lbl_803472B0[];  // 0x803472B0
 extern f32 lbl_803472C0[];  // 0x803472C0
 extern f32 lbl_803472D0[];  // 0x803472D0
 extern f32 lbl_803472E0[];  // 0x803472E0
-extern u8 lbl_803C4298[];   // 0x803C4298
+extern u8 gScriptCtx[];   // 0x803C4298
 extern f32 lbl_805FDF18;    // 0x805FDF18
 extern f32 lbl_805FE308;    // 0x805FE308
 extern f32 lbl_805FE320;    // 0x805FE320
@@ -527,11 +527,11 @@ void Stitching_ResetGame(u8* p) {
     pos[0] = pos[0] + off[0];
     pos[1] = pos[1] + off[1];
     pos[2] = pos[2] + off[2];
-    u8* camObj = *(u8**)(lbl_803C4298 + 4);
+    u8* camObj = *(u8**)(gScriptCtx + 4);
     (*(VFn2*)(*(u8**)camObj + 0x2C))(camObj, (u8*)pos, (u8*)off);
-    camObj = *(u8**)(lbl_803C4298 + 4);
+    camObj = *(u8**)(gScriptCtx + 4);
     (*(VFn1*)(*(u8**)camObj + 0x1C))(camObj, (u8*)pos);
-    u8* other = *(u8**)(lbl_803C4298 + 8);
+    u8* other = *(u8**)(gScriptCtx + 8);
     (*(VFnF1*)(*(u8**)other + 0x98))(other, lbl_805FE558);
     Stitching_Flicker_Update(p + 0x90, lbl_805FE558);
     u8* entry = (u8*)Stitching_FindCamera();

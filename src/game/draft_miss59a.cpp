@@ -14,7 +14,7 @@ extern "C++" f32 lbl_805FEC10;             // float constant
 extern "C++" f32 lbl_805FEC18;             // float constant (distance threshold)
 extern "C++" f32 lbl_803E6A48[];           // float table (4 entries)
 extern "C++" u8* lbl_805FB240;             // pointer to a table with count at +0xC
-extern "C++" u8 lbl_803C4298[];            // table, sub-object at +4
+extern "C++" u8 gScriptCtx[];            // table, sub-object at +4
 extern "C++" u8 gLabBooksSections[];            // lab books section table pointer
 extern "C++" s32 lbl_8036CA10[];           // event id table
 extern "C++" const char lbl_805F8DE8[];    // name string
@@ -135,7 +135,7 @@ void* fn_8010A578(s32 arg0) {
 }
 
 // 0x8010A678
-// Adds the offset table lbl_803E6A48 to the vector at (lbl_803C4298[1]+4) and writes the
+// Adds the offset table lbl_803E6A48 to the vector at (gScriptCtx[1]+4) and writes the
 // result (4 floats, last one plus lbl_805FEC10) into +0x10..+0x1C of each non-null entry
 // of the list at lbl_805FB240 (count at +0xC, pointers from +0x14).
 void fn_8010A678(void) {
@@ -143,7 +143,7 @@ void fn_8010A678(void) {
     if (list == 0) {
         return;
     }
-    u8* a = *(u8**)(lbl_803C4298 + 4);
+    u8* a = *(u8**)(gScriptCtx + 4);
     if (a == 0) {
         return;
     }

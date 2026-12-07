@@ -16,16 +16,16 @@ struct StringTable;
 
 extern u8           gGame[];                     // 0x803B53A0
 extern u8           gWorldState[];               // 0x803E6D00 (first word: pointer to the world block)
-extern u8           gIdPool[];                   // 0x8048A8F0
+extern u8           gSirLoader[];                   // 0x8048A8F0
 extern s32          gZoneResourceSize;           // 0x805FB94C
 extern void*        gEventMgr;                   // 0x805FB6C8
 extern void*        gScreenSets;                 // 0x805FB654
 extern StringTable* gStringTable;                // 0x805FB910
 extern StringTable* gStringTable2;               // 0x805FB90C
-extern u8*          lbl_805FBBE0;                // 0x805FBBE0 (save block pointer)
+extern u8*          gSaveSystem;                // 0x805FBBE0 (save block pointer)
 extern void*        gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
 extern u8*          gEventTargetList;                // 0x805FB2E8 (list of 0x40 event targets, count at +0x104)
-extern u8           lbl_805FB09C[];              // 0x805FB09C (per-action "selectable" flags)
+extern "C" u8           sCombatHudActionReady[];              // 0x805FB09C (per-action "selectable" flags)
 extern u8           gScoreTriggers[];              // 0x803C5DB0 (score trigger table, 0x8C bytes each, count at +0xAF0)
 extern u8           lbl_8040D4C0[];              // 0x8040D4C0 (OSSemaphore)
 extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
@@ -88,7 +88,7 @@ extern "C" {
 // 0x800477D0
 // Script callback ActionSelectable: per-action flag byte table lookup.
 u32 /*0x06*/ ActionSelectable(s32 a0) {
-    return lbl_805FB09C[a0];
+    return sCombatHudActionReady[a0];
 }
 
 // 0x800754D0
@@ -161,7 +161,7 @@ s32 AltitudeGreaterThan(u32 /*0x2F*/ a0, f32 a1) {
 // Script callback AddPlayerMonsterFromDatabase: allocates a lab monster from preset a0, sets its
 // parts to quality 100 / full health, flags it (+0x4A) and names it from the preset name text.
 void AddPlayerMonsterFromDatabase(u32 /*0x44*/ a0) {
-    u8* m = LabAllocMonster(lbl_805FBBE0 + 0xA30);
+    u8* m = LabAllocMonster(gSaveSystem + 0xA30);
     if (m != NULL) {
         MonsterBuildPreset(m, (s32)a0);
         *(u8*)(m + 0x4A) = 1;
@@ -223,15 +223,15 @@ s32 AcquireZoneSlot(u8* world) {
     s32 free2 = -1;
     s32 free3 = -1;
     BOOL first = TRUE;
-    while (fn_801E5E24(gIdPool)) {
+    while (fn_801E5E24(gSirLoader)) {
         if (first) {
-            ZoneLog(gIdPool, "lock_available_zone_slot waiting...");
+            ZoneLog(gSirLoader, "lock_available_zone_slot waiting...");
             first = FALSE;
         }
-        fn_801E5C3C(gIdPool, 1, 0.01f);
+        fn_801E5C3C(gSirLoader, 1, 0.01f);
         AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
     }
-    if (!first) ZoneLog(gIdPool, "lock_available_zone_slot wait finished");
+    if (!first) ZoneLog(gSirLoader, "lock_available_zone_slot wait finished");
 
     for (s32 i = 0; i < SettingsSum13(0x34); i++) {
         switch (*(s32*)(*(u8**)(gWorldState + 0xB0) + i * 0x30 + 4)) {

@@ -10,8 +10,8 @@ extern u8 gWorldState[];
 extern void* gScreenSets;
 extern void* gEventMgr;
 extern u8* gBattle;
-extern u8 lbl_803C2A20[];
-extern u8 lbl_803C4298[];
+extern "C" u8 sSirHeader[];
+extern u8 gScriptCtx[];
 extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
 extern u8 gEffectEntryList[];
@@ -132,10 +132,10 @@ void VariableToNormalCamera(f32 a0) {
     u8* obj;
 
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        *(s32*)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0) = *(s32*)(gGame + 0xD614);
-        obj = *(u8**)(lbl_803C4298 + 0x4);
+        *(s32*)(*(u8**)(gScriptCtx + 0x8) + 0x2C0) = *(s32*)(gGame + 0xD614);
+        obj = *(u8**)(gScriptCtx + 0x4);
         ((void (*)(void*))(*(void**)(*(u8**)obj + 0x10)))(obj);
-        obj = *(u8**)(lbl_803C4298 + 0x4);
+        obj = *(u8**)(gScriptCtx + 0x4);
         ((void (*)(void*, f32))(*(void**)(*(u8**)obj + 0x30)))(obj, a0);
         return;
     }
@@ -163,7 +163,7 @@ void WiiSelectorSetUpCameraView(void) {
             if (view != NULL) {
                 *(u8*)(view + 0x54) = 0;
             }
-            obj = *(u8**)(lbl_803C4298 + 0x4);
+            obj = *(u8**)(gScriptCtx + 0x4);
             ((void (*)(void*))(*(void**)(*(u8**)obj + 0x10)))(obj);
         }
     }
@@ -226,7 +226,7 @@ void fn_80009748(void* arg0, u8 arg1) {
     fn_800D8114(gGame + 0xD5F0);
     fn_800D85CC(gGame + 0xD5F0, 0);
     ConversationHud_ShowInfo(0);
-    fn_801214E4(lbl_803C2A20 + 0x10);
+    fn_801214E4(sSirHeader + 0x10);
     fn_801B9E7C((u8*)gEventMgr);
     fn_801BA4A0((u8*)lbl_805FB6D0);
     fn_801BDA0C(gEffectEntryList);
@@ -234,10 +234,10 @@ void fn_80009748(void* arg0, u8 arg1) {
     TexturePopup_Close(1);
     fn_80160A28(gEffectHandlePool);
     fn_80162A70(gFrameFx);
-    flags = *(u32*)(lbl_803C4298 + 0x3C);
+    flags = *(u32*)(gScriptCtx + 0x3C);
     if ((flags >> 8) & 1) {
         TriggerDoAction(*(u8**)gWorldState + 0xA0, NULL, NULL);
-        *(u32*)(lbl_803C4298 + 0x3C) = *(u32*)(lbl_803C4298 + 0x3C) & 0xFFFFFEFFu;
+        *(u32*)(gScriptCtx + 0x3C) = *(u32*)(gScriptCtx + 0x3C) & 0xFFFFFEFFu;
     }
 }
 
@@ -291,7 +291,7 @@ u32 fn_8003F858(void) {
     }
     if (lbl_805FB030[0] != 0) {
         for (i = 0; i < 6; i++) {
-            if ((s32)lbl_803C4298[0x1C] == lbl_803582E0[i]) {
+            if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
                 result = lbl_80358488[i];
                 break;
             }
@@ -313,7 +313,7 @@ void* fn_8003F7DC(void) {
     }
     if (lbl_805FB030[0] != 0) {
         for (i = 0; i < 6; i++) {
-            if ((s32)lbl_803C4298[0x1C] == lbl_803582E0[i]) {
+            if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
                 result = lbl_80358470[i];
                 break;
             }
@@ -332,7 +332,7 @@ void fn_8003D4B0(void) {
     u8* old;
 
     lbl_805FB1A4[1] = 1;
-    if (lbl_803C4298[0x1C] != 0x1C) {
+    if (gScriptCtx[0x1C] != 0x1C) {
         temp = (u8*)MemAllocCounted(4);
         if (temp != NULL) {
             *(void**)temp = (void*)lbl_803584A0;

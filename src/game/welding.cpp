@@ -107,7 +107,7 @@ extern const char* lbl_8035ABB4[3];                         // 0x8035ABB4
 
 typedef u8* (*VCallPtr)(u8*);
 
-extern u8 lbl_803C4298[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
+extern u8 gScriptCtx[];          // 0x803C4298 (+0x4: object, +0x8: camera, +0x38: pad channel)
 
 extern u8 lbl_8035AD08[];          // vtable
 
@@ -147,7 +147,7 @@ void CameraSetFov(void* camera, f32 fov);   // 0x801D8ACC
 
 s32 PathCamera_RebuildSegments(u8* arg0, void* arg1, s32 arg2);   // 0x800D8FC4
 
-extern u8 lbl_8047C640[];               // 0x8047C640 (camera)
+extern u8 gCamera[];               // 0x8047C640 (camera)
 
 extern f32 lbl_805FB144;                // 0x805FB144
 
@@ -443,7 +443,7 @@ u8* Welding_Delete(u8* arg0, s32 arg1) {
             fn_8007CF54(h, 1);
             *(void**)(arg0 + 0x760) = NULL;
         }
-        *(void**)(lbl_803C4298 + 0x4) = *(void**)(lbl_803C4298 + 0x8);
+        *(void**)(gScriptCtx + 0x4) = *(void**)(gScriptCtx + 0x8);
         u8* arr = *(u8**)(arg0 + 0x758);
         (*(void (**)(u8*, s32))(*(u8**)arr + 0x8))(arr, -1);
         BufferFree(*(void**)(arg0 + 0x758));
@@ -461,7 +461,7 @@ u8* Welding_Delete(u8* arg0, s32 arg1) {
 // 0x8007810C
 // Builds the follow camera: collects +0x1D8, the +0x90 array entries' field 8 and +0x218 into a list, allocates
 // the 0x40-byte camera object into +0x758, sets its vtable, defaults, FOV and a derived constant, registers it
-// in lbl_803C4298+4 and runs its virtual slot 0x98; if a global object exists, copies its position over.
+// in gScriptCtx+4 and runs its virtual slot 0x98; if a global object exists, copies its position over.
 void Welding_SetupCamera(u8* arg0) {
     u8* sp18[16];  // slots as in the asm frame at sp+0x18
     u8 sp8[16];
@@ -479,11 +479,11 @@ void Welding_SetupCamera(u8* arg0) {
         *(f32*)(cam + 0x24) = 0.0f;
         *(f32*)(cam + 0x28) = 11.25f;
         *(f32*)(cam + 0x2C) = 0.0f;
-        *(f32*)(cam + 0x3C) = fn_801D8AD4(lbl_8047C640);
-        CameraSetFov(lbl_8047C640, 1.5707964f * (0.63661975f * (2.0f * (f32)fn_8033E8EC((f64)((0.5f * 4.8f) / *(f32*)(cam + 0x28))))));
+        *(f32*)(cam + 0x3C) = fn_801D8AD4(gCamera);
+        CameraSetFov(gCamera, 1.5707964f * (0.63661975f * (2.0f * (f32)fn_8033E8EC((f64)((0.5f * 4.8f) / *(f32*)(cam + 0x28))))));
         lbl_805FB144 = 90.0f * (0.63661975f * (2.0f * (f32)fn_8033E8EC((f64)((0.5f * 6.4f) / *(f32*)(cam + 0x28)))));
     }
-    *(u8**)(lbl_803C4298 + 0x4) = *(u8**)(arg0 + 0x758);
+    *(u8**)(gScriptCtx + 0x4) = *(u8**)(arg0 + 0x758);
     u8* c2 = *(u8**)(arg0 + 0x758);
     (*(VirtFloatFn*)(*(u8**)c2 + 0x98))(c2, 0.0f);
     if (*(u8**)gWeldingState != NULL) {
@@ -718,7 +718,7 @@ void Welding_ResetPlates(u8* arg0) {
     }
     WeldingPlate_ClearMask(arg0 + 0x1D0);
     WeldingPlate_ClearMask(arg0 + 0x210);
-    fn_8000849C(lbl_803C4298);
+    fn_8000849C(gScriptCtx);
     *(s32*)(arg0 + 0x8C) = 0xF;
     Welding_BuildPlates(arg0);
     Welding_LayoutPlates(arg0);
@@ -727,7 +727,7 @@ void Welding_ResetPlates(u8* arg0) {
     list[*(s32*)(arg0 + 0x8C) + 1] = *(s32*)(arg0 + 0x218);
     u8* node = *(u8**)(arg0 + 0x758);
     s32 count = *(s32*)(arg0 + 0x8C) + 2;
-    CameraSetFov(lbl_8047C640, 1.5707964f * (2.0f * (0.63661975f * (f32)fn_8033E8EC((0.5f * 4.8f) / *(f32*)(node + 0x28)))));
+    CameraSetFov(gCamera, 1.5707964f * (2.0f * (0.63661975f * (f32)fn_8033E8EC((0.5f * 4.8f) / *(f32*)(node + 0x28)))));
     f32 a = (f32)fn_8033E8EC((0.5f * 6.4f) / *(f32*)(node + 0x28));
     f32 b = 0.63661975f * a;
     f32 c = 2.0f * b;
@@ -1135,8 +1135,8 @@ void WeldingGun_AimToQuat(f32* arg0, u8* arg1, f32 farg0, f32 farg1) {
 // info block), each clamped to +-0.7 and scaled. arg1/arg2 are not read by the body (kept to
 // match the declaration in draft_miss54.cpp).
 void WeldingGun_GetAimOffset(f32* arg0, u8* arg1, u8* arg2) {
-    f32 x = PadRegReadFloat((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1093);
-    f32 y = PadRegReadFloat((*(s32*)(lbl_803C4298 + 0x38) * 0x10) + 0x1094);
+    f32 x = PadRegReadFloat((*(s32*)(gScriptCtx + 0x38) * 0x10) + 0x1093);
+    f32 y = PadRegReadFloat((*(s32*)(gScriptCtx + 0x38) * 0x10) + 0x1094);
     x *= PortPointer3DScale();   // PC port: the pointer's x as on the 3D picture (widescreen narrows only the 2D layer)
     if (x < -0.7f) {
         x = -0.7f;

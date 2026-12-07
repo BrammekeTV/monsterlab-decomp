@@ -82,7 +82,7 @@ extern s32   lbl_803471F0[];       // 0x803471F0
 
 extern s32   lbl_80347220[];       // 0x80347220
 
-extern u8    lbl_803C4298[];       // 0x803C4298 (+0x38 = controller)
+extern u8    gScriptCtx[];       // 0x803C4298 (+0x38 = controller)
 
 extern s32   gExperimentGrade;         // 0x805FB124 (returned by Experiment_GetGrade)
 
@@ -649,7 +649,7 @@ void RobotEvolution_UpdateHud(u8* p) {
 void RobotEvolution_UpdateSelection(u8* p, f32 /*unused dt*/) {
     f32 y = 0.0f;
     f32 x = 0.0f;
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xE, &x, &y);
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 0x10 + 0xE, &x, &y);
     s32 dir;
     if (x < -0.7f) dir = 0;
     else if (x > 0.7f) dir = 2;

@@ -36,29 +36,29 @@ void   VideoMode_Init(void);                                                  //
 void   fn_80188F00(const char* fmt, ...);                                  // 0x80188F00
 void   TextureRelease(void* tex);                                          // 0x80184028
 
-extern u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   sRendDLRecords[];       // 0x80401ADC (submit records, 0x14 bytes each)
 extern s32  gViewportIndex;         // 0x805FB4BC (display list being recorded)
 extern s32  gViewportCount;         // 0x805FB4C0 (1 while recording)
 extern s32  gFrameBudget;           // 0x805FB4C8 (bytes still needing a cache flush start here)
 extern s32  gTextureLoadCounter;           // 0x805FB4B0
 extern s32  lbl_805FB4B4;           // 0x805FB4B4
-extern s32  lbl_805FB4C4;           // 0x805FB4C4 (display-list capacity)
-extern s32  lbl_805FB4CC;           // 0x805FB4CC
-extern u8*  lbl_805FB4D0;           // 0x805FB4D0 (display-list write cursor)
-extern s32  lbl_805FB4D4;           // 0x805FB4D4 (defer-submit flag)
-extern s32  lbl_805FB4D8;           // 0x805FB4D8 (defer queue head)
-extern s32  lbl_805FB4DC;           // 0x805FB4DC (defer queue count)
-extern s32  lbl_805FB4E0;           // 0x805FB4E0 (keep-display-lists flag)
-extern s32  lbl_805FB4E8;           // 0x805FB4E8 (kept display-list count)
-extern s32  lbl_805FB4EC;           // 0x805FB4EC (display-list balance)
+extern s32  sRendDLCapacity;           // 0x805FB4C4 (display-list capacity)
+extern s32  sRendDLBytesLeft;           // 0x805FB4CC
+extern u8*  sRendDLCursor;           // 0x805FB4D0 (display-list write cursor)
+extern s32  sRendDeferSubmit;           // 0x805FB4D4 (defer-submit flag)
+extern s32  sRendDeferHead;           // 0x805FB4D8 (defer queue head)
+extern s32  sRendDeferCount;           // 0x805FB4DC (defer queue count)
+extern s32  sRendKeepDLs;           // 0x805FB4E0 (keep-display-lists flag)
+extern s32  sRendKeptDLCount;           // 0x805FB4E8 (kept display-list count)
+extern s32  sRendDLBalance;           // 0x805FB4EC (display-list balance)
 extern s32 (*gCanRenderCallback)(void);   // 0x805FB4F4 (optional "can render" callback)
 extern s32  gPendingRenderMode;           // 0x805FB520 (pending render-mode change)
 extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
 extern void* lbl_805FB528;          // 0x805FB528
 extern void* lbl_805FB52C;          // 0x805FB52C
-extern u8*  lbl_805FB5A8;           // 0x805FB5A8 (texture manager)
-extern void* gPendingParticleList;          // 0x805FB5AC
+extern u8*  gTextureCache;           // 0x805FB5A8 (texture manager)
+extern void* gTextureCacheSecond;          // 0x805FB5AC
 extern u8*  lbl_805FB5B0;           // 0x805FB5B0
 extern u8*  gDefaultLight;           // 0x805FB5DC (default light)
 extern s32  gFrameTimeRingIndex;           // 0x805FB5E0 (frame-time ring index)
@@ -66,7 +66,7 @@ extern s32  gFrameTimeRingCount;           // 0x805FB5E4 (frame-time ring count)
 extern u32  gStatsPrevTimeHi;           // 0x805FB5E8 (previous timer, high word)
 extern u32  gStatsPrevTimeLo;           // 0x805FB5EC (previous timer, low word)
 extern u8   gStatsTimer[];         // 0x805FB5F0 (timer)
-extern u8*  lbl_805FB608;           // 0x805FB608 (allocator object; alloc fn at +0)
+extern u8*  gSgMem;           // 0x805FB608 (allocator object; alloc fn at +0)
 extern s32  lbl_805FB628;           // 0x805FB628
 extern s32  lbl_805FB62C;           // 0x805FB62C
 extern s32  lbl_805FB630;           // 0x805FB630
@@ -157,45 +157,45 @@ void fn_80150DEC(void) {
     if (unflushed != 0) {
         fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
     }
-    if (lbl_805FB4D4 != 0) {
-        lbl_805FB4DC += 1;
+    if (sRendDeferSubmit != 0) {
+        sRendDeferCount += 1;
     } else {
-        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), lbl_805FB4E0 == 0);
+        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), sRendKeepDLs == 0);
     }
     gViewportCount = 0;
-    lbl_805FB4D0 = NULL;
-    lbl_805FB4C4 = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = 0;
     gFrameBudget = 0;
-    lbl_805FB4CC = 0;
-    if (lbl_805FB4E0 != 0) {
-        lbl_805FB4E8 += 1;
+    sRendDLBytesLeft = 0;
+    if (sRendKeepDLs != 0) {
+        sRendKeptDLCount += 1;
     }
     gViewportIndex = gViewportIndex + 1;
     if (gViewportIndex >= 0x11) {
         gViewportIndex = 0;
     }
-    if (lbl_805FB4D4 != 0 && !RendHasFreeDL() && lbl_805FB4D4 != 0) {
+    if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
         RendThreadSync();
-        while (lbl_805FB4DC > 0) {
-            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + lbl_805FB4D8 * 0x14), lbl_805FB4E0 == 0);
-            lbl_805FB4D8 = lbl_805FB4D8 + 1;
-            if (lbl_805FB4D8 >= 0x11) {
-                lbl_805FB4D8 = 0;
+        while (sRendDeferCount > 0) {
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendDeferHead * 0x14), sRendKeepDLs == 0);
+            sRendDeferHead = sRendDeferHead + 1;
+            if (sRendDeferHead >= 0x11) {
+                sRendDeferHead = 0;
             }
-            lbl_805FB4DC = lbl_805FB4DC - 1;
+            sRendDeferCount = sRendDeferCount - 1;
         }
-        lbl_805FB4D4 = 0;
-        lbl_805FB4D8 = 0;
-        lbl_805FB4DC = 0;
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
     }
     RendWaitFreeDL();
     RendDLBegin((RendDL*)(sRendDLs + gViewportIndex * 0x94), (RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14));
     gViewportCount = 1;
-    lbl_805FB4C4 = 0x24000;
+    sRendDLCapacity = 0x24000;
     gFrameBudget = 0x24000;
-    lbl_805FB4CC = 0;
-    lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
-    lbl_805FB4EC -= 1;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
+    sRendDLBalance -= 1;
 }
 
 // 0x80151264
@@ -436,26 +436,26 @@ void fn_80169AA8(u8* arg0) {
 
 // 0x8016A14C
 // Allocates (0x34 bytes, align 0x10, via the allocator object's function at +0) and clears two
-// list-head records (tag 0x42) into gPendingParticleList / lbl_805FB5B0; the texture manager pointer
-// lbl_805FB5A8 ends up pointing at gPendingParticleList.
-void fn_8016A14C(void) {
+// list-head records (tag 0x42) into gTextureCacheSecond / lbl_805FB5B0; the texture manager pointer
+// gTextureCache ends up pointing at gTextureCacheSecond.
+void TextureCache_Create(void) {
     typedef u8* (*AllocFn)(s32, s32, s32, s32, s32);
-    lbl_805FB5A8 = NULL;
-    u8* t = (*(AllocFn*)lbl_805FB608)(0x34, 0x10, 0, 0, 0);
+    gTextureCache = NULL;
+    u8* t = (*(AllocFn*)gSgMem)(0x34, 0x10, 0, 0, 0);
     for (s32 o = 0x4; o <= 0x30; o += 4) {
         *(s32*)(t + o) = 0;
     }
     *(s32*)t = 0x42;
-    gPendingParticleList = t;
+    gTextureCacheSecond = t;
     if (lbl_805FB5B0 == NULL) {
-        u8* t2 = (*(AllocFn*)lbl_805FB608)(0x34, 0x10, 0, 0, 0);
+        u8* t2 = (*(AllocFn*)gSgMem)(0x34, 0x10, 0, 0, 0);
         for (s32 o = 0x4; o <= 0x30; o += 4) {
             *(s32*)(t2 + o) = 0;
         }
         *(s32*)t2 = 0x42;
         lbl_805FB5B0 = t2;
     }
-    lbl_805FB5A8 = (u8*)gPendingParticleList;
+    gTextureCache = (u8*)gTextureCacheSecond;
 }
 
 // 0x8016D8C4

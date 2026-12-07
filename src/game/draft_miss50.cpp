@@ -81,11 +81,11 @@ void  fn_8003D964(u8* a);                               // 0x8003D964
 
 
 extern u8 gEffectEntryList[];           // 0x8047C790
-extern u8 gIdPool[];                // 0x803xxxxx (zone loader / id pool)
+extern u8 gSirLoader[];                // 0x803xxxxx (zone loader / id pool)
 extern u8 gEffectTable[];           // 0x8047C7AC
 extern u8 gInputLock[];           // 0x8047C7D8
-extern u8 lbl_8047C640[];           // 0x8047C640
-extern u8 lbl_803C2A20[];           // 0x803C2A20
+extern u8 gCamera[];           // 0x8047C640
+extern "C" u8 sSirHeader[];           // 0x803C2A20
 extern u8 lbl_8040D500[];           // 0x8040D500
 extern u8 lbl_805FB8A8[];           // 0x805FB8A8
 
@@ -106,8 +106,8 @@ extern s32 lbl_805FB038;            // 0x805FB038
 extern s8 lbl_805FB025;             // 0x805FB025
 
 extern u8 gGame[];
-extern u8 lbl_803C4298[];           // 0x803C4298
-extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
+extern u8 gScriptCtx[];           // 0x803C4298
+extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 
 extern const char gUIStringBlock[];   // 0x80381868 (UI string block)
 
@@ -318,13 +318,13 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
                 fn_8010A678();
             }
             fn_801B420C(gInputLock);
-            fn_801D8BB4(lbl_8047C640, dt);
+            fn_801D8BB4(gCamera, dt);
         } else {
-            fn_801214D8(lbl_803C2A20 + 0x10, f1, dt);
+            fn_801214D8(sSirHeader + 0x10, f1, dt);
         }
-        ZoneEffectsUpdate(lbl_803C4298 + 0x40, dt);
+        ZoneEffectsUpdate(gScriptCtx + 0x40, dt);
     } else {
-        fn_801214D8(lbl_803C2A20 + 0x10, f1, dt);
+        fn_801214D8(sSirHeader + 0x10, f1, dt);
         if (MoviePlayerReady()) {
             if (*(s32*)(g + 0x13C) > 0 && lbl_805FB9D0 != 0) {
                 lbl_805FAE68 = lbl_805FAE68 + 1;
@@ -517,7 +517,7 @@ s32 fn_8001D104(u8* g) {
     s32 sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
     if (sel < 0) return 1;
     sel = (count > 0 && *(s32*)(list + 0x190) < count) ? *(s32*)(list + *(s32*)(list + 0x190) * 4) : -1;
-    u8* save = lbl_805FBBE0;
+    u8* save = gSaveSystem;
     u8* part = *(u8**)(save + sel * 4 + 0xA58);
     u32 id = *(u32*)(part + 0xC);
     u8* slot;
@@ -560,11 +560,11 @@ void Battle_SetupStoredFighters(u8* arg) {
         u8* recA = gGame + 0xAB98 + idxA * 0x13C;
         if (!IsOnlineBattle()) {
             if (torso == NULL) {
-                ZoneLog(gIdPool, "Inventory Torso Missing!!!!\n");
+                ZoneLog(gSirLoader, "Inventory Torso Missing!!!!\n");
             } else if (PartGetCurrentHealth(torso) <= 0) {
-                ZoneLog(gIdPool, "Inventory Torso HP < 0!!!!\n");
-                ZoneLog(gIdPool, "Inventory Torso Max HP %d\n", PartGetMaxHealth(torso));
-                ZoneLog(gIdPool, "Inventory Torso Quality %d\n", (s32)PartGetQuality(torso));
+                ZoneLog(gSirLoader, "Inventory Torso HP < 0!!!!\n");
+                ZoneLog(gSirLoader, "Inventory Torso Max HP %d\n", PartGetMaxHealth(torso));
+                ZoneLog(gSirLoader, "Inventory Torso Quality %d\n", (s32)PartGetQuality(torso));
             }
         }
         for (s32 k = 0; k < 5; k++) {
@@ -578,7 +578,7 @@ void Battle_SetupStoredFighters(u8* arg) {
         Battle_StoreFighters(arg, recA, recB);
         return;
     }
-    if (SaveGetCurrentMonster(lbl_805FBBE0) == NULL) {
+    if (SaveGetCurrentMonster(gSaveSystem) == NULL) {
         fn_8003D964(arg);
         return;
     }
@@ -586,7 +586,7 @@ void Battle_SetupStoredFighters(u8* arg) {
     MonsterCtor(mon);
     MonsterBuildPreset(mon, 4);
     *(s32*)(mon + 0x44) = 6;
-    Battle_StoreFighters(arg, SaveGetCurrentMonster(lbl_805FBBE0), mon);
+    Battle_StoreFighters(arg, SaveGetCurrentMonster(gSaveSystem), mon);
     MonsterDtor(mon, -1);
 }
 

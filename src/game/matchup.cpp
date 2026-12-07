@@ -50,25 +50,33 @@ extern char   gLocalMonsterName[];  ORIG(0x803F2088)
 struct SavedPart { s32 def; u8 tier; s8 quality; u8 pad[2]; s32 enhancement; s32 defect; };
 extern SavedPart gLocalParts[5];    ORIG(0x803E69D8)
 
-u8*   sLocalPreview;         ORIG(0x805FB3BC)
-u8*   sRemotePreview;        ORIG(0x805FB3C8)
-u8*   sRemoteData;           ORIG(0x805FB3C0)
-s32   sLocalDelay;           ORIG(0x805FB3E8)
-s32   sRemoteDelay;          ORIG(0x805FB3E4)
-u8    sRemoteReady;          ORIG(0x805FB3B5)
-s32   sOpponentWaiting;      ORIG(0x805FB3B8)   // non-zero once the opponent chose
-u8    sLocalConfirmed;       ORIG(0x805FB3B3)
-u8    sWaitPanelUp;          ORIG(0x805FB3B1)
-u8    sReadyPanelUp;         ORIG(0x805FB3B0)
-u8    sConnecting;           ORIG(0x805FB3B2)
-u8    sNamesShown;           ORIG(0x805FB3DE)
-u8    sSearchShown = 1;      ORIG(0x805F9081)
-u8    sLocalSpinner = 1;     ORIG(0x805F9080)
-u8    sCountdownOn;          ORIG(0x805FB414)
-f32   sCountdown;            ORIG(0x805FB410)
-f32   sConnectTime;          ORIG(0x805FB3D8)
-f32   sLocalPos[3]  = { -1.0f, -1.0f, -1.0f };   ORIG(0x805F9084)
-f32   sRemotePos[3] = { -1.0f, -1.0f, -1.0f };   ORIG(0x805F9090)
+u8*   sMatchupLocalPreview;         ORIG(0x805FB3BC)
+extern "C" { extern u8*   sMatchupRemotePreview; }
+u8*   sMatchupRemotePreview;        ORIG(0x805FB3C8)
+extern "C" { extern u8*   sMatchupRemoteData; }
+u8*   sMatchupRemoteData;           ORIG(0x805FB3C0)
+s32   sMatchupLocalDelay;           ORIG(0x805FB3E8)
+extern "C" { extern s32   sMatchupRemoteDelay; }
+s32   sMatchupRemoteDelay;          ORIG(0x805FB3E4)
+extern "C" { extern u8    sMatchupRemoteReady; }
+u8    sMatchupRemoteReady;          ORIG(0x805FB3B5)
+s32   sMatchupOpponentWaiting;      ORIG(0x805FB3B8)   // non-zero once the opponent chose
+u8    sMatchupLocalConfirmed;       ORIG(0x805FB3B3)
+u8    sMatchupWaitPanelUp;          ORIG(0x805FB3B1)
+u8    sMatchupReadyPanelUp;         ORIG(0x805FB3B0)
+extern "C" { extern u8    sMatchupConnecting; }
+u8    sMatchupConnecting;           ORIG(0x805FB3B2)
+u8    sMatchupNamesShown;           ORIG(0x805FB3DE)
+u8    sMatchupSearchShown = 1;      ORIG(0x805F9081)
+u8    sMatchupLocalSpinner = 1;     ORIG(0x805F9080)
+extern "C" { extern u8    sMatchupCountdownOn; }
+u8    sMatchupCountdownOn;          ORIG(0x805FB414)
+extern "C" { extern f32   sMatchupCountdown; }
+f32   sMatchupCountdown;            ORIG(0x805FB410)
+extern "C" { extern f32   sMatchupConnectTime; }
+f32   sMatchupConnectTime;          ORIG(0x805FB3D8)
+f32   sMatchupLocalPos[3]  = { -1.0f, -1.0f, -1.0f };   ORIG(0x805F9084)
+f32   sMatchupRemotePos[3] = { -1.0f, -1.0f, -1.0f };   ORIG(0x805F9090)
 
 static const f32 kCrouchOffset[3] = { 0.0f, 0.0f, -0.2f };   // 0x80345FFC
 #define CONNECT_SECONDS 5.0f
@@ -121,10 +129,10 @@ static void SetStatus(BOOL visible) {
 }
 
 static void HideWaitPanel(void) {
-    if (sWaitPanelUp && PanelAnim(W_WAIT, 0x4A36C76E)) sWaitPanelUp = 0;
+    if (sMatchupWaitPanelUp && PanelAnim(W_WAIT, 0x4A36C76E)) sMatchupWaitPanelUp = 0;
 }
 static void HideReadyPanel(void) {
-    if (sReadyPanelUp && PanelAnim(W_READY, 0xA51E8C39)) sReadyPanelUp = 0;
+    if (sMatchupReadyPanelUp && PanelAnim(W_READY, 0xA51E8C39)) sMatchupReadyPanelUp = 0;
 }
 static void ClearHighlight(void) {
     if (void* p = Panel()) {
@@ -139,10 +147,10 @@ static void BuildMonsters(void) {
     PartInit(&tmp);
     *(s32*)(gGame + 0xD62C) = 0;
     u8* remote = gGame + 0xAB98;
-    MonsterCopyName(remote, sRemoteData + 0x898);
+    MonsterCopyName(remote, sMatchupRemoteData + 0x898);
     for (s32 i = 0; i < 5; i++) {
         PartClear(&tmp);
-        PartInstance* p = ((PartInstance**)(sRemoteData + 0x89C))[i];
+        PartInstance* p = ((PartInstance**)(sMatchupRemoteData + 0x89C))[i];
         if (p != NULL && p->defIndex != -1) {
             PartSetDef(&tmp, p->defIndex);
             PartSetTier(&tmp, p->tier);
@@ -177,54 +185,54 @@ static void BuildMonsters(void) {
 void MatchupUpdate(void) {
     if (!MatchupIsActive()) return;
 
-    if (sLocalPreview != NULL) PlacePreview(sLocalPreview, sLocalPos);
-    if (sRemotePreview != NULL) PlacePreview(sRemotePreview, sRemotePos);
+    if (sMatchupLocalPreview != NULL) PlacePreview(sMatchupLocalPreview, sMatchupLocalPos);
+    if (sMatchupRemotePreview != NULL) PlacePreview(sMatchupRemotePreview, sMatchupRemotePos);
 
-    if (sLocalPreview != NULL) {
-        if (Creatures_GetCreatureLoaded() && !(*(u32*)(sLocalPreview + 0x64) & 2) && sLocalDelay == 0) {
-            sRemoteData = (u8*)MatchupGetRemoteData();
-            if (sRemoteData != NULL) {
-                UIEntity_SwapEntity(sLocalPreview, sRemoteData);
-                sLocalDelay = 3;
+    if (sMatchupLocalPreview != NULL) {
+        if (Creatures_GetCreatureLoaded() && !(*(u32*)(sMatchupLocalPreview + 0x64) & 2) && sMatchupLocalDelay == 0) {
+            sMatchupRemoteData = (u8*)MatchupGetRemoteData();
+            if (sMatchupRemoteData != NULL) {
+                UIEntity_SwapEntity(sMatchupLocalPreview, sMatchupRemoteData);
+                sMatchupLocalDelay = 3;
             }
         }
-        if (sLocalDelay > 0 && --sLocalDelay == 0) {
-            if (sLocalSpinner) {
-                sLocalSpinner = 0;
+        if (sMatchupLocalDelay > 0 && --sMatchupLocalDelay == 0) {
+            if (sMatchupLocalSpinner) {
+                sMatchupLocalSpinner = 0;
                 UIElement_SetVisibleFlag(0x363BBFFF, 0);
             }
-            Show(sLocalPreview, 2);
+            Show(sMatchupLocalPreview, 2);
         }
     }
 
     CreaturePreview_Enter();
     CreaturePreview_Leave();
 
-    if (sRemotePreview != NULL) {
-        if (!(*(u32*)(sRemotePreview + 0x64) & 2) && sRemoteReady && sRemoteDelay == 0) sRemoteDelay = 3;
-        if (sRemoteDelay > 0 && --sRemoteDelay == 0) Show(sRemotePreview, 2);
+    if (sMatchupRemotePreview != NULL) {
+        if (!(*(u32*)(sMatchupRemotePreview + 0x64) & 2) && sMatchupRemoteReady && sMatchupRemoteDelay == 0) sMatchupRemoteDelay = 3;
+        if (sMatchupRemoteDelay > 0 && --sMatchupRemoteDelay == 0) Show(sMatchupRemotePreview, 2);
     }
 
-    if (sRemoteReady && sRemoteDelay <= 0) {
-        if (sSearchShown) {
-            sSearchShown = 0;
+    if (sMatchupRemoteReady && sMatchupRemoteDelay <= 0) {
+        if (sMatchupSearchShown) {
+            sMatchupSearchShown = 0;
             UIElement_SetVisibleFlag(W_SEARCHING, 0);
         }
-        if (sNamesShown != 1) {
-            sNamesShown = 1;
+        if (sMatchupNamesShown != 1) {
+            sMatchupNamesShown = 1;
             UIElement_SetVisibleFlag(W_NAMES, 1);
         }
-        if (!sOpponentWaiting) {
+        if (!sMatchupOpponentWaiting) {
             SetStatus(TRUE);
-            if (sWaitPanelUp != 1 && PanelAnim(W_WAIT, 0x2F283883)) sWaitPanelUp = 1;
+            if (sMatchupWaitPanelUp != 1 && PanelAnim(W_WAIT, 0x2F283883)) sMatchupWaitPanelUp = 1;
             if (void* p = Panel()) MatchupSetHighlight(p, W_HIGHLIGHT, TRUE);
-            MatchupSetReady(sLocalConfirmed == 1);
+            MatchupSetReady(sMatchupLocalConfirmed == 1);
         } else {
             HideWaitPanel();
             ClearHighlight();
-            if (!sLocalConfirmed) {
+            if (!sMatchupLocalConfirmed) {
                 SetStatus(TRUE);
-                if (sReadyPanelUp != 1 && PanelAnim(W_READY, 0x63CC8B0B)) sReadyPanelUp = 1;
+                if (sMatchupReadyPanelUp != 1 && PanelAnim(W_READY, 0x63CC8B0B)) sMatchupReadyPanelUp = 1;
             } else {
                 MatchupSetReady(FALSE);
                 HideReadyPanel();
@@ -234,32 +242,32 @@ void MatchupUpdate(void) {
     } else {
         ClearHighlight();
         UIElement_SetVisibleFlag(0x6530D136, 0);
-        if (sNamesShown) {
-            sNamesShown = 0;
+        if (sMatchupNamesShown) {
+            sMatchupNamesShown = 0;
             UIElement_SetVisibleFlag(W_NAMES, 0);
         }
-        if (sSearchShown != 1) {
-            sSearchShown = 1;
+        if (sMatchupSearchShown != 1) {
+            sMatchupSearchShown = 1;
             UIElement_SetVisibleFlag(W_SEARCHING, 1);
         }
         HideWaitPanel();
         HideReadyPanel();
         SetStatus(TRUE);
-        if (!sLocalConfirmed) MatchupSetReady(FALSE);
+        if (!sMatchupLocalConfirmed) MatchupSetReady(FALSE);
     }
 
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
 
     // Countdown "0:SS"; at zero, press A for the player.
-    if (sCountdownOn == 1) {
+    if (sMatchupCountdownOn == 1) {
         void* w = ScreenSetFindWidget(set, 0x43538242);
         if (w != NULL && UIWidgetFindChild(w, 0x9D841CAA) != NULL) {
             void* text = UIWidgetFindChild(w, 0x29DD4A4E);
             if (text != NULL) {
-                if (sCountdown == 0.0f) StatusFlags_Set(0x2000);
+                if (sMatchupCountdown == 0.0f) StatusFlags_Set(0x2000);
                 char buf[0x20];
-                SysSprintf(buf, "0:%0.02d", (s32)sCountdown);
+                SysSprintf(buf, "0:%0.02d", (s32)sMatchupCountdown);
                 UISetText(text, buf, 1);
             }
         }
@@ -269,11 +277,11 @@ void MatchupUpdate(void) {
     if (panel == NULL || UIWidgetFindChild(panel, W_PANEL_ROOT) == NULL) return;
 
     void* bar;
-    if (sConnecting == 1 && UIWidgetFindChild(panel, 0xDE4906B0) != NULL &&
+    if (sMatchupConnecting == 1 && UIWidgetFindChild(panel, 0xDE4906B0) != NULL &&
         (bar = UIWidgetFindChild(panel, 0x25E15199)) != NULL) {
-        sConnectTime += gFrameTime;
-        UISetProgress(bar, sConnectTime / CONNECT_SECONDS);
-        if (sConnectTime / CONNECT_SECONDS >= 1.0f && !IsShowingError()) BuildMonsters();
+        sMatchupConnectTime += gFrameTime;
+        UISetProgress(bar, sMatchupConnectTime / CONNECT_SECONDS);
+        if (sMatchupConnectTime / CONNECT_SECONDS >= 1.0f && !IsShowingError()) BuildMonsters();
     }
 
     if (UIWidgetFindChild(panel, 0x7CC42DED) == NULL) return;
@@ -301,9 +309,9 @@ u32   AlertGetLastError(void);                                         // 0x8014
 
 void* ScreenSetFindElement(void* set, u32 hash);                       // 0x80198F18
 
-const char* fn_8013E3F0(void);                                         // 0x8013E3F0 (returns &lbl_803F2088)
+const char* fn_8013E3F0(void);                                         // 0x8013E3F0 (returns &gLocalMonsterName)
 
-u32    fn_8013E444(void);                                               // 0x8013E444 (returns lbl_805FB3B3)
+u32    fn_8013E444(void);                                               // 0x8013E444 (returns sMatchupLocalConfirmed)
 
 s32   fn_8013E44C(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
 
@@ -325,17 +333,15 @@ extern f32  lbl_805F9074;          // 0x805F9074
 
 extern f32  lbl_805F9078;          // 0x805F9078
 
-extern u8   lbl_805F9080;          // 0x805F9080
+extern u8   sMatchupLocalSpinner;          // 0x805F9080
 
-extern u8   lbl_805F9081;          // 0x805F9081
+extern u8   sMatchupSearchShown;          // 0x805F9081
 
-extern f32  lbl_805F9084;          // 0x805F9084 (matchup element position x, -1 = unset)
 
 extern f32  lbl_805F9088;          // 0x805F9088
 
 extern f32  lbl_805F908C;          // 0x805F908C
 
-extern f32  lbl_805F9090;          // 0x805F9090
 
 extern f32  lbl_805F9094;          // 0x805F9094
 
@@ -349,27 +355,25 @@ extern s8   lbl_805FB390;          // 0x805FB390
 
 extern s32  lbl_805FB394;          // 0x805FB394
 
-extern s8   lbl_805FB3B0;          // 0x805FB3B0
 
-extern s8   lbl_805FB3B1;          // 0x805FB3B1
 
-extern u8   lbl_805FB3B2;          // 0x805FB3B2
+extern u8   sMatchupConnecting;          // 0x805FB3B2
 
-extern u8*  lbl_805FB3BC;          // 0x805FB3BC
+extern u8*  sMatchupLocalPreview;          // 0x805FB3BC
 
-extern u8*  lbl_805FB3C8;          // 0x805FB3C8
+extern u8*  sMatchupRemotePreview;          // 0x805FB3C8
 
 extern s32  lbl_805FB3CC;          // 0x805FB3CC
 
 extern s32  lbl_805FB3E0;          // 0x805FB3E0
 
-extern s32  lbl_805FB3E8;          // 0x805FB3E8
+extern s32  sMatchupLocalDelay;          // 0x805FB3E8
 
-extern f32  lbl_805FB410;          // 0x805FB410
+extern f32  sMatchupCountdown;          // 0x805FB410
 
-extern u8   lbl_805FB414;          // 0x805FB414
+extern u8   sMatchupCountdownOn;          // 0x805FB414
 
-extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 extern f32  lbl_805FEFA0;          // 0x805FEFA0 (-1.0f sentinel)
 
@@ -401,7 +405,7 @@ extern f32     lbl_805FB424;        // 0x805FB424
 
 extern f32     lbl_805FB428;        // 0x805FB428
 
-extern f32     lbl_805FB918;        // 0x805FB918 (frame time step)
+extern f32     gFrameTime;        // 0x805FB918 (frame time step)
 
 extern f32     gEventMgrTimeStep;        // 0x805FB91C
 }
@@ -460,7 +464,7 @@ void     FriendList_RefreshSlots(void);                                  // 0x80
 
 char*    strcpy(char* d, const char* s);
 
-extern u32  lbl_805F9030;
+extern u32  gAlertPlayerWord;
 
 extern u32  gFriendDisplayOrder[];
 
@@ -535,11 +539,11 @@ BOOL    ScreenSet_HasScreen(void* set, void* w);
 static const u32 kHashNAME = 0x68B693B2u;  // "NAME"
 
 extern "C" {
-extern u8 lbl_805FB3B3;                  // 0x805FB3B3
+extern u8 sMatchupLocalConfirmed;                  // 0x805FB3B3
 
-extern s32 lbl_805FB3B8;                 // 0x805FB3B8
+extern s32 sMatchupOpponentWaiting;                 // 0x805FB3B8
 
-extern u8* lbl_805FB3C0;                 // 0x805FB3C0
+extern u8* sMatchupRemoteData;                 // 0x805FB3C0
 
 typedef s32 (*MonsterVFn)(u8* obj, s32 arg);
 
@@ -565,7 +569,7 @@ void  fn_801F5814(s32 a);                                        // 0x801F5814
 
 void* CharacterFind(s32 id);                                     // 0x800E876C
 
-extern char lbl_803F2088[];             // 0x803F2088 (local monster name)
+extern char gLocalMonsterName[];             // 0x803F2088 (local monster name)
 
 extern char gMonsterNameText[];             // 0x803F2210 (monster name text buffer)
 
@@ -579,13 +583,13 @@ extern f32 lbl_805F90AC;                // 0x805F90AC
 
 extern u8 lbl_805FB3B4;                 // 0x805FB3B4
 
-extern u8 lbl_805FB3B5;                 // 0x805FB3B5
+extern u8 sMatchupRemoteReady;                 // 0x805FB3B5
 
 extern u8 lbl_805FB3DC;                 // 0x805FB3DC
 
 extern u8 lbl_805FB3DD;                 // 0x805FB3DD
 
-extern u8 lbl_805FB3DE;                 // 0x805FB3DE
+extern u8 sMatchupNamesShown;                 // 0x805FB3DE
 
 extern f32 gSelectedMonsterHealth;                // 0x805FB3F0 (selected monster health)
 
@@ -701,10 +705,10 @@ void NetSlot_SetName(u8* name) {
     u8* rec;
     s32 k;
 
-    if (lbl_805F9030 != 0x40) {
-        rec = gNetPlayerData + (lbl_805F9030 << 5);
+    if (gAlertPlayerWord != 0x40) {
+        rec = gNetPlayerData + (gAlertPlayerWord << 5);
         strcpy((char*)(rec + 0x340), (const char*)name);
-        rec = gNetPlayerData + (lbl_805F9030 << 5);
+        rec = gNetPlayerData + (gAlertPlayerWord << 5);
         *(u32*)(rec + 0x35C) &= ~1u;
         *(u32*)(rec + 0x358) &= ~0u;
         SaveManager_SaveOptions();
@@ -883,14 +887,14 @@ void InspectOpponentUpdate(void) {
     }
     if (fn_8013E444() == 1) MatchupSetReady(1);
     else MatchupSetReady(0);
-    if (lbl_805FB414 == 1) {
+    if (sMatchupCountdownOn == 1) {
         u8* w = (u8*)ScreenSetFindWidget(set, 0x43538242u);
         if (w != NULL && UIWidgetFindChild(w, kHashTimer) != NULL) {
             u8* txt = (u8*)UIWidgetFindChild(w, 0x29DD4A4Eu);
             if (txt != NULL) {
-                if (lbl_805FEFA4 == lbl_805FB410) StatusFlags_Set(0x2000);
+                if (lbl_805FEFA4 == sMatchupCountdown) StatusFlags_Set(0x2000);
                 char buf[16];
-                SysSprintf(buf, "0:%0.02d", (s32)lbl_805FB410);
+                SysSprintf(buf, "0:%0.02d", (s32)sMatchupCountdown);
                 UISetText(txt, buf, 1);
             }
         }
@@ -910,15 +914,15 @@ void fn_8013CA54(void) {
 // and copies the 0x45-byte matchup monster preset (record at gGameDb data +0x9180, +0x35C) into
 // gMatchupMonsterPreset.
 void MatchupPreInit(void) {
-    lbl_803F2088[0] = 0;
-    lbl_805FB3B8 = 0;
-    lbl_805FB3B3 = 0;
-    lbl_805FB414 = 0;
+    gLocalMonsterName[0] = 0;
+    sMatchupOpponentWaiting = 0;
+    sMatchupLocalConfirmed = 0;
+    sMatchupCountdownOn = 0;
     lbl_805FB3B4 = 0;
-    lbl_805FB3B5 = 0;
+    sMatchupRemoteReady = 0;
     lbl_805FB3DC = 0;
     lbl_805FB3DD = 0;
-    lbl_805FB3DE = 0;
+    sMatchupNamesShown = 0;
     lbl_805FB3CC = 0;
     lbl_805FB3E0 = 0;
     InitLabBooks();
@@ -941,26 +945,26 @@ void MatchupPreInit(void) {
 // switches to the MP section with hit boxes on. Does nothing while the last alert is 0x9D31BDAB.
 void MatchupInit(void) {
     if (AlertGetLastError() == 0x9D31BDABu) return;
-    lbl_805FB3B0 = 0;
-    lbl_805FB3B1 = 0;
-    lbl_805FB3B2 = 0;
-    lbl_805F9080 = 1;
-    lbl_805F9081 = 1;
-    lbl_805FB3E8 = 0;
+    sMatchupReadyPanelUp = 0;
+    sMatchupWaitPanelUp = 0;
+    sMatchupConnecting = 0;
+    sMatchupLocalSpinner = 1;
+    sMatchupSearchShown = 1;
+    sMatchupLocalDelay = 0;
     lbl_805FB3E0 = 1;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         u8* el = (u8*)ScreenSetFindElement(set, 0x8FB60C54u);
-        lbl_805FB3BC = el;
-        if (el != NULL && lbl_805FEFB0 == lbl_805F9084 && lbl_805FEFB0 == lbl_805F9088 && lbl_805FEFB0 == lbl_805F908C) {
-            lbl_805F9084 = *(f32*)(el + 0x68);
+        sMatchupLocalPreview = el;
+        if (el != NULL && lbl_805FEFB0 == sMatchupLocalPos[0] && lbl_805FEFB0 == lbl_805F9088 && lbl_805FEFB0 == lbl_805F908C) {
+            sMatchupLocalPos[0] = *(f32*)(el + 0x68);
             lbl_805F9088 = *(f32*)(el + 0x6C);
             lbl_805F908C = *(f32*)(el + 0x70);
         }
         el = (u8*)ScreenSetFindElement(set, 0x6530D136u);
-        lbl_805FB3C8 = el;
+        sMatchupRemotePreview = el;
         if (el != NULL) {
-            lbl_805F9090 = *(f32*)(el + 0x68);
+            sMatchupRemotePos[0] = *(f32*)(el + 0x68);
             lbl_805F9094 = *(f32*)(el + 0x6C);
             lbl_805F9098 = *(f32*)(el + 0x70);
         }
@@ -977,9 +981,9 @@ void MatchupInit(void) {
             a = (u8*)UIWidgetFindChild(widget, 0x9C492A14u);
             b = (u8*)UIWidgetFindChild(widget, 0x674FFA87u);
             if (a != NULL && b != NULL) {
-                SysSprintf(buf, "%d", *(s32*)(lbl_805FBBE0 + 0xA28));
+                SysSprintf(buf, "%d", *(s32*)(gSaveSystem + 0xA28));
                 UISetText(a, buf, 1);
-                SysSprintf(buf, "%d", *(s32*)(lbl_805FBBE0 + 0xA2C));
+                SysSprintf(buf, "%d", *(s32*)(gSaveSystem + 0xA2C));
                 UISetText(b, buf, 1);
             }
             a = (u8*)UIWidgetFindChild(widget, 0xC8487776u);
@@ -1004,46 +1008,46 @@ void MatchupInit(void) {
 // Posts event 0x40 and clears the two monster-change flags.
 void SendMonsterChangePacket(void) {
     EventPost(0x40, NULL);
-    lbl_805FB3B8 = 0;
-    lbl_805FB3B3 = 0;
+    sMatchupOpponentWaiting = 0;
+    sMatchupLocalConfirmed = 0;
 }
 
 // 0x8013DD50
 // Accept button for a matchup: posts event 0x41 and sets the accepted flag.
 void MatchupAcceptFight(void) {
     EventPost(0x41, NULL);
-    lbl_805FB3B8 = 1;
+    sMatchupOpponentWaiting = 1;
 }
 
 // 0x8013DD80
 // Cancel button for a matchup: posts event 0x42 and clears the flags.
 void MatchupCancel(void) {
     EventPost(0x42, NULL);
-    lbl_805FB3B8 = 0;
-    lbl_805FB3B3 = 0;
+    sMatchupOpponentWaiting = 0;
+    sMatchupLocalConfirmed = 0;
 }
 
 // 0x8013DDB4
 // Per-frame matchup update: fetches the remote monster once the local creature is loaded,
 // counts down the wait timer and then plays the follow-up virtual call on the monster object.
 void MatchupShowMyMonster(void) {
-    if (lbl_805FB3BC != NULL) {
-        if (Creatures_GetCreatureLoaded() != 0 && !(*(u32*)(lbl_805FB3BC + 0x64) & 2) && lbl_805FB3E8 == 0) {
+    if (sMatchupLocalPreview != NULL) {
+        if (Creatures_GetCreatureLoaded() != 0 && !(*(u32*)(sMatchupLocalPreview + 0x64) & 2) && sMatchupLocalDelay == 0) {
             u8* remote = (u8*)MatchupGetRemoteData();
-            lbl_805FB3C0 = remote;
+            sMatchupRemoteData = remote;
             if (remote != NULL) {
-                UIEntity_SwapEntity(lbl_805FB3BC, remote);
-                lbl_805FB3E8 = 3;
+                UIEntity_SwapEntity(sMatchupLocalPreview, remote);
+                sMatchupLocalDelay = 3;
             }
         }
-        if (lbl_805FB3E8 > 0) {
-            lbl_805FB3E8 -= 1;
-            if (lbl_805FB3E8 == 0) {
-                if (lbl_805F9080 != 0) {
-                    lbl_805F9080 = 0;
+        if (sMatchupLocalDelay > 0) {
+            sMatchupLocalDelay -= 1;
+            if (sMatchupLocalDelay == 0) {
+                if (sMatchupLocalSpinner != 0) {
+                    sMatchupLocalSpinner = 0;
                     UIElement_SetVisibleFlag(0x363BBFFF, 0);
                 }
-                (*(MonsterVFn*)(*(u8**)(lbl_805FB3BC + 0x138) + 0x2C))(lbl_805FB3BC, 2);
+                (*(MonsterVFn*)(*(u8**)(sMatchupLocalPreview + 0x138) + 0x2C))(sMatchupLocalPreview, 2);
             }
         }
     }
@@ -1117,17 +1121,17 @@ extern "C" void fn_8013E424(s32 a3) {
 
 // 0x8013E42C
 extern "C" void fn_8013E42C(s32 a3) {
-    lbl_805FB3B5 = (u8)a3;
+    sMatchupRemoteReady = (u8)a3;
 }
 
 // 0x8013E434
 extern "C" void fn_8013E434(s32 a3) {
-    lbl_805FB3B8 = a3;
+    sMatchupOpponentWaiting = a3;
 }
 
 // 0x8013E43C
 extern "C" void fn_8013E43C(s32 a3) {
-    lbl_805FB3B3 = (u8)a3;
+    sMatchupLocalConfirmed = (u8)a3;
 }
 
 // 0x8013E454
@@ -1206,7 +1210,7 @@ void MonsterSelectInit(void) {
             if (counter != NULL) {
                 char buf[24];
                 s32 n = fn_801138F8();
-                SysSprintf(buf, "%d/%d", n + 1, *(s32*)(lbl_805FBBE0 + 0x10E8));
+                SysSprintf(buf, "%d/%d", n + 1, *(s32*)(gSaveSystem + 0x10E8));
                 UISetText(counter, buf, 1);
             }
         }
@@ -1440,10 +1444,10 @@ void MultiPlayerInit(void) {
 // Per-frame timers: the matchup cleanup countdown (runs MatchupCleanup at zero) and the second
 // countdown that raises the matchup timeout event unless an error or the cancel input is active.
 void Matchup_UpdateTimers(void) {
-    fn_801F33C8(lbl_805FB918, gEventMgrTimeStep);
+    fn_801F33C8(gFrameTime, gEventMgrTimeStep);
     NetError_PollAndAlert();
     if (lbl_805FB424 > 0.0f) {
-        f32 t = lbl_805FB424 - lbl_805FB918;
+        f32 t = lbl_805FB424 - gFrameTime;
         lbl_805FB424 = t;
         if (t <= 0.0f) {
             lbl_805FB424 = 0.0f;
@@ -1452,7 +1456,7 @@ void Matchup_UpdateTimers(void) {
     }
     if (lbl_805FB428 > 0.0f) {
         if (IsShowingError() == 0 && !MatchupCancelPressed()) {
-            f32 t = lbl_805FB428 - lbl_805FB918;
+            f32 t = lbl_805FB428 - gFrameTime;
             lbl_805FB428 = t;
             if (t <= 0.0f) {
                 lbl_805FB428 = 0.0f;
@@ -1480,14 +1484,14 @@ void MatchupSetReady(BOOL ready) {
     if (btn == NULL) return;
 
     if ((u32)ready == 1u) {
-        if (lbl_805FB414 == 0) {
-            lbl_805FB410 = lbl_805FEFE8;
+        if (sMatchupCountdownOn == 0) {
+            sMatchupCountdown = lbl_805FEFE8;
             (*(VFnThisS32*)(*(u8**)(btn + 0x138) + 0x2C))(btn, 2);
-            lbl_805FB414 = 1;
+            sMatchupCountdownOn = 1;
         }
-    } else if (lbl_805FB414 == 1) {
+    } else if (sMatchupCountdownOn == 1) {
         (*(VFnThisS32*)(*(u8**)(btn + 0x138) + 0x30))(btn, 2);
-        lbl_805FB414 = 0;
+        sMatchupCountdownOn = 0;
     }
 }
 
@@ -1683,7 +1687,7 @@ void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
 }
 
 // 0x8013E444
-extern "C" u32 fn_8013E444(void) { return sLocalConfirmed; }
+extern "C" u32 fn_8013E444(void) { return sMatchupLocalConfirmed; }
 
 // 0x8013E44C
 extern "C" s32 fn_8013E44C(void) { return lbl_805FB3CC; }

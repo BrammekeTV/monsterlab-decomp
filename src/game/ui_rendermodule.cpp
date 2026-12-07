@@ -31,7 +31,7 @@ extern "C++" s32 gViewportIndex;    // 0x805FB4BC
 
 extern "C++" s32 gFrameBudget;      // 0x805FB4C8
 
-extern "C++" u8 sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 
@@ -54,11 +54,11 @@ extern s32 gCachedTlutIndex[8];         // 0x8040AE10
 
 extern s32 gTextureLoadCounter;            // 0x805FB4B0
 
-extern s32 lbl_805FB4C4;            // 0x805FB4C4 (display-list capacity)
+extern s32 sRendDLCapacity;            // 0x805FB4C4 (display-list capacity)
 
-extern s32 lbl_805FB4CC;            // 0x805FB4CC
+extern s32 sRendDLBytesLeft;            // 0x805FB4CC
 
-extern u8* lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
+extern u8* sRendDLCursor;            // 0x805FB4D0 (display-list write cursor)
 }
 
 extern "C++" s32 gViewportCount;    // 0x805FB4C0
@@ -76,13 +76,13 @@ extern s32  gScreenWidth;
 
 extern s32  gScreenHeight;
 
-extern s32  lbl_805FB4BC;
+extern s32  sRendCurDL;
 
-extern s32  lbl_805FB4C8;
+extern s32  sRendDLFlushedEnd;
 
 extern u8   lbl_805FB65C;
 
-extern u8*  lbl_805FB75C;
+extern "C" u8*  gMainView;
 
 extern f32  lbl_805F9390;
 
@@ -189,15 +189,15 @@ u8* UIRenderModule_DrawString(void* obj, const char* str, const f32* mat, s32 a,
 void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
     u8* rec = (u8*)rec_;
     (void)gx;
-    if (lbl_805FB4CC < 0x60) {
+    if (sRendDLBytesLeft < 0x60) {
         fn_8014E3EC(0x60);
     }
-    s32 cap = lbl_805FB4C4;
-    s32 left = lbl_805FB4CC;
-    u8* base = lbl_805FB4D0;
-    lbl_805FB4C4 = cap + 0x60;
+    s32 cap = sRendDLCapacity;
+    s32 left = sRendDLBytesLeft;
+    u8* base = sRendDLCursor;
+    sRendDLCapacity = cap + 0x60;
     u8* dst = base + cap;
-    lbl_805FB4CC = left - 0x60;
+    sRendDLBytesLeft = left - 0x60;
     memcpy(dst, quad, 0x60);
     if (rec != NULL) {
         if (gViewportCount != 0 && DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x10C0 > gFrameBudget) {
@@ -298,12 +298,12 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
 // Makes sure the current display-list record has room, then sets up the frame's viewport and
 // ortho projection from the screen size.
 s32 UIRenderModule_BeginFrame(void* gx) {
-    if ((s32)(DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x13E8) > lbl_805FB4C8) {
+    if ((s32)(DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x13E8) > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     Camera_SetAspect(lbl_805F9390, lbl_805F9394);
-    *(s32*)(lbl_805FB75C + 0x188) = lbl_805FB65C;
+    *(s32*)(gMainView + 0x188) = lbl_805FB65C;
     Rend_LoadIdentityMatrix();
     fn_80154974();
     fn_801566E8(0.0f, (f32)gScreenWidth, (f32)gScreenHeight, 0.0f, -lbl_805F9390, -lbl_805F9394);

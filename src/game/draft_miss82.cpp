@@ -16,7 +16,7 @@ void   AXARTRemoveSound(u8* p);                                            // 0x
 u32    StringHash(const char* s);                                     // 0x801EB704
 int    SysSprintf(char* buf, const char* fmt, ...);
 char*  fn_801D8ADC(char* s);                                          // 0x801D8ADC
-u8*    fn_8016A08C(const char* name);                                 // 0x8016A08C
+u8*    TextureCache_FindByName(const char* name);                                 // 0x8016A08C
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);             // 0x801E5F48
 void*  IdPoolNext(void* pool);                                        // 0x801E6EB0
 u32    DvdStream_ReadBlocking(u8* p, u8* buf, u32 size, u32 offset);             // 0x80146B28
@@ -29,11 +29,11 @@ void   fn_80142ED0(u8* base, s32 size);                               // 0x80142
 f64    fn_8033F20C(f64 x, f64 y);                                     // 0x8033F20C
 
 extern u8      gAudio[];
-extern u8      gIdPool[];                  // 0x8048A8F0
+extern u8      gSirLoader[];                  // 0x8048A8F0
 extern u8      gTextureSlots[];             // 0x803C75C8 (texture slot table, 0x40 bytes per slot)
 extern u8      gDvdStreamReadBuffer[];             // 0x803F8240 (read buffer)
 extern f32     gViewMatrix[12];           // 0x804010D8 (3x4 matrix)
-extern u8      sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
+extern "C" u8      sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
 extern u8      gMusicStreamBlocks[];             // 0x8051DAD0 (audio state block)
 extern u8      gVoiceSlots[];             // 0x8051E6A8 (audio stream block)
@@ -47,18 +47,18 @@ extern u32     gTextureSlotsInUse;               // 0x805FB234 (texture slots in
 extern void*   lbl_805FB478;               // 0x805FB478
 extern void*   lbl_805FB488;               // 0x805FB488
 extern u8*     gPadRegTable;               // 0x805FB490 (current register table)
-extern s32     lbl_805FB4BC;               // 0x805FB4BC (current display list)
-extern s32     lbl_805FB4C0;               // 0x805FB4C0
-extern s32     lbl_805FB4C4;               // 0x805FB4C4
-extern s32     lbl_805FB4C8;               // 0x805FB4C8
-extern s32     lbl_805FB4CC;               // 0x805FB4CC
-extern u8*     lbl_805FB4D0;               // 0x805FB4D0
-extern s32     lbl_805FB4D4;               // 0x805FB4D4
-extern s32     lbl_805FB4D8;               // 0x805FB4D8
-extern s32     lbl_805FB4DC;               // 0x805FB4DC
-extern s32     lbl_805FB4E0;               // 0x805FB4E0
-extern s32     lbl_805FB4E8;               // 0x805FB4E8
-extern s32     lbl_805FB4EC;               // 0x805FB4EC
+extern s32     sRendCurDL;               // 0x805FB4BC (current display list)
+extern s32     sRendRecording;               // 0x805FB4C0
+extern s32     sRendDLCapacity;               // 0x805FB4C4
+extern s32     sRendDLFlushedEnd;               // 0x805FB4C8
+extern s32     sRendDLBytesLeft;               // 0x805FB4CC
+extern u8*     sRendDLCursor;               // 0x805FB4D0
+extern s32     sRendDeferSubmit;               // 0x805FB4D4
+extern s32     sRendDeferHead;               // 0x805FB4D8
+extern s32     sRendDeferCount;               // 0x805FB4DC
+extern s32     sRendKeepDLs;               // 0x805FB4E0
+extern s32     sRendKeptDLCount;               // 0x805FB4E8
+extern s32     sRendDLBalance;               // 0x805FB4EC
 extern u8      gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
 extern s32     gAudioBusy;               // 0x805FBAE0
 extern s32     gDspDataAligned[2];            // 0x805FBB80
@@ -207,9 +207,9 @@ u8* SharedTexture_FindOrRegister(char* arg0, s32 arg1) {
     char buf[0x80];
     u32 hash = StringHash(arg0);
     SysSprintf(buf, gSirNameFormat, gStrSharedTexture);
-    s32 found = fn_801E5F48(gIdPool, buf, hash);
+    s32 found = fn_801E5F48(gSirLoader, buf, hash);
     char* name = fn_801D8ADC(arg0);
-    u8* tex = fn_8016A08C(name);
+    u8* tex = TextureCache_FindByName(name);
     if (tex != NULL) {
         *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
         return tex;
@@ -218,7 +218,7 @@ u8* SharedTexture_FindOrRegister(char* arg0, s32 arg1) {
     // queued: SirLoad finds no entry and crashes. NULL makes the callers ask for their placeholder picture.
     if (found == 0) return PortModIcon(name);     // but a mod can bring the picture (port_modicon.cpp)
     if (gTextureSlotsInUse < 0x7CF) {
-        void* id = IdPoolNext(gIdPool);
+        void* id = IdPoolNext(gSirLoader);
         u8* slot = gTextureSlots + (gNextTextureSlot << 6);
         *(void**)slot = id;
         SysSprintf((char*)(slot + 8), name);
@@ -384,9 +384,9 @@ void PadReg_ApplyUpdateList(void) {
 // shadowed Z/colour-update state if bit 0 of gGXShadowFlags is set, then writes arg0 (4 floats 0..1 as RGBA)
 // to the BP register 0x100C.
 void GX_SetClearColor(f32* arg0) {
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1107 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     u8 flags = gGXShadowFlags;
     if (flags & 1) {
@@ -598,66 +598,66 @@ void GX_ResendVertexDesc(void) {
 // slot and starts it; then records the new capacity/remaining counters.
 void fn_8014E3EC(s32 arg0) {
     s32 size = (arg0 + 0x3FFF) & 0xFFFFC000;
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + size + 0x10C0 > lbl_805FB4C8) {
-        RendDLEnd((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
-        s32 rem = 0x24000 - lbl_805FB4C8;
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + size + 0x10C0 > sRendDLFlushedEnd) {
+        RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+        s32 rem = 0x24000 - sRendDLFlushedEnd;
         if (rem != 0) {
-            fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94)) + lbl_805FB4C8, rem);
+            fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
         }
-        if (lbl_805FB4D4 != 0) {
-            lbl_805FB4DC = lbl_805FB4DC + 1;
+        if (sRendDeferSubmit != 0) {
+            sRendDeferCount = sRendDeferCount + 1;
         } else {
-            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + lbl_805FB4BC * 0x14), lbl_805FB4E0 == 0);
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14), sRendKeepDLs == 0);
         }
-        lbl_805FB4C0 = 0;
-        lbl_805FB4D0 = NULL;
-        lbl_805FB4C4 = 0;
-        lbl_805FB4C8 = 0;
-        lbl_805FB4CC = 0;
-        if (lbl_805FB4E0 != 0) {
-            lbl_805FB4E8 = lbl_805FB4E8 + 1;
+        sRendRecording = 0;
+        sRendDLCursor = NULL;
+        sRendDLCapacity = 0;
+        sRendDLFlushedEnd = 0;
+        sRendDLBytesLeft = 0;
+        if (sRendKeepDLs != 0) {
+            sRendKeptDLCount = sRendKeptDLCount + 1;
         }
-        lbl_805FB4BC = lbl_805FB4BC + 1;
-        if (lbl_805FB4BC >= 0x11) {
-            lbl_805FB4BC = 0;
+        sRendCurDL = sRendCurDL + 1;
+        if (sRendCurDL >= 0x11) {
+            sRendCurDL = 0;
         }
-        if (lbl_805FB4D4 != 0 && !RendHasFreeDL() && lbl_805FB4D4 != 0) {
+        if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
             RendThreadSync();
-            s32 head = lbl_805FB4D8;
-            s32 count = lbl_805FB4DC;
+            s32 head = sRendDeferHead;
+            s32 count = sRendDeferCount;
             while (count > 0) {
-                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), lbl_805FB4E0 == 0);
-                head = lbl_805FB4D8 + 1;
-                lbl_805FB4D8 = head;
+                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), sRendKeepDLs == 0);
+                head = sRendDeferHead + 1;
+                sRendDeferHead = head;
                 if (head >= 0x11) {
-                    lbl_805FB4D8 = 0;
+                    sRendDeferHead = 0;
                     head = 0;
                 }
-                count = lbl_805FB4DC - 1;
-                lbl_805FB4DC = count;
+                count = sRendDeferCount - 1;
+                sRendDeferCount = count;
             }
-            lbl_805FB4D4 = 0;
-            lbl_805FB4D8 = 0;
-            lbl_805FB4DC = 0;
+            sRendDeferSubmit = 0;
+            sRendDeferHead = 0;
+            sRendDeferCount = 0;
         }
         RendWaitFreeDL();
-        RendDLBegin((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94), (RendDLRecord*)(sRendDLRecords + lbl_805FB4BC * 0x14));
-        lbl_805FB4C0 = 1;
-        lbl_805FB4C4 = 0x24000;
-        lbl_805FB4C8 = 0x24000;
-        lbl_805FB4CC = 0;
-        lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
-        s32 balance = lbl_805FB4EC;
+        RendDLBegin((RendDL*)(sRendDLs + sRendCurDL * 0x94), (RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14));
+        sRendRecording = 1;
+        sRendDLCapacity = 0x24000;
+        sRendDLFlushedEnd = 0x24000;
+        sRendDLBytesLeft = 0;
+        sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+        s32 balance = sRendDLBalance;
         s32 left = 0x24000 - size;
-        lbl_805FB4EC = balance - 1;
-        lbl_805FB4C8 = left;
-        lbl_805FB4C4 = left;
-        lbl_805FB4CC = size;
+        sRendDLBalance = balance - 1;
+        sRendDLFlushedEnd = left;
+        sRendDLCapacity = left;
+        sRendDLBytesLeft = size;
     } else {
-        s32 left = lbl_805FB4C8 - size;
-        lbl_805FB4CC = size;
-        lbl_805FB4C8 = left;
-        lbl_805FB4C4 = left;
+        s32 left = sRendDLFlushedEnd - size;
+        sRendDLBytesLeft = size;
+        sRendDLFlushedEnd = left;
+        sRendDLCapacity = left;
     }
 }
 

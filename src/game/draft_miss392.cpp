@@ -19,12 +19,12 @@ extern u8   lbl_80348F38[];         // 0x80348F38 (per-type dispatch table)
 extern u8   lbl_80400FF0[];         // 0x80400FF0 (GX state block)
 extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
 extern u8   gSgDrawStats[];         // 0x804129E8 (draw statistics)
-extern s32  lbl_805FB4BC;           // 0x805FB4BC (current display list)
-extern s32  lbl_805FB4C0;           // 0x805FB4C0 (display list open)
-extern s32  lbl_805FB4C8;           // 0x805FB4C8 (render budget)
+extern s32  sRendCurDL;           // 0x805FB4BC (current display list)
+extern s32  sRendRecording;           // 0x805FB4C0 (display list open)
+extern s32  sRendDLFlushedEnd;           // 0x805FB4C8 (render budget)
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
-extern u8*  lbl_805FB608;           // 0x805FB608 (allocator object, slot +0 = alloc)
+extern u8*  gSgMem;           // 0x805FB608 (allocator object, slot +0 = alloc)
 extern u8*  gSgCurrentObject;           // 0x805FB610 (object being drawn)
 extern f32  lbl_805FF6B0;           // 0x805FF6B0 (0.0)
 extern f32  lbl_805FF6B4;           // 0x805FF6B4 (1.0)
@@ -34,7 +34,7 @@ extern f32  lbl_805FF774;           // 0x805FF774 (0.0)
 extern f32  lbl_805FF778;           // 0x805FF778 (1.0)
 extern f32  lbl_805FF77C;           // 0x805FF77C (255.0)
 }
-extern "C++" u8 sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
 
 typedef void (*DrawFn)(void* a, void* b);
 
@@ -274,10 +274,10 @@ u8* fn_80174788(u8* arg0, s32 arg1) {
         cnt++;
     }
     total = cnt;
-    out = (*(u8*(**)(u32, u32, u32, u32, u32))lbl_805FB608)(0x24, 0x10, 0x10, 0, 0);
+    out = (*(u8*(**)(u32, u32, u32, u32, u32))gSgMem)(0x24, 0x10, 0x10, 0, 0);
     *(s32*)(out + 0x20) = 0x52;
     *(s32*)(out + 0x8) = total;
-    *(u8**)(out + 0x18) = (*(u8*(**)(u32, u32, u32, u32, u32))lbl_805FB608)(total * 0x60, 0x10, 0x11, 0, 0);
+    *(u8**)(out + 0x18) = (*(u8*(**)(u32, u32, u32, u32, u32))gSgMem)(total * 0x60, 0x10, 0x11, 0, 0);
     *(u8**)(out + 0x0) = *(u8**)(arg0 + 0x0) + arg1 * 0x30;
     *(u8**)(out + 0x4) = *(u8**)(arg0 + 0x4) + arg1 * 0x30;
     *(u8**)(out + 0xC) = *(u8**)(arg0 + 0xC) + arg1 * 8;
@@ -462,7 +462,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
         (*(DrawFn*)(tbl + 0x54))(*(void**)(inst + 8), *(u8**)(e + 0xC) + 0x3C);
         *(u8*)(*(u8**)(e + 8) + 0xD) = savedByte;
     }
-    if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+    if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
     }
 }

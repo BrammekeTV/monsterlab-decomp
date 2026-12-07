@@ -30,10 +30,10 @@ extern u8*    gSaveSystem;          // 0x805FBBE0
 extern u8     gWorldState[];
 extern "C++" s32    gZoneResourceSize;
 extern s32    lbl_80375900;
-extern u8     lbl_803C4298[];
+extern u8     gScriptCtx[];
 
 extern u8     gInputLock[];
-extern u32    lbl_805F81C0;
+extern "C" u32    gGameMode;
 extern "C++" u8     lbl_805FAECA;
 extern u8*    lbl_805FAF78;
 
@@ -46,22 +46,22 @@ extern "C" {
 
 // 0x8000B7A8
 void fn_8000B7A8(u8* arg0, s32 arg1, s32 arg2) {
-    *(u8*)(lbl_803C4298 + 0x1D) = (u8)arg1;
+    *(u8*)(gScriptCtx + 0x1D) = (u8)arg1;
     fn_801B4160(gInputLock);
-    if (!(*(s32*)(lbl_803C4298 + 0x3C) & 1)) {
+    if (!(*(s32*)(gScriptCtx + 0x3C) & 1)) {
         GameSetNextMode(0);
     } else {
-        if ((u32)arg1 == 0x43U && lbl_805F81C0 == 1U) {
+        if ((u32)arg1 == 0x43U && gGameMode == 1U) {
             GameSetNextMode(0);
         }
         GameRequestModeState(0, 6);
     }
     if (arg2 != 0) {
-        *(s32*)(lbl_803C4298 + 0x3C) = *(s32*)(lbl_803C4298 + 0x3C) | 0x100;
+        *(s32*)(gScriptCtx + 0x3C) = *(s32*)(gScriptCtx + 0x3C) | 0x100;
     } else {
-        *(s32*)(lbl_803C4298 + 0x3C) = *(s32*)(lbl_803C4298 + 0x3C) & 0xFFFFFEFF;
+        *(s32*)(gScriptCtx + 0x3C) = *(s32*)(gScriptCtx + 0x3C) & 0xFFFFFEFF;
     }
-    *(s32*)(lbl_803C4298 + 0x18) = 6;
+    *(s32*)(gScriptCtx + 0x18) = 6;
 }
 
 // 0x8000E248

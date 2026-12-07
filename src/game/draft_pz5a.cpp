@@ -6,7 +6,7 @@
 struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
 
 extern "C++" void* gEventMgr;            // 0x805FB6C8
-extern "C++" u8 sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
 
@@ -51,9 +51,9 @@ extern u32  gPadWords[];         // 0x80413410 (3 x 4 pad words: held, pressed, 
 extern u8   gGXCopyFilter;           // 0x805F9212 (copy filter value)
 extern u32  lbl_805FAEB8;           // 0x805FAEB8 (pad channel)
 extern s32  gTextureLoadCounter;           // 0x805FB4B0
-extern s32  lbl_805FB4BC;           // 0x805FB4BC (current display list)
-extern s32  lbl_805FB4C0;           // 0x805FB4C0
-extern s32  lbl_805FB4C8;           // 0x805FB4C8
+extern s32  sRendCurDL;           // 0x805FB4BC (current display list)
+extern s32  sRendRecording;           // 0x805FB4C0
+extern s32  sRendDLFlushedEnd;           // 0x805FB4C8
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 
 extern u32  gAllocCallsHi;           // 0x805FB7D0
@@ -464,10 +464,10 @@ void fn_801BF714(u8* node) {
     if (*(u32*)(node + 0x38) < 3) {
         return;
     }
-    u8* dl = sRendDLs + lbl_805FB4BC * 0x94;
-    if (DisplayList_BytesWritten(dl) + 0x1176 > lbl_805FB4C8) {
+    u8* dl = sRendDLs + sRendCurDL * 0x94;
+    if (DisplayList_BytesWritten(dl) + 0x1176 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     fn_801BF4B8(node);
     fn_801CA7B0(*(u32*)(*(u8**)node + 0x2C));
@@ -485,8 +485,8 @@ void fn_801BF714(u8* node) {
         tex = NULL;
     }
     if (tex != NULL) {
-        if (lbl_805FB4C0 != 0) {
-            if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+        if (sRendRecording != 0) {
+            if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
                 Rend_NextDisplayList();
             }
         }
@@ -585,9 +585,9 @@ void fn_801BF714(u8* node) {
     } else {
         fn_80151644(0x98, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
     }
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10E8 > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10E8 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     fn_80154318();
     GxBp(0xFE000FE0);

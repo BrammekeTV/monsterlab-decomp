@@ -190,7 +190,7 @@ extern u8          gGame[];                  // 0x803B53A0
 
 extern u8          lbl_80359A28[];           // 0x80359A28 (vtable)
 
-extern u8*         lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
+extern u8*         gSaveSystem;             // 0x805FBBE0 (save block pointer)
 
 u32   StringHash(const char* s);                                 // 0x801EB704
 
@@ -1547,7 +1547,7 @@ void CharacterDamageAllParts(void* mon, s32 kind) {
         }
         if (allDead && WorldGetPhase(gGame + 0xD5F0) == 2) {
             GameFlowSignal(0x8A9EB7D1, 0, 0);
-            *(s32*)(lbl_805FBBE0 + 0x104) = 9;
+            *(s32*)(gSaveSystem + 0x104) = 9;
         }
     }
 }
@@ -1856,9 +1856,9 @@ void CharacterBase_Update(u8* c, f32 dt) {
     if (*(s32*)(c + 0x9FC) != 0) {
         s32 flag = 0;
         if (AttachedEffects_HasEffect(c + 0x94, 0x9AD02496u) != 0) flag = 1;
-        if (fn_80222994(lbl_805FBBE0) != -1 && flag != 0) {
+        if (fn_80222994(gSaveSystem) != -1 && flag != 0) {
             CharacterHideQuestGiverEffect(c, 1);
-        } else if (fn_80222994(lbl_805FBBE0) == -1 && flag == 0) {
+        } else if (fn_80222994(gSaveSystem) == -1 && flag == 0) {
             CharacterShowQuestGiverEffect(c, 0);
         }
     }

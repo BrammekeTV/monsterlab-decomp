@@ -30,7 +30,7 @@ extern s32 lbl_805FB97C;
 extern u8  gDvdReadPending[];
 extern u8  gDvdReadResult[];
 extern u32 lbl_805F98E0;
-extern u8  lbl_805F90F0[];
+extern "C" u8  gSysExitEnabled[];
 
 // 0x80074D50
 extern "C" u32 fn_80074D50(void) { return lbl_805FB131[0]; }
@@ -129,4 +129,4 @@ extern "C" void DvdStream_ReadCallback(s32 a3) {
 extern "C" void fn_801FFC50(s32 a3, s32 a4) { lbl_805F98E0 = (u32)a4; }
 
 // 0x80142870
-extern "C" void fn_80142870(s32 a3) { *lbl_805F90F0 = (u8)a3; }
+extern "C" void fn_80142870(s32 a3) { *gSysExitEnabled = (u8)a3; }

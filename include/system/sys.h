@@ -16,7 +16,7 @@ enum SysEvent {
 
 typedef void (*SysEventCallback)(int event);
 
-extern u8 gSysExitEnabled;
+extern "C" u8 gSysExitEnabled;
 extern SysEventCallback gSysEventCallback;
 
 extern "C" void SysInit(void);
@@ -29,5 +29,5 @@ SysExitMode SysGetRequestedExitMode(void);
 int GameMain(int argc, char** argv);
 
 // System heaps (sys_main.cpp)
-extern MEMAllocator gSysAllocator;       // 0x803F2870: MEM1 OS heap
-extern MEMAllocator gSysMEM2Allocator;   // 0x803F2880: MEM2 expanded heap
+extern "C" MEMAllocator gSysAllocator;       // 0x803F2870: MEM1 OS heap
+extern "C" MEMAllocator gSysMEM2Allocator;   // 0x803F2880: MEM2 expanded heap

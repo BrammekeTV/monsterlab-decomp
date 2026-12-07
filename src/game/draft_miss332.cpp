@@ -36,17 +36,17 @@ void   fn_801DB0A0(void* obj, s32 a, s32 b);                 // 0x801DB0A0
 
 extern u8   gWorldState[];       // 0x803E6D00
 extern u8*  gBattle;             // 0x805FBBB8
-extern u8   lbl_803C4298[];      // 0x803C4298 (level info block)
+extern u8   gScriptCtx[];      // 0x803C4298 (level info block)
 extern u8   gZoneLightTable[];      // 0x803E9FC8 (accumulated light/shadow data)
 extern u8   lbl_80412B20[];      // 0x80412B20
-extern u8   lbl_8047C640[];      // 0x8047C640 (camera)
+extern u8   gCamera[];      // 0x8047C640 (camera)
 extern u8   lbl_805F9000;        // 0x805F9000
 extern u8   gGXCopyFilter;        // 0x805F9212 (copy filter value)
 extern f32  lbl_805FB320;        // 0x805FB320
 extern u32  lbl_805FB324;        // 0x805FB324
 extern u8   lbl_805FB328;        // 0x805FB328
 extern u8   gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
-extern u8*  lbl_805FB75C;        // 0x805FB75C (main view)
+extern "C" u8*  gMainView;        // 0x805FB75C (main view)
 }
 
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
@@ -148,7 +148,7 @@ extern "C" {
 // view copied and restricted), and finally lets every type-6 slot object run its slot-0x24 hook.
 // 0x80133E60
 void fn_80133E60(u8* arg0) {
-    u8* levelObj = *(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0);
+    u8* levelObj = *(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0);
     if (arg0[4] == 0 || levelObj == NULL) return;
     u8* levelInfo = *(u8**)(levelObj + 0x4);
     if (levelInfo == NULL) return;
@@ -228,19 +228,19 @@ void fn_80133E60(u8* arg0) {
     E[2] = nz;
 
     // Camera setup from the accumulated sets.
-    *(f32*)(lbl_8047C640 + 0x0) = 1.0f;
-    *(f32*)(lbl_8047C640 + 0x4) = 1.0f;
-    *(f32*)(lbl_8047C640 + 0x8) = 1.0f;
-    *(f32*)(lbl_8047C640 + 0xC) = 1.0f;
-    *(f32*)(lbl_8047C640 + 0x50) = d[0];
-    *(f32*)(lbl_8047C640 + 0x54) = d[1];
-    *(f32*)(lbl_8047C640 + 0x58) = d[2];
-    *(f32*)(lbl_8047C640 + 0x5C) = d[3];
-    *(f32*)(lbl_8047C640 + 0x60) = sumA;
-    *(f32*)(lbl_8047C640 + 0x64) = sumB;
-    *(f32*)(lbl_8047C640 + 0x68) = sumC;
-    Fog_ApplyRecord(lbl_8047C640);
-    fn_8016FB20(lbl_805FB75C);
+    *(f32*)(gCamera + 0x0) = 1.0f;
+    *(f32*)(gCamera + 0x4) = 1.0f;
+    *(f32*)(gCamera + 0x8) = 1.0f;
+    *(f32*)(gCamera + 0xC) = 1.0f;
+    *(f32*)(gCamera + 0x50) = d[0];
+    *(f32*)(gCamera + 0x54) = d[1];
+    *(f32*)(gCamera + 0x58) = d[2];
+    *(f32*)(gCamera + 0x5C) = d[3];
+    *(f32*)(gCamera + 0x60) = sumA;
+    *(f32*)(gCamera + 0x64) = sumB;
+    *(f32*)(gCamera + 0x68) = sumC;
+    Fog_ApplyRecord(gCamera);
+    fn_8016FB20(gMainView);
     SgDrawQueue_Init(lbl_80412B20);
 
     // The zone's own object.
@@ -298,7 +298,7 @@ void fn_80133E60(u8* arg0) {
             s32 z = *(s32*)rec;
             void* zobj = ((void**)*(u8**)(arg0 + 0xC8))[z];
             u8 viewCopy[0x1A4];
-            memcpy(viewCopy, lbl_805FB75C, 0x1A4);
+            memcpy(viewCopy, gMainView, 0x1A4);
             if (*(u32*)(rec + 0x8) & 2) {
                 // Entry carries a clip volume: restrict the copied view to it, draw, restore.
                 if (View_TestSphere(viewCopy, rec + 0xC, rec + 0x1C, rec + 0x28) != 1) {
@@ -326,7 +326,7 @@ void fn_80133E60(u8* arg0) {
             BattleSide_DrawCollapsedModels(1);
         }
     }
-    CameraStack_Pop(lbl_805FB75C);
+    CameraStack_Pop(gMainView);
 
     // Give every type-6 slot object (and the extra pass entry after the last slot) a chance to
     // run its +0x24 hook for each object of the zone it points at.

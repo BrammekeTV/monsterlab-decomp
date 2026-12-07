@@ -9,9 +9,9 @@ extern "C" {
 }
 
 extern u8  gWorldState[];          // 0x803E6D00
-extern u8  lbl_803C4298[];         // level info block (state id at +0x18)
+extern u8  gScriptCtx[];         // level info block (state id at +0x18)
 extern u8  lbl_803C4B7C[];         // 12-byte float block written by fn_800124DC
-extern u8  lbl_805FAEF8[];         // global object constructed by fn_800124DC
+extern "C" u8  sSaveState[];         // global object constructed by fn_800124DC
 extern u8  lbl_803C49B8[];         // __register_global_object handle
 extern f32 lbl_805FC6D8;           // float constant
 extern f32 lbl_805FC6D0;           // float constant
@@ -51,21 +51,21 @@ static f32 WorldTimeF(void) {
     return *(f32*)(gWorldState + 0xC);
 }
 
-// Level info state id at lbl_803C4298+0x18 (5 = the minigame is running).
+// Level info state id at gScriptCtx+0x18 (5 = the minigame is running).
 static BOOL LevelStateIsRunning(void) {
-    return *(s32*)(lbl_803C4298 + 0x18) == 5;
+    return *(s32*)(gScriptCtx + 0x18) == 5;
 }
 
 extern "C" {
 
 // 0x800124DC
-// Static initializer: sets the float block at lbl_803C4B7C, constructs lbl_805FAEF8 and registers its destructor.
+// Static initializer: sets the float block at lbl_803C4B7C, constructs sSaveState and registers its destructor.
 void fn_800124DC(void) {
     *(f32*)(lbl_803C4B7C + 0x0) = lbl_805FC6D8;
     *(f32*)(lbl_803C4B7C + 0x4) = lbl_805FC6D0;
     *(f32*)(lbl_803C4B7C + 0x8) = lbl_805FC6D8;
-    fn_8020637C(lbl_805FAEF8);
-    __register_global_object(lbl_805FAEF8, (void (*)(void*))fn_80206434, lbl_803C49B8);
+    fn_8020637C(sSaveState);
+    __register_global_object(sSaveState, (void (*)(void*))fn_80206434, lbl_803C49B8);
 }
 
 // 0x8001A17C

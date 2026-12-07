@@ -42,10 +42,10 @@ extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
 
 extern "C" {
 extern u8* gBattle;                  // 0x805FBBB8
-extern u8 gIdPool[];                 // 0x8048A8F0
+extern u8 gSirLoader[];                 // 0x8048A8F0
 
 extern u8 gWorldState[];             // 0x803E6D00
-extern u8 lbl_803C4298[];            // level info block
+extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80357408[];
 
@@ -95,7 +95,7 @@ u8* SkullPuzzle_Init(u8* p) {
     *(s32*)(p + 0xC0) = 0;
     *(s32*)(p + 0xC4) = 0;
     *(s32*)(p + 0xC8) = 0;
-    ScreenspacePositionDetector_Construct(p + 0xCC, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0xCC, *(s32*)(gScriptCtx + 0x38));
     if (lbl_805FAFB8 != NULL) {
         void* o = lbl_805FAFB8;
         (*(void (**)(void*, s32))(*(u8**)((u8*)o + 4) + 8))(o, 1);
@@ -126,19 +126,19 @@ void Battle_ReapplyStoredFighters(void) {
     sub = *(u8**)(gStoredFighterB + 0x1C);
     if (sub != NULL) sub -= 0xC48;
     CharacterAttachSpawnedLimbs(sub);
-    if (gBattle != NULL && lbl_803C4298[0x1C] == 0x1C) {
+    if (gBattle != NULL && gScriptCtx[0x1C] == 0x1C) {
         BattleSetFighter(gBattle, 0, gStoredFighterA, 0);
         BattleSetFighter(gBattle, 1, gStoredFighterB, 0);
         u8** slot = FighterGetSlot(gStoredFighterB, 4);
         if (slot == NULL) {
-            ZoneLog(gIdPool, "Torso Missing combat Info!!!!\n");
+            ZoneLog(gSirLoader, "Torso Missing combat Info!!!!\n");
         } else if (*(s32*)*slot <= 0) {
-            ZoneLog(gIdPool, "Torso combat Info HP < 0!!!!\n");
-            ZoneLog(gIdPool, "Part HP %d\n", *(s32*)(*slot + 0x0));
-            ZoneLog(gIdPool, "Part Quality %d\n", *(s32*)(*slot + 0x10));
-            ZoneLog(gIdPool, "Part Enhancement %x\n", *(s32*)(*slot + 0x20));
-            ZoneLog(gIdPool, "Part Defect %x\n", *(s32*)(*slot + 0x24));
-            ZoneLog(gIdPool, "Part KnockedOff %d\n", *(s32*)(*slot + 0x28));
+            ZoneLog(gSirLoader, "Torso combat Info HP < 0!!!!\n");
+            ZoneLog(gSirLoader, "Part HP %d\n", *(s32*)(*slot + 0x0));
+            ZoneLog(gSirLoader, "Part Quality %d\n", *(s32*)(*slot + 0x10));
+            ZoneLog(gSirLoader, "Part Enhancement %x\n", *(s32*)(*slot + 0x20));
+            ZoneLog(gSirLoader, "Part Defect %x\n", *(s32*)(*slot + 0x24));
+            ZoneLog(gSirLoader, "Part KnockedOff %d\n", *(s32*)(*slot + 0x28));
             *(s32*)*slot = *(s32*)(*slot + 4);
         }
         u8* owner = (u8*)MemAllocCounted(0x5C);

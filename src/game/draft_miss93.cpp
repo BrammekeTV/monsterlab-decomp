@@ -5,7 +5,7 @@
 #include "types.h"
 #include "engine/rend.h"
 
-extern "C++" u8* lbl_805FB608;       // 0x805FB608: heap-like object; +0 alloc fn, +4 free fn
+extern "C++" u8* gSgMem;       // 0x805FB608: heap-like object; +0 alloc fn, +4 free fn
 extern "C++" void* gScreenSets;      // 0x805FB654
 
 typedef u8* (*AllocFn)(s32 size, s32 a, s32 b, const char* name, s32 c);
@@ -56,7 +56,7 @@ u8* TextureRecord_ReadFromStream(u8* arg0, u8** cur, const char* nameOverride) {
     u16 w = *(u16*)q;
     u16 h = *(u16*)(q + 2);
     *cur = q + 4;
-    u8* rec = (*(AllocFn*)lbl_805FB608)((s32)strlen(name) + 0x38, 0x10, 0x14, name, 0);
+    u8* rec = (*(AllocFn*)gSgMem)((s32)strlen(name) + 0x38, 0x10, 0x14, name, 0);
     strcpy((char*)(rec + 0x35), name);
     *(s32*)(rec + 0x0) = 0x54;
     *(s32*)(rec + 0x24) = 1;
@@ -112,7 +112,7 @@ void RenderObjectWorld_Teardown(u8* arg0) {
         *(s32*)(arg0 + 0x1C) = 0;
     }
     *(s32*)(arg0 + 0x0) = 0;
-    (*(FreeFn*)(lbl_805FB608 + 4))(arg0, lbl_805FB608);
+    (*(FreeFn*)(gSgMem + 4))(arg0, gSgMem);
 }
 
 // 0x8018A1FC

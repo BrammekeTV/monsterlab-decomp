@@ -51,7 +51,7 @@ extern StringTable* gStringTable2;         // 0x805FB90C
 
 extern const char gEmptyString[];          // 0x805F8200 (empty string)
 
-extern u8   lbl_803C4298[];                // 0x803C4298
+extern u8   gScriptCtx[];                // 0x803C4298
 extern u8   lbl_80413400[];                // 0x80413400 (pointer-sized results)
 extern u32  gPadWords[];                // 0x80413410 (pad button word, 4 channels)
 extern u32  gPadButtonWords[];                // 0x80413420 (pad button word, 4 channels)
@@ -62,7 +62,7 @@ extern const char* gDefectText;           // 0x805FB258 (last enhancement text)
 
 extern u8   gDefaultNodeRef[];                // 0x805FB710 (color)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
-extern u8*  lbl_805FBBE0;                  // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;                  // 0x805FBBE0 (save block pointer)
 extern u32  gHashCompoundTask;                  // 0x806010F0 (hash of "CompoundTask")
 
 // Loads a string from a string table: pointer array at +0, entry count at +0xC.
@@ -84,7 +84,7 @@ void ControlsLock(u8* arg0, s32 arg1) {
         if (*(s32*)(slot + 0xC64) != 0) continue;
 
         u8* o = (u8*)MemAllocCounted(0x484);
-        if (o != NULL) o = AxialDirectionSpikeRecognizer_Construct(o, *(s32*)(lbl_803C4298 + 0x38));
+        if (o != NULL) o = AxialDirectionSpikeRecognizer_Construct(o, *(s32*)(gScriptCtx + 0x38));
         *(u8**)(slot + 0xC64) = o;
         *(s32*)(o + 0x98) = i;
         if (arg1 != 0) {
@@ -255,7 +255,7 @@ s32 LightningGetInventoryPartID(void) {
         if (sel >= 0) {
             s32 part = *(s32*)(inv + sel * 4);
             if (part >= 0) {
-                return **(s32**)(lbl_805FBBE0 + part * 4 + 0xA58);
+                return **(s32**)(gSaveSystem + part * 4 + 0xA58);
             }
         }
     }

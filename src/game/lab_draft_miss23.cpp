@@ -39,8 +39,8 @@ BOOL   StatusFlags_Test(s32 flags);                              // 0x801F56FC
 void   SirFinishLoad(void* loader, void** handle);          // 0x801E6C44
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 
-extern u8  gIdPool[];                  // 0x8048A8F0
-extern u8  lbl_803C4298[];             // 0x803C4298
+extern u8  gSirLoader[];                  // 0x8048A8F0
+extern u8  gScriptCtx[];             // 0x803C4298
 extern u8  lbl_8040D500[];             // 0x8040D500
 extern u8  gAsyncFileQueue[];             // 0x8048A8B4
 extern u8  gWorldState[];              // 0x803E6D00
@@ -54,7 +54,7 @@ extern void* lbl_805FB964;             // 0x805FB964 (object with a virtual read
 extern s32 lbl_805FB970;               // 0x805FB970
 extern s32 lbl_805FB974;               // 0x805FB974
 extern s32 lbl_805FB978;               // 0x805FB978
-extern u8* lbl_805FBBE0;               // 0x805FBBE0 (options record)
+extern u8* gSaveSystem;               // 0x805FBBE0 (options record)
 }
 extern "C++" void* gScreenSets;        // 0x805FB654
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
@@ -103,10 +103,10 @@ extern "C" {
 }  // extern "C"
 
 // Angle measure between the tentacle's (negated) position vector and the (negated) vector at
-// lbl_803C4298->+4->+4, scaled so 90 degrees = 1 (0 when either vector is degenerate).
+// gScriptCtx->+4->+4, scaled so 90 degrees = 1 (0 when either vector is degenerate).
 static f32 TentacleAimAngle(u8* a0) {
     u8* p = *(u8**)(a0 + 0x4);
-    u8* q = *(u8**)(*(u8**)(lbl_803C4298 + 0x4) + 0x4);
+    u8* q = *(u8**)(*(u8**)(gScriptCtx + 0x4) + 0x4);
     f32 ax = -*(f32*)(p + 0x0);
     f32 ay = -*(f32*)(p + 0x4);
     f32 az = -*(f32*)(p + 0x8);

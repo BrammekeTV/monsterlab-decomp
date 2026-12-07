@@ -11,9 +11,9 @@ void  SgLights_SelectPoint(u8* obj, u8* rec, s32 pos, s32 count);  // 0x80185200
 void  SgLights_SelectSpot(u8* obj, u8* rec, s32 pos, s32 count);  // 0x8018542C
 
 extern u8*  lbl_805FB5D8;   // 0x805FB5D8 (head of the pending-record list)
-extern u8   lbl_805FB7A8[]; // 0x805FB7A8 (heap selector record, +4 is the flag)
+extern u8   sMemPoolObj[]; // 0x805FB7A8 (heap selector record, +4 is the flag)
 extern s32  lbl_805FB7E4;   // 0x805FB7E4 (running byte total)
-extern u8   lbl_8047CAC0[]; // 0x8047CAC0 (main heap object, second heap at +0x394)
+extern u8   gMainHeap[]; // 0x8047CAC0 (main heap object, second heap at +0x394)
 }
 
 extern "C" {
@@ -185,20 +185,20 @@ void fn_80205134(u8* dst, u8* src, s32 arg2, s32 arg3, s32 arg4) {
 
 // 0x801D54B0
 // Adds size to lbl_805FB7E4, takes a block of that size from the main heap (or the second
-// heap at +0x394 when lbl_805FB7A8+4 is set), zeroes obj+0x390 and initialises obj on the
+// heap at +0x394 when sMemPoolObj+4 is set), zeroes obj+0x390 and initialises obj on the
 // block with HeapInit. Returns 1 on success, 0 when no heap could supply the block.
 s32 fn_801D54B0(u8* obj, s32 size) {
     s32 pick = 0;
     u8* block;
     lbl_805FB7E4 += size;
-    if (*(s32*)(lbl_805FB7A8 + 4) == 0) {
+    if (*(s32*)(sMemPoolObj + 4) == 0) {
         pick = 1;
-        block = (u8*)fn_801EEB20(lbl_8047CAC0, (u32)size);
+        block = (u8*)fn_801EEB20(gMainHeap, (u32)size);
     } else {
-        block = (u8*)fn_801EEB20(lbl_8047CAC0 + 0x394, (u32)size);
+        block = (u8*)fn_801EEB20(gMainHeap + 0x394, (u32)size);
     }
     if (block == NULL) {
-        block = (u8*)fn_801EEB20(lbl_8047CAC0 + pick * 0x394, (u32)size);
+        block = (u8*)fn_801EEB20(gMainHeap + pick * 0x394, (u32)size);
         if (block == NULL) {
             return 0;
         }

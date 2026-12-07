@@ -84,14 +84,14 @@ extern const char lbl_80355530[];
 
 extern s32 lbl_803582E0[];
 extern u8 lbl_803598A0[];
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 extern s32 gCombatPartZoneLoaded[];
 extern f32 lbl_805F8738;
 extern const char lbl_805F873C[];
 extern u8 lbl_805F91E0[];
 extern const char lbl_805F91E8[];
 extern f32 lbl_805F9408;
-extern u8 gCurrentMemPool[];
+extern "C" u8 gCurrentMemPool[];
 extern u8* lbl_805FB010;
 extern u8* gBattleScene;
 extern u8* gStoredFighterA;
@@ -344,7 +344,7 @@ void fn_8003CF7C(f32 dt) {
             (*(VFnI*)(*(u8**)g + 0x18))(g, 1);
             ScopedLockDtor(&lock, -1);
         }
-        if (lbl_803C4298[0x1C] != 0x1C) {
+        if (gScriptCtx[0x1C] != 0x1C) {
             u8* obj = (u8*)MemAllocCounted(0x4F8);
             if (obj != NULL) {
                 obj = BattleScene_Init(obj);
@@ -424,7 +424,7 @@ void fn_8003CF7C(f32 dt) {
         ObjTransformDirty(cam);
         if (lbl_805FB030[0] != 0) {
             for (s32 i = 0; i < 6; i++) {
-                if (lbl_803C4298[0x1C] == lbl_803582E0[i]) {
+                if (gScriptCtx[0x1C] == lbl_803582E0[i]) {
                     f32 k = lbl_803475E0[i];
                     f32 ox = dir[0] * k;
                     f32 oy = dir[1] * k;
@@ -538,8 +538,8 @@ void ConversationAimCamera(void) {
     pos[2] = v3 + (pos[2] + r2[2]);
     pos[1] = pos[1] + r2[1];
     pos[0] = pos[0] + r2[0];
-    u8* cam = lbl_803C4298 + 0;
-    cam = *(u8**)(lbl_803C4298 + 0x4);
+    u8* cam = gScriptCtx + 0;
+    cam = *(u8**)(gScriptCtx + 0x4);
     (*(VFnI*)(*(u8**)cam + 0xC))(cam, 6);
     (*(VFnPP*)(*(u8**)cam + 0x2C))(cam, eye, pos);
     (*(VFnF*)(*(u8**)cam + 0x30))(cam, 0.7f);

@@ -53,39 +53,39 @@ s32   HomeButtonIcon_Show(f32 x, f32 y);                                      //
 void  RendSetDefaultState(void);
 
 extern u8      gWorldState[];       // 0x803E6D00
-extern u8      sRendDLs[];          // 0x80401108 (display-list buffers, 0x94 bytes each)
+extern "C" u8      sRendDLs[];          // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];    // 0x80401ADC (display-list records, 0x14 bytes each)
 extern u8      lbl_80348908[];      // 0x80348908 (GX register table, 0x18 bytes per entry)
 extern u8      gRenderTargetTables[];      // 0x80401C30 (three pointers to 256-entry colour tables)
 extern u8      lbl_8040ACB0[];      // 0x8040ACB0
-extern s32     lbl_805F9214;        // 0x805F9214
-extern s32     lbl_805FB30C;        // 0x805FB30C (world object count)
-extern f32     lbl_805FB410;        // 0x805FB410 (matchup countdown)
-extern u8      lbl_805FB414;        // 0x805FB414 (matchup ready flag)
+extern s32     gUseAltRenderSetup;        // 0x805F9214
+extern s32     sZoneBudget;        // 0x805FB30C (world object count)
+extern f32     sMatchupCountdown;        // 0x805FB410 (matchup countdown)
+extern u8      sMatchupCountdownOn;        // 0x805FB414 (matchup ready flag)
 
 extern s32     lbl_805FB42C;        // 0x805FB42C
 extern u8      lbl_805FB43C;        // 0x805FB43C
-extern s32     lbl_805FB4BC;        // 0x805FB4BC (current display list)
-extern s32     lbl_805FB4C0;        // 0x805FB4C0
-extern s32     lbl_805FB4C4;        // 0x805FB4C4
-extern s32     lbl_805FB4C8;        // 0x805FB4C8
-extern s32     lbl_805FB4CC;        // 0x805FB4CC
-extern u8*     lbl_805FB4D0;        // 0x805FB4D0
-extern s32     lbl_805FB4D4;        // 0x805FB4D4
-extern s32     lbl_805FB4D8;        // 0x805FB4D8
-extern s32     lbl_805FB4DC;        // 0x805FB4DC
-extern s32     lbl_805FB4E0;        // 0x805FB4E0
-extern s32     lbl_805FB4E8;        // 0x805FB4E8
-extern s32     lbl_805FB4EC;        // 0x805FB4EC
+extern s32     sRendCurDL;        // 0x805FB4BC (current display list)
+extern s32     sRendRecording;        // 0x805FB4C0
+extern s32     sRendDLCapacity;        // 0x805FB4C4
+extern s32     sRendDLFlushedEnd;        // 0x805FB4C8
+extern s32     sRendDLBytesLeft;        // 0x805FB4CC
+extern u8*     sRendDLCursor;        // 0x805FB4D0
+extern s32     sRendDeferSubmit;        // 0x805FB4D4
+extern s32     sRendDeferHead;        // 0x805FB4D8
+extern s32     sRendDeferCount;        // 0x805FB4DC
+extern s32     sRendKeepDLs;        // 0x805FB4E0
+extern s32     sRendKeptDLCount;        // 0x805FB4E8
+extern s32     sRendDLBalance;        // 0x805FB4EC
 extern s32     lbl_805FB508;        // 0x805FB508
 extern u8      gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
 extern u8      gGXShadowMask;        // 0x805FB50D
 extern s32     gGXShadowWord;        // 0x805FB514 (GX shadow word)
 extern u8      lbl_805FB518[];      // 0x805FB518
-extern f32     lbl_805FB918;        // 0x805FB918 (frame time step)
+extern f32     gFrameTime;        // 0x805FB918 (frame time step)
 
 extern void*   lbl_805FB964;        // 0x805FB964 (movie player)
-extern s32     lbl_805FBA30;        // 0x805FBA30 (home button icon state)
+extern s32     gAudioOverride;        // 0x805FBA30 (home button icon state)
 extern f32     gScreenWidthScale;        // 0x805FBA80
 extern f32     lbl_806002D8;        // 0x806002D8
 }
@@ -127,7 +127,7 @@ s32 World_SegmentQuery(u8* unused0, f32* p0, f32* p1, u8* out, u8* unused4, s32 
         return 0;
     }
 
-    for (s32 i = 0; i < lbl_805FB30C; i++) {
+    for (s32 i = 0; i < sZoneBudget; i++) {
         u8* obj = (*(u8***)(gWorldState + 0xD4))[i];
         if (obj == NULL) continue;
         BOOL inRange = 0;
@@ -197,19 +197,19 @@ void OptionsScreen_Update(void) {
         StatusFlags_Clear(0x20);
         lbl_805FB43C = 0;
     }
-    if (lbl_805FBA30 == 1 && PadButtonPressedEdge(0x108B) != 0) {
+    if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B) != 0) {
         HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
     }
     if (IsShowingError() != 0 || MatchupCancelPressed()) {
-        if (lbl_805FB414 != 0) {
+        if (sMatchupCountdownOn != 0) {
             MatchupSetReady(0);
         }
     }
-    if (lbl_805FB414 != 0 && lbl_805FB410 > 0.0f) {
-        f32 t = lbl_805FB410 - lbl_805FB918;
-        lbl_805FB410 = t;
+    if (sMatchupCountdownOn != 0 && sMatchupCountdown > 0.0f) {
+        f32 t = sMatchupCountdown - gFrameTime;
+        sMatchupCountdown = t;
         if (t <= 0.0f) {
-            lbl_805FB410 = 0.0f;
+            sMatchupCountdown = 0.0f;
         }
     }
 }
@@ -366,7 +366,7 @@ void GX_SetupFieldPass(s32 field) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0x211;
     GXWGFifo._u8 = 0x61;
-    u8* e = lbl_80348908 + (lbl_805F9214 - 1) * 0x18;
+    u8* e = lbl_80348908 + (gUseAltRenderSetup - 1) * 0x18;
     GXWGFifo._u32 = ((u32)e[4] << 16) | ((u32)e[3] << 12) | (((u32)e[2] << 8) | (e[0] | ((u32)e[1] << 4))) |
                     (((u32)e[5] << 20) | 0x01000000u);
     GXWGFifo._u8 = 0x61;
@@ -428,59 +428,59 @@ void GX_SetupFieldPass(s32 field) {
 // Ensures the current display list has room (ends and submits it and starts the next one if not),
 // then resets the GX state to defaults and writes the default Z/blend/scissor registers.
 void DisplayList_EnsureRoom(void) {
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x15BA > lbl_805FB4C8) {
-        if (lbl_805FB4C0 != 0) {
-            RendDLEnd((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
-            s32 rem = 0x24000 - lbl_805FB4C8;
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x15BA > sRendDLFlushedEnd) {
+        if (sRendRecording != 0) {
+            RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+            s32 rem = 0x24000 - sRendDLFlushedEnd;
             if (rem != 0) {
-                fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94)) + lbl_805FB4C8, rem);
+                fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
             }
-            if (lbl_805FB4D4 != 0) {
-                lbl_805FB4DC = lbl_805FB4DC + 1;
+            if (sRendDeferSubmit != 0) {
+                sRendDeferCount = sRendDeferCount + 1;
             } else {
-                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + lbl_805FB4BC * 0x14), lbl_805FB4E0 == 0);
+                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14), sRendKeepDLs == 0);
             }
-            lbl_805FB4C0 = 0;
-            lbl_805FB4D0 = NULL;
-            lbl_805FB4C4 = 0;
-            lbl_805FB4C8 = 0;
-            lbl_805FB4CC = 0;
-            if (lbl_805FB4E0 != 0) {
-                lbl_805FB4E8 = lbl_805FB4E8 + 1;
+            sRendRecording = 0;
+            sRendDLCursor = NULL;
+            sRendDLCapacity = 0;
+            sRendDLFlushedEnd = 0;
+            sRendDLBytesLeft = 0;
+            if (sRendKeepDLs != 0) {
+                sRendKeptDLCount = sRendKeptDLCount + 1;
             }
-            lbl_805FB4BC = lbl_805FB4BC + 1;
-            if (lbl_805FB4BC >= 0x11) {
-                lbl_805FB4BC = 0;
+            sRendCurDL = sRendCurDL + 1;
+            if (sRendCurDL >= 0x11) {
+                sRendCurDL = 0;
             }
-            if (lbl_805FB4D4 != 0 && !RendHasFreeDL() && lbl_805FB4D4 != 0) {
+            if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
                 RendThreadSync();
-                s32 head = lbl_805FB4D8;
-                s32 count = lbl_805FB4DC;
+                s32 head = sRendDeferHead;
+                s32 count = sRendDeferCount;
                 while (count > 0) {
-                    RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), lbl_805FB4E0 == 0);
-                    head = lbl_805FB4D8 + 1;
-                    lbl_805FB4D8 = head;
+                    RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), sRendKeepDLs == 0);
+                    head = sRendDeferHead + 1;
+                    sRendDeferHead = head;
                     if (head >= 0x11) {
-                        lbl_805FB4D8 = 0;
+                        sRendDeferHead = 0;
                         head = 0;
                     }
-                    count = lbl_805FB4DC - 1;
-                    lbl_805FB4DC = count;
+                    count = sRendDeferCount - 1;
+                    sRendDeferCount = count;
                 }
-                lbl_805FB4D4 = 0;
-                lbl_805FB4D8 = 0;
-                lbl_805FB4DC = 0;
+                sRendDeferSubmit = 0;
+                sRendDeferHead = 0;
+                sRendDeferCount = 0;
             }
             RendWaitFreeDL();
-            RendDLBegin((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94), (RendDLRecord*)(sRendDLRecords + lbl_805FB4BC * 0x14));
-            lbl_805FB4C0 = 1;
-            lbl_805FB4C4 = 0x24000;
-            lbl_805FB4C8 = 0x24000;
-            lbl_805FB4CC = 0;
-            lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + lbl_805FB4BC * 0x94));
-            lbl_805FB4EC = lbl_805FB4EC - 1;
+            RendDLBegin((RendDL*)(sRendDLs + sRendCurDL * 0x94), (RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14));
+            sRendRecording = 1;
+            sRendDLCapacity = 0x24000;
+            sRendDLFlushedEnd = 0x24000;
+            sRendDLBytesLeft = 0;
+            sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+            sRendDLBalance = sRendDLBalance - 1;
         }
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     RendSetDefaultState();
     gGXShadowFlags = 0;

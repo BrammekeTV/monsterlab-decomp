@@ -56,7 +56,7 @@ s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         
 
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
-extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
+extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)

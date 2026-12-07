@@ -18,7 +18,7 @@ extern u8 gRenderObjectVtable[];
 extern u8 lbl_80388D98[];
 extern u8 lbl_80383C68[];
 extern u8 lbl_805FFB08[];
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 extern u8 lbl_80556AE0[];
 extern u8 lbl_80412BF8[];
 extern u8 gBumpPoolBlock[];
@@ -66,16 +66,16 @@ extern "C" void ControllerAction_Construct(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x8C) = 0;
 }
 
-// Clears a byte of the second object in the table at lbl_803C4298 and returns that object.
+// Clears a byte of the second object in the table at gScriptCtx and returns that object.
 // 0x800D01C0
 extern "C" u8* fn_800D01C0(void) {
-    u8* o = *(u8**)(lbl_803C4298 + 4);
+    u8* o = *(u8**)(gScriptCtx + 4);
     o[0xFC] = 0;
     return o;
 }
 
 // 0x8010F784
-extern "C" void fn_8010F784(s32 a3) { fn_8000B6A0(lbl_803C4298, a3); }
+extern "C" void fn_8010F784(s32 a3) { fn_8000B6A0(gScriptCtx, a3); }
 
 // 0x80208CDC
 extern "C" u8* fn_80208CDC(void) { return fn_801EF894(lbl_80556AE0); }

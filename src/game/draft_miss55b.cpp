@@ -22,7 +22,7 @@ extern u8  lbl_8035EC08[];          // 0x8035EC08 (vtable)
 
 extern u8  lbl_8035F378[];          // 0x8035F378 (vtable)
 extern u8  lbl_8035F678[];          // 0x8035F678 (vtable)
-extern u8  lbl_803C4298[];          // 0x803C4298 (level info block)
+extern u8  gScriptCtx[];          // 0x803C4298 (level info block)
 
 extern "C" {
 
@@ -205,7 +205,7 @@ void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused 
 
 // 0x800CC71C
 // Ctor: base ctor, then vtable, flag byte 0 at +0x264, zeroed floats, and the sub-objects
-// set up from the level info block (lbl_803C4298 + 0x38) by ScreenspacePositionDetector_Construct and DirectionalSpikeRecognizer_Construct.
+// set up from the level info block (gScriptCtx + 0x38) by ScreenspacePositionDetector_Construct and DirectionalSpikeRecognizer_Construct.
 void* fn_800CC71C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     u8* p = (u8*)arg0;
     fn_800690D4(p, arg1, arg2, arg3);
@@ -214,8 +214,8 @@ void* fn_800CC71C(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     *(f32*)(p + 0x268) = 0.0f;
     *(f32*)(p + 0x26C) = 0.0f;
     *(f32*)(p + 0x270) = 0.0f;
-    ScreenspacePositionDetector_Construct(p + 0x278, *(s32*)(lbl_803C4298 + 0x38));
-    DirectionalSpikeRecognizer_Construct(p + 0x334, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x278, *(s32*)(gScriptCtx + 0x38));
+    DirectionalSpikeRecognizer_Construct(p + 0x334, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x7C8) = 0;
     *(f32*)(p + 0x7B8) = 0.0f;
     *(f32*)(p + 0x7BC) = 0.0f;

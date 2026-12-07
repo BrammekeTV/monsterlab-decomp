@@ -56,7 +56,7 @@ extern f32 lbl_803472E0[];          // 0x803472E0
 extern f32 lbl_803472F0[];          // 0x803472F0
 extern f32 lbl_80347300[];          // 0x80347300
 extern f32 lbl_80347310[];          // 0x80347310
-extern u8  lbl_803C4298[];          // 0x803C4298
+extern u8  gScriptCtx[];          // 0x803C4298
 extern f32 lbl_805FE348;            // 0x805FE348 (0.0f)
 extern f32 lbl_805FE4B8;            // 0x805FE4B8 (0.0f)
 extern f32 lbl_805FE510;            // 0x805FE510 (0.0f)
@@ -356,7 +356,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
             EventSend(gEventMgr, tgt, NULL, 0x617478B3u, 0, 0, 0, 0);
         }
     } else {
-        PadButtonPressedEdge(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0x109B);
+        PadButtonPressedEdge(*(s32*)(gScriptCtx + 0x38) * 16 + 0x109B);
     }
 
     // move the entity's transform to the world point

@@ -39,15 +39,20 @@ typedef void* (*AllocFn)(u32 size, const char* name);
 
 // ---- data ----
 extern u8         gGame[];                  ORIG(0x803B53A0) // start of .bss; large game state block
-ModeState         sModeTable[GAME_MODE_COUNT]; ORIG(0x803C4400)
+extern "C" { extern ModeState         sGameModeTable[GAME_MODE_COUNT]; }
+ModeState         sGameModeTable[GAME_MODE_COUNT]; ORIG(0x803C4400)
+extern "C" { extern s32               gGameMode; }
 s32               gGameMode = 4;            ORIG(0x805F81C0)
 s32               gNextGameMode = 9;        ORIG(0x805F81C4)
+extern "C" { extern u8                sSirHeader[0x1000]; }
 u8                sSirHeader[0x1000];       ORIG(0x803C2A20) // first 4 KB of global_binary.sir
 extern u8         gSirLoader[];             ORIG(0x8048A8F0)
 extern u8         gCamera[];                ORIG(0x8047C640)
 extern u8         lbl_805FAEB0[];
+extern "C" { extern u32               gGlobalBinaryField844; }
 u32               gGlobalBinaryField844;    ORIG(0x805FB888)
 extern AllocFn    gStringTableAllocVtbl[];  ORIG(0x80385F00)
+extern "C" { extern AllocFn*          gStringTableAlloc; }
 AllocFn*          gStringTableAlloc;        ORIG(0x805FB914)
 struct StringTable;
 StringTable*      gStringTable;             ORIG(0x805FB910)
@@ -67,7 +72,7 @@ void World_FreeData(void);  void MemPools_Shutdown(void);
 void BufferFree(void* data);                 // 0x801D4980
 void SirLoaderShutdown(void* loader);        // 0x801E5AE0
 }
-extern u8 lbl_805FB7E8[];
+extern u8 gMoviePlayer[];
 extern u8 gWorldState[];                     ORIG(0x803E6D00)
 extern u8 gGameRunning;                      ORIG(0x805FB211)
 
@@ -90,7 +95,7 @@ extern "C" void GameFrameCallback(void) {
 extern "C" void GameShutdown(void) {
     fn_801210F8(lbl_805FAEB0);
     fn_801F0560();
-    fn_802044B4(lbl_805FB7E8);
+    fn_802044B4(gMoviePlayer);
     fn_80132BD8(gWorldState);
     World_Teardown(gWorldState);
     AnimSetTable_Free();
@@ -145,8 +150,8 @@ extern "C" void GameStart(int argc, char** argv) {
     fn_801210E4(lbl_805FAEB0);
 
     for (int i = 0; i < 10; i++) {
-        sModeTable[i].id = i;
-        sModeTable[i].sub = sModeTable[i].request = sModeTable[i].unkC = 0;
+        sGameModeTable[i].id = i;
+        sGameModeTable[i].sub = sGameModeTable[i].request = sGameModeTable[i].unkC = 0;
     }
     gGameMode = 4;
     gNextGameMode = 9;

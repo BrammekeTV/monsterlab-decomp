@@ -35,7 +35,7 @@ void      AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);
 void      fn_8012649C(void);
 const char* SplashScreen_BuildAssetName(u32 a0, s32 lang, s32 flag);
 void      DefaultLight_Release(void);
-void      fn_8016A254(void);
+void      TextureCache_Release(void);
 void      fn_8017630C(void);
 void      fn_80183F60(void);
 void      fn_801736E8(void);
@@ -50,14 +50,14 @@ extern u8    gGame[];
 extern void* gLab;
 extern u8    gWorldState[];
 extern "C++" s32   gTextLanguage;
-extern u8    lbl_803C4298[];
+extern u8    gScriptCtx[];
 extern u8    lbl_805FAF9B;
 extern s32   lbl_805FB028;
 extern u8*   gCurrentExperiment;
 extern void* gSplashScreenSlots[];
 extern u8*   lbl_805FB8D8;
 
-extern u8*   lbl_805FBBE0;
+extern u8*   gSaveSystem;
 
 static const u32 kHashNormal = 0xD17DAF62u;               // "normal"
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
@@ -82,7 +82,7 @@ void SetFinalChallengeScore(void) {
                 // fn_800D59D4 receives the leftover r3 (the flag value loaded above).
                 fn_80219004(gLab, fn_800D59D4((u8*)(intptr_t)flag));
             }
-            SaveRewardChallenge(lbl_805FBBE0, (u32)*(s32*)((u8*)gLab + 0x4C));
+            SaveRewardChallenge(gSaveSystem, (u32)*(s32*)((u8*)gLab + 0x4C));
             ChallengeRefreshRewardScreen();
         }
     }
@@ -94,7 +94,7 @@ void SetFixedCamera(u32 a0, u32 a1, f32 a2) {
     u8* from = (u8*)WorldFindLocator(gWorldState, a0);
     u8* to = (u8*)WorldFindLocator(gWorldState, a1);
     if (from != NULL && to != NULL) {
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
+        u8* cam = *(u8**)(gScriptCtx + 4);
         (*(void (**)(u8*, s32))(*(u8**)cam + 0xC))(cam, 6);
         (*(void (**)(u8*, u8*, u8*))(*(u8**)cam + 0x2C))(cam, from + 8, to + 8);
         (*(void (**)(u8*, f32))(*(u8**)cam + 0x30))(cam, a2);
@@ -125,8 +125,8 @@ void SetNextCombatType(u32 a0) {
 // over 1.5 s); phases 1 and 7 call the short camera reset instead.
 void SetNormalCamera(void) {
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        *(s32*)(*(u8**)(lbl_803C4298 + 8) + 0x2C0) = *(s32*)(gGame + 0xD614);
-        u8* cam = *(u8**)(lbl_803C4298 + 4);
+        *(s32*)(*(u8**)(gScriptCtx + 8) + 0x2C0) = *(s32*)(gGame + 0xD614);
+        u8* cam = *(u8**)(gScriptCtx + 4);
         (*(void (**)(u8*))(*(u8**)cam + 0x10))(cam);
         (*(void (**)(u8*, f32))(*(u8**)cam + 0x30))(cam, 1.5f);   // 1.5f (lbl_805FEB74, value assumed)
         return;
@@ -217,7 +217,7 @@ void SgShutdown(void) {
     fn_80183F60();
     fn_801736E8();
     fn_8017630C();
-    fn_8016A254();
+    TextureCache_Release();
     fn_801704F4();
     fn_80184264();
     fn_80173878();

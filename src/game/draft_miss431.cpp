@@ -13,7 +13,7 @@ void Ribbon_BuildVertexList(u8* p, s32 v);                                   // 
 void Rend_LoadIdentityMatrix(void);                                           // 0x80155D70
 extern u8 lbl_80404050[];  // 0x80404050 (gradient vertex buffers, 0x1B00 per set)
 extern u8 lbl_80409150[];  // 0x80409150 (gradient color buffers, 0x900 per set)
-extern u8 lbl_8047C640[];  // 0x8047C640 (camera)
+extern u8 gCamera[];  // 0x8047C640 (camera)
 }
 extern "C++" void ShadowDepthWrite_Disable(void);  // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
@@ -65,9 +65,9 @@ void Ribbon_Render(u8* p) {
         u8* sub = *(u8**)(p + 0x34);
         if (sub != NULL) {
             v = *(s32*)(sub + 0x70);
-            fn_800446BC(lbl_8047C640, v);
+            fn_800446BC(gCamera, v);
         } else {
-            fn_800446BC(lbl_8047C640, 0);
+            fn_800446BC(gCamera, 0);
         }
         if (*(u8*)(p + 0x4A) != 0) {
             Ribbon_BuildVertexList(p, v);

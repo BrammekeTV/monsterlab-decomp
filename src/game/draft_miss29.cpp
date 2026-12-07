@@ -44,9 +44,9 @@ extern u8 gNameSpaceChar;                  // 0x805F8280 (character appended by 
 
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (monster / name record pointer)
 extern u8* lbl_805FAFE8;                 // 0x805FAFE8 (monster record pointer)
-extern u8 lbl_805FB3B2;                  // 0x805FB3B2
+extern u8 sMatchupConnecting;                  // 0x805FB3B2
 
-extern f32 lbl_805FB3D8;                 // 0x805FB3D8
+extern f32 sMatchupConnectTime;                 // 0x805FB3D8
 
 extern void* lbl_805FB964;               // 0x805FB964 (movie player)
 extern s32 gConnectionNesting;                 // 0x805FBB48
@@ -74,18 +74,18 @@ static void NameAppendChar(u8 c) {
 // 0x8013DC54
 // Switches the matchup status widget animation (arg 1 = fighting, otherwise idle) when the state changes.
 void MatchupShowStatus(u32 arg0) {
-    if (lbl_805FB3B2 == arg0) return;
+    if (sMatchupConnecting == arg0) return;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     void* w = ScreenSetFindWidget(set, 0x9631294Eu);
     if (w == NULL || UIWidgetFindChild(w, 0x4DD41D3Du) == NULL || UIWidgetFindChild(w, 0xDE4906B0u) == NULL) return;
     if (arg0 == 1) {
         UIWidgetPlayAnim(w, 0xBFD893EFu);
-        lbl_805FB3D8 = lbl_805FEFB4;
+        sMatchupConnectTime = lbl_805FEFB4;
     } else {
         UIWidgetPlayAnim(w, 0x77C91068u);
     }
-    lbl_805FB3B2 = (u8)arg0;
+    sMatchupConnecting = (u8)arg0;
 }
 
 // 0x801F28C8

@@ -19,8 +19,8 @@ extern u8 gScriptSigs[];      // 0x34 bytes per signature
 extern u8 gWorldState[];      // 0x803E6D00
 extern u8 lbl_80348F38[];     // 0x80348F38 (dispatch tables: +0x24 set, +0x30 get, indexed by type byte * 4)
 extern u8 lbl_803B4DD0[];     // 0x803B4DD0 (+0x38: locale block, +8: char class table)
-extern u8 lbl_803C2A20[];     // 0x803C2A20
-extern u8 lbl_803C4298[];     // 0x803C4298
+extern "C" u8 sSirHeader[];     // 0x803C2A20
+extern u8 gScriptCtx[];     // 0x803C4298
 extern s32 gSubtitleCount;      // 0x805FB708
 
 typedef s32 (*TblGetFn)(void* obj, s32 key);
@@ -237,30 +237,30 @@ void ScreenText_Flush(void) {
     u8* next;
     u8* first;
 
-    first = *(u8**)(*(u8**)(lbl_803C2A20 + 0x10) + 0x14);
+    first = *(u8**)(*(u8**)(sSirHeader + 0x10) + 0x14);
     node = (first != NULL) ? first + 8 : NULL;
     while (node != NULL) {
         u8* link = *(u8**)(node - 4);
         next = (link != NULL) ? link + 8 : NULL;
         ScreenText_DrawEntry(node);
-        if (!((*(u32*)(lbl_803C4298 + 0x3C) >> 1) & 1)) {
-            NodePool_FreeItem(*(void**)(lbl_803C2A20 + 0x10), node);
+        if (!((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1)) {
+            NodePool_FreeItem(*(void**)(sSirHeader + 0x10), node);
         }
         node = next;
     }
-    if (!((*(u32*)(lbl_803C4298 + 0x3C) >> 1) & 1)) {
-        *(s32*)(lbl_803C2A20 + 0x414) = 0;
+    if (!((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1)) {
+        *(s32*)(sSirHeader + 0x414) = 0;
     }
-    first = *(u8**)(*(u8**)(lbl_803C2A20 + 0x418) + 0x14);
+    first = *(u8**)(*(u8**)(sSirHeader + 0x418) + 0x14);
     node = (first != NULL) ? first + 8 : NULL;
     while (node != NULL) {
         u8* link = *(u8**)(node - 4);
         next = (link != NULL) ? link + 8 : NULL;
         ScreenText_DrawEntry(node);
-        NodePool_FreeItem(*(void**)(lbl_803C2A20 + 0x418), node);
+        NodePool_FreeItem(*(void**)(sSirHeader + 0x418), node);
         node = next;
     }
-    *(s32*)(lbl_803C2A20 + 0x81C) = 0;
+    *(s32*)(sSirHeader + 0x81C) = 0;
 }
 
 // 0x801A9A94

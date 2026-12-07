@@ -98,10 +98,10 @@ void LabBooks_SetSliderTopAndBottom(u8* sub, s32 a, s32 b);                     
 u32 LabBooks_SetSliderImage(u8* sub, s32 a);                                // 0x80120984
 
 extern u8 gGame[];                                               // 0x803B53A0
-extern u8 gIdPool[];                                             // global id pool
+extern u8 gSirLoader[];                                             // global id pool
 extern u8 gScriptCtx[];                                          // 0x803C4298
 extern u8 gWorldState[];                                         // 0x803E6D00
-extern "C++" u8 sSirHeader[0x1000];                                    // 0x803C2A20
+extern "C" u8 sSirHeader[0x1000];                                    // 0x803C2A20
 extern u8 gLabBooksSections[];                                        // 0x805FB248 (lab books section table pointer)
 extern u8 gAsyncFileQueue[];                                        // 0x8048A8B4
 extern u8 gSaveErrorMessages[];                                        // 0x80386C10 (save error messages)
@@ -139,7 +139,7 @@ extern "C++" f32 gFrameTime;                                     // 0x805FB918
 extern "C++" s32 gViewportIndex;                                 // 0x805FB4BC
 extern "C++" s32 gViewportCount;                                 // 0x805FB4C0
 extern "C++" s32 gFrameBudget;                                   // 0x805FB4C8
-extern "C++" u8 sRendDLs[];                                      // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];                                      // 0x80401108 (display-list records, 0x94 bytes each)
 
 // StringHash constants (CRC-32 of the upper-cased name, see tools/hashes.py).
 static const u32 kHashIngredients = 0xC66383A7u;  // "ingredients"
@@ -338,7 +338,7 @@ void Game_FrameUpdate(void) {
         ReadFileOrReportDisc(buf);
     }
     AsyncFile_PumpQueue(gAsyncFileQueue, 0, gFrameTime);
-    fn_801E5C3C(gIdPool, 0, gFrameTime);
+    fn_801E5C3C(gSirLoader, 0, gFrameTime);
     Matchup_UpdateTimers();
     OptionsScreen_Update();
     u8* world = *(u8**)(gGame + 0xD614);

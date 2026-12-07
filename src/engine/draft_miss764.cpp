@@ -14,9 +14,9 @@ extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
 extern s32 gTextureLoadCounter;       // 0x805FB4B0
-extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
-extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
-extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
+extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
+extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
+extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
 
 void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy);   // 0x80189988
 void fn_8017A618(void* p);                  // 0x8017A618
@@ -24,7 +24,7 @@ void WriteCursor_PushU16(u8* stream, s32 v);        // 0x80142E94 (writes a u16 
 void WriteCursor_PushU32(u8* stream, s32 v);        // 0x80142EA8 (writes a u32 at the stream cursor)
 void WriteCursor_PushF32(u8* stream, f32 v);        // 0x80142EBC (writes an f32 at the stream cursor)
 
-extern u8* lbl_805FB608;       // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (args, heap))
+extern u8* gSgMem;       // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (args, heap))
 }
 
 typedef void* (*HeapAllocFn)(u32, u32, u32, void*, u32, void*);
@@ -63,7 +63,7 @@ extern "C" {
 // 32-bit words, flags are booleans stored as bytes, a few halfwords/bytes, then float groups);
 // parent is stored at +0. Returns the new record.
 void* fn_8017AD34(u8* parent, u8** s) {
-    u8* p = (u8*)(*(HeapAllocFn*)lbl_805FB608)(0xD20, 0x10, 0x12, parent ? (void*)(parent + 0x80) : (void*)0, 0, lbl_805FB608);
+    u8* p = (u8*)(*(HeapAllocFn*)gSgMem)(0xD20, 0x10, 0x12, parent ? (void*)(parent + 0x80) : (void*)0, 0, gSgMem);
     *(u8**)p = parent;
     fn_8017A618(p);
     *(u32*)(p + 0x4) = RdU32(s);
@@ -451,12 +451,12 @@ void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f3
     GxBpWrite(((u32)*(u16*)(tex + 0x4) - 1) | 0x30000000u);
     GxBpWrite(((u32)*(u16*)(tex + 0x6) - 1) | 0x31000000u);
 
-    if (lbl_805FB4CC < 0x60) fn_8014E3EC(0x60);
-    s32 pos = lbl_805FB4C4;
-    s32 left = lbl_805FB4CC;
-    u8* q = lbl_805FB4D0 + pos;
-    lbl_805FB4CC = left - 0x60;
-    lbl_805FB4C4 = pos + 0x60;
+    if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
+    s32 pos = sRendDLCapacity;
+    s32 left = sRendDLBytesLeft;
+    u8* q = sRendDLCursor + pos;
+    sRendDLBytesLeft = left - 0x60;
+    sRendDLCapacity = pos + 0x60;
     // The original reverses the colour's bytes in memory; as a value that is the same swap.
     u32 c = Swap32(color);
     *(f32*)(q + 0x00) = u0;

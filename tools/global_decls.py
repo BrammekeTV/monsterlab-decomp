@@ -6,7 +6,7 @@
 
 A global the sources do not define is its original address (docs/port_runtime.md), so nothing checks that two
 files agree: `u8* x` loads the word stored at the address, `u8 x[]` is the address itself, `u8 x` and `s32 x`
-access different widths. Names that stand for one address (gSaveSystem, lbl_805FBBE0) are grouped.
+access different widths. Names that stand for one address (gSaveSystem, gSaveSystem) are grouped.
 
 Two reports:
   asm     a function whose C use of the global contradicts what its own asm does with the symbol (the C adds

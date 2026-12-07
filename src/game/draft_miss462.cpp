@@ -42,7 +42,7 @@ extern s32 lbl_805FBB64;         // 0x805FBB64
 extern s32 lbl_805FBB68;         // 0x805FBB68
 extern s32 lbl_805FBB6C;         // 0x805FBB6C
 extern s32 lbl_805FBB70;         // 0x805FBB70
-extern u8  lbl_805FBBE0[];       // 0x805FBBE0 (save block pointer)
+extern u8  gSaveSystem[];       // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FCB18;         // 0x805FCB18 (float threshold)
 extern f32 lbl_805FCB24;         // 0x805FCB24 (float offset)
 
@@ -176,11 +176,11 @@ void PartsBook_Open(u8* arg0, s32 arg_sp0) {
     u8* dst = arg0 + 0x1C;
     s32 i = 0;
     s32 off = 0;
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = *(u8**)gSaveSystem;
     *(s32*)(arg0 + 0x25A4) = *(s32*)(save + 0x10EC);
     *(s32*)(arg0 + 0x2DE0) = 0;
     while (i < *(s32*)(arg0 + 0x25A4)) {
-        u8* blk = *(u8**)(*(u8**)lbl_805FBBE0 + off + 0xA58);
+        u8* blk = *(u8**)(*(u8**)gSaveSystem + off + 0xA58);
         PartsBook_FillRecord(blk, dst);
         *(s32*)(rec + 0x70) = i;
         off += 4;

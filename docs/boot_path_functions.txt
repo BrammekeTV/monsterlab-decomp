@@ -671,7 +671,7 @@
 0x8020EAD4 fn_8020EAD4 src/game/draft_miss201.cpp
 - SearchTextureList src/game/draft_miss21.cpp
 0x8016964C TextureOwner_ReleaseSlot src/game/draft_miss21.cpp
-0x8016A08C fn_8016A08C src/game/draft_miss21.cpp
+0x8016A08C TextureCache_FindByName src/game/draft_miss21.cpp
 0x801BC574 FSM_Fixup src/game/draft_miss21.cpp
 0x801EF980 fn_801EF980 src/game/draft_miss211.cpp
 0x801F052C PlayTimeStopwatch_Latch src/game/draft_miss211.cpp
@@ -1256,7 +1256,7 @@
 0x80156AC0 Rend_BuildScreenGrid src/game/draft_miss83.cpp
 0x80157494 fn_80157494 src/game/draft_miss83.cpp
 0x80162840 FrameFx_InitRecords src/game/draft_miss83.cpp
-0x8016A14C fn_8016A14C src/game/draft_miss83.cpp
+0x8016A14C TextureCache_Create src/game/draft_miss83.cpp
 0x8016DFF0 fn_8016DFF0 src/game/draft_miss83.cpp
 - ScreenMgrUpdate src/game/draft_miss9.cpp
 0x80172E84 fn_80172E84 src/game/draft_miss9.cpp

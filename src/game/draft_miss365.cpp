@@ -6,7 +6,7 @@
 #include "game/part.h"
 #include <math.h>
 
-extern "C++" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];   // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
 
@@ -29,9 +29,9 @@ extern u8  gListenerPos[];    // 0x8055C978 (Vec3 listener positions, 12 bytes p
 extern u8  gListenerForward[];    // 0x8055C9A8 (Vec3 listener forward vectors, 12 bytes per id)
 extern u8  gListenerUp[];    // 0x8055C9D8 (Vec3 listener up vectors, 12 bytes per id)
 extern u8  gListenerPosValid[];    // 0x805FBBB4 (listener-position valid flag per id)
-extern s32 lbl_805FB4BC;      // 0x805FB4BC (current viewport index)
-extern s32 lbl_805FB4C0;      // 0x805FB4C0 (display-list recording flag)
-extern s32 lbl_805FB4C8;      // 0x805FB4C8 (render budget)
+extern s32 sRendCurDL;      // 0x805FB4BC (current viewport index)
+extern s32 sRendRecording;      // 0x805FB4C0 (display-list recording flag)
+extern s32 sRendDLFlushedEnd;      // 0x805FB4C8 (render budget)
 }
 
 // Clamps the RGBA floats at obj + 0x48..0x54 to [0, 1] (the original clamps low, then high).
@@ -165,7 +165,7 @@ void SgLight_SetColor(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 void Sg_DrawRecordedMesh(u8* arg0, s32 arg1, s32 arg2) {
     f32 m[21];
 
-    if (lbl_805FB4C0 != 0 && (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0) > lbl_805FB4C8) {
+    if (sRendRecording != 0 && (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0) > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
     }
     s32 flags = *(s32*)(arg0 + 0xC) & 0x60;

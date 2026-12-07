@@ -66,10 +66,11 @@ struct StringTable {
 // ---- data ----
 #define SAVE_SLOT_COUNT 20
 static const char kSaveIcon[]     = "ui\\NEWICON";   ORIG(0x803547A8)
-static const char kSlotFormat[]   = "%s_%c_%02d";    ORIG(0x803547B4)
+static const char kSaveSlotFormat[]   = "%s_%c_%02d";    ORIG(0x803547B4)
 static const char kSaveFile[]     = "game.msa";      ORIG(0x803547C0)
 static const char kSaveComment[]  = "New Game";      ORIG(0x803547CC)
 
+extern "C" { extern u8   sSaveState; }
 u8   sSaveState;                ORIG(0x805FAEF8)
 static u8   sBannerInit;               ORIG(0x805FAEF9)
 static char sBannerTitle[0x58];        ORIG(0x803C49C4)
@@ -78,14 +79,14 @@ char        gLoadingImage[0x58];       ORIG(0x803C4A74)
 static char sSaveIconPath[0x58];       ORIG(0x803C4ACC)
 static char sSaveCommentText[0x58];    ORIG(0x803C4B24)
 u32         gBannerRect[8];            ORIG(0x805FAEFC)   // active layout
-static u32  sBannerUnk;                ORIG(0x805FAF1C)
+static u32  lbl_805FAF1C;                ORIG(0x805FAF1C)
 static u32  sBannerRectA[8];           ORIG(0x805FAF20)
 static u32  sBannerRectB[8];           ORIG(0x805FAF40)
 extern u8   gFlag805FB948;               ORIG(0x805FB948)
 extern StringTable* gStringTable;      // 0x805FB910
 extern StringTable* gStringTable2;     ORIG(0x805FB90C)
 extern u8*  gSaveSystem;               ORIG(0x805FBBE0)
-extern s32  lbl_805FB51C;
+extern "C" s32  lbl_805FB51C;
 extern void* gTextureCache;            ORIG(0x805FB5A8)
 extern u8   gGame[];                   // 0x803B53A0
 
@@ -136,7 +137,7 @@ static inline void BuildSlotNames(char** names, const char* name) {
             if (i > 0) names[i - 1] = (char*)"";
             break;
         }
-        SysSprintf(names[i], kSlotFormat, name, 'S', i + 1);
+        SysSprintf(names[i], kSaveSlotFormat, name, 'S', i + 1);
     }
 }
 
@@ -332,7 +333,7 @@ void SaveSetNames(const char* title, const char* file) {
 void SaveSelectBannerLayout(void) {
     if (!sBannerInit) {
         for (int i = 0; i < 8; i += 2) { sBannerRectA[i] = 0; sBannerRectB[i] = 0; }
-        sBannerUnk = 0;
+        lbl_805FAF1C = 0;
         sBannerInit = 1;
     }
     memcpy(gBannerRect, gFlag805FB948 ? sBannerRectB : sBannerRectA, sizeof(gBannerRect));
@@ -428,7 +429,7 @@ extern u8*  lbl_805FB2D0;          // 0x805FB2D0
 
 extern u8   gSaveErrorFlag;          // 0x805FB2D5
 
-extern u8*  lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8*  gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 void LabInventoryReset(u8* inv);                                      // lab_inventory.cpp
 
@@ -582,7 +583,7 @@ extern f32 lbl_805FC6C8;
 extern "C" {
 extern u8 lbl_803C49A8[];
 
-extern u8 lbl_805FAEF0[];
+extern u8 sDiscErrorTimer[];
 
 u8* fn_80142500(void* p);                                    // 0x80142500
 
@@ -592,7 +593,7 @@ void   fn_80142ED0(u8* base, s32 size);                                   // 0x8
 
 void   fn_8015EA40(void* p);                                              // 0x8015EA40
 
-extern u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern u8   sRendDLRecords[];        // 0x80401ADC (submit records, 0x14 bytes each)
 
@@ -600,25 +601,25 @@ extern s32  gViewportIndex;          // 0x805FB4BC (display list being recorded)
 
 extern s32  gViewportCount;          // 0x805FB4C0 (1 while recording)
 
-extern s32  lbl_805FB4C4;            // 0x805FB4C4 (display-list capacity)
+extern s32  sRendDLCapacity;            // 0x805FB4C4 (display-list capacity)
 
 extern s32  gFrameBudget;            // 0x805FB4C8 (bytes still needing a cache flush start here)
 
-extern s32  lbl_805FB4CC;            // 0x805FB4CC
+extern s32  sRendDLBytesLeft;            // 0x805FB4CC
 
-extern u8*  lbl_805FB4D0;            // 0x805FB4D0 (display-list write cursor)
+extern u8*  sRendDLCursor;            // 0x805FB4D0 (display-list write cursor)
 
-extern s32  lbl_805FB4D4;            // 0x805FB4D4 (defer-submit flag)
+extern s32  sRendDeferSubmit;            // 0x805FB4D4 (defer-submit flag)
 
-extern s32  lbl_805FB4D8;            // 0x805FB4D8 (defer queue head)
+extern s32  sRendDeferHead;            // 0x805FB4D8 (defer queue head)
 
-extern s32  lbl_805FB4DC;            // 0x805FB4DC (defer queue count)
+extern s32  sRendDeferCount;            // 0x805FB4DC (defer queue count)
 
-extern s32  lbl_805FB4E0;            // 0x805FB4E0 (keep-display-lists flag)
+extern s32  sRendKeepDLs;            // 0x805FB4E0 (keep-display-lists flag)
 
-extern s32  lbl_805FB4E8;            // 0x805FB4E8 (kept display-list count)
+extern s32  sRendKeptDLCount;            // 0x805FB4E8 (kept display-list count)
 
-extern s32  lbl_805FB4EC;            // 0x805FB4EC (display-list balance)
+extern s32  sRendDLBalance;            // 0x805FB4EC (display-list balance)
 
 extern s32  gRendThreadState;            // 0x805FB594 (render-thread object)
 }
@@ -769,12 +770,12 @@ static void CheckCounterBadge(u8* s, s32 id, s32 tuning, s32 count) {
 
 extern "C" {
 // 0x80010FF4
-// Sets the 3-float state block lbl_803C49A8 (c1, c2, c1), then tail-calls fn_80142500 on lbl_805FAEF0.
+// Sets the 3-float state block lbl_803C49A8 (c1, c2, c1), then tail-calls fn_80142500 on sDiscErrorTimer.
 u8* fn_80010FF4(void) {
     *(f32*)(lbl_803C49A8 + 0x0) = lbl_805FC6C4;
     *(f32*)(lbl_803C49A8 + 0x4) = lbl_805FC6C8;
     *(f32*)(lbl_803C49A8 + 0x8) = lbl_805FC6C4;
-    return fn_80142500(lbl_805FAEF0);
+    return fn_80142500(sDiscErrorTimer);
 }
 }
 
@@ -812,8 +813,8 @@ void SaveManager_Init(void) {
         SetOptionsRumble(*(u8*)(save + 0xB8A));
         fn_800FB438(*(s32*)(save + 0x0));
         fn_800FB450(*(s32*)(save + 0x4));
-        *(s32*)(lbl_805FBBE0 + 0x920) = *(s32*)(save + 0xB8C);
-        *(s32*)(lbl_805FBBE0 + 0x924) = *(s32*)(save + 0xB90);
+        *(s32*)(gSaveSystem + 0x920) = *(s32*)(save + 0xB8C);
+        *(s32*)(gSaveSystem + 0x924) = *(s32*)(save + 0xB90);
         for (s32 k = 0; k < 16; k++) *(s32*)(gNetPlayerData + k * 4) = *(s32*)(save + 0x20 + k * 4);
         u8* src = save;
         u8* dst = gNetPlayerData;
@@ -928,7 +929,7 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
 // Returns 1 when the current save block reports a flag and saving is not blocked (gSaveErrorFlag clear).
 u32 SaveManager_CanSaveGame(void) {
     u32 r = 0;
-    if ((s8)*fn_8022E3DC(lbl_805FBBE0) != 0 && gSaveErrorFlag == 0) {
+    if ((s8)*fn_8022E3DC(gSaveSystem) != 0 && gSaveErrorFlag == 0) {
         r = 1;
     }
     return r;
@@ -963,12 +964,12 @@ void SaveManager_FillSaveBuffer(s32 arg0, u8* arg1) {
     }
     strcpy(title, src);
     strcpy(name, gSaveDirString);
-    if (*(s32*)(lbl_805FBBE0 + 0x924) != 0) {
+    if (*(s32*)(gSaveSystem + 0x924) != 0) {
         u8* raw = (u8*)MemAllocSmall(0xF0C0);
         u8* aligned = (u8*)(((uintptr_t)raw + 0x1F) & ~(uintptr_t)0x1F);
         Save_BuildBanner(aligned, title, name);
-        *(u32*)(arg1 + 0xB8C) = Crc32Update(0, aligned, *(u32*)(lbl_805FBBE0 + 0x924));
-        *(s32*)(arg1 + 0xB90) = *(s32*)(lbl_805FBBE0 + 0x924);
+        *(u32*)(arg1 + 0xB8C) = Crc32Update(0, aligned, *(u32*)(gSaveSystem + 0x924));
+        *(s32*)(arg1 + 0xB90) = *(s32*)(gSaveSystem + 0x924);
         MemFreeSmall(raw);
     }
 }
@@ -984,7 +985,7 @@ void SaveManager_SaveOptions(void) {
         if (SaveFileExists(gSaveDirString, gSaveDirString) != 0) {
             SaveGameRead("save", save, 0x31C0);
         }
-        s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
+        s32 complete = *(s32*)(gSaveSystem + 0x924);
         SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
         SaveGameWrite("save", save, 0x31C0);
         if (complete == 0) {
@@ -1006,7 +1007,7 @@ void SaveManager_SaveData(void) {
     fn_80142870(0);
     __construct_array(slots, (void (*)(void))SaveSnapshot_Init, (void (*)(void))SaveSnapshot_Delete, 0x988, 4);
     if (SaveFileExists(gSaveDirString, gSaveDirString) != 0) SaveGameRead("save", save, 0x31C0);
-    s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
+    s32 complete = *(s32*)(gSaveSystem + 0x924);
     SaveManager_FillSaveBuffer(gSaveCurrentSlot, save);
     SaveCaptureSnapshot(slots + gSaveCurrentSlot * 0x988);
     SaveGameWrite("save", save, 0x31C0);
@@ -1023,9 +1024,9 @@ void SaveManager_SaveData(void) {
 // 0x80123D60
 // Ends the current quest, resets the save block and resets its inventory.
 void SaveManager_ResetCurrentData(void) {
-    SaveEndQuest(lbl_805FBBE0, 1);
-    SaveReset(lbl_805FBBE0);
-    LabInventoryReset(lbl_805FBBE0 + 0xA30);
+    SaveEndQuest(gSaveSystem, 1);
+    SaveReset(gSaveSystem);
+    LabInventoryReset(gSaveSystem + 0xA30);
 }
 
 // 0x80123D9C
@@ -1057,7 +1058,7 @@ void SaveManager_EraseData(s32 a0) {
     SaveSnapshot_Init(fresh);
     memcpy(save + 0x2830, fresh, 0x988);
     SaveSnapshot_Delete(fresh, -1);
-    s32 complete = *(s32*)(lbl_805FBBE0 + 0x924);
+    s32 complete = *(s32*)(gSaveSystem + 0x924);
     SaveManager_FillSaveBuffer(gSaveContinueSlot, save);
     SaveGameWrite("save", save, 0x31C0);
     if (complete == 0) {
@@ -1112,45 +1113,45 @@ void fn_80151014(void) {
         if (unflushed != 0) {
             fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
         }
-        if (lbl_805FB4D4 != 0) {
-            lbl_805FB4DC += 1;
+        if (sRendDeferSubmit != 0) {
+            sRendDeferCount += 1;
         } else {
-            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), lbl_805FB4E0 == 0);
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), sRendKeepDLs == 0);
         }
         gViewportCount = 0;
-        lbl_805FB4D0 = NULL;
-        lbl_805FB4C4 = 0;
+        sRendDLCursor = NULL;
+        sRendDLCapacity = 0;
         gFrameBudget = 0;
-        lbl_805FB4CC = 0;
-        if (lbl_805FB4E0 != 0) {
-            lbl_805FB4E8 += 1;
+        sRendDLBytesLeft = 0;
+        if (sRendKeepDLs != 0) {
+            sRendKeptDLCount += 1;
         }
         gViewportIndex = gViewportIndex + 1;
         if (gViewportIndex >= 0x11) {
             gViewportIndex = 0;
         }
-        if (lbl_805FB4D4 != 0 && !RendHasFreeDL() && lbl_805FB4D4 != 0) {
+        if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
             RendThreadSync();
-            while (lbl_805FB4DC > 0) {
-                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + lbl_805FB4D8 * 0x14), lbl_805FB4E0 == 0);
-                lbl_805FB4D8 = lbl_805FB4D8 + 1;
-                if (lbl_805FB4D8 >= 0x11) {
-                    lbl_805FB4D8 = 0;
+            while (sRendDeferCount > 0) {
+                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendDeferHead * 0x14), sRendKeepDLs == 0);
+                sRendDeferHead = sRendDeferHead + 1;
+                if (sRendDeferHead >= 0x11) {
+                    sRendDeferHead = 0;
                 }
-                lbl_805FB4DC = lbl_805FB4DC - 1;
+                sRendDeferCount = sRendDeferCount - 1;
             }
-            lbl_805FB4D4 = 0;
-            lbl_805FB4D8 = 0;
-            lbl_805FB4DC = 0;
+            sRendDeferSubmit = 0;
+            sRendDeferHead = 0;
+            sRendDeferCount = 0;
         }
         RendWaitFreeDL();
         RendDLBegin((RendDL*)(sRendDLs + gViewportIndex * 0x94), (RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14));
         gViewportCount = 1;
-        lbl_805FB4C4 = 0x24000;
+        sRendDLCapacity = 0x24000;
         gFrameBudget = 0x24000;
-        lbl_805FB4CC = 0;
-        lbl_805FB4D0 = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
-        lbl_805FB4EC -= 1;
+        sRendDLBytesLeft = 0;
+        sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
+        sRendDLBalance -= 1;
     }
     fn_8015EA40(&gRendThreadState);
 }
@@ -2035,94 +2036,94 @@ u8* SaveSnapshot_Delete(u8* p, s32 del) {
 // 0x8022F50C
 // Capture the live save into a flat snapshot record (inverse of SaveRestoreFromSnapshot).
 void SaveCaptureSnapshot(u8* snap) {
-    u8* g = lbl_805FBBE0;
+    u8* g = gSaveSystem;
     *(s32*)(snap + 0x20) = *(s32*)(g + 0x10);
     *(s32*)(snap + 0x24) = *(s32*)(g + 0x14);
     *(s32*)(snap + 0x28) = *(s32*)(g + 0x18);
     *(s32*)(snap + 0x2C) = *(s32*)(g + 0x1C);
     for (s32 i = 0; i < 8; i++) *(s32*)(snap + i * 4) = *(s32*)(g + 0x20 + i * 4);
-    for (s32 i = 0; i < 0x9D; i++) snap[0x278 + i] = lbl_805FBBE0[0x40 + i];
+    for (s32 i = 0; i < 0x9D; i++) snap[0x278 + i] = gSaveSystem[0x40 + i];
     for (s32 i = 0; i < 10; i++) {
-        *(u32*)(snap + 0x318 + i * 4) = fn_8022D93C(lbl_805FBBE0, i);
-        *(u32*)(snap + 0x388 + i * 4) = *(u32*)(lbl_805FBBE0 + 0x9A8 + i * 4);
-        snap[0x3B0 + i] = (u8)fn_802280B0(lbl_805FBBE0, i);
+        *(u32*)(snap + 0x318 + i * 4) = fn_8022D93C(gSaveSystem, i);
+        *(u32*)(snap + 0x388 + i * 4) = *(u32*)(gSaveSystem + 0x9A8 + i * 4);
+        snap[0x3B0 + i] = (u8)fn_802280B0(gSaveSystem, i);
     }
-    for (s32 i = 0; i < 6; i++) *(u32*)(snap + 0x340 + i * 4) = *(u32*)(lbl_805FBBE0 + 0xA04 + i * 4);
-    for (s32 i = 0; i < 12; i++) *(u32*)(snap + 0x358 + i * 4) = fn_8022CD34(lbl_805FBBE0, i);
+    for (s32 i = 0; i < 6; i++) *(u32*)(snap + 0x340 + i * 4) = *(u32*)(gSaveSystem + 0xA04 + i * 4);
+    for (s32 i = 0; i < 12; i++) *(u32*)(snap + 0x358 + i * 4) = fn_8022CD34(gSaveSystem, i);
 
-    g = lbl_805FBBE0;
+    g = gSaveSystem;
     for (s32 i = 0; i < 4; i++) *(s32*)(snap + 0x40 + i * 4) = *(s32*)(g + 0xF0 + i * 4);
     for (s32 i = 0; i < 4; i++) *(s32*)(snap + 0x30 + i * 4) = *(s32*)(g + 0xE0 + i * 4);
     *(s32*)(snap + 0x58) = *(s32*)(g + 0x118);
-    *(s32*)(snap + 0x5C) = fn_802239C8(lbl_805FBBE0);
-    *(s32*)(snap + 0x60) = SaveCountBadges(lbl_805FBBE0);
+    *(s32*)(snap + 0x5C) = fn_802239C8(gSaveSystem);
+    *(s32*)(snap + 0x60) = SaveCountBadges(gSaveSystem);
 
     // Index of the current monster in the lab monster list, -1 if it is not there.
-    u8* cur = SaveGetCurrentMonster(lbl_805FBBE0);
-    u8* list = lbl_805FBBE0 + 0xA30;
+    u8* cur = SaveGetCurrentMonster(gSaveSystem);
+    u8* list = gSaveSystem + 0xA30;
     s32 count = *(s32*)(list + 0x6B8);
     s32 idx = -1;
     for (s32 i = 0; i < count; i++) {
         if (*(u8**)(list + i * 4) == cur) { idx = i; break; }
     }
     snap[0x314] = (u8)idx;
-    snap[0x315] = lbl_805FBBE0[0x124];
-    *(s32*)(snap + 0x84) = *(s32*)(lbl_805FBBE0 + 0x128);
-    *(s32*)(snap + 0x64) = *(s32*)(lbl_805FBBE0 + 0x12C);
-    *(s32*)(snap + 0x68) = *(s32*)(lbl_805FBBE0 + 0x8EC);
-    *(s32*)(snap + 0x6C) = *(s32*)(lbl_805FBBE0 + 0x8F0);
-    *(s32*)(snap + 0x70) = *(s32*)(lbl_805FBBE0 + 0x8F4);
-    *(s32*)(snap + 0x74) = *(s32*)(lbl_805FBBE0 + 0x8F8);
-    *(s32*)(snap + 0x78) = *(s32*)(lbl_805FBBE0 + 0x908);
-    *(s32*)(snap + 0x7C) = *(s32*)(lbl_805FBBE0 + 0x90C);
-    u64 v50 = SaveGetPlayTime(lbl_805FBBE0);   // r3:r4 = high:low, stored high word first (SaveRestoreFromSnapshot reads them back that way)
+    snap[0x315] = gSaveSystem[0x124];
+    *(s32*)(snap + 0x84) = *(s32*)(gSaveSystem + 0x128);
+    *(s32*)(snap + 0x64) = *(s32*)(gSaveSystem + 0x12C);
+    *(s32*)(snap + 0x68) = *(s32*)(gSaveSystem + 0x8EC);
+    *(s32*)(snap + 0x6C) = *(s32*)(gSaveSystem + 0x8F0);
+    *(s32*)(snap + 0x70) = *(s32*)(gSaveSystem + 0x8F4);
+    *(s32*)(snap + 0x74) = *(s32*)(gSaveSystem + 0x8F8);
+    *(s32*)(snap + 0x78) = *(s32*)(gSaveSystem + 0x908);
+    *(s32*)(snap + 0x7C) = *(s32*)(gSaveSystem + 0x90C);
+    u64 v50 = SaveGetPlayTime(gSaveSystem);   // r3:r4 = high:low, stored high word first (SaveRestoreFromSnapshot reads them back that way)
     *(u32*)(snap + 0x50) = (u32)(v50 >> 32);
     *(u32*)(snap + 0x54) = (u32)v50;
-    *(s32*)(snap + 0x88) = fn_80222994(lbl_805FBBE0);
-    *(s32*)(snap + 0x80) = *(s32*)(lbl_805FBBE0 + 0x6A8);
-    if (fn_80222994(lbl_805FBBE0) != -1) {
-        u8* r = SaveGetQuestRecord(lbl_805FBBE0, fn_80222994(lbl_805FBBE0));
+    *(s32*)(snap + 0x88) = fn_80222994(gSaveSystem);
+    *(s32*)(snap + 0x80) = *(s32*)(gSaveSystem + 0x6A8);
+    if (fn_80222994(gSaveSystem) != -1) {
+        u8* r = SaveGetQuestRecord(gSaveSystem, fn_80222994(gSaveSystem));
         if (r != NULL) {
-            r = SaveGetQuestRecord(lbl_805FBBE0, fn_80222994(lbl_805FBBE0));
+            r = SaveGetQuestRecord(gSaveSystem, fn_80222994(gSaveSystem));
             memcpy(snap + 0x90, r, 0x18);
         }
     }
-    memcpy(snap + 0xA8, SaveGetQuestRecord(lbl_805FBBE0, 0x16), 0x18);
-    memcpy(snap + 0xC0, SaveGetQuestRecord(lbl_805FBBE0, 0x17), 0x18);
-    memcpy(snap + 0xD8, SaveGetQuestRecord(lbl_805FBBE0, 0x18), 0x18);
-    *(s32*)(snap + 0xF0) = fn_80226C2C(lbl_805FBBE0);
-    *(s32*)(snap + 0xF4) = fn_80226C24(lbl_805FBBE0);
+    memcpy(snap + 0xA8, SaveGetQuestRecord(gSaveSystem, 0x16), 0x18);
+    memcpy(snap + 0xC0, SaveGetQuestRecord(gSaveSystem, 0x17), 0x18);
+    memcpy(snap + 0xD8, SaveGetQuestRecord(gSaveSystem, 0x18), 0x18);
+    *(s32*)(snap + 0xF0) = fn_80226C2C(gSaveSystem);
+    *(s32*)(snap + 0xF4) = fn_80226C24(gSaveSystem);
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 3; j++) {
-            memcpy(snap + 0x178 + i * 0x3C + j * 0x14, SaveGetJournalMessage(lbl_805FBBE0, i, j), 0x14);
+            memcpy(snap + 0x178 + i * 0x3C + j * 0x14, SaveGetJournalMessage(gSaveSystem, i, j), 0x14);
         }
     }
-    SaveCopyQuestRewards(lbl_805FBBE0, snap + 0xF8);
-    memcpy(snap + 0x268, fn_8022E3DC(lbl_805FBBE0), 0x10);
-    snap[0x3BA] = (u8)fn_8022DE84(lbl_805FBBE0);
-    snap[0x3BB] = (u8)fn_80229028(lbl_805FBBE0);
-    snap[0x3BC] = (u8)fn_80229544(lbl_805FBBE0);
-    snap[0x3BD] = (u8)fn_8022A904(lbl_805FBBE0);
-    snap[0x3BE] = (u8)fn_8022AE68(lbl_805FBBE0);
-    snap[0x3BF] = (u8)fn_8022B384(lbl_805FBBE0);
-    snap[0x3C0] = (u8)fn_8022B8A0(lbl_805FBBE0);
-    snap[0x3C1] = (u8)fn_8022BDD4(lbl_805FBBE0);
-    snap[0x3C2] = (u8)fn_8022C7E8(lbl_805FBBE0);
-    snap[0x3C3] = (u8)fn_8022CD2C(lbl_805FBBE0);
-    snap[0x3C4] = (u8)fn_802285FC(lbl_805FBBE0);
+    SaveCopyQuestRewards(gSaveSystem, snap + 0xF8);
+    memcpy(snap + 0x268, fn_8022E3DC(gSaveSystem), 0x10);
+    snap[0x3BA] = (u8)fn_8022DE84(gSaveSystem);
+    snap[0x3BB] = (u8)fn_80229028(gSaveSystem);
+    snap[0x3BC] = (u8)fn_80229544(gSaveSystem);
+    snap[0x3BD] = (u8)fn_8022A904(gSaveSystem);
+    snap[0x3BE] = (u8)fn_8022AE68(gSaveSystem);
+    snap[0x3BF] = (u8)fn_8022B384(gSaveSystem);
+    snap[0x3C0] = (u8)fn_8022B8A0(gSaveSystem);
+    snap[0x3C1] = (u8)fn_8022BDD4(gSaveSystem);
+    snap[0x3C2] = (u8)fn_8022C7E8(gSaveSystem);
+    snap[0x3C3] = (u8)fn_8022CD2C(gSaveSystem);
+    snap[0x3C4] = (u8)fn_802285FC(gSaveSystem);
 
     // Lab part/monster section at +0x400.
     u8* b = snap + 0x400;
-    g = lbl_805FBBE0;
+    g = gSaveSystem;
     *(s32*)(snap + 0x404) = *(s32*)(g + 0x10DC);
     *(s32*)(snap + 0x400) = *(s32*)(g + 0x10D8);
     *(s32*)(snap + 0x40C) = *(s32*)(g + 0x10E4);
     *(s32*)(snap + 0x408) = *(s32*)(g + 0x10E0);
     *(s32*)(snap + 0x410) = *(s32*)(g + 0x10E8);
-    *(s32*)(snap + 0x414) = *(s32*)(lbl_805FBBE0 + 0x10EC);
-    *(s32*)(snap + 0x418) = *(s32*)(lbl_805FBBE0 + 0x10F0);
+    *(s32*)(snap + 0x414) = *(s32*)(gSaveSystem + 0x10EC);
+    *(s32*)(snap + 0x418) = *(s32*)(gSaveSystem + 0x10F0);
     for (s32 i = 0; i < *(s32*)(b + 0x14); i++) {
-        PartInstance* p = *(PartInstance**)(lbl_805FBBE0 + 0xA58 + i * 4);
+        PartInstance* p = *(PartInstance**)(gSaveSystem + 0xA58 + i * 4);
         if (p == NULL) continue;
         u8* rec = b + i * 8;
         rec[0x1FE] = (u8)p->defIndex;
@@ -2133,11 +2134,11 @@ void SaveCaptureSnapshot(u8* snap) {
         rec[0x202] = (u8)p->defect;
     }
     for (s32 i = 0; i < *(s32*)(b + 0x10); i++) {
-        u8* m = *(u8**)(lbl_805FBBE0 + 0xA30 + i * 4);
+        u8* m = *(u8**)(gSaveSystem + 0xA30 + i * 4);
         if (m == NULL) continue;
         u8* mr = b + i * 0x30;
         for (s32 k = 0; k < 5; k++) {
-            mr[0x46 + k] = (u8)LabFindPart(lbl_805FBBE0 + 0xA30, *(PartInstance**)(m + 4 + k * 4));
+            mr[0x46 + k] = (u8)LabFindPart(gSaveSystem + 0xA30, *(PartInstance**)(m + 4 + k * 4));
         }
         *(s32*)(mr + 0x1C) = *(s32*)(m + 0x18);
         *(s32*)(mr + 0x20) = *(s32*)(m + 0x1C);
@@ -2145,7 +2146,7 @@ void SaveCaptureSnapshot(u8* snap) {
         for (s32 j = 0; j < 16; j++) *(u16*)(mr + 0x24 + j * 2) = *(u16*)(m + 0x22 + j * 2);
     }
     // Ingredient counts: 105 bytes, stride 0xC in the save.
-    for (s32 i = 0; i < 0x69; i++) b[0x51C + i] = lbl_805FBBE0[0xBF0 + i * 0xC];
+    for (s32 i = 0; i < 0x69; i++) b[0x51C + i] = gSaveSystem[0xBF0 + i * 0xC];
 }
 }
 

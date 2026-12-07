@@ -135,30 +135,30 @@ extern u8 lbl_80348A10[];                    // 0x80348A10
 extern u32 gTexFormatTable;                     // 0x80348AD0
 extern u8 lbl_80375C48[];                    // 0x80375C48
 extern u8 lbl_80400FF0[];                    // 0x80400FF0
-extern u8 sRendDLs[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
+extern "C" u8 sRendDLs[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
 extern u8 gParticleEffectMgr[];                    // 0x8047C760
 extern u8 gNetPlayerData[];                    // 0x80556E80
-extern u8 lbl_803C4298[];                    // 0x803C4298
+extern u8 gScriptCtx[];                    // 0x803C4298
 extern u32 gFriendDisplayOrder[];                   // 0x803F0E30
 extern u32 gFriendSlotFlags[];                   // 0x803F0F30
 extern u32 gCachedTexImageAddr;                     // 0x8040ADF0
 extern s32 gCachedTlutIndex;                     // 0x8040AE10
 extern s32 gFriendListIndex;                     // 0x805FB35C
 extern s32 gTextureLoadCounter;                     // 0x805FB4B0
-extern s32 lbl_805FB4BC;                     // 0x805FB4BC (DL being recorded)
-extern s32 lbl_805FB4C0;                     // 0x805FB4C0
-extern s32 lbl_805FB4C4;                     // 0x805FB4C4
-extern s32 lbl_805FB4C8;                     // 0x805FB4C8
-extern s32 lbl_805FB4CC;                     // 0x805FB4CC
-extern u8* lbl_805FB4D0;                     // 0x805FB4D0
-extern s32 lbl_805FB4D4;                     // 0x805FB4D4
-extern s32 lbl_805FB4D8;                     // 0x805FB4D8
-extern s32 lbl_805FB4DC;                     // 0x805FB4DC
-extern s32 lbl_805FB4E0;                     // 0x805FB4E0
-extern s32 lbl_805FB4E8;                     // 0x805FB4E8
-extern s32 lbl_805FB4EC;                     // 0x805FB4EC
+extern s32 sRendCurDL;                     // 0x805FB4BC (DL being recorded)
+extern s32 sRendRecording;                     // 0x805FB4C0
+extern s32 sRendDLCapacity;                     // 0x805FB4C4
+extern s32 sRendDLFlushedEnd;                     // 0x805FB4C8
+extern s32 sRendDLBytesLeft;                     // 0x805FB4CC
+extern u8* sRendDLCursor;                     // 0x805FB4D0
+extern s32 sRendDeferSubmit;                     // 0x805FB4D4
+extern s32 sRendDeferHead;                     // 0x805FB4D8
+extern s32 sRendDeferCount;                     // 0x805FB4DC
+extern s32 sRendKeepDLs;                     // 0x805FB4E0
+extern s32 sRendKeptDLCount;                     // 0x805FB4E8
+extern s32 sRendDLBalance;                     // 0x805FB4EC
 extern u8 gGXShadowFlags;                      // 0x805FB50C (GX shadow flags byte)
-extern u8* lbl_805FBBE0;                     // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;                     // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FD6A8;                     // 0x805FD6A8
 extern f32 lbl_805FD800;                     // 0x805FD800 (0.0f)
 extern f32 lbl_805FD808;                     // 0x805FD808
@@ -284,7 +284,7 @@ void LabBooks_8011813C(u8* arg0) {
     char buf[0x100];
     *(s32*)(arg0 + 0x34) = 0;
     for (s32 i = 0; i < 0x69; i++) {
-        u8* rec = lbl_805FBBE0 + i * 0xC;
+        u8* rec = gSaveSystem + i * 0xC;
         s32 type = *(s32*)(rec + 0xBE8);
         if (type != *(s32*)(arg0 + 0x28)) continue;
         if (type == 1) {

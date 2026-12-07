@@ -39,7 +39,7 @@ extern s32 gExperimentSoundCount;          // 0x805FB12C (sound table entry coun
 extern u8* gCurrentExperiment;          // 0x805FB134 (object, tag at +0 == 1)
 
 extern void* gVoiceSfxHandle;        // 0x805FBBAC (voice SFX handle)
-extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FD5DC;          // 0x805FD5DC
 extern f32 lbl_805FD5FC;          // 0x805FD5FC
 extern f32 lbl_805FD600;          // 0x805FD600 (bar width scale)
@@ -249,7 +249,7 @@ void SetFinalExperimentScore(s32 a0) {
     r.zero = 0;
     LabShowBattleResult(gLab, &r);
     if (r.ok != 0) {
-        SaveRewardExperiment(lbl_805FBBE0, *(u32*)((u8*)gLab + 0x48), r.score);
+        SaveRewardExperiment(gSaveSystem, *(u32*)((u8*)gLab + 0x48), r.score);
     }
 }
 

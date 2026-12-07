@@ -18,9 +18,9 @@
 u32* PortPngRead(const char* path, u32* outW, u32* outH, const char** why);   // port_png.cpp
 extern "C" u8* TextureRecord_ReadFromStream(u8* list, u8** cur, const char* nameOverride);        // 0x801840E4 (draft_miss93.cpp)
 extern "C" void TextureOwner_ReleaseSlot(u8* list, u8* tex);                              // 0x8016964C
-extern "C" u8* fn_8016A08C(const char* name);                                // 0x8016A08C: a loaded texture by name
+extern "C" u8* TextureCache_FindByName(const char* name);                                // 0x8016A08C: a loaded texture by name
 extern "C" void DCFlushRange(void* addr, u32 size);
-extern "C" u8* lbl_805FB5A8;                                                 // the shared texture list
+extern "C" u8* gTextureCache;                                                 // the shared texture list
 
 // The names of the textures made from mods' pictures (kept with a savestate: the textures are in it).
 #define MAX_ICONS 96
@@ -104,7 +104,7 @@ std::string Find(const char* name) {
 }  // namespace
 
 extern "C" u8* PortModIcon(const char* name) {
-    if (!name || !lbl_805FB5A8) return NULL;
+    if (!name || !gTextureCache) return NULL;
     const std::string path = Find(name);
     if (path.empty()) return NULL;
     u32 w = 0, h = 0;
@@ -119,7 +119,7 @@ extern "C" u8* PortModIcon(const char* name) {
     free(rgba);
     u8* cur = (u8*)buf.data();
     u8* tex = TextureRecord_ReadFromStream(NULL, &cur, name);
-    if (tex) { TextureOwner_ReleaseSlot(lbl_805FB5A8, tex); Remember(name); }   // as TextureLoadShared does with a loaded one
+    if (tex) { TextureOwner_ReleaseSlot(gTextureCache, tex); Remember(name); }   // as TextureLoadShared does with a loaded one
     PortLog("mods: icon %s from %s (%ux%u)", name, path.c_str(), w, h);
     return tex;
 }
@@ -131,10 +131,10 @@ int PortModIconsReload(void) {
     int changed = 0;
     // PORT_MODICON_LOAD=<name> (tests): the icon is made at a reload, as if a screen had asked for it.
     const char* test = getenv("PORT_MODICON_LOAD");
-    if (test && lbl_805FB5A8 && !fn_8016A08C(test)) PortModIcon(test);
+    if (test && gTextureCache && !TextureCache_FindByName(test)) PortModIcon(test);
     for (int i = 0; i < MAX_ICONS && sMade[i][0]; i++) {
         const std::string path = Find(sMade[i]);
-        u8* tex = !path.empty() && lbl_805FB5A8 ? fn_8016A08C(sMade[i]) : NULL;
+        u8* tex = !path.empty() && gTextureCache ? TextureCache_FindByName(sMade[i]) : NULL;
         if (!tex || tex[4 + 9] != 3) continue;                  // released, or not the RGBA8 texture made above
         const u32 w = *(u16*)(tex + 4), h = *(u16*)(tex + 6), size = *(u32*)(tex + 4 + 0x14);
         u8* data = *(u8**)(tex + 4 + 0x18);

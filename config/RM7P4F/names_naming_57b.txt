@@ -1,0 +1,5 @@
+# naming_57b: names from reading the code/asm (old new  # evidence)
+gPendingParticleList gTextureCacheSecond  # was gPendingParticleList: fn 8016A14C allocates it together with gTextureCache (805FB5A8) as two list heads, and 8016A08C searches it with SearchTextureList after the main list
+fn_8016A14C TextureCache_Create  # allocates and clears the two list-head records gTextureCache / gTextureCacheSecond
+LabBooks_8016A08C TextureCache_FindByName  # SearchTextureList in gTextureCache, then in gTextureCacheSecond when it is a different list
+fn_8016A254 TextureCache_Release  # detaches and releases the gTextureCacheSecond list object and clears gTextureCache

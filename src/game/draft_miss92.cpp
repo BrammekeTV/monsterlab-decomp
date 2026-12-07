@@ -22,21 +22,21 @@ void   fn_80185C94(void* p);                     // 0x80185C94
 void   TextureRelease(void* tex);                // 0x80184028
 void   fn_801732B0(u8* p);                       // 0x801732B0
 
-extern RendDL       sRendDLs[];          // 0x80401108 (display-list buffers)
+extern "C" RendDL       sRendDLs[];          // 0x80401108 (display-list buffers)
 extern RendDLRecord sRendDLRecords[];    // 0x80401ADC (submit records)
 extern s32  gViewportIndex;              // 0x805FB4BC (display list being recorded)
 extern s32  gViewportCount;              // 0x805FB4C0 (1 while recording)
 extern s32  gFrameBudget;                // 0x805FB4C8 (bytes still needing a cache flush start here)
-extern s32  lbl_805FB4C4;                // 0x805FB4C4 (display-list capacity)
-extern s32  lbl_805FB4CC;                // 0x805FB4CC
-extern u8*  lbl_805FB4D0;                // 0x805FB4D0 (display-list write cursor)
-extern s32  lbl_805FB4D4;                // 0x805FB4D4 (defer-submit flag)
-extern s32  lbl_805FB4D8;                // 0x805FB4D8 (defer queue head)
-extern s32  lbl_805FB4DC;                // 0x805FB4DC (defer queue count)
-extern s32  lbl_805FB4E0;                // 0x805FB4E0 (keep-display-lists flag)
+extern s32  sRendDLCapacity;                // 0x805FB4C4 (display-list capacity)
+extern s32  sRendDLBytesLeft;                // 0x805FB4CC
+extern u8*  sRendDLCursor;                // 0x805FB4D0 (display-list write cursor)
+extern s32  sRendDeferSubmit;                // 0x805FB4D4 (defer-submit flag)
+extern s32  sRendDeferHead;                // 0x805FB4D8 (defer queue head)
+extern s32  sRendDeferCount;                // 0x805FB4DC (defer queue count)
+extern s32  sRendKeepDLs;                // 0x805FB4E0 (keep-display-lists flag)
 extern s32  lbl_805FB4E4;                // 0x805FB4E4 (kept display-list ring start)
-extern s32  lbl_805FB4E8;                // 0x805FB4E8 (kept display-list count)
-extern s32  lbl_805FB4EC;                // 0x805FB4EC (display-list balance)
+extern s32  sRendKeptDLCount;                // 0x805FB4E8 (kept display-list count)
+extern s32  sRendDLBalance;                // 0x805FB4EC (display-list balance)
 extern s32  lbl_805FB500;                // 0x805FB500
 extern s32  lbl_805FB504;                // 0x805FB504
 extern u8   gGXShadowFlags;                // 0x805FB50C (GX shadow flags byte)
@@ -49,7 +49,7 @@ extern u8   lbl_8040ADD0[];              // 0x8040ADD0
 extern u8   lbl_8040D500[];              // 0x8040D500 (record passed to fn_8015ECA0)
 extern s32  gViewportWidth;                // 0x805F9234
 extern s32  gViewportHeight;                // 0x805F9238
-extern u8*  lbl_805FB608;                // 0x805FB608 (heap object: alloc fn at +0, free fn at +4)
+extern u8*  gSgMem;                // 0x805FB608 (heap object: alloc fn at +0, free fn at +4)
 }
 
 typedef void* (*HeapAllocFn)(u32 size, u32 align, s32 tag, const char* name, u32 extra);
@@ -63,7 +63,7 @@ extern "C" {
 // floats), and a normalised direction at +0x2C..+0x34 (zeroed when the dot product is ~0).
 // The stack stores to a local matrix/vector in the original are dead and omitted.
 void* fn_80172F70(s32 a, const void* name) {
-    u8* obj = (u8*)(*(HeapAllocFn*)lbl_805FB608)(strlen((const char*)name) + 0x64, 0x10, 0xD, 0, 0);
+    u8* obj = (u8*)(*(HeapAllocFn*)gSgMem)(strlen((const char*)name) + 0x64, 0x10, 0xD, 0, 0);
     *(s32*)(obj + 0x0) = 0x4C;
     strcpy((char*)(obj + 0x60), (const char*)name);
     *(s16*)(obj + 0x10) = (s16)a;
@@ -114,18 +114,18 @@ void DisplayList_End(void) {
     if (unflushed != 0) {
         fn_80142ED0(RendDLGetBase(&sRendDLs[gViewportIndex]) + gFrameBudget, unflushed);
     }
-    if (lbl_805FB4D4 != 0) {
-        lbl_805FB4DC = lbl_805FB4DC + 1;
+    if (sRendDeferSubmit != 0) {
+        sRendDeferCount = sRendDeferCount + 1;
     } else {
-        RendThreadSubmitDL(&sRendDLRecords[gViewportIndex], lbl_805FB4E0 == 0);
+        RendThreadSubmitDL(&sRendDLRecords[gViewportIndex], sRendKeepDLs == 0);
     }
     gViewportCount = 0;
-    lbl_805FB4D0 = NULL;
-    lbl_805FB4C4 = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = 0;
     gFrameBudget = 0;
-    lbl_805FB4CC = 0;
-    if (lbl_805FB4E0 != 0) {
-        lbl_805FB4E8 = lbl_805FB4E8 + 1;
+    sRendDLBytesLeft = 0;
+    if (sRendKeepDLs != 0) {
+        sRendKeptDLCount = sRendKeptDLCount + 1;
     }
     gViewportIndex = gViewportIndex + 1;
     if (gViewportIndex >= 0x11) {
@@ -137,60 +137,60 @@ void DisplayList_End(void) {
 // Flushes any deferred display lists (when the free pool is empty), then starts recording the
 // next display list.
 void DisplayList_Begin(void) {
-    if (lbl_805FB4D4 != 0 && RendHasFreeDL() == 0 && lbl_805FB4D4 != 0) {
+    if (sRendDeferSubmit != 0 && RendHasFreeDL() == 0 && sRendDeferSubmit != 0) {
         RendThreadSync();
-        s32 head = lbl_805FB4D8;
-        s32 count = lbl_805FB4DC;
+        s32 head = sRendDeferHead;
+        s32 count = sRendDeferCount;
         while (count > 0) {
-            RendThreadSubmitDL(&sRendDLRecords[head], lbl_805FB4E0 == 0);
-            head = lbl_805FB4D8 + 1;
-            lbl_805FB4D8 = head;
+            RendThreadSubmitDL(&sRendDLRecords[head], sRendKeepDLs == 0);
+            head = sRendDeferHead + 1;
+            sRendDeferHead = head;
             if (head >= 0x11) {
-                lbl_805FB4D8 = 0;
+                sRendDeferHead = 0;
                 head = 0;
             }
-            count = lbl_805FB4DC - 1;
-            lbl_805FB4DC = count;
+            count = sRendDeferCount - 1;
+            sRendDeferCount = count;
         }
-        lbl_805FB4D4 = 0;
-        lbl_805FB4D8 = 0;
-        lbl_805FB4DC = 0;
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
     }
     RendWaitFreeDL();
     RendDLBegin(&sRendDLs[gViewportIndex], &sRendDLRecords[gViewportIndex]);
     gViewportCount = 1;
-    lbl_805FB4C4 = 0x24000;
+    sRendDLCapacity = 0x24000;
     gFrameBudget = 0x24000;
-    lbl_805FB4CC = 0;
-    lbl_805FB4D0 = RendDLGetBase(&sRendDLs[gViewportIndex]);
-    lbl_805FB4EC = lbl_805FB4EC - 1;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase(&sRendDLs[gViewportIndex]);
+    sRendDLBalance = sRendDLBalance - 1;
 }
 
 // 0x8014E2E4
 // Drains the deferred display lists, then (when the balance is non-negative) resubmits the
 // kept display lists in ring order.
 void DisplayList_DrainDeferred(void) {
-    if (lbl_805FB4D4 != 0) {
+    if (sRendDeferSubmit != 0) {
         RendThreadSync();
-        s32 head = lbl_805FB4D8;
-        s32 count = lbl_805FB4DC;
+        s32 head = sRendDeferHead;
+        s32 count = sRendDeferCount;
         while (count > 0) {
-            RendThreadSubmitDL(&sRendDLRecords[head], lbl_805FB4E0 == 0);
-            head = lbl_805FB4D8 + 1;
-            lbl_805FB4D8 = head;
+            RendThreadSubmitDL(&sRendDLRecords[head], sRendKeepDLs == 0);
+            head = sRendDeferHead + 1;
+            sRendDeferHead = head;
             if (head >= 0x11) {
-                lbl_805FB4D8 = 0;
+                sRendDeferHead = 0;
                 head = 0;
             }
-            count = lbl_805FB4DC - 1;
-            lbl_805FB4DC = count;
+            count = sRendDeferCount - 1;
+            sRendDeferCount = count;
         }
-        lbl_805FB4D4 = 0;
-        lbl_805FB4D8 = 0;
-        lbl_805FB4DC = 0;
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
     }
-    if (lbl_805FB4EC >= 0) {
-        for (s32 i = 0; i < lbl_805FB4E8; i++) {
+    if (sRendDLBalance >= 0) {
+        for (s32 i = 0; i < sRendKeptDLCount; i++) {
             s32 idx = lbl_805FB4E4 + i;
             if (idx >= 0x11) idx -= 0x11;
             RendThreadSubmitDL(&sRendDLRecords[idx], 1);
@@ -409,7 +409,7 @@ void fn_801732B0(u8* arg0) {
     for (s32 i = 0; i < *(s32*)(arg0 + 0x6C); i++) {
         fn_80174C2C(*(u8**)(q + 0x70));
         *(void**)(q + 0x70) = NULL;
-        (*(HeapFreeFn*)(lbl_805FB608 + 4))(*(void**)(q + 0x74), lbl_805FB608);
+        (*(HeapFreeFn*)(gSgMem + 4))(*(void**)(q + 0x74), gSgMem);
         *(void**)(q + 0x74) = NULL;
         q += 8;
     }
@@ -423,7 +423,7 @@ void fn_801732B0(u8* arg0) {
     *(s32*)(arg0 + 0x68) = 0;
     *(s32*)(arg0 + 0x5C) = 0;
     *(s32*)(arg0 + 0x0) = 0;
-    (*(HeapFreeFn*)(lbl_805FB608 + 4))(arg0, lbl_805FB608);
+    (*(HeapFreeFn*)(gSgMem + 4))(arg0, gSgMem);
 }
 
 // 0x80174C2C
@@ -453,7 +453,7 @@ s32 fn_80174C2C(u8* arg0) {
             }
             void* buf = *(void**)(slot + 0x3C);
             if (buf != NULL) {
-                (*(HeapFreeFn*)(lbl_805FB608 + 4))(buf, lbl_805FB608);
+                (*(HeapFreeFn*)(gSgMem + 4))(buf, gSgMem);
                 *(void**)(slot + 0x3C) = NULL;
             }
             u8* sub = *(u8**)(slot + 0x5C);
@@ -466,7 +466,7 @@ s32 fn_80174C2C(u8* arg0) {
                     *(void**)(sub + 0x14) = NULL;
                 }
                 *(s32*)(sub + 0x0) = 0;
-                (*(HeapFreeFn*)(lbl_805FB608 + 4))(sub, lbl_805FB608);
+                (*(HeapFreeFn*)(gSgMem + 4))(sub, gSgMem);
                 *(void**)(slot + 0x5C) = NULL;
             }
             slot += 4;
@@ -481,13 +481,13 @@ s32 fn_80174C2C(u8* arg0) {
                 *(void**)(sub + 0x14) = NULL;
             }
             *(s32*)(sub + 0x0) = 0;
-            (*(HeapFreeFn*)(lbl_805FB608 + 4))(sub, lbl_805FB608);
+            (*(HeapFreeFn*)(gSgMem + 4))(sub, gSgMem);
             *(void**)(arg0 + 0x7C) = NULL;
         }
         (*(OverlayFn*)(lbl_80348F38 + *(u8*)(arg0 + 0xC) * 4 + 0x18))(*(void**)(arg0 + 0x8));
         *(s32*)(arg0 + 0x8) = 0;
         *(s32*)(arg0 + 0x0) = 0;
-        (*(HeapFreeFn*)(lbl_805FB608 + 4))(arg0, lbl_805FB608);
+        (*(HeapFreeFn*)(gSgMem + 4))(arg0, gSgMem);
     }
     return 1;
 }

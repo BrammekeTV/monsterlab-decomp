@@ -151,7 +151,7 @@ this one decision:
 - **`.sir` images load where they were built for.** `GameStart` reads `global_binary.sir` to
   `0x90400000`; its internal pointers are valid as they are (byte-swapped), without relocation.
 
-Two names for one address (`gSaveSystem` in one file, `lbl_805FBBE0` in another), or C linkage
+Two names for one address (`gSaveSystem` in one file, `gSaveSystem` in another), or C linkage
 in one file and C++ in another, resolve to the same place.
 
 The cost: the exe is 32-bit, has a fixed base (`/FIXED /BASE:0x2B000000`) and needs 64-bit
@@ -190,7 +190,7 @@ hint is swapped wrongly until it gets an entry in `port_data.txt`. About 1,300 s
 A global defined in a `.cpp` with its address (`u8 gQuitRequested; ORIG(0x805FB758)`) is
 **moved to that address** at link time: `port_link.py` rewrites the symbol in the object file
 into an absolute one. The storage the compiler reserved stays behind unused. So every global has
-one copy, however code reaches it: by its name, as `lbl_805FB758` from another file, or through
+one copy, however code reaches it: by its name, as `gQuitRequested` from another file, or through
 an address inside a larger object (a draft read the render thread's semaphore as
 `lbl_8040D4C0`, which lies inside `sRend`). Its initial value is the one in `main.dol`, and its
 size is the original's whatever the definition says.

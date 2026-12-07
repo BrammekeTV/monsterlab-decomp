@@ -30,7 +30,7 @@ BOOL   StatusFlags_Test(s32 flags);                              // 0x801F56FC
 void   SirFinishLoad(void* loader, void** handle);          // 0x801E6C44
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 
-extern u8  gIdPool[];                  // 0x8048A8F0
+extern u8  gSirLoader[];                  // 0x8048A8F0
 
 extern u8  gAsyncFileQueue[];             // 0x8048A8B4
 
@@ -102,7 +102,7 @@ void SirFinishLoad(void* loader_, void** handle) {
             }
             if (ent != NULL && SirLoader_PumpRead(ent, 1, 0.01f) == 1) {
                 *(s32*)(ent + 0x4) = 0;
-                RingPopBack(gIdPool);
+                RingPopBack(gSirLoader);
             }
         }
     }

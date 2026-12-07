@@ -1,7 +1,7 @@
 // Engine heap: allocation.
 // Original: fn_801EE7A4, fn_801EEB20 0x801EE7A4 - 0x801EF070 (auto_03_801E73E4_text.s)
 //
-// The engine's heaps (the main heap object at lbl_8047CAC0 and the second one at +0x394) are
+// The engine's heaps (the main heap object at gMainHeap and the second one at +0x394) are
 // Doug Lea's malloc 2.7 with 16-byte alignment: this function is its _int_malloc, fn_801EF070
 // is _int_free, fn_801EF1A8 is malloc_consolidate and fn_801EE7A4 is sYSMALLOc. The layout below
 // is read off the asm.

@@ -29,13 +29,13 @@ extern u8 gGame[];
 extern u8 gWorldState[];
 
 extern "C++" u8 gFlag805FB948;
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
 extern u8 gConnectionLock[];
 extern u8 lbl_80383A88[];
 extern u8 lbl_80383B60[];
-extern s32 gCurrentMemPool;
+extern "C" s32 gCurrentMemPool;
 extern f32 lbl_805FFAB8;
 extern f32 lbl_80600480;
 
@@ -86,7 +86,7 @@ void fn_800084B8(void) {
     if (gFlag805FB948 != 0) {
         u8* world = *(u8**)gWorldState;
         s32 v = *(s32*)(world + 0x8);
-        u8* dst = *(u8**)(lbl_803C4298 + 0x8);
+        u8* dst = *(u8**)(gScriptCtx + 0x8);
         *(s32*)(dst + 0x2C0) = v;
         return;
     }

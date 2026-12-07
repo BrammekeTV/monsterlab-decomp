@@ -48,7 +48,7 @@ extern u8  gGame[];                  // 0x803B53A0
 extern u8  gWorldState[];            // 0x803E6D00 (+0xC frame delta)
 
 extern u8  gLabBooksSections[];           // 0x805FB248 (lab books section table pointer)
-extern u8* lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;             // 0x805FBBE0 (save block pointer)
 
 extern const s32 gLimbEmitterIds[];     // 0x80347A60 (limb index -> emitter id)
 extern const u32 gEmitterIdHash[];     // 0x803881B4 (emitter id -> emitter)

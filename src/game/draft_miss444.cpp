@@ -21,7 +21,7 @@ f64   fn_8033F1F4(f64 x);                                    // 0x8033F1F4 (MSL 
 f64   fn_8033F1F8(f64 x);                                    // 0x8033F1F8 (MSL asin)
 
 extern u8  gGame[];          // 0x803B53A0
-extern u8  lbl_803C4298[];   // 0x803C4298 (+0x38: pad channel)
+extern u8  gScriptCtx[];   // 0x803C4298 (+0x38: pad channel)
 extern f32 lbl_805FB194;     // 0x805FB194
 }
 extern "C++" f32 GetSign10(u8* p);       // 0x80013F70
@@ -179,7 +179,7 @@ void fn_800E0C70(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0x4c) = v;
     } else {
         f32 sx, sy;
-        StickRead(*(s32*)(lbl_803C4298 + 0x38) * 0x10 + 0xe, &sx, &sy);
+        StickRead(*(s32*)(gScriptCtx + 0x38) * 0x10 + 0xe, &sx, &sy);
         sx = (sx < 0.0f) ? -(sx * sx) : sx * sx;
         sy = (sy < 0.0f) ? -(sy * sy) : sy * sy;
         f32 ix = sx, iy = sy, iz = 0.0f;

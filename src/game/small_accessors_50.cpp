@@ -7,7 +7,7 @@
 extern s32 gSaveContinueSlot, gSaveCurrentSlot, lbl_805FB02C, gInputGate, gScriptResultRegister, lbl_805FB420, lbl_805FB42C;
 extern u32 gCurrentScreenHash, gPendingResponseId;
 extern s32 lbl_805FB23C, lbl_805FB3E0, lbl_805FB40C, lbl_805FB44C, gNameEntryState, gPartModelTexture, gPartDefectTexture;
-extern s32 gDefectText, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, lbl_805FBA30;
+extern s32 gDefectText, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, gAudioOverride;
 extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
 extern f32 gSelectedMonsterHealth, lbl_805FB3F4, lbl_805FB3F8, gSelectedMonsterDefense;
 extern u8* gBattle;
@@ -844,13 +844,13 @@ void SavedGameMCSentCallback(u32 a3) {
 
 // 0x801403A0
 void DisableHomeButton(void) {
-    lbl_805FB434 = lbl_805FBA30;
-    lbl_805FBA30 = 1;
+    lbl_805FB434 = gAudioOverride;
+    gAudioOverride = 1;
 }
 
 // 0x801403B4
 void ReturnHomeButton(void) {
-    lbl_805FBA30 = lbl_805FB434;
+    gAudioOverride = lbl_805FB434;
 }
 
 // 0x801D667C

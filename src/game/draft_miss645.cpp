@@ -26,8 +26,8 @@ s32   RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   //
 s32   fn_801C1E04(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist);   // 0x801C1E04
 
 extern u8   gGame[];              // 0x803B53A0
-extern u8   lbl_803C2A20[];       // 0x803C2A20 (3D text queue)
-extern u8   lbl_803C4298[];       // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel, +0x3C: flags)
+extern "C" u8   sSirHeader[];       // 0x803C2A20 (3D text queue)
+extern u8   gScriptCtx[];       // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel, +0x3C: flags)
 
 extern f32 lbl_80347290[];        // 0x80347290
 extern s32 lbl_803472A0[];        // 0x803472A0
@@ -176,7 +176,7 @@ void Stitching_Tile_ReaimStaple(u8* arg0, u8* arg1, u8* arg2) {
 // random orbit parameters (+0x90 flag, +0x94 spin speed, +0x98 distance), positions the camera
 // from the helper at arg0+0x3020 and stores the resulting position/orientation back.
 void Stitching_SetupCamera(u8* arg0) {
-    u8* cam = *(u8**)(lbl_803C4298 + 0x4);
+    u8* cam = *(u8**)(gScriptCtx + 0x4);
     (*(VFnObjInt*)(*(u8**)cam + 0x50))(cam, 0);
     (*(VFnObjInt*)(*(u8**)cam + 0xC))(cam, 6);
 
@@ -241,10 +241,10 @@ void Stitching_SetupCamera(u8* arg0) {
     look[1] = look[1] + off[1];
     look[2] = look[2] + off[2];
 
-    cam = *(u8**)(lbl_803C4298 + 0x4);
+    cam = *(u8**)(gScriptCtx + 0x4);
     (*(VFnObjVec2*)(*(u8**)cam + 0x2C))(cam, look, off);
     (*(VFnObjVec*)(*(u8**)cam + 0x1C))(cam, look);
-    u8* cam2 = *(u8**)(lbl_803C4298 + 0x8);
+    u8* cam2 = *(u8**)(gScriptCtx + 0x8);
     (*(VFnObjFloat*)(*(u8**)cam2 + 0x98))(cam2, lbl_805FE558);
 
     Stitching_Flicker_Update(arg0 + 0x90, lbl_805FE558);
@@ -267,7 +267,7 @@ void Stitching_SetupCamera(u8* arg0) {
     *(f32*)(entry2 + 0x68) = q2.y;
     *(f32*)(entry2 + 0x6C) = q2.z;
     *(f32*)(entry2 + 0x70) = q2.w;
-    cam2 = *(u8**)(lbl_803C4298 + 0x8);
+    cam2 = *(u8**)(gScriptCtx + 0x8);
     (*(VFnObjFloat*)(*(u8**)cam2 + 0x98))(cam2, lbl_805FE558);
 }
 
@@ -284,17 +284,17 @@ void FreeLookCamera_ReadInput(u8* arg0, f32 dt) {
     pan[2] = lbl_805FE830;   // sp18
     f32 sx, sy;              // stick x (spC), y (sp8)
 
-    s32 chan = *(s32*)(lbl_803C4298 + 0x38);
+    s32 chan = *(s32*)(gScriptCtx + 0x38);
     StickRead(chan * 16 + 0xE, &sx, &sy);
 
-    if (PadGetHeld(*(s32*)(lbl_803C4298 + 0x38)) & 0x10) {
+    if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x10) {
         yawIn = sx * GetSign10(gGame + 0xC448);
         pitchIn = -sy * GetSignFlip11(gGame + 0xC448);
-    } else if (PadGetHeld(*(s32*)(lbl_803C4298 + 0x38)) & 0x20) {
+    } else if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x20) {
         pan[0] = sx;
         pan[1] = lbl_805FE830;
         pan[2] = sy;
-    } else if (PadGetHeld(*(s32*)(lbl_803C4298 + 0x38)) & 0x100) {
+    } else if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x100) {
         s32 xDead = 0;
         if (sx > lbl_805FE860 && sx < lbl_805FE864) xDead = 1;
         bool skip = false;
@@ -387,17 +387,17 @@ void FreeLookCamera_ReadInput(u8* arg0, f32 dt) {
 
 // 0x80121508
 // Queues a text string for 3D drawing: appends it (max 64 chars) to the active text buffer
-// (the one at +0x10 or, when bit 1 of the flags at lbl_803C4298+0x3C is set, the one at +0x418)
+// (the one at +0x10 or, when bit 1 of the flags at gScriptCtx+0x3C is set, the one at +0x418)
 // and fills a list node with the screen position (from pixel x/y), two floats and three ints.
 void ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e) {
-    u8* g = lbl_803C2A20;
+    u8* g = sSirHeader;
     if (*(void**)(g + 0x10) == NULL) return;
     if (*(u8*)(g + 0x820) == 0) return;
 
     void* list;
     s32 offOff;    // offset of the buffer fill count
     s32 baseOff;   // offset of the buffer data
-    if ((*(u32*)(lbl_803C4298 + 0x3C) >> 1) & 1) {
+    if ((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1) {
         list = *(void**)(g + 0x418);
         offOff = 0x81C;
         baseOff = 0x41C;

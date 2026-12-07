@@ -59,7 +59,7 @@ void Vec3SetZero(Vec3* out);                // 0x800531A8
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);     // 0x80053370
 
 extern u8   lbl_80478570[];  // 0x80478570 (camera data: axes at +0xC / +0x18, position at +0x3C)
-extern u8   lbl_8047C640[];  // 0x8047C640 (camera)
+extern u8   gCamera[];  // 0x8047C640 (camera)
 extern s32  lbl_805FB720;    // 0x805FB720
 extern s32  lbl_805FB724;    // 0x805FB724
 extern u8*  lbl_805FB728;    // 0x805FB728 (vertex batch start)
@@ -195,7 +195,7 @@ s32 fn_801CC928(u8* e) {
     s32 a = fn_801CBD38(owner);
     if (lbl_805FB720 != a) {
         lbl_805FB720 = a;
-        fn_800446BC(lbl_8047C640, a);
+        fn_800446BC(gCamera, a);
     }
     s32 b = fn_801CCDBC(owner);
     if (lbl_805FB724 != b) {
@@ -326,7 +326,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
     s32 a = fn_801CBD38(owner);
     if (lbl_805FB720 != a) {
         lbl_805FB720 = a;
-        fn_800446BC(lbl_8047C640, a);
+        fn_800446BC(gCamera, a);
     }
     s32 b = fn_801CCDBC(owner);
     if (lbl_805FB724 != b) {

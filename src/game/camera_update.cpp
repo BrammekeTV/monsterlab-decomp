@@ -14,7 +14,7 @@ void fn_800DC514(u8* cam, f32 dt);                                   // 0x800DC5
 void fn_800DD1EC(u8* cam, f32 dt);                                   // 0x800DD1EC
 void fn_800DD8B4(u8* cam, f32 dt);                                   // 0x800DD8B4
 f32  Actor_GroundHeightBelow(u8* zone);                                          // 0x800DE2AC
-extern u8  lbl_803C4298[];         // 0x803C4298 (+0x3C: flags)
+extern u8  gScriptCtx[];         // 0x803C4298 (+0x3C: flags)
 extern f32 gCameraShakeAmount;           // 0x805FB80C (camera shake amount)
 }
 
@@ -29,7 +29,7 @@ typedef void (*CamModeFn)(u8* sub, f32* pos, f32* dir, f32 dt);
 // 0x64 is clear and fn_800DC070 gave a positive blend value, by a part of the way per frame
 // (position) and a limited turn per frame (direction). The up vector is (0,0,1) unless the byte
 // at 0xFC selects the one at 0xF0. Ends with fn_800DD8B4 and the camera shake amount (0xC,
-// reduced by 0x10; zero while bit 1 of lbl_803C4298+0x3C is set).
+// reduced by 0x10; zero while bit 1 of gScriptCtx+0x3C is set).
 //
 // The original also measures the distance from the camera to the two objects at gWorldState+0x10
 // and +0x14 (raised by 0.4) and clamps it to 1.5..2.5 without using the result; that is left out.
@@ -130,7 +130,7 @@ extern "C" void GameCamera_Update(u8* cam, f32 dt) {
         fn_801458B0((f32*)(*(u8**)(cam + 0x4) + 0xC), &y.x, &z.x);
     }
     fn_800DD8B4(cam, dt);
-    if ((*(u32*)(lbl_803C4298 + 0x3C) >> 1) & 1) {
+    if ((*(u32*)(gScriptCtx + 0x3C) >> 1) & 1) {
         gCameraShakeAmount = 0.0f;
         return;
     }

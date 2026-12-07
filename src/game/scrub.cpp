@@ -24,7 +24,7 @@ u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                        
 
 extern void* gLab;                   // 0x805FBBC8
 
-extern u8 lbl_803C4298[];            // level info block
+extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80357F58[];
 
@@ -34,7 +34,7 @@ extern s32 lbl_805FAF9C;
 
 extern s32 lbl_805FAFA0;
 
-extern u8* lbl_805FBBE0;
+extern u8* gSaveSystem;
 
 // Data
 extern s32 lbl_8034760C[];   // 0x8034760C
@@ -304,7 +304,7 @@ void ScrubImage_Update(u8* arg0, u8* arg1, f32 farg0) {
         EnsureVoiceSfx();
         *(s32*)(arg1 + 0xA60) = PlaySound(0x04ED2607u, 0, 0, 0, 1, 0);
     }
-    TimedRumble(*(s32*)(lbl_803C4298 + 0x38), lbl_805FCEC4, 4);
+    TimedRumble(*(s32*)(gScriptCtx + 0x38), lbl_805FCEC4, 4);
 }
 
 // 0x80036B90
@@ -438,12 +438,12 @@ void ScrubImage_MarkStroke(u8* obj, f32* to, f32* from) {
 
 // 0x80037324
 // Constructor of a variant-selecting controller object (hash 0x8F13FF01): picks a variant index
-// (from gLab+0x64, or from the state at lbl_805FBBE0+0x108, random for -1/43), sets the matching
+// (from gLab+0x64, or from the state at gSaveSystem+0x108, random for -1/43), sets the matching
 // global hash lbl_805FAF9C, and finishes via ScrubChallenge_BuildImageList.
 u8* ScrubChallenge_Construct(u8* p) {
     Challenge_Init(p, 9, 0x8F13FF01);
     *(void**)(p + 4) = lbl_80357F58;
-    ScreenspacePositionDetector_Construct(p + 0x90, *(s32*)(lbl_803C4298 + 0x38));
+    ScreenspacePositionDetector_Construct(p + 0x90, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x14C) = 0;
     *(s32*)(p + 0x150) = 0;
     *(s32*)(p + 0x154) = 0;
@@ -480,7 +480,7 @@ u8* ScrubChallenge_Construct(u8* p) {
     }
     if (*(s32*)(p + 0x9A8) == -1) {
         s32 v;
-        switch (*(s32*)(lbl_805FBBE0 + 0x108)) {
+        switch (*(s32*)(gSaveSystem + 0x108)) {
         case -1:
         case 0x2B:
             v = (s32)(RandomU32() % 5);
@@ -719,7 +719,7 @@ void ScrubChallenge_Update(u8* arg0, f32 farg0) {
     }
     if (*(f32*)(arg0 + 0x6C) < lbl_805FCEBC) {
         GameFlowSignal(0x117741C3, 0, 0);
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
         ReleaseHandle((s32*)(arg0 + 0xA60));
         ReleaseHandle((s32*)(arg0 + 0xA5C));
         if (*(s32*)(arg0 + 0x14C) != 0) {
@@ -892,7 +892,7 @@ void ScrubChallenge_AdvanceImage(u8* p) {
     UIElement_AttachAnimPlayer(*(u8**)(p + 0x980), *(u8**)(p + 0x15C), 10);
     if (*(s32*)(p + 0x16C) == *(s32*)(p + 0x168)) {
         GameFlowSignal((s32)0xC608C842, 0, 0);
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
         if (*(s32*)(p + 0xA60) != -1) {
             SoundVoiceHandle_Release(*(s32*)(p + 0xA60));
             *(s32*)(p + 0xA60) = -1;

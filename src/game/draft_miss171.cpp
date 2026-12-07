@@ -16,8 +16,8 @@ s32  FSMTransition_AllowsState(u8* a, s32 b);                                   
 void fn_801BF714(u8* node);                               // 0x801BF714
 
 extern u8    sRendThread[];                                        // 0x8040AEA8
-extern s32   lbl_805FB560;                                         // 0x805FB560
-extern u8*   lbl_805FB608;                                         // 0x805FB608 (allocator object)
+extern s32   sRendQueueWrite;                                         // 0x805FB560
+extern u8*   gSgMem;                                         // 0x805FB608 (allocator object)
 
 extern void* gStringTable2;                                        // 0x805FB90C
 extern f32   lbl_805FF5AC;                                         // 0x805FF5AC (0.0f)
@@ -58,15 +58,15 @@ extern "C" {
 void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     u8* ring = sRendThread + 0x2318;
-    s32 idx = lbl_805FB560;
+    s32 idx = sRendQueueWrite;
     s32 next = idx + 1;
-    lbl_805FB560 = next;
+    sRendQueueWrite = next;
     u8* rec = ring + idx * 0xC;
     *(s32*)rec = 2;
     *(s32*)(rec + 0x4) = value;
     *(s32*)(rec + 0x8) = frame;
     if (next >= 0x40) {
-        lbl_805FB560 = 0;
+        sRendQueueWrite = 0;
     }
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
 }
@@ -76,15 +76,15 @@ void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, 
 void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
     OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
     u8* ring = sRendThread + 0x2318;
-    s32 idx = lbl_805FB560;
+    s32 idx = sRendQueueWrite;
     s32 next = idx + 1;
-    lbl_805FB560 = next;
+    sRendQueueWrite = next;
     u8* rec = ring + idx * 0xC;
     *(s32*)rec = 3;
     *(s32*)(rec + 0x4) = value;
     *(s32*)(rec + 0x8) = frame;
     if (next >= 0x40) {
-        lbl_805FB560 = 0;
+        sRendQueueWrite = 0;
     }
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
 }
@@ -149,7 +149,7 @@ u8* AnimPose_Alloc(s32 kind, s32 count) {
         elemSize = 0xC;
     }
     s32 dataSize = (count * 4 + 0x37) & ~0xF;
-    HeapAllocFn alloc = *(HeapAllocFn*)lbl_805FB608;
+    HeapAllocFn alloc = *(HeapAllocFn*)gSgMem;
     u8* rec = (u8*)alloc(dataSize + elemSize * count, 0x10, 2, 0, 0);
     *(s32*)(rec + 0x0) = 0x50;
     *(s32*)(rec + 0x4) = kind;

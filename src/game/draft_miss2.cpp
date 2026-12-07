@@ -57,11 +57,11 @@ void* AudioListeners_Reset(void* v);                                      // 0x8
 BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
 
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
-extern "C++" View* gMainView;          // 0x805FB75C
+extern "C" View* gMainView;          // 0x805FB75C
 extern u8   gWorldState[];             // 0x803E6D00
 
 extern u8   gParticleEffectMgr[];            // 0x8047C760 (effect manager)
-extern u8   lbl_8047CAC0[];            // 0x8047CAC0 (small-block pool)
+extern u8   gMainHeap[];            // 0x8047CAC0 (small-block pool)
 extern u8   gCameraMatrixCopy[];            // 0x8047D318 (camera matrix copy, 12 floats)
 
 extern u8   gGXCopyFilter;              // 0x805F9212 (copy filter value)
@@ -75,7 +75,7 @@ extern s32  gFreeCountHi;              // 0x805FB7B8 (free count, high word)
 extern s32  gFreeCountLo;              // 0x805FB7BC (free count, low word)
 extern s32  gAllocBytesHi;              // 0x805FB7C0 (allocated bytes, high word)
 extern s32  gAllocBytesLo;              // 0x805FB7C4 (allocated bytes, low word)
-extern u8   lbl_805FB7A8[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
+extern u8   sMemPoolObj[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
 
 extern void* gVoiceSfxHandle;             // 0x805FBBAC (voice SFX handle)
 extern void* lbl_805FB964;             // 0x805FB964 (movie player)
@@ -203,9 +203,9 @@ void* MemAllocSmall(u32 size) {
     gAllocCountHi = (s32)newCntHi;
     gAllocBytesLo = (s32)newByteLo;
     gAllocBytesHi = (s32)newByteHi;
-    void* p = fn_801EEB20(lbl_8047CAC0, size);
-    if (p == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) {
-        p = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
+    void* p = fn_801EEB20(gMainHeap, size);
+    if (p == NULL && *(s32*)(sMemPoolObj + 4) != 0) {
+        p = fn_801EEB20(gMainHeap + 0x394, size);
     }
     return p;
 }
@@ -221,13 +221,13 @@ void MemFreeSmall(void* p) {
     gFreeCountHi = (s32)(cntHi + (newLo < cntLo ? 1u : 0u));
     if (p == NULL) return;
     u8* a = (u8*)p;
-    if (a >= *(u8**)(lbl_8047CAC0 + 0x37C) - 0x10 && a < *(u8**)(lbl_8047CAC0 + 0x384)) {
-        fn_801EF070(lbl_8047CAC0, p);
+    if (a >= *(u8**)(gMainHeap + 0x37C) - 0x10 && a < *(u8**)(gMainHeap + 0x384)) {
+        fn_801EF070(gMainHeap, p);
         return;
     }
-    if (*(s32*)(lbl_805FB7A8 + 4) == 0) return;
-    if (a >= *(u8**)(lbl_8047CAC0 + 0x710) - 0x10 && a < *(u8**)(lbl_8047CAC0 + 0x718)) {
-        fn_801EF070(lbl_8047CAC0 + 0x394, p);
+    if (*(s32*)(sMemPoolObj + 4) == 0) return;
+    if (a >= *(u8**)(gMainHeap + 0x710) - 0x10 && a < *(u8**)(gMainHeap + 0x718)) {
+        fn_801EF070(gMainHeap + 0x394, p);
     }
 }
 

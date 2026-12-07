@@ -7,7 +7,7 @@
 #include "revolution.h"
 #include "engine/math.h"
 
-extern "C++" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
 void ShadowDepthWrite_Disable(void);         // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
 extern "C" {
@@ -67,7 +67,7 @@ extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
-extern u8  lbl_8047C640[];     // 0x8047C640 (camera)
+extern u8  gCamera[];     // 0x8047C640 (camera)
 extern u8  gCameraFacingMatrix[];     // 0x8047D1E8 (camera-facing 3x4 matrix, 12 floats)
 extern u8  gViewMatrixCopy[];     // 0x8047D218 (view matrix copy, 12 floats)
 extern u8  gBeamRingVerts[];     // 0x8047D498 (34 x 0x10-byte colour/vertex records)
@@ -75,12 +75,12 @@ extern u8  gAsyncFileQueue[];     // 0x8048A8B4 (async read queue)
 extern u32 gViewMatrixMode;       // 0x805F9614 (view matrix mode)
 extern u32 gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
 extern s32 gTextureLoadCounter;       // 0x805FB4B0
-extern s32 lbl_805FB4BC;       // 0x805FB4BC (current viewport index)
-extern s32 lbl_805FB4C0;       // 0x805FB4C0 (display-list recording flag)
-extern s32 lbl_805FB4C4;       // 0x805FB4C4 (vertex buffer write offset)
-extern s32 lbl_805FB4C8;       // 0x805FB4C8 (render budget)
-extern s32 lbl_805FB4CC;       // 0x805FB4CC (vertex buffer bytes left)
-extern u8* lbl_805FB4D0;       // 0x805FB4D0 (vertex buffer base)
+extern s32 sRendCurDL;       // 0x805FB4BC (current viewport index)
+extern s32 sRendRecording;       // 0x805FB4C0 (display-list recording flag)
+extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
+extern s32 sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
+extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
+extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8  gBeamColorTableReady;       // 0x805FB82C (beam colour table initialised)
 }
@@ -280,7 +280,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
 // Returns the 3x4 view matrix block: a copy of the camera's matrix, or (mode 0) that matrix with the
 // x axis column of every row negated and composed with the current camera record into a second block.
 u8* Camera_GetViewMatrix(void) {
-    f32* src = (f32*)fn_801D6790(lbl_8047C640);
+    f32* src = (f32*)fn_801D6790(gCamera);
     f32 sv[12];
     for (s32 i = 0; i < 12; i++) sv[i] = src[i];
     f32* view = (f32*)gViewMatrixCopy;
@@ -349,11 +349,11 @@ void LineStrip_DrawTextured(u8* arg0) {
 
     s32 count3 = (s32)(*(u32*)(arg0 + 0x208) * 3);
     s32 size = (count3 * 0x18 + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < size) fn_8014E3EC(size);
-    s32 pos = lbl_805FB4C4;
-    u8* base = lbl_805FB4D0;
-    lbl_805FB4C4 = pos + size;
-    lbl_805FB4CC = lbl_805FB4CC - size;
+    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    s32 pos = sRendDLCapacity;
+    u8* base = sRendDLCursor;
+    sRendDLCapacity = pos + size;
+    sRendDLBytesLeft = sRendDLBytesLeft - size;
     u8* dst = base + pos;
     if (dst == NULL) return;
 
@@ -375,7 +375,7 @@ void LineStrip_DrawTextured(u8* arg0) {
 
     u8* f = *(u8**)(arg0 + 0x34);
     if (f != NULL) {
-        if (lbl_805FB4C0 != 0 && DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x10C0 > lbl_805FB4C8) {
+        if (sRendRecording != 0 && DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
             Rend_NextDisplayList();
         }
         if (!(gGXShadowFlags & 2)) {
@@ -433,13 +433,13 @@ void LineStrip_DrawPlain(u8* arg0) {
 
     s32 count3 = (s32)(*(u32*)(arg0 + 0x208) * 3);
     s32 size = (count3 * 0x10 + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < size) fn_8014E3EC(size);
+    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
     u8 flags = gGXShadowFlags;
-    s32 left = lbl_805FB4CC - size;
-    s32 pos = lbl_805FB4C4;
-    u8* base = lbl_805FB4D0;
-    lbl_805FB4CC = left;
-    lbl_805FB4C4 = pos + size;
+    s32 left = sRendDLBytesLeft - size;
+    s32 pos = sRendDLCapacity;
+    u8* base = sRendDLCursor;
+    sRendDLBytesLeft = left;
+    sRendDLCapacity = pos + size;
     u8* dst = base + pos;
     if (flags & 2) {
         gGXShadowFlags = flags & ~2;

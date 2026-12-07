@@ -28,7 +28,7 @@ int    SysSprintf(char* buf, const char* fmt, ...);
 
 BOOL   fn_8013E464(void);                                                                       // 0x8013E464
 void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                                                           // 0x8016964C
-u8*    fn_8016A08C(const char* name);                                                           // 0x8016A08C (texture cache lookup)
+u8*    TextureCache_FindByName(const char* name);                                                           // 0x8016A08C (texture cache lookup)
 void fn_8016A2B8(u8* p);                                                                       // 0x8016A2B8
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                                                // 0x8016B5E0
 u8*    fn_8016B724(u8* obj, s32 a, const char* name);                                           // 0x8016B724
@@ -39,13 +39,13 @@ BOOL   ScreenSet_HasScreen(void* set, void* w);                                 
 char*  fn_801D8ADC(char* s);                                                                    // 0x801D8ADC
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
 
-extern u8          gIdPool[];                // 0x8048A8F0
+extern u8          gSirLoader[];                // 0x8048A8F0
 extern u8          gWorldState[];            // 0x803E6D00
 
 extern f32         lbl_80345FC0[];           // 0x80345FC0 (3 floats)
 extern u8          gTextureSlots[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 
-extern MEMAllocator lbl_803F2870;            // 0x803F2870
+extern "C" MEMAllocator gSysAllocator;            // 0x803F2870
 extern const char  gStrSharedTexture[];           // 0x8036C8DC (name for the ".sir" format)
 
 extern const char  gSirNameFormat[];           // 0x805F8EB8 (".sir" file name format)
@@ -60,8 +60,8 @@ extern s32         gNextTextureSlot;             // 0x805FB230
 extern s32         gTextureSlotsInUse;             // 0x805FB234
 extern u8*         gNameEntryState;             // 0x805FB2B8 name entry state (0x18 bytes)
 
-extern u8*         lbl_805FB5A8;             // 0x805FB5A8 (texture manager)
-extern u8*         lbl_805FB608;             // 0x805FB608 (heap-like object, free function at +4)
+extern u8*         gTextureCache;             // 0x805FB5A8 (texture manager)
+extern u8*         gSgMem;             // 0x805FB608 (heap-like object, free function at +4)
 
 extern "C" u8* PortModIcon(const char* name);   // PC port
 
@@ -77,9 +77,9 @@ void* TextureLoadShared(const char* name) {
 
     u32 hash = StringHash(name);
     SysSprintf(path1, gSirNameFormat, gStrSharedTexture);
-    s32 id = fn_801E5F48(gIdPool, path1, hash);
+    s32 id = fn_801E5F48(gSirLoader, path1, hash);
     char* shortName = fn_801D8ADC((char*)name);
-    u8* tex = fn_8016A08C(shortName);
+    u8* tex = TextureCache_FindByName(shortName);
     if (tex != NULL) {
         *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
         return tex;
@@ -94,7 +94,7 @@ void* TextureLoadShared(const char* name) {
         gTextureSlotsInUse = 0;
         lbl_805FB228 = 0;
         for (s32 i = 0; i < 0x7D0; i++) {
-            *(void**)rec = IdPoolNext(gIdPool);
+            *(void**)rec = IdPoolNext(gSirLoader);
             *(s32*)(rec + 0x4) = 0;
             *(s32*)(rec + 0x38) = 0;
             SysSprintf((char*)(rec + 8), gIdNameFormat);
@@ -102,26 +102,26 @@ void* TextureLoadShared(const char* name) {
             rec += 0x40;
         }
         if (gTextureLoadBuffer == NULL) {
-            u8* buf = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0xC0000);
+            u8* buf = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0xC0000);
             lbl_805FB224 = buf;
             gTextureLoadBuffer = buf;
         }
     }
     u8* dst = gTextureLoadBuffer;
     SysSprintf(path2, gSirNameFormat, gStrSharedTexture);
-    void* loaded = SirLoad(gIdPool, path2, dst, 0xC0000, (s32)hash);
+    void* loaded = SirLoad(gSirLoader, path2, dst, 0xC0000, (s32)hash);
     BOOL ok;
     if (loaded == (void*)-1) {
         ok = FALSE;
     } else {
         handle = loaded;
-        SirFinishLoad(gIdPool, &handle);
+        SirFinishLoad(gSirLoader, &handle);
         ok = TRUE;
     }
     if (ok) {
         CheckWiiFileVersion(obj, gTextureLoadBuffer, id);
         tex = fn_8016B724(obj, 0, shortName);
-        if (tex != NULL) TextureOwner_ReleaseSlot(lbl_805FB5A8, tex);
+        if (tex != NULL) TextureOwner_ReleaseSlot(gTextureCache, tex);
     }
     return tex;
 }
@@ -172,7 +172,7 @@ static void FreeUiSlot(u8* obj) {
         *(void**)(obj + 0x14) = NULL;
     }
     *(s32*)obj = 0;
-    (*(FreeFn*)(lbl_805FB608 + 4))(obj, lbl_805FB608);
+    (*(FreeFn*)(gSgMem + 4))(obj, gSgMem);
 }
 
 // 0x8018A78C

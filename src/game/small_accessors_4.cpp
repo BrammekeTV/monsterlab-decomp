@@ -9,14 +9,14 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern u8  lbl_803C4298[];        // 0x803C4298 (level info block: +0x38 the controller)
+extern u8  gScriptCtx[];        // 0x803C4298 (level info block: +0x38 the controller)
 extern u8  gLastRandomRoll[];        // 0x805FB1E8 (last random roll)
 extern u8  gIsPlaytest[];        // 0x805FB1F4 (playtest flag)
 extern u8  lbl_805FB1A1[];        // 0x805FB1A1 (camera moving flag)
 extern u8  gSaveContinueSlot[];        // 0x805FB2CC (continue slot)
 extern u8  gSaveCurrentSlot[];        // 0x805FB2C8 (current slot)
 
-extern u8* lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 // The script passes object addresses as integers (Win32 build: pointers are 32-bit).
 static inline u8* Obj(u32 a) { return (u8*)(uintptr_t)a; }
@@ -35,7 +35,7 @@ void SetEntityHealth(void* a3, f32 f1) {
 
 // 0x800E965C
 s32 GetCurrentController(void) {
-    return *(s32*)(lbl_803C4298 + 0x38);
+    return *(s32*)(gScriptCtx + 0x38);
 }
 
 // 0x800ED3F8
@@ -66,7 +66,7 @@ s32 SaveManager_GetCurrentSlot(void) {
 // 0x80221E9C
 void SetGameProgressMarker(BOOL a3) {
     // the marker is the word at +0x118 of the save block
-    *(u32*)(lbl_805FBBE0 + 0x118) = (u32)a3;
+    *(u32*)(gSaveSystem + 0x118) = (u32)a3;
 }
 
 // The save block functions keep C linkage: the callers declare them that way.

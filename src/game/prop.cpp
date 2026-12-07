@@ -81,7 +81,7 @@ void  fn_801C5CC0(u8* obj, f32* a, f32* b);                           // 0x801C5
 
 extern u8 gWorldState[];                  // 0x803E6D00
 
-extern u8 lbl_803C4298[];                 // 0x803C4298
+extern u8 gScriptCtx[];                 // 0x803C4298
 
 extern u8 gLaserLocators[];                 // 0x805FB1D8 (2 entries of 4 bytes: u16 flags, u8 locator index)
 
@@ -824,7 +824,7 @@ void Prop_UpdateLocatorBeams(u8* self) {
             end[2] = hit[2];
         }
         if (gLaserEffects[i] != NULL) {
-            u8* tp = *(u8**)(*(u8**)(lbl_803C4298 + 4) + 4);
+            u8* tp = *(u8**)(*(u8**)(gScriptCtx + 4) + 4);
             f32 vx = *(f32*)(tp + 0x0) - p[0];
             f32 vy = *(f32*)(tp + 0x4) - p[1];
             f32 vz = *(f32*)(tp + 0x8) - p[2];

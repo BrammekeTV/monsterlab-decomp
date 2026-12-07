@@ -28,7 +28,7 @@ void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                             
 void* memset(void* p, int c, unsigned long n);
 s32  rand(void);
 extern u8  gWorldState[];       // 0x803E6D00 (first word: world block pointer)
-extern u8  lbl_803C4298[];      // 0x803C4298
+extern u8  gScriptCtx[];      // 0x803C4298
 extern u8  gParticleEffectMgr[];      // 0x8047C760 (effect manager)
 extern u8  gEffectTable[];      // 0x8047C7AC
 extern s32 lbl_805FB6B8;        // 0x805FB6B8
@@ -381,7 +381,7 @@ s32 fn_800637AC(u8* p, u8* arg1) {
     if (flags & 0x2000) {
         // Direction towards the camera target.
         u8* tr = *(u8**)(p + 0x4);
-        u8* tgt = *(u8**)(*(u8**)(lbl_803C4298 + 4) + 4);
+        u8* tgt = *(u8**)(*(u8**)(gScriptCtx + 4) + 4);
         f32 d[3];
         f32 v[3];
         f32 c[3];

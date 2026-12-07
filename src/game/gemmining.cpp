@@ -113,7 +113,7 @@ extern f32 lbl_805FCD5C;     // 0x805FCD5C (2.0f)
 
 extern "C++" void* gEventMgr;
 
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 
 extern "C" {
 void StopRumble(s32 chan);
@@ -377,7 +377,7 @@ void GemMining_Update(u8* p, f32 dt) {
         EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0xC608C842u, 0, 0, 1, 0);
     }
     if (*(f32*)(p + 0x6C) < lbl_805FCD08) {
-        StopRumble(*(s32*)(lbl_803C4298 + 0x38));
+        StopRumble(*(s32*)(gScriptCtx + 0x38));
         EventSend(gEventMgr, *(void**)(p + 0x90), NULL, 0x117741C3u, 0, 0, 1, 0);
     }
 
@@ -426,9 +426,9 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(u8*)(arg0 + 0x41) = 1;
     *(s32*)(arg0 + 0x44) = 0;
     *(s32*)(arg0 + 0x48) = 1;
-    s32 rumble = *(s32*)(lbl_803C4298 + 0x38);
+    s32 rumble = *(s32*)(gScriptCtx + 0x38);
     ScreenspacePositionDetector_Construct(arg0 + 0x4C, rumble);
-    DirectionalSpikeRecognizer_Construct(arg0 + 0x108, *(s32*)(lbl_803C4298 + 0x38));
+    DirectionalSpikeRecognizer_Construct(arg0 + 0x108, *(s32*)(gScriptCtx + 0x38));
     // (the original has an empty loop over +0x58C..+0x598 here)
     *(void**)(arg0 + 0x598) = NULL;
     *(void**)(arg0 + 0x59C) = NULL;
@@ -451,7 +451,7 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     *(f32*)(arg0 + 0x58C) = nx;
     *(f32*)(arg0 + 0x590) = ny;
     *(f32*)(arg0 + 0x594) = nz;
-    *(s32*)(arg0 + 0x10C) = *(s32*)(lbl_803C4298 + 0x38);
+    *(s32*)(arg0 + 0x10C) = *(s32*)(gScriptCtx + 0x38);
     *(s32*)(arg0 + 0x1A0) = 1;
     MultidirectionalSpikeRecognizer_SetDirections(arg0 + 0x108, arg0 + 0x58C, 1);
     *(f32*)(arg0 + 0x19C) = 0.00001f;
@@ -528,7 +528,7 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
                 gVoiceSfxHandle = v;
             }
             PlaySound(0x7336F883u, 0, 0, 0, 0, 0);
-            TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.2f, 4);
+            TimedRumble(*(s32*)(gScriptCtx + 0x38), 0.2f, 4);
             Gem_Shake(*(u8**)(arg0 + 0x10));
             u8* t = *(u8**)(arg0 + 0x10);
             u8* fx = *(u8**)(arg0 + 0x598);

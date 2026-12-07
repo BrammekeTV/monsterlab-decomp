@@ -52,7 +52,7 @@ extern ScriptFunc gScriptFuncs[];    // 0x80484230
 extern s32  gAudioIdentityTable[];          // 0x8055C578 (256-entry identity table)
 extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
 
-extern u8   lbl_8047CAC0[];          // 0x8047CAC0 (main heap; second heap at +0x394)
+extern u8   gMainHeap[];          // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8   gSoundVoiceRecords[];          // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
 extern s32  gEventFallbackScriptIndex;            // script function index for the fallback call
@@ -60,14 +60,14 @@ extern s32  gScriptFuncCapacity;            // 0x805F9650 (script table capacity
 extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count)
 extern u8*  gAnimSetTable;            // 0x805FB698 (anim set table: first word is the count)
 extern s32  lbl_805FB6B8;            // 0x805FB6B8
-extern u8   lbl_805FB7A8[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
+extern u8   sMemPoolObj[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
 extern u32  gAllocCountHi;            // 0x805FB7B0 (alloc count, high word)
 extern u32  gAllocCountLo;            // 0x805FB7B4 (alloc count, low word)
 extern u32  gFreeCountHi;            // 0x805FB7B8 (free count, high word)
 extern u32  gFreeCountLo;            // 0x805FB7BC (free count, low word)
 extern u32  gAllocBytesHi;            // 0x805FB7C0 (alloc bytes, high word)
 extern u32  gAllocBytesLo;            // 0x805FB7C4 (alloc bytes, low word)
-extern u8*  lbl_805FB888;            // 0x805FB888 (table for zone id 0x1FF)
+extern u8*  gGlobalBinaryField844;            // 0x805FB888 (table for zone id 0x1FF)
 extern u8*  lbl_805FB95C;            // 0x805FB95C (event pool)
 extern void* lbl_805FB964;           // 0x805FB964 (object with a virtual ready check at vtable +0x34)
 extern s32  lbl_805FB970;            // 0x805FB970
@@ -175,19 +175,19 @@ void EventSendTo(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5) {
 // Allocates size bytes: before the heaps exist it sets up the MEM2 heap and falls back to malloc;
 // otherwise counts the allocation and allocates from the main heap, then the second heap.
 void* MemAllocCounted(s32 size) {
-    if (*(void**)lbl_805FB7A8 == NULL) {
+    if (*(void**)sMemPoolObj == NULL) {
         SysInit();
-        if (*(void**)lbl_805FB7A8 == NULL) {
+        if (*(void**)sMemPoolObj == NULL) {
             void* base = SysAllocMEM2Block(0x03380000);
-            *(void**)lbl_805FB7A8 = base;
-            HeapInit((u8*)lbl_8047CAC0, (u8*)base, (u32)((u8*)0x90400000 - (u8*)base));
+            *(void**)sMemPoolObj = base;
+            HeapInit((u8*)gMainHeap, (u8*)base, (u32)((u8*)0x90400000 - (u8*)base));
         }
         return fn_80330D80(size);
     }
     Add64(&gAllocCountHi, &gAllocCountLo, 1);
     Add64(&gAllocBytesHi, &gAllocBytesLo, (u32)size);
-    void* r = fn_801EEB20(lbl_8047CAC0, (u32)size);
-    if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EEB20(lbl_8047CAC0 + 0x394, (u32)size);
+    void* r = fn_801EEB20(gMainHeap, (u32)size);
+    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, (u32)size);
     return r;
 }
 
@@ -197,12 +197,12 @@ void BufferFree(void* p) {
     u8* b = (u8*)p;
     if (b == NULL || MemOwnsPointer(b) != 0) return;
     Add64(&gFreeCountHi, &gFreeCountLo, 1);
-    if (InHeap(lbl_8047CAC0, 0x37C, 0x384, b)) {
-        fn_801EF070(lbl_8047CAC0, b);
+    if (InHeap(gMainHeap, 0x37C, 0x384, b)) {
+        fn_801EF070(gMainHeap, b);
         return;
     }
-    if (*(s32*)(lbl_805FB7A8 + 4) != 0 && InHeap(lbl_8047CAC0, 0x710, 0x718, b)) {
-        fn_801EF070(lbl_8047CAC0 + 0x394, b);
+    if (*(s32*)(sMemPoolObj + 4) != 0 && InHeap(gMainHeap, 0x710, 0x718, b)) {
+        fn_801EF070(gMainHeap + 0x394, b);
     }
 }
 
@@ -315,8 +315,8 @@ void* EventPost(s32 id, void* sender) {
 // Allocates size bytes from the main heap (then the second heap), counts the allocation, and
 // fills the block with the 0x7F800001 debug pattern.
 void* MemAllocDefault(u32 size) {
-    void* r = fn_801EEB20(lbl_8047CAC0, size);
-    if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
+    void* r = fn_801EEB20(gMainHeap, size);
+    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, size);
     Add64(&gAllocCountHi, &gAllocCountLo, 1);
     Add64(&gAllocBytesHi, &gAllocBytesLo, size);
     if (r != NULL && size >= 4) {
@@ -414,7 +414,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2) {
         if (ZoneIsLoaded(gWorldState, zone) != 0) {
             u8* tbl = NULL;
             if (zone == 0x1FF) {
-                tbl = lbl_805FB888;
+                tbl = gGlobalBinaryField844;
             } else if (zone >= 0) {
                 s32 sum = GlobalSetting(0x80);
                 sum += GlobalSetting(0x68);
@@ -488,12 +488,12 @@ void operator_delete(void* p) {
     u8* b = (u8*)p;
     Add64(&gFreeCountHi, &gFreeCountLo, 1);
     if (b == NULL) return;
-    if (InHeap(lbl_8047CAC0, 0x37C, 0x384, b)) {
-        fn_801EF070(lbl_8047CAC0, b);
+    if (InHeap(gMainHeap, 0x37C, 0x384, b)) {
+        fn_801EF070(gMainHeap, b);
         return;
     }
-    if (*(s32*)(lbl_805FB7A8 + 4) == 0) return;
-    if (InHeap(lbl_8047CAC0, 0x710, 0x718, b)) fn_801EF070(lbl_8047CAC0 + 0x394, b);
+    if (*(s32*)(sMemPoolObj + 4) == 0) return;
+    if (InHeap(gMainHeap, 0x710, 0x718, b)) fn_801EF070(gMainHeap + 0x394, b);
 }
 
 // 0x801EB704

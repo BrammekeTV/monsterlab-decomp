@@ -76,7 +76,7 @@ extern const char lbl_805F93C0[];
 
 extern const char lbl_805F93C8[];
 
-extern u8* lbl_805FB5A8;
+extern u8* gTextureCache;
 
 char* strcpy(char* d, const char* s);
 }
@@ -426,7 +426,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
         return 0;
     }
     CheckWiiFileVersion(state, buf, size);
-    list = lbl_805FB5A8;
+    list = gTextureCache;
     *(s32*)(arg0 + 0x124) = 0;
     for (;;) {
         s32 t = fn_8016B6DC(state);

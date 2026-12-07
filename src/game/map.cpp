@@ -102,7 +102,7 @@ void RenderObjectWorld_Construct(u8* p);                                        
 
 void fn_801DB160(u8* p);                                              // 0x801DB160
 
-extern u8 lbl_803C4298[];                    // 0x803C4298
+extern u8 gScriptCtx[];                    // 0x803C4298
 }
 
 extern "C++" s32 gZoneResourceSize;
@@ -210,12 +210,12 @@ BOOL  fn_801E5E24(u8* p);
 
 void  BoundsOfFourPoints(u8* p, Vec3* a, Vec3* b);                                // 0x801F1A48
 
-extern s32 lbl_805FB30C;             // 0x805FB30C (world object count)
+extern s32 sZoneBudget;             // 0x805FB30C (world object count)
 
 extern u8  gAsyncFileQueue[];           // 0x8048A8B4
 }
 
-extern u8  gIdPool[];                // 0x8048A8F0
+extern u8  gSirLoader[];                // 0x8048A8F0
 
 extern u32 sLoadFrames;              // 0x805FB2F8
 
@@ -272,7 +272,6 @@ void  TemplateTable_Teardown(u8* p);                                            
 
 s32   fn_80133134(void* world, s32 zone);                         // 0x80133134
 
-extern u32  lbl_805F81C0;          // 0x805F81C0 (movie state word)
 
 }
 
@@ -347,9 +346,9 @@ void  GameUpdateCountdownTimer(u8* p, f32 dt);                       // 0x80012C
 
 extern const char gStrZoneLoadQueueFull[];   // 0x80375BDC (ZoneLoadAsync: queue full message)
 
-extern u8* lbl_805FBBE0;            // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 
-extern f32 lbl_805FB918;            // 0x805FB918
+extern f32 gFrameTime;            // 0x805FB918
 
 void operator_delete(void* p);                                    // 0x801D426C
 
@@ -1522,13 +1521,13 @@ extern "C" s32 fn_800D83B0(u8* a3) {
 
 extern "C" {
 // 0x800D83C8
-// Per-frame world/HUD update (only in state 5 of lbl_803C4298, and only when the object at
+// Per-frame world/HUD update (only in state 5 of gScriptCtx, and only when the object at
 // gGame+0xD614, if used, allows it): shows queued conversations, updates the HUD screens, runs
 // the session updates and counts down the timer at gGame+0x7CC.
 void WorldUpdate(u8* world, int unused, f32 dt) {
     u8* obj = NULL;
     if (*(s32*)(world + 0x28) == 2) obj = *(u8**)(gGame + 0xD614);
-    if (*(s32*)(lbl_803C4298 + 0x18) != 5) return;
+    if (*(s32*)(gScriptCtx + 0x18) != 5) return;
     if (!(obj == NULL || *(s32*)(obj + 0xa00) != 0)) return;
 
     u8* hud = *(u8**)(world + 0x44);
@@ -1544,7 +1543,7 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
     }
     if (*(s32*)(*(u8**)(world + 0x44) + 0x42c) != 0) fn_8001B128(*(u8**)(world + 0x44));
     s32 pending = *(s32*)(world + 0x38);
-    if (pending != 0 && *(s32*)(world + 0x28) != 4 && *(s32*)(lbl_805FBBE0 + 0xa1c) == 0) {
+    if (pending != 0 && *(s32*)(world + 0x28) != 4 && *(s32*)(gSaveSystem + 0xa1c) == 0) {
         HudShowConversation(*(u8**)(world + 0x44), pending);
         *(s32*)(world + 0x38) = 0;
     }
@@ -1565,7 +1564,7 @@ void WorldUpdate(u8* world, int unused, f32 dt) {
     GameUpdateCountdownTimer(gGame + 0x5c8, dt);
     f32 t = *(f32*)(gGame + 0x7cc);
     if (t > 0.0f) {
-        t = t - lbl_805FB918;
+        t = t - gFrameTime;
         *(f32*)(gGame + 0x7cc) = t;
         if (t <= 0.0f) *(f32*)(gGame + 0x7cc) = 0.0f;
     }
@@ -1692,21 +1691,21 @@ void WorldReset(u8* self, s32 flag) {
             u8* e = fn_80138864(self, i);
             if (e != NULL) {
                 s32 pending = 0;
-                if (*(s32*)(e + 0x4) == 1 && *(void**)(e + 0x20) != IdPoolNext(gIdPool)) pending = 1;
+                if (*(s32*)(e + 0x4) == 1 && *(void**)(e + 0x20) != IdPoolNext(gSirLoader)) pending = 1;
                 if (pending != 0) busy = 1;
             }
         }
-        if (fn_801E5E24(gIdPool) == 0) busy = 0;
+        if (fn_801E5E24(gSirLoader) == 0) busy = 0;
         if (busy != 0) {
             if (first != 0) {
-                ZoneLog(gIdPool, "World::Reset waiting...");
+                ZoneLog(gSirLoader, "World::Reset waiting...");
                 first = 0;
             }
             AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
-            fn_801E5C3C(gIdPool, 1, 0.01f);
+            fn_801E5C3C(gSirLoader, 1, 0.01f);
         }
     }
-    if (first == 0) ZoneLog(gIdPool, "World::Reset wait finished");
+    if (first == 0) ZoneLog(gSirLoader, "World::Reset wait finished");
     fn_8004CEE8(NULL);
     ReleasePendingSlots(self);
     for (i = 0; i < WorldSlotCount(); i++) {
@@ -1960,9 +1959,9 @@ void WorldPostUpdate(u8* arg0) {
 
     s32 total = 0;       // running total of dynamic objects (r21)
     s32 visited = 0;     // zones visited (r25)
-    for (s32 i = 0; i < lbl_805FB30C + 1; i++) {
+    for (s32 i = 0; i < sZoneBudget + 1; i++) {
         s32 zone = -1;
-        if (lbl_805FB30C == i) {
+        if (sZoneBudget == i) {
             zone = 0;
         } else {
             u8* e = *(u8**)(gWorldState + 0xb0) + i * 0x30;
@@ -2318,14 +2317,14 @@ BOOL ZoneIsLoaded(void* world, s32 zone) {
             return 0;
         }
     }
-    if (lbl_805F81C0 == 0 || lbl_805F81C0 == 3) {
+    if (gGameMode == 0 || gGameMode == 3) {
         if (zone <= *(s32*)(*(u8**)w + 0x4)) {
             u8* rec = *(u8**)(w + 0xB0) + fn_801D3A60(zone) * 0x30;
             if (*(s32*)(rec + 0x4) == 6 && zone == *(s32*)(rec + 0x8)) return 1;
         }
         return 0;
     }
-    if (lbl_805F81C0 == 2 && zone == 1) return 1;
+    if (gGameMode == 2 && zone == 1) return 1;
     return 0;
 }
 
@@ -2533,7 +2532,7 @@ void Entity_ConstructByType(u8* obj, s32 arg1, s32 arg2) {
     u8* helper = *(u8**)(obj + 0xA4);
     if (helper != NULL) {
         u8* hc = *(u8**)(helper + 0x4);
-        if (hc != NULL) *(u32*)(hc + 0x18) = *(u32*)(lbl_803C4298 + 0x38);
+        if (hc != NULL) *(u32*)(hc + 0x18) = *(u32*)(gScriptCtx + 0x38);
         u8** h0 = *(u8***)helper;
         if (h0 != NULL && *h0 != NULL) FSM_Fixup(*h0);
     }
@@ -2884,7 +2883,7 @@ void WorldCheckZoneStreaming(u8* self) {
         s32 slot = fn_801D3A60(zone);
         s32 id;
         s32 prev;
-        if (slot >= 0 && slot < lbl_805FB30C) {
+        if (slot >= 0 && slot < sZoneBudget) {
             u8* e = *(u8**)(gWorldState + 0xB0) + slot * 0x30;
             id = (*(s32*)(e + 0x28) != 0) ? *(s32*)(e + 0x8) : -1;
         } else {
@@ -3123,7 +3122,7 @@ s32 ZoneLightAppend(u8* o, s32 arg1) {
         ((f32*)*(u8**)(gZoneLightTable + 0x6C))[lbl_805FB324] = *(f32*)(o + 0x40);
         ((f32*)*(u8**)(gZoneLightTable + 0x84))[lbl_805FB324] = *(f32*)(o + 0x44);
         ((f32*)*(u8**)(gZoneLightTable + 0x9C))[lbl_805FB324] = *(f32*)(o + 0x48);
-        u8* pl = *(u8**)(*(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0) + 0x4);
+        u8* pl = *(u8**)(*(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0) + 0x4);
         f32 dx = *(f32*)(o + 0x0) - *(f32*)(pl + 0x0);
         f32 dy = *(f32*)(o + 0x4) - *(f32*)(pl + 0x4);
         f32 dz = *(f32*)(o + 0x8) - *(f32*)(pl + 0x8);
@@ -3784,7 +3783,7 @@ void ZoneSlotInit(void* arg0) {
         *(f32*)(p + 0x14) = 0.0f;
         *(u16*)(p + 0x18) = 0;
         *(s32*)(p + 0x1C) = 0;
-        *(void**)(p + 0x20) = IdPoolNext(gIdPool);
+        *(void**)(p + 0x20) = IdPoolNext(gSirLoader);
         *(s32*)(p + 0x24) = -1;
     }
     *(s32*)(p + 0xC) = 0x10;
@@ -4112,7 +4111,7 @@ extern "C" s32 PathGetChallengeId(u8* a3) {
 // 0x800D83B8
 extern "C" void fn_800D83B8(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x28) = a4;
-    fn_8000C314(lbl_803C4298);
+    fn_8000C314(gScriptCtx);
 }
 
 // 0x800D8854
@@ -4311,7 +4310,7 @@ s32 WorldSweepGroundRay(void* arg0, f32* arg1, f32* arg2, u8* arg3, s32 arg4, s3
         return 0;
     }
 
-    for (s32 i = 0; i < lbl_805FB30C; i++) {
+    for (s32 i = 0; i < sZoneBudget; i++) {
         if (*(s32*)(*(u8**)(gWorldState + 0xD4) + i * 4) == 0) continue;
         s32 inRange = 0;
         if (i >= 0) {

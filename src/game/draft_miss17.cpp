@@ -31,14 +31,14 @@ s32    fn_801ED538(u8* a3);                                                     
 
 extern u8          gGame[];               // 0x803B53A0
 
-extern u8          lbl_803C4298[];        // 0x803C4298 (+4: object with vtable)
+extern u8          gScriptCtx[];        // 0x803C4298 (+4: object with vtable)
 
 extern u8*         lbl_805FAF78;          // 0x805FAF78 (lightning manager)
 
 extern void*       gSplashScreenSlots[];        // 0x805FB208 (splash textures)
 extern u8*         gLabBooksSections;          // 0x805FB248 (lab books section table pointer)
 
-extern u8*         lbl_805FBBE0;          // 0x805FBBE0 (save block pointer)
+extern u8*         gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 extern f32         lbl_805FEA50;          // 1.0f
 extern f32         lbl_805FEA54;          // 0.0f
@@ -74,7 +74,7 @@ void ClearMonster(void) {
 // Plays clip `clip` on the animation of the object at +0x58, flags the clip (+0xC |= 0x10000),
 // resets the playing state and clears the link at +0x78.
 void CIAnimatedProp_PlayClip(u8* obj, s32 clip) {
-    u8* cam = *(u8**)(lbl_803C4298 + 4);
+    u8* cam = *(u8**)(gScriptCtx + 4);
     (*(ObjFn*)(*(u8**)cam + 0x10))(cam);
     s32 handle = fn_801ED538(obj + 0x58);
     u8* anim = (u8*)EntityHandle_Resolve(&handle, 0);
@@ -169,9 +169,9 @@ void CheckObstacleCollision(void* a0, void* a1) {
 // 0x800F973C
 // Clears the save block's +0x100 answer, sends the world event `id`, and returns the answer.
 u32 CheckQuestInterrupt(u32 a0) {
-    *(s32*)(lbl_805FBBE0 + 0x100) = 0;
+    *(s32*)(gSaveSystem + 0x100) = 0;
     WorldSendEvent(WORLD, (s32)a0, 0, 0, 1);
-    return (u32)*(s32*)(lbl_805FBBE0 + 0x100);
+    return (u32)*(s32*)(gSaveSystem + 0x100);
 }
 
 // 0x800FA950

@@ -21,7 +21,7 @@ void* memcpy(void* d, const void* s, u32 n);
 
 extern u8 gWorldState[];          // 0x803E6D00 (holds the world pointer)
 extern u8 lbl_80358920[];         // 0x80358920 (vtable)
-extern u8 lbl_803C4298[];         // 0x803C4298 (level info block)
+extern u8 gScriptCtx[];         // 0x803C4298 (level info block)
 
 extern f32 lbl_805FD190;          // 0x805FD190 (float constant)
 extern f32 lbl_805FD194;          // 0x805FD194 (float constant)
@@ -42,7 +42,7 @@ u8* PlayerChargeCallback_Init(u8* arg0, s32 arg1) {
 
     ChargeCallback_Init(arg0, arg1);
     *(void**)arg0 = (void*)lbl_80358920;
-    MultidirectionalSpikeRecognizer_Construct(arg0 + 0x48, *(s32*)(lbl_803C4298 + 0x38));
+    MultidirectionalSpikeRecognizer_Construct(arg0 + 0x48, *(s32*)(gScriptCtx + 0x38));
     *(f32*)(arg0 + 0x4CC) = lbl_805FD190;
     *(f32*)(arg0 + 0x4D0) = lbl_805FD194;
     ctl[0] = -1;

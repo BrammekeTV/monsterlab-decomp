@@ -34,7 +34,7 @@ extern "C++" u8* fn_801B55A8(u8* ent);   // 0x801B55A8 (C++ linkage; returns the
 
 extern u8 gGestureSpikeNames[];   // 0x8035F898 (spike names "Multi Dir Spike", "Axial Dir Spike", ...; 0x10 apart)
 extern u8 lbl_8035FB30[];   // 0x8035FB30 (vtable)
-extern u8 lbl_803C4298[];   // 0x803C4298 (level info block, +0x38 passed to the sub-object constructors)
+extern u8 gScriptCtx[];   // 0x803C4298 (level info block, +0x38 passed to the sub-object constructors)
 extern u8 gEffectEntryList[];   // 0x8047C790 (effect entry list)
 
 static const f32 kU32ToUnit = 2.3283064e-10f;   // 1 / 2^32
@@ -187,7 +187,7 @@ u8* fn_800D02C0(u8* self) {
     *(s32*)(self + 0x180) = -1;
     *(s32*)(self + 0x184) = -1;
 
-    s32 info = *(s32*)(lbl_803C4298 + 0x38);
+    s32 info = *(s32*)(gScriptCtx + 0x38);
     CyclicRotationRecognizer_Construct(self + 0x1D0, info);
     DirectionalMotionRecognizer_Construct(self + 0x2D0, info);
     DrumMotionRecognizer_Construct(self + 0x384, info);

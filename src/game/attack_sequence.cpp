@@ -38,7 +38,7 @@ f32   fn_8018BE30(void* obj, f32 a);
 
 extern u8*   gBattle;               ORIG(0x805FBBB8)
 extern u8    gBattleAnims;          ORIG(0x805F8598)
-extern u8*   gBattleCamera;         ORIG(0x805FB014)
+extern u8*   gBattleScene;         ORIG(0x805FB014)
 extern u8    gBattleMirrorY, gBattleMirrorX;
 extern const u32 kAbilityEffects[]; // 0x80388258
 
@@ -143,7 +143,7 @@ static void SpawnAbilityEffects(AttackSequence* a, s32 att, s32 frame) {
 }
 
 static void UpdateCamera(AttackSequence* a) {
-    u8* cam = *(u8**)(gBattleCamera + 0x4D4);
+    u8* cam = *(u8**)(gBattleScene + 0x4D4);
     if (cam == NULL) {
         a->cameraDone = 1;
         return;

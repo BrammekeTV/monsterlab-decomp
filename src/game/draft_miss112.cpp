@@ -71,7 +71,7 @@ extern "C++" u8    gIgcMode;       // 0x805FAF64
 extern "C++" void* gScreenSets;    // 0x805FB654
 extern "C++" StringTable* gStringTable;   // 0x805FB910
 extern "C++" u32*  gZoneBase;      // 0x803C7434 (world_alloc.cpp)
-extern u8   gIdPool[];             // 0x8048A8F0
+extern u8   gSirLoader[];             // 0x8048A8F0
 extern u8   gLevelFlags[];         // 0x80369D60: 0x20 bytes per level, name pointer at +0, hash at +4
 extern u8   gWorldState[];         // 0x803E6D00
 
@@ -358,7 +358,7 @@ u32 /*0x4D*/ GetExperimentTypeFromStation(u32 /*0x32*/ a0) {
 // the zone files ("<level>.sir" / "<level>c.sir") and preloads them for zones 0..3 into the zone
 // memory slots while the pool budget lasts.
 void PreloadLevel(u32 a0) {
-    if (gIdPool[0] == 0) return;
+    if (gSirLoader[0] == 0) return;
     u8 level = 0;
     s32 found = 0;
     if (a0 == StringHash("QUIT")) {
@@ -395,10 +395,10 @@ void PreloadLevel(u32 a0) {
             hash = 0x1E0;
         }
         u8* name = (u8*)sirc;
-        s32 size = fn_801E6040(gIdPool, name, (s32)hash);
+        s32 size = fn_801E6040(gSirLoader, name, (s32)hash);
         if (size == 0) {
             name = (u8*)sir;
-            size = fn_801E5F48(gIdPool, (const char*)name, hash);
+            size = fn_801E5F48(gSirLoader, (const char*)name, hash);
         }
         u32 need = ((u32)size + 0x1F) & 0xFFFFFFE0u;
         if (budget < need) continue;
@@ -409,7 +409,7 @@ void PreloadLevel(u32 a0) {
             fn_80133840(gWorldState, t2 + 1);
             fn_80133698(gWorldState, *(s32*)(GetGlobalSettings() + 0x68) + 1);
         }
-        SirLoader_QueueAsyncLoad(gIdPool, name, (u8*)sir, dst, need, (s32)hash);
+        SirLoader_QueueAsyncLoad(gSirLoader, name, (u8*)sir, dst, need, (s32)hash);
         dst += need;
         budget -= need;
     }

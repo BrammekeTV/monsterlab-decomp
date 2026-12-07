@@ -23,8 +23,8 @@ s32    fn_80187704(u8* table, s32 idx);                                         
 f64    fn_8033E8EC(f64 x);                                                   // 0x8033E8EC (atan)
 
 extern s32  lbl_80347DE0[];         // 0x80347DE0 (5 name hashes)
-extern u8   lbl_803C4298[];         // 0x803C4298 (level info block; +4 = object)
-extern u8   lbl_8047C640[];         // 0x8047C640 (camera)
+extern u8   gScriptCtx[];         // 0x803C4298 (level info block; +4 = object)
+extern u8   gCamera[];         // 0x8047C640 (camera)
 extern u8   lbl_805FB1A1;           // 0x805FB1A1
 extern u8   lbl_805FB1A4[];         // 0x805FB1A4
 extern u8   gBattleMirrorY;           // 0x805FB1C0 (mirror Y)
@@ -66,7 +66,7 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
                 *(u32*)(a + 0xC) |= 0x10000;
                 (*(VFnInt*)(*(u8**)o2 + 0x84))(o2, *(s32*)(arg0 + 0x5C));
                 lbl_805FB1A1 = 0;
-                u8* lvlObj = *(u8**)(lbl_803C4298 + 0x4);
+                u8* lvlObj = *(u8**)(gScriptCtx + 0x4);
                 (*(VFn0*)(*(u8**)lvlObj + 0x10))(lvlObj);
             }
             (*(VFnF32*)(*(u8**)o2 + 0x90))(o2, 0.0f);
@@ -185,7 +185,7 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
             if (!(dist > 100.0f)) c = dist;
         }
         f32 at = (f32)fn_8033E8EC((f64)(2.4f / ((c * 0.39f) + 1.0f)));
-        CameraSetFov(lbl_8047C640, 1.5707964f * (2.0f * (0.63661975f * at)));
+        CameraSetFov(gCamera, 1.5707964f * (2.0f * (0.63661975f * at)));
     }
     return 1;
 }

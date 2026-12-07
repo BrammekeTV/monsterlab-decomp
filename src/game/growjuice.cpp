@@ -182,7 +182,7 @@ s32 GrowJuiceWeaponBase_CountRounds(u8* p);                                    /
 
 s32 fn_8019BC80(u8* arg0, u32 arg1);                       // 0x8019BC80
 
-extern u8 lbl_803C4298[];      // 0x803C4298
+extern u8 gScriptCtx[];      // 0x803C4298
 
 extern f32 lbl_805FDF48;       // 0x805FDF48 (10.0)
 
@@ -866,7 +866,7 @@ void GrowJuice_UpdateGame(u8* arg0, f32 dt) {
     }
 
     f32 oldVal = *(f32*)(arg0 + 0x71C);
-    StickRead(*(s32*)(lbl_803C4298 + 0x38) * 16 + 0xE, &stickX, &stickY);
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 16 + 0xE, &stickX, &stickY);
     if (fabsf(stickX) >= lbl_805FDF58) {
         *(f32*)(arg0 + 0x71C) = *(f32*)(arg0 + 0x71C) + dt * (lbl_805FDF54 * stickX);
     }
@@ -1072,7 +1072,7 @@ void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
         *(f32*)(t + 0x84) = lbl_805FDF1C;
         *(f32*)(t + 0x88) = lbl_805FDF1C;
         *(f32*)(t + 0x8C) = lbl_805FDF1C;
-        s32 pad = *(s32*)(lbl_803C4298 + 0x38);
+        s32 pad = *(s32*)(gScriptCtx + 0x38);
         if (fn_800B0104(*(u8**)(arg0 + 0xB0)) != 0) {
             f32 go = lbl_805FDF18;
             if (fn_800B1464(*(u8**)(arg0 + 0xB4)) == 0) {
@@ -1082,7 +1082,7 @@ void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
         } else if (PadButtonPressedEdge(pad * 16 + 0x1039) != 0 || PadButtonPressedEdge(pad * 16 + 0x108A) != 0) {
             fn_800AFBCC();   // the passed weapon pointer is ignored by the callee
         }
-        pad = *(s32*)(lbl_803C4298 + 0x38);
+        pad = *(s32*)(gScriptCtx + 0x38);
         f32 go = lbl_805FDF18;
         if (PadButtonPressedEdge(pad * 16 + 0x103A) != 0 || aimLocked != 0) go = lbl_805FDF1C;
         if (go > lbl_805FDF18) GrowJuiceWeaponBase_StartReload(*(u8**)(arg0 + 0xB4));
@@ -1279,7 +1279,7 @@ void GrowJuiceProjectile_Update(u8* arg0, f32 farg0) {
     d[2] = dz;
     if (*(u8*)(arg0 + 0x28C) != 0) {
         u8* pos = *(u8**)(arg0 + 4);
-        u8* target = *(u8**)(*(u8**)(lbl_803C4298 + 4) + 4);
+        u8* target = *(u8**)(*(u8**)(gScriptCtx + 4) + 4);
         f32 vx = *(f32*)(target + 0x0) - *(f32*)(pos + 0x0);
         f32 vy = *(f32*)(target + 0x4) - *(f32*)(pos + 0x4);
         f32 vz = *(f32*)(target + 0x8) - *(f32*)(pos + 0x8);

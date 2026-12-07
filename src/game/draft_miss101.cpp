@@ -20,7 +20,7 @@ s32      fn_8033B1C0(const char* name, u8* entry);                // 0x8033B1C0
 
 }
 
-extern u8*        lbl_805FB608;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
+extern u8*        gSgMem;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
 extern s32        gGXShadowWord;      // 0x805FB514 (GX shadow word)
 extern u8         gGXShadowFlags;      // 0x805FB50C (GX shadow flags byte)
 extern u8         lbl_805FB50E;      // 0x805FB50E (GX shadow byte)
@@ -106,18 +106,18 @@ void fn_801698C0(u8* arg0, u8* arg1) {
 // Release the three owned blocks at +0x18, +0x1C, +0x20 through the heap, then free arg0 itself.
 void RenderObjectWorld_Free(u8* arg0) {
     if (*(u8**)(arg0 + 0x18) != NULL) {
-        (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(*(void**)(arg0 + 0x18), lbl_805FB608);
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x18), gSgMem);
         *(void**)(arg0 + 0x18) = NULL;
     }
     if (*(u8**)(arg0 + 0x1C) != NULL) {
-        (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(*(void**)(arg0 + 0x1C), lbl_805FB608);
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x1C), gSgMem);
         *(void**)(arg0 + 0x1C) = NULL;
     }
     if (*(u8**)(arg0 + 0x20) != NULL) {
-        (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(*(void**)(arg0 + 0x20), lbl_805FB608);
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x20), gSgMem);
         *(void**)(arg0 + 0x20) = NULL;
     }
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(arg0, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
 }
 
 // 0x80172708
@@ -144,7 +144,7 @@ void RenderObjectModel_Teardown(u8* arg0) {
         *(void**)(arg0 + 0x10) = NULL;
     }
     if (*(void**)(arg0 + 0x38) != NULL) {
-        (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(*(void**)(arg0 + 0x38), lbl_805FB608);
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x38), gSgMem);
         *(void**)(arg0 + 0x38) = NULL;
     }
     if (*(u8**)(arg0 + 0xB0) != NULL) {
@@ -154,7 +154,7 @@ void RenderObjectModel_Teardown(u8* arg0) {
     *(s32*)(arg0 + 0x30) = 0;
     *(s32*)(arg0 + 0x34) = 0;
     *(s32*)(arg0 + 0x0) = 0;
-    (*(void (**)(void*, void*))(lbl_805FB608 + 0x4))(arg0, lbl_805FB608);
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
 }
 
 // 0x80173400
@@ -179,7 +179,7 @@ void fn_8017A56C(void) {
     u8* rec;
 
     for (i = 0; i < 4; i++) {
-        rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))lbl_805FB608)(0x13C, 0x10, 0x12, 0, 0);
+        rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))gSgMem)(0x13C, 0x10, 0x12, 0, 0);
         *(s32*)(rec + 0x50) = 0;
         fn_801785A8(rec);
         *(void**)(lbl_80412B00 + i * 4) = rec;
@@ -197,7 +197,7 @@ void PassStateRecords_Create(void) {
     u8* rec;
 
     for (i = 0; i < 4; i++) {
-        rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))lbl_805FB608)(0xD20, 0x10, 0x12, 0, 0);
+        rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))gSgMem)(0xD20, 0x10, 0x12, 0, 0);
         *(s32*)(rec + 0x0) = 0;
         fn_8017A618(rec);
         *(void**)(gPassStateRecords + i * 4) = rec;

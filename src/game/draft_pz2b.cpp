@@ -4,7 +4,7 @@
 
 // Globals (C++ linkage, defined elsewhere or in the original binary).
 extern u8  gWorldState[];           // 0x803E6D00
-extern MEMAllocator lbl_803F2870;   // 0x803F2870 (heap allocator)
+extern "C" MEMAllocator gSysAllocator;   // 0x803F2870 (heap allocator)
 extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
 extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by Audio_ResetState)
 extern u8  lbl_805F98C1;            // 0x805F98C1 (flag byte checked by MusicStream_TickDoneTimer)
@@ -136,7 +136,7 @@ void Audio_Teardown(void* arg0) {
     AXQuit();
     BufferFree(lbl_805FBADC);
     lbl_805FBADC = NULL;
-    MEMFreeToAllocator(&lbl_803F2870, lbl_805FBA90);
+    MEMFreeToAllocator(&gSysAllocator, lbl_805FBA90);
     lbl_805FBA90 = NULL;
     *(u8*)(self + 0x2AC) = 0;
     gAudioBusy = prev;

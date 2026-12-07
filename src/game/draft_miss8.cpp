@@ -56,7 +56,7 @@ extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
 
 extern u8 lbl_8035A4C8[];                    // 0x8035A4C8 (vtable)
 extern u8 lbl_8035FDF8[];                    // 0x8035FDF8 (vtable)
-extern u8 lbl_803C4298[];                    // 0x803C4298
+extern u8 gScriptCtx[];                    // 0x803C4298
 extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
 
 extern void* gQuestCounterState;                   // 0x805FB1C8 (state record pointer)
@@ -208,7 +208,7 @@ void ConversationHud_Tick(u8* arg0) {
         }
         s32 conv = *(s32*)(arg0 + 0x30);
         if (conv != 0) {
-            if (*(s32*)(lbl_803C4298 + 0x18) != 5) {
+            if (*(s32*)(gScriptCtx + 0x18) != 5) {
                 u8* hud = *(u8**)(arg0 + 0x44);
                 if (*(s32*)(hud + 0x42C) != 0) {
                     *(s32*)arg0 = conv;
@@ -233,9 +233,9 @@ void ConversationHud_ShowQuestGiver(u8* arg0) {
     char name[0x100];
 
     if ((u32)(*(s32*)(*(u8**)gWorldState + 0x1E0) - 1) <= 1U) {
-        SysSprintf(name, "%s_questgiver_fsm", *(const char**)(gLevelFlags + lbl_803C4298[0x1C] * 0x20));
+        SysSprintf(name, "%s_questgiver_fsm", *(const char**)(gLevelFlags + gScriptCtx[0x1C] * 0x20));
         u32 hash = StringHash(name);
-        if (fn_8001B044(*(u8**)(arg0 + 0x44), hash) != 0 && *(s32*)(lbl_803C4298 + 0x18) == 5) {
+        if (fn_8001B044(*(u8**)(arg0 + 0x44), hash) != 0 && *(s32*)(gScriptCtx + 0x18) == 5) {
             u8* hud = *(u8**)(arg0 + 0x44);
             s32 saved = fn_8001B094(*(u8**)(arg0 + 0x44));
             u8 flag = *(u8*)(hud + 0x430);

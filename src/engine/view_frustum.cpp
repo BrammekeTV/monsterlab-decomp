@@ -46,9 +46,9 @@ void fn_80154E54(u8* viewMtx);                               // 0x80154E54: load
 void Rend_LoadIdentityMatrix(void);                                      // 0x80155D70
 void fn_8016DDAC(u8* p);                                     // 0x8016DDAC
 
-extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
-extern s32  lbl_805FB4BC;               // 0x805FB4BC (current display list)
-extern s32  lbl_805FB4C8;               // 0x805FB4C8
+extern "C" u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
+extern s32  sRendCurDL;               // 0x805FB4BC (current display list)
+extern s32  sRendDLFlushedEnd;               // 0x805FB4C8
 extern u8*  gCameraStack[];             // 0x80412AF0 (camera stack)
 extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
 extern s32  gCameraSetCounter;               // 0x805FB5FC (camera set counter)
@@ -111,9 +111,9 @@ extern "C" void fn_8016FB20(u8* view) {
     v[0x16] = 0.0f;
     v[0x17] = 0.0f;
 
-    if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x12A0 > lbl_805FB4C8) {
+    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x12A0 > sRendDLFlushedEnd) {
         Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     if (*(s32*)(view + 0x188) != 0) {
         fn_801567CC(v[0x60], v[0x61], v[0x65], v[0x66]);

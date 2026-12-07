@@ -23,7 +23,7 @@ void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B71
 f32   Atan2Safe(f32 farg0, f32 farg1);                    // 0x801F60F8
 void  fn_801F6B78(u8* p, f32* v);                           // 0x801F6B78
 
-extern u8  lbl_803C4298[];          // 0x803C4298 (+0x8: camera)
+extern u8  gScriptCtx[];          // 0x803C4298 (+0x8: camera)
 
 extern f32 lbl_805FE5DC;            // 0x805FE5DC (-0.0001)
 extern f32 lbl_805FE5E0;            // 0x805FE5E0 (0.0001)
@@ -172,7 +172,7 @@ s32 CIDirectionGuide_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
         return 0;
     }
     if (*(u8*)(arg0 + 0x55) != 0) {
-        u8* cam = *(u8**)(lbl_803C4298 + 0x8);
+        u8* cam = *(u8**)(gScriptCtx + 0x8);
         f32 ex = *(f32*)(cam + 0x80);
         f32 ey = *(f32*)(cam + 0x84);
         f32 ez = *(f32*)(cam + 0x88);
@@ -211,7 +211,7 @@ s32 CIDirectionGuide_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
             vz = -vz;
         }
         f32 yaw = NormalizeAngle(Atan2Safe(vy, vx));
-        cam = *(u8**)(lbl_803C4298 + 0x8);
+        cam = *(u8**)(gScriptCtx + 0x8);
         f32 turn = NormalizeAngle(yaw - *(f32*)(cam + 0xB4));
         u8* sp = *(u8**)(cam + 0x2C0);
         f32 sx = *(f32*)(sp + 0x770);
@@ -253,7 +253,7 @@ s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
         return 0;
     }
     u8* entPos = *(u8**)(ent + 0x4);
-    u8* tgt = *(u8**)(*(u8**)(lbl_803C4298 + 0x8) + 0x2C0);
+    u8* tgt = *(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0);
     u8* tp = *(u8**)(tgt + 0x4);
     // (the original also evaluates a distance falloff ratio from the two points here; unused)
     f32 off = lbl_805FEA30 * lbl_805FEA28;

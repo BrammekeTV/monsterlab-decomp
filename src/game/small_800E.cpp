@@ -15,7 +15,7 @@ void  CameraInfluence_AveragePitch(u8* p, f32 a, f32 b);
 extern const char lbl_8035FFB0[];   // 0x8035FFB0 (script name string)
 extern const char lbl_8035FFD4[];   // 0x8035FFD4 (script name string)
 extern u8 lbl_80360010[];           // 0x80360010 (vtable)
-extern u8 lbl_803C4298[];           // 0x803C4298
+extern u8 gScriptCtx[];           // 0x803C4298
 extern s32 lbl_805FB1B0;            // 0x805FB1B0
 extern s32 lbl_805FB1B4;            // 0x805FB1B4
 extern f32 lbl_805FE8B0;            // 0x805FE8B0
@@ -128,7 +128,7 @@ u8* CIDirectionGuide_Delete(u8* p, s32 del) {
 // If the global's sub-object is present, feeds the average at +0x68 from this record's +0x58 / +0x44.
 s32 CIDist_Update(u8* p, f32 dt) {
     if (CameraMode_Update(p, dt)) {
-        u8* avg = *(u8**)(lbl_803C4298 + 8) + 0x68;
+        u8* avg = *(u8**)(gScriptCtx + 8) + 0x68;
         CameraInfluence_AverageDist(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
     }
     return 0;
@@ -148,7 +148,7 @@ u8* CIDist_Delete(u8* p, s32 del) {
 // Same as CIDist_Update, but feeds CameraInfluence_AveragePitch.
 s32 CIPitch_Update(u8* p, f32 dt) {
     if (CameraMode_Update(p, dt)) {
-        u8* avg = *(u8**)(lbl_803C4298 + 8) + 0x68;
+        u8* avg = *(u8**)(gScriptCtx + 8) + 0x68;
         CameraInfluence_AveragePitch(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
     }
     return 0;

@@ -160,7 +160,7 @@ u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                     
 
 void fn_801F903C(u8* obj, f32* dir, f32 v);                     // 0x801F903C
 
-extern u8 lbl_803C4298[];           // 0x803C4298 (level info block; +0x1C u8 mode, +0x38 pad chan)
+extern u8 gScriptCtx[];           // 0x803C4298 (level info block; +0x1C u8 mode, +0x38 pad chan)
 
 extern f32 lbl_805FCB40;            // 0x805FCB40 (0.0f)
 
@@ -952,8 +952,8 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
     *(s32*)(arg0 + 0x2C) = 0;
     *(s32*)(arg0 + 0x48) = 0;
     *(s32*)(arg0 + 0x4C) = 2;
-    AxialDirectionSpikeRecognizer_Construct(arg0 + 0x54, *(s32*)(lbl_803C4298 + 0x38));
-    ScreenspacePositionDetector_Construct(arg0 + 0x4D8, *(s32*)(lbl_803C4298 + 0x38));
+    AxialDirectionSpikeRecognizer_Construct(arg0 + 0x54, *(s32*)(gScriptCtx + 0x38));
+    ScreenspacePositionDetector_Construct(arg0 + 0x4D8, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(arg0 + 0x594) = 0;
     *(s32*)(arg0 + 0x598) = 0;
     *(s32*)(arg0 + 0x59C) = 0;
@@ -1050,7 +1050,7 @@ void BugCatchHand_Update(u8* arg0, f32 dt) {
         if (*(s32*)(*(u8**)(arg0 + 0x48) + 0x10) == 0) {
             *(s32*)(arg0 + 0x4C) = 4;
             EventSend(gEventMgr, *(void**)(arg0 + 0x50), NULL, 0x93A9FBA8u, 0, 0, 1, 0);
-            TimedRumble(*(s32*)(lbl_803C4298 + 0x38), 0.1f, 4);
+            TimedRumble(*(s32*)(gScriptCtx + 0x38), 0.1f, 4);
             u8* p = *(u8**)(arg0 + 0x48);
             u8* el = *(u8**)(arg0 + *(s32*)(arg0 + 0x8) * 4);
             f32 v[3];

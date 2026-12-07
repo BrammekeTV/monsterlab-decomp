@@ -7,11 +7,11 @@ extern u8  gGame[];                 // 0x803B53A0
 extern u8  gWorldState[];           // 0x803E6D00 (holds a pointer to the world block)
 extern u8  gFlag805FB948;           // 0x805FB948 (two-player mode flag)
 extern "C++" void* gEventMgr;             // 0x805FB6C8
-extern u8  lbl_803C4298[];          // 0x803C4298
+extern u8  gScriptCtx[];          // 0x803C4298
 extern u8  lbl_803C7110[];          // 0x803C7110 (three floats)
 extern u8  lbl_803601B8[];          // 0x803601B8 (vtable)
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
-extern u8  lbl_805FBBE0[];          // 0x805FBBE0 (save block pointer)
+extern u8  gSaveSystem[];          // 0x805FBBE0 (save block pointer)
 extern void* gQuestCounterState;          // 0x805FB1C8 (texture/state record pointer)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern void* gConversationVoiceHandle;          // 0x805FB0F4 (pending voice SFX handle)
@@ -88,7 +88,7 @@ static BOOL AttackAnimationAtEnd(u8* obj) {
 void fn_800E04CC(u8* p) {
     if (*(s32*)(p + 0xd4) != 0) return;
     FollowCamera_SetState(p, 2);
-    u8* a = *(u8**)(lbl_803C4298 + 0x8);
+    u8* a = *(u8**)(gScriptCtx + 0x8);
     u8* b = *(u8**)(a + 0x2c0);
     u8* c = *(u8**)(b + 0x4);
     Vec3 axis = QuatGetAxisY((const Quat*)(c + 0xc));
@@ -195,7 +195,7 @@ void DisablePlayerInput(u32 a0) {
 // active, otherwise from the state record at +0x20. Sends the text to UI widget 0xC216F8BC.
 void QuestCounterUpdateNumber(void) {
     char buf[0x88];
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = *(u8**)gSaveSystem;
     u8* rec = SaveFindCountedJournalEntry(save);
     if (rec) {
         SysSprintf(buf, lbl_805F8D90, *(s32*)(rec + 0xc), *(s32*)(rec + 0x10));

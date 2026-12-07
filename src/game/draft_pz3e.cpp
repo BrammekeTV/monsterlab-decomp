@@ -5,23 +5,23 @@
 #include "game/node_ref.h"
 #include "revolution.h"   // MEMAllocator, OSTime, GXWGFifo
 
-extern u8  gIdPool[];                   // id pool object
+extern u8  gSirLoader[];                   // id pool object
 extern u8  gWorldState[];               // 0x803E6D00 (first word points at the world data)
 
-extern MEMAllocator lbl_803F2870;       // 0x803F2870 (heap allocator)
+extern "C" MEMAllocator gSysAllocator;       // 0x803F2870 (heap allocator)
 
 extern u8  gAsyncFileQueue[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
 extern u8  gMusicStreamBlocks[];              // 0x8051DAD0 (audio state block)
 extern u8  gAudioAlarm[];              // 0x8051E600 (alarm object)
 extern u8  lbl_8051E680[];              // 0x8051E680
-extern u8* lbl_805FB608;                // 0x805FB608 (heap object: slot +0 = alloc)
+extern u8* gSgMem;                // 0x805FB608 (heap object: slot +0 = alloc)
 extern s32 lbl_805FB6B8;                // 0x805FB6B8
 extern u8  gDefaultNodeRef[];              // 0x805FB710 (default 4-byte key)
 extern u8* lbl_805FB8D8;                // 0x805FB8D8 (table of 0x80-byte nodes)
 
 extern s32 lbl_805FBA8C;                // 0x805FBA8C
 extern void* lbl_805FBA90;              // 0x805FBA90
-extern void* lbl_805FBA94;              // 0x805FBA94 (id from gIdPool)
+extern void* lbl_805FBA94;              // 0x805FBA94 (id from gSirLoader)
 extern u8  lbl_805FBA9C;                // 0x805FBA9C
 extern u8  lbl_805FBAB8;                // 0x805FBAB8
 extern s32 gUnpausedLoopVoices;                // 0x805FBABC
@@ -132,11 +132,11 @@ extern "C" {
 u8* SgSkeleton_Clone(u8* src) {
     typedef void* (*AllocFn)(s32, s32, s32, s32, s32);
     typedef void* (*AllocFn6)(s32, s32, s32, s32, s32, void*);
-    u8* n = (u8*)(*(AllocFn*)lbl_805FB608)(0x24, 0x10, 0x10, 0, 0);
+    u8* n = (u8*)(*(AllocFn*)gSgMem)(0x24, 0x10, 0x10, 0, 0);
     *(s32*)(n + 0x20) = 0x52;
     s32 count = *(s32*)(src + 0x8);
     *(s32*)(n + 0x8) = count;
-    u8* buf = (u8*)(*(AllocFn6*)lbl_805FB608)(count * 0x68, 0x10, 0x11, 0, 0, lbl_805FB608);
+    u8* buf = (u8*)(*(AllocFn6*)gSgMem)(count * 0x68, 0x10, 0x11, 0, 0, gSgMem);
     *(u8**)(n + 0x18) = buf;
     *(u8**)(n + 0x0) = buf;
     *(u8**)(n + 0x4) = buf + *(s32*)(n + 0x8) * 0x30;
@@ -537,7 +537,7 @@ void fn_801FCFB4(u8* audio) {
         return;
     }
     lbl_805FBA8C = 0;
-    lbl_805FBA90 = MEMAllocFromAllocator(&lbl_803F2870, 0x60000);
+    lbl_805FBA90 = MEMAllocFromAllocator(&gSysAllocator, 0x60000);
     lbl_805FBADC = MemAllocDefault(0x100);
     memset(lbl_805FBADC, 0, 0x100);
     DCFlushRange(lbl_805FBADC, 0x100);
@@ -548,7 +548,7 @@ void fn_801FCFB4(u8* audio) {
     *(s32*)(gMusicStreamBlocks + 0x9C) = 0;
     *(s32*)(gMusicStreamBlocks + 0x15C) = 1;
     *(s32*)(gMusicStreamBlocks + 0x160) = 1;
-    lbl_805FBA94 = IdPoolNext(gIdPool);
+    lbl_805FBA94 = IdPoolNext(gSirLoader);
     AIInit(NULL);
     AXInit();
     MIXInit();

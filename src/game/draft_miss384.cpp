@@ -195,11 +195,11 @@ void fn_80163C60(u8* arg0, u8* arg1) {
 
     s32 left = *(s32*)(arg1 + 0x4);
     s32 size = (left * 4 * 0x18 + 0x1F) & ~0x1F;
-    if (lbl_805FB4CC < size) fn_8014E3EC(size);
-    s32 pos = lbl_805FB4C4;
-    lbl_805FB4C4 = pos + size;
-    u8* base = lbl_805FB4D0 + pos;
-    lbl_805FB4CC -= size;
+    if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+    s32 pos = sRendDLCapacity;
+    sRendDLCapacity = pos + size;
+    u8* base = sRendDLCursor + pos;
+    sRendDLBytesLeft -= size;
     u8* v = base;
     LaggedFibonacciRng_Seed(st, *(u32*)(arg1 + 0x18));
     f32 invW = 16.0f / (f32)fn_80156A80();
@@ -319,11 +319,11 @@ void FilmGrain_Draw(u8* arg0, u8* arg1) {
     s32 size = (cols * 4 * 0x18 + 0x1F) & ~0x1F;
 
     for (s32 row = 0; row < rows; row++) {
-        if (lbl_805FB4CC < size) fn_8014E3EC(size);
-        s32 pos = lbl_805FB4C4;
-        lbl_805FB4C4 = pos + size;
-        u8* base = lbl_805FB4D0 + pos;
-        lbl_805FB4CC -= size;
+        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
+        s32 pos = sRendDLCapacity;
+        sRendDLCapacity = pos + size;
+        u8* base = sRendDLCursor + pos;
+        sRendDLBytesLeft -= size;
         u8* v = base;
         f32 yTop = 1.0f - 2.0f * ((32.0f * (f32)row) / (f32)fn_80156A88());
         f32 yBot = 1.0f - 2.0f * ((32.0f * (f32)(row + 1)) / (f32)fn_80156A88());

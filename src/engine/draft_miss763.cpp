@@ -7,7 +7,7 @@
 #include "types.h"
 #include "revolution.h"
 
-extern "C++" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
 extern "C++" void ShadowDepthWrite_Disable(void);   // 0x80154358 (defined in small_8015.cpp)
 
 extern "C" {
@@ -35,8 +35,8 @@ extern s32  gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32  gCachedTlutIndex[8];    // 0x8040AE10
 extern u8   gGXCopyFilter;       // 0x805F9212 (copy filter value)
 extern s32  gTextureLoadCounter;       // 0x805FB4B0
-extern s32  lbl_805FB4BC;       // 0x805FB4BC (current viewport index)
-extern s32  lbl_805FB4C8;       // 0x805FB4C8 (render budget)
+extern s32  sRendCurDL;       // 0x805FB4BC (current viewport index)
+extern s32  sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
 extern u8   gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;       // 0x805FB50D
 extern s32  lbl_805FB5C0;       // 0x805FB5C0 (disables the record's pipeline when set)
@@ -310,9 +310,9 @@ void fn_80177940(u8* arg0, u8* arg1) {
         f32 sp38 = 0.0f, sp3C = 0.0f, sp40 = 0.0f;
         f32 sp48 = 0.0f, sp4C = 0.0f, sp50 = 0.0f, sp54 = 0.0f;
         f32 sp68 = 1.0f, sp6C = 1.0f, sp70 = 1.0f, sp74 = 1.0f;
-        if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1139 > lbl_805FB4C8) {
+        if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1139 > sRendDLFlushedEnd) {
             Rend_NextDisplayList();
-            DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
+            DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
         }
         if (!(gGXShadowFlags & 1)) {
             u8 flags = gGXShadowFlags | 1;

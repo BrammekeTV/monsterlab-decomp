@@ -22,8 +22,8 @@ struct StringTable;
 extern "C++" StringTable* gStringTable;                    // 0x805FB910: strings at +0, count at +0xC
 extern "C" {
 extern u8  gLevelFlags[];                                  // 0x80369D60: 0x20 bytes per level, its name's pointer at +0
-extern u8  lbl_803C4298[];                                 // 0x803C4298: the current level's number at +0x1C
-extern u8  gIdPool[];                                      // 0x8048A8F0: the loader; eight preload requests
+extern u8  gScriptCtx[];                                 // 0x803C4298: the current level's number at +0x1C
+extern u8  gSirLoader[];                                      // 0x8048A8F0: the loader; eight preload requests
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 void View_ProjectPointRatios(f32* out, void* view, void* pos);         // 0x8016F854: a point on the screen, as ratios
@@ -156,7 +156,7 @@ const PortRoomDef* Room(const char* id) {
 }
 
 const char* CurrentLevel(void) {
-    const u8 level = lbl_803C4298[0x1C];
+    const u8 level = gScriptCtx[0x1C];
     if (level >= 0x44) return "";
     const char* name = *(const char* const*)(gLevelFlags + level * 0x20);
     return name ? name : "";
@@ -246,7 +246,7 @@ void ForgetPreload(const char* base) {
     char sir[64];
     snprintf(sir, sizeof(sir), "%s.sir", base);
     for (int i = 0; i < 8; i++)
-        if (!_strnicmp((const char*)gIdPool + 0x22C + i * 0x40, sir, 0x40)) *(s32*)(gIdPool + 0x46C + i * 4) = 0;
+        if (!_strnicmp((const char*)gSirLoader + 0x22C + i * 0x40, sir, 0x40)) *(s32*)(gSirLoader + 0x46C + i * 4) = 0;
 }
 
 void Hover(int spot) {

@@ -44,7 +44,7 @@ void GXSetViewport(f32 left, f32 top, f32 w, f32 h, f32 nearZ, f32 farZ);   // 0
 void GXSetScissor(s32 x, s32 y, s32 w, s32 h);                             // 0x8024E4B8
 
 extern u8   lbl_804010A8[];         // 0x804010A8 (base matrix)
-extern u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   gTexAddressTable[];         // 0x80348950 (texture address table, 0x20 bytes per format)
 extern u8   lbl_80348A10[];         // 0x80348A10
 extern u32  gTexFormatTable[];         // 0x80348AD0
@@ -54,10 +54,10 @@ extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
 extern s32  gCachedTlutIndex[8];        // 0x8040AE10
 extern s32  gViewportIndex;         // 0x805FB4BC
 extern s32  gTextureLoadCounter;           // 0x805FB4B0
-extern s32  lbl_805FB4C4;           // 0x805FB4C4
+extern s32  sRendDLCapacity;           // 0x805FB4C4
 extern s32  gFrameBudget;           // 0x805FB4C8
-extern s32  lbl_805FB4CC;           // 0x805FB4CC
-extern u8*  lbl_805FB4D0;           // 0x805FB4D0
+extern s32  sRendDLBytesLeft;           // 0x805FB4CC
+extern u8*  sRendDLCursor;           // 0x805FB4D0
 extern s32  lbl_805FB500;           // 0x805FB500
 extern s32  lbl_805FB504;           // 0x805FB504
 extern s32  lbl_805FB508;           // 0x805FB508
@@ -406,12 +406,12 @@ void Image_DrawQuad(u8* dst, u8* src, s32 x, s32 y) {
     f32 sy = (2.0f * (f32)y) / (f32)VideoGetHeight(&gVideo);
     f32 u1 = (f32)U16(src, 0) / (f32)U16(src, 4);
     f32 v1 = (f32)U16(src, 2) / (f32)U16(src, 6);
-    if (lbl_805FB4CC < 0x60) fn_8014E3EC(0x60);
-    lbl_805FB4CC -= 0x60;
-    u8* q = lbl_805FB4D0 + lbl_805FB4C4;
+    if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
+    sRendDLBytesLeft -= 0x60;
+    u8* q = sRendDLCursor + sRendDLCapacity;
     f32 sx = -1.0f + ((2.0f * (f32)x) / (f32)vw);
     f32 ny = 1.0f - sy;
-    lbl_805FB4C4 += 0x60;
+    sRendDLCapacity += 0x60;
     // Vertex 0: top-left.
     *(f32*)(q + 0x00) = 0.0f;
     *(f32*)(q + 0x04) = 0.0f;
@@ -489,11 +489,11 @@ void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
 // per vertex pair) and the color table `col` (byte-reversed 4-byte colors), with texture
 // coordinates scaled by (sx, sy), plus the matching u16 index buffer (*outIdx, 0x80 bytes).
 void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx, f32 sx, f32 sy) {
-    if (lbl_805FB4CC < 0x3600) fn_8014E3EC(0x3600);
-    s32 base = lbl_805FB4C4;
-    lbl_805FB4C4 = base + 0x3600;
-    u8* v = lbl_805FB4D0 + base;
-    lbl_805FB4CC -= 0x3600;
+    if (sRendDLBytesLeft < 0x3600) fn_8014E3EC(0x3600);
+    s32 base = sRendDLCapacity;
+    sRendDLCapacity = base + 0x3600;
+    u8* v = sRendDLCursor + base;
+    sRendDLBytesLeft -= 0x3600;
     *outVerts = v;
     for (s32 row = 0; row < 0x12; row++) {
         const u8* ps = pos;
@@ -529,11 +529,11 @@ void ScreenCapture_BuildVertexGrid(u8* pos, u8* col, u8** outVerts, u8** outIdx,
         col += 0x80;
         pos += 0x180;
     }
-    if (lbl_805FB4CC < 0x80) fn_8014E3EC(0x80);
-    s32 base2 = lbl_805FB4C4;
-    lbl_805FB4C4 = base2 + 0x80;
-    lbl_805FB4CC -= 0x80;
-    *outIdx = lbl_805FB4D0 + base2;
+    if (sRendDLBytesLeft < 0x80) fn_8014E3EC(0x80);
+    s32 base2 = sRendDLCapacity;
+    sRendDLCapacity = base2 + 0x80;
+    sRendDLBytesLeft -= 0x80;
+    *outIdx = sRendDLCursor + base2;
     for (s32 j = 0; j < 0x20; j++) {
         *(u16*)(*outIdx + j * 4) = (u16)j;
         *(u16*)(*outIdx + j * 4 + 2) = (u16)(j + 0x20);

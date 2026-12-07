@@ -49,15 +49,15 @@ extern u8   gWorldState[];         // 0x803E6D00 (first word points to the world
 
 extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
 extern u8   gParticleEffectMgr[];        // 0x8047C760 (effect manager)
-extern u8   lbl_8047CAC0[];        // 0x8047CAC0 (main heap; second heap at +0x394)
+extern u8   gMainHeap[];        // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8*  gMemPools;          // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern s32* gPoolAllocBytes;          // 0x805FB798 (per-pool requested byte counters)
-extern s32  gCurrentMemPool;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
+extern "C" s32  gCurrentMemPool;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
 
 extern u8   gConversationStarted[];        // 0x805FB0E0
 extern void* gQuestCounterState;         // 0x805FB1C8 (state record pointer)
 
-extern u8   lbl_805FB7A8[];        // 0x805FB7A8 (+4: second heap enabled)
+extern u8   sMemPoolObj[];        // 0x805FB7A8 (+4: second heap enabled)
 extern u32  gAllocCountHi;          // 0x805FB7B0 (alloc count, high word)
 extern u32  gAllocCountLo;          // 0x805FB7B4 (alloc count, low word)
 extern u32  gAllocBytesHi;          // 0x805FB7C0 (allocated bytes, high word)
@@ -366,8 +366,8 @@ void* ObjAlloc(u32 size) {
         gPoolAllocBytes[idx] += (s32)size;
         r = PoolAlloc(gMemPools + (idx << 5), size);
     } else {
-        r = fn_801EEB20(lbl_8047CAC0, size);
-        if (r == NULL && *(s32*)(lbl_805FB7A8 + 4) != 0) r = fn_801EEB20(lbl_8047CAC0 + 0x394, size);
+        r = fn_801EEB20(gMainHeap, size);
+        if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, size);
     }
     Add64(&gAllocCountHi, &gAllocCountLo, 1);
     Add64(&gAllocBytesHi, &gAllocBytesLo, size);

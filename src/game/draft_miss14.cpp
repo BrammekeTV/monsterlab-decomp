@@ -30,7 +30,7 @@ extern u8  gGame[];                  // 0x803B53A0
 extern u8  gWorldState[];            // 0x803E6D00 (holds a pointer to the world block)
 extern u8* gBattle;                  // 0x805FBBB8
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-extern u8  lbl_803C4298[];           // 0x803C4298
+extern u8  gScriptCtx[];           // 0x803C4298
 extern u8  gPlayTimeTimer[];           // 0x805FB768 (timer object)
 extern u8* lbl_805FAF78;             // 0x805FAF78 (lightning manager)
 
@@ -44,7 +44,7 @@ extern f32 gMinFps;             // 0x805FB844 (minimum fps over the last 30 samp
 extern u32 gFpsLastSampleTimeHi;             // 0x805FB848 (last sample time, high word)
 extern u32 gFpsLastSampleTimeLo;             // 0x805FB84C (last sample time, low word)
 extern s32 gFpsSampleCount;             // 0x805FB850 (sample count)
-extern u8* lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;             // 0x805FBBE0 (save block pointer)
 }
 
 static const u32 kHashAll = 0xADBF3357u;      // "ALL"
@@ -110,7 +110,7 @@ static void CameraShakeImpl(u8* src, f32 a1, f32 a2, f32 a3) {
             *(f32*)(ev + 0xC) = a3;
         }
     } else {
-        u8* target = *(u8**)(lbl_803C4298 + 0x4);
+        u8* target = *(u8**)(gScriptCtx + 0x4);
         (*(VFn*)(*(u8**)target + 0xA0))(target, a1);
         (*(VFnRet*)(*(u8**)target + 0xA8))(target, a2);
         (*(VFn*)(*(u8**)target + 0xA4))(target, a3);
@@ -126,7 +126,7 @@ s32 CanChargeMonster(void) {
     u8* mgr = lbl_805FAF78;
     s32 allValid;
     if (mgr != NULL && *(s32*)mgr != 0) {
-        u8* save = lbl_805FBBE0;
+        u8* save = gSaveSystem;
         u8* q = mgr + 8;
         allValid = 1;
         for (s32 n = 5; n > 0; n--, q += 0x1A4) {
@@ -155,7 +155,7 @@ s32 CanChargeMonster(void) {
         s32 v = -1;
         if (cnt > 0 && *(s32*)(list + 0x190) < cnt) v = *(s32*)(list + *(s32*)(list + 0x190) * 4);
         if (v >= 0) {
-            if (fn_8021EFE8(*(u8**)(lbl_805FBBE0 + v * 4 + 0xA58)) != 0) blocked = 1;
+            if (fn_8021EFE8(*(u8**)(gSaveSystem + v * 4 + 0xA58)) != 0) blocked = 1;
         }
     }
     if (blocked == 1) return 0;

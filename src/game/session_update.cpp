@@ -86,12 +86,12 @@ extern u8     gWorldState[];       ORIG(0x803E6D00)
 extern u8     gAudio[];
 extern "C++" void*  gScreenSets;         // 0x805FB654
 extern u8*    gSaveSystem;         ORIG(0x805FBBE0)
-extern "C++" View*  gMainView;           ORIG(0x805FB75C)
+extern "C" View*  gMainView;           ORIG(0x805FB75C)
 extern s32    gAudioOverride;      ORIG(0x805FBA30)
-extern s32    gGameMode;           // 0x805F81C0
+extern "C" s32    gGameMode;           // 0x805F81C0
 extern u8     sWorldReady;         // 0x805FB2F0
-extern u8     gInputLock[], gEffectEntryList[], lbl_803C2A20[], gFrameFx[], lbl_803C4400[];
-extern u8     lbl_8047C640[];      // camera
+extern "C" u8     gInputLock[], gEffectEntryList[], sSirHeader[], gFrameFx[], sGameModeTable[];
+extern u8     gCamera[];      // camera
 extern u8     lbl_805F81B0, lbl_805FB308, lbl_805FB1A1;
 extern u8     gGXShadowFlags, lbl_805F9210, gGXCopyFilter;
 extern s32    lbl_805FB1D4, lbl_805FB778, lbl_805F81A0;
@@ -183,7 +183,7 @@ static void DrawBlankFrame(void) {
     fn_8016FB20(gMainView);
     Camera_SetAspect(0.5f, 1000.0f);
     *(u32*)((u8*)gMainView + 0x188) = 0;
-    CameraSetMatrix(lbl_8047C640, kIdentity);
+    CameraSetMatrix(gCamera, kIdentity);
     fn_801514F0();
     gGXShadowFlags &= ~0x08;
     SetCopyFilter(0);
@@ -304,7 +304,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
                 s->flags &= ~SFLAG_RESET_GAME;
             }
             GameStateReset(gGame);
-            fn_801214E4(lbl_803C2A20 + 0x10);
+            fn_801214E4(sSirHeader + 0x10);
             CamCall(s->camera, 0x10);
             Session_SetupLevelCamera(s);
             StoreFOV();
@@ -440,7 +440,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
             DrawBlankFrame();
             break;
         case 1: case 2: case 3: case 6:
-            if (*(u32*)(lbl_803C4400 + 0xC) & 0x4) DrawBlankFrame();
+            if (*(u32*)(sGameModeTable + 0xC) & 0x4) DrawBlankFrame();
             break;
         case 4: case 8:
             DrawBlankFrame();

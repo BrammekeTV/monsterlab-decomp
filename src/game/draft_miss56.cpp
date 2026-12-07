@@ -58,7 +58,7 @@ extern u8    lbl_8035D6D0[];        // 0x8035D6D0 (vtable)
 extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
 
 extern u8    lbl_8035F258[];        // 0x8035F258 (vtable)
-extern u8*   lbl_805FB608;           // 0x805FB608 (heap-like object, free function at +4)
+extern u8*   gSgMem;           // 0x805FB608 (heap-like object, free function at +4)
 
 extern "C" {
 
@@ -296,7 +296,7 @@ static void FreeSlotObj(u8* obj) {
         *(s32*)(obj + 0x14) = 0;
     }
     *(s32*)obj = 0;
-    (*(FreeFn*)(lbl_805FB608 + 4))(obj, lbl_805FB608);
+    (*(FreeFn*)(gSgMem + 4))(obj, gSgMem);
 }
 
 // Finds the index of the 8-byte entry whose first word is key in the table tbl (count at +8,

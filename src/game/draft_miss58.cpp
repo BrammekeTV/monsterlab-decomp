@@ -62,7 +62,7 @@ extern void* gSpawnTable;        // 0x805FB188 (spawn record table)
 extern void* gQuestCounterState;        // 0x805FB1C8 (state record pointer)
 extern u8* gWorldState;           // 0x803E6D00 (first word: world block pointer)
 extern u8 gGame[];                // 0x803B53A0
-extern u8 lbl_803C4298[];         // 0x803C4298
+extern u8 gScriptCtx[];         // 0x803C4298
 extern u8 gIgcMode;               // 0x805FAF64
 extern const char lbl_80357368[]; // 0x80357368 (animation name string)
 
@@ -509,7 +509,7 @@ void Entity_GetOrientationAxes(u8* arg0, f32* arg1, f32* arg2, f32* arg3) {
 // and drives the blend factor at +0x44 from the timer at +0x50 (or the ratio +0x20/+0x48).
 // Returns whether the blend factor is non-zero.
 s32 CameraMode_Update(u8* arg0, f32 dt) {
-    u8* cam = *(u8**)(lbl_803C4298 + 8);
+    u8* cam = *(u8**)(gScriptCtx + 8);
     u8* sensor = *(u8**)(cam + 0x2c0);
     u8* posp = *(u8**)(sensor + 4);
     f32 pos[3];
@@ -579,7 +579,7 @@ s32 CameraMode_Update(u8* arg0, f32 dt) {
 void QuestCounterState_FrameUpdate(f32 dt) {
     s32 run = 0;
     if ((WorldGetPhase(gGame + 0xD5F0) == 1 || WorldGetPhase(gGame + 0xD5F0) == 2)
-        && *(s32*)(lbl_803C4298 + 0x18) == 5
+        && *(s32*)(gScriptCtx + 0x18) == 5
         && fn_800517C0() == 0
         && *(u8*)((u8*)gQuestCounterState + 0x10) == 0) {
         run = 1;

@@ -251,9 +251,9 @@ extern s32 lbl_803468E8[];   // 0x803468E8 (weight tables)
 
 extern s32 lbl_803468F8[];   // 0x803468F8
 
-extern u8  lbl_803C4298[];   // 0x803C4298
+extern u8  gScriptCtx[];   // 0x803C4298
 
-extern u8  lbl_8047C640[];   // 0x8047C640 (camera)
+extern u8  gCamera[];   // 0x8047C640 (camera)
 
 extern void* gCurrentCamera;   // 0x805FB5F8 (current camera)
 
@@ -907,7 +907,7 @@ void Brazier_UpdateWandAim(u8* p, f32 dt) {
     pressed = 0;
     hold = 0;
     if (*(s32*)(*(u8**)(p + 0x354) + 0x264) != 1) {
-        s32 pad = *(s32*)(lbl_803C4298 + 0x38);
+        s32 pad = *(s32*)(gScriptCtx + 0x38);
         if (PadButtonHeld(pad * 16 + 0x1089) != 0 || PadButtonHeld(pad * 16 + 0x108A) != 0) {
             pressed = 1;
         } else if (PadButtonHeld(pad * 16 + 0x103A) != 0) {
@@ -1914,11 +1914,11 @@ void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y) {
         y = ymax;
     }
     {
-        u8* obj = *(u8**)(lbl_803C4298 + 0x4);
+        u8* obj = *(u8**)(gScriptCtx + 0x4);
         (*(MtxVFn*)(*(u8**)obj + 0x38))(obj, mtx);
     }
-    CameraSetMatrix(lbl_8047C640, mtx);
-    UIView_BeginFrame(lbl_803C4298);
+    CameraSetMatrix(gCamera, mtx);
+    UIView_BeginFrame(gScriptCtx);
 
     gcam = (u8*)gCurrentCamera;
     if (gcam != NULL) {

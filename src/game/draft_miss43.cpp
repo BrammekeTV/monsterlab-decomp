@@ -48,7 +48,7 @@ void   SoundVoiceHandle_Release(s32 handle);                                    
 
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
-extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
+extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 
 extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
@@ -318,7 +318,7 @@ void PlayMovie(u32 /*0x11*/ a0) {
                 gPlayMovieScriptIndex = fn_801DC9B0((void*)(uintptr_t)kHashPlayMovie);
             }
             fn_801DFAC0(request, gPlayMovieScriptIndex, (s32)a0);
-            MoviePlayer_QueueCommand(lbl_803C4298, request);
+            MoviePlayer_QueueCommand(gScriptCtx, request);
         }
         return;
     }
@@ -357,11 +357,11 @@ void PositionalCameraShake(void* a0, f32 a1, f32 a2, f32 a3, f32 a4) {
             *(f32*)(ev + 0xC) = a4;
         }
     } else {
-        u8* camObj = *(u8**)(lbl_803C4298 + 0x4);
+        u8* camObj = *(u8**)(gScriptCtx + 0x4);
         (*(CamSetFn*)(*(u8**)camObj + 0xA0))(camObj, a2);
-        camObj = *(u8**)(lbl_803C4298 + 0x4);
+        camObj = *(u8**)(gScriptCtx + 0x4);
         (*(CamSetRetFn*)(*(u8**)camObj + 0xA8))(camObj, a3);
-        camObj = *(u8**)(lbl_803C4298 + 0x4);
+        camObj = *(u8**)(gScriptCtx + 0x4);
         (*(CamSetFn*)(*(u8**)camObj + 0xA4))(camObj, a4);
     }
 }

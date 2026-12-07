@@ -38,7 +38,7 @@ void fn_801731C0(void);                                             // 0x801731C
 void fn_80173874(void);                                             // 0x80173874
 void fn_80184260(void);                                             // 0x80184260
 void fn_801704E8(void);                                             // 0x801704E8
-void fn_8016A14C(void);                                             // 0x8016A14C
+void TextureCache_Create(void);                                             // 0x8016A14C
 void fn_801762E8(void);                                             // 0x801762E8
 void fn_801736E4(void);                                             // 0x801736E4
 void fn_80183F20(void);                                             // 0x80183F20
@@ -292,7 +292,7 @@ void SgInit(EngineMemCallbacks* mem) {
     fn_80173874();
     fn_80184260();
     fn_801704E8();
-    fn_8016A14C();
+    TextureCache_Create();
     fn_801762E8();
     fn_801736E4();
     fn_80183F20();

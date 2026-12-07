@@ -28,13 +28,13 @@ void   StringTable_ReplaceButtonTags(u8* self, u8* line);                       
 s32    fn_8033861C(const char* s, const char* fmt, ...);        // 0x8033861C (sscanf)
 
 extern u8   gWorldState[];         // 0x803E6D00
-extern u8   lbl_8047C640[];        // 0x8047C640 (counters)
+extern u8   gCamera[];        // 0x8047C640 (counters)
 
 extern u8*  lbl_805F96D8;          // 0x805F96D8 (default string slot)
 
 extern s32  lbl_805FB6B8;          // 0x805FB6B8
 extern u8   gDefaultNodeRef[];        // 0x805FB710 (3-byte default key)
-extern u8*  lbl_805FB914;          // 0x805FB914 (allocator object, first word = alloc fn)
+extern u8*  gStringTableAlloc;          // 0x805FB914 (allocator object, first word = alloc fn)
 extern f32  lbl_805FFF50;          // 0x805FFF50
 extern f32  lbl_805FFF54;          // 0x805FFF54
 extern f32  lbl_805FFF58;          // 0x805FFF58
@@ -144,13 +144,13 @@ s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b) {
     *(f32*)(a + 0x58) = k3;
     *(u32*)(a + 0xA0) = *(u32*)(b + 0x2C);
     if (hasSub) {
-        *(s32*)(lbl_8047C640 + 0x80) += 1;
+        *(s32*)(gCamera + 0x80) += 1;
         u8* o = *(u8**)(a + 0x10);
-        *(s32*)(lbl_8047C640 + 0x84) += (o != NULL) ? *(s32*)(o + 0x18) : 0;
+        *(s32*)(gCamera + 0x84) += (o != NULL) ? *(s32*)(o + 0x18) : 0;
     } else {
-        *(s32*)(lbl_8047C640 + 0x78) += 1;
+        *(s32*)(gCamera + 0x78) += 1;
         u8* o = *(u8**)(a + 0x10);
-        *(s32*)(lbl_8047C640 + 0x7C) += (o != NULL) ? *(s32*)(o + 0x18) : 0;
+        *(s32*)(gCamera + 0x7C) += (o != NULL) ? *(s32*)(o + 0x18) : 0;
     }
     if (*(f32*)(b + 0x28) >= lbl_805FFF50) *(f32*)(b + 0x28) = lbl_805FFF54;
     if (dist > lbl_805FFF58) fn_801D6780();
@@ -267,7 +267,7 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
     s32 lineCount;
     s32 hex;
     SysSprintf(path, "%s/STR_%s%s%s.TXT", "TEXT", tag, sep, suffix);
-    u8* data = LoadTextFile(path, &size, lbl_805FB914);
+    u8* data = LoadTextFile(path, &size, gStringTableAlloc);
     *(u8**)(self + 0x10) = data;
     if (data == NULL) return;
 
@@ -283,12 +283,12 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
     if (lineCount == 0) return;
 
     *(s32*)(self + 0xC) = lineCount;
-    AllocFn alloc = *(AllocFn*)lbl_805FB914;
-    u8** lines = (u8**)alloc((u32)lineCount * 4, "LocalStringTable", lbl_805FB914);
+    AllocFn alloc = *(AllocFn*)gStringTableAlloc;
+    u8** lines = (u8**)alloc((u32)lineCount * 4, "LocalStringTable", gStringTableAlloc);
     *(u8***)(self + 0x0) = lines;
     if (lines == NULL) return;
     // the original leaves the third argument unset on this call
-    u8** tables = (u8**)(*(AllocFn*)lbl_805FB914)(*(u32*)(self + 0xC) * 4, "LocalStringTable", lbl_805FB914);
+    u8** tables = (u8**)(*(AllocFn*)gStringTableAlloc)(*(u32*)(self + 0xC) * 4, "LocalStringTable", gStringTableAlloc);
     *(u8***)(self + 0x4) = tables;
     if (tables == NULL) return;
 
@@ -314,7 +314,7 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
         }
         u8* table = NULL;
         if (brackets != 0) {
-            table = (u8*)(*(AllocFn*)lbl_805FB914)((u32)(brackets + 1) * 0xC, "LocalStringTable", lbl_805FB914);
+            table = (u8*)(*(AllocFn*)gStringTableAlloc)((u32)(brackets + 1) * 0xC, "LocalStringTable", gStringTableAlloc);
         }
         *(u8**)(*(u8**)(self + 0x4) + off) = table;
         StringTable_ParseLineTags(self, *(u8**)(*(u8**)(self + 0x0) + off), *(u8**)(*(u8**)(self + 0x4) + off));

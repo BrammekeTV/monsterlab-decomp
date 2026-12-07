@@ -34,7 +34,7 @@ void  fclose(void* obj);                                    // 0x80333B60
 u8*   DvdStream_GetWindow(u8* p, u8* src, s32* count);                   // 0x80146C44
 void  WPADSetConnectCallback(s32 chan, void (*cb)(s32, s32));    // SDK call, no game address
 
-extern u8*   lbl_805FB3C0;                                       // 0x805FB3C0 (table A)
+extern u8*   sMatchupRemoteData;                                       // 0x805FB3C0 (table A)
 extern u8    lbl_805FB3C4[];                                     // 0x805FB3C4 (table A flag word)
 extern u8*   lbl_805FB3CC;                                       // 0x805FB3CC (table B)
 extern s32   gFrameCallbackCount;                                       // 0x805FB458 (callback table count)
@@ -60,13 +60,13 @@ extern f32   lbl_805FF0FC;                                       // 0x805FF0FC (
 void Matchup_FreeMonsterEntries(void) {
     s32 i;
 
-    if (lbl_805FB3C0 != NULL) {
+    if (sMatchupRemoteData != NULL) {
         for (i = 0; i < 5; i++) {
-            u8* elem = *(u8**)(lbl_805FB3C0 + 0xC50 + i * 4);
-            CharacterSetLimb(lbl_805FB3C0, i, NULL);
+            u8* elem = *(u8**)(sMatchupRemoteData + 0xC50 + i * 4);
+            CharacterSetLimb(sMatchupRemoteData, i, NULL);
             LimbRelease(elem);
         }
-        lbl_805FB3C0 = NULL;
+        sMatchupRemoteData = NULL;
     }
     *(s32*)lbl_805FB3C4 = 0;
     if (lbl_805FB3CC != NULL) {

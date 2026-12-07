@@ -44,7 +44,7 @@ extern "C" void fn_801B3378(u8* p, u8* key);                               // 0x
 extern "C++" void*  gScreenSets;                                      // 0x805FB654
 extern u8*    gBattle;                                          // 0x805FBBB8
 extern f32    lbl_805FD150;                                     // 0x805FD150 (float constant)
-extern u8     lbl_803C4298[];                                   // 0x803C4298 (level info block)
+extern u8     gScriptCtx[];                                   // 0x803C4298 (level info block)
 extern u8     lbl_803585E8[];                                   // 0x803585E8 (vtable)
 extern u8     lbl_80358784[];                                   // 0x80358784 (vtable)
 extern u8     lbl_80358920[];                                   // 0x80358920 (vtable)
@@ -228,26 +228,26 @@ void BattleHudLimbLost(s32 limb) {
 }
 
 // 0x80049494
-// Two calls on the level info block (lbl_803C4298) with arguments 0x10, then 4.
+// Two calls on the level info block (gScriptCtx) with arguments 0x10, then 4.
 void fn_80049494(void) {
-    fn_8000B964(lbl_803C4298, 0x10);
-    fn_8000B964(lbl_803C4298, 4);
+    fn_8000B964(gScriptCtx, 0x10);
+    fn_8000B964(gScriptCtx, 4);
 }
 
 // 0x800494D4
 // Combat results start: sets lbl_8047C730+0x20, then calls fn_8000B8D4 and fn_8000B8FC with 1.
 void CombatResultsPauseGame(void) {
     lbl_8047C730[0x20] = 1;
-    fn_8000B8D4(lbl_803C4298, 1);
-    fn_8000B8FC(lbl_803C4298, 1);
+    fn_8000B8D4(gScriptCtx, 1);
+    fn_8000B8FC(gScriptCtx, 1);
 }
 
 // 0x80049524
 // Combat results end: clears lbl_8047C730+0x20, then calls fn_8000B8D4 and fn_8000B8FC with 0.
 void CombatResultsResumeGame(void) {
     lbl_8047C730[0x20] = 0;
-    fn_8000B8D4(lbl_803C4298, 0);
-    fn_8000B8FC(lbl_803C4298, 0);
+    fn_8000B8D4(gScriptCtx, 0);
+    fn_8000B8FC(gScriptCtx, 0);
 }
 
 // 0x80049628

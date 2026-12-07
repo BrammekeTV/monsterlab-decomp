@@ -26,7 +26,7 @@ extern u8 lbl_803C2A00[];
 
 extern u8 gTextVarScratch[];
 extern u8 lbl_805F874C[];
-extern u8 lbl_805FBBE0[];
+extern u8 gSaveSystem[];
 extern u8* gGameDb;
 extern u8 lbl_805FB1A1;
 extern f32 lbl_805FC630;
@@ -167,7 +167,7 @@ s8* fn_80052054(void) {
     s32 c;
 
     memset(gTextVarScratch, 0, 0x80U);
-    idx = fn_8022E438(*(u8**)lbl_805FBBE0);
+    idx = fn_8022E438(*(u8**)gSaveSystem);
     if (idx != -1) {
         tbl = *(u8**)(*(u8**)(gGameDb + 0xC) + 0x4F00);
         e = tbl + idx * 0x10;

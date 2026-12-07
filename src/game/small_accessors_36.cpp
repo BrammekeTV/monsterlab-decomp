@@ -25,7 +25,7 @@ extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
 extern "C" void* fn_801EB94C(void*);
-extern u8 lbl_803C4298[];
+extern u8 gScriptCtx[];
 
 extern u8 gFlag805FB948;
 
@@ -46,11 +46,11 @@ extern "C" void fn_80077210(u8* a3, u8* a4) { MidiEventList_Append(a3 + 0x24, a4
 // 0x80090038
 extern "C" void fn_80090038(u8* a3) { RobotEvolution_SetRoundState(a3, 0); }
 
-// Clears a field and a byte of the second object of the table at lbl_803C4298, returning that object.
+// Clears a field and a byte of the second object of the table at gScriptCtx, returning that object.
 // 0x8009EC0C
 extern "C" u8* fn_8009EC0C(u8* a3) {
     *(s32*)(a3 + 0x58) = 0;
-    u8* o = *(u8**)(lbl_803C4298 + 4);
+    u8* o = *(u8**)(gScriptCtx + 4);
     o[0xFC] = 0;
     return o;
 }

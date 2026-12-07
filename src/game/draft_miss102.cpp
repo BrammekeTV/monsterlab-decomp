@@ -56,7 +56,7 @@ void fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
 void fn_801F5B30(u8* slot);                                     // 0x801F5B30
 }
 
-extern u8 sRendDLs[];                                           // 0x80401108 (display-list records, 0x94 bytes each)
+extern "C" u8 sRendDLs[];                                           // 0x80401108 (display-list records, 0x94 bytes each)
 extern s32 gViewportIndex;                                      // 0x805FB4BC
 extern s32 gFrameBudget;                                        // 0x805FB4C8
 extern u8* gCameraStack[];                                      // 0x80412AF0 (camera stack)
@@ -87,13 +87,13 @@ extern s32 lbl_805FB27C;                                        // 0x805FB27C
 extern s32 lbl_805FB280;                                        // 0x805FB280
 extern void* lbl_805FB284;                                      // 0x805FB284
 extern s32 lbl_805FB288;                                        // 0x805FB288
-extern u8* lbl_805FBBE0;                                        // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;                                        // 0x805FBBE0 (save block pointer)
 extern u8* lbl_805FB8D8;                                        // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
 extern u8 gWorldState[];                                        // 0x803E6D00
 extern const char gLightningEffectName[];                               // 0x8036045C (effect name string)
 extern u32 gLightningHashCache;                                        // 0x805FB1EC (StringHash cache)
 extern u8 gLightningHashCached;                                         // 0x805FB1F0 (cache valid flag)
-extern u8 gIdPool[];                                            // 0x8048A8F0
+extern u8 gSirLoader[];                                            // 0x8048A8F0
 extern "C++" s32 gZoneResourceSize;                             // 0x805FB94C
 
 extern "C" {
@@ -297,7 +297,7 @@ void fn_8011A04C(void) {
         s16 pv = pct[ti];
         lbl_805FB268 = (u16)(((s8)def.unk4C[0] * pv) / 100);
         lbl_805F8F24 = LabExperimentGrade((u8*)gLab);
-        if (SavePartTierSeen(lbl_805FBBE0, part, tierRaw) != 0) {
+        if (SavePartTierSeen(gSaveSystem, part, tierRaw) != 0) {
             u32 names[4];
             names[0] = def.tierName[0];
             names[1] = def.tierName[1];
@@ -628,8 +628,8 @@ void World_InitZoneSlot(u8* arg0, s32 arg1, s32 arg2) {
         break;
     case 1: {
         void* idv = *(void**)(slot + 0x20);
-        fn_801E5E90(gIdPool, &idv);
-        *(void**)(slot + 0x20) = IdPoolNext(gIdPool);
+        fn_801E5E90(gSirLoader, &idv);
+        *(void**)(slot + 0x20) = IdPoolNext(gSirLoader);
         *(s32*)(slot + 0x24) = -1;
         ZoneSlotInit(slot);
         break;

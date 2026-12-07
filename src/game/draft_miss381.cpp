@@ -9,9 +9,9 @@ void FrameFx_FireEvent(u8* arg0, u8* arg1);              // 0x801606A4 (return v
 extern s32 lbl_80404040[];   // 0x80404040 (per-index flag words)
 extern u8  gGXShadowFlags;     // 0x805FB50C (GX shadow flags byte)
 extern s32 gGXShadowWord;     // 0x805FB514 (GX shadow word)
-extern s32 lbl_805FB4C4;     // 0x805FB4C4
-extern s32 lbl_805FB4CC;     // 0x805FB4CC
-extern u8* lbl_805FB4D0;     // 0x805FB4D0 (base of the open display list)
+extern s32 sRendDLCapacity;     // 0x805FB4C4
+extern s32 sRendDLBytesLeft;     // 0x805FB4CC
+extern u8* sRendDLCursor;     // 0x805FB4D0 (base of the open display list)
 extern f32 lbl_805FF47C;     // 0x805FF47C (float constant)
 extern f32 lbl_805FF488;     // 0x805FF488 (float constant)
 extern f32 lbl_805FF458;     // 0x805FF458 (float constant)
@@ -152,14 +152,14 @@ void fn_80165EF0(u8* arg0, u8* arg1) {
         f32 a = *(f32*)(arg1 + 0x20);
         if (a > lbl_805FF488 && a < lbl_805FF458) {
             s32 alpha = (s32)(lbl_805FF48C * *(f32*)(arg1 + 0x4) * *(f32*)(arg1 + 0x24));
-            if (lbl_805FB4CC < 0x20) {
+            if (sRendDLBytesLeft < 0x20) {
                 fn_8014E3EC(0x20);
             }
-            s32 base = lbl_805FB4C4;
+            s32 base = sRendDLCapacity;
             s32 color = (s32)(0xFFFFFF00u | ((u32)alpha & 0xFFu));
-            lbl_805FB4C4 = base + 0x20;
-            u8* v = lbl_805FB4D0 + base;
-            lbl_805FB4CC -= 0x20;
+            sRendDLCapacity = base + 0x20;
+            u8* v = sRendDLCursor + base;
+            sRendDLBytesLeft -= 0x20;
             *(f32*)(v + 0x4) = a;
             *(f32*)(v + 0x8) = lbl_805FF458;
             *(f32*)(v + 0xC) = lbl_805FF488;

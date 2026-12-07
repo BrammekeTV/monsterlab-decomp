@@ -33,7 +33,7 @@ void* fn_801090F4(void* p, s32 del);                          // 0x801090F4
 void* fn_80109134(void* p, s32 del);                          // 0x80109134
 void* fn_80109174(void* p, s32 del);                          // 0x80109174
 extern f32 lbl_80347290[];                                    // 0x80347290
-extern u8  lbl_803C4298[];                                    // 0x803C4298
+extern u8  gScriptCtx[];                                    // 0x803C4298
 extern u8  lbl_803C7390[];                                    // 0x803C7390
 extern f32 lbl_803C75A8[];                                    // 0x803C75A8
 }
@@ -67,7 +67,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
     a[0] = ax;
     a[1] = ay;
     a[2] = az;
-    u8* g = lbl_803C4298;
+    u8* g = gScriptCtx;
     u8* o4 = *(u8**)(g + 0x4);
     (*(void (**)(u8*, f32*, f32*))(*(u8**)o4 + 0x2C))(o4, a, b);
     (*(void (**)(u8*, f32*))(*(u8**)o4 + 0x1C))(o4, a);
@@ -109,7 +109,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
 s32 CIFixedEyeLook_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     if (CameraMode_Update(arg0, farg0) == 0) return 0;
 
-    u8* tgt = *(u8**)(lbl_803C4298 + 0x8);
+    u8* tgt = *(u8**)(gScriptCtx + 0x8);
     f32 p0x = *(f32*)(tgt + 0x80), p0y = *(f32*)(tgt + 0x84), p0z = *(f32*)(tgt + 0x88);
     f32 p1x = *(f32*)(tgt + 0x98), p1y = *(f32*)(tgt + 0x9C), p1z = *(f32*)(tgt + 0xA0);
 
@@ -173,7 +173,7 @@ s32 OffsetCamera_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 
     if (CameraMode_Update(arg0, farg0) == 0) return 0;
 
-    u8* tgt = *(u8**)(lbl_803C4298 + 0x8);
+    u8* tgt = *(u8**)(gScriptCtx + 0x8);
     fn_800DE28C((u8*)off, tgt, *(f32*)(tgt + 0xB0));
     f32 x = off[0] + *(f32*)(arg0 + 0x58);
     f32 y = off[1] + *(f32*)(arg0 + 0x5C);

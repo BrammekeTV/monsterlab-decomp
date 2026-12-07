@@ -11,9 +11,9 @@ extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_
 
 extern u8   gGame[];                // 0x803B53A0
 extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world state)
-extern u8   lbl_803C4298[];         // 0x803C4298 (level info block)
-extern u8   lbl_805FBBE0[];         // 0x805FBBE0 (holds the save/session pointer)
-extern u8   lbl_805FAE8C[];         // 0x805FAE8C (global word, cleared in SetupGame)
+extern u8   gScriptCtx[];         // 0x803C4298 (level info block)
+extern u8   gSaveSystem[];         // 0x805FBBE0 (holds the save/session pointer)
+extern "C" u8   lbl_805FAE8C[];         // 0x805FAE8C (global word, cleared in SetupGame)
 extern u8   lbl_805FB0E1[];         // 0x805FB0E1 (global byte, cleared in StopNISFSM)
 extern s32  lbl_805FB970;           // 0x805FB970
 extern void* lbl_805FB964;          // 0x805FB964 (network object)
@@ -62,9 +62,9 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 // True when the given level is the one loaded now and the level info block says it is a
 // level of type 5 or 7 (the level-type check at +0x18).
 BOOL IsCurrentLevelLoaded(u32 a0) {
-    u32 cur = fn_8010720C(lbl_803C4298[0x1c]);
+    u32 cur = fn_8010720C(gScriptCtx[0x1c]);
     if (a0 != cur) return 0;
-    s32 type = *(s32*)(lbl_803C4298 + 0x18);
+    s32 type = *(s32*)(gScriptCtx + 0x18);
     return (type == 5 || type == 7) ? 1 : 0;
 }
 
@@ -122,7 +122,7 @@ void SetupGame(void) {
     fn_800D7FF0(gGame + 0xD5F0, 0);
     QuestCounter_Reset();
     SetConversationReady(0);
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = *(u8**)gSaveSystem;
     if (save != 0) {
         SaveResetAlias(save);
     }
@@ -187,7 +187,7 @@ ScriptValue PartGetEnhancementTexture(s32 a0) {
 // flag at +0x430 is clear, runs the quest-start step on the world.
 void StartQuest(u32 a0, u32 a1) {
     *(u32*)(gGame + 0xD5F0) = a0;
-    SaveSetActiveQuest(*(u8**)lbl_805FBBE0, a0, a1);
+    SaveSetActiveQuest(*(u8**)gSaveSystem, a0, a1);
     if (fn_800517C0() == 0) {
         u8* hud = *(u8**)(gGame + 0xD634);
         if (*(u8*)(hud + 0x430) == 0) {
@@ -199,8 +199,8 @@ void StartQuest(u32 a0, u32 a1) {
 // 0x800F4940
 // Ends the active quest if fn_80222994 reports one (not -1). Marks the quest-end flag at +0x430.
 void EndQuest(void) {
-    if (fn_80222994(*(u8**)lbl_805FBBE0) == -1) return;
-    SaveEndQuest(*(u8**)lbl_805FBBE0, 0);
+    if (fn_80222994(*(u8**)gSaveSystem) == -1) return;
+    SaveEndQuest(*(u8**)gSaveSystem, 0);
     *(s32*)(gGame + 0xD620) = 0;
     ConversationHud_ShowQuestGiver(gGame + 0xD5F0);
     u8* hud = *(u8**)(gGame + 0xD634);
@@ -223,7 +223,7 @@ void RemoveSpecificAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
 // presentation; otherwise, if the repair is allowed in phase 6, runs the follow-up step.
 void SetPerformFieldRepair(s32 a0) {
     s32 flag = (a0 != 0) ? 1 : 0;
-    u8* save = *(u8**)lbl_805FBBE0;
+    u8* save = *(u8**)gSaveSystem;
     *(s32*)(save + 0xA1C) = flag;
     if (flag != 0) {
         SaveCountFieldRepairs(save, 1);
@@ -231,7 +231,7 @@ void SetPerformFieldRepair(s32 a0) {
     }
     if (fn_8004936C() != 0) {
         if (WorldGetPhase(gGame + 0xD5F0) == 6) {
-            fn_8022C2BC(*(u8**)lbl_805FBBE0, 1);
+            fn_8022C2BC(*(u8**)gSaveSystem, 1);
         }
     }
 }

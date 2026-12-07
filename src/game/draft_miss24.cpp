@@ -27,15 +27,15 @@ void    fn_801DFFCC(u8* p, s32 a, s32 b);                // 0x801DFFCC (script F
 void    CharacterExplode(u8* obj);
 void*   Prop_TriggerExplode(u8* obj);
 void    fn_80074D60(s32 a);
-void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: lbl_803C4298, 0x43, 0)
+void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: gScriptCtx, 0x43, 0)
 
 extern u8*        lbl_805FAF78;
 
 extern u8*        gLabBooksSections;
 extern u8         lbl_805FB24C;
 
-extern u8*        lbl_805FBBE0;
-extern u8         lbl_803C4298[];
+extern u8*        gSaveSystem;
+extern u8         gScriptCtx[];
 extern u8         gDefaultFsmTable[];
 extern const char gEmptyString[];
 }
@@ -49,7 +49,7 @@ void GameFlowSetControlFlowActive(void) {
 
 // 0x8000CE0C
 void GameFlowQuitGame(void) {
-    fn_8000B7A8(lbl_803C4298, 0x43, 0);
+    fn_8000B7A8(gScriptCtx, 0x43, 0);
 }
 
 // 0x801731C8
@@ -128,7 +128,7 @@ void IncMonsterInventoryPos(s32 a0) {
     if (mgr == NULL) return;
     s32 pos = *(s32*)(mgr + 0xAD8);
     if (pos < 0) return;
-    s32 count = *(s32*)(lbl_805FBBE0 + 0x10E8);
+    s32 count = *(s32*)(gSaveSystem + 0x10E8);
     if (count <= 0) return;
     *(s32*)(mgr + 0xAD8) = pos + a0;
     mgr = lbl_805FAF78;
