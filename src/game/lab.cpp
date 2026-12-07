@@ -10047,7 +10047,7 @@ void View_ProjectPointRatios(f32* out, void* view, void* pos);
 
 void UIEngine_GetCursorPosImpl(f32* out, void* sets);
 
-f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
+f32  PortPointer3DScaleFor(const void* view);   // PC port (port_gfx_d3d11.cpp)
 
 extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
 
@@ -10396,7 +10396,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
     f32 center[3];   // UIEngine_GetCursorPosImpl writes x, y, z
     UIEngine_GetCursorPosImpl(center, gScreenSets);
     // PC port: the cursor is placed for the narrowed 2D layer of widescreen; the projections below are of the 3D picture.
-    center[0] = (f32)gScreenWidth * 0.5f + (center[0] - (f32)gScreenWidth * 0.5f) * PortPointer3DScale();
+    center[0] = (f32)gScreenWidth * 0.5f + (center[0] - (f32)gScreenWidth * 0.5f) * PortPointer3DScaleFor(view);
 
     f32 bestD = lbl_805FEE98;
     s32 best = -1;

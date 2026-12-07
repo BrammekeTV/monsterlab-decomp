@@ -278,6 +278,7 @@ typedef struct PortSettings {
     BOOL giveModParts;        // parts added by mods are given to the player once they have a monster ([modparts] give; port_modgrant.cpp)
     BOOL skipLauncher;        // start the game at once, without the launcher ([launcher] skip; --no-launcher for one run)
     BOOL uiCentred;           // 16:9 only: narrow every 2D element about the middle, none kept at the screen's sides ([display] ui_edges = 0, --ui-centred)
+    BOOL noWide3D;            // 16:9 only: 3D views with a 4:3 perspective stretch as on the console instead of widening ([display] wide_3d = 0, --no-wide-3d)
 } PortSettings;
 enum { PORT_LIGHTING_ORIGINAL = 0, PORT_LIGHTING_IMPROVED = 1 };
 enum { PORT_SHADOWS_ORIGINAL = 0, PORT_SHADOWS_SOFT = 1 };

@@ -43,7 +43,7 @@ def main():
 
     stages = pt.STAGES[:[s.key for s in pt.STAGES].index("hall") + 1]
     last = 33700
-    cmd = [exe, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--mods", mods, "--res", "640x360",
+    cmd = [exe, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--ui-centred", "--no-wide-3d", "--mods", mods, "--res", "640x360",
            "--draw-every", "100", "--frames", str(last + 1), "--seconds", "900", "--screenshot", SHOT, "--verbose"]
     for st in stages:
         for p in st.press:

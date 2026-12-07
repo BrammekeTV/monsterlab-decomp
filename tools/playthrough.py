@@ -1204,7 +1204,9 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
     shutil.rmtree(os.path.join(OUT, "save"), ignore_errors=True)    # a save would add "Continue" and move the menu
     shutil.copy2(os.path.join(PC, "monsterlab.exe"), EXE)
     shutil.copy2(os.path.join(PC, "monsterlab.map"), os.path.splitext(EXE)[0] + ".map")   # names in crash reports
-    cmd = [EXE, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--no-mods",
+    # --ui-centred --no-wide-3d: the widescreen layout the pointer positions were recorded for (2D centred, the 4:3 views
+    # stretched); the other layouts move what the pointer hits on the screen.
+    cmd = [EXE, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--no-mods", "--ui-centred", "--no-wide-3d",
            "--res", f"{WIDTH}x{HEIGHT}", "--draw-every", "1" if draw else str(DRAW_EVERY),
            "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
     if start:

@@ -81,7 +81,7 @@ def log_after(path, first, last):
 
 
 def game(tag, frames, extra, iso, seconds):
-    cmd = [EXE, "--fast", "--no-audio", "--no-movies", "--no-ini", "--no-mods", "--press", "A@2600-2610",
+    cmd = [EXE, "--fast", "--no-audio", "--no-movies", "--no-ini", "--ui-centred", "--no-wide-3d", "--no-mods", "--press", "A@2600-2610",
            "--res", f"{playthrough.WIDTH}x{playthrough.HEIGHT}", "--frames", str(frames), "--seconds", str(seconds),
            "--screenshot", os.path.join(OUT, tag + ".png")] + extra
     for st in playthrough.STAGES:

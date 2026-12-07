@@ -292,6 +292,8 @@ static void PageDisplay(void) {
     if (ImGui::Checkbox("Stretch the 2D layer over the whole width (16:9)", &b)) sEdit.stretchUi = gPortSettings.stretchUi = b;
     b = sEdit.uiCentred == 0;
     if (ImGui::Checkbox("Keep the HUD at the sides of the wide picture (16:9)", &b)) sEdit.uiCentred = gPortSettings.uiCentred = !b;
+    b = sEdit.noWide3D == 0;
+    if (ImGui::Checkbox("Widen the 3D scenes the game draws in 4:3 (16:9)", &b)) sEdit.noWide3D = gPortSettings.noWide3D = !b;
     b = sEdit.windowsCursor != 0;
     if (ImGui::Checkbox("Show the Windows mouse cursor over the game", &b)) sEdit.windowsCursor = gPortSettings.windowsCursor = b;
     b = sEdit.vsync != 0;

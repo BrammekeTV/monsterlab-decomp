@@ -215,6 +215,17 @@ sides: buttons and figures drawn on top of the background stay where they were. 
 builds from several tiles, or draws over part of the screen only, is not widened. At 4:3 the same file is
 squeezed back into the 4:3 picture.
 
+The same goes for any other 2D element (a HUD bar, a panel, a button): when its replacement is at least
+1.2 times wider for its height than the game's texture, it is drawn at the width the console's stretched
+picture gives it, with its middle where the port puts the element at 16:9. Art painted for 16:9 fills
+that width instead of being squeezed; an element that spans the screen fills the 16:9 picture.
+
+**16:9-only versions.** A file whose name ends in `.wide` before the extension (`title_bg.wide.png`,
+`tex_640x480_f3_0123456789abcdef.wide.dds`, `tex1_..._3.wide.png`) is the 16:9 version of that texture. It
+is used only when the game runs at 16:9 (with *Stretch the 2D layer* off), and then wins over the plain
+file of the same texture, from any mod. At 4:3 it is not used: the plain file, or the game's own picture,
+is drawn instead. So one pack can carry 4:3 art and wide art side by side.
+
 ### Big packs
 
 The files are read and unpacked in the background, so the game does not stop while a pack loads: a texture

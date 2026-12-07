@@ -372,11 +372,12 @@ static BOOL NameHash(const char* name, u64* hash) {
 }
 
 // Puts a file into the table under `key`. A later mod overwrites an earlier one; within one mod a DDS
-// wins over a PNG of the same texture.
+// wins over a PNG of the same texture. The ".wide" files (sTexWidePass) win over every plain one.
+static BOOL sTexWidePass;
 template <class K>
 static void TexAdd(std::map<K, std::string>& files, std::map<K, std::string>& mods, const K& key, const char* path, const PortMod* m, const char* what) {
     auto old = mods.find(key);
-    if (old != mods.end()) {
+    if (old != mods.end() && !sTexWidePass) {
         if (_stricmp(old->second.c_str(), m->name)) PortLog("mods: %s and %s both replace texture %s: %s comes later and wins", old->second.c_str(), m->name, what, m->name);
         else if (IsExt(files[key].c_str(), ".dds") && !IsExt(path, ".dds")) return;
     }
@@ -409,7 +410,11 @@ static BOOL DolphinKey(const char* file, std::string& key) {
 }
 
 // Every PNG and DDS under dir goes into the table. `seen` collects the textures this mod replaces.
-static void TexTree(const PortMod* m, const char* dir, BOOL add, std::set<std::string>& seen) {
+// A file whose name ends in ".wide" before the extension (title.wide.png, tex_..._<hash>.wide.dds) is the 16:9 version
+// of that texture: it is used only in widescreen with the 2D layer kept in shape, and then wins over the plain file
+// (pass 1, after every mod's plain files); in 4:3 the plain file, or the game's own texture, is used.
+static BOOL WideTextures(void) { return gPortSettings.wide && !gPortSettings.stretchUi; }
+static void TexTree(const PortMod* m, const char* dir, BOOL add, std::set<std::string>& seen, int pass = 0) {
     char pattern[MAX_PATH + 8];
     if ((u32)snprintf(pattern, sizeof(pattern), "%s\\*", dir) >= sizeof(pattern)) return;
     WIN32_FIND_DATAA fd;
@@ -419,20 +424,30 @@ static void TexTree(const PortMod* m, const char* dir, BOOL add, std::set<std::s
         if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, "..")) continue;
         char sub[MAX_PATH];
         if ((u32)snprintf(sub, sizeof(sub), "%s\\%s", dir, fd.cFileName) >= sizeof(sub)) continue;
-        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { TexTree(m, sub, add, seen); continue; }
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { TexTree(m, sub, add, seen, pass); continue; }
         if (!IsExt(fd.cFileName, ".png") && !IsExt(fd.cFileName, ".dds")) continue;
+        char nm[MAX_PATH];                                   // the name without ".wide"
+        snprintf(nm, sizeof(nm), "%s", fd.cFileName);
+        const size_t len = strlen(nm);
+        const BOOL wideFile = len > 9 && !_strnicmp(nm + len - 9, ".wide", 5);
+        if (wideFile) memmove(nm + len - 9, nm + len - 4, 5);
+        if (wideFile != (pass == 1)) {                       // the other pass adds it; pass 0 counts it
+            if (pass == 0) { std::string k = Lower(nm); k.resize(k.size() - 4); seen.insert(k); }   // (counted with the mod's textures)
+            continue;
+        }
+        if (wideFile && !WideTextures()) continue;
         u64 hash;
         std::string dolphin;
-        if (DolphinKey(fd.cFileName, dolphin)) {             // before NameHash: such a name can end in 16 hex digits too
+        if (DolphinKey(nm, dolphin)) {             // before NameHash: such a name can end in 16 hex digits too
             seen.insert(dolphin);
             if (add) TexAdd(Tex().dolphin, Tex().dolphinMods, dolphin, sub, m, dolphin.c_str());
-        } else if (NameHash(fd.cFileName, &hash)) {
+        } else if (NameHash(nm, &hash)) {
             char what[24];
             snprintf(what, sizeof(what), "%016llX", hash);
             seen.insert(what);
             if (add) TexAdd(sTexFiles, sTexMods, hash, sub, m, what);
         } else {                                             // no hash: the name of the texture in the game's data
-            std::string key = Lower(fd.cFileName);
+            std::string key = Lower(nm);
             key.resize(key.size() - 4);
             seen.insert(key);
             if (add) TexAdd(Tex().byName, Tex().nameMods, key, sub, m, key.c_str());
@@ -645,6 +660,20 @@ void PortModsRefreshTextures(void) {
             TexTree(m, dir, m->enabled && !gPortOptions.noMods, seen);
         m->textureCount = (u32)seen.size();
     }
+    sTexWidePass = TRUE;
+    for (int i = 0; i < gPortModCount; i++) {                // the 16:9 versions (".wide") over the plain files
+        PortMod* m = &gPortMods[i];
+        if (!m->present || !m->enabled || gPortOptions.noMods) continue;
+        char dir[MAX_PATH];
+        std::set<std::string> seen;
+        if ((u32)snprintf(dir, sizeof(dir), "%s\\%s\\textures", PortModsDir(), m->name) < sizeof(dir)) TexTree(m, dir, TRUE, seen, 1);
+        const char* roomMod = NULL;
+        const char* room = PortModRoomTextures(&roomMod);
+        if (room && !strcmp(roomMod, m->name) &&
+            (u32)snprintf(dir, sizeof(dir), "%s\\%s\\rooms\\%s\\textures", PortModsDir(), m->name, room) < sizeof(dir))
+            TexTree(m, dir, TRUE, seen, 1);
+    }
+    sTexWidePass = FALSE;
 }
 
 static BOOL HaveTextures(void) { return !sTexFiles.empty() || !Tex().byName.empty() || !Tex().dolphin.empty(); }

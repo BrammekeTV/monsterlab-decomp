@@ -47,7 +47,7 @@ def battle(tmp):
                    cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     mods = os.path.join(tmp, "battlemods")
     os.makedirs(mods)
-    cmd = [EXE, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--mods", mods, "--load-state", state,
+    cmd = [EXE, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--ui-centred", "--no-wide-3d", "--mods", mods, "--load-state", state,
            "--res", "%dx%d" % (pt.WIDTH, pt.HEIGHT), "--frames", str(frame + 3000), "--seconds", "250"]
     for st in pt.STAGES[:keys.index("won") + 1]:
         for p in st.press:
