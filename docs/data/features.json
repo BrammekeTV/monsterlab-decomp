@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "16:41",
+   "text": "97 more pieces of shared game data have proper names: memory counters, audio, conversations, controller, menu and render state."
+  },
+  {
+   "date": "2026-12-07",
    "time": "16:30",
    "text": "The first 102 pieces of the game's shared data now have proper names: render state, audio tables, save and friend list state, texture slots and the game's managers."
   },
