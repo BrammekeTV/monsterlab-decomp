@@ -33,7 +33,7 @@ u8*   ParticleSystemFirst(void* list);                          // 0x80169838
 void  ParticleEmitterUpdate(u8* system, void* emitter, void* params, f32 dt);   // 0x80174DF4
 void  ParticleSystemUpdateExtra(u8* system, f32 dt);            // 0x80174FF0
 void  ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
-void  fn_800E03F0(void* p, int a);
+void  FollowCamera_SetState(void* p, int a);
 void  GameUpdateWorld(void* game, f32 dt);                      // 0x80006EF4
 void  CameraFollowReset(void* follow);                          // 0x8000733C
 BOOL  ScoreCullCandidate(void* entity, s32 zone, void* follow); // 0x80007464
@@ -325,7 +325,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
                 SetActive((Character*)w->data->player, 0);
                 void* cam = *(void**)(gScriptCtx + 4);
                 ((CamFloatFn)(*(void***)cam)[0x9C / 4])(cam, 0.0f);
-                fn_800E03F0(*(u8**)(gScriptCtx + 8) + 0x68, 0);
+                FollowCamera_SetState(*(u8**)(gScriptCtx + 8) + 0x68, 0);
                 *(f32*)((u8*)w->data->player + 0x16C) = 0.5f;
             }
         }

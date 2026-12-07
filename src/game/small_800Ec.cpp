@@ -30,8 +30,8 @@ extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
 u8*  fn_800DE5E4(u8* p, s32 del);                              // 0x800DE5E4
 u8* fn_800DEC78(u8* arg0, s32 arg1);                                // 0x800DEC78
-void  fn_800E03F0(void* p, int a);                              // 0x800E03F0
-void  fn_800E4E80(u8* p, s32 clip);                             // 0x800E4E80
+void  FollowCamera_SetState(void* p, int a);                              // 0x800E03F0
+void  CIAnimatedProp_PlayClip(u8* p, s32 clip);                             // 0x800E4E80
 u8*   fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
 s32   fn_801ED538(u8* a3);                                      // 0x801ED538
 u8*   fn_801ED6E4(u32 a0);                                      // 0x801ED6E4
@@ -83,11 +83,11 @@ static BOOL AttackAnimationAtEnd(u8* obj) {
 }
 
 // 0x800E04CC
-// If the record's +0xD4 flag is clear, initialises the sub-object (fn_800E03F0 with 2) and
+// If the record's +0xD4 flag is clear, initialises the sub-object (FollowCamera_SetState with 2) and
 // stores the facing angle of the owner's rotation axis Y at +0x5C, enabling it with flag +0x60.
 void fn_800E04CC(u8* p) {
     if (*(s32*)(p + 0xd4) != 0) return;
-    fn_800E03F0(p, 2);
+    FollowCamera_SetState(p, 2);
     u8* a = *(u8**)(lbl_803C4298 + 0x8);
     u8* b = *(u8**)(a + 0x2c0);
     u8* c = *(u8**)(b + 0x4);
@@ -122,7 +122,7 @@ s32 fn_800E2F10(u8* p, f32 dt) {
 // 0x800E42E8
 // Initialises a record: calls fn_800DEC78 with 0xF, sets the vtable, clears the flags and
 // the global flags 0x805FB1C0/1, and resets five ints to -1 and a float to lbl_805FEA50.
-void fn_800E42E8(u8* p) {
+void NISCamera_Construct(u8* p) {
     fn_800DEC78(p, 0xf);
     *(u8*)(p + 0x74) = 0;
     *(void**)p = lbl_803601B8;
@@ -145,7 +145,7 @@ void CIAnimatedPropEnable(u32 a0, u32 a1) {
     void* anim = fn_801B7198(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
     s32 clip = AnimSetFindClip(set, (s32)a1);
-    fn_800E4E80(p, clip);
+    CIAnimatedProp_PlayClip(p, clip);
 }
 
 // 0x800E50E8
@@ -156,13 +156,13 @@ void CIAnimatedPropEnableByID(u32 a0, u32 a1) {
     void* anim = fn_801B7198(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
     s32 clip = AnimSetFindClip(set, (s32)a1);
-    fn_800E4E80(p, clip);
+    CIAnimatedProp_PlayClip(p, clip);
 }
 
 // 0x800E5608
 // Deleting destructor: clears four ints, runs the base dtor on the subobject at +0xC with -1,
 // then frees the object if del > 0. Returns p.
-u8* fn_800E5608(u8* p, s32 del) {
+u8* CIPanner_Delete(u8* p, s32 del) {
     if (p) {
         *(s32*)(p + 0x64) = 0;
         *(s32*)(p + 0x60) = 0;

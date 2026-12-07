@@ -161,7 +161,7 @@ void fn_801CAA10(u8* arg0, s32 arg1, u8* arg2) {
 
 // 0x801CE54C
 // Clamps the four floats at arg1 into the range [*arg2, *arg3] (either order) and stores them at arg0.
-void fn_801CE54C(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
+void Vec4ClampBetween(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
     arg0[0] = ClampPair(arg1[0], *arg2, *arg3);
     arg0[1] = ClampPair(arg1[1], *arg2, *arg3);
     arg0[2] = ClampPair(arg1[2], *arg2, *arg3);

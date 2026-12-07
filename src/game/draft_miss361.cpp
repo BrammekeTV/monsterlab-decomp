@@ -64,7 +64,7 @@ void fn_801CEC30(u8* v, u8* s) {
 // 0x801D0084
 // Returns 1 if all four floats of v are in [lbl_805FFE50, lbl_805FFE38], i.e. near zero
 // (each is tested "<= lbl_805FFE38" and then ">= lbl_805FFE50"; a failed test returns 0).
-s32 fn_801D0084(u8* v) {
+s32 Vec4IsNearZero(u8* v) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -78,7 +78,7 @@ s32 fn_801D0084(u8* v) {
 
 // 0x801D0114
 // Fills the three floats of v with random values in [lo, hi).
-void fn_801D0114(u8* v, f32 lo, f32 hi) {
+void Vec3RandomRange(u8* v, f32 lo, f32 hi) {
     *(f32*)(v + 0x0) = lo + ((hi - lo) * (lbl_805FFE40 * (f32)RandomU32()));
     *(f32*)(v + 0x4) = lo + ((hi - lo) * (lbl_805FFE40 * (f32)RandomU32()));
     *(f32*)(v + 0x8) = lo + ((hi - lo) * (lbl_805FFE40 * (f32)RandomU32()));

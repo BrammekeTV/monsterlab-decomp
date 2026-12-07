@@ -14,8 +14,8 @@ BOOL   FighterStatsHasEffect(u8* stats, s32 id);                     // 0x802140
 BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F408
 f32    __cvt_ull_flt(u64 v);                                         // 0x8032FA98 (u64 -> float)
 
-void   fn_800E4E80(u8* p, s32 clip);                                 // 0x800E4E80
-void   fn_800E4F84(u8* p);                                           // 0x800E4F84
+void   CIAnimatedProp_PlayClip(u8* p, s32 clip);                                 // 0x800E4E80
+void   CIAnimatedProp_StartInfluenceBlend(u8* p);                                           // 0x800E4F84
 u64    fn_801425DC(u8* timer);                                       // 0x801425DC
 f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE30
 
@@ -211,19 +211,19 @@ u32 /*0x4F*/ CastleAccessFromExperimentType(u32 /*0x4D*/ a0) {
 // Enables clip a1 on the animated prop whose handle is a0 (searched through the loaded zones).
 void CIAnimatedPropEnableByProp(u32 /*0x31*/ a0, u32 /*0x2B*/ a1) {
     u8* p = FindAnimatedPropByProp(a0);
-    fn_800E4E80(p, (s32)a1);
+    CIAnimatedProp_PlayClip(p, (s32)a1);
 }
 
 // 0x800E5238
 // Starts the influence blend on the animated prop with entity id a0.
 void CIAnimatedPropStartInfluenceBlend(u32 /*0x17*/ a0) {
-    fn_800E4F84(fn_801ED6E4(a0));
+    CIAnimatedProp_StartInfluenceBlend(fn_801ED6E4(a0));
 }
 
 // 0x800E525C
 // Starts the influence blend on the animated prop whose handle is a0.
 void CIAnimatedPropStartInfluenceBlendByProp(u32 /*0x31*/ a0) {
-    fn_800E4F84(FindAnimatedPropByProp(a0));
+    CIAnimatedProp_StartInfluenceBlend(FindAnimatedPropByProp(a0));
 }
 
 // 0x800E5338

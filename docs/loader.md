@@ -611,7 +611,7 @@ loader takes the size from the block: each slot's first table points at `slot + 
 | `0x50` | resource | `WorldUnloadLevel` |
 | `0x8C`, `0x90` | two pointers; `0x94`, `0x98`: how many entries of the two entity tables are in use | `SessionBegin`, `CharacterFind`, `fn_8012FD0C` |
 | `0x80`, `0x9C` | the zone's placed effects: pointers to 0x20-byte records {name hash, position, direction, running instance} and their count | `WorldOnZoneLoaded` |
-| `0xA0`, byte `0xA4` | the zone's particle systems (0x4C bytes each): points (0x28 bytes, nine floats and a flag byte), links (0x24 bytes), a third list of 0x0C-byte entries, the name hash at `+0x2C`, flags at `+0x30`. The Weld-O-Tron's seam tiles are found among them by name | `fn_800098F4`, `fn_8010A76C`, `fn_801D0C04`, `Welding_FindZoneObjects` |
+| `0xA0`, byte `0xA4` | the zone's particle systems (0x4C bytes each): points (0x28 bytes, nine floats and a flag byte), links (0x24 bytes), a third list of 0x0C-byte entries, the name hash at `+0x2C`, flags at `+0x30`. The Weld-O-Tron's seam tiles are found among them by name | `fn_800098F4`, `fn_8010A76C`, `VerletSystem_Step`, `Welding_FindZoneObjects` |
 | `0xA8`, byte `0xAC` | the zone's objects: pointers and their count; of an object the type word at `+0x08` is converted, the rest is not typed yet | `fn_8012FD0C` |
 | `0xA0`, `0xBC`, `0xCC`, `0xD0`, `0x100`, `0x10C` | words read with `lwz`; pointer or number not known yet (bytes at `0xA4`, `0xC0`) | `fn_800098F4`, `fn_801C668C`, `fn_801C6BCC`, `OnZoneScreensLoaded`, `CharacterBuildFighter` |
 | `0xD4` | the zone's action table (`TriggerDoAction`, zone id other than 0x1FF) | `TriggerDoAction` |
@@ -885,7 +885,7 @@ where it differs. It is words (and floats) except where `SirGxStateSlot` says by
 - An entity's attach points (`+0x98`, count `+0x94`) are 0xC8-byte records that `fn_801EC080` updates
   every frame: `+0x00` name hash, `+0x04` bone index (-1: the entity), `+0x08` local matrix, `+0x38`
   world matrix, `+0x68` eight effect ids, `+0x88` the running effects, `+0xA8` started flags.
-- Slot object type 16 (`fn_800E5550`, vtable `lbl_80360200`) aims between locators: its four
+- Slot object type 16 (`CIPanner_Construct`, vtable `lbl_80360200`) aims between locators: its four
   reference words at `+0xA8`..`+0xB7` are converted (`fn_800E5684` resolves them with `fn_801ED684`).
 
 ### Batches of mesh parts

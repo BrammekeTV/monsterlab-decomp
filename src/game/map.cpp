@@ -260,9 +260,9 @@ void  fn_800DEC28(u8* p, void* arg);                                  // 0x800DE
 
 u8*   fn_800E2FE8(u8* p, void* a);                                     // 0x800E2FE8
 
-void  fn_800E42E8(u8* p);                                             // 0x800E42E8
+void  NISCamera_Construct(u8* p);                                             // 0x800E42E8
 
-void  fn_800E5550(u8* p);                                             // 0x800E5550
+void  CIPanner_Construct(u8* p);                                             // 0x800E5550
 
 void  AstralFollowCamera_Construct(u8* p);                                             // 0x8009E818
 
@@ -2589,8 +2589,8 @@ void fn_8012FD0C(u8* unused, u8* z) {
         case 9:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_80360168; *(s32*)(obj + 8) = 9; break;
         case 4:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_803600E8; *(s32*)(obj + 8) = 4; break;
         case 5:  fn_800DEC28(obj, NULL); *(u8**)obj = lbl_803600B0; *(s32*)(obj + 8) = 5; break;
-        case 15: fn_800E42E8(obj); break;
-        case 16: fn_800E5550(obj); break;
+        case 15: NISCamera_Construct(obj); break;
+        case 16: CIPanner_Construct(obj); break;
         case 17: AstralFollowCamera_Construct(obj); break;
         case 18: Stitching_Camera_Construct(obj); break;
         default: break;

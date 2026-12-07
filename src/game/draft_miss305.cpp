@@ -25,7 +25,7 @@ extern const char* lbl_805F8F50;    // 0x805F8F50
 
 // 0x800E5550
 // Constructor: base init with kind 0x10, sets the vtable, zeroes the float block, scale = 1.
-void fn_800E5550(u8* p) {
+void CIPanner_Construct(u8* p) {
     fn_800DEC78(p, 0x10);
     *(f32*)(p + 0x68) = 0.0f;
     *(void**)p = lbl_80360200;

@@ -492,10 +492,10 @@
 - sinf src/game/camera_follow.cpp
 0x800E054C fn_800E054C src/game/camera_follow.cpp
 0x800E084C fn_800E084C src/game/camera_follow.cpp
-0x800E2728 fn_800E2728 src/game/camera_follow.cpp
+0x800E2728 FollowCamera_Reset src/game/camera_follow.cpp
 0x800E2B8C fn_800E2B8C src/game/camera_follow.cpp
-0x800E2C50 fn_800E2C50 src/game/camera_follow.cpp
-0x800E02A8 fn_800E02A8 src/game/camera_follow_reset.cpp
+0x800E2C50 FollowCamera_Update src/game/camera_follow.cpp
+0x800E02A8 FollowCamera_SetPose src/game/camera_follow_reset.cpp
 - FollowPlace src/game/camera_follow_step.cpp
 0x800E15AC fn_800E15AC src/game/camera_follow_step.cpp
 0x800E1FE0 fn_800E1FE0 src/game/camera_follow_step.cpp

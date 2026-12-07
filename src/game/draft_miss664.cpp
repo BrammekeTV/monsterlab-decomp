@@ -238,7 +238,7 @@ s32 fn_800E3304(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
 // entity's anchor (locator or entity point) by the angle +0x34, and writes the direction to arg2
 // and the point pulled back by (+0x58) along it to arg1 (through the camera collision query
 // when +0x56 is set). Returns 1 on success, 0 when the entity is missing or the update is idle.
-s32 fn_800E3CF8(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
+s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     if (fn_800DECD8(arg0, dt) == 0) {
         return 0;
     }

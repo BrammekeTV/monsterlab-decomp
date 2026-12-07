@@ -60,7 +60,7 @@ s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 
 void   fn_801B4EA4(u8* obj, s32 flag);                                 // 0x801B4EA4
-s32    fn_801D0C04(u8* obj, f64 dt);                                   // 0x801D0C04
+s32    VerletSystem_Step(u8* obj, f64 dt);                                   // 0x801D0C04
 
 u8*    fn_801DB2E4(u8* p, u32 key);                                    // 0x801DB2E4
 void*  fn_801DB194(u8* tmpl);                                          // 0x801DB194
@@ -361,7 +361,7 @@ void fn_800E6468(u8* self, f32 dt) {
 // counts down the timer at +0x44 (dt clamped to 0..1/30 s); when it expires picks a random
 // entry with a zero state byte (+0x24, up to 5 tries) and a new timer of 3..10 s. The picked
 // entry's vector at +0x18 is offset by random amounts in [20, 100] * scale (+0x3C) for the
-// duration of fn_801D0C04 and then restored. Sets +0x48 to 1.
+// duration of VerletSystem_Step and then restored. Sets +0x48 to 1.
 void fn_8010A76C(u8* self, f32 dt) {
     if ((*(s32*)(self + 0x30) & 2) == 0) return;
     f32 d = 0.0f;
@@ -403,7 +403,7 @@ void fn_8010A76C(u8* self, f32 dt) {
         f32 oz = lo + (hi - lo) * (2.3283064e-10f * r3);
         *(f32*)(e + 0x20) = *(f32*)(e + 0x20) + oz;
     }
-    fn_801D0C04(self, d);
+    VerletSystem_Step(self, d);
     if (pick >= 0) {
         u8* e = *(u8**)self + pick * 0x28;
         *(f32*)(e + 0x18) = saved[0];

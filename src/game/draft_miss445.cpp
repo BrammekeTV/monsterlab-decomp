@@ -1,6 +1,6 @@
 // Camera look-at setup from a track object, part info panel fill, UI grid frame update, OBB
 // segment test, OBB-vs-shape collision dispatcher, and the font glyph quad emitter.
-// fn_800E43BC, PartsBook_FillRecord, UIGrid_Update, SegmentVsObb, fn_801B0644, fn_80187798.
+// NISCamera_Update, PartsBook_FillRecord, UIGrid_Update, SegmentVsObb, fn_801B0644, fn_80187798.
 #include <math.h>
 #include <string.h>
 #include "types.h"
@@ -45,7 +45,7 @@ extern "C" {
 // (mirrored by the two flags), rotates them by the object's quaternion, writes the eye position
 // to outPos and the unit look direction to outDir, and sets the FOV from the focus joint distance.
 // Returns 0 when there is no usable object.
-s32 fn_800E43BC(u8* arg0, f32* outPos, f32* outDir) {
+s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
     if (*(u8*)(arg0 + 0x54) == 0) return 0;
     s32 h = fn_801ED538(arg0 + 0x58);
     u8* o = (u8*)fn_801B7198(&h, 0);

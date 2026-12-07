@@ -25,7 +25,7 @@ extern f32 lbl_805FE978;            // 0x805FE978
 
 // 0x800E0228
 // Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
-u8* fn_800E0228(u8* p, s32 del) {
+u8* OffsetCamera_Delete(u8* p, s32 del) {
     if (p) {
         fn_800DE5E4(p + 0xc, -1);
         if (del > 0) operator_delete(p);
@@ -176,7 +176,7 @@ u8* fn_800E3C74(u8* p, s32 del) {
 
 // 0x800E4268
 // Deleting destructor: base dtor at +0xC, then free if del > 0.
-u8* fn_800E4268(u8* p, s32 del) {
+u8* EntityCamera_Delete(u8* p, s32 del) {
     if (p) {
         fn_800DE5E4(p + 0xc, -1);
         if (del > 0) operator_delete(p);

@@ -113,7 +113,7 @@ void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);               // 0x80145F9C
 
 f64   fn_8033F1F4(f64 x);                                         // 0x8033F1F4 (MSL acos)
 
-u8*     fn_800E4BFC(u8* p);                                     // 0x800E4BFC
+u8*     NISCamera_GetProp(u8* p);                                     // 0x800E4BFC
 
 void    fn_800E4CB0(u8* arg0);                                  // 0x800E4CB0
 
@@ -630,15 +630,15 @@ void AstralRift_ResetGame(u8* arg0) {
     AstralObstacleList_Collect(arg0 + 0x180);
     // r3 for this call is not set by the asm (AstralObstacleList_Collect returns void), so it is passed as 0.
     u8* p = fn_800E4D7C(0);
-    u8* c = fn_800E4BFC(p);
+    u8* c = NISCamera_GetProp(p);
     u8* child = AnimDefFindByHandle(*(u8**)(*(u8**)(c + 0x9C) + 0x48), *(s32*)(p + 0x5C));
     *(s32*)(child + 0xC) |= 0x10000;
     *(u8*)(p + 0x54) = 1;
-    u8* o = fn_800E4BFC(p);
+    u8* o = NISCamera_GetProp(p);
     u8* ret = ((u8*(*)(u8*))(*(void**)(*(u8**)o + 0x10)))(o);
     fn_800E4CB0(p);
     fn_8018A948(ret, lbl_805FDC50);
-    u8* q = fn_800E4BFC(p);
+    u8* q = NISCamera_GetProp(p);
     *(s32*)(q + 0x15C) |= 1;
 }
 }

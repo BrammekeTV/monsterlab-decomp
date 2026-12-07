@@ -12,7 +12,7 @@ void  StickRead(s32 channel, f32* x, f32* y);                // 0x80147704
 u8*   fn_80073454(void);                                     // 0x80073454 (camera/frustum block; planes at +0xC0)
 
 f32   fn_800DB844(f32 a, f32 b);                             // 0x800DB844
-void  fn_800E03F0(u8* p, s32 mode);                          // 0x800E03F0
+void  FollowCamera_SetState(u8* p, s32 mode);                          // 0x800E03F0
 void  fn_800E084C(u8* p);                                    // 0x800E084C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);  // 0x80146180
 f32   fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);   // 0x801F5E94
@@ -170,7 +170,7 @@ void fn_800E0C70(u8* arg0, f32 dt) {
             step *= lim / fabsf(step);
         } else if (fabsf(fn_800DB844(*(f32*)(arg0 + 0x4c), *(f32*)(arg0 + 0x5c))) < 0.017453292f) {
             *(u8*)(arg0 + 0x60) = 0;
-            fn_800E03F0(arg0, 0);
+            FollowCamera_SetState(arg0, 0);
         }
         f32 v = *(f32*)(arg0 + 0x58) + step;
         *(f32*)(arg0 + 0x58) = v;

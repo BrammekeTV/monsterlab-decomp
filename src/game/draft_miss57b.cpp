@@ -326,7 +326,7 @@ void fn_800DEC28(u8* arg0, void* arg1) {
 }
 
 // 0x800E4F84
-void fn_800E4F84(u8* arg0) {
+void CIAnimatedProp_StartInfluenceBlend(u8* arg0) {
     u8* world;
     s32 zi;
     s32 k;

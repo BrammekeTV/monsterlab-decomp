@@ -54,7 +54,7 @@ void  SessionResetUnk204(u8* s);                            // 0x80013684
 void* SpawnHelper(void* owner, s32 arg);                    // 0x8000C478
 s32 fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 u8*   fn_800E4D7C(u32 a0);                                  // 0x800E4D7C
-u8*   fn_800E4BFC(u8* p);                                   // 0x800E4BFC (returns a value here; small_800Eb.cpp declares void)
+u8*   NISCamera_GetProp(u8* p);                                   // 0x800E4BFC (returns a value here; small_800Eb.cpp declares void)
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 }
 
@@ -265,8 +265,8 @@ u32 IsMultiPlayer(void) {
 void SendEventToNISCamera(u32 a0, u32 a1) {
     (void)a1;
     u8* p1 = fn_800E4D7C(a0);
-    u8* x = fn_800E4BFC(p1);
-    u8* y = fn_800E4BFC(p1);
+    u8* x = NISCamera_GetProp(p1);
+    u8* y = NISCamera_GetProp(p1);
     EventSend(gEventMgr, y, x, a0, 0, 0, 1, 0);
 }
 

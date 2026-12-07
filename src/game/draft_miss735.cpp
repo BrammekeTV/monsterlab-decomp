@@ -166,7 +166,7 @@ s32 fn_800DF208(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 // 0x800DFFA8
 // Camera pose from the target object's offset (arg0+0x58 + offset), optionally corrected by a
 // scene query when arg0+0x56 is set; writes eye to arg1 and the unit view direction to arg2.
-s32 fn_800DFFA8(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+s32 OffsetCamera_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     f32 off[3];     // sp44
     f32 q[12];      // sp78 query record (0x30 bytes)
     f32 r[10];      // sp50 result record (0x28 bytes)

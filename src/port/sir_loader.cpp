@@ -3648,7 +3648,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
                     !PlanHas(plan, nodes, REGION_U32_ARRAY) && !PlanAdd(plan, nodes, count * CAMERA_NODE_SIZE, REGION_U32_ARRAY)) return SIR_ERR_LEVEL;
             }
         }
-        // Type 15 is an animated camera track (vtable lbl_803601B8, fn_800E43BC): +0x58 is the handle of
+        // Type 15 is an animated camera track (vtable lbl_803601B8, NISCamera_Update): +0x58 is the handle of
         // the entity whose animation is the camera path and +0x5C the hash of its clip. Without them
         // the camera never finds its entity and the menu camera stays where the follow state puts it.
         if (Be32(image + o + 8) == CAMERA_TRACK_TYPE) {
@@ -3657,7 +3657,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
                 !PlanAdd(plan, t + 0x58, 8, REGION_U32_ARRAY))
                 return SIR_ERR_LEVEL;
         }
-        // Type 16 (vtable lbl_80360200, fn_800E5550) aims between locators: +0xA8 / +0xAC the two
+        // Type 16 (vtable lbl_80360200, CIPanner_Construct) aims between locators: +0xA8 / +0xAC the two
         // it looks from and to, +0xB0 / +0xB4 two whose vectors it copies (fn_800E5684 resolves the
         // four reference words with fn_801ED684). The constructor resets the rest.
         if (Be32(image + o + 8) == CAMERA_AIM_TYPE) {
@@ -3683,7 +3683,7 @@ static SirError SlotEffectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
 }
 
 // A zone slot's particle systems (slot +0xA0, count in the byte at +0xA4), 0x4C bytes each: chains of points held
-// together by links, which the game steps every frame (fn_800098F4 -> fn_8010A76C -> fn_801D0C04, fn_801D0DDC)
+// together by links, which the game steps every frame (fn_800098F4 -> fn_8010A76C -> VerletSystem_Step, VerletSystem_Relax)
 // and finds by name (Welding_FindZoneObjects: the Weld-O-Tron's "tile_start_cm", "tile%d%d_%s_cm"; PathTrackPiece_Init, fn_8006FC04).
 //   +0x00 the points and +0x04 how many: 0x28 bytes each, nine floats (position before, position now, push) and at
 //         +0x24 the "held in place" byte with three more bytes, left as they are

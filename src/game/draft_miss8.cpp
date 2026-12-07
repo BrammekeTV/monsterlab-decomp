@@ -270,7 +270,7 @@ u8* fn_800DEC78(u8* arg0, s32 arg1) {
 // 0x800E03F0
 // Switches the object's state (+0xD4) unless locked (+0x60): state 0 re-arms from states 2/3,
 // state 2 and 3 snapshot the position floats and reset the motion fields.
-void fn_800E03F0(u8* arg0, s32 arg1) {
+void FollowCamera_SetState(u8* arg0, s32 arg1) {
     s32 old = *(s32*)(arg0 + 0xD4);
     if (old != arg1 && *(u8*)(arg0 + 0x60) == 0) {
         if (arg1 == 0) {

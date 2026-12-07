@@ -48,7 +48,7 @@ void AstralObstacleList_Collect(u8* self);                                      
 u8*   fn_8009BE14(u8* p);                                             // 0x8009BE14
 void  fn_8010B16C(u8* p);                                             // 0x8010B16C
 void* fn_8010B184(void* p, s32 del);                                  // 0x8010B184
-u8*   fn_800E4BFC(u8* p);                                             // 0x800E4BFC
+u8*   NISCamera_GetProp(u8* p);                                             // 0x800E4BFC
 void fn_800E4CB0(u8* arg0);                                      // 0x800E4CB0
 u8*   fn_800E4D7C(u32 a0);                                            // 0x800E4D7C
 void  fn_8018A948(u8* obj, f32 t);                                    // 0x8018A948
@@ -423,14 +423,14 @@ u8* fn_80099AF4(u8* arg0) {
     AstralRift_SetupZone(arg0);
     AstralObstacleList_Collect(arg0 + 0x180);
     u8* prop = fn_800E4D7C(0);  // TODO: asm passes whatever AstralObstacleList_Collect leaves in r3 (unknown)
-    u8* anim = AnimDefFindByHandle(*(u8**)(*(u8**)(fn_800E4BFC(prop) + 0x9C) + 0x48), *(s32*)(prop + 0x5C));
+    u8* anim = AnimDefFindByHandle(*(u8**)(*(u8**)(NISCamera_GetProp(prop) + 0x9C) + 0x48), *(s32*)(prop + 0x5C));
     *(u32*)(anim + 0xC) |= 0x10000;
     *(u8*)(prop + 0x54) = 1;
-    u8* holder = fn_800E4BFC(prop);
+    u8* holder = NISCamera_GetProp(prop);
     u8* obj = (*(GetObjFn*)(*(u8**)holder + 0x10))(holder);
     fn_800E4CB0(prop);
     fn_8018A948(obj, 0.0f);
-    u8* blk = fn_800E4BFC(prop);
+    u8* blk = NISCamera_GetProp(prop);
     *(u32*)(blk + 0x15C) |= 1;
     fn_80075264(arg0, 0x379);
     *(s32*)(arg0 + 0x8) = 0x15C;
