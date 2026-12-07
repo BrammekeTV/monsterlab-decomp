@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "20:48",
+   "text": "The black hole head mod's first attack, Singularity Beam, now fires an animated beam: the disc spins up, a fiery beam twists out of the black hole into the opponent, and a vortex and shockwave play at the impact (#541). Naming batch 60 named 118 more functions, including the lab book screens and the UI and audio helpers (#542)."
+  },
+  {
+   "date": "2026-12-07",
    "time": "20:41",
    "text": "Smoother frame rate: the PC port now draws each scene once a frame instead of twice, which halves draw calls in the busiest scenes, such as Electro-Trace and the town gate (#540). Behind the scenes, 714 more named functions moved into their own system files (#538)."
   },
