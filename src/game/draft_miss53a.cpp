@@ -23,8 +23,8 @@ void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
 s32 fn_8007919C(void);
 s32 RobotEvolutionExperiment_RegisterScripts(void);
 
-extern u8* lbl_803C4000[16];      // per-slot record pointers
-extern s32 lbl_803C4040[16];      // per-slot "in use" flags
+extern u8* gProjectileSlots[16];      // per-slot record pointers
+extern s32 gProjectileSlotInUse[16];      // per-slot "in use" flags
 extern s32 gCombatPartZoneLoaded[];        // per-slot flags set by fn_8003DB60
 
 }
@@ -87,11 +87,11 @@ void fn_801DB398(u8* arg0, u32 arg1, u8* arg2) {
 // 0x80007C54
 u8* fn_80007C54(void) {
     for (s32 i = 0; i < 16; i++) {
-        if (lbl_803C4040[i] != 0) {
-            if (lbl_803C4000[i] != NULL) {
-                fn_8018A3EC(lbl_803C4000[i]);
+        if (gProjectileSlotInUse[i] != 0) {
+            if (gProjectileSlots[i] != NULL) {
+                fn_8018A3EC(gProjectileSlots[i]);
             }
-            return lbl_803C4000[i];
+            return gProjectileSlots[i];
         }
     }
     return NULL;

@@ -178,7 +178,7 @@ extern const char gStrNotFound[];            // 0x80354800
 extern const char gStrNotFoundUpper[];            // 0x8035480C
 extern const char lbl_8036D060[];            // 0x8036D060 (format strings)
 extern const char lbl_80376850[];            // 0x80376850 (format strings)
-extern const char* lbl_805F8F10;             // 0x805F8F10
+extern const char* gStrIngredientIconDir;             // 0x805F8F10
 extern const char lbl_805F8F14[];            // 0x805F8F14 ("%d")
 extern const char gEmptyString[];            // 0x805F8200 (empty string)
 extern const char lbl_805F9068[];            // 0x805F9068
@@ -254,22 +254,22 @@ static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
     u8* data = gGameDb->data;
     if (type == 0) {
         u8* r = *(u8**)(data + 0x4F00) + idx * 0x10;
-        SysSprintf(buf, lbl_8036D060 + 0x14, lbl_805F8F10, (s32)*(s8*)(r + 0xA), *(s32*)(r + 4),
+        SysSprintf(buf, lbl_8036D060 + 0x14, gStrIngredientIconDir, (s32)*(s8*)(r + 0xA), *(s32*)(r + 4),
                    *(s32*)(r + 0));
         u8* icon = fn_801094F4(buf, 0);
         if (icon == NULL) {
-            SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
+            SysSprintf(buf, lbl_8036D060 + 0x2C, gStrIngredientIconDir);
             icon = fn_801094F4(buf, 0);
         }
         return icon;
     }
     if (type == 1) {
         u8* r = *(u8**)(data + 0x5328) + idx * 0x18;
-        SysSprintf(buf, lbl_8036D060 + 0x4C, lbl_805F8F10, (s32)*(s8*)(r + 0x12), *(s32*)(r + 0xC),
+        SysSprintf(buf, lbl_8036D060 + 0x4C, gStrIngredientIconDir, (s32)*(s8*)(r + 0x12), *(s32*)(r + 0xC),
                    *(s32*)(r + 8), *(s32*)(r + 4), *(s32*)(r + 0));
         u8* icon = fn_801094F4(buf, 0);
         if (icon == NULL) {
-            SysSprintf(buf, lbl_8036D060 + 0x2C, lbl_805F8F10);
+            SysSprintf(buf, lbl_8036D060 + 0x2C, gStrIngredientIconDir);
             icon = fn_801094F4(buf, 0);
         }
         return icon;

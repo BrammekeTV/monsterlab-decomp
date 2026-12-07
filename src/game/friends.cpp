@@ -85,15 +85,15 @@ extern u8   lbl_803F2298[];         // 0x803F2298 (own friend code, dashed)
 
 extern s32  lbl_805FAE8C;           // 0x805FAE8C
 
-extern s32  lbl_805FB338;           // 0x805FB338 (typed digit count)
+extern s32  gFriendCodeDigitCount;           // 0x805FB338 (typed digit count)
 
-extern s32  lbl_805FB33C;           // 0x805FB33C (typed text length incl. dashes)
+extern s32  gFriendCodeTextLength;           // 0x805FB33C (typed text length incl. dashes)
 
-extern u8   lbl_805FB340;           // 0x805FB340 (friend code verified)
+extern u8   gFriendCodeVerified;           // 0x805FB340 (friend code verified)
 
-extern s32  lbl_805FB348;           // 0x805FB348 (verified code, high word)
+extern s32  gVerifiedFriendCodeHi;           // 0x805FB348 (verified code, high word)
 
-extern s32  lbl_805FB34C;           // 0x805FB34C (verified code, low word)
+extern s32  gVerifiedFriendCodeLo;           // 0x805FB34C (verified code, low word)
 
 extern s32  gFriendListScrollActive;           // 0x805FB350 (scroll active)
 
@@ -105,11 +105,11 @@ extern s32  lbl_805FB378;           // 0x805FB378
 
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 
-extern f32  lbl_805F9010;           // 0x805F9010 (saved cursor position x)
+extern f32  gFriendCodeSavedCursorX;           // 0x805F9010 (saved cursor position x)
 
-extern f32  lbl_805F9014;           // 0x805F9014 (saved cursor position y)
+extern f32  gFriendCodeSavedCursorY;           // 0x805F9014 (saved cursor position y)
 
-extern f32  lbl_805F9018;           // 0x805F9018 (saved cursor position z)
+extern f32  gFriendCodeSavedCursorZ;           // 0x805F9018 (saved cursor position z)
 
 extern char lbl_805F901C[];         // 0x805F901C (empty text)
 }
@@ -149,24 +149,24 @@ extern "C" {
 void FriendCodeInputInit(void) {
     if (AlertGetLastError() == 0x89CE136Au) return;
 
-    lbl_805FB338 = 0;
+    gFriendCodeDigitCount = 0;
     lbl_803F0CE0[0] = 0;
-    lbl_805FB33C = 0;
+    gFriendCodeTextLength = 0;
     lbl_803F0CF0[0] = 0;
-    lbl_805FB340 = 0;
-    lbl_805FB34C = 0;
-    lbl_805FB348 = 0;
+    gFriendCodeVerified = 0;
+    gVerifiedFriendCodeLo = 0;
+    gVerifiedFriendCodeHi = 0;
 
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set != NULL) {
         void* w = ScreenSetFindWidget(set, kWidgetCodeEntry);
         if (w != NULL) {
-            if (lbl_805F9010 == -1.0f && lbl_805F9014 == -1.0f && lbl_805F9018 == -1.0f) {
+            if (gFriendCodeSavedCursorX == -1.0f && gFriendCodeSavedCursorY == -1.0f && gFriendCodeSavedCursorZ == -1.0f) {
                 u8* cursor = (u8*)UIWidgetFindChild(w, kWidgetCursor);
                 if (cursor != NULL) {
-                    lbl_805F9010 = *(f32*)(cursor + 0x68);
-                    lbl_805F9014 = *(f32*)(cursor + 0x6C);
-                    lbl_805F9018 = *(f32*)(cursor + 0x70);
+                    gFriendCodeSavedCursorX = *(f32*)(cursor + 0x68);
+                    gFriendCodeSavedCursorY = *(f32*)(cursor + 0x6C);
+                    gFriendCodeSavedCursorZ = *(f32*)(cursor + 0x70);
                 }
             }
             void* text = UIWidgetFindChild(w, kWidgetCodeText);
@@ -194,33 +194,33 @@ void FriendCodeInputClickedKey(BOOL a0) {
 
     if ((u32)a0 == 10) {
         // Backspace
-        if (lbl_805FB338 != 0) {
-            s32 pos = lbl_805FB33C;
-            s32 count = lbl_805FB338 - 1;
-            lbl_805FB338 = count;
+        if (gFriendCodeDigitCount != 0) {
+            s32 pos = gFriendCodeTextLength;
+            s32 count = gFriendCodeDigitCount - 1;
+            gFriendCodeDigitCount = count;
             lbl_803F0CE0[count] = 0;
             if (lbl_803F0CF0[pos - 1] == '-') {
                 pos -= 1;
                 lbl_803F0CF0[pos] = 0;
             }
-            lbl_805FB33C = pos - 1;
+            gFriendCodeTextLength = pos - 1;
             lbl_803F0CF0[pos - 1] = 0;
         }
     } else if ((u32)a0 <= 9) {
-        if ((u32)lbl_805FB338 < 12u) {
+        if ((u32)gFriendCodeDigitCount < 12u) {
             u8 digit = (u8)"0123456789"[a0];
-            s32 n = lbl_805FB338;
-            s32 pos = lbl_805FB33C;
+            s32 n = gFriendCodeDigitCount;
+            s32 pos = gFriendCodeTextLength;
             lbl_803F0CE0[n] = digit;
-            lbl_805FB338 = n + 1;
+            gFriendCodeDigitCount = n + 1;
             lbl_803F0CE0[n + 1] = 0;
             lbl_803F0CF0[pos] = digit;
             pos += 1;
-            lbl_805FB33C = pos;
+            gFriendCodeTextLength = pos;
             if (n + 1 == 4 || n + 1 == 8) {
                 lbl_803F0CF0[pos] = '-';
                 pos += 1;
-                lbl_805FB33C = pos;
+                gFriendCodeTextLength = pos;
             }
             lbl_803F0CF0[pos] = 0;
         }
@@ -256,9 +256,9 @@ void FriendCodeInputUpdate(void) {
     (*(ObjIntFn*)(*(u8**)(cursor + 0x138) + 0x2C))(cursor, 2);
 
     if (strlen((const char*)lbl_803F0CF0) == 0) {
-        *(f32*)(cursor + 0x68) = lbl_805F9010;
-        *(f32*)(cursor + 0x6C) = lbl_805F9014;
-        *(f32*)(cursor + 0x70) = lbl_805F9018;
+        *(f32*)(cursor + 0x68) = gFriendCodeSavedCursorX;
+        *(f32*)(cursor + 0x6C) = gFriendCodeSavedCursorY;
+        *(f32*)(cursor + 0x70) = gFriendCodeSavedCursorZ;
         return;
     }
 
@@ -269,8 +269,8 @@ void FriendCodeInputUpdate(void) {
     f32 z = *(f32*)(text + 0x1DC);
     f32 wx = *(f32*)(text + 0x1A0) + ((*(f32*)(text + 0x194) * z) + ((*(f32*)(text + 0x17C) * x) + (*(f32*)(text + 0x188) * y)));
     *(f32*)(cursor + 0x68) = 2.0f + wx;
-    *(f32*)(cursor + 0x6C) = lbl_805F9014;
-    *(f32*)(cursor + 0x70) = lbl_805F9018;
+    *(f32*)(cursor + 0x6C) = gFriendCodeSavedCursorY;
+    *(f32*)(cursor + 0x70) = gFriendCodeSavedCursorZ;
 }
 
 // 0x80139E54
@@ -278,7 +278,7 @@ void FriendCodeInputUpdate(void) {
 // signals 0x94B1685F; a code already in the friends list signals 0xF719853A; otherwise the
 // code is stored as the verified one and 0xD919921E is signalled.
 void FriendCodeInputVerify(void) {
-    if ((u32)lbl_805FB338 != 12u) {
+    if ((u32)gFriendCodeDigitCount != 12u) {
         GameFlowSignal((s32)0x94B1685Fu, 0, 0);
         return;
     }
@@ -299,9 +299,9 @@ void FriendCodeInputVerify(void) {
                 return;
             }
         }
-        lbl_805FB340 = 1;
-        lbl_805FB34C = (s32)(u32)code;
-        lbl_805FB348 = (s32)(u32)(code >> 32);
+        gFriendCodeVerified = 1;
+        gVerifiedFriendCodeLo = (s32)(u32)code;
+        gVerifiedFriendCodeHi = (s32)(u32)(code >> 32);
         GameFlowSignal((s32)0xD919921Eu, 0, 0);
     }
     OSUnlockMutex(gConnectionLock);

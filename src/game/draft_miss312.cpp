@@ -38,8 +38,8 @@ void  fn_801EBC74(u8* a, void* fn, u8* entry);                // 0x801EBC74
 
 extern u8   gGame[];                // 0x803B53A0
 extern u8   lbl_803C2A00[];         // 0x803C2A00
-extern u8*  lbl_803C4000[16];       // 0x803C4000 (per-slot record pointers)
-extern s32  lbl_803C4040[16];       // 0x803C4040 (per-slot "in use" flags)
+extern u8*  gProjectileSlots[16];       // 0x803C4000 (per-slot record pointers)
+extern s32  gProjectileSlotInUse[16];       // 0x803C4040 (per-slot "in use" flags)
 extern u8   lbl_803C4298[];         // 0x803C4298 (+4 and +8: objects with vtables)
 extern u8   gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 extern u8   gEffectEntryList[];         // 0x8047C790
@@ -204,11 +204,11 @@ void GameSession_Shutdown(void* p) {
     }
     VoiceIdTable_Shutdown(0);  // arg is the caller's leftover r5
     for (s32 i = 0; i < 16; i++) {
-        if (lbl_803C4040[i] == 0) fn_8018A41C(lbl_803C4000[i], -1);
-        lbl_803C4040[i] = 0;
+        if (gProjectileSlotInUse[i] == 0) fn_8018A41C(gProjectileSlots[i], -1);
+        gProjectileSlotInUse[i] = 0;
     }
-    BufferFree(lbl_803C4000[0]);
-    memset(lbl_803C4000, 0, 0x40);
+    BufferFree(gProjectileSlots[0]);
+    memset(gProjectileSlots, 0, 0x40);
 
     u8* obj = *(u8**)(lbl_803C4298 + 0x8);
     if (obj != NULL) {

@@ -32,7 +32,7 @@ extern u8  gAudio[];                 // audio manager object
 extern u8  gSoundVoiceRecords[];           // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
 extern u8  lbl_8055C978[];           // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
 extern u8  gListenerPosValid[];           // 0x805FBBB4 (listener-position valid flag per id)
-extern u8  lbl_805FBBB0;             // 0x805FBBB0 (music paused flag)
+extern u8  gMusicPaused;             // 0x805FBBB0 (music paused flag)
 extern u8  gMusicLoaded;             // 0x805FBBB3 (music enabled flag)
 extern s32 lbl_805FB6B8;             // 0x805FB6B8
 extern f32 gMusicLevelClamped;             // 0x805F9978 (last clamped level)
@@ -116,7 +116,7 @@ void PauseMusic(u32 a0) {
     } else {
         fn_801FD904(gAudio);
     }
-    lbl_805FBBB0 = (u8)a0;
+    gMusicPaused = (u8)a0;
 }
 
 // 0x8020B024

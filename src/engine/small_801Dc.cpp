@@ -34,8 +34,8 @@ f32   cosf(f32 x);                                                  // 0x8033EC9
 // Globals.
 extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
-extern u8  lbl_805FB860;            // 0x805FB860 (challenge frame-fx active flag)
-extern s32 lbl_805F9980;            // 0x805F9980 (looping group sound handle, -1 when none)
+extern u8  gChallengeFrameFxActive;            // 0x805FB860 (challenge frame-fx active flag)
+extern s32 gLoopingGroupSoundHandle;            // 0x805F9980 (looping group sound handle, -1 when none)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern s32 gScriptFuncCount;            // 0x805FB880 (script table entry count)
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
@@ -79,16 +79,16 @@ void FrameFxTunnel(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6) {
 void StartChallengeFrameFx(void) {
     if (FrameFx_IsActive(gFrameFx, 2)) {
         FrameFx_FlagById(gFrameFx, 2);
-        lbl_805FB860 = 1;
+        gChallengeFrameFxActive = 1;
     }
 }
 
 // Stops the challenge frame effect (id 2) if the flag says it was started.
 // 0x801DBB78
 void StopChallengeFrameFx(void) {
-    if (lbl_805FB860) {
+    if (gChallengeFrameFxActive) {
         fn_8016195C(gFrameFx, 2, 0, NULL);
-        lbl_805FB860 = 0;
+        gChallengeFrameFxActive = 0;
     }
 }
 
@@ -156,12 +156,12 @@ void PlayGlobalSoundSynced(u32 a0) {
     PlaySoundAt((void*)(intptr_t)a0, 0, NULL, 0);
 }
 
-// Starts sound a0 as the looping group sound. The previous handle in lbl_805F9980 (if not
+// Starts sound a0 as the looping group sound. The previous handle in gLoopingGroupSoundHandle (if not
 // -1) is released with fn_8020A398 first, and the new handle is stored.
 // 0x801DC23C
 void PlayGlobalLoopingGroupSound_NoLoad(u32 a0) {
-    if (lbl_805F9980 != -1) fn_8020A398(lbl_805F9980);
-    lbl_805F9980 = PlaySound(a0, 0, 0, 0, 0, 0);
+    if (gLoopingGroupSoundHandle != -1) fn_8020A398(gLoopingGroupSoundHandle);
+    gLoopingGroupSoundHandle = PlaySound(a0, 0, 0, 0, 0, 0);
 }
 
 // Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that

@@ -61,11 +61,11 @@ extern u32 lbl_805F9030;
 extern s32 gFriendListSortMode;
 extern s32 lbl_805FB378;
 extern s32 lbl_805FB97C;
-extern const char lbl_805F9038[];   // "Offline"
-extern const char lbl_805F9040[];   // "Online"
-extern const char lbl_805F9048[];   // "Playing"
-extern const char lbl_805F9050[];   // "Client"
-extern const char lbl_805F9058[];   // "Server"
+extern const char gStrOffline[];   // "Offline"
+extern const char gStrOnline[];   // "Online"
+extern const char gStrPlaying[];   // "Playing"
+extern const char gStrClient[];   // "Client"
+extern const char gStrServer[];   // "Server"
 extern u8 lbl_803E6C20[];
 extern u8 gParticleEffectMgr[];
 extern u8 gPacketRing[];
@@ -86,7 +86,7 @@ extern s32 gLockDepth;
 extern u32 lbl_805FB9E4;
 extern s32 lbl_805FB9E8;
 extern s32 gHomeButtonIconFadeState;
-extern u32 lbl_805FBA74;
+extern u32 gHomeButtonIconFadeStart;
 extern u8* lbl_805FBA78;
 extern u8 gHomeButtonIconFade;
 }
@@ -232,7 +232,7 @@ void GetFriendStatusString(s32 a, s32 b) {
     OSLockMutex(gNetLock);
     switch ((u32)b) {
     case 0:
-        SysSprintf(text, lbl_805F9038);
+        SysSprintf(text, gStrOffline);
         gFriendSlotFlags[slot] = 0x10;
         if (lbl_805F9030 == (u32)slot && fn_801F57C4() != 0) {
             fn_801F57B8();
@@ -240,7 +240,7 @@ void GetFriendStatusString(s32 a, s32 b) {
         }
         break;
     case 1:
-        SysSprintf(text, lbl_805F9040);
+        SysSprintf(text, gStrOnline);
         gFriendSlotFlags[slot] = 2;
         if (lbl_805F9030 == (u32)slot && fn_801F57C4() != 0) {
             fn_801F57B8();
@@ -249,7 +249,7 @@ void GetFriendStatusString(s32 a, s32 b) {
         break;
     case 2:
         gFriendSlotFlags[slot] = 8;
-        SysSprintf(text, lbl_805F9048);
+        SysSprintf(text, gStrPlaying);
         if (SessionObjectReady() && lbl_805F9030 != 0x40 && lbl_805FB378 != 0) {
             BOOL inCall = SessionObjectReady() && lbl_805FB97C != 0;
             if (inCall) {
@@ -287,10 +287,10 @@ void GetFriendStatusString(s32 a, s32 b) {
         }
         break;
     case 5:
-        SysSprintf(text, lbl_805F9050);
+        SysSprintf(text, gStrClient);
         break;
     case 6:
-        SysSprintf(text, lbl_805F9058);
+        SysSprintf(text, gStrServer);
         break;
     default:
         SysSprintf(text, (const char*)(lbl_80375C48 + 0x20));
@@ -532,7 +532,7 @@ void fn_801F401C(void) {
 s32 HomeButtonIcon_Show(f32 x, f32 y) {
     if (gHomeButtonIconFadeState != 0 || lbl_805FBA78 == NULL || lbl_805F98B8[0] == 0) return 0;
     gHomeButtonIconFadeState = 1;
-    lbl_805FBA74 = OSGetTick();
+    gHomeButtonIconFadeStart = OSGetTick();
     gHomeButtonIconFade = 0;
 
     u16 sizeW = *(u16*)(lbl_805FBA78 + 0x4);

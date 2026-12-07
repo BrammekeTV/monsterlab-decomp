@@ -57,14 +57,14 @@ extern u8   gSoundVoiceRecords[];              // 0x80559D78 (0x28-byte audio vo
 extern const char lbl_805F9558[];        // 0x805F9558 ("%s: %s")
 extern u8   gConversationStarted[];              // 0x805FB0E0 (byte flag: set when a conversation starts)
 extern u8   lbl_805FB0E4;                // 0x805FB0E4
-extern u32  lbl_805FB0EC;                // 0x805FB0EC (pending conversation id)
+extern u32  gPendingConversationId;                // 0x805FB0EC (pending conversation id)
 extern u8   gConversationTextWidget[];              // 0x805FB0F8 (pointer slot: conversation text widget)
 extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
 extern u8*  gPadRegTableSpare;                // 0x805FB494 (spare register table)
 extern s32  lbl_805FB6B8;                // 0x805FB6B8
 extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
 extern s32  gHomeButtonIconFadeState;                // 0x805FBA70 (fade state 0..3)
-extern u32  lbl_805FBA74;                // 0x805FBA74 (fade state start tick)
+extern u32  gHomeButtonIconFadeStart;                // 0x805FBA74 (fade state start tick)
 extern u8   gHomeButtonIconFade;                // 0x805FBA7C (fade alpha)
 extern u8*  lbl_805FBBE0;                // 0x805FBBE0 (save block pointer)
 extern f32  lbl_805FF084;                // 0x805FF084 (float constant)
@@ -113,7 +113,7 @@ void StartConversationID(u32 a0) {
         }
         HudShowConversation(*(void**)(gGame + 0xD634), (s32)a0);
     } else {
-        lbl_805FB0EC = a0;
+        gPendingConversationId = a0;
     }
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         PathSetNodeLoopEffect(*(u8**)(*(u8**)(gGame + 0xD614) + 0xA00), 0);
@@ -347,13 +347,13 @@ void HomeButtonIcon_UpdateFade(void) {
     if (gHomeButtonIconFadeState == 0) {
         return;
     }
-    u32 ticks = OSGetTick() - lbl_805FBA74;
+    u32 ticks = OSGetTick() - gHomeButtonIconFadeStart;
     f32 t = (f32)(ticks / (OS_TIMER_CLOCK / 1000));
     switch (gHomeButtonIconFadeState) {
     case 1:
         gHomeButtonIconFade = (u8)(s32)(255.9f * (t / 250.0f));     // lbl_806002E4 / lbl_806002E8
         if (t >= 250.0f) {
-            lbl_805FBA74 = OSGetTick();
+            gHomeButtonIconFadeStart = OSGetTick();
             gHomeButtonIconFadeState = 2;
             gHomeButtonIconFade = 0xFF;
         }
@@ -361,7 +361,7 @@ void HomeButtonIcon_UpdateFade(void) {
     case 2:
         gHomeButtonIconFade = 0xFF;
         if (t >= 1000.0f) {                                   // lbl_806002EC
-            lbl_805FBA74 = OSGetTick();
+            gHomeButtonIconFadeStart = OSGetTick();
             gHomeButtonIconFadeState = 3;
         }
         break;

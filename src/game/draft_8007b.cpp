@@ -12,7 +12,7 @@ void    fn_8020A398(s32 handle);                                  // 0x8020A398
 u32     SoundVoice_IsActive(s32 handle);                                  // 0x8020A9A8 (signature guessed)
 void SoundSetVolume(s32 id, f32 v);                                       // 0x8020B0AC (signature guessed)
 
-extern u8 lbl_803C5740[];     // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
+extern u8 gExperimentSounds[];     // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
 extern s32 gExperimentSoundCount;      // 0x805FB12C (entry count)
 extern void* gVoiceSfxHandle;    // 0x805FBBAC (voice SFX handle)
 
@@ -55,12 +55,12 @@ u32 ExperimentUIScreenHash(s32 mask) {
 // Adds (owner, sound, id) to the experiment sound table if not present yet (max 99 entries).
 void RegisterExperimentSound(void* owner, u32 sound, u32 id) {
     s32 n = gExperimentSoundCount;
-    u8* e = lbl_803C5740;
+    u8* e = gExperimentSounds;
     for (s32 i = 0; i < n; i++, e += 0x10) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id && *(u32*)(e + 0) == sound) return;
     }
     if (n + 1 >= 0x64) return;
-    e = lbl_803C5740 + n * 0x10;
+    e = gExperimentSounds + n * 0x10;
     gExperimentSoundCount = gExperimentSoundCount + 1;
     *(void**)(e + 4) = owner;
     *(u32*)(e + 8) = id;
@@ -72,7 +72,7 @@ void RegisterExperimentSound(void* owner, u32 sound, u32 id) {
 // For each matching entry: stop its handle, set the sound's byte at +0x2E, restart it. With an
 // owner the position is read from owner+4.
 void PlayExperimentSoundAttached(void* owner, u32 id, s32 vol) {
-    u8* e = lbl_803C5740;
+    u8* e = gExperimentSounds;
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) != owner || *(u32*)(e + 8) != id) continue;
         s32 h = *(s32*)(e + 0xC);
@@ -92,7 +92,7 @@ void PlayExperimentSoundAttached(void* owner, u32 id, s32 vol) {
 // Like PlayExperimentSoundAttached, but a non-null owner value is passed as the second argument
 // of PlaySoundAt (prop location) with no position.
 void PlayExperimentSoundAtPropLocation(void* owner, u32 id, s32 vol) {
-    u8* e = lbl_803C5740;
+    u8* e = gExperimentSounds;
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) != owner || *(u32*)(e + 8) != id) continue;
         s32 h = *(s32*)(e + 0xC);
@@ -111,7 +111,7 @@ void PlayExperimentSoundAtPropLocation(void* owner, u32 id, s32 vol) {
 // 0x80070C30
 // Restarts every matching entry's sound at volume byte vol, no position.
 void PlayExperimentSound(void* owner, u32 id, s32 vol) {
-    u8* e = lbl_803C5740;
+    u8* e = gExperimentSounds;
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) != owner || *(u32*)(e + 8) != id) continue;
         s32 h = *(s32*)(e + 0xC);
@@ -126,7 +126,7 @@ void PlayExperimentSound(void* owner, u32 id, s32 vol) {
 // 0x80070D00
 // Stops and clears the handle of every matching entry.
 void StopExperimentSound(void* owner, u32 id) {
-    u8* e = lbl_803C5740;
+    u8* e = gExperimentSounds;
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id) {
             s32 h = *(s32*)(e + 0xC);
@@ -141,7 +141,7 @@ void StopExperimentSound(void* owner, u32 id) {
 // 0x80070D88
 // First matching entry: if it has a live handle, query it via SoundVoice_IsActive; otherwise 0.
 u32 fn_80070D88(void* owner, u32 id) {
-    u8* e = lbl_803C5740;
+    u8* e = gExperimentSounds;
     for (s32 n = gExperimentSoundCount; n > 0; n--, e += 0x10) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id) {
             if (*(s32*)(e + 0xC) == -1) return 0;
@@ -155,7 +155,7 @@ u32 fn_80070D88(void* owner, u32 id) {
 // 0x80070E30
 // Calls SoundSetVolume(v) once per matching entry that has a live handle.
 void SetExperimentSoundVolume(void* owner, u32 id, f32 v) {
-    u8* e = lbl_803C5740;
+    u8* e = gExperimentSounds;
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id && *(s32*)(e + 0xC) != -1) {
             SoundSetVolume(*(s32*)(e + 0xC), v);

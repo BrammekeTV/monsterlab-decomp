@@ -212,7 +212,7 @@ void* fn_80109134(void* p, s32 del) {
 
 // ---- Batch: PlayEffect, FSM debug prints, net/hello callbacks, GX helpers, misc deleting dtors ----
 
-extern u8 lbl_803C7270[];          // default FSM table when the context has none
+extern u8 gDefaultFsmTable[];          // default FSM table when the context has none
 extern u8 gTextureSlots[];          // object passed to fn_8032F1E8 by fn_80109BA4
 extern u8 lbl_803E69C8[];          // three-float table written by fn_80109BA4
 extern u8 lbl_803C4298[];          // level info block (flags at +0x3C, byte at +0x1F)
@@ -284,13 +284,13 @@ s32 fn_801069B0(s32 code) {
     return 0;
 }
 
-// Table base for the FSM debug prints: the context's +0x58 table, or lbl_803C7270 when absent.
+// Table base for the FSM debug prints: the context's +0x58 table, or gDefaultFsmTable when absent.
 static u8* FsmPrintBase(ScriptCtx* ctx) {
     if (ctx != 0) {
         u8* t = *(u8**)((u8*)ctx + 0x58);
         if (t != 0) return t;
     }
-    return lbl_803C7270;
+    return gDefaultFsmTable;
 }
 
 // 0x80106F58

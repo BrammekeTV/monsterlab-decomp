@@ -43,8 +43,8 @@ extern u8   gFrameFx[];         // 0x8040E5F0 (frame effects object)
 
 extern u8   lbl_805FB1A4[];         // 0x805FB1A4 ([0] != 0: camera frozen)
 
-extern s32  lbl_805FB348;           // 0x805FB348 (verified code, high word)
-extern s32  lbl_805FB34C;           // 0x805FB34C (verified code, low word)
+extern s32  gVerifiedFriendCodeHi;           // 0x805FB348 (verified code, high word)
+extern s32  gVerifiedFriendCodeLo;           // 0x805FB34C (verified code, low word)
 
 extern s32  gFriendListIndex;           // 0x805FB35C (list index)
 extern s32  gFriendListScrollOffset;           // 0x805FB360 (list scroll offset)
@@ -225,7 +225,7 @@ ScriptValue FriendsListIsBuddy(void) {
 // 0x8013A004
 // The verified friend code as one 64-bit value (the Wii returns the high word in r3, the low word in r4).
 u64 fn_8013A004(void) {
-    return ((u64)(u32)lbl_805FB348 << 32) | (u32)lbl_805FB34C;
+    return ((u64)(u32)gVerifiedFriendCodeHi << 32) | (u32)gVerifiedFriendCodeLo;
 }
 
 }  // extern "C"

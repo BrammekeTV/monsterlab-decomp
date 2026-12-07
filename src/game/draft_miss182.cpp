@@ -123,7 +123,7 @@ extern const char lbl_80386528[];        // 0x80386528 (home button archive suff
 extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
 
 extern s32 gCombatPartZoneLoaded[];               // 0x803C4E28
-extern u8* lbl_803C7404;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
+extern u8* gMemPools;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
 extern u8  lbl_803E69D8[];               // 0x803E69D8 (5 records of 0x10)
 extern MEMAllocator lbl_803F2870;        // 0x803F2870
 extern u8  gMatchupMonsterPreset[];               // 0x803F2250
@@ -148,9 +148,9 @@ extern u8  lbl_805FB7A8[];               // 0x805FB7A8 (+4: second heap enabled)
 extern u32 gAllocCallsHi;                 // 0x805FB7D0 (alloc call counter, high word)
 extern u32 gAllocCallsLo;                 // 0x805FB7D4 (alloc call counter, low word)
 extern u8  lbl_805FB7E1[];               // 0x805FB7E1 (nonzero: allocation disabled)
-extern u8* lbl_805FBA24;                 // 0x805FBA24 (home button layout archive)
-extern u8* lbl_805FBA28;                 // 0x805FBA28 (home button work memory)
-extern s32 lbl_805FBA2C;                 // 0x805FBA2C (bytes allocated by the home button loader)
+extern u8* gHomeButtonLayoutArchive;                 // 0x805FBA24 (home button layout archive)
+extern u8* gHomeButtonWorkMemory;                 // 0x805FBA28 (home button work memory)
+extern s32 gHomeButtonAllocBytes;                 // 0x805FBA2C (bytes allocated by the home button loader)
 extern u8* lbl_805FBBE0;                 // 0x805FBBE0 (save block pointer)
 }
 
@@ -273,7 +273,7 @@ static u8* LoadHomeArc(u8* file, const char* path, s32* readSize) {
         buf = (u8*)MEMAllocFromAllocator(&lbl_803F2870, (u32)alloc);
         s32 r = FileStream_Read(file, buf, size);
         FileStream_Close(file);
-        lbl_805FBA2C += alloc;
+        gHomeButtonAllocBytes += alloc;
         if (readSize != NULL) *readSize = r;
     }
     return buf;
@@ -835,7 +835,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         inWindow = 1;
     }
     if (inWindow != 0 && lbl_805FB211 == 0) {
-        u8* pool = lbl_803C7404;
+        u8* pool = gMemPools;
         if (lbl_805FB7E1[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
@@ -847,7 +847,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         inWindow = 1;
     }
     if (inWindow != 0 && lbl_805FB211 == 0) {
-        u8* pool = lbl_803C7404;
+        u8* pool = gMemPools;
         if (lbl_805FB7E1[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool + 0x20, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
@@ -857,7 +857,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     if (ZoneMemory_ContainsAddress(p, gCurrentMemPool, &slot) != 0) {
         if (lbl_805FB211 != 0) {
             lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
-            u8* pool = lbl_803C7404 + (gCurrentMemPool << 5);
+            u8* pool = gMemPools + (gCurrentMemPool << 5);
             if (lbl_805FB7E1[0] != 0) res = (void*)1;
             else res = PoolAlloc(pool, size);
             if (res != NULL && p != NULL) memcpy(res, p, size);
@@ -895,7 +895,7 @@ void HomeButtonInit(void) {
     u8 file[0x60];
     s32 readSize = 0;
     u8* buf;
-    lbl_805FBA2C = 0;
+    gHomeButtonAllocBytes = 0;
     for (s32 i = 0; i < 4; i++) {
         *(f32*)(gHomeMenuPadRecords + i * 0x10 + 0x4) = 0.0f;
         *(f32*)(gHomeMenuPadRecords + i * 0x10 + 0x8) = 0.0f;
@@ -936,10 +936,10 @@ void HomeButtonInit(void) {
     strcpy(path, dir);
     strcat(path, lbl_80386528 + 0x98);
     buf = LoadHomeArc(file, path, NULL);
-    lbl_805FBA24 = buf;
+    gHomeButtonLayoutArchive = buf;
 
     u8* mem = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x80000);
-    lbl_805FBA2C = lbl_805FBA2C + 0x80000;
+    gHomeButtonAllocBytes = gHomeButtonAllocBytes + 0x80000;
     *(u8**)(lbl_804FB860 + 0x10) = mem;
     *(s32*)(lbl_804FB860 + 0x2C) = 0x80000;
     *(s32*)(lbl_804FB860 + 0x3C) = 0;
@@ -956,9 +956,9 @@ void HomeButtonInit(void) {
     if (SCGetAspectRatio() == 1) fn_802C8DE4(1);
     else fn_802C8DE4(0);
 
-    lbl_805FBA28 = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x1D128);
-    lbl_805FBA2C = lbl_805FBA2C + 0x1D128;
-    fn_802C8E00(lbl_805FBA24, lbl_805FBA28, 0x1D128);
+    gHomeButtonWorkMemory = (u8*)MEMAllocFromAllocator(&lbl_803F2870, 0x1D128);
+    gHomeButtonAllocBytes = gHomeButtonAllocBytes + 0x1D128;
+    fn_802C8E00(gHomeButtonLayoutArchive, gHomeButtonWorkMemory, 0x1D128);
     FrameCallbacks_Add((u8*)HomeButton_Check);
 }
 

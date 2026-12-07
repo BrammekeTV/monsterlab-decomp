@@ -29,8 +29,8 @@ s32 fn_8032D3C0(s32 code);                                                // 0x8
 
 extern u8 gNetErrorText[];            // 0x80386ED0 (string block)
 extern const char lbl_805F9938[];    // 0x805F9938 "INIT"
-extern const char lbl_805F9940[];    // 0x805F9940 "LOGIN:"
-extern const char lbl_805F9948[];    // 0x805F9948 "ONLINE"
+extern const char gStrLoginState[];    // 0x805F9940 "LOGIN:"
+extern const char gStrOnlineState[];    // 0x805F9948 "ONLINE"
 extern s32 lbl_805FBB4C;             // 0x805FBB4C
 extern s32 lbl_805FBB50;             // 0x805FBB50
 extern u8  lbl_805FBB54[];           // 0x805FBB54 (byte flag)
@@ -159,8 +159,8 @@ const char* WiiDriver_GetStateName(void) {
     switch ((u32)fn_802EA048()) {
     case 0: r = lbl_805F9938; break;            // "INIT"
     case 1: r = (const char*)(base + 0x518); break;
-    case 2: r = lbl_805F9940; break;            // "LOGIN:"
-    case 3: r = lbl_805F9948; break;            // "ONLINE"
+    case 2: r = gStrLoginState; break;            // "LOGIN:"
+    case 3: r = gStrOnlineState; break;            // "ONLINE"
     case 4: r = (const char*)(base + 0x528); break;
     case 5: r = (const char*)(base + 0x538); break;
     case 6: r = (const char*)(base + 0x544); break;

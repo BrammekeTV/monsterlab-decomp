@@ -52,19 +52,19 @@ extern u8   gVoiceSlots[];            // 0x8051E6A8 (sound voices, 0x228 each)
 extern u8   gSoundTable[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 
 extern f32  lbl_805F98D4;              // 0x805F98D4
-extern u8   lbl_805FB1B8;              // 0x805FB1B8 (CompoundTask hash cached)
+extern u8   gHashCompoundTaskCached;              // 0x805FB1B8 (CompoundTask hash cached)
 extern s32  lbl_805FB6B8;              // 0x805FB6B8
 extern u8   lbl_805FB7E8[];            // 0x805FB7E8
 extern u8*  lbl_805FB8D8;              // 0x805FB8D8 (effect pool: 0x80-byte entries)
 
 extern s32  lbl_805FBA88;              // 0x805FBA88
 extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
-extern s32  lbl_805FBAE4;              // 0x805FBAE4
+extern s32  gSoundSlotSerial;              // 0x805FBAE4
 extern f32  lbl_805FBAEC;              // 0x805FBAEC
 extern f32  lbl_805FBAF0;              // 0x805FBAF0
 extern f32  lbl_805FBAF4;              // 0x805FBAF4
 extern s32  lbl_805FBAF8;              // 0x805FBAF8
-extern u32  lbl_806010F0;              // 0x806010F0 (hash of "CompoundTask")
+extern u32  gHashCompoundTask;              // 0x806010F0 (hash of "CompoundTask")
 
 // Blends / copies a run of keyframe records. mode (dst+4) 0: 0x1C-byte records (position blended
 // srcA*(1-t) + srcB*t, quaternion via fn_80145F9C); mode 1: 0xC-byte records copied from srcA.
@@ -364,11 +364,11 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     *(s32*)(T1 + 0x74) = 0;
     T1[0x7E] = 0;
     T1[0x7F] = 0;
-    if ((s8)lbl_805FB1B8 == 0) {
-        lbl_806010F0 = StringHash("CompoundTask");
-        lbl_805FB1B8 = 1;
+    if ((s8)gHashCompoundTaskCached == 0) {
+        gHashCompoundTask = StringHash("CompoundTask");
+        gHashCompoundTaskCached = 1;
     }
-    *(u32*)(T1 + 0x64) = lbl_806010F0;
+    *(u32*)(T1 + 0x64) = gHashCompoundTask;
 
     InterpVec3Task_Init(T2);
     u8* pose = *(u8**)(obj + 0x4);
@@ -552,7 +552,7 @@ static void ApplyVoiceScale(f32 f) {
 // Audio fade/shutdown step: releases every active entry of the sound table, clears the audio
 // counters at +0x2B0/+0x2B4, then flushes lbl_805FBA88 and waits (1 ms sleeps) until it becomes
 // nonzero. If a volume change was pending (lbl_805FBAF8) the three volumes (lbl_805FBAEC,
-// lbl_805FBAF0, lbl_805FBAF4) are clamped to [0, 1] and applied. Finally clears lbl_805FBAE4.
+// lbl_805FBAF0, lbl_805FBAF4) are clamped to [0, 1] and applied. Finally clears gSoundSlotSerial.
 // The original returns the leftover r3 (the argument); the value is unused.
 // 0x802000F0
 void Audio_ReleaseAllSounds(u8* audio) {
@@ -596,7 +596,7 @@ void Audio_ReleaseAllSounds(u8* audio) {
             ApplyVoiceScale(Clamp01(v2));
         }
     }
-    lbl_805FBAE4 = 0;
+    gSoundSlotSerial = 0;
     fn_80209810();
 }
 

@@ -26,7 +26,7 @@ s32   BattleHud_SetActionLabel(s32 side);                                       
 
 extern s32 lbl_805FB0B0[];           // 0x805FB0B0
 
-extern const u32 lbl_805F8630[];     // 0x805F8630 (HUD element hashes)
+extern const u32 gBattleHudElementHashes[];     // 0x805F8630 (HUD element hashes)
 
 extern const u32 lbl_80358A08[];     // 0x80358A08 (HUD animation hashes)
 }
@@ -1049,7 +1049,7 @@ void BattleHudSetTurn(s32 side, BOOL on) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) return;
     if (*(u32*)set != kHashHudScreen) return;
-    void* el = ScreenSetFindElement(set, lbl_805F8630[side]);
+    void* el = ScreenSetFindElement(set, gBattleHudElementHashes[side]);
     if (el != NULL && on != lbl_805FB0B0[side] && (on == 1 || BattleHud_SetActionLabel(side) != 0)) {
         lbl_805FB0B0[side] = on;
         UIPlayAnim(el, lbl_80358A08[side * 2 + on]);
@@ -1344,7 +1344,7 @@ void  SaveCountFullFieldRepairs(u8* save, s32 n);                               
 
 extern const s32 lbl_80347A60[];     // 0x80347A60 (limb index -> emitter id)
 
-extern const u32 lbl_803881B4[];     // 0x803881B4 (emitter id -> emitter)
+extern const u32 gEmitterIdHash[];     // 0x803881B4 (emitter id -> emitter)
 }
 
 // Defined in progress.cpp with C++ linkage.
@@ -1480,7 +1480,7 @@ void FieldRepairSetHealthPoints(s32 idx, f32 ratio, u32 extra);  // 0x8002D508
 typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
 
 extern "C" {
-extern u8   lbl_8055CAB0[];             // 0x8055CAB0 (choice table)
+extern u8   gPrescriptedChoices[];             // 0x8055CAB0 (choice table)
 }
 
 extern u8   lbl_80388E80[];                // 0x80388E80 (vtable)
@@ -2808,8 +2808,8 @@ void PlayStrikeSoundFX(void* a0) {
 void PlayFootStepEffect(void* a0) {
     u8* p = (u8*)a0;
     u8* ents = p + 0x94;
-    u32 hashB = lbl_803881B4[0x14];
-    s32 idxA = (s32)AttachedEffects_FindRecord(ents, lbl_803881B4[0x19]);
+    u32 hashB = gEmitterIdHash[0x14];
+    s32 idxA = (s32)AttachedEffects_FindRecord(ents, gEmitterIdHash[0x19]);
     s32 idxB = (s32)AttachedEffects_FindRecord(ents, hashB);
     s32 side = -1;
     if (idxA < 0 || idxB < 0) return;
@@ -2851,7 +2851,7 @@ void PlayFootStepEffect(void* a0) {
     if (*(s32*)((u8*)gGameDb + 0x10) != 1) return;
     if (ground == -1) ground = 0;
     s32 ev = *(s32*)(*(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x46B0) + ground * 0xC + 8);
-    u32 emitter = lbl_803881B4[side];
+    u32 emitter = gEmitterIdHash[side];
     u32 effect = (ev != -1) ? kAbilityEffects[ev] : kAbilityEffects[0x166];
     if (p == NULL) return;
     if ((*(u32*)(*(u8**)(p + 4) + 0x1C) & 0x1000) != 0) {
@@ -3060,13 +3060,13 @@ u8* PrescriptedSelection_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x8020F608
-// Builds a choice record from the table at lbl_8055CAB0 (row from the object's type at +0x44, column from the
+// Builds a choice record from the table at gPrescriptedChoices (row from the object's type at +0x44, column from the
 // battle turn at gBattle+0xA10 mod 7), commits it through SelectionCallback_SetChoice, then destroys the temporary.
 void PrescriptedSelection_Update(u8* arg0) {
     u8 choice[12];
     s32 row = *(s32*)(*(u8**)(arg0 + 0x8) + 0x44) * 0x54;
     s32 col = ((*(s32*)(gBattle + 0xA10) - 1) % 7) * 0xC;
-    u8* entry = lbl_8055CAB0 + row + col;
+    u8* entry = gPrescriptedChoices + row + col;
 
     *(s32*)(choice + 0x0) = *(s32*)entry;
     choice[0x4] = *(u8*)(entry + 0x4);

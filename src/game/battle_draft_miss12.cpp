@@ -51,7 +51,7 @@ extern u8  gLabBooksSections[];           // 0x805FB248 (lab books section table
 extern u8* lbl_805FBBE0;             // 0x805FBBE0 (save block pointer)
 
 extern const s32 lbl_80347A60[];     // 0x80347A60 (limb index -> emitter id)
-extern const u32 lbl_803881B4[];     // 0x803881B4 (emitter id -> emitter)
+extern const u32 gEmitterIdHash[];     // 0x803881B4 (emitter id -> emitter)
 extern const u32 lbl_805FDDC0[];     // 0x805FDDC0 (pickup sound ids)
 extern const f32 lbl_80346398[];     // 0x80346398
 extern const f32 lbl_803462E8[];     // 0x803462E8
@@ -150,7 +150,7 @@ void AttackSequence_LoseLimb(void* seq, s32 side, void* part) {
             if (effect != -1) {
                 s32 emitter = *(s32*)(e + 0x28);
                 if (emitter == wanted) {
-                    PlayAttachedParticleEffectAtEmitter(limb, kAbilityEffects[effect], lbl_803881B4[emitter]);
+                    PlayAttachedParticleEffectAtEmitter(limb, kAbilityEffects[effect], gEmitterIdHash[emitter]);
                 }
             }
         }

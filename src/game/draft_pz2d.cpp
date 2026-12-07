@@ -44,7 +44,7 @@ extern u8   lbl_803861D8[];         // 0x803861D8 (vtable)
 extern u8   gSaveErrorMessages[];         // 0x80386C10 (save error messages)
 extern const char lbl_80386E98[];   // 0x80386E98 ("wiisave/banner")
 extern const char lbl_80386EA8[];   // 0x80386EA8 (icon file name format)
-extern u8   lbl_805271E0[];         // 0x805271E0 (save file buffer)
+extern u8   gSaveFileBuffer[];         // 0x805271E0 (save file buffer)
 extern u8   lbl_805FBB28;           // 0x805FBB28
 extern void* lbl_805FB964;          // 0x805FB964
 extern s32  lbl_805FB970;           // 0x805FB970
@@ -232,7 +232,7 @@ void Save_BuildBanner(u8* p, const char* title, const char* subtitle) {
 }
 
 // 0x8020703C
-// Loads the save file into lbl_805271E0 (building the banner on first use); *outSize gets the read size.
+// Loads the save file into gSaveFileBuffer (building the banner on first use); *outSize gets the read size.
 // Returns 1 on success, 0 after reporting the failing step via Save_ReportError.
 s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
     u8 handle[0x98];
@@ -247,10 +247,10 @@ s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
         return 0;
     }
     if (lbl_805FBB28 == 0) {
-        Save_BuildBanner(lbl_805271E0, title, subtitle);
+        Save_BuildBanner(gSaveFileBuffer, title, subtitle);
         lbl_805FBB28 = 1;
     }
-    u32 n = (u32)fn_80266060(handle, lbl_805271E0, 0xDEA0);
+    u32 n = (u32)fn_80266060(handle, gSaveFileBuffer, 0xDEA0);
     *outSize = n;
     if (n != 0xDEA0) {
         Save_ReportError((s32)n, gSaveErrorMessages + 0x2A8);

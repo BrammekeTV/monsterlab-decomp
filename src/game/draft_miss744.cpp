@@ -34,7 +34,7 @@ extern u8 lbl_803C4298[];                   // 0x803C4298 (+8: camera object)
 extern const char gStrNotFound[];           // 0x80354800 "Not found"
 extern const char gStrNotFoundUpper[];           // 0x8035480C "NOT FOUND"
 extern const char gEmptyString[];           // 0x805F8200 (empty string)
-extern const char* lbl_805F8F50;            // 0x805F8F50 (icon path prefix)
+extern const char* gBadgeIconPrefix;            // 0x805F8F50 (icon path prefix)
 extern u8* lbl_805FBBE0;                    // 0x805FBBE0 (save block pointer)
 extern u8 lbl_805FB2A8;                     // 0x805FB2A8
 }
@@ -267,10 +267,10 @@ void BadgesBook_Open(u8* arg0) {
             *(const char**)(row + 0x28) = BadgeText(TextIdFromHash(hash2));
             *(s32*)(row + 0x2C) = cat;
             u8* rec = *(u8**)(gGameDb->data + 0x10A8) + id * 0x18;
-            SysSprintf(path, "%sinventory_badge_%03d", lbl_805F8F50, (int)*(s16*)(rec + 0x14));
+            SysSprintf(path, "%sinventory_badge_%03d", gBadgeIconPrefix, (int)*(s16*)(rec + 0x14));
             u8* icon = fn_801094F4(path, 0);
             if (icon == NULL) {
-                SysSprintf(path, "%sinventory_badge_placeholder", lbl_805F8F50);
+                SysSprintf(path, "%sinventory_badge_placeholder", gBadgeIconPrefix);
                 icon = fn_801094F4(path, 0);
             }
             *(u8**)(row + 0x34) = icon;

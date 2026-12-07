@@ -106,7 +106,7 @@ extern u8 lbl_805FB0E2;
 extern u8 lbl_805FB0E3[];
 extern u8 lbl_805FB0E4;
 extern s32 lbl_805FB0E8;
-extern s32 lbl_805FB0EC;
+extern s32 gPendingConversationId;
 extern u32 gConversationFlags;
 extern u8* gConversationTextWidget;
 extern u8* gConversationBoxText;
@@ -569,9 +569,9 @@ void ConversationUpdate(f32 dt) {
                 if (WorldGetPhase(gGame + 0xD5F0) == 2) {
                     ScreenSetsActivate(gScreenSets, 0x7A1060A7u);
                 }
-                if (lbl_805FB0EC != 0) {
-                    HudShowConversation(*(void**)(gGame + 0xD634), lbl_805FB0EC);
-                    lbl_805FB0EC = 0;
+                if (gPendingConversationId != 0) {
+                    HudShowConversation(*(void**)(gGame + 0xD634), gPendingConversationId);
+                    gPendingConversationId = 0;
                     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
                         ExplorationPromptClear(1);
                     } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {

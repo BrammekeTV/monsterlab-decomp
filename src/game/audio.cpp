@@ -96,7 +96,7 @@ extern u8  gListenerUp[];           // 0x8055C9D8 (Vec3 listener up vectors, 12 
 
 void  fn_8020B068(s32 a3);                                        // 0x8020B068
 
-extern f32  lbl_805F81F0;           // 0x805F81F0 (music volume/scale)
+extern f32  gMusicVolumeScale;           // 0x805F81F0 (music volume/scale)
 }
 
 extern "C++" void  MusicRequest(const char* name, u8 loop);   // 0x8000FA04
@@ -254,7 +254,7 @@ extern "C" {
 void app_PlayMusic(u32 a0, f32 a1) {
     s32 flag;
     if (a1 <= 0.0f) a1 = 1.0f;
-    lbl_805F81F0 = a1;
+    gMusicVolumeScale = a1;
     flag = 1;
     switch (a0) {
     case 0x7CFB34EF: MusicRequest("Sounds/Music/Music_Welding1a32kMST", 1); break;

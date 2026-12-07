@@ -52,7 +52,7 @@ extern s32  lbl_805FB4DC;           // 0x805FB4DC (defer queue count)
 extern s32  lbl_805FB4E0;           // 0x805FB4E0 (keep-display-lists flag)
 extern s32  lbl_805FB4E8;           // 0x805FB4E8 (kept display-list count)
 extern s32  lbl_805FB4EC;           // 0x805FB4EC (display-list balance)
-extern s32 (*lbl_805FB4F4)(void);   // 0x805FB4F4 (optional "can render" callback)
+extern s32 (*gCanRenderCallback)(void);   // 0x805FB4F4 (optional "can render" callback)
 extern s32  gPendingRenderMode;           // 0x805FB520 (pending render-mode change)
 extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
 extern void* lbl_805FB528;          // 0x805FB528
@@ -61,10 +61,10 @@ extern u8*  lbl_805FB5A8;           // 0x805FB5A8 (texture manager)
 extern void* gPendingParticleList;          // 0x805FB5AC
 extern u8*  lbl_805FB5B0;           // 0x805FB5B0
 extern u8*  gDefaultLight;           // 0x805FB5DC (default light)
-extern s32  lbl_805FB5E0;           // 0x805FB5E0 (frame-time ring index)
-extern s32  lbl_805FB5E4;           // 0x805FB5E4 (frame-time ring count)
-extern u32  lbl_805FB5E8;           // 0x805FB5E8 (previous timer, high word)
-extern u32  lbl_805FB5EC;           // 0x805FB5EC (previous timer, low word)
+extern s32  gFrameTimeRingIndex;           // 0x805FB5E0 (frame-time ring index)
+extern s32  gFrameTimeRingCount;           // 0x805FB5E4 (frame-time ring count)
+extern u32  gStatsPrevTimeHi;           // 0x805FB5E8 (previous timer, high word)
+extern u32  gStatsPrevTimeLo;           // 0x805FB5EC (previous timer, low word)
 extern u8   gStatsTimer[];         // 0x805FB5F0 (timer)
 extern u8*  lbl_805FB608;           // 0x805FB608 (allocator object; alloc fn at +0)
 extern s32  lbl_805FB628;           // 0x805FB628
@@ -74,8 +74,8 @@ extern s32  lbl_805FB63C;           // 0x805FB63C
 extern u8   lbl_805F9230;           // 0x805F9230 (fog type: 0 = linear)
 extern f32  lbl_805F9220;           // 0x805F9220 (fog near)
 extern f32  lbl_805F9224;           // 0x805F9224 (fog far)
-extern f32  lbl_805F9228;           // 0x805F9228 (fog range start)
-extern f32  lbl_805F922C;           // 0x805F922C (fog range end)
+extern f32  gFogRangeStart;           // 0x805F9228 (fog range start)
+extern f32  gFogRangeEnd;           // 0x805F922C (fog range end)
 extern u8   lbl_80401C40[];         // 0x80401C40 (grid positions, 12 bytes each)
 extern u8   lbl_80403740[];         // 0x80403740 (grid colours, 4 bytes each)
 extern u8   lbl_8040ADD0[];         // 0x8040ADD0
@@ -106,7 +106,7 @@ void Rend_ApplyPendingMode(void) {
     if (gPendingRenderMode == 0) {
         return;
     }
-    if (lbl_805FB4F4 != NULL && lbl_805FB4F4() == 0) {
+    if (gCanRenderCallback != NULL && gCanRenderCallback() == 0) {
         fn_80150148();
         return;
     }
@@ -214,15 +214,15 @@ void fn_80151264(void) {
         f32 a;       // f3
         f32 b;       // f4
         f32 c;       // f30
-        if (lbl_805F9220 == lbl_805F9224 || lbl_805F9228 == lbl_805F922C) {
+        if (lbl_805F9220 == lbl_805F9224 || gFogRangeStart == gFogRangeEnd) {
             a = 0.0f;
             b = 0.5f;
             c = 0.0f;
         } else {
             f32 d0 = lbl_805F9224 - lbl_805F9220;
-            f32 d1 = lbl_805F922C - lbl_805F9228;
+            f32 d1 = gFogRangeEnd - gFogRangeStart;
             b = lbl_805F9224 / d0;
-            c = lbl_805F9228 / d1;
+            c = gFogRangeStart / d1;
             a = (lbl_805F9224 * lbl_805F9220) / (d0 * d1);
         }
         s32 e = 1;
@@ -244,13 +244,13 @@ void fn_80151264(void) {
     }
     f32 p;
     f32 q;
-    if (lbl_805F9220 == lbl_805F9224 || lbl_805F9228 == lbl_805F922C) {
+    if (lbl_805F9220 == lbl_805F9224 || gFogRangeStart == gFogRangeEnd) {
         p = 0.0f;
         q = 0.0f;
     } else {
-        f32 d = lbl_805F922C - lbl_805F9228;
+        f32 d = gFogRangeEnd - gFogRangeStart;
         p = (lbl_805F9224 - lbl_805F9220) / d;
-        q = (lbl_805F9228 - lbl_805F9220) / d;
+        q = (gFogRangeStart - lbl_805F9220) / d;
     }
     GxBpWrite(0xEE000000 | (FloatBits(p) >> 12));
     GxBpWrite(0xEF000000);
@@ -266,8 +266,8 @@ void RendSetFog(const f32* v, f32 a, f32 b) {
     s32 g = (s32)(255.0f * v[1]);
     s32 bl = (s32)(255.0f * v[2]);
     s32 al = (s32)(255.0f * v[3]);
-    lbl_805F9228 = a;
-    lbl_805F922C = b;
+    gFogRangeStart = a;
+    gFogRangeEnd = b;
     s32 cr = r < 0 ? 0 : (r > 0xFF ? 0xFF : r);
     s32 cg = g < 0 ? 0 : (g > 0xFF ? 0xFF : g);
     s32 cb = bl < 0 ? 0 : (bl > 0xFF ? 0xFF : bl);
@@ -523,22 +523,22 @@ void fn_8016DFF0(void) {
         u64 t = fn_801425DC(gStatsTimer);
         u32 lo = (u32)t;
         u32 hi = (u32)(t >> 32);
-        u64 d = t - (((u64)lbl_805FB5E8 << 32) | lbl_805FB5EC);
+        u64 d = t - (((u64)gStatsPrevTimeHi << 32) | gStatsPrevTimeLo);
         s32 delta = (s32)(u32)d;
         if (d > 0x7FFFFFFFull) {
             delta = 0x7FFFFFFF;
         }
-        lbl_805FB5EC = lo;
-        s32 idx = lbl_805FB5E0 + 1;
-        lbl_805FB5E8 = hi;
-        lbl_805FB5E0 = idx;
+        gStatsPrevTimeLo = lo;
+        s32 idx = gFrameTimeRingIndex + 1;
+        gStatsPrevTimeHi = hi;
+        gFrameTimeRingIndex = idx;
         if (idx >= 0x20) {
             idx = 0;
-            lbl_805FB5E0 = 0;
+            gFrameTimeRingIndex = 0;
         }
         *(s32*)(lbl_80412998 + 0xD8 + idx * 4) = delta;
-        if (lbl_805FB5E4 < 0x20) {
-            lbl_805FB5E4 += 1;
+        if (gFrameTimeRingCount < 0x20) {
+            gFrameTimeRingCount += 1;
         }
         // Shift the current block (+0x50) into the previous block (+0x94); words +0x38/+0x40 are
         // replaced by the two global counters (the original copies them first, then overwrites).

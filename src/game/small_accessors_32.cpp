@@ -27,8 +27,8 @@ extern u8* lbl_805FB95C;
 extern s32 gHomeButtonIconFadeState;
 extern s32 lbl_805FB978;
 extern s32 lbl_805FB97C;
-extern u8  lbl_805FB47C[];
-extern u8  lbl_805FB480[];
+extern u8  gDvdReadPending[];
+extern u8  gDvdReadResult[];
 extern u32 lbl_805F98E0;
 extern u8  lbl_805F90F0[];
 
@@ -120,8 +120,8 @@ extern "C" void fn_801F57A4(s32 a3) { lbl_805FB97C = a3; }
 
 // 0x80146B18
 extern "C" void DvdStream_ReadCallback(s32 a3) {
-    *(s32*)lbl_805FB480 = a3;
-    *(s32*)lbl_805FB47C = 0;
+    *(s32*)gDvdReadResult = a3;
+    *(s32*)gDvdReadPending = 0;
 }
 
 // The first argument is not used.

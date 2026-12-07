@@ -6,7 +6,7 @@
 // The copy-filter registers and the full-screen viewport and scissor, clamped to the frame
 // buffer. (Inlined in RendBeginFrame and fn_80150148.)
 static inline void SetFilterAndViewport(void) {
-    const u8* f = lbl_803488F0;
+    const u8* f = gCopyFilterPattern;
     Bp(((u32)lbl_805FB504 << 2) | 0x41000000 | 0x4B9);
     Bp(0x11);
     Bp(f[0] | (f[1] << 4) | (f[2] << 8) | (f[3] << 12) | (f[4] << 16) | (f[5] << 20) | 0x01000000);

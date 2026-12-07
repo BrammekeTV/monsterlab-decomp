@@ -57,13 +57,13 @@ extern u32  gPadWords[];                // 0x80413410 (pad button word, 4 channe
 extern u32  lbl_80413420[];                // 0x80413420 (pad button word, 4 channels)
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (lightning manager)
 
-extern u8   lbl_805FB1B8;                  // 0x805FB1B8 (CompoundTask hash cached)
+extern u8   gHashCompoundTaskCached;                  // 0x805FB1B8 (CompoundTask hash cached)
 extern const char* gDefectText;           // 0x805FB258 (last enhancement text)
 
 extern u8   gDefaultNodeRef[];                // 0x805FB710 (color)
 extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern u8*  lbl_805FBBE0;                  // 0x805FBBE0 (save block pointer)
-extern u32  lbl_806010F0;                  // 0x806010F0 (hash of "CompoundTask")
+extern u32  gHashCompoundTask;                  // 0x806010F0 (hash of "CompoundTask")
 
 // Loads a string from a string table: pointer array at +0, entry count at +0xC.
 static const char* StringTableEntry(StringTable* t, u32 idx, const char* fallback) {
@@ -154,11 +154,11 @@ void FollowWaypointPath(void* a0, u32 /*0x17*/ a1, f32 a2) {
     *(u8*)(tmpl + 0x7E) = 0;
     *(u8*)(tmpl + 0x7F) = 0;
     *(void**)(tmpl + 0x6C) = (void*)ZoneEffectsTask_Callback;
-    if ((s8)lbl_805FB1B8 == 0) {
-        lbl_806010F0 = StringHash("CompoundTask");
-        lbl_805FB1B8 = 1;
+    if ((s8)gHashCompoundTaskCached == 0) {
+        gHashCompoundTask = StringHash("CompoundTask");
+        gHashCompoundTaskCached = 1;
     }
-    *(u32*)(tmpl + 0x64) = lbl_806010F0;
+    *(u32*)(tmpl + 0x64) = gHashCompoundTask;
 
     u8 tint[4];
     fn_801ED554(tint, col);

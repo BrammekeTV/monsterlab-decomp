@@ -366,11 +366,11 @@ extern u8   gBattleMirrorY;        // 0x805FB1C0
 
 extern u8   gBattleMirrorX;        // 0x805FB1C1
 
-extern u32  lbl_805F8638[];      // 0x805F8638 (element hashes: energy numbers)
+extern u32  gCombatHudEnergyNumberHashes[];      // 0x805F8638 (element hashes: energy numbers)
 
-extern u32  lbl_805F8640[];      // 0x805F8640 (element hashes: names)
+extern u32  gCombatHudNameHashes[];      // 0x805F8640 (element hashes: names)
 
-extern u32  lbl_805F8648[];      // 0x805F8648 (element hashes: energy bars)
+extern u32  gCombatHudEnergyBarHashes[];      // 0x805F8648 (element hashes: energy bars)
 }
 
 // UI element virtual (table pointer at +0x138, slot +0x2C): notify the element of an event.
@@ -859,7 +859,7 @@ void UpdateCombatHUD(f32 a0) {
     }
     for (i = 0; i < 2; i++) {
         u8* stats = *(u8**)(gBattle + i * 4 + 0xA00) + 0x20;
-        void* nameEl = ScreenSetFindElement(set, lbl_805F8640[i]);
+        void* nameEl = ScreenSetFindElement(set, gCombatHudNameHashes[i]);
         if (nameEl != NULL) {
             u8* m = *(u8**)(FighterFromStats(stats) + 0x1C);
             if (m != NULL) m -= 0xC48;
@@ -869,7 +869,7 @@ void UpdateCombatHUD(f32 a0) {
             UISetText(nameEl, buf, 1);
             (*(UIElemNotifyFn*)(*(u8**)((u8*)nameEl + 0x138) + 0x2C))(nameEl, 2);
         }
-        void* barEl = ScreenSetFindElement(set, lbl_805F8648[i]);
+        void* barEl = ScreenSetFindElement(set, gCombatHudEnergyBarHashes[i]);
         if (barEl != NULL) {
             s32 cur = FighterStatsGet(stats, 3);
             if (cur > 0x3E7) cur = 0x3E7;
@@ -877,7 +877,7 @@ void UpdateCombatHUD(f32 a0) {
             s32 maxE = PartGetBattleEnergy(torso, (u8**)FighterFromStats(stats));
             if (maxE != 0) {
                 if (maxE < cur) maxE = cur;
-                void* numEl = ScreenSetFindElement(set, lbl_805F8638[i]);
+                void* numEl = ScreenSetFindElement(set, gCombatHudEnergyNumberHashes[i]);
                 if (numEl != NULL) {
                     UISetNumber(numEl, cur);
                     (*(UIElemNotifyFn*)(*(u8**)((u8*)numEl + 0x138) + 0x2C))(numEl, 2);

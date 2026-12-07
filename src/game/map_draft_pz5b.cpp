@@ -38,7 +38,7 @@ extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
 extern u8     gInterpQuatScriptIds[];           // 0x804DD0D4 (interpolate script ids)
 extern u8     lbl_805F9438;             // 0x805F9438 (alloc tag)
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
-extern s32    lbl_805F9738;             // 0x805F9738 (text tag table count)
+extern s32    gTextTagCount;             // 0x805F9738 (text tag table count)
 extern s32    lbl_805FB560;             // 0x805FB560 (render ring write index)
 extern void*  lbl_805FB658;             // 0x805FB658 (global render object)
 extern s32    lbl_805FB8E4;             // 0x805FB8E4

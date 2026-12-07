@@ -36,11 +36,11 @@ void DWC_ClearError(void);                                        // 0x802E4970
 // Globals.
 extern u8 gWorldState[];                 // 0x803E6D00
 
-extern u8 lbl_803C5DB0[];                // 0x803C5DB0 (score trigger table, 0x8C bytes per entry, count at +0xAF0)
+extern u8 gScoreTriggers[];                // 0x803C5DB0 (score trigger table, 0x8C bytes per entry, count at +0xAF0)
 extern u8 gConnectionLock[];                // 0x80556AB0
 extern u8 gNetLock[];                // 0x80556AC8
 
-extern u8 lbl_805F8280;                  // 0x805F8280 (character appended by NameAddSpace)
+extern u8 gNameSpaceChar;                  // 0x805F8280 (character appended by NameAddSpace)
 
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (monster / name record pointer)
 extern u8* lbl_805FAFE8;                 // 0x805FAFE8 (monster record pointer)
@@ -111,9 +111,9 @@ void MeshStopBouncingOverlayAlpha(void* a0, void* a1) {
 // Note: a missing id returns early here; the asm would dereference NULL.
 void ModifyScore(u32 a0, f32 a1) {
     u8* entry = NULL;
-    u32 count = *(u32*)(lbl_803C5DB0 + 0xAF0);
+    u32 count = *(u32*)(gScoreTriggers + 0xAF0);
     for (u32 i = 0; i < count; i++) {
-        u8* e = lbl_803C5DB0 + i * 0x8C;
+        u8* e = gScoreTriggers + i * 0x8C;
         if (a0 == *(u32*)(e + 0x4)) {
             entry = e;
             break;
@@ -201,9 +201,9 @@ void NameAddLetter(const char* a0) {
 }
 
 // 0x8001D344
-// Adds the space character stored at lbl_805F8280 to the name entry.
+// Adds the space character stored at gNameSpaceChar to the name entry.
 void NameAddSpace(void) {
-    NameAppendChar(lbl_805F8280);
+    NameAppendChar(gNameSpaceChar);
 }
 
 // 0x8001D3BC

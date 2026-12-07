@@ -46,7 +46,7 @@ extern f32         lbl_80345FC0[];           // 0x80345FC0 (3 floats)
 extern u8          gTextureSlots[];           // 0x803C75C8 (0x7D0 records of 0x40 bytes)
 
 extern MEMAllocator lbl_803F2870;            // 0x803F2870
-extern const char  lbl_8036C8DC[];           // 0x8036C8DC (name for the ".sir" format)
+extern const char  gStrSharedTexture[];           // 0x8036C8DC (name for the ".sir" format)
 
 extern const char  gSirNameFormat[];           // 0x805F8EB8 (".sir" file name format)
 extern const char  gIdNameFormat[];           // 0x805F8EDC (id-name buffer format)
@@ -76,7 +76,7 @@ void* TextureLoadShared(const char* name) {
     void* handle;
 
     u32 hash = StringHash(name);
-    SysSprintf(path1, gSirNameFormat, lbl_8036C8DC);
+    SysSprintf(path1, gSirNameFormat, gStrSharedTexture);
     s32 id = fn_801E5F48(gIdPool, path1, hash);
     char* shortName = fn_801D8ADC((char*)name);
     u8* tex = fn_8016A08C(shortName);
@@ -108,7 +108,7 @@ void* TextureLoadShared(const char* name) {
         }
     }
     u8* dst = gTextureLoadBuffer;
-    SysSprintf(path2, gSirNameFormat, lbl_8036C8DC);
+    SysSprintf(path2, gSirNameFormat, gStrSharedTexture);
     void* loaded = SirLoad(gIdPool, path2, dst, 0xC0000, (s32)hash);
     BOOL ok;
     if (loaded == (void*)-1) {

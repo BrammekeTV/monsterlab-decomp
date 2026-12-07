@@ -129,8 +129,8 @@ extern s32  lbl_805FBA8C;           // 0x805FBA8C
 extern void* lbl_805FBA90;          // 0x805FBA90
 extern void* lbl_805FBA94;          // 0x805FBA94 (id from gIdPool)
 extern s32  lbl_805FBA98;           // 0x805FBA98
-extern s32  lbl_805FBAA0;           // 0x805FBAA0 (last DVD drive status)
-extern s32  lbl_805FBAB0;           // 0x805FBAB0
+extern s32  gLastDvdDriveStatus;           // 0x805FBAA0 (last DVD drive status)
+extern s32  gDiscErrorActive;           // 0x805FBAB0
 extern s32  lbl_805FBAB4;           // 0x805FBAB4
 extern s32  gUnpausedLoopVoices;           // 0x805FBABC (count of unpaused looping voices)
 extern s8   lbl_805FBAC4;           // 0x805FBAC4
@@ -141,7 +141,7 @@ extern void* lbl_805FBADC;          // 0x805FBADC
 extern s32  gAudioBusy;           // 0x805FBAE0 (audio busy flag)
 extern s8   lbl_805FBB00;           // 0x805FBB00
 extern u8   lbl_805FBB08[];         // 0x805FBB08 (timer)
-extern u8*  lbl_805FBB18;           // 0x805FBB18 (current Bink handle)
+extern u8*  gCurrentBinkHandle;           // 0x805FBB18 (current Bink handle)
 
 }
 
@@ -214,10 +214,10 @@ void Audio_FrameCallback(void) {
     }
 
     // Drive status: 0..2 are the "ready" states (jump table), everything else counts as paused.
-    lbl_805FBAA0 = DVDGetDriveStatus();
-    s32 driveBusy = (lbl_805FBAA0 >= 0 && lbl_805FBAA0 <= 2) ? 0 : 1;
+    gLastDvdDriveStatus = DVDGetDriveStatus();
+    s32 driveBusy = (gLastDvdDriveStatus >= 0 && gLastDvdDriveStatus <= 2) ? 0 : 1;
     lbl_805FBAB4 = driveBusy;
-    lbl_805FBAB0 = driveBusy;
+    gDiscErrorActive = driveBusy;
 
     // The two music streams.
     for (s32 i = 0; i < 2; i++) {
@@ -641,10 +641,10 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
         else if (gTextLanguage == 2) soundTrack = 3;
         else soundTrack = (gTextLanguage == 4) ? 4 : 0;
         fn_802B47A0(1, &soundTrack);
-        lbl_805FBB18 = fn_802B4B30(path, 0x104400);
-        if (lbl_805FBB18 == NULL) retry = 1;
-        if (lbl_805FBB18 != NULL) {
-            fn_802B6C60(lbl_805FBB18, 0, (s32)(32768.0f * *(f32*)player));
+        gCurrentBinkHandle = fn_802B4B30(path, 0x104400);
+        if (gCurrentBinkHandle == NULL) retry = 1;
+        if (gCurrentBinkHandle != NULL) {
+            fn_802B6C60(gCurrentBinkHandle, 0, (s32)(32768.0f * *(f32*)player));
             s32 hadVideo = (lbl_805FB51C != 0);
             if (lbl_805FB51C != 0) {
                 RendClear(5, 0, 0, 1.0f);
@@ -654,36 +654,36 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                 RendEndFrame();
             }
             VideoGX_Init();
-            fn_802B4A1C(lbl_805FBB18, lbl_80526F28 + 0x100);
+            fn_802B4A1C(gCurrentBinkHandle, lbl_80526F28 + 0x100);
             if (Movie_AllocPlaneTextures(lbl_80526F28) != 0) {
-                fn_802B4B14(lbl_805FBB18, lbl_80526F28 + 0x100);
-                fn_802B6574(lbl_805FBB18, startFrame, 0);
+                fn_802B4B14(gCurrentBinkHandle, lbl_80526F28 + 0x100);
+                fn_802B6574(gCurrentBinkHandle, startFrame, 0);
                 aborted = 0;
                 for (;;) {
                     // Decode until the frame is ready.
                     Movie_WaitDrawSync(lbl_80526F28);
-                    fn_802B5C6C(lbl_805FBB18);
+                    fn_802B5C6C(gCurrentBinkHandle);
                     bool failed = false;
-                    while (fn_802B61D0(lbl_805FBB18) != 0) {
-                        fn_802B625C(lbl_805FBB18);
-                        if (*(s32*)(lbl_805FBB18 + 0x1C) != 0) {
-                            startFrame = *(s32*)(lbl_805FBB18 + 0xC);
+                    while (fn_802B61D0(gCurrentBinkHandle) != 0) {
+                        fn_802B625C(gCurrentBinkHandle);
+                        if (*(s32*)(gCurrentBinkHandle + 0x1C) != 0) {
+                            startFrame = *(s32*)(gCurrentBinkHandle + 0xC);
                             retry = 1;
                             failed = true;
                             break;
                         }
-                        fn_802B5C6C(lbl_805FBB18);
+                        fn_802B5C6C(gCurrentBinkHandle);
                     }
                     if (failed) break;
                     fn_802062F0(lbl_80526F28);
                     fn_8015D578();
-                    s32 movieW = *(s32*)(lbl_805FBB18 + 0x0);
-                    s32 movieH = *(s32*)(lbl_805FBB18 + 0x4);
+                    s32 movieW = *(s32*)(gCurrentBinkHandle + 0x0);
+                    s32 movieH = *(s32*)(gCurrentBinkHandle + 0x4);
                     s32 screenW = VideoGetWidth(&gVideo);
                     s32 screenH = VideoGetHeight(&gVideo);
                     Movie_DrawFrameQuad(lbl_80526F28, (f32)((screenW - movieW) / 2), (f32)((screenH - movieH) / 2),
                                 1.0f, 1.0f, 1.0f, movieW, movieH, 1);
-                    if (subtitles != 0) Movie_DrawSubtitles(lbl_805FBB18);
+                    if (subtitles != 0) Movie_DrawSubtitles(gCurrentBinkHandle);
                     BOOL held = 0;
                     if (button == -1) {
                         for (s32 i = 0; i < 4; i++) {
@@ -707,9 +707,9 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                     s32 done = 0;
                     // Present frames until the movie ends or is skipped.
                     do {
-                        u32 rateNum = *(u32*)(lbl_805FBB18 + 0x14);
-                        u32 rateDen = *(u32*)(lbl_805FBB18 + 0x18);
-                        s32 frameNo = *(s32*)(lbl_805FBB18 + 0x10);
+                        u32 rateNum = *(u32*)(gCurrentBinkHandle + 0x14);
+                        u32 rateDen = *(u32*)(gCurrentBinkHandle + 0x18);
+                        s32 frameNo = *(s32*)(gCurrentBinkHandle + 0x10);
                         f32 fps = (f32)rateNum / (f32)rateDen;
                         f32 seconds = (f32)frameNo / fps;
                         BOOL skip = 0;
@@ -735,13 +735,13 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                             aborted = 1;
                             break;
                         }
-                    } while (fn_802B6950(lbl_805FBB18) != 0);
+                    } while (fn_802B6950(gCurrentBinkHandle) != 0);
                     if (done != 0) break;
-                    if (*(u32*)(lbl_805FBB18 + 0xC) == *(u32*)(lbl_805FBB18 + 0x8)) break;
-                    fn_802B625C(lbl_805FBB18);
-                    if (*(s32*)(lbl_805FBB18 + 0x1C) != 0) {
+                    if (*(u32*)(gCurrentBinkHandle + 0xC) == *(u32*)(gCurrentBinkHandle + 0x8)) break;
+                    fn_802B625C(gCurrentBinkHandle);
+                    if (*(s32*)(gCurrentBinkHandle + 0x1C) != 0) {
                         retry = 1;
-                        startFrame = *(s32*)(lbl_805FBB18 + 0xC);
+                        startFrame = *(s32*)(gCurrentBinkHandle + 0xC);
                         break;
                     }
                 }
@@ -766,8 +766,8 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                 RendBeginFrame();
                 if (aborted == 0) SetRenderEnabled(1);
             }
-            fn_802B6798(lbl_805FBB18);
-            lbl_805FBB18 = NULL;
+            fn_802B6798(gCurrentBinkHandle);
+            gCurrentBinkHandle = NULL;
         }
         if (retry != 0) {
             // The movie failed: check the file is readable (disc problem), else call the error callback.

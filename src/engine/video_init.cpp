@@ -112,7 +112,7 @@ extern OSSemaphore  gVideoDrawDone;     // 0x8040AE30
 extern OSSemaphore  gVideoGXLock;       // 0x8040AE3C
 extern u8           lbl_8040AE48[];     // 0x8040AE48: the active render mode (VideoRenderMode)
 extern GXFifoObj*   gVideoMainFifo;     // 0x805FB530
-extern void*        lbl_805FB534;       // 0x805FB534: memory of the main GX FIFO (64 KB)
+extern void*        gGXFifoMemory;       // 0x805FB534: memory of the main GX FIFO (64 KB)
 extern void*        gFrameBuffers[];     // 0x805FB538: the two external frame buffers
 extern u8           lbl_805FB540;       // 0x805FB540: a display list is being captured
 extern s32          gDrawSyncCount;       // 0x805FB544: number of draw-sync handlers
@@ -143,7 +143,7 @@ extern "C" void VideoInit(RendVideo* video) {
     OSInitSemaphore(&gVideoDrawDone, 0);
     OSInitSemaphore(&gVideoGXLock, 1);
     for (int i = 0; i < 2; i++) gFrameBuffers[i] = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FRAME_BUFFER_SIZE);
-    lbl_805FB534 = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FIFO_SIZE);
+    gGXFifoMemory = MEMAllocFromAllocator(&gSysAllocator, VIDEO_FIFO_SIZE);
     lbl_805FB540 = 0;
     gDrawSyncCount = 0;
 
@@ -197,7 +197,7 @@ extern "C" void VideoInit(RendVideo* video) {
     fn_80244950();
     if (mode->viTVMode & 1) fn_80244950();
 
-    gVideoMainFifo = GXInit(lbl_805FB534, VIDEO_FIFO_SIZE);
+    gVideoMainFifo = GXInit(gGXFifoMemory, VIDEO_FIFO_SIZE);
     fn_8015BBC0(1);
     fn_8024B358();
     fn_8024B5D4((void*)fn_8015D2E0);

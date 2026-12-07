@@ -17,7 +17,7 @@ extern s32  gPadChannelState;                               // 0x80400FE0 (4-ent
 extern u8   gParticleEffectMgr[];                             // 0x8047C760 (effect manager)
 
 extern u8   gPlayTimeTimer[];                             // 0x805FB768 (timer object)
-extern u8*  lbl_805FB678;                               // 0x805FB678 (current list head)
+extern u8*  gTextSubstitutions;                               // 0x805FB678 (current list head)
 
 extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
 extern f32  lbl_805F95E0;                               // 0x805F95E0
@@ -107,7 +107,7 @@ void UIGrid_ResetEventValue(u8* p, u32 key) {
 // non-empty (entries are 0x14 bytes, name pointer at +0) with -1 at +0xC.
 void fn_8019EA7C(u8* p) {
     u8* entry = p;
-    lbl_805FB678 = entry;
+    gTextSubstitutions = entry;
     while (**(s8**)entry != 0) {
         *(s32*)(entry + 0xC) = -1;
         entry += 0x14;

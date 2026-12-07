@@ -50,7 +50,7 @@ extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
 extern u8   lbl_803C4298[];         // 0x803C4298 (+4: camera object with vtable)
 
-extern s32  lbl_805FB1D0;           // 0x805FB1D0 (script function index of PlayMovie)
+extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 }
@@ -314,10 +314,10 @@ void PlayMovie(u32 /*0x11*/ a0) {
     case 3:
         if (NetDriver_IsServerOrOffline() != 0) {
             u8 request[0x18];
-            if (lbl_805FB1D0 == 0) {
-                lbl_805FB1D0 = fn_801DC9B0((void*)(uintptr_t)kHashPlayMovie);
+            if (gPlayMovieScriptIndex == 0) {
+                gPlayMovieScriptIndex = fn_801DC9B0((void*)(uintptr_t)kHashPlayMovie);
             }
-            fn_801DFAC0(request, lbl_805FB1D0, (s32)a0);
+            fn_801DFAC0(request, gPlayMovieScriptIndex, (s32)a0);
             MoviePlayer_QueueCommand(lbl_803C4298, request);
         }
         return;

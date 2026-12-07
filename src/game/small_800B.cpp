@@ -21,8 +21,8 @@ void  ArmWrestle_Shutdown(u8* p);                                               
 void  ArmWrestle_Init(u8* p);                                               // 0x800B2740
 }
 
-extern s32 lbl_805F8BB8;            // 0x805F8BB8 (heartbeat sound handle, -1 when stopped)
-extern s32 lbl_805F8BBC;            // 0x805F8BBC (goo bubble sound handle, -1 when stopped)
+extern s32 gHeartbeatSoundHandle;            // 0x805F8BB8 (heartbeat sound handle, -1 when stopped)
+extern s32 gGooBubbleSoundHandle;            // 0x805F8BBC (goo bubble sound handle, -1 when stopped)
 extern u8  lbl_8035DF40[];          // 0x8035DF40 (vtable)
 extern u8  lbl_8035E038[];          // 0x8035E038 (vtable)
 extern f32 lbl_805FE0B0;            // 0x805FE0B0 (float default)
@@ -92,39 +92,39 @@ u8* GrowJuiceHeart_Delete(u8* p, s32 del) {
 }
 
 // 0x800B1564
-// Resets the per-object sound state (+0x264..+0x26C), then stops the shared handle lbl_805F8BBC if one is playing.
+// Resets the per-object sound state (+0x264..+0x26C), then stops the shared handle gGooBubbleSoundHandle if one is playing.
 void GrowJuiceHeart_Reset(u8* p) {
     *(s32*)(p + 0x264) = 0;
     *(f32*)(p + 0x268) = lbl_805FE0B4;
     *(s32*)(p + 0x26c) = -1;
-    if (lbl_805F8BBC != -1) {
-        fn_8020A398(lbl_805F8BBC);
-        lbl_805F8BBC = -1;
+    if (gGooBubbleSoundHandle != -1) {
+        fn_8020A398(gGooBubbleSoundHandle);
+        gGooBubbleSoundHandle = -1;
     }
 }
 
 // 0x800B1964
-// Starts the heartbeat sound unless one is already playing (handle in lbl_805F8BB8).
+// Starts the heartbeat sound unless one is already playing (handle in gHeartbeatSoundHandle).
 void GrowJuiceHeart_StartHeartbeat(u32 a0) {
-    if (lbl_805F8BB8 == -1) {
-        lbl_805F8BB8 = PlaySound(a0, 0, 0, 0, 0, 1);
+    if (gHeartbeatSoundHandle == -1) {
+        gHeartbeatSoundHandle = PlaySound(a0, 0, 0, 0, 0, 1);
     }
 }
 
 // 0x800B19A8
 // Stops the heartbeat sound if one is playing.
 void GrowJuiceHeart_StopHeartbeat(void) {
-    if (lbl_805F8BB8 != -1) {
-        fn_8020A398(lbl_805F8BB8);
-        lbl_805F8BB8 = -1;
+    if (gHeartbeatSoundHandle != -1) {
+        fn_8020A398(gHeartbeatSoundHandle);
+        gHeartbeatSoundHandle = -1;
     }
 }
 
 // 0x800B19DC
-// Starts the goo bubble sound unless one is already playing (handle in lbl_805F8BBC).
+// Starts the goo bubble sound unless one is already playing (handle in gGooBubbleSoundHandle).
 void GrowJuiceHeart_StartGooBubble(u32 a0) {
-    if (lbl_805F8BBC == -1) {
-        lbl_805F8BBC = PlaySound(a0, 0, 0, 0, 0, 1);
+    if (gGooBubbleSoundHandle == -1) {
+        gGooBubbleSoundHandle = PlaySound(a0, 0, 0, 0, 0, 1);
     }
 }
 

@@ -4,11 +4,11 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern s32 gSaveContinueSlot, gSaveCurrentSlot, lbl_805FB02C, lbl_805FB25C, gScriptResultRegister, lbl_805FB420, lbl_805FB42C;
+extern s32 gSaveContinueSlot, gSaveCurrentSlot, lbl_805FB02C, gInputGate, gScriptResultRegister, lbl_805FB420, lbl_805FB42C;
 extern u32 gCurrentScreenHash, gPendingResponseId;
 extern s32 lbl_805FB23C, lbl_805FB3E0, lbl_805FB40C, lbl_805FB44C, gNameEntryState, gPartModelTexture, gPartDefectTexture;
 extern s32 gDefectText, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, lbl_805FBA30;
-extern u8 lbl_805FB2D4, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
+extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
 extern f32 gSelectedMonsterHealth, lbl_805FB3F4, lbl_805FB3F8, lbl_805FB3FC;
 extern u8* gBattle;
 extern u8 gWorldState[];
@@ -662,7 +662,7 @@ void SaveManager_SetCurrentSlot(s32 a3) {
 
 // 0x801038D8
 void SaveManager_SetInOverwriteScreen(u32 a3) {
-    lbl_805FB2D4 = (u8)a3;
+    gInOverwriteScreen = (u8)a3;
 }
 
 // 0x801038A0
@@ -693,7 +693,7 @@ u32 IsCombatTutorialActive(void) {
 
 // 0x801116FC
 void LockInput(s32 a3) {
-    lbl_805FB25C = a3;
+    gInputGate = a3;
 }
 
 // 0x801E1B94

@@ -19,7 +19,7 @@ extern u8    gWorldState[];        // 0x803E6D00
 
 extern f32   lbl_803464E4[];       // 0x803464E4
 
-extern f32   lbl_803C6990[];       // 0x803C6990 (gravity vector)
+extern f32   gBrainChunkGravity[];       // 0x803C6990 (gravity vector)
 
 }
 
@@ -122,9 +122,9 @@ void BrainChunk_SetupToss(u8* obj) {
     f32 k = dur * half_speed;
     f32 sx0 = *(f32*)(obj + 0x280);
     f32 sy1 = *(f32*)(obj + 0x284);
-    f32 gx = lbl_803C6990[0] * k;
-    f32 gy = lbl_803C6990[1] * k;
-    f32 gz = lbl_803C6990[2] * k;
+    f32 gx = gBrainChunkGravity[0] * k;
+    f32 gy = gBrainChunkGravity[1] * k;
+    f32 gz = gBrainChunkGravity[2] * k;
     f32 z0 = sy0 - zero;
     f32 ex = *(f32*)(obj + 0x28C);
     f32 ey = *(f32*)(obj + 0x290);
@@ -142,7 +142,7 @@ void BrainChunk_SetupToss(u8* obj) {
     *(f32*)(obj + 0x298) = vx;
     *(f32*)(obj + 0x29C) = vy;
     *(f32*)(obj + 0x2A0) = vz;
-    f32 a = s2 * (half * lbl_803C6990[2]);
+    f32 a = s2 * (half * gBrainChunkGravity[2]);
     f32 disc = vz * vz - 4.0f * a * z0;
     f32 root = SqrtGuard(disc);
     f32 nb = -vz;

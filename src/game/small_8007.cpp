@@ -31,7 +31,7 @@ extern u8  gCurrentExperiment[];                                        // exper
 extern u8  lbl_805FBBE0[];                                        // save block pointer
 extern u8  lbl_803C4298[];                                        // level info block
 extern u8  lbl_8047C640[];                                        // camera
-extern u8  lbl_803C5DB0[];                                        // score tracker block
+extern u8  gScoreTriggers[];                                        // score tracker block
 extern u8  lbl_803C68A4[];                                        // score tracker float triple
 extern u8  gCurrentCamera[];                                        // global read by Experiment_ApplyLevelCamera
 extern f32 lbl_805FD5DC;                                          // float
@@ -183,16 +183,16 @@ void Instructions_MarkExited(u8* p) {
 // 0x80075434
 // Clears the score tracker block and its entry counter.
 void ClearScoreTracker(void) {
-    memset(lbl_803C5DB0, 0, 0xAF0);
-    *(s32*)(lbl_803C5DB0 + 0xAF0) = 0;
+    memset(gScoreTriggers, 0, 0xAF0);
+    *(s32*)(gScoreTriggers + 0xAF0) = 0;
 }
 
 // 0x80075478
 // Appends an 0x8C-byte record to the score tracker (id, hi and lo bounds, clamped score).
 void AddTrackableScore(u32 id, f32 a1, f32 a2, f32 a3) {
-    s32 n = *(s32*)(lbl_803C5DB0 + 0xAF0);
-    *(s32*)(lbl_803C5DB0 + 0xAF0) = n + 1;
-    u8* e = lbl_803C5DB0 + n * 0x8C;
+    s32 n = *(s32*)(gScoreTriggers + 0xAF0);
+    *(s32*)(gScoreTriggers + 0xAF0) = n + 1;
+    u8* e = gScoreTriggers + n * 0x8C;
     *(u32*)(e + 4) = id;
     *(f32*)(e + 8) = a3;
     *(f32*)(e + 0xC) = a2;
@@ -209,8 +209,8 @@ void fn_80075680(void) {
     *(f32*)(lbl_803C68A4 + 0) = lbl_805FD648;
     *(f32*)(lbl_803C68A4 + 4) = lbl_805FD64C;
     *(f32*)(lbl_803C68A4 + 8) = lbl_805FD648;
-    memset(lbl_803C5DB0, 0, 0xAF0);
-    *(s32*)(lbl_803C5DB0 + 0xAF0) = 0;
+    memset(gScoreTriggers, 0, 0xAF0);
+    *(s32*)(gScoreTriggers + 0xAF0) = 0;
 }
 
 // 0x80076584

@@ -27,13 +27,13 @@ extern "C++" void* gScreenSets;         // 0x805FB654
 
 extern u8 gWorldState[];          // 0x803E6D00 (+0xC frame delta)
 
-extern u8 lbl_803C5740[];         // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
+extern u8 gExperimentSounds[];         // 0x803C5740 (experiment sound table, 0x10 bytes per entry)
 extern u8 lbl_80345FCC[];         // 0x80345FCC (3 floats: bar colour)
 extern u8 lbl_80345FD8[];         // 0x80345FD8
 extern u8 lbl_80345FE4[];         // 0x80345FE4
 extern u8 lbl_80345FF0[];         // 0x80345FF0
 
-extern s32 lbl_805F88C8;          // 0x805F88C8 (last shown timer seconds)
+extern s32 gExperimentHudLastSeconds;          // 0x805F88C8 (last shown timer seconds)
 extern const char lbl_805F88CC[]; // 0x805F88CC (":")
 extern s32 gExperimentSoundCount;          // 0x805FB12C (sound table entry count)
 extern u8* gCurrentExperiment;          // 0x805FB134 (object, tag at +0 == 1)
@@ -137,13 +137,13 @@ void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
     d[1] = (u8*)UIWidgetFindChild(screen, 0x7AD04A92);
     d[2] = (u8*)UIWidgetFindChild(screen, 0x0DD77A04);
     d[3] = (u8*)UIWidgetFindChild(screen, 0x93B3EFA7);
-    if (lbl_805F88C8 != secs) {
+    if (gExperimentHudLastSeconds != secs) {
         s32 s = secs % 60;
         UISetNumber(d[0], s % 10);
         UISetNumber(d[1], s / 10);
         UISetText(d[2], lbl_805F88CC, 1);
         UISetNumber(d[3], secs / 60);
-        lbl_805F88C8 = secs;
+        gExperimentHudLastSeconds = secs;
     }
     if (arg2 != 0) {
         u8* w = (u8*)UIWidgetFindChild(screen, 0x88847792);
@@ -151,7 +151,7 @@ void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
             UIPlayAnim(w, 0xCB4C4D10);
             WidgetShow(w, 2);
             u32 hash = StringHash("Generic_Timer_Countdown_Mo_01");
-            u8* e = lbl_803C5740;
+            u8* e = gExperimentSounds;
             for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
                 if (*(s32*)(e + 0x4) == 0 && *(u32*)(e + 0x8) == hash) {
                     s32 h = *(s32*)(e + 0xC);

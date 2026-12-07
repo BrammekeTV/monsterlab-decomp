@@ -80,7 +80,7 @@ extern s32  gAudioBusy;       // 0x805FBAE0 (audio busy flag)
 extern s32  lbl_805FBB64;       // 0x805FBB64
 extern s32  lbl_805FBB68;       // 0x805FBB68
 extern s32  lbl_805FBB6C;       // 0x805FBB6C
-extern void (*lbl_805FBA20)(void);   // 0x805FBA20 (callback run when the home menu asks to quit)
+extern void (*gHomeMenuQuitCallback)(void);   // 0x805FBA20 (callback run when the home menu asks to quit)
 }
 
 extern "C" {
@@ -112,7 +112,7 @@ u8* TiltDetector_Construct(u8* p, s32 a) {
 
 // 0x801FB624
 // Home-menu loop: runs the frame steps until the menu closes (exit request or a choice), then
-// reports the choice through gSysEventCallback (1 -> event 2, 2 -> event 1) or lbl_805FBA20 + Audio_ResumeFromHomeMenu.
+// reports the choice through gSysEventCallback (1 -> event 2, 2 -> event 1) or gHomeMenuQuitCallback + Audio_ResumeFromHomeMenu.
 void HomeMenu_RunLoop(void) {
     PlayTimeStopwatch_Toggle(1);
     VideoGX_Init();
@@ -138,7 +138,7 @@ void HomeMenu_RunLoop(void) {
         } else if (choice == 2) {
             if (gSysEventCallback) gSysEventCallback(1);
         } else {
-            if (lbl_805FBA20) lbl_805FBA20();
+            if (gHomeMenuQuitCallback) gHomeMenuQuitCallback();
             Audio_ResumeFromHomeMenu();
         }
     }

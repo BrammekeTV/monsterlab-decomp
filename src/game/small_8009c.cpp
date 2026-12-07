@@ -36,7 +36,7 @@ extern u8    lbl_8035BD58[];                                      // registratio
 extern u8    lbl_8035C3F0[];                                      // vtable
 extern u8    lbl_8035C0A0[];                                      // smasher callback names
 extern u8*   gRobotTable[3];                                     // robot table (key at +4)
-extern u8*   lbl_803C6A88[3];                                     // smasher table (key at +4)
+extern u8*   gSmasherTable[3];                                     // smasher table (key at +4)
 extern u8    gParticleEffectMgr[];                                      // effect manager
 extern s32   lbl_803471B0[];                                      // table indexed by RaySceneTest result
 extern s32   gRobotEvolutionLastRandom;                                        // last random value
@@ -142,7 +142,7 @@ static u8* RobotEntryFind(u8* key) {
 // Finds the smasher table entry whose key at +4 equals key, or NULL.
 static u8* SmasherEntryFind(u8* key) {
     for (s32 i = 0; i < 3; i++) {
-        if (*(u8**)(lbl_803C6A88[i] + 0x4) == key) return lbl_803C6A88[i];
+        if (*(u8**)(gSmasherTable[i] + 0x4) == key) return gSmasherTable[i];
     }
     return NULL;
 }

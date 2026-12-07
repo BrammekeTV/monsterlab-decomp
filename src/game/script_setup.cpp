@@ -40,7 +40,7 @@ extern const char lbl_803592F8[];       // 0x803592F8: the names of the conversa
 extern u8  gScriptSigs[];               // 0x34 bytes per signature
 extern u8  gScriptFuncs[];              // 0xC bytes per function
 extern s32 gScriptFuncCount;                // 0x805FB880: script functions registered
-extern s32 lbl_805F9650;                // 0x805F9650: capacity of gScriptFuncs (0x880)
+extern s32 gScriptFuncCapacity;                // 0x805F9650: capacity of gScriptFuncs (0x880)
 }
 
 void RegisterScriptFunctions(void);
@@ -92,7 +92,7 @@ extern "C" s32 ScriptSigsInit(void (*gameSigs)(void)) {
 // Empties the script function table: clears the first two words of each of its 0x880 entries.
 extern "C" void fn_801DC870(void) {
     gScriptFuncCount = 0;
-    lbl_805F9650 = 0x880;
+    gScriptFuncCapacity = 0x880;
     for (s32 i = 0; i < 0x880; i++) {
         *(u32*)(gScriptFuncs + i * 0xC) = 0;
         *(u32*)(gScriptFuncs + i * 0xC + 4) = 0;

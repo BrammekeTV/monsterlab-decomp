@@ -22,8 +22,8 @@ extern s32 gFreeCountHi;        // 0x805FB7B8
 extern s32 gFreeCountLo;        // 0x805FB7BC
 extern s32 gAllocBytesHi;        // 0x805FB7C0
 extern s32 gAllocBytesLo;        // 0x805FB7C4
-extern s32 lbl_805FB7C8;        // 0x805FB7C8
-extern s32 lbl_805FB7CC;        // 0x805FB7CC
+extern s32 gFreedBytesHi;        // 0x805FB7C8
+extern s32 gFreedBytesLo;        // 0x805FB7CC
 
 
 // 0x801B161C
@@ -210,8 +210,8 @@ void fn_801B42B4(void* p) {
     gFreeCountHi = 0;
     gAllocBytesLo = 0;
     gAllocBytesHi = 0;
-    lbl_805FB7CC = 0;
-    lbl_805FB7C8 = 0;
+    gFreedBytesLo = 0;
+    gFreedBytesHi = 0;
 }
 
 // 0x801B50B0

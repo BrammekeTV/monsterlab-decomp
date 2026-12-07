@@ -153,7 +153,7 @@ extern u8   lbl_805FBAA4;           // 0x805FBAA4
 extern s32  lbl_805FBAAC;           // 0x805FBAAC
 extern u8   lbl_805FBAD4;           // 0x805FBAD4
 extern s32  gAudioBusy;           // 0x805FBAE0 (audio busy flag)
-extern s32  lbl_805FBAE4;           // 0x805FBAE4 (slot serial)
+extern s32  gSoundSlotSerial;           // 0x805FBAE4 (slot serial)
 
 // Level (x10) clamped to s16 and moved to the high half-word, as the voice params want it.
 static inline s32 LevelParam(f32 level) {
@@ -274,7 +274,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     for (s32 i = 0; i < 0x60; i++) {
         u8* ent = gSoundTable + i * 0x58;
         if (*(s32*)(ent + 0x10) == 0) {
-            s32 serial = lbl_805FBAE4;
+            s32 serial = gSoundSlotSerial;
             slot = ent;
             *(s32*)(slot + 0x0) = -1;
             *(s32*)(slot + 0x4) = -1;
@@ -289,8 +289,8 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
             *(f32*)(slot + 0x34) = 0.0f;
             *(s32*)(slot + 0x54) = 0;
             *(s32*)(slot + 0x0) = (s32)(((u32)i << 16) | (u32)serial);
-            lbl_805FBAE4 = serial + 1;
-            if (serial > 0xFFDC) lbl_805FBAE4 = 0;
+            gSoundSlotSerial = serial + 1;
+            if (serial > 0xFFDC) gSoundSlotSerial = 0;
             break;
         }
     }

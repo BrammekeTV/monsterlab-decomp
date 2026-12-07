@@ -165,7 +165,7 @@ void  fn_80188F00(const char* fmt, ...);                    // 0x80188F00
 extern u8 lbl_80348F38[];                  // dispatch table
 extern u8 gScreenSize[];                  // screen size record
 
-extern const char lbl_805F96C0[];          // default system message
+extern const char gDefaultSystemMessage[];          // default system message
 extern const char lbl_805F96C8[];          // line separator
 extern const char lbl_805F96CC[];          // line format
 extern f32 lbl_80600078;
@@ -878,14 +878,14 @@ s32 BounceAlphaTask_Callback(u8* obj, f32 dt) {
 }
 
 // 0x801EE588
-// Blocking system-message screen: shows text a0 (default lbl_805F96C0), one line per "\n"
+// Blocking system-message screen: shows text a0 (default gDefaultSystemMessage), one line per "\n"
 // separator, centred on the screen, redrawing every frame until the callback a1 returns non-zero.
 // Suspends the home-button state lbl_805FBA30 while it runs and restores it afterwards.
 void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
     s32 savedHome = lbl_805FBA30;
     lbl_805FBA30 = 0;
     const char* msg = a0;
-    if (msg == NULL) msg = lbl_805F96C0;
+    if (msg == NULL) msg = gDefaultSystemMessage;
     s32 wasRendering = 0;
     if (lbl_805FB51C != 0) {
         wasRendering = 1;
