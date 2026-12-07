@@ -119,7 +119,7 @@ void fn_801C7E0C(u8* p, s32 on) {
 
 // 0x800CC32C
 // Same as ArmWrestleArm_Update (list bit 0 marking around a vtable update at +0x74).
-void fn_800CC32C(u8* p, f32 delta) {
+void Stitching_Reticle_Update(u8* p, f32 delta) {
     SetListObjBit0(p, 1);
     Prop_Update(p, delta);
     (*(void (**)(u8*, f32))(*(u8**)p + 0x74))(p, delta);

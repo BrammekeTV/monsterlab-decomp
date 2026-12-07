@@ -57,7 +57,7 @@ static u8* RingPop(u8* p) {
 // 0x800C924C
 // Clears the 50-slot table at +0x39C (calling fn_800C72C4 on each item still in it), then
 // pops and frees every item left in the ring queue. arg1 is forwarded unchanged (leftover r4).
-void fn_800C924C(u8* arg0, u8* arg1) {
+void Stitching_Tile_Deactivate(u8* arg0, u8* arg1) {
     void** slots = (void**)(arg0 + 0x39c);
     s32 i;
     u8* item;

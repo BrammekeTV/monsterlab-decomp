@@ -29,7 +29,7 @@ s32   fn_800CD4E8(u8* p);                                            // 0x800CD4
 s32   fn_800CD744(u8* p);                                           // 0x800CD744
 s32   fn_801EC880(u8* p, u32 hash);                                 // 0x801EC880
 u32   StringHash(const char* s);                                    // 0x801EB704
-f32   fn_800C8118(u8* a, u8* b, u8* flag);                          // 0x800C8118
+f32   Stitching_Objects_ScoreStaple(u8* a, u8* b, u8* flag);                          // 0x800C8118
 u8*   fn_800C73EC(u8* h);                                           // 0x800C73EC
 BOOL  fn_801B50B0(void* unused, u8* obj);                           // 0x801B50B0
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (arc-cosine-like, f64 in/out)
@@ -420,7 +420,7 @@ u8* TrackRing_GetCurrentPiece(u8* arg0) {
 // Registers the zone's pickup objects with arg0 by their type hash (*(*(e+0x9C)+8)): three
 // kinds go into the 0x14-byte-entry tables at +0x7E4 (count at +0x1788), +0x14 (+0x1784) and
 // +0xFB4 (+0x178C); the last kind also latches its position (+0x268..) and scales it by 1.0.
-void fn_800C76F4(u8* arg0) {
+void Stitching_Objects_Register(u8* arg0) {
     u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
     for (s32 i = 0; i < *(s32*)(*(u8**)gWorldState + 4); i++) {
         for (s32 j = 0; j < *(s32*)(zone + 0x98); j++) {
@@ -466,7 +466,7 @@ void fn_800C76F4(u8* arg0) {
 // each scaled by a per-difficulty table (clamped to 0..1; -1 when both are 0), triggers
 // fn_800712B8 when either has reached its limit, then accumulates p[3] + p[0] + p[2] into
 // p[0] clamped to 0..100.
-void fn_800C8A74(f32* p) {
+void Stitching_Score_Recompute(f32* p) {
     if (p[2] == 0.0f && p[3] == 0.0f) {
         p[1] = -1.0f;
     } else if (p[3] == 0.0f) {
@@ -516,7 +516,7 @@ void* fn_800C8C8C(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
 // the data bytes lbl_805FE4C0..3) up to RaySceneTest(), looks up
 // "staple_tile_%02d_%c_guide_%02d" for guide 1..*(+0x94) in the table at +0x94 and stores every
 // found index at +0x2A4 (count in +0x394).
-void fn_800C954C(u8* arg0) {
+void Stitching_Tile_CollectGuides(u8* arg0) {
     if (fn_800CD4E8(arg0) != 0) return;
     if (fn_800CD744(arg0) != 0) return;
     static const char kLetters[4] = {'e', 'm', 'h', 'x'};
@@ -535,15 +535,15 @@ void fn_800C954C(u8* arg0) {
 }
 
 // 0x800CC3E8
-// If a target id is set (+0x268): measures it with fn_800C8118(id +0x264, target, &flag), stores
+// If a target id is set (+0x268): measures it with Stitching_Objects_ScoreStaple(id +0x264, target, &flag), stores
 // the distance (+0x278) and a "far/blocked" byte (+0x27C = 0 only when dist >= 0.75 and flag 0),
 // then looks the target object up, reparents it (fn_801B50B0), raises its flag bit 0, copies
 // its +0xCC float into its y position and clears the target id.
-void fn_800CC3E8(u8* arg0) {
+void Stitching_Reticle_FireStapleImpl(u8* arg0) {
     fn_8006FBDC();
     if (*(s32*)(arg0 + 0x268) != 0) {
         u8 flag = 0;
-        f64 d = fn_800C8118((u8*)(intptr_t)*(s32*)(arg0 + 0x264), (u8*)(intptr_t)*(s32*)(arg0 + 0x268), &flag);
+        f64 d = Stitching_Objects_ScoreStaple((u8*)(intptr_t)*(s32*)(arg0 + 0x264), (u8*)(intptr_t)*(s32*)(arg0 + 0x268), &flag);
         f32 df = (f32)d;
         *(f32*)(arg0 + 0x278) = (f32)d;
         if (df >= 0.75f && flag == 0) {

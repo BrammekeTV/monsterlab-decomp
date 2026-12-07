@@ -27,7 +27,7 @@ void fn_8009E22C(u8* arg0) {
 // 0x800CF294
 // Calls ExperimentBase_UpdateHints with dt, then fn_800CD014. The +0xA4 word is loaded into r3 in the
 // asm, but fn_800CD014 is a bare blr and ignores its argument, so it is not passed.
-void fn_800CF294(u8* arg0, f32 farg0) {
+void Stitching_UpdateHints(u8* arg0, f32 farg0) {
     ExperimentBase_UpdateHints(arg0, farg0);
     fn_800CD014();
 }

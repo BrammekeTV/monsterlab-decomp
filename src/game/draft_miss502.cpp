@@ -52,7 +52,7 @@ void fn_800A5D2C(u8* arg0) {
 // 0x800C694C
 // Copies the 3-float vector arg1 into the transform block of the object at +4 (the y component
 // comes from +0xCC), sets four flag bits in its +0x20 word, clears +0x268 and sends event 0xBF755822.
-void fn_800C694C(u8* arg0, u8* arg1) {
+void Stitching_Bug_Spawn(u8* arg0, u8* arg1) {
     f32 y = *(f32*)(arg0 + 0xCC);
     u8* obj = *(u8**)(arg0 + 0x4);
     *(f32*)(obj + 0x0) = *(f32*)(arg1 + 0x0);

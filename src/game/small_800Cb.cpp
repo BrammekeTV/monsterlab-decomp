@@ -11,9 +11,9 @@ void  operator_delete(void* p);                                 // 0x801D426C
 u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0 (deleting dtor)
 void  fn_8010B4C0(u8* obj, s32 v);                              // 0x8010B4C0
 f32   fn_8010B05C(u8* obj, s32 i);                              // 0x8010B05C
-void  fn_800C76F4(u8* p);                                       // 0x800C76F4
+void  Stitching_Objects_Register(u8* p);                                       // 0x800C76F4
 void   fn_800C8300(u8* p);                                       // 0x800C8300
-void  fn_800C8A74(u8* p);                                       // 0x800C8A74
+void  Stitching_Score_Recompute(u8* p);                                       // 0x800C8A74
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_8020A398(s32 handle);                                  // 0x8020A398
 s32   RaySceneTest(void* ray);                                  // 0x80070458
@@ -148,7 +148,7 @@ void Stitching_Bug_StopEatingSound(void* a0) {
 
 // 0x800C6C08
 // Deleting destructor: base dtor GameEntity_Delete(p, 0) when p is non-null, then frees p if del > 0.
-u8* fn_800C6C08(u8* p, s32 del) {
+u8* Stitching_Bug_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -166,7 +166,7 @@ u8* fn_800C6CA4(u8* p, s32 del) {
 // 0x800C7408
 // Returns the squared horizontal distance from pos to the reference point at obj->+4->+4 (x and z only,
 // since y is set to the constant lbl_805FE440 first). Returns lbl_805FE460 when obj->+4 is null.
-f32 fn_800C7408(u8* obj, f32* pos) {
+f32 Stitching_Slot_DistanceSqTo(u8* obj, f32* pos) {
     u8* a = *(u8**)(obj + 0x04);
     if (a == nullptr) {
         return lbl_805FE460;
@@ -181,17 +181,17 @@ f32 fn_800C7408(u8* obj, f32* pos) {
 }
 
 // 0x800C75E8
-// Stores the word v at +0x2F04 of p, then runs fn_800C76F4(p) and fn_800C8300(p).
-void fn_800C75E8(u8* p, s32 v) {
+// Stores the word v at +0x2F04 of p, then runs Stitching_Objects_Register(p) and fn_800C8300(p).
+void Stitching_Objects_Init(u8* p, s32 v) {
     *(s32*)(p + 0x2f04) = v;
-    fn_800C76F4(p);
+    Stitching_Objects_Register(p);
     fn_800C8300(p);
 }
 
 // 0x800C7928
 // Scans the 0x14-byte entries at p for the count at +0x1784; returns the address of the entry after the
 // first one whose word at +0x24 is outside 2..5, or null if all are inside that range.
-u8* fn_800C7928(u8* p) {
+u8* Stitching_Objects_FindFreeBug(u8* p) {
     s32 n = *(s32*)(p + 0x1784);
     for (s32 i = 0; i < n; i++) {
         s32 v = *(s32*)(p + i * 0x14 + 0x24);
@@ -203,7 +203,7 @@ u8* fn_800C7928(u8* p) {
 }
 
 // 0x800C7974
-// Same scan as fn_800C7928 but with the count at +0x1788 and the entries' test word at +0x7F4; returns
+// Same scan as Stitching_Objects_FindFreeBug but with the count at +0x1788 and the entries' test word at +0x7F4; returns
 // the address of the entry at +0x7E4 past the matching entry.
 u8* fn_800C7974(u8* p) {
     s32 n = *(s32*)(p + 0x1788);
@@ -239,9 +239,9 @@ void fn_800C8860(u8* p) {
 }
 
 // 0x800C88D0
-// Runs fn_800C8A74(p), then returns the float at +4 of p.
-f32 fn_800C88D0(u8* p) {
-    fn_800C8A74(p);
+// Runs Stitching_Score_Recompute(p), then returns the float at +4 of p.
+f32 Stitching_Score_GetQuality(u8* p) {
+    Stitching_Score_Recompute(p);
     return *(f32*)(p + 0x04);
 }
 
@@ -275,7 +275,7 @@ void fn_800C89F0(u8* p) {
 
 // 0x800C8DF8
 // Deleting destructor: base dtor PathTrackPiece_Delete(p, 0) when p is non-null, then frees p if del > 0.
-u8* fn_800C8DF8(u8* p, s32 del) {
+u8* Stitching_Tile_Delete(u8* p, s32 del) {
     if (p) {
         PathTrackPiece_Delete(p, 0);
         if (del > 0) operator_delete(p);

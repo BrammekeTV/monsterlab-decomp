@@ -66,7 +66,7 @@ extern "C" {
 // Moves the object's transform (arg0+4) toward a target point. Mode 0: sends an event once the
 // position is inside all six camera planes' complement test. Mode 2: steps along the object's
 // Y axis, turning its orientation toward the target; arrives (mode 3) within one step.
-void fn_800C60C0(u8* arg0, f32 dt) {
+void Stitching_Bug_UpdateMove(u8* arg0, f32 dt) {
     if (dt == 0.0f) return;
     s32 mode = *(s32*)(arg0 + 0x268);
     if (mode == 0) {

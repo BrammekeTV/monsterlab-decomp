@@ -73,7 +73,7 @@ s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
 
 // 0x800C79C0
 // Finds the first entry (stride 0x14) whose state at +0xFC4 is outside 2..5, sets its sub-object's four floats to lbl_805FE468, and returns it.
-u8* fn_800C79C0(u8* arg0) {
+u8* Stitching_Objects_FindFreeStaple(u8* arg0) {
     s32 count = *(s32*)(arg0 + 0x178C);
     for (s32 i = 0; i < count; i++) {
         if ((u32)(*(s32*)(arg0 + i * 0x14 + 0xFC4) - 2) > 3U) {

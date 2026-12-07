@@ -10,7 +10,7 @@ typedef void (*DestroyFn)(void* obj, s32 del);
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
 
-void  fn_800C7620(u8* p);                                       // 0x800C7620
+void  Stitching_Objects_Clear(u8* p);                                       // 0x800C7620
 u8*   fn_800C6CA4(u8* p, s32 del);                              // 0x800C6CA4
 u8*   fn_800C82C0(u8* p, s32 del);                              // 0x800C82C0
 void  __destroy_arr(void* arr, DestroyFn dtor, u32 size, u32 count); // 0x8032F2E0

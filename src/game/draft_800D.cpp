@@ -80,7 +80,7 @@ static inline void ObjDbDestroy(void) {
 // 0x800D01D8
 // Writes the position (+0x58) and the Y axis of the orientation (+0x64) to the out vectors, and
 // stores the transformed result into the global at lbl_803C4298+4 (flag at +0xFC, vector at +0xF0).
-s32 fn_800D01D8(u8* arg0, f32* arg1, f32* arg2) {
+s32 Stitching_Camera_Update(u8* arg0, f32* arg1, f32* arg2) {
     Vec3 axis;
     f32 sp8[3];
 

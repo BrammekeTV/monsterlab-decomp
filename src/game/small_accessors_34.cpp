@@ -18,7 +18,7 @@ extern f32 lbl_805FE598;
 extern void* gEventMgr;
 
 // 0x800CF22C
-extern "C" void fn_800CF22C(void) {
+extern "C" void Stitching_StartMusic(void) {
     app_PlayMusic(0x95F4DBAB, lbl_805FE598);
 }
 

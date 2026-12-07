@@ -12,7 +12,7 @@ void  MemFreeSmall(void* p);
 void  operator_delete(void* p);
 
 u8*   fn_800C6CA4(u8* p, s32 del);
-void  fn_800C7620(u8* p);
+void  Stitching_Objects_Clear(u8* p);
 u8*   fn_800C82C0(u8* p, s32 del);
 
 extern u8  lbl_8037617C[];
@@ -22,9 +22,9 @@ extern "C" {
 
 // 0x800C7540
 // Deleting destructor: tears down the three 100-entry arrays, then the base, frees if del > 0.
-u8 * fn_800C7540(u8 * p, s32 del) {
+u8 * Stitching_Objects_Delete(u8 * p, s32 del) {
     if (p != NULL) {
-        fn_800C7620(p);
+        Stitching_Objects_Clear(p);
         __destroy_arr(p + 0xFB4, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
         __destroy_arr(p + 0x7E4, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
         __destroy_arr(p + 0x14, (void (*)(void*, s32))fn_800C6CA4, 0x14U, 0x64U);
