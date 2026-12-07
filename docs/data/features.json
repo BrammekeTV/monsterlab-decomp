@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "14:37",
+   "text": "20 more routines have proper names: track segments and rings, entity handles, screen overlay fades and script hook arguments."
+  },
+  {
+   "date": "2026-12-07",
    "time": "14:29",
    "text": "27 more routines have proper names: file and disc streams, per-frame callbacks, the write cursor and the stitching game's tile grid."
   },
