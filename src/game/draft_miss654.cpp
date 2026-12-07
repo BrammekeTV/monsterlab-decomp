@@ -262,7 +262,7 @@ u8* fn_800C965C(u8* arg0, f32* arg1, u8* arg2) {
 // converts it back to a world point and moves the entity at +0x274 there, then re-orients it and
 // its linked entity (+0x268) from the Euler angles with the aim angle (+0x7D0), and finally calls
 // virtual slot 0x10 and passes its result to fn_8018BEA4 with the cursor Y fraction.
-void fn_800CCAF4(u8* arg0, f32 farg0) {
+void Stitching_Aim_Update(u8* arg0, f32 farg0) {
     f32 world[3];
     f32 vec[3];
     f32 w;

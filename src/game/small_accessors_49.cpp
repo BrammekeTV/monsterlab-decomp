@@ -29,7 +29,7 @@ extern "C" void WorldSendEvent(void*, s32, int, int, int);
 extern "C" void fn_80013340(u8*);
 extern "C" void fn_8001D4FC(u8*);
 
-extern "C" void fn_800CC3E8(u8*);
+extern "C" void Stitching_Reticle_FireStapleImpl(u8*);
 extern "C" void fn_801AC7F0(u8*, u8*);
 extern "C" void fn_801C9D74(u8*);
 
@@ -464,7 +464,7 @@ void LT_UpdateHighlight(void) {
 // 0x800CC51C
 void Stitching_Reticle_FireStaple(void* a3) {
     if (a3 == 0) return;
-    fn_800CC3E8((u8*)a3);
+    Stitching_Reticle_FireStapleImpl((u8*)a3);
 }
 
 // 0x80049374

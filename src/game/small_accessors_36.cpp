@@ -71,7 +71,7 @@ extern "C" void fn_800C44A0(u8* a3, u8* a4) {
 }
 
 // 0x800CD490
-extern "C" void fn_800CD490(u8* a3, s32 a4) {
+extern "C" void Stitching_TileGroups_Build(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x14) = a4;
     *(s32*)(a3 + 0x18) = 0;
     *(s32*)(a3 + 0x1C) = 1;

@@ -17,7 +17,7 @@ void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_800712B8(void);                                        // 0x800712B8
 
 void  fn_800CFDCC(u8* p, f32 x);                                // 0x800CFDCC
-void* fn_800CF71C(void);                                        // 0x800CF71C
+void* Stitching_FindCamera(void);                                        // 0x800CF71C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (rotate quat about axis)
 
 extern f32 lbl_80347290[];      // 0x80347290
@@ -120,11 +120,11 @@ u32   RandomU32(void);                                          // 0x80143460
 s32   fn_80332EE0(s32 x);                                       // 0x80332EE0 (abs)
 f64   floor(f64 x);                                       // 0x8033ED6C (MSL floor)
 void  fn_800C176C(f32* out, u8* obj);                           // 0x800C176C
-void  fn_800C694C(u8* arg0, u8* arg1);                          // 0x800C694C
+void  Stitching_Bug_Spawn(u8* arg0, u8* arg1);                          // 0x800C694C
 void   fn_800C6A0C(u8* a3, u8* a4);                              // 0x800C6A0C
 s32   fn_800C73B4(u8* p);                                       // 0x800C73B4 (returns a pointer; the generated leaf declares s32)
-u8*   fn_800C7928(u8* p);                                       // 0x800C7928
-void  fn_800CABD0(u8* center, u8* arr, u32 count);              // 0x800CABD0
+u8*   Stitching_Objects_FindFreeBug(u8* p);                                       // 0x800C7928
+void  Stitching_Tile_SortPointsByDistance(u8* center, u8* arr, u32 count);              // 0x800CABD0
 s32   fn_800CBD4C(u8* arg0, f32* arg1, f32* arg2);              // 0x800CBD4C
 s32   fn_800CD51C(u8* p);                                       // 0x800CD51C
 s32   fn_800CD59C(u8* p);                                       // 0x800CD59C
@@ -140,7 +140,7 @@ extern f32 lbl_805FE4E4;       // 0x805FE4E4 (2^-32)
 extern f32 lbl_805FE500;       // 0x805FE500 (0.5)
 extern f32 lbl_805FE504;       // 0x805FE504 (1e-10)
 
-void  fn_800CB2D8(u8* arg0);                                    // 0x800CB2D8
+void  Stitching_Tile_SpawnBugs(u8* arg0);                                    // 0x800CB2D8
 }
 
 // Writes one BP register through the write-gather pipe (opcode 0x61 then the 32-bit word).
@@ -185,7 +185,7 @@ void fn_800CF2F8(u8* arg0, f32 dt) {
     (*(VFnF*)(*(u8**)o8 + 0x98))(o8, lbl_805FE558);
     fn_800CFDCC(arg0 + 0x90, dt);
 
-    u8* rec = (u8*)fn_800CF71C();
+    u8* rec = (u8*)Stitching_FindCamera();
     quat[0] = lbl_805FE558;
     quat[1] = lbl_805FE558;
     quat[2] = lbl_805FE558;
@@ -487,8 +487,8 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
 // Per-frame update of the object list: for each entry (count at +0x394) finds its resource, builds
 // the entry's orientation from the matrix in the table at +0x98 (stride 0xC8), writes position/quat
 // and flags into the resource's transform, runs fn_800C98F8, copies the position to +0x2E0 and
-// registers the resource in the first free slot of the 0x32-entry table at +0x39C. Then fn_800CA290 / fn_800CB2D8.
-void fn_800C8F84(u8* arg0, u8* arg1) {
+// registers the resource in the first free slot of the 0x32-entry table at +0x39C. Then fn_800CA290 / Stitching_Tile_SpawnBugs.
+void Stitching_Tile_Activate(u8* arg0, u8* arg1) {
     alignas(16) u8 ctx[0xB10];
     u8 q30[0x30];
     f32 quat[4];
@@ -573,18 +573,18 @@ void fn_800C8F84(u8* arg0, u8* arg1) {
         p27 += 0xC;
     }
     fn_800CA290(arg0, ctx);
-    fn_800CB2D8(arg0);
+    Stitching_Tile_SpawnBugs(arg0);
     fn_8010B4C0(ctx, -1);
 }
 
 // 0x800CB2D8
 // Scatters a random number of effect objects around the object at +4 (e.g. a spray of pieces):
-// builds a path of control points from the positions at +0x2E0 (fn_800CABD0 smooths it), samples
+// builds a path of control points from the positions at +0x2E0 (Stitching_Tile_SortPointsByDistance smooths it), samples
 // it into up to 50 points (stack array), then offsets each point sideways (axis chosen by the
 // rounded Y euler angle, 0 or 1) by a random amount in the radius band, spawns/positions the
-// resource at each one (fn_800C694C / fn_800CBD4C / fn_800C6A0C) and registers it in the 0x32-slot
+// resource at each one (Stitching_Bug_Spawn / fn_800CBD4C / fn_800C6A0C) and registers it in the 0x32-slot
 // table at +0x39C.
-void fn_800CB2D8(u8* arg0) {
+void Stitching_Tile_SpawnBugs(u8* arg0) {
     u8 q[0x30];
     f32 euler[3];
     f32 endv[3];       // fn_800C176C output (the path's last point)
@@ -638,7 +638,7 @@ void fn_800CB2D8(u8* arg0) {
     cx[0] = start[0];
     cx[1] = start[1];
     cx[2] = start[2];
-    fn_800CABD0((u8*)cx, (u8*)pts, (u32)(*(s32*)(arg0 + 0x394) + 2));
+    Stitching_Tile_SortPointsByDistance((u8*)cx, (u8*)pts, (u32)(*(s32*)(arg0 + 0x394) + 2));
 
     // sample the path at n evenly spaced parameters
     for (s32 i = 0; i < n; i++) {
@@ -754,7 +754,7 @@ void fn_800CB2D8(u8* arg0) {
             }
         }
 
-        u8* res = fn_800C7928(*(u8**)(arg0 + 0x5AC));
+        u8* res = Stitching_Objects_FindFreeBug(*(u8**)(arg0 + 0x5AC));
         if (res != NULL) {
             u8* obj = (u8*)(uintptr_t)fn_800C73B4(res);
             if (obj != NULL) {
@@ -764,7 +764,7 @@ void fn_800CB2D8(u8* arg0) {
                 zero3[2] = zero;
                 zero3[1] = zero;
                 zero3[0] = zero;
-                fn_800C694C(obj, (u8*)tmp);
+                Stitching_Bug_Spawn(obj, (u8*)tmp);
                 if (fn_800CBD4C(arg0, cand, zero3) != 0) {
                     f32 v[3];
                     v[0] = zero3[0];

@@ -113,7 +113,7 @@ void fn_800BFAC0(u8* arg0, f32* arg1) {
 
 // 0x800C749C
 // Runs the sub-system init, then sets up the three 0x64-entry arrays with their ctor/dtor and clears four counters.
-void fn_800C749C(u8* arg0) {
+void Stitching_Objects_Construct(u8* arg0) {
     fn_800C82BC();
     fn_8032F1E8(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
     fn_8032F1E8(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);

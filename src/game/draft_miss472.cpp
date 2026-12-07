@@ -26,7 +26,7 @@ extern "C" {
 
 // 0x800CF71C
 // Scans the loaded zones for the first resource entry whose type word is 0x12; returns it or NULL.
-void* fn_800CF71C(void) {
+void* Stitching_FindCamera(void) {
     u8* result = NULL;
     s32 i = 0;
 

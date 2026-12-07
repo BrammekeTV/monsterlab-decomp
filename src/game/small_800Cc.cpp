@@ -18,10 +18,10 @@ u8*   fn_801F94EC(u8* p, s32 del);                                // 0x801F94EC 
 u8*   fn_801F6238(u8* p, s32 del);                                // 0x801F6238 (deleting dtor)
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
-void  fn_800C954C(u8* p);                                         // 0x800C954C
+void  Stitching_Tile_CollectGuides(u8* p);                                         // 0x800C954C
 void  fn_800C72B4(u8* item, u8* base);                            // 0x800C72B4
 void  fn_800C72C4(u8* item, u8* other);                           // 0x800C72C4
-void  fn_800CC29C(u8* p);                                         // 0x800CC29C
+void  Stitching_Reticle_Reset(u8* p);                                         // 0x800CC29C
 void  KPADSetPosParam(s32 a, f32 b, f32 c);                           // 0x8027D270
 }
 
@@ -42,18 +42,18 @@ extern f32 lbl_805FE524;         // 0x805FE524 (quality threshold)
 extern "C" {
 
 // 0x800C8E54
-// Stores a and b into the object's two fields (+0x5AC, +0x398) after calling its virtual slot 0xBC, then runs fn_800C954C.
-void fn_800C8E54(u8* p, s32 a, s32 b) {
+// Stores a and b into the object's two fields (+0x5AC, +0x398) after calling its virtual slot 0xBC, then runs Stitching_Tile_CollectGuides.
+void Stitching_Tile_Setup(u8* p, s32 a, s32 b) {
     typedef void (*VFn)(u8*);
     (*(VFn*)(*(u8**)p + 0xbc))(p);
     *(s32*)(p + 0x5ac) = a;
     *(s32*)(p + 0x398) = b;
-    fn_800C954C(p);
+    Stitching_Tile_CollectGuides(p);
 }
 
 // 0x800C94B0
 // Adds item to the first free slot of the 50-entry table at +0x39C, then calls fn_800C72B4(item, p).
-void fn_800C94B0(u8* p, u8* item) {
+void Stitching_Tile_AddItem(u8* p, u8* item) {
     if (item == 0) return;
     void** slots = (void**)(p + 0x39c);
     for (s32 i = 0; i < 50; ++i) {
@@ -66,7 +66,7 @@ void fn_800C94B0(u8* p, u8* item) {
 
 // 0x800C9500
 // Removes item from the 50-entry table at +0x39C (clears its slot), then calls fn_800C72C4(item, item).
-void fn_800C9500(u8* p, u8* item) {
+void Stitching_Tile_RemoveItem(u8* p, u8* item) {
     if (item == 0) return;
     void** slots = (void**)(p + 0x39c);
     for (s32 i = 0; i < 50; ++i) {
@@ -185,7 +185,7 @@ void* fn_800CC1C8(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800CC23C
 // Deleting destructor: on a non-null p, runs GameEntity_Delete(p, 0), then frees p when del > 0. Returns p.
-u8* fn_800CC23C(u8* p, s32 del) {
+u8* Stitching_Reticle_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -210,7 +210,7 @@ s32 Stitching_Reticle_GetLastStapleQuality(void* a0) {
 // 0x800CC7D4
 // Deleting destructor: on a non-null p, destroys the members at +0x334 (fn_801F94EC) and +0x278 (fn_801F6238),
 // runs the base dtor GameEntity_Delete(p, 0), then frees p when del > 0. Returns p.
-u8* fn_800CC7D4(u8* p, s32 del) {
+u8* Stitching_Aim_Delete(u8* p, s32 del) {
     if (p) {
         fn_801F94EC(p + 0x334, -1);
         fn_801F6238(p + 0x278, -1);
@@ -221,11 +221,11 @@ u8* fn_800CC7D4(u8* p, s32 del) {
 }
 
 // 0x800CCA88
-// Cleanup: frees the object at +0x274 (fn_800CC29C) and clears the pointer, then resets the two
+// Cleanup: frees the object at +0x274 (Stitching_Reticle_Reset) and clears the pointer, then resets the two
 // lists at +0x278 and +0x334 through fn_801B3378 and runs KPADSetPosParam(0, lbl_805FE510, lbl_805FE514).
-void fn_800CCA88(u8* p) {
+void Stitching_Aim_Shutdown(u8* p) {
     if (*(u8**)(p + 0x274) != 0) {
-        fn_800CC29C(*(u8**)(p + 0x274));
+        Stitching_Reticle_Reset(*(u8**)(p + 0x274));
         *(s32*)(p + 0x274) = 0;
     }
     u8* h = fn_801B3308();
@@ -237,7 +237,7 @@ void fn_800CCA88(u8* p) {
 
 // 0x800CD43C
 // Constructor: base init (TrackPieceGroups_Construct), vtable at +0xC, clears +0x10, +0x18, +0x1C and sets +0x20 to -1.
-u8* fn_800CD43C(u8* p) {
+u8* Stitching_TileGroups_Construct(u8* p) {
     TrackPieceGroups_Construct(p);
     *(void**)(p + 0xc) = (void*)lbl_8035F76C;
     *(s32*)(p + 0x10) = 0;
@@ -249,7 +249,7 @@ u8* fn_800CD43C(u8* p) {
 
 // 0x800CD4B4
 // Cleanup: base cleanup TrackPieceGroups_Free, then clears the int at +0x10.
-void fn_800CD4B4(u8* p) {
+void Stitching_TileGroups_Free(u8* p) {
     TrackPieceGroups_Free(p);
     *(s32*)(p + 0x10) = 0;
 }

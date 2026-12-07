@@ -36,11 +36,11 @@ u8*    TrackRing_GetCurrentPiece(u8* p);                             // 0x800C2F
 extern "C++" u8* PathTrackRing_Construct(u8* p);                             // 0x800C42B8
 void   fn_800C719C(u8* entry);                         // 0x800C719C
 void*  fn_800C73D0(u8* p);                             // 0x800C73D0 (returns a pointer)
-f32    fn_800C7408(u8* obj, f32* pos);                 // 0x800C7408
-void   fn_800C749C(u8* p);                             // 0x800C749C
-u8*    fn_800CD43C(u8* p);                             // 0x800CD43C
+f32    Stitching_Slot_DistanceSqTo(u8* obj, f32* pos);                 // 0x800C7408
+void   Stitching_Objects_Construct(u8* p);                             // 0x800C749C
+u8*    Stitching_TileGroups_Construct(u8* p);                             // 0x800CD43C
 void   fn_800CD9A4(u8* p);                             // 0x800CD9A4
-void   fn_800CF7E8(u8* p);                             // 0x800CF7E8
+void   Stitching_SetupZone(u8* p);                             // 0x800CF7E8
 
 void   fn_801455E0(f32* out, u8* quat);                // 0x801455E0
 
@@ -375,7 +375,7 @@ s32 fn_800C8468(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
     pos[0] = arg2[0];
     pos[1] = arg2[1];
     pos[2] = arg2[2];
-    distScore = 1.0f - fn_800C7408(arg1, pos) / ClampF(lbl_80347390[RaySceneTest(NULL)], 0.0f, 100.0f);
+    distScore = 1.0f - Stitching_Slot_DistanceSqTo(arg1, pos) / ClampF(lbl_80347390[RaySceneTest(NULL)], 0.0f, 100.0f);
     if (distScore <= 0.0f) return 0;
     qsrc = *(u8**)(obj + 0x4);
     q[0] = *(f32*)(qsrc + 0xC);
@@ -422,13 +422,13 @@ u8* fn_800CE480(u8* arg0) {
     *(f32*)(arg0 + 0x9C) = 0.0f;
     *(f32*)(arg0 + 0xA0) = 0.0f;
     fn_800CD9A4(arg0 + 0xA8);
-    fn_800C749C(arg0 + 0xF4);
-    fn_800CD43C(arg0 + 0x2FFC);
+    Stitching_Objects_Construct(arg0 + 0xF4);
+    Stitching_TileGroups_Construct(arg0 + 0x2FFC);
     PathTrackRing_Construct(arg0 + 0x3020);
     CameraSetFov(lbl_8047C640,
                  2.0f * (1.5707964f * (0.63661975f * (f32)fn_8033E8EC((f64)((10.0f * (f32)tan(0.46364763f)) / 70.0f)))));
     fn_8006FC04();
-    fn_800CF7E8(arg0);
+    Stitching_SetupZone(arg0);
     *(f32*)(arg0 + 0xA0) = 0.0f;
     *(f32*)(arg0 + 0x9C) = 0.0f;
     if (lbl_803472A0[RaySceneTest(NULL)] != 0) {

@@ -45,12 +45,12 @@ void fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 u8* fn_800B6328(u8* base, u8* slot, s32 idx);                    // 0x800B6328
 
 s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
-void fn_800CD490(u8* t, s32 v);                                   // 0x800CD490
-void fn_800C8E54(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
+void Stitching_TileGroups_Build(u8* t, s32 v);                                   // 0x800CD490
+void Stitching_Tile_Setup(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
 void fn_800CDC9C(u8* list, u8* obj);                             // 0x800CDC9C (appends obj to the 9-entry list: count at +0, entries from +4)
-void fn_800C75E8(u8* a, u8* b);                                  // 0x800C75E8
+void Stitching_Objects_Init(u8* a, u8* b);                                  // 0x800C75E8
 void fn_800CD9F0(u8* a, f32* b);                                 // 0x800CD9F0
-s32 fn_800CC854(u8* obj, u8* b);                                 // 0x800CC854
+s32 Stitching_Aim_Init(u8* obj, u8* b);                                 // 0x800CC854
 
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
@@ -515,11 +515,11 @@ void fn_800B33CC(u8* p) {
 
 // 0x800CF7E8
 // Sets up the prop's sub-objects: seeds the rng-driven value at +0x2FFC, then for each zone
-// object of the known script hashes registers it with fn_800C8E54 (kind 0..0x16) or stores it at
+// object of the known script hashes registers it with Stitching_Tile_Setup (kind 0..0x16) or stores it at
 // +0xA4 / +0xA8, and finally aims the camera object at +0x30F4 and refreshes dependent values.
-void fn_800CF7E8(u8* p) {
+void Stitching_SetupZone(u8* p) {
     f32 vec[3];
-    fn_800CD490(p + 0x2FFC, RaySceneTest(p));
+    Stitching_TileGroups_Build(p + 0x2FFC, RaySceneTest(p));
     u8* world = *(u8**)gWorldState;
     u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
     for (s32 n = 0; n < *(s32*)(*(u8**)gWorldState + 4); n++) {
@@ -529,26 +529,26 @@ void fn_800CF7E8(u8* p) {
             u8* o = *(u8**)(obj + 0x9C);
             u32 tag = (o != NULL) ? *(u32*)(o + 8) : 0;
             switch (tag) {
-            case 0x59B9FFDBu: fn_800C8E54(obj, p + 0xF4, 0); break;
-            case 0xBB2F4E0Bu: fn_800C8E54(obj, p + 0xF4, 1); break;
-            case 0x90021DC8u: fn_800C8E54(obj, p + 0xF4, 2); break;
-            case 0x89192C89u: fn_800C8E54(obj, p + 0xF4, 3); break;
-            case 0xC658BA4Eu: fn_800C8E54(obj, p + 0xF4, 4); break;
-            case 0xDF438B0Fu: fn_800C8E54(obj, p + 0xF4, 5); break;
-            case 0xED75E98Du: fn_800C8E54(obj, p + 0xF4, 7); break;
-            case 0x73F6C403u: fn_800C8E54(obj, p + 0xF4, 9); break;
-            case 0xA3F6157Du: fn_800C8E54(obj, p + 0xF4, 0xA); break;
-            case 0x91C077FFu: fn_800C8E54(obj, p + 0xF4, 0xC); break;
-            case 0x88DB46BEu: fn_800C8E54(obj, p + 0xF4, 0xD); break;
-            case 0xDE81E138u: fn_800C8E54(obj, p + 0xF4, 0xF); break;
-            case 0xF5ACB2FBu: fn_800C8E54(obj, p + 0xF4, 0x10); break;
-            case 0xECB783BAu: fn_800C8E54(obj, p + 0xF4, 0x11); break;
-            case 0x6B2F9F75u: fn_800C8E54(obj, p + 0xF4, 0x12); break;
-            case 0x7234AE34u: fn_800C8E54(obj, p + 0xF4, 0x13); break;
-            case 0xA1B0AB24u: fn_800C8E54(obj, p + 0xF4, 0x14); break;
-            case 0xB8AB9A65u: fn_800C8E54(obj, p + 0xF4, 0x15); break;
-            case 0x9386C9A6u: fn_800C8E54(obj, p + 0xF4, 0x16); break;
-            case 0x3A8BE3CBu: fn_800C8E54(obj, p + 0xF4, 0); break;
+            case 0x59B9FFDBu: Stitching_Tile_Setup(obj, p + 0xF4, 0); break;
+            case 0xBB2F4E0Bu: Stitching_Tile_Setup(obj, p + 0xF4, 1); break;
+            case 0x90021DC8u: Stitching_Tile_Setup(obj, p + 0xF4, 2); break;
+            case 0x89192C89u: Stitching_Tile_Setup(obj, p + 0xF4, 3); break;
+            case 0xC658BA4Eu: Stitching_Tile_Setup(obj, p + 0xF4, 4); break;
+            case 0xDF438B0Fu: Stitching_Tile_Setup(obj, p + 0xF4, 5); break;
+            case 0xED75E98Du: Stitching_Tile_Setup(obj, p + 0xF4, 7); break;
+            case 0x73F6C403u: Stitching_Tile_Setup(obj, p + 0xF4, 9); break;
+            case 0xA3F6157Du: Stitching_Tile_Setup(obj, p + 0xF4, 0xA); break;
+            case 0x91C077FFu: Stitching_Tile_Setup(obj, p + 0xF4, 0xC); break;
+            case 0x88DB46BEu: Stitching_Tile_Setup(obj, p + 0xF4, 0xD); break;
+            case 0xDE81E138u: Stitching_Tile_Setup(obj, p + 0xF4, 0xF); break;
+            case 0xF5ACB2FBu: Stitching_Tile_Setup(obj, p + 0xF4, 0x10); break;
+            case 0xECB783BAu: Stitching_Tile_Setup(obj, p + 0xF4, 0x11); break;
+            case 0x6B2F9F75u: Stitching_Tile_Setup(obj, p + 0xF4, 0x12); break;
+            case 0x7234AE34u: Stitching_Tile_Setup(obj, p + 0xF4, 0x13); break;
+            case 0xA1B0AB24u: Stitching_Tile_Setup(obj, p + 0xF4, 0x14); break;
+            case 0xB8AB9A65u: Stitching_Tile_Setup(obj, p + 0xF4, 0x15); break;
+            case 0x9386C9A6u: Stitching_Tile_Setup(obj, p + 0xF4, 0x16); break;
+            case 0x3A8BE3CBu: Stitching_Tile_Setup(obj, p + 0xF4, 0); break;
             case 0x9B50E644u:
                 *(u8**)(p + 0xA4) = obj;
                 *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
@@ -563,11 +563,11 @@ void fn_800CF7E8(u8* p) {
         }
     }
     (*(VFnSelfArg*)(*(u8**)(p + 0x30F4) + 0xC))(p + 0x3020, p + 0x2FFC);
-    fn_800C75E8(p + 0xF4, p + 0x3020);
+    Stitching_Objects_Init(p + 0xF4, p + 0x3020);
     (*(VFnSelf*)(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
     (*(VFnGetVec*)(*(u8**)(p + 0x30F4) + 0x24))(vec, p + 0x3020);
     fn_800CD9F0(p + 0xA8, vec);
-    fn_800CC854(*(u8**)(p + 0xA4), p + 0xF4);
+    Stitching_Aim_Init(*(u8**)(p + 0xA4), p + 0xF4);
 }
 
 // 0x801F9D3C

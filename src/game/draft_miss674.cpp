@@ -1,8 +1,8 @@
 // Camera/path helpers and the pickup-throw setup, hand-verified against the asm:
 // GrowJuice_FindHitPoint (closest point on a character's collision shapes), MysticBrewProjectile_UpdateMove (move an object by its
 // velocity, with a collision query), TrackRing_PopNext (pop a queued object and age the active list),
-// fn_800CA290 (build the smoothed path node list), fn_800CABD0 (sort Vec3s by distance),
-// fn_800CE7E8 (reset the throw state and place the camera target).
+// fn_800CA290 (build the smoothed path node list), Stitching_Tile_SortPointsByDistance (sort Vec3s by distance),
+// Stitching_ResetGame (reset the throw state and place the camera target).
 #include <math.h>
 
 #include "types.h"
@@ -42,7 +42,7 @@ s32 fn_800B20A4(u8* p, u8* a, f32* out);                                        
 s32 MysticBrewProjectile_SpawnChild(u8* p, f32* pos, f32 a, f32 b);                                            // 0x800BF370
 s32 fn_800C0168(u8* a, u8* node, f32* move, f32* hit, f32* push, u8* flag);                // 0x800C0168
 void TrackPiece_GetEntryMatrix(void* out, void* arg);                                                     // 0x800C1798
-void fn_800C7620(u8* p);                                                                    // 0x800C7620
+void Stitching_Objects_Clear(u8* p);                                                                    // 0x800C7620
 u8* fn_800C9244(u8* p);                                                                     // 0x800C9244
 s32 fn_800C98A8(u8* p);                                                                     // 0x800C98A8
 void fn_800C9CF0(u8** arr, u32 n);                                                          // 0x800C9CF0
@@ -61,11 +61,11 @@ f32 fn_800CAA00(u8* v);                                                         
 void fn_800CAA70(u8* out, u8* a, u8* b);                                                    // 0x800CAA70
 void fn_800CAAC4(u8* p);                                                                    // 0x800CAAC4
 s32 fn_800CAAE0(u8* ring, u8* item);                                                        // 0x800CAAE0
-void fn_800CCA88(u8* p);                                                                    // 0x800CCA88
+void Stitching_Aim_Shutdown(u8* p);                                                                    // 0x800CCA88
 s32 fn_800CD59C(u8* p);                                                                     // 0x800CD59C
 void fn_800CDC44(s32* p);                                                                   // 0x800CDC44
-void* fn_800CF71C(void);                                                                    // 0x800CF71C
-void fn_800CF7E8(u8* p);                                                                    // 0x800CF7E8
+void* Stitching_FindCamera(void);                                                                    // 0x800CF71C
+void Stitching_SetupZone(u8* p);                                                                    // 0x800CF7E8
 void fn_800CFDCC(u8* p, f32 x);                                                             // 0x800CFDCC
 u8* fn_800D01C0(void);                                                                      // 0x800D01C0
 u8* fn_8010C608(u8* path, s32 index);                                                       // 0x8010C608
@@ -505,7 +505,7 @@ void fn_800CA290(u8* arg0, u8* arg1) {
 // Sorts the array of Vec3s (12 bytes each) by squared distance from the point at center:
 // median-of-three quicksort with an explicit range stack down to partitions of five or fewer,
 // then a minimum-first insertion sort.
-void fn_800CABD0(u8* center, u8* arr, u32 count) {
+void Stitching_Tile_SortPointsByDistance(u8* center, u8* arr, u32 count) {
     const f32* c = (const f32*)center;
     u8* stack[2 + 2 * 32];
     u8** sp = stack + 2;
@@ -626,8 +626,8 @@ void fn_800CABD0(u8* center, u8* arr, u32 count) {
 // 0x800CE7E8
 // Resets the throw state: sends the two script events, clears the clutter state, picks the random
 // spin (+0x94) and launch (+0x98) values from the per-scene tables, positions the camera target and
-// stores the resulting position and orientation in the entry returned by fn_800CF71C.
-void fn_800CE7E8(u8* p) {
+// stores the resulting position and orientation in the entry returned by Stitching_FindCamera.
+void Stitching_ResetGame(u8* p) {
     f32 pos[3];
     f32 off[3];
     f32 quat[4];
@@ -635,15 +635,15 @@ void fn_800CE7E8(u8* p) {
 
     EventSendTo(gEventMgr, kHashStaplingGunA, NULL, 0x9B51AA64u, 0, 0);
     fn_800CDC44((s32*)(p + 0xA8));
-    fn_800CCA88(*(u8**)(p + 0xA4));
+    Stitching_Aim_Shutdown(*(u8**)(p + 0xA4));
     (*(VFn0*)(*(u8**)(p + 0x30F4) + 0x10))(p + 0x3020);
     (*(VFn0*)(*(u8**)(p + 0x3008) + 0x10))(p + 0x2FFC);
-    fn_800C7620(p + 0xF4);
-    fn_800CF71C();
+    Stitching_Objects_Clear(p + 0xF4);
+    Stitching_FindCamera();
     fn_800D01C0();
     EventSendTo(gEventMgr, 0xD9D1E8B2u, NULL, 0x9B51AA64u, 0, 0);
     fn_8006FC04();
-    fn_800CF7E8(p);
+    Stitching_SetupZone(p);
     *(f32*)(p + 0xA0) = lbl_805FE558;
     *(f32*)(p + 0x9C) = lbl_805FE558;
     // RaySceneTest ignores its argument (returns a global scene index).
@@ -677,7 +677,7 @@ void fn_800CE7E8(u8* p) {
     u8* other = *(u8**)(lbl_803C4298 + 8);
     (*(VFnF1*)(*(u8**)other + 0x98))(other, lbl_805FE558);
     fn_800CFDCC(p + 0x90, lbl_805FE558);
-    u8* entry = (u8*)fn_800CF71C();
+    u8* entry = (u8*)Stitching_FindCamera();
     quat[2] = lbl_805FE558;
     quat[1] = lbl_805FE558;
     quat[0] = lbl_805FE558;

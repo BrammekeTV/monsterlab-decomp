@@ -13,7 +13,7 @@ void* EventPost(s32 id, void* sender);                          // 0x801F3918
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
 
 void  fn_8003DA7C(void);                                        // 0x8003DA7C
-void  fn_800CD020(u8* obj);                                     // 0x800CD020
+void  Stitching_Aim_FindReticle(u8* obj);                                     // 0x800CD020
 u32   fn_800D3D50(void* db);                                    // 0x800D3D50 (clears three counters of the object database)
 void  PathCheckFullyConnected(void* db);                                    // 0x800D3D6C
 void  ObjDbAddPath(void* db, u8* p);                             // 0x800D41F4
@@ -159,7 +159,7 @@ void fn_800BFBB0(u8* list, u8* obj, s32 idx) {
 // Sets up the object at its saved start position (captured on first call at +0x268..), plays the
 // 0x73CDBFAC clip if the prop has an anim set, configures the sub-object at +0x334 and records the
 // half-screen centre at +0x7B8/+0x7BC. Returns the raw result of fn_80156A80.
-s32 fn_800CC854(u8* obj, u8* arg1) {
+s32 Stitching_Aim_Init(u8* obj, u8* arg1) {
     *(u8**)(obj + 0x7C4) = arg1;
     if (*(u8*)(obj + 0x264) == 0) {
         *(f32*)(obj + 0x268) = *(f32*)(obj + 0x8);
@@ -174,7 +174,7 @@ s32 fn_800CC854(u8* obj, u8* arg1) {
     *(f32*)(obj + 0xC) = y;
     *(f32*)(obj + 0x10) = z;
     MarkMoved(obj);
-    fn_800CD020(obj);
+    Stitching_Aim_FindReticle(obj);
     u8* set = *(u8**)(obj + 0x9C);
     if (set != NULL) {
         u8* anims = *(u8**)(set + 0x48);

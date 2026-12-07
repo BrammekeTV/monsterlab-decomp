@@ -48,7 +48,7 @@ void fn_800D0068(void) {
 
 // 0x800D00B4
 // Constructor for a record: runs the base setup with type 0x12, then sets the vtable.
-u8* fn_800D00B4(u8* p) {
+u8* Stitching_Camera_Construct(u8* p) {
     fn_800DEC78(p, 0x12);
     *(void**)(p + 0x0) = lbl_8035F850;
     return p;
@@ -57,7 +57,7 @@ u8* fn_800D00B4(u8* p) {
 // 0x800D00F4
 // Deleting destructor: clears the flag at +0xFC of the current level info record, runs the
 // base dtor on the subobject at +0xC, then frees the record if del > 0.
-u8* fn_800D00F4(u8* p, s32 del) {
+u8* Stitching_Camera_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)(p + 0x0) = lbl_8035F850;
         u8* lvl = *(u8**)(lbl_803C4298 + 0x4);
@@ -70,7 +70,7 @@ u8* fn_800D00F4(u8* p, s32 del) {
 
 // 0x800D0174
 // Zeroes the six-float block at +0x58..+0x6C, and sets +0x70 to the second constant.
-void fn_800D0174(u8* p) {
+void Stitching_Camera_Reset(u8* p) {
     f32 a = lbl_805FE5B0;
     f32 b = lbl_805FE5B4;
     *(f32*)(p + 0x58) = a;

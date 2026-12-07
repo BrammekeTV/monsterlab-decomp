@@ -1,0 +1,57 @@
+# naming_28: names from reading the code/asm (old new  # evidence)
+fn_800C60C0 Stitching_Bug_UpdateMove  # per-record update run by the bug table walk: moves the bug toward its target point, turning along its Y axis
+fn_800C694C Stitching_Bug_Spawn  # called by the tile's bug scatter: places the bug at the point, clears +0x268, sends event 0xBF755822
+fn_800C6C08 Stitching_Bug_Delete  # vtable lbl_8035F148 slot 0x8; entity built by Entity_800C5F84, before the Stitching_Bug_* script functions
+fn_800C7408 Stitching_Slot_DistanceSqTo  # squared horizontal distance from a point to the object of a 0x14-byte slot entry
+fn_800C749C Stitching_Objects_Construct  # called by Session_800CE480: sets up the three 100-entry slot arrays and clears the four counters
+fn_800C7540 Stitching_Objects_Delete  # called by the experiment destructor: tears down the three 100-entry arrays
+fn_800C75E8 Stitching_Objects_Init  # called by the zone setup: stores the tile ring at +0x2F04, registers the zone objects, resets the score
+fn_800C7620 Stitching_Objects_Clear  # clears each of the three slot arrays (counts +0x1784/+0x1788/+0x178C) and +0x2F04
+fn_800C76F4 Stitching_Objects_Register  # files the zone's objects by type hash into the three slot tables at +0x14, +0x7E4 and +0xFB4
+fn_800C7928 Stitching_Objects_FindFreeBug  # first entry of the +0x14 table (count +0x1784, the table the bug update walks) whose state is outside 2..5
+fn_800C79C0 Stitching_Objects_FindFreeStaple  # first free entry of the +0xFB4 table; called by Stitching_Reticle_ReadyToFire
+fn_800C7B84 Stitching_Objects_NearestBug  # nearest active entry of the +0x14 table to a position
+fn_800C7EEC Stitching_Objects_UpdateBugs  # walks the +0x14 records, runs Stitching_Bug_UpdateMove on the active ones, drains the score for state 3
+fn_800C8118 Stitching_Objects_ScoreStaple  # called from Stitching_Reticle_FireStaple's body: steps the nearest targets, returns the quality fraction
+fn_800C88D0 Stitching_Score_GetQuality  # recomputes, then returns the fraction at +4 of the score block
+fn_800C8A5C Stitching_Score_GetMeter  # returns the float at +0 of the score block; used by the experiment's GetMeter slot
+fn_800C8A74 Stitching_Score_Recompute  # recomputes the fraction +4 from the two contributions +8/+0xC, accumulates into the 0..100 total at +0
+fn_800C8DF8 Stitching_Tile_Delete  # vtable lbl_8035F258 slot 0x8; entity built by Entity_800C8C8C (PathTrackPiece subclass), the staple_tile props
+fn_800C8E54 Stitching_Tile_Setup  # called by the zone setup per tile: stores the kind and owner, then collects the guides
+fn_800C8EB4 Stitching_Tile_Reset  # vtable slot 0xC0: clears the 50 item slots +0x39C..+0x460
+fn_800C8F84 Stitching_Tile_Activate  # vtable slot 0xC8 (TrackPiece activate): places the guide objects, registers them in the 50-slot table, spawns bugs
+fn_800C924C Stitching_Tile_Deactivate  # vtable slot 0xCC (TrackPiece deactivate): releases every item in the 50-slot table and the ring queue
+fn_800C94B0 Stitching_Tile_AddItem  # adds an item to the first free slot of the 50-entry table at +0x39C
+fn_800C9500 Stitching_Tile_RemoveItem  # removes an item from the 50-entry table at +0x39C
+fn_800C954C Stitching_Tile_CollectGuides  # looks up "staple_tile_%02d_%c_guide_%02d" for each difficulty letter and guide number, stores the indices at +0x2A4
+fn_800CABD0 Stitching_Tile_SortPointsByDistance  # sorts an array of Vec3s by squared distance from a centre point
+fn_800CB2D8 Stitching_Tile_SpawnBugs  # called from Activate: samples points along the tile, takes free bugs (FindFreeBug) and spawns one at each
+fn_800CC23C Stitching_Reticle_Delete  # vtable lbl_8035F46C slot 0x8; entity built by Entity_800CC1C8, before the Stitching_Reticle_* script functions
+fn_800CC29C Stitching_Reticle_Reset  # clears the counters +0x264..+0x26C, target ids to -1, flags the list items
+fn_800CC32C Stitching_Reticle_Update  # vtable slot 0x20: list flag marking around the virtual update
+fn_800CC3E8 Stitching_Reticle_FireStapleImpl  # body of script function Stitching_Reticle_FireStaple (its only caller): scores the staple, stores quality +0x278
+fn_800CC7D4 Stitching_Aim_Delete  # vtable lbl_8035F378 slot 0x8; entity built by Entity_800CC71C that owns the reticle at +0x274
+fn_800CC854 Stitching_Aim_Init  # called by the zone setup: start position, plays the clip, finds the reticle, records the half-screen centre
+fn_800CCA88 Stitching_Aim_Shutdown  # called by the experiment destructor and ResetGame: resets the reticle, clears the lists, restores KPADSetPosParam
+fn_800CCAF4 Stitching_Aim_Update  # per-frame: clamps the cursor to the screen, converts it to a world point, moves and orients the reticle there
+fn_800CD018 Stitching_Aim_SetAngle  # stores the aim angle at +0x7D0, the angle Stitching_Aim_Update applies
+fn_800CD020 Stitching_Aim_FindReticle  # finds the zone object with id 0xF8772B70 (stapling_reticleA) and makes it the active one at +0x274
+fn_800CD43C Stitching_TileGroups_Construct  # called by Session_800CE480: TrackPieceGroups base, vtable lbl_8035F76C
+fn_800CD490 Stitching_TileGroups_Build  # stores the count at +0x14 and runs TrackPieceGroups_Build
+fn_800CD4B4 Stitching_TileGroups_Free  # vtable slot 0x10: TrackPieceGroups_Free, then clears +0x10
+fn_800CE38C Stitching_TileGroups_Delete  # vtable lbl_8035F76C slot 0x8: TrackPieceGroups_Delete
+fn_800CE6CC Stitching_Delete  # vtable lbl_8035F7B8 slot 0x8; experiment built by Session_800CE480 that owns the Stitching_* objects
+fn_800CE7E8 Stitching_ResetGame  # vtable slot 0x5C (ResetGame): sends the events, clears the objects, rolls spin and distance, sets the zone up again
+fn_800CEB8C Stitching_SetupCamera  # vtable slot 0x54 (SetupCamera): resets the camera record, rolls the orbit parameters, positions the camera
+fn_800CEF88 Stitching_UpdateGame  # vtable slot 0x58 (UpdateGame): follow target, camera record, object updates, game-flow signals
+fn_800CF22C Stitching_StartMusic  # vtable slot 0x60 (StartMusic): app_PlayMusic(0x95F4DBAB)
+fn_800CF23C Stitching_Reset  # vtable slot 0xC (Reset): ExperimentBase_Reset, then event 0x757B006F
+fn_800CF294 Stitching_UpdateHints  # vtable slot 0x14: ExperimentBase_UpdateHints
+fn_800CF714 Stitching_GetMeter  # vtable slot 0x64 (GetMeter): Stitching_Score_GetMeter on the objects block at +0xF4 (the score floats are its first words)
+fn_800CF71C Stitching_FindCamera  # first resource of type 0x12 in the loaded zones; 0x12 is the type the camera constructor 800D00B4 sets
+fn_800CF7E8 Stitching_SetupZone  # called by the constructor and ResetGame: registers each tile (kind 0..0x16), stores the aim and reticle objects
+fn_800CFCFC Stitching_UpdateObjects  # called from UpdateGame: updates the aim (+0xA4), the objects block (+0xF4) and +0xA8
+fn_800D00B4 Stitching_Camera_Construct  # constructor: base setup with type 0x12, sets vtable lbl_8035F850
+fn_800D00F4 Stitching_Camera_Delete  # vtable lbl_8035F850 slot 0x8
+fn_800D0174 Stitching_Camera_Reset  # called by Stitching_SetupCamera: zeroes the position/rotation block +0x58..+0x6C
+fn_800D01D8 Stitching_Camera_Update  # vtable slot 0xC: writes the position +0x58 and the Y axis of +0x64 to the out vectors

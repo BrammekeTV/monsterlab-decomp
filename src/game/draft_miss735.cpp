@@ -15,8 +15,8 @@ f32  cosf(f32 x);
 void fn_80070FAC(u8* p, f32 v);                               // 0x80070FAC
 f32  TrackRing_GetTotalLength(u8* a);                                      // 0x800C3E84
 f32  fn_800C8A64(u8* a);                                      // 0x800C8A64
-void* fn_800CF71C(void);                                    // 0x800CF71C
-void fn_800CFCFC(u8* p, f32 a, f32 b);               // 0x800CFCFC
+void* Stitching_FindCamera(void);                                    // 0x800CF71C
+void Stitching_UpdateObjects(u8* p, f32 a, f32 b);               // 0x800CFCFC
 void fn_800CFDCC(u8* p, f32 x);                               // 0x800CFDCC
 void fn_800DA8F0(u8* query, u8* result);                      // 0x800DA8F0
 void fn_800DE28C(u8* out, u8* obj, f32 up);                   // 0x800DE28C
@@ -48,7 +48,7 @@ extern "C" {
 // Per-frame update of the camera orbit state: positions the follow target from the camera
 // object's vtable, records the pose in the camera record, and fires the game-flow signals when
 // the view has settled or the timer ran out.
-void fn_800CEF88(u8* arg0, f32 farg0) {
+void Stitching_UpdateGame(u8* arg0, f32 farg0) {
     f32 a[3];       // sp8
     f32 b[3];       // sp14
     f32 quat[4];    // sp20
@@ -74,7 +74,7 @@ void fn_800CEF88(u8* arg0, f32 farg0) {
     u8* o8 = *(u8**)(g + 0x8);
     (*(void (**)(u8*, f32))(*(u8**)o8 + 0x98))(o8, 0.0f);
     fn_800CFDCC(arg0 + 0x90, farg0);
-    u8* rec = (u8*)fn_800CF71C();
+    u8* rec = (u8*)Stitching_FindCamera();
     quat[0] = 0.0f;
     quat[1] = 0.0f;
     quat[2] = 0.0f;
@@ -92,7 +92,7 @@ void fn_800CEF88(u8* arg0, f32 farg0) {
     *(f32*)(rec + 0x70) = quat[3];
     f32 angle = *(f32*)(arg0 + 0xA0);
     // Note: the asm passes the leftover r3 (return of fn_80146180) to RaySceneTest, which ignores it.
-    fn_800CFCFC(arg0, farg0, angle);
+    Stitching_UpdateObjects(arg0, farg0, angle);
     f32 t = fn_800C8A64(arg0 + 0xF4);
     fn_80070FAC(arg0, t);
     f32 h = TrackRing_GetTotalLength(arg0 + 0x3020);

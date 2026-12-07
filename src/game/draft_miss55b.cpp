@@ -8,7 +8,7 @@ BOOL  fn_801B50B0(void* unused, u8* obj);               // 0x801B50B0
 void fn_801B6F34(u8* p);                           // 0x801B6F34
 u8* fn_801F61AC(u8* arg0, s32 arg1);                        // 0x801F61AC
 void  fn_801F94B0(u8* p, s32 v);                        // 0x801F94B0
-void  fn_800C9500(u8* p, u8* item);                     // 0x800C9500
+void  Stitching_Tile_RemoveItem(u8* p, u8* item);                     // 0x800C9500
 void  fn_800C69DC(u8* obj);                             // 0x800C69DC
 
 }
@@ -179,14 +179,14 @@ void* fn_800BF654(void* arg0, s32 arg1, void* arg2, s32 arg3) {
 }
 
 // 0x800C72C4
-// If the item at +0x8 is set, clears it, passes it with this object to fn_800C9500, sets
+// If the item at +0x8 is set, clears it, passes it with this object to Stitching_Tile_RemoveItem, sets
 // the flag at +0x10, places the sub-object at (sub+0xC8, sub+0xCC - 100, sub+0xD0) and sets
 // its flag bits (0x1000C000). Then calls fn_800C69DC if the mode at +0xC is 2.
 void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused by the asm
     u8* item = *(u8**)(arg0 + 0x8);
     if (item != NULL) {
         *(u8**)(arg0 + 0x8) = NULL;
-        fn_800C9500(item, arg0);
+        Stitching_Tile_RemoveItem(item, arg0);
         *(s32*)(arg0 + 0x10) = 1;
         u8* sub = *(u8**)(arg0 + 0x4);
         f32 x = *(f32*)(sub + 0xC8) + 0.0f;
@@ -207,7 +207,7 @@ void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused 
 // 0x800CC29C
 // Clears the counters at +0x264..+0x26C, sets -1 at +0x270 and +0x274, then walks the list
 // at +0xB0 and sets the flag bit 0x1 on each item's object (as ArmWrestleMechArm_Reset does).
-void fn_800CC29C(u8* arg0) {
+void Stitching_Reticle_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x264) = 0;
     u8* node = *(u8**)(arg0 + 0xB0);
     *(s32*)(arg0 + 0x268) = 0;

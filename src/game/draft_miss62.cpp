@@ -45,7 +45,7 @@ extern "C" {
 
 void fn_800C69DC(u8* obj);                 // 0x800C69DC
 void fn_800C6A28(u8* obj);                 // 0x800C6A28
-void fn_800C9500(u8* p, u8* item);         // 0x800C9500
+void Stitching_Tile_RemoveItem(u8* p, u8* item);         // 0x800C9500
 
 void fn_80116BE8(u8* p);                   // 0x80116BE8 (base ctor, sets vtable)
 void fn_80116CA8(u8* p);                   // 0x80116CA8
@@ -112,7 +112,7 @@ void fn_800C719C(u8* arg0) {
         u8* item = *(u8**)(arg0 + 0x8);
         if (item != NULL) {
             *(u8**)(arg0 + 0x8) = NULL;
-            fn_800C9500(item, arg0);
+            Stitching_Tile_RemoveItem(item, arg0);
             *(s32*)(arg0 + 0x10) = 1;
             u8* sub = *(u8**)(arg0 + 0x4);
             f32 x = *(f32*)(sub + 0xC8) + 0.0f;

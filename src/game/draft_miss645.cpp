@@ -15,8 +15,8 @@ void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (MSL acos)
 u8*   fn_800C965C(u8* a, f32* pos, u8* obj);                        // 0x800C965C (r3 unused by the callee)
-void* fn_800CF71C(void);                                            // 0x800CF71C
-void  fn_800D0174(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
+void* Stitching_FindCamera(void);                                            // 0x800CF71C
+void  Stitching_Camera_Reset(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
 void  fn_800CFDCC(u8* p, f32 x);                                    // 0x800CFDCC
 void* fn_801EB94C(void* p);                                         // 0x801EB94C
 
@@ -172,16 +172,16 @@ void fn_800C98F8(u8* arg0, u8* arg1, u8* arg2) {
 }
 
 // 0x800CEB8C
-// Sets up the camera/helper object for a level: resets the entry found by fn_800CF71C, rolls the
+// Sets up the camera/helper object for a level: resets the entry found by Stitching_FindCamera, rolls the
 // random orbit parameters (+0x90 flag, +0x94 spin speed, +0x98 distance), positions the camera
 // from the helper at arg0+0x3020 and stores the resulting position/orientation back.
-void fn_800CEB8C(u8* arg0) {
+void Stitching_SetupCamera(u8* arg0) {
     u8* cam = *(u8**)(lbl_803C4298 + 0x4);
     (*(VFnObjInt*)(*(u8**)cam + 0x50))(cam, 0);
     (*(VFnObjInt*)(*(u8**)cam + 0xC))(cam, 6);
 
-    u8* entry = (u8*)fn_800CF71C();
-    fn_800D0174(entry);
+    u8* entry = (u8*)Stitching_FindCamera();
+    Stitching_Camera_Reset(entry);
 
     f32 zero = lbl_805FE558;
     f32 one = lbl_805FE598;
@@ -249,7 +249,7 @@ void fn_800CEB8C(u8* arg0) {
 
     fn_800CFDCC(arg0 + 0x90, lbl_805FE558);
 
-    u8* entry2 = (u8*)fn_800CF71C();
+    u8* entry2 = (u8*)Stitching_FindCamera();
     Quat q2;
     q2.x = lbl_805FE558;
     q2.y = lbl_805FE558;

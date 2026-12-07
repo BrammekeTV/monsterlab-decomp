@@ -63,12 +63,12 @@ void fn_800BFBB0(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
 void ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
 void ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
 s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
-void fn_800CD490(u8* t, s32 v);                                   // 0x800CD490
-void fn_800C8E54(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
+void Stitching_TileGroups_Build(u8* t, s32 v);                                   // 0x800CD490
+void Stitching_Tile_Setup(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
 void fn_800CDC9C(u8* list, u8* obj);                             // 0x800CDC9C (appends obj to the 9-entry list: count at +0, entries from +4)
-void fn_800C75E8(u8* a, u8* b);                                  // 0x800C75E8
+void Stitching_Objects_Init(u8* a, u8* b);                                  // 0x800C75E8
 void fn_800CD9F0(u8* a, f32* b);                                 // 0x800CD9F0
-s32 fn_800CC854(u8* obj, u8* b);                                 // 0x800CC854
+s32 Stitching_Aim_Init(u8* obj, u8* b);                                 // 0x800CC854
 void PathAdvanceWaypoint(u8** p);                                        // 0x800D6A24
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC

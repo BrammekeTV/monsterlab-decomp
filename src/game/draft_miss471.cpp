@@ -17,10 +17,10 @@ void* fn_8010B184(void* p, s32 del);                                          //
 void  ExperimentBase_Delete(u8* p, s32 a);
 u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
 void  fn_800C6EFC(u8* p);
-void  fn_800C7EEC(u8* p, f32 v);
+void  Stitching_Objects_UpdateBugs(u8* p, f32 v);
 void  fn_800C831C(u8* p);
-void  fn_800CCAF4(u8* p, f32 v);
-void  fn_800CD018(u8* p, f32 v);
+void  Stitching_Aim_Update(u8* p, f32 v);
+void  Stitching_Aim_SetAngle(u8* p, f32 v);
 void  fn_800CDCC4(u8* p, u8* a, u8* b);
 
 void  CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
@@ -94,7 +94,7 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
 // 0x800C7620
 // Runs fn_800C6EFC over each of the three entry arrays (0x14-byte entries at +0x14, +0x7E4, +0xFB4,
 // counts at +0x1784, +0x1788, +0x178C), zeroing each count, then resets +0x2F04 and calls fn_800C831C.
-void fn_800C7620(u8* p) {
+void Stitching_Objects_Clear(u8* p) {
     s32 i;
     for (i = 0; i < *(s32*)(p + 0x1784); i++) {
         fn_800C6EFC(p + 0x14 + i * 0x14);
@@ -114,7 +114,7 @@ void fn_800C7620(u8* p) {
 
 // 0x800C8EB4
 // Clears the 50 words from +0x39C to +0x460.
-void fn_800C8EB4(u8* p) {
+void Stitching_Tile_Reset(u8* p) {
     for (s32 off = 0x39C; off <= 0x460; off += 4) {
         *(s32*)(p + off) = 0;
     }
@@ -123,18 +123,18 @@ void fn_800C8EB4(u8* p) {
 // 0x800CFCFC
 // Updates the sub-objects at +0xA4, +0xF4 and +0xA8 from the float arguments; reads two
 // result words through the function table at +0x30F4 for the +0x3020 object.
-void fn_800CFCFC(u8* p, f32 a, f32 b) {
+void Stitching_UpdateObjects(u8* p, f32 a, f32 b) {
     s32 sp14;
     s32 sp8;
 
-    fn_800CD018(*(u8**)(p + 0xA4), b);
+    Stitching_Aim_SetAngle(*(u8**)(p + 0xA4), b);
     (*(void (**)(u8*, f32))(*(u8**)(p + 0x30F4) + 0x14))(p + 0x3020, a);
     (*(void (**)(u8*))(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
     (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x24))((u8*)&sp14, p + 0x3020);
     (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x28))((u8*)&sp8, p + 0x3020);
     fn_800CDCC4(p + 0xA8, (u8*)&sp14, (u8*)&sp8);
-    fn_800C7EEC(p + 0xF4, a);
-    fn_800CCAF4(*(u8**)(p + 0xA4), a);
+    Stitching_Objects_UpdateBugs(p + 0xF4, a);
+    Stitching_Aim_Update(*(u8**)(p + 0xA4), a);
 }
 
 // 0x801AFA0C

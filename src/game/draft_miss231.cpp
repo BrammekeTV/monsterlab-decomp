@@ -64,7 +64,7 @@ void* LimbSpawnWithSlot(u8* part, s32 slot, s32 def, s32 flag, s32 a) {
 // 0x800CD020
 // Finds the zone object with id 0xF8772B70 (stapling_reticleA), makes it the active one at
 // arg0+0x274, tags it, rebuilds its transform, looks up its two node hashes and links it back.
-void fn_800CD020(u8* arg0) {
+void Stitching_Aim_FindReticle(u8* arg0) {
     f32 zero = lbl_805FE510;
     f32 one = lbl_805FE514;
     f32 k = lbl_805FE518;

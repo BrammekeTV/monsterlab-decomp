@@ -20,12 +20,12 @@ void* memcpy(void* d, const void* s, unsigned long n);
 void ExperimentBase_Delete(u8* p, s32 a);
 u8* TrackPieceGroups_Delete(u8* p, s32 del);                 // small_8009d.cpp
 u8* PathTrackRing_Delete(u8* p, s32 del);                 // small_800Cb.cpp
-u8* fn_800C7540(u8* p, s32 del);                 // return value unused by callers here
-void fn_800C7620(u8* p);
-void fn_800CCA88(u8* p);                         // small_800Cc.cpp
+u8* Stitching_Objects_Delete(u8* p, s32 del);                 // return value unused by callers here
+void Stitching_Objects_Clear(u8* p);
+void Stitching_Aim_Shutdown(u8* p);                         // small_800Cc.cpp
 u8* fn_800CD9B0(u8* p, s32 del);                 // return value unused by callers here
 void fn_800CDC44(u8* p);
-void* fn_800CF71C(void);                     // asm passes arg0 in r3; the defs take no arguments
+void* Stitching_FindCamera(void);                     // asm passes arg0 in r3; the defs take no arguments
 u8* fn_800D01C0(void);                           // src/leaf, takes no arguments
 u32 fn_80143974(s32 seed, void* data, u32 len);  // camera_collision.cpp
 
@@ -74,21 +74,21 @@ extern "C" {
 // 0x800CE6CC
 // Resets the object at arg0: stores its tag, resets the camera and event state, tears down the
 // sub-objects, and frees arg0 when arg1 > 0. Returns arg0.
-u8* fn_800CE6CC(u8* arg0, s32 arg1) {
+u8* Stitching_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035F7B8;
         CameraSetFov(lbl_8047C640, lbl_805FE590);
         EventSendTo(gEventMgr, 0x9B50E644u, NULL, 0x9B51AA64u, 0, 0);
         fn_800CDC44(arg0 + 0xA8);
-        fn_800CCA88(*(u8**)(arg0 + 0xA4));
+        Stitching_Aim_Shutdown(*(u8**)(arg0 + 0xA4));
         (*(s32 (**)(u8*))(*(u8**)(arg0 + 0x30F4) + 0x10))(arg0 + 0x3020);
         (*(s32 (**)(u8*))(*(u8**)(arg0 + 0x3008) + 0x10))(arg0 + 0x2FFC);
-        fn_800C7620(arg0 + 0xF4);
-        fn_800CF71C();
-        fn_800D01C0();                           // r3 is fn_800CF71C's result here; the callee takes none
+        Stitching_Objects_Clear(arg0 + 0xF4);
+        Stitching_FindCamera();
+        fn_800D01C0();                           // r3 is Stitching_FindCamera's result here; the callee takes none
         PathTrackRing_Delete(arg0 + 0x3020, -1);
         TrackPieceGroups_Delete(arg0 + 0x2FFC, 0);           // arg0 is non-NULL here, so the asm always takes this call
-        fn_800C7540(arg0 + 0xF4, -1);
+        Stitching_Objects_Delete(arg0 + 0xF4, -1);
         fn_800CD9B0(arg0 + 0xA8, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {

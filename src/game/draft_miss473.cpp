@@ -13,7 +13,7 @@ void  BufferFree(void* p);
 s32   RaySceneTest(void* ray);
 void  WPADControlMotor(s32 chan, u32 command);
 void  Prop_Update(u8* p, f32 delta);
-void  fn_800C60C0(u8* p, f32 dt);                 // 0x800C60C0
+void  Stitching_Bug_UpdateMove(u8* p, f32 dt);                 // 0x800C60C0
 s32   fn_800C73B4(u8* p);                         // 0x800C73B4 (matches src/leaf definition; asm uses it as a pointer)
 void  fn_800C7FB0(u8* p);                         // 0x800C7FB0
 void  fn_800C8900(u8* p, f32 dt);                 // 0x800C8900
@@ -64,7 +64,7 @@ void fn_800B6598(u8* arg0, f32 farg0, f32 farg1) {
 // 0x800C7EEC
 // Walks the 0x14-byte records (count at +0x1784); for records of kind 2, 3 or 5 it runs the
 // per-record update, and a record whose +0x268 equals 3 triggers fn_800C8900.
-void fn_800C7EEC(u8* arg0, f32 farg0) {
+void Stitching_Objects_UpdateBugs(u8* arg0, f32 farg0) {
     fn_800C7FB0(arg0);
     u8* rec = arg0;
     u8* slot = arg0 + 0x14;
@@ -72,7 +72,7 @@ void fn_800C7EEC(u8* arg0, f32 farg0) {
         s32 kind = *(s32*)(rec + 0x24);
         if (kind == 2 || kind == 3 || kind == 5) {
             u8* ent = (u8*)(uintptr_t)fn_800C73B4(slot);
-            fn_800C60C0(ent, farg0);
+            Stitching_Bug_UpdateMove(ent, farg0);
             if (*(s32*)(ent + 0x268) == 3) {
                 fn_800C8900(arg0, farg0);
             }

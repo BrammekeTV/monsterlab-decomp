@@ -47,7 +47,7 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                            // 0x8012
 BOOL   EntityRefreshLinks(void* entity);                               // 0x8012CDFC
 void   SpawnEntity(void* a0);
 
-f32    fn_800C7408(u8* obj, f32* pos);                                 // 0x800C7408
+f32    Stitching_Slot_DistanceSqTo(u8* obj, f32* pos);                                 // 0x800C7408
 void   fn_800C719C(u8* entry);                                         // 0x800C719C
 
 s32    fn_800DE780(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
@@ -104,7 +104,7 @@ void fn_801455E0(f32* out, u8* q) {
 }
 
 // Returns the entry (0x14 bytes each, state word at +0x10 in {2,3,5}) closest to pos according to
-// fn_800C7408, or NULL when no entry is in an active state.
+// Stitching_Slot_DistanceSqTo, or NULL when no entry is in an active state.
 static u8* NearestActiveEntry(u8* entries, s32 count, f32* pos) {
     u8* best = NULL;
     f32 bestDist = 0.0f;
@@ -118,9 +118,9 @@ static u8* NearestActiveEntry(u8* entries, s32 count, f32* pos) {
             p[2] = pos[2];
             if (best == NULL) {
                 best = e;
-                bestDist = fn_800C7408(e, p);
+                bestDist = Stitching_Slot_DistanceSqTo(e, p);
             } else {
-                f32 d = fn_800C7408(e, p);
+                f32 d = Stitching_Slot_DistanceSqTo(e, p);
                 if (d < bestDist) {
                     best = e;
                     bestDist = d;
@@ -139,7 +139,7 @@ u8* fn_800C7A70(u8* self, f32* pos) {
 
 // 0x800C7B84
 // Nearest active entry of the first table (0x14, count at +0x1784) to pos.
-u8* fn_800C7B84(u8* self, f32* pos) {
+u8* Stitching_Objects_NearestBug(u8* self, f32* pos) {
     return NearestActiveEntry(self + 0x14, *(s32*)(self + 0x1784), pos);
 }
 
@@ -218,7 +218,7 @@ u32 fn_800C8334(u8* self, u8* target, f32* pos) {
     p[0] = pos[0];
     p[1] = pos[1];
     p[2] = pos[2];
-    f32 dist = fn_800C7408(target, p);
+    f32 dist = Stitching_Slot_DistanceSqTo(target, p);
     if (dist <= lbl_803473A0[RaySceneTest(NULL)]) {
         if (dist > -0.0001f && dist < 0.0001f) {
             f32 scale = lbl_803473B0[RaySceneTest(NULL)];
