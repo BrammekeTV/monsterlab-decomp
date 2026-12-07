@@ -78,7 +78,7 @@ extern u8* lbl_805FAF80;
 extern u8* lbl_805FB158;
 extern u8* lbl_805FBBE0;
 extern u8* lbl_805FB138;
-extern u8* gWorldState;
+extern u8 gWorldState[];
 extern u8 gGame[];
 extern u8 gVideo[];
 extern u8 gAudio[];
