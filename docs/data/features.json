@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "01:00",
+   "text": "145 more routines now have proper names: the grow juice experiment (seed, launcher, tentacle, weapon, heart), the arm wrestle experiment (goo arm, hand, mech arm, light base) and the mystic brew experiment."
+  },
+  {
+   "date": "2026-12-07",
    "time": "00:54",
    "text": "Tidier lab: the reactor leak, astral rift and castle saw experiments' routines now each live in their own place, with the game playing exactly as before."
   },
