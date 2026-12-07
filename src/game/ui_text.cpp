@@ -21,7 +21,7 @@ void*       ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
 
 void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
-void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
+void        UILogDebugf(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
 void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
@@ -133,7 +133,7 @@ s32   PlaySoundAt(void* sound, int a, const void* pos, int b);           // 0x80
 
 s32   TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 
-void  fn_8020A398(s32 handle);                                           // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                           // 0x8020A398
 
 void  GameLogDebug(const char* fmt, ...);                                 // 0x8018D1FC
 
@@ -193,7 +193,7 @@ static u8* FindElementA(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -403,7 +403,7 @@ void UIText_SetString_Float(u32 a0, f32 a1, BOOL a2) {
 void UIText_ForceTypeout(u32 a0) {
     u8* el = FindElementA(a0);
     if (el == NULL || *(s32*)(el + 0x60) != 1) {
-        fn_8018D2B8(gUIStringBlock + 0x3A8, FormatHashString(a0));
+        UILogDebugf(gUIStringBlock + 0x3A8, FormatHashString(a0));
         return;
     }
     *(f32*)(el + 0x14C) = lbl_805FF8A4 + (f32)*(s32*)(el + 0x150) / lbl_805F9408;
@@ -503,7 +503,7 @@ void* UITextureList_NextEntry(u8* arg0, u8* arg1) {
             i++;
         }
         if (ent == NULL) {
-            fn_8018D2B8(lbl_80382838, (const char*)(arg1 + 0x35));
+            UILogDebugf(lbl_80382838, (const char*)(arg1 + 0x35));
             return NULL;
         }
     }
@@ -865,7 +865,7 @@ void UIText_ParseColourTags(u8* arg0, f32 farg0) {
             GameLogDebug("color tag at index %d\n");
         } else if (type == 1) {
             if (lbl_805F9410 != -1) {
-                fn_8020A398(lbl_805F9410);
+                SoundVoiceHandle_Release(lbl_805F9410);
                 lbl_805F9410 = -1;
             }
             lbl_805F9410 = PlaySoundAt((void*)(intptr_t)*(s32*)(e + 0x8), 0, NULL, 0);
@@ -997,7 +997,7 @@ s32 UIText_SubstituteText(u8* el) {
 
         u32 limit = *(u32*)(el + 0x150);
         if (strlen(tmp) > limit) {
-            fn_8018D2B8("UIText : substituted text \"%s\" exceeded maximum length %d by %d characters... \n", tmp, limit,
+            UILogDebugf("UIText : substituted text \"%s\" exceeded maximum length %d by %d characters... \n", tmp, limit,
                         strlen(tmp) - limit);
         }
         u32 cap2 = *(u32*)(el + 0x150);

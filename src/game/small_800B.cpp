@@ -11,7 +11,7 @@ void  operator_delete(void* p);                                         // 0x801
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
 u8*  GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0 (base dtor)
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);      // 0x8006FA44
-void  fn_8020A398(s32 handle);                                          // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                          // 0x8020A398
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);           // 0x80209E70
 u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 void  AttachedEffects_Start(u8* p, u32 a, u32 b);                                 // 0x801EC8C4
@@ -98,7 +98,7 @@ void GrowJuiceHeart_Reset(u8* p) {
     *(f32*)(p + 0x268) = lbl_805FE0B4;
     *(s32*)(p + 0x26c) = -1;
     if (gGooBubbleSoundHandle != -1) {
-        fn_8020A398(gGooBubbleSoundHandle);
+        SoundVoiceHandle_Release(gGooBubbleSoundHandle);
         gGooBubbleSoundHandle = -1;
     }
 }
@@ -115,7 +115,7 @@ void GrowJuiceHeart_StartHeartbeat(u32 a0) {
 // Stops the heartbeat sound if one is playing.
 void GrowJuiceHeart_StopHeartbeat(void) {
     if (gHeartbeatSoundHandle != -1) {
-        fn_8020A398(gHeartbeatSoundHandle);
+        SoundVoiceHandle_Release(gHeartbeatSoundHandle);
         gHeartbeatSoundHandle = -1;
     }
 }

@@ -52,7 +52,7 @@ extern "C" {
 
 // 0x8007015C
 // Calls the object's slot 2 with arg 1 (if present), then clears the global.
-void fn_8007015C(void) {
+void CurrentExperiment_Release(void) {
     u8* p = *(u8**)gCurrentExperiment;
     if (p == NULL) return;
     (*(void (**)(u8*, s32))(*(u8**)(p + 4) + 8))(p, 1);
@@ -205,7 +205,7 @@ void AddTrackableScore(u32 id, f32 a1, f32 a2, f32 a3) {
 
 // 0x80075680
 // Resets the score tracker and sets the three float defaults in the float triple.
-void fn_80075680(void) {
+void ScoreTriggers_Reset(void) {
     *(f32*)(lbl_803C68A4 + 0) = lbl_805FD648;
     *(f32*)(lbl_803C68A4 + 4) = lbl_805FD64C;
     *(f32*)(lbl_803C68A4 + 8) = lbl_805FD648;

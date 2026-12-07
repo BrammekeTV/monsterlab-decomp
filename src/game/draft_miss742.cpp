@@ -34,7 +34,7 @@ void  Mtx34Copy(u8* dst, const u8* src);                       // 0x8005535C
 void  fn_800554DC(u8* out, const u8* a, const u8* b);            // 0x800554DC
 f32   Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
 void  Mtx34Invert(u8* out, u8* in);                              // 0x8005C204 (matrix inverse)
-u32   fn_80070D88(void* owner, u32 id);                          // 0x80070D88
+u32   ExperimentSound_IsPlaying(void* owner, u32 id);                          // 0x80070D88
 
 f32   Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 u8*   fn_8007DD0C(u8* table, s32 idx);                           // 0x8007DD0C
@@ -145,7 +145,7 @@ void BrainToss_UpdateTurntable(u8* arg0, f32 /*unused dt*/) {
         void* owner = *(void**)(arg0 + 0x1F4);
         if (0.0f == cur) {
             PlayExperimentSound(owner, 0x867F5E9Fu, 1);
-        } else if (fn_80070D88(owner, 0x867F5E9Fu) == 0 && *(u8*)(arg0 + 0x394) == 0) {
+        } else if (ExperimentSound_IsPlaying(owner, 0x867F5E9Fu) == 0 && *(u8*)(arg0 + 0x394) == 0) {
             PlayExperimentSound(owner, 0x8BF23844u, 1);
             *(u8*)(arg0 + 0x394) = 1;
         }

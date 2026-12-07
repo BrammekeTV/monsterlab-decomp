@@ -53,12 +53,12 @@ void   UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
 void*  UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 void   UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
 void   ZoneLog(void* loader, const char* fmt, ...);              // 0x801D7340
-void   fn_801384B0(u8* world, s32 slot, s32 a);                  // 0x801384B0
+void   World_InitZoneSlot(u8* world, s32 slot, s32 a);                  // 0x801384B0
 s32    ZoneSlot_Acquire(u8* world, s32 slot);                         // 0x80138250
 void   AlertScreen_UpdateButtons(void* widget, s32 a);                         // 0x8013F45C
 BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*    fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
-u8*    fn_801B8040(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
+u8*    MoveEntityTask_InitRecord(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
 void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
 void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                       // 0x801E4918
 void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
@@ -66,8 +66,8 @@ BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
 void   TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
 void   NodeRef_GetPosition(f32* out, u32 a1);                            // 0x801ED788
 s32    fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
-void   fn_801FF910(f32 v);                                       // 0x801FF910
-void*  fn_80209814(void* v);                                     // 0x80209814
+void   Audio_SetMasterVolume(f32 v);                                       // 0x801FF910
+void*  AudioListeners_Reset(void* v);                                     // 0x80209814
 
 BOOL   PathIsAtJunction(void* path);                             // 0x800D5924
 s32    PathGetNodeType(void* path);                              // 0x800D5944
@@ -128,7 +128,7 @@ void AddMoveEntityTask(void* a0, u32 /*0x17*/ a1, u32 /*0x17*/ a2, f32 a3, u32 /
     f32 to[3];
     NodeRef_GetPosition(from, a1);
     NodeRef_GetPosition(to, a2);
-    fn_801B8040(anim, from, to, a4, a5, a3);
+    MoveEntityTask_InitRecord(anim, from, to, a4, a5, a3);
     TaskList_AddTail(tween, (u8*)a0 + 0xFC, a0, anim);
 }
 
@@ -253,7 +253,7 @@ s32 AcquireZoneSlot(u8* world) {
     else if (free2 != -1) slot = free2;
     else if (free3 != -1) slot = free3;
     if (slot != -1) {
-        fn_801384B0(world, slot, 0);
+        World_InitZoneSlot(world, slot, 0);
         ZoneSlot_Acquire(world, slot);
     }
     return slot;
@@ -281,7 +281,7 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
     SetHitBoxes(0);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xB74304F3u, 0, 0, 0, 0, 0);   // "ui_general_action_alert"
@@ -388,7 +388,7 @@ s32 Entity_GetZoneResourceIndex(u8* arg0) {
 
 // 0x801FFC04
 // Clamps v to [0, 1]; if the lbl_805FBAF8 flag is set stores it in lbl_805FBAF0, otherwise
-// passes it on to fn_801FF910.
+// passes it on to Audio_SetMasterVolume.
 void fn_801FFC04(u8* audio, f32 v) {
     (void)audio;   // r3 is not used by the original
     f32 c;
@@ -399,7 +399,7 @@ void fn_801FFC04(u8* audio, f32 v) {
         lbl_805FBAF0 = c;
         return;
     }
-    fn_801FF910(c);
+    Audio_SetMasterVolume(c);
 }
 
 // 0x80221288

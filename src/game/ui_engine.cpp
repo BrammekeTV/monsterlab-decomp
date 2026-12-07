@@ -10,7 +10,7 @@ extern "C" {
 }
 
 extern "C" {
-void   fn_8018D2B8(const char* fmt, ...);               // 0x8018D2B8 (debug log)
+void   UILogDebugf(const char* fmt, ...);               // 0x8018D2B8 (debug log)
 
 u8*    fn_801B3308(void);                               // 0x801B3308
 
@@ -194,7 +194,7 @@ void UIEngine_SetCursorPos(u8* arg0, f32 x, f32 y, f32 z) {
 
     obj = *(u8**)(arg0 + 0x7C);
     if (obj == NULL) {
-        fn_8018D2B8(lbl_803813A8);
+        UILogDebugf(lbl_803813A8);
         return;
     }
     *(f32*)(obj + 0x68) = x;
@@ -224,7 +224,7 @@ void UIEngine_GetCursorPosImpl(f32* out, void* sets) {
         *(f32*)((u8*)out + 0x8) = *(f32*)(src + 0x70);
         return;
     }
-    fn_8018D2B8((const char*)lbl_803813DC, (void*)src);
+    UILogDebugf((const char*)lbl_803813DC, (void*)src);
 }
 
 // 0x8018D6C8
@@ -235,7 +235,7 @@ u8* UIEngine_GetCursorPos(u8* arg0, s32 arg1) {
     if (cursor != NULL) {
         return cursor + 0x68;
     }
-    fn_8018D2B8((const char*)lbl_803813DC, arg1);
+    UILogDebugf((const char*)lbl_803813DC, arg1);
     return NULL;
 }
 
@@ -245,7 +245,7 @@ u8* UIEngine_GetCursorPos(u8* arg0, s32 arg1) {
 void UIEngine_ShowCursor(u8* p, s32 show) {
     u8* cursor = *(u8**)(p + 0x7C);
     if (cursor == NULL) {
-        fn_8018D2B8(gUIStrCursorNotDefined);
+        UILogDebugf(gUIStrCursorNotDefined);
         return;
     }
     u8* vt = *(u8**)(cursor + 0x138);

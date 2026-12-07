@@ -40,22 +40,22 @@ void* MemAllocCounted(s32 n);
 u8* BattleCtor(u8* b);
 void* WorldFindLocator(void* world, u32 hash);
 s32 WorldGetPhase(u8* world);
-void fn_8018D2B8(const char* fmt, ...);               // 0x8018D2B8 (debug log)
+void UILogDebugf(const char* fmt, ...);               // 0x8018D2B8 (debug log)
 void UIDebugLog(const char* fmt, ...);               // 0x8018D370 (debug log)
 void UIScreen_StopLoopingSfx(void* obj);
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
 void NodeRef_GetPosition(f32* out, u8* a1);
 BOOL StatusFlags_Test(s32 flags);
-u8* fn_800E4D7C(u32 a0);
+u8* World_FindObjectKind15(u32 a0);
 u8* fn_800E5684(u8* p);
-void* fn_800E60BC(void);
+void* World_FindEntityType16(void);
 void fn_8012649C(void);
 s32 fn_8016195C(void* p, s32 a, s32 b, void* c);
 
 void fn_8004CEE8(void*);
 void fn_800D8114(u8* world);
 u8* fn_800D85CC(u8* arg0, s32 arg1);
-void fn_800E69EC(s32 flag);
+void ConversationHud_ShowInfo(s32 flag);
 void fn_801214E4(void* p);
 s32 fn_801B9E7C(u8* a3);
 s32 fn_801BA4A0(u8* a3);
@@ -68,7 +68,7 @@ void fn_801BB478(u8* p, s32 a1);
 s32 WPADProbe(s32 chan, u32* out);
 s32 fn_80272B64(s32 chan, u8* out);
 void operator_delete(void* p);
-void fn_8020A6C8(void);
+void Audio_ResetVoiceRecords(void);
 void Fader_Start(u8 a, f32 b);
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
@@ -83,12 +83,12 @@ void UITopScreen_StopLoopingSfx(void) {
 
     sets = (u8*)ScreenSetsCurrent(gScreenSets);
     if (sets == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x40);
+        UILogDebugf(gUIStringBlock + 0x40);
         screen = NULL;
     } else {
         idx = *(s32*)(sets + 0x60);
         if (idx <= 0) {
-            fn_8018D2B8(gUIStringBlock + 0x14C);
+            UILogDebugf(gUIStringBlock + 0x14C);
             screen = NULL;
         } else {
             screen = *(u8**)(sets + idx * 4 + 0x3C);
@@ -156,10 +156,10 @@ void WiiSelectorSetUpCameraView(void) {
     u8* view;
 
     if (gEventTargetList != NULL) {
-        cam = (u8*)fn_800E60BC();
+        cam = (u8*)World_FindEntityType16();
         if (cam != NULL) {
             *(u8*)(cam + 0x54) = 1;
-            view = fn_800E4D7C((u32)(uintptr_t)fn_800E5684(cam))  /* lint:ok r3 passthrough */;
+            view = World_FindObjectKind15((u32)(uintptr_t)fn_800E5684(cam))  /* lint:ok r3 passthrough */;
             if (view != NULL) {
                 *(u8*)(view + 0x54) = 0;
             }
@@ -222,10 +222,10 @@ void fn_80009748(void* arg0, u8 arg1) {
     (void)arg1;
     fn_8004CEE8(0);
     app_StopMusic();
-    fn_8020A6C8();
+    Audio_ResetVoiceRecords();
     fn_800D8114(gGame + 0xD5F0);
     fn_800D85CC(gGame + 0xD5F0, 0);
-    fn_800E69EC(0);
+    ConversationHud_ShowInfo(0);
     fn_801214E4(lbl_803C2A20 + 0x10);
     fn_801B9E7C((u8*)gEventMgr);
     fn_801BA4A0((u8*)lbl_805FB6D0);

@@ -23,7 +23,7 @@ void   UIWidgetPlayAnim(void* w, u32 anim);                 // 0x80199B38
 void   GrowJuice_SendEventOnce(void* obj, u32 hash);                    // 0x800A7D88 (send event hash to obj)
 void   GrowJuiceTentacle_Sprout(void* obj, u32 hash);                    // 0x800AEE74
 BOOL   fn_80142358(void);                                   // 0x80142358
-u32    LabBooks_80143A5C(const char* s);                          // 0x80143A5C (name hash)
+u32    Crc32CaseFolded(const char* s);                          // 0x80143A5C (name hash)
 void   Entity_8014474C(u8* src, f32* out);                      // 0x8014474C (writes 4 floats to out)
 u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                  // 0x8015EC9C
 f32    Battle_8018BE30(void* obj, f32 a);                       // 0x8018BE30

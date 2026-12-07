@@ -34,7 +34,7 @@ void* UIHashTree_Find(void* table, u32 hash);        // 0x8018E8D8
 
 int   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EF8
 
-void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
+void  UILogDebugf(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 
 void* UIAssetMgr_LoadTexture(void* unused, const char* name);              // 0x80196CCC (loads texture, returns it)
 
@@ -141,7 +141,7 @@ void* UIAssetMgr_BuildPath(void* obj, s32 kind, char* name, char* arg) {
         } else {
             SysSprintf(buf, "%s", name);   // r5 still holds name
         }
-        fn_8018D2B8(gStrUIAssetMgrSource + 0xCC, buf);
+        UILogDebugf(gStrUIAssetMgrSource + 0xCC, buf);
         UIDebugLog(gStrUIAssetMgrSource + 0xF4);
         break;
     case 4:

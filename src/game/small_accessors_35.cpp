@@ -5,7 +5,7 @@
 
 extern "C" void UIGroup_DisableHitTest(u32);
 extern "C" void UIGroup_EnableHitTest(u32);
-extern "C" void fn_80151264(void);
+extern "C" void GX_SendFogRange(void);
 
 extern u8  lbl_805FB069;
 extern u8  gFogEnabled;
@@ -132,14 +132,14 @@ extern "C" u8* fn_801E47BC(void) {
 extern "C" void fn_801514D4(void) {
     if (gFogEnabled != 0) return;
     gFogEnabled = 1;
-    fn_80151264();
+    GX_SendFogRange();
 }
 
 // 0x801514F0
 extern "C" void fn_801514F0(void) {
     if (gFogEnabled == 0) return;
     gFogEnabled = 0;
-    fn_80151264();
+    GX_SendFogRange();
 }
 
 // 0x802041F4

@@ -20,8 +20,8 @@ void* EntityHandle_Resolve(void* anim, s32 a);                              // 0
 s32   Subtitles_FindIndexAtTime(f32 v);                                          // 0x801C6564
 s32   fn_801C6604(s32 a3);                                         // 0x801C6604
 const char* Subtitles_GetLine(s32 a, s32 b);                             // 0x801C6618
-void  fn_801FF910(f32 v);                                          // 0x801FF910
-void  fn_801FFC58(f32 v);                                          // 0x801FFC58
+void  Audio_SetMasterVolume(f32 v);                                          // 0x801FF910
+void  Audio_SetVoiceVolumeScale(f32 v);                                          // 0x801FFC58
 void  MusicStream_ReadCallbackB(s32 result, u8* fileInfo);                       // 0x80201B94 (DVD read callback)
 void  MusicStream_RefillSecondHalf(u8* audio, u8* state);                           // 0x80201BD4
 void  fn_80202CAC(void);                                           // 0x80202CAC (alarm callback)
@@ -281,8 +281,8 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         f32 f30 = FadeLerp(b, b * lbl_805F996C, u);
         f32 c = lbl_805FBAF4;
         f32 f31 = FadeLerp(c, c * lbl_805F996C, u);
-        fn_801FFC58(f1);
-        fn_801FF910(f30);
+        Audio_SetVoiceVolumeScale(f1);
+        Audio_SetMasterVolume(f30);
         ApplyFadeVolume(Clamp01(f31));
         if (lbl_805FBAE8 <= 0.0f) lbl_805FBAF8 = 2;
         if (active == 0) {
@@ -310,8 +310,8 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         f32 f30 = FadeLerp(b * lbl_805F996C, b, u);
         f32 c = lbl_805FBAF4;
         f32 f31 = FadeLerp(c * lbl_805F996C, c, u);
-        fn_801FFC58(f1);
-        fn_801FF910(f30);
+        Audio_SetVoiceVolumeScale(f1);
+        Audio_SetMasterVolume(f30);
         ApplyFadeVolume(Clamp01(f31));
         if (lbl_805FBAE8 <= 0.0f) lbl_805FBAF8 = 0;
         if (active != 0) {
@@ -573,7 +573,7 @@ void SoundVoice_OnFinished(u8* arg0) {
 // 0x80203220
 // Polls the pad connection: on a fresh connect starts the callback, and (once) creates the
 // periodic audio-tick alarm; otherwise flags a pad error.
-void fn_80203220(void) {
+void Audio_PollPadConnection(void) {
     s32 err = 0;
     s32 r = WPADProbe(0, NULL);
     if (r == 0) {

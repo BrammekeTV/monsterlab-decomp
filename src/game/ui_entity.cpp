@@ -11,7 +11,7 @@ void*       ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
 
 void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
-void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
+void        UILogDebugf(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
 void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
@@ -59,7 +59,7 @@ void   fn_80154294(void);                                    // 0x80154294
 
 void   fn_8016FB20(void*);                                   // 0x8016FB20
 
-void   fn_80170044(void*);                                   // 0x80170044
+void   CameraStack_Pop(void*);                                   // 0x80170044
 
 s32    Skeleton_FindBoneByHash(u8* p, s32 key);                          // 0x8018BDE0
 
@@ -103,7 +103,7 @@ static u8* FindElementA(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -171,7 +171,7 @@ s32 UIEntity_Destroy(u8* arg0) {
 s32 UIEntity_Update(u8* arg0, f32 farg0) {
     if (EntityHandle_Resolve(arg0 + 0x140, 0) == NULL) {
         if (*(u32*)(arg0 + 0x64) & 2) {
-            fn_8018D2B8(lbl_80382F90);
+            UILogDebugf(lbl_80382F90);
         }
         return 0;
     }
@@ -199,7 +199,7 @@ s32 UIEntity_Draw(u8* arg0) {
         CameraSetMatrix(lbl_8047C640, (const f32(*)[4])((u8*)gScreenSets + 0x3C));
         void* child = EntityHandle_Resolve(arg0 + 0x140, 0);
         (*(VFn*)(*(u8**)child + 0x34))(child);
-        fn_80170044(gMainView);
+        CameraStack_Pop(gMainView);
         UIRenderModule_BeginFrame(lbl_805FB658);
     }
     return 0;
@@ -213,7 +213,7 @@ s32 UIEntity_SetBone(void* obj, u32 arg1) {
     *(s32*)(arg0 + 0x144) = 0;
     void* child = EntityHandle_Resolve(arg0 + 0x140, 0);
     if (child == NULL) {
-        fn_8018D2B8(gStrUIEntityCpp + 0x48);
+        UILogDebugf(gStrUIEntityCpp + 0x48);
     } else if ((*(VFnP*)(*(u8**)child + 0x10))(child) == NULL) {
         UIDebugLog(gStrUIEntityCpp + 0x88);
         return -1;
@@ -262,20 +262,20 @@ s32 UIEntity_UpdateBones(u8* arg0) {
         u8* rootBones = *(u8**)(*(u8**)(*(GetModelFn*)(*(u8**)h + 0x10))(h) + 4);
         u8* r29 = rootBones + 0x24;
         if (r29 == NULL) {
-            fn_8018D2B8(gUIStrEntityRootBoneNotFound);
+            UILogDebugf(gUIStrEntityRootBoneNotFound);
             *(s32*)(arg0 + 0x144) = 0;
         } else {
             h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
             s32 idx = Skeleton_FindBoneByHash((*(GetModelFn*)(*(u8**)h + 0x10))(h), *(s32*)(arg0 + 0x144));
             if (idx <= -1) {
-                fn_8018D2B8(gUIStrEntityOffsetBoneNotFound);
+                UILogDebugf(gUIStrEntityOffsetBoneNotFound);
                 *(s32*)(arg0 + 0x144) = 0;
             } else {
                 h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
                 u8* bones = *(u8**)(*(u8**)(*(GetModelFn*)(*(u8**)h + 0x10))(h) + 4);
                 u8* r5 = bones + idx * 0x30 + 0x24;
                 if (r5 == NULL) {
-                    fn_8018D2B8(gUIStrEntityRootBoneNotFound);
+                    UILogDebugf(gUIStrEntityRootBoneNotFound);
                     *(s32*)(arg0 + 0x144) = 0;
                 } else {
                     off[0] = *(f32*)(r5 + 0x0);

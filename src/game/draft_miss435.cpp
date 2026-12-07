@@ -6,7 +6,7 @@ extern u8 gAudio[];          // audio manager
 extern u8 gMusicStreamBlocks[];    // 0x8051DAD0 (two music stream blocks, 0xC0 each; DVD info at +0x3C / +0xFC)
 
 extern "C" {
-void fn_801FF590(u8* audio, s32 zone);                      // 0x801FF590
+void Audio_ReleaseZoneSounds(u8* audio, s32 zone);                      // 0x801FF590
 void fn_80201AD8(u8* audio, u8* state);                     // 0x80201AD8
 void MusicStream_RefillSecondHalf(u8* audio, u8* state);                     // 0x80201BD4
 s32  fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3); // 0x802095B0
@@ -53,6 +53,6 @@ s32 fn_802097CC(u8* obj, f32* a, f32* b, f32* c, f32 t) {
 
 // 0x8020A68C
 void fn_8020A68C(s32 zone) {
-    fn_801FF590(gAudio, zone);
+    Audio_ReleaseZoneSounds(gAudio, zone);
 }
 }

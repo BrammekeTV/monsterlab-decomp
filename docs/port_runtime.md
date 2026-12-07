@@ -233,7 +233,7 @@ size, name, and the PC implementation if one is linked: 6,900 today).
 
   ```
   [port] missing function: fn_8017A618 (0x8017A618, 1440 bytes, game code)
-  [port]   called from fn_80182A1C+0x51
+  [port]   called from PassStateRecords_Create+0x51
   ```
 
   Stubs are never written by hand. They are weak (`/alternatename`): when the function is

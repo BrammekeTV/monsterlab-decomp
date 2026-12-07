@@ -36,7 +36,7 @@ void  Audio_ResetState(void);
 void  Rend_ApplyPendingMode(void);   void  fn_8014855C(void);
 void  TextureCopyJob_Step(void);
 void  fn_800446BC(void*, int);
-void  fn_80170044(void*);  void  Camera_Refresh(void);
+void  CameraStack_Pop(void*);  void  Camera_Refresh(void);
 void  Game_FrameUpdate(void);   void  fn_8016FB20(void*);
 void  fn_801D1BCC(void* out, void* view);
 void  fn_801D2388(void* view, void* state);
@@ -284,16 +284,16 @@ extern "C" void EngineFrame(void) {
         if (gWorldState[0xF5]) {
             if (fn_801CB938()) {
                 fn_800446BC(gCamera, 0);
-                fn_80170044(gMainView);
+                CameraStack_Pop(gMainView);
             }
             Camera_Refresh();
             Game_FrameUpdate();
             fn_8016FB20(gMainView);
-            fn_80170044(gMainView);
+            CameraStack_Pop(gMainView);
         } else {
             if (fn_801CB938()) {
                 fn_800446BC(gCamera, 0);
-                fn_80170044(gMainView);
+                CameraStack_Pop(gMainView);
             }
             Camera_Refresh();
             Game_FrameUpdate();
@@ -307,7 +307,7 @@ extern "C" void EngineFrame(void) {
             fn_8018CD70(fn_8013F38C(), 1);
             fn_8018CD70(fn_8013F38C(), 2);
         }
-        if (fn_801CB938()) fn_80170044(gMainView);
+        if (fn_801CB938()) CameraStack_Pop(gMainView);
         fn_801D2388(gMainView, frameState);
         fn_8016FB20(gMainView);
 

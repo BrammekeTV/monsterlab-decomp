@@ -17,7 +17,7 @@ u8* fn_8018A3EC(u8* p);
 void* fn_80070400(u8* obj);
 s32 Entity_Reset(u8* self, s32 a, s32 b, u8* c);
 void Entity_Activate(u8* self, s32 arg1);
-void fn_80122A10(u8* p, u32 handle);
+void Game_RegisterHandle(u8* p, u32 handle);
 void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
 
 s32 fn_8007919C(void);
@@ -25,7 +25,7 @@ s32 RobotEvolutionExperiment_RegisterScripts(void);
 
 extern u8* gProjectileSlots[16];      // per-slot record pointers
 extern s32 gProjectileSlotInUse[16];      // per-slot "in use" flags
-extern s32 gCombatPartZoneLoaded[];        // per-slot flags set by fn_8003DB60
+extern s32 gCombatPartZoneLoaded[];        // per-slot flags set by CombatPartZone_MarkLoaded
 
 }
 
@@ -99,7 +99,7 @@ u8* fn_80007C54(void) {
 
 // arg0 is never read (r3 is overwritten before use); arg1 is the slot index.
 // 0x8003DB60
-void fn_8003DB60(u8* arg0, s32 arg1) {
+void CombatPartZone_MarkLoaded(u8* arg0, s32 arg1) {
     gCombatPartZoneLoaded[arg1] = 1;
 }
 
@@ -131,7 +131,7 @@ s32 GameEntity_Activate(u8* arg0, s32 arg1) {
     u8* rec = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xB8))(arg0);
     if (rec != NULL) {
         ClearRecord(rec);
-        fn_80122A10(rec, (u32)(uintptr_t)arg0);  // lint:ok 32-bit slot handle compare; revisit with the x64 layout
+        Game_RegisterHandle(rec, (u32)(uintptr_t)arg0);  // lint:ok 32-bit slot handle compare; revisit with the x64 layout
     }
     Entity_Activate(arg0, arg1);
     return 0;

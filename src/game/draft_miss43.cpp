@@ -43,8 +43,8 @@ s32 fn_801EB5B0(u8* arg0, u8* arg1);                                            
 
 BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
 u32    fn_801F38F8(u8* a3);                                           // 0x801F38F8
-void*  fn_80209814(void* v);                                          // 0x80209814
-void   fn_8020A398(s32 handle);                                       // 0x8020A398
+void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+void   SoundVoiceHandle_Release(s32 handle);                                       // 0x8020A398
 
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
@@ -69,7 +69,7 @@ typedef void (*CamSetRetFn)(u8*, f32);
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -96,7 +96,7 @@ extern "C" {
 void Entity_PlayLoopingSound(u8* obj, u8* sound, s32 a2, s32 a3) {
     s32 handle = *(s32*)(obj + 0xAC);
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(obj + 0xAC) = -1;
     }
     if (sound == NULL) {

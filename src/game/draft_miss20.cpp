@@ -25,7 +25,7 @@ void*  FSM_Fixup(void* p);                                          // 0x801BC57
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
 void  StatusFlags_Clear(s32 flags);                                        // 0x801F5714
-void* fn_80209814(void* v);                                          // 0x80209814
+void* AudioListeners_Reset(void* v);                                          // 0x80209814
 void  OSLockMutex(u8* p);                                            // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                            // 0x8023A68C
 void  fn_802E65C0(u8* rec);                                          // 0x802E65C0 (clears a 12-byte friend record)
@@ -201,7 +201,7 @@ void FriendListSetSelectedSlot(BOOL a0) {
     FriendListHideFloaty(TRUE);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xFBD5E144u, 0, 0, 0, 0, 0);
@@ -224,7 +224,7 @@ ScriptValue FriendsListIsBuddy(void) {
 
 // 0x8013A004
 // The verified friend code as one 64-bit value (the Wii returns the high word in r3, the low word in r4).
-u64 fn_8013A004(void) {
+u64 FriendCodeInput_GetVerifiedCode(void) {
     return ((u64)(u32)gVerifiedFriendCodeHi << 32) | (u32)gVerifiedFriendCodeLo;
 }
 

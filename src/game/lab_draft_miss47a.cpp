@@ -26,12 +26,12 @@ void LimbRelease(u8* p);                                          // 0x8003DCE0
 void CharacterSetLimb(u8* p, s32 idx, void* elem);                     // 0x8004C718
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
-void UI_8018D2B8(const char* fmt, ...);                           // 0x8018D2B8
+void UILogDebugf(const char* fmt, ...);                           // 0x8018D2B8
 void UIDebugLog(const char* fmt, ...);                           // 0x8018D370
 s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
 s32 UI_80198C78(u8* set);                                      // 0x80198C78
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
-void* Spawn_80209814(void* v);                                       // 0x80209814
+void* AudioListeners_Reset(void* v);                                       // 0x80209814
 const char* FormatHashString(u32 hash);                                // 0x801EB708
 }
 

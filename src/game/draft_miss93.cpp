@@ -22,7 +22,7 @@ void fn_8016D818(u8* arg0);                                                     
 void  RenderObjectModel_Teardown(void* p);                                                           // 0x80172708
 void  fn_80173164(void* p);                                                           // 0x80173164
 void  fn_801731C8(void* p);                                                           // 0x801731C8
-void  fn_8018D2B8(const char* fmt, ...);                                              // 0x8018D2B8
+void  UILogDebugf(const char* fmt, ...);                                              // 0x8018D2B8
 s32 fn_80198C78(u8* set);                                                         // 0x80198C78
 s32   fn_8019BC80(u8* arg0, u32 arg1);                                                // 0x8019BC80
 u8*   fn_8019BF64(u8* widget, u32 hash);                                              // 0x8019BF64
@@ -169,7 +169,7 @@ s32 fn_8018CF1C(u8* arg0, u8* arg1) {
                 (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
                 if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
             } else {
-                fn_8018D2B8(gUIStrCursorNotDefined);
+                UILogDebugf(gUIStrCursorNotDefined);
             }
             *(u8**)(s + 0x7C) = NULL;
         }

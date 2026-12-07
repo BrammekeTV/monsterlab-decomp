@@ -13,7 +13,7 @@ void ScopedLockDtor(ScopedLock* l, s32 flags);
 
 s32 TextIdFromHash(u32 hash);
 
-void fn_800225C8(void* a0);
+void Challenge_LatchCountdown(void* a0);
 void BugCatching_UpdateTargets(u8* p, f32 v);
 void BugCatchHand_Update(u8* p, f32 dt);   // 0x8002B94C, result unused here
 
@@ -22,7 +22,7 @@ void Entity_Enemy_Activate(u8* a0, s32 a1);  // 0x8005DB64, tail-calls Character
 
 void* MemAllocCounted(s32 n);
 
-void* fn_80209814(void* v);
+void* AudioListeners_Reset(void* v);
 s32 fn_8022E430(u8* a3);
 s32 fn_8022E438(u8* a3);
 
@@ -43,12 +43,12 @@ extern const char gStrNotFoundUpper[];
 extern f64 lbl_805FCA48;
 extern f32 lbl_805FCA58;
 
-// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then AudioListeners_Reset if that
 // returned something). Same helper as in small_801Dc.cpp.
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -68,7 +68,7 @@ void BugCatching_Update(u8* arg0, f32 farg0) {
         f32 ratio = (f32)*(s32*)(arg0 + 0xB4) / (f32)*(s32*)(arg0 + 0xCC);
         if (ratio < lbl_805FCA48) {
             *(u8*)(arg0 + 0xFC) = 1;
-            fn_800225C8(arg0);
+            Challenge_LatchCountdown(arg0);
         }
     }
     *(s32*)(arg0 + 0x120) = 1;

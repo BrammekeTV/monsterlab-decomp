@@ -691,7 +691,7 @@ void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
 // Comparator over two indices into the 0x28-byte voice records at gSoundVoiceRecords: orders by the
 // record's flag, then by the float at +0x18; returns -1, 0 or 1.
 // 0x8020B548
-s32 fn_8020B548(u8* pa, u8* pb) {
+s32 SoundVoiceRecord_Compare(u8* pa, u8* pb) {
     u8* recA = gSoundVoiceRecords + *(s32*)pa * 0x28;
     u8* recB = gSoundVoiceRecords + *(s32*)pb * 0x28;
     s32 flagA = *(s32*)(recA + 0x0);
@@ -717,14 +717,14 @@ s32 fn_8020B548(u8* pa, u8* pb) {
 }
 
 // The next four hand the audio system object (gAudio) to an audio routine.
-extern "C" void fn_801FF500(u8*);
+extern "C" void Audio_StopUnprotectedSlots(u8*);
 extern "C" void fn_801FFC50(u8*, s32);
 extern "C" void fn_802014D4(u8*, s32);
 extern "C" void fn_801FCFB4(u8*);
 extern u8 lbl_805FBBA0[];
 
 // 0x8020A680
-extern "C" void fn_8020A680(void) { fn_801FF500(gAudio); }
+extern "C" void fn_8020A680(void) { Audio_StopUnprotectedSlots(gAudio); }
 
 // 0x8020B068
 extern "C" void fn_8020B068(s32 a3) { fn_801FFC50(gAudio, a3); }

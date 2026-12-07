@@ -122,7 +122,7 @@ void fn_801EF980(s32 arg0) {
 }
 
 // 0x801F052C
-void fn_801F052C(void) {
+void PlayTimeStopwatch_Latch(void) {
     u64 ret = fn_801425DC(gPlayTimeTimer);
     gPlayTimeHi = (s32)(u32)(ret >> 32);
     gPlayTimeLo = (u32)ret;

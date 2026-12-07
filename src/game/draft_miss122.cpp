@@ -35,7 +35,7 @@ s32   fn_801AA730(u8* dst, u8* src);                      // 0x801AA730
 void  fn_801AA760(f32* out, u32 id);                            // 0x801AA760
 
 s32   Fader_IsDone(void);                                        // 0x801D5F6C
-void  fn_801D65CC(f32* out);                                    // 0x801D65CC
+void  Fader_GetColor(f32* out);                                    // 0x801D65CC
 
 f32   fn_801F0650(void);                                        // 0x801F0650
 void  fn_801F0658(f32 t);                                       // 0x801F0658
@@ -220,7 +220,7 @@ void fn_8000C17C(u8* self) {
             r[2] = *(f32*)(c + 0x34);
             r[3] = *(f32*)(c + 0x38);
             if (Fader_IsDone() == 0) {
-                fn_801D65CC(safe);
+                Fader_GetColor(safe);
                 if (safe[3] > r[3]) r[3] = safe[3];
             }
             *(f32*)(c + 0x80) = r[0];

@@ -56,7 +56,7 @@ void Net_ClearConnectionFlags(s32 mask) {
 
 // 0x801481FC
 // Returns entry idx (0..3) of the 4-word table at gPadChannelState, or 0 if out of range.
-s32 fn_801481FC(s32 idx) {
+s32 PadChannelState_Get(s32 idx) {
     if (idx < 0 || idx >= 4) {
         return 0;
     }
@@ -105,7 +105,7 @@ void UIGrid_ResetEventValue(u8* p, u32 key) {
 // 0x8019EA7C
 // Stores p as the current list head and marks every entry whose name string is
 // non-empty (entries are 0x14 bytes, name pointer at +0) with -1 at +0xC.
-void fn_8019EA7C(u8* p) {
+void UIText_SetSubstitutions(u8* p) {
     u8* entry = p;
     gTextSubstitutions = entry;
     while (**(s8**)entry != 0) {
@@ -132,7 +132,7 @@ u8* FSMState_FindTransition(u8* p, s32 id) {
 // 0x801C6634
 // Returns 1 when the zone byte at +1 is loaded in gWorldState and the byte at +0
 // is not 0xFF, else 0.
-s32 fn_801C6634(u8* p) {
+s32 ZoneRef_IsLoaded(u8* p) {
     s32 result = 0;
     if (*(u8*)p != 0xFF && ZoneIsLoaded(gWorldState, (s32)*(u8*)(p + 1)) != 0) {
         result = 1;
@@ -171,7 +171,7 @@ void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
 // Per-frame timer update: measures the 64-bit timer delta since the previous call,
 // converts it to a clamped float interval (lbl_805FB920, max 0.125) and refreshes the
 // smoothed values gEventMgrTimeStep/918 (when lbl_805FB930 is 0) and lbl_805F95E0.
-void fn_801F0564(void) {
+void PlayTimeStopwatch_Update(void) {
     u64 now = fn_801425DC(gPlayTimeTimer);
     u64 old = ((u64)(u32)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
     u64 delta = now - old;

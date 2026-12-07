@@ -27,7 +27,7 @@ BOOL FighterPartIsBroken(u8** slot);
 s32 RaySceneTest(void* ray);
 u32 RandomU32(void);
 
-void fn_8020A398(s32 handle);
+void SoundVoiceHandle_Release(s32 handle);
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);
 u32 UIScreen_Is_Pushed(u32 hash);
 
@@ -207,8 +207,8 @@ void fn_80077218(u8* arg0) {
     memset(arg0 + 0x1028, 0xFF, 0x200);
     *(f32*)(arg0 + 0x8) = lbl_805FD670;
     *(f32*)(arg0 + 0x0) = lbl_805FD670;
-    fn_8020A398(*(s32*)(arg0 + 0x12E4));
-    fn_8020A398(*(s32*)(arg0 + 0x12E8));
+    SoundVoiceHandle_Release(*(s32*)(arg0 + 0x12E4));
+    SoundVoiceHandle_Release(*(s32*)(arg0 + 0x12E8));
     *(s32*)(arg0 + 0x12E4) = -1;
     *(s32*)(arg0 + 0x12E8) = -1;
     f32 v4 = (f32)XMidiSongReader_GetTicksPerSecond(*(u8**)(arg0 + 0x14));

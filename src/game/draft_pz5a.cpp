@@ -17,11 +17,11 @@ u32    PadGetHeld(s32 chan);                                       // 0x801B9B98
 void   StickRead(s32 channel, f32* x, f32* y);                     // 0x80147704
 BOOL   PadButtonPressedEdge(s32 button);                                    // 0x80147554 (button pressed)
 s32    PadButtonReleasedEdge(s32 button);                                    // 0x8014762C (button released)
-s32    fn_801481FC(s32 chan);                                      // 0x801481FC
+s32    PadChannelState_Get(s32 chan);                                      // 0x801481FC
 void   Rend_NextDisplayList(void);                                          // 0x8014DE68
 void    fn_80151644(s32 a, s32 b, u8* quad);                        // 0x80151644
 void   fn_80154318(void);                                          // 0x80154318
-extern "C++" void fn_80154358(void);                                          // 0x80154358
+extern "C++" void ShadowDepthWrite_Disable(void);                                          // 0x80154358
 s32    DisplayList_BytesWritten(void* dl);                                      // 0x8015BA30
 s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
 
@@ -435,11 +435,11 @@ static s32 PadTestPressed(s32 b) { return PadButtonPressedEdge(b); }
 // 0x801B95EC
 // Rebuilds the pad word arrays gPadWords[chan] (held), [4 + chan] (pressed), [8 + chan]
 // (released) for the four pad channels from the per-button queries; a channel that
-// fn_801481FC reports as unavailable gets zeros. Each channel owns 16 button indices.
+// PadChannelState_Get reports as unavailable gets zeros. Each channel owns 16 button indices.
 void InputRebuildPadWords(void) {
     for (s32 chan = 0; chan < 4; chan++) {
         s32 b = chan * 0x10;
-        if (fn_801481FC(chan) == 0) {
+        if (PadChannelState_Get(chan) == 0) {
             gPadWords[chan] = 0;
             gPadWords[4 + chan] = 0;
             gPadWords[8 + chan] = 0;
@@ -579,7 +579,7 @@ void fn_801BF714(u8* node) {
             GxBp(0xC108FFD0);
         }
     }
-    fn_80154358();
+    ShadowDepthWrite_Disable();
     if (*(u8*)(*(u8**)(*(u8**)node + 0x64) + 1) != 0) {
         fn_80151644(0xB0, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
     } else {

@@ -20,8 +20,8 @@ void  AttachedEffects_ReleaseRecord(void* widget, u32 id);                      
 u32   AttachedEffects_FindRecord(void* widget, u32 hash);                         // 0x801EC880
 void  AttachedEffects_Start(void* widget, u32 id, u32 value);                // 0x801EC8C4
 void* MemAllocCounted(s32 size);                                       // 0x801D40E0
-void* fn_80209814(void* resource);                                 // 0x80209814
-void  fn_8020A398(s32 handle);                                    // 0x8020A398
+void* AudioListeners_Reset(void* resource);                                 // 0x80209814
+void  SoundVoiceHandle_Release(s32 handle);                                    // 0x8020A398
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 }
 
@@ -60,12 +60,12 @@ extern "C" void RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects) {
 
     s32 handle = *(s32*)(obj + 0x24);
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(obj + 0x24) = -1;
     }
     handle = *(s32*)(obj + 0x28);
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(obj + 0x28) = -1;
     }
 

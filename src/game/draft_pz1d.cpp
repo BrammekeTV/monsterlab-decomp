@@ -17,7 +17,7 @@ u32   StringHash(const char* s);                              // 0x801EB704
 
 void  fn_8016E304(void* cam);                                 // 0x8016E304
 void  fn_8016FB20(void*);                                     // 0x8016FB20
-void  fn_80170044(void*);                                     // 0x80170044
+void  CameraStack_Pop(void*);                                     // 0x80170044
 
 u8*   AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);              // 0x801ABF0C
 s32 FadeToOverlayAlphaTask_Callback(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
@@ -46,7 +46,7 @@ void View_SetProjectionFov(f32 fov) {
     s32 saved = 0;
     if (gCurrentCamera != NULL) {
         saved = 1;
-        fn_80170044(gMainView);
+        CameraStack_Pop(gMainView);
     }
     if (VideoGetHeight(&gVideo) > 0) {
         s32 h = VideoGetHeight(&gVideo);
@@ -111,7 +111,7 @@ void Entity_RefreshAction(u8* arg0) {
 // Initialises a fade-to-overlay-alpha task record (0x64 bytes zeroed, flags/ids at +0x64..+0x7F),
 // with start value a1, duration a2 and its reciprocal at +8 (0 if a2 <= 0); the mode at +0x10 is
 // 1 if a3 != 0 else 2. Type hash "FadeToOverlayAlphaTask" is cached on first use. Returns the record.
-u8* fn_801B7D5C(u8* arg0, u32 a3, f32 a1, f32 a2) {
+u8* FadeToOverlayAlphaTask_InitRecord(u8* arg0, u32 a3, f32 a1, f32 a2) {
     *(u16*)(arg0 + 0x78) = 0xFFFF;
     *(u16*)(arg0 + 0x7A) = 0xFFFF;
     *(u16*)(arg0 + 0x7C) = 0xFFFF;

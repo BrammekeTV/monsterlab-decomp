@@ -42,7 +42,7 @@ void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
 
 void Audio_StopSlotByOwner(u8* arg0, u8* arg1);                        // 0x801FF21C
-void   fn_801FF2A8(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
+void   Audio_FreeSlotByHandle(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 }
 
 extern u8   gAudio[];                    // audio manager
@@ -395,7 +395,7 @@ void SoundVoice_ReleaseSound(u8* arg0) {
                 u8* rec = gSoundVoiceRecords + off;
                 s32 handle = *(s32*)(rec + 0x14);
                 if (handle != -1) {
-                    fn_801FF2A8(gAudio, handle);
+                    Audio_FreeSlotByHandle(gAudio, handle);
                     *(s32*)(rec + 0x14) = -1;
                 }
                 *(void**)(gSoundVoiceRecords + off) = NULL;

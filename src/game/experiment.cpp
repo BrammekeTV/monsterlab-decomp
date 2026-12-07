@@ -36,7 +36,7 @@ void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198
 
 s32 UIElement_AttachAnimPlayer(void* el, void* aux, s32 n);                    // 0x8019BBA4
 
-void* fn_80209814(void* v);                                     // 0x80209814
+void* AudioListeners_Reset(void* v);                                     // 0x80209814
 
 void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 
@@ -87,7 +87,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(sndHash, 0, 0, 0, 0, 0);

@@ -147,7 +147,7 @@ void Challenge_ClearResult(void) {
 // 0x800225C8
 // Once per object (flag at +0x82): latches flag, stores (s32)obj->f32[+0x6C] in gChallengeCountdown
 // and sets lbl_805FAF99 when that value is >= 5.
-void fn_800225C8(void* a0) {
+void Challenge_LatchCountdown(void* a0) {
     u8* p = (u8*)a0;
     if (p[0x82] != 0) return;
     f32 f = *(f32*)(p + 0x6C);

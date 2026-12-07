@@ -19,7 +19,7 @@ void*  EventPost(s32 id, void* sender);                           // 0x801F3918
 s32    TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 u8*    fn_80044634(s32 n);                                        // 0x80044634
 void   fn_800446BC(void* cam, s32 v);                             // 0x800446BC
-void   fn_8010AB3C(void);                                         // 0x8010AB3C
+void   GX_DisableCopyFilter(void);                                         // 0x8010AB3C
 void   fn_80121434(u8* v, f32 a, f32 b);                          // 0x80121434
 void   fn_8012145C(u8* v, f32 x, f32 y, f32 z);                   // 0x8012145C
 
@@ -153,7 +153,7 @@ void fn_801C5B0C(u8* node) {
     if ((*(u32*)(node + 4) & 1) == 0) return;
     u8* def = *(u8**)node;
     fn_801CA7B0(*(u32*)(def + 0x74));
-    fn_8010AB3C();
+    GX_DisableCopyFilter();
     def = *(u8**)node;
     u8* tex = *(u8**)(def + 0x6c);
     s32 camArg = *(s32*)(def + 0x70);
@@ -198,7 +198,7 @@ static void ScaleVoiceVolume(u8* v, f32 f) {
 // 0x801FFC58
 // Sets the global volume scale (clamped to 0..1) and rescales the +0x28 volume of every sound voice
 // from index 2 (94 voices, two per 0x228 step) from its +0x24 base; keeps gAudioBusy set meanwhile.
-void fn_801FFC58(f32 v) {
+void Audio_SetVoiceVolumeScale(f32 v) {
     f32 f = 0.0f;
     if (v >= 0.0f) {
         f = 1.0f;
@@ -321,7 +321,7 @@ typedef void (*StopFn)(void* obj);
 // Movie shutdown: if the movie flag (lbl_805FB970) is set, clears the three pending bytes per 0x1E0
 // record of lbl_804DD180 (decrementing the counter at +0x3C0 and flooring it at 0), resets the
 // movie state globals. Then, if a movie player exists, stops it and deletes it unless a lock is held.
-void fn_801F31A8(void) {
+void Movie_Shutdown(void) {
     if (lbl_805FB970 != 0) {
         fn_801F5E4C(lbl_804DD180 + 0x3c4, 0);
         u8* rec = lbl_804DD180;

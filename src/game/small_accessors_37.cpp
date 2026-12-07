@@ -16,11 +16,11 @@ extern "C" void CharacterBase_Update(u8*, f32);                  // 0x80053C2C
 extern "C" void Challenge_PlayChatter0(void);                    // 0x80022E10
 extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
 extern "C" void fn_801219F0(u8*, f32, f32);
-extern "C" void fn_801384B0(u8*, s32, s32);
+extern "C" void World_InitZoneSlot(u8*, s32, s32);
 extern "C" void RenderObject_SetTransform(u8*, u8*, u8*, u8*);
 extern "C" u8*  fn_8022E3DC(u8*);
 extern "C" u8*  fn_80142500(void*);
-extern "C" void fn_801D66C4(f32, f32);
+extern "C" void Camera_SetAspect(f32, f32);
 
 extern u8* lbl_805FBBE0;
 extern u8 gStatsTimer[];
@@ -59,7 +59,7 @@ extern "C" void fn_8004CB18(u8* a3, f32 f1) { CharacterBase_Update(a3, f1); }  /
 extern "C" void fn_801214D8(u8* a3, f32 f1, f32 f2) { fn_801219F0(a3, f1, f2); }
 
 // 0x80131A18
-extern "C" void fn_80131A18(u8* a3, s32 a4, s32 a5) { fn_801384B0(a3, a4, a5); }
+extern "C" void fn_80131A18(u8* a3, s32 a4, s32 a5) { World_InitZoneSlot(a3, a4, a5); }
 
 // 0x801DA208
 extern "C" void RenderObjectModel_SetTransform(u8* a3, u8* a4, u8* a5, u8* a6) { RenderObject_SetTransform(a3, a4, a5, a6); }
@@ -73,7 +73,7 @@ extern "C" u8* fn_8016E2FC(void) { return fn_80142500(gStatsTimer); }
 // 0x801D6780
 extern "C" void fn_801D6780(void) {
     u8* p = gSavedAspectPtr;
-    fn_801D66C4(*(f32*)(p + 8), *(f32*)(p + 12));
+    Camera_SetAspect(*(f32*)(p + 8), *(f32*)(p + 12));
 }
 
 // The next two start a chatter line when a count of the challenge object is even and above 1.

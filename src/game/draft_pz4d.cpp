@@ -34,14 +34,14 @@ void*  fn_801DA758(void* v);                                             // 0x80
 void   fn_801DA9C8(u8* a, u8* owner);                                    // 0x801DA9C8
 void   fn_801E0330(s32 func, u32 sig, u32* args, u32* result);           // 0x801E0330
 void   fn_801E839C(u8* p);                                               // 0x801E839C
-void   fn_801ED130(void* p);                                             // 0x801ED130
+void   EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
 void   fn_801F4E8C(u8* p);                                               // 0x801F4E8C
 BOOL   NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
 u8*    fn_801F59F0(u8* p);                                               // 0x801F59F0
 u8*    fn_801F5A14(u8* p, u8* q);                                        // 0x801F5A14
 void   fn_801F5E48(void* a, s32 b);                                      // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                      // 0x801F5E4C
-void   fn_8020A398(s32 handle);                                          // 0x8020A398
+void   SoundVoiceHandle_Release(s32 handle);                                          // 0x8020A398
 f64    fn_8033F204(f64 x);                                               // 0x8033F204 (natural log)
 
 extern u8  gWorldState[];           // 0x803E6D00
@@ -447,7 +447,7 @@ void fn_801F487C(void) {
 // Sets the master volume (clamped to 0..1): stores it, rescales the two reserved voices' levels
 // (+0x70 / +0x184 when their enable flags are set) and every voice of type 3..5's +0x28 from its
 // +0x24 base value. Restores the audio busy flag afterwards.
-void fn_801FF910(f32 v) {
+void Audio_SetMasterVolume(f32 v) {
     f32 vol = 0.0f;
     if (v < 0.0f) {
         vol = 0.0f;
@@ -506,10 +506,10 @@ void fn_801B4944(u8* obj, s32 mode) {
         }
         s32 handle = *(s32*)(obj + 0xAC);
         if (handle != -1) {
-            fn_8020A398(handle);
+            SoundVoiceHandle_Release(handle);
             *(s32*)(obj + 0xAC) = -1;
         }
-        fn_801ED130(obj + 0x94);
+        EffectRows_FreeAllItems(obj + 0x94);
     }
 
     if (owner != NULL && !(*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x40) &&

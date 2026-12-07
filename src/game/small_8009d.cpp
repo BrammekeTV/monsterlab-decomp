@@ -247,7 +247,7 @@ void AstralObstacleList_Free(u8* p) {
 
 // 0x8009BB8C
 // Returns 1 if the hash key (r4) is in the table at gAstralObstacleList (count +0xC, list +0x8), else 0.
-s32 fn_8009BB8C(s32 unused, u32 key) {
+s32 AstralObstacleList_Contains(s32 unused, u32 key) {
     (void)unused;
     s32 count = *(s32*)(gAstralObstacleList + 0xC);
     u32* ids = *(u32**)(gAstralObstacleList + 0x8);

@@ -25,7 +25,7 @@ void  fn_8017514C(s32 a);                                                   // 0
 void fn_80175C48(void);                                                   // 0x80175C48
 void  fn_801873C0(void* a, s32 b, s32 c);                                   // 0x801873C0
 u8*   fn_801D66B4(void);                                                    // 0x801D66B4
-void  fn_801D66C4(f32 a, f32 b);                                            // 0x801D66C4
+void  Camera_SetAspect(f32 a, f32 b);                                            // 0x801D66C4
 u8*   fn_801D6D78(void);                                                    // 0x801D6D78
 void  fn_801E361C(u8* p);                                                   // 0x801E361C
 void  fn_801E3CFC(u8* p);                                                   // 0x801E3CFC
@@ -342,7 +342,7 @@ void HardwareLights_Reset(u8* arg0) {
     *(f32*)(mat + 0x28) = *(f32*)(t + 0x4);
     *(f32*)(mat + 0x2C) = *(f32*)(t + 0x8);
     f32 scale = *(f32*)(*(u8**)(arg0 + 0x48) + 0x20);
-    fn_801D66C4(*(f32*)(fn_801D66B4() + 0x8), 3.0f * scale);
+    Camera_SetAspect(*(f32*)(fn_801D66B4() + 0x8), 3.0f * scale);
     fn_801719DC(*(void**)(arg0 + 0x48));
     fn_801514D4();
     fn_80154294();

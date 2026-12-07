@@ -96,7 +96,7 @@ s32 fn_8009F6F8(u8* p, u32 key) {
 
 // Stores the half-width-style scale: screen width times a float constant.
 // 0x801FCD64
-void fn_801FCD64(void) {
+void UpdateScreenWidthScale(void) {
     gScreenWidthScale = (f32)gScreenWidth * lbl_80600314;
 }
 

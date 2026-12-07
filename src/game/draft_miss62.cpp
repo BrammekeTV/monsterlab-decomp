@@ -53,7 +53,7 @@ void fn_80116CA8(u8* p);                   // 0x80116CA8
 void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
 void fn_8015B7D4(void);                    // 0x8015B7D4
 void fn_8016FB20(void* cam);               // 0x8016FB20
-void fn_80170044(void* cam);               // 0x80170044
+void CameraStack_Pop(void* cam);               // 0x80170044
 void fn_8012112C(void);                    // 0x8012112C
 void fn_800526D0(u8* out);                 // 0x800526D0 (leaf, takes an out matrix)
 void fn_800557B4(u8* out);                 // 0x800557B4
@@ -74,7 +74,7 @@ u8* fn_8019BF64(u8* container, u32 hash);  // 0x8019BF64
 void LabScan_UpdateTargetPick(u8* self, f32 dt);        // 0x80125970
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
-void* fn_800E60BC(void);                   // 0x800E60BC
+void* World_FindEntityType16(void);                   // 0x800E60BC
 void ScopedLockCtor(u8* l);                // 0x801F5384
 void ScopedLockDtor(u8* l, s32 flags);     // 0x801F53B0
 void TextureDescribe(void* a0, s32 a1);        // 0x80169C6C
@@ -82,7 +82,7 @@ void WorldLoadLevelFiles(u8* w, s32 level, const char* dir, const char* name);  
 u8* GetGlobalSettings(void);               // 0x801D2BF8
 
 u8* fn_800E5684(u8* p);                     // 0x800E5684
-u8* fn_800E4D7C(u32 a0);                   // 0x800E4D7C
+u8* World_FindObjectKind15(u32 a0);                   // 0x800E4D7C
 
 void* ScreenSetsCurrent(void* sets);       // 0x8018D1E4
 void* ScreenSet_FindScreen(void* set, u32 hash);    // 0x80198E68
@@ -270,7 +270,7 @@ void fn_80121254(u8* arg0) {
     fn_800446BC(lbl_8047C640, *(s32*)arg0);
     fn_80151644(0x98, 4, q);
     fn_800446BC(lbl_8047C640, 0);
-    fn_80170044(lbl_805FB75C);
+    CameraStack_Pop(lbl_805FB75C);
 }
 
 // True when the four floats at +0x80..+0x8C of a UI element are all within +-0.0001 of zero.
@@ -346,10 +346,10 @@ void fn_801260C8(void) {
     if (found) {
         u8* cam = *(u8**)(lbl_803C4298 + 0x4);
         (*(void (**)(void*, s32))(*(u8**)cam + 0x50))(cam, 0);
-        u8* obj = (u8*)fn_800E60BC();
+        u8* obj = (u8*)World_FindEntityType16();
         if (obj != NULL) {
             obj[0x54] = 1;
-            u8* other = fn_800E4D7C((u32)(uintptr_t)fn_800E5684(obj))  /* lint:ok r3 passthrough */;
+            u8* other = World_FindObjectKind15((u32)(uintptr_t)fn_800E5684(obj))  /* lint:ok r3 passthrough */;
             if (other != NULL) other[0x54] = 0;
             cam = *(u8**)(lbl_803C4298 + 0x4);
             (*(void (**)(void*))(*(u8**)cam + 0x10))(cam);

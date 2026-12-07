@@ -16,7 +16,7 @@ extern "C" void SegmentRing_GetPosition(u8*, u8*);
 extern "C" void SegmentRing_PopFront(u8*, s32);
 
 extern "C" void fn_800E04CC(u8*);
-extern "C" void fn_801F31A8(void);
+extern "C" void Movie_Shutdown(void);
 
 extern "C" void fn_801C7E9C(u8*, u8*);
 extern "C" void NodePool_FreeItem(void*, void*);
@@ -75,7 +75,7 @@ extern "C" void fn_800DE4DC(u8* a3) { fn_800E04CC(a3 + 0x68); }
 // 0x8010A374
 extern "C" void fn_8010A374(void) {
     gFlag805FB948 = 0;
-    fn_801F31A8();
+    Movie_Shutdown();
 }
 
 // 0x801C85E0

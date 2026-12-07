@@ -69,7 +69,7 @@ void Challenge_ReleaseSlot(u8* p, s32 slot) {
 
 // 0x801B8040
 // Initializes a MoveEntityTask: from point (a), to point (b), duration dur (+0x28 = 1/dur), mode flag, owner.
-u8* fn_801B8040(u8* p, f32* a, f32* b, u32 owner, s32 flag, f32 dur) {
+u8* MoveEntityTask_InitRecord(u8* p, f32* a, f32* b, u32 owner, s32 flag, f32 dur) {
     *(u16*)(p + 0x78) = 0xFFFF;
     *(u16*)(p + 0x7a) = 0xFFFF;
     *(u16*)(p + 0x7c) = 0xFFFF;

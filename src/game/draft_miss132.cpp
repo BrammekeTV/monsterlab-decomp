@@ -50,7 +50,7 @@ void  fn_8010B16C(u8* p);                                             // 0x8010B
 void* SegmentPath_Delete(void* p, s32 del);                                  // 0x8010B184
 u8*   NISCamera_GetProp(u8* p);                                             // 0x800E4BFC
 void fn_800E4CB0(u8* arg0);                                      // 0x800E4CB0
-u8*   fn_800E4D7C(u32 a0);                                            // 0x800E4D7C
+u8*   World_FindObjectKind15(u32 a0);                                            // 0x800E4D7C
 void  AnimActor_Update(u8* obj, f32 t);                                    // 0x8018A948
 
 u8*   AnimDefFindByHandle(u8* defs, s32 idx);                                 // 0x801AC184
@@ -422,7 +422,7 @@ u8* fn_80099AF4(u8* arg0) {
     }
     AstralRift_SetupZone(arg0);
     AstralObstacleList_Collect(arg0 + 0x180);
-    u8* prop = fn_800E4D7C(0);  // TODO: asm passes whatever AstralObstacleList_Collect leaves in r3 (unknown)
+    u8* prop = World_FindObjectKind15(0);  // TODO: asm passes whatever AstralObstacleList_Collect leaves in r3 (unknown)
     u8* anim = AnimDefFindByHandle(*(u8**)(*(u8**)(NISCamera_GetProp(prop) + 0x9C) + 0x48), *(s32*)(prop + 0x5C));
     *(u32*)(anim + 0xC) |= 0x10000;
     *(u8*)(prop + 0x54) = 1;

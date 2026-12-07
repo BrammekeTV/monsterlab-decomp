@@ -15,7 +15,7 @@ u32   TrackPieceGroups_GetEntry(u8* a3, s32 a4);                              //
 u8*   TrackPieceGroups_PickFreeInEntry(u8* a0);                                       // 0x800C2028
 
 u8*   fn_8006FBDC(void);                                        // 0x8006FBDC
-u8*   fn_800E4D7C(u8* a0);                                      // 0x800E4D7C
+u8*   World_FindObjectKind15(u8* a0);                                      // 0x800E4D7C
 
 void  AttachedEffects_Update(u8* a, u8* b);                                // 0x801EC080
 
@@ -99,7 +99,7 @@ void SpiritDrums_BeginFailure(u8* arg0) {
 }
 
 // 0x8009B69C
-// Creates the scene object: takes the position from the prop at fn_800E4D7C, sets four state flags
+// Creates the scene object: takes the position from the prop at World_FindObjectKind15, sets four state flags
 // on its sub-object, syncs its transform, sets up the sub-object at +0x94 and stores a random
 // phase (fmod of 0 and 2*pi) at +0x2B4.
 u8* fn_8009B69C(u8* self) {
@@ -108,7 +108,7 @@ u8* fn_8009B69C(u8* self) {
     u8* obj = TrackPieceGroups_PickFreeInEntry((u8*)(uintptr_t)TrackPieceGroups_GetEntry(self, 0));
     f32 pos[3];
     s32 sp8;
-    u8* prop = fn_800E4D7C(fn_8006FBDC());
+    u8* prop = World_FindObjectKind15(fn_8006FBDC());
     typedef void (*FnC)(void*, void*, void*, f32);
     (*(FnC*)(*(u8**)prop + 0xC))(prop, pos, &sp8, lbl_805FDCCC);
     u8* sub = *(u8**)(obj + 0x4);

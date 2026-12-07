@@ -123,7 +123,7 @@ void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 
 void   fn_801C85E0(u8* mgr, u8* obj);                            // 0x801C85E0
 
-void   fn_8020A398(s32 handle);                                  // 0x8020A398
+void   SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 
 extern u8  gWorldState[];           // 0x803E6D00
 }
@@ -772,14 +772,14 @@ void Projectile_Destroy(u8* arg0) {
         }
         if (*(u8**)(arg0 + 0xA8) != NULL) fn_801C849C(gParticleEffectMgr, *(u8**)(arg0 + 0xA8));
         if (*(s32*)(arg0 + 0xAC) != -1) {
-            fn_8020A398(*(s32*)(arg0 + 0xAC));
+            SoundVoiceHandle_Release(*(s32*)(arg0 + 0xAC));
             *(s32*)(arg0 + 0xAC) = -1;
         }
     }
 
     (*(FnVirtDestroy*)(*(u8**)arg0 + 0x18))(arg0, 1);
     if (*(s32*)(arg0 + 0x250) != -1) {
-        fn_8020A398(*(s32*)(arg0 + 0x250));
+        SoundVoiceHandle_Release(*(s32*)(arg0 + 0x250));
         *(s32*)(arg0 + 0x250) = -1;
     }
     ScopedLockDtor(&lock, -1);

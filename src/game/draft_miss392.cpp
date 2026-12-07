@@ -9,7 +9,7 @@ u8*  AnimPose_Alloc(s32 kind, s32 count);                        // 0x8016B50C
 void fn_80155724(u8* m);                                      // 0x80155724
 void Rend_SetUniformScale(f32 scale);                                  // 0x801561C0
 void Sg_SubmitLight(void* handle, s32 idx);                      // 0x801727EC
-void fn_80175A0C(s32 idx, const f32* dir);                    // 0x80175A0C
+void GX_LoadLightDirection(s32 idx, const f32* dir);                    // 0x80175A0C
 void fn_801873C0(void* a, s32 b, s32 c);                      // 0x801873C0
 void Rend_NextDisplayList(void);                                       // 0x8014DE68
 s32  DisplayList_BytesWritten(void* p);                                    // 0x8015BA30
@@ -290,7 +290,7 @@ u8* fn_80174788(u8* arg0, s32 arg1) {
 // 0x80175A0C
 // Sends light direction `dir` (transformed by the 3x3 part of gViewMatrix and scaled) to the
 // GX transform unit as register block `idx`, followed by three constant vectors.
-void fn_80175A0C(s32 idx, const f32* dir) {
+void GX_LoadLightDirection(s32 idx, const f32* dir) {
     s32 base = idx * 0x10;
     f32 x = dir[0];
     f32 y = dir[1];
@@ -420,7 +420,7 @@ void SgDrawQueue_DrawList(u8* ctx, u8** list, s32 count) {
                 s32 c1;
                 s32 c2;
                 s32 c3;
-                fn_80175A0C(3, (const f32*)vec);
+                GX_LoadLightDirection(3, (const f32*)vec);
                 c0 = (s32)(lbl_805FF77C * *(f32*)(vec + 0xC));
                 c1 = (s32)(lbl_805FF77C * *(f32*)(vec + 0x10));
                 c2 = (s32)(lbl_805FF77C * *(f32*)(vec + 0x14));

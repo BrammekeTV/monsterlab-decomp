@@ -26,9 +26,9 @@ void UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debu
 
 void* MemAllocCounted(s32 n);                                     // 0x801D40E0
 
-void* fn_80209814(void* v);                                   // 0x80209814
+void* AudioListeners_Reset(void* v);                                   // 0x80209814
 
-void fn_8020A398(s32 handle);                                 // 0x8020A398
+void SoundVoiceHandle_Release(s32 handle);                                 // 0x8020A398
 }
 
 // fn_80198DE4 is defined in src/engine/small_8019.cpp with C++ linkage.
@@ -51,7 +51,7 @@ void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 
 void  GameLogDebug(const char* fmt, ...);                         // 0x8018D1FC (debug log)
 
-void  fn_8018D2B8(const char* fmt, ...);                         // 0x8018D2B8 (debug log)
+void  UILogDebugf(const char* fmt, ...);                         // 0x8018D2B8 (debug log)
 
 s32 fn_801987BC(u8* arg0, u8* arg1);                      // 0x801987BC
 
@@ -168,13 +168,13 @@ u32 /*0x06*/ UIScreen_Is_Pushed(u32 a0) {
 void UIScreen_Push(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStringBlock);
+        UILogDebugf(gUIStringBlock);
         return;
     }
     void* w;
     void* set2 = ScreenSetsCurrent(gScreenSets);
     if (set2 == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x40);
+        UILogDebugf(gUIStringBlock + 0x40);
         w = NULL;
     } else {
         w = ScreenSetFindWidget(set2, a0);
@@ -193,7 +193,7 @@ void UIScreen_Push(u32 a0) {
 void UIScreen_Pop(void) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStrPopNoActiveScreenSet);
+        UILogDebugf(gUIStrPopNoActiveScreenSet);
         return;
     }
     GameLogDebug(lbl_8038195C);
@@ -206,7 +206,7 @@ void UIScreen_Pop(void) {
 void UIScreen_PopScreen(u32 a0) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStrPopNoActiveScreenSet);
+        UILogDebugf(gUIStrPopNoActiveScreenSet);
         return;
     }
     GameLogDebug(gUIStrScreenPopTrace);
@@ -232,7 +232,7 @@ void UIScreen_SetVisibleFlag(u32 a0, u32 a1) {
     void* w = NULL;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStrNoActiveScreenSet);
+        UILogDebugf(gUIStrNoActiveScreenSet);
     } else {
         w = ScreenSetFindWidget(set, a0);
         if (w == NULL) {
@@ -259,7 +259,7 @@ void UIScreen_SetEnableFlag(u32 a0, u32 a1) {
     void* w = NULL;
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStrNoActiveScreenSet);
+        UILogDebugf(gUIStrNoActiveScreenSet);
     } else {
         w = ScreenSetFindWidget(set, a0);
         if (w == NULL) {
@@ -310,7 +310,7 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         case 1: *(u8**)(node + 0x138) = lbl_803832F4; break;
         case 2: *(u8**)(node + 0x138) = lbl_80383278; break;
         default:
-            fn_8018D2B8("UIScreenSet - Fixup unknown UISlider type ...\n");
+            UILogDebugf("UIScreenSet - Fixup unknown UISlider type ...\n");
             *(u8**)(node + 0x138) = lbl_803833E0;
             break;
         }
@@ -362,7 +362,7 @@ s32 UIScreen_Shutdown(u8* arg0) {
         }
     }
     if (*(s32*)(arg0 + 0x14C) != -1) {
-        fn_8020A398(*(s32*)(arg0 + 0x14C));
+        SoundVoiceHandle_Release(*(s32*)(arg0 + 0x14C));
         *(s32*)(arg0 + 0x14C) = -1;
     }
     UIFree(arg0);
@@ -453,7 +453,7 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
     void* v;
 
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(arg0 + 0x14C) = -1;
     }
     if (arg1 == NULL) {
@@ -464,7 +464,7 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
         if (gVoiceSfxHandle == NULL) {
             v = MemAllocCounted(1);
             if (v != NULL) {
-                v = fn_80209814(v);
+                v = AudioListeners_Reset(v);
             }
             gVoiceSfxHandle = v;
         }

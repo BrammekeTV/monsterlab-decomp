@@ -51,7 +51,7 @@ void ConversationAimCamera(void);                                         // 0x8
 void ConversationCameraUpdate(f32 a0);                                       // 0x80050EB0
 u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
 u8* fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
-void* fn_800E60BC(void);                                        // 0x800E60BC
+void* World_FindEntityType16(void);                                        // 0x800E60BC
 void* QuestFormatIconName(s8 arg0);                                          // 0x8011ECCC
 u8*  fn_801265F4(void);                                         // 0x801265F4
 void EventTargetList_FireNext(void);                                         // 0x80126808
@@ -230,7 +230,7 @@ void Wii_PlayConversationIntro(BOOL a0) {
         ConversationAimCamera();
         break;
     }
-    u8* o = (u8*)fn_800E60BC();
+    u8* o = (u8*)World_FindEntityType16();
     if (o != NULL) {
         *(u8*)(o + 0x54) = 0;
     }

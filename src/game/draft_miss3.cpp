@@ -179,7 +179,7 @@ u8* SphereGraph_Delete(u8* p, s32 del) {
 
 // 0x800E4D7C
 // Finds the first object of kind 0xF in any loaded zone (zones 0..count); NULL when there is none.
-u8* fn_800E4D7C(u32 a0) {
+u8* World_FindObjectKind15(u32 a0) {
     (void)a0;
     u8* found = NULL;
     for (s32 zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4) && found == NULL; zone++) {

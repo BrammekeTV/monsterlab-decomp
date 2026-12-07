@@ -76,7 +76,7 @@ void fn_800D8114(u8* arg0) {
 
 // 0x800E60BC
 // Scans the loaded zones for the first zone entity whose type field is 0x10 and returns it (NULL if none).
-void* fn_800E60BC(void) {
+void* World_FindEntityType16(void) {
     u8* found = NULL;
     s32 zone = 0;
     while (zone <= *(s32*)(*(u8**)gWorldState + 0x4) && found == NULL) {
@@ -201,7 +201,7 @@ void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
 
 // 0x8003E000
 // Looks up two fixed characters, binds each to its arg with CharacterSetMonster and stores the results in gStoredFighterA/20.
-void fn_8003E000(u8* arg0, u8* arg1, u8* arg2) {
+void Battle_StoreFighters(u8* arg0, u8* arg1, u8* arg2) {
     u8* c1 = (u8*)CharacterFind((s32)0x9C2CDBD4u);
     u8* c2 = (u8*)CharacterFind((s32)0xE9A6975Bu);
     CharacterSetMonster(c1, arg1);

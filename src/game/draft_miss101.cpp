@@ -192,7 +192,7 @@ void fn_8017A56C(void) {
 
 // 0x80182A1C
 // Create the four 0xD20-byte records stored in gPassStateRecords and initialise each one.
-void fn_80182A1C(void) {
+void PassStateRecords_Create(void) {
     s32 i;
     u8* rec;
 

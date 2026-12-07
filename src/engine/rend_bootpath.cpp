@@ -5,7 +5,7 @@
 #include "revolution.h"
 
 extern "C" {
-void fn_80151264(void);                 // 0x80151264: re-sends the fog registers
+void GX_SendFogRange(void);                 // 0x80151264: re-sends the fog registers
 void fn_8015A5A4(u8* p, s32 a);         // 0x8015A5A4: derives sizes of an image header and allocates its data
 
 extern f32 lbl_80401030[6];             // 0x80401030: projection as GX takes it (6 values)
@@ -36,7 +36,7 @@ extern "C" void fn_801567CC(f32 halfX, f32 halfY, f32 n, f32 f) {
     for (int i = 0; i < 6; i++) GXWGFifo._f32 = lbl_80401030[i];
     GXWGFifo._u32 = 0;
 
-    if (gFogEnabled) fn_80151264();
+    if (gFogEnabled) GX_SendFogRange();
 }
 
 // 0x801499F8
@@ -115,7 +115,7 @@ extern "C" void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     for (int i = 0; i < 6; i++) GXWGFifo._f32 = lbl_80401030[i];
     GXWGFifo._u32 = 1;
 
-    if (gFogEnabled) fn_80151264();
+    if (gFogEnabled) GX_SendFogRange();
 }
 
 extern "C" {

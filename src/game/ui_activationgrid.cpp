@@ -15,7 +15,7 @@ u8*    fn_8019552C(u8* list, s32 index);                       // 0x8019552C (le
 
 s32   fn_8019555C(u8* list);                                  // 0x8019555C (leaf; element count)
 
-void  fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8
+void  UILogDebugf(const char* fmt, ...);                      // 0x8018D2B8
 
 void  UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 }
@@ -51,14 +51,14 @@ static inline u8* GridCell(u8* grid, s32 x, s32 y) {
         row = *Slot(list, x);
     }
     if (row == NULL) {
-        fn_8018D2B8(kBadIndex, x, y);
+        UILogDebugf(kBadIndex, x, y);
         return NULL;
     }
     if (fn_8019555C(row) > y) {
         cellSlot = Slot(row, y);
     }
     if (cellSlot == NULL) {
-        fn_8018D2B8(kBadIndex, x);
+        UILogDebugf(kBadIndex, x);
         return NULL;
     }
     return *cellSlot;
@@ -75,12 +75,12 @@ s32 UIActivationGrid_GetCurrentIndex(void) {
     }
     set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x40);
+        UILogDebugf(gUIStringBlock + 0x40);
         el = NULL;
     } else {
         s32 idx = *(s32*)(set + 0x60);
         if (idx <= 0) {
-            fn_8018D2B8(gUIStringBlock + 0x14C);
+            UILogDebugf(gUIStringBlock + 0x14C);
             el = NULL;
         } else {
             el = *(u8**)(set + idx * 4 + 0x3C);
@@ -95,7 +95,7 @@ s32 UIActivationGrid_GetCurrentIndex(void) {
     {
         u8* sub = *(u8**)(el + 0x144);
         if (sub == NULL) {
-            fn_8018D2B8(gUIStringBlock + 0x190);
+            UILogDebugf(gUIStringBlock + 0x190);
             return -1;
         }
         return (s32)UIActivationGrid_GetIndex(sub);
@@ -112,12 +112,12 @@ void UIActivationGrid_SetCurrentIndex(s32 a0) {
     }
     set = (u8*)ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x40);
+        UILogDebugf(gUIStringBlock + 0x40);
         el = NULL;
     } else {
         s32 idx = *(s32*)(set + 0x60);
         if (idx <= 0) {
-            fn_8018D2B8(gUIStringBlock + 0x14C);
+            UILogDebugf(gUIStringBlock + 0x14C);
             el = NULL;
         } else {
             el = *(u8**)(set + idx * 4 + 0x3C);
@@ -129,7 +129,7 @@ void UIActivationGrid_SetCurrentIndex(s32 a0) {
     if (el != NULL) {
         u8* sub = *(u8**)(el + 0x144);
         if (sub == NULL) {
-            fn_8018D2B8(gUIStringBlock + 0x1F8);
+            UILogDebugf(gUIStringBlock + 0x1F8);
             return;
         }
         UIActivationGrid_SetIndex(sub, a0);
@@ -373,14 +373,14 @@ void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
             cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), old_x);
         }
         if (cell == NULL) {
-            fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, cur_y);
+            UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, cur_y);
             spr = NULL;
         } else {
             if (fn_8019555C(cell) > cur_y) {
                 sub = fn_8019552C(cell, cur_y);
             }
             if (sub == NULL) {
-                fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
+                UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
                 spr = NULL;
             } else {
                 spr = *(u8**)sub;
@@ -401,14 +401,14 @@ void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
             cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), arg1);
         }
         if (cell == NULL) {
-            fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, arg2);
+            UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, arg2);
             a3 = NULL;
         } else {
             if (fn_8019555C(cell) > arg2) {
                 sub = fn_8019552C(cell, arg2);
             }
             if (sub == NULL) {
-                fn_8018D2B8("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
+                UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
                 a3 = NULL;
             } else {
                 a3 = *(u8**)sub;

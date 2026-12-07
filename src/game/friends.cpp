@@ -67,7 +67,7 @@ void  fn_80142470(void);                                             // 0x801424
 
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void* fn_80209814(void* v);                                          // 0x80209814
+void* AudioListeners_Reset(void* v);                                          // 0x80209814
 
 s32   fn_802FA5BC(u8* rec, u64 code);                                // 0x802FA5BC
 
@@ -187,7 +187,7 @@ void FriendCodeInputInit(void) {
 void FriendCodeInputClickedKey(BOOL a0) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xCA084594u, 0, 0, 0, 0, 0);

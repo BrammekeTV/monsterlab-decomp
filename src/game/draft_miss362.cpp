@@ -7,7 +7,7 @@ u8*  GetGlobalSettings(void);                                    // 0x801D2BF8
 u32  RandomU32(void);                                            // 0x80143460
 void fn_80188EDC(const char* text, s32* w, s32* h);              // 0x80188EDC
 void fn_80188F00(const char* fmt, ...);                          // 0x80188F00
-s32  fn_80139514(void* a, void* b);                              // 0x80139514
+s32  CollectedTriangles_Add(void* a, void* b);                              // 0x80139514
 void fn_8016CA24(void* a, void* query, void* cb, void* result);  // 0x8016CA24
 
 extern u8  gWorldState[];       // 0x803E6D00
@@ -112,7 +112,7 @@ void fn_80139684(u8* unused, f32* from, u8* result, f32 dt) {
                 u8* sub = *(u8**)(*(u8**)(e + 0x4C) + 0x1C);
                 if (sub != NULL) {
                     res.entity = e;
-                    fn_8016CA24(sub, query, (void*)fn_80139514, &res);
+                    fn_8016CA24(sub, query, (void*)CollectedTriangles_Add, &res);
                     if (res.hit[6] < 1.1f && result != NULL) {
                         *(f32*)(result + 0x0)  = res.hit[0];
                         *(f32*)(result + 0x4)  = res.hit[1];

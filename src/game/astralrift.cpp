@@ -117,7 +117,7 @@ u8*     NISCamera_GetProp(u8* p);                                     // 0x800E4
 
 void    fn_800E4CB0(u8* arg0);                                  // 0x800E4CB0
 
-u8*     fn_800E4D7C(u32 a0);                                    // 0x800E4D7C
+u8*     World_FindObjectKind15(u32 a0);                                    // 0x800E4D7C
 
 void    AnimActor_Update(u8* obj, f32 t);                            // 0x8018A948
 
@@ -619,7 +619,7 @@ void* AstralRift_FindFollowCamera(u8* p) {
 
 // 0x8009A548
 // Actor setup: when lbl_803462C8[0] > lbl_805FDC50 stores lbl_803462C8[ray index] at +0x8C; runs
-// AstralRift_SetupZone and AstralObstacleList_Collect, then sets flags on the child object from fn_800E4D7C.
+// AstralRift_SetupZone and AstralObstacleList_Collect, then sets flags on the child object from World_FindObjectKind15.
 void AstralRift_ResetGame(u8* arg0) {
     AstralRift_Clear(arg0);
     void* ray = NULL;  // RaySceneTest ignores its argument
@@ -629,7 +629,7 @@ void AstralRift_ResetGame(u8* arg0) {
     AstralRift_SetupZone(arg0);
     AstralObstacleList_Collect(arg0 + 0x180);
     // r3 for this call is not set by the asm (AstralObstacleList_Collect returns void), so it is passed as 0.
-    u8* p = fn_800E4D7C(0);
+    u8* p = World_FindObjectKind15(0);
     u8* c = NISCamera_GetProp(p);
     u8* child = AnimDefFindByHandle(*(u8**)(*(u8**)(c + 0x9C) + 0x48), *(s32*)(p + 0x5C));
     *(s32*)(child + 0xC) |= 0x10000;

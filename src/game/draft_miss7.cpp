@@ -44,13 +44,13 @@ u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94
 void   fn_801D6780(void);                                        // 0x801D6780
 void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
 
-u32 fn_801F2C10(u32 key);                                    // 0x801F2C10
-void   fn_801F357C(void);                                        // 0x801F357C
+u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
+void   Movie_PumpPackets(void);                                        // 0x801F357C
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 s32    fn_801F525C(void);                                        // 0x801F525C
 
-void   fn_8020B024(f32 v);                                       // 0x8020B024
+void   SetMusicLevelClamped(f32 v);                                       // 0x8020B024
 void   fn_8020B078(f32 v);                                       // 0x8020B078
 
 extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the world tuning record)
@@ -220,8 +220,8 @@ void fn_8000B6A0(u8* arg0, s32 arg1) {
             return;
         }
         if (*(s32*)(arg0 + 0x18) != 6 || *(u8*)(arg0 + 0x1D) != 0x43) {
-            if (fn_801F525C() == 0) fn_801F357C();
-            if (EventPost(0x65, NULL) == NULL) fn_801F2C10(-0x5FC00);
+            if (fn_801F525C() == 0) Movie_PumpPackets();
+            if (EventPost(0x65, NULL) == NULL) EventQueue_InsertSorted(-0x5FC00);
             fn_801F3BB8();
         }
     }
@@ -229,7 +229,7 @@ void fn_8000B6A0(u8* arg0, s32 arg1) {
 
 // 0x80013F8C
 // Maps three 0..10 settings from the record onto the audio/shadow tuning: the first two go to
-// fn_8020B024 / fn_8020B078 (as 0..1), the third (+0xC) drives a two-segment curve through the
+// SetMusicLevelClamped / fn_8020B078 (as 0..1), the third (+0xC) drives a two-segment curve through the
 // world tuning values (+0x1A84 clamped to 1..1.4, +0x1A88 clamped to -0.15..0.15) into table lbl_8040D500.
 void fn_80013F8C(u8* arg0) {
     u32 s2 = *(u32*)(arg0 + 0xC);
@@ -239,7 +239,7 @@ void fn_80013F8C(u8* arg0) {
     u32 s0 = *(u32*)(arg0 + 0x0);
     u32 c0 = 10;
     if (s0 < 10) c0 = s0;
-    fn_8020B024((f32)c0 / 10.0f);
+    SetMusicLevelClamped((f32)c0 / 10.0f);
     u32 s1 = *(u32*)(arg0 + 0x8);
     u32 c1 = 10;
     if (s1 < 10) c1 = s1;

@@ -20,7 +20,7 @@ void  PortHookJump(const u32* pc, u32 op, u32 a, u32 b, s32 taken);             
 u32   fn_801E2368(u8* code);                                         // 0x801E2368 (first word has opcode 1)
 u32   fn_801E2380(u32 value, u32 width, u32 shift);                  // 0x801E2380 (bit field extract)
 u32   fn_801E239C(s32 word);                                         // 0x801E239C (signed 12-bit jump offset)
-u32   fn_801E23B0(u32 idx);                                          // 0x801E23B0 (gScriptFuncs[idx].type, 0 if idx == -1)
+u32   ScriptFunc_GetType(u32 idx);                                          // 0x801E23B0 (gScriptFuncs[idx].type, 0 if idx == -1)
 s32   fn_801E23D8(s32 type);                                         // 0x801E23D8 (gScriptSigs[type] kind)
 void  fn_801E2400(u32 idx, void* a);                                 // 0x801E2400 (tail call gScriptFuncs[idx].fn(a))
 s32   fn_801E2420(s32 type);                                         // 0x801E2420 (gScriptSigs[type] argument count)
@@ -168,7 +168,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
         if (op == 0x16) {
             // Call a script function through its signature.
             u32 funcIdx = fn_801E2380(word, 12, 16);
-            u32 type = fn_801E23B0(funcIdx);
+            u32 type = ScriptFunc_GetType(funcIdx);
             if (fn_801E23D8((s32)type) == -2) {
                 u32 buf[9];
                 switch (type) {

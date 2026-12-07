@@ -103,9 +103,9 @@ void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                             
 
 void* MemAllocCounted(s32 n);                                                              // 0x801D40E0
 
-void* fn_80209814(void* v);                                                            // 0x80209814
+void* AudioListeners_Reset(void* v);                                                            // 0x80209814
 
-void  fn_8020A398(s32 handle);                                                         // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                                         // 0x8020A398
 
 s32   SoundVoice_IsActive(s32 handle);                                                         // 0x8020A9A8
 
@@ -184,7 +184,7 @@ extern "C" {
 static inline void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -396,7 +396,7 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
     }
     if (allFull != 0 || *(f32*)(arg0 + 0x6C) < lbl_805FCBB0) {
         EnsureVoiceSfxHandle();
-        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) != 0) fn_8020A398(*(s32*)(arg0 + 0x98));
+        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) != 0) SoundVoiceHandle_Release(*(s32*)(arg0 + 0x98));
         *(s32*)(arg0 + 0x98) = -1;
         EventSend(gEventMgr, *(void**)(arg0 + 0x9C), NULL, 0x7A104E9Du, 0, 0, 1, 0);
         for (s32 i = 0; i < 3; i++) {
@@ -458,7 +458,7 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
         }
     } else if (*(s32*)(arg0 + 0x90) == 0) {
         EnsureVoiceSfxHandle();
-        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) != 0) fn_8020A398(*(s32*)(arg0 + 0x98));
+        if (SoundVoice_IsActive(*(s32*)(arg0 + 0x98)) != 0) SoundVoiceHandle_Release(*(s32*)(arg0 + 0x98));
         *(s32*)(arg0 + 0x98) = -1;
     }
 }

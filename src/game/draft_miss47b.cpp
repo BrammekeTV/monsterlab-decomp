@@ -12,7 +12,7 @@ extern "C" {
 extern "C" {
 void*   ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18
-void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
+void    UILogDebugf(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                              // 0x801EB708 (hash -> name for logs)
 
@@ -39,7 +39,7 @@ static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {

@@ -294,7 +294,7 @@ BOOL EntityRefreshLinks(void* entity) {
 // 0x80128C20
 // Tears down a loaded world: clears the ready flags and game tables, releases zone objects
 // and the shared zone lists, and frees the slot / zone arrays.
-void fn_80128C20(u8* arg0) {
+void World_Teardown(u8* arg0) {
     if (*(u8*)(arg0 + 4) == 0) return;
 
     fn_80132F04(arg0);

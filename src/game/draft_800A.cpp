@@ -36,7 +36,7 @@ f32   fn_8018BE30(u8* p, f32 t);                                 // 0x8018BE30
 void  AnimPlayer_SetTimeFraction(u8* p, f32 t);                                 // 0x8018BEA4
 u8*   fn_8018C39C(u8* p, s32 idx);                               // 0x8018C39C
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
-void* fn_80209814(void* v);                                      // 0x80209814
+void* AudioListeners_Reset(void* v);                                      // 0x80209814
 s32   fn_80336BF8(u8* file, const char* fmt, ...);               // 0x80336BF8
 void  fn_8033B09C(void);                                         // 0x8033B09C
 void  operator_delete(void* p);                                  // 0x801D426C
@@ -71,7 +71,7 @@ static void SetMoveFlags(u8* t) {
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }

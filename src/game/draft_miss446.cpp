@@ -12,7 +12,7 @@ extern "C" {
 // 0x801D7270
 // Lazily creates the quad record pool at gQueuedQuadRecords, then copies the three vertex positions
 // (arg1, arg2, arg3 as f32 triples) and the 32-bit flags word (arg4) into a new record.
-void fn_801D7270(u8* arg0, f32* arg1, f32* arg2, f32* arg3, u32 arg4) {
+void DebugQuad_Queue(u8* arg0, f32* arg1, f32* arg2, f32* arg3, u32 arg4) {
     if (gQueuedQuadRecords == NULL) {
         u8* pool = (u8*)MemAllocDefault(0x2C);
         gQueuedQuadRecords = pool;

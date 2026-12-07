@@ -15,7 +15,7 @@ void  Stitching_Objects_Register(u8* p);                                       /
 void   fn_800C8300(u8* p);                                       // 0x800C8300
 void  Stitching_Score_Recompute(u8* p);                                       // 0x800C8A74
 void  fn_800712B4(void);                                        // 0x800712B4
-void  fn_8020A398(s32 handle);                                  // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 s32   RaySceneTest(void* ray);                                  // 0x80070458
 }
 
@@ -126,7 +126,7 @@ void Stitching_Bug_StopSkitterSound(void* a0) {
     gSkitterSoundUsers = gSkitterSoundUsers - 1;
     if (gSkitterSoundUsers <= 0) {
         if (gSkitterSoundHandle != -1) {
-            fn_8020A398(gSkitterSoundHandle);
+            SoundVoiceHandle_Release(gSkitterSoundHandle);
             gSkitterSoundHandle = -1;
         }
     }
@@ -140,7 +140,7 @@ void Stitching_Bug_StopEatingSound(void* a0) {
     gEatingSoundUsers = gEatingSoundUsers - 1;
     if (gEatingSoundUsers <= 0) {
         if (gEatingSoundHandle != -1) {
-            fn_8020A398(gEatingSoundHandle);
+            SoundVoiceHandle_Release(gEatingSoundHandle);
             gEatingSoundHandle = -1;
         }
     }

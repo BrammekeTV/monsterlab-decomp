@@ -6,8 +6,8 @@ void fn_800446BC(void* cam, s32 v);                               // 0x800446BC
 u32  fn_8010A9F4(u8* p, s32 mask);                                // 0x8010A9F4
 void fn_8010AAE0(void);                                           // 0x8010AAE0
 void fn_8010AB0C(s32 a, s32 b);                                   // 0x8010AB0C
-void fn_8010AB3C(void);                                           // 0x8010AB3C
-void fn_8010AB70(void);                                           // 0x8010AB70
+void GX_DisableCopyFilter(void);                                           // 0x8010AB3C
+void GX_EnableCopyFilter(void);                                           // 0x8010AB70
 void Ribbon_BuildCameraFacingStrip(u8* p, s32 v);                                   // 0x8010ABA8
 void Ribbon_BuildVertexList(u8* p, s32 v);                                   // 0x8010AED8
 void Rend_LoadIdentityMatrix(void);                                           // 0x80155D70
@@ -15,7 +15,7 @@ extern u8 lbl_80404050[];  // 0x80404050 (gradient vertex buffers, 0x1B00 per se
 extern u8 lbl_80409150[];  // 0x80409150 (gradient color buffers, 0x900 per set)
 extern u8 lbl_8047C640[];  // 0x8047C640 (camera)
 }
-extern "C++" void fn_80154358(void);  // 0x80154358 (C++ linkage, defined in small_8015.cpp)
+extern "C++" void ShadowDepthWrite_Disable(void);  // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
 extern "C" {
 
@@ -59,9 +59,9 @@ void Ribbon_Render(u8* p) {
         s32 v = 0;
         fn_8010AAE0();
         fn_8010AB0C(1, 0);
-        fn_80154358();
+        ShadowDepthWrite_Disable();
         Rend_LoadIdentityMatrix();
-        fn_8010AB3C();
+        GX_DisableCopyFilter();
         u8* sub = *(u8**)(p + 0x34);
         if (sub != NULL) {
             v = *(s32*)(sub + 0x70);
@@ -74,8 +74,8 @@ void Ribbon_Render(u8* p) {
         } else {
             Ribbon_BuildCameraFacingStrip(p, v);
         }
-        fn_8010AB70();
-        fn_80154358();
+        GX_EnableCopyFilter();
+        ShadowDepthWrite_Disable();
         fn_8010AB0C(1, 1);
     }
 }

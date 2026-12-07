@@ -8,7 +8,7 @@ extern "C" {
 
 extern "C" {
 void* ScreenSetsCurrent(void* sets);                    // 0x8018D1E4
-void  fn_8018D2B8(const char* fmt, ...);                // 0x8018D2B8 (debug log)
+void  UILogDebugf(const char* fmt, ...);                // 0x8018D2B8 (debug log)
 void  UIDebugLog(const char* fmt, ...);                // 0x8018D370 (debug log)
 const char* FormatHashString(u32 hash);                      // 0x801EB708 (hash -> name for logs)
 void* UIScreenSet_FindSoundList(void* set, u32 hash);                 // 0x80198FCC
@@ -35,7 +35,7 @@ extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28 (combat part zone-loa
 extern u8 lbl_805FB030[];           // 0x805FB030
 extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 
-void  fn_800E6360(f32 dt);                              // 0x800E6360
+void  QuestCounterState_FrameUpdate(f32 dt);                              // 0x800E6360
 void  fn_8003CF7C(f32 dt);                              // 0x8003CF7C
 void  fn_8012570C(f32 dt);                              // 0x8012570C
 void  fn_800D3818(u8* objDb, f32 dt);                              // 0x800D3818
@@ -49,13 +49,13 @@ void  fn_801C3C2C(u8* p, f32 dt);                       // 0x801C3C2C
 void  fn_801B420C(void* p);                             // 0x801B420C
 void  fn_801D8BB4(u8* p, f32 dt);                       // 0x801D8BB4
 void  fn_801E28DC(u8* p, f32 dt);                       // 0x801E28DC
-u32   fn_801F2C10(u32 key);                             // 0x801F2C10
+u32   EventQueue_InsertSorted(u32 key);                             // 0x801F2C10
 BOOL  NetDriver_IsServerOrOffline(void);                                // 0x801F5220
 void fn_801DFB58(u8* cmd, s32 mode);                        // 0x801DFB58
 void  WorldTick(u8* world, f32 dt);                     // 0x8012AB00
 void  ZoneEffectsUpdate(void* effects, f32 dt);         // 0x801E97FC
 u8*   fn_8015EC9C(u8* tbl, f32 a, f32 b);               // 0x8015EC9C
-void  fn_8020B024(f32 v);                               // 0x8020B024
+void  SetMusicLevelClamped(f32 v);                               // 0x8020B024
 void  fn_8020B078(f32 v);                               // 0x8020B078
 void  fn_8020B160(f32 v);                               // 0x8020B160
 
@@ -76,7 +76,7 @@ void  PartSetHealth(PartInstance* p, s32 hp);
 u8*   MonsterCtor(u8* m);
 u8*   MonsterDtor(u8* m, s32 del);
 u8*   SaveGetCurrentMonster(u8* s);
-void  fn_8003E000(u8* a, u8* b, u8* c);                 // 0x8003E000
+void  Battle_StoreFighters(u8* a, u8* b, u8* c);                 // 0x8003E000
 void  fn_8003D964(u8* a);                               // 0x8003D964
 
 
@@ -169,12 +169,12 @@ void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
     u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
     u8* top;
     if (cur == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x40);
+        UILogDebugf(gUIStringBlock + 0x40);
         top = NULL;
     } else {
         s32 n = *(s32*)(cur + 0x60);
         if (n <= 0) {
-            fn_8018D2B8(gUIStringBlock + 0x14c);
+            UILogDebugf(gUIStringBlock + 0x14c);
             top = NULL;
         } else {
             top = *(u8**)(cur + 0x3c + n * 4);
@@ -284,10 +284,10 @@ static BOOL MoviePlayerReady(void) {
 
 // 0x800098F4
 // Per-frame game update. Flag bit 1 of +0x3C selects a reduced update (just fn_801214D8 and the
-// movie-player watchdog that fires fn_801F2C10 after 30 idle frames); otherwise ticks the loaded
+// movie-player watchdog that fires EventQueue_InsertSorted after 30 idle frames); otherwise ticks the loaded
 // zones, the world and the sub-systems (the zone/effect subsystems only when +0x4C is 0).
 void fn_800098F4(u8* g, f32 f1, f32 dt) {
-    fn_800E6360(dt);
+    QuestCounterState_FrameUpdate(dt);
     if (!((*(u32*)(g + 0x3C) >> 1) & 1)) {
         if (*(u8*)(g + 0x4C) == 0) {
             lbl_805FAE64 = 0.0f;
@@ -328,7 +328,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
         if (MoviePlayerReady()) {
             if (*(s32*)(g + 0x13C) > 0 && lbl_805FB9D0 != 0) {
                 lbl_805FAE68 = lbl_805FAE68 + 1;
-                if (lbl_805FAE68 > 0x1E) fn_801F2C10(0xFFFA0400u);
+                if (lbl_805FAE68 > 0x1E) EventQueue_InsertSorted(0xFFFA0400u);
             } else {
                 lbl_805FAE68 = 0;
             }
@@ -444,7 +444,7 @@ void fn_80013D54(u8* r) {
     *(u8*)(r + 0x10) = 0;
     *(u8*)(r + 0x11) = 0;
     *(s32*)(r + 0x0) = 4;
-    fn_8020B024((f32)4 / 10.0f);
+    SetMusicLevelClamped((f32)4 / 10.0f);
     *(s32*)(r + 0x8) = 5;
     fn_8020B078((f32)5 / 10.0f);
     *(s32*)(r + 0x4) = 7;
@@ -541,7 +541,7 @@ s32 fn_8001D104(u8* g) {
 
 // 0x8003D580
 // Resets the combat part-load bookkeeping, then restores every part of the two combatants to
-// full health (the second record only in online battles) and continues in fn_8003E000. When there
+// full health (the second record only in online battles) and continues in Battle_StoreFighters. When there
 // is no current battle (indices at gGame+0xD62C/0xD630 negative) it builds a preset monster 4
 // (field +0x44 = 6) to compare against the saved one, or calls fn_8003D964 without a saved monster.
 void fn_8003D580(u8* arg) {
@@ -575,7 +575,7 @@ void fn_8003D580(u8* arg) {
                 if (q != NULL) PartSetHealth(q, PartGetMaxHealth(q));
             }
         }
-        fn_8003E000(arg, recA, recB);
+        Battle_StoreFighters(arg, recA, recB);
         return;
     }
     if (SaveGetCurrentMonster(lbl_805FBBE0) == NULL) {
@@ -586,7 +586,7 @@ void fn_8003D580(u8* arg) {
     MonsterCtor(mon);
     MonsterBuildPreset(mon, 4);
     *(s32*)(mon + 0x44) = 6;
-    fn_8003E000(arg, SaveGetCurrentMonster(lbl_805FBBE0), mon);
+    Battle_StoreFighters(arg, SaveGetCurrentMonster(lbl_805FBBE0), mon);
     MonsterDtor(mon, -1);
 }
 

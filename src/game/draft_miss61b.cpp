@@ -33,13 +33,13 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 void fn_801F5528(void);
 
 void fn_801C9D74(u8* p);
-void fn_8020A6C8(void);
+void Audio_ResetVoiceRecords(void);
 void fn_801C3924(void* a0);
 void fn_801BDA0C(void* a0);
 void fn_801D8D7C(void);
 void fn_80169AA8(void* a0);
 void TextureDescribe(void* a0, s32 a1);
-void fn_80128C20(void* world);
+void World_Teardown(void* world);
 
 }
 
@@ -48,7 +48,7 @@ extern "C" {
 // 0x80122A10
 // Registers a 32-bit handle in the active list at gGame+0x1C4 (count at +0x1C0, max 0xFF) and
 // writes its slot index to p+0x40 (0xFF when the list is full).
-void fn_80122A10(u8* p, u32 handle) {
+void Game_RegisterHandle(u8* p, u32 handle) {
     u8* g = gGame;
     u8 count = g[0x1C0];
     for (u8 i = 0; i < count; i++) {
@@ -134,10 +134,10 @@ void fn_80126684(s32 v) {
 // Tears down the world-side objects when byte +5 is set, then clears the flags at +4 and +5.
 void fn_80129438(u8* p) {
     lbl_805FB210 = 0;
-    fn_80128C20(p);
+    World_Teardown(p);
     if (p[5] != 0) {
         fn_801C9D74(gParticleEffectMgr);
-        fn_8020A6C8();
+        Audio_ResetVoiceRecords();
         fn_801C3924(gEffectTable);
         fn_801BDA0C(gEffectEntryList);
     }

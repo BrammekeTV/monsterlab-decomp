@@ -15,7 +15,7 @@ u8*   PathTrackPiece_Delete(u8* p, s32 del);                               // 0x
 u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);            // 0x800C407C (base ctor)
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
-void* fn_80209814(void* v);                                      // 0x80209814
+void* AudioListeners_Reset(void* v);                                      // 0x80209814
 void  SawBlade_SendEvent(u8* p, u32 a);                                 // 0x800A71C8
 void  SawBlade_UpdateNeedle(u8* p);                                        // 0x800A75C8
 
@@ -225,7 +225,7 @@ void fn_800A5F8C(u8* p) {
     *(u8*)(p + 0x266) = 0;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v) v = fn_80209814(v);
+        if (v) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0x9189B7A9u, 0, 0, 0, 0, 0);

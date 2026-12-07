@@ -137,7 +137,7 @@ BOOL fn_801E6BD0(u8* obj, u32* handle) {
 
 // 0x801E6EB8
 // Inflates the zlib stream at +0xC of p in one call and closes it again.
-s32 fn_801E6EB8(u8* p) {
+s32 Zlib_InflateOnce(u8* p) {
     inflateInit_(p + 0xc, gStrZlibVersion, 0x38);
     inflate(p + 0xc, 0);
     inflateEnd(p + 0xc);
@@ -147,7 +147,7 @@ s32 fn_801E6EB8(u8* p) {
 // 0x801E6F08
 // One step of the streamed inflate on the zlib stream at +0xC. When the stream ends, closes it,
 // clears the global stream-active flag and zeroes the word at +0x78.
-s32 fn_801E6F08(u8* p) {
+s32 Zlib_InflateStep(u8* p) {
     if (*(s32*)(p + 0x14) == 0) {
         inflateInit_(p + 0xc, gStrZlibVersion, 0x38);
     }

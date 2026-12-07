@@ -235,7 +235,7 @@ u8*      fn_801F5408(void);                               // 0x801F5408
 void     fn_80132094(void);                                // 0x80132094 (bare blr in this build)
 void     fn_8012AAA4(u8* world);                           // 0x8012AAA4
 void     fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
-void*    fn_80109BE0(void* obj);                           // 0x80109BE0
+void*    IdNameRecord_Init(void* obj);                           // 0x80109BE0
 }
 
 extern "C" {
@@ -326,20 +326,20 @@ void* fn_80109174(void* p, s32 del) {
 
 // 0x80109BA4
 // Stores three floats (A, B, A) in lbl_803E69C8 and calls fn_8032F1E8 on gTextureSlots with
-// callback fn_80109BE0, tags 0x40 / 0x7D0 and t = A.
+// callback IdNameRecord_Init, tags 0x40 / 0x7D0 and t = A.
 void fn_80109BA4(void) {
     f32 a = lbl_805FEBF8;
     f32 b = lbl_805FEBFC;
     *(f32*)(lbl_803E69C8 + 0x0) = a;
     *(f32*)(lbl_803E69C8 + 0x4) = b;
     *(f32*)(lbl_803E69C8 + 0x8) = a;
-    fn_8032F1E8(gTextureSlots, (void (*)(void))fn_80109BE0, 0, 0x40, 0x7D0);
+    fn_8032F1E8(gTextureSlots, (void (*)(void))IdNameRecord_Init, 0, 0x40, 0x7D0);
 }
 
 // 0x80109BE0
 // Initializes a new object: id from gIdPool at +0, clears +4, +0x38 and +0x3C, and writes the
 // (argument-less) format string gIdNameFormat into the name buffer at +8.
-void* fn_80109BE0(void* obj) {
+void* IdNameRecord_Init(void* obj) {
     u8* o = (u8*)obj;
     *(void**)o = IdPoolNext(gIdPool);
     *(s32*)(o + 0x4) = 0;
@@ -411,7 +411,7 @@ void GameNetStartClientGame(void) {
 // 0x8010AB3C
 // Two-phase GX BP write: clears bit 0x08 of the shadow byte gGXShadowFlags and sends BP word 0xFE00C000
 // then 0 (no filter value).
-void fn_8010AB3C(void) {
+void GX_DisableCopyFilter(void) {
     gGXShadowFlags = (u8)(gGXShadowFlags & ~0x08);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000;
@@ -422,7 +422,7 @@ void fn_8010AB3C(void) {
 // 0x8010AB70
 // Two-phase GX BP write: sets bit 0x08 of the shadow byte gGXShadowFlags and sends BP word 0xFE00C000
 // then (gGXCopyFilter << 14) as the filter value.
-void fn_8010AB70(void) {
+void GX_EnableCopyFilter(void) {
     gGXShadowFlags = (u8)(gGXShadowFlags | 0x08);
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000;

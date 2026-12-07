@@ -33,10 +33,10 @@ BOOL fn_80058BE8(const f32* a, const f32* b);              // 0x80058BE8 (a < b)
 u8*  fn_80067844(u8* p);                    // 0x80067844 (leaf: pointer at +0x5C)
 void  fn_80082F20(u8* a3, u8* a4);           // 0x80082F20 (copies a Vec3)
 u32  fn_8010A9F4(u8* p, s32 mask);          // 0x8010A9F4 (leaf: p[0] & mask != 0)
-void fn_8010AB3C(void);                     // 0x8010AB3C
-void fn_8010AB70(void);                     // 0x8010AB70
+void GX_DisableCopyFilter(void);                     // 0x8010AB3C
+void GX_EnableCopyFilter(void);                     // 0x8010AB70
 void fn_80154318(void);                     // 0x80154318
-extern "C++" void fn_80154358(void);                     // 0x80154358
+extern "C++" void ShadowDepthWrite_Disable(void);                     // 0x80154358
 void fn_8016F6F0(u8* out, u8* p);           // 0x8016F6F0 (leaf)
 u32  fn_80174A60(s32 base, s32 i);          // 0x80174A60 (leaf: base + i*12 + 0x120)
 s32  fn_801CB938(void);                     // 0x801CB938 (leaf)
@@ -66,7 +66,7 @@ void UIEvent_SendToAllScreens(u32 a0);      // 0x80195104
 s32  PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 s32  TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
 void* MemAllocCounted(s32 n);                   // 0x801D40E0
-void* fn_80209814(void* v);                 // 0x80209814
+void* AudioListeners_Reset(void* v);                 // 0x80209814
 s32  BattleListActions(u8* stats, void* out);  // 0x8021415C
 s32  FighterStatsGet(u8* stats, s32 i);     // 0x80214950
 s32  PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
@@ -673,7 +673,7 @@ static void AnimEntryFire(u8* self, u8* e) {
         if (snd != 0) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = fn_80209814(v);
+                if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
             PlaySoundAt((void*)(uintptr_t)snd, 0, NULL, 0);
@@ -830,8 +830,8 @@ void fn_801CB414(u8* arg0, s32 arg1) {
                 first = 0;
                 lbl_805FB720 = 0;
                 lbl_805FB724 = 0;
-                fn_80154358();
-                fn_8010AB3C();
+                ShadowDepthWrite_Disable();
+                GX_DisableCopyFilter();
                 Rend_LoadIdentityMatrix();
             }
             if (fn_8010A9F4(arg0 + 0x20, 1) != 0) {
@@ -858,7 +858,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
     }
     BufferFree(recs);
     fn_80154318();
-    fn_8010AB70();
+    GX_EnableCopyFilter();
     if (first != 0) {
         lbl_805FB720 = 0;
         lbl_805FB724 = 0;

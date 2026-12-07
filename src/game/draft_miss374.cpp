@@ -20,7 +20,7 @@ void fn_80156CD8(void);                                         // 0x80156CD8 (e
 void fn_80156F40(s32 i);                                        // 0x80156F40
 void fn_80156F58(s32 i);                                        // 0x80156F58
 void ColorGrade_Apply(u8* a, u8* b);                                 // 0x80166FC4
-void fn_801649B4(u8* a, u8* b);                                 // 0x801649B4
+void FilmGrain_Draw(u8* a, u8* b);                                 // 0x801649B4
 void fn_80163C60(u8* a, u8* b);                                 // 0x80163C60
 void fn_80165EF0(u8* a, u8* b);                                 // 0x80165EF0
 u8*  Rend_BuildScreenGrid(s32 a);                                        // 0x80156AC0
@@ -270,7 +270,7 @@ void fn_801620BC(u8* mgr) {
         s32 state = *(s32*)(rec + 0xD0);
         if (state != 0 && state != 4) {
             switch (*(s32*)(rec + 0xC4)) {
-            case 0x10: fn_801649B4(gFrameFx, rec); break;
+            case 0x10: FilmGrain_Draw(gFrameFx, rec); break;
             case 0x11: fn_80163C60(gFrameFx, rec); break;
             case 0x12: fn_80165EF0(gFrameFx, rec); break;
             default: break;

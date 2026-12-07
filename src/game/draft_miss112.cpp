@@ -53,7 +53,7 @@ void  fn_80133698(u8* world, s32 zone);                                // 0x8013
 void  fn_80133840(u8* world, s32 zone);                                // 0x80133840
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
-BOOL  fn_801C6634(u8* col);                                            // 0x801C6634
+BOOL  ZoneRef_IsLoaded(u8* col);                                            // 0x801C6634
 s32   WaypointRef_IsValid(u8* key);                                            // 0x801C71EC
 u32   Zone_GetMemoryBudget(s32 n);                                              // 0x801D3A84
 void* MemAllocCounted(s32 n);                                              // 0x801D40E0
@@ -61,7 +61,7 @@ s32   fn_801E5F48(u8* pool, const char* name, u32 hash);               // 0x801E
 s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E6040
 s32   SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
 
-void* fn_80209814(void* v);                                            // 0x80209814
+void* AudioListeners_Reset(void* v);                                            // 0x80209814
 
 void* memset(void* p, int c, unsigned long n);
 
@@ -201,7 +201,7 @@ s32 NodeRef_IsValid(u8* ref) {
             col[1] = NodeRefByte1(w);
             *(s16*)(col + 2) = (s16)(u8)NodeRefNibble(w);
         }
-        if (fn_801C6634(col) == 0) return 0;
+        if (ZoneRef_IsLoaded(col) == 0) return 0;
     }
     return 1;
 }
@@ -453,7 +453,7 @@ void InitProgressScreen(u32 a0) {
     SetHitBoxes(0);
     if (gVoiceSfxHandle == NULL) {
         void* p = MemAllocCounted(1);
-        if (p != NULL) p = fn_80209814(p);
+        if (p != NULL) p = AudioListeners_Reset(p);
         gVoiceSfxHandle = p;
     }
     PlaySound(kHashAlertSound, 0, 0, 0, 0, 0);

@@ -1782,7 +1782,7 @@ static int DumpLevel(const char* path) {
 
 // ------------------------------------------------------------------------------------ catalog
 
-// StringHash: CRC-32 of the upper-cased name (the game's fn_80143A5C).
+// StringHash: CRC-32 of the upper-cased name (the game's Crc32CaseFolded).
 static u32 NameHash(const char* s) {
     u32 crc = 0xFFFFFFFFu;
     for (; *s != 0; s++) {

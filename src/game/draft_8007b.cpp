@@ -7,8 +7,8 @@ extern "C" {
 s32     PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
 
 void*   MemAllocCounted(s32 n);                                       // 0x801D40E0
-void*   fn_80209814(void* v);                                     // 0x80209814
-void    fn_8020A398(s32 handle);                                  // 0x8020A398
+void*   AudioListeners_Reset(void* v);                                     // 0x80209814
+void    SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 u32     SoundVoice_IsActive(s32 handle);                                  // 0x8020A9A8 (signature guessed)
 void SoundSetVolume(s32 id, f32 v);                                       // 0x8020B0AC (signature guessed)
 
@@ -18,11 +18,11 @@ extern void* gVoiceSfxHandle;    // 0x805FBBAC (voice SFX handle)
 
 // Entry layout: +0 sound, +4 owner, +8 id, +0xC handle (-1 = none).
 
-// Creates the voice SFX handle once (MemAllocCounted, then fn_80209814 if non-null).
+// Creates the voice SFX handle once (MemAllocCounted, then AudioListeners_Reset if non-null).
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -76,7 +76,7 @@ void PlayExperimentSoundAttached(void* owner, u32 id, s32 vol) {
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) != owner || *(u32*)(e + 8) != id) continue;
         s32 h = *(s32*)(e + 0xC);
-        if (h != -1) fn_8020A398(h);
+        if (h != -1) SoundVoiceHandle_Release(h);
         u8* snd = *(u8**)(e + 0);
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
@@ -96,7 +96,7 @@ void PlayExperimentSoundAtPropLocation(void* owner, u32 id, s32 vol) {
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) != owner || *(u32*)(e + 8) != id) continue;
         s32 h = *(s32*)(e + 0xC);
-        if (h != -1) fn_8020A398(h);
+        if (h != -1) SoundVoiceHandle_Release(h);
         u8* snd = *(u8**)(e + 0);
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
@@ -115,7 +115,7 @@ void PlayExperimentSound(void* owner, u32 id, s32 vol) {
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(void**)(e + 4) != owner || *(u32*)(e + 8) != id) continue;
         s32 h = *(s32*)(e + 0xC);
-        if (h != -1) fn_8020A398(h);
+        if (h != -1) SoundVoiceHandle_Release(h);
         u8* snd = *(u8**)(e + 0);
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
@@ -131,7 +131,7 @@ void StopExperimentSound(void* owner, u32 id) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id) {
             s32 h = *(s32*)(e + 0xC);
             if (h != -1) {
-                fn_8020A398(h);
+                SoundVoiceHandle_Release(h);
                 *(s32*)(e + 0xC) = -1;
             }
         }
@@ -140,7 +140,7 @@ void StopExperimentSound(void* owner, u32 id) {
 
 // 0x80070D88
 // First matching entry: if it has a live handle, query it via SoundVoice_IsActive; otherwise 0.
-u32 fn_80070D88(void* owner, u32 id) {
+u32 ExperimentSound_IsPlaying(void* owner, u32 id) {
     u8* e = gExperimentSounds;
     for (s32 n = gExperimentSoundCount; n > 0; n--, e += 0x10) {
         if (*(void**)(e + 4) == owner && *(u32*)(e + 8) == id) {

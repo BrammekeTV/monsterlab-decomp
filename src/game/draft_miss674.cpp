@@ -33,7 +33,7 @@ f32 Vec3GetY(const Vec3* v);
 void Vec3ScaleBy(Vec3* v, const f32* s);                                                    // 0x80054A3C
 void Vec3SetY(Vec3* v, f32 y);
 void fn_80052638(void);                                                                  // 0x80052638
-void fn_8006FC04(void);                                                                     // 0x8006FC04
+void World_ClearEntryFlag0(void);                                                                     // 0x8006FC04
 s32 GrowJuiceSeed_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800ACAAC
 s32 GrowJuiceLauncher_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800AD5A8
 s32 GrowJuiceTentacle_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800AEF04
@@ -499,7 +499,7 @@ void Stitching_ResetGame(u8* p) {
     Stitching_FindCamera();
     fn_800D01C0();
     EventSendTo(gEventMgr, 0xD9D1E8B2u, NULL, 0x9B51AA64u, 0, 0);
-    fn_8006FC04();
+    World_ClearEntryFlag0();
     Stitching_SetupZone(p);
     *(f32*)(p + 0xA0) = lbl_805FE558;
     *(f32*)(p + 0x9C) = lbl_805FE558;

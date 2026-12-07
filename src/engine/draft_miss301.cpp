@@ -138,7 +138,7 @@ u32 fn_801E2380(u32 value, u32 width, u32 shift) {
 
 // Type of a script table entry; 0 when the index is -1 (no entry).
 // 0x801E23B0
-u32 fn_801E23B0(u32 idx) {
+u32 ScriptFunc_GetType(u32 idx) {
     if (idx == 0xFFFFFFFFu) {
         return 0;
     }

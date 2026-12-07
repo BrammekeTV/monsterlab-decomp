@@ -8,8 +8,8 @@
 extern "C" {
 void  RendClear(int flags, int a, int b, f32 depth);               // 0x801534F0
 void  fn_8016FB20(void*);                                          // 0x8016FB20
-void  fn_80170044(void*);                                          // 0x80170044
-void  fn_801B42B4(void*);                                          // 0x801B42B4
+void  CameraStack_Pop(void*);                                          // 0x80170044
+void  MemStats_Reset(void*);                                          // 0x801B42B4
 void  fn_801B420C(void*);                                          // 0x801B420C
 f32   TimerReset(u8* timer);                                       // 0x80142744
 s32   LoadingScreenTick(int, f32);                                 // 0x8000E254
@@ -27,7 +27,7 @@ void  UpdateZoneEntities(s32 zone);                                // 0x800108B8
 void  EngineRequestSuspend(int on);                                // 0x801D1830
 void  fn_80121254(void*);                                          // 0x80121254
 void  SysRequestExit(int mode);                                    // 0x80142DE8
-void  fn_801D5F98(f32 dt);                                         // 0x801D5F98
+void  Fader_Update(f32 dt);                                         // 0x801D5F98
 f64   fn_8033F45C(f64 x);                                          // 0x8033F45C (sqrt)
 BOOL  NetDriver_IsServerOrOffline(void);                                           // 0x801F5220
 s32   fn_8000AF80(u8* ctx, s32 a, s32 b, s32 c);                   // 0x8000AF80
@@ -175,9 +175,9 @@ void fn_8000B340(u8* s) {
 static void DrawWorldScene(void) {
     RendClear(7, 0, 0, lbl_805FC698);
     fn_8016FB20(gMainView);
-    fn_801B42B4(gInputLock);
+    MemStats_Reset(gInputLock);
     fn_801B420C(gInputLock);
-    fn_80170044(gMainView);
+    CameraStack_Pop(gMainView);
 }
 
 // Mode 0 sub-state 3 / 5 tail: when a movie is queued, request the next mode (3).
@@ -304,7 +304,7 @@ void Game_UpdateMode(void) {
         }
         // fall through
     case 2:
-        fn_801D5F98(lbl_805FB918);
+        Fader_Update(lbl_805FB918);
         gLoadingActive = 1;
         LoadingScreenTick(0, lbl_805FC69C);
         break;

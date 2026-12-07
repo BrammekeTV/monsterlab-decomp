@@ -22,7 +22,7 @@ void*       ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
 
 void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
-void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
+void        UILogDebugf(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
 void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
@@ -222,7 +222,7 @@ static u8* FindElementA(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -237,7 +237,7 @@ static u8* FindElementB(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381AA0, FormatHashString(hash));
+        UILogDebugf(lbl_80381AA0, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -253,7 +253,7 @@ static u8* FindUIElement(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381AA0, FormatHashString(hash));
+        UILogDebugf(lbl_80381AA0, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -271,7 +271,7 @@ static u8* UIFindScreenElement(u32 hash) {
     } else {
         el = (u8*)ScreenSetFindElement(set, hash);
         if (el == NULL) {
-            fn_8018D2B8(lbl_80381AA0, FormatHashString(hash));
+            UILogDebugf(lbl_80381AA0, FormatHashString(hash));
         }
     }
     return el;
@@ -286,7 +286,7 @@ static u8* FindElement48(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -311,7 +311,7 @@ void UIElement_Reset(u32 a0) {
     } else {
         el = ScreenSetFindElement(set, a0);
         if (el == NULL) {
-            fn_8018D2B8(lbl_80381AA0, FormatHashString(a0));
+            UILogDebugf(lbl_80381AA0, FormatHashString(a0));
             el = NULL;
         }
     }
@@ -330,7 +330,7 @@ void UIElement_SetVisibleFlag(u32 a0, u32 a1) {
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
         if (el == NULL) {
-            fn_8018D2B8(lbl_80381AA0, FormatHashString(a0));
+            UILogDebugf(lbl_80381AA0, FormatHashString(a0));
             el = NULL;
         }
     }
@@ -374,7 +374,7 @@ void UIElement_SetPos(u32 a0, f32* a1) {
         UIDebugLog(gUIStringBlock + 0x40);
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
-        if (el == NULL) fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(a0));
+        if (el == NULL) UILogDebugf(gUIStringBlock + 0x238, FormatHashString(a0));
     }
     if (el != NULL) {
         if (a1 == NULL) {
@@ -425,7 +425,7 @@ void UIElement_SetX(u32 a0, f32 a1) {
     }
     void* el = ScreenSetFindElement(set, a0);
     if (el == NULL) {
-        fn_8018D2B8(lbl_80381AA0, FormatHashString(a0));
+        UILogDebugf(lbl_80381AA0, FormatHashString(a0));
         return;
     }
     *(f32*)((u8*)el + 0x68) = a1;
@@ -468,7 +468,7 @@ void UIElement_SetSize(u32 a0, f32* a1) {
         UIDebugLog(gUIStringBlock + 0x40);
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
-        if (el == NULL) fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(a0));
+        if (el == NULL) UILogDebugf(gUIStringBlock + 0x238, FormatHashString(a0));
     }
     if (el != NULL) {
         if (a1 == NULL) {
@@ -512,7 +512,7 @@ void UIElement_SetColor(u32 a0, BOOL a1) {
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
         if (el == NULL) {
-            fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(a0));
+            UILogDebugf(gUIStringBlock + 0x238, FormatHashString(a0));
             el = NULL;
         }
     }
@@ -541,7 +541,7 @@ void UIElement_SetColor_Floats(u32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
     } else {
         el = (u8*)ScreenSetFindElement(set, a0);
         if (el == NULL) {
-            fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(a0));
+            UILogDebugf(gUIStringBlock + 0x238, FormatHashString(a0));
             el = NULL;
         }
     }
@@ -684,7 +684,7 @@ void UIElement_SetUIAnimPlaybackRate(u32 a0, f32 a1) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(void**)(el + 0x10) == NULL) {
-            fn_8018D2B8(gUIStringBlock + 0x340, FormatHashString(a0));
+            UILogDebugf(gUIStringBlock + 0x340, FormatHashString(a0));
             return;
         }
         UIAnimPlayer_SetRate((u8*)*(void**)(el + 0x10), a1);
@@ -700,7 +700,7 @@ f32 UIElement_GetUIAnimCurrentTime(u32 a0) {
     if (el == NULL) return lbl_805FF8A0;
     void* h = *(void**)(el + 0x10);
     if (h == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x340, FormatHashString(a0));
+        UILogDebugf(gUIStringBlock + 0x340, FormatHashString(a0));
         return lbl_805FF8A0;
     }
     return UIAnimPlayer_GetTime(h);

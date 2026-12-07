@@ -56,7 +56,7 @@ void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                             
 
 void* MemAllocCounted(s32 n);                                             // 0x801D40E0
 
-void* fn_80209814(void* v);                                           // 0x80209814
+void* AudioListeners_Reset(void* v);                                           // 0x80209814
 }
 
 extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC (voice SFX handle)
@@ -145,16 +145,16 @@ static void ObjControllerCall(u8* o, s32 arg) {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
 
-// Creates the voice SFX handle on first use (MemAllocCounted, then fn_80209814 if that returned non-NULL).
+// Creates the voice SFX handle on first use (MemAllocCounted, then AudioListeners_Reset if that returned non-NULL).
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -164,7 +164,7 @@ static void EnsureVoiceSfx(void) {
 static inline void EnsureVoiceHandle() {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = fn_80209814(h);
+        if (h != NULL) h = AudioListeners_Reset(h);
         gVoiceSfxHandle = h;
     }
 }

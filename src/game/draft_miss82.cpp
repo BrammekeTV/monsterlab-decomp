@@ -203,7 +203,7 @@ extern "C" u8* PortModIcon(const char* name);   // PC port
 // Looks up (or registers) a shared texture by name. An existing entry gets its refcount (+0x24) bumped
 // and is returned; otherwise, while fewer than 0x7D0 slots are used, a new 0x40-byte slot is filled in
 // (id, formatted name, hash, arg1, hash lookup result) and the old slot index is returned.
-u8* fn_801094F4(char* arg0, s32 arg1) {
+u8* SharedTexture_FindOrRegister(char* arg0, s32 arg1) {
     char buf[0x80];
     u32 hash = StringHash(arg0);
     SysSprintf(buf, gSirNameFormat, gStrSharedTexture);
@@ -383,7 +383,7 @@ void PadReg_ApplyUpdateList(void) {
 // Sets the GX clear colour: makes sure the current display list has room (0x1107 bytes), resets the
 // shadowed Z/colour-update state if bit 0 of gGXShadowFlags is set, then writes arg0 (4 floats 0..1 as RGBA)
 // to the BP register 0x100C.
-void fn_80148D94(f32* arg0) {
+void GX_SetClearColor(f32* arg0) {
     if (DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94) + 0x1107 > lbl_805FB4C8) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + lbl_805FB4BC * 0x94);
@@ -533,7 +533,7 @@ void RendSetLightColor(s32 arg0, f32* arg1) {
 // 0x80149594
 // When bit 1 of the GX shadow flags is set, clears it and re-sends the matching state block (which one
 // depends on whether bit 0 was set).
-void fn_80149594(void) {
+void GX_ResendVertexDesc(void) {
     u8 flags = gGXShadowFlags;
     if (flags & 2) {
         u32 bit0 = flags & 1;

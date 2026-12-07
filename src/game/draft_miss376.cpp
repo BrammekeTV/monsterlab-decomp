@@ -28,32 +28,32 @@ void fn_80052638(void);                                        // 0x80052638
 void fn_8005263C(Quat* q);                                        // 0x8005263C
 void fn_8010AAE0(void);                                           // 0x8010AAE0
 void fn_8010AB0C(s32 a, s32 b);                                   // 0x8010AB0C
-void fn_8010AB70(void);                                           // 0x8010AB70
+void GX_EnableCopyFilter(void);                                           // 0x8010AB70
 void fn_801458B0(Quat* quat, const Vec3* a, const Vec3* b);       // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);        // 0x80146180
 void fn_80148770(s32 n);                                          // 0x80148770
 void fn_8014879C(f32* out);                                       // 0x8014879C
 void fn_801487B4(f32* out);                                       // 0x801487B4
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);  // 0x801487CC
-void fn_80148D94(const f32* v);                                   // 0x80148D94
+void GX_SetClearColor(const f32* v);                                   // 0x80148D94
 void fn_801494B4(void);                                           // 0x801494B4
 void fn_8014950C(s32 a, s32 b);                                   // 0x8014950C
-void fn_80149540(void);                                           // 0x80149540
-void fn_80149594(void);                                           // 0x80149594
+void GX_SetShadowFlag4(void);                                           // 0x80149540
+void GX_ResendVertexDesc(void);                                           // 0x80149594
 void fn_8014970C(s32 a, s32 b);                                   // 0x8014970C
-void fn_80149744(s32 a);                                          // 0x80149744
+void GX_SetCopyFilter(s32 a);                                          // 0x80149744
 void fn_80149780(void);                                           // 0x80149780
 void Rend_NextDisplayList(void);                                           // 0x8014DE68
 void fn_8015428C(s32 a);                                          // 0x8015428C
 void fn_80154318(void);                                           // 0x80154318
 void fn_80158BC4(s32 extra);                                      // 0x80158BC4
-void fn_801590A0(void);                                           // 0x801590A0
+void GX_SendVertexDescOnce(void);                                           // 0x801590A0
 s32  DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 void SgNode_UpdateWorldTransform(u8* p);                                          // 0x80171ABC
-void fn_80174A80(void);                                           // 0x80174A80
+void GX_ClearShadowFlag4(void);                                           // 0x80174A80
 void fn_801759A8(void);                                           // 0x801759A8
 void fn_801759D0(void);                                           // 0x801759D0
-void fn_80175A0C(s32 a, const Vec3* v);                           // 0x80175A0C
+void GX_LoadLightDirection(s32 a, const Vec3* v);                           // 0x80175A0C
 s32  fn_801758B0(const f32* color);                               // 0x801758B0 (packs an RGBA colour)
 void fn_80175B60(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B60
 void fn_80175B8C(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B8C
@@ -140,24 +140,24 @@ void fn_8017514C(s32 mode) {
     fn_801494B4();
     fn_8014950C(1, 1);
     fn_8010AB0C(1, 1);
-    fn_8010AB70();
+    GX_EnableCopyFilter();
     fn_80154318();
-    fn_80149744(2);
+    GX_SetCopyFilter(2);
     fn_8014970C(6, 8);
     fn_8010AAE0();
     switch (mode) {
     case 0:
-        fn_80149594();
+        GX_ResendVertexDesc();
         fn_801487B4(camA);
-        fn_80148D94(camA);
+        GX_SetClearColor(camA);
         fn_8015428C(0);
         fn_801759A8();
-        fn_80174A80();
+        GX_ClearShadowFlag4();
         fn_80044694();
         fn_801759D0();
         break;
     case 1:
-        fn_801590A0();
+        GX_SendVertexDescOnce();
         fn_801487B4(camD);
         fn_8014879C(camC);
         fn_8014879C(camB);
@@ -165,11 +165,11 @@ void fn_8017514C(s32 mode) {
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
         fn_80149780();
-        fn_80174A80();
+        GX_ClearShadowFlag4();
         fn_80044694();
         break;
     case 2:
-        fn_801590A0();
+        GX_SendVertexDescOnce();
         fn_801487B4(camD);
         fn_8014879C(camC);
         fn_8014879C(camB);
@@ -177,11 +177,11 @@ void fn_8017514C(s32 mode) {
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
         fn_80149780();
-        fn_80149540();
+        GX_SetShadowFlag4();
         fn_80044694();
         break;
     case 3:
-        fn_801590A0();
+        GX_SendVertexDescOnce();
         fn_801487B4(camD);
         fn_8014879C(camC);
         fn_8014879C(camB);
@@ -189,7 +189,7 @@ void fn_8017514C(s32 mode) {
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
         fn_80149780();
-        fn_80149540();
+        GX_SetShadowFlag4();
         fn_80044C0C();
         break;
     }
@@ -213,7 +213,7 @@ void fn_8017514C(s32 mode) {
         fn_800359F4(&axis, 0.0f, 0.0f, 1.0f);
         fn_80146180(&q, &axis, 0.011111111f * (f32)lbl_805FB614);
         dirOut = QuatGetAxisY(&q);
-        fn_80175A0C(4, &dirOut);
+        GX_LoadLightDirection(4, &dirOut);
     } else {
         Vec3 up, right, axis, a88, a94, aA0;
         f32 scale;

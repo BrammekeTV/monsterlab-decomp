@@ -14,7 +14,7 @@ void  fn_80076584(u8* mgr, s32 idx, u8* item);                  // 0x80076584
 void  fn_800765D0(u8* mgr, s32 idx);                            // 0x800765D0
 
 int   SysSprintf(char* buf, const char* fmt, ...);
-u8*   fn_801094F4(char* name, s32 flags);                       // 0x801094F4
+u8*   SharedTexture_FindOrRegister(char* name, s32 flags);                       // 0x801094F4
 
 u8*   fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
 
@@ -74,10 +74,10 @@ s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
 u8* QuestLoadIcon(s32 arg0) {
     char name[0x100];
     SysSprintf(name, lbl_8036D2E4, gQuestIconPrefix, (s32)(s8)arg0);
-    u8* r = fn_801094F4(name, 0);
+    u8* r = SharedTexture_FindOrRegister(name, 0);
     if (r == 0) {
         SysSprintf(name, lbl_8036D2F8, gQuestIconPrefix);
-        r = fn_801094F4(name, 0);
+        r = SharedTexture_FindOrRegister(name, 0);
     }
     return r;
 }

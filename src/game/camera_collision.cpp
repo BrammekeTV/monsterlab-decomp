@@ -13,9 +13,9 @@
 extern "C" {
 void fn_80139684(u8* world, f32* centre, u8* result, f32 radius);             // 0x80139684
 u32  Crc32Update(s32 seed, void* data, u32 len);                              // 0x80143974 (CRC-32)
-void fn_801D7270(u8* view, f32* a, f32* b, f32* c, u32 colour);               // 0x801D7270
+void DebugQuad_Queue(u8* view, f32* a, f32* b, f32* c, u32 colour);               // 0x801D7270
 f32  fn_800DB708(f32* a, f32* b, u8* e);                                      // 0x800DB708
-void fn_801D87B4(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius);  // 0x801D87B4
+void Beam_Queue(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius);  // 0x801D87B4
 f64  fn_8033F1F4(f64 x);                                                      // 0x8033F1F4 (MSL acos)
 u8*  GetGlobalSettings(void);                                                 // 0x801D2BB8
 extern u8 gWorldState[];           // 0x803E6D00 (first word: world block pointer; +0xB0: zone records)
@@ -51,7 +51,7 @@ extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
             f32 p0[3] = { tri[0], tri[1], tri[2] };
             f32 p1[3] = { tri[3], tri[4], tri[5] };
             f32 p2[3] = { tri[6], tri[7], tri[8] };
-            fn_801D7270(lbl_8047C640, p0, p1, p2, 0x8000FFFF);
+            DebugQuad_Queue(lbl_8047C640, p0, p1, p2, 0x8000FFFF);
         }
     }
     if (lbl_805FB1A4[3] != 0) {
@@ -62,7 +62,7 @@ extern "C" void fn_800D91A8(f32* centre, s32 a, s32 b, f32 radius) {
             f32 p0[3] = { tri[0], tri[1], tri[2] };
             f32 p1[3] = { tri[3], tri[4], tri[5] };
             f32 p2[3] = { tri[6], tri[7], tri[8] };
-            fn_801D7270(lbl_8047C640, p0, p1, p2, colour);
+            DebugQuad_Queue(lbl_8047C640, p0, p1, p2, colour);
         }
     }
 }
@@ -219,7 +219,7 @@ extern "C" void fn_800D9C24(u8* query, u8* result) {
             f32 inv = 1.0f / l;
             d[0] *= inv; d[1] *= inv; d[2] *= inv;
         }
-        fn_801D87B4(lbl_8047C640, (f32*)query, d, 0x10FF00FF, 1, l, *(f32*)(query + 0x18));
+        Beam_Queue(lbl_8047C640, (f32*)query, d, 0x10FF00FF, 1, l, *(f32*)(query + 0x18));
     }
 
     f32 s = 1.0f / lbl_805FB194;

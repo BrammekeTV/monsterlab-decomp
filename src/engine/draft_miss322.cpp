@@ -109,7 +109,7 @@ void   ScalarAdd(f32* out, f32* a, f32* b);                      // 0x801CE78C (
 void  ScalarSqrt(f32* out, f32* in);                             // 0x801CE7A0 (sqrt, 0 for <= 0)
 void  EntityHandle_Pack(u8* p, u8* target);                            // 0x801B72A0
 s32   Audio_FindFreeVoiceSlot(u8* slot);                                     // 0x801FE308 (allocate voice for slot)
-void  fn_801FF2A8(u8* audio, s32 handle);                        // 0x801FF2A8
+void  Audio_FreeSlotByHandle(u8* audio, s32 handle);                        // 0x801FF2A8
 void SoundVoice_OnFinished(u8* arg0);                                          // 0x80202B8C (voice callback)
 void  DspVoice_SetupFromHeader(u8* data, s32 handle, s32 flag);               // 0x80203340
 s32   MusicLoad(u8* audio, u8* name);                          // 0x8020390C
@@ -215,7 +215,7 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
                 gAudioBusy = 1;
                 for (s32 i = 0; i < 0x60; i++) {
                     if (*(u32*)(gSoundTable + i * 0x58 + 0xC) == (u32)lbl_805FBA8C) {
-                        fn_801FF2A8(audio, *(s32*)(gSoundTable + i * 0x58));
+                        Audio_FreeSlotByHandle(audio, *(s32*)(gSoundTable + i * 0x58));
                         break;
                     }
                 }

@@ -54,12 +54,12 @@ void   Movie_DrawBackdrop(void);                                      // 0x801FC
 s32    HomeButtonIcon_Show(f32 x, f32 y);
 s32    Music_StartDspVoice(u8* audio, s32 idx, s32 pan);
 s32    Audio_StartSound(u8* audio, void* desc, s32 c);              // 0x801FE52C
-void   fn_801FF2A8(u8* audio, s32 handle);                     // 0x801FF2A8
+void   Audio_FreeSlotByHandle(u8* audio, s32 handle);                     // 0x801FF2A8
 void*  IdPoolNext(void* pool);                                 // 0x801E6EB0
 void   MusicStream_RefillNextBlock(u8* audio, u8* stream);                     // 0x80201D9C
 s32    Audio_UpdateVoiceGains(u8* slot);                                  // 0x8020151C
 void   fn_802019C4(u8* voice);                                 // 0x802019C4
-void   fn_80203220(void);                                      // 0x80203220
+void   Audio_PollPadConnection(void);                                      // 0x80203220
 void   fn_80203DE8(u8* audio, u8* state);
 void   Movie_DrawSubtitles(u8* bink);                                  // 0x80204838
 s32    Movie_AllocPlaneTextures(u8* state);                                 // 0x80205454
@@ -203,7 +203,7 @@ void Audio_FrameCallback(void) {
     if (lbl_805FBAC4 != 0) {
         if (WPADProbe(0, NULL) == 0) {
             lbl_805FBAC4 = 0;
-            fn_80203220();
+            Audio_PollPadConnection();
         }
     }
     if (lbl_805FBAC8 > 0) {
@@ -396,7 +396,7 @@ void Audio_FrameCallback(void) {
                 for (s32 i = 0; i < 0x60; i++) {
                     u8* slot = gSoundTable + i * 0x58;
                     if (*(s32*)(slot + 0xC) == want) {
-                        fn_801FF2A8(gAudio, *(s32*)slot);
+                        Audio_FreeSlotByHandle(gAudio, *(s32*)slot);
                         gAudioBusy = saved;
                         goto requestDone;
                     }

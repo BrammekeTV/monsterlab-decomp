@@ -5,7 +5,7 @@
 extern "C" {
 u8*  GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0 (base dtor)
 u8*  SphereGraph_Delete(u8* p, s32 del);                  // 0x800DE5E4 (base dtor)
-void fn_80128C20(void* world);                     // 0x80128C20
+void World_Teardown(void* world);                     // 0x80128C20
 s32  Battle_DebugTweakCamera(s32 idx);                         // 0x8003E560
 void BattleScene_Update(u8* p, f32 dt);                   // 0x80040E4C
 void BattleUpdate(u8* b, f32 dt);     // 0x80210060 (battle_object.cpp, C++ linkage)
@@ -57,7 +57,7 @@ u8* CIFixedEyeLook_Delete(u8* p, s32 del) {
 u8* fn_801292D4(u8* p, s32 del) {
     if (p != NULL) {
         if (*(u8*)(p + 0x4) != 0) {
-            fn_80128C20(p);
+            World_Teardown(p);
         }
         if (del > 0) {
             operator_delete(p);

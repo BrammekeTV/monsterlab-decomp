@@ -24,8 +24,8 @@ void  fn_801FD904(u8* audio);                                    // 0x801FD904
 s32   Audio_IsSlotActive(u8* audio, s32 id);                            // 0x801FF620 (return type assumed)
 void  Audio_SetSlotCallback(u8* audio, s32 id, u8* cb);                    // 0x801FF6A4
 void  fn_801FFC04(u8* audio, f32 v);                             // 0x801FFC04
-void  fn_801FFDB0(u8* audio, f32 v);                             // 0x801FFDB0
-void  fn_801FFF24(u8* audio, f32 v);                             // 0x801FFF24
+void  Audio_SetMasterVolumeFraction(u8* audio, f32 v);                             // 0x801FFDB0
+void  Audio_SetVoiceLevelClamped(u8* audio, f32 v);                             // 0x801FFF24
 void  fn_802097E4(f32 f1);                                       // 0x802097E4 (defined in the leaf file)
 
 extern u8  gAudio[];                 // audio manager object
@@ -58,7 +58,7 @@ static f32 ClampToRange(f32 v) {
 // 0x8020A348
 // Voice handles tagged 0x0AB (top 12 bits) store cb in their record's +0x20 slot.
 // Any other non-negative id is forwarded to Audio_SetSlotCallback on the audio manager.
-void fn_8020A348(s32 id, u8* cb) {
+void SoundVoiceHandle_SetCallback(s32 id, u8* cb) {
     if (((u32)id & 0xFFF00000u) == 0x0AB00000u) {
         u8* rec = gSoundVoiceRecords + ((u32)id & 0xFFFFFu) * 0x28;
         *(void**)(rec + 0x20) = cb;
@@ -121,24 +121,24 @@ void PauseMusic(u32 a0) {
 
 // 0x8020B024
 // Clamps the level to [lbl_806004F0, lbl_806004F4], stores it in gMusicLevelClamped and sets it on the audio manager.
-void fn_8020B024(f32 v) {
+void SetMusicLevelClamped(f32 v) {
     f32 c = ClampToRange(v);
     gMusicLevelClamped = c;
     fn_801FFC04(gAudio, c);
 }
 
 // 0x8020B078
-// Clamps the level to the same range and sets it through fn_801FFDB0 on the audio manager.
+// Clamps the level to the same range and sets it through Audio_SetMasterVolumeFraction on the audio manager.
 void fn_8020B078(f32 v) {
     f32 c = ClampToRange(v);
-    fn_801FFDB0(gAudio, c);
+    Audio_SetMasterVolumeFraction(gAudio, c);
 }
 
 // 0x8020B160
-// Clamps the level to the same range and sets it through fn_801FFF24 on the audio manager.
+// Clamps the level to the same range and sets it through Audio_SetVoiceLevelClamped on the audio manager.
 void fn_8020B160(f32 v) {
     f32 c = ClampToRange(v);
-    fn_801FFF24(gAudio, c);
+    Audio_SetVoiceLevelClamped(gAudio, c);
 }
 
 // 0x8020B194
@@ -214,7 +214,7 @@ const char* DisciplineLetter(s32 discipline) {
 
 // 0x8020E4E8
 // Maps one of the three StringHash values in gDisciplineLetterHashes to 0, 1 or 2. Returns -1 when none matches.
-s32 fn_8020E4E8(s32 hash) {
+s32 DisciplineIndexFromHash(s32 hash) {
     if ((u32)hash == *(u32*)(gDisciplineLetterHashes + 0)) return 0;
     if ((u32)hash == *(u32*)(gDisciplineLetterHashes + 4)) return 1;
     if ((u32)hash == *(u32*)(gDisciplineLetterHashes + 8)) return 2;

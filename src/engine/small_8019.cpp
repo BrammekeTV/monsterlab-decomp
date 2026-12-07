@@ -12,7 +12,7 @@ extern "C" {
 void*   ScreenSetsCurrent(void* sets);                          // 0x8018D1E4
 void*   ScreenSetFindWidget(void* set, u32 hash);               // 0x80198E34
 void*   ScreenSetFindElement(void* set, u32 hash);              // 0x80198F18 (tail-calls ScreenSet_FindScreen)
-void    fn_8018D2B8(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
+void    UILogDebugf(const char* fmt, ...);                      // 0x8018D2B8 (debug log)
 void    UIDebugLog(const char* fmt, ...);                      // 0x8018D370 (debug log)
 void    UIFree(void* p);                                   // 0x8018D4CC (free)
 void*   UIHashTree_Find(void* table, u32 hash);                     // 0x8018E8D8 (table lookup by hash)
@@ -56,10 +56,10 @@ void UIEvent_SendToTopScreen(u32 a0) {
 
 // 0x801953E4
 // Finds a widget by hash in the current screen set. Logs and returns NULL when missing.
-void* fn_801953E4(u32 hash) {
+void* UIFindWidgetInCurrentSet(u32 hash) {
     void* set = ScreenSetsCurrent(gScreenSets);
     if (set == NULL) {
-        fn_8018D2B8(gUIStrNoActiveScreenSet);
+        UILogDebugf(gUIStrNoActiveScreenSet);
         return NULL;
     }
     void* w = ScreenSetFindWidget(set, hash);
@@ -93,7 +93,7 @@ extern "C" void* UIFindElement(u32 hash) {
     if (el != NULL) {
         return el;
     }
-    fn_8018D2B8(lbl_80381AA0, FormatHashString(hash));
+    UILogDebugf(lbl_80381AA0, FormatHashString(hash));
     return NULL;
 }
 
@@ -240,7 +240,7 @@ extern "C" void* UIAnim_FindByName(void* set, u32 hash) {
     void* table = *(void**)((u8*)set + 0x20);
     void* r = UIHashTree_Find(table, hash);
     if (r == NULL) {
-        fn_8018D2B8(lbl_80382428, FormatHashString(hash));
+        UILogDebugf(lbl_80382428, FormatHashString(hash));
     }
     return r;
 }
@@ -251,7 +251,7 @@ extern "C" void* UIScreenSet_FindTextureList(void* set, u32 hash) {
     void* table = *(void**)((u8*)set + 0x34);
     void* r = UIHashTree_Find(table, hash);
     if (r == NULL) {
-        fn_8018D2B8(lbl_80382448, FormatHashString(hash));
+        UILogDebugf(lbl_80382448, FormatHashString(hash));
     }
     return r;
 }
@@ -262,7 +262,7 @@ extern "C" void* UIScreenSet_FindSoundList(void* set, u32 hash) {
     void* table = *(void**)((u8*)set + 0x3C);
     void* r = UIHashTree_Find(table, hash);
     if (r == NULL) {
-        fn_8018D2B8(lbl_80382478, FormatHashString(hash));
+        UILogDebugf(lbl_80382478, FormatHashString(hash));
     }
     return r;
 }

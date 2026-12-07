@@ -31,7 +31,7 @@ void* fn_800A6538(void* obj, s32 a, void* params, s32 b);
 void* fn_800AAEE8(void* obj, s32 a, void* params, s32 b);
 void* fn_800ABE10(void* obj, s32 a, void* params, s32 b);
 void* fn_800ACD24(void* obj, s32 a, void* params, s32 b);
-void* fn_800AD844(void* obj, s32 a, void* params, s32 b);
+void* GrowJuiceTentacle_Construct(void* obj, s32 a, void* params, s32 b);
 void* fn_800AF568(void* obj, s32 a, void* params, s32 b);
 void* fn_800B068C(void* obj, s32 a, void* params, s32 b);
 void* fn_800B1498(void* obj, s32 a, void* params, s32 b);
@@ -249,7 +249,7 @@ extern "C" void* CreateEntityByType(void* mem, u32 typeHash, void* params) {
     case 0xE4A6E770:   // "mystic_ghost01A"
         size = 0x2A8; ctor = fn_800BC99C; break;
     case 0xDCF3BBEC:   // "grow_juice_tentaclesA"
-        size = 0x370; ctor = fn_800AD844; break;
+        size = 0x370; ctor = GrowJuiceTentacle_Construct; break;
     case 0xE188D328:   // "castle_brazier_wandA"
         size = 0x4D0; ctor = fn_8008B430; break;
     case 0xE1BE67D3:   // "reactor_hammerA"

@@ -562,7 +562,7 @@ void fn_80158D58(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10
 // 0x801590A0
 // One-shot: when flag bit 1 of gGXShadowFlags is clear, sets it and sends the vertex descriptor
 // setup (variant chosen by bit 0).
-void fn_801590A0(void) {
+void GX_SendVertexDescOnce(void) {
     if (!(gGXShadowFlags & 2)) {
         u8 flags = gGXShadowFlags | 2;
         gGXShadowFlags = flags;

@@ -202,7 +202,7 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
 }
 
 extern "C" {
-void fn_80151264(void);                 // 0x80151264: re-sends the fog registers
+void GX_SendFogRange(void);                 // 0x80151264: re-sends the fog registers
 void fn_8014E3EC(s32 bytes);            // 0x8014E3EC: reserves vertex space at the end of the display list
 extern u8  lbl_80400FF0[];              // 0x80400FF0: the renderer's matrix block (+0x10 GX position matrix, +0x40 projection)
 extern s32 gProjectionType;                // 0x805FB4B8: projection type (1 = orthographic)
@@ -298,7 +298,7 @@ extern "C" void RendClear(s32 flags, s32 rgb, s32 alpha, f32 depth) {
     Bp(0);
     if (gFogEnabled != 0) {
         gFogEnabled = 0;
-        fn_80151264();
+        GX_SendFogRange();
     }
     if (gGXShadowFlags & 2) {
         u32 two = gGXShadowFlags & 1;

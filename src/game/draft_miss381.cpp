@@ -89,7 +89,7 @@ void Vec3_MaxInto(f32* arg0, f32* arg1, f32* arg2) {
 // 0x80174A80
 // If the GX shadow flag bit 0x4 is set, clears it and emits the two BP register writes
 // (mode word with bit 0x40 set, then 0xF33F0000) to the write-gather pipe.
-void fn_80174A80(void) {
+void GX_ClearShadowFlag4(void) {
     if (gGXShadowFlags & 0x4) {
         gGXShadowFlags = (u8)(gGXShadowFlags & ~0x4);
         s32 v = gGXShadowWord | 0x40;

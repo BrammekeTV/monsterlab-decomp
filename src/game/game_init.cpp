@@ -21,7 +21,7 @@ BOOL  fn_8000CFA8(void);
 u8    fn_8000CFD0(void);
 void  GameFrameCallback(void);                  // 0x8000F5BC
 void  fn_801210E4(void*);
-void  fn_801F052C(void);  void fn_801F2BCC(void); void Engine_BootSetup(void); void fn_801D6780(void);
+void  PlayTimeStopwatch_Latch(void);  void fn_801F2BCC(void); void Engine_BootSetup(void); void fn_801D6780(void);
 void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 void* SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);   // 0x801E6138
 void  SirFinishLoad(void* loader, void** handle);           // 0x801E6C44
@@ -62,7 +62,7 @@ extern u8         gIsReturningPlayer;       ORIG(0x805FAEA8)
 extern "C" {
 void GameUpdate(void);                       // 0x8000D9EC
 void fn_801210F8(void*); void fn_801F0560(void); void fn_802044B4(void*);
-void fn_80132BD8(void*); void fn_80128C20(void*); void AnimSetTable_Free(void);
+void fn_80132BD8(void*); void World_Teardown(void*); void AnimSetTable_Free(void);
 void World_FreeData(void);  void MemPools_Shutdown(void);
 void BufferFree(void* data);                 // 0x801D4980
 void SirLoaderShutdown(void* loader);        // 0x801E5AE0
@@ -92,7 +92,7 @@ extern "C" void GameShutdown(void) {
     fn_801F0560();
     fn_802044B4(lbl_805FB7E8);
     fn_80132BD8(gWorldState);
-    fn_80128C20(gWorldState);
+    World_Teardown(gWorldState);
     AnimSetTable_Free();
     World_FreeData();
     MemPools_Shutdown();
@@ -151,7 +151,7 @@ extern "C" void GameStart(int argc, char** argv) {
     gGameMode = 4;
     gNextGameMode = 9;
 
-    fn_801F052C();
+    PlayTimeStopwatch_Latch();
     fn_801F2BCC();
     Engine_BootSetup();
     fn_801D6780();

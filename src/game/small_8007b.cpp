@@ -7,7 +7,7 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_8020A398(s32 handle);                                          // 0x8020A398
+void  SoundVoiceHandle_Release(s32 handle);                                          // 0x8020A398
 u8*  GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0 (base dtor)
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);                   // 0x800690D4 (base ctor)
 void  operator_delete(void* p);                                         // 0x801D426C
@@ -54,7 +54,7 @@ void StopAllExperimentSounds(void) {
     u8* e = gExperimentSounds;
     for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
         if (*(s32*)(e + 0xC) != -1) {
-            fn_8020A398(*(s32*)(e + 0xC));
+            SoundVoiceHandle_Release(*(s32*)(e + 0xC));
             *(s32*)(e + 0xC) = -1;
         }
     }
@@ -158,8 +158,8 @@ s32 SpiritDrumsMidi_IsFinished(u8* p) {
 // 0x80077AEC
 // Stops the two sound handles at +0x12E4 and +0x12E8 and resets both to -1.
 void SpiritDrumsMidi_StopSounds(u8* p) {
-    fn_8020A398(*(s32*)(p + 0x12E4));
-    fn_8020A398(*(s32*)(p + 0x12E8));
+    SoundVoiceHandle_Release(*(s32*)(p + 0x12E4));
+    SoundVoiceHandle_Release(*(s32*)(p + 0x12E8));
     *(s32*)(p + 0x12E4) = -1;
     *(s32*)(p + 0x12E8) = -1;
 }

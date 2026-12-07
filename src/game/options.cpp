@@ -21,9 +21,9 @@ extern u8* lbl_805FBBE0;               // 0x805FBBE0 (options record)
 
 void*   MemAllocCounted(s32 n);
 
-void*   fn_80209814(void* v);
+void*   AudioListeners_Reset(void* v);
 
-void    fn_8020B024(f32 v);
+void    SetMusicLevelClamped(f32 v);
 
 void    fn_8020B078(f32 v);
 
@@ -45,7 +45,7 @@ static void EnsureVolumeHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
-            h = fn_80209814(h);
+            h = AudioListeners_Reset(h);
         }
         gVoiceSfxHandle = h;
     }
@@ -94,14 +94,14 @@ extern "C" {
 // Sets the music volume from level a0 (0..10) without saving it.
 void SetOptionsMusicVolumeTmp(BOOL a0) {
     EnsureVolumeHandle();
-    fn_8020B024(VolumeLevelScale(a0));
+    SetMusicLevelClamped(VolumeLevelScale(a0));
 }
 
 // 0x800FAA9C
 // Sets the music volume from level a0 (0..10) and stores the level in the save block.
 void SetOptionsMusicVolume(BOOL a0) {
     EnsureVolumeHandle();
-    fn_8020B024(VolumeLevelScale(a0));
+    SetMusicLevelClamped(VolumeLevelScale(a0));
     *(s16*)(lbl_805FBBE0 + 0x916) = (s16)a0;
 }
 }
@@ -128,11 +128,11 @@ void IncOptionsMusicVolume(s32 a0) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
-            h = fn_80209814(h);
+            h = AudioListeners_Reset(h);
         }
         gVoiceSfxHandle = h;
     }
-    fn_8020B024(f);
+    SetMusicLevelClamped(f);
     *(u16*)(lbl_805FBBE0 + 0x916) = (u16)v;
 }
 
@@ -209,7 +209,7 @@ void IncOptionsVoiceVolume(s32 a0) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
-            h = fn_80209814(h);
+            h = AudioListeners_Reset(h);
         }
         gVoiceSfxHandle = h;
     }

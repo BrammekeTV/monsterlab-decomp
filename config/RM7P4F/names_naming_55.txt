@@ -1,0 +1,99 @@
+# naming_55: names from reading the code/asm (old new  # evidence)
+fn_8003DB60 CombatPartZone_MarkLoaded  # sets gCombatPartZoneLoaded[slot] = 1
+fn_8013A004 FriendCodeInput_GetVerifiedCode  # returns gVerifiedFriendCodeHi:Lo as one 64-bit value
+ScriptEntryType ScriptFunc_GetType  # returns gScriptFuncs[idx].type, 0 for index -1
+fn_801FCD64 UpdateScreenWidthScale  # gScreenWidthScale = gScreenWidth * constant
+Session_8020B024 SetMusicLevelClamped  # clamps the level, stores it in gMusicLevelClamped and sets it on gAudio
+fn_8016E2CC DefaultLight_Release  # releases the object at gDefaultLight and clears the pointer
+Session_8007015C CurrentExperiment_Release  # calls the delete slot of gCurrentExperiment and clears the global
+Session_801481FC PadChannelState_Get  # returns entry idx (0..3) of gPadChannelState
+fn_801D65CC Fader_GetColor  # copies the four floats of gFaderColor to out
+ZlibInflateAll Zlib_InflateOnce  # inflateInit_ with gStrZlibVersion, one inflate, inflateEnd
+ZlibInflateStep Zlib_InflateStep  # one step of the streamed inflate; clears gZlibStreamActive at the end
+fn_801F052C PlayTimeStopwatch_Latch  # reads gPlayTimeTimer and stores it in gPlayTimeHi/Lo
+Save_801F0564 PlayTimeStopwatch_Update  # per-frame: timer delta since last call into gPlayTimeHi/Lo and the event time step
+LabBooks_8020E4E8 DisciplineIndexFromHash  # maps a hash to 0..2 by gDisciplineLetterHashes, -1 if none
+fn_80075680 ScoreTriggers_Reset  # memset of gScoreTriggers and its float defaults
+Session_8010AB3C GX_DisableCopyFilter  # clears bit 8 of gGXShadowFlags and writes the BP pair without filter value
+Session_8010AB70 GX_EnableCopyFilter  # sets bit 8 of gGXShadowFlags and writes the BP pair with gGXCopyFilter
+Session_80149744 GX_SetCopyFilter  # stores gGXCopyFilter, writes the BP pair when flag bit 8 is set
+Session_80154358 ShadowDepthWrite_Disable  # gShadowDepthWrite = 0 and two BP writes when gShadowDepthTest is set
+UI_8018D2B8 UILogDebugf  # vsprintf into gLogTextBuffer, then GameLog level 3
+fn_801B30C4 Rumble_InitHashes  # StringHash of five names into gRumbleHashes
+fn_801C6634 ZoneRef_IsLoaded  # ZoneIsLoaded(gWorldState, zone byte) and index byte not 0xFF
+Session_8003E000 Battle_StoreFighters  # builds two fighters with CharacterBuildFighter into gStoredFighterA/B
+Battle_8004504C CombatHud_RefreshFighters  # while the combat HUD is pushed, ExplorationHudSetFighter for both slots
+UI_8019EA7C UIText_SetSubstitutions  # stores the list in gTextSubstitutions and resets each entry
+fn_800225C8 Challenge_LatchCountdown  # once per object: stores its float +0x6C in gChallengeCountdown
+fn_8005224C TextVar_LabCounterDiff  # fills gTextVarScratch with the gLab counter minus the save counter (sibling of TextVar_ builders)
+fn_8009BB8C AstralObstacleList_Contains  # 1 if the hash key is in gAstralObstacleList
+fn_8009BD6C AstralObstacleList_Init  # registers six entries in gAstralObstacleList
+fn_80070D88 ExperimentSound_IsPlaying  # first matching entry of gExperimentSounds: SoundVoice_IsActive on its handle
+Spawn_80209814 AudioListeners_Reset  # fills gAudioIdentityTable, resets listener vectors and gListenerPosValid
+fn_80182A1C PassStateRecords_Create  # creates the four 0xD20-byte records in gPassStateRecords
+Session_801B42B4 MemStats_Reset  # clears the eight gAlloc*/gFree* counter words
+fn_80148314 ParticlePool_Alloc  # allocates the 4-entry pool in gParticlePoolBlock
+UIScript_FindScreenWidget UIFindWidgetInCurrentSet  # finds a widget by hash in the current screen set; logs gUIStrNoActiveScreenSet / gUIStrWidgetNotFound
+Session_801D88B0 Beam_DrawQueued  # draws and releases each record of gQueuedBeamRecords via Beam_Draw
+Camera_801D87B4 Beam_Queue  # queues one beam record on gQueuedBeamRecords
+Camera_801D7270 DebugQuad_Queue  # lazily creates gQueuedQuadRecords and adds one quad record
+Session_801D6FD0 DebugLine_FlushQueued  # flushes the records of gQueuedLineRecords as vertices
+Session_801FF500 Audio_StopUnprotectedSlots  # like Audio_StopAllSlots but skips slots with flag 0x200
+UI_801FF590 Audio_ReleaseZoneSounds  # releases every sound voice whose record zone equals the argument
+Session_801FFC58 Audio_SetVoiceVolumeScale  # sets the global volume scale and rescales every sound voice
+Session_801FF910 Audio_SetMasterVolume  # stores gMasterVolume (clamped 0..1) and rescales the voices
+fn_800E7530 QuestCounterState_Create  # allocates the 0x28-byte record into gQuestCounterState
+Session_800E6360 QuestCounterState_FrameUpdate  # per-frame update or teardown of gQuestCounterState by world phase
+Session_800E69EC ConversationHud_ShowInfo  # shows or hides the conversation HUD info via gQuestCounterState
+fn_80135224 ZoneLightTable_StaticInit  # registers the destructors of the eight records in gZoneLightTable
+fn_801EFF50 ParseColourTagValue  # "default" (gStrDefault) / "emphasis" / sscanf gStrHexScanFormat into the word at +8
+fn_80188D24 VideoMode_Init  # clears gVideoModeIndex/Records/Select and refreshes the mode
+fn_80204978 ReadFileOrReportDisc  # opens and reads one item; on failure calls gDiscAttentionCallback
+Entity_800AD844 GrowJuiceTentacle_Construct  # base ctor, then gGrowJuiceTentacleVtable and default fields
+LabBooks_80143A5C Crc32CaseFolded  # case-folded CRC32 of a string with gCrc32Table
+Session_801D66C4 Camera_SetAspect  # sets the main view aspect pair, re-inits gCurrentCamera when changed, saves to gSavedAspectPtr
+UI_801ABA2C UIAnimPlayer_CreatePools  # lazily creates gUIAnimPlayerPoolA/B/C
+VoiceRecordCompare SoundVoiceRecord_Compare  # comparator over two indices into gSoundVoiceRecords
+Spawn_8020A398 SoundVoiceHandle_Release  # releases a voice handle; 0xAB-tagged ones index gSoundVoiceRecords
+fn_8020A348 SoundVoiceHandle_SetCallback  # 0xAB-tagged handles store cb in their gSoundVoiceRecords record, others go to Audio_SetSlotCallback
+fn_80203220 Audio_PollPadConnection  # on a fresh connect starts the callback and creates gAudioAlarm
+LabBooks_801098DC IdNameRecord_Reset  # resets slot id of the id-name record table (gTextureSlots, gIdNameFormat)
+fn_80109BE0 IdNameRecord_Init  # new id from gIdPool and gIdNameFormat name
+FadeToOverlayAlphaTask_Init FadeToOverlayAlphaTask_InitRecord  # initialises the task record; hash of gStrFadeToOverlayAlphaTask cached in gHashFadeToOverlayAlphaTask
+Session_801590A0 GX_SendVertexDescOnce  # one-shot guarded by bit 1 of gGXShadowFlags: sends the vertex descriptor setup
+Session_80149540 GX_SetShadowFlag4  # sets gGXShadowFlags bit 4 and writes the matching BP pair
+Session_80174A80 GX_ClearShadowFlag4  # clears gGXShadowFlags bit 4 and writes the two BP registers
+Spawn_801ED130 EffectRows_FreeAllItems  # frees the effect item in each of the 8 slots of every row through gParticleEffectMgr
+WorldWarnEntityBufferFull Game_RegisterHandle  # registers a handle in the active list at gGame+0x1C4, slot index to +0x40
+fn_80122B00 Game_UnregisterHandle  # releases the slot index at +0x40 from the gGame+0x1C4 table
+Session_801FFDB0 Audio_SetMasterVolumeFraction  # clamps to 0..1 and forwards to Audio_SetVoiceVolumeScale and every sound voice
+fn_801FFF24 Audio_SetVoiceLevelClamped  # clamps the level, stores the last clamped level and rescales the gVoiceSlots records
+Session_801D5F98 Fader_Update  # advances gFaderElapsed by dt up to gFaderDuration and writes the fade factor
+LabBooks_801094F4 SharedTexture_FindOrRegister  # looks up or registers a shared texture by name (gStrSharedTexture, gSirNameFormat, gTextureSlots)
+Matchup_8013E0EC CreaturePreview_Enter  # disables the hit-test groups and loads the preview creature from gMatchupMonsterPreset
+Matchup_8013DE7C CreaturePreview_Leave  # drops the preview parts, clears the flag list, re-enables the hit-test groups
+Session_80175A0C GX_LoadLightDirection  # sends the light direction transformed by gViewMatrix to the XF unit
+fn_80177748 GX_LoadTextureState  # BP loads for tex size / format / address from gTexFormatTable and gTexAddressTable
+MoveEntityTask_Init MoveEntityTask_InitRecord  # initialises a MoveEntityTask (hash cached in gHashMoveEntityTask)
+fn_8014EAF4 GX_WriteCopyFilterPattern  # writes the 24-byte gCopyFilterPattern to the BP registers
+Session_801D7350 DebugQuad_FlushQueued  # flushes the records of gQueuedQuadRecords with the current camera
+Session_80161A28 EffectManager_Update  # per-frame update of the 0x40 effect slots in gEffectHandlePool
+Session_801F2C10 EventQueue_InsertSorted  # inserts a key into the sorted 10-entry queue counted by gEventQueueCount
+Rend_80151264 GX_SendFogRange  # sends the four BP fog registers from gFogRangeStart/End, disabled setting when gFogEnabled is 0
+Session_8020A6C8 Audio_ResetVoiceRecords  # applies the pending master volume, clears all gSoundVoiceRecords, rebuilds gAudioIdentityTable
+fn_80139514 CollectedTriangles_Add  # records a collision shape in the 0x48-byte array gCollectedTriangles
+Spawn_801FF2A8 Audio_FreeSlotByHandle  # frees a gSoundTable slot by handle: detaches the owner, stops the voice, resets the record
+Session_80170044 CameraStack_Pop  # pops gCameraStack (gCameraStackDepth), sets projection and inverse view of gCurrentCamera
+Session_801F31A8 Movie_Shutdown  # movie shutdown under gMovieLock: clears pending bytes and gMovieCurrentTarget
+Session_801F357C Movie_PumpPackets  # keeps the 0x400-byte slot ring gPacketRing filled while the movie player is ready
+Session_801F401C Movie_FlushPackets  # flushes the queued 0x400-byte packets of gPacketRing to the player
+FilmGrainEffect FilmGrain_Draw  # film grain overlay: builds the two grain textures (gStrFilmGrain0/1) on first use and flips between them
+Session_80149594 GX_ResendVertexDesc  # when gGXShadowFlags bit 1 is set, clears it and re-sends the state block
+Session_80148D94 GX_SetClearColor  # sets the GX clear colour through the display list, resets shadowed state by gGXShadowFlags
+Session_80128C20 World_Teardown  # tears down a loaded world: ready flags, zone objects, gZoneLists
+UI_801384B0 World_InitZoneSlot  # (re)initialises zone slot of the world: loads its zone resource, per-kind setup
+LoadSharedSirFiles World_StartZoneLoad  # marks the zone of a slot pending and queues the SIR load into its memory block
+UI_8013786C World_FinishZoneLoad  # finishes loading the zone of a slot (slot type 6 -> 3), moves or despawns entities
+Session_800E60BC World_FindEntityType16  # first zone entity with type 0x10 in the loaded zones
+Session_800E4D7C World_FindObjectKind15  # first object of kind 0xF in any loaded zone
+fn_8006FC04 World_ClearEntryFlag0  # clears bit 0 of the flags word on every entry of every zone

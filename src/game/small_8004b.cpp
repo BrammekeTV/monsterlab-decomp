@@ -185,7 +185,7 @@ void* CombatHudState_AddRef(void) {
 
 // 0x8004504C
 // While the combat HUD is up, refresh the fighter shown in each of the two HUD slots.
-void fn_8004504C(void) {
+void CombatHud_RefreshFighters(void) {
     if (UIScreen_Is_Pushed(0x3AB51700)) {
         for (s32 i = 0; i < 2; i++) {
             void* set = ScreenSetsCurrent(gScreenSets);

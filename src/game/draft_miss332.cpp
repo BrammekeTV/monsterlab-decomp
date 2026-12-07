@@ -19,11 +19,11 @@ void Entity_DrawCollapsedModel(u8* self);                                    // 
 void   BattleSide_DrawCollapsedModels(s32 a);                                   // 0x8003F1B8
 s32    ZoneLightAppend(u8* zone, s32 a);                         // 0x80133A84
 s32    Zone_HasRecord(u8* world, u8* ent);                      // 0x80133D74
-void   fn_801384B0(u8* world, s32 slot, s32 a);              // 0x801384B0
+void   World_InitZoneSlot(u8* world, s32 slot, s32 a);              // 0x801384B0
 s32    ZoneSlot_GetZone(u8* world, s32 slot);                     // 0x80138964
 s32    View_TestSphere(u8* view, u8* a, u8* b, u8* c);           // 0x8016EC2C
 void   fn_8016FB20(void* view);                              // 0x8016FB20
-void   fn_80170044(void* view);                              // 0x80170044
+void   CameraStack_Pop(void* view);                              // 0x80170044
 void   SgDrawQueue_Init(u8* p);                                   // 0x80182ABC
 void   SgDrawQueue_Flush(u8* p);                                   // 0x80183CFC
 void   SgDrawQueue_Free(u8* p);                                   // 0x80183E88
@@ -99,7 +99,7 @@ void WorldResetLateSlots(u8* arg0) {
         }
 
         if (!found) {
-            fn_801384B0(arg0, slot, 0);
+            World_InitZoneSlot(arg0, slot, 0);
         }
     }
 }
@@ -304,7 +304,7 @@ void fn_80133E60(u8* arg0) {
                 if (View_TestSphere(viewCopy, rec + 0xC, rec + 0x1C, rec + 0x28) != 1) {
                     fn_8016FB20(viewCopy);
                     DrawZoneObj(zobj);
-                    fn_80170044(viewCopy);
+                    CameraStack_Pop(viewCopy);
                 }
             } else {
                 DrawZoneObj(zobj);
@@ -326,7 +326,7 @@ void fn_80133E60(u8* arg0) {
             BattleSide_DrawCollapsedModels(1);
         }
     }
-    fn_80170044(lbl_805FB75C);
+    CameraStack_Pop(lbl_805FB75C);
 
     // Give every type-6 slot object (and the extra pass entry after the last slot) a chance to
     // run its +0x24 hook for each object of the zone it points at.

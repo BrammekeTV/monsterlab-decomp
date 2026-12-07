@@ -14,7 +14,7 @@ void*  EntityHandle_Resolve(void* anim, s32 a);
 s32    fn_8004E300(void* a, s32 b);
 void*  MatchupGetRemoteData(void);                         // 0x80113974
 s32    UIEntity_SwapEntity(void* obj, void* data);
-void   fn_8013E0EC(void);  void fn_8013DE7C(void);
+void   CreaturePreview_Enter(void);  void CreaturePreview_Leave(void);
 void   MatchupShowStatus(BOOL waiting);                    // 0x8013DC54
 void   MatchupSetReady(BOOL ready);                        // 0x8013F2A4
 void   MatchupSetHighlight(void* panel, u32 hash, BOOL on);   // 0x8013FBCC
@@ -197,8 +197,8 @@ void MatchupUpdate(void) {
         }
     }
 
-    fn_8013E0EC();
-    fn_8013DE7C();
+    CreaturePreview_Enter();
+    CreaturePreview_Leave();
 
     if (sRemotePreview != NULL) {
         if (!(*(u32*)(sRemotePreview + 0x64) & 2) && sRemoteReady && sRemoteDelay == 0) sRemoteDelay = 3;
@@ -470,7 +470,7 @@ extern s32  gFriendListIndex;
 
 s32   fn_80139FF0(void);                                             // 0x80139FF0 (friend code verified flag == 1)
 
-u64   fn_8013A004(void);                                             // 0x8013A004 (verified friend code, hi:lo)
+u64   FriendCodeInput_GetVerifiedCode(void);                                             // 0x8013A004 (verified friend code, hi:lo)
 
 char* fn_8013A010(void);                                             // 0x8013A010 (friend code display buffer)
 
@@ -779,7 +779,7 @@ void FriendsListAddFriend(void) {
 
     OSLockMutex(gConnectionLock);
     gConnectionNesting += 1;
-    u64 code = fn_8013A004();
+    u64 code = FriendCodeInput_GetVerifiedCode();
     for (s32 i = 0; i < 64; i++) {
         if (fn_802FABA4(gNetPlayerData + 0x40 + i * 0xC) == 0) {
             fn_802FB13C(gNetPlayerData + i * 0xC + 0x40, code);

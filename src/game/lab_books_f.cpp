@@ -23,7 +23,7 @@ void fn_80116CA8(u8* p);               // 0x80116CA8
 void operator_delete(void* p);         // 0x801D426C
 u32   fn_8021EE94(u8* p);               // 0x8021EE94
 s32  fn_8022EC08(u8* a, u8* b);        // 0x8022EC08 (return type assumed, tested for nonzero)
-s32  fn_8020E4E8(s32 a);               // 0x8020E4E8 (return type assumed)
+s32  DisciplineIndexFromHash(s32 a);               // 0x8020E4E8 (return type assumed)
 }
 
 extern "C" {
@@ -74,10 +74,10 @@ u8* fn_8011AFEC(u8* p) {
 }
 
 // 0x8011BAB8
-// Sets the page mode from a (via fn_8020E4E8); invalid values become 3. Changing the mode
+// Sets the page mode from a (via DisciplineIndexFromHash); invalid values become 3. Changing the mode
 // clears the value at +0x25A0.
 void fn_8011BAB8(u8* p, s32 a) {
-    s32 v = fn_8020E4E8(a);
+    s32 v = DisciplineIndexFromHash(a);
     s32 old = *(s32*)(p + 0x2CAC);
     s32 mode = (v < 0 || v >= 3) ? 3 : v;
     *(s32*)(p + 0x2CAC) = mode;

@@ -101,7 +101,7 @@ void GXSetTevSwapModeTable(s32 table, s32 r, s32 g, s32 b, s32 a);
 void GXSetTevDirect(s32 stage);
 void GXSetNumIndStages(s32 count);
 void GXFlush(void);
-extern u8  gPassStateRecords[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (fn_80182A1C makes them)
+extern u8  gPassStateRecords[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (PassStateRecords_Create makes them)
 extern s32 lbl_805FB4C8;      // 0x805FB4C8 (render budget)
 extern u8  gSkinnedViewMatrix[];    // 0x80401000: the view matrix the skinned draws start from
 extern s32 lbl_805FB4C4;      // 0x805FB4C4 (display list write offset): the skinned pass's matrices go there
@@ -183,7 +183,7 @@ void SdkDefaults(void) {
 }
 
 // The engine's renderer as the boot leaves it, for what this view uses: the GX FIFO, the four per-pass state
-// records (fn_80182A1C, with the game's own initialisation), no display-list budget.
+// records (PassStateRecords_Create, with the game's own initialisation), no display-list budget.
 bool Start(std::string* error) {
     if (sReady) return true;
     // Its overlay makes a Dear ImGui context of its own, which becomes the current one only when there is none.

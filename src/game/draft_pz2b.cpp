@@ -8,7 +8,7 @@ extern MEMAllocator lbl_803F2870;   // 0x803F2870 (heap allocator)
 extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
 extern u8  lbl_805F98B0[];          // 0x805F98B0 (flag byte, set by Audio_ResetState)
 extern u8  lbl_805F98C1;            // 0x805F98C1 (flag byte checked by fn_801FD904)
-extern f32 lbl_805F98D0;            // 0x805F98D0 (last clamped level, see fn_801FFF24)
+extern f32 lbl_805F98D0;            // 0x805F98D0 (last clamped level, see Audio_SetVoiceLevelClamped)
 extern u8  lbl_805FBA38[];          // 0x805FBA38
 extern u8  lbl_805FBA3C[];          // 0x805FBA3C
 extern u8  lbl_805FBA50[];          // 0x805FBA50
@@ -26,12 +26,12 @@ extern s32 gAudioBusy;            // 0x805FBAE0 (re-entrancy guard, set to 1 whi
 extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (state block; +0xB4 checked by fn_801FD904)
 extern u8  gAudioAlarm[];          // 0x8051E600 (object passed to fn_80234418)
 extern u8  lbl_8051E680[];          // 0x8051E680 (0x28-byte records)
-extern u8  gVoiceSlots[];          // 0x8051E6A8 (0x228-byte records, see fn_801FFF24)
+extern u8  gVoiceSlots[];          // 0x8051E6A8 (0x228-byte records, see Audio_SetVoiceLevelClamped)
 extern u8  gSoundTable[];          // 0x80524E28 (0x60 slot entries of 0x58 bytes)
 extern f32 lbl_806002DC;            // 0x806002DC (float constant, value not verified)
 extern f32 lbl_806002E0;            // 0x806002E0 (float constant, value not verified)
-extern f32 lbl_80600354;            // 0x80600354 (lower clamp bound, fn_801FFF24)
-extern f32 lbl_80600358;            // 0x80600358 (upper clamp bound, fn_801FFF24)
+extern f32 lbl_80600354;            // 0x80600354 (lower clamp bound, Audio_SetVoiceLevelClamped)
+extern f32 lbl_80600358;            // 0x80600358 (upper clamp bound, Audio_SetVoiceLevelClamped)
 
 extern "C" {
 
@@ -40,7 +40,7 @@ void  BufferFree(void* p);                                       // 0x801D4980
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 s32   fn_801B62A4(u8* a3);                                       // 0x801B62A4
 s32   Audio_StartSound(u8* audio, u8* desc, s32 c);                   // 0x801FE52C (return type from use)
-void  fn_801FF2A8(u8* audio, s32 handle);                        // 0x801FF2A8 (return value unused)
+void  Audio_FreeSlotByHandle(u8* audio, s32 handle);                        // 0x801FF2A8 (return value unused)
 void  fn_80234418(void* p);                                      // 0x80234418
 void  AXQuit(void);                                         // 0x80257C88 (return value unused)
 void  MIXQuit(void);                                         // 0x80260AB0 (return value unused)
@@ -218,7 +218,7 @@ s32 Audio_PlayOnZoneChecked(u8* arg0, u8* arg1) {
 }
 
 // 0x801FF21C
-// Finds the slot whose +0xC field equals arg1 and stops its handle (fn_801FF2A8).
+// Finds the slot whose +0xC field equals arg1 and stops its handle (Audio_FreeSlotByHandle).
 void Audio_StopSlotByOwner(u8* arg0, u8* arg1) {
     s32 prev;
     s32 i;
@@ -229,7 +229,7 @@ void Audio_StopSlotByOwner(u8* arg0, u8* arg1) {
         for (i = 0; i < 0x60; i++) {
             u8* e = gSoundTable + i * 0x58;
             if (*(u8**)(e + 0xC) == arg1) {
-                fn_801FF2A8(arg0, *(s32*)e);
+                Audio_FreeSlotByHandle(arg0, *(s32*)e);
                 break;
             }
         }
@@ -238,7 +238,7 @@ void Audio_StopSlotByOwner(u8* arg0, u8* arg1) {
 }
 
 // 0x801FF47C
-// Stops every active slot (non-zero +0x10) through fn_801FF2A8.
+// Stops every active slot (non-zero +0x10) through Audio_FreeSlotByHandle.
 void Audio_StopAllSlots(u8* arg0) {
     s32 prev;
     s32 i;
@@ -248,7 +248,7 @@ void Audio_StopAllSlots(u8* arg0) {
     for (i = 0; i < 0x60; i++) {
         u8* e = gSoundTable + i * 0x58;
         if (*(s32*)(e + 0x10) != 0) {
-            fn_801FF2A8(arg0, *(s32*)e);
+            Audio_FreeSlotByHandle(arg0, *(s32*)e);
         }
     }
     gAudioBusy = prev;
@@ -256,7 +256,7 @@ void Audio_StopAllSlots(u8* arg0) {
 
 // 0x801FF500
 // Like Audio_StopAllSlots, but skips slots whose +0x50 flags have bit 0x200 set.
-void fn_801FF500(u8* arg0) {
+void Audio_StopUnprotectedSlots(u8* arg0) {
     s32 prev;
     s32 i;
 
@@ -265,7 +265,7 @@ void fn_801FF500(u8* arg0) {
     for (i = 0; i < 0x60; i++) {
         u8* e = gSoundTable + i * 0x58;
         if (*(s32*)(e + 0x10) != 0 && (*(s32*)(e + 0x50) & 0x200) == 0) {
-            fn_801FF2A8(arg0, *(s32*)e);
+            Audio_FreeSlotByHandle(arg0, *(s32*)e);
         }
     }
     gAudioBusy = prev;
@@ -299,7 +299,7 @@ void Audio_SetSlotCallback(u8* arg0, s32 arg1, u8* arg2) {
 // 0x801FFF24
 // Clamps arg farg0 to [lbl_80600354, lbl_80600358], stores it in lbl_805F98D0, and rescales
 // the level of the 0x2F pairs of records in gVoiceSlots (type-2 entries at +0x24 -> +0x28).
-void fn_801FFF24(u8* arg0, f32 farg0) {
+void Audio_SetVoiceLevelClamped(u8* arg0, f32 farg0) {
     f32 v;
     s32 prev;
     u8* p;

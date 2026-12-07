@@ -264,7 +264,7 @@ void LoadDefaultLevel(void) {
 // 0x80143A5C
 // Case-folded CRC32 of a string (up to 0x3FF chars): maps bytes through the locale case table, then
 // runs the standard table CRC. Returns 0 for NULL or too long strings.
-u32 fn_80143A5C(const char* s) {
+u32 Crc32CaseFolded(const char* s) {
     char buf[0x400];
     if (s == NULL) return 0;
     u32 len = (u32)strlen(s);

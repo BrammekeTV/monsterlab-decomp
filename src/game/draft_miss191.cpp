@@ -108,7 +108,7 @@ s32 fn_801AA79C(u8* dst, u8* src) {
 // 0x801D5F98
 // Advances the fader timer by dt (capped at gFaderDuration) and writes the clamped, optionally
 // inverted, fade factor to gFaderColor +0xC.
-void fn_801D5F98(f32 dt) {
+void Fader_Update(f32 dt) {
     f32 v;
     f32 t;
     f32 f;
@@ -144,7 +144,7 @@ void fn_801D5F98(f32 dt) {
 
 // 0x801D65CC
 // Copies the four floats of gFaderColor into out.
-void fn_801D65CC(u8* out) {
+void Fader_GetColor(u8* out) {
     *(f32*)(out + 0x0) = *(f32*)(gFaderColor + 0x0);
     *(f32*)(out + 0x4) = *(f32*)(gFaderColor + 0x4);
     *(f32*)(out + 0x8) = *(f32*)(gFaderColor + 0x8);

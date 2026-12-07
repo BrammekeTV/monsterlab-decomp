@@ -21,7 +21,7 @@ int  SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142E
 
 void Challenge_PlayStartVoice(void);                                              // 0x80021ECC
 void Challenge_StartTimer(u8* p, f32 v);                                      // 0x800223F0
-void fn_800225C8(void* a0);                                          // 0x800225C8
+void Challenge_LatchCountdown(void* a0);                                          // 0x800225C8
 void BugCatchTarget_Setup(u8* lane, void* el, void* e1, void* e2, s32 v);     // 0x800294BC
 void BugCatchTarget_SetBounds(u8* lane, u8* p1, u8* p2, u8* box);                 // 0x800296C4
 void fn_8002A178(u8* lane, void* v);                                 // 0x8002A178
@@ -35,7 +35,7 @@ void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                    // 0x800359
 void UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
-void* fn_80209814(void* v);                                          // 0x80209814
+void* AudioListeners_Reset(void* v);                                          // 0x80209814
 
 extern u8  lbl_803C4298[];            // 0x803C4298
 extern u8  lbl_805FAFC4;              // 0x805FAFC4
@@ -71,11 +71,11 @@ static const u32 kHashBack = 0x5B5B2C83u;   // "back"
 
 extern "C" {
 
-// Creates the voice SFX handle on first use (MemAllocCounted, then fn_80209814 if that returned non-NULL).
+// Creates the voice SFX handle on first use (MemAllocCounted, then AudioListeners_Reset if that returned non-NULL).
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -159,7 +159,7 @@ void BugCatching_Start(u8* arg0) {
     if (*(u8*)(arg0 + 0xFC) == 0 && (s32)*(f32*)(arg0 + 0x6C) == 10 &&
         (f64)((f32)*(s32*)(arg0 + 0xB4) / (f32)*(s32*)(arg0 + 0xCC)) < lbl_805FCA48) {
         *(u8*)(arg0 + 0xFC) = 1;
-        fn_800225C8(arg0);
+        Challenge_LatchCountdown(arg0);
     }
 
     u8* meter = (u8*)ScreenSetFindElement(set, StringHash("leftmeter"));

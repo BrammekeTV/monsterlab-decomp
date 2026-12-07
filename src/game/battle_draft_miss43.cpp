@@ -49,8 +49,8 @@ s32 fn_801EB5B0(u8* arg0, u8* arg1);                                            
 s32    AttachedEffects_FindRecord(u8* p, u32 hash);                                  // 0x801EC880
 BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
 u32    Spawn_801F38F8(u8* a3);                                           // 0x801F38F8
-void*  Spawn_80209814(void* v);                                          // 0x80209814
-void   Spawn_8020A398(s32 handle);                                       // 0x8020A398
+void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+void   SoundVoiceHandle_Release(s32 handle);                                       // 0x8020A398
 BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
 s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
 
@@ -77,7 +77,7 @@ typedef void (*CamSetRetFn)(u8*, f32);
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = Spawn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }

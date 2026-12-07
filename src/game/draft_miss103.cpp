@@ -33,7 +33,7 @@ void FriendList_RefreshSlots(void);
 void OSLockMutex(u8* p);
 void OSUnlockMutex(u8* p);
 s32 fn_801F525C(void);
-void fn_801F357C(void);
+void Movie_PumpPackets(void);
 s32 fn_801F57C4(void);
 void fn_801F57B8(void);
 void fn_801F57AC(void);
@@ -256,7 +256,7 @@ void GetFriendStatusString(s32 a, s32 b) {
                 SetResponse(0x099E8EEDu);
                 HideAlertBox();
             }
-            if (fn_801F525C() == 0) fn_801F357C();
+            if (fn_801F525C() == 0) Movie_PumpPackets();
             u8* ev = (u8*)EventPost(0x36, NULL);
             if (ev != NULL) {
                 u64 own = fn_802FB094(gNetPlayerData);
@@ -461,7 +461,7 @@ void RenderObject_SetTransform(u8* obj, u8* pos, u8* scale, u8* quat) {
 // 0x801F401C
 // Movie player: flushes the queued 0x400-byte packets to the player (vtable slot 0x18), at most
 // three stale ones per call, and sends a freshly built command packet when pending.
-void fn_801F401C(void) {
+void Movie_FlushPackets(void) {
     u32 packet[0x100];
     u8* buf = (u8*)packet;
     s32 sent;

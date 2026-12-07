@@ -94,7 +94,7 @@ extern "C++" s32   fn_80199054(void* obj);  // 0x80199054 (C++ linkage in this r
 extern "C" {
 u8*   GetGlobalSettings(void);
 
-void  fn_801384B0(u8* world, s32 slot, s32 a);                        // 0x801384B0
+void  World_InitZoneSlot(u8* world, s32 slot, s32 a);                        // 0x801384B0
 
 s32   fn_801D3A60(s32 zone);                                          // 0x801D3A60
 }
@@ -146,7 +146,7 @@ void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
 u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                  // 0x801F61AC
 }
 
-extern "C++" void* fn_801953E4(u32 hash);                      // 0x801953E4
+extern "C++" void* UIFindWidgetInCurrentSet(u32 hash);                      // 0x801953E4
 
 typedef s32 (*WidgetVFn)(u8* w, s32 a);
 
@@ -263,7 +263,7 @@ extern f32 lbl_805FD104;                     // 0x805FD104 (stick high threshold
 
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 
-void* fn_80209814(void* v);                                       // 0x80209814
+void* AudioListeners_Reset(void* v);                                       // 0x80209814
 }
 
 extern "C++" void* gVoiceSfxHandle;                 // voice SFX handle
@@ -367,7 +367,7 @@ extern s32 lbl_805FB218;
 extern "C" u8* ScreenSetsCurrent(u8* a3);  // 0x8018D1E4
 
 extern "C" {
-void fn_8018D2B8(const char* fmt, ...);  // 0x8018D2B8
+void UILogDebugf(const char* fmt, ...);  // 0x8018D2B8
 
 void UIDebugLog(const char* fmt, ...);  // 0x8018D370
 
@@ -393,7 +393,7 @@ static u8* FindElementA(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -591,12 +591,12 @@ static void ScreenRay(u8* cam, f32 x, f32 y, f32* nr, f32* fr) {
 }
 }
 
-// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then fn_80209814 if that
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then AudioListeners_Reset if that
 // returned something).
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
 }
@@ -946,7 +946,7 @@ u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
 void UIPlayGlobalGroupSound(u32 a0) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = fn_80209814(v);
+        if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
     PlaySound(a0, 0, 0, 0, 0, 0);
@@ -1014,13 +1014,13 @@ BOOL fn_801333B0(u8* arg0, s32 arg1) {
 
 // 0x80133698
 // When zone arg1 maps (fn_801D3A60) to the same value as one of the first five zone-count
-// boundaries (+1), runs fn_801384B0 for the mapped id of the end of the first eight counts (+1).
+// boundaries (+1), runs World_InitZoneSlot for the mapped id of the end of the first eight counts (+1).
 void fn_80133698(u8* arg0, s32 arg1) {
     s32 z = fn_801D3A60(arg1);
     if (z == fn_801D3A60(SettingPrefix(1) + 1) || z == fn_801D3A60(SettingPrefix(2) + 1) ||
         z == fn_801D3A60(SettingPrefix(3) + 1) || z == fn_801D3A60(SettingPrefix(4) + 1) ||
         z == fn_801D3A60(SettingPrefix(5) + 1)) {
-        fn_801384B0(arg0, fn_801D3A60(SettingPrefix(8) + 1), 1);
+        World_InitZoneSlot(arg0, fn_801D3A60(SettingPrefix(8) + 1), 1);
     }
 }
 
@@ -1055,28 +1055,28 @@ void fn_80133840(u8* world, s32 index) {
     s32 i = GS(0x84);
     if (index > i + (h + f)) return;
 
-    fn_801384B0(world, fn_801D3A60(GS(0x68) + 1), 1);
+    World_InitZoneSlot(world, fn_801D3A60(GS(0x68) + 1), 1);
     s32 t = GS(0x6C);
-    fn_801384B0(world, fn_801D3A60(GS(0x68) + t + 1), 1);
+    World_InitZoneSlot(world, fn_801D3A60(GS(0x68) + t + 1), 1);
     t = GS(0x6C);
     t = GS(0x68) + t;
-    fn_801384B0(world, fn_801D3A60(t + GS(0x70) + 1), 1);
+    World_InitZoneSlot(world, fn_801D3A60(t + GS(0x70) + 1), 1);
     t = GS(0x6C);
     t = GS(0x68) + t;
     t = t + GS(0x70);
-    fn_801384B0(world, fn_801D3A60(t + GS(0x74) + 1), 1);
+    World_InitZoneSlot(world, fn_801D3A60(t + GS(0x74) + 1), 1);
     t = GS(0x6C);
     t = GS(0x68) + t;
     t = t + GS(0x70);
     t = t + GS(0x74);
-    fn_801384B0(world, fn_801D3A60(t + GS(0x78) + 1), 1);
+    World_InitZoneSlot(world, fn_801D3A60(t + GS(0x78) + 1), 1);
 }
 
 // 0x8013786C
 // Finishes loading the zone of slot `idx` (slot type 6 -> 3): entities whose home zone changed
 // are moved (or despawned; the player is respawned), placed effects of the zone are stopped,
 // and the zone's screen-set widget is released.
-void fn_8013786C(u8* self, s32 idx) {
+void World_FinishZoneLoad(u8* self, s32 idx) {
     u8* slot = SlotAt(self, idx);
     if (slot == NULL || *(s32*)(slot + 4) != 6) return;
     s32 zone = SlotZoneOf(self, idx);
@@ -1231,7 +1231,7 @@ void GameLogDebug(const char* fmt, ...) {
 
 // 0x8018D2B8
 // printf-style debug log: formats into the shared buffer and logs it as "%s" (level 3, category 1).
-void fn_8018D2B8(const char* fmt, ...) {
+void UILogDebugf(const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     vsprintf((char*)gLogTextBuffer, fmt, ap);
@@ -1281,7 +1281,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
             (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
             if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u8**)(a + 0x78));
         } else {
-            fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");
+            UILogDebugf("UIEngine::ShowCursor : cursor not defined ...\n");
         }
         *(u8**)(a + 0x7c) = NULL;
     }
@@ -1289,7 +1289,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
     cur = (u8*)UIFindElement(hash);
     *(u8**)(a + 0x7c) = cur;
     if (cur == NULL) {
-        u8* g = (u8*)fn_801953E4(StringHash("Cursor"));
+        u8* g = (u8*)UIFindWidgetInCurrentSet(StringHash("Cursor"));
         if (g != NULL) {
             *(u8**)(a + 0x7c) = (u8*)UIWidgetFindChild(g, hash);
             *(u8*)(a + 0x80) = 1;
@@ -1318,7 +1318,7 @@ void ScreenSetsActivate(u8* a, u32 hash) {
             PtrListAddUnique(fn_801B3308(), *(u8**)(a + 0x78));
         }
     } else {
-        fn_8018D2B8("UIEngine::ShowCursor : cursor not defined ...\n");
+        UILogDebugf("UIEngine::ShowCursor : cursor not defined ...\n");
     }
 }
 
@@ -1328,7 +1328,7 @@ void UIGroup_DisableHitTest(u32 a0) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 0) {
-            fn_8018D2B8(gUIStringBlock + 0x378, FormatHashString(a0));
+            UILogDebugf(gUIStringBlock + 0x378, FormatHashString(a0));
             return;
         }
         (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x2c))(el, 0x1000);
@@ -1341,7 +1341,7 @@ void UIGroup_EnableHitTest(u32 a0) {
     u8* el = FindElementA(a0);
     if (el != NULL) {
         if (*(s32*)(el + 0x60) != 0) {
-            fn_8018D2B8(gUIStringBlock + 0x378, FormatHashString(a0));
+            UILogDebugf(gUIStringBlock + 0x378, FormatHashString(a0));
             return;
         }
         (*(void (**)(void*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 0x1000);
@@ -1401,7 +1401,7 @@ s32 UIList_Realloc(u8* list, void* elem, s32 idx) {
 // (0x7FFFFFFF in the r5 slot, the other arguments forwarded from the caller).
 void UIFont_DrawClippedString(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, f32 farg0) {
     (void)arg2;  // r5 is overwritten with 0x7FFFFFFF before the virtual call
-    fn_8018D2B8(lbl_80382314);
+    UILogDebugf(lbl_80382314);
     (*(VFn8*)(*(u8**)arg0 + 0x8))(arg0, arg1, 0x7FFFFFFF, arg3, arg4, arg5, arg6, farg0);
 }
 
@@ -1615,7 +1615,7 @@ s32 fn_801987BC(u8* arg0, u8* arg1) {
     s32 n = *(s32*)(arg0 + 0x60);
     for (s32 i = 0; i < n; i++) {
         if (*(u8**)(arg0 + 0x40 + i * 4) == arg1) {
-            fn_8018D2B8("ScreenSet - Screen duplicate already on stack ...\n");
+            UILogDebugf("ScreenSet - Screen duplicate already on stack ...\n");
             return -1;
         }
     }
@@ -1797,7 +1797,7 @@ void UISetText(void* elp, const char* text, s32 a) {
     } else {
         s32 len = UITextMeasureFormatLength(text);
         if (len > *(s32*)(el + 0x168) - 1) {
-            fn_8018D2B8("UIText : set string chopped \"%s\" to %d chars due to buffer overflow ...\n", text);
+            UILogDebugf("UIText : set string chopped \"%s\" to %d chars due to buffer overflow ...\n", text);
             *(s32*)(el + 0x150) = *(s32*)(el + 0x168) - 1;
         } else {
             *(s32*)(el + 0x150) = len;
@@ -1921,7 +1921,7 @@ void UIKeyFrame_Interpolate(u8* out, u8* k0, u8* k1, f32* buf, f32 pos) {
 u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0) {
     u8* list = *(u8**)(arg0 + 0x4);
     if (list == NULL) {
-        fn_8018D2B8(lbl_80383820, a4);
+        UILogDebugf(lbl_80383820, a4);
         return NULL;
     }
     s32 count = fn_8019555C(list);

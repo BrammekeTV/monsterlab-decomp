@@ -34,7 +34,7 @@ void  fn_80154294(void);                                         // 0x80154294
 void  fn_80154318(void);                                         // 0x80154318
 void  fn_8016E304(void* cam);                                    // 0x8016E304
 void  fn_8016FB20(void* cam);                                    // 0x8016FB20
-void  fn_80170044(void* cam);                                    // 0x80170044
+void  CameraStack_Pop(void* cam);                                    // 0x80170044
 void  AnimActor_Destroy(void* p);                                      // 0x8018A78C
 void  AnimActor_Update(u8* obj, f32 t);                               // 0x8018A948
 void  AnimPlayerRestart(void* p);                                      // 0x8018C3D0
@@ -50,10 +50,10 @@ void  fn_801E839C(u8* p);                                        // 0x801E839C
 
 void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
 void  fn_801EF070(u8* pool, void* p);                            // 0x801EF070
-void  fn_801ED130(void* p);                                      // 0x801ED130
-void  fn_8020A398(s32 handle);                                   // 0x8020A398
+void  EffectRows_FreeAllItems(void* p);                                      // 0x801ED130
+void  SoundVoiceHandle_Release(s32 handle);                                   // 0x8020A398
 
-void* fn_80209814(void* v);                                      // 0x80209814
+void* AudioListeners_Reset(void* v);                                      // 0x80209814
 BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
 
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
@@ -172,7 +172,7 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
         for (s32 i = 0; i < 12; i++) out[i] = t[i];
         fn_8016E304(cam);
     }
-    if (gCurrentCamera != NULL) fn_80170044(gMainView);
+    if (gCurrentCamera != NULL) CameraStack_Pop(gMainView);
     fn_8016FB20(gMainView);
     fn_80154294();
     fn_80154318();
@@ -256,7 +256,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
             if (fx != NULL) PropPlayFx(prop, fx);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = fn_80209814(v);
+                if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
             PlaySoundAt(*(void**)(def + 0xB8), 0, *(u8**)(prop + 0x4), 0);
@@ -267,10 +267,10 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
                 fn_801C849C(gParticleEffectMgr, item);
                 *(void**)(prop + 0xA8) = NULL;
             }
-            fn_801ED130(prop + 0x94);
+            EffectRows_FreeAllItems(prop + 0x94);
             s32 handle = *(s32*)(prop + 0xAC);
             if (handle != -1) {
-                fn_8020A398(handle);
+                SoundVoiceHandle_Release(handle);
                 *(s32*)(prop + 0xAC) = -1;
             }
         }
@@ -282,7 +282,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
         }
         s32 handle = *(s32*)(prop + 0xAC);
         if (handle != -1) {
-            fn_8020A398(handle);
+            SoundVoiceHandle_Release(handle);
             *(s32*)(prop + 0xAC) = -1;
         }
     }
@@ -337,7 +337,7 @@ void Entity_Teardown(u8* arg0) {
     }
     s32 handle = *(s32*)(arg0 + 0xAC);
     if (handle != -1) {
-        fn_8020A398(handle);
+        SoundVoiceHandle_Release(handle);
         *(s32*)(arg0 + 0xAC) = -1;
     }
     u8* node = *(u8**)(arg0 + 0xB0);

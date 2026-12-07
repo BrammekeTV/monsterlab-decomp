@@ -10,7 +10,7 @@ void*       ScreenSetsCurrent(void* sets);                 // 0x8018D1E4
 
 void*       ScreenSetFindElement(void* set, u32 hash);     // 0x80198F18
 
-void        fn_8018D2B8(const char* fmt, ...);             // 0x8018D2B8 (debug log)
+void        UILogDebugf(const char* fmt, ...);             // 0x8018D2B8 (debug log)
 
 void        UIDebugLog(const char* fmt, ...);             // 0x8018D370 (debug log)
 
@@ -128,7 +128,7 @@ static u8* FindElementD(u32 hash) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     return el;
@@ -156,7 +156,7 @@ static u8* UIFindTypedElement(u32 hash, s32 type, const char* typeMsg) {
     }
     u8* el = (u8*)ScreenSetFindElement(set, hash);
     if (el == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
         return NULL;
     }
     if (*(s32*)(el + 0x60) != type) {
@@ -176,7 +176,7 @@ static u8* UISlider_FindElement(u32 hash) {
     }
     u8* e = (u8*)ScreenSetFindElement(scr, hash);
     if (e == NULL) {
-        fn_8018D2B8(gUIStringBlock + 0x238, FormatHashString(hash));
+        UILogDebugf(gUIStringBlock + 0x238, FormatHashString(hash));
     }
     return e;
 }
@@ -510,7 +510,7 @@ s32 UISlider_HandleInput(u8* arg0) {
         if (hi2 != lo2) {
             *(f32*)(arg0 + 0x140) = (cur - lo2) / (hi2 - lo2);
         } else {
-            fn_8018D2B8("UISlider : min/max range = 0.0f ...\n");
+            UILogDebugf("UISlider : min/max range = 0.0f ...\n");
         }
         UIPlayAnim(arg0, 0x3AB57627U);  // "xDEc"
         UIPlayAnim(arg0, 0x82091142U);  // "yDEc"
@@ -534,7 +534,7 @@ s32 UISlider_HandleInput(u8* arg0) {
         if (hi2 != lo2) {
             *(f32*)(arg0 + 0x140) = (cur - lo2) / (hi2 - lo2);
         } else {
-            fn_8018D2B8("UISlider : min/max range = 0.0f ...\n");
+            UILogDebugf("UISlider : min/max range = 0.0f ...\n");
         }
         UIPlayAnim(arg0, 0xD1993CBFU);  // "XINC"
         UIPlayAnim(arg0, 0x69255BDAU);
@@ -593,7 +593,7 @@ s32 UISlider_UnloadGraphic(u8* arg0, s32 arg1) {
             return 0;
         }
     }
-    fn_8018D2B8(lbl_8038321C, arg1);
+    UILogDebugf(lbl_8038321C, arg1);
     return 0;
 }
 }
@@ -694,7 +694,7 @@ void UISlider_StepValue(u8* arg0, s32 arg1) {
         *(f32*)(arg0 + 0x140) = (v - lo) / (hi - lo);
         return;
     }
-    fn_8018D2B8(lbl_80383190);
+    UILogDebugf(lbl_80383190);
 }
 
 // 0x801A413C
@@ -763,7 +763,7 @@ s32 UISlider_LayoutGraphics(u8* arg0) {
             break;
         case 5:
             *(f32*)(ent + 0x70) = 2.0f;
-            fn_8018D2B8(lbl_80383248);
+            UILogDebugf(lbl_80383248);
             break;
         case 4: {
             f32 sy = *(f32*)(arg0 + 0x78);
