@@ -182,7 +182,7 @@ void fn_800CE258(u8* arg0) {
 // 0x801B62D8
 // Posts event 0x77 (sender arg0) and fills its payload: position (arg4 or zero), ints, the
 // float at farg0, and the target from arg1 (flag 0x80000 cleared unless a handle is resolved).
-void fn_801B62D8(u8* arg0, u8* arg1, s32 arg2, s32 arg3, u8* arg4, f32 farg0) {
+void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, u8* arg4, f32 farg0) {
     u8* ev;
     s32 tmp;
 

@@ -23,7 +23,7 @@ void* fn_801ACCA0(u8* arg0, s32 arg1);                         // 0x801ACCA0
 void   CharacterAttackCollide(u8* obj, u8* other, s32 flag);              // 0x80055E38
 s32 fn_801AC51C(u8* p, u8* obj, u8* target);                  // 0x801AC51C
 s32 fn_801AC944(u8* clip, s32 a, u8* b, s32 c, u8* obj);    // 0x801AC944
-void   fn_801B6AD4(u8* obj);                                   // 0x801B6AD4
+void   Entity_RefreshAction(u8* obj);                                   // 0x801B6AD4
 }
 
 // 0x80053BF0
@@ -204,7 +204,7 @@ extern "C" void CharacterRemoveParticleEffect(u8* self, s32 flag) {
 // Returns 1 when the float at (obj+4)->+0x24 is at most lbl_805FD300 and either
 // flag 0x20 at (obj+4)->+0x1C is clear and the flag 0x80 at obj+0x838 is set, or flag
 // 0x20 at (obj+4)->+0x1C is set. Otherwise 0.
-extern "C" BOOL fn_8005A200(u8* obj) {
+extern "C" BOOL CharacterBase_IsDead(u8* obj) {
     s32 result = 0;
     u8* p = *(u8**)(obj + 0x4);
     f32 t = *(f32*)(p + 0x24);
@@ -284,10 +284,10 @@ extern "C" void CharacterPlayAnimUpperBody(u8* self, s32 a4, s32 a5) {
 }
 
 // 0x8005BFE0
-// Calls fn_801B6AD4 on self, then copies the word at +0x5C of the object at self+0x88
+// Calls Entity_RefreshAction on self, then copies the word at +0x5C of the object at self+0x88
 // (when present) into self+0x82C.
 extern "C" void CharacterBase_RefreshAction(u8* self) {
-    fn_801B6AD4(self);
+    Entity_RefreshAction(self);
     u8* obj = *(u8**)(self + 0x88);
     if (obj != 0) {
         *(u32*)(self + 0x82C) = *(u32*)(obj + 0x5C);

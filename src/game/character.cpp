@@ -399,7 +399,7 @@ void   fn_801AC8A0(u8* a, s32 b, u8* obj);                 // 0x801AC8A0
 
 void   fn_801AC7F0(u8* a, u8* obj);                        // 0x801AC7F0
 
-void   fn_801B5D94(u8* obj, u8* event);                    // 0x801B5D94
+void   Entity_HandleEvent(u8* obj, u8* event);                    // 0x801B5D94
 
 void  CharacterBase_Deactivate(u8* p, s32 mode);
 
@@ -465,7 +465,7 @@ void fn_801C3E94(u8* mgr, u8* obj);                                             
 
 void fn_8020A398(s32 handle);                                                // 0x8020A398
 
-void fn_801B4520(u8* p);                                                     // 0x801B4520
+void Entity_Teardown(u8* p);                                                     // 0x801B4520
 
 void fn_801EC080(u8* a, u8* b);                                              // 0x801EC080
 
@@ -594,7 +594,7 @@ extern f32 lbl_805FD244;
 
 extern f32 lbl_805FD248;
 
-void fn_801B62D8(void* p, void* q, s32 a, s32 b, f32* vec, f32 scale);
+void Entity_TakeDamage(void* p, void* q, s32 a, s32 b, f32* vec, f32 scale);
 
 extern u32 lbl_805FB9A4;                                          // 0x805FB9A4
 
@@ -650,7 +650,7 @@ u8* CharacterGetGround(u8* arg0);  // 0x8005A520
 
 void CharacterResetGroundState(u8* ch, s32 mode, s32 force);  // 0x8005BAD4
 
-void fn_8005CB40(u8* arg0, f32 farg0, s32 arg1);  // 0x8005CB40
+void Entity_Dynamic_Update(u8* arg0, f32 farg0, s32 arg1);  // 0x8005CB40
 
 void CharacterTurnToTargetQuat(u8* arg0, f32 farg0);  // 0x8005B0B8
 
@@ -925,7 +925,7 @@ u8* Character_Delete(u8* arg0, s32 arg1) {
 // 0x8004B87C
 // Per-tick update of an entity: sets a flag on its sub-object when the state word matches, runs the
 // virtual check at slot 0xF0 (re-initialising through CharacterBuildFighter when it fails), clears the timer fields.
-void fn_8004B87C(u8* arg0, s32 arg1, s32 arg2) {
+void Character_Reset(u8* arg0, s32 arg1, s32 arg2) {
     if ((u32)(*(u32*)(arg0 + 0x2C) + 0x569D0000u) == 0x8202u) {
         u8* temp4 = *(u8**)(arg0 + 0x4);
         *(s32*)(temp4 + 0x20) = *(s32*)(temp4 + 0x20) | 0x40000000;
@@ -1721,7 +1721,7 @@ void CharacterBase_Release(u8* arg0) {
         fn_8020A398(h);
         *(s32*)(arg0 + 0x830) = -1;
     }
-    fn_801B4520(arg0);
+    Entity_Teardown(arg0);
 }
 
 // 0x800535F8
@@ -1820,7 +1820,7 @@ extern "C" {
 // 0x80053AF8
 // Applies one script state change: op = bits 20..26 of arg1[0]. Op 0x7C plays clip arg1[1] (or
 // the -1 / -2 special entries) on the owner's set at +0x9C; ops 0x75..0x76 copy the vector at
-// owner+4 into owner+0x74C. Always finishes with fn_801B5D94.
+// owner+4 into owner+0x74C. Always finishes with Entity_HandleEvent.
 void CharacterBase_ApplyStateChange(u8* arg0, u8* arg1) {
     s32 op = (s32)(((u32)*(s32*)arg1 >> 20) & 0x7F);
     if (op == 0x7C) {
@@ -1842,7 +1842,7 @@ void CharacterBase_ApplyStateChange(u8* arg0, u8* arg1) {
         *(f32*)(arg0 + 0x750) = *(f32*)(src + 0x4);
         *(f32*)(arg0 + 0x754) = *(f32*)(src + 0x8);
     }
-    fn_801B5D94(arg0, arg1);
+    Entity_HandleEvent(arg0, arg1);
 }
 
 // 0x80053C2C
@@ -1980,7 +1980,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
     } else if (fn_80054A88(c + 0x170) != 0) {
         fn_8001B164(c + 0x170);
     }
-    fn_8005CB40(c, step, 0);
+    Entity_Dynamic_Update(c, step, 0);
 
     // Squared speed this frame (per second); fast movement or flag 0x10 spawns the trail effects.
     Vec3 moved;
@@ -2589,7 +2589,7 @@ void CharacterBase_OnTouch(u8* arg0, u8* arg1, u8* arg2) {
 // 0x80058CEC
 // Applies `scale` damage and `arg3` hit-strength of kind `arg2` to a character: fires the
 // hit actions, scales the damage, reduces health, applies knockback from the vector `arg4`,
-// and on death triggers the death event/effects. Finishes with the base handler fn_801B62D8.
+// and on death triggers the death event/effects. Finishes with the base handler Entity_TakeDamage.
 void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg4, f32 scale) {
     u8* obj = *(u8**)(arg0 + 0x4);
     if (!(*(u32*)(obj + 0x20) & 0x2)) return;
@@ -2606,7 +2606,7 @@ void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg
     }
     if (!(ok1 == 1 && ok2 == 1)) {
         // an action vetoed the hit
-        fn_801B62D8(arg0, arg1, arg2, arg3, arg4, scale);
+        Entity_TakeDamage(arg0, arg1, arg2, arg3, arg4, scale);
         if (*(u32*)(*(u8**)(arg0 + 0x4) + 0x1C) & 0x20)
             EventSend(gEventMgr, arg0, arg0, 0x66749C25u, arg2, (u32)0.0f, 1, 0);
         *(s32*)(arg0 + 0xC0) = savedC0;
@@ -2792,7 +2792,7 @@ void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg
     }
     if (*(u8**)(arg0 + 0x9C) != 0 && *(u8**)(arg0 + 0x90) != 0 && *(s32*)*(u8**)(arg0 + 0xA4) != 0)
         EventSend(gEventMgr, arg0, arg0, 0xC9698F8Au, arg2, FloatToU32(scale), 1, 0);
-    fn_801B62D8(arg0, arg1, arg2, arg3, arg4, scale);
+    Entity_TakeDamage(arg0, arg1, arg2, arg3, arg4, scale);
     *(s32*)(arg0 + 0x600) = arg3;
     *(f32*)(arg0 + 0x604) = scale;
     *(s32*)(arg0 + 0x608) = arg2;
@@ -3754,7 +3754,7 @@ u8* Entity_Dynamic_Delete(u8* arg0, s32 arg1) {
 }
 
 // 0x8005CB40
-void fn_8005CB40(u8* arg0, f32 farg0, s32 arg1) {
+void Entity_Dynamic_Update(u8* arg0, f32 farg0, s32 arg1) {
     if (*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 1) {
         fn_801EC080(arg0 + 0x94, arg0);
         GameEntity_Update(arg0, farg0);  // fmr f1, f31
@@ -3763,8 +3763,8 @@ void fn_8005CB40(u8* arg0, f32 farg0, s32 arg1) {
 }
 
 // 0x8005CBA0
-extern "C" void fn_8005CBA0(u8* a3) {
-    fn_801B4520(a3);
+extern "C" void Entity_Dynamic_Teardown(u8* a3) {
+    Entity_Teardown(a3);
 }
 
 extern "C" {
@@ -5457,7 +5457,7 @@ void CharacterAttachSpawnedLimbs(u8* arg0) {
 }
 
 // 0x8005DB64
-extern "C" void fn_8005DB64(u8* a3, s32 a4) { CharacterBase_Activate(a3, a4); }  // lint:ok CharacterBase_Activate is fn_800535F8 in the asm
+extern "C" void Entity_Enemy_Activate(u8* a3, s32 a4) { CharacterBase_Activate(a3, a4); }  // lint:ok CharacterBase_Activate is fn_800535F8 in the asm
 
 extern u8 lbl_803839F0[];
 

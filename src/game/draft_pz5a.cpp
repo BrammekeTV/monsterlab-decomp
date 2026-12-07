@@ -606,7 +606,7 @@ void fn_801BF714(u8* node) {
 // Types: 0x62 set value, 0x63/0x7A vfunc 0x18, 0x6B/0x6C send event, 0x71 fn_801B69F8, 0x72
 // fn_801B6878, 0x73 vfunc 0xA4, 0x75/0x76 set transform, 0x77 spawn, 0x78 set flag 0x200,
 // 0x79 vfunc 0x30, 0x7B activate/deactivate, 0x7D play clip.
-void fn_801B5D94(u8* obj, u8* ev) {
+void Entity_HandleEvent(u8* obj, u8* ev) {
     u32 type = (*(u32*)ev >> 20) & 0x7F;
     switch (type) {
     case 0x78: {

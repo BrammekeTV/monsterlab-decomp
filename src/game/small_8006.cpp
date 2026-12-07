@@ -19,14 +19,14 @@ extern "C" {
 void     operator_delete(void* p);                                              // 0x801D426C
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 void     AiCharacterJumpTo(u8* p, s32* a, s32 v);                                     // 0x80061A98
-u8*     fn_801B44AC(u8* p, s32 del);                                           // 0x801B44AC (base dtor)
+u8*     Entity_Delete(u8* p, s32 del);                                           // 0x801B44AC (base dtor)
 u8* fn_801B4334(u8* arg0, s32 layer, u8* ent, s32 reset);                                                    // 0x801B4334 (base ctor)
 void fn_801B4944(u8* obj, s32 mode);                                                    // 0x801B4944
 void     fn_80122B00(void* a, u8* b);                                           // 0x80122B00
 u8* fn_8006F61C(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8006F61C
-void     fn_8006F67C(u8* p, f32 t);                                             // 0x8006F67C
+void     Entity_Static_Update(u8* p, f32 t);                                             // 0x8006F67C
 u8*     fn_8005CA88(u8* p, s32 type, u8* rec, s32 reset);                                                    // 0x8005CA88
-void     fn_8005CB40(u8* p, f32 t, s32 flag);                                   // 0x8005CB40
+void     Entity_Dynamic_Update(u8* p, f32 t, s32 flag);                                   // 0x8005CB40
 void Projectile_UpdateNode(u8* arg0, f32 dt);                                                    // 0x800655D8
 void     fn_8032F1E8(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);    // 0x8032F1E8
 void     fn_80062C7C(void);                                                     // 0x80062C7C
@@ -34,9 +34,9 @@ void     fn_801B6ACC(u8* obj, s32 value);                                       
 void     fn_801DAA40(u8* a, u8* b);                                              // 0x801DAA40
 void     fn_801DAA74(u8* a, u8* b);                                              // 0x801DAA74
 void     operator_delete(void* p);                                               // 0x801D426C
-void     fn_801B5D94(u8* obj, u8* event);                                       // 0x801B5D94
+void     Entity_HandleEvent(u8* obj, u8* event);                                       // 0x801B5D94
 void     fn_801B1668(void* p);                                                   // 0x801B1668
-void     fn_801B4520(u8* p);                                                     // 0x801B4520
+void     Entity_Teardown(u8* p);                                                     // 0x801B4520
 void     BufferFree(void* p);                                                    // 0x801D4980
 void     fn_801ACCEC(void);                                                      // 0x801ACCEC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                     // 0x801E0054
@@ -133,11 +133,11 @@ u8* fn_80062C80(u8* p, s32 type, u8* rec, s32 reset) {
 }
 
 // 0x80062CE0
-// Deleting destructor: calls the base dtor fn_801B44AC(p, 0) if p is non-null, then frees p when del > 0.
+// Deleting destructor: calls the base dtor Entity_Delete(p, 0) if p is non-null, then frees p when del > 0.
 // Returns p.
 u8* GameEntity_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_801B44AC(p, 0);
+        Entity_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -174,12 +174,12 @@ u8* Entity_Static_Delete(u8* p, s32 del) {
 
 // 0x80063318
 // Per-frame update of the object at +4: when bit 0 of its word at +0x20 is set, calls fn_801D9B34 with the
-// object at +0x90 and the world's float at gWorldState+0xC, then fn_8006F67C(p, t).
+// object at +0x90 and the world's float at gWorldState+0xC, then Entity_Static_Update(p, t).
 void ZoneEntity_Update(u8* p, f32 t) {
     u8* child = *(u8**)(p + 0x4);
     if (*(u32*)(child + 0x20) & 1) {
         fn_801D9B34(*(void**)(p + 0x90), *(f32*)(gWorldState + 0xC));
-        fn_8006F67C(p, t);
+        Entity_Static_Update(p, t);
     }
 }
 
@@ -257,7 +257,7 @@ s32 Vec3IsNearZero(const f32* v) {
 // 0x80065EC8
 // Updates the object's float timer t: if bit 0x04000000 of its child's word at +0x20 is set, does nothing.
 // If bit 0x80000000 of +0x244 is set, calls virtual slot 0x58 with t. Otherwise calls Projectile_UpdateNode and
-// fn_8005CB40(p, t, 0).
+// Entity_Dynamic_Update(p, t, 0).
 void fn_80065EC8(u8* p, f32 t) {
     u8* child = *(u8**)(p + 0x4);
     if (*(u32*)(child + 0x20) & 0x04000000) return;
@@ -266,7 +266,7 @@ void fn_80065EC8(u8* p, f32 t) {
         return;
     }
     Projectile_UpdateNode(p, t);
-    fn_8005CB40(p, t, 0);
+    Entity_Dynamic_Update(p, t, 0);
 }
 
 // 0x800677A0

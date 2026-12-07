@@ -85,7 +85,7 @@ s32 fn_801ED1F8(u8* arg0, u32 key) {
 // Looks up a record in the table at +0x84 by hash 0xDC2E57C9 and the object's virtual slot 0x10,
 // updates the 0x10 flag in the state at +4 (+0x20) from record+0x18, then calls virtual slot 0x78
 // with record+0x14 (or 0 if there is no record / the flag is clear).
-void fn_801B6AD4(u8* arg0) {
+void Entity_RefreshAction(u8* arg0) {
     if (*(u8**)(arg0 + 0x84) == NULL) return;
     s32 key = (*(s32 (**)(u8*))(*(u8**)arg0 + 0x10))(arg0);
     u8* rec = fn_801ABF0C(*(u8**)(arg0 + 0x84), 0xDC2E57C9, key);

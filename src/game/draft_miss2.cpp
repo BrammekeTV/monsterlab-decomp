@@ -312,7 +312,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
 // buffers at +0x8C, +0x90 (virtual slot 0x10 first), +0xA4, release the item at +0xA8 and the
 // handle at +0xAC (-1 when none), destroy and free every node of the list at +0xB0 (node +4 is
 // the object, virtual slot 0x40, node +8 the next), run fn_8012F33C, free +0xA0 and clear +4.
-void fn_801B4520(u8* arg0) {
+void Entity_Teardown(u8* arg0) {
     fn_801E839C(arg0 + 0xFC);
     if (*(void**)(arg0 + 0x8C) != NULL) {
         fn_801B1668(*(void**)(arg0 + 0x8C));

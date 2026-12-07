@@ -119,7 +119,7 @@ typedef f32* (*GetTargetFn)(u8* self, u8* a, u8* b);
 extern "C" {
 BOOL   PropIncrementState(void* prop);                           // 0x80069FDC
 
-void   fn_8006F67C(u8* p, f32 t);                             // 0x8006F67C
+void   Entity_Static_Update(u8* p, f32 t);                             // 0x8006F67C
 
 void   fn_801EC080(u8* a, u8* b);                                // 0x801EC080
 
@@ -141,7 +141,7 @@ void BufferFree(void* p);
 
 void fn_801B1668(void* p);                  // 0x801B1668
 
-void fn_801B4520(u8* p);                    // 0x801B4520
+void Entity_Teardown(u8* p);                    // 0x801B4520
 }
 
 extern "C++" f32   GetOne(void);        // 0x80014208 (session.cpp defines it with C++ linkage)
@@ -151,7 +151,7 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 
 s32  PlaySoundAt(void* sound, int a, const void* pos, int b);                                 // 0x80209ABC
 
-void fn_801B62D8(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0);                // 0x801B62D8
+void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0);                // 0x801B62D8
 
 extern u8  gFlag805FB948;       // 0x805FB948
 
@@ -309,7 +309,7 @@ void Prop_Teardown(u8* arg0) {
             *(void**)(arg0 + 0x8C) = NULL;
         }
     }
-    fn_801B4520(arg0);
+    Entity_Teardown(arg0);
     u8* o = *(u8**)(arg0 + 0x160);
     if (o != NULL) {
         (*(void (**)(void*))(*(u8**)o + 0x58))(o);
@@ -529,7 +529,7 @@ void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0
         (gFlag805FB948 == 0 || lbl_805FB9A4 == 0)) {
         dmg *= GetOne();   // the asm passes (arg1, arg0); GetOne ignores them
     }
-    fn_801B62D8(arg0, arg1, arg2, arg3, arg4, dmg);
+    Entity_TakeDamage(arg0, arg1, arg2, arg3, arg4, dmg);
 
     s32 ok1 = 1;
     s32 ok2 = 1;
@@ -691,7 +691,7 @@ void Prop_Update(u8* arg0, f32 dt) {
         *(f32*)(arg0 + 0x18) = x;
         *(f32*)(arg0 + 0x1C) = y;
         *(f32*)(arg0 + 0x20) = z;
-        fn_8006F67C(arg0, dt);
+        Entity_Static_Update(arg0, dt);
         fn_801EC080(arg0 + 0x94, arg0);
         return;
     }
@@ -742,7 +742,7 @@ void Prop_Update(u8* arg0, f32 dt) {
     *(f32*)(arg0 + 0x1C) = y;
     *(f32*)(arg0 + 0x20) = z;
     fn_801EC080(arg0 + 0x94, arg0);
-    fn_8006F67C(arg0, dt);
+    Entity_Static_Update(arg0, dt);
     *(s32*)(arg0 + 0x1A8) = 0;
 }
 

@@ -18,7 +18,7 @@ void BugCatching_UpdateTargets(u8* p, f32 v);
 void BugCatchHand_Update(u8* p, f32 dt);   // 0x8002B94C, result unused here
 
 void fn_8004B938(u8* chr);
-void fn_8005DB64(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
+void Entity_Enemy_Activate(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
 
 void* fn_801D40E0(s32 n);
 
@@ -111,8 +111,8 @@ void GemMiningAddProgress(s32 arg0) {
 // Updates the five attached child objects (slots at +0xC50): each one that is not flagged
 // gets its 0x30 hook run, then the arg1 callback under a scoped lock. Afterwards, if the
 // owner flag at +0xC87 is set, the two dirty bits are cleared, then the owner is refreshed.
-void fn_8004CB1C(u8* arg0, s32 arg1) {
-    fn_8005DB64(arg0, arg1);
+void Character_Activate(u8* arg0, s32 arg1) {
+    Entity_Enemy_Activate(arg0, arg1);
     for (s32 i = 0; i < 5; i++) {
         u8* obj = *(u8**)(arg0 + 0xC50 + i * 4);
         if (obj != NULL) {

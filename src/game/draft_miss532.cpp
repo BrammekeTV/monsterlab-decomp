@@ -20,7 +20,7 @@ typedef void (*VFnObj)(u8*);
 extern "C" {
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
-void fn_800C5F50(u8* p);
+void ExWorldTrackItem_Reset(u8* p);
 void fn_80126718(u8* arg0);
 void UIFree(void* p);
 void* fn_801D40E0(s32 n);
@@ -88,7 +88,7 @@ void fn_801EFFFC(u8* arg0, u8* arg1) {
 
 // 0x8009E260
 void fn_8009E260(u8* arg0) {
-    fn_800C5F50(arg0);
+    ExWorldTrackItem_Reset(arg0);
     if (GetPropCurrentState((u32)(uintptr_t)arg0) != 0) {
         SetPropState(arg0, 0U, 0);
     }

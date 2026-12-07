@@ -293,7 +293,7 @@ void fn_801F33C8(f32 a0, f32 a1) {
 // Resets an object after an animation step: resyncs the node at +4 from the object's position and
 // euler angles (+0xC8..0xDC) when arg2 is 0, clears flag 0x10 on the node's +0x20, clears
 // +0x88/+0xC0/+0xC4, and restarts the waypoint path when the node's +0x3A is not 0xFF. Returns 1.
-s32 fn_801B5BD8(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
+s32 Entity_Reset(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
     (void)arg1;
     (void)arg3;
     u8** parentSlot = *(u8***)(arg0 + 0xA4);

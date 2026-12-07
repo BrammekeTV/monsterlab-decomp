@@ -13,7 +13,7 @@ extern "C" {
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 s32 TriggerDoAction(void* action, void* a1, void* a2);                      // 0x801E0054
 
-void fn_801B4C6C(u8* obj, f32 dt);                                             // 0x801B4C6C
+void Entity_Update(u8* obj, f32 dt);                                             // 0x801B4C6C
 u32 fn_801EC880(u8* p, u32 hash);                                            // 0x801EC880
 void fn_801ECFA0(u8* p, s32 idx);                                            // 0x801ECFA0
 
@@ -22,7 +22,7 @@ s32 fn_8006FBB8(void);                                                       // 
 s32 fn_80021770(void);                                                       // 0x80021770
 s32 fn_8012EB74(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
 void GameEntity_Update(u8* obj, f32 dt);                                             // 0x80062D38
-void fn_8006F67C(u8* p, f32 dt);                                               // 0x8006F67C
+void Entity_Static_Update(u8* p, f32 dt);                                               // 0x8006F67C
 }
 
 // Virtual method in vtable slot 0xB8 that returns a u8* (the draft's unkB8).
@@ -46,7 +46,7 @@ void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
 
 // 0x8006F67C
 // Entity update (vtable slot 0x20): runs GameEntity_Update while bit 0 of the node's flags is set.
-void fn_8006F67C(u8* p, f32 dt) {
+void Entity_Static_Update(u8* p, f32 dt) {
     if (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 1) {
         GameEntity_Update(p, dt);  // tail call, f1 untouched
     }
@@ -54,7 +54,7 @@ void fn_8006F67C(u8* p, f32 dt) {
 
 // 0x80062D38
 void GameEntity_Update(u8* obj, f32 dt) {
-    fn_801B4C6C(obj, dt);  // f1 passes through untouched (li r4, 0 is not an argument)
+    Entity_Update(obj, dt);  // f1 passes through untouched (li r4, 0 is not an argument)
     u8* t = (*(VFnB8*)(*(u8**)obj + 0xB8))(obj);
     if (t != NULL) {
         *(u32*)(t + 0x20) = *(u32*)(t + 0x00);

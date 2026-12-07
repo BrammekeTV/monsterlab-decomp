@@ -34,7 +34,7 @@ void Vec3Copy(Vec3* out, const Vec3* v);
 void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);
 u8* fn_800526DC(u8* a3);
 u32 fn_80053ACC(u8* c, s32 mask);
-void fn_8005CB40(u8* p, f32 t, s32 flag);
+void Entity_Dynamic_Update(u8* p, f32 t, s32 flag);
 u8* fn_800633D4(u8* attachment);
 void fn_800645AC(u8* a3, u8* a4);
 void Projectile_UpdateNode(u8* arg0, f32 dt);
@@ -97,13 +97,13 @@ void Projectile_Update(u8* arg0, f32 dt) {
     Vec3Copy((Vec3*)(arg0 + 0x1A0), *(Vec3**)(arg0 + 4));
     Vec3Copy((Vec3*)(arg0 + 0x18), *(Vec3**)(arg0 + 4));
     Projectile_UpdateNode(arg0, dt);
-    fn_8005CB40(arg0, dt, 0);
+    Entity_Dynamic_Update(arg0, dt, 0);
 }
 
 // 0x8006BDF4
 // Pairwise interaction between two objects: when fn_801B52AC(arg1) == 6 and the distance test
 // passes, fires the trigger actions attached to both; otherwise forwards to arg1's handler.
-void fn_8006BDF4(u8* arg0, u8* arg1) {
+void Prop_Collide(u8* arg0, u8* arg1) {
     if (fn_801B52AC(arg1) != 6) {
         (*(ObjVisitFn*)(*(u8**)arg1 + 0x28))(arg1, arg0);
         return;

@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x800084A0
-extern "C" u32 fn_800084A0(u8* a3) {
+extern "C" u32 Entity_IsDead(u8* a3) {
     u8* sub = *(u8**)(a3 + 4);
     u32 low = *(u32*)(sub + 0x20) & 3u;
     return low == 0;
@@ -41,12 +41,12 @@ extern "C" void fn_800CD9A4(u8* a3) {
 }
 
 // 0x800C5F44
-extern "C" void fn_800C5F44(u8* a3) {
+extern "C" void ExWorldTrackItem_Init(u8* a3) {
     *(u8*)(a3 + 0x268) = 0;
 }
 
 // 0x800C5F50
-extern "C" void fn_800C5F50(u8* a3) {
+extern "C" void ExWorldTrackItem_Reset(u8* a3) {
     *(u8*)(a3 + 0x270) = 0;
 }
 

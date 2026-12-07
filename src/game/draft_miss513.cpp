@@ -10,7 +10,7 @@ s32    RaySceneTest(void* ray);                                       // 0x80070
 void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 
 void*  fn_800C0BA4(void* p, s32 del);                                 // 0x800C0BA4 (element dtor, returns this)
-void   fn_800C5F50(u8* p);                                            // 0x800C5F50
+void   ExWorldTrackItem_Reset(u8* p);                                            // 0x800C5F50
 
 void   operator_delete(void* p);                                      // 0x801D426C
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
@@ -33,7 +33,7 @@ void fn_8009DA24(u8* arg0) {
     if (sub != NULL) {
         *(f32*)(sub + 0xB0) = *(f32*)(sub + 0xB0) / lbl_80346428[RaySceneTest(sub)];
     }
-    fn_800C5F50(arg0);
+    ExWorldTrackItem_Reset(arg0);
 }
 
 // 0x800BFA58

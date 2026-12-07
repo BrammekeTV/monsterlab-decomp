@@ -93,7 +93,7 @@ s32 fn_802085C8(u8* arg0, u8* arg1) {
 // 0x8004CC3C
 // Per-frame update: fn_8004BA50(arg0); vfunc 0x18(arg1) on each of the 5 objects at +0xC50 under a
 // scoped lock; for the 2 objects at +0xC64 detach, vfunc 0x8(1) and clear the slot; then AiCharacter_Deactivate.
-void fn_8004CC3C(u8* arg0, s32 arg1) {
+void Character_Deactivate(u8* arg0, s32 arg1) {
     ScopedLock lock;
     fn_8004BA50(arg0);
     for (s32 i = 0; i < 5; i++) {

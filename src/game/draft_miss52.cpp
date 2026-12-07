@@ -646,7 +646,7 @@ s32 Prop_Reset(u8* p, s32 unused, s32 a2) {
         lbl_805FB1E0[1] = 0;
     }
     GameEntity_Reset(p, 0, a2);
-    return 1; // asm returns r3 as left by the call chain (ends in fn_801B5BD8, which returns 1)
+    return 1; // asm returns r3 as left by the call chain (ends in Entity_Reset, which returns 1)
 }
 
 // 0x800696C4

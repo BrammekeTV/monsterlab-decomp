@@ -1583,9 +1583,9 @@ static const SirField kEntityFields[] = {
     { 0x000, SIR_U32, 1 },    // build-time vtable address; the constructor for the type stores the real one
     { 0x004, SIR_PTR, 1 },    // code: the entity's record (fn_8012F8B8, fn_801B4334)
     { 0x008, SIR_F32, 3 },    // code: scale; EntitySyncTransform hands +0x08 to the scene object's transform
-    { 0x02C, SIR_U32, 2 },    // code: id, which WorldFindZoneEntry compares for every entity of a zone's tables; +0x30 (fn_801B6444)
+    { 0x02C, SIR_U32, 2 },    // code: id, which WorldFindZoneEntry compares for every entity of a zone's tables; +0x30 (Entity_PlaySoundFromEmitter)
     { 0x080, SIR_U32, 1 },    // code: fn_801260C8 tests its bits 0x78000000 (0x0003FFFF in the files)
-    { 0x084, SIR_PTR, 1 },    // code: a table fn_801B6AD4 searches (the table itself is not converted)
+    { 0x084, SIR_PTR, 1 },    // code: a table Entity_RefreshAction searches (the table itself is not converted)
     { 0x014, SIR_F32, 1 },    // code: a prop's anchor height (Prop_Update); for every type the camera's sensor radius (CameraMode_Update
                               //       passes the camera target's +0x14 to the volume test: unconverted it made every camera volume apply)
     { 0x018, SIR_F32, 3 },    // code: a position: the castle's hover pick (fn_80125970) aims at the Mechanist's +0x18..+0x20.
@@ -1594,16 +1594,16 @@ static const SirField kEntityFields[] = {
     { 0x094, SIR_U32, 1 },    // code: how many attach points the entity has (fn_801EC080; fn_801B4334 clears it),
     { 0x098, SIR_PTR, 1 },    //       the attach points (kAttachPointFields)
     { 0x09C, SIR_PTR, 1 },    // code: fn_8012F8B8 reads the id at +8 of it for type 6
-    { 0x0A0, SIR_PTR, 1 },    // code: animation object (fn_801B4520 frees it; a prop's: Prop_Reset, Prop_UpdateNode)
+    { 0x0A0, SIR_PTR, 1 },    // code: animation object (Entity_Teardown frees it; a prop's: Prop_Reset, Prop_UpdateNode)
     { 0x0A4, SIR_PTR, 1 },    // code: state machine holder (fn_8012F8B8)
-    { 0x0AC, SIR_U32, 1 },    // code: fn_801B6554, fn_801B66EC
+    { 0x0AC, SIR_U32, 1 },    // code: Entity_PlaySound, Entity_PlaySoundEx
     { 0x0B0, SIR_PTR, 1 },    // code: list of child entities (fn_8012F8B8)
     { 0x0B8, SIR_U32, 1 },    // code: flags; UpdateZoneEntities updates an entity without bit 0
     { 0x0C8, SIR_F32, 3 },    // code: a position: EntityRefreshLinks tests it against the loaded zones' boxes before it
                               //       wakes an entity (vtable slot 0x30); a prop's: Prop_UpdateNode
     { 0x0D4, SIR_F32, 3 },    // code: its rotation as Euler angles. Every entity that starts through GameEntity_Reset (characters,
                               //       props, trigger volumes) gets its record's position from +0xC8 and its quaternion from
-                              //       these (fn_801B5BD8). Unconverted they read as 0: the enemy of a battle, turned half a
+                              //       these (Entity_Reset). Unconverted they read as 0: the enemy of a battle, turned half a
                               //       circle in the arena file, stood with its back to the player
     { 0x0EC, SIR_U32, 3 },    // code: the event that wakes a sleeping entity (EventTargetAccepts; WorldTick compares it with
                               //       0x6C938971), two event ids (EventMgrFlushFor)
@@ -1642,9 +1642,9 @@ static const SirField kEntityRecordFields[] = {
 // methods of that vtable read. The level's player object is one of these. Action words are the
 // ones TriggerDoAction gets the address of; the words between them have no reader yet.
 static const SirField kPropFields[] = {
-    { 0x028, SIR_F32, 1 },    // code: fn_8006BDF4
+    { 0x028, SIR_F32, 1 },    // code: Prop_Collide
     { 0x038, SIR_U32, 3 },    // code: action words (Prop_TakeDamage)
-    { 0x048, SIR_U32, 4 },    // code: action words (Prop_Despawn, fn_8006BDF4, Entity_Prop_Activate)
+    { 0x048, SIR_U32, 4 },    // code: action words (Prop_Despawn, Prop_Collide, Entity_Prop_Activate)
     { 0x068, SIR_U32, 1 },    // code: action word (Prop_Reset)
     { 0x15C, SIR_U32, 1 },    // code: flags (Prop_Reset, Prop_UpdateNode, Prop_TakeDamage)
     { 0x1A0, SIR_PTR, 1 },    // code: the prop's states: +0x1A4 pointers to definitions (Prop_SetState)
@@ -1657,7 +1657,7 @@ static const SirField kPropDefFields[] = {
     { 0x2C, SIR_U32, 1 },     // code: Prop_TakeDamage
     { 0x48, SIR_PTR, 1 },     // code: animation table (Prop_SetState -> fn_801AC184; the table is not converted)
     { 0x68, SIR_U32, 3 },     // code: action words (Prop_TakeDamage)
-    { 0x78, SIR_U32, 4 },     // code: action words (Prop_Despawn, fn_8006BDF4, Entity_Prop_Activate)
+    { 0x78, SIR_U32, 4 },     // code: action words (Prop_Despawn, Prop_Collide, Entity_Prop_Activate)
     { 0x98, SIR_U32, 1 },     // code: action word (Prop_Reset)
     { 0xBC, SIR_U32, 1 },     // code: flags, copied to the entity's +0x15C (Prop_Reset)
 };

@@ -116,7 +116,7 @@ u8* Entity_Enemy_Delete(u8* p, s32 del) {
 // 0x8004B82C
 // Releases the object at +0xC4C (if any, with Fighter_Delete(obj, 1)) and clears the pointer,
 // then runs CharacterBase_Release on this record.
-void fn_8004B82C(u8* p) {
+void Character_Release(u8* p) {
     u8* obj = *(u8**)(p + 0xc4c);
     if (obj) {
         Fighter_Delete(obj, 1);
@@ -270,7 +270,7 @@ s32 fn_8004E300(u8* p, s32 idx) {
 // Contact check for the object in r4: if it has no contact record, passes. Otherwise runs
 // CharacterOnContact unless the contact's object has both flags 0x40 (at +0x1C) and 0x2000000
 // (at +0x20) set. Always returns TRUE.
-BOOL fn_8004E370(u8* a, u8* b) {
+BOOL Character_OnContact(u8* a, u8* b) {
     u8* e = *(u8**)(b + 0x5c);
     if (e == NULL) return TRUE;
     u8* o = *(u8**)(e + 0x4);

@@ -150,7 +150,7 @@ static const u32 kSurfaceHash[16] = {
     0xDC1BFEC5u, 0xDC1BFEC5u, 0xDC1BFEC5u, 0xDC1BFEC5u, 0xDC1BFEC5u, 0xDC1BFEC5u,
 };
 
-void  fn_801B5D94(u8* obj, u8* event);
+void  Entity_HandleEvent(u8* obj, u8* event);
 
 void* fn_801B7198(void* anim, s32 a);
 
@@ -1138,7 +1138,7 @@ s32 Projectile_SweepZoneObjects(u8* arg0) {
 // 0x80068E28
 // When arg1's header type bits (word >> 20, 7 bits) equal 1, looks up the record for its id,
 // stores the position from arg1 at +0x1D0 and calls the virtual handler at vtable +0x58.
-// Always finishes with fn_801B5D94.
+// Always finishes with Entity_HandleEvent.
 void Projectile_HandleEvent(u8* arg0, u8* arg1) {
     if (((*(u32*)arg1 >> 0x14) & 0x7F) == 1) {
         u32 id = *(u32*)arg1;
@@ -1159,6 +1159,6 @@ void Projectile_HandleEvent(u8* arg0, u8* arg1) {
         // Virtual call at vtable +0x58 with f1 = y, f2 = x (z is spilled to the stack only).
         ((void (*)(u8*, f32, f32))(*(void**)(*(u8**)arg0 + 0x58)))(arg0, fy, fx);
     }
-    fn_801B5D94(arg0, arg1);
+    Entity_HandleEvent(arg0, arg1);
 }
 }
