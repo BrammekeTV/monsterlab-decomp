@@ -129,3 +129,20 @@ What it was (found with `PORT_SAMPLE=1` on Cobbleshire):
 
 Left: the map and Cobbleshire draw 15 000 to 27 000 GX draws a frame (the scene twice), so decode and per-draw set-up
 are still most of the frame. Level loads still make single frames of 60 to 500 ms.
+
+## The scene drawn once (2026-12-07)
+
+With anti-aliasing on, the console's frame buffer holds only half a picture, so the game draws each frame in two
+bands (`GX_SetupFieldPass`): the top band, its copies, then the same display lists played again for the bottom band
+(scissor offset at its top) and its copies. The port's frame buffer holds the whole picture, so the top band is now
+drawn at full height, the draws of the bottom band are dropped and its copies read those rows of the picture
+(`IsTopBand` / `IsBottomBand` in `port_gfx_d3d11.cpp`). From savestates, every frame drawn, ms per frame (median):
+
+| Scene | GX draws before / after | render before / after |
+|---|---|---|
+| Electro-Trace trace view (466850-467900, 640x360) | 19.0k / 9.6k | 7.2 / 3.7 |
+| Town gate after the 8th pumpkin (310900-311900, 640x360) | 29.4k / 14.7k | 8.4 / 4.3 |
+| Same, 1920x1080, MSAA 4x (310900-311600) | 29.4k / 14.8k | 8.8 / 4.2 |
+
+Screenshots: the trace view is pixel-identical; the town gate differs in about a thousand edge pixels of the bottom
+half by at most 24 of 255 (rasterised at another viewport origin; at 1080p with MSAA 4x, 4 pixels by at most 3).

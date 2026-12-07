@@ -87,6 +87,25 @@ static inline void ScissorOffset(const PortGx* g, s32* offX, s32* offY) {
     *offX = *offY = 0;
     if (g->bp[0x59] != 0) { *offX = (s32)((g->bp[0x59] & 0x3FF) << 1) - 342; *offY = (s32)(((g->bp[0x59] >> 10) & 0x3FF) << 1) - 342; }
 }
+// Banded frames. With anti-aliasing on, the console's frame buffer holds only half a picture, so the game
+// draws each frame in two bands (GX_SetupFieldPass): the top band (scissor 0 to height/2 + 2, no offset),
+// copies it, then plays the same display lists again for the bottom band (scissor from height/2 - 2, scissor
+// offset at its top) and copies that. Our frame buffer holds the whole picture, so the top band is drawn at
+// full height, the draws of the bottom band are dropped (the same draws again: half the frame's work in heavy
+// scenes) and its copies read the rows of the picture already drawn.
+static BOOL                    sBandFull;                   // this frame's top band was drawn at full height
+static inline BOOL IsTopBand(const PortGx* g) {
+    s32 offX, offY;
+    ScissorOffset(g, &offX, &offY);
+    if (offX != 0 || offY != 0) return FALSE;
+    u32 y0 = g->bp[0x20] & 0xFFF, x0 = (g->bp[0x20] >> 12) & 0xFFF, y1 = (g->bp[0x21] & 0xFFF) + 1 - 342;
+    return y0 == 342 && x0 == 342 && (y1 == DISP_H / 2 + 2 || y1 == EFB_H / 2);
+}
+static inline BOOL IsBottomBand(const PortGx* g) {
+    s32 offX, offY;
+    ScissorOffset(g, &offX, &offY);
+    return sBandFull && offY > 0;
+}
 static BOOL                    sStarted;
 static BOOL                    sDrawBound;                  // the pipeline state is still what FlushDraws left (Blit and copies clear it)
 struct OutKey { u32 bm, zm, alpha, cull, vp[6], sc0, sc1; f32 squeeze, shift; s32 offX, offY; u32 shadow; };   // shift: widescreen edge snap (clip units)   // shadow: SHADOW_* (soft shadows)
@@ -1111,6 +1130,10 @@ static OutKey MakeOutKey(const PortGx* g, f32 squeeze, f32 shift) {
     memcpy(k.vp, &g->xf[0x1A], sizeof(k.vp));
     k.sc0 = g->bp[0x20]; k.sc1 = g->bp[0x21]; k.squeeze = squeeze; k.shift = shift;
     ScissorOffset(g, &k.offX, &k.offY);
+    if (IsTopBand(g)) {                                     // drawn at full height: the bottom band is then not drawn
+        k.sc1 = (k.sc1 & ~0xFFFu) | (u32)(EFB_H - 1 + 342);
+        sBandFull = TRUE;
+    }
     return k;
 }
 
@@ -2451,8 +2474,10 @@ static void CopyEfb(const PortGx* g, u32 control) {
     // The source in frame-buffer pixels: whole pixels, placed as the draws of this band were.
     s32 offX, offY;
     ScissorOffset(g, &offX, &offY);
-    u32 px0 = (u32)std::max(PxX((s32)x + offX) - PxX(offX), 0), py0 = (u32)std::max(PxY((s32)y + offY) - PxY(offY), 0);
-    u32 px1 = (u32)std::min(PxX((s32)(x + w) + offX) - PxX(offX), (s32)sEfbPw), py1 = (u32)std::min(PxY((s32)(y + h) + offY) - PxY(offY), (s32)sEfbPh);
+    // A copy of the bottom band of a banded frame: the band is at its screen rows of the full-height picture.
+    const s32 orgX = IsBottomBand(g) ? 0 : PxX(offX), orgY = IsBottomBand(g) ? 0 : PxY(offY);
+    u32 px0 = (u32)std::max(PxX((s32)x + offX) - orgX, 0), py0 = (u32)std::max(PxY((s32)y + offY) - orgY, 0);
+    u32 px1 = (u32)std::min(PxX((s32)(x + w) + offX) - orgX, (s32)sEfbPw), py1 = (u32)std::min(PxY((s32)(y + h) + offY) - orgY, (s32)sEfbPh);
     u32 pw = px1 - px0, ph = py1 - py0;
     f32 su0 = (f32)px0 / sEfbPw, sv0 = (f32)py0 / sEfbPh, sdu = (f32)pw / sEfbPw, sdv = (f32)ph / sEfbPh;
     if (InterlockedExchange(&sTexReload, 0)) { PortModsRefreshTextures(); sFilterDirty = TRUE; }   // a mod reload
@@ -2470,6 +2495,7 @@ static void CopyEfb(const PortGx* g, u32 control) {
         if (sPicW != sOutW || sPicH != sOutH) sCtx->ClearRenderTargetView(sOutRtv, black);
         Blit(sEfbSrv, sOutRtv, sPicX, sPicY, sPicW, sPicH, su0, sv0, sdu, sdv, NULL);
         sShownLines = h;
+        sBandFull = FALSE;                                  // the next frame finds out again
         UiGroupsFrameDone();
         sShown = TRUE;
         sDrawThread = GetCurrentThreadId();
@@ -2724,6 +2750,7 @@ static BOOL SkipFrame(void) { s32 n = gPortOptions.drawEvery; return n != 1 && (
 static void Draw(const PortGx* g, u32 prim, const PortGxLayout* L, u32 count, const u8* data) {
     if (SkipFrame()) return;
     if (FastDropping()) { sFastSkipped++; return; }
+    if (IsBottomBand(g)) return;                 // drawn with the top band already
     std::lock_guard<GfxLock> lk(sGfxLock);
     // (the time-stamp counter, read once: QueryPerformanceCounter twice a draw cost a tenth of a village frame)
     const u64 t = __rdtsc(), flushed = sFrame.flushTsc;
