@@ -1290,7 +1290,7 @@
 0x801DFE94 fn_801DFE94 src/game/draft_pz1c.cpp
 0x801EBBE0 fn_801EBBE0 src/game/draft_pz1c.cpp
 0x801EE1F8 fn_801EE1F8 src/game/draft_pz1c.cpp
-0x801B6AD4 fn_801B6AD4 src/game/draft_pz1d.cpp
+0x801B6AD4 Entity_RefreshAction src/game/draft_pz1d.cpp
 0x801D89C8 fn_801D89C8 src/game/draft_pz1d.cpp
 0x801EBAB8 fn_801EBAB8 src/game/draft_pz1d.cpp
 0x80198438 ScreenSet_Update src/game/draft_pz1e.cpp
@@ -1307,7 +1307,7 @@
 - QueueFindSlot src/game/draft_pz2e.cpp
 - QueueMakeHandle src/game/draft_pz2e.cpp
 - QueueTakeSlot src/game/draft_pz2e.cpp
-0x801B5BD8 fn_801B5BD8 src/game/draft_pz2e.cpp
+0x801B5BD8 Entity_Reset src/game/draft_pz2e.cpp
 0x801BE44C fn_801BE44C src/game/draft_pz2e.cpp
 0x801C3A64 fn_801C3A64 src/game/draft_pz2e.cpp
 0x801E4E20 fn_801E4E20 src/game/draft_pz2e.cpp
@@ -1322,7 +1322,7 @@
 - RingPop src/game/draft_pz3e.cpp
 - RingTail src/game/draft_pz3e.cpp
 0x8019645C fn_8019645C src/game/draft_pz3e.cpp
-0x801B4C6C fn_801B4C6C src/game/draft_pz3e.cpp
+0x801B4C6C Entity_Update src/game/draft_pz3e.cpp
 0x801BB8A0 HudCheckEventTriggers src/game/draft_pz3e.cpp
 0x801E5220 fn_801E5220 src/game/draft_pz3e.cpp
 0x801FCFB4 fn_801FCFB4 src/game/draft_pz3e.cpp
@@ -1332,7 +1332,7 @@
 0x80203E8C fn_80203E8C src/game/draft_pz4b.cpp
 0x8019914C UIScreen_FixupNode src/game/draft_pz4c.cpp
 0x8019C71C Mtx34Concat src/game/draft_pz4c.cpp
-0x801B468C fn_801B468C src/game/draft_pz4c.cpp
+0x801B468C Entity_Activate src/game/draft_pz4c.cpp
 0x801E6934 fn_801E6934 src/game/draft_pz4c.cpp
 0x801EFC9C fn_801EFC9C src/game/draft_pz4c.cpp
 0x801D6A4C fn_801D6A4C src/game/draft_pz4d.cpp
@@ -1458,7 +1458,7 @@
 0x800676E0 Vec3NormalizeGetLength src/game/small_8006.cpp
 0x800677A0 fn_800677A0 src/game/small_8006.cpp
 - FixUpProjectileEntityCallback src/game/small_8006c.cpp
-0x80069028 fn_80069028 src/game/small_8006c.cpp
+0x80069028 Prop_IsDead src/game/small_8006c.cpp
 0x80075680 fn_80075680 src/game/small_8007.cpp
 0x80076A6C fn_80076A6C src/game/small_8007b.cpp
 0x8007A34C fn_8007A34C src/game/small_8007c.cpp
@@ -1591,7 +1591,7 @@
 0x800636A0 fn_800636A0 src/leaf/auto_03_800636A0_text.cpp
 0x800676D4 fn_800676D4 src/leaf/auto_03_800636A0_text.cpp
 0x8006F5A0 fn_8006F5A0 src/leaf/auto_03_8006F5A0_text.cpp
-0x8006F67C fn_8006F67C src/leaf/auto_03_8006F61C_text.cpp
+0x8006F67C Entity_Static_Update src/leaf/auto_03_8006F61C_text.cpp
 0x8006FA44 fn_8006FA44 src/leaf/auto_03_8006FA44_text.cpp
 0x80082BE0 fn_80082BE0 src/leaf/auto_03_80081AF4_text.cpp
 0x80082F20 fn_80082F20 src/leaf/auto_03_80081AF4_text.cpp

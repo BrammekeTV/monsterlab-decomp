@@ -439,7 +439,7 @@ void  fn_801E86FC(u8* out, u8* slot, u8* obj, u8* anim);                        
 extern s32  lbl_805FB8EC;              // 0x805FB8EC
 }
 
-extern "C" void fn_801B4520(u8*);
+extern "C" void Entity_Teardown(u8*);
 
 extern "C" {
 void ObjDbAddNodeToGroup(u8* db, u32 hash, u32 id);  // 0x800D42F4
@@ -787,7 +787,7 @@ static u8* LookupKey(const u8* p) {
 
 // 0x80063620
 extern "C" void Entity_Light_Teardown(u8* a3) {
-    fn_801B4520(a3);
+    Entity_Teardown(a3);
 }
 
 extern "C" {

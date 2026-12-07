@@ -4,7 +4,7 @@
 // numbers until they are named.
 #include "types.h"
 
-extern "C" void fn_8004B87C(u8*, s32, s32);
+extern "C" void Character_Reset(u8*, s32, s32);
 
 extern "C" void SpiritDrumsMidi_Start(u8*);
 extern "C" void MidiEventList_Append(void*, u8*);
@@ -31,10 +31,10 @@ extern u8 gFlag805FB948;
 
 // Sets bit 30 of the flag word of the inner object at +4, then goes on.
 // 0x8004B558
-extern "C" void fn_8004B558(u8* a3, s32 a4, s32 a5) {
+extern "C" void Entity_CompositeCharacterEnemy_Reset(u8* a3, s32 a4, s32 a5) {
     u8* inner = *(u8**)(a3 + 4);
     *(u32*)(inner + 0x20) = *(u32*)(inner + 0x20) | 0x40000000u;
-    fn_8004B87C(a3, a4, a5);
+    Character_Reset(a3, a4, a5);
 }
 
 // 0x80076388

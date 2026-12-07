@@ -176,7 +176,7 @@ extern "C" void fn_801B40E4(u8* p) {
 
 // 0x801B44AC
 // Deleting destructor: sets the vtable, calls its shutdown slot (+0x40), tears down the member at +0xFC, frees if del > 0.
-extern "C" u8* fn_801B44AC(u8* p, s32 del) {
+extern "C" u8* Entity_Delete(u8* p, s32 del) {
     if (p) {
         *(u8**)p = lbl_80383D68;
         (*(void (**)(u8*))(lbl_80383D68 + 0x40))(p);

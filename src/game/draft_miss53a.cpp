@@ -15,8 +15,8 @@ void fn_801EBA20(void* list, void* item);
 s32 fn_8018BDE0(u8* p, s32 key);
 u8* fn_8018A3EC(u8* p);
 void* fn_80070400(u8* obj);
-s32 fn_801B5BD8(u8* self, s32 a, s32 b, u8* c);
-void fn_801B468C(u8* self, s32 arg1);
+s32 Entity_Reset(u8* self, s32 a, s32 b, u8* c);
+void Entity_Activate(u8* self, s32 arg1);
 void fn_80122A10(u8* p, u32 handle);
 void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
 
@@ -123,7 +123,7 @@ void GameEntity_Reset(u8* arg0, s32 arg1, s32 arg2) {
     *(u8*)(arg0 + 0x150) = 1;
     *(s32*)(arg0 + 0x154) = -1;
     *(s32*)(owner + 0x20) |= 0x200000;
-    fn_801B5BD8(arg0, arg1, arg2, owner);
+    Entity_Reset(arg0, arg1, arg2, owner);
 }
 
 // 0x80062EA8
@@ -133,7 +133,7 @@ s32 GameEntity_Activate(u8* arg0, s32 arg1) {
         ClearRecord(rec);
         fn_80122A10(rec, (u32)(uintptr_t)arg0);  // lint:ok 32-bit slot handle compare; revisit with the x64 layout
     }
-    fn_801B468C(arg0, arg1);
+    Entity_Activate(arg0, arg1);
     return 0;
 }
 

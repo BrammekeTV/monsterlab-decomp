@@ -178,7 +178,7 @@ void fn_801ACB7C(void) {
 // 0x801B6444
 // Plays the sound arg1 from the emitter arg0 (only when arg1 is not marked by bit 0 of +0x5).
 // When the two-player flag is set, it also posts a sound event for the emitter's id.
-void fn_801B6444(u8* arg0, u8* arg1, s32 arg2) {
+void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
     if (arg1 != NULL && !(*(u8*)(arg1 + 0x5) & 1)) {
         if (gFlag805FB948 != 0 && !(*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000u)) {
             if (fn_801F38F8(arg0) != 0) {

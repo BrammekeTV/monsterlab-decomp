@@ -1,2 +1,2 @@
 # Sites reviewed for tools/thiscall_check.py: <caller> <slot> <callee> reason
-fn_801B5D94 0x30 fn_801B5BD8 the callee's fourth parameter is never read (void cast); the asm sets r3..r5 only
+Entity_HandleEvent 0x30 Entity_Reset the callee's fourth parameter is never read (void cast); the asm sets r3..r5 only

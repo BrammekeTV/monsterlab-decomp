@@ -379,7 +379,7 @@ void PartsBook_Close(u8* arg0) {
 // 0x801B6554
 // Plays sound arg1 for the object arg0. When arg2 is set the previous sound handle at +0xAC
 // is stopped first and the new handle is stored there (arg3 selects the 0 position variant).
-void fn_801B6554(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Entity_PlaySound(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (arg1 == 0) {
         return;
     }
@@ -406,8 +406,8 @@ void fn_801B6554(u8* arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 // 0x801B66EC
-// Same as fn_801B6554 with an extra sound parameter (arg4) passed as the last PlaySound argument.
-void fn_801B66EC(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+// Same as Entity_PlaySound with an extra sound parameter (arg4) passed as the last PlaySound argument.
+void Entity_PlaySoundEx(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (arg1 == 0) {
         return;
     }

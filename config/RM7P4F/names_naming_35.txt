@@ -1,0 +1,42 @@
+# naming_35: names from reading the code/asm (old new  # evidence)
+fn_801B44AC Entity_Delete  # Entity vtable lbl_80383D68 slot 0x8 (RTTI class "Entity"); deleting destructor: runs the teardown slot, frees when the flag is > 0
+fn_801B468C Entity_Activate  # Entity vtable slot 0x14 (Activate in the named subclasses); queues the zone slot, sets the state flags and fires the activation triggers
+fn_801B5D94 Entity_HandleEvent  # Entity vtable slot 0x1C; event dispatcher on the event type bits, called by Prop_HandleEvent, Projectile_HandleEvent, TriggerZone_HandleEvent
+fn_801B4C6C Entity_Update  # Entity vtable slot 0x20; per-frame update: pushes the position to the child records, then the killed or normal path
+fn_801B5BD8 Entity_Reset  # Entity vtable slot 0x30; resyncs the node from position and angles, clears state and restarts the waypoint path
+fn_801B4520 Entity_Teardown  # Entity vtable slot 0x40; frees the owned buffers, sound handle and child list; called by Prop_Teardown, TriggerZone_Teardown, CharacterBase_Release
+fn_801B62D8 Entity_TakeDamage  # Entity vtable slot 0x50; posts the damage event 0x77 with position, amount and target; called by CharacterBase_TakeDamage and Prop_TakeDamage
+fn_801B6AD4 Entity_RefreshAction  # Entity vtable slot 0x7C; looks up the action record by hash and passes its key to slot 0x78 (SetAttachmentKey); called by CharacterBase_RefreshAction
+fn_801B6444 Entity_PlaySoundFromEmitter  # Entity vtable slot 0xA4; plays a sound from an emitter record and posts the sound event in two-player games
+fn_801B6554 Entity_PlaySound  # Entity vtable slot 0xA8; plays a sound for the entity, optionally replacing the handle kept at +0xAC
+fn_801B66EC Entity_PlaySoundEx  # Entity vtable slot 0xAC; same as slot 0xA8 with one extra PlaySound parameter
+fn_800084A0 Entity_IsDead  # Entity vtable slot 0x4C; true when neither of the two low state flags is set; the character and prop overrides test health <= 0
+fn_8005A200 CharacterBase_IsDead  # Entity_Character vtable slot 0x4C; health (+0x24 of the node) at or below zero plus the death flags
+fn_80069028 Prop_IsDead  # Entity_Prop vtable slot 0x4C (inherited by 57 prop classes); health at or below zero and the damage stage at its last step
+fn_8004B58C CharacterBase_SetHealth  # Entity_Character vtable slot 0xC8; clamps the value to the maximum at +0x5F4 and stores it in the health field (+0x24 of the node)
+fn_8004CB1C Character_Activate  # Entity_CompositeCharacter vtable slot 0x14; activates the five limb entities, then the owner
+fn_8004CC3C Character_Deactivate  # Entity_CompositeCharacter vtable slot 0x18; deactivates the five limb entities and the two attachments, then AiCharacter_Deactivate
+fn_8004B87C Character_Reset  # Entity_CompositeCharacter vtable slot 0x30; rebuilds the fighter when needed and clears the timers
+fn_8004B82C Character_Release  # Entity_CompositeCharacter vtable slot 0x40; deletes the fighter at +0xC4C, then CharacterBase_Release
+fn_8004E370 Character_OnContact  # Entity_CompositeCharacter vtable slot 0x60 (CharacterOnContact in the base); filters the contact, then CharacterOnContact
+fn_8004B558 Entity_CompositeCharacterEnemy_Reset  # Entity_CompositeCharacterEnemy vtable slot 0x30; sets a node flag, then Character_Reset
+fn_8004EC00 Entity_CompositeCharacterPart_Activate  # Entity_CompositeCharacterPart vtable slot 0x14; sets or clears the active flag on its child objects
+fn_8005DB64 Entity_Enemy_Activate  # Entity_Enemy vtable slot 0x14 (empty)
+fn_8005CB40 Entity_Dynamic_Update  # Entity_Dynamic vtable slot 0x20; runs GameEntity_Update while the node is active; called by CharacterBase_Update and Projectile_Update
+fn_8005CBA0 Entity_Dynamic_Teardown  # Entity_Dynamic vtable slot 0x40; forwards to Entity_Teardown
+fn_8006F67C Entity_Static_Update  # Entity_Static vtable slot 0x20; runs GameEntity_Update while the node is active; called by Prop_Update
+fn_8006F698 Entity_Static_Teardown  # Entity_Static vtable slot 0x40; forwards to Entity_Teardown
+fn_80063058 Entity_Game_Teardown  # Entity_Game vtable slot 0x40; forwards to Entity_Teardown
+fn_8006CE50 Entity_Hazard_Prop_Activate  # Entity_Hazard_Prop vtable slot 0x14; resets its timer, then Entity_Prop_Activate
+fn_80068AE0 Projectile_Despawn  # Entity_Projectile vtable slot 0x18 (Despawn in the prop family)
+fn_80068DF0 Projectile_Teardown  # Entity_Projectile vtable slot 0x40; stops the projectile, then Entity_Teardown
+fn_8006BDF4 Prop_Collide  # Entity_Prop vtable slot 0x28 (CharacterBase_Collide is the character override); pairwise interaction that fires both objects' triggers
+fn_8009B230 Entity_AstralTile_Init  # Entity_AstralTile vtable slot 0xBC, the tile init slot (LineTrackPiece_Init / PathTrackPiece_Init in the ExWorld tile classes)
+fn_8009B234 Entity_AstralTile_Reset  # Entity_AstralTile vtable slot 0xC0, the tile reset slot (TrackPiece_Reset in ExWorldTile)
+fn_8009B23C Entity_AstralTile_Activate  # Entity_AstralTile vtable slot 0xC8 (TrackPiece_Activate in ExWorldTile)
+fn_8009B240 Entity_AstralTile_Deactivate  # Entity_AstralTile vtable slot 0xCC (TrackPiece_Deactivate in ExWorldTile)
+fn_800A3790 SawTrack_Init  # Entity_BuzzsawTile vtable slot 0xBC, the tile init slot; prefix as the class's other methods (SawTrack_BindPath)
+fn_800C8E50 Stitching_Tile_Init  # Entity_StitchingTile vtable slot 0xBC, the tile init slot; prefix as Stitching_Tile_Reset
+fn_800C4220 PathTrackPiece_Reset  # ExWorldWireTile vtable slot 0xC0 (inherited by Entity_BuzzsawTile), the tile reset slot; prefix as PathTrackPiece_Init
+fn_800C5F44 ExWorldTrackItem_Init  # ExWorldTrackItem vtable slot 0xBC, the init slot of the track entity family
+fn_800C5F50 ExWorldTrackItem_Reset  # ExWorldTrackItem vtable slot 0xC0, the reset slot of the track entity family

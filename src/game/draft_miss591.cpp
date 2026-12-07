@@ -37,7 +37,7 @@ extern "C" {
 // 0x8004EC00
 // Sets (state byte at +0x38F != 0) or clears the 0x2 flag on the child objects of p, applies
 // the 0x8000 flag on p's sub-record, and clears the sub-state when the flag is off.
-void fn_8004EC00(u8* p, s32 arg1) {
+void Entity_CompositeCharacterPart_Activate(u8* p, s32 arg1) {
     Entity_Prop_Activate(p, arg1);
     if (*(u8*)(p + 0x38f) != 0) {
         if ((*(VGetFn*)(*(u8**)p + 0xc))(p) != NULL) {

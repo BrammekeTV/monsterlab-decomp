@@ -1636,7 +1636,7 @@ extern "C++" u8 gBattleAnims;           // 0x805F8598
 extern "C" {
 void fn_80050164(u8* a0, u8* ctx);                                 // 0x80050164
 
-s32  Prop_Reset(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns GameEntity_Reset's result, see fn_801B5BD8: 1)
+s32  Prop_Reset(u8* p, s32 a1, s32 a2);                           // 0x80069180 (returns GameEntity_Reset's result, see Entity_Reset: 1)
 
 typedef s32 (*VFn_i)(u8*);
 

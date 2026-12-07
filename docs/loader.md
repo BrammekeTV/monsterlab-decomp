@@ -659,7 +659,7 @@ installs the vtable for the entity's type and prepares what hangs off it. The lo
 | `0x094`, `0x098` | words the base constructor clears | `fn_801B4334` |
 | `0x09C` | object whose `+0x08` is an id, for a type 6 entity. For the other types it is the definition: `+0x08` id, `+0x48` animation set, converted like a prop's (`CharacterBase_Reset` -> `fn_801AC6B4` reads its entries when the entity wakes) | `fn_8012F8B8` |
 | `0x0EC` | the event that wakes the entity while it sleeps (record state `0x100`): `EventSend` to it with this id sets `0x200` (`EventTargetAccepts`); `0x6C938971` is the plain wake-up. `0x0F0`, `0x0F4`: two event ids `EventMgrFlushFor` compares. Converted for every entity type: without it no character or effect entity ever wakes | `EventTargetAccepts`, `WorldTick`, `EventMgrFlushFor` |
-| `0x0C8`, `0x0D4` | start position and rotation (Euler angles, three floats each). An entity that starts through `GameEntity_Reset` (characters, props, trigger volumes) copies the position to its record and builds the record's quaternion from the angles. Converted for every entity type: without the angles a character turned in the level file (a battle's enemy) faces the default way | `fn_801B5BD8`, `EntityRefreshLinks` |
+| `0x0C8`, `0x0D4` | start position and rotation (Euler angles, three floats each). An entity that starts through `GameEntity_Reset` (characters, props, trigger volumes) copies the position to its record and builds the record's quaternion from the angles. Converted for every entity type: without the angles a character turned in the level file (a battle's enemy) faces the default way | `Entity_Reset`, `EntityRefreshLinks` |
 | `0x0A4` | state machine holder `{machine, object}`; the machine's definition goes to `fn_801BC574` | `fn_8012F8B8` |
 | `0x0B0` | child list: nodes `{+0x04 entity, +0x08 next}` | `fn_8012F8B8` |
 | `0x158` | float | `fn_800690D4` |
@@ -709,9 +709,9 @@ Every entity also has, read by code that is not part of the level start:
 | Offset | Field | Reader |
 |---|---|---|
 | `0x02C` | id (a name hash). The player object of a level is the entity whose id equals the header block's `+0x1E8` | `WorldFindZoneEntry` walks both entity tables of the zone slot |
-| `0x030` | word | `fn_801B6444` |
-| `0x084` | pointer to a table `fn_801B6AD4` searches (the table is not converted) | `fn_801B6AD4` |
-| `0x0AC` | word | `fn_801B6554`, `fn_801B66EC` |
+| `0x030` | word | `Entity_PlaySoundFromEmitter` |
+| `0x084` | pointer to a table `Entity_RefreshAction` searches (the table is not converted) | `Entity_RefreshAction` |
+| `0x0AC` | word | `Entity_PlaySound`, `Entity_PlaySoundEx` |
 
 ### Props (entity type 6)
 
@@ -722,8 +722,8 @@ above, the loader converts what the methods of that vtable read:
 | Offset | Field | Reader |
 |---|---|---|
 | `0x014` | float: height of the anchor point | `Prop_Update` |
-| `0x028` | float | `fn_8006BDF4` |
-| `0x038`-`0x040`, `0x048`-`0x054`, `0x068` | action words handed to `TriggerDoAction` | `Prop_TakeDamage`, `Prop_Despawn`, `fn_8006BDF4`, `Entity_Prop_Activate`, `Prop_Reset` |
+| `0x028` | float | `Prop_Collide` |
+| `0x038`-`0x040`, `0x048`-`0x054`, `0x068` | action words handed to `TriggerDoAction` | `Prop_TakeDamage`, `Prop_Despawn`, `Prop_Collide`, `Entity_Prop_Activate`, `Prop_Reset` |
 | `0x0A0` | pointer to an object with flags at `+0xF0` | `Prop_Reset`, `Prop_UpdateNode` |
 | `0x0C8` | three floats (a position) | `Prop_UpdateNode` |
 | `0x0EC` | word | `Prop_Despawn` |
@@ -787,7 +787,7 @@ The 34 level files have 189 tables. Their clips are converted as described next.
 
 ### Skeleton animation
 
-Every entity has an animation object at `+0xA0` (`fn_801B4520` frees it; a prop's is started by
+Every entity has an animation object at `+0xA0` (`Entity_Teardown` frees it; a prop's is started by
 `Prop_SetState`). A scene item's `+0xB0` is a skeleton too (`fn_80172708`).
 
 | Object | Fields | Reader |

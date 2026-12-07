@@ -29,7 +29,7 @@ void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                         // 
 void* AstralRift_FindFollowCamera(u8* p);                                      // 0x8009A47C
 
 s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
-void  fn_800C5F44(u8* p);                                      // 0x800C5F44
+void  ExWorldTrackItem_Init(u8* p);                                      // 0x800C5F44
 u8*   NISCamera_GetProp(u8* p);                                      // 0x800E4BFC
 void  fn_800E4CB0(u8* p);                                      // 0x800E4CB0
 u8*   fn_800E4D7C(u8* p);                                      // 0x800E4D7C (asm passes a pointer; decl in small_800Ec.cpp says u32)
@@ -177,7 +177,7 @@ void fn_8009D8D8(u8* p) {
     s32 clip;
     u8* obj;
 
-    fn_800C5F44(p);
+    ExWorldTrackItem_Init(p);
     r = RandomU32();
     idx1 = RaySceneTest((void*)(uintptr_t)r);
     scale = (lbl_805FDD7C * (f32)r) * lbl_80346418[idx1];

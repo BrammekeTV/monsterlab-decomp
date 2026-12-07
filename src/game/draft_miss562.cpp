@@ -125,7 +125,7 @@ void fn_8004B478(void) {
 // 0x8004B58C
 // Clamps v to the limit stored at +0x5F4 of p (the asm keeps the limit when v >= limit,
 // and also when v is NaN) and stores it at +0x24 of the sub-record at +4.
-void fn_8004B58C(u8* p, f32 v) {
+void CharacterBase_SetHealth(u8* p, f32 v) {
     f32 cap = *(f32*)(p + 0x5f4);
     if (!(v < cap)) v = cap;
     *(f32*)(*(u8**)(p + 0x4) + 0x24) = v;

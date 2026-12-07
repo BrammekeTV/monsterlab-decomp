@@ -327,7 +327,7 @@ void fn_801EFC9C(u8* self, s32 lang, const char* suffix) {
 // Activates a UI object: when the zone data of its entity (+4) is loaded it queues the zone slot
 // (fn_801DA91C), then clears/sets the entity state flags (+0x20), runs fn_801EC080 and fires the
 // two trigger actions (+0x34, and the one inside the object at +0x9C) when arg1 is 0.
-void fn_801B468C(u8* self, s32 arg1) {
+void Entity_Activate(u8* self, s32 arg1) {
     u8* t = (*(u8* (**)(u8*))(*(u8**)self + 0xC))(self);
     u8* ent = *(u8**)(self + 4);
     if (t != NULL && !(*(u32*)(ent + 0x20) & 0x40)) {

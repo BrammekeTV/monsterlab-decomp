@@ -3,7 +3,7 @@
 extern "C" {
 
 extern "C++" void DistanceTrackRing_Clear(u8* p);          // 0x800C537C (small_800C.cpp defines it outside extern "C")
-void fn_800C5F44(u8* p);                       // 0x800C5F44
+void ExWorldTrackItem_Init(u8* p);                       // 0x800C5F44
 
 extern f32 lbl_805FDDD0;                       // 0x805FDDD0
 }
@@ -18,7 +18,7 @@ void fn_8009BFB0(u8* arg0) {
 
 // 0x8009E22C
 void fn_8009E22C(u8* arg0) {
-    fn_800C5F44(arg0);
+    ExWorldTrackItem_Init(arg0);
     *(f32*)(arg0 + 0x298) = lbl_805FDDD0;
 }
 

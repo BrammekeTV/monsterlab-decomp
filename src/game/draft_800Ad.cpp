@@ -86,7 +86,7 @@ void fn_800A3638(u8** out, u8* tree, u32* key) {
 
 // 0x800A3790
 // Base state init, then plays the clip from the anim set and flags the component.
-void fn_800A3790(u8* arg0) {
+void SawTrack_Init(u8* arg0) {
     PathTrackPiece_Init(arg0);
     u8* link = *(u8**)(arg0 + 0x9C);
     if (link != NULL) {

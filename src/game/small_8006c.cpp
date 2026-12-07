@@ -9,7 +9,7 @@ extern "C" {
 
 extern f32 lbl_805FD4C8;            // 0x805FD4C8 (float scale for the random value)
 extern f32 lbl_805FD4D8;            // 0x805FD4D8 (threshold for fn_80067BB0)
-extern f32 lbl_805FD4E8;            // 0x805FD4E8 (threshold for fn_80069028)
+extern f32 lbl_805FD4E8;            // 0x805FD4E8 (threshold for Prop_IsDead)
 extern f32 lbl_805FD4EC;            // 0x805FD4EC (float argument for Prop_TriggerExplode)
 extern f32 lbl_805FD568;            // 0x805FD568 (float constant stored into prop fields)
 extern u8  lbl_80383A88[];          // 0x80383A88 (vtable)
@@ -33,13 +33,13 @@ void  ScopedLockCtor(ScopedLock* l);                         // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);              // 0x801F53B0
 void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
 void  fn_80068B50(u8* p, s32 a1);                            // 0x80068B50
-void  fn_801B4520(u8* p);                                    // 0x801B4520
+void  Entity_Teardown(u8* p);                                    // 0x801B4520
 void  fn_8012F8B8(u8* p, s32 a1, s32 a2);                    // 0x8012F8B8
 s32   AnimSetFindClip(void* set, s32 anim);                  // 0x801AC2FC
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);     // 0x80069350
 void  fn_8018BEA4(void* p, f32 t);                           // 0x8018BEA4
 void  AnimPlayerRestart(void* p);                                  // 0x8018C3D0
-void  fn_801B5D94(u8* obj, u8* ev);                          // 0x801B5D94
+void  Entity_HandleEvent(u8* obj, u8* ev);                          // 0x801B5D94
 void  Prop_ApplyHighlight(u8* p);                                    // 0x8006C3FC
 void Prop_SetHighlightColours(u8* self, u32 mode);                                    // 0x8006C6C0
 void  fn_801C83AC(u8* mgr, u8* item);                        // 0x801C83AC (small_800D.cpp)
@@ -90,7 +90,7 @@ void fn_80067BB0(u8* obj, u8* item, s32 a2, void* a3, f32 t) {
 
 // 0x80068AE0
 // Runs under a scoped lock: a nonzero flag calls fn_80068B50(obj, 1), a zero flag calls fn_80062F58(obj).
-void fn_80068AE0(u8* obj, s32 flag) {
+void Projectile_Despawn(u8* obj, s32 flag) {
     ScopedLock lock;
     ScopedLockCtor(&lock);
     if (flag != 0) fn_80068B50(obj, 1);
@@ -99,10 +99,10 @@ void fn_80068AE0(u8* obj, s32 flag) {
 }
 
 // 0x80068DF0
-// Calls fn_80068B50(obj, 1), then fn_801B4520(obj).
-void fn_80068DF0(u8* obj) {
+// Calls fn_80068B50(obj, 1), then Entity_Teardown(obj).
+void Projectile_Teardown(u8* obj) {
     fn_80068B50(obj, 1);
-    fn_801B4520(obj);
+    Entity_Teardown(obj);
 }
 
 // 0x80068F78
@@ -131,7 +131,7 @@ u32 DemolishProjectileEntityCallback(u32 a0, u32 a1) {
 // Returns 1 when the float at sub+0x24 (sub = obj+4) is at most lbl_805FD4E8 and the byte at
 // sub+0x35 is at least obj+0x1A4 minus one; otherwise 1 only when sub+0x35 is nonzero and
 // bit 0x20 of sub+0x20 is set.
-s32 fn_80069028(u8* obj) {
+s32 Prop_IsDead(u8* obj) {
     u8* sub = *(u8**)(obj + 4);
     f32 f = *(f32*)(sub + 0x24);
     bool c1 = (f <= lbl_805FD4E8);
@@ -198,7 +198,7 @@ void Prop_RemoveAttachedProjectile(u8* obj) {
 
 // 0x8006BFF8
 // Event handler. When the event word's 7-bit field at bits 5..11 is 0x5F and obj+0xA0 is set,
-// calls AnimPlayerRestart on that pointer. Then calls fn_801B5D94(obj, ev).
+// calls AnimPlayerRestart on that pointer. Then calls Entity_HandleEvent(obj, ev).
 void Prop_HandleEvent(u8* obj, u8* ev) {
     u32 w = *(u32*)ev;
     u32 kind = (w >> 20) & 0x7f;
@@ -206,7 +206,7 @@ void Prop_HandleEvent(u8* obj, u8* ev) {
         u8* p = *(u8**)(obj + 0xa0);
         if (p != 0) AnimPlayerRestart(p);
     }
-    fn_801B5D94(obj, ev);
+    Entity_HandleEvent(obj, ev);
 }
 
 // 0x8006C66C
@@ -271,7 +271,7 @@ void Hazard_StopEffect(u8* obj) {
 // 0x8006CE50
 // If obj+0xA4 points to a block whose first pointer is set, calls fn_801BB478(that, 1). Then clears
 // the float at +0x264 to lbl_805FD568 and the word at +0x268, and calls Entity_Prop_Activate(obj, a1).
-void fn_8006CE50(u8* obj, s32 a1) {
+void Entity_Hazard_Prop_Activate(u8* obj, s32 a1) {
     u8* p = *(u8**)(obj + 0xa4);
     if (p != 0 && *(u8**)p != 0) {
         fn_801BB478(*(u8**)p, 1);

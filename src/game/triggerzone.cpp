@@ -19,7 +19,7 @@ void    ScopedLockCtor(ScopedLock* l);                          // 0x801F5384
 
 void    ScopedLockDtor(ScopedLock* l, s32 flags);               // 0x801F53B0
 
-void    fn_801B4520(u8* p);                                     // 0x801B4520
+void    Entity_Teardown(u8* p);                                     // 0x801B4520
 
 void    fn_801B7A00(void* p);                                   // 0x801B7A00
 
@@ -83,7 +83,7 @@ static const u32 kHashEnter = 0x4E2402DEu;  // "Enter"
 extern "C" {
 s32    SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);               // 0x801C80E0
 
-void   fn_801B5D94(u8* obj, u8* event);                                                    // 0x801B5D94
+void   Entity_HandleEvent(u8* obj, u8* event);                                                    // 0x801B5D94
 
 u8*    fn_801BE620(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s32 arg5);          // 0x801BE620
 }
@@ -189,7 +189,7 @@ void TriggerZone_Reset(u8* arg0, s32 arg1, s32 arg2) {
 // 0x8006D68C
 // Teardown: removes the two entries at +0x17C from lbl_8047C790, posts event 0xC unless the flag
 // 0x04000000 is set on the object at +0x4, releases the entry at +0x178 under a lock, frees the
-// buffer at +0x204, then calls fn_801B4520.
+// buffer at +0x204, then calls Entity_Teardown.
 void TriggerZone_Teardown(u8* arg0) {
     ScopedLock lock;
     for (s32 i = 0; i < 2; i++) {
@@ -214,7 +214,7 @@ void TriggerZone_Teardown(u8* arg0) {
         BufferFree(*(void**)(arg0 + 0x204));
         *(void**)(arg0 + 0x204) = NULL;
     }
-    fn_801B4520(arg0);
+    Entity_Teardown(arg0);
 }
 
 // 0x8006D83C
@@ -596,7 +596,7 @@ void TriggerZone_Update(u8* p, f32 dt) {
 // 0x8006E600
 // Script event handler for the effect events 11..14 (field 0 bits 20..26 select the event):
 // 11 spawns effect arg1+4 at +0x194 and orients its nodes along +0x1A0, 12 removes it, 13 / 14
-// create / remove the two list entries at +0x17C. Always ends with fn_801B5D94.
+// create / remove the two list entries at +0x17C. Always ends with Entity_HandleEvent.
 void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
     u32 kind = (*(u32*)arg1 >> 20) & 0x7F;
     switch (kind) {
@@ -708,7 +708,7 @@ void TriggerZone_HandleEvent(u8* arg0, u8* arg1) {
     default:
         break;
     }
-    fn_801B5D94(arg0, arg1);
+    Entity_HandleEvent(arg0, arg1);
 }
 
 // 0x8006EF78

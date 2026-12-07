@@ -177,7 +177,7 @@ u8* fn_80174524(u8* src) {
 // 0x801B4C6C
 // Per-frame update of an effect object: pushes the position (+ w = 0) from the info block into
 // the child records, then runs either the "killed" path (flag 0x04000000) or the normal update.
-void fn_801B4C6C(u8* obj, f32 dt) {
+void Entity_Update(u8* obj, f32 dt) {
     typedef void (*VFn)(u8*);
     typedef s32 (*VFnR)(u8*);
     u8* info = *(u8**)(obj + 0x4);
