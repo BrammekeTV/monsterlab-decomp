@@ -365,7 +365,7 @@ extern "C" u8 sSirHeader[];
 
 extern s32 gResourceDb;
 
-u8* ScreenSetsCurrent(void*);  // 0x8018D1E4
+extern "C" u8* ScreenSetsCurrent(u8*);   // 0x8018D1E4
 
 extern "C" {
 void UILogDebugf(const char* fmt, ...);  // 0x8018D2B8
@@ -3467,7 +3467,7 @@ void UI_ComputeViewport(void* arg0) {
 // Looks up the sound list entry, then hands it to UIScreen_PlayLoopingSoundFX on the top element of the
 // current screen set (logging when there is no set, no element, or the top slot is empty).
 void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
-    void* set = ScreenSetsCurrent(gScreenSets);
+    void* set = ScreenSetsCurrent((u8*)gScreenSets);
     void* list = UIScreenSet_FindSoundList(set, a0);
     if (list == NULL) {
         UIDebugLog(gUIStringBlock + 0x674, a0);
@@ -3483,7 +3483,7 @@ void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
         UIDebugLog(gUIStringBlock + 0x708, idx);
         return;
     }
-    u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
+    u8* cur = (u8*)ScreenSetsCurrent((u8*)gScreenSets);
     u8* top;
     if (cur == NULL) {
         UILogDebugf(gUIStringBlock + 0x40);
@@ -3507,7 +3507,7 @@ void UITopScreen_StopLoopingSfx(void) {
     s32 idx;
     u8* screen;
 
-    sets = (u8*)ScreenSetsCurrent(gScreenSets);
+    sets = (u8*)ScreenSetsCurrent((u8*)gScreenSets);
     if (sets == NULL) {
         UILogDebugf(gUIStringBlock + 0x40);
         screen = NULL;
@@ -3531,7 +3531,7 @@ void UITopScreen_StopLoopingSfx(void) {
 // 0x80198E68
 // Finds a widget by hash in the current screen set's list (+0x40, count +0x60), else checks the set's root widget at +0x7C.
 void* ScreenSet_FindScreen(void* set, u32 hash) {
-    u8* sets = (u8*)ScreenSetsCurrent(gScreenSets);
+    u8* sets = (u8*)ScreenSetsCurrent((u8*)gScreenSets);
     u8* found = NULL;
     s32 count = *(s32*)(sets + 0x60);
     for (s32 i = 0; i < count; i++) {
@@ -3555,7 +3555,7 @@ void* ScreenSet_FindScreen(void* set, u32 hash) {
 // 0x8019BB1C
 // Starts the looping animation with hash arg1 (looked up in the current screen set) on widget arg0.
 void UIWidgetPlayAnimLoop(void* arg0, u32 arg1, s32 arg2) {
-    void* anim = UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), arg1);
+    void* anim = UIAnim_FindByName(ScreenSetsCurrent((u8*)gScreenSets), arg1);
     if (anim == NULL) {
         UIDebugLog(lbl_80382AB4, arg1);
     }
