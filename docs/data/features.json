@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "15:30",
+   "text": "102 more engine routines have proper names: animated actors, collision tests, tasks, attached effects, the data file loader, memory pools and the screen fader."
+  },
+  {
+   "date": "2026-12-07",
    "time": "15:20",
    "text": "110 more game and engine routines now have proper names."
   },
