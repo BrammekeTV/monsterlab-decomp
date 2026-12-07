@@ -35,7 +35,7 @@ void* Stitching_FindCamera(void);
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);
 void fn_801455E0(f32* out, u8* quat);
 void CollisionShape_BuildWorldTransform(u8* a, u8* b, u8* out, f32 x, f32 y);
-void fn_801F7240(u8* p, f32* v);
+void TiltDetector_SetReferenceVector(u8* p, f32* v);
 s32  fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);
 void fn_801F59A4(u8* a3);
 u8*  fn_801F59B0(u8* p, s32 del);
@@ -75,7 +75,7 @@ static void DraftTexUnref(u8* tex) {
 // 0x800CF50C
 // Updates the scene node's transform from a ray-selected offset and posts a flow signal when the
 // accumulated value at +0x8C drops below 0.5.
-void fn_800CF50C(u8* arg0, f32 farg0) {
+void Stitching_UpdateFailure(u8* arg0, f32 farg0) {
     f32 v[3];     // sp8
     f32 d[3];     // sp14
     f32 q[4];     // sp20
@@ -219,7 +219,7 @@ void RecipesBook_Close(u8* arg0) {
 // 0x801AD050
 // Per-frame update of the object's position/velocity block (+0x14..+0x28) and its attached
 // rigid-body transform (+0x10); the tag word at +0x2C selects which correction runs.
-void fn_801AD050(u8* arg0, s32 arg1) {
+void CollisionPrimitive_Sphere_UpdateTransform(u8* arg0, s32 arg1) {
     u8 outBuf[0x30];
     f32 nrm[3];
     u8* r4;
@@ -328,7 +328,7 @@ void fn_801F5830(void) {
 // 0x801F6A10
 // Normalises the vector at arg1 and, if it is nearly perpendicular to the axis at +0xA8..+0xB0,
 // stores the cross product of the (rotated) axis with it at +0xB4..+0xBC.
-void fn_801F6A10(u8* arg0, u8* arg1) {
+void PlanarTiltDetector_SetReferenceVector(u8* arg0, u8* arg1) {
     f32 vx = *(f32*)(arg1 + 0x0);
     f32 vy = *(f32*)(arg1 + 0x4);
     f32 vz = *(f32*)(arg1 + 0x8);
@@ -346,7 +346,7 @@ void fn_801F6A10(u8* arg0, u8* arg1) {
     }
     f32 dot = (n[2] * *(f32*)(arg0 + 0xB0)) + ((n[0] * *(f32*)(arg0 + 0xA8)) + (n[1] * *(f32*)(arg0 + 0xAC)));
     if (dot > lbl_80600150 && dot < lbl_80600154) {
-        fn_801F7240(arg0, n);
+        TiltDetector_SetReferenceVector(arg0, n);
         f32 ac = *(f32*)(arg0 + 0xAC);
         f32 a98 = *(f32*)(arg0 + 0x98);
         f32 a90 = *(f32*)(arg0 + 0x90);
@@ -362,7 +362,7 @@ void fn_801F6A10(u8* arg0, u8* arg1) {
 // 0x801F6EC4
 // Projects the axis at +0xA8..+0xB0 onto the surface normal from fn_801F72F0 and, when it is
 // not too steep, stores the resulting angle at +0xA0 (flag at +0xA4).
-void fn_801F6EC4(u8* arg0) {
+void PlanarTiltDetector_Update(u8* arg0) {
     f32 v[3];
     u8 flag = 0;
     v[0] = lbl_80600130;

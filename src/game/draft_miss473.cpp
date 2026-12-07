@@ -77,7 +77,7 @@ s32 fn_801AE544(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
 // 0x801DA280
 // Releases the child array at +0x58: clears matching back-references, calls fn_80172708 on
 // each entry, frees both buffers and zeroes the count at +0x48.
-void fn_801DA280(u8* arg0) {
+void RenderObjectModel_Release(u8* arg0) {
     u8* arr = *(u8**)(arg0 + 0x58);
     if (arr != NULL) {
         u8* key = *(u8**)(*(u8**)arr + 0xB0);
@@ -152,7 +152,7 @@ void RumbleAlarmHandler(u8* alarm, void* context) {   // r3 = the alarm (OSAlarm
 // 0x801D90A0
 // Resets the transform record: type 2 at +0x8, unit scale at +0x38..+0x44, the constant
 // quad from lbl_80348FF0 at +0xC..+0x18 and +0x1C..+0x28, and zeroes +0x2C/+0x34.
-void fn_801D90A0(u8* arg0) {
+void RenderObject_Init(u8* arg0) {
     *(s32*)(arg0 + 0x34) = 0;
     *(s32*)(arg0 + 0x8) = 2;
     *(f32*)(arg0 + 0x38) = lbl_805FFF08;

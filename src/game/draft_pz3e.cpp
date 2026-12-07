@@ -64,7 +64,7 @@ void   fn_801D949C(void* p, f32 dt);                             // 0x801D949C
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070
-void   fn_801F7240(u8* p, f32* v);                               // 0x801F7240
+void   TiltDetector_SetReferenceVector(u8* p, f32* v);                               // 0x801F7240
 void   fn_80147988(void* cb);                                    // 0x80147988
 
 void   fn_80201F38(void);                                        // 0x80201F38 (callback)
@@ -500,7 +500,7 @@ void* fn_801EF484(u8* heap, u8* p, u32 size) {
 
 // 0x801F6CC4
 // Sets the +0xA8 basis rows of an object from two direction vectors a and b: when the
-// normalized vectors are (nearly) perpendicular (|dot| < 0.0001) it calls fn_801F7240 with a,
+// normalized vectors are (nearly) perpendicular (|dot| < 0.0001) it calls TiltDetector_SetReferenceVector with a,
 // stores b at +0xA8 and b x (object's +0x90 axis) at +0xB4.
 void fn_801F6CC4(u8* obj, const f32* a, const f32* b) {
     f32 na[3];
@@ -509,7 +509,7 @@ void fn_801F6CC4(u8* obj, const f32* a, const f32* b) {
     Normalize3(nb, b);
     f32 d = na[2] * nb[2] + (na[0] * nb[0] + na[1] * nb[1]);
     if (d > -0.0001f && d < 0.0001f) {
-        fn_801F7240(obj, na);
+        TiltDetector_SetReferenceVector(obj, na);
         f32 ax = *(f32*)(obj + 0x90);
         f32 ay = *(f32*)(obj + 0x94);
         f32 az = *(f32*)(obj + 0x98);

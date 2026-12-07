@@ -65,18 +65,18 @@ extern "C" void fn_800BF700(u8* a3) {
 }
 
 // 0x800CF2EC
-extern "C" void fn_800CF2EC(u8* a3) { *(f32*)(a3 + 0x8C) = lbl_805FE558; }
+extern "C" void Stitching_BeginSuccess(u8* a3) { *(f32*)(a3 + 0x8C) = lbl_805FE558; }
 
 // The same code at a second address.
 // 0x800CF500
-extern "C" void fn_800CF500(u8* a3) { *(f32*)(a3 + 0x8C) = lbl_805FE558; }
+extern "C" void Stitching_BeginFailure(u8* a3) { *(f32*)(a3 + 0x8C) = lbl_805FE558; }
 
 // 0x800D1C80
-extern "C" void fn_800D1C80(u8* a3) { *(f32*)(a3 + 0x17C) = lbl_805FE5B8; }
+extern "C" void GestureTest_BeginSuccess(u8* a3) { *(f32*)(a3 + 0x17C) = lbl_805FE5B8; }
 
 // The same code at a second address.
 // 0x800D1CC4
-extern "C" void fn_800D1CC4(u8* a3) { *(f32*)(a3 + 0x17C) = lbl_805FE5B8; }
+extern "C" void GestureTest_BeginFailure(u8* a3) { *(f32*)(a3 + 0x17C) = lbl_805FE5B8; }
 
 // 0x800C8320
 extern "C" void fn_800C8320(u8* a3) {

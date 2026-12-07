@@ -245,7 +245,7 @@ void fn_80079DA8(u8* p) {
 // 0x80079E20
 // Sets the rate at +0x758 to lbl_805FD68C, sends event 0xC608C842 to the object at +0x75C,
 // stores lbl_805FD68C at +0x110C, then calls fn_8007BED8 on the object.
-void fn_80079E20(u8* p) {
+void Welding_BeginSuccess(u8* p) {
     PathCamera_SetTimeScale(*(u8**)(p + 0x758), lbl_805FD68C);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0xC608C842u, 0, 0, 1, 0);
     *(f32*)(p + 0x110C) = lbl_805FD68C;

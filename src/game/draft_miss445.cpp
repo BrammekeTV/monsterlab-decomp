@@ -1,6 +1,6 @@
 // Camera look-at setup from a track object, part info panel fill, UI grid frame update, OBB
 // segment test, OBB-vs-shape collision dispatcher, and the font glyph quad emitter.
-// NISCamera_Update, PartsBook_FillRecord, UIGrid_Update, SegmentVsObb, fn_801B0644, fn_80187798.
+// NISCamera_Update, PartsBook_FillRecord, UIGrid_Update, SegmentVsObb, CollisionPrimitive_OBBox_Collide, fn_80187798.
 #include <math.h>
 #include <string.h>
 #include "types.h"
@@ -312,7 +312,7 @@ s32 SegmentVsObb(u8* a, u8* b, u8* c, u8* h, u8* m, u8* out, f32 margin) {
 // contact point at +0 of o1, or of o2 when useSecond), 4/5/6/7 = the specialised queries.
 // flag is cleared by the box test when the z overlap is positive. The r8 argument is unused.
 // Returns 1 on contact.
-s32 fn_801B0644(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s32 unused, s32 useSecond) {
+s32 CollisionPrimitive_OBBox_Collide(u8* a, f32* o1, u8* c, f32* o2, s32 flag, s32 unused, s32 useSecond) {
     switch (*(s32*)(c + 0xC)) {
     case 0: {
         f32 dx = *(f32*)(c + 0x14) - *(f32*)(a + 0x14);

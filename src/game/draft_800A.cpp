@@ -160,7 +160,7 @@ void CastleSaw_UpdateGame(u8* p, f32 dt) {
 // 0x800A1F08
 // Resets the +0xD00 timer, puts the arm prop at the blade's position plus the lbl_80346B18 offset
 // and starts its anim clip 0x0312511A.
-void fn_800A1F08(u8* p) {
+void CastleSaw_BeginSuccess(u8* p) {
     *(f32*)(p + 0xD00) = lbl_805FDE40;
     u8* blade = *(u8**)(*(u8**)(p + 0xC8C) + 0x4);
     u8* arm = *(u8**)(p + 0xCD4);
@@ -184,7 +184,7 @@ void fn_800A1F08(u8* p) {
 // 0x800A2020
 // Per-frame while the arm is out: counts +0xD00 up (signal at the limit), then either drags the blade
 // along with the arm until its anim passes the threshold, or snaps the blade to the arm's bone.
-void fn_800A2020(u8* p, f32 dt) {
+void CastleSaw_UpdateSuccess(u8* p, f32 dt) {
     f32 t = *(f32*)(p + 0xD00) + dt;
     *(f32*)(p + 0xD00) = t;
     if (t >= lbl_805FDE84) {

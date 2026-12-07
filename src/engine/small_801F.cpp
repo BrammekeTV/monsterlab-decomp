@@ -248,7 +248,7 @@ extern f32 lbl_80600080;                                // 0x80600080 (default f
 extern f32 lbl_80600220;                                // 0x80600220
 extern f32 lbl_80600224;                                // 0x80600224
 extern f32 lbl_80600228;                                // 0x80600228
-extern f32 lbl_80600248;                                // 0x80600248 (1.0 numerator in fn_801F9CD0)
+extern f32 lbl_80600248;                                // 0x80600248 (1.0 numerator in ShakeRecognizer_Recognize)
 extern f32 lbl_8060024C;                                // 0x8060024C
 extern f32 lbl_80600250;                                // 0x80600250
 extern f32 lbl_80600278;                                // 0x80600278
@@ -258,7 +258,7 @@ s32     fn_8033861C(const char* s, const char* fmt, ...);            // 0x803386
 void    fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C (leaf in src/leaf, takes args here)
 void    fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48 (leaf in src/leaf, takes args here)
 void    fn_801F8238(u8* p, s32 a4);                                  // 0x801F8238
-void    fn_801F95F0(u8* p, f32 dt);                                  // 0x801F95F0
+void    SpikeRecognizer_Recognize(u8* p, f32 dt);                                  // 0x801F95F0
 u8*     fn_801B365C(u8* p, s32 a4);                                  // 0x801B365C (small_801B.cpp)
 u8*     MotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801B36A8 (small_801B.cpp)
 u8*     fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC (defined below)
@@ -497,12 +497,12 @@ u8* ShakeRecognizer_Delete(u8* p, s32 del) {
 }
 
 // 0x801F9CD0
-// Advances the timer at +0xB8 by dt, then calls fn_801F95F0. The timer is held at lbl_80600250
+// Advances the timer at +0xB8 by dt, then calls SpikeRecognizer_Recognize. The timer is held at lbl_80600250
 // while the flag at +0x90 is set. The flag is set once the timer drops below 1 / (+0xB4).
-// Recogniser update, vtable slot 0x10: called by fn_801B3700 with (this, f1 = dt); the asm reads no r4.
-void fn_801F9CD0(u8* p, f32 dt) {
+// Recogniser update, vtable slot 0x10: called by MotionRecognizer_Update with (this, f1 = dt); the asm reads no r4.
+void ShakeRecognizer_Recognize(u8* p, f32 dt) {
     *(f32*)(p + 0xb8) = *(f32*)(p + 0xb8) + dt;
-    fn_801F95F0(p, dt);
+    SpikeRecognizer_Recognize(p, dt);
     if (*(u8*)(p + 0x90) != 0) *(f32*)(p + 0xb8) = lbl_80600250;
     if (*(f32*)(p + 0xb8) < lbl_80600248 / *(f32*)(p + 0xb4)) *(u8*)(p + 0x90) = 1;
 }

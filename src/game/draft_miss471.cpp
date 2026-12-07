@@ -89,7 +89,7 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
 // Saves the current point at +0x14/+0x18/+0x1C into +0x20..+0x28, computes a new point from
 // the record at +8 through CollisionShape_BuildWorldTransform, and updates +0x3C..+0x48. When del != 0 the new point is
 // also written back to +0x20..+0x28.
-void fn_801AFA0C(u8* p, s32 del) {
+void CollisionPrimitive_Hemisphere_UpdateTransform(u8* p, s32 del) {
     u8 out[0x30];  // CollisionShape_BuildWorldTransform writes its point at out+0x24..+0x2C
 
     *(f32*)(p + 0x20) = *(f32*)(p + 0x14);

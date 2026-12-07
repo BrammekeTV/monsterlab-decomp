@@ -1,6 +1,6 @@
 // Small functions from draft_miss712 (verified against tools/dump.sh asm).
 // Skipped (see report): UIGrid_MoveRowBack, UIGrid_MoveColBack (leftover r4 passed to a 1-arg helper),
-// UIParticleEffect_SetFlags (4-byte-stride pointer list), fn_801AD248 (leftover r4 from Vec3Assign return).
+// UIParticleEffect_SetFlags (4-byte-stride pointer list), CollisionPrimitive_Sphere_Collide (leftover r4 from Vec3Assign return).
 #include "types.h"
 #include <math.h>
 

@@ -93,7 +93,7 @@ s32 BoxBoxPenetration(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 mar
 // at +0x3C). When a is a capsule (segment +0x14..+0x20, longer than its radius) and b is a sphere
 // (type 0 at +0xC), the closest point on the segment decides. Otherwise dispatches on b's type:
 // 0 sphere, 3 plane, 4 axis-aligned box, 7 oriented box.
-s32 fn_801ADF6C(u8* a, u8* b) {
+s32 CollisionPrimitive_Sphere_Overlaps(u8* a, u8* b) {
     f32 dx = *(f32*)(a + 0x14) - *(f32*)(a + 0x20);
     f32 dy = *(f32*)(a + 0x18) - *(f32*)(a + 0x24);
     f32 dz = *(f32*)(a + 0x1c) - *(f32*)(a + 0x28);

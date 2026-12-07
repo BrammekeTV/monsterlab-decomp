@@ -84,7 +84,7 @@ void Stitching_Camera_Reset(u8* p) {
 
 // 0x800D1C8C
 // Adds delta to the accumulator at +0x17C; when it stays below the threshold, signals game flow 0x88C6E941.
-void fn_800D1C8C(u8* p, f32 delta) {
+void GestureTest_UpdateSuccess(u8* p, f32 delta) {
     f32 sum = *(f32*)(p + 0x17C) + delta;
     *(f32*)(p + 0x17C) = sum;
     if (sum >= lbl_805FE5E4) return;
@@ -92,8 +92,8 @@ void fn_800D1C8C(u8* p, f32 delta) {
 }
 
 // 0x800D1CD0
-// Same as fn_800D1C8C with a different threshold constant.
-void fn_800D1CD0(u8* p, f32 delta) {
+// Same as GestureTest_UpdateSuccess with a different threshold constant.
+void GestureTest_UpdateFailure(u8* p, f32 delta) {
     f32 sum = *(f32*)(p + 0x17C) + delta;
     *(f32*)(p + 0x17C) = sum;
     if (sum >= lbl_805FE5E8) return;

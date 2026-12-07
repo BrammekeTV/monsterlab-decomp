@@ -246,14 +246,14 @@ static void SendGuardedEvent(u8* obj) {
 }
 
 // 0x800A9520
-void fn_800A9520(u8* p) {
+void GrowJuice_BeginSuccess(u8* p) {
     *(f32*)(p + 0x8C) = lbl_805FDF18;
     SendGuardedEvent(*(u8**)(p + 0x90));
     SendGuardedEvent(*(u8**)(p + 0x94));
 }
 
 // 0x800A9690
-void fn_800A9690(u8* p) {
+void GrowJuice_BeginFailure(u8* p) {
     *(f32*)(p + 0x8C) = lbl_805FDF18;
     SendGuardedEvent(*(u8**)(p + 0x90));
     SendGuardedEvent(*(u8**)(p + 0x94));

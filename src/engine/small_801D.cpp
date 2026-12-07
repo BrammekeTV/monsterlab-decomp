@@ -120,7 +120,7 @@ void fn_801D9A24(u8* p) {
 // 0x801D9AE4
 // Releases the object at +0x48 (if any): clears +0x34 of this object, frees the
 // object through fn_80173164, and clears the pointer.
-void fn_801D9AE4(u8* p) {
+void RenderObjectLight_Release(u8* p) {
     u8* obj = (u8*)(uintptr_t)*(u32*)(p + 0x48);
     if (obj) {
         *(u32*)(p + 0x34) = 0;
@@ -159,7 +159,7 @@ void fn_801DA81C(u8* p) {
 
 // 0x801DA8D0
 // Cleanup: releases the object at +0x4C (if any), clears the pointer, then base cleanup.
-void fn_801DA8D0(u8* p) {
+void RenderObjectWorld_Release(u8* p) {
     u8* obj = (u8*)(uintptr_t)*(u32*)(p + 0x4c);
     if (obj) {
         fn_80185B4C(obj);

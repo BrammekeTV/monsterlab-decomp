@@ -951,7 +951,7 @@ static const SirField kFsmDefFields[] = {
 // State (0x30 bytes). +0x24 and +0x28 have no reader.
 static const SirField kFsmStateFields[] = {
     { 0x00, SIR_U32, 3 },     // build-time vtable address (fn_801BC5F0 stores the real one); code: key, type (1)
-    { 0x0C, SIR_U32, 3 },     // code: action words: enter (UiState_Enter), update (fn_801BC098), exit (fn_801BC12C)
+    { 0x0C, SIR_U32, 3 },     // code: action words: enter (UiState_Enter), update (fn_801BC098), exit (FSMState_Exit)
     { 0x18, SIR_F32, 1 },     // code: time-out, copied to the machine's timer on enter (UiState_Enter)
     { 0x1C, SIR_U32, 1 },     // code: flags (HudUpdateScreens)
     { 0x20, SIR_PTR, 1 },     // code: events (fn_801BC1C0, HudCheckEventTriggers)
@@ -980,7 +980,7 @@ static const SirField kFsmNodeType3[] = {
 };
 static const SirField kFsmNodeType4[] = {
     { 0x0C, SIR_U32, 1 },     // code: action word; its result picks the transition (FSMChoiceNode_Enter)
-    { 0x10, SIR_PTR, 1 },     // code: transition pointers (fn_801BC2B8)
+    { 0x10, SIR_PTR, 1 },     // code: transition pointers (FSMChoiceNode_GetTransition)
     { 0x14, SIR_U32, 1 },     // code: s32 transition count
     { 0x1C, SIR_U32, 2 },     // code: result, last choice
 };
@@ -1766,13 +1766,13 @@ static const SirField kPtrCountFields[] = {
 };
 // A part (fn_8012F6B0) is a collision shape: vtable slot, a word the function clears, +0x08 its
 // definition, +0x0C the kind that picks the vtable, +0x10 the entity, +0x14 and +0x20 its position
-// now and before (fn_801AD050), +0x2C the group key, +0x30 a bone's name hash and +0x34 the bone's
+// now and before (CollisionPrimitive_Sphere_UpdateTransform), +0x2C the group key, +0x30 a bone's name hash and +0x34 the bone's
 // index (-1: not looked up yet, CollisionShape_BuildWorldTransform), +0x3C the radius. The fields a kind adds after
 // +0x40 are not converted yet (only kind 0, the sphere, is in the first levels).
 // The definition: +0x00 kind, +0x04 key, +0x08 bone hash, +0x0C offset on the bone (3 floats),
 // +0x24 radius. Some kinds read more floats (their update, vtable slot +0x10): kind 3 +0x40..+0x48
-// (fn_801AFA0C), kind 4 +0x28..+0x30 (fn_801AFBBC), kind 7, the box, +0x28..+0x30 half extents and
-// +0x34..+0x3C rotation (fn_801B01A8: the Hyper-Chopper's cart, pads and obstacles).
+// (CollisionPrimitive_Hemisphere_UpdateTransform), kind 4 +0x28..+0x30 (CollisionPrimitive_AABBox_UpdateTransform), kind 7, the box, +0x28..+0x30 half extents and
+// +0x34..+0x3C rotation (CollisionPrimitive_OBBox_UpdateTransform: the Hyper-Chopper's cart, pads and obstacles).
 static const SirField kEntityPartFields[] = {
     { 0x00, SIR_U32, 2 }, { 0x08, SIR_PTR, 1 }, { 0x0C, SIR_U32, 1 }, { 0x10, SIR_PTR, 1 }, { 0x14, SIR_U32, 11 },
 };
@@ -1899,7 +1899,7 @@ static SirError MaterialPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 //           entries are such items (fn_801DA91C hands each to fn_80184314);
 //           +0x48 the entity that uses the object (fn_801DA344 stores it), +0x50 which entry is
 //           current (fn_801DA750), +0x5C one pointer per entry to its 3x4 float matrix
-//           (fn_801DA798 returns matrix[current]; fn_801D9164 fills it)
+//           (fn_801DA798 returns matrix[current]; RenderObject_SetTransform fills it)
 // A light of a type 2 object's list object (+0x10 head, +0x14 tail, +0x18 count: the same list
 // as the items', linked through the light's +0x04). The draw picks the three best lights of
 // every visible item from it (fn_80185988: fn_80185200 for a point light, fn_8018542C for kind 2):
@@ -2102,7 +2102,7 @@ static SirError SceneObjectPlan(ImagePlan* plan, const u8* image, u32 imageSize,
         u32 count = Be32(image + off + 0x54), array = Be32(image + off + 0x58);
         if (!ImageSpan(addr, 0x60, imageSize, &off) || !PlanAdd(plan, off + 0x48, 4, REGION_PTR_ARRAY) ||
             !PlanAdd(plan, off + 0x50, 4, REGION_U32_ARRAY) || !PlanAdd(plan, off + 0x5C, 4, REGION_PTR_ARRAY)) return SIR_ERR_ENTITY;
-        // The key-track record (fn_801D90A0 resets it, fn_801DA34C reads it every frame): flags, two quads, +0x38..+0x44 the
+        // The key-track record (RenderObject_Init resets it, fn_801DA34C reads it every frame): flags, two quads, +0x38..+0x44 the
         // tint the items take (1.0 in the files; unconverted it reads as 0 and the item is invisible).
         if (!PlanAdd(plan, off + 0x08, 0x40, REGION_U32_ARRAY)) return SIR_ERR_ENTITY;
         if (count != 0 && array != 0) {

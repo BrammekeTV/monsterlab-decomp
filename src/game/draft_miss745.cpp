@@ -94,7 +94,7 @@ s32 UIGridHighlight_Update(u8* arg0, f32 farg0) {
 // Builds a 3x4 transform from a quaternion (arg3), scale (arg2) and position (arg1) and stores it
 // at the matrix at +0x34 of arg0, plus the X scale at +0x68. The 4x4 temporaries on the stack come
 // from the original matrix multiplies (identity/zero terms kept so the arithmetic matches).
-void fn_801D964C(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
+void RenderObjectDebug_SetTransform(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     f32 sp124, sp120, sp11C, sp118, sp114, sp110, sp10C, sp108, sp104, sp100, spFC, spF8;
     f32 spF4, spF0, spEC, spE8, spE4, spE0, spDC, spD8, spD4, spD0, spCC, spC8;
     f32 spC4, spC0, spBC, spB8, spB4, spB0, spAC, spA8, spA4, spA0, sp9C, sp98;
@@ -264,7 +264,7 @@ void fn_801D964C(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
 // differences at +0xA0..+0xA8 and the value delta at +0xAC.
 // (The asm also converts gScreenWidth/gScreenHeight to float via the 0x4330 idiom, but never
 // reads the result.)
-void fn_801F6290(u8* arg0) {
+void ScreenspacePositionDetector_Update(u8* arg0) {
     u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
     s32 count = *(s32*)(T + 0xC);
     s32 cur = *(s32*)(T + 0x10);
@@ -320,7 +320,7 @@ void fn_801F6290(u8* arg0) {
 // machine at +0xA8 (0 = wait for the point's Y to exceed +0xAC, 1 = hold while it stays above
 // +0xAC counting at +0xBC, 2 = cool down until Y drops below +0xB4). Sets the byte at +0x90 when
 // state 2 ends because Y dropped below +0xB4.
-void fn_801FAB94(u8* arg0) {
+void DrumMotionRecognizer_Recognize(u8* arg0) {
     u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
     *(u8*)(arg0 + 0x90) = 0;
     for (s32 i = *(s32*)(T + 0x14) - 1; i >= 0; i--) {

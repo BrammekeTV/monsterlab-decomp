@@ -40,7 +40,7 @@ extern s32 lbl_805FBB5C;             // 0x805FBB5C
 // 0x801AD248
 // Collision test dispatch on the shape type at arg2+0xC (0 sphere-like, 4/7 oriented shapes,
 // 5/6 segment/capsule tests). arg6 selects which out buffer (arg3 or arg1) the result goes to.
-s32 fn_801AD248(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, u8* arg5, s32 arg6) {
+s32 CollisionPrimitive_Sphere_Collide(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, u8* arg5, s32 arg6) {
     Vec3 sp5C;
     Vec3 sp50[2];  // up to two hits
     Vec3 sp44;
@@ -104,7 +104,7 @@ s32 fn_801AD248(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, u8* arg5, s32 
 // Angle between the vector at +0x90 and the one from fn_801F72F0, stored as acos(cos) in
 // (2/pi)*(pi/2) units at +0xA0 (0 if either vector is degenerate); +0xA4 is 1 when a valid
 // vector was found, 0 when fn_801F72F0 flagged it invalid.
-void fn_801F74C8(u8* arg0) {
+void TiltDetector_Update(u8* arg0) {
     f32 v[3];
     u8 flag = 0;
     v[2] = 0.0f;

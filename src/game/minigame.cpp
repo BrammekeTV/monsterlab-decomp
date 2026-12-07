@@ -4805,20 +4805,20 @@ extern "C" void fn_8007E8FC(u8* a3) {
 }
 
 // 0x8007E920
-extern "C" void fn_8007E920(u8* a3) { BrainToss_BroadcastEvent(a3, 0xC608C842u); }
+extern "C" void BrainToss_BeginSuccess(u8* a3) { BrainToss_BroadcastEvent(a3, 0xC608C842u); }
 
 // The same code at two addresses: scale the aim value at +0xA8, then update the aim minigame.
 // 0x8007E92C
-extern "C" void fn_8007E92C(u8* a3) {
+extern "C" void BrainToss_UpdateSuccess(u8* a3) {
     *(f32*)(a3 + 0xA8) = *(f32*)(a3 + 0xA8) * *(f32*)lbl_805FD790;
     AimMinigame_Update(a3);
 }
 
 // 0x8007E944
-extern "C" void fn_8007E944(u8* a3) { BrainToss_BroadcastEvent(a3, 0x117741C3u); }
+extern "C" void BrainToss_BeginFailure(u8* a3) { BrainToss_BroadcastEvent(a3, 0x117741C3u); }
 
 // 0x8007E950
-extern "C" void fn_8007E950(u8* a3) {
+extern "C" void BrainToss_UpdateFailure(u8* a3) {
     *(f32*)(a3 + 0xA8) = *(f32*)(a3 + 0xA8) * *(f32*)lbl_805FD790;
     AimMinigame_Update(a3);
 }

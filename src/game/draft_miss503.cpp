@@ -158,7 +158,7 @@ void fn_800D7F24(u8* arg0) {
 }
 
 // 0x801ACFC4
-// Constructor-style init: sets the vtable, runs the virtual init (slot 0xC, fn_801ACC48) when the global is set,
+// Constructor-style init: sets the vtable, runs the virtual init (slot 0xC, CollisionPrimitive_Init) when the global is set,
 // then sets the four float fields. The init takes (this, source, n): the callers load both for the init call
 // they make themselves right after, and the registers are still set when this function reaches its own call.
 void* fn_801ACFC4(u8* arg0, u8* src, s32 n) {

@@ -435,7 +435,7 @@ void ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 
 // Collision test of shape A (arg0) against shape C (arg2), dispatched on the type at C+0xC:
 // 0 = box vs box (axis of least overlap, written as a contact to out1 or out2), 4/5/6/7 = other
 // primitives through fn_801C08CC/19F4/1E04/098C. Returns nonzero on contact. arg5 (r8) is not used.
-s32 fn_801AFC98(u8* arg0, f32* arg1, u8* arg2, f32* arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 CollisionPrimitive_AABBox_Collide(u8* arg0, f32* arg1, u8* arg2, f32* arg3, s32 arg4, s32 arg5, s32 arg6) {
     switch (*(s32*)(arg2 + 0xC)) {
     case 4:
         return fn_801C08CC(arg0 + 0x14, arg0 + 0x3C, arg2 + 0x14, arg2 + 0x3C) != 0;

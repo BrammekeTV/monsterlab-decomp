@@ -6,7 +6,7 @@ On the PowerPC integers and floats travel in separate registers, so two override
 slot may take (this, f32 dt) and (this, void* a, void* b, f32 dt) and one call site serves both.
 In the Win32 build arguments are positional: the call site has one layout, and an override with
 another layout reads its float from the wrong stack word (EntityTick, the camera sources of
-fn_800DC070 and the gesture recognisers of fn_801B3700 had this). This tool lists:
+fn_800DC070 and the gesture recognisers of MotionRecognizer_Update had this). This tool lists:
 
   slot    vtables of one family (they share at least N slot functions, default 2) whose functions
           in one slot have C signatures with different argument layouts and a float among them.

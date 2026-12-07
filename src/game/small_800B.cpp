@@ -160,7 +160,7 @@ s32 fn_800B2054(u8* p, u8* a) {
 
 // 0x800B4908
 // Adds delta to the float at +0x8C; when the total reaches lbl_805FE110 it raises game-flow signal 0x88C6E941.
-void fn_800B4908(u8* p, f32 delta) {
+void ArmWrestle_UpdateSuccess(u8* p, f32 delta) {
     f32 v = *(f32*)(p + 0x8c) + delta;
     *(f32*)(p + 0x8c) = v;
     if (!(v >= lbl_805FE110)) return;
@@ -168,8 +168,8 @@ void fn_800B4908(u8* p, f32 delta) {
 }
 
 // 0x800B494C
-// Same as fn_800B4908 but with the threshold lbl_805FE114.
-void fn_800B494C(u8* p, f32 delta) {
+// Same as ArmWrestle_UpdateSuccess but with the threshold lbl_805FE114.
+void ArmWrestle_UpdateFailure(u8* p, f32 delta) {
     f32 v = *(f32*)(p + 0x8c) + delta;
     *(f32*)(p + 0x8c) = v;
     if (!(v >= lbl_805FE114)) return;

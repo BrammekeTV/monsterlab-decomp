@@ -65,7 +65,7 @@ void fn_800A1BEC(u8* p) {
 // 0x800A22F4
 // Adds delta to the value at +0xD00; when the total reaches lbl_805FDE8C or more, sends
 // game-flow signal 0x88C6E941.
-void fn_800A22F4(u8* p, f32 delta) {
+void CastleSaw_UpdateFailure(u8* p, f32 delta) {
     f32 v = *(f32*)(p + 0xd00) + delta;
     *(f32*)(p + 0xd00) = v;
     if (!(v >= lbl_805FDE8C)) return;
