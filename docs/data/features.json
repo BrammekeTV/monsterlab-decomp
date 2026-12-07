@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-07",
+   "time": "01:24",
+   "text": "49 routines of the track framework shared by the castle saw and astral rift experiments (track pieces, groups and rings) now have proper names, and 115 more small script routines are decompiled (round 35)."
+  },
+  {
+   "date": "2026-12-07",
    "time": "01:18",
    "text": "Tidier lab: the grow juice, arm wrestle and mystic brew experiments' routines now each live in their own place, with the game playing exactly as before."
   },
