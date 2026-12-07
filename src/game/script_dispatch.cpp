@@ -1461,7 +1461,7 @@ extern "C" BOOL ScriptDispatchEngine(s32 func, u32 sig, u32* args, u32* result) 
         break;
     }
     case 0x65: {
-        ((void (*)(u32))fn)(args[1]);
+        ((void (*)(u32, u32))fn)(args[1], (u32)&gScriptFuncs[func]);
         break;
     }
     case 0x66: {

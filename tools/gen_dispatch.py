@@ -20,6 +20,10 @@ DISPATCHERS = [
      "engine signatures 0x00 - 0x8F"),
 ]
 ALIAS = "r9"
+# Registers the callee reads beyond its signature: what the dispatcher happens to leave in them, passed as a further
+# argument. Case 0x65 builds &gScriptFuncs[func] in r4, and ShowEventPopup (one script argument) hands r4 on as
+# its text id.
+LEFTOVER = {("ScriptDispatchEngine", 0x65): "(u32)&gScriptFuncs[func]"}
 COPY_TYPES = {}   # argument type -> signatures that pass it by pointer to a copy
 RESULT = 0xA8
 
@@ -145,6 +149,9 @@ def generate(d, sigs):
         if not ok or gi != len(gprs) or fi != len(fprs):
             print(f"sig 0x{sig:X}: could not match registers {gprs + fprs} to signature {sigs.get(sig)}", file=sys.stderr)
             sys.exit(1)
+        if (cname, sig) in LEFTOVER:
+            params.append("u32")
+            vals.append(LEFTOVER[(cname, sig)])
         copies = [slot[s] for s in sorted(slot)]
         body = []
         if copies:
