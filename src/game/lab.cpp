@@ -45,11 +45,11 @@ extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section 
 
 extern u8* gSaveSystem;                 // 0x805FBBE0 (save block pointer)
 
-void fn_80118ED4(u8* p, s32 val);         // 0x80118ED4
+void IngredientsBook_SetCurrentScience(u8* p, s32 val);         // 0x80118ED4
 
-void fn_8011BAB8(u8* p, s32 a);           // 0x8011BAB8
+void PartsBook_SetCurrentScience(u8* p, s32 a);           // 0x8011BAB8
 
-void fn_801208F8(u8* obj, s32 hash);      // 0x801208F8
+void RecipesBook_SetCurrentScience(u8* obj, s32 hash);      // 0x801208F8
 
 void IngredientSelection_ClearPicks(void);                   // 0x80119AE0 (tail calls fn_8011A04C)
 
@@ -148,7 +148,7 @@ void*  TextureLoadShared(const char* name);                  // 0x80109330
 
 void   section_Construct(u8* p);                             // 0x80116BE8
 
-void   fn_80116CA8(u8* p);                             // 0x80116CA8
+void   book_Init(u8* p);                             // 0x80116CA8
 
 void   fn_80116EF0(u8* p, s32 a);                      // 0x80116EF0
 
@@ -1794,7 +1794,7 @@ static s32 DispatchByType(u8* d, s32 id) {
 }
 }
 
-// Text lookup for a TextIdFromHash result (shared by fn_8011EEF4 and fn_8011F32C).
+// Text lookup for a TextIdFromHash result (shared by QuestLogBook_GetQuestDescription and QuestLogBook_GetNextQuestLocationString).
 // -1 gives gStrNotFound; an id with bit 31 set indexes gStringTable2 (bit cleared), else gStringTable.
 static const char* TextLookupById(s32 id) {
     if (id == -1) return gStrNotFound;
@@ -3043,7 +3043,7 @@ extern "C" void fn_8008CDFC(u8* a3, u8* a4) {
 }
 
 // 0x8008CE28
-extern "C" void fn_8008CE28(u8* a3, f32 f1) {
+extern "C" void Vec3Fill(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x8) = f1;
     *(f32*)(a3 + 0x4) = f1;
     *(f32*)(a3 + 0x0) = f1;
@@ -3372,7 +3372,7 @@ void BrazierSymbol_UpdateRising(u8* p, f32 dt) {
             *(f32*)(p + 0x2B4) = b;
         }
         *(f32*)(p + 0x2AC) = 1.0f;
-        fn_8008CE28((u8*)tmp, 0.0f);
+        Vec3Fill((u8*)tmp, 0.0f);
         *(f32*)(p + 0x2E0) = tmp[0];
         *(f32*)(p + 0x2E4) = tmp[1];
         *(f32*)(p + 0x2E8) = tmp[2];
@@ -3385,7 +3385,7 @@ void BrazierSymbol_UpdateRising(u8* p, f32 dt) {
             f32 step = 3.0f * dt;
             *(f32*)(p + 0x2A0) = t;
             *(f32*)(p + 0x2A4) = *(f32*)(p + 0x2A4) - step;
-            fn_8008CE28((u8*)tmp, 0.0f);
+            Vec3Fill((u8*)tmp, 0.0f);
             *(f32*)(p + 0x2EC) = tmp[0];
             *(f32*)(p + 0x2F0) = tmp[1];
             *(f32*)(p + 0x2F4) = tmp[2];
@@ -7134,9 +7134,9 @@ void LabBooks_SetCurrentScience(u32 a0) {
     u8* ingredients = SubQuery(4, kHashIngredients);
     u8* parts = SubQuery(4, kHashParts);
     u8* recipes = SubQuery(8, kHashRecipes);
-    if (ingredients != 0) fn_80118ED4(ingredients, (s32)a0);
-    if (parts != 0) fn_8011BAB8(parts, (s32)a0);
-    if (recipes != 0) fn_801208F8(recipes, (s32)a0);
+    if (ingredients != 0) IngredientsBook_SetCurrentScience(ingredients, (s32)a0);
+    if (parts != 0) PartsBook_SetCurrentScience(parts, (s32)a0);
+    if (recipes != 0) RecipesBook_SetCurrentScience(recipes, (s32)a0);
 }
 }
 
@@ -7440,35 +7440,35 @@ void CreaturesBook_Step(u8* arg0, s32 arg1) {
 
 // The next six read the monster (or player) record at +0x20 and rate it; with no record they give one constant.
 // 0x801173A0
-extern "C" f32 fn_801173A0(u8* a3) {
+extern "C" f32 CreaturesBook_GetCurrentAttack(u8* a3) {
     u8* m = *(u8**)(a3 + 0x20);
     if (m == 0) return lbl_805FECE0;
     return MonsterRateAttack(m);
 }
 
 // 0x801173B8
-extern "C" f32 fn_801173B8(u8* a3) {
+extern "C" f32 CreaturesBook_GetCurrentDefense(u8* a3) {
     u8* m = *(u8**)(a3 + 0x20);
     if (m == 0) return lbl_805FECE0;
     return MonsterRateDefence(m);
 }
 
 // 0x801173D0
-extern "C" f32 fn_801173D0(u8* a3) {
+extern "C" f32 CreaturesBook_GetCurrentEnergy(u8* a3) {
     u8* m = *(u8**)(a3 + 0x20);
     if (m == 0) return lbl_805FECE0;
     return MonsterRateEnergy(m);
 }
 
 // 0x801173E8
-extern "C" f32 fn_801173E8(u8* a3) {
+extern "C" f32 CreaturesBook_GetCurrentHP(u8* a3) {
     u8* m = *(u8**)(a3 + 0x20);
     if (m == 0) return lbl_805FECE0;
     return MonsterRateHealth(m);
 }
 
 // 0x80117400
-extern "C" f32 fn_80117400(u8* a3) {
+extern "C" f32 CreaturesBook_GetCurrentMadness(u8* a3) {
     u8* m = *(u8**)(a3 + 0x20);
     if (m == 0) return lbl_805FECE0;
     return MonsterRateMadness(m);
@@ -7476,7 +7476,7 @@ extern "C" f32 fn_80117400(u8* a3) {
 
 // The original passes the record on in r3 but PlayerRankFraction takes no argument.
 // 0x80117418
-extern "C" f32 fn_80117418(u8* a3) {
+extern "C" f32 CreaturesBook_GetMaxMadness(u8* a3) {
     u8* m = *(u8**)(a3 + 0x20);
     if (m == 0) return lbl_805FECE0;
     return PlayerRankFraction();
@@ -7488,7 +7488,7 @@ extern "C" {
 // all swap flags are set and no slot is mid-load (ids at +0xC6C.. are 0 or >= 1000), detaches the
 // limbs, picks the new monster record and sends the owner event 0x1A. When every flag is set the
 // limbs are re-created from the loaded ids, combat mode is entered and the flags are cleared.
-void fn_80117430(u8* self) {
+void CreaturesBook_UpdateMonsterImage(u8* self) {
     if (*(s32*)(self + 0x38) == 0 && *(s32*)(self + 0x3C) == 0) {
         s32 ok = 1;
         for (s32 i = 0; i < lbl_805FB034; i++) {
@@ -7579,7 +7579,7 @@ void fn_80117430(u8* self) {
 // readies it (CharacterSetMonster / CharacterBuildFighter with the monster at +0x20) and refreshes the element.
 // Then, while the lightning tower reports a monster on the operating table, repositions the
 // monster inventory (+0x2C).
-void fn_80117844(u8* self) {
+void CreaturesBook_InitEntityData(u8* self) {
     *(void**)(self + 0x24) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), 0x60B15D91u);
     gCombatPartZoneLoaded[0] = 0;
     gCombatPartZoneLoaded[1] = 0;
@@ -7622,7 +7622,7 @@ extern "C" {
 // Moves the attached object (+0x24) to the position stored at +0x14..+0x1C,
 // shifted by the table offset when its state is 0xD, then re-positions its UI node.
 // 0x801179C8
-void fn_801179C8(u8* arg0) {
+void CreaturesBook_AdjustPositionForLegs(u8* arg0) {
     u8* e = *(u8**)(arg0 + 0x24);
     if (e == NULL) return;
     f32 p0 = *(f32*)(e + 0x14);
@@ -7681,7 +7681,7 @@ u8* IngredientsBook_Init(u8* arg0) {
         *(s32*)(r + 0x14) = 0;
         *(s32*)(r + 0x18) = 0;
     }
-    fn_80116CA8(arg0 + 0x14AC);
+    book_Init(arg0 + 0x14AC);
     *(s32*)(arg0 + 0x2C) = 0;
     *(s32*)(arg0 + 0x34) = 0;
     *(s32*)(arg0 + 0x14DC) = 0;
@@ -7939,7 +7939,7 @@ extern "C" {
 // pending load id) of each of the `count` (+0x34) 0x20-byte entries, then wraps the page number
 // at +0x28 into 0/1, records at +0x14D8 whether it was page 1, resets +0x30, sets +4 to
 // page + 1 and rebuilds with fn_8011813C.
-void fn_80118FC0(u8* self, s32 delta) {
+void IngredientsBook_IncrementType(u8* self, s32 delta) {
     u8* e = self;
     for (s32 i = 0; i < *(s32*)(self + 0x34); i++, e += 0x20) {
         u8* tex = *(u8**)(e + 0x44);
@@ -7975,7 +7975,7 @@ void fn_80118FC0(u8* self, s32 delta) {
 // Moves the window at +0x30 by 3 * arg1 entries, clamped to the list, updates the scroll
 // position at +0x2C to match, then forwards the new window to the child at +0x14AC (tail call).
 // 0x801190E8
-void fn_801190E8(u8* arg0, s32 arg1) {
+void IngredientsBook_IncrementRow(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0xD58);
     s32 n = count / 4;
     if (count % 4 > 0) n += 1;
@@ -7994,7 +7994,7 @@ void fn_801190E8(u8* arg0, s32 arg1) {
 }
 
 // 0x801191AC
-extern "C" u32 fn_801191AC(u8* a3) {
+extern "C" u32 IngredientsBook_ShowIngredientFilters(u8* a3) {
     return *(u32*)(a3 + 0x28) == 1;
 }
 
@@ -8008,7 +8008,7 @@ extern "C" {
 // Rebuilds the visible item list: clears the four parallel lists, then collects the records
 // (0x20 bytes each from +0x38, count at +0x34) that match the current filter (+0x1C / +0x20 / +0x28),
 // and updates the scroll sub-object at +0x14AC with the page count (4 per page).
-void fn_801191C8(u8* arg0) {
+void IngredientsBook_RenderList_Generate(u8* arg0) {
     s32 vals[0x9C];
     s32 nvals = 0;
     s32 i;
@@ -8063,7 +8063,7 @@ void fn_801191C8(u8* arg0) {
 }
 
 // 0x80119538
-extern "C" u32 fn_80119538(u8* a3) {
+extern "C" u32 IngredientsBook_RenderList_GetSelectedItem(u8* a3) {
     u32 count = *(u32*)(a3 + 0x30);
     return *(u32*)(a3 + 0x2C) - (count << 2);
 }
@@ -8072,7 +8072,7 @@ extern "C" {
 // Ring-buffer scroll of the list at +0x2C by arg1 steps (modulo +0xD58), then keeps the
 // visible window +0x30 in step with the new position (one slot per 4 units).
 // 0x8011954C
-void fn_8011954C(u8* arg0, s32 arg1) {
+void IngredientsBook_RenderList_IncSelectedItem(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0xD58);
     if (count <= 0) return;
     *(s32*)(arg0 + 0x2C) += arg1;
@@ -8104,7 +8104,7 @@ extern "C" void fn_801195F8(u8* a3, s32 a4) {
 
 // 0x80119600
 // Returns 1 when a4 plus four times the word at +0x30 lies in [0, the word at +0xD58), else 0.
-extern "C" s32 fn_80119600(u8* a3, s32 a4) {
+extern "C" s32 IngredientsBook_IsValidIngredient(u8* a3, s32 a4) {
     s32 slot = a4 + *(s32*)(a3 + 0x30) * 4;
     if (slot < *(s32*)(a3 + 0xD58) && slot >= 0) {
         return 1;
@@ -8113,19 +8113,19 @@ extern "C" s32 fn_80119600(u8* a3, s32 a4) {
 }
 
 // 0x80119630
-extern "C" u32 fn_80119630(u8* a3) {
+extern "C" u32 IngredientsBook_RenderList_GetTextureList(u8* a3) {
     u32 index = *(u32*)(a3 + 0x30);
     return (u32)(a3 + (index << 4) + 0xF30);
 }
 
 // 0x80119644
-extern "C" u32 fn_80119644(u8* a3) {
+extern "C" u32 IngredientsBook_RenderList_GetNumberList(u8* a3) {
     u32 index = *(u32*)(a3 + 0x30);
     return (u32)(a3 + (index << 4) + 0x1104);
 }
 
 // 0x80119658
-extern "C" u32 fn_80119658(u8* a3) {
+extern "C" u32 IngredientsBook_RenderList_GetIconList(u8* a3) {
     u32 index = *(u32*)(a3 + 0x30);
     return (u32)(a3 + (index << 4) + 0x12D8);
 }
@@ -8133,7 +8133,7 @@ extern "C" u32 fn_80119658(u8* a3) {
 // 0x801196A8
 // Returns entry [index] of the 117-entry table at +0xF30, where index is the value at +0x2C; 0 when the
 // index is outside 0..116.
-extern "C" s32 fn_801196A8(u8* a3) {
+extern "C" s32 IngredientsBook_RenderList_GetSelectedImage(u8* a3) {
     s32 index = *(s32*)(a3 + 0x2C);
     if (index >= 0 && index < 0x75) {
         return *(s32*)(a3 + 0xF30 + index * 4);
@@ -8355,7 +8355,7 @@ u8* PartsBook_Init(u8* p) {
     *(s32*)(p + 0x25A4) = 0;
     *(s32*)(p + 0x2CAC) = 3;
     *(s32*)(p + 0x2CB0) = 5;
-    fn_80116CA8(p + 0x2CB4);
+    book_Init(p + 0x2CB4);
     *(s32*)(p + 0x2DE0) = 0;
     for (s32 k = 0; k < 7; k++) {
         u8* q = p + k * 0x40;
@@ -8588,7 +8588,7 @@ void PartsBook_FillRecord(PartInstance* arg0, u8* out) {
 // storing the record pointer (+0x25A8) and its +0, +8 and +0xC values (+0x2768/+0x2928/+0x2AE8)
 // per kept record, count at +0x2CA8. Then sets up the pager (+0x2CB4) for 4 records per page and
 // clamps the current page (+0x25A0) to the page count.
-void fn_8011B898(u8* self) {
+void PartsBook_SetupRenderList(u8* self) {
     memset(self + 0x2768, 0, 0x1C0);
     memset(self + 0x2928, 0, 0x1C0);
     memset(self + 0x2AE8, 0, 0x1C0);
@@ -8628,13 +8628,13 @@ void fn_8011B898(u8* self) {
 
 // 0x8011BA48
 // Sets the pointer at +0x259C to a4 plus four bytes per entry of the count at +0x25A0.
-extern "C" void fn_8011BA48(u8* a3, s32 a4) {
+extern "C" void PartsBook_RenderList_SetSelectedItem(u8* a3, s32 a4) {
     u32 count = *(u32*)(a3 + 0x25A0);
     *(u32*)(a3 + 0x259C) = (u32)a4 + (count << 2);
 }
 
 // 0x8011BA5C
-extern "C" u32 fn_8011BA5C(u8* a3) {
+extern "C" u32 PartsBook_RenderList_GetSelectedItem(u8* a3) {
     u32 count = *(u32*)(a3 + 0x259C);
     return count - (count << 2);
 }
@@ -8645,19 +8645,19 @@ extern "C" void fn_8011BA74(u8* a3, s32 a4) {
 }
 
 // 0x8011BA7C
-extern "C" u32 fn_8011BA7C(u8* a3) {
+extern "C" u32 PartsBook_GetTextureList(u8* a3) {
     u32 index = *(u32*)(a3 + 0x25A0);
     return (u32)(a3 + (index << 4) + 0x2768);
 }
 
 // 0x8011BA90
-extern "C" u32 fn_8011BA90(u8* a3) {
+extern "C" u32 PartsBook_GetModificationList(u8* a3) {
     u32 index = *(u32*)(a3 + 0x25A0);
     return (u32)(a3 + (index << 4) + 0x2928);
 }
 
 // 0x8011BAA4
-extern "C" u32 fn_8011BAA4(u8* a3) {
+extern "C" u32 PartsBook_GetOnMonsterList(u8* a3) {
     u32 index = *(u32*)(a3 + 0x25A0);
     return (u32)(a3 + (index << 4) + 0x2AE8);
 }
@@ -8671,7 +8671,7 @@ extern "C" {
 // Moves the window at +0x25A0 by 3 * arg1 entries, clamped to the list, then forwards the
 // new position to the child at +0x2CB4 (tail call).
 // 0x8011BDA8
-void fn_8011BDA8(u8* arg0, s32 arg1) {
+void PartsBook_IncrementRow(u8* arg0, s32 arg1) {
     s32 count = *(s32*)(arg0 + 0x2CA8);
     s32 n = count / 4;
     if (count % 4 > 0) n += 1;
@@ -8732,7 +8732,7 @@ extern "C" s32 PartsBook_CurrentSecondaryIngredientName(u8* a3) {
 extern "C" {
 // 0x8011BF34
 // Returns the text for the current lab entry (table at +0x25A8) or the "Not found" string.
-const char* fn_8011BF34(u8* arg0) {
+const char* PartsBook_GetSelectedName(u8* arg0) {
     s32 idx = *(s32*)(arg0 + 0x259C);
 
     if (idx < *(s32*)(arg0 + 0x2CA8)) {
@@ -8742,8 +8742,8 @@ const char* fn_8011BF34(u8* arg0) {
 }
 
 // 0x8011C018
-// Same as fn_8011BF34 but for the entry at (arg1 + base index at +0x25A0).
-const char* fn_8011C018(u8* arg0, s32 arg1) {
+// Same as PartsBook_GetSelectedName but for the entry at (arg1 + base index at +0x25A0).
+const char* PartsBook_GetNameByIndex(u8* arg0, s32 arg1) {
     s32 idx = arg1 + *(s32*)(arg0 + 0x25A0) * 4;
 
     if (idx >= 0 && idx < *(s32*)(arg0 + 0x2CA8)) {
@@ -8755,7 +8755,7 @@ const char* fn_8011C018(u8* arg0, s32 arg1) {
 
 // 0x8011C108
 // Entry at +0x2768 for the cursor at +0x259C when it is below the count at +0x2CA8; 0 otherwise.
-extern "C" s32 fn_8011C108(u8* a3) {
+extern "C" s32 PartsBook_GetImage(u8* a3) {
     s32 index = *(s32*)(a3 + 0x259C);
     s32 count = *(s32*)(a3 + 0x2CA8);
     if (index >= count) {
@@ -8765,7 +8765,7 @@ extern "C" s32 fn_8011C108(u8* a3) {
 }
 
 // 0x8011C1F8
-extern "C" u32 fn_8011C1F8(u8* a3, s32 a4) {
+extern "C" u32 PartsBook_IsPartPopupOn(u8* a3, s32 a4) {
     return *(s32*)(a3 + 0x2DE4) == a4;
 }
 
@@ -8789,7 +8789,7 @@ extern "C" {
 // icon matching each owned part: +0x24 = enhancement icon if the part has an enhancement
 // (+8), else defect icon if it has a defect (+4); +0x28 = installed icon when fn_8021EE94
 // says the part is installed.
-void fn_8011C318(u8* self) {
+void PartsBook_GetInfoImages(u8* self) {
     void* set = ScreenSetsCurrent(gScreenSets);
     void* el = ScreenSetFindElement(set, kHashEnhancement);
     if (el != NULL) lbl_805FB298 = (u8*)fn_801A1208((u8*)el);
@@ -8813,7 +8813,7 @@ void fn_8011C318(u8* self) {
 // Rebuilds the badge list at +0x1088 from the rows at +0x1C (stride 0x1C) whose kind
 // matches +0x12F4 (or is 3), then re-lays out the view at +0x1318.
 // 0x8011CD18
-void fn_8011CD18(u8* arg0) {
+void BadgesBook_BadgeList_Generate(u8* arg0) {
     *(s32*)(arg0 + 0x12EC) = 0;
     memset(arg0 + 0x1088, 0, 0x264);
     *(s32*)(arg0 + 0x1084) = 0;
@@ -8997,27 +8997,27 @@ extern "C" s32 fn_8011D9A0(u8* a3) {
 }
 
 // 0x8011E94C
-extern "C" u32 fn_8011E94C(u8* a3) {
+extern "C" u32 StatisticsBook_GetDisplayScientistStats(u8* a3) {
     return *(u32*)(a3 + 0x1C) == 0;
 }
 
 // 0x8011E95C
-extern "C" u32 fn_8011E95C(u8* a3) {
+extern "C" u32 StatisticsBook_GetDisplayExperimentStats(u8* a3) {
     return *(u32*)(a3 + 0x1C) == 1;
 }
 
 // 0x8011E970
-extern "C" u32 fn_8011E970(u8* a3) {
+extern "C" u32 StatisticsBook_GetDisplayChallengeStats(u8* a3) {
     return *(u32*)(a3 + 0x1C) == 2;
 }
 
 // 0x8011E984
-extern "C" u32 fn_8011E984(u8* a3) {
+extern "C" u32 StatisticsBook_GetDisplayCombatStats(u8* a3) {
     return *(u32*)(a3 + 0x1C) == 3;
 }
 
 // 0x8011E998
-extern "C" u32 fn_8011E998(u8* a3) {
+extern "C" u32 StatisticsBook_GetExperimentPage1(u8* a3) {
     return *(u32*)(a3 + 0x20) == 0;
 }
 
@@ -9028,31 +9028,31 @@ extern "C" void fn_8011E9B0(u8* a3, s32 a4) {
 
 extern "C" {
 // 0x8011E9B8
-void fn_8011E9B8(u8* arg0) {
+void StatisticsBook_SetupExperimentSlider(u8* arg0) {
     fn_80116E54(arg0 + 0x24, 0xA, 0xC);
     fn_80116EF0(arg0 + 0x24, *(s32*)(arg0 + 0x20) * 0xA);
 }
 
 // 0x8011EDE0
 // Text of the entry (0x1C bytes each, table at data + 0x8508) selected by fn_80222994(save).
-const char* fn_8011EDE0(u8* arg0) {
+const char* QuestLogBook_GetQuestName(u8* arg0) {
     u8* rec = *(u8**)(gGameDb->data + 0x8508) + fn_80222994(gSaveSystem) * 0x1C;
     return TextLookup(TextIdFromHash(*(u32*)(rec + 0x4)));
 }
 
 // 0x8011EEF4
-const char* fn_8011EEF4(u8* arg0) {
+const char* QuestLogBook_GetQuestDescription(u8* arg0) {
     return TextLookupById(TextIdFromHash(fn_80226C24(gSaveSystem)));
 }
 
 // 0x8011EFB8
-s32 fn_8011EFB8(u8* arg0) {
+s32 QuestLogBook_GetQuestJournalEntry(u8* arg0) {
     fn_80222994(gSaveSystem);
     return 0;
 }
 
 // 0x8011F32C
-const char* fn_8011F32C(u8* arg0) {
+const char* QuestLogBook_GetNextQuestLocationString(u8* arg0) {
     return TextLookupById(TextIdFromHash(fn_80226C2C(gSaveSystem)));
 }
 
@@ -9082,7 +9082,7 @@ u8* RecipesBook_Init(u8* p) {
     *(s32*)(p + 0xA64C) = -1;
     *(s32*)(p + 0xA650) = 3;
     *(s32*)(p + 0xA654) = 5;
-    fn_80116CA8(p + 0xA658);
+    book_Init(p + 0xA658);
     for (u8* w = p + 0x9264; w < p + 0xA644; w += 4) *(s32*)w = 0;
     return p;
 }
@@ -9148,7 +9148,7 @@ void RecipesBook_Update(u8* arg0) {
 // +0xC / +0x10 match the filters at +0xA650 / +0xA654 (3 and 5 mean "any") are collected into
 // the pointer table at +0x9264 and their first word into the table at +0x9C54, then the sub-object
 // at +0xA658 is told the page count (4 per page).
-void fn_8011FF28(u8* arg0) {
+void RecipesBook_SetupRenderList(u8* arg0) {
     memset(arg0 + 0x9C54, 0, 0x9F0);
     *(s32*)(arg0 + 0xA644) = 0;
     u8* row = arg0 + 0x1C;
@@ -9169,16 +9169,16 @@ void fn_8011FF28(u8* arg0) {
     fn_80116EF0(arg0 + 0xA658, *(s32*)(arg0 + 0xA648));
 }
 
-// The recipes page object (the same one fn_80120098 and its neighbours work on): +0x925C is the selected
+// The recipes page object (the same one RecipesBook_GetBodyPartSlotName and its neighbours work on): +0x925C is the selected
 // entry, +0x9264 the pointer table of entries (+0xA644 of them), +0x9C54 their part ids, +0xA648 the page
 // (four entries per page), +0xA650 the science, +0xA688 a compared id.
 // 0x80120054
 // Start of the current page in the part-id table.
-u8* fn_80120054(u8* p) { return p + 0x9C54 + *(s32*)(p + 0xA648) * 16; }
+u8* RecipesBook_GetTextureList(u8* p) { return p + 0x9C54 + *(s32*)(p + 0xA648) * 16; }
 
 // 0x80120084
 // Minus three times the selected entry (the value is only ever used as an offset step).
-u32 fn_80120084(u8* p) { return (u32)(*(s32*)(p + 0x925C) * -3); }
+u32 RecipesBook_RenderList_GetSelectedItem(u8* p) { return (u32)(*(s32*)(p + 0x925C) * -3); }
 
 // 0x80120390
 // Word +0x18 of the selected entry, 0 past the end.
@@ -9197,7 +9197,7 @@ u32 LabBooks_HasSecondaryIngredient(u8* p) {
 
 // 0x80120418
 // Part id of the selected entry, 0 past the end.
-s32 fn_80120418(u8* p) {
+s32 RecipesBook_GetImage(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx >= *(s32*)(p + 0xA644)) return 0;
     return *(s32*)(p + 0x9C54 + idx * 4);
@@ -9279,7 +9279,7 @@ u32 LabBooks_SetSliderImage(u8* p, s32 a4) {
 // 0x80120098
 // Name of the current filter at +0xA654: entry of the table at data + 0xC80 (8 bytes each,
 // text hash at +4), or string 0x43F when the filter is 5 ("all").
-const char* fn_80120098(u8* arg0) {
+const char* RecipesBook_GetBodyPartSlotName(u8* arg0) {
     s32 f = *(s32*)(arg0 + 0xA654);
     if (f != 5) {
         u8* rec = *(u8**)(gGameDb->data + 0xC80) + f * 8;
@@ -9291,7 +9291,7 @@ const char* fn_80120098(u8* arg0) {
 }
 
 // 0x801201B4
-const char* fn_801201B4(u8* p) {
+const char* RecipesBook_GetSelectedName(u8* p) {
     s32 idx = *(s32*)(p + 0x925C);
     if (idx < *(s32*)(p + 0xA644)) {
         u8* entry = (u8*)(uintptr_t)*(u32*)(p + 0x9264 + idx * 4);
@@ -9880,7 +9880,7 @@ extern "C" void fn_80116EF0(u8* a3, s32 a4) {
 
 // 1 when the save block exists and the count at +0x10E8 is positive.
 // 0x80117948
-extern "C" s32 fn_80117948(void) {
+extern "C" s32 CreaturesBook_MonstersInInventory(void) {
     u8* p = gSaveSystem;
     if (p == 0) return 0;
     if (*(s32*)(p + 0x10E8) <= 0) return 0;
@@ -9888,16 +9888,16 @@ extern "C" s32 fn_80117948(void) {
 }
 
 // 0x80118BD4
-extern "C" u32 fn_80118BD4(void) { return lbl_805FB260[0]; }
+extern "C" u32 IngredientsBook_IsTextureAsyncLoaded(void) { return lbl_805FB260[0]; }
 
 // 0x8011AEE0
-extern "C" u32 fn_8011AEE0(void) { return lbl_805FB2A4[0]; }
+extern "C" u32 PartsBook_IsTextureAsyncLoaded(void) { return lbl_805FB2A4[0]; }
 
 extern "C" {
 // 0x8011BB28
 // Name text of the current category (+0x2CB0) from the table at data+0xC80 (8-byte rows, hash
 // at +4); category 5 returns string 0x43F of the main table instead.
-const char* fn_8011BB28(u8* self) {
+const char* PartsBook_GetBodyPartSlotName(u8* self) {
     s32 cat = *(s32*)(self + 0x2CB0);
     if (cat != 5) {
         u8* row = *(u8**)(gGameDb->data + 0xC80) + cat * 8;
@@ -9909,7 +9909,7 @@ const char* fn_8011BB28(u8* self) {
 
 // 1 when the word at +0x2CA8 is above (signed) a4 plus four times the word at +0x25A0.
 // 0x8011C1D0
-extern "C" u32 fn_8011C1D0(u8* a3, s32 a4) {
+extern "C" u32 PartsBook_IsValidPart(u8* a3, s32 a4) {
     s32 cell = *(s32*)(a3 + 0x2CA8);
     s32 limit = a4 + *(s32*)(a3 + 0x25A0) * 4;
     return cell > limit;
@@ -9917,7 +9917,7 @@ extern "C" u32 fn_8011C1D0(u8* a3, s32 a4) {
 
 // Step the selection in the list at +0x12EC by a4 * 3 entries when it stays inside the list, then refresh.
 // 0x8011CDD4
-extern "C" void fn_8011CDD4(u8* a3, s32 a4) {
+extern "C" void BadgesBook_IncRow(u8* a3, s32 a4) {
     s32 n = *(s32*)(a3 + 0x12EC) + a4 * 3;
     if (n < 0) return;
     if (n >= *(s32*)(a3 + 0x1084)) return;
@@ -9927,19 +9927,19 @@ extern "C" void fn_8011CDD4(u8* a3, s32 a4) {
 
 // The next two set the page (+0x20) to 0 or 1 and put the cursor at that page times 10.
 // 0x8011D6F4
-extern "C" void fn_8011D6F4(u8* a3) {
+extern "C" void StatisticsBook_ExperimentPageUp(u8* a3) {
     *(s32*)(a3 + 0x20) = 0;
     fn_80116EF0(a3 + 0x24, 0 * 10);
 }
 
 // 0x8011D708
-extern "C" void fn_8011D708(u8* a3) {
+extern "C" void StatisticsBook_ExperimentPageDown(u8* a3) {
     *(s32*)(a3 + 0x20) = 1;
     fn_80116EF0(a3 + 0x24, 1 * 10);
 }
 
 // 0x80120A84
-extern "C" u32 fn_80120A84(void) { return lbl_805FB2B0[0]; }
+extern "C" u32 RecipesBook_IsTextureAsyncLoaded(void) { return lbl_805FB2B0[0]; }
 
 // Returns the old value of the counter and decrements it; the other cell is cleared.
 // 0x801E65A0

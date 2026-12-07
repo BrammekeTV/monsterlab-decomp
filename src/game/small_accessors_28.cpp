@@ -61,7 +61,7 @@ extern "C" void Session_801CCFC4(u8* dst, u8* src) {
 }
 
 // 0x800544B8
-extern "C" void Session_800544B8(u8* dst, u8* a, u8* b) {
+extern "C" void ScalarSub(u8* dst, u8* a, u8* b) {
     *(f32*)dst = *(f32*)a - *(f32*)b;
 }
 
@@ -86,7 +86,7 @@ extern "C" void Session_801CD694(u8* dst, u8* a) {
 }
 
 // 0x80058BD4
-extern "C" void Session_80058BD4(u8* dst, u8* a) {
+extern "C" void ScalarReciprocal(u8* dst, u8* a) {
     *(f32*)dst = lbl_805FD304 / *(f32*)a;
 }
 
@@ -198,7 +198,7 @@ extern "C" u8* Session_8003E39C(void) {
 }
 
 // 0x80140CE0
-extern "C" s32 fn_80140CE0(void) {
+extern "C" s32 AlertBox_GetPendingResponseId(void) {
     return gPendingResponseId;
 }
 

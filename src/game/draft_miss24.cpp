@@ -24,7 +24,7 @@ u8* LabBookSetB_Init(u8* arg0);
 
 void    CharacterExplode(u8* obj);
 void*   Prop_TriggerExplode(u8* obj);
-void    fn_80074D60(s32 a);
+void    ControlFlow_SetActive(s32 a);
 void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: gScriptCtx, 0x43, 0)
 
 extern u8*        lbl_805FAF78;
@@ -42,7 +42,7 @@ extern "C" {
 
 // 0x8000C7C8
 void GameFlowSetControlFlowActive(void) {
-    fn_80074D60(1);
+    ControlFlow_SetActive(1);
 }
 
 // 0x8000CE0C

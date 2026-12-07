@@ -61,7 +61,7 @@ void fn_8016EB6C(const f32* m, f32* out, const f32* in, s32 count);   // 0x8016E
 void fn_8016F6F0(f32* out, f32* v);                             // 0x8016F6F0 (out = v[3])
 void  fn_8016F718(u8* out, u8* v);                               // 0x8016F718 (dot product with itself)
 s32  fn_8016F6FC(const Scalar* a, const Scalar* b);             // 0x8016F6FC (a <= b)
-s32  fn_8016F740(f32* a, f32* b);                               // 0x8016F740 (a >= b)
+s32  ScalarGreaterEqual(f32* a, f32* b);                               // 0x8016F740 (a >= b)
 void fn_8016F778(u8* out, u8* v);                               // 0x8016F778 (*out = v[2])
 void  fn_8016F75C(u8* out, u8* x, u8* y, u8* z);                 // 0x8016F75C (out = {*x, *y, *z})
 void  fn_8016F784(u8* out, u8* a, u8* b);                        // 0x8016F784 (*out = *a / *b)
@@ -630,7 +630,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     Scalar zero, dotv;
     ScalarZero(&zero);
     Vec3Dot(&dotv, &e1, (const Vec3*)dir);
-    if (fn_8016F740(&dotv, &zero) != 0) return 2;
+    if (ScalarGreaterEqual(&dotv, &zero) != 0) return 2;
 
     // The eight corners of the box, taken into view space and projected onto the near plane.
     fn_800636A0();

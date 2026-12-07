@@ -24,7 +24,7 @@ void fn_80009BE0(void);                                    // 0x80009BE0
 void fn_80133E60(u8* world);                               // 0x80133E60
 void Rend_NextDisplayList(void);                                    // 0x8014DE68
 void fn_80150148(void);                                    // 0x80150148
-void fn_801514D4(void);                              // 0x801514D4
+void Fog_EnableOnce(void);                              // 0x801514D4
 void fn_801514F0(void);                                    // 0x801514F0
 void fn_80154294(void);                                    // 0x80154294
 void fn_801542DC(void);                                    // 0x801542DC
@@ -146,7 +146,7 @@ void fn_8000A6AC(void) {
             fn_801D6780();
             view = (u8*)gMainView;
             *(s32*)(view + 0x188) = 1;
-            fn_801514D4();
+            Fog_EnableOnce();
             u8* cam = *(u8**)(gScriptCtx + 4);
             (*(CamMatrixFn*)(*(u8**)cam + 0x38))(cam, &m[0][0]);
             CameraSetMatrix(gCamera, m);

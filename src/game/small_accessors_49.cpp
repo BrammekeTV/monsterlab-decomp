@@ -10,7 +10,7 @@ extern "C" s32 ChallengeTakeCountdownFlag(void);
 extern "C" s32 ExperimentMgr_GetDifficulty(void);
 extern "C" s32 Prop_HasAttachedProjectile(u8*);
 extern "C" s32 EventTargetList_Add(u32, u32);
-extern "C" s32 fn_8012670C(void);
+extern "C" s32 WiiSelector_IsActive(void);
 extern "C" u32 fn_8004936C(void);
 extern "C" void CameraSetFov(void*, f32);
 extern "C" void ChallengeLoadUI(void);
@@ -350,7 +350,7 @@ s32 CanDoFieldRepair(void) {
 
 // 0x800F85BC
 u32 IsWiiSelectorActive(void) {
-    return fn_8012670C();
+    return WiiSelector_IsActive();
 }
 
 // 0x80074CA0

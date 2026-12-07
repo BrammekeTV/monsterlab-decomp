@@ -16,8 +16,8 @@ void Entity_Update(u8* obj, f32 dt);                                            
 u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                            // 0x801EC880
 void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                            // 0x801ECFA0
 
-s32 fn_8006FBB8(void);                                                       // 0x8006FBB8
-s32 fn_80021770(void);                                                       // 0x80021770
+s32 RegisterExperimentScriptFuncs(void);                                                       // 0x8006FBB8
+s32 RegisterChallengeScriptFuncs(void);                                                       // 0x80021770
 s32 Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
 
 void Entity_Static_Update(u8* p, f32 dt);                                               // 0x8006F67C
@@ -98,7 +98,7 @@ void fn_8006EC6C(u8* arg0, s32 hash) {
 }
 
 // 0x8006F5B8
-s32 fn_8006F5B8(u8* arg0) {
+s32 CountDeaths(u8* arg0) {
     if (arg0 == NULL || !(*(u32*)(*(u8**)(arg0 + 0x4) + 0x1C) & 0x100)) {
         return 0;
     }
@@ -106,9 +106,9 @@ s32 fn_8006F5B8(u8* arg0) {
 }
 
 // 0x80074D80
-void fn_80074D80(void) {
-    fn_80021770();
-    fn_8006FBB8();
+void RegisterMinigameScriptFuncs(void) {
+    RegisterChallengeScriptFuncs();
+    RegisterExperimentScriptFuncs();
 }
 
 }  // extern "C"

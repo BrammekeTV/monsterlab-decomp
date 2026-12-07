@@ -55,6 +55,6 @@ extern "C" f32 fn_800549F4(u8* a3) {
 }
 
 // 0x800548EC
-extern "C" f32 fn_800548EC(u8* a3) {
+extern "C" f32 ScalarGet(u8* a3) {
     return *(f32*)(a3 + 0x0);
 }

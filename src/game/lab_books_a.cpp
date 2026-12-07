@@ -11,23 +11,23 @@ extern "C" {
 extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 
 s32  fn_80118F3C(u8* p);                  // 0x80118F3C
-const char* fn_80118F44(u8* p);                 // 0x80118F44
-void fn_80118FC0(u8* p, s32 a);           // 0x80118FC0
-void fn_801190E8(u8* p, s32 a);           // 0x801190E8
-u32  fn_801191AC(u8* p);                  // 0x801191AC
-void fn_801191C8(u8* p);                  // 0x801191C8
-void fn_8011954C(u8* p, s32 a);           // 0x8011954C
-u32  fn_80119538(u8* p);                  // 0x80119538
-s32  fn_80119600(u8* p, s32 a);           // 0x80119600
-u32  fn_80119630(u8* p);                  // 0x80119630
-u32  fn_80119644(u8* p);                  // 0x80119644
-u32  fn_80119658(u8* p);                  // 0x80119658
-s32  fn_801196A8(u8* p);                  // 0x801196A8
+const char* IngredientsBook_GetTypeName(u8* p);                 // 0x80118F44
+void IngredientsBook_IncrementType(u8* p, s32 a);           // 0x80118FC0
+void IngredientsBook_IncrementRow(u8* p, s32 a);           // 0x801190E8
+u32  IngredientsBook_ShowIngredientFilters(u8* p);                  // 0x801191AC
+void IngredientsBook_RenderList_Generate(u8* p);                  // 0x801191C8
+void IngredientsBook_RenderList_IncSelectedItem(u8* p, s32 a);           // 0x8011954C
+u32  IngredientsBook_RenderList_GetSelectedItem(u8* p);                  // 0x80119538
+s32  IngredientsBook_IsValidIngredient(u8* p, s32 a);           // 0x80119600
+u32  IngredientsBook_RenderList_GetTextureList(u8* p);                  // 0x80119630
+u32  IngredientsBook_RenderList_GetNumberList(u8* p);                  // 0x80119644
+u32  IngredientsBook_RenderList_GetIconList(u8* p);                  // 0x80119658
+s32  IngredientsBook_RenderList_GetSelectedImage(u8* p);                  // 0x801196A8
 }
 
 // Defined in small_8011.cpp with C++ linkage.
-extern "C" void fn_801194E0(u8* p, s32 a);           // 0x801194E0
-extern "C" u8*  fn_8011966C(u8* p);                  // 0x8011966C
+extern "C" void IngredientsBook_RenderList_SetSelectedItem(u8* p, s32 a);           // 0x801194E0
+extern "C" u8*  IngredientsBook_RenderList_GetSelectedName(u8* p);                  // 0x8011966C
 
 extern "C" {
 
@@ -107,84 +107,84 @@ BOOL LabBooks_Ingredients_GetCurrentType(void) {
 ScriptValue LabBooks_Ingredients_GetTypeName(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return (ScriptValue)fn_80118F44(p);
+    return (ScriptValue)IngredientsBook_GetTypeName(p);
 }
 
 // 0x801109D4
 void LabBooks_Ingredients_IncrementType(s32 a0) {
     u8* p = IngredientsObj();
     if (p == 0) return;
-    fn_80118FC0(p, a0);
+    IngredientsBook_IncrementType(p, a0);
 }
 
 // 0x80110A4C
 void LabBooks_Ingredients_IncrementRow(s32 a0) {
     u8* p = IngredientsObj();
     if (p == 0) return;
-    fn_801190E8(p, a0);
+    IngredientsBook_IncrementRow(p, a0);
 }
 
 // 0x80110AC4
 s32 LabBooks_Ingredients_ShowIngredientFilters(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return (s32)fn_801191AC(p);
+    return (s32)IngredientsBook_ShowIngredientFilters(p);
 }
 
 // 0x80110B34
 void LabBooks_Ingredients_RenderList_Generate(void) {
     u8* p = IngredientsObj();
     if (p == 0) return;
-    fn_801191C8(p);
+    IngredientsBook_RenderList_Generate(p);
 }
 
 // 0x80110B9C
 void LabBooks_Ingredients_RenderList_SetSelectedItem(BOOL a0) {
     u8* p = IngredientsObj();
     if (p == 0) return;
-    fn_801194E0(p, a0);
+    IngredientsBook_RenderList_SetSelectedItem(p, a0);
 }
 
 // 0x80110C14
 void LabBooks_Ingredients_RenderList_IncSelectedItem(s32 a0) {
     u8* p = IngredientsObj();
     if (p == 0) return;
-    fn_8011954C(p, a0);
+    IngredientsBook_RenderList_IncSelectedItem(p, a0);
 }
 
 // 0x80110C8C
 BOOL LabBooks_Ingredients_RenderList_GetSelectedItem(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return (BOOL)fn_80119538(p);
+    return (BOOL)IngredientsBook_RenderList_GetSelectedItem(p);
 }
 
 // 0x80110CFC
 BOOL LabBooks_Ingredients_RenderList_GetTextureList(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return (BOOL)fn_80119630(p);
+    return (BOOL)IngredientsBook_RenderList_GetTextureList(p);
 }
 
 // 0x80110D6C
 s32 Ingredients_IsValidIngredient(s32 a0) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return fn_80119600(p, a0);
+    return IngredientsBook_IsValidIngredient(p, a0);
 }
 
 // 0x80110DEC
 BOOL LabBooks_Ingredients_RenderList_GetNumberList(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return (BOOL)fn_80119644(p);
+    return (BOOL)IngredientsBook_RenderList_GetNumberList(p);
 }
 
 // 0x80110E5C
 BOOL LabBooks_Ingredients_RenderList_GetIconList(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return (BOOL)fn_80119658(p);
+    return (BOOL)IngredientsBook_RenderList_GetIconList(p);
 }
 
 // 0x80110ECC
@@ -192,14 +192,14 @@ BOOL LabBooks_Ingredients_RenderList_GetIconList(void) {
 ScriptValue LabBooks_Ingredients_RenderList_GetSelectedName(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return (ScriptValue)fn_8011966C(p);
+    return (ScriptValue)IngredientsBook_RenderList_GetSelectedName(p);
 }
 
 // 0x80110F3C
 BOOL Ingredients_RenderList_GetSelectedImage(void) {
     u8* p = IngredientsObj();
     if (p == 0) return 0;
-    return fn_801196A8(p);
+    return IngredientsBook_RenderList_GetSelectedImage(p);
 }
 
 }  // extern "C"

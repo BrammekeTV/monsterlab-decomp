@@ -5,8 +5,8 @@
 
 extern "C" {
 void ScalarCopy(u8* out, u8* in);                       // 0x80054840 (copy float)
-void fn_800544CC(u8* out);                               // 0x800544CC (out = 1.0f)
-void  fn_800544B8(f32* out, f32* a, f32* b);              // 0x800544B8 (out = a - b)
+void ScalarSetOne(u8* out);                               // 0x800544CC (out = 1.0f)
+void  ScalarSub(f32* out, f32* a, f32* b);              // 0x800544B8 (out = a - b)
 void fn_800636A0(void);                                  // 0x800636A0 (no-op scalar ctor)
 void ScalarMul(f32* out, const f32* a, const f32* b);    // 0x80058214
 void ScalarSet(f32* out, f32 v);                         // 0x80053250
@@ -224,8 +224,8 @@ void ColorRampFade_BuildTables(u8* p) {
         fn_8015FD74((u8*)&s1C, (u8*)&s38);
         ScalarCopy((u8*)&s38, (u8*)&s1C);
         Vec4MulScalar((u8*)tmp, p + 0xF0, &s38);
-        fn_800544CC((u8*)&s14);
-        fn_800544B8(&s18, &s14, &s38);
+        ScalarSetOne((u8*)&s14);
+        ScalarSub(&s18, &s14, &s38);
         Vec4MulScalar((u8*)tmp2, p + 0xE0, &s18);
         Vec4Sum((u8*)tmp3, (u8*)tmp2, (u8*)tmp);
         fn_8015EC78((u8*)v3D0, (u8*)tmp3);
@@ -309,7 +309,7 @@ void ColorRampFade_BuildTables(u8* p) {
             i++;
         }
     } else {
-        fn_800544CC((u8*)&sC);
+        ScalarSetOne((u8*)&sC);
         ScalarCopy((u8*)&s34, (u8*)&sC);
     }
 

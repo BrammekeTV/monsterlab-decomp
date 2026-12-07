@@ -138,7 +138,7 @@ s32 GameEntity_Activate(u8* arg0, s32 arg1) {
 }
 
 // 0x8006FBB8
-s32 fn_8006FBB8(void) {
+s32 RegisterExperimentScriptFuncs(void) {
     fn_8007919C();
     return RobotEvolutionExperiment_RegisterScripts();
 }

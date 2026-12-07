@@ -57,7 +57,7 @@ extern "C" void fn_80147130(u8* a3) {
 }
 
 // 0x8016EB24
-extern "C" void fn_8016EB24(u8* a3, u8* a4) {
+extern "C" void ScalarNegate(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = -*(f32*)(a4 + 0x0);
 }
 

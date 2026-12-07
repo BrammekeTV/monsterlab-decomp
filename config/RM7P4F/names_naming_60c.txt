@@ -1,0 +1,7 @@
+# naming_60c: names from reading the code/asm (old new  # evidence)
+fn_8012660C WiiSelector_SetPaused  # the one call of the script function SetWiiSelectorPaused: stores the flag at +0x14C of gEventTargetList
+fn_80126684 WiiSelector_SetActive  # the one call of the script function SetWiiSelectorActive: stores the flag at +0x148
+fn_8012670C WiiSelector_IsActive  # the one call of IsWiiSelectorActive: returns the flag at +0x148
+fn_80140CE0 AlertBox_GetPendingResponseId  # returns gPendingResponseId; IsSpecialAlertBox compares it with a hash
+fn_801FF908 Audio_SetSfxSuspended  # the one call of SuspendSFX: stores the byte at +0x2B9 of gAudio and tail-calls AudioSetPaused
+fn_801FFC48 Audio_GetMasterVolume  # the one call of AudioGetMusicVolume: returns gMasterVolume

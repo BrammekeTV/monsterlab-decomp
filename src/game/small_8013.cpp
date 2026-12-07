@@ -22,7 +22,7 @@ void  FriendList_Scroll(s32 step);                                     // 0x8013
 s32   UIScreen_RemoveFocusEntry(void* sets, void* widget);                     // 0x8018CF1C
 void  fn_8018D648(void* sets, s32 idx);                          // 0x8018D648
 s32   fn_802E64A0(u8* p, s32 n);                                 // 0x802E64A0
-void  fn_80116CA8(u8* p);                                        // 0x80116CA8
+void  book_Init(u8* p);                                        // 0x80116CA8
 u8*   fn_80116D00(u8* p, s32 del);                               // 0x80116D00
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
 
@@ -264,12 +264,12 @@ void FriendListChallenge(void) {
 
 // 0x8013C59C
 // Static initializer for the global object at lbl_803F103C: sets the three-float state, runs
-// its constructor fn_80116CA8, and registers its destructor fn_80116D00.
+// its constructor book_Init, and registers its destructor fn_80116D00.
 void fn_8013C59C(void) {
     lbl_803F2068[0] = lbl_805FEF90;
     lbl_803F2068[1] = lbl_805FEF9C;
     lbl_803F2068[2] = lbl_805FEF90;
-    fn_80116CA8(lbl_803F103C);
+    book_Init(lbl_803F103C);
     __register_global_object(lbl_803F103C, (void (*)(void*))fn_80116D00, lbl_803F1030);
 }
 

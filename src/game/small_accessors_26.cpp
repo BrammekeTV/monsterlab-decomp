@@ -101,7 +101,7 @@ extern "C" void InputStageToggle_ClearOutput(u8* a3) {
 }
 
 // 0x800544CC
-extern "C" void fn_800544CC(u8* a3) {
+extern "C" void ScalarSetOne(u8* a3) {
     f32 t0 = lbl_805FD304;
     *(f32*)(a3 + 0x0) = t0;
 }
@@ -165,7 +165,7 @@ extern "C" void SegmentRing_Construct(u8* a3) {
 }
 
 // 0x8014879C
-extern "C" void fn_8014879C(u8* a3) {
+extern "C" void Vec4SetOnes(u8* a3) {
     f32 t0 = lbl_805FF0EC;
     *(f32*)(a3 + 0x0) = t0;
     *(f32*)(a3 + 0x4) = t0;
@@ -174,7 +174,7 @@ extern "C" void fn_8014879C(u8* a3) {
 }
 
 // 0x801487B4
-extern "C" void fn_801487B4(u8* a3) {
+extern "C" void Vec4SetZero(u8* a3) {
     f32 t0 = lbl_805FF0E4;
     *(f32*)(a3 + 0x0) = t0;
     *(f32*)(a3 + 0x4) = t0;

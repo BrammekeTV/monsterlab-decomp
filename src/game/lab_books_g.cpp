@@ -11,18 +11,18 @@ extern "C" {
 extern u8 gLabBooksSections[];   // 0x805FB248 (lab books section table pointer)
 extern f32 lbl_805FFF90;    // 0x805FFF90 (light colour alpha constant)
 
-const char* fn_8011EDE0(u8* page);   // 0x8011EDE0 (current quest name)
-const char* fn_8011EEF4(u8* page);   // 0x8011EEF4 (current quest description)
-const char* fn_8011F32C(u8* page);   // 0x8011F32C (next quest location string)
-const char* fn_80120098(u8* page);   // 0x80120098 (body part slot name)
-const char* fn_801201B4(u8* page);   // 0x801201B4 (selected recipe name)
-u8*         fn_80120054(u8* page);   // 0x80120054 (recipe texture list address)
-s32         fn_8011CF8C(u8* p, s32 a);   // 0x8011CF8C (badge texture)
-s32         fn_8011CFC0(u8* p, s32 a);   // 0x8011CFC0 (badge name)
-s32         fn_8011CFF4(u8* p, s32 a);   // 0x8011CFF4 (badge description)
-const char* fn_8011D038(u8* p);          // 0x8011D038 (current badge type name)
-char*       fn_8011D150(u8* p);          // 0x8011D150 (formats earned/total, returns the buffer)
-const char* fn_80117970(u8* p);          // 0x80117970 (monster name)
+const char* QuestLogBook_GetQuestName(u8* page);   // 0x8011EDE0 (current quest name)
+const char* QuestLogBook_GetQuestDescription(u8* page);   // 0x8011EEF4 (current quest description)
+const char* QuestLogBook_GetNextQuestLocationString(u8* page);   // 0x8011F32C (next quest location string)
+const char* RecipesBook_GetBodyPartSlotName(u8* page);   // 0x80120098 (body part slot name)
+const char* RecipesBook_GetSelectedName(u8* page);   // 0x801201B4 (selected recipe name)
+u8*         RecipesBook_GetTextureList(u8* page);   // 0x80120054 (recipe texture list address)
+s32         BadgesBook_GetBadgeTexture(u8* p, s32 a);   // 0x8011CF8C (badge texture)
+s32         BadgesBook_GetBadgeName(u8* p, s32 a);   // 0x8011CFC0 (badge name)
+s32         BadgesBook_GetBadgeDescription(u8* p, s32 a);   // 0x8011CFF4 (badge description)
+const char* BadgesBook_GetCurrentTypeName(u8* p);          // 0x8011D038 (current badge type name)
+char*       BadgesBook_GetBadgesEarned(u8* p);          // 0x8011D150 (formats earned/total, returns the buffer)
+const char* CreaturesBook_GetMonsterName(u8* p);          // 0x80117970 (monster name)
 void        fn_80172E84(u8* obj);        // 0x80172E84 (light colour update)
 }
 
@@ -49,74 +49,74 @@ static u8* PageObj(s32 off, u32 hash) {
 // 0x80114568
 ScriptValue QuestLog_GetQuestName(void) {
     u8* p = PageObj(8, kHashQuestLog);
-    return p ? (ScriptValue)fn_8011EDE0(p) : 0;
+    return p ? (ScriptValue)QuestLogBook_GetQuestName(p) : 0;
 }
 
 // 0x801145E4
 ScriptValue QuestLog_GetQuestDescription(void) {
     u8* p = PageObj(8, kHashQuestLog);
-    return p ? (ScriptValue)fn_8011EEF4(p) : 0;
+    return p ? (ScriptValue)QuestLogBook_GetQuestDescription(p) : 0;
 }
 
 // 0x80114A90
 ScriptValue QuestLog_GetNextQuestLocationString(void) {
     u8* p = PageObj(8, kHashQuestLog);
-    return p ? (ScriptValue)fn_8011F32C(p) : 0;
+    return p ? (ScriptValue)QuestLogBook_GetNextQuestLocationString(p) : 0;
 }
 
 // 0x80114B88
 ScriptValue Recipes_GetBodyPartSlotName(void) {
     u8* p = PageObj(8, kHashRecipes);
-    return p ? (ScriptValue)fn_80120098(p) : 0;
+    return p ? (ScriptValue)RecipesBook_GetBodyPartSlotName(p) : 0;
 }
 
 // 0x80114C04
 ScriptValue Recipes_GetSelectedName(void) {
     u8* p = PageObj(8, kHashRecipes);
-    return p ? (ScriptValue)fn_801201B4(p) : 0;
+    return p ? (ScriptValue)RecipesBook_GetSelectedName(p) : 0;
 }
 
 // 0x80114F04
 ScriptValue Recipes_GetTextureList(void) {
     u8* p = PageObj(8, kHashRecipes);
-    return p ? (ScriptValue)(intptr_t)fn_80120054(p) : 0;
+    return p ? (ScriptValue)(intptr_t)RecipesBook_GetTextureList(p) : 0;
 }
 
 // 0x80115B68
 ScriptValue Badges_GetBadgeTexture(s32 a0) {
     u8* p = PageObj(8, kHashBadges);
-    return p ? (ScriptValue)fn_8011CF8C(p, a0) : 0;
+    return p ? (ScriptValue)BadgesBook_GetBadgeTexture(p, a0) : 0;
 }
 
 // 0x80115BE8
 ScriptValue Badges_GetBadgeName(s32 a0) {
     u8* p = PageObj(8, kHashBadges);
-    return p ? (ScriptValue)fn_8011CFC0(p, a0) : 0;
+    return p ? (ScriptValue)BadgesBook_GetBadgeName(p, a0) : 0;
 }
 
 // 0x80115C68
 ScriptValue Badges_GetBadgeDescription(s32 a0) {
     u8* p = PageObj(8, kHashBadges);
-    return p ? (ScriptValue)fn_8011CFF4(p, a0) : 0;
+    return p ? (ScriptValue)BadgesBook_GetBadgeDescription(p, a0) : 0;
 }
 
 // 0x80115DD8
 ScriptValue Badges_GetCurrentTypeName(void) {
     u8* p = PageObj(8, kHashBadges);
-    return p ? (ScriptValue)fn_8011D038(p) : 0;
+    return p ? (ScriptValue)BadgesBook_GetCurrentTypeName(p) : 0;
 }
 
 // 0x80115E48
 // Returns the page's formatted "earned/total" text buffer.
 ScriptValue Badges_GetBadgesEarned(void) {
     u8* p = PageObj(8, kHashBadges);
-    return p ? (ScriptValue)fn_8011D150(p) : 0;
+    return p ? (ScriptValue)BadgesBook_GetBadgesEarned(p) : 0;
 }
 
 // 0x80113710
 ScriptValue Creatures_GetMonsterName(void) {
     u8* p = PageObj(4, kHashCreatures);
-    return p ? (ScriptValue)fn_80117970(p) : 0;
+    return p ? (ScriptValue)CreaturesBook_GetMonsterName(p) : 0;
 }
 
 // 0x801DB6E0

@@ -32,8 +32,8 @@ void GX_EnableCopyFilter(void);                                           // 0x8
 void fn_801458B0(Quat* quat, const Vec3* a, const Vec3* b);       // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);        // 0x80146180
 void fn_80148770(s32 n);                                          // 0x80148770
-void fn_8014879C(f32* out);                                       // 0x8014879C
-void fn_801487B4(f32* out);                                       // 0x801487B4
+void Vec4SetOnes(f32* out);                                       // 0x8014879C
+void Vec4SetZero(f32* out);                                       // 0x801487B4
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);  // 0x801487CC
 void GX_SetClearColor(const f32* v);                                   // 0x80148D94
 void fn_801494B4(void);                                           // 0x801494B4
@@ -148,7 +148,7 @@ void fn_8017514C(s32 mode) {
     switch (mode) {
     case 0:
         GX_ResendVertexDesc();
-        fn_801487B4(camA);
+        Vec4SetZero(camA);
         GX_SetClearColor(camA);
         fn_8015428C(0);
         fn_801759A8();
@@ -158,10 +158,10 @@ void fn_8017514C(s32 mode) {
         break;
     case 1:
         GX_SendVertexDescOnce();
-        fn_801487B4(camD);
-        fn_8014879C(camC);
-        fn_8014879C(camB);
-        fn_8014879C(camA);
+        Vec4SetZero(camD);
+        Vec4SetOnes(camC);
+        Vec4SetOnes(camB);
+        Vec4SetOnes(camA);
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
         fn_80149780();
@@ -170,10 +170,10 @@ void fn_8017514C(s32 mode) {
         break;
     case 2:
         GX_SendVertexDescOnce();
-        fn_801487B4(camD);
-        fn_8014879C(camC);
-        fn_8014879C(camB);
-        fn_8014879C(camA);
+        Vec4SetZero(camD);
+        Vec4SetOnes(camC);
+        Vec4SetOnes(camB);
+        Vec4SetOnes(camA);
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
         fn_80149780();
@@ -182,10 +182,10 @@ void fn_8017514C(s32 mode) {
         break;
     case 3:
         GX_SendVertexDescOnce();
-        fn_801487B4(camD);
-        fn_8014879C(camC);
-        fn_8014879C(camB);
-        fn_8014879C(camA);
+        Vec4SetZero(camD);
+        Vec4SetOnes(camC);
+        Vec4SetOnes(camB);
+        Vec4SetOnes(camA);
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
         fn_80149780();

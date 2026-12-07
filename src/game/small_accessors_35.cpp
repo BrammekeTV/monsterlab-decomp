@@ -127,7 +127,7 @@ extern "C" u8* fn_801E47BC(void) {
 
 // The next two flip the same flag in opposite directions and then call the same routine.
 // 0x801514D4
-extern "C" void fn_801514D4(void) {
+extern "C" void Fog_EnableOnce(void) {
     if (gFogEnabled != 0) return;
     gFogEnabled = 1;
     GX_SendFogRange();

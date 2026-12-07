@@ -478,7 +478,7 @@ static const s32 kSeedB213 = (s32)0xEA239A84u;
 // Fills the 10 record rows (name + time as m:ss): collects the unlocked entries (flags at
 // save+0x9A8) with their names, sorts them by name, then writes each slot's name and "min:sec"
 // text, hiding the unused slots.
-void fn_8011D9C0(u8* self) {  // self unused
+void StatisticsBook_SetupChallengeBestTimes(u8* self) {  // self unused
     Pair213 pairs[10];
     s32 n = 0;
     for (s32 i = 0; i < 10; i++) {
@@ -512,7 +512,7 @@ void fn_8011D9C0(u8* self) {  // self unused
 // 0x8011DF20
 // Fills the 10 score rows of the current page (self+0x20 == 1 selects the second page): collects
 // the 12 owned entries with their names, sorts them by name and writes each slot's name and count.
-void fn_8011DF20(u8* self) {
+void StatisticsBook_SetupExperimentHighScores(u8* self) {
     Pair213 pairs[12];
     s32 n = 0;
     for (s32 i = 0; i < 12; i++) {
@@ -543,9 +543,9 @@ void fn_8011DF20(u8* self) {
 }
 
 // 0x8011E440
-// Same as fn_8011DF20 for the 6 flagged entries (flags at save+0xA04, names at +0x7040): sorted by
+// Same as StatisticsBook_SetupExperimentHighScores for the 6 flagged entries (flags at save+0xA04, names at +0x7040): sorted by
 // name, written to the first 10 slots as name + count, unused slots hidden.
-void fn_8011E440(u8* self) {  // self unused
+void StatisticsBook_SetupRegionCombatMSP(u8* self) {  // self unused
     Pair213 pairs[6];
     s32 n = 0;
     for (s32 i = 0; i < 6; i++) {

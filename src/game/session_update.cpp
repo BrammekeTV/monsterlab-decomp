@@ -466,6 +466,6 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
 
 // Clears the requested bits in the object's flag word at +0x64.
 // 0x8000BD78
-extern "C" void fn_8000BD78(u8* object, u32 mask) {
+extern "C" void UIElement_ClearFlags(u8* object, u32 mask) {
     *(u32*)(object + 0x64) &= ~mask;
 }

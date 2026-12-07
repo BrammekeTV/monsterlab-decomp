@@ -65,8 +65,8 @@ s32    Debris_AddVolume(u8* collider);                                // 0x80124
 BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
 s32    Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);   // 0x8012EB74
 void   fn_80148770(s32 n);                                       // 0x80148770
-void   fn_8014879C(f32* out);                                    // 0x8014879C
-void   fn_801487B4(f32* out);                                    // 0x801487B4
+void   Vec4SetOnes(f32* out);                                    // 0x8014879C
+void   Vec4SetZero(f32* out);                                    // 0x801487B4
 void   fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);   // 0x801487CC
 f32*   fn_80148D70(f32* dst, const f32* src);                    // 0x80148D70 (copies 4 floats, returns dst)
 void   GX_SetClearColor(const f32* v);                                // 0x80148D94
@@ -520,8 +520,8 @@ void RendSetDefaultState(void) {
     f32 identity[4];
 
     fn_80148770(3);
-    fn_8014879C(clear);
-    fn_801487B4(white);
+    Vec4SetOnes(clear);
+    Vec4SetZero(white);
     f32* w0 = fn_80148D70(c0, white);
     f32* x0 = fn_80148D70(c1, clear);
     f32* x1 = fn_80148D70(c2, clear);
@@ -547,7 +547,7 @@ void RendSetDefaultState(void) {
     fn_801494B4();
     fn_8014950C(1, 1);
     fn_8010AB0C(1, 1);
-    fn_8014879C(identity);
+    Vec4SetOnes(identity);
     RendSetFog(identity, 0.0f, 1.0f);
     GX_SetShadowFlag4();
     fn_80154294();

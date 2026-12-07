@@ -167,7 +167,7 @@ extern "C" f32 fn_801F0650(void) {
 }
 
 // 0x801FFC48
-extern "C" f32 fn_801FFC48(void) {
+extern "C" f32 Audio_GetMasterVolume(void) {
     return gMasterVolume;
 }
 

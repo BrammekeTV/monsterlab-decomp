@@ -66,7 +66,7 @@ extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
 extern "C" void SoundVoiceHandle_Release(s32);
 extern "C" void SetMasterVolumeFractionClamped(f32);
 extern "C" void fn_801B6EC8(void*, s32);
-extern "C" void fn_801FF908(u8*, s32);
+extern "C" void Audio_SetSfxSuspended(u8*, s32);
 extern "C" void AudioSetPaused(void*, int);
 extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
@@ -597,7 +597,7 @@ void PauseSFX(u32 a3) {
 void SuspendSFX(u32 a3) {
     lbl_805FBBB1 = (u8)a3;
     gSfxMuted = (u8)a3;
-    fn_801FF908(gAudio, (s32)a3);
+    Audio_SetSfxSuspended(gAudio, (s32)a3);
 }
 
 // 0x80190E48

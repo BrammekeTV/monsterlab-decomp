@@ -13,7 +13,7 @@ u32   GetRandomSeed(void);
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);    // 0x80209ABC
 s32   ZoneIsLoaded(void* world, s32 zone);
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
-void  fn_8008CE28(u8* vec, f32 v);
+void  Vec3Fill(u8* vec, f32 v);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 void  fn_801C849C(u8* mgr, u8* item);                             // 0x801C849C
@@ -221,9 +221,9 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
             for (s32 j = 0; j < 0x80; j++) gAudioIdentityTable[j] = j;
             for (s32 j = 0; j < 4; j++) {
                 u8 v0[12], v1[12], v2[12];
-                fn_8008CE28(v0, 0.0f);
-                fn_8008CE28(v1, 0.0f);
-                fn_8008CE28(v2, 0.0f);
+                Vec3Fill(v0, 0.0f);
+                Vec3Fill(v1, 0.0f);
+                Vec3Fill(v2, 0.0f);
                 gListenerPosValid[j] = 0;
             }
         }

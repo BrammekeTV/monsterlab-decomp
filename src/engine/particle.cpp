@@ -65,7 +65,7 @@ void   fn_80082F20(u8* out, u8* v);                                  // 0x80082F
 
 void  fn_80082F68(f32* out, f32* in);                               // 0x80082F68
 
-void  fn_8008CE28(u8* vec, f32 v);                                  // 0x8008CE28
+void  Vec3Fill(u8* vec, f32 v);                                  // 0x8008CE28
 
 s32   Mtx3ToAngles(f32* mat, f32* out);                              // 0x801449A4
 
@@ -73,7 +73,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B
 
 void  fn_801467D4(void);                                            // 0x801467D4 (empty leaf)
 
-void  fn_8014879C(u8* out);                                         // 0x8014879C
+void  Vec4SetOnes(u8* out);                                         // 0x8014879C
 
 void   fn_8015EC78(u8* out, u8* in);                                 // 0x8015EC78 (copy vec4)
 
@@ -462,7 +462,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         f32 lo = ((f32*)ParticleDef_GetSpeeds(proto))[1];
         f32 hi = ((f32*)ParticleDef_GetSpeeds(proto))[2];
         f32 range = (hi - lo) * 1.5707964f;
-        fn_8008CE28((u8*)sp1E4, lo);
+        Vec3Fill((u8*)sp1E4, lo);
         fn_80082BE0((u8*)sp2F0, (u8*)sp1E4);
         if (range >= 0.00001f) {
             Vec4RandomRange((u8*)sp2F0, lo, hi);
@@ -521,7 +521,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             break;
         }
         default:
-            fn_8014879C((u8*)sp1B0);
+            Vec4SetOnes((u8*)sp1B0);
             Vec4SetW((u8*)sp330, 0.0f);
             Particle_SetPosition(p, (u8*)sp330);
             break;
@@ -538,11 +538,11 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
                 Particle_SetPosition(p, (u8*)sp188);
             }
         }
-        fn_8014879C((u8*)sp160);
+        Vec4SetOnes((u8*)sp160);
         Particle_SetVelocity(p, (u8*)sp160);
-        fn_8014879C((u8*)sp2D0);
-        fn_8014879C((u8*)sp2C0);
-        fn_8014879C((u8*)sp2B0);
+        Vec4SetOnes((u8*)sp2D0);
+        Vec4SetOnes((u8*)sp2C0);
+        Vec4SetOnes((u8*)sp2B0);
         if (*(f32*)ParticleDef_GetSpeeds(proto) != 0.0f) {
             f32 f30 = ParticleDef_GetSpeedVariance(proto);
             f30 = RandomFloatRange(-ParticleDef_GetSpeedVariance(proto), f30);
@@ -608,7 +608,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         }
     } else {
         fn_8015EC78(Particle_GetSpin(p), (u8*)sp310);
-        fn_8014879C((u8*)spE8);
+        Vec4SetOnes((u8*)spE8);
         fn_8015EC78(Particle_GetRotation(p), (u8*)spE8);
         if (fn_801CC8F4(proto, 10) != 0) {
             fn_800526D0((u8*)sp370);
@@ -647,7 +647,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             Vec4SetX(Particle_GetRotation(p), 1.5707964f * Vec3GetX((Vec3*)sp280));
             Vec4SetY(Particle_GetRotation(p), 1.5707964f * Vec3GetY((Vec3*)sp280));
             Vec4SetZ(Particle_GetRotation(p), 1.5707964f * Vec3GetZ((Vec3*)sp280));
-            fn_8014879C((u8*)spD8);
+            Vec4SetOnes((u8*)spD8);
             Particle_SetSpin(p, (u8*)spD8);
         }
     }

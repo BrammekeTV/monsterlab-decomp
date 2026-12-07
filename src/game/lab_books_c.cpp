@@ -11,24 +11,24 @@ extern "C" {
 extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
 extern f32 lbl_805FECBC;                  // 0x805FECBC (default float for missing creature data)
 
-u32  fn_8011C1D0(u8* p, s32 a);           // 0x8011C1D0
-u32  fn_8011C1F8(u8* p, s32 a);           // 0x8011C1F8
+u32  PartsBook_IsValidPart(u8* p, s32 a);           // 0x8011C1D0
+u32  PartsBook_IsPartPopupOn(u8* p, s32 a);           // 0x8011C1F8
 void fn_8011C20C(u8* p, s32 a);           // 0x8011C20C
-u8* fn_8011C22C(u8* arg0);                  // 0x8011C22C (return type assumed, value passed through)
-s32  fn_8011C2B4(u8* p);                  // 0x8011C2B4 (return type assumed, value passed through)
-u32   fn_8011AEE0(void);                   // 0x8011AEE0
-u8*  fn_8011AFEC(u8* p);                  // 0x8011AFEC (returns the delete-string buffer)
-f32  fn_801173E8(u8* p);                  // 0x801173E8
-f32  fn_801173D0(u8* p);                  // 0x801173D0
-f32  fn_801173A0(u8* p);                  // 0x801173A0
-f32  fn_801173B8(u8* p);                  // 0x801173B8
-f32  fn_80117400(u8* p);                  // 0x80117400
-f32  fn_80117418(u8* p);                  // 0x80117418
-void fn_80117844(u8* p);                  // 0x80117844
-void fn_80117430(u8* p);                  // 0x80117430
-s32  fn_80117948(void);                   // 0x80117948 (takes no arguments in the leaf body)
+u8* PartsBook_RemoveCurrentPart(u8* arg0);                  // 0x8011C22C (return type assumed, value passed through)
+s32  PartsBook_IsCurrentPartOnMonster(u8* p);                  // 0x8011C2B4 (return type assumed, value passed through)
+u32   PartsBook_IsTextureAsyncLoaded(void);                   // 0x8011AEE0
+u8*  PartsBook_GetDeleteString(u8* p);                  // 0x8011AFEC (returns the delete-string buffer)
+f32  CreaturesBook_GetCurrentHP(u8* p);                  // 0x801173E8
+f32  CreaturesBook_GetCurrentEnergy(u8* p);                  // 0x801173D0
+f32  CreaturesBook_GetCurrentAttack(u8* p);                  // 0x801173A0
+f32  CreaturesBook_GetCurrentDefense(u8* p);                  // 0x801173B8
+f32  CreaturesBook_GetCurrentMadness(u8* p);                  // 0x80117400
+f32  CreaturesBook_GetMaxMadness(u8* p);                  // 0x80117418
+void CreaturesBook_InitEntityData(u8* p);                  // 0x80117844
+void CreaturesBook_UpdateMonsterImage(u8* p);                  // 0x80117430
+s32  CreaturesBook_MonstersInInventory(void);                   // 0x80117948 (takes no arguments in the leaf body)
 s32  fn_801179C0(u8* p);                  // 0x801179C0
-void fn_801179C8(u8* p);                  // 0x801179C8
+void CreaturesBook_AdjustPositionForLegs(u8* p);                  // 0x801179C8
 s32  fn_80117ABC(u8* p);                  // 0x80117ABC
 }
 
@@ -72,7 +72,7 @@ static u8* CreaturesObj(void) {
 s32 Parts_IsValidPart(s32 a0) {
     u8* obj = PartsObj();
     if (obj == 0) return 0;
-    return (s32)fn_8011C1D0(obj, a0);
+    return (s32)PartsBook_IsValidPart(obj, a0);
 }
 
 // 0x80112F04
@@ -80,7 +80,7 @@ s32 Parts_IsValidPart(s32 a0) {
 s32 Parts_IsPartPopupOn(s32 a0) {
     u8* obj = PartsObj();
     if (obj == 0) return 0;
-    return (s32)fn_8011C1F8(obj, a0);
+    return (s32)PartsBook_IsPartPopupOn(obj, a0);
 }
 
 // 0x80112F84
@@ -97,7 +97,7 @@ void Parts_SetPartPopup(s32 a0) {
 s32 Parts_IsTextureAsyncLoaded(void) {
     u8* obj = PartsObj();
     if (obj == 0) return 0;
-    return (s32)fn_8011AEE0();
+    return (s32)PartsBook_IsTextureAsyncLoaded();
 }
 
 // 0x801130F0
@@ -105,7 +105,7 @@ s32 Parts_IsTextureAsyncLoaded(void) {
 ScriptValue Parts_GetDeleteString(void) {
     u8* obj = PartsObj();
     if (obj == 0) return 0;
-    return (ScriptValue)fn_8011AFEC(obj);
+    return (ScriptValue)PartsBook_GetDeleteString(obj);
 }
 
 // 0x80113160
@@ -114,7 +114,7 @@ BOOL Parts_RemoveCurrentPart(s32 a0) {
     (void)a0;
     u8* obj = PartsObj();
     if (obj == 0) return 0;
-    return (BOOL)fn_8011C22C(obj);
+    return (BOOL)PartsBook_RemoveCurrentPart(obj);
 }
 
 // 0x801131C8
@@ -122,7 +122,7 @@ BOOL Parts_RemoveCurrentPart(s32 a0) {
 s32 Parts_IsCurrentPartOnMonster(void) {
     u8* obj = PartsObj();
     if (obj == 0) return 0;
-    return fn_8011C2B4(obj);
+    return PartsBook_IsCurrentPartOnMonster(obj);
 }
 
 // 0x80113340
@@ -130,7 +130,7 @@ s32 Parts_IsCurrentPartOnMonster(void) {
 f32 Creatures_GetCurrentHP(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return lbl_805FECBC;
-    return fn_801173E8(obj);
+    return CreaturesBook_GetCurrentHP(obj);
 }
 
 // 0x801133BC
@@ -138,7 +138,7 @@ f32 Creatures_GetCurrentHP(void) {
 f32 Creatures_GetCurrentEnergy(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return lbl_805FECBC;
-    return fn_801173D0(obj);
+    return CreaturesBook_GetCurrentEnergy(obj);
 }
 
 // 0x80113438
@@ -146,7 +146,7 @@ f32 Creatures_GetCurrentEnergy(void) {
 f32 Creatures_GetCurrentAttack(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return lbl_805FECBC;
-    return fn_801173A0(obj);
+    return CreaturesBook_GetCurrentAttack(obj);
 }
 
 // 0x801134B4
@@ -154,7 +154,7 @@ f32 Creatures_GetCurrentAttack(void) {
 f32 Creatures_GetCurrentDefense(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return lbl_805FECBC;
-    return fn_801173B8(obj);
+    return CreaturesBook_GetCurrentDefense(obj);
 }
 
 // 0x80113530
@@ -162,7 +162,7 @@ f32 Creatures_GetCurrentDefense(void) {
 f32 Creatures_GetCurrentMadness(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return lbl_805FECBC;
-    return fn_80117400(obj);
+    return CreaturesBook_GetCurrentMadness(obj);
 }
 
 // 0x801135AC
@@ -170,7 +170,7 @@ f32 Creatures_GetCurrentMadness(void) {
 f32 Creatures_GetMaxMadness(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return lbl_805FECBC;
-    return fn_80117418(obj);
+    return CreaturesBook_GetMaxMadness(obj);
 }
 
 // 0x80113628
@@ -178,7 +178,7 @@ f32 Creatures_GetMaxMadness(void) {
 void Creatures_InitEntityData(void) {
     u8* obj = CreaturesObj();
     if (obj != 0) {
-        fn_80117844(obj);
+        CreaturesBook_InitEntityData(obj);
     }
 }
 
@@ -187,7 +187,7 @@ void Creatures_InitEntityData(void) {
 void Creatures_UpdateMonsterImage(void) {
     u8* obj = CreaturesObj();
     if (obj != 0) {
-        fn_80117430(obj);
+        CreaturesBook_UpdateMonsterImage(obj);
     }
 }
 
@@ -196,7 +196,7 @@ void Creatures_UpdateMonsterImage(void) {
 s32 Creatures_MonstersInInventory(void) {
     u8* obj = CreaturesObj();
     if (obj == 0) return 0;
-    return fn_80117948();
+    return CreaturesBook_MonstersInInventory();
 }
 
 // 0x80113808
@@ -212,7 +212,7 @@ s32 Creatures_GetCreatureLoaded(void) {
 void Creatures_AdjustPositionForLegs(void) {
     u8* obj = CreaturesObj();
     if (obj != 0) {
-        fn_801179C8(obj);
+        CreaturesBook_AdjustPositionForLegs(obj);
     }
 }
 

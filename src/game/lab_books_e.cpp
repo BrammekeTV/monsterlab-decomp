@@ -30,10 +30,10 @@ void     fn_802188A8(u8* lab, u8* entry);    // 0x802188A8
 void     fn_8011A04C(void);                  // 0x8011A04C
 u8*      fn_80116D00(u8* p, s32 del);        // 0x80116D00
 u8*      section_Delete(u8* p, s32 del);        // 0x80116C04
-void     fn_8011CD18(u8* p);                 // 0x8011CD18 (badge list rebuild)
-s32      fn_8011CF64(u8* p, s32 idx);        // 0x8011CF64 (1 if idx is inside the badge list)
-void     fn_8011CDD4(u8* p, s32 row);        // 0x8011CDD4 (row step, then tail call into 0x80116EF0)
-u32       fn_8011CD10(void);                 // 0x8011CD10 (ignores p, returns the byte flag at lbl_805FB2A8)
+void     BadgesBook_BadgeList_Generate(u8* p);                 // 0x8011CD18 (badge list rebuild)
+s32      BadgesBook_DoesBadgeExist(u8* p, s32 idx);        // 0x8011CF64 (1 if idx is inside the badge list)
+void     BadgesBook_IncRow(u8* p, s32 row);        // 0x8011CDD4 (row step, then tail call into 0x80116EF0)
+u32       BadgesBook_IsTextureAsyncLoaded(void);                 // 0x8011CD10 (ignores p, returns the byte flag at lbl_805FB2A8)
 s32      DisciplineIndexFromHash(s32 a);                 // 0x8020E4E8 (maps a hash to 0..2, or -1)
 }
 
@@ -72,7 +72,7 @@ static u8* BadgesObj(void) {
     return CallVirt(sec, 0x28, kHashBadges);
 }
 
-// Shared lookup for fn_80118F44: strings[index] from gStringTable when the table holds more
+// Shared lookup for IngredientsBook_GetTypeName: strings[index] from gStringTable when the table holds more
 // than `index` entries, otherwise the empty fallback string.
 static const char* StringTableEntry(u32 index, s32 byteOff) {
     u8* st = (u8*)gStringTable;
@@ -84,14 +84,14 @@ static const char* StringTableEntry(u32 index, s32 byteOff) {
 // 0x80115A80
 void Badges_BadgeList_Generate(void) {
     u8* p = BadgesObj();
-    if (p != 0) fn_8011CD18(p);
+    if (p != 0) BadgesBook_BadgeList_Generate(p);
 }
 
 // 0x80115AE8
 s32 Badges_DoesBadgeExist(s32 a0) {
     u8* p = BadgesObj();
     if (p == 0) return 0;
-    return fn_8011CF64(p, a0);
+    return BadgesBook_DoesBadgeExist(p, a0);
 }
 
 // 0x80115CE8
@@ -99,14 +99,14 @@ s32 Badges_DoesBadgeExist(s32 a0) {
 void Badges_IncRow(s32 a0) {
     u8* p = BadgesObj();
     if (p == 0) return;
-    fn_8011CDD4(p, a0);
+    BadgesBook_IncRow(p, a0);
 }
 
 // 0x80115EB8
 s32 Badges_IsTextureAsyncLoaded(void) {
     u8* p = BadgesObj();
     if (p == 0) return 0;
-    return fn_8011CD10();
+    return BadgesBook_IsTextureAsyncLoaded();
 }
 
 // 0x80117320
@@ -139,7 +139,7 @@ u8* IngredientsBook_Delete(u8* p, s32 del) {
 // 0x80118ED4
 // Stores the mode for hash-or-index value (via DisciplineIndexFromHash; invalid values become 3). Changing
 // the mode clears +0x30.
-void fn_80118ED4(u8* p, s32 val) {
+void IngredientsBook_SetCurrentScience(u8* p, s32 val) {
     s32 idx = DisciplineIndexFromHash(val);
     s32 old = *(s32*)(p + 0x20);
     if (idx < 0 || idx >= 3) *(s32*)(p + 0x20) = 3;
@@ -150,7 +150,7 @@ void fn_80118ED4(u8* p, s32 val) {
 // 0x80118F44
 // Lab books type name for the current kind at +0x28: kind 0 uses string 0x466, kind 1 uses
 // string 0x483, any other kind gives NULL. Falls back to the empty string when missing.
-const char* fn_80118F44(u8* p) {
+const char* IngredientsBook_GetTypeName(u8* p) {
     s32 kind = *(s32*)(p + 0x28);
     if (kind == 0) return StringTableEntry(0x466, 0x466 * 4);
     if (kind == 1) return StringTableEntry(0x483, 0x483 * 4);

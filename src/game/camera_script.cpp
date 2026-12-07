@@ -8,10 +8,10 @@
 extern "C" {
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 void  RegisterAiStateCallbacks(void);                   // 0x80014350
-void  fn_8006F5A0(void);
+void  RegisterCountDeathsScriptFunc(void);
 void  fn_80019CC8(void);
 void  fn_800195A4(void);
-void  fn_80074D80(void);
+void  RegisterMinigameScriptFuncs(void);
 void  fn_800197A8(void);
 s32   AnimSetFindClip(void* set, s32 anim);             // 0x801AC2FC
 u8*   AnimSetGetClip(void* set, s32 index);             // 0x801AC164
@@ -63,10 +63,10 @@ void RegisterScriptFunctions(void) {
     RegisterScriptFunc("anim_past_impact_frame", 0x1D, (void*)anim_past_impact_frame);
     RegisterScriptFunc("anim_past_preload_time", 0x1D, (void*)anim_past_preload_time);
     RegisterAiStateCallbacks();
-    fn_8006F5A0();
+    RegisterCountDeathsScriptFunc();
     fn_80019CC8();
     fn_800195A4();
-    fn_80074D80();
+    RegisterMinigameScriptFuncs();
     fn_800197A8();
 }
 

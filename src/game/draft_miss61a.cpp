@@ -107,13 +107,13 @@ void fn_801B4EA4(u8* arg0, u8* arg1) {
 }
 
 // 0x8011EDAC
-s32 fn_8011EDAC(u8* arg0) {
+s32 QuestLogBook_HasQuest(u8* arg0) {
     s32 id = fn_80222994(*(u8**)gSaveSystem);
     return id != -1;
 }
 
 // 0x8011F2FC
-s32 fn_8011F2FC(u8* arg0) {
+s32 QuestLogBook_HasNextQuestLocationString(u8* arg0) {
     return fn_80226C2C(*(u8**)gSaveSystem) != 0;
 }
 

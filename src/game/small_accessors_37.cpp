@@ -38,7 +38,7 @@ extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4);
 extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
 
 // 0x801FF908
-extern "C" void fn_801FF908(u8* a3, s32 a4) {
+extern "C" void Audio_SetSfxSuspended(u8* a3, s32 a4) {
     a3[0x2B9] = (u8)a4;
     AudioSetPaused(a3, a4);
 }

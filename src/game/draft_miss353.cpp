@@ -21,11 +21,11 @@ void  fn_80052638(void);                                         // 0x80052638 (
 void  fn_8005263C(f32* q);                                          // 0x8005263C (quat identity)
 
 void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);         // 0x80054484
-void   fn_800544B8(f32* out, f32* a, f32* b);                        // 0x800544B8 (out = a - b)
-void  fn_800544CC(f32* out);                                        // 0x800544CC (out = 1.0f)
+void   ScalarSub(f32* out, f32* a, f32* b);                        // 0x800544B8 (out = a - b)
+void  ScalarSetOne(f32* out);                                        // 0x800544CC (out = 1.0f)
 void  QuatRotateVec3(u8* out, u8* q, u8* v);                           // 0x80054650
 void  ScalarCopy(u8* out, u8* in);                                 // 0x80054840 (copy float)
-f32   fn_800548EC(u8* p);                                           // 0x800548EC
+f32   ScalarGet(u8* p);                                           // 0x800548EC
 
 void  fn_800636A0(void);                                            // 0x800636A0 (no-op scalar ctor)
 
@@ -292,7 +292,7 @@ void fn_801E361C(u8* obj) {
         lbl_805FB8B8 = 1;
     }
     if (lbl_805FB8C0 == 0) {
-        fn_800544CC(&lbl_805FB8C4);
+        ScalarSetOne(&lbl_805FB8C4);
         lbl_805FB8C0 = 1;
     }
     fn_8005263C(sp140);
@@ -333,7 +333,7 @@ void fn_801E361C(u8* obj) {
         u8* rowLast = obj + (row + 3) * 0x18 + 0x50;
         ScalarMul(&sp10, &sp24, &lbl_805FB8B4);
         ScalarCopy((u8*)&sp14, (u8*)&sp10);
-        fn_800544B8(&spC, &lbl_805FB8C4, &sp14);
+        ScalarSub(&spC, &lbl_805FB8C4, &sp14);
         ScalarCopy((u8*)&sp1C, (u8*)&spC);
         Vec3MulScalar(&sp70, &sp118, &sp14);
         Vec3MulScalar(&sp7C, &sp130, &sp1C);
@@ -344,11 +344,11 @@ void fn_801E361C(u8* obj) {
         fn_80054484(&sp64, &sp58, &sp4C);
         Vec3Copy(&spF4, &sp64);
         *(f32*)(rowFirst + 0x10) = 0.0f;
-        *(f32*)(rowFirst + 0x14) = fn_800548EC((u8*)&sp14);
+        *(f32*)(rowFirst + 0x14) = ScalarGet((u8*)&sp14);
         *(u32*)(rowFirst + 0xC) = color;
         Vec3Copy((Vec3*)rowFirst, &sp100);
         *(f32*)(rowLast + 0x10) = 1.0f;
-        *(f32*)(rowLast + 0x14) = fn_800548EC((u8*)&sp14);
+        *(f32*)(rowLast + 0x14) = ScalarGet((u8*)&sp14);
         *(u32*)(rowLast + 0xC) = color;
         Vec3Copy((Vec3*)rowLast, &spF4);
         ScalarCopy((u8*)&sp18, (u8*)&lbl_805FB8BC);
@@ -356,14 +356,14 @@ void fn_801E361C(u8* obj) {
         u8* v = obj + rowBytes + 0x18;
         do {
             fn_801CD680(&sp18, &lbl_805FB8BC);
-            fn_800544B8(&sp8, &lbl_805FB8C4, &sp18);
+            ScalarSub(&sp8, &lbl_805FB8C4, &sp18);
             ScalarCopy((u8*)&sp20, (u8*)&sp8);
             Vec3MulScalar(&sp28, &spF4, &sp18);
             Vec3MulScalar(&sp34, &sp100, &sp20);
             fn_80054484(&sp40, &sp34, &sp28);
             Vec3Copy(&spE8, &sp40);
-            *(f32*)(v + 0x60) = fn_800548EC((u8*)&sp18);
-            *(f32*)(v + 0x64) = fn_800548EC((u8*)&sp14);
+            *(f32*)(v + 0x60) = ScalarGet((u8*)&sp18);
+            *(f32*)(v + 0x64) = ScalarGet((u8*)&sp14);
             *(u32*)(v + 0x5C) = color;
             Vec3Copy((Vec3*)(obj + (row + k) * 0x18 + 0x50), &spE8);
             k++;

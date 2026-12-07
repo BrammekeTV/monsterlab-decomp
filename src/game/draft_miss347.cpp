@@ -11,7 +11,7 @@ void  TextureRelease(void* tex);                                            // 0
 f32   cosf(f32 x);                                                          // 0x8033EC98 (MSL)
 f32   sinf(f32 x);                                                          // 0x8033F0A4 (MSL)
 s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
-void  fn_801514D4(void);                                                    // 0x801514D4
+void  Fog_EnableOnce(void);                                                    // 0x801514D4
 void  fn_801514F0(void);                                                    // 0x801514F0
 void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
 void  fn_80154294(void);                                                    // 0x80154294
@@ -169,7 +169,7 @@ void Fog_ApplyRecord(u8* arg0) {
     col[2] = *(f32*)(arg0 + 0x58);
     col[3] = *(f32*)(arg0 + 0x5C);
     RendSetFog(col, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x64));
-    fn_801514D4();
+    Fog_EnableOnce();
 }
 
 // 0x801D8090
@@ -291,7 +291,7 @@ void HardwareLights_Reset(u8* arg0) {
     f32 scale = *(f32*)(*(u8**)(arg0 + 0x48) + 0x20);
     Camera_SetAspect(*(f32*)(fn_801D66B4() + 0x8), 3.0f * scale);
     fn_801719DC(*(void**)(arg0 + 0x48));
-    fn_801514D4();
+    Fog_EnableOnce();
     fn_80154294();
 }
 

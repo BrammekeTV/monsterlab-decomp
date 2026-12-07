@@ -1,5 +1,5 @@
 // Decompiled from drafts: SawPath_SortEntries, SawBlade_CheckObstacles, GrowJuice_Construct, ArmWrestle_Construct, ArmWrestleMechArm_UpdateMotion,
-// MysticBrew_Construct, Stitching_Objects_ScoreStapleAim, Stitching_Construct, ZoneMemory_ContainsAddress, IngredientsBook_Init, InventoryIcon_Lookup, fn_801191C8.
+// MysticBrew_Construct, Stitching_Objects_ScoreStapleAim, Stitching_Construct, ZoneMemory_ContainsAddress, IngredientsBook_Init, InventoryIcon_Lookup, IngredientsBook_RenderList_Generate.
 #include <math.h>
 #include <stdint.h>
 #include <string.h>

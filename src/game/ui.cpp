@@ -1170,13 +1170,13 @@ void World_FinishZoneLoad(u8* self, s32 idx) {
 
 // The text of a name slot, or a default string when its first byte is zero.
 // 0x80143310
-extern "C" u8* fn_80143310(u8* a3) {
+extern "C" u8* IfTest_GetTypeName(u8* a3) {
     if ((s8)a3[4] == 0) return lbl_80375E24;
     return a3 + 4;
 }
 
 // 0x80143330
-extern "C" u8* fn_80143330(u8* a3) {
+extern "C" u8* IfTest_GetName(u8* a3) {
     if ((s8)a3[0x104] == 0) return lbl_80375E4C;
     return a3 + 0x104;
 }
@@ -2685,7 +2685,7 @@ struct View;
 typedef void (*VFnP)(void*, void*);
 
 extern "C" {
-void   fn_801514D4(void);                                  // 0x801514D4
+void   Fog_EnableOnce(void);                                  // 0x801514D4
 
 void   fn_80154294(void);                                        // 0x80154294
 
@@ -2826,7 +2826,7 @@ void UIView_BeginFrame(u8* arg0) {
         gViewMatrixMode = 1;
         fn_801D6780();
         *(s32*)((u8*)gMainView + 0x188) = 1;
-        fn_801514D4();
+        Fog_EnableOnce();
         f32 m[3][4];
         u8* cam = *(u8**)(gScriptCtx + 4);
         (*(VFnP*)(*(u8**)cam + 0x38))(cam, m);

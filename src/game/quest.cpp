@@ -82,7 +82,7 @@ void section_Construct(u8* p);     // 0x80116BE8
 extern u8 gBadgesBookPageVtable[];              // 0x8036D230 (UI page vtable)
 
 extern "C" {
-void fn_80116CA8(u8* p);                   // 0x80116CA8
+void book_Init(u8* p);                   // 0x80116CA8
 
 u8*   SharedTexture_FindOrRegister(char* name, s32 flags);                       // 0x801094F4
 
@@ -225,7 +225,7 @@ u8* BadgesBook_Init(u8* p) {
     *(s32*)(p + 0x1084) = 0;
     *(s32*)(p + 0x12EC) = 0;
     *(s32*)(p + 0x12F0) = 0;
-    fn_80116CA8(p + 0x1318);
+    book_Init(p + 0x1318);
     for (u8* w = p + 0x1088; w <= p + 0x12E8; w += 4) *(s32*)w = 0;
     return p;
 }

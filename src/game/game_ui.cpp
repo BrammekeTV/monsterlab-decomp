@@ -7,7 +7,7 @@
 #include "game/game.h"
 
 extern "C" {
-void  fn_80074D60(int);
+void  ControlFlow_SetActive(int);
 void  EventSend(void* mgr, void* screens, int a, s32 id, s32 b, s32 c, int d, int e);   // 0x801BA190
 void  ScreenMgrUpdate(void* screens, f32 dt);           // 0x801BB5BC
 void  EventMgrCtor(void* mgr);                         // 0x801B9C0C

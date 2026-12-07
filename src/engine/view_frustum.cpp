@@ -31,7 +31,7 @@ void  fn_8015EC78(u8* a3, u8* a4);                            // 0x8015EC78: cop
 void  fn_80082F20(u8* a3, u8* a4);                            // 0x80082F20: copies 3 floats
 void fn_8016EB0C(u8* a3, f32 f1, f32 f2);                    // 0x8016EB0C: {f1, f2, constant}
 void fn_8016EB34(u8* a3, u8* a4);                            // 0x8016EB34: *a3 = a4[0]
-void fn_8016EB24(u8* a3, u8* a4);                            // 0x8016EB24: *a3 = -a4[0]
+void ScalarNegate(u8* a3, u8* a4);                            // 0x8016EB24: *a3 = -a4[0]
 void fn_8016EB40(u8* a3, u8* a4);                            // 0x8016EB40: *a3 = a4[1]
 void fn_8016EB54(u8* a3);                                    // 0x8016EB54: *a3 = constant
 void fn_8016EB60(u8* a3, u8* a4);                            // 0x8016EB60: a3[3] = *a4
@@ -200,7 +200,7 @@ extern "C" void fn_8016E304(u8* view) {
         fn_8016EB0C((u8*)&half, *(f32*)(view + 0x180), *(f32*)(view + 0x184));
         fn_8005C158(&right, V(view, 0));        // fn_8016EB20(view) is view itself
         fn_8016EB34((u8*)&d, (u8*)&half);
-        fn_8016EB24((u8*)&s, (u8*)&d);
+        ScalarNegate((u8*)&s, (u8*)&d);
         Vec3ScaleBy(&right, &s);
         fn_8005C158(&up, V(view, 0xC));         // fn_800554D4(view)
         fn_8016EB40((u8*)&s, (u8*)&half);

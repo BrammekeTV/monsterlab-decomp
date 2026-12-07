@@ -6,7 +6,7 @@
 
 extern "C" void ChangeVacuumAnim(void);
 extern "C" void ChestSmash_ScriptChestHitTest(void);
-extern "C" s32 fn_8006F5B8(u8*);
+extern "C" s32 CountDeaths(u8*);
 extern "C" void fn_801467D4(void);
 extern "C" s32 RegisterScriptFunc(char*, s32, void*);
 
@@ -63,8 +63,8 @@ extern "C" s32 ChestSmash_RegisterScriptFuncs(void) {
 }
 
 // 0x8006F5A0
-extern "C" void fn_8006F5A0(void) {  // lint:ok callers ignore the result of RegisterScriptFunc
-    RegisterScriptFunc((char*)lbl_8035A4B8, 0x16, (void*)&fn_8006F5B8);
+extern "C" void RegisterCountDeathsScriptFunc(void) {  // lint:ok callers ignore the result of RegisterScriptFunc
+    RegisterScriptFunc((char*)lbl_8035A4B8, 0x16, (void*)&CountDeaths);
 }
 
 // 0x80106884
