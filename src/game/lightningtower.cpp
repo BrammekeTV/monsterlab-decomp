@@ -87,7 +87,7 @@ u32   fn_801ED2FC(u8* ref);                                 // 0x801ED2FC
 
 s32   fn_801ED538(u8* ref);                                 // 0x801ED538
 
-void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 
 s32 fn_801EDF58(u8* ref);  // 0x801EDF58
 }
@@ -541,11 +541,11 @@ void SpawnLightningBetweenNodes(u32 a0, u32 a1, f32 a2, u32 a3) {
     u8* owner = NULL;
     if (fn_801ED2FC(n0) == 1) {
         s32 id = fn_801ED538(n0);
-        owner = (u8*)fn_801B7198(&id, 0);
+        owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     } else if (fn_801ED2FC(n1) == 1) {
         s32 id = fn_801ED538(n1);
-        owner = (u8*)fn_801B7198(&id, 0);
+        owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     }
     s32 v1 = *(s32*)n1;

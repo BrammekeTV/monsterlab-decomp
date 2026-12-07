@@ -23,7 +23,7 @@ void* CharacterFind(s32 id);                                    // 0x800E876C
 u8*   fn_80021750(void);                                        // 0x80021750
 s32   fn_801ED538(u8* a3);
 u8*   fn_801ED6E4(u32 a0);
-void* fn_801B7198(void* anim, s32 a);
+void* EntityHandle_Resolve(void* anim, s32 a);
 
 // 0x800E435C
 // Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
@@ -36,17 +36,17 @@ u8* NISCamera_Delete(u8* p, s32 del) {
 }
 
 // 0x800E4BFC
-// Looks up the handle at +0x58 and resolves it (returns fn_801B7198's result).
+// Looks up the handle at +0x58 and resolves it (returns EntityHandle_Resolve's result).
 u8* NISCamera_GetProp(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
-    return (u8*)fn_801B7198(&h, 0);
+    return (u8*)EntityHandle_Resolve(&h, 0);
 }
 
 // 0x800E4C30
 // Same chain as NISCamera_GetProp, then sets bit 0x04000000 in the returned block's +0x15C word.
 void fn_800E4C30(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
-    u8* r = (u8*)fn_801B7198(&h, 0);
+    u8* r = (u8*)EntityHandle_Resolve(&h, 0);
     *(u32*)(r + 0x15c) |= 0x04000000;
 }
 
@@ -54,7 +54,7 @@ void fn_800E4C30(u8* p) {
 // Same chain as NISCamera_GetProp, then clears bit 0x04000000 in the returned block's +0x15C word.
 void fn_800E4C70(u8* p) {
     s32 h = fn_801ED538(p + 0x58);
-    u8* r = (u8*)fn_801B7198(&h, 0);
+    u8* r = (u8*)EntityHandle_Resolve(&h, 0);
     *(u32*)(r + 0x15c) &= ~0x04000000u;
 }
 
@@ -63,7 +63,7 @@ void fn_800E4C70(u8* p) {
 u32 CIAnimatedPropGetProp(u32 a0) {
     u8* p = fn_801ED6E4(a0);
     s32 h = fn_801ED538(p + 0x58);
-    return (u32)fn_801B7198(&h, 0);  // lint:ok 32-bit build: returns an object pointer, truncation addressed with the x64 layout work
+    return (u32)EntityHandle_Resolve(&h, 0);  // lint:ok 32-bit build: returns an object pointer, truncation addressed with the x64 layout work
 }
 
 // 0x800E61B0

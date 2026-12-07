@@ -10,7 +10,7 @@
 
 extern "C" {
 BOOL   MatchupIsActive(void);                              // 0x801409FC
-void*  fn_801B7198(void* anim, s32 a);
+void*  EntityHandle_Resolve(void* anim, s32 a);
 s32    fn_8004E300(void* a, s32 b);
 void*  MatchupGetRemoteData(void);                         // 0x80113974
 s32    UIEntity_SwapEntity(void* obj, void* data);
@@ -93,7 +93,7 @@ static void PlacePreview(u8* obj, f32 saved[3]) {
         saved[0] = pos[0]; saved[1] = pos[1]; saved[2] = pos[2];
     }
     f32 p[3] = { saved[0], saved[1], saved[2] };
-    void* anim = fn_801B7198(obj + 0x140, 0);
+    void* anim = EntityHandle_Resolve(obj + 0x140, 0);
     if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
         p[0] += kCrouchOffset[0]; p[1] += kCrouchOffset[1]; p[2] += kCrouchOffset[2];
     }
@@ -861,7 +861,7 @@ void InspectOpponentUpdate(void) {
             pos[1] = lbl_805F9074;
             pos[0] = lbl_805F9070;
             pos[2] = lbl_805F9078;
-            void* anim = fn_801B7198(el + 0x140, 0);
+            void* anim = EntityHandle_Resolve(el + 0x140, 0);
             if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
                 pos[0] = pos[0] + lbl_80346014[0];
                 pos[1] = pos[1] + lbl_80346014[1];
@@ -1051,7 +1051,7 @@ void MatchupShowMyMonster(void) {
 
 // 0x8013E264
 // Enables the three hit-test groups when arg0 == 1, otherwise disables them.
-void fn_8013E264(s32 arg0) {
+void Matchup_EnableHitBoxes(s32 arg0) {
     if ((u32)arg0 == 1U) {
         UIGroup_EnableHitTest(0x4DD41D3DU);
         UIGroup_EnableHitTest(0x4D2C3770U);
@@ -1241,7 +1241,7 @@ void MonsterSelectUpdate(void) {
     }
     UIEntity_SwapEntity(preview, CharacterFind((s32)0xA9638202u));
     f32 pos[3] = { lbl_805F90A4, lbl_805F90A8, lbl_805F90AC };
-    void* anim = fn_801B7198(preview + 0x140, 0);
+    void* anim = EntityHandle_Resolve(preview + 0x140, 0);
     if (anim != NULL && fn_8004E300(anim, 1) == 0xD) {
         pos[0] += lbl_80346008[0];
         pos[1] += lbl_80346008[1];

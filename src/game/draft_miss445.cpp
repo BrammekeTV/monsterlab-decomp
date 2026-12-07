@@ -13,7 +13,7 @@ void   fn_8018A948(u8* obj, f32 t);                                          // 
 void   AnimPlayerRestart(void* p);                                                 // 0x8018C3D0
 
 u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                       // 0x801AC184
-void*  fn_801B7198(void* anim, s32 a);                                       // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
 s32    fn_801C098C(u8* a, u8* b, u8* c, u8* d, u8* e, f32* out0, f32* out1); // 0x801C098C
 s32    fn_801C10B4(u8* a, u8* b, u8* c, u8* d, u8* e, u8* f);                // 0x801C10B4
 s32    fn_801C217C(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist); // 0x801C217C
@@ -48,7 +48,7 @@ extern "C" {
 s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
     if (*(u8*)(arg0 + 0x54) == 0) return 0;
     s32 h = fn_801ED538(arg0 + 0x58);
-    u8* o = (u8*)fn_801B7198(&h, 0);
+    u8* o = (u8*)EntityHandle_Resolve(&h, 0);
     if (o == NULL || (*(s32*)(*(u8**)(o + 0x4) + 0x20) & 3) == 0) return 0;
     lbl_805FB1A4[1] = 0;
     u8* actor = (*(VFnPtr*)(*(u8**)o + 0x10))(o, lbl_805FB1A4);
@@ -58,7 +58,7 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
             return 0;
         }
         s32 h2 = fn_801ED538(arg0 + 0x58);
-        u8* o2 = (u8*)fn_801B7198(&h2, 0);
+        u8* o2 = (u8*)EntityHandle_Resolve(&h2, 0);
         if (o2 != NULL) {
             s32 anim = *(s32*)(arg0 + 0x5C);
             if (anim != 0) {

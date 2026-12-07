@@ -25,7 +25,7 @@ void  fn_8014E3EC(s32 n);                                                    // 
 void   fn_80151644(s32 a, s32 b, u8* quad);                                   // 0x80151644
 void  fn_80152620(s32 a, s32 b, u8* quad);                                   // 0x80152620
 void* fn_801ACCA0(u8* arg0, s32 arg1);                                       // 0x801ACCA0
-void* fn_801B7198(void* anim, s32 a);                                        // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                                        // 0x801B7198
 }
 
 static const u32 kHashBAse = 0xF62113D5u;  // "BAse"
@@ -55,13 +55,13 @@ void fn_800558BC(u8* arg0) {
             strength *= 0.6f;
         }
         handle = *(s32*)(arg0 + 0x7B0);
-        obj = fn_801B7198(&handle, 0);
+        obj = EntityHandle_Resolve(&handle, 0);
         if (obj != NULL && *(s32*)(arg0 + 0x7B4) != 0 && *(s32*)((u8*)obj + 0x8C) != 0) {
             // keep the current standing object
         } else {
             u8* old;
             handle = *(s32*)(arg0 + 0x7B0);
-            old = (u8*)fn_801B7198(&handle, 0);
+            old = (u8*)EntityHandle_Resolve(&handle, 0);
             if (old != NULL) {
                 u8* sub;
                 if (*(s32*)(old + 0x8C) == 0) {

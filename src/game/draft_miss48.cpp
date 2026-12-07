@@ -130,7 +130,7 @@ extern f32 lbl_805FEB38;                   // 0.7853982f (pi/4)
 s32   fn_801ED368(u8* ref);                                 // 0x801ED368
 u32   fn_801ED2FC(u8* ref);                                 // 0x801ED2FC
 s32   fn_801ED538(u8* ref);                                 // 0x801ED538
-void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 void  fn_801ED788(f32* out, u8* a1);                        // 0x801ED788
 s32   fn_8012EE30(u8* world, f32* pos);                     // 0x8012EE30
 
@@ -666,7 +666,7 @@ s32 fn_801EDF58(u8* ref) {
     if (kind == 1) {
         s32 id = lbl_805FB6B8;
         if (NodeRefIsId(w)) id = (s32)w;
-        u8* obj = (u8*)fn_801B7198(&id, 0);
+        u8* obj = (u8*)EntityHandle_Resolve(&id, 0);
         if (obj == NULL) return 0;
         u8* st = *(u8**)(obj + 4);
         if (st == NULL) return 0;
@@ -781,11 +781,11 @@ void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u3
     u8* owner = NULL;
     if (fn_801ED2FC(n0) == 1) {
         s32 id = fn_801ED538(n0);
-        owner = (u8*)fn_801B7198(&id, 0);
+        owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     } else if (fn_801ED2FC(n1) == 1) {
         s32 id = fn_801ED538(n1);
-        owner = (u8*)fn_801B7198(&id, 0);
+        owner = (u8*)EntityHandle_Resolve(&id, 0);
         idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
     }
     s32 v1 = *(s32*)n1;

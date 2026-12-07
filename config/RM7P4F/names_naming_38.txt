@@ -1,0 +1,21 @@
+# naming_38: names from reading the code/asm (old new  # evidence)
+fn_8010B05C PathPoints_GetSegmentLength  # distance from control point idx to the next one in a list of 0x28-byte points (previous one for the last index); caller PathTrackPiece_GetLength
+fn_8010B184 SegmentPath_Delete  # frees the segment buffer, resets count and total length, frees the holder when the flag is > 0
+fn_8010B200 SegmentPath_GetPointAt  # walks the segment list (base +0, count +4, total length +8) to the given fraction of the total and writes the interpolated point; caller Token_UpdateMove
+fn_8010B2D8 SegmentPath_Build  # builds the segment array from consecutive 0x28-byte points: start, delta and length per segment, total length at +8
+fn_8010B4AC SegmentRing_Construct  # sets the empty state of the 100-entry segment ring; callers PathTrackRing_Construct, Stitching_Tile_Activate
+fn_8010B4C0 SegmentRing_Delete  # sets head and tail (+0xB00, +0xB04) to -1 and frees when the flag is > 0; caller PathTrackRing_Delete
+fn_8010B50C SegmentRing_GetPosition  # looks an entry up by index inside the head/tail window and writes its position, nothing when out of range
+fn_8010B5A0 SegmentRing_Fill  # fills the ring of 0x1C-byte records (start, delta, length) from a segment list; caller PathTrackRing_Init
+fn_8010B7C8 SegmentRing_FillTransformed  # same fill with each direction rotated by a 3x3 matrix; caller Stitching_Tile_Activate
+fn_8010BB54 SegmentRing_Clear  # resets head and tail to -1; caller PathTrackRing_Clear
+fn_8010BB64 SegmentRing_Append  # appends one segment per point pair, continuing from the newest ring segment, deltas rotated by a 3x3 matrix
+fn_8010BF6C SegmentRing_PopFront  # advances the head index count times (modulo the capacity), emptying the ring when it meets the tail
+fn_8010BFB8 SegmentRing_AdvanceTime  # advances the elapsed time over the ring's segment durations, moving the cursor on and carrying the remainder, clamped at the newest segment
+fn_801B7198 EntityHandle_Resolve  # resolves a packed 20-bit handle (valid bit, table select, zone index, entry index) to a pointer in the zone resources, NULL when the zone is not loaded; 52 callers
+fn_801B72A0 EntityHandle_Pack  # writes the same packed handle format for a target entity (valid bit 19, table bit 18, zone, index); callers Entity_TakeDamage, CharacterSetGround, UIEntity_Create
+fn_801B7A4C EntityFilter_Passes  # tests an object against the include/exclude id lists of a filter record; callers CharacterBase_Collide, ZoneListPickNext
+fn_801B7C5C BounceOverlayAlphaTask_Update  # task step right after BounceOverlayAlphaTask_Init: ping-pongs the overlay alpha (+0x30) between 0 and 1 at the task's speed
+fn_801B7F40 FadeToOverlayAlphaTask_Update  # task step after FadeToOverlayAlphaTask_Init: moves the alpha toward the target at +0x0 and reports finished (3) when it arrives
+fn_801E2470 ScriptHook_ResolveArgs  # resolves the hook's argument slots in place by mask: object hashes ("this", "Other", "Result", "NULL") to pointers, references and result values; caller RunScriptHook
+fn_8013E264 Matchup_EnableHitBoxes  # enables the three UI hit-test groups when the argument is 1, else disables them; caller is the script function SetHitBoxes

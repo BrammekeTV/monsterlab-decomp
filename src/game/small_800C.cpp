@@ -9,9 +9,9 @@ void  TrackRing_Construct(u8* p);                                       // 0x800
 void  TrackRing_Init(u8* p, u8* owner);                            // 0x800C2760
 void  TrackRing_Clear(u8* p);                                       // 0x800C28C4
 void  TrackPiece_GetEntryMatrix(void* out, void* arg);                        // 0x800C1798
-void  fn_8010BB64(u8* obj, s32 v, void* tmp);                   // 0x8010BB64
-void  fn_8010B4AC(u8* a3);                                      // 0x8010B4AC
-void  fn_8010BB54(u8* a3);                                      // 0x8010BB54
+void  SegmentRing_Append(u8* obj, s32 v, void* tmp);                   // 0x8010BB64
+void  SegmentRing_Construct(u8* a3);                                      // 0x8010B4AC
+void  SegmentRing_Clear(u8* a3);                                      // 0x8010BB54
 }
 
 extern u8 lbl_8035ED2C[];   // 0x8035ED2C (vtable)
@@ -108,7 +108,7 @@ extern "C" u8* PathTrackPiece_Delete(u8* p, s32 del) {
 u8* PathTrackRing_Construct(u8* p) {
     TrackRing_Construct(p);
     *(u8**)(p + 0xd4) = lbl_8035EF18;
-    fn_8010B4AC(p + 0xd8);
+    SegmentRing_Construct(p + 0xd8);
     return p;
 }
 
@@ -116,7 +116,7 @@ u8* PathTrackRing_Construct(u8* p) {
 // Calls base cleanup, then the sub-object cleanup at +0xD8.
 void PathTrackRing_Clear(u8* p) {
     TrackRing_Clear(p);
-    fn_8010BB54(p + 0xd8);
+    SegmentRing_Clear(p + 0xd8);
 }
 
 // 0x800C44C0
@@ -125,7 +125,7 @@ void fn_800C44C0(u8* p, u8* src, void* arg) {
     u8 tmp[0x30];  // a 3x4 matrix (TrackPiece_GetEntryMatrix writes 12 floats)
     s32 v = *(s32*)(src + 0x2a0);
     TrackPiece_GetEntryMatrix(tmp, arg);
-    fn_8010BB64(p + 0xd8, v, tmp);
+    SegmentRing_Append(p + 0xd8, v, tmp);
 }
 
 // 0x800C4530

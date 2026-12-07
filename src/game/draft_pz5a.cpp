@@ -25,7 +25,7 @@ extern "C++" void fn_80154358(void);                                          //
 s32    fn_8015BA30(void* dl);                                      // 0x8015BA30
 s32    fn_8018BDE0(u8* p, s32 key);                                // 0x8018BDE0
 
-void*  fn_801B7198(void* anim, s32 a);                             // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                             // 0x801B7198
 void   fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* d, f32* e);  // 0x801B7484
 void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
 u8*    fn_801C6BCC(u8* key);                                       // 0x801C6BCC
@@ -77,7 +77,7 @@ s32 fn_801B8474(u8* arg0) {
         return 1;
     }
     u32 animId = *(u32*)(arg0 + 4);
-    u8* anim = (u8*)fn_801B7198(&animId, 0);
+    u8* anim = (u8*)EntityHandle_Resolve(&animId, 0);
     if (anim != NULL) {
         u8 key[4];
         key[0] = *(u8*)(arg0 + 8);
@@ -619,7 +619,7 @@ void Entity_HandleEvent(u8* obj, u8* ev) {
     }
     case 0x6B: {
         u32 id = *(u32*)(ev + 8);
-        void* found = fn_801B7198(&id, 1);
+        void* found = EntityHandle_Resolve(&id, 1);
         EventSend(gEventMgr, obj, found, *(u32*)(ev + 4), *(s32*)(ev + 0xC), *(s32*)(ev + 0x10), 1, 1);
         break;
     }
@@ -669,7 +669,7 @@ void Entity_HandleEvent(u8* obj, u8* ev) {
         void* found = NULL;
         if (*(u32*)(ev + 0x20) & 0x80000) {
             u32 id = *(u32*)(ev + 0x20);
-            found = fn_801B7198(&id, 1);
+            found = EntityHandle_Resolve(&id, 1);
         }
         if (found == NULL) {
             found = fn_801F4B6C(*(s32*)(ev + 0x24));

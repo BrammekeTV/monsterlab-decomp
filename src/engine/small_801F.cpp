@@ -17,7 +17,7 @@ void    fn_801F5E3C(void* a, const void* b, s32 c);                  // 0x801F5E
 void*   EventPost(s32 id, void* sender);                             // 0x801F3918
 void    BufferFree(void* data);                                      // 0x801D4980
 void*   fn_801F4B6C(s32 id);                                        // 0x801F4B6C
-void*   fn_801B7198(void* words, s32 count);                        // 0x801B7198
+void*   EntityHandle_Resolve(void* words, s32 count);                        // 0x801B7198
 }
 
 extern const char lbl_80385FD8[];   // 0x80385FD8 (string)
@@ -350,7 +350,7 @@ void fn_801F4DFC(u8* entry) {
         fn_801F4B6C(id);
     } else {
         u32 word = *(u32*)entry;
-        fn_801B7198(&word, 1);
+        EntityHandle_Resolve(&word, 1);
     }
 }
 

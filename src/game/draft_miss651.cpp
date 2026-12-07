@@ -49,7 +49,7 @@ void  fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 s32   PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, u8* d, u8 e);   // 0x801B19C4
 s32   PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);   // 0x801B1DD4
 s32   fn_801B52AC(u8* p);                                     // 0x801B52AC
-s32   fn_801B7A4C(u8* p, u8* obj);                            // 0x801B7A4C
+s32   EntityFilter_Passes(u8* p, u8* obj);                            // 0x801B7A4C
 
 s32   fn_801DA780(u8* a3);                                    // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                             // 0x801DA788
@@ -259,7 +259,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
         if (fn_80053ACC(arg1, 0x04000000) != 0) return;
         if (fn_80056834(arg1) == 0) return;
         u8* link = *(u8**)(arg1 + 0x204);
-        if (link != NULL && fn_801B7A4C(link, arg0) == 0) return;
+        if (link != NULL && EntityFilter_Passes(link, arg0) == 0) return;
         u8 h0[0x6C], h1[0x6C];
         RayHitInit(h0);
         RayHitInit(h1);

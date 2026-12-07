@@ -169,7 +169,7 @@ extern u32 lbl_805FBB9C;            // 0x805FBB9C
 
 s32   fn_800DB944(f32* out, u8* obj);                           // 0x800DB944
 
-void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 }
 
 extern f32 lbl_806004F4;              // 0x806004F4 (upper volume bound)
@@ -641,7 +641,7 @@ void VoiceUpdateDistanceVolume(u8* arg0, u8* arg1) {
     u32 flags = *(u32*)(arg0 + 0x24);
     if (flags & 2) {
         anim = *(s32*)(arg0 + 0x4);
-        u8* a = (u8*)fn_801B7198(&anim, 0);
+        u8* a = (u8*)EntityHandle_Resolve(&anim, 0);
         if (a != NULL) {
             f32* p = *(f32**)(a + 0x4);
             tgt[0] = p[0];

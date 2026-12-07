@@ -35,9 +35,9 @@ void   UIElement_InitBase(void* obj);                                  // 0x8019
 
 s32 UIElement_Update(u8* arg0, f32 farg0);                           // 0x8019B6CC (UI element base update)
 
-void*  fn_801B7198(void* anim, s32 a);                          // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
 
-void   fn_801B72A0(void* anim, s32 a);                          // 0x801B72A0
+void   EntityHandle_Pack(void* anim, s32 a);                          // 0x801B72A0
 
 extern const char lbl_80382F80[];   // 0x80382F80 ("UIEntity.cpp")
 
@@ -152,7 +152,7 @@ void* UIEntity_Create(void) {
     UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;
     *(s32*)(o + 0x13C) = 1;
-    fn_801B72A0(o + 0x140, 0);
+    EntityHandle_Pack(o + 0x140, 0);
     *(s32*)(o + 0x144) = 0;
     return o;
 }
@@ -169,18 +169,18 @@ s32 UIEntity_Destroy(u8* arg0) {
 // otherwise base update, copies the scale (+0x74..+0x7C) into the anim, runs its slot 0x20
 // virtual and notifies UIEntity_UpdateBones when the global byte is set. Returns 0.
 s32 UIEntity_Update(u8* arg0, f32 farg0) {
-    if (fn_801B7198(arg0 + 0x140, 0) == NULL) {
+    if (EntityHandle_Resolve(arg0 + 0x140, 0) == NULL) {
         if (*(u32*)(arg0 + 0x64) & 2) {
             fn_8018D2B8(lbl_80382F90);
         }
         return 0;
     }
     UIElement_Update(arg0, farg0);
-    u8* a = (u8*)fn_801B7198(arg0 + 0x140, 0);
+    u8* a = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
     *(f32*)(a + 0x8)  = *(f32*)(arg0 + 0x74);
     *(f32*)(a + 0xC)  = *(f32*)(arg0 + 0x78);
     *(f32*)(a + 0x10) = *(f32*)(arg0 + 0x7C);
-    void* anim = fn_801B7198(arg0 + 0x140, 0);
+    void* anim = EntityHandle_Resolve(arg0 + 0x140, 0);
     (*(VFnIF*)(*(u8**)anim + 0x20))(anim, 0, farg0);
     if (*fn_8018C8E4() != 0) {
         UIEntity_UpdateBones(arg0);
@@ -192,12 +192,12 @@ s32 UIEntity_Update(u8* arg0, f32 farg0) {
 // If the element has a child at +0x140: draws it into the main view with the screen-set camera and
 // calls its first-vtable slot 0x34. Returns 0.
 s32 UIEntity_Draw(u8* arg0) {
-    if (fn_801B7198(arg0 + 0x140, 0) != NULL) {
+    if (EntityHandle_Resolve(arg0 + 0x140, 0) != NULL) {
         fn_8016FB20(gMainView);
         fn_80154294();
         *(s32*)((u8*)gMainView + 0x188) = 1;
         CameraSetMatrix(lbl_8047C640, (const f32(*)[4])((u8*)gScreenSets + 0x3C));
-        void* child = fn_801B7198(arg0 + 0x140, 0);
+        void* child = EntityHandle_Resolve(arg0 + 0x140, 0);
         (*(VFn*)(*(u8**)child + 0x34))(child);
         fn_80170044(gMainView);
         UIRenderModule_BeginFrame(lbl_805FB658);
@@ -211,14 +211,14 @@ s32 UIEntity_Draw(u8* arg0) {
 s32 UIEntity_SetBone(void* obj, u32 arg1) {
     u8* arg0 = (u8*)obj;
     *(s32*)(arg0 + 0x144) = 0;
-    void* child = fn_801B7198(arg0 + 0x140, 0);
+    void* child = EntityHandle_Resolve(arg0 + 0x140, 0);
     if (child == NULL) {
         fn_8018D2B8(lbl_80382F80 + 0x48);
     } else if ((*(VFnP*)(*(u8**)child + 0x10))(child) == NULL) {
         UIDebugLog(lbl_80382F80 + 0x88);
         return -1;
     }
-    child = fn_801B7198(arg0 + 0x140, 0);
+    child = EntityHandle_Resolve(arg0 + 0x140, 0);
     u8* model = (*(VFnP*)(*(u8**)child + 0x10))(child);
     if (fn_8018BDE0(model, (s32)arg1) <= -1) {
         UIDebugLog(lbl_80382F80 + 0xAC, FormatHashString(arg1));
@@ -256,22 +256,22 @@ s32 UIEntity_UpdateBones(u8* arg0) {
     for (s32 i = 0; i < 12; i++) m[i] = *(f32*)(base + 0x3C + i * 4);
 
     if (*(s32*)(arg0 + 0x144) != 0 &&
-        (h = (u8*)fn_801B7198(arg0 + 0x140, 0),
+        (h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0),
          (*(GetModelFn*)(*(u8**)h + 0x10))(h) != NULL)) {
-        h = (u8*)fn_801B7198(arg0 + 0x140, 0);
+        h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
         u8* rootBones = *(u8**)(*(u8**)(*(GetModelFn*)(*(u8**)h + 0x10))(h) + 4);
         u8* r29 = rootBones + 0x24;
         if (r29 == NULL) {
             fn_8018D2B8(lbl_80383050);
             *(s32*)(arg0 + 0x144) = 0;
         } else {
-            h = (u8*)fn_801B7198(arg0 + 0x140, 0);
+            h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
             s32 idx = fn_8018BDE0((*(GetModelFn*)(*(u8**)h + 0x10))(h), *(s32*)(arg0 + 0x144));
             if (idx <= -1) {
                 fn_8018D2B8(lbl_80383084);
                 *(s32*)(arg0 + 0x144) = 0;
             } else {
-                h = (u8*)fn_801B7198(arg0 + 0x140, 0);
+                h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
                 u8* bones = *(u8**)(*(u8**)(*(GetModelFn*)(*(u8**)h + 0x10))(h) + 4);
                 u8* r5 = bones + idx * 0x30 + 0x24;
                 if (r5 == NULL) {
@@ -281,7 +281,7 @@ s32 UIEntity_UpdateBones(u8* arg0) {
                     off[0] = *(f32*)(r5 + 0x0);
                     off[1] = *(f32*)(r5 + 0x4);
                     off[2] = *(f32*)(r5 + 0x8);
-                    u8* t = (u8*)fn_801B7198(arg0 + 0x140, 0);
+                    u8* t = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
                     off[0] = off[0] * *(f32*)(t + 0x8) - *(f32*)(r29 + 0x0);
                     off[1] = off[1] * *(f32*)(t + 0xC) - *(f32*)(r29 + 0x4);
                     off[2] = off[2] * *(f32*)(t + 0x10) - *(f32*)(r29 + 0x8);
@@ -316,7 +316,7 @@ s32 UIEntity_UpdateBones(u8* arg0) {
     f32 py = (b1 + a1 + c1 + origin[1]) - off[1];
     f32 pz = (b2 + a2 + c2 + origin[2]) - off[2];
 
-    h = (u8*)fn_801B7198(arg0 + 0x140, 0);
+    h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
     node = *(u8**)(h + 4);
     *(f32*)(node + 0x0) = px;
     *(f32*)(node + 0x4) = py;
@@ -326,7 +326,7 @@ s32 UIEntity_UpdateBones(u8* arg0) {
     *(u32*)(*(u8**)(h + 4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(h + 4) + 0x20) |= 0x10000000;
 
-    h = (u8*)fn_801B7198(arg0 + 0x140, 0);
+    h = (u8*)EntityHandle_Resolve(arg0 + 0x140, 0);
     node = *(u8**)(h + 4);
     *(f32*)(node + 0xC) = quat[0];
     *(f32*)(node + 0x10) = quat[1];

@@ -5,7 +5,7 @@ param 8005DC04 r4             # r4 is only forwarded to CharacterBase_Update, wh
 ret 8008CE44 RandomU32:r3     # the result is spilled to the stack and overwritten before any read
 ret 8007AC80 fn_8007C5D8:r3   # copied to a stack vector that is never read
 ret 80221B8C SaveIsRegionReached:r3  # false match: the C uses the result of the call that matters
-zero 800C4364 fn_8010B5A0:r4  # the NULL path of an inlined getter (the original reads address 0x2A0)
+zero 800C4364 SegmentRing_Fill:r4  # the NULL path of an inlined getter (the original reads address 0x2A0)
 zero 80058CEC EventSend:r8    # (u32)0.0f: the original converts a 0.0f constant at run time
 zero 80122F30 InputButtonMask:r3  # r3 is fn_800E6228's result, 0 on this branch
 zero 8012304C InputButtonMask:r3  # r3 is fn_800E6228's result, 0 on this branch

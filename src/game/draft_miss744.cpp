@@ -170,7 +170,7 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
 // 0x8010B7C8
 // Fills a ring buffer of 0x1C-byte trail segments (at +8, capacity +0xB08) from the source
 // segment list: start point, direction transformed by the 3x3 at arg2, and length.
-void fn_8010B7C8(u8* arg0, u8* arg1, u8* arg2) {
+void SegmentRing_FillTransformed(u8* arg0, u8* arg1, u8* arg2) {
     s32 count = *(s32*)(arg1 + 0x24) - 1;
     *(u8**)(arg0 + 0xB0C) = arg0 + 8;
     *(s32*)(arg0 + 0xB08) = 0x64;

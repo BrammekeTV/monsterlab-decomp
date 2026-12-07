@@ -35,7 +35,7 @@ void  CIAnimatedProp_PlayClip(u8* p, s32 clip);                             // 0
 u8*   fn_800E4D7C(u32 a0);                                      // 0x800E4D7C
 s32   fn_801ED538(u8* a3);                                      // 0x801ED538
 u8*   fn_801ED6E4(u32 a0);                                      // 0x801ED6E4
-void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 u32   InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 u8*   SaveFindCountedJournalEntry(u8* save);                                    // 0x8022E2F0
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
@@ -142,7 +142,7 @@ void NISCamera_Construct(u8* p) {
 void CIAnimatedPropEnable(u32 a0, u32 a1) {
     u8* p = fn_801ED6E4(a0);
     s32 h = fn_801ED538(p + 0x58);
-    void* anim = fn_801B7198(&h, 0);
+    void* anim = EntityHandle_Resolve(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
     s32 clip = AnimSetFindClip(set, (s32)a1);
     CIAnimatedProp_PlayClip(p, clip);
@@ -153,7 +153,7 @@ void CIAnimatedPropEnable(u32 a0, u32 a1) {
 void CIAnimatedPropEnableByID(u32 a0, u32 a1) {
     u8* p = fn_800E4D7C(a0);
     s32 h = fn_801ED538(p + 0x58);
-    void* anim = fn_801B7198(&h, 0);
+    void* anim = EntityHandle_Resolve(&h, 0);
     u8* set = *(u8**)(*(u8**)((u8*)anim + 0x9c) + 0x48);
     s32 clip = AnimSetFindClip(set, (s32)a1);
     CIAnimatedProp_PlayClip(p, clip);

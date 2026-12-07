@@ -25,7 +25,7 @@ s32   fn_801E23D8(s32 type);                                         // 0x801E23
 void  fn_801E2400(u32 idx, void* a);                                 // 0x801E2400 (tail call gScriptFuncs[idx].fn(a))
 s32   fn_801E2420(s32 type);                                         // 0x801E2420 (gScriptSigs[type] argument count)
 s32   fn_801E2448(s32 type);                                         // 0x801E2448 (gScriptSigs[type] pointer-argument mask)
-s32   fn_801E2470(u32* out, u32 count, u32 mask, void* obj, void* a2); // 0x801E2470 (resolve hook arguments)
+s32   ScriptHook_ResolveArgs(u32* out, u32 count, u32 mask, void* obj, void* a2); // 0x801E2470 (resolve hook arguments)
 void  fn_801E2724(u32 idx, u32 a, void* b);                          // 0x801E2724 (tail call gScriptFuncs[idx].fn(a, b))
 void  fn_801E2748(u32 idx, u32 a, void* b);                          // 0x801E2748 (tail call gScriptFuncs[idx].fn(a, b))
 void  fn_801E276C(u32 idx, u32 a, u32 b, void* c);                   // 0x801E276C (tail call gScriptFuncs[idx].fn(a, b, c))
@@ -180,7 +180,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
                     memcpy(buf, pc, (n + 1) * 4);
                     s32 mask = fn_801E2448((s32)type);
                     if (mask != 0) {
-                        fn_801E2470(&buf[1], n, (u32)mask, obj, a2);
+                        ScriptHook_ResolveArgs(&buf[1], n, (u32)mask, obj, a2);
                     }
                     if (type == 0x4A) {
                         fn_801E2724(funcIdx, buf[1], pc + 2);
@@ -212,7 +212,7 @@ ScriptValue fn_801E1BD4(u8* obj, u8* a2, u32* pc) {
             s32 ok = 1;
             s32 mask = fn_801E2448((s32)type);
             if (mask != 0) {
-                ok = fn_801E2470(&args[1], count, (u32)mask, obj, a2);
+                ok = ScriptHook_ResolveArgs(&args[1], count, (u32)mask, obj, a2);
             }
             if (ok == 0) {
                 GameLog(4, 3, lbl_80385BD8, funcIdx);

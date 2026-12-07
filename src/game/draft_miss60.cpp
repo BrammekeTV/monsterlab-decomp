@@ -419,7 +419,7 @@ static u8* RingEntry(u8* self, s32 idx) {
 // 0x1C-byte entry): the elapsed time at +0 accumulates; when it passes the current segment's
 // duration the cursor at +4 moves on (wrapping at 100) and the remainder carries into the next
 // segment. Stops at the last (newest) segment, clamping the time to its duration.
-void fn_8010BFB8(u8* self, f32 dt) {
+void SegmentRing_AdvanceTime(u8* self, f32 dt) {
     while (dt > 0.0f) {
         u8* cur = RingEntry(self, *(s32*)(self + 4));
         f32 t = *(f32*)self + dt;

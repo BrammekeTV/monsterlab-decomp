@@ -18,7 +18,7 @@ s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 
 void* MemAllocSmall(u32 size);                                  // 0x801D41CC
 
 s32   FileStream_Read(u8* file, void* buf, s32 size);               // 0x80146930
-void* fn_801B7198(void* anim, s32 a);                           // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void* fn_801D40E0(s32 n);                                       // 0x801D40E0
 void  fn_801F5E3C(void* a, const void* b, s32 c);               // 0x801F5E3C
 void  fn_801F5E44(void);                                        // 0x801F5E44
@@ -567,7 +567,7 @@ s32 fn_802095B0(u8* arg0, void* arg1, void* arg2, void* arg3) {
     } else {
         if (type == 3) {
             sp8 = *(s32*)(arg0 + 0x44);
-            u8* anim = (u8*)fn_801B7198(&sp8, 0);
+            u8* anim = (u8*)EntityHandle_Resolve(&sp8, 0);
             if (anim == NULL) return 1;
             f32* pos = *(f32**)(anim + 0x4);
             if (pos == NULL) return 1;

@@ -47,7 +47,7 @@ u8*   AstralObstacleList_Construct(u8* p);                                      
 void AstralObstacleList_Collect(u8* self);                                             // 0x8009B320
 u8*   fn_8009BE14(u8* p);                                             // 0x8009BE14
 void  fn_8010B16C(u8* p);                                             // 0x8010B16C
-void* fn_8010B184(void* p, s32 del);                                  // 0x8010B184
+void* SegmentPath_Delete(void* p, s32 del);                                  // 0x8010B184
 u8*   NISCamera_GetProp(u8* p);                                             // 0x800E4BFC
 void fn_800E4CB0(u8* arg0);                                      // 0x800E4CB0
 u8*   fn_800E4D7C(u32 a0);                                            // 0x800E4D7C
@@ -105,7 +105,7 @@ u8* fn_800756E0(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
     fn_801FAAE0(arg0 + 0x8C, *(s32*)(lbl_803C4298 + 0x38));
     fn_801FAAE0(arg0 + 0x14C, *(s32*)(lbl_803C4298 + 0x38));
-    fn_8032F1E8(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))fn_8010B184, 0xC, 4);
+    fn_8032F1E8(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
     *(s32*)(arg0 + 0x5D4) = 0;
     for (u8* e = arg0 + 0x5D8; e < arg0 + 0x6B8; e += 0x38) {
         *(s32*)(e + 0x8) = 0;

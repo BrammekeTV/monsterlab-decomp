@@ -134,7 +134,7 @@ extern u8 lbl_805FB11C;             // 0x805FB11C
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);            // 0x801E0054
 
-void*  fn_801B7198(void* anim, s32 a);                               // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                               // 0x801B7198
 
 extern s32 lbl_805FB6B8;             // 0x805FB6B8
 
@@ -154,7 +154,7 @@ void   FighterStatsGetChoice(u8* dst, u8* src);                                 
 
 s32    LimbPlayActionAnim(void* a, u8* choice, s32 b);                                                // 0x8004F020
 
-void   fn_801B72A0(void* anim, void* child);                                                   // 0x801B72A0
+void   EntityHandle_Pack(void* anim, void* child);                                                   // 0x801B72A0
 
 void   fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6);                                            // 0x801BBAC0
 
@@ -814,7 +814,7 @@ static void NormalizeInPlace3(f32* v) {
 // leave actions) and resets the ground-contact fields.
 static void ReleaseGround(u8* a) {
     s32 key = *(s32*)(a + 0x7B0);
-    u8* plat = (u8*)fn_801B7198(&key, 0);
+    u8* plat = (u8*)EntityHandle_Resolve(&key, 0);
     if (plat != NULL) {
         if (*(void**)(plat + 0x8C) == NULL) {
             *(s32*)(a + 0x790) = 1;
@@ -2855,9 +2855,9 @@ void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b) {
 // copied from the objects) and fires the "step on" triggers of the new ground.
 void CharacterSetGround(u8* ch, u8* ground, u8* obj) {
     s32 prevHandle = *(s32*)(ch + 0x7B0);
-    u8* prev = (u8*)fn_801B7198(&prevHandle, 0);
+    u8* prev = (u8*)EntityHandle_Resolve(&prevHandle, 0);
     s32 handle = lbl_805FB6B8;
-    fn_801B72A0(&handle, ground);
+    EntityHandle_Pack(&handle, ground);
     *(s32*)(ch + 0x7B0) = handle;
     *(u8**)(ch + 0x7B4) = obj;
     if (obj != NULL) {
@@ -2889,7 +2889,7 @@ void CharacterSetGround(u8* ch, u8* ground, u8* obj) {
 // velocity block at +0x7B8..0x7CC, with +0x7D0 reset to 1.0.
 void CharacterLeaveGround(u8* arg0) {
     s32 handle = *(s32*)(arg0 + 0x7B0);
-    u8* g = (u8*)fn_801B7198(&handle, 0);
+    u8* g = (u8*)EntityHandle_Resolve(&handle, 0);
     if (g != NULL) {
         if (*(s32*)(g + 0x8C) == 0) {
             *(s32*)(arg0 + 0x790) = 1;
@@ -2916,13 +2916,13 @@ void CharacterLeaveGround(u8* arg0) {
 // (+0x7B0 handle, +0x7B4 flag, two float vectors) is reset. Returns NULL after a reset.
 u8* CharacterGetGround(u8* arg0) {
     s32 h = *(s32*)(arg0 + 0x7B0);
-    u8* g = (u8*)fn_801B7198(&h, 0);
+    u8* g = (u8*)EntityHandle_Resolve(&h, 0);
     if (g != NULL && *(s32*)(arg0 + 0x7B4) != 0 && *(s32*)(g + 0x8C) != 0) {
         return g;
     }
 
     s32 h2 = *(s32*)(arg0 + 0x7B0);
-    u8* g2 = (u8*)fn_801B7198(&h2, 0);
+    u8* g2 = (u8*)EntityHandle_Resolve(&h2, 0);
     if (g2 != NULL) {
         if (*(s32*)(g2 + 0x8C) == 0) {
             *(s32*)(arg0 + 0x790) = 1;
@@ -2962,7 +2962,7 @@ void CharacterBase_TrackGround(u8* arg0) {
     *(f32*)(arg0 + 0x84C) = *(f32*)(arg0 + 0x84C) - dz;
 
     s32 key = *(s32*)(arg0 + 0x7B0);
-    u8* ground = (u8*)fn_801B7198(&key, 0);
+    u8* ground = (u8*)EntityHandle_Resolve(&key, 0);
     if (ground != NULL && *(void**)(arg0 + 0x7B4) != NULL && *(void**)(ground + 0x8C) != NULL) {
         // keep the current platform
     } else {
@@ -3050,7 +3050,7 @@ void CharacterBase_TrackGround(u8* arg0) {
 // the velocity component along the ground normal (+0x7A4) and resets the ground state.
 void CharacterBase_PhysicsStep(u8* arg0) {
     s32 groundId = *(s32*)(arg0 + 0x7B0);
-    u8* ground = (u8*)fn_801B7198(&groundId, 0);
+    u8* ground = (u8*)EntityHandle_Resolve(&groundId, 0);
     if (ground != NULL) {
         if (*(s32*)(ground + 0x8C) == 0) {
             *(s32*)(arg0 + 0x790) = 1;
@@ -3336,7 +3336,7 @@ void CharacterResetGroundState(u8* ch, s32 mode, s32 force) {
         if (*(s32*)(ch + 0x78C) == 1 && force == 0) return;
         *(u32*)(ch + 0x838) &= 0xF7FFFFFF;
         s32 prevHandle = *(s32*)(ch + 0x7B0);
-        u8* prev = (u8*)fn_801B7198(&prevHandle, 0);
+        u8* prev = (u8*)EntityHandle_Resolve(&prevHandle, 0);
         if (prev != NULL) {
             if (*(s32*)(prev + 0x8C) == 0) {
                 *(s32*)(ch + 0x790) = 1;
@@ -4903,7 +4903,7 @@ s32 AiCharacterWithinAngleOfTarget(u8* p, f32 deg) {
 // 0x80061770
 s32 AiCharacterWithinJumpRange(u8* arg0) {
     s32 handle = fn_801ED538(arg0 + 0xBD0);
-    u8* anim = (u8*)fn_801B7198(&handle, 0);
+    u8* anim = (u8*)EntityHandle_Resolve(&handle, 0);
     u8* pt = fn_801C668C(arg0 + (*(s32*)(arg0 + 0xBCC)) * 4 + 0xBBC);
     if (anim != NULL && pt != NULL) {
         f32 dx = *(f32*)(anim + 0x18) - *(f32*)(pt + 0x4);
@@ -4978,7 +4978,7 @@ void AiCharacterJumpTo(u8* p, u8* target, s32 unused) {
     col[1] = 0;
     *(u16*)(col + 2) = 0;
     u32 key = fn_801ED538(target);
-    u8* obj = (u8*)fn_801B7198(&key, 0);
+    u8* obj = (u8*)EntityHandle_Resolve(&key, 0);
     if (obj != NULL && (*(u32*)(*(u8**)(obj + 4) + 0x1c) & 0x100)) {
         u8 t[4];
         fn_801ED624(t, obj + 0x200);

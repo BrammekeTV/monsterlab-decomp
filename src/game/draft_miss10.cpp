@@ -14,7 +14,7 @@ void        fn_80170044(void*);                                                 
 void        fn_8018B2CC(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);       // 0x8018B2CC
 
 s32         fn_801B5A60(u8* p);                                                 // 0x801B5A60
-void*       fn_801B7198(void* anim, s32 a);                                     // 0x801B7198
+void*       EntityHandle_Resolve(void* anim, s32 a);                                     // 0x801B7198
 void        fn_801B75AC(void* p);                                               // 0x801B75AC
 
 void        fn_801C83AC(u8* mgr, u8* item);                                     // 0x801C83AC
@@ -160,7 +160,7 @@ void fn_801B69F8(u8* p) {
 
 // 0x801B72A0
 // Packs the target's anim info into the flag word at *p: bit 19 set, bit 18 from type flag, type key, anim index.
-void fn_801B72A0(u8* p, u8* target) {
+void EntityHandle_Pack(u8* p, u8* target) {
     u32* w = (u32*)p;
     if (target != NULL) {
         *w = (*w & 0xfff7ffffu) | 0x80000u;
@@ -523,7 +523,7 @@ void fn_801FF2A8(u8* self, s32 handle) {
         return;
     }
     s32 tmp = *(s32*)(ent + 0x44);
-    u8* owner = (u8*)fn_801B7198(&tmp, 0);
+    u8* owner = (u8*)EntityHandle_Resolve(&tmp, 0);
     if (owner != NULL && *(s32*)(owner + 0xac) == handle) {
         *(s32*)(owner + 0xac) = -1;
     }
@@ -541,7 +541,7 @@ void fn_801FF2A8(u8* self, s32 handle) {
                 *(s32*)(lbl_8051E6A8 + v2 * 0x114 + 0xc) = 0;
             }
             s32 tmp2 = *(s32*)(ent + 0x44);
-            u8* owner2 = (u8*)fn_801B7198(&tmp2, 0);
+            u8* owner2 = (u8*)EntityHandle_Resolve(&tmp2, 0);
             if (owner2 != NULL && *(s32*)(owner2 + 0xac) == *(s32*)(ent + 0x0)) {
                 *(s32*)(owner2 + 0xac) = -1;
             }

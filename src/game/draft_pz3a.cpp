@@ -132,7 +132,7 @@ u8* fn_80196E98(u8* obj, const char* name, void* tag) {
 // arg0 +0x0 when it overshoots, while arg1 supplies the current value via its vtable (slot 0xC).
 // Returns 3 when the step has finished, or arg0's +0x10 otherwise.
 // 0x801B7F40
-s32 fn_801B7F40(u8* arg0, u8* arg1, f32 farg0) {
+s32 FadeToOverlayAlphaTask_Update(u8* arg0, u8* arg1, f32 farg0) {
     f32 var_f31;
     s32 var_r31 = 0;
 

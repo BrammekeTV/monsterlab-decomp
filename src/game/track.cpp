@@ -32,7 +32,7 @@ static const u32 kHashStart = 0x682D973Fu;  // "Start"
 static const u32 kHashEnd   = 0x965B713Bu;  // "end"
 
 extern "C" {
-u8*   fn_8010B5A0(u8* p, u8* src);                                // 0x8010B5A0
+u8*   SegmentRing_Fill(u8* p, u8* src);                                // 0x8010B5A0
 
 }
 
@@ -1238,7 +1238,7 @@ void PathTrackPiece_Init(u8* arg0) {
 
 // 0x800C4364
 // Looks up the entry for index +0x6C in the table at +0x78 (range +0x70..+0x74), stores the
-// entry address at +0x7C and passes the entry's +0x2A0 value to fn_8010B5A0 (returned).
+// entry address at +0x7C and passes the entry's +0x2A0 value to SegmentRing_Fill (returned).
 s32 PathTrackRing_Init(u8* arg0, u8* arg1) {
     TrackRing_Init(arg0, arg1);
     s32 idx = *(s32*)(arg0 + 0x6C);
@@ -1258,9 +1258,9 @@ s32 PathTrackRing_Init(u8* arg0, u8* arg1) {
     }
     if (cur == 0) {
         // The asm reads the word at address 0x2A0 here (NULL object); the PC build passes 0.
-        return (s32)(intptr_t)fn_8010B5A0(arg0 + 0xD8, NULL); // lint:ok
+        return (s32)(intptr_t)SegmentRing_Fill(arg0 + 0xD8, NULL); // lint:ok
     }
-    return (s32)(intptr_t)fn_8010B5A0(arg0 + 0xD8, *(u8**)(cur + 0x2A0)); // lint:ok
+    return (s32)(intptr_t)SegmentRing_Fill(arg0 + 0xD8, *(u8**)(cur + 0x2A0)); // lint:ok
 }
 
 // 0x800C45C4

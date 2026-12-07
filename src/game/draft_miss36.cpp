@@ -16,7 +16,7 @@ extern "C" {
 
 s32 fn_800EF70C(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
 void    fn_801B6878(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
-void fn_801B72A0(void* anim, void* child);                         // 0x801B72A0
+void EntityHandle_Pack(void* anim, void* child);                         // 0x801B72A0
 void fn_801E8D74(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 u32  QuestLogBook_HasSubQuest(u8* obj, s32 idx);                                // 0x8011EFE0
 s32  QuestLogBook_IsComplete(u8* obj, s32 idx);                                // 0x8011EFFC
@@ -107,7 +107,7 @@ void PlayLoopingSoundFX(void* a0, u32 a1, s32 a2) {
 
 // 0x801EE078
 // Applies the mode nibble of the byte at arg0: modes 6 and 7 reload the word from lbl_805FB6B8
-// through fn_801B72A0 (child = arg1 for mode 6, arg2 for mode 7) and mark bit 0x80 of the byte.
+// through EntityHandle_Pack (child = arg1 for mode 6, arg2 for mode 7) and mark bit 0x80 of the byte.
 void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
     s32 mode;
     s32 tmp;
@@ -117,11 +117,11 @@ void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
     mode = (s32)NodeRefKind(NodeRefWord(arg0));
     if (mode == 6) {
         tmp = lbl_805FB6B8;
-        fn_801B72A0(&tmp, arg1);
+        EntityHandle_Pack(&tmp, arg1);
         *(s32*)arg0 = tmp;
     } else if (mode == 7) {
         tmp = lbl_805FB6B8;
-        fn_801B72A0(&tmp, arg2);
+        EntityHandle_Pack(&tmp, arg2);
         *(s32*)arg0 = tmp;
     } else {
         return;

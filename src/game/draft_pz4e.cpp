@@ -22,7 +22,7 @@ void  fn_8016A43C(u8* p);                                                       
 void  fn_8016A788(u8* p);                                                         // 0x8016A788
 void  fn_80173944(u8* obj);                                                       // 0x80173944
 s32 fn_801B8474(u8* arg0);                                           // 0x801B8474 (task update callback; signature not checked)
-void  fn_801B72A0(u8* p, u8* target);                                             // 0x801B72A0
+void  EntityHandle_Pack(u8* p, u8* target);                                             // 0x801B72A0
 s32   fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);                       // 0x801C1960
 
 s32   fn_800E2F10(u8* p, f32 dt);                                                 // 0x800E2F10
@@ -427,7 +427,7 @@ void fn_801B8DDC(void* objp, f32* from, u8* extra, s32 a3, u8* col, s32 id, f32 
     u16 colHalf = *(u16*)(col + 2);
     u8 col1 = col[1];
     u8 col0 = col[0];
-    fn_801B72A0(buf, obj);
+    EntityHandle_Pack(buf, obj);
     *(u16*)(T3 + 0x0) = handle;
     *(s32*)(T3 + 0x4) = *(s32*)buf;
     *(u16*)(T3 + 0xA) = colHalf;

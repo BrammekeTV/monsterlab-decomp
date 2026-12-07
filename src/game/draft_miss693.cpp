@@ -20,7 +20,7 @@ void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);   
 
 u32   fn_801F38F8(u8* a3);
 
-void  fn_801B72A0(void* out, u8* a1);
+void  EntityHandle_Pack(void* out, u8* a1);
 void  fn_801B4028(u8* p);                   // asm passes one pointer (leaf decl says void(void))
 void  fn_801BF36C(u8* p);
 void  fn_801C37F4(u8* p);
@@ -205,7 +205,7 @@ void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, u8* arg4, f32 far
     *(f32*)(ev + 0x1C) = *(f32*)(*(u8**)(arg0 + 0x4) + 0x24);
     if (arg1 != NULL && fn_801F38F8(arg1) != 0) {
         tmp = lbl_805FB6B8;
-        fn_801B72A0(&tmp, arg1);
+        EntityHandle_Pack(&tmp, arg1);
         *(s32*)(ev + 0x20) = tmp;
         *(s32*)(ev + 0x24) = -1;
         return;

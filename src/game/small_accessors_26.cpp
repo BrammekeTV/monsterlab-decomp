@@ -191,7 +191,7 @@ extern "C" void fn_8010B16C(u8* a3) {
 }
 
 // 0x8010B4AC
-extern "C" void fn_8010B4AC(u8* a3) {
+extern "C" void SegmentRing_Construct(u8* a3) {
     f32 t0 = lbl_805FEC70;
     *(s32*)(a3 + 0x4) = 0;
     *(f32*)(a3 + 0x0) = t0;

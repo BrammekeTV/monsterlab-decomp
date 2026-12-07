@@ -16,7 +16,7 @@ void  fn_8010AB0C(s32 a, s32 b);                             // 0x8010AB0C
 void  fn_8014E3EC(s32 n);                                    // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                   // 0x80152620
 void  fn_80155724(u8* m);                                    // 0x80155724
-void* fn_801B7198(void* anim, s32 a);                        // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                        // 0x801B7198
 u32   fn_801CB96C(u8* list);                                 // 0x801CB96C (leaf)
 u32   fn_801CBCDC(u8* list, u8* e);                          // 0x801CBCDC (leaf)
 void  fn_801D82AC(u8* arg0, u8* node, u8* vec, u32 c, s32 d, f32 f1, f32 f2); // 0x801D82AC
@@ -319,7 +319,7 @@ void fn_801D88B0(u8* arg0) {
 // reference through fn_801EE078/fn_801ED368. Bits 16-23: take the first value stored behind the
 // object's +0xA4 pointer. Bits 24-31: replace a "Result" hash with the result register.
 // Returns 0 if a required slot failed to resolve.
-s32 fn_801E2470(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4) {
+s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4) {
     u32* slots = arg0;
     s32 ok = 1;
 
@@ -339,7 +339,7 @@ s32 fn_801E2470(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4) {
                     isNull = 1;
                 } else {
                     u32 key = h;
-                    slots[i] = PtrSlot(fn_801B7198(&key, 0));
+                    slots[i] = PtrSlot(EntityHandle_Resolve(&key, 0));
                 }
                 if (i == 0 && slots[i] == 0 && isNull == 0) {
                     ok = 0;
@@ -377,7 +377,7 @@ s32 fn_801E2470(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4) {
                     obj = *(u8**)lbl_805FB89C;
                 } else {
                     u32 key = h;
-                    obj = (u8*)fn_801B7198(&key, 0);
+                    obj = (u8*)EntityHandle_Resolve(&key, 0);
                 }
                 s32* p;
                 if (obj != NULL && (p = *(s32**)(obj + 0xA4)) != NULL && *p != 0) {

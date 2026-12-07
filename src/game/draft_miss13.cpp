@@ -18,11 +18,11 @@ u8*   BrainToss_FindNearestMeatChunk(u8* self);                                /
 s32   BrainTarget_ClassifyRing(u8* self, u8* pos);                       // 0x80083930
 void  fn_80139FD0(s32 on);                                  // 0x80139FD0
 void  fn_8013C444(s32 on);                                  // 0x8013C444
-void  fn_8013E264(s32 on);                                  // 0x8013E264
+void  Matchup_EnableHitBoxes(s32 on);                                  // 0x8013E264
 void  fn_8013EADC(s32 on);                                  // 0x8013EADC
 
 void* fn_801B50FC(u8* p);                                   // 0x801B50FC (returns the object's transform matrix)
-void* fn_801B7198(void* anim, s32 a);                       // 0x801B7198
+void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
 u8*   fn_801C668C(u8* key);                                 // 0x801C668C
 u8*   fn_801C6BCC(u8* key);                                 // 0x801C6BCC
 s32   fn_801C71EC(u8* key);                                 // 0x801C71EC
@@ -200,7 +200,7 @@ void SetHitBoxes(BOOL a0) {
         fn_8013C444(on);
         break;
     case 0x9D31BDABu:
-        fn_8013E264(on);
+        Matchup_EnableHitBoxes(on);
         break;
     case 0x13E20C39u:
         fn_8013EADC(on);
@@ -262,7 +262,7 @@ void fn_801ED788(f32* out, u8* ref) {
     case 1: {
         u32 hash = (u32)lbl_805FB6B8;
         if (NodeRefIsId(w)) hash = w;
-        u8* node = (u8*)fn_801B7198(&hash, 0);
+        u8* node = (u8*)EntityHandle_Resolve(&hash, 0);
         if (node != NULL) {
             u8* src = *(u8**)(node + 0x4);
             out[0] = *(f32*)(src + 0x0);

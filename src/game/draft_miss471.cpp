@@ -12,7 +12,7 @@ u64   fn_8032FB38(u32 clk, f32 secs);                                          /
 void  WPADControlMotor(s32 chan, u32 command);                                 // 0x80272E3C
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                                // 0x801D426C
-void* fn_8010B184(void* p, s32 del);                                          // 0x8010B184
+void* SegmentPath_Delete(void* p, s32 del);                                          // 0x8010B184
 
 void  ExperimentBase_Delete(u8* p, s32 a);
 u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
@@ -74,7 +74,7 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         fn_801B3378(fn_801B3308(), p + 0x8C);
         fn_801B3378(fn_801B3308(), p + 0x14C);
         *(u8**)lbl_805FB138 = NULL;
-        __destroy_arr(p + 0x20C, (void (*)(void*, s32))fn_8010B184, 0xC, 4);
+        __destroy_arr(p + 0x20C, (void (*)(void*, s32))SegmentPath_Delete, 0xC, 4);
         DrumMotionRecognizer_Delete(p + 0x14C, -1);
         DrumMotionRecognizer_Delete(p + 0x8C, -1);
         ExperimentBase_Delete(p, 0);

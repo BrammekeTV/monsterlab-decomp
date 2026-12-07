@@ -286,7 +286,7 @@
 0x801D6FD0 fn_801D6FD0 src/engine/draft_miss304.cpp
 0x801D7350 fn_801D7350 src/engine/draft_miss304.cpp
 0x801D88B0 fn_801D88B0 src/engine/draft_miss304.cpp
-0x801E2470 fn_801E2470 src/engine/draft_miss304.cpp
+0x801E2470 ScriptHook_ResolveArgs src/engine/draft_miss304.cpp
 0x801E28E0 fn_801E28E0 src/engine/draft_miss304.cpp
 0x801E47D8 fn_801E47D8 src/engine/draft_miss311.cpp
 0x801EBC74 fn_801EBC74 src/engine/draft_miss311.cpp

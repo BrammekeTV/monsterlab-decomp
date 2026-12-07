@@ -8,7 +8,7 @@ extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
 extern "C" {
 u32  RandomU32(void);                                   // 0x80143460
 s32  rand(void);                                        // 0x80337150
-s32  fn_801B7A4C(u8* p, s32 mode);                      // 0x801B7A4C
+s32  EntityFilter_Passes(u8* p, s32 mode);                      // 0x801B7A4C
 s32  fn_801C71EC(u8* key);                              // 0x801C71EC
 extern u8  gWorldState[];                               // 0x803E6D00 (first word: world block pointer)
 extern f32 lbl_805F95A4;                                // 0x805F95A4 (float, 1.01)
@@ -203,7 +203,7 @@ void fn_801C5444(u8* arg0, f32 farg0) {
 // Picks the next entry of a list of 4-byte zone references (count at arg1+0x48, array at
 // arg1+0x4C) into arg0, honouring the list's selection mode (+0x34: 0/1 sequential, 2 ping-pong,
 // 3 random without repeat, 5 fixed, else random). arg2 is the currently used entry (to avoid
-// repeating it with two candidates), arg3 a filter passed to fn_801B7A4C (0 = take all).
+// repeating it with two candidates), arg3 a filter passed to EntityFilter_Passes (0 = take all).
 // 0x801C6C80
 void fn_801C6C80(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     u8  resA = 0;
@@ -249,7 +249,7 @@ void fn_801C6C80(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
                     p = *(u8**)(res2 + 0xD0) + *(u16*)(key + 2) * 0x50;
                 }
             }
-            if (p != NULL && fn_801B7A4C(p + 4, arg3) != 0) {
+            if (p != NULL && EntityFilter_Passes(p + 4, arg3) != 0) {
                 idx[cnt] = i;
                 cnt++;
             }

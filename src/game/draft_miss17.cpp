@@ -25,7 +25,7 @@ void   Matchup_FreeMonsterEntries(void);                                        
 void   fn_8018A948(u8* obj, f32 t);                                                            // 0x8018A948
 void   AnimPlayerRestart(void* p);                                                                   // 0x8018C3D0
 
-void*  fn_801B7198(void* anim, s32 a);                                                         // 0x801B7198
+void*  EntityHandle_Resolve(void* anim, s32 a);                                                         // 0x801B7198
 
 s32    fn_801ED538(u8* a3);                                                                    // 0x801ED538
 
@@ -77,7 +77,7 @@ void CIAnimatedProp_PlayClip(u8* obj, s32 clip) {
     u8* cam = *(u8**)(lbl_803C4298 + 4);
     (*(ObjFn*)(*(u8**)cam + 0x10))(cam);
     s32 handle = fn_801ED538(obj + 0x58);
-    u8* anim = (u8*)fn_801B7198(&handle, 0);
+    u8* anim = (u8*)EntityHandle_Resolve(&handle, 0);
     u8* c = (u8*)AnimSetGetClip(*(void**)(*(u8**)(anim + 0x9C) + 0x48), clip);
     *(u32*)(c + 0xC) |= 0x10000;
     (*(ObjIntFn*)(*(u8**)anim + 0x80))(anim, clip);

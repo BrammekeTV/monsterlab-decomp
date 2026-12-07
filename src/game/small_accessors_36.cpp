@@ -11,9 +11,9 @@ extern "C" void MidiEventList_Append(void*, u8*);
 
 extern "C" void RobotEvolution_SetRoundState(u8*, s32);
 
-extern "C" void fn_8010BFB8(u8*, f32);
-extern "C" void fn_8010B50C(u8*, u8*);
-extern "C" void fn_8010BF6C(u8*, s32);
+extern "C" void SegmentRing_AdvanceTime(u8*, f32);
+extern "C" void SegmentRing_GetPosition(u8*, u8*);
+extern "C" void SegmentRing_PopFront(u8*, s32);
 
 extern "C" void fn_800E04CC(u8*);
 extern "C" void fn_801F31A8(void);
@@ -57,16 +57,16 @@ extern "C" u8* fn_8009EC0C(u8* a3) {
 
 // The next three hand the embedded object at +0xD8 on.
 // 0x800C4480
-extern "C" void fn_800C4480(u8* a3, f32 f1) { fn_8010BFB8(a3 + 0xD8, f1); }
+extern "C" void fn_800C4480(u8* a3, f32 f1) { SegmentRing_AdvanceTime(a3 + 0xD8, f1); }
 
 // 0x800C4498
-extern "C" void fn_800C4498(u8* a3, u8* a4) { fn_8010B50C(a3, a4 + 0xD8); }
+extern "C" void fn_800C4498(u8* a3, u8* a4) { SegmentRing_GetPosition(a3, a4 + 0xD8); }
 
 // 0x800C44A0
 extern "C" void fn_800C44A0(u8* a3, u8* a4) {
     if (a4 == 0) return;
     u8* d = *(u8**)(a4 + 0x2A0);
-    fn_8010BF6C(a3 + 0xD8, *(s32*)(d + 0x24) - 1);
+    SegmentRing_PopFront(a3 + 0xD8, *(s32*)(d + 0x24) - 1);
 }
 
 // 0x800DE4DC

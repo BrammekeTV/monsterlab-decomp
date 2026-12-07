@@ -9,7 +9,7 @@ extern "C" {
 
 extern "C" {
 s32   fn_801ABD84(u8* rec, s32 key);                              // 0x801ABD84
-void  fn_801B72A0(u8* anim, u8* target);                          // 0x801B72A0
+void  EntityHandle_Pack(u8* anim, u8* target);                          // 0x801B72A0
 s32   fn_801B82A8(u8* p, u8* a4);                                 // 0x801B82A8
 u8*   fn_801724D4(s32 flag);                                      // 0x801724D4
 u8*   fn_80174524(u8* src);                                       // 0x80174524
@@ -77,7 +77,7 @@ s32 fn_802099B8(u8* arg0, s32 arg1, u8* arg2, s32 arg3) {
     *(s32*)(rec + 0x1C) = arg3;
     if (arg1 != 0) {
         s32 sp8 = lbl_805FB6B8;
-        fn_801B72A0((u8*)&sp8, (u8*)(intptr_t)arg1);
+        EntityHandle_Pack((u8*)&sp8, (u8*)(intptr_t)arg1);
         *(s32*)(rec + 0x4) = sp8;
         *(s32*)(rec + 0x24) = 2;
     } else if (arg2 != NULL) {
