@@ -5,7 +5,7 @@
 #include <math.h>
 
 extern "C" {
-s32   fn_800DECD8(u8* p, f32 dt);                                        // 0x800DECD8
+s32   CameraMode_Update(u8* p, f32 dt);                                        // 0x800DECD8
 
 void  fn_801F5724(u32 button);                                           // 0x801F5724
 BOOL  fn_801F56FC(s32 flags);                                            // 0x801F56FC
@@ -57,7 +57,7 @@ extern "C" {
 
 // 0x800E3040
 s32 fn_800E3040(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    if (fn_800DECD8(arg0, farg0) == 0) {
+    if (CameraMode_Update(arg0, farg0) == 0) {
         return 0;
     }
     u8* cam = *(u8**)(lbl_803C4298 + 0x8);

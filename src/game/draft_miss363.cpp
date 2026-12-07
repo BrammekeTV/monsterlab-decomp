@@ -113,7 +113,7 @@ void fn_801BD278(u8* arg0, f32* arg1, f32* arg2) {
 
 // 0x801CFEF4
 // Random vec4 uniformly between the vec4 at arg1 (min) and arg2 (max): out = min + (max - min) * rand.
-void fn_801CFEF4(u8* arg0, u8* arg1, u8* arg2) {
+void Vec4RandomBetween(u8* arg0, u8* arg1, u8* arg2) {
     f32 hi0 = *(f32*)(arg2 + 0x0);
     f32 lo0 = *(f32*)(arg1 + 0x0);
     f32 hi1 = *(f32*)(arg2 + 0x4);
@@ -159,7 +159,7 @@ void fn_801D0580(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
 
 // 0x801D09B0
 // Random vec4 in [-1, 1]; the xyz part is then normalised (zero stays zero).
-void fn_801D09B0(u8* arg0, u8* arg1) {
+void Vec4RandomUnit(u8* arg0, u8* arg1) {
     f32 rx = -1.0f + 2.0f * Rand01();
     *(f32*)(arg0 + 0x0) = rx;
     f32 ry = -1.0f + 2.0f * Rand01();

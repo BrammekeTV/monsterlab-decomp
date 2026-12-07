@@ -57,7 +57,7 @@ s32 WorldGetPhase(void* world);
 u8* ObjDbLookup(void* db, s32 id);
 u8* ObjRefDtor(u8* ref, s32 flags);
 Vec3* PathGetPosition(PathFollower* p);
-s32 fn_800D3C60(void* db, void* path, f32 a, f32 b);  // 0x800D3C60
+s32 ObjDbReleasePath(void* db, void* path, f32 a, f32 b);  // 0x800D3C60
 void fn_80053550(u8* ent, s32 a);             // 0x80053550
 void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
 
@@ -436,7 +436,7 @@ void SetEnemyToJunction(void* a0, u32 a1) {
     *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x10000000;
     *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x4000;
     *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x10000000;
-    fn_800D3C60(gObjDb, *(void**)(e + 0xA00), y, x);
+    ObjDbReleasePath(gObjDb, *(void**)(e + 0xA00), y, x);
     fn_80053550(e, 0);
     CharacterBindNearestNode(e);
     ObjRefDtor(ref, -1);

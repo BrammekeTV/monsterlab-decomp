@@ -5,12 +5,12 @@
 extern "C" {
 
 // 0x801D0DDC
-// Constraint relaxation for the particle system stepped by fn_801D0C04. Particles are 0x28 bytes
+// Constraint relaxation for the particle system stepped by VerletSystem_Step. Particles are 0x28 bytes
 // (pos +0xC, previous pos +0x0, accel +0x18, pinned flag +0x24); constraints are 0x24 bytes
 // (type +8: 1 = distance spring, 2 = point anchor, 4 = accel spring, 5 = sphere collider,
 // anything else is skipped). Runs [+0x10] passes over [+0xC] constraints. dt is the caller's
-// leftover f1 (fn_801D0C04 passes its own f64 dt through). Returns arg0.
-u8* fn_801D0DDC(u8* arg0, f64 dt) {
+// leftover f1 (VerletSystem_Step passes its own f64 dt through). Returns arg0.
+u8* VerletSystem_Relax(u8* arg0, f64 dt) {
     if (*(s32*)(arg0 + 0x4) > 0) {
         for (s32 pass = 0; pass < *(s32*)(arg0 + 0x10); pass++) {
             s32 off = 0;

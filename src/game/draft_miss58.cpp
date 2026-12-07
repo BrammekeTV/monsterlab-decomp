@@ -29,7 +29,7 @@ void  fn_801C83AC(u8* mgr, u8* item);                               // 0x801C83A
 void  operator_delete(void* p);                                     // 0x801D426C
 void  SpawnTableSpawnMonster(u8* tbl, s32 idx);                                // 0x800D795C
 void   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AFB4
-u8*   fn_800D8724(u8* a, u32 key);                                  // 0x800D8724
+u8*   WorldFindZoneEntry(u8* a, u32 key);                                  // 0x800D8724
 Vec3  QuatGetAxisY(const Quat* q);                                  // 0x801452A8
 void  QuatGetForward(Vec3* out, const Quat* q);                     // 0x801454CC
 void  fn_801455E0(f32* out, u8* quat);                     // 0x801455E0
@@ -432,7 +432,7 @@ void SpawnTableCoffinLanded(u8* arg0) {
 
 // 0x800D7FF0
 // Resets the object's selection fields; when arg1 is 0 re-selects the current slot from the world
-// block (gWorldState +0x1E0/+0x1E8) via fn_800D8724.
+// block (gWorldState +0x1E0/+0x1E8) via WorldFindZoneEntry.
 void fn_800D7FF0(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x3c) = -1;
     *(s32*)(arg0 + 0x40) = -1;
@@ -464,7 +464,7 @@ void fn_800D7FF0(u8* arg0, s32 arg1) {
         *(u8**)(arg0 + 0x24) = *(u8**)(arg0 + idx * 4 + 4);
         *(s32*)(arg0 + 0x2c) = 0;
         *(s32*)(arg0 + 0x28) = idx;
-        u8* r = fn_800D8724(arg0, *(u32*)(gWorldState + 0x1e8));
+        u8* r = WorldFindZoneEntry(arg0, *(u32*)(gWorldState + 0x1e8));
         if (r != NULL) {
             *(u8**)(arg0 + 0x24) = r;
             *(u8**)(arg0 + *(s32*)(gWorldState + 0x1e0) * 4 + 4) = r;
@@ -508,7 +508,7 @@ void fn_800DB370(u8* arg0, f32* arg1, f32* arg2, f32* arg3) {
 // Per-frame update of a timed blend: wraps the angle at +0x34 into [-pi, pi], counts down +0x3C by dt,
 // and drives the blend factor at +0x44 from the timer at +0x50 (or the ratio +0x20/+0x48).
 // Returns whether the blend factor is non-zero.
-s32 fn_800DECD8(u8* arg0, f32 dt) {
+s32 CameraMode_Update(u8* arg0, f32 dt) {
     u8* cam = *(u8**)(lbl_803C4298 + 8);
     u8* sensor = *(u8**)(cam + 0x2c0);
     u8* posp = *(u8**)(sensor + 4);

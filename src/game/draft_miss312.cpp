@@ -11,7 +11,7 @@ void* memset(void* p, int c, unsigned long n);
 void  fn_80006F40(void* g);                                   // 0x80006F40
 s32 fn_80007C20(u8* arg0);                                     // 0x80007C20 (event callback)
 void  GameDbRestorePointer(void);                                      // 0x80052384
-u8* fn_800DB9A4(u8* p);                                     // 0x800DB9A4
+u8* GameCamera_Construct(u8* p);                                     // 0x800DB9A4
 void fn_80109A20(s32 arg5);                                      // 0x80109A20
 void fn_80109AE0(s32 arg5);                                      // 0x80109AE0
 void  fn_80122220(void);                                      // 0x80122220
@@ -96,7 +96,7 @@ s32 fn_80007D68(void* p) {
 
     u8* obj = (u8*)MemAllocDefault(0x2C4);
     *(u8**)(lbl_803C4298 + 0x8) = obj;
-    if (obj != NULL) fn_800DB9A4(obj);
+    if (obj != NULL) GameCamera_Construct(obj);
     *(u8**)(lbl_803C4298 + 0x4) = *(u8**)(lbl_803C4298 + 0x8);
 
     void* ev = MemAllocDefault(4);

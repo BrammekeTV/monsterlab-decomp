@@ -1,0 +1,47 @@
+# naming_29: names from reading the code/asm (old new  # evidence)
+fn_800D0C40 GestureTest_Delete  # vtable lbl_8035FB30 slot 0x8; experiment built by Session_800D02C0 that draws the gesture recognizer overlay
+fn_800D0DC0 GestureTest_Init  # called by the constructor and ResetGame: resets the 23 recognizer members, picks the directions, registers them
+fn_800D14F0 GestureTest_Unregister  # called by the destructor and ResetGame: removes the 23 embedded members from the global list
+fn_800D162C GestureTest_Reset  # vtable slot 0xC: forwards to ExperimentBase_Reset
+fn_800D1630 GestureTest_UpdateHints  # vtable slot 0x14: forwards to ExperimentBase_UpdateHints
+fn_800D163C GestureTest_UpdateGame  # vtable slot 0x58 (UpdateGame): buttons step the chosen and current direction, then draws the overlay
+fn_800D1D08 GestureTest_ResetGame  # vtable slot 0x5C (ResetGame): Unregister then Init
+fn_800D1D3C GestureTest_DrawOverlay  # draws the Wii remote / Nunchuk columns of recognizer state ("Multi Dir Spike", drum, throw, shake, tilt)
+fn_800D28B8 GestureTest_PickOrthogonalDir  # advances the ring index until the slot's vector is near-orthogonal to the chosen one, feeds it to two recognizers
+fn_800D2B1C GestureTest_FormatRecognizer  # formats "%s: %s %d %0.03f %0.03f" / "%s: None" for one recognizer's last vector
+fn_800D2D38 GestureTest_DirectionName  # returns "Down", "Up", "Left", "Right", "Forward" or "Back" for an axis-aligned vector
+fn_800D33D8 GestureTest_GetMeter  # vtable slot 0x64 (GetMeter): returns a constant
+fn_800D3428 ObjDbCreate  # called by ExplorationPreInit: destroys the old gObjDb, allocates 0x3645C bytes, constructs the path and node arrays
+fn_800D36A0 ObjDbShutdown  # called by ExplorationShutdown: destroys the global object db and clears gObjDb
+fn_800D393C ObjDbSelectGraph  # called by ExplorationInit: selects entry idx of the 0x1AC-byte table at +0x13284 and binds the handle at +0x404
+fn_800D3AC4 ObjDbBindNearestNode  # called by CharacterBindNearestNode: finds the nearest node, claims one of the 20 path slots, binds it, returns the path
+fn_800D3C60 ObjDbReleasePath  # finds the in-use path slot (flag byte at +0x5748) holding the given path and clears its flag
+fn_800D3D50 ObjDbClearCounts  # called by WorldUnloadLevel: zeroes the three counts of the db
+fn_800D8604 WorldUpdateZoneTransition  # called by WorldLoadLevelFiles: previous/current zone ids +0x2C/+0x28, resolved entry +0x24, transition hash +0x34
+fn_800D8724 WorldFindZoneEntry  # searches the two per-zone tables of the current zone set for an entry with the given id
+fn_800D887C PathCamera_Create  # called by Welding_SetupCamera: allocates the camera, builds its segment table, sets the facing
+fn_800D8A40 PathCamera_Delete  # vtable lbl_8035FC48 slot 0x8; WeldingCamera_Delete chains to it
+fn_800D8AD0 PathCamera_GetMatrix  # slot 0x38 of lbl_8035FC48 and lbl_8035ADA0: writes the axes and position from the transform at +4
+fn_800D8D00 PathCamera_BuildSegments  # builds the 0x1C-byte segment table (start, delta, length) for the paths, total length at +0x20
+fn_800D8F70 PathCamera_GetPosition  # copies the three floats of the transform block at +4 into the out vector
+fn_800D8FA0 PathCamera_Restart  # vtable slot 0x94: back to the first segment, then the slot 0x98 update with a zero time step
+fn_800D8FC4 PathCamera_RebuildSegments  # called by Welding_ResetPlates: frees the segment table and builds it again
+fn_800D9044 PathCamera_Advance  # advances the segment index +0x10 and time in segment +0x14 by dt times the time scale +0x18
+fn_800D90D4 PathCamera_UpdatePosition  # vtable lbl_8035FC48 slot 0x98: advances, then places the point along the current segment
+fn_800D9180 PathCamera_SetTimeScale  # stores the float at +0x18, the time scale PathCamera_Advance multiplies by
+fn_800DB9A4 GameCamera_Construct  # constructor: allocates the 0x40-byte transform block, picks up the world's current zone block and position
+fn_800DBC64 GameCamera_Delete  # vtable lbl_8035FD14 slot 0x8: runs slot 0x90, frees if asked
+fn_800DBCCC GameCamera_FreeTransform  # vtable slot 0x90: frees the transform buffer at +4
+fn_800DBD10 GameCamera_GetMatrix  # vtable slot 0x38: writes the three axes and the position as 12 floats from the quaternion
+fn_800DBEF0 GameCamera_Reset  # vtable slot 0x8C: clears the blend state, resets the mode sub-object, picks up the zone block, updates with 0.0
+fn_800DC6C4 GameCamera_Update  # vtable slot 0x98 with the frame time: blend state, zone tracking, wanted position per mode, moves the transform, shake
+fn_800DD58C GameCamera_RefreshFollow  # vtable slot 0x20: refreshes the cached follow data for modes 3 and 4
+fn_800DE4B8 GameCamera_SetShakeDecay  # vtable slot 0xA4: stores +0x10, the value the update reduces the shake amount by
+fn_800DE4C0 GameCamera_SetShake  # vtable slot 0xA0: stores +0xC, the camera shake amount the update applies
+fn_800DE780 PointVsTaperedCapsule  # point against a segment whose radius lerps between two values; writes distance, penetration and direction
+fn_800DEC78 CameraMode_Construct  # base constructor used by AstralFollowCamera_Construct and Stitching_Camera_Construct: vtable, sub-object +0xC, owner +8
+fn_800DECD8 CameraMode_Update  # vtable lbl_8035FDF8 slot 0xC; the base update that AstralFollowCamera_Update and eight other mode updates call
+fn_800DBBA4 FreeLookCamera_Delete  # vtable lbl_8035FEF8 slot 0x8
+fn_800DF630 FreeLookCamera_SetPose  # vtable lbl_8035FEF8 slot 0x24: yaw +0xC and pitch +0x10 from the quaternion's axis, point 0.8 behind
+fn_800DF7C4 FreeLookCamera_ReadInput  # reads the pad stick into yaw/pitch deltas or a pan velocity, clamps pitch to +-85 degrees
+fn_800DFC44 FreeLookCamera_Update  # vtable lbl_8035FEF8 slot 0xC: moves along the rotated velocity, writes the facing and the point 0.8 behind

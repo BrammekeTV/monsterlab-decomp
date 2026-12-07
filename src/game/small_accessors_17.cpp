@@ -128,7 +128,7 @@ extern "C" u32 fn_800B66E0(s32 a3, s32 a4, s32 a5) {
 
 // 0x800D8F70
 // Copies the three floats at the start of the block that a3 points at (+0x4) into a4; returns that block.
-extern "C" u8* fn_800D8F70(u8* a3, u8* a4) {
+extern "C" u8* PathCamera_GetPosition(u8* a3, u8* a4) {
     u8* src = *(u8**)(a3 + 0x4);
     *(f32*)(a4 + 0x0) = *(f32*)(src + 0x0);
     *(f32*)(a4 + 0x4) = *(f32*)(src + 0x4);

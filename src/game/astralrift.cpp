@@ -95,7 +95,7 @@ extern f32  lbl_803462F8[];     // 0x803462F8 (f32 table)
 
 extern u8   lbl_803C4298[];     // 0x803C4298 (level info block)
 
-u8*   fn_800DEC78(u8* arg0, s32 arg1);                          // 0x800DEC78
+u8*   CameraMode_Construct(u8* arg0, s32 arg1);                          // 0x800DEC78
 
 extern u8 lbl_8035CEF8[];           // 0x8035CEF8 (vtable)
 
@@ -103,7 +103,7 @@ extern u8 lbl_8035CF68[];           // 0x8035CF68 (vtable of the subobject at +0
 
 void  fn_8009C1E8(f32* out, u8* p);                               // 0x8009C1E8
 
-s32   fn_800DECD8(u8* p, f32 dt);                                 // 0x800DECD8
+s32   CameraMode_Update(u8* p, f32 dt);                                 // 0x800DECD8
 
 void  fn_801455E0(f32* out, u8* quat);                         // 0x801455E0
 
@@ -113,7 +113,7 @@ void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);               // 0x80145F9C
 
 f64   fn_8033F1F4(f64 x);                                         // 0x8033F1F4 (MSL acos)
 
-u8*     fn_800E4BFC(u8* p);                                     // 0x800E4BFC
+u8*     NISCamera_GetProp(u8* p);                                     // 0x800E4BFC
 
 void    fn_800E4CB0(u8* arg0);                                  // 0x800E4CB0
 
@@ -630,15 +630,15 @@ void AstralRift_ResetGame(u8* arg0) {
     AstralObstacleList_Collect(arg0 + 0x180);
     // r3 for this call is not set by the asm (AstralObstacleList_Collect returns void), so it is passed as 0.
     u8* p = fn_800E4D7C(0);
-    u8* c = fn_800E4BFC(p);
+    u8* c = NISCamera_GetProp(p);
     u8* child = AnimDefFindByHandle(*(u8**)(*(u8**)(c + 0x9C) + 0x48), *(s32*)(p + 0x5C));
     *(s32*)(child + 0xC) |= 0x10000;
     *(u8*)(p + 0x54) = 1;
-    u8* o = fn_800E4BFC(p);
+    u8* o = NISCamera_GetProp(p);
     u8* ret = ((u8*(*)(u8*))(*(void**)(*(u8**)o + 0x10)))(o);
     fn_800E4CB0(p);
     fn_8018A948(ret, lbl_805FDC50);
-    u8* q = fn_800E4BFC(p);
+    u8* q = NISCamera_GetProp(p);
     *(s32*)(q + 0x15C) |= 1;
 }
 }
@@ -1308,7 +1308,7 @@ void AstralPickUpCollisionCallback(void* a0, void* a1) {
 // 0x8009E818
 // Constructor: base init with kind 0x11, sets the vtables and clears the fields.
 void AstralFollowCamera_Construct(u8* p) {
-    fn_800DEC78(p, 0x11);
+    CameraMode_Construct(p, 0x11);
     *(void**)p = lbl_8035CEF8;
     *(s32*)(p + 0x58) = 0;
     *(void**)(p + 0x98) = lbl_8035CF68;
@@ -1412,7 +1412,7 @@ s32 AstralFollowCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     typedef void (*VFnB)(f32*, u8*);
 
     if (*(u8*)(arg0 + 0x54) == 0 || *(u8**)(arg0 + 0x58) == NULL) return 0;
-    if (fn_800DECD8(arg0, dt) == 0) return 0;
+    if (CameraMode_Update(arg0, dt) == 0) return 0;
 
     u8* r31 = *(u8**)(*(u8**)(arg0 + 0x58) + 0x198);
     u8* tgt = *(u8**)(r31 + 0x4);

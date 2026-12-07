@@ -35,7 +35,7 @@ void fn_800C8900(u8* p, f32 delta) {
 // Advances a timed sequence at p by delta. +0x18 is the time scale, +0x1C the running total
 // (clamped to +0x20), +0x8 the entry array (0x1C bytes each, duration at +0x18), +0xC the entry
 // count, +0x10 the current entry index and +0x14 the time spent in that entry.
-void fn_800D9044(u8* p, f32 delta) {
+void PathCamera_Advance(u8* p, f32 delta) {
     f32 rem = delta * *(f32*)(p + 0x18);
     f32 total = *(f32*)(p + 0x1C) + rem;
     *(f32*)(p + 0x1C) = total;

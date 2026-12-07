@@ -48,7 +48,7 @@ extern u8  lbl_805FB1A1;       // 0x805FB1A1
 extern u8* lbl_805FB608;       // 0x805FB608 (heap object: slot +0 = alloc)
 
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EF8
-void  fn_800D2B1C(u8* arg0, u8* arg1, f32 dt);                  // 0x800D2B1C
+void  GestureTest_FormatRecognizer(u8* arg0, u8* arg1, f32 dt);                  // 0x800D2B1C
 void  fn_80121508(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 e);  // 0x80121508 (draws a text line)
 s32   fn_80156A80(void);                                        // 0x80156A80 (screen width)
 extern s32 gScreenHeight;      // 0x805F938C
@@ -443,7 +443,7 @@ void WiiMoteCheckSpike(u8* arg0, f32 dt) {
     fn_80070FAC(arg0, pct / lbl_805FE118);
 }
 
-// Debug overlay helpers for fn_800D1D3C.
+// Debug overlay helpers for GestureTest_DrawOverlay.
 static void DbgText(const char* text, s32 x, s32 y, f32 size) {
     fn_80121508((char*)text, x, y, -1, 1, 0, size, 0.0f);
 }
@@ -467,9 +467,9 @@ static void DbgGestureLine(u8* o, s32 flagOff, s32 valOff, s32 dstOff, const cha
 // 0x800D1D3C
 // Debug overlay for the gesture-input test: draws two columns (Wii remote / Nunchuk) of recognizer
 // state (cyclic direction, directional motion, drum, throw, spike, shake, tilt), the result of
-// fn_800D2B1C for each recognizer, the key help, the screen position of the plane normal and the
+// GestureTest_FormatRecognizer for each recognizer, the key help, the screen position of the plane normal and the
 // two gravity/normal vectors. The flag byte at lbl_803C2A20+0x820 is set while it draws.
-void fn_800D1D3C(u8* arg0, f32 dt) {
+void GestureTest_DrawOverlay(u8* arg0, f32 dt) {
     char buf[0x100];
     const char* str = (const char*)lbl_8035F898;
     s32 wasClear = 0;
@@ -529,23 +529,23 @@ void fn_800D1D3C(u8* arg0, f32 dt) {
     DbgGestureLine(arg0, 0x1810, 0x1814, 0x1788, str + 0xD8, str + 0xF0, buf, xl, 0x69);
     DbgGestureLine(arg0, 0x414, 0x418, 0x38C, str + 0xD8, str + 0xF0, buf, xr, 0x69);
 
-    // fn_800D2B1C text for the six recognizers
-    fn_800D2B1C(arg0 + 0x33CC, arg0 + 0x1840, dt);
+    // GestureTest_FormatRecognizer text for the six recognizers
+    GestureTest_FormatRecognizer(arg0 + 0x33CC, arg0 + 0x1840, dt);
     SysSprintf(buf, lbl_805F8CB0, arg0 + 0x33CC);
     DbgText(buf, xl, 0x7D, 40.0f);
-    fn_800D2B1C(arg0 + 0x2A84, arg0 + 0x444, dt);
+    GestureTest_FormatRecognizer(arg0 + 0x2A84, arg0 + 0x444, dt);
     SysSprintf(buf, lbl_805F8CB0, arg0 + 0x2A84);
     DbgText(buf, xr, 0x7D, 40.0f);
-    fn_800D2B1C(arg0 + 0x36E4, arg0 + 0x1CC4, dt);
+    GestureTest_FormatRecognizer(arg0 + 0x36E4, arg0 + 0x1CC4, dt);
     SysSprintf(buf, lbl_805F8CB0, arg0 + 0x36E4);
     DbgText(buf, xl, 0x91, 40.0f);
-    fn_800D2B1C(arg0 + 0x2D9C, arg0 + 0x8C8, dt);
+    GestureTest_FormatRecognizer(arg0 + 0x2D9C, arg0 + 0x8C8, dt);
     SysSprintf(buf, lbl_805F8CB0, arg0 + 0x2D9C);
     DbgText(buf, xr, 0x91, 40.0f);
-    fn_800D2B1C(arg0 + 0x39FC, arg0 + 0x2148, dt);
+    GestureTest_FormatRecognizer(arg0 + 0x39FC, arg0 + 0x2148, dt);
     SysSprintf(buf, lbl_805F8CB0, arg0 + 0x39FC);
     DbgText(buf, xl, 0xA5, 40.0f);
-    fn_800D2B1C(arg0 + 0x30B4, arg0 + 0xD4C, dt);
+    GestureTest_FormatRecognizer(arg0 + 0x30B4, arg0 + 0xD4C, dt);
     SysSprintf(buf, lbl_805F8CB0, arg0 + 0x30B4);
     DbgText(buf, xr, 0xA5, 40.0f);
 
@@ -603,7 +603,7 @@ void fn_800D1D3C(u8* arg0, f32 dt) {
 // (slot +0xC) for a point and a direction, builds the facing quaternion (fn_801458B0), stores the
 // offset to the target (+0x188..) and derives a ramp value at +0x1D8/+0x1DC from its length
 // (< 3.0 -> 0.5 * len / 3.0); mode 4 just stores the queried point at +0x1EC.
-void fn_800DD58C(u8* arg0) {
+void GameCamera_RefreshFollow(u8* arg0) {
     typedef void (*VFnQuery)(void* self, f32* a, f32* b, f32 v);
     f32 a[3];
     f32 b[3];

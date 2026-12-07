@@ -20,7 +20,7 @@ void Stitching_UpdateObjects(u8* p, f32 a, f32 b);               // 0x800CFCFC
 void fn_800CFDCC(u8* p, f32 x);                               // 0x800CFDCC
 void fn_800DA8F0(u8* query, u8* result);                      // 0x800DA8F0
 void fn_800DE28C(u8* out, u8* obj, f32 up);                   // 0x800DE28C
-s32  fn_800DECD8(u8* p, f32 dt);                              // 0x800DECD8
+s32  CameraMode_Update(u8* p, f32 dt);                              // 0x800DECD8
 void fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
 void fn_80146180(f32* quat, f32* axis, f32 angle);            // 0x80146180
 s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);  // 0x801C3170
@@ -107,7 +107,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
 // Blends the camera start/end positions toward the target pose with a cosine ease, writes the
 // resulting eye/target to arg0+0x60/+0x6C, copies the eye to arg1 and the unit view direction to arg2.
 s32 fn_800DF208(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    if (fn_800DECD8(arg0, farg0) == 0) return 0;
+    if (CameraMode_Update(arg0, farg0) == 0) return 0;
 
     u8* tgt = *(u8**)(lbl_803C4298 + 0x8);
     f32 p0x = *(f32*)(tgt + 0x80), p0y = *(f32*)(tgt + 0x84), p0z = *(f32*)(tgt + 0x88);
@@ -166,12 +166,12 @@ s32 fn_800DF208(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
 // 0x800DFFA8
 // Camera pose from the target object's offset (arg0+0x58 + offset), optionally corrected by a
 // scene query when arg0+0x56 is set; writes eye to arg1 and the unit view direction to arg2.
-s32 fn_800DFFA8(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+s32 OffsetCamera_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     f32 off[3];     // sp44
     f32 q[12];      // sp78 query record (0x30 bytes)
     f32 r[10];      // sp50 result record (0x28 bytes)
 
-    if (fn_800DECD8(arg0, farg0) == 0) return 0;
+    if (CameraMode_Update(arg0, farg0) == 0) return 0;
 
     u8* tgt = *(u8**)(lbl_803C4298 + 0x8);
     fn_800DE28C((u8*)off, tgt, *(f32*)(tgt + 0xB0));

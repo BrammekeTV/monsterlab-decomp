@@ -18,7 +18,7 @@ extern u8 lbl_805FEB0C[];          // float constant
 extern "C" {
 void  GameLog(int level, int category, const char* fmt, ...);  // 0x8000B2F0
 void  fn_800D8114(u8* world);                                  // 0x800D8114
-void  fn_800D36A0(void);                                       // 0x800D36A0
+void  ObjDbShutdown(void);                                       // 0x800D36A0
 void  SpawnTableDestroy(void);                                       // 0x800D6DDC
 void  SessionResetSlots(u8* s);
 void* CharacterFind(s32 id);                                   // 0x800E876C
@@ -102,7 +102,7 @@ u32 GetCurrentJunctionID(void) {
 // Tears down exploration: world, session slots and the float at 0x7CC.
 void ExplorationShutdown(void) {
     fn_800D8114(gGame + 0xD5F0);
-    fn_800D36A0();
+    ObjDbShutdown();
     SpawnTableDestroy();
     SessionResetSlots(gGame + 0x5C8);
     *(f32*)(gGame + 0x7CC) = *(f32*)lbl_805FEB0C;

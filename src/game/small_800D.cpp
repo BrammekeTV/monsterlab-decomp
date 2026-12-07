@@ -4,12 +4,12 @@
 
 extern "C" {
 void  operator_delete(void* p);                                        // 0x801D426C
-u8* fn_800DEC78(u8* arg0, s32 arg1);                                       // 0x800DEC78
+u8* CameraMode_Construct(u8* arg0, s32 arg1);                                       // 0x800DEC78
 u8*  fn_800DE5E4(u8* p, s32 del);                                     // 0x800DE5E4
 void  fn_8006FA44(u8* a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8);     // 0x8006FA44
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                      // 0x8000C7F4
-void  fn_800D14F0(u8* p);                                              // 0x800D14F0
-void  fn_800D0DC0(u8* p);                                              // 0x800D0DC0
+void  GestureTest_Unregister(u8* p);                                              // 0x800D14F0
+void  GestureTest_Init(u8* p);                                              // 0x800D0DC0
 void PathRecordCopy(u8* arg0, u8* arg1);                                              // 0x800D5008
 void  fn_800D50C4(u8* p);                                              // 0x800D50C4
 void  fn_801C83AC(u8* mgr, u8* item);                                  // 0x801C83AC
@@ -49,7 +49,7 @@ void fn_800D0068(void) {
 // 0x800D00B4
 // Constructor for a record: runs the base setup with type 0x12, then sets the vtable.
 u8* Stitching_Camera_Construct(u8* p) {
-    fn_800DEC78(p, 0x12);
+    CameraMode_Construct(p, 0x12);
     *(void**)(p + 0x0) = lbl_8035F850;
     return p;
 }
@@ -102,9 +102,9 @@ void fn_800D1CD0(u8* p, f32 delta) {
 
 // 0x800D1D08
 // Runs two per-object update steps in order.
-void fn_800D1D08(u8* p) {
-    fn_800D14F0(p);
-    fn_800D0DC0(p);
+void GestureTest_ResetGame(u8* p) {
+    GestureTest_Unregister(p);
+    GestureTest_Init(p);
 }
 
 // 0x800D33E0
@@ -121,7 +121,7 @@ void fn_800D33E0(void) {
 // 0x800D393C
 // Selects entry idx of the table at +0x13284 (entry size 0x1AC, count at +0x2CD8; out-of-range
 // requests use the base entry) and binds the object handle at +0x404 to it. Returns p.
-u8* fn_800D393C(u8* p, s32 idx) {
+u8* ObjDbSelectGraph(u8* p, s32 idx) {
     s32 count = *(s32*)(p + 0x2CD8);
     s32 sel;
     if (idx < 0) {

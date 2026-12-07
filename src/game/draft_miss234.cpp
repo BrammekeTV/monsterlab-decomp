@@ -1,5 +1,5 @@
 // Missing functions batch 234: experiment/lab UI refresh (ChallengeRefreshRewardScreen), world object slot setup
-// (GrowJuice_SetupZone), palette classification (WeldingPlate_ClassifyTexture), axis name lookup (fn_800D2D38) and the
+// (GrowJuice_SetupZone), palette classification (WeldingPlate_ClassifyTexture), axis name lookup (GestureTest_DirectionName) and the
 // combat HUD action name label (fn_80048CB4).
 #include "types.h"
 #include "game/part.h"
@@ -72,7 +72,7 @@ extern "C" {
 // 0x800D2D38
 // Name of the axis direction a vector points along ("Down", "Up", "Left", "Right", "Forward",
 // "Back"); anything else is formatted into the buffer at +0x200 as "x y z" and returned.
-const char* fn_800D2D38(u8* p, f32* v) {
+const char* GestureTest_DirectionName(u8* p, f32* v) {
     if (DirIs(v, 0.0f, -1.0f, 0.0f)) return "Down";
     if (DirIs(v, 0.0f, 1.0f, 0.0f)) return "Up";
     if (DirIs(v, 1.0f, 0.0f, 0.0f)) return "Left";

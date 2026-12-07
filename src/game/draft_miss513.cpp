@@ -50,7 +50,7 @@ u8* fn_800BFA58(u8* arg0, s32 arg1) {
 
 // 0x800DBC64
 // Deleting destructor: sets the vtable to lbl_8035FD14, calls its slot 0x90 with (this, del), frees if del > 0.
-u8* fn_800DBC64(u8* arg0, s32 arg1) {
+u8* GameCamera_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_8035FD14;
         (*(DtorFn*)(lbl_8035FD14 + 0x90))(arg0, arg1);

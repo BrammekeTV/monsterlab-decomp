@@ -18,8 +18,8 @@ void  ExperimentBase_Reset(u8* p);                                              
 s32   fn_8021F9B8(u8* p);                                               // 0x8021F9B8
 u8    fn_8022015C(u8* p);                                               // 0x8022015C
 void  SpiritDrumsMidi_Update(u8* p, f32 v);                                        // 0x800773CC
-u8*   fn_800D8F70(u8* a3, u8* a4);                                      // 0x800D8F70
-void  fn_800D9180(u8* a3, f32 f1);                                      // 0x800D9180
+u8*   PathCamera_GetPosition(u8* a3, u8* a4);                                      // 0x800D8F70
+void  PathCamera_SetTimeScale(u8* a3, f32 f1);                                      // 0x800D9180
 s32   fn_8007B318(u8* a3);                                              // 0x8007B318
 void  WeldingGun_PlaceAtAim(u8* a3, u8* a4);                                      // 0x8007B320
 void  fn_8007BED8(u8* a3);                                              // 0x8007BED8
@@ -211,23 +211,23 @@ s32 WeldingShakeThresholdBeaten(ScriptCtx* a0) {
 
 // 0x80079C78
 // Looks up the object at +0x758 and +0x75C of the global block at lbl_805FB140 and forwards
-// both to fn_800D8F70 and WeldingGun_PlaceAtAim with a scratch buffer.
+// both to PathCamera_GetPosition and WeldingGun_PlaceAtAim with a scratch buffer.
 void Welding_UpdateGunPos(u8* a) {
     (void)a;
     u8 tmp[0x10];
     u8* obj = *(u8**)lbl_805FB140;
     if (obj != NULL) {
-        fn_800D8F70(*(u8**)(obj + 0x758), tmp);
+        PathCamera_GetPosition(*(u8**)(obj + 0x758), tmp);
         WeldingGun_PlaceAtAim(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), tmp);
     }
 }
 
 // 0x80079D40
-// Sets the rate at +0x758 to 1.0 via fn_800D9180, sends event 0xCA90298E to the object at
+// Sets the rate at +0x758 to 1.0 via PathCamera_SetTimeScale, sends event 0xCA90298E to the object at
 // +0x75C, then calls fn_8007BED8 on it.
 void Welding_Reset(u8* p) {
     ExperimentBase_Reset(p);
-    fn_800D9180(*(u8**)(p + 0x758), lbl_805FD68C);
+    PathCamera_SetTimeScale(*(u8**)(p + 0x758), lbl_805FD68C);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0xCA90298Eu, 0, 0, 1, 0);
     fn_8007BED8(*(u8**)(p + 0x75C));
 }
@@ -238,7 +238,7 @@ void Welding_Reset(u8* p) {
 void fn_80079DA8(u8* p) {
     s32 idx = *(s32*)lbl_805FB124;
     f32 rate = ((f32*)lbl_803474B8)[idx];
-    fn_800D9180(*(u8**)(p + 0x758), rate);
+    PathCamera_SetTimeScale(*(u8**)(p + 0x758), rate);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0xF15918A6u, 0, 0, 1, 0);
 }
 
@@ -246,7 +246,7 @@ void fn_80079DA8(u8* p) {
 // Sets the rate at +0x758 to lbl_805FD68C, sends event 0xC608C842 to the object at +0x75C,
 // stores lbl_805FD68C at +0x110C, then calls fn_8007BED8 on the object.
 void fn_80079E20(u8* p) {
-    fn_800D9180(*(u8**)(p + 0x758), lbl_805FD68C);
+    PathCamera_SetTimeScale(*(u8**)(p + 0x758), lbl_805FD68C);
     EventSend(gEventMgr, *(u8**)(p + 0x75C), NULL, 0xC608C842u, 0, 0, 1, 0);
     *(f32*)(p + 0x110C) = lbl_805FD68C;
     fn_8007BED8(*(u8**)(p + 0x75C));

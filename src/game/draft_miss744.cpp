@@ -20,8 +20,8 @@ int  SysSprintf(char* buf, const char* fmt, ...);
 f32  cosf(f32 x);                                                    // 0x8033EC98 (MSL)
 f32  sinf(f32 x);                                                    // 0x8033F0A4 (MSL)
 
-void fn_800DF7C4(u8* p, f32 dt);                                     // 0x800DF7C4
-s32  fn_800DECD8(u8* p, f32 dt);                                     // 0x800DECD8
+void FreeLookCamera_ReadInput(u8* p, f32 dt);                                     // 0x800DF7C4
+s32  CameraMode_Update(u8* p, f32 dt);                                     // 0x800DECD8
 void fn_800E2E48(u8* p, f32 a, f32 b);                               // 0x800E2E48
 u8*  fn_801094F4(char* name, s32 flags);                             // 0x801094F4
 s32  fn_80109A0C(s32 id);                                            // 0x80109A0C
@@ -69,12 +69,12 @@ extern "C" {
 // 0x800DFC44
 // Moves the object along its velocity rotated by the orientation quaternion (q * v * q^-1) and
 // writes the facing vector (arg2) and the point 0.8 units behind the new position (arg1).
-s32 fn_800DFC44(u8* arg0, f32* arg1, f32* arg2, f32 farg0) {
+s32 FreeLookCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 farg0) {
     f32 q[4];
     f32 up[3];
     f32 v[3];
 
-    fn_800DF7C4(arg0, farg0);
+    FreeLookCamera_ReadInput(arg0, farg0);
     f32 sy = sinf(*(f32*)(arg0 + 0xC));
     f32 cy = cosf(*(f32*)(arg0 + 0xC));
     f32 sp = sinf(*(f32*)(arg0 + 0x10));
@@ -118,7 +118,7 @@ s32 fn_800DFC44(u8* arg0, f32* arg1, f32* arg2, f32 farg0) {
 // 0x800E3920
 // Eases the follow camera's yaw (+0xB4) toward the bearing to this object, clamped per step.
 s32 fn_800E3920(u8* arg0, f32 farg0) {
-    if (fn_800DECD8(arg0, farg0) == 0) return 0;
+    if (CameraMode_Update(arg0, farg0) == 0) return 0;
     if (*(u8*)(arg0 + 0x55) != 0) {
         u8* cam = *(u8**)(lbl_803C4298 + 8);
         f32 pos[3];

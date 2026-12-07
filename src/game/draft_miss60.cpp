@@ -50,7 +50,7 @@ void   SpawnEntity(void* a0);
 f32    Stitching_Slot_DistanceSqTo(u8* obj, f32* pos);                                 // 0x800C7408
 void   fn_800C719C(u8* entry);                                         // 0x800C719C
 
-s32    fn_800DE780(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
+s32    PointVsTaperedCapsule(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
 void   fn_800E6684(u8* self);                                          // 0x800E6684
 void   fn_800E6CD0(u8* self);                                          // 0x800E6CD0
 s32    fn_80109A0C(s32 id);                                            // 0x80109A0C
@@ -60,7 +60,7 @@ s32    fn_8012E420(u8* world, u8* obj, s32 a, s32 b);                  // 0x8012
 BOOL   ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
 
 void   fn_801B4EA4(u8* obj, s32 flag);                                 // 0x801B4EA4
-s32    fn_801D0C04(u8* obj, f64 dt);                                   // 0x801D0C04
+s32    VerletSystem_Step(u8* obj, f64 dt);                                   // 0x801D0C04
 
 u8*    fn_801DB2E4(u8* p, u32 key);                                    // 0x801DB2E4
 void*  fn_801DB194(u8* tmpl);                                          // 0x801DB194
@@ -231,7 +231,7 @@ u32 fn_800C8334(u8* self, u8* target, f32* pos) {
 // point count - 1) at +0xC, table at +8, total length at +0x20. Each segment holds the start
 // position (first segment from the point's +0xC, later ones start at previous start + delta),
 // the delta vector to the next point (+0xC..+0x14) and its length at +0x18.
-void fn_800D8D00(u8* self, u8** paths, u32 count) {
+void PathCamera_BuildSegments(u8* self, u8** paths, u32 count) {
     *(s32*)(self + 0xC) = 0;
     for (u32 i = 0; i < count; i++) {
         *(s32*)(self + 0xC) = *(s32*)(self + 0xC) + *(s32*)(paths[i] + 0x24) - 1;
@@ -270,7 +270,7 @@ void fn_800D8D00(u8* self, u8** paths, u32 count) {
 
 // 0x800DE678
 // Tests every segment (a byte pair of node indices at +0xC, count at +8, nodes of 0x14 bytes at
-// +4) with fn_800DE780 and keeps the hit with the smallest distance (float at +4 of the 5-float
+// +4) with PointVsTaperedCapsule and keeps the hit with the smallest distance (float at +4 of the 5-float
 // result block `best`, preset to 9999). Returns 1 if any segment hit.
 s32 fn_800DE678(u8* self, void* arg1, f32* best, f32 dt) {
     f32 hit[5];
@@ -281,7 +281,7 @@ s32 fn_800DE678(u8* self, void* arg1, f32* best, f32 dt) {
         u8* idx = *(u8**)(self + 0xC) + i * 2;
         u8* nodeA = nodes + idx[0] * 0x14;
         u8* nodeB = nodes + idx[1] * 0x14;
-        if (fn_800DE780(self, arg1, (f32*)(nodeA + 4), (f32*)(nodeB + 4), hit, dt,
+        if (PointVsTaperedCapsule(self, arg1, (f32*)(nodeA + 4), (f32*)(nodeB + 4), hit, dt,
                         *(f32*)(nodeA + 0x10), *(f32*)(nodeB + 0x10)) != 0 &&
             hit[1] < best[1]) {
             found = 1;
@@ -355,7 +355,7 @@ void fn_800E6468(u8* self, f32 dt) {
 // counts down the timer at +0x44 (dt clamped to 0..1/30 s); when it expires picks a random
 // entry with a zero state byte (+0x24, up to 5 tries) and a new timer of 3..10 s. The picked
 // entry's vector at +0x18 is offset by random amounts in [20, 100] * scale (+0x3C) for the
-// duration of fn_801D0C04 and then restored. Sets +0x48 to 1.
+// duration of VerletSystem_Step and then restored. Sets +0x48 to 1.
 void fn_8010A76C(u8* self, f32 dt) {
     if ((*(s32*)(self + 0x30) & 2) == 0) return;
     f32 d = 0.0f;
@@ -397,7 +397,7 @@ void fn_8010A76C(u8* self, f32 dt) {
         f32 oz = lo + (hi - lo) * (2.3283064e-10f * r3);
         *(f32*)(e + 0x20) = *(f32*)(e + 0x20) + oz;
     }
-    fn_801D0C04(self, d);
+    VerletSystem_Step(self, d);
     if (pick >= 0) {
         u8* e = *(u8**)self + pick * 0x28;
         *(f32*)(e + 0x18) = saved[0];

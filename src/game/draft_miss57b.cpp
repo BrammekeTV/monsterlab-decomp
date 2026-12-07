@@ -25,7 +25,7 @@ void fn_800DE5B4(u8* p);                                   // 0x800DE5B4
 
 u8 Token_IsMoving(u8* a3);                                    // 0x80076B9C
 void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
-void fn_800D8D00(u8* obj, void* a1, s32 a2);               // 0x800D8D00
+void PathCamera_BuildSegments(u8* obj, void* a1, s32 a2);               // 0x800D8D00
 void HudShowConversation(void* hud, s32 conversation);     // 0x8001B0B8
 
 // Globals (addresses as in symbols.txt).
@@ -281,7 +281,7 @@ u8* fn_800D85CC(u8* arg0, s32 arg1) {
 }
 
 // 0x800D8A40
-void fn_800D8A40(u8* arg0, s32 arg1) {
+void PathCamera_Delete(u8* arg0, s32 arg1) {
     u8* temp;
 
     if (arg0 != NULL) {
@@ -303,7 +303,7 @@ void fn_800D8A40(u8* arg0, s32 arg1) {
 }
 
 // 0x800D8FC4
-s32 fn_800D8FC4(u8* arg0, void* arg1, s32 arg2) {
+s32 PathCamera_RebuildSegments(u8* arg0, void* arg1, s32 arg2) {
     u8* temp = *(u8**)(arg0 + 0x8);
     s32 (*vfn)(u8*);
 
@@ -311,7 +311,7 @@ s32 fn_800D8FC4(u8* arg0, void* arg1, s32 arg2) {
         BufferFree(temp);
         *(void**)(arg0 + 0x8) = NULL;
     }
-    fn_800D8D00(arg0, arg1, arg2);
+    PathCamera_BuildSegments(arg0, arg1, arg2);
     vfn = *(s32 (**)(u8*))(*(u8**)arg0 + 0x94);
     return vfn(arg0);
 }
@@ -326,7 +326,7 @@ void fn_800DEC28(u8* arg0, void* arg1) {
 }
 
 // 0x800E4F84
-void fn_800E4F84(u8* arg0) {
+void CIAnimatedProp_StartInfluenceBlend(u8* arg0) {
     u8* world;
     s32 zi;
     s32 k;

@@ -76,11 +76,11 @@ extern "C" void fn_800C8E50(u8* a3) {
 }
 
 // 0x800D162C
-extern "C" void fn_800D162C(u8* a3) {
+extern "C" void GestureTest_Reset(u8* a3) {
     ExperimentBase_Reset(a3);
 }
 
 // 0x800D1630
-extern "C" void fn_800D1630(u8* a3, f32 f1) {
+extern "C" void GestureTest_UpdateHints(u8* a3, f32 f1) {
     ExperimentBase_UpdateHints(a3, f1);
 }

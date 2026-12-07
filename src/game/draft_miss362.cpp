@@ -155,7 +155,7 @@ void fn_801B3494(u8* o0, f32 dt) {
 
 // 0x801D022C
 // Fills a 4-float vector with uniform randoms in [lo, hi].
-void fn_801D022C(u8* out, f32 lo, f32 hi) {
+void Vec4RandomRange(u8* out, f32 lo, f32 hi) {
     *(f32*)(out + 0x0) = lo + ((hi - lo) * (2.3283064e-10f * (f32)RandomU32()));
     *(f32*)(out + 0x4) = lo + ((hi - lo) * (2.3283064e-10f * (f32)RandomU32()));
     *(f32*)(out + 0x8) = lo + ((hi - lo) * (2.3283064e-10f * (f32)RandomU32()));
@@ -164,7 +164,7 @@ void fn_801D022C(u8* out, f32 lo, f32 hi) {
 
 // 0x801D0398
 // Fills a 4-float vector with uniform randoms in [-r, +r] where r is the matching float of arg1.
-void fn_801D0398(u8* out, u8* range) {
+void Vec4RandomSpread(u8* out, u8* range) {
     f32 r;
     r = *(f32*)(range + 0x0);
     *(f32*)(out + 0x0) = (r * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - r;

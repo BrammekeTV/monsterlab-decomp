@@ -127,7 +127,7 @@ void   BufferFree(void* p);
 
 void   operator_delete(void* p);
 
-void fn_800D9044(u8* p, f32 delta);                                                        // 0x800D9044
+void PathCamera_Advance(u8* p, f32 delta);                                                        // 0x800D9044
 }
 
 extern u8 lbl_8040D500[];         // record used by the transform helpers
@@ -145,7 +145,7 @@ f64 fn_8033E8EC(f64 x);                 // 0x8033E8EC
 
 void CameraSetFov(void* camera, f32 fov);   // 0x801D8ACC
 
-s32 fn_800D8FC4(u8* arg0, void* arg1, s32 arg2);   // 0x800D8FC4
+s32 PathCamera_RebuildSegments(u8* arg0, void* arg1, s32 arg2);   // 0x800D8FC4
 
 extern u8 lbl_8047C640[];               // 0x8047C640 (camera)
 
@@ -231,9 +231,9 @@ extern "C++" void* gScreenSets;   // 0x805FB654
 extern "C" {
 void* MemAllocDefault(u32 size);                                                              // 0x801D4650
 
-u8*   fn_800D887C(u8* arg0, u8* arg1, s32 arg2);                                              // 0x800D887C
+u8*   PathCamera_Create(u8* arg0, u8* arg1, s32 arg2);                                              // 0x800D887C
 
-u8*   fn_800D8F70(u8* a, u8* out);                                                            // 0x800D8F70
+u8*   PathCamera_GetPosition(u8* a, u8* out);                                                            // 0x800D8F70
 
 f32   fn_801D8AD4(u8* p);                                                                     // 0x801D8AD4
 
@@ -474,7 +474,7 @@ void Welding_SetupCamera(u8* arg0) {
     u8* cam = (u8*)MemAllocDefault(0x40);
     *(u8**)(arg0 + 0x758) = cam;
     if (cam != NULL) {
-        fn_800D887C(cam, (u8*)sp18, *(s32*)(arg0 + 0x8C) + 2);
+        PathCamera_Create(cam, (u8*)sp18, *(s32*)(arg0 + 0x8C) + 2);
         *(u8**)(cam + 0x0) = lbl_8035ADA0;
         *(f32*)(cam + 0x24) = 0.0f;
         *(f32*)(cam + 0x28) = 11.25f;
@@ -487,7 +487,7 @@ void Welding_SetupCamera(u8* arg0) {
     u8* c2 = *(u8**)(arg0 + 0x758);
     (*(VirtFloatFn*)(*(u8**)c2 + 0x98))(c2, 0.0f);
     if (*(u8**)lbl_805FB140 != NULL) {
-        fn_800D8F70(*(u8**)(*(u8**)lbl_805FB140 + 0x758), sp8);
+        PathCamera_GetPosition(*(u8**)(*(u8**)lbl_805FB140 + 0x758), sp8);
         WeldingGun_PlaceAtIntroPos(*(u8**)(*(u8**)lbl_805FB140 + 0x75C), sp8);
     }
 }
@@ -732,7 +732,7 @@ void Welding_ResetPlates(u8* arg0) {
     f32 b = 0.63661975f * a;
     f32 c = 2.0f * b;
     lbl_805FB144 = 90.0f * c;
-    fn_800D8FC4(node, list, count);
+    PathCamera_RebuildSegments(node, list, count);
 }
 
 // 0x80079440
@@ -845,7 +845,7 @@ void WeldingCamera_UpdatePosition(u8* arg0, f32 dt) {
     f32 y;
     f32 z;
 
-    fn_800D9044(arg0, dt);  // f1 passes through untouched (vtable slot 0x98 callers load it)
+    PathCamera_Advance(arg0, dt);  // f1 passes through untouched (vtable slot 0x98 callers load it)
     e = *(u8**)(arg0 + 0x8) + *(s32*)(arg0 + 0x10) * 0x1C;
     t = *(f32*)(arg0 + 0x14) / *(f32*)(e + 0x18);
     x = *(f32*)(e + 0x0) + *(f32*)(e + 0xC) * t + *(f32*)(arg0 + 0x24);

@@ -257,7 +257,7 @@ void fn_800D8280(u8* arg0) {
 // 0x800DEC78
 // Constructor: sets the vtable, initialises the subobject at +0xC, stores the owner at +8 and
 // zeroes three floats. Returns the object.
-u8* fn_800DEC78(u8* arg0, s32 arg1) {
+u8* CameraMode_Construct(u8* arg0, s32 arg1) {
     *(void**)arg0 = lbl_8035FDF8;
     fn_800DE5B4(arg0 + 0xC);
     *(s32*)(arg0 + 0x8) = arg1;
@@ -270,7 +270,7 @@ u8* fn_800DEC78(u8* arg0, s32 arg1) {
 // 0x800E03F0
 // Switches the object's state (+0xD4) unless locked (+0x60): state 0 re-arms from states 2/3,
 // state 2 and 3 snapshot the position floats and reset the motion fields.
-void fn_800E03F0(u8* arg0, s32 arg1) {
+void FollowCamera_SetState(u8* arg0, s32 arg1) {
     s32 old = *(s32*)(arg0 + 0xD4);
     if (old != arg1 && *(u8*)(arg0 + 0x60) == 0) {
         if (arg1 == 0) {

@@ -73,7 +73,7 @@ void ClearMonster(void) {
 // 0x800E4E80
 // Plays clip `clip` on the animation of the object at +0x58, flags the clip (+0xC |= 0x10000),
 // resets the playing state and clears the link at +0x78.
-void fn_800E4E80(u8* obj, s32 clip) {
+void CIAnimatedProp_PlayClip(u8* obj, s32 clip) {
     u8* cam = *(u8**)(lbl_803C4298 + 4);
     (*(ObjFn*)(*(u8**)cam + 0x10))(cam);
     s32 handle = fn_801ED538(obj + 0x58);

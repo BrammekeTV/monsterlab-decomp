@@ -97,7 +97,7 @@ u8*   fn_801CE49C(u8* node);                                      // 0x801CE49C 
 void  fn_801CE4A4(u8* out, u8* obj);                              // 0x801CE4A4
 u8*   fn_801CE53C(u8* a);                                         // 0x801CE53C (a + 0x60)
 u8*   fn_801CE544(u8* a);                                         // 0x801CE544 (a + 0x70)
-void  fn_801CE54C(u8* out, u8* in, f32* lo, f32* hi);             // 0x801CE54C (per-component clamp)
+void  Vec4ClampBetween(u8* out, u8* in, f32* lo, f32* hi);             // 0x801CE54C (per-component clamp)
 f32   fn_801CE6D0(u8* proto);                                     // 0x801CE6D0
 void  fn_801CE6D8(f32* out, f32* in);                             // 0x801CE6D8 (sin(pi/2 * in))
 u8*   fn_801CE718(u8* proto);                                     // 0x801CE718 (proto + 0x1C)
@@ -755,7 +755,7 @@ void fn_801CD790(u8* obj, u8* mgr, f32 dt) {
             f32 sp40, sp44, sp1B0[4];
             ScalarSet(&sp40, 1.0f);
             ScalarSet(&sp44, 0.0f);
-            fn_801CE54C((u8*)sp1B0, fn_801CC8E4(node), &sp44, &sp40);   // clamp the color to 0..1
+            Vec4ClampBetween((u8*)sp1B0, fn_801CC8E4(node), &sp44, &sp40);   // clamp the color to 0..1
             fn_8015EC78(fn_801CC8E4(node), (u8*)sp1B0);
         }
 

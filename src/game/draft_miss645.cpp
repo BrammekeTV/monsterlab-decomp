@@ -275,7 +275,7 @@ void Stitching_SetupCamera(u8* arg0) {
 // Free-look camera step: reads the pad stick, turns it into yaw/pitch deltas (or, with the other
 // held buttons, into a pan velocity), clamps yaw to +-pi and pitch to +-85 degrees, and blends
 // the pan velocity at +0x20..+0x28 toward the target.
-void fn_800DF7C4(u8* arg0, f32 dt) {
+void FreeLookCamera_ReadInput(u8* arg0, f32 dt) {
     f32 yawIn = lbl_805FE830;
     f32 pitchIn = yawIn;
     f32 pan[3];

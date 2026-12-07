@@ -49,7 +49,7 @@ u32 fn_8021F7E8(u8* p);                     // 0x8021F7E8
 u32 fn_8021F7C0(u8* p);                     // 0x8021F7C0
 void fn_8021F94C(u8* p, f32 v);             // 0x8021F94C
 void fn_8014474C(u8* src, f32* out);        // 0x8014474C
-u8* fn_800D8F70(u8* a, u8* out);            // 0x800D8F70
+u8* PathCamera_GetPosition(u8* a, u8* out);            // 0x800D8F70
 void fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3); // 0x800D8CB0
 f32 fn_800D8F90(u8* a);                     // 0x800D8F90
 f32 WeldingMeter_GetScaledValue(s32 h);                     // 0x8007CF94
@@ -223,7 +223,7 @@ void fn_80077218(u8* arg0) {
 void Welding_UpdateGame(u8* arg0, f32 farg0) {
     f32 sp14, spC, sp10, sp8;
     u8 sp18[16];
-    fn_800D8F70(*(u8**)(arg0 + 0x758), sp18);
+    PathCamera_GetPosition(*(u8**)(arg0 + 0x758), sp18);
     fn_800D8CB0(*(u8**)(arg0 + 0x758), &sp14, &spC, &sp10, &sp8);
     for (s32 i = *(s32*)(arg0 + 0x250); i < *(s32*)(arg0 + 0x8C); i++) {
         u8* p = *(u8**)(arg0 + i * 4 + 0x90);

@@ -267,7 +267,7 @@ void fn_800DD3D4(u8* arg0, u8* arg1, u8* arg2) {
 // 0x800DF630
 // Sets arg0 from the quaternion's axis: yaw (+0xC), pitch (+0x10), then a point at arg1
 // offset by 0.8 times the axis (+0x14..+0x1C), clearing +0x20, +0x24 and +0x28.
-void fn_800DF630(u8* arg0, u8* arg1, u8* quat) {
+void FreeLookCamera_SetPose(u8* arg0, u8* arg1, u8* quat) {
     Vec3 axis = QuatGetAxisY((const Quat*)quat);
     f32 len2;
     f32 len = 0.0f;

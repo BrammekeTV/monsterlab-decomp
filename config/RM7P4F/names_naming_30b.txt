@@ -1,0 +1,11 @@
+# naming_30b: names from reading the code/asm (old new  # evidence)
+fn_801CE54C Vec4ClampBetween  # clamps the four floats of a vector into the range between two scalars (either order) and stores them
+fn_801CEC68 Particle_InitFromEmitter  # initialises a freshly spawned particle from its emitter's definition: start position by shape, velocity, color, size, life, spin
+fn_801CFEF4 Vec4RandomBetween  # out = min + (max - min) * rand for each of the four floats
+fn_801D0084 Vec4IsNearZero  # returns 1 if all four floats lie between the two near-zero constants
+fn_801D0114 Vec3RandomRange  # fills the three floats with random values in [lo, hi)
+fn_801D022C Vec4RandomRange  # fills the four floats with uniform randoms in [lo, hi]
+fn_801D0398 Vec4RandomSpread  # fills the four floats with uniform randoms in [-r, +r], r from the matching float of the second vector
+fn_801D09B0 Vec4RandomUnit  # random vec4 in [-1, 1] with the xyz part normalised
+fn_801D0C04 VerletSystem_Step  # Verlet step for every 0x28-byte particle: pos += (pos - prev) + accel * dt^2, then the constraint pass
+fn_801D0DDC VerletSystem_Relax  # constraint relaxation for the same system: distance springs, anchors, accel springs, sphere colliders

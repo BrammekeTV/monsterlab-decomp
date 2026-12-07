@@ -6,7 +6,7 @@ extern "C" {
 
 f32  cosf(f32 x);                                           // 0x8033EC98 (MSL)
 
-void fn_800D28B8(u8* p);                                    // 0x800D28B8
+void GestureTest_PickOrthogonalDir(u8* p);                                    // 0x800D28B8
 void fn_801F9164(u8* p, f32 v);                             // 0x801F9164
 void fn_801F6B78(u8* p, f32* v);                            // 0x801F6B78
 u8*  fn_801B3308(void);                                     // 0x801B3308
@@ -83,7 +83,7 @@ static bool RingSlotsOrtho(u8* p) {
 
 // Advances the slot index [+0x180] (wrapping at 6) up to three times until the slots are
 // near-orthogonal, then feeds that slot's vector to the members at +0x150C and +0x2908; when none
-// qualifies, falls back to fn_800D28B8.
+// qualifies, falls back to GestureTest_PickOrthogonalDir.
 static void RingAdvanceAndFeed(u8* p) {
     s32 n;
     for (n = 0; n < 3; n++) {
@@ -101,7 +101,7 @@ static void RingAdvanceAndFeed(u8* p) {
             return;
         }
     }
-    fn_800D28B8(p);
+    GestureTest_PickOrthogonalDir(p);
 }
 
 typedef void (*VCallVec)(u8*, f32*);
@@ -110,7 +110,7 @@ typedef void (*VCallVec)(u8*, f32*);
 // Resets the member records (flags to 1/0), steps the current-direction index
 // [+0x184], finds a new orthogonal slot for the +0x180 index, broadcasts the current direction to
 // the members at +0x1464/+0x150C/+0x2860/+0x2908 and re-registers all 23 members in the list.
-void fn_800D0DC0(u8* p) {
+void GestureTest_Init(u8* p) {
     f32 v[3];
     u8* cur;
 

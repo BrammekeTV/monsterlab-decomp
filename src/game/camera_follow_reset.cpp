@@ -9,12 +9,12 @@ extern u8 lbl_803C4298[];                      // 0x803C4298 (+8: the camera obj
 }
 
 // 0x800E02A8
-// Slot 0x24 of the state object at camera+0x68, called from the camera reset (fn_800DBEF0) with
+// Slot 0x24 of the state object at camera+0x68, called from the camera reset (GameCamera_Reset) with
 // the eye position. The look-at point is the camera's target position raised by 1.3; it goes to
 // 0x24 and 0x30, the eye to 0x18, and 0x4C is the heading from the eye to the look-at point
 // (atan2(dy, dx)). The rest of the state is set to its defaults (0x68 = 0.5235988, 30 degrees;
 // 0x6C and 0x70 = 12.5; 0x48 = 1.3; 0xC0 = 1.0).
-extern "C" void fn_800E02A8(u8* st, const f32* eye) {
+extern "C" void FollowCamera_SetPose(u8* st, const f32* eye) {
     f32 at[3];
     fn_800DE28C((u8*)at, *(u8**)(lbl_803C4298 + 0x8), 1.3f);
     *(f32*)(st + 0x24) = at[0];

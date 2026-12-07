@@ -7,7 +7,7 @@
 // Writes the three axes (columns) and the position as 12 floats. The quaternion is divided by
 // its squared length (as in the original; a unit quaternion is unchanged); a zero quaternion
 // gives the identity.
-extern "C" void fn_800DBD10(u8* obj, f32* out) {
+extern "C" void GameCamera_GetMatrix(u8* obj, f32* out) {
     const f32* t = *(const f32**)(obj + 4);
     f32 x = t[3], y = t[4], z = t[5], w = t[6];
     f32 len2 = w * w + (z * z + (x * x + y * y));

@@ -9,7 +9,7 @@ For such a site the callee is known: the function in that slot of the same vtabl
 
   args    the site's argument layout does not fit the callee's C signature and a float is involved, or
           the callee takes more arguments than the site passes. On the PowerPC a float that is still in
-          f1 reaches the callee without being named (fn_800D8FA0 tail-called the path camera's update
+          f1 reaches the callee without being named (PathCamera_Restart tail-called the path camera's update
           with the 0.0f it had just stored: the draft passed nothing, and on the PC the update read its
           time step from a stray stack word). Either the site must pass it or the callee does not read it.
   return  the site reads a float result and the callee is not a float function in C, or the other way

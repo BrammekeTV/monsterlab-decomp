@@ -8,7 +8,7 @@ void* SpawnHelper(void* owner, s32 arg);                                    // 0
 int   SysSprintf(char* buf, const char* fmt, ...);                          // 0x80142EF8
 s32   fn_80065200(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 u8*   ExperimentBase_Construct(u8* self, s32 n);                                         // 0x8006FA74 (base ctor, returns self)
-void  fn_800D0DC0(u8* p);                                                   // 0x800D0DC0
+void  GestureTest_Init(u8* p);                                                   // 0x800D0DC0
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                               // 0x801B55F4
 void* fn_801B7198(void* anim, s32 a);                                       // 0x801B7198
 u8*   fn_801BE620(u8* list, s32 a, u8* b, u8* c, s32 d, s32 e);             // 0x801BE620 (spawns a list entry, returns it)
@@ -241,7 +241,7 @@ u8* fn_800D02C0(u8* self) {
         *(f32*)(self + kAxisOff[i] + 8) = n[2];
     }
 
-    fn_800D0DC0(self);
+    GestureTest_Init(self);
     return self;
 }
 

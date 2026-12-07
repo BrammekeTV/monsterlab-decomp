@@ -519,7 +519,7 @@ s32 rand(void);
 
 void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);                    // 0x801BA2FC
 
-s32   fn_800D3C60(void* db, void* path, f32 a, f32 b);             // 0x800D3C60
+s32   ObjDbReleasePath(void* db, void* path, f32 a, f32 b);             // 0x800D3C60
 
 void  fn_801B1778(void* p, s32 a);                                  // 0x801B1778
 
@@ -614,7 +614,7 @@ s32  GameEntity_Activate(u8* obj, s32 a);                                  // 0x
 
 typedef void (*VFn_pfff)(u8*, f32*, f32*, f32*);
 
-u8*    fn_800D3AC4(u8* db, f32* pos);                                     // 0x800D3AC4
+u8*    ObjDbBindNearestNode(u8* db, f32* pos);                                     // 0x800D3AC4
 
 u32    fn_800D5660(u8* a3);                                               // 0x800D5660
 
@@ -1673,7 +1673,7 @@ extern "C" {
 // Binds the nearest free slot of the object database to the object (once) and caches its fields.
 void CharacterBindNearestNode(u8* arg0) {
     if (gObjDb != NULL && *(s32*)(arg0 + 0xA00) == 0 && *(u8*)(arg0 + 0x6B8) != 0) {
-        u8* slot = fn_800D3AC4((u8*)gObjDb, *(f32**)(arg0 + 0x4));
+        u8* slot = ObjDbBindNearestNode((u8*)gObjDb, *(f32**)(arg0 + 0x4));
         *(u8**)(arg0 + 0xA00) = slot;
         if (slot != NULL) {
             *(s32*)(arg0 + 0x87C) = fn_800D56C0(slot);
@@ -3567,7 +3567,7 @@ void CharacterBase_Die(u8* arg0) {
     if (gObjDb != NULL) {
         void* entry = *(void**)(arg0 + 0xA00);
         if (entry != NULL) {
-            fn_800D3C60(gObjDb, entry, 0.0f, 0.0f);  // f1/f2 are leftovers in the asm: pass 0
+            ObjDbReleasePath(gObjDb, entry, 0.0f, 0.0f);  // f1/f2 are leftovers in the asm: pass 0
             *(void**)(arg0 + 0xA00) = NULL;
         }
     }
