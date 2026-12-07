@@ -4,7 +4,7 @@
 
 extern "C" {
 u8*  GameEntity_Delete(u8* p, s32 del);                  // 0x80062CE0 (base dtor)
-u8*  fn_800DE5E4(u8* p, s32 del);                  // 0x800DE5E4 (base dtor)
+u8*  SphereGraph_Delete(u8* p, s32 del);                  // 0x800DE5E4 (base dtor)
 void fn_80128C20(void* world);                     // 0x80128C20
 s32  fn_8003E560(s32 idx);                         // 0x8003E560
 void BattleScene_Update(u8* p, f32 dt);                   // 0x80040E4C
@@ -18,7 +18,7 @@ extern "C" {
 
 // 0x800BF69C
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800BF69C(u8* p, s32 del) {
+u8* Entity_MysticBrewVortex_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -30,7 +30,7 @@ u8* fn_800BF69C(u8* p, s32 del) {
 
 // 0x800CD944
 // Deleting destructor: base dtor on the object, then free if del > 0.
-u8* fn_800CD944(u8* p, s32 del) {
+u8* StitchingBackground_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -42,9 +42,9 @@ u8* fn_800CD944(u8* p, s32 del) {
 
 // 0x800DF4F0
 // Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
-u8* fn_800DF4F0(u8* p, s32 del) {
+u8* CIFixedEyeLook_Delete(u8* p, s32 del) {
     if (p != NULL) {
-        fn_800DE5E4(p + 0xC, -1);
+        SphereGraph_Delete(p + 0xC, -1);
         if (del > 0) {
             operator_delete(p);
         }

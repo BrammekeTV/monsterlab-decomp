@@ -47,7 +47,7 @@ u8*   Challenge_Delete(u8* p, s32 del);
 
 void  fn_801B3378(u8* p, u8* key);
 
-u8*   fn_801F6238(u8* p, s32 del);
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);
 }
 
 typedef void (*VFnVoidS32)(u8*, s32);
@@ -521,7 +521,7 @@ u8 * ScrubChallenge_Delete(u8 * p, s32 del) {
         if (gLab != NULL) {
             *(s32*)((u8*)gLab + 0x64) = -1;
         }
-        fn_801F6238(p + 0x90, -1);
+        ScreenspacePositionDetector_Delete(p + 0x90, -1);
         Challenge_Delete(p, 0);
         if (del > 0) {
             operator_delete(p);

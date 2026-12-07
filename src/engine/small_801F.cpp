@@ -7,11 +7,11 @@ typedef void (*VFnP)(void*, void*);
 
 extern "C" {
 void    operator_delete(void* p);                                    // 0x801D426C
-u8*     fn_801B3604(u8* p, s32 del);                                 // 0x801B3604 (deleting dtor)
+u8*     PositionDetector_Delete(u8* p, s32 del);                                 // 0x801B3604 (deleting dtor)
 void    fn_80146F50(u8* p, s32 a);                                   // 0x80146F50 (base dtor)
 u8*     fn_80146FD8(u8* p, s32 a);                                   // 0x80146FD8 (base dtor)
 u8*     fn_80147150(u8* p, s32 a);                                   // 0x80147150 (base dtor)
-u8*     fn_801FA82C(u8* p, s32 del);                                 // 0x801FA82C (deleting dtor)
+u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA82C (deleting dtor)
 s32     fn_801F5294(s32 idx);                                        // 0x801F5294
 void    fn_801F5E3C(void* a, const void* b, s32 c);                  // 0x801F5E3C (leaf in src/leaf, takes args here)
 void*   EventPost(s32 id, void* sender);                             // 0x801F3918
@@ -134,50 +134,50 @@ void fn_801F5E50(u8* out, f32 dz) {
 }
 
 // 0x801F6238
-// Deleting destructor: base dtor fn_801B3604 with 0, then frees if del > 0.
-u8* fn_801F6238(u8* p, s32 del) {
+// Deleting destructor: base dtor PositionDetector_Delete with 0, then frees if del > 0.
+u8* ScreenspacePositionDetector_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801B3604(p, 0);
+        PositionDetector_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x801F71E8
-// Deleting destructor: base dtor fn_801B3604 with 0, then frees if del > 0.
-u8* fn_801F71E8(u8* p, s32 del) {
+// Deleting destructor: base dtor PositionDetector_Delete with 0, then frees if del > 0.
+u8* TiltDetector_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801B3604(p, 0);
+        PositionDetector_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x801F69B8
-// Deleting destructor: base dtor fn_801F71E8 with 0, then frees if del > 0.
-u8* fn_801F69B8(u8* p, s32 del) {
+// Deleting destructor: base dtor TiltDetector_Delete with 0, then frees if del > 0.
+u8* PlanarTiltDetector_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801F71E8(p, 0);
+        TiltDetector_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x801F858C
-// Deleting destructor: base dtor fn_801FA82C with 0, then frees if del > 0.
-u8* fn_801F858C(u8* p, s32 del) {
+// Deleting destructor: base dtor AccelerometerMotionRecognizer_Delete with 0, then frees if del > 0.
+u8* MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801FA82C(p, 0);
+        AccelerometerMotionRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x801F81E0
-// Deleting destructor: base dtor fn_801F858C with 0, then frees if del > 0.
-u8* fn_801F81E0(u8* p, s32 del) {
+// Deleting destructor: base dtor MultidirectionalSpikeRecognizer_Delete with 0, then frees if del > 0.
+u8* AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801F858C(p, 0);
+        MultidirectionalSpikeRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -218,10 +218,10 @@ void fn_801F900C(u8* p, const u8* src) {
 }
 
 // 0x801F94EC
-// Deleting destructor: base dtor fn_801F858C with 0, then frees if del > 0.
-u8* fn_801F94EC(u8* p, s32 del) {
+// Deleting destructor: base dtor MultidirectionalSpikeRecognizer_Delete with 0, then frees if del > 0.
+u8* DirectionalSpikeRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801F858C(p, 0);
+        MultidirectionalSpikeRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -260,10 +260,10 @@ void    fn_801F5E48(void* a, s32 b);                                 // 0x801F5E
 void    fn_801F8238(u8* p, s32 a4);                                  // 0x801F8238
 void    fn_801F95F0(u8* p, f32 dt);                                  // 0x801F95F0
 u8*     fn_801B365C(u8* p, s32 a4);                                  // 0x801B365C (small_801B.cpp)
-u8*     fn_801B36A8(u8* p, s32 del);                                 // 0x801B36A8 (small_801B.cpp)
+u8*     MotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801B36A8 (small_801B.cpp)
 u8*     fn_801FA7CC(u8* p, s32 a4);                                  // 0x801FA7CC (defined below)
 u8*     fn_801F9544(u8* p, s32 a4);                                  // 0x801F9544 (defined below)
-u8*     fn_801FA82C(u8* p, s32 del);                                 // 0x801FA82C (defined below)
+u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA82C (defined below)
 
 // 0x801F005C
 // Reads a float from the text at s (skipping leading spaces and '=') into the record at +0x8.
@@ -467,10 +467,10 @@ u8* fn_801F9544(u8* p, s32 a4) {
 }
 
 // 0x801F9598
-// Deleting destructor: base dtor fn_801FA82C with 0, then frees if del > 0.
-u8* fn_801F9598(u8* p, s32 del) {
+// Deleting destructor: base dtor AccelerometerMotionRecognizer_Delete with 0, then frees if del > 0.
+u8* SpikeRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801FA82C(p, 0);
+        AccelerometerMotionRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -487,10 +487,10 @@ u8* fn_801F9C2C(u8* p, s32 a4) {
 }
 
 // 0x801F9C78
-// Deleting destructor: base dtor fn_801F9598 with 0, then frees if del > 0.
-u8* fn_801F9C78(u8* p, s32 del) {
+// Deleting destructor: base dtor SpikeRecognizer_Delete with 0, then frees if del > 0.
+u8* ShakeRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801F9598(p, 0);
+        SpikeRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -508,10 +508,10 @@ void fn_801F9CD0(u8* p, f32 dt) {
 }
 
 // 0x801FA048
-// Deleting destructor: base dtor fn_801FA82C with 0, then frees if del > 0.
-u8* fn_801FA048(u8* p, s32 del) {
+// Deleting destructor: base dtor AccelerometerMotionRecognizer_Delete with 0, then frees if del > 0.
+u8* CyclicRotationRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801FA82C(p, 0);
+        AccelerometerMotionRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -530,10 +530,10 @@ u8* fn_801FA7CC(u8* p, s32 a4) {
 }
 
 // 0x801FA82C
-// Deleting destructor: base dtor fn_801B36A8 with 0, then frees if del > 0.
-u8* fn_801FA82C(u8* p, s32 del) {
+// Deleting destructor: base dtor MotionRecognizer_Delete with 0, then frees if del > 0.
+u8* AccelerometerMotionRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801B36A8(p, 0);
+        MotionRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -549,10 +549,10 @@ u8* fn_801FA884(u8* p, s32 a4) {
 }
 
 // 0x801FA8C8
-// Deleting destructor: base dtor fn_801FA82C with 0, then frees if del > 0.
-u8* fn_801FA8C8(u8* p, s32 del) {
+// Deleting destructor: base dtor AccelerometerMotionRecognizer_Delete with 0, then frees if del > 0.
+u8* DirectionalMotionRecognizer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_801FA82C(p, 0);
+        AccelerometerMotionRecognizer_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

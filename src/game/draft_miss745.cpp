@@ -49,7 +49,7 @@ extern "C" {
 // UI model element update: base update, then (flag 0x20) copies its colour to the child at +0x190
 // when the packed RGBA differs and notifies via the vtable (+0x2C/+0x30 with 0x20); (flag 0x10)
 // renders the child with the element's matrix at +0xF0, position at +0x15C and updates it.
-s32 fn_801A7EA0(u8* arg0, f32 farg0) {
+s32 UIGridHighlight_Update(u8* arg0, f32 farg0) {
     UIElement_Update(arg0, farg0);
     if (*(s32*)(arg0 + 0x64) & 0x20) {
         u8* child = *(u8**)(arg0 + 0x190);

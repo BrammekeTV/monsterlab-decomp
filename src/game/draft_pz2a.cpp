@@ -16,7 +16,7 @@ s32 fn_801EE394(u8* arg0, const char* name);                                  //
 void    BufferFree(void* p);                                    // 0x801D4980
 void    operator_delete(void* p);                               // 0x801D426C
 u8*     fn_801FA7CC(u8* p, s32 a4);                             // 0x801FA7CC
-u8*     fn_801FA82C(u8* p, s32 del);                            // 0x801FA82C (deleting dtor)
+u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                            // 0x801FA82C (deleting dtor)
 }
 
 typedef void (*VoidFn)(void);
@@ -128,9 +128,9 @@ void fn_801EE4B8(u8* arg0) {
 
 // 0x801F7920
 // Releases the two buffers held by the object (at +0x120 and +0x10C), clears the fields
-// that describe them, runs fn_801FA82C on the object and frees it when arg1 > 0.
+// that describe them, runs AccelerometerMotionRecognizer_Delete on the object and frees it when arg1 > 0.
 // Returns arg0.
-u8* fn_801F7920(u8* arg0, s32 arg1) {
+u8* ThrowRecognizer_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         u8* buf = *(u8**)(arg0 + 0x120);
         if (buf != NULL) {
@@ -152,7 +152,7 @@ u8* fn_801F7920(u8* arg0, s32 arg1) {
         *(s32*)(arg0 + 0x104) = 0;
         *(s32*)(arg0 + 0x108) = 0;
 
-        fn_801FA82C(arg0, 0);
+        AccelerometerMotionRecognizer_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -175,11 +175,11 @@ void fn_801FAAE0(u8* arg0, s32 arg1) {
 }
 
 // 0x801FAB3C
-// Deleting destructor: base cleanup fn_801FA82C with del 0, then operator_delete when arg1 > 0.
+// Deleting destructor: base cleanup AccelerometerMotionRecognizer_Delete with del 0, then operator_delete when arg1 > 0.
 // Returns arg0.
-u8* fn_801FAB3C(u8* arg0, s32 arg1) {
+u8* DrumMotionRecognizer_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
-        fn_801FA82C(arg0, 0);
+        AccelerometerMotionRecognizer_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }

@@ -139,7 +139,7 @@ void fn_8006BDF4(u8* arg0, u8* arg1) {
 // 0x8006D044
 // Follower update: compares the object's position with the target at gGame+0xD614 and,
 // when close enough and on a junction, posts an event (the flag at +0x264 selects which).
-void fn_8006D044(u8* arg0, f32 dt) {
+void Entity_Challenge_Projector_Update(u8* arg0, f32 dt) {
     Prop_Update(arg0, dt);
     s32 id = *(s32*)(arg0 + 0x268);
     if (id == 0) return;

@@ -154,7 +154,7 @@ void* fn_800B7934(void* obj, s32 a, void* params, s32 b) {
 
 // 0x800B7978
 // Deleting destructor with base dtor GameEntity_Delete (del 0) on the object, then free if del > 0.
-u8* fn_800B7978(u8* p, s32 del) {
+u8* Entity_ArmWrestleBolt_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);

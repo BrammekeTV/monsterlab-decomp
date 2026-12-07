@@ -12,7 +12,7 @@ void  fn_801D55F4(void* p);                                      // 0x801D55F4 (
 void  fn_801D55F0(void* p);                                      // 0x801D55F0 (no-op)
 u8*   fn_801D55F8(u8* p, s32 del);                               // 0x801D55F8 (deleting dtor)
 u8*   fn_801D2BB8(u8* p, s32 del);                               // 0x801D2BB8 (deleting dtor)
-u8*   fn_801D9038(u8* p, s32 del);                               // 0x801D9038 (base deleting dtor, defined below)
+u8*   RenderObject_Delete(u8* p, s32 del);                               // 0x801D9038 (base deleting dtor, defined below)
 void fn_801D9164(u8* obj, u8* pos, u8* scale, u8* quat);                               // 0x801D9164
 u8*  fn_80142500(void* p);                                      // 0x80142500
 void  fn_80172E84(u8* obj);                                      // 0x80172E84
@@ -57,12 +57,12 @@ static void CallVtblCleanup(u8* vtbl, u8* p) {
 }
 
 // Shared body of the derived deleting destructors: set vtable, run its cleanup,
-// run the base cleanup (fn_801D9038 with del 0), then free when del > 0.
+// run the base cleanup (RenderObject_Delete with del 0), then free when del > 0.
 static u8* DerivedDelete(u8* p, s32 del, u8* vtbl) {
     if (p) {
         *(void**)p = (void*)vtbl;
         CallVtblCleanup(vtbl, p);
-        fn_801D9038(p, 0);
+        RenderObject_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -156,7 +156,7 @@ f32 fn_801D08DC(u8* p, f32 r) {
 
 // 0x801D9038
 // Base deleting destructor: sets the base vtable, runs its cleanup slot, frees when del > 0. Returns p.
-u8* fn_801D9038(u8* p, s32 del) {
+u8* RenderObject_Delete(u8* p, s32 del) {
     if (p) {
         *(void**)p = (void*)lbl_80384430;
         CallVtblCleanup(lbl_80384430, p);
@@ -167,7 +167,7 @@ u8* fn_801D9038(u8* p, s32 del) {
 
 // 0x801D9508
 // Deleting destructor for the class with vtable 0x80384470 (derives from the base at 0x801D9038).
-u8* fn_801D9508(u8* p, s32 del) {
+u8* RenderObjectDebug_Delete(u8* p, s32 del) {
     return DerivedDelete(p, del, lbl_80384470);
 }
 
@@ -186,19 +186,19 @@ void fn_801D99BC(u8* p, f32* v, u8* a5, u8* a6) {
 
 // 0x801D9A60
 // Deleting destructor for the class with vtable 0x803844A8 (derives from the base at 0x801D9038).
-u8* fn_801D9A60(u8* p, s32 del) {
+u8* RenderObjectLight_Delete(u8* p, s32 del) {
     return DerivedDelete(p, del, lbl_803844A8);
 }
 
 // 0x801DA20C
 // Deleting destructor for the class with vtable 0x803844E0 (derives from the base at 0x801D9038).
-u8* fn_801DA20C(u8* p, s32 del) {
+u8* RenderObjectModel_Delete(u8* p, s32 del) {
     return DerivedDelete(p, del, lbl_803844E0);
 }
 
 // 0x801DA858
 // Deleting destructor for the class with vtable 0x80384518 (derives from the base at 0x801D9038).
-u8* fn_801DA858(u8* p, s32 del) {
+u8* RenderObjectWorld_Delete(u8* p, s32 del) {
     return DerivedDelete(p, del, lbl_80384518);
 }
 

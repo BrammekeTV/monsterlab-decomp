@@ -17,7 +17,7 @@ extern "C" {
 
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-u8*  fn_800DE5E4(u8* p, s32 del);                              // 0x800DE5E4
+u8*  SphereGraph_Delete(u8* p, s32 del);                              // 0x800DE5E4
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* CharacterFind(s32 id);                                    // 0x800E876C
 u8*   fn_80021750(void);                                        // 0x80021750
@@ -29,7 +29,7 @@ void* fn_801B7198(void* anim, s32 a);
 // Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
 u8* NISCamera_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;

@@ -33,7 +33,7 @@ void UIFree(void* p);                                  // 0x8018D4CC (free)
 extern "C" {
 // 0x8019CD68
 // Frees p via UIFree and returns 0.
-s32 UIGraphic_Destroy(u8* p) {
+s32 UIElementGroup_Destroy(u8* p) {
     UIFree(p);
     return 0;
 }
@@ -41,7 +41,7 @@ s32 UIGraphic_Destroy(u8* p) {
 // 0x8019CD8C
 // Base UI update, then sends the flagged events (bits 0x10 / 0x20 of +0x64) through the
 // object's virtual handler at +0x138 and, if any were set, queues them with UIWidgetWalkTree.
-s32 UIGraphic_Update(u8* arg0, f32 farg0) {
+s32 UIElementGroup_Update(u8* arg0, f32 farg0) {
     s32 flags = 0;
     s32 ret = UIElement_Update(arg0, farg0);
     if (*(s32*)(arg0 + 0x64) & 0x10) {
@@ -60,7 +60,7 @@ s32 UIGraphic_Update(u8* arg0, f32 farg0) {
 
 // 0x8019CE9C
 // Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
-u8* UIGraphic_Delete(u8* arg0, s32 arg1) {
+u8* UIElementGroup_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL && arg1 > 0) {
         operator_delete(arg0);
     }

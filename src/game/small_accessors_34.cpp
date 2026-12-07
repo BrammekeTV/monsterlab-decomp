@@ -6,7 +6,7 @@
 
 extern "C" s32 fn_8004CB10(u8*);
 extern "C" s32 fn_8004E8CC(u8*);
-extern "C" u8* fn_8004B500(u8*, s32);
+extern "C" u8* Entity_CompositeCharacterEnemy_Delete(u8*, s32);
 extern "C" u8* TrackPieceGroups_PickFree(u8**, s32);
 extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
@@ -100,7 +100,7 @@ extern "C" s32 fn_8004B5F4(u8* a3) {
 // 0x8004B5FC
 extern "C" u8* fn_8004B5FC(u8* a3, s32 a4) {
     u8* t0 = a3 + -3144;
-    return fn_8004B500(t0, a4);
+    return Entity_CompositeCharacterEnemy_Delete(t0, a4);
 }
 
 // 0x800505E0

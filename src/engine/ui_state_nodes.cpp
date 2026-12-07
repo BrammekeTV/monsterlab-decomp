@@ -45,7 +45,7 @@ extern "C" void fn_801BC12C(u8* state, u8* machine) {
 
 // 0x801BC20C
 // Choice node (type 4), entered: runs its action and keeps the result, which picks the way out.
-extern "C" void fn_801BC20C(u8* node, u8* machine) {
+extern "C" void FSMChoiceNode_Enter(u8* node, u8* machine) {
     s32 result = 0;
     if (ActionWordSet(*(u32*)(node + 0xC))) result = RunActionWord(*(u32*)(node + 0xC), machine);
     *(s32*)(node + 0x1C) = result;

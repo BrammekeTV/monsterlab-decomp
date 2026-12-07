@@ -201,7 +201,7 @@ u8* fn_800C5E90(u8* p, s32 a, void* params, s32 b) {
 
 // 0x800C5EE4
 // Deleting destructor: base dtor on p, then free if del > 0.
-u8* fn_800C5EE4(u8* p, s32 del) {
+u8* ExWorldTrackItem_Delete(u8* p, s32 del) {
     if (p) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);

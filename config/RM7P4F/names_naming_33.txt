@@ -1,0 +1,122 @@
+# naming_33: names from reading the code/asm (old new  # evidence)
+fn_80020458 CAbstractInputEventStage_GetRate  # CAbstractInputEventStage vtable lbl_80355658 slot 0x14 (RTTI class name); slot name from 2 of 2 named CAbstractInputEventStage-family methods at that slot; shared by 9 vtables
+fn_800258C0 GraveDigging_PlayChatter0  # GraveDigging vtable lbl_80355C80 slot 0x60 (RTTI class name); slot name from 8 of 8 named ChallengeGame-family methods at that slot
+fn_800258EC GraveDigging_PlayChatter1  # GraveDigging vtable lbl_80355C80 slot 0x64 (RTTI class name); slot name from 8 of 8 named ChallengeGame-family methods at that slot
+fn_80025918 GraveDigging_PlayChatter2  # GraveDigging vtable lbl_80355C80 slot 0x6C (RTTI class name); slot name from 8 of 8 named ChallengeGame-family methods at that slot
+fn_80027C00 AncientPuzzle_SendFinished  # AncientPuzzle vtable lbl_80357408 slot 0x1C (RTTI class name); slot name from 4 of 5 named ChallengeGame-family methods at that slot
+fn_80027D38 AncientPuzzle_PlayChatter0  # AncientPuzzle vtable lbl_80357408 slot 0x60 (RTTI class name); slot name from 8 of 8 named ChallengeGame-family methods at that slot
+fn_80027D60 AncientPuzzle_PlayChatter1  # AncientPuzzle vtable lbl_80357408 slot 0x64 (RTTI class name); slot name from 8 of 8 named ChallengeGame-family methods at that slot
+fn_80027DA0 AncientPuzzle_PlayChatter2  # AncientPuzzle vtable lbl_80357408 slot 0x6C (RTTI class name); slot name from 8 of 8 named ChallengeGame-family methods at that slot
+fn_8003E3A4 CombatContext_Delete  # CombatContext vtable lbl_803584A0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800445F4 HudPowerMeter_Delete  # HudPowerMeter vtable lbl_803589B8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8004B500 Entity_CompositeCharacterEnemy_Delete  # Entity_CompositeCharacterEnemy vtable lbl_80358D80 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8004B6E8 Entity_Enemy_Delete  # Entity_Enemy vtable lbl_80359AE8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8004E778 Entity_Prop_Delete  # Entity_Prop vtable lbl_8035A0B4 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8004E874 Entity_CompositeCharacterPart_Teardown  # Entity_CompositeCharacterPart vtable lbl_80359180 slot 0x40 (RTTI class name); slot name from 43 of 43 named Entity_Prop-family methods at that slot
+fn_8004EA70 Entity_CompositeCharacterPart_Reset  # Entity_CompositeCharacterPart vtable lbl_80359180 slot 0x30 (RTTI class name); slot name from 42 of 42 named Entity_Prop-family methods at that slot
+fn_8004ED00 Entity_CompositeCharacterPart_Despawn  # Entity_CompositeCharacterPart vtable lbl_80359180 slot 0x18 (RTTI class name); slot name from 43 of 43 named Entity_Prop-family methods at that slot
+fn_8004ED50 Entity_CompositeCharacterPart_Update  # Entity_CompositeCharacterPart vtable lbl_80359180 slot 0x20 (RTTI class name); slot name from 41 of 41 named Entity_Prop-family methods at that slot
+fn_800567A4 CollisionPrimitive_LineSeg_Delete  # CollisionPrimitive_LineSeg vtable lbl_803839F0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8005CAE8 Entity_Dynamic_Delete  # Entity_Dynamic vtable lbl_80359A28 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800630E0 Entity_Static_Delete  # Entity_Static vtable lbl_8035A4C8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80063620 Entity_Light_Teardown  # Entity_Light vtable lbl_80359C94 slot 0x40 (RTTI class name); slot name from 2 of 2 named Entity_Static-family methods at that slot
+fn_8006371C Entity_Projectile_Delete  # Entity_Projectile vtable lbl_80359ED8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80069638 Entity_Prop_Activate  # Entity_Prop vtable lbl_8035A0B4 slot 0x14 (RTTI class name); slot name from 2 of 2 named Entity_Static-family methods at that slot; shared by 55 vtables
+fn_8006D004 Entity_Challenge_Projector_Reset  # Entity_Challenge_Projector vtable lbl_8035A268 slot 0x30 (RTTI class name); slot name from 42 of 42 named Entity_Prop-family methods at that slot
+fn_8006D044 Entity_Challenge_Projector_Update  # Entity_Challenge_Projector vtable lbl_8035A268 slot 0x20 (RTTI class name); slot name from 41 of 41 named Entity_Prop-family methods at that slot
+fn_8006D250 Entity_Challenge_Projector_Delete  # Entity_Challenge_Projector vtable lbl_8035A268 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8006D34C Entity_Sensor_Delete  # Entity_Sensor vtable lbl_8035A3C8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8006F71C Entity_Trigger_Script_Delete  # Entity_Trigger_Script vtable lbl_8035A588 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80084ED4 BTPU_PointMultiplier_Delete  # BTPU_PointMultiplier vtable lbl_8035B600 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80084FA4 BTPU_Recharge_Delete  # BTPU_Recharge vtable lbl_8035B668 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80084FE4 BTPU_Recharge_Update  # BTPU_Recharge vtable lbl_8035B668 slot 0xC (RTTI class name); slot name from 5 of 5 named BrainTossPowerUp-family methods at that slot
+fn_80085020 BTPU_DropMeat_Delete  # BTPU_DropMeat vtable lbl_8035B638 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80085078 BTPU_DropMeat_Update  # BTPU_DropMeat vtable lbl_8035B638 slot 0xC (RTTI class name); slot name from 5 of 5 named BrainTossPowerUp-family methods at that slot
+fn_8008513C BTPU_Multishot_Delete  # BTPU_Multishot vtable lbl_8035B5D0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80085340 BTPU_RangeLock_Delete  # BTPU_RangeLock vtable lbl_8035B5A0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80085398 BTPU_RangeLock_Update  # BTPU_RangeLock vtable lbl_8035B5A0 slot 0xC (RTTI class name); slot name from 5 of 5 named BrainTossPowerUp-family methods at that slot
+fn_800853B4 BTPU_AimSpeed_Delete  # BTPU_AimSpeed vtable lbl_8035B570 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80085414 BTPU_AimSpeed_Update  # BTPU_AimSpeed vtable lbl_8035B570 slot 0xC (RTTI class name); slot name from 5 of 5 named BrainTossPowerUp-family methods at that slot
+fn_80085424 BTPU_Freeze_Delete  # BTPU_Freeze vtable lbl_8035B548 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80085494 BTPU_Flicker_Delete  # BTPU_Flicker vtable lbl_8035B518 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800854D4 BTPU_Flicker_Update  # BTPU_Flicker vtable lbl_8035B518 slot 0xC (RTTI class name); slot name from 5 of 5 named BrainTossPowerUp-family methods at that slot
+fn_800856B8 BTPU_HeatSeeker_Delete  # BTPU_HeatSeeker vtable lbl_8035B4E8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80085768 BTPU_SpreadShot_Delete  # BTPU_SpreadShot vtable lbl_8035B4B8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800984FC Entity_ReactorLeakScrew_Delete  # Entity_ReactorLeakScrew vtable lbl_8035C3F0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800985D8 Entity_ReactorLeakBolt_Delete  # Entity_ReactorLeakBolt vtable lbl_8035C2E8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800986A0 Entity_ReactorLeakLight_Delete  # Entity_ReactorLeakLight vtable lbl_8035C538 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80098C30 Entity_ReactorLeakHammer_Delete  # Entity_ReactorLeakHammer vtable lbl_8035C638 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8009B1D8 Entity_AstralTile_Delete  # Entity_AstralTile vtable lbl_8035C928 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8009BE68 AstralTrack_Delete  # AstralTrack vtable lbl_8035CB18 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8009D6B8 CollisionPrimitive_Sphere_Delete  # CollisionPrimitive_Sphere vtable lbl_80383A88 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8009E888 CIDynamic_Delete  # CIDynamic vtable lbl_8035FDF8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8009F5B0 RingBuffer_Vector3_Delete  # RingBuffer<Vector3> vtable lbl_8035CF68 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8009FD74 BuzzsawTileSetPool_Delete  # BuzzsawTileSetPool vtable lbl_8035D080 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8009FDCC BuzzsawTrack_Delete  # BuzzsawTrack vtable lbl_8035D020 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800A63EC BuzzsawGate_Delete  # BuzzsawGate vtable lbl_8035D3C0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800A6450 BuzzsawQuicksand_Delete  # BuzzsawQuicksand vtable lbl_8035D4C0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800A64B4 BuzzsawObstacle_Delete  # BuzzsawObstacle vtable lbl_8035D5C8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800B1F20 Entity_GrowJuiceHeartVine_Delete  # Entity_GrowJuiceHeartVine vtable lbl_8035E038 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800B1F94 Entity_GrowJuiceHeartVine_Update  # Entity_GrowJuiceHeartVine vtable lbl_8035E038 slot 0x20 (RTTI class name); slot name from 41 of 41 named Entity_Prop-family methods at that slot
+fn_800B7978 Entity_ArmWrestleBolt_Delete  # Entity_ArmWrestleBolt vtable lbl_8035E470 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800BF69C Entity_MysticBrewVortex_Delete  # Entity_MysticBrewVortex vtable lbl_8035EC08 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800C5EE4 ExWorldTrackItem_Delete  # ExWorldTrackItem vtable lbl_8035F078 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800CC168 Staple_Delete  # Staple vtable lbl_8035F55C slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800CD944 StitchingBackground_Delete  # StitchingBackground vtable lbl_8035F678 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800DBBE4 CIFixed_DJ1_Delete  # CIFixed_DJ1 vtable lbl_8035FE20 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800DBC24 CIFixedPlayerTracking_DJ1_Delete  # CIFixedPlayerTracking_DJ1 vtable lbl_8035FEA8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800DE5E4 SphereGraph_Delete  # SphereGraph vtable lbl_8035FDE0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800DEFB8 CIFixed_DJ1_Update  # CIFixed_DJ1 vtable lbl_8035FE20 slot 0xC (RTTI class name); slot name from 3 of 3 named CameraInfluence-family methods at that slot
+fn_800DF208 CIFixedEyeLook_Update  # CIFixedEyeLook vtable lbl_8035FE60 slot 0xC (RTTI class name); slot name from 6 of 6 named CIDynamic-family methods at that slot
+fn_800DF4F0 CIFixedEyeLook_Delete  # CIFixedEyeLook vtable lbl_8035FE60 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800DF570 CIFixedPlayerTracking_DJ1_Update  # CIFixedPlayerTracking_DJ1 vtable lbl_8035FEA8 slot 0xC (RTTI class name); slot name from 3 of 3 named CameraInfluence-family methods at that slot
+fn_800E3040 CIFixedTrackPlayer_Update  # CIFixedTrackPlayer vtable lbl_80360010 slot 0xC (RTTI class name); slot name from 6 of 6 named CIDynamic-family methods at that slot
+fn_800E3280 CIFixedTrackPlayer_Delete  # CIFixedTrackPlayer vtable lbl_80360010 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800E3304 CIDirectionGuide_Update  # CIDirectionGuide vtable lbl_80360060 slot 0xC (RTTI class name); slot name from 6 of 6 named CIDynamic-family methods at that slot
+fn_800E36CC CIDirectionGuide_Delete  # CIDirectionGuide vtable lbl_80360060 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800E3750 CIDist_Update  # CIDist vtable lbl_803600B0 slot 0xC (RTTI class name); slot name from 6 of 6 named CIDynamic-family methods at that slot
+fn_800E37B4 CIDist_Delete  # CIDist vtable lbl_803600B0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800E3838 CIPitch_Update  # CIPitch vtable lbl_803600E8 slot 0xC (RTTI class name); slot name from 6 of 6 named CIDynamic-family methods at that slot
+fn_800E389C CIPitch_Delete  # CIPitch vtable lbl_803600E8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_800E3920 CITrackTarget_Update  # CITrackTarget vtable lbl_80360120 slot 0xC (RTTI class name); slot name from 6 of 6 named CIDynamic-family methods at that slot
+fn_800E3C74 CITrackTarget_Delete  # CITrackTarget vtable lbl_80360120 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_8010FD2C book_Delete  # book vtable lbl_8036CF40 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80120DC0 LoadProgressProjectile_Delete  # LoadProgressProjectile vtable lbl_80375900 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801483FC WiiInputHistory_Delete  # WiiInputHistory vtable lbl_80376138 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80199460 UIGraphic_Delete  # UIGraphic vtable lbl_80382638 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_80199E40 UIScreen_Delete  # UIScreen vtable lbl_80382778 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801A4824 UIGrid_RestoreDefaults  # UIGrid vtable lbl_803835E8 slot 0xC (RTTI class name); slot name from 7 of 7 named UIElement-family methods at that slot
+fn_801A48DC UIGrid_ReleaseAnimPlayer  # UIGrid vtable lbl_803835E8 slot 0x10 (RTTI class name); slot name from 7 of 7 named UIElement-family methods at that slot
+fn_801A7E4C UIGridHighlight_Destroy  # UIGridHighlight vtable lbl_80383638 slot 0x14 (RTTI class name); slot name from 5 of 6 named UIElement-family methods at that slot
+fn_801A7EA0 UIGridHighlight_Update  # UIGridHighlight vtable lbl_80383638 slot 0x18 (RTTI class name); slot name from 6 of 6 named UIElement-family methods at that slot
+fn_801A84B8 UIGridHighlight_Delete  # UIGridHighlight vtable lbl_80383638 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801A883C UIParticleEffect_GetParentScale  # UIParticleEffect vtable lbl_803836EC slot 0x40 (RTTI class name); slot name from 4 of 4 named UIGraphic-family methods at that slot
+fn_801B2488 CollisionPrimitive_OBBox_Delete  # CollisionPrimitive_OBBox vtable lbl_80383AD0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801B24DC CollisionPrimitive_AABBox_Delete  # CollisionPrimitive_AABBox vtable lbl_80383B18 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801B2530 CollisionPrimitive_Hemisphere_Delete  # CollisionPrimitive_Hemisphere vtable lbl_80383A38 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801B3454 ControllerAction_Delete  # ControllerAction vtable lbl_80383C68 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801B3604 PositionDetector_Delete  # PositionDetector vtable lbl_80383C90 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801B36A8 MotionRecognizer_Delete  # MotionRecognizer vtable lbl_80383CC0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801BC20C FSMChoiceNode_Enter  # FSMChoiceNode vtable lbl_80383EE8 slot 0x10 (RTTI class name); slot name from 2 of 2 named FSMNode-family methods at that slot
+fn_801BC5B0 FSMEmptyNode_Delete  # FSMEmptyNode vtable lbl_80383F58 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801BC7A8 FSMState_Delete  # FSMState vtable lbl_80383F90 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801BC7E8 FSMActionNode_Delete  # FSMActionNode vtable lbl_80383F20 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801BC828 FSMChoiceNode_Delete  # FSMChoiceNode vtable lbl_80383EE8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801D9038 RenderObject_Delete  # RenderObject vtable lbl_80384430 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801D9508 RenderObjectDebug_Delete  # RenderObjectDebug vtable lbl_80384470 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801D9A60 RenderObjectLight_Delete  # RenderObjectLight vtable lbl_803844A8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801DA20C RenderObjectModel_Delete  # RenderObjectModel vtable lbl_803844E0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801DA858 RenderObjectWorld_Delete  # RenderObjectWorld vtable lbl_80384518 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F6238 ScreenspacePositionDetector_Delete  # ScreenspacePositionDetector vtable lbl_803860E8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F69B8 PlanarTiltDetector_Delete  # PlanarTiltDetector vtable lbl_80386128 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F71E8 TiltDetector_Delete  # TiltDetector vtable lbl_80386190 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F7920 ThrowRecognizer_Delete  # ThrowRecognizer vtable lbl_803861D8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F81E0 AxialDirectionSpikeRecognizer_Delete  # AxialDirectionSpikeRecognizer vtable lbl_80386288 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F858C MultidirectionalSpikeRecognizer_Delete  # MultidirectionalSpikeRecognizer vtable lbl_80386320 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F94EC DirectionalSpikeRecognizer_Delete  # DirectionalSpikeRecognizer vtable lbl_80386338 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F9598 SpikeRecognizer_Delete  # SpikeRecognizer vtable lbl_80386390 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801F9C78 ShakeRecognizer_Delete  # ShakeRecognizer vtable lbl_803863D8 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801FA048 CyclicRotationRecognizer_Delete  # CyclicRotationRecognizer vtable lbl_80386428 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801FA82C AccelerometerMotionRecognizer_Delete  # AccelerometerMotionRecognizer vtable lbl_80386478 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801FA8C8 DirectionalMotionRecognizer_Delete  # DirectionalMotionRecognizer vtable lbl_80386490 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)
+fn_801FAB3C DrumMotionRecognizer_Delete  # DrumMotionRecognizer vtable lbl_803864E0 slot 0x8 (RTTI class name); deleting destructor (frees with operator_delete when the flag is > 0)

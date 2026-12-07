@@ -131,13 +131,13 @@ void  operator_delete(void* p);                  // 0x801D426C
 
 void  MemFreeSmall(void* p);                     // 0x801D4340
 
-u8*   fn_800DE5E4(u8* p, s32 del);               // 0x800DE5E4
+u8*   SphereGraph_Delete(u8* p, s32 del);               // 0x800DE5E4
 
 u8*  GameEntity_Delete(u8* p, s32 del);                                 // 0x80062CE0 (base dtor)
 
-u8*  fn_801F9598(u8* p, s32 del);                                // 0x801F9598
+u8*  SpikeRecognizer_Delete(u8* p, s32 del);                                // 0x801F9598
 
-u8*  fn_801F6238(u8* p, s32 del);                                // 0x801F6238
+u8*  ScreenspacePositionDetector_Delete(u8* p, s32 del);                                // 0x801F6238
 }
 
 extern "C++" u8 lbl_8035CBA8[];    // 0x8035CBA8 (vtable)
@@ -147,13 +147,13 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8
 
 u8*   AstralObstacleList_Delete(u8* p, s32 del);                              // 0x8009B2AC
 
-u8* fn_8009BE68(u8* arg0, s32 arg1);                              // 0x8009BE68
+u8* AstralTrack_Delete(u8* arg0, s32 arg1);                              // 0x8009BE68
 
 extern u8  lbl_8035C890[];   // 0x8035C890 (vtable)
 }
 
 // Defined in small_800C.cpp without an extern "C" block, so C++ linkage.
-extern "C++" u8* fn_800C5EE4(u8* p, s32 del);  // 0x800C5EE4
+extern "C++" u8* ExWorldTrackItem_Delete(u8* p, s32 del);  // 0x800C5EE4
 
 extern "C" {
 extern u32 lbl_805FDDC8[];  // 0x805FDDC8, prop state table indexed by state id
@@ -468,7 +468,7 @@ u8* AstralRift_Delete(u8* arg0, s32 arg1) {
         *(void**)(arg0 + 0x4) = lbl_8035C890;
         AstralRift_Clear(arg0);
         AstralObstacleList_Delete(arg0 + 0x180, -1);
-        fn_8009BE68(arg0 + 0x9C, -1);
+        AstralTrack_Delete(arg0 + 0x9C, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -885,8 +885,8 @@ u8* AstralAvatar_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)arg0 = lbl_8035CBA8;
         AstralAvatar_Reset(arg0);
-        fn_801F9598(arg0 + 0x324, -1);
-        fn_801F6238(arg0 + 0x268, -1);
+        SpikeRecognizer_Delete(arg0 + 0x324, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x268, -1);
         GameEntity_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -1082,10 +1082,10 @@ void AstralAvatar_BeginEffectWait(u8* arg0) {
 }
 
 // 0x8009D880
-// Deleting destructor: fn_800C5EE4 on arg0, frees arg0 when arg1 > 0.
+// Deleting destructor: ExWorldTrackItem_Delete on arg0, frees arg0 when arg1 > 0.
 u8* AstralObstacle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_800C5EE4(arg0, 0);
+        ExWorldTrackItem_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -1152,10 +1152,10 @@ void AstralObstacle_ApplyResult(u8* arg0) {
 }
 
 // 0x8009E1D4
-// Deleting destructor: fn_800C5EE4 on arg0, frees arg0 when arg1 > 0.
+// Deleting destructor: ExWorldTrackItem_Delete on arg0, frees arg0 when arg1 > 0.
 u8* AstralPickUp_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_800C5EE4(arg0, 0);
+        ExWorldTrackItem_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -1341,7 +1341,7 @@ u8* AstralFollowCamera_Delete(u8* p, s32 del) {
             }
             *(s32*)(p + 0xA4) = 0;
         }
-        fn_800DE5E4(p + 0xC, -1);
+        SphereGraph_Delete(p + 0xC, -1);
         if (del > 0) {
             operator_delete(p);
         }

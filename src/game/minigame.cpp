@@ -470,7 +470,7 @@ void  TextureRelease(void* tex);                                // 0x80184028
 
 void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
 
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
 extern u8  lbl_80357408[];       // 0x80357408 (vtable)
 
@@ -636,7 +636,7 @@ void     __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count)
 
 u8*      CatchObject_Delete(u8* p, s32 del);                                   // 0x80030270
 
-u8*      fn_801F9C78(u8* p, s32 del);
+u8*      ShakeRecognizer_Delete(u8* p, s32 del);
 
 extern u8  lbl_805FCA28;     // 0x805FCA28 (6-byte key string)
 
@@ -1646,7 +1646,7 @@ u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
         }
         u8* buf = *(u8**)(arg0 + 0xB0);
         if (buf != 0) MemFreeSmall(buf - 0x10);
-        fn_801F6238(arg0 + 0xCC, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0xCC, -1);
         Challenge_Delete(arg0, 0);
         if (arg1 > 0) operator_delete(arg0);
     }
@@ -2064,7 +2064,7 @@ extern "C" void fn_80027CD8(void) {
 }
 
 // 0x80027D38
-extern "C" void fn_80027D38(void) {
+extern "C" void AncientPuzzle_PlayChatter0(void) {
     s32 n = lbl_805FAFBC;
     lbl_805F8310 = 0;
     if (n > 0) {
@@ -2193,8 +2193,8 @@ u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
         __destroy_arr(arg0 + 0x78C, (void (*)(void*, s32))CatchObject3_Delete, 0x38, 0xA);
         __destroy_arr(arg0 + 0x55C, (void (*)(void*, s32))CatchObject4_Delete, 0x38, 0xA);
         __destroy_arr(arg0 + 0x2B4, (void (*)(void*, s32))CatchObject1_Delete, 0x44, 0xA);
-        fn_801F9C78(arg0 + 0x1BC, -1);
-        fn_801F6238(arg0 + 0x100, -1);
+        ShakeRecognizer_Delete(arg0 + 0x1BC, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x100, -1);
         CatchObject_Delete(arg0 + 0xC8, -1);
         CatchObject_Delete(arg0 + 0x90, -1);
         Challenge_Delete(arg0, 0);
@@ -3892,7 +3892,7 @@ void BrainPowerUpEffectState3_Update(u8* arg0, f32 farg0) {
 // 0x80085078
 // Prop-state update: when the stored value is negative, swap in the new value and mark the prop;
 // otherwise push the target into the prop state when it changed.
-void fn_80085078(u8* arg0) {
+void BTPU_DropMeat_Update(u8* arg0) {
     f32 v = *(f32*)(arg0 + 0x10);
     if (v < lbl_805FD8C8) {
         u8* r4 = *(u8**)(arg0 + 0x4);
@@ -3958,20 +3958,20 @@ void BrainPowerUpEffectSpawner_Update(u8* p, f32 dt) {
 
 // 0x80085398
 // Takes f1 off the value at +0xC and sets the flag at +0xC0 of the object at +0x4.
-extern "C" void fn_80085398(u8* a3, f32 f1) {
+extern "C" void BTPU_RangeLock_Update(u8* a3, f32 f1) {
     *(f32*)(a3 + 0xC) = *(f32*)(a3 + 0xC) - f1;
     u8* sub = *(u8**)(a3 + 0x4);
     *(u8*)(sub + 0xC0) = 1;
 }
 
 // 0x80085414
-extern "C" void fn_80085414(u8* a3, f32 f1) {
+extern "C" void BTPU_AimSpeed_Update(u8* a3, f32 f1) {
     *(f32*)(a3 + 0xC) = *(f32*)(a3 + 0xC) - f1;
 }
 
 extern "C" {
 // 0x800854D4
-void fn_800854D4(u8* arg0, f32 farg0) {
+void BTPU_Flicker_Update(u8* arg0, f32 farg0) {
     f32 t = *(f32*)(arg0 + 0xC) - farg0;
     u8* ctl = *(u8**)(*(u8**)(arg0 + 0x4) + 0x29C);
     *(f32*)(arg0 + 0xC) = t;
@@ -4442,7 +4442,7 @@ void ExperimentBase_Delete(u8* p, s32 a);
 
 s32 PtrListContains(u8* mgr, u8* key);
 
-u8* fn_801F7920(u8* p, s32 del);
+u8* ThrowRecognizer_Delete(u8* p, s32 del);
 
 void  AimMinigame_Update(u8* g);                                 // 0x8007FE30
 
@@ -4608,7 +4608,7 @@ u8* BrainToss_Delete(u8* p, s32 del) {
     fn_801B3378(fn_801B3308(), p + 0xC8);
     EnsureVoiceHandle();
     fn_8020B1D4(lbl_805FBBAC, 0);
-    fn_801F7920(p + 0xC8, -1);
+    ThrowRecognizer_Delete(p + 0xC8, -1);
     ExperimentBase_Delete(p, 0);
     if (del > 0) operator_delete(p);
     return p;

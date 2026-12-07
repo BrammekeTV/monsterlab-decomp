@@ -85,7 +85,7 @@ s32 fn_801E5F48(u8* obj, const char* name, u32 key) {
 // 0x801483FC
 // Base destructor: restores the vtable, frees the two owned buffers (+4, +8) and clears their slots;
 // deletes the object when del > 0. Returns obj.
-u8* fn_801483FC(u8* obj, s32 del) {
+u8* WiiInputHistory_Delete(u8* obj, s32 del) {
     if (obj != NULL) {
         u8* buf = *(u8**)(obj + 0x4);
         *(void**)obj = lbl_8037617C;

@@ -63,7 +63,7 @@ extern "C" {
 // 0x801A4824
 // For each of the (w * h) slots of the grid at +0x1BC, calls the function at +0xC of each node
 // of the object's child list (+0x120, linked by +0x124).
-s32 fn_801A4824(u8* arg0) {
+s32 UIGrid_RestoreDefaults(u8* arg0) {
     s32 i;
     s32 count;
 
@@ -85,8 +85,8 @@ s32 fn_801A4824(u8* arg0) {
 }
 
 // 0x801A48DC
-// Same walk as fn_801A4824, but calls the function at +0x10 and uses UIElement_ReleaseAnimPlayer as the prologue.
-s32 fn_801A48DC(u8* arg0) {
+// Same walk as UIGrid_RestoreDefaults, but calls the function at +0x10 and uses UIElement_ReleaseAnimPlayer as the prologue.
+s32 UIGrid_ReleaseAnimPlayer(u8* arg0) {
     s32 i;
     s32 count;
 

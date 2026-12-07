@@ -14,7 +14,7 @@ void  BattlePresenter_BaseDelete(u8* p, s32 del);                              /
 void  fn_8004B604(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8004B604
 u8* Character_Delete(u8* arg0, s32 arg1);                              // 0x8004B754
 void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
-u8* fn_8005CAE8(u8* arg0, s32 arg1);                              // 0x8005CAE8
+u8* Entity_Dynamic_Delete(u8* arg0, s32 arg1);                              // 0x8005CAE8
 void  CharacterBase_Release(u8* p);                                       // 0x80053558
 void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 void  fn_8005E11C(u8* p);                                       // 0x8005E11C
@@ -93,7 +93,7 @@ u8* fn_8004B498(u8* p, s32 type, u8* rec, s32 reset) {
 
 // 0x8004B500
 // Deleting destructor: Character_Delete with 0, then free if del > 0.
-u8* fn_8004B500(u8* p, s32 del) {
+u8* Entity_CompositeCharacterEnemy_Delete(u8* p, s32 del) {
     if (p) {
         Character_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -103,11 +103,11 @@ u8* fn_8004B500(u8* p, s32 del) {
 
 // 0x8004B6E8
 // Deleting destructor: releases the embedded object at +0x898 (OwnedMonster_Delete with -1) and runs
-// fn_8005CAE8 on this record, then frees it if del > 0.
-u8* fn_8004B6E8(u8* p, s32 del) {
+// Entity_Dynamic_Delete on this record, then frees it if del > 0.
+u8* Entity_Enemy_Delete(u8* p, s32 del) {
     if (p) {
         OwnedMonster_Delete(p + 0x898, -1);
-        fn_8005CAE8(p, 0);
+        Entity_Dynamic_Delete(p, 0);
         if (del > 0) operator_delete(p);
     }
     return p;

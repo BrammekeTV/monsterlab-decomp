@@ -8,7 +8,7 @@ typedef u8* (*VGetFn)(u8* self);                      // virtual getter at vtabl
 
 extern "C" {
 
-void fn_80069638(u8* p, s32 a1);                      // 0x80069638
+void Entity_Prop_Activate(u8* p, s32 a1);                      // 0x80069638
 void fn_8004E8E8(u8* p);                              // 0x8004E8E8
 void fn_801ED050(u8* p, s32 flag);                    // 0x801ED050
 
@@ -38,7 +38,7 @@ extern "C" {
 // Sets (state byte at +0x38F != 0) or clears the 0x2 flag on the child objects of p, applies
 // the 0x8000 flag on p's sub-record, and clears the sub-state when the flag is off.
 void fn_8004EC00(u8* p, s32 arg1) {
-    fn_80069638(p, arg1);
+    Entity_Prop_Activate(p, arg1);
     if (*(u8*)(p + 0x38f) != 0) {
         if ((*(VGetFn*)(*(u8**)p + 0xc))(p) != NULL) {
             u8* q = (*(VGetFn*)(*(u8**)p + 0xc))(p);

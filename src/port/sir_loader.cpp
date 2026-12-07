@@ -979,7 +979,7 @@ static const SirField kFsmNodeType3[] = {
     { 0x14, SIR_U32, 2 },     // code: UiActionNode_Enter copies them to the machine's +0x1C and +0x20
 };
 static const SirField kFsmNodeType4[] = {
-    { 0x0C, SIR_U32, 1 },     // code: action word; its result picks the transition (fn_801BC20C)
+    { 0x0C, SIR_U32, 1 },     // code: action word; its result picks the transition (FSMChoiceNode_Enter)
     { 0x10, SIR_PTR, 1 },     // code: transition pointers (fn_801BC2B8)
     { 0x14, SIR_U32, 1 },     // code: s32 transition count
     { 0x1C, SIR_U32, 2 },     // code: result, last choice
@@ -1167,7 +1167,7 @@ static SirError FsmPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 add
 }
 
 // The value tables that zone 0's machines keep in the zone being converted ({count, action words}:
-// a choice node's or a state's action word of type 3 is an index into it, fn_801BC20C). Zone 0 is
+// a choice node's or a state's action word of type 3 is an index into it, FSMChoiceNode_Enter). Zone 0 is
 // converted, so the machine's pointer at +0x54 is a host pointer.
 static SirError OtherFsmValuesPlan(ImagePlan* plan, const u8* image, u32 imageSize) {
     for (u32 i = 0; sOtherDone != NULL && i < sOtherDone->count; i++) {
@@ -1644,7 +1644,7 @@ static const SirField kEntityRecordFields[] = {
 static const SirField kPropFields[] = {
     { 0x028, SIR_F32, 1 },    // code: fn_8006BDF4
     { 0x038, SIR_U32, 3 },    // code: action words (Prop_TakeDamage)
-    { 0x048, SIR_U32, 4 },    // code: action words (Prop_Despawn, fn_8006BDF4, fn_80069638)
+    { 0x048, SIR_U32, 4 },    // code: action words (Prop_Despawn, fn_8006BDF4, Entity_Prop_Activate)
     { 0x068, SIR_U32, 1 },    // code: action word (Prop_Reset)
     { 0x15C, SIR_U32, 1 },    // code: flags (Prop_Reset, Prop_UpdateNode, Prop_TakeDamage)
     { 0x1A0, SIR_PTR, 1 },    // code: the prop's states: +0x1A4 pointers to definitions (Prop_SetState)
@@ -1657,7 +1657,7 @@ static const SirField kPropDefFields[] = {
     { 0x2C, SIR_U32, 1 },     // code: Prop_TakeDamage
     { 0x48, SIR_PTR, 1 },     // code: animation table (Prop_SetState -> fn_801AC184; the table is not converted)
     { 0x68, SIR_U32, 3 },     // code: action words (Prop_TakeDamage)
-    { 0x78, SIR_U32, 4 },     // code: action words (Prop_Despawn, fn_8006BDF4, fn_80069638)
+    { 0x78, SIR_U32, 4 },     // code: action words (Prop_Despawn, fn_8006BDF4, Entity_Prop_Activate)
     { 0x98, SIR_U32, 1 },     // code: action word (Prop_Reset)
     { 0xBC, SIR_U32, 1 },     // code: flags, copied to the entity's +0x15C (Prop_Reset)
 };
@@ -3634,7 +3634,7 @@ static SirError SlotObjectsPlan(ImagePlan* plan, const u8* image, u32 imageSize,
         // What every type starts with (CameraMode_Update, fn_800DE678): +0x0C how many boundary nodes, +0x10
         // the nodes (0x14 bytes: a word, a position, a float), +0x14 how many segments, +0x18 the
         // segments (two node indices, bytes), +0x34..+0x53 eight floats (angle, timers, blend), +0x54
-        // four bytes. Type 1 follows the object at +0x58 (fn_800E3040); type 2 has a position there.
+        // four bytes. Type 1 follows the object at +0x58 (CIFixedTrackPlayer_Update); type 2 has a position there.
         {
             u32 t, type = Be32(image + o + 8), nodes;
             if (LevelSpan(Be32(image + off + i * 4), CAMERA_BASE_USED, imageSize, &t) && !PlanHas(plan, t + 0x0C, REGION_U32_ARRAY)) {

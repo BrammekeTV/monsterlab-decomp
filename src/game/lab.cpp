@@ -585,7 +585,7 @@ typedef void (*VFnObjF32)(u8*, f32);
 extern "C" {
 typedef void (*ChildDtorFn)(u8* self, s32 del);
 
-u8* fn_8010FD2C(u8* p, s32 del);                              // 0x8010FD2C (return unused)
+u8* book_Delete(u8* p, s32 del);                              // 0x8010FD2C (return unused)
 
 extern u8  lbl_8036D158[];   // 0x8036D158 (vtable)
 
@@ -1088,9 +1088,9 @@ void fn_8032F358(u8* obj, void* cb);
 
 void fn_801B3378(u8* p, u8* key);
 
-u8* fn_801F6238(u8* p, s32 del);
+u8* ScreenspacePositionDetector_Delete(u8* p, s32 del);
 
-u8* fn_801F81E0(u8* p, s32 del);
+u8* AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del);
 
 extern u8  lbl_805FB2A4[];                  // byte flag
 }
@@ -2375,9 +2375,9 @@ u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
             operator_delete(buf);
         }
         Vec2Array_Delete(arg0 + 0xAE0, -1);
-        fn_801F6238(arg0 + 0xA1C, -1);
-        fn_801F81E0(arg0 + 0x598, -1);
-        fn_801F81E0(arg0 + 0x114, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0xA1C, -1);
+        AxialDirectionSpikeRecognizer_Delete(arg0 + 0x598, -1);
+        AxialDirectionSpikeRecognizer_Delete(arg0 + 0x114, -1);
         Challenge_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
@@ -8292,7 +8292,7 @@ u8* LabBookSetA_Init(u8* arg0) {
 
 // 0x8011A474
 // Deleting destructor: sets the vtable to lbl_8036D158, calls virtual slot +0x8 (arg 1) on each of the four children at +0x8..+0x14 and clears them,
-// base-destroys with fn_8010FD2C, frees if del > 0. Returns p. (Slots are 4-byte in the original layout.)
+// base-destroys with book_Delete, frees if del > 0. Returns p. (Slots are 4-byte in the original layout.)
 u8* LabBookSetA_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x0) = lbl_8036D158;
@@ -8303,7 +8303,7 @@ u8* LabBookSetA_Delete(u8* arg0, s32 del) {
                 *(void**)(arg0 + 0x8 + i * 4) = NULL;
             }
         }
-        fn_8010FD2C(arg0, 0);
+        book_Delete(arg0, 0);
         if (del > 0) {
             operator_delete(arg0);
         }
@@ -8878,7 +8878,7 @@ u8* LabBookSetB_Delete(u8* arg0, s32 del) {
                 *(void**)(arg0 + 0x8 + i * 4) = NULL;
             }
         }
-        fn_8010FD2C(arg0, 0);
+        book_Delete(arg0, 0);
         if (del > 0) {
             operator_delete(arg0);
         }

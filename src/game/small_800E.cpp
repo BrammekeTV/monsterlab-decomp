@@ -3,7 +3,7 @@
 
 extern "C" {
 void  operator_delete(void* p);                                 // 0x801D426C
-u8*  fn_800DE5E4(u8* p, s32 del);                              // 0x800DE5E4
+u8*  SphereGraph_Delete(u8* p, s32 del);                              // 0x800DE5E4
 void  fn_800DEC28(u8* p, void* arg);                            // 0x800DEC28
 s32   CameraMode_Update(u8* p, f32 dt);                                    // 0x800DECD8
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn); // 0x801DC91C
@@ -27,7 +27,7 @@ extern f32 lbl_805FE978;            // 0x805FE978
 // Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
 u8* OffsetCamera_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -106,9 +106,9 @@ u8* fn_800E2FE8(u8* p, void* arg) {
 
 // 0x800E3280
 // Deleting destructor: base dtor at +0xC, then free if del > 0.
-u8* fn_800E3280(u8* p, s32 del) {
+u8* CIFixedTrackPlayer_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -116,9 +116,9 @@ u8* fn_800E3280(u8* p, s32 del) {
 
 // 0x800E36CC
 // Deleting destructor: base dtor at +0xC, then free if del > 0.
-u8* fn_800E36CC(u8* p, s32 del) {
+u8* CIDirectionGuide_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -126,7 +126,7 @@ u8* fn_800E36CC(u8* p, s32 del) {
 
 // 0x800E3750
 // If the global's sub-object is present, feeds the average at +0x68 from this record's +0x58 / +0x44.
-s32 fn_800E3750(u8* p, f32 dt) {
+s32 CIDist_Update(u8* p, f32 dt) {
     if (CameraMode_Update(p, dt)) {
         u8* avg = *(u8**)(lbl_803C4298 + 8) + 0x68;
         fn_800E2DF4(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
@@ -136,17 +136,17 @@ s32 fn_800E3750(u8* p, f32 dt) {
 
 // 0x800E37B4
 // Deleting destructor: base dtor at +0xC, then free if del > 0.
-u8* fn_800E37B4(u8* p, s32 del) {
+u8* CIDist_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;
 }
 
 // 0x800E3838
-// Same as fn_800E3750, but feeds fn_800E2E48.
-s32 fn_800E3838(u8* p, f32 dt) {
+// Same as CIDist_Update, but feeds fn_800E2E48.
+s32 CIPitch_Update(u8* p, f32 dt) {
     if (CameraMode_Update(p, dt)) {
         u8* avg = *(u8**)(lbl_803C4298 + 8) + 0x68;
         fn_800E2E48(avg, *(f32*)(p + 0x58), *(f32*)(p + 0x44));
@@ -156,9 +156,9 @@ s32 fn_800E3838(u8* p, f32 dt) {
 
 // 0x800E389C
 // Deleting destructor: base dtor at +0xC, then free if del > 0.
-u8* fn_800E389C(u8* p, s32 del) {
+u8* CIPitch_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -166,9 +166,9 @@ u8* fn_800E389C(u8* p, s32 del) {
 
 // 0x800E3C74
 // Deleting destructor: base dtor at +0xC, then free if del > 0.
-u8* fn_800E3C74(u8* p, s32 del) {
+u8* CITrackTarget_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;
@@ -178,7 +178,7 @@ u8* fn_800E3C74(u8* p, s32 del) {
 // Deleting destructor: base dtor at +0xC, then free if del > 0.
 u8* EntityCamera_Delete(u8* p, s32 del) {
     if (p) {
-        fn_800DE5E4(p + 0xc, -1);
+        SphereGraph_Delete(p + 0xc, -1);
         if (del > 0) operator_delete(p);
     }
     return p;

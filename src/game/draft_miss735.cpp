@@ -106,7 +106,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
 // 0x800DF208
 // Blends the camera start/end positions toward the target pose with a cosine ease, writes the
 // resulting eye/target to arg0+0x60/+0x6C, copies the eye to arg1 and the unit view direction to arg2.
-s32 fn_800DF208(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+s32 CIFixedEyeLook_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     if (CameraMode_Update(arg0, farg0) == 0) return 0;
 
     u8* tgt = *(u8**)(lbl_803C4298 + 0x8);

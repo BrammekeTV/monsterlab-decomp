@@ -43,7 +43,7 @@ s32 TriggerDoAction(void* action, void* a1, void* a2);                     // 0x
 void     Impact_PlaySoundAndEffect(s32 action, void* obj, void* other, const f32* pos);       // 0x80121C90
 BOOL     PropIncrementState(void* prop);                                        // 0x80069FDC
 void     fn_80068B50(u8* obj, s32 mode);                                        // 0x80068B50
-u8*       fn_8005CAE8(u8* obj, s32 mode);                                       // 0x8005CAE8
+u8*       Entity_Dynamic_Delete(u8* obj, s32 mode);                                       // 0x8005CAE8
 void     fn_80184488(void* owner, u8* attached);                                // 0x80184488
 void     fn_801D9B34(void* a, f32 t);                                           // 0x801D9B34
 void*    fn_80172F70(s32 a, const void* b);                                     // 0x80172F70
@@ -164,7 +164,7 @@ u8* fn_8006307C(u8* p, s32 type, u8* rec, s32 reset) {
 
 // 0x800630E0
 // Deleting destructor: GameEntity_Delete(p, 0) if p is non-null, then frees p when del > 0. Returns p.
-u8* fn_800630E0(u8* p, s32 del) {
+u8* Entity_Static_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -369,7 +369,7 @@ void fn_8006359C(u8* attachment, f32 duration) {
 
 // 0x8006371C
 // Releases the entity's attached resources before invoking its base destructor.
-u8* fn_8006371C(u8* obj, s32 del) {
+u8* Entity_Projectile_Delete(u8* obj, s32 del) {
     if (obj != NULL) {
         *(void**)obj = lbl_80359ED8;
         fn_80068B50(obj, 1);
@@ -379,7 +379,7 @@ u8* fn_8006371C(u8* obj, s32 del) {
             BufferFree(buffer);
             *(void**)(obj + 0x22C) = NULL;
         }
-        fn_8005CAE8(obj, 0);
+        Entity_Dynamic_Delete(obj, 0);
         if (del > 0) operator_delete(obj);
     }
     return obj;

@@ -7,12 +7,12 @@ extern "C" {
 
 extern f32 lbl_805FE540;    // 0x805FE540, float reset value
 
-u8* fn_8006D34C(u8* p, s32 arg1);
+u8* Entity_Sensor_Delete(u8* p, s32 arg1);
 
 void operator_delete(void* p);
 
 void* fn_801ACCA0(u8* arg0, s32 arg1);
-u8* fn_800DE5E4(u8* p, s32 del);
+u8* SphereGraph_Delete(u8* p, s32 del);
 
 u8* TrackPieceGroups_Delete(u8* p, s32 del);
 u8* PathTrackRing_Delete(u8* p, s32 del);
@@ -22,9 +22,9 @@ extern "C" {
 
 // 0x8009E888
 // Deleting destructor: base cleanup on arg0 + 0xC, frees arg0 when arg1 > 0.
-u8* fn_8009E888(u8* arg0, s32 arg1) {
+u8* CIDynamic_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_800DE5E4(arg0 + 0xC, -1);
+        SphereGraph_Delete(arg0 + 0xC, -1);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -33,10 +33,10 @@ u8* fn_8009E888(u8* arg0, s32 arg1) {
 }
 
 // 0x8006F71C
-// Deleting destructor: fn_8006D34C on arg0, frees arg0 when arg1 > 0.
-u8* fn_8006F71C(u8* arg0, s32 arg1) {
+// Deleting destructor: Entity_Sensor_Delete on arg0, frees arg0 when arg1 > 0.
+u8* Entity_Trigger_Script_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
-        fn_8006D34C(arg0, 0);
+        Entity_Sensor_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);
         }
@@ -46,7 +46,7 @@ u8* fn_8006F71C(u8* arg0, s32 arg1) {
 
 // 0x8009D6B8
 // Deleting destructor: fn_801ACCA0 (mode 0) on arg0, frees arg0 when arg1 > 0.
-u8* fn_8009D6B8(u8* arg0, s32 arg1) {
+u8* CollisionPrimitive_Sphere_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         fn_801ACCA0(arg0, 0);
         if (arg1 > 0) {
@@ -58,7 +58,7 @@ u8* fn_8009D6B8(u8* arg0, s32 arg1) {
 
 // 0x8009FD74
 // Deleting destructor: TrackPieceGroups_Delete on arg0, frees arg0 when arg1 > 0.
-u8* fn_8009FD74(u8* arg0, s32 arg1) {
+u8* BuzzsawTileSetPool_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         TrackPieceGroups_Delete(arg0, 0);
         if (arg1 > 0) {
@@ -70,7 +70,7 @@ u8* fn_8009FD74(u8* arg0, s32 arg1) {
 
 // 0x8009FDCC
 // Deleting destructor: PathTrackRing_Delete on arg0, frees arg0 when arg1 > 0.
-u8* fn_8009FDCC(u8* arg0, s32 arg1) {
+u8* BuzzsawTrack_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         PathTrackRing_Delete(arg0, 0);
         if (arg1 > 0) {

@@ -24,7 +24,7 @@ extern "C" {
 
 // 0x801A84B8
 // Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* fn_801A84B8(u8* arg0, s32 arg1) {
+u8* UIGridHighlight_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0 && arg1 > 0) {
         operator_delete(arg0);
     }
@@ -51,7 +51,7 @@ u8* fn_801BBEE4(u8* arg0, s32 arg1) {
 
 // 0x801BC5B0
 // Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* fn_801BC5B0(u8* arg0, s32 arg1) {
+u8* FSMEmptyNode_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0 && arg1 > 0) {
         operator_delete(arg0);
     }
@@ -60,7 +60,7 @@ u8* fn_801BC5B0(u8* arg0, s32 arg1) {
 
 // 0x801BC7A8
 // Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* fn_801BC7A8(u8* arg0, s32 arg1) {
+u8* FSMState_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0 && arg1 > 0) {
         operator_delete(arg0);
     }

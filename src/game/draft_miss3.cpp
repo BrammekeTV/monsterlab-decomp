@@ -161,7 +161,7 @@ BOOL PathTakeExit(void* path, s32 exit, s32 allowBlocked) {
 // 0x800DE5E4
 // Buffer object destructor: installs the base vtable, frees the two buffers (+4, +0xC), clears the
 // fields and deletes the object when del > 0. Returns the object.
-u8* fn_800DE5E4(u8* p, s32 del) {
+u8* SphereGraph_Delete(u8* p, s32 del) {
     if (p != NULL) {
         void* buf = *(void**)(p + 0x4);
         *(u8**)(p + 0x10) = lbl_8035FDE0;

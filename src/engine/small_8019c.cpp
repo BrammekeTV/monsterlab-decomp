@@ -76,7 +76,7 @@ void* fn_80199420(void* obj, s32 del) {
 
 // 0x80199460
 // Deleting-destructor stub: frees obj when the delete flag is positive. Returns obj.
-void* fn_80199460(void* obj, s32 del) {
+void* UIGraphic_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }
@@ -185,7 +185,7 @@ s32 UIElement_UpdatePostCallback(void) {
 
 // 0x80199E40
 // Deleting-destructor stub: frees obj when the delete flag is positive. Returns obj.
-void* fn_80199E40(void* obj, s32 del) {
+void* UIScreen_Delete(void* obj, s32 del) {
     if (obj != NULL && del > 0) {
         operator_delete(obj);
     }

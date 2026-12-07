@@ -38,7 +38,7 @@ extern "C" {
 // Deleting destructor of the battle-setup singleton: sets the vtable, destroys the battle
 // (gBattle, virtual slot 8), clears the battle flags and globals, frees the camera object and
 // the buffer at lbl_805FB018, zeroes the combat part zone flags and frees the object if del > 0.
-u8* fn_8003E3A4(u8* p, s32 del) {
+u8* CombatContext_Delete(u8* p, s32 del) {
     if (p == NULL) return p;
     *(u8**)p = lbl_803584A0;
     if (gBattle != NULL) {

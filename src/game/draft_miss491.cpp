@@ -41,7 +41,7 @@ u8* fn_800D7FB0(u8* p, s32 del) {
 
 // 0x8010FD2C
 // Deleting destructor: clears the word at +0x4 if set, frees if del > 0.
-u8* fn_8010FD2C(u8* p, s32 del) {
+u8* book_Delete(u8* p, s32 del) {
     if (p != NULL) {
         if (*(s32*)(p + 0x4) != 0) *(s32*)(p + 0x4) = 0;
         if (del > 0) operator_delete(p);

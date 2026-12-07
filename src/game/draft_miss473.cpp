@@ -105,7 +105,7 @@ void fn_801DA280(u8* arg0) {
 // 0x800B1F94
 // Sets flag bit 0 on every entry of the list at +0xB0 (entry+4 -> +0x20), runs Prop_Update and
 // the virtual update at vtable +0x74, clears the bit again and then calls fn_801B7020.
-void fn_800B1F94(u8* arg0, f32 farg0) {
+void Entity_GrowJuiceHeartVine_Update(u8* arg0, f32 farg0) {
     u8* node = *(u8**)(arg0 + 0xB0);
     while (node != NULL) {
         u8* sub = *(u8**)(node + 0x4);

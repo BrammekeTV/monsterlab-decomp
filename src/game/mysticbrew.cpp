@@ -244,7 +244,7 @@ extern f32 lbl_80346F90[];   // 0x80346F90
 
 void  ExperimentBase_Delete(u8* p, s32 a);                                // 0x8006FAF4
 
-u8*   fn_801F6238(u8* p, s32 del);                              // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
 u8*   fn_800BFA58(u8* p, s32 del);                             // 0x800BFA58
 
@@ -512,7 +512,7 @@ u8* MysticBrew_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035E870;
         MysticBrew_Clear(arg0);
-        fn_801F6238(arg0 + 0x3BC, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x3BC, -1);
         fn_800BFA58(arg0 + 0x240, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {

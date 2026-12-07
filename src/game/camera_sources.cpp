@@ -20,7 +20,7 @@ typedef f32  (*SrcValueFn)(void* src);
 
 // Slot 0xC of a source. The PowerPC passes (this, r4 = pos, r5 = dir, f1 = dt) and each class reads
 // what it needs. Four classes read only this and dt: the base source (CameraMode_Update, vtable lbl_8035FDF8)
-// and the zone source types 5, 4 and 8 (fn_800E3750, fn_800E3838, fn_800E3920). Arguments are positional
+// and the zone source types 5, 4 and 8 (CIDist_Update, CIPitch_Update, CITrackTarget_Update). Arguments are positional
 // here, so those are called with their own (this, dt) signature; with (this, pos, dir, dt) they took
 // the `pos` pointer for dt and their timers never ran. Vtables hold the original addresses.
 typedef s32  (*SrcTickFn)(void* src, f32 dt);

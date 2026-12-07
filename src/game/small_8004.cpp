@@ -207,7 +207,7 @@ u8* NoChargeCallback_Delete(u8* p, s32 del) {
 
 // 0x800445F4
 // Deleting destructor with no base call: frees the object if del > 0.
-u8* fn_800445F4(u8* p, s32 del) {
+u8* HudPowerMeter_Delete(u8* p, s32 del) {
     if (p) {
         if (del > 0) operator_delete(p);
     }

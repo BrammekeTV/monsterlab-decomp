@@ -74,7 +74,7 @@ void* CombatOMatic_GetChargeCallback(void* a0, s32 idx, s32 kind);              
 
 void  fn_800445E4(u8* p);                                                       // 0x800445E4
 
-u8*   fn_800445F4(u8* p, s32 del);                                              // 0x800445F4
+u8*   HudPowerMeter_Delete(u8* p, s32 del);                                              // 0x800445F4
 
 void  fn_80044C58(u8* p);                                                       // 0x80044C58
 
@@ -388,7 +388,7 @@ u32 /*0x06*/ CombatPartZonesAreLoaded(void) {
 // Battle scene constructor: two element arrays, then the camera/target slot tables cleared.
 u8* BattleScene_Init(u8* arg0) {
     fn_8032F1E8(arg0, (void (*)(void))fn_80044C58, (void (*)(void))fn_80044C7C, 0x148, 2);
-    fn_8032F1E8(arg0 + 0x290, (void (*)(void))fn_800445E4, (void (*)(void))fn_800445F4, 0xBC, 2);
+    fn_8032F1E8(arg0 + 0x290, (void (*)(void))fn_800445E4, (void (*)(void))HudPowerMeter_Delete, 0xBC, 2);
     *(s32*)(arg0 + 0x4EC) = 2;
     *(s32*)(arg0 + 0x408) = 0;
     *(s32*)(arg0 + 0x4D4) = 0;
@@ -425,7 +425,7 @@ void* BattleScene_Delete(u8* arg0, s32 arg1) {
         }
         CombatHudState_Release();
         *(s32*)(arg0 + 0x4D4) = 0;
-        __destroy_arr(arg0 + 0x290, (void (*)(void*, s32))fn_800445F4, 0xBC, 2);
+        __destroy_arr(arg0 + 0x290, (void (*)(void*, s32))HudPowerMeter_Delete, 0xBC, 2);
         __destroy_arr(arg0, (void (*)(void*, s32))fn_80044C7C, 0x148, 2);
         if (arg1 > 0) operator_delete(arg0);
     }
@@ -2056,7 +2056,7 @@ u8* fn_8004E684(u8* p, s32 a, u8* b, s32 c) {
 }
 
 // 0x8004E778
-u8* fn_8004E778(u8* p, s32 del) {
+u8* Entity_Prop_Delete(u8* p, s32 del) {
     if (p != NULL) {
         GameEntity_Delete(p, 0);
         if (del > 0) {
@@ -2088,7 +2088,7 @@ u8* Limb_Delete(u8* arg0, s32 arg1) {
 
 // 0x8004E874
 // Releases the object at +0x268 (if any), runs Prop_Teardown and clears the byte at +0x28C.
-void fn_8004E874(u8* arg0) {
+void Entity_CompositeCharacterPart_Teardown(u8* arg0) {
     u8* temp_r0;
 
     temp_r0 = *(u8**)(arg0 + 0x268);
@@ -2140,7 +2140,7 @@ s32 fn_8004EA38(u8* arg0, s32 arg1, u8* arg2) {
 // Activates/resets an object: runs the base reset (Prop_Reset), then either starts the idle
 // animation (when virtual 0xCC says so) or runs virtual 0x18 under a scoped lock, clears the
 // motion vectors, and re-arms every type-1 entry of the sub-lists with fn_80050164.
-s32 fn_8004EA70(u8* arg0, s32 arg1, s32 arg2) {
+s32 Entity_CompositeCharacterPart_Reset(u8* arg0, s32 arg1, s32 arg2) {
     ScopedLock lock;
     f32 pos[3];
 
@@ -2186,7 +2186,7 @@ s32 fn_8004EA70(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x8004ED00
-void fn_8004ED00(u8* arg0, s32 arg1) {
+void Entity_CompositeCharacterPart_Despawn(u8* arg0, s32 arg1) {
     Prop_Despawn(arg0, arg1);
     if (arg1 != 0) {
         fn_801ED130(arg0 + 0x94);
@@ -2195,7 +2195,7 @@ void fn_8004ED00(u8* arg0, s32 arg1) {
 }
 
 // 0x8004ED50
-void fn_8004ED50(u8* arg0, f32 farg0) {
+void Entity_CompositeCharacterPart_Update(u8* arg0, f32 farg0) {
     Prop_Update(arg0, farg0);
     (*(VFnObjF32*)(*(u8**)arg0 + 0x74))(arg0, farg0);
 }

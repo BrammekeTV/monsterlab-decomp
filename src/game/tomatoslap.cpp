@@ -69,9 +69,9 @@ u8*   Challenge_Delete(u8* p, s32 del);                                     // 0
 
 void  fn_801B3378(u8* p, u8* key);                                     // 0x801B3378
 
-u8*   fn_801F6238(u8* p, s32 del);                                     // 0x801F6238
+u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                     // 0x801F6238
 
-u8*   fn_801F81E0(u8* p, s32 del);                                     // 0x801F81E0
+u8*   AxialDirectionSpikeRecognizer_Delete(u8* p, s32 del);                                     // 0x801F81E0
 
 void Challenge_PlayStartVoice(void);                                   // 0x80021ECC
 
@@ -360,8 +360,8 @@ u8* TomatoSlap_Delete(u8* arg0, s32 arg1) {
         *(void**)(arg0 + 0x4) = lbl_80358218;
         fn_801B3378(fn_801B3308(), arg0 + 0x868);
         fn_801B3378(fn_801B3308(), arg0 + 0x3E4);
-        fn_801F6238(arg0 + 0x868, -1);
-        fn_801F81E0(arg0 + 0x3E4, -1);
+        ScreenspacePositionDetector_Delete(arg0 + 0x868, -1);
+        AxialDirectionSpikeRecognizer_Delete(arg0 + 0x3E4, -1);
         __destroy_arr(arg0 + 0x90, (void (*)(void*, s32))TomatoSlapMob_Delete, 0x34, 7);
         Challenge_Delete(arg0, 0);
         if (arg1 > 0) {

@@ -143,7 +143,7 @@ void BrainTargetGetMouthPos(f32* out, u8* ctx) {
 
 // 0x8008513C
 // Deleting destructor with no body: frees the object when del > 0. Returns the object.
-void* fn_8008513C(void* obj, s32 del) {
+void* BTPU_Multishot_Delete(void* obj, s32 del) {
     if (obj != 0 && del > 0) operator_delete(obj);
     return obj;
 }
@@ -151,7 +151,7 @@ void* fn_8008513C(void* obj, s32 del) {
 // 0x80085340
 // Destructor: sets the vtable (lbl_8035B5A0), copies the byte at obj+0x10 into the sub-object at
 // +0xC0, and frees the object when del > 0. Returns the object.
-void* fn_80085340(void* obj, s32 del) {
+void* BTPU_RangeLock_Delete(void* obj, s32 del) {
     if (obj != 0) {
         u8* self = (u8*)obj;
         u8 flag = self[0x10];
@@ -166,7 +166,7 @@ void* fn_80085340(void* obj, s32 del) {
 // 0x800853B4
 // Destructor: sets the vtable (lbl_8035B570), divides the sub-object float at +0xC4 by the float
 // at obj+0x10, and frees the object when del > 0. Returns the object.
-void* fn_800853B4(void* obj, s32 del) {
+void* BTPU_AimSpeed_Delete(void* obj, s32 del) {
     if (obj != 0) {
         u8* self = (u8*)obj;
         f32 divisor = *(f32*)(self + 0x10);
@@ -180,21 +180,21 @@ void* fn_800853B4(void* obj, s32 del) {
 
 // 0x80085424
 // Deleting destructor with no body: frees the object when del > 0. Returns the object.
-void* fn_80085424(void* obj, s32 del) {
+void* BTPU_Freeze_Delete(void* obj, s32 del) {
     if (obj != 0 && del > 0) operator_delete(obj);
     return obj;
 }
 
 // 0x80085494
 // Deleting destructor with no body: frees the object when del > 0. Returns the object.
-void* fn_80085494(void* obj, s32 del) {
+void* BTPU_Flicker_Delete(void* obj, s32 del) {
     if (obj != 0 && del > 0) operator_delete(obj);
     return obj;
 }
 
 // 0x800856B8
 // Deleting destructor with no body: frees the object when del > 0. Returns the object.
-void* fn_800856B8(void* obj, s32 del) {
+void* BTPU_HeatSeeker_Delete(void* obj, s32 del) {
     if (obj != 0 && del > 0) operator_delete(obj);
     return obj;
 }
@@ -216,7 +216,7 @@ void BrainPowerUpEffectState2_Update(u8* obj, f32 dt) {
 
 // 0x80085768
 // Deleting destructor with no body: frees the object when del > 0. Returns the object.
-void* fn_80085768(void* obj, s32 del) {
+void* BTPU_SpreadShot_Delete(void* obj, s32 del) {
     if (obj != 0 && del > 0) operator_delete(obj);
     return obj;
 }

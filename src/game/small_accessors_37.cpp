@@ -78,7 +78,7 @@ extern "C" void fn_801D6780(void) {
 
 // The next two start a chatter line when a count of the challenge object is even and above 1.
 // 0x800258C0
-extern "C" void fn_800258C0(void) {
+extern "C" void GraveDigging_PlayChatter0(void) {
     s32 n = *(s32*)(lbl_805FAFB0 + 0xC4);
     if (n % 2 != 0) return;
     if (n <= 1) return;
@@ -86,7 +86,7 @@ extern "C" void fn_800258C0(void) {
 }  // lint:ok Challenge_PlayChatter0 is fn_80022E10 in the asm
 
 // 0x800258EC
-extern "C" void fn_800258EC(void) {
+extern "C" void GraveDigging_PlayChatter1(void) {
     s32 n = *(s32*)(lbl_805FAFB0 + 0xAF0);
     if (n % 2 != 0) return;
     if (n <= 1) return;

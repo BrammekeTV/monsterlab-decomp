@@ -118,9 +118,9 @@ void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
 
 void ExperimentBase_Delete(u8* p, s32 a);                           // 0x8006FAF4
 
-u8* fn_801F69B8(u8* p, s32 del);                          // 0x801F69B8
+u8* PlanarTiltDetector_Delete(u8* p, s32 del);                          // 0x801F69B8
 
-u8* fn_801F9598(u8* p, s32 del);                          // 0x801F9598
+u8* SpikeRecognizer_Delete(u8* p, s32 del);                          // 0x801F9598
 
 u8* fn_80097590(u8* p, s32 del);                          // 0x80097590
 
@@ -312,8 +312,8 @@ u8* ReactorLeak_Delete(u8* arg0, s32 arg1) {
         *(u8**)(arg0 + 0x4) = lbl_8035C208;
         ReactorLeak_Clear(arg0);
         __destroy_arr(arg0 + 0x384, (void (*)(void*, s32))fn_80097590, 0x20, 0x1B);
-        fn_801F69B8(arg0 + 0x294, -1);
-        fn_801F9598(arg0 + 0x1E0, -1);
+        PlanarTiltDetector_Delete(arg0 + 0x294, -1);
+        SpikeRecognizer_Delete(arg0 + 0x1E0, -1);
         ExperimentBase_Delete(arg0, 0);
         if (arg1 > 0) {
             operator_delete(arg0);

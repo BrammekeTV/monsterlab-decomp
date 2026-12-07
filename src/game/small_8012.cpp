@@ -121,7 +121,7 @@ u32 fn_801203C0(u8* p) {
 
 // 0x80120DC0
 // Deleting-destructor helper: frees the object when del > 0 and returns it.
-void* fn_80120DC0(void* p, s32 del) {
+void* LoadProgressProjectile_Delete(void* p, s32 del) {
     if (p != 0 && del > 0) operator_delete(p);
     return p;
 }
