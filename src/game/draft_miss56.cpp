@@ -15,28 +15,19 @@ s32   RaySceneTest(void* ray);                                      // 0x8007045
 
 int   SysSprintf(char* buf, const char* fmt, ...);
 
-void  fn_800C6D98(u8* slot, u8* owner, u8* e);                      // 0x800C6D98
-void  fn_800C6CE4(u8* slot, u8* owner, u8* e);                      // 0x800C6CE4
-void  fn_800C6E48(u8* slot, u8* owner, u8* e);                      // 0x800C6E48
-void  fn_800C5FC8(u8* e);                                           // 0x800C5FC8
-void  fn_800712B8(void);                                            // 0x800712B8
 u8*   fn_800C407C(u8* p, s32 a, void* params, s32 b);               // 0x800C407C (base ctor)
 void* memset(void* p, int c, size_t n);
 s32   fn_800CD4E8(u8* p);                                            // 0x800CD4E8
 s32   fn_800CD744(u8* p);                                           // 0x800CD744
 s32   fn_801EC880(u8* p, u32 hash);                                 // 0x801EC880
 u32   StringHash(const char* s);                                    // 0x801EB704
-f32   Stitching_Objects_ScoreStaple(u8* a, u8* b, u8* flag);                          // 0x800C8118
-u8*   fn_800C73EC(u8* h);                                           // 0x800C73EC
-BOOL  fn_801B50B0(void* unused, u8* obj);                           // 0x801B50B0
+
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (arc-cosine-like, f64 in/out)
 void  fn_8017493C(void* p);                                         // 0x8017493C
 void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
 void  fn_8018A5F4(void* p);                                         // 0x8018A5F4
 
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
-
-u8*   fn_8006FBDC(void);                                            // 0x8006FBDC
 
 u32   MachineIsOn(void);
 s32   IsFull(void);
@@ -66,12 +57,8 @@ void  WeldingGunHeatDecrease(u8* a3);
 extern u8    lbl_8035D6D0[];        // 0x8035D6D0 (vtable)
 extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
 
-extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
-extern f32   lbl_803473D0[];
-extern f32   lbl_803473C0[];
 extern u8    lbl_8035F258[];        // 0x8035F258 (vtable)
 extern u8*   lbl_805FB608;           // 0x805FB608 (heap-like object, free function at +4)
-extern u8    gWorldState[];         // 0x803E6D00 (+0xC = frame delta)
 
 extern "C" {
 
@@ -211,77 +198,6 @@ s32 fn_800B20A4(u8* arg0, u8* arg1, f32* arg2) {
     return 0;
 }
 
-// 0x800C76F4
-// Registers the zone's pickup objects with arg0 by their type hash (*(*(e+0x9C)+8)): three
-// kinds go into the 0x14-byte-entry tables at +0x7E4 (count at +0x1788), +0x14 (+0x1784) and
-// +0xFB4 (+0x178C); the last kind also latches its position (+0x268..) and scales it by 1.0.
-void Stitching_Objects_Register(u8* arg0) {
-    u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    for (s32 i = 0; i < *(s32*)(*(u8**)gWorldState + 4); i++) {
-        for (s32 j = 0; j < *(s32*)(zone + 0x98); j++) {
-            u8* e = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
-            u8* info = *(u8**)(e + 0x9C);
-            s32 hash = info != NULL ? *(s32*)(info + 8) : 0;
-            switch (hash) {
-                case 0x7679BB8A:
-                    fn_800C6D98(arg0 + *(s32*)(arg0 + 0x1788) * 0x14 + 0x7E4, arg0, e);
-                    *(s32*)(arg0 + 0x1788) = *(s32*)(arg0 + 0x1788) + 1;
-                    break;
-                case 0x7D4CAD3F:
-                    *(u32*)(e + 0xF0) = 0xD9D1E8B2u;
-                    fn_800C5FC8(e);
-                    fn_800C6CE4(arg0 + *(s32*)(arg0 + 0x1784) * 0x14 + 0x14, arg0, e);
-                    *(s32*)(arg0 + 0x1784) = *(s32*)(arg0 + 0x1784) + 1;
-                    break;
-                case (s32)0xA2D827D5:
-                    fn_800C6E48(arg0 + *(s32*)(arg0 + 0x178C) * 0x14 + 0xFB4, arg0, e);
-                    *(s32*)(arg0 + 0x178C) = *(s32*)(arg0 + 0x178C) + 1;
-                    *(u32*)(e + 0x15C) |= 0x400000;
-                    if (*(u8*)(e + 0x264) == 0) {
-                        *(f32*)(e + 0x268) = *(f32*)(e + 0x8);
-                        *(f32*)(e + 0x26C) = *(f32*)(e + 0xC);
-                        *(f32*)(e + 0x270) = *(f32*)(e + 0x10);
-                        *(u8*)(e + 0x264) = 1;
-                    }
-                    *(f32*)(e + 0x8) = *(f32*)(e + 0x268) * 1.0f;
-                    *(f32*)(e + 0xC) = *(f32*)(e + 0x26C) * 1.0f;
-                    *(f32*)(e + 0x10) = *(f32*)(e + 0x270) * 1.0f;
-                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x8000;
-                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x10000000;
-                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x4000;
-                    *(u32*)(*(u8**)(e + 4) + 0x20) |= 0x10000000;
-                    break;
-            }
-        }
-    }
-}
-
-// 0x800C8A74
-// Recomputes the fill fraction p[1] (+0x4) from the two contributions p[2] (+0x8) and p[3] (+0xC),
-// each scaled by a per-difficulty table (clamped to 0..1; -1 when both are 0), triggers
-// fn_800712B8 when either has reached its limit, then accumulates p[3] + p[0] + p[2] into
-// p[0] clamped to 0..100.
-void Stitching_Score_Recompute(f32* p) {
-    if (p[2] == 0.0f && p[3] == 0.0f) {
-        p[1] = -1.0f;
-    } else if (p[3] == 0.0f) {
-        p[1] = p[2] / lbl_803473D0[RaySceneTest(NULL)];
-    } else if (p[2] == 0.0f) {
-        f32 t = (0.5f * p[3]) / lbl_803473C0[RaySceneTest(NULL)];
-        p[1] = t;
-        p[1] = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
-    } else {
-        f32 t0 = (0.5f * p[2]) / lbl_803473D0[RaySceneTest(NULL)];
-        f32 t = t0 + ((0.5f * p[3]) / lbl_803473C0[RaySceneTest(NULL)]);
-        p[1] = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
-    }
-    if (p[2] >= 0.75f * lbl_803473D0[RaySceneTest(NULL)] || p[3] >= lbl_803473C0[RaySceneTest(NULL)]) {
-        fn_800712B8();
-    }
-    f32 sum = p[3] + (p[0] + p[2]);
-    p[0] = sum < 0.0f ? 0.0f : (sum > 100.0f ? 100.0f : sum);
-}
-
 // 0x800C8C8C
 // Constructor: base ctor, then sets the vtable (lbl_8035F258), clears two fields and sets up the
 // 0x4B-slot ring container at +0x468 (head/tail -1, capacity 0x4B, slots at +0x480) plus 50
@@ -326,43 +242,6 @@ void Stitching_Tile_CollectGuides(u8* arg0) {
                 *(s32*)(arg0 + 0x394) = *(s32*)(arg0 + 0x394) + 1;
             }
         }
-    }
-}
-
-// 0x800CC3E8
-// If a target id is set (+0x268): measures it with Stitching_Objects_ScoreStaple(id +0x264, target, &flag), stores
-// the distance (+0x278) and a "far/blocked" byte (+0x27C = 0 only when dist >= 0.75 and flag 0),
-// then looks the target object up, reparents it (fn_801B50B0), raises its flag bit 0, copies
-// its +0xCC float into its y position and clears the target id.
-void Stitching_Reticle_FireStapleImpl(u8* arg0) {
-    fn_8006FBDC();
-    if (*(s32*)(arg0 + 0x268) != 0) {
-        u8 flag = 0;
-        f64 d = Stitching_Objects_ScoreStaple((u8*)(intptr_t)*(s32*)(arg0 + 0x264), (u8*)(intptr_t)*(s32*)(arg0 + 0x268), &flag);
-        f32 df = (f32)d;
-        *(f32*)(arg0 + 0x278) = (f32)d;
-        if (df >= 0.75f && flag == 0) {
-            *(u8*)(arg0 + 0x27C) = 0;
-        } else {
-            *(u8*)(arg0 + 0x27C) = 1;
-        }
-        u8* obj = fn_800C73EC((u8*)(intptr_t)*(s32*)(arg0 + 0x268));
-        if (obj != NULL) {
-            fn_801B50B0(arg0, obj);
-            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x1;
-            u8* p = *(u8**)(obj + 4);
-            f32 y = *(f32*)(obj + 0xCC);
-            f32 x = *(f32*)(p + 0x0);
-            f32 z = *(f32*)(p + 0x8);
-            *(f32*)(p + 0x0) = x;
-            *(f32*)(p + 0x4) = y;
-            *(f32*)(p + 0x8) = z;
-            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x8000;
-            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x10000000;
-            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x4000;
-            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x10000000;
-        }
-        *(s32*)(arg0 + 0x268) = 0;
     }
 }
 

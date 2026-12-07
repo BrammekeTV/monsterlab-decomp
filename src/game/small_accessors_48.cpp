@@ -136,9 +136,6 @@ u32 BrainTossRumbleOnMiss(void) { return 0; }
 // 0x80083458
 void BrainChunkUpdateSplat(u32 a3) {}
 
-// 0x800C6A58
-void Stitching_Bug_PositionToHide(void* a3) {}
-
 // 0x800E75EC
 void UIScreen_SetPS2SnapToEnabled(u32 a3) {}
 
@@ -193,16 +190,3 @@ s32 BrazierSymbolIsReadyToMoveBack(void* a3) {
 
 // 0x800A1998
 void SetSawInput(s32 a3) { lbl_805FB158[0xCC8] = a3 != 0; }
-
-// 0x800C6A5C
-void Stitching_Bug_StartBugMoving(void* a3) {
-    if (a3 == 0) return;
-    *(s32*)((u8*)a3 + 0x268) = 2;
-}
-
-// 0x800CC6F8
-s32 Stitching_Reticle_LastStaplePatchedFlesh(void* a3) {
-    if (a3 == 0) return 0;
-    if (*((u8*)a3 + 0x27C) == 0) return 0;
-    return 1;
-}

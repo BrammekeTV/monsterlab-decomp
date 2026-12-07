@@ -11,7 +11,7 @@ f32 fn_8007CFAC(u8* p);   // 0x8007CFAC
 f32 fn_8007CFD8(u8* p);   // 0x8007CFD8
 f32 GrowJuiceHeart_GetLevel(u8* p);   // 0x800B1D90
 f32 fn_800BF870(u8* p);   // 0x800BF870
-f32 Stitching_Score_GetMeter(u8* p);   // 0x800C8A5C
+
 f32 fn_8010C194(u8* p);   // 0x8010C194
 
 }
@@ -271,9 +271,4 @@ extern "C" f32 fn_800BB638(u8* a3) {
 // 0x800C4488
 extern "C" f32 fn_800C4488(u8* a3) {
     return fn_8010C194(a3 + 0xD8);
-}
-
-// 0x800CF714
-extern "C" f32 Stitching_GetMeter(u8* a3) {
-    return Stitching_Score_GetMeter(a3 + 0xF4);
 }

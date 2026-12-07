@@ -3,9 +3,7 @@
 #include "types.h"
 
 extern "C" {
-void  operator_delete(void* p);                                  // 0x801D426C
-void  TrackPiece_Deactivate(u8* p);                                        // 0x800C1D44
-void  fn_800C72C4(u8* item, u8* other);                          // 0x800C72C4
+
 u8**  fn_800CBFC8(u8* p, s32 idx);                               // 0x800CBFC8 (ring slot lookup, NULL if none)
 }
 
@@ -16,64 +14,6 @@ extern f32 lbl_805FE4B8;  // 0x805FE4B8 (float constant, "no item" distance and 
 static u8* RingItem(u8* p, s32 idx) {
     u8** slot = fn_800CBFC8(p + 0x464, idx);
     return slot ? *slot : NULL;
-}
-
-// Pops the head of the ring queue (tail +0x46C, head +0x470, capacity +0x474, table +0x478, last slot +0x47C).
-// Returns the popped item, or NULL when the queue is empty or the head is invalid.
-static u8* RingPop(u8* p) {
-    s32 tail = *(s32*)(p + 0x46c);
-    s32 head = *(s32*)(p + 0x470);
-    s32 cap = *(s32*)(p + 0x474);
-    void** slot = NULL;
-    u8* item;
-    if (tail < 0 || head < 0) {
-        return NULL;
-    }
-    if (head >= 0 && head < cap) {
-        s32 eff = (head < tail) ? head + cap : head;
-        if (tail <= eff) {
-            slot = (void**)*(void***)(p + 0x478) + head;
-        }
-    }
-    *(void***)(p + 0x47c) = slot;
-    if (slot == NULL) {
-        return NULL;
-    }
-    item = (u8*)*slot;
-    *slot = NULL;
-    if (head == tail) {
-        *(s32*)(p + 0x470) = -1;
-        *(s32*)(p + 0x46c) = -1;
-    } else {
-        s32 next = head - 1;
-        if (next < 0) {
-            next = cap - 1;
-        }
-        *(s32*)(p + 0x470) = next;
-    }
-    return item;
-}
-
-// 0x800C924C
-// Clears the 50-slot table at +0x39C (calling fn_800C72C4 on each item still in it), then
-// pops and frees every item left in the ring queue. arg1 is forwarded unchanged (leftover r4).
-void Stitching_Tile_Deactivate(u8* arg0, u8* arg1) {
-    void** slots = (void**)(arg0 + 0x39c);
-    s32 i;
-    u8* item;
-
-    TrackPiece_Deactivate(arg0);
-    for (i = 0; i < 50; ++i) {
-        if (slots[i] != NULL) {
-            fn_800C72C4((u8*)slots[i], arg1);
-            slots[i] = NULL;
-        }
-    }
-    item = RingPop(arg0);
-    while (item != NULL) {
-        operator_delete(item);
-        item = RingPop(arg0);
-    }
 }
 
 // 0x800CBD4C

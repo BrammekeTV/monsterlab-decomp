@@ -4,7 +4,6 @@
 extern "C" {
 void  fn_800690D4(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 
-BOOL  fn_801B50B0(void* unused, u8* obj);               // 0x801B50B0
 void fn_801B6F34(u8* p);                           // 0x801B6F34
 u8* fn_801F61AC(u8* arg0, s32 arg1);                        // 0x801F61AC
 void  fn_801F94B0(u8* p, s32 v);                        // 0x801F94B0
@@ -201,28 +200,6 @@ void fn_800C72C4(u8* arg0, u8* arg1) {  // arg1 is passed by callers but unused 
         if (*(s32*)(arg0 + 0xC) == 2) {
             fn_800C69DC(*(u8**)(arg0 + 0x4));
         }
-    }
-}
-
-// 0x800CC29C
-// Clears the counters at +0x264..+0x26C, sets -1 at +0x270 and +0x274, then walks the list
-// at +0xB0 and sets the flag bit 0x1 on each item's object (as ArmWrestleMechArm_Reset does).
-void Stitching_Reticle_Reset(u8* arg0) {
-    *(s32*)(arg0 + 0x264) = 0;
-    u8* node = *(u8**)(arg0 + 0xB0);
-    *(s32*)(arg0 + 0x268) = 0;
-    *(s32*)(arg0 + 0x26C) = 0;
-    *(s32*)(arg0 + 0x270) = -1;
-    *(s32*)(arg0 + 0x274) = -1;
-    while (node != NULL) {
-        u8* item = *(u8**)(node + 0x4);
-        u8* next = *(u8**)(node + 0x8);
-        if (item != NULL) {
-            fn_801B50B0(arg0, item);
-            u8* sub = *(u8**)(item + 0x4);
-            *(u32*)(sub + 0x20) |= 0x1u;
-        }
-        node = next;
     }
 }
 

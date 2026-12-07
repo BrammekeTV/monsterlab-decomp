@@ -12,15 +12,7 @@ extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 extern "C" void GameFlowSignal(s32, s32, s32);
 
-extern "C" void app_PlayMusic(u32, f32);
-
-extern f32 lbl_805FE598;
 extern void* gEventMgr;
-
-// 0x800CF22C
-extern "C" void Stitching_StartMusic(void) {
-    app_PlayMusic(0x95F4DBAB, lbl_805FE598);
-}
 
 // 0x80076278
 extern "C" void fn_80076278(void) {
