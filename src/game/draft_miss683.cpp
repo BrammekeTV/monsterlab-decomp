@@ -42,7 +42,7 @@ void OSLockMutex(u8* p);                         // small_8013.cpp
 void OSUnlockMutex(u8* p);                         // small_8013.cpp
 s32 OSTryLockMutex(u8* p);
 void OSSleepTicks(s32 hi, u32 lo);                // small_8014.cpp
-s32 fn_80207C5C(u8* arg0, s32 arg_sp0);         // thread entry of fn_8020832C (cast to OSThreadFunc)
+s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0);         // thread entry of WiiDriver_StartThread (cast to OSThreadFunc)
 u8* fn_801ACB3C(u8* arg0, s32 arg1);            // destructor registered by fn_801ACB7C
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // small_801Db.cpp
 
@@ -212,7 +212,7 @@ void fn_801B6444(u8* arg0, u8* arg1, s32 arg2) {
 // Pops the oldest entry from the 0x400-byte record ring at lbl_80536280 (under the lock
 // lbl_80556A80): checks its CRC, copies its payload to dst and writes the payload size to *outSize.
 // Returns 0 on success, -1 when the ring is empty, -2 on a bad record. arg0 (r3) is unused.
-s32 fn_8020821C(u8* arg0, u8* dst, u32* outSize) {
+s32 WiiDriver_Receive(u8* arg0, u8* dst, u32* outSize) {
     if (lbl_805FBB44 == 0) {
         return -1;
     }
@@ -234,9 +234,9 @@ s32 fn_8020821C(u8* arg0, u8* dst, u32* outSize) {
 }
 
 // 0x8020832C
-// Starts the background thread (lbl_80536280+0x21760, entry fn_80207C5C, param arg0). If a
+// Starts the background thread (lbl_80536280+0x21760, entry WiiDriver_ThreadMain, param arg0). If a
 // thread is already running (lbl_805FBB64 or lbl_805FBB68), it only sets lbl_805FB384.
-void fn_8020832C(u8* arg0) {
+void WiiDriver_StartThread(u8* arg0) {
     u8* base = lbl_80536280 + 0x20000;
     if (lbl_805FBB64 != 0 || lbl_805FBB68 != 0) {
         fn_801F31A8();
@@ -262,7 +262,7 @@ void fn_8020832C(u8* arg0) {
         lbl_805FBB48 = 0;
     }
     lbl_805FBB48 += 1;
-    OSCreateThread((OSThread*)(lbl_80536280 + 0x21760), (OSThreadFunc)fn_80207C5C, arg0,
+    OSCreateThread((OSThread*)(lbl_80536280 + 0x21760), (OSThreadFunc)WiiDriver_ThreadMain, arg0,
                    lbl_80536280 + 0x21A78 + 0x2000, 0x2000, 0xE, 1);
     OSResumeThread((OSThread*)(lbl_80536280 + 0x21760));
 }

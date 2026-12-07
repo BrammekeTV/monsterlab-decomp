@@ -19,13 +19,13 @@ s32   fn_801481FC(s32 chan);                                      // 0x801481FC
 void  fn_801FB624(void);                                          // 0x801FB624
 u32   fn_801FCA24(void);                                          // 0x801FCA24
 void  fn_802030A8(void);                                          // 0x802030A8
-BOOL  fn_801F5220(void);                                          // 0x801F5220
+BOOL  NetDriver_IsServerOrOffline(void);                                          // 0x801F5220
 s32   fn_801F581C(void);                                          // 0x801F581C
 void  StatusFlags_Set(u32 button);                                    // 0x801F5724
 void  fn_801F5814(s32 a);                                         // 0x801F5814
 void  fn_801F5794(s32 a);                                         // 0x801F5794
-void  fn_801F5734(void* arg);                                     // 0x801F5734
-void  fn_801F51DC(s32 flag);                                      // 0x801F51DC
+void  NetDriver_SetConnected(void* arg);                                     // 0x801F5734
+void  NetDriver_SetServerMode(s32 flag);                                      // 0x801F51DC
 u8*   fn_801FA7CC(u8* p, s32 a4);                                 // 0x801FA7CC
 s32   NANDInitBanner(u8* p, s32 a, s16* name, s16* comment);         // 0x80267F44
 void  fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt);  // 0x80206E40
@@ -268,8 +268,8 @@ s32 fn_8020703C(const char* title, const char* subtitle, u32* outSize) {
 // 0x80207AB8
 // Sends the home/A button request to the movie player when it is active (lbl_805FB964 virtual +0x34),
 // then clears the pending input state.
-void fn_80207AB8(s32 arg) {
-    if (arg == 0) fn_801F5220();
+void WiiDriver_OnConnectionClosed(s32 arg) {
+    if (arg == 0) NetDriver_IsServerOrOffline();
     if (fn_801F581C() == 0) {
         s32 active = 0;
         if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
@@ -290,8 +290,8 @@ void fn_80207AB8(s32 arg) {
 done:
     fn_801F5814(0);
     fn_801F5794(0);
-    fn_801F5734(NULL);
-    fn_801F51DC(0);
+    NetDriver_SetConnected(NULL);
+    NetDriver_SetServerMode(0);
 }
 
 // 0x801725C8

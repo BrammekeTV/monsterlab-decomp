@@ -22,7 +22,7 @@ f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE
 void*  fn_801B7198(void* anim, s32 a);                               // 0x801B7198
 s32    fn_801ED538(u8* a3);                                          // 0x801ED538
 u8*    fn_801ED6E4(u32 a0);                                          // 0x801ED6E4
-BOOL   fn_801F5220(void);                                            // 0x801F5220
+BOOL   NetDriver_IsServerOrOffline(void);                                            // 0x801F5220
 
 u8     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
 
@@ -95,7 +95,7 @@ static void UpdateInfluenceBlend(u8* p) {
 
 // Shared by CameraShake and CameraShakeSynced.
 static void CameraShakeImpl(u8* src, f32 a1, f32 a2, f32 a3) {
-    if (!fn_801F5220()) return;
+    if (!NetDriver_IsServerOrOffline()) return;
     u8* pos = *(u8**)(src + 0x4);
     u8* cam = *(u8**)(*(u8**)(gGame + 0xD614) + 0x4);
     f32 dx = *(f32*)(pos + 0x0) - *(f32*)(cam + 0x0);

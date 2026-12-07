@@ -521,11 +521,11 @@ s32    fn_801F57C4(void);                                            // 0x801F57
 
 void   StatusFlags_Clear(s32 flags);                                       // 0x801F5714
 
-void   fn_801F5734(void* arg);                                       // 0x801F5734
+void   NetDriver_SetConnected(void* arg);                                       // 0x801F5734
 
 void   fn_801F5794(s32 a);                                           // 0x801F5794
 
-void   fn_801F51DC(s32 flag);                                        // 0x801F51DC
+void   NetDriver_SetServerMode(s32 flag);                                        // 0x801F51DC
 
 void   fn_801F57B8(void);                                            // 0x801F57B8
 
@@ -682,9 +682,9 @@ void MatchupCleanup(void) {
             (*(VFnThis*)(*(u8**)lbl_805FB964 + 0x54))(lbl_805FB964);
         }
         lbl_805FB378 = 0;
-        fn_801F5734(NULL);
+        NetDriver_SetConnected(NULL);
         fn_801F5794(0);
-        fn_801F51DC(0);
+        NetDriver_SetServerMode(0);
         fn_801F57B8();
         lbl_805FB38C = 0;
         gAlertPlayerWord = 0x40;

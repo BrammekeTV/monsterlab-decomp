@@ -101,7 +101,7 @@ void   fn_801F57B8(void);                                             // 0x801F5
 void   fn_801F5814(s32 a);                                            // 0x801F5814
 u8*    FighterSlot_Init(u8* p, u8* a, u8* b);                              // 0x8020E7EC (b is a pointer: the old decl takes s32)
 
-void   fn_80220A8C(u8* p, s32 seed);                                  // 0x80220A8C
+void   RngSeed(u8* p, s32 seed);                                  // 0x80220A8C
 
 void   fn_802C8AB4(u8* p);                                            // 0x802C8AB4
 void   fn_802C8DE4(s32 v);                                            // 0x802C8DE4
@@ -646,7 +646,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         return 1;
     case 51:
         fn_8010A49C(msg + 4, (s32)type);  // r4 still holds the type in the asm
-        if (gBattle != NULL) fn_80220A8C(gBattle + 4, *(s32*)(msg + 4 + 0x2C));
+        if (gBattle != NULL) RngSeed(gBattle + 4, *(s32*)(msg + 4 + 0x2C));
         return 1;
     case 52: {
         u8* q = msg + 4;

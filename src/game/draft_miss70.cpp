@@ -8,7 +8,7 @@ void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 u8*   fn_8006FBDC(void);
 s32   fn_8006FBFC(u8* obj);
-u8*   fn_8022014C(u8* list, s32 idx);                           // leaf file declares u32 return; asm returns a pointer
+u8*   XSpiritDrumSongReader_GetRowEvents(u8* list, s32 idx);                           // leaf file declares u32 return; asm returns a pointer
 u8*   MidiEventList_Get(u8* p, s32 idx);
 void  fn_80076584(u8* mgr, s32 idx, u8* item);                  // 0x80076584
 void  fn_800765D0(u8* mgr, s32 idx);                            // 0x800765D0
@@ -38,7 +38,7 @@ void fn_80077948(u8* p) {
         return;
     }
     for (u32 i = 0; i < 4U; i++) {
-        u8* list = fn_8022014C(*(u8**)(p + 0x1C), (s32)i);
+        u8* list = XSpiritDrumSongReader_GetRowEvents(*(u8**)(p + 0x1C), (s32)i);
         s32 n = *(s32*)(list + 0x1000);
         for (u32 j = 0; j < (u32)n; j++) {
             fn_80076584(mgr, (s32)i, MidiEventList_Get(list, (s32)j));
@@ -54,7 +54,7 @@ void fn_800779F4(u8* p) {
         return;
     }
     for (u32 i = 0; i < 4U; i++) {
-        u8* list = fn_8022014C(*(u8**)(p + 0x20), (s32)i);
+        u8* list = XSpiritDrumSongReader_GetRowEvents(*(u8**)(p + 0x20), (s32)i);
         s32 n = *(s32*)(list + 0x1000);
         for (u32 j = 0; j < (u32)n; j++) {
             fn_800765D0(mgr, (s32)i);

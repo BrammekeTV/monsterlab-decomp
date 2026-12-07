@@ -56,7 +56,7 @@ void fn_8020001C(u8* audio, s32 id, f32 v);                      // 0x8020001C (
 // 0x8021F8D8
 // Calls MidiTrack_Rewind on each 0x20-byte entry (base +0x4) for the count reported by MidiFile_GetTrackCount
 // of the object at +0, then clears +0x14. The second argument is not read.
-void MidiPlayer_Rewind(u8* arg0) {
+void XMidiSongReader_Rewind(u8* arg0) {
     s32 i = 0;
     s32 off = 0;
 

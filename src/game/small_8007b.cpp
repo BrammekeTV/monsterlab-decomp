@@ -16,7 +16,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);                // 0x80069350
 void  ExperimentBase_Reset(u8* p);                                               // 0x80070460
 s32   fn_8021F9B8(u8* p);                                               // 0x8021F9B8
-u8    fn_8022015C(u8* p);                                               // 0x8022015C
+u8    XSpiritDrumSongReader_IsFinished(u8* p);                                               // 0x8022015C
 void  SpiritDrumsMidi_Update(u8* p, f32 v);                                        // 0x800773CC
 u8*   PathCamera_GetPosition(u8* a3, u8* a4);                                      // 0x800D8F70
 void  PathCamera_SetTimeScale(u8* a3, f32 f1);                                      // 0x800D9180
@@ -148,10 +148,10 @@ void SpiritDrumsMidi_Start(u8* p) {
 }
 
 // 0x80077A90
-// Returns 1 if both the object at +0x14 and the object at +0x20 pass fn_8022015C, else 0.
+// Returns 1 if both the object at +0x14 and the object at +0x20 pass XSpiritDrumSongReader_IsFinished, else 0.
 s32 SpiritDrumsMidi_IsFinished(u8* p) {
     s32 r = 0;
-    if (fn_8022015C(*(u8**)(p + 0x14)) != 0 && fn_8022015C(*(u8**)(p + 0x20)) != 0) r = 1;
+    if (XSpiritDrumSongReader_IsFinished(*(u8**)(p + 0x14)) != 0 && XSpiritDrumSongReader_IsFinished(*(u8**)(p + 0x20)) != 0) r = 1;
     return r;
 }
 

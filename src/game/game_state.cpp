@@ -6,7 +6,7 @@
 extern "C" {
 void  ScreenMgrLoad(void* screens);                 // 0x801BC574
 void  HudReset(void* hud);                          // 0x8001AFCC
-BOOL  fn_801F5220(void);
+BOOL  NetDriver_IsServerOrOffline(void);
 void* EventPost(s32 id, s32 flags);                 // 0x801F3918: returns payload
 void  ScriptAdvanceTurn(void* script);              // 0x800084B8 (provisional)
 void  fn_8001360C(void* p);
@@ -95,7 +95,7 @@ extern "C" void GameStateInit(GameState* g) {
 // 0x80006CD4
 // Two-player turn timers: once a running timer passes 6 s, the turn is handed over.
 void GameUpdateTurnTimers(GameState* g, f32 dt) {
-    if (!gFlag805FB948 || !fn_801F5220()) return;
+    if (!gFlag805FB948 || !NetDriver_IsServerOrOffline()) return;
 
     u8 running[2] = { 0, 0 };
     u8 expired[2] = { 0, 0 };

@@ -219,7 +219,7 @@ f32 fn_801F6610(u8* arg0, s32 arg1) {
 }
 
 // 0x802086B8
-void fn_802086B8(u8* arg0) {
+void WiiDriver_Update(u8* arg0) {
     if (lbl_805FB380 == 0) {
         return;
     }

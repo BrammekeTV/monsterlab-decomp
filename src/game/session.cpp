@@ -9,7 +9,7 @@ void* ScreenSetsCurrent(void* sets);                    // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);         // 0x80198E34
 BOOL  ScreenSetWidgetVisible(void* set, void* widget);  // 0x80198C34
 void  UiHideByHash(u32 hash, int a);                    // 0x8018F618
-BOOL  fn_801F5220(void);
+BOOL  NetDriver_IsServerOrOffline(void);
 s32   fn_801F5484(void);
 void* EventPost(s32 id, s32 flags);                     // 0x801F3918: returns the payload to fill
 void  SessionBegin(void* session);                      // 0x80013690
@@ -100,7 +100,7 @@ extern "C" f32 SessionGetTimer(u8* s) {
 
 // 0x8001360C
 void SessionStart(u8* s) {
-    if (fn_801F5220()) {
+    if (NetDriver_IsServerOrOffline()) {
         if (gFlag805FB948) {
             fn_801F5484();
             EventPost(0x11, 0);
@@ -133,7 +133,7 @@ void GameSetOption3(u8* game, s32 value) {
     if (value < 0 || value > 3) return;
     if (value == *(s32*)(game + 0xBE94)) return;
     *(s32*)(game + 0xBE94) = value;
-    if (fn_801F5220() && gFlag805FB948) {
+    if (NetDriver_IsServerOrOffline() && gFlag805FB948) {
         u8* e = (u8*)EventPost(0x2A, 0);
         if (e != NULL) e[4] = (u8)value;
     }

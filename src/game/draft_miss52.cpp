@@ -76,7 +76,7 @@ void  fn_800634D0(u8* h);                                               // 0x800
 void  fn_80063520(u8* h);                                               // 0x80063520
 void  fn_801ED130(void* p);                                             // 0x801ED130
 
-BOOL  fn_801F5220(void);                                                // 0x801F5220
+BOOL  NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
 
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gGame[];                // 0x803B53A0
@@ -674,7 +674,7 @@ void Prop_Despawn(u8* p, s32 mode) {
         fn_801E839C(p + 0xfc);
         *(u8*)(*(u8**)(p + 4) + 0x35) = 0;
         *(u8*)(*(u8**)(p + 4) + 0x36) = 0;
-        if (fn_801F5220() != 0 || *(u32*)(p + 0xec) == 0x6C938971u) {
+        if (NetDriver_IsServerOrOffline() != 0 || *(u32*)(p + 0xec) == 0x6C938971u) {
             u8* st = *(u8**)(p + 4);
             if (*(s32*)(st + 0x28) > 0) *(u32*)(st + 0x20) |= 0x20000;
         }

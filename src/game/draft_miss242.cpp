@@ -32,7 +32,7 @@ s32   fn_801DA780(u8* a3);                                        // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                 // 0x801DA788
 BOOL  fn_801E6BD0(u8* obj, u32* handle);                          // 0x801E6BD0
 
-BOOL  fn_801F5220(void);                                          // 0x801F5220
+BOOL  NetDriver_IsServerOrOffline(void);                                          // 0x801F5220
 
 extern u8  lbl_80348F38[];   // 0x80348F38 (shader/overlay dispatch table)
 extern u8  lbl_803C4298[];   // 0x803C4298
@@ -263,7 +263,7 @@ BOOL EntityRefreshLinks(void* entity) {
         if (i == -1) return 0;
     }
 
-    if (*(u32*)(e + 0xEC) != 0x6C938971u && fn_801F5220()) {
+    if (*(u32*)(e + 0xEC) != 0x6C938971u && NetDriver_IsServerOrOffline()) {
         u32 saved = lbl_805FB9A4;
         lbl_805FB9A4 = 0;
         void* p = EventPost(0x79, e);

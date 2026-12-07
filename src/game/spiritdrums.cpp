@@ -129,15 +129,15 @@ void fn_80077948(u8* p);                // 0x80077948
 
 void fn_800779F4(u8* p);                // 0x800779F4
 
-s32 MidiPlayer_Advance(s32 h, s32* v);         // 0x8021F6D8
+s32 XMidiSongReader_Advance(s32 h, s32* v);         // 0x8021F6D8
 
 s32 fn_80220170(s32 h);                 // 0x80220170
 
-void fn_802205F0(s32 h, s32 v);         // 0x802205F0
+void XSpiritDrumSongReader_SelectRow(s32 h, s32 v);         // 0x802205F0
 
 void fn_80220178(s32 h);                // 0x80220178
 
-void fn_802200EC(s32 h);                // 0x802200EC
+void XSpiritDrumSongReader_ClearEvents(s32 h);                // 0x802200EC
 
 void MidiEventList_Clear(u8* p);                // 0x8021F35C
 
@@ -157,7 +157,7 @@ void* fn_801D40E0(s32 n);                                           // 0x801D40E
 
 void* fn_80209814(void* v);                                         // 0x80209814
 
-u8*   fn_80220168(u8* a3);                                          // 0x80220168
+u8*   XSpiritDrumSongReader_GetMainEvents(u8* a3);                                          // 0x80220168
 
 u8*   MidiEventList_Get(u8* p, s32 idx);                                  // 0x8021F350
 
@@ -545,14 +545,14 @@ void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
             s32 v = n;
             s32 r = 0;
             while (r == 0) {
-                r = MidiPlayer_Advance(h, &v);
+                r = XMidiSongReader_Advance(h, &v);
                 if (r == 0) {
                     u8* slot = arg0 + fn_80220170(h) * 4;
                     if (*(s32*)(slot + 0x1028) == -1) {
                         RandomU32();
                         *(s32*)(slot + 0x1028) = 0;
                     }
-                    fn_802205F0(h, *(s32*)(slot + 0x1028));
+                    XSpiritDrumSongReader_SelectRow(h, *(s32*)(slot + 0x1028));
                     fn_80220178(h);
                 }
             }
@@ -561,7 +561,7 @@ void SpiritDrumsMidi_Update(u8* arg0, f32 dt) {
         SpiritDrumsMidi_LaunchTokens(arg0);
         fn_80077948(arg0);
         fn_800779F4(arg0);
-        for (s32 i = 0; i < 4; i++) fn_802200EC(*(s32*)(arg0 + 0x14 + i * 4));
+        for (s32 i = 0; i < 4; i++) XSpiritDrumSongReader_ClearEvents(*(s32*)(arg0 + 0x14 + i * 4));
         MidiEventList_Clear(arg0 + 0x24);
     }
 }
@@ -599,7 +599,7 @@ void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
 // the first list calls SpiritDrumsMidi_PlayKeySounds, the second plays a sound per entry (create the voice SFX
 // handle first if needed): hash 0xF7544DF9 when entry byte 1 == 2, else 0x3F2E4C43.
 void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
-    u8* list = fn_80220168(*(u8**)(arg0 + 0x14));
+    u8* list = XSpiritDrumSongReader_GetMainEvents(*(u8**)(arg0 + 0x14));
     for (u32 i = 0; i < *(u32*)(list + 0x1000); i++) {
         u8* e = MidiEventList_Get(list, (s32)i);
         if (((*e >> 4) & 0xF) == 9) {
@@ -620,7 +620,7 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
 }
 
 // 0x80077820
-// For each of 4 slots whose list (fn_8022014C(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
+// For each of 4 slots whose list (XSpiritDrumSongReader_GetRowEvents(*(arg0+0x18), slot) = base + slot*0x1004 + 0x5C)
 // is non-empty, calls Token_StartMove(fn_80075964(obj, idx), sub + 0x20C, rate) once per entry with a rate taken from
 // lbl_80347250[RaySceneTest(slot object)] / arg0->0xC.
 void SpiritDrumsMidi_LaunchTokens(u8* arg0) {

@@ -69,7 +69,7 @@ void WorldUpdateZoneTransition(void* world);
 void WorldUnloadLevel(u8* w);
 void fn_80132FE4(u8* w);
 void fn_801F5414(u8* p);
-BOOL fn_801F5220(void);
+BOOL NetDriver_IsServerOrOffline(void);
 u32 fn_80129928(void);
 void fn_8012A790(void* dst, void* src);
 void fn_80129CC8(u8* p);
@@ -781,7 +781,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
             if (za != NULL && zb == NULL) zb = za;
             else if (za == NULL && zb != NULL) za = zb;
         }
-        if (fn_801F5220()) *(u8**)(*(u8**)self + 8) = za;
+        if (NetDriver_IsServerOrOffline()) *(u8**)(*(u8**)self + 8) = za;
         else *(u8**)(*(u8**)self + 8) = zb;
         *(u8**)(*(u8**)self + 0xC) = za;
         fn_8012A748(gGame);
@@ -808,7 +808,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
         fn_8012CDF8(*(u8**)(*(u8**)self + 0x14));
         u8* c = lbl_803C4298;
         if (*(u8*)(c + 0x1F) != 0) {
-            fn_801F5220();
+            NetDriver_IsServerOrOffline();
             SessionBegin(gGame + 0x5C8);
             fn_8012A75C(c, 0x80);
         } else {

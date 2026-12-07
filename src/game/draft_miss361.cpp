@@ -123,7 +123,7 @@ void fn_80201AD8(u8* audio, u8* state) {
 // 0x802080B8
 // Audio manager constructor: installs the vtable, clears the state, runs the base
 // initializer (vtable slot 0x60) and sets up the global audio flags. Returns this.
-void* fn_802080B8(void* self) {
+void* WiiDriver_Construct(void* self) {
     u8* p = (u8*)self;
 
     *(u8*)(p + 0xA0) = 0;

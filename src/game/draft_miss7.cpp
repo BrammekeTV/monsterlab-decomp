@@ -47,7 +47,7 @@ void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
 u32 fn_801F2C10(u32 key);                                    // 0x801F2C10
 void   fn_801F357C(void);                                        // 0x801F357C
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
-BOOL   fn_801F5220(void);                                        // 0x801F5220
+BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 s32    fn_801F525C(void);                                        // 0x801F525C
 
 void   fn_8020B024(f32 v);                                       // 0x8020B024
@@ -202,7 +202,7 @@ void fn_80009840(u8* arg0) {
 }
 
 // 0x8000B6A0
-// While the movie player is ready: when fn_801F5220 reports a pending skip, decrements the counter
+// While the movie player is ready: when NetDriver_IsServerOrOffline reports a pending skip, decrements the counter
 // at +0x134 (arg1 != 0) or +0x130; otherwise (unless in state 6 / byte 0x43) pauses and posts event 0x65.
 void fn_8000B6A0(u8* arg0, s32 arg1) {
     BOOL ready = FALSE;
@@ -211,7 +211,7 @@ void fn_8000B6A0(u8* arg0, s32 arg1) {
         ready = TRUE;
     }
     if (ready) {
-        if (fn_801F5220() != 0) {
+        if (NetDriver_IsServerOrOffline() != 0) {
             if (arg1 != 0) {
                 *(s32*)(arg0 + 0x134) = *(s32*)(arg0 + 0x134) - 1;
                 return;

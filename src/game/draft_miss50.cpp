@@ -50,7 +50,7 @@ void  fn_801B420C(void* p);                             // 0x801B420C
 void  fn_801D8BB4(u8* p, f32 dt);                       // 0x801D8BB4
 void  fn_801E28DC(u8* p, f32 dt);                       // 0x801E28DC
 u32   fn_801F2C10(u32 key);                             // 0x801F2C10
-BOOL  fn_801F5220(void);                                // 0x801F5220
+BOOL  NetDriver_IsServerOrOffline(void);                                // 0x801F5220
 void fn_801DFB58(u8* cmd, s32 mode);                        // 0x801DFB58
 void  WorldTick(u8* world, f32 dt);                     // 0x8012AB00
 void  ZoneEffectsUpdate(void* effects, f32 dt);         // 0x801E97FC
@@ -345,7 +345,7 @@ s32 fn_8000B0E4(u8* q, u8* cmd) {
     s32 queued = 0;
     if (cmd == NULL) return 0;
     if (MoviePlayerReady()) {
-        if (fn_801F5220()) {
+        if (NetDriver_IsServerOrOffline()) {
             s32 pushed = 0;
             if (cmd != NULL) {
                 u8* rec;

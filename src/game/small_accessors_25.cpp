@@ -52,13 +52,13 @@ extern "C" s32 fn_801B41F0(u8* a3) {
 
 // 0x801F5248
 // Returns 1 when the word at +0x4 is 6, else 0.
-extern "C" u32 fn_801F5248(u8* a3) {
+extern "C" u32 NetworkDriver_IsServer(u8* a3) {
     return *(s32*)(a3 + 0x4) == 6 ? 1u : 0u;
 }
 
 // 0x80208CA8
 // Returns 1 when the byte at +0x8 is 0 or the word at +0x4 is 6, else 0.
-extern "C" s32 fn_80208CA8(u8* a3) {
+extern "C" s32 WiiDriver_IsServerOrOffline(u8* a3) {
     if (*(u8*)(a3 + 0x8) == 0 || *(s32*)(a3 + 0x4) == 6) {
         return 1;
     }

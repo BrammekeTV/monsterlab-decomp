@@ -160,7 +160,7 @@ void fn_801B704C(u8* arg0) {
 // 0x80208180
 // Calls fn_802F78A0 for every slot below fn_802E9EE0 except the slot from fn_802E9F3C, counting each call in
 // lbl_805FB9E4. Skipped entirely when virtual slot 0x5C returns nonzero. Always returns 0.
-s32 fn_80208180(u8* arg0, s32 arg1, s32 arg2) {
+s32 WiiDriver_SendToPeers(u8* arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     if ((*(s32 (**)(u8*))(*(u8**)arg0 + 0x5C))(arg0) == 0) {

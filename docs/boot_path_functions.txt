@@ -664,7 +664,7 @@
 - MemAllocSmall src/game/draft_miss2.cpp
 - QuatGetAxisY src/game/draft_miss2.cpp
 - UIScreen_Push src/game/draft_miss2.cpp
-0x801F5220 fn_801F5220 src/game/draft_miss2.cpp
+0x801F5220 NetDriver_IsServerOrOffline src/game/draft_miss2.cpp
 0x80146A7C fn_80146A7C src/game/draft_miss201.cpp
 0x801E9DB8 fn_801E9DB8 src/game/draft_miss201.cpp
 0x801EA508 fn_801EA508 src/game/draft_miss201.cpp

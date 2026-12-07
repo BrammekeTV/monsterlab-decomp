@@ -139,6 +139,6 @@ extern "C" void fn_801FA0A0(u8* a3, f32 f1) {
 }
 
 // 0x80208904
-extern "C" u32 fn_80208904(u8* a3) {
+extern "C" u32 WiiDriver_IsConnected(u8* a3) {
     return *(u8*)(a3 + 0x8);
 }

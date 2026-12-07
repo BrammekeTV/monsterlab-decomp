@@ -166,7 +166,7 @@ void* MemAllocDefault(u32 size);                            // 0x801D4650
 
 void BufferFree(void* p);                                   // 0x801D4980
 
-BOOL     fn_801F5220(void);
+BOOL     NetDriver_IsServerOrOffline(void);
 }
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
@@ -2676,7 +2676,7 @@ void WorldResetQueues(u8* world) {
 // Picks the current target at +0xC of the object at +0x0: the one at +0x8 in a flag mode, else the first of
 // the two candidates (+0x10/+0x14) in the zone at +0x1A8, falling back to +0x8.
 void WorldPickFocusEntity(u8* arg0) {
-    if (fn_801F5220() == 0) {
+    if (NetDriver_IsServerOrOffline() == 0) {
         u8* o = *(u8**)arg0;
         *(u8**)(o + 0xC) = NULL;
         if (*(u8*)(arg0 + 0xF4) != 0) {

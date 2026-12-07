@@ -26,7 +26,7 @@ void  fn_8021FF9C(u8* p, u8* q);                                     // 0x8021FF
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028
 s32   fn_80221288(const char* a, const char* b, u32 n);              // 0x80221288
 void* fn_802209CC(void* dst, s32 val, u32 n);                        // 0x802209CC
-void  fn_80220188(u8* p, u8* buf, s32 arg);                          // 0x80220188
+void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, s32 arg);                          // 0x80220188
 
 extern u8 lbl_80389160[];            // 0x80389160 (vtable)
 extern u8 lbl_80389198[];            // 0x80389198 (vtable)
@@ -40,7 +40,7 @@ u8*  MidiTrack_FindFirstMetaEvent(u8* p, u32* outLen);
 // 0x8021F474
 // Constructor: sets up one track player per track of the sequence (arg1), decodes each
 // track's name into +8/+0xC, scales the length by farg0 and finds the track named lbl_805FA0C0.
-u8* MidiPlayer_Construct(u8* arg0, u8* arg1, f32 farg0) {
+u8* XMidiSongReader_Construct(u8* arg0, u8* arg1, f32 farg0) {
     *(u8**)(arg0 + 0x1C) = lbl_80389160;
     *(u8**)(arg0 + 0x0) = arg1;
     *(s32*)(arg0 + 0x4) = 0;
@@ -84,7 +84,7 @@ u8* MidiPlayer_Construct(u8* arg0, u8* arg1, f32 farg0) {
 // 0x8021F7E8
 // Computes the song tempo-based rate: runs track 0 until the first tempo meta event
 // (default 0x7A120 us per beat) and returns ticks * 1000000 / tempo.
-u32 MidiPlayer_GetTicksPerSecond(u8* arg0) {
+u32 XMidiSongReader_GetTicksPerSecond(u8* arg0) {
     s32 ticks = 1;
     u32 tempo = 0x7A120;
     u8 seq[0x20];
@@ -213,12 +213,12 @@ u8* MidiTrack_FindFirstMetaEvent(u8* arg0, u32* arg1) {
 }
 
 // 0x8021FFA4
-// Full player constructor: base constructor (MidiPlayer_Construct, forwarding arg1/farg0), then
+// Full player constructor: base constructor (XMidiSongReader_Construct, forwarding arg1/farg0), then
 // initialises the 4 event buffers at +0x5C (stride 0x1004) plus one at +0x406C, and for each
-// track after the first whose flag from fn_80220188 is 0 runs fn_8021FF9C.
-u8* fn_8021FFA4(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
+// track after the first whose flag from XSpiritDrumSongReader_BindTracks is 0 runs fn_8021FF9C.
+u8* XSpiritDrumSongReader_Construct(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
     u8 flags[0x64];
-    MidiPlayer_Construct(arg0, arg1, farg0);
+    XMidiSongReader_Construct(arg0, arg1, farg0);
     *(s32*)(arg0 + 0x54) = arg4;
     u8* buf = arg0 + 0x5C;
     *(u8**)(arg0 + 0x1C) = lbl_80389198;
@@ -231,7 +231,7 @@ u8* fn_8021FFA4(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
     MidiEventList_Init(bufEnd);
     *(s32*)(arg0 + 0x5070) = 0;
     fn_802209CC(flags, 0, 0x64);
-    fn_80220188(arg0, flags, arg2);
+    XSpiritDrumSongReader_BindTracks(arg0, flags, arg2);
     s32 i = 1;
     s32 off = 0x20;
     while (i < (s32)MidiFile_GetTrackCount(*(u8**)(arg0 + 0x0))) {

@@ -95,7 +95,7 @@ s32 fn_80206DA4(void) {
 // Advances the u16 counter lbl_805F9918, copies one 0x400-byte block from src into the
 // 129-slot ring at lbl_80536280 (slot = new counter % 129), then bumps lbl_805FBB44 under the sync object.
 // r3 is overwritten before use; only r4 (src) is an input.
-void fn_80207A2C(u32 unusedR3, const void* src) {
+void WiiDriver_OnPacketReceived(u32 unusedR3, const void* src) {
     u32 slot;
 
     lbl_805F9918 = (u16)(lbl_805F9918 + 1);
