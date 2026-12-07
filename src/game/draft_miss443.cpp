@@ -11,7 +11,7 @@ extern "C" {
 u32   RandomU32(void);                                            // 0x80143460
 s32   RaySceneTest(void* ray);                                    // 0x80070458
 
-u8    fn_800B9A78(u8* p);                                         // 0x800B9A78
+u32    fn_800B9A78(u8* p);                                         // 0x800B9A78
 s32   fn_800B964C(u8* obj);                                       // 0x800B964C
 void  fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 void  fn_800B990C(u8* obj, f32 a);                                // 0x800B990C

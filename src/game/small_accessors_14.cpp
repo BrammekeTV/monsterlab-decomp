@@ -5,7 +5,7 @@
 
 // 0x8003CB08
 // Reads the byte at the object's start and clears it.
-extern "C" u8 fn_8003CB08(u8* a3) {
+extern "C" u32 fn_8003CB08(u8* a3) {
     u8 v = *(u8*)a3;
     *(u8*)a3 = 0;
     return v;

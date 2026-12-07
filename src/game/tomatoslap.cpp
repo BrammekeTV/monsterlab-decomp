@@ -178,7 +178,7 @@ void fn_8003CA78(u8* p);                                               // 0x8003
 
 s32 fn_8003CAE0(u8* p);                                                // 0x8003CAE0
 
-u8 fn_8003CB08(u8* p);                                                 // 0x8003CB08
+u32 fn_8003CB08(u8* p);                                                 // 0x8003CB08
 
 void TomatoSlapMob_Update(u8* p, f32 dt);                                       // 0x8003CBB0
 }

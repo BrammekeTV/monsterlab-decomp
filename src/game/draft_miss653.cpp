@@ -17,9 +17,9 @@ void  fn_800B7428(u8* p, s32 idx, s32 value);                      // 0x800B7428
 void  ArmWrestleLightBase_UpdateTurn(u8* obj, f32 dt);                                // 0x800B9138
 s32   fn_800B964C(u8* obj);                                        // 0x800B964C
 f32   fn_800B9914(u8* obj);                                        // 0x800B9914
-u8    fn_800B998C(u8* obj);                                        // 0x800B998C
+u32    fn_800B998C(u8* obj);                                        // 0x800B998C
 void  fn_800B999C(u8* obj, s32 a, s32 b);                          // 0x800B999C
-u8    fn_800B9A78(u8* obj);                                        // 0x800B9A78
+u32    fn_800B9A78(u8* obj);                                        // 0x800B9A78
 void  fn_800C5F5C(void);                                           // 0x800C5F5C
 s32   fn_800C0C30(u8* shape, u8* arg1, u8* pos, f32* normalOut, u8* flagOut);   // 0x800C0C30
 

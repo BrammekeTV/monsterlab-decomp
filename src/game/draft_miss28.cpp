@@ -24,7 +24,7 @@ void  fn_801B4160(u8* p);  // 0x801B4160
 s32   fn_801C71EC(u8* key);
 void* fn_801D40E0(s32 n);
 BOOL  StatusFlags_Test(s32 flags);
-u8    fn_8021EFE8(u8* a3);
+u32    fn_8021EFE8(u8* a3);
 
 extern u8*    gSaveSystem;          // 0x805FBBE0
 extern u8     gWorldState[];

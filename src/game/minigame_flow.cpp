@@ -18,7 +18,7 @@ extern f32 lbl_805FC6D0;           // float constant
 
 extern "C" {
 s32 InstructionsGetCurrent(void);                                                     // 0x80074D48 (current minigame object, may be 0)
-u8  fn_80074D50(void);                                                     // 0x80074D50 (minigame state query, 1 = special case)
+u32  fn_80074D50(void);                                                     // 0x80074D50 (minigame state query, 1 = special case)
 void fn_80074D74(void);                                                    // 0x80074D74
 u8* fn_80021750(void);                                                     // 0x80021750
 u8* fn_8020637C(u8* p);                                                    // 0x8020637C

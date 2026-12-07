@@ -33,7 +33,7 @@ u8*      fn_80116C04(u8* p, s32 del);        // 0x80116C04
 void     fn_8011CD18(u8* p);                 // 0x8011CD18 (badge list rebuild)
 s32      fn_8011CF64(u8* p, s32 idx);        // 0x8011CF64 (1 if idx is inside the badge list)
 void     fn_8011CDD4(u8* p, s32 row);        // 0x8011CDD4 (row step, then tail call into 0x80116EF0)
-u8       fn_8011CD10(void);                 // 0x8011CD10 (ignores p, returns the byte flag at lbl_805FB2A8)
+u32       fn_8011CD10(void);                 // 0x8011CD10 (ignores p, returns the byte flag at lbl_805FB2A8)
 s32      fn_8020E4E8(s32 a);                 // 0x8020E4E8 (maps a hash to 0..2, or -1)
 }
 

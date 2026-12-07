@@ -78,7 +78,7 @@ extern "C" void CatchObject_Release(u8* a3, s32 a4) { *(s32*)(a3 + 0x38) = a4; }
 extern "C" s32 CheckResult(void) { return *(s32*)(*(u8**)(lbl_805FAFE8 + 0xCC) + 0x48); }
 
 // 0x80046F54
-extern "C" u8 CombatHud_ChoiceMade(void) { return lbl_805FB099; }
+extern "C" u32 CombatHud_ChoiceMade(void) { return lbl_805FB099; }
 
 // Character.
 // 0x8004CED8
@@ -95,7 +95,7 @@ extern "C" s32 CharacterGetPartMaxHealth(u8* a3, s32 a4) {
 extern "C" s32 GetTalkingToCharacterEntity(void) { return (s32)lbl_805FB0DC; }
 
 // 0x8005191C
-extern "C" u8 IsConversationPopupVisible(void) { return lbl_805FB0E3; }
+extern "C" u32 IsConversationPopupVisible(void) { return lbl_805FB0E3; }
 
 // 0x80051EB8
 extern "C" void SetConversationReady(s32 a3) { lbl_805FB0E4 = a3 != 0; }

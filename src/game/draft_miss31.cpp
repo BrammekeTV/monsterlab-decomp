@@ -49,8 +49,8 @@ BOOL  StatusFlags_Test(s32 flags);                                    // 0x801F5
 
 void* fn_80209814(void* v);                                      // 0x80209814
 u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
-u8    fn_8021D310(u8* p);                                        // 0x8021D310
-u8    fn_8021D318(u8* p);                                        // 0x8021D318
+u32    fn_8021D310(u8* p);                                        // 0x8021D310
+u32    fn_8021D318(u8* p);                                        // 0x8021D318
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
 s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4

@@ -3108,7 +3108,7 @@ s32 fn_80215274(u8* arg0, s32 arg1, s32 arg2) {
 }
 
 // 0x8021EFE8
-extern "C" u8 fn_8021EFE8(u8* a3) {
+extern "C" u32 fn_8021EFE8(u8* a3) {
     return *(u8*)(a3 + 0x1F);
 }
 
@@ -3462,7 +3462,7 @@ extern "C" void fn_80220A0C(s32 a3) {
 extern "C" s32 fn_8003F8D4(void) { return lbl_805FB030[0]; }
 
 // 0x80220A14
-extern "C" u8 fn_80220A14(void) { return lbl_805FBBD8[0]; }
+extern "C" u32 fn_80220A14(void) { return lbl_805FBBD8[0]; }
 
 extern u8  lbl_80600610[];
 

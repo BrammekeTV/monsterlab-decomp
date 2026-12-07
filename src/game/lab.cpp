@@ -426,7 +426,7 @@ u8*      PartFindOwner(PartInstance* p);
 
 s32      PartComputeActionCost(PartInstance* p, u32 actionKey, void* monster);
 
-u8       fn_8021EE94(u8* p);                                             // 0x8021EE94
+u32       fn_8021EE94(u8* p);                                             // 0x8021EE94
 
 extern char  lbl_803C7120[];   // 0x803C7120 (monster name buffer)
 
@@ -9892,7 +9892,7 @@ extern "C" s32 fn_80117948(void) {
 extern "C" u32 fn_80118BD4(void) { return lbl_805FB260[0]; }
 
 // 0x8011AEE0
-extern "C" u8 fn_8011AEE0(void) { return lbl_805FB2A4[0]; }
+extern "C" u32 fn_8011AEE0(void) { return lbl_805FB2A4[0]; }
 
 extern "C" {
 // 0x8011BB28
@@ -9940,7 +9940,7 @@ extern "C" void fn_8011D708(u8* a3) {
 }
 
 // 0x80120A84
-extern "C" u8 fn_80120A84(void) { return lbl_805FB2B0[0]; }
+extern "C" u32 fn_80120A84(void) { return lbl_805FB2B0[0]; }
 
 // Returns the old value of the counter and decrements it; the other cell is cleared.
 // 0x801E65A0

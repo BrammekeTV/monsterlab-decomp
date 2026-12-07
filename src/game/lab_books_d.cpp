@@ -21,7 +21,7 @@ void fn_8011FF28(u8* p);                  // 0x8011FF28
 u32  fn_801203C0(u8* p);                  // 0x801203C0 (float field converted to unsigned; return type assumed)
 u32  fn_80120084(u8* p);                  // 0x80120084 (leaf defines an s32 argument; pointer passed)
 s32  fn_80120418(u8* p);                  // 0x80120418 (leaf defines an s32 argument; pointer passed)
-u8   fn_80120A84(void);                   // 0x80120A84 (leaf takes no arguments)
+u32   fn_80120A84(void);                   // 0x80120A84 (leaf takes no arguments)
 }
 
 extern "C" {

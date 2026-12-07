@@ -303,7 +303,7 @@ void* ScreenSetFindElement(void* set, u32 hash);                       // 0x8019
 
 const char* fn_8013E3F0(void);                                         // 0x8013E3F0 (returns &lbl_803F2088)
 
-u8    fn_8013E444(void);                                               // 0x8013E444 (returns lbl_805FB3B3)
+u32    fn_8013E444(void);                                               // 0x8013E444 (returns lbl_805FB3B3)
 
 s32   fn_8013E44C(void);                                               // 0x8013E44C (returns lbl_805FB3CC)
 
@@ -1683,7 +1683,7 @@ void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
 }
 
 // 0x8013E444
-extern "C" u8 fn_8013E444(void) { return sLocalConfirmed; }
+extern "C" u32 fn_8013E444(void) { return sLocalConfirmed; }
 
 // 0x8013E44C
 extern "C" s32 fn_8013E44C(void) { return lbl_805FB3CC; }

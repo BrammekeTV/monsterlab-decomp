@@ -29,7 +29,7 @@ s32   PartActionStat1(void* p, u32 actionKey);          // 0x8021DE10
 void* ChoiceDestroy(void* c, s32 del);                  // 0x8020F394
 void  FighterStatsGetChoice(u8* dst, u8* src);                    // copy a choice (action, limb flag, limb)
 void* fn_802209D8(s32 kind);                            // debug record allocator hook (NULL in retail)
-u8    fn_80220A14(void);                                // debug flag: swap speed-roll sides
+u32    fn_80220A14(void);                                // debug flag: swap speed-roll sides
 s32   fn_80220A2C(void);
 u32   fn_80220890(u8* data, s32 len);                   // CRC-32
 void  fn_802209F4(u8* data, s32 len);                   // debug record finish hook
