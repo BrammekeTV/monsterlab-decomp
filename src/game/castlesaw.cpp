@@ -236,7 +236,7 @@ extern "C" void app_PlayMusic(u32, f32);
 extern void* gEventMgr;
 
 extern "C" {
-void CastleSaw_TreeFreeAll(void* unused, u8* tree);  // 0x800A2E70
+void CastleSaw_TreeFreeAll(void*, u8*);  // 0x800A2E70
 
 void CastleSaw_TreeFreeSubtree(u8* self, u8* node);  // 0x800A3188
 
@@ -1578,5 +1578,538 @@ f32 SawBlade_GetPowerRatio(u8* arg0) {
     s32 idx = Experiment_GetGrade(arg0);
     f32 value = *(f32*)(arg0 + 0x264);
     return value / lbl_80346AB8[idx];
+}
+}
+
+extern "C" {
+void CastleSaw_TreeInsertFixup(u8* node, u8* root);                // 0x800A2AEC
+
+void  SawBlade_UpdateOnArm(u8* p, f32 dt);                                // 0x800A7064
+
+void  SawBlade_UpdateNeedle(u8* p);                                        // 0x800A75C8
+
+s32   Skeleton_FindBoneByHash(u8* p, s32 key);                               // 0x8018BDE0
+
+f32   fn_8018BE30(u8* p, f32 t);                                 // 0x8018BE30
+
+u8*   fn_8018C39C(u8* p, s32 idx);                               // 0x8018C39C
+
+s32   fn_80336BF8(u8* file, const char* fmt, ...);               // 0x80336BF8
+
+void  fn_8033B09C(void);                                         // 0x8033B09C
+
+extern u8   __files[];              // 0x803B4978
+
+extern f32  lbl_80346B18[];         // 0x80346B18 (vec3 offset)
+
+extern f32  lbl_803C6C20[];         // 0x803C6C20 (vec3 offset)
+
+extern f32  lbl_805FDE84;           // 0x805FDE84 (time limit)
+
+extern f32  lbl_805FDE88;           // 0x805FDE88 (threshold)
+
+extern s8   lbl_805FB15C;           // 0x805FB15C
+
+void  PathTrackPiece_Init(u8* p);                                                     // 0x800C4118
+
+void CastleSaw_PropMap_Assign(u8* dst, u8* src);  // 0x800A53B8
+
+void CastleSaw_PropMap_CopySubtree(u8* arg0, u8* arg1, u8* arg2, s32 arg3);  // 0x800A5828
+}
+
+// Post-order delete of the top four levels of a std::map tree (root = depth 0); children of the
+// depth-3 nodes go through CastleSaw_TreeFreeSubtree.
+static void EraseSlice(u8* tree, u8* n, s32 depth) {
+    if (n == NULL) return;
+    for (s32 k = 0; k < 2; k++) {
+        u8* c = *(u8**)(n + k * 4);
+        if (depth < 3) {
+            EraseSlice(tree, c, depth + 1);
+        } else if (c != NULL) {
+            CastleSaw_TreeFreeSubtree(tree, c);
+        }
+    }
+    operator_delete(n);
+}
+
+extern "C" {
+// Frees a leaf-level tree node of the camera-shape tree: recurses into its children, then the
+// payload and the node (levels 1 to 3 below the root were inlined by the compiler).
+static void FreeShapeNodeL3(u8* self, u8* n) {
+    if (n == NULL) return;
+    u8* c = *(u8**)(n + 0);
+    if (c != NULL) {
+        CastleSaw_PropMap_DestroyNode(self, c);
+    }
+    c = *(u8**)(n + 4);
+    if (c != NULL) {
+        CastleSaw_PropMap_DestroyNode(self, c);
+    }
+    CastleSaw_TreeFreeAll(self, n + 0xC);
+    operator_delete(n);
+}
+
+static void FreeShapeNodeL2(u8* self, u8* n) {
+    if (n == NULL) return;
+    FreeShapeNodeL3(self, *(u8**)(n + 0));
+    FreeShapeNodeL3(self, *(u8**)(n + 4));
+    CastleSaw_TreeFreeAll(self, n + 0xC);
+    operator_delete(n);
+}
+
+static void FreeShapeNodeL1(u8* self, u8* n) {
+    if (n == NULL) return;
+    FreeShapeNodeL2(self, *(u8**)(n + 0));
+    FreeShapeNodeL2(self, *(u8**)(n + 4));
+    CastleSaw_TreeFreeAll(self, n + 0xC);
+    operator_delete(n);
+}
+
+// Second tree (rooted at +0x14): the deepest nodes pass their children to CastleSaw_TreeFreeSubtree.
+static void FreeIndexNodeD3(u8* self2, u8* n) {
+    if (n == NULL) return;
+    u8* c = *(u8**)(n + 0);
+    if (c != NULL) CastleSaw_TreeFreeSubtree(self2, c);
+    c = *(u8**)(n + 4);
+    if (c != NULL) CastleSaw_TreeFreeSubtree(self2, c);
+    operator_delete(n);
+}
+
+static void FreeIndexNodeD2(u8* self2, u8* n) {
+    if (n == NULL) return;
+    FreeIndexNodeD3(self2, *(u8**)(n + 0));
+    FreeIndexNodeD3(self2, *(u8**)(n + 4));
+    operator_delete(n);
+}
+
+static void FreeIndexNodeD1(u8* self2, u8* n) {
+    if (n == NULL) return;
+    FreeIndexNodeD2(self2, *(u8**)(n + 0));
+    FreeIndexNodeD2(self2, *(u8**)(n + 4));
+    operator_delete(n);
+}
+}
+
+extern "C" {
+// 0x800A1F08
+// Resets the +0xD00 timer, puts the arm prop at the blade's position plus the lbl_80346B18 offset
+// and starts its anim clip 0x0312511A.
+void CastleSaw_BeginSuccess(u8* p) {
+    *(f32*)(p + 0xD00) = lbl_805FDE40;
+    u8* blade = *(u8**)(*(u8**)(p + 0xC8C) + 0x4);
+    u8* arm = *(u8**)(p + 0xCD4);
+    f32 x = *(f32*)(blade + 0x0);
+    f32 y = *(f32*)(blade + 0x4);
+    f32 z = *(f32*)(blade + 0x8);
+    u8* xf = *(u8**)(arm + 0x4);
+    *(f32*)(xf + 0x0) = x + lbl_80346B18[0];
+    *(f32*)(xf + 0x4) = y + lbl_80346B18[1];
+    *(f32*)(xf + 0x8) = z + lbl_80346B18[2];
+    SetMoveFlags(arm);
+    u8* d = *(u8**)(*(u8**)(p + 0xCD4) + 0x9C);
+    if (d != NULL) {
+        u8* set = *(u8**)(d + 0x48);
+        if (set != NULL) {
+            PropPlayAnim(*(u8**)(p + 0xCD4), AnimSetFindClip(set, 0x0312511A), 0, 1);
+        }
+    }
+}
+
+// 0x800A2020
+// Per-frame while the arm is out: counts +0xD00 up (signal at the limit), then either drags the blade
+// along with the arm until its anim passes the threshold, or snaps the blade to the arm's bone.
+void CastleSaw_UpdateSuccess(u8* p, f32 dt) {
+    f32 t = *(f32*)(p + 0xD00) + dt;
+    *(f32*)(p + 0xD00) = t;
+    if (t >= lbl_805FDE84) {
+        GameFlowSignal((s32)0x88C6E941u, 0, 0);
+    }
+    if (lbl_805FB15C == 0) lbl_805FB15C = 1;
+    if (*(u8*)(p + 0xCC8) != 0) {
+        SawBlade_UpdateOnArm(*(u8**)(p + 0xC8C), dt);
+        SawBlade_UpdateNeedle(*(u8**)(p + 0xC8C));
+        u8* bpos = *(u8**)(*(u8**)(p + 0xC8C) + 0x4);
+        u8* arm = *(u8**)(p + 0xCD4);
+        f32 x = *(f32*)(bpos + 0x0);
+        f32 y = *(f32*)(bpos + 0x4);
+        f32 z = *(f32*)(bpos + 0x8);
+        u8* xf = *(u8**)(arm + 0x4);
+        *(f32*)(xf + 0x0) = x + lbl_80346B18[0];
+        *(f32*)(xf + 0x4) = y + lbl_80346B18[1];
+        *(f32*)(xf + 0x8) = z + lbl_80346B18[2];
+        SetMoveFlags(arm);
+        u8* arm2 = *(u8**)(p + 0xCD4);
+        u8* o = (*(VFnRetPtr*)(*(u8**)arm2 + 0x10))(arm2);
+        if (fn_8018BE30(o, lbl_805FDE40) > lbl_805FDE88) {
+            *(u8*)(p + 0xCC8) = 0;
+            u8* arm3 = *(u8**)(p + 0xCD4);
+            u8* bpos2 = *(u8**)(*(u8**)(p + 0xC8C) + 0x4);
+            *(f32*)(p + 0xCBC) = *(f32*)(bpos2 + 0x0);
+            *(f32*)(p + 0xCC0) = *(f32*)(bpos2 + 0x4);
+            *(f32*)(p + 0xCC4) = *(f32*)(bpos2 + 0x8);
+            u8* obj = (*(VFnRetPtr*)(*(u8**)arm3 + 0x10))(arm3);
+            u8* bone = fn_8018C39C(obj, Skeleton_FindBoneByHash(obj, 0x3FD0CD13));
+            *(f32*)(p + 0xCBC) = *(f32*)(p + 0xCBC) - *(f32*)(bone + 0x24);
+            *(f32*)(p + 0xCC0) = *(f32*)(p + 0xCC0) - *(f32*)(bone + 0x28);
+            *(f32*)(p + 0xCC4) = *(f32*)(p + 0xCC4) - *(f32*)(bone + 0x2C);
+        }
+    } else {
+        u8* arm = *(u8**)(p + 0xCD4);
+        u8* obj = (*(VFnRetPtr*)(*(u8**)arm + 0x10))(arm);
+        u8* bone = fn_8018C39C(obj, Skeleton_FindBoneByHash(obj, 0x3FD0CD13));
+        u8* blade = *(u8**)(p + 0xC8C);
+        f32 x = *(f32*)(bone + 0x24) + lbl_803C6C20[0];
+        f32 y = *(f32*)(bone + 0x28) + lbl_803C6C20[1];
+        u8* xf = *(u8**)(blade + 0x4);
+        *(f32*)(xf + 0x0) = x;
+        f32 z = *(f32*)(bone + 0x2C) + lbl_803C6C20[2];
+        *(f32*)(xf + 0x4) = y;
+        *(f32*)(xf + 0x8) = z;
+        SetMoveFlags(blade);
+    }
+}
+}
+
+// 0x800A22E8
+extern "C" void CastleSaw_BeginFailure(u8* a3) {
+    f32 t0 = lbl_805FDE40;
+    *(f32*)(a3 + 0xd00) = t0;
+}
+
+extern "C" {
+// 0x800A23FC
+// Destroys a node of the two-tree structure: frees the subtrees at +0 and +4 (each node gives
+// its payload at +0xC to CastleSaw_TreeFreeAll before it is deleted), then the second tree rooted at
+// +0x14 (its leaves go to CastleSaw_TreeFreeSubtree with self2 = node+0x10), then the node itself.
+void CastleSaw_PropMap_DestroyNode(u8* self, u8* node) {
+    FreeShapeNodeL1(self, *(u8**)(node + 0));
+    FreeShapeNodeL1(self, *(u8**)(node + 4));
+
+    // The asm tests (node + 0xC) and (node + 0x10) against NULL; both are always true.
+    u8* root = *(u8**)(node + 0x14);
+    if (root != NULL) {
+        u8* self2 = node + 0x10;
+        FreeIndexNodeD1(self2, *(u8**)(root + 0));
+        FreeIndexNodeD1(self2, *(u8**)(root + 4));
+        operator_delete(root);
+    }
+    operator_delete(node);
+}
+
+// 0x800A29BC
+// std::map-style node insert: allocates a 0x14-byte node under `parent` (left if `left` else right),
+// copies the 8-byte value, bumps the count, rebalances via CastleSaw_TreeInsertFixup and optionally records it as root.
+u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value) {
+    if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
+        fn_80336BF8(__files + 0xA0, "tree::insert length error");
+        fn_8033B09C();
+    }
+    u8* node = (u8*)MemAllocCounted(0x14);
+    if (node == NULL) {
+        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
+        fn_8033B09C();
+    }
+    u8* guard = node;
+    *(s32*)(node + 0xC) = value[0];
+    *(s32*)(node + 0x10) = value[1];
+    *(s32*)(node + 0x4) = 0;
+    guard = NULL;
+    *(s32*)(node + 0x0) = 0;
+    *(u8**)(node + 0x8) = parent;
+    if (left != 0) {
+        *(u8**)(parent + 0x0) = node;
+    } else {
+        *(u8**)(parent + 0x4) = node;
+    }
+    s32 count = *(s32*)tree;
+    *(s32*)tree = count + 1;
+    CastleSaw_TreeInsertFixup(node, *(u8**)(tree + 0x4));
+    if (setRoot != 0) *(u8**)(tree + 0x8) = node;
+    if (guard != NULL) operator_delete(guard);
+    return node;
+}
+
+// 0x800A3638
+// Equal-range lookup in a tree: out[0] = first node with key, out[1] = first node past it (or end).
+void CastleSaw_TreeEqualRange(u8** out, u8* tree, u32* key) {
+    u8* node = *(u8**)(tree + 4);
+    u8* upper = tree + 4;
+    u32 k = 0;
+    while (node != NULL) {
+        u32 nk = *(u32*)(node + 0xC);
+        k = *key;
+        if (k < nk) {
+            upper = node;
+            node = *(u8**)(node + 0x0);
+        } else if (nk < k) {
+            node = *(u8**)(node + 0x4);
+        } else {
+            u8* left = *(u8**)(node + 0x0);
+            u8* right = *(u8**)(node + 0x4);
+            while (left != NULL) {
+                if (*(u32*)(left + 0xC) >= k) {
+                    node = left;
+                    left = *(u8**)(left + 0x0);
+                } else {
+                    left = *(u8**)(left + 0x4);
+                }
+            }
+            while (right != NULL) {
+                if (k < *(u32*)(right + 0xC)) {
+                    upper = right;
+                    right = *(u8**)(right + 0x0);
+                } else {
+                    right = *(u8**)(right + 0x4);
+                }
+            }
+            out[0] = node;
+            out[1] = upper;
+            return;
+        }
+    }
+    out[0] = upper;
+    out[1] = upper;
+}
+
+// 0x800A3790
+// Base state init, then plays the clip from the anim set and flags the component.
+void SawTrack_Init(u8* arg0) {
+    PathTrackPiece_Init(arg0);
+    u8* link = *(u8**)(arg0 + 0x9C);
+    if (link != NULL) {
+        u8* set = *(u8**)(link + 0x48);
+        if (set != NULL) {
+            PropPlayAnim(arg0, AnimSetFindClip(set, (s32)0xECFDEE97u), 0, 1);
+            u8* r = (*(VFnRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
+            *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 1;
+        }
+    }
+}
+
+// 0x800A50B4
+// Looks up the key (*keyPtr) in the ordered tree rooted at head+4 (node: left +0, right +4,
+// key s32 +0xC). Writes the lower bound (first node >= key) to out[0] and the upper bound
+// (first node > key) to out[1]; both are the header slot head+4 when there is none.
+void SawPathTree_EqualRange(u8** out, u8* head, s32* keyPtr) {
+    s32 key = 0;  // read inside the loop, as the original does (an empty tree never touches keyPtr)
+    u8* node = *(u8**)(head + 0x4);
+    u8* after = head + 0x4;
+
+    while (node != NULL) {
+        key = *keyPtr;
+        s32 nodeKey = *(s32*)(node + 0xC);
+        if (key < nodeKey) {
+            after = node;
+            node = *(u8**)(node + 0x0);
+        } else if (nodeKey < key) {
+            node = *(u8**)(node + 0x4);
+        } else {
+            break;
+        }
+    }
+    if (node == NULL) {
+        out[0] = after;
+        out[1] = after;
+        return;
+    }
+
+    u8* first = node;
+    u8* lo = *(u8**)(node + 0x0);
+    while (lo != NULL) {
+        if (*(s32*)(lo + 0xC) >= key) {
+            first = lo;
+            lo = *(u8**)(lo + 0x0);
+        } else {
+            lo = *(u8**)(lo + 0x4);
+        }
+    }
+
+    u8* hi = *(u8**)(node + 0x4);
+    while (hi != NULL) {
+        if (key < *(s32*)(hi + 0xC)) {
+            after = hi;
+            hi = *(u8**)(hi + 0x0);
+        } else {
+            hi = *(u8**)(hi + 0x4);
+        }
+    }
+    out[0] = first;
+    out[1] = after;
+}
+
+// 0x800A526C
+// Red-black tree insert: allocates a 0x1C-byte node (key copied to +0xC, payload at +0x10),
+// links it under 'parent' (left if isLeft, else right), bumps the count, rebalances against the
+// root, and optionally records it as the head (tree +0xC).
+u8* CastleSaw_PropMap_InsertNode(u8* tree, u8* parent, s32 isLeft, s32 setHead, u8* key) {
+    u8* guard;
+    u8* node;
+    u8* sub;
+    if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
+        fn_80336BF8(__files + 0xA0, "tree::insert length error");
+        fn_8033B09C();
+    }
+    node = (u8*)MemAllocCounted(0x1C);
+    if (node == NULL) {
+        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
+        fn_8033B09C();
+    }
+    guard = node;
+    sub = node + 0xC;
+    if (sub != NULL) {
+        *(s32*)(node + 0xC) = *(s32*)key;
+        *(s32*)(sub + 0x4) = 0;
+        *(s32*)(sub + 0x8) = 0;
+        *(u8**)(sub + 0xC) = sub + 8;
+        CastleSaw_PropMap_Assign(sub + 4, key + 4);
+    }
+    node = guard;
+    *(s32*)(node + 0x4) = 0;
+    guard = NULL;
+    *(s32*)(node + 0x0) = 0;
+    if (node + 8 != NULL) *(u8**)(node + 8) = parent;
+    if (isLeft != 0) *(u8**)(parent + 0x0) = node;
+    else             *(u8**)(parent + 0x4) = node;
+    *(s32*)tree = *(s32*)tree + 1;
+    CastleSaw_TreeInsertFixup(node, *(u8**)(tree + 4));
+    if (setHead != 0) *(u8**)(tree + 0xC) = node;
+    if (guard != NULL) operator_delete(guard);
+    return node;
+}
+
+// 0x800A53B8
+// std::map assignment from another map: copies the source root node and its subtrees into a
+// temporary tree (CastleSaw_PropMap_CopySubtree), swaps it into *dst, then erases the old contents. The erase is
+// unrolled three levels deep in the original; deeper subtrees go through CastleSaw_TreeFreeSubtree.
+void CastleSaw_PropMap_Assign(u8* dst, u8* src) {
+    if (*(u8**)(src + 4) == NULL) return;
+    u8* node = (u8*)MemAllocCounted(0x14);
+    if (node == NULL) {
+        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
+        fn_8033B09C();
+    }
+    u8 tmp[0x10];
+    u8* srcRoot = *(u8**)(src + 4);
+    // the value copy at node + 0xC is guarded by a never-null address test in the asm
+    *(s32*)(node + 0xC) = *(s32*)(srcRoot + 0xC);
+    *(s32*)(node + 0x10) = *(s32*)(srcRoot + 0x10);
+    *(s32*)(tmp + 0) = 0;
+    *(u8**)(tmp + 4) = NULL;
+    *(u8**)(tmp + 8) = tmp + 4;
+    *(u8**)(node + 4) = NULL;
+    *(u8**)(node + 0) = NULL;
+    *(uintptr_t*)(node + 8) = (uintptr_t)(tmp + 4) | (*(uintptr_t*)(node + 8) & 1);
+    if (*(u32*)(*(u8**)(src + 4) + 8) & 1) {
+        *(uintptr_t*)(node + 8) = *(uintptr_t*)(node + 8) | 1;
+    } else {
+        *(uintptr_t*)(node + 8) = *(uintptr_t*)(node + 8) & ~(uintptr_t)1;
+    }
+    *(s32*)(tmp + 0) = 1;
+    *(u8**)(tmp + 4) = node;
+    *(u8**)(tmp + 8) = node;
+    srcRoot = *(u8**)(src + 4);
+    if (*(s32*)(srcRoot + 4) != 0) CastleSaw_PropMap_CopySubtree(tmp, node, srcRoot, 0);
+    srcRoot = *(u8**)(src + 4);
+    if (*(s32*)(srcRoot + 0) != 0) CastleSaw_PropMap_CopySubtree(tmp, *(u8**)(tmp + 4), srcRoot, 1);
+    if (dst != tmp) {
+        s32 w0 = *(s32*)(dst + 0);
+        *(s32*)(dst + 0) = *(s32*)(tmp + 0);
+        *(s32*)(tmp + 0) = w0;
+        u8* w1 = *(u8**)(dst + 4);
+        *(u8**)(dst + 4) = *(u8**)(tmp + 4);
+        *(u8**)(tmp + 4) = w1;
+        u8* w2 = *(u8**)(dst + 8);
+        *(u8**)(dst + 8) = *(u8**)(tmp + 8);
+        *(u8**)(tmp + 8) = w2;
+        u8* r = *(u8**)(dst + 4);
+        if (r != NULL) {
+            *(uintptr_t*)(r + 8) = (uintptr_t)(dst + 4) | (*(uintptr_t*)(r + 8) & 1);
+        } else {
+            *(u8**)(dst + 8) = dst + 4;
+        }
+        r = *(u8**)(tmp + 4);
+        if (r != NULL) {
+            *(uintptr_t*)(r + 8) = (uintptr_t)(tmp + 4) | (*(uintptr_t*)(r + 8) & 1);
+        } else {
+            *(u8**)(tmp + 8) = tmp + 4;
+        }
+    }
+    EraseSlice(tmp, *(u8**)(tmp + 4), 0);
+}
+
+// 0x800A5828
+// Recursive tree copy (std::map-style): clones the child of src on the given side (1 = +0, 0 = +4)
+// under dst, copying the 8-byte value (+0xC) and the colour bit (+8 bit 0), then recurses into
+// both children of the source node.
+void CastleSaw_PropMap_CopySubtree(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+    u8* node = (u8*)MemAllocCounted(0x14);
+    if (node == NULL) {
+        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
+        fn_8033B09C();
+    }
+    *(s32*)(node + 0x4) = 0;
+    *(s32*)(node + 0x0) = 0;
+    u8* guard = node;
+    *(u8**)(node + 0x8) = (u8*)((uintptr_t)arg1 | (*(u32*)(node + 0x8) & 1));
+    u8* parent;
+    u8* src;
+    if (arg3 != 0) {
+        u8* from = *(u8**)(arg2 + 0x0);
+        *(s32*)(node + 0xC) = *(s32*)(from + 0xC);
+        *(s32*)(node + 0x10) = *(s32*)(from + 0x10);
+        *(u8**)(arg0 + 0x8) = guard;
+        *(u8**)(arg1 + 0x0) = guard;
+        parent = guard;
+        guard = NULL;
+        src = *(u8**)(arg2 + 0x0);
+    } else {
+        u8* from = *(u8**)(arg2 + 0x4);
+        *(s32*)(node + 0xC) = *(s32*)(from + 0xC);
+        *(s32*)(node + 0x10) = *(s32*)(from + 0x10);
+        *(u8**)(arg1 + 0x4) = guard;
+        parent = guard;
+        guard = NULL;
+        src = *(u8**)(arg2 + 0x4);
+    }
+    if (*(u32*)(src + 0x8) & 1) *(u32*)(parent + 0x8) |= 1;
+    else *(u32*)(parent + 0x8) &= ~1u;
+    *(s32*)(arg0 + 0x0) = *(s32*)(arg0 + 0x0) + 1;
+    if (*(s32*)(src + 0x4) != 0) CastleSaw_PropMap_CopySubtree(arg0, parent, src, 0);
+    if (*(s32*)(src + 0x0) != 0) CastleSaw_PropMap_CopySubtree(arg0, parent, src, 1);
+    if (guard != NULL) operator_delete(guard);
+}
+
+// 0x800A59BC
+// std::map-style node insert (as CastleSaw_TreeInsertNode for another tree type): allocates a 0x14-byte
+// node under `parent` (left if `left` else right), copies the 8-byte value, bumps the count,
+// rebalances via CastleSaw_TreeInsertFixup and optionally records it as root.
+u8* SawPathTree_InsertNode(u8* tree, u8* parent, u8 left, u8 setRoot, void* value) {
+    if ((u32)(*(s32*)tree + 0x10000) == 0xFFFFu) {
+        fn_80336BF8(__files + 0xA0, "tree::insert length error");
+        fn_8033B09C();
+    }
+    u8* node = (u8*)MemAllocCounted(0x14);
+    if (node == NULL) {
+        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
+        fn_8033B09C();
+    }
+    u8* guard = node;
+    *(s32*)(node + 0xC) = ((s32*)value)[0];
+    *(s32*)(node + 0x10) = ((s32*)value)[1];
+    *(s32*)(node + 0x4) = 0;
+    guard = NULL;
+    *(s32*)(node + 0x0) = 0;
+    *(u8**)(node + 0x8) = parent;
+    if (left != 0) {
+        *(u8**)(parent + 0x0) = node;
+    } else {
+        *(u8**)(parent + 0x4) = node;
+    }
+    s32 count = *(s32*)tree;
+    *(s32*)tree = count + 1;
+    CastleSaw_TreeInsertFixup(node, *(u8**)(tree + 0x4));
+    if (setRoot != 0) *(u8**)(tree + 0x8) = node;
+    if (guard != NULL) operator_delete(guard);
+    return node;
 }
 }

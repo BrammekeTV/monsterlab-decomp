@@ -1738,3 +1738,847 @@ s32 MysticBrewProjectile_SpawnChild(u8* arg0, f32* arg1, f32 farg0, f32 farg1) {
     return 1;
 }
 }
+
+#include "game/fp_convert.h"
+#include "revolution.h"
+
+extern "C" {
+void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
+
+void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E4
+
+void* UIWidgetFindChild(void* widget, u32 hash);
+
+void* Lab_GetHudConfig(void);                                            // 0x800701A4 (jump table; per-lab-state HUD config or NULL)
+
+extern "C++" void* gScreenSets;         // 0x805FB654
+
+typedef void (*WFn)(void* self, s32 a);
+
+u8*    ExperimentBase_Construct(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
+
+void   fn_80075264(u8* p, s32 v);                      // 0x80075264
+
+void   MysticBrew_SetupZone(u8* p);                             // 0x800B9D94
+
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                      // 0x801F61AC
+}
+
+extern f32 lbl_805FE348;
+
+extern f32 lbl_805FE34C;
+
+// 0x800C0B54 (C++ linkage in small_800C.cpp)
+void fn_800C0B54(u8* p);
+
+extern "C" {
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+
+u8* fn_800C0BA4(void*, s32);
+
+u8*   PhysicsBody_FindShapeByKey(u8* p, u32 key);                              // 0x801B161C
+
+u8*   ChildNodes_FindByHash(u8* p, u32 key);                              // 0x801B1724
+}
+
+extern f32 lbl_805FE33C;                // float constant (lower clamp)
+
+extern f32 lbl_805FE340;                // float constant (upper clamp)
+
+extern "C" {
+void*  ExperimentHud_FindWidget(void);                                  // 0x80070F4C
+
+void   __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);
+}
+
+extern f32 lbl_805FE258;
+
+extern "C" {
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+}
+
+extern u8  lbl_8035E910[];          // 0x8035E910 (vtable)
+
+extern u8  lbl_8035EA08[];          // 0x8035EA08 (vtable)
+
+extern u8  lbl_8035EB08[];          // 0x8035EB08 (vtable)
+
+extern "C" {
+void  EulerToQuat(Quat* out, const Vec3* euler);                  
+
+f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (MSL acos)
+
+extern f32 lbl_805FE378;  // 0x805FE378 (-1.0)
+
+extern f32 lbl_805FE37C;  // 0x805FE37C (2/pi)
+
+void  Quat_GetMatrixAxis(f32* out, u8* quat);                              // 0x801455E0
+}
+
+extern f32 lbl_805FE350;            // 0x805FE350 (vertical drop)
+
+extern f32 lbl_805FE354;            // 0x805FE354 (scale)
+
+extern "C" {
+void   ScalarSet(f32* out, f32 v);                                // 0x80053250
+
+void   Vec3Assign(Vec3* out, const Vec3* v);                      // 0x80053354
+
+void   Vec3Copy(Vec3* out, const Vec3* v);                        // 0x80052640
+
+void   Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);     // 0x80053224
+
+void   Vec3Negate(Vec3* out, const Vec3* v);                      // 0x80053324
+
+void   Vec3NormalizeTo(Vec3* out, const Vec3* v);                 // 0x80055D9C
+
+void   Vec3SetY(Vec3* v, f32 y);
+
+void   Vec3SetZero(Vec3* out);                                    // 0x800531A8
+
+void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);          // 0x80053370
+
+void   fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);      // 0x80054484 (a + b)
+
+f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
+
+f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
+
+void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
+
+s32    fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
+
+void   Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
+
+f32    fn_800C11F0(f32 x);                                        // 0x800C11F0
+
+f32    fn_800C121C(u8* a3, u8* a4);                               // 0x800C121C
+
+s32    fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1);  // 0x800C124C
+}
+
+extern u8  lbl_805FE338[];
+
+extern "C" {
+void MysticBrewZones_Init(u8* arg0);  // 0x800BF97C
+
+// Looks up the HUD screen widget with the given name hash if the current lab state's HUD
+// config has `flag` set; NULL otherwise.
+static u8* HudScreen(u32 flag, u32 hash) {
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return NULL;
+    u8* cfg = (u8*)Lab_GetHudConfig();
+    if (cfg == NULL) return NULL;
+    if (*(u32*)(cfg + 0x10) & flag) return (u8*)ScreenSetFindWidget(set, hash);
+    return NULL;
+}
+
+// Widget vtable (pointer at +0x138): slot +0x2C show, +0x30 hide, both (widget, mode).
+static inline void WidgetShow(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x2C))(w, a); }
+
+static inline void WidgetHide(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x30))(w, a); }
+}
+
+// Appends v to the 8-byte-stride slot list at ent+base (count stored at ent+cntOff, max 8).
+static inline void PushSlot(u8* ent, u32 base, u32 cntOff, u8* v) {
+    s32 n = *(s32*)(ent + cntOff);
+    if (n < 8) {
+        *(u8**)(ent + base + n * 8) = v;
+        *(s32*)(ent + cntOff) = *(s32*)(ent + cntOff) + 1;
+    }
+}
+
+extern "C" {
+// Shared helper for the two spin-offset functions: scrambles a random offset of the
+// base vector and rotates a fixed axis by it. lo and span are in degrees (scaled by 1/90).
+static void SpinOffset(f32* out, const f32* base, f32 lo, f32 span) {
+    f32 mag = 0.011111111f * (lo + (span * (2.3283064e-10f * (f32)RandomU32())));
+    f32 scale = 7.5f + (1.0f * (2.3283064e-10f * (f32)RandomU32()));
+    Quat q;
+    f32 a[3] = {0.0f, 0.0f, 1.0f};
+    f32 b[3] = {0.0f, 1.0f, 0.0f};
+    fn_801458B0((f32*)&q, a, b);
+    Vec3 up;
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    fn_80146180(&q, &up, (RandomU32() & 1) ? mag : -mag);
+    Vec3 ay = QuatGetAxisY(&q);
+    out[0] = base[0] + ay.x * scale;
+    out[1] = base[1] + ay.y * scale;
+    out[2] = base[2] + ay.z * scale;
+}
+}
+
+extern "C" {
+// 0x800716D0
+// arg1 == 1 shows widget 0xFBB7DDF8 and hides 0xAEE238D4, otherwise the reverse; then hides
+// 0xF0414F47 and 0xA514AA6B.
+void MysticBrew_ShowModeWidget(u8* arg0, u32 arg1) {
+    u8* screen = HudScreen(0x4000, 0x4AD84AA2);
+    if (screen == NULL) return;
+    u8* a = (u8*)UIWidgetFindChild(screen, 0xAEE238D4);
+    u8* b = (u8*)UIWidgetFindChild(screen, 0xFBB7DDF8);
+    if (arg1 == 1) {
+        WidgetShow(b, 2);
+        WidgetHide(a, 2);
+    } else {
+        WidgetHide(b, 2);
+        WidgetShow(a, 2);
+    }
+    WidgetHide((u8*)UIWidgetFindChild(screen, 0xF0414F47), 2);
+    WidgetHide((u8*)UIWidgetFindChild(screen, 0xA514AA6B), 2);
+}
+
+// 0x800B9AA0
+// Constructor: base init (type 11), clears the state block (+0x94..+0x120, +0x124..+0x16C, +0x238,
+// +0x488), vtable lbl_8035E870, sub-object at +0x240 and +0x3BC; difficulty-indexed tuning values
+// (+0x3AC..+0x3B8) and a random counter at +0x12C within [lo, hi].
+u8* MysticBrew_Construct(u8* arg0) {
+    f32 pos[3];
+    u8* target;
+    s32 idx;
+    s32 lo;
+    s32 i;
+    ExperimentBase_Construct(arg0, 0xB);
+    *(void**)(arg0 + 0x4) = lbl_8035E870;
+    *(f32*)(arg0 + 0x90) = 0.0f;
+    MysticBrewZones_Init(arg0 + 0x240);
+    ScreenspacePositionDetector_Construct(arg0 + 0x3BC, *(s32*)(gScriptCtx + 0x38));
+    *(s32*)(arg0 + 0x488) = 0;
+    for (i = 0x94; i <= 0x120; i += 4) *(s32*)(arg0 + i) = 0;
+    for (i = 0x150; i <= 0x16C; i += 4) *(s32*)(arg0 + i) = 0;
+    for (i = 0x130; i <= 0x14C; i += 4) *(s32*)(arg0 + i) = 0;
+    *(s32*)(arg0 + 0x238) = 0;
+    *(s32*)(arg0 + 0x23C) = 0;
+    MysticBrew_SetupZone(arg0);
+    target = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
+    pos[0] = *(f32*)(target + 0x0);
+    pos[1] = *(f32*)(target + 0x4);
+    pos[2] = *(f32*)(target + 0x8);
+    MysticBrewZones_SetPosition(arg0 + 0x240, pos);
+    MysticBrewZones_IsReady(arg0 + 0x240);
+    *(f32*)(arg0 + 0x90) = 70.0f;
+    idx = Experiment_GetGrade(NULL);
+    lo = lbl_80346EA0[idx];
+    *(f32*)(arg0 + 0x3AC) = lbl_80346EC0[idx];
+    *(f32*)(arg0 + 0x3B0) = lbl_80346ED0[idx];
+    *(f32*)(arg0 + 0x3B4) = lbl_80346EE0[idx];
+    *(f32*)(arg0 + 0x3B8) = lbl_80346F00[idx];
+    *(s32*)(arg0 + 0x124) = 0;
+    *(s32*)(arg0 + 0x128) = 0;
+    *(s32*)(arg0 + 0x12C) = lo;
+    *(s32*)(arg0 + 0x12C) = *(s32*)(arg0 + 0x12C) + RandomU32() % (u32)(lbl_80346EB0[idx] - lo + 1);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x3BC);
+    fn_80075264(arg0, 0x376);
+    *(s32*)(arg0 + 0x8) = 0x83D;
+    *(s32*)(arg0 + 0xC) = 0x83E;
+    *(u32*)(arg0 + 0x30) = 0x45965FC6u;
+    *(u32*)(arg0 + 0x34) = 0xDC9F0E7Cu;
+    return arg0;
+}
+
+// 0x800BA988
+// Per-frame widget update: looks up the child widget at +0x478 once, updates the enable flag
+// from +0x488, and writes the flag (1.0 or 0.0) into the widget's +0x8C slot, then calls its slot-0x2C update.
+void MysticBrew_OnGameplayEnter(u8* arg0) {
+    f32 sp8;
+    f32 spC;
+    f32 sp10;
+    f32 sp14;
+    void* root = ExperimentHud_FindWidget();
+    if (root != NULL) {
+        *(void**)(arg0 + 0x478) = UIWidgetFindChild(root, 0x13902A64u);
+    }
+    ExperimentHudSetTwoDigitCounter(arg0, *(s32*)(arg0 + 0x488));
+    MysticBrew_ShowModeWidget(arg0, *(s32*)(arg0 + 0x488) > 0);
+    u8* w = *(u8**)(arg0 + 0x478);
+    if (w != NULL) {
+        sp8 = *(f32*)(w + 0x80);
+        spC = *(f32*)(w + 0x84);
+        sp10 = *(f32*)(w + 0x88);
+        sp14 = (*(s32*)(arg0 + 0x488) > 0) ? lbl_805FE238 : lbl_805FE230;
+        *(f32*)(w + 0x80) = sp8;
+        *(f32*)(w + 0x84) = spC;
+        *(f32*)(w + 0x88) = sp10;
+        *(f32*)(w + 0x8C) = sp14;
+        u8* o = *(u8**)(arg0 + 0x478);
+        (*(void (**)(u8*, s32, f32, f32, f32))(*(u8**)(o + 0x138) + 0x2C))(o, 0x38, sp10, spC, sp8);
+    }
+}
+
+// 0x800BB420
+// Sends two events to the event manager, then sets the position at +0x240 from the
+// vector at *(+0x238)+4 offset by two constants, and clears +0x8C to lbl_805FE230.
+void MysticBrew_BeginSuccess(u8* arg0) {
+    f32 pos[3];
+    u8* src;
+
+    EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0x9B51AA64U, 0, 0);
+    EventSendTo(gEventMgr, 0x2A75F102U, NULL, 0x9B51AA64U, 0, 0);
+    src = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
+    pos[0] = *(f32*)(src + 0x0) + lbl_805FE230;
+    pos[1] = *(f32*)(src + 0x4) + lbl_805FE230;
+    pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
+    MysticBrewZones_AimAt(arg0 + 0x240, pos);
+    *(f32*)(arg0 + 0x8C) = lbl_805FE230;
+}
+
+// 0x800BB520
+// Same body as MysticBrew_BeginSuccess (duplicate of the same routine at a second address).
+void MysticBrew_BeginFailure(u8* arg0) {
+    f32 pos[3];
+    u8* src;
+
+    EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0x9B51AA64U, 0, 0);
+    EventSendTo(gEventMgr, 0x2A75F102U, NULL, 0x9B51AA64U, 0, 0);
+    src = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
+    pos[0] = *(f32*)(src + 0x0) + lbl_805FE230;
+    pos[1] = *(f32*)(src + 0x4) + lbl_805FE230;
+    pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
+    MysticBrewZones_AimAt(arg0 + 0x240, pos);
+    *(f32*)(arg0 + 0x8C) = lbl_805FE230;
+}
+
+// 0x800BB5E8
+// Adds dt to the timer at +0x8c; when it reaches lbl_805FE258, signals the game flow.
+void MysticBrew_UpdateFailure(u8* p, f32 dt) {
+    f32 v = *(f32*)(p + 0x8c) + dt;
+    *(f32*)(p + 0x8c) = v;
+    if (v >= lbl_805FE258) GameFlowSignal((s32)0x88C6E941u, 0, 0);
+}
+}
+
+// 0x800BB638
+extern "C" f32 MysticBrew_GetScore(u8* a3) {
+    u8* sub = *(u8**)(a3 + 0x238);
+    if (sub == 0) return lbl_805FE230;
+    return MysticBrewVortex_GetMeter(sub);
+}
+
+extern "C" {
+// 0x800BC99C
+// Ctor: base ctor, then vtable and two zeroed slots.
+void* MysticBrewGhost_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+    u8* p = (u8*)arg0;
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
+    *(s32*)(p + 0x29C) = 0;
+    *(u8**)(p + 0x0) = lbl_8035E910;
+    *(s32*)(p + 0x2A0) = 0;
+    return arg0;
+}
+
+// 0x800BD894
+// Ctor: base ctor, then vtable, flag byte 0 at +0x264, index -1 at +0x268, 0.0 at +0x26C.
+void* MysticBrewPowerUp_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+    u8* p = (u8*)arg0;
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
+    *(u8**)(p + 0x0) = lbl_8035EA08;
+    *(u8*)(p + 0x264) = 0;
+    *(s32*)(p + 0x268) = -1;
+    *(f32*)(p + 0x26C) = 0.0f;
+    return arg0;
+}
+
+// 0x800BE148
+// Same as MysticBrew_RandomGhostOffset with a 45 + 90*rand degree spin.
+void MysticBrew_RandomPowerUpOffset(f32* arg0, u8* arg1) {
+    SpinOffset(arg0, (const f32*)arg1, 45.0f, 90.0f);
+}
+
+// 0x800BE308
+// Ctor: base ctor, then vtable.
+void* MysticBrewProjectile_Construct(void* arg0, s32 arg1, void* arg2, s32 arg3) {
+    u8* p = (u8*)arg0;
+    Entity_Prop_Construct(p, arg1, arg2, arg3);
+    *(u8**)(p + 0x0) = lbl_8035EB08;
+    return arg0;
+}
+}
+
+// The next two write one constant into both float fields at +0x264 and +0x268.
+// 0x800BF700
+extern "C" void MysticBrewVortex_ResetMeter(u8* a3) {
+    f32 v = *(f32*)lbl_805FE338;
+    *(f32*)(a3 + 0x264) = v;
+    *(f32*)(a3 + 0x268) = v;
+}
+
+extern "C" {
+// 0x800BF710
+// Adds delta to the value at +0x264, clamps it to [lbl_805FE33C, lbl_805FE340], and fires
+// the two change events (below the lower bound, and above the stored maximum at +0x268).
+void MysticBrewVortex_AddMeter(u8* p, f32 delta) {
+    if (delta < lbl_805FE33C) {
+        EventSend(gEventMgr, p, NULL, 0x80E3B472u, 0, 0, 1, 0);
+        *(f32*)(p + 0x268) = *(f32*)(p + 0x264);
+    }
+    f32 v = delta + *(f32*)(p + 0x264);
+    f32 clamped;
+    if (v < lbl_805FE33C) {
+        clamped = lbl_805FE33C;
+    } else if (v > lbl_805FE340) {
+        clamped = lbl_805FE340;
+    } else {
+        clamped = v;
+    }
+    *(f32*)(p + 0x264) = clamped;
+    if (clamped > *(f32*)(p + 0x268)) {
+        EventSend(gEventMgr, p, NULL, 0xAE21DFE0u, 0, 0, 1, 0);
+    }
+}
+}
+
+// 0x800BF870
+extern "C" f32 MysticBrewVortex_GetMeter(u8* a3) {
+    return *(f32*)(a3 + 0x264);
+}
+
+extern "C" {
+// 0x800BF878
+// Sets the value at +0x264, clamped to 0..100; sends the low-value event when it drops below
+// zero and the high-value event when it rises above the stored maximum at +0x268.
+void MysticBrewVortex_SetMeter(u8* arg0, f32 farg0) {
+    if (farg0 < lbl_805FE33C) {
+        EventSend(gEventMgr, arg0, NULL, 0x80E3B472U, 0, 0, 1, 0);
+        *(f32*)(arg0 + 0x268) = *(f32*)(arg0 + 0x264);
+    }
+    f32 t = farg0 + *(f32*)(arg0 + 0x264);
+    f32 v = t;
+    if (t < lbl_805FE33C) {
+        v = lbl_805FE33C;
+    } else if (t > lbl_805FE340) {
+        v = lbl_805FE340;
+    }
+    *(f32*)(arg0 + 0x264) = v;
+    if (v > *(f32*)(arg0 + 0x268)) {
+        EventSend(gEventMgr, arg0, NULL, 0xAE21DFE0U, 0, 0, 1, 0);
+    }
+}
+
+// 0x800BF97C
+// Initialises a block: sets the -1 state, runs the array setup with the two callbacks and zeroes the float fields.
+void MysticBrewZones_Init(u8* arg0) {
+    *(s32*)(arg0 + 0x0) = -1;
+    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C0B54, (void (*)(void))fn_800C0BA4, 0x48, 4);
+    *(f32*)(arg0 + 0x134) = lbl_805FE348;
+    *(f32*)(arg0 + 0x138) = lbl_805FE348;
+    *(f32*)(arg0 + 0x13C) = lbl_805FE348;
+    *(f32*)(arg0 + 0x140) = lbl_805FE348;
+    *(f32*)(arg0 + 0x144) = lbl_805FE348;
+    *(f32*)(arg0 + 0x148) = lbl_805FE348;
+    *(f32*)(arg0 + 0x14C) = lbl_805FE348;
+    *(f32*)(arg0 + 0x150) = lbl_805FE348;
+    *(f32*)(arg0 + 0x154) = lbl_805FE348;
+    *(f32*)(arg0 + 0x158) = lbl_805FE348;
+    *(f32*)(arg0 + 0x15C) = lbl_805FE348;
+    *(f32*)(arg0 + 0x160) = lbl_805FE348;
+    *(f32*)(arg0 + 0x164) = lbl_805FE34C;
+    *(f32*)(arg0 + 0x168) = lbl_805FE348;
+    *(s32*)(arg0 + 0x4) = 0;
+    *(s32*)(arg0 + 0x8) = 0;
+    *(s32*)(arg0 + 0xC) = 0;
+    *(s32*)(arg0 + 0x10) = 0;
+}
+
+// 0x800BFA58
+// Deleting destructor: destroys the 4-element array at +0x14 (0x48-byte elements), frees if del > 0.
+u8* MysticBrewZones_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        __destroy_arr(arg0 + 0x14, (void (*)(void*, s32))fn_800C0BA4, 0x48u, 4u);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x800BFAC0
+// Sets the position from arg1 and, if an owner object is attached, copies its offset and sets four state flags on it.
+void MysticBrewZones_SetPosition(u8* arg0, f32* arg1) {
+    u8* owner;
+    u8* obj;
+    *(s32*)(arg0 + 0x0) = 0;
+    *(f32*)(arg0 + 0x134) = arg1[0];
+    *(f32*)(arg0 + 0x138) = arg1[1];
+    *(f32*)(arg0 + 0x13C) = arg1[2];
+    *(f32*)(arg0 + 0x140) = lbl_805FE348;
+    *(f32*)(arg0 + 0x144) = lbl_805FE348;
+    *(f32*)(arg0 + 0x148) = lbl_805FE348;
+    *(f32*)(arg0 + 0x14C) = lbl_805FE348;
+    *(f32*)(arg0 + 0x150) = lbl_805FE348;
+    *(f32*)(arg0 + 0x154) = lbl_805FE348;
+    *(f32*)(arg0 + 0x158) = lbl_805FE348;
+    *(f32*)(arg0 + 0x15C) = lbl_805FE348;
+    *(f32*)(arg0 + 0x160) = lbl_805FE348;
+    *(f32*)(arg0 + 0x164) = lbl_805FE34C;
+    *(f32*)(arg0 + 0x168) = lbl_805FE348;
+    owner = *(u8**)(arg0 + 0x4);
+    if (owner != NULL) {
+        obj = *(u8**)(owner + 0x4);
+        *(f32*)(obj + 0x0) = *(f32*)(owner + 0xC8);
+        *(f32*)(obj + 0x4) = *(f32*)(owner + 0xCC);
+        *(f32*)(obj + 0x8) = *(f32*)(owner + 0xD0);
+        obj = *(u8**)(owner + 0x4);
+        *(s32*)(obj + 0x20) |= 0x8000;
+        obj = *(u8**)(owner + 0x4);
+        *(s32*)(obj + 0x20) |= 0x10000000;
+        obj = *(u8**)(owner + 0x4);
+        *(s32*)(obj + 0x20) |= 0x4000;
+        obj = *(u8**)(owner + 0x4);
+        *(s32*)(obj + 0x20) |= 0x10000000;
+    }
+}
+
+// 0x800BFBB0
+// Registers obj in slot idx of the list (obj pointers at +4+idx*4): places its body 100 units
+// below it, clears the entry's slot lists (0x48 bytes per entry) and refills them with the
+// child nodes looked up by hash under obj+0x8C (which hashes depend on idx 0..3).
+void MysticBrewZones_SetupZone(u8* list, u8* obj, s32 idx) {
+    *(u8**)(list + idx * 4 + 4) = obj;
+    if (obj != NULL) {
+        u8* o = *(u8**)(list + idx * 4 + 4);
+        f32 y = *(f32*)(o + 0xCC);
+        f32 x = *(f32*)(o + 0xC8);
+        f32 z = *(f32*)(o + 0xD0);
+        f32 ym = y - 100.0f;
+        u8* pos = *(u8**)(o + 4);
+        *(f32*)(pos + 0x0) = x;
+        *(f32*)(pos + 0x4) = ym;
+        *(f32*)(pos + 0x8) = z;
+        MarkMoved(o);
+    }
+    s32 off = idx * 0x48;
+    u8* ent = list + off;
+    *(s32*)(ent + 0x14) = 0;
+    *(s32*)(ent + 0x1C) = 0;
+    *(s32*)(ent + 0x24) = 0;
+    *(s32*)(ent + 0x2C) = 0;
+    *(s32*)(ent + 0x34) = 0;
+    *(s32*)(ent + 0x3C) = 0;
+    *(s32*)(ent + 0x44) = 0;
+    *(s32*)(ent + 0x4C) = 0;
+    *(s32*)(ent + 0x54) = 0;
+    *(s32*)(ent + 0x18) = 0;
+    *(s32*)(ent + 0x20) = 0;
+    *(s32*)(ent + 0x28) = 0;
+    *(s32*)(ent + 0x30) = 0;
+    *(s32*)(ent + 0x38) = 0;
+    *(s32*)(ent + 0x40) = 0;
+    *(s32*)(ent + 0x48) = 0;
+    *(s32*)(ent + 0x50) = 0;
+    *(s32*)(ent + 0x58) = 0;
+    u8* src = *(u8**)(obj + 0x8C);
+    if (src == NULL) return;
+    u8* node = ChildNodes_FindByHash(src, 0xF62113D5u);  // "BAse"
+    if (node == NULL) node = ChildNodes_FindByHash(src, 0x4C7ED036u);
+    if (node == NULL) return;
+    if (idx == 1) {
+        u8* a = PhysicsBody_FindShapeByKey(node, 0x8C9E3783u);
+        PushSlot(ent, 0x14, 0x54, a);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0x15976639u);
+        PushSlot(ent, 0x14, 0x54, b);
+    } else if (idx == 2) {
+        u8* a = PhysicsBody_FindShapeByKey(node, 0x5BC47CC3u);
+        PushSlot(ent, 0x14, 0x54, a);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0xC2CD2D79u);
+        PushSlot(ent, 0x14, 0x54, b);
+        u8* c = PhysicsBody_FindShapeByKey(node, 0x325CED02u);
+        PushSlot(ent, 0x18, 0x58, c);
+        u8* d = PhysicsBody_FindShapeByKey(node, 0xAC3878A1u);
+        PushSlot(ent, 0x18, 0x58, d);
+    } else if (idx == 3) {
+        u8* a = PhysicsBody_FindShapeByKey(node, 0x93A3A7D2u);
+        PushSlot(ent, 0x14, 0x54, a);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0x0AAAF668u);
+        PushSlot(ent, 0x14, 0x54, b);
+    } else if (idx == 0) {
+        u8* a = PhysicsBody_FindShapeByKey(node, 0xECBBA032u);
+        PushSlot(ent, 0x14, 0x54, a);
+        u8* b = PhysicsBody_FindShapeByKey(node, 0x75B2F188u);
+        PushSlot(ent, 0x14, 0x54, b);
+    }
+}
+
+// 0x800BFF64
+// Counts down the timer at +0x168 by dt. When it expires and a target is selected (index at
+// +0x0 into the list at +0x4), drops the target's transform to its saved position minus a
+// vertical offset, snaps the first entry's transform to its saved position, clears the
+// selection and sends event 0x5520DBE9. Then advances the follow position at +0x14C along the
+// axis of the quaternion at +0x158.
+void MysticBrewZones_Update(u8* arg0, f32 dt) {
+    f32 t = *(f32*)(arg0 + 0x168) - dt;
+    *(f32*)(arg0 + 0x168) = t;
+    if (t < lbl_805FE348) {
+        s32 idx = *(s32*)(arg0 + 0x0);
+        if (idx != 0) {
+            u8** list = (u8**)(arg0 + 0x4);
+            u8* target = list[idx];
+            if (target != NULL) {
+                f32 sy = *(f32*)(target + 0xCC);
+                f32 sx = *(f32*)(target + 0xC8);
+                f32 sz = *(f32*)(target + 0xD0);
+                u8* xf = *(u8**)(target + 0x4);
+                *(f32*)(xf + 0x0) = sx;
+                *(f32*)(xf + 0x4) = sy - lbl_805FE350;
+                *(f32*)(xf + 0x8) = sz;
+                XformTouch(*(u8**)(target + 0x4));
+            }
+            *(s32*)(arg0 + 0x0) = 0;
+            u8* first = list[0];
+            if (first != NULL) {
+                u8* xf = *(u8**)(first + 0x4);
+                *(f32*)(xf + 0x0) = *(f32*)(first + 0xC8);
+                *(f32*)(xf + 0x4) = *(f32*)(first + 0xCC);
+                *(f32*)(xf + 0x8) = *(f32*)(first + 0xD0);
+                XformTouch(*(u8**)(first + 0x4));
+            }
+            EventSend(gEventMgr, list[*(s32*)(arg0 + 0x0)], NULL, 0x5520DBE9u, 0, 0, 1, 0);
+        }
+    }
+    f32 ax = *(f32*)(arg0 + 0x14C);
+    f32 ay = *(f32*)(arg0 + 0x150);
+    f32 az = *(f32*)(arg0 + 0x154);
+    *(f32*)(arg0 + 0x140) = ax;
+    *(f32*)(arg0 + 0x144) = ay;
+    *(f32*)(arg0 + 0x148) = az;
+    f32 k = lbl_805FE354;
+    f32 axis[3];
+    Quat_GetMatrixAxis(axis, arg0 + 0x158);
+    f32 mx = axis[0] * k;
+    f32 my = axis[1] * k;
+    f32 mz = axis[2] * k;
+    *(f32*)(arg0 + 0x14C) = *(f32*)(arg0 + 0x134) + mx;
+    *(f32*)(arg0 + 0x150) = *(f32*)(arg0 + 0x138) + my;
+    *(f32*)(arg0 + 0x154) = *(f32*)(arg0 + 0x13C) + mz;
+}
+
+// 0x800C0660
+// Aims the object's orientation (quat at +0x158) toward the target point arg1: the angle between
+// +Z and (target - object position at +0x134), scaled by 2/pi, signed by which side of x it is
+// on, is applied as a rotation about +Z on top of the base euler angles of the active child.
+// The quat is then copied into the four child nodes and they are flagged dirty.
+void MysticBrewZones_AimAt(u8* arg0, f32* arg1) {
+    Vec3 d;
+    d.x = arg1[0] - *(f32*)(arg0 + 0x134);
+    d.y = arg1[1] - *(f32*)(arg0 + 0x138);
+    d.z = arg1[2] - *(f32*)(arg0 + 0x13C);
+
+    // |(0,0,1)| and the dot product with it (the reference axis).
+    f32 dot = lbl_805FE348 * d.x + lbl_805FE348 * d.y;
+    dot = lbl_805FE34C * d.z + dot;
+    f32 lenA = lbl_805FE348;
+    f32 lenSqA = lbl_805FE34C * lbl_805FE34C + (lbl_805FE348 * lbl_805FE348 + lbl_805FE348 * lbl_805FE348);
+    if (!(lenSqA <= lbl_805FE348)) lenA = sqrtf(lenSqA);
+    f32 lenD = lbl_805FE348;
+    f32 lenSqD = d.z * d.z + (d.x * d.x + d.y * d.y);
+    if (!(lenSqD <= lbl_805FE348)) lenD = sqrtf(lenSqD);
+
+    f32 angle = lbl_805FE348;
+    f32 lens = lenA * lenD;
+    if (!(lens <= lbl_805FE348)) {
+        f32 c = dot / lens;
+        if (c < lbl_805FE378) c = lbl_805FE378;
+        else if (c > lbl_805FE34C) c = lbl_805FE34C;
+        if (c < lbl_805FE378) c = lbl_805FE378;
+        else if (c > lbl_805FE34C) c = lbl_805FE34C;
+        angle = lbl_805FE37C * (f32)fn_8033F1F4((f64)c);
+    }
+    if (arg1[0] < *(f32*)(arg0 + 0x134)) angle = -angle;
+
+    u8* child = *(u8**)(arg0 + 4 + *(s32*)arg0 * 4);
+    Vec3 euler;
+    euler.x = *(f32*)(child + 0xD4) * lbl_805FE37C;
+    euler.y = *(f32*)(child + 0xD8) * lbl_805FE37C;
+    euler.z = *(f32*)(child + 0xDC) * lbl_805FE37C;
+    EulerToQuat((Quat*)(arg0 + 0x158), &euler);
+
+    Vec3 axis;
+    axis.x = lbl_805FE348;
+    axis.y = lbl_805FE348;
+    axis.z = lbl_805FE34C;
+    fn_80146180(arg0 + 0x158, &axis, angle);
+
+    for (s32 i = 0; i < 4; i++) {
+        u8* slot = *(u8**)(arg0 + 4 + i * 4);
+        u8* node = *(u8**)(slot + 4);
+        *(f32*)(node + 0xC) = *(f32*)(arg0 + 0x158);
+        *(f32*)(node + 0x10) = *(f32*)(arg0 + 0x15C);
+        *(f32*)(node + 0x14) = *(f32*)(arg0 + 0x160);
+        *(f32*)(node + 0x18) = *(f32*)(arg0 + 0x164);
+        node = *(u8**)(slot + 4);
+        *(u32*)(node + 0x20) |= 0x8000;
+        node = *(u8**)(slot + 4);
+        *(u32*)(node + 0x20) |= 0x10000000;
+        node = *(u8**)(slot + 4);
+        *(u32*)(node + 0x20) |= 0x4000;
+        node = *(u8**)(slot + 4);
+        *(u32*)(node + 0x20) |= 0x10000000;
+    }
+    fn_801B7020(*(u8**)(arg0 + 4 + *(s32*)arg0 * 4));
+}
+
+// 0x800C09D8
+// Switches the active entry of a pointer table (index at +0): the old entry's node is parked 100 units
+// below its target and flagged, the new entry's node is moved onto its target; stores the new blend value.
+void MysticBrewZones_SwitchActive(u8* arg0, s32 arg1, f32 farg0) {
+    u8* old = *(u8**)(arg0 + *(s32*)(arg0 + 0x0) * 4 + 0x4);
+    if (old != NULL) {
+        f32 tx = *(f32*)(old + 0xC8);
+        f32 ty = *(f32*)(old + 0xCC);
+        f32 tz = *(f32*)(old + 0xD0);
+        u8* node = *(u8**)(old + 0x4);
+        *(f32*)(node + 0x0) = tx;
+        *(f32*)(node + 0x4) = ty - 100.0f;
+        *(f32*)(node + 0x8) = tz;
+        node = *(u8**)(old + 0x4);
+        *(u32*)(node + 0x20) |= 0x8000;
+        node = *(u8**)(old + 0x4);
+        *(u32*)(node + 0x20) |= 0x10000000;
+        node = *(u8**)(old + 0x4);
+        *(u32*)(node + 0x20) |= 0x4000;
+        node = *(u8**)(old + 0x4);
+        *(u32*)(node + 0x20) |= 0x10000000;
+    }
+    *(s32*)(arg0 + 0x0) = arg1;
+    u8* cur = *(u8**)(arg0 + arg1 * 4 + 0x4);
+    if (cur != NULL) {
+        u8* node = *(u8**)(cur + 0x4);
+        *(f32*)(node + 0x0) = *(f32*)(cur + 0xC8);
+        *(f32*)(node + 0x4) = *(f32*)(cur + 0xCC);
+        *(f32*)(node + 0x8) = *(f32*)(cur + 0xD0);
+        node = *(u8**)(cur + 0x4);
+        *(u32*)(node + 0x20) |= 0x8000;
+        node = *(u8**)(cur + 0x4);
+        *(u32*)(node + 0x20) |= 0x10000000;
+        node = *(u8**)(cur + 0x4);
+        *(u32*)(node + 0x20) |= 0x4000;
+        node = *(u8**)(cur + 0x4);
+        *(u32*)(node + 0x20) |= 0x10000000;
+    }
+    *(f32*)(arg0 + 0x168) = farg0;
+}
+
+// 0x800C0C30
+// Sweeps the moving sphere arg1 (position +0x20, previous +0x14, radius +0x3C) against the two
+// point lists hanging off arg0 (list k at +k*4, entry count at +0x40+k*4, entries 8 bytes apart,
+// radius at +0x3C). Writes the contact point to arg2 and the contact normal to arg3, sets *arg4
+// to 1 for list 0 and 0 for list 1; returns 1 on contact.
+s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
+    Vec3 dir;
+    Vec3 edge, edgeDir, perp, perpDir, n0, n1, tmp0, tmp1, rel, relA, relB, diff, pt;
+    Vec3 cross, crossN, back, hit, hitN, scaled, scaledPt, offA, offB, towardsA, towardsB;
+    Vec3 sweepN, sweepOff, sweepPos, zeroVec, hitRel, hitRelN;
+    f32 sc0, sc1, sc2, sc3, sc4, sc5;
+    u8 flags[8];
+    f32 zero;
+    s32 k;
+    s32 off;
+    u8* list;
+
+    *arg4 = 1;
+    Vec3Sub(&dir, (Vec3*)(arg1 + 0x14), (Vec3*)(arg1 + 0x20));
+    zero = lbl_805FE348;
+    list = arg0;
+    off = 0;
+    for (k = 0; k < 2; k++, off += 4, list += 4) {
+        if (k != 0) {
+            *arg4 = 0;
+        }
+        if (*(s32*)(list + 0x40) >= 2) {
+            u8* pairs = arg0 + off;
+            u8* ent = pairs;
+            s32 i;
+            s32 best;
+            // flags[i]: segment i passes the sphere test
+            for (i = 0; i < 7; i++) {
+                flags[i] = 0;
+            }
+            for (i = 0; i < *(s32*)(list + 0x40) - 1; i++) {
+                u8* p0 = *(u8**)(ent + 0x0);
+                u8* p1;
+                Vec3SetY((Vec3*)(p0 + 0x14), zero);
+                Vec3SetY((Vec3*)(*(u8**)(ent + 0x8) + 0x14), zero);
+                p1 = *(u8**)(ent + 0x8);
+                p0 = *(u8**)(ent + 0x0);
+                // r7 (p0) is also still live in the original call, the callee only takes four pointers
+                flags[i] = (u8)fn_800C10D0(p0 + 0x14, p1 + 0x14, arg1 + 0x20, (u8*)&dir,
+                                           *(f32*)(p0 + 0x3C), *(f32*)(p1 + 0x3C),
+                                           *(f32*)(arg1 + 0x3C));
+                ent += 8;
+            }
+            ent = pairs;
+            best = -1;
+            for (i = 0; i < *(s32*)(list + 0x40) - 1; i++, ent += 8) {
+                if (flags[i] == 0) {
+                    continue;
+                }
+                Vec3Sub(&edge, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), (Vec3*)(*(u8**)(ent + 0x0) + 0x14));
+                Vec3NormalizeTo(&edgeDir, &edge);
+                ScalarSet(&sc0, *(f32*)(*(u8**)(ent + 0x0) + 0x3C));
+                fn_800C09C0(&perp);
+                Vec3Cross(&perpDir, &edgeDir, &perp);
+                Vec3MulScalar(&offA, &perpDir, &sc0);
+                ScalarSet(&sc1, *(f32*)(*(u8**)(ent + 0x8) + 0x3C));
+                Vec3Negate(&n0, &edgeDir);
+                fn_800C09C0(&n1);
+                Vec3Cross(&tmp0, &n1, &n0);
+                Vec3MulScalar(&offB, &tmp0, &sc1);
+                fn_80054484(&towardsA, (Vec3*)(*(u8**)(ent + 0x0) + 0x14), &offA);
+                fn_80054484(&towardsB, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), &offB);
+                Vec3Sub(&cross, &towardsB, &towardsA);
+                fn_800C09C0(&tmp1);
+                Vec3Cross(&crossN, &cross, &tmp1);
+                Vec3NormalizeTo(&back, &crossN);
+                Vec3Copy(arg3, &back);
+                Vec3Assign(&relA, (Vec3*)(arg1 + 0x20));
+                Vec3Assign(&relB, &towardsA);
+                Vec3Sub(&rel, &relA, &relB);
+                Vec3Sub(&diff, &relA, &relB);
+                {
+                    f32 dist = Vec3LengthSafe(&diff);
+                    f32 d1 = fn_800C11F0(Vec3AngleBetween(&cross, &dir));
+                    f32 d2 = fn_800C11F0(Vec3AngleBetween(&rel, &cross));
+                    ScalarSet(&sc2, (dist * d2) / d1);
+                    Vec3NormalizeTo(&sweepN, &dir);
+                    Vec3MulScalar(&sweepOff, &sweepN, &sc2);
+                    fn_80054484(&hit, &relA, &sweepOff);
+                    ScalarSet(&sc3, *(f32*)(arg1 + 0x3C) / d1);
+                }
+                Vec3NormalizeTo(&hitN, &dir);
+                Vec3MulScalar(&scaled, &hitN, &sc3);
+                Vec3Sub(&pt, &hit, &scaled);
+                Vec3Copy(arg2, &pt);
+                Vec3Sub(&hitRel, arg2, &towardsA);
+                if (fn_800C121C((u8*)&cross, (u8*)&hitRel) < zero) {
+                    best = i;
+                    continue;
+                }
+                Vec3Sub(&hitRelN, arg2, &towardsB);
+                Vec3Negate(&back, &cross);
+                if (fn_800C121C((u8*)&back, (u8*)&hitRelN) < zero) {
+                    best = i + 1;
+                    continue;
+                }
+                return 1;
+            }
+            if (best != -1) {
+                u8* hitEnt = *(u8**)(arg0 + best * 8 + off);
+                sc4 = zero;
+                Vec3SetZero(&zeroVec);
+                fn_800C124C(arg1 + 0x20, hitEnt + 0x14, (u8*)&dir, (u8*)&zeroVec, &sc4,
+                            *(f32*)(arg1 + 0x3C), *(f32*)(hitEnt + 0x3C));
+                ScalarSet(&sc5, sc4);
+                Vec3MulScalar(&scaledPt, &dir, &sc5);
+                fn_80054484(&sweepPos, (Vec3*)(arg1 + 0x20), &scaledPt);
+                Vec3Copy(arg2, &sweepPos);
+                Vec3Sub(&tmp0, arg2, (Vec3*)(*(u8**)(arg0 + best * 8 + off) + 0x14));
+                Vec3NormalizeTo(&sweepN, &tmp0);
+                Vec3Copy(arg3, &sweepN);
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+}

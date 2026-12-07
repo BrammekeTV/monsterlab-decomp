@@ -15,14 +15,12 @@ extern f32 lbl_805FEEA0;      // float constant (fn_80126878)
 extern f32 lbl_805FFCB0;      // float constant (fn_801C37F4)
 extern f32 lbl_805FFCB4;      // float constant (fn_801C37F4)
 
-typedef void (*VFnObj)(u8*);
-
 extern "C" {
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
 
 void ExWorldTrackItem_Reset(u8* p);
 void EventTargetList_Reset(u8* arg0);
-void UIFree(void* p);
+
 void* MemAllocCounted(s32 n);
 
 void fn_801EE144(u8* p);
@@ -30,18 +28,6 @@ void* fn_801EE160(u8* p, s32 del);       // 0x801EE160, dtor of the gBumpPoolBlo
 }
 
 extern "C" {
-
-// 0x801A7E4C
-s32 UIGridHighlight_Destroy(u8* arg0) {
-    u8* temp;
-
-    temp = *(u8**)(arg0 + 0x190);
-    if (temp != NULL) {
-        (*(VFnObj*)(*(u8**)(temp + 0x138) + 0x14))(temp);
-    }
-    UIFree(arg0);
-    return 0;
-}
 
 // 0x80126878
 void fn_80126878(void) {

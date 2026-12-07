@@ -9,9 +9,6 @@ void    CameraSetFov(void* camera, f32 fov);                            // 0x801
 void*   MemAllocDefault(u32 size);                                      // 0x801D4650
 u8*     MonsterCtor(u8* m);
 
-int     SysSprintf(char* buf, const char* fmt, ...);                    // 0x80142EF8
-void*   TextureLoadShared(const char* name);
-
 s32     DVDOpen(char* path, u8* p);
 void    __construct_array(void* obj, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 f64     fn_8033E8EC(f64 x);
@@ -22,8 +19,6 @@ void    PartDestroy(PartInstance* p, s32 del);                          // 0x802
 extern u8  lbl_80388DC0[];      // 0x80388DC0 (vtable)
 
 extern u8  gCamera[];      // 0x8047C640 (camera)
-
-extern const char* gQuestIconPrefix;// 0x805F8F90
 
 extern f32 lbl_805FD5E0;        // 0x805FD5E0
 extern f32 lbl_805FD5E4;        // 0x805FD5E4
@@ -49,21 +44,6 @@ u8* XNonInventoryMonster_Construct(u8* arg0) {
 void fn_8006FB68(u8* p, f32 v) {
     f32 r = (f32)fn_8033E8EC((f64)(lbl_805FD5E0 / v));
     CameraSetFov(gCamera, lbl_805FD5E8 * (lbl_805FD5EC * (lbl_805FD5E4 * r)));
-}
-
-// Loads the quest icon texture for the index, falling back to the placeholder.
-// 0x8011ECCC
-void* QuestFormatIconName(s8 arg0) {
-    char buf[0x108];
-    void* tex;
-
-    SysSprintf(buf, "%squest_icon_%03d", gQuestIconPrefix, arg0);
-    tex = TextureLoadShared(buf);
-    if (tex == NULL) {
-        SysSprintf(buf, "%squest_icon_placeholder", gQuestIconPrefix);
-        tex = TextureLoadShared(buf);
-    }
-    return tex;
 }
 
 // Copies the path with backslashes turned into slashes, then resolves it.

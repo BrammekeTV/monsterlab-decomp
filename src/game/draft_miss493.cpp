@@ -11,31 +11,23 @@ extern "C" {
 void  MemFreeSmall(void* p);                                            // 0x801D4340
 void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));         // SDK alarm setter
 
-void  RendClear(int flags, int a, int b, f32 depth);                    // 0x801534F0
 void  WPADControlMotor(s32 chan, u32 command);                          // 0x80272E3C
 void  CharacterBase_TakeDamage(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC
 void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800C2174
-s32   TextureLoadQueue_Poll(u8* p);                                               // 0x80109600
-s32   fn_80109A0C(s32 id);                                              // 0x80109A0C
-void  fn_801719DC(void* p);                                             // 0x801719DC
 
 void  RumbleAlarmHandler(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
-s32   fn_801DA780(u8* a3);                                              // 0x801DA780
-u8*   fn_801DA788(u8* a3, s32 i);                                       // 0x801DA788
 
 void  fn_8020A958(u8* p);                                               // 0x8020A958
 
 void  fn_80052638(void);                                              // 0x80052638
-s32   fn_802E9EE0(void);                                                // 0x802E9EE0
-u8    fn_802E9F3C(void);                                                // 0x802E9F3C
-void  fn_802F78A0(u8 slot, s32 a, s32 b);                               // 0x802F78A0
+
 void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);     // 0x8032F1E8
 u64   fn_8032FB38(u32 clk, f32 secs);                                   // 0x8032FB38
 void  operator_delete(void* p);                                         // 0x801D426C
 
 extern u8   gFlag805FB948;              // 0x805FB948
 extern u32  gWorldLockFlag;               // 0x805FB9A4
-extern s32  lbl_805FB9E4;               // 0x805FB9E4 (counter)
+
 extern u8   lbl_8035CF68[];             // 0x8035CF68 (vtable)
 extern u32  lbl_8035F640[];             // 0x8035F640 (tag table)
 extern u8   lbl_803C6ED8[];             // 0x803C6ED8
@@ -44,11 +36,10 @@ extern u32  lbl_805F8C70;               // 0x805F8C70 (tag)
 extern u32  lbl_805F8C78[];             // 0x805F8C78 (tag table)
 extern u32  lbl_805F8C80[];             // 0x805F8C80 (tag table)
 extern u8   lbl_805F8C88[];             // 0x805F8C88
-extern u8   lbl_805FB2A8[];             // 0x805FB2A8 (flag byte)
+
 extern u8   gMusicNameBuffer[];             // 0x80559CF8 (pool block)
 
 extern f32  lbl_805FFAF4;               // 0x805FFAF4
-extern f32  lbl_805FFB2C;               // 0x805FFB2C
 
 extern f32  lbl_805FE540;               // 0x805FE540
 extern f32  lbl_805FE550;               // 0x805FE550
@@ -106,27 +97,6 @@ void fn_800CE3E4(void) {
     fn_800C2174(lbl_803C6ED8 + 0x20, (s32)(uintptr_t)lbl_805F8C88, 1);
 }
 
-// 0x8011CBBC
-// Walks 0x1C-byte slots (count at +0x12F0, id at +0x34 of each slot): a slot whose id fails fn_80109A0C and
-// passes TextureLoadQueue_Poll moves its id to +0x30 and clears +0x34. Sets lbl_805FB2A8 when a slot moved.
-void BadgesBook_Update(u8* arg0) {
-    u8* slot = arg0;
-    u8* key = arg0 + 0x34;
-    s32 i;
-
-    lbl_805FB2A8[0] = 0;
-    for (i = 0; i < *(s32*)(arg0 + 0x12F0); i++) {
-        s32 id = *(s32*)(slot + 0x34);
-        if (id != 0 && fn_80109A0C(id) == 0 && TextureLoadQueue_Poll(key) != 0) {
-            *(s32*)(slot + 0x30) = *(s32*)(slot + 0x34);
-            *(s32*)(slot + 0x34) = 0;
-            lbl_805FB2A8[0] = 1;
-        }
-        slot += 0x1C;
-        key += 0x1C;
-    }
-}
-
 // 0x801B2F10
 // Rumble: when rumble is enabled, arms an alarm from the time at +0xC (seconds, scaled by the clock at 0x800000F8),
 // sets the rumble-active byte at +0x48 and turns the motor on for the channel at +0x4.
@@ -141,37 +111,6 @@ void RumbleChannel_Start(u8* arg0) {
         *(u8*)(arg0 + 0x48) = 1;
         WPADControlMotor(*(s32*)(arg0 + 0x4), 1);
     }
-}
-
-// 0x801B704C
-// Clears the render target, then calls fn_801719DC on each entry of the list returned by virtual slot 0xC
-// (fn_801DA780 gives the entry count, fn_801DA788 gives entry i).
-void Entity_DrawToTarget(u8* arg0) {
-    s32 count;
-    s32 i;
-
-    RendClear(4, 0, 0, lbl_805FFB2C);
-    count = fn_801DA780((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0));
-    for (i = 0; i < count; i++) {
-        fn_801719DC(fn_801DA788((*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0), i));
-    }
-}
-
-// 0x80208180
-// Calls fn_802F78A0 for every slot below fn_802E9EE0 except the slot from fn_802E9F3C, counting each call in
-// lbl_805FB9E4. Skipped entirely when virtual slot 0x5C returns nonzero. Always returns 0.
-s32 WiiDriver_SendToPeers(u8* arg0, s32 arg1, s32 arg2) {
-    s32 i;
-
-    if ((*(s32 (**)(u8*))(*(u8**)arg0 + 0x5C))(arg0) == 0) {
-        for (i = 0; i < fn_802E9EE0(); i++) {
-            if (i != (s32)fn_802E9F3C()) {
-                fn_802F78A0((u8)i, arg1, arg2);
-                lbl_805FB9E4 += 1;
-            }
-        }
-    }
-    return 0;
 }
 
 // 0x8020BC50

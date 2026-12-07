@@ -53,10 +53,7 @@ BOOL   StatusFlags_Test(s32 flags);
 void   NetDriver_SetConnected(void* arg);
 void   fn_801F57B8(void);
 s32    fn_801F57E0(f32 dt);
-void   AudioStreams_Shutdown(u8* audio);
-void   Audio_FreeSlotByHandle(u8* audio, s32 handle);
-void   fn_801FFC04(u8* audio, f32 v);
-void Audio_ReleaseAllSounds(u8* audio);                                      // 0x802000F0
+
 void*  AudioListeners_Reset(void* v);
 void   Opponent_InitPartSlots(u8* dst, u8* src);
 void   fn_80220A0C(s32 a);
@@ -71,7 +68,6 @@ void*  UTF8ToUCS2String(const char* path, const char* mode);             // 0x80
 s32    fn_8033ADCC(s32* out);                                       // 0x8033ADCC (time)
 void   operator_delete(void* p);                                    // 0x801D426C
 
-extern u8   gAudio[];
 extern u8   gCamera[];
 extern u8   gParticleEffectMgr[];
 extern u8   gCombatPartZoneLoaded[];
@@ -82,14 +78,10 @@ extern u8   gMatchupMonsterPreset[];
 extern u8   gStrEndTest[];
 extern u8   gNetLock[];
 extern u8   gNetPlayerData[];
-extern u8   gSoundVoiceRecords[];
-extern s32  gAudioIdentityTable[];
+
 extern s32  gAlertPlayerWord;
 extern u32  gViewMatrixMode;
-extern f32  lbl_805F9970;
-extern f32  lbl_805F9974;
-extern f32  gMusicLevelClamped;
-extern f32  lbl_805F997C;
+
 extern s32  lbl_805FB034;
 extern s32  lbl_805FB038;
 extern s32  lbl_805FB23C;
@@ -111,12 +103,12 @@ extern s32  lbl_805FB44C;
 extern u8   lbl_805FB454;
 extern u8*  lbl_805FB488;
 extern u8   gGXShadowFlags;
-extern s32  lbl_805FB6B8;
+
 extern "C" u8*  gMainView;
 extern f32  gFrameTime;
 extern void* lbl_805FB964;
 extern void* gVoiceSfxHandle;
-extern u8   gMusicLoaded;
+
 }
 extern "C++" void* gScreenSets;                                      // 0x805FB654
 
@@ -177,60 +169,6 @@ void fn_801BDA0C(u8* arg0) {
         NodePool_FreeItem(*(void**)(*(u8**)n + 0x68), n);
         n = nextN;
     }
-}
-
-// 0x8020A6C8
-// Audio reset: applies the pending master volume, releases and clears all 256 voice records,
-// rebuilds the 256-entry identity table, then calls the mixer reset.
-void Audio_ResetVoiceRecords(void) {
-    f32 v = 0.0f;
-    if (lbl_805F9970 >= 0.0f) {
-        f32 x = lbl_805F997C;
-        if (!(x < 0.0f)) {
-            v = 1.0f;
-            if (!(x > 1.0f)) v = x;
-        }
-        gMusicLevelClamped = v;
-        fn_801FFC04(gAudio, v);
-        lbl_805F9974 = -1.0f;
-        lbl_805F9970 = -1.0f;
-    }
-    AudioStreams_Shutdown(gAudio);
-    u8* rec2 = gSoundVoiceRecords;
-    gMusicLoaded = 0;
-    for (s32 i = 0; i < 0x100; i++) {
-        u8* rec = gSoundVoiceRecords + (((u32)i | 0x0AB00000) & 0xFFFFF) * 0x28;
-        s32 handle = *(s32*)(rec + 0x14);
-        if (handle != -1) {
-            Audio_FreeSlotByHandle(gAudio, handle);
-            *(s32*)(rec + 0x14) = -1;
-        }
-        *(s32*)(rec + 0x0) = 0;
-        *(s32*)(rec + 0x4) = lbl_805FB6B8;
-        *(f32*)(rec + 0x8) = 0.0f;
-        *(f32*)(rec + 0xC) = 0.0f;
-        *(f32*)(rec + 0x10) = 0.0f;
-        *(s32*)(rec + 0x14) = -1;
-        *(f32*)(rec + 0x18) = 0.0f;
-        *(s32*)(rec + 0x24) = 0;
-        *(s32*)(rec + 0x20) = 0;
-        *(s32*)(rec + 0x1C) = -1;
-        if (rec2 != NULL) {
-            *(s32*)(rec2 + 0x0) = 0;
-            *(s32*)(rec2 + 0x4) = lbl_805FB6B8;
-            *(f32*)(rec2 + 0x8) = 0.0f;
-            *(f32*)(rec2 + 0xC) = 0.0f;
-            *(f32*)(rec2 + 0x10) = 0.0f;
-            *(s32*)(rec2 + 0x14) = -1;
-            *(f32*)(rec2 + 0x18) = 0.0f;
-            *(s32*)(rec2 + 0x24) = 0;
-            *(s32*)(rec2 + 0x20) = 0;
-            *(s32*)(rec2 + 0x1C) = -1;
-        }
-        rec2 += 0x28;
-    }
-    for (s32 i = 0; i < 0x100; i++) gAudioIdentityTable[i] = i;
-    Audio_ReleaseAllSounds(gAudio);
 }
 
 // 0x8012112C

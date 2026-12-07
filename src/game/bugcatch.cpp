@@ -1199,3 +1199,46 @@ void BugCatchHand_SetMarker(u8* arg0, f32* arg1, u8* el) {
     *(f32*)(arg0 + 0x3C) = y + r;
 }
 }
+
+extern "C" {
+void CatchMinigame_UpdatePointer(void* g);
+
+void CatchMinigame_UpdateBase(void* g, f32 dt);
+
+void Challenge_LatchCountdown(void* a0);
+
+void BugCatching_UpdateTargets(u8* p, f32 v);
+
+void BugCatchHand_Update(u8* p, f32 dt);   // 0x8002B94C, result unused here
+
+extern f64 lbl_805FCA48;
+
+extern f32 lbl_805FCA58;
+}
+
+extern "C" {
+// 0x80028974
+// Per-frame update of the catch minigame: updates the base and pointer state, arms the
+// almost-caught flag when the ratio of +0xB4 / +0xCC drops below one half at stage 10,
+// then updates the timer-driven part while the object at +0xAC is not active.
+void BugCatching_Update(u8* arg0, f32 farg0) {
+    CatchMinigame_UpdatePointer(arg0);
+    CatchMinigame_UpdateBase(arg0, farg0);
+    if (*(u8*)(arg0 + 0xFC) == 0 && (s32)*(f32*)(arg0 + 0x6C) == 10) {
+        f32 ratio = (f32)*(s32*)(arg0 + 0xB4) / (f32)*(s32*)(arg0 + 0xCC);
+        if (ratio < lbl_805FCA48) {
+            *(u8*)(arg0 + 0xFC) = 1;
+            Challenge_LatchCountdown(arg0);
+        }
+    }
+    *(s32*)(arg0 + 0x120) = 1;
+    if (*(u8*)(arg0 + 0xAC) == 0) {
+        BugCatchHand_Update(*(u8**)(arg0 + 0xA0), farg0);
+        if (*(u8*)(arg0 + 0xFD) != 0) {
+            *(u8*)(arg0 + 0xFD) = 0;
+            *(f32*)(arg0 + 0x100) = lbl_805FCA58;
+        }
+    }
+    BugCatching_UpdateTargets(arg0, farg0);
+}
+}

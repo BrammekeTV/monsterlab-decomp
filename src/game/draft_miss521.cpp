@@ -8,8 +8,6 @@ extern "C" u8* DistanceTrackRing_Delete(u8* p, s32 del);                   // 0x
 extern "C" {
 void     operator_delete(void* p);
 
-u8*      GameEntity_Delete(u8* p, s32 del);                   // 0x80062CE0 (deleting dtor)
-
 extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
 
 extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
@@ -53,18 +51,6 @@ void BugCatchTarget_SetBounds(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     *(f32*)(arg0 + 0x24) = *(f32*)(arg2 + 0x0) - (*(f32*)(owner + 0x74) * lbl_805FCAB0);
     *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x4) + (*(f32*)(owner + 0x78) * lbl_805FCAB0);
     *(f32*)(arg0 + 0x28) = *(f32*)(arg2 + 0x4) - (*(f32*)(owner + 0x78) * lbl_805FCAB0);
-}
-
-// 0x8006D250
-// Deleting destructor: base dtor (GameEntity_Delete) on the object if non-null, then frees it when del > 0. Returns the object.
-u8* Entity_Challenge_Projector_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 }  // extern "C"

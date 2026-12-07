@@ -23,14 +23,13 @@ void*  EventPost(s32 id, void* sender);                               // 0x801F3
 const char* GetText(s32 id);                                          // 0x801401FC
 void   LimbPlayReaction(void* limb, u8* reaction, BOOL special);      // 0x8004F398
 
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, s32 b); // 0x80209ABC
 void   ReactionBuildHit(void* round, u8* out, s32 side);              // 0x80214F5C
 
 s32    MoviePlayer_QueueCommand(u8* camera, u8* movieArgs);                        // 0x8000B0E4
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
 s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
 void   AnimTrack_Advance(void* sys, f32 dt);                                        // 0x8016A64C
-void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
+
 s32    fn_801DC9B0(void* hash);                                       // 0x801DC9B0 (takes a u32 hash)
 void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DFAC0
 s32    fn_801DFAE0(void);                                             // 0x801DFAE0
@@ -42,9 +41,6 @@ void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   
 s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
 
 BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
-u32    fn_801F38F8(u8* a3);                                           // 0x801F38F8
-void*  AudioListeners_Reset(void* v);                                          // 0x80209814
-void   SoundVoiceHandle_Release(s32 handle);                                       // 0x8020A398
 
 extern u8*  gBattle;                // 0x805FBBB8
 extern u8   gGame[];                // 0x803B53A0
@@ -52,7 +48,7 @@ extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 
 extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
-extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
+
 }
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
@@ -64,15 +60,6 @@ typedef u8* (*ObjGetFn)(u8*);
 typedef void (*CamSetFn)(u8*, f32);
 // Camera slot 0xA8 (fn_800DE49C) stores the clamped amount and returns nothing: see draft_miss14.cpp VFnRet.
 typedef void (*CamSetRetFn)(u8*, f32);
-
-// Lazily creates the voice SFX handle (inlined in the original).
-static void EnsureVoiceSfx(void) {
-    if (gVoiceSfxHandle == NULL) {
-        void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
-        gVoiceSfxHandle = v;
-    }
-}
 
 // The character of the fighter opposing the owner of the battle object a0 (Fighter +0x1C points
 // 0xC48 bytes into the character); *side receives that fighter's index.
@@ -89,46 +76,6 @@ static u8* OpponentCharacter(u8* a0, s32* side) {
 }
 
 extern "C" {
-
-// 0x801B6878
-// Stops the sound handle at +0xAC of obj, then (if the sound has its flag set) posts the 0x72
-// event and plays the sound, either unattached (a2 != 0) or at the object. Stores the new handle.
-void Entity_PlayLoopingSound(u8* obj, u8* sound, s32 a2, s32 a3) {
-    s32 handle = *(s32*)(obj + 0xAC);
-    if (handle != -1) {
-        SoundVoiceHandle_Release(handle);
-        *(s32*)(obj + 0xAC) = -1;
-    }
-    if (sound == NULL) {
-        *(s32*)(obj + 0xAC) = -1;
-        return;
-    }
-    if (!(*(u8*)(sound + 0x5) & 1)) {
-        *(s32*)(obj + 0xAC) = -1;
-        return;
-    }
-    if (!(*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x04000000)) {
-        if (fn_801F38F8(obj) != 0) {
-            u8* ev = (u8*)EventPost(0x72, obj);
-            if (ev != NULL) {
-                *(s32*)(ev + 0x4) = -1;
-                *(u8**)(ev + 0x8) = sound;
-            }
-        } else if (*(s32*)(obj + 0x30) != -1) {
-            u8* ev = (u8*)EventPost(0x72, NULL);
-            if (ev != NULL) {
-                *(s32*)(ev + 0x4) = *(s32*)(obj + 0x30);
-                *(u8**)(ev + 0x8) = sound;
-            }
-        }
-    }
-    EnsureVoiceSfx();
-    if (a2 != 0) {
-        *(s32*)(obj + 0xAC) = PlaySoundAt(sound, NULL, NULL, 0);
-    } else {
-        *(s32*)(obj + 0xAC) = PlaySoundAt(sound, obj, *(u8**)(obj + 0x4), 0);
-    }
-}
 
 // 0x80174DF4
 // Builds the emitter's 3x4 UV transform in params from five keyframe floats of the emitter's

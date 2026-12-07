@@ -1949,3 +1949,192 @@ u8* UIGridItem_Delete(u8* arg0, s32 arg1) {
     return arg0;
 }
 }
+
+// Virtual-call signatures used below (called through a vtable slot read from the object).
+typedef void (*VFnObj)(u8*);
+
+extern "C" {
+s32   UIElement_RestoreDefaults(u8* p);                                              // 0x8019B4E8
+
+s32 UIElement_ReleaseAnimPlayer(u8* p);                                              // 0x8019B684
+}
+
+// Packs four 0..1 floats (+0x80..+0x8C) into RGBA bytes, each clamped to 0..255.
+static inline u32 PackColor(const u8* p) {
+    s32 r = (s32)(255.0f * *(f32*)(p + 0x80));
+    s32 g = (s32)(255.0f * *(f32*)(p + 0x84));
+    s32 b = (s32)(255.0f * *(f32*)(p + 0x88));
+    s32 a = (s32)(255.0f * *(f32*)(p + 0x8C));
+    r = r < 0 ? 0 : (r > 0xFF ? 0xFF : r);
+    g = g < 0 ? 0 : (g > 0xFF ? 0xFF : g);
+    b = b < 0 ? 0 : (b > 0xFF ? 0xFF : b);
+    a = a < 0 ? 0 : (a > 0xFF ? 0xFF : a);
+    return (u32)(r | (g << 8) | (a << 24) | (b << 16));
+}
+
+extern "C" {
+// 0x8019C9F4
+// Walks the linked list at +0x4 and writes *value into the node whose key (+0x4)
+// equals key.
+void UIGrid_SetEventValue(u8* p, u32 key, s32* value) {
+    u8* node = *(u8**)(p + 0x4);
+    while (node != NULL) {
+        if (*(u32*)(node + 0x4) == key) {
+            *(s32*)(node + 0x8) = *value;
+            return;
+        }
+        node = *(u8**)node;
+    }
+}
+
+// 0x8019CA2C
+// Searches the three lists at +0x4, +0x8, +0xC for key; sets the first match's
+// value to 0x3FFFF (list 1) or 0 (lists 2 and 3).
+void UIGrid_ResetEventValue(u8* p, u32 key) {
+    u8* node;
+    for (node = *(u8**)(p + 0x4); node != NULL; node = *(u8**)node) {
+        if (*(u32*)(node + 0x4) == key) {
+            *(s32*)(node + 0x8) = 0x3FFFF;
+            return;
+        }
+    }
+    for (node = *(u8**)(p + 0x8); node != NULL; node = *(u8**)node) {
+        if (*(u32*)(node + 0x4) == key) {
+            *(s32*)(node + 0x8) = 0;
+            return;
+        }
+    }
+    for (node = *(u8**)(p + 0xC); node != NULL; node = *(u8**)node) {
+        if (*(u32*)(node + 0x4) == key) {
+            *(s32*)(node + 0x8) = 0;
+            return;
+        }
+    }
+}
+
+// 0x801A4824
+// For each of the (w * h) slots of the grid at +0x1BC, calls the function at +0xC of each node
+// of the object's child list (+0x120, linked by +0x124).
+s32 UIGrid_RestoreDefaults(u8* arg0) {
+    s32 i;
+    s32 count;
+
+    UIElement_RestoreDefaults(arg0);
+    count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
+    for (i = 0; i < count; i++) {
+        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        u8* obj = (slot != NULL) ? *slot : NULL;
+        if (obj != NULL) {
+            u8* n = *(u8**)(obj + 0x120);
+            while (n != NULL) {
+                u8* sub = *(u8**)(n + 0x138);
+                (*(VFnObj*)(sub + 0xC))(n);
+                n = *(u8**)(n + 0x124);
+            }
+        }
+    }
+    return 0;
+}
+
+// 0x801A48DC
+// Same walk as UIGrid_RestoreDefaults, but calls the function at +0x10 and uses UIElement_ReleaseAnimPlayer as the prologue.
+s32 UIGrid_ReleaseAnimPlayer(u8* arg0) {
+    s32 i;
+    s32 count;
+
+    UIElement_ReleaseAnimPlayer(arg0);
+    count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
+    for (i = 0; i < count; i++) {
+        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        u8* obj = (slot != NULL) ? *slot : NULL;
+        if (obj != NULL) {
+            u8* n = *(u8**)(obj + 0x120);
+            while (n != NULL) {
+                u8* sub = *(u8**)(n + 0x138);
+                (*(VFnObj*)(sub + 0x10))(n);
+                n = *(u8**)(n + 0x124);
+            }
+        }
+    }
+    return 0;
+}
+
+// 0x801A7E4C
+s32 UIGridHighlight_Destroy(u8* arg0) {
+    u8* temp;
+
+    temp = *(u8**)(arg0 + 0x190);
+    if (temp != NULL) {
+        (*(VFnObj*)(*(u8**)(temp + 0x138) + 0x14))(temp);
+    }
+    UIFree(arg0);
+    return 0;
+}
+
+// 0x801A7EA0
+// UI model element update: base update, then (flag 0x20) copies its colour to the child at +0x190
+// when the packed RGBA differs and notifies via the vtable (+0x2C/+0x30 with 0x20); (flag 0x10)
+// renders the child with the element's matrix at +0xF0, position at +0x15C and updates it.
+s32 UIGridHighlight_Update(u8* arg0, f32 farg0) {
+    UIElement_Update(arg0, farg0);
+    if (*(s32*)(arg0 + 0x64) & 0x20) {
+        u8* child = *(u8**)(arg0 + 0x190);
+        if (child != NULL) {
+            if (PackColor(arg0) != PackColor(child)) {
+                f32 r = *(f32*)(arg0 + 0x80);
+                f32 g = *(f32*)(arg0 + 0x84);
+                f32 b = *(f32*)(arg0 + 0x88);
+                f32 a = *(f32*)(arg0 + 0x8C);
+                *(f32*)(child + 0x80) = r;
+                *(f32*)(child + 0x84) = g;
+                *(f32*)(child + 0x88) = b;
+                *(f32*)(child + 0x8C) = a;
+                u8* c2 = *(u8**)(arg0 + 0x190);
+                (*(VFnI*)(*(u8**)(c2 + 0x138) + 0x2C))(c2, 0x20);
+            }
+        }
+        (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
+    }
+    if (*(s32*)(arg0 + 0x64) & 0x10) {
+        if (*(u8**)(arg0 + 0x190) != NULL) {
+            UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
+            f32 px = *(f32*)(arg0 + 0x15C);
+            f32 py = *(f32*)(arg0 + 0x160);
+            f32 pz = *(f32*)(arg0 + 0x164);
+            u8* c = *(u8**)(arg0 + 0x190);
+            *(f32*)(c + 0x68) = px;
+            *(f32*)(c + 0x6C) = py;
+            *(f32*)(c + 0x70) = pz;
+            u8* c2 = *(u8**)(arg0 + 0x190);
+            (*(VFnI*)(*(u8**)(c2 + 0x138) + 0x2C))(c2, 8);
+            u8* c3 = *(u8**)(arg0 + 0x190);
+            (*(VFnF*)(*(u8**)(c3 + 0x138) + 0x18))(c3, farg0);
+            UIRenderModule_PopMatrix((u8*)lbl_805FB658);
+        }
+        (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
+    }
+    return 0;
+}
+
+// 0x801A81E0
+// If the word at +0x190 is non-zero, appends it to the array at arg1[+8] (index arg1[+4])
+// and bumps the count. Returns 0.
+s32 UIGridHighlight_CollectSelf(u8* arg0, u8* arg1) {
+    s32 val = *(s32*)(arg0 + 0x190);
+    if (val != 0) {
+        s32 idx = *(s32*)(arg1 + 0x4);
+        *(s32*)(*(u8**)(arg1 + 0x8) + idx * 4) = val;
+        *(s32*)(arg1 + 0x4) = idx + 1;
+    }
+    return 0;
+}
+
+// 0x801A84B8
+// Free the block if it exists and the delete flag asks for it; returns the pointer.
+u8* UIGridHighlight_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != 0 && arg1 > 0) {
+        operator_delete(arg0);
+    }
+    return arg0;
+}
+}

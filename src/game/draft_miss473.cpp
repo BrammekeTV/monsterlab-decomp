@@ -12,11 +12,8 @@ void  BufferFree(void* p);
 
 s32   Experiment_GetGrade(void* ray);
 void  WPADControlMotor(s32 chan, u32 command);
-void  Prop_Update(u8* p, f32 delta);
 
 void  RenderObjectModel_Teardown(void* p);
-
-void  fn_801B7020(u8* p);
 
 u8*   fn_80234848(u8* alarm);                     // 0x80234848 OSGetAlarmUserData
 u64   fn_8032FB38(u32 clock, f32 scale);          // 0x8032FB38
@@ -100,33 +97,6 @@ void RenderObjectModel_Release(u8* arg0) {
         *(u8**)(arg0 + 0x5C) = NULL;
     }
     *(s32*)(arg0 + 0x48) = 0;
-}
-
-// 0x800B1F94
-// Sets flag bit 0 on every entry of the list at +0xB0 (entry+4 -> +0x20), runs Prop_Update and
-// the virtual update at vtable +0x74, clears the bit again and then calls fn_801B7020.
-void Entity_GrowJuiceHeartVine_Update(u8* arg0, f32 farg0) {
-    u8* node = *(u8**)(arg0 + 0xB0);
-    while (node != NULL) {
-        u8* sub = *(u8**)(node + 0x4);
-        if (sub != NULL) {
-            u8* inner = *(u8**)(sub + 0x4);
-            *(s32*)(inner + 0x20) = *(s32*)(inner + 0x20) | 1;
-        }
-        node = *(u8**)(node + 0x8);
-    }
-    Prop_Update(arg0, farg0);
-    ((void (*)(u8*, f32))(*(void**)(*(u8**)arg0 + 0x74)))(arg0, farg0);
-    node = *(u8**)(arg0 + 0xB0);
-    while (node != NULL) {
-        u8* sub = *(u8**)(node + 0x4);
-        if (sub != NULL) {
-            u8* inner = *(u8**)(sub + 0x4);
-            *(s32*)(inner + 0x20) = *(s32*)(inner + 0x20) & ~1;
-        }
-        node = *(u8**)(node + 0x8);
-    }
-    fn_801B7020(arg0);
 }
 
 // 0x801B2E10

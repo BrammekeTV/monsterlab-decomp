@@ -38,12 +38,7 @@ void  GXLoadPosMtxImm(f32* mtx, s32 a);                                 // 0x802
 void  GXSetCurrentMtx(s32 a);                                           // 0x8024E328
 s32   AXRmtGetSamples(s32 a, u8* buf, s32 len);                         // 0x80259B70
 s32   AXRmtAdvancePtr(s32 a);                                           // 0x80259C34
-void  AXFXReverbHiExpInit(u8* p);                                           // 0x8025B4C0
-void  fn_8025C36C(u8* p);                                           // 0x8025C36C
-void  fn_8025D2E0(u8* p);                                           // 0x8025D2E0
-void  fn_8025DC3C(u8* p);                                           // 0x8025DC3C
-void  fn_8025E3E4(u8* p);                                           // 0x8025E3E4
-void  fn_8025EE54(u8* p);                                           // 0x8025EE54
+
 void  WENCGetEncodeData(u8* dst, s32 a, u8* src, s32 len, u8* out);       // 0x8026B174
 s32   WPADProbe(s32 chan, u32* out);                              // 0x802728A4
 s32   WPADControlSpeaker(s32 a, s32 b, s32 c);                             // 0x802737A8
@@ -53,14 +48,14 @@ s32   KPADRead(s32 chan, u8* buf, s32 len);                      // 0x8027F504
 
 extern u8   gHomeMenuPadRecords[];       // 0x804FB8A0 (4 pad records of 0x10: buf ptr, x, y, status)
 extern u8   gHomeMenuPadBuffers[];       // 0x804FB8E0 (4 pad buffers of 0x840)
-extern u8   lbl_804FDAA0[];       // 0x804FDAA0
+
 extern u8   lbl_8051E630[];       // 0x8051E630 (0x28-byte buffer)
 extern u8   lbl_8051E680[];       // 0x8051E680 (0x28-byte records)
 extern s32  lbl_805FB518;         // 0x805FB518 (frame counter)
 extern void* gFrameBuffers[];      // 0x805FB538 (frame buffer pointers)
 extern u8   gRendThreadState[];       // 0x805FB594 (render thread state)
 extern u8*  gSgMem;         // 0x805FB608 (heap object, slot +0 = alloc)
-extern u8   lbl_805FBA9C;         // 0x805FBA9C
+
 extern s32  gUnpausedLoopVoices;         // 0x805FBABC (count of unpaused looping voices)
 extern s32  gUnpausedLoopVoicesSaved;         // 0x805FBAC0 (saved copy of gUnpausedLoopVoices)
 extern s32  gAudioBusy;         // 0x805FBAE0 (audio busy flag)
@@ -231,98 +226,6 @@ void Audio_AlarmCallback(void) {
         }
     }
     if (did != 0) AXRmtAdvancePtr(0x28);
-}
-
-// 0x80203E8C
-// Fills the default parameter blocks of two effect objects (at +0x206D0.. and +0x20910..) and
-// initialises them through two different init paths depending on lbl_805FBA9C == 2.
-void Audio_InitEffectDefaults(void) {
-    u8* base = lbl_804FDAA0 + 0x20000;
-    u8* a = base + 0x6D0;
-    u8* b = base + 0x910;
-    u8* c = base + 0x728;
-    u8* d = base + 0x968;
-    u8* e = base + 0x870;
-    u8* f = base + 0xAB0;
-
-    *(f32*)(a + 0x3C) = 80.0f;
-    *(f32*)(a + 0x38) = 100.0f;
-    *(f32*)(a + 0x40) = 0.6f;
-    *(f32*)(a + 0x44) = 1.0f;
-    *(s32*)(a + 0x48) = 0;
-    *(s32*)(a + 0x4C) = 0;
-    *(f32*)(a + 0x50) = 1.0f;
-    *(f32*)(a + 0x54) = 0.0f;
-    *(f32*)(e + 0x80) = 30.0f;
-    *(f32*)(e + 0x84) = 0.3f;
-    *(f32*)(e + 0x88) = 0.5f;
-    *(f32*)(e + 0x8C) = 0.1f;
-    *(s32*)(e + 0x90) = 0;
-    *(s32*)(e + 0x94) = 0;
-    *(f32*)(e + 0x98) = 1.0f;
-    *(f32*)(e + 0x9C) = 0.0f;
-    *(s32*)(c + 0x110) = 5;
-    *(f32*)(c + 0x114) = 0.05f;
-    *(f32*)(c + 0x118) = 0.02f;
-    *(s32*)(c + 0x11C) = 2;
-    *(f32*)(c + 0x120) = 1.0f;
-    *(f32*)(c + 0x124) = 0.6f;
-    *(f32*)(c + 0x128) = 0.4f;
-    *(f32*)(c + 0x12C) = 0.1f;
-    *(f32*)(c + 0x130) = 0.3f;
-    *(f32*)(c + 0x134) = 0.3f;
-    *(s32*)(c + 0x138) = 0;
-    *(s32*)(c + 0x13C) = 0;
-    *(f32*)(c + 0x140) = 1.0f;
-    *(f32*)(c + 0x144) = 0.0f;
-    *(f32*)(b + 0x3C) = 80.0f;
-    *(f32*)(b + 0x38) = 100.0f;
-    *(f32*)(b + 0x40) = 0.6f;
-    *(f32*)(b + 0x44) = 1.0f;
-    *(s32*)(b + 0x48) = 0;
-    *(s32*)(b + 0x4C) = 0;
-    *(f32*)(b + 0x50) = 1.0f;
-    *(f32*)(b + 0x54) = 0.0f;
-    *(f32*)(f + 0x80) = 30.0f;
-    *(f32*)(f + 0x84) = 0.3f;
-    *(f32*)(f + 0x88) = 0.5f;
-    *(f32*)(f + 0x8C) = 0.1f;
-    *(s32*)(f + 0x90) = 0;
-    *(s32*)(f + 0x94) = 0;
-    *(f32*)(f + 0x98) = 1.0f;
-    *(f32*)(f + 0x9C) = 0.0f;
-    *(s32*)(d + 0x110) = 5;
-    *(f32*)(d + 0x114) = 0.05f;
-    *(f32*)(d + 0x118) = 0.02f;
-    *(s32*)(d + 0x11C) = 2;
-    *(f32*)(d + 0x120) = 1.0f;
-    *(f32*)(d + 0x124) = 0.6f;
-    *(f32*)(d + 0x128) = 0.4f;
-    *(f32*)(d + 0x12C) = 0.1f;
-    *(f32*)(d + 0x130) = 0.3f;
-    *(f32*)(d + 0x134) = 0.3f;
-    *(s32*)(d + 0x138) = 0;
-    *(s32*)(d + 0x13C) = 0;
-    *(f32*)(d + 0x140) = 1.0f;
-    *(f32*)(d + 0x144) = 0.0f;
-    if (lbl_805FBA9C == 2) {
-        fn_8025DC3C(base + 0x1B0);
-        fn_8025EE54(base + 0x388);
-        fn_8025C36C(base + 0x210);
-        fn_8025DC3C(base + 0x440);
-        fn_8025EE54(base + 0x618);
-        fn_8025C36C(base + 0x4A0);
-    } else {
-        fn_8025D2E0(a);  // r3 left over from the first block address
-        fn_8025E3E4(e);
-        AXFXReverbHiExpInit(c);
-        fn_8025D2E0(b);
-        fn_8025E3E4(f);
-        AXFXReverbHiExpInit(d);
-    }
-    *(s32*)(base + 0xB50) = 0;
-    *(s32*)(base + 0xB54) = 0;
-    *(s32*)(base + 0xB58) = 0;
 }
 
 // 0x801FB3F8

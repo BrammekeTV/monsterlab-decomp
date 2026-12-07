@@ -24,8 +24,7 @@ extern "C" {
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 s32* Lab_GetHudConfig(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
-void AnimTrack_SeekKeys(u8* p);                    // 0x8016A43C
-void AnimTrack_Sample(u8* p);                    // 0x8016A788
+
 BOOL StatusFlags_Test(s32 flags);                // 0x801F56FC
 BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
@@ -119,48 +118,6 @@ extern "C" {
 void SaveManager_SaveData(void);  // 0x80123B78
 }
 
-// 0x8016A64C
-// Advances an animation/track time (+0x24) by dt, wrapping at the track length (+0x20 of the
-// track at +0x14) and flagging a wrap at +0x1C; on a backward wrap reloads the per-key pointers.
-void AnimTrack_Advance(u8* p, f32 dt) {
-    u8* track = *(u8**)(p + 0x14);
-    if (track == NULL) return;
-    if (*(s32*)(p + 0x20) != 0) return;
-    f32 old = *(f32*)(p + 0x24);
-    f32 t = old + dt;
-    *(f32*)(p + 0x24) = t;
-    if (t < 0.0f) {
-        *(s32*)(p + 0x1C) = 1;
-        do {
-            t = *(f32*)(p + 0x24) + *(f32*)(*(u8**)(p + 0x14) + 0x20);
-            *(f32*)(p + 0x24) = t;
-        } while (t < 0.0f);
-    } else if (t >= *(f32*)(track + 0x20)) {
-        *(s32*)(p + 0x1C) = 1;
-        f32 len;
-        do {
-            u8* tr = *(u8**)(p + 0x14);
-            len = *(f32*)(tr + 0x20);
-            t = *(f32*)(p + 0x24) - len;
-            *(f32*)(p + 0x24) = t;
-            len = *(f32*)(tr + 0x20);
-        } while (t >= len);
-    }
-    if (*(f32*)(p + 0x24) < old) {
-        u8** out = (u8**)(p + 0x28);
-        s32 off = 0;
-        for (s32 i = 0; i < *(s32*)(p + 0x10); i++) {
-            u8* tr = *(u8**)(p + 0x14);
-            s32 rel = *(s32*)(tr + *(s32*)(tr + 0x24) + off);
-            off += 8;
-            *out = tr + rel;
-            out++;
-        }
-    }
-    AnimTrack_SeekKeys(p);
-    AnimTrack_Sample(p);
-}
-
 // 0x8013FC1C
 // After a multiplayer fight: save options or save data unless the game is quitting.
 void PostMultiplayerFight(void) {
@@ -194,66 +151,6 @@ void PushExperimentUI(void) {
         if (fn_8006FA5C(Lab_GetHudConfig(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
     }
     UIScreen_Push(0xC62FBC4Eu);
-}
-
-// 0x801456E4
-// Quaternion from a rotation matrix (3x4 row-major floats at m); result normalized.
-void QuatFromMtx(Quat* out, f32* m) {
-    f32 m0 = m[0], m4 = m[4], m8 = m[8];
-    f32 tr = m8 + (m0 + m4);
-    f32 w, x, y, z;
-    if (tr > 0.0f) {
-        x = m[5] - m[7];
-        w = 1.0f + tr;
-        y = m[6] - m[2];
-        z = m[1] - m[3];
-    } else if (m8 > m0 && m8 > m4) {
-        w = m[1] - m[3];
-        z = 1.0f + ((m8 - m0) - m4);
-        x = m[6] + m[2];
-        y = m[7] + m[5];
-    } else if (m4 > m0) {
-        w = m[6] - m[2];
-        y = 1.0f + ((m4 - m8) - m0);
-        z = m[5] + m[7];
-        x = m[3] + m[1];
-    } else {
-        w = m[5] - m[7];
-        x = 1.0f + ((m0 - m4) - m8);
-        y = m[1] + m[3];
-        z = m[2] + m[6];
-    }
-    out->x = x;
-    out->y = y;
-    out->z = z;
-    out->w = w;
-    f32 len2 = w * w + (z * z + (x * x + y * y));
-    // asm: frsqrte plus two Newton steps; 1/sqrtf equals it to float precision
-    f32 inv = (f32)(1.0 / sqrt((double)len2));
-    out->x = x * inv;
-    out->y = y * inv;
-    out->z = z * inv;
-    out->w = w * inv;
-}
-
-// 0x801453BC
-// Writes the quaternion's rotated Y-axis-ish column: (x, y, z) = (2yx-2zw, 1-2x^2-2z^2, 2zy+2xw).
-void QuatGetAxisXY(Quat* q, Vec3* out) {
-    f32 x = q->x, y = q->y, z = q->z, w = q->w;
-    f32 x2 = 2.0f * x, y2 = 2.0f * y, z2 = 2.0f * z;
-    out->z = z2 * y + x2 * w;
-    out->y = 1.0f - (x2 * x + z2 * z);
-    out->x = y2 * x - z2 * w;
-}
-
-// 0x801454CC
-// Writes the quaternion's rotated forward vector: (1-2y^2-2z^2, 2yx+2zw, 2zx-2yw).
-void QuatGetForward(Vec3* out, Quat* q) {
-    f32 x = q->x, y = q->y, z = q->z, w = q->w;
-    f32 x2 = 2.0f * x, y2 = 2.0f * y, z2 = 2.0f * z;
-    out->x = 1.0f - (y2 * y + z2 * z);
-    out->z = z2 * x - y2 * w;
-    out->y = y2 * x + z2 * w;
 }
 
 // 0x800ED59C

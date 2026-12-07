@@ -28,11 +28,6 @@ void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
-void operator_delete(void* p);                                   // 0x801D426C
-s32 fn_80336BF8(u8* file, const char* fmt, ...);                 // 0x80336BF8
-void fn_8033B09C(void);                                          // 0x8033B09C
-void CastleSaw_TreeFreeSubtree(u8* tree, u8* node);                            // 0x800A3188
-void CastleSaw_PropMap_CopySubtree(u8* tree, u8* dst, u8* src, s32 side);          // 0x800A5828
 
 void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
 void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
@@ -89,7 +84,7 @@ extern u8 lbl_803C6C08[];    // 0x803C6C08
 extern u8* lbl_805FB158;     // 0x805FB158
 extern u8* lbl_805FB160;     // 0x805FB160
 extern u8* lbl_805FB164;     // 0x805FB164
-extern u8 __files[];         // 0x803B4978
+
 extern char gCombatOMaticMenuLabels[];  // 0x803587F0 (menu label strings)
 extern char lbl_805F85A0[];  // 0x805F85A0 (" ")
 extern u8* lbl_805FB078[];   // 0x805FB078
@@ -112,21 +107,6 @@ static inline s32 ClampedRayScene(void) {
     if (v < 0) return 0;
     if (v > 3) return 3;
     return v;
-}
-
-// Post-order delete of the top four levels of a std::map tree (root = depth 0); children of the
-// depth-3 nodes go through CastleSaw_TreeFreeSubtree.
-static void EraseSlice(u8* tree, u8* n, s32 depth) {
-    if (n == NULL) return;
-    for (s32 k = 0; k < 2; k++) {
-        u8* c = *(u8**)(n + k * 4);
-        if (depth < 3) {
-            EraseSlice(tree, c, depth + 1);
-        } else if (c != NULL) {
-            CastleSaw_TreeFreeSubtree(tree, c);
-        }
-    }
-    operator_delete(n);
 }
 
 extern "C" {
@@ -371,66 +351,6 @@ u8* CastleSaw_Construct(u8* p) {
     *(u32*)(p + 0x30) = 0xFAB3B8A8u;
     *(u32*)(p + 0x34) = 0x63BAE912u;
     return p;
-}
-
-// 0x800A53B8
-// std::map assignment from another map: copies the source root node and its subtrees into a
-// temporary tree (CastleSaw_PropMap_CopySubtree), swaps it into *dst, then erases the old contents. The erase is
-// unrolled three levels deep in the original; deeper subtrees go through CastleSaw_TreeFreeSubtree.
-void CastleSaw_PropMap_Assign(u8* dst, u8* src) {
-    if (*(u8**)(src + 4) == NULL) return;
-    u8* node = (u8*)MemAllocCounted(0x14);
-    if (node == NULL) {
-        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
-        fn_8033B09C();
-    }
-    u8 tmp[0x10];
-    u8* srcRoot = *(u8**)(src + 4);
-    // the value copy at node + 0xC is guarded by a never-null address test in the asm
-    *(s32*)(node + 0xC) = *(s32*)(srcRoot + 0xC);
-    *(s32*)(node + 0x10) = *(s32*)(srcRoot + 0x10);
-    *(s32*)(tmp + 0) = 0;
-    *(u8**)(tmp + 4) = NULL;
-    *(u8**)(tmp + 8) = tmp + 4;
-    *(u8**)(node + 4) = NULL;
-    *(u8**)(node + 0) = NULL;
-    *(uintptr_t*)(node + 8) = (uintptr_t)(tmp + 4) | (*(uintptr_t*)(node + 8) & 1);
-    if (*(u32*)(*(u8**)(src + 4) + 8) & 1) {
-        *(uintptr_t*)(node + 8) = *(uintptr_t*)(node + 8) | 1;
-    } else {
-        *(uintptr_t*)(node + 8) = *(uintptr_t*)(node + 8) & ~(uintptr_t)1;
-    }
-    *(s32*)(tmp + 0) = 1;
-    *(u8**)(tmp + 4) = node;
-    *(u8**)(tmp + 8) = node;
-    srcRoot = *(u8**)(src + 4);
-    if (*(s32*)(srcRoot + 4) != 0) CastleSaw_PropMap_CopySubtree(tmp, node, srcRoot, 0);
-    srcRoot = *(u8**)(src + 4);
-    if (*(s32*)(srcRoot + 0) != 0) CastleSaw_PropMap_CopySubtree(tmp, *(u8**)(tmp + 4), srcRoot, 1);
-    if (dst != tmp) {
-        s32 w0 = *(s32*)(dst + 0);
-        *(s32*)(dst + 0) = *(s32*)(tmp + 0);
-        *(s32*)(tmp + 0) = w0;
-        u8* w1 = *(u8**)(dst + 4);
-        *(u8**)(dst + 4) = *(u8**)(tmp + 4);
-        *(u8**)(tmp + 4) = w1;
-        u8* w2 = *(u8**)(dst + 8);
-        *(u8**)(dst + 8) = *(u8**)(tmp + 8);
-        *(u8**)(tmp + 8) = w2;
-        u8* r = *(u8**)(dst + 4);
-        if (r != NULL) {
-            *(uintptr_t*)(r + 8) = (uintptr_t)(dst + 4) | (*(uintptr_t*)(r + 8) & 1);
-        } else {
-            *(u8**)(dst + 8) = dst + 4;
-        }
-        r = *(u8**)(tmp + 4);
-        if (r != NULL) {
-            *(uintptr_t*)(r + 8) = (uintptr_t)(tmp + 4) | (*(uintptr_t*)(r + 8) & 1);
-        } else {
-            *(u8**)(tmp + 8) = tmp + 4;
-        }
-    }
-    EraseSlice(tmp, *(u8**)(tmp + 4), 0);
 }
 
 // 0x800B33CC

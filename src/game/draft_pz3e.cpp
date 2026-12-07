@@ -44,14 +44,11 @@ void*  MemAllocDefault(u32 size);
 void   OSCreateAlarm(u8* alarm);
 OSTime OSGetTime(void);
 u32    OSGetBusClock(void);
-s32    TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
-void   ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
+
 s32    DVDGetDriveStatus(void);                                  // 0x8025394C
 s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 u8*    AnimPose_Alloc(void* a, s32 b);                              // 0x8016B50C
-u8*    AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);                // 0x801ABF0C
-u8*    AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);      // 0x801AC024
-void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
+
 void*  EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
@@ -60,7 +57,7 @@ u8*    fn_801C668C(u8* key);                                     // 0x801C668C
 u8*    WaypointRef_GetRecord(u8* key);                                     // 0x801C6BCC
 
 s32    WaypointRef_IsValid(u8* key);                                     // 0x801C71EC
-void   fn_801D949C(void* p, f32 dt);                             // 0x801D949C
+
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070
@@ -172,58 +169,6 @@ u8* SgSkeleton_Clone(u8* src) {
     *(s32*)(n + 0x10) = 0;
     *(s32*)(n + 0x1C) = 0;
     return n;
-}
-
-// 0x801B4C6C
-// Per-frame update of an effect object: pushes the position (+ w = 0) from the info block into
-// the child records, then runs either the "killed" path (flag 0x04000000) or the normal update.
-void Entity_Update(u8* obj, f32 dt) {
-    typedef void (*VFn)(u8*);
-    typedef s32 (*VFnR)(u8*);
-    u8* info = *(u8**)(obj + 0x4);
-    if (*(u32*)(info + 0x20) & 1) {
-        u8* list = *(u8**)(obj + 0xA8);
-        if (list != NULL) {
-            f32 x = *(f32*)(info + 0x0);
-            f32 y = *(f32*)(info + 0x4);
-            f32 z = *(f32*)(info + 0x8);
-            f32 w = 0.0f;
-            u8* slot = list;
-            for (s32 i = 0; i < *(s32*)(list + 0xC); i++, slot += 4) {
-                u8* rec = *(u8**)(slot + 0x14);
-                if (rec != NULL) {
-                    *(f32*)(rec + 0x10) = x;
-                    *(f32*)(rec + 0x14) = y;
-                    *(f32*)(rec + 0x18) = z;
-                    *(f32*)(rec + 0x1C) = w;
-                }
-            }
-        }
-        if (*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x04000000) {
-            (*(VFn*)(*(u8**)obj + 0x7C))(obj);
-            if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90), dt);
-            return;
-        }
-        if (*(u8**)(obj + 0xA4) != NULL) fn_801ACBEC(*(u8**)(obj + 0xA4), dt);
-        if (*(u16*)(obj + 0x100) != 0) ZoneEffectsUpdate(obj + 0xFC, dt);
-        if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90), dt);
-        (*(VFn*)(*(u8**)obj + 0x7C))(obj);
-        if (*(s32*)(*(u8**)(obj + 0x9C) + 0x48) != 0) {
-            u8* table = *(u8**)(obj + 0x84);
-            if (table != NULL) {
-                u8* e = AnimSet_FindActiveRecordByHash(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj));
-                while (e != NULL) {
-                    if ((*(u32*)(e + 0x18) >> 27) & 0xF) TriggerDoAction(e + 0x18, obj, NULL);
-                    e = AnimSet_FindNextRecordByHash(table, 0xA83AFCFDu, (*(VFnR*)(*(u8**)obj + 0x10))(obj), e);
-                }
-            }
-        }
-        u8* inf2 = *(u8**)(obj + 0x4);
-        if (*(u32*)(inf2 + 0x20) & 0x10) {
-            *(u32*)(inf2 + 0x20) |= 0x4000;
-            *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
-        }
-    }
 }
 
 // 0x801BB8A0

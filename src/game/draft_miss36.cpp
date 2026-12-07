@@ -18,9 +18,7 @@ s32 fn_800EF70C(u8* arg0);                                            // 0x800EF
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
 void EntityHandle_Pack(void* anim, void* child);                         // 0x801B72A0
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-u32  QuestLogBook_HasSubQuest(u8* obj, s32 idx);                                // 0x8011EFE0
-s32  QuestLogBook_IsComplete(u8* obj, s32 idx);                                // 0x8011EFFC
-s32  QuestLogBook_HasCounter(u8* obj, s32 idx);                                // 0x8011F080
+
 void* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
 void* QuestLogBook_GetSubQuestDescription(u8* obj, s32 idx);                               // 0x8011F1E0
 void* LabBooks_GetRecipeNameByIndex(u8* obj, s32 idx);                               // 0x8012029C
@@ -148,33 +146,6 @@ ScriptValue QuestLog_GetSubQuestDescription(s32 a0) {
         return 0;
     }
     return (ScriptValue)QuestLogBook_GetSubQuestDescription(sub, a0);
-}
-
-// 0x80114768
-s32 QuestLog_HasCounter(s32 a0) {
-    u8* sub = SectionQuery(kHashQuestLog);
-    if (sub == NULL) {
-        return 0;
-    }
-    return QuestLogBook_HasCounter(sub, a0);
-}
-
-// 0x801146DC
-s32 QuestLog_HasSubQuest(s32 a0) {
-    u8* sub = SectionQuery(kHashQuestLog);
-    if (sub == NULL) {
-        return 0;
-    }
-    return QuestLogBook_HasSubQuest(sub, a0);
-}
-
-// 0x80114880
-s32 QuestLog_IsComplete(s32 a0) {
-    u8* sub = SectionQuery(kHashQuestLog);
-    if (sub == NULL) {
-        return 0;
-    }
-    return QuestLogBook_IsComplete(sub, a0);
 }
 
 // 0x80114C80

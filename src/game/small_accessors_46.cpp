@@ -215,9 +215,6 @@ extern "C" void fn_80202CA8(void) {}
 // 0x802044B4
 extern "C" void fn_802044B4(void) {}
 
-// 0x80206AA0
-extern "C" void SaveSetParams(void*, void*) {}
-
 // 0x80207A28
 extern "C" void fn_80207A28(void) {}
 

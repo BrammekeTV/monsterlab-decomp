@@ -96,8 +96,7 @@ void   fn_80154974(void);                                        // 0x80154974
 void   Rend_LoadIdentityMatrix(void);                                        // 0x80155D70
 void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
 void   fn_80156894(s32 i);                                       // 0x80156894
-u8*    TextureCache_FindByName(const char* name);                            // 0x8016A08C (texture cache lookup)
-void   TextureOwner_ReleaseSlot(u8* mgr, u8* tex);                            // 0x8016964C
+
 s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
 void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
@@ -110,7 +109,7 @@ void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
 void   LightningTree_Free(u8* list, u8* item);                          // 0x801BF398
 u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr);   // 0x801C7B20
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
-u8*    fn_801D8D80(char* path, const char* name);                // 0x801D8D80 (texture file load)
+
 void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
 void*  fn_801EB94C(void* p);                                     // 0x801EB94C
@@ -160,7 +159,7 @@ extern u8   gSelectionHudVisible[];              // 0x805FB0BE
 
 extern s32  lbl_805FB2D8;                // 0x805FB2D8
 extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
-extern u8*  gTextureCache;                // 0x805FB5A8 (texture manager)
+
 extern void* gVoiceSfxHandle;               // 0x805FBBAC (sound context)
 extern u8   gMusicLoaded;                // 0x805FBBB3 (music enabled flag)
 extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
@@ -693,59 +692,6 @@ BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner) {
     }
     if (owner != NULL) *owner = node;
     return 1;
-}
-
-// 0x801D8E80
-// Loads a texture by name: builds "textures/<name>", takes the file part after the last slash and
-// looks it up in the texture cache (bumping the reference count). Otherwise it loads the file
-// (retrying once) and registers it. Then the same with "_0" appended. Returns the texture or NULL.
-void* TextureLoad(const char* name) {
-    char path[0x100];
-    strcpy(path, "textures/");   // 0x80384420
-    strcat(path, name);
-    s32 n = (s32)strlen(path);
-    const char* file = path;
-    for (s32 i = n; i >= 0; i--) {
-        char c = path[i];
-        if (c == '\\' || c == '/') {
-            file = path + i + 1;
-            break;
-        }
-    }
-
-    u8* tex = TextureCache_FindByName(file);
-    if (tex != NULL) {
-        *(s32*)(tex + 0x24) += 1;
-        return tex;
-    }
-    tex = fn_801D8D80(path, file);
-    if (tex != NULL) {
-        TextureOwner_ReleaseSlot(gTextureCache, tex);
-        return tex;
-    }
-    tex = fn_801D8D80(path, file);
-    if (tex != NULL) {
-        TextureOwner_ReleaseSlot(gTextureCache, tex);
-        return tex;
-    }
-
-    strcat(path, "_0");   // 0x805F961C
-    tex = TextureCache_FindByName(file);
-    if (tex != NULL) {
-        *(s32*)(tex + 0x24) += 1;
-        return tex;
-    }
-    tex = fn_801D8D80(path, file);
-    if (tex != NULL) {
-        TextureOwner_ReleaseSlot(gTextureCache, tex);
-        return tex;
-    }
-    tex = fn_801D8D80(path, file);
-    if (tex != NULL) {
-        TextureOwner_ReleaseSlot(gTextureCache, tex);
-        return tex;
-    }
-    return NULL;
 }
 
 // 0x8020AF2C

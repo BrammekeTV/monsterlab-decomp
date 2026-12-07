@@ -17,7 +17,6 @@ void fn_80187798(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 
 
 void AiCharacterJumpTo(u8* p, s32* a, s32 v);                                             // 0x80061A98
 
-void AnimPose_Blend(u8* dst, s32 dstStart, u8* srcA, s32 aStart, u8* srcB, s32 bStart, s32 maxCount, f32 t); // 0x8016ACB8
 }
 
 extern "C" {
@@ -37,27 +36,10 @@ void JumpTo(u8* a0, s32* a1) {
     AiCharacterJumpTo(a0, &copy, 0);
 }
 
-// 0x8016AFE8
-// Tail-calls AnimPose_Blend (copy/blend of a pose range): dst = a, both sources start at 0, count is
-// the smallest of a's count (+0xC) and the two sources' counts (+0x10).
-s32 AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t) {
-    s32 n = *(s32*)(a + 0xC);
-    if (*(s32*)(b + 0x10) < n) n = *(s32*)(b + 0x10);
-    if (*(s32*)(c + 0x10) < n) n = *(s32*)(c + 0x10);
-    AnimPose_Blend(a, 0, b, 0, c, 0, n, t);
-    return 0;
-}
-
 // 0x8017385C
 // Clears +0x60 of the record, then tail-calls the free function at +4 of the heap object (gSgMem).
 void fn_8017385C(void* p) {
     *(s32*)((u8*)p + 0x60) = 0;
-    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
-}
-
-// 0x80184268
-// Tail-calls the free function at +4 of the heap object (gSgMem) with the record and the object.
-void SgMem_Free4(void* p) {
     (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 

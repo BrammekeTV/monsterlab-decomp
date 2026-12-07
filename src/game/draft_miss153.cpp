@@ -8,8 +8,6 @@ extern "C" {
 
 extern "C" {
 
-void* fn_80330D80(s32 size);                                                // 0x80330D80
-
 }
 
 extern "C" {
@@ -131,28 +129,6 @@ void PassStateRecord_InitDefaults(u8* p, s32 mode) {
         *(u8*)(p + 0xCFC) = 1;
         break;
     }
-}
-
-// 0x80187B68
-// Pool init: count = n + 1, an entry pool of size nodes (0x14 bytes each) chained as a free list
-// (head at +0xC), a zeroed table of count * 0xC bytes at +4, and the last node's link cleared.
-void UIAtlasPool_Init(u8* p, s32 n, s32 size) {
-    *(s32*)(p + 0x0) = n + 1;
-    *(void**)(p + 0x8) = fn_80330D80(size * 0x14);
-    void* tbl = fn_80330D80(*(s32*)(p + 0x0) * 0xC);
-    *(void**)(p + 0x4) = tbl;
-    memset(tbl, 0, *(s32*)(p + 0x0) * 0xC);
-    *(void**)(p + 0xC) = *(void**)(p + 0x8);
-    for (s32 i = 0; i < size - 1; i++) {
-        u8* node = *(u8**)(p + 0x8) + i * 0x14;
-        *(u8**)node = node + 0x14;
-    }
-    *(void**)(*(u8**)(p + 0x8) + (size - 1) * 0x14) = NULL;
-    *(s32*)(p + 0x10) = 0;
-    *(s16*)(p + 0x16) = -1;
-    *(s16*)(p + 0x14) = -1;
-    *(s16*)(p + 0x1A) = 0;
-    *(s16*)(p + 0x18) = 0;
 }
 
 }  // extern "C"

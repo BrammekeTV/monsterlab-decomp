@@ -13,7 +13,6 @@ extern u8* gSgMem;     // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = fr
 extern u8  lbl_805FB618;     // 0x805FB618 (enable flag)
 
 typedef void* (*HeapAllocFn)(u32, u32, u32, void*, u32, void*);
-typedef void  (*HeapFreeFn)(void*, void*);
 
 // 0x80178E9C
 // Maps an id (0, 1, 0x300..0x308, 0x8001..0x8004) to a dense index 0..14; 0 for unknown ids.
@@ -39,12 +38,6 @@ s32 fn_80178E9C(s32 id) {
     return r;
 }
 
-// 0x80178FB0
-// Tail-calls the heap object's free slot (+4) with (p, heap).
-void SgMem_Free2(void* p) {
-    (*(HeapFreeFn*)(gSgMem + 4))(p, gSgMem);
-}
-
 // 0x8017A090
 // Sets byte +0xD of the sub-record at +0x50 from byte +0x136 (2 -> 2, 3 -> 3, else 1), and +0xE = 1.
 void fn_8017A090(u8* p) {
@@ -63,12 +56,6 @@ void* fn_8017ACCC(u8* p) {
     *(u8**)rec = p;
     fn_8017A618(rec);
     return rec;
-}
-
-// 0x8017D844
-// Same free thunk as SgMem_Free2.
-void SgMem_Free3(void* p) {
-    (*(HeapFreeFn*)(gSgMem + 4))(p, gSgMem);
 }
 
 // 0x80181DE0

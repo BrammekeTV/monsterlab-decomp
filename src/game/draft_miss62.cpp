@@ -9,8 +9,6 @@ extern "C++" void* gScreenSets;        // 0x805FB654
 
 extern u8 gWorldState[];               // 0x803E6D00
 
-extern u8 gBadgesBookPageVtable[];              // 0x8036D230 (UI page vtable)
-
 extern const char gStrNotFound[];      // 0x80354800 (string)
 extern const char gStrNotFoundUpper[];      // 0x8035480C (string)
 extern const char gEmptyString[];      // 0x805F8200 (empty string)
@@ -46,9 +44,6 @@ extern "C" {
 void fn_800C69DC(u8* obj);                 // 0x800C69DC
 void fn_800C6A28(u8* obj);                 // 0x800C6A28
 void Stitching_Tile_RemoveItem(u8* p, u8* item);         // 0x800C9500
-
-void section_Construct(u8* p);                   // 0x80116BE8 (base ctor, sets vtable)
-void fn_80116CA8(u8* p);                   // 0x80116CA8
 
 void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
 void fn_8015B7D4(void);                    // 0x8015B7D4
@@ -181,24 +176,6 @@ void TexturePopup_UpdateCounter(u8* arg0) {
         UIEvent_SendToScreen(0x8159F179u, 0xDB1E4D0Cu);
         arg0[0x1D] = 1;
     }
-}
-
-// 0x8011C460
-// Constructor of a UI page: 150 rows of 0x1C bytes at +0x1C (all zero except -1 at +0x10), then
-// a word table at +0x1084..+0x12F0 cleared and a sub-object at +0x1318.
-u8* BadgesBook_Init(u8* p) {
-    section_Construct(p);
-    *(void**)p = (void*)gBadgesBookPageVtable;
-    for (u8* row = p + 0x1C; row < p + 0x1084; row += 0x1C) {
-        for (s32 i = 0; i < 0x1C; i += 4) *(s32*)(row + i) = 0;
-        *(s32*)(row + 0x10) = -1;
-    }
-    *(s32*)(p + 0x1084) = 0;
-    *(s32*)(p + 0x12EC) = 0;
-    *(s32*)(p + 0x12F0) = 0;
-    fn_80116CA8(p + 0x1318);
-    for (u8* w = p + 0x1088; w <= p + 0x12E8; w += 4) *(s32*)w = 0;
-    return p;
 }
 
 // Looks a text id up in the string tables (ids with the top bit set use the second table),

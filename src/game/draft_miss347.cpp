@@ -5,7 +5,7 @@
 extern "C" {
 void  BufferFree(void* p);                                                  // 0x801D4980
 void* MemAllocDefault(u32 size);                                            // 0x801D4650
-u32   RandomU32(void);                                                      // 0x80143460
+
 void  RendClear(int flags, int a, int b, f32 depth);                        // 0x801534F0
 void  TextureRelease(void* tex);                                            // 0x80184028
 f32   cosf(f32 x);                                                          // 0x8033EC98 (MSL)
@@ -71,51 +71,7 @@ static inline s32 ClampByte(s32 i) {
     return i;
 }
 
-// Clamps v between lo and hi; the bounds may be given in either order.
-static inline f32 ClampPair(f32 v, f32 lo, f32 hi) {
-    if (lo < hi) {
-        if (v < lo) return lo;
-        if (v > hi) return hi;
-        return v;
-    }
-    if (v < hi) return hi;
-    if (v > lo) return lo;
-    return v;
-}
-
 extern "C" {
-
-// 0x801C9C0C
-// Particle step: starts the fade (flag 0x10) once the age passes (1 - fadeStart) * lifetime, then
-// advances the stored value with a randomised rate and updates the reciprocal/derived fields.
-void Particle_Step(u8* arg0, f32 dt) {
-    u32 flags = *(u32*)(arg0 + 0x0);
-    if ((flags & 1) && !((flags >> 4) & 1)) {
-        u8* cfg = *(u8**)(arg0 + 0x5C);
-        f32 one = 1.0f;
-        if (*(f32*)(arg0 + 0x8) < (one - *(f32*)(cfg + 0x13C)) * *(f32*)(cfg + 0x184)) {
-            *(u32*)(arg0 + 0x0) = flags | 0x10;
-            *(f32*)(arg0 + 0x58) = (*(f32*)(cfg + 0x148) - *(f32*)(cfg + 0x144)) *
-                                   (one / (*(f32*)(cfg + 0x184) * (one - *(f32*)(cfg + 0x13C))));
-        }
-    }
-    f32 f2 = *(f32*)(arg0 + 0x4);
-    f32 f1 = -f2;
-    f32 f3 = *(f32*)(arg0 + 0xC);
-    f32 range = *(f32*)(*(u8**)(arg0 + 0x5C) + 0x174);
-    f32 base = (f3 - (f1 - (f3 * (f1 / f3)))) - f2;
-    f32 r = 2.3283064e-10f * (f32)RandomU32();
-    f32 neg = -range;
-    f32 cur = *(f32*)(arg0 + 0x50) + dt * *(f32*)(arg0 + 0x58);
-    f32 prev = *(f32*)(arg0 + 0x4);
-    *(f32*)(arg0 + 0x50) = cur;
-    f32 val = (neg + (range - neg) * r) + cur;
-    f32 inv = 1.0f / val;
-    *(f32*)(arg0 + 0x54) = val;
-    f32 nprev = -prev;
-    *(f32*)(arg0 + 0xC) = inv;
-    *(f32*)(arg0 + 0x4) = (inv - (nprev - (inv * (nprev / inv)))) - base;
-}
 
 // 0x801CAA10
 // Draws the debug records of the objects in arg0 in three passes: for each pass with something to
@@ -157,15 +113,6 @@ void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
         }
         fn_80175C48();
     }
-}
-
-// 0x801CE54C
-// Clamps the four floats at arg1 into the range [*arg2, *arg3] (either order) and stores them at arg0.
-void Vec4ClampBetween(f32* arg0, f32* arg1, f32* arg2, f32* arg3) {
-    arg0[0] = ClampPair(arg1[0], *arg2, *arg3);
-    arg0[1] = ClampPair(arg1[1], *arg2, *arg3);
-    arg0[2] = ClampPair(arg1[2], *arg2, *arg3);
-    arg0[3] = ClampPair(arg1[3], *arg2, *arg3);
 }
 
 // 0x801D77C0

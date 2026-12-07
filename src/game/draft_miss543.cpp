@@ -36,17 +36,4 @@ f32 RobotEvolution_GetScore(u8* arg0) {
     return (f32)*(s32*)(arg0 + 0x7F4);
 }
 
-// 0x801A81E0
-// If the word at +0x190 is non-zero, appends it to the array at arg1[+8] (index arg1[+4])
-// and bumps the count. Returns 0.
-s32 UIGridHighlight_CollectSelf(u8* arg0, u8* arg1) {
-    s32 val = *(s32*)(arg0 + 0x190);
-    if (val != 0) {
-        s32 idx = *(s32*)(arg1 + 0x4);
-        *(s32*)(*(u8**)(arg1 + 0x8) + idx * 4) = val;
-        *(s32*)(arg1 + 0x4) = idx + 1;
-    }
-    return 0;
-}
-
 }  // extern "C"

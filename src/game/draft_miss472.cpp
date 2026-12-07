@@ -3,20 +3,14 @@
 // Small functions batch (miss472): catch minigame, world/zone lookup, event sends,
 // stick read, and object destructors. Written from the asm; not yet matched.
 
-extern "C++" void* gEventMgr;                // 0x805FB6C8
-
 extern "C" {
-
-void  MysticBrewZones_AimAt(u8* p, f32* pos);                                             // 0x800C0660
-void  EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);    // 0x801BA2FC
 
 extern u8 gWorldState[];                     // 0x803E6D00 (first word: world block pointer)
 
 extern f32 lbl_80384460[4];                  // 0x80384460 (vec4 constant)
 
 extern f32 lbl_805FD800;                     // 0x805FD800
-extern f32 lbl_805FE230;                     // 0x805FE230
-extern f32 lbl_805FE238;                     // 0x805FE238
+
 }
 
 extern "C" {
@@ -48,39 +42,6 @@ void RenderObjectDebug_Init(u8* arg0) {
     *(f32*)(arg0 + 0x50) = *(f32*)(arg0 + 0x60);
     *(f32*)(arg0 + 0x54) = *(f32*)(arg0 + 0x64);
     *(u8*)(arg0 + 0x74) = (u8)(*(u8*)(arg0 + 0x74) & 0x1F);
-}
-
-// 0x800BB420
-// Sends two events to the event manager, then sets the position at +0x240 from the
-// vector at *(+0x238)+4 offset by two constants, and clears +0x8C to lbl_805FE230.
-void MysticBrew_BeginSuccess(u8* arg0) {
-    f32 pos[3];
-    u8* src;
-
-    EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0x9B51AA64U, 0, 0);
-    EventSendTo(gEventMgr, 0x2A75F102U, NULL, 0x9B51AA64U, 0, 0);
-    src = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
-    pos[0] = *(f32*)(src + 0x0) + lbl_805FE230;
-    pos[1] = *(f32*)(src + 0x4) + lbl_805FE230;
-    pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
-    MysticBrewZones_AimAt(arg0 + 0x240, pos);
-    *(f32*)(arg0 + 0x8C) = lbl_805FE230;
-}
-
-// 0x800BB520
-// Same body as MysticBrew_BeginSuccess (duplicate of the same routine at a second address).
-void MysticBrew_BeginFailure(u8* arg0) {
-    f32 pos[3];
-    u8* src;
-
-    EventSendTo(gEventMgr, 0x83B4950AU, NULL, 0x9B51AA64U, 0, 0);
-    EventSendTo(gEventMgr, 0x2A75F102U, NULL, 0x9B51AA64U, 0, 0);
-    src = *(u8**)(*(u8**)(arg0 + 0x238) + 0x4);
-    pos[0] = *(f32*)(src + 0x0) + lbl_805FE230;
-    pos[1] = *(f32*)(src + 0x4) + lbl_805FE230;
-    pos[2] = *(f32*)(src + 0x8) + lbl_805FE238;
-    MysticBrewZones_AimAt(arg0 + 0x240, pos);
-    *(f32*)(arg0 + 0x8C) = lbl_805FE230;
 }
 
 // 0x800822A8

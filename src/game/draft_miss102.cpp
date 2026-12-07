@@ -12,22 +12,8 @@ extern "C" {
 
 extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (defined with C++ linkage; returns the locator count as an integer value)
 
-extern "C++" u8* fn_801330E4(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
-
 extern "C" {
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
-void ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
-void ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
-
-s32 DisplayList_BytesWritten(void* p);                                       // 0x8015BA30
-void Rend_NextDisplayList(void);                                         // 0x8014DE68
-void fn_801567CC(f32 a, f32 b, f32 c, f32 d);                   // 0x801567CC
-void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8
-void fn_80154E54(u8* m);  // 0x80154E54
-void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
-void fn_8016DDAC(u8* cam);                                      // 0x8016DDAC
 u8* InventoryIcon_Lookup(u8* rec);                                       // 0x801186FC
 BOOL SavePartTierSeen(u8* s, u32 part, s32 tier);               // progress.cpp
 void* fn_8011AD88(void* def, s32 flag);                         // 0x8011AD88
@@ -43,26 +29,13 @@ BOOL NetDriver_IsServerOrOffline(void);                                         
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32 LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                            // 0x800ED944 (lightning callback)
 u32 StringHash(const char* s);                                  // 0x801EB704
-u8* GetGlobalSettings(void);                                    // 0x801D2BF8
-void* IdPoolNext(void* pool);                                   // 0x801E6EB0
-void ZoneSlotInit(void* slot);                                  // 0x801F2B40
-s32 fn_80133134(void* world, s32 zone);                         // 0x80133134
-void World_FinishZoneLoad(u8* world, s32 slot);                          // 0x8013786C
-void fn_801360BC(u8* world, s32 slot, s32 arg);                 // 0x801360BC
-s32 fn_801E5E90(u8* pool, void* idp);                           // 0x801E5E90
+
 void fn_801F3BB8(void);                                         // 0x801F3BB8
 void fn_801F5E48(void* a, s32 b);                               // 0x801F5E48
 void fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
 void fn_801F5B30(u8* slot);                                     // 0x801F5B30
 }
 
-extern "C" u8 sRendDLs[];                                           // 0x80401108 (display-list records, 0x94 bytes each)
-extern s32 gViewportIndex;                                      // 0x805FB4BC
-extern s32 gFrameBudget;                                        // 0x805FB4C8
-extern u8* gCameraStack[];                                      // 0x80412AF0 (camera stack)
-extern s32 gCameraStackDepth;                                        // 0x805FB600 (camera stack depth)
-extern void* gCurrentCamera;                                      // 0x805FB5F8 (current camera)
-extern s32 gCameraSetCounter;                                        // 0x805FB5FC (camera set counter)
 extern u8 gPacketRing[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
 extern u8 gMovieLock[];                                       // 0x804FB5E0
 extern u8* lbl_805FB95C;                                        // 0x805FB95C (current movie slot)
@@ -93,82 +66,8 @@ extern u8 gWorldState[];                                        // 0x803E6D00
 extern const char gLightningEffectName[];                               // 0x8036045C (effect name string)
 extern u32 gLightningHashCache;                                        // 0x805FB1EC (StringHash cache)
 extern u8 gLightningHashCached;                                         // 0x805FB1F0 (cache valid flag)
-extern u8 gSirLoader[];                                            // 0x8048A8F0
-extern "C++" s32 gZoneResourceSize;                             // 0x805FB94C
 
 extern "C" {
-
-// 0x80170044
-// Pops the camera stack, sets the projection and builds the inverse view matrix from the
-// camera's 3x3 basis (+0x00..0x20, rows normalised) and translation (+0x24..0x2C) into +0x90..0xBC.
-void CameraStack_Pop(void* unused) {
-    s32 depth = gCameraStackDepth - 1;
-    gCameraStackDepth = depth;
-    u8* cam = gCameraStack[depth];
-    gCurrentCamera = cam;
-    if (cam == NULL) return;
-    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x12A0 > gFrameBudget) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
-    }
-    if (*(s32*)(cam + 0x188) != 0) {
-        fn_801567CC(*(f32*)(cam + 0x180), *(f32*)(cam + 0x184), *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
-    } else {
-        f32 hw = *(f32*)(cam + 0x180);
-        f32 hh = *(f32*)(cam + 0x184);
-        fn_801566E8(-hw, hw, -hh, hh, *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
-    }
-    gCameraSetCounter += 1;
-    f32 m0 = *(f32*)(cam + 0x0);
-    f32 m1 = *(f32*)(cam + 0x4);
-    f32 m3 = *(f32*)(cam + 0xC);
-    f32 m4 = *(f32*)(cam + 0x10);
-    f32 m5 = *(f32*)(cam + 0x14);
-    f32 m6 = *(f32*)(cam + 0x18);
-    f32 m7 = *(f32*)(cam + 0x1C);
-    f32 m2 = *(f32*)(cam + 0x8);
-    f32 m8 = *(f32*)(cam + 0x20);
-    f32 invB = 1.0f / ((m5 * m5) + ((m3 * m3) + (m4 * m4)));
-    f32 invA = 1.0f / ((m2 * m2) + ((m0 * m0) + (m1 * m1)));
-    f32 invC = 1.0f / ((m8 * m8) + ((m6 * m6) + (m7 * m7)));
-    f32 c01 = m1 * invB;
-    f32 c11 = m4 * invB;
-    f32 c00 = m0 * invA;
-    f32 c10 = m3 * invA;
-    f32 c21 = m7 * invB;
-    f32 c20 = m6 * invA;
-    f32 c02 = m2 * invC;
-    f32 c12 = m5 * invC;
-    f32 c22 = m8 * invC;
-    f32 tx = -*(f32*)(cam + 0x24);
-    f32 ty = -*(f32*)(cam + 0x28);
-    f32 tz = -*(f32*)(cam + 0x2C);
-    *(f32*)(cam + 0x90) = c00;
-    *(f32*)(cam + 0x94) = c10;
-    *(f32*)(cam + 0x98) = c20;
-    *(f32*)(cam + 0x9C) = c01;
-    *(f32*)(cam + 0xA0) = c11;
-    *(f32*)(cam + 0xA4) = c21;
-    *(f32*)(cam + 0xA8) = c02;
-    *(f32*)(cam + 0xAC) = c12;
-    *(f32*)(cam + 0xB0) = c22;
-    f32 p6 = (c10 * tx) + (c11 * ty);
-    f32 p9 = c00 * tx;
-    f32 p9b = p9 + (c01 * ty);
-    f32 p11 = c02 * tz;
-    f32 p3 = (c20 * tx) + (c21 * ty);
-    f32 tB4 = p11 + p9b;
-    f32 p7 = c12 * tz;
-    f32 p5 = c22 * tz;
-    *(f32*)(cam + 0xB4) = tB4;
-    f32 tB8 = p7 + p6;
-    *(f32*)(cam + 0xB8) = tB8;
-    f32 tBC = p5 + p3;
-    *(f32*)(cam + 0xBC) = tBC;
-    fn_80154E54(cam + 0x90);
-    Rend_LoadIdentityMatrix();
-    fn_8016DDAC(cam);
-}
 
 typedef s32 (*VFn_ret)(void*);
 
@@ -549,104 +448,6 @@ void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f
     tw[6] = 0.0f;
     u8* wl = *(u8**)(*(u8**)gWorldState + 0x1C8);
     TaskList_AddTail(tween, wl + *(u16*)(*(u8**)(obj + 4) + 0x32) * 0xC, obj, ent);
-}
-
-// Total number of zone slots: sum of the slot counts in the global settings.
-static s32 ZoneSlotTotal(void) {
-    s32 a = *(s32*)(GetGlobalSettings() + 0x4C);
-    s32 b = *(s32*)(GetGlobalSettings() + 0x34);
-    s32 c = *(s32*)(GetGlobalSettings() + 0x50);
-    s32 sum = b + a;
-    s32 d = *(s32*)(GetGlobalSettings() + 0x54);
-    sum = c + sum;
-    s32 e = *(s32*)(GetGlobalSettings() + 0x58);
-    sum = d + sum;
-    s32 f = *(s32*)(GetGlobalSettings() + 0x5C);
-    sum = e + sum;
-    s32 g = *(s32*)(GetGlobalSettings() + 0x60);
-    sum = f + sum;
-    s32 h = *(s32*)(GetGlobalSettings() + 0x64);
-    sum = g + sum;
-    s32 i = *(s32*)(GetGlobalSettings() + 0x38);
-    sum = h + sum;
-    s32 j = *(s32*)(GetGlobalSettings() + 0x3C);
-    sum = i + sum;
-    s32 k = *(s32*)(GetGlobalSettings() + 0x40);
-    sum = j + sum;
-    s32 l = *(s32*)(GetGlobalSettings() + 0x44);
-    sum = k + sum;
-    s32 m = *(s32*)(GetGlobalSettings() + 0x48);
-    return m + (l + sum);
-}
-
-// Total number of zone resources (settings counts + 1).
-static s32 ZoneResourceTotal(void) {
-    s32 sum = *(s32*)(GetGlobalSettings() + 0x80);
-    sum = *(s32*)(GetGlobalSettings() + 0x68) + sum;
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x84);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x88);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x8C);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x90);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x94);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x98);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x6C);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x70);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x74);
-    sum = sum + *(s32*)(GetGlobalSettings() + 0x78);
-    return sum + *(s32*)(GetGlobalSettings() + 0x7C) + 1;
-}
-
-// 0x801384B0
-// (Re)initialises zone slot arg1 of the world: loads its zone resource if needed, then runs the
-// per-kind setup (kind 0/2 reset, 1 allocate a fresh id, 3/4 and 6 run the zone scripts).
-void World_InitZoneSlot(u8* arg0, s32 arg1, s32 arg2) {
-    s32 ok = 0;
-    if (arg1 >= 0 && arg1 < ZoneSlotTotal()) ok = 1;
-    u8* slot;
-    if (ok != 0) slot = *(u8**)(arg0 + 0xB0) + arg1 * 0x30;
-    else slot = NULL;
-    if (slot == NULL) return;
-    s32 ok2 = 0;
-    if (arg1 >= 0 && arg1 < ZoneSlotTotal()) ok2 = 1;
-    s32 zoneIdx;
-    if (ok2 != 0) zoneIdx = *(s32*)(*(u8**)(arg0 + 0xB0) + arg1 * 0x30 + 8);
-    else zoneIdx = -2;
-    s32 ok3 = 0;
-    if (zoneIdx >= 0 && zoneIdx < ZoneResourceTotal()) ok3 = 1;
-    u8* zone;
-    if (ok3 != 0) zone = *(u8**)(*(u8**)arg0 + 0x1A4) + zoneIdx * gZoneResourceSize;
-    else zone = NULL;
-    if (zone == NULL) return;
-    if (fn_80133134(arg0, *(s32*)(zone + 0x18)) != 0) fn_801330E4(arg0, zone);
-    *(s32*)(slot + 0xC) = *(s32*)(slot + 0xC) | 8;
-    ScopedLock lock;
-    ScopedLockCtor(&lock);
-    switch (*(s32*)(slot + 4)) {
-    case 0:
-    case 2:
-        ZoneSlotInit(slot);
-        break;
-    case 1: {
-        void* idv = *(void**)(slot + 0x20);
-        fn_801E5E90(gSirLoader, &idv);
-        *(void**)(slot + 0x20) = IdPoolNext(gSirLoader);
-        *(s32*)(slot + 0x24) = -1;
-        ZoneSlotInit(slot);
-        break;
-    }
-    case 3:
-    case 4:
-        fn_801360BC(arg0, arg1, arg2);
-        break;
-    case 6:
-        World_FinishZoneLoad(arg0, arg1);
-        fn_801360BC(arg0, arg1, arg2);
-        break;
-    default:
-        break;
-    }
-    *(s32*)(slot + 0xC) = *(s32*)(slot + 0xC) & ~8;
-    ScopedLockDtor(&lock, -1);
 }
 
 // 0x801C4B90

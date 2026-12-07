@@ -3,11 +3,6 @@
 // pointers are 32-bit). Float returns are the value the PowerPC code loads into f1.
 #include "types.h"
 
-// 0x80087FF4
-extern "C" f32 Brazier_GetScore(u8* a3) {
-    return *(f32*)(a3 + 0x484);
-}
-
 // 0x800B9914
 extern "C" f32 fn_800B9914(u8* a3) {
     return *(f32*)(a3 + 0x29C);
@@ -26,16 +21,6 @@ extern "C" f32 fn_800CA288(u8* a3) {
 // 0x800B71A8
 extern "C" f32 fn_800B71A8(u8* a3) {
     return *(f32*)(a3 + 0x2F0);
-}
-
-// 0x800B7390
-extern "C" f32 ArmWrestleArm_GetGaugeTotal2(u8* a3) {
-    return *(f32*)(a3 + 0x2D8);
-}
-
-// 0x800B7398
-extern "C" f32 ArmWrestleArm_GetGaugeTotal1(u8* a3) {
-    return *(f32*)(a3 + 0x2D4);
 }
 
 // 0x8009F5A8

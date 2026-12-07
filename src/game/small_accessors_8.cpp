@@ -128,21 +128,6 @@ extern "C" u8* fn_801CE388(u8* a3) {
     return a3 + 0x20;
 }
 
-// 0x801CE390
-extern "C" u8* Particle_GetVelocity(u8* a3) {
-    return a3 + 0x30;
-}
-
-// 0x801CE3A0
-extern "C" u8* ParticleDef_GetColorCurve(u8* a3) {
-    return a3 + 0xBC;
-}
-
-// 0x801CE3C8
-extern "C" u8* Particle_GetColor(u8* a3) {
-    return a3 + 0x40;
-}
-
 // 0x801CE480
 extern "C" u8* fn_801CE480(u8* a3) {
     return a3 + 0x14C;

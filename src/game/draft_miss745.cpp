@@ -3,92 +3,13 @@
 // Skipped (see report): none.
 #include "types.h"
 
-typedef void (*VFnI)(void*, s32);
-typedef void (*VFnF)(void*, f32);
-
 extern "C" {
 
 u8*   fn_801483BC(s32 idx);                               // 0x801483BC
-f32   fn_801F6610(u8* arg0, s32 arg1);                    // 0x801F6610
 
-s32   UIRenderModule_PushMatrix(void* gx, void* mat, f32 t);            // 0x80196678
-s32   UIRenderModule_PopMatrix(u8* a3);                                // 0x80196B10 (leaf)
-s32   UIElement_Update(u8* arg0, f32 farg0);                   // 0x8019B6CC (UI element base update)
-
-extern void* lbl_805FB658;  // 0x805FB658 (global render object)
-}
-
-// Clamp x between the two bounds a and b; if a >= b the roles are swapped (as in the asm).
-static inline f32 ClampSwap(f32 x, f32 a, f32 b) {
-    if (a < b) {
-        if (x < a) return a;
-        if (x > b) return b;
-        return x;
-    }
-    if (x < b) return b;
-    if (x > a) return a;
-    return x;
-}
-
-// Packs four 0..1 floats (+0x80..+0x8C) into RGBA bytes, each clamped to 0..255.
-static inline u32 PackColor(const u8* p) {
-    s32 r = (s32)(255.0f * *(f32*)(p + 0x80));
-    s32 g = (s32)(255.0f * *(f32*)(p + 0x84));
-    s32 b = (s32)(255.0f * *(f32*)(p + 0x88));
-    s32 a = (s32)(255.0f * *(f32*)(p + 0x8C));
-    r = r < 0 ? 0 : (r > 0xFF ? 0xFF : r);
-    g = g < 0 ? 0 : (g > 0xFF ? 0xFF : g);
-    b = b < 0 ? 0 : (b > 0xFF ? 0xFF : b);
-    a = a < 0 ? 0 : (a > 0xFF ? 0xFF : a);
-    return (u32)(r | (g << 8) | (a << 24) | (b << 16));
 }
 
 extern "C" {
-
-// 0x801A7EA0
-// UI model element update: base update, then (flag 0x20) copies its colour to the child at +0x190
-// when the packed RGBA differs and notifies via the vtable (+0x2C/+0x30 with 0x20); (flag 0x10)
-// renders the child with the element's matrix at +0xF0, position at +0x15C and updates it.
-s32 UIGridHighlight_Update(u8* arg0, f32 farg0) {
-    UIElement_Update(arg0, farg0);
-    if (*(s32*)(arg0 + 0x64) & 0x20) {
-        u8* child = *(u8**)(arg0 + 0x190);
-        if (child != NULL) {
-            if (PackColor(arg0) != PackColor(child)) {
-                f32 r = *(f32*)(arg0 + 0x80);
-                f32 g = *(f32*)(arg0 + 0x84);
-                f32 b = *(f32*)(arg0 + 0x88);
-                f32 a = *(f32*)(arg0 + 0x8C);
-                *(f32*)(child + 0x80) = r;
-                *(f32*)(child + 0x84) = g;
-                *(f32*)(child + 0x88) = b;
-                *(f32*)(child + 0x8C) = a;
-                u8* c2 = *(u8**)(arg0 + 0x190);
-                (*(VFnI*)(*(u8**)(c2 + 0x138) + 0x2C))(c2, 0x20);
-            }
-        }
-        (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x20);
-    }
-    if (*(s32*)(arg0 + 0x64) & 0x10) {
-        if (*(u8**)(arg0 + 0x190) != NULL) {
-            UIRenderModule_PushMatrix(lbl_805FB658, arg0 + 0xF0, farg0);
-            f32 px = *(f32*)(arg0 + 0x15C);
-            f32 py = *(f32*)(arg0 + 0x160);
-            f32 pz = *(f32*)(arg0 + 0x164);
-            u8* c = *(u8**)(arg0 + 0x190);
-            *(f32*)(c + 0x68) = px;
-            *(f32*)(c + 0x6C) = py;
-            *(f32*)(c + 0x70) = pz;
-            u8* c2 = *(u8**)(arg0 + 0x190);
-            (*(VFnI*)(*(u8**)(c2 + 0x138) + 0x2C))(c2, 8);
-            u8* c3 = *(u8**)(arg0 + 0x190);
-            (*(VFnF*)(*(u8**)(c3 + 0x138) + 0x18))(c3, farg0);
-            UIRenderModule_PopMatrix((u8*)lbl_805FB658);
-        }
-        (*(VFnI*)(*(u8**)(arg0 + 0x138) + 0x30))(arg0, 0x10);
-    }
-    return 0;
-}
 
 // 0x801D964C
 // Builds a 3x4 transform from a quaternion (arg3), scale (arg2) and position (arg1) and stores it
@@ -255,64 +176,6 @@ void RenderObjectDebug_SetTransform(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     sp7C = temp_f8_3;
     sp88 = temp_f2_5;
     sp94 = temp_f0_3;
-}
-
-// 0x801F6290
-// Camera-path follower: if the current path point (entry stride 0x84, flag byte at +0x5E) is
-// active, stores its XY (clamped to +-1/scale when +0xB8 is set) with Z = 0 at +0x90..+0x98 and
-// the path value at +0x9C. If the next point is also active, does the same for it and stores the
-// differences at +0xA0..+0xA8 and the value delta at +0xAC.
-// (The asm also converts gScreenWidth/gScreenHeight to float via the 0x4330 idiom, but never
-// reads the result.)
-void ScreenspacePositionDetector_Update(u8* arg0) {
-    u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
-    s32 count = *(s32*)(T + 0xC);
-    s32 cur = *(s32*)(T + 0x10);
-    u8* arr = *(u8**)(T + 0x4);
-    if (*(s8*)(arr + (cur % count) * 0x84 + 0x5E) > 0) {
-        s32 hasNext = *(s8*)(arr + ((cur + 1) % count) * 0x84 + 0x5E) > 0;
-
-        T = fn_801483BC(*(s32*)(arg0 + 0x4));
-        count = *(s32*)(T + 0xC);
-        cur = *(s32*)(T + 0x10);
-        u8* e = *(u8**)(T + 0x4) + (cur % count) * 0x84;
-        f32 px = *(f32*)(e + 0x20);
-        f32 py = *(f32*)(e + 0x24);
-        f32 pz = 0.0f;
-        if (*(u8*)(arg0 + 0xB8) != 0) {
-            f32 hx = 1.0f / *(f32*)(arg0 + 0xB0);
-            f32 hy = 1.0f / *(f32*)(arg0 + 0xB4);
-            px = ClampSwap(px, -hx, hx);
-            py = ClampSwap(py, -hy, hy);
-        }
-        *(f32*)(arg0 + 0x90) = px;
-        *(f32*)(arg0 + 0x94) = py;
-        *(f32*)(arg0 + 0x98) = pz;
-        *(f32*)(arg0 + 0x9C) = fn_801F6610(arg0, 0);
-
-        if (hasNext) {
-            T = fn_801483BC(*(s32*)(arg0 + 0x4));
-            count = *(s32*)(T + 0xC);
-            s32 nxt = *(s32*)(T + 0x10) + 1;
-            u8* e2 = *(u8**)(T + 0x4) + (nxt % count) * 0x84;
-            f32 nx = *(f32*)(e2 + 0x20);
-            f32 ny = *(f32*)(e2 + 0x24);
-            f32 nz = 0.0f;
-            if (*(u8*)(arg0 + 0xB8) != 0) {
-                f32 hx = 1.0f / *(f32*)(arg0 + 0xB0);
-                f32 hy = 1.0f / *(f32*)(arg0 + 0xB4);
-                nx = ClampSwap(nx, -hx, hx);
-                ny = ClampSwap(ny, -hy, hy);
-            }
-            f32 dx = *(f32*)(arg0 + 0x90) - nx;
-            f32 dy = *(f32*)(arg0 + 0x94) - ny;
-            f32 dz = *(f32*)(arg0 + 0x98) - nz;
-            *(f32*)(arg0 + 0xA0) = dx;
-            *(f32*)(arg0 + 0xA4) = dy;
-            *(f32*)(arg0 + 0xA8) = dz;
-            *(f32*)(arg0 + 0xAC) = *(f32*)(arg0 + 0x9C) - fn_801F6610(arg0, 1);
-        }
-    }
 }
 
 // 0x801FAB94

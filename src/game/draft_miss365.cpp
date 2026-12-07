@@ -12,7 +12,7 @@ extern "C" {
 
 void  Rend_NextDisplayList(void);                                           // 0x8014DE68
 s32   DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
-u8*   fn_80183FA0(u8* a);                                          // 0x80183FA0
+
 void  fn_80185C98(f32* out, u8* src, s32 n, s32 idx);              // 0x80185C98
 void  fn_80185F1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80185F1C
 void  fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80186E1C
@@ -21,8 +21,6 @@ void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);            
 f64   fn_8033F1F4(f64 x);                                          // 0x8033F1F4 (acos)
 f64   fn_8033F204(f64 x);                                          // 0x8033F204 (natural log)
 
-extern u8* lbl_805FB5D8;      // 0x805FB5D8 (single light override, or NULL)
-extern u8  lbl_80412B20[];    // 0x80412B20 (static record)
 extern u8  gSgDrawStats[];    // 0x804129E8 (draw statistics)
 extern u8  gSkinnedViewMatrix[];    // 0x80401000
 extern u8  gListenerPos[];    // 0x8055C978 (Vec3 listener positions, 12 bytes per id)
@@ -32,20 +30,6 @@ extern u8  gListenerPosValid[];    // 0x805FBBB4 (listener-position valid flag p
 extern s32 sRendCurDL;      // 0x805FB4BC (current viewport index)
 extern s32 sRendRecording;      // 0x805FB4C0 (display-list recording flag)
 extern s32 sRendDLFlushedEnd;      // 0x805FB4C8 (render budget)
-}
-
-// Clamps the RGBA floats at obj + 0x48..0x54 to [0, 1] (the original clamps low, then high).
-static void ClampColor(u8* obj) {
-    for (s32 i = 0; i < 4; i++) {
-        f32 v = *(f32*)(obj + 0x48 + i * 4);
-        if (!(v > 0.0f)) v = 0.0f;
-        *(f32*)(obj + 0x48 + i * 4) = v;
-    }
-    for (s32 i = 0; i < 4; i++) {
-        f32 v = *(f32*)(obj + 0x48 + i * 4);
-        if (!(v < 1.0f)) v = 1.0f;
-        *(f32*)(obj + 0x48 + i * 4) = v;
-    }
 }
 
 // Normalizes in[0..2] into out[0..2]; a zero-length vector gives zeros (original: frsqrte plus two
@@ -73,91 +57,6 @@ static f32 AngleFromDot(f32 d) {
 }
 
 extern "C" {
-
-// 0x80184604
-// Accumulates the lights of the scene list (type 3 = ambient add, 4 = ambient multiply, 0 =
-// directional) into arg0: direction record at +0x58, clamped colour at +0x48.
-void SgLights_Accumulate(u8* arg0) {
-    f32 dirSum[3] = {0.0f, 0.0f, 0.0f};
-    f32 colSum[4] = {0.0f, 0.0f, 0.0f, 0.0f};
-    f32 add[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    f32 mul[4] = {1.0f, 1.0f, 1.0f, 1.0f};
-    s32 count = 0;
-    u8* single = lbl_805FB5D8;
-    u8* link = *(u8**)(arg0 + 0x10);
-
-    for (;;) {
-        u8* node;
-        if (single == NULL) {
-            if (link == NULL) break;
-            node = link - 4;
-        } else {
-            node = single;
-        }
-        s16 type = *(s16*)(node + 0x10);
-        switch (type) {
-        case 3:
-            add[0] += *(f32*)(node + 0x44);
-            add[1] += *(f32*)(node + 0x48);
-            add[2] += *(f32*)(node + 0x4C);
-            add[3] += *(f32*)(node + 0x50);
-            break;
-        case 4:
-            mul[0] *= *(f32*)(node + 0x44);
-            mul[1] *= *(f32*)(node + 0x48);
-            mul[2] *= *(f32*)(node + 0x4C);
-            mul[3] *= *(f32*)(node + 0x50);
-            break;
-        case 0:
-            count++;
-            dirSum[0] += *(f32*)(node + 0x38);
-            dirSum[1] += *(f32*)(node + 0x3C);
-            dirSum[2] += *(f32*)(node + 0x40);
-            colSum[0] += *(f32*)(node + 0x44);
-            colSum[1] += *(f32*)(node + 0x48);
-            colSum[2] += *(f32*)(node + 0x4C);
-            colSum[3] += *(f32*)(node + 0x50);
-            break;
-        }
-        if (single != NULL) break;
-        link = *(u8**)link;
-    }
-
-    if (count > 0) {
-        *(u8**)(arg0 + 0x58) = fn_80183FA0(lbl_80412B20);
-        f32 dir[3];
-        Normalize3(dirSum, dir);
-        u8* rec = *(u8**)(arg0 + 0x58);
-        *(f32*)(rec + 0x0) = dir[0];
-        *(f32*)(rec + 0x4) = dir[1];
-        *(f32*)(rec + 0x8) = dir[2];
-        f32 inv = 1.0f / (f32)count;
-        rec = *(u8**)(arg0 + 0x58);
-        *(f32*)(rec + 0xC) = colSum[0] * inv;
-        *(f32*)(rec + 0x10) = colSum[1] * inv;
-        *(f32*)(rec + 0x14) = colSum[2] * inv;
-        *(f32*)(rec + 0x18) = colSum[3] * inv;
-    } else {
-        *(u8**)(arg0 + 0x58) = NULL;
-    }
-
-    *(f32*)(arg0 + 0x48) = add[0] * mul[0];
-    *(f32*)(arg0 + 0x4C) = add[1] * mul[1];
-    *(f32*)(arg0 + 0x50) = add[2] * mul[2];
-    *(f32*)(arg0 + 0x54) = add[3] * mul[3];
-    ClampColor(arg0);
-}
-
-// 0x80184AB0
-// Sets the light colour (RGBA from arg1, clamped to [0, 1]) and the direction record pointer.
-void SgLight_SetColor(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    *(f32*)(arg0 + 0x48) = *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x4C) = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x50) = *(f32*)(arg1 + 0x8);
-    *(f32*)(arg0 + 0x54) = *(f32*)(arg1 + 0xC);
-    ClampColor(arg0);
-    *(u8**)(arg0 + 0x58) = arg2;
-}
 
 // 0x801873C0
 // Draws a recorded mesh: flushes if over the render budget, loads the XF matrices for the

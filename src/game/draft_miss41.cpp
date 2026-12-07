@@ -34,17 +34,6 @@ void      AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio);
 void      AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);
 void      fn_8012649C(void);
 const char* SplashScreen_BuildAssetName(u32 a0, s32 lang, s32 flag);
-void      DefaultLight_Release(void);
-void      TextureCache_Release(void);
-void      fn_8017630C(void);
-void      fn_80183F60(void);
-void      fn_801736E8(void);
-void      fn_801704F4(void);
-void      fn_80184264(void);
-void      fn_80173878(void);
-void      fn_801731C4(void);
-void      fn_80174A20(void);
-void      fn_8016B894(void);
 
 extern u8    gGame[];
 extern void* gLab;
@@ -208,22 +197,6 @@ void SetupSplashScreen(u32 a0, BOOL a1) {
         strcat(buf, SplashScreen_BuildAssetName(a0, gTextLanguage, isDefaultRegion));
         gSplashScreenSlots[a1] = TextureLoadShared(buf);
     }
-}
-
-// 0x80169604
-// Shuts down the game subsystems in order.
-void SgShutdown(void) {
-    DefaultLight_Release();
-    fn_80183F60();
-    fn_801736E8();
-    fn_8017630C();
-    TextureCache_Release();
-    fn_801704F4();
-    fn_80184264();
-    fn_80173878();
-    fn_801731C4();
-    fn_80174A20();
-    fn_8016B894();
 }
 
 // 0x801F248C

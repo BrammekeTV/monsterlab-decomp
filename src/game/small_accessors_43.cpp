@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern "C" { void PortGxWrite8(u8 v); void PortGxWrite16(u16 v); void PortGxWrite32(u32 v); void PortGxWriteF32(f32 v); }
-extern "C" u8* fn_80021750(void);
+
 extern "C" void SaveManager_SaveOptions(void);
 extern "C" void* fn_80330D80(s32);
 extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
@@ -151,10 +151,6 @@ extern "C" void fn_80175C24(s32 a3, u8* a4, s32 a5) {
     PortGxWrite16((u16)(u32)(a4 + 0x603));
     PortGxWrite32((u32)a5);
 }
-
-// Thin wrappers.
-// 0x800237F0
-extern "C" u8* DiggingOutputTest(void) { return fn_80021750(); }
 
 // 0x80140320
 extern "C" void OnlineRecordWin(s32, s32) { SaveManager_SaveOptions(); }

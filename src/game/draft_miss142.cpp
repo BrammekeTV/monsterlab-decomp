@@ -11,7 +11,7 @@ extern "C" {
 }
 
 extern "C" {
-BOOL   EntryAllowedAtRank(u8* e);                                     // rank gate for a lab entry
+
 void   GameLog(int level, int category, const char* fmt, ...);
 
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
@@ -37,16 +37,11 @@ void   fn_8021FB28(void);                                             // 0x8021F
 u8*    XSpiritDrumSongReader_Construct(u8* p, u8* seq, s32 idx, void* cbA, void* cbB, f32 f);  // 0x8021FFA4
 
 extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)
-extern void* gLab;
 
 extern f32 lbl_80347230[];
 extern f32 lbl_80347240[];
 extern f32 gSpiritDrumsDifficultyTable[];
 
-extern s32 lbl_805F8F24;
-extern s32 lbl_805FB27C;
-extern s32 lbl_805FB280;
-extern s32 lbl_805FB284;
 extern void* gVoiceSfxHandle;               // voice SFX handle
 extern s32* gAnimSetTable;                // group count pointer
 }
@@ -240,81 +235,6 @@ void ArmWrestleMechArm_UpdateGauge(u8* self, f32 v) {
             EnsureVoiceHandle();
             *(s32*)(self + 0x2BC) = PlaySound(0xA939364Fu, 0, 0, 0, 0, 1);
         }
-    }
-}
-
-// 0x80119C6C
-// Refreshes the lab menu: texture/placeholder pairs for the three slots, the hit-test group,
-// the rank-gated difficulty meter and the four animations selected by lbl_805F8F24.
-void Lab_RefreshMenu(u8* unused) {
-    UIElement_SetVisibleFlag(0xFB02A3B7u, 0);
-    if (lbl_805FB27C != 0) {
-        UIImage_SetTexture(0xB6B6D325u, lbl_805FB27C);
-        UIElement_SetVisibleFlag(0x06BE9A4Fu, 0);
-    } else {
-        UIElement_SetVisibleFlag(0xB6B6D325u, 0);
-        UIElement_SetVisibleFlag(0x06BE9A4Fu, 1);
-    }
-    if (lbl_805FB280 != 0) {
-        UIImage_SetTexture(0xFF3A8971u, lbl_805FB280);
-        UIElement_SetVisibleFlag(0xB2ACFB4Fu, 0);
-    } else {
-        UIElement_SetVisibleFlag(0xFF3A8971u, 0);
-        UIElement_SetVisibleFlag(0xB2ACFB4Fu, 1);
-    }
-    if (lbl_805FB284 != 0) {
-        UIImage_SetTexture(0x7F9A9D72u, lbl_805FB284);
-        UIElement_SetVisibleFlag(0x96558200u, 0);
-    } else {
-        UIElement_SetVisibleFlag(0x7F9A9D72u, 0);
-        UIElement_SetVisibleFlag(0x96558200u, 1);
-    }
-    if (lbl_805FB27C != 0 && lbl_805FB280 != 0) {
-        UIEvent_SendToElement(0xEBFC9568u, 0x0165E8A7u);
-        UIGroup_EnableHitTest(0x0165E8A7u);
-    } else {
-        UIEvent_SendToElement(0x7CBE0C37u, 0x0165E8A7u);
-        UIGroup_DisableHitTest(0x0165E8A7u);
-    }
-    s32 locked = !(gLab != NULL && EntryAllowedAtRank((u8*)gLab));
-    if (locked) {
-        UIEvent_SendToElement(0xC86AAC8Fu, 0x7E1BF2E2u);  // 0x7E1BF2E2 = "Difficulty_Meter"
-        UIElement_PlayUIAnim(0x1C74EC52u, 0x8FD4A14Fu);
-    } else {
-        UIEvent_SendToElement(0xE96F9947u, 0x7E1BF2E2u);
-        UIElement_PlayUIAnim(0x1C74EC52u, 0xF07F4EDEu);
-    }
-    switch (lbl_805F8F24) {
-    case 0:
-        UIElement_PlayUIAnim(0x89CCAE46u, 0x121736A5u);
-        UIElement_PlayUIAnim(0x10C5FFFCu, 0x65A15F69u);
-        UIElement_PlayUIAnim(0x67C2CF6Au, 0x65A15F69u);
-        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
-        break;
-    case 1:
-        UIElement_PlayUIAnim(0x89CCAE46u, 0x8B1E671Fu);
-        UIElement_PlayUIAnim(0x10C5FFFCu, 0x8B1E671Fu);
-        UIElement_PlayUIAnim(0x67C2CF6Au, 0x65A15F69u);
-        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
-        break;
-    case 2:
-        UIElement_PlayUIAnim(0x89CCAE46u, 0xFC195789u);
-        UIElement_PlayUIAnim(0x10C5FFFCu, 0xFC195789u);
-        UIElement_PlayUIAnim(0x67C2CF6Au, 0xFC195789u);
-        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
-        break;
-    case 3:
-        UIElement_PlayUIAnim(0x89CCAE46u, 0x627DC22Au);
-        UIElement_PlayUIAnim(0x10C5FFFCu, 0x627DC22Au);
-        UIElement_PlayUIAnim(0x67C2CF6Au, 0x627DC22Au);
-        UIElement_PlayUIAnim(0xF9A65AC9u, 0x627DC22Au);
-        break;
-    default:
-        UIElement_PlayUIAnim(0x89CCAE46u, 0x65A15F69u);
-        UIElement_PlayUIAnim(0x10C5FFFCu, 0x65A15F69u);
-        UIElement_PlayUIAnim(0x67C2CF6Au, 0x65A15F69u);
-        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
-        break;
     }
 }
 

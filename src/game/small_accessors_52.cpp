@@ -9,10 +9,7 @@ extern "C" void ChestSmash_ScriptChestHitTest(void);
 extern "C" s32 fn_8006F5B8(u8*);
 extern "C" void fn_801467D4(void);
 extern "C" s32 RegisterScriptFunc(char*, s32, void*);
-extern "C" char* strcpy(char*, char*);
-extern "C" void BrazierSymbol_UpdateRising(u8*, f32);
-extern "C" void BrazierSymbol_UpdateOrbiting(u8*, f32);
-extern "C" void BrazierSymbol_UpdateMovingBack(u8*, f32);
+
 extern "C" void RegisterGameScriptSigs(void);
 extern "C" BOOL ScriptDispatch(s32, u32, u32*, u32*);
 extern "C" s32 IngredientSelection_End(void);
@@ -20,9 +17,7 @@ extern "C" s32 IngredientSelection_GetKeyIngredient(void);
 extern "C" s32 IngredientSelection_GetSecondaryIngredient(void);
 extern "C" s32 IngredientSelection_GetPart(void);
 extern "C" s32 IngredientSelection_GetEnhancementDefect(void);
-extern "C" void IngredientSelection_SetErrorTransition(void);
-extern "C" void IngredientSelection_ClearErrorTransition(void);
-extern "C" u32 IngredientSelection_IsErrorTransition(void);
+
 extern "C" void SysInit(void);
 extern "C" void DCFlushRange(void*, u32);
 extern "C" void* fn_80330D80(s32);
@@ -43,13 +38,10 @@ extern "C" char* StrCopy(char*, char*);
 extern u8 lbl_80357950[];
 extern u8 lbl_80357FF0[];
 extern u8 lbl_8035A4B8[];
-extern u8 lbl_80358630[];
-extern u8 lbl_8035863C[];
-extern u8 lbl_80358648[];
-extern u8 lbl_80358654[];
+
 extern u8 lbl_805FB0A8[];
 extern u8 lbl_805FB0A9[];
-extern u8 gWorldState[];
+
 extern void* gQuestCounterState;
 extern "C" u8 sSirHeader[];
 extern u8* gSaveSystem;
@@ -85,19 +77,6 @@ extern "C" BOOL fn_8010CD18(s32 a3, s32 a4, u8* a5, u8* a6) {
     return ScriptDispatch(a3, (u32)a4, (u32*)a5, (u32*)a6);
 }
 
-// Battle labels and HUD.
-// 0x80040EFC
-extern "C" char* BattleSideLabel(s32 a3, u8* a4) {
-    if (a3 != 0) return strcpy((char*)a4, (char*)lbl_8035863C);
-    return strcpy((char*)a4, (char*)lbl_80358630);
-}
-
-// 0x80040F20
-extern "C" char* BattleRoleLabel(s32 a3, u8* a4) {
-    if (a3 == 0) return strcpy((char*)a4, (char*)lbl_80358654);
-    return strcpy((char*)a4, (char*)lbl_80358648);
-}
-
 // 0x80048A8C
 void ReleaseHUD(void) {
     u8 t = lbl_805FB0A9[0];
@@ -105,13 +84,6 @@ void ReleaseHUD(void) {
     if (t == 0) return;
     lbl_805FB0A9[0] = 0;
     ShowSelectionHUD();
-}
-
-// 0x8004E8D4
-extern "C" char* LimbSetPendingAnim(u8* a3, u8* a4, s32 a5) {
-    a3[0x38D] = (u8)a5;
-    a3[0x28C] = 1;
-    return strcpy((char*)(a3 + 0x28D), (char*)a4);
 }
 
 // 0x80074984
@@ -123,22 +95,6 @@ void LoadExperimentUI(s32 a3) {
 void HideQuestCounter(void) {
     if (*((u8*)gQuestCounterState + 0x1D) == 0) return;
     UIEvent_SendToScreen(0xA737B200u, 0xDB1E4D0Cu);
-}
-
-// Brazier symbols.
-// 0x8008E880
-void BrazierSymbolUpdateRising(void* a3) {  // lint:ok the callee is fn_8008D7C8 in the asm
-    BrazierSymbol_UpdateRising((u8*)a3, *(f32*)(gWorldState + 0xC));
-}
-
-// 0x8008E890
-void BrazierSymbolUpdateOrbiting(void* a3) {  // lint:ok the callee is fn_8008DF44 in the asm
-    BrazierSymbol_UpdateOrbiting((u8*)a3, *(f32*)(gWorldState + 0xC));
-}
-
-// 0x8008EC20
-void BrazierSymbolUpdateMovingBack(void* a3) {  // lint:ok the callee is fn_8008E340 in the asm
-    BrazierSymbol_UpdateMovingBack((u8*)a3, *(f32*)(gWorldState + 0xC));
 }
 
 // Entities and registers.
@@ -197,21 +153,6 @@ u32 GetSelectedPartForIngredients(void) {  // lint:ok the callee is fn_8011A00C 
 // 0x801124CC
 u32 GetEnhancementDefectForIngredients(void) {  // lint:ok the callee is fn_8011A014 in the asm
     return IngredientSelection_GetEnhancementDefect();
-}
-
-// 0x801124D0
-void IngredientSelectionSetErrorTransition(void) {  // lint:ok the callee is fn_8011A01C in the asm
-    IngredientSelection_SetErrorTransition();
-}
-
-// 0x801124D4
-void IngredientSelectionClearErrorTransition(void) {  // lint:ok the callee is fn_8011A028 in the asm
-    IngredientSelection_ClearErrorTransition();
-}
-
-// 0x801124E0
-s32 IngredientSelectionIsErrorTransition(void) {  // lint:ok the callee is fn_8011A034 in the asm
-    return IngredientSelection_IsErrorTransition();
 }
 
 // Multiplayer screens.

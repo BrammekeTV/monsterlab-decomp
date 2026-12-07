@@ -29,22 +29,6 @@ extern "C" u32 fn_801330D4(s32 a3, s32 a4, s32 a5) {
     return (u32)entry;
 }
 
-// 0x800B7400
-// Adds f1 * f2 to the float at +0x2D8 and returns the product.
-extern "C" f32 ArmWrestleArm_AddGaugeTotal2(u8* a3, f32 f1, f32 f2) {
-    f32 product = f1 * f2;
-    *(f32*)(a3 + 0x2D8) = *(f32*)(a3 + 0x2D8) + product;
-    return product;
-}
-
-// 0x800B7414
-// Adds f1 * f2 to the float at +0x2D4 and returns the product.
-extern "C" f32 ArmWrestleArm_AddGaugeTotal1(u8* a3, f32 f1, f32 f2) {
-    f32 product = f1 * f2;
-    *(f32*)(a3 + 0x2D4) = *(f32*)(a3 + 0x2D4) + product;
-    return product;
-}
-
 // 0x800E4260
 extern "C" f32 fn_800E4260(u8* a3) {
     return *(f32*)(a3 + 0x5C);

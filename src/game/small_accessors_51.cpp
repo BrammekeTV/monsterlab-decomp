@@ -5,7 +5,6 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 LT_SelectPartIndex(s32);
 extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
 extern "C" f32 MonsterRateHealth(u8*);
 extern "C" f32 MonsterRateEnergy(u8*);
@@ -20,8 +19,7 @@ extern "C" void Token_UpdateMove(u8*, f32);
 extern "C" void SpiritDrumsMidi_RegisterLoop(u8*, s32, s32);
 extern "C" u32 WeldingGun_ShookThisFrame(u8*);
 extern "C" void BrainChunk_UpdateFlight(u8*, s32, f32);
-extern "C" void BrazierWand_UpdateOrientation(u8*, f32);
-extern "C" s32 BrazierWand_AddSymbol(u8*, u8*);
+
 extern "C" void SawBlade_Place(u8*, u8*);
 extern "C" s32 VideoIsPal50(u8*);
 extern "C" void SoundVoice_ReleaseSound(s32);
@@ -62,8 +60,7 @@ extern "C" void StatusFlags_Clear(s32);
 extern "C" BOOL StatusFlags_Test(s32);
 extern "C" void fn_801F5814(s32);
 extern "C" s32 TriggerDoAction(void*, void*, void*);
-extern "C" void FrameFx_FlagById(void*, s32);
-extern "C" void fn_80162A70(u8*);
+
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
 extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
 extern "C" void SoundVoiceHandle_Release(s32);
@@ -74,7 +71,7 @@ extern "C" void AudioSetPaused(void*, int);
 extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
 extern u8* lbl_805FAF78;
-extern u8* gTroublescopeState;
+
 extern u8* lbl_805FB158;
 extern u8* gSaveSystem;
 extern u8* gDanceObject;
@@ -85,28 +82,22 @@ extern u8 gAudio[];
 extern void* gEventMgr;
 extern u8 gStrHanging[];
 extern f32 lbl_805FC890;
-extern f32 lbl_805FC8B0;
+
 extern f32 lbl_805FEB04;
 extern f32 lbl_805FEB4C;
-extern u8 gDefaultFsmTable[];
+
 extern u8 gScriptCtx[];
 extern u8 gNetPlayerData[];
 extern u8* lbl_805FB964;
 extern f32 lbl_805FB428;
 extern f32 lbl_805FEFF0;
-extern u8 gFrameFx[];
+
 extern u8 lbl_805FBBB1;
 extern u8 gSfxMuted;
 extern u8 lbl_805FB454;
 extern s32 gLoopingGroupSoundHandle;
 extern s32 gCurrentScreenHash;
 extern s32 gConnectionFlags;
-
-// Lightning Tower and Troublescope.
-// 0x8001C100
-void LT_ForceSelectPart(u32 a3) {  // lint:ok LT_SelectPartIndex is the target in the asm
-    LT_SelectPartIndex((s32)a3);
-}
 
 // 0x8001E3A4
 void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_8004D3F8 in the asm
@@ -149,53 +140,6 @@ f32 GetMonsterMadness(void) {
 // 0x8001E838
 f32 GetMaxPlayerMadness(void) {
     if (lbl_805FAF78 == 0) return lbl_805FC890;
-    return PlayerRankFraction();
-}
-
-// 0x8001F5CC
-f32 Troublescope_GetCurrentAttack(void) {
-    if (gTroublescopeState == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(gTroublescopeState + 4);
-    if (t == 0) return lbl_805FC8B0;
-    return MonsterRateAttack(t);
-}
-
-// 0x8001F5F0
-f32 Troublescope_GetCurrentDefense(void) {
-    if (gTroublescopeState == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(gTroublescopeState + 4);
-    if (t == 0) return lbl_805FC8B0;
-    return MonsterRateDefence(t);
-}
-
-// 0x8001F614
-f32 Troublescope_GetCurrentEnergy(void) {
-    if (gTroublescopeState == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(gTroublescopeState + 4);
-    if (t == 0) return lbl_805FC8B0;
-    return MonsterRateEnergy(t);
-}
-
-// 0x8001F638
-f32 Troublescope_GetCurrentHP(void) {
-    if (gTroublescopeState == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(gTroublescopeState + 4);
-    if (t == 0) return lbl_805FC8B0;
-    return MonsterRateHealth(t);
-}
-
-// 0x8001F65C
-f32 Troublescope_GetCurrentMadness(void) {
-    if (gTroublescopeState == 0) return lbl_805FC8B0;
-    u8* t = *(u8**)(gTroublescopeState + 4);
-    if (t == 0) return lbl_805FC8B0;
-    return MonsterRateMadness(t);
-}
-
-// 0x8001F680
-f32 Troublescope_GetMaxMadness(void) {
-    if (gTroublescopeState == 0) return lbl_805FC8B0;
-    if (*(u8**)(gTroublescopeState + 4) == 0) return lbl_805FC8B0;
     return PlayerRankFraction();
 }
 
@@ -244,18 +188,6 @@ s32 WeldingShakeThisFrame(ScriptCtx* a3) {  // lint:ok the callee is fn_8007C124
 // 0x80083444
 void BrainChunkUpdateThrow(u32 a3) {  // lint:ok the callee is fn_80082474 in the asm
     BrainChunk_UpdateFlight((u8*)(uintptr_t)a3, 0, *(f32*)(gWorldState + 0xC));
-}
-
-// 0x8008C8F0
-void BrazierWandUpdateMoving(void* a3) {  // lint:ok the callee is fn_8008BA80 in the asm
-    BrazierWand_UpdateOrientation((u8*)a3, *(f32*)(gWorldState + 0xC));
-}
-
-// 0x8008EB38
-s32 BrazierSymbolAddSymbolToWand(void* a3) {
-    u8* w = *(u8**)((u8*)a3 + 0x284);
-    if (w == 0) return 0;
-    return BrazierWand_AddSymbol(w, (u8*)a3);
 }
 
 // 0x800A1988
@@ -452,16 +384,6 @@ void AddToFloat(u32 a3, f32 f1) {
     fn_801E0004(gGame + 0x5C8, a3, f1);
 }
 
-// 0x80106C70
-void Level_SetBit(u32 a3, s32 a4) {
-    fn_801DFEA8(gGame + 0x6C8, (s32)a3, a4);
-}
-
-// 0x80106C88
-s32 Level_GetBit(u32 a3) {
-    return fn_801DFF00(gGame + 0x6C8, a3);
-}
-
 // 0x80106C9C
 void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_801DFF3C
     fn_801DFF3C(gGame + 0x6C8, (s32)a3, a4);
@@ -470,56 +392,6 @@ void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_
 // 0x80106CB4
 s32 Level_GetInt(u32 a3) {
     return fn_801DFF54(gGame + 0x6C8, (s32)a3);
-}
-
-// 0x80106CC8
-void Level_SetFloat(u32 a3, f32 f1) {
-    fn_801DFF74(gGame + 0x6C8, a3, f1);
-}
-
-// 0x80106CDC
-f32 Level_GetFloat(u32 a3) {
-    return fn_801DFF9C(gGame + 0x6C8, a3);
-}
-
-// 0x80106CF0
-void Level_AddToInt(u32 a3, s32 a4) {
-    fn_801DFFCC(gGame + 0x6C8, (s32)a3, a4);
-}
-
-// 0x80106D08
-void Level_AddToFloat(u32 a3, f32 f1) {
-    fn_801E0004(gGame + 0x6C8, a3, f1);
-}
-
-// 0x80106E5C
-s32 FSM_GetBit(ScriptCtx* a3, u32 a4) {
-    u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF00(t != 0 ? t : gDefaultFsmTable, a4);
-}
-
-// 0x80106E80
-void FSM_SetInt(ScriptCtx* a3, u32 a4, s32 a5) {  // lint:ok callers ignore the result of fn_801DFF3C
-    u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    fn_801DFF3C(t != 0 ? t : gDefaultFsmTable, (s32)a4, a5);
-}
-
-// 0x80106EA4
-s32 FSM_GetInt(ScriptCtx* a3, u32 a4) {
-    u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF54(t != 0 ? t : gDefaultFsmTable, (s32)a4);
-}
-
-// 0x80106EEC
-f32 FSM_GetFloat(ScriptCtx* a3, u32 a4) {
-    u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    return fn_801DFF9C(t != 0 ? t : gDefaultFsmTable, a4);
-}
-
-// 0x80106F34
-void FSM_AddToFloat(ScriptCtx* a3, u32 a4, f32 f1) {
-    u8* t = (a3 != 0) ? *(u8**)((u8*)a3 + 0x58) : 0;
-    fn_801E0004(t != 0 ? t : gDefaultFsmTable, a4, f1);
 }
 
 // Entity pools and waypoints.
@@ -619,19 +491,9 @@ BOOL DidOpponentCancelDuringPreparing(void) {
     return (gConnectionFlags & 0x10) != 0;
 }
 
-// 0x80140AE4
-BOOL BattleRequestNoMonsters(void) {
-    return StatusFlags_Test(0x400);
-}
-
 // 0x80140AEC
 void ClearNoMonstersFlag(void) {
     StatusFlags_Clear(0x400);
-}
-
-// 0x80140AF4
-BOOL BattleRequestOk(void) {
-    return StatusFlags_Test(0x800);
 }
 
 // 0x80140AFC
@@ -679,17 +541,6 @@ BOOL IsNetThreadRunning(void) {
 void SpecialAlertBoxGone(void) {
     lbl_805FB454 = 1;
     StatusFlags_Set(0x140);
-}
-
-// Global sounds and effects.
-// 0x801DBDB4
-void FrameFxStop(u32 a3) {
-    FrameFx_FlagById(gFrameFx, (s32)a3);
-}
-
-// 0x801DBDC4
-void FrameFxStopAll(void) {
-    fn_80162A70(gFrameFx);
 }
 
 // 0x801DC19C

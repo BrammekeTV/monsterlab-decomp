@@ -1986,3 +1986,261 @@ void BrazierWand_PlaceAtScreenPoint(u8* p, f32 x, f32 y) {
     }
 }
 }
+
+extern "C" {
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);                  // 0x800690D4 (base ctor)
+
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
+
+void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
+
+void  Brazier_Init(u8* self);                                          // 0x80086F84
+
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F61AC
+
+u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                     // 0x801F9544
+
+void GameFlowSignal(s32 id, s32 arg1, s32 arg2);            // 0x8000C7F4
+}
+
+extern "C" s32 BrazierWand_FlickSymbols(u8*);
+
+extern "C" s32 BrazierWand_AddSymbol(u8*, u8*);
+
+extern "C" void BrazierSymbol_UpdateRising(u8*, f32);
+
+extern "C" void BrazierSymbol_UpdateOrbiting(u8*, f32);
+
+extern "C" void BrazierSymbol_UpdateMovingBack(u8*, f32);
+
+extern "C" {
+// 0x80086BE8
+// Constructor for an experiment object (vtable lbl_8035B830): base setup, two controller-bound
+// sub-objects (+0x3C0, +0x730), a large zeroed state block (+0x94..+0x34F), default 320x240 / 1.0
+// and 0.05 float fields, then the follow-up init.
+u8* Brazier_Construct(u8* arg0) {
+    ExperimentBase_Construct(arg0, 8);
+    *(s32*)(arg0 + 0x90) = 0;
+    *(void**)(arg0 + 0x4) = (void*)lbl_8035B830;
+    *(s32*)(arg0 + 0x350) = 0;
+    *(s32*)(arg0 + 0x354) = 0;
+    *(f32*)(arg0 + 0x3A8) = 0.0f;
+    *(s32*)(arg0 + 0x3AC) = 0;
+    *(s32*)(arg0 + 0x3B0) = 0;
+    *(f32*)(arg0 + 0x3B4) = 0.0f;
+    *(s32*)(arg0 + 0x3B8) = 0;
+    *(f32*)(arg0 + 0x3BC) = 0.0f;
+    ScreenspacePositionDetector_Construct(arg0 + 0x3C0, *(s32*)(gScriptCtx + 0x38));
+    *(s32*)(arg0 + 0x494) = 0;
+    *(f32*)(arg0 + 0x484) = 0.0f;
+    *(f32*)(arg0 + 0x488) = 0.0f;
+    *(f32*)(arg0 + 0x48C) = 0.0f;
+    *(f32*)(arg0 + 0x490) = 0.0f;
+    *(s32*)(arg0 + 0x498) = 0;
+    *(s32*)(arg0 + 0x49C) = 0;
+    *(s32*)(arg0 + 0x4A0) = 0;
+    *(s32*)(arg0 + 0x4A4) = 0;
+    *(s32*)(arg0 + 0x4A8) = 5;
+    *(f32*)(arg0 + 0x4AC) = 0.0f;
+    SpikeRecognizer_Construct(arg0 + 0x730, *(s32*)(gScriptCtx + 0x38));
+    *(u8*)(arg0 + 0x7E4) = 0;
+    *(f32*)(arg0 + 0x7E8) = 0.0f;
+    *(s32*)(arg0 + 0x7EC) = 0;
+    for (s32 o = 0x80C; o <= 0x828; o += 4) *(s32*)(arg0 + o) = 0;
+    *(f32*)(arg0 + 0x82C) = 320.0f;
+    *(f32*)(arg0 + 0x830) = 240.0f;
+    *(f32*)(arg0 + 0x834) = 1.0f;
+    for (s32 o = 0x94; o < 0x350; o += 4) *(s32*)(arg0 + o) = 0;
+    for (s32 o = 0; o < 10; o++) {
+        *(s32*)(arg0 + 0x358 + o * 4) = 0;
+        *(f32*)(arg0 + 0x380 + o * 4) = 0.05f;
+    }
+    Brazier_Init(arg0);
+    fn_80075264(arg0, 0x378);
+    *(s32*)(arg0 + 0x8) = 0x29D;
+    *(s32*)(arg0 + 0xC) = 0x29E;
+    *(u32*)(arg0 + 0x30) = 0xF0A517D5u;
+    *(u32*)(arg0 + 0x34) = 0x69AC466Fu;
+    return arg0;
+}
+}
+
+// 0x80087BD4
+extern "C" void Brazier_OnIntroExit(void) {
+    EventSendTo(gEventMgr, 0x016A38A5, (void*)0, 0xF15918A6, 0, 0);
+}
+
+// 0x80087EAC
+extern "C" void Brazier_BeginSuccess(u8* a3) {
+    f32 t0 = lbl_805FD928;
+    *(f32*)(a3 + 0x8c) = t0;
+}
+
+extern "C" {
+// 0x80087EB8
+// Adds dt to the timer at +0x8c; when it reaches lbl_805FD934, signals the game flow.
+void Brazier_UpdateSuccess(u8* p, f32 dt) {
+    f32 v = *(f32*)(p + 0x8c) + dt;
+    *(f32*)(p + 0x8c) = v;
+    if (v >= lbl_805FD934) GameFlowSignal((s32)0x88C6E941u, 0, 0);
+}
+}
+
+// 0x80087EF0
+extern "C" void Brazier_BeginFailure(u8* a3) {
+    f32 t0 = lbl_805FD928;
+    *(f32*)(a3 + 0x8c) = t0;
+}
+
+extern "C" {
+// 0x80087EFC
+// Adds dt to the timer at +0x8c; when it reaches lbl_805FD940, signals the game flow.
+void Brazier_UpdateFailure(u8* p, f32 dt) {
+    f32 v = *(f32*)(p + 0x8c) + dt;
+    *(f32*)(p + 0x8c) = v;
+    if (v >= lbl_805FD940) GameFlowSignal((s32)0x88C6E941u, 0, 0);
+}
+}
+
+// 0x80087FF4
+extern "C" f32 Brazier_GetScore(u8* a3) {
+    return *(f32*)(a3 + 0x484);
+}
+
+extern "C" {
+// 0x8008B430
+// Constructor: base ctor, vtable, then the 3x3 grid of slot positions (screen layout with 5% side
+// margins, 5% top and 20% bottom) and their orientation quats from nine Euler triples.
+u8* BrazierWand_Construct(u8* arg0, s32 a, void* params, s32 b) {
+    Entity_Prop_Construct(arg0, a, params, b);
+    *(void**)arg0 = lbl_8035B8F0;
+    *(s32*)(arg0 + 0x264) = -1;
+    *(u8*)(arg0 + 0x268) = 1;
+    *(f32*)(arg0 + 0x26C) = 0.0f;
+    *(f32*)(arg0 + 0x270) = 0.0f;
+    *(f32*)(arg0 + 0x274) = 0.0f;
+    *(f32*)(arg0 + 0x278) = 1.0f;
+    *(f32*)(arg0 + 0x27C) = 0.0f;
+    *(f32*)(arg0 + 0x280) = 0.0f;
+    *(f32*)(arg0 + 0x284) = 0.0f;
+    *(f32*)(arg0 + 0x288) = 0.0f;
+    *(f32*)(arg0 + 0x28C) = 1.0f;
+    *(u8*)(arg0 + 0x290) = 0;
+    *(s32*)(arg0 + 0x35C) = 0;
+    *(s32*)(arg0 + 0x360) = -1;
+    *(s32*)(arg0 + 0x364) = 0;
+    *(s32*)(arg0 + 0x368) = 0;
+    *(s32*)(arg0 + 0x36C) = -1;
+    *(s32*)(arg0 + 0x370) = 0;
+    *(s32*)(arg0 + 0x374) = 0;
+    *(s32*)(arg0 + 0x378) = 0;
+    *(s32*)(arg0 + 0x4CC) = 0;
+
+    f32 W = (f32)gScreenWidth;
+    f32 H = (f32)gScreenHeight;
+    f32 L = (5.0f * W) / 100.0f;
+    f32 R = (5.0f * W) / 100.0f;
+    f32 T = (5.0f * H) / 100.0f;
+    f32 B = (20.0f * H) / 100.0f;
+    f32 cw = ((W - L) - R) / 3.0f;
+    f32 ch = ((H - T) - B) / 3.0f;
+    f32 halfw = cw * 0.5f;
+    f32 halfh = ch * 0.5f;
+    f32 col0 = L + halfw;
+    f32 col1 = halfw + (L + cw);
+    f32 col2 = halfw + (L + (2.0f * cw));
+    f32 row0 = T + halfh;
+    f32 row1 = halfh + (T + ch);
+    f32 row2 = halfh + (T + (2.0f * ch));
+    // slot i: quat at +0x37C + i * 0x18, screen position (x, y) at +0x38C + i * 0x18
+    *(f32*)(arg0 + 0x38C) = col0;  *(f32*)(arg0 + 0x390) = row0;
+    *(f32*)(arg0 + 0x3A4) = col1;  *(f32*)(arg0 + 0x3A8) = row0;
+    *(f32*)(arg0 + 0x3BC) = col2;  *(f32*)(arg0 + 0x3C0) = row0;
+    *(f32*)(arg0 + 0x3D4) = col0;  *(f32*)(arg0 + 0x3D8) = row1;
+    *(f32*)(arg0 + 0x3EC) = col1;  *(f32*)(arg0 + 0x3F0) = row1;
+    *(f32*)(arg0 + 0x404) = col2;  *(f32*)(arg0 + 0x408) = row1;
+    *(f32*)(arg0 + 0x41C) = col0;  *(f32*)(arg0 + 0x420) = row2;
+    *(f32*)(arg0 + 0x434) = col1;  *(f32*)(arg0 + 0x438) = row2;
+    *(f32*)(arg0 + 0x44C) = col2;  *(f32*)(arg0 + 0x450) = row2;
+
+    // Euler angle triples (x, y, z) at +0x454 + i * 0xC
+    static const f32 kEuler[9][3] = {
+        { -0.33333334f, 0.0f, 0.7777778f },
+        { -0.22222222f, 0.0f, 0.0f },
+        { -0.33333334f, 0.0f, -0.7777778f },
+        { -0.8888889f, 0.0f, 0.8888889f },
+        { -0.8888889f, 0.0f, 0.0f },
+        { -0.8888889f, 0.0f, -0.8888889f },
+        { -0.6666667f, 0.0f, 0.5f },
+        { -0.6666667f, 0.0f, 0.0f },
+        { -0.6666667f, 0.0f, -0.5f },
+    };
+    for (s32 i = 0; i < 9; i++) {
+        *(f32*)(arg0 + 0x454 + i * 0xC + 0x0) = kEuler[i][0];
+        *(f32*)(arg0 + 0x454 + i * 0xC + 0x4) = kEuler[i][1];
+        *(f32*)(arg0 + 0x454 + i * 0xC + 0x8) = kEuler[i][2];
+    }
+    for (s32 i = 0; i < 9; i++) {
+        EulerToQuat((Quat*)(arg0 + 0x37C + i * 0x18), (const Vec3*)(arg0 + 0x454 + i * 0xC));
+    }
+    return arg0;
+}
+}
+
+// 0x8008C8EC
+void BrazierWandFlickSymbols(void* a3) {  // lint:ok BrazierWand_FlickSymbols is fn_8008C204 in the asm
+    BrazierWand_FlickSymbols((u8*)a3);
+}
+
+// 0x8008C8F0
+void BrazierWandUpdateMoving(void* a3) {  // lint:ok the callee is fn_8008BA80 in the asm
+    BrazierWand_UpdateOrientation((u8*)a3, *(f32*)(gWorldState + 0xC));
+}
+
+// Brazier minigame.
+// 0x8008C9CC
+void BrazierWandSetIdle(void* a3) { *(s32*)((u8*)a3 + 0x264) = 0; }
+
+// Brazier symbols.
+// 0x8008E880
+void BrazierSymbolUpdateRising(void* a3) {  // lint:ok the callee is fn_8008D7C8 in the asm
+    BrazierSymbol_UpdateRising((u8*)a3, *(f32*)(gWorldState + 0xC));
+}
+
+// 0x8008E890
+void BrazierSymbolUpdateOrbiting(void* a3) {  // lint:ok the callee is fn_8008DF44 in the asm
+    BrazierSymbol_UpdateOrbiting((u8*)a3, *(f32*)(gWorldState + 0xC));
+}
+
+// 0x8008E8B8
+void BrazierSymbolDestroyed(void* a3) { *(s32*)((u8*)a3 + 0x264) = 7; }
+
+// 0x8008EB38
+s32 BrazierSymbolAddSymbolToWand(void* a3) {
+    u8* w = *(u8**)((u8*)a3 + 0x284);
+    if (w == 0) return 0;
+    return BrazierWand_AddSymbol(w, (u8*)a3);
+}
+
+// 0x8008EC20
+void BrazierSymbolUpdateMovingBack(void* a3) {  // lint:ok the callee is fn_8008E340 in the asm
+    BrazierSymbol_UpdateMovingBack((u8*)a3, *(f32*)(gWorldState + 0xC));
+}
+
+// 0x8008EC30
+void BrazierSymbolSetSymbolOccupied(void* a3) { *(s32*)((u8*)a3 + 0x264) = 2; }
+
+// Brazier, Reactor, GrowJuice and Stitching.
+// 0x8008EC3C
+s32 BrazierSymbolIsReadyToMoveBack(void* a3) {
+    s32 v = *(s32*)((u8*)a3 + 0x2D8);
+    if (v > 0) {
+        *(s32*)((u8*)a3 + 0x2D8) = v - 1;
+        return *(s32*)((u8*)a3 + 0x2D8);
+    }
+    *(s32*)((u8*)a3 + 0x2D8) = 0;
+    return *(s32*)((u8*)a3 + 0x2D8);
+}
+
+// 0x8008ED10
+s32 BrazierSymbolIsThrowTrailAttached(void* a3) { return *((u8*)a3 + 0x310); }

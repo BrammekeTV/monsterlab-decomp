@@ -5,8 +5,7 @@
 
 extern "C" {
 void   DCFlushRange(void* addr, u32 size);
-s32    OSDisableInterrupts(void);                                  // 0x802393C4
-s32    OSRestoreInterrupts(s32 level);                             // 0x802393EC
+
 u8     SCGetAspectRatio(void);                                     // 0x8026A9D8: 1 = 16:9
 void   fn_802050B0(void* tmp, s32 n, s32 size);                    // 0x802050B0
 void   fn_80205134(u8* buf, void* tmp, s32 size, s32 a, s32 b);    // 0x80205134
@@ -28,7 +27,7 @@ void   GXSetZMode(s32 a, s32 b, s32 c);                           // 0x8024DF80
 void   GXSetProjection(f32* mtx, s32 a);                               // 0x8024E1D0
 void   GXLoadPosMtxImm(f32* mtx, s32 a);                               // 0x8024E280
 void   GXSetCurrentMtx(s32 a);                                         // 0x8024E328
-extern u8 gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
+
 }
 
 // Smallest power of two above v (v is not a power of two here): 1 << (32 - cntlzw(v)).
@@ -146,34 +145,6 @@ s32 SegmentVsTriangles(f32* org, f32* end, u8* tri, s32 count, f32* out) {
         return 1;
     }
     return 0;
-}
-
-// 0x80200494
-// Sets a sound voice's volume ramp (voice slot index at +8): stores the target params, the
-// delta from the old value, and a 0..23 step derived from where `pos` falls in the range at
-// +0x3C..+0x40 (only in its upper half).
-void SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d) {
-    u8* voice = gVoiceSlots + (*(u32*)(obj + 0x8) * 0x114);
-    f32 old = *(f32*)(voice + 0x34);
-    s32 level = OSDisableInterrupts();
-    *(f32*)(voice + 0x2C) = a;
-    *(f32*)(voice + 0x30) = b;
-    u32 step = 0;
-    *(f32*)(voice + 0x34) = d;
-    *(f32*)(voice + 0x38) = old - d;
-    *(s32*)(voice + 0x3C) = 1;
-    f32 lo = *(f32*)(obj + 0x3C);
-    f32 hi = *(f32*)(obj + 0x40);
-    f32 rel = c - lo;
-    f32 range = hi - lo;
-    f32 mid = (f32)((f64)lo + 0.5 * (f64)range);
-    if (range > 0.0f && rel > mid) {
-        step = FloatToU32(23.0f * ((rel - mid) / range));
-        if (step > 0x17u) step = 0x17;
-    }
-    *(u32*)(voice + 0x80) = step;
-    *(s32*)(voice + 0x84) = 1;
-    OSRestoreInterrupts(level);
 }
 
 // 0x80205208

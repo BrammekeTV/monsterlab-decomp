@@ -5,8 +5,7 @@
 #include "game/part.h"
 
 extern "C++" u8 gFlag805FB948;
-extern "C++" u8 gSirLoader[];
-extern "C" MEMAllocator gSysAllocator;
+
 extern "C++" u8* gWorldState;
 extern "C++" s32 gZoneResourceSize;
 
@@ -16,7 +15,6 @@ typedef void (*VFn)(void* self, ...);
 typedef u8* (*VFnPtr)(void* self, ...);
 
 extern "C" {
-void*  IdPoolNext(void* pool);                                 // 0x801E6EB0
 
 void   LabReleasePart(u8* inv, PartInstance* p);
 int    SysSprintf(char* buf, const char* fmt, ...);
@@ -35,15 +33,9 @@ void   ScreenText_Flush(void);                                      // 0x8012189
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 
 extern u8  gScriptCtx[];
-extern u8  gTextureSlots[];
+
 extern u8  gInput[];
 
-extern s32 lbl_805FB22C;
-extern s32 gNextTextureSlot;
-extern s32 gTextureSlotsInUse;
-extern u8  lbl_805FB228;
-extern u8* gTextureLoadBuffer;
-extern u8* lbl_805FB224;
 extern s32 lbl_805FBB38;
 
 extern const char lbl_805F8EC0[];
@@ -52,33 +44,12 @@ extern const char lbl_805F8ECC[];
 extern const char lbl_805F8ED0[];
 extern const char lbl_805F8ED4[];
 extern const char lbl_805F8ED8[];
-extern const char gIdNameFormat[];
+
 extern const char lbl_805F9178[];
 
 extern const char gStrEndTest[];
 
 extern const char gStrNotFoundUpper[];
-
-// Fills the 0x7D0-entry id table (0x40 bytes each) and resets the table flags.
-// arg5 is the caller's r5 (not set in these functions), passed on to SysSprintf.
-static void ResetIdTable(s32 arg5) {
-    u8* rec = gTextureSlots;
-    s32 i = 0;
-
-    gNextTextureSlot = 1;
-    lbl_805FB22C = 1;
-    gTextureSlotsInUse = 0;
-    lbl_805FB228 = 0;
-    do {
-        *(void**)(rec + 0x0) = IdPoolNext(gSirLoader);
-        *(s32*)(rec + 0x4) = 0;
-        *(s32*)(rec + 0x38) = 0;
-        SysSprintf((char*)(rec + 0x8), gIdNameFormat, arg5);
-        i += 1;
-        *(s32*)(rec + 0x3C) = 0;
-        rec += 0x40;
-    } while (i < 0x7D0);
-}
 
 // 0x801091EC
 // Formats a value into buf with one of the 0x805F8Exx formats, selected by kind (default: ED8).
@@ -94,28 +65,6 @@ s32 FormatLocalizedName(u8* buf, s32 val, s32 kind) {
         return SysSprintf((char*)buf, lbl_805F8EC0, val, lbl_805F8ED4);
     default:
         return SysSprintf((char*)buf, lbl_805F8ED8, val);
-    }
-}
-
-// 0x80109A20
-// Resets the voice id table and allocates the 0xC0000-byte block on first use.
-void VoiceIdTable_Init(s32 arg5) {
-    ResetIdTable(arg5);
-    if (gTextureLoadBuffer == NULL) {
-        u8* p = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0xC0000);
-        lbl_805FB224 = p;
-        gTextureLoadBuffer = p;
-    }
-}
-
-// 0x80109AE0
-// Resets the voice id table and frees the block allocated by VoiceIdTable_Init.
-void VoiceIdTable_Shutdown(s32 arg5) {
-    ResetIdTable(arg5);
-    if (gTextureLoadBuffer != NULL) {
-        MEMFreeToAllocator(&gSysAllocator, lbl_805FB224);
-        gTextureLoadBuffer = NULL;
-        lbl_805FB224 = NULL;
     }
 }
 

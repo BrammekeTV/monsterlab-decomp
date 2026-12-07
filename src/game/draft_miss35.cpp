@@ -13,8 +13,6 @@ extern "C" {
 extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_modpatch.cpp)
 }
 
-extern "C++" void UpdateAllZoneEntities(void);  // 0x80010228 (C++ linkage, defined in game_flow.cpp)
-
 typedef void (*CamModeFn)(void*, s32);            // camera vtable + 0xC
 typedef void (*CamLookFn)(void*, f32*, f32*);     // camera vtable + 0x2C
 typedef void (*CamBlendFn)(void*, f32);           // camera vtable + 0x30
@@ -32,7 +30,7 @@ u8*    ObjRefDtor(u8* ref, s32 flags);                                // 0x800D5
 u32    PadGetHeld(s32 chan);                                          // 0x801B9B98
 s32    PartActionStat0(PartInstance* p, u32 actionKey);               // 0x8021DBE8
 s32    PartActionStat1(PartInstance* p, u32 actionKey);               // 0x8021DE10
-BOOL   PartAllowedAtRank(void* coll, s32 defIndex, s32 tier);         // 0x802191CC
+
 s32    PartComputeActionCost(PartInstance* p, u32 actionKey, void* monster);  // 0x8021E6EC (really returns f32)
 void   PartDestroy(PartInstance* p, s32 del);                         // 0x8021D374
 void   PartInit(PartInstance* p);                                     // 0x8021D320
@@ -43,10 +41,7 @@ void   TargetListDecode(void* t, const u32* mask, s32 side);          // 0x80216
 void*  TargetListDestroy(void* t, s32 del);                           // 0x80216200
 void   TargetListInit(void* t);                                       // 0x802161DC
 s32    WorldGetPhase(void* world);                                    // 0x800D83A8
-s32    fn_8006C664(u8* obj);                                          // 0x8006C664
-void   Prop_SetHighlight(u8* obj, s32 state);                               // 0x8006C66C
-void   Prop_ClearHighlight(u8* obj);                                          // 0x8006C6AC
-void   fn_8006CB54(u8* out, u8* obj);                                 // 0x8006CB54 (writes a vec3)
+
 void   Entity_GetOrientationAxes(void* cam, f32* a, f32* b, f32* c);                // 0x800DB370
 s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                           // 0x801088F0
 u32    fn_80114E14(void);                                             // 0x80114E14
@@ -57,7 +52,7 @@ void   fn_801EF070(u8* heap, void* p);                                // 0x801EF
 
 extern u8      gGame[];                // 0x803B53A0
 extern u8*     gGlobalSettings;        // 0x805FB7A4 (pointer to the settings block)
-extern void*   gLab;                   // 0x805FBBC8
+
 extern void*   gObjDb;                 // 0x805FB180
 
 extern u8      gScriptCtx[];         // 0x803C4298 (+4: camera object, +0x38 controller)
@@ -69,7 +64,7 @@ extern u8      gGameRunning;           // 0x805FB211
 
 extern s32*    lbl_805FB7A0;           // 0x805FB7A0 (per-pool allocation counters)
 extern u8      sMemPoolObj[];         // 0x805FB7A8 (+4: second heap enabled)
-extern u8*     gSaveSystem;           // 0x805FBBE0 (save block pointer)
+
 }
 
 // Copies the PartDef image word by word, as the original does.
@@ -184,82 +179,6 @@ static s32 PartActionIsTarget(s32 a0, s32 a1, s32 second) {
 }
 
 extern "C" {
-
-// 0x8001D4FC
-// Refreshes the highlight state of the five part slots of the selection screen: a slot whose
-// current part is not allowed at the monster's rank is shown as state 7 (6 when not selected),
-// the selected slot gets state 5, others none. Then moves each slot's marker to its object.
-void LT_RefreshSlotHighlights(u8* mgr) {
-    u8* p;
-    s32 i;
-    s32 want;
-    s32 other;
-    s32 pid;
-    s32 cnt;
-    s32 pos;
-    u8* rec;
-    u8* obj28;
-    u8* obj27;
-    u8* attach;
-    f32 v[4];
-
-    if (*(s32*)mgr != 0) {
-        p = mgr;
-        for (i = 0; i < 5; i++) {
-            want = 5;
-            other = -1;
-            cnt = *(s32*)(p + 0x1A0);
-            obj27 = *(u8**)(p + 0x1A8);
-            obj28 = *(u8**)(*(u8**)mgr + i * 4 + 0xC50);
-            if (cnt > 0 && (pos = *(s32*)(p + 0x198)) < cnt) {
-                pid = *(s32*)(p + pos * 4 + 8);
-            } else {
-                pid = -1;
-            }
-            if (pid >= 0 && pid < *(s32*)(gSaveSystem + 0x10EC)) {
-                rec = *(u8**)(gSaveSystem + pid * 4 + 0xA58);
-                if (rec != NULL && PartAllowedAtRank(gLab, *(s32*)rec, *(u8*)(rec + 0x11) - 1) == 0) {
-                    want = 7;
-                    other = 6;
-                }
-            }
-            if (*(s32*)(mgr + 0xA80) == i) {
-                if (obj28 != NULL && want != fn_8006C664(obj28)) {
-                    Prop_SetHighlight(obj28, want);
-                }
-                if (obj27 != NULL && want != fn_8006C664(obj27)) {
-                    Prop_SetHighlight(obj27, want);
-                }
-            } else {
-                if (obj28 != NULL && other != fn_8006C664(obj28)) {
-                    if (other != -1) {
-                        Prop_SetHighlight(obj28, other);
-                    } else {
-                        Prop_ClearHighlight(obj28);
-                    }
-                }
-                if (obj27 != NULL && other != fn_8006C664(obj27) && fn_8006C664(obj27) != 8) {
-                    if (other != -1) {
-                        Prop_SetHighlight(obj27, other);
-                    } else {
-                        Prop_ClearHighlight(obj27);
-                    }
-                }
-            }
-            if (obj27 != NULL) {
-                fn_8006CB54((u8*)v, obj27);
-                v[3] = 1.0f;
-                attach = *(u8**)(obj27 + 0x90);
-                *(f32*)(attach + 0x38) = v[0];
-                *(f32*)(attach + 0x3C) = v[1];
-                *(f32*)(attach + 0x40) = v[2];
-                *(f32*)(attach + 0x44) = v[3];
-            }
-            p += 0x1A4;
-        }
-        UpdateAllZoneEntities();
-    }
-}
 
 // 0x801D4790
 // Heap-ownership check for pointer p: 1 when the block lies in the tracked heap (and bumps the
@@ -434,27 +353,6 @@ void MoveEntityToLocation(u32 a0, f32 a1, f32 a2, f32 a3) {
     *(u32*)(rec + 0x20) |= 0x4000;
     rec = *(u8**)(ent + 0x4);
     *(u32*)(rec + 0x20) |= 0x10000000;
-}
-
-// 0x801243B8
-// Rotates vec3 *in by the 3x3 basis stored column-wise in the matrix (columns at +0x0, +0xC and
-// +0x18). When the second column points almost straight down (-m[5] > 0.9) the second and
-// third columns are swapped (third negated) to avoid a degenerate basis.
-void MtxMultVec(const f32* m, const Vec3* in, Vec3* out) {
-    f32 x = in->x;
-    f32 y = in->y;
-    f32 z = in->z;
-    f32 d = (m[5] * -1.0f) + ((m[3] * -0.0f) + (m[4] * -0.0f));
-
-    if (d > 0.9f) {
-        out->x = ((-m[3]) * z) + ((m[0] * x) + (m[6] * y));
-        out->y = ((-m[4]) * z) + ((m[1] * x) + (m[7] * y));
-        out->z = ((-m[5]) * z) + ((m[2] * x) + (m[8] * y));
-        return;
-    }
-    out->x = (m[6] * z) + ((m[0] * x) + (m[3] * y));
-    out->y = (m[7] * z) + ((m[1] * x) + (m[4] * y));
-    out->z = (m[8] * z) + ((m[2] * x) + (m[5] * y));
 }
 
 // 0x80122BD8

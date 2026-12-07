@@ -6,24 +6,21 @@ u32   StringHash(const char* s);                              // 0x801EB704
 void* MemAllocDefault(u32 size);                              // 0x801D4650
 void* ObjAlloc(u32 size);                                     // 0x801D4414
 
-void  Basis_Orthonormalize(f32* m);                                    // 0x80144C60
-void  fn_8016E304(void* cam);                                 // 0x8016E304
 u8*   SgModel_Clone(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
 
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
-void  EffectItem_Detach(u8* item, u8* mgr);                         // 0x801C7E9C
+
 void  fn_801C9B60(u8* p, f32 dt);                             // 0x801C9B60
 void  ParticleEmitter_UpdateParticles(u8* node, u8* mgr, f32 dt);                           // 0x801CD790
-void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                 // 0x801D6A4C
+
 s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b);                                      // 0x801DA34C (callback stored below)
 
 void  NodePool_FreeItem(void* list, void* item);                    // 0x801EBA20
 u32   strlen(const char* s);
 void* memset(void* p, int c, unsigned long n);
 
-extern u32 gViewMatrixMode;                                      // 0x805F9614
 extern u8  gHashMoveEntityTaskCached;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
 extern s32 lbl_805FB750;                                      // 0x805FB750
 
@@ -31,41 +28,6 @@ extern u32 gHashMoveEntityTask;                                      // 0x806011
 extern f32 lbl_805FFB68;                                      // 0x805FFB68
 extern f32 lbl_805FFB70;                                      // 0x805FFB70
 extern f32 lbl_805FFE18;                                      // 0x805FFE18
-
-// 0x801C79E4
-// Releases the items of slot `slot` from the owner's list, clears the slot at +0x28+slot*4 and, if it
-// was the current slot (+0x24), picks the nearest used slot (searching down first, then up), else slot 0.
-void Challenge_ReleaseSlot(u8* p, s32 slot) {
-    u8* list = *(u8**)(p + 0x18);
-    if (list != NULL) {
-        u8* link = *(u8**)(list + 0x14);
-        u8* node = link ? link + 8 : NULL;
-        while (node != NULL) {
-            u8* l = *(u8**)(node - 4);
-            u8* next = l ? l + 8 : NULL;
-            if (slot == *(s32*)(node + 0x7c)) EffectItem_Detach(node, p);
-            node = next;
-        }
-    }
-    *(s32*)(p + 0x28 + slot * 4) = -1;
-    s32 cur = *(s32*)(p + 0x24);
-    if (cur == slot) {
-        for (s32 i = cur - 1; i >= 0; i--) {
-            if (*(s32*)(p + 0x28 + i * 4) != -1) {
-                *(s32*)(p + 0x24) = i;
-                return;
-            }
-        }
-        for (s32 i = cur + 1; i < 2; i++) {
-            if (*(s32*)(p + 0x28 + i * 4) != -1) {
-                *(s32*)(p + 0x24) = i;
-                return;
-            }
-        }
-        *(s32*)(p + 0x24) = 0;
-        *(s32*)(p + 0x28) = 1;
-    }
-}
 
 // 0x801B8040
 // Initializes a MoveEntityTask: from point (a), to point (b), duration dur (+0x28 = 1/dur), mode flag, owner.
@@ -183,44 +145,6 @@ s32 fn_80173568(u8* p) {
     u8* blk = *(u8**)(p + 0x68);
     if (blk != NULL) size += (s32)fn_80184278(blk);
     return size;
-}
-
-// 0x801D6E4C
-// Builds a camera matrix (12 floats) from the 3x4 source at m: reorders the rows, runs Basis_Orthonormalize on
-// them, negates rows 0 and 2, and hands the result to fn_8016E304. With the flag at gViewMatrixMode set,
-// defers to Camera_BuildViewMatrix instead.
-void Camera_BuildMatrix(u8* unused, f32* m, f32* cam) {
-    f32 t[12];
-    if (gViewMatrixMode != 0) {
-        Camera_BuildViewMatrix(cam, m);
-        return;
-    }
-    t[3] = m[6];
-    t[4] = m[7];
-    t[5] = m[8];
-    t[0] = m[3];
-    t[1] = m[4];
-    t[2] = m[5];
-    t[6] = m[0];
-    t[7] = m[1];
-    t[8] = m[2];
-    t[9] = m[9];
-    t[10] = m[10];
-    t[11] = m[11];
-    Basis_Orthonormalize(t);
-    cam[0] = -t[0];
-    cam[1] = -t[1];
-    cam[2] = -t[2];
-    cam[3] = t[3];
-    cam[4] = t[4];
-    cam[5] = t[5];
-    cam[6] = -t[6];
-    cam[7] = -t[7];
-    cam[8] = -t[8];
-    cam[9] = t[9];
-    cam[10] = t[10];
-    cam[11] = t[11];
-    fn_8016E304(cam);
 }
 
 // 0x801C3C2C

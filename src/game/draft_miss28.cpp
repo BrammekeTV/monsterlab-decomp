@@ -27,8 +27,7 @@ BOOL  StatusFlags_Test(s32 flags);
 u32    fn_8021EFE8(u8* a3);
 
 extern u8*    gSaveSystem;          // 0x805FBBE0
-extern u8     gWorldState[];
-extern "C++" s32    gZoneResourceSize;
+
 extern s32    lbl_80375900;
 extern u8     gScriptCtx[];
 
@@ -67,25 +66,6 @@ void fn_8000B7A8(u8* arg0, s32 arg1, s32 arg2) {
 // 0x8000E248
 void Loading_SetHomeButtonGone(void) {
     lbl_805FAECA = 1;
-}
-
-// 0x801C6BCC
-// Returns the record pointer for (zone = byte 1, index = u16 at 2), or NULL if out of range.
-u8* WaypointRef_GetRecord(u8* arg0) {
-    u8* w = *(u8**)gWorldState;
-    u8* zr;
-    if ((s32)arg0[1] > *(s32*)(w + 0x4)) {
-        return NULL;
-    }
-    zr = *(u8**)(w + 0x1A4) + arg0[1] * gZoneResourceSize;
-    if (*(u16*)(arg0 + 0x2) >= *(u32*)(zr + 0xCC)) {
-        return NULL;
-    }
-    if (WaypointRef_IsValid(arg0) == 0) {
-        return NULL;
-    }
-    zr = *(u8**)(w + 0x1A4) + arg0[1] * gZoneResourceSize;
-    return *(u8**)(zr + 0xD0) + (*(u16*)(arg0 + 0x2)) * 0x50;
 }
 
 // 0x801DFEA8

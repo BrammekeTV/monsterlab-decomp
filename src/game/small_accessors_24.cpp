@@ -86,24 +86,6 @@ extern "C" void fn_802044B8(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x0) = f1;
 }
 
-// 0x802085BC
-// Sets the word at +0x4 to 6.
-extern "C" void WiiDriver_BecomeServer(u8* a3) {
-    *(s32*)(a3 + 0x4) = 6;
-}
-
-// 0x80208524
-// Stores the low byte of a4 at +0x8.
-extern "C" void WiiDriver_SetConnected(u8* a3, s32 a4) {
-    *(u8*)(a3 + 0x8) = (u8)a4;
-}
-
-// 0x80208A28
-// Sets the word at +0x4 to 0.
-extern "C" void WiiDriver_BecomeClient(u8* a3) {
-    *(s32*)(a3 + 0x4) = 0;
-}
-
 // 0x8021EF70
 // Returns the byte at offset (the byte at +0x11) + 0x11 from a3: the byte at +0x11 is a relative offset.
 extern "C" u32 fn_8021EF70(u8* a3) {

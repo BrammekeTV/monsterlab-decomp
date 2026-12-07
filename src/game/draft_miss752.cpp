@@ -18,16 +18,8 @@ extern f32 lbl_80346208[];      // 0x80346208 (f32 table indexed by Experiment_G
 }
 
 typedef s32  (*VirtPtrFn)(u8*, u8*);
-typedef s32  (*VirtIntFn)(u8*, s32);
 
 extern "C" {
-
-// 0x800A9508
-// Tail call: virtual slot 0x30 of the object at +0x138 of the sub-object at +0x6A4, called with (sub, 2).
-s32 GrowJuice_OnGameplayExit(u8* arg0) {
-    u8* sub = *(u8**)(arg0 + 0x6A4);
-    return (*(VirtIntFn*)(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
-}
 
 // 0x800B66F0
 // Scans the 5 slots at +0x2DC for the entry of kind arg1; returns 0 if it is within tolerance of +0x2C4,

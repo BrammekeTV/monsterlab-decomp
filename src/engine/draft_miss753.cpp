@@ -6,7 +6,6 @@ extern u8  lbl_80400FF0[];        // 0x80400FF0 (renderer matrix block)
 extern u8* gSgMem;          // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free)
 s32 fn_80332EE0(s32 x);           // 0x80332EE0 (abs)
 }
-extern "C++" f32 lbl_805FE668;    // 0x805FE668 (float constant used as zero)
 
 extern "C" {
 
@@ -14,19 +13,6 @@ extern "C" {
 // Tail call to abs().
 s32 fn_800CA934(s32 x) {
     return fn_80332EE0(x);
-}
-
-// 0x800D8FA0
-// Path camera, slot 0x94: back to the start of the path (segment +0x10, time in the segment +0x14,
-// total time +0x1C), then the update in slot 0x98 with a time step of 0, which places the camera on
-// the first segment. The 0.0f is still in f1 at the tail call: the update (PathCamera_UpdatePosition, WeldingCamera_UpdatePosition)
-// takes it as its time step, so it has to be passed here.
-void PathCamera_Restart(u8* p) {
-    f32 z = lbl_805FE668;
-    *(s32*)(p + 0x10) = 0;
-    *(f32*)(p + 0x14) = z;
-    *(f32*)(p + 0x1c) = z;
-    (*(void (**)(u8*, f32))(*(u8**)p + 0x98))(p, z);
 }
 
 // 0x80156A90
@@ -101,12 +87,6 @@ void fn_80176330(u8* arg0) {
     *(u8*)(r + 0x65) = 1;
     *(u8*)(r + 0x66) = 1;
     *(u8*)(r + 0x67) = 1;
-}
-
-// 0x801767AC
-// Tail call: heap free slot (+4) of gSgMem, called as (p, heap).
-void SgMem_Free(void* p) {
-    (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
 }
 
 // 0x80176B98

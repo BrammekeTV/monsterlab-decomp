@@ -19,7 +19,6 @@ void  fn_8016E304(void* cam);                                 // 0x8016E304
 void  fn_8016FB20(void*);                                     // 0x8016FB20
 void  CameraStack_Pop(void*);                                     // 0x80170044
 
-u8*   AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);              // 0x801ABF0C
 s32 FadeToOverlayAlphaTask_Callback(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
 
 f64   tan(f64 x);                                     // 0x8033F17C
@@ -32,8 +31,6 @@ extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
 extern s8    lbl_805FB6C1;              // 0x805FB6C1 (hash cached flag)
 extern u32   gHashFadeToOverlayAlphaTask;              // 0x80601104 (cached "FadeToOverlayAlphaTask" hash)
 }
-
-typedef void (*VFnII)(void*, s32);
 
 typedef void (*ScriptCbC)(u8*, u8*, u8*);
 
@@ -79,32 +76,6 @@ s32 AttachedEffects_HasEffect(u8* arg0, u32 key) {
         rec += 0xC8;
     }
     return 0;
-}
-
-// 0x801B6AD4
-// Looks up a record in the table at +0x84 by hash 0xDC2E57C9 and the object's virtual slot 0x10,
-// updates the 0x10 flag in the state at +4 (+0x20) from record+0x18, then calls virtual slot 0x78
-// with record+0x14 (or 0 if there is no record / the flag is clear).
-void Entity_RefreshAction(u8* arg0) {
-    if (*(u8**)(arg0 + 0x84) == NULL) return;
-    s32 key = (*(s32 (**)(u8*))(*(u8**)arg0 + 0x10))(arg0);
-    u8* rec = AnimSet_FindActiveRecordByHash(*(u8**)(arg0 + 0x84), 0xDC2E57C9, key);
-    if (rec != NULL) {
-        u8* st = *(u8**)(arg0 + 4);
-        if (*(s32*)(rec + 0x18) != 0) {
-            *(u32*)(st + 0x20) |= 0x10;
-        } else {
-            *(u32*)(st + 0x20) &= ~0x10u;
-        }
-        s32 v = *(s32*)(rec + 0x14);
-        if (v != 0) {
-            (*(VFnII*)(*(u8**)arg0 + 0x78))(arg0, v);
-            return;
-        }
-    }
-    u8* st = *(u8**)(arg0 + 4);
-    *(u32*)(st + 0x20) &= ~0x10u;
-    (*(VFnII*)(*(u8**)arg0 + 0x78))(arg0, 0);
 }
 
 // 0x801B7D5C

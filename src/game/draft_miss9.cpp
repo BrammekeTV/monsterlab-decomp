@@ -20,9 +20,6 @@ extern "C" {
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
-void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
-void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
-void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
 u8*    fn_801842C8(u8* a);                                                // 0x801842C8
 void   fn_80184590(u8* a, u8* b);                                         // 0x80184590
 
@@ -195,30 +192,6 @@ void fn_80173164(void* p) {
     }
     *(s32*)arg0 = 0;
     (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
-}
-
-// 0x8018C3D0
-// Restarts the animation referenced by *(p) +0x14: sets its time to 0 (wrapped into the clip
-// length at clip +0x20), clears +0x1C and runs the three follow-up updates (the first one only
-// when the new time went backwards).
-void AnimPlayerRestart(void* p) {
-    u8* anim = *(u8**)(*(u8**)p + 0x14);
-    if (anim != NULL) {
-        f32 t = 0.0f;
-        f32 oldT = *(f32*)(anim + 0x24);
-        // The original first wraps up with `while (t < t)` (never runs), then down into the clip length.
-        u8* clip = *(u8**)(anim + 0x14);
-        while (t > *(f32*)(clip + 0x20)) {
-            t -= *(f32*)(clip + 0x20);
-        }
-        *(f32*)(anim + 0x24) = t;
-        *(s32*)(anim + 0x1C) = 0;
-        if ((f32)t < oldT) {
-            AnimTrack_ResolveKeyPointers(anim);
-        }
-        AnimTrack_SeekKeys(anim);
-        AnimTrack_Sample(anim);
-    }
 }
 
 // 0x8018DEF4

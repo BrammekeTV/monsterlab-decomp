@@ -10,7 +10,7 @@ extern "C++" u32 gCursorElementHash;      // 0x805FAFA4: current cursor element 
 extern "C++" f32 lbl_805FC99C;      // 0x805FC99C: float (cursor height)
 extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
 extern "C++" u8* lbl_805FAFB0;      // 0x805FAFB0: global template object pointer
-extern "C++" u8 lbl_803860E8[];     // 0x803860E8: vtable-like object address
+
 extern "C++" f32 lbl_805FCBC0;      // 0x805FCBC0: float threshold (full)
 extern "C++" f32 lbl_805FCBB0;      // 0x805FCBB0: float threshold (spinning)
 
@@ -25,7 +25,7 @@ s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 void   fn_80169854(void* a, void* b); // 0x80169854
 void   fn_801B1778(void* p, s32 a);  // 0x801B1778
-u8*    PositionDetector_Construct(u8* p, s32 a);    // 0x801B35C8
+
 void*  MemAllocCounted(s32 n);           // 0x801D40E0
 void*  AudioListeners_Reset(void* v);         // 0x80209814
 s32    SoundVoice_IsActive(s32 id);          // 0x8020A9A8
@@ -99,24 +99,6 @@ void fn_8017493C(u8* p) {
     *(s32*)(p + 0x1C) = 0;
     *(s32*)(p + 0x20) = 0;
     (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
-}
-
-// 0x801F61AC
-u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1) {
-    PositionDetector_Construct(arg0, arg1);
-    *(void**)arg0 = lbl_803860E8;
-    *(f32*)(arg0 + 0x90) = 0.0f;
-    *(f32*)(arg0 + 0x94) = 0.0f;
-    *(f32*)(arg0 + 0x98) = 0.0f;
-    *(f32*)(arg0 + 0x9C) = 0.0f;
-    *(f32*)(arg0 + 0xA0) = 0.0f;
-    *(f32*)(arg0 + 0xA4) = 0.0f;
-    *(f32*)(arg0 + 0xA8) = 0.0f;
-    *(f32*)(arg0 + 0xAC) = 0.0f;
-    *(f32*)(arg0 + 0xB0) = 1.0f;
-    *(f32*)(arg0 + 0xB4) = 1.0f;
-    *(u8*)(arg0 + 0xB8) = 0;
-    return arg0;
 }
 
 // 0x80024DA4

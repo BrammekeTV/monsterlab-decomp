@@ -3,13 +3,6 @@
 // pointers are 32-bit). Each one was checked against its PowerPC code with the difftest.
 #include "types.h"
 
-// 0x800084A0
-extern "C" u32 Entity_IsDead(u8* a3) {
-    u8* sub = *(u8**)(a3 + 4);
-    u32 low = *(u32*)(sub + 0x20) & 3u;
-    return low == 0;
-}
-
 // 0x800D59D4
 extern "C" s32 fn_800D59D4(u8* a3) {
     u8* obj = *(u8**)a3;
@@ -33,11 +26,6 @@ extern "C" void fn_800C6EFC(u8* a3) {
 extern "C" void fn_800CA8F0(u8* a3) {
     *(u32*)(a3 + 0xC) = 0;
     *(u8*)(a3 + 0x10) = 0;
-}
-
-// 0x800CD9A4
-extern "C" void Stitching_TileGrid_Init(u8* a3) {
-    *(u32*)(a3 + 0x0) = 0;
 }
 
 // 0x800C5F44
@@ -87,11 +75,6 @@ extern "C" void BuzzsawQuicksand_OnBladeContact(u8* a3) {
     if (*(u8*)(a3 + 0x266) != 0) {
         *(u8*)(a3 + 0x266) = 0;
     }
-}
-
-// 0x800BF870
-extern "C" f32 MysticBrewVortex_GetMeter(u8* a3) {
-    return *(f32*)(a3 + 0x264);
 }
 
 // 0x80094F98

@@ -14,8 +14,6 @@ typedef void (*VFnI)(u8*, s32);
 extern "C" {
 void  AudioSetPaused(void* audio, int paused);                  // 0x801FF708
 
-void  OSReport(const char* fmt, ...);
-
 void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32   StringHash(const char* s);                                // 0x801EB704
@@ -42,12 +40,9 @@ void  fn_801F0658(f32 t);                                       // 0x801F0658
 
 extern u8   gAudio[];                                           // 0x8048A8F0 region (audio state)
 
-extern u8   gSaveErrorMessages[];                                     // 0x80386C10 (save error messages)
 extern u8   gEffectEntryList[];                                     // 0x8047C790
-extern const char lbl_805F9914[];                               // 0x805F9914
 
 extern f32  gCameraShakeAmount;                                       // 0x805FB80C
-extern void (*gSaveErrorCallback)(s32);                               // 0x805FBB24 (error callback)
 
 }
 extern "C++" void* gScreenSets;                                 // 0x805FB654
@@ -67,39 +62,6 @@ static void WidgetSlot(void* root, u32 hash, s32 off) {
 }
 
 extern "C" {
-
-// 0x80206B6C
-// Reports a save/IO error code through OSReport (message chosen by code), then calls the
-// registered error callback if there is one.
-void Save_ReportError(s32 code, const u8* msg) {
-    const char* m = (const char*)msg;
-    if (msg == NULL) m = lbl_805F9914;
-    s32 off;
-    switch (code) {
-    case -1:   off = 0xA0;  break;
-    case -2:   off = 0xB8;  break;
-    case -3:   off = 0xD8;  break;
-    case -4:   off = 0xF0;  break;
-    case -5:   off = 0x10C; break;
-    case -6:   off = 0x128; break;
-    case -8:   off = 0x140; break;
-    case -9:   off = 0x15C; break;
-    case -10:  off = 0x178; break;
-    case -11:  off = 0x190; break;
-    case -12:  off = 0x1AC; break;
-    case -13:  off = 0x1C8; break;
-    case -14:  off = 0x1E8; break;
-    case -15:  off = 0x200; break;
-    case -64:  off = 0x220; break;
-    case -128: off = 0x23C; break;
-    default:
-        OSReport((const char*)(gSaveErrorMessages + 0x260), code);
-        goto done;
-    }
-    OSReport((const char*)(gSaveErrorMessages + off), m);
-done:
-    if (gSaveErrorCallback != NULL) gSaveErrorCallback(code);
-}
 
 // 0x8000AF80
 // Adjusts one of the two pause counters (+0x13C when `which`, else +0x138) up or down, updates

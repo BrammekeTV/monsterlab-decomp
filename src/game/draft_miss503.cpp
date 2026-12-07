@@ -9,13 +9,6 @@ typedef s32 (*VFnS32)(u8*);
 
 extern "C" {
 
-void    OSUnlockMutex(u8* p);
-void    DWC_ClearError(void);
-s32     fn_802E925C(void);
-void    fn_802E9CBC(s32 counter);
-void    fn_802E4A90(void);
-void    SOCleanup(void);
-void    SOFinish(void);
 u8* fn_80160A28(u8* arg0);
 void    fn_80162A70(u8* p);
 void    SessionBegin(void* session);
@@ -32,49 +25,12 @@ extern "C++" u8 gFlag805FB948;
 extern u8 gScriptCtx[];
 extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
-extern u8 gConnectionLock[];
-extern u8 lbl_80383A88[];
-extern u8 lbl_80383B60[];
-extern "C" s32 gCurrentMemPool;
-extern f32 lbl_805FFAB8;
-extern f32 lbl_80600480;
 
 extern f32 lbl_805FDE40;
-extern s32 gConnectionState;
-extern s32 lbl_805FB36C;
-extern s32 lbl_805FB370;
-extern s32 lbl_805FB374;
-extern s32 lbl_805FB380;
-extern s32 lbl_805FB384;
-extern s32 lbl_805FBB30;
-extern f32 lbl_805FBB3C;
-extern s32 lbl_805FBB6C;
+
 }
 
 extern "C" {
-
-// 0x8020852C
-// Resets the global state of the 0x8020 subsystem (counters, timers and the pending flag).
-void WiiDriver_Shutdown(u8* arg0) {
-    lbl_805FBB6C = 0;
-    OSUnlockMutex(gConnectionLock);
-    DWC_ClearError();
-    fn_802E9CBC(fn_802E925C());
-    fn_802E4A90();
-    SOCleanup();
-    SOFinish();
-    lbl_805FB384 = 0;
-    lbl_805FB380 = 0;
-    lbl_805FB36C = 0;
-    lbl_805FB370 = 0;
-    gConnectionState = 0;
-    lbl_805FB374 = 0;
-    lbl_805FBB3C = lbl_80600480;
-    if (lbl_805FBB30 != 0) {
-        lbl_805FBB30 = 0;
-        *(s32*)(arg0 + 0x4) = 0;
-    }
-}
 
 // 0x800084B8
 // Clears the camera rotate flag, resets two effect objects and starts the session (or copies the world value).
@@ -155,25 +111,6 @@ void fn_800D7F24(u8* arg0) {
     *(s32*)(arg0 + 0x0) = 0;
     *(s32*)(arg0 + 0x34) = 0;
     *(s32*)(arg0 + 0x38) = 0;
-}
-
-// 0x801ACFC4
-// Constructor-style init: sets the vtable, runs the virtual init (slot 0xC, CollisionPrimitive_Init) when the global is set,
-// then sets the four float fields. The init takes (this, source, n): the callers load both for the init call
-// they make themselves right after, and the registers are still set when this function reaches its own call.
-void* CollisionPrimitive_Construct(u8* arg0, u8* src, s32 n) {
-    *(void**)arg0 = lbl_80383B60;
-    if (gCurrentMemPool != -1) {
-        (*(void (**)(u8*, u8*, s32))(*(u8**)arg0 + 0xC))(arg0, src, n);
-    }
-    *(void**)arg0 = lbl_80383A88;
-    if (gCurrentMemPool != -1) {
-        *(f32*)(arg0 + 0x20) = lbl_805FFAB8;
-        *(f32*)(arg0 + 0x24) = lbl_805FFAB8;
-        *(f32*)(arg0 + 0x28) = lbl_805FFAB8;
-        *(f32*)(arg0 + 0x3C) = lbl_805FFAB8;
-    }
-    return arg0;
 }
 
 }  // extern "C"

@@ -7,8 +7,7 @@ struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in scrip
 extern ScriptFunc gScriptFuncs[];                       // 0x80484230
 
 extern "C" {
-void   GameLog(int level, int category, const char* fmt, ...);           // 0x8000B2F0
-void   UIEvent_SendToAllScreens(u32 a0);
+
 void*  MemAllocDefault(u32 size);                                         // 0x801D4650
 void   BufferFree(void* p);                                               // 0x801D4980
 s32    fn_801F5294(s32 idx);                                              // 0x801F5294
@@ -27,11 +26,7 @@ void   Skeleton_BuildBoneMatrices(u8* obj);                                     
 
 void   AudioFx_DelayAuxCallback(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
 void   AudioFx_ChorusAuxCallback(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
-void   AudioStreams_Shutdown(u8* audio);                                            // 0x801FD730
-s32    Music_LoadDsp(u8* audio, const char* name, s32 flag);                // 0x801FD2D4
-s32    Music_StartDspVoice(u8* audio, s32 a, s32 b);                              // 0x801FD420
-void   fn_801FFC04(u8* audio, f32 v);                                     // 0x801FFC04
-u8*    fn_80208CE8(void);                                                 // 0x80208CE8
+
 void   AXRegisterAuxACallback(void* cb, void* p);                                    // 0x80258904
 void   AXRegisterAuxBCallback(void* cb, void* p);                                    // 0x80258968
 void   fn_8025D5A4(u8* p);                                                // 0x8025D5A4
@@ -43,13 +38,10 @@ void   fn_8025E768(u8* p);                                                // 0x8
 void   fn_8025F0CC(u8* p);                                                // 0x8025F0CC
 void   fn_8025F1F4(u8* p);                                                // 0x8025F1F4
 
-extern u8   gAudio[];                // audio manager object
-
 extern u8   lbl_804FDAA0[];          // 0x804FDAA0
 extern u8   lbl_804FB5A8[];          // 0x804FB5A8
 extern u8   lbl_804FB5C4[];          // 0x804FB5C4
-extern char gMusicNameBuffer[];          // 0x80559CF8 (0x80-byte music name buffer)
-extern char lbl_803875D0[];          // 0x803875D0 (log strings)
+
 extern s32  lbl_80386064[];          // 0x80386064
 
 extern void* gMovieCurrentTarget;           // 0x805FB968
@@ -59,13 +51,9 @@ extern u32  lbl_805FB9C4;            // 0x805FB9C4
 extern u32  lbl_805FB9CC;            // 0x805FB9CC
 extern s32  lbl_805F9804;            // 0x805F9804
 extern s32  lbl_805F9808;            // 0x805F9808
-extern f32  lbl_805F9970;            // 0x805F9970
-extern f32  lbl_805F9974;            // 0x805F9974
-extern f32  gMusicLevelClamped;            // 0x805F9978
-extern f32  lbl_805F997C;            // 0x805F997C
+
 extern u8   lbl_805FBA9C;            // 0x805FBA9C (platform/mode, 2 = alternate)
-extern u8   lbl_805FBBA8;            // 0x805FBBA8
-extern u8   gMusicLoaded;            // 0x805FBBB3 (music loaded flag)
+
 }
 
 typedef void (*ScriptCbV)(void*);
@@ -429,83 +417,6 @@ void fn_8018C508(u8* o, f32 dt) {
         *(u32*)(o + 0x14) |= 0x20000;
     }
     Skeleton_BuildBoneMatrices(*(u8**)(o + 0x4));
-}
-
-// 0x8020AB5C
-// Starts music by name: flag == 0 loads one voice from `name`, flag != 0 loads the stereo pair
-// `name_L` / `name_R`. If a track is already playing it is only queued (name copied to
-// gMusicNameBuffer, fade state reset). Returns 1 on success or when queued, 0 on failure.
-s32 Music_StartByName(const char* name, s32 flag) {
-    if (lbl_805F9970 >= 0.0f) {
-        f32 v = lbl_805F997C;
-        f32 c = 0.0f;
-        if (v >= 0.0f) {
-            c = 1.0f;
-            if (v <= 1.0f) c = v;
-        }
-        gMusicLevelClamped = c;
-        fn_801FFC04(gAudio, c);
-        lbl_805F9974 = -1.0f;
-        lbl_805F9970 = -1.0f;
-    }
-    AudioStreams_Shutdown(gAudio);
-    gMusicLoaded = 0;
-    lbl_805FBBA8 = (u8)flag;
-    if (name == NULL || *(s32*)fn_80208CE8() == 0) return 0;
-    if (gMusicLoaded != 0) {
-        // (The original also has a recursive call here for gMusicLoaded == 0; it is unreachable.)
-        if (lbl_805F9974 >= 0.0f) {
-            strncpy(gMusicNameBuffer, name, 0x7f);
-            gMusicNameBuffer[0x7f] = 0;
-        } else {
-            lbl_805F9970 = 1.0f;
-            lbl_805F9974 = 1.0f;
-            strncpy(gMusicNameBuffer, name, 0x7f);
-            gMusicNameBuffer[0x7f] = 0;
-            lbl_805F997C = gMusicLevelClamped;
-        }
-        return 1;
-    }
-    const u32 kMusicLoadedEvent = 0xB83DCF32u;   // hash not resolved by tools/hashes.py
-    if (flag == 0) {
-        char buf[0x80];
-        strncpy(buf, name, 0x7b);
-        buf[0x7b] = 0;
-        if (Music_LoadDsp(gAudio, buf, 0) == 0) {
-            Music_StartDspVoice(gAudio, 0, 0x40);
-            GameLog(1, 2, lbl_803875D0 + 0x20, name);
-            UIEvent_SendToAllScreens(kMusicLoadedEvent);
-            gMusicLoaded = 1;
-            lbl_805F9970 = -1.0f;
-            lbl_805F9974 = -1.0f;
-            return 1;
-        }
-        GameLog(4, 2, lbl_803875D0 + 0x38, name);
-        return 0;
-    }
-    char buf[0x80];
-    strncpy(buf, name, 0x79);
-    buf[0x79] = 0;
-    strcat(buf, "_L");
-    if (Music_LoadDsp(gAudio, buf, 0) != 0) {
-        GameLog(4, 2, lbl_803875D0 + 0x38, buf);
-        return 0;
-    }
-    GameLog(1, 2, lbl_803875D0 + 0x58, buf);
-    strncpy(buf, name, 0x79);
-    buf[0x79] = 0;
-    strcat(buf, "_R");
-    if (Music_LoadDsp(gAudio, buf, 1) == 0) {
-        Music_StartDspVoice(gAudio, 0, 0);
-        Music_StartDspVoice(gAudio, 1, 0x7f);
-        UIEvent_SendToAllScreens(kMusicLoadedEvent);
-        gMusicLoaded = 1;
-        lbl_805F9970 = -1.0f;
-        lbl_805F9974 = -1.0f;
-        return 1;
-    }
-    GameLog(4, 2, lbl_803875D0 + 0x38, buf);
-    return 0;
 }
 
 }

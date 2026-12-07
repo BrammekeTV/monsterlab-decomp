@@ -4,7 +4,6 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" u8* BrainToss_FindNearestMeatChunk(u8*);
 extern "C" void SaveSetFlag2(u8*, u8, BOOL);
 extern "C" s32 InterpolateVector3Task_Update_LERP(u8*, void*);
 extern "C" s32 InterpolateQuaternionTask_Update_SLERP(u8*, void*);
@@ -32,13 +31,6 @@ void ResetCommentTimer(void) {
     u8* p = t;
     if (t != 0 && *(s32*)t != 1) p = 0;
     *(f32*)(p + 0x88) = lbl_805FD5D8;
-}
-
-// 0x80084638
-u32 BrainHeadGetTrackedChunk(u32 a3) {
-    u8* t = *(u8**)((u8*)(uintptr_t)a3 + 0x264);
-    if (t == 0) return 0;
-    return (u32)(uintptr_t)BrainToss_FindNearestMeatChunk(t);  // lint:ok the script ABI hands the pointer back as a u32 (32-bit)
 }
 
 // 0x800F49BC

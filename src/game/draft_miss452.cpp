@@ -3,21 +3,18 @@
 #include "types.h"
 #include "game/part.h"
 
-extern "C++" void* gEventMgr;           // 0x805FB6C8
 extern u8* gQueuedBeamRecords;                // 0x805FB830 (list of queued beam records)
-extern s32 gAudioBusy;                // 0x805FBAE0 (audio busy flag)
-extern u8 gSoundTable[];               // 0x80524E28 (sound table, 0x60 entries of 0x58 bytes)
+
 extern u8 gInputLock[];               // 0x8047C7D8
 
 extern f32 lbl_805FE2C8;                // float constant (zero)
 extern f32 lbl_805FE308;                // float constant
 extern f32 lbl_805FE33C;                // float constant (lower clamp)
-extern f32 lbl_805FE340;                // float constant (upper clamp)
 
 extern "C" {
 void*  ChoiceDestroy(void* c, s32 del);
 void   ChoiceInit(u8* c);
-void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
+
 void*  MemAllocDefault(u32 size);
 
 s32    fn_801B41F0(u8* a, u8* b);
@@ -32,7 +29,7 @@ void   SelectionCallback_SetChoice(u8* p, u8* choice);
 f64    fn_8033ED6C(f64 x);
 u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
 void*  fn_801EB94C(void* p);
-void   Audio_FreeSlotByHandle(u8* audio, s32 handle);
+
 }
 
 // Shared walk used by 0x800BE0B8, 0x800BF2AC and 0x800BF7F0: self+0x8C -> node list head
@@ -83,29 +80,6 @@ u8* fn_800BF2AC(u8* p) {
         *(f32*)(rec + 0x18) = lbl_805FE308;
     }
     return rec;
-}
-
-// 0x800BF710
-// Adds delta to the value at +0x264, clamps it to [lbl_805FE33C, lbl_805FE340], and fires
-// the two change events (below the lower bound, and above the stored maximum at +0x268).
-void MysticBrewVortex_AddMeter(u8* p, f32 delta) {
-    if (delta < lbl_805FE33C) {
-        EventSend(gEventMgr, p, NULL, 0x80E3B472u, 0, 0, 1, 0);
-        *(f32*)(p + 0x268) = *(f32*)(p + 0x264);
-    }
-    f32 v = delta + *(f32*)(p + 0x264);
-    f32 clamped;
-    if (v < lbl_805FE33C) {
-        clamped = lbl_805FE33C;
-    } else if (v > lbl_805FE340) {
-        clamped = lbl_805FE340;
-    } else {
-        clamped = v;
-    }
-    *(f32*)(p + 0x264) = clamped;
-    if (clamped > *(f32*)(p + 0x268)) {
-        EventSend(gEventMgr, p, NULL, 0xAE21DFE0u, 0, 0, 1, 0);
-    }
 }
 
 // 0x800BF7F0
@@ -169,24 +143,6 @@ void Beam_Queue(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 r
         *(u32*)(p + 0x20) = colour;
         *(u8*)(p + 0x24) = (u8)a;
     }
-}
-
-// 0x801FF590
-// Releases every sound voice in the sound table whose record zone (signed halfword +0xE) equals
-// zone. gAudioBusy is held at 1 while it runs.
-void Audio_ReleaseZoneSounds(u8* audio, s32 zone) {
-    s32 saved = gAudioBusy;
-    gAudioBusy = 1;
-    u8* entry = gSoundTable;
-    for (s32 i = 0; i < 0x60; i++, entry += 0x58) {
-        if (*(s32*)(entry + 0x10) != 0) {
-            u8* rec = *(u8**)(entry + 0xC);
-            if (rec != NULL && zone == *(s16*)(rec + 0xE)) {
-                Audio_FreeSlotByHandle(audio, *(s32*)entry);
-            }
-        }
-    }
-    gAudioBusy = saved;
 }
 
 // 0x8003FA08

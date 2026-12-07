@@ -1,26 +1,11 @@
 #include "types.h"
 
-// Data symbols. gWorldState holds a pointer to the world block (deref with *(u8**)gWorldState).
-extern "C++" s32 gZoneResourceSize;
-
-extern u8 gWorldState[];
-
-extern u8 lbl_80383B60[];
 extern u8 gScriptCtx[];
 extern u8 lbl_805FB1A1;
 
-extern f32 lbl_805FE348;
-extern f32 lbl_805FE34C;
 extern f32 lbl_805FEA54;
 
-// 0x800C0B54 (C++ linkage in small_800C.cpp)
-void fn_800C0B54(u8* p);
-
 extern "C" {
-
-void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
-
-u8* fn_800C0BA4(u8* p, s32 del);
 
 s32 fn_801ED538(u8* p);
 void* EntityHandle_Resolve(void* anim, s32 a);
@@ -29,84 +14,6 @@ void fn_8017493C(void* p);
 void fn_8018C4D8(u8* p);
 void* EventPost(s32 id, void* sender);
 void BufferFree(void* p);
-void operator_delete(void* p);
-
-// 0x8006FC04
-// Clears bit 0 of the flags word (+0x30) on every entry of every zone's entry table.
-void World_ClearEntryFlag0(void) {
-    s32 zone;
-    for (zone = 0; zone <= *(s32*)(*(u8**)gWorldState + 0x4); zone++) {
-        u8* zoneRes = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-        u8 i = 0;
-        while (i < *(u8*)(zoneRes + 0xA4)) {
-            u8* entry = *(u8**)(zoneRes + 0xA0) + i * 0x4C;
-            i++;
-            *(s32*)(entry + 0x30) &= ~1;
-        }
-    }
-}
-
-// 0x800BF97C
-// Initialises a block: sets the -1 state, runs the array setup with the two callbacks and zeroes the float fields.
-void MysticBrewZones_Init(u8* arg0) {
-    *(s32*)(arg0 + 0x0) = -1;
-    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C0B54, (void (*)(void))fn_800C0BA4, 0x48, 4);
-    *(f32*)(arg0 + 0x134) = lbl_805FE348;
-    *(f32*)(arg0 + 0x138) = lbl_805FE348;
-    *(f32*)(arg0 + 0x13C) = lbl_805FE348;
-    *(f32*)(arg0 + 0x140) = lbl_805FE348;
-    *(f32*)(arg0 + 0x144) = lbl_805FE348;
-    *(f32*)(arg0 + 0x148) = lbl_805FE348;
-    *(f32*)(arg0 + 0x14C) = lbl_805FE348;
-    *(f32*)(arg0 + 0x150) = lbl_805FE348;
-    *(f32*)(arg0 + 0x154) = lbl_805FE348;
-    *(f32*)(arg0 + 0x158) = lbl_805FE348;
-    *(f32*)(arg0 + 0x15C) = lbl_805FE348;
-    *(f32*)(arg0 + 0x160) = lbl_805FE348;
-    *(f32*)(arg0 + 0x164) = lbl_805FE34C;
-    *(f32*)(arg0 + 0x168) = lbl_805FE348;
-    *(s32*)(arg0 + 0x4) = 0;
-    *(s32*)(arg0 + 0x8) = 0;
-    *(s32*)(arg0 + 0xC) = 0;
-    *(s32*)(arg0 + 0x10) = 0;
-}
-
-// 0x800BFAC0
-// Sets the position from arg1 and, if an owner object is attached, copies its offset and sets four state flags on it.
-void MysticBrewZones_SetPosition(u8* arg0, f32* arg1) {
-    u8* owner;
-    u8* obj;
-    *(s32*)(arg0 + 0x0) = 0;
-    *(f32*)(arg0 + 0x134) = arg1[0];
-    *(f32*)(arg0 + 0x138) = arg1[1];
-    *(f32*)(arg0 + 0x13C) = arg1[2];
-    *(f32*)(arg0 + 0x140) = lbl_805FE348;
-    *(f32*)(arg0 + 0x144) = lbl_805FE348;
-    *(f32*)(arg0 + 0x148) = lbl_805FE348;
-    *(f32*)(arg0 + 0x14C) = lbl_805FE348;
-    *(f32*)(arg0 + 0x150) = lbl_805FE348;
-    *(f32*)(arg0 + 0x154) = lbl_805FE348;
-    *(f32*)(arg0 + 0x158) = lbl_805FE348;
-    *(f32*)(arg0 + 0x15C) = lbl_805FE348;
-    *(f32*)(arg0 + 0x160) = lbl_805FE348;
-    *(f32*)(arg0 + 0x164) = lbl_805FE34C;
-    *(f32*)(arg0 + 0x168) = lbl_805FE348;
-    owner = *(u8**)(arg0 + 0x4);
-    if (owner != NULL) {
-        obj = *(u8**)(owner + 0x4);
-        *(f32*)(obj + 0x0) = *(f32*)(owner + 0xC8);
-        *(f32*)(obj + 0x4) = *(f32*)(owner + 0xCC);
-        *(f32*)(obj + 0x8) = *(f32*)(owner + 0xD0);
-        obj = *(u8**)(owner + 0x4);
-        *(s32*)(obj + 0x20) |= 0x8000;
-        obj = *(u8**)(owner + 0x4);
-        *(s32*)(obj + 0x20) |= 0x10000000;
-        obj = *(u8**)(owner + 0x4);
-        *(s32*)(obj + 0x20) |= 0x4000;
-        obj = *(u8**)(owner + 0x4);
-        *(s32*)(obj + 0x20) |= 0x10000000;
-    }
-}
 
 // 0x800E4CB0
 // Looks up the anim for the handle at +0x58; if an index is set at +0x5C, flags the item and fires the state callbacks.
@@ -140,18 +47,6 @@ void fn_801ACB98(u8* arg0) {
         BufferFree(*(void**)(arg0 + 0x4));
         *(void**)(arg0 + 0x4) = NULL;
     }
-}
-
-// 0x801ACCA0
-// Deleting destructor: sets the vtable, frees the object when arg1 > 0, returns the object.
-void* CollisionPrimitive_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)arg0 = lbl_80383B60;
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x801AC7F0

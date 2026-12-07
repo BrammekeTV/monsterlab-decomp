@@ -10,19 +10,11 @@ extern "C" {
 extern "C" {
 void* MemAllocSmall(u32 size);                                    // 0x801D41CC
 
-void ZoneLog(void* loader, const char* fmt, ...);
 void* memset(void* p, int c, unsigned long n);
 
-u8** FighterGetSlot(u8* f, s32 i);                                // 0x8020E794
-void BattleSetFighter(u8* b, s32 side, u8* f, u32 owner);         // 0x80212E84
-void FighterStatsSetOwner(u8* stats, void* owner);                // 0x80213F84
 u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
 
-u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800496DC (constructor, returns p)
-void CharacterAttachSpawnedLimbs(u8* p);                                          // 0x8004DD30
 void fn_80075264(u8* p, s32 id);                                  // 0x80075264
-
-void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 
 u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                                    // 0x801F61AC
 
@@ -41,25 +33,15 @@ extern "C++" {
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C (defined in world_alloc.cpp)
 
 extern "C" {
-extern u8* gBattle;                  // 0x805FBBB8
-extern u8 gSirLoader[];                 // 0x8048A8F0
 
 extern u8 gWorldState[];             // 0x803E6D00
 extern u8 gScriptCtx[];            // level info block
 
 extern u8 lbl_80357408[];
 
-extern s32 gCombatPartZoneLoaded[];
-
 extern s32 lbl_805FAFA0;
 
 extern void* lbl_805FAFB8;
-
-extern u8* gStoredFighterA;
-extern u8* gStoredFighterB;
-extern u8 lbl_805FB024;
-extern s32 lbl_805FB034;
-extern s32 lbl_805FB038;
 
 }
 
@@ -113,45 +95,6 @@ u8* SkullPuzzle_Init(u8* p) {
     memset(p + 0x1DC, 0, 0x18);
     memset(p + 0x1F4, 0, 0x3C);
     return p;
-}
-
-// 0x8003E0A4
-// Re-applies the two stored fighters (gStoredFighterA / gStoredFighterB) to the battle when the level
-// state is 0x1C: logs a broken torso slot, repairs its HP, creates fresh fighter owner objects
-// (0x5C bytes), then clears the pending list at gCombatPartZoneLoaded and the counters.
-void Battle_ReapplyStoredFighters(void) {
-    u8* sub = *(u8**)(gStoredFighterA + 0x1C);
-    if (sub != NULL) sub -= 0xC48;
-    CharacterAttachSpawnedLimbs(sub);
-    sub = *(u8**)(gStoredFighterB + 0x1C);
-    if (sub != NULL) sub -= 0xC48;
-    CharacterAttachSpawnedLimbs(sub);
-    if (gBattle != NULL && gScriptCtx[0x1C] == 0x1C) {
-        BattleSetFighter(gBattle, 0, gStoredFighterA, 0);
-        BattleSetFighter(gBattle, 1, gStoredFighterB, 0);
-        u8** slot = FighterGetSlot(gStoredFighterB, 4);
-        if (slot == NULL) {
-            ZoneLog(gSirLoader, "Torso Missing combat Info!!!!\n");
-        } else if (*(s32*)*slot <= 0) {
-            ZoneLog(gSirLoader, "Torso combat Info HP < 0!!!!\n");
-            ZoneLog(gSirLoader, "Part HP %d\n", *(s32*)(*slot + 0x0));
-            ZoneLog(gSirLoader, "Part Quality %d\n", *(s32*)(*slot + 0x10));
-            ZoneLog(gSirLoader, "Part Enhancement %x\n", *(s32*)(*slot + 0x20));
-            ZoneLog(gSirLoader, "Part Defect %x\n", *(s32*)(*slot + 0x24));
-            ZoneLog(gSirLoader, "Part KnockedOff %d\n", *(s32*)(*slot + 0x28));
-            *(s32*)*slot = *(s32*)(*slot + 4);
-        }
-        u8* owner = (u8*)MemAllocCounted(0x5C);
-        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterA);  // lint:ok 32-bit slot
-        FighterStatsSetOwner(gStoredFighterA + 0x20, owner);
-        owner = (u8*)MemAllocCounted(0x5C);
-        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterB);  // lint:ok 32-bit slot
-        FighterStatsSetOwner(gStoredFighterB + 0x20, owner);
-    }
-    lbl_805FB024 = 1;
-    for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;
-    lbl_805FB034 = 0;
-    lbl_805FB038 = 0;
 }
 
 // 0x801CA30C

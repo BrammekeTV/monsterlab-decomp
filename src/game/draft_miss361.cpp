@@ -4,7 +4,7 @@
 #include "types.h"
 
 extern "C" {
-u32  RandomU32(void);
+
 void SgDrawQueue_Init(u8* p);
 void SgDrawQueue_Flush(u8* p);
 void SgDrawQueue_Free(u8* p);
@@ -12,19 +12,14 @@ void SgScene_BuildDrawArrays(u8* p, s32 b);
 void SgLights_SelectForRecords(u8* p);
 void fn_80171228(s32 a, s32 b, s32 c, f32 scale);
 s32  AXSetVoiceAdpcmLoop(u8* voice, u16* p);
-s32  fn_801D54B0(u8* p, s32 flags);
 
 extern u8  lbl_80412B20[];   // static record
-extern u8  lbl_80556AE0[];
-extern u8  gAudioManagerVtable[];   // vtable of the audio manager
+
 extern u8* gSgMem;     // global object pointer
 extern s32 gAudioBusy;     // audio busy flag
-extern s32 lbl_805FBB30;
-extern u8  lbl_805FBB60;
+
 extern f32 lbl_805FFD54;     // 1.0f
-extern f32 lbl_805FFE38;     // lower bound for the zero test
-extern f32 lbl_805FFE40;     // RandomU32 scale
-extern f32 lbl_805FFE50;     // upper bound for the zero test
+
 }
 
 extern "C" {
@@ -61,29 +56,6 @@ void fn_801CEC30(u8* v, u8* s) {
     *(f32*)(v + 0xC) = *(f32*)(v + 0xC) * k;
 }
 
-// 0x801D0084
-// Returns 1 if all four floats of v are in [lbl_805FFE50, lbl_805FFE38], i.e. near zero
-// (each is tested "<= lbl_805FFE38" and then ">= lbl_805FFE50"; a failed test returns 0).
-s32 Vec4IsNearZero(u8* v) {
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        f32 x = *(f32*)(v + i * 4);
-        if (!(x <= lbl_805FFE38) || !(x >= lbl_805FFE50)) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-// 0x801D0114
-// Fills the three floats of v with random values in [lo, hi).
-void Vec3RandomRange(u8* v, f32 lo, f32 hi) {
-    *(f32*)(v + 0x0) = lo + ((hi - lo) * (lbl_805FFE40 * (f32)RandomU32()));
-    *(f32*)(v + 0x4) = lo + ((hi - lo) * (lbl_805FFE40 * (f32)RandomU32()));
-    *(f32*)(v + 0x8) = lo + ((hi - lo) * (lbl_805FFE40 * (f32)RandomU32()));
-}
-
 // 0x801E3CE0
 // Scales the alpha byte of color by (a + 1) / 256; the RGB bytes are kept.
 u32 Color_ScaleAlpha(u32 color, s32 a) {
@@ -118,23 +90,6 @@ void fn_80201AD8(u8* audio, u8* state) {
     *(s32*)(state + 0xBC) = 1;
     *(s32*)(state + 0xB8) = 0;
     gAudioBusy = saved;
-}
-
-// 0x802080B8
-// Audio manager constructor: installs the vtable, clears the state, runs the base
-// initializer (vtable slot 0x60) and sets up the global audio flags. Returns this.
-void* WiiDriver_Construct(void* self) {
-    u8* p = (u8*)self;
-
-    *(u8*)(p + 0xA0) = 0;
-    *(void**)p = gAudioManagerVtable;
-    *(s32*)(p + 0xA4) = 0;
-    (*(void (**)(void*))(gAudioManagerVtable + 0x60))(self);
-    lbl_805FBB30 = 0;
-    if (lbl_805FBB60 == 0 && fn_801D54B0(lbl_80556AE0, 0x80000) != 0) {
-        lbl_805FBB60 = 1;
-    }
-    return self;
 }
 
 // 0x80185A64

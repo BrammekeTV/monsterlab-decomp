@@ -1762,3 +1762,408 @@ void GrowJuiceHeart_UpdateStage(u8* arg0) {
     }
 }
 }
+
+#include <stdint.h>
+
+extern "C" {
+void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
+
+void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E4
+
+void* UIWidgetFindChild(void* widget, u32 hash);
+
+void* Lab_GetHudConfig(void);                                            // 0x800701A4 (jump table; per-lab-state HUD config or NULL)
+
+extern "C++" void* gScreenSets;         // 0x805FB654
+
+typedef void (*WFn)(void* self, s32 a);
+
+typedef void (*SetupVFn)(void* self, f32 a, f32 b, f32 c);
+
+u8*    ExperimentBase_Construct(u8* self, s32 type);                // 0x8006FA74 (base ctor, returns self)
+
+void   fn_80075264(u8* p, s32 v);                      // 0x80075264
+
+void   GrowJuice_SetupZone(u8* p);                             // 0x800A81A8
+
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                      // 0x801F61AC
+
+void   DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                      // 0x801F94B0
+
+void GameFlowSignal(s32 id, s32 arg1, s32 arg2);            // 0x8000C7F4
+
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
+
+void GrowJuice_PickRandomPose(u8* p, f32* a, f32 dt);  // 0x800AC390
+
+void* ExperimentHud_FindWidget(void);
+}
+
+typedef s32  (*VirtIntFn)(u8*, s32);
+
+extern "C" {
+// Looks up the HUD screen widget with the given name hash if the current lab state's HUD
+// config has `flag` set; NULL otherwise.
+static u8* HudScreen(u32 flag, u32 hash) {
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return NULL;
+    u8* cfg = (u8*)Lab_GetHudConfig();
+    if (cfg == NULL) return NULL;
+    if (*(u32*)(cfg + 0x10) & flag) return (u8*)ScreenSetFindWidget(set, hash);
+    return NULL;
+}
+
+// Widget vtable (pointer at +0x138): slot +0x2C show, +0x30 hide, both (widget, mode).
+static inline void WidgetShow(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x2C))(w, a); }
+
+static inline void WidgetHide(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x30))(w, a); }
+
+// Creates the voice SFX handle gVoiceSfxHandle once (MemAllocCounted, then AudioListeners_Reset if non-null).
+static inline void EnsureVoiceHandle(void) {
+    if (gVoiceSfxHandle == NULL) {
+        void* v = MemAllocCounted(1);
+        if (v != NULL) v = AudioListeners_Reset(v);
+        gVoiceSfxHandle = v;
+    }
+}
+
+// Sends event 0xC608C842 to obj. The guard bit 0 of the block at obj+4 (+0x20)
+// is set while the event is sent, then cleared again when this call set it.
+static void SendGuardedEvent(u8* obj) {
+    u8* sub = *(u8**)(obj + 0x4);
+    s32 flags = *(s32*)(sub + 0x20);
+
+    if (!(flags & 1)) {
+        *(s32*)(sub + 0x20) = flags | 1;
+        EventSend(gEventMgr, obj, NULL, 0xC608C842u, 0, 0, 1, 0);
+        sub = *(u8**)(obj + 0x4);
+        *(s32*)(sub + 0x20) &= ~1;
+    } else {
+        EventSend(gEventMgr, obj, NULL, 0xC608C842u, 0, 0, 1, 0);
+    }
+}
+
+// Zone record of the current world block: *(world + 0x1A4) + gZoneResourceSize.
+static u8* ZoneRecord(void) {
+    return *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
+}
+}
+
+extern "C" {
+// 0x80071838
+// arg1 == 1 shows widget 0xA514AA6B and hides 0xF0414F47, otherwise the reverse; then hides
+// 0xAEE238D4 and 0xFBB7DDF8.
+void GrowJuice_ShowModeWidget(u8* arg0, u32 arg1) {
+    u8* screen = HudScreen(0x4000, 0x4AD84AA2);
+    if (screen == NULL) return;
+    u8* a = (u8*)UIWidgetFindChild(screen, 0xF0414F47);
+    u8* b = (u8*)UIWidgetFindChild(screen, 0xA514AA6B);
+    if (arg1 == 1) {
+        WidgetShow(b, 2);
+        WidgetHide(a, 2);
+    } else {
+        WidgetHide(b, 2);
+        WidgetShow(a, 2);
+    }
+    WidgetHide((u8*)UIWidgetFindChild(screen, 0xAEE238D4), 2);
+    WidgetHide((u8*)UIWidgetFindChild(screen, 0xFBB7DDF8), 2);
+}
+
+// 0x800A79A0
+// Constructor: base init (type 7), clears the state block, sets vtable lbl_8035D8B8, builds the two
+// sub-objects at +0x160 / +0x21C (registered with the global list), difficulty-scaled value at +0x150.
+u8* GrowJuice_Construct(u8* arg0) {
+    s32 i;
+    s8 mask[3];
+    ExperimentBase_Construct(arg0, 7);
+    *(s32*)(arg0 + 0x90) = 0;
+    *(void**)(arg0 + 0x4) = lbl_8035D8B8;
+    for (i = 0x94; i <= 0x15C; i += 4) *(s32*)(arg0 + i) = 0;
+    ScreenspacePositionDetector_Construct(arg0 + 0x160, *(s32*)(gScriptCtx + 0x38));
+    DirectionalSpikeRecognizer_Construct(arg0 + 0x21C, *(s32*)(gScriptCtx + 0x38));
+    *(f32*)(arg0 + 0x6A0) = 0.0f;
+    *(s32*)(arg0 + 0x6A4) = 0;
+    *(s32*)(arg0 + 0x6A8) = 0;
+    for (i = 0x6AC; i <= 0x6FC; i += 4) *(f32*)(arg0 + i) = 0.0f;
+    // identity-style block at +0x700, then 0,0,0 and (320, 240, 1) at +0x720..+0x734
+    *(f32*)(arg0 + 0x700) = 1.0f;
+    *(f32*)(arg0 + 0x704) = 0.0f;
+    *(f32*)(arg0 + 0x708) = 0.0f;
+    *(f32*)(arg0 + 0x70C) = 0.0f;
+    *(f32*)(arg0 + 0x710) = 1.0f;
+    *(f32*)(arg0 + 0x714) = 0.0f;
+    *(f32*)(arg0 + 0x718) = 0.0f;
+    *(f32*)(arg0 + 0x71C) = 0.0f;
+    *(f32*)(arg0 + 0x720) = 0.0f;
+    *(f32*)(arg0 + 0x724) = 0.0f;
+    *(f32*)(arg0 + 0x728) = 0.0f;
+    *(f32*)(arg0 + 0x72C) = 320.0f;
+    *(f32*)(arg0 + 0x730) = 240.0f;
+    *(f32*)(arg0 + 0x734) = 1.0f;
+    // (the original also fills a dead stack matrix here)
+    (*(SetupVFn*)(*(u8**)(arg0 + 0x4) + 0x54))(arg0, 320.0f, 1.0f, 0.0f);
+    GrowJuice_SetupZone(arg0);
+    *(f32*)(arg0 + 0x6A0) = 70.0f;
+    *(f32*)(arg0 + 0x150) = lbl_80346CF0[Experiment_GetGrade(NULL)];
+    fn_801F8F34(arg0 + 0x21C, 0.1f);
+    fn_801F8FA0(arg0 + 0x21C, 0.3f);
+    mask[0] = 0;
+    mask[1] = -1;
+    mask[2] = 0;
+    MultidirectionalSpikeRecognizer_SetAxisDirections(arg0 + 0x21C, mask, 1);
+    *(s32*)(arg0 + 0x2B4) = 1;
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x160);
+    PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
+    EnsureVoiceHandle();
+    AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
+    fn_80075264(arg0, 0x37D);
+    *(s32*)(arg0 + 0x8) = 0x3E4;
+    *(s32*)(arg0 + 0xC) = 0x3E5;
+    *(u32*)(arg0 + 0x30) = 0x2A0BD86Fu;
+    *(u32*)(arg0 + 0x34) = 0xB30289D5u;
+    return arg0;
+}
+
+// 0x800A8ED4
+// Refreshes the two header widgets, then for each flagged zone object whose type code matches
+// one of the known values sends the event (bit 0 of its flags is toggled around the send).
+void GrowJuice_OnGameplayEnter(u8* p) {
+    void* r18 = ExperimentHud_FindWidget();
+    if (r18 != NULL) {
+        *(void**)(p + 0x6A8) = UIWidgetFindChild(r18, 0x13902A64u);
+        *(void**)(p + 0x6A4) = UIWidgetFindChild(r18, 0x7D3AC4FAu);
+    }
+
+    u8* zone0 = ZoneRecord();
+    s32 total = *(s32*)(zone0 + 0x94) + *(s32*)(zone0 + 0x98);
+    s32 off = 0;
+    s32 off4 = 0;
+    for (s32 i = 0; i < total; i++, off += 0x40, off4 += 4) {
+        u8* z = ZoneRecord();
+        u8* e;
+        u8* obj;
+        if (i < *(s32*)(z + 0x94)) {
+            obj = *(u8**)(*(u8**)(z + 0x120) + off4);
+            e = *(u8**)(z + 0x8C) + off;
+        } else {
+            s32 j = i - *(s32*)(z + 0x94);
+            obj = *(u8**)(*(u8**)(z + 0x12C) + j * 4);
+            e = *(u8**)(z + 0x90) + j * 0x40;
+        }
+        if ((*(u32*)(e + 0x1C) & 0x40) == 0) continue;
+        if (obj == NULL) continue;
+
+        // Type codes are compared as signed s32, as the asm does with cmpw.
+        const s32 kA = 0x0BE4259C;
+        const s32 kB = (s32)0xBAC5C3F2u;
+        const s32 kC = (s32)0x861FD133u;
+        const s32 kD = (s32)0xDCF3BBECu;
+        const s32 kE = 0x7EABE956;
+        const s32 kF = 0x6D3BDFAA;
+        u8* o9c = *(u8**)(obj + 0x9C);
+        s32 t = (o9c != NULL) ? *(s32*)(o9c + 0x8) : 0;
+        bool hit;
+        if (t == kA) {
+            hit = true;
+        } else if (t > kA) {
+            hit = (t == kE) || (t < kE && t == kF);
+        } else if (t == kB) {
+            hit = true;
+        } else if (t > kB) {
+            hit = (t == kD);
+        } else {
+            hit = (t == kC);
+        }
+        if (!hit) continue;
+
+        u8* q = *(u8**)(obj + 0x4);
+        if ((*(u32*)(q + 0x20) & 1) == 0) {
+            *(u32*)(q + 0x20) |= 1u;
+            EventSend(gEventMgr, obj, NULL, 0xF15918A6u, 0, 0, 1, 0);
+            u8* q2 = *(u8**)(obj + 0x4);
+            *(u32*)(q2 + 0x20) &= ~1u;
+        } else {
+            EventSend(gEventMgr, obj, NULL, 0xF15918A6u, 0, 0, 1, 0);
+        }
+    }
+    GrowJuiceWeaponBase_StartReload(*(u8**)(p + 0xB4));
+}
+
+// 0x800A9508
+// Tail call: virtual slot 0x30 of the object at +0x138 of the sub-object at +0x6A4, called with (sub, 2).
+s32 GrowJuice_OnGameplayExit(u8* arg0) {
+    u8* sub = *(u8**)(arg0 + 0x6A4);
+    return (*(VirtIntFn*)(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
+}
+
+// 0x800A9520
+void GrowJuice_BeginSuccess(u8* p) {
+    *(f32*)(p + 0x8C) = lbl_805FDF18;
+    SendGuardedEvent(*(u8**)(p + 0x90));
+    SendGuardedEvent(*(u8**)(p + 0x94));
+}
+
+// 0x800A9658
+// Adds dt to the timer at +0x8c; when it reaches lbl_805FDF1C, signals the game flow.
+void GrowJuice_UpdateSuccess(u8* p, f32 dt) {
+    f32 v = *(f32*)(p + 0x8c) + dt;
+    *(f32*)(p + 0x8c) = v;
+    if (v >= lbl_805FDF1C) GameFlowSignal((s32)0x88C6E941u, 0, 0);
+}
+
+// 0x800A9690
+void GrowJuice_BeginFailure(u8* p) {
+    *(f32*)(p + 0x8C) = lbl_805FDF18;
+    SendGuardedEvent(*(u8**)(p + 0x90));
+    SendGuardedEvent(*(u8**)(p + 0x94));
+}
+
+// 0x800A97C8
+// Adds dt to the timer at +0x8c; when it reaches lbl_805FDF60, signals the game flow.
+void GrowJuice_UpdateFailure(u8* p, f32 dt) {
+    f32 v = *(f32*)(p + 0x8c) + dt;
+    *(f32*)(p + 0x8c) = v;
+    if (v >= lbl_805FDF60) GameFlowSignal((s32)0x88C6E941u, 0, 0);
+}
+}
+
+// Without the sub-record at +0x94 the constant comes back.
+// 0x800A9B7C
+extern "C" f32 GrowJuice_GetScore(u8* a3) {
+    u8* sub = *(u8**)(a3 + 0x94);
+    if (sub == 0) return lbl_805FDF18;
+    return GrowJuiceHeart_GetLevel(sub);
+}
+
+extern "C" {
+// 0x800AA7A8
+// Picks one of the 7 entries whose two linked sub-objects are both inactive (random choice) and
+// blends its position with a fraction of the 0x6A0 timer, then calls GrowJuice_PickRandomPose on it.
+void GrowJuice_PickFreeSpawnEntry(u8* arg0) {
+    s32 count = 0;
+    s32 i;
+    u32 target;
+
+    for (i = 0; i < 7; i++) {
+        u8* e = arg0 + i * 4;
+        if (*(s32*)(*(u8**)(e + 0x118) + 0x264) == 0 && *(s32*)(*(u8**)(e + 0xE0) + 0x264) == 0) {
+            count += 1;
+        }
+    }
+    if (count > 0) {
+        target = RandomU32() % (u32)count;
+        for (i = 0; i < 7; i++) {
+            u8* e = arg0 + i * 4;
+            if (*(s32*)(*(u8**)(e + 0x118) + 0x264) == 0 && *(s32*)(*(u8**)(e + 0xE0) + 0x264) == 0) {
+                if (target == 0) {
+                    f32 frac = *(f32*)(arg0 + 0x6A0) / lbl_805FDF28;
+                    u8* src = *(u8**)(*(u8**)(e + 0x118) + 0x4);
+                    f32 pos[3];
+                    pos[0] = *(f32*)(src + 0x0);
+                    pos[1] = *(f32*)(src + 0x4);
+                    pos[2] = *(f32*)(src + 0x8);
+                    // r6 is not set before the call: passed as 0.
+                    GrowJuice_PickRandomPose(*(u8**)(e + 0xE0), pos, lbl_805FDF1C - frac); /* asm also sets r5/r6/f2: unused by the callee */
+                    return;
+                }
+                target -= 1;
+            }
+        }
+    }
+}
+
+// 0x800AAEE8
+// Constructor: base ctor, vtable lbl_8035D950, zeroes the float fields 0x264..0x284 and the
+// integer fields 0x290/0x294. Returns the object.
+void* GrowJuiceProjectile_Construct(void* obj, s32 a, void* params, s32 b) {
+    u8* p = (u8*)obj;
+    Entity_Prop_Construct(p, a, params, b);
+    *(f32*)(p + 0x264) = 0.0f;
+    *(void**)(p + 0x0) = lbl_8035D950;
+    *(f32*)(p + 0x268) = 0.0f;
+    *(f32*)(p + 0x26C) = 0.0f;
+    *(f32*)(p + 0x270) = 0.0f;
+    *(f32*)(p + 0x274) = 0.0f;
+    *(f32*)(p + 0x278) = 0.0f;
+    *(f32*)(p + 0x27C) = 0.0f;
+    *(f32*)(p + 0x280) = 0.0f;
+    *(f32*)(p + 0x284) = 0.0f;
+    *(s32*)(p + 0x290) = 0;
+    *(s32*)(p + 0x294) = 0;
+    return p;
+}
+
+// 0x800B20A4
+// Swept sphere test: moves arg1 (previous position +0x20.., current +0x14.., radius +0x3C)
+// against every sphere (centre +0x14.., radius +0x3C, skipping those with +0xC != 0) of every
+// group in the list at +0x8C of arg0 (groups: +0x28 count, +0x24 items; list: +0x10 count,
+// +0xC groups). Returns 1 on a hit with t <= 1 and writes the hit sphere centre to arg2
+// (if non-null); otherwise zeroes arg2 and returns 0.
+s32 GrowJuice_SweepSphereVsGroups(u8* arg0, u8* arg1, f32* arg2) {
+    f32 dx = *(f32*)(arg1 + 0x14) - *(f32*)(arg1 + 0x20);
+    f32 dy = *(f32*)(arg1 + 0x18) - *(f32*)(arg1 + 0x24);
+    f32 dz = *(f32*)(arg1 + 0x1C) - *(f32*)(arg1 + 0x28);
+    u8* list = *(u8**)(arg0 + 0x8C);
+    if (list != NULL) {
+        u32 nGroups = *(u32*)(list + 0x10);
+        for (u32 gi = 0; gi < nGroups; gi++) {
+            u8* group = *(u8**)(*(u8**)(list + 0xC) + gi * 4);
+            if (group == NULL) continue;
+            u32 nItems = *(u32*)(group + 0x28);
+            for (u32 k = 0; k < nItems; k++) {
+                u8* item = *(u8**)(*(u8**)(group + 0x24) + k * 4);
+                if (*(s32*)(item + 0xC) != 0) continue;
+                f32 px = *(f32*)(item + 0x14) - *(f32*)(arg1 + 0x20);
+                f32 py = *(f32*)(item + 0x18) - *(f32*)(arg1 + 0x24);
+                f32 pz = *(f32*)(item + 0x1C) - *(f32*)(arg1 + 0x28);
+                f32 rr = *(f32*)(item + 0x3C) + *(f32*)(arg1 + 0x3C);
+                f32 c = ((pz * pz) + ((px * px) + (py * py))) - (rr * rr);
+                f32 vx = 0.0f - dx;
+                f32 vy = 0.0f - dy;
+                f32 vz = 0.0f - dz;
+                f32 t = 0.0f;
+                BOOL ok;
+                if (c < 0.0f) {
+                    ok = 1;   // already overlapping at the start: t = 0
+                } else {
+                    f32 a = (vz * vz) + ((vx * vx) + (vy * vy));
+                    if (a < 0.0001f) {
+                        ok = 0;
+                    } else {
+                        f32 b = (vz * pz) + ((vx * px) + (vy * py));
+                        if (b >= 0.0f) {
+                            ok = 0;
+                        } else {
+                            f32 disc = (b * b) - (a * c);
+                            if (disc < 0.0f) {
+                                ok = 0;
+                            } else {
+                                f32 root = 0.0f;
+                                if (!(disc <= 0.0f)) {
+                                    root = (f32)sqrt((double)disc);  // original: frsqrte + 2 Newton steps
+                                }
+                                ok = 1;
+                                t = (-b - root) / a;
+                            }
+                        }
+                    }
+                }
+                if (ok && t <= 1.0f) {
+                    if (arg2 != NULL) {
+                        arg2[0] = *(f32*)(item + 0x14);
+                        arg2[1] = *(f32*)(item + 0x18);
+                        arg2[2] = *(f32*)(item + 0x1C);
+                    }
+                    return 1;
+                }
+            }
+        }
+    }
+    if (arg2 != NULL) {
+        arg2[0] = 0.0f;
+        arg2[1] = 0.0f;
+        arg2[2] = 0.0f;
+    }
+    return 0;
+}
+}

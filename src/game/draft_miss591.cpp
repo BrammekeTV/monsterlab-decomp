@@ -4,13 +4,7 @@
 #include "types.h"
 #include "game/part.h"
 
-typedef u8* (*VGetFn)(u8* self);                      // virtual getter at vtable+0xC
-
 extern "C" {
-
-void Entity_Prop_Activate(u8* p, s32 a1);                      // 0x80069638
-void Entity_CompositeCharacterPart_PlayAbilityEffects(u8* p);                              // 0x8004E8E8
-void AttachedEffects_ReleaseAll(u8* p, s32 flag);                    // 0x801ED050
 
 extern f32 lbl_805FD670;                              // 0x805FD670 (float)
 
@@ -33,33 +27,6 @@ extern f32 lbl_805FED54;                              // 0x805FED54 (float)
 }
 
 extern "C" {
-
-// 0x8004EC00
-// Sets (state byte at +0x38F != 0) or clears the 0x2 flag on the child objects of p, applies
-// the 0x8000 flag on p's sub-record, and clears the sub-state when the flag is off.
-void Entity_CompositeCharacterPart_Activate(u8* p, s32 arg1) {
-    Entity_Prop_Activate(p, arg1);
-    if (*(u8*)(p + 0x38f) != 0) {
-        if ((*(VGetFn*)(*(u8**)p + 0xc))(p) != NULL) {
-            u8* q = (*(VGetFn*)(*(u8**)p + 0xc))(p);
-            *(s32*)(q + 0x8) |= 2;
-        }
-        u8* sub = *(u8**)(p + 0x4);
-        *(s32*)(sub + 0x20) |= 2;
-        Entity_CompositeCharacterPart_PlayAbilityEffects(p);
-    } else {
-        if ((*(VGetFn*)(*(u8**)p + 0xc))(p) != NULL) {
-            u8* q = (*(VGetFn*)(*(u8**)p + 0xc))(p);
-            *(s32*)(q + 0x8) &= ~2;
-        }
-        u8* sub = *(u8**)(p + 0x4);
-        *(s32*)(sub + 0x20) &= ~2;
-        AttachedEffects_ReleaseAll(p + 0x94, 0);
-        *(u8*)(p + 0x38e) = 0;
-    }
-    u8* s = *(u8**)(p + 0x4);
-    *(s32*)(s + 0x20) |= 0x8000;
-}
 
 // 0x800771F8
 // Returns 1 when the float at +0x10 is greater than the threshold constant.

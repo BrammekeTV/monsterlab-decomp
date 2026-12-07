@@ -13,18 +13,14 @@ void VideoGX_Release(void);                 // 0x8015DDEC
 
 extern "C" {
 
-f32    AnimGetFrame(void* anim, f32 fps);                         // 0x8018C014
 void*  EventPost(s32 id, void* sender);                           // 0x801F3918
 
-s32    TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
 u8*    fn_80044634(s32 n);                                        // 0x80044634
 void   fn_800446BC(void* cam, s32 v);                             // 0x800446BC
 void   GX_DisableCopyFilter(void);                                         // 0x8010AB3C
 void   fn_80121434(u8* v, f32 a, f32 b);                          // 0x80121434
 void   fn_8012145C(u8* v, f32 x, f32 y, f32 z);                   // 0x8012145C
 
-void   fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
-void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 (rotate quat about axis)
 void    fn_80151644(s32 a, s32 b, u8* quad);                       // 0x80151644
 void    fn_80152620(s32 a, s32 b, u8* quad);                       // 0x80152620
 void   fn_8015D578(void);                                         // 0x8015D578
@@ -33,9 +29,8 @@ void   fn_8017493C(void* p);                                      // 0x8017493C
 void   fn_80174A24(u8* p, u32 color);                             // 0x80174A24
 void   fn_80174A70(u8* p, f32 x, f32 y, f32 z);                   // 0x80174A70
 void*  AnimActor_PlaySlotClip(u8* b, u8* entry, s32 a, f32 x, f32 y, s32 c, s32 d);  // 0x8018B78C
-f32    fn_8018C044(u8* anim, f32 fps);                            // 0x8018C044
+
 u8* AnimActor_FindSlotByKey(u8* base, u32 key);                                        // 0x8018C48C
-u32    fn_8018C8CC(u8* anim);                                     // 0x8018C8CC
 
 void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
 
@@ -61,10 +56,9 @@ extern u8   gCamera[];     // 0x8047C640 (camera)
 extern u8   lbl_804DD180[];     // 0x804DD180
 extern u8   gMovieLock[];     // 0x804FB5E0
 extern u8   gHomeMenuPadRecords[];     // 0x804FB8A0
-extern u8   gVoiceSlots[];     // 0x8051E6A8 (sound voices, 0x114 each)
 
 extern f32  lbl_805F9820;       // 0x805F9820 (countdown float)
-extern f32  lbl_805F98C8;       // 0x805F98C8
+
 extern s32  lbl_805F98A8;       // 0x805F98A8
 extern void* lbl_805FB964;      // 0x805FB964 movie player
 extern void* gMovieCurrentTarget;      // 0x805FB968 (current target)
@@ -76,7 +70,7 @@ extern s32  lbl_805FB97C;       // 0x805FB97C
 extern s32  lbl_805FB994;       // 0x805FB994
 extern s32  gLockDepth;       // 0x805FB9D8
 extern s32  lbl_805FB9EC;       // 0x805FB9EC
-extern s32  gAudioBusy;       // 0x805FBAE0 (audio busy flag)
+
 extern s32  lbl_805FBB64;       // 0x805FBB64
 extern s32  lbl_805FBB68;       // 0x805FBB68
 extern s32  lbl_805FBB6C;       // 0x805FBB6C
@@ -181,96 +175,6 @@ void fn_801C5B0C(u8* node) {
         }
         fn_80152620(0x98, 4, quad);
     }
-}
-
-// Scales a sound voice's +0x28 from its +0x24 by f (only for voice types other than 2..7).
-static void ScaleVoiceVolume(u8* v, f32 f) {
-    if (v == NULL) return;
-    s32 t = *(s32*)(v + 0x14);
-    s32 ok = 1;
-    if (t == 2) ok = 0;
-    if ((u32)(t - 6) <= 1u) ok = 0;
-    if ((u32)(t - 3) <= 2u) ok = 0;
-    if (ok == 0) return;
-    *(s32*)(v + 0x28) = (s32)((f32)*(s32*)(v + 0x24) * f);
-}
-
-// 0x801FFC58
-// Sets the global volume scale (clamped to 0..1) and rescales the +0x28 volume of every sound voice
-// from index 2 (94 voices, two per 0x228 step) from its +0x24 base; keeps gAudioBusy set meanwhile.
-void Audio_SetVoiceVolumeScale(f32 v) {
-    f32 f = 0.0f;
-    if (v >= 0.0f) {
-        f = 1.0f;
-        if (v <= 1.0f) f = v;
-    }
-    s32 saved = gAudioBusy;
-    gAudioBusy = 1;
-    lbl_805F98C8 = f;
-    u8* p = gVoiceSlots + 0x228;
-    for (s32 i = 0; i < 0x2f; i++) {
-        ScaleVoiceVolume(*(u8**)(p + 0xc), f);
-        ScaleVoiceVolume(*(u8**)(p + 0x120), f);
-        p += 0x228;
-    }
-    gAudioBusy = saved;
-}
-
-// 0x80174AC4
-// Initialises a 0x68-byte transform record: identity-like float block, zeroed floats, then
-// the Y axis of a freshly built orientation quaternion at +0x68.
-void SgTransform_Init(u8* p) {
-    Vec3  fwd, up, ax, out;
-    Quat  q;
-
-    *(f32*)(p + 0x00) = 0.0f; *(f32*)(p + 0x04) = 0.0f; *(f32*)(p + 0x08) = 0.0f; *(f32*)(p + 0x0c) = 0.0f;
-    *(f32*)(p + 0x10) = 1.0f; *(f32*)(p + 0x14) = 1.0f; *(f32*)(p + 0x18) = 1.0f; *(f32*)(p + 0x1c) = 1.0f;
-    for (s32 off = 0x20; off <= 0x60; off += 4) *(f32*)(p + off) = 0.0f;
-    *(s32*)(p + 0x64) = 0;
-
-    fwd.x = 0.0f; fwd.y = 1.0f; fwd.z = 0.0f;       // stack 0x2C
-    up.x  = 0.0f; up.y  = 0.0f; up.z  = 1.0f;       // stack 0x38
-    fn_801458B0((f32*)&q, (f32*)&up, (f32*)&fwd);
-
-    ax.x = 1.0f; ax.y = 0.0f; ax.z = 0.0f;
-    fn_80146180(&q, &ax, 0.0f);
-    ax.x = 0.0f; ax.y = 1.0f; ax.z = 0.0f;
-    fn_80146180(&q, &ax, 0.0f);
-
-    out = QuatGetAxisY(&q);
-    *(f32*)(p + 0x68) = out.x;
-    *(f32*)(p + 0x6c) = out.y;
-    *(f32*)(p + 0x70) = out.z;
-}
-
-// 0x801ABD84
-// Tests whether the anim's current frame lies inside the record's [+8, +0xC) frame window
-// (handling a degenerate/zero-length window and wrapped looping anims); gated by an optional trigger.
-s32 AnimRecord_IsInFrameWindow(u8* rec, u8* anim) {
-    if (anim == NULL) return 0;
-    if (((*(u32*)(rec + 4) >> 27) & 0xf) != 0) {
-        if (TriggerDoAction(rec + 4, NULL, NULL) == 0) return 0;
-    }
-    if (fn_8018C8CC(anim) == 0) return 0;
-    f32 cur = AnimGetFrame(anim, 1.0f);
-    f32 span = *(f32*)(rec + 0xc) - *(f32*)(rec + 0x8);
-    if (span > -0.0001f && span < 0.0001f) {
-        f32 end = fn_8018C044(anim, 1.0f);
-        u32 fl = *(u32*)(anim + 0xf0);
-        u32 loop = fl & 0x10;
-        if (loop != 0 && cur < end) {
-            f32 s = *(f32*)(rec + 0x8);
-            if (s < cur || s > end) return 1;
-        }
-        if (loop != 0 && (fl & 8) != 0) {
-            if (cur <= *(f32*)(rec + 0x8)) return 1;
-        }
-        f32 s = *(f32*)(rec + 0x8);
-        if (s >= end && s < cur) return 1;
-        return 0;
-    }
-    if (cur >= *(f32*)(rec + 0x8) && cur < *(f32*)(rec + 0xc)) return 1;
-    return 0;
 }
 
 // 0x801B82A8

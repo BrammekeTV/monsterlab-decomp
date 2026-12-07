@@ -6,23 +6,20 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern void* gQuestCounterState;          // 0x805FB1C8 (quest counter state record pointer)
 extern u8 lbl_80360334[];           // 0x80360334 (level-name log format string)
 
 typedef s32 (*Fn)(void*);
 
 extern "C" {
-void  TextureRelease(void* tex);                                    // 0x80184028
+
 void  WaypointParamsInit(void* params, int a);                      // 0x801ED314
 void  GameLog(int level, int category, const char* fmt, ...);      // 0x8000B2F0
-f32   cosf(f32 x);                                                  // 0x8033EC98 (MSL)
-f32   sinf(f32 x);                                                  // 0x8033F0A4 (MSL)
+
 void  Prop_AttachProjectile(u8* a0, u32 a1, s32* a2);                         // 0x8006B808
 void  Projectile_LaunchAtTarget(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);  // 0x800ECCCC
 u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                 // 0x801EC880
 void  fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
-s32   IdNameRecord_Reset(s32 a0);                                          // 0x801098DC
-s32   fn_80109A0C(s32 id);                                            // 0x80109A0C
+
 u8*   fn_801B6E74(u8* a3);                                          // 0x801B6E74
 }
 
@@ -99,45 +96,6 @@ void PropFireProjectileAtActiveTarget(u32 a0, u32 a1, u32 a2, f32 a3) {
     }
     sp8 = *(s32*)ap;
     Projectile_LaunchAtTarget(self, var_r30, *(void**)(self + 0x18C), &sp8, 0, 0, a3);
-}
-
-// 0x80145EE8
-// Builds a quaternion from an axis and an angle: w = cos(half angle), xyz = sin(half angle) * axis.
-void QuatFromAxisAngle(Quat* arg0, const Vec3* arg1, f32 farg0) {
-    f32 temp_f31 = 1.5707964f * (0.5f * farg0);
-    f32 temp_f30 = (f32)cosf(temp_f31);
-    f32 temp_f0 = (f32)sinf(temp_f31);
-
-    arg0->w = temp_f30;
-    arg0->x = temp_f0 * arg1->x;
-    arg0->y = temp_f0 * arg1->y;
-    arg0->z = temp_f0 * arg1->z;
-}
-
-// 0x800E695C
-// Clears the quest counter state: resets the flag at +0x1D, releases the texture at +0x8 when its
-// refcount hits zero, and frees the handle at +0xC.
-void QuestCounterCleanUp(void) {
-    u8* st = (u8*)gQuestCounterState;
-    s32 temp_r0;
-    u8* temp_r3;
-
-    st[0x1D] = 0;
-    temp_r3 = *(u8**)(st + 0x8);
-    if (temp_r3 != NULL) {
-        temp_r0 = *(s32*)(temp_r3 + 0x24) - 1;
-        *(s32*)(temp_r3 + 0x24) = temp_r0;
-        if (temp_r0 == 0) {
-            TextureRelease(temp_r3);
-        }
-        *(void**)(st + 0x8) = NULL;
-    }
-    if (*(s32*)(st + 0xC) != 0) {
-        if (fn_80109A0C(*(s32*)(st + 0xC)) == 0) {
-            IdNameRecord_Reset(*(s32*)(st + 0xC));
-        }
-        *(s32*)(st + 0xC) = 0;
-    }
 }
 
 // 0x800F001C

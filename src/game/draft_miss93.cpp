@@ -8,16 +8,12 @@
 extern "C++" u8* gSgMem;       // 0x805FB608: heap-like object; +0 alloc fn, +4 free fn
 extern "C++" void* gScreenSets;      // 0x805FB654
 
-typedef u8* (*AllocFn)(s32 size, s32 a, s32 b, const char* name, s32 c);
 typedef void (*FreeFn)(void* p, void* heap);
 typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);   // element vtable (+0x138) +0x2C
 typedef void (*UIVisFn)(void*, s32);                         // element vtable (+0x138) +0x30
 
 extern "C" {
-s32   Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
-void TextureRecord_ReadBlocks(u8* arg0, u8** arg1);                                           // 0x8015A144
-void  fn_8015DE58(void* video, f32* a, f32* b, f32* c, f32* d);                       // 0x8015DE58
-u8* TextureList_FindByName(u8* arg0, const char* name);                                           // 0x80169770
+
 void RenderObjectWorld_Free(u8* arg0);                                                              // 0x8016D818
 void  RenderObjectModel_Teardown(void* p);                                                           // 0x80172708
 void  fn_80173164(void* p);                                                           // 0x80173164
@@ -32,43 +28,6 @@ extern const char gUIStrCursorNotDefined[];   // 0x80381318 ("UIEngine::ShowCurs
 }
 
 extern "C" {
-
-// 0x801840E4
-// Reads a texture record from a data stream (cursor *cur): skips the entry (size + name), returns
-// NULL if TextureList_FindByName already knows the name, else allocates and fills a 0x38+ record.
-u8* TextureRecord_ReadFromStream(u8* arg0, u8** cur, const char* nameOverride) {
-    u8* start = *cur;
-    s32 size = *(s32*)start;
-    const char* name = (const char*)(start + 4);
-    *cur = (u8*)name;
-    *cur = *cur + strlen(name) + 1;
-    if (nameOverride != NULL) name = nameOverride;
-    if (arg0 != NULL && TextureList_FindByName(arg0, name) != 0) {
-        *cur = start + size;
-        return NULL;
-    }
-    u8* p = *cur;
-    u8 fmt = p[0];
-    u8 a = p[1];
-    u8 b = p[2];
-    u8 flag = p[3];
-    u8* q = (u8*)(((uintptr_t)(p + 7)) & ~(uintptr_t)3);
-    u16 w = *(u16*)q;
-    u16 h = *(u16*)(q + 2);
-    *cur = q + 4;
-    u8* rec = (*(AllocFn*)gSgMem)((s32)strlen(name) + 0x38, 0x10, 0x14, name, 0);
-    strcpy((char*)(rec + 0x35), name);
-    *(s32*)(rec + 0x0) = 0x54;
-    *(s32*)(rec + 0x24) = 1;
-    *(s32*)(rec + 0x28) = 0;
-    *(s32*)(rec + 0x2C) = 0;
-    *(s32*)(rec + 0x30) = 0;
-    *(u8*)(rec + 0x34) = 0;
-    Image_InitHeader(rec + 4, w, h, fmt, a, b, name);
-    *(u8*)(rec + 0x34) = flag;
-    TextureRecord_ReadBlocks(rec + 4, cur);
-    return rec;
-}
 
 // 0x80185B4C
 // Tears down a screen-set object: releases all nodes of the lists at +4 and +0x10 (decrementing the
@@ -113,27 +72,6 @@ void RenderObjectWorld_Teardown(u8* arg0) {
     }
     *(s32*)(arg0 + 0x0) = 0;
     (*(FreeFn*)(gSgMem + 4))(arg0, gSgMem);
-}
-
-// 0x8018A1FC
-// Computes the UI viewport transform (pixel rect and normalized scale/offset) from the video size.
-void UI_ComputeViewport(void* arg0) {
-    u8* p = (u8*)arg0;
-    f32 sp14 = -1.0f;
-    f32 sp10 = 1.0f;
-    f32 spC = 1.0f;
-    f32 sp8 = -1.0f;
-    fn_8015DE58(&gVideo, &sp14, &sp10, &spC, &sp8);
-    s32 w = VideoGetWidth(&gVideo) >> 1;
-    s32 h = VideoGetHeight(&gVideo) >> 1;
-    *(f32*)(p + 0x8) = 1.0f / (f32)w;
-    *(f32*)(p + 0xC) = -1.0f / (f32)h;
-    s32 r4 = (s32)(sp10 * (f32)h);
-    s32 r5 = -(s32)(-sp14 * (f32)w);
-    *(f32*)(p + 0x10) = (f32)r5 / (f32)w;
-    *(s32*)(p + 0x0) = (s32)(spC * (f32)w) - r5;
-    *(s32*)(p + 0x4) = r4 - -(s32)(-sp8 * (f32)h);
-    *(f32*)(p + 0x14) = (f32)r4 / (f32)h;
 }
 
 // 0x8018CF1C

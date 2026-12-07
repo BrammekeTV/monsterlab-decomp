@@ -12,17 +12,14 @@ void   EulerToQuat(Quat* out, const Vec3* euler);               // 0x80145B00
 u8*    GetGlobalSettings(void);                                 // 0x801D2BF8
 
 s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
-s32    TriggerDoAction(void* action, void* a1, void* a2);       // 0x801E0054
-BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
 u8*    WaypointRef_GetRecord(u8* key);                                    // 0x801C6BCC
 s32    WaypointRef_IsValid(u8* key);                                    // 0x801C71EC
 void   fn_801D6780(void);                                       // 0x801D6780
-void   fn_801DA91C(u8* slot, u8* obj);                          // 0x801DA91C
 
 u8*    LoadTextFile(const char* path, s32* outSize, void* alloc);  // 0x801EBEFC (load file)
-void   AttachedEffects_Update(u8* a, u8* b);                               // 0x801EC080
+
 void   StringTable_ParseLineTags(u8* self, u8* line, u8* table);              // 0x801F00DC
 void   StringTable_ReplaceButtonTags(u8* self, u8* line);                         // 0x801F020C
 s32    fn_8033861C(const char* s, const char* fmt, ...);        // 0x8033861C (sscanf)
@@ -323,70 +320,6 @@ void StringTable_LoadLanguageFile(u8* self, s32 lang, const char* suffix) {
     }
 }
 
-// 0x801B468C
-// Activates a UI object: when the zone data of its entity (+4) is loaded it queues the zone slot
-// (fn_801DA91C), then clears/sets the entity state flags (+0x20), runs AttachedEffects_Update and fires the
-// two trigger actions (+0x34, and the one inside the object at +0x9C) when arg1 is 0.
-void Entity_Activate(u8* self, s32 arg1) {
-    u8* t = (*(u8* (**)(u8*))(*(u8**)self + 0xC))(self);
-    u8* ent = *(u8**)(self + 4);
-    if (t != NULL && !(*(u32*)(ent + 0x20) & 0x40)) {
-        s32 z = *(u16*)(*(u8**)(self + 4) + 0x30);
-        if (z <= *(s32*)(*(u8**)gWorldState + 4) && ZoneIsLoaded(gWorldState, z) &&
-            ZoneIsLoaded(gWorldState, *(u16*)(*(u8**)(self + 4) + 0x32))) {
-            u8* slot = *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0) + *(u16*)(*(u8**)(self + 4) + 0x30) * 4);
-            if (slot == NULL) return;
-            fn_801DA91C(slot, t);
-        } else {
-            s32 lo = *(s32*)(GetGlobalSettings() + 0x68) + 1;
-            s32 z2 = *(u16*)(*(u8**)(self + 4) + 0x30);
-            bool zoned = false;
-            if (lo <= z2) {
-                s32 sum = *(s32*)(GetGlobalSettings() + 0x68);
-                sum += *(s32*)(GetGlobalSettings() + 0x7C);
-                sum += *(s32*)(GetGlobalSettings() + 0x6C);
-                sum += *(s32*)(GetGlobalSettings() + 0x70);
-                sum += *(s32*)(GetGlobalSettings() + 0x74);
-                sum += *(s32*)(GetGlobalSettings() + 0x78);
-                z2 = *(u16*)(*(u8**)(self + 4) + 0x30);
-                if (z2 <= sum && ZoneIsLoaded(gWorldState, z2) &&
-                    ZoneIsLoaded(gWorldState, *(u16*)(*(u8**)(self + 4) + 0x32))) {
-                    zoned = true;
-                }
-            }
-            if (zoned) {
-                u8* slot = *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1B0) + 4);
-                if (slot == NULL) return;
-                fn_801DA91C(slot, t);
-            } else if (!(*(u32*)(*(u8**)(self + 4) + 0x20) & 0x04000000)) {
-                u8* slot = **(u8***)(*(u8**)gWorldState + 0x1B0);
-                if (slot == NULL) return;
-                fn_801DA91C(slot, t);
-            }
-        }
-    }
-
-    u8* e = *(u8**)(self + 4);
-    *(u32*)(e + 0x20) &= 0xF7F9F8FFu;
-    if ((*(u8* (**)(u8*))(*(u8**)self + 0xC))(self) != NULL) {
-        u8* o = (*(u8* (**)(u8*))(*(u8**)self + 0xC))(self);
-        *(u32*)(o + 8) |= 2;
-    }
-    *(u32*)(*(u8**)(self + 4) + 0x20) |= 3;
-    *(u32*)(*(u8**)(self + 4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(self + 4) + 0x20) |= 0x4000;
-    AttachedEffects_Update(self + 0x94, self);
-    if (arg1 == 0) {
-        u8* other = *(u8**)(self + 0x9C);
-        if (other != NULL && ((*(u32*)(other + 0x64) >> 27) & 0xF) != 0) {
-            TriggerDoAction(other + 0x64, self, NULL);
-        }
-        if (((*(u32*)(self + 0x34) >> 27) & 0xF) != 0) {
-            TriggerDoAction(self + 0x34, self, NULL);
-        }
-    }
-}
-
 // 0x8015DF1C
 // Converts one row of n YUYV pixels (2 bytes per pixel: Y, alternating Cb/Cr) to RGB.
 // Chroma of the odd pixels is interpolated from the neighbouring pair. fmt 0x13 writes RGB565
@@ -446,49 +379,6 @@ void YuyvRowToRgb(void* unused, u8* out, const u8* in, s32 n, s32 fmt) {
         }
         p += 3;
     }
-}
-
-// 0x8019C71C
-// Composes two 3x4 matrices (rows of 3 floats + translation row): this = other * this.
-// Layout: floats 0..8 rotation rows, 9..11 translation.
-void Mtx34Concat(u8* arg0, u8* arg1) {
-    f32 a0 = *(f32*)(arg0 + 0x00), a1 = *(f32*)(arg0 + 0x04), a2 = *(f32*)(arg0 + 0x08);
-    f32 a3 = *(f32*)(arg0 + 0x0C), a4 = *(f32*)(arg0 + 0x10), a5 = *(f32*)(arg0 + 0x14);
-    f32 a6 = *(f32*)(arg0 + 0x18), a7 = *(f32*)(arg0 + 0x1C), a8 = *(f32*)(arg0 + 0x20);
-    f32 a9 = *(f32*)(arg0 + 0x24), a10 = *(f32*)(arg0 + 0x28), a11 = *(f32*)(arg0 + 0x2C);
-
-    f32 b0 = *(f32*)(arg1 + 0x00), b3 = *(f32*)(arg1 + 0x0C), b1 = *(f32*)(arg1 + 0x04);
-    f32 b4 = *(f32*)(arg1 + 0x10), b6 = *(f32*)(arg1 + 0x18), b7 = *(f32*)(arg1 + 0x1C);
-    f32 b9 = *(f32*)(arg1 + 0x24), b10 = *(f32*)(arg1 + 0x28);
-
-    f32 n9  = b9 + ((b6 * a11) + ((b0 * a9) + (b3 * a10)));
-    f32 n0  = (b6 * a2) + ((b0 * a0) + (b3 * a1));
-    f32 n10 = b10 + ((b7 * a11) + ((b1 * a9) + (b4 * a10)));
-    f32 n3  = (b6 * a5) + ((b0 * a3) + (b3 * a4));
-    f32 n6  = (b6 * a8) + ((b0 * a6) + (b3 * a7));
-    f32 n1  = (b7 * a2) + ((b1 * a0) + (b4 * a1));
-    f32 n4  = (b7 * a5) + ((b1 * a3) + (b4 * a4));
-    f32 n7  = (b7 * a8) + ((b1 * a6) + (b4 * a7));
-
-    f32 b2 = *(f32*)(arg1 + 0x08);
-    f32 b5 = *(f32*)(arg1 + 0x14);
-    *(f32*)(arg0 + 0x00) = n0;
-    f32 b8 = *(f32*)(arg1 + 0x20);
-    *(f32*)(arg0 + 0x04) = n1;
-    *(f32*)(arg0 + 0x10) = n4;
-    *(f32*)(arg0 + 0x18) = n6;
-    *(f32*)(arg0 + 0x1C) = n7;
-    *(f32*)(arg0 + 0x0C) = n3;
-    f32 n2 = (b8 * a2) + ((b2 * a0) + (b5 * a1));
-    *(f32*)(arg0 + 0x24) = n9;
-    *(f32*)(arg0 + 0x28) = n10;
-    *(f32*)(arg0 + 0x08) = n2;
-    f32 n5 = (b8 * a5) + ((b2 * a3) + (b5 * a4));
-    f32 n11 = *(f32*)(arg1 + 0x2C) + ((b8 * a11) + ((b2 * a9) + (b5 * a10)));
-    f32 n8 = (b8 * a8) + ((b2 * a6) + (b5 * a7));
-    *(f32*)(arg0 + 0x14) = n5;
-    *(f32*)(arg0 + 0x20) = n8;
-    *(f32*)(arg0 + 0x2C) = n11;
 }
 
 }  // extern "C"

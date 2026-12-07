@@ -4,8 +4,6 @@
 
 extern "C" s32  PartGetMaxHealth(u8*);
 
-extern "C" void SliderReadTopAndBottom(u8*, u32, u32);
-
 extern "C" void WeldLightingSetBrokenGunPreset(u8*);
 
 extern u8* gBugCatching;
@@ -109,18 +107,6 @@ extern "C" u8* TextVar_CarriageReturn(void) { return lbl_805F8744; }
 // 0x80052384
 extern "C" void GameDbRestorePointer(void) { gGameDb = *(u8**)(sSirHeader + 0xDC8); }
 
-// Math.
-// 0x800545EC
-extern "C" f64 QuatConjugate(u8* a3, u8* a4) {
-    f32 x = *(f32*)a4, z = *(f32*)(a4 + 8), y = *(f32*)(a4 + 4), w = *(f32*)(a4 + 12);
-    f64 nx = -x, nz = -z, ny = -y;
-    *(f32*)a3 = (f32)nx;
-    *(f32*)(a3 + 4) = (f32)ny;
-    *(f32*)(a3 + 8) = (f32)nz;
-    *(f32*)(a3 + 12) = w;
-    return nz;
-}
-
 // 0x80055D64
 extern "C" void RayQuerySetStart(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x3C) = *(f32*)a4;
@@ -160,12 +146,6 @@ extern "C" s32 IngredientSelection_End(void) {
 
 // 0x8011A034
 extern "C" u32 IngredientSelection_IsErrorTransition(void) { return lbl_805FB291; }
-
-// 0x8011D028
-extern "C" void BadgesBook_ReadSliderLayout(u8* a3, u32 a4, u32 a5) { SliderReadTopAndBottom(a3 + 0x1318, a4, a5); }  // lint:ok SliderReadTopAndBottom is fn_80116D40 in the asm
-
-// 0x8011EFE0
-extern "C" u32 QuestLogBook_HasSubQuest(u8* a3, s32 a4) { return *(s32*)(a3 + 0x2C) > a4; }
 
 // 0x801409FC
 extern "C" u32 MatchupIsActive(void) { return lbl_805FB41C; }

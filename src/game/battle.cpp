@@ -212,7 +212,6 @@ const char* ReactionName(s32 id);                          // 0x8020E310
 
 char* fn_80338BC0(char* s, const char* sub);               // 0x80338BC0
 
-char* strcpy(char* d, const char* s);
 
 extern const char lbl_805F8578[];       // 0x805F8578 (string)
 
@@ -3563,4 +3562,428 @@ extern "C" void fn_8021FA50(u8* a3) {
     *(void**)(a3 + 20) = (void*)fn_8021FB28;
     *(s32*)(a3 + 24) = 0;
     a3[28] = 0;
+}
+
+extern "C" {
+void ZoneLog(void* loader, const char* fmt, ...);
+
+u8* StoredSelection_Init(u8* p, s32 a2);                                // 0x800496DC (constructor, returns p)
+
+void CharacterAttachSpawnedLimbs(u8* p);                                          // 0x8004DD30
+
+extern u8 gSirLoader[];                 // 0x8048A8F0
+
+extern u8* gStoredFighterA;
+
+extern u8* gStoredFighterB;
+
+extern u8 lbl_805FB024;
+
+void   fn_8003EA7C(u8* p);                                          // 0x8003EA7C
+
+void   fn_801719DC(void* p);                                        // 0x801719DC
+
+extern s32  gSavedAttachedValues[];        // 0x803C4E60 (saved per-object values, float bits)
+
+extern s32  gSavedAttachedIndex;          // 0x805FB054 (index into gSavedAttachedValues)
+}
+
+// Per-type dispatch slots (table + type*4 + off): 0x30 reads a value, 0x24 writes one.
+typedef s32  (*SlotGetFn)(u8* obj, s32 id);
+
+typedef void (*SlotSetFn)(u8* obj, s32 id, s32 val);
+
+typedef void (*GetMtxFn)(u8* cam, f32* out);
+
+#define SLOT_GET(type) (*(SlotGetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x30))
+
+#define SLOT_SET(type) (*(SlotSetFn*)(lbl_80348F38 + (u32)(type) * 4 + 0x24))
+
+static const s32 kOneBits = 0x3F800000;   // 1.0f
+
+extern "C++" {
+extern u8 lbl_805FB1A4[];
+
+extern void* lbl_805FB010;
+
+extern u8 lbl_803584A0[];
+}
+
+extern "C" {
+u8* BattleCtor(u8* b);
+
+void* WorldFindLocator(void* world, u32 hash);
+
+void BattleScene_Update(u8* p, f32 dt);                   // 0x80040E4C
+
+void BattleUpdate(u8* b, f32 dt);     // 0x80210060 (battle_object.cpp, C++ linkage)
+}
+
+typedef void (*PropSetFn)(u8*, s32, u32);  // dispatch table entry: set property (object, id, float bits)
+
+extern "C" {
+BOOL  PadButtonHeld(s32 button);                              // 0x801474EC
+
+u32    Prop_IsHighlighted(u8* obj);                                   // 0x8006C65C
+
+void  fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
+
+extern s32  gBattleDebugCameraAngles[];         // 0x803C4E50 (debug angle table, degrees)
+
+extern u8   lbl_805FB044;           // 0x805FB044
+
+extern s32  lbl_805FB048;           // 0x805FB048
+
+extern s32  lbl_805FB04C;           // 0x805FB04C
+
+extern u8   lbl_805FB050;           // 0x805FB050
+
+extern u8   lbl_805FB051;           // 0x805FB051
+
+extern f32  lbl_805FD098;           // 0x805FD098
+
+extern f32  lbl_805FD0B4;           // 0x805FD0B4
+
+extern f32  lbl_805FD0B8;           // 0x805FD0B8
+}
+
+extern "C" BOOL StatusFlags_Test(s32);
+
+extern u8 lbl_80358630[];
+
+extern u8 lbl_8035863C[];
+
+extern u8 lbl_80358648[];
+
+extern u8 lbl_80358654[];
+
+// First pass over an entity's attached list (0x70 + n*8): type 1 entries are handled by
+// fn_8003EA7C, type 0 entries read their slot-5 value into gSavedAttachedValues and are set to 1.0.
+static void SaveAndSetAttached(u8* info) {
+    u32 count = *(u32*)(info + 0x6C);
+    gSavedAttachedIndex = 0;
+    for (u32 j = 0; j < count; j++) {
+        u8* e = *(u8**)(info + j * 8 + 0x70);
+        u8 type = *(u8*)(e + 0xC);
+        switch (type) {
+        case 1:
+            fn_8003EA7C(e);
+            break;
+        case 0:
+            if (e != NULL) {
+                gSavedAttachedValues[gSavedAttachedIndex] = SLOT_GET(type)(*(u8**)(e + 0x8), 5);
+                SLOT_SET(*(u8*)(e + 0xC))(*(u8**)(e + 0x8), 5, kOneBits);
+                gSavedAttachedIndex += 1;
+            }
+            break;
+        }
+    }
+}
+
+// Second pass: type 1 entries have their slot-0x3C value decremented, type 0 entries get the
+// saved slot-5 value written back.
+static void RestoreAttached(u8* info) {
+    u32 count = *(u32*)(info + 0x6C);
+    gSavedAttachedIndex = 0;
+    for (u32 j = 0; j < count; j++) {
+        u8* e = *(u8**)(info + j * 8 + 0x70);
+        u8 type = *(u8*)(e + 0xC);
+        switch (type) {
+        case 1:
+            if (e != NULL) {
+                s32 v = SLOT_GET(type)(*(u8**)(e + 0x8), 0x3C);
+                SLOT_SET(*(u8*)(e + 0xC))(*(u8**)(e + 0x8), 0x3C, v - 1);
+            }
+            break;
+        case 0:
+            if (e != NULL) {
+                SLOT_SET(*(u8*)(e + 0xC))(*(u8**)(e + 0x8), 5, gSavedAttachedValues[gSavedAttachedIndex]);
+                gSavedAttachedIndex += 1;
+            }
+            break;
+        }
+    }
+}
+
+// Renders one entry (12-float transform block at entry+4) of a model object: squashes the
+// transform to a point (z = height + 0.025), saves/resets the object's own rotation, sets up the
+// camera matrix and lets the attached list draw, then restores everything.
+static void RenderEntry(u8* obj, s32 i, f32 height) {
+    u8* entry = fn_801DA788(obj, i);
+    u8* xf = *(u8**)(entry + 0x4);
+    f32 saved[12];
+    for (s32 k = 0; k < 12; k++) saved[k] = ((f32*)xf)[k];
+    *(f32*)(xf + 0x8)  = 0.0001f;
+    *(f32*)(xf + 0x14) = 0.0001f;
+    *(f32*)(xf + 0x20) = 0.0001f;
+    *(f32*)(xf + 0x2C) = 0.025f + height;
+    u8* info = *(u8**)(fn_801DA788(obj, i) + 0x10);
+    SaveAndSetAttached(info);
+    f32 sx = *(f32*)(obj + 0x38);
+    f32 sy = *(f32*)(obj + 0x3C);
+    f32 sz = *(f32*)(obj + 0x40);
+    f32 sw = *(f32*)(obj + 0x44);
+    *(f32*)(obj + 0x38) = 0.0f;
+    *(f32*)(obj + 0x3C) = 0.0f;
+    *(f32*)(obj + 0x40) = 0.0f;
+    *(f32*)(obj + 0x44) = 1.0f;
+    f32 mtx[3][4];
+    u8* cam = *(u8**)(gScriptCtx + 0x4);
+    (*(GetMtxFn*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
+    CameraSetMatrix(gCamera, mtx);
+    UIView_BeginFrame(gScriptCtx);
+    fn_801719DC(entry);
+    RestoreAttached(info);
+    *(f32*)(obj + 0x38) = sx;
+    *(f32*)(obj + 0x3C) = sy;
+    *(f32*)(obj + 0x40) = sz;
+    *(f32*)(obj + 0x44) = sw;
+    for (s32 k = 0; k < 12; k++) ((f32*)xf)[k] = saved[k];
+}
+
+// Fighter slot pointer -> its owning object (sub-object at +0x20 is embedded 0x264 bytes in).
+static u8* SubToObj(u8* p) {
+    u8* s = (p != NULL) ? *(u8**)(p + 0x20) : NULL;
+    return (s != NULL) ? s - 0x264 : NULL;
+}
+
+extern "C" {
+// 0x8003D4B0
+void CombatContext_Construct(void) {
+    u8* temp;
+    u8* var;
+    u8* old;
+
+    lbl_805FB1A4[1] = 1;
+    if (gScriptCtx[0x1C] != 0x1C) {
+        temp = (u8*)MemAllocCounted(4);
+        if (temp != NULL) {
+            *(void**)temp = (void*)lbl_803584A0;
+            old = (u8*)lbl_805FB010;
+            if (old != NULL) {
+                ((void (*)(void*, s32))(*(void**)(*(u8**)old + 0x8)))(old, 1);
+                lbl_805FB010 = NULL;
+            }
+            var = (u8*)MemAllocCounted(0xB04);
+            if (var != NULL) {
+                var = BattleCtor(var);
+            }
+            gBattle = var;
+            lbl_805FB010 = temp;
+        }
+    }
+    WorldFindLocator(gWorldState, 0x834C7963u);
+    WorldFindLocator(gWorldState, 0xAAE1A370u);
+}
+
+// 0x8003E0A4
+// Re-applies the two stored fighters (gStoredFighterA / gStoredFighterB) to the battle when the level
+// state is 0x1C: logs a broken torso slot, repairs its HP, creates fresh fighter owner objects
+// (0x5C bytes), then clears the pending list at gCombatPartZoneLoaded and the counters.
+void Battle_ReapplyStoredFighters(void) {
+    u8* sub = *(u8**)(gStoredFighterA + 0x1C);
+    if (sub != NULL) sub -= 0xC48;
+    CharacterAttachSpawnedLimbs(sub);
+    sub = *(u8**)(gStoredFighterB + 0x1C);
+    if (sub != NULL) sub -= 0xC48;
+    CharacterAttachSpawnedLimbs(sub);
+    if (gBattle != NULL && gScriptCtx[0x1C] == 0x1C) {
+        BattleSetFighter(gBattle, 0, gStoredFighterA, 0);
+        BattleSetFighter(gBattle, 1, gStoredFighterB, 0);
+        u8** slot = FighterGetSlot(gStoredFighterB, 4);
+        if (slot == NULL) {
+            ZoneLog(gSirLoader, "Torso Missing combat Info!!!!\n");
+        } else if (*(s32*)*slot <= 0) {
+            ZoneLog(gSirLoader, "Torso combat Info HP < 0!!!!\n");
+            ZoneLog(gSirLoader, "Part HP %d\n", *(s32*)(*slot + 0x0));
+            ZoneLog(gSirLoader, "Part Quality %d\n", *(s32*)(*slot + 0x10));
+            ZoneLog(gSirLoader, "Part Enhancement %x\n", *(s32*)(*slot + 0x20));
+            ZoneLog(gSirLoader, "Part Defect %x\n", *(s32*)(*slot + 0x24));
+            ZoneLog(gSirLoader, "Part KnockedOff %d\n", *(s32*)(*slot + 0x28));
+            *(s32*)*slot = *(s32*)(*slot + 4);
+        }
+        u8* owner = (u8*)MemAllocCounted(0x5C);
+        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterA);  // lint:ok 32-bit slot
+        FighterStatsSetOwner(gStoredFighterA + 0x20, owner);
+        owner = (u8*)MemAllocCounted(0x5C);
+        if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterB);  // lint:ok 32-bit slot
+        FighterStatsSetOwner(gStoredFighterB + 0x20, owner);
+    }
+    lbl_805FB024 = 1;
+    for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;
+    lbl_805FB034 = 0;
+    lbl_805FB038 = 0;
+}
+
+// 0x8003E560
+// Debug camera/angle tweaking for fighter slot `idx` (pad buttons 0x1086/0x1087/0x1088 cycle and
+// nudge gBattleDebugCameraAngles angles, 0x1085 reads the axis), then for each of the five entries of the
+// fighter table feeds the resulting Y axis and the world's two vectors into the parts' hit
+// records (property ids 0x135-0x137 and 0x13A-0x13C) when the world flag word has both low bits.
+// Always returns 0.
+s32 Battle_DebugTweakCamera(s32 idx) {
+    if (lbl_805FB044 != 0) return 0;
+
+    u8** table = *(u8***)(gBattle + idx * 4 + 0xA00);
+    if (lbl_805FB050 != 0) {
+        if (PadButtonHeld(0x1086)) {
+            if (!(lbl_805FB048 & 0x1086)) {
+                lbl_805FB048 |= 0x1086;
+                lbl_805FB04C = (lbl_805FB04C + 1) % 4;
+            }
+        } else {
+            lbl_805FB048 &= ~0x1086;
+        }
+        if (PadButtonHeld(0x1087)) {
+            s32 k = lbl_805FB04C;
+            gBattleDebugCameraAngles[k] = (gBattleDebugCameraAngles[k] + 1) % 360;
+        }
+        if (PadButtonHeld(0x1088)) {
+            s32 k = lbl_805FB04C;
+            gBattleDebugCameraAngles[k] = (gBattleDebugCameraAngles[k] - 1) % 360;
+        }
+    }
+
+    u8* owner = table[7];   // +0x1C
+    if (owner == NULL) return 0;
+    owner -= 0xC48;
+    f32 angX = *(f32*)(owner + 0xE0);
+    f32 angY = *(f32*)(owner + 0xE4);
+
+    f32 zero = lbl_805FD098;
+    f32 one = lbl_805FD0B4;
+    Quat q;
+    Vec3 up = { zero, one, zero };
+    Vec3 fwd = { zero, zero, one };
+    fn_801458B0((f32*)&q, (f32*)&fwd, (f32*)&up);
+    Vec3 axisX = { one, zero, zero };
+    fn_80146180(&q, &axisX, lbl_805FD0B8 * ((f32)gBattleDebugCameraAngles[idx + 2] + angX));
+    Vec3 axisY = { zero, one, zero };
+    fn_80146180(&q, &axisY, lbl_805FD0B8 * ((f32)gBattleDebugCameraAngles[idx] + angY));
+    if (lbl_805FB050 != 0 && PadButtonHeld(0x1085)) {
+        QuatGetAxisY(&q);
+    }
+
+    u8* world = *(u8**)gWorldState;
+    if (*(s32*)(world + 0x1A7C) < 1) return 0;
+
+    f32 v1[3], v0[3];
+    v1[0] = *(f32*)(world + 0x204);
+    v1[1] = *(f32*)(world + 0x208);
+    v1[2] = *(f32*)(world + 0x20C);
+    v0[0] = *(f32*)(world + 0x1F8);
+    v0[1] = *(f32*)(world + 0x1FC);
+    v0[2] = *(f32*)(world + 0x200);
+
+    for (s32 e = 0; e < 5; e++) {
+        u8* slot = table[e];
+        u8* fighter = slot != NULL ? *(u8**)(slot + 0x20) : NULL;
+        if (fighter != NULL) fighter -= 0x264;
+        if (fighter == NULL || Prop_IsHighlighted(fighter) != 0) continue;
+
+        u8* list = (*(ObjGetFn*)(*(u8**)fighter + 0xC))(fighter);
+        for (s32 a = 0; a < fn_801DA780(list); a++) {
+            Vec3 dir = QuatGetAxisY(&q);
+            u8* rec = fn_801DA788(list, a);
+            *(f32*)(rec + 0xA4) = dir.x;
+            *(f32*)(rec + 0xA8) = dir.y;
+            *(f32*)(rec + 0xAC) = dir.z;
+            if (lbl_805FB051 != 0 || (*(u32*)(world + 0xA20) & 3) != 3) continue;
+
+            s32 off = 0;
+            for (s32 p = 0; p < *(s32*)(*(u8**)(fn_801DA788(list, a) + 0x10) + 0x6C); p++) {
+                u8* part = *(u8**)(*(u8**)(fn_801DA788(list, a) + 0x10) + off + 0x70);
+                if (part != NULL && *(u8*)(part + 0xC) == 1) {
+                    f32 vals[6] = { v0[0], v0[1], v0[2], v1[0], v1[1], v1[2] };
+                    static const s32 ids[6] = { 0x135, 0x136, 0x137, 0x13A, 0x13B, 0x13C };
+                    for (s32 k = 0; k < 6; k++) {
+                        // property value goes in r5 as the raw float bits
+                        u32 bits = *(u32*)&vals[k];
+                        (*(PropSetFn*)(lbl_80348F38 + *(u8*)(part + 0xC) * 4 + 0x24))(*(u8**)(part + 8), ids[k], bits);
+                    }
+                }
+                off += 8;
+            }
+        }
+    }
+    return 0;
+}
+
+// 0x8003F1B8
+// Same as Entity_DrawCollapsedModel for each of the five fighters of battle side arg0, using the height of
+// fighter 1 for every entry.
+void BattleSide_DrawCollapsedModels(s32 arg0) {
+    u8* rec = *(u8**)(gBattle + 0xA00 + arg0 * 4);
+    if (rec == NULL) return;
+    if (*(s32*)(rec + 0x1C) == 0) return;
+    f32 height = *(f32*)(*(u8**)(SubToObj(*(u8**)(rec + 0x4)) + 0x4) + 0x8);
+    for (s32 f = 0; f < 5; f++) {
+        u8* self = SubToObj(*(u8**)(rec + f * 4));
+        if (self == NULL) continue;
+        u8* obj = (*(GetObjFn*)(*(u8**)self + 0xC))(self);
+        f32 w = *(f32*)(obj + 0x44);
+        if (w <= 0.0001f && w >= -0.0001f) continue;
+        for (s32 i = 0; i < fn_801DA780(obj); i++) {
+            RenderEntry(obj, i, height);
+        }
+    }
+}
+
+// 0x8003F700
+// Per-frame battle update: runs the battle update and the two Battle_DebugTweakCamera calls while a battle
+// exists, and the camera update when the battle camera object is set.
+// Virtual (CombatContext vtable lbl_803584A0, slot 0xC; called as (context, dt) by fn at draft_miss192.cpp): the
+// PowerPC code never reads r3, but the context pointer is an argument all the same.
+void CombatContext_Update(void* context, f32 farg0) {
+    (void)context;
+    if (gBattle != NULL) {
+        BattleUpdate(gBattle, farg0);
+        Battle_DebugTweakCamera(0);
+        Battle_DebugTweakCamera(1);
+    }
+    if (gBattleScene != NULL) {
+        BattleScene_Update(gBattleScene, farg0);
+    }
+}
+}
+
+// Battle labels and HUD.
+// 0x80040EFC
+extern "C" char* BattleSideLabel(s32 a3, u8* a4) {
+    if (a3 != 0) return strcpy((char*)a4, (char*)lbl_8035863C);
+    return strcpy((char*)a4, (char*)lbl_80358630);
+}
+
+// 0x80040F20
+extern "C" char* BattleRoleLabel(s32 a3, u8* a4) {
+    if (a3 == 0) return strcpy((char*)a4, (char*)lbl_80358654);
+    return strcpy((char*)a4, (char*)lbl_80358648);
+}
+
+// 0x8004E8D4
+extern "C" char* LimbSetPendingAnim(u8* a3, u8* a4, s32 a5) {
+    a3[0x38D] = (u8)a5;
+    a3[0x28C] = 1;
+    return strcpy((char*)(a3 + 0x28D), (char*)a4);
+}
+
+// 0x800F455C
+u32 CombatTestOn(void) {
+    return 0;
+}
+
+// 0x800F5ED8
+void CombatPanelAnimComplete(void) {
+    if (gBattleScene == 0) return;
+    *(u8*)(gBattleScene + 0x4E8) = 1;
+}
+
+// 0x80140AE4
+BOOL BattleRequestNoMonsters(void) {
+    return StatusFlags_Test(0x400);
+}
+
+// 0x80140AF4
+BOOL BattleRequestOk(void) {
+    return StatusFlags_Test(0x800);
 }

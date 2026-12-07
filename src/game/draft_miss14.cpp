@@ -8,53 +8,34 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-void*  EventPost(s32 id, void* sender);                              // 0x801F3918
 BOOL   FighterStatsHasEffect(u8* stats, s32 id);                     // 0x80214050
 
 BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F408
-f32    __cvt_ull_flt(u64 v);                                         // 0x8032FA98 (u64 -> float)
 
 void   CIAnimatedProp_PlayClip(u8* p, s32 clip);                                 // 0x800E4E80
 void   CIAnimatedProp_StartInfluenceBlend(u8* p);                                           // 0x800E4F84
-u64    fn_801425DC(u8* timer);                                       // 0x801425DC
+
 f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE30
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                               // 0x801B7198
 s32    fn_801ED538(u8* a3);                                          // 0x801ED538
 u8*    NodeRef_GetZoneObject(u32 a0);                                          // 0x801ED6E4
-BOOL   NetDriver_IsServerOrOffline(void);                                            // 0x801F5220
 
 u32     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
 
-extern u8  gGame[];                  // 0x803B53A0
 extern u8  gWorldState[];            // 0x803E6D00 (holds a pointer to the world block)
 extern u8* gBattle;                  // 0x805FBBB8
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-extern u8  gScriptCtx[];           // 0x803C4298
-extern u8  gPlayTimeTimer[];           // 0x805FB768 (timer object)
+
 extern u8* lbl_805FAF78;             // 0x805FAF78 (lightning manager)
 
 extern u32 gLastDisabledHudInput;             // 0x805FB0A0 (last disabled HUD input hash)
 
-extern u8  gFpsTimerNeedsInit;             // 0x805F9618 (timer needs init)
-extern u32 gCameraFrameCountHi;             // 0x805FB838 (frame counter, high word)
-extern u32 gCameraFrameCountLo;             // 0x805FB83C (frame counter, low word)
-extern f32 gFramesPerSecond;             // 0x805FB840 (frames per second)
-extern f32 gMinFps;             // 0x805FB844 (minimum fps over the last 30 samples)
-extern u32 gFpsLastSampleTimeHi;             // 0x805FB848 (last sample time, high word)
-extern u32 gFpsLastSampleTimeLo;             // 0x805FB84C (last sample time, low word)
-extern s32 gFpsSampleCount;             // 0x805FB850 (sample count)
 extern u8* gSaveSystem;             // 0x805FBBE0 (save block pointer)
 }
 
 static const u32 kHashAll = 0xADBF3357u;      // "ALL"
 static const u32 kHashActions = 0x3A0D0FF5u;  // "Actions"
-
-typedef void (*VFn)(void* self, f32 a);
-// Slot 0xA8 (fn_800DE49C) clamps the amount and stores it; f1 still holds it on return, but it is no
-// result (small_float_leftover.cpp), so the call takes nothing back. It used to be an f32 function:
-// with a void prototype the x87 result is never popped and stays in use after the script call.
-typedef void (*VFnRet)(void* self, f32 a);
 
 // Finds the animated prop (object type 0xF) whose handle matches `prop`, searching every loaded
 // zone. Returns NULL when there is none.
@@ -91,30 +72,6 @@ static void UpdateInfluenceBlend(u8* p) {
     }
     *(f32*)(p + 0x44) = 2.0f * t;
     *(f32*)(*(u8**)(p + 0x78) + 0x44) = 2.0f * (1.0f - t);
-}
-
-// Shared by CameraShake and CameraShakeSynced.
-static void CameraShakeImpl(u8* src, f32 a1, f32 a2, f32 a3) {
-    if (!NetDriver_IsServerOrOffline()) return;
-    u8* pos = *(u8**)(src + 0x4);
-    u8* cam = *(u8**)(*(u8**)(gGame + 0xD614) + 0x4);
-    f32 dx = *(f32*)(pos + 0x0) - *(f32*)(cam + 0x0);
-    f32 dy = *(f32*)(pos + 0x4) - *(f32*)(cam + 0x4);
-    f32 dz = *(f32*)(pos + 0x8) - *(f32*)(cam + 0x8);
-    if (!(dz * dz + (dx * dx + dy * dy) < 400.0f)) return;
-    if (*(u32*)(cam + 0x20) & 0x04000000) {
-        u8* ev = (u8*)EventPost(0x25, src);
-        if (ev != NULL) {
-            *(f32*)(ev + 0x4) = a1;
-            *(f32*)(ev + 0x8) = a2;
-            *(f32*)(ev + 0xC) = a3;
-        }
-    } else {
-        u8* target = *(u8**)(gScriptCtx + 0x4);
-        (*(VFn*)(*(u8**)target + 0xA0))(target, a1);
-        (*(VFnRet*)(*(u8**)target + 0xA8))(target, a2);
-        (*(VFn*)(*(u8**)target + 0xA4))(target, a3);
-    }
 }
 
 extern "C" {
@@ -242,55 +199,6 @@ void CIAnimatedPropUpdateInfluenceBlendByProp(u32 /*0x31*/ a0) {
 // Flags the panner (+0xA4) to return to zero.
 void CIPannerReturnToZero(u32 /*0x17*/ a0) {
     *(u8*)(NodeRef_GetZoneObject(a0) + 0xA4) = 1;
-}
-
-// 0x800E7884
-// Shakes the camera when the source is within 20 units of the camera target: through an event
-// (0x25) carrying the three amounts when the target has flag 0x04000000, otherwise directly
-// through the camera object's virtual slots 0xA0, 0xA8 and 0xA4.
-void CameraShake(void* a0, f32 a1, f32 a2, f32 a3) {
-    CameraShakeImpl((u8*)a0, a1, a2, a3);
-}
-
-// 0x800E79DC
-// Identical to CameraShake in the original code.
-void CameraShakeSynced(void* a0, f32 a1, f32 a2, f32 a3) {
-    CameraShakeImpl((u8*)a0, a1, a2, a3);
-}
-
-// 0x801D8C04
-// Frame-rate sampler: once more than 100000 timer ticks passed since the last sample, computes
-// fps = 1000000 * frames / elapsed (elapsed clamped to 0x7FFFFFFF), keeps the minimum over 30
-// samples in gMinFps, and restarts the frame counter.
-void CameraUpdate(void* camera) {
-    (void)camera;  // the original ignores its argument
-    if (gFpsTimerNeedsInit != 0) {
-        u64 t = fn_801425DC(gPlayTimeTimer);
-        gFpsLastSampleTimeLo = (u32)t;
-        gFpsLastSampleTimeHi = (u32)(t >> 32);
-        gFpsTimerNeedsInit = 0;
-    }
-    u64 now = fn_801425DC(gPlayTimeTimer);
-    u64 last = ((u64)gFpsLastSampleTimeHi << 32) | gFpsLastSampleTimeLo;
-    if (last + 100000 < now) {
-        u64 delta = now - last;
-        if (delta > 0x7FFFFFFF) delta = 0x7FFFFFFF;
-        f32 fps = (1000000.0f * (f32)(s32)gCameraFrameCountLo) / __cvt_ull_flt(delta);
-        gFramesPerSecond = fps;
-        if (gFpsSampleCount < 0x1E) {
-            f32 m = gMinFps;
-            if (m >= fps) m = fps;
-            gMinFps = m;
-            gFpsSampleCount += 1;
-        } else {
-            gMinFps = fps;
-            gFpsSampleCount = 0;
-        }
-        gFpsLastSampleTimeLo = (u32)now;
-        gCameraFrameCountLo = 0;
-        gCameraFrameCountHi = 0;
-        gFpsLastSampleTimeHi = (u32)(now >> 32);
-    }
 }
 
 }  // extern "C"

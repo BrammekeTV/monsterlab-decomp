@@ -6,7 +6,7 @@
 struct ScopedLock { u8 pad[4]; };
 
 extern "C" {
-void  BufferFree(void* p);                                        // 0x801D4980
+
 void* EventPost(s32 id, void* sender);                            // 0x801F3918
 u8*   GetGlobalSettings(void);                                    // 0x801D2BF8
 void* IdPoolNext(void* pool);                                     // 0x801E6EB0
@@ -16,13 +16,13 @@ s32   WorldGetEntityZone(void* world, void* entity);              // 0x80132458
 s32   fn_800130E8(u8* obj, s32 zone, s32 flag);                   // 0x800130E8
 
 BOOL  fn_800E6BD4(void);                                          // 0x800E6BD4
-void  WorldReset(u8* w, s32 arg);                                // 0x80128500
+
 void  WorldPickFocusEntity(u8* w);                                         // 0x80130A38
 void  WorldResolveSlotZones(u8* w);                                         // 0x80130B50
 void  WorldComputeZoneDistances(u8* w, void* entity, s32 arg);                  // 0x80130FC8
 void  WorldCheckZoneStreaming(u8* w);                                         // 0x80131500
 void  WorldRefreshSlots(u8* w);                                         // 0x80131728
-void  fn_80132F04(u8* a);                                          // 0x80132F04
+
 void  fn_80135220(void);                                          // 0x80135220
 u8*   fn_80138864(u8* w, s32 idx);                                // 0x80138864
 void  fn_801458B0(f32* quat, f32* a, f32* b);                     // 0x801458B0
@@ -36,19 +36,16 @@ BOOL  NetDriver_IsServerOrOffline(void);                                        
 
 extern u8  lbl_80348F38[];   // 0x80348F38 (shader/overlay dispatch table)
 extern u8  gScriptCtx[];   // 0x803C4298
-extern u8  lbl_805FB2F3;     // 0x805FB2F3
-extern s8  lbl_805FB210;     // 0x805FB210
+
 }
 
 extern "C++" void SessionRestoreZoneObjects(u8* s);   // 0x80012534
 extern u8  gGame[];            // 0x803B53A0
 extern u8  gSirLoader[];          // 0x8048A8F0
 extern u8  gWorldState[];      // 0x803E6D00 (+0 holds the world pointer)
-extern u8  gZoneLists[];       // 0x803E9FD4 (8 lists of { data, count, owned }, 0x18 apart)
+
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
-extern "C++" u8  sWorldReady;         // 0x805FB2F0
-extern "C++" u8  sReadyPending;       // 0x805FB2F1
-extern "C++" u8  sReadyRequested;     // 0x805FB2F2
+
 extern u32 gWorldLockFlag;       // 0x805FB9A4 (lock flag)
 
 typedef void (*FnV1)(void* self);
@@ -106,19 +103,6 @@ static u8* ZoneLookup(u8* zones, s32 z) {
             || (base6 + 1 <= z && z <= base6 + c80);
     if (!hit) return NULL;
     return *(u8**)(zones + 0x1A4) + z * gZoneResourceSize;
-}
-
-// Frees a { data, count, owned } block if it owns its memory (owned 1 or 2), then clears it.
-static void FreeBlock(u8* b) {
-    void* p = *(void**)b;
-    if (p != NULL) {
-        s32 owned = *(s32*)(b + 8);
-        if (owned == 2) BufferFree(p);
-        else if (owned == 1) BufferFree(p);
-    }
-    *(void**)b = NULL;
-    *(s32*)(b + 4) = 0;
-    *(s32*)(b + 8) = 0;
 }
 
 // Calls overlay dispatch entry for `item`'s type with parameter id and a float value.
@@ -289,76 +273,6 @@ BOOL EntityRefreshLinks(void* entity) {
     d = *(u8**)(e + 4);
     *(u32*)(d + 0x20) &= 0xFFFDF8FCu;
     return 0;
-}
-
-// 0x80128C20
-// Tears down a loaded world: clears the ready flags and game tables, releases zone objects
-// and the shared zone lists, and frees the slot / zone arrays.
-void World_Teardown(u8* arg0) {
-    if (*(u8*)(arg0 + 4) == 0) return;
-
-    fn_80132F04(arg0);
-    sWorldReady = 0;
-    sReadyPending = 0;
-    sReadyRequested = 0;
-    lbl_805FB2F3 = 0;
-    lbl_805FB210 = 0;
-    *(u8*)(gGame + 0x1C0) = 0;
-    for (u8 i = 0; i != 0xFF; i++) ((s32*)(gGame + 0x1C4))[i] = 0;
-    *(u8*)(gGame + 0x13C) = 0;
-    for (u8 i = 0; i != 0x20; i++) ((s32*)(gGame + 0x140))[i] = 0;
-    WorldReset(arg0, 1);
-
-    if (*(u8*)(arg0 + 0x121) != 0) {
-        u8* z0 = *(u8**)(*(u8**)gWorldState + 0x1A4);
-        s32 total = *(s32*)(z0 + 0x94) + *(s32*)(z0 + 0x98);
-        for (s32 j = 0; j < total; j++) {
-            u8* Z = *(u8**)(*(u8**)gWorldState + 0x1A4);
-            u8* obj;
-            if (j < *(s32*)(Z + 0x94)) obj = ((u8**)*(void**)(Z + 0x120))[j];
-            else obj = ((u8**)*(void**)(Z + 0x12C))[j - *(s32*)(Z + 0x94)];
-            if (obj == NULL || *(s32*)(obj + 4) == 0) continue;
-            (*(FnV1*)(*(u8**)obj + 0x40))(obj);
-        }
-    }
-
-    *(s32*)(*(u8**)arg0 + 0x8) = 0;
-    *(s32*)(*(u8**)arg0 + 0x10) = 0;
-    *(s32*)(*(u8**)arg0 + 0x14) = 0;
-
-    if (*(u8*)(arg0 + 0x121) != 0) {
-        u8* p = *(u8**)(*(u8**)(*(u8**)arg0 + 0x1B0));
-        if (p != NULL) (*(FnV1*)(*(u8**)p + 0x10))(p);
-
-        FreeBlock(arg0 + 0xC8);
-        FreeBlock(arg0 + 0xD4);
-        for (s32 l = 0; l < 8; l++) FreeBlock(gZoneLists + l * 0x18);
-        FreeBlock(arg0 + 0x284);
-
-        if (*(u8*)(arg0 + 5) != 0) {
-            for (s32 zi = 0; zi <= *(s32*)(*(u8**)arg0 + 4); zi++) {
-                s32 off = zi * gZoneResourceSize;
-                if (*(s32*)(*(u8**)(*(u8**)arg0 + 0x1A4) + off + 0x50) == 0) continue;
-                bool shared = false;
-                for (s32 k = 0; k < *(s32*)(*(u8**)(*(u8**)arg0 + 0x1A4) + 0x98); k++) {
-                    u8* Z = *(u8**)(*(u8**)arg0 + 0x1A4);
-                    if (*(void**)(Z + off + 0x50) == ((void**)*(void**)(Z + 0x12C))[k]) {
-                        shared = true;
-                        break;
-                    }
-                }
-                if (shared) continue;
-                u8* o = *(u8**)(*(u8**)(*(u8**)arg0 + 0x1A4) + zi * gZoneResourceSize + 0x50);
-                (*(FnV1*)(*(u8**)o + 0x40))(o);
-                BufferFree(*(void**)(*(u8**)(*(u8**)arg0 + 0x1A4) + zi * gZoneResourceSize + 0x50));
-                *(void**)(*(u8**)(*(u8**)arg0 + 0x1A4) + zi * gZoneResourceSize + 0x50) = NULL;
-            }
-        }
-    }
-
-    FreeBlock(arg0 + 0xB0);
-    *(void**)(arg0 + 0xE0) = NULL;
-    *(u8*)(arg0 + 4) = 0;
 }
 
 }  // extern "C"

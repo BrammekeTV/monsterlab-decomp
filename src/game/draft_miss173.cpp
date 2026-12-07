@@ -36,7 +36,7 @@ void  fn_801AA7D8(void* track, s32 loop, s32 rev, f32 pos);           // 0x801AA
 s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev);   // 0x801AAF14
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
-u8*   fn_801D6D78(void);                                              // 0x801D6D78 (camera record: 3x3 matrix at +0, translation at +0x24)
+
 s32   AsyncFile_QueueRead(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
 BOOL  AsyncFile_IsRequestDone(u8* obj, u32* handle);                              // 0x801E51AC
 s32   Zlib_InflateOnce(u8* p);                                             // 0x801E6EB8
@@ -631,58 +631,5 @@ void FireWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4)
 }  // extern "C"
 
 extern "C" {
-
-// 0x800E7D78
-// Script callback FrameFxRippleAtChild: takes the locator a1 selects, transforms its position (loc[9..11])
-// by the inverse of the camera matrix (fn_801D6D78: 3x3 at +0, translation at +0x24), maps it to
-// screen coordinates (0..1, y flipped) and starts the ripple frame effect there with strength a2.
-void FrameFxRippleAtChild(void* a0, u32 /*0x30*/ a1, f32 a2) {
-    u8* obj = (u8*)a0;
-    u8* ref = (u8*)(uintptr_t)a1;
-    f32 loc[12];
-    if (ResolveLocator(obj, ref, loc) == 0) return;
-    u8* cam = fn_801D6D78();
-    f32 m0 = *(f32*)(cam + 0x0), m1 = *(f32*)(cam + 0x4), m2 = *(f32*)(cam + 0x8);
-    f32 m3 = *(f32*)(cam + 0xC), m4 = *(f32*)(cam + 0x10), m5 = *(f32*)(cam + 0x14);
-    f32 m6 = *(f32*)(cam + 0x18), m7 = *(f32*)(cam + 0x1C), m8 = *(f32*)(cam + 0x20);
-    f32 n0 = (m2 * m2) + ((m0 * m0) + (m1 * m1));
-    f32 n1 = (m5 * m5) + ((m3 * m3) + (m4 * m4));
-    f32 i0 = 1.0f / n0;
-    f32 i1 = 1.0f / n1;
-    f32 a0v = m0 * i0;   // inverse of the (row-orthogonal) matrix: each element scaled by 1 / |row|^2
-    f32 a3v = m3 * i0;
-    f32 a1v = m1 * i1;
-    f32 a4v = m4 * i1;
-    f32 a6v = m6 * i0;
-    f32 a7v = m7 * i1;
-    f32 n2 = (m8 * m8) + ((m6 * m6) + (m7 * m7));
-    f32 i2 = 1.0f / n2;
-    f32 a2v = m2 * i2;
-    f32 a5v = m5 * i2;
-    f32 a8v = m8 * i2;
-    f32 ntx = -*(f32*)(cam + 0x24);
-    f32 nty = -*(f32*)(cam + 0x28);
-    f32 ntz = -*(f32*)(cam + 0x2C);
-    f32 lx = loc[9], ly = loc[10], lz = loc[11];
-    f32 tx = (a2v * ntz) + ((a0v * ntx) + (a1v * nty));
-    f32 ty = (a5v * ntz) + ((a3v * ntx) + (a4v * nty));
-    f32 tz = (a8v * ntz) + ((a6v * ntx) + (a7v * nty));
-    f32 vx = tx + ((a2v * lz) + ((a0v * lx) + (a1v * ly)));
-    f32 vy = ty + ((a5v * lz) + ((a3v * lx) + (a4v * ly)));
-    (void)tz;
-    f32 sy = 1.0f - (0.5f + (vy / ((f32)VideoGetHeight(&gVideo) - 1.0f)));
-    f32 sx = 0.5f + (vx / ((f32)VideoGetWidth(&gVideo) - 1.0f));
-    if (sx < 0.0f) {
-        sx = 0.0f;
-    } else if (sx > 1.0f) {
-        sx = 1.0f;
-    }
-    if (sy < 0.0f) {
-        sy = 0.0f;
-    } else if (sy > 1.0f) {
-        sy = 1.0f;
-    }
-    FrameFxRipple(sx, sy, a2);
-}
 
 }  // extern "C"

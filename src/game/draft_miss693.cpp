@@ -14,13 +14,9 @@ static void chain_apply_pos(u8* p, f32 x, f32 y, f32 z) {
 }
 
 extern "C" {
-void* EventPost(s32 id, void* sender);                                           // 0x801F3918
 
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);    // 0x8032EFC8
 
-u32   fn_801F38F8(u8* a3);
-
-void  EntityHandle_Pack(void* out, u8* a1);
 void  fn_801B4028(u8* p);                   // asm passes one pointer (leaf decl says void(void))
 void  fn_801BF36C(u8* p);
 void  fn_801C37F4(u8* p);
@@ -37,11 +33,9 @@ void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
 extern u8  lbl_8047C630[];                  // global object block
 
 extern u8  gMoviePlayer[];
-extern s32 lbl_805FB6B8;
 
 extern f32 lbl_805FE540;                    // float constant (accumulator seed)
 
-extern f32 lbl_805FFB28;
 extern f32 lbl_805FFE90;
 extern f32 lbl_805FFE94;
 extern f32 lbl_805FFE98;
@@ -177,46 +171,6 @@ void fn_800CE258(u8* arg0) {
             }
         }
     }
-}
-
-// 0x801B62D8
-// Posts event 0x77 (sender arg0) and fills its payload: position (arg4 or zero), ints, the
-// float at farg0, and the target from arg1 (flag 0x80000 cleared unless a handle is resolved).
-void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, u8* arg4, f32 farg0) {
-    u8* ev;
-    s32 tmp;
-
-    ev = (u8*)EventPost(0x77, arg0);
-    if (ev == NULL) {
-        return;
-    }
-    if (arg4 != NULL) {
-        *(f32*)(ev + 0x4) = *(f32*)(arg4 + 0x0);
-        *(f32*)(ev + 0x8) = *(f32*)(arg4 + 0x4);
-        *(f32*)(ev + 0xC) = *(f32*)(arg4 + 0x8);
-    } else {
-        *(f32*)(ev + 0x4) = lbl_805FFB28;
-        *(f32*)(ev + 0x8) = lbl_805FFB28;
-        *(f32*)(ev + 0xC) = lbl_805FFB28;
-    }
-    *(s32*)(ev + 0x14) = arg3;
-    *(f32*)(ev + 0x18) = farg0;
-    *(s32*)(ev + 0x10) = arg2;
-    *(f32*)(ev + 0x1C) = *(f32*)(*(u8**)(arg0 + 0x4) + 0x24);
-    if (arg1 != NULL && fn_801F38F8(arg1) != 0) {
-        tmp = lbl_805FB6B8;
-        EntityHandle_Pack(&tmp, arg1);
-        *(s32*)(ev + 0x20) = tmp;
-        *(s32*)(ev + 0x24) = -1;
-        return;
-    }
-    if (arg1 != NULL && *(s32*)(arg1 + 0x30) != -1) {
-        *(s32*)(ev + 0x20) &= ~0x80000;
-        *(s32*)(ev + 0x24) = *(s32*)(arg1 + 0x30);
-        return;
-    }
-    *(s32*)(ev + 0x20) &= ~0x80000;
-    *(s32*)(ev + 0x24) = -1;
 }
 
 // 0x801D56A4

@@ -2,7 +2,7 @@
 #include "types.h"
 
 extern "C" {
-void AudioSetPaused(void* audio, int paused);                   // 0x801FF708
+
 void HudUpdateScreens(void* screens, f32 dt);                   // 0x801BB5BC
 void OSReport(const char* fmt, ...);
 
@@ -14,11 +14,8 @@ void WPADSetDataFormat(s32 chan, s32 a);                              // 0x80272
 s32  WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
 void fn_80202EFC(s32 chan, s32 result);                         // 0x80202EFC (pad connect result callback)
 
-extern u8 gAudio[];
-
-extern u8 gMusicStreamBlocks[];
 extern u8 lbl_8051E680[];                                       // 0x28-byte records
-extern u8 lbl_805F98C1;
+
 extern u8 gRendThreadState[];                                       // render thread state
 extern u8 gPlayTimeTimer[];                                       // timer object
 extern u32 gPlayTimeHi;                                        // accumulated time, high word
@@ -27,7 +24,7 @@ extern u8 gPlayTimeRunning;                                         // timer run
 extern u32 gPlayTimeStartHi;                                        // start stamp, high word
 extern u32 gPlayTimeStartLo;                                        // start stamp, low word
 extern s8 lbl_805FBA34;
-extern s8 lbl_805FBAC4;
+
 }
 
 extern "C" {
@@ -53,19 +50,6 @@ void fn_801BB338(u8* p, u32 v) {
     u32 s = (v << 24) | ((v & 0xFF00u) << 8) | ((v >> 8) & 0xFF00u) | (v >> 24);
     *(u32*)(p + 0x8) = v;
     *(u32*)(p + 0x8) = s;
-}
-
-// 0x8018C48C
-// Finds the first of up to 3 0x24-byte entries whose +4 word equals key (stops at an
-// entry whose +4 is -1); returns a pointer to that +4 word or NULL.
-u8* AnimActor_FindSlotByKey(u8* base, u32 key) {
-    u8* e = base;
-    for (s32 i = 0; i < 3; i++, e += 0x24) {
-        u32 id = *(u32*)(e + 0x4);
-        if (id == 0xFFFFFFFFu) break;
-        if (id == key) return base + i * 0x24 + 4;
-    }
-    return NULL;
 }
 
 // 0x801ACBEC
@@ -98,22 +82,6 @@ void PlayTimeStopwatch_Toggle(s32 enable) {
         gPlayTimeLo = (u32)total;
         gPlayTimeHi = (u32)(total >> 32);
     }
-}
-
-// 0x80203184
-// Unpauses the audio; counts down gAudio+0x2B4; at 0 sets the flag byte gAudio+0x29 (when
-// lbl_805F98C1 is set only if gMusicStreamBlocks+0xB4 == 2). Then sets lbl_805FBAC4.
-void Audio_ResumeFromHomeMenu(void) {
-    AudioSetPaused(gAudio, 0);
-    if (*(s32*)(gAudio + 0x2B4) > 0) *(s32*)(gAudio + 0x2B4) = *(s32*)(gAudio + 0x2B4) - 1;
-    if (*(s32*)(gAudio + 0x2B4) == 0) {
-        if (lbl_805F98C1 != 0) {
-            if (*(u32*)(gMusicStreamBlocks + 0xB4) == 2u) gAudio[0x29] = 1;
-        } else {
-            gAudio[0x29] = 1;
-        }
-    }
-    lbl_805FBAC4 = 1;
 }
 
 // 0x80202FFC

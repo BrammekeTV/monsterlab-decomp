@@ -20,15 +20,10 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
 u8* fn_801B3938(s32 a);                                       // 0x801B3938
 void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801B4308
 
-void* MemAllocCounted(s32 n);                                     // 0x801D40E0
-
 u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                               // 0x801FA7CC
-s32 fn_80336BF8(u8* file, const char* fmt, ...);              // 0x80336BF8
-void fn_8033B09C(void);                                       // 0x8033B09C
-void operator_delete(void* p);                                // 0x801D426C
+
 char* strcpy(char* d, const char* s);
 
-extern u8 __files[];               // 0x803B4978
 extern u8 lbl_80386320[];          // 0x80386320 (vtable)
 extern s32 lbl_803C51D8[];         // 0x803C51D8
 extern const char gEmptyString[];  // 0x805F8200 (empty string)
@@ -191,48 +186,6 @@ void CombatOMatic_ModItemText(u8* arg0) {
     }
     SysSprintf(text, " %s", name);
     DebugMenu_FormatLabel(arg0, text);
-}
-
-// 0x800A5828
-// Recursive tree copy (std::map-style): clones the child of src on the given side (1 = +0, 0 = +4)
-// under dst, copying the 8-byte value (+0xC) and the colour bit (+8 bit 0), then recurses into
-// both children of the source node.
-void CastleSaw_PropMap_CopySubtree(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
-    u8* node = (u8*)MemAllocCounted(0x14);
-    if (node == NULL) {
-        fn_80336BF8(__files + 0xA0, "Memory allocation failure");
-        fn_8033B09C();
-    }
-    *(s32*)(node + 0x4) = 0;
-    *(s32*)(node + 0x0) = 0;
-    u8* guard = node;
-    *(u8**)(node + 0x8) = (u8*)((uintptr_t)arg1 | (*(u32*)(node + 0x8) & 1));
-    u8* parent;
-    u8* src;
-    if (arg3 != 0) {
-        u8* from = *(u8**)(arg2 + 0x0);
-        *(s32*)(node + 0xC) = *(s32*)(from + 0xC);
-        *(s32*)(node + 0x10) = *(s32*)(from + 0x10);
-        *(u8**)(arg0 + 0x8) = guard;
-        *(u8**)(arg1 + 0x0) = guard;
-        parent = guard;
-        guard = NULL;
-        src = *(u8**)(arg2 + 0x0);
-    } else {
-        u8* from = *(u8**)(arg2 + 0x4);
-        *(s32*)(node + 0xC) = *(s32*)(from + 0xC);
-        *(s32*)(node + 0x10) = *(s32*)(from + 0x10);
-        *(u8**)(arg1 + 0x4) = guard;
-        parent = guard;
-        guard = NULL;
-        src = *(u8**)(arg2 + 0x4);
-    }
-    if (*(u32*)(src + 0x8) & 1) *(u32*)(parent + 0x8) |= 1;
-    else *(u32*)(parent + 0x8) &= ~1u;
-    *(s32*)(arg0 + 0x0) = *(s32*)(arg0 + 0x0) + 1;
-    if (*(s32*)(src + 0x4) != 0) CastleSaw_PropMap_CopySubtree(arg0, parent, src, 0);
-    if (*(s32*)(src + 0x0) != 0) CastleSaw_PropMap_CopySubtree(arg0, parent, src, 1);
-    if (guard != NULL) operator_delete(guard);
 }
 
 // 0x800B9654

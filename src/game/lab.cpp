@@ -10015,3 +10015,478 @@ extern "C" void LabOnDiscoveryReward(u8* a3, s32 a4, s32 a5) {
     *(s32*)a3 = a4;
     *(s32*)(a3 + 4) = a5;
 }
+
+extern "C" {
+BOOL   EntryAllowedAtRank(u8* e);                                     // rank gate for a lab entry
+
+extern s32 lbl_805F8F24;
+
+extern s32 lbl_805FB27C;
+
+extern s32 lbl_805FB280;
+
+extern s32 lbl_805FB284;
+
+typedef void (*VCamFn213)(u8* self);
+
+typedef void (*VMtxFn213)(u8* self, f32* out);
+
+typedef void* (*VObjFn213)(u8* self);
+
+u32 WasButtonPressed(u32 button);
+
+u32 WasEntityDrawnLastFrame(void* e);
+
+void* World_FindEntityType16(void);
+
+u8* fn_800E5684(u8* p);
+
+u8* World_FindObjectKind15(u32 a0);
+
+void View_ProjectPointRatios(f32* out, void* view, void* pos);
+
+void UIEngine_GetCursorPosImpl(f32* out, void* sets);
+
+f32  PortPointer3DScale(void);   // PC port (port_gfx_d3d11.cpp)
+
+extern "C" int PortModRoomsTick(void);           // PC port: mod hotspots (port_modrooms.cpp)
+
+extern "C" int PortModRoomsHideEntities(void);
+
+extern "C" int PortModRoomsPick(void* view, const f32* center, const f32* dir, f32 entityDist);
+
+void Entity_GetOrientationAxes(void* cam, f32* a, f32* b, f32* c);
+
+void* fn_801DA758(void* v);
+
+void WorldSendEvent(void* world, s32 id, int a, int b, int c);  // 0x800D87EC
+
+void CameraSetMatrix(void* camera, const f32 mtx[3][4]);  // 0x801D6814
+
+void UIView_BeginFrame(u8* p);
+
+extern u8 gGame[];
+
+extern f32 lbl_805FEE98;  // 0.0f
+
+extern f32 lbl_805FEE9C;  // 0.5f
+
+extern f32 lbl_805FEEA0;  // 1.0f
+
+extern u8 gCamera[];
+
+extern void* gCurrentCamera;
+
+extern u8 lbl_805FB1A1;
+
+static const u32 kHashMechanist213 = 0xA2C2A850u;  // "mechanist"
+
+void    CreaturesBook_Select(u8* p, s32 idx);                                              // 0x80117320
+}
+
+typedef u8* (*VcallObjHash)(u8*, u32);
+
+// Hash of "creatures" (lab books section object vfunc 0x28 argument).
+static const u32 kHashCreatures = 0xE5368B8Bu;
+
+extern "C" {
+extern u8 lbl_803C68B0[];                    // 0x803C68B0
+
+extern u8 lbl_803C6900[];                    // 0x803C6900
+
+extern u8 lbl_803C6970[];                    // 0x803C6970
+
+extern u8 lbl_803C69E8[];                    // 0x803C69E8
+
+extern u8 lbl_803C6A38[];                    // 0x803C6A38
+
+extern u8 lbl_803C6AA0[];                    // 0x803C6AA0
+
+extern u8 lbl_803C6B30[];                    // 0x803C6B30
+
+extern u8 lbl_803C6BF0[];                    // 0x803C6BF0
+
+extern u8 lbl_803C6C78[];                    // 0x803C6C78
+
+extern u8 lbl_803C6D18[];                    // 0x803C6D18
+
+extern u8 lbl_803C6D98[];                    // 0x803C6D98
+
+extern u8 lbl_803C6F10[];                    // 0x803C6F10
+
+extern u8 lbl_803C6F40[];                    // 0x803C6F40
+
+BOOL  PartAllowedAtRank(void* coll, s32 defIndex, s32 tier);     // 0x802191CC
+}
+
+extern f32 lbl_805FC8B0;
+
+extern "C" void IngredientSelection_SetErrorTransition(void);
+
+extern "C" void IngredientSelection_ClearErrorTransition(void);
+
+extern "C" u32 IngredientSelection_IsErrorTransition(void);
+
+// 0x8001F5CC
+f32 Troublescope_GetCurrentAttack(void) {
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
+    if (t == 0) return lbl_805FC8B0;
+    return MonsterRateAttack(t);
+}
+
+// 0x8001F5F0
+f32 Troublescope_GetCurrentDefense(void) {
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
+    if (t == 0) return lbl_805FC8B0;
+    return MonsterRateDefence(t);
+}
+
+// 0x8001F614
+f32 Troublescope_GetCurrentEnergy(void) {
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
+    if (t == 0) return lbl_805FC8B0;
+    return MonsterRateEnergy(t);
+}
+
+// 0x8001F638
+f32 Troublescope_GetCurrentHP(void) {
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
+    if (t == 0) return lbl_805FC8B0;
+    return MonsterRateHealth(t);
+}
+
+// 0x8001F65C
+f32 Troublescope_GetCurrentMadness(void) {
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    u8* t = *(u8**)(gTroublescopeState + 4);
+    if (t == 0) return lbl_805FC8B0;
+    return MonsterRateMadness(t);
+}
+
+// 0x8001F680
+f32 Troublescope_GetMaxMadness(void) {
+    if (gTroublescopeState == 0) return lbl_805FC8B0;
+    if (*(u8**)(gTroublescopeState + 4) == 0) return lbl_805FC8B0;
+    return PlayerRankFraction();
+}
+
+// 0x8001F794
+s32 Troublescope_MonstersInInventory(void) {
+    if (gSaveSystem == 0) return 0;
+    return *(s32*)(gSaveSystem + 0x10E8) > 0;
+}
+
+// Troublescope.
+// 0x8001F80C
+s32 Troublescope_GetCreatureLoaded(void) {
+    if (gTroublescopeState == 0) return 0;
+    return *(s32*)(gTroublescopeState + 0x1C);
+}
+
+// 0x8001F828
+BOOL Troublescope_SetCurrentMonster(void) {
+    u8* t = gTroublescopeState;
+    if (t == 0) return 0;
+    u8* inv = gSaveSystem;
+    u8* e = inv + *(s32*)(t + 0x10) * 4;
+    *(s32*)(inv + 0x114) = *(s32*)(e + 0xA30);
+    return (BOOL)(s32)e;
+}
+
+// 0x8001F850
+BOOL Troublescope_GetInventoryPosString(void) {
+    if (gTroublescopeState == 0) return 0;
+    return (BOOL)(s32)(gTroublescopeState + 0x34);
+}
+
+// 0x8001FB78
+s32 Troublescope_GetPartID(void) { return gTroublescopePartDef; }
+
+// 0x8001FB80
+s32 Troublescope_GetPartInventoryPos(void) { return gTroublescopeSlot; }
+
+// 0x8001FC7C
+u32 Troublescope_IsMonsterLoaded(void) { return *(s32*)(gTroublescopeState + 0x1C); }
+
+// Thin wrappers.
+// 0x800237F0
+extern "C" u8* DiggingOutputTest(void) { return fn_80021750(); }
+
+extern "C" {
+// 0x800701A4
+// Returns the HUD config block for the current lab state (gLab+0x48, -1..11), or NULL.
+void* Lab_GetHudConfig(void) {
+    switch (*(s32*)((u8*)gLab + 0x48)) {
+    case -1: return lbl_803C6F40;
+    case 0:  return lbl_803C6970;
+    case 1:  return lbl_803C6BF0;
+    case 2:  return lbl_803C6AA0;
+    case 3:  return lbl_803C6A38;
+    case 4:  return lbl_803C6900;
+    case 5:  return lbl_803C68B0;
+    case 6:  return lbl_803C6B30;
+    case 7:  return lbl_803C69E8;
+    case 8:  return lbl_803C6F10;
+    case 9:  return lbl_803C6D18;
+    case 10: return lbl_803C6D98;
+    case 11: return lbl_803C6C78;
+    }
+    return NULL;
+}
+}
+
+// 0x801124D0
+void IngredientSelectionSetErrorTransition(void) {  // lint:ok the callee is fn_8011A01C in the asm
+    IngredientSelection_SetErrorTransition();
+}
+
+// 0x801124D4
+void IngredientSelectionClearErrorTransition(void) {  // lint:ok the callee is fn_8011A028 in the asm
+    IngredientSelection_ClearErrorTransition();
+}
+
+// 0x801124E0
+s32 IngredientSelectionIsErrorTransition(void) {  // lint:ok the callee is fn_8011A034 in the asm
+    return IngredientSelection_IsErrorTransition();
+}
+
+extern "C" {
+// 0x801132BC
+// Looks up the creatures page object in the lab books section table, calls its vfunc 0x28
+// with the creatures hash, and forwards arg0 to CreaturesBook_Select when a page is found.
+// Returns 0 (the asm leaves r3 as whatever CreaturesBook_Select left, which callers never read).
+s32 LabBooks_SelectCreature(s32 arg0) {
+    u8* top = *(u8**)gLabBooksSections;
+    u8* o = (top != 0) ? *(u8**)(top + 4) : 0;
+    if (o != 0) {
+        VcallObjHash fn = *(VcallObjHash*)(*(u8**)o + 0x28);
+        o = fn(o, kHashCreatures);
+    }
+    if (o != 0) {
+        CreaturesBook_Select(o, arg0);
+    }
+    return 0;
+}
+
+// 0x80119C6C
+// Refreshes the lab menu: texture/placeholder pairs for the three slots, the hit-test group,
+// the rank-gated difficulty meter and the four animations selected by lbl_805F8F24.
+void Lab_RefreshMenu(u8* unused) {
+    UIElement_SetVisibleFlag(0xFB02A3B7u, 0);
+    if (lbl_805FB27C != 0) {
+        UIImage_SetTexture(0xB6B6D325u, lbl_805FB27C);
+        UIElement_SetVisibleFlag(0x06BE9A4Fu, 0);
+    } else {
+        UIElement_SetVisibleFlag(0xB6B6D325u, 0);
+        UIElement_SetVisibleFlag(0x06BE9A4Fu, 1);
+    }
+    if (lbl_805FB280 != 0) {
+        UIImage_SetTexture(0xFF3A8971u, lbl_805FB280);
+        UIElement_SetVisibleFlag(0xB2ACFB4Fu, 0);
+    } else {
+        UIElement_SetVisibleFlag(0xFF3A8971u, 0);
+        UIElement_SetVisibleFlag(0xB2ACFB4Fu, 1);
+    }
+    if (lbl_805FB284 != 0) {
+        UIImage_SetTexture(0x7F9A9D72u, lbl_805FB284);
+        UIElement_SetVisibleFlag(0x96558200u, 0);
+    } else {
+        UIElement_SetVisibleFlag(0x7F9A9D72u, 0);
+        UIElement_SetVisibleFlag(0x96558200u, 1);
+    }
+    if (lbl_805FB27C != 0 && lbl_805FB280 != 0) {
+        UIEvent_SendToElement(0xEBFC9568u, 0x0165E8A7u);
+        UIGroup_EnableHitTest(0x0165E8A7u);
+    } else {
+        UIEvent_SendToElement(0x7CBE0C37u, 0x0165E8A7u);
+        UIGroup_DisableHitTest(0x0165E8A7u);
+    }
+    s32 locked = !(gLab != NULL && EntryAllowedAtRank((u8*)gLab));
+    if (locked) {
+        UIEvent_SendToElement(0xC86AAC8Fu, 0x7E1BF2E2u);  // 0x7E1BF2E2 = "Difficulty_Meter"
+        UIElement_PlayUIAnim(0x1C74EC52u, 0x8FD4A14Fu);
+    } else {
+        UIEvent_SendToElement(0xE96F9947u, 0x7E1BF2E2u);
+        UIElement_PlayUIAnim(0x1C74EC52u, 0xF07F4EDEu);
+    }
+    switch (lbl_805F8F24) {
+    case 0:
+        UIElement_PlayUIAnim(0x89CCAE46u, 0x121736A5u);
+        UIElement_PlayUIAnim(0x10C5FFFCu, 0x65A15F69u);
+        UIElement_PlayUIAnim(0x67C2CF6Au, 0x65A15F69u);
+        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
+        break;
+    case 1:
+        UIElement_PlayUIAnim(0x89CCAE46u, 0x8B1E671Fu);
+        UIElement_PlayUIAnim(0x10C5FFFCu, 0x8B1E671Fu);
+        UIElement_PlayUIAnim(0x67C2CF6Au, 0x65A15F69u);
+        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
+        break;
+    case 2:
+        UIElement_PlayUIAnim(0x89CCAE46u, 0xFC195789u);
+        UIElement_PlayUIAnim(0x10C5FFFCu, 0xFC195789u);
+        UIElement_PlayUIAnim(0x67C2CF6Au, 0xFC195789u);
+        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
+        break;
+    case 3:
+        UIElement_PlayUIAnim(0x89CCAE46u, 0x627DC22Au);
+        UIElement_PlayUIAnim(0x10C5FFFCu, 0x627DC22Au);
+        UIElement_PlayUIAnim(0x67C2CF6Au, 0x627DC22Au);
+        UIElement_PlayUIAnim(0xF9A65AC9u, 0x627DC22Au);
+        break;
+    default:
+        UIElement_PlayUIAnim(0x89CCAE46u, 0x65A15F69u);
+        UIElement_PlayUIAnim(0x10C5FFFCu, 0x65A15F69u);
+        UIElement_PlayUIAnim(0x67C2CF6Au, 0x65A15F69u);
+        UIElement_PlayUIAnim(0xF9A65AC9u, 0x65A15F69u);
+        break;
+    }
+}
+
+// 0x80125970
+// Per-frame target picker for the lab scan reticle: restores the camera/scan state once, then
+// every `self+0x140` frames projects each candidate entity (count at +0x100, pointers at +0)
+// to the screen and picks the one nearest the screen centre; sends "deselect" / "select" events
+// when the picked index (+0x104, 0x40 = none) changes. Button 1 confirms the current pick.
+void LabScan_UpdateTargetPick(u8* self, f32 dt) {  // dt unused
+    if (*(u8*)(self + 0x10C) != 0 && lbl_805FB1A1 == 0) {
+        *(u8*)(self + 0x10C) = 0;
+        u8* a = (u8*)World_FindEntityType16();
+        if (a != NULL) {
+            *(u8*)(a + 0x54) = 1;
+            fn_800E5684(a);
+            u8* b = World_FindObjectKind15(0);
+            if (b != NULL) *(u8*)(b + 0x54) = 0;
+            u8* cam = *(u8**)(gScriptCtx + 4);
+            (*(VCamFn213*)(*(u8**)cam + 0x10))(cam);
+        }
+    }
+    u8* p = World_FindObjectKind15(0);
+    if (p != NULL && *(u8*)(p + 0x54) != 0) return;
+    u8* q = (u8*)World_FindEntityType16();
+    if (q != NULL && *(u8*)(q + 0xA4) != 0) return;
+    if (PortModRoomsTick()) return;   // PC port: a mod's hotspot was clicked
+
+    if (*(s32*)(self + 0x104) < 0x40 && WasButtonPressed(1) != 0) {
+        *(s32*)(gSaveSystem + 0x100) = 0;
+        *(s32*)(self + 0x108) = *(s32*)(*(u8**)(self + *(s32*)(self + 0x104) * 4) + 0x2C);
+        WorldSendEvent(gGame + 0xD5F0, (s32)0xAE2DA05Du, 0, 0, 1);
+        if (*(s32*)(gSaveSystem + 0x100) == 0) {
+            EventSend(gEventMgr, *(u8**)(self + *(s32*)(self + 0x104) * 4), NULL, 0x6D2D1C4Fu, 0, 0, 1, 1);
+            *(s32*)(self + 0x108) = 0;
+        }
+        *(s32*)(self + 0x104) = 0x40;
+        return;
+    }
+    s32 t = *(s32*)(self + 0x144) + 1;
+    *(s32*)(self + 0x144) = t;
+    if (t < *(s32*)(self + 0x140)) return;
+    *(s32*)(self + 0x144) = 0;
+
+    f32 mtx[3][4];
+    u8* cam = *(u8**)(gScriptCtx + 4);
+    (*(VMtxFn213*)(*(u8**)cam + 0x38))(cam, &mtx[0][0]);
+    CameraSetMatrix(gCamera, mtx);
+    UIView_BeginFrame(gScriptCtx);
+    void* view = gCurrentCamera;
+    f32 center[3];   // UIEngine_GetCursorPosImpl writes x, y, z
+    UIEngine_GetCursorPosImpl(center, gScreenSets);
+    // PC port: the cursor is placed for the narrowed 2D layer of widescreen; the projections below are of the 3D picture.
+    center[0] = (f32)gScreenWidth * 0.5f + (center[0] - (f32)gScreenWidth * 0.5f) * PortPointer3DScale();
+
+    f32 bestD = lbl_805FEE98;
+    s32 best = -1;
+    const s32 targets = PortModRoomsHideEntities() ? 0 : *(s32*)(self + 0x100);   // PC port: mod rooms
+    for (s32 i = 0; i < targets; i++) {
+        u8* e = *(u8**)(self + i * 4);
+        if (WasEntityDrawnLastFrame(e) == 0) continue;
+        if ((*(u32*)(*(u8**)(e + 4) + 0x20) & 2) == 0) continue;
+        u8* o = (u8*)fn_801DA758((*(VObjFn213*)(*(u8**)e + 0xC))(e));
+        f32 rad = *(f32*)(o + 0x20);
+        f32 pos[3] = {*(f32*)(o + 0x14), *(f32*)(o + 0x18), *(f32*)(o + 0x1C)};
+        if (*(u32*)(*(u8**)(e + 0x9C) + 8) == kHashMechanist213) {
+            pos[0] = *(f32*)(e + 0x18);
+            pos[1] = *(f32*)(e + 0x1C);
+            pos[2] = lbl_805FEE9C + *(f32*)(e + 0x20);
+            rad = lbl_805FEEA0;
+        }
+        f32 sp[3];                                   // View_ProjectPointRatios writes three ratios
+        View_ProjectPointRatios(sp, view, pos);
+        if (sp[0] < lbl_805FEE98) continue;
+        if (sp[1] < lbl_805FEE98) continue;
+        if (sp[0] > lbl_805FEEA0) continue;
+        if (sp[1] > lbl_805FEEA0) continue;
+        f32 va[3], vb[3], dir[3];
+        Entity_GetOrientationAxes(*(u8**)(gScriptCtx + 4), va, vb, dir);
+        Vec3 n = Vec3Normalized(Vec3{dir[0], dir[1], dir[2]});
+        f32 off[3] = {n.x * rad, n.y * rad, n.z * rad};
+        f32 pos2[3] = {pos[0] + off[0], pos[1] + off[1], pos[2] + off[2]};
+        f32 sp2[3];
+        View_ProjectPointRatios(sp2, view, pos2);
+        f32 w = (f32)gScreenWidth;
+        f32 h = (f32)gScreenHeight;
+        f32 sx = w * sp[0];
+        f32 dx = sx - center[0];
+        f32 dy = h * sp[1] - center[1];
+        f32 dist = dx * dx + dy * dy;
+        f32 rpx = fabsf(sx - w * sp2[0]);
+        if (rpx * rpx >= dist) {
+            if (best == -1) {
+                bestD = dist;
+                best = i;
+            } else if (dist < bestD) {
+                best = i;
+                bestD = dist;
+            }
+        }
+    }
+    {   // PC port: a mod's hotspot under the pointer, nearer than the level's target, takes the pointer from it
+        f32 va[3], vb[3], dir[3];
+        Entity_GetOrientationAxes(*(u8**)(gScriptCtx + 4), va, vb, dir);
+        if (PortModRoomsPick(view, center, dir, best != -1 ? bestD : -1.0f)) best = -1;
+    }
+    s32 cur = *(s32*)(self + 0x104);
+    if (best != -1) {
+        if (cur == best) return;
+        if (cur < 0x40) {
+            EventSend(gEventMgr, *(u8**)(self + cur * 4), NULL, 0x7E57AD29u, 0, 0, 1, 1);
+            *(s32*)(self + 0x104) = 0x40;
+        } else {
+            *(s32*)(self + 0x104) = best;
+            EventSend(gEventMgr, *(u8**)(self + best * 4), NULL, 0x28BA6AC7u, 0, 0, 0, 1);
+        }
+    } else if (cur < 0x40) {
+        EventSend(gEventMgr, *(u8**)(self + cur * 4), NULL, 0x7E57AD29u, 0, 0, 1, 1);
+        *(s32*)(self + 0x104) = 0x40;
+    }
+}
+
+// 0x8022EC08
+// Returns 1 if the lab already holds enough other parts (list at +0xA58, count at +0x10EC) of the same
+// slot type as `part` that are allowed at their tier; arm slots (2/3) count together and need two.
+s32 Lab_HasEnoughPartsOfSlot(u8* lab, PartInstance* part) {
+    PartDef mine, cur;
+    PartDbGetDef(&mine, gGameDb, part->defIndex);
+    s32 need = ((u32)(mine.slot - 2) <= 1u) ? 2 : 1;
+    s32 count = *(s32*)(lab + 0x10EC);
+    for (s32 i = 0; i < count; i++) {
+        PartInstance* other = *(PartInstance**)(lab + 0xA58 + i * 4);
+        PartDbGetDef(&cur, gGameDb, other->defIndex);
+        if (part == other) continue;
+        BOOL same = 0;
+        if ((u32)(cur.slot - 2) <= 1u) {
+            if ((u32)(mine.slot - 2) <= 1u) same = 1;
+        } else if (cur.slot == mine.slot) {
+            same = 1;
+        }
+        if (!same) continue;
+        if (PartAllowedAtRank(gLab, other->defIndex, (s32)PartGetTier(other) - 1) == 0) continue;
+        if (--need <= 0) return 1;
+    }
+    return 0;
+}
+}

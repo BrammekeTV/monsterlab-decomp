@@ -15,31 +15,13 @@ extern "C" {
 void   EntitySyncTransform(void* entity, int a);                  // 0x801B4F4C
 void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-u32    RandomU32(void);                                           // 0x80143460
-s32    Experiment_GetGrade(void* ray);                                   // 0x80070458 (ignores its argument)
-void   ScalarSet(f32* out, f32 v);                                // 0x80053250
-void   Vec3Assign(Vec3* out, const Vec3* v);                      // 0x80053354
-void   Vec3Copy(Vec3* out, const Vec3* v);                        // 0x80052640
-void   Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);     // 0x80053224
-void   Vec3Negate(Vec3* out, const Vec3* v);                      // 0x80053324
-void   Vec3NormalizeTo(Vec3* out, const Vec3* v);                 // 0x80055D9C
-void   Vec3SetY(Vec3* v, f32 y);
-void   Vec3SetZero(Vec3* out);                                    // 0x800531A8
-void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);          // 0x80053370
-void   fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);      // 0x80054484 (a + b)
-f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
+
 u8*    Experiment_ApplyLevelCamera(void);                                         // 0x80073454 (camera/frustum block)
 f32    CameraPointDepthFraction(u8* camera, f32* vec);                         // 0x800734B4
 void   ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
-f32    Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
-void   fn_800C09C0(Vec3* out);                                    // 0x800C09C0
-s32    fn_800C10D0(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32 farg0, f32 farg1, f32 farg2);  // 0x800C10D0
-void   Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);      // 0x800C11A4 (cross product)
-f32    fn_800C11F0(f32 x);                                        // 0x800C11F0
-f32    fn_800C121C(u8* a3, u8* a4);                               // 0x800C121C
-s32    fn_800C124C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, f32* arg4, f32 farg0, f32 farg1);  // 0x800C124C
+
 u8*    fn_800C73EC(u8* h);                                        // 0x800C73EC
-u8*    Stitching_PathRing_GetPoint(u8* path, s32 index);                          // 0x8010C608 (path point by ring index)
+
 void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 (rotate quat about axis)
 BOOL   PadButtonPressedEdge(s32 button);                                   // 0x80147554
 s32    fn_80156A80(void);                                         // 0x80156A80 (screen width)
@@ -48,28 +30,13 @@ void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                
 
 void   AttachedEffects_Update(u8* a, u8* b);                                 // 0x801EC080
 
-extern s32 lbl_803472A0[];          // 0x803472A0
-extern f32 lbl_803472B0[];          // 0x803472B0
-extern f32 lbl_803472C0[];          // 0x803472C0
-extern f32 lbl_803472D0[];          // 0x803472D0
-extern f32 lbl_803472E0[];          // 0x803472E0
-extern f32 lbl_803472F0[];          // 0x803472F0
-extern f32 lbl_80347300[];          // 0x80347300
-extern f32 lbl_80347310[];          // 0x80347310
 extern u8  gScriptCtx[];          // 0x803C4298
-extern f32 lbl_805FE348;            // 0x805FE348 (0.0f)
-extern f32 lbl_805FE4B8;            // 0x805FE4B8 (0.0f)
+
 extern f32 lbl_805FE510;            // 0x805FE510 (0.0f)
 extern f32 lbl_805FE514;            // 0x805FE514 (1.0f)
 extern f32 lbl_805FE518;            // 0x805FE518 (2/pi)
 extern f32 lbl_805FE520;            // 0x805FE520
 extern f32 lbl_805FE538;            // 0x805FE538
-extern f32 lbl_805FE558;            // 0x805FE558 (0.0f)
-extern f32 lbl_805FE574;            // 0x805FE574 (2^-32 scale for RandomU32)
-extern f32 lbl_805FE578;            // 0x805FE578
-extern f32 lbl_805FE57C;            // 0x805FE57C (-1.0f)
-extern f32 lbl_805FE580;            // 0x805FE580 (500.0f)
-extern f32 lbl_805FE5AC;            // 0x805FE5AC (200.0f)
 
 }
 extern "C++" void* gEventMgr;       // 0x805FB6C8
@@ -78,184 +45,6 @@ extern "C++" s32   gScreenWidth;    // 0x805F9388
 extern "C++" s32   gScreenHeight;   // 0x805F938C
 
 extern "C" {
-
-// 0x800C0C30
-// Sweeps the moving sphere arg1 (position +0x20, previous +0x14, radius +0x3C) against the two
-// point lists hanging off arg0 (list k at +k*4, entry count at +0x40+k*4, entries 8 bytes apart,
-// radius at +0x3C). Writes the contact point to arg2 and the contact normal to arg3, sets *arg4
-// to 1 for list 0 and 0 for list 1; returns 1 on contact.
-s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* arg3, u8* arg4) {
-    Vec3 dir;
-    Vec3 edge, edgeDir, perp, perpDir, n0, n1, tmp0, tmp1, rel, relA, relB, diff, pt;
-    Vec3 cross, crossN, back, hit, hitN, scaled, scaledPt, offA, offB, towardsA, towardsB;
-    Vec3 sweepN, sweepOff, sweepPos, zeroVec, hitRel, hitRelN;
-    f32 sc0, sc1, sc2, sc3, sc4, sc5;
-    u8 flags[8];
-    f32 zero;
-    s32 k;
-    s32 off;
-    u8* list;
-
-    *arg4 = 1;
-    Vec3Sub(&dir, (Vec3*)(arg1 + 0x14), (Vec3*)(arg1 + 0x20));
-    zero = lbl_805FE348;
-    list = arg0;
-    off = 0;
-    for (k = 0; k < 2; k++, off += 4, list += 4) {
-        if (k != 0) {
-            *arg4 = 0;
-        }
-        if (*(s32*)(list + 0x40) >= 2) {
-            u8* pairs = arg0 + off;
-            u8* ent = pairs;
-            s32 i;
-            s32 best;
-            // flags[i]: segment i passes the sphere test
-            for (i = 0; i < 7; i++) {
-                flags[i] = 0;
-            }
-            for (i = 0; i < *(s32*)(list + 0x40) - 1; i++) {
-                u8* p0 = *(u8**)(ent + 0x0);
-                u8* p1;
-                Vec3SetY((Vec3*)(p0 + 0x14), zero);
-                Vec3SetY((Vec3*)(*(u8**)(ent + 0x8) + 0x14), zero);
-                p1 = *(u8**)(ent + 0x8);
-                p0 = *(u8**)(ent + 0x0);
-                // r7 (p0) is also still live in the original call, the callee only takes four pointers
-                flags[i] = (u8)fn_800C10D0(p0 + 0x14, p1 + 0x14, arg1 + 0x20, (u8*)&dir,
-                                           *(f32*)(p0 + 0x3C), *(f32*)(p1 + 0x3C),
-                                           *(f32*)(arg1 + 0x3C));
-                ent += 8;
-            }
-            ent = pairs;
-            best = -1;
-            for (i = 0; i < *(s32*)(list + 0x40) - 1; i++, ent += 8) {
-                if (flags[i] == 0) {
-                    continue;
-                }
-                Vec3Sub(&edge, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), (Vec3*)(*(u8**)(ent + 0x0) + 0x14));
-                Vec3NormalizeTo(&edgeDir, &edge);
-                ScalarSet(&sc0, *(f32*)(*(u8**)(ent + 0x0) + 0x3C));
-                fn_800C09C0(&perp);
-                Vec3Cross(&perpDir, &edgeDir, &perp);
-                Vec3MulScalar(&offA, &perpDir, &sc0);
-                ScalarSet(&sc1, *(f32*)(*(u8**)(ent + 0x8) + 0x3C));
-                Vec3Negate(&n0, &edgeDir);
-                fn_800C09C0(&n1);
-                Vec3Cross(&tmp0, &n1, &n0);
-                Vec3MulScalar(&offB, &tmp0, &sc1);
-                fn_80054484(&towardsA, (Vec3*)(*(u8**)(ent + 0x0) + 0x14), &offA);
-                fn_80054484(&towardsB, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), &offB);
-                Vec3Sub(&cross, &towardsB, &towardsA);
-                fn_800C09C0(&tmp1);
-                Vec3Cross(&crossN, &cross, &tmp1);
-                Vec3NormalizeTo(&back, &crossN);
-                Vec3Copy(arg3, &back);
-                Vec3Assign(&relA, (Vec3*)(arg1 + 0x20));
-                Vec3Assign(&relB, &towardsA);
-                Vec3Sub(&rel, &relA, &relB);
-                Vec3Sub(&diff, &relA, &relB);
-                {
-                    f32 dist = Vec3LengthSafe(&diff);
-                    f32 d1 = fn_800C11F0(Vec3AngleBetween(&cross, &dir));
-                    f32 d2 = fn_800C11F0(Vec3AngleBetween(&rel, &cross));
-                    ScalarSet(&sc2, (dist * d2) / d1);
-                    Vec3NormalizeTo(&sweepN, &dir);
-                    Vec3MulScalar(&sweepOff, &sweepN, &sc2);
-                    fn_80054484(&hit, &relA, &sweepOff);
-                    ScalarSet(&sc3, *(f32*)(arg1 + 0x3C) / d1);
-                }
-                Vec3NormalizeTo(&hitN, &dir);
-                Vec3MulScalar(&scaled, &hitN, &sc3);
-                Vec3Sub(&pt, &hit, &scaled);
-                Vec3Copy(arg2, &pt);
-                Vec3Sub(&hitRel, arg2, &towardsA);
-                if (fn_800C121C((u8*)&cross, (u8*)&hitRel) < zero) {
-                    best = i;
-                    continue;
-                }
-                Vec3Sub(&hitRelN, arg2, &towardsB);
-                Vec3Negate(&back, &cross);
-                if (fn_800C121C((u8*)&back, (u8*)&hitRelN) < zero) {
-                    best = i + 1;
-                    continue;
-                }
-                return 1;
-            }
-            if (best != -1) {
-                u8* hitEnt = *(u8**)(arg0 + best * 8 + off);
-                sc4 = zero;
-                Vec3SetZero(&zeroVec);
-                fn_800C124C(arg1 + 0x20, hitEnt + 0x14, (u8*)&dir, (u8*)&zeroVec, &sc4,
-                            *(f32*)(arg1 + 0x3C), *(f32*)(hitEnt + 0x3C));
-                ScalarSet(&sc5, sc4);
-                Vec3MulScalar(&scaledPt, &dir, &sc5);
-                fn_80054484(&sweepPos, (Vec3*)(arg1 + 0x20), &scaledPt);
-                Vec3Copy(arg2, &sweepPos);
-                Vec3Sub(&tmp0, arg2, (Vec3*)(*(u8**)(arg0 + best * 8 + off) + 0x14));
-                Vec3NormalizeTo(&sweepN, &tmp0);
-                Vec3Copy(arg3, &sweepN);
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-// 0x800C965C
-// Walks the ring-buffer path of arg2 (start +0xB00, end +0xB04, capacity +0xB08) and returns the
-// first segment start point whose flattened length is longer than the distance from arg1 to it;
-// if none matches, the last point visited (NULL for fewer than two points). Y of the path is ignored.
-u8* Stitching_PathRing_FindSegmentStart(u8* arg0, f32* arg1, u8* arg2) {
-    s32 start = *(s32*)(arg2 + 0xB00);
-    s32 end = *(s32*)(arg2 + 0xB04);
-    s32 count;
-    s32 i;
-    u8* result;
-    f32 zero;
-    f32 yd2;
-
-    if (start < 0 || end < 0) {
-        count = 0;
-    } else {
-        s32 e = *(s32*)(arg2 + 0xB04);
-        if (e < start) {
-            e += *(s32*)(arg2 + 0xB08);
-        }
-        count = (e - start) + 1;
-    }
-    result = NULL;
-    zero = lbl_805FE4B8;
-    yd2 = (zero - zero) * (zero - zero);
-    for (i = 0; i < count - 1; i++) {
-        u8* p0 = Stitching_PathRing_GetPoint(arg2, i);
-        f32 x0, z0, dx, dz, d2, segLen, ex, ey, ez, e2, dist;
-        result = Stitching_PathRing_GetPoint(arg2, i + 1);
-        x0 = *(f32*)(p0 + 0x0);
-        z0 = *(f32*)(p0 + 0x8);
-        dx = *(f32*)(result + 0x0) - x0;
-        dz = *(f32*)(result + 0x8) - z0;
-        d2 = dz * dz + (dx * dx + yd2);
-        if (d2 <= zero) {
-            segLen = zero;
-        } else {
-            segLen = sqrtf(d2);
-        }
-        ex = arg1[0] - x0;
-        ey = arg1[1] - zero;
-        ez = arg1[2] - z0;
-        e2 = ez * ez + (ex * ex + ey * ey);
-        if (e2 <= zero) {
-            dist = zero;
-        } else {
-            dist = sqrtf(e2);
-        }
-        if (dist < segLen) {
-            return p0;
-        }
-    }
-    return result;
-}
 
 // 0x800CCAF4
 // Aim camera update: projects the target to the screen, clamps the cursor to the screen range,
@@ -417,67 +206,6 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
     frac = *(f32*)(arg0 + 0x7BC);
     frac = frac / (f32)fn_80156A88();
     AnimPlayer_SetTimeFraction((*(VFnObjRetPtr*)(*(u8**)arg0 + 0x10))(arg0), frac);
-}
-
-// 0x800CFDCC
-// Flicker timer: arg0+0 active flag, +4 speed, +8 duration, +0xC elapsed, +0x10 accumulated value.
-// While active the value ramps with a fade in/out envelope (scaled by the Experiment_GetGrade-indexed
-// table); when the duration is reached it goes idle with a random pause. While idle it waits out
-// the pause, then (if the table allows) restarts with a random signed speed and duration.
-void Stitching_Flicker_Update(u8* arg0, f32 farg0) {
-    f32 dur = *(f32*)(arg0 + 0x8);
-    f32 t = *(f32*)(arg0 + 0xC) + farg0;
-    *(f32*)(arg0 + 0xC) = t;
-    if (t > dur) {
-        *(f32*)(arg0 + 0xC) = dur;
-    }
-    if (*(u8*)(arg0 + 0x0) != 0) {
-        f32 speed = *(f32*)(arg0 + 0x4);
-        f32 total;
-        f32 elapsed;
-        f32 edge;
-        s32 idx = Experiment_GetGrade(NULL);
-        total = *(f32*)(arg0 + 0x8);
-        elapsed = *(f32*)(arg0 + 0xC);
-        edge = (total * lbl_80347310[idx]) / lbl_805FE5AC;
-        if (elapsed < edge) {
-            speed = *(f32*)(arg0 + 0x4) * (elapsed / edge);
-        } else if (elapsed > (total - edge)) {
-            speed = *(f32*)(arg0 + 0x4) * ((total - elapsed) / edge);
-        }
-        *(f32*)(arg0 + 0x10) = *(f32*)(arg0 + 0x10) + farg0 * speed;
-        if (*(f32*)(arg0 + 0xC) >= *(f32*)(arg0 + 0x8)) {
-            f32 hi;
-            f32 lo;
-            *(u8*)(arg0 + 0x0) = 0;
-            *(f32*)(arg0 + 0xC) = lbl_805FE558;
-            *(f32*)(arg0 + 0x4) = lbl_805FE558;
-            hi = lbl_80347300[Experiment_GetGrade(NULL)];
-            lo = lbl_803472F0[Experiment_GetGrade(NULL)];
-            *(f32*)(arg0 + 0x8) = lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32());
-        }
-    } else {
-        if (*(f32*)(arg0 + 0xC) >= *(f32*)(arg0 + 0x8)) {
-            *(f32*)(arg0 + 0xC) = lbl_805FE558;
-            if (lbl_803472A0[Experiment_GetGrade(NULL)] != 0) {
-                f32 hi;
-                f32 lo;
-                *(u8*)(arg0 + 0x0) = 1;
-                hi = lbl_803472C0[Experiment_GetGrade(NULL)];
-                lo = lbl_803472B0[Experiment_GetGrade(NULL)];
-                *(f32*)(arg0 + 0x4) = lbl_805FE578 * (lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32()));
-                if (RandomU32() & 1) {
-                    *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) * lbl_805FE57C;
-                }
-                hi = lbl_803472E0[Experiment_GetGrade(NULL)];
-                lo = lbl_803472D0[Experiment_GetGrade(NULL)];
-                *(f32*)(arg0 + 0x8) = lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32());
-                return;
-            }
-            *(u8*)(arg0 + 0x0) = 0;
-            *(f32*)(arg0 + 0x8) = lbl_805FE580;
-        }
-    }
 }
 
 }  // extern "C"

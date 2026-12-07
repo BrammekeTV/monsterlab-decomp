@@ -5492,3 +5492,92 @@ extern "C" void CollisionPrimitive_LineSeg_ConstructEmpty(u8* a3) {
 
 // 0x800584C8
 extern "C" void CharacterSetFallTimer(u8* a3, f32 f1) { *(f32*)(a3 + 0x7D8) = f1; }
+
+extern "C" {
+void    fn_8004BA50(u8* chr);                                   // 0x8004BA50
+
+s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x8005DB68 (signature guessed)
+
+u8*     fn_801B3308(void);                                      // 0x801B3308
+
+void    fn_801B3378(u8* p, u8* key);                            // 0x801B3378
+
+void fn_8004B938(u8* chr);
+
+void Entity_Enemy_Activate(u8* a0, s32 a1);  // 0x8005DB64, tail-calls CharacterBase_Activate (not decompiled)
+}
+
+extern "C" {
+// 0x8004B58C
+// Clamps v to the limit stored at +0x5F4 of p (the asm keeps the limit when v >= limit,
+// and also when v is NaN) and stores it at +0x24 of the sub-record at +4.
+void CharacterBase_SetHealth(u8* p, f32 v) {
+    f32 cap = *(f32*)(p + 0x5f4);
+    if (!(v < cap)) v = cap;
+    *(f32*)(*(u8**)(p + 0x4) + 0x24) = v;
+}
+
+// 0x8004CB1C
+// Updates the five attached child objects (slots at +0xC50): each one that is not flagged
+// gets its 0x30 hook run, then the arg1 callback under a scoped lock. Afterwards, if the
+// owner flag at +0xC87 is set, the two dirty bits are cleared, then the owner is refreshed.
+void Character_Activate(u8* arg0, s32 arg1) {
+    Entity_Enemy_Activate(arg0, arg1);
+    for (s32 i = 0; i < 5; i++) {
+        u8* obj = *(u8**)(arg0 + 0xC50 + i * 4);
+        if (obj != NULL) {
+            u8* hdr = *(u8**)(obj + 0x4);
+            if (!(*(s32*)(hdr + 0x20) & 0x200000) && !(*(s32*)(obj + 0xB8) & 1)) {
+                (*(void (**)(void*, s32, s32))(*(u8**)obj + 0x30))(obj, 0, 0);
+            }
+            u8* cur = *(u8**)(arg0 + 0xC50 + i * 4);
+            ScopedLock lock;
+            ScopedLockCtor(&lock);
+            (*(void (**)(void*, s32))(*(u8**)cur + 0x14))(cur, arg1);
+            ScopedLockDtor(&lock, -1);
+        }
+    }
+    if (*(u8*)(arg0 + 0xC87) != 0) {
+        if ((*(u8* (**)(void*))(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+            u8* p = (*(u8* (**)(void*))(*(u8**)arg0 + 0xC))(arg0);
+            *(s32*)(p + 0x8) &= ~2;
+        }
+        u8* hdr = *(u8**)(arg0 + 0x4);
+        *(s32*)(hdr + 0x20) &= ~2;
+    }
+    fn_8004B938(arg0);
+}
+
+// 0x8004CC3C
+// Per-frame update: fn_8004BA50(arg0); vfunc 0x18(arg1) on each of the 5 objects at +0xC50 under a
+// scoped lock; for the 2 objects at +0xC64 detach, vfunc 0x8(1) and clear the slot; then AiCharacter_Deactivate.
+void Character_Deactivate(u8* arg0, s32 arg1) {
+    ScopedLock lock;
+    fn_8004BA50(arg0);
+    for (s32 i = 0; i < 5; i++) {
+        u8* obj = *(u8**)(arg0 + 0xC50 + i * 4);
+        if (obj != NULL) {
+            ScopedLockCtor(&lock);
+            ((void (*)(u8*, s32))(*(void**)(*(u8**)obj + 0x18)))(obj, arg1);
+            ScopedLockDtor(&lock, -1);
+        }
+    }
+    for (s32 i = 0; i < 2; i++) {
+        u8* obj = *(u8**)(arg0 + 0xC64 + i * 4);
+        if (obj != NULL) {
+            fn_801B3378(fn_801B3308(), obj);
+            u8* obj2 = *(u8**)(arg0 + 0xC64 + i * 4);
+            if (obj2 != NULL) {
+                ((void (*)(u8*, s32))(*(void**)(*(u8**)obj2 + 0x8)))(obj2, 1);
+            }
+            *(void**)(arg0 + 0xC64 + i * 4) = NULL;
+        }
+    }
+    AiCharacter_Deactivate(arg0, arg1);
+}
+}
+
+// 0x800EF958
+u32 CharacterIsAirborne(u32 a3) {
+    return *(s32*)((u8*)(uintptr_t)a3 + 0x78C) == 1;
+}

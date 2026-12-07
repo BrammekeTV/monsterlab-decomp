@@ -214,37 +214,6 @@ void OptionsScreen_Update(void) {
     }
 }
 
-// 0x80144624
-// Builds a rotation matrix (3x3 rows of 4 floats, last column and last row zero) for a rotation of
-// `angle` quarter-turns around the unit axis.
-void Mtx3FromAxisAngle(u8* mtx, const Vec3* axis, f32 angle) {
-    f32 t = 1.5707964f * angle;
-    f32 c = (f32)cosf(t);
-    f32 s = (f32)sinf(t);
-    f32 x = axis->x;
-    f32 z = axis->z;
-    f32 omc = 1.0f - c;
-    f32 y = axis->y;
-    *(f32*)(mtx + 0x24) = 0.0f;
-    *(f32*)(mtx + 0x28) = 0.0f;
-    *(f32*)(mtx + 0x2C) = 0.0f;
-    f32 xy = omc * (x * y);
-    *(f32*)(mtx + 0x20) = c + z * z * omc;
-    f32 sz = s * z;
-    f32 xz = omc * (x * z);
-    *(f32*)(mtx + 0x00) = c + x * x * omc;
-    f32 sy = s * y;
-    *(f32*)(mtx + 0x10) = c + y * y * omc;
-    *(f32*)(mtx + 0x04) = xy + sz;
-    f32 yz = omc * (y * z);
-    *(f32*)(mtx + 0x0C) = xy - sz;
-    f32 sx = s * x;
-    *(f32*)(mtx + 0x08) = xz - sy;
-    *(f32*)(mtx + 0x18) = xz + sy;
-    *(f32*)(mtx + 0x14) = yz + sx;
-    *(f32*)(mtx + 0x1C) = yz - sx;
-}
-
 // 0x80144C60
 // Normalises three basis vectors (at +0, +0xC, +0x18) and re-orthogonalises them with cross
 // products, keeping the two best-aligned axes: the axis with the smallest |dot of the other two|

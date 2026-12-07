@@ -188,44 +188,6 @@ void ExperimentHudSetTwoDigitCounter(u8* arg0, s32 arg1) {
     UISetNumber(tens, n / 10);
 }
 
-// 0x800716D0
-// arg1 == 1 shows widget 0xFBB7DDF8 and hides 0xAEE238D4, otherwise the reverse; then hides
-// 0xF0414F47 and 0xA514AA6B.
-void MysticBrew_ShowModeWidget(u8* arg0, u32 arg1) {
-    u8* screen = HudScreen(0x4000, 0x4AD84AA2);
-    if (screen == NULL) return;
-    u8* a = (u8*)UIWidgetFindChild(screen, 0xAEE238D4);
-    u8* b = (u8*)UIWidgetFindChild(screen, 0xFBB7DDF8);
-    if (arg1 == 1) {
-        WidgetShow(b, 2);
-        WidgetHide(a, 2);
-    } else {
-        WidgetHide(b, 2);
-        WidgetShow(a, 2);
-    }
-    WidgetHide((u8*)UIWidgetFindChild(screen, 0xF0414F47), 2);
-    WidgetHide((u8*)UIWidgetFindChild(screen, 0xA514AA6B), 2);
-}
-
-// 0x80071838
-// arg1 == 1 shows widget 0xA514AA6B and hides 0xF0414F47, otherwise the reverse; then hides
-// 0xAEE238D4 and 0xFBB7DDF8.
-void GrowJuice_ShowModeWidget(u8* arg0, u32 arg1) {
-    u8* screen = HudScreen(0x4000, 0x4AD84AA2);
-    if (screen == NULL) return;
-    u8* a = (u8*)UIWidgetFindChild(screen, 0xF0414F47);
-    u8* b = (u8*)UIWidgetFindChild(screen, 0xA514AA6B);
-    if (arg1 == 1) {
-        WidgetShow(b, 2);
-        WidgetHide(a, 2);
-    } else {
-        WidgetHide(b, 2);
-        WidgetShow(a, 2);
-    }
-    WidgetHide((u8*)UIWidgetFindChild(screen, 0xAEE238D4), 2);
-    WidgetHide((u8*)UIWidgetFindChild(screen, 0xFBB7DDF8), 2);
-}
-
 // 0x800719A0
 // Builds the battle result record (flag, score, ratio of the +0x74/+0x78 floats) from the
 // tag-1 object in gCurrentExperiment and shows it; on success saves the reward experiment.

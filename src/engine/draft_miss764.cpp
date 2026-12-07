@@ -51,11 +51,6 @@ static inline u32 Swap32(u32 v) {
     return (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | (v << 24);
 }
 
-static inline void Swap16At(u8* p) {
-    u16 v = *(u16*)p;
-    *(u16*)p = (u16)((v << 8) | (v >> 8));
-}
-
 extern "C" {
 
 // 0x8017AD34
@@ -352,39 +347,6 @@ void fn_80181FA8(u8* p, u8** s) {
     WrU32(s, *(u32*)(p + 0xD14));
     WrU32(s, *(u32*)(p + 0xD18));
     WrU32(s, *(u8*)(p + 0xD1C));
-}
-
-// 0x801894F4
-// Byte-swaps the 16-bit fields of a font blob in place: header counts at +8/+0xA, the 8 x 8
-// halfword table at +0xC, then the glyph records (4 halfwords each) and the kerning records
-// (3 halfwords each) that follow the page pointer table.
-void UIFont_ByteSwap(u8* font) {
-    Swap16At(font + 0x8);
-    Swap16At(font + 0xA);
-    u8* t = font;
-    for (s32 i = 0; i < 8; i++) {
-        for (s32 k = 0; k < 8; k++) Swap16At(t + 0xC + k * 2);
-        t += 0x10;
-    }
-    u8* g = font + 0x8C + font[3] * 4;
-    s32 i = 0;
-    while (i < (s32)*(u16*)(font + 0x8) + 1) {
-        i++;
-        Swap16At(g + 0x0);
-        Swap16At(g + 0x2);
-        Swap16At(g + 0x4);
-        Swap16At(g + 0x6);
-        g += 0x10;
-    }
-    u8* k = font + 0x8C + font[3] * 4 + (u32)*(u16*)(font + 0x8) * 0x10;
-    s32 j = 0;
-    while (j < (s32)*(u16*)(font + 0xA) + 1) {
-        j++;
-        Swap16At(k + 0x0);
-        Swap16At(k + 0x2);
-        Swap16At(k + 0x4);
-        k += 0x6;
-    }
 }
 
 // 0x80189988

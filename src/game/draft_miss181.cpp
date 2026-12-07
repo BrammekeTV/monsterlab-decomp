@@ -5,7 +5,6 @@
 
 extern "C" {
 
-u8*   Entity_Static_Construct(u8* p, s32 type, u8* rec, s32 reset);                            // 0x8006F61C (base ctor)
 u32   fn_8016A768(u8* a3);                              // 0x8016A768
 s32   fn_8019555C(u8* a3);                              // 0x8019555C
 
@@ -21,65 +20,11 @@ void  Camera_BuildMatrix(u8* cam, f32* m, u8* extra);          // 0x801D6E4C
 
 extern u8 lbl_80348F38[];
 
-extern u8 lbl_8035A3C8[];
-extern u8 lbl_8035A588[];
-
 extern u8 gCamera[];
 extern u8 gEffectTable[];
 extern "C" u8* gMainView;
 
 extern "C" {
-
-// 0x80054530
-// Quaternion product: out = a * b (components 0..2 are xyz, 3 is w).
-void QuatMultiply(f32* out, f32* a, f32* b) {
-    f32 ax = a[0], ay = a[1], az = a[2], aw = a[3];
-    f32 bx = b[0], by = b[1], bz = b[2], bw = b[3];
-    out[3] = aw * bw - ax * bx - ay * by - az * bz;
-    out[0] = ay * bz + (aw * bx + ax * bw) - az * by;
-    out[1] = az * bx + (ay * bw + (aw * by - ax * bz));
-    out[2] = az * bw + (aw * bz + ax * by) - ay * bx;
-}
-
-// 0x8005484C
-// Normalizes a 4-component vector in place.
-void QuatNormalize(f32* q) {
-    f32 len2 = q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3];
-    f32 inv = 1.0f / sqrtf(len2);
-    q[0] = q[0] * inv;
-    q[1] = q[1] * inv;
-    q[2] = q[2] * inv;
-    q[3] = q[3] * inv;
-}
-
-// 0x8006D2D0
-// Init: runs the base init Entity_Static_Construct, sets the vtable, clears the state bytes and,
-// if the child at +4 exists, sets bit 0x100 on it and its state byte to 8.
-u8* Entity_Sensor_Construct(u8* p, s32 type, u8* rec, s32 reset) {
-    Entity_Static_Construct(p, type, rec, 0);
-    *(void**)(p + 0x0) = lbl_8035A3C8;
-    *(u16*)(p + 0x1FE) = 0xFFFF;
-    *(u8*)(p + 0x1FD) = 0;
-    *(u8*)(p + 0x1FC) = 0;
-    if (*(u8**)(p + 0x4) != NULL) {
-        *(s32*)(*(u8**)(p + 0x4) + 0x1C) |= 0x100;
-        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 8;
-    }
-    return p;
-}
-
-// 0x8006F6BC
-// Init: runs Entity_Sensor_Construct, sets the vtable, and if the child at +4 exists, sets bit 0x200 on it
-// and its state byte to 9.
-u8* Entity_Trigger_Script_Construct(u8* p, s32 type, u8* rec, s32 reset) {
-    Entity_Sensor_Construct(p, type, rec, reset);
-    *(void**)(p + 0x0) = lbl_8035A588;
-    if (*(u8**)(p + 0x4) != NULL) {
-        *(s32*)(*(u8**)(p + 0x4) + 0x1C) |= 0x200;
-        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 9;
-    }
-    return p;
-}
 
 // 0x8016A324
 // Byte size of a record: string at +0x34 plus a kind-dependent header, rounded to 16 bytes, plus

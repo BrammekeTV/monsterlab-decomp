@@ -4,28 +4,19 @@
 #include "types.h"
 
 extern "C" {
-void*       EventPost(s32 id, void* sender);                                    // 0x801F3918
 
-int         SysSprintf(char* buf, const char* fmt, ...);
 void        fn_801609CC(u8* p, s32 h);                                          // 0x801609CC
-void        fn_8016E304(void* cam);                                             // 0x8016E304
-void        fn_8016FB20(void*);                                                 // 0x8016FB20
-void        CameraStack_Pop(void*);                                                 // 0x80170044
-void        AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);       // 0x8018B2CC
 
 s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
-void*       EntityHandle_Resolve(void* anim, s32 a);                                     // 0x801B7198
-void        fn_801B75AC(void* p);                                               // 0x801B75AC
 
 void        fn_801C83AC(u8* mgr, u8* item);                                     // 0x801C83AC
 void        fn_801C9178(u8* a, u8* b);                                          // 0x801C9178
 void        EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                                   // 0x801D0B48
-const char* FormatHashString(u32 hash);                                              // 0x801EB708
+
 void        NodePool_FreeItem(void* list, void* item);                                // 0x801EBA20
-u32         fn_801F38F8(u8* a3);                                                // 0x801F38F8
+
 void        fn_801F5E48(void* a, s32 b);                                        // 0x801F5E48
 void        fn_801F5E4C(void* a, s32 b);                                        // 0x801F5E4C
-void        SoundVoiceHandle_Release(s32 handle);                                            // 0x8020A398
 
 extern s32 gScreenHeight;           // 0x805F938C
 extern s32 gScreenWidth;            // 0x805F9388
@@ -34,25 +25,19 @@ extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern u8  gFaderColor[];          // 0x8047D248 (fader state)
 extern u32 lbl_804DD140[];          // 0x804DD140 (sorted queue, 10 entries)
 extern u8  lbl_804DD168[];          // 0x804DD168 (queue lock object)
-extern u8  gVoiceSlots[];          // 0x8051E6A8 (sound voices, 0x114 each)
-extern u8  gSoundTable[];          // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
+
 extern u8  gFaderMode;            // 0x805F9608 (fader mode)
 extern f32 gFaderDuration;            // 0x805F960C (fader duration)
-extern void* gCurrentCamera;          // 0x805FB5F8
-extern s32 lbl_805FB6B8;            // 0x805FB6B8
-extern "C" u8* gMainView;            // 0x805FB75C (main view)
+
 extern u8  gFaderInitialized;            // 0x805FB7F0 (fader initialized)
 extern f32 gFaderElapsed;            // 0x805FB7F4 (fader elapsed)
 extern u8  lbl_805FB7FC;            // 0x805FB7FC
-extern u8* gSavedAspectPtr;            // 0x805FB800 (pointer to saved aspect pair)
-extern f32 lbl_805FB804;            // 0x805FB804
-extern f32 lbl_805FB808;            // 0x805FB808
+
 extern s32 gEventQueueCount;            // 0x805FB950 (queue count)
 extern s32 lbl_805FB954;            // 0x805FB954
 extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
 extern s32 lbl_805FB9A8;            // 0x805FB9A8
 extern u32 lbl_805FB9F0;            // 0x805FB9F0
-extern s32 gAudioBusy;            // 0x805FBAE0 (audio busy flag)
 
 // 0x801AB748
 // Stores a float at +0x24, clears two counters on each of five child records, and sets +8 of the one at +0x18 to -1.
@@ -91,73 +76,6 @@ s32 fn_801AB748(u8* p, f32 v) {
     return 0;
 }
 
-// 0x801AC51C
-// Looks up the anim entry for the sub-animation index at +0x38 (table chosen by the target's type key);
-// binds it to the target object, or logs "Anim not found". Returns 1 on success.
-s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target) {
-    char buf[0x80];
-
-    if (obj == NULL) return 0;
-    if (target == NULL) return 0;
-    u8* t = *(u8**)(p + 0x34);
-    u16 key = *(u16*)(*(u8**)(target + 0x4) + 0x32);
-    u8* tbl = NULL;
-    for (s32 i = 0; i < 2; i++) {
-        if ((s32)key == (s32)*(u16*)(t + 0x18 + i * 2)) {
-            tbl = *(u8**)(t + 0x10 + i * 4);
-            break;
-        }
-    }
-    if (tbl == NULL) key = 0;
-    s32 idx = *(s32*)(p + 0x38);
-    u8* tbl2 = NULL;
-    for (s32 i = 0; i < 2; i++) {
-        if ((s32)key == (s32)*(u16*)(t + 0x18 + i * 2)) {
-            tbl2 = *(u8**)(t + 0x10 + i * 4);
-            break;
-        }
-    }
-    u8* entry;
-    if (tbl2 != NULL && idx < *(s32*)(t + 0x1c) && idx >= 0) {
-        entry = *(u8**)(tbl2 + idx * 4);
-    } else {
-        entry = NULL;
-    }
-    if (entry != NULL) {
-        AnimActor_PlayClip(obj, entry, *(s32*)(p + 0xc), *(s32*)(p + 0x2c), *(f32*)(p + 0x1c), *(f32*)(p + 0x20));
-        *(f32*)(obj + 0xb0) = *(f32*)(p + 0x0);
-        *(f32*)(obj + 0xb4) = *(f32*)(p + 0x0);
-        *(f32*)(obj + 0xe8) = *(f32*)(p + 0x8);
-        *(u32*)(obj + 0xf0) = *(u32*)(obj + 0xf0) | *(u32*)(p + 0xc);
-        *(u8**)(target + 0x84) = p;
-        return 1;
-    }
-    SysSprintf(buf, "Anim not found: %s\n", FormatHashString(*(u32*)(p + 0x30)));
-    return 0;
-}
-
-// 0x801B69F8
-// Releases the object's sound handle (+0xAC); posts event 0x71 first unless the type flag 0x04000000 is set.
-void Entity_StopLoopingSound(u8* p) {
-    if (*(s32*)(p + 0xac) != -1) {
-        if (!(*(u32*)(*(u8**)(p + 0x4) + 0x20) & 0x04000000)) {
-            if (fn_801F38F8(p) != 0) {
-                u8* ev = (u8*)EventPost(0x71, p);
-                if (ev != NULL) {
-                    *(s32*)(ev + 0x4) = -1;
-                }
-            } else if ((u32)(*(s32*)(p + 0x30) + 0x10000) != 0xffffu) {
-                u8* ev = (u8*)EventPost(0x71, NULL);
-                if (ev != NULL) {
-                    *(s32*)(ev + 0x4) = *(s32*)(p + 0x30);
-                }
-            }
-        }
-        SoundVoiceHandle_Release(*(s32*)(p + 0xac));
-        *(s32*)(p + 0xac) = -1;
-    }
-}
-
 // 0x801B72A0
 // Packs the target's anim info into the flag word at *p: bit 19 set, bit 18 from type flag, type key, anim index.
 void EntityHandle_Pack(u8* p, u8* target) {
@@ -177,32 +95,6 @@ void EntityHandle_Pack(u8* p, u8* target) {
         return;
     }
     *w = *w & 0xfff7ffffu;
-}
-
-// 0x801B737C
-// Links a child node into its parent's child list (+0xB0/+0x8 chain), zeroes its vector, optionally initializes it.
-void Entity_LinkChild(u8* node, u8* parent, u8* obj, s32 init) {
-    *(s32*)(node + 0xc) = -1;
-    *(u8*)(node + 0x1d) = 0;
-    *(u8**)(node + 0x0) = parent;
-    *(u8**)(node + 0x4) = obj;
-    *(u8**)(obj + 0xb4) = node;
-    u8* last = *(u8**)(parent + 0xb0);
-    if (last == NULL) {
-        *(u8**)(parent + 0xb0) = node;
-    } else {
-        while (*(u8**)(last + 0x8) != NULL) {
-            last = *(u8**)(last + 0x8);
-        }
-        *(u8**)(last + 0x8) = node;
-    }
-    *(s32*)(node + 0x8) = 0;
-    *(f32*)(node + 0x10) = 0.0f;
-    *(f32*)(node + 0x14) = 0.0f;
-    *(f32*)(node + 0x18) = 0.0f;
-    if (init != 0) {
-        fn_801B75AC(node);
-    }
 }
 
 // 0x801C7E9C
@@ -392,28 +284,6 @@ void Fader_Start(u8 mode, f32 dur) {
     }
 }
 
-// 0x801D66C4
-// Sets the main view aspect pair (a, b); re-initializes the camera if it changed and saves the pair.
-void Camera_SetAspect(f32 a, f32 b) {
-    if (lbl_805FB804 != a || lbl_805FB808 != b) {
-        s32 redo = 0;
-        lbl_805FB804 = a;
-        lbl_805FB808 = b;
-        if (gCurrentCamera != NULL) {
-            redo = 1;
-            CameraStack_Pop(gMainView);
-        }
-        *(f32*)(gMainView + 0x194) = a;
-        *(f32*)(gMainView + 0x198) = b;
-        fn_8016E304(gMainView);
-        if (redo != 0) {
-            fn_8016FB20(gMainView);
-        }
-        *(f32*)(gSavedAspectPtr + 0x0) = a;
-        *(f32*)(gSavedAspectPtr + 0x4) = b;
-    }
-}
-
 // 0x801ED130
 // Frees the effect item in each of the 8 slots of every 0xC8-byte row, clearing the slot fields.
 void EffectRows_FreeAllItems(u8* p) {
@@ -495,72 +365,6 @@ u32 EventQueue_InsertSorted(u32 key) {
     }
     fn_801F5E48(lbl_804DD168, 0);
     return lbl_804DD140[idx];
-}
-
-// 0x801FF2A8
-// Frees a sound slot by handle (index in the high half, serial in the low half): detaches the owner handle,
-// stops the voice, and resets the slot record.
-void Audio_FreeSlotByHandle(u8* self, s32 handle) {
-    s32 saved = gAudioBusy;
-    gAudioBusy = 1;
-    if (handle == -1) {
-        gAudioBusy = saved;
-        return;
-    }
-    u8* ent;
-    s32 hi = handle >> 16;
-    if (hi < 0 || hi >= 0x60) {
-        ent = NULL;
-    } else {
-        ent = gSoundTable + hi * 0x58;
-        if ((s32)(u16)handle == (s32)(u16) * (u32*)ent) {
-        } else {
-            ent = NULL;
-        }
-    }
-    if (ent == NULL) {
-        gAudioBusy = saved;
-        return;
-    }
-    s32 tmp = *(s32*)(ent + 0x44);
-    u8* owner = (u8*)EntityHandle_Resolve(&tmp, 0);
-    if (owner != NULL && *(s32*)(owner + 0xac) == handle) {
-        *(s32*)(owner + 0xac) = -1;
-    }
-    s32 voice = *(s32*)(ent + 0x8);
-    if (voice != -1) {
-        *(s32*)(gVoiceSlots + voice * 0x114 + 0x4) = 4;
-    } else {
-        s32 saved2 = gAudioBusy;
-        gAudioBusy = 1;
-        if (ent == NULL || *(s32*)(ent + 0x0) == -1) {
-            gAudioBusy = saved2;
-        } else {
-            s32 v2 = *(s32*)(ent + 0x8);
-            if (v2 != -1) {
-                *(s32*)(gVoiceSlots + v2 * 0x114 + 0xc) = 0;
-            }
-            s32 tmp2 = *(s32*)(ent + 0x44);
-            u8* owner2 = (u8*)EntityHandle_Resolve(&tmp2, 0);
-            if (owner2 != NULL && *(s32*)(owner2 + 0xac) == *(s32*)(ent + 0x0)) {
-                *(s32*)(owner2 + 0xac) = -1;
-            }
-            *(s32*)(ent + 0x0) = -1;
-            *(s32*)(ent + 0x4) = -1;
-            *(s32*)(ent + 0x8) = -1;
-            *(s32*)(ent + 0xc) = 0;
-            *(s32*)(ent + 0x10) = 0;
-            *(s32*)(ent + 0x14) = -1;
-            *(s32*)(ent + 0x44) = lbl_805FB6B8;
-            *(s32*)(ent + 0x4c) = 0;
-            *(s32*)(ent + 0x50) = 0;
-            *(s32*)(ent + 0x30) = 0;
-            *(f32*)(ent + 0x34) = 0.0f;
-            *(s32*)(ent + 0x54) = 0;
-            gAudioBusy = saved2;
-        }
-    }
-    gAudioBusy = saved;
 }
 
 }  // extern "C"

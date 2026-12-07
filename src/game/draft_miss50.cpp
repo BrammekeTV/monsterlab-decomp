@@ -7,14 +7,6 @@ extern "C" {
 }
 
 extern "C" {
-void* ScreenSetsCurrent(void* sets);                    // 0x8018D1E4
-void  UILogDebugf(const char* fmt, ...);                // 0x8018D2B8 (debug log)
-void  UIDebugLog(const char* fmt, ...);                // 0x8018D370 (debug log)
-const char* FormatHashString(u32 hash);                      // 0x801EB708 (hash -> name for logs)
-void* UIScreenSet_FindSoundList(void* set, u32 hash);                 // 0x80198FCC
-s32   UISoundList_FindSound(void* obj, u32 hash);                 // 0x8019ADFC
-u32   UISoundList_GetSoundByIndex(void* obj, s32 index);                // 0x8019AD84
-void  UIScreen_PlayLoopingSoundFX(void* el, void* obj);                 // 0x80199B68
 
 void* EventPost(s32 id, void* sender);                  // 0x801F3918
 u32   fn_801F38F8(u8* p);                               // 0x801F38F8
@@ -109,8 +101,6 @@ extern u8 gGame[];
 extern u8 gScriptCtx[];           // 0x803C4298
 extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 
-extern const char gUIStringBlock[];   // 0x80381868 (UI string block)
-
 extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
 }
 extern "C++" void* gScreenSets;     // 0x805FB654
@@ -145,44 +135,6 @@ extern "C++" void* gObjDb;          // 0x805FB180
 extern "C++" u8 gWorldState[];      // 0x803E6D00
 
 extern "C" {
-
-// 0x80194F14
-// Looks up the sound list entry, then hands it to UIScreen_PlayLoopingSoundFX on the top element of the
-// current screen set (logging when there is no set, no element, or the top slot is empty).
-void UITopScreen_PlayLoopingSfx(u32 a0, u32 a1) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    void* list = UIScreenSet_FindSoundList(set, a0);
-    if (list == NULL) {
-        UIDebugLog(gUIStringBlock + 0x674, a0);
-        return;
-    }
-    s32 idx = UISoundList_FindSound(list, a1);
-    if (idx == -1) {
-        UIDebugLog(gUIStringBlock + 0x6d8, FormatHashString(a1));
-        return;
-    }
-    u32 sound = UISoundList_GetSoundByIndex(list, idx);
-    if (sound == 0) {
-        UIDebugLog(gUIStringBlock + 0x708, idx);
-        return;
-    }
-    u8* cur = (u8*)ScreenSetsCurrent(gScreenSets);
-    u8* top;
-    if (cur == NULL) {
-        UILogDebugf(gUIStringBlock + 0x40);
-        top = NULL;
-    } else {
-        s32 n = *(s32*)(cur + 0x60);
-        if (n <= 0) {
-            UILogDebugf(gUIStringBlock + 0x14c);
-            top = NULL;
-        } else {
-            top = *(u8**)(cur + 0x3c + n * 4);
-            if (top == NULL) UIDebugLog(gUIStringBlock + 0x170);
-        }
-    }
-    if (top != NULL) UIScreen_PlayLoopingSoundFX(top, (void*)(intptr_t)sound);
-}
 
 // 0x801DC088
 // Detaches the particle effect stored at +0xA8: posts a stop event (0x6A when fn_801F38F8 says

@@ -10,7 +10,6 @@ extern "C" {
 
 // Callees (addresses as in symbols.txt; signatures from the defining file where one exists).
 void BufferFree(void* p);                                  // 0x801D4980
-void operator_delete(void* p);                             // 0x801D426C
 
 void UIElement_AttachToParent(void* a, void* b);                        // 0x8019CAD4
 void UIElement_SetVisibleFlag(u32 hash, BOOL on);
@@ -36,7 +35,7 @@ extern u8* lbl_805FAFD8;                                   // global object poin
 extern u8* gSpawnTable;                                   // global object pointer
 extern void* gSaveSystem;                                 // save block pointer
 extern u8 gScriptCtx[];                                  // level info block
-extern u8 gPathCameraVtable[];                                  // vtable (address only)
+
 extern u8 lbl_8035FDF8[];                                  // vtable (address only)
 extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
 extern u8 lbl_80357368[];                                  // string
@@ -278,28 +277,6 @@ u8* fn_800D85CC(u8* arg0, s32 arg1) {
     }
     *(s32*)(arg0 + 0x24) = 0;
     return arg0;
-}
-
-// 0x800D8A40
-void PathCamera_Delete(u8* arg0, s32 arg1) {
-    u8* temp;
-
-    if (arg0 != NULL) {
-        temp = *(u8**)(arg0 + 0x8);
-        *(void**)(arg0 + 0x0) = (void*)gPathCameraVtable;
-        if (temp != NULL) {
-            BufferFree(temp);
-            *(void**)(arg0 + 0x8) = NULL;
-        }
-        temp = *(u8**)(arg0 + 0x4);
-        if (temp != NULL) {
-            BufferFree(temp);
-            *(void**)(arg0 + 0x4) = NULL;
-        }
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
 }
 
 // 0x800D8FC4

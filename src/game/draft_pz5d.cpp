@@ -11,9 +11,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C" u8  sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
-extern "C++" s32 gViewportIndex;     // 0x805FB4BC
-extern "C++" s32 gFrameBudget;       // 0x805FB4C8
 extern "C++" u8 lbl_8047C730[];  // 0x8047C730 (combat results state)
 
 extern "C" {
@@ -75,24 +72,13 @@ s32  fn_80220974(f32 r);                    // 0x80220974
 void NoticePosted(u8* p, s32 idx);          // 0x8022DF3C
 u64  __shl2i(s32, s32, s32);                // 0x8032F9A0
 u64  __shr2u(s32, s32, s32);                // 0x8032F9C4
-void Rend_NextDisplayList(void);                     // 0x8014DE68
-s32  DisplayList_BytesWritten(void* p);                  // 0x8015BA30
-void fn_801514F0(void);                     // 0x801514F0
-void fn_80154290(void);                    // 0x80154290
-void fn_801542DC(void);                     // 0x801542DC
-void fn_80154974(void);                     // 0x80154974
+
 void Rend_LoadIdentityMatrix(void);                     // 0x80155D70
-void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8
-void fn_8014E3EC(s32 n);                    // 0x8014E3EC
-void fn_80151E38(s32 quads, void* verts);   // 0x80151E38
+
 s32  fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);  // 0x801C1960
 }
 
 extern "C" {
-extern u8  gGXShadowFlags;   // 0x805FB50C (GX shadow flags byte)
-extern s32 sRendDLCapacity;   // 0x805FB4C4
-extern s32 sRendDLBytesLeft;   // 0x805FB4CC
-extern u8* sRendDLCursor;   // 0x805FB4D0
 
 extern u8*  gBattle;       // 0x805FBBB8 (+0xA00 fighters[2])
 extern f32 lbl_8060055C;   // 0x8060055C (float constant)
@@ -122,12 +108,7 @@ extern s32 lbl_80600620;   // 0x80600620 (table index)
 extern s32 lbl_80600624;   // 0x80600624 (table index)
 extern s32 lbl_80600628;   // 0x80600628 (flag id)
 extern s32 lbl_8060062C;   // 0x8060062C (flag id)
-extern s32 gGXShadowWord;   // 0x805FB514 (GX shadow word)
-extern f32 lbl_805FF7E4;   // 0x805FF7E4 (float constant)
-extern f32 lbl_805FF7F0;   // 0x805FF7F0 (float constant, -1.0)
-extern f32 lbl_805FF7F4;   // 0x805FF7F4 (float constant, 1.0)
-extern f32 lbl_805FF7F8;   // 0x805FF7F8 (float constant, 0.0)
-extern f32 lbl_805FF7FC;   // 0x805FF7FC (float constant, 255.0)
+
 extern f32 lbl_805FFC70;   // 0x805FFC70 (float constant, zero)
 extern f32 lbl_805FFC74;   // 0x805FFC74 (float constant)
 extern f32 lbl_805FFC78;   // 0x805FFC78 (float constant)
@@ -136,92 +117,7 @@ extern f32 lbl_805FFC80;   // 0x805FFC80 (float constant, zero)
 extern f32 lbl_805FFC98;   // 0x805FFC98 (float constant, one)
 }
 
-static inline u32 Bswap32(u32 v) {
-    return (v >> 24) | ((v >> 8) & 0xFF00u) | ((v << 8) & 0xFF0000u) | (v << 24);
-}
-
 extern "C" {
-
-// 0x80188768
-// Draws the rectangles of one UI layer list as quads (4 vertices of 0x18 bytes) into the display list,
-// scaled/offset by the rect at arg1+8 and flushed in batches of 32 quads. Does nothing if arg2 is set.
-void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
-    if (arg2 != NULL) return;
-    f32 scaleX = *(f32*)(arg1 + 0x8);
-    f32 scaleY = *(f32*)(arg1 + 0xC);
-    f32 offX = *(f32*)(arg1 + 0x10);
-    f32 offY = *(f32*)(arg1 + 0x14);
-    u8 flags = gGXShadowFlags;
-    if (flags & 2) {
-        gGXShadowFlags = flags & ~2;
-        if (flags & 1) {
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x441;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380000;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008F2A4;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108E6F0;
-        } else {
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380000;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008FFFA;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108FFD0;
-        }
-    }
-    if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
-    s32 n = 0;
-    u8* rect = *(u8**)(*(u8**)(arg0 + 0x4) + arg3 * 0xC + 0x4);
-    u8* verts = sRendDLCursor + sRendDLCapacity;
-    f32 zero = lbl_805FF7E4;
-    while (rect != NULL) {
-        s16 x = *(s16*)(rect + 0xC);
-        s16 y = *(s16*)(rect + 0xE);
-        s16 w = *(s16*)(rect + 0x8);
-        s16 h = *(s16*)(rect + 0xA);
-        u32 col = Bswap32(*(u32*)(rect + 0x4));
-        f32 x0 = offX + (f32)x * scaleX;
-        f32 y0 = offY + (f32)y * scaleY;
-        f32 x1 = offX + (f32)(x + w) * scaleX;
-        f32 y1 = offY + (f32)(y + h) * scaleY;
-        u8* q = verts + n * 0x18;
-        *(f32*)(q + 0x00) = zero; *(f32*)(q + 0x04) = zero; *(u32*)(q + 0x08) = col;
-        *(f32*)(q + 0x0C) = x0;   *(f32*)(q + 0x10) = y0;   *(f32*)(q + 0x14) = zero;
-        *(f32*)(q + 0x18) = zero; *(f32*)(q + 0x1C) = zero; *(u32*)(q + 0x20) = col;
-        *(f32*)(q + 0x24) = x1;   *(f32*)(q + 0x28) = y0;   *(f32*)(q + 0x2C) = zero;
-        *(f32*)(q + 0x30) = zero; *(f32*)(q + 0x34) = zero; *(u32*)(q + 0x38) = col;
-        *(f32*)(q + 0x3C) = x0;   *(f32*)(q + 0x40) = y1;   *(f32*)(q + 0x44) = zero;
-        *(f32*)(q + 0x48) = zero; *(f32*)(q + 0x4C) = zero; *(u32*)(q + 0x50) = col;
-        *(f32*)(q + 0x54) = x1;   *(f32*)(q + 0x58) = y1;   *(f32*)(q + 0x5C) = zero;
-        n += 4;
-        if (n >= 0x80) {
-            s32 size = (n * 0x18 + 0x1F) & ~0x1F;
-            if (sRendDLBytesLeft < size) fn_8014E3EC(size);
-            sRendDLBytesLeft -= size;
-            sRendDLCapacity += size;
-            fn_80151E38(n >> 2, verts);
-            if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
-            n = 0;
-            verts = sRendDLCursor + sRendDLCapacity;
-        }
-        rect = *(u8**)rect;
-    }
-    if (n > 0) {
-        s32 size = (n * 0x18 + 0x1F) & ~0x1F;
-        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
-        sRendDLBytesLeft -= size;
-        sRendDLCapacity += size;
-        fn_80151E38(n >> 2, verts);
-    }
-}
 
 // 0x801C19F4
 // Clips the ray c + d*t against the box centred at a with half extents b (via fn_801C1960 per axis
@@ -408,83 +304,6 @@ s32 RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
     }
     *n = 0;
     return 0;
-}
-
-static inline s32 ClampByte(s32 v) {
-    if (v < 0) return 0;
-    return v > 0xFF ? 0xFF : v;
-}
-
-// 0x80188FC0
-// Finishes the 2D overlay pass: resets the GX state for a full-screen ortho view, sets the TEV/fog
-// colour to opaque white, clears the dirty GX flags and ends with the fixed identity matrix block.
-void UIOverlay_EndPass(void) {
-    fn_801542DC();
-    fn_80154974();
-    Rend_LoadIdentityMatrix();
-    fn_801566E8(lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F8, lbl_805FF7F0);
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000090;
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x80000000;
-    f32 col[4];
-    col[0] = col[1] = col[2] = col[3] = lbl_805FF7F4;
-    if (DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + 0x1107 > gFrameBudget) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
-    }
-    u8 flags = gGXShadowFlags;
-    if (flags & 1) {
-        gGXShadowFlags = flags & 0xFE;
-        if (flags & 2) {
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 1;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 1;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380040;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008F8AF;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108F2F0;
-        } else {
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00000F;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE003C00;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x28380000;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC008FFFA;
-            GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xC108FFD0;
-        }
-    }
-    s32 c0 = ClampByte((s32)(lbl_805FF7FC * col[0]));
-    s32 c1 = ClampByte((s32)(lbl_805FF7FC * col[1]));
-    s32 c2 = ClampByte((s32)(lbl_805FF7FC * col[2]));
-    s32 c3 = ClampByte((s32)(lbl_805FF7FC * col[3]));
-    GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100C;
-    GXWGFifo._u32 = (u32)(c3 | (c2 << 8) | (c0 << 24) | (c1 << 16));
-    flags = gGXShadowFlags;
-    if (flags & 4) {
-        s32 v = gGXShadowWord | 0x40;
-        gGXShadowFlags = flags & ~4;
-        gGXShadowWord = v;
-        GXWGFifo._u8 = 0x61; GXWGFifo._u32 = (u32)v | 0x43000000u;
-        GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xF33F0000;
-    }
-    fn_801514F0();
-    gGXShadowFlags &= ~8;
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00C000;
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000001;
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x41000001;
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000FE0;
-    GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x410004A0;
-    GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0xB; GXWGFifo._u16 = 0x500;
-    GXWGFifo._u32 = 0x3F800000; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0x3F800000; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0; GXWGFifo._u32 = 0;
-    GXWGFifo._u32 = 0x3F800000; GXWGFifo._u32 = 0;
-    fn_80154290();
 }
 
 // 0x801D2E9C

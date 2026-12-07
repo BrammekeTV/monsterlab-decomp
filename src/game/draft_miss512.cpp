@@ -3,8 +3,6 @@
 
 extern "C" {
 
-u8*   GameEntity_Delete(u8* p, s32 del);                              // 0x80062CE0
-
 void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
 void  fn_800526D0(u8* p);                                       // 0x800526D0
 void  fn_801467D4(void);                                        // 0x801467D4
@@ -14,8 +12,6 @@ u8*   SelectionCallback_Delete(u8* p, s32 del);                              // 
 void* memcpy(void* d, const void* s, unsigned long n);
 void  operator_delete(void* p);                                 // 0x801D426C
 
-extern u8  lbl_8035A3C8[];   // 0x8035A3C8 (vtable)
-
 extern u8  lbl_803584D4[];   // 0x803584D4 (vtable)
 extern u8  lbl_80478570[];   // 0x80478570
 
@@ -24,21 +20,6 @@ extern f32 lbl_805FFD98;     // 0x805FFD98
 }
 
 extern "C" {
-
-// 0x8006D34C
-// Deleting destructor: sets vtable, calls the virtual slot at +0x40 of the vtable (this = arg0),
-// then base-dtor GameEntity_Delete on arg0, then frees if del > 0.
-u8* Entity_Sensor_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)arg0 = lbl_8035A3C8;
-        ((void (*)(u8*))(*(void**)(lbl_8035A3C8 + 0x40)))(arg0);
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
 
 // 0x801EE50C
 // Copies up to arg2 elements of size arg3 from the buffer at arg0 (read cursor at +0xC, end at +0x8)

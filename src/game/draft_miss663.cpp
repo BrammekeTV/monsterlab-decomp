@@ -6,19 +6,17 @@
 void ReactorFastener_UpdateTimer(u8* p, f32 dt);   // 0x8009803C (C++ linkage, defined in small_8009c.cpp)
 
 extern "C" {
-void  operator_delete(void* p);                                      // 0x801D426C
-void  CameraSetMatrix(void* camera, const f32 mtx[3][4]);            // 0x801D6814
 
 void  QuatGetForward(Vec3* out, const Quat* q);                      // 0x801454CC
 u32   RandomU32(void);                                               // 0x80143460
 s32   Experiment_GetGrade(void* ray);                                       // 0x80070458 (takes no argument: returns a global index)
 void  GameFlowSignal(s32 id, s32 a, s32 b);                          // 0x8000C7F4
-void  UIView_BeginFrame(u8* p);                                            // 0x80009840
+
 void  FloatStoreClamped(u8* p, f32 v);                                     // 0x80070FAC
 void  fn_800712B4(void);                                             // 0x800712B4
 void  fn_800712B8(void);                                             // 0x800712B8
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                              // 0x800712BC
-void  View_ProjectPointRatios(f32* out, u8* camera, f32* pos);                   // 0x8016F854
+
 void  ReactorShell_UpdateShake(u8* p, f32 dt);                                    // 0x800977BC
 void  fn_800980C8(u8* p, s32 mode);                                  // 0x800980C8
 void  ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt);                                    // 0x80095BEC
@@ -33,8 +31,7 @@ void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                           
 void  ReactorHeart_SetTargetLeak(u8* p, s32 b);                                     // 0x800995AC
 f32   ReactorHeart_AddPressure(u8* obj, f32 v);                                   // 0x800999B4
 void  AttachedEffects_Update(u8* a, u8* b);                                     // 0x801EC080
-void  CastleSaw_TreeFreeAll(u8* self, u8* payload);                            // 0x800A2E70
-void  CastleSaw_TreeFreeSubtree(u8* self, u8* node);                               // 0x800A3188
+
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
 
 void  DistanceTrackRing_GetRotationAt(f32* out, u8* p, f32 t);                           // 0x800C597C
@@ -43,14 +40,7 @@ void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x801461
 void  fn_801B7020(u8* p);                                            // 0x801B7020
 u8*   CollisionPrimitive_Construct(u8* obj, u8* src, s32 n);                          // 0x801ACFC4 (returns obj; r4/r5 go on to its init call)
 void* CollisionPrimitive_Delete(u8* obj, s32 mode);                                // 0x801ACCA0
-void  CastleSaw_PropMap_DestroyNode(u8* self, u8* node);                               // 0x800A23FC
 
-extern s32 gScreenWidth;
-extern s32 gScreenHeight;
-extern u8  gScriptCtx[];       // 0x803C4298
-extern u8  gCamera[];       // 0x8047C640 (camera)
-
-extern void* gCurrentCamera;       // 0x805FB5F8 (current camera)
 extern s32 lbl_80347150[];       // 0x80347150
 extern s32 lbl_80347160[];       // 0x80347160
 extern f32 lbl_80346FB0[];       // 0x80346FB0
@@ -59,8 +49,6 @@ extern f32 lbl_80346FE0[];       // 0x80346FE0
 extern f32 lbl_80346FF0[];       // 0x80346FF0
 extern f32 lbl_80347000[];       // 0x80347000
 
-extern f32 lbl_805FD5D8;         // 0.0
-extern f32 lbl_805FD5F0;         // 1.0
 extern f32 lbl_805FDB28;         // 0.0
 extern f32 lbl_805FDB60;
 extern f32 lbl_805FDB64;         // 1.0
@@ -91,17 +79,6 @@ static void MarkTransformDirty(u8* obj) {
     *(u32*)(obj + 0x20) |= 0x10000000;
     *(u32*)(obj + 0x20) |= 0x4000;
     *(u32*)(obj + 0x20) |= 0x10000000;
-}
-
-// Bilinear blend of the four vec3 corners at base: w0..w3 weight corners 0..3. Writes o[0..2].
-static void BlendCorners(u8* base, f32 w0, f32 w1, f32 w2, f32 w3, f32* o) {
-    for (s32 c = 0; c < 3; c++) {
-        f32 c0 = *(f32*)(base + 0x00 + c * 4);
-        f32 c1 = *(f32*)(base + 0x0C + c * 4);
-        f32 c2 = *(f32*)(base + 0x18 + c * 4);
-        f32 c3 = *(f32*)(base + 0x24 + c * 4);
-        o[c] = ((c1 * w1 + c0 * w0) + c2 * w2) + c3 * w3;
-    }
 }
 
 // Camera offset behind the orientation q: -p[0x2F8] along the forward vector plus -p[0x2FC]
@@ -135,74 +112,6 @@ static void CameraOffset(u8* p, f32* q, f32* v) {
     v[0] = x;
     v[1] = y;
     v[2] = z;
-}
-
-// 0x800734B4
-// Where a world point lies between the two bilinear frustum planes of a camera: the point's
-// screen position picks the blend, and the result is |pos - near| / |far - near| clamped to
-// 0..1 (0 when the far point equals the near one). cam == NULL loads the current camera first.
-f32 CameraPointDepthFraction(u8* cam, f32* pos) {
-    f32 mtx[3][4];
-    f32 pt[3];
-    f32 uv[3];                                       // View_ProjectPointRatios writes three ratios
-    f32 a[3];
-    f32 b[3];
-
-    if (cam == NULL) {
-        u8* obj = *(u8**)(gScriptCtx + 4);
-        (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
-        CameraSetMatrix(gCamera, mtx);
-        UIView_BeginFrame(gScriptCtx);
-        cam = (u8*)gCurrentCamera;
-    }
-    pt[0] = pos[0];
-    pt[1] = pos[1];
-    pt[2] = pos[2];
-    if (cam == NULL) {
-        u8* obj = *(u8**)(gScriptCtx + 4);
-        (*(void (**)(u8*, f32 (*)[4]))(*(u8**)obj + 0x38))(obj, mtx);
-        CameraSetMatrix(gCamera, mtx);
-        UIView_BeginFrame(gScriptCtx);
-        cam = (u8*)gCurrentCamera;
-    }
-    View_ProjectPointRatios(uv, cam, pt);
-
-    f32 w = (f32)gScreenWidth;
-    f32 u = (w * uv[0]) / (f32)gScreenWidth;
-    if (u < lbl_805FD5D8) u = lbl_805FD5D8;
-    else if (u > lbl_805FD5F0) u = lbl_805FD5F0;
-
-    f32 h = (f32)gScreenHeight;
-    f32 v = lbl_805FD5F0 - (h * uv[1]) / (f32)gScreenHeight;
-    if (v < lbl_805FD5D8) v = lbl_805FD5D8;
-    else if (v > lbl_805FD5F0) v = lbl_805FD5F0;
-
-    f32 w1 = u * v;
-    f32 w0 = (lbl_805FD5F0 - u) * v;
-    f32 w2 = u * (lbl_805FD5F0 - v);
-    f32 w3 = (lbl_805FD5F0 - u) * (lbl_805FD5F0 - v);
-    BlendCorners(cam + 0x120, w0, w1, w2, w3, a);   // near corners
-    BlendCorners(cam + 0x150, w0, w1, w2, w3, b);   // far corners
-
-    f32 dx = b[0] - a[0];
-    f32 dy = b[1] - a[1];
-    f32 dz = b[2] - a[2];
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    f32 farLen = lbl_805FD5D8;
-    if (len2 > lbl_805FD5D8) farLen = sqrtf(len2);
-
-    f32 ex = pos[0] - a[0];
-    f32 ey = pos[1] - a[1];
-    f32 ez = pos[2] - a[2];
-    f32 dlen2 = ez * ez + (ex * ex + ey * ey);
-    f32 nearLen = lbl_805FD5D8;
-    if (dlen2 > lbl_805FD5D8) nearLen = sqrtf(dlen2);
-
-    if (farLen != farLen || lbl_805FD5D8 == farLen) return lbl_805FD5D8;
-    f32 t = nearLen / farLen;
-    if (t < lbl_805FD5D8) return lbl_805FD5D8;
-    if (t > lbl_805FD5F0) return lbl_805FD5F0;
-    return t;
 }
 
 // 0x800952D0
@@ -385,81 +294,6 @@ s32 AstralAvatar_TestClearance(u8* p, u8* q, f32* out) {
     *out = best;
     CollisionPrimitive_Delete(query, 0);
     return result;
-}
-
-// Frees a leaf-level tree node of the camera-shape tree: recurses into its children, then the
-// payload and the node (levels 1 to 3 below the root were inlined by the compiler).
-static void FreeShapeNodeL3(u8* self, u8* n) {
-    if (n == NULL) return;
-    u8* c = *(u8**)(n + 0);
-    if (c != NULL) {
-        CastleSaw_PropMap_DestroyNode(self, c);
-    }
-    c = *(u8**)(n + 4);
-    if (c != NULL) {
-        CastleSaw_PropMap_DestroyNode(self, c);
-    }
-    CastleSaw_TreeFreeAll(self, n + 0xC);
-    operator_delete(n);
-}
-
-static void FreeShapeNodeL2(u8* self, u8* n) {
-    if (n == NULL) return;
-    FreeShapeNodeL3(self, *(u8**)(n + 0));
-    FreeShapeNodeL3(self, *(u8**)(n + 4));
-    CastleSaw_TreeFreeAll(self, n + 0xC);
-    operator_delete(n);
-}
-
-static void FreeShapeNodeL1(u8* self, u8* n) {
-    if (n == NULL) return;
-    FreeShapeNodeL2(self, *(u8**)(n + 0));
-    FreeShapeNodeL2(self, *(u8**)(n + 4));
-    CastleSaw_TreeFreeAll(self, n + 0xC);
-    operator_delete(n);
-}
-
-// Second tree (rooted at +0x14): the deepest nodes pass their children to CastleSaw_TreeFreeSubtree.
-static void FreeIndexNodeD3(u8* self2, u8* n) {
-    if (n == NULL) return;
-    u8* c = *(u8**)(n + 0);
-    if (c != NULL) CastleSaw_TreeFreeSubtree(self2, c);
-    c = *(u8**)(n + 4);
-    if (c != NULL) CastleSaw_TreeFreeSubtree(self2, c);
-    operator_delete(n);
-}
-
-static void FreeIndexNodeD2(u8* self2, u8* n) {
-    if (n == NULL) return;
-    FreeIndexNodeD3(self2, *(u8**)(n + 0));
-    FreeIndexNodeD3(self2, *(u8**)(n + 4));
-    operator_delete(n);
-}
-
-static void FreeIndexNodeD1(u8* self2, u8* n) {
-    if (n == NULL) return;
-    FreeIndexNodeD2(self2, *(u8**)(n + 0));
-    FreeIndexNodeD2(self2, *(u8**)(n + 4));
-    operator_delete(n);
-}
-
-// 0x800A23FC
-// Destroys a node of the two-tree structure: frees the subtrees at +0 and +4 (each node gives
-// its payload at +0xC to CastleSaw_TreeFreeAll before it is deleted), then the second tree rooted at
-// +0x14 (its leaves go to CastleSaw_TreeFreeSubtree with self2 = node+0x10), then the node itself.
-void CastleSaw_PropMap_DestroyNode(u8* self, u8* node) {
-    FreeShapeNodeL1(self, *(u8**)(node + 0));
-    FreeShapeNodeL1(self, *(u8**)(node + 4));
-
-    // The asm tests (node + 0xC) and (node + 0x10) against NULL; both are always true.
-    u8* root = *(u8**)(node + 0x14);
-    if (root != NULL) {
-        u8* self2 = node + 0x10;
-        FreeIndexNodeD1(self2, *(u8**)(root + 0));
-        FreeIndexNodeD1(self2, *(u8**)(root + 4));
-        operator_delete(root);
-    }
-    operator_delete(node);
 }
 
 // 0x800B6A88

@@ -11,17 +11,15 @@ extern "C++" void* gEventMgr;           // 0x805FB6C8
 extern "C" {
 
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
-s32 TriggerDoAction(void* action, void* a1, void* a2);                      // 0x801E0054
 
 void Entity_Update(u8* obj, f32 dt);                                             // 0x801B4C6C
 u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                            // 0x801EC880
 void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                            // 0x801ECFA0
 
-s32 GameEntity_Activate(u8* obj, s32 a);                                             // 0x80062EA8
 s32 fn_8006FBB8(void);                                                       // 0x8006FBB8
 s32 fn_80021770(void);                                                       // 0x80021770
 s32 Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
-void GameEntity_Update(u8* obj, f32 dt);                                             // 0x80062D38
+
 void Entity_Static_Update(u8* p, f32 dt);                                               // 0x8006F67C
 }
 
@@ -44,14 +42,6 @@ void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
     }
 }
 
-// 0x8006F67C
-// Entity update (vtable slot 0x20): runs GameEntity_Update while bit 0 of the node's flags is set.
-void Entity_Static_Update(u8* p, f32 dt) {
-    if (*(u32*)(*(u8**)(p + 0x4) + 0x20) & 1) {
-        GameEntity_Update(p, dt);  // tail call, f1 untouched
-    }
-}
-
 // 0x80062D38
 void GameEntity_Update(u8* obj, f32 dt) {
     Entity_Update(obj, dt);  // f1 passes through untouched (li r4, 0 is not an argument)
@@ -65,23 +55,6 @@ void GameEntity_Update(u8* obj, f32 dt) {
         *(u32*)(t + 0x34) = *(u32*)(t + 0x14);
         *(u32*)(t + 0x38) = *(u32*)(t + 0x18);
         *(u32*)(t + 0x3C) = *(u32*)(t + 0x1C);
-    }
-}
-
-// 0x80069638
-void Entity_Prop_Activate(u8* arg0, s32 arg1) {
-    // arg1 (r4) is not read here; it is forwarded to GameEntity_Activate unchanged.
-    GameEntity_Activate(arg0, arg1);
-    u8* p = *(u8**)(arg0 + 0x4);
-    *(u32*)(p + 0x20) |= 0x8000;
-    p = *(u8**)(arg0 + 0x4);
-    *(u32*)(p + 0x20) |= 0x4000;
-    u8* a = *(u8**)(arg0 + 0x9C);
-    if (a != NULL && ((*(u32*)(a + 0x80) >> 27) & 0xF) != 0) {
-        TriggerDoAction(a + 0x80, arg0, NULL);
-    }
-    if (((*(u32*)(arg0 + 0x50) >> 27) & 0xF) != 0) {
-        TriggerDoAction(arg0 + 0x50, arg0, NULL);
     }
 }
 

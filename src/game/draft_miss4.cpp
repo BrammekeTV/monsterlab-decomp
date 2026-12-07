@@ -31,9 +31,6 @@ BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 void PathSetNodeLoopEffect(u8* arg0, s32 arg1);                              // 0x800D5C48
 void   EventTargetList_FireNext(void);                                        // 0x80126808
 s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
-void   AnimTrack_ResolveKeyPointers(u8* p);                                       // 0x8016A3F8
-void   AnimTrack_SeekKeys(u8* p);                                       // 0x8016A43C
-void   AnimTrack_Sample(u8* p);                                       // 0x8016A788
 
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 
@@ -41,11 +38,8 @@ void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
 
 void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
 
-void Audio_StopSlotByOwner(u8* arg0, u8* arg1);                        // 0x801FF21C
-void   Audio_FreeSlotByHandle(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 }
 
-extern u8   gAudio[];                    // audio manager
 extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
 
@@ -53,7 +47,7 @@ extern u8   gWorldState[];               // 0x803E6D00
 extern "C++" s32   gZoneResourceSize;    // 0x805FB94C
 
 extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
-extern u8   gSoundVoiceRecords[];              // 0x80559D78 (0x28-byte audio voice records)
+
 extern const char gDebugMenuLabelFormat[];        // 0x805F9558 ("%s: %s")
 extern u8   gConversationStarted[];              // 0x805FB0E0 (byte flag: set when a conversation starts)
 extern u8   lbl_805FB0E4;                // 0x805FB0E4
@@ -61,14 +55,13 @@ extern u32  gPendingConversationId;                // 0x805FB0EC (pending conver
 extern u8   gConversationTextWidget[];              // 0x805FB0F8 (pointer slot: conversation text widget)
 extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
 extern u8*  gPadRegTableSpare;                // 0x805FB494 (spare register table)
-extern s32  lbl_805FB6B8;                // 0x805FB6B8
+
 extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
 extern s32  gHomeButtonIconFadeState;                // 0x805FBA70 (fade state 0..3)
 extern u32  gHomeButtonIconFadeStart;                // 0x805FBA74 (fade state start tick)
 extern u8   gHomeButtonIconFade;                // 0x805FBA7C (fade alpha)
 extern u8*  gSaveSystem;                // 0x805FBBE0 (save block pointer)
 extern f32  lbl_805FF084;                // 0x805FF084 (float constant)
-extern f32  lbl_805FF830;                // 0x805FF830 (float constant)
 
 extern "C" {
 
@@ -153,59 +146,6 @@ BOOL PadButtonPressedEdge(s32 button) {
         return 0;
     }
     return PadEntryHeld(gPadRegTable, button) != 0;
-}
-
-// 0x801629D0
-// For each of the 16 records (0x360 bytes, four 0xD8-byte sub-entries from +0xC4): sub-entries
-// that match the id and are in state 1 or 2 get their flag byte (+0x10 of the sub-entry) set.
-void FrameFx_FlagById(u8* arg0, s32 arg1) {
-    u8* p = arg0;
-    for (s32 i = 0; i < 0x10; i++) {
-        if (arg1 == *(s32*)(p + 0xC4) && (u32)(*(s32*)(p + 0xD0) - 1) <= 1u) {
-            *(u8*)(p + 0xD4) = 1;
-        }
-        if (arg1 == *(s32*)(p + 0x19C) && (u32)(*(s32*)(p + 0x1A8) - 1) <= 1u) {
-            *(u8*)(p + 0x1AC) = 1;
-        }
-        if (arg1 == *(s32*)(p + 0x274) && (u32)(*(s32*)(p + 0x280) - 1) <= 1u) {
-            *(u8*)(p + 0x284) = 1;
-        }
-        if (arg1 == *(s32*)(p + 0x34C) && (u32)(*(s32*)(p + 0x358) - 1) <= 1u) {
-            *(u8*)(p + 0x35C) = 1;
-        }
-        p += 0x360;
-    }
-}
-
-// 0x8018BEA4
-// Advances an animation clock: scales the time by the anim length (wrapped into 0..length), stores
-// it at +0x24 of the playback state and runs the three update steps (the first only on wrap).
-void AnimPlayer_SetTimeFraction(u8* arg0, f32 farg0) {
-    u8* obj = *(u8**)arg0;
-    if (obj == NULL) {
-        return;
-    }
-    u8* st = *(u8**)(obj + 0x14);
-    u8* anim = *(u8**)(st + 0x14);
-    if (anim == NULL) {
-        return;
-    }
-    f32 t = *(f32*)(anim + 0x20) * farg0;
-    f32 prev = *(f32*)(st + 0x24);
-    while (t < lbl_805FF830) {
-        t += *(f32*)(*(u8**)(st + 0x14) + 0x20);
-    }
-    u8* a = *(u8**)(st + 0x14);
-    while (t > *(f32*)(a + 0x20)) {
-        t -= *(f32*)(a + 0x20);
-    }
-    *(f32*)(st + 0x24) = t;
-    *(s32*)(st + 0x1C) = 0;
-    if (t < prev) {
-        AnimTrack_ResolveKeyPointers(st);
-    }
-    AnimTrack_SeekKeys(st);
-    AnimTrack_Sample(st);
 }
 
 // 0x801DA758
@@ -380,42 +320,6 @@ void HomeButtonIcon_UpdateFade(void) {
 void DebugMenu_FormatLabel(u8* arg0, const char* arg1) {
     *(u8*)(arg0 + 0xBF) = 0;
     snprintf((char*)(arg0 + 0x60), 0x5F, gDebugMenuLabelFormat, (char*)arg0, arg1);
-}
-
-// 0x8020A474
-// Releases a sound: when the sound has a handle count, finds its voice record (0x28 bytes, 0x100 of
-// them), stops the voice and resets the record; then tells the audio manager to release it.
-void SoundVoice_ReleaseSound(u8* arg0) {
-    if (arg0 != NULL && *(u16*)(arg0 + 0xC) != 0) {
-        u8* ent = gSoundVoiceRecords;
-        for (s32 i = 0; i < 0x100; i++) {
-            u8* owner = *(u8**)ent;
-            if (owner != NULL && *(u8**)owner == arg0) {
-                s32 off = (((u32)i | 0x0AB00000u) & 0xFFFFFu) * 0x28;
-                u8* rec = gSoundVoiceRecords + off;
-                s32 handle = *(s32*)(rec + 0x14);
-                if (handle != -1) {
-                    Audio_FreeSlotByHandle(gAudio, handle);
-                    *(s32*)(rec + 0x14) = -1;
-                }
-                *(void**)(gSoundVoiceRecords + off) = NULL;
-                *(s32*)(rec + 0x4) = lbl_805FB6B8;
-                *(f32*)(rec + 0x8) = 0.0f;               // lbl_806004F0
-                *(f32*)(rec + 0xC) = 0.0f;
-                *(f32*)(rec + 0x10) = 0.0f;
-                *(s32*)(rec + 0x14) = -1;
-                *(f32*)(rec + 0x18) = 0.0f;
-                *(s32*)(rec + 0x24) = 0;
-                *(s32*)(rec + 0x20) = 0;
-                *(s32*)(rec + 0x1C) = -1;
-                break;
-            }
-            ent += 0x28;
-        }
-    }
-    if (arg0 != NULL) {
-        Audio_StopSlotByOwner(gAudio, arg0);
-    }
 }
 
 }  // extern "C"

@@ -9,35 +9,8 @@ extern "C" s32 fn_8004E8CC(u8*);
 extern "C" u8* Entity_CompositeCharacterEnemy_Delete(u8*, s32);
 extern "C" u8* TrackPieceGroups_PickFree(u8**, s32);
 extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
-extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
-extern "C" void GameFlowSignal(s32, s32, s32);
 
 extern void* gEventMgr;
-
-// 0x80076278
-extern "C" void SpiritDrums_UpdateSuccess(void) {
-    GameFlowSignal(0x88C6E941, 0, 0);
-}
-
-// 0x8007628C
-extern "C" void SpiritDrums_UpdateFailure(void) {
-    GameFlowSignal(0x88C6E941, 0, 0);
-}
-
-// 0x80087BD4
-extern "C" void Brazier_OnIntroExit(void) {
-    EventSendTo(gEventMgr, 0x016A38A5, (void*)0, 0xF15918A6, 0, 0);
-}
-
-// 0x800B42EC
-extern "C" void ArmWrestle_OnIntroExit(void) {
-    EventSendTo(gEventMgr, 0x016A38A5, (void*)0, 0xF15918A6, 0, 0);
-}
-
-// 0x800CF2C8
-extern "C" void Stitching_OnIntroExit(void) {
-    EventSendTo(gEventMgr, 0x757B006F, (void*)0, 0xF15918A6, 0, 0);
-}
 
 // 0x800BD440
 extern "C" void fn_800BD440(u8* a3) {

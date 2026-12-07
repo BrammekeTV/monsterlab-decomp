@@ -12,20 +12,18 @@ struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in scrip
 extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 
 extern "C" {
-void   GameLog(int level, int category, const char* fmt, ...);   // 0x8000B2F0
+
 u8*    GetGlobalSettings(void);                                  // 0x801D2BF8
 s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);              // 0x801EF8DC
 
 void   SysInit(void);
 void*  SysAllocMEM2Block(u32 size);                              // 0x801FAEB0
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
-u8* Entity_Static_Construct(u8* p, s32 type, u8* rec, s32 reset);                                       // 0x8006F61C
-void   fn_8008CE28(u8* vec, f32 v);                              // 0x8008CE28
 
 s32    Entity_GetZoneResourceIndex(u8* p);                                       // 0x801B5A60
 s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
 ScriptValue ScriptHook_Run(u8* a, u8* b, u32* code);               // 0x801E1BD4
-const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
+
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070 (heap free)
 u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
@@ -35,7 +33,7 @@ void   Movie_FlushPackets(void);                                        // 0x801
 s32    fn_801F5B44(u8* p, s32 id);                               // 0x801F5B44
 void*  fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
-void   Audio_FreeSlotByHandle(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
+
 s32    MemOwnsPointer(void* p);                                     // 0x801D4790
 void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
 
@@ -46,20 +44,17 @@ void   operator_delete(void* p);                                 // 0x801D426C
 void*  MemAllocCounted(s32 size);                                    // 0x801D40E0
 
 extern const char lbl_80360278[];    // 0x80360278 (character-not-found log format)
-extern u8   gAudio[];
+
 extern u8   gWorldState[];           // 0x803E6D00 (first word: pointer to the world block)
 extern ScriptFunc gScriptFuncs[];    // 0x80484230
-extern s32  gAudioIdentityTable[];          // 0x8055C578 (256-entry identity table)
-extern u8   lbl_8035A0B4[];          // 0x8035A0B4 (vtable)
 
 extern u8   gMainHeap[];          // 0x8047CAC0 (main heap; second heap at +0x394)
-extern u8   gSoundVoiceRecords[];          // 0x80559D78 (0x28-byte audio voice records, indexed by handle & 0xFFFFF)
+
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
 extern s32  gEventFallbackScriptIndex;            // script function index for the fallback call
 extern s32  gScriptFuncCapacity;            // 0x805F9650 (script table capacity)
 extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count)
-extern u8*  gAnimSetTable;            // 0x805FB698 (anim set table: first word is the count)
-extern s32  lbl_805FB6B8;            // 0x805FB6B8
+
 extern u8   sMemPoolObj[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
 extern u32  gAllocCountHi;            // 0x805FB7B0 (alloc count, high word)
 extern u32  gAllocCountLo;            // 0x805FB7B4 (alloc count, low word)
@@ -78,7 +73,7 @@ extern u32  gEventPostCurrentSize;            // 0x805FB9B0 (current posted size
 extern s32  gEventPostTotalSize;            // 0x805FB9B8 (total posted size)
 extern u32  gEventPostPeakSize;            // 0x805FB9C0 (peak posted size)
 extern u32  lbl_805FB9C8;            // 0x805FB9C8 (peak posted size, second counter)
-extern u8   gListenerPosValid[];          // 0x805FBBB4 (listener-position valid flag per id)
+
 }
 
 // 64-bit counter kept as two big-endian words (hi, lo): *hi:*lo += v.
@@ -206,25 +201,6 @@ void BufferFree(void* p) {
     }
 }
 
-// 0x800690D4
-// Constructor (returns p in r3, not used by callers): runs the base constructor, installs the vtable, flags the child at +4 (bit 0x40,
-// state 6), and resets the child's fields from this object when both extra arguments are set.
-void Entity_Prop_Construct(u8* p, s32 type, u8* a2, s32 a3) {
-    Entity_Static_Construct(p, type, a2, a3);
-    u8* child = *(u8**)(p + 0x4);
-    *(void**)(p + 0x0) = lbl_8035A0B4;
-    if (child != NULL) {
-        *(u32*)(child + 0x1C) |= 0x40;
-        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 6;
-    }
-    if (a2 != NULL && a3 != 0) {
-        *(f32*)(*(u8**)(p + 0x4) + 0x24) = *(f32*)(p + 0x158);
-        *(u8*)(*(u8**)(p + 0x4) + 0x35) = 0;
-        *(u8*)(*(u8**)(p + 0x4) + 0x36) = 0;
-        *(s32*)(p + 0x1A8) = 0;
-    }
-}
-
 // 0x801DC91C
 // Adds a script function to the table (hash of its name, signature type, code pointer).
 // Returns its index, or -1 when the table is full; 0 when no name is given.
@@ -326,21 +302,6 @@ void* MemAllocDefault(u32 size) {
     return r;
 }
 
-// 0x80209814
-// Fills the 256-entry identity table, then resets three vectors and the valid flag for each of
-// the four listener slots. Returns its argument.
-u8* AudioListeners_Reset(u8* p) {
-    for (s32 i = 0; i < 256; i++) gAudioIdentityTable[i] = i;
-    for (s32 i = 0; i < 4; i++) {
-        f32 a[3], b[3], c[3];
-        fn_8008CE28((u8*)a, 0.0f);
-        fn_8008CE28((u8*)b, 0.0f);
-        fn_8008CE28((u8*)c, 0.0f);
-        gListenerPosValid[i] = 0;
-    }
-    return p;
-}
-
 // 0x80142EF8
 // sprintf (formats into buf, returns the length).
 int SysSprintf(char* buf, const char* fmt, ...) {
@@ -349,54 +310,6 @@ int SysSprintf(char* buf, const char* fmt, ...) {
     int r = vsprintf(buf, fmt, ap);
     va_end(ap);
     return r;
-}
-
-// 0x8020A398
-// Releases an audio voice handle. Handles tagged 0x0AB00000 index a voice record: the record's
-// voice (+0x14) is released and the record is reset. Other non-negative handles are released directly.
-void SoundVoiceHandle_Release(s32 handle) {
-    if ((handle & 0xFFF00000) == 0x0AB00000) {
-        u32 off = (u32)(handle & 0xFFFFF) * 0x28;
-        u8* rec = gSoundVoiceRecords + off;
-        if (*(s32*)(rec + 0x14) != -1) {
-            Audio_FreeSlotByHandle(gAudio, *(s32*)(rec + 0x14));
-            *(s32*)(rec + 0x14) = -1;
-        }
-        *(s32*)(rec + 0x0) = 0;
-        *(s32*)(rec + 0x4) = lbl_805FB6B8;
-        *(f32*)(rec + 0x8) = 0.0f;
-        *(f32*)(rec + 0xC) = 0.0f;
-        *(f32*)(rec + 0x10) = 0.0f;
-        *(s32*)(rec + 0x14) = -1;
-        *(f32*)(rec + 0x18) = 0.0f;
-        *(s32*)(rec + 0x24) = 0;
-        *(s32*)(rec + 0x20) = 0;
-        *(s32*)(rec + 0x1C) = -1;
-        return;
-    }
-    if (handle >= 0) Audio_FreeSlotByHandle(gAudio, handle);
-}
-
-// 0x801AC2FC
-// Finds the index of the anim_def entry (0x44 bytes each at +0xC) whose handle (+0x2C) equals
-// the key. The entry count is the sum of the u16 counts at +4 over the anim sets. Returns -1 and
-// logs when not found.
-s32 AnimSetFindClip(u8* set, u32 key) {
-    s32 total = 0;
-    s32 n = *(s32*)gAnimSetTable;
-    if (n > 0) {
-        u16* counts = *(u16**)(set + 0x4);
-        for (s32 i = 0; i < n; i++) total += counts[i];
-    }
-    s32 idx = 0;
-    u32 off = 0;
-    for (s32 left = total; left > 0; left--) {
-        if (key == *(u32*)(*(u8**)(set + 0xC) + off + 0x2C)) return idx;
-        off += 0x44;
-        idx++;
-    }
-    GameLog(4, 0, "Could not locate index of anim_def entry with handle %s\n", FormatHashString(key));
-    return -1;
 }
 
 // 0x801E0054

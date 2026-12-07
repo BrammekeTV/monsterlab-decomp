@@ -84,12 +84,9 @@ s32    FileStream_GetSize(u8* file);                                         // 
 
 u8*    OperatingTable_Init(u8* p);                                            // 0x8001B20C (constructor)
 u8*    OperatingTable_FindZoneObjects(u8* p);                                            // 0x8001BA70
-void   fn_801B1988(u8* p);                                            // 0x801B1988
 
 void   fn_801B55F4(u8* obj, u8* out, s32 idx);                        // 0x801B55F4
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0 (alloc)
-u8*    HandleList_Reset(u8* p);                                            // 0x801E763C
-void   fn_801E7E28(void* p);                                          // 0x801E7E28
 
 void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EEB20
 void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070
@@ -119,8 +116,6 @@ extern u8  gWorldState[];                // 0x803E6D00 (first word points to the
 
 extern const u8 lbl_80349010[];          // 0x80349010 ("HomeButton2/")
 extern const char gHomeButtonArchiveSuffixes[];        // 0x80386528 (home button archive suffixes, 0x10 apart per language)
-
-extern u8  lbl_80383D68[];               // 0x80383D68 (vtable)
 
 extern s32 gCombatPartZoneLoaded[];               // 0x803C4E28
 extern u8* gMemPools;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
@@ -280,50 +275,6 @@ static u8* LoadHomeArc(u8* file, const char* path, s32* readSize) {
 }
 
 extern "C" {
-
-// 0x801B4334
-// Constructor: sets the vtable, clears the +0x94/+0x98 words when a pool is selected, then attaches the
-// entity record `ent` at +0x4 (optionally resetting it to a unit transform in layer `layer`).
-u8* Entity_Construct(u8* arg0, s32 layer, u8* ent, s32 reset) {
-    *(u8**)arg0 = lbl_80383D68;
-    if (gCurrentMemPool != -1) {
-        *(s32*)(arg0 + 0x94) = 0;
-        *(s32*)(arg0 + 0x98) = 0;
-    }
-    HandleList_Reset(arg0 + 0xFC);
-    if (ent != NULL) {
-        *(u8**)(arg0 + 0x4) = ent;
-        if (reset != 0) {
-            *(u8*)(ent + 0x34) = (u8)layer;
-            *(s32*)(*(u8**)(arg0 + 0x4) + 0x1C) = (s32)PpcSlw(1u, layer);
-            *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) = 0;
-            u8* d = *(u8**)(arg0 + 0x4);
-            *(f32*)(d + 0x0) = 0.0f;
-            *(f32*)(d + 0x4) = 0.0f;
-            *(f32*)(d + 0x8) = 0.0f;
-            d = *(u8**)(arg0 + 0x4);
-            *(f32*)(d + 0xC) = 0.0f;
-            *(f32*)(d + 0x10) = 0.0f;
-            *(f32*)(d + 0x14) = 0.0f;
-            *(f32*)(d + 0x18) = 1.0f;
-            *(s16*)(*(u8**)(arg0 + 0x4) + 0x30) = 0;
-            *(s32*)(*(u8**)(arg0 + 0x4) + 0x2C) = 0;
-            *(u8*)(*(u8**)(arg0 + 0x4) + 0x3C) = 0;
-            *(u8*)(*(u8**)(arg0 + 0x4) + 0x39) = 0;
-            *(u8*)(*(u8**)(arg0 + 0x4) + 0x38) = 0;
-            *(u8*)(*(u8**)(arg0 + 0x4) + 0x3A) = 0xFF;
-            *(u8*)(*(u8**)(arg0 + 0x4) + 0x3B) = 0;
-            *(u8*)(*(u8**)(arg0 + 0x4) + 0x3D) = 0;
-        }
-    } else if (gCurrentMemPool != -1) {
-        *(u8**)(arg0 + 0x4) = NULL;
-    }
-    if (gCurrentMemPool == -1 && *(s32*)(arg0 + 0x8C) != 0) {
-        fn_801B1988(*(u8**)(arg0 + 0x8C));
-    }
-    fn_801E7E28(arg0 + 0xFC);
-    return arg0;
-}
 
 // 0x8001B310
 // Creates the lightning manager (operating table) on first use: allocates and builds it, creates the

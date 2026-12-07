@@ -106,31 +106,6 @@ u8* WiiInputHistory_Delete(u8* obj, s32 del) {
     return obj;
 }
 
-// Advances a 0x20-byte ring cursor (cursor at flagOff-4) when the s16 flag at flagOff is set:
-// clears the flag, stores the previous ring index at flagOff+2 and sets the ring index at base+0x380 to the new cursor & 0x1F.
-static void StepRingCursor(u8* rec, u8* base, s32 flagOff) {
-    if (*(s16*)(rec + flagOff) != 0) {
-        s32 cur = *(s32*)(rec + flagOff - 4) + 0x20;
-        *(s32*)(rec + flagOff - 4) = cur;
-        *(s16*)(rec + flagOff) = 0;
-        *(s16*)(rec + flagOff + 2) = (s16)*(s32*)(base + 0x380);
-        *(s32*)(base + 0x380) = cur & 0x1F;
-    }
-}
-
-// 0x80160AFC
-// Runs StepRingCursor over the eight 0x70-byte records at arg0 (four cursors each).
-void FrameFx_StepRingCursors(u8* arg0) {
-    u8* rec = arg0;
-    for (s32 i = 0; i < 8; i++) {
-        StepRingCursor(rec, arg0, 0x4);
-        StepRingCursor(rec, arg0, 0x20);
-        StepRingCursor(rec, arg0, 0x3C);
-        StepRingCursor(rec, arg0, 0x58);
-        rec += 0x70;
-    }
-}
-
 // 0x801719DC
 // Calls the hook at +0x30 (or treats it as passed when none), then for slots 1..3 that report busy at +0x10
 // runs the three per-slot helpers; finally signals Rend_NextDisplayList when the render budget is exceeded.

@@ -14,10 +14,8 @@ void*  UIRfFont_Init(void* p, const char* name);                                
 
 extern "C" {
 
-void   EulerToQuat(Quat* out, const Vec3* euler);                   // 0x80145B00
 u32    StringHash(const char* s);                                   // 0x801EB704
-void   WaypointParamsInit(void* params, int a);                     // 0x801ED314
-void   fn_8012CDF8(u8* p);                                          // 0x8012CDF8
+
 void   fn_80154318(void);                                           // 0x80154318
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
 s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
@@ -27,7 +25,7 @@ void   UILogDebugf(const char* fmt, ...);                           // 0x8018D2B
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
 void   UIFree(void* p);                                        // 0x8018D4CC (free)
 u8*    fn_80196E98(void* obj, const char* name, void* tag);         // 0x80196E98
-void   fn_801BB57C(u8* a, u8* b);                                   // 0x801BB57C
+
 void   Trail_Update(u8* node, f32 dt);                               // 0x801BDB6C
 void   LightningTree_Free(u8* list, u8* item);                             // 0x801BF398
 void   fn_801C4338(u8* node);                                       // 0x801C4338
@@ -38,23 +36,20 @@ void   Movie_Shutdown(void);                                           // 0x801F
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
 void*  TiltDetector_Construct(u8* p, s32 a);                                   // 0x801F70AC
-void   Audio_SetVoiceVolumeScale(f32 v);                                          // 0x801FFC58
-void   fn_802044B8(u8* p, f32 v);                                   // 0x802044B8
 
 extern const char lbl_803820A8[];   // 0x803820A8 (file name string, then log formats)
 extern u8 lbl_80348F38[];           // 0x80348F38 (dispatch table)
 extern u8 lbl_80386128[];           // 0x80386128 (vtable)
 
 extern u8 lbl_804DD180[];           // 0x804DD180
-extern u8 gVoiceSlots[];           // 0x8051E6A8 (sound voices, 0x114 each)
+
 extern u8 gGXCopyFilter;             // 0x805F9212 (copy filter value)
 extern s32 lbl_805F9398;            // 0x805F9398
 extern s32 lbl_805F939C;            // 0x805F939C
 
-extern f32 lbl_805F98D4;            // 0x805F98D4
 extern u8 lbl_805F98B0;             // 0x805F98B0
 extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
-extern u8 gMoviePlayer[];           // 0x805FB7E8
+
 extern void* lbl_805FB964;          // 0x805FB964
 extern s32 lbl_805FB970;            // 0x805FB970
 extern s32 lbl_805FB974;            // 0x805FB974
@@ -75,9 +70,7 @@ extern s32 lbl_805FBA5C;            // 0x805FBA5C
 extern s32 lbl_805FBA60;            // 0x805FBA60
 extern s32 lbl_805FBA64;            // 0x805FBA64
 extern s32 lbl_805FBA68;            // 0x805FBA68
-extern s32 gAudioBusy;            // 0x805FBAE0
-extern f32 lbl_805FBAEC;            // 0x805FBAEC
-extern s32 lbl_805FBAF8;            // 0x805FBAF8
+
 extern s32 lbl_805FBB64;            // 0x805FBB64
 extern s32 lbl_805FBB68;            // 0x805FBB68
 }
@@ -138,43 +131,6 @@ s32 BounceAlphaTask_Step(u8* arg0, f32 dt) {
         (*(SetFn*)(tbl + 0x24))(*(void**)(h + 0x8), 0x10, *(s32*)&v);
     }
     return 2;
-}
-
-// 0x801FFDB0
-// Sets the master volume fraction (clamped to 0..1): forwards it to fn_802044B8 and, when
-// lbl_805FBAF8 is clear, to Audio_SetVoiceVolumeScale and every sound voice of type 6/7 (scales its +0x28 from
-// its +0x24); otherwise just remembers it in lbl_805FBAEC.
-void Audio_SetMasterVolumeFraction(u8* audio, f32 vol) {
-    (void)audio;  // unused by the asm (callers pass the audio manager)
-    f32 v = 0.0f;
-    if (!(vol < 0.0f)) {
-        v = 1.0f;
-        if (!(vol > 1.0f)) {
-            v = vol;
-        }
-    }
-    fn_802044B8(gMoviePlayer, v);
-    if (lbl_805FBAF8 != 0) {
-        lbl_805FBAEC = v;
-        return;
-    }
-    Audio_SetVoiceVolumeScale(v);
-    s32 saved = gAudioBusy;
-    gAudioBusy = 1;
-    lbl_805F98D4 = v;
-    u8* e = gVoiceSlots + 0x228;
-    for (s32 i = 0; i < 0x2F; i++) {
-        u8* a = *(u8**)(e + 0xC);
-        if (a != NULL && (u32)(*(s32*)(a + 0x14) - 6) <= 1u) {
-            *(s32*)(a + 0x28) = (s32)((f32)*(s32*)(a + 0x24) * v);
-        }
-        u8* b = *(u8**)(e + 0x120);
-        if (b != NULL && (u32)(*(s32*)(b + 0x14) - 6) <= 1u) {
-            *(s32*)(b + 0x28) = (s32)((f32)*(s32*)(b + 0x24) * v);
-        }
-        e += 0x228;
-    }
-    gAudioBusy = saved;
 }
 
 // 0x80196D0C
@@ -287,62 +243,6 @@ void fn_801F33C8(f32 a0, f32 a1) {
         rec += 0x1E0;
     }
     fn_801F5E48(lbl_804DD180 + 0x3C4, 0);
-}
-
-// 0x801B5BD8
-// Resets an object after an animation step: resyncs the node at +4 from the object's position and
-// euler angles (+0xC8..0xDC) when arg2 is 0, clears flag 0x10 on the node's +0x20, clears
-// +0x88/+0xC0/+0xC4, and restarts the waypoint path when the node's +0x3A is not 0xFF. Returns 1.
-s32 Entity_Reset(u8* arg0, s32 arg1, s32 arg2, u8* arg3) {
-    (void)arg1;
-    (void)arg3;
-    u8** parentSlot = *(u8***)(arg0 + 0xA4);
-    if (parentSlot != NULL) {
-        u8* parent = *parentSlot;
-        if (parent != NULL) {
-            *(u8**)(parent + 0x10) = arg0;
-        }
-    }
-    u8* node = *(u8**)(arg0 + 0x4);
-    if (node != NULL && arg2 == 0) {
-        *(f32*)(node + 0x0) = *(f32*)(arg0 + 0xC8);
-        *(f32*)(node + 0x4) = *(f32*)(arg0 + 0xCC);
-        *(f32*)(node + 0x8) = *(f32*)(arg0 + 0xD0);
-        Vec3 euler;
-        euler.x = *(f32*)(arg0 + 0xD4) * 0.63661975f;
-        euler.y = *(f32*)(arg0 + 0xD8) * 0.63661975f;
-        euler.z = *(f32*)(arg0 + 0xDC) * 0.63661975f;
-        EulerToQuat((Quat*)(*(u8**)(arg0 + 0x4) + 0xC), &euler);
-    }
-    node = *(u8**)(arg0 + 0x4);
-    *(u32*)(node + 0x20) = *(u32*)(node + 0x20) & 0xFFFFFFEFu;
-    *(s32*)(arg0 + 0x88) = 0;
-    *(s32*)(arg0 + 0xC4) = 0;
-    *(s32*)(arg0 + 0xC0) = 0;
-    fn_8012CDF8(arg0);
-    parentSlot = *(u8***)(arg0 + 0xA4);
-    if (parentSlot != NULL && *parentSlot != NULL) {
-        fn_801BB57C(*parentSlot, *(u8**)(arg0 + 0x4) + 0x37);
-    }
-    node = *(u8**)(arg0 + 0x4);
-    if (*(u8*)(node + 0x3A) != 0xFF) {
-        u8 params[4];
-        params[0] = 0;
-        *(u16*)(params + 2) = 0xFFFF;
-        params[1] = 0;
-        params[1] = (u8)*(u16*)(*(u8**)(arg0 + 0x4) + 0x32);
-        f32 speed = (f32)*(u8*)(node + 0x3B) * 0.125f;
-        *(u16*)(params + 2) = *(u8*)(*(u8**)(arg0 + 0x4) + 0x3A);
-        WaypointParamsInit(params, 2);
-        s32 copy = *(s32*)params;
-        FollowWaypointPath(arg0, (u32)(uintptr_t)&copy, speed);  // lint:ok header takes u32 for the params pointer
-    }
-    node = *(u8**)(arg0 + 0x4);
-    s32 timer = *(s32*)(node + 0x28);
-    if (timer != 0 && arg2 == 0) {
-        *(s32*)(node + 0x28) = timer - 1;
-    }
-    return 1;
 }
 
 // 0x801C3A64

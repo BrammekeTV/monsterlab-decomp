@@ -2174,3 +2174,151 @@ extern "C" void SaveSetJournalEntryIcon(u8* a3, s32 a4, s32 a5) {
     if (a4 >= 4) return;
     *(s32*)(a3 + a4 * 0x3C + 0x5BC) = a5;
 }
+
+#include "system/sys.h"
+
+extern "C" {
+void  OSReport(const char* fmt, ...);
+
+extern void (*gSaveErrorCallback)(s32);                               // 0x805FBB24 (error callback)
+
+s32   NANDInitBanner(u8* p, s32 a, s16* name, s16* comment);         // 0x80267F44
+
+void  fn_80206E40(const char* name, u8* dst, s32 w, s32 h, s32 size, s32 fmt);  // 0x80206E40
+
+s32   fn_80265C18(const char* path, s32 mode, s32 a);            // 0x80265C18
+
+extern const char gStrSaveBannerPath[];   // 0x80386E98 ("wiisave/banner")
+
+extern const char gSaveIconNameFormat[];   // 0x80386EA8 (icon file name format)
+
+extern u8   gSaveFileBuffer[];         // 0x805271E0 (save file buffer)
+
+extern u8   lbl_805FBB28;           // 0x805FBB28
+}
+
+extern "C" void Checkpoint_Snapshot(u8*);
+
+// 0x800EF7D4
+void SaveCheckPoint(void) {
+    Checkpoint_Snapshot(gGame + 0x5C8);
+}
+
+// 0x801242E4
+s32 SaveManager_GetPlayerRankFromTmp(s32 a3) {
+    return *(s32*)(lbl_805FB2D0 + a3 * 0x988 + 0xC1C);
+}
+
+// 0x801242F8
+s32 SaveManager_GetPlayerTimeHourFromTmp(s32 a3) {
+    return *(s32*)(lbl_805FB2D0 + a3 * 0x988 + 0xBEC);
+}
+
+// 0x8012430C
+s32 SaveManager_GetPlayerTimeMinFromTmp(s32 a3) {
+    return *(s32*)(lbl_805FB2D0 + a3 * 0x988 + 0xBEC);
+}
+
+// 0x80124320
+u32 SaveManager_CheckIfSlotEmptyFromTmp(s32 a3) {
+    return *(s8*)(lbl_805FB2D0 + a3 * 0x988 + 0xE00) == 0;
+}
+
+// 0x80206AA0
+extern "C" void SaveSetParams(void*, void*) {}
+
+extern "C" {
+// 0x80206B6C
+// Reports a save/IO error code through OSReport (message chosen by code), then calls the
+// registered error callback if there is one.
+void Save_ReportError(s32 code, const u8* msg) {
+    const char* m = (const char*)msg;
+    if (msg == NULL) m = lbl_805F9914;
+    s32 off;
+    switch (code) {
+    case -1:   off = 0xA0;  break;
+    case -2:   off = 0xB8;  break;
+    case -3:   off = 0xD8;  break;
+    case -4:   off = 0xF0;  break;
+    case -5:   off = 0x10C; break;
+    case -6:   off = 0x128; break;
+    case -8:   off = 0x140; break;
+    case -9:   off = 0x15C; break;
+    case -10:  off = 0x178; break;
+    case -11:  off = 0x190; break;
+    case -12:  off = 0x1AC; break;
+    case -13:  off = 0x1C8; break;
+    case -14:  off = 0x1E8; break;
+    case -15:  off = 0x200; break;
+    case -64:  off = 0x220; break;
+    case -128: off = 0x23C; break;
+    default:
+        OSReport((const char*)(gSaveErrorMessages + 0x260), code);
+        goto done;
+    }
+    OSReport((const char*)(gSaveErrorMessages + off), m);
+done:
+    if (gSaveErrorCallback != NULL) gSaveErrorCallback(code);
+}
+
+// 0x80206F14
+// Builds the Wii save-file banner: widens the two titles to UTF-16 (s16 per char), then loads the banner
+// texture (0xC0x0x40) and 7 icon textures, marking each icon in the 2-bit-per-icon field at +0x8.
+void Save_BuildBanner(u8* p, const char* title, const char* subtitle) {
+    s16 wTitle[0x100];
+    s16 wSub[0x100];
+    char name[0x80];
+    s16* d = wTitle;
+    while (*title != 0) *d++ = (s16)(s8)*title++;
+    *d = 0;
+    d = wSub;
+    while (*subtitle != 0) *d++ = (s16)(s8)*subtitle++;
+    *d = 0;
+    NANDInitBanner(p, 0x11, wTitle, wSub);
+    fn_80206E40(gStrSaveBannerPath, p + 0xA0, 0xC0, 0x40, 0x6000, 0x17);
+    u8* icon = p + 0x60A0;
+    s32 shift = 0;
+    for (s32 i = 0; i < 7; i++) {
+        SysSprintf(name, gSaveIconNameFormat, i);
+        fn_80206E40(name, icon, 0x30, 0x30, 0x1200, 0x17);
+        u16 v = *(u16*)(p + 0x8);
+        *(u16*)(p + 0x8) = (u16)((v & ~(3 << shift)) | (1 << shift));
+        shift += 2;
+        icon += 0x1200;
+    }
+}
+
+// 0x8020703C
+// Loads the save file into gSaveFileBuffer (building the banner on first use); *outSize gets the read size.
+// Returns 1 on success, 0 after reporting the failing step via Save_ReportError.
+s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
+    u8 handle[0x98];
+    s32 r = fn_80265C18((const char*)(gSaveErrorMessages + 0x90), 0x30, 0);
+    if (r != 0) {
+        Save_ReportError(r, gSaveErrorMessages + 0x68);
+        return 0;
+    }
+    r = NANDOpen((const char*)(gSaveErrorMessages + 0x90), handle, 2);
+    if (r != 0) {
+        Save_ReportError(r, gSaveErrorMessages + 0x74);
+        return 0;
+    }
+    if (lbl_805FBB28 == 0) {
+        Save_BuildBanner(gSaveFileBuffer, title, subtitle);
+        lbl_805FBB28 = 1;
+    }
+    u32 n = (u32)fn_80266060(handle, gSaveFileBuffer, 0xDEA0);
+    *outSize = n;
+    if (n != 0xDEA0) {
+        Save_ReportError((s32)n, gSaveErrorMessages + 0x2A8);
+        NANDClose(handle);
+        return 0;
+    }
+    r = NANDClose(handle);
+    if (r != 0) {
+        Save_ReportError(r, gSaveErrorMessages + 0x2B4);
+        return 0;
+    }
+    return 1;
+}
+}
