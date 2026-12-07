@@ -98,29 +98,6 @@ void* fn_800B7E34(void* arg0, s32 arg1, void* arg2, s32 arg3) {
     return arg0;
 }
 
-// 0x800B8180
-// Clears the pending item at +0x28C (sets its object flag), then walks the list at +0xB0
-// and sets the flag bit 0x1 on each item's object.
-void ArmWrestleMechArm_Reset(u8* arg0) {
-    if (*(void**)(arg0 + 0x28C) != NULL) {
-        fn_801B50B0(*(void**)(arg0 + 0x28C), arg0);
-        u8* sub = *(u8**)(arg0 + 0x4);
-        *(u32*)(sub + 0x20) |= 0x1u;
-        *(void**)(arg0 + 0x28C) = NULL;
-    }
-    u8* node = *(u8**)(arg0 + 0xB0);
-    while (node != NULL) {
-        u8* item = *(u8**)(node + 0x4);
-        u8* next = *(u8**)(node + 0x8);
-        if (item != NULL) {
-            fn_801B50B0(arg0, item);
-            u8* sub = *(u8**)(item + 0x4);
-            *(u32*)(sub + 0x20) |= 0x1u;
-        }
-        node = next;
-    }
-}
-
 // 0x800B8C54
 // Ctor: base ctor, then vtable and default state (flags at +0x2A8, +0x2A9 set to 1).
 void* fn_800B8C54(void* arg0, s32 arg1, void* arg2, s32 arg3) {

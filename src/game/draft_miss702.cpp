@@ -21,12 +21,9 @@ extern u8 gGame[];
 extern "C" {
 
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
-void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
+
 u8* ObjDbLookup(void* db, s32 id);
 BOOL PathIsAtJunction(PathFollower* p);
-
-u32 RandomU32(void);
-s32 RaySceneTest(void* ray);
 
 void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
@@ -51,28 +48,13 @@ void fn_8006680C(u8* list, const f32* vec);
 void fn_8006697C(u8* p);
 void Prop_Update(u8* p, f32 delta);
 
-void MysticBrew_SetupZone(u8* p);
-void MysticBrew_Clear(u8* p);
-void fn_800BFAC0(u8* arg0, f32* arg1);
-s32 fn_800C0AE8(u8* p);
-
 s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
-u8* fn_801B3308(void);
-void PtrListAddUnique(u8* p, u8* q);
 
 s32 fn_801B52AC(u8* p);
 
 extern f32 lbl_805FD468;
 extern f32 lbl_805FD570;
 extern f32 lbl_805FD588;
-
-extern f32 lbl_805FE234;
-extern s32 lbl_80346EA0[];
-extern s32 lbl_80346EB0[];
-extern f32 lbl_80346EC0[];
-extern f32 lbl_80346ED0[];
-extern f32 lbl_80346EE0[];
-extern f32 lbl_80346F00[];
 
 // 0x80065D1C
 // Per-frame update of a moving object: steps its timer and position, and sends the
@@ -221,40 +203,6 @@ void fn_80095160(u8* arg0) {
         ScopedLockDtor(&lock, -1);
         EventSend(gEventMgr, *(u8**)(arg0 + 0x94), NULL, 0x437B3D65u, 0, 0, 1, 0);
     }
-}
-
-// 0x800BA51C
-// Reset/roll of the target: notifies two events, copies a position into the object,
-// raycasts, and picks one of the table entries (with a random offset inside its range).
-void MysticBrew_ResetGame(u8* arg0) {
-    MysticBrew_Clear(arg0);
-    EventSendTo(gEventMgr, 0x83B4950Au, NULL, 0x9B51AA64u, 0, 0);
-    EventSendTo(gEventMgr, 0x2A75F102u, NULL, 0x9B51AA64u, 0, 0);
-    MysticBrew_SetupZone(arg0);
-
-    f32* src = *(f32**)(*(u8**)(arg0 + 0x238) + 4);
-    f32 pos[3] = {src[0], src[1], src[2]};
-    fn_800BFAC0(arg0 + 0x240, pos);
-    s32 rayHandle = fn_800C0AE8(arg0 + 0x240);
-
-    *(f32*)(arg0 + 0x90) = lbl_805FE234;
-    // The ray argument is the value left in r3 by fn_800C0AE8.
-    s32 hit = RaySceneTest((void*)(intptr_t)rayHandle);
-
-    *(f32*)(arg0 + 0x3AC) = lbl_80346EC0[hit];
-    *(f32*)(arg0 + 0x3B0) = lbl_80346ED0[hit];
-    *(f32*)(arg0 + 0x3B4) = lbl_80346EE0[hit];
-    *(f32*)(arg0 + 0x3B8) = lbl_80346F00[hit];
-    *(s32*)(arg0 + 0x128) = 0;
-    *(s32*)(arg0 + 0x124) = 0;
-    s32 cur = lbl_80346EA0[hit];
-    *(s32*)(arg0 + 0x12C) = cur;
-
-    u32 rnd = RandomU32();
-    u32 span = (u32)(lbl_80346EB0[hit] - cur + 1);
-    *(s32*)(arg0 + 0x12C) = cur + (s32)(rnd % span);
-
-    PtrListAddUnique(fn_801B3308(), arg0 + 0x3BC);
 }
 
 }  // extern "C"

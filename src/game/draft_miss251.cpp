@@ -2,11 +2,7 @@
 #include "types.h"
 #include <math.h>
 
-struct Locator;
-
 extern "C" {
-
-Locator* WorldFindLocator(void* world, u32 hash);         // 0x8012AA50
 
 u8*      fn_80138864(u8* p, s32 idx);
 
@@ -16,7 +12,6 @@ s32      fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d); // 0x801B5510
 s32      fn_801D3A60(s32 zone);
 u32      fn_801EC880(u8* p, u32 hash);
 
-extern u8  gWorldState[];
 }
 
 // Calls the object's slot at +0x2C of the vtable stored at +0x138.
@@ -90,28 +85,6 @@ s32 fn_800B8708(u8* arg0, u8* arg1, u32 arg2) {
         return 1;
     }
     return 0;
-}
-
-// 0x800B8D5C
-// Resets the follow state and caches the distance between two world locators at +0x274.
-void ArmWrestleLightBase_Init(u8* arg0) {
-    *(f32*)(arg0 + 0x28C) = 0.0f;
-    *(f32*)(arg0 + 0x290) = 1.0f;
-    *(f32*)(arg0 + 0x294) = 0.0f;
-    *(f32*)(arg0 + 0x298) = 1.0f;
-    *(u8*)(arg0 + 0x2A8) = 1;
-    *(u8*)(arg0 + 0x2A9) = 1;
-    *(f32*)(arg0 + 0x2AC) = 1.0f;
-    *(Locator**)(arg0 + 0x270) = WorldFindLocator(gWorldState, 0x372667E6u);
-    u8* b = (u8*)WorldFindLocator(gWorldState, 0xB0381BDCu);
-    u8* a = *(u8**)(arg0 + 0x270);
-    f32 dx = *(f32*)(a + 0x8) - *(f32*)(b + 0x8);
-    f32 dy = *(f32*)(a + 0xC) - *(f32*)(b + 0xC);
-    f32 dz = *(f32*)(a + 0x10) - *(f32*)(b + 0x10);
-    f32 sq = dz * dz + (dx * dx + dy * dy);
-    f32 len = 0.0f;
-    if (!(sq <= 0.0f)) len = sqrtf(sq);
-    *(f32*)(arg0 + 0x274) = len;
 }
 
 }  // extern "C"

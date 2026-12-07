@@ -21,22 +21,14 @@ void  CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);     // 0x
 Vec3  PathGetDirection(PathFollower* p);                                   // 0x800D5724
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);                   // 0x80069350
 
-s32   RaySceneTest(void* ray);                                             // 0x80070458
-
 u32   StringHash(const char* s);                                           // 0x801EB704
 
 void  CharacterSetMonster(u8* c, u8* monster);
 void  fn_80053550(u8* ent, s32 a);                                         // 0x80053550
-f32   fn_800B7464(u8* p);                                                  // 0x800B7464
+
 u32   PathFindNextStop(void* path, s32 a);                                      // 0x800D63CC
 
-void  fn_801455E0(f32* out, u8* quat);                                     // 0x801455E0
-
-s32   fn_801B5420(u8* a, u8* b, s32 c, f32* d, f32* e, s32 f);            // 0x801B5420
-
 u32   fn_801EC880(u8* p, u32 hash);                                        // 0x801EC880
-
-extern const f32 lbl_803460D8[];     // 0x803460D8 (float table indexed by RaySceneTest)
 
 }
 
@@ -45,89 +37,6 @@ extern u8  gGame[];                  // 0x803B53A0
 extern u8* gSaveSystem;              // 0x805FBBE0
 
 extern "C" {
-
-// 0x800B61C0
-// Resets the aim object: copies its position to +0x264, clears the state fields, looks up the
-// ray-scene scale, and moves the entity back along its forward vector by that scale.
-void ArmWrestleArm_Init(u8* self) {
-    u8* pos = *(u8**)(self + 0x4);
-    f32 fwd[3];
-    f32 scale;
-    *(f32*)(self + 0x264) = *(f32*)(pos + 0x0);
-    *(f32*)(self + 0x268) = *(f32*)(pos + 0x4);
-    *(f32*)(self + 0x26C) = *(f32*)(pos + 0x8);
-    scale = lbl_803460D8[RaySceneTest(self)];
-    *(f32*)(self + 0x2F4) = scale;
-    *(f32*)(self + 0x28C) = 0.0f;
-    *(f32*)(self + 0x290) = 1.0f;
-    *(f32*)(self + 0x294) = 0.0f;
-    *(f32*)(self + 0x298) = 1.0f;
-    *(f32*)(self + 0x2A8) = 0.0f;
-    *(f32*)(self + 0x2AC) = 0.0f;
-    *(f32*)(self + 0x2F0) = 0.0f;
-    *(f32*)(self + 0x304) = 0.0f;
-    *(s32*)(self + 0x308) = -1;
-    *(s32*)(self + 0x2DC) = 0;
-    *(s32*)(self + 0x2E0) = 0;
-    *(s32*)(self + 0x2E4) = 0;
-    *(s32*)(self + 0x2E8) = 0;
-    *(s32*)(self + 0x2EC) = 0;
-    fn_801455E0(fwd, self + 0x27C);
-    pos = *(u8**)(self + 0x4);
-    *(f32*)(pos + 0x0) = *(f32*)(self + 0x264) - fwd[0] * scale;
-    *(f32*)(pos + 0x4) = *(f32*)(self + 0x268) - fwd[1] * scale;
-    *(f32*)(pos + 0x8) = *(f32*)(self + 0x26C) - fwd[2] * scale;
-    pos = *(u8**)(self + 0x4);
-    *(u32*)(pos + 0x20) |= 0x8000;
-    pos = *(u8**)(self + 0x4);
-    *(u32*)(pos + 0x20) |= 0x10000000;
-    pos = *(u8**)(self + 0x4);
-    *(u32*)(pos + 0x20) |= 0x4000;
-    pos = *(u8**)(self + 0x4);
-    *(u32*)(pos + 0x20) |= 0x10000000;
-}
-
-// 0x800B7C74
-// Locks onto target `other` (+0x268): seeds the aim point at +0x274 from the target's slot entry
-// if it is still zero, builds the offset vectors and asks fn_801B5420 whether the path is clear.
-// On success clears bit 0 of the entity flags and returns 1, else 0.
-s32 ArmWrestleHand_LockOnto(u8* self, u8* other, u32 hash) {
-    u32 idx;
-    u8* tgt;
-    u8* tpos;
-    u8* mpos;
-    u8* ent;
-    f32 d[3];
-    f32 v[3];
-    f32 dz;
-
-    *(u8**)(self + 0x268) = other;
-    idx = fn_801EC880(other + 0x94, hash);
-    if (*(f32*)(self + 0x274) == 0.0f && *(f32*)(self + 0x278) == 0.0f && *(f32*)(self + 0x27C) == 0.0f) {
-        u8* e = *(u8**)(*(u8**)(self + 0x268) + 0x98) + idx * 0xC8;
-        *(f32*)(self + 0x274) = *(f32*)(e + 0x5C);
-        *(f32*)(self + 0x278) = *(f32*)(e + 0x60);
-        *(f32*)(self + 0x27C) = *(f32*)(e + 0x64);
-    }
-    tgt = *(u8**)(self + 0x268);
-    tpos = *(u8**)(tgt + 0x4);
-    d[0] = *(f32*)(self + 0x274) - *(f32*)(tpos + 0x0);
-    d[1] = *(f32*)(self + 0x278) - *(f32*)(tpos + 0x4);
-    dz = *(f32*)(self + 0x27C) - *(f32*)(tpos + 0x8);
-    dz = dz - fn_800B7464(tgt);
-    d[2] = dz;
-    mpos = *(u8**)(self + 0x4);
-    ent = *(u8**)(self + 0x98) + *(s32*)(self + 0x26C) * 0xC8;
-    v[0] = *(f32*)(ent + 0x5C) - *(f32*)(mpos + 0x0);
-    v[1] = *(f32*)(ent + 0x60) - *(f32*)(mpos + 0x4);
-    v[2] = *(f32*)(ent + 0x64) - *(f32*)(mpos + 0x8);
-    if (fn_801B5420(*(u8**)(self + 0x268), self, *(s32*)(self + 0x270), d, v, 1) == 1) {
-        u8* p = *(u8**)(self + 0x4);
-        *(u32*)(p + 0x20) &= 0xFFFFFFFEu;
-        return 1;
-    }
-    return 0;
-}
 
 // 0x800B7F8C
 // Starts the arm-extension attack: stores the start position at +0x2D4, the two slot indices

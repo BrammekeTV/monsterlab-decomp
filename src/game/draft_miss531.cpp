@@ -1,14 +1,9 @@
 #include "types.h"
 
-// Record fields used here: 0x264..0x284 hold the cached vectors, 0x264 is an active flag.
-extern "C++" void* gEventMgr;  // 0x805FB6C8
-
 extern "C" {
 void  operator_delete(void* p);
 void  TextureRelease(void* tex);
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
-void  GrowJuiceProjectile_ReleaseTrails(u8* p);                                       // 0x800ABA44
-void  GrowJuiceProjectile_SetupSweepBox(u8* p, u32 id);                               // 0x800AB6A0 (return type unknown)
+
 void  AstralObstacleList_PlaceRandomFree(s32 a, u8* b, u8* obj);                       // 0x8009BBCC
 
 s32   fn_800C2AB0(u8* p, u8* v);                                // 0x800C2AB0 (signature guessed from call)
@@ -16,8 +11,6 @@ u8*   fn_800C2FF0(u8* p);                                       // 0x800C2FF0
 
 u8*   fn_80116C04(u8* p, s32 del);                              // 0x80116C04
 
-extern f32 lbl_805FDF98;  // 0x805FDF98
-extern f32 lbl_805FE2C8;  // 0x805FE2C8
 extern f32 lbl_805FFAB8;  // 0x805FFAB8
 }
 
@@ -46,59 +39,6 @@ s32 fn_8009F894(u8* arg0, u8* arg1) {
         return 0;
     }
     return fn_800C2AB0(arg0, arg1);
-}
-
-// 0x800AB0D4
-// Zeroes the six cached vector components (+0x264..+0x278) to lbl_805FDF98 and runs GrowJuiceProjectile_ReleaseTrails.
-void GrowJuiceProjectile_Reset(u8* arg0) {
-    *(f32*)(arg0 + 0x264) = lbl_805FDF98;
-    *(f32*)(arg0 + 0x268) = lbl_805FDF98;
-    *(f32*)(arg0 + 0x26c) = lbl_805FDF98;
-    *(f32*)(arg0 + 0x270) = lbl_805FDF98;
-    *(f32*)(arg0 + 0x274) = lbl_805FDF98;
-    *(f32*)(arg0 + 0x278) = lbl_805FDF98;
-    GrowJuiceProjectile_ReleaseTrails(arg0);
-}
-
-// 0x800AB5F8
-// Copies two vectors into the cached fields at +0x264 and +0x270..+0x284, copies arg1 into the
-// transform at *(+4), sets four flag bits there, then tail-calls GrowJuiceProjectile_SetupSweepBox with id 0x48AA31F8.
-void GrowJuiceProjectile_Launch(u8* arg0, u8* arg1, u8* arg2) {
-    u8* sub = *(u8**)(arg0 + 0x4);
-    *(f32*)(sub + 0x0) = *(f32*)(arg1 + 0x0);
-    *(f32*)(sub + 0x4) = *(f32*)(arg1 + 0x4);
-    *(f32*)(sub + 0x8) = *(f32*)(arg1 + 0x8);
-
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000u;
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000u;
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000u;
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000u;
-
-    *(f32*)(arg0 + 0x264) = *(f32*)(arg2 + 0x0);
-    *(f32*)(arg0 + 0x268) = *(f32*)(arg2 + 0x4);
-    *(f32*)(arg0 + 0x26c) = *(f32*)(arg2 + 0x8);
-    *(f32*)(arg0 + 0x270) = *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x274) = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x278) = *(f32*)(arg1 + 0x8);
-    *(f32*)(arg0 + 0x27c) = *(f32*)(arg1 + 0x0);
-    *(f32*)(arg0 + 0x280) = *(f32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x284) = *(f32*)(arg1 + 0x8);
-    GrowJuiceProjectile_SetupSweepBox(arg0, 0x48AA31F8u);
-}
-
-// 0x800BDC14
-// Counts the timer at +0x26C down by dt while the active flag at +0x264 is set; when it reaches
-// zero or below, sends event 0x2B5DB1E2 to the event manager.
-void MysticBrewPowerUp_UpdateTimer(u8* arg0, f32 dt) {
-    if (*(u8*)(arg0 + 0x264) == 0) {
-        return;
-    }
-    f32 v = *(f32*)(arg0 + 0x26c) - dt;
-    *(f32*)(arg0 + 0x26c) = v;
-    if (!(v <= lbl_805FE2C8)) {
-        return;
-    }
-    EventSend(gEventMgr, arg0, NULL, 0x2B5DB1E2u, 0, 0, 1, 0);
 }
 
 // 0x8011EA6C

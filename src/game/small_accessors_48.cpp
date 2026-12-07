@@ -15,9 +15,6 @@ extern s32 lbl_805FB1D4;
 extern f32 lbl_805FD468;
 extern f32 lbl_805FD848;
 extern f32 lbl_805FD8C8;
-extern f32 lbl_805FDFC0;
-extern f32 lbl_805FDFC8;
-extern f32 lbl_805FE03C;
 
 // Lightning Tower and Troublescope.
 // 0x8001CDE4
@@ -196,85 +193,6 @@ s32 BrazierSymbolIsReadyToMoveBack(void* a3) {
 
 // 0x800A1998
 void SetSawInput(s32 a3) { lbl_805FB158[0xCC8] = a3 != 0; }
-
-// 0x800AC714
-void GrowJuiceSeed_FireSeed(void* a3) {
-    if (a3 == 0) return;
-    *(s32*)((u8*)a3 + 0x264) = 3;
-}
-
-// 0x800AC7F0
-s32 GrowJuiceSeed_HitGround(void* a3) {
-    if (a3 == 0) return 0;
-    f32 y = *(f32*)(*(u8**)((u8*)a3 + 4) + 8);
-    if (!(y <= lbl_805FDFC0)) return 0;
-    return 1;
-}
-
-// 0x800AC820
-s32 GrowJuiceSeed_OffTopOfScreen(void* a3) {
-    if (a3 == 0) return 0;
-    f32 y = *(f32*)(*(u8**)((u8*)a3 + 4) + 8);
-    if (!(y >= lbl_805FDFC8)) return 0;
-    return 1;
-}
-
-// 0x800AD118
-s32 GrowJuiceLauncher_GetSoundNumber(void* a3) {
-    if (a3 == 0) return 0;
-    return *(s32*)((u8*)a3 + 0x270);
-}
-
-// 0x800AEC24
-void GrowJuiceTentacle_ClearStageTimeout(void* a3) {
-    if (a3 == 0) return;
-    f32 v = lbl_805FE03C;
-    *((u8*)a3 + 0x364) = 0;
-    *(f32*)((u8*)a3 + 0x36C) = v;
-    *(f32*)((u8*)a3 + 0x368) = v;
-}
-
-// 0x800AEE44
-void GrowJuiceTentacle_SetHeadSizeAsStarting(void* a3) {
-    if (a3 == 0) return;
-    u8* src = *(u8**)((u8*)a3 + 0x26C);
-    if (src == 0) return;
-    *(f32*)((u8*)a3 + 0x270) = *(f32*)(src + 8);
-    *(f32*)((u8*)a3 + 0x274) = *(f32*)(src + 12);
-    *(f32*)((u8*)a3 + 0x278) = *(f32*)(src + 16);
-}
-
-// 0x800B0460
-void GrowJuiceWeapon_LoadedIntoChamber(void* a3, void* a4) {
-    if (a3 == 0) return;
-    if (a4 == 0) return;
-    *(s32*)((u8*)a3 + 0x28C) = *(s32*)((u8*)a3 + 0x288);
-    *(s32*)((u8*)a3 + 0x288) = 0;
-}
-
-// 0x800B0484
-void GrowJuiceWeapon_RoundInFlight(void* a3, void* a4) {
-    if (a3 == 0) return;
-    if (a4 == 0) return;
-    *(s32*)((u8*)a3 + 0x294) = *(s32*)((u8*)a3 + 0x290);
-    *(s32*)((u8*)a3 + 0x290) = 0;
-}
-
-// 0x800B1390
-void GrowJuiceWeaponBase_LoadedInSlot(void* a3, void* a4, s32 a5) {
-    if (a3 == 0) return;
-    if (a4 == 0) return;
-    u8* slot = (u8*)a3 + a5 * 4;
-    *(s32*)(slot + 0x2B4) = 0;
-    *(void**)(slot + 0x2A0) = a4;
-}
-
-// 0x800BE094
-s32 MysticBrewPowerUp_IsShieldTypePowerUp(void* a3) {
-    if (a3 == 0) return 0;
-    if (*(u32*)((u8*)a3 + 0x268) > 2u) return 0;
-    return 1;
-}
 
 // 0x800C6A5C
 void Stitching_Bug_StartBugMoving(void* a3) {

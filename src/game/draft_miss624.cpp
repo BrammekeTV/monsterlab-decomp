@@ -4,20 +4,16 @@
 
 extern "C" {
 void  EulerToQuat(Quat* out, const Vec3* euler);                  
-u32   RandomU32(void);                                              // 0x80143460
+
 u8*   fn_80073454(void);                                            // 0x80073454 (camera block; frustum planes at +0xC0)
 void  ScreenNormToPixels(void* camData, const f32* pos3, f32* outX, f32* outY);  // 0x80073A7C (world pos -> screen pixels)
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
 s32   fn_80156A80(void);                                            // 0x80156A80 (screen width)
 s32   fn_80156A88(void);                                            // 0x80156A88 (screen height)
 
-void  fn_801B6F34(u8* p);                                           // 0x801B6F34
 void  fn_801B7020(u8* p);                                           // 0x801B7020
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (MSL acos)
 
-extern f32 lbl_805FE2CC;  // 0x805FE2CC (2^-32)
-extern f32 lbl_805FE2D0;  // 0x805FE2D0 (-1.0)
-extern f32 lbl_805FE2D4;  // 0x805FE2D4 (2.0)
 extern f32 lbl_805FE348;  // 0x805FE348 (0.0)
 extern f32 lbl_805FE34C;  // 0x805FE34C (1.0)
 extern f32 lbl_805FE378;  // 0x805FE378 (-1.0)
@@ -25,65 +21,6 @@ extern f32 lbl_805FE37C;  // 0x805FE37C (2/pi)
 extern f32 lbl_805FE448;  // 0x805FE448 (-1.0)
 extern f32 lbl_805FE44C;  // 0x805FE44C (0.2)
 extern f32 lbl_805FE450;  // 0x805FE450 (1.2)
-
-// Random float in [-1, 1) from a 32-bit random number.
-static inline f32 RandSigned(void) {
-    return lbl_805FE2D0 + lbl_805FE2D4 * (lbl_805FE2CC * (f32)RandomU32());
-}
-
-// 0x800BDC68
-// Drifting point: advances the object's position by dir*speed*dt; if it ends up farther than
-// the allowed radius from its anchor (+0x280), it is clamped onto the sphere and a new random
-// unit direction is picked. Then writes the position into the scene node and flags it dirty.
-void MysticBrewPowerUp_UpdateDrift(u8* arg0, f32 dt) {
-    if (*(u8*)(arg0 + 0x264) != 0 && *(s32*)(arg0 + 0x270) == 1) {
-        f32 step = dt * *(f32*)(arg0 + 0x28C);
-        u8* node = *(u8**)(arg0 + 0x4);
-        f32 px = *(f32*)(node + 0x0) + *(f32*)(arg0 + 0x274) * step;
-        f32 py = *(f32*)(node + 0x4) + *(f32*)(arg0 + 0x278) * step;
-        f32 pz = *(f32*)(node + 0x8) + *(f32*)(arg0 + 0x27C) * step;
-        Vec3 d;
-        d.x = px - *(f32*)(arg0 + 0x280);
-        d.y = py - *(f32*)(arg0 + 0x284);
-        d.z = pz - *(f32*)(arg0 + 0x288);
-        f32 radius = *(f32*)(arg0 + 0x290);
-        if (d.z * d.z + (d.x * d.x + d.y * d.y) > radius * radius) {
-            Vec3 n = Vec3Normalized(d);
-            f32 r = *(f32*)(arg0 + 0x290);
-            px = *(f32*)(arg0 + 0x280) + n.x * r;
-            py = *(f32*)(arg0 + 0x284) + n.y * r;
-            pz = *(f32*)(arg0 + 0x288) + n.z * r;
-            // New random direction, stored normalised (x from the 3rd draw, y 2nd, z 1st).
-            f32 rz = RandSigned();
-            f32 ry = RandSigned();
-            f32 rx = RandSigned();
-            *(f32*)(arg0 + 0x278) = ry;
-            *(f32*)(arg0 + 0x27C) = rz;
-            *(f32*)(arg0 + 0x274) = rx;
-            Vec3 dir;
-            dir.x = rx;
-            dir.y = ry;
-            dir.z = rz;
-            Vec3 nd = Vec3Normalized(dir);
-            *(f32*)(arg0 + 0x274) = nd.x;
-            *(f32*)(arg0 + 0x278) = nd.y;
-            *(f32*)(arg0 + 0x27C) = nd.z;
-        }
-        node = *(u8**)(arg0 + 0x4);
-        *(f32*)(node + 0x0) = px;
-        *(f32*)(node + 0x4) = py;
-        *(f32*)(node + 0x8) = pz;
-        node = *(u8**)(arg0 + 0x4);
-        *(u32*)(node + 0x20) |= 0x8000;
-        node = *(u8**)(arg0 + 0x4);
-        *(u32*)(node + 0x20) |= 0x10000000;
-        node = *(u8**)(arg0 + 0x4);
-        *(u32*)(node + 0x20) |= 0x4000;
-        node = *(u8**)(arg0 + 0x4);
-        *(u32*)(node + 0x20) |= 0x10000000;
-    }
-    fn_801B6F34(arg0);
-}
 
 // 0x800C0660
 // Aims the object's orientation (quat at +0x158) toward the target point arg1: the angle between

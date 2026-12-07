@@ -28,8 +28,7 @@ extern "C" void TriggerEndCamera(u8*, int);
 extern "C" void WorldSendEvent(void*, s32, int, int, int);
 extern "C" void fn_80013340(u8*);
 extern "C" void fn_8001D4FC(u8*);
-extern "C" void GrowJuiceTentacle_SetVisibleComponentsImpl(u8*, u32);
-extern "C" void GrowJuiceTentacle_SetStageTimeoutImpl(u8*, u32);
+
 extern "C" void fn_800CC3E8(u8*);
 extern "C" void fn_801AC7F0(u8*, u8*);
 extern "C" void fn_801C9D74(u8*);
@@ -460,18 +459,6 @@ void SendQuestSignal(u32 a3) {
 void LT_UpdateHighlight(void) {
     if (lbl_805FAF78 == 0) return;
     fn_8001D4FC(lbl_805FAF78);
-}
-
-// 0x800AEC04
-void GrowJuiceTentacle_SetVisibleComponents(void* a3, u32 a4) {
-    if (a3 == 0) return;
-    GrowJuiceTentacle_SetVisibleComponentsImpl((u8*)a3, a4);
-}
-
-// 0x800AEC14
-void GrowJuiceTentacle_SetStageTimeout(void* a3, u32 a4) {
-    if (a3 == 0) return;
-    GrowJuiceTentacle_SetStageTimeoutImpl((u8*)a3, a4);
 }
 
 // 0x800CC51C

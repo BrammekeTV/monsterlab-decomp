@@ -94,22 +94,6 @@ void fn_8009E260(u8* arg0) {
     }
 }
 
-// 0x800BC6BC
-// Scans up to 50 pointers in the table at +0x170 and returns the first whose state at
-// +0x290 is outside 2..5, or NULL.
-u8* MysticBrew_FindFreeProjectile(u8* arg0) {
-    s32 i;
-    u8* obj;
-
-    for (i = 0; i < 0x32; i++) {
-        obj = *(u8**)(arg0 + 0x170 + i * 4);
-        if ((u32)(*(s32*)(obj + 0x290) - 2) > 3U) {
-            return *(u8**)(arg0 + 0x170 + i * 4);
-        }
-    }
-    return NULL;
-}
-
 // 0x801C37F4
 void fn_801C37F4(u8* arg0) {
     *(u8*)(arg0 + 0x20) = 0;

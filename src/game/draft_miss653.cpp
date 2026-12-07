@@ -7,17 +7,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);   // 0x80145EE8
 s32   RaySceneTest(void* ray);                                     // 0x80070458
 u8*   fn_8006FBDC(void);                                           // 0x8006FBDC
-u8*   fn_80073454(void);                                           // 0x80073454
-void  ScreenPointToWorldAtPoint(f32* out, u8* cam, f32* pt, f32* a, f32* b, f32 x, f32 y);   // 0x80073F58
-void  GrowJuice_SendEventOnce(void* obj, u32 hash);                            // 0x800A7D88 (send event hash to obj)
-void  fn_800AA68C(u8* out, u8* cam, u8* entry);                    // 0x800AA68C
-void  GrowJuiceProjectile_Advance(u8* p, f32 dt);                                  // 0x800AB468
-void  GrowJuiceProjectile_Launch(u8* arg0, u8* arg1, u8* arg2);                   // 0x800AB5F8
-void  fn_800AFB64(u8* p);                                          // 0x800AFB64
-s32   fn_800AFBCC(void);                                           // 0x800AFBCC (plays a sound, ignores args)
-u32   fn_800B0104(u8* p);                                          // 0x800B0104
-void  GrowJuiceWeaponBase_StartReload(u8* p);                                          // 0x800B0CFC
-u32   fn_800B1464(u8* p);                                          // 0x800B1464
+
 void  fn_800B387C(u8* p, s32 idx);                                 // 0x800B387C
 void  fn_800B665C(u8* p, s32 v);                                   // 0x800B665C
 void  fn_800B66D8(u8* p, s32 v);                                   // 0x800B66D8
@@ -32,28 +22,20 @@ void  fn_800B999C(u8* obj, s32 a, s32 b);                          // 0x800B999C
 u8    fn_800B9A78(u8* obj);                                        // 0x800B9A78
 void  fn_800C5F5C(void);                                           // 0x800C5F5C
 s32   fn_800C0C30(u8* shape, u8* arg1, u8* pos, f32* normalOut, u8* flagOut);   // 0x800C0C30
-BOOL  fn_80147554(s32 button);                                     // 0x80147554
+
 const char* FormatHashString(u32 hash);                                 // 0x801EB708 (hash -> name for logs)
-u32   fn_801EC880(u8* p, u32 hash);                                // 0x801EC880
 
 extern f32 lbl_80346208[];   // 0x80346208
 extern s32 lbl_803463B8[];   // 0x803463B8
 extern f32 lbl_803463F8[];   // 0x803463F8
 extern f32 lbl_80346408[];   // 0x80346408
-extern f32 lbl_80346CC0[];   // 0x80346CC0
+
 extern u32 lbl_80347DB8[];   // 0x80347DB8 (5 pairs: name hash, record id)
-extern u8  lbl_803C4298[];   // 0x803C4298 (+0x38 = controller)
+
 extern f32 lbl_805FDD78;     // 0.0
 extern f32 lbl_805FDD80;     // -1.0
 extern f32 lbl_805FDD90;     // 2/pi
-extern f32 lbl_805FDF18;     // 0.0
-extern f32 lbl_805FDF1C;     // 1.0
-extern f32 lbl_805FDF54;     // 2.0
-extern f32 lbl_805FDF60;     // 0.5
-extern f32 lbl_805FDF64;     // 50.0
-extern f32 lbl_805FDF68;     // -0.0001
-extern f32 lbl_805FDF6C;     // 0.0001
-extern f32 lbl_805FDF70;     // 0.25
+
 extern f32 lbl_805FE108;     // 0.0
 extern f32 lbl_805FE130;     // scale applied to the lbl_80346208 table
 extern f32 lbl_805FE348;     // 0.0
@@ -64,12 +46,9 @@ extern f32 lbl_805FE370;     // 144.0
 extern f32 lbl_805FE374;     // 12.0
 }
 
-extern s32 gScreenWidth;     // 0x805F9388
-extern s32 gScreenHeight;    // 0x805F938C
 extern "C++" void* gEventMgr;   // 0x805FB6C8
 
 typedef u8* (*GetFn)(u8*);
-typedef void (*SetFn)(u8*, s32);
 
 // Marks the render object's transform dirty (same four flag ors the original does after each write).
 static inline void MarkXformDirty(u8* t) {
@@ -77,23 +56,6 @@ static inline void MarkXformDirty(u8* t) {
     *(u32*)(t + 0x20) |= 0x10000000;
     *(u32*)(t + 0x20) |= 0x4000;
     *(u32*)(t + 0x20) |= 0x10000000;
-}
-
-// Copies the owner's position, then its rotation, onto the attached render object `o`.
-static void CopyPlacement(u8* owner, u8* o) {
-    u8* src = *(u8**)(owner + 0x4);
-    u8* dst = *(u8**)(o + 0x4);
-    *(f32*)(dst + 0x0) = *(f32*)(src + 0x0);
-    *(f32*)(dst + 0x4) = *(f32*)(src + 0x4);
-    *(f32*)(dst + 0x8) = *(f32*)(src + 0x8);
-    MarkXformDirty(dst);
-    src = *(u8**)(owner + 0x4);
-    dst = *(u8**)(o + 0x4);
-    *(f32*)(dst + 0xC)  = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x10) = *(f32*)(src + 0x10);
-    *(f32*)(dst + 0x14) = *(f32*)(src + 0x14);
-    *(f32*)(dst + 0x18) = *(f32*)(src + 0x18);
-    MarkXformDirty(dst);
 }
 
 extern "C" {
@@ -173,174 +135,6 @@ void fn_8009DA98(u8* arg0, f32 dt) {
                 }
             }
         }
-    }
-}
-
-// 0x800A9B9C
-// Per-frame update of the aimed weapon: ticks the cooldown, eases the aim offset (+0x724) toward
-// its target, projects the aim point to the screen, tints the reticle and handles fire/reload input.
-void GrowJuice_UpdateWeaponInput(u8* arg0, f32 dt) {
-    *(f32*)(arg0 + 0x15C) = *(f32*)(arg0 + 0x15C) - dt;
-    if (*(u8*)(arg0 + 0x2AC) != 0) {
-        f32 v = *(f32*)(arg0 + 0x2B0);
-        if (v > lbl_805FDF18) *(f32*)(arg0 + 0x224) = v;
-    }
-    u8 aimLocked = *(u8*)(arg0 + 0x2AC);
-    if (aimLocked != 0) {
-        f32 old = *(f32*)(arg0 + 0x724);
-        f32 lo, hi;
-        f32 v;
-        if (old >= lbl_805FDF18) {
-            // RaySceneTest argument is a leftover register; the function ignores it.
-            v = *(f32*)(arg0 + 0x724) - lbl_80346CC0[RaySceneTest(NULL)];
-            lo = lbl_805FDF18;
-            hi = lbl_805FDF64;
-        } else {
-            f32 top = lbl_805FDF64;
-            v = *(f32*)(arg0 + 0x724) + lbl_80346CC0[RaySceneTest(NULL)];
-            lo = -top;
-            hi = lbl_805FDF18;
-        }
-        *(f32*)(arg0 + 0x724) = v;
-        *(f32*)(arg0 + 0x724) = (v < lo) ? lo : ((v > hi) ? hi : v);
-        f32 diff = old - *(f32*)(arg0 + 0x724);
-        s32 settled = 0;
-        if (diff > lbl_805FDF68 && diff < lbl_805FDF6C) settled = 1;
-        if (settled == 0) aimLocked = 0;
-    }
-
-    u8* ui = *(u8**)(arg0 + 0x6A8);
-    f32 halfX = *(f32*)(ui + 0x74) / lbl_805FDF54;
-    f32 halfY = *(f32*)(ui + 0x78) / lbl_805FDF54;
-    f32 ax = *(f32*)(arg0 + 0x1F0);
-    f32 ay = *(f32*)(arg0 + 0x1F4);
-    f32 hw = lbl_805FDF60 * (f32)gScreenWidth;
-    f32 px = *(f32*)(arg0 + 0x210) * ax;
-    f32 py = *(f32*)(arg0 + 0x214) * ay;
-    f32 hh = lbl_805FDF60 * (f32)gScreenHeight;
-    f32 sx = hw + hw * px;
-    f32 sy = hh + hh * py;
-    *(f32*)(ui + 0x68) = sx - halfX;
-    *(f32*)(ui + 0x6C) = sy - halfY;
-    *(f32*)(ui + 0x70) = lbl_805FDF1C;
-
-    u8* cam = fn_80073454();
-    f32 pt[3];
-    f32 hit[3];
-    pt[0] = *(f32*)(arg0 + 0x6D0);
-    pt[1] = *(f32*)(arg0 + 0x6D4);
-    pt[2] = *(f32*)(arg0 + 0x6D8);
-    ScreenPointToWorldAtPoint(hit, cam, pt, (f32*)(arg0 + 0x6B8), (f32*)(arg0 + 0x6C4), sx, sy);
-    *(f32*)(arg0 + 0x6AC) = hit[0];
-    *(f32*)(arg0 + 0x6B0) = hit[1];
-    *(f32*)(arg0 + 0x6B4) = hit[2];
-
-    if (*(f32*)(arg0 + 0x15C) > lbl_805FDF18) {
-        // cooling down: dim reticle
-        u8* t = *(u8**)(arg0 + 0x6A8);
-        *(f32*)(t + 0x80) = lbl_805FDF70;
-        *(f32*)(t + 0x84) = lbl_805FDF70;
-        *(f32*)(t + 0x88) = lbl_805FDF70;
-        *(f32*)(t + 0x8C) = lbl_805FDF1C;
-    } else {
-        u8* t = *(u8**)(arg0 + 0x6A8);
-        *(f32*)(t + 0x80) = lbl_805FDF1C;
-        *(f32*)(t + 0x84) = lbl_805FDF1C;
-        *(f32*)(t + 0x88) = lbl_805FDF1C;
-        *(f32*)(t + 0x8C) = lbl_805FDF1C;
-        s32 pad = *(s32*)(lbl_803C4298 + 0x38);
-        if (fn_800B0104(*(u8**)(arg0 + 0xB0)) != 0) {
-            f32 go = lbl_805FDF18;
-            if (fn_800B1464(*(u8**)(arg0 + 0xB4)) == 0) {
-                if (fn_80147554(pad * 16 + 0x1039) != 0 || fn_80147554(pad * 16 + 0x108A) != 0) go = lbl_805FDF1C;
-            }
-            if (go > lbl_805FDF18) fn_800AFB64(*(u8**)(arg0 + 0xB0));
-        } else if (fn_80147554(pad * 16 + 0x1039) != 0 || fn_80147554(pad * 16 + 0x108A) != 0) {
-            fn_800AFBCC();   // the passed weapon pointer is ignored by the callee
-        }
-        pad = *(s32*)(lbl_803C4298 + 0x38);
-        f32 go = lbl_805FDF18;
-        if (fn_80147554(pad * 16 + 0x103A) != 0 || aimLocked != 0) go = lbl_805FDF1C;
-        if (go > lbl_805FDF18) GrowJuiceWeaponBase_StartReload(*(u8**)(arg0 + 0xB4));
-    }
-    u8* t = *(u8**)(arg0 + 0x6A8);
-    (*(SetFn*)(*(u8**)(t + 0x138) + 0x2C))(t, 0x38);
-}
-
-// 0x800AFBEC
-// Keeps the three attached effect objects (+0x288/+0x28C/+0x290) on the owner, spawns the queued
-// effect (+0x294) into a free slot (+0x298..) and ticks the active slots.
-void GrowJuiceWeapon_UpdateRounds(u8* arg0, f32 dt) {
-    u8* o = *(u8**)(arg0 + 0x288);
-    if (o != NULL) CopyPlacement(arg0, o);
-    o = *(u8**)(arg0 + 0x28C);
-    if (o != NULL) CopyPlacement(arg0, o);
-    o = *(u8**)(arg0 + 0x290);
-    if (o != NULL) CopyPlacement(arg0, o);
-
-    if (*(s32*)(arg0 + 0x294) != 0) {
-        for (s32 i = 0; i < 5 && *(s32*)(arg0 + 0x294) != 0; i++) {
-            u8* slot = arg0 + i * 4;
-            if (*(s32*)(slot + 0x298) != 0) continue;
-            u8* cam = fn_8006FBDC();
-            *(void**)(slot + 0x298) = *(void**)(arg0 + 0x294);
-            u8* tbl = arg0 + 0x94;
-            u8* entry = *(u8**)(tbl + 0x4) + fn_801EC880(tbl, 0xCD7726D5u) * 0xC8;
-            f32 pt[3];
-            f32 out[3];
-            pt[0] = *(f32*)(entry + 0x5C);
-            pt[1] = *(f32*)(entry + 0x60);
-            pt[2] = *(f32*)(entry + 0x64);
-            fn_800AA68C((u8*)out, cam, entry);
-            GrowJuiceProjectile_Launch(*(u8**)(arg0 + 0x294), (u8*)pt, (u8*)out);
-            *(void**)(arg0 + 0x294) = NULL;
-        }
-    }
-    for (s32 i = 0; i < 5; i++) {
-        u8* eff = *(u8**)(arg0 + i * 4 + 0x298);
-        if (eff != NULL) GrowJuiceProjectile_Advance(eff, dt);
-    }
-}
-
-// 0x800B0D08
-// Round-slot bookkeeping while the loader state (+0x298) is 1: pulls a ready round into the
-// current slot, shifts the loaded rounds along, clears the state once all five are filled, then
-// keeps every loaded/queued round object on the owner's transform.  (Takes no float argument.)
-void GrowJuiceWeaponBase_UpdateReload(u8* arg0) {
-    if (*(s32*)(arg0 + 0x298) == 1) {
-        if (*(s32*)(arg0 + 0x2A0) == 0 && *(s32*)(arg0 + 0x2B4) == 0) {
-            s32 first;
-            if (*(s32*)(arg0 + 0x2C8) != 0) first = 0;
-            else if (*(s32*)(arg0 + 0x2CC) != 0) first = 1;
-            else if (*(s32*)(arg0 + 0x2D0) != 0) first = 2;
-            else if (*(s32*)(arg0 + 0x2D4) != 0) first = 3;
-            else if (*(s32*)(arg0 + 0x2D8) != 0) first = 4;
-            else first = -1;
-            u8* src = arg0 + first * 4;
-            *(void**)(arg0 + 0x2B4) = *(void**)(src + 0x2C8);
-            *(void**)(src + 0x2C8) = NULL;
-            GrowJuice_SendEventOnce(*(void**)(arg0 + 0x2B4), 0xA61CF023u);
-        }
-        for (s32 s = 3; s >= 0; s--) {
-            u8* q = arg0 + s * 4;
-            if (*(s32*)(q + 0x2A0) != 0 && *(s32*)(q + 0x2A4) == 0 && *(s32*)(q + 0x2B8) == 0) {
-                if (s + 1 == 4) GrowJuice_SendEventOnce(arg0, 0xA61CF023u);
-                GrowJuice_SendEventOnce(*(void**)(q + 0x2A0), 0xA61CF023u);
-                *(void**)(q + 0x2B8) = *(void**)(q + 0x2A0);
-                *(void**)(q + 0x2A0) = NULL;
-            }
-        }
-        if (*(s32*)(arg0 + 0x2A0) != 0 && *(s32*)(arg0 + 0x2A4) != 0 && *(s32*)(arg0 + 0x2A8) != 0 &&
-            *(s32*)(arg0 + 0x2AC) != 0 && *(s32*)(arg0 + 0x2B0) != 0) {
-            *(s32*)(arg0 + 0x298) = 0;
-        }
-    }
-    for (s32 i = 0; i < 5; i++) {
-        u8* slot = arg0 + i * 4;
-        u8* round = *(u8**)(slot + 0x2A0);
-        if (round != NULL && i < 4) CopyPlacement(arg0, round);
-        u8* queued = *(u8**)(slot + 0x2B4);
-        if (queued != NULL) CopyPlacement(arg0, queued);
     }
 }
 

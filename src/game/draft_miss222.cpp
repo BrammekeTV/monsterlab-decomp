@@ -22,7 +22,7 @@ void* memcpy(void* d, const void* s, u32 n);
 extern u8 gWorldState[];          // 0x803E6D00 (holds the world pointer)
 extern u8 lbl_80358920[];         // 0x80358920 (vtable)
 extern u8 lbl_803C4298[];         // 0x803C4298 (level info block)
-extern u8 lbl_80346D40[];         // 0x80346D40 (s32 table)
+
 extern f32 lbl_805FD190;          // 0x805FD190 (float constant)
 extern f32 lbl_805FD194;          // 0x805FD194 (float constant)
 extern f32 lbl_805FD198;          // 0x805FD198 (float constant)
@@ -102,16 +102,6 @@ void fn_800B999C(u8* arg0, s32 arg1, s32 arg2) {
     rec = *(u8**)(arg0 + 0x264 + idx * 4);
     sub = *(u8**)(rec + 0x90);
     *(f32*)(sub + 0x44) = v;
-}
-
-// 0x800BD948
-// Stores the state id at +0x268, clears the flag at +0x270, and sets it to 1 when
-// the state's entry in the lbl_80346D40 table equals 2.
-void MysticBrewPowerUp_SetKind(u8* arg0, s32 arg1) {
-    *(s32*)(arg0 + 0x268) = arg1;
-    *(s32*)(arg0 + 0x270) = 0;
-    if (*(s32*)(lbl_80346D40 + arg1 * 4) != 2) return;
-    *(s32*)(arg0 + 0x270) = 1;
 }
 
 // 0x80107120

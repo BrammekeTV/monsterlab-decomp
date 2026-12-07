@@ -6,15 +6,11 @@
 #include "types.h"
 #include "engine/math.h"
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 typedef u8* (*VFnRetPtr)(u8* self);                   // virtual slot returning a pointer
 typedef void (*VFnSelf)(u8* self);                    // virtual slot taking only the sub-object
 typedef void (*VFnSelfArg)(u8* self, u8* arg);        // virtual slot with one pointer argument
 typedef void (*VFnSelfFloat)(u8* self, f32 v);        // virtual slot with one float argument
 typedef void (*VFnGetVec)(f32* out, u8* self);        // virtual slot writing a vec3
-
-typedef void (*VFnInt)(u8* self, s32 v);              // virtual slot with one int argument
 
 extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 extern "C++" u8* fn_800C42B8(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
@@ -47,13 +43,7 @@ void fn_800B991C(u8* obj, s32 v);                                // 0x800B991C
 void fn_800B9994(u8* obj, f32 v);                                // 0x800B9994
 void fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 u8* fn_800B6328(u8* base, u8* slot, s32 idx);                    // 0x800B6328
-s32 MysticBrewGhost_Init(u8* obj, s32 idx);                              // 0x800BCA44
-void MysticBrewPowerUp_SetKind(u8* obj, s32 idx);                              // 0x800BD948
-void fn_800BE3A4(u8* obj);                                       // 0x800BE3A4
-void fn_800BF6FC(u8* obj);                                       // 0x800BF6FC
-void fn_800BFBB0(u8* list, u8* obj, s32 idx);                    // 0x800BFBB0
-void ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
-void ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
+
 s32 RaySceneTest(void* ray);                                     // 0x80070458 (ignores its argument)
 void fn_800CD490(u8* t, s32 v);                                   // 0x800CD490
 void fn_800C8E54(u8* obj, u8* dst, s32 idx);                     // 0x800C8E54
@@ -521,168 +511,6 @@ void fn_800B33CC(u8* p) {
     *(f32*)(p + 0xA18) = 0.0f;
     *(f32*)(p + 0xA1C) = 0.0f;
     *(f32*)(p + 0xA20) = 0.0f;
-}
-
-// 0x800B9D94
-// Walks all zone objects flagged 0x40 and files them by script hash into the owner's slot arrays
-// (fighters, props, lists), tagging each with the owner id 0x2A75F102 or 0x83B4950A, setting the
-// 0x400000 flag at +0x15C and calling the matching registration helper. Unknown kinds get their
-// virtual slot 0x18 called under a scoped lock.
-void MysticBrew_SetupZone(u8* p) {
-    u8* a27 = p;
-    u8* a26 = p;
-    u8* a25 = p;
-    u8* a24 = p;
-    u8* a23 = p;
-    u8* a22 = p;
-    u8* a21 = p;
-    u8* a20 = p;
-    u8* a19 = p;
-    u8* a18 = p;
-    u8* zone0 = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-    s32 total = *(s32*)(zone0 + 0x94) + *(s32*)(zone0 + 0x98);
-    for (s32 i = 0; i < total; i++) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-        s32 nA = *(s32*)(zone + 0x94);
-        u8* obj;
-        u8* desc;
-        if (i < nA) {
-            obj = *(u8**)(*(u8**)(zone + 0x120) + i * 4);
-            desc = *(u8**)(zone + 0x8C) + i * 0x40;
-        } else {
-            s32 k = i - nA;
-            obj = *(u8**)(*(u8**)(zone + 0x12C) + k * 4);
-            desc = *(u8**)(zone + 0x90) + (k << 6);
-        }
-        if (!(*(u32*)(desc + 0x1C) & 0x40) || obj == NULL) continue;
-        u8* o = *(u8**)(obj + 0x9C);
-        u32 tag = (o != NULL) ? *(u32*)(o + 8) : 0;
-        switch (tag) {
-        case 0xE4A6E770u:
-        case 0xCF8BB4B3u:
-        case 0xD69085F2u: {
-            *(u32*)(obj + 0xF0) = 0x2A75F102u;
-            *(u8**)(a27 + 0x94) = obj;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            u8* o2 = *(u8**)(obj + 0x9C);
-            u32 t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
-            if (t2 == 0xE4A6E770u) {
-                u8* x = *(u8**)(a27 + 0x94);
-                *(u8**)(a26 + 0xDC) = x;
-                MysticBrewGhost_Init(x, 1);
-                a26 += 4;
-            } else {
-                t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
-                if (t2 == 0xCF8BB4B3u) {
-                    u8* x = *(u8**)(a27 + 0x94);
-                    *(u8**)(a25 + 0x10C) = x;
-                    MysticBrewGhost_Init(x, 2);
-                    a25 += 4;
-                } else {
-                    t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
-                    if (t2 == 0xD69085F2u) {
-                        u8* x = *(u8**)(a27 + 0x94);
-                        *(u8**)(a24 + 0xF4) = x;
-                        MysticBrewGhost_Init(x, 3);
-                        a24 += 4;
-                    }
-                }
-            }
-            a27 += 4;
-            break;
-        }
-        case 0xFD1C7B99u:
-            *(u32*)(obj + 0xF0) = 0x83B4950Au;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 1);
-            break;
-        case 0xD631285Au:
-            *(u32*)(obj + 0xF0) = 0x83B4950Au;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 2);
-            break;
-        case 0xCF2A191Bu:
-            *(u32*)(obj + 0xF0) = 0x83B4950Au;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 3);
-            break;
-        case 0x806B8FDCu:
-            *(u32*)(obj + 0xF0) = 0x83B4950Au;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BFBB0(p + 0x240, obj, 0);
-            break;
-        case 0x119F7A86u:
-        case 0x47C5DD00u:
-        case 0x3AB22945u:
-        case 0x08844BC7u: {
-            *(u32*)(obj + 0xF0) = 0x2A75F102u;
-            *(u8**)(a23 + 0x130) = obj;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            u8* o2 = *(u8**)(obj + 0x9C);
-            u32 t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
-            if (t2 == 0x3AB22945u) {
-                u8* x = *(u8**)(a23 + 0x130);
-                *(u8**)(a22 + 0x160) = x;
-                MysticBrewPowerUp_SetKind(x, 0);
-                a22 += 4;
-            } else {
-                t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
-                if (t2 == 0x119F7A86u) {
-                    u8* x = *(u8**)(a23 + 0x130);
-                    *(u8**)(a21 + 0x158) = x;
-                    MysticBrewPowerUp_SetKind(x, 1);
-                    a21 += 4;
-                } else {
-                    t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
-                    if (t2 == 0x08844BC7u) {
-                        u8* x = *(u8**)(a23 + 0x130);
-                        *(u8**)(a20 + 0x150) = x;
-                        MysticBrewPowerUp_SetKind(x, 2);
-                        a20 += 4;
-                    } else {
-                        t2 = (o2 != NULL) ? *(u32*)(o2 + 8) : 0;
-                        if (t2 == 0x47C5DD00u) {
-                            u8* x = *(u8**)(a23 + 0x130);
-                            *(u8**)(a19 + 0x168) = x;
-                            MysticBrewPowerUp_SetKind(x, 3);
-                            a19 += 4;
-                        }
-                    }
-                }
-            }
-            a23 += 4;
-            break;
-        }
-        case 0x7CA3BE1Cu:
-            *(u32*)(obj + 0xF0) = 0x2A75F102u;
-            *(u8**)(a18 + 0x170) = obj;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BE3A4(*(u8**)(a18 + 0x170));
-            a18 += 4;
-            break;
-        case 0x9E8C9E77u:
-            *(u32*)(obj + 0xF0) = 0x83B4950Au;
-            *(u8**)(p + 0x238) = obj;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            fn_800BF6FC(*(u8**)(p + 0x238));
-            break;
-        case 0xE59ED039u:
-            *(u32*)(obj + 0xF0) = 0x83B4950Au;
-            *(u8**)(p + 0x23C) = obj;
-            *(u32*)(obj + 0x15C) = *(u32*)(obj + 0x15C) | 0x400000u;
-            break;
-        case 0xD88D8126u:
-            *(u32*)(obj + 0xF0) = 0x83B4950Au;
-            break;
-        default: {
-            ScopedLock lock;
-            ScopedLockCtor(&lock);
-            (*(VFnInt*)(*(u8**)obj + 0x18))(obj, 1);
-            ScopedLockDtor(&lock, -1);
-            break;
-        }
-        }
-    }
 }
 
 // 0x800CF7E8

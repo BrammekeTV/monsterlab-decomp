@@ -20,29 +20,18 @@ void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, 
 s32     RaySceneTest(void* ray);                                                         // 0x80070458
 
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                          // 0x80209E70
-u32     RandomU32(void);                                                                 // 0x80143460
-
-void    operator_delete(void* p);                                                        // 0x801D426C
-u8*     GameEntity_Delete(u8* p, s32 del);                                                     // 0x80062CE0
 
 void*   fn_801D40E0(s32 n);                                                              // 0x801D40E0
 void*   fn_80209814(void* v);                                                            // 0x80209814
 
 BOOL    fn_80147554(s32 button);                                                         // 0x80147554
 
-void    GrowJuiceLauncher_Trigger(s32 a, u8* b);                                                       // 0x800AD29C
-
 extern u8  lbl_803C4298[];   // 0x803C4298
-
-extern u8  lbl_8035E378[];   // 0x8035E378 (vtable)
 
 extern f32 lbl_80346208[];   // 0x80346208
 extern f32 lbl_80346218[];   // 0x80346218
 
 extern f32 lbl_805FDB28;     // 0x805FDB28
-
-extern f32 lbl_805FDF98;     // 0x805FDF98
-extern f32 lbl_805FDFB4;     // 0x805FDFB4
 
 extern f32 lbl_805FE108;     // 0x805FE108
 extern f32 lbl_805FE11C;     // 0x805FE11C
@@ -50,22 +39,12 @@ extern f32 lbl_805FE148;     // 0x805FE148
 extern f64 lbl_805FE150;     // 0x805FE150 (double)
 extern f32 lbl_805FE158;     // 0x805FE158
 extern f32 lbl_805FE170;     // 0x805FE170
-extern f32 lbl_805FE178;     // 0x805FE178
-extern f32 lbl_805FE17C;     // 0x805FE17C
 
 // Clamp a RaySceneTest result to the 0..3 table range.
 static s32 ClampIdx3(s32 v) {
     if (v < 0) return 0;
     if (v > 3) return 3;
     return v;
-}
-
-// Sets the four flag bits the render/update code uses on a sub-object at +0x20.
-static void SetSubFlags(u8* sub) {
-    *(u32*)(sub + 0x20) |= 0x8000;
-    *(u32*)(sub + 0x20) |= 0x10000000;
-    *(u32*)(sub + 0x20) |= 0x4000;
-    *(u32*)(sub + 0x20) |= 0x10000000;
 }
 
 // Returns the zone record: *(gWorldState)->0x1A4 plus gZoneResourceSize bytes.
@@ -168,62 +147,6 @@ void fn_80095A3C(u8* arg0) {
     *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
 }
 
-// 0x800AA8C0
-// Picks one of six slot objects at random among those whose flag at +0x264 is clear, and calls GrowJuiceLauncher_Trigger on it.
-void GrowJuice_TriggerRandomLauncher(u8* arg0) {
-    s32 freeCount = 0;
-    for (s32 k = 0; k < 6; k++) {
-        if (*(s32*)(*(u8**)(arg0 + 0xFC + k * 4) + 0x264) == 0) freeCount++;
-    }
-    if (freeCount > 0) {
-        u32 pick = RandomU32() % (u32)freeCount;
-        for (s32 k = 0; k < 6; k++) {
-            if (*(s32*)(*(u8**)(arg0 + 0xFC + k * 4) + 0x264) == 0) {
-                if (pick == 0) {
-                    GrowJuiceLauncher_Trigger(*(s32*)(arg0 + 0x98 + k * 4), *(u8**)(arg0 + 0xFC + k * 4));
-                    return;
-                }
-                pick--;
-            }
-        }
-    }
-}
-
-// 0x800AB468
-// Moves the sub-object by arg1 times a constant along the direction from the reference point at +0x270..+0x278
-// (normalized), keeping the old position in +0x27C..+0x284, and sets the sub-object flags.
-void GrowJuiceProjectile_Advance(u8* arg0, f32 arg1) {
-    f32 dx = *(f32*)(arg0 + 0x264) - *(f32*)(arg0 + 0x270);
-    f32 dy = *(f32*)(arg0 + 0x268) - *(f32*)(arg0 + 0x274);
-    f32 dz = *(f32*)(arg0 + 0x26C) - *(f32*)(arg0 + 0x278);
-    u8* sub = *(u8**)(arg0 + 0x4);
-    f32 p0 = *(f32*)(sub + 0x0);
-    f32 p1 = *(f32*)(sub + 0x4);
-    f32 p2 = *(f32*)(sub + 0x8);
-    f32 s = lbl_805FDFB4 * arg1;
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    f32 nx;
-    f32 ny;
-    f32 nz;
-    if (len2 == lbl_805FDF98) {
-        nx = lbl_805FDF98;
-        ny = lbl_805FDF98;
-        nz = lbl_805FDF98;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        nx = dx * inv;
-        ny = dy * inv;
-        nz = dz * inv;
-    }
-    *(f32*)(arg0 + 0x27C) = p0;
-    *(f32*)(arg0 + 0x280) = p1;
-    *(f32*)(arg0 + 0x284) = p2;
-    *(f32*)(sub + 0x0) = p0 + nx * s;
-    *(f32*)(sub + 0x4) = p1 + ny * s;
-    *(f32*)(sub + 0x8) = p2 + nz * s;
-    SetSubFlags(*(u8**)(arg0 + 0x4));
-}
-
 // 0x800B4070
 // Finds how many whole steps of lbl_80346218 fit in the span from the table at lbl_80346208 for arg0's hit;
 // on success writes a signed step count (scaled by the sign of t) to *arg1 and returns 1.
@@ -285,43 +208,6 @@ void fn_800B5CB0(u8* arg0) {
         *(f32*)(arg0 + 0x2C) = lbl_805FE170;
         *(s32*)arg0 = 4;
     }
-}
-
-// 0x800B5F20
-// Initializes an object: sets its vtable, copies its position into the sub-object, and resets the
-// motion state. If arg1 > 0 the object is freed afterwards. Returns arg0.
-u8* ArmWrestleArm_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)arg0 = (void*)lbl_8035E378;
-        u8* sub = *(u8**)(arg0 + 0x4);
-        *(f32*)(sub + 0x0) = *(f32*)(arg0 + 0x264);
-        *(f32*)(sub + 0x4) = *(f32*)(arg0 + 0x268);
-        *(f32*)(sub + 0x8) = *(f32*)(arg0 + 0x26C);
-        SetSubFlags(*(u8**)(arg0 + 0x4));
-        *(f32*)(arg0 + 0x27C) = lbl_805FE178;
-        *(f32*)(arg0 + 0x280) = lbl_805FE178;
-        *(f32*)(arg0 + 0x284) = lbl_805FE178;
-        *(f32*)(arg0 + 0x288) = lbl_805FE17C;
-        *(f32*)(arg0 + 0x2C4) = lbl_805FE178;
-        *(f32*)(arg0 + 0x2CC) = lbl_805FE178;
-        *(f32*)(arg0 + 0x2D0) = lbl_805FE178;
-        *(s32*)(arg0 + 0x2B0) = 0;
-        *(s32*)(arg0 + 0x2B8) = -1;
-        *(s32*)(arg0 + 0x2C0) = -1;
-        *(s32*)(arg0 + 0x2F8) = -1;
-        *(s32*)(arg0 + 0x2FC) = -1;
-        *(s32*)(arg0 + 0x300) = -1;
-        *(s32*)(arg0 + 0x2B4) = 0;
-        u8* sub2 = *(u8**)(arg0 + 0x4);
-        *(f32*)(sub2 + 0xC) = lbl_805FE178;
-        *(f32*)(sub2 + 0x10) = *(f32*)(arg0 + 0x280);
-        *(f32*)(sub2 + 0x14) = *(f32*)(arg0 + 0x284);
-        *(f32*)(sub2 + 0x18) = *(f32*)(arg0 + 0x288);
-        SetSubFlags(*(u8**)(arg0 + 0x4));
-        GameEntity_Delete(arg0, 0);
-        if (arg1 > 0) operator_delete(arg0);
-    }
-    return arg0;
 }
 
 }  // extern "C"

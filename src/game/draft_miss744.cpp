@@ -12,17 +12,14 @@ struct StringTable {
 
 extern "C++" StringTable* gStringTable;       // 0x805FB910
 extern "C++" StringTable* gStringTable2;      // 0x805FB90C
-extern "C++" void* gEventMgr;                 // 0x805FB6C8
 
 extern "C" {
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-u32  RandomU32(void);                                                // 0x80143460
-s32  RaySceneTest(void* ray);                                        // 0x80070458
+
 u32  SaveHasBadge(u8* s, u32 badge);                                 // 0x80223308
 int  SysSprintf(char* buf, const char* fmt, ...);
 f32  cosf(f32 x);                                                    // 0x8033EC98 (MSL)
 f32  sinf(f32 x);                                                    // 0x8033F0A4 (MSL)
-s32  fn_800B66F0(u8* p, s32 mode);                                   // 0x800B66F0
+
 void fn_800DF7C4(u8* p, f32 dt);                                     // 0x800DF7C4
 s32  fn_800DECD8(u8* p, f32 dt);                                     // 0x800DECD8
 void fn_800E2E48(u8* p, f32 a, f32 b);                               // 0x800E2E48
@@ -33,9 +30,6 @@ void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458
 void fn_801ED788(f32* out, u8* a1);                                  // 0x801ED788
 f32  fn_801F60F8(f32 farg0, f32 farg1);                              // 0x801F60F8
 
-extern f32 lbl_80346038[];                  // 0x80346038 (per-difficulty table)
-extern f32 lbl_80346048[];                  // 0x80346048 (per-difficulty table)
-extern f32 lbl_80346208[];                  // 0x80346208 (per-difficulty table)
 extern u8 lbl_803C4298[];                   // 0x803C4298 (+8: camera object)
 extern const char lbl_80354800[];           // 0x80354800 "Not found"
 extern const char lbl_8035480C[];           // 0x8035480C "NOT FOUND"
@@ -70,71 +64,7 @@ static f32 NormalizeYaw(f32 a) {
     return v;
 }
 
-// Which side the steer value points to: 0 = dead zone, 1 = positive, 2 = negative.
-static s32 SteerSide(u8* p) {
-    f32 a = fabsf(*(f32*)(p + 0x2C4));
-    if (a < 0.011111111f * lbl_80346208[RaySceneTest(NULL)]) return 0;
-    return *(f32*)(p + 0x2C4) > 0.0f ? 1 : 2;
-}
-
 extern "C" {
-
-// 0x800B6E48
-// Steering/lean state machine (states 0 idle, 1 roll new target, 2 ease toward it) plus the
-// direction latch at +0x2B0.
-void ArmWrestleArm_UpdateLean(u8* arg0, f32 farg0) {
-    s32 state = *(s32*)(arg0 + 0x2B4);
-    *(f32*)(arg0 + 0x2A8) = *(f32*)(arg0 + 0x2A8) + farg0;
-    *(f32*)(arg0 + 0x2AC) = *(f32*)(arg0 + 0x2AC) + farg0;
-    switch (state) {
-    case 2: {
-        if (*(f32*)(arg0 + 0x2A8) >= lbl_80346038[RaySceneTest(NULL)]) {
-            f32 v = *(f32*)(arg0 + 0x29C);
-            v = v - (1.5f * v * farg0);
-            *(f32*)(arg0 + 0x29C) = v;
-            if (v <= 10.0f) {
-                *(s32*)(arg0 + 0x2B4) = 0;
-                *(f32*)(arg0 + 0x29C) = 0.0f;
-                *(f32*)(arg0 + 0x2AC) = 0.0f;
-            }
-        }
-        if (fn_800B66F0(arg0, 1) == 1) {
-            f32 v = *(f32*)(arg0 + 0x29C);
-            if (v > 0.0f) *(f32*)(arg0 + 0x29C) = v * -1.0f;
-        } else if (fn_800B66F0(arg0, 1) == 2) {
-            f32 v = *(f32*)(arg0 + 0x29C);
-            if (v < 0.0f) *(f32*)(arg0 + 0x29C) = v * -1.0f;
-        }
-        f32 v = *(f32*)(arg0 + 0x29C);
-        if (v > 0.0f) {
-            EventSend(gEventMgr, arg0, NULL, 0x82D4D48Fu, 0, 0, 1, 0);
-        } else if (v < 0.0f) {
-            EventSend(gEventMgr, arg0, NULL, 0x678C8AE2u, 0, 0, 1, 0);
-        }
-        f32 w = *(f32*)(arg0 + 0x29C);
-        if (w > -0.0001f && w < 0.0001f) {
-            EventSend(gEventMgr, arg0, NULL, 0xC1CFD89Fu, 0, 0, 1, 0);
-        }
-        break;
-    }
-    case 0:
-        EventSend(gEventMgr, arg0, NULL, 0xC1CFD89Fu, 0, 0, 1, 0);
-        if (*(f32*)(arg0 + 0x2AC) >= lbl_80346048[RaySceneTest(NULL)]) {
-            *(s32*)(arg0 + 0x2B4) = 1;
-        }
-        break;
-    case 1: {
-        u32 r = RandomU32();
-        *(f32*)(arg0 + 0x2A8) = 0.0f;
-        *(s32*)(arg0 + 0x2B4) = 2;
-        *(f32*)(arg0 + 0x29C) = 20.0f + 20.0f * (2.3283064e-10f * (f32)r);
-        break;
-    }
-    }
-    if (*(s32*)(arg0 + 0x2B0) != SteerSide(arg0)) {
-        *(s32*)(arg0 + 0x2B0) = SteerSide(arg0);
-    }
-}
 
 // 0x800DFC44
 // Moves the object along its velocity rotated by the orientation quaternion (q * v * q^-1) and

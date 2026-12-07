@@ -11,8 +11,6 @@ extern "C++" void* gEventMgr;       // 0x805FB6C8
 
 extern void* lbl_805FBBAC;          // 0x805FBBAC (voice SFX handle)
 
-extern u8 lbl_8035E2B8[];           // 0x8035E2B8 (vtable)
-
 extern f32 lbl_80346BD0[];          // 0x80346BD0 (per-ray-result float table)
 
 extern f32 lbl_805FE0B0;            // 0x805FE0B0 (lower clamp)
@@ -35,7 +33,6 @@ typedef f32 (*VFnObjRetF32)(u8*);
 typedef u8* (*VFnObjRetPtr)(u8*);
 
 extern "C" {
-void  operator_delete(void* p);                                        // 0x801D426C
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);          // 0x80209E70
@@ -44,19 +41,12 @@ u32   RandomU32(void);                                                 // 0x8014
 
 f64   fn_8033E8EC(f64 x);                                              // atan
 
-void  ExperimentBase_Delete(u8* p, s32 a);                                       // 0x8006FAF4
 u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
 void  fn_800A17A0(u8* p);                                              // 0x800A17A0
 void  GrowJuice_SendEventOnce(u8* obj, u32 hash);                                  // 0x800A7D88
 void  GrowJuiceHeart_UpdateStage(u8* p);                                              // 0x800B1D98
 s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
-void  ArmWrestle_Shutdown(u8* p);                                              // 0x800B3180
-u8*   fn_800B59A8(u8* p, s32 del);                                     // 0x800B59A8
 
-u8*   fn_801F6238(u8* p, s32 del);                                     // 0x801F6238
-
-u8*   fn_801F9598(u8* p, s32 del);                                     // 0x801F9598
-u8*   fn_801FA048(u8* p, s32 del);                                     // 0x801FA048
 void* fn_801D40E0(s32 n);                                              // 0x801D40E0
 void* fn_80209814(void* v);                                            // 0x80209814
 void  fn_8016A3F8(u8* p);                                              // 0x8016A3F8
@@ -157,26 +147,6 @@ void fn_800A5ED8(u8* arg0) {
     *(s32*)(arg0 + 0x15C) |= 0x600000;
     SetPropState(arg0, (u32)RandomU32() % (u32)*(s32*)(arg0 + 0x1A4), 0);
     *(u8*)(arg0 + 0x266) = 1;
-}
-
-// 0x800B268C
-// Deleting destructor: sets the vtable, runs the base and member destructors, frees if del > 0.
-u8* ArmWrestle_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        *(void**)(arg0 + 0x4) = lbl_8035E2B8;
-        ArmWrestle_Shutdown(arg0);
-        fn_800B59A8(arg0 + 0x620, -1);
-        fn_801FA048(arg0 + 0x514, -1);
-        fn_801F9598(arg0 + 0x460, -1);
-        fn_801FA048(arg0 + 0x360, -1);
-        fn_801F9598(arg0 + 0x2AC, -1);
-        fn_801F6238(arg0 + 0x1F0, -1);
-        ExperimentBase_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x8018BF60

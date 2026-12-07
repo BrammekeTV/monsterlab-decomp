@@ -7,27 +7,16 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Globals defined in C++ files.
-extern "C++" void* gEventMgr;                // 0x805FB6C8
 extern u8* lbl_805FB120;                     // 0x805FB120 (tracked actor)
 
 extern "C" {
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
+
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);   // 0x80143CA8
 u32   RandomU32(void);                                         // 0x80143460
 s32   RaySceneTest(void* ray);                                 // 0x80070458 (ignores its argument)
 int   SysSprintf(char* buf, const char* fmt, ...);             // 0x80142EF8
 s32   fn_80099AD8(void);                                       // 0x80099AD8
-void  fn_800AA7A8(u8* p);                                      // 0x800AA7A8
-void  GrowJuice_TriggerRandomLauncher(u8* p);                                      // 0x800AA8C0
-void  GrowJuiceSeed_Update(u8* p, f32 dt);                              // 0x800AC0F0
-void  fn_800AE3A8(f32 dt);                                     // 0x800AE3A8
-void  GrowJuiceWeapon_UpdateRounds(u8* p, f32 dt);                              // 0x800AFBEC
-void  GrowJuiceWeapon_AimAt(u8* arg0, u8* arg1);                         // 0x800AFF8C
-void  GrowJuiceWeapon_UpdateAim(u8* p, f32 angle);                           // 0x800B0118
-void  GrowJuiceWeaponBase_UpdateReload(u8* p);                              // 0x800B0D08
-void  GrowJuiceWeaponBase_UpdateAim(u8* p, f32 angle);                           // 0x800B10BC
-void  GrowJuiceHeart_UpdateLevel(u8* p, f32 dt);                              // 0x800B1674
+
 void  fn_800B4664(u8* p, f32 dt);                              // 0x800B4664
 void  ArmWrestleArm_UpdateState(u8* p, f32 dt);                              // 0x800B63F4
 s32   fn_800B6848(u8* p);                                      // 0x800B6848
@@ -48,10 +37,8 @@ void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                     
 void  ArmWrestleMechArm_SetState(u8* arg0, s32 arg1, f32 farg0, f32 farg1);   // 0x800B8A68
 u8*   fn_800C2028(u8* a0);                                     // 0x800C2028
 u32   fn_800C2618(u8* a3, s32 a4);                             // 0x800C2618 (really returns a pointer)
-void  fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
+
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180 (rotate quat about axis)
-void  fn_801B6F34(u8* p);                                      // 0x801B6F34
-void  fn_801B7020(u8* p);                                      // 0x801B7020
 
 f32   fn_8033F200(f32 a, f32 b);                               // 0x8033F200 (fmod)
 
@@ -60,10 +47,7 @@ extern f32 lbl_803463C8[];   // 0x803463C8
 extern f32 lbl_803463D8[];   // 0x803463D8
 extern f32 lbl_803463E8[];   // 0x803463E8
 extern f32 lbl_80346098[];   // 0x80346098
-extern f32 lbl_80346D00[];   // 0x80346D00
-extern f32 lbl_80346D10[];   // 0x80346D10
-extern f32 lbl_80346D20[];   // 0x80346D20
-extern f32 lbl_80346D30[];   // 0x80346D30
+
 extern u8  lbl_8035E138[];   // 0x8035E138 (format strings)
 extern u8  lbl_803C4298[];   // 0x803C4298
 extern f32 lbl_805FDCCC;     // 0.0f
@@ -76,14 +60,9 @@ extern s32 lbl_805FDD04;     // 0x805FDD04
 
 extern f32 lbl_805FDF18;     // 0.0f
 extern f32 lbl_805FDF1C;     // 1.0f
-extern f32 lbl_805FDF50;     // 6.5f
-extern f32 lbl_805FDF80;     // 2^-32
+
 extern f32 lbl_805FDF90;     // 0.01f
-extern f32 lbl_805FE280;     // 0.0f
-extern f32 lbl_805FE288;     // 2^-32
-extern f32 lbl_805FE28C;     // -1.0f
-extern f32 lbl_805FE290;     // 2.0f
-extern f32 lbl_805FE2A8;     // 1.0f
+
 }
 
 typedef u8* (*SpawnFn)(u8*);
@@ -184,53 +163,6 @@ u8* fn_8009B7A8(u8* arg0, u8* arg1) {
     }
     *(f32*)(obj + 0x2B4) = fn_8033F200(yaw + *(f32*)(elem + 0x2B4), (f32)lbl_805FDCD8);
     return obj;
-}
-
-// 0x800AA094
-// Per-frame update of a guide object: ticks the 14 + 10 child parts, updates the two sub
-// objects and counts down the two timers (+0x154 reroll timer, +0x158 blink timer).
-void GrowJuice_UpdateObjects(u8* arg0, f32 dt) {
-    for (s32 i = 0; i < 0xE; i++) {
-        GrowJuiceSeed_Update(*(u8**)(arg0 + 0xE0 + i * 4), dt);
-        fn_801B7020(*(u8**)(arg0 + 0xE0 + i * 4));
-    }
-    GrowJuiceHeart_UpdateLevel(*(u8**)(arg0 + 0x94), dt);
-    GrowJuiceWeapon_UpdateAim(*(u8**)(arg0 + 0xB0), *(f32*)(arg0 + 0x71C));
-    f32 pos[3];
-    pos[0] = *(f32*)(arg0 + 0x6AC);
-    pos[1] = *(f32*)(arg0 + 0x6B0);
-    pos[2] = *(f32*)(arg0 + 0x6B4);
-    GrowJuiceWeapon_AimAt(*(u8**)(arg0 + 0xB0), (u8*)pos);
-    GrowJuiceWeapon_UpdateRounds(*(u8**)(arg0 + 0xB0), dt);
-    GrowJuiceWeaponBase_UpdateAim(*(u8**)(arg0 + 0xB4), *(f32*)(arg0 + 0x71C));
-    GrowJuiceWeaponBase_UpdateReload(*(u8**)(arg0 + 0xB4));
-    for (s32 i = 0; i < 0xA; i++) {
-        fn_801B7020(*(u8**)(arg0 + 0xB8 + i * 4));
-    }
-    fn_800AE3A8(dt);
-
-    f32 t = *(f32*)(arg0 + 0x154) - dt;
-    *(f32*)(arg0 + 0x154) = t;
-    if (t <= lbl_805FDF18) {
-        // Reroll the timer with a random value between two table entries.
-        if (*(f32*)(arg0 + 0x150) <= lbl_805FDF18) {
-            f32 hi = lbl_80346D30[RaySceneTest(NULL)];
-            f32 lo = lbl_80346D20[RaySceneTest(NULL)];
-            *(f32*)(arg0 + 0x154) = lo + (hi - lo) * (lbl_805FDF80 * (f32)RandomU32());
-        } else {
-            f32 hi = lbl_80346D10[RaySceneTest(NULL)];
-            f32 lo = lbl_80346D00[RaySceneTest(NULL)];
-            *(f32*)(arg0 + 0x154) = lo + (hi - lo) * (lbl_805FDF80 * (f32)RandomU32());
-        }
-        fn_800AA7A8(arg0);
-    }
-
-    f32 t2 = *(f32*)(arg0 + 0x158) - dt;
-    *(f32*)(arg0 + 0x158) = t2;
-    if (t2 <= lbl_805FDF18) {
-        *(f32*)(arg0 + 0x158) = lbl_805FDF50;
-        GrowJuice_TriggerRandomLauncher(arg0);
-    }
 }
 
 // 0x800AA2D0
@@ -371,89 +303,6 @@ void fn_800B5478(u8* arg0, f32 dt) {
     f32 s1 = fn_800B71A0(*(u8**)(arg0 + 0x94));
     SysSprintf((char*)(arg0 + 0x998), (const char*)(lbl_8035E138 + 0x158), s1, s2, s3);
 #undef WSLOT
-}
-
-// 0x800BCC24
-// Spawns/places an effect object at pos with a random initial direction (+0x280) and an
-// orientation quat facing away from ref's position, then notifies it (event 0x3ABE6EA2).
-void MysticBrewGhost_Spawn(u8* arg0, f32* arg1, u8* arg2) {
-    f32 px = arg1[0];
-    f32 py = arg1[1];
-    f32 pz = arg1[2];
-    u8* t = *(u8**)(arg0 + 0x4);
-    *(u8*)(arg0 + 0x298) = 1;
-    *(f32*)(t + 0x0) = px;
-    *(f32*)(t + 0x4) = py;
-    *(f32*)(t + 0x8) = pz;
-    MarkXformDirty(*(u8**)(arg0 + 0x4));
-    *(u8**)(arg0 + 0x2A0) = arg2;
-    *(f32*)(arg0 + 0x28C) = px;
-    *(f32*)(arg0 + 0x290) = py;
-    *(f32*)(arg0 + 0x294) = pz;
-
-    // Random vector in [-1, 1]^3, then normalised (zero stays zero).
-    f32 rz = lbl_805FE28C + lbl_805FE290 * (lbl_805FE288 * (f32)RandomU32());
-    f32 ry = lbl_805FE28C + lbl_805FE290 * (lbl_805FE288 * (f32)RandomU32());
-    f32 rx = lbl_805FE28C + lbl_805FE290 * (lbl_805FE288 * (f32)RandomU32());
-    *(f32*)(arg0 + 0x284) = ry;
-    *(f32*)(arg0 + 0x288) = rz;
-    *(f32*)(arg0 + 0x280) = rx;
-    f32 n[3];
-    f32 sq = rz * rz + (rx * rx + ry * ry);
-    if (lbl_805FE280 == sq) {
-        n[2] = lbl_805FE280;
-        n[1] = lbl_805FE280;
-        n[0] = lbl_805FE280;
-    } else {
-        f32 inv = 1.0f / sqrtf(sq);   // original: frsqrte with two Newton steps
-        n[0] = rx * inv;
-        n[1] = ry * inv;
-        n[2] = rz * inv;
-    }
-    *(f32*)(arg0 + 0x280) = n[0];
-    *(f32*)(arg0 + 0x288) = n[2];
-    *(f32*)(arg0 + 0x284) = n[1];
-
-    // Unit vector from ref's position to pos.
-    u8* rp = *(u8**)(arg2 + 0x4);
-    f32 dx = arg1[0] - *(f32*)(rp + 0x0);
-    f32 dy = arg1[1] - *(f32*)(rp + 0x4);
-    f32 dz = arg1[2] - *(f32*)(rp + 0x8);
-    f32 d[3];
-    f32 sq2 = dz * dz + (dx * dx + dy * dy);
-    if (lbl_805FE280 == sq2) {
-        d[2] = lbl_805FE280;
-        d[1] = lbl_805FE280;
-        d[0] = lbl_805FE280;
-    } else {
-        f32 inv = 1.0f / sqrtf(sq2);
-        d[0] = dx * inv;
-        d[1] = dy * inv;
-        d[2] = dz * inv;
-    }
-
-    f32 q[4];
-    f32 side[3];
-    if (arg1[0] < *(f32*)(*(u8**)(arg2 + 0x4) + 0x0)) {
-        side[0] = lbl_805FE2A8 * d[2] - lbl_805FE280 * d[1];
-        side[1] = lbl_805FE280 * d[0] - lbl_805FE280 * d[2];
-        side[2] = lbl_805FE280 * d[1] - lbl_805FE2A8 * d[0];
-    } else {
-        side[0] = d[1] * lbl_805FE280 - d[2] * lbl_805FE2A8;
-        side[1] = d[2] * lbl_805FE280 - d[0] * lbl_805FE280;
-        side[2] = d[0] * lbl_805FE2A8 - d[1] * lbl_805FE280;
-    }
-    fn_801458B0(q, d, side);
-
-    u8* o = *(u8**)(arg0 + 0x4);
-    *(f32*)(o + 0xC) = q[0];
-    *(f32*)(o + 0x10) = q[1];
-    *(f32*)(o + 0x14) = q[2];
-    *(f32*)(o + 0x18) = q[3];
-    MarkXformDirty(*(u8**)(arg0 + 0x4));
-    EventSend(gEventMgr, arg0, NULL, 0x3ABE6EA2u, 0, 0, 1, 0);
-    fn_801B6F34(arg0);
-    *(f32*)(arg0 + 0x268) = lbl_805FE280;
 }
 
 }  // extern "C"

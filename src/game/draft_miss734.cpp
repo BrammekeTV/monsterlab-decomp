@@ -8,18 +8,15 @@ extern "C" {
 
 extern "C" {
 void EntitySyncTransform(void* entity, int a);                                                  // 0x801B4F4C
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);     // 0x801BA190
+
 void QuatFromMtx(Quat* out, const f32 m[12]);                                                   // 0x801456E4
 void fn_801455E0(f32* out, u8* quat);                                                           // 0x801455E0
-void fn_80146180(void* quat, const Vec3* axis, f32 angle);                                      // 0x80146180 (rotate quat about axis)
-u8*  fn_8006FBDC(void);                                                                         // 0x8006FBDC
-u8*  MysticBrew_FindFreeProjectile(u8* mgr);                                                                      // 0x800BC6BC
+
 void fn_800C176C(f32* out, u8* obj);                                                            // 0x800C176C
 u8*  fn_800C2FF0(u8* p);                                                                        // 0x800C2FF0
-void fn_801B6F34(u8* p);                                                                        // 0x801B6F34
+
 void fn_801EC080(u8* a, u8* b);                                                                 // 0x801EC080
 }
-extern "C++" void* gEventMgr;                                                                   // 0x805FB6C8
 
 typedef f32 (*DurFn)(u8*);
 typedef void (*EvalFn)(f32*, u8*, f32);
@@ -92,61 +89,6 @@ static u8* RingStepBack(u8* ring) {
 }
 
 extern "C" {
-
-// 0x800BF370
-// Spawns a projectile object: copies the owner's aim quat rotated about +Y by farg0, copies
-// owner fields, sets its direction (owner vec at +0x264 length * aim axis) and position
-// (arg1 + axis * farg1), then sends the spawn event. Returns 1 if spawned, 0 if no slot.
-s32 MysticBrewProjectile_SpawnChild(u8* arg0, f32* arg1, f32 farg0, f32 farg1) {
-    u8* mgr = fn_8006FBDC();
-    u8* obj = MysticBrew_FindFreeProjectile(mgr);
-    if (obj == NULL) return 0;
-
-    f32 q[4];
-    u8* ownerXf = *(u8**)(arg0 + 0x4);
-    q[0] = *(f32*)(ownerXf + 0xC);
-    q[1] = *(f32*)(ownerXf + 0x10);
-    q[2] = *(f32*)(ownerXf + 0x14);
-    q[3] = *(f32*)(ownerXf + 0x18);
-    Vec3 up = { 0.0f, 1.0f, 0.0f };
-    fn_80146180(q, &up, farg0);
-
-    u8* xf = *(u8**)(obj + 0x4);
-    *(f32*)(xf + 0xC) = q[0];
-    *(f32*)(xf + 0x10) = q[1];
-    *(f32*)(xf + 0x14) = q[2];
-    *(f32*)(xf + 0x18) = q[3];
-    MarkXformDirty(*(u8**)(obj + 0x4));
-
-    *(s32*)(obj + 0x290) = *(s32*)(arg0 + 0x290);
-    *(f32*)(obj + 0x288) = *(f32*)(arg0 + 0x288);
-
-    Vec3 axis = QuatGetAxisY((const Quat*)q);
-
-    f32 vx = *(f32*)(arg0 + 0x264);
-    f32 vy = *(f32*)(arg0 + 0x268);
-    f32 vz = *(f32*)(arg0 + 0x26C);
-    f32 lenSq = vz * vz + (vx * vx + vy * vy);
-    f32 len = 0.0f;
-    if (lenSq > 0.0f) len = sqrtf(lenSq);
-
-    *(f32*)(obj + 0x264) = axis.x * len;
-    *(f32*)(obj + 0x268) = axis.y * len;
-    *(f32*)(obj + 0x26C) = axis.z * len;
-
-    f32 ox = arg1[0] + axis.x * farg1;
-    f32 oy = arg1[1] + axis.y * farg1;
-    f32 oz = arg1[2] + axis.z * farg1;
-    xf = *(u8**)(obj + 0x4);
-    *(f32*)(xf + 0x0) = ox;
-    *(f32*)(xf + 0x4) = oy;
-    *(f32*)(xf + 0x8) = oz;
-    MarkXformDirty(*(u8**)(obj + 0x4));
-
-    EventSend(gEventMgr, obj, NULL, 0x96C877C4u, 0, 0, 1, 0);
-    fn_801B6F34(obj);
-    return 1;
-}
 
 // 0x800C180C
 // Concatenates the 3x4 matrix at entry+0x38 (entry = table at +0x98 of arg1, index +0x268, stride

@@ -10,12 +10,9 @@ extern "C" {
 
 s32   RaySceneTest(void* ray);                                                                // 0x80070458 (ignores its argument)
 
-void  ArmWrestleArm_UpdateTilt(u8* p, f32 dt);                                                             // 0x800B6A88
-void  ArmWrestleArm_UpdateLean(u8* p, f32 dt);                                                             // 0x800B6E48
 s32   fn_800B964C(u8* obj);                                                                   // 0x800B964C
 f32   fn_800B9914(u8* obj);                                                                   // 0x800B9914
 
-extern f32 lbl_80346098[];      // 0x80346098 (f32 table indexed by RaySceneTest)
 extern f32 lbl_80346208[];      // 0x80346208 (f32 table indexed by RaySceneTest)
 
 }
@@ -30,30 +27,6 @@ extern "C" {
 s32 fn_800A9508(u8* arg0) {
     u8* sub = *(u8**)(arg0 + 0x6A4);
     return (*(VirtIntFn*)(*(u8**)(sub + 0x138) + 0x30))(sub, 2);
-}
-
-// 0x800B63F4
-// Per-frame update of the two timers at +0x2D4/+0x2D8: when flag +0x2CC or +0x2D0 is set, enters state 3 (timers
-// reset), and leaves it (state 0, flags cleared) once a timer exceeds its table limit. Then runs
-// ArmWrestleArm_UpdateTilt and advances the clock at +0x304 by dt.
-void ArmWrestleArm_UpdateState(u8* arg0, f32 farg0) {
-    ArmWrestleArm_UpdateLean(arg0, farg0);
-    if (*(f32*)(arg0 + 0x2CC) >= 1.0f || *(f32*)(arg0 + 0x2D0) >= 1.0f) {
-        if (*(s32*)(arg0 + 0x2B4) != 3) {
-            *(s32*)(arg0 + 0x2B4) = 3;
-            *(f32*)(arg0 + 0x2D4) = 0.0f;
-            *(f32*)(arg0 + 0x2D8) = 0.0f;
-        } else {
-            if ((*(f32*)(arg0 + 0x2CC) >= 1.0f && *(f32*)(arg0 + 0x2D4) > lbl_80346098[RaySceneTest(NULL /* stale r3 */)])
-                || (*(f32*)(arg0 + 0x2D0) >= 1.0f && *(f32*)(arg0 + 0x2D8) > lbl_80346098[RaySceneTest(NULL /* stale r3 */)])) {
-                *(s32*)(arg0 + 0x2B4) = 0;
-                *(f32*)(arg0 + 0x2CC) = 0.0f;
-                *(f32*)(arg0 + 0x2D0) = 0.0f;
-            }
-        }
-    }
-    ArmWrestleArm_UpdateTilt(arg0, farg0);
-    *(f32*)(arg0 + 0x304) = *(f32*)(arg0 + 0x304) + farg0;
 }
 
 // 0x800B66F0
