@@ -420,6 +420,11 @@ def main():
     layout = []                                          # (addr, size, kind)
     kinds = collections.Counter()
     data_syms = sorted((s[1], n, s) for n, s in syms.items() if s[2] == "object" and s[0] in INIT_DATA and s[3])
+    # An override that matches nothing (a symbol was renamed) would silently byte-swap the data wrongly.
+    known = {n for _, n, _ in data_syms} | {f"0x{a:08X}" for a, _, _ in data_syms}
+    dead = sorted(set(overrides) - known)
+    if dead:
+        sys.exit("port_link: port_data.txt entries that match no data symbol: " + ", ".join(dead))
     for addr, name, (sec, _, _, size, hint) in data_syms:
         ov = overrides.get(name) or overrides.get(f"0x{addr:08X}")
         if ov:
