@@ -309,7 +309,8 @@ plays, on top of (or instead of, with flag 1) the clip the game plays: tracks of
 from the impact (negative before it), a turn in degrees about the bone's own x, y and z and a move in the parent's
 units. Between keys the port eases (smoothstep); before the first and after the last key it holds; it blends in
 and out over `blend` frames. Up to 64 bones and 4096 keys. The black hole's Singularity Beam
-(`tools/mods/blackhole/make_beam.py`, `ANIM`) is the example of both blocks; `build_mod.py`'s header has the format.
+is the example of both blocks: its timeline and keys are in `tools/mods/blackhole/blackhole.json`, the mesh is
+made by `make_beam.py`, and `build_mod.py`'s header has the binary format.
 
 `tools/mods/blackhole` is the worked example (a black hole head). One command builds the whole mod into
 `build/pc/mods/BlackHoleHead`:
@@ -318,8 +319,19 @@ and out over `blend` frames. Up to 64 bones and 4096 keys. The black hole's Sing
 python tools/mods/blackhole/build_mod.py
 ```
 
-It writes the `.part` file (its header describes the format), the icons and the patch, and the
-README says how a part is stored and what does not work yet (no icon of its own, no model on the exploration
+What the mod is made of:
+
+| | where | what |
+|---|---|---|
+| the part | `blackhole.json`, `part` | names of the four tiers, strength and health, description, the two attacks |
+| Singularity Beam | `blackhole.json`, `part.attacks[0]` | its own action row: a copy of Sea Splatter (row 24) with 122 damage, 20 energy, `"targets": "all"` |
+| its effect | `blackhole.json`, `attack_effects[0].timeline`; mesh and picture from `make_beam.py` | wind-up 0-12, grow 12-16, impact from 16 (on the game's impact), fire to 60, recover to 75 |
+| its animation | `blackhole.json`, `attack_effects[0].animation` | 14 keys on bone 2 (the skull), frames -96 to 59 around the impact |
+| Gravity Pull | `blackhole.json`, `part.attacks[1]` | a copy of Chomp (row 46), 168 damage, 20 energy, the template's own animation |
+| the model | `make_assets.py`, placed by `build_mod.py` (`SCALE`, `OFFSET`) | core, projector, disc, halo, drawn over the template head `p_hd_sha002` |
+
+`blackhole.json`'s layout, key by key, is in the mod's README ("The mod's data"). The build writes the `.part` file
+(its header describes the format), the icons and the patch, and the README says how a part is stored and what does not work yet (no icon of its own, no model on the exploration
 map).
 
 A part's pictures (lab, I.G.O.R.) are `mods/<mod name>/icons/<model key>.png` (64x64) and `<model key>_h.png`

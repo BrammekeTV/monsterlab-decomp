@@ -1,0 +1,44 @@
+{
+  "format": "blackhole-mod 1: tools/mods/blackhole/README.md, \"The mod's data\"",
+  "part": {
+    "id": "head",
+    "key": "p_hd_sha077",
+    "names": ["Black Hole", "Dense Black Hole", "Massive Black Hole", "Supermassive Black Hole"],
+    "description": "A black hole where a head should be.",
+    "stats": {"@0x44": 14, "@0x42": 35, "@0x40": 62, "@0x48": 86, "@0x46": 210},
+    "attacks": [
+      {"slot": 1, "copy": 24, "name": "Singularity Beam", "targets": "all", "set": {"@0x0E": 122, "@0x10": 20}},
+      {"slot": 2, "copy": 46, "name": "Gravity Pull", "set": {"@0x0E": 168, "@0x10": 20}}
+    ]
+  },
+  "attack_effects": [
+    {
+      "slot": 1,
+      "name": "Singularity Beam",
+      "timeline": {"windup_end": 12, "grow": [12, 16], "impact": 16, "fire_end": 60, "recover_end": 75},
+      "head_light_scroll": [0.15, 0.0],
+      "animation": {
+        "flags": 1,
+        "blend": 8,
+        "tracks": [
+          {"bone": 2, "keys": [
+            {"frame": -96, "turn": [0, 0, 0],    "move": [0, 0, 0],            "note": "rest: as the game has it"},
+            {"frame": -60, "turn": [-8, 0, 4],   "move": [0, -0.08, 0.06],     "note": "gathers: leans back and rises"},
+            {"frame": -36, "turn": [-12, 0, -4], "move": [0, -0.14, 0.10]},
+            {"frame": -16, "turn": [-18, 0, 0],  "move": [0, -0.24, 0.16],     "note": "the wind-up: coiled"},
+            {"frame": -5,  "turn": [-22, 0, 0],  "move": [0, -0.28, 0.18]},
+            {"frame": -1,  "turn": [10, 0, 0],   "move": [0, 0.24, 0.0],       "note": "thrown forward as the beam reaches out"},
+            {"frame": 4,   "turn": [6, 0, 0],    "move": [0, 0.16, 0.02],      "note": "recoil while it fires, shaking"},
+            {"frame": 10,  "turn": [8, 0, 4],    "move": [0.05, 0.20, 0.0]},
+            {"frame": 16,  "turn": [5, 0, -4],   "move": [-0.05, 0.17, 0.02]},
+            {"frame": 22,  "turn": [8, 0, 4],    "move": [0.05, 0.20, 0.0]},
+            {"frame": 28,  "turn": [5, 0, -4],   "move": [-0.05, 0.17, 0.02]},
+            {"frame": 34,  "turn": [7, 0, 3],    "move": [0.03, 0.18, 0.0]},
+            {"frame": 44,  "turn": [3, 0, 0],    "move": [0, 0.10, 0.0],       "note": "the beam fades: back to rest"},
+            {"frame": 59,  "turn": [0, 0, 0],    "move": [0, 0, 0]}
+          ]}
+        ]
+      }
+    }
+  ]
+}

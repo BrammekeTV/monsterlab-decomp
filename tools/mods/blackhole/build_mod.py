@@ -99,17 +99,14 @@ def to_bone(v):
     v = np.asarray(v, dtype=float)
     return np.stack([-v[..., 0], v[..., 2], v[..., 1]], axis=-1)
 
-# The part's values (columns by byte offset in the row, include/game/part.h). The rank a tier asks for is the first
-# whose limit is at least its strength (src/game/monster.cpp; rank 0 allows 15). The template's own are rank 5 and up;
-# these are those of an early head.
-STATS = {"@0x44": 14, "@0x42": 35, "@0x40": 62, "@0x48": 86,     # strength of tiers 1 to 4, percent
-         "@0x46": 210}                                           # health
-# Two attacks under the mod's own names. A head only has the animations of the clips in its own data, and the model is
-# drawn over the template's: so both are attacks the template can play (Sea Splatter's spray and a Chomp's lunge; it has
-# none for an optical beam or a roar). Copied by row of the action table; @0x0E damage, @0x10 energy cost.
-ATTACKS = ({"slot": 1, "copy": 24, "name": "Singularity Beam", "targets": "all", "set": {"@0x0E": 122, "@0x10": 20}},   # Sea Splatter
-           {"slot": 2, "copy": 46, "name": "Gravity Pull", "set": {"@0x0E": 168, "@0x10": 20}})       # Chomp
-DESCRIPTION = "A black hole where a head should be."
+# The mod's data: the part's names, values and attacks, and each attack's effect timeline and animation
+# (blackhole.json, its format in README.md, "The mod's data"). Edit that file, not these names.
+DATA = make_beam.DATA
+assert DATA["part"]["key"] == KEY
+NAMES = tuple(DATA["part"]["names"])                             # tiers 1 to 4
+STATS = DATA["part"]["stats"]
+ATTACKS = DATA["part"]["attacks"]
+DESCRIPTION = DATA["part"]["description"]
 
 
 def string_hash(s):
@@ -176,24 +173,32 @@ def main():
         build(a)
 
 
+def attack_effect(slot):
+    """The entry of blackhole.json's attack_effects for attack `slot`."""
+    return next(e for e in DATA["attack_effects"] if e["slot"] == slot)
+
+
 def anim_block(slot):
-    """The head's own animation of the Singularity Beam (make_beam.ANIM) as a block of kind 4, for attack `slot`."""
+    """Attack `slot`'s own animation (blackhole.json, attack_effects[].animation) as a block of kind 4."""
+    a = attack_effect(slot)["animation"]
     tracks, keys = bytearray(), bytearray()
     n = 0
-    for bone, ks in sorted(make_beam.ANIM.items()):
-        tracks += struct.pack("<III", bone, n, len(ks))
-        for frame, rot, move in ks:
-            keys += struct.pack("<7f", frame, *rot, *move)
+    for t in sorted(a["tracks"], key=lambda t: t["bone"]):
+        ks = t["keys"]
+        assert all(p["frame"] < q["frame"] for p, q in zip(ks, ks[1:])), "keys out of order on bone %d" % t["bone"]
+        tracks += struct.pack("<III", t["bone"], n, len(ks))
+        for k in ks:
+            keys += struct.pack("<7f", k["frame"], *k["turn"], *k["move"])
         n += len(ks)
-    return block(4, slot, struct.pack("<IIIf", len(make_beam.ANIM), n, make_beam.ANIM_FLAGS, make_beam.ANIM_BLEND) + tracks + keys)
+    return block(4, slot, struct.pack("<IIIf", len(a["tracks"]), n, a["flags"], a["blend"]) + tracks + keys)
 
 
 def effect_block(assets, slot, origin):
     """The Singularity Beam (make_beam.py) as a block of kind 3, for attack `slot`."""
     with open(os.path.join(assets, "effects", "singularity_beam.json")) as f:
         m = json.load(f)
-    with open(os.path.join(assets, "effects", "singularity_beam_attack.json")) as f:
-        t = {p["name"]: p for p in json.load(f)["phases"]}
+    fx = attack_effect(slot)
+    t = fx["timeline"]
     centre = np.array(m["centre"])
     pos = (np.array(m["positions"]) - centre) * SCALE
     billboard = {g for light in m["light"] if light["billboard"] for g in light["groups"]}
@@ -218,11 +223,11 @@ def effect_block(assets, slot, origin):
     with Image.open(os.path.join(assets, "effects", "bho_fx_01.png")) as img:
         tex = cmpr_chain(img)
     assert len(tex) == TEX_BYTES
-    timeline = (t["windup"]["frames"][1], *t["fire"]["grow_along_forward"]["frames"], t["fire"]["impact_visible_from"],
-                t["fire"]["frames"][1], t["recover"]["frames"][1])
+    timeline = (t["windup_end"], *t["grow"], t["impact"], t["fire_end"], t["recover_end"])
+    assert all(p <= q for p, q in zip(timeline, timeline[1:])), "the timeline's frames must not go back"
     length = (m["tip"] - centre[2]) * SCALE                          # the tip from the core's centre
     head = struct.pack("<4I6f2f3ff", len(verts), nstrips, len(groups), len(tex), *timeline,
-                       *t["windup"]["head_light_scroll"]["to"], *origin, length)
+                       *fx["head_light_scroll"], *origin, length)
     return block(3, slot, head + bytes(grp) + bytes(strips) + bytes(verts) + tex)
 
 

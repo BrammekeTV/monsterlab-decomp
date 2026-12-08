@@ -18,8 +18,9 @@ four tiers), but **nobody is given one yet**: see "Owning it".
 
 | File | What |
 |---|---|
+| `blackhole.json` | **the mod's data**: the part's names, values and attacks, and each attack's effect timeline and animation ("The mod's data" below). Edit this, not the scripts |
 | `icon.png` | the part's own icon (512x512, transparent); the build scales it to 64 and 256. Without it one is drawn |
-| `make_beam.py` | run by `build_mod.py`: the Singularity Beam (the first attack's effect, the user's design): its mesh, its 256x256 picture and its timing |
+| `make_beam.py` | run by `build_mod.py`: the Singularity Beam (the first attack's effect, the user's design): its mesh and its 256x256 picture (its timing and animation are in `blackhole.json`) |
 | `make_assets.py` | run by `build_mod.py`; draws from code: the 256x256 colour and gloss sheets, the 64x64 and 256x256 part icons, the model (core, projector, disc, halo) as `.obj` and `.json` |
 | `build_mod.py` | the one command: runs `make_assets.py` into a temporary folder and writes `parts/p_hd_sha077.part` (the format is in its header), `icons/` and `patches/head.json` |
 | `sirlib.py` | small reader for the game's `.sir` containers, for looking at a template |
@@ -33,7 +34,7 @@ The port's side is `src/port/port_mod_parts.cpp` (see also `docs/modding.md`, "A
 
 - **Definition.** `patches/head.json` (written by `build_mod.py`) adds the part `BlackHoleHead:head` with a
   table patch (docs/modding.md): a copy of the row of a plain head of the player's disc, the "template"
-  `p_hd_sha002` (row 73), with model number 77 and the four names, an early head's strength and health (tier 1 is open from rank 0; `STATS` in `build_mod.py`) and two
+  `p_hd_sha002` (row 73), with model number 77 and the four names, an early head's strength and health (tier 1 is open from rank 0; `stats` in `blackhole.json`) and two
   attacks of its own, "Singularity Beam" (a Sea Splatter) and "Gravity Pull" (a Chomp): attacks the template head has animations for.
   The mod tool's part editor changes these in the patch; `build_mod.py` then keeps the edited file
   (`--reset-patch` writes it again). Its row (186 or later) is kept per save
@@ -110,11 +111,11 @@ Splatter (the template has no beam clip: the game's own Optical Beam is meshes o
 head's animation). On top of that the port plays two blocks of the `.part` file, both locked to the frame the game
 deals the damage:
 
-- **its animation** (kind 4, `make_beam.ANIM`): the skull coils up and back over the wind-up, is thrown forward as
+- **its animation** (kind 4, `attack_effects[0].animation` in `blackhole.json`): the skull coils up and back over the wind-up, is thrown forward as
   the beam fires, shakes while it holds, and eases back. Bone 2 of the head's skeleton is the skull (bone 1 the
   neck; +Z is up, +Y the front).
-- **its effect** (kind 3, `make_beam.py` makes it, `build_mod.py` writes it), counted here from its start, which
-  is set so the impact (frame 16) lands on the game's:
+- **its effect** (kind 3: `make_beam.py` makes the mesh and picture, `blackhole.json` has the timeline,
+  `build_mod.py` writes it), counted here from its start, which is set so the impact (frame 16) lands on the game's:
 
 | frames (60/s) | what |
 |---|---|
@@ -132,6 +133,68 @@ Checked as a player: the head equipped from the inventory (no `PORT_MODPART_EQUI
 the patrol battle after the first lab visit, in 16:9 and 4:3. The log says "impact in 94 frames, 5 of the
 opponent's parts hit", the beam lands as the opponent reels, and the battle runs to its results screen with the
 beam picked every round. Paced, the frames of the attack take the same time as the rest of the fight.
+
+## The mod's data
+
+`blackhole.json` holds everything about the part that is a choice rather than a model: what the game calls it,
+how strong it is, its attacks, and how the Singularity Beam is timed and moves the head. `build_mod.py` reads it
+(through `make_beam.DATA`) and writes `patches/head.json` and the `.part` file's blocks of kind 3 and 4 from it.
+Frames are at 60 per second throughout.
+
+```
+{
+  "format": "blackhole-mod 1: ...",          the version of this layout
+  "part": {                                  -> patches/head.json, "parts"[0] (docs/modding.md, "Adding a part")
+    "id": "head",                               the patch's id: the part is "BlackHoleHead:head"
+    "key": "p_hd_sha077",                       the model key (must match build_mod.KEY)
+    "names": [4 strings],                       tiers 1 to 4
+    "description": string,                      passed on as the part's data
+    "stats": {"@0x44", "@0x42", "@0x40", "@0x48": strength of tiers 1-4 in percent, "@0x46": health},
+    "attacks": [                                docs/modding.md, the attacks of "Adding a part"
+      {"slot": 1 or 2, "copy": action row 0-371, "name": string,
+       "targets": "all" or a list of limbs (optional),
+       "set": {"@0x0E": damage, "@0x0C": defence, "@0x10": energy cost}}
+    ]
+  },
+  "attack_effects": [                        -> the .part file: one entry per attack with an effect drawn by the port
+    {
+      "slot": 1 or 2,                           the attack (as in part.attacks)
+      "name": string,                           for people; not written
+      "timeline": {                             kind 3's timeline, frames from the effect's start (none going back)
+        "windup_end": 12,                         the head's light has sped up
+        "grow": [12, 16],                         the beam grows from the core to the opponent
+        "impact": 16,                             the vortex and shockwave show; the port puts this frame on the
+                                                  game's impact (when the damage is dealt)
+        "fire_end": 60,                           the beam starts to fade
+        "recover_end": 75                         the effect is gone
+      },
+      "head_light_scroll": [u, v],              the scroll (turns per second) the head's disc and halo reach at
+                                                windup_end, eased there from their own and back over the recover
+      "animation": {                            kind 4
+        "flags": 1,                               1: the limb keeps the pose it had when the attack started, so only
+                                                  these keys move it; 0: the keys add to the game's clip
+        "blend": 8,                               frames to blend in at the first key and out at the last
+        "tracks": [                               at most 64 bones and 4096 keys in all
+          {"bone": 2,                               the bone's number in the limb's skeleton; for this template
+                                                    0 root, 1 neck, 2 skull (the black hole follows it), 3 none
+           "keys": [                                in frame order
+             {"frame": -96,                         0 is the impact (the same moment as timeline.impact)
+              "turn": [x, y, z],                    degrees about the bone's own axes, in that order
+              "move": [x, y, z],                    along the bone's own axes, the head's units (+Z up, +Y front)
+              "note": string}                       optional, for people
+           ]}
+        ]
+      }
+    }
+  ]
+}
+```
+
+Between keys the port eases (smoothstep); before the first key and after the last the limb is as the game has
+it. The beam's mesh and picture are made in code by `make_beam.py` (only slot 1 has one); its groups' flags and
+scrolls come with the mesh. The port scales the impact up to cover the opponent, whatever its size here.
+`build_mod.py` checks that keys and timeline are in order; moving the data out of the scripts left the built
+`.part` and `head.json` byte for byte the same.
 
 ## What is left
 
