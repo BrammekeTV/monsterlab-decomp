@@ -243,7 +243,11 @@ void PortGfxSetFullscreen(BOOL on) {
 // frame: x * 0.75 - 0.25 on the left, so it keeps its distance from that edge of the 16:9 picture. Everything else
 // (menus, title art, anything across the middle) stays centred. A moved widget the pointer can act on is hit where it
 // is drawn: the game's pick takes the shift off the pointer (PortUiGroupShiftNow, PortUiPickX in port_gx.cpp).
-struct UiGroup { f32 x0, x1, y0, y1; BOOL live; };   // live: the pointer can act on it (PortUiGroupMark's bit 23)
+struct UiGroup { f32 x0, x1, y0, y1; BOOL live; u32 order; };   // live: the pointer can act on it (PortUiGroupMark's bit 23);
+                                                                 // order: when it was first drawn in the frame
+// A group is one top-level widget: its draws with and without bit 23 (the pickable buttons of a menu and the frame, numbers
+// and bracket around them) are the same group, so that they move together.
+static inline u32 UiGroupKey(u32 id) { return id & ~0x800000u; }
 static std::unordered_map<u32, UiGroup> sGroupsNow;       // this frame's groups, as drawn so far (drawing thread only)
 static std::unordered_map<u32, f32> sGroupShift;          // each group's shift, from the last frame
 static std::unordered_map<u32, f32> sGroupShiftGame;      // a copy for the game's thread (PortUiGroupShiftNow)
@@ -251,7 +255,7 @@ static std::mutex sGroupShiftLock;
 // The shift (clip units) the group's draws got in the last frame drawn, for the pointer (PortUiPickX, port_gx.cpp).
 extern "C" f32 PortUiGroupShiftNow(u32 id) {
     sGroupShiftLock.lock();
-    auto it = sGroupShiftGame.find(id);
+    auto it = sGroupShiftGame.find(UiGroupKey(id));
     const f32 sh = it == sGroupShiftGame.end() ? 0.0f : it->second;
     sGroupShiftLock.unlock();
     return sh;
@@ -265,15 +269,16 @@ static f32 UiClusterShift(const UiGroup& u) {
     // screen high (the title's tall glows stay with the logo).
     const f32 h = u.y1 - u.y0;
     if (h <= 0.9f && u.x0 < -0.85f && u.x1 < 0.1f) return -(1.0f - kUiNarrow);
-    // Right: also a character's conversation box (up to 60% high, sliding in past the edge; the character is on its left
-    // in 3D).
-    if (h <= 1.2f && u.x1 > 0.85f && u.x0 > -0.3f) return 1.0f - kUiNarrow;
+    // Right: also a character's conversation box (up to 75% high with a Yes/No choice under it, sliding in past the edge;
+    // the character is on its left in 3D).
+    if (h <= 1.5f && u.x1 > 0.85f && u.x0 > -0.3f) return 1.0f - kUiNarrow;
     return 0.0f;
 }
 static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest x, lowest y, highest y (clip, not narrowed)
-    auto it = sGroupsNow.find(id);
-    if (it == sGroupsNow.end()) { sGroupsNow[id] = {bnd[0], bnd[1], bnd[2], bnd[3], (id & 0x800000) != 0}; return; }
+    auto it = sGroupsNow.find(UiGroupKey(id));
+    if (it == sGroupsNow.end()) { sGroupsNow[UiGroupKey(id)] = {bnd[0], bnd[1], bnd[2], bnd[3], (id & 0x800000) != 0, (u32)sGroupsNow.size()}; return; }
     UiGroup& u = it->second;
+    u.live |= (id & 0x800000) != 0;
     u.x0 = std::min(u.x0, bnd[0]); u.x1 = std::max(u.x1, bnd[1]); u.y0 = std::min(u.y0, bnd[2]); u.y1 = std::max(u.y1, bnd[3]);
 }
 // The loading screen (drawn by LoadingScreenTick: PortUiLoading puts bit 22 on all of its draws): its bar of plates and
@@ -282,7 +287,7 @@ static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest 
 // directions: it fills the width and keeps its shape.
 static const f32 kUiFill = 4.0f / 3.0f;
 static f32 UiGroupShift(u32 id) {
-    auto it = sGroupShift.find(id);
+    auto it = sGroupShift.find(UiGroupKey(id));
     return it == sGroupShift.end() ? 0.0f : it->second;
 }
 static void UiGroupsFrameDone(void) {                  // at a copy to the display
@@ -312,9 +317,23 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
         u.x0 = std::min(u.x0, box[i].x0); u.x1 = std::max(u.x1, box[i].x1); u.y0 = std::min(u.y0, box[i].y0); u.y1 = std::max(u.y1, box[i].y1);
         u.live |= box[i].live;
     }
+    // A small cluster drawn over a big group that holds it (the glow on I.G.O.R.'s close button, a widget of its own on
+    // the panel) is part of that panel: it moves as the panel does, not to the edge it happens to be near.
+    auto inside = [](const UiGroup& c, const UiGroup& b) {
+        return c.x0 >= b.x0 - 0.02f && c.x1 <= b.x1 + 0.02f && c.y0 >= b.y0 - 0.02f && c.y1 <= b.y1 + 0.02f;
+    };
+    std::vector<u32> first(n, ~0u);                         // each cluster's first draw in the frame
+    for (size_t i = 0; i < n; i++) first[find(i)] = std::min(first[find(i)], box[i].order);
     sGroupShift.clear();
     for (size_t i = 0; i < n; i++) {
-        const f32 sh = UiClusterShift(cl[find(i)]);
+        const size_t r = find(i);
+        f32 sh = UiClusterShift(cl[r]);
+        if (!big(cl[r])) {
+            size_t holder = n;
+            for (size_t j = 0; j < n; j++)
+                if (big(box[j]) && box[j].order < first[r] && inside(cl[r], box[j]) && (holder == n || box[j].order > box[holder].order)) holder = j;
+            if (holder != n) sh = UiClusterShift(box[holder]);
+        }
         if (sh != 0.0f) sGroupShift[ids[i]] = sh;
     }
     sGroupShiftLock.lock();
