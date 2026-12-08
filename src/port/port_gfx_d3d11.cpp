@@ -239,22 +239,35 @@ void PortGfxSetFullscreen(BOOL on) {
 // middle. ScreenSet_Draw tags the draws of each widget with its group (the widget's top-level ancestor on its screen,
 // PortUiGroupMark, in BP 0x7E, which the console's GX does not use). At the end of a frame the groups whose boxes
 // overlap are joined into clusters (a battle box is a panel, an icon, a name and a number, each its own group). A
-// cluster that reaches the left edge (within 5% of the width), stays in the left 3/8 and is less than 45% of the
-// screen high is narrowed about the left edge instead of the middle in the next frame: x * 0.75 - 0.25, so it keeps
-// its distance from that edge of the 16:9 picture; the same on the right. Everything else (menus, conversation boxes,
-// title art, anything across the middle) stays centred, and so does a cluster with anything the pointer can act on
-// (PortUiGroupMark's bit 23): the pointer's mapping is unchanged, and a click lands where it did before.
-struct UiGroup { f32 x0, x1, y0, y1; BOOL live; };   // live: the pointer can act on it (never moved)
+// cluster that hugs a side of the screen (UiClusterShift) is narrowed about that edge instead of the middle in the next
+// frame: x * 0.75 - 0.25 on the left, so it keeps its distance from that edge of the 16:9 picture. Everything else
+// (menus, title art, anything across the middle) stays centred. A moved widget the pointer can act on is hit where it
+// is drawn: the game's pick takes the shift off the pointer (PortUiGroupShiftNow, PortUiPickX in port_gx.cpp).
+struct UiGroup { f32 x0, x1, y0, y1; BOOL live; };   // live: the pointer can act on it (PortUiGroupMark's bit 23)
 static std::unordered_map<u32, UiGroup> sGroupsNow;       // this frame's groups, as drawn so far (drawing thread only)
 static std::unordered_map<u32, f32> sGroupShift;          // each group's shift, from the last frame
+static std::unordered_map<u32, f32> sGroupShiftGame;      // a copy for the game's thread (PortUiGroupShiftNow)
+static std::mutex sGroupShiftLock;
+// The shift (clip units) the group's draws got in the last frame drawn, for the pointer (PortUiPickX, port_gx.cpp).
+extern "C" f32 PortUiGroupShiftNow(u32 id) {
+    sGroupShiftLock.lock();
+    auto it = sGroupShiftGame.find(id);
+    const f32 sh = it == sGroupShiftGame.end() ? 0.0f : it->second;
+    sGroupShiftLock.unlock();
+    return sh;
+}
 static const f32 kUiNarrow = 0.75f;
 
 static f32 UiClusterShift(const UiGroup& u) {
     if (gPortSettings.uiCentred) return 0.0f;              // (the player's choice: all of the 2D layer centred)
-    if (u.live) return 0.0f;
-    if (u.y1 - u.y0 > 0.9f) return 0.0f;
-    if (u.x0 < -0.9f && u.x0 > -1.05f && u.x1 < -0.25f) return -(1.0f - kUiNarrow);
-    if (u.x1 > 0.9f && u.x1 < 1.05f && u.x0 > 0.25f) return 1.0f - kUiNarrow;
+    // (A group the pointer acts on moves too: UIElement_PickCallback takes the shift off the pointer, PortUiPickX.)
+    // Left: up to the middle (a room's name box, the Return button, which reaches past the edge), less than 45% of the
+    // screen high (the title's tall glows stay with the logo).
+    const f32 h = u.y1 - u.y0;
+    if (h <= 0.9f && u.x0 < -0.85f && u.x1 < 0.1f) return -(1.0f - kUiNarrow);
+    // Right: also a character's conversation box (up to 60% high, sliding in past the edge; the character is on its left
+    // in 3D).
+    if (h <= 1.2f && u.x1 > 0.85f && u.x0 > -0.3f) return 1.0f - kUiNarrow;
     return 0.0f;
 }
 static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest x, lowest y, highest y (clip, not narrowed)
@@ -263,6 +276,11 @@ static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest 
     UiGroup& u = it->second;
     u.x0 = std::min(u.x0, bnd[0]); u.x1 = std::max(u.x1, bnd[1]); u.y0 = std::min(u.y0, bnd[2]); u.y1 = std::max(u.y1, bnd[3]);
 }
+// The loading screen (drawn by LoadingScreenTick: PortUiLoading puts bit 22 on all of its draws): its bar of plates and
+// gears reaches the edges of the 4:3 screen and is cut off there. Narrowed, it would end in the middle of the 16:9
+// picture with its cut-off ends showing. Its 2D is scaled by 4/3 about the middle of the screen instead, in both
+// directions: it fills the width and keeps its shape.
+static const f32 kUiFill = 4.0f / 3.0f;
 static f32 UiGroupShift(u32 id) {
     auto it = sGroupShift.find(id);
     return it == sGroupShift.end() ? 0.0f : it->second;
@@ -299,9 +317,12 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
         const f32 sh = UiClusterShift(cl[find(i)]);
         if (sh != 0.0f) sGroupShift[ids[i]] = sh;
     }
+    sGroupShiftLock.lock();
+    sGroupShiftGame = sGroupShift;
+    sGroupShiftLock.unlock();
     if (getenv("PORT_UI_GROUPS")) {
         static u32 frames;
-        if (++frames % 60 == 1)
+        if (++frames % (atoi(getenv("PORT_UI_GROUPS")) > 1 ? 1 : 60) == 1 || atoi(getenv("PORT_UI_GROUPS")) > 1)
             for (size_t i = 0; i < n; i++)
                 PortLog("ui group %06X: x %.3f..%.3f y %.3f..%.3f, cluster %06X x %.3f..%.3f y %.3f..%.3f, shift %.2f", ids[i], box[i].x0, box[i].x1,
                         box[i].y0, box[i].y1, ids[find(i)], cl[find(i)].x0, cl[find(i)].x1, cl[find(i)].y0, cl[find(i)].y1, UiGroupShift(ids[i]));
@@ -326,9 +347,22 @@ void PortGfxPointer(f32 wx, f32 wy, f32* px, f32* py) {
 // What the pointer's x (console units, as PortGfxPointer makes it) is multiplied by to land on the 3D picture. The 2D layer
 // is narrowed by 3/4 in widescreen and the pointer widened to match it, but the 3D views are not narrowed: code that aims
 // into the 3D picture with the pointer (the castle's hover pick, the Weld-O-Tron's gun) takes the narrowing back off.
-extern "C" f32 PortPointer3DScale(void) {
-    return gPortSettings.wide && !gPortSettings.stretchUi ? 0.75f : 1.0f;
+// TRUE when a perspective of this aspect (half width / half height) is drawn as 16:9 instead: in widescreen with the 2D layer
+// narrowed, for the 4:3 cameras (the console would stretch them; with --stretch-ui they stretch as there).
+static BOOL PortWiden3D(f32 aspect) {
+    return gPortSettings.wide && !gPortSettings.stretchUi && !gPortSettings.noWide3D && aspect > 1.30f && aspect < 1.37f;
 }
+// A 3D view with a 4:3 perspective is drawn widened to 16:9 instead (PortWiden3D): the narrowed pointer lands on it as it is.
+extern "C" f32 PortPointer3DScaleFor(const void* view) {
+    if (!gPortSettings.wide || gPortSettings.stretchUi) return 1.0f;
+    if (view) {
+        const f32 hx = *(const f32*)((const u8*)view + 0x180), hy = *(const f32*)((const u8*)view + 0x184);   // half extents
+        if (hy > 0.0f && PortWiden3D(hx / hy)) return 1.0f;
+    }
+    return 0.75f;
+}
+extern "C" void* gCurrentCamera;
+extern "C" f32 PortPointer3DScale(void) { return PortPointer3DScaleFor(gCurrentCamera); }
 
 // A point of the 3D picture (x as a ratio 0..1 across it, as View_ProjectPointRatios gives it) as the 2D layer's ratio:
 // 2D that the game puts over a 3D position (the battle's floating numbers) lands on it in widescreen too. Only for
@@ -1745,6 +1779,12 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
     if (!ps) { sGfxStats.skipped++; return; }
     f32 proj[7]; memcpy(proj, &g->xf[0x20], 24);
     BOOL ortho = g->xf[0x26] & 1;
+    if (!ortho && PortWiden3D(proj[2] / proj[0])) {
+        // Widescreen: a 4:3 perspective (the castle, the main menu, the conversations: cameras that do not follow the console's
+        // aspect setting) drawn over the whole screen gets the 16:9 one, a wider view at the same height, instead of stretching.
+        f32 vp[6]; memcpy(vp, &g->xf[0x1A], sizeof(vp));
+        if (2.0f * vp[0] >= 600.0f && -2.0f * vp[1] >= 400.0f) { proj[0] *= 0.75f; proj[1] *= 0.75f; }
+    }
     f32 ambReg[2][4], matReg[2][4];
     for (int c = 0; c < 2; c++) { RegColour(g->xf[0x0A + c], ambReg[c]); RegColour(g->xf[0x0C + c], matReg[c]); }
     u32 midx[2] = {g->cp[0x30], g->cp[0x40]};
@@ -1889,12 +1929,16 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
     bool movie = movieShape && bnd[0] <= -0.98f && bnd[1] >= 0.98f && bnd[2] <= -0.98f && bnd[3] >= 0.98f && !sMovieOff;
     f32 squeeze = 1.0f, shift = 0.0f;
     if (wideCheck) {
-        BOOL whole = FALSE, picture = FALSE, art = FALSE;
+        BOOL whole = FALSE, picture = FALSE, art = FALSE, artAny = FALSE;
         for (u32 m = 0; m < 8; m++) {
             if (!(texUsed & (1u << m))) continue;
             u32 base = (m < 4 ? 0x80 : 0xA0) + (m & 3);
             if (sEfbCopies.count((g->bp[base + 0x14] & 0xFFFFFF) << 5)) whole = TRUE;
-            else if ((g->bp[base + 8] & 0x3FF) + 1 >= 320) { picture = TRUE; art |= WideArt(g, m); }
+            else {
+                const BOOL wa = WideArt(g, m);
+                artAny |= wa;
+                if ((g->bp[base + 8] & 0x3FF) + 1 >= 320) { picture = TRUE; art |= wa; }
+            }
         }
         if (!whole && !picture && bnd[0] <= -0.98f && bnd[1] >= 0.98f) whole = TRUE;
         if (!whole && art && bnd[0] <= -0.98f && bnd[1] >= 0.98f && bnd[2] <= -0.98f && bnd[3] >= 0.98f) whole = TRUE;
@@ -1902,9 +1946,19 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
             squeeze = 0.75f;
             // A UI group that hugs a side of the screen keeps to that side of the 16:9 picture (UiGroupShift).
             const u32 grp = g->bp[PORT_BP_UI_GROUP] & 0xFFFFFF;
-            if (grp) { UiGroupAdd(grp, bnd); shift = UiGroupShift(grp); }
+            const BOOL fill = (grp & 0x400000) != 0 && !gPortSettings.uiCentred;   // the loading screen (kUiFill)
+            const f32 fillCy = 0.0f;
+            if (grp & ~0x400000u) { UiGroupAdd(grp, bnd); shift = UiGroupShift(grp); }
+            if (fill) { squeeze = 1.0f; shift = 0.0f; }
+            // Wide replacement art (a texture pack's 16:9 version of a 2D element): the quad keeps the console's
+            // stretched width, its middle goes where the rest of the 2D layer puts it (docs/modding.md).
+            if (artAny) { shift += (bnd[0] + bnd[1]) * 0.5f * (squeeze - 1.0f); squeeze = 1.0f; }
             if (!gpu) for (u32 n = 0; n < count; n++) sVerts[n].pos[0] = sVerts[n].pos[0] * squeeze + shift * sVerts[n].pos[3];
-            else proj[1] += shift / squeeze;            // the vertex shader narrows the whole x: x * 0.75 + shift
+            else proj[1] += shift / squeeze;
+            if (fill) {                                     // the loading screen: the 4:3 width over the 16:9 picture, y scaled to match
+                if (!gpu) for (u32 n = 0; n < count; n++) sVerts[n].pos[1] = fillCy * sVerts[n].pos[3] + (sVerts[n].pos[1] - fillCy * sVerts[n].pos[3]) * kUiFill;
+                else { proj[2] *= kUiFill; proj[3] = fillCy + (proj[3] - fillCy) * kUiFill; }
+            }            // the vertex shader narrows the whole x: x * 0.75 + shift (not with squeeze 1)
         }
     }
     if (gpu) rec = GpuRecord(g, lit, numChans, numGens, proj, midx, (L->attr[0].mode ? 0x200 : 0) | (ortho ? 0x400 : 0) | (squeeze != 1.0f ? 0x800 : 0) | tmVtx << 12);

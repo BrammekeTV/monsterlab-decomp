@@ -1642,6 +1642,7 @@ struct PortBoot {
             }
             else if (!strcmp(a, "--stretch-ui")) gPortSettings.stretchUi = TRUE;
             else if (!strcmp(a, "--ui-centred")) gPortSettings.uiCentred = TRUE;
+            else if (!strcmp(a, "--no-wide-3d")) gPortSettings.noWide3D = TRUE;
             else if (!strcmp(a, "--aspect") && i + 1 < __argc) {
                 const char* v = __argv[++i];
                 if (!strcmp(v, "16:9")) gPortSettings.wide = TRUE;

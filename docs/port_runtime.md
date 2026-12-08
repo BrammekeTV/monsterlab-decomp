@@ -54,6 +54,7 @@ build\pc\monsterlab.exe                        # the launcher (docs/launcher.md)
 | `--aspect 4:3\|16:9` | picture shape and the console's widescreen setting (default 16:9) |
 | `--stretch-ui` | 16:9: stretch the 2D layer over the whole width, as the console does |
 | `--ui-centred` | 16:9: narrow all of the 2D layer about the middle (no HUD kept at the sides) |
+| `--no-wide-3d` | 16:9: stretch the 3D views the game makes 4:3 (castle, main menu, conversations) as the console does, instead of widening them |
 | `--peek ADDR[:WORDS]` | print four words (or WORDS, up to 1024) of memory at a hex address when the run stops or crashes: Wii memory, or a game thread's stack (the crash report gives `esp`). Up to 16 |
 | `--watch ADDR` | report every write of the game's threads to four bytes of Wii memory (hex address): writer, new value, stack |
 | `--press BUTTON@FRAME[-FRAME]` | hold a Wii Remote button (a name from the binding table: `A`, `B`, `PLUS`, `STICK_UP`, `SWING`...) during those frames; a press without an end lasts 6 frames; `A@FROM-TO/N` is a 6-frame press every N frames in that range. For headless tests; can be given up to 2048 times |
@@ -411,9 +412,21 @@ What it does:
   ancestor on its screen (`PortUiGroupMark`, BP 0x7E, which the console's GX does not use). A group
   that reached the left edge in the last frame and stayed in the left half is narrowed about the
   left edge instead of the centre (the battle's monster boxes keep to the sides of the wide picture);
-  the same on the right. Menus, conversation boxes and anything across the middle stay centred, and
-  so does anything the pointer can act on (pickable widgets, activation grids), so the pointer's mapping
-  and what a click hits are unchanged; the cursor is never grouped. `--ui-centred` (`[display] ui_edges = 0`) centres everything as before.
+  the same on the right, also a box in the right half that reaches the right edge (a character's
+  conversation box) and the left-hand name box and Return button of a castle room. Menus and anything
+  across the middle stay centred; the cursor is never grouped. A moved widget the pointer can act on is
+  tested where it is drawn: `UIElement_PickCallback` and `UIElement_HitTestCursor` take the group's shift
+  off the pointer (`PortUiPickX`). `--ui-centred` (`[display] ui_edges = 0`) centres everything.
+  The loading screen (`LoadingScreenTick`, its draws marked by `PortUiLoading`): its bar of plates and
+  gears reaches the edges of the 4:3 screen and is cut off there, so it is scaled by 4/3 about the middle
+  in both directions and fills the 16:9 width in its own shape.
+  4:3 cameras: the castle, the main menu and the conversations give their 3D views a 4:3 perspective
+  whatever the console's setting (the battle's views follow it). At 16:9 a perspective of 4:3 shape over
+  the whole viewport is widened to 16:9 in `Draw` (same height, more at the sides), so the 3D lines up with
+  the narrowed 2D (the main menu's beam and its text). The castle's hover pick takes this into account
+  (`PortPointer3DScaleFor`, from the camera's half extents). `--no-wide-3d` (`[display] wide_3d = 0`)
+  stretches them as the console does. The playthrough and the tests that replay its pointer positions run
+  with `--ui-centred --no-wide-3d`, the layout those positions were recorded in.
   2D the game places over a 3D position goes through `PortUiRatioFrom3D` (the battle's floating numbers).
   The mouse pointer goes through the same mapping (`PortGfxPointer`). All of this is in
   `gPortSettings` (port.h), which the settings screen will edit.

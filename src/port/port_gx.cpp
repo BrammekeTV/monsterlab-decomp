@@ -14,6 +14,7 @@
 #ifdef _WIN32
 #include <stdio.h>
 #include <string.h>
+#include <unordered_map>
 
 #include "port/port.h"
 #include "port/port_gx.h"
@@ -37,14 +38,26 @@ PORT_SAVED_END
 static const PortGxFilter* sFilter;    // draws the port takes out of the stream (mods), NULL: none. Not part of a savestate:
 PORT_SAVED_BEGIN                       // a state made without mods is loaded with them, and the other way round
 
+PORT_SAVED_END
+static std::unordered_map<u8*, u32> sUiGroupOf;   // each widget's UI group as last drawn (PortUiPickX; not in a savestate)
+PORT_SAVED_BEGIN
 extern "C++" void* gScreenSets;        // 0x805FB654: the UI's screen sets (+0x7C: the pointer's cursor widget)
 
 // Widescreen (16:9 with the 2D layer narrowed): ScreenSet_Draw calls this before each widget it draws (and with NULL
 // after a screen) to tag the draws that follow with the widget's group, its top-level ancestor on `screen`, in BP
 // PORT_BP_UI_GROUP. The renderer keeps groups that hug a side of the screen at that side (port_gfx_d3d11.cpp,
 // UiGroupShift). Bit 23 marks a group the pointer can act on (a widget in the chain is pickable, flag 0x200, or has an
-// activation grid, +0xBC): those are never moved, so what the pointer hits stays where it was. The cursor is never in a
-// group: it stays where the pointer is. Nothing is written in 4:3 or with the 2D layer stretched.
+// activation grid, +0xBC); PortUiPickX moves the pointer with such a group. The cursor is never in a group: it stays
+// where the pointer is. Nothing is written in 4:3 or with the 2D layer stretched.
+// LoadingScreenTick draws the loading screen between these: every draw of it carries bit 22 in PORT_BP_UI_GROUP (also
+// those outside a group), and the renderer scales the loading screen to fill the 16:9 width (port_gfx_d3d11.cpp).
+static BOOL sUiLoading;
+extern "C" void PortUiLoading(BOOL on) {
+    if (!gPortSettings.wide || gPortSettings.stretchUi) return;
+    sUiLoading = on;
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = ((u32)PORT_BP_UI_GROUP << 24) | (on ? 0x400000u : 0u);
+}
 extern "C" void PortUiGroupMark(u8* obj, u8* screen) {
     if (!gPortSettings.wide || gPortSettings.stretchUi) return;
     u32 id = 0;
@@ -57,10 +70,26 @@ extern "C" void PortUiGroupMark(u8* obj, u8* screen) {
             if ((*(u32*)(p + 0x64) & 0x200) || *(s32*)(p + 0xBC) != 0) live = 0x800000;
             top = p;
         }
-        if (top) id = (((u32)(uintptr_t)top >> 2) & 0x7FFFFF) | 1 | live;
+        if (top) id = (((u32)(uintptr_t)top >> 2) & 0x3FFFFF) | 1 | live | (sUiLoading ? 0x400000 : 0);
+        sUiGroupOf[obj] = id;
     }
+    if (!id && sUiLoading) id = 0x400000;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = ((u32)PORT_BP_UI_GROUP << 24) | id;
+}
+
+
+// The pointer's x (screen-set pixels) as a widget the renderer moved to a side of the 16:9 picture (UiGroupShift) sees
+// it: UIElement_PickCallback and UIElement_HitTestCursor test the widget where it is drawn. Unchanged in 4:3, with the
+// 2D layer stretched or centred, and for a widget not drawn in a group.
+extern "C" f32 PortUiGroupShiftNow(u32 id);
+extern "C++" s32 gScreenWidth;   // 0x805F9388
+extern "C" f32 PortUiPickX(u8* obj, f32 x) {
+    if (!gPortSettings.wide || gPortSettings.stretchUi || gPortSettings.uiCentred) return x;
+    auto it = sUiGroupOf.find(obj);
+    if (it == sUiGroupOf.end() || !it->second) return x;
+    const f32 sh = PortUiGroupShiftNow(it->second);   // clip units of the picture; the pointer is widened by 1 / 0.75
+    return x - sh / 0.75f * (f32)gScreenWidth * 0.5f;
 }
 
 typedef void (*GXDrawDoneCallback)(void);

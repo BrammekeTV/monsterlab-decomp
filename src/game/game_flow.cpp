@@ -44,6 +44,8 @@ void*  fn_801DA758(void* v);
 void  EntityUpdate(void* entity);              // 0x80010298
 }
 
+extern "C" void PortUiLoading(BOOL on);   // PC port (port_gx.cpp)
+
 // Loading animation object (vtable at +0; CodeWarrior layout: slot 0 at vtable+8).
 class LoadingAnim {
 public:
@@ -216,11 +218,13 @@ extern "C" s32 LoadingScreenTick(int unused, f32 dt) {
     TimerReset(gLoadingTimer);
 
     RendClear(5, 0, 0, 1.0f);
+    PortUiLoading(TRUE);   // PC port: widescreen, the loading screen's UI groups (port_gx.cpp)
     ScreenSetsDraw(gScreenSets, 0);
     RendFlush();
     ScreenSetsDraw(gScreenSets, 1);
     ScreenSetsDraw(gScreenSets, 2);
     if (gLoadingAnim != NULL) gLoadingAnim->Draw();
+    PortUiLoading(FALSE);
     HomeButtonIcon_UpdateFade();
     HomeButtonIcon_Draw();
     RendEndFrame();

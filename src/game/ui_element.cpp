@@ -156,6 +156,7 @@ extern const char gUIStrAnimNotFound[];   // 0x80382AF0 (animation not found mes
 typedef s32  (*WidgetPosFn)(void* el, s32 a, f32 x, f32 y);
 
 extern "C" {
+f32    PortUiPickX(u8* obj, f32 x);                                                                                // PC port (port_gx.cpp)
 void   UIEngine_GetCursorPosImpl(f32* out, void* sets);                                                       // 0x8018D68C
 }
 
@@ -746,6 +747,7 @@ s32 UIElement_PickCallback(u8* self, u8** best) {
     f32 pt[3];   // UIEngine_GetCursorPosImpl writes x, y, z (12 bytes)
     u8* cur = *best;
     UIEngine_GetCursorPosImpl(pt, gScreenSets);
+    pt[0] = PortUiPickX(self, pt[0]);   // PC port: widescreen, a widget kept at a side of the picture (port_gx.cpp)
     if (cur == NULL || *(f32*)(cur + 0x70) > *(f32*)(self + 0x70)) {
         if (*(s32*)(self + 0xbc) != 0 || UIElement_IsPickable(self) != 0) {
             u32 fl = *(u32*)(self + 0x64);
@@ -1293,6 +1295,7 @@ s32 UIElement_IsPickable(u8* self) {
 s32 UIElement_HitTestCursor(void* el) {
     f32 pos[3];   // UIEngine_GetCursorPosImpl writes x, y, z
     UIEngine_GetCursorPosImpl(pos, gScreenSets);
+    pos[0] = PortUiPickX((u8*)el, pos[0]);   // PC port: widescreen (port_gx.cpp)
     return (*(WidgetPosFn*)(*(u8**)((u8*)el + 0x138) + 0x38))(el, 0, pos[0], pos[1]);
 }
 }
