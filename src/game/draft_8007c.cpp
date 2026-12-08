@@ -4,9 +4,8 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-void  LabShowBattleResult(void* lab, const void* result);           // 0x802186D8
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);      // 0x80209ABC
-void  SaveRewardExperiment(u8* s, u32 experiment, BOOL a);
+
 void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E4
 u32   StringHash(const char* s);                                    // 0x801EB704
@@ -21,8 +20,6 @@ void* MemAllocCounted(s32 n);                                           // 0x801
 void* AudioListeners_Reset(void* v);                                         // 0x80209814
 void  SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
 
-extern void* gLab;                // 0x805FBBC8
-
 extern "C++" void* gScreenSets;         // 0x805FB654
 
 extern u8 gWorldState[];          // 0x803E6D00 (+0xC frame delta)
@@ -36,10 +33,9 @@ extern u8 lbl_80345FF0[];         // 0x80345FF0
 extern s32 gExperimentHudLastSeconds;          // 0x805F88C8 (last shown timer seconds)
 extern const char lbl_805F88CC[]; // 0x805F88CC (":")
 extern s32 gExperimentSoundCount;          // 0x805FB12C (sound table entry count)
-extern u8* gCurrentExperiment;          // 0x805FB134 (object, tag at +0 == 1)
 
 extern void* gVoiceSfxHandle;        // 0x805FBBAC (voice SFX handle)
-extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
+
 extern f32 lbl_805FD5DC;          // 0x805FD5DC
 extern f32 lbl_805FD5FC;          // 0x805FD5FC
 extern f32 lbl_805FD600;          // 0x805FD600 (bar width scale)
@@ -50,7 +46,6 @@ extern f32 lbl_805FD610;          // 0x805FD610
 extern f32 lbl_805FD614;          // 0x805FD614
 
 typedef void (*WFn)(void* self, s32 a);
-typedef f32 (*WFnF)(void* self);
 
 // Looks up the HUD screen widget with the given name hash if the current lab state's HUD
 // config has `flag` set; NULL otherwise.
@@ -186,33 +181,6 @@ void ExperimentHudSetTwoDigitCounter(u8* arg0, s32 arg1) {
     void* tens = UIWidgetFindChild(screen, 0xD4DB89A2);
     UISetNumber(ones, n % 10);
     UISetNumber(tens, n / 10);
-}
-
-// 0x800719A0
-// Builds the battle result record (flag, score, ratio of the +0x74/+0x78 floats) from the
-// tag-1 object in gCurrentExperiment and shows it; on success saves the reward experiment.
-void SetFinalExperimentScore(s32 a0) {
-    struct { u8 ok; s32 score; s32 ratio; s32 pad; s32 zero; } r;
-    u8* o = gCurrentExperiment;
-    if (o != NULL && *(s32*)o != 1) o = NULL;
-    f32 score = (*(WFnF*)(*(u8**)(o + 0x4) + 0x64))(o);
-    o = gCurrentExperiment;
-    if (o != NULL && *(s32*)o != 1) o = NULL;
-    f32 ratio = *(f32*)(o + 0x74) / *(f32*)(o + 0x78);
-    if (a0 != 0) {
-        r.ok = 1;
-        r.score = (s32)score;
-        r.ratio = (s32)ratio;
-    } else {
-        r.ok = 0;
-        r.score = 0;
-        r.ratio = 0;
-    }
-    r.zero = 0;
-    LabShowBattleResult(gLab, &r);
-    if (r.ok != 0) {
-        SaveRewardExperiment(gSaveSystem, *(u32*)((u8*)gLab + 0x48), r.score);
-    }
 }
 
 }  // extern "C"

@@ -1,117 +1,54 @@
-// Physics body lookups, contact test and rumble channel handling in 0x801Bxxxx.
 #include "types.h"
-
+#include "game/part.h"
 extern "C" {
 #include "game/script_callbacks.h"
+}
 
+extern "C" {
 void  OSCreateAlarm(u8* alarm);                       // 0x802340C4
+
 void  fn_80234840(u8* alarm, u8* obj);                // 0x80234840
+
 void  FrameCallbacks_Add(u8* cb);                            // 0x80142878 (register per-frame callback)
+
 void  FrameCallbacks_Remove(u8* cb);                            // 0x80142898 (unregister per-frame callback)
+
 void* MemAllocCounted(s32 n);                             // 0x801D40E0
 
 extern u8 gWorldState[];       // 0x803E6D00
-extern u8 lbl_80383B98[];      // 0x80383B98 (rumble table base)
-extern u8 gRumbleChannelVtable[];      // 0x80383BAC (rumble channel vtable)
-extern u8 gRumbleChannels[];      // 0x804133D8 (rumble channel slots, 4 entries)
 
-void RumbleUpdate(void);
+extern u8 lbl_80383B98[];      // 0x80383B98 (rumble table base)
+
+extern u8 gRumbleChannelVtable[];      // 0x80383BAC (rumble channel vtable)
+
+extern u8 gRumbleChannels[];      // 0x804133D8 (rumble channel slots, 4 entries)
 }
 
 typedef void (*VFn0)(u8*);
+
 typedef void (*VFn1F)(u8*, f32);
+
 typedef void (*VFn1I)(u8*, s32);
-typedef s32 (*VFn2)(u8*, u8*);
 
-// Returns the entry of list (array at +0xC, count at +0x10) whose id at +0x8 equals id, or NULL.
-static u8* ListFindById(u8* list, u32 id) {
-    u32 n = *(u32*)(list + 0x10);
-    for (u32 i = 0; i < n; i++) {
-        u8* arr = *(u8**)(list + 0xC);
-        u8* e = *(u8**)(arr + i * 4);
-        if (e != NULL && *(u32*)(e + 0x8) == id) {
-            return *(u8**)(arr + i * 4);
-        }
-    }
-    return NULL;
-}
+extern "C" {
+u32   OSGetBusClock(void);                                                     // reads 0x800000F8
 
-// Returns the i-th shape of a body, or NULL when out of range.
-static u8* BodyShape(u8* body, u32 i) {
-    if (i >= *(u32*)(body + 0x28)) return NULL;
-    return *(u8**)(*(u8**)(body + 0x24) + i * 4);
-}
+void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));
 
-// Shared tail of the body getters: first shape of the found entry, only if its +0xC is zero.
-static void* FirstShapeIfFree(u8* found) {
-    u8* shape;
-    if (found == NULL) return NULL;
-    if (*(u32*)(found + 0x28) == 0) {
-        shape = NULL;
-    } else {
-        shape = **(u8***)(found + 0x24);
-    }
-    if (shape == NULL) return NULL;
-    if (*(s32*)(shape + 0xC) != 0) return NULL;
-    return shape;
+void  RumbleAlarmHandler(u8* alarm, void* context);                                                       // alarm handler (0x801B2E10)
+
+u64   fn_8032FB38(u32 clk, f32 secs);                                          // 0x8032FB38
+
+void  WPADControlMotor(s32 chan, u32 command);                                 // 0x80272E3C
+
+void  fn_80234418(void* p);
+
+extern f32 lbl_805FFAF4;    // float constant compared against the alarm period
+
+void RumbleUpdate(void);  // 0x801B29B0
 }
 
 extern "C" {
-
-// 0x801B1840
-// Finds the entry with id 0x7F20C9C6 (hash not resolved) in the list and returns its first shape.
-void* PhysicsBodyGet(void* handle) {
-    return FirstShapeIfFree(ListFindById((u8*)handle, 0x7F20C9C6u));
-}
-
-// 0x801B18E4
-// Same as PhysicsBodyGet for the entry with id 0xF62113D5 ("Base").
-void* PhysicsBodyGetBase(u8* list) {
-    return FirstShapeIfFree(ListFindById(list, 0xF62113D5u));
-}
-
-// 0x801B1DD4
-// Tests body idA (in listA) against body idB (in listB) shape by shape through the shape vtable
-// (slot 0x1C). On a hit fills the contact records outA/outB (when the body has flag 2) and returns 1.
-s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit) {
-    s32 res = 0;
-    u8* a = ListFindById(listA, idA);
-    if (a == NULL || *(u8*)(a + 0x1C) == 0) return 0;
-    u8* b = ListFindById(listB, idB);
-    if (b == NULL || a == b || *(u8*)(b + 0x1C) == 0) return 0;
-
-    u32 na = *(u32*)(a + 0x28);
-    u32 nb = *(u32*)(b + 0x28);
-    for (u32 i = 0; i < na; i++) {
-        u8* x = BodyShape(a, i);
-        if (x == NULL || *(u8*)(x + 0x38) == 0) continue;
-        for (u32 j = 0; j < nb; j++) {
-            u8* y = BodyShape(b, j);
-            if (y == NULL || *(u8*)(y + 0x38) == 0) continue;
-            if ((*(VFn2*)(*(u8**)x + 0x1C))(x, y) == 0) continue;
-            if (*(u32*)(a + 0x20) & 2) {
-                *(u32*)(outA + 0x5C) = *(u32*)(*(u8**)(b + 0x4) + 0x8);
-                *(u8**)(outA + 0x58) = x;
-                *(u8**)(outA + 0x60) = *(u8**)(b + 0x4);
-                *(u8**)(outA + 0x64) = b;
-                *(u8**)(outA + 0x68) = y;
-            }
-            if (*(u32*)(b + 0x20) & 2) {
-                *(u32*)(outB + 0x5C) = *(u32*)(*(u8**)(a + 0x4) + 0x8);
-                *(u8**)(outB + 0x58) = y;
-                *(u8**)(outB + 0x60) = *(u8**)(a + 0x4);
-                *(u8**)(outB + 0x64) = a;
-                *(u8**)(outB + 0x68) = x;
-            }
-            res = 1;
-            if (*(f32*)(b + 0x18) > limit) return 1;
-            break;
-        }
-        if (res != 0) return res;
-    }
-    return res;
-}
-
 // 0x801B25C4
 // Sets the rumble duration (+0xC) of a channel request; if it was idle (+0x10 set, +0xC == 0) the
 // running rumble is stopped first, then restarted with the saved time (or 10.0 when it was negative).
@@ -270,4 +207,35 @@ void PauseRumble(s32 a0) {
     }
 }
 
-}  // extern "C"
+// 0x801B2DDC
+// Rumble channel a0: the byte at +0x10 of its slot, 0 when the slot is empty.
+u32 IsRumbling(s32 a0) {
+    u8* p = *(u8**)(gRumbleChannels + a0 * 4);
+
+    if (p != NULL) {
+        return *(u8*)(p + 0x10);
+    }
+    return 0U;
+}
+
+// 0x801B2FF0
+// Sets the rumble/motor level at +0xC to a. When it changes on an active device (+0x10), starts
+// the motor with a timed alarm at +0x18 (level 0) or stops it (level 1).
+void RumbleChannel_SetLevel(u8* p, f32 a) {
+    f32 cur = *(f32*)(p + 0xC);
+    if (cur != a) {
+        if (*(u8*)(p + 0x10) != 0) {
+            if (cur == lbl_805FFAF4) {
+                WPADControlMotor(*(s32*)(p + 0x4), 0);
+                u32 clk = OSGetBusClock();
+                u64 tick = fn_8032FB38(clk, a * (f32)(clk >> 2));
+                OSSetAlarm(p + 0x18, tick, (void (*)(void))RumbleAlarmHandler);
+            } else if (a == lbl_805FFAF4) {
+                fn_80234418(p + 0x18);
+                WPADControlMotor(*(s32*)(p + 0x4), 1);
+            }
+        }
+        *(f32*)(p + 0xC) = a;
+    }
+}
+}

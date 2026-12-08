@@ -12,21 +12,10 @@ extern "C" {
 
 extern "C" {
 
-void*  ScreenSetFindWidget(void* set, u32 hash);            // 0x80198E34
-void*  ScreenSetsCurrent(void* sets);                       // 0x8018D1E4
-void*  UIWidgetFindChild(void* widget, u32 hash);
-void   UIWidgetPlayAnim(void* w, u32 anim);                 // 0x80199B38
-
-BOOL   fn_80142358(void);                                   // 0x80142358
-
-BOOL   ScreenSet_HasScreen(void* set, void* w);
-s32    UIElement_SetHitTestFlag(void* el, u32 flag);
-
 void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                  // 0x801E4918
 
 s32    SirLoader_PumpRead(u8* ent, s32 flag, f32 t);               // 0x801E6FAC
 
-BOOL   StatusFlags_Test(s32 flags);                              // 0x801F56FC
 void   SirFinishLoad(void* loader, void** handle);          // 0x801E6C44
 void*  SirLoad(void* loader, const char* path, void* dst, u32 size, s32 flags);  // 0x801E6138
 
@@ -34,16 +23,7 @@ extern u8  gSirLoader[];                  // 0x8048A8F0
 
 extern u8  gAsyncFileQueue[];             // 0x8048A8B4
 
-extern s32 lbl_805FAE8C;               // 0x805FAE8C
-extern s32 gConnectionFlags;               // 0x805FB418 (connection state flags)
-extern s32 gPendingResponseId;               // 0x805FB438 (pending response id)
-extern void* lbl_805FB964;             // 0x805FB964 (object with a virtual ready check at vtable +0x34)
-extern s32 lbl_805FB970;               // 0x805FB970
-extern s32 lbl_805FB974;               // 0x805FB974
-extern s32 lbl_805FB978;               // 0x805FB978
-
 }
-extern "C++" void* gScreenSets;        // 0x805FB654
 
 // Ring buffer over capacity cap (head = first index, i = candidate index): true when i is a valid
 // slot of the ring.
@@ -114,67 +94,6 @@ extern "C" {
 
 }  // extern "C"
 
-// True when the session is ready: movie player flags set and its virtual ready check (+0x34) passes.
-static inline bool MoviePlayerReady() {
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
-        return true;
-    return false;
-}
-
-// Connection-state check: (flag 0x10 and fn_80142358) or ((flag 4 or flag 8) and fn_80142358).
-static bool FriendsOnlineCheck() {
-    bool a = StatusFlags_Test(0x10) != 0 && fn_80142358() != 0;
-    if (a) return true;
-    bool b = (StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0;
-    return b;
-}
-
-// Hides one child widget of w if it exists.
-static inline void HideChildWidget(void* w, u32 hash) {
-    void* c = UIWidgetFindChild(w, hash);
-    if (c != NULL) UIElement_SetHitTestFlag(c, 0);
-}
-
 extern "C" {
-
-// 0x801404F4
-// Script check: returns 0 (do not head to the friends list) while the movie player is running,
-// while online play is active, or while a connection state forbids it; otherwise 1.
-ScriptValue HeadToFriendslist(void) {
-    if (StatusFlags_Test(0x80) == 0 && lbl_805FAE8C == 0) {
-        bool ready = MoviePlayerReady();
-        if (ready && lbl_805FB978 != 0) return 0;
-    }
-    if (FriendsOnlineCheck()) return 0;
-    if (StatusFlags_Test(0x100) != 0 && !FriendsOnlineCheck()) return 0;
-    if ((gConnectionFlags & 2) != 0 && fn_80142358() != 0) return 0;
-    return 1;
-}
-
-// 0x80141EEC
-// Hides the alert box widget's buttons and plays its close animation; if the box is not shown,
-// signals the pending response (or the default one) to the game flow.
-void HideAlertBox(void) {
-    void* set = ScreenSetsCurrent(gScreenSets);
-    if (set == NULL) return;
-    void* box = ScreenSetFindWidget(set, 0x28DCC9E9u);
-    if (box == NULL) return;
-    if (ScreenSet_HasScreen(set, box) != 0) {
-        if (UIWidgetFindChild(box, 0x38569AA8u) == NULL) return;
-        HideChildWidget(box, 0x123437AAu);
-        HideChildWidget(box, 0x2C9F854Eu);
-        HideChildWidget(box, 0xA992CF63u);
-        HideChildWidget(box, 0x0980A68Du);
-        UIWidgetPlayAnim(box, 0x7C61C5F9u);
-    } else {
-        if (gPendingResponseId != 0) {
-            GameFlowSignal(gPendingResponseId, 0, 0);
-            gPendingResponseId = 0;
-        } else {
-            GameFlowSignal(0x0CAA6159, 0, 0);
-        }
-    }
-}
 
 }  // extern "C"

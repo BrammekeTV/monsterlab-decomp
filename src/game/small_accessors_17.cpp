@@ -59,14 +59,6 @@ extern "C" u32 fn_8010A9F4(u8* a3, s32 a4) {
     return both != 0;
 }
 
-// 0x800C73B4
-extern "C" s32 StitchingItem_AsBug(u8* a3) {
-    if (*(s32*)(a3 + 0xC) == 2) {
-        return *(s32*)(a3 + 0x4);
-    }
-    return 0;
-}
-
 // 0x800C73D0
 extern "C" s32 fn_800C73D0(u8* a3) {
     if (*(s32*)(a3 + 0xC) == 1) {

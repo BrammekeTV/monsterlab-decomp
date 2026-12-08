@@ -11,16 +11,14 @@ extern "C" {
 void QuatGetAxisXY(Quat* q, Vec3* out);                       // 0x801453BC
 s32  Experiment_GetGrade(void* unused);                                      // 0x80070458 (takes no arguments, returns a global)
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
-f32  cosf(f32 x);
+
 void FloatStoreClamped(u8* p, f32 v);                               // 0x80070FAC
 f32  TrackRing_GetTotalLength(u8* a);                                      // 0x800C3E84
 f32  fn_800C8A64(u8* a);                                      // 0x800C8A64
 void* Stitching_FindCamera(void);                                    // 0x800CF71C
 void Stitching_UpdateObjects(u8* p, f32 a, f32 b);               // 0x800CFCFC
 void Stitching_Flicker_Update(u8* p, f32 x);                               // 0x800CFDCC
-void fn_800DA8F0(u8* query, u8* result);                      // 0x800DA8F0
-void fn_800DE28C(u8* out, u8* obj, f32 up);                   // 0x800DE28C
-s32  CameraMode_Update(u8* p, f32 dt);                              // 0x800DECD8
+
 void fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
 void fn_80146180(f32* quat, f32* axis, f32 angle);            // 0x80146180
 s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);  // 0x801C3170
@@ -101,133 +99,6 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
     if (d > -0.0001f && d < 0.0001f) settled = true;
     if (settled) GameFlowSignal((s32)0xC608C842, 0, 0);  // won
     if (fn_800C8A64(arg0 + 0xF4) <= 0.0f) GameFlowSignal(0x117741C3, 0, 0);  // out of time
-}
-
-// 0x800DF208
-// Blends the camera start/end positions toward the target pose with a cosine ease, writes the
-// resulting eye/target to arg0+0x60/+0x6C, copies the eye to arg1 and the unit view direction to arg2.
-s32 CIFixedEyeLook_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    if (CameraMode_Update(arg0, farg0) == 0) return 0;
-
-    u8* tgt = *(u8**)(gScriptCtx + 0x8);
-    f32 p0x = *(f32*)(tgt + 0x80), p0y = *(f32*)(tgt + 0x84), p0z = *(f32*)(tgt + 0x88);
-    f32 p1x = *(f32*)(tgt + 0x98), p1y = *(f32*)(tgt + 0x9C), p1z = *(f32*)(tgt + 0xA0);
-
-    u8* sa = *(u8**)(arg0 + 0x58);
-    f32 e = 0.5f * (1.0f + (f32)cosf(1.5707964f * (2.0f * *(f32*)(arg0 + 0x44))));
-    f32 w = 1.0f * (1.0f - e) + 0.0f * e;
-
-    f32 dx = *(f32*)(sa + 0x8) - p0x;
-    f32 dy = *(f32*)(sa + 0xC) - p0y;
-    f32 dz = *(f32*)(sa + 0x10) - p0z;
-    u8* sb = *(u8**)(arg0 + 0x5C);
-    f32 ex = dx * w + p0x;
-    f32 ey = dy * w + p0y;
-    f32 ez = dz * w + p0z;
-    *(f32*)(arg0 + 0x60) = ex;
-    *(f32*)(arg0 + 0x64) = ey;
-    *(f32*)(arg0 + 0x68) = ez;
-
-    f32 fx = *(f32*)(sb + 0x8) - p1x;
-    f32 fy = *(f32*)(sb + 0xC) - p1y;
-    f32 fz = *(f32*)(sb + 0x10) - p1z;
-    *(f32*)(arg0 + 0x6C) = fx * w + p1x;
-    *(f32*)(arg0 + 0x70) = fy * w + p1y;
-    *(f32*)(arg0 + 0x74) = fz * w + p1z;
-
-    *(f32*)(arg1 + 0x0) = ex;
-    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x64);
-    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x68);
-
-    f32 vx = *(f32*)(arg0 + 0x6C) - *(f32*)(arg0 + 0x60);
-    f32 vy = *(f32*)(arg0 + 0x70) - *(f32*)(arg0 + 0x64);
-    f32 vz = *(f32*)(arg0 + 0x74) - *(f32*)(arg0 + 0x68);
-    *(f32*)(arg2 + 0x0) = vx;
-    *(f32*)(arg2 + 0x4) = vy;
-    *(f32*)(arg2 + 0x8) = vz;
-    f32 len2 = vz * vz + (vx * vx + vy * vy);
-    f32 n[3];
-    if (len2 == 0.0f) {
-        n[2] = 0.0f;
-        n[1] = 0.0f;
-        n[0] = 0.0f;
-    } else {
-        f32 r = Rsqrt(len2);
-        n[0] = vx * r;
-        n[1] = vy * r;
-        n[2] = vz * r;
-    }
-    *(f32*)(arg2 + 0x0) = n[0];
-    *(f32*)(arg2 + 0x4) = n[1];
-    *(f32*)(arg2 + 0x8) = n[2];
-    return 1;
-}
-
-// 0x800DFFA8
-// Camera pose from the target object's offset (arg0+0x58 + offset), optionally corrected by a
-// scene query when arg0+0x56 is set; writes eye to arg1 and the unit view direction to arg2.
-s32 OffsetCamera_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    f32 off[3];     // sp44
-    f32 q[12];      // sp78 query record (0x30 bytes)
-    f32 r[10];      // sp50 result record (0x28 bytes)
-
-    if (CameraMode_Update(arg0, farg0) == 0) return 0;
-
-    u8* tgt = *(u8**)(gScriptCtx + 0x8);
-    fn_800DE28C((u8*)off, tgt, *(f32*)(tgt + 0xB0));
-    f32 x = off[0] + *(f32*)(arg0 + 0x58);
-    f32 y = off[1] + *(f32*)(arg0 + 0x5C);
-    f32 z = off[2] + *(f32*)(arg0 + 0x60);
-    *(f32*)(arg0 + 0x64) = x;
-    *(f32*)(arg0 + 0x68) = y;
-    *(f32*)(arg0 + 0x6C) = z;
-
-    if (*(u8*)(arg0 + 0x56) != 0) {
-        q[0] = off[0];
-        q[1] = off[1];
-        q[2] = off[2];
-        q[3] = *(f32*)(arg0 + 0x64);
-        q[4] = *(f32*)(arg0 + 0x68);
-        q[5] = *(f32*)(arg0 + 0x6C);
-        q[6] = 1.0f;
-        q[7] = 0.0f;
-        *(u8*)((u8*)q + 0x20) = 1;
-        *(s32*)((u8*)q + 0x24) = 4;
-        *(s32*)((u8*)q + 0x28) = 0;
-        *(s32*)((u8*)q + 0x2C) = 2;
-        *(u8*)(r + 0) = 0;
-        for (int i = 1; i < 10; i++) r[i] = 0.0f;
-        fn_800DA8F0((u8*)q, (u8*)r);
-        *(f32*)(arg0 + 0x64) = r[7];
-        *(f32*)(arg0 + 0x68) = r[8];
-        *(f32*)(arg0 + 0x6C) = r[9];
-    }
-    *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0x64);
-    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x68);
-    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x6C);
-
-    f32 vx = off[0] - *(f32*)(arg0 + 0x64);
-    f32 vy = off[1] - *(f32*)(arg0 + 0x68);
-    f32 vz = off[2] - *(f32*)(arg0 + 0x6C);
-    *(f32*)(arg2 + 0x0) = vx;
-    *(f32*)(arg2 + 0x4) = vy;
-    *(f32*)(arg2 + 0x8) = vz;
-    f32 len2 = vz * vz + (vx * vx + vy * vy);
-    f32 n[3];
-    if (len2 == 0.0f) {
-        n[2] = 0.0f;
-        n[1] = 0.0f;
-        n[0] = 0.0f;
-    } else {
-        f32 rs = Rsqrt(len2);
-        n[0] = vx * rs;
-        n[1] = vy * rs;
-        n[2] = vz * rs;
-    }
-    *(f32*)(arg2 + 0x0) = n[0];
-    *(f32*)(arg2 + 0x4) = n[1];
-    *(f32*)(arg2 + 0x8) = n[2];
-    return 1;
 }
 
 // 0x80108CB4

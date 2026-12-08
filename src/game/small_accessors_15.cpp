@@ -69,10 +69,3 @@ extern "C" void Stitching_TileGrid_Add(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x4 + count * 4) = a4;
     *(s32*)(a3 + 0x0) = count + 1;
 }
-
-// 0x800A5DBC
-extern "C" void BuzzsawQuicksand_OnBladeContact(u8* a3) {
-    if (*(u8*)(a3 + 0x266) != 0) {
-        *(u8*)(a3 + 0x266) = 0;
-    }
-}

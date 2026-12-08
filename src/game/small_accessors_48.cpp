@@ -4,43 +4,10 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern u8* lbl_805FAF78;
-
-extern u8* gSaveSystem;
 extern u8* gBattle;
 extern u8 gWorldState[];
 
 extern u8* lbl_805FB158;
-
-// Lightning Tower and Troublescope.
-// 0x8001CDE4
-void SetMonsterInventoryPos(s32 a3) {
-    if (lbl_805FAF78 == 0) return;
-    if (a3 < 0) return;
-    if (a3 >= *(s32*)(gSaveSystem + 0x10E8)) return;
-    *(s32*)(lbl_805FAF78 + 0xAD8) = a3;
-}
-
-// 0x8001D2A8
-void NameClear(void) {
-    u8* t = lbl_805FAF78;
-    if (t == 0) return;
-    *(s32*)(t + 0xBF8) = 0;
-    t = lbl_805FAF78;
-    t[*(s32*)(t + 0xBF8) + 0xAE8] = 0;
-}
-
-// 0x8001DFE0
-s32 CanCreateNewMonster(void) {
-    s32 t = *(s32*)(gSaveSystem + 0x10E8) ^ 0xA;
-    return ((u32)((t >> 1) - (t & 0xA))) >> 31;
-}
-
-// 0x8001E000
-BOOL GetCurrentMonster(void) {
-    if (lbl_805FAF78 == 0) return 0;
-    return *(s32*)lbl_805FAF78;
-}
 
 // 0x8003F8DC
 s32 GetCombatWinner(void) { return *(s32*)(gBattle + 0xA4C) != *(s32*)(gBattle + 0xA00); }
@@ -65,33 +32,6 @@ void SetCharCollision(u32 a3, s32 a4) {
     }
     *(u32*)(o + 0x20) &= 0xBFFFFFFFu;
 }
-
-// 0x8006CC7C
-void PropSetAnimUpdate(u32 a3, u32 a4) {
-    if (a4 == 0) {
-        *(u32*)(a3 + 0x15C) |= 1u;
-        return;
-    }
-    *(u32*)(a3 + 0x15C) &= 0xFFFFFFFEu;
-}
-
-// 0x80051648
-BOOL NotDebugging(void) { return 1; }
-
-// 0x80050F7C
-void SendChatTargetSignal(u32 a3, u32 a4) {}
-
-// 0x80071A9C
-void SetDefaultExperimentScore(void) {}
-
-// 0x80071BA8
-s32 TestRestartInput(void) { return 0; }
-
-// 0x800743D8
-s32 ShouldShowExperimentFailureMovie(void) { return 1; }
-
-// 0x800747DC
-s32 RunIngredientsSelection(void) { return 1; }
 
 // Brain minigame.
 // 0x800837A8

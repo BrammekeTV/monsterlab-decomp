@@ -557,3 +557,454 @@ s32 AttachedEffects_HasEffect(u8* arg0, u32 key) {
     return 0;
 }
 }
+
+#include <math.h>
+
+extern "C" {
+extern f32 lbl_80384460[4];                  // 0x80384460 (vec4 constant)
+
+extern u8  lbl_80348FF0[];
+
+extern f32 lbl_805FFF08;
+
+extern f32 lbl_805FFF0C;
+
+void     SgList_Remove(void* p);                                                         // 0x801731C8
+
+void SgList_Append(u8* list, u8* node);  // 0x8017323C
+}
+
+typedef void (*FreeFn)(void* p, void* heap);
+
+extern "C" {
+
+void  SgLight_Destroy(void* p);                                                           // 0x80173164
+}
+
+extern u8 gRenderObjectVtable[];
+
+extern "C" {
+void RenderObjectWorld_AddModelEx(void* arg0, void* arg1, s32 arg2);  // 0x80184314
+
+void RenderObjectWorld_AddLightEx(void* arg0, void* arg1, s32 arg2);  // 0x80184490
+}
+
+extern "C" {
+// 0x8016D818
+// Release the three owned blocks at +0x18, +0x1C, +0x20 through the heap, then free arg0 itself.
+void RenderObjectWorld_Free(u8* arg0) {
+    if (*(u8**)(arg0 + 0x18) != NULL) {
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x18), gSgMem);
+        *(void**)(arg0 + 0x18) = NULL;
+    }
+    if (*(u8**)(arg0 + 0x1C) != NULL) {
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x1C), gSgMem);
+        *(void**)(arg0 + 0x1C) = NULL;
+    }
+    if (*(u8**)(arg0 + 0x20) != NULL) {
+        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x20), gSgMem);
+        *(void**)(arg0 + 0x20) = NULL;
+    }
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
+}
+}
+
+// 0x801842B0
+// Returns the pointer 4 bytes before a3 (the header of a block), or NULL when a3 is NULL.
+extern "C" u8* RenderObjectWorld_FromModelList(u8* a3) {
+    if (a3 == 0) {
+        return 0;
+    }
+    return a3 - 0x4;
+}
+
+// 0x801842C8
+// Returns the pointer 16 bytes before a3 (the header of a block), or NULL when a3 is NULL.
+extern "C" u8* RenderObjectWorld_FromLightList(u8* a3) {
+    if (a3 == 0) {
+        return 0;
+    }
+    return a3 - 0x10;
+}
+
+// 0x8018430C
+extern "C" void RenderObjectWorld_AddModel(u8* a3, u8* a4) { RenderObjectWorld_AddModelEx(a3, a4, 0); }
+
+extern "C" {
+// 0x80184314
+// Membership update of node+0xB8 in the list at arg0+4. The current owner (node+0xC0 - 4) is detached first when it
+// is the list being updated; bit 2 of node+0xC mirrors whether the node is in the list (flag arg2 selects it).
+void RenderObjectWorld_AddModelEx(void* arg0, void* arg1, s32 arg2) {
+    u8* node = (u8*)arg1;
+    u8* owner = *(u8**)(node + 0xC0);
+    u8* prev = (owner != NULL) ? owner - 0x4 : NULL;
+    s32 inList = (*(s32*)(node + 0xC) & 0x4) != 0;
+
+    if (prev == (u8*)arg0 && ((arg2 != 0) == inList)) {
+        return;
+    }
+    if (prev != NULL) {
+        SgList_Remove(node + 0xB8);
+        if (*(s32*)(node + 0xC) & 0x4) {
+            *(s32*)(prev + 0x38) = *(s32*)(prev + 0x38) - 1;
+        }
+    }
+    SgList_Append((u8*)arg0 + 0x4, node + 0xB8);
+    if (arg2 != 0) {
+        *(s32*)(node + 0xC) = *(s32*)(node + 0xC) | 0x4;
+    } else {
+        *(s32*)(node + 0xC) = *(s32*)(node + 0xC) & ~0x4;
+    }
+}
+}
+
+// 0x80184488
+extern "C" void RenderObjectWorld_AddLight(u8* a3, u8* a4) { RenderObjectWorld_AddLightEx(a3, a4, 0); }
+
+extern "C" {
+// 0x80184490
+// Same as RenderObjectWorld_AddModelEx for the second list: owner at node+0xC (owner - 0x10), flag halfword at +0x12, node at +4, list at arg0+0x10.
+void RenderObjectWorld_AddLightEx(void* arg0, void* arg1, s32 arg2) {
+    u8* node = (u8*)arg1;
+    u8* owner = *(u8**)(node + 0xC);
+    u8* prev = (owner != NULL) ? owner - 0x10 : NULL;
+    s32 inList = (*(s16*)(node + 0x12) & 0x4) != 0;
+
+    if (prev == (u8*)arg0 && ((arg2 != 0) == inList)) {
+        return;
+    }
+    if (prev != NULL) {
+        SgList_Remove(node + 0x4);
+        if (*(s16*)(node + 0x12) & 0x4) {
+            *(s32*)(prev + 0x3C) = *(s32*)(prev + 0x3C) - 1;
+        }
+    }
+    SgList_Append((u8*)arg0 + 0x10, node + 0x4);
+    if (arg2 != 0) {
+        *(s16*)(node + 0x12) = (s16)(*(s16*)(node + 0x12) | 0x4);
+    } else {
+        *(s16*)(node + 0x12) = (s16)(*(s16*)(node + 0x12) & ~0x4);
+    }
+}
+
+// 0x80185B4C
+// Tears down a screen-set object: releases all nodes of the lists at +4 and +0x10 (decrementing the
+// counters at +0x38/+0x3C), the object at +0x1C, then frees the object itself.
+void RenderObjectWorld_Teardown(u8* arg0) {
+    u8* n;
+    while ((n = *(u8**)(arg0 + 0x4)) != NULL) {
+        u8* node = n - 0xB8;
+        if (*(s32*)(node + 0xC) & 4) {
+            RenderObjectModel_Teardown(node);
+        } else {
+            u8* link = *(u8**)(node + 0xC0);
+            u8* owner = (link != NULL) ? link - 4 : NULL;
+            if (owner == arg0) {
+                SgList_Remove(node + 0xB8);
+                if (*(s32*)(node + 0xC) & 4) {
+                    *(s32*)(arg0 + 0x38) = *(s32*)(arg0 + 0x38) - 1;
+                }
+            }
+        }
+    }
+    *(s32*)(arg0 + 0x38) = 0;
+    while ((n = *(u8**)(arg0 + 0x10)) != NULL) {
+        u8* node = n - 4;
+        if (*(s16*)(n + 0xE) & 4) {
+            SgLight_Destroy(node);
+        } else {
+            u8* link = *(u8**)(node + 0xC);
+            u8* owner = (link != NULL) ? link - 0x10 : NULL;
+            if (owner == arg0) {
+                SgList_Remove(node + 4);
+                if (*(s16*)(node + 0x12) & 4) {
+                    *(s32*)(arg0 + 0x3C) = *(s32*)(arg0 + 0x3C) - 1;
+                }
+            }
+        }
+    }
+    *(s32*)(arg0 + 0x3C) = 0;
+    if (*(s32*)(arg0 + 0x1C) != 0) {
+        RenderObjectWorld_Free(arg0);
+        *(s32*)(arg0 + 0x1C) = 0;
+    }
+    *(s32*)(arg0 + 0x0) = 0;
+    (*(FreeFn*)(gSgMem + 4))(arg0, gSgMem);
+}
+}
+
+// 0x801D9028
+extern "C" void RenderObject_Construct(u8* a3) { *(void**)a3 = gRenderObjectVtable; }
+
+extern "C" {
+// 0x801D90A0
+// Resets the transform record: type 2 at +0x8, unit scale at +0x38..+0x44, the constant
+// quad from lbl_80348FF0 at +0xC..+0x18 and +0x1C..+0x28, and zeroes +0x2C/+0x34.
+void RenderObject_Init(u8* arg0) {
+    *(s32*)(arg0 + 0x34) = 0;
+    *(s32*)(arg0 + 0x8) = 2;
+    *(f32*)(arg0 + 0x38) = lbl_805FFF08;
+    *(f32*)(arg0 + 0x3C) = lbl_805FFF08;
+    *(f32*)(arg0 + 0x40) = lbl_805FFF08;
+    *(f32*)(arg0 + 0x44) = lbl_805FFF08;
+    f32 c0 = *(f32*)(lbl_80348FF0 + 0x0);
+    f32 c1 = *(f32*)(lbl_80348FF0 + 0x4);
+    f32 c2 = *(f32*)(lbl_80348FF0 + 0x8);
+    f32 c3 = *(f32*)(lbl_80348FF0 + 0xC);
+    *(f32*)(arg0 + 0x1C) = c0;
+    *(f32*)(arg0 + 0x20) = c1;
+    *(f32*)(arg0 + 0x24) = c2;
+    *(f32*)(arg0 + 0x28) = c3;
+    *(f32*)(arg0 + 0xC) = c0;
+    *(f32*)(arg0 + 0x10) = c1;
+    *(f32*)(arg0 + 0x14) = c2;
+    *(f32*)(arg0 + 0x18) = c3;
+    *(s32*)(arg0 + 0x2C) = 0;
+    *(f32*)(arg0 + 0x30) = lbl_805FFF0C;
+}
+
+// 0x801D9164
+// Writes the 3x4 transform of the object (matrix at *(obj+0x34), or the one fn_801DA798 returns
+// when the object's kind at +4 is 3) from translation pos (3 floats), scale (3 floats) and
+// quaternion quat (x, y, z, w): rows 0..2 are the rotation rows scaled by sx, sy, sz and
+// the translation fills +0x24..+0x2C.
+void RenderObject_SetTransform(u8* obj, u8* pos, u8* scale, u8* quat) {
+    u8* dest = *(u8**)(obj + 0x34);
+    if (*(s32*)(obj + 0x4) == 3) dest = (u8*)fn_801DA798(obj);
+
+    f32 x = *(f32*)(quat + 0x0), y = *(f32*)(quat + 0x4), z = *(f32*)(quat + 0x8), w = *(f32*)(quat + 0xC);
+    f32 ex = 2.0f * x, ey = 2.0f * y, ez = 2.0f * z;
+    f32 xx = ex * x, yy = ey * y, zz = ez * z;
+    f32 zy = ez * y, xw = ex * w;
+    f32 r00 = 1.0f - (yy + zz);
+    f32 r11 = 1.0f - (xx + zz);
+    f32 r12 = zy + xw;
+    f32 r21 = zy - xw;
+    f32 r22 = 1.0f - (xx + yy);
+    f32 yw = ey * w, zx = ez * x, zw = ez * w, yx = ey * x;
+    f32 r02 = zx - yw;
+    f32 r20 = zx + yw;
+    f32 r01 = yx + zw;
+    f32 r10 = yx - zw;
+
+    f32 sx = *(f32*)(scale + 0x0), sy = *(f32*)(scale + 0x4), sz = *(f32*)(scale + 0x8);
+    f32 tx = *(f32*)(pos + 0x0), ty = *(f32*)(pos + 0x4), tz = *(f32*)(pos + 0x8);
+    f32 zero = 0.0f;
+
+    *(f32*)(dest + 0x00) = (r20 * zero) + ((r00 * sx) + (r10 * zero));
+    *(f32*)(dest + 0x04) = (r21 * zero) + ((r01 * sx) + (r11 * zero));
+    *(f32*)(dest + 0x08) = (r22 * zero) + ((r02 * sx) + (r12 * zero));
+    *(f32*)(dest + 0x0C) = (r20 * zero) + ((r00 * zero) + (r10 * sy));
+    *(f32*)(dest + 0x10) = (r21 * zero) + ((r01 * zero) + (r11 * sy));
+    *(f32*)(dest + 0x14) = (r22 * zero) + ((r02 * zero) + (r12 * sy));
+    *(f32*)(dest + 0x18) = (r20 * sz) + ((r00 * zero) + (r10 * zero));
+    *(f32*)(dest + 0x1C) = (r21 * sz) + ((r01 * zero) + (r11 * zero));
+    *(f32*)(dest + 0x20) = (r22 * sz) + ((r02 * zero) + (r12 * zero));
+    *(f32*)(dest + 0x24) = tx;
+    *(f32*)(dest + 0x28) = ty;
+    *(f32*)(dest + 0x2C) = tz;
+}
+
+// 0x801D957C
+// Copies the vec4 constant at lbl_80384460 into +0x48, +0x58 (and the +0x48 slot again),
+// clears the flag bits at +0x6C bit 0x80 and +0x74 bits 0xE0, and zeroes the int at +0x70.
+void RenderObjectDebug_Init(u8* arg0) {
+    f32 v[4];
+
+    v[0] = lbl_80384460[0];
+    v[1] = lbl_80384460[1];
+    v[2] = lbl_80384460[2];
+    v[3] = lbl_80384460[3];
+    *(s32*)(arg0 + 0x70) = 0;
+    *(u8*)(arg0 + 0x6C) = (u8)(*(u8*)(arg0 + 0x6C) & 0x7F);
+    *(f32*)(arg0 + 0x58) = v[0];
+    *(f32*)(arg0 + 0x5C) = v[1];
+    *(f32*)(arg0 + 0x60) = v[2];
+    *(f32*)(arg0 + 0x64) = v[3];
+    if (!(*(u8*)(arg0 + 0x74) & 0x80)) {
+        *(f32*)(arg0 + 0x48) = v[0];
+        *(f32*)(arg0 + 0x4C) = v[1];
+        *(f32*)(arg0 + 0x50) = v[2];
+        *(f32*)(arg0 + 0x54) = v[3];
+    }
+    *(f32*)(arg0 + 0x48) = *(f32*)(arg0 + 0x58);
+    *(f32*)(arg0 + 0x4C) = *(f32*)(arg0 + 0x5C);
+    *(f32*)(arg0 + 0x50) = *(f32*)(arg0 + 0x60);
+    *(f32*)(arg0 + 0x54) = *(f32*)(arg0 + 0x64);
+    *(u8*)(arg0 + 0x74) = (u8)(*(u8*)(arg0 + 0x74) & 0x1F);
+}
+
+// 0x801D964C
+// Builds a 3x4 transform from a quaternion (arg3), scale (arg2) and position (arg1) and stores it
+// at the matrix at +0x34 of arg0, plus the X scale at +0x68. The 4x4 temporaries on the stack come
+// from the original matrix multiplies (identity/zero terms kept so the arithmetic matches).
+void RenderObjectDebug_SetTransform(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
+    f32 sp124, sp120, sp11C, sp118, sp114, sp110, sp10C, sp108, sp104, sp100, spFC, spF8;
+    f32 spF4, spF0, spEC, spE8, spE4, spE0, spDC, spD8, spD4, spD0, spCC, spC8;
+    f32 spC4, spC0, spBC, spB8, spB4, spB0, spAC, spA8, spA4, spA0, sp9C, sp98;
+    f32 sp94, sp90, sp8C, sp88, sp84, sp80, sp7C, sp78, sp74, sp70, sp6C, sp68;
+    f32 sp64, sp60, sp5C, sp58, sp54, sp50, sp4C, sp48, sp44, sp40, sp3C, sp38;
+    f32 sp34, sp30, sp2C, sp28, sp24, sp20, sp1C, sp18, sp14, sp10, spC, sp8;
+    f32 temp_f0_2, temp_f0_3, temp_f10, temp_f10_2, temp_f10_3, temp_f11, temp_f11_2, temp_f11_3, temp_f11_4;
+    f32 temp_f12, temp_f12_2, temp_f13, temp_f1, temp_f1_2, temp_f1_3, temp_f1_4, temp_f21;
+    f32 temp_f22, temp_f22_2, temp_f23, temp_f23_2, temp_f23_3, temp_f24, temp_f24_2, temp_f25;
+    f32 temp_f29, temp_f0, temp_f2, temp_f2_2, temp_f2_3, temp_f2_4, temp_f2_5, temp_f30, temp_f31;
+    f32 temp_f3, temp_f3_2, temp_f3_3, temp_f4, temp_f4_2, temp_f4_3, temp_f5, temp_f5_2;
+    f32 temp_f6, temp_f6_2, temp_f6_3, temp_f7, temp_f7_2, temp_f7_3, temp_f8, temp_f8_2, temp_f8_3;
+    f32 temp_f9, temp_f9_2, temp_f9_3;
+    u8* temp_r4;
+    u8* temp_r5;
+
+    temp_f2 = 1.0f;
+    temp_f29 = *(f32*)(arg2 + 0x0);
+    temp_f30 = temp_f2 * temp_f29;
+    sp40 = 0.0f;
+    temp_f31 = temp_f2 * *(f32*)(arg2 + 0x4);
+    temp_f13 = temp_f2 * *(f32*)(arg2 + 0x8);
+    sp3C = 0.0f;
+    sp38 = 1.0f;
+    sp98 = 1.0f;
+    sp9C = 0.0f;
+    spA0 = 0.0f;
+    sp4C = 0.0f;
+    sp44 = 0.0f;
+    sp48 = 1.0f;
+    spA4 = 0.0f;
+    spA8 = 1.0f;
+    spAC = 0.0f;
+    sp54 = 0.0f;
+    sp50 = 0.0f;
+    sp58 = 1.0f;
+    spB0 = 0.0f;
+    spB4 = 0.0f;
+    spB8 = 1.0f;
+    sp64 = 0.0f;
+    sp60 = 0.0f;
+    sp5C = 0.0f;
+    spBC = 0.0f;
+    spC0 = 0.0f;
+    spC4 = 0.0f;
+    spCC = 0.0f;
+    spD0 = 0.0f;
+    spD4 = 0.0f;
+    spDC = 0.0f;
+    spE0 = 0.0f;
+    spE4 = 0.0f;
+    spEC = 0.0f;
+    spF0 = 0.0f;
+    spF4 = 0.0f;
+    spC8 = temp_f30;
+    spD8 = temp_f31;
+    spE8 = temp_f13;
+    temp_f3 = *(f32*)(arg3 + 0x4);
+    temp_f2_2 = *(f32*)(arg3 + 0x8);
+    temp_f4 = 2.0f * temp_f3;
+    temp_f8 = *(f32*)(arg3 + 0x0);
+    temp_f0 = 2.0f * temp_f2_2;
+    temp_f7 = *(f32*)(arg3 + 0xC);
+    temp_f1 = 2.0f * temp_f8;
+    sp34 = 0.0f;
+    temp_f6 = temp_f4 * temp_f3;
+    sp30 = 0.0f;
+    temp_f5 = temp_f0 * temp_f2_2;
+    temp_f11 = temp_f0 * temp_f7;
+    sp2C = 0.0f;
+    temp_f10 = temp_f4 * temp_f8;
+    sp11C = 0.0f;
+    temp_f25 = temp_f4 * temp_f7;
+    temp_f22 = temp_f10 - temp_f11;
+    sp120 = 0.0f;
+    temp_f23 = 1.0f - (temp_f6 + temp_f5);
+    temp_f12 = temp_f10 + temp_f11;
+    sp124 = 0.0f;
+    temp_f9 = temp_f0 * temp_f8;
+    temp_f24 = temp_f1 * temp_f8;
+    sp8 = temp_f23;
+    temp_f8_2 = temp_f9 + temp_f25;
+    spF8 = temp_f23;
+    temp_f11_2 = temp_f9 - temp_f25;
+    sp14 = temp_f22;
+    temp_f7_2 = temp_f1 * temp_f7;
+    spC = temp_f12;
+    temp_f10_2 = 1.0f - (temp_f24 + temp_f5);
+    temp_f6_2 = 1.0f - (temp_f24 + temp_f6);
+    sp10 = temp_f11_2;
+    temp_f4_2 = temp_f22 * 0.0f;
+    spFC = temp_f12;
+    temp_f5_2 = temp_f8_2 * 0.0f;
+    sp100 = temp_f11_2;
+    temp_f2_3 = temp_f23 * 0.0f;
+    temp_f1_2 = temp_f0 * temp_f3;
+    sp18 = temp_f10_2;
+    temp_f23_2 = temp_f5_2 + ((temp_f23 * temp_f30) + temp_f4_2);
+    sp104 = temp_f22;
+    temp_f9_2 = temp_f1_2 + temp_f7_2;
+    temp_f7_3 = temp_f1_2 - temp_f7_2;
+    sp108 = temp_f10_2;
+    temp_f3_2 = temp_f5_2 + (temp_f2_3 + (temp_f22 * temp_f31));
+    sp20 = temp_f8_2;
+    sp1C = temp_f9_2;
+    sp10C = temp_f9_2;
+    sp24 = temp_f7_3;
+    sp28 = temp_f6_2;
+    sp110 = temp_f8_2;
+    sp114 = temp_f7_3;
+    sp118 = temp_f6_2;
+    sp68 = temp_f23_2;
+    sp74 = temp_f3_2;
+    temp_r5 = *(u8**)(arg0 + 0x34);
+    temp_f21 = temp_f10_2 * 0.0f;
+    temp_f24_2 = temp_f9_2 * 0.0f;
+    *(f32*)(temp_r5 + 0x0) = temp_f23_2;
+    temp_f23_3 = temp_f12 * 0.0f;
+    temp_f1_3 = temp_f7_3 * 0.0f;
+    temp_f0_2 = temp_f6_2 * 0.0f;
+    temp_f22_2 = temp_f1_3 + ((temp_f12 * temp_f30) + temp_f21);
+    temp_f10_3 = temp_f0_2 + ((temp_f11_2 * temp_f30) + temp_f24_2);
+    temp_f2_4 = temp_f2_3 + temp_f4_2;
+    *(f32*)(temp_r5 + 0x4) = temp_f22_2;
+    temp_f11_3 = temp_f11_2 * 0.0f;
+    *(f32*)(temp_r5 + 0x8) = temp_f10_3;
+    temp_f12_2 = temp_f23_3 + temp_f21;
+    temp_f4_3 = temp_f11_3 + temp_f24_2;
+    *(f32*)(temp_r5 + 0xC) = temp_f3_2;
+    sp6C = temp_f22_2;
+    temp_f11_4 = temp_f1_3 + (temp_f23_3 + (temp_f10_2 * temp_f31));
+    sp70 = temp_f10_3;
+    temp_f8_3 = temp_f0_2 + (temp_f11_3 + (temp_f9_2 * temp_f31));
+    temp_f9_3 = (temp_f8_2 * temp_f13) + temp_f2_4;
+    *(f32*)(temp_r5 + 0x10) = temp_f11_4;
+    *(f32*)(temp_r5 + 0x14) = temp_f8_3;
+    *(f32*)(temp_r5 + 0x18) = temp_f9_3;
+    temp_f6_3 = (temp_f7_3 * temp_f13) + temp_f12_2;
+    temp_f2_5 = (temp_f6_2 * temp_f13) + temp_f4_3;
+    sp80 = temp_f9_3;
+    temp_f3_3 = 0.0f + (temp_f5_2 + temp_f2_4);
+    *(f32*)(temp_r5 + 0x1C) = temp_f6_3;
+    temp_f1_4 = 0.0f + (temp_f1_3 + temp_f12_2);
+    temp_f0_3 = 0.0f + (temp_f0_2 + temp_f4_3);
+    *(f32*)(temp_r5 + 0x20) = temp_f2_5;
+    *(f32*)(temp_r5 + 0x24) = temp_f3_3;
+    *(f32*)(temp_r5 + 0x28) = temp_f1_4;
+    *(f32*)(temp_r5 + 0x2C) = temp_f0_3;
+    temp_r4 = *(u8**)(arg0 + 0x34);
+    sp8C = temp_f3_3;
+    *(f32*)(temp_r4 + 0x24) = *(f32*)(arg1 + 0x0);
+    *(f32*)(temp_r4 + 0x28) = *(f32*)(arg1 + 0x4);
+    *(f32*)(temp_r4 + 0x2C) = *(f32*)(arg1 + 0x8);
+    *(f32*)(arg0 + 0x68) = temp_f29;
+    sp78 = temp_f11_4;
+    sp84 = temp_f6_3;
+    sp90 = temp_f1_4;
+    sp7C = temp_f8_3;
+    sp88 = temp_f2_5;
+    sp94 = temp_f0_3;
+}
+}
+
+// 0x801D9AD4
+// Clears the word at +0x48 and the byte at +0x50.
+extern "C" void RenderObjectLight_Init(u8* a3) {
+    *(s32*)(a3 + 0x48) = 0;
+    *(u8*)(a3 + 0x50) = 0;
+}

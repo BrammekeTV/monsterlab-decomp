@@ -2063,3 +2063,420 @@ void BumpPool_StaticInit(void) {
     __register_global_object(gBumpPoolBlock, (void (*)(void*))fn_801EE160, lbl_804DD0F0);
 }
 }
+
+#include "game/node_ref.h"
+
+extern "C" {
+void     fn_8017A618(void* p);                                    // 0x8017A618
+}
+
+extern u8*        gSgMem;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
+
+extern u8         gPassStateRecords[];    // 0x80412B10 (4 record pointers)
+
+extern "C" {
+extern u8        lbl_80412BC0[];     // 0x80412BC0 (static table)
+
+extern u8*       gVideoModeRecords[];     // 0x805FB620 (per-mode record pointers, index 0..1)
+
+extern s32       gVideoModeIndex;       // 0x805FB634 (current mode index)
+
+extern u8        gVideoModeSelect[];     // 0x805FB638 (video mode selector, read as s32)
+
+extern s32       lbl_805FB63C;       // 0x805FB63C
+
+extern s32       lbl_805FB640;       // 0x805FB640
+
+extern s32       lbl_805FB644;       // 0x805FB644
+}
+
+extern "C" void GX_SendFogRange(void);
+
+struct RendVideo;
+
+extern s32 gFrameBufferHeight;
+
+extern s32 gFrameBufferWidth;
+
+// The next two flip the same flag in opposite directions and then call the same routine.
+// 0x801514D4
+extern "C" void Fog_EnableOnce(void) {
+    if (gFogEnabled != 0) return;
+    gFogEnabled = 1;
+    GX_SendFogRange();
+}
+
+// 0x801514F0
+extern "C" void Fog_Disable(void) {
+    if (gFogEnabled == 0) return;
+    gFogEnabled = 0;
+    GX_SendFogRange();
+}
+
+extern "C" {
+// 0x80156F70
+// Fills the selected 256-entry colour table (opaque black base) with a ramp on one channel:
+// table 0 steps the low byte, table 1 the next byte, table 2 the third byte. Does nothing when
+// `enable` is 0.
+u32* ColorTable_FillRamp(s32 table, s32 enable) {
+    u32* p = *(u32**)(gRenderTargetTables + table * 4);   // returned in every case
+    if (enable == 0) return p;
+    if (table < 0 || table > 2) return p;
+    u32 step = (table == 0) ? 1u : (table == 1) ? 0x100u : 0x10000u;
+    u32 v = 0xFF000000u;
+    for (s32 n = 0; n < 256; n++) {
+        p[n] = v;
+        v += step;
+    }
+    return p;
+}
+}
+
+// 0x8015DE24
+extern "C" s32 VideoIsPal50(RendVideo*) { return gFrameBufferHeight == 0x208; }
+
+extern "C" {
+// 0x8015DE38
+// Returns frame buffer number index.
+void* VideoGetFrameBuffer(RendVideo* video, int index) {
+    return gFrameBuffers[index];
+}
+}
+
+// 0x8015DE48
+extern "C" s32 VideoGetWidth(RendVideo*) { return gFrameBufferWidth; }
+
+// 0x8015DE50
+extern "C" s32 VideoGetHeight(RendVideo*) { return gFrameBufferHeight; }
+
+extern "C" {
+// 0x8015DF1C
+// Converts one row of n YUYV pixels (2 bytes per pixel: Y, alternating Cb/Cr) to RGB.
+// Chroma of the odd pixels is interpolated from the neighbouring pair. fmt 0x13 writes RGB565
+// (u16), fmt 0x16 writes 0xFF,R,G,B bytes. The first argument is unused.
+void YuyvRowToRgb(void* unused, u8* out, const u8* in, s32 n, s32 fmt) {
+    u8 buf[0xC00];
+    (void)unused;
+    s32 last = n - 2;
+    u8* o = buf;
+    const u8* s = in;
+    if (last > 0) {
+        u32 pairs = (u32)(last + 1) >> 1;
+        for (u32 k = 0; k < pairs; k++) {
+            o[0] = s[0];
+            o[1] = s[1];
+            o[2] = s[3];
+            o[3] = s[2];
+            o[4] = (u8)((s32)(s[1] + s[5]) >> 1);
+            o[5] = (u8)((s32)(s[3] + s[7]) >> 1);
+            s += 4;
+            o += 6;
+        }
+    }
+    s32 a = last * 2;
+    s32 b = (n - 1) * 2;
+    s32 oa = last * 3;
+    s32 ob = (n - 1) * 3;
+    u8 cb = in[a + 1];
+    u8 cr = in[b + 1];
+    buf[oa + 0] = in[a];
+    buf[oa + 1] = cb;
+    buf[oa + 2] = cr;
+    buf[ob + 0] = in[b];
+    buf[ob + 1] = cb;
+    buf[ob + 2] = cr;
+
+    const u8* p = buf;
+    for (s32 i = 0; i < n; i++) {
+        s32 v = (s32)p[2] - 0x80;
+        s32 y = ((s32)p[0] - 0x10) * 0x48C;
+        s32 u = (s32)p[1] - 0x80;
+        s32 r = (y + v * 0x63C + 0x1F4) / 1000;
+        s32 g = (((y - v * 0x32D) - u * 0x187) + 0x1F4) / 1000;
+        s32 bl = (y + u * 0x7E2 + 0x1F4) / 1000;
+        r = r < 0 ? 0 : (r > 0xFF ? 0xFF : r);
+        g = g < 0 ? 0 : (g > 0xFF ? 0xFF : g);
+        bl = bl < 0 ? 0 : (bl > 0xFF ? 0xFF : bl);
+        if (fmt == 0x13) {
+            *(u16*)out = (u16)((bl >> 3) | ((r << 8) & 0xF800) | ((g << 3) & 0xFFE0));
+            out += 2;
+        } else if (fmt == 0x16) {
+            out[0] = 0xFF;
+            out[1] = (u8)r;
+            out[2] = (u8)g;
+            out[3] = (u8)bl;
+            out += 4;
+        }
+        p += 3;
+    }
+}
+
+// 0x8015EB3C
+// Initialises a 0xA0-byte light/fog parameter block: two enable flags, tuning floats
+// (0.86, 0.76, 2.0, 0.01) and rows of four floats (axis-aligned unit rows).
+void LightFogParams_Init(u8* p) {
+    *(u8*)(p + 0x0) = 1;
+    *(u8*)(p + 0x1) = 1;
+    *(f32*)(p + 0x04) = 1.0f;
+    *(f32*)(p + 0x08) = 0.0f;
+    *(f32*)(p + 0x0C) = 0.86f;
+    *(f32*)(p + 0x10) = 0.76f;
+    *(f32*)(p + 0x14) = 2.0f;
+    *(f32*)(p + 0x18) = 0.01f;
+    *(f32*)(p + 0x1C) = 1.0f;
+    *(f32*)(p + 0x20) = 1.0f;
+    *(f32*)(p + 0x24) = 1.0f;
+    *(f32*)(p + 0x28) = 0.0f;
+    *(f32*)(p + 0x2C) = 1.0f;
+    *(f32*)(p + 0x30) = 0.0f;
+    *(f32*)(p + 0x34) = 0.0f;
+    *(f32*)(p + 0x38) = 0.0f;
+    *(f32*)(p + 0x3C) = 0.0f;
+    *(f32*)(p + 0x40) = 1.0f;
+    *(f32*)(p + 0x44) = 1.0f;
+    *(f32*)(p + 0x48) = 1.0f;
+    *(f32*)(p + 0x4C) = 0.0f;
+    *(f32*)(p + 0x50) = 1.0f;
+    *(f32*)(p + 0x54) = 1.0f;
+    *(f32*)(p + 0x58) = 1.0f;
+    *(f32*)(p + 0x5C) = 0.0f;
+    *(f32*)(p + 0x60) = 1.0f;
+    *(f32*)(p + 0x64) = 0.0f;
+    *(f32*)(p + 0x68) = 0.0f;
+    *(f32*)(p + 0x6C) = 0.0f;
+    *(f32*)(p + 0x70) = 0.0f;
+    *(f32*)(p + 0x74) = 1.0f;
+    *(f32*)(p + 0x78) = 0.0f;
+    *(f32*)(p + 0x7C) = 0.0f;
+    *(f32*)(p + 0x80) = 0.0f;
+    *(f32*)(p + 0x84) = 0.0f;
+    *(f32*)(p + 0x88) = 1.0f;
+    *(f32*)(p + 0x8C) = 0.0f;
+    *(f32*)(p + 0x90) = 0.0f;
+    *(f32*)(p + 0x94) = 0.0f;
+    *(f32*)(p + 0x98) = 0.0f;
+    *(f32*)(p + 0x9C) = 0.0f;
+}
+
+// 0x8016F648
+// Classifies a bounding sphere (xyz + radius at arg1) against the six frustum planes at
+// arg0 + 0xC0 (nx, ny, nz, d per plane). Returns 1 when the sphere lies past a plane, 2 when it
+// straddles one, otherwise 0.
+s32 Frustum_ClassifySphere(u8* arg0, f32* arg1) {
+    u8* plane = arg0 + 0xC0;
+    s32 result = 0;
+    s32 i = 6;
+    do {
+        f32 dot = (*(f32*)(plane + 0x0) * arg1[0] + *(f32*)(plane + 0x4) * arg1[1]) +
+                  *(f32*)(plane + 0x8) * arg1[2];
+        f32 dist = dot - *(f32*)(plane + 0xC);
+        f32 radius = arg1[3];
+        if (dist > radius) {
+            return 1;
+        }
+        if (dist > -radius) {
+            result = 2;
+        }
+        plane += 0x10;
+    } while (--i);
+    return result;
+}
+
+// 0x8017ABB8
+// Fills the render-state block with defaults, then sets the byte flags at +0xCFC/+0xD10 from the
+// mode index (0..3).
+void PassStateRecord_InitDefaults(u8* p, s32 mode) {
+    *(s32*)(p + 0x4) = 1;
+    *(u8*)(p + 0x14) = 0;
+    *(u8*)(p + 0x1C) = 0;
+    *(u8*)(p + 0x24) = 1;
+    *(u8*)(p + 0x25) = 0xF;
+    *(s32*)(p + 0x28) = 1;
+    *(s32*)(p + 0x2C) = 0;
+    *(s32*)(p + 0x30) = 2;
+    *(s32*)(p + 0x34) = 3;
+    *(s32*)(p + 0x8) = 1;
+    *(s32*)(p + 0x1F4) = 0;
+    *(s32*)(p + 0xC) = 2;
+    *(u8*)(p + 0x430) = 0;
+    *(s32*)(p + 0x434) = 0;
+    *(s32*)(p + 0x438) = 0;
+    *(s32*)(p + 0x43C) = 0;
+    *(s32*)(p + 0x458) = 0xF;
+    *(s32*)(p + 0x45C) = 2;
+    *(s32*)(p + 0x460) = 0xA;
+    *(s32*)(p + 0x464) = 4;
+    *(s32*)(p + 0x47C) = 7;
+    *(s32*)(p + 0x480) = 1;
+    *(s32*)(p + 0x484) = 5;
+    *(s32*)(p + 0x488) = 7;
+    *(u8*)(p + 0x498) = 1;
+    *(s32*)(p + 0x49C) = 0;
+    *(s32*)(p + 0x4A0) = 0;
+    *(s32*)(p + 0x4A4) = 7;
+    *(s32*)(p + 0x4C0) = 0xF;
+    *(s32*)(p + 0x4C4) = 8;
+    *(s32*)(p + 0x4C8) = 0;
+    *(s32*)(p + 0x4CC) = 0xF;
+    *(s32*)(p + 0x4E4) = 7;
+    *(s32*)(p + 0x4E8) = 4;
+    *(s32*)(p + 0x4EC) = 0;
+    *(s32*)(p + 0x4F0) = 7;
+    switch (mode) {
+    case 0:
+        *(u8*)(p + 0xCFC) = 0;
+        *(u8*)(p + 0xD10) = 0;
+        break;
+    case 1:
+    case 2:
+        *(u8*)(p + 0xCFC) = 0;
+        break;
+    case 3:
+        *(u8*)(p + 0xCFC) = 1;
+        break;
+    }
+}
+
+// 0x80182A1C
+// Create the four 0xD20-byte records stored in gPassStateRecords and initialise each one.
+void PassStateRecords_Create(void) {
+    s32 i;
+    u8* rec;
+
+    for (i = 0; i < 4; i++) {
+        rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))gSgMem)(0xD20, 0x10, 0x12, 0, 0);
+        *(s32*)(rec + 0x0) = 0;
+        fn_8017A618(rec);
+        *(void**)(gPassStateRecords + i * 4) = rec;
+        PassStateRecord_InitDefaults(rec, i);
+    }
+}
+
+// 0x80188C2C
+// Selects the active video mode record: mode 0 is chosen by a height check (>= 0x2D0), modes 2 and 3 always pick record 1.
+// On change it refreshes the static table at lbl_80412BC0 and the three derived globals from the record.
+void VideoMode_Select(void) {
+    s32 sel = *(s32*)gVideoModeSelect;
+    s32 want = 0;
+    if (sel == 0) {
+        if (VideoGetHeight(&gVideo) >= 0x2D0) {
+            want = 1;
+        }
+    } else if (sel == 2 || sel == 3) {
+        want = 1;
+    }
+    if (gVideoModeIndex != want) {
+        gVideoModeIndex = want;
+        u8* rec = gVideoModeRecords[want];
+        if (*(u8**)(lbl_80412BC0 + 0x10) != rec) {
+            *(u8**)(lbl_80412BC0 + 0x10) = rec;
+            *(s16*)(lbl_80412BC0 + 0x16) = -1;
+            *(s16*)(lbl_80412BC0 + 0x14) = -1;
+            *(s16*)(lbl_80412BC0 + 0x1A) = 0;
+            *(s16*)(lbl_80412BC0 + 0x18) = 0;
+        }
+        s32 isFirst = ((want - 2) == 0) ? 1 : 0;
+        lbl_805FB63C = (s32)(*(s8*)(rec + 0x2)) - (isFirst + 1);
+        lbl_805FB640 = (s32)(*(s8*)(rec + 0x1));
+        lbl_805FB644 = (s32)(*(s8*)(rec + 0x2));
+    }
+}
+
+// 0x8019E024
+// Converts the RGB triple at c[0..2] to HSV in place (H in degrees at [0], S at [1], V at [2]).
+void ColorRgbToHsv(f32* c) {
+    f32 r = c[0];
+    f32 g = c[1];
+    f32 b = c[2];
+    f32 mx;
+    f32 mn;
+    f32 d;
+
+    if (r > g) {
+        mx = r;
+    } else {
+        mx = g;
+    }
+    if (!(mx > b)) {
+        mx = b;
+    }
+    if (mx == 0.0f) {
+        return;
+    }
+    if (r < g) {
+        mn = r;
+    } else {
+        mn = g;
+    }
+    if (!(mn < b)) {
+        mn = b;
+    }
+    d = mx - mn;
+    if (d == 0.0f) {
+        c[0] = 0.0f;
+    } else if (mx == r) {
+        if (g >= b) {
+            c[0] = 60.0f * ((g - b) / d);
+        } else {
+            c[0] = 360.0f + 60.0f * ((g - b) / d);
+        }
+    } else if (mx == g) {
+        c[0] = 120.0f + 60.0f * ((b - r) / d);
+    } else {
+        c[0] = 240.0f + 60.0f * ((r - g) / d);
+    }
+    c[2] = mx;
+    c[1] = (mx - mn) / mx;
+}
+
+// 0x8019E140
+// Converts the HSV triple at c[0..2] to RGB in place.
+void ColorHsvToRgb(f32* c) {
+    f32 s = c[1];
+    f32 v = c[2];
+    if (s == 0.0f) {
+        c[2] = v;
+        c[1] = v;
+        c[0] = v;
+        return;
+    }
+    f32 h = c[0] / 60.0f;
+    f32 p = v * (1.0f - s);
+    s32 sector = (s32)h % 6;
+    f32 f = h - (f32)sector;
+    f32 q = v * (1.0f - f * s);
+    f32 t = v * (1.0f - (1.0f - f) * s);
+    switch (sector) {
+    case 0:
+        c[0] = v;
+        c[1] = t;
+        c[2] = p;
+        break;
+    case 1:
+        c[0] = q;
+        c[1] = v;
+        c[2] = p;
+        break;
+    case 2:
+        c[0] = p;
+        c[1] = v;
+        c[2] = t;
+        break;
+    case 3:
+        c[0] = p;
+        c[1] = q;
+        c[2] = v;
+        break;
+    case 4:
+        c[0] = t;
+        c[1] = p;
+        c[2] = v;
+        break;
+    case 5:
+        c[0] = v;
+        c[1] = p;
+        c[2] = q;
+        break;
+    }
+}
+}

@@ -31,7 +31,6 @@ extern void* gVictoryShotHiddenUI[];
 extern "C" {
 
 void NodeRef_GetPosition(f32* out, u8* a1);
-BOOL StatusFlags_Test(s32 flags);
 
 void fn_8004CEE8(void*);
 void fn_800D8114(u8* world);
@@ -55,11 +54,6 @@ s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);
-
-// 0x8013FE60
-ScriptValue WasPacketDelivered(void) {
-    return (ScriptValue)(StatusFlags_Test(1) == 1);
-}
 
 // 0x800ECA30
 s32 WithinRangeOf(void* a0, u32 a1, f32 a2) {

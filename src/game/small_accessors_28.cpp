@@ -5,12 +5,9 @@
 // the Win32 build. The int cells keep their lbl_ names: nothing in the code that touches them names them yet.
 #include "types.h"
 
-extern s32 gPendingResponseId;
 extern u8 lbl_805FB650[];
 extern u8* gSavedAspectPtr;
 extern s32 lbl_805FB9EC;
-
-extern f32 lbl_805FD304;
 
 extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
@@ -34,26 +31,6 @@ extern "C" void fn_800CA900(u8* dst, u8* src) {
     *(f32*)(dst + 0x0) = v0;
     *(f32*)(dst + 0x4) = v1;
     *(f32*)(dst + 0x8) = v2;
-}
-
-// 0x800544B8
-extern "C" void ScalarSub(u8* dst, u8* a, u8* b) {
-    *(f32*)dst = *(f32*)a - *(f32*)b;
-}
-
-// 0x801CE78C
-extern "C" void ScalarAdd(u8* dst, u8* a, u8* b) {
-    *(f32*)dst = *(f32*)a + *(f32*)b;
-}
-
-// 0x8016F784
-extern "C" void ScalarDiv(u8* dst, u8* a, u8* b) {
-    *(f32*)dst = *(f32*)a / *(f32*)b;
-}
-
-// 0x80058BD4
-extern "C" void ScalarReciprocal(u8* dst, u8* a) {
-    *(f32*)dst = lbl_805FD304 / *(f32*)a;
 }
 
 // 0x800C8300
@@ -156,11 +133,6 @@ extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
     *(f32*)out = span;
     f32 scale = f1 * *(f32*)a3;
     *(f32*)out = span * (lbl_805FFD54 / scale);
-}
-
-// 0x80140CE0
-extern "C" s32 AlertBox_GetPendingResponseId(void) {
-    return gPendingResponseId;
 }
 
 // 0x8018C8E4

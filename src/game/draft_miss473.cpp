@@ -18,13 +18,10 @@ void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));
 extern const f32 lbl_803460C8[];
 extern const f32 lbl_803460D8[];
 
-extern u8  lbl_80348FF0[];
-
 extern f32 lbl_805FE178;
 extern f32 lbl_805FFAB8;
 extern f32 lbl_805FFAFC;
-extern f32 lbl_805FFF08;
-extern f32 lbl_805FFF0C;
+
 }
 
 extern "C" {
@@ -86,32 +83,6 @@ void RumbleAlarmHandler(u8* alarm, void* context) {   // r3 = the alarm (OSAlarm
     u32 clock = *(u32*)0x800000F8;
     u64 tick = fn_8032FB38(clock, scale * (f32)(clock >> 2));
     OSSetAlarm(p + 0x18, tick, (void (*)(void))RumbleAlarmHandler);   // r4 is only EABI padding for the 64-bit tick
-}
-
-// 0x801D90A0
-// Resets the transform record: type 2 at +0x8, unit scale at +0x38..+0x44, the constant
-// quad from lbl_80348FF0 at +0xC..+0x18 and +0x1C..+0x28, and zeroes +0x2C/+0x34.
-void RenderObject_Init(u8* arg0) {
-    *(s32*)(arg0 + 0x34) = 0;
-    *(s32*)(arg0 + 0x8) = 2;
-    *(f32*)(arg0 + 0x38) = lbl_805FFF08;
-    *(f32*)(arg0 + 0x3C) = lbl_805FFF08;
-    *(f32*)(arg0 + 0x40) = lbl_805FFF08;
-    *(f32*)(arg0 + 0x44) = lbl_805FFF08;
-    f32 c0 = *(f32*)(lbl_80348FF0 + 0x0);
-    f32 c1 = *(f32*)(lbl_80348FF0 + 0x4);
-    f32 c2 = *(f32*)(lbl_80348FF0 + 0x8);
-    f32 c3 = *(f32*)(lbl_80348FF0 + 0xC);
-    *(f32*)(arg0 + 0x1C) = c0;
-    *(f32*)(arg0 + 0x20) = c1;
-    *(f32*)(arg0 + 0x24) = c2;
-    *(f32*)(arg0 + 0x28) = c3;
-    *(f32*)(arg0 + 0xC) = c0;
-    *(f32*)(arg0 + 0x10) = c1;
-    *(f32*)(arg0 + 0x14) = c2;
-    *(f32*)(arg0 + 0x18) = c3;
-    *(s32*)(arg0 + 0x2C) = 0;
-    *(f32*)(arg0 + 0x30) = lbl_805FFF0C;
 }
 
 }  // extern "C"

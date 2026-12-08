@@ -9,7 +9,7 @@ extern "C" {
 
 extern "C" {
 u8*   GetGlobalSettings(void);                                    // 0x80143A04
-u32   GetRandomSeed(void);
+
 s32   PlaySoundAt(void* sound, int a, const void* pos, int b);    // 0x80209ABC
 s32   ZoneIsLoaded(void* world, s32 zone);
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
@@ -71,10 +71,7 @@ extern s32  lbl_805FB518;           // 0x805FB518 (frame counter)
 extern "C" s32  lbl_805FB51C;           // 0x805FB51C
 
 extern u8   gWorldState[];          // 0x803E6D00
-extern u32  gMersenneState[];         // 0x803F6890 (Mersenne Twister state, 624 words)
-extern s32  gRandomIndex;           // 0x805F91D0 (MT index; 0x271 = uninitialised)
-extern u32  gRandomMag01[];         // 0x805F91D8 (MT mag01 table {0, 0x9908B0DF})
-extern s32  gRandomSeed;           // 0x805FB468 (MT seed, 0 = pick one)
+
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern s32  gAudioIdentityTable[];         // 0x8055C578 (identity index table, 128 entries)
 extern u8   gListenerPosValid[];         // 0x805FBBB4
@@ -89,41 +86,8 @@ typedef void* (*ObjGetFn)(u8* obj);
 extern "C" {
 void PortSoundLogGroup(u32 hash, const void* group);   // PC port (port_sound_log.cpp)
 
-// 0x80143460
-// Mersenne Twister (MT19937 variant seeded with the 69069 LCG): returns the next tempered word,
-// regenerating the 624-word state when the index runs out.
-u32 RandomU32(void) {
-    if (gRandomIndex >= 0x270) {
-        if (gRandomIndex == 0x271) {
-            if (gRandomSeed == 0) gRandomSeed = GetRandomSeed();
-            u32 s = gRandomSeed;
-            for (s32 i = 0; i < 0x270; i++) {
-                u32 hi = s & 0xFFFF0000;
-                s = s * 0x10DCD + 1;
-                gMersenneState[i] = hi | (s >> 16);
-                s = s * 0x10DCD + 1;
-            }
-            gRandomSeed = s + 1;
-        }
-        s32 k;
-        for (k = 0; k < 0xE3; k++) {
-            u32 y = (gMersenneState[k] & 0x80000000) | (gMersenneState[k + 1] & 0x7FFFFFFF);
-            gMersenneState[k] = (y >> 1) ^ gMersenneState[k + 0x18D] ^ gRandomMag01[y & 1];
-        }
-        for (; k < 0x26F; k++) {
-            u32 y = (gMersenneState[k] & 0x80000000) | (gMersenneState[k + 1] & 0x7FFFFFFF);
-            gMersenneState[k] = (y >> 1) ^ gMersenneState[k - 0xE3] ^ gRandomMag01[y & 1];
-        }
-        u32 y = (gMersenneState[0x26F] & 0x80000000) | (gMersenneState[0] & 0x7FFFFFFF);
-        gRandomIndex = 0;
-        gMersenneState[0x26F] = gMersenneState[0x18C] ^ (y >> 1) ^ gRandomMag01[y & 1];
-    }
-    u32 y = gMersenneState[gRandomIndex];
-    gRandomIndex += 1;
-    y ^= y >> 11;
-    y ^= (y << 7) & 0x9D2C5680;
-    y ^= (y << 15) & 0xEFC60000;
-    return y ^ (y >> 18);
+extern "C" {
+u32 RandomU32(void);  // 0x80143460
 }
 
 // 0x80209E70

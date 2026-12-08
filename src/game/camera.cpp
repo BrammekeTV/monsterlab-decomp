@@ -1123,3 +1123,721 @@ extern "C" void Camera_RestoreSavedAspect(void) {
     u8* p = gSavedAspectPtr;
     Camera_SetAspect(*(f32*)(p + 8), *(f32*)(p + 12));
 }
+
+extern "C" {
+void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
+
+extern f32 lbl_805FE820;
+
+u8*  SphereGraph_Delete(u8* p, s32 del);                  // 0x800DE5E4 (base dtor)
+
+extern f32 lbl_805FE7B0;
+
+void  fn_800DA8F0(u8* query, u8* result);                   // 0x800DA8F0
+
+s32   CameraMode_Update(u8* p, f32 dt);                           // 0x800DECD8
+
+void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
+
+void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
+
+f32   Atan2Safe(f32 farg0, f32 farg1);                    // 0x801F60F8
+
+extern f32 lbl_805FE9A0;            // 0x805FE9A0 (0.0)
+
+extern f32 lbl_805FE9B8;            // 0x805FE9B8 (-2 pi)
+
+extern f32 lbl_805FE9BC;            // 0x805FE9BC (2 pi)
+
+extern f32 lbl_805FE9C0;            // 0x805FE9C0 (-pi)
+
+extern f32 lbl_805FE9C4;            // 0x805FE9C4 (pi)
+
+extern f32 lbl_805FE9C8;            // 0x805FE9C8 (300.0)
+
+extern f32 lbl_805FEA28;            // 0x805FEA28 (0.0)
+
+extern f32 lbl_805FEA2C;            // 0x805FEA2C (1.0)
+
+extern f32 lbl_805FEA30;            // 0x805FEA30 (3.0)
+
+extern f32 lbl_805FEA34;            // 0x805FEA34 (2/pi)
+
+extern f32 lbl_805FEA38;            // 0x805FEA38 (pi/2)
+}
+
+// 0x801B55A8: defined elsewhere with C++ linkage; returns the locator count as an integer value.
+extern "C++" u8* fn_801B55A8(u8* ent);
+
+// Query and result blocks of the camera collision (fn_800DA8F0), built on the stack.
+struct CamQuery {
+    f32 from[3];    // 0x00
+    f32 to[3];      // 0x0C
+    f32 f18;        // 0x18
+    f32 f1C;        // 0x1C
+    u8  b20;        // 0x20
+    s32 w24;        // 0x24
+    s32 w28;        // 0x28
+    s32 w2C;        // 0x2C
+};
+
+struct CamResult {
+    u8  hit;        // 0x00
+    f32 v04[3];     // 0x04
+    f32 v10[3];     // 0x10
+    f32 pos[3];     // 0x1C
+};
+
+extern f32 lbl_805FE7D0;
+
+extern f32 lbl_805FE7D4;
+
+extern f32 lbl_805FE7D8;
+
+extern f32 lbl_805FE7DC;
+
+extern f32 lbl_805FE7E0;
+
+extern "C" {
+void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
+
+extern f32 lbl_805FE978;
+
+extern f32 lbl_805FE97C;
+
+extern f32 lbl_805FE980;
+
+extern f32 lbl_805FE984;
+
+extern f32 lbl_805FE988;
+
+void fn_800DE28C(u8* out, u8* obj, f32 up);                   // 0x800DE28C
+
+void CameraInfluence_AveragePitch(u8* p, f32 a, f32 b);                               // 0x800E2E48
+
+void NodeRef_GetPosition(f32* out, u8* a1);                                  // 0x801ED788
+}
+
+// Clamps an angle to +-2pi, wraps it into +-pi and clamps again.
+static f32 NormalizeAngle(f32 a) {
+    f32 c = lbl_805FE9B8;
+    if (!(a < c)) {
+        c = lbl_805FE9BC;
+        if (!(a > c)) {
+            c = a;
+        }
+    }
+    if (c < lbl_805FE9C0) {
+        c += lbl_805FE9BC;
+    } else if (c > lbl_805FE9C4) {
+        c -= lbl_805FE9BC;
+    }
+    f32 r = lbl_805FE9C0;
+    if (!(c < r)) {
+        r = lbl_805FE9C4;
+        if (!(c > r)) {
+            r = c;
+        }
+    }
+    return r;
+}
+
+static inline f32 Rsqrt(f32 v) { return 1.0f / sqrtf(v); }
+
+// Clamp to [-2pi, 2pi], wrap into [-pi, pi], clamp again.
+static f32 NormalizeYaw(f32 a) {
+    f32 v;
+    if (a < -6.2831855f)      v = -6.2831855f;
+    else if (a > 6.2831855f)  v = 6.2831855f;
+    else                      v = a;
+    if (v < -3.1415927f)      v += 6.2831855f;
+    else if (v > 3.1415927f)  v -= 6.2831855f;
+    if (v < -3.1415927f)      return -3.1415927f;
+    if (v > 3.1415927f)       return 3.1415927f;
+    return v;
+}
+
+extern "C" {
+// 0x8009E888
+// Deleting destructor: base cleanup on arg0 + 0xC, frees arg0 when arg1 > 0.
+u8* CIDynamic_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != 0) {
+        SphereGraph_Delete(arg0 + 0xC, -1);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x800DBBE4
+// Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
+u8* CIFixed_DJ1_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL && arg1 > 0) {
+        operator_delete(arg0);
+    }
+    return arg0;
+}
+
+// 0x800DBC24
+// Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
+u8* CIFixedPlayerTracking_DJ1_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL && arg1 > 0) {
+        operator_delete(arg0);
+    }
+    return arg0;
+}
+
+// 0x800DEC28
+void CIDynamic_Construct(u8* arg0, void* arg1) {
+    *(void**)(arg0 + 0x0) = (void*)lbl_8035FDF8;
+    SphereGraph_Construct(arg0 + 0xC);
+    *(f32*)(arg0 + 0x50) = lbl_805FE7B0;
+    *(f32*)(arg0 + 0x34) = lbl_805FE7B0;
+    *(f32*)(arg0 + 0x3C) = lbl_805FE7B0;
+}
+
+// 0x800DEFB8
+// Timed blend of two vectors: while the timer in +0x5C runs, blends the stored vectors with
+// a cosine ease and renormalises the quaternion; afterwards copies the rest pose into a and b.
+s32 CIFixed_DJ1_Update(u8* p, f32* a, f32* b, f32 dt) {
+    if (lbl_805FB1A1 != 0) {
+        f32 rem = *(f32*)(p + 0x5C) - dt;
+        *(f32*)(p + 0x5C) = rem;
+        if (rem > lbl_805FE7D0) {
+            f32 t = rem / *(f32*)(p + 0x60);
+            f32 cs = cosf(lbl_805FE7D4 * (lbl_805FE7D8 * t));
+            f32 s = lbl_805FE7DC * (lbl_805FE7E0 + cs);
+            f32 oneMinusS = lbl_805FE7E0 - s;
+            f32 W = lbl_805FE7D0 * oneMinusS + s;
+            f32 Q = lbl_805FE7E0 - W;
+
+            f32 v9 = *(f32*)(p + 0xC) * W;
+            f32 v8 = *(f32*)(p + 0x10) * W;
+            f32 v6 = *(f32*)(p + 0x34) * Q;
+            f32 v5 = *(f32*)(p + 0x38) * Q;
+            f32 v7 = *(f32*)(p + 0x14) * W;
+            f32 v4 = *(f32*)(p + 0x3C) * Q;
+            a[0] = v6 + v9;
+            a[1] = v5 + v8;
+            a[2] = v4 + v7;
+
+            f32 qv[4];
+            fn_80145F9C(qv, (f32*)(p + 0x4C), (f32*)(p + 0x24), W);
+            f32 n2 = qv[0] * qv[0] + qv[1] * qv[1] + qv[2] * qv[2] + qv[3] * qv[3];
+            f32 inv = 1.0f / sqrtf(n2);
+            for (s32 k = 0; k < 4; k++) qv[k] = qv[k] * inv;
+
+            Vec3 ax = QuatGetAxisY((const Quat*)qv);
+            b[0] = ax.x;
+            b[1] = ax.y;
+            b[2] = ax.z;
+        } else {
+            lbl_805FB1A1 = 0;
+        }
+    }
+    if (lbl_805FB1A1 == 0) {
+        a[0] = *(f32*)(p + 0xC);
+        a[1] = *(f32*)(p + 0x10);
+        a[2] = *(f32*)(p + 0x14);
+        b[0] = *(f32*)(p + 0x18);
+        b[1] = *(f32*)(p + 0x1C);
+        b[2] = *(f32*)(p + 0x20);
+    }
+    return 1;
+}
+
+// 0x800DF208
+// Blends the camera start/end positions toward the target pose with a cosine ease, writes the
+// resulting eye/target to arg0+0x60/+0x6C, copies the eye to arg1 and the unit view direction to arg2.
+s32 CIFixedEyeLook_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+    if (CameraMode_Update(arg0, farg0) == 0) return 0;
+
+    u8* tgt = *(u8**)(gScriptCtx + 0x8);
+    f32 p0x = *(f32*)(tgt + 0x80), p0y = *(f32*)(tgt + 0x84), p0z = *(f32*)(tgt + 0x88);
+    f32 p1x = *(f32*)(tgt + 0x98), p1y = *(f32*)(tgt + 0x9C), p1z = *(f32*)(tgt + 0xA0);
+
+    u8* sa = *(u8**)(arg0 + 0x58);
+    f32 e = 0.5f * (1.0f + (f32)cosf(1.5707964f * (2.0f * *(f32*)(arg0 + 0x44))));
+    f32 w = 1.0f * (1.0f - e) + 0.0f * e;
+
+    f32 dx = *(f32*)(sa + 0x8) - p0x;
+    f32 dy = *(f32*)(sa + 0xC) - p0y;
+    f32 dz = *(f32*)(sa + 0x10) - p0z;
+    u8* sb = *(u8**)(arg0 + 0x5C);
+    f32 ex = dx * w + p0x;
+    f32 ey = dy * w + p0y;
+    f32 ez = dz * w + p0z;
+    *(f32*)(arg0 + 0x60) = ex;
+    *(f32*)(arg0 + 0x64) = ey;
+    *(f32*)(arg0 + 0x68) = ez;
+
+    f32 fx = *(f32*)(sb + 0x8) - p1x;
+    f32 fy = *(f32*)(sb + 0xC) - p1y;
+    f32 fz = *(f32*)(sb + 0x10) - p1z;
+    *(f32*)(arg0 + 0x6C) = fx * w + p1x;
+    *(f32*)(arg0 + 0x70) = fy * w + p1y;
+    *(f32*)(arg0 + 0x74) = fz * w + p1z;
+
+    *(f32*)(arg1 + 0x0) = ex;
+    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x64);
+    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x68);
+
+    f32 vx = *(f32*)(arg0 + 0x6C) - *(f32*)(arg0 + 0x60);
+    f32 vy = *(f32*)(arg0 + 0x70) - *(f32*)(arg0 + 0x64);
+    f32 vz = *(f32*)(arg0 + 0x74) - *(f32*)(arg0 + 0x68);
+    *(f32*)(arg2 + 0x0) = vx;
+    *(f32*)(arg2 + 0x4) = vy;
+    *(f32*)(arg2 + 0x8) = vz;
+    f32 len2 = vz * vz + (vx * vx + vy * vy);
+    f32 n[3];
+    if (len2 == 0.0f) {
+        n[2] = 0.0f;
+        n[1] = 0.0f;
+        n[0] = 0.0f;
+    } else {
+        f32 r = Rsqrt(len2);
+        n[0] = vx * r;
+        n[1] = vy * r;
+        n[2] = vz * r;
+    }
+    *(f32*)(arg2 + 0x0) = n[0];
+    *(f32*)(arg2 + 0x4) = n[1];
+    *(f32*)(arg2 + 0x8) = n[2];
+    return 1;
+}
+
+// 0x800DF4F0
+// Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
+u8* CIFixedEyeLook_Delete(u8* p, s32 del) {
+    if (p != NULL) {
+        SphereGraph_Delete(p + 0xC, -1);
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+
+// 0x800DF570
+s32 CIFixedPlayerTracking_DJ1_Update(u8* arg0, u8* arg1, u8* arg2) {
+    f32 vec[3];
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    lbl_805FB1A1 = 0;
+    *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0xC);
+    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x10);
+    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x14);
+    fn_801F5E50((u8*)vec, lbl_805FE820);
+    dx = vec[0] - *(f32*)(arg1 + 0x0);
+    dy = vec[1] - *(f32*)(arg1 + 0x4);
+    dz = vec[2] - *(f32*)(arg1 + 0x8);
+    *(f32*)(arg2 + 0x0) = dx;
+    *(f32*)(arg2 + 0x4) = dy;
+    *(f32*)(arg2 + 0x8) = dz;
+    return 1;
+}
+
+// 0x800DFFA8
+// Camera pose from the target object's offset (arg0+0x58 + offset), optionally corrected by a
+// scene query when arg0+0x56 is set; writes eye to arg1 and the unit view direction to arg2.
+s32 OffsetCamera_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+    f32 off[3];     // sp44
+    f32 q[12];      // sp78 query record (0x30 bytes)
+    f32 r[10];      // sp50 result record (0x28 bytes)
+
+    if (CameraMode_Update(arg0, farg0) == 0) return 0;
+
+    u8* tgt = *(u8**)(gScriptCtx + 0x8);
+    fn_800DE28C((u8*)off, tgt, *(f32*)(tgt + 0xB0));
+    f32 x = off[0] + *(f32*)(arg0 + 0x58);
+    f32 y = off[1] + *(f32*)(arg0 + 0x5C);
+    f32 z = off[2] + *(f32*)(arg0 + 0x60);
+    *(f32*)(arg0 + 0x64) = x;
+    *(f32*)(arg0 + 0x68) = y;
+    *(f32*)(arg0 + 0x6C) = z;
+
+    if (*(u8*)(arg0 + 0x56) != 0) {
+        q[0] = off[0];
+        q[1] = off[1];
+        q[2] = off[2];
+        q[3] = *(f32*)(arg0 + 0x64);
+        q[4] = *(f32*)(arg0 + 0x68);
+        q[5] = *(f32*)(arg0 + 0x6C);
+        q[6] = 1.0f;
+        q[7] = 0.0f;
+        *(u8*)((u8*)q + 0x20) = 1;
+        *(s32*)((u8*)q + 0x24) = 4;
+        *(s32*)((u8*)q + 0x28) = 0;
+        *(s32*)((u8*)q + 0x2C) = 2;
+        *(u8*)(r + 0) = 0;
+        for (int i = 1; i < 10; i++) r[i] = 0.0f;
+        fn_800DA8F0((u8*)q, (u8*)r);
+        *(f32*)(arg0 + 0x64) = r[7];
+        *(f32*)(arg0 + 0x68) = r[8];
+        *(f32*)(arg0 + 0x6C) = r[9];
+    }
+    *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0x64);
+    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x68);
+    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x6C);
+
+    f32 vx = off[0] - *(f32*)(arg0 + 0x64);
+    f32 vy = off[1] - *(f32*)(arg0 + 0x68);
+    f32 vz = off[2] - *(f32*)(arg0 + 0x6C);
+    *(f32*)(arg2 + 0x0) = vx;
+    *(f32*)(arg2 + 0x4) = vy;
+    *(f32*)(arg2 + 0x8) = vz;
+    f32 len2 = vz * vz + (vx * vx + vy * vy);
+    f32 n[3];
+    if (len2 == 0.0f) {
+        n[2] = 0.0f;
+        n[1] = 0.0f;
+        n[0] = 0.0f;
+    } else {
+        f32 rs = Rsqrt(len2);
+        n[0] = vx * rs;
+        n[1] = vy * rs;
+        n[2] = vz * rs;
+    }
+    *(f32*)(arg2 + 0x0) = n[0];
+    *(f32*)(arg2 + 0x4) = n[1];
+    *(f32*)(arg2 + 0x8) = n[2];
+    return 1;
+}
+
+// 0x800E03F0
+// Switches the object's state (+0xD4) unless locked (+0x60): state 0 re-arms from states 2/3,
+// state 2 and 3 snapshot the position floats and reset the motion fields.
+void FollowCamera_SetState(u8* arg0, s32 arg1) {
+    s32 old = *(s32*)(arg0 + 0xD4);
+    if (old != arg1 && *(u8*)(arg0 + 0x60) == 0) {
+        if (arg1 == 0) {
+            if ((u32)(old - 2) <= 1U) {
+                *(u8*)(arg0 + 0x95) = 1;
+                *(f32*)(arg0 + 0x50) = lbl_805FE8B0;
+            }
+        } else if (arg1 == 2) {
+            f32 z = lbl_805FE8B0;
+            *(f32*)(arg0 + 0x5C) = *(f32*)(arg0 + 0x4C);
+            *(f32*)(arg0 + 0x64) = *(f32*)(arg0 + 0x68);
+            *(f32*)(arg0 + 0xA4) = z;
+            *(f32*)(arg0 + 0xA8) = z;
+            *(f32*)(arg0 + 0xAC) = z;
+            *(f32*)(arg0 + 0x50) = z;
+            *(s32*)(arg0 + 0x54) = 0;
+            *(u8*)(arg0 + 0x95) = 0;
+            *(u8*)(arg0 + 0x78) = 0;
+            *(u8*)(arg0 + 0x94) = 0;
+            *(s32*)(arg0 + 0xB0) = 0;
+            *(f32*)(arg0 + 0xB4) = z;
+        } else if (arg1 == 3) {
+            f32 a = *(f32*)(arg0 + 0x4C);
+            f32 b = *(f32*)(arg0 + 0x68);
+            f32 z = lbl_805FE8B0;
+            *(f32*)(arg0 + 0x5C) = a;
+            *(f32*)(arg0 + 0x64) = b;
+            *(u8*)(arg0 + 0x95) = 0;
+            *(u8*)(arg0 + 0x78) = 0;
+            *(u8*)(arg0 + 0x94) = 0;
+            *(s32*)(arg0 + 0xB0) = 0;
+            *(f32*)(arg0 + 0xB4) = z;
+        }
+        *(s32*)(arg0 + 0xD4) = arg1;
+    }
+}
+
+// 0x800E3040
+s32 CIFixedTrackPlayer_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
+    if (CameraMode_Update(arg0, farg0) == 0) {
+        return 0;
+    }
+    u8* cam = *(u8**)(gScriptCtx + 0x8);
+    f32 camX = *(f32*)(cam + 0x80);
+    f32 camY = *(f32*)(cam + 0x84);
+    f32 camZ = *(f32*)(cam + 0x88);
+    f32 camA = *(f32*)(cam + 0x98);
+    f32 camB = *(f32*)(cam + 0x9C);
+    f32 camC = *(f32*)(cam + 0xA0);
+
+    // Blend weight from the cosine of the angle at +0x44.
+    f32 c = cosf(lbl_805FE97C * (lbl_805FE980 * *(f32*)(arg0 + 0x44)));
+    f32 t = lbl_805FE984 * (lbl_805FE988 + c);
+    f32 w = lbl_805FE988 * (lbl_805FE988 - t) + lbl_805FE978 * t;
+
+    *(f32*)(arg0 + 0x68) = camA;
+    *(f32*)(arg0 + 0x6C) = camB;
+    *(f32*)(arg0 + 0x70) = camC;
+
+    u8* pos = *(u8**)(arg0 + 0x58);
+    f32 ox = (*(f32*)(pos + 0x8) - camX) * w + camX;
+    f32 oy = (*(f32*)(pos + 0xC) - camY) * w + camY;
+    f32 oz = (*(f32*)(pos + 0x10) - camZ) * w + camZ;
+    *(f32*)(arg0 + 0x5C) = ox;
+    *(f32*)(arg0 + 0x60) = oy;
+    *(f32*)(arg0 + 0x64) = oz;
+    *(f32*)(arg1 + 0x0) = ox;
+    *(f32*)(arg1 + 0x4) = oy;
+    *(f32*)(arg1 + 0x8) = oz;
+
+    f32 vx = camA - ox;
+    f32 vy = camB - oy;
+    f32 vz = camC - oz;
+    *(f32*)(arg2 + 0x0) = vx;
+    *(f32*)(arg2 + 0x4) = vy;
+    *(f32*)(arg2 + 0x8) = vz;
+
+    f32 d2 = vz * vz + (vx * vx + vy * vy);
+    if (d2 == lbl_805FE978) {
+        *(f32*)(arg2 + 0x0) = lbl_805FE978;
+        *(f32*)(arg2 + 0x4) = lbl_805FE978;
+        *(f32*)(arg2 + 0x8) = lbl_805FE978;
+    } else {
+        // asm uses frsqrte + Newton steps; sqrtf gives the same single-precision result.
+        f32 inv = 1.0f / sqrtf(d2);
+        *(f32*)(arg2 + 0x0) = vx * inv;
+        *(f32*)(arg2 + 0x4) = vy * inv;
+        *(f32*)(arg2 + 0x8) = vz * inv;
+    }
+    return 1;
+}
+
+// 0x800E3304
+// Camera-follow helper: writes the camera's eye point (+0x80) to arg1 and the unit direction to
+// the look-at point (+0x98) to arg2, then turns the camera yaw (+0xB8) towards the heading of the
+// object's vector at +0x28 (flipped to face away from the direction), scaled by 300 * (+0x58) *
+// (+0x44) * speed (length of the vec3 at (+0x2C0)+0x770) * dt. Only runs when +0x55 is set.
+// Always returns 0.
+s32 CIDirectionGuide_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
+    if (CameraMode_Update(arg0, dt) == 0) {
+        return 0;
+    }
+    if (*(u8*)(arg0 + 0x55) != 0) {
+        u8* cam = *(u8**)(gScriptCtx + 0x8);
+        f32 ex = *(f32*)(cam + 0x80);
+        f32 ey = *(f32*)(cam + 0x84);
+        f32 ez = *(f32*)(cam + 0x88);
+        f32 dx = *(f32*)(cam + 0x98) - ex;
+        f32 dy = *(f32*)(cam + 0x9C) - ey;
+        f32 dz = *(f32*)(cam + 0xA0) - ez;
+        arg1[0] = ex;
+        arg1[1] = ey;
+        arg1[2] = ez;
+        f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
+        arg2[0] = dx;
+        arg2[1] = dy;
+        arg2[2] = dz;
+        f32 ux, uy, uz;
+        if (lbl_805FE9A0 == len2) {
+            ux = lbl_805FE9A0;
+            uy = lbl_805FE9A0;
+            uz = lbl_805FE9A0;
+        } else {
+            f32 inv = (f32)(1.0 / sqrt((f64)len2));
+            ux = dx * inv;
+            uy = dy * inv;
+            uz = dz * inv;
+        }
+        arg2[0] = ux;
+        arg2[1] = uy;
+        arg2[2] = uz;
+        f32 vx = *(f32*)(arg0 + 0x28);
+        f32 vy = *(f32*)(arg0 + 0x2C);
+        f32 vz = *(f32*)(arg0 + 0x30);
+        f32 dotFwd = (vz * uz) + ((vx * ux) + (vy * uy));
+        f32 dotBack = (vz * -uz) + ((vx * -ux) + (vy * -uy));
+        if (dotBack > dotFwd) {
+            vx = -vx;
+            vy = -vy;
+            vz = -vz;
+        }
+        f32 yaw = NormalizeAngle(Atan2Safe(vy, vx));
+        cam = *(u8**)(gScriptCtx + 0x8);
+        f32 turn = NormalizeAngle(yaw - *(f32*)(cam + 0xB4));
+        u8* sp = *(u8**)(cam + 0x2C0);
+        f32 sx = *(f32*)(sp + 0x770);
+        f32 sy = *(f32*)(sp + 0x774);
+        f32 sz = *(f32*)(sp + 0x778);
+        f32 s2 = (sz * sz) + ((sx * sx) + (sy * sy));
+        f32 speed = lbl_805FE9A0;
+        if (s2 > lbl_805FE9A0) {
+            speed = (f32)sqrt((f64)s2);
+        }
+        f32 k = lbl_805FE9C8 * *(f32*)(arg0 + 0x58);
+        k = k * *(f32*)(arg0 + 0x44);
+        k = k * speed;
+        k = turn * k;
+        k = k * dt;
+        *(f32*)(cam + 0xB8) = *(f32*)(cam + 0xB8) + k;
+    }
+    return 0;
+}
+
+// 0x800E3920
+// Eases the follow camera's yaw (+0xB4) toward the bearing to this object, clamped per step.
+s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
+    if (CameraMode_Update(arg0, farg0) == 0) return 0;
+    if (*(u8*)(arg0 + 0x55) != 0) {
+        u8* cam = *(u8**)(gScriptCtx + 8);
+        f32 pos[3];
+        f32 d[3];
+        f32 n[3];
+        NodeRef_GetPosition(pos, arg0 + 0x68);
+        d[0] = pos[0] - *(f32*)(cam + 0x98);
+        d[1] = pos[1] - *(f32*)(cam + 0x9C);
+        d[2] = pos[2] - *(f32*)(cam + 0xA0);
+        f32 len2 = (d[2] * d[2]) + ((d[0] * d[0]) + (d[1] * d[1]));
+        if (len2 == 0.0f) {
+            n[0] = 0.0f;
+            n[1] = 0.0f;
+            n[2] = 0.0f;
+        } else {
+            f32 inv = 1.0f / sqrtf(len2);
+            n[0] = d[0] * inv;
+            n[1] = d[1] * inv;
+            n[2] = d[2] * inv;
+        }
+        f32 yaw = NormalizeYaw(Atan2Safe(n[1], n[0]));
+        cam = *(u8**)(gScriptCtx + 8);
+        f32 diff = NormalizeYaw(yaw - *(f32*)(cam + 0xB4));
+        f32 dead = *(f32*)(arg0 + 0x58);
+        f32 a = fabsf(diff);
+        if (dead > 0.0f && a > 0.0001f) {
+            if (a < dead)        diff = 0.0f;
+            else if (diff < 0.0f) diff += dead;
+            else                 diff -= dead;
+        }
+        f32 rate = (100.0f * *(f32*)(arg0 + 0x5C)) * *(f32*)(arg0 + 0x44);
+        f32 step = diff * rate * farg0;
+        if (step < -10.0f)      step = -10.0f;
+        else if (step > 10.0f)  step = 10.0f;
+        cam = *(u8**)(gScriptCtx + 8);
+        f32* yawAcc = (f32*)(cam + 0xB8);
+        s32 apply = 0;
+        if (step > 0.0f) {
+            if (*yawAcc < 3.0f * step) apply = 1;
+        } else {
+            if (*yawAcc > 3.0f * step) apply = 1;
+        }
+        if (apply != 0) *yawAcc = *yawAcc + step;
+        CameraInfluence_AveragePitch(*(u8**)(gScriptCtx + 8) + 0x68, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x44));
+    }
+    return 0;
+}
+
+// 0x800E3CF8
+// Camera-follow helper for a tracked entity: looks up the entity by the handle at +0x6C, builds
+// a point in front of the camera target (+0x60/+0x64 distance), turns the offset to the
+// entity's anchor (locator or entity point) by the angle +0x34, and writes the direction to arg2
+// and the point pulled back by (+0x58) along it to arg1 (through the camera collision query
+// when +0x56 is set). Returns 1 on success, 0 when the entity is missing or the update is idle.
+s32 EntityCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
+    if (CameraMode_Update(arg0, dt) == 0) {
+        return 0;
+    }
+    u8* ent;
+    if (*(s32*)(arg0 + 0x68) != 0) {
+        u32 handle = *(u32*)(arg0 + 0x6C);
+        ent = (u8*)EntityHandle_Resolve(&handle, 0);
+    } else {
+        ent = NULL;
+    }
+    if (ent == NULL) {
+        return 0;
+    }
+    u8* entPos = *(u8**)(ent + 0x4);
+    u8* tgt = *(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0);
+    u8* tp = *(u8**)(tgt + 0x4);
+    // (the original also evaluates a distance falloff ratio from the two points here; unused)
+    f32 off = lbl_805FEA30 * lbl_805FEA28;
+    f32 t = *(f32*)(arg0 + 0x64) + off;
+    f32 zero = lbl_805FEA28;
+    f32 px = *(f32*)(tp + 0x0) + zero * t;
+    f32 py = *(f32*)(tp + 0x4) + zero * t;
+    f32 pz = *(f32*)(tp + 0x8) + lbl_805FEA2C * t;
+    f32 rx, ry, rz;
+    if (*(s32*)(arg0 + 0x70) != 0) {
+        u16 flags = *(u16*)(arg0 + 0x74);
+        s32 idx = (flags & 1) ? *(u8*)(arg0 + 0x76) : -1;
+        f32 rec[12] = { 0 };   // locator record (uninitialized on the stack in the original)
+        if (idx != -1) {
+            if (idx < (s32)(intptr_t)fn_801B55A8(ent)) {
+                fn_801B55F4(ent, (u8*)rec, idx);
+            }
+        } else {
+            s32 idx2 = (flags & 2) ? *(u8*)(arg0 + 0x76) : -1;
+            if (idx2 != -1) {
+                u8* e2 = *(u8**)(ent + 0x98) + idx2 * 0xC8;
+                for (s32 i = 0; i < 12; i++) {
+                    rec[i] = *(f32*)(e2 + 0x38 + i * 4);
+                }
+            }
+        }
+        rx = rec[9] - px;
+        ry = rec[10] - py;
+        rz = rec[11] - pz;
+    } else {
+        f32 t2 = *(f32*)(arg0 + 0x60) + lbl_805FEA28;
+        f32 ox = *(f32*)(entPos + 0x0) + zero * t2;
+        f32 oy = *(f32*)(entPos + 0x4) + zero * t2;
+        f32 oz = *(f32*)(entPos + 0x8) + lbl_805FEA2C * t2;
+        rx = ox - px;
+        ry = oy - py;
+        rz = oz - pz;
+    }
+    f32 ang = lbl_805FEA38 * (lbl_805FEA34 * *(f32*)(arg0 + 0x34));
+    f32 c = (f32)cosf(ang);
+    f32 s = (f32)sinf(ang);
+    f32 nx = (rx * c) + (ry * -s);
+    f32 ny = (ry * c) + (rx * s);
+    f32 len2 = (rz * rz) + ((nx * nx) + (ny * ny));
+    f32 ux, uy, uz;
+    if (lbl_805FEA28 == len2) {
+        ux = lbl_805FEA28;
+        uy = lbl_805FEA28;
+        uz = lbl_805FEA28;
+    } else {
+        f32 inv = (f32)(1.0 / sqrt((f64)len2));
+        ux = nx * inv;
+        uy = ny * inv;
+        uz = rz * inv;
+    }
+    f32 back = *(f32*)(arg0 + 0x58) + off;
+    f32 qx = px - ux * back;
+    f32 qy = py - uy * back;
+    f32 qz = pz - uz * back;
+    if (*(u8*)(arg0 + 0x56) != 0) {
+        CamQuery q;
+        CamResult r;
+        q.from[0] = px;
+        q.from[1] = py;
+        q.from[2] = pz;
+        q.to[0] = qx;
+        q.to[1] = qy;
+        q.to[2] = qz;
+        q.f18 = lbl_805FEA2C;
+        q.f1C = lbl_805FEA28;
+        q.b20 = 1;
+        q.w24 = 4;
+        q.w28 = 0;
+        q.w2C = 2;
+        r.hit = 0;
+        r.v04[0] = lbl_805FEA28; r.v04[1] = lbl_805FEA28; r.v04[2] = lbl_805FEA28;
+        r.v10[0] = lbl_805FEA28; r.v10[1] = lbl_805FEA28; r.v10[2] = lbl_805FEA28;
+        r.pos[0] = lbl_805FEA28; r.pos[1] = lbl_805FEA28; r.pos[2] = lbl_805FEA28;
+        fn_800DA8F0((u8*)&q, (u8*)&r);
+        arg1[0] = r.pos[0];
+        arg1[1] = r.pos[1];
+        arg1[2] = r.pos[2];
+    } else {
+        arg1[0] = qx;
+        arg1[1] = qy;
+        arg1[2] = qz;
+    }
+    arg2[0] = ux;
+    arg2[1] = uy;
+    arg2[2] = uz;
+    return 1;
+}
+}

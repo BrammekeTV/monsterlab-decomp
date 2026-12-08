@@ -200,26 +200,6 @@ extern "C" f32 fn_8015FD74(u8* a3, u8* a4) {
     return r;
 }
 
-// Smaller of two floats (the second when they compare equal), stored and returned.
-// 0x801CE720
-extern "C" f32 ScalarMin(u8* a3, u8* a4, u8* a5) {
-    f32 a = *(f32*)a4;
-    f32 b = *(f32*)a5;
-    f32 r = (a >= b) ? b : a;
-    *(f32*)a3 = r;
-    return r;
-}
-
-// Larger of two floats (the second when they compare equal), stored and returned.
-// 0x801CE76C
-extern "C" f32 ScalarMax(u8* a3, u8* a4, u8* a5) {
-    f32 a = *(f32*)a4;
-    f32 b = *(f32*)a5;
-    f32 r = (a <= b) ? b : a;
-    *(f32*)a3 = r;
-    return r;
-}
-
 // 0x801F0658
 extern "C" void fn_801F0658(f32 f1) {
     lbl_805F97F0 = fabsf(f1);

@@ -26,7 +26,6 @@ void   fn_80185A64(s32 h, s32 b);                       // 0x80185A64
 u8*    fn_8015ECA0(u8* a);                              // 0x8015ECA0
 u8*    fn_80183FA0(u8* a);                              // 0x80183FA0
 f32    sinf(f32 x);                                     // MSL
-f32    sqrtf(f32 x);                                    // MSL
 
 extern u8  lbl_80478470[];
 extern void* lbl_805FB6A0;
@@ -42,10 +41,9 @@ extern u8  lbl_8040D500[];
 extern u8  lbl_80412B20[];
 
 extern u8  gScriptFuncs[];
-extern f32 lbl_805FFCB0;
-extern f32 lbl_805FFCB4;
+
 extern f32 lbl_805FFD54;
-extern f32 lbl_805FFDF0;
+
 extern f32 lbl_805FFE00;
 extern f32 lbl_80600020;
 extern f32 lbl_80600334;
@@ -163,20 +161,6 @@ u8* fn_801C3DB8(u8* arg0, u32 arg1) {
     return NULL;
 }
 
-// 0x801C42A8
-void EffectTrail_Restart(u8* arg0) {
-    if (!(*(s32*)(arg0 + 0x4) & 1)) {
-        memset(arg0 + 0xC, 0, 0x300);
-        memset(arg0 + 0x30C, 0, 0x80);
-        *(s32*)(arg0 + 0x8) = 0;
-        *(s32*)(arg0 + 0x4) = *(s32*)(arg0 + 0x4) | 0x80;
-    }
-    *(f32*)(arg0 + 0x390) = lbl_805FFCB0;
-    *(s32*)(arg0 + 0x4) = (*(s32*)(arg0 + 0x4) | 1) & ~2;
-    *(f32*)(arg0 + 0x394) = lbl_805FFCB4;
-    *(s32*)(arg0 + 0x39C) = 0;
-}
-
 // 0x801C64E8
 void fn_801C64E8(void) {
     BufferFree(lbl_805FB700);
@@ -266,16 +250,6 @@ void fn_801CE4A4(u8* arg0, u8* arg1) {
 // 0x801CE6D8
 void fn_801CE6D8(f32* arg0, f32* arg1) {
     *arg0 = sinf(lbl_805FFE00 * *arg1);
-}
-
-// 0x801CE7A0
-void ScalarSqrt(f32* arg0, f32* arg1) {
-    f32 x = *arg1;
-    f32 r = lbl_805FFDF0;
-    if (x > lbl_805FFDF0) {
-        r = sqrtf(x);
-    }
-    *arg0 = r;
 }
 
 // 0x801DAFEC

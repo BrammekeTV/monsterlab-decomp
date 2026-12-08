@@ -4,7 +4,6 @@
 
 extern "C" {
 
-u8*  SphereGraph_Delete(u8* p, s32 del);                  // 0x800DE5E4 (base dtor)
 void World_Teardown(void* world);                     // 0x80128C20
 
 void operator_delete(void* p);                     // 0x801D426C
@@ -12,18 +11,6 @@ void operator_delete(void* p);                     // 0x801D426C
 }
 
 extern "C" {
-
-// 0x800DF4F0
-// Deleting destructor: base dtor on the subobject at +0xC, then free if del > 0.
-u8* CIFixedEyeLook_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        SphereGraph_Delete(p + 0xC, -1);
-        if (del > 0) {
-            operator_delete(p);
-        }
-    }
-    return p;
-}
 
 // 0x801292D4
 // Teardown: if the flag byte at +0x4 is set, run the cleanup routine, then free if del > 0.

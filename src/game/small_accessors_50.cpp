@@ -13,22 +13,6 @@ extern f32 gSelectedMonsterHealth, lbl_805FB3F4, lbl_805FB3F8, gSelectedMonsterD
 
 extern u8 gWorldState[];
 
-// 0x801420BC
-void DummyFunctionVV1(void) {
-}
-
-// 0x801420C0
-void DummyFunctionVV2(void) {
-}
-
-// 0x801420C4
-void DummyFunctionVU1(BOOL a3) {
-}
-
-// 0x801420C8
-void DummyFunctionVU2(BOOL a3) {
-}
-
 // 0x8018A944
 void DefaultAnimLoopCallback(u32 a3) {
 }
@@ -217,11 +201,6 @@ void EnterScientistNameDeInit(void) {
 // 0x8013FC10
 void InitRematchFlow(void) {
     gConnectionFlags = 0;
-}
-
-// 0x80140A04
-void SetHomeButtonGone(void) {
-    lbl_805FB41D = 1;
 }
 
 // 0x8010A380

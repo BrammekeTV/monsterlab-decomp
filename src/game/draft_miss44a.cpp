@@ -38,8 +38,6 @@ void        StatisticsBook_StepDisplay(void* obj, s32 a);                       
 void        Audio_FreeSlotByHandle(u8* audio, s32 handle);                   // 0x801FF2A8
 void        Audio_StopAllSlots(u8* audio);                               // 0x801FF47C
 
-f64         fn_8032F9E8(u32 hi, u32 lo);                          // 0x8032F9E8 (u64 to f64)
-
 extern u8   gAudio[];
 
 extern "C++" void* gScreenSets;
@@ -97,19 +95,5 @@ void SpawnPooledEntityAt(u32 a0, u32 a1) {
 }
 
 
-
-// 0x80142538
-f32 TimerGetSeconds(u8* arg0) {
-    u64 now = (u64)OSGetTime();
-    u64 saved = ((u64)*(u32*)arg0 << 32) | *(u32*)(arg0 + 4);
-    if (saved - now < 60000000ULL) {
-        saved = now;
-        *(u32*)arg0 = (u32)(now >> 32);
-        *(u32*)(arg0 + 4) = (u32)now;
-    }
-    u64 elapsed = now - saved;
-    f64 ticksPerSec = (f64)(OSGetBusClock() >> 2);
-    return (f32)(fn_8032F9E8((u32)(elapsed >> 32), (u32)elapsed) / ticksPerSec);
-}
 
 }

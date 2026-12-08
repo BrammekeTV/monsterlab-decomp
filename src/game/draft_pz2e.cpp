@@ -37,7 +37,6 @@ void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E4
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
 
 extern const char lbl_803820A8[];   // 0x803820A8 (file name string, then log formats)
-extern u8 lbl_80348F38[];           // 0x80348F38 (dispatch table)
 
 extern u8 lbl_804DD180[];           // 0x804DD180
 
@@ -77,59 +76,6 @@ typedef s32 (*VirtS32Fn)(void* self);
 typedef void (*CallbackFn)(u8* node);
 
 extern "C" {
-
-// 0x801F1EB0
-// Bounce step of a scalar value (on the object at +4, or through a type-dispatched accessor on the
-// handle at +0): adds dt * speed(+8) going up (+0x18 set) or subtracts it going down, reflecting
-// at the limits +0xC (low) and +0x10 (high). Returns 2 (3 when there is no target, 2 when the
-// state byte at +0x7F is neither 0 nor 0x20).
-s32 BounceAlphaTask_Step(u8* arg0, f32 dt) {
-    u8 mode = *(u8*)(arg0 + 0x7F);
-    if (mode != 0x20 && mode != 0) {
-        return 2;
-    }
-    u8* target = *(u8**)(arg0 + 0x4);
-    if (target == NULL && *(u8**)(arg0 + 0x0) == NULL) {
-        return 3;
-    }
-    f32 cur;
-    if (target != NULL) {
-        cur = *(f32*)(target + 0x9C);
-    } else {
-        u8* h = *(u8**)(arg0 + 0x0);
-        u8* tbl = lbl_80348F38 + *(u8*)(h + 0xC) * 4;
-        typedef s32 (*GetFn)(void* sub, s32 mode);
-        s32 bits = (*(GetFn*)(tbl + 0x30))(*(void**)(h + 0x8), 0x10);
-        cur = *(f32*)&bits;
-    }
-    f32 step = dt * *(f32*)(arg0 + 0x8);
-    f32 v;
-    if (*(u8*)(arg0 + 0x18) != 0) {
-        v = cur + step;
-        f32 hi = *(f32*)(arg0 + 0x10);
-        if (v >= hi) {
-            *(u8*)(arg0 + 0x18) = 0;
-            v = 2.0f * hi - v;
-        }
-    } else {
-        v = cur - step;
-        f32 lo = *(f32*)(arg0 + 0xC);
-        if (v < lo) {
-            *(u8*)(arg0 + 0x18) = 1;
-            v = lo + (lo - v);
-        }
-    }
-    target = *(u8**)(arg0 + 0x4);
-    if (target != NULL) {
-        *(f32*)(target + 0x9C) = v;
-    } else {
-        u8* h = *(u8**)(arg0 + 0x0);
-        u8* tbl = lbl_80348F38 + *(u8*)(h + 0xC) * 4;
-        typedef void (*SetFn)(void* sub, s32 mode, s32 bits);
-        (*(SetFn*)(tbl + 0x24))(*(void**)(h + 0x8), 0x10, *(s32*)&v);
-    }
-    return 2;
-}
 
 // 0x80196D0C
 // Creates a typed object (kind 0: 0xC bytes, kind 1: 0x128 bytes) via the allocator and its

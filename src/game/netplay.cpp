@@ -1,0 +1,2335 @@
+#include "types.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdint.h>
+#include "game/fp_convert.h"
+#include "game/part.h"
+#include "engine/math.h"
+#include <math.h>
+#include <string.h>
+#include "game/node_ref.h"
+#include <stddef.h>
+#include "engine/rend.h"
+#include "revolution.h"
+#include "game/character.h"
+#include "game/script_callbacks.h"
+#include "port/port.h"
+#include "engine/engine.h"
+#include <stdlib.h>
+#include "engine/rend.h"  // gRendMem (C++ linkage, defined in rend_init.cpp)
+#include "system/sys.h"
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+f32 cosf(f32 x);                                                // 0x8033EC98 (MSL)
+
+f32 sinf(f32 x);                                                // 0x8033F0A4 (MSL)
+
+void* EventPost(s32 id, void* sender);
+
+void FriendListSort(BOOL a0);
+
+void MatchupCleanup(void);
+
+void SetResponse(u32 a3);
+
+u64 fn_802FB094(u8* rec);                                    // own friend code
+
+s32 fn_802E63E4(u8* rec, void* code, u32* state);            // 0x802E63E4
+
+s32 fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
+
+void NetSession_Start(s32 a, s32 b);                              // matchup callback
+
+void FriendList_RefreshSlots(void);
+
+void OSLockMutex(u8* p);
+
+void OSUnlockMutex(u8* p);
+
+s32 fn_801F525C(void);
+
+void Movie_PumpPackets(void);
+
+s32 fn_801F57C4(void);
+
+void fn_801F57B8(void);
+
+void fn_801F57AC(void);
+
+extern u8 lbl_80375C48[];       // "Match Friend", "Match Anybody", "No idea!" at +0, +0x10, +0x20
+
+extern u8 gNetLock[];       // connection lock object
+
+extern u8 gNetPlayerData[];       // player data block
+
+extern u32 gFriendSlotFlags[];      // per-slot state flags
+
+extern u32 gAlertPlayerWord;
+
+extern s32 gFriendListSortMode;
+
+extern s32 lbl_805FB378;
+
+extern s32 lbl_805FB97C;
+
+extern const char gStrOffline[];   // "Offline"
+
+extern const char gStrOnline[];   // "Online"
+
+extern const char gStrPlaying[];   // "Playing"
+
+extern const char gStrClient[];   // "Client"
+
+extern const char gStrServer[];   // "Server"
+
+extern void* lbl_805FB964;
+
+extern s32 lbl_805FB970;
+
+extern s32 lbl_805FB974;
+}
+
+typedef s32 (*MovieFn0)(void*);
+
+struct MatchupStartArg {
+    u8 slot;
+    u8 pad[3];
+    u32 state;
+    u64 code;
+};
+
+extern u8           gWorldState[];               // 0x803E6D00 (first word: pointer to the world block)
+
+extern u8           gSirLoader[];                   // 0x8048A8F0
+
+extern void*        gScreenSets;                 // 0x805FB654
+
+extern void*        gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
+
+extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by fn_801E5E24)
+
+extern s32          gCurrentScreenHash;                // 0x805F90D8
+
+extern const u32    gAlertWidgetHashes[];              // 0x80375D80 (6 widget hashes)
+
+extern "C" {
+u8*    GetGlobalSettings(void);                                  // 0x801D2BF8
+
+s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
+
+void*  ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
+
+void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
+
+void   UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
+
+void*  UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
+
+void   UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
+
+void   ZoneLog(void* loader, const char* fmt, ...);              // 0x801D7340
+
+void   World_InitZoneSlot(u8* world, s32 slot, s32 a);                  // 0x801384B0
+
+s32    ZoneSlot_Acquire(u8* world, s32 slot);                         // 0x80138250
+
+void   AlertScreen_UpdateButtons(void* widget, s32 a);                         // 0x8013F45C
+
+BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
+
+u8*    fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
+
+void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
+
+void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                       // 0x801E4918
+
+void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
+
+BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
+
+void*  AudioListeners_Reset(void* v);                                     // 0x80209814
+}
+
+typedef void (*UiVFn)(u8*, s32);
+
+struct StringTable;
+
+extern "C" {
+void  UIPlayAnim(void* el, u32 anim);                                  // 0x8019BE40
+
+extern "C++" StringTable* gStringTable;   // 0x805FB910
+
+extern const char gEmptyString[];  // 0x805F8200 (empty string)
+}
+
+static const u32 kHashDeactivate = 0xF5A9CE6Cu;   // "deactivate"
+
+static const u32 kHashConnecting = 0x42AFE7BCu;   // "connecting"
+
+static const u32 kHashAttention = 0x4CE15F62u;    // "attention"
+
+static const u32 kHashAlertSound = 0xB74304F3u;   // "ui_general_action_alert"
+
+extern "C" {
+extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
+
+extern s32  gPadChannelState;                               // 0x80400FE0 (4-entry table)
+
+void  CombatHud_SetLimbWidgetsFlag(s32 on);                                  // 0x800493A8
+
+void  fn_8004947C(void);                                    // 0x8004947C
+
+void  fn_80049494(void);                                    // 0x80049494
+
+void  fn_80139FD0(s32 on);                                  // 0x80139FD0
+
+void  fn_8013C444(s32 on);                                  // 0x8013C444
+
+void  Matchup_EnableHitBoxes(s32 on);                                  // 0x8013E264
+
+void  fn_8013EADC(s32 on);                                  // 0x8013EADC
+
+void  MatchupSetReady(BOOL ready);
+
+void  Vec3Copy(Vec3* out, const Vec3* v);
+
+void  Vec3Dot(f32* out, const Vec3* a, const Vec3* b);
+
+BOOL  ScalarLess(const f32* a, const f32* b);
+
+void  ScalarZero(f32* out);
+
+void  Vec3CrossNormalized(Vec3* out, const Vec3* a, const Vec3* b);           // 0x8005A244 (cross)
+
+BOOL  fn_80058BE8(const f32* a, const f32* b);                        // 0x80058BE8 (a < b)
+
+void  fn_800636A0(void);                                              // 0x800636A0 (no-op scalar ctor)
+
+void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);                // 0x800676E0 (normalize, length out)
+
+BOOL  fn_80142358(void);                                              // 0x80142358
+
+void  ScalarAbs(u8* out, u8* in);                                   // 0x80144F78 (fabs)
+
+BOOL  StatusFlags_Test(s32 flags);                                         // 0x801F56FC
+
+void  StatusFlags_Clear(s32 flags);                                         // 0x801F5714
+
+void  StatusFlags_Set(u32 button);                                        // 0x801F5724
+
+s32   HomeButtonIcon_Show(f32 x, f32 y);                                      // 0x801FCA38
+
+extern f32     sMatchupCountdown;        // 0x805FB410 (matchup countdown)
+
+extern u8      sMatchupCountdownOn;        // 0x805FB414 (matchup ready flag)
+
+extern s32     lbl_805FB42C;        // 0x805FB42C
+
+extern u8      lbl_805FB43C;        // 0x805FB43C
+
+extern f32     gFrameTime;        // 0x805FB918 (frame time step)
+
+extern s32     gAudioOverride;        // 0x805FBA30 (home button icon state)
+
+extern f32     gScreenWidthScale;        // 0x805FBA80
+
+extern f32     lbl_806002D8;        // 0x806002D8
+}
+
+static const u32 kHashMultiplayerScreen = 0x8D7C9EE0u;  // "UI_MSA_Multiplayer"
+
+static const u32 kHashWidget = 0x28DCC9E9u;             // widget on the multiplayer screen
+
+extern "C" {
+extern u32  gMersenneState[];         // 0x803F6890 (Mersenne Twister state, 624 words)
+
+extern s32  gRandomIndex;           // 0x805F91D0 (MT index; 0x271 = uninitialised)
+
+extern u32  gRandomMag01[];         // 0x805F91D8 (MT mag01 table {0, 0x9908B0DF})
+
+extern s32  gRandomSeed;           // 0x805FB468 (MT seed, 0 = pick one)
+
+void   Matchup_FreeMonsterEntries(void);                                                                      // 0x8013E2DC
+
+s32    fn_80333424(const char* s, void* file);                       // 0x80333424 (fputs-like)
+
+extern u8   gInput[];                // 0x803F22D8
+
+extern const char gStrEndTest[];          // 0x80375E18 ("EndTest\n")
+
+s32 DvdStream_Seek(u8* p, s32 mode, s32 val);                      // 0x80146DD8
+
+void* UTF8ToUCS2String(const char* path, const char* mode);          // 0x80333D50 (fopen)
+
+s32 fn_80334290(void* obj);                                     // 0x80334290
+
+void fn_80334458(void* obj, s32 x, s32 y);                      // 0x80334458
+
+char* fn_80338BC0(char* s, const char* sub);                    // 0x80338BC0 (strstr)
+
+extern u8 lbl_805F91E0[];
+
+extern const char lbl_805F91E8[];
+
+s32     DVDOpen(char* path, u8* p);
+}
+
+extern StringTable* gStringTable2;  // 0x805FB90C (C++ linkage)
+
+extern "C" {
+void* fn_8033AE04(u32* out);                    // 0x8033AE04
+
+extern const char gStrNotFound[];               // 0x80354800 (string)
+
+extern const char gStrNotFoundUpper[];               // 0x8035480C (string)
+
+s32    UIElement_SetHitTestFlag(void* el, u32 flag);
+
+extern s32 lbl_805FAE8C;               // 0x805FAE8C
+
+extern s32 gPendingResponseId;               // 0x805FB438 (pending response id)
+
+extern s32 lbl_805FB978;               // 0x805FB978
+
+extern u32  gCrc32Table[];                // 0x80347E68 (CRC32 table)
+
+extern u8   lbl_803B4DD0[];                // 0x803B4DD0 (+0x38: locale block, +0xC: case-fold table)
+
+void fn_8010A374(void);                                        // 0x8010A374
+
+void fn_802209D0(void (*cb)(void));                            // 0x802209D0
+
+void fn_80220A1C(s32 a);                                       // 0x80220A1C
+
+void DWC_ClearError(void);                                        // 0x802E4970
+
+extern u8 gConnectionLock[];                // 0x80556AB0
+
+extern s32 gConnectionNesting;                 // 0x805FBB48
+
+extern s32 lbl_805FBB6C;                 // 0x805FBB6C
+
+void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (callback)
+
+s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4
+
+extern s32 gConnectionState;                // 0x805FB368
+
+extern s32 lbl_805FB36C;                // 0x805FB36C
+
+extern s32 lbl_805FB37C;                // 0x805FB37C
+
+extern s32 lbl_805FB380;                // 0x805FB380
+
+extern s32 lbl_805FB384;                // 0x805FB384
+
+extern s32 lbl_805FBB64;                // 0x805FBB64
+
+void   fn_802E65C0(u8* rec);
+
+s32      PadRegRead(u8* table, s32 idx);                        // 0x801478C8
+
+extern u8* gPadRegTable;          // 0x805FB490 (current register table)
+
+extern u8* gPadRegTableSpare;          // 0x805FB494 (spare register table)
+
+extern f32 lbl_805FF084;          // 0x805FF084 (0.0f)
+
+s32 ZoneSlot_Release(u8* world, s32 slot);                        // 0x80138380
+
+extern u8  gCollectedTriangles[];   // 0x803EA0D0 (array of 0x48-byte collision shapes)
+
+extern s32 lbl_805FB330;     // 0x805FB330 (number of recorded shapes)
+
+extern f32 lbl_805FEF68;     // 0x805FEF68 (1.0f)
+
+extern s32 lbl_80376008[];          // 0x80376008 (random generator index table)
+
+extern s32 lbl_80376084[];          // 0x80376084 (random generator index table)
+
+f64         fn_8032F9E8(u32 hi, u32 lo);                          // 0x8032F9E8 (u64 to f64)
+
+u32         fn_80142468(void);                              // 0x80142468
+
+u32         IsMultiPlayer(void);                            // src/game/small_800Fc.cpp
+
+extern u8* gSaveSystem;
+
+void SaveManager_SaveData(void);  // 0x80123B78
+
+void*  CharacterFind(s32 id);                                       // 0x800E876C
+
+void*  ScreenSetFindElement(void* set, u32 hash);                   // 0x80198F18
+
+s32    __cvt_fp2signed(s32 v);                                      // 0x80332ED0 (integer abs)
+
+void   LimbRelease(u8* p);
+
+void   CharacterSetLimb(u8* p, s32 idx, void* elem);
+
+void   CharacterSetMonster(u8* c, u8* monster);
+
+void*  CharacterBuildFighter(void* c, s32 a, s32 b);
+
+void   CharacterResolveLimbHandle(u8* p, s32 idx);
+
+u8*    Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
+
+void*  LimbCreateSlot(void* id, void* part);
+
+s32    UIEntity_SwapEntity(void* obj, void* data);
+
+s32    fn_801F38F0(void);                                           // 0x801F38F0
+
+s32    fn_801F57E0(f32 dt);
+
+void   Opponent_InitPartSlots(u8* dst, u8* src);
+
+extern u8   gCombatPartZoneLoaded[];
+
+extern u8   lbl_803F20C4[];
+
+extern u8   gMatchupMonsterPreset[];
+
+extern s32  lbl_805FB034;
+
+extern s32  lbl_805FB038;
+
+extern u8   sMatchupRemoteReady;
+
+extern u8*  sMatchupRemotePreview;
+
+extern u8*  lbl_805FB3CC;
+
+extern void* lbl_805FB3D0;
+
+extern s32  lbl_805FB3D4;
+
+extern u8   lbl_805FB3DC;
+
+extern u8   lbl_805FB3DD;
+
+extern s32  sMatchupRemoteDelay;
+
+extern s32  lbl_805FB3EC;
+
+extern s32  lbl_805FB440;
+
+extern u8   lbl_805FB444;
+
+extern s32  lbl_805FB448;
+
+extern s32  lbl_805FB44C;
+
+extern u8   lbl_805FB454;
+}
+
+typedef s32 (*VSlotFn)(void* self, s32 arg);
+
+extern "C" {
+s32   fn_801138F8(void);                                    // 0x801138F8
+
+void  fn_8013E454(u8* mon);                                  // 0x8013E454
+
+u8    PartGetTier(const PartInstance* p);
+
+s8    PartGetQuality(const PartInstance* p);
+
+extern s32 lbl_805F90A0;
+
+extern char gMonsterNameText[];
+
+extern f32 gSelectedMonsterHealth;
+
+extern f32 lbl_805FB3F4;
+
+extern f32 lbl_805FB3F8;
+
+extern f32 gSelectedMonsterDefense;
+
+void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
+
+s32   GetRegion(void);                                            // 0x8001425C
+
+void  MemFreeSmall(void* p);
+
+void  operator_delete(void* p);
+
+extern u8  lbl_8037617C[];
+
+void  fn_80147990(s32 a, s32 b);                                 // 0x80147990
+
+void  PadReg_SwapTables(void);                                         // 0x80148228
+
+void  fn_8027FF24(void);                                         // 0x8027FF24
+
+void  WPADSetConnectCallback(s32 chan, void (*cb)(s32, s32));    // SDK call, no game address
+
+extern s32   gFrameCallbackCount;                                       // 0x805FB458 (callback table count)
+
+extern void* gFrameCallbacks[];                                     // 0x803F2830 (callback table)
+
+extern u8    gPadStreamBuffer[];                                     // 0x80400240 (stream buffer)
+
+extern f32   lbl_805FF080;                                       // 0x805FF080 (float constant)
+
+extern f32   lbl_805FF088;                                       // 0x805FF088 (float scale)
+
+void*  MemAllocSmall(u32 size);                                                 // 0x801D41CC
+
+void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        // 0x8032F028
+
+extern void* gParticlePoolBlock;         // particle pool block pointer
+
+void   PadRegWrite(u8* table, s32 idx, s32 val);                      // 0x8014792C
+
+extern u8*     gPadRegUpdateList;               // 0x805F91F0 (register update list)
+
+extern s32     gPadRegUpdateCount;               // 0x805F91F4 (register update count)
+}
+
+extern u8   lbl_805FB450[];
+
+extern u8 lbl_80376138[];
+
+extern "C" void SaveManager_SaveOptions(void);
+
+extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
+
+extern "C" void fn_801F5814(s32);
+
+extern f32 lbl_805FB428;
+
+extern f32 lbl_805FEFF0;
+
+void PauseSFX(u32 a3);  // 0x8020A69C
+
+extern "C" s32 TestLog_OpenFile(u8*);
+
+extern "C" {
+void HideAlertBox(void);  // 0x80141EEC
+
+int SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EF8
+
+void NetError_PollAndAlert(void);  // 0x8014210C
+
+void SetHitBoxes(BOOL a0);  // 0x80140B9C
+
+BOOL PadButtonPressedEdge(s32 button);  // 0x80147554
+
+s32 FileStream_NormalizePath(u8* p, const char* path);  // 0x80146A7C
+
+void ParticlePool_Alloc(s32 arg0, u8* arg1);  // 0x80148314
+}
+
+extern "C" void WiiInputHistory_Construct(u8* a3);  // 0x801483CC
+
+extern "C" {
+u8* WiiInputHistory_Delete(u8* obj, s32 del);  // 0x801483FC
+
+static f32 WrapEuler(f32 v) {
+    if (v > -0.0001f && v < 0.0001f) {
+        v = 0.0f;
+    } else if (v > 4.0f) {
+        v = v - 4.0f;
+    } else if (v < 0.0f) {
+        v = 4.0f + v;
+    }
+    return v;
+}
+}
+
+// True when the movie/session object exists, is active and reports vtable slot 0x34 as set.
+static BOOL SessionObjectReady(void) {
+    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL) {
+        if ((*(MovieFn0*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) return TRUE;
+    }
+    return FALSE;
+}
+
+// Sum of the 13 consecutive global-settings counters starting at byte offset `first`
+// (the original reads them one by one through GetGlobalSettings()).
+static s32 SettingsSum13(u32 first) {
+    s32 sum = 0;
+    for (u32 i = 0; i < 13; i++) sum += *(s32*)(GetGlobalSettings() + first + i * 4);
+    return sum;
+}
+
+// True when the button or pad combination that cancels the matchup countdown is pressed.
+static inline BOOL MatchupCancelPressed(void) {
+    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) return 1;
+    if ((StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0) return 1;
+    return 0;
+}
+
+// True when the session is ready: movie player flags set and its virtual ready check (+0x34) passes.
+static inline bool MoviePlayerReady() {
+    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
+        (*(s32 (**)(void*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0)
+        return true;
+    return false;
+}
+
+// Connection-state check: (flag 0x10 and fn_80142358) or ((flag 4 or flag 8) and fn_80142358).
+static bool FriendsOnlineCheck() {
+    bool a = StatusFlags_Test(0x10) != 0 && fn_80142358() != 0;
+    if (a) return true;
+    bool b = (StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0;
+    return b;
+}
+
+// Hides one child widget of w if it exists.
+static inline void HideChildWidget(void* w, u32 hash) {
+    void* c = UIWidgetFindChild(w, hash);
+    if (c != NULL) UIElement_SetHitTestFlag(c, 0);
+}
+
+extern "C" {
+// Register-table query: the top three bits of the entry select the form (1: bit 0; 2: the entry
+// shifted left 3 read as a float is greater than 0.0; else false).
+static BOOL RegisterHeld(u8* table, s32 button) {
+    u32 v = (u32)PadRegRead(table, button);
+    u32 kind = v >> 29;
+    if (kind == 1) return (BOOL)(v & 1);
+    if (kind == 2) {
+        u32 bits = v << 3;
+        f32 f = *(f32*)&bits;
+        return f > lbl_805FF084;
+    }
+    return 0;
+}
+
+// Pad register entry query used by PadButtonPressedEdge: the top three bits select the form (1: bit 0,
+// 2: the entry shifted left 3 read as a float is greater than lbl_805FF084, else 0).
+static BOOL PadEntryHeld(u8* table, s32 idx) {
+    u32 v = (u32)PadRegRead(table, idx);
+    u32 kind = v >> 29;
+    if (kind == 1) {
+        return (BOOL)(v & 1);
+    }
+    if (kind == 2) {
+        u32 bits = v << 3;
+        f32 f;
+        memcpy(&f, &bits, sizeof(f));
+        return f > lbl_805FF084;
+    }
+    return 0;
+}
+
+// Hue-to-channel helper for HslToColor (standard HSL conversion, t already offset).
+static inline f32 HslChan(f32 t, f32 p, f32 q) {
+    if (t < 0.0f) {
+        t += 1.0f;
+    }
+    if (t > 1.0f) {
+        t -= 1.0f;
+    }
+    if (6.0f * t < 1.0f) {
+        return p + t * (6.0f * (q - p));
+    }
+    if (2.0f * t < 1.0f) {
+        return q;
+    }
+    if (3.0f * t < 2.0f) {
+        return p + 6.0f * ((0.6666667f - t) * (q - p));
+    }
+    return p;
+}
+}
+
+// Reinterprets a register-table word as an f32 bit pattern (no numeric conversion).
+static inline f32 RegBitsToF32(u32 v) {
+    union {
+        u32 u;
+        f32 f;
+    } cv;
+    cv.u = v;
+    return cv.f;
+}
+
+// Reinterprets (v << 3) as a float.
+static inline f32 BitsToF32(u32 v) {
+    return *(f32*)&v;
+}
+
+// max(f1, f0), clamped to [0, 1], returned as packed register bits (float bits >> 3, kind 2 in the top bits).
+static inline u32 PackClamped(f32 f1, f32 f0) {
+    f32 lo = lbl_805FF084;
+    f32 hi = lbl_805FF080;
+    if (!(f1 > f0)) f1 = f0;
+    if (f1 < lo) {
+        f1 = lo;
+    } else if (f1 > hi) {
+        f1 = hi;
+    }
+    return (*(u32*)&f1 >> 3) | 0x40000000;
+}
+
+extern "C" {
+// 0x80131A20
+// Picks a zone slot to load into: waits on the id pool lock, then scans the world slot table
+// (0x30 bytes each, state at +4) preferring state 0, then 2, then 3, and starts it. Returns the
+// slot index, or -1. `world` is gWorldState (callers leave it in r3).
+s32 AcquireZoneSlot(u8* world) {
+    s32 free0 = -1;
+    s32 free2 = -1;
+    s32 free3 = -1;
+    BOOL first = TRUE;
+    while (fn_801E5E24(gSirLoader)) {
+        if (first) {
+            ZoneLog(gSirLoader, "lock_available_zone_slot waiting...");
+            first = FALSE;
+        }
+        fn_801E5C3C(gSirLoader, 1, 0.01f);
+        AsyncFile_PumpQueue(gAsyncFileQueue, 1, 0.01f);
+    }
+    if (!first) ZoneLog(gSirLoader, "lock_available_zone_slot wait finished");
+
+    for (s32 i = 0; i < SettingsSum13(0x34); i++) {
+        switch (*(s32*)(*(u8**)(gWorldState + 0xB0) + i * 0x30 + 4)) {
+        case 0:
+            free0 = i;
+            // fallthrough
+        case 2:
+            free2 = i;
+            // fallthrough
+        case 3:
+            free3 = i;
+            break;
+        default:
+            break;
+        }
+    }
+    s32 slot = -1;
+    if (free0 != -1) slot = free0;
+    else if (free2 != -1) slot = free2;
+    else if (free3 != -1) slot = free3;
+    if (slot != -1) {
+        World_InitZoneSlot(world, slot, 0);
+        ZoneSlot_Acquire(world, slot);
+    }
+    return slot;
+}
+
+// 0x80131C28
+// Releases the zone slot (tail call).
+s32 ReleaseZoneSlot(u8* world, s32 slot) {
+    return ZoneSlot_Release(world, slot);
+}
+
+// 0x80139514
+// Records a collision shape (4 corner points, a flag word from the owner, and a mask test) in the
+// global 0x48-byte shape array. Returns 0 if the array (0x180 entries) is full, else 1.
+s32 CollectedTriangles_Add(u8* arg0, u8* arg1) {
+    s32 count = lbl_805FB330;
+    if (count > 0x17F) {
+        return 0;
+    }
+    u8* entry;
+    u8* a;
+    if (arg1 != NULL && (a = *(u8**)(arg1 + 0x4C)) != NULL &&
+        *(s32*)(*(u8**)(*(u8**)(a + 0x4C) + 0x1C) + 0xC) > 0) {
+        u32 flags = **(u32**)(arg0 + 0x14);
+        *(u32*)(arg1 + 0x48) = flags;
+        entry = gCollectedTriangles + lbl_805FB330 * 0x48;
+        *(u32*)(entry + 0x44) = flags;
+    } else {
+        entry = gCollectedTriangles + count * 0x48;
+        *(s32*)(entry + 0x44) = -1;
+    }
+    u32 mask = (*(u32*)(arg1 + 0x48) >> 16) & 0xF;
+    s32 ok = 0;
+    if ((*(u32*)(arg1 + 0x50) & ~mask) == 0 && (*(u32*)(arg1 + 0x54) & mask) != 0) {
+        ok = 1;
+    }
+    if (ok == 0) {
+        return 1;
+    }
+    u8* p = *(u8**)(arg0 + 0x18);
+    entry = gCollectedTriangles + count * 0x48;
+    f32 one = lbl_805FEF68;
+    s32 idx = lbl_805FB330;
+    *(f32*)(entry + 0x24) = *(f32*)(p + 0x0);
+    *(f32*)(entry + 0x28) = *(f32*)(p + 0x4);
+    *(f32*)(entry + 0x2C) = *(f32*)(p + 0x8);
+    u8* e2 = gCollectedTriangles + idx * 0x48;
+    p = *(u8**)(arg0 + 0x1C);
+    *(f32*)(e2 + 0x30) = *(f32*)(p + 0x0);
+    *(f32*)(e2 + 0x34) = *(f32*)(p + 0x4);
+    *(f32*)(e2 + 0x38) = *(f32*)(p + 0x8);
+    p = *(u8**)(arg0 + 0x1C);
+    *(f32*)(e2 + 0x18) = *(f32*)(p + 0x0);
+    *(f32*)(e2 + 0x1C) = *(f32*)(p + 0x4);
+    *(f32*)(e2 + 0x20) = *(f32*)(p + 0x8);
+    p = *(u8**)(arg0 + 0x20);
+    *(f32*)(e2 + 0xC) = *(f32*)(p + 0x0);
+    *(f32*)(e2 + 0x10) = *(f32*)(p + 0x4);
+    *(f32*)(e2 + 0x14) = *(f32*)(p + 0x8);
+    p = *(u8**)(arg0 + 0x24);
+    *(f32*)(e2 + 0x0) = *(f32*)(p + 0x0);
+    *(f32*)(e2 + 0x4) = *(f32*)(p + 0x4);
+    *(f32*)(e2 + 0x8) = *(f32*)(p + 0x8);
+    lbl_805FB330 = idx + 1;
+    *(f32*)(arg1 + 0x18) = one;
+    return 1;
+}
+
+// 0x8013A0A4
+// Matchup callback: slot a's connection event b (0 offline, 1 online, 2 playing, 3 match anybody,
+// 4 match friend, 5 client, 6 server). Records the event name and slot state in gFriendSlotFlags[a]
+// (0x10 offline, 2 online, 8 playing, 4 match friend), runs the matchup clean-up when the current
+// slot goes offline/online, starts a match with a friend whose code matches our own, or answers
+// an invitation when playing, then refreshes the friend list (or re-sorts it when gFriendListSortMode == 1).
+void GetFriendStatusString(s32 a, s32 b) {
+    char text[0x100];
+    s32 slot = a;
+    OSLockMutex(gNetLock);
+    switch ((u32)b) {
+    case 0:
+        SysSprintf(text, gStrOffline);
+        gFriendSlotFlags[slot] = 0x10;
+        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
+            fn_801F57B8();
+            MatchupCleanup();
+        }
+        break;
+    case 1:
+        SysSprintf(text, gStrOnline);
+        gFriendSlotFlags[slot] = 2;
+        if (gAlertPlayerWord == (u32)slot && fn_801F57C4() != 0) {
+            fn_801F57B8();
+            MatchupCleanup();
+        }
+        break;
+    case 2:
+        gFriendSlotFlags[slot] = 8;
+        SysSprintf(text, gStrPlaying);
+        if (SessionObjectReady() && gAlertPlayerWord != 0x40 && lbl_805FB378 != 0) {
+            BOOL inCall = SessionObjectReady() && lbl_805FB97C != 0;
+            if (inCall) {
+                SetResponse(0x099E8EEDu);
+                HideAlertBox();
+            }
+            if (fn_801F525C() == 0) Movie_PumpPackets();
+            u8* ev = (u8*)EventPost(0x36, NULL);
+            if (ev != NULL) {
+                u64 own = fn_802FB094(gNetPlayerData);
+                *(u32*)(ev + 0x8) = (u32)(own >> 32);
+                *(u32*)(ev + 0xC) = (u32)own;
+            }
+        }
+        break;
+    case 3:
+        SysSprintf(text, (const char*)(lbl_80375C48 + 0x10));
+        break;
+    case 4:
+        SysSprintf(text, (const char*)(lbl_80375C48 + 0x0));
+        gFriendSlotFlags[slot] = 4;
+        if (!SessionObjectReady() && lbl_805FB378 == 0 && fn_801F57C4() == 0) {
+            MatchupStartArg arg;
+            arg.state = 0;
+            arg.code = 0;
+            u8* rec = gNetPlayerData + slot * 0xC + 0x40;
+            fn_802E63E4(rec, NULL, &arg.state);
+            if (arg.state == 8) fn_802E63E4(rec, &arg.code, &arg.state);
+            if (arg.code == fn_802FB094(gNetPlayerData)) {
+                gAlertPlayerWord = (u32)slot;
+                fn_801F57AC();
+                arg.slot = (u8)slot;
+                fn_802E9AB0((u8*)&arg, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
+            }
+        }
+        break;
+    case 5:
+        SysSprintf(text, gStrClient);
+        break;
+    case 6:
+        SysSprintf(text, gStrServer);
+        break;
+    default:
+        SysSprintf(text, (const char*)(lbl_80375C48 + 0x20));
+        break;
+    }
+    if (gFriendListSortMode == 1) {
+        FriendListSort(1);
+    } else {
+        gFriendSlotFlags[slot] = gFriendSlotFlags[slot] | 1;
+        FriendList_RefreshSlots();
+    }
+    OSUnlockMutex(gNetLock);
+}
+
+// 0x8013A654
+// Clears the player record at gNetPlayerData + arg0*0x20 under the lock, clears its counters,
+// marks the movie player's flag at +0xB1, and re-sorts the friend list.
+void NetPlayerRecord_Clear(s32 arg0) {
+    OSLockMutex(gNetLock);
+    u8* rec = gNetPlayerData + (arg0 << 5);
+    *(u8*)(rec + 0x340) = 0;
+    *(s32*)(rec + 0x354) = 0;
+    *(s32*)(rec + 0x350) = 0;
+    *(s32*)(rec + 0x35C) = 0;
+    *(s32*)(rec + 0x358) = 0;
+    fn_802E65C0(gNetPlayerData + arg0 * 0xC + 0x40);
+    if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
+        *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
+    }
+    FriendListSort((BOOL)gFriendListSortMode);
+    OSUnlockMutex(gNetLock);
+}
+
+// 0x8013B9E8
+// Script callback: online login poll. Once per connect attempt, signals the game flow depending on
+// the connection state (disconnect / error screens, or runs the login wait with the lock held).
+void LoginPoller(void) {
+    if (fn_80142358() == 0) return;
+    s32 ready = 0;
+    if (lbl_805FB380 != 0) {
+        NetError_PollAndAlert();
+        ready = 1;
+    } else if (lbl_805FB384 != 0 || lbl_805FBB64 == 0) {
+        ready = 1;
+    }
+    if (ready == 0 || lbl_805FB37C != 0) return;
+
+    lbl_805FB37C = 1;
+    if (gConnectionState == 0 || lbl_805FB36C == 0) {
+        if (StatusFlags_Test(2) != 0) {
+            GameFlowSignal(0x0A22EBA3, 0, 0);
+            return;
+        }
+        if (IsShowingError() == 0) GameFlowSignal((s32)0xF82C50DEu, 0, 0);
+    } else {
+        if (StatusFlags_Test(2) != 0) {
+            GameFlowSignal(0x0A22EBA3, 0, 0);
+            return;
+        }
+        OSLockMutex(gConnectionLock);
+        gConnectionNesting += 1;
+        SaveManager_SaveOptions();
+        GameFlowSignal((s32)0xB90F7B7Du, 0, 0);
+        fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
+        OSUnlockMutex(gConnectionLock);
+        gConnectionNesting -= 1;
+    }
+}
+
+// 0x8013BD7C
+// Tears down multiplayer state: resets the sub-systems and signals the game flow.
+void MultiplayerCleanup(void) {
+    fn_8010A374();
+    fn_802209D0(NULL);
+    fn_80220A1C(0);
+    MatchupCleanup();
+    if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB0) == 0) {
+        DWC_ClearError();
+    }
+    lbl_805FBB6C = 0;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
+    OSUnlockMutex(gNetLock);
+    GameFlowSignal((s32)0xCF1260FE, 0, 0);
+}
+}
+
+// Multiplayer flags.
+// 0x8013BE0C
+void MultiplayerLevelLoaded(void) {  // lint:ok callers ignore the result of EventPost
+    EventPost(0x3B, 0);
+}
+
+// Multiplayer screens.
+// 0x8013BF94
+void CancelMatchup(void) {
+    GameFlowSignal((s32)0xF326D6AF, 0, 0);
+}
+
+// 0x8013C6BC
+void InspectOpponentDeInit(void) {
+    UIElement_SetVisibleFlag(0x60B15D91u, 0);
+}
+
+extern "C" {
+// 0x8013DE7C
+// Leaves the creature preview: if no zone-loaded flag is clear, drops the preview parts back
+// to the character, clears the flag list, re-enables the four hit-test groups.
+void CreaturePreview_Leave(void) {
+    if (lbl_805FB3DD != 0 && Creatures_GetCreatureLoaded() != 0) {
+        s32* flags = (s32*)gCombatPartZoneLoaded;
+        s32 n = lbl_805FB034;
+        if (n > 0) {
+            for (s32 i = 0; i < n; i++) {
+                if (flags[i] == 0) return;
+            }
+        }
+        for (s32 i = 0; i < 5; i++) {
+            CharacterResolveLimbHandle(lbl_805FB3CC, i);
+            u8* part = *(u8**)(lbl_805FB3CC + 0xC6C + i * 4);
+            if (part != NULL) {
+                void* p2 = LimbCreateSlot(part, *(void**)(lbl_803F20C4 + 4 + i * 4));
+                if (p2 != NULL) {
+                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
+                    CharacterSetLimb(lbl_805FB3CC, i, p2);
+                    u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
+                    if (obj != NULL) {
+                        Entity_CompositeCharacterPart_SetActive(obj, 0, 0);
+                        u8* obj2 = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
+                        *(u32*)(obj2 + 0x15C) |= 0x400000;
+                    }
+                }
+                *(void**)(lbl_805FB3CC + 0xC6C + i * 4) = NULL;
+            }
+        }
+        for (s32 i = 0; i < lbl_805FB034; i++) flags[i] = 0;
+        lbl_805FB034 = 0;
+        lbl_805FB038 = 0;
+        if (sMatchupRemotePreview != NULL) {
+            UIEntity_SwapEntity(sMatchupRemotePreview, lbl_805FB3CC);
+            (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x2C))(sMatchupRemotePreview, 0x18);
+            sMatchupRemoteDelay = 5;
+        }
+        lbl_805FB3DD = 0;
+        sMatchupRemoteReady = 1;
+        UIGroup_EnableHitTest(0x4DD41D3Du);
+        UIGroup_EnableHitTest(0x4D2C3770u);
+        UIGroup_EnableHitTest(0x7CC42DEDu);
+        UIGroup_EnableHitTest(0x38569AA8u);
+    }
+}
+
+// 0x8013E0EC
+// Enters the creature preview: disables the four hit-test groups, finds the preview element and
+// character, clears old parts, and loads the preview creature setup.
+void CreaturePreview_Enter(void) {
+    if (lbl_805FB3DC == 1 && lbl_805FB3DD == 0) {
+        UIGroup_DisableHitTest(0x4DD41D3Du);
+        UIGroup_DisableHitTest(0x4D2C3770u);
+        UIGroup_DisableHitTest(0x7CC42DEDu);
+        UIGroup_DisableHitTest(0x38569AA8u);
+        lbl_805FB3D4 = 0;
+        void* set = ScreenSetsCurrent(gScreenSets);
+        if (set != NULL) {
+            sMatchupRemotePreview = (u8*)ScreenSetFindElement(set, 0x6530D136u);
+            if (sMatchupRemotePreview != NULL) {
+                UIEntity_SwapEntity(sMatchupRemotePreview, NULL);
+                (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x30))(sMatchupRemotePreview, 0x1A);
+            }
+            if (lbl_805FB3CC != NULL) {
+                for (s32 i = 0; i < 5; i++) {
+                    u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
+                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
+                    LimbRelease(obj);
+                }
+            }
+            lbl_805FB3CC = (u8*)CharacterFind(0x3E5D2A8E);
+            if (lbl_805FB3CC != NULL) {
+                Opponent_InitPartSlots(lbl_803F20C4, gMatchupMonsterPreset);
+                *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
+                CharacterSetMonster(lbl_805FB3CC, lbl_803F20C4);
+                lbl_805FB3D0 = CharacterBuildFighter(lbl_805FB3CC, 1, 1);
+            }
+        }
+        lbl_805FB3DC = 0;
+        lbl_805FB3EC = 0;
+        lbl_805FB3DD = 1;
+    }
+}
+}
+
+// 0x8013E734
+void MonsterSelectDeInit(void) {
+    UIElement_SetVisibleFlag(0x60B15D91u, 0);
+}
+
+extern "C" {
+// 0x8013E780
+// Fills the 0x3F event payload with the current monster: name string, four floats, and for each
+// of the 5 part slots (stride 0x10 from +0x24) the part def index, tier, quality, enhancement
+// and defect (-1 / 0 when the slot is empty).
+void TransmitMonster(void) {
+    u8* ev = (u8*)EventPost(0x3F, NULL);
+    if (ev == NULL) return;
+    strcpy((char*)(ev + 0x14), gMonsterNameText);
+    *(f32*)(ev + 0x4) = gSelectedMonsterHealth;
+    *(f32*)(ev + 0x8) = lbl_805FB3F4;
+    *(f32*)(ev + 0xC) = lbl_805FB3F8;
+    *(f32*)(ev + 0x10) = gSelectedMonsterDefense;
+    s32 idx = fn_801138F8();
+    lbl_805F90A0 = idx;
+    u8* mon = *(u8**)(gSaveSystem + 0xA30 + idx * 4);
+    fn_8013E454(mon);
+    *(u8**)(gSaveSystem + 0x114) = mon;
+    for (s32 i = 0; i < 5; i++) {
+        u8* part = *(u8**)(mon + 4 + i * 4);
+        u8* o = ev + i * 0x10;
+        if (part == NULL) {
+            *(s32*)(o + 0x24) = -1;
+            *(u8*)(o + 0x28) = 0;
+            *(u8*)(o + 0x29) = 0;
+            *(s32*)(o + 0x2C) = -1;
+            *(s32*)(o + 0x30) = -1;
+        } else {
+            *(s32*)(o + 0x24) = *(s32*)(part + 0x0);
+            *(u8*)(o + 0x28) = PartGetTier((PartInstance*)*(u8**)(mon + 4 + i * 4));
+            *(s8*)(o + 0x29) = PartGetQuality((PartInstance*)*(u8**)(mon + 4 + i * 4));
+            *(s32*)(o + 0x2C) = *(s32*)(*(u8**)(mon + 4 + i * 4) + 0x8);
+            *(s32*)(o + 0x30) = *(s32*)(*(u8**)(mon + 4 + i * 4) + 0x4);
+        }
+    }
+}
+}
+
+// 0x8013EB1C
+BOOL CheckPlayerName(void) {
+    return *(s8*)(gNetPlayerData + 0xB40) != 0;
+}
+
+extern "C" {
+// 0x8013FC1C
+// After a multiplayer fight: save options or save data unless the game is quitting.
+void PostMultiplayerFight(void) {
+    if (IsGameFlowQuiting() != 0) return;
+    BOOL c1 = StatusFlags_Test(0x10) && fn_80142358();
+    BOOL c2 = FALSE;
+    BOOL any;
+    if (c1) {
+        any = TRUE;
+    } else {
+        c2 = (StatusFlags_Test(4) || StatusFlags_Test(8)) && fn_80142358();
+        any = c2 || fn_80142468() == 1;
+    }
+    if (any && IsMultiPlayer() != 0) return;
+    if ((StatusFlags_Test(4) || StatusFlags_Test(8)) && fn_80142358()) return;
+    if (*(s32*)(gSaveSystem + 0x138) == 1) {
+        SaveManager_SaveOptions();
+        return;
+    }
+    SaveManager_SaveData();
+}
+
+// 0x8013FD3C
+// Script callback: true when the connection flag 2 is set and fn_80142358 reports true.
+ScriptValue DidOpponentDeclineRematch(void) {
+    if ((gConnectionFlags & 2) && fn_80142358() != 0) return 1;
+    return 0;
+}
+
+// 0x8013FD7C
+// Script callback: true when the connection flag 4 is set and fn_80142358 reports true.
+ScriptValue DidOpponentAcceptRematch(void) {
+    if ((gConnectionFlags & 4) && fn_80142358() != 0) return 1;
+    return 0;
+}
+
+// 0x8013FDBC
+// Sets the flag from StatusFlags_Clear and posts event 0x46 (rematch declined).
+void SendRematchDeclined(void) {
+    StatusFlags_Clear(1);
+    EventPost(0x46, NULL);
+}
+}
+
+// 0x8013FDEC
+void SendRematchAccepted(void) {  // lint:ok callers ignore the result of EventPost
+    EventPost(0x47, 0);
+}
+
+extern "C" {
+// 0x8013FDF8
+// Sets the flag from StatusFlags_Clear and posts event 0x4A (time is up).
+void SendTimeIsUp(void) {
+    StatusFlags_Clear(1);
+    EventPost(0x4A, NULL);
+}
+
+// 0x8013FE60
+ScriptValue WasPacketDelivered(void) {
+    return (ScriptValue)(StatusFlags_Test(1) == 1);
+}
+
+// 0x8013FE90
+// Script callback InitProgressScreen: plays the deactivate anim on the screen-set element at +0x74,
+// pushes the "connecting" screen and, for the known progress ids, sets its text from the string
+// table and sends a state message to the widget, then switches hit boxes off and plays the alert sound.
+void InitProgressScreen(u32 a0) {
+    typedef void (*Fn)(u8*, s32);
+    u8* anim = *(u8**)((u8*)gScreenSets + 0x74);
+    if (anim != NULL) UIPlayAnim(anim, kHashDeactivate);
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    u8* widget = (u8*)ScreenSetFindWidget(set, kHashConnecting);
+    if (widget == NULL) return;
+    UIScreen_Push(kHashConnecting);
+    u8* text = (u8*)UIWidgetFindChild(widget, kHashAttention);
+    u8* ctl = (u8*)UIWidgetFindChild(widget, 0xAF6D8A6Du);
+    if (text == NULL || ctl == NULL) return;
+    u32 strIdx;
+    s32 vslot;
+    switch (a0) {
+        case 0xE6E5D82Fu: strIdx = 0x579; vslot = 0x2C; break;
+        case 0x880B96BDu: strIdx = 0x560; vslot = 0x30; break;
+        case 0x97580311u: strIdx = 0x58B; vslot = 0x30; break;
+        case 0xD259F014u: strIdx = 0x57A; vslot = 0x2C; break;
+        case 0x19C5DBC6u: strIdx = 0x597; vslot = 0x30; break;
+        case 0x1DB3F980u: strIdx = 0x68B; vslot = 0x30; break;
+        default: return;
+    }
+    {
+        u8* t = (u8*)gStringTable;
+        const char** arr = *(const char***)t;
+        const char* str = gEmptyString;
+        if (arr != NULL && *(u32*)(t + 0xC) > strIdx) str = arr[strIdx];
+        UISetText(text, str, 1);
+    }
+    (*(Fn*)(*(u8**)(ctl + 0x138) + vslot))(ctl, 2);
+    SetHitBoxes(0);
+    if (gVoiceSfxHandle == NULL) {
+        void* p = MemAllocCounted(1);
+        if (p != NULL) p = AudioListeners_Reset(p);
+        gVoiceSfxHandle = p;
+    }
+    PlaySound(kHashAlertSound, 0, 0, 0, 0, 0);
+}
+
+// 0x801401FC
+// Text for an id: 0xFFFFFFFF gives gStrNotFound; ids with bit 31 index gStringTable2 (id & 0x7FFFFFFF),
+// others index gStringTable; anything else gives the empty string.
+const char* GetText(s32 id) {
+    u32 uid = (u32)id;
+    if (uid + 0x10000u == 0xFFFFu) {
+        return gStrNotFound;
+    }
+    if ((uid & 0x80000000u) && gStringTable2 != NULL) {
+        u8* tbl2 = (u8*)gStringTable2;
+        const char** strings2 = *(const char***)tbl2;
+        u32 idx = uid & 0x7FFFFFFFu;
+        if (strings2 != NULL && idx < *(u32*)(tbl2 + 0xC)) {
+            return strings2[idx];
+        }
+        return gEmptyString;
+    }
+    {
+        u8* tbl = (u8*)gStringTable;
+        const char** strings = *(const char***)tbl;
+        if (strings != NULL && uid < *(u32*)(tbl + 0xC)) {
+            return strings[uid];
+        }
+    }
+    if (uid + 0x10000u == 0xFFFFu) {
+        return gStrNotFoundUpper;
+    }
+    return gEmptyString;
+}
+
+// 0x8014029C
+// Plays the hide animation on the progress screen widget if its state check passes, then turns
+// the hit boxes on.
+void HideProgressScreen(void) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set != NULL) {
+        u8* w = (u8*)ScreenSetFindWidget(set, 0x42AFE7BCu);
+        if (w != NULL && ScreenSet_HasScreen(set, w) != 0) {
+            UIWidgetPlayAnim(w, 0x39440BA2u);
+            SetHitBoxes(1);
+        }
+    }
+}
+}
+
+// 0x80140320
+extern "C" void OnlineRecordWin(s32, s32) { SaveManager_SaveOptions(); }
+
+// 0x80140324
+extern "C" void OnlineRecordLoss(s32, s32) { SaveManager_SaveOptions(); }
+
+// 0x80140328
+void PauseSoundEffects(BOOL a3) {
+    if (a3 == 0) {
+        PauseSFX(0);
+    } else if (a3 == 1) {
+        PauseSFX(1);
+    }
+}
+
+// 0x801403C0
+void SendMonsterChangeCancel(void) {  // lint:ok callers ignore the result of EventPost
+    EventPost(0x49, 0);
+}
+
+// 0x801403FC
+void CancelConnect(void) {
+    StatusFlags_Set(2);
+}
+
+extern "C" {
+// 0x80140404
+void CleanupMonsters(void) {
+    Matchup_FreeMonsterEntries();
+}
+}
+
+// 0x80140498
+void ClearNetworkStall(void) {
+    StatusFlags_Clear(0x10000);
+}
+
+extern "C" {
+// 0x801404F4
+// Script check: returns 0 (do not head to the friends list) while the movie player is running,
+// while online play is active, or while a connection state forbids it; otherwise 1.
+ScriptValue HeadToFriendslist(void) {
+    if (StatusFlags_Test(0x80) == 0 && lbl_805FAE8C == 0) {
+        bool ready = MoviePlayerReady();
+        if (ready && lbl_805FB978 != 0) return 0;
+    }
+    if (FriendsOnlineCheck()) return 0;
+    if (StatusFlags_Test(0x100) != 0 && !FriendsOnlineCheck()) return 0;
+    if ((gConnectionFlags & 2) != 0 && fn_80142358() != 0) return 0;
+    return 1;
+}
+
+// 0x80140700
+// Returns 1 when flag 0x100 is set and neither the 0x10 nor the 0x4/0x8 flag check passes
+// with fn_80142358; otherwise 0.
+ScriptValue LeaveInterlabLink(void) {
+    s32 r31 = 0;
+    if (StatusFlags_Test(0x100) == 0) {
+        return 0;
+    }
+    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) {
+        r31 = 1;
+    } else if ((StatusFlags_Test(0x4) != 0 || StatusFlags_Test(0x8) != 0) && fn_80142358() != 0) {
+        r31 = 1;
+    }
+    return (r31 == 0) ? 1 : 0;
+}
+
+// 0x801408F8
+ScriptValue ShouldWeLeaveCombat(void) {
+    s32 ok = 0;
+    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) {
+        ok = 1;
+    }
+    if (ok != 1) {
+        if ((StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0) {
+            ok = 1;
+        }
+    }
+    if (ok != 1) {
+        if (fn_80142468() != 1) {
+            return 0;
+        }
+    }
+    return IsMultiPlayer() != 0 ? 1 : 0;
+}
+
+// 0x801409A8
+// Script callback IsThisPAL: true when the region is not 0 (NTSC).
+ScriptValue IsThisPAL(void) {
+    return GetRegion() != 0;
+}
+}
+
+// 0x801409D4
+BOOL SelectingMonster(void) {
+    return gCurrentScreenHash == 0x13E20C39;
+}
+
+// 0x80140A04
+void SetHomeButtonGone(void) {
+    lbl_805FB41D = 1;
+}
+
+// 0x80140A54
+BOOL IsOpponentPreparing(void) {
+    return (gConnectionFlags & 8) == 0;
+}
+
+// 0x80140AEC
+void ClearNoMonstersFlag(void) {
+    StatusFlags_Clear(0x400);
+}
+
+// 0x80140AFC
+void ClearBattleRequest(void) {
+    StatusFlags_Clear(0x800);
+}
+
+// 0x80140B04
+BOOL OpponentCancelled(void) {
+    return StatusFlags_Test(0x1000);
+}
+
+// 0x80140B14
+BOOL OpponentMatchupTimerIsUp(void) {
+    return StatusFlags_Test(0x4000);
+}
+
+// 0x80140B1C
+BOOL OpponentReadyForBattle(void) {
+    return StatusFlags_Test(0x8000);
+}
+
+// 0x80140B28
+void SetClosingConnection(void) {
+    fn_801F5814(1);
+}
+
+// 0x80140B3C
+void SetInviteTimeout(void) {
+    lbl_805FB428 = lbl_805FEFF0;
+}
+
+// 0x80140B58
+extern "C" s32 AlertGetLastError(void) { return gCurrentScreenHash; }
+
+// 0x80140B60
+BOOL DidOpponentCancelDuringPreparing(void) {
+    return (gConnectionFlags & 0x10) != 0;
+}
+
+extern "C" {
+// 0x80140B8C
+// Clears the given bits in the connection flags gConnectionFlags.
+void Net_ClearConnectionFlags(s32 mask) {
+    gConnectionFlags &= ~mask;
+}
+
+// 0x80140B9C
+// Enables or disables hit boxes for the active screen (switch on its hash); the combat screen also
+// toggles combat HUD input.
+void SetHitBoxes(BOOL a0) {
+    s32 on = (a0 != 0) ? 1 : 0;
+    switch ((u32)gCurrentScreenHash) {
+    case 0xF5F0817Au:
+        FriendListHideFloaty(1);
+        fn_8013C444(on);
+        break;
+    case 0x9D31BDABu:
+        Matchup_EnableHitBoxes(on);
+        break;
+    case 0x13E20C39u:
+        fn_8013EADC(on);
+        break;
+    case 0x89CE136Au:
+        fn_80139FD0(on);
+        break;
+    case 0xE38C521Fu:
+        CombatHud_SetLimbWidgetsFlag(on);
+        if (on == 0) {
+            fn_8004947C();
+            CombatHUDDisableInput(0xAD4C5703u);
+        } else {
+            fn_80049494();
+            CombatHUDEnableInput();
+        }
+        break;
+    default:
+        break;
+    }
+}
+}
+
+// 0x80140CE0
+extern "C" s32 AlertBox_GetPendingResponseId(void) {
+    return gPendingResponseId;
+}
+
+extern "C" {
+// 0x80140D3C
+// Per-frame options/multiplayer screen update: saves pending option changes, tracks the
+// multiplayer screen's widget state, and runs the matchup-ready countdown.
+void OptionsScreen_Update(void) {
+    if (lbl_805FB42C == 0) return;
+
+    if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
+        SaveManager_SaveOptions();
+        *(u8*)((u8*)lbl_805FB964 + 0xB1) = 0;
+    }
+    void* set = *(void**)((u8*)gScreenSets + 0x88);
+    if (set != NULL && *(u32*)set == kHashMultiplayerScreen) {
+        StatusFlags_Set(0x20);
+        void* w = ScreenSetFindWidget(set, kHashWidget);
+        if (w != NULL) {
+            lbl_805FB43C = (u8)ScreenSet_HasScreen(set, w);
+        }
+    } else {
+        StatusFlags_Clear(0x20);
+        lbl_805FB43C = 0;
+    }
+    if (gAudioOverride == 1 && PadButtonPressedEdge(0x108B) != 0) {
+        HomeButtonIcon_Show(gScreenWidthScale, lbl_806002D8);
+    }
+    if (IsShowingError() != 0 || MatchupCancelPressed()) {
+        if (sMatchupCountdownOn != 0) {
+            MatchupSetReady(0);
+        }
+    }
+    if (sMatchupCountdownOn != 0 && sMatchupCountdown > 0.0f) {
+        f32 t = sMatchupCountdown - gFrameTime;
+        sMatchupCountdown = t;
+        if (t <= 0.0f) {
+            sMatchupCountdown = 0.0f;
+        }
+    }
+}
+
+// 0x80141CA4
+// Shows the alert popup: pops three overlay screens, pushes screen 0x28DCC9E9, sets its title and
+// message texts, plays the alert sound, then shows or hides the "backing" child (depending on
+// whether one of six watched screens is open) and animates the popup in.
+void AlertShowScreen(const char* title, const char* text, s32 a2) {
+    UIScreen_PopScreen(0x42AFE7BCu);   // "connecting"
+    UIScreen_PopScreen(0x21D18DCBu);
+    UIScreen_PopScreen(0x4E1A118Du);
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    u8* screen = (u8*)ScreenSetFindWidget(set, 0x28DCC9E9u);
+    if (screen == NULL) return;
+    UIScreen_Push(0x28DCC9E9u);
+    void* titleEl = UIWidgetFindChild(screen, 0x4CE15F62u);   // "attention"
+    void* textEl = UIWidgetFindChild(screen, 0x7E654778u);
+    if (titleEl == NULL || textEl == NULL) return;
+    UISetText(titleEl, title, 1);
+    UISetText(textEl, text, 1);
+    AlertScreen_UpdateButtons(screen, a2);
+    SetHitBoxes(0);
+    if (gVoiceSfxHandle == NULL) {
+        void* v = MemAllocCounted(1);
+        if (v != NULL) v = AudioListeners_Reset(v);
+        gVoiceSfxHandle = v;
+    }
+    PlaySound(0xB74304F3u, 0, 0, 0, 0, 0);   // "ui_general_action_alert"
+    u8* group = (u8*)UIWidgetFindChild(screen, 0x38569AA8u);
+    if (group == NULL) return;
+    u8* backing = fn_8019BF64(group, 0x20B39FB5u);   // "backing"
+    if (backing != NULL) {
+        BOOL watched = FALSE;
+        void* cur = ScreenSetsCurrent(gScreenSets);
+        if (cur != NULL) {
+            for (u32 i = 0; i < 6; i++) {
+                void* w = ScreenSetFindWidget(cur, gAlertWidgetHashes[i]);
+                if (w != NULL && ScreenSet_HasScreen(cur, w)) {
+                    watched = TRUE;
+                    break;
+                }
+            }
+        }
+        if (watched || (u32)gCurrentScreenHash == 0xE38B521Fu) {
+            (*(UiVFn*)(*(u8**)(backing + 0x138) + 0x2C))(backing, 2);   // show
+        } else {
+            (*(UiVFn*)(*(u8**)(backing + 0x138) + 0x30))(backing, 2);   // hide
+        }
+    }
+    (*(UiVFn*)(*(u8**)(group + 0x138) + 0x2C))(group, 0x1A);
+    UIWidgetPlayAnim(screen, 0x197F3A14u);
+}
+
+// 0x80141EEC
+// Hides the alert box widget's buttons and plays its close animation; if the box is not shown,
+// signals the pending response (or the default one) to the game flow.
+void HideAlertBox(void) {
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return;
+    void* box = ScreenSetFindWidget(set, 0x28DCC9E9u);
+    if (box == NULL) return;
+    if (ScreenSet_HasScreen(set, box) != 0) {
+        if (UIWidgetFindChild(box, 0x38569AA8u) == NULL) return;
+        HideChildWidget(box, 0x123437AAu);
+        HideChildWidget(box, 0x2C9F854Eu);
+        HideChildWidget(box, 0xA992CF63u);
+        HideChildWidget(box, 0x0980A68Du);
+        UIWidgetPlayAnim(box, 0x7C61C5F9u);
+    } else {
+        if (gPendingResponseId != 0) {
+            GameFlowSignal(gPendingResponseId, 0, 0);
+            gPendingResponseId = 0;
+        } else {
+            GameFlowSignal(0x0CAA6159, 0, 0);
+        }
+    }
+}
+}
+
+// 0x801420BC
+void DummyFunctionVV1(void) {
+}
+
+// 0x801420C0
+void DummyFunctionVV2(void) {
+}
+
+// 0x801420C4
+void DummyFunctionVU1(BOOL a3) {
+}
+
+// 0x801420C8
+void DummyFunctionVU2(BOOL a3) {
+}
+
+extern "C" {
+// 0x8014210C
+// Online-session poll: ticks the connection through the object's virtual status call (vtable
+// +0x58) and, on an error state, shows the alert box that matches the error code.
+void NetError_PollAndAlert(void) {
+    if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
+        if (StatusFlags_Test(2) != 0) return;
+        if (fn_801F57E0(gFrameTime) == 0) {
+            fn_801F57B8();
+            MatchupCleanup();
+        }
+        typedef u8 (*StatusFn)(void* self, s32* mode, s32* code);
+        lbl_805FB444 = (*(StatusFn*)(*(u8**)lbl_805FB964 + 0x58))(lbl_805FB964, &lbl_805FB440, &lbl_805FB448);
+        if (lbl_805FB444 != 0 && lbl_805FB440 < 7 && lbl_805FB440 >= 3) {
+            MultiplayerCleanup();
+        }
+        if (lbl_805FB444 == 1 && lbl_805FB44C == 0) {
+            lbl_805FB44C = 1;
+            s32 c = __cvt_fp2signed(lbl_805FB448);
+            if ((c >= 0x4E86 && c <= 0x4E8D) || (c >= 0x4E8F && c <= 0x5207)) {
+                ShowAlertBox(0x8554F56Cu);
+            } else if (c == 0x4E85 || (c >= 0x59D8 && c <= 0x5DBF)) {
+                ShowAlertBox(0x0FDD8F3Au);
+            } else if (c == 0x4E8E) {
+                ShowAlertBox(0x8F2E6505u);
+            } else if (c == 0x7148) {
+                ShowAlertBox(0x0D84AA48u);
+            } else if (c == 0x7149) {
+                ShowAlertBox(0x340550DDu);
+            } else if (c == 0x4E84 || (c >= 0xC350 && c <= 0xEA5F)) {
+                ShowAlertBox(0xEB4BCABFu);
+            } else if ((u32)(c - 0x10000) == 0x3A2Eu) {
+                ShowAlertBox(0xD48D7CA1u);
+            } else if (lbl_805FB440 == 7) {
+                ShowAlertBox(0xBD65120Au);
+            } else if ((u32)(lbl_805FB440 - 3) <= 3u) {
+                ShowAlertBox(0xC0189F1Eu);
+            } else if (c < 0x7918 || c > 0x7CFF) {
+                ShowAlertBox(0x5A9872D0u);
+            } else {
+                ShowAlertBox(0x5639D127u);
+            }
+        }
+        if (lbl_805FB454 == 1) {
+            lbl_805FB454 = 0;
+            UIScreen_PopScreen(0x28DCC9E9u);
+        }
+    }
+}
+}
+
+// 0x8014241C
+void SpecialAlertBoxGone(void) {
+    lbl_805FB454 = 1;
+    StatusFlags_Set(0x140);
+}
+
+// Rend and video cells.
+// 0x80142460
+extern "C" s32 AlertGetTimer(void) { return lbl_805FB448; }
+
+// 0x80142470
+extern "C" void NetError_ClearState(void) {
+    lbl_805FB440 = 0;
+    lbl_805FB444 = 0;
+    lbl_805FB448 = 0;
+    lbl_805FB44C = 0;
+    *(s32*)lbl_805FB450 = 0;
+    lbl_805FB454 = 0;
+}
+
+extern "C" {
+// 0x80142538
+f32 TimerGetSeconds(u8* arg0) {
+    u64 now = (u64)OSGetTime();
+    u64 saved = ((u64)*(u32*)arg0 << 32) | *(u32*)(arg0 + 4);
+    if (saved - now < 60000000ULL) {
+        saved = now;
+        *(u32*)arg0 = (u32)(now >> 32);
+        *(u32*)(arg0 + 4) = (u32)now;
+    }
+    u64 elapsed = now - saved;
+    f64 ticksPerSec = (f64)(OSGetBusClock() >> 2);
+    return (f32)(fn_8032F9E8((u32)(elapsed >> 32), (u32)elapsed) / ticksPerSec);
+}
+
+// 0x801425DC
+// Timer: keeps the stored timestamp (u64 at +0) from running up to 60000000 ticks ahead of the
+// current time, then returns the elapsed time since it in milliseconds.
+u64 TimeStamp_ElapsedMicros(u8* timer) {
+    // The timer's time is stored the way the PowerPC wrote it: high word at +0, low word at +4
+    // (TimerReset, TimeStamp_SetNow); a native u64 here would read the words swapped.
+    OSTime now = OSGetTime();
+    OSTime last = ((u64)*(u32*)(timer + 0) << 32) | *(u32*)(timer + 4);
+    if ((u64)(last - now) < 60000000ull) {
+        *(u32*)(timer + 4) = (u32)now;
+        *(u32*)(timer + 0) = (u32)((u64)now >> 32);
+    }
+    OSTime stored = ((u64)*(u32*)(timer + 0) << 32) | *(u32*)(timer + 4);
+    OSTime elapsed = now - stored;
+    return (u64)(((s64)elapsed * 8) / (s64)(OSGetBusClock() / 4 / 125000));
+}
+
+// 0x80142680
+// Returns the seconds since the timer's stored time and stores the current time. When the stored
+// time is slightly in the future (the clock went back by less than 60000000 ticks) it is first reset
+// to now. The timebase is the bus clock / 4.
+f32 TimerReset(u8* timer) {
+    OSTime now = OSGetTime();
+    u64 last = ((u64)*(u32*)(timer + 0) << 32) | *(u32*)(timer + 4);
+    if ((u64)last - (u64)now < 60000000ull) {
+        *(u32*)(timer + 4) = (u32)now;
+        *(u32*)(timer + 0) = (u32)((u64)now >> 32);
+    }
+    u64 stored = ((u64)*(u32*)(timer + 0) << 32) | *(u32*)(timer + 4);
+    f64 ticks = (f64)(s64)((u64)now - stored);   // fn_8032F9E8: s64 to f64
+    *(u32*)(timer + 4) = (u32)now;
+    *(u32*)(timer + 0) = (u32)((u64)now >> 32);
+    f64 timebase = (f64)(OSGetBusClock() >> 2);
+    return (f32)(ticks / timebase);
+}
+
+// 0x80142744
+// Elapsed-time helper: the 64-bit timestamp at +0 (hi) / +4 (lo) is reset to now if it is less than 60000000 ticks away from now,
+// then set to now; the elapsed ticks times 8 go to __div2i with divisor (bus clock / 4) * 2^50 / 1e6 style, result unused.
+void TimeStamp_LapMicros(u8* arg0) {
+    u64 now = (u64)OSGetTime();
+    u64 stamp = ((u64)*(u32*)(arg0 + 0x0) << 32) | *(u32*)(arg0 + 0x4);
+
+    if (stamp - now < 60000000ull) {
+        stamp = now;
+    }
+    u64 dt = now - stamp;
+
+    *(u32*)(arg0 + 0x4) = (u32)now;
+    *(u32*)(arg0 + 0x0) = (u32)(now >> 32);
+
+    u64 scaled = dt << 3;
+    u32 divisor = (u32)((((u64)0x431BDE83u * (u64)(*(u32*)0x800000F8 >> 2)) >> 32) >> 15);
+    __div2i((u32)(scaled >> 32), (u32)scaled, 0, divisor);
+}
+
+// 0x801427F0
+// Random seed: the original passes an uninitialised stack word to fn_8033AE04 (MSL localtime,
+// which only reads it) and returns that word, so on the console the seed is whatever the stack
+// held, the same at every boot. The PC build gives it a fixed value: a stack word there changes
+// from run to run (address layout), which made battles play out differently each time.
+u32 GetRandomSeed(void) {
+    u32 seed = 0;
+    fn_8033AE04(&seed);
+    return seed;
+}
+
+// 0x80142878
+// Appends a callback pointer to the callback table (count in gFrameCallbackCount).
+void FrameCallbacks_Add(u8* arg0) {
+    gFrameCallbacks[gFrameCallbackCount] = arg0;
+    gFrameCallbackCount += 1;
+}
+
+// 0x80142898
+// Removes `arg0` from the callback table (first match), shifting later entries down by one.
+void FrameCallbacks_Remove(void* arg0) {
+    s32 i = 0;
+    s32 n = gFrameCallbackCount;
+
+    if (n > 0) {
+        for (; i < n; i++) {
+            if (gFrameCallbacks[i] == arg0) break;
+        }
+    }
+    if (i < gFrameCallbackCount) {
+        s32 last = gFrameCallbackCount - 1;
+        gFrameCallbackCount = last;
+        for (s32 k = i; k < last; k++) {
+            gFrameCallbacks[k] = gFrameCallbacks[k + 1];
+        }
+    }
+}
+}
+
+// 0x80142E94
+// Pushes a 16-bit value onto the write cursor at +0x0 of a3 (the cursor moves two bytes on).
+extern "C" void WriteCursor_PushU16(u8* a3, s32 a4) {
+    u8* cursor = *(u8**)a3;
+    *(u32*)a3 = (u32)(cursor + 2);
+    *(u16*)cursor = (u16)a4;
+}
+
+// 0x80142EA8
+// Pushes a 32-bit value onto the write cursor at +0x0 of a3 (the cursor moves four bytes on).
+extern "C" void WriteCursor_PushU32(u8* a3, s32 a4) {
+    u8* cursor = *(u8**)a3;
+    *(u32*)a3 = (u32)(cursor + 4);
+    *(s32*)cursor = a4;
+}
+
+// 0x80142EBC
+// Pushes a float onto the write cursor at +0x0 of a3 (the cursor moves four bytes on).
+extern "C" void WriteCursor_PushF32(u8* a3, f32 f1) {
+    u8* cursor = *(u8**)a3;
+    *(u32*)a3 = (u32)(cursor + 4);
+    *(f32*)cursor = f1;
+}
+
+extern "C" {
+// 0x80142EF8
+// sprintf (formats into buf, returns the length).
+int SysSprintf(char* buf, const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    int r = vsprintf(buf, fmt, ap);
+    va_end(ap);
+    return r;
+}
+}
+
+// 0x80142F84
+BOOL StartTest(void) {
+    return TestLog_OpenFile(gInput);
+}
+
+extern "C" {
+// 0x80142F90
+// Script callback: clears the word at gInput+0x304 and, when the log file handle in the first
+// word is set, writes the line "EndTest\n" to it.
+void EndTest(void) {
+    void* file = *(void**)gInput;
+    *(s32*)(gInput + 0x304) = 0;
+    if (file == NULL) return;
+    fn_80333424(gStrEndTest, file);
+}
+
+// 0x80143158
+// Initializes a log/file record: clears state fields, default path "./", and the month and
+// weekday abbreviation tables. Returns the record.
+u8* LogFile_Init(u8* arg0) {
+    *(s32*)(arg0 + 0x304) = 0;
+    *(u8*)(arg0 + 0x4) = 0;
+    *(u8*)(arg0 + 0x104) = 0;
+    *(s32*)(arg0 + 0x0) = 0;
+    *(s32*)(arg0 + 0x308) = 0;
+    strcpy((char*)(arg0 + 0x458), "./");
+    strcpy((char*)(arg0 + 0x30C), "Jan");
+    strcpy((char*)(arg0 + 0x310), "Feb");
+    strcpy((char*)(arg0 + 0x314), "Mar");
+    strcpy((char*)(arg0 + 0x318), "Apr");
+    strcpy((char*)(arg0 + 0x31C), "May");
+    strcpy((char*)(arg0 + 0x320), "Jun");
+    strcpy((char*)(arg0 + 0x324), "Jul");
+    strcpy((char*)(arg0 + 0x328), "Aug");
+    strcpy((char*)(arg0 + 0x32C), "Sep");
+    strcpy((char*)(arg0 + 0x330), "Oct");
+    strcpy((char*)(arg0 + 0x334), "Nov");
+    strcpy((char*)(arg0 + 0x338), "Dec");
+    strcpy((char*)(arg0 + 0x33C), "Sun");
+    strcpy((char*)(arg0 + 0x340), "Mon");
+    strcpy((char*)(arg0 + 0x344), "Tue");
+    strcpy((char*)(arg0 + 0x348), "Wed");
+    strcpy((char*)(arg0 + 0x34C), "Thu");
+    strcpy((char*)(arg0 + 0x350), "Fri");
+    strcpy((char*)(arg0 + 0x354), "Sat");
+    return arg0;
+}
+
+// 0x80143460
+// Mersenne Twister (MT19937 variant seeded with the 69069 LCG): returns the next tempered word,
+// regenerating the 624-word state when the index runs out.
+u32 RandomU32(void) {
+    if (gRandomIndex >= 0x270) {
+        if (gRandomIndex == 0x271) {
+            if (gRandomSeed == 0) gRandomSeed = GetRandomSeed();
+            u32 s = gRandomSeed;
+            for (s32 i = 0; i < 0x270; i++) {
+                u32 hi = s & 0xFFFF0000;
+                s = s * 0x10DCD + 1;
+                gMersenneState[i] = hi | (s >> 16);
+                s = s * 0x10DCD + 1;
+            }
+            gRandomSeed = s + 1;
+        }
+        s32 k;
+        for (k = 0; k < 0xE3; k++) {
+            u32 y = (gMersenneState[k] & 0x80000000) | (gMersenneState[k + 1] & 0x7FFFFFFF);
+            gMersenneState[k] = (y >> 1) ^ gMersenneState[k + 0x18D] ^ gRandomMag01[y & 1];
+        }
+        for (; k < 0x26F; k++) {
+            u32 y = (gMersenneState[k] & 0x80000000) | (gMersenneState[k + 1] & 0x7FFFFFFF);
+            gMersenneState[k] = (y >> 1) ^ gMersenneState[k - 0xE3] ^ gRandomMag01[y & 1];
+        }
+        u32 y = (gMersenneState[0x26F] & 0x80000000) | (gMersenneState[0] & 0x7FFFFFFF);
+        gRandomIndex = 0;
+        gMersenneState[0x26F] = gMersenneState[0x18C] ^ (y >> 1) ^ gRandomMag01[y & 1];
+    }
+    u32 y = gMersenneState[gRandomIndex];
+    gRandomIndex += 1;
+    y ^= y >> 11;
+    y ^= (y << 7) & 0x9D2C5680;
+    y ^= (y << 15) & 0xEFC60000;
+    return y ^ (y >> 18);
+}
+
+// 0x80143974
+// CRC-32 (reflected, poly 0xEDB88320) of len bytes at data, continuing from seed. NULL data gives 0.
+// Length is compared as signed (ble in the asm): len <= 0 returns the seed unchanged.
+u32 Crc32Update(s32 seed, void* data, u32 len) {
+    const u8* buf = (const u8*)data;
+    if (buf == NULL) return 0;
+    u32 c = (u32)seed ^ 0xFFFFFFFFu;
+    if ((s32)len > 0) {
+        for (u32 i = 0; i < len; i++) {
+            c = (c >> 8) ^ gCrc32Table[(c ^ buf[i]) & 0xFF];
+        }
+    }
+    return c ^ 0xFFFFFFFFu;
+}
+
+// 0x80143A5C
+// Case-folded CRC32 of a string (up to 0x3FF chars): maps bytes through the locale case table, then
+// runs the standard table CRC. Returns 0 for NULL or too long strings.
+u32 Crc32CaseFolded(const char* s) {
+    char buf[0x400];
+    if (s == NULL) return 0;
+    u32 len = (u32)strlen(s);
+    if (len >= 0x400) return 0;
+    u8* locale = *(u8**)(lbl_803B4DD0 + 0x38);
+    for (u32 i = 0; i < len; i++) {
+        s8 c = (s8)s[i];
+        if (c >= 0) c = (s8)(*(u8**)(locale + 0xC))[c];
+        buf[i] = c;
+    }
+    buf[len] = 0;
+    s32 n = (s32)strlen(buf);
+    u32 crc = 0xFFFFFFFFu;
+    for (s32 i = 0; i < n; i++) {
+        crc = (crc >> 8) ^ gCrc32Table[(crc ^ (u8)buf[i]) & 0xFF];
+    }
+    return crc ^ 0xFFFFFFFFu;
+}
+
+// 0x80144C60
+// Normalises three basis vectors (at +0, +0xC, +0x18) and re-orthogonalises them with cross
+// products, keeping the two best-aligned axes: the axis with the smallest |dot of the other two|
+// is rebuilt last. Writes the result back.
+void Basis_Orthonormalize(f32* basis) {
+    Vec3 v0, v1, v2, tmp;
+    f32 len0, len1, len2;
+    f32 z0, z1, z2;
+    f32 d0, d1, d2;
+    f32 a0, a1, a2;
+
+    fn_800636A0();
+    fn_800636A0();
+    fn_800636A0();
+    Vec3NormalizeGetLength(&v0, (Vec3*)basis, &len0);
+    Vec3NormalizeGetLength(&v1, (Vec3*)(basis + 3), &len1);
+    Vec3NormalizeGetLength(&v2, (Vec3*)(basis + 6), &len2);
+    ScalarZero(&z0);
+    if (fn_80058BE8(&len0, &z0) != 0) {
+        ScalarZero(&z1);
+        if (fn_80058BE8(&len1, &z1) != 0) {
+            ScalarZero(&z2);
+            if (fn_80058BE8(&len2, &z2) != 0) {
+                Vec3Dot(&d0, &v1, &v2);
+                ScalarAbs((u8*)&a0, (u8*)&d0);
+                Vec3Dot(&d1, &v2, &v0);
+                ScalarAbs((u8*)&a1, (u8*)&d1);
+                Vec3Dot(&d2, &v0, &v1);
+                ScalarAbs((u8*)&a2, (u8*)&d2);
+                if (ScalarLess(&a0, &a1) != 0) {
+                    if (ScalarLess(&a0, &a2) != 0) {
+                        Vec3CrossNormalized(&tmp, &v1, &v2);
+                        Vec3Copy(&v0, &tmp);
+                        Vec3CrossNormalized(&tmp, &v0, &v1);
+                        Vec3Copy(&v2, &tmp);
+                    } else {
+                        Vec3CrossNormalized(&tmp, &v0, &v1);
+                        Vec3Copy(&v2, &tmp);
+                        Vec3CrossNormalized(&tmp, &v2, &v0);
+                        Vec3Copy(&v1, &tmp);
+                    }
+                } else if (ScalarLess(&a1, &a2) != 0) {
+                    Vec3CrossNormalized(&tmp, &v2, &v0);
+                    Vec3Copy(&v1, &tmp);
+                    Vec3CrossNormalized(&tmp, &v1, &v2);
+                    Vec3Copy(&v0, &tmp);
+                } else {
+                    Vec3CrossNormalized(&tmp, &v0, &v1);
+                    Vec3Copy(&v2, &tmp);
+                    Vec3CrossNormalized(&tmp, &v2, &v0);
+                    Vec3Copy(&v1, &tmp);
+                }
+            } else {
+                Vec3CrossNormalized(&tmp, &v0, &v1);
+                Vec3Copy(&v2, &tmp);
+                Vec3CrossNormalized(&tmp, &v2, &v0);
+                Vec3Copy(&v1, &tmp);
+            }
+        } else {
+            Vec3CrossNormalized(&tmp, &v2, &v0);
+            Vec3Copy(&v1, &tmp);
+            Vec3CrossNormalized(&tmp, &v1, &v2);
+            Vec3Copy(&v0, &tmp);
+        }
+    } else {
+        Vec3CrossNormalized(&tmp, &v1, &v2);
+        Vec3Copy(&v0, &tmp);
+        Vec3CrossNormalized(&tmp, &v0, &v1);
+        Vec3Copy(&v2, &tmp);
+    }
+    Vec3Copy((Vec3*)basis, &v0);
+    Vec3Copy((Vec3*)(basis + 3), &v1);
+    Vec3Copy((Vec3*)(basis + 6), &v2);
+}
+
+// 0x80145B00
+// Euler angles (units of quarter turns, wrapped to 0..4) to a quaternion: builds the X, Y and Z
+// half-angle quaternions and multiplies them as (Z * Y) * X.
+void EulerToQuat(Quat* arg0, const Vec3* arg1) {
+    f32 ax[3] = {1.0f, 0.0f, 0.0f};
+    f32 ay[3] = {0.0f, 1.0f, 0.0f};
+    f32 az[3] = {0.0f, 0.0f, 1.0f};
+
+    f32 hx = 1.5707964f * (0.5f * WrapEuler(arg1->x));
+    f32 cxw = cosf(hx);
+    f32 sx = sinf(hx);
+    f32 ax0 = sx * ax[0];
+    f32 ax1 = sx * ax[1];
+    f32 ax2 = sx * ax[2];
+
+    f32 hy = 1.5707964f * (0.5f * WrapEuler(arg1->y));
+    f32 cyw = cosf(hy);
+    f32 sy = sinf(hy);
+    f32 by0 = sy * ay[0];
+    f32 by1 = sy * ay[1];
+    f32 by2 = sy * ay[2];
+
+    f32 hz = 1.5707964f * (0.5f * WrapEuler(arg1->z));
+    f32 czw = cosf(hz);
+    f32 sz = sinf(hz);
+    f32 cz0 = sz * az[0];
+    f32 cz1 = sz * az[1];
+    f32 cz2 = sz * az[2];
+
+    f32 tx = ((cz1 * by2) + ((czw * by0) + (cz0 * cyw))) - (cz2 * by1);
+    f32 tw = (((czw * cyw) - (cz0 * by0)) - (cz1 * by1)) - (cz2 * by2);
+    f32 ty = (cz2 * by0) + ((cz1 * cyw) + ((czw * by1) - (cz0 * by2)));
+    f32 tz = (cz2 * cyw) + (((czw * by2) + (cz0 * by1)) - (cz1 * by0));
+
+    arg0->x = ((ty * ax2) + ((tw * ax0) + (tx * cxw))) - (tz * ax1);
+    arg0->y = (tz * ax0) + ((ty * cxw) + ((tw * ax1) - (tx * ax2)));
+    arg0->z = (tz * cxw) + (((tw * ax2) + (tx * ax1)) - (ty * ax0));
+    arg0->w = (((tw * cxw) - (tx * ax0)) - (ty * ax1)) - (tz * ax2);
+}
+
+// 0x80146328
+// Seeds a 31-word lagged-Fibonacci generator state (index at +0x7C) from a 32-bit seed.
+void LaggedFibonacciRng_Seed(u32* arg0, u32 arg1) {
+    s32 i;
+    if (lbl_80376008[0] == -1) {
+        for (i = 0; i < 31; i++) {
+            lbl_80376008[i] = (i + 1) % 31;
+            lbl_80376084[i] = (i + 0x18) % 31;
+        }
+    }
+    u32 seed = arg1 ^ 0xBA530000u ^ 0xBA11u;
+    u8 k = (u8)(seed ^ (seed >> 8) ^ ((seed >> 24) ^ (seed >> 16)));
+    for (i = 0; i < 31; i++) {
+        arg0[i] = gCrc32Table[k];
+        k++;
+    }
+    arg0[0] ^= seed;
+    for (i = 1; i < 31; i++) {
+        arg0[i] ^= arg0[i - 1];
+    }
+    *(s32*)((u8*)arg0 + 0x7C) = 0;
+    for (i = 0; i < 31; i++) {
+        s32 cur = *(s32*)((u8*)arg0 + 0x7C);
+        s32 a = lbl_80376084[cur];
+        s32 b = lbl_80376008[cur];
+        *(s32*)((u8*)arg0 + 0x7C) = b;
+        arg0[b] += arg0[a];
+    }
+}
+
+// 0x80146808
+// Opens a file (path, mode) through the stdio wrapper and stores the handle at +4 and its
+// size at +8; in the alternate mode (global == 1, mode lacks 'w') it uses the sub-reader at +0xC.
+s32 FileStream_Open(u8* p, const char* path, const char* mode) {
+    s32 kind = *(s32*)lbl_805F91E0;
+    s32 size;
+    *(s32*)(p + 0x0) = kind;
+    *(void**)(p + 0x4) = NULL;
+    if (kind == 1 && fn_80338BC0((char*)mode, lbl_805F91E8) == NULL) {
+        return FileStream_NormalizePath(p + 0xC, path);
+    }
+    void* fp = UTF8ToUCS2String(path, mode);
+    *(void**)(p + 0x4) = fp;
+    if (fp == NULL) {
+        return 0;
+    }
+    if (fp != NULL) {
+        fn_80334458(fp, 0, 2);
+        size = fn_80334290(*(void**)(p + 0x4));
+    } else if (*(s32*)(p + 0x0) == 1) {
+        size = DvdStream_Seek(p + 0xC, 2, 0);
+    } else {
+        size = 0;
+    }
+    void* fp2 = *(void**)(p + 0x4);
+    *(s32*)(p + 0x8) = size;
+    if (fp2 != NULL) {
+        fn_80334458(fp2, 0, 0);
+        fn_80334290(*(void**)(p + 0x4));
+    } else if (*(s32*)(p + 0x0) == 1) {
+        DvdStream_Seek(p + 0xC, 0, 0);
+    }
+    return 1;
+}
+}
+
+// 0x80146A58
+// Returns the word at +0x48 when the word at +0x0 is 1, else the word at +0x8.
+extern "C" s32 FileStream_GetSize(u8* a3) {
+    if (*(s32*)(a3 + 0x0) == 1) {
+        return *(s32*)(a3 + 0x48);
+    }
+    return *(s32*)(a3 + 0x8);
+}
+
+extern "C" {
+// Copies the path with backslashes turned into slashes, then resolves it.
+// 0x80146A7C
+s32 FileStream_NormalizePath(u8* p, const char* path) {
+    char buf[0x404];
+    char* c;
+
+    strcpy(buf, path);
+    for (c = buf; *c != 0; c++) {
+        if (*c == 0x5C) *c = 0x2F;
+    }
+    if (DVDOpen(buf, p) == 0) return 0;
+    *(s32*)(p + 0x48) = 0;
+    *(s32*)(p + 0x3C) = *(s32*)(p + 0x34);
+    *(s32*)(p + 0x40) = 0;
+    *(s32*)(p + 0x44) = 0;
+    *(s32*)(p + 0x4C) = 0;
+    *(s32*)(p + 0x50) = 0;
+    return 1;
+}
+
+// 0x801472A8
+// Applies the update list (gPadRegUpdateList, gPadRegUpdateCount entries of two u16 register ids): combines the
+// current values of the two registers (kind in the top 3 bits: 0 plain, 1 bit, 2 float) and writes the
+// result to the second register.
+void PadReg_ApplyUpdateList(void) {
+    s32 count = gPadRegUpdateCount;
+    u8* e = gPadRegUpdateList;
+    for (s32 i = 0; i < count; i++, e += 4) {
+        u32 a = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 0));
+        u32 b = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 2));
+        u32 kb = b >> 29;
+        u32 ka = a >> 29;
+        u32 out = b;
+        if (kb == 0) {
+            out = a;
+        } else if (kb == 1) {
+            if (ka == 1) {
+                out = (((a & 1) | (b & 1)) != 0) | 0x20000000;
+            } else if (ka == 2) {
+                f32 f0 = (b & 1) ? lbl_805FF080 : lbl_805FF084;
+                out = PackClamped(BitsToF32(a << 3), f0);
+            }
+        } else if (kb == 2) {
+            if (ka == 1) {
+                f32 f0 = (a & 1) ? lbl_805FF080 : lbl_805FF084;
+                out = PackClamped(BitsToF32(b << 3), f0);
+            } else if (ka == 2) {
+                out = PackClamped(BitsToF32(a << 3), BitsToF32(b << 3));
+            }
+        }
+        PadRegWrite(gPadRegTable, *(u16*)(e + 2), (s32)out);
+    }
+}
+
+// 0x80147554
+// Pad edge query: the button is held in the current register table but not in the spare one.
+BOOL PadButtonPressedEdge(s32 button) {
+    if (PadEntryHeld(gPadRegTableSpare, button)) {
+        return 0;
+    }
+    return PadEntryHeld(gPadRegTable, button) != 0;
+}
+
+// 0x8014762C
+// Button released: held in the spare (previous) register table and not held in the current one.
+s32 PadButtonReleasedEdge(s32 button) {
+    if (RegisterHeld(gPadRegTableSpare, button) == 0) return 0;
+    return RegisterHeld(gPadRegTable, button) == 0;
+}
+
+// 0x80147704
+// Reads a stick from its register entry (top 3 bits must be 3): bits 0-15 are the angle (signed, 1/4096
+// of a half turn per step), bits 16-28 the magnitude (0..8191, scaled to 0..1). Writes x and y, or
+// zeros when the entry is not a stick.
+void StickRead(s32 arg0, f32* x, f32* y) {
+    u32 v = (u32)PadRegRead(gPadRegTable, arg0);
+    if ((v >> 29) != 3) {
+        *x = 0.0f;
+        *y = 0.0f;
+        return;
+    }
+    f32 angle = 0.00024414062f * (f32)(s16)(v & 0xFFFF);
+    f32 mag = 0.00012208521f * (f32)((v >> 16) & 0x1FFF);
+    *x = mag * (f32)cosf(1.5707964f * angle);
+    *y = mag * (f32)sinf(1.5707964f * angle);
+}
+
+// 0x80147800
+// Decodes a register-table entry as a float: the top 3 bits pick the encoding.
+f32 PadRegReadFloat(s32 arg0) {
+    u32 v = (u32)PadRegRead(gPadRegTable, arg0);
+
+    switch (v >> 29) {
+    case 1:
+        return (v & 1) ? lbl_805FF080 : lbl_805FF084;
+    case 2:
+    case 4:
+        return RegBitsToF32(v << 3);
+    case 3:
+        return lbl_805FF088 * (f32)(s32)((v >> 16) & 0x1FFF);
+    default:
+        return lbl_805FF084;
+    }
+}
+
+// 0x801481FC
+// Returns entry idx (0..3) of the 4-word table at gPadChannelState, or 0 if out of range.
+s32 PadChannelState_Get(s32 idx) {
+    if (idx < 0 || idx >= 4) {
+        return 0;
+    }
+    return (&gPadChannelState)[idx];
+}
+
+// 0x8014826C
+// Sets up pad state: clears the pad block, hooks connect callbacks, inits register tables.
+void PadInit(void) {
+    s32 i;
+
+    fn_8027FF24();
+    memset(&gPadChannelState, 0, 0x10);
+    for (i = 0; i <= 3; i++) {
+        WPADSetConnectCallback(i, fn_80147990);
+    }
+    FrameCallbacks_Add((u8*)(uintptr_t)&PadReg_SwapTables);
+    memset(gPadStreamBuffer, 0, 0xDA0);
+    gPadRegTableSpare = gPadStreamBuffer;
+    gPadRegTable = gPadStreamBuffer + 0x6D0;
+    ParticlePool_Alloc(0x64, gPadStreamBuffer);
+}
+
+// 0x80148314
+// Allocates the 4-entry particle pool (stride 0x1C) with arg0 slots of 0x84 bytes each.
+void ParticlePool_Alloc(s32 arg0, u8* arg1) {
+    s32 i = 0;
+    s32 off = 0;
+    gParticlePoolBlock = fn_8032F028(MemAllocSmall(0x80), (void*)WiiInputHistory_Construct, (void*)WiiInputHistory_Delete, 0x1C, 4);
+    do {
+        u8* e = (u8*)gParticlePoolBlock + off;
+        *(s32*)(e + 0xC) = arg0;
+        *(void**)(e + 0x4) = MemAllocSmall(arg0 * 0x84);
+        i += 1;
+        *(void**)(e + 0x8) = MemAllocSmall(*(s32*)(e + 0xC) * 4);
+        off += 0x1C;
+    } while (i < 4);
+}
+}
+
+// Record initialisers.
+// 0x801483CC
+extern "C" void WiiInputHistory_Construct(u8* a3) {
+    *(s32*)(a3 + 4) = 0;
+    *(s32*)(a3 + 8) = 0;
+    *(s32*)(a3 + 12) = 0;
+    *(s32*)(a3 + 16) = 0;
+    *(s32*)(a3 + 20) = 0;
+    *(s32*)(a3 + 24) = 1;
+    *(void**)a3 = lbl_80376138;
+}
+
+extern "C" {
+// 0x801483FC
+// Base destructor: restores the vtable, frees the two owned buffers (+4, +8) and clears their slots;
+// deletes the object when del > 0. Returns obj.
+u8* WiiInputHistory_Delete(u8* obj, s32 del) {
+    if (obj != NULL) {
+        u8* buf = *(u8**)(obj + 0x4);
+        *(void**)obj = lbl_8037617C;
+        if (buf != NULL) {
+            MemFreeSmall(buf);
+            *(void**)(obj + 0x4) = NULL;
+        }
+        u8* buf2 = *(u8**)(obj + 0x8);
+        if (buf2 != NULL) {
+            MemFreeSmall(buf2);
+            *(void**)(obj + 0x8) = NULL;
+        }
+        *(s32*)(obj + 0xC) = 0;
+        if (del > 0) {
+            operator_delete(obj);
+        }
+    }
+    return obj;
+}
+
+// 0x80148498
+// Resets a two-buffer record: frees both buffers, clears the count, frees the object if del > 0.
+void * KPADRingBuffer_Delete(u8 * p, s32 del) {
+    if (p != NULL) {
+        u8 * buf4 = *(u8**)(p + 0x4);
+        *(void**)(p + 0x0) = lbl_8037617C;
+        if (buf4 != NULL) {
+            MemFreeSmall(buf4);
+            *(void**)(p + 0x4) = NULL;
+        }
+        {
+            u8 * buf8 = *(u8**)(p + 0x8);
+            if (buf8 != NULL) {
+                MemFreeSmall(buf8);
+                *(void**)(p + 0x8) = NULL;
+            }
+        }
+        *(s32*)(p + 0xC) = 0;
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+
+// 0x8014B1A8
+// HSL (h, s, l fractions) -> packed color 0xAARRGGBB-style word: alpha 0xFF in the top byte,
+// then the bytes of the three channels (r from h+1/3, g from h, b from h-1/3).
+u32 HslToColor(f32 h, f32 s, f32 l) {
+    f32 r, g, b;
+    if (s == 0.0f) {
+        r = g = b = 255.0f * l;
+    } else {
+        f32 q;
+        if (l < 0.5f) {
+            q = l * (1.0f + s);
+        } else {
+            q = (l + s) - (s * l);
+        }
+        f32 p = (2.0f * l) - q;
+        r = 255.0f * HslChan(0.33333334f + h, p, q);
+        g = 255.0f * HslChan(h, p, q);
+        b = 255.0f * HslChan(h - 0.33333334f, p, q);
+    }
+    return 0xFF000000u | ((u32)(u8)(s32)b << 16) | ((u32)(u8)(s32)g << 8) | (u32)(u8)(s32)r;
+}
+}

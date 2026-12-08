@@ -10,8 +10,6 @@ void     fn_801732B0(u8* p);                                      // 0x801732B0
 
 s32      fn_80174C2C(u8* p);                                      // 0x80174C2C
 void     fn_801785A8(void* p);                                    // 0x801785A8
-void     fn_8017A618(void* p);                                    // 0x8017A618
-void     PassStateRecord_InitDefaults(void* p, s32 idx);                           // 0x8017ABB8
 
 s32 fn_80198C78(u8* set);                                  // 0x80198C78
 
@@ -20,7 +18,6 @@ s32 fn_80198C78(u8* set);                                  // 0x80198C78
 extern u8*        gSgMem;      // 0x805FB608 (heap object: slot +0 = alloc, slot +4 = free, called as (p, heap))
 
 extern u8         lbl_80412B00[];    // 0x80412B00 (4 record pointers)
-extern u8         gPassStateRecords[];    // 0x80412B10 (4 record pointers)
 
 extern "C" {
 
@@ -55,24 +52,6 @@ void fn_801698C0(u8* arg0, u8* arg1) {
     }
 }
 
-// 0x8016D818
-// Release the three owned blocks at +0x18, +0x1C, +0x20 through the heap, then free arg0 itself.
-void RenderObjectWorld_Free(u8* arg0) {
-    if (*(u8**)(arg0 + 0x18) != NULL) {
-        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x18), gSgMem);
-        *(void**)(arg0 + 0x18) = NULL;
-    }
-    if (*(u8**)(arg0 + 0x1C) != NULL) {
-        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x1C), gSgMem);
-        *(void**)(arg0 + 0x1C) = NULL;
-    }
-    if (*(u8**)(arg0 + 0x20) != NULL) {
-        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x20), gSgMem);
-        *(void**)(arg0 + 0x20) = NULL;
-    }
-    (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
-}
-
 // 0x80173400
 // Scan the count-prefixed table at +0x70 (8-byte stride from arg0) for an entry whose byte at +0xD equals arg1.
 s32 fn_80173400(u8* arg0, s32 arg1) {
@@ -103,21 +82,6 @@ void fn_8017A56C(void) {
             *(u8*)(rec + 0x139) = 0;
             *(s32*)(rec + 0x12C) = 0;
         }
-    }
-}
-
-// 0x80182A1C
-// Create the four 0xD20-byte records stored in gPassStateRecords and initialise each one.
-void PassStateRecords_Create(void) {
-    s32 i;
-    u8* rec;
-
-    for (i = 0; i < 4; i++) {
-        rec = (u8*)(*(void* (**)(u32, u32, u32, u32, u32))gSgMem)(0xD20, 0x10, 0x12, 0, 0);
-        *(s32*)(rec + 0x0) = 0;
-        fn_8017A618(rec);
-        *(void**)(gPassStateRecords + i * 4) = rec;
-        PassStateRecord_InitDefaults(rec, i);
     }
 }
 

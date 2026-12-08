@@ -2113,3 +2113,225 @@ u8* SawPathTree_InsertNode(u8* tree, u8* parent, u8 left, u8 setRoot, void* valu
     return node;
 }
 }
+
+extern "C" {
+extern f32 lbl_805FDEA8;           // float constant
+}
+
+typedef u8* (*VFnObjRetPtr)(u8*);
+
+extern "C" {
+void  fn_800A17A0(u8* p);                                              // 0x800A17A0
+
+typedef u8* (*PtrFn1)(u8*);
+
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+
+extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
+
+extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
+
+extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
+}
+
+extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
+
+extern "C" {
+typedef u8* (*GetObjFn)(u8* self);
+}
+
+extern "C" void SawBlade_Place(u8*, u8*);
+
+extern "C" {
+// 0x8009FD74
+// Deleting destructor: TrackPieceGroups_Delete on arg0, frees arg0 when arg1 > 0.
+u8* BuzzsawTileSetPool_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != 0) {
+        TrackPieceGroups_Delete(arg0, 0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x8009FDCC
+// Deleting destructor: PathTrackRing_Delete on arg0, frees arg0 when arg1 > 0.
+u8* BuzzsawTrack_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != 0) {
+        PathTrackRing_Delete(arg0, 0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+}
+
+// 0x800A1988
+void PlaceSaw(void) {  // lint:ok the callee is fn_800A6704 in the asm
+    SawBlade_Place(*(u8**)(lbl_805FB158 + 0xC8C), lbl_805FB158 + 0x8C);
+}
+
+extern "C" {
+// 0x800A5D2C
+// Sets the two flag bytes at +0x264/+0x265, lets the vtable slot 0xC return a sub-object and flags
+// bit 2 on it, flags bit 2 on the object at +4, sets +0x266 and flags 0x600000 in +0x15C.
+void BuzzsawQuicksand_Activate(u8* arg0) {
+    *(u8*)(arg0 + 0x264) = 1;
+    *(u8*)(arg0 + 0x265) = 1;
+    if ((*(PtrFn1*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* sub = (*(PtrFn1*)(*(u8**)arg0 + 0xC))(arg0);
+        *(s32*)(sub + 0x8) = *(s32*)(sub + 0x8) | 2;
+    }
+    u8* obj = *(u8**)(arg0 + 0x4);
+    *(s32*)(obj + 0x20) = *(s32*)(obj + 0x20) | 2;
+    *(u8*)(arg0 + 0x266) = 1;
+    *(s32*)(arg0 + 0x15C) = *(s32*)(arg0 + 0x15C) | 0x600000;
+}
+}
+
+// 0x800A5DBC
+extern "C" void BuzzsawQuicksand_OnBladeContact(u8* a3) {
+    if (*(u8*)(a3 + 0x266) != 0) {
+        *(u8*)(a3 + 0x266) = 0;
+    }
+}
+
+extern "C" {
+// 0x800A5DD4
+// Constructor: base ctor, then twice (vtable lbl_8035D6D0, then lbl_8035D5C8): sets flags
+// the 0x600000 flags set, clears bit 1 on the +0x8 flags of the vtable-slot-0xC object and the low two
+// bits of the +0x4 record flags.
+void* BuzzsawObstacle_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+    typedef u8* (*VGet)(u8*);
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
+    *(u8*)(arg0 + 0x264) = 0;
+    *(void**)arg0 = lbl_8035D6D0;
+    *(u8*)(arg0 + 0x265) = 0;
+    *(u32*)(arg0 + 0x15C) |= 0x600000;
+    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
+        *(u32*)(p + 0x8) &= ~2u;
+    }
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
+    *(void**)arg0 = lbl_8035D5C8;
+    *(u32*)(arg0 + 0x15C) |= 0x600000;
+    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
+        *(u32*)(p + 0x8) &= ~2u;
+    }
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
+    return arg0;
+}
+
+// 0x800A5ED8
+// Sets the two active flag bytes, marks the child objects, sets bit 0x600000 in +0x15C,
+// sets a random prop state and marks flag +0x266.
+void BuzzsawObstacle_Activate(u8* arg0) {
+    *(u8*)(arg0 + 0x264) = 1;
+    *(u8*)(arg0 + 0x265) = 1;
+    if ((*(VFnObjRetPtr*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* t = (*(VFnObjRetPtr*)(*(u8**)arg0 + 0xC))(arg0);
+        *(s32*)(t + 0x8) |= 2;
+    }
+    {
+        u8* t2 = *(u8**)(arg0 + 0x4);
+        *(s32*)(t2 + 0x20) |= 2;
+    }
+    *(s32*)(arg0 + 0x15C) |= 0x600000;
+    SetPropState(arg0, (u32)RandomU32() % (u32)*(s32*)(arg0 + 0x1A4), 0);
+    *(u8*)(arg0 + 0x266) = 1;
+}
+
+// 0x800A6008
+// Same as BuzzsawObstacle_Construct with final vtable lbl_8035D4C0.
+void* BuzzsawQuicksand_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+    typedef u8* (*VGet)(u8*);
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
+    *(u8*)(arg0 + 0x264) = 0;
+    *(void**)arg0 = lbl_8035D6D0;
+    *(u8*)(arg0 + 0x265) = 0;
+    *(u32*)(arg0 + 0x15C) |= 0x600000;
+    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
+        *(u32*)(p + 0x8) &= ~2u;
+    }
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
+    *(void**)arg0 = lbl_8035D4C0;
+    *(u32*)(arg0 + 0x15C) |= 0x600000;
+    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
+        *(u32*)(p + 0x8) &= ~2u;
+    }
+    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
+    return arg0;
+}
+
+// 0x800A610C
+// Constructor: base ctor, then runs twice with two successive vtables (lbl_8035D6D0 then
+// lbl_8035D3C0): sets flags |= 0x600000 at +0x15C, hides the vtable-slot-0xC object and clears
+// bit 1 (first pass also bit 0) of the flags at +0x20 of the object at +4.
+void* BuzzsawGate_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
+    *(u8*)(arg0 + 0x264) = 0;
+    *(void**)arg0 = lbl_8035D6D0;
+    *(u8*)(arg0 + 0x265) = 0;
+    *(u32*)(arg0 + 0x15C) |= 0x600000;
+    if ((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* v = (*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
+        *(u32*)(v + 0x8) &= 0xFFFFFFFD;
+    }
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) &= ~3u;
+    *(void**)arg0 = lbl_8035D3C0;
+    *(u32*)(arg0 + 0x15C) |= 0x600000;
+    if ((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
+        u8* v = (*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
+        *(u32*)(v + 0x8) &= 0xFFFFFFFD;
+    }
+    *(u32*)(*(u8**)(arg0 + 4) + 0x20) &= 0xFFFFFFFD;
+    return arg0;
+}
+
+// 0x800A6210
+// Object setup: flags the two children (+0x4 and the first virtual child), sets the prop state to 0,
+// resets the scale words at +0x8..+0x10 to the default constant and sets the draw flag bits.
+void BuzzsawGate_Activate(u8* arg0) {
+    *(u8*)(arg0 + 0x264) = 1;
+    *(u8*)(arg0 + 0x265) = 1;
+    if ((*(s32 (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != 0) {
+        u8* t = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
+        *(s32*)(t + 0x8) |= 2;
+    }
+    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 2;
+    *(s32*)(arg0 + 0x15C) |= 0x600000;
+    SetPropState(arg0, 0u, 0);
+    *(f32*)(arg0 + 0x8) = lbl_805FDEA8;
+    *(f32*)(arg0 + 0xC) = lbl_805FDEA8;
+    *(f32*)(arg0 + 0x10) = lbl_805FDEA8;
+    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
+    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
+    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
+}
+
+// 0x800A6304
+// Clears flag +0x265, sets prop state 2, runs the two update calls, sends the event 0xA768564F to
+// the event manager, creates the voice SFX handle once, and plays sound 0x9904AB9B.
+void BuzzsawGate_OnBladeContact(u8* arg0) {
+    void* var;
+
+    *(u8*)(arg0 + 0x265) = 0;
+    SetPropState(arg0, 2U, 0);
+    fn_800A17A0(fn_8006FBDC());
+    EventSend(gEventMgr, arg0, NULL, 0xA768564FU, 0, 0, 1, 0);
+    if (gVoiceSfxHandle == NULL) {
+        var = MemAllocCounted(1);
+        if (var != NULL) {
+            var = AudioListeners_Reset(var);
+        }
+        gVoiceSfxHandle = var;
+    }
+    PlaySound(0x9904AB9BU, 0, 0, 0, 0, 0);
+}
+}

@@ -5,7 +5,6 @@
 #include "engine/rend.h"  // gRendMem (C++ linkage, defined in rend_init.cpp)
 
 extern "C" {
-void*  MemAllocSmall(u32 size);                                                 // 0x801D41CC
 
 s32    Experiment_GetGrade(void* ray);                                                 // 0x80070458
 void   TextureRelease(void* tex);                                               // 0x80184028
@@ -14,13 +13,10 @@ void   SgList_Remove(void* p);                                                  
 void   fn_8016A2B8(u8* p);                                                      // 0x8016A2B8
 
 void   fn_80188E14(void);                                                       // 0x80188E14
-void   WiiInputHistory_Construct(u8* a3);                                                     // 0x801483CC
-u8*    WiiInputHistory_Delete(u8* obj, s32 del);                                                      // 0x801483FC (address only)
-void*  fn_8032F028(void* mem, void* ctor, void* a, s32 size, s32 count);        // 0x8032F028
 
 extern f32  lbl_805FD650;          // float constant (lower clamp)
 extern f32  lbl_80347280[];        // float table indexed by Experiment_GetGrade
-extern void* gParticlePoolBlock;         // particle pool block pointer
+
 extern s32  gDrawSyncCount;          // dispatch table count
 extern u8   gDrawSyncKeys[];        // dispatch table keys
 extern u8   gDrawSyncHandlers[];        // dispatch table handlers
@@ -50,51 +46,6 @@ void fn_800765D0(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + 0x6BC) = lbl_805FD650;
         }
     }
-}
-
-// 0x80148314
-// Allocates the 4-entry particle pool (stride 0x1C) with arg0 slots of 0x84 bytes each.
-void ParticlePool_Alloc(s32 arg0, u8* arg1) {
-    s32 i = 0;
-    s32 off = 0;
-    gParticlePoolBlock = fn_8032F028(MemAllocSmall(0x80), (void*)WiiInputHistory_Construct, (void*)WiiInputHistory_Delete, 0x1C, 4);
-    do {
-        u8* e = (u8*)gParticlePoolBlock + off;
-        *(s32*)(e + 0xC) = arg0;
-        *(void**)(e + 0x4) = MemAllocSmall(arg0 * 0x84);
-        i += 1;
-        *(void**)(e + 0x8) = MemAllocSmall(*(s32*)(e + 0xC) * 4);
-        off += 0x1C;
-    } while (i < 4);
-}
-
-// Flushes one pending slot of obj: when the flag halfword at p+valOff+4 is set, moves the
-// value into the 0x380 free list (low 5 bits) and clears the flag.
-static void RobotEvolution_FlushSlot(u8* obj, u8* p, s32 valOff) {
-    if (*(s16*)(p + valOff + 0x4) == 0) {
-        return;
-    }
-    s32 v = *(s32*)(p + valOff) + 0x20;
-    *(s32*)(p + valOff) = v;
-    *(s16*)(p + valOff + 0x4) = 0;
-    *(s16*)(p + valOff + 0x6) = (s16)*(s32*)(obj + 0x380);
-    *(s32*)(obj + 0x380) = v & 0x1F;
-}
-
-// 0x80160A28
-// Flushes the four pending slots of each of the 8 entries (stride 0x70) of arg0.
-// Returns arg0 unchanged.
-u8* EffectHandlePool_FreeAll(u8* arg0) {
-    u8* p = arg0;
-    s32 i;
-    for (i = 0; i < 8; i++) {
-        RobotEvolution_FlushSlot(arg0, p, 0x00);
-        RobotEvolution_FlushSlot(arg0, p, 0x1C);
-        RobotEvolution_FlushSlot(arg0, p, 0x38);
-        RobotEvolution_FlushSlot(arg0, p, 0x54);
-        p += 0x70;
-    }
-    return arg0;
 }
 
 // 0x80169704

@@ -18,7 +18,6 @@ struct Locator;
 struct StringTable;
 
 typedef u8*  (*GetObjFn)(u8*);                                   // object vtable +0xC / +0xCC / +0x10
-typedef u8   (*CastFn)(u8*, u8*, u8*, u8*, s32, s32, s32);       // ray query vtable +0x14
 
 extern "C++" {
 
@@ -185,58 +184,6 @@ void InitializeOperatingTable(void) {
     *(u32*)(lbl_805FAF78 + 0xC34) = 0xBCDA44A1u;
     *(u32*)(lbl_805FAF78 + 0xC38) = 0x9D8A82EFu;
     *(u32*)(lbl_805FAF78 + 0xC3C) = 0x3FB16D4Eu;
-}
-
-// 0x801B203C
-// Casts the ray query q through the object list of a world: finds the world entry whose hash (+0x8)
-// equals `filter`, then runs the query's virtual test (vtable +0x14) against each active object of
-// that entry. A hit fills `hit` / `hit2` (hit entity, entry, object). For query types 5 and 6 the
-// closest hit (smallest depth at +0x18) is kept and the search continues over all objects.
-BOOL RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2) {
-    u8* w = (u8*)world;
-    if (w == NULL) return 0;
-    u8* entry = NULL;
-    s32 n = *(s32*)(w + 0x10);
-    for (s32 i = 0; i < n; i++) {
-        u8* e = *(u8**)(*(u8**)(w + 0xC) + i * 4);
-        if (e != NULL && filter == *(u32*)(e + 0x8)) {
-            entry = *(u8**)(*(u8**)(w + 0xC) + i * 4);
-            break;
-        }
-    }
-    if (entry == NULL || *(u8*)(entry + 0x1C) == 0) return 0;
-    BOOL result = 0;
-    if (q == NULL) return 0;
-    if ((u32)(*(s32*)(q + 0xC) - 5) <= 1u) {
-        *(f32*)(hit + 0x18) = 10000000.0f;
-    }
-    u32 count = *(u32*)(entry + 0x28);
-    u32 save[27] = { 0 };   // copy of the hit record while the next object is tested
-    for (u32 i = 0; i < count; i++) {
-        u8* obj;
-        if (i >= *(u32*)(entry + 0x28)) obj = NULL;
-        else obj = *(u8**)(*(u8**)(entry + 0x24) + i * 4);
-        if (obj == NULL || *(u8*)(obj + 0x38) == 0) continue;
-        if ((u32)(*(s32*)(q + 0xC) - 5) <= 1u) memcpy(save, hit, 0x6C);
-        if ((*(CastFn*)(*(u8**)q + 0x14))(q, hit, obj, hit2, 0, 0, 0) == 0) continue;
-        if ((u32)(*(s32*)(q + 0xC) - 5) <= 1u && *(f32*)(hit + 0x18) > *(f32*)&save[6]) {
-            memcpy(hit, save, 0x6C);   // not closer than the previous hit: restore it
-        }
-        result = 1;
-        *(s32*)(hit + 0x5C) = *(s32*)(*(u8**)(entry + 0x4) + 0x8);
-        *(u8**)(hit + 0x58) = q;
-        *(u8**)(hit + 0x60) = *(u8**)(entry + 0x4);
-        *(u8**)(hit + 0x64) = entry;
-        *(u8**)(hit + 0x68) = obj;
-        *(u8**)(hit2 + 0x5C) = NULL;
-        *(u8**)(hit2 + 0x58) = obj;
-        *(u8**)(hit2 + 0x60) = NULL;
-        *(u8**)(hit2 + 0x64) = NULL;
-        *(u8**)(hit2 + 0x68) = q;
-        s32 type = *(s32*)(q + 0xC);
-        if (type != 6 && type != 5) break;
-    }
-    return result;
 }
 
 }  // extern "C"

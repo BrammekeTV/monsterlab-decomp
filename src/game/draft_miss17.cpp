@@ -13,15 +13,11 @@ void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, i
 s32    WorldGetPhase(void* world);                                                             // 0x800D83A8
 void   WorldSendEvent(void* world, s32 id, int a, int b, int c);                               // 0x800D87EC
 
-void   LT_UpdateSlotPart(u8* mgr, s32 index, u8* slot);                                              // 0x8001D718
 void   CharacterDamageAllParts(void* mon, s32 kind);                                                       // 0x8004DE74
 
 s32    fn_80062C38(u8* a);                                                                     // 0x80062C38
-void   Matchup_FreeMonsterEntries(void);                                                                      // 0x8013E2DC
 
 extern u8          gGame[];               // 0x803B53A0
-
-extern u8*         lbl_805FAF78;          // 0x805FAF78 (lightning manager)
 
 extern u8*         gLabBooksSections;          // 0x805FB248 (lab books section table pointer)
 
@@ -41,18 +37,6 @@ typedef void (*ObjFn)(u8*);
 typedef void (*ObjHashFn)(u8*, u32, s32, s32);
 
 extern "C" {
-
-// 0x8001CD4C
-// Resets the 5 lightning slots: sets each slot's +0x198 to (+0x1A0 - 1), then re-initialises it.
-void ClearMonster(void) {
-    s32 off = 0;
-    for (s32 i = 0; i < 5; i++) {
-        u8* slot = lbl_805FAF78 + off;
-        *(s32*)(slot + 0x198) = *(s32*)(slot + 0x1A0) - 1;
-        LT_UpdateSlotPart(lbl_805FAF78, i, slot);
-        off += 0x1A4;
-    }
-}
 
 // 0x800F8AA4
 // Hazard touched by an entity: damages/hurts the player on contact (events + reaction kind).
@@ -126,11 +110,6 @@ void CloseBooks(void) {
     u8* obj = *(u8**)(tbl + 4 + idx * 4);
     (*(ObjFn*)(*(u8**)obj + 0x10))(obj);
     *(s32*)gLabBooksSections = -1;
-}
-
-// 0x80140404
-void CleanupMonsters(void) {
-    Matchup_FreeMonsterEntries();
 }
 
 }  // extern "C"

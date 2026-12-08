@@ -9,60 +9,15 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" void* gEventMgr;           // 0x805FB6C8
-
 extern "C" {
-
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-
-void SegmentPath_GetPointAt(f32* out, void* a, f32 t);   // 0x8010B200
-
-void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
 
 void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
 
-extern u8 lbl_8035D4C0[];               // 0x8035D4C0 (vtable)
-extern u8 lbl_8035D5C8[];               // 0x8035D5C8 (vtable)
-extern u8 lbl_8035D6D0[];               // 0x8035D6D0 (vtable)
 // @@DECLS
 }
 
 extern "C" {
-
-// 0x80076BA4
-// Advances a timed position blend (+0x268 elapsed / +0x264 duration, curve at +0x270) and writes
-// the result into the position of the linked object (+0x4). At the end of the blend it clears
-// the active byte, sends event 0x3B46FE41 and snaps the object to the start of the curve.
-void Token_UpdateMove(u8* arg0, f32 dt) {
-    f32 pos[3];
-    f32 t = *(f32*)(arg0 + 0x268) + dt;
-    f32 frac = t / *(f32*)(arg0 + 0x264);
-    *(f32*)(arg0 + 0x268) = t;
-    if (frac > 1.0f) frac = 1.0f;
-    SegmentPath_GetPointAt(pos, *(void**)(arg0 + 0x270), frac);
-    u8* o = *(u8**)(arg0 + 0x4);
-    *(f32*)(o + 0x0) = pos[0];
-    *(f32*)(o + 0x4) = pos[1];
-    *(f32*)(o + 0x8) = pos[2];
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-    if (frac >= 1.0f) {
-        *(u8*)(arg0 + 0x26C) = 0;
-        EventSend(gEventMgr, arg0, NULL, 0x3B46FE41u, 0, 0, 1, 0);
-        SegmentPath_GetPointAt(pos, *(void**)(arg0 + 0x270), 0.0f);
-        o = *(u8**)(arg0 + 0x4);
-        *(f32*)(o + 0x0) = pos[0];
-        *(f32*)(o + 0x4) = pos[1];
-        *(f32*)(o + 0x8) = pos[2];
-        *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
-        *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-        *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
-        *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-    }
-}
 
 // 0x800995AC
 // Sets the target object (+0x268) and, if non-null, caches its rotation (+0x278..+0x284), the
@@ -110,56 +65,6 @@ void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
         *(f32*)(arg0 + 0x290) = n[2];
     }
     *(f32*)(arg0 + 0x270) = 0.0f;
-}
-
-// 0x800A5DD4
-// Constructor: base ctor, then twice (vtable lbl_8035D6D0, then lbl_8035D5C8): sets flags
-// the 0x600000 flags set, clears bit 1 on the +0x8 flags of the vtable-slot-0xC object and the low two
-// bits of the +0x4 record flags.
-void* BuzzsawObstacle_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    typedef u8* (*VGet)(u8*);
-    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
-    *(u8*)(arg0 + 0x264) = 0;
-    *(void**)arg0 = lbl_8035D6D0;
-    *(u8*)(arg0 + 0x265) = 0;
-    *(u32*)(arg0 + 0x15C) |= 0x600000;
-    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
-        *(u32*)(p + 0x8) &= ~2u;
-    }
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
-    *(void**)arg0 = lbl_8035D5C8;
-    *(u32*)(arg0 + 0x15C) |= 0x600000;
-    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
-        *(u32*)(p + 0x8) &= ~2u;
-    }
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
-    return arg0;
-}
-
-// 0x800A6008
-// Same as BuzzsawObstacle_Construct with final vtable lbl_8035D4C0.
-void* BuzzsawQuicksand_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    typedef u8* (*VGet)(u8*);
-    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
-    *(u8*)(arg0 + 0x264) = 0;
-    *(void**)arg0 = lbl_8035D6D0;
-    *(u8*)(arg0 + 0x265) = 0;
-    *(u32*)(arg0 + 0x15C) |= 0x600000;
-    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
-        *(u32*)(p + 0x8) &= ~2u;
-    }
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
-    *(void**)arg0 = lbl_8035D4C0;
-    *(u32*)(arg0 + 0x15C) |= 0x600000;
-    if ((*(VGet*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-        u8* p = (*(VGet*)(*(u8**)arg0 + 0xC))(arg0);
-        *(u32*)(p + 0x8) &= ~2u;
-    }
-    *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= ~3u;
-    return arg0;
 }
 
 }

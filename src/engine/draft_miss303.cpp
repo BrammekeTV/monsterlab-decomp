@@ -14,12 +14,7 @@ f32   UIAnimKey_GetTime(u8* entry);                            // 0x801AA728 (le
 void* NodePool_AllocItem(void* p);                              // 0x801EB94C
 void  EffectBeam_Init(u8* node, u8* src);                    // 0x801C5AAC
 
-extern u8 gWorldState[];                                 // 0x803E6D00
 extern u8 lbl_805FB6F8;                                  // 0x805FB6F8
-
-extern f32 lbl_805FFB68;                                 // 0x805FFB68
-extern f32 lbl_805FFB6C;                                 // 0x805FFB6C
-extern f32 lbl_805FFB70;                                 // 0x805FFB70
 
 extern f32 lbl_805FFBD0;                                 // 0x805FFBD0
 extern f32 lbl_805FFC08;                                 // 0x805FFC08
@@ -28,8 +23,6 @@ extern f32 lbl_805FFCB8;                                 // 0x805FFCB8
 extern f32 lbl_805FFCD0;                                 // 0x805FFCD0
 extern f32 lbl_805FFCD4;                                 // 0x805FFCD4
 extern f32 lbl_805FFCD8;                                 // 0x805FFCD8
-
-typedef u8* (*VFn)(u8*);
 
 // 0x801AA974
 // Steps a keyframe cursor (list at +4, index +8, current key +0xC, next key +0x10) toward time t.
@@ -107,64 +100,6 @@ s32 fn_801AA974(u8* p, s32 unused, s32 dir, f32 t) {
         }
     }
     return 0;
-}
-
-// 0x801B7A4C
-// Filter test: is the object allowed by the id lists in p? Returns 1 when it passes.
-s32 EntityFilter_Passes(u8* p, u8* obj) {
-    if (obj == 0) return 0;
-    u32 flags = *(u32*)(p + 0xC);
-    if (flags != 0 && (flags & 1) != 0) {
-        if (obj != *(u8**)(*(u8**)gWorldState + 0x8)) return 0;
-    }
-    if (*(u32*)(p + 0x4) != 0) {
-        u32 key = *(u32*)(obj + 0x2C);
-        s32 found = 0;
-        u32 i = 0;
-        while (i < *(u32*)(p + 0x4)) {
-            if (key == (*(u32**)p)[i]) { found = 1; break; }
-            i++;
-        }
-        if (found == 0) return 0;
-    } else if (*(u32*)(p + 0x8) != 0) {
-        u8* sub = *(u8**)(obj + 0x9C);
-        if (sub == 0) return 0;
-        u32 key = *(u32*)(sub + 0x8);
-        s32 found = 0;
-        u32 i = 0;
-        while (i < *(u32*)(p + 0x8)) {
-            if (key == (*(u32**)p)[i]) { found = 1; break; }
-            i++;
-        }
-        if (found == 0) return 0;
-    }
-    return 1;
-}
-
-// 0x801B7C5C
-// Ping-pong a value (float at +0x30 of obj's virtual slot 0xC result) between 0 and 1 by dt * speed (p+0).
-// Returns 2.
-s32 BounceOverlayAlphaTask_Update(u8* p, u8* obj, f32 dt) {
-    if (*(u8*)(p + 0x7F) != 0x20) return 2;
-    f32 speed = *(f32*)(p + 0x0);
-    f32 cur = *(f32*)((*(VFn*)(*(u8**)obj + 0xC))(obj) + 0x30);
-    f32 step = dt * speed;
-    f32 v;
-    if (*(s32*)(p + 0x10) != 0) {
-        v = cur + step;
-        if (v >= lbl_805FFB70) {
-            *(s32*)(p + 0x10) = 0;
-            v = lbl_805FFB6C - v;
-        }
-    } else {
-        v = cur - step;
-        if (!(v >= lbl_805FFB68)) {
-            v = -v;
-            *(s32*)(p + 0x10) = 1;
-        }
-    }
-    *(f32*)((*(VFn*)(*(u8**)obj + 0xC))(obj) + 0x30) = v;
-    return 2;
 }
 
 // 0x801BD828

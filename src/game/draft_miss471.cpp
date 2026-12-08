@@ -4,12 +4,7 @@
 extern "C" {
 
 void  OSReport(const char* fmt, ...);
-u32   OSGetBusClock(void);                                                     // reads 0x800000F8
-void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));
-void  RumbleAlarmHandler(u8* alarm, void* context);                                                       // alarm handler (0x801B2E10)
-u64   fn_8032FB38(u32 clk, f32 secs);                                          // 0x8032FB38
 
-void  WPADControlMotor(s32 chan, u32 command);                                 // 0x80272E3C
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
 void  operator_delete(void* p);                                                // 0x801D426C
 void* SegmentPath_Delete(void* p, s32 del);                                          // 0x8010B184
@@ -22,7 +17,7 @@ void  PtrArray_Remove(u8* p, u8* key);
 
 void* Heap_AllocAligned(u8* obj, s32 a, s32 v);
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);
-void  fn_80234418(void* p);
+
 void  OSLockMutex(u8* p);
 void  OSUnlockMutex(u8* p);
 
@@ -35,7 +30,6 @@ extern u8 lbl_805FAFC8[];   // s32 word
 
 extern u8 gDanceObject[];   // pointer slot
 
-extern f32 lbl_805FFAF4;    // float constant compared against the alarm period
 }
 
 extern "C" {
@@ -81,27 +75,6 @@ u8* SpiritDrums_Delete(u8* p, s32 del) {
         }
     }
     return p;
-}
-
-// 0x801B2FF0
-// Sets the rumble/motor level at +0xC to a. When it changes on an active device (+0x10), starts
-// the motor with a timed alarm at +0x18 (level 0) or stops it (level 1).
-void RumbleChannel_SetLevel(u8* p, f32 a) {
-    f32 cur = *(f32*)(p + 0xC);
-    if (cur != a) {
-        if (*(u8*)(p + 0x10) != 0) {
-            if (cur == lbl_805FFAF4) {
-                WPADControlMotor(*(s32*)(p + 0x4), 0);
-                u32 clk = OSGetBusClock();
-                u64 tick = fn_8032FB38(clk, a * (f32)(clk >> 2));
-                OSSetAlarm(p + 0x18, tick, (void (*)(void))RumbleAlarmHandler);
-            } else if (a == lbl_805FFAF4) {
-                fn_80234418(p + 0x18);
-                WPADControlMotor(*(s32*)(p + 0x4), 1);
-            }
-        }
-        *(f32*)(p + 0xC) = a;
-    }
 }
 
 // 0x80207734

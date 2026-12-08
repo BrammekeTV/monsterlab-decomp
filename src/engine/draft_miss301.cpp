@@ -3,11 +3,6 @@
 // float/bit-pattern reinterpretation, bit-field extract and the script table type lookup.
 #include "types.h"
 
-// Script table entry (same layout as src/engine/small_801Dc.cpp and script_dispatch.cpp).
-struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes
-
-extern "C++" ScriptFunc gScriptFuncs[];   // 0x80484230
-
 extern "C" {
 void fn_8014E3EC(s32 n);                  // 0x8014E3EC
 f32  cosf(f32 x);                         // 0x8033EC98 (MSL)
@@ -134,15 +129,6 @@ u32 fn_801E2380(u32 value, u32 width, u32 shift) {
     u32 mask = (PpcSlw(1u, width) - 1u);
     mask = PpcSlw(mask, shift);
     return PpcSrw(value & mask, shift);
-}
-
-// Type of a script table entry; 0 when the index is -1 (no entry).
-// 0x801E23B0
-u32 ScriptFunc_GetType(u32 idx) {
-    if (idx == 0xFFFFFFFFu) {
-        return 0;
-    }
-    return gScriptFuncs[idx].type;
 }
 
 }  // extern "C"

@@ -23,9 +23,6 @@ typedef s32  (*ShapeFn)(u8*, u8*);
 extern "C" {
 void   CharacterStartReaction(void* ch);                         // 0x8004E3D0
 
-void*  EventPost(s32 id, void* sender);                          // 0x801F3918
-void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-void   EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801B9F98
 void   LimbPlayReaction(void* limb, u8* reaction, BOOL special); // 0x8004F398
 
 void   ReactionBuildRecover(u8* out, void* fighter);             // 0x802159C4
@@ -34,7 +31,7 @@ void   ScopedLockDtor(ScopedLock* l, s32 flags);                 // 0x801F53B0
 void*  ScreenSetFindElement(void* set, u32 hash);                // 0x80198F18
 void   ScreenSetsActivate(void* sets, u32 hash);                 // 0x8018D70C
 void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
-int    SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
+
 s32 TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
 void   UIPlayAnim(void* el, u32 anim);                           // 0x8019BE40
 void   Vec3Assign(Vec3* out, const Vec3* v);                     // 0x80053354
@@ -44,8 +41,6 @@ void   PropPlayFx(void* prop, u32 key);                         // 0x801254F8
 BOOL   SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
 s32    PlaySound(u32 hash, void* owner, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70 (owner: entity or 0)
 s32    PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
-f32    cosf(f32 x);
-f32    sinf(f32 x);
 
 u32    fn_8003F858(void);                                        // 0x8003F858
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
@@ -61,7 +56,7 @@ void   GX_EnableCopyFilter(void);                                        // 0x80
 void   PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);            // 0x801225F4
 s32    Debris_AddVolume(u8* collider);                                // 0x80124824 (adds the collider volume to gDebrisVolumeUnit)
 BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
-s32    Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);   // 0x8012EB74
+
 void   Rend_SetDepthFunc(s32 n);                                       // 0x80148770
 void   Vec4SetOnes(f32* out);                                    // 0x8014879C
 void   Vec4SetZero(f32* out);                                    // 0x801487B4
@@ -95,7 +90,6 @@ void   Rend_LoadIdentityMatrix(void);                                        // 
 void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
 void   fn_80156894(s32 i);                                       // 0x80156894
 
-s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
 void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
 void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                           // 0x8019AA10
@@ -104,13 +98,10 @@ u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
 u8*    fn_801B3308(void);                                        // 0x801B3308
 void   PtrArray_Remove(u8* p, u32 key);                              // 0x801B3378
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
-void   LightningTree_Free(u8* list, u8* item);                          // 0x801BF398
-u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr);   // 0x801C7B20
+
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 
 void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
-const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
-void*  NodePool_AllocItem(void* p);                                     // 0x801EB94C
 
 void   EffectRows_FreeAllItems(void* p);                                     // 0x801ED130
 void   AudioStreams_Shutdown(u8* audio);                                   // 0x801FD730
@@ -133,7 +124,7 @@ extern u8*  gBattle;                     // 0x805FBBB8
 extern f32  gDebrisVolume;               // 0x805FB2E0
 extern f32  gDebrisVolumeUnit;           // 0x805FB2DC
 extern u8*  gDebrisEffect;               // 0x805FB2E4
-extern "C++" void* gEventMgr;            // 0x805FB6C8
+
 extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
 
@@ -156,17 +147,14 @@ extern s32  lbl_805FB0B0[];              // 0x805FB0B0
 extern u8   gSelectionHudVisible[];              // 0x805FB0BE
 
 extern s32  lbl_805FB2D8;                // 0x805FB2D8
-extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
 
 extern void* gVoiceSfxHandle;               // 0x805FBBAC (sound context)
 extern u8   gMusicLoaded;                // 0x805FBBB3 (music enabled flag)
 extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
-extern u8   gEffectEntryList[];              // 0x8047C790
 
 #define HUD_COMBAT 0x1B66AC94   // "UI_MSA_Combat_HUD"
 
 static const u32 kHashBase = 0xF62113D5u;   // "Base"
-static const u32 kHashZone = 0x967E2DB3u;   // "zONE"
 
 // Creates the sound context on first use.
 static void EnsureSoundContext(void) {
@@ -299,72 +287,6 @@ BOOL PropIncrementState(void* prop) {
     return 1;
 }
 
-// 0x8006D3C8
-// Camera trigger end. With immediate set it only marks the trigger ended (flags 0x600) and clears the
-// camera's active bit. Otherwise it sets the bit and, if an end was pending (flag 0x200), runs the end
-// actions for every recorded entity, posts the exit event and releases the effect and handles.
-void TriggerEndCamera(u8* trigger, s32 immediate) {
-    u8* t = trigger;
-    if (immediate != 0) {
-        u8* data = *(u8**)(t + 4);
-        *(u32*)(t + 0x1B0) |= 0x600;
-        *(u32*)(data + 0x2C) &= ~1u;
-        return;
-    }
-    u8* data = *(u8**)(t + 4);
-    *(u32*)(data + 0x2C) |= 1;
-    u32 flags = *(u32*)(t + 0x1B0);
-    if (!(flags & 0x200)) return;
-
-    u32 cleared = flags & ~0x200u;
-    *(u32*)(t + 0x1B0) = cleared;
-    if (!(flags & 8)) *(u32*)(t + 0x1B0) = cleared & ~0x400u;
-
-    for (s32 i = 0; i < 5; i++) {
-        u8* entity = *(u8**)(t + 0x1D4 + i * 8);
-        if (entity != NULL) {
-            *(u8**)(t + 0x1D4 + i * 8) = NULL;
-            u8* d = *(u8**)(t + 0x9C);
-            if (d != NULL && ((*(u32*)(d + 0xA4) >> 27) & 0xF)) TriggerDoAction(d + 0xA4, entity, t);
-            if ((*(u32*)(t + 0x74) >> 27) & 0xF) TriggerDoAction(t + 0x74, entity, t);
-            EventSend(gEventMgr, t, t, 0xA29C69BA /* "Exit" */, 0, 0, 1, 0);
-        }
-    }
-    if (!(*(u32*)(*(u8**)(t + 4) + 0x20) & 0x04000000)) EventPost(0xC, t);
-    if (*(u8**)(t + 0x178) != NULL) {
-        ScopedLock lock;
-        ScopedLockCtor(&lock);
-        fn_801C849C(gParticleEffectMgr, *(u8**)(t + 0x178));
-        *(u8**)(t + 0x178) = NULL;
-        ScopedLockDtor(&lock, -1);
-    }
-    for (s32 i = 0; i < 2; i++) {
-        u8* item = *(u8**)(t + 0x17C + i * 4);
-        if (item != NULL) {
-            LightningTree_Free(gEffectEntryList, item);
-            *(u8**)(t + 0x17C + i * 4) = NULL;
-        }
-    }
-}
-
-// 0x8006EBC4
-// Sends an event to the four zone targets of a trigger (slots at +0x184). The zone hash goes to the
-// world state, everything else through the event manager.
-void TriggerSendToZone(void* trigger, u32 event) {
-    u8* t = (u8*)trigger;
-    if (event == 0) return;
-    for (s32 i = 0; i < 4; i++) {
-        u32 target = *(u32*)(t + 0x184 + i * 4);
-        if (target != 0) {
-            if (target == kHashZone) {
-                Zones_SendEventFiltered(gWorldState, event, 0, 0, 0, 0);
-            } else {
-                EventSendTo(gEventMgr, target, t, event, 0, 0);
-            }
-        }
-    }
-}
-
 // 0x800F5294
 // Footstep sound for a character: finds the sound for the standing part's material (and the world's
 // ground type), then plays it, positioned on the object except during phase 6.
@@ -455,42 +377,6 @@ void PropPlayFx(void* prop, u32 key) {
         f32 pos[4] = { *(f32*)(at + 0), *(f32*)(at + 4), *(f32*)(at + 8), 0.0f };
         SpawnEffectAtPos(gParticleEffectMgr, effect, pos, NULL);
     }
-}
-
-// 0x80142680
-// Returns the seconds since the timer's stored time and stores the current time. When the stored
-// time is slightly in the future (the clock went back by less than 60000000 ticks) it is first reset
-// to now. The timebase is the bus clock / 4.
-f32 TimerReset(u8* timer) {
-    OSTime now = OSGetTime();
-    u64 last = ((u64)*(u32*)(timer + 0) << 32) | *(u32*)(timer + 4);
-    if ((u64)last - (u64)now < 60000000ull) {
-        *(u32*)(timer + 4) = (u32)now;
-        *(u32*)(timer + 0) = (u32)((u64)now >> 32);
-    }
-    u64 stored = ((u64)*(u32*)(timer + 0) << 32) | *(u32*)(timer + 4);
-    f64 ticks = (f64)(s64)((u64)now - stored);   // fn_8032F9E8: s64 to f64
-    *(u32*)(timer + 4) = (u32)now;
-    *(u32*)(timer + 0) = (u32)((u64)now >> 32);
-    f64 timebase = (f64)(OSGetBusClock() >> 2);
-    return (f32)(ticks / timebase);
-}
-
-// 0x80147704
-// Reads a stick from its register entry (top 3 bits must be 3): bits 0-15 are the angle (signed, 1/4096
-// of a half turn per step), bits 16-28 the magnitude (0..8191, scaled to 0..1). Writes x and y, or
-// zeros when the entry is not a stick.
-void StickRead(s32 arg0, f32* x, f32* y) {
-    u32 v = (u32)PadRegRead(gPadRegTable, arg0);
-    if ((v >> 29) != 3) {
-        *x = 0.0f;
-        *y = 0.0f;
-        return;
-    }
-    f32 angle = 0.00024414062f * (f32)(s16)(v & 0xFFFF);
-    f32 mag = 0.00012208521f * (f32)((v >> 16) & 0x1FFF);
-    *x = mag * (f32)cosf(1.5707964f * angle);
-    *y = mag * (f32)sinf(1.5707964f * angle);
 }
 
 // 0x8014855C
@@ -623,58 +509,6 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
         }
         UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
     }
-}
-
-// 0x801C81D8
-// Spawns an effect (a record with a count at +4 and 0x1C-byte emitter entries from +0xC) in the effect
-// manager. Fails (0) when the pool limit would be exceeded. Each emitter entry gets its effect object
-// (initialised by ParticleEffect_Init at pos); infinite-life emitters without an owner are refused with a log
-// message. owner, when given, receives the new effect record. Returns 1 on success.
-BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner) {
-    if (effect == NULL) return 0;
-    if (*(s32*)(mgr + 4) + *(s32*)(effect + 4) > **(s32**)(mgr + 0x18)) return 0;
-
-    *(s32*)(mgr + 0) += 1;
-    u8* node = (u8*)NodePool_AllocItem(*(void**)(mgr + 0xC));
-    if (node == NULL) {
-        *(s32*)(mgr + 0) -= 1;
-        return 0;
-    }
-    *(u8**)(node + 4) = effect;
-    s32 count = *(s32*)(effect + 4);
-    *(s32*)(node + 0xC) = count;
-    *(s32*)(node + 0x10) = count;
-    *(u8*)(node + 8) = 0;
-    *(u8***)(node + 0) = owner;
-
-    for (s32 i = 0; i < *(s32*)(effect + 4); i++) {
-        u8* desc = *(u8**)(effect + i * 0x1C + 0xC);
-        f32 life = *(f32*)(desc + 0x184);
-        if (!(life >= 0.0f) && owner == NULL) {
-            char buf[0x230];
-            SysSprintf(buf, "EmitterDesc error: %s : attempting to add infinite life emitter without an owner.",
-                       FormatHashString(*(u32*)(desc + 4)));
-            *(u8**)(node + 0x14 + i * 4) = NULL;
-        } else {
-            u8* fx = NULL;
-            u8* pool = *(u8**)(mgr + 0x18);
-            if (*(s32*)(mgr + 4) < *(s32*)pool) {
-                fx = (u8*)NodePool_AllocItem(pool);
-                if (fx != NULL) {
-                    ParticleEffect_Init(fx, desc, pos, mgr);
-                    *(u32*)fx |= 2;
-                }
-            }
-            *(u8**)(node + 0x14 + i * 4) = fx;
-            if (fx != NULL) {
-                *(u8**)(fx + 0x68) = node;
-                *(u8**)(*(u8**)(node + 0x14 + i * 4) + 0x6C) = node + 0x14 + i * 4;
-                *(u8**)(*(u8**)(node + 0x14 + i * 4) + 0x70) = effect + 0xC + i * 0x1C;
-            }
-        }
-    }
-    if (owner != NULL) *owner = node;
-    return 1;
 }
 
 // 0x8020AF2C

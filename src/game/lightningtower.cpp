@@ -980,3 +980,920 @@ s32 LT_SelectPartIndex(s32 arg0) {
     return 1;
 }
 }
+
+#include "game/fp_convert.h"
+
+extern "C" {
+f32 PadRegReadFloat(s32 id);                      // 0x80147800: analogue value of input id
+
+f32 fn_8033F1FC(f32 y, f32 x);
+
+u32     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
+
+void   LT_UpdateSlotPart(u8* mgr, s32 index, u8* slot);                                              // 0x8001D718
+
+void   MonsterBuildPreset(u8* m, s32 preset);                        // 0x8021E4B0
+
+void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);         // 0x8004D2C8
+
+u8*    Fighter_Init(u8* p, s32 a);                                    // 0x8020E530 (a is really an owner pointer)
+}
+
+struct Locator;
+
+extern "C" {
+void  CharacterResolveLimbHandle(u8* p, s32 idx);                          // 0x8004DCEC
+
+void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
+
+void  MtxFromLocatorRotation(f32 out[12], const void* rot); // 0x80143CA8
+
+void  QuatFromMtx(Quat* out, const f32 m[12]);              // 0x801456E4
+
+Locator* WorldFindLocator(void* world, u32 hash);           // 0x8012AA50
+
+extern s32  gCombatPartZoneLoaded[];      // 0x803C4E28 (combat part zone-loaded flags)
+
+extern s32  lbl_805FB034;        // 0x805FB034 (number of combat part zones)
+}
+
+typedef u8* (*ObjGetFn)(u8*);
+
+extern "C" {
+void* CharacterFind(s32 id);                                    // 0x800E876C
+
+void PartInit(u8* p);                                           // 0x8021D320
+
+void PartDestroy(u8* p, s32 del);                               // 0x8021D374
+
+u8* XNonInventoryMonster_Construct(u8* arg0);                                      // 0x8020EAD4
+
+void __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+
+extern const char lbl_80355530[];
+}
+
+extern "C++" s32 gZoneResourceSize;                             // 0x805FB94C
+
+struct StringTable;
+
+extern StringTable* gStringTable;   // C++ linkage
+
+extern "C" {
+void*   PartTextGetString(u8* out, s32 idx, u8* end);
+
+extern const char gEmptyString[];
+
+extern f32  lbl_805FC894;                     // 0x805FC894 (float constant, 1.0f)
+}
+
+// Virtual call on the manager's first object.
+typedef s32 (*VLoadFn)(void* self, void* slot, s32 a);
+
+extern "C" {
+s32 MonsterGetName(u8* m, char* out, s32 size);                       // 0x8021C968
+
+s32    fn_8001D104(u8* mgr);                                             // 0x8001D104
+
+void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
+
+void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
+
+void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0
+
+extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
+
+extern u8 gNameSpaceChar;                  // 0x805F8280 (character appended by NameAddSpace)
+}
+
+extern "C" f32 MonsterRateHealth(u8*);
+
+extern "C" f32 MonsterRateEnergy(u8*);
+
+extern "C" f32 MonsterRateAttack(u8*);
+
+extern "C" f32 MonsterRateDefence(u8*);
+
+extern "C" f32 MonsterRateMadness(u8*);
+
+extern "C" f32 PlayerRankFraction(void);
+
+extern f32 lbl_805FC890;
+
+// Input-source value helpers (dead zone 0.005): positive-only, negative-only, and dead-zoned.
+static f32 InputPositive(f32 v) { return v > 0.005f ? v : 0.0f; }
+
+static f32 InputNegative(f32 v) { return v >= -0.005f ? 0.0f : -v; }
+
+static f32 InputNegativeStrict(f32 v) {
+    if (v > -0.005f) v = 0.0f;
+    return v < 0.0f ? -v : 0.0f;
+}
+
+static f32 InputDeadZone(f32 v) {
+    if (v < 0.005f && v > -0.005f) v = 0.0f;
+    return v;
+}
+
+// Wraps the selected index of a manager slot entry into [0, count) after adding delta.
+static void EntryStepIndex(u8* entry, s32 delta) {
+    if (*(s32*)(entry + 0x1A0) > 1) {
+        s32 v = *(s32*)(entry + 0x198) + delta;
+        *(s32*)(entry + 0x198) = v;
+        s32 count = *(s32*)(entry + 0x1A0);
+        if (v >= count) {
+            *(s32*)(entry + 0x198) = *(s32*)(entry + 0x198) % count;
+        }
+        while (*(s32*)(entry + 0x198) < 0) {
+            *(s32*)(entry + 0x198) = *(s32*)(entry + 0x198) + *(s32*)(entry + 0x1A0);
+        }
+    }
+}
+
+extern "C" {
+// Appends one character to the name buffer (max 15 letters; past that it overwrites the last slot).
+static void NameAppendChar(u8 c) {
+    u8* name = lbl_805FAF78;
+    if (name == NULL) return;
+    s32 count = *(s32*)(name + 0xBF8);
+    if (count == 0 && c == 0x20) return;
+    if (c == 0) return;
+    if (count < 0xF) {
+        *(u8*)(name + 0xAE8 + count) = c;
+        count += 1;
+        *(s32*)(name + 0xBF8) = count;
+        *(u8*)(name + 0xAE8 + count) = 0;
+    } else {
+        *(u8*)(name + 0xAE7 + count) = c;
+    }
+}
+}
+
+extern "C" {
+// 0x8001B20C
+// Constructor for the lab character record: clears fields, builds the 5 parts, resets the
+// zone-object pointers (+0x1A8, +0x34C, +0x4F0, +0x694, +0x838) and slot ids.
+u8* OperatingTable_Init(u8* p) {
+    *(s32*)(p + 0x0) = 0;
+    *(u8*)(p + 0x4) = 0;
+    __construct_array(p + 0x83C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
+    XNonInventoryMonster_Construct(p + 0x940);
+    *(s32*)(p + 0xA7C) = 0;
+    *(s32*)(p + 0xA80) = -1;
+    *(s32*)(p + 0xA84) = -1;
+    *(s32*)(p + 0xA88) = -1;
+    *(u8*)(p + 0xA8C) = 0;
+    *(s32*)(p + 0xA90) = 0;
+    *(s32*)(p + 0xAD4) = 0;
+    *(s32*)(p + 0xAD8) = -1;
+    *(s32*)(p + 0xADC) = 0;
+    *(s32*)(p + 0xAE0) = 0;
+    *(s32*)(p + 0xAE4) = 0;
+    *(s32*)(p + 0xBF8) = 0;
+    *(u8*)(p + 0xBFC) = 0;
+    *(s32*)(p + 0xC00) = 0;
+    *(u8*)(p + 0xC18) = 1;
+    *(u8*)(p + 0xC19) = 1;
+    *(s32*)(p + 0xC44) = 0;
+    *(s32*)(p + 0x1A4) = 0;
+    *(s32*)(p + 0x1A8) = 0;
+    *(s32*)(p + 0x92C) = 0;
+    *(s32*)(p + 0xC04) = 0;
+    *(s32*)(p + 0x348) = 0;
+    *(s32*)(p + 0x34C) = 0;
+    *(s32*)(p + 0x930) = 0;
+    *(s32*)(p + 0xC08) = 0;
+    *(s32*)(p + 0x4EC) = 0;
+    *(s32*)(p + 0x4F0) = 0;
+    *(s32*)(p + 0x934) = 0;
+    *(s32*)(p + 0xC0C) = 0;
+    *(s32*)(p + 0x690) = 0;
+    *(s32*)(p + 0x694) = 0;
+    *(s32*)(p + 0x938) = 0;
+    *(s32*)(p + 0xC10) = 0;
+    *(s32*)(p + 0x834) = 0;
+    *(s32*)(p + 0x838) = 0;
+    *(s32*)(p + 0x93C) = 0;
+    *(s32*)(p + 0xC14) = 0;
+    return p;
+}
+
+// 0x8001BA70
+// Finds the lab character, then scans the zone's object list for flagged objects (bit 0x40)
+// whose name matches one of five known names and stores them in the record.
+void* OperatingTable_FindZoneObjects(u8* p) {
+    void* ch = CharacterFind(0x4CF9FE5B);
+    s32 off = 0;
+    for (s32 i = 0;; i++) {
+        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
+        if (i >= *(s32*)(zone + 0x98)) {
+            break;
+        }
+        u8* o = *(u8**)(*(u8**)(zone + 0x12C) + off);
+        if (*(u32*)(*(u8**)(o + 0x4) + 0x1C) & 0x40) {
+            if (strcmp((char*)(o + 0x108), lbl_80355530) == 0) {
+                *(u8**)(p + 0x1A8) = o;
+            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x10) == 0) {
+                *(u8**)(p + 0x4F0) = o;
+            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x24) == 0) {
+                *(u8**)(p + 0x694) = o;
+            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x38) == 0) {
+                *(u8**)(p + 0x838) = o;
+            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x50) == 0) {
+                *(u8**)(p + 0x34C) = o;
+            }
+        }
+        off += 4;
+    }
+    return ch;
+}
+
+// 0x8001C968
+// Script callback: gives the current fighter object (first word of the manager) an empty monster:
+// builds preset 0 at +0x898, allocates its 0x68-byte record and resets the five per-slot counters.
+void CreateEmptyMonster(void) {
+    u8* mgr = lbl_805FAF78;
+    if (mgr != NULL && *(u8**)mgr != NULL) {
+        u8* obj = *(u8**)mgr;
+        CharacterQueueLimbAnim(obj, "hanging", 0, 1);
+        obj = *(u8**)lbl_805FAF78;
+        if ((*(s32(**)(void*))(*(u8**)obj + 0xF0))(obj) == 0) {
+            obj = *(u8**)lbl_805FAF78;
+            if (!(*(s32*)(*(u8**)(obj + 0x4) + 0x1C) & 0x4000)) {
+                *(f32*)(obj + 0x9F4) = 6.0f;
+            } else {
+                *(f32*)(obj + 0x9F4) = 3.5f;
+            }
+            MonsterBuildPreset(*(u8**)lbl_805FAF78 + 0x898, 0);
+            *(u8*)(*(u8**)lbl_805FAF78 + 0xC84) = 1;
+            u8* rec = (u8*)MemAllocCounted(0x68);
+            if (rec != NULL) {
+                u8* owner = *(u8**)lbl_805FAF78;
+                if (owner != NULL) owner += 0xC48;
+                Fighter_Init(rec, (s32)(intptr_t)owner);  // lint:ok owner pointer passed through an s32 parameter
+            }
+            *(s32*)(rec + 0x14) = *(s32*)(*(u8**)lbl_805FAF78 + 0x8DC);
+            *(u8**)(*(u8**)lbl_805FAF78 + 0xC4C) = rec;
+        }
+        for (s32 i = 0; i < 5; i++) {
+            u8* slot = lbl_805FAF78 + i * 0x1A4;
+            *(s32*)(slot + 0x198) = *(s32*)(slot + 0x1A0) - 1;
+            LT_UpdateSlotPart(lbl_805FAF78, i, slot);
+        }
+        *(s32*)(lbl_805FAF78 + 0xBF8) = 0;
+        *(s32*)(lbl_805FAF78 + 0xAD8) = -1;
+    }
+}
+
+// 0x8001CAC0
+// Script callback: loads the selected inventory monster into the operating table: builds its
+// character, copies five values, points each slot's selection at the matching part and caches the name length.
+void LoadInventoryMonster(void) {
+    u8* mgr = lbl_805FAF78;
+    if (mgr == NULL || *(u8**)mgr == NULL) return;
+    s32 sel = *(s32*)(mgr + 0xAD8);
+    if (sel < 0) return;
+    for (s32 k = 0; k < 10; k++) gCombatPartZoneLoaded[k] = 0;
+    s32 loaded = 0;
+    lbl_805FB038 = 10;
+    lbl_805FB034 = 0;
+    u8* obj = *(u8**)mgr;
+    u8* slot = gSaveSystem + sel * 4;
+    u8* m = *(u8**)(slot + 0xA30);
+    if ((*(VLoadFn*)(*(u8**)obj + 0xF0))(obj, slot, 0) == 0) {
+        loaded = 1;
+        CharacterSetMonster(*(u8**)mgr, m);
+        CharacterBuildFighter(*(void**)mgr, 1, 0);
+        *(s32*)(mgr + 0x92C) = *(s32*)(*(u8**)mgr + 0x89C);
+        *(s32*)(mgr + 0x930) = *(s32*)(*(u8**)mgr + 0x8A0);
+        *(s32*)(mgr + 0x934) = *(s32*)(*(u8**)mgr + 0x8A4);
+        *(s32*)(mgr + 0x938) = *(s32*)(*(u8**)mgr + 0x8A8);
+        *(s32*)(mgr + 0x93C) = *(s32*)(*(u8**)mgr + 0x8AC);
+    }
+    OwnedMonster_Copy(mgr + 0x940, m);
+    u8* mp = m;
+    s32 i = 0;
+    s32 off = 0;
+    do {
+        void* want = *(void**)(mp + 4);
+        if (want != NULL) {
+            s32 found = 0;
+            s32 j = 0;
+            while (j < *(s32*)(mgr + off + 0x1A0) && found == 0) {
+                *(s32*)(mgr + off + 0x198) = j;
+                *(s32*)(mgr + off + 0x19C) = j;
+                s32 item = EntrySelectedItem(mgr + off);
+                if (item >= 0 && *(void**)(gSaveSystem + item * 4 + 0xA58) == want) found = 1;
+                j++;
+            }
+        } else {
+            *(s32*)(mgr + off + 0x198) = *(s32*)(mgr + off + 0x1A0) - 1;
+        }
+        if (loaded == 0) {
+            *(s32*)(mgr + off + 0x19C) = *(s32*)(mgr + off + 0x1A0);
+            LT_UpdateSlotPart(mgr, i, NULL);
+        }
+        i++;
+        off += 0x1A4;
+        mp += 4;
+    } while (i < 5);
+    MonsterGetName(m, (char*)(mgr + 0xAE8), 0x10);
+    *(s32*)(mgr + 0xBF8) = 0;
+    while (*(s8*)(mgr + *(s32*)(mgr + 0xBF8) + 0xAE8) != 0) {
+        *(s32*)(mgr + 0xBF8) = *(s32*)(mgr + 0xBF8) + 1;
+    }
+}
+
+// 0x8001CD4C
+// Resets the 5 lightning slots: sets each slot's +0x198 to (+0x1A0 - 1), then re-initialises it.
+void ClearMonster(void) {
+    s32 off = 0;
+    for (s32 i = 0; i < 5; i++) {
+        u8* slot = lbl_805FAF78 + off;
+        *(s32*)(slot + 0x198) = *(s32*)(slot + 0x1A0) - 1;
+        LT_UpdateSlotPart(lbl_805FAF78, i, slot);
+        off += 0x1A4;
+    }
+}
+}
+
+// Lightning Tower and Troublescope.
+// 0x8001CDE4
+void SetMonsterInventoryPos(s32 a3) {
+    if (lbl_805FAF78 == 0) return;
+    if (a3 < 0) return;
+    if (a3 >= *(s32*)(gSaveSystem + 0x10E8)) return;
+    *(s32*)(lbl_805FAF78 + 0xAD8) = a3;
+}
+
+extern "C" {
+// 0x8001CE10
+// Moves the monster inventory cursor by a0 and wraps it into [0, count) (count from the save block).
+void IncMonsterInventoryPos(s32 a0) {
+    u8* mgr = lbl_805FAF78;
+    if (mgr == NULL) return;
+    s32 pos = *(s32*)(mgr + 0xAD8);
+    if (pos < 0) return;
+    s32 count = *(s32*)(gSaveSystem + 0x10E8);
+    if (count <= 0) return;
+    *(s32*)(mgr + 0xAD8) = pos + a0;
+    mgr = lbl_805FAF78;
+    pos = *(s32*)(mgr + 0xAD8);
+    if (pos >= count) {
+        *(s32*)(mgr + 0xAD8) = pos % count;
+    }
+    while (*(s32*)(lbl_805FAF78 + 0xAD8) < 0) {
+        *(s32*)(lbl_805FAF78 + 0xAD8) = *(s32*)(lbl_805FAF78 + 0xAD8) + count;
+    }
+}
+
+// 0x8001CE84
+// Script callback: steps the selected option of the current manager slot by a0 (skipping entries
+// fn_8001D104 rejects) and updates the "n/count" label on the screen.
+void IncrementOption(s32 a0) {
+    u8* mgr = lbl_805FAF78;
+    if (mgr == NULL || *(u8**)mgr == NULL) return;
+    s32 cur = *(s32*)(mgr + 0xA80);
+    u8* entry = mgr + cur * 0x1A4;
+    if (*(s32*)(entry + 0x1A0) > 1 && a0 != 0) {
+        if (cur == 4) {
+            s32 item = EntrySelectedItem(mgr + 4 * 0x1A4);
+            if (item >= 0) {
+                u8* part = *(u8**)(gSaveSystem + item * 4 + 0xA58);
+                *(u8*)(part + 0x1F) = 0;
+            }
+        }
+        EntryStepIndex(lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 0x1A4, a0);
+        s32 dir = (a0 < 0) ? -1 : 1;
+        while (fn_8001D104(lbl_805FAF78) == 0) {
+            EntryStepIndex(lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 0x1A4, dir);
+        }
+    }
+    void* sets = ScreenSetsCurrent(gScreenSets);
+    if (sets == NULL) return;
+    void* widget = ScreenSetFindWidget(sets, 0xAD57FC00u);
+    if (widget == NULL) return;
+    void* label = UIWidgetFindChild(widget, *(u32*)(lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 4 + 0xC30));
+    if (label == NULL) return;
+    s32 text[4] = {0, 0, 0, 0};
+    u8* e = lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 0x1A4;
+    s32 sel = *(s32*)(e + 0x198);
+    s32 last = *(s32*)(e + 0x1A0) - 1;
+    SysSprintf((char*)text, "%d/%d", (sel + 1) % (last + 1), last);
+    UISetText(label, (const char*)text, 1);
+}
+}
+
+// 0x8001D2A8
+void NameClear(void) {
+    u8* t = lbl_805FAF78;
+    if (t == 0) return;
+    *(s32*)(t + 0xBF8) = 0;
+    t = lbl_805FAF78;
+    t[*(s32*)(t + 0xBF8) + 0xAE8] = 0;
+}
+
+extern "C" {
+// 0x8001D2D0
+// Adds the character at a0 to the name entry (NameAppendChar rules).
+void NameAddLetter(const char* a0) {
+    if (lbl_805FAF78 == NULL) return;  // the character is only read once the name entry exists
+    NameAppendChar(*(u8*)a0);
+}
+
+// 0x8001D344
+// Adds the space character stored at gNameSpaceChar to the name entry.
+void NameAddSpace(void) {
+    NameAppendChar(gNameSpaceChar);
+}
+
+// 0x8001D3BC
+// Deletes the last character of the name entry.
+void NameDelLetter(void) {
+    u8* name = lbl_805FAF78;
+    if (name == NULL) return;
+    s32 count = *(s32*)(name + 0xBF8);
+    if (count > 0) {
+        count -= 1;
+        *(s32*)(name + 0xBF8) = count;
+        *(u8*)(name + 0xAE8 + count) = 0;
+    }
+}
+
+// 0x8001D3F4
+// Clears the highlight state of the five part slots and refreshes the zone entities.
+void KillHighlights(void) {
+    u8* hl = lbl_805FAF78;
+    if (hl == NULL) return;
+    *(s32*)(hl + 0xA80) = -1;
+    for (s32 i = 0; i < 5; i++) {
+        u8* a = *(u8**)(*(u8**)hl + i * 4 + 0xC50);
+        if (a != NULL) Prop_ClearHighlight(a);
+        u8* b = *(u8**)(hl + i * 0x1A4 + 0x1A8);
+        if (b != NULL) {
+            Prop_ClearHighlight(b);
+            f32 v[4];
+            fn_8006CB54((u8*)v, b);
+            v[3] = lbl_805FC894;
+            u8* d = *(u8**)(b + 0x90);
+            *(f32*)(d + 0x38) = v[0];
+            *(f32*)(d + 0x3C) = v[1];
+            *(f32*)(d + 0x40) = v[2];
+            *(f32*)(d + 0x44) = v[3];
+        }
+    }
+    UpdateAllZoneEntities();
+}
+
+// 0x8001DCEC
+// Returns 1 if the current entry's record passes fn_8021EFE8, else 0.
+s32 LightningMonsterCharged(void) {
+    u8* w = lbl_805FAF78;
+    u8* p;
+    s32 count;
+    s32 idx = -1;
+    if (w == NULL || *(s32*)w == 0) {
+        return 0;
+    }
+    p = w + 0x698;
+    count = *(s32*)(p + 0x198);
+    if (count > 0) {
+        s32 i = *(s32*)(p + 0x190);
+        if (i < count) {
+            idx = *(s32*)(p + i * 4);
+        }
+    }
+    if (idx < 0) {
+        return 0;
+    }
+    if (fn_8021EFE8(*(u8**)(gSaveSystem + idx * 4 + 0xA58)) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+// 0x8001DDA0
+// Checks the five monster slots at lbl_805FAF78+8 (stride 0x1A4): each slot must reference a
+// valid entry in the save block list (+0xA58) or the check fails.
+s32 IsValidMonster(void) {
+    u8* m = lbl_805FAF78;
+    u8* p;
+    s32 n;
+    s32 var;
+    s32 t0;
+    s32 t2;
+
+    if (m == NULL || *(s32*)m == 0) {
+        return 0;
+    }
+    p = m + 8;
+    for (n = 5; n > 0; n--) {
+        var = -1;
+        if (*(s32*)(p + 0x198) > 0 && (t0 = *(s32*)(p + 0x190)) >= 0 && (t2 = *(s32*)(p + t0 * 4)) >= 0) {
+            var = *(s32*)*(u8**)((u8*)gSaveSystem + t2 * 4 + 0xA58);
+        }
+        if (var == -1) {
+            return 0;
+        }
+        p += 0x1A4;
+    }
+    return 1;
+}
+
+// 0x8001DE30
+// True when all five slots of the lightning manager hold a valid entry and the current selection
+// of the second list is not an effect that blocks charging (fn_8021EFE8).
+s32 CanChargeMonster(void) {
+    u8* mgr = lbl_805FAF78;
+    s32 allValid;
+    if (mgr != NULL && *(s32*)mgr != 0) {
+        u8* save = gSaveSystem;
+        u8* q = mgr + 8;
+        allValid = 1;
+        for (s32 n = 5; n > 0; n--, q += 0x1A4) {
+            s32 x = -1;
+            if (*(s32*)(q + 0x198) > 0) {
+                s32 idx = *(s32*)(q + 0x190);
+                if (idx >= 0) {
+                    s32 v = *(s32*)(q + idx * 4);
+                    if (v >= 0) x = **(s32**)(save + v * 4 + 0xA58);
+                }
+            }
+            if (x == -1) {
+                allValid = 0;
+                break;
+            }
+        }
+    } else {
+        allValid = 0;
+    }
+    if (allValid == 0) return 0;
+
+    s32 blocked = 0;
+    if (mgr != NULL && *(s32*)mgr != 0) {
+        s32 cnt = *(s32*)(mgr + 0x830);
+        u8* list = mgr + 0x698;
+        s32 v = -1;
+        if (cnt > 0 && *(s32*)(list + 0x190) < cnt) v = *(s32*)(list + *(s32*)(list + 0x190) * 4);
+        if (v >= 0) {
+            if (fn_8021EFE8(*(u8**)(gSaveSystem + v * 4 + 0xA58)) != 0) blocked = 1;
+        }
+    }
+    if (blocked == 1) return 0;
+    return 1;
+}
+
+// 0x8001DF90
+s32 IsInventoryMonster(void) {
+    s32 idx;
+
+    if (lbl_805FAF78 != NULL) {
+        idx = *(s32*)(lbl_805FAF78 + 0xAD8);
+        if (idx >= 0 && idx < *(s32*)((u8*)gSaveSystem + 0x10E8)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// 0x8001DFC8
+// 1 when the count at +0x10E8 of the save block is positive, else 0.
+s32 GetMonstersAvailableToModify(void) {
+    return *(s32*)(gSaveSystem + 0x10E8) > 0;
+}
+}
+
+// 0x8001DFE0
+s32 CanCreateNewMonster(void) {
+    s32 t = *(s32*)(gSaveSystem + 0x10E8) ^ 0xA;
+    return ((u32)((t >> 1) - (t & 0xA))) >> 31;
+}
+
+// 0x8001E000
+BOOL GetCurrentMonster(void) {
+    if (lbl_805FAF78 == 0) return 0;
+    return *(s32*)lbl_805FAF78;
+}
+
+// 0x8001E414
+s32 LighthingTowerGetSelectingPart(void) {
+    if (lbl_805FAF78 == 0) return 0;
+    return *(s32*)(lbl_805FAF78 + 0xADC);
+}
+
+extern "C" {
+// 0x8001E44C
+// Script callback LightningGetInventoryPos: inventory index stored in the selected slot, or -1.
+s32 LightningGetInventoryPos(void) {
+    u8* mgr = lbl_805FAF78;
+    if (mgr == NULL) return -1;
+    u8* inv = mgr + *(s32*)(mgr + 0xA80) * 0x1A4 + 0x8;
+    s32 count = *(s32*)(inv + 0x198);
+    if (count > 0) {
+        s32 sel = *(s32*)(inv + 0x190);
+        if (sel < count) {
+            return *(s32*)(inv + sel * 4);
+        }
+    }
+    return -1;
+}
+
+// 0x8001E49C
+// Script callback LightningGetInventoryPartID: id of the part in the selected lightning inventory
+// slot (looked up in the save block), or -1.
+s32 LightningGetInventoryPartID(void) {
+    u8* mgr = lbl_805FAF78;
+    if (mgr == NULL) return -1;
+    u8* inv = mgr + *(s32*)(mgr + 0xA80) * 0x1A4 + 0x8;
+    if (*(s32*)(inv + 0x198) > 0) {
+        s32 sel = *(s32*)(inv + 0x190);
+        if (sel >= 0) {
+            s32 part = *(s32*)(inv + sel * 4);
+            if (part >= 0) {
+                return **(s32**)(gSaveSystem + part * 4 + 0xA58);
+            }
+        }
+    }
+    return -1;
+}
+}
+
+// 0x8001E6F0
+void SetNameScreen(u32 a3) {
+    if (lbl_805FAF78 == 0) return;
+    lbl_805FAF78[0xBFC] = (u8)a3;
+}
+
+extern "C" {
+// 0x8001E704
+// Name for the script: the +0xA90 value when +0xBF8 is 0 and +0xAD8 is -1, otherwise a pointer to
+// the name text at +0xAE8; 0 when there is no current monster.
+ScriptValue GetMonsterName(void) {
+    u8* p = lbl_805FAF78;
+    if (p == NULL) {
+        return 0;
+    }
+    if (*(s32*)(p + 0xBF8) == 0 && *(s32*)(p + 0xAD8) == -1) {
+        return (ScriptValue)*(s32*)(p + 0xA90);
+    }
+    return (ScriptValue)(p + 0xAE8);
+}
+
+// 0x8001E740
+// Trims trailing spaces (0x20) from the name at lbl_805FAF78+0xAE8, shrinking the length at +0xBF8.
+s32 IsValidName(void) {
+    u8* m = lbl_805FAF78;
+    s32 n;
+
+    if (m == NULL || *(s32*)(m + 0xBF8) <= 0) {
+        return 0;
+    }
+    for (;;) {
+        n = *(s32*)(m + 0xBF8);
+        if (n <= 1 || m[n + 0xAE7] != 0x20) {
+            return 1;
+        }
+        *(s32*)(m + 0xBF8) = n - 1;
+        m[n - 1 + 0xAE8] = 0;
+    }
+}
+}
+
+// 0x8001E7AC
+f32 GetMonsterHP(void) {  // lint:ok MonsterRateHealth is the target in the asm
+    if (lbl_805FAF78 == 0) return lbl_805FC890;
+    return MonsterRateHealth(lbl_805FAF78 + 0x940);
+}
+
+// 0x8001E7C8
+f32 GetMonsterEnergy(void) {
+    if (lbl_805FAF78 == 0) return lbl_805FC890;
+    return MonsterRateEnergy(lbl_805FAF78 + 0x940);
+}
+
+// 0x8001E7E4
+f32 GetMonsterAttack(void) {
+    if (lbl_805FAF78 == 0) return lbl_805FC890;
+    return MonsterRateAttack(lbl_805FAF78 + 0x940);
+}
+
+// 0x8001E800
+f32 GetMonsterDefense(void) {
+    if (lbl_805FAF78 == 0) return lbl_805FC890;
+    return MonsterRateDefence(lbl_805FAF78 + 0x940);
+}
+
+// 0x8001E81C
+f32 GetMonsterMadness(void) {
+    if (lbl_805FAF78 == 0) return lbl_805FC890;
+    return MonsterRateMadness(lbl_805FAF78 + 0x940);
+}
+
+// 0x8001E838
+f32 GetMaxPlayerMadness(void) {
+    if (lbl_805FAF78 == 0) return lbl_805FC890;
+    return PlayerRankFraction();
+}
+
+extern "C" {
+// 0x8001E854
+// Battery status text: formats the tier of the selected part slot into the manager's text buffer.
+ScriptValue GetBatteryString(void) {
+    PartDef def;
+    PartDef copy;
+    u8* mgr = lbl_805FAF78;
+    if (mgr == NULL) return 0;
+    u8* st = (u8*)gStringTable;
+    const char* fmt = gEmptyString;
+    if (*(u8**)st != NULL && *(u32*)(st + 0xC) > 0x4BFu) {
+        fmt = *(const char**)(*(u8**)st + 0x12FC);
+    }
+    s32 idx = *(s32*)(mgr + 0xA88);
+    if (idx < 5 && idx != -1) {
+        u8* slot = *(u8**)(mgr + idx * 4 + 0x944);
+        if (slot != NULL) {
+            PartDbGetDef(&def, gGameDb, *(s32*)slot);
+            copy = def;
+            // r5 is left over from the part-def copy in the original; the callee ignores it for this call.
+            void* ret = PartTextGetString((u8*)&copy, PartGetTier((const PartInstance*)slot), (u8*)&copy + 0x4C);
+            SysSprintf((char*)(mgr + 0xAF8), fmt, ret);
+            return (ScriptValue)(intptr_t)(mgr + 0xAF8);
+        }
+    }
+    return 0;
+}
+
+// 0x8001E954
+// Finishes the part loading of the lightning table: when every zone is loaded, attaches the
+// loaded part of each of the five slots (clears flags on the slot object, shows it) and parks the
+// pointer entity at the "hanging" locator, then resets the zone flags.
+void UpdatePartLoading(void) {
+    s32 i;
+    for (i = 0; i < 5; i++) {
+        LT_UpdateSlotPart(lbl_805FAF78, i, NULL);
+    }
+    for (i = 0; i < lbl_805FB034; i++) {
+        if (gCombatPartZoneLoaded[i] == 0) return;
+    }
+    for (i = 0; i < 5; i++) {
+        s32 off = i * 4;
+        s32 soff = i * 0x1A4;
+        CharacterResolveLimbHandle(*(u8**)lbl_805FAF78, i);
+        void* ent = *(void**)(*(u8**)lbl_805FAF78 + off + 0xC6C);
+        if (ent != NULL) {
+            *(void**)(lbl_805FAF78 + soff + 0x1A4) = LimbCreateSlot(ent, *(void**)(lbl_805FAF78 + off + 0x92C));
+            u8* slot = lbl_805FAF78 + soff + 8;
+            s32 count = *(s32*)(slot + 0x198);
+            s32 sel;
+            if (count > 0 && *(s32*)(slot + 0x194) < count) {
+                sel = *(s32*)(slot + *(s32*)(slot + 0x194) * 4);
+            } else {
+                sel = -1;
+            }
+            if (sel >= 0) {
+                u8* body = *(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50);
+                if (body != NULL) *(u8*)(body + 0x28C) = 0;
+                CharacterSetLimb(*(u8**)lbl_805FAF78, i, NULL);
+                CharacterSetLimb(*(u8**)lbl_805FAF78, i, *(void**)(lbl_805FAF78 + soff + 0x1A4));
+                u8* obj = *(u8**)(lbl_805FAF78 + soff + 0x1A8);
+                if ((*(ObjGetFn*)(*(u8**)obj + 0xC))(obj) != NULL) {
+                    u8* c = (*(ObjGetFn*)(*(u8**)obj + 0xC))(obj);
+                    *(u32*)(c + 8) &= ~2u;
+                }
+                *(u32*)(*(u8**)(obj + 4) + 0x20) &= ~2u;
+                *(u32*)(*(u8**)(*(u8**)(lbl_805FAF78 + soff + 0x1A8) + 4) + 0x20) |= 0x8000;
+                Entity_CompositeCharacterPart_SetActive(*(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50), 1, 0);
+                u8* body2 = *(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50);
+                *(u32*)(body2 + 0x15C) |= 0x400000;
+            }
+            *(void**)(*(u8**)lbl_805FAF78 + off + 0xC6C) = NULL;
+            u8* mgr = lbl_805FAF78;
+            if (*(u8**)mgr != NULL) {
+                u8* loc = (u8*)WorldFindLocator(gWorldState, 0x42BCE9A5u);
+                if (loc != NULL) {
+                    f32* dst = *(f32**)(*(u8**)mgr + 4);
+                    f32 rot[15];
+                    f32 m[12];
+                    dst[0] = *(f32*)(loc + 0x8);
+                    dst[1] = *(f32*)(loc + 0xC);
+                    dst[2] = *(f32*)(loc + 0x10);
+                    m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+                    m[3] = 0.0f; m[4] = 1.0f; m[5] = 0.0f;
+                    m[6] = 0.0f; m[7] = 0.0f; m[8] = 1.0f;
+                    m[9] = 0.0f; m[10] = 0.0f; m[11] = 0.0f;
+                    rot[0] = *(f32*)(loc + 0x14) * 0.63661975f;
+                    rot[1] = *(f32*)(loc + 0x18) * 0.63661975f;
+                    rot[2] = *(f32*)(loc + 0x1C) * 0.63661975f;
+                    rot[3] = 0.0f; rot[4] = 0.0f; rot[5] = 0.0f; rot[6] = 0.0f; rot[7] = 0.0f;
+                    rot[8] = 1.0f; rot[9] = 0.0f; rot[10] = 1.0f; rot[11] = 0.0f; rot[12] = 1.0f;
+                    rot[13] = 0.0f; rot[14] = 0.0f;
+                    MtxFromLocatorRotation(m, rot);
+                    QuatFromMtx((Quat*)(*(u8**)(*(u8**)mgr + 4) + 0xC), m);
+                }
+                *(u32*)(*(u8**)(*(u8**)mgr + 4) + 0x20) |= 0x8000;
+                *(u8*)(*(u8**)mgr + 0xC83) = 0;
+            }
+            CharacterQueueLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
+            if (lbl_805FAF78 != NULL) {
+                u8* chr = *(u8**)lbl_805FAF78;
+                if (chr != NULL) CharacterPlayLimbAnim(chr, "hanging", 0, 1);
+            }
+            *(u8*)(lbl_805FAF78 + 0xA8C) = 1;
+            if (i == *(s32*)(lbl_805FAF78 + 0xA80)) LT_RefreshSlotHighlights(lbl_805FAF78);
+        }
+    }
+    *(u8*)(lbl_805FAF78 + 0xA8C) = 1;
+    for (i = 0; i < lbl_805FB034; i++) gCombatPartZoneLoaded[i] = 0;
+    lbl_805FB034 = 0;
+}
+}
+
+// 0x8001EDE4
+void SetMonsterSelected(s32 a3) {
+    if (lbl_805FAF78 == 0) return;
+    if ((u32)a3 > 1u) return;
+    *(s32*)(lbl_805FAF78 + 0xC00) = a3;
+}
+
+// 0x8001EE00
+s32 GetMonsterSelected(void) {
+    if (lbl_805FAF78 == 0) return 0;
+    return *(s32*)(lbl_805FAF78 + 0xC00);
+}
+
+// 0x8001EE1C
+u32 IsPartLoaded(void) { return lbl_805FAF78[0xA8C]; }
+
+extern "C" {
+// 0x8001FCA8
+// Updates one input source record: p[0] = source id (channel), p[8] = source kind, result stored
+// as a float at +4. Kinds 0-13 are digital buttons (analogue value above 0.005 gives 1, else 0);
+// 14-21 are stick half-axes (left/right/up/down for both sticks, giving the magnitude on that
+// side); 22 does nothing; 23-26 are full stick axes with a 0.005 dead zone; 27 and 28 are the
+// negated stick angle (atan2 of y and x).
+void InputSource_Update(u8* p) {
+    s32 channel = *(s32*)(p + 0x0);
+    f32 x, y;
+    switch (*(u32*)(p + 0x8)) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6:
+    case 7: case 8: case 9: case 10: case 11: case 12: case 13:
+        *(f32*)(p + 0x4) = PadRegReadFloat(channel) > 0.005f ? 1.0f : 0.0f;
+        break;
+    case 14:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputNegative(x);
+        break;
+    case 15:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputPositive(x);
+        break;
+    case 16:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputNegativeStrict(y);
+        break;
+    case 17:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputPositive(y);
+        break;
+    case 18:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputNegative(x);
+        break;
+    case 19:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputPositive(x);
+        break;
+    case 20:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputNegativeStrict(y);
+        break;
+    case 21:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputPositive(y);
+        break;
+    case 23:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputDeadZone(x);
+        break;
+    case 24:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputDeadZone(y);
+        break;
+    case 25:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputDeadZone(x);
+        break;
+    case 26:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = InputDeadZone(y);
+        break;
+    case 27:
+    case 28:
+        StickRead(channel, &x, &y);
+        *(f32*)(p + 0x4) = -fn_8033F1FC(y, x);
+        break;
+    default:
+        break;
+    }
+}
+}

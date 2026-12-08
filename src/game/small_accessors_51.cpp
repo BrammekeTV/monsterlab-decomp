@@ -6,21 +6,11 @@
 #include "game/script_callbacks.h"
 
 extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
-extern "C" f32 MonsterRateHealth(u8*);
-extern "C" f32 MonsterRateEnergy(u8*);
-extern "C" f32 MonsterRateAttack(u8*);
-extern "C" f32 MonsterRateDefence(u8*);
-extern "C" f32 MonsterRateMadness(u8*);
-extern "C" f32 PlayerRankFraction(void);
-extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
+
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
-extern "C" void* EventPost(s32, void*);
-extern "C" void Token_UpdateMove(u8*, f32);
-extern "C" void SpiritDrumsMidi_RegisterLoop(u8*, s32, s32);
 
 extern "C" void BrainChunk_UpdateFlight(u8*, s32, f32);
 
-extern "C" void SawBlade_Place(u8*, u8*);
 extern "C" s32 VideoIsPal50(u8*);
 
 extern "C" void Fader_Start(u8, f32);
@@ -28,10 +18,6 @@ extern "C" void Fader_Start(u8, f32);
 extern "C" u8* fn_801DFF3C(u8*, s32, s32);
 extern "C" s32 fn_801DFF54(u8*, s32);
 
-extern "C" void StatusFlags_Set(u32);
-extern "C" void StatusFlags_Clear(s32);
-extern "C" BOOL StatusFlags_Test(s32);
-extern "C" void fn_801F5814(s32);
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
@@ -45,28 +31,19 @@ extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
 extern u8* lbl_805FAF78;
 
-extern u8* lbl_805FB158;
-
-extern u8* gDanceObject;
 extern u8 gWorldState[];
 extern u8 gGame[];
 extern u8 gVideo[];
 extern u8 gAudio[];
 extern void* gEventMgr;
 extern u8 gStrHanging[];
-extern f32 lbl_805FC890;
 
-extern u8 gNetPlayerData[];
 extern u8* lbl_805FB964;
-extern f32 lbl_805FB428;
-extern f32 lbl_805FEFF0;
 
 extern u8 lbl_805FBBB1;
 extern u8 gSfxMuted;
-extern u8 lbl_805FB454;
+
 extern s32 gLoopingGroupSoundHandle;
-extern s32 gCurrentScreenHash;
-extern s32 gConnectionFlags;
 
 // 0x8001E3A4
 void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_8004D3F8 in the asm
@@ -74,53 +51,6 @@ void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_800
     u8* t = *(u8**)lbl_805FAF78;
     if (t == 0) return;
     CharacterPlayLimbAnim(t, (char*)gStrHanging, 0, 1);
-}
-
-// 0x8001E7AC
-f32 GetMonsterHP(void) {  // lint:ok MonsterRateHealth is the target in the asm
-    if (lbl_805FAF78 == 0) return lbl_805FC890;
-    return MonsterRateHealth(lbl_805FAF78 + 0x940);
-}
-
-// 0x8001E7C8
-f32 GetMonsterEnergy(void) {
-    if (lbl_805FAF78 == 0) return lbl_805FC890;
-    return MonsterRateEnergy(lbl_805FAF78 + 0x940);
-}
-
-// 0x8001E7E4
-f32 GetMonsterAttack(void) {
-    if (lbl_805FAF78 == 0) return lbl_805FC890;
-    return MonsterRateAttack(lbl_805FAF78 + 0x940);
-}
-
-// 0x8001E800
-f32 GetMonsterDefense(void) {
-    if (lbl_805FAF78 == 0) return lbl_805FC890;
-    return MonsterRateDefence(lbl_805FAF78 + 0x940);
-}
-
-// 0x8001E81C
-f32 GetMonsterMadness(void) {
-    if (lbl_805FAF78 == 0) return lbl_805FC890;
-    return MonsterRateMadness(lbl_805FAF78 + 0x940);
-}
-
-// 0x8001E838
-f32 GetMaxPlayerMadness(void) {
-    if (lbl_805FAF78 == 0) return lbl_805FC890;
-    return PlayerRankFraction();
-}
-
-// Event sends.
-// 0x80050F24
-void SendPlayerSignal(u32 a3) {
-    EventSend(gEventMgr, *(void**)(gGame + 0x10000 - 0x29EC), 0, a3, 0, 0, 1, 0);
-}
-
-// 0x80050F54
-void SendEntitySignal(void* a3, u32 a4) {
-    EventSend(gEventMgr, a3, 0, a4, 0, 0, 0, 0);
 }
 
 // 0x801B6D80
@@ -132,26 +62,9 @@ void BroadcastToDstGroup(void* a3, u32 a4) {
 }
 
 
-// Minigame objects.
-// 0x80075F8C
-void TokenUpdate(ScriptCtx* a3) {  // lint:ok the callee is fn_80076BA4 in the asm
-    u8* t = *(u8**)((u8*)a3 + 0x10);
-    Token_UpdateMove(t, *(f32*)(t + 0x24));
-}
-
-// 0x80075F98
-void RegisterMidiLoop(u32 a3, u32 a4) {  // lint:ok the callee is fn_8007739C in the asm
-    SpiritDrumsMidi_RegisterLoop(*(u8**)(gDanceObject + 0x6CC), (s32)a3, (s32)a4);
-}
-
 // 0x80083444
 void BrainChunkUpdateThrow(u32 a3) {  // lint:ok the callee is fn_80082474 in the asm
     BrainChunk_UpdateFlight((u8*)(uintptr_t)a3, 0, *(f32*)(gWorldState + 0xC));
-}
-
-// 0x800A1988
-void PlaceSaw(void) {  // lint:ok the callee is fn_800A6704 in the asm
-    SawBlade_Place(*(u8**)(lbl_805FB158 + 0xC8C), lbl_805FB158 + 0x8C);
 }
 
 // Game helpers.
@@ -175,118 +88,10 @@ s32 Level_GetInt(u32 a3) {
     return fn_801DFF54(gGame + 0x6C8, (s32)a3);
 }
 
-// 0x801B8700
-void EntityReachedWaypointCallback(u32 a3, u32 a4, u32 a5) {
-    if (a3 == 0) return;
-    if (((*(u32*)((u8*)(uintptr_t)a3 + 0x40) >> 27) & 0xF) == 0) return;
-    TriggerDoAction((u8*)(uintptr_t)a3 + 0x40, (void*)(uintptr_t)a4, 0);
-}
-
-// 0x801B8724
-void EntityWaypointTaskCompleteCallback(u32 a3, u32 a4) {
-    *(u8*)(*(u8**)((u8*)(uintptr_t)a3 + 4) + 0x3A) = 0xFF;
-}
-
-// Multiplayer flags.
-// 0x8013BE0C
-void MultiplayerLevelLoaded(void) {  // lint:ok callers ignore the result of EventPost
-    EventPost(0x3B, 0);
-}
-
-// 0x8013EB1C
-BOOL CheckPlayerName(void) {
-    return *(s8*)(gNetPlayerData + 0xB40) != 0;
-}
-
-// 0x8013FDEC
-void SendRematchAccepted(void) {  // lint:ok callers ignore the result of EventPost
-    EventPost(0x47, 0);
-}
-
-// 0x801403C0
-void SendMonsterChangeCancel(void) {  // lint:ok callers ignore the result of EventPost
-    EventPost(0x49, 0);
-}
-
-// 0x80140328
-void PauseSoundEffects(BOOL a3) {
-    if (a3 == 0) {
-        PauseSFX(0);
-    } else if (a3 == 1) {
-        PauseSFX(1);
-    }
-}
-
-// 0x801403FC
-void CancelConnect(void) {
-    StatusFlags_Set(2);
-}
-
-// 0x80140498
-void ClearNetworkStall(void) {
-    StatusFlags_Clear(0x10000);
-}
-
-// 0x801409D4
-BOOL SelectingMonster(void) {
-    return gCurrentScreenHash == 0x13E20C39;
-}
-
-// 0x80140A54
-BOOL IsOpponentPreparing(void) {
-    return (gConnectionFlags & 8) == 0;
-}
-
-// 0x80140B60
-BOOL DidOpponentCancelDuringPreparing(void) {
-    return (gConnectionFlags & 0x10) != 0;
-}
-
-// 0x80140AEC
-void ClearNoMonstersFlag(void) {
-    StatusFlags_Clear(0x400);
-}
-
-// 0x80140AFC
-void ClearBattleRequest(void) {
-    StatusFlags_Clear(0x800);
-}
-
-// 0x80140B04
-BOOL OpponentCancelled(void) {
-    return StatusFlags_Test(0x1000);
-}
-
-// 0x80140B14
-BOOL OpponentMatchupTimerIsUp(void) {
-    return StatusFlags_Test(0x4000);
-}
-
-// 0x80140B1C
-BOOL OpponentReadyForBattle(void) {
-    return StatusFlags_Test(0x8000);
-}
-
-// 0x80140B28
-void SetClosingConnection(void) {
-    fn_801F5814(1);
-}
-
-// 0x80140B3C
-void SetInviteTimeout(void) {
-    lbl_805FB428 = lbl_805FEFF0;
-}
-
 // 0x8014205C
 BOOL IsNetThreadRunning(void) {
     if (lbl_805FB964 == 0) return 1;
     return *(u8*)(lbl_805FB964 + 0xB0) == 0;
-}
-
-// 0x8014241C
-void SpecialAlertBoxGone(void) {
-    lbl_805FB454 = 1;
-    StatusFlags_Set(0x140);
 }
 
 // 0x801DC19C

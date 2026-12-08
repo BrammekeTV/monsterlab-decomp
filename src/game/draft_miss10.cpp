@@ -5,21 +5,10 @@
 
 extern "C" {
 
-void        EffectHandlePool_Free(u8* p, s32 h);                                          // 0x801609CC
-
 s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
-
-void        ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                     // 0x801C83AC
-void        fn_801C9178(u8* a, u8* b);                                          // 0x801C9178
-void        EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                                   // 0x801D0B48
-
-void        NodePool_FreeItem(void* list, void* item);                                // 0x801EBA20
 
 void        fn_801F5E48(void* a, s32 b);                                        // 0x801F5E48
 void        fn_801F5E4C(void* a, s32 b);                                        // 0x801F5E4C
-
-extern s32 gEffectHandlePool;            // 0x8040E260
-extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 
 extern u32 lbl_804DD140[];          // 0x804DD140 (sorted queue, 10 entries)
 extern u8  lbl_804DD168[];          // 0x804DD168 (queue lock object)
@@ -86,134 +75,6 @@ void EntityHandle_Pack(u8* p, u8* target) {
         return;
     }
     *w = *w & 0xfff7ffffu;
-}
-
-// 0x801C7E9C
-// Detaches an effect item from its manager: removes all part nodes, unlinks it, and frees its group when empty.
-void EffectItem_Detach(u8* item, u8* mgr) {
-    *(s32*)(item + 0x74) = 0;
-    u8* list = *(u8**)(item + 0x60);
-    u8* first = *(u8**)list;
-    u8* cur;
-    if (first != NULL) {
-        cur = first + 8;
-    } else {
-        cur = NULL;
-    }
-    for (;;) {
-        list = *(u8**)(item + 0x60);
-        first = *(u8**)list;
-        u8* head = (first == NULL) ? NULL : first + 8;
-        if (head == NULL) break;
-        u8* next = *(u8**)(cur - 4);
-        u8* nextItem = (next != NULL) ? next + 8 : NULL;
-        EffectOwner_ReleaseList(item, cur, mgr);
-        cur = nextItem;
-    }
-    fn_801C9178(*(u8**)(mgr + 0x10), list);
-    u8* owner = *(u8**)(mgr + 0x18);
-    *(s32*)(mgr + 0x4) = *(s32*)(mgr + 0x4) - 1;
-    u8* ownerFirst = *(u8**)(owner + 0x14);
-    if (ownerFirst != NULL) {
-        NodePool_FreeItem(owner, item);
-        u8* group = *(u8**)(item + 0x68);
-        if (group != NULL) {
-            *(s32*)(group + 0x10) = *(s32*)(group + 0x10) - 1;
-            **(s32**)(item + 0x6c) = 0;
-            *(u8**)(item + 0x6c) = NULL;
-            u8* g = *(u8**)(item + 0x68);
-            if (*(s32*)(g + 0x10) == 0 && *(u8*)(g + 0x8) == 0) {
-                u8* e = g;
-                for (s32 i = 0; i < *(s32*)(g + 0xc); i++) {
-                    u8* part = *(u8**)(e + 0x14);
-                    if (part != NULL && ((*(u32*)(*(u8**)(part + 0x5c) + 0x1a8) >> 8) & 1)) {
-                        EffectItem_Detach(part, mgr);
-                    }
-                    e += 4;
-                }
-                if (*(u8*)(g + 0x8) == 0) {
-                    s32* slot = *(s32**)(g + 0x0);
-                    if (slot != NULL) {
-                        *slot = 0;
-                        *(u8**)(g + 0x0) = NULL;
-                    }
-                    e = g;
-                    for (s32 i = 0; i < *(s32*)(g + 0xc); i++) {
-                        u8* part = *(u8**)(e + 0x14);
-                        if (part != NULL) {
-                            *(s32*)(part + 0x68) = 0;
-                        }
-                        e += 4;
-                    }
-                    e = g;
-                    *(u8*)(g + 0x8) = 1;
-                    for (s32 i = 0; i < *(s32*)(g + 0xc); i++) {
-                        u32* part = *(u32**)(e + 0x14);
-                        if (part != NULL) {
-                            *part |= 4;
-                        }
-                        e += 4;
-                    }
-                    NodePool_FreeItem(*(u8**)(mgr + 0xc), g);
-                    *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
-                }
-            }
-        }
-    }
-    if (*(s32*)(item + 0x78) != 0) {
-        EffectHandlePool_Free((u8*)&gEffectHandlePool, *(s32*)(item + 0x78));
-        *(s32*)(item + 0x78) = 0;
-    }
-}
-
-// 0x801C9D74
-// Detaches every effect item in the manager's list (+0x18 owner, first node at +0x14).
-void ParticleEffectMgr_DetachAll(u8* mgr) {
-    u8* first = *(u8**)(*(u8**)(mgr + 0x18) + 0x14);
-    u8* cur;
-    if (first != NULL) {
-        cur = first + 8;
-    } else {
-        cur = NULL;
-    }
-    while (cur != NULL) {
-        u8* next = *(u8**)(cur - 4);
-        u8* nextItem;
-        if (next != NULL) {
-            nextItem = next + 8;
-        } else {
-            nextItem = NULL;
-        }
-        EffectItem_Detach(cur, mgr);
-        cur = nextItem;
-    }
-}
-
-// 0x801ED130
-// Frees the effect item in each of the 8 slots of every 0xC8-byte row, clearing the slot fields.
-void EffectRows_FreeAllItems(u8* p) {
-    s32 row = 0;
-    s32 rowOff = 0;
-    while (row < *(s32*)(p + 0x0)) {
-        if (row >= 0 && row < *(s32*)(p + 0x0)) {
-            s32 col = 0;
-            s32 colOff = 0;
-            do {
-                u8* item = *(u8**)(*(u8**)(p + 0x4) + (colOff + rowOff) + 0x88);
-                if (item != NULL) {
-                    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
-                    s32 off = colOff + rowOff;
-                    *(s32*)(*(u8**)(p + 0x4) + off + 0x88) = 0;
-                    *(s32*)(*(u8**)(p + 0x4) + off + 0x68) = 0;
-                    *(s32*)(*(u8**)(p + 0x4) + off + 0xa8) = 0;
-                }
-                col++;
-                colOff += 4;
-            } while (col < 8);
-        }
-        rowOff += 0xc8;
-        row++;
-    }
 }
 
 // 0x801EF894

@@ -4,7 +4,6 @@
 #include "types.h"
 
 extern u8  lbl_805FB131[];
-extern u8  lbl_805FB130;
 
 extern u8  lbl_805FB2A8;
 
@@ -31,9 +30,6 @@ extern "C" u8  gSysExitEnabled[];
 
 // 0x80074D50
 extern "C" u32 fn_80074D50(void) { return lbl_805FB131[0]; }
-
-// 0x80074D58
-extern "C" u32 ControlFlow_IsActive(void) { return lbl_805FB130; }
 
 // 0x8011CD10
 extern "C" u32 BadgesBook_IsTextureAsyncLoaded(void) { return lbl_805FB2A8; }

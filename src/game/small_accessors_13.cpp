@@ -44,17 +44,7 @@ extern "C" u32 fn_800653E8(u8* a3) {
     return *(u8*)(a3 + 0x5) & 1u;
 }
 
-// 0x80076B9C
-extern "C" u32 Token_IsMoving(u8* a3) {
-    return *(u8*)(a3 + 0x26C);
-}
-
 // 0x800549F4
 extern "C" f32 fn_800549F4(u8* a3) {
     return *(f32*)(a3 + 0x24);
-}
-
-// 0x800548EC
-extern "C" f32 ScalarGet(u8* a3) {
-    return *(f32*)(a3 + 0x0);
 }

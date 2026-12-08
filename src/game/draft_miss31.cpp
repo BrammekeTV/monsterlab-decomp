@@ -17,12 +17,6 @@ void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x80
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
 void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
 
-void  GetFriendStatusString(s32 a, s32 b);                                 // 0x8013A0A4 (callback)
-void  NetPlayerRecord_Clear(s32 a);                                        // 0x8013A654 (callback)
-void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (callback)
-
-void  NetError_PollAndAlert(void);                                         // 0x8014210C
-BOOL  fn_80142358(void);                                         // 0x80142358
 void  fn_8018DEF4(void* sets);                                   // 0x8018DEF4
 
 void  UIScreen_StopLoopingSfx(void* obj);                                    // 0x80199C30
@@ -33,31 +27,21 @@ s32   fn_80199100(void* obj);                                    // 0x80199100
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 s32   MemOwnsPointer(void* p);                                      // 0x801D4790
 void  fn_801D65C0(void);                                         // 0x801D65C0
-void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-s32   NodeRef_Resolve(u8* ref);                                        // 0x801EDF58 (current zone index)
-s32   BounceAlphaTask_Callback(u8* obj, f32 dt);                                      // 0x801F1D64 (bounce task callback)
-s32   TweenTask_Update(u8* task, f32 dt);                                      // 0x801F2018 (fade task callback)
+
 void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
 void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
-BOOL  StatusFlags_Test(s32 flags);                                    // 0x801F56FC
 
 u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
 u32    fn_8021D310(u8* p);                                        // 0x8021D310
 u32    fn_8021D318(u8* p);                                        // 0x8021D318
-void  OSLockMutex(u8* p);                                        // 0x8023A5B0
-void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
-s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4
 
 void* MemAllocDefault(u32 size);                                 // 0x801D4F18 (default allocator)
 s32   PartGetCurrentHealth(const PartInstance* p);               // 0x8021EF68
-
-u32   StringHash(const char* s);                                 // 0x801EB704
 
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
 extern "C++" void UpdateAllZoneEntities(void);                   // 0x80010228
 s32   WorldGetPhase(void* world);                                // 0x800D83A8
-BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 
 extern u8 gGame[];                      // 0x803B53A0
 
@@ -66,16 +50,10 @@ extern u8 gWorldState[];                // 0x803E6D00 (first word: world pointer
 extern u8* gMemPools;                // 0x803C7404 (memory pool records, 0x20 bytes each)
 
 extern u8 gMainHeap[];               // 0x8047CAC0 (engine heaps, second one at +0x394)
-extern u8 gConnectionLock[];               // 0x80556AB0 (connection lock object)
 
 extern "C" s32 gCurrentMemPool;                // 0x805F95F8 (current memory pool index, -1 = none)
 
 extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
-extern s32 gConnectionState;                // 0x805FB368
-extern s32 lbl_805FB36C;                // 0x805FB36C
-extern s32 lbl_805FB37C;                // 0x805FB37C
-extern s32 lbl_805FB380;                // 0x805FB380
-extern s32 lbl_805FB384;                // 0x805FB384
 
 extern s32* gPoolAllocBytes;               // 0x805FB798 (per-pool allocated byte counters)
 extern s32* lbl_805FB79C;               // 0x805FB79C (per-pool allocation counters)
@@ -85,8 +63,6 @@ extern u32 gAllocCallsLo;                // 0x805FB7D4 (alloc call counter, low 
 extern u32 gFreeCallsHi;                // 0x805FB7D8 (free call counter, high word)
 extern u32 gFreeCallsLo;                // 0x805FB7DC (free call counter, low word)
 extern u8 lbl_805FB7E1;                 // 0x805FB7E1 (pool allocation disabled flag)
-extern s32 gConnectionNesting;                // 0x805FBB48 (connection nesting counter)
-extern s32 lbl_805FBB64;                // 0x805FBB64
 
 }
 
@@ -194,42 +170,6 @@ s32 UIScreenSet_RemoveWidget(u8* arg0, u8* arg1) {
     return 0;
 }
 
-// 0x8013B9E8
-// Script callback: online login poll. Once per connect attempt, signals the game flow depending on
-// the connection state (disconnect / error screens, or runs the login wait with the lock held).
-void LoginPoller(void) {
-    if (fn_80142358() == 0) return;
-    s32 ready = 0;
-    if (lbl_805FB380 != 0) {
-        NetError_PollAndAlert();
-        ready = 1;
-    } else if (lbl_805FB384 != 0 || lbl_805FBB64 == 0) {
-        ready = 1;
-    }
-    if (ready == 0 || lbl_805FB37C != 0) return;
-
-    lbl_805FB37C = 1;
-    if (gConnectionState == 0 || lbl_805FB36C == 0) {
-        if (StatusFlags_Test(2) != 0) {
-            GameFlowSignal(0x0A22EBA3, 0, 0);
-            return;
-        }
-        if (IsShowingError() == 0) GameFlowSignal((s32)0xF82C50DEu, 0, 0);
-    } else {
-        if (StatusFlags_Test(2) != 0) {
-            GameFlowSignal(0x0A22EBA3, 0, 0);
-            return;
-        }
-        OSLockMutex(gConnectionLock);
-        gConnectionNesting += 1;
-        SaveManager_SaveOptions();
-        GameFlowSignal((s32)0xB90F7B7Du, 0, 0);
-        fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
-        OSUnlockMutex(gConnectionLock);
-        gConnectionNesting -= 1;
-    }
-}
-
 // 0x801D4A90
 // Engine allocator. In pool mode (pool index gCurrentMemPool >= 0 and flag 0x80 / 0x100 set) bumps
 // the pool record's cursor (record: cursor +0xC, end +0x10, stats +0x14/+0x18/+0x1C), falling back
@@ -295,92 +235,6 @@ void MemFree(void* arg0) {
     if (gFreeCallsLo == 0) gFreeCallsHi += 1;
     u8* heap = HeapFor(arg0);
     if (heap != NULL) fn_801EF070(heap, arg0);
-}
-
-// 0x801F2984
-// Script callback: fades an overlay mesh (a1) in the zone of entity a0 to alpha a2 over time a3 by
-// starting a fade task (TweenTask_Update) on the zone's task list.
-void MeshFadeToOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3) {
-    if (a1 == NULL) return;
-    u8 zone = *(u8*)((u8*)a0 + 0x1);
-    if (ZoneIsLoaded(gWorldState, (s32)zone) == 0) return;
-    u8* list = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
-
-    u8 anim[0x80];
-    memset(anim, 0, 0x64);
-    // Pointer slots first: they are 8 bytes wide on x64 and overlap the following float.
-    *(void**)(anim + 0x4) = a1;
-    *(void**)(anim + 0x6C) = (void*)TweenTask_Update;
-    *(u16*)(anim + 0x78) = 0xFFFF;
-    *(u16*)(anim + 0x7A) = 0xFFFF;
-    *(u16*)(anim + 0x7C) = 0xFFFF;
-    *(u32*)(anim + 0x64) = 0;
-    *(s32*)(anim + 0x68) = 0;
-    *(f32*)(anim + 0x70) = 0.0f;
-    *(s32*)(anim + 0x74) = 0;
-    *(u8*)(anim + 0x7E) = 0;
-    *(u8*)(anim + 0x7F) = 0;
-    *(s32*)(anim + 0x0) = 0;
-    *(f32*)(anim + 0x8) = a2;
-    f32 dur = (0.0f <= a3) ? a3 : 0.0f;
-    *(f32*)(anim + 0xC) = dur;
-    f32 rate = 0.0f;
-    if (dur > 0.0f) rate = 1.0f / a3;
-    *(f32*)(anim + 0x10) = rate;
-
-    u8* rec = *(u8**)((u8*)a1 + 0x10);
-    const char* name = (rec != NULL) ? *(const char**)(rec + 0x5C) : NULL;
-    *(u32*)(anim + 0x64) = (name != NULL) ? StringHash(name) : 0;
-    u8 handle[8];
-    TaskList_AddTail(handle, list, NULL, anim);
-}
-
-// 0x801F26A0
-// Script callback: starts a bouncing alpha on overlay mesh a1 in the current zone: period from a2
-// (min 0.01), alpha oscillating between a3 and a4 (both clamped to 0..1) via BounceAlphaTask_Callback.
-void MeshStartBouncingOverlayAlpha(void* a0, void* a1, f32 a2, f32 a3, f32 a4) {
-    if (a1 == NULL) return;
-    s32 zone = NodeRef_Resolve((u8*)(uintptr_t)a0);
-    if (ZoneIsLoaded(gWorldState, zone) == 0) return;
-    u8* list = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
-
-    f32 period = (a2 > 0.01f) ? a2 : 0.01f;
-    f32 inv = 1.0f / period;
-
-    u8 anim[0x80];
-    memset(anim, 0, 0x64);
-    // Pointer slots first: they are 8 bytes wide on x64 and overlap the following float.
-    *(void**)(anim + 0x4) = a1;
-    *(void**)(anim + 0x6C) = (void*)BounceAlphaTask_Callback;
-    *(u32*)(anim + 0x64) = 0;
-    *(s32*)(anim + 0x68) = 0;
-    *(f32*)(anim + 0x70) = 0.0f;
-    *(u16*)(anim + 0x78) = 0xFFFF;
-    *(u16*)(anim + 0x7A) = 0xFFFF;
-    *(u16*)(anim + 0x7C) = 0xFFFF;
-    *(s32*)(anim + 0x74) = 0;
-    *(u8*)(anim + 0x7E) = 0;
-    *(u8*)(anim + 0x7F) = 0;
-    *(f32*)(anim + 0x8) = 2.0f * inv;
-
-    if (a3 >= 1.0f) a3 = 1.0f;
-    f32 lo = (0.0f <= a3) ? a3 : 0.0f;
-    if (a4 >= 1.0f) a4 = 1.0f;
-    f32 hi = (0.0f <= a4) ? a4 : 0.0f;
-
-    *(s32*)(anim + 0x0) = 0;
-    f32 mn = (lo < hi) ? lo : hi;
-    *(f32*)(anim + 0xC) = mn;
-    f32 mx = (lo <= hi) ? hi : lo;
-    *(f32*)(anim + 0x10) = mx;
-    *(u8*)(anim + 0x18) = 1;
-    *(f32*)(anim + 0x14) = mx - mn;
-
-    u8* rec = *(u8**)((u8*)a1 + 0x10);
-    const char* name = (rec != NULL) ? *(const char**)(rec + 0x5C) : NULL;
-    *(u32*)(anim + 0x64) = (name != NULL) ? StringHash(name) : 0;
-    u8 handle[8];
-    TaskList_AddTail(handle, list, NULL, anim);
 }
 
 }  // extern "C"

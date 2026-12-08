@@ -39,12 +39,7 @@ extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 
 extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
 
-extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
-
-extern s32 gFrameCallbackCount;                     // 0x805FB458 (callback table count)
-
 extern void* gVoiceSfxHandle;                   // 0x805FBBAC (voice SFX handle)
-extern f32 lbl_805FE8B0;                     // 0x805FE8B0
 
 static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
 
@@ -128,47 +123,6 @@ void SawBlade_UpdateNeedle(u8* arg0) {
     }
 }
 
-// 0x800E03F0
-// Switches the object's state (+0xD4) unless locked (+0x60): state 0 re-arms from states 2/3,
-// state 2 and 3 snapshot the position floats and reset the motion fields.
-void FollowCamera_SetState(u8* arg0, s32 arg1) {
-    s32 old = *(s32*)(arg0 + 0xD4);
-    if (old != arg1 && *(u8*)(arg0 + 0x60) == 0) {
-        if (arg1 == 0) {
-            if ((u32)(old - 2) <= 1U) {
-                *(u8*)(arg0 + 0x95) = 1;
-                *(f32*)(arg0 + 0x50) = lbl_805FE8B0;
-            }
-        } else if (arg1 == 2) {
-            f32 z = lbl_805FE8B0;
-            *(f32*)(arg0 + 0x5C) = *(f32*)(arg0 + 0x4C);
-            *(f32*)(arg0 + 0x64) = *(f32*)(arg0 + 0x68);
-            *(f32*)(arg0 + 0xA4) = z;
-            *(f32*)(arg0 + 0xA8) = z;
-            *(f32*)(arg0 + 0xAC) = z;
-            *(f32*)(arg0 + 0x50) = z;
-            *(s32*)(arg0 + 0x54) = 0;
-            *(u8*)(arg0 + 0x95) = 0;
-            *(u8*)(arg0 + 0x78) = 0;
-            *(u8*)(arg0 + 0x94) = 0;
-            *(s32*)(arg0 + 0xB0) = 0;
-            *(f32*)(arg0 + 0xB4) = z;
-        } else if (arg1 == 3) {
-            f32 a = *(f32*)(arg0 + 0x4C);
-            f32 b = *(f32*)(arg0 + 0x68);
-            f32 z = lbl_805FE8B0;
-            *(f32*)(arg0 + 0x5C) = a;
-            *(f32*)(arg0 + 0x64) = b;
-            *(u8*)(arg0 + 0x95) = 0;
-            *(u8*)(arg0 + 0x78) = 0;
-            *(u8*)(arg0 + 0x94) = 0;
-            *(s32*)(arg0 + 0xB0) = 0;
-            *(f32*)(arg0 + 0xB4) = z;
-        }
-        *(s32*)(arg0 + 0xD4) = arg1;
-    }
-}
-
 // 0x8010720C
 // Returns the word at +4 of level `arg0`'s 0x20-byte level record, or 0 for ids >= 0x43.
 u32 fn_8010720C(u32 arg0) {
@@ -176,26 +130,6 @@ u32 fn_8010720C(u32 arg0) {
         return *(u32*)(gLevelFlags + ((arg0 & 0xFF) << 5) + 0x4);
     }
     return 0;
-}
-
-// 0x80142898
-// Removes `arg0` from the callback table (first match), shifting later entries down by one.
-void FrameCallbacks_Remove(void* arg0) {
-    s32 i = 0;
-    s32 n = gFrameCallbackCount;
-
-    if (n > 0) {
-        for (; i < n; i++) {
-            if (gFrameCallbacks[i] == arg0) break;
-        }
-    }
-    if (i < gFrameCallbackCount) {
-        s32 last = gFrameCallbackCount - 1;
-        gFrameCallbackCount = last;
-        for (s32 k = i; k < last; k++) {
-            gFrameCallbacks[k] = gFrameCallbacks[k + 1];
-        }
-    }
 }
 
 }  // extern "C"

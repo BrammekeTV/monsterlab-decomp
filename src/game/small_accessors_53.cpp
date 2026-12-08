@@ -12,7 +12,6 @@ extern u8* gCurrentExperiment;
 extern u8 gScriptFuncs[];
 extern u8 gInterpVec3ScriptIds[];
 extern u8 gInterpQuatScriptIds[];
-extern f32 lbl_805FD5D8;
 
 // 0x80022DDC
 void SetQuitPauseGame(void) {
@@ -20,15 +19,6 @@ void SetQuitPauseGame(void) {
     if (t == 0) return;
     if (*(s32*)t != 0) return;
     *(u8*)(t + 0x81) = 1;
-}
-
-// The asm stores through r3 = 0 unless the object's tag is 1, i.e. to address 0x88 (a quirk of the original).
-// 0x80070134
-void ResetCommentTimer(void) {
-    u8* t = gCurrentExperiment;
-    u8* p = t;
-    if (t != 0 && *(s32*)t != 1) p = 0;
-    *(f32*)(p + 0x88) = lbl_805FD5D8;
 }
 
 // 0x801EA320

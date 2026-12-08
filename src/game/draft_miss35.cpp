@@ -18,85 +18,11 @@ u32    PadGetHeld(s32 chan);                                          // 0x801B9
 
 void   StickRead(s32 channel, f32* x, f32* y);                        // 0x80147704
 
-void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EEB20 (heap alloc)
-void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070 (heap free)
-
 extern u8      gScriptCtx[];         // 0x803C4298 (+4: camera object, +0x38 controller)
 
 }
 
 extern "C" {
-
-// 0x801EF6E8
-// Aligned allocation from a heap: alignment up to 16 uses the plain allocator; otherwise the
-// alignment is rounded up to a power of two, an over-sized block is allocated, and the front
-// (and tail) padding is split off and freed.
-void* Heap_AllocAligned(u8* heap, u32 align, u32 size) {
-    u32 need;
-    u8* mem;
-    u8* blk;
-    u8* aligned;
-    u8* tail;
-    u32 w;
-    u32 gap;
-    u32 rest;
-    u32 sz;
-    u32 pow;
-
-    if (align <= 0x10) {
-        return fn_801EEB20(heap, size);
-    }
-    if (align & (align - 1)) {
-        pow = 0x20;
-        while (pow < align) {
-            pow *= 2;
-        }
-        align = pow;
-    }
-    if (size >= (u32)-0x21) {
-        return NULL;
-    }
-    need = 0x10;
-    if (size + 0x13 >= 0x10) {
-        need = (size + 0x13) & ~0xFu;
-    }
-    mem = (u8*)fn_801EEB20(heap, need + align + 0x10);
-    if (mem == NULL) {
-        return NULL;
-    }
-    blk = mem - 8;
-    if ((uintptr_t)mem % align != 0) {
-        aligned = (u8*)(((uintptr_t)mem + align - 1) & -(intptr_t)align) - 8;
-        if ((uintptr_t)(aligned - blk) < 0x10) {
-            aligned += align;
-        }
-        w = *(u32*)(blk + 4);
-        gap = (u32)(aligned - blk);
-        rest = (w & ~3u) - gap;
-        if (w & 2) {
-            *(u32*)aligned = *(u32*)blk + gap;
-            *(u32*)(aligned + 4) = rest | 2;
-            return aligned + 8;
-        }
-        tail = aligned + rest;
-        *(u32*)(aligned + 4) = rest | 1;
-        *(u32*)(tail + 4) = *(u32*)(tail + 4) | 1;
-        *(u32*)(blk + 4) = (*(u32*)(blk + 4) & 1) | gap;
-        fn_801EF070(heap, blk + 8);
-        blk = aligned;
-    }
-    w = *(u32*)(blk + 4);
-    if (!(w & 2)) {
-        sz = w & ~3u;
-        if (sz > need + 0x10) {
-            tail = blk + need;
-            *(u32*)(tail + 4) = (sz - need) | 1;
-            *(u32*)(blk + 4) = (*(u32*)(blk + 4) & 1) | need;
-            fn_801EF070(heap, tail + 8);
-        }
-    }
-    return blk + 8;
-}
 
 // 0x80122BD8
 // Polls one nunchuk (pad index at +0x18, valid 0..3): +0/+4/+8 = normalized stick direction,

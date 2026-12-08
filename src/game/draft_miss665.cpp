@@ -5,10 +5,6 @@
 
 extern "C" {
 
-extern f32 lbl_805FFAB8;    // 0x805FFAB8 (0.0)
-extern f32 lbl_805FFABC;    // 0x805FFABC (1.0)
-extern f32 lbl_805FFAC4;    // 0x805FFAC4 (-1.0)
-extern f32 lbl_805FFAC8;    // 0x805FFAC8 (+epsilon)
 extern f32 lbl_806001DC;    // 0x806001DC (0.0)
 extern f32 lbl_80600258;    // 0x80600258 (0.0)
 extern u8 gNetErrorText[];   // 0x80386ED0 (error text block)
@@ -18,75 +14,6 @@ extern const char lbl_805F9930[];  // 0x805F9930
 }
 
 extern "C" {
-
-// 0x801AD6AC
-// Box-vs-box penetration test: offset b-a is projected on the axes in rot (three rows of 3 floats at
-// +0, +0xC, +0x18) and compared with the half-extents in ext plus margin. On overlap writes the
-// hit point (+0), contact normal (+0xC) and depth (+0x18) to out and returns 1.
-s32 BoxBoxPenetration(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin) {
-    f32 dx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
-    f32 dy = *(f32*)(b + 0x4) - *(f32*)(a + 0x4);
-    f32 dz = *(f32*)(b + 0x8) - *(f32*)(a + 0x8);
-    f32 pen[3];
-    f32 proj[3];
-    proj[0] = *(f32*)(rot + 0x8) * dz + (*(f32*)(rot + 0x0) * dx + *(f32*)(rot + 0x4) * dy);
-    proj[1] = *(f32*)(rot + 0x14) * dz + (*(f32*)(rot + 0xc) * dx + *(f32*)(rot + 0x10) * dy);
-    proj[2] = *(f32*)(rot + 0x20) * dz + (*(f32*)(rot + 0x18) * dx + *(f32*)(rot + 0x1c) * dy);
-    pen[0] = (margin + *(f32*)(ext + 0x0)) - fabsf(proj[0]);
-    if (pen[0] < lbl_805FFAC8) return 0;
-    pen[1] = (margin + *(f32*)(ext + 0x4)) - fabsf(proj[1]);
-    if (pen[1] < lbl_805FFAC8) return 0;
-    pen[2] = (margin + *(f32*)(ext + 0x8)) - fabsf(proj[2]);
-    if (pen[2] < lbl_805FFAC8) return 0;
-    if (pen[2] > lbl_805FFAB8) flag = 0;
-    // Pick the axis of least penetration; it becomes the unit axis vector in pen[].
-    f32 depth;
-    if (fabsf(pen[0]) < fabsf(pen[1])) {
-        if (flag != 0 || fabsf(pen[0]) < fabsf(pen[2])) {
-            depth = fabsf(pen[0]);
-            pen[1] = lbl_805FFAB8;
-            pen[2] = lbl_805FFAB8;
-            pen[0] = (proj[0] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
-        } else {
-            depth = fabsf(pen[2]);
-            pen[0] = lbl_805FFAB8;
-            pen[1] = lbl_805FFAB8;
-            pen[2] = (proj[2] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
-        }
-    } else if (flag != 0 || fabsf(pen[1]) < fabsf(pen[2])) {
-        depth = fabsf(pen[1]);
-        pen[0] = lbl_805FFAB8;
-        pen[2] = lbl_805FFAB8;
-        pen[1] = (proj[1] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
-    } else {
-        depth = fabsf(pen[2]);
-        pen[0] = lbl_805FFAB8;
-        pen[1] = lbl_805FFAB8;
-        pen[2] = (proj[2] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
-    }
-    // World-space normal = rot^T * axis, then normalised (original: frsqrte with two Newton steps).
-    f32 nx = *(f32*)(rot + 0x18) * pen[2] + (*(f32*)(rot + 0x0) * pen[0] + *(f32*)(rot + 0xc) * pen[1]);
-    f32 ny = *(f32*)(rot + 0x1c) * pen[2] + (*(f32*)(rot + 0x4) * pen[0] + *(f32*)(rot + 0x10) * pen[1]);
-    f32 nz = *(f32*)(rot + 0x20) * pen[2] + (*(f32*)(rot + 0x8) * pen[0] + *(f32*)(rot + 0x14) * pen[1]);
-    f32 len2 = nz * nz + (nx * nx + ny * ny);
-    f32 ux, uy, uz;
-    if (lbl_805FFAB8 == len2) {
-        ux = uy = uz = lbl_805FFAB8;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        ux = nx * inv;
-        uy = ny * inv;
-        uz = nz * inv;
-    }
-    *(f32*)(out + 0xc) = ux;
-    *(f32*)(out + 0x10) = uy;
-    *(f32*)(out + 0x14) = uz;
-    *(f32*)(out + 0x18) = depth;
-    *(f32*)(out + 0x0) = *(f32*)(b + 0x0) + ux * depth;
-    *(f32*)(out + 0x4) = *(f32*)(b + 0x4) + uy * depth;
-    *(f32*)(out + 0x8) = *(f32*)(b + 0x8) + uz * depth;
-    return 1;
-}
 
 // 0x801F8764
 // Walks the hit-plane ring buffer (count +0xC, head +0x10, 0x84-byte entries at +4, ids at +8) from

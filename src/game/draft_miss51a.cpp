@@ -15,13 +15,6 @@ extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 extern void* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
 extern void* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
 
-// Helper: when the status word at p+statusOff is 1 or 2, set the byte flag at p+flagOff to 1.
-static void SetFlagIfStatusOne(u8* p, u32 statusOff, u32 flagOff) {
-    if ((u32)(*(s32*)(p + statusOff) - 1) <= 1u) {
-        *(u8*)(p + flagOff) = 1;
-    }
-}
-
 extern "C" {
 // Callees (addresses from config/RM7P4F/symbols.txt).
 void   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
@@ -37,7 +30,7 @@ void  fn_801B3C20(u8* a, u8* b);                    // 0x801B3C20
 void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
 void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);               // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
-s32   Settings_ItemIndexInGroup(s32 arg0);                        // 0x801D329C
+
 void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
 void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
 
@@ -58,23 +51,6 @@ void fn_800D8114(u8* arg0) {
         if (*(s32*)(temp + 0x434) != 0) {
             *(s32*)(temp + 0x434) = 0;
         }
-    }
-}
-
-// 0x80162A70
-// Eight 0x6C0-byte records: where a status word is 1 or 2, sets the matching byte flag to 1.
-void FrameFx_RequestStopAll(u8* arg0) {
-    u8* p = arg0;
-    for (s32 i = 0; i < 8; i++) {
-        SetFlagIfStatusOne(p, 0xD0, 0xD4);
-        SetFlagIfStatusOne(p, 0x1A8, 0x1AC);
-        SetFlagIfStatusOne(p, 0x280, 0x284);
-        SetFlagIfStatusOne(p, 0x358, 0x35C);
-        SetFlagIfStatusOne(p, 0x430, 0x434);
-        SetFlagIfStatusOne(p, 0x508, 0x50C);
-        SetFlagIfStatusOne(p, 0x5E0, 0x5E4);
-        SetFlagIfStatusOne(p, 0x6B8, 0x6BC);
-        p += 0x6C0;
     }
 }
 
@@ -128,12 +104,6 @@ void fn_801BB478(u8* arg0, s32 arg1) {
     *(f32*)(arg0 + 0x30) = sp8;
     *(f32*)(arg0 + 0x34) = spC;
     *(f32*)(arg0 + 0x38) = sp10;
-}
-
-// 0x801D3A60
-// Returns the count from Settings_ItemIndexInGroup minus one.
-s32 Zone_IndexFromId(s32 arg0) {
-    return Settings_ItemIndexInGroup(arg0) - 1;
 }
 
 // 0x801ECD1C

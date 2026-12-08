@@ -2,107 +2,16 @@
 #include "game/part.h"
 #include "game/script_callbacks.h"
 
-struct StringTable;
-
-extern StringTable* gStringTable;   // 0x805FB910 (C++ linkage)
-extern StringTable* gStringTable2;  // 0x805FB90C (C++ linkage)
-
 extern "C" {
-
-void* fn_8033AE04(u32* out);                    // 0x8033AE04
 
 void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);
 
-extern u8*  lbl_805FAF78;                       // 0x805FAF78 (current monster record)
-extern u8*  gSaveSystem;                       // 0x805FBBE0 (save block pointer)
-
 extern f32  lbl_80346C70[];                     // 0x80346C70 (float table)
-
-extern const char gEmptyString[];               // 0x805F8200 (empty string)
-extern const char gStrNotFound[];               // 0x80354800 (string)
-extern const char gStrNotFoundUpper[];               // 0x8035480C (string)
 
 // 0x801DC3A8
 // Identity on a hash value.
 u32 GetHash(u32 a0) {
     return a0;
-}
-
-// 0x8006F514
-// Number of the five intersector slots (+0x1D4 .. +0x1F4, step 8) that are set; 0 for a null object.
-s32 GetIntersectorCount(void* a0) {
-    u8* p = (u8*)a0;
-    s32 n = 0;
-    if (p == NULL) {
-        return 0;
-    }
-    if (*(s32*)(p + 0x1D4) != 0) n = 1;
-    if (*(s32*)(p + 0x1DC) != 0) n += 1;
-    if (*(s32*)(p + 0x1E4) != 0) n += 1;
-    if (*(s32*)(p + 0x1EC) != 0) n += 1;
-    if (*(s32*)(p + 0x1F4) != 0) n += 1;
-    return n;
-}
-
-// 0x8001E704
-// Name for the script: the +0xA90 value when +0xBF8 is 0 and +0xAD8 is -1, otherwise a pointer to
-// the name text at +0xAE8; 0 when there is no current monster.
-ScriptValue GetMonsterName(void) {
-    u8* p = lbl_805FAF78;
-    if (p == NULL) {
-        return 0;
-    }
-    if (*(s32*)(p + 0xBF8) == 0 && *(s32*)(p + 0xAD8) == -1) {
-        return (ScriptValue)*(s32*)(p + 0xA90);
-    }
-    return (ScriptValue)(p + 0xAE8);
-}
-
-// 0x8001DFC8
-// 1 when the count at +0x10E8 of the save block is positive, else 0.
-s32 GetMonstersAvailableToModify(void) {
-    return *(s32*)(gSaveSystem + 0x10E8) > 0;
-}
-
-// 0x801427F0
-// Random seed: the original passes an uninitialised stack word to fn_8033AE04 (MSL localtime,
-// which only reads it) and returns that word, so on the console the seed is whatever the stack
-// held, the same at every boot. The PC build gives it a fixed value: a stack word there changes
-// from run to run (address layout), which made battles play out differently each time.
-u32 GetRandomSeed(void) {
-    u32 seed = 0;
-    fn_8033AE04(&seed);
-    return seed;
-}
-
-// 0x801401FC
-// Text for an id: 0xFFFFFFFF gives gStrNotFound; ids with bit 31 index gStringTable2 (id & 0x7FFFFFFF),
-// others index gStringTable; anything else gives the empty string.
-const char* GetText(s32 id) {
-    u32 uid = (u32)id;
-    if (uid + 0x10000u == 0xFFFFu) {
-        return gStrNotFound;
-    }
-    if ((uid & 0x80000000u) && gStringTable2 != NULL) {
-        u8* tbl2 = (u8*)gStringTable2;
-        const char** strings2 = *(const char***)tbl2;
-        u32 idx = uid & 0x7FFFFFFFu;
-        if (strings2 != NULL && idx < *(u32*)(tbl2 + 0xC)) {
-            return strings2[idx];
-        }
-        return gEmptyString;
-    }
-    {
-        u8* tbl = (u8*)gStringTable;
-        const char** strings = *(const char***)tbl;
-        if (strings != NULL && uid < *(u32*)(tbl + 0xC)) {
-            return strings[uid];
-        }
-    }
-    if (uid + 0x10000u == 0xFFFFu) {
-        return gStrNotFoundUpper;
-    }
-    return gEmptyString;
 }
 
 }  // extern "C"

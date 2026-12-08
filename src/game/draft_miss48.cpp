@@ -11,8 +11,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 extern "C" {
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -29,8 +27,6 @@ void  fn_80016FD0(Character* c, int animate);
 void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
 
-void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
-
 extern u8 gGame[];                         // 0x803B53A0
 
 extern s32* gConversationVoiceHandle;
@@ -52,13 +48,6 @@ void  fn_80016FD0(Character* c, int animate);
 void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
 
-void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
-
-s32   fn_801138F8(void);                                    // 0x801138F8
-void  fn_8013E454(u8* mon);                                  // 0x8013E454
-u8    PartGetTier(const PartInstance* p);
-s8    PartGetQuality(const PartInstance* p);
-
 extern u8 gGame[];                         // 0x803B53A0
 
 extern s32* gConversationVoiceHandle;
@@ -68,31 +57,12 @@ extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
 extern s32 gConversationTextWidget;
 
-extern u8* gSaveSystem;                   // save block pointer
-extern s32 lbl_805F90A0;
-extern char gMonsterNameText[];
-
-extern f32 gSelectedMonsterHealth;
-extern f32 lbl_805FB3F4;
-extern f32 lbl_805FB3F8;
-extern f32 gSelectedMonsterDefense;
-void  ScopedLockCtor(ScopedLock* l);
-void  ScopedLockDtor(ScopedLock* l, s32 flags);
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
-extern u8 gParticleEffectMgr[];
-extern f32 lbl_805FD598;                   // 0.0f
-extern f32 lbl_805FD5A0;                   // 0.0001f
-extern f32 lbl_805FD5A4;                   // -0.0001f
-extern f32 lbl_805FD5A8;                   // 1.0f
-
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   EffectBeam_Start(s32 a);                                   // 0x801C5C60
 
 extern u8 gEffectTable[];
 extern s32 gLaserLocators[];
 extern s32 gLaserEffects[];
-
-s32 BounceAlphaTask_Step(u8* arg0, f32 dt);                                 // 0x801F1EB0
 
 char* fn_80338BC0(char* s, const char* sub);                // 0x80338BC0 (MSL strstr)
 void  RendBeginFrame(void);                                 // 0x8014F0A0
@@ -106,7 +76,6 @@ void  ScreenText_DrawAtlas(u8* p);                                   // 0x80188E
 void  ScreenText_MeasureString(const char* text, s32* w, s32* h);        // 0x80188EDC (text size)
 void  ScreenText_Printf(const char* fmt, ...);                    // 0x80188F00
 
-extern u8 lbl_80348F38[];                  // dispatch table
 extern u8 gScreenSize[];                  // screen size record
 
 extern const char gDefaultSystemMessage[];          // default system message
@@ -128,8 +97,6 @@ extern "C" void FrameCallbacks_RunAll(void);                                    
 
 extern "C++" void* gScreenSets;            // 0x805FB654
 extern "C++" void* gEventMgr;              // 0x805FB6C8
-
-extern "C++" void* gLab;                   // 0x805FBBC8
 
 // @@HELPERS@@
 // Hides the conversation widget (hash 0xE7667FBE) in the HUD screen set via its vtable slot 0x2C.
@@ -187,122 +154,6 @@ void StopConversation(void) {
     }
 }
 
-// 0x800747F4
-// Maps a castle experiment name hash to its experiment index (-1 if unknown) and stores it in the
-// lab (tail call fn_802188A8).
-void SetNextExperiment(u32 a0) {
-    s32 idx = -1;
-    switch (a0) {
-        case 0x011581D3u: idx = 6; break;   // "castle_astral_reach"
-        case 0xB4F82008u: idx = 8; break;   // (hash not resolved)
-        case 0x9A1B7746u: idx = -1; break;  // "castle_empty"
-        case 0x8BD3CCCEu: idx = 10; break;  // "castle_mystic_brew"
-        case 0xA3D4805Au: idx = 0; break;   // "castle_brain_toss"
-        case 0xC9ABAC90u: idx = 6; break;   // (hash not resolved)
-        case 0xB7AEEBD1u: idx = 7; break;   // "castle_brazier"
-        case 0x00F7B53Fu: idx = 5; break;   // "castle_spirit_drums"
-        case 0x5AE4B3A6u: idx = 4; break;   // "castle_welding"
-        case 0x0DA38580u: idx = 2; break;   // "castle_reactor"
-        case 0x053BCBA4u: idx = 11; break;  // "castle_grow_juice"
-        case 0x5AADD230u: idx = 1; break;   // "castle_saw"
-        case 0x7A150909u: idx = 3; break;   // "castle_robot_evolution"
-        case 0x5B291F8Cu: idx = 9; break;   // "castle_arm_wrestle"
-        default: break;
-    }
-    fn_802188A8((u8*)gLab, (u8*)(intptr_t)idx);  // r4 is an int index here
-}
-
-// 0x8013E780
-// Fills the 0x3F event payload with the current monster: name string, four floats, and for each
-// of the 5 part slots (stride 0x10 from +0x24) the part def index, tier, quality, enhancement
-// and defect (-1 / 0 when the slot is empty).
-void TransmitMonster(void) {
-    u8* ev = (u8*)EventPost(0x3F, NULL);
-    if (ev == NULL) return;
-    strcpy((char*)(ev + 0x14), gMonsterNameText);
-    *(f32*)(ev + 0x4) = gSelectedMonsterHealth;
-    *(f32*)(ev + 0x8) = lbl_805FB3F4;
-    *(f32*)(ev + 0xC) = lbl_805FB3F8;
-    *(f32*)(ev + 0x10) = gSelectedMonsterDefense;
-    s32 idx = fn_801138F8();
-    lbl_805F90A0 = idx;
-    u8* mon = *(u8**)(gSaveSystem + 0xA30 + idx * 4);
-    fn_8013E454(mon);
-    *(u8**)(gSaveSystem + 0x114) = mon;
-    for (s32 i = 0; i < 5; i++) {
-        u8* part = *(u8**)(mon + 4 + i * 4);
-        u8* o = ev + i * 0x10;
-        if (part == NULL) {
-            *(s32*)(o + 0x24) = -1;
-            *(u8*)(o + 0x28) = 0;
-            *(u8*)(o + 0x29) = 0;
-            *(s32*)(o + 0x2C) = -1;
-            *(s32*)(o + 0x30) = -1;
-        } else {
-            *(s32*)(o + 0x24) = *(s32*)(part + 0x0);
-            *(u8*)(o + 0x28) = PartGetTier((PartInstance*)*(u8**)(mon + 4 + i * 4));
-            *(s8*)(o + 0x29) = PartGetQuality((PartInstance*)*(u8**)(mon + 4 + i * 4));
-            *(s32*)(o + 0x2C) = *(s32*)(*(u8**)(mon + 4 + i * 4) + 0x8);
-            *(s32*)(o + 0x30) = *(s32*)(*(u8**)(mon + 4 + i * 4) + 0x4);
-        }
-    }
-}
-
-// 0x8006ED68
-// Shows a proximity text effect (hash a1) on entity a0: posts event 0xB (unless the entity is
-// flagged 0x4000000), spawns the effect at the entity's anchor (+0x194) once, and copies the
-// entity's tint vector (+0x1A0) onto the effect's children (a unit vector (0,0,1,0) when the
-// tint is within 0.0001 of zero).
-void TriggerShowProximityText(u8* arg0, s32 arg1) {
-    if (arg1 == 0) return;
-    if (!(*(s32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
-        u8* ev = (u8*)EventPost(0xB, arg0);
-        if (ev != NULL) *(s32*)(ev + 0x4) = arg1;
-    }
-    if (*(s32*)(arg0 + 0x178) != 0) return;
-    ScopedLock lock;
-    ScopedLockCtor(&lock);
-    f32 pos[4];
-    pos[0] = *(f32*)(arg0 + 0x194);
-    pos[1] = *(f32*)(arg0 + 0x198);
-    pos[2] = *(f32*)(arg0 + 0x19C);
-    pos[3] = lbl_805FD598;
-    SpawnEffectAt(gParticleEffectMgr, (u32)arg1, pos, (u8**)(arg0 + 0x178));
-    u8* fx = *(u8**)(arg0 + 0x178);
-    if (fx != NULL) {
-        f32 c0 = *(f32*)(arg0 + 0x1A0);
-        f32 c1 = *(f32*)(arg0 + 0x1A4);
-        f32 c2 = *(f32*)(arg0 + 0x1A8);
-        f32 c3 = lbl_805FD598;
-        f32 hi = lbl_805FD5A0;   // +0.0001
-        f32 lo = lbl_805FD5A4;   // -0.0001
-        BOOL nearZero = (c0 <= hi && c0 >= lo && c1 <= hi && c1 >= lo && c2 <= hi && c2 >= lo &&
-                         c3 <= hi && c3 >= lo);
-        if (nearZero) {
-            for (s32 i = 0; i < *(s32*)(fx + 0xC); i++) {
-                u8* ch = *(u8**)(fx + 0x14 + i * 4);
-                if (ch != NULL) {
-                    *(f32*)(ch + 0x30) = lbl_805FD598;
-                    *(f32*)(ch + 0x34) = lbl_805FD598;
-                    *(f32*)(ch + 0x38) = lbl_805FD5A8;
-                    *(f32*)(ch + 0x3C) = lbl_805FD598;
-                }
-            }
-        } else {
-            for (s32 i = 0; i < *(s32*)(fx + 0xC); i++) {
-                u8* ch = *(u8**)(fx + 0x14 + i * 4);
-                if (ch != NULL) {
-                    *(f32*)(ch + 0x30) = c0;
-                    *(f32*)(ch + 0x34) = c1;
-                    *(f32*)(ch + 0x38) = c2;
-                    *(f32*)(ch + 0x3C) = c3;
-                }
-            }
-        }
-    }
-    ScopedLockDtor(&lock, -1);
-}
-
 // 0x800EC45C
 // Starts laser a1 (slot 0 or 1) on entity a0: posts event 0x27 (unless flagged 0x4000000), then
 // for player-type entities (state flag 0x40 uses the global slots gLaserLocators/1E0, flag 0x20
@@ -333,54 +184,6 @@ void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
             if (*(s32*)(slot + 0xC34) == 0) *(s32*)(slot + 0xC34) = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
             EffectBeam_Start(*(s32*)(slot + 0xC34));
         }
-    }
-}
-
-// 0x801F1D64
-// Per-frame tween callback for a bouncing alpha task (ref obj, kind byte at +0x7F):
-//   0x20: delegates to BounceAlphaTask_Step;  0x08: returns 2;  0x40: returns 3;  0x10: bounce step:
-// reads the current value (from the dispatch-table entry of obj+0 slot 0x30, or from the state
-// at obj+4 +0x9C), clamps it into [obj+0xC, obj+0x10], writes it back (slot 0x24 or the state)
-// and returns 2 (3 when no target exists); anything else returns 0.
-s32 BounceAlphaTask_Callback(u8* obj, f32 dt) {
-    switch (*(u8*)(obj + 0x7F)) {
-        case 0x20:
-            return BounceAlphaTask_Step(obj, dt);
-        case 0x08:
-            return 2;
-        case 0x10: {
-            u8* tgt = *(u8**)obj;
-            f32 v;
-            if (tgt != NULL) {
-                typedef s32 (*GetFn)(void*, s32);
-                GetFn get = *(GetFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x30);
-                s32 bits = get(*(void**)(tgt + 0x8), 0x10);
-                memcpy(&v, &bits, 4);
-            } else {
-                u8* st = *(u8**)(obj + 4);
-                if (st == NULL) return 3;
-                v = *(f32*)(st + 0x9C);
-            }
-            f32 hi = *(f32*)(obj + 0x10);
-            f32 lo = *(f32*)(obj + 0xC);
-            if (v >= hi) v = hi;
-            f32 r = (lo <= v) ? v : lo;
-            tgt = *(u8**)obj;
-            if (tgt != NULL) {
-                typedef void (*SetFn)(void*, s32, s32);
-                SetFn set = *(SetFn*)(lbl_80348F38 + *(u8*)(tgt + 0xC) * 4 + 0x24);
-                s32 bits;
-                memcpy(&bits, &r, 4);
-                set(*(void**)(tgt + 0x8), 0x10, bits);
-            } else {
-                *(f32*)(*(u8**)(obj + 4) + 0x9C) = r;
-            }
-            return 2;
-        }
-        case 0x40:
-            return 3;
-        default:
-            return 0;
     }
 }
 

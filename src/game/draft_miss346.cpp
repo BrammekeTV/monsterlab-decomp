@@ -16,12 +16,9 @@ void  BufferFree(void* p);                                         // 0x801D4980
 void  NodePool_FreeBlocks(void* p);                                        // 0x801EB748
 void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size);  // 0x801EB858
 s32   fn_801EBD1C(u8* node, void* owner);                          // 0x801EBD1C
-void* fn_801EBD2C(void* node);                                     // 0x801EBD2C
-void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    // 0x801CEC68
 
 extern f32 lbl_805FFAA8;  // 0x805FFAA8
 
-extern s32 lbl_805FB718;  // 0x805FB718
 }
 
 // Finds the 0x70-byte record with the given key in the table at tbl (+0xC count, +0x10 array,
@@ -242,99 +239,6 @@ void fn_801C7874(u8* arg0) {
         *(u8**)(arg0 + 0x18) = NULL;
     }
     *(s32*)(arg0 + 0x1C) = 0;
-}
-
-// Builds the emitter basis for direction d (xyz, normalized here) with the reference axis +Z
-// (+Y when d is nearly parallel to Z), and returns the offset  right*c0 + d*c1 + up*c2.
-static Vec3 EmitterOffset(const f32* d, f32 c0, f32 c1, f32 c2) {
-    Vec3 dn = Vec3Normalized(Vec3{ d[0], d[1], d[2] });
-    Vec3 ref = { 0.0f, 0.0f, 1.0f };
-    f32 dot = ref.x * dn.x + ref.y * dn.y + ref.z * dn.z;
-    f32 dev = (f32)fabs((f64)dot) - 1.0f;
-    if (dev > -0.0001f && dev < 0.0001f) ref = Vec3{ 0.0f, 1.0f, 0.0f };
-    Vec3 r = { dn.y * ref.z - dn.z * ref.y, dn.z * ref.x - dn.x * ref.z, dn.x * ref.y - dn.y * ref.x };
-    Vec3 u = { r.y * dn.z - r.z * dn.y, r.z * dn.x - r.x * dn.z, r.x * dn.y - r.y * dn.x };
-    Vec3 o;
-    o.x = 0.0f + (u.x * c2 + (r.x * c0 + dn.x * c1));
-    o.y = 0.0f + (u.y * c2 + (r.y * c0 + dn.y * c1));
-    o.z = 0.0f + (u.z * c2 + (r.z * c0 + dn.z * c1));
-    return o;
-}
-
-// 0x801C85F0
-// Spawns count particle effects along the segment obj+0x10 -> obj+0x20 (xyz + a 4th "w"
-// channel), optionally offset by the emitter's local-space offsets in its config (+0x3C..+0x48).
-// The count is re-derived from the segment length when the step would be too long.
-void ParticleEffect_SpawnAlongSegment(u8* obj, s32 count, void* fxMgr) {
-    u8* cfg = *(u8**)(obj + 0x5C);
-    f32 inv = 1.0f / (f32)count;
-    f32 pos[4] = { *(f32*)(obj + 0x10), *(f32*)(obj + 0x14), *(f32*)(obj + 0x18), *(f32*)(obj + 0x1C) };
-    f32 step[4];
-    for (s32 i = 0; i < 4; i++) step[i] = (*(f32*)(obj + 0x20 + i * 4) - *(f32*)(obj + 0x10 + i * 4)) * inv;
-
-    s32 noOffset = 0;
-    if (*(f32*)(cfg + 0x3C) <= 0.0001f && *(f32*)(cfg + 0x3C) >= -0.0001f &&
-        *(f32*)(cfg + 0x40) <= 0.0001f && *(f32*)(cfg + 0x40) >= -0.0001f &&
-        *(f32*)(cfg + 0x44) <= 0.0001f && *(f32*)(cfg + 0x44) >= -0.0001f &&
-        *(f32*)(cfg + 0x48) <= 0.0001f && *(f32*)(cfg + 0x48) >= -0.0001f) {
-        noOffset = 1;
-    }
-    if (!noOffset) {
-        f32 c0 = *(f32*)(cfg + 0x3C);
-        f32 c1 = *(f32*)(cfg + 0x40);
-        f32 c2 = *(f32*)(cfg + 0x44);
-        f32 cw = *(f32*)(cfg + 0x48);
-        // end point offset along the +0x40 direction
-        Vec3 oe = EmitterOffset((f32*)(obj + 0x40), c0, c1, c2);
-        f32 end[4] = { oe.x + *(f32*)(obj + 0x20), oe.y + *(f32*)(obj + 0x24),
-                       oe.z + *(f32*)(obj + 0x28), cw + *(f32*)(obj + 0x2C) };
-        // start point offset along the +0x30 direction
-        Vec3 os = EmitterOffset((f32*)(obj + 0x30), c0, c1, c2);
-        pos[0] = os.x + *(f32*)(obj + 0x10);
-        pos[1] = os.y + *(f32*)(obj + 0x14);
-        pos[2] = os.z + *(f32*)(obj + 0x18);
-        pos[3] = cw + *(f32*)(obj + 0x1C);
-        f32 inv2 = 1.0f / (f32)count;
-        step[0] = (end[0] - pos[0]) * inv2;
-        step[1] = (end[1] - pos[1]) * inv2;
-        step[2] = (end[2] - pos[2]) * inv2;
-        step[3] = (end[3] - pos[3]) * inv2;
-    }
-
-    cfg = *(u8**)(obj + 0x5C);
-    if (step[2] * step[2] + (step[0] * step[0] + step[1] * step[1]) > *(f32*)(cfg + 0x1D0)) {
-        f32 dx = *(f32*)(obj + 0x20) - *(f32*)(obj + 0x10);
-        f32 dy = *(f32*)(obj + 0x24) - *(f32*)(obj + 0x14);
-        f32 dz = *(f32*)(obj + 0x28) - *(f32*)(obj + 0x18);
-        f32 dw = *(f32*)(obj + 0x2C) - *(f32*)(obj + 0x1C);
-        f32 l2 = dz * dz + (dx * dx + dy * dy);
-        f32 len = 0.0f;
-        if (l2 > 0.0f) len = sqrtf(l2);  // original: frsqrte with two Newton steps
-        count = (s32)(len / *(f32*)(cfg + 0x1CC));
-        f32 inv3 = 1.0f / (f32)count;
-        step[0] = dx * inv3;
-        step[1] = dy * inv3;
-        step[2] = dz * inv3;
-        step[3] = dw * inv3;
-    }
-
-    f32 sx = step[0], sy = step[1], sz = step[2], sw = step[3];
-    for (s32 i = 0; i < count; i++) {
-        void* item = fn_801EBD2C(*(void**)(obj + 0x60));
-        if (item == NULL) {
-            s32 c = lbl_805FB718;
-            lbl_805FB718 = c + 1;
-            if (c % 100 == 0) lbl_805FB718 = 0;
-            return;
-        }
-        lbl_805FB718 = 0;
-        Particle_InitFromEmitter(item, obj, pos, fxMgr);
-        *(s32*)(obj + 0x64) += 1;
-        pos[0] = pos[0] + sx;
-        pos[1] = pos[1] + sy;
-        pos[2] = pos[2] + sz;
-        pos[3] = pos[3] + sw;
-    }
 }
 
 }  // extern "C"

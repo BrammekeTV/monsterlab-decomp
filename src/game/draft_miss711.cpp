@@ -7,7 +7,6 @@ extern "C++" void* gScreenSets;
 extern "C++" s32 gZoneResourceSize;
 extern u8 gWorldState[];
 extern void* gVoiceSfxHandle;
-extern u8 lbl_805FB1A1;
 
 extern const char lbl_80357950[];
 extern const char lbl_805F83F8[];
@@ -15,12 +14,6 @@ extern const char lbl_805F8400[];
 extern const char lbl_805F8408[];
 
 extern f32 lbl_805FDA90;
-
-extern f32 lbl_805FE7D0;
-extern f32 lbl_805FE7D4;
-extern f32 lbl_805FE7D8;
-extern f32 lbl_805FE7DC;
-extern f32 lbl_805FE7E0;
 
 extern "C" {
 
@@ -52,8 +45,6 @@ void* AudioListeners_Reset(void* v);
 void RobotEvolution_ResetHud(u8* p);
 
 s32 TrackPiece_PlaceAfter(s32 a, s32 b);
-
-void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);
 
 // Voice handle for the sound effect: created on first use (see MemAllocCounted / AudioListeners_Reset).
 static void EnsureVoiceHandle(void) {
@@ -231,53 +222,4 @@ void fn_800C3668(u8* p) {
     (*(void (**)(void*, s32, s32))(*(u8**)(p + 0xD4) + 0x34))(p, cnt, r29);
 }
 
-// 0x800DEFB8
-// Timed blend of two vectors: while the timer in +0x5C runs, blends the stored vectors with
-// a cosine ease and renormalises the quaternion; afterwards copies the rest pose into a and b.
-s32 CIFixed_DJ1_Update(u8* p, f32* a, f32* b, f32 dt) {
-    if (lbl_805FB1A1 != 0) {
-        f32 rem = *(f32*)(p + 0x5C) - dt;
-        *(f32*)(p + 0x5C) = rem;
-        if (rem > lbl_805FE7D0) {
-            f32 t = rem / *(f32*)(p + 0x60);
-            f32 cs = cosf(lbl_805FE7D4 * (lbl_805FE7D8 * t));
-            f32 s = lbl_805FE7DC * (lbl_805FE7E0 + cs);
-            f32 oneMinusS = lbl_805FE7E0 - s;
-            f32 W = lbl_805FE7D0 * oneMinusS + s;
-            f32 Q = lbl_805FE7E0 - W;
-
-            f32 v9 = *(f32*)(p + 0xC) * W;
-            f32 v8 = *(f32*)(p + 0x10) * W;
-            f32 v6 = *(f32*)(p + 0x34) * Q;
-            f32 v5 = *(f32*)(p + 0x38) * Q;
-            f32 v7 = *(f32*)(p + 0x14) * W;
-            f32 v4 = *(f32*)(p + 0x3C) * Q;
-            a[0] = v6 + v9;
-            a[1] = v5 + v8;
-            a[2] = v4 + v7;
-
-            f32 qv[4];
-            fn_80145F9C(qv, (f32*)(p + 0x4C), (f32*)(p + 0x24), W);
-            f32 n2 = qv[0] * qv[0] + qv[1] * qv[1] + qv[2] * qv[2] + qv[3] * qv[3];
-            f32 inv = 1.0f / sqrtf(n2);
-            for (s32 k = 0; k < 4; k++) qv[k] = qv[k] * inv;
-
-            Vec3 ax = QuatGetAxisY((const Quat*)qv);
-            b[0] = ax.x;
-            b[1] = ax.y;
-            b[2] = ax.z;
-        } else {
-            lbl_805FB1A1 = 0;
-        }
-    }
-    if (lbl_805FB1A1 == 0) {
-        a[0] = *(f32*)(p + 0xC);
-        a[1] = *(f32*)(p + 0x10);
-        a[2] = *(f32*)(p + 0x14);
-        b[0] = *(f32*)(p + 0x18);
-        b[1] = *(f32*)(p + 0x1C);
-        b[2] = *(f32*)(p + 0x20);
-    }
-    return 1;
-}
 }

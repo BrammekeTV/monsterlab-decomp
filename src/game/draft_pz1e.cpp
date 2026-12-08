@@ -2,11 +2,9 @@
 #include "types.h"
 
 extern "C" {
-u32   StringHash(const char* s);                              // 0x801EB704
 
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
 
-s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
 void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
 
 void  fn_801C9B60(u8* p, f32 dt);                             // 0x801C9B60
@@ -14,53 +12,10 @@ void  ParticleEmitter_UpdateParticles(u8* node, u8* mgr, f32 dt);               
 
 void  NodePool_FreeItem(void* list, void* item);                    // 0x801EBA20
 u32   strlen(const char* s);
-void* memset(void* p, int c, unsigned long n);
 
-extern u8  gHashMoveEntityTaskCached;                                      // 0x805FB6C0 (MoveEntityTask hash cached flag)
 extern s32 lbl_805FB750;                                      // 0x805FB750
 
-extern u32 gHashMoveEntityTask;                                      // 0x80601100 (cached MoveEntityTask hash)
-extern f32 lbl_805FFB68;                                      // 0x805FFB68
-extern f32 lbl_805FFB70;                                      // 0x805FFB70
 extern f32 lbl_805FFE18;                                      // 0x805FFE18
-
-// 0x801B8040
-// Initializes a MoveEntityTask: from point (a), to point (b), duration dur (+0x28 = 1/dur), mode flag, owner.
-u8* MoveEntityTask_InitRecord(u8* p, f32* a, f32* b, u32 owner, s32 flag, f32 dur) {
-    *(u16*)(p + 0x78) = 0xFFFF;
-    *(u16*)(p + 0x7a) = 0xFFFF;
-    *(u16*)(p + 0x7c) = 0xFFFF;
-    memset(p, 0, 0x64);
-    f32 inv = lbl_805FFB68;
-    *(void**)(p + 0x6c) = NULL;
-    *(s32*)(p + 0x64) = 0;
-    *(s32*)(p + 0x68) = 0;
-    *(f32*)(p + 0x70) = inv;
-    *(u16*)(p + 0x78) = 0xFFFF;
-    *(u16*)(p + 0x7a) = 0xFFFF;
-    *(u16*)(p + 0x7c) = 0xFFFF;
-    *(s32*)(p + 0x74) = 0;
-    *(u8*)(p + 0x7e) = 0;
-    *(u8*)(p + 0x7f) = 0;
-    *(void**)(p + 0x6c) = (void*)fn_801B8184;
-    *(f32*)(p + 0x0) = a[0];
-    *(f32*)(p + 0x4) = a[1];
-    *(f32*)(p + 0x8) = a[2];
-    *(f32*)(p + 0xc) = b[0];
-    *(f32*)(p + 0x10) = b[1];
-    *(f32*)(p + 0x14) = b[2];
-    *(f32*)(p + 0x24) = dur;
-    if (dur > inv) inv = lbl_805FFB70 / dur;
-    *(f32*)(p + 0x28) = inv;
-    *(s32*)(p + 0x2c) = flag ? 1 : 2;
-    *(u32*)(p + 0x30) = owner;
-    if ((s8)gHashMoveEntityTaskCached == 0) {
-        gHashMoveEntityTask = StringHash("MoveEntityTask");
-        gHashMoveEntityTaskCached = 1;
-    }
-    *(u32*)(p + 0x64) = gHashMoveEntityTask;
-    return p;
-}
 
 // 0x801CE7FC
 // Per-frame update when the manager's +0x1C record has byte +0x20 == 0: walks the list at +0x18,

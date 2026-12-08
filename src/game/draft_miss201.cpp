@@ -9,7 +9,6 @@ void    CameraSetFov(void* camera, f32 fov);                            // 0x801
 void*   MemAllocDefault(u32 size);                                      // 0x801D4650
 u8*     MonsterCtor(u8* m);
 
-s32     DVDOpen(char* path, u8* p);
 void    __construct_array(void* obj, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
 f64     fn_8033E8EC(f64 x);
 
@@ -44,43 +43,6 @@ u8* XNonInventoryMonster_Construct(u8* arg0) {
 void fn_8006FB68(u8* p, f32 v) {
     f32 r = (f32)fn_8033E8EC((f64)(lbl_805FD5E0 / v));
     CameraSetFov(gCamera, lbl_805FD5E8 * (lbl_805FD5EC * (lbl_805FD5E4 * r)));
-}
-
-// Copies the path with backslashes turned into slashes, then resolves it.
-// 0x80146A7C
-s32 FileStream_NormalizePath(u8* p, const char* path) {
-    char buf[0x404];
-    char* c;
-
-    strcpy(buf, path);
-    for (c = buf; *c != 0; c++) {
-        if (*c == 0x5C) *c = 0x2F;
-    }
-    if (DVDOpen(buf, p) == 0) return 0;
-    *(s32*)(p + 0x48) = 0;
-    *(s32*)(p + 0x3C) = *(s32*)(p + 0x34);
-    *(s32*)(p + 0x40) = 0;
-    *(s32*)(p + 0x44) = 0;
-    *(s32*)(p + 0x4C) = 0;
-    *(s32*)(p + 0x50) = 0;
-    return 1;
-}
-
-// Copies two float triples into the object (both current and target slots).
-// 0x801C5C74
-void EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b) {
-    *(f32*)(obj + 0x44) = a[0];
-    *(f32*)(obj + 0x14) = a[0];
-    *(f32*)(obj + 0x48) = a[1];
-    *(f32*)(obj + 0x18) = a[1];
-    *(f32*)(obj + 0x4C) = a[2];
-    *(f32*)(obj + 0x1C) = a[2];
-    *(f32*)(obj + 0x5C) = b[0];
-    *(f32*)(obj + 0x2C) = b[0];
-    *(f32*)(obj + 0x60) = b[1];
-    *(f32*)(obj + 0x30) = b[1];
-    *(f32*)(obj + 0x64) = b[2];
-    *(f32*)(obj + 0x34) = b[2];
 }
 
 // Replaces the array in arg0 with a copy of arg1's entries (0xC8 bytes each).

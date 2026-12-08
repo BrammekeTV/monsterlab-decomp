@@ -19,7 +19,6 @@ void  PropPlayFx(void* prop, void* fx);                          // 0x801254F8
 
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EFC
 s32 TriggerDoAction(void* action, void* a1, void* a2);         // 0x801E0054
-BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 
 void  Prop_SetState(u8* prop, u32 state, f32 t);                   // 0x800699E4
 void  Prop_Kill(u8* prop);                                     // 0x80069EEC
@@ -47,11 +46,8 @@ void  EffectRows_FreeAllItems(void* p);                                      // 
 void  SoundVoiceHandle_Release(s32 handle);                                   // 0x8020A398
 
 void* AudioListeners_Reset(void* v);                                      // 0x80209814
-BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
 
-extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 extern "C" View* gMainView;          // 0x805FB75C
-extern u8   gWorldState[];             // 0x803E6D00
 
 extern u8   gParticleEffectMgr[];            // 0x8047C760 (effect manager)
 extern u8   gMainHeap[];            // 0x8047CAC0 (small-block pool)
@@ -255,67 +251,6 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
     }
     Prop_Kill(prop);
     return (ScriptValue)old;
-}
-
-// 0x801B7198
-// Resolves a packed 20-bit handle (word at arg0) to a pointer in the world's zone resources:
-// bit 19 = valid, bit 18 selects the table (+0x94 count / +0x120 array, or +0x98 / +0x12C),
-// the zone index is bits 16-17 (or bits 7-15 when those are 3) and the entry index bits 2-15
-// (or bits 2-6). Returns NULL when invalid, the zone is not loaded or the index is out of range.
-void* EntityHandle_Resolve(void* arg0, s32 arg1) {
-    u32 w = *(u32*)arg0;
-    if (!((w >> 19) & 1)) return NULL;
-    u32 mode = (w >> 16) & 3;
-    u32 zone = mode;
-    if (mode == 3) zone = (w >> 7) & 0x1FF;
-    s32 index = (w >> 2) & 0x3FFF;
-    if (mode == 3) index = (w >> 2) & 0x1F;
-    if (*(u8*)(gWorldState + 4) != 0 && ZoneIsLoaded(gWorldState, (s32)zone) != 0) {
-        u8* z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;   // the world block's zone resources
-        if ((w >> 18) & 1) {
-            if (index < *(s32*)(z + 0x94)) return *(void**)(*(u8**)(z + 0x120) + index * 4);
-        } else {
-            if (index < *(s32*)(z + 0x98)) return *(void**)(*(u8**)(z + 0x12C) + index * 4);
-        }
-    }
-    return NULL;
-}
-
-// 0x801C80E0
-// Looks up the effect record with id `effect` in the manager's effect table (manager +0x1C ->
-// table +0x10, count +0xC, 0xEC bytes per record, id in the first word; binary search when the
-// table byte +0x14 says it is sorted, else linear) and spawns it at pos. Does nothing when the
-// id is not found. (The asm returns SpawnEffectAtPos' pointer, or 0; declared void like its callers.)
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner) {
-    if (effect == 0) return 0;
-    u8* db = *(u8**)((u8*)fxMgr + 0x1C);
-    s32 count = *(s32*)(db + 0xC);
-    s32 found;
-    if (*(u8*)(db + 0x14) != 0) {
-        s32 lo = -1;
-        s32 hi = count;
-        while (hi - lo > 1) {
-            s32 mid = (hi + lo) / 2;
-            u32 key = *(u32*)(*(u8**)(db + 0x10) + mid * 0xEC);
-            if (effect <= key) hi = mid;
-            if (effect > key) lo = mid;
-        }
-        // The original reads the record at `hi` even when hi == count; that is guarded here.
-        if (hi < count && effect == *(u32*)(*(u8**)(db + 0x10) + hi * 0xEC)) found = hi;
-        else found = -1;
-    } else {
-        found = -1;
-        for (s32 i = 0; i < count; i++) {
-            if (effect == *(u32*)(*(u8**)(db + 0x10) + i * 0xEC)) {
-                found = i;
-                break;
-            }
-        }
-    }
-    u8* rec = NULL;
-    if (found >= 0) rec = *(u8**)(db + 0x10) + found * 0xEC;
-    if (rec == NULL) return 0;
-    return SpawnEffectAtPos((u8*)fxMgr, (u8*)rec, pos, owner);
 }
 
 // 0x801F5220

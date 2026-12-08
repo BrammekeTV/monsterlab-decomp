@@ -362,3 +362,382 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     return out;
 }
 }
+
+#include "game/node_ref.h"
+#include "engine/rend.h"
+#include "revolution.h"   // MEMAllocator, OSTime, GXWGFifo
+
+extern "C" {
+void* ObjAlloc(u32 size);                                     // 0x801D4414
+
+void*  memcpy(void* d, const void* s, size_t n);
+
+void NodePool_Grow(u8* arg0);  // 0x801EBAB8
+}
+
+extern "C" {
+// 0x801EB7A4
+// Pool constructor: clamps the parameters, derives the block size from the item size/alignment and
+// builds the free list. Returns the pool.
+u8* NodePool_Construct(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+    *(u8*)(arg0 + 0x20) = (u8)arg4;
+    *(s32*)(arg0 + 0x24) = 0;
+    if (arg2 < 0x10) {
+        arg2 = 0x10;
+    }
+    if (arg1 < 1) {
+        arg1 = 1;
+    }
+    if (arg1 < arg2) {
+        arg1 = arg2;
+    }
+    if (arg3 < 4) {
+        arg3 = 4;
+    }
+    s32 mask = ~(arg2 - 1);
+    s32 total = mask & (arg2 + arg1 + 7);
+    *(s32*)(arg0 + 0x8) = arg2;
+    *(s32*)(arg0 + 0x4) = total - 8;
+    *(s32*)(arg0 + 0x0) = arg3;
+    *(s32*)(arg0 + 0x1C) = 0;
+    *(s32*)(arg0 + 0x18) = 0;
+    *(s32*)(arg0 + 0x10) = 0;
+    *(s32*)(arg0 + 0x14) = 0;
+    *(s32*)(arg0 + 0xC) = 0;
+    *(s32*)(arg0 + 0x28) = -1;
+    NodePool_Grow(arg0);
+    return arg0;
+}
+
+// 0x801EB858
+// Sets up a fixed-block pool at pool: block size is at least 16 and rounded to 8-byte steps,
+// buf is the backing store, and the block count is (size - 4 - blockSize) / stride.
+// Then the free list is initialised by NodePool_Grow.
+void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size) {
+    s32 b = align;
+    s32 a = elemSize;
+    if (b < 0x10) b = 0x10;
+    if (a < 1) a = 1;
+    if (a < b) a = b;
+
+    *(u8*)(pool + 0x20) = 0;
+    *(void**)(pool + 0x24) = buf;
+    *(s32*)(pool + 0x8) = b;
+    u32 stride = ((u32)(a + b + 7)) & ~((u32)(b - 1));
+    *(s32*)(pool + 0x4) = (s32)(stride - 8);
+    *(s32*)(pool + 0x1C) = 0;
+    *(s32*)(pool + 0x18) = 0;
+    *(s32*)(pool + 0x10) = 0;
+    *(s32*)(pool + 0x14) = 0;
+    *(s32*)(pool + 0xC) = 0;
+    *(s32*)(pool + 0x0) = (s32)((size - 4 - (u32)b) / stride);
+    NodePool_Grow(pool);
+    return pool;
+}
+
+// 0x801EB94C
+// Pool allocate: takes the head of the free list (of the parent pool at +0x18 when set), links it at
+// the tail of the used list and returns its payload (node + 8), or NULL when exhausted.
+void* NodePool_AllocItem(void* p) {
+    u8* arg0 = (u8*)p;
+    u8* src = *(u8**)(arg0 + 0x18);
+    if (src == NULL) {
+        src = arg0;
+    }
+    if (*(u8**)(src + 0x10) == NULL) {
+        if (*(u8*)(arg0 + 0x20) != 0) {
+            NodePool_Grow(src);
+        } else {
+            return NULL;
+        }
+    }
+    u8* tail = *(u8**)(arg0 + 0x14);
+    if (tail != NULL) {
+        *(u8**)tail = *(u8**)(src + 0x10);
+    }
+    u8* node = *(u8**)(src + 0x10);
+    u8* next = *(u8**)(node + 0x4);
+    *(u8**)(node + 0x4) = *(u8**)(arg0 + 0x14);
+    *(u8**)(arg0 + 0x14) = *(u8**)(src + 0x10);
+    *(u8**)(src + 0x10) = next;
+    if (next != NULL) {
+        *(u8**)next = NULL;
+    }
+    *(s32*)(arg0 + 0xC) = *(s32*)(arg0 + 0xC) + 1;
+    u8* used = *(u8**)(arg0 + 0x14);
+    if (used != NULL) {
+        return used + 8;
+    }
+    return NULL;
+}
+
+// 0x801EBA20
+// Removes an item from the list (item - 8 is its link node: +0 prev, +4 next; list +0x14 head,
+// +0x18 free-list owner or NULL for the list itself) and pushes the node onto the free list at
+// +0x10; decrements the list's count (+0xC).
+void NodePool_FreeItem(void* list, void* item) {
+    u8* l = (u8*)list;
+    u8* node = (u8*)item - 8;
+    u8* owner = *(u8**)(l + 0x18);
+    if (owner == NULL) owner = l;
+
+    u8* prev = *(u8**)(node + 0x0);
+    if (prev != NULL) *(u8**)(prev + 0x4) = *(u8**)(node + 0x4);
+    u8* next = *(u8**)(node + 0x4);
+    if (next != NULL) *(u8**)next = *(u8**)(node + 0x0);
+
+    u8* head = *(u8**)(l + 0x14);
+    if (node == head) {
+        u8* nh = *(u8**)(head + 0x4);
+        *(u8**)(l + 0x14) = nh;
+        if (nh != NULL) *(u8**)nh = NULL;
+    }
+    *(u8**)(node + 0x4) = *(u8**)(owner + 0x10);
+    *(u8**)(node + 0x0) = NULL;
+    u8* freeHead = *(u8**)(owner + 0x10);
+    if (freeHead != NULL) *(u8**)freeHead = node;
+    *(u8**)(owner + 0x10) = node;
+    *(s32*)(l + 0xC) = *(s32*)(l + 0xC) - 1;
+}
+
+// 0x801EBAB8
+// Builds the free list of a fixed-size object pool. If +0x18 is set the pool is in error state
+// (+0x10 = 0x69696969). Otherwise allocates a block (ObjAlloc if +0x28 == -2, else MemAllocDefault,
+// unless +0x24 already holds one), chains it at +0x1C, aligns the first slot to the element
+// alignment (+8), and links `count` (+0) slots of size +4 (+8 header) into a doubly linked list.
+void NodePool_Grow(u8* arg0) {
+    if (*(s32*)(arg0 + 0x18) != 0) {
+        *(u32*)(arg0 + 0x10) = 0x69696969;
+        return;
+    }
+    u8* block = *(u8**)(arg0 + 0x24);
+    if (block == NULL) {
+        s32 cnt = *(s32*)(arg0 + 0x0);
+        u32 size = cnt * 8 + *(s32*)(arg0 + 0x8) + *(s32*)(arg0 + 0x4) * cnt + 4;
+        if (*(s32*)(arg0 + 0x28) == -2) {
+            block = (u8*)ObjAlloc(size);
+        } else {
+            block = (u8*)MemAllocDefault(size);
+        }
+    }
+    *(u8**)block = *(u8**)(arg0 + 0x1C);
+    *(u8**)(arg0 + 0x1C) = block;
+    s32 align = *(s32*)(arg0 + 0x8);
+    u8* first = (u8*)((((uintptr_t)block + 4 + align + 7) & ~(uintptr_t)(align - 1)) - 8);
+    *(u8**)(arg0 + 0x10) = first;
+    *(u8**)first = NULL;
+    u8* cur = *(u8**)(arg0 + 0x10);
+    for (s32 i = 0; i < *(s32*)arg0 - 1; i++) {
+        u8* next = cur + *(s32*)(arg0 + 0x4) + 8;
+        *(u8**)(cur + 4) = next;
+        *(u8**)next = cur;
+        cur = *(u8**)(cur + 4);
+    }
+    *(u8**)(cur + 4) = NULL;
+}
+
+// 0x801EBBE0
+// Walks a linked list of nodes (head at obj+0x14; each node's next-node pointer is at node+4 and
+// the node payload starts at node+8). Calls fn(node, arg) on each node in turn; the walk stops
+// as soon as fn returns 0. Always returns 0.
+s32 NodePool_ForEachUsed(u8* obj, void* fn, s32 arg) {
+    u8* head = *(u8**)(obj + 0x14);
+    u8* cur = (head != NULL) ? head + 8 : NULL;
+    while (cur != NULL) {
+        u8* nextBase = *(u8**)(cur - 4);
+        u8* next = (nextBase != NULL) ? nextBase + 8 : NULL;
+        s32 r = ((s32(*)(u8*, s32))fn)(cur, arg);
+        if (r == 0) return 0;
+        cur = next;
+    }
+    return 0;
+}
+
+// 0x801EF484
+// Heap realloc (dlmalloc-style chunks: size|flags word at -4 of the payload): returns p when
+// it already fits, grows in place into the top chunk or a free neighbour, otherwise allocates a
+// new block, copies and frees the old one. NULL p allocates; NULL when the size is too large
+// or the chunk is flagged 2.
+void* Heap_Realloc(u8* heap, u8* p, u32 size) {
+    if (p == NULL) return fn_801EEB20(heap, size);
+    if (size >= 0xFFFFFFDFu) return NULL;
+    u32 need = size + 0x13;
+    u32 nsz = 0x10;
+    if (need >= 0x10) nsz = need & ~0xFu;
+    u32 hdr = *(u32*)(p - 4);
+    u8* c = p - 8;
+    u32 cur = hdr & ~3u;
+    if (hdr & 2) return NULL;
+    u32 total;
+    if (cur >= nsz) {
+        total = cur;
+    } else {
+        u8* top = *(u8**)(heap + 0x30);
+        u8* next = c + cur;
+        if (next == top) {
+            u32 sum = cur + (*(u32*)(next + 4) & ~3u);
+            if (sum >= nsz + 0x10) {
+                *(u32*)(c + 4) = (hdr & 1) | nsz;
+                u8* nt = c + nsz;
+                *(u8**)(heap + 0x30) = nt;
+                *(u32*)(nt + 4) = (sum - nsz) | 1;
+                return c + 8;
+            }
+        }
+        bool merged = false;
+        if (next != top) {
+            u32 nh = *(u32*)(next + 4);
+            u8* nn = next + (nh & ~1u);
+            if (!(*(u32*)(nn + 4) & 1)) {
+                total = cur + (nh & ~3u);
+                if (total >= nsz) {
+                    u8* fd = *(u8**)(next + 8);
+                    u8* bk = *(u8**)(next + 0xC);
+                    *(u8**)(fd + 0xC) = bk;
+                    *(u8**)(bk + 0x8) = fd;
+                    merged = true;
+                }
+            }
+        }
+        if (!merged) {
+            u8* np = (u8*)fn_801EEB20(heap, nsz - 0xF);
+            if (np == NULL) return NULL;
+            u8* nc = np - 8;
+            u32 nsize = *(u32*)(np - 4) & ~3u;
+            if (nc == next) {
+                total = nsize + cur;
+            } else {
+                u32 bytes = cur - 4;
+                u32 words = bytes >> 2;
+                if (words > 9) {
+                    memcpy(np, p, bytes);
+                } else {
+                    *(s32*)(np + 0x0) = *(s32*)(p + 0x0);
+                    *(s32*)(np + 0x4) = *(s32*)(p + 0x4);
+                    *(s32*)(np + 0x8) = *(s32*)(p + 0x8);
+                    if (words > 4) {
+                        *(s32*)(np + 0xC)  = *(s32*)(p + 0xC);
+                        *(s32*)(np + 0x10) = *(s32*)(p + 0x10);
+                        if (words > 6) {
+                            *(s32*)(np + 0x14) = *(s32*)(p + 0x14);
+                            *(s32*)(np + 0x18) = *(s32*)(p + 0x18);
+                            if (words > 8) {
+                                *(s32*)(np + 0x1C) = *(s32*)(p + 0x1C);
+                                *(s32*)(np + 0x20) = *(s32*)(p + 0x20);
+                            }
+                        }
+                    }
+                }
+                fn_801EF070(heap, p);
+                return nc + 8;
+            }
+        }
+    }
+    // Trim: split off the tail when at least 0x10 bytes remain.
+    u32 rem = total - nsz;
+    if (rem < 0x10) {
+        u8* nx = c + total;
+        *(u32*)(c + 4) = (*(u32*)(c + 4) & 1) | total;
+        *(u32*)(nx + 4) |= 1;
+    } else {
+        u8* mid = c + nsz;
+        u8* after = mid + rem;
+        *(u32*)(c + 4) = (*(u32*)(c + 4) & 1) | nsz;
+        *(u32*)(mid + 4) = rem | 1;
+        *(u32*)(after + 4) |= 1;
+        fn_801EF070(heap, mid + 8);
+    }
+    return c + 8;
+}
+
+// 0x801EF6E8
+// Aligned allocation from a heap: alignment up to 16 uses the plain allocator; otherwise the
+// alignment is rounded up to a power of two, an over-sized block is allocated, and the front
+// (and tail) padding is split off and freed.
+void* Heap_AllocAligned(u8* heap, u32 align, u32 size) {
+    u32 need;
+    u8* mem;
+    u8* blk;
+    u8* aligned;
+    u8* tail;
+    u32 w;
+    u32 gap;
+    u32 rest;
+    u32 sz;
+    u32 pow;
+
+    if (align <= 0x10) {
+        return fn_801EEB20(heap, size);
+    }
+    if (align & (align - 1)) {
+        pow = 0x20;
+        while (pow < align) {
+            pow *= 2;
+        }
+        align = pow;
+    }
+    if (size >= (u32)-0x21) {
+        return NULL;
+    }
+    need = 0x10;
+    if (size + 0x13 >= 0x10) {
+        need = (size + 0x13) & ~0xFu;
+    }
+    mem = (u8*)fn_801EEB20(heap, need + align + 0x10);
+    if (mem == NULL) {
+        return NULL;
+    }
+    blk = mem - 8;
+    if ((uintptr_t)mem % align != 0) {
+        aligned = (u8*)(((uintptr_t)mem + align - 1) & -(intptr_t)align) - 8;
+        if ((uintptr_t)(aligned - blk) < 0x10) {
+            aligned += align;
+        }
+        w = *(u32*)(blk + 4);
+        gap = (u32)(aligned - blk);
+        rest = (w & ~3u) - gap;
+        if (w & 2) {
+            *(u32*)aligned = *(u32*)blk + gap;
+            *(u32*)(aligned + 4) = rest | 2;
+            return aligned + 8;
+        }
+        tail = aligned + rest;
+        *(u32*)(aligned + 4) = rest | 1;
+        *(u32*)(tail + 4) = *(u32*)(tail + 4) | 1;
+        *(u32*)(blk + 4) = (*(u32*)(blk + 4) & 1) | gap;
+        fn_801EF070(heap, blk + 8);
+        blk = aligned;
+    }
+    w = *(u32*)(blk + 4);
+    if (!(w & 2)) {
+        sz = w & ~3u;
+        if (sz > need + 0x10) {
+            tail = blk + need;
+            *(u32*)(tail + 4) = (sz - need) | 1;
+            *(u32*)(blk + 4) = (*(u32*)(blk + 4) & 1) | need;
+            fn_801EF070(heap, tail + 8);
+        }
+    }
+    return blk + 8;
+}
+
+// 0x801EF8DC
+// Initializes a heap record (size 0x394) over the block at base+0x10, once: sets the
+// block bounds and the "init" tag, then frees the whole block into the free list.
+// Returns 1 when it initialized, 0 when the heap was already set up.
+s32 HeapInit(u8* arg0, u8* arg1, u32 arg2) {
+    u8* start = arg1 + 0x10;
+    if (*(u32*)(arg0 + 0x390) == 0x696E6974u) return 0;
+
+    memset(arg0, 0, 0x394);
+    s32 size = (s32)arg2 - 0x10;
+    u8* end = start + size;
+    *(s32*)(arg0 + 0x380) = size;
+    *(u8**)(arg0 + 0x37C) = start;
+    *(u8**)(arg0 + 0x384) = end;
+    *(u8**)(arg0 + 0x388) = end;
+    *(u32*)(arg0 + 0x390) = 0x696E6974u;  // "init"
+    fn_801EF070(arg0, fn_801EEB20(arg0, 1));
+    return 1;
+}
+}

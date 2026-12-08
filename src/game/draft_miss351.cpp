@@ -10,7 +10,6 @@ void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, 
 s32     TriggerDoAction(void* action, void* a1, void* a2);                                         // 0x801E0054
 
 void    fn_801B3494(s32 word, f32 t);                                                              // 0x801B3494
-void    NodePool_Grow(u8* pool);                                                                     // 0x801EBAB8
 
 extern u8     gWorldState[];         // 0x803E6D00
 extern u8     lbl_80478470[];        // 0x80478470 (256 used flags)
@@ -85,32 +84,6 @@ u8* fn_801BC910(void) {
         }
     }
     return NULL;
-}
-
-// 0x801EB858
-// Sets up a fixed-block pool at pool: block size is at least 16 and rounded to 8-byte steps,
-// buf is the backing store, and the block count is (size - 4 - blockSize) / stride.
-// Then the free list is initialised by NodePool_Grow.
-void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size) {
-    s32 b = align;
-    s32 a = elemSize;
-    if (b < 0x10) b = 0x10;
-    if (a < 1) a = 1;
-    if (a < b) a = b;
-
-    *(u8*)(pool + 0x20) = 0;
-    *(void**)(pool + 0x24) = buf;
-    *(s32*)(pool + 0x8) = b;
-    u32 stride = ((u32)(a + b + 7)) & ~((u32)(b - 1));
-    *(s32*)(pool + 0x4) = (s32)(stride - 8);
-    *(s32*)(pool + 0x1C) = 0;
-    *(s32*)(pool + 0x18) = 0;
-    *(s32*)(pool + 0x10) = 0;
-    *(s32*)(pool + 0x14) = 0;
-    *(s32*)(pool + 0xC) = 0;
-    *(s32*)(pool + 0x0) = (s32)((size - 4 - (u32)b) / stride);
-    NodePool_Grow(pool);
-    return pool;
 }
 
 }  // extern "C"

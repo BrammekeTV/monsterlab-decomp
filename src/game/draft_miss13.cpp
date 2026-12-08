@@ -10,23 +10,12 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-void  CombatHud_SetLimbWidgetsFlag(s32 on);                                  // 0x800493A8
-void  fn_8004947C(void);                                    // 0x8004947C
-void  fn_80049494(void);                                    // 0x80049494
-
 u8*   BrainToss_FindNearestMeatChunk(u8* self);                                // 0x80080C5C
 s32   BrainTarget_ClassifyRing(u8* self, u8* pos);                       // 0x80083930
-void  fn_80139FD0(s32 on);                                  // 0x80139FD0
-void  fn_8013C444(s32 on);                                  // 0x8013C444
-void  Matchup_EnableHitBoxes(s32 on);                                  // 0x8013E264
-void  fn_8013EADC(s32 on);                                  // 0x8013EADC
 
 void* fn_801B50FC(u8* p);                                   // 0x801B50FC (returns the object's transform matrix)
 
 extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first word points at the world data)
-
-extern const u32 gEmitterIdHash[];         // 0x803881B4 (emitter id -> emitter hash)
-extern s32 gCurrentScreenHash;                 // 0x805F90D8 (current screen hash)
 
 }
 
@@ -39,29 +28,6 @@ static inline void MarkTransformDirty(u8* self) {
 }
 
 extern "C" {
-
-// 0x800523B8
-// Returns the emitter hash for effect id `effect`. Limbs 2 and 3 use a per-effect pair of hashes
-// (effects 0x1E..0x26, limb 3 gets the second one); other limbs index the emitter table.
-u32 EffectEmitter(void* db, s32 effect, s32 limb) {
-    (void)db;
-    if (limb != 3 && limb != 2) {
-        if (effect == -1 || effect >= 0x28) return 0;
-        return gEmitterIdHash[effect];
-    }
-    switch ((u32)(effect - 0x1E)) {
-    case 0: return limb != 3 ? 0xCE4CC037u : 0x163C6F3Eu;
-    case 1:
-    case 7:
-    case 8: return limb != 3 ? 0xFBDEF319u : 0xF913A97Bu;
-    case 2: return limb != 3 ? 0xD55155FFu : 0x16DBEE1Fu;
-    case 3: return limb != 3 ? 0xC0F0855Fu : 0x1C85365Du;
-    case 4: return limb != 3 ? 0x21EC130Fu : 0xA7D952F2u;
-    case 5: return limb != 3 ? 0xBACCDB01u : 0x1972162Fu;
-    case 6: return limb != 3 ? 0x0C9C52B7u : 0xCF16E957u;
-    default: return 0;
-    }
-}
 
 // 0x80083830
 // Returns 1 once the target is within a tiny squared distance of its destination (+0x274); then snaps to it.
@@ -175,40 +141,6 @@ void BrainHandUpdateHeldChunk(u32 /*0x5A*/ a0) {
     *(f32*)(dst + 0x14) = q2;
     *(f32*)(dst + 0x18) = q3;
     MarkTransformDirty(held);
-}
-
-// 0x80140B9C
-// Enables or disables hit boxes for the active screen (switch on its hash); the combat screen also
-// toggles combat HUD input.
-void SetHitBoxes(BOOL a0) {
-    s32 on = (a0 != 0) ? 1 : 0;
-    switch ((u32)gCurrentScreenHash) {
-    case 0xF5F0817Au:
-        FriendListHideFloaty(1);
-        fn_8013C444(on);
-        break;
-    case 0x9D31BDABu:
-        Matchup_EnableHitBoxes(on);
-        break;
-    case 0x13E20C39u:
-        fn_8013EADC(on);
-        break;
-    case 0x89CE136Au:
-        fn_80139FD0(on);
-        break;
-    case 0xE38C521Fu:
-        CombatHud_SetLimbWidgetsFlag(on);
-        if (on == 0) {
-            fn_8004947C();
-            CombatHUDDisableInput(0xAD4C5703u);
-        } else {
-            fn_80049494();
-            CombatHUDEnableInput();
-        }
-        break;
-    default:
-        break;
-    }
 }
 
 // 0x80146180

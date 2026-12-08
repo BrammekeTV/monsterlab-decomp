@@ -17,7 +17,6 @@ u32 RandomU32(void);                                       // 0x80143460
 s32 WorldGetPhase(void* world);                            // 0x800D83A8
 
 BOOL fn_800E6BD4(void);
-void SphereGraph_Construct(u8* p);                                   // 0x800DE5B4
 
 u32 Token_IsMoving(u8* a3);                                    // 0x80076B9C
 void SpawnTableUpdate(u8* p, f32 farg0);                        // 0x800D6E90
@@ -33,7 +32,6 @@ extern u8* gSpawnTable;                                   // global object point
 extern void* gSaveSystem;                                 // save block pointer
 extern u8 gScriptCtx[];                                  // level info block
 
-extern u8 lbl_8035FDF8[];                                  // vtable (address only)
 extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
 extern u8 lbl_80357368[];                                  // string
 extern f32 lbl_80347370[];                                 // float table
@@ -46,7 +44,6 @@ extern f32 lbl_805FE404;
 extern f64 lbl_805FE408;
 extern f32 lbl_805FE440;
 extern f32 lbl_805FE444;
-extern f32 lbl_805FE7B0;
 
 // 0x80026658
 void ShowCompletePuzzle(void) {
@@ -286,15 +283,6 @@ s32 PathCamera_RebuildSegments(u8* arg0, void* arg1, s32 arg2) {
     PathCamera_BuildSegments(arg0, arg1, arg2);
     vfn = *(s32 (**)(u8*))(*(u8**)arg0 + 0x94);
     return vfn(arg0);
-}
-
-// 0x800DEC28
-void CIDynamic_Construct(u8* arg0, void* arg1) {
-    *(void**)(arg0 + 0x0) = (void*)lbl_8035FDF8;
-    SphereGraph_Construct(arg0 + 0xC);
-    *(f32*)(arg0 + 0x50) = lbl_805FE7B0;
-    *(f32*)(arg0 + 0x34) = lbl_805FE7B0;
-    *(f32*)(arg0 + 0x3C) = lbl_805FE7B0;
 }
 
 }  // extern "C"

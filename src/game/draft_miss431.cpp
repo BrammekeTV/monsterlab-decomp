@@ -42,46 +42,4 @@ void fn_80156CDC(s32 idx, s32 flag, void** c, u32** out) {
     }
 }
 
-// Hue-to-channel helper for HslToColor (standard HSL conversion, t already offset).
-static inline f32 HslChan(f32 t, f32 p, f32 q) {
-    if (t < 0.0f) {
-        t += 1.0f;
-    }
-    if (t > 1.0f) {
-        t -= 1.0f;
-    }
-    if (6.0f * t < 1.0f) {
-        return p + t * (6.0f * (q - p));
-    }
-    if (2.0f * t < 1.0f) {
-        return q;
-    }
-    if (3.0f * t < 2.0f) {
-        return p + 6.0f * ((0.6666667f - t) * (q - p));
-    }
-    return p;
-}
-
-// 0x8014B1A8
-// HSL (h, s, l fractions) -> packed color 0xAARRGGBB-style word: alpha 0xFF in the top byte,
-// then the bytes of the three channels (r from h+1/3, g from h, b from h-1/3).
-u32 HslToColor(f32 h, f32 s, f32 l) {
-    f32 r, g, b;
-    if (s == 0.0f) {
-        r = g = b = 255.0f * l;
-    } else {
-        f32 q;
-        if (l < 0.5f) {
-            q = l * (1.0f + s);
-        } else {
-            q = (l + s) - (s * l);
-        }
-        f32 p = (2.0f * l) - q;
-        r = 255.0f * HslChan(0.33333334f + h, p, q);
-        g = 255.0f * HslChan(h, p, q);
-        b = 255.0f * HslChan(h - 0.33333334f, p, q);
-    }
-    return 0xFF000000u | ((u32)(u8)(s32)b << 16) | ((u32)(u8)(s32)g << 8) | (u32)(u8)(s32)r;
-}
-
 }  // extern "C"

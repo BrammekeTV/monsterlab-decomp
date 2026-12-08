@@ -53,8 +53,6 @@ s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE4
 s32    FSMTransition_AllowsState(u8* a, s32 b);                                // 0x801BC4C4
 
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
-void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20
-void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070
 
 void   fn_80147988(void* cb);                                    // 0x80147988
 
@@ -75,7 +73,7 @@ s32    AXARTInit(void);                                        // 0x80263F18
 s32    AXARTSet3DDopplerScale(f32 a);                                       // 0x80264CC8
 s32    AXARTSet3DDistanceScale(f32 a);                                       // 0x80264CD0
 u8     SCGetSoundMode(void);                                        // 0x8026AC14
-void*  memcpy(void* d, const void* s, size_t n);
+
 void*  memset(void* p, int c, unsigned long n);
 void   operator_delete(void* p);                                 // 0x801D426C
 }
@@ -280,103 +278,6 @@ u8* fn_801E7BC4(u8* p, s32 del) {
         if (del > 0) operator_delete(p);
     }
     return p;
-}
-
-// 0x801EF484
-// Heap realloc (dlmalloc-style chunks: size|flags word at -4 of the payload): returns p when
-// it already fits, grows in place into the top chunk or a free neighbour, otherwise allocates a
-// new block, copies and frees the old one. NULL p allocates; NULL when the size is too large
-// or the chunk is flagged 2.
-void* Heap_Realloc(u8* heap, u8* p, u32 size) {
-    if (p == NULL) return fn_801EEB20(heap, size);
-    if (size >= 0xFFFFFFDFu) return NULL;
-    u32 need = size + 0x13;
-    u32 nsz = 0x10;
-    if (need >= 0x10) nsz = need & ~0xFu;
-    u32 hdr = *(u32*)(p - 4);
-    u8* c = p - 8;
-    u32 cur = hdr & ~3u;
-    if (hdr & 2) return NULL;
-    u32 total;
-    if (cur >= nsz) {
-        total = cur;
-    } else {
-        u8* top = *(u8**)(heap + 0x30);
-        u8* next = c + cur;
-        if (next == top) {
-            u32 sum = cur + (*(u32*)(next + 4) & ~3u);
-            if (sum >= nsz + 0x10) {
-                *(u32*)(c + 4) = (hdr & 1) | nsz;
-                u8* nt = c + nsz;
-                *(u8**)(heap + 0x30) = nt;
-                *(u32*)(nt + 4) = (sum - nsz) | 1;
-                return c + 8;
-            }
-        }
-        bool merged = false;
-        if (next != top) {
-            u32 nh = *(u32*)(next + 4);
-            u8* nn = next + (nh & ~1u);
-            if (!(*(u32*)(nn + 4) & 1)) {
-                total = cur + (nh & ~3u);
-                if (total >= nsz) {
-                    u8* fd = *(u8**)(next + 8);
-                    u8* bk = *(u8**)(next + 0xC);
-                    *(u8**)(fd + 0xC) = bk;
-                    *(u8**)(bk + 0x8) = fd;
-                    merged = true;
-                }
-            }
-        }
-        if (!merged) {
-            u8* np = (u8*)fn_801EEB20(heap, nsz - 0xF);
-            if (np == NULL) return NULL;
-            u8* nc = np - 8;
-            u32 nsize = *(u32*)(np - 4) & ~3u;
-            if (nc == next) {
-                total = nsize + cur;
-            } else {
-                u32 bytes = cur - 4;
-                u32 words = bytes >> 2;
-                if (words > 9) {
-                    memcpy(np, p, bytes);
-                } else {
-                    *(s32*)(np + 0x0) = *(s32*)(p + 0x0);
-                    *(s32*)(np + 0x4) = *(s32*)(p + 0x4);
-                    *(s32*)(np + 0x8) = *(s32*)(p + 0x8);
-                    if (words > 4) {
-                        *(s32*)(np + 0xC)  = *(s32*)(p + 0xC);
-                        *(s32*)(np + 0x10) = *(s32*)(p + 0x10);
-                        if (words > 6) {
-                            *(s32*)(np + 0x14) = *(s32*)(p + 0x14);
-                            *(s32*)(np + 0x18) = *(s32*)(p + 0x18);
-                            if (words > 8) {
-                                *(s32*)(np + 0x1C) = *(s32*)(p + 0x1C);
-                                *(s32*)(np + 0x20) = *(s32*)(p + 0x20);
-                            }
-                        }
-                    }
-                }
-                fn_801EF070(heap, p);
-                return nc + 8;
-            }
-        }
-    }
-    // Trim: split off the tail when at least 0x10 bytes remain.
-    u32 rem = total - nsz;
-    if (rem < 0x10) {
-        u8* nx = c + total;
-        *(u32*)(c + 4) = (*(u32*)(c + 4) & 1) | total;
-        *(u32*)(nx + 4) |= 1;
-    } else {
-        u8* mid = c + nsz;
-        u8* after = mid + rem;
-        *(u32*)(c + 4) = (*(u32*)(c + 4) & 1) | nsz;
-        *(u32*)(mid + 4) = rem | 1;
-        *(u32*)(after + 4) |= 1;
-        fn_801EF070(heap, mid + 8);
-    }
-    return c + 8;
 }
 
 // 0x801FCFB4

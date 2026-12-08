@@ -54,35 +54,6 @@ void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 v
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
 }
 
-// 0x8016056C
-// Looks up a handle in a 32-slot table (0x1C-byte entries, slot = handle & 0x1F, entry word 0 must
-// equal the handle). For a type-1 entry, copies the 3 floats of v to +0x10 and sets the dirty flag
-// +0xC when they differ. Returns the entry or NULL.
-u8* EffectHandlePool_Find(u8* table, s32 handle, f32* v) {
-    u8* e;
-    if (handle == 0) {
-        e = NULL;
-    } else {
-        e = table + ((u32)handle & 0x1F) * 0x1C;
-        if (*(u32*)e != (u32)handle) {
-            e = NULL;
-        }
-    }
-    if (e == NULL) return e;
-    if (*(s16*)(e + 0x4) != 1) return e;
-    if (*(f32*)(e + 0x10) == v[0] && *(f32*)(e + 0x14) == v[1] && *(f32*)(e + 0x18) == v[2]) {
-        return e;
-    }
-    f32 x = v[0];
-    f32 y = v[1];
-    f32 z = v[2];
-    *(f32*)(e + 0x10) = x;
-    *(f32*)(e + 0x14) = y;
-    *(f32*)(e + 0x18) = z;
-    *(s32*)(e + 0xC) = 1;
-    return e;
-}
-
 // 0x80202EFC
 // Pad connect result callback: result 0 resets the channel record (state 1 -> 2) and requests the
 // next step via WPADControlSpeaker; any other result except -1 queues a deferred retry (lbl_805FBAC8..D0).

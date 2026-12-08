@@ -1166,3 +1166,98 @@ extern "C" void Vec3FromXY(u8* a3, f32 f1, f32 f2) {
     *(f32*)(a3 + 0x4) = f2;
     *(f32*)(a3 + 0x8) = t0;
 }
+
+extern "C" {
+f32    sqrtf(f32 x);                                    // MSL
+
+extern f32 lbl_805FFDF0;
+}
+
+extern f32 lbl_805FD304;
+
+// 0x800544B8
+extern "C" void ScalarSub(u8* dst, u8* a, u8* b) {
+    *(f32*)dst = *(f32*)a - *(f32*)b;
+}
+
+// 0x800544CC
+extern "C" void ScalarSetOne(u8* a3) {
+    f32 t0 = lbl_805FD304;
+    *(f32*)(a3 + 0x0) = t0;
+}
+
+// 0x80054840
+extern "C" void ScalarCopy(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
+}
+
+// 0x800548EC
+extern "C" f32 ScalarGet(u8* a3) {
+    return *(f32*)(a3 + 0x0);
+}
+
+// 0x80058BD4
+extern "C" void ScalarReciprocal(u8* dst, u8* a) {
+    *(f32*)dst = lbl_805FD304 / *(f32*)a;
+}
+
+// 0x80144F78
+// Stores the absolute value of the float at a4 in a3.
+extern "C" void ScalarAbs(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x0) = fabsf(*(f32*)(a4 + 0x0));
+}
+
+// 0x8016EB24
+extern "C" void ScalarNegate(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x0) = -*(f32*)(a4 + 0x0);
+}
+
+extern "C" {
+// 0x8016F740
+// Returns 1 when *a >= *b (fcmpo, then cror eq,gt,eq), 0 otherwise.
+s32 ScalarGreaterEqual(f32* a, f32* b) {
+    return (s32)(*a >= *b);
+}
+}
+
+// 0x8016F784
+extern "C" void ScalarDiv(u8* dst, u8* a, u8* b) {
+    *(f32*)dst = *(f32*)a / *(f32*)b;
+}
+
+// Smaller of two floats (the second when they compare equal), stored and returned.
+// 0x801CE720
+extern "C" f32 ScalarMin(u8* a3, u8* a4, u8* a5) {
+    f32 a = *(f32*)a4;
+    f32 b = *(f32*)a5;
+    f32 r = (a >= b) ? b : a;
+    *(f32*)a3 = r;
+    return r;
+}
+
+// Larger of two floats (the second when they compare equal), stored and returned.
+// 0x801CE76C
+extern "C" f32 ScalarMax(u8* a3, u8* a4, u8* a5) {
+    f32 a = *(f32*)a4;
+    f32 b = *(f32*)a5;
+    f32 r = (a <= b) ? b : a;
+    *(f32*)a3 = r;
+    return r;
+}
+
+// 0x801CE78C
+extern "C" void ScalarAdd(u8* dst, u8* a, u8* b) {
+    *(f32*)dst = *(f32*)a + *(f32*)b;
+}
+
+extern "C" {
+// 0x801CE7A0
+void ScalarSqrt(f32* arg0, f32* arg1) {
+    f32 x = *arg1;
+    f32 r = lbl_805FFDF0;
+    if (x > lbl_805FFDF0) {
+        r = sqrtf(x);
+    }
+    *arg0 = r;
+}
+}

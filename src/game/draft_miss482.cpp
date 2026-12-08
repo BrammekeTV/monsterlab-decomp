@@ -6,11 +6,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Globals defined in C++ files use C++ linkage (see small_8019.cpp, ai_states.cpp).
-extern "C++" void* gEventMgr;       // 0x805FB6C8
-
-extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
-
 extern f32 lbl_80346BD0[];          // 0x80346BD0 (per-ray-result float table)
 
 extern f32 lbl_805FE0B0;            // 0x805FE0B0 (lower clamp)
@@ -26,25 +21,16 @@ extern f32 lbl_80600100;            // 0x80600100 (half turn, added for x > 0, y
 extern f32 lbl_80600104;            // 0x80600104 (negative half turn, added for x <= 0, y < 0)
 
 typedef f32 (*VFnObjRetF32)(u8*);
-typedef u8* (*VFnObjRetPtr)(u8*);
 
 extern "C" {
 
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
-s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);          // 0x80209E70
 s32   Experiment_GetGrade(void* ray);                                         // 0x80070458
-u32   RandomU32(void);                                                 // 0x80143460
 
 f64   fn_8033E8EC(f64 x);                                              // atan
 
-u8*   fn_8006FBDC(void);                                               // 0x8006FBDC
-void  fn_800A17A0(u8* p);                                              // 0x800A17A0
 void  GrowJuice_SendEventOnce(u8* obj, u32 hash);                                  // 0x800A7D88
 void  GrowJuiceHeart_UpdateStage(u8* p);                                              // 0x800B1D98
 s32   GrowJuiceHeart_TestHitPoint(u8* p, u8* a4, f32* a5);                              // 0x800B1AD0
-
-void* MemAllocCounted(s32 n);                                              // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                            // 0x80209814
 
 }
 
@@ -73,25 +59,6 @@ s32 fn_8009C134(u8* arg0, u8* arg1) {
     return 0;
 }
 
-// 0x800A5ED8
-// Sets the two active flag bytes, marks the child objects, sets bit 0x600000 in +0x15C,
-// sets a random prop state and marks flag +0x266.
-void BuzzsawObstacle_Activate(u8* arg0) {
-    *(u8*)(arg0 + 0x264) = 1;
-    *(u8*)(arg0 + 0x265) = 1;
-    if ((*(VFnObjRetPtr*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-        u8* t = (*(VFnObjRetPtr*)(*(u8**)arg0 + 0xC))(arg0);
-        *(s32*)(t + 0x8) |= 2;
-    }
-    {
-        u8* t2 = *(u8**)(arg0 + 0x4);
-        *(s32*)(t2 + 0x20) |= 2;
-    }
-    *(s32*)(arg0 + 0x15C) |= 0x600000;
-    SetPropState(arg0, (u32)RandomU32() % (u32)*(s32*)(arg0 + 0x1A4), 0);
-    *(u8*)(arg0 + 0x266) = 1;
-}
-
 // 0x801F60F8
 // atan2-style angle of (farg0, farg1): returns a quarter turn when farg1 is about zero, otherwise
 // atan(farg0 / farg1) corrected into the right quadrant.
@@ -115,26 +82,6 @@ f32 Atan2Safe(f32 farg0, f32 farg1) {
         return lbl_80600104 + var;
     }
     return var;
-}
-
-// 0x800A6304
-// Clears flag +0x265, sets prop state 2, runs the two update calls, sends the event 0xA768564F to
-// the event manager, creates the voice SFX handle once, and plays sound 0x9904AB9B.
-void BuzzsawGate_OnBladeContact(u8* arg0) {
-    void* var;
-
-    *(u8*)(arg0 + 0x265) = 0;
-    SetPropState(arg0, 2U, 0);
-    fn_800A17A0(fn_8006FBDC());
-    EventSend(gEventMgr, arg0, NULL, 0xA768564FU, 0, 0, 1, 0);
-    if (gVoiceSfxHandle == NULL) {
-        var = MemAllocCounted(1);
-        if (var != NULL) {
-            var = AudioListeners_Reset(var);
-        }
-        gVoiceSfxHandle = var;
-    }
-    PlaySound(0x9904AB9BU, 0, 0, 0, 0, 0);
 }
 
 // 0x800B1A20

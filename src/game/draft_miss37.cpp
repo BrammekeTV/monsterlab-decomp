@@ -27,7 +27,6 @@ void* fn_80123364(u8* p, s32 del);               // 0x80123364
 void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 void fn_8032F358(void* obj, void* cb);           // 0x8032F358
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
-s32 ZoneSlot_Release(u8* world, s32 slot);                        // 0x80138380
 
 s32 SaveCurrentScoreSlot(u8* s);                 // 0x802255FC
 
@@ -151,12 +150,6 @@ s32 SaveManager_SelectFirstEmptySlot(void) {
     }
     __destroy_arr(buf + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
     return 0;
-}
-
-// 0x80131C28
-// Releases the zone slot (tail call).
-s32 ReleaseZoneSlot(u8* world, s32 slot) {
-    return ZoneSlot_Release(world, slot);
 }
 
 }  // extern "C"
