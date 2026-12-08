@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "17:41",
+   "text": "At 16:9, things at the left and right edges of the castle, menu and village views no longer vanish too early: the game now checks visibility against the full widened view (#557). Naming batches 65 to 67 named 131 more functions in the Wii Remote's Bluetooth stack (#556)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "17:11",
    "text": "The Stitch-O-Matic works on PC: the minigame no longer crashes on loading or partway through, the wound now scrolls and the stitching guides appear. These were mistakes in our own rebuilt code, now matched to the original. The scripted playthrough goes into the Bio-Chamber, wins it and gets Root Legs, passing 147 stages (#554). The full playthrough also runs again in one go: it now stays within the savestate limit (#555)."
   },
