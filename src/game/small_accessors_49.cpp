@@ -27,7 +27,7 @@ extern "C" void TriggerEndCamera(u8*, int);
 extern "C" void WorldSendEvent(void*, s32, int, int, int);
 
 extern "C" void UpperBodyAnims_ClearAll(u8*, u8*);
-extern "C" void fn_801C9D74(u8*);
+extern "C" void ParticleEffectMgr_DetachAll(u8*);
 
 extern s32 lbl_805FB02C;
 extern u8 gGame[];
@@ -385,7 +385,7 @@ void AddCastleCamera(u32 a3, u32 a4) {  // lint:ok EventTargetList_Add result is
 
 // 0x800E9A30
 void RemoveAllParticles(void) {
-    fn_801C9D74(gParticleEffectMgr);
+    ParticleEffectMgr_DetachAll(gParticleEffectMgr);
 }
 
 // 0x800EC890

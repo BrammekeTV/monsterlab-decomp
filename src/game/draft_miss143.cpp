@@ -25,7 +25,7 @@ void  Vec3Dot(f32* out, const Vec3* a, const Vec3* b);
 BOOL  ScalarLess(const f32* a, const f32* b);
 void  ScalarZero(f32* out);
 s32   VideoIsPal50(RendVideo* video);                                 // 0x8015DE24
-void  fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);           // 0x8005A244 (cross)
+void  Vec3CrossNormalized(Vec3* out, const Vec3* a, const Vec3* b);           // 0x8005A244 (cross)
 BOOL  fn_80058BE8(const f32* a, const f32* b);                        // 0x80058BE8 (a < b)
 void  fn_800636A0(void);                                              // 0x800636A0 (no-op scalar ctor)
 void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);                // 0x800676E0 (normalize, length out)
@@ -245,43 +245,43 @@ void Basis_Orthonormalize(f32* basis) {
                 fn_80144F78((u8*)&a2, (u8*)&d2);
                 if (ScalarLess(&a0, &a1) != 0) {
                     if (ScalarLess(&a0, &a2) != 0) {
-                        fn_8005A244(&tmp, &v1, &v2);
+                        Vec3CrossNormalized(&tmp, &v1, &v2);
                         Vec3Copy(&v0, &tmp);
-                        fn_8005A244(&tmp, &v0, &v1);
+                        Vec3CrossNormalized(&tmp, &v0, &v1);
                         Vec3Copy(&v2, &tmp);
                     } else {
-                        fn_8005A244(&tmp, &v0, &v1);
+                        Vec3CrossNormalized(&tmp, &v0, &v1);
                         Vec3Copy(&v2, &tmp);
-                        fn_8005A244(&tmp, &v2, &v0);
+                        Vec3CrossNormalized(&tmp, &v2, &v0);
                         Vec3Copy(&v1, &tmp);
                     }
                 } else if (ScalarLess(&a1, &a2) != 0) {
-                    fn_8005A244(&tmp, &v2, &v0);
+                    Vec3CrossNormalized(&tmp, &v2, &v0);
                     Vec3Copy(&v1, &tmp);
-                    fn_8005A244(&tmp, &v1, &v2);
+                    Vec3CrossNormalized(&tmp, &v1, &v2);
                     Vec3Copy(&v0, &tmp);
                 } else {
-                    fn_8005A244(&tmp, &v0, &v1);
+                    Vec3CrossNormalized(&tmp, &v0, &v1);
                     Vec3Copy(&v2, &tmp);
-                    fn_8005A244(&tmp, &v2, &v0);
+                    Vec3CrossNormalized(&tmp, &v2, &v0);
                     Vec3Copy(&v1, &tmp);
                 }
             } else {
-                fn_8005A244(&tmp, &v0, &v1);
+                Vec3CrossNormalized(&tmp, &v0, &v1);
                 Vec3Copy(&v2, &tmp);
-                fn_8005A244(&tmp, &v2, &v0);
+                Vec3CrossNormalized(&tmp, &v2, &v0);
                 Vec3Copy(&v1, &tmp);
             }
         } else {
-            fn_8005A244(&tmp, &v2, &v0);
+            Vec3CrossNormalized(&tmp, &v2, &v0);
             Vec3Copy(&v1, &tmp);
-            fn_8005A244(&tmp, &v1, &v2);
+            Vec3CrossNormalized(&tmp, &v1, &v2);
             Vec3Copy(&v0, &tmp);
         }
     } else {
-        fn_8005A244(&tmp, &v1, &v2);
+        Vec3CrossNormalized(&tmp, &v1, &v2);
         Vec3Copy(&v0, &tmp);
-        fn_8005A244(&tmp, &v0, &v1);
+        Vec3CrossNormalized(&tmp, &v0, &v1);
         Vec3Copy(&v2, &tmp);
     }
     Vec3Copy((Vec3*)basis, &v0);

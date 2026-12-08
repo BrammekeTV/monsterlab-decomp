@@ -34,9 +34,9 @@ s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
 
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 
-void   fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
+void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                           // 0x801C83AC
 
-void   fn_801EBAB8(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
+void   NodePool_Grow(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
 
 }
 
@@ -192,14 +192,14 @@ u8* NodePool_Construct(u8* arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     *(s32*)(arg0 + 0x14) = 0;
     *(s32*)(arg0 + 0xC) = 0;
     *(s32*)(arg0 + 0x28) = -1;
-    fn_801EBAB8(arg0);
+    NodePool_Grow(arg0);
     return arg0;
 }
 
 // 0x801EB94C
 // Pool allocate: takes the head of the free list (of the parent pool at +0x18 when set), links it at
 // the tail of the used list and returns its payload (node + 8), or NULL when exhausted.
-void* fn_801EB94C(void* p) {
+void* NodePool_AllocItem(void* p) {
     u8* arg0 = (u8*)p;
     u8* src = *(u8**)(arg0 + 0x18);
     if (src == NULL) {
@@ -207,7 +207,7 @@ void* fn_801EB94C(void* p) {
     }
     if (*(u8**)(src + 0x10) == NULL) {
         if (*(u8*)(arg0 + 0x20) != 0) {
-            fn_801EBAB8(src);
+            NodePool_Grow(src);
         } else {
             return NULL;
         }
@@ -242,7 +242,7 @@ void AttachedEffects_ReleaseRecord(u8* arg0, s32 arg1) {
         for (s32 i = 0; i < 8; i++) {
             u8* h = *(u8**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x88);
             if (h != NULL) {
-                fn_801C83AC(gParticleEffectMgr, h);
+                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, h);
                 *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x88) = NULL;
                 *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x68) = NULL;
                 *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0xA8) = NULL;

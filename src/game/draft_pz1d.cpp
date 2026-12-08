@@ -116,7 +116,7 @@ u8* FadeToOverlayAlphaTask_InitRecord(u8* arg0, u32 a3, f32 a1, f32 a2) {
 // (+0x10 = 0x69696969). Otherwise allocates a block (ObjAlloc if +0x28 == -2, else MemAllocDefault,
 // unless +0x24 already holds one), chains it at +0x1C, aligns the first slot to the element
 // alignment (+8), and links `count` (+0) slots of size +4 (+8 header) into a doubly linked list.
-void fn_801EBAB8(u8* arg0) {
+void NodePool_Grow(u8* arg0) {
     if (*(s32*)(arg0 + 0x18) != 0) {
         *(u32*)(arg0 + 0x10) = 0x69696969;
         return;

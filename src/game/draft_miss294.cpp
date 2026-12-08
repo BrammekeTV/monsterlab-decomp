@@ -30,7 +30,7 @@ void ShadowDepthTest_Enable(void);                                    // 0x80154
 void fn_801542DC(void);                                    // 0x801542DC
 void ShadowDepthWrite_Enable(void);                                    // 0x80154318
 s32  DisplayList_BytesWritten(void* p);                                 // 0x8015BA30
-u8*  fn_80142500(void* p);                                 // 0x80142500
+u8*  TimeStamp_SetNow(void* p);                                 // 0x80142500
 void fn_801214DC(void* p);                                 // 0x801214DC
 void fn_801214E0(void);                                 // 0x801214E0
 void EffectManager_Update(u8* arg0, f32 dt);                                // 0x80161A28
@@ -176,7 +176,7 @@ void fn_8000A6AC(void) {
         RendBudgetCheck();
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 0);
         if ((s8)lbl_805FAE71 == 0) {
-            fn_80142500(lbl_805FAE78);
+            TimeStamp_SetNow(lbl_805FAE78);
             lbl_805FAE71 = 1;
         }
         f32 frameDt = TimerReset(lbl_805FAE78);

@@ -8,7 +8,7 @@ extern "C" {
 void  AnimActor_PlayClip(u8* obj, u8* entry, s32 a, s32 b, f32 c, f32 d);  // 0x8018B2CC
 void  Lightning_DisplaceBolt(u8* node, s32 a, s32 b, f32 scale);               // 0x801BCD88
 u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u8* parent);     // 0x801BEDBC
-void* fn_801EB94C(void* p);                                         // 0x801EB94C
+void* NodePool_AllocItem(void* p);                                         // 0x801EB94C
 u32   RandomU32(void);                                              // 0x80143460
 
 s32   FileStream_Open(u8* file, const char* name, const char* mode);   // 0x80146808
@@ -129,7 +129,7 @@ u8* Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s
     if (e1 == NULL) return node;
     if (arg5 == 0 && *(s32*)(e1 + 0x60) != 0) return NULL;
 
-    node = (u8*)fn_801EB94C(*(void**)(e1 + 0x68));
+    node = (u8*)NodePool_AllocItem(*(void**)(e1 + 0x68));
     if (node == NULL) return node;
 
     LightningBolt_Construct(node, e1, arg2, arg3, 1, e2);

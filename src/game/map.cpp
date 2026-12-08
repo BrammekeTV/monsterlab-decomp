@@ -390,7 +390,7 @@ extern u8 lbl_803E9FA8[];  // 0x803E9FA8 (vec3 global)
 typedef s32 (*VFnGet)(u8*);
 
 extern "C" {
-void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                           // 0x801C83AC
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0; 4th arg is a pointer in the asm
 
@@ -1254,12 +1254,12 @@ u32 PathGetExits(PathFollower* arg0, int arg1) {
 }
 
 // 0x800D5B1C
-// Clears the effect slot at sub+0x50 (releasing it through fn_801C83AC) and spawns an effect at the given position.
+// Clears the effect slot at sub+0x50 (releasing it through ParticleEffectMgr_ReleaseGroup) and spawns an effect at the given position.
 void PathSpawnNodeEffect(u8* arg0, s32 arg1, f32* arg2) {
     u8* sub = *(u8**)(*(u8**)arg0 + 0x14);
     if (sub != NULL) {
         if (*(u8**)(sub + 0x50) != NULL) {
-            fn_801C83AC(gParticleEffectMgr, *(u8**)(sub + 0x50));
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(sub + 0x50));
             *(s32*)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = 0;
         }
         f32 vec[4];
@@ -1301,7 +1301,7 @@ void PathSetNodeLoopEffect(u8* arg0, s32 arg1) {
         } else if (arg1 == 0) {
             u8* handle = *(u8**)(rec + 0x50);
             if (handle != NULL) {
-                fn_801C83AC(gParticleEffectMgr, handle);
+                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, handle);
                 *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
             }
         }

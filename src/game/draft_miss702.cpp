@@ -28,7 +28,7 @@ void Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);
 u8* fn_800526DC(u8* a3);
 u32 fn_80053ACC(u8* c, s32 mask);
 void Entity_Dynamic_Update(u8* p, f32 t, s32 flag);
-u8* fn_800633D4(u8* attachment);
+u8* LightAttachToZoneWorld(u8* attachment);
 void fn_800645AC(u8* a3, u8* a4);
 void Projectile_UpdateNode(u8* arg0, f32 dt);
 void Projectile_OrientToVelocity(u8* p);
@@ -69,7 +69,7 @@ void Projectile_Update(u8* arg0, f32 dt) {
     if (*(void**)(arg0 + 0x25C) != NULL) {
         u8* a = fn_800526DC(arg0);
         fn_800645AC(*(u8**)(arg0 + 0x25C), a);
-        fn_800633D4(*(u8**)(arg0 + 0x25C));
+        LightAttachToZoneWorld(*(u8**)(arg0 + 0x25C));
     }
 
     if (*(s32*)(arg0 + 0x234) != 0 || *(s32*)(arg0 + 0x238) != 0) {

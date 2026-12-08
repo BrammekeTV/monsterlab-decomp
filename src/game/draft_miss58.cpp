@@ -24,7 +24,7 @@ void  WeldingPlate_StampMask(u8* a, u8* st, u8* b, u8* c);                     /
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
 
-void  fn_801C83AC(u8* mgr, u8* item);                               // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                               // 0x801C83AC
 void  operator_delete(void* p);                                     // 0x801D426C
 void  SpawnTableSpawnMonster(u8* tbl, s32 idx);                                // 0x800D795C
 void   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AFB4
@@ -320,7 +320,7 @@ void fn_800D59F4(u8* arg0, s32 arg1) {
     } else if (arg1 == 0) {
         u8* fx = *(u8**)(obj + 0x50);
         if (fx != NULL) {
-            fn_801C83AC(gParticleEffectMgr, fx);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, fx);
             *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
         }
     }

@@ -34,7 +34,7 @@ void  fn_801E74AC(u8* pool);                                  // 0x801E74AC
 void  fn_801E7574(u8* pool);                                  // 0x801E7574
 void  fn_801EB6E0(void);                                      // 0x801EB6E0
 void  fn_801EB908(u8* p, u8* src);                            // 0x801EB908
-void  fn_801EBC74(u8* a, void* fn, u8* entry);                // 0x801EBC74
+void  NodePool_ForEachFree(u8* a, void* fn, u8* entry);                // 0x801EBC74
 
 extern u8   gGame[];                // 0x803B53A0
 extern u8   lbl_803C2A00[];         // 0x803C2A00
@@ -151,7 +151,7 @@ s32 GameSession_Start(void* p) {
     LoadingScreenTick(0, lbl_805FC638);
     LoadingScreenTick(0, lbl_805FC638);
     fn_801BC870();
-    fn_801EBC74(*(u8**)(gEffectEntryList + 0x4), (void*)fn_80007C20, NULL);
+    NodePool_ForEachFree(*(u8**)(gEffectEntryList + 0x4), (void*)fn_80007C20, NULL);
 
     // drain the ring queue (head +0x5C, tail +0x60, capacity +0x64)
     *(s32*)(a + 0x50) = 0;

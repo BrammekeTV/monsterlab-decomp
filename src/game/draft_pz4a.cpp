@@ -6,7 +6,7 @@ extern "C" {
 void HudUpdateScreens(void* screens, f32 dt);                   // 0x801BB5BC
 void OSReport(const char* fmt, ...);
 
-u64  fn_801425DC(u8* timer);                                    // 0x801425DC (64-bit timer read)
+u64  TimeStamp_ElapsedMicros(u8* timer);                                    // 0x801425DC (64-bit timer read)
 void Rend_ResetFrameState(s32 a);                                        // 0x8015BBC0
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);                                    // 0x8015E7C8
 void InputBlockUpdate(u8* p, f32 dt);                                      // 0x801B9278 (arg = *(hud + 4))
@@ -68,13 +68,13 @@ void fn_801ACBEC(u8* hud, f32 dt) {
 void PlayTimeStopwatch_Toggle(s32 enable) {
     if (enable != 0) {
         if (gPlayTimeRunning == 0) {
-            u64 t = fn_801425DC(gPlayTimeTimer);
+            u64 t = TimeStamp_ElapsedMicros(gPlayTimeTimer);
             gPlayTimeStartLo = (u32)t;
             gPlayTimeStartHi = (u32)(t >> 32);
             gPlayTimeRunning = (u8)enable;
         }
     } else if (gPlayTimeRunning != 0) {
-        u64 t = fn_801425DC(gPlayTimeTimer);
+        u64 t = TimeStamp_ElapsedMicros(gPlayTimeTimer);
         u64 start = ((u64)gPlayTimeStartHi << 32) | (u64)gPlayTimeStartLo;
         u64 total = ((u64)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
         total += t - start;

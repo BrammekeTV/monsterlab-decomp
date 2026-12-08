@@ -17,7 +17,7 @@ void   operator_delete(void* p);                               // 0x801D426C
 s32 TriggerDoAction(void* action, void* a1, void* a2);      // 0x801E0054 (three arguments in the asm)
 u32    AttachedEffects_FindRecord(u8* p, u32 hash);                           // 0x801EC880
 void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);                            // 0x801ECFA0
-void   fn_801C83AC(u8* mgr, u8* item);                         // 0x801C83AC
+void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                         // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
 void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);                         // 0x801ACCA0
 void   CharacterAttackCollide(u8* obj, u8* other, s32 flag);              // 0x80055E38
@@ -186,13 +186,13 @@ extern "C" void CharacterHideQuestGiverEffect(u8* self, s32 clear) {
 }
 
 // 0x800598E8
-// If self+0x15C holds an item, hands it to the effect manager gParticleEffectMgr (fn_801C83AC
+// If self+0x15C holds an item, hands it to the effect manager gParticleEffectMgr (ParticleEffectMgr_ReleaseGroup
 // when flag != 0, else fn_801C849C) and clears the slot.
 extern "C" void CharacterRemoveParticleEffect(u8* self, s32 flag) {
     u8* item = *(u8**)(self + 0x15C);
     if (item != 0) {
         if (flag != 0) {
-            fn_801C83AC(gParticleEffectMgr, item);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         } else {
             fn_801C849C(gParticleEffectMgr, item);
         }

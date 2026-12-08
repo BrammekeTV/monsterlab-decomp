@@ -22,7 +22,7 @@ void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);                 
 s32  EffectBeam_Start(u8* a);                                                                     // 0x801C5C60
 void EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b);                                                   // 0x801C5C74
 
-void fn_801C83AC(u8* mgr, u8* item);                                                         // 0x801C83AC
+void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                                         // 0x801C83AC
 s32  AttachedEffects_FindRecord(u8* p, u32 hash);                                                           // 0x801EC880
 void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                                            // 0x801ECFA0
 void* memset(void* p, int c, unsigned long n);
@@ -156,7 +156,7 @@ void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
         *(s32*)(p + 0x60C) = -1;
         *(f32*)(p + 0x6D0) = zero;
         if (fx != NULL) {
-            fn_801C83AC(gParticleEffectMgr, fx);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, fx);
             *(u8**)(p + 0x15C) = NULL;
         }
     }

@@ -585,7 +585,7 @@ extern u8 lbl_803C49A8[];
 
 extern u8 sDiscErrorTimer[];
 
-u8* fn_80142500(void* p);                                    // 0x80142500
+u8* TimeStamp_SetNow(void* p);                                    // 0x80142500
 
 s32    fn_8026829C(u32* freeBlocks, u32* freeInodes);            // 0x8026829C
 
@@ -770,12 +770,12 @@ static void CheckCounterBadge(u8* s, s32 id, s32 tuning, s32 count) {
 
 extern "C" {
 // 0x80010FF4
-// Sets the 3-float state block lbl_803C49A8 (c1, c2, c1), then tail-calls fn_80142500 on sDiscErrorTimer.
+// Sets the 3-float state block lbl_803C49A8 (c1, c2, c1), then tail-calls TimeStamp_SetNow on sDiscErrorTimer.
 u8* fn_80010FF4(void) {
     *(f32*)(lbl_803C49A8 + 0x0) = lbl_805FC6C4;
     *(f32*)(lbl_803C49A8 + 0x4) = lbl_805FC6C8;
     *(f32*)(lbl_803C49A8 + 0x8) = lbl_805FC6C4;
-    return fn_80142500(sDiscErrorTimer);
+    return TimeStamp_SetNow(sDiscErrorTimer);
 }
 }
 

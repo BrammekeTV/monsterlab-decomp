@@ -24,7 +24,7 @@ void Vec3SetZ(Vec3* v, f32 z);
 void ScalarSet(Scalar* out, f32 v);
 void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);   // 0x80054484
 void Vec3NormalizeInto(Vec3* out, const Vec3* v);                  // 0x8005C158
-void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);   // 0x8005A244: normalised cross product
+void Vec3CrossNormalized(Vec3* out, const Vec3* a, const Vec3* b);   // 0x8005A244: normalised cross product
 void Vec4Negate(f32* out, f32* in);                         // 0x80082F68: negated 4-float vector
 void  Vec4FromVec3ZeroW(u8* a3, u8* a4);                            // 0x80082BE0: plane {v, constant} from a vector
 void  fn_8015EC78(u8* a3, u8* a4);                            // 0x8015EC78: copies 4 floats
@@ -40,8 +40,8 @@ void fn_8016EB60(u8* a3, u8* a4);                            // 0x8016EB60: a3[3
 extern "C" {
 s32  DisplayList_BytesWritten(void* dl);                                  // 0x8015BA30: bytes written to a display list
 void Rend_NextDisplayList(void);                                      // 0x8014DE68: close the display list, open the next
-void fn_801567CC(f32 halfX, f32 halfY, f32 n, f32 f);        // 0x801567CC: perspective projection
-void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8: orthographic projection
+void Rend_SetPerspectiveProjection(f32 halfX, f32 halfY, f32 n, f32 f);        // 0x801567CC: perspective projection
+void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8: orthographic projection
 void fn_80154E54(u8* viewMtx);                               // 0x80154E54: loads the view matrix
 void Rend_LoadIdentityMatrix(void);                                      // 0x80155D70
 void fn_8016DDAC(u8* p);                                     // 0x8016DDAC
@@ -116,11 +116,11 @@ extern "C" void fn_8016FB20(u8* view) {
         DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
     if (*(s32*)(view + 0x188) != 0) {
-        fn_801567CC(v[0x60], v[0x61], v[0x65], v[0x66]);
+        Rend_SetPerspectiveProjection(v[0x60], v[0x61], v[0x65], v[0x66]);
     } else {
         f32 hx = v[0x60];
         f32 hy = v[0x61];
-        fn_801566E8(-hx, hx, -hy, hy, v[0x65], v[0x66]);
+        Rend_SetOrthoProjection(-hx, hx, -hy, hy, v[0x65], v[0x66]);
     }
     gCameraSetCounter++;
 
@@ -180,7 +180,7 @@ static inline void PlaneThrough(u8* plane, const Vec3* point) {
 static inline void SidePlane(u8* plane, const Vec3* a, const Vec3* b, const Vec3* point) {
     Vec3 n;
     f32 p[4];
-    fn_8005A244(&n, a, b);
+    Vec3CrossNormalized(&n, a, b);
     Vec4FromVec3ZeroW((u8*)p, (u8*)&n);
     fn_8015EC78(plane, (u8*)p);
     PlaneThrough(plane, point);

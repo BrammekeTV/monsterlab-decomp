@@ -208,7 +208,7 @@ void fn_80137684(u8* world, s32 slot);                                          
 
 s32 UIScreen_RemoveFocusEntry(void* sets, void* widget);                                         // 0x8018CF1C
 
-void fn_801C83AC(u8* mgr, u8* item);                                                // 0x801C83AC
+void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                                // 0x801C83AC
 
 BOOL NetDriver_IsServerOrOffline(void);                                                             // 0x801F5220
 
@@ -234,7 +234,7 @@ typedef void (*VSetFn)(u8* obj, s32 v);
 typedef s32 (*TreeVisitFn)(void*, void*);         // widget tree callback
 
 extern "C" {
-void    fn_801EBAB8(u8* pool);                                                                     // 0x801EBAB8
+void    NodePool_Grow(u8* pool);                                                                     // 0x801EBAB8
 
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);
 
@@ -1157,7 +1157,7 @@ void World_FinishZoneLoad(u8* self, s32 idx) {
     // Stop the zone's placed effects.
     for (u32 j = 0; j < *(u32*)(z + 0x9C); j++) {
         u8* fx = (*(u8***)(z + 0x80))[j];
-        if (fx != NULL && *(u8**)(fx + 0x1C) != NULL) fn_801C83AC(gParticleEffectMgr, *(u8**)(fx + 0x1C));
+        if (fx != NULL && *(u8**)(fx + 0x1C) != NULL) ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(fx + 0x1C));
     }
     fn_8020A68C(zone);
     if (*(u8**)(z + 0x100) != NULL) {
@@ -2483,7 +2483,7 @@ s32 fn_801E5E90(u8* arg0, u32* arg1) {
 // 0x801EBC74
 // Walks the linked list hanging off +0x10 (of the object at +0x18, or the object itself),
 // calling fn(node, entry) until it returns 0. Each link is a pointer stored 4 bytes before the node.
-void fn_801EBC74(u8* arg0, void* fn, u8* entry) {
+void NodePool_ForEachFree(u8* arg0, void* fn, u8* entry) {
     u8* owner = *(u8**)(arg0 + 0x18);
     if (owner == NULL) {
         owner = arg0;
@@ -2517,7 +2517,7 @@ void* fn_801EBD2C(void* node) {
     u8* n = *(u8**)(arg0 + 0x4);
     if (*(void**)(n + 0x10) == NULL) {
         if (*(u8*)(n + 0x20) == 0) return NULL;
-        fn_801EBAB8(n);
+        NodePool_Grow(n);
     }
     // the fields are read again after each store, as the original does
     if (*(u8**)arg0 != NULL) {
@@ -2576,7 +2576,7 @@ void fn_801EBDF0(u8* arg0, u8* arg1) {
 // 0x801EBE74
 // Binary search over the table at *(p+0): count at +4, 8-byte entries of (u32 key, s32 value).
 // Returns the value stored for key, or def when the key is not in the table.
-s32 fn_801EBE74(u8* p, u32 key, s32 def) {
+s32 SortedPairs_Find(u8* p, u32 key, s32 def) {
     s32 count = *(s32*)(p + 0x4);
     if (count != 0) {
         u8* entries = *(u8**)p;
@@ -2630,7 +2630,7 @@ void   NodePool_FreeItem(void* list, void* item);                               
 
 void fn_80188EDC(const char* text, s32* w, s32* h);              // 0x80188EDC
 
-void fn_80188F00(const char* fmt, ...);                          // 0x80188F00
+void ScreenText_Printf(const char* fmt, ...);                          // 0x80188F00
 
 extern u8  gScreenSize[];      // 0x80412BE0 (screen size: s32 w, s32 h)
 
@@ -2671,7 +2671,7 @@ extern "C++" u8 lbl_803860E8[];     // 0x803860E8: vtable-like object address
 extern "C" {
 u8*    PositionDetector_Construct(u8* p, s32 a);    // 0x801B35C8
 
-void* fn_801EB94C(void* p);                                         // 0x801EB94C
+void* NodePool_AllocItem(void* p);                                         // 0x801EB94C
 
 extern f32 lbl_805FED90;          // 0x805FED90
 
@@ -2747,7 +2747,7 @@ void fn_80154974(void);                     // 0x80154974
 
 void Rend_LoadIdentityMatrix(void);                     // 0x80155D70
 
-void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8
+void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);  // 0x801566E8
 
 extern f32 lbl_805FF7E4;   // 0x805FF7E4 (float constant)
 
@@ -2872,7 +2872,7 @@ void ScreenText_Queue(char* text, s32 x, s32 y, s32 a, s32 b, s32 c, f32 d, f32 
     u32 len = (u32)strlen(text);
     if (len + *(u32*)(g + offOff) + 1 > 0x400u) return;
 
-    u8* node = (u8*)fn_801EB94C(list);
+    u8* node = (u8*)NodePool_AllocItem(list);
     if (node == NULL) return;
 
     *(u8**)node = g + *(s32*)(g + offOff) + baseOff;
@@ -2948,7 +2948,7 @@ void ScreenText_DrawEntry(u8* p) {
     lbl_805FB628 = (s32)x;
     lbl_805FB62C = (s32)y;
     lbl_805FB630 = *(s32*)(p + 0x14);
-    fn_80188F00("%s", *(const char**)(p + 0x0));
+    ScreenText_Printf("%s", *(const char**)(p + 0x0));
 }
 }
 
@@ -3319,7 +3319,7 @@ void UIOverlay_EndPass(void) {
     fn_801542DC();
     fn_80154974();
     Rend_LoadIdentityMatrix();
-    fn_801566E8(lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F8, lbl_805FF7F0);
+    Rend_SetOrthoProjection(lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F8, lbl_805FF7F0);
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE000090;
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0x80000000;
     f32 col[4];

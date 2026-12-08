@@ -181,7 +181,7 @@ void fn_801424B8(void) {
 
 // 0x80142500
 // Stores the current OS time (high word at +0, low word at +4) into the struct and returns it.
-extern "C" u8* fn_80142500(u8* p) {
+extern "C" u8* TimeStamp_SetNow(u8* p) {
     OSTime t = OSGetTime();
     *(u32*)(p + 0x0) = (u32)((u64)t >> 32);
     *(u32*)(p + 0x4) = (u32)t;

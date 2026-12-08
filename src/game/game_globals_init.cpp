@@ -8,7 +8,7 @@
 extern "C" {
 void  fn_80122B5C(u8* p);                       // 0x80122B5C
 u8*   HandleList_Reset(u8* arg0);                    // 0x801E763C
-u8*   fn_80142500(u8* p);                       // 0x80142500: timer constructor
+u8*   TimeStamp_SetNow(u8* p);                       // 0x80142500: timer constructor
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle);   // 0x8032EFC8
 
 extern u8  lbl_803C4288[];                      // 0x803C4288: this file's .bss (the game object is at +0x10)
@@ -60,7 +60,7 @@ extern "C" void fn_800109C4(void) {
     lbl_803C4998[2] = 0.0f;
     Game_Construct(lbl_803C4288 + 0x10);
     __register_global_object(lbl_803C4288 + 0x10, (void (*)(void*))fn_80010AC0, lbl_803C4288);
-    fn_80142500(gLoadingTimer);
+    TimeStamp_SetNow(gLoadingTimer);
 
     // 0x803C44A0: sizes in bytes, copied into the global settings by Engine_BootSetup. The first is
     // the room for global_binary.sir at 0x90400000.

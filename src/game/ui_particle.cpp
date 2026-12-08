@@ -24,7 +24,7 @@ extern const char gUIStringBlock[];          // 0x80381868 (string block)
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 
-void        fn_801C83AC(u8* mgr, u8* item);                                     // 0x801C83AC
+void        ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                     // 0x801C83AC
 
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 
@@ -149,7 +149,7 @@ u8* UIParticleEffect_Create(void) {
 
 // 0x801A85C0
 // Clears the per-item back pointer (+0x74) of every entry in the list at +0x178, frees the list
-// through fn_801C83AC, then calls UIFree on the object itself.
+// through ParticleEffectMgr_ReleaseGroup, then calls UIFree on the object itself.
 s32 UIParticleEffect_Destroy(u8* arg0) {
     UIParticleEffect_FindActive(arg0);
     if (*(u8**)(arg0 + 0x178) != NULL) {
@@ -160,7 +160,7 @@ s32 UIParticleEffect_Destroy(u8* arg0) {
             }
         }
     }
-    fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
+    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
     *(void**)(arg0 + 0x178) = NULL;
     UIFree(arg0);
     return 0;
@@ -243,7 +243,7 @@ s32 UIParticleEffect_LoadAsset(u8* arg0, const char* arg1) {
                 }
             }
         }
-        fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
         *(u8**)(arg0 + 0x178) = NULL;
     }
     *(u32*)(arg0 + 0x140) = StringHash(arg1);
@@ -262,7 +262,7 @@ s32 UIParticleEffect_UnloadAsset(u8* arg0) {
             }
         }
     }
-    fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
+    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
     *(void**)(arg0 + 0x178) = NULL;
     *(s32*)(arg0 + 0x140) = -1;
     return 0;
@@ -330,7 +330,7 @@ s32 UIParticleEffect_Release(u8* p) {
             off += 4;
         }
     }
-    fn_801C83AC(gParticleEffectMgr, *(u8**)(p + 0x178));
+    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(p + 0x178));
     *(u8**)(p + 0x178) = NULL;
     return 0;
 }
@@ -455,7 +455,7 @@ void UIParticleEffect_Restart(u8* arg0, s32 arg1) {
                 }
             }
         }
-        fn_801C83AC(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(arg0 + 0x178));
         *(u8**)(arg0 + 0x178) = NULL;
     }
     if (*(u8**)(arg0 + 0x178) == NULL && arg1 != 0 && (u32)(*(s32*)(arg0 + 0x140) + 0x10000) != 0xFFFFu) {

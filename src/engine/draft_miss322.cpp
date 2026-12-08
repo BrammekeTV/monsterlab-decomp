@@ -15,9 +15,9 @@ void* IdPoolNext(void* pool);                                    // 0x801E6EB0
 s32 FormatLocalizedName(u8* buf, s32 val, s32 kind);                   // 0x801091EC (localised name lookup)
 void* VoiceLoadShared(u8* name, void* buf, s32 size);                // 0x80109278 (load named sound, returns id)
 u16   fn_801B62C8(u8* a3);                                       // 0x801B62C8
-void  fn_80144F8C(u8* m, f32 angle);                              // 0x80144F8C (rotate matrix about X)
-void  fn_80145094(u8* m, f32 angle);                              // 0x80145094 (rotate matrix about Y)
-void  fn_801451A0(u8* m, f32 angle);                              // 0x801451A0 (rotate matrix about Z)
+void  Mtx43RotateX(u8* m, f32 angle);                              // 0x80144F8C (rotate matrix about X)
+void  Mtx43RotateY(u8* m, f32 angle);                              // 0x80145094 (rotate matrix about Y)
+void  Mtx43RotateZ(u8* m, f32 angle);                              // 0x801451A0 (rotate matrix about Z)
 void  Sg_DrawDebugRecords(u8* batch, s32 count, u8* p);                   // 0x801CAA10 (submit particle batch)
 void  ScalarMul(f32* out, const f32* a, const f32* b);            // 0x80058214
 void  ScalarSet(f32* out, f32 v);                                 // 0x80053250
@@ -579,9 +579,9 @@ void fn_801CBD40(u8* arg0) {
                     *(f32*)(mtx + 0x20) = c2 * s8 + (a2 * s6 + v2 * s7);
                 } else {
                     // Rotate by the particle's own angles (scaled by 2/pi).
-                    fn_80144F8C(mtx, 0.63661975f * *(f32*)(node + 0x60));
-                    fn_80145094(mtx, 0.63661975f * *(f32*)(node + 0x64));
-                    fn_801451A0(mtx, 0.63661975f * *(f32*)(node + 0x68));
+                    Mtx43RotateX(mtx, 0.63661975f * *(f32*)(node + 0x60));
+                    Mtx43RotateY(mtx, 0.63661975f * *(f32*)(node + 0x64));
+                    Mtx43RotateZ(mtx, 0.63661975f * *(f32*)(node + 0x68));
                 }
                 f32 bias2 = *(f32*)(*(u8**)(arg0 + 0x5C) + 0x1B0);
                 if (!(bias2 > -0.0001f && bias2 < 0.0001f)) {

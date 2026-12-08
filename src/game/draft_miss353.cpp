@@ -40,7 +40,7 @@ void  LightningBolt_Setup(u8* bolt, f32* a, f32* b);                        // 0
 void   fn_801CD680(f32* a, f32* b);                                  // 0x801CD680 (a += b)
 
 u8*   fn_801D6D78(void);                                            // 0x801D6D78 (camera record)
-u8*   fn_801EB94C(void* p);                                         // 0x801EB94C (allocates from the pool in p)
+u8*   NodePool_AllocItem(void* p);                                         // 0x801EB94C (allocates from the pool in p)
 u32   Color_ScaleAlpha(u32 color, s32 a);                                // 0x801E3CE0 (scales color alpha by (a+1)/256)
 void  fn_801E3A30(u8* obj, f32* m);                                 // 0x801E3A30
 void  fn_801E3CCC(u8* out, f32 v);                                  // 0x801E3CCC
@@ -238,7 +238,7 @@ u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u
                     if (*(s32*)(proto + 0x60) != 0) {
                         child = NULL;
                     } else {
-                        child = fn_801EB94C(*(void**)(proto + 0x68));
+                        child = NodePool_AllocItem(*(void**)(proto + 0x68));
                         if (child != NULL) {
                             LightningBolt_Construct(child, proto, from, to, depth + 1, NULL);
                             LightningBolt_Setup(child, from, to);

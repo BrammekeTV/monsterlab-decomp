@@ -42,7 +42,7 @@ void  AnimPlayerRestart(void* p);                                  // 0x8018C3D0
 void  Entity_HandleEvent(u8* obj, u8* ev);                          // 0x801B5D94
 void  Prop_ApplyHighlight(u8* p);                                    // 0x8006C3FC
 void Prop_SetHighlightColours(u8* self, u32 mode);                                    // 0x8006C6C0
-void  fn_801C83AC(u8* mgr, u8* item);                        // 0x801C83AC (small_800D.cpp)
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                        // 0x801C83AC (small_800D.cpp)
 void  fn_801C849C(u8* mgr, u8* item);                        // 0x801C849C
 void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);        // 0x800690D4 (base ctor)
 s32   Prop_Reset(u8* p, s32 a1, s32 a2);                                    // 0x80069180
@@ -220,13 +220,13 @@ void Prop_SetHighlight(u8* obj, s32 state) {
 }
 
 // 0x8006CC14
-// If obj+0xA8 holds an item, hands it to the manager gParticleEffectMgr (fn_801C83AC when a1 != 0,
+// If obj+0xA8 holds an item, hands it to the manager gParticleEffectMgr (ParticleEffectMgr_ReleaseGroup when a1 != 0,
 // otherwise fn_801C849C) and clears +0xA8.
 void EntityReleaseParticleEffect(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item == 0) return;
     if (a1 != 0) {
-        fn_801C83AC(gParticleEffectMgr, item);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
     } else {
         fn_801C849C(gParticleEffectMgr, item);
     }
@@ -282,12 +282,12 @@ void Entity_Hazard_Prop_Activate(u8* obj, s32 a1) {
 }
 
 // 0x8006CEC0
-// Releases the item at obj+0xA8 through fn_801C83AC (manager gParticleEffectMgr) if set and clears +0xA8,
+// Releases the item at obj+0xA8 through ParticleEffectMgr_ReleaseGroup (manager gParticleEffectMgr) if set and clears +0xA8,
 // then calls Prop_Despawn(obj, a1).
 void Hazard_Despawn(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item != 0) {
-        fn_801C83AC(gParticleEffectMgr, item);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         *(void**)(obj + 0xa8) = 0;
     }
     Prop_Despawn(obj, a1);
@@ -299,7 +299,7 @@ void Hazard_Despawn(u8* obj, s32 a1) {
 void EntitySpawnParticleEffect(u8* obj, u32 effect) {
     u8* old = *(u8**)(obj + 0xA8);
     if (old != NULL) {
-        fn_801C83AC(gParticleEffectMgr, old);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, old);
         *(void**)(obj + 0xA8) = NULL;
     }
     if (effect != 0) {

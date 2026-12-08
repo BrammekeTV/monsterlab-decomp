@@ -7,7 +7,7 @@ extern "C" void fn_801EF980(s32);
 extern "C" void RenderObjectWorld_AddModelEx(void*, void*, s32);
 extern "C" void RenderObjectWorld_AddLightEx(void*, void*, s32);
 extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
-extern "C" s32  fn_801EBBE0(u8*, void*, u8*);
+extern "C" s32  NodePool_ForEachUsed(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
 extern "C" void SoundVoiceHandle_SetCallback(s32, u8*);
 extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
@@ -61,7 +61,7 @@ extern "C" void fn_80188EDC(u8* a3, u8* a4, u8* a5) {
 // 0x801BA4A0
 extern "C" s32 fn_801BA4A0(u8* a3) {
     u8* o = *(u8**)a3;
-    return fn_801EBBE0(o, (void*)fn_801BA470, o);
+    return NodePool_ForEachUsed(o, (void*)fn_801BA470, o);
 }
 
 // 0x80151244

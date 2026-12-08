@@ -18,7 +18,7 @@ extern u8  gFogEnabled;                // 0x805FB524: fog enabled
 
 // 0x801567CC
 // Perspective projection from the half extents at distance 1 (x, y) and the near/far distances.
-extern "C" void fn_801567CC(f32 halfX, f32 halfY, f32 n, f32 f) {
+extern "C" void Rend_SetPerspectiveProjection(f32 halfX, f32 halfY, f32 n, f32 f) {
     lbl_805F9220 = n;
     lbl_805F9224 = f;
     lbl_805F9230 = 1;
@@ -96,7 +96,7 @@ extern "C" s32 Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b,
 
 // 0x801566E8
 // Orthographic projection: stores it and sends it to GX (XF registers 0x1020-0x1026).
-extern "C" void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
+extern "C" void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
     f32 farZ = f * 1.0000153f;
     lbl_805F9230 = 0;
     lbl_805F9220 = n;

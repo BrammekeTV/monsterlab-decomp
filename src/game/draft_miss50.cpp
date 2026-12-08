@@ -10,7 +10,7 @@ extern "C" {
 
 void* EventPost(s32 id, void* sender);                  // 0x801F3918
 u32   fn_801F38F8(u8* p);                               // 0x801F38F8
-void  fn_801C83AC(u8* mgr, u8* item);                   // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                   // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
 
 u8*   GetGlobalSettings(void);
@@ -157,7 +157,7 @@ void UnspawnAttachedParticle(void* a0, u32 a1) {
             }
         }
         if (a1 != 0) {
-            fn_801C83AC(gParticleEffectMgr, *(u8**)(p + 0xA8));
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(p + 0xA8));
         } else {
             fn_801C849C(gParticleEffectMgr, *(u8**)(p + 0xA8));
         }

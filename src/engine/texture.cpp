@@ -90,7 +90,7 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                          
 
 u8*    fn_8016B724(u8* obj, s32 a, const char* name);                                           // 0x8016B724
 
-char*  fn_801D8ADC(char* s);                                                                    // 0x801D8ADC
+char*  Path_GetFileName(char* s);                                                                    // 0x801D8ADC
 
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);                                       // 0x801E5F48
 
@@ -331,7 +331,7 @@ void* TextureLoadShared(const char* name) {
     u32 hash = StringHash(name);
     SysSprintf(path1, gSirNameFormat, gStrSharedTexture);
     s32 id = fn_801E5F48(gSirLoader, path1, hash);
-    char* shortName = fn_801D8ADC((char*)name);
+    char* shortName = Path_GetFileName((char*)name);
     u8* tex = TextureCache_FindByName(shortName);
     if (tex != NULL) {
         *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;

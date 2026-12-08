@@ -26,10 +26,10 @@ u8*    EffectHandlePool_SetValue(u8* p, s32 h, f32 v);                          
 void   EffectHandlePool_AllocWithVec(u8* p, f32* v, f32 a);                                // 0x80160650
 
 u8*    RenderObjectWorld_FromModelList(u8* p);                                               // 0x801842B0
-void   fn_80188F00(const char* fmt, ...);                                // 0x80188F00
+void   ScreenText_Printf(const char* fmt, ...);                                // 0x80188F00
 void   fn_801B9EAC(void* mgr, u8* obj);                                  // 0x801B9EAC
 void   fn_801BB530(u8* a, u8* b);                                        // 0x801BB530
-void   fn_801C83AC(u8* mgr, u8* item);                                   // 0x801C83AC
+void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                   // 0x801C83AC
 void*  fn_801DA758(void* v);                                             // 0x801DA758
 void   fn_801DA9C8(u8* a, u8* owner);                                    // 0x801DA9C8
 void   fn_801E0330(s32 func, u32 sig, u32* args, u32* result);           // 0x801E0330
@@ -38,7 +38,7 @@ void   EffectRows_FreeAllItems(void* p);                                        
 void   fn_801F4E8C(u8* p);                                               // 0x801F4E8C
 BOOL   NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
 u8*    MoviePacketBuf_First(u8* p);                                               // 0x801F59F0
-u8*    fn_801F5A14(u8* p, u8* q);                                        // 0x801F5A14
+u8*    MoviePacketBuf_Next(u8* p, u8* q);                                        // 0x801F5A14
 void   fn_801F5E48(void* a, s32 b);                                      // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                      // 0x801F5E4C
 void   SoundVoiceHandle_Release(s32 handle);                                          // 0x8020A398
@@ -206,7 +206,7 @@ void fn_801B3940(void* menu) {
     lbl_805FB630 = 0xFFBFBFBF;
     lbl_805FB62C = (s32)y;
     lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
-    fn_80188F00("%s", (const char*)obj);
+    ScreenText_Printf("%s", (const char*)obj);
     y = y + (f32)lbl_805FB644;
 
     // walk back by the scroll offset
@@ -229,12 +229,12 @@ void fn_801B3940(void* menu) {
             lbl_805FB62C = (s32)y;
             f32 h = (f32)lbl_805FB640;
             lbl_805FB628 = (s32)((f32)(lbl_805FB640 * 8) - 2.5f * h);
-            fn_80188F00("%s", ">>");
+            ScreenText_Printf("%s", ">>");
         }
         lbl_805FB630 = colour;
         lbl_805FB62C = (s32)y;
         lbl_805FB628 = (s32)(f32)(lbl_805FB640 * 8);
-        fn_80188F00("%s", (const char*)(last + 0x60));
+        ScreenText_Printf("%s", (const char*)(last + 0x60));
         shown++;
         u8* pb = *(u8**)(last - 8);
         y = y + (f32)lbl_805FB644;
@@ -386,7 +386,7 @@ void fn_801F487C(void) {
         if (resume > 0) {
             lbl_805FB9D4 = 0;
             count = resume;
-            for (s32 i = 0; i < resume; i++) ent = fn_801F5A14(blk, ent);
+            for (s32 i = 0; i < resume; i++) ent = MoviePacketBuf_Next(blk, ent);
         }
         while (ent != NULL) {
             s32 take = 0;
@@ -399,7 +399,7 @@ void fn_801F487C(void) {
                 lbl_805FB9D4 = count;
                 break;
             }
-            ent = fn_801F5A14(blk, ent);
+            ent = MoviePacketBuf_Next(blk, ent);
         }
         s32 locked = lbl_805FB9D0;
         if (locked == 0) {
@@ -501,7 +501,7 @@ void fn_801B4944(u8* obj, s32 mode) {
         if (*(s32*)(obj + 0xA4) != 0) fn_801B9EAC(gEventMgr, obj);
         u8* item = *(u8**)(obj + 0xA8);
         if (item != NULL) {
-            fn_801C83AC(gParticleEffectMgr, item);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
             *(s32*)(obj + 0xA8) = 0;
         }
         s32 handle = *(s32*)(obj + 0xAC);

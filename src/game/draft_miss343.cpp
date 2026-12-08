@@ -15,8 +15,8 @@ void   fn_801B327C(void);                               // 0x801B327C
 void   Fog_ApplyRecord(u8* cam);                            // 0x801D7F18
 void   NodePool_FreeBlocks(void* p);                            // 0x801EB748
 u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
-void   fn_801EBC74(u8* a, void* fn, u8* entry);         // 0x801EBC74
-s32    fn_801EBBE0(u8* a, void* fn, u8* entry);         // 0x801EBBE0
+void   NodePool_ForEachFree(u8* a, void* fn, u8* entry);         // 0x801EBC74
+s32    NodePool_ForEachUsed(u8* a, void* fn, u8* entry);         // 0x801EBBE0
 void   fn_801CE944(u8* p);                              // 0x801CE944
 f32    fn_801A9114(s32 n);                              // 0x801A9114
 void Emitter_RotateByEuler(f32* arg0, u8* arg1, f32* arg2);   // 0x801A9A94
@@ -323,8 +323,8 @@ void fn_801DB248(u8* arg0) {
         s32 idx = *(s32*)(e + 0x10);
         if (idx != -1) {
             void* fn = *(void**)(gScriptFuncs + idx * 0xC + 0x4);
-            fn_801EBC74(*(u8**)(e + 0x4), fn, e);
-            fn_801EBBE0(*(u8**)(e + 0x4), fn, e);
+            NodePool_ForEachFree(*(u8**)(e + 0x4), fn, e);
+            NodePool_ForEachUsed(*(u8**)(e + 0x4), fn, e);
         }
     }
 }

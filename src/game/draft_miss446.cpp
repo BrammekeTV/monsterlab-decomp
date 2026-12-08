@@ -3,7 +3,7 @@
 extern "C" {
 void* MemAllocDefault(u32 size);                                // 0x801D4650
 u8*   NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);    // 0x801EB7A4
-void* fn_801EB94C(void* p);                                     // 0x801EB94C
+void* NodePool_AllocItem(void* p);                                     // 0x801EB94C
 extern u8* gQueuedQuadRecords;                                        // 0x805FB818 (list of queued quad records)
 }
 
@@ -20,7 +20,7 @@ void DebugQuad_Queue(u8* arg0, f32* arg1, f32* arg2, f32* arg3, u32 arg4) {
             NodePool_Construct(pool, 0x28, 4, 8, 1);
         }
     }
-    u8* rec = (u8*)fn_801EB94C(gQueuedQuadRecords);
+    u8* rec = (u8*)NodePool_AllocItem(gQueuedQuadRecords);
     if (rec != NULL) {
         *(f32*)(rec + 0x0)  = *(f32*)((u8*)arg1 + 0x0);
         *(f32*)(rec + 0x4)  = *(f32*)((u8*)arg1 + 0x4);

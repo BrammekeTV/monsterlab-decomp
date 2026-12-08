@@ -16,7 +16,7 @@ u8*   PathCamera_GetPosition(u8* a3, u8* a4);                                   
 void  PathCamera_SetTimeScale(u8* a3, f32 f1);                                      // 0x800D9180
 void  PathCamera_Delete(u8* p, s32 a);                                        // 0x800D8A40
 void  Welding_ResetPlates(u8* p);                                               // 0x800792B8
-void  fn_801C9D74(u8* p);                                               // 0x801C9D74
+void  ParticleEffectMgr_DetachAll(u8* p);                                               // 0x801C9D74
 void  WeldingMeter_Reset(u8* p);                                               // 0x8007D24C
 f32   fn_8033F200(f32 a, f32 b);                                        // 0x8033F200
 void  AnimPlayer_SetTimeFraction(u8* p, f32 t);                                        // 0x8018BEA4
@@ -104,7 +104,7 @@ void Welding_UpdateFailure(u8* p, f32 dt) {
 // WeldingGun_Reset), the object at +0x760 (via WeldingMeter_Reset) and the shared state Welding_ResetPlates.
 void Welding_ResetGame(u8* p) {
     *(s32*)(p + 0x250) = 0;
-    fn_801C9D74(gParticleEffectMgr);
+    ParticleEffectMgr_DetachAll(gParticleEffectMgr);
     Welding_ResetPlates(p);
     WeldingGun_Reset(*(u8**)(p + 0x75C));
     WeldingMeter_Reset(*(u8**)(p + 0x760));

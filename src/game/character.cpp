@@ -244,7 +244,7 @@ char* LimbSetPendingAnim(u8* a3, u8* a4, s32 a5);
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
-void fn_801C83AC(u8* mgr, u8* item);
+void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 
@@ -2805,7 +2805,7 @@ void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
     *(f32*)(arg0 + 0x168) = arg2[2];
     u8* item = *(u8**)(arg0 + 0x15C);
     if (item != NULL) {
-        fn_801C83AC(gParticleEffectMgr, item);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         *(u8**)(arg0 + 0x15C) = NULL;
     }
     if (arg1 != 0) {
@@ -2832,7 +2832,7 @@ void CharacterPlayListedSounds(u8* arg0) {
 
 // 0x8005A244
 // Normalized cross product out = normalize(a x b); zero vector when a x b has zero length.
-void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b) {
+void Vec3CrossNormalized(Vec3* out, const Vec3* a, const Vec3* b) {
     f32 cx = (a->y * b->z) - (a->z * b->y);
     f32 cy = (a->z * b->x) - (a->x * b->z);
     f32 cz = (a->x * b->y) - (a->y * b->x);
@@ -5223,7 +5223,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     Mtx43SetIdentity(mAim);
     if (dot > 0.001f) {
         Vec3 axis;
-        fn_8005A244(&axis, &b, &a);
+        Vec3CrossNormalized(&axis, &b, &a);
         Mtx3FromAxisAngle(mAim, &axis, dot);
     }
     f32 q1[4];

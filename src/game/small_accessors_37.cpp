@@ -19,7 +19,7 @@ extern "C" void fn_801219F0(u8*, f32, f32);
 extern "C" void World_InitZoneSlot(u8*, s32, s32);
 extern "C" void RenderObject_SetTransform(u8*, u8*, u8*, u8*);
 extern "C" u8*  fn_8022E3DC(u8*);
-extern "C" u8*  fn_80142500(void*);
+extern "C" u8*  TimeStamp_SetNow(void*);
 extern "C" void Camera_SetAspect(f32, f32);
 
 extern u8* gSaveSystem;
@@ -68,7 +68,7 @@ extern "C" void RenderObjectModel_SetTransform(u8* a3, u8* a4, u8* a5, u8* a6) {
 extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
 
 // 0x8016E2FC
-extern "C" u8* fn_8016E2FC(void) { return fn_80142500(gStatsTimer); }
+extern "C" u8* fn_8016E2FC(void) { return TimeStamp_SetNow(gStatsTimer); }
 
 // 0x801D6780
 extern "C" void Camera_RestoreSavedAspect(void) {

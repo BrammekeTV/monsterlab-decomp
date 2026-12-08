@@ -9,7 +9,7 @@ void        EffectHandlePool_Free(u8* p, s32 h);                                
 
 s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
 
-void        fn_801C83AC(u8* mgr, u8* item);                                     // 0x801C83AC
+void        ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                     // 0x801C83AC
 void        fn_801C9178(u8* a, u8* b);                                          // 0x801C9178
 void        EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                                   // 0x801D0B48
 
@@ -177,7 +177,7 @@ void EffectItem_Detach(u8* item, u8* mgr) {
 
 // 0x801C9D74
 // Detaches every effect item in the manager's list (+0x18 owner, first node at +0x14).
-void fn_801C9D74(u8* mgr) {
+void ParticleEffectMgr_DetachAll(u8* mgr) {
     u8* first = *(u8**)(*(u8**)(mgr + 0x18) + 0x14);
     u8* cur;
     if (first != NULL) {
@@ -296,7 +296,7 @@ void EffectRows_FreeAllItems(u8* p) {
             do {
                 u8* item = *(u8**)(*(u8**)(p + 0x4) + (colOff + rowOff) + 0x88);
                 if (item != NULL) {
-                    fn_801C83AC(gParticleEffectMgr, item);
+                    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
                     s32 off = colOff + rowOff;
                     *(s32*)(*(u8**)(p + 0x4) + off + 0x88) = 0;
                     *(s32*)(*(u8**)(p + 0x4) + off + 0x68) = 0;

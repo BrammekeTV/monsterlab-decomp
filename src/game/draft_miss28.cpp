@@ -44,7 +44,7 @@ extern f32    lbl_805FED5C;
 extern "C" {
 
 // 0x8000B7A8
-void fn_8000B7A8(u8* arg0, s32 arg1, s32 arg2) {
+void GameFlow_RequestLevelChange(u8* arg0, s32 arg1, s32 arg2) {
     *(u8*)(gScriptCtx + 0x1D) = (u8)arg1;
     fn_801B4160(gInputLock);
     if (!(*(s32*)(gScriptCtx + 0x3C) & 1)) {

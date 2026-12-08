@@ -867,7 +867,7 @@ s32    OSRestoreInterrupts(s32 level);                         // 0x802393EC
 
 s32    DVDGetDriveStatus(void);                                // 0x8025394C
 
-u8*    fn_80142500(void* p);                                   // 0x80142500
+u8*    TimeStamp_SetNow(void* p);                                   // 0x80142500
 
 f32    TimerReset(u8* timer);                                  // 0x80142744
 
@@ -2236,7 +2236,7 @@ void Audio_FrameCallback(void) {
         return;
     }
     if (lbl_805FBB00 == 0) {
-        fn_80142500(lbl_805FBB08);
+        TimeStamp_SetNow(lbl_805FBB08);
         lbl_805FBB00 = 1;
     }
     fn_8025B398();

@@ -516,7 +516,7 @@ pool, the same object `NodePool_Construct` builds at run time. `ScreenText_Flush
 gives the items back with `NodePool_FreeItem`; the header words `0x414` and `0x81C` are counters it
 clears, and the 256 words behind each slot are 0 in the file.
 
-| Offset | Field (from `NodePool_Construct`, `fn_801EBAB8`, `fn_801EB94C`, `NodePool_FreeItem`) |
+| Offset | Field (from `NodePool_Construct`, `NodePool_Grow`, `NodePool_AllocItem`, `NodePool_FreeItem`) |
 |---|---|
 | `0x00`, `0x04`, `0x08`, `0x0C` | items per block (64 and 32), item size (0x28), alignment (0x10), items in use |
 | `0x10`, `0x14` | free list, used list: pointers to nodes |
@@ -527,7 +527,7 @@ clears, and the 256 words behind each slot are 0 in the file.
 | `0x28` | `s32` allocator choice (-2) |
 
 The block starts with a next-block pointer; the nodes `{prev, next, item}` follow from the first
-address that puts an item on the pool's alignment, exactly as `fn_801EBAB8` lays them out. The
+address that puts an item on the pool's alignment, exactly as `NodePool_Grow` lays them out. The
 loader checks that layout (one block, every link NULL or one of the pool's nodes) and converts
 the pool and the node links. The items are fill words in the file and are not converted.
 
@@ -552,8 +552,8 @@ of its name and loads the zone the record names.
 | Where | Field | Reader |
 |---|---|---|
 | database `+0x20` | pointer to the lookup table | `UIEngine_LoadUIScreenSet` |
-| lookup table | `{entries, count}` | `fn_801EBE74` (binary search) |
-| entry, 8 bytes | `{key, record}`, keys in ascending order (the loader checks that) | `fn_801EBE74` |
+| lookup table | `{entries, count}` | `SortedPairs_Find` (binary search) |
+| entry, 8 bytes | `{key, record}`, keys in ascending order (the loader checks that) | `SortedPairs_Find` |
 | record `+0x44` | zone number | `UIEngine_LoadUIScreenSet` |
 
 The file has 23 sets (`UI_MSA_newscreens` in zone 472, ...). A record is 0x50 bytes: the name,

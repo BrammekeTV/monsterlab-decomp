@@ -24,7 +24,7 @@ void   ScreenCapture_RenderLayersMode(s32 a);                                   
 void   ScreenCapture_BuildDownsampleChain(void);                                                  // 0x8015A02C
 
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);              // 0x8014ACCC
-u64    fn_801425DC(u8* timer);                                             // 0x801425DC
+u64    TimeStamp_ElapsedMicros(u8* timer);                                             // 0x801425DC
 void   fn_8016A2B8(u8* p);                                                 // 0x8016A2B8
 void   SgLight_Refresh(u8* obj);                                               // 0x80172E84
 void*  SgLight_Create(s32 a, const void* b);                                  // 0x80172F70
@@ -32,7 +32,7 @@ void   SgList_Remove(void* p);                                               // 
 void   fn_801732B0(u8* p);                                                 // 0x801732B0
 s32    fn_80174C2C(u8* p);                                                 // 0x80174C2C
 void   VideoMode_Init(void);                                                  // 0x80188D24
-void   fn_80188F00(const char* fmt, ...);                                  // 0x80188F00
+void   ScreenText_Printf(const char* fmt, ...);                                  // 0x80188F00
 void   TextureRelease(void* tex);                                          // 0x80184028
 
 extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
@@ -418,7 +418,7 @@ void DebugDrawZcullStats(void) {
     for (s32 k = 0; k < 17; k++) {
         lbl_805FB628 = 0;
         lbl_805FB62C = step * (k + 1);
-        fn_80188F00(gZcullStatFormats + kOff[k], gZcullStats[k]);
+        ScreenText_Printf(gZcullStatFormats + kOff[k], gZcullStats[k]);
     }
 }
 
@@ -467,7 +467,7 @@ void fn_8016DFF0(void) {
     *(f32*)(gFrameStats + 0x48) = 0.0f;
     *(f32*)(gFrameStats + 0x4C) = 10.0f;
     for (s32 n = 0; n < 2; n++) {
-        u64 t = fn_801425DC(gStatsTimer);
+        u64 t = TimeStamp_ElapsedMicros(gStatsTimer);
         u32 lo = (u32)t;
         u32 hi = (u32)(t >> 32);
         u64 d = t - (((u64)gStatsPrevTimeHi << 32) | gStatsPrevTimeLo);

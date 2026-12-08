@@ -83,7 +83,7 @@ u32  HslToColor(f32 x, f32 s, f32 v);  // 0x8014B1A8 (hue -> packed RGBA, x = hu
 
 extern f32 gHueCycleChannelWeights[4];             // 0x80376840 (per-channel weights)
 
-void fn_801451A0(u8* m, f32 angle);                              // 0x801451A0
+void Mtx43RotateZ(u8* m, f32 angle);                              // 0x801451A0
 
 void   fn_801604F4(u8* p);                                                      // 0x801604F4 (asm passes lbl_8040D500)
 
@@ -1166,7 +1166,7 @@ void FrameFx_Vignette_Apply(u8* mgr, u8* p) {
     m[5] = 0.0f; m[6] = 0.0f; m[7] = 0.0f;
     m[8] = 1.0f * s;
     m[9] = 0.0f; m[10] = 0.0f; m[11] = 0.0f;
-    fn_801451A0((u8*)m, ang);
+    Mtx43RotateZ((u8*)m, ang);
     m[0] *= 0.5625f;
     m[4] *= 1.0f;
     m[6] = 0.0f; m[7] = 0.0f; m[8] = 1.0f;
@@ -1240,7 +1240,7 @@ void FrameFx_Tint_Apply(u8* mgr, u8* p) {
     m[5] = 0.0f; m[6] = 0.0f; m[7] = 0.0f;
     m[8] = 1.0f * s;
     m[9] = 0.0f; m[10] = 0.0f; m[11] = 0.0f;
-    fn_801451A0((u8*)m, 0.63661975f * *(f32*)(p + 0x8));
+    Mtx43RotateZ((u8*)m, 0.63661975f * *(f32*)(p + 0x8));
     m[0] *= 0.5625f;
     m[4] *= 1.0f;
     m[6] = 0.0f; m[7] = 0.0f; m[8] = 1.0f;

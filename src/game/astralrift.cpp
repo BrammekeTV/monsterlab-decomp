@@ -174,7 +174,7 @@ u32     RandomU32(void);                                                        
 
 u8*     fn_8009EC0C(u8* a3);                                                             // 0x8009EC0C
 
-void    fn_801C83AC(u8* mgr, u8* item);                                                  // 0x801C83AC
+void    ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                                  // 0x801C83AC
 
 void    PtrArray_Remove(u8* p, u8* key);                                                     // 0x801B3378
 
@@ -586,7 +586,7 @@ void AstralRift_Clear(u8* arg0) {
         *(s32*)(arg0 + 0x1A4 + i * 4) = 0;
         u8* item = *(u8**)(arg0 + 0x1B0 + i * 4);
         if (item != NULL) {
-            fn_801C83AC(gParticleEffectMgr, item);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
             *(void**)(arg0 + 0x1B0 + i * 4) = NULL;
         }
     }

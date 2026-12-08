@@ -1219,7 +1219,7 @@ static SirError HudPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 add
 
 static const SirField kPoolTableEntryFields[5] = {
     { 0x00, SIR_U32, 1 },     // code: the pool's name hash (HashTableFind: SpawnHelper finds its template by it)
-    { 0x04, SIR_PTR, 1 },     // code: pool (TemplateTable_Teardown -> fn_801EBC74, fn_801EBBE0)
+    { 0x04, SIR_PTR, 1 },     // code: pool (TemplateTable_Teardown -> NodePool_ForEachFree, NodePool_ForEachUsed)
     { 0x0C, SIR_U32, 1 },     // code: s32 script function index, -1 for none
     { 0x10, SIR_U32, 1 },     // code: s32 index of the script function run when the zone is unloaded (fn_801DB248)
     { 0x1C, SIR_U32, 1 },     // code: entity type FixUpEntityCallback passes to Entity_ConstructByType
@@ -1494,16 +1494,16 @@ static SirError FxTablePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32
 }
 
 // Object pool (NodePool_Construct builds one at run time; the two of header slots 0x10 and 0x418 come
-// ready-made in the file). fn_801EB94C takes an item from the free list, NodePool_FreeItem gives it back.
+// ready-made in the file). NodePool_AllocItem takes an item from the free list, NodePool_FreeItem gives it back.
 static const SirField kPoolFields[] = {
     { 0x00, SIR_U32, 4 },     // code: items per block, item size, alignment, items in use
     { 0x10, SIR_PTR, 4 },     // code: free list, used list, parent pool, block list
     // 0x20: u8: grow when empty
-    { 0x24, SIR_PTR, 1 },     // code: block to use instead of allocating one (fn_801EBAB8)
-    { 0x28, SIR_U32, 1 },     // code: s32, -2 selects the allocator (fn_801EBAB8)
+    { 0x24, SIR_PTR, 1 },     // code: block to use instead of allocating one (NodePool_Grow)
+    { 0x28, SIR_U32, 1 },     // code: s32, -2 selects the allocator (NodePool_Grow)
 };
 
-// The block of a pool as fn_801EBAB8 lays it out: the next-block pointer, then, from the first
+// The block of a pool as NodePool_Grow lays it out: the next-block pointer, then, from the first
 // address that puts an item on the pool's alignment, `count` nodes {prev, next, item}.
 struct PoolLayout {
     u32 blockOff;      // in the image
@@ -2454,7 +2454,7 @@ static SirError ZoneRecordPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
 
 // ---- screen set database (header slot 0xDC0, the game's gResourceDb)
 //
-// UIEngine_LoadUIScreenSet looks a screen set up by name hash: fn_801EBE74 does a binary search
+// UIEngine_LoadUIScreenSet looks a screen set up by name hash: SortedPairs_Find does a binary search
 // in the table object at +0x20 of the database, {entries, count}, whose 8-byte entries are
 // {key, record}; of the record it reads the zone at +0x44. The records are 0x50 bytes with the
 // set's name in front; nothing else of them, or of the database object, has a known reader.

@@ -58,7 +58,7 @@ u8*    fn_8005CBC4(void);                                            // 0x8005CB
 u8*    LightCreate(u8* p);                                           // 0x80063388 (returns the lookup result)
 void   LightSetColorRGBA(u8* a, const f32* v);                             // 0x80063530
 void   LightSetRange(u8* attachment, f32 duration);                    // 0x8006359C
-u8*    fn_800633D4(u8* attachment);                                  // 0x800633D4
+u8*    LightAttachToZoneWorld(u8* attachment);                                  // 0x800633D4
 s32    fn_800637AC(u8* ent, u8* arg);                                // 0x800637AC
 void   fn_80068B50(u8* p, s32 notify);                               // 0x80068B50
 s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
@@ -94,7 +94,7 @@ void   fn_80154290(void);                                           // 0x8015429
 void   fn_801542DC(void);                                            // 0x801542DC
 void   fn_80154974(void);                                            // 0x80154974
 void   Rend_LoadIdentityMatrix(void);                                            // 0x80155D70
-void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
+void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
 s32    DisplayList_BytesWritten(void* p);                                         // 0x8015BA30
 
 extern u8  gWorldState[];           // 0x803E6D00
@@ -236,7 +236,7 @@ void DrawFullscreenTexture(void* tex) {
     fn_801542DC();
     Rend_LoadIdentityMatrix();
     fn_80154974();
-    fn_801566E8(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
+    Rend_SetOrthoProjection(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
     col[0] = 1.0f;
     col[1] = 1.0f;
     col[2] = 1.0f;
@@ -502,7 +502,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
         *(f32*)(t + 0x20) = *(f32*)(o4 + 0x0);
         *(f32*)(t + 0x24) = *(f32*)(o4 + 0x4);
         *(f32*)(t + 0x28) = *(f32*)(o4 + 0x8);
-        fn_800633D4(*(u8**)(arg0 + 0x25C));
+        LightAttachToZoneWorld(*(u8**)(arg0 + 0x25C));
     }
     s32 hashKey = *(s32*)(*(u8**)(arg0 + 0x228) + 0x104);
     if (hashKey != 0 && *(u8**)(arg0 + 0x254) == NULL) {

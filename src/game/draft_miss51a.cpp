@@ -40,7 +40,7 @@ void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34
 
 void  fn_801B3C20(u8* a, u8* b);                    // 0x801B3C20
 void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
-void  fn_801C83AC(u8* mgr, u8* item);               // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);               // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
 s32   Settings_ItemIndexInGroup(s32 arg0);                        // 0x801D329C
 void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
@@ -143,7 +143,7 @@ s32 fn_801D3A60(s32 arg0) {
 
 // 0x801ECD1C
 // Entry arg1 (0xC8-byte records) gets its item at +0x88 released via the effect manager (arg2 != 0 selects
-// fn_801C83AC, else fn_801C849C) and its slots cleared; if no item is held, clears the +0x68 flag.
+// ParticleEffectMgr_ReleaseGroup, else fn_801C849C) and its slots cleared; if no item is held, clears the +0x68 flag.
 void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
     if (arg1 >= 0 && arg1 < *(s32*)arg0) {
         s32 off = arg1 * 0xC8;
@@ -151,7 +151,7 @@ void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
         u8* item = *(u8**)(rec + 0x88);
         if (item != NULL) {
             if (arg2 != 0) {
-                fn_801C83AC(gParticleEffectMgr, item);
+                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
             } else {
                 fn_801C849C(gParticleEffectMgr, item);
             }

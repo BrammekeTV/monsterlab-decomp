@@ -478,7 +478,7 @@ char* strcpy(char* d, const char* s);
 
 void DiggingSpawnDirtParticles(void*, f32*, f32*);
 
-void fn_801C83AC(u8* mgr, u8* item);
+void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
 
@@ -4223,12 +4223,12 @@ void RobotEvolutionSmasher_Reset(u8* arg0) {
     *(s32*)(arg0 + 0xC) = 0;
     *(s32*)(arg0 + 0x10) = 0;
     if (t14 != NULL) {
-        fn_801C83AC(gParticleEffectMgr, t14);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, t14);
         *(u8**)(arg0 + 0x14) = NULL;
     }
     u8* t18 = *(u8**)(arg0 + 0x18);
     if (t18 != NULL) {
-        fn_801C83AC(gParticleEffectMgr, t18);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, t18);
         *(u8**)(arg0 + 0x18) = NULL;
     }
     *(u8*)(arg0 + 0x24) = 0;
@@ -4269,12 +4269,12 @@ void RobotEvolutionSmasher_SetHighlight(u8* arg0, s32 arg1) {
     } else {
         u8* a = *(u8**)(arg0 + 0x14);
         if (a != NULL) {
-            fn_801C83AC(gParticleEffectMgr, a);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, a);
             *(u8**)(arg0 + 0x14) = NULL;
         }
         u8* b = *(u8**)(arg0 + 0x18);
         if (b != NULL) {
-            fn_801C83AC(gParticleEffectMgr, b);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, b);
             *(u8**)(arg0 + 0x18) = NULL;
         }
     }

@@ -160,7 +160,7 @@ void  HomeButtonIcon_Draw(void);
 void  fn_80188ED4(s32 a);                                   // 0x80188ED4
 void  fn_80188E5C(u8* p);                                   // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);        // 0x80188EDC (text size)
-void  fn_80188F00(const char* fmt, ...);                    // 0x80188F00
+void  ScreenText_Printf(const char* fmt, ...);                    // 0x80188F00
 
 extern u8 lbl_80348F38[];                  // dispatch table
 extern u8 gScreenSize[];                  // screen size record
@@ -928,7 +928,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
             fn_80188EDC(line, &w, &h);
             lbl_805FB628 = (*(s32*)gScreenSize - w) / 2;
             lbl_805FB62C = y + (*(s32*)(gScreenSize + 4) / 2 - h);
-            fn_80188F00(gSystemMessageLineFormat, line);
+            ScreenText_Printf(gSystemMessageLineFormat, line);
             y += lineH;
         }
         fn_80188E5C(NULL);

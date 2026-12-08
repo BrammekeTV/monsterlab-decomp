@@ -43,9 +43,9 @@ s32 DisplayList_BytesWritten(void* p);                                       // 
 
 void Rend_NextDisplayList(void);                                         // 0x8014DE68
 
-void fn_801567CC(f32 a, f32 b, f32 c, f32 d);                   // 0x801567CC
+void Rend_SetPerspectiveProjection(f32 a, f32 b, f32 c, f32 d);                   // 0x801567CC
 
-void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8
+void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8
 
 void fn_80154E54(u8* m);  // 0x80154E54
 
@@ -71,7 +71,7 @@ void*  EventPost(s32 id, void* sender);                              // 0x801F39
 
 f32    __cvt_ull_flt(u64 v);                                         // 0x8032FA98 (u64 -> float)
 
-u64    fn_801425DC(u8* timer);                                       // 0x801425DC
+u64    TimeStamp_ElapsedMicros(u8* timer);                                       // 0x801425DC
 
 BOOL   NetDriver_IsServerOrOffline(void);                                            // 0x801F5220
 
@@ -582,11 +582,11 @@ void CameraStack_Pop(void* unused) {
         DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94);
     }
     if (*(s32*)(cam + 0x188) != 0) {
-        fn_801567CC(*(f32*)(cam + 0x180), *(f32*)(cam + 0x184), *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
+        Rend_SetPerspectiveProjection(*(f32*)(cam + 0x180), *(f32*)(cam + 0x184), *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
     } else {
         f32 hw = *(f32*)(cam + 0x180);
         f32 hh = *(f32*)(cam + 0x184);
-        fn_801566E8(-hw, hw, -hh, hh, *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
+        Rend_SetOrthoProjection(-hw, hw, -hh, hh, *(f32*)(cam + 0x194), *(f32*)(cam + 0x198));
     }
     gCameraSetCounter += 1;
     f32 m0 = *(f32*)(cam + 0x0);
@@ -826,12 +826,12 @@ extern "C" {
 void CameraUpdate(void* camera) {
     (void)camera;  // the original ignores its argument
     if (gFpsTimerNeedsInit != 0) {
-        u64 t = fn_801425DC(gPlayTimeTimer);
+        u64 t = TimeStamp_ElapsedMicros(gPlayTimeTimer);
         gFpsLastSampleTimeLo = (u32)t;
         gFpsLastSampleTimeHi = (u32)(t >> 32);
         gFpsTimerNeedsInit = 0;
     }
-    u64 now = fn_801425DC(gPlayTimeTimer);
+    u64 now = TimeStamp_ElapsedMicros(gPlayTimeTimer);
     u64 last = ((u64)gFpsLastSampleTimeHi << 32) | gFpsLastSampleTimeLo;
     if (last + 100000 < now) {
         u64 delta = now - last;

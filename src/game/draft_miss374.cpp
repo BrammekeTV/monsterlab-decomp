@@ -27,7 +27,7 @@ u8*  Rend_BuildScreenGrid(s32 a);                                        // 0x80
 void Rend_ApplyPendingMode(void);                                         // 0x80150014
 void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
 void fn_80154974(void);                                         // 0x80154974
-void fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8: orthographic projection
+void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8: orthographic projection
 void fn_801542DC(void);                                         // 0x801542DC
 void Rend_NextDisplayList(void);                                         // 0x8014DE68
 s32  DisplayList_BytesWritten(void* p);                                      // 0x8015BA30
@@ -46,7 +46,7 @@ s32  fn_80058BE8(const f32* a, const f32* b);                   // 0x80058BE8 (a
 void fn_80052638(void);                                      // 0x80052638 (empty leaf)
 u8*  fn_800526D4(u8* mtx);                                      // 0x800526D4 (matrix translation)
 void Vec3NormalizeInto(Vec3* out, const Vec3* v);                     // 0x8005C158
-void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8005A244 (normalised cross product)
+void Vec3CrossNormalized(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8005A244 (normalised cross product)
 void fn_800636A0(void);                                         // 0x800636A0 (no-op scalar ctor)
 void  Vec4FromVec3ZeroW(u8* out, u8* v);                               // 0x80082BE0 (plane {v, constant} from a vector)
 void  fn_80082F20(u8* out, u8* v);                               // 0x80082F20 (copies 3 floats)
@@ -143,7 +143,7 @@ void fn_801620BC(u8* mgr) {
     Rend_ApplyPendingMode();
     Rend_LoadIdentityMatrix();
     fn_80154974();
-    fn_801566E8(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
+    Rend_SetOrthoProjection(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
 
     // XF matrix registers 0x500..: 12 words (3x4 with 1.0 on the diagonal), then BP state writes.
     XfHead(0xB, 0x500);
@@ -556,7 +556,7 @@ static inline void PlaneThrough(u8* plane, const Vec3* point) {
 static inline void SidePlane(u8* plane, const Vec3* a, const Vec3* b, const Vec3* point) {
     Vec3 n;
     f32 p[4];
-    fn_8005A244(&n, a, b);
+    Vec3CrossNormalized(&n, a, b);
     Vec4FromVec3ZeroW((u8*)p, (u8*)&n);
     fn_8015EC78(plane, (u8*)p);
     PlaneThrough(plane, point);

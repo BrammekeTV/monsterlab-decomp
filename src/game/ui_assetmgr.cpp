@@ -15,7 +15,7 @@ void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);         //
 
 s32 fn_8018E208(void* table, u32 hash, void* entry);                        // 0x8018E208
 
-char* fn_801D8ADC(char* s);                                                 // 0x801D8ADC
+char* Path_GetFileName(char* s);                                                 // 0x801D8ADC
 
 extern const char gStrUIAssetMgrSource[];   // 0x803828C8 (source file name for the allocator)
 
@@ -75,7 +75,7 @@ void* UIAssetMgr_FindFont(u8* arg0, u32 arg1, s32 arg2) {
         for (i = 0; i < 3; i++) {
             u8* base = (u8*)gScreenSets;
             u8* entry = *(u8**)(base + i * 4 + 0x14);
-            if (arg1 == StringHash((const char*)fn_801D8ADC((char*)(entry + 4)))) {
+            if (arg1 == StringHash((const char*)Path_GetFileName((char*)(entry + 4)))) {
                 found = *(u8**)(base + i * 4 + 0x14);
                 hit = 1;
                 break;
@@ -114,7 +114,7 @@ void* UIAssetMgr_Load(u8* obj, s32 kind, char* name, char* arg) {
     } else {
         strcpy((char*)(e + 0x68), lbl_805F93F0);
     }
-    fn_8018E208(*(void**)(obj + 0x18 + kind * 4), StringHash(fn_801D8ADC(name)), e);
+    fn_8018E208(*(void**)(obj + 0x18 + kind * 4), StringHash(Path_GetFileName(name)), e);
     gCurrentMemPool = savedPool;
     return e;
 }

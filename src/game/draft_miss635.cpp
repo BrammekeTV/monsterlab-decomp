@@ -29,7 +29,7 @@ void* fn_801DA798(void* p);                                         // 0x801DA79
 u8*  fn_801ACF80(u8* obj, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);                                          // 0x801ACF80 (vtable thunk, slot 0x10; returns a pointer)
 void fn_801ACF90(u8* arg0, u8* arg1);                               // 0x801ACF90
 
-u8*  fn_80142500(void* p);                                          // 0x80142500
+u8*  TimeStamp_SetNow(void* p);                                          // 0x80142500
 f32  TimerReset(u8* timer);                                         // 0x80142744
 f32  TimerGetSeconds(void* timer);                                  // 0x80142538
 void OSSleepTicks(s32 hi, u32 lo);                                   // 0x8023D3C8 (sleep ticks)
@@ -339,7 +339,7 @@ s32 fn_80207DCC(void) {
         return 0;
     }
     prev = -1;
-    fn_80142500(timer);
+    TimeStamp_SetNow(timer);
     TimerReset(timer);
     while (lbl_805FB374 == 0 && TimerGetSeconds(timer) < lbl_80600478) {
         fn_802E93CC();

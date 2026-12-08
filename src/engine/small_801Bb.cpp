@@ -15,7 +15,7 @@ u8* fn_801E7BC4(u8* p, s32 del);                               // 0x801E7BC4
 s32 fn_801E9678(void* list, void* handle);                          // 0x801E9678
 void* TaskList_FindByKey(void* p, u32 hash, s32 size);                  // 0x801E9D18
 u8*  NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);      // 0x801EB7A4
-void* fn_801EB94C(void* p);                                      // 0x801EB94C
+void* NodePool_AllocItem(void* p);                                      // 0x801EB94C
 void  NodePool_FreeItem(void* list, void* item);                                     // 0x801EBA20
 void* MemAllocDefault(u32 size);                                 // 0x801D4650
 void* ObjAlloc(u32 size);                                        // 0x801D4414
@@ -149,9 +149,9 @@ extern "C" void fn_801B402C(void* obj) {
 }
 
 // 0x801B4090
-// Allocates a node through fn_801EB94C; on success stores the value in it and marks the object active.
+// Allocates a node through NodePool_AllocItem; on success stores the value in it and marks the object active.
 void DebugActionMenu_AllocNode(u8* p, u8* val) {
-    u8* node = (u8*)fn_801EB94C(*(u8**)(p + 0x8));
+    u8* node = (u8*)NodePool_AllocItem(*(u8**)(p + 0x8));
     if (node) {
         *(u8**)node = val;
         *(u8**)(p + 0x4) = node;

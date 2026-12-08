@@ -26,7 +26,7 @@ f32   fn_801AB7F0(u8* a);                                             // 0x801AB
 
 f32   fn_801AB818(u8* a);                                             // 0x801AB818
 
-void* fn_801EB94C(void* p);                                           // 0x801EB94C
+void* NodePool_AllocItem(void* p);                                           // 0x801EB94C
 
 extern const char lbl_803838A0[];   // 0x803838A0 (string)
 
@@ -160,14 +160,14 @@ void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
 // non-negative, otherwise at the description's start time.
 void* UIAnimPlayer_Alloc(void* anim) {
     u8* src = (u8*)anim;
-    u8* dst = (u8*)fn_801EB94C(gUIAnimPlayerPoolA);
+    u8* dst = (u8*)NodePool_AllocItem(gUIAnimPlayerPoolA);
     if (dst == NULL) {
         UIDebugLog(lbl_803838A0);
         return NULL;
     }
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(src + 4 + i * 4) != 0) {
-            u8* track = (u8*)fn_801EB94C(gUIAnimPlayerPoolB);
+            u8* track = (u8*)NodePool_AllocItem(gUIAnimPlayerPoolB);
             if (track == NULL) {
                 UIDebugLog(lbl_803838D0);
                 UIAnimPlayer_Free(dst);
@@ -179,7 +179,7 @@ void* UIAnimPlayer_Alloc(void* anim) {
         }
     }
     if (*(s32*)(src + 0x18) != 0) {
-        u8* listener = (u8*)fn_801EB94C(gUIAnimPlayerPoolC);
+        u8* listener = (u8*)NodePool_AllocItem(gUIAnimPlayerPoolC);
         if (listener == NULL) {
             UIDebugLog(lbl_803838D0);
             UIAnimPlayer_Free(dst);

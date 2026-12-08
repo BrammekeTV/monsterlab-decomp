@@ -53,7 +53,7 @@ const char* Subtitles_GetLine(s32 a, s32 b) {
 // 0x80188F00
 // printf-style debug text: formats into a 0x100-byte buffer with vsprintf and hands the text and
 // its length plus three state words to fn_80187798.
-void fn_80188F00(const char* fmt, ...) {
+void ScreenText_Printf(const char* fmt, ...) {
     char buf[0x100];
     va_list va;
     va_start(va, fmt);

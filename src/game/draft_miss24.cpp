@@ -25,7 +25,7 @@ u8* LabBookSetB_Init(u8* arg0);
 void    CharacterExplode(u8* obj);
 void*   Prop_TriggerExplode(u8* obj);
 void    ControlFlow_SetActive(s32 a);
-void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: gScriptCtx, 0x43, 0)
+void    GameFlow_RequestLevelChange(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: gScriptCtx, 0x43, 0)
 
 extern u8*        lbl_805FAF78;
 
@@ -47,7 +47,7 @@ void GameFlowSetControlFlowActive(void) {
 
 // 0x8000CE0C
 void GameFlowQuitGame(void) {
-    fn_8000B7A8(gScriptCtx, 0x43, 0);
+    GameFlow_RequestLevelChange(gScriptCtx, 0x43, 0);
 }
 
 // 0x801731C8

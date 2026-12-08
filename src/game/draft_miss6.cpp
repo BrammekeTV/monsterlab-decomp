@@ -94,7 +94,7 @@ void   fn_8015428C(s32 a);                                       // 0x8015428C
 void   fn_80154290(void);                                       // 0x80154290
 void   fn_80154974(void);                                        // 0x80154974
 void   Rend_LoadIdentityMatrix(void);                                        // 0x80155D70
-void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
+void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
 void   fn_80156894(s32 i);                                       // 0x80156894
 
 s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
@@ -112,7 +112,7 @@ void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 
 void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
 const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
-void*  fn_801EB94C(void* p);                                     // 0x801EB94C
+void*  NodePool_AllocItem(void* p);                                     // 0x801EB94C
 
 void   EffectRows_FreeAllItems(void* p);                                     // 0x801ED130
 void   AudioStreams_Shutdown(u8* audio);                                   // 0x801FD730
@@ -531,7 +531,7 @@ void RendSetDefaultState(void) {
     for (s32 i = 0; i < 8; i++) fn_80156894(i);
     Rend_LoadIdentityMatrix();
     fn_80154974();
-    fn_801566E8(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
+    Rend_SetOrthoProjection(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
     Vec3SetZero(&zero);
     fn_80149094(&unit);
     for (s32 i = 0; i < 4; i++) {
@@ -652,7 +652,7 @@ BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner) {
     if (*(s32*)(mgr + 4) + *(s32*)(effect + 4) > **(s32**)(mgr + 0x18)) return 0;
 
     *(s32*)(mgr + 0) += 1;
-    u8* node = (u8*)fn_801EB94C(*(void**)(mgr + 0xC));
+    u8* node = (u8*)NodePool_AllocItem(*(void**)(mgr + 0xC));
     if (node == NULL) {
         *(s32*)(mgr + 0) -= 1;
         return 0;
@@ -676,7 +676,7 @@ BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner) {
             u8* fx = NULL;
             u8* pool = *(u8**)(mgr + 0x18);
             if (*(s32*)(mgr + 4) < *(s32*)pool) {
-                fx = (u8*)fn_801EB94C(pool);
+                fx = (u8*)NodePool_AllocItem(pool);
                 if (fx != NULL) {
                     ParticleEffect_Init(fx, desc, pos, mgr);
                     *(u32*)fx |= 2;

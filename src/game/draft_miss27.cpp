@@ -26,7 +26,7 @@ u32    StringHash(const char* s);                                        // 0x80
 int    SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 void   UISetText(void* el, const char* text, s32 a);                     // 0x8019EFC8
 void*  UIWidgetFindChild(void* widget, u32 hash);                        // 0x80199AEC
-void   fn_8000B7A8(u8* p, s32 a, s32 b);                                 // 0x8000B7A8
+void   GameFlow_RequestLevelChange(u8* p, s32 a, s32 b);                                 // 0x8000B7A8
 s32    fn_8001D104(u8* mgr);                                             // 0x8001D104
 void   LT_UpdateSlotPart(u8* mgr, s32 index, u8* slot);                        // 0x8001D718
 void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
@@ -257,7 +257,7 @@ void LoadDefaultLevel(void) {
             void* w = ScreenSetFindWidget(sets, 0xBEF77BAEu);
             if (ScreenSet_HasScreen(sets, w) != 0) UIScreenSet_RemoveWidget(sets, w);
         }
-        fn_8000B7A8(gScriptCtx, level, 0);
+        GameFlow_RequestLevelChange(gScriptCtx, level, 0);
     }
 }
 

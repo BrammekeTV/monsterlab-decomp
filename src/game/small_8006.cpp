@@ -336,7 +336,7 @@ void ZoneEntity_Deactivate(u8* obj) {
 // 0x800633D4
 // Re-attaches the named world attachment to the current zone, preserving its
 // position and resetting the fourth component used by the attachment system.
-u8* fn_800633D4(u8* attachment) {
+u8* LightAttachToZoneWorld(u8* attachment) {
     if (attachment == NULL) attachment = (u8*)SgLight_Create(1, lbl_80359C88);
     if (attachment == NULL) return attachment;
     u8* world = *(u8**)(*(u8**)gWorldState + 8);

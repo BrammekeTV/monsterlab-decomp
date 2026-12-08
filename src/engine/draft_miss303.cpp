@@ -11,7 +11,7 @@ s32   fn_8019555C(u8* list);                             // 0x8019555C (leaf)
 
 f32   UIAnimKey_GetTime(u8* entry);                            // 0x801AA728 (leaf)
 
-void* fn_801EB94C(void* p);                              // 0x801EB94C
+void* NodePool_AllocItem(void* p);                              // 0x801EB94C
 void  EffectBeam_Init(u8* node, u8* src);                    // 0x801C5AAC
 
 extern u8 gWorldState[];                                 // 0x803E6D00
@@ -224,11 +224,11 @@ void* fn_801C3F6C(u8* self, u8* def) {
         *(u32*)(def + 0x4) = (u32)c[0] | ((u32)c[1] << 8) | ((u32)c[2] << 16) | ((u32)c[3] << 24);
     }
     if (*(s32*)(def + 0x4C) != 0) {
-        u8* node = (u8*)fn_801EB94C(*(void**)(def + 0x7C));
+        u8* node = (u8*)NodePool_AllocItem(*(void**)(def + 0x7C));
         result = node;
         if (node != 0) EffectBeam_Init(node, def);
     } else {
-        u8* node = (u8*)fn_801EB94C(*(void**)(def + 0x78));
+        u8* node = (u8*)NodePool_AllocItem(*(void**)(def + 0x78));
         result = node;
         if (node != 0) {
             *(u32*)(node + 0x4) = 0;

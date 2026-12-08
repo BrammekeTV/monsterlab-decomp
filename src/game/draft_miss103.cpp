@@ -47,7 +47,7 @@ f64 fn_8033F1F8(f64 x);   // 0x8033F1F8, takes the ratio in f1, returns an angle
 f32 fn_8033F1FC(f32 y, f32 x);
 u32 Crc32Update(s32 seed, void* data, u32 len);
 void MoviePacketBuf_Reset(u8* buf);
-u8* fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);
+u8* MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);
 void fn_801F5E48(void* a, s32 b);
 void fn_801F5E4C(void* a, s32 b);
 
@@ -491,7 +491,7 @@ void Movie_FlushPackets(void) {
         MoviePacketBuf_Reset(buf);
         s32* src = lbl_804FB698;
         for (u32 i = 0; i < (u32)lbl_805FB990; i++) {
-            u8* cmd = fn_801F5BB8(buf, 0x7E, 0, 0, 0, 0);
+            u8* cmd = MoviePacketBuf_Append(buf, 0x7E, 0, 0, 0, 0);
             if (cmd != NULL) *(s32*)(cmd + 0x4) = *src;
             src++;
         }

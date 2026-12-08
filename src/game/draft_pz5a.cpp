@@ -31,7 +31,7 @@ void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
 u8*    WaypointRef_GetRecord(u8* key);                                       // 0x801C6BCC
 void   fn_801CA7B0(u32 mode);                                      // 0x801CA7B0
 s32    fn_801E9678(void* list, void* handle);                      // 0x801E9678
-void*  fn_801EB94C(void* p);                                       // 0x801EB94C
+void*  NodePool_AllocItem(void* p);                                       // 0x801EB94C
 void*  World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
 void*  EventPost(s32 id, void* sender);                            // 0x801F3918
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -282,7 +282,7 @@ void fn_801B3C20(u8* arg0, u8* arg1) {
         if (fn != NULL) fn(item);
         u32 value = *(u32*)(*(u8**)(arg0 + 0x64) + 0xD0);
         if (value != 0) {
-            u32* slot = (u32*)fn_801EB94C(*(void**)(arg1 + 8));
+            u32* slot = (u32*)NodePool_AllocItem(*(void**)(arg1 + 8));
             if (slot != NULL) {
                 *slot = value;
                 *(u8**)(arg1 + 4) = (u8*)slot;

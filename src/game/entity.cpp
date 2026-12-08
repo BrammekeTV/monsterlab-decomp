@@ -70,7 +70,7 @@ void  fn_801ACB98(void* p);                                      // 0x801ACB98
 
 void  EntityGroups_Free(void* p);                                      // 0x801B1668
 
-void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                            // 0x801C83AC
 
 void  fn_801E839C(u8* p);                                        // 0x801E839C
 
@@ -1026,7 +1026,7 @@ void Entity_Teardown(u8* arg0) {
     }
     u8* item = *(u8**)(arg0 + 0xA8);
     if (item != NULL) {
-        fn_801C83AC(gParticleEffectMgr, item);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         *(void**)(arg0 + 0xA8) = NULL;
     }
     s32 handle = *(s32*)(arg0 + 0xAC);
