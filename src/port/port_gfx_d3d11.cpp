@@ -278,6 +278,11 @@ static f32 UiClusterShift(const UiGroup& u) {
     // Right: also a character's conversation box (up to 75% high with a Yes/No choice under it, sliding in past the edge;
     // the character is on its left in 3D).
     if (h <= 1.5f && u.x1 > 0.85f && u.x0 > -0.3f) return 1.0f - kUiNarrow;
+    // Right: a panel in the bottom half that reaches the right edge and leans right, however far left it starts (a
+    // battle's action menu: the selected part's bar on the left, its link and the list of attacks to the right edge, one
+    // widget, which grows in from 90% about a point right of the middle). It moves as a whole, so that the bar stays
+    // joined to the list.
+    if (h <= 0.9f && u.y1 < 0.0f && u.x1 > 0.85f && u.x0 + u.x1 > 0.05f) return 1.0f - kUiNarrow;
     return 0.0f;
 }
 static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest x, lowest y, highest y (clip, not narrowed)

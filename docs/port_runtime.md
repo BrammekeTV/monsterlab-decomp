@@ -413,7 +413,9 @@ What it does:
   that reached the left edge in the last frame and stayed in the left half is narrowed about the
   left edge instead of the centre (the battle's monster boxes keep to the sides of the wide picture);
   the same on the right, also a box in the right half that reaches the right edge (a character's
-  conversation box) and the left-hand name box and Return button of a castle room. Menus and anything
+  conversation box), a panel in the bottom half that reaches the right edge and leans right (a battle's
+  action menu: the selected part's bar, its link and the list of attacks move right as one piece) and the
+  left-hand name box and Return button of a castle room. Menus and anything
   across the middle stay centred; the cursor is never grouped. A group is the whole widget, its pickable
   parts and the rest together (the battle's action buttons with their frame, slot numbers and bracket; a
   conversation box with its Yes/No choice). A small widget drawn over a big one that holds it (the glow on
