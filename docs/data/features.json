@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "01:11",
+   "text": "True widescreen everywhere: at 16:9 the main menu, the castle rooms and conversations now keep the original picture in the centre and show more of the scene at the sides instead of stretching it. The room name, Return button and talk boxes sit at the screen edges, the loading bar fills the screen, and texture packs can add 16:9-only GUI art (#544)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "00:48",
    "text": "Smoother scene changes: walking into a new area, like the Command Room to the Trouble-Scope, no longer makes the models on screen (such as Fuseless) burst into shards during the fade, and the sound no longer drops out while the next level loads (#543)."
   },
