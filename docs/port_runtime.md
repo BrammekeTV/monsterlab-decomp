@@ -414,7 +414,10 @@ What it does:
   left edge instead of the centre (the battle's monster boxes keep to the sides of the wide picture);
   the same on the right, also a box in the right half that reaches the right edge (a character's
   conversation box) and the left-hand name box and Return button of a castle room. Menus and anything
-  across the middle stay centred; the cursor is never grouped. A moved widget the pointer can act on is
+  across the middle stay centred; the cursor is never grouped. A group is the whole widget, its pickable
+  parts and the rest together (the battle's action buttons with their frame, slot numbers and bracket; a
+  conversation box with its Yes/No choice). A small widget drawn over a big one that holds it (the glow on
+  I.G.O.R.'s close button) moves as that one does, not to the edge it is near. A moved widget the pointer can act on is
   tested where it is drawn: `UIElement_PickCallback` and `UIElement_HitTestCursor` take the group's shift
   off the pointer (`PortUiPickX`). `--ui-centred` (`[display] ui_edges = 0`) centres everything.
   The loading screen (`LoadingScreenTick`, its draws marked by `PortUiLoading`): its bar of plates and
