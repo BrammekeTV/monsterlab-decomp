@@ -3039,15 +3039,23 @@ void (*gSirTextureNote)(const void* pixels, const char* name) = NULL;
 #if defined(_MSC_VER)
 __pragma(bss_seg(push)) __pragma(data_seg(push)) __pragma(bss_seg()) __pragma(data_seg())
 #endif
-void (*gSirTexturePrepare)(const void* header) = NULL;   // the renderer's, set at its start (this process, not a savestate)
+void (*gSirTexturePrepare)(const void* header, const void* pixels) = NULL;   // the renderer's, set at its start (this process, not a savestate)
 #if defined(_MSC_VER)
 __pragma(bss_seg(pop)) __pragma(data_seg(pop))
 #endif
 
 // Tells the port which pixel data belongs to which texture name (called after the header is converted), and hands
-// the header to the renderer, which makes the texture ahead of its first use.
-static void TextureNote(const u8* p, const u8* end) {
-    if (gSirTexturePrepare != NULL && p + SIR_TEXTURE_HEADER <= end) gSirTexturePrepare(p);
+// the header to the renderer, which makes the texture ahead of its first use. A level zone is converted in the buffer
+// it is copied from: its pointers already name the zone's place in memory, where the pixels are not yet, so the
+// renderer gets where they are now (in the image being converted, loaded at sImageBase).
+static void TextureNote(const u8* p, const u8* image, u32 imageSize) {
+    const u8* end = image + imageSize;
+    if (gSirTexturePrepare != NULL && p + SIR_TEXTURE_HEADER <= end) {
+        const u8* data;
+        memcpy(&data, p + 0x1C, sizeof(data));
+        const u32 at = (u32)(uintptr_t)data;
+        gSirTexturePrepare(p, at >= sImageBase && (u64)(at - sImageBase) < imageSize ? image + (at - sImageBase) : data);
+    }
     if (gSirTextureNote == NULL || p + 0x36 > end) return;
     const void* pixels;
     memcpy(&pixels, p + 0x1C, sizeof(pixels));
@@ -3066,7 +3074,7 @@ static void ImagePlanConvert(const ImagePlan* plan, SirReloc* r, u8* image, u32 
         case REGION_INPUT_TABLE:  InputTableConvert(r, p); break;
         case REGION_INPUT_STEP:   InputStepConvert(r, p, g->size); break;
         case REGION_TEXTURE_LIST: SirConvertRecord(r, p, g->size, kTextureListFields, COUNTOF(kTextureListFields)); break;
-        case REGION_TEXTURE:      SirConvertRecord(r, p, g->size, kTextureFields, COUNTOF(kTextureFields)); TextureNote(p, image + imageSize); break;
+        case REGION_TEXTURE:      SirConvertRecord(r, p, g->size, kTextureFields, COUNTOF(kTextureFields)); TextureNote(p, image, imageSize); break;
         case REGION_STRING_TABLE: SirConvertRecord(r, p, g->size, kStringTableFields, COUNTOF(kStringTableFields)); break;
         case REGION_ACTION_TABLE: SirConvertRecord(r, p, g->size, kActionTableFields, COUNTOF(kActionTableFields)); break;
         case REGION_UI_SLIDER:    SirConvertRecord(r, p, g->size, kUiSliderFields, COUNTOF(kUiSliderFields)); break;
