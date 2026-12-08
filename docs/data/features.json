@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "19:11",
+   "text": "No more hitches when a new area loads: on PC, entering a scene used to freeze the game for up to 1.4 seconds while the level was prepared. The longest frame is now about 37 ms. Textures are also prepared on a separate thread ahead of time, and the benchmark now uses its own save so it always measures the right scene (#560)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "18:41",
    "text": "Tidying the lab: about 100 shared game variables that different files described in different ways now have one type each, checked against the original code. That let 137 more functions move into their system files (#559)."
   },
