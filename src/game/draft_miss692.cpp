@@ -19,7 +19,7 @@ void  ExperimentBase_Reset(u8* p);                                      // 0x800
 void* ExperimentHud_FindWidget(void);                                       // 0x80070F4C
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                        // 0x800712BC
 s32   ReactorLeakDirectionOctant(f32* pos);                                   // 0x80097064
-void  fn_800980C8(u8* obj, s32 mode);                          // 0x800980C8
+void  ReactorLeak_SetLeakEffect(u8* obj, s32 mode);                          // 0x800980C8
 void  ReactorHeart_SetTargetLeak(u8* p, u8* b);                               // 0x800995AC (asm passes a pointer)
 void  ReactorHeart_SetMagnetLight(u8* p, u8* effect);                          // 0x80099874 (asm passes a pointer)
 void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                         // 0x800998E4
@@ -204,7 +204,7 @@ void fn_80096BDC(u8* p) {
     ReactorHeart_SetTargetLeak(*(u8**)(p + 0x90), e);
     cur = *(u8**)(p + 0x1D8);
     if (cur != NULL) {
-        fn_800980C8(cur, 0);
+        ReactorLeak_SetLeakEffect(cur, 0);
         *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
     }
     *(u8**)(p + 0x1D8) = NULL;

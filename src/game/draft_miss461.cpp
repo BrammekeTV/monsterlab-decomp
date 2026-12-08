@@ -10,7 +10,7 @@ void    operator_delete(void* p);                               // 0x801D426C
 void    fn_8017493C(void* p);                                   // 0x8017493C
 
 u8*     AnimActor_FindSlotByKey(u8* base, u32 key);                         // 0x8018C48C
-void    fn_8018C4D8(u8* p);                                     // 0x8018C4D8
+void    UpperBodyAnims_ClearSlot(u8* p);                                     // 0x8018C4D8
 
 extern u8  lbl_805FBB34;            // 0x805FBB34 (flag byte)
 
@@ -35,7 +35,7 @@ void UpperBodyAnims_Release(u8* arg0, s32 arg1, u8* arg2) {
         }
         *(void**)(slot + 0x4) = NULL;
         *(s32*)(slot + 0x0) = -1;
-        fn_8018C4D8(slot);
+        UpperBodyAnims_ClearSlot(slot);
     }
     if (!(*(s32*)(*(u8**)(arg2 + 0x4) + 0x20) & 0x04000000)) {
         u8* ev = (u8*)EventPost(0x7C, arg2);

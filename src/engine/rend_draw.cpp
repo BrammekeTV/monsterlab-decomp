@@ -5,10 +5,10 @@
 
 extern "C" {
 void Rend_NextDisplayList(void);                 // 0x8014DE68: close the display list and open the next
-void fn_801542DC(void);                 // 0x801542DC
+void ShadowDepthTest_Disable(void);                 // 0x801542DC
 void Rend_LoadIdentityMatrix(void);                 // 0x80155D70
 void fn_80154974(void);                 // 0x80154974
-void fn_801514F0(void);                 // 0x801514F0
+void Fog_Disable(void);                 // 0x801514F0
 void fn_80154290(void);                 // 0x80154290
 }
 
@@ -134,7 +134,7 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(CurDL());
     }
-    fn_801542DC();
+    ShadowDepthTest_Disable();
     Bp(0xFE00000E);
     Bp(0x4000000E);
     Rend_LoadIdentityMatrix();
@@ -175,7 +175,7 @@ extern "C" void Rend_SetupFullscreenLayer(void) {
         Bp(0xF33F0000);
     }
 
-    fn_801514F0();
+    Fog_Disable();
     Bp(0xFE000001);
     Bp(0x41000000);
     gGXShadowFlags &= ~8;

@@ -24,7 +24,7 @@ void  SessionResetSlots(u8* s);
 void* CharacterFind(s32 id);                                   // 0x800E876C
 s32   WorldGetPhase(void* world);                              // 0x800D83A8
 s32   PathGetNodeId(void* path);                               // 0x800D56F8
-s32   fn_80126354(void);                                       // 0x80126354
+s32   Junction_GetCurrentId(void);                                       // 0x80126354
 
 // 0x800F00BC
 // Logs the current level name (the level-name check is never taken as written).
@@ -86,11 +86,11 @@ void decr_reg0(void* a0) {
 }
 
 // 0x800F04C0
-// Returns the junction id: from fn_80126354 in state 1, or the player's path node in state 2.
+// Returns the junction id: from Junction_GetCurrentId in state 1, or the player's path node in state 2.
 u32 GetCurrentJunctionID(void) {
     u8* w = *(u8**)gWorldState;
     s32 state = *(s32*)(w + 0x1E0);
-    if (state == 1) return (u32)fn_80126354();
+    if (state == 1) return (u32)Junction_GetCurrentId();
     if (state != 2) return 0;
     u8* player = *(u8**)(gGame + 0xD614);
     u32 path = *(u32*)(player + 0xA00);

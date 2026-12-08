@@ -5,7 +5,7 @@
 
 extern "C" {
 
-s32         fn_8016195C(void* p, s32 a, s32 b, void* c);    // 0x8016195C
+s32         FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);    // 0x8016195C
 
 BOOL        StatusFlags_Test(s32 flags);                         // 0x801F56FC
 BOOL        fn_80142358(void);                              // 0x80142358
@@ -26,24 +26,24 @@ extern "C" {
 
 // 0x801DBBC0
 void StartNISFrameFx(void) {
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x12, 0, NULL);
-    fn_8016195C(gFrameFx, 0x12, 0, NULL);
-    fn_8016195C(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
 }
 
 // 0x801DBC98
 void StartNISTVStaticFrameFx(void) {
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x10, 0, NULL);
-    fn_8016195C(gFrameFx, 0x12, 0, NULL);
-    fn_8016195C(gFrameFx, 0x12, 0, NULL);
-    fn_8016195C(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x10, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
 }
 
 // 0x801408F8

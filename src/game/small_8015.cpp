@@ -48,7 +48,7 @@ extern "C" void ShadowDepthTest_Enable(void) {
 
 // 0x801542DC
 // Clears the flag and, if it was set, sends two BP writes that reset the display state.
-extern "C" void fn_801542DC(void) {
+extern "C" void ShadowDepthTest_Disable(void) {
     if (gShadowDepthTest == 0) return;
     gShadowDepthTest = 0;
     GxBpWrite(0xFE000011);
@@ -179,7 +179,7 @@ void fn_8015A2E8(u8* p, u32 unused4, u32 flush) {
 // 0x8015A368
 // Clears bit 0x4 of the flags byte at +0xB; if bit 0 of flush is set and the count at +0xD is
 // non-zero, flushes count * stride(+0xE) bytes starting at +0x1C.
-void fn_8015A368(u8* p, u32 flush) {
+void Image_Unlock(u8* p, u32 flush) {
     p[0xb] &= ~0x4;
     if (!(flush & 1)) return;
     u32 count = p[0xd];
@@ -189,7 +189,7 @@ void fn_8015A368(u8* p, u32 flush) {
 
 // 0x8015B7D4
 // Zeroes the two 8-word tables gCachedTexImageAddr and gCachedTlutIndex.
-extern "C" void fn_8015B7D4(void) {
+extern "C" void Rend_ResetTexBindCache(void) {
     for (s32 i = 0; i < 8; i++) {
         gCachedTexImageAddr[i] = 0;
         gCachedTlutIndex[i] = 0;

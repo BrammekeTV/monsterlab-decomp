@@ -627,7 +627,7 @@ def other_ptr(v):
 def texture_stream_dump(path):
     """shared_texture.sir: one line per section. A section is a stream that starts with the tags
     "SG21" "WI00" and holds one texture record at 0x10: s32 size, name, four bytes, padding to a
-    multiple of four, u16 width, u16 height, pixel data (fn_8016B5E0, fn_8016B724, TextureRecord_ReadFromStream)."""
+    multiple of four, u16 width, u16 height, pixel data (fn_8016B5E0, ChunkReader_ReadTexture, TextureRecord_ReadFromStream)."""
     L = []
     for s in read_archive(path)[1]:
         d = s['data']

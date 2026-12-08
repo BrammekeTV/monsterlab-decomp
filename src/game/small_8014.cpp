@@ -15,7 +15,7 @@ BOOL  StatusFlags_Test(s32 flags);                                   // 0x801F56
 void  StatusFlags_Clear(s32 flags);                                   // 0x801F5714
 void  ScriptCtx_RequestResume(u8* p, s32 a2);                               // 0x8000B964
 BOOL  fn_80142358(void);                                        // 0x80142358
-void  fn_80142470(void);                                        // 0x80142470
+void  NetError_ClearState(void);                                        // 0x80142470
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32 HomeButtonIcon_Show(f32 x, f32 y);                                // 0x801FCA38
 u32   AlertBox_GetPendingResponseId(void);                                        // 0x80140CE0
@@ -115,7 +115,7 @@ BOOL WasThereANetError(void) {
 void ClearNetError(void) {
     StatusFlags_Clear(0x40);
     ScriptCtx_RequestResume(gScriptCtx, 0x10);
-    fn_80142470();
+    NetError_ClearState();
 }
 
 // 0x80140A10

@@ -96,7 +96,7 @@ u8*   GetGlobalSettings(void);
 
 void  World_InitZoneSlot(u8* world, s32 slot, s32 a);                        // 0x801384B0
 
-s32   fn_801D3A60(s32 zone);                                          // 0x801D3A60
+s32   Zone_IndexFromId(s32 zone);                                          // 0x801D3A60
 }
 
 typedef void (*VFnVoid)(void*);
@@ -298,7 +298,7 @@ void fn_801894B8(u8* p);                         // small_8018.cpp
 
 void UIFont_ByteSwap(u8* p);
 
-s32 fn_801EE46C(u8* handle, const char* path);
+s32 FileBuffer_Load(u8* handle, const char* path);
 
 void ReadCursor_Free(u8* handle);
 
@@ -720,7 +720,7 @@ extern "C" void fn_8000B880(u8* a3, s32 a4) {
 }
 
 // 0x8000B888
-extern "C" u32 fn_8000B888(u8* a3) {
+extern "C" u32 ScriptCtx_IsPauseRequested(u8* a3) {
     // Bit 0 of the flags word at +0x148.
     return *(u32*)(a3 + 0x148) & 1;
 }
@@ -781,7 +781,7 @@ extern "C" void ScriptCtx_RequestPause(u8* a3, s32 a4, s32 a5) {
 }
 
 // 0x8000B948
-extern "C" void fn_8000B948(u8* a3) {
+extern "C" void ScriptCtx_ClearPauseRequest(u8* a3) {
     u32 flags = *(u32*)(a3 + 0x148);
     *(s32*)(a3 + 0x150) = 0;
     flags &= ~1u;
@@ -1014,14 +1014,14 @@ BOOL fn_801333B0(u8* arg0, s32 arg1) {
 }
 
 // 0x80133698
-// When zone arg1 maps (fn_801D3A60) to the same value as one of the first five zone-count
+// When zone arg1 maps (Zone_IndexFromId) to the same value as one of the first five zone-count
 // boundaries (+1), runs World_InitZoneSlot for the mapped id of the end of the first eight counts (+1).
 void fn_80133698(u8* arg0, s32 arg1) {
-    s32 z = fn_801D3A60(arg1);
-    if (z == fn_801D3A60(SettingPrefix(1) + 1) || z == fn_801D3A60(SettingPrefix(2) + 1) ||
-        z == fn_801D3A60(SettingPrefix(3) + 1) || z == fn_801D3A60(SettingPrefix(4) + 1) ||
-        z == fn_801D3A60(SettingPrefix(5) + 1)) {
-        World_InitZoneSlot(arg0, fn_801D3A60(SettingPrefix(8) + 1), 1);
+    s32 z = Zone_IndexFromId(arg1);
+    if (z == Zone_IndexFromId(SettingPrefix(1) + 1) || z == Zone_IndexFromId(SettingPrefix(2) + 1) ||
+        z == Zone_IndexFromId(SettingPrefix(3) + 1) || z == Zone_IndexFromId(SettingPrefix(4) + 1) ||
+        z == Zone_IndexFromId(SettingPrefix(5) + 1)) {
+        World_InitZoneSlot(arg0, Zone_IndexFromId(SettingPrefix(8) + 1), 1);
     }
 }
 
@@ -1056,21 +1056,21 @@ void fn_80133840(u8* world, s32 index) {
     s32 i = GS(0x84);
     if (index > i + (h + f)) return;
 
-    World_InitZoneSlot(world, fn_801D3A60(GS(0x68) + 1), 1);
+    World_InitZoneSlot(world, Zone_IndexFromId(GS(0x68) + 1), 1);
     s32 t = GS(0x6C);
-    World_InitZoneSlot(world, fn_801D3A60(GS(0x68) + t + 1), 1);
+    World_InitZoneSlot(world, Zone_IndexFromId(GS(0x68) + t + 1), 1);
     t = GS(0x6C);
     t = GS(0x68) + t;
-    World_InitZoneSlot(world, fn_801D3A60(t + GS(0x70) + 1), 1);
+    World_InitZoneSlot(world, Zone_IndexFromId(t + GS(0x70) + 1), 1);
     t = GS(0x6C);
     t = GS(0x68) + t;
     t = t + GS(0x70);
-    World_InitZoneSlot(world, fn_801D3A60(t + GS(0x74) + 1), 1);
+    World_InitZoneSlot(world, Zone_IndexFromId(t + GS(0x74) + 1), 1);
     t = GS(0x6C);
     t = GS(0x68) + t;
     t = t + GS(0x70);
     t = t + GS(0x74);
-    World_InitZoneSlot(world, fn_801D3A60(t + GS(0x78) + 1), 1);
+    World_InitZoneSlot(world, Zone_IndexFromId(t + GS(0x78) + 1), 1);
 }
 
 // 0x8013786C
@@ -1416,7 +1416,7 @@ void UIFont_Load(u8* arg0, const char* arg1) {
     u8* font = NULL;
 
     SysSprintf(path, "fonts\\%s.rf", arg1);
-    if (fn_801EE46C(handle, path) != 0) {
+    if (FileBuffer_Load(handle, path) != 0) {
         size = fn_801EE504(handle);
         font = (u8*)UIEngineAlloc(size, "UIFont.h", &lbl_805F93BC, 0x43);
         ReadCursor_Read(handle, font, size, 1);
@@ -2628,7 +2628,7 @@ extern u8*  sRendDLCursor;           // 0x805FB4D0
 
 void   NodePool_FreeItem(void* list, void* item);                                    // 0x801EBA20
 
-void fn_80188EDC(const char* text, s32* w, s32* h);              // 0x80188EDC
+void ScreenText_MeasureString(const char* text, s32* w, s32* h);              // 0x80188EDC
 
 void ScreenText_Printf(const char* fmt, ...);                          // 0x80188F00
 
@@ -2737,11 +2737,11 @@ void Rend_NextDisplayList(void);                     // 0x8014DE68
 
 s32  DisplayList_BytesWritten(void* p);                  // 0x8015BA30
 
-void fn_801514F0(void);                     // 0x801514F0
+void Fog_Disable(void);                     // 0x801514F0
 
 void fn_80154290(void);                    // 0x80154290
 
-void fn_801542DC(void);                     // 0x801542DC
+void ShadowDepthTest_Disable(void);                     // 0x801542DC
 
 void fn_80154974(void);                     // 0x80154974
 
@@ -2936,7 +2936,7 @@ void ScreenText_DrawEntry(u8* p) {
     f32 scale = 1.6f * half;
     f32 x = half + (*(f32*)(p + 0x4) * scale);
     f32 y = ((f32)*(s32*)(gScreenSize + 0x4) * 0.5f) + (*(f32*)(p + 0x8) * -scale);
-    fn_80188EDC(*(const char**)(p + 0x0), &w, &h);
+    ScreenText_MeasureString(*(const char**)(p + 0x0), &w, &h);
     switch (*(s32*)(p + 0x18)) {
     case 1:
         x -= (f32)((w + (s32)((u32)w >> 31)) >> 1);
@@ -3316,7 +3316,7 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
 // Finishes the 2D overlay pass: resets the GX state for a full-screen ortho view, sets the TEV/fog
 // colour to opaque white, clears the dirty GX flags and ends with the fixed identity matrix block.
 void UIOverlay_EndPass(void) {
-    fn_801542DC();
+    ShadowDepthTest_Disable();
     fn_80154974();
     Rend_LoadIdentityMatrix();
     Rend_SetOrthoProjection(lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F0, lbl_805FF7F4, lbl_805FF7F8, lbl_805FF7F0);
@@ -3369,7 +3369,7 @@ void UIOverlay_EndPass(void) {
         GXWGFifo._u8 = 0x61; GXWGFifo._u32 = (u32)v | 0x43000000u;
         GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xF33F0000;
     }
-    fn_801514F0();
+    Fog_Disable();
     gGXShadowFlags &= ~8;
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0xFE00C000;
     GXWGFifo._u8 = 0x61; GXWGFifo._u32 = 0;

@@ -24,7 +24,7 @@ void  OSLockMutex(u8* p);                                            // 0x8023A5
 void  OSUnlockMutex(u8* p);                                            // 0x8023A68C
 void  fn_802E65C0(u8* rec);                                          // 0x802E65C0 (clears a 12-byte friend record)
 s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4
-s32   fn_802FA554(u8* rec);                                          // 0x802FA554 (record is a buddy)
+s32   DWC_IsBuddyFriendData(u8* rec);                                          // 0x802FA554 (record is a buddy)
 
 extern u8   gAlertPlayer;           ORIG(0x805F902C)
 extern u8   gConnectionLock[];         // 0x80556AB0 (connection lock object)
@@ -116,7 +116,7 @@ ScriptValue FriendsListIsBuddy(void) {
     OSLockMutex(gConnectionLock);
     gConnectionNesting = gConnectionNesting + 1;
     u32 slot = gFriendDisplayOrder[gFriendListIndex + gFriendListScrollOffset];
-    s32 buddy = fn_802FA554(gNetPlayerData + slot * 0xC + 0x40) != 0;
+    s32 buddy = DWC_IsBuddyFriendData(gNetPlayerData + slot * 0xC + 0x40) != 0;
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting -= 1;
     return (ScriptValue)buddy;

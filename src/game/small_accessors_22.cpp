@@ -36,7 +36,7 @@ extern "C" f32 fn_800C121C(u8* a3, u8* a4) {
 // 0x8015A340
 // Returns the word at +0x1C. Before that, when the byte at +0xD is not 0, sets bit 0x4 of the byte at +0xB;
 // when it is 0 the function returns 0 and leaves the flags alone.
-extern "C" s32 fn_8015A340(u8* a3) {
+extern "C" s32 Image_Lock(u8* a3) {
     if (*(u8*)(a3 + 0xD) == 0) {
         return 0;
     }
@@ -47,7 +47,7 @@ extern "C" s32 fn_8015A340(u8* a3) {
 // 0x8016B6DC
 // Returns the word that the pointer at +0x4 refers to when the distance from the pointer at +0x0 to it
 // (signed) is below the value at +0x8; otherwise 0.
-extern "C" s32 fn_8016B6DC(u8* a3) {
+extern "C" s32 ChunkReader_CurrentId(u8* a3) {
     u8* cur = *(u8**)(a3 + 0x4);
     s32 dist = (s32)(*(u32*)(a3 + 0x4) - *(u32*)(a3 + 0x0));
     if (dist < *(s32*)(a3 + 0x8)) {
@@ -59,7 +59,7 @@ extern "C" s32 fn_8016B6DC(u8* a3) {
 // 0x8016B704
 // Moves the cursor at +0x4 past a 4-byte header and the record it announces: the cursor is advanced by 4,
 // then by 4 plus the word at the new cursor.
-extern "C" void fn_8016B704(u8* a3) {
+extern "C" void ChunkReader_Next(u8* a3) {
     u8* cur = *(u8**)(a3 + 0x4) + 4;
     *(u8**)(a3 + 0x4) = cur;
     u32 size = *(u32*)cur;

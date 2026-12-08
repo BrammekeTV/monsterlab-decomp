@@ -125,7 +125,7 @@ extern "C" void fn_8015DE58(void* video, f32* a, f32* b, f32* c, f32* d) {
 
 // 0x80162D4C
 // Copies a word and two floats from src to dst, then a constant to dst+0x0C (r3 unused).
-extern "C" void fn_80162D4C(u8* mgr, u8* dst, u8* src, u8* link) {
+extern "C" void FrameFx_Flash_Init(u8* mgr, u8* dst, u8* src, u8* link) {
     s32 t0 = *(s32*)(src + 0);
     f32 t1 = *(f32*)((u8*)&lbl_805FF380);
     *(u32*)(dst + 0) = (u32)t0;
@@ -138,7 +138,7 @@ extern "C" void fn_80162D4C(u8* mgr, u8* dst, u8* src, u8* link) {
 
 // 0x80163750
 // Copies 3 floats from src to dst, then a constant to dst+0x0C and dst+0x10 (r3 unused).
-extern "C" void fn_80163750(u8* mgr, u8* dst, u8* src, u8* link) {
+extern "C" void FrameFx_WaveGrid_Init(u8* mgr, u8* dst, u8* src, u8* link) {
     f32 t0 = *(f32*)(src + 0);
     f32 t1 = *(f32*)((u8*)&lbl_805FF3B0);
     *(f32*)(dst + 0) = t0;

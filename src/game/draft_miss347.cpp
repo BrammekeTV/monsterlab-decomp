@@ -11,10 +11,10 @@ void  TextureRelease(void* tex);                                            // 0
 
 s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void  Fog_EnableOnce(void);                                                    // 0x801514D4
-void  fn_801514F0(void);                                                    // 0x801514F0
+void  Fog_Disable(void);                                                    // 0x801514F0
 void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
 void  ShadowDepthTest_Enable(void);                                                    // 0x80154294
-void  fn_801542DC(void);                                                    // 0x801542DC
+void  ShadowDepthTest_Disable(void);                                                    // 0x801542DC
 
 void  fn_8016E304(void* cam);                                               // 0x8016E304
 void  fn_801719DC(void* p);                                                 // 0x801719DC
@@ -151,8 +151,8 @@ void HardwareLights_Reset(u8* arg0) {
         return;
     }
     RendClear(4, 0, 0, 1.0f);
-    fn_801514F0();
-    fn_801542DC();
+    Fog_Disable();
+    ShadowDepthTest_Disable();
     u8* c = fn_801D6D78();
     if (c == NULL) return;
     u8* t = c + 0x24;

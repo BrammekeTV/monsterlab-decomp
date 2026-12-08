@@ -76,7 +76,7 @@ typedef void (*FloatMethod)(u8* self, f32 v);
 
 void IngredientsBook_SelectIngredient(u8* p, s32 a, s32 b);    // 0x80118E88
 
-void   fn_800980C8(u8* obj, s32 mode);                  // 0x800980C8 (returns callee's r3; leaf decl says void)
+void   ReactorLeak_SetLeakEffect(u8* obj, s32 mode);                  // 0x800980C8 (returns callee's r3; leaf decl says void)
 
 s32    Experiment_GetGrade(void* ray);                         // 0x80070458
 
@@ -935,7 +935,7 @@ u8*    TextureCache_FindByName(const char* name);                               
 
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                       // 0x8016B5E0
 
-u8*    fn_8016B724(u8* obj, s32 a, const char* name);                  // 0x8016B724
+u8*    ChunkReader_ReadTexture(u8* obj, s32 a, const char* name);                  // 0x8016B724
 
 s32    SirLoader_IsRequestDone(void* pool, u32* key);                              // 0x801E6BD0
 
@@ -4031,7 +4031,7 @@ void RobotEvolutionRobot_HideCountdown(u8* arg0) {
 }
 
 // 0x80092C40
-void fn_80092C40(u8* arg0, s32 arg1) {
+void RobotEvolution_SetResult(u8* arg0, s32 arg1) {
     if (*(s32*)(arg0 + 0x8) == 1) {
         EventSend(gEventMgr, *(void**)(arg0 + 0x4), NULL, 0xE495E9F9u, 0, 0, 1, 0);
     }
@@ -4477,12 +4477,12 @@ void* ReactorLeakGetCurrentLeak(void) {
 // caches a float lookup for the new object at +0x374.
 void ReactorLeak_SetCurrentLeak(u8* p, u8* obj) {
     if (*(u8**)(p + 0x1D8) != NULL) {
-        fn_800980C8(*(u8**)(p + 0x1D8), 0);
+        ReactorLeak_SetLeakEffect(*(u8**)(p + 0x1D8), 0);
         *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
     }
     *(u8**)(p + 0x1D8) = obj;
     if (obj != NULL) {
-        s32 idx = (fn_800980C8(obj, 1), Experiment_GetGrade(NULL));
+        s32 idx = (ReactorLeak_SetLeakEffect(obj, 1), Experiment_GetGrade(NULL));
         *(f32*)(p + 0x374) = lbl_803471A0[idx];
     }
 }
@@ -7081,7 +7081,7 @@ s32 TextureLoadQueue_Poll(void* slot) {
     u8 obj[12];
     u8* r = gTextureSlots + ((u32)lbl_805FB22C << 6);
     CheckWiiFileVersion(obj, gTextureLoadBuffer, *(s32*)(r + 4));
-    u8* tex = fn_8016B724(obj, 0, (const char*)(r + 8));
+    u8* tex = ChunkReader_ReadTexture(obj, 0, (const char*)(r + 8));
     *(u8**)slot = tex;
     if (tex != NULL) TextureOwner_ReleaseSlot(gTextureCache, tex);
     ResetIdRecord(gTextureSlots + ((u32)lbl_805FB22C << 6));
@@ -9978,7 +9978,7 @@ extern "C" void RobotEvolutionSmasher_Start(u8* a3) {
 }
 
 // 0x800980C8
-extern "C" void fn_800980C8(u8* a3, s32 a4) {
+extern "C" void ReactorLeak_SetLeakEffect(u8* a3, s32 a4) {
     u8* o = *(u8**)(a3 + 0x264);
     s32 v = *(s32*)(a3 + 0x268);
     if (a4 == 0) {

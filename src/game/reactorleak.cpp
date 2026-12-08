@@ -48,7 +48,7 @@ static const u32 kHashRattle = 0x1228CC56u;    // "reactor_leak_plate_rattle_01"
 extern "C" {
 void   ReactorLeak_SortRingSlots(u8* p);                                            // 0x80096F6C
 
-void   fn_800980C8(u8* obj, s32 mode);                                // 0x800980C8
+void   ReactorLeak_SetLeakEffect(u8* obj, s32 mode);                                // 0x800980C8
 
 void   ReactorLightSetLevelColour(u8* p, s32 b);                                     // 0x800988F0
 
@@ -328,7 +328,7 @@ u8* ReactorLeak_Delete(u8* arg0, s32 arg1) {
 void ReactorLeak_Init(u8* self) {
     u8* old = *(u8**)(self + 0x1D8);
     if (old != NULL) {
-        fn_800980C8(old, 0);
+        ReactorLeak_SetLeakEffect(old, 0);
         *(u8**)(self + 0x1DC) = *(u8**)(self + 0x1D8);
     }
     *(s32*)(self + 0x1D8) = 0;
@@ -492,7 +492,7 @@ void ReactorLeak_FindZoneObjects(u8* p) {
     *(u8**)(*(u8**)(p + 0x90) + 0x264) = lightning;
     for (s32 k = 0; k < *(s32*)(p + 0x1B4); k++) {
         ReactorFastener_SetLeakLevel(*(u8**)(p + 0x9C + k * 4), 0);
-        fn_800980C8(*(u8**)(p + 0x9C + k * 4), 0);
+        ReactorLeak_SetLeakEffect(*(u8**)(p + 0x9C + k * 4), 0);
     }
 }
 
@@ -520,7 +520,7 @@ void ReactorLeak_Clear(u8* arg0) {
     u8* q = *(u8**)(arg0 + 0x1D8);
     *(f32*)(arg0 + 0x368) = rnd;
     if (q != NULL) {
-        fn_800980C8(q, 0);
+        ReactorLeak_SetLeakEffect(q, 0);
         *(void**)(arg0 + 0x1DC) = *(void**)(arg0 + 0x1D8);
     }
     *(void**)(arg0 + 0x1D8) = NULL;

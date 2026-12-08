@@ -23,13 +23,13 @@ void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B5
 
 u8*   fn_801D6D78(void);                                              // 0x801D6D78 (camera record: 3x3 matrix at +0, translation at +0x24)
 
-s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                   // 0x8016195C
+s32   FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);                   // 0x8016195C
 
 extern u8   gFrameFx[];         // 0x8040E5F0 (frame effects object)
 
 void fn_80166468(void* fx, u8* p);                      // 0x80166468
 
-void fn_8016834C(void* fx, u8* p);                      // 0x8016834C
+void FrameFx_HeightSplat_Apply(void* fx, u8* p);                      // 0x8016834C
 
 void fn_801630F0(void* fx, u8* p);                      // 0x801630F0
 
@@ -94,7 +94,7 @@ void   fn_801601DC(u8* p);                                                 // 0x
 void   fn_801608C8(u8* p);                                                 // 0x801608C8
 }
 
-extern "C" void fn_80162A70(u8*);
+extern "C" void FrameFx_RequestStopAll(u8*);
 
 extern "C" {
 void FrameFx_Flash_Apply(u8* arg0, u8* arg1);  // 0x80162E4C
@@ -259,7 +259,7 @@ void FrameFx_FireEvent(u8* arg0, u8* arg1) {
                 v *= 2.0f * (2.3283064e-10f * (f32)RandomU32() - 0.5f);
             }
             eff[2] = v;
-            fn_8016195C(gFrameFx, 9, 0, eff);
+            FrameFx_StartEffect(gFrameFx, 9, 0, eff);
             *(s32*)(arg1 + 0xC) = 1;
         }
     }
@@ -329,7 +329,7 @@ void FrameFx_ApplySlot(u32 kind, u8* p) {
         FrameFx_WaveGrid_Apply(gFrameFx, p);
         return;
     case 9:
-        fn_8016834C(gFrameFx, p);
+        FrameFx_HeightSplat_Apply(gFrameFx, p);
         return;
     case 10:
         FrameFx_RadialWave_Apply(gFrameFx, p);
@@ -1266,7 +1266,7 @@ void FrameFxPlay(u32 a0) {
     } else {
         FrameFx_FlagById(gFrameFx, n);
     }
-    fn_8016195C(gFrameFx, n, 0, NULL);
+    FrameFx_StartEffect(gFrameFx, n, 0, NULL);
 }
 
 // 0x801DB7E0
@@ -1293,7 +1293,7 @@ void FrameFxBlur(s32 a0, f32 a1, f32 a2) {
     args.duration = duration;
 
     FrameFx_FlagById(gFrameFx, 0);
-    fn_8016195C(gFrameFx, 0, 0, &args);
+    FrameFx_StartEffect(gFrameFx, 0, 0, &args);
 }
 }
 
@@ -1305,5 +1305,5 @@ void FrameFxStop(u32 a3) {
 
 // 0x801DBDC4
 void FrameFxStopAll(void) {
-    fn_80162A70(gFrameFx);
+    FrameFx_RequestStopAll(gFrameFx);
 }

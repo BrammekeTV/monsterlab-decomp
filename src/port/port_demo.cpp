@@ -16,7 +16,7 @@ extern "C" {
 void RendBeginFrame(void);              // 0x8014F0A0
 void RendEndFrame(void);
 void DrawFullscreenTexture(void* tex);
-void fn_8015B7D4(void);                 // 0x8015B7D4
+void Rend_ResetTexBindCache(void);                 // 0x8015B7D4
 void fn_80150DEC(void);                 // 0x80150DEC
 void fn_80151014(void);                 // 0x80151014
 void fn_800446BC(u8* arg0, u8* arg1);   // 0x800446BC: binds a texture (texture map 0) and its GX state
@@ -38,7 +38,7 @@ void PortDemoMain(void) {
     PortLog("showing texture %u of %u: \"%s\", %ux%u, GX format %u", want, list->count, tex->name, tex->size[0], tex->size[1], tex->format);
 
     for (int frame = 0; frame < 4; frame++) {
-        fn_8015B7D4();
+        Rend_ResetTexBindCache();
         if (lbl_805FB51C == 0) RendBeginFrame();
         // DrawFullscreenTexture sets the 2D state and projection (x, y from -1 to 1, view z from
         // 0 to 1). Its own quad is at z = -1, outside that range, and the call it once made to

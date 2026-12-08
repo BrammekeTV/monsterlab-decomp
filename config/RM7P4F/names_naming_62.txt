@@ -1,0 +1,45 @@
+# naming_62: names from reading the code/asm (old new  # evidence)
+Session_80162D4C FrameFx_Flash_Init  # copies the parameters into the slot and resets its state floats; sits directly before FrameFx_Flash_Step and FrameFx_Flash_Apply, like every other effect type
+Session_80163750 FrameFx_WaveGrid_Init  # parameter copy and state reset directly before FrameFx_WaveGrid_Step
+Session_80165D70 FrameFx_Wobble_Init  # parameter copy and state reset directly before FrameFx_Wobble_Step
+Session_80166034 FrameFx_RadialWave_Init  # stores the start constant in the slot; directly before FrameFx_RadialWave_Step
+Session_801664C4 FrameFx_ColorBlend_Init  # parameter copy and state reset directly before FrameFx_ColorBlend_Step
+Session_80166B68 FrameFx_ColorOverride_Init  # parameter copy and state reset directly before FrameFx_ColorOverride_Step
+Session_80168100 FrameFx_HeightSplat_Init  # copies three floats into the slot; directly before FrameFx_HeightSplat_Step
+Stub_8016834C FrameFx_HeightSplat_Apply  # empty function in the Apply position between FrameFx_HeightSplat_Step and FrameFx_HueCycle_Init
+Session_80168350 FrameFx_HueCycle_Init  # stores the start constant in the slot; directly before FrameFx_HueCycle_Step
+Session_801688D4 FrameFx_ColorTint_Init  # parameter copy and state reset directly before FrameFx_ColorTint_Step
+Session_80168D1C FrameFx_Vignette_Init  # parameter copy and state reset directly before FrameFx_Vignette_Step
+Session_801691A8 FrameFx_Tint_Init  # parameter copy and state reset directly before FrameFx_Tint_Step
+Session_80162A70 FrameFx_RequestStopAll  # called by FrameFxStopAll on gFrameFx: sets the stop byte (+0xD4) of each of the 56 slots whose state is 1 or 2
+Session_8016195C FrameFx_StartEffect  # pops a 0xD8-byte slot from the free list at +0x3600, stores type and argument, state 1, runs the type's init and returns the slot handle (0 and slot freed on failure); called by BattleIntroOutro_TickIntro and Wii_StartConversationFX
+Session_80160A28 EffectHandlePool_FreeAll  # for each of the 32 slots that is in use: bumps the generation and pushes it on the free list at +0x380 (same steps as EffectHandlePool_Free)
+Session_801F5294 EventPacket_SizeForType  # types 0x5F to 0x7F read the size from the table at 0x80386064, others ask the fallback script function; called by MoviePacketBuf_Append
+Session_801F5308 EventPacket_GetSize  # extracts the 7-bit type from the packet header and returns its size the same way as EventPacket_SizeForType; called by MoviePacketBuf_Next
+Session_801D7924 DebugArrow_DrawQueued  # walks the pool at 0x805FB820, calls DebugDraw_Arrow with each queued record and frees it with NodePool_FreeItem
+fn_8000B888 ScriptCtx_IsPauseRequested  # returns the lowest bit of the flags at +0x148, the bit ScriptCtx_RequestPause sets
+fn_800517C0 Conversation_IsActive  # returns 1 when gConversationStarted or either of two neighbouring conversation flags is set; called by StartQuest and QuestCounterState_FrameUpdate
+fn_80053208 QuatSetIdentity  # stores (0, 0, 0, 1)
+fn_800980C8 ReactorLeak_SetLeakEffect  # nonzero: AttachedEffects_Start on the leak's effect record; zero: AttachedEffects_ReleaseRecord; called by ReactorLeak_SetCurrentLeak and ReactorLeak_Clear
+fn_800C73B4 StitchingItem_AsBug  # returns the object pointer when the item type is 2, else null; called by Stitching_Objects_UpdateBugs and Stitching_Tile_SpawnBugs
+fn_800C73EC StitchingItem_AsStaple  # returns the object pointer when the item type is 3, else null; called by Stitching_Objects_FindFreeStaple and Stitching_Objects_ScoreStaple
+fn_80126354 Junction_GetCurrentId  # returns the word at +0x108 of gEventTargetList, or 0; called by GetCurrentJunctionID and IsCurrentJunctionID
+fn_80142470 NetError_ClearState  # zeroes six net error globals; called by ClearNetError and FriendListInit
+fn_80144F78 ScalarAbs  # out = fabs(in)
+fn_8016F784 ScalarDiv  # out = a / b
+fn_801514F0 Fog_Disable  # if gFogEnabled is set, clears it and tail-calls GX_SendFogRange
+fn_8015A340 Image_Lock  # returns null for an image without pixels, else sets flag 4 and returns the pixel pointer at +0x1C; called by Image_Init4bppSwapped
+fn_8015A368 Image_Unlock  # clears flag 4 and, when asked, DCFlushRange on the pixel data
+fn_8016B6DC ChunkReader_CurrentId  # returns the word at the cursor, or 0 when the cursor is past the size; called by UIRfFont_LoadAlbum
+fn_8016B704 ChunkReader_Next  # skips the id, reads the chunk size and advances the cursor past the chunk
+fn_80188EDC ScreenText_MeasureString  # tail-calls UIRfFont_MeasureString with the font at 0x80412BC0 (the font ScreenText_Printf draws with); called by ScreenText_DrawEntry
+fn_8018C4D8 UpperBodyAnims_ClearSlot  # clears the clip's back-pointer, sets the clip index to -1 and sets flag 0x20000; called by UpperBodyAnims_ClearAll, UpperBodyAnims_Release and UpperBodyAnims_SetClip
+fn_801D3A60 Zone_IndexFromId  # Settings_ItemIndexInGroup minus 1; called by ZoneIsLoaded, WorldResolveSlotZones and ZoneLoadAsync with a zone id
+fn_801D9028 RenderObject_Construct  # stores gRenderObjectVtable; called first by the Debug, Light, Model and World render object constructors
+fn_8026088C MEMGetNextListObject  # SDK list walk: returns the list head for a null object, else the next link at object + list offset (+0xA) + 4; called by FindContainHeap_ and MEMiFinalizeHeap
+fn_80267F38 nandGetHomeDir  # returns the address of s_homeDir; called by NANDCheck
+fn_802FE674 gsimalloc  # tail-calls slot 0 of the GameSpy allocator table; called by ArrayNew and TableNew2
+fn_802FE684 gsirealloc  # tail-calls slot 2 of the GameSpy allocator table; called by ArrayAppend and ArrayInsertSorted
+fn_802FE698 gsifree  # null check, then tail-calls slot 1 of the GameSpy allocator table; called by ArrayFree and TableFree
+fn_802FA554 DWC_IsBuddyFriendData  # returns the buddy bit when the friend data type field is 3, else 0; called by FriendsListIsBuddy
+fn_802FABA4 DWC_IsValidFriendData  # returns whether the friend data type field is non-zero; called by FriendsListAddFriend and FriendList_RefreshSlots

@@ -21,7 +21,7 @@ BOOL  PathAtWaypoint(void* p);                                    // 0x800D56E0
 
 s32   WorldGetPhase(void* world);                                 // 0x800D83A8
 
-s32   fn_800517C0(void);                                          // 0x800517C0
+s32   Conversation_IsActive(void);                                          // 0x800517C0
 
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 u8*   fn_801B3308(void);                                          // 0x801B3308
@@ -177,12 +177,12 @@ u8* SphereGraph_Delete(u8* p, s32 del) {
 
 // 0x800E6BD4
 // TRUE when the world is in phase 6 and (flag byte or the state record's byte +0x10 is set), or
-// in another phase and (fn_800517C0 or the state record's byte +0x10 is set).
+// in another phase and (Conversation_IsActive or the state record's byte +0x10 is set).
 BOOL fn_800E6BD4(void) {
     BOOL r = 0;
     if (WorldGetPhase(gGame + 0xD5F0) == 6) {
         if (gConversationStarted[0] != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) r = 1;
-    } else if (fn_800517C0() != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) {
+    } else if (Conversation_IsActive() != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) {
         r = 1;
     }
     return r;
@@ -215,7 +215,7 @@ void UnPauseAllExplorationCharacters(void) {
 // Takes a free 0xD8-byte slot from the free list (head index at +0x3600, next link at +0xC8),
 // fills it in and starts it via fn_80160BD4. On failure the slot goes back on the free list
 // (its generation +0xC0 bumped by 0x40). Returns the slot's generation on success, else 0.
-s32 fn_8016195C(u8* mgr, s32 a, s32 b, void* c) {
+s32 FrameFx_StartEffect(u8* mgr, s32 a, s32 b, void* c) {
     s32 head = *(s32*)(mgr + 0x3600);
     u8* item;
     if (head < 0) {

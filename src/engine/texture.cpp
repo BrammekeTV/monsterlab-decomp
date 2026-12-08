@@ -88,7 +88,7 @@ u32    StringHash(const char* s);                                               
 
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2);                                                // 0x8016B5E0
 
-u8*    fn_8016B724(u8* obj, s32 a, const char* name);                                           // 0x8016B724
+u8*    ChunkReader_ReadTexture(u8* obj, s32 a, const char* name);                                           // 0x8016B724
 
 char*  Path_GetFileName(char* s);                                                                    // 0x801D8ADC
 
@@ -373,7 +373,7 @@ void* TextureLoadShared(const char* name) {
     }
     if (ok) {
         CheckWiiFileVersion(obj, gTextureLoadBuffer, id);
-        tex = fn_8016B724(obj, 0, shortName);
+        tex = ChunkReader_ReadTexture(obj, 0, shortName);
         if (tex != NULL) TextureOwner_ReleaseSlot(gTextureCache, tex);
     }
     return tex;

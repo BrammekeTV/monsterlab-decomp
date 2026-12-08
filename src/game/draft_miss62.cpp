@@ -46,7 +46,7 @@ void fn_800C6A28(u8* obj);                 // 0x800C6A28
 void Stitching_Tile_RemoveItem(u8* p, u8* item);         // 0x800C9500
 
 void RendClear(int flags, int a, int b, f32 depth);       // 0x801534F0
-void fn_8015B7D4(void);                    // 0x8015B7D4
+void Rend_ResetTexBindCache(void);                    // 0x8015B7D4
 void fn_8016FB20(void* cam);               // 0x8016FB20
 void CameraStack_Pop(void* cam);               // 0x80170044
 void MainCamera_Reset(void);                    // 0x8012112C
@@ -62,7 +62,7 @@ void fn_80121440(u8* v, s32 r, s32 g, s32 b, s32 a);   // 0x80121440: packs the 
 void fn_8012145C(u8* v, f32 x, f32 y, f32 z);          // 0x8012145C: position
 void fn_80151644(s32 a, s32 b, u8* quad);   // 0x80151644
 s32 WorldGetPhase(void* world);            // 0x800D83A8
-u32 fn_8000B888(u8* ctx);                    // 0x8000B888
+u32 ScriptCtx_IsPauseRequested(u8* ctx);                    // 0x8000B888
 extern u8 gScriptCtx[];                                          // 0x803C4298
 BOOL fn_800E6BD4(void);                    // 0x800E6BD4
 u8* fn_8019BF64(u8* container, u32 hash);  // 0x8019BF64
@@ -218,7 +218,7 @@ const char* QuestLogBook_GetSubQuestDescription(u8* arg0, s32 arg1) {
 void fn_80121254(u8* arg0) {
     if (*(s32*)arg0 == 0) return;
     if (lbl_805FB2C0 != 0) {
-        fn_8015B7D4();
+        Rend_ResetTexBindCache();
         lbl_805FB2C0 = 0;
     }
     RendClear(5, 0, 0, 0.0f);
@@ -266,7 +266,7 @@ static BOOL FourFloatsNearZero(const u8* el) {
 // marker (slot at +0x104) and marks it handled (0x40); then runs LabScan_UpdateTargetPick.
 void ExplorationMarkers_Update(f32 dt) {
     if (WorldGetPhase(gGame + 0xD5F0) == 1 && *(s32*)(gScriptCtx + 0x18) == 5 &&
-        fn_8000B888(gScriptCtx) == 0 && *(s32*)(gEventTargetList + 0x14C) == 0 &&
+        ScriptCtx_IsPauseRequested(gScriptCtx) == 0 && *(s32*)(gEventTargetList + 0x14C) == 0 &&
         *(s32*)(gEventTargetList + 0x148) != 0 && fn_800E6BD4() == 0 &&
         gInputLock[0] == 0 && lbl_805FB1A1 == 0) {
         u8* scr = *(u8**)((u8*)gScreenSets + 0x7C);

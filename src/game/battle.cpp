@@ -161,7 +161,7 @@ void  fn_800E75E8(s32 a);                                             // 0x800E7
 
 s32   PadButtonPressedEdge(s32 button);                                        // 0x80147554
 
-s32   fn_8016195C(void* p, s32 a, s32 b, void* c);                    // 0x8016195C
+s32   FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);                    // 0x8016195C
 
 f32   fn_8018BE30(void* obj, f32 a);                                  // 0x8018BE30
 
@@ -825,7 +825,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     switch (*(u32*)(c + 0x10)) {
     case 0: {
         *(s32*)(gBattleScene + 0x4F4) = 0;
-        fn_8016195C(gFrameFx, 3, 0, NULL);
+        FrameFx_StartEffect(gFrameFx, 3, 0, NULL);
         CombatHud_RefreshFighters();
         u32 h = StringHash("combat3_monster2");
         u8* cam = *(u8**)(c + 0x1C);
@@ -846,7 +846,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
     case 2:
         break;
     case 3: {
-        fn_8016195C(gFrameFx, 3, 0, NULL);
+        FrameFx_StartEffect(gFrameFx, 3, 0, NULL);
         u32 h = StringHash("combat2_monster1");
         u8* cam = *(u8**)(c + 0x1C);
         (*(ObjVFnU*)(*(u8**)cam + 0x84))(cam, h);
@@ -878,7 +878,7 @@ s32 BattleIntroOutro_TickIntro(u8* c, f32 dt) {
         shake[0] = 3.0f;
         shake[1] = 0.02f;
         shake[2] = 0.2f;
-        fn_8016195C(gFrameFx, 3, 0, shake);
+        FrameFx_StartEffect(gFrameFx, 3, 0, shake);
         *(f32*)(c + 4) = 0.0f;
         break;
     }

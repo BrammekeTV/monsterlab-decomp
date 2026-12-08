@@ -19,7 +19,7 @@ void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 v
 void GX_SetupFieldPass(s32 field);                              // 0x8014ED64
 void fn_80142ED0(u8* base, s32 size);                     // 0x80142ED0
 s32  DisplayList_BytesWritten(void* dl);                               // 0x8015BA30: bytes written to a display list
-void fn_8015B7D4(void);                                   // 0x8015B7D4
+void Rend_ResetTexBindCache(void);                                   // 0x8015B7D4
 
 extern u8   sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8   sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)

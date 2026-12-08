@@ -9,7 +9,7 @@ u8*      fn_80138864(u8* p, s32 idx);
 u32      fn_801B5420(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
 s32      fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d); // 0x801B5510
 
-s32      fn_801D3A60(s32 zone);
+s32      Zone_IndexFromId(s32 zone);
 u32      AttachedEffects_FindRecord(u8* p, u32 hash);
 
 }
@@ -27,7 +27,7 @@ void fn_80132F04(u8* arg0) {
     for (i = 0; i < 3; i++) {
         u8* z = *(u8**)(pp + 0x14);
         if (z != NULL) {
-            u8* s = fn_80138864(arg0, fn_801D3A60(*(s32*)(z + 0x18)));
+            u8* s = fn_80138864(arg0, Zone_IndexFromId(*(s32*)(z + 0x18)));
             *(s32*)(dst + 0x20) = *(s32*)(s + 0x0);
             *(s32*)(dst + 0x24) = *(s32*)(s + 0x4);
             *(s32*)(dst + 0x28) = *(s32*)(s + 0x8);

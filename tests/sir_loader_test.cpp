@@ -1811,7 +1811,7 @@ static int DumpTextures(const char* path) {
         u8* d = file + sec.offset;
         SirError e = TextureStreamConvert(d, sec.size);
         if (e != SIR_OK) { fprintf(stderr, "%s section %d: %s\n", path, i, SirErrorText(e)); return 1; }
-        // Read the way fn_8016B5E0, fn_8016B724 and TextureRecord_ReadFromStream do.
+        // Read the way fn_8016B5E0, ChunkReader_ReadTexture and TextureRecord_ReadFromStream do.
         const char* name = (const char*)(d + TEXTURE_STREAM_RECORD + 4);
         const u8* p = (const u8*)name + strlen(name) + 1;
         const u8* q = d + (((u32)(p - d) + 7) & ~3u);

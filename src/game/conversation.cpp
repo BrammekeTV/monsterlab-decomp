@@ -103,7 +103,7 @@ void EnqueIdleAnim(u32 a0) {
 }
 
 // 0x800517C0
-extern "C" s32 fn_800517C0(void) {
+extern "C" s32 Conversation_IsActive(void) {
     if (gConversationStarted != 0) return 1;
     if (lbl_805FB0E1 != 0) return 1;
     if (lbl_805FB0E3[0] == 0) return 0;

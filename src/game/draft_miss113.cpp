@@ -32,12 +32,12 @@ s32 WorldGetPhase(void* world);                                  // 0x800D83A8
 
 s32  Game_AdjustPauseCounter(u8* ctx, s32 a, s32 b, s32 c);                 // 0x8000AF80
 void fn_8000B880(u8* ctx, s32 state);                            // 0x8000B880
-u32 fn_8000B888(u8* ctx);                                        // 0x8000B888
+u32 ScriptCtx_IsPauseRequested(u8* ctx);                                        // 0x8000B888
 u32 fn_8000B894(u8* ctx);                                        // 0x8000B894
 u32 fn_8000B8B8(u8* ctx);                                        // 0x8000B8B8
 s32 fn_8000B8CC(u8* ctx);                                        // 0x8000B8CC
-void fn_8000B948(u8* ctx);                                       // 0x8000B948
-void fn_8000B97C(u8* ctx);                                       // 0x8000B97C
+void ScriptCtx_ClearPauseRequest(u8* ctx);                                       // 0x8000B948
+void ScriptCtx_ClearResumeRequest(u8* ctx);                                       // 0x8000B97C
 void fn_8000B98C(u8* ctx);                                       // 0x8000B98C
 void ControllerPrompt_Update(u8* ctx);                                       // 0x8000BD88
 void fn_8000C17C(u8* ctx);                                       // 0x8000C17C
@@ -347,7 +347,7 @@ void Game_FrameUpdate(void) {
     AudioUpdate(arg, lbl_805FB924, lbl_805FB920);
     fn_801B9C94((u8*)gEventMgr);
 
-    if (fn_8000B888(gScriptCtx) != 0) {
+    if (ScriptCtx_IsPauseRequested(gScriptCtx) != 0) {
         u8* item = 0;
         u8* node = *(u8**)(sSirHeader + 0xD98);
         if (node != 0) {
@@ -370,7 +370,7 @@ void Game_FrameUpdate(void) {
             fn_8000B98C(gScriptCtx);
             EventTargetList_FireNext();
         }
-        fn_8000B948(gScriptCtx);
+        ScriptCtx_ClearPauseRequest(gScriptCtx);
     } else if (fn_8000B894(gScriptCtx) != 0) {
         if (*(s32*)(gScriptCtx + 0x18) == 7 && fn_8000B8B8(gScriptCtx) != 0) {
             fn_8000B880(gScriptCtx, 5);
@@ -378,7 +378,7 @@ void Game_FrameUpdate(void) {
             EventMgrRestoreQueue((u8*)gEventMgr);
             EventTargetList_FireNext();
         }
-        fn_8000B97C(gScriptCtx);
+        ScriptCtx_ClearResumeRequest(gScriptCtx);
     }
     Game_UpdateMode();
     if (fn_801F525C() == 0) Movie_PumpPackets();

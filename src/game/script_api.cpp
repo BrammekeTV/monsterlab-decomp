@@ -490,7 +490,7 @@ s32    fn_801DC9B0(void* p);                                   // 0x801DC9B0
 
 void fn_801F2EE4(void);                              // 0x801F2EE4
 
-void   fn_801F5414(u8* p);                                     // 0x801F5414
+void   Movie_SetCurrentTarget(u8* p);                                     // 0x801F5414
 
 void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270
 
@@ -722,7 +722,7 @@ extern u8 gFrameFx[];
 extern "C" {
 void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
 
-s32 fn_8016195C(void* p, s32 a, s32 b, void* c);
+s32 FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);
 
 BOOL   EntityRefreshLinks(void* entity);                               // 0x8012CDFC
 
@@ -4037,14 +4037,14 @@ void Wii_StartConversationFX(BOOL a0) {
         v1[4] = 1.0f;
         v1[5] = 0.0f;
         v1[6] = 20.01f;
-        fn_8016195C(gFrameFx, 4, 0, v1);
+        FrameFx_StartEffect(gFrameFx, 4, 0, v1);
         v2[0] = 1.0f;
         v2[1] = 0.041666668f;
         v2[2] = 1.0f;
         v2[3] = 1.0f;
         v2[4] = 1.0f;
         v2[5] = 0.8f;
-        fn_8016195C(gFrameFx, 0x10, 0, v2);
+        FrameFx_StartEffect(gFrameFx, 0x10, 0, v2);
     }
 }
 }
@@ -5342,7 +5342,7 @@ void Network_RegisterScriptNames(void) {
     gFlag805FB948 = 1;
     lbl_805FBB38 = 0x524D3745;
     fn_801F2EE4();
-    fn_801F5414((u8*)1);
+    Movie_SetCurrentTarget((u8*)1);
     t25 = fn_801DC9B0((u8*)0xF200EC1E);
     t26 = fn_801DC9B0((u8*)0x5D8630F8);
     t27 = fn_801DC9B0((u8*)0x2BFC9A28);

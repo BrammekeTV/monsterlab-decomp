@@ -1,0 +1,11 @@
+# naming_62b: names from reading the code/asm (old new  # evidence)
+fn_801542DC ShadowDepthTest_Disable  # if gShadowDepthTest is set, clears it and writes BP mask 0x11 / register 0x40 with test and write bits clear (inverse of ShadowDepthTest_Enable)
+fn_8015B7D4 Rend_ResetTexBindCache  # zeroes the eight entries of gCachedTexImageAddr and of gCachedTlutIndex; called by RendBeginFrame and DisplayList_EnsureRoom
+fn_80162990 FrameFx_RequestStop  # finds the slot whose handle (+0xC0) matches and sets its stop byte (+0xD4), the byte FrameFx_RequestStopAll sets; called by AstralAvatar_Reset
+fn_8016B724 ChunkReader_ReadTexture  # skips the chunk header, calls TextureRecord_ReadFromStream on the cursor and hands the record to the owner (TextureOwner_ReleaseSlot / TextureRelease on its reference count); called by TextureLoadShared and UIRfFont_LoadAlbum
+fn_801EE46C FileBuffer_Load  # calls LoadFileIntoBuffer and, on failure, clears the buffer pointer and size; resets the cursor fields; called by UIFont_Load and UIRfFont_LoadAlbum
+fn_801F5414 Movie_SetCurrentTarget  # stores the argument in gMovieCurrentTarget inside the gMovieLock lock/unlock pair
+fn_80092C40 RobotEvolution_SetResult  # called by RobotEvolution_BeginSuccess and RobotEvolution_BeginFailure: sends the round event when the state is 1, then sets state 4 for success or 5 for failure
+fn_8000B948 ScriptCtx_ClearPauseRequest  # clears the pause-pending bit, the reason mask at +0x14C and the argument at +0x150 that ScriptCtx_RequestPause sets; called by Game_FrameUpdate
+fn_8000B97C ScriptCtx_ClearResumeRequest  # clears the resume-pending bit that ScriptCtx_RequestResume sets; called by Game_FrameUpdate
+fn_80188E5C ScreenText_DrawAtlas  # computes the viewport, calls UIAtlas_DrawAll on the font at 0x80412BC0 and resets the three ScreenText_Printf position/colour globals; called by ShowSystemMessage and Movie_DrawSubtitles

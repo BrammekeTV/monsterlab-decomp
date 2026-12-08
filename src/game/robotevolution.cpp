@@ -983,7 +983,7 @@ void  PropPlayAnim(void* prop, int a, int b, BOOL once);
 
 void  RobotEvolutionDoor_SendClose(u8* p, s32 a);                                                  // 0x80091F28
 
-void  fn_80092C40(u8* p, s32 a);                                                  // 0x80092C40
+void  RobotEvolution_SetResult(u8* p, s32 a);                                                  // 0x80092C40
 
 u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
 
@@ -1062,7 +1062,7 @@ void RobotEvolution_BeginSuccess(u8* p) {
     u8* b = p + 0x1F8;
     *(f32*)(p + 0x8C) = 0.0f;
     for (s32 i = 0; i < 3; i++) {
-        fn_80092C40(a, 1);
+        RobotEvolution_SetResult(a, 1);
         RobotEvolutionDoor_SendClose(b, 1);
         a += 0x48;
         b += 0x14;
@@ -1082,7 +1082,7 @@ void RobotEvolution_BeginFailure(u8* p) {
     u8* b = p + 0x1F8;
     *(f32*)(p + 0x8C) = 0.0f;
     for (s32 i = 0; i < 3; i++) {
-        fn_80092C40(a, 0);
+        RobotEvolution_SetResult(a, 0);
         RobotEvolutionDoor_SendClose(b, 0);
         a += 0x48;
         b += 0x14;

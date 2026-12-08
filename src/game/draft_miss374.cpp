@@ -26,7 +26,7 @@ void Rend_ApplyPendingMode(void);                                         // 0x8
 void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
 void fn_80154974(void);                                         // 0x80154974
 void Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);     // 0x801566E8: orthographic projection
-void fn_801542DC(void);                                         // 0x801542DC
+void ShadowDepthTest_Disable(void);                                         // 0x801542DC
 void Rend_NextDisplayList(void);                                         // 0x8014DE68
 s32  DisplayList_BytesWritten(void* p);                                      // 0x8015BA30
 s32  fn_8016B898(f32* origin, f32* dir, f32* boxMin, f32* boxMax);   // 0x8016B898 (ray vs box)
@@ -133,7 +133,7 @@ void fn_801620BC(u8* mgr) {
         Bp((u32)w | 0x43000000);
         Bp(0xF33F0000);
     }
-    fn_801542DC();
+    ShadowDepthTest_Disable();
 
     flags = gGXShadowFlags;
     if (flags & 2) {

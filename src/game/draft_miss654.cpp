@@ -20,7 +20,7 @@ u8*    Experiment_ApplyLevelCamera(void);                                       
 f32    CameraPointDepthFraction(u8* camera, f32* vec);                         // 0x800734B4
 void   ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
 
-u8*    fn_800C73EC(u8* h);                                        // 0x800C73EC
+u8*    StitchingItem_AsStaple(u8* h);                                        // 0x800C73EC
 
 void   fn_80146180(void* quat, const Vec3* axis, f32 angle);      // 0x80146180 (rotate quat about axis)
 BOOL   PadButtonPressedEdge(s32 button);                                   // 0x80147554
@@ -180,7 +180,7 @@ void Stitching_Aim_Update(u8* arg0, f32 farg0) {
     *(u32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x10000000;
 
     if (*(u8**)(ent + 0x268) != NULL) {
-        link = fn_800C73EC(*(u8**)(ent + 0x268));
+        link = StitchingItem_AsStaple(*(u8**)(ent + 0x268));
         if (link != NULL) {
             euler.x = *(f32*)(link + 0xD4) * lbl_805FE518;
             euler.y = *(f32*)(link + 0xD8) * lbl_805FE518;

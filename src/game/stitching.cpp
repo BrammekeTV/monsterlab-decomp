@@ -110,13 +110,13 @@ BOOL  ZoneIsLoaded(void* world, s32 zone);                                      
 
 void  Stitching_Bug_UpdateMove(u8* p, f32 dt);                 // 0x800C60C0
 
-s32   fn_800C73B4(u8* p);                         // 0x800C73B4 (matches src/leaf definition; asm uses it as a pointer)
+s32   StitchingItem_AsBug(u8* p);                         // 0x800C73B4 (matches src/leaf definition; asm uses it as a pointer)
 
 void  Stitching_Objects_UpdateRecords(u8* p);                         // 0x800C7FB0
 
 void  fn_800C8900(u8* p, f32 dt);                 // 0x800C8900
 
-u8*   fn_800C73EC(u8* h);                                    // 0x800C73EC
+u8*   StitchingItem_AsStaple(u8* h);                                    // 0x800C73EC
 
 void  Prop_Update(u8* p, f32 delta);                            // 0x8006AADC
 
@@ -554,7 +554,7 @@ u8* Stitching_Objects_FindFreeStaple(u8* arg0) {
     for (s32 i = 0; i < count; i++) {
         if ((u32)(*(s32*)(arg0 + i * 0x14 + 0xFC4) - 2) > 3U) {
             u8* slot = arg0 + i * 0x14 + 0xFB4;
-            u8* obj = fn_800C73EC(slot);
+            u8* obj = StitchingItem_AsStaple(slot);
             u8* t = *(u8**)(obj + 0x90);
             *(f32*)(t + 0x38) = lbl_805FE468;
             *(f32*)(t + 0x3C) = lbl_805FE468;
@@ -582,7 +582,7 @@ void Stitching_Objects_UpdateBugs(u8* arg0, f32 farg0) {
     for (s32 i = 0; i < *(s32*)(arg0 + 0x1784); i++) {
         s32 kind = *(s32*)(rec + 0x24);
         if (kind == 2 || kind == 3 || kind == 5) {
-            u8* ent = (u8*)(uintptr_t)fn_800C73B4(slot);
+            u8* ent = (u8*)(uintptr_t)StitchingItem_AsBug(slot);
             Stitching_Bug_UpdateMove(ent, farg0);
             if (*(s32*)(ent + 0x268) == 3) {
                 fn_800C8900(arg0, farg0);
@@ -599,7 +599,7 @@ void Stitching_Objects_UpdateBugs(u8* arg0, f32 farg0) {
 f32 Stitching_Objects_ScoreStaple(u8* arg0, u8* arg1, u8* arg2) {
     f32 pos[3];
     f32 box[4];
-    u8* obj = fn_800C73EC(arg1);
+    u8* obj = StitchingItem_AsStaple(arg1);
     if (obj == NULL) return -1.0f;
     u8* d = *(u8**)(obj + 4);
     pos[0] = *(f32*)(d + 0x0);
@@ -1090,7 +1090,7 @@ void Stitching_Tile_SpawnBugs(u8* arg0) {
 
         u8* res = Stitching_Objects_FindFreeBug(*(u8**)(arg0 + 0x5AC));
         if (res != NULL) {
-            u8* obj = (u8*)(uintptr_t)fn_800C73B4(res);
+            u8* obj = (u8*)(uintptr_t)StitchingItem_AsBug(res);
             if (obj != NULL) {
                 tmp[0] = cand[0];
                 tmp[1] = cand[1];
@@ -1166,7 +1166,7 @@ void Stitching_Reticle_FireStapleImpl(u8* arg0) {
         } else {
             *(u8*)(arg0 + 0x27C) = 1;
         }
-        u8* obj = fn_800C73EC((u8*)(intptr_t)*(s32*)(arg0 + 0x268));
+        u8* obj = StitchingItem_AsStaple((u8*)(intptr_t)*(s32*)(arg0 + 0x268));
         if (obj != NULL) {
             fn_801B50B0(arg0, obj);
             *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x1;
@@ -1196,14 +1196,14 @@ void Stitching_Reticle_FireStaple(void* a3) {
 extern "C" {
 // 0x800CC52C
 // Stitching reticle: once the shot is ready, looks up the weapon slot's transformed origin and
-// tries to fire; on success clears bit 0 of the flags in the object returned by fn_800C73EC.
+// tries to fire; on success clears bit 0 of the flags in the object returned by StitchingItem_AsStaple.
 void Stitching_Reticle_ReadyToFire(void* a0) {
     u8* r = (u8*)a0;
     if (r != NULL && *(s32*)(r + 0x268) == 0 && *(s32*)(r + 0x26C) != 0) {
         u8* v = Stitching_Objects_FindFreeStaple((u8*)*(u8**)(r + 0x264));
         *(u8**)(r + 0x268) = v;
         if (v != 0) {
-            u8* obj = fn_800C73EC(v);
+            u8* obj = StitchingItem_AsStaple(v);
             if (obj != NULL) {
                 const f32 k = lbl_805FE510;
                 u8* m = *(u8**)(r + 0x98) + *(s32*)(r + 0x270) * 0xC8;

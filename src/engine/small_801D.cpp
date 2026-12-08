@@ -8,14 +8,14 @@ extern "C" {
 
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
-void  fn_801D9028(u8* p);                                        // 0x801D9028 (base constructor)
+void  RenderObject_Construct(u8* p);                                        // 0x801D9028 (base constructor)
 void  fn_801D9160(u8* p);                                        // 0x801D9160 (base cleanup, no-op)
 void  fn_801D8BB0(u8* p);                                        // 0x801D8BB0 (base cleanup, no-op)
 void  SgLight_Destroy(void* p);                                      // 0x80173164
 void  RenderObjectWorld_Teardown(void* p);                                      // 0x80185B4C
 void  RenderObjectWorld_AddLight(void* a, void* b);                             // 0x80184488
 void  fn_801842E0(void* a, s32 b, s32 c);                        // 0x801842E0
-s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
+s32  FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);               // 0x8016195C
 s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b);                                         // 0x801DA34C (callback stored by RenderObjectModel_BindKeyTracks)
 void  RegisterEngineScriptFuncs(void);                           // 0x801DC9F4
 void  RegisterInterpolateVector3TaskScripts(void);                                         // 0x801E9DB8
@@ -106,14 +106,14 @@ void fn_801D8BB4(u8* p, f32 dt) {
 // 0x801D94CC
 // Constructor: base init, then sets the vtable to lbl_80384470.
 void RenderObjectDebug_Construct(u8* p) {
-    fn_801D9028(p);
+    RenderObject_Construct(p);
     *(void**)(p + 0x0) = (void*)lbl_80384470;
 }
 
 // 0x801D9A24
 // Constructor: base init, then sets the vtable to lbl_803844A8.
 void RenderObjectLight_Construct(u8* p) {
-    fn_801D9028(p);
+    RenderObject_Construct(p);
     *(void**)(p + 0x0) = (void*)lbl_803844A8;
 }
 
@@ -132,7 +132,7 @@ void RenderObjectLight_Release(u8* p) {
 // 0x801DA1CC
 // Constructor: base init, then sets the vtable to lbl_803844E0.
 void RenderObjectModel_Construct(u8* p) {
-    fn_801D9028(p);
+    RenderObject_Construct(p);
     *(void**)(p + 0x0) = (void*)lbl_803844E0;
 }
 
@@ -153,7 +153,7 @@ void RenderObjectModel_BindKeyTracks(u8* p) {
 // 0x801DA81C
 // Constructor: base init, then sets the vtable to lbl_80384518.
 void RenderObjectWorld_Construct(u8* p) {
-    fn_801D9028(p);
+    RenderObject_Construct(p);
     *(void**)(p + 0x0) = (void*)lbl_80384518;
 }
 
@@ -238,13 +238,13 @@ void ShaderSetOverlayAlpha(u32 a0, f32 a1) {
 // Starts the ripple frame effect (effect 9) with the three float parameters.
 void FrameFxRipple(f32 a0, f32 a1, f32 a2) {
     f32 v[3] = {a0, a1, a2};
-    fn_8016195C(gFrameFx, 9, 0, v);
+    FrameFx_StartEffect(gFrameFx, 9, 0, v);
 }
 
 // 0x801DB8DC
 // Starts the flash frame effect (effect 3) with the three float parameters.
 void FrameFxFlash(f32 a0, f32 a1, f32 a2) {
     f32 v[3] = {a0, a1, a2};
-    fn_8016195C(gFrameFx, 3, 0, v);
+    FrameFx_StartEffect(gFrameFx, 3, 0, v);
 }
 }

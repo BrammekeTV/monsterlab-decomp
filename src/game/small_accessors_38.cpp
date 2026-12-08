@@ -40,7 +40,7 @@ extern "C" void section_Construct(u8* a3) {
 }
 
 // 0x801D9028
-extern "C" void fn_801D9028(u8* a3) { *(void**)a3 = gRenderObjectVtable; }
+extern "C" void RenderObject_Construct(u8* a3) { *(void**)a3 = gRenderObjectVtable; }
 
 // 0x8020EA34
 extern "C" void XIBaseEntity_Construct(u8* a3) { *(void**)a3 = lbl_80388D98; }

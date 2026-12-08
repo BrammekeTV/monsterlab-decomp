@@ -28,7 +28,7 @@ void  BufferFree(void* p);                                   // 0x801D4980
 void* TextureLoad(const char* name);                         // 0x801D8E80
 void  TextureRelease(void* tex);                             // 0x80184028
 void  TextureCacheRemove(void* cache, void* tex);            // 0x80169704
-void  fn_8015B7D4(void);
+void  Rend_ResetTexBindCache(void);
 void  RendBeginFrame(void);  void RendEndFrame(void);  void RendFlush(void);   // 0x8014F0A0 / 0x801508AC / 0x80150148
 void  RendClear(int flags, int a, int b, f32 depth);         // 0x801534F0
 void  RendSetDefaultState(void);                             // 0x8014855C
@@ -248,7 +248,7 @@ s32 DrawLoadingImage(BOOL draw) {
             if (name[i] == '.') { name[i] = '\0'; break; }
         }
         tex = strlen(name) == 0 ? NULL : (u8*)TextureLoad(name);
-        fn_8015B7D4();
+        Rend_ResetTexBindCache();
         if (lbl_805FB51C == 0) RendBeginFrame();
     }
 

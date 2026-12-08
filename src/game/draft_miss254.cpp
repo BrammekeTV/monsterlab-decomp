@@ -88,10 +88,10 @@ u8*    fn_801483BC(s32 idx);                                         // 0x801483
 // GX / display list
 void   Rend_NextDisplayList(void);                                            // 0x8014DE68
 void   fn_8014E3EC(s32 n);                                           // 0x8014E3EC
-void   fn_801514F0(void);                                            // 0x801514F0
+void   Fog_Disable(void);                                            // 0x801514F0
 void    fn_80151644(s32 a, s32 b, u8* quad);                          // 0x80151644
 void   fn_80154290(void);                                           // 0x80154290
-void   fn_801542DC(void);                                            // 0x801542DC
+void   ShadowDepthTest_Disable(void);                                            // 0x801542DC
 void   fn_80154974(void);                                            // 0x80154974
 void   Rend_LoadIdentityMatrix(void);                                            // 0x80155D70
 void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
@@ -233,7 +233,7 @@ extern "C" {
 void DrawFullscreenTexture(void* tex) {
     f32 col[4];
 
-    fn_801542DC();
+    ShadowDepthTest_Disable();
     Rend_LoadIdentityMatrix();
     fn_80154974();
     Rend_SetOrthoProjection(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
@@ -285,7 +285,7 @@ void DrawFullscreenTexture(void* tex) {
         GxBpWrite((u32)v | 0x43000000u);
         GxBpWrite(0xF33F0000);
     }
-    fn_801514F0();
+    Fog_Disable();
     gGXShadowFlags = gGXShadowFlags & ~8;
     GxBpWrite(0xFE00C000);
     GxBpWrite(0);

@@ -1628,7 +1628,7 @@ extern "C" void QuatCopy(u8* dst, u8* src) {
 }
 
 // 0x80053208
-extern "C" void fn_80053208(u8* dst) {
+extern "C" void QuatSetIdentity(u8* dst) {
     f32 v = lbl_805FD300;
     f32 w = lbl_805FD304;
     *(f32*)(dst + 0x8) = v;
@@ -5187,7 +5187,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     if (idx == -1) return;
     if (*(void**)(arg0 + 0xA14) == NULL) return;
     if ((s8)lbl_805FB11C == 0) {
-        fn_80053208((u8*)gAiIdentityQuat);
+        QuatSetIdentity((u8*)gAiIdentityQuat);
         lbl_805FB11C = 1;
     }
     u8* skel = **(u8***)(arg0 + 0xA0);
@@ -5240,7 +5240,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     f32 len2 = QuatLengthSq((u8*)q2);
     fn_8005263C(q3);
     if (fn_80058C00(len2) != 0) {
-        fn_80053208((u8*)q4);
+        QuatSetIdentity((u8*)q4);
         QuatCopy((u8*)q3, (u8*)q4);
     } else {
         QuatScale(q4, q2, 1.0f / len2);
@@ -5265,7 +5265,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     Vec3Assign(&npos, (const Vec3*)fn_800526D4(mNew));
     f32 len2b = QuatLengthSq((u8*)gAiIdentityQuat);
     if (fn_80058C00(len2b) != 0) {
-        fn_80053208((u8*)q4);
+        QuatSetIdentity((u8*)q4);
         QuatCopy((u8*)q3, (u8*)q4);
     } else {
         QuatScale(q4, gAiIdentityQuat, 1.0f / len2b);

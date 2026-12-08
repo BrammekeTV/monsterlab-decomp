@@ -18,7 +18,7 @@ extern "C" {
 extern "C" {
 void Rend_NextDisplayList(void);                                                     // 0x8014DE68
 
-void fn_801514F0(void);                                                     // 0x801514F0
+void Fog_Disable(void);                                                     // 0x801514F0
 
 void ShadowDepthTest_Enable(void);                                                     // 0x80154294
 
@@ -391,7 +391,7 @@ s32 UIRenderModule_EndFrame(void* gx) {
     GXWGFifo._u16 = 0;
     GXWGFifo._u16 = 0x100C;
     GXWGFifo._u32 = a | (b << 8) | (r << 24) | (g << 16);
-    fn_801514F0();
+    Fog_Disable();
     gGXShadowFlags &= 0xF7;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;

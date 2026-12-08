@@ -36,7 +36,7 @@ extern u8* lbl_805FBA78;
 
 extern u8 gHomeButtonIconFade;
 
-void  fn_801542DC(void);                                       // 0x801542DC
+void  ShadowDepthTest_Disable(void);                                       // 0x801542DC
 
 void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
 
@@ -494,7 +494,7 @@ void HomeButtonIcon_Draw(void) {
     if (gHomeButtonIconFade == 0) return;
     UIRenderModule_BeginFrame(lbl_805FB658);
     UIRenderModule_EndFrame(lbl_805FB658);
-    fn_801542DC();
+    ShadowDepthTest_Disable();
     f32 one = 1.0f;
     f32 alpha = (1.0f / 255.0f) * (f32)gHomeButtonIconFade;
     for (s32 i = 0; i < 4; i++) {

@@ -178,7 +178,7 @@ void    ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                      
 
 void    PtrArray_Remove(u8* p, u8* key);                                                     // 0x801B3378
 
-void    fn_80162990(u8* p, s32 h);                                                       // 0x80162990
+void    FrameFx_RequestStop(u8* p, s32 h);                                                       // 0x80162990
 
 f32     TrackRing_GetTotalLength(u8* a);                                                              // 0x800C3E84
 
@@ -248,7 +248,7 @@ extern f32 lbl_80346468[];  // 0x80346468
 
 extern s32 lbl_803463B8[];  // 0x803463B8
 
-s32  fn_8016195C(void* p, s32 a, s32 b, void* c);  // 0x8016195C
+s32  FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);  // 0x8016195C
 
 extern f32 lbl_805FDD54;
 
@@ -937,15 +937,15 @@ void AstralAvatar_Reset(u8* arg0) {
     *(f32*)(sub + 0x18) = *(f32*)(arg0 + 0x3E4);
     SetSubFlags(*(u8**)(arg0 + 0x4));
     if (*(s32*)(arg0 + 0x3F8) != 0) {
-        fn_80162990(gFrameFx, *(s32*)(arg0 + 0x3F8));
+        FrameFx_RequestStop(gFrameFx, *(s32*)(arg0 + 0x3F8));
         *(s32*)(arg0 + 0x3F8) = 0;
     }
     if (*(s32*)(arg0 + 0x3FC) != 0) {
-        fn_80162990(gFrameFx, *(s32*)(arg0 + 0x3FC));
+        FrameFx_RequestStop(gFrameFx, *(s32*)(arg0 + 0x3FC));
         *(s32*)(arg0 + 0x3FC) = 0;
     }
     if (*(s32*)(arg0 + 0x400) != 0) {
-        fn_80162990(gFrameFx, *(s32*)(arg0 + 0x400));
+        FrameFx_RequestStop(gFrameFx, *(s32*)(arg0 + 0x400));
         *(s32*)(arg0 + 0x400) = 0;
     }
 }
@@ -967,7 +967,7 @@ void AstralAvatar_Update(u8* p, f32 dt) {
             if (fn_80162B30(gFrameFx, *(s32*)(p + 0x3F8)) == 0) {
                 *(u8*)(p + 0x3F0) = 0;
                 *(s32*)(p + 0x3F8) = 0;
-                fn_80162990(gFrameFx, *(s32*)(p + 0x3FC));
+                FrameFx_RequestStop(gFrameFx, *(s32*)(p + 0x3FC));
                 *(s32*)(p + 0x3FC) = 0;
             }
         }
@@ -1069,7 +1069,7 @@ void AstralAvatar_BeginEffectWait(u8* arg0) {
     t = lbl_80346318[Experiment_GetGrade(arg0)];
     vecA[5] = lbl_805FDD20 * t;
     vecA[6] = lbl_805FDD64 * t;
-    *(s32*)(arg0 + 0x3F8) = fn_8016195C(gFrameFx, 4, 0, vecA);
+    *(s32*)(arg0 + 0x3F8) = FrameFx_StartEffect(gFrameFx, 4, 0, vecA);
 
     vecB[0] = lbl_805FDD1C;
     vecB[1] = lbl_805FDD54;
@@ -1077,7 +1077,7 @@ void AstralAvatar_BeginEffectWait(u8* arg0) {
     vecB[3] = lbl_805FDD6C;
     vecB[4] = lbl_805FDD70;
     *(s32*)&vecB[5] = 1;
-    *(s32*)(arg0 + 0x3FC) = fn_8016195C(gFrameFx, 0xD, 1, vecB);
+    *(s32*)(arg0 + 0x3FC) = FrameFx_StartEffect(gFrameFx, 0xD, 1, vecB);
     *(f32*)(arg0 + 0x3F4) = lbl_805FDD1C;
 }
 

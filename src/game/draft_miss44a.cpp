@@ -32,7 +32,7 @@ void*       EventPost(s32 id, void* sender);                      // 0x801F3918
 void        NodeRef_GetPosition(f32* out, u8* a1);                        // 0x801ED788
 void*       SpawnPooledEntityFromTemplate(u32 pool, f32* pos, s32 flag);            // 0x8010C90C
 
-s32         fn_8016195C(void* p, s32 a, s32 b, void* c);          // 0x8016195C
+s32         FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);          // 0x8016195C
 
 void        StatisticsBook_StepDisplay(void* obj, s32 a);                        // 0x8011D69C
 void        Audio_FreeSlotByHandle(u8* audio, s32 handle);                   // 0x801FF2A8
