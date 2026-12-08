@@ -28,7 +28,7 @@ u8*   fn_801B3308(void);                                        // 0x801B3308: r
 u8*   MultidirectionalSpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F858C
 void  fn_8000B8D4(u8* p, s32 a2);                               // 0x8000B8D4
 void  fn_8000B8FC(u8* p, s32 a2);                               // 0x8000B8FC
-void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
+void  ScriptCtx_RequestResume(u8* p, s32 a2);                               // 0x8000B964
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 void* CombatHudState_Init(void* p);                                     // 0x80044CDC
 s32 UIElement_SetHitTestFlag(void* el, u32 flag);                            // 0x8019CC7C
@@ -38,7 +38,7 @@ void  ExplorationHudSetFighter(void* set, void* fighter, int a); // 0x80045138
 }
 
 // Copied from their definition (C++ linkage).
-extern "C" void fn_801B3378(u8* p, u8* key);                               // 0x801B3378: removes key from the list p
+extern "C" void PtrArray_Remove(u8* p, u8* key);                               // 0x801B3378: removes key from the list p
 
 // Globals used here (defined elsewhere, or below).
 extern "C++" void*  gScreenSets;                                      // 0x805FB654
@@ -155,7 +155,7 @@ void CombatOMatic_ForcedChargeText(u8* p) {
 u8* PlayerChargeCallback_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)p = lbl_80358920;
-        fn_801B3378(fn_801B3308(), p + 0x48);
+        PtrArray_Remove(fn_801B3308(), p + 0x48);
         MultidirectionalSpikeRecognizer_Delete(p + 0x48, -1);
         ChargeCallback_Delete(p, 0);
         if (del > 0) operator_delete(p);
@@ -230,8 +230,8 @@ void BattleHudLimbLost(s32 limb) {
 // 0x80049494
 // Two calls on the level info block (gScriptCtx) with arguments 0x10, then 4.
 void fn_80049494(void) {
-    fn_8000B964(gScriptCtx, 0x10);
-    fn_8000B964(gScriptCtx, 4);
+    ScriptCtx_RequestResume(gScriptCtx, 0x10);
+    ScriptCtx_RequestResume(gScriptCtx, 4);
 }
 
 // 0x800494D4

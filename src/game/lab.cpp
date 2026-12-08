@@ -1085,7 +1085,7 @@ u8* Challenge_Delete(u8* p, s32 del);  // 0x800216B8, result unused here
 
 void fn_8032F358(u8* obj, void* cb);
 
-void fn_801B3378(u8* p, u8* key);
+void PtrArray_Remove(u8* p, u8* key);
 
 u8* ScreenspacePositionDetector_Delete(u8* p, s32 del);
 
@@ -2355,9 +2355,9 @@ u8* DiggingChallenge_Init(u8* p) {
 u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = (void*)lbl_80355C80;
-        fn_801B3378(fn_801B3308(), arg0 + 0xA1C);
-        fn_801B3378(fn_801B3308(), arg0 + 0x114);
-        fn_801B3378(fn_801B3308(), arg0 + 0x598);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0xA1C);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x114);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x598);
         lbl_805FAFB0 = NULL;
         *(s32*)(arg0 + 0x90) = 0;
         *(s32*)(arg0 + 0x94) = 0;

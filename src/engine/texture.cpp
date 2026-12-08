@@ -128,9 +128,9 @@ extern void* gTextureCacheSecond;              // 0x805FB5AC second list head
 extern "C" {
 void   TextureRelease(void* tex);                                    // 0x80184028
 
-void   fn_801731C8(void* p);                                         // 0x801731C8
+void   SgList_Remove(void* p);                                         // 0x801731C8
 
-void   fn_8017323C(u8* list, u8* node);                              // 0x8017323C
+void   SgList_Append(u8* list, u8* node);                              // 0x8017323C
 
 void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E4
 
@@ -489,7 +489,7 @@ void TextureOwner_ReleaseSlot(u8* arg0, u8* arg1) {
             u8* cur2 = *(u8**)(arg1 + 0x30);
             u8* owner2 = (cur2 != NULL) ? cur2 - 4 : NULL;
             if (owner2 == owner) {
-                fn_801731C8(arg1 + 0x28);
+                SgList_Remove(arg1 + 0x28);
                 s32 count = *(s32*)(arg1 + 0x24) - 1;
                 *(s32*)(arg1 + 0x24) = count;
                 if (count == 0) {
@@ -497,7 +497,7 @@ void TextureOwner_ReleaseSlot(u8* arg0, u8* arg1) {
                 }
             }
         }
-        fn_8017323C(arg0 + 4, arg1 + 0x28);
+        SgList_Append(arg0 + 4, arg1 + 0x28);
     }
 }
 

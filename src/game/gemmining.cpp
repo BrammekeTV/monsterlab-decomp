@@ -42,7 +42,7 @@ extern f32 lbl_805FCD9C;            // 0x805FCD9C (float constant)
 
 u8*   fn_801B3308(void);                                                // 0x801B3308
 
-void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                      // 0x801B3378
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                      // 0x801F6238
 
@@ -478,12 +478,12 @@ u8* Pickaxe_Init(u8* arg0, u8* arg1, f32* arg2, f32* arg3) {
 }
 
 // 0x800324DC
-// Deleting destructor: releases the two sub-objects at +0x4C and +0x108 through fn_801B3378 and
+// Deleting destructor: releases the two sub-objects at +0x4C and +0x108 through PtrArray_Remove and
 // ScreenspacePositionDetector_Delete/DirectionalSpikeRecognizer_Delete, clears the state words, and frees the object when del > 0. Returns the object.
 void* Pickaxe_Delete(u8* arg0, s32 del) {
     if (arg0 != NULL) {
-        fn_801B3378(fn_801B3308(), arg0 + 0x4C);
-        fn_801B3378(fn_801B3308(), arg0 + 0x108);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x4C);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x108);
         *(s32*)(arg0 + 0x18) = 0;
         *(s32*)(arg0 + 0x0) = 0;
         *(s32*)(arg0 + 0xC) = 0;

@@ -16,7 +16,7 @@ void  ExperimentBase_Delete(u8* p, s32 a);                                   // 
 
 u8*   fn_801B3308(void);                                           // 0x801B3308
 
-void  fn_801B3378(u8* p, u8* key);                                 // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                 // 0x801B3378
 
 void  operator_delete(void* p);                                    // 0x801D426C
 
@@ -466,29 +466,29 @@ void GestureTest_Init(u8* p) {
 // 0x800D14F0
 // Removes the 23 embedded members from the global list (fn_801B3308) in ascending offset order.
 void GestureTest_Unregister(u8* arg0) {
-    fn_801B3378(fn_801B3308(), arg0 + 0x1D0);
-    fn_801B3378(fn_801B3308(), arg0 + 0x2D0);
-    fn_801B3378(fn_801B3308(), arg0 + 0x384);
-    fn_801B3378(fn_801B3308(), arg0 + 0x444);
-    fn_801B3378(fn_801B3308(), arg0 + 0x8C8);
-    fn_801B3378(fn_801B3308(), arg0 + 0xD4C);
-    fn_801B3378(fn_801B3308(), arg0 + 0x11D0);
-    fn_801B3378(fn_801B3308(), arg0 + 0x12F4);
-    fn_801B3378(fn_801B3308(), arg0 + 0x13A8);
-    fn_801B3378(fn_801B3308(), arg0 + 0x1464);
-    fn_801B3378(fn_801B3308(), arg0 + 0x150C);
-    fn_801B3378(fn_801B3308(), arg0 + 0x15CC);
-    fn_801B3378(fn_801B3308(), arg0 + 0x16CC);
-    fn_801B3378(fn_801B3308(), arg0 + 0x1780);
-    fn_801B3378(fn_801B3308(), arg0 + 0x1840);
-    fn_801B3378(fn_801B3308(), arg0 + 0x1CC4);
-    fn_801B3378(fn_801B3308(), arg0 + 0x2148);
-    fn_801B3378(fn_801B3308(), arg0 + 0x25CC);
-    fn_801B3378(fn_801B3308(), arg0 + 0x26F0);
-    fn_801B3378(fn_801B3308(), arg0 + 0x27A4);
-    fn_801B3378(fn_801B3308(), arg0 + 0x2860);
-    fn_801B3378(fn_801B3308(), arg0 + 0x2908);
-    fn_801B3378(fn_801B3308(), arg0 + 0x29C8);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x1D0);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x2D0);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x384);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x444);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x8C8);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0xD4C);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x11D0);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x12F4);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x13A8);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x1464);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x150C);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x15CC);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x16CC);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x1780);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x1840);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x1CC4);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x2148);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x25CC);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x26F0);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x27A4);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x2860);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x2908);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x29C8);
 }
 }
 

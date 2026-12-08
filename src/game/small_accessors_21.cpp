@@ -5,7 +5,7 @@
 
 // 0x801842B0
 // Returns the pointer 4 bytes before a3 (the header of a block), or NULL when a3 is NULL.
-extern "C" u8* fn_801842B0(u8* a3) {
+extern "C" u8* RenderObjectWorld_FromModelList(u8* a3) {
     if (a3 == 0) {
         return 0;
     }
@@ -14,7 +14,7 @@ extern "C" u8* fn_801842B0(u8* a3) {
 
 // 0x801842C8
 // Returns the pointer 16 bytes before a3 (the header of a block), or NULL when a3 is NULL.
-extern "C" u8* fn_801842C8(u8* a3) {
+extern "C" u8* RenderObjectWorld_FromLightList(u8* a3) {
     if (a3 == 0) {
         return 0;
     }
@@ -79,7 +79,7 @@ extern "C" void fn_801B6ACC(u8* a3, s32 a4) {
 
 // 0x801C5C60
 // Sets bit 0x1 and clears bit 0x2 of the flags at +0x4.
-extern "C" void fn_801C5C60(u8* a3) {
+extern "C" void EffectBeam_Start(u8* a3) {
     u32 flags = *(u32*)(a3 + 0x4);
     flags |= 0x1u;
     flags &= ~0x2u;

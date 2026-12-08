@@ -4,7 +4,7 @@
 extern "C" {
 
 u8*      fn_801B3308(void);
-void     fn_801B3378(u8* p, u8* key);
+void     PtrArray_Remove(u8* p, u8* key);
 
 void*    fn_802209D8(s32 kind);
 s32      fn_80220A2C(void);
@@ -35,7 +35,7 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     }
     if (*(u8*)(arg0 + 0xD8) != 0) {
         *(u8*)(arg0 + 0x44) = 1;
-        fn_801B3378(fn_801B3308(), arg0 + 0x48);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x48);
         u8* r = (u8*)fn_802209D8(3);
         if (r != NULL) {
             *(s32*)(r + 0x4) = fn_80220A2C();
@@ -49,7 +49,7 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     f32 cd = *(f32*)(arg0 + 0x4CC);
     if (!(cd >= lbl_805FD194)) {
         *(u8*)(arg0 + 0x44) = 1;
-        fn_801B3378(fn_801B3308(), arg0 + 0x48);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x48);
         u8* r = (u8*)fn_802209D8(3);
         if (r != NULL) {
             *(s32*)(r + 0x4) = fn_80220A2C();

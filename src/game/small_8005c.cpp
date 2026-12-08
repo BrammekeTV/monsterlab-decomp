@@ -42,7 +42,7 @@ extern "C" void* fn_80053BF0(u8* p) {
 
 // 0x80054484
 // out = a + b, componentwise on three floats.
-extern "C" void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b) {
+extern "C" void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;

@@ -25,7 +25,7 @@ u8* EffectHandlePool_Find(u8* table, s32 handle, f32* v);                       
 u8*    EffectHandlePool_SetValue(u8* p, s32 h, f32 v);                                 // 0x8016060C
 void   EffectHandlePool_AllocWithVec(u8* p, f32* v, f32 a);                                // 0x80160650
 
-u8*    fn_801842B0(u8* p);                                               // 0x801842B0
+u8*    RenderObjectWorld_FromModelList(u8* p);                                               // 0x801842B0
 void   fn_80188F00(const char* fmt, ...);                                // 0x80188F00
 void   fn_801B9EAC(void* mgr, u8* obj);                                  // 0x801B9EAC
 void   fn_801BB530(u8* a, u8* b);                                        // 0x801BB530
@@ -514,7 +514,7 @@ void fn_801B4944(u8* obj, s32 mode) {
 
     if (owner != NULL && !(*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x40) &&
         fn_801DA758(owner) != NULL &&
-        fn_801842B0(*(u8**)((u8*)fn_801DA758(owner) + 0xC0)) != NULL) {
+        RenderObjectWorld_FromModelList(*(u8**)((u8*)fn_801DA758(owner) + 0xC0)) != NULL) {
         s32 zone16 = *(u16*)(*(u8**)(obj + 0x4) + 0x30);
         if (ZoneIsLoaded(gWorldState, zone16) || fn_8012F59C(gWorldState, zone16)) {
             s32 zone = *(u16*)(*(u8**)(obj + 0x4) + 0x30);

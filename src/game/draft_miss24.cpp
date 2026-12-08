@@ -52,7 +52,7 @@ void GameFlowQuitGame(void) {
 
 // 0x801731C8
 // Unlinks node from its intrusive list (prev at +0, next at +4, owner list head at +8) and clears it.
-void fn_801731C8(void* p) {
+void SgList_Remove(void* p) {
     u8* a = (u8*)p;
     u8** prev = (u8**)(a + 0x0);   // the fields are read again after each store, as the original does
     u8** next = (u8**)(a + 0x4);

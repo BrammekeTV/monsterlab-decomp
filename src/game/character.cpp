@@ -306,7 +306,7 @@ s32   fn_80053258(u8* obj);                                           // 0x80053
 
 void* fn_80053BF0(u8* p);                                             // 0x80053BF0
 
-void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80054484
+void  Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80054484
 
 void   ScalarSub(f32* out, f32* a, f32* b);                          // 0x800544B8
 
@@ -354,7 +354,7 @@ void  fn_801B6F34(u8* p);                                             // 0x801B6
 
 u8*   fn_801C3EA4(u8* table, s32 key);                                // 0x801C3EA4
 
-void  fn_801C42A8(u8* obj);                                           // 0x801C42A8
+void  EffectTrail_Restart(u8* obj);                                           // 0x801C42A8
 
 s32   AttachedEffects_HasEffect(u8* arg0, u32 key);                                 // 0x801ED1F8
 
@@ -403,7 +403,7 @@ void   Entity_HandleEvent(u8* obj, u8* event);                    // 0x801B5D94
 
 void  CharacterBase_Deactivate(u8* p, s32 mode);
 
-s32   fn_801C3E88(u8* tbl, u8* handle);
+s32   EffectTable_FreeBeam(u8* tbl, u8* handle);
 
 extern u8 lbl_805FB118[];   // pointer slot
 
@@ -461,7 +461,7 @@ BOOL  fn_801B50B0(void* unused, u8* obj);           // 0x801B50B0
 
 void  fn_8001AFB4(u8* p, s32 a);                                              // 0x8001AFB4
 
-void fn_801C3E94(u8* mgr, u8* obj);                                                      // 0x801C3E94
+void EffectTable_StopTrail(u8* mgr, u8* obj);                                                      // 0x801C3E94
 
 void SoundVoiceHandle_Release(s32 handle);                                                // 0x8020A398
 
@@ -1709,7 +1709,7 @@ void CharacterBase_Release(u8* arg0) {
     s32 i = 0;
     while (i < *(s32*)(list + 0x114)) {
         if (*(s32*)(p + 0x81C) != 0) {
-            fn_801C3E94(gEffectTable, *(u8**)(p + 0x81C));
+            EffectTable_StopTrail(gEffectTable, *(u8**)(p + 0x81C));
             *(s32*)(p + 0x81C) = 0;
         }
         p += 4;
@@ -1876,7 +1876,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
         ScalarSetOne(one);
         ScalarSub(nine, ten, one);
         Vec3MulScalar(&scaled, (Vec3*)(c + 0x770), nine);
-        fn_80054484(&sum, &scaled, &delta);
+        Vec3Add(&sum, &scaled, &delta);
         Vec3MulScalar(&vel, &sum, tenth);
         Vec3Copy((Vec3*)(c + 0x770), &vel);
         Vec3Copy((Vec3*)(c + 0x74C), (Vec3*)*(u8**)(c + 4));
@@ -1947,7 +1947,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
             Vec3Copy(&v, &proj);
             ScalarSet(sideScale, fn_800549F4(c));
             Vec3MulScalar(&side, (Vec3*)(c + 0x63C), sideScale);
-            fn_80054484(&sum, &v, &side);
+            Vec3Add(&sum, &v, &side);
             Vec3Copy(&v, &sum);
         }
         Vec3Copy((Vec3*)(c + 0x810), &v);
@@ -2011,7 +2011,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
                 } else if (speedSq > 169.0f) {
                     *slot = fn_801C3EA4(gEffectTable, (s32)0x9AE3C66Cu);
                 }
-                if (*slot != NULL) fn_801C42A8(*slot);
+                if (*slot != NULL) EffectTrail_Restart(*slot);
             }
         }
         for (s32 i = 0; i < *(s32*)(def + 0x114); i++) {
@@ -2046,7 +2046,7 @@ void CharacterBase_Update(u8* c, f32 dt) {
     CharacterBase_StorePosition(c);
     if (*(u8**)(c + 0x15C) != NULL) {
         Vec3 off;
-        fn_80054484(&off, (const Vec3*)*(u8**)(c + 4), (const Vec3*)(c + 0x160));
+        Vec3Add(&off, (const Vec3*)*(u8**)(c + 4), (const Vec3*)(c + 0x160));
         fn_80054AC0(*(u8**)(c + 0x15C), &off);
     }
     fn_80054B38(c + 0x838, 0x10);
@@ -3493,7 +3493,7 @@ extern "C" u8* SkeletonGetBone(u8* a3, s32 a4) {
 extern "C" {
 // 0x8005C158
 // Normalizes vector v into out.
-void fn_8005C158(Vec3* out, const Vec3* v) {
+void Vec3NormalizeInto(Vec3* out, const Vec3* v) {
     f32 x = v->x;
     f32 y = v->y;
     f32 z = v->z;
@@ -3881,7 +3881,7 @@ void AiCharacter_Reset(u8* p, s32 a, s32 b) {
 
 // 0x8005DB68
 // When arg1 is set, clears the two slots at +0xC2C/+0xC34 (releasing the handle at +0xC34
-// through fn_801C3E88) and clears the global current pointer if it is p. Returns the last result.
+// through EffectTable_FreeBeam) and clears the global current pointer if it is p. Returns the last result.
 s32 AiCharacter_Deactivate(u8* p, s32 arg1) {
     CharacterBase_Deactivate(p, arg1);
     s32 r = 0; // CharacterBase_Deactivate returns nothing; leftover r3 is not modelled
@@ -3894,7 +3894,7 @@ s32 AiCharacter_Deactivate(u8* p, s32 arg1) {
             *(s32*)(slot + 0xC2C) = 0;
             u8* h = *(u8**)(slot + 0xC34);
             if (h != NULL) {
-                r = fn_801C3E88(gEffectTable, h);
+                r = EffectTable_FreeBeam(gEffectTable, h);
                 *(u8**)(slot + 0xC34) = NULL;
             }
             slot += 4;
@@ -5215,9 +5215,9 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     Vec3Copy(&dir, &tmp);
     Vec3Assign(&a, (const Vec3*)fn_800554D4(mBone));
     Vec3Assign(&b, (const Vec3*)fn_800554D4((u8*)fn_801DA798(*(void**)(arg0 + 0x90))));
-    fn_8005C158(&tmp, &a);
+    Vec3NormalizeInto(&tmp, &a);
     Vec3Copy(&a, &tmp);
-    fn_8005C158(&tmp, &b);
+    Vec3NormalizeInto(&tmp, &b);
     Vec3Copy(&b, &tmp);
     f32 dot = Vec3AngleBetween(&a, &b);
     fn_800557B4(mAim);
@@ -5500,7 +5500,7 @@ s32     AiCharacter_Deactivate(u8* a, s32 b);                              // 0x
 
 u8*     fn_801B3308(void);                                      // 0x801B3308
 
-void    fn_801B3378(u8* p, u8* key);                            // 0x801B3378
+void    PtrArray_Remove(u8* p, u8* key);                            // 0x801B3378
 
 void fn_8004B938(u8* chr);
 
@@ -5565,7 +5565,7 @@ void Character_Deactivate(u8* arg0, s32 arg1) {
     for (s32 i = 0; i < 2; i++) {
         u8* obj = *(u8**)(arg0 + 0xC64 + i * 4);
         if (obj != NULL) {
-            fn_801B3378(fn_801B3308(), obj);
+            PtrArray_Remove(fn_801B3308(), obj);
             u8* obj2 = *(u8**)(arg0 + 0xC64 + i * 4);
             if (obj2 != NULL) {
                 ((void (*)(u8*, s32))(*(void**)(*(u8**)obj2 + 0x8)))(obj2, 1);

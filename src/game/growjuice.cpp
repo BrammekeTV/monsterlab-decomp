@@ -106,9 +106,9 @@ void  fn_801C4B90(u8* obj, f32* hi, f32* lo, s32 a, s32 b, u32 color);  // 0x801
 
 void  fn_801C5CC0(u8* obj, f32* hi, f32* lo);                       // 0x801C5CC0
 
-void  fn_801C3E7C(u8* tbl, void* handle);                           // 0x801C3E7C
+void  EffectTable_FreeTrail(u8* tbl, void* handle);                           // 0x801C3E7C
 
-void   fn_801C3E88(u8* tbl, void* handle);                           // 0x801C3E88
+void   EffectTable_FreeBeam(u8* tbl, void* handle);                           // 0x801C3E88
 }
 
 extern u8    gEffectTable[];        // 0x8047C7AC (handle table)
@@ -136,7 +136,7 @@ void fn_800B1F88(u8* p);                      // 0x800B1F88
 
 u8* fn_801B3308(void);                        // 0x801B3308
 
-void fn_801B3378(u8* p, u8* key);             // 0x801B3378
+void PtrArray_Remove(u8* p, u8* key);             // 0x801B3378
 
 void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
@@ -769,8 +769,8 @@ void GrowJuice_Clear(u8* arg0) {
     *(f32*)(arg0 + 0x70C) = zero;
     *(f32*)(arg0 + 0x710) = one;
     for (s32 off = 0x714; off <= 0x724; off += 4) *(f32*)(arg0 + off) = zero;
-    fn_801B3378(fn_801B3308(), arg0 + 0x160);
-    fn_801B3378(fn_801B3308(), arg0 + 0x21C);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x160);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x21C);
     ResetVoiceHandle();
 }
 }
@@ -1436,7 +1436,7 @@ void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
         *(f32*)(*(u8**)(arg0 + 0x290) + 0x390) = 0.0f;
         h = *(u8**)(arg0 + 0x290);
         fn_801C4B90(h, hi, lo, 0, 0, *(u32*)(*(u8**)h + 4));
-        fn_801C3E7C(gEffectTable, *(void**)(arg0 + 0x290));
+        EffectTable_FreeTrail(gEffectTable, *(void**)(arg0 + 0x290));
         *(void**)(arg0 + 0x290) = NULL;
         return;
     }
@@ -1448,7 +1448,7 @@ void GrowJuiceProjectile_ReleaseTrails(u8* arg0) {
         lo[1] = *(f32*)(arg0 + 0x280) - *(f32*)(arg0 + 0x29C);
         lo[2] = *(f32*)(arg0 + 0x284) - *(f32*)(arg0 + 0x2A0);
         fn_801C5CC0(*(u8**)(arg0 + 0x294), hi, lo);
-        fn_801C3E88(gEffectTable, *(void**)(arg0 + 0x294));
+        EffectTable_FreeBeam(gEffectTable, *(void**)(arg0 + 0x294));
         *(void**)(arg0 + 0x294) = NULL;
     }
 }

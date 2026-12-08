@@ -21,7 +21,7 @@ void  WeldingMeter_Reset(u8* p);                                               /
 f32   fn_8033F200(f32 a, f32 b);                                        // 0x8033F200
 void  AnimPlayer_SetTimeFraction(u8* p, f32 t);                                        // 0x8018BEA4
 u8*   fn_801B3308(void);                                                // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                                      // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                      // 0x801B3378
 void  KPADSetPosParam(s32 a, f32 b, f32 c);                                 // 0x8027D270
 u8*   SpikeRecognizer_Delete(u8* p, s32 del);                                      // 0x801F9598
 u8*   GameEntity_Delete(u8* p, s32 del);                                      // 0x80062CE0
@@ -219,7 +219,7 @@ u8* WeldingGun_Delete(u8* p, s32 del) {
 // 0x8007B150
 // Resets the welding sub-object at +0x2A0 and sets the two float parameters with KPADSetPosParam.
 void WeldingGun_ResetPointer(u8* p) {
-    fn_801B3378(fn_801B3308(), p + 0x2a0);
+    PtrArray_Remove(fn_801B3308(), p + 0x2a0);
     KPADSetPosParam(0, lbl_805FD6F0, lbl_805FD6F4);
 }
 

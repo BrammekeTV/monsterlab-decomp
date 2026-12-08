@@ -13,7 +13,7 @@ void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 void  fn_802E9CBC(s32 counter);                                 // 0x802E9CBC
 BOOL  StatusFlags_Test(s32 flags);                                   // 0x801F56FC
 void  StatusFlags_Clear(s32 flags);                                   // 0x801F5714
-void  fn_8000B964(u8* p, s32 a2);                               // 0x8000B964
+void  ScriptCtx_RequestResume(u8* p, s32 a2);                               // 0x8000B964
 BOOL  fn_80142358(void);                                        // 0x80142358
 void  fn_80142470(void);                                        // 0x80142470
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
@@ -86,14 +86,14 @@ BOOL DidWeLoseConnection(void) {
 // Clears the lost-connection flag (4) and wipes the 16-byte level info block.
 void ClearLostConnection(void) {
     StatusFlags_Clear(0x4);
-    fn_8000B964(gScriptCtx, 0x10);
+    ScriptCtx_RequestResume(gScriptCtx, 0x10);
 }
 
 // 0x801407F4
 // Clears the disc error flag (0x10) and wipes the 16-byte level info block.
 void ClearDiscError(void) {
     StatusFlags_Clear(0x10);
-    fn_8000B964(gScriptCtx, 0x10);
+    ScriptCtx_RequestResume(gScriptCtx, 0x10);
 }
 
 // 0x80140838
@@ -114,7 +114,7 @@ BOOL WasThereANetError(void) {
 // Clears the network error flag (0x40), wipes the 16-byte level info block, then runs the follow-up step.
 void ClearNetError(void) {
     StatusFlags_Clear(0x40);
-    fn_8000B964(gScriptCtx, 0x10);
+    ScriptCtx_RequestResume(gScriptCtx, 0x10);
     fn_80142470();
 }
 

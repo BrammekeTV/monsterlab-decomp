@@ -25,7 +25,7 @@ s32   fn_800517C0(void);                                          // 0x800517C0
 
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 u8*   fn_801B3308(void);                                          // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 void  fn_801B75AC(void* p);                                       // 0x801B75AC
 void  EffectItem_Detach(u8* item, u8* mgr);                             // 0x801C7E9C
 
@@ -116,7 +116,7 @@ void ControlsUnlock(void* player) {
     for (s32 i = 0; i < 2; i++) {
         u8* lock = *(u8**)(p + 0xC64 + i * 4);
         if (lock != NULL) {
-            fn_801B3378(fn_801B3308(), lock);
+            PtrArray_Remove(fn_801B3308(), lock);
             u8* obj = *(u8**)(p + 0xC64 + i * 4);
             if (obj != NULL) (*(VFnThisDel*)(*(u8**)obj + 0x8))(obj, 1);
             *(u8**)(p + 0xC64 + i * 4) = NULL;

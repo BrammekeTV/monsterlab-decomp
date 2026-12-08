@@ -109,7 +109,7 @@ extern "C" void PtrListAddUnique(u8* p, u8* q) {
 
 // 0x801B3378
 // Removes the first occurrence of a pointer from the pointer list, shifting later entries down.
-extern "C" void fn_801B3378(u8* p, u8* key) {
+extern "C" void PtrArray_Remove(u8* p, u8* key) {
     s32 count = *(s32*)(p + 0x0);
     u8* arr = *(u8**)(p + 0x4);
     s32 found = 0;

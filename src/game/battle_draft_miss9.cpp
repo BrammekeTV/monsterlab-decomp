@@ -37,8 +37,8 @@ void   Save_8015EA40(void* p);                                              // 0
 void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
 void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
 void   AnimTrack_Sample(u8* p);                                                // 0x8016A788
-u8*    Spawn_801842C8(u8* a);                                                // 0x801842C8
-void   Spawn_80184590(u8* a, u8* b);                                         // 0x80184590
+u8*    RenderObjectWorld_FromLightList(u8* a);                                                // 0x801842C8
+void   RenderObjectWorld_RemoveLight(u8* a, u8* b);                                         // 0x80184590
 void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                         // 0x8018BEA4
 void   UIDebugLog(const char* fmt, ...);                                 // 0x8018D370 (debug log)
 u8*    UIHashTree_FindNode(u8* table, u32 hash);                                  // 0x8018E808

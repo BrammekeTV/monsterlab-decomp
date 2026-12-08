@@ -81,7 +81,7 @@ void  operator_delete(void* p);                                 // 0x801D426C
 
 u8*   Challenge_Delete(u8* p, s32 del);                              // 0x800216B8 (base destructor)
 
-void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                              // 0x801B3378
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
@@ -240,8 +240,8 @@ u8* ChestSmash_Construct(u8* p) {
 u8* ChestSmash_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80358050;
-        fn_801B3378(fn_801B3308(), p + 0xA4);
-        fn_801B3378(fn_801B3308(), p + 0x160);
+        PtrArray_Remove(fn_801B3308(), p + 0xA4);
+        PtrArray_Remove(fn_801B3308(), p + 0x160);
         lbl_805FB008 = NULL;
         __destroy_arr(p + 0x5EC, (void (*)(void*, s32))fn_800385A8, 0x28, 4);
         DirectionalSpikeRecognizer_Delete(p + 0x160, -1);

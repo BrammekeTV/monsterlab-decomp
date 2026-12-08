@@ -23,7 +23,7 @@ typedef void (*StoreFn)(void* obj, s32 what, s32 bits);
 
 // 0x801C5AAC
 // Initializes an animation channel record from its source definition.
-void fn_801C5AAC(u8* arg0, u8* arg1) {
+void EffectBeam_Init(u8* arg0, u8* arg1) {
     f32 zero = lbl_805FFCB0;
     f32 one = lbl_805FFCB4;
     *(s32*)(arg0 + 0x4) = 0;

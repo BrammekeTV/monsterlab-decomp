@@ -5,7 +5,7 @@
 #include "revolution.h"
 
 extern "C" {
-void     fn_801731C8(void* p);                                    // 0x801731C8
+void     SgList_Remove(void* p);                                    // 0x801731C8
 void     fn_801732B0(u8* p);                                      // 0x801732B0
 void     fn_8017385C(void* p);                                    // 0x8017385C
 void     fn_8017493C(void* p);                                    // 0x8017493C
@@ -13,8 +13,8 @@ s32      fn_80174C2C(u8* p);                                      // 0x80174C2C
 void     fn_801785A8(void* p);                                    // 0x801785A8
 void     fn_8017A618(void* p);                                    // 0x8017A618
 void     PassStateRecord_InitDefaults(void* p, s32 idx);                           // 0x8017ABB8
-u8*      fn_801842B0(u8* p);                                      // 0x801842B0
-void     fn_80184414(u8* owner, u8* node);                        // 0x80184414
+u8*      RenderObjectWorld_FromModelList(u8* p);                                      // 0x801842B0
+void     RenderObjectWorld_RemoveModel(u8* owner, u8* node);                        // 0x80184414
 s32 fn_80198C78(u8* set);                                  // 0x80198C78
 
 }
@@ -34,7 +34,7 @@ void fn_801697E0(u8* arg0, u8* arg1) {
         owner = *(u8**)(arg1 + 0x18) - 0x10;
     }
     if (owner == arg0) {
-        fn_801731C8(arg1 + 0x10);
+        SgList_Remove(arg1 + 0x10);
         fn_80174C2C(arg1);
     }
 }
@@ -48,7 +48,7 @@ void fn_801698C0(u8* arg0, u8* arg1) {
         owner = *(u8**)(arg1 + 0xC) - 0x28;
     }
     if (owner == arg0) {
-        fn_801731C8(arg1 + 0x4);
+        SgList_Remove(arg1 + 0x4);
         cnt = *(s32*)(arg1 + 0x10) - 1;
         *(s32*)(arg1 + 0x10) = cnt;
         if (cnt == 0) {
@@ -81,9 +81,9 @@ void RenderObjectModel_Teardown(u8* arg0) {
     u8* tmp;
     s32 rc;
 
-    tmp = fn_801842B0(*(u8**)(arg0 + 0xC0));
+    tmp = RenderObjectWorld_FromModelList(*(u8**)(arg0 + 0xC0));
     if (tmp != NULL) {
-        fn_80184414(tmp, arg0);
+        RenderObjectWorld_RemoveModel(tmp, arg0);
     }
     if (*(void**)(arg0 + 0x4) != NULL) {
         fn_8017385C(*(void**)(arg0 + 0x4));

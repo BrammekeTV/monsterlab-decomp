@@ -55,7 +55,7 @@ extern "C" {
 // Allocates a named 0x64+len object, type 0x4C, with identity-ish transform fields (0/1
 // floats), and a normalised direction at +0x2C..+0x34 (zeroed when the dot product is ~0).
 // The stack stores to a local matrix/vector in the original are dead and omitted.
-void* fn_80172F70(s32 a, const void* name) {
+void* SgLight_Create(s32 a, const void* name) {
     u8* obj = (u8*)(*(HeapAllocFn*)gSgMem)(strlen((const char*)name) + 0x64, 0x10, 0xD, 0, 0);
     *(s32*)(obj + 0x0) = 0x4C;
     strcpy((char*)(obj + 0x60), (const char*)name);

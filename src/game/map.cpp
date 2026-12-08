@@ -3804,7 +3804,7 @@ extern f32 lbl_805FCB9C;            // 0.01f
 
 extern u8  gDefaultNodeRef[];
 
-extern "C" void fn_80173164(void*);
+extern "C" void SgLight_Destroy(void*);
 
 extern "C" {
 // 0x8002BFDC
@@ -3989,9 +3989,9 @@ extern "C" u8* PathSegment_GetPoint(u8* a3) {
 }
 
 // 0x80063520
-extern "C" void fn_80063520(u8* a3) {
+extern "C" void LightDestroy(u8* a3) {
     if (a3 == 0) return;
-    fn_80173164(a3);
+    SgLight_Destroy(a3);
 }
 
 // 0x801C7244
@@ -4390,7 +4390,7 @@ extern "C++" u8  gLevelSingleBank;    // 0x805FB7E0 (level flag: one bank of zon
 
 extern "C++" f32 lbl_805FE668;    // 0x805FE668 (float constant used as zero)
 
-extern "C++" u8* fn_801330E4(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
+extern "C++" u8* World_ClearZoneSlot(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
 
 extern "C" {
 void World_FinishZoneLoad(u8* world, s32 slot);                          // 0x8013786C
@@ -5365,7 +5365,7 @@ void World_InitZoneSlot(u8* arg0, s32 arg1, s32 arg2) {
     if (ok3 != 0) zone = *(u8**)(*(u8**)arg0 + 0x1A4) + zoneIdx * gZoneResourceSize;
     else zone = NULL;
     if (zone == NULL) return;
-    if (fn_80133134(arg0, *(s32*)(zone + 0x18)) != 0) fn_801330E4(arg0, zone);
+    if (fn_80133134(arg0, *(s32*)(zone + 0x18)) != 0) World_ClearZoneSlot(arg0, zone);
     *(s32*)(slot + 0xC) = *(s32*)(slot + 0xC) | 8;
     ScopedLock lock;
     ScopedLockCtor(&lock);

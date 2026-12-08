@@ -45,12 +45,12 @@ s32  ScalarLess(const Scalar* a, const Scalar* b);              // 0x800533B0
 s32  fn_80058BE8(const f32* a, const f32* b);                   // 0x80058BE8 (a > b)
 void fn_80052638(void);                                      // 0x80052638 (empty leaf)
 u8*  fn_800526D4(u8* mtx);                                      // 0x800526D4 (matrix translation)
-void fn_8005C158(Vec3* out, const Vec3* v);                     // 0x8005C158
+void Vec3NormalizeInto(Vec3* out, const Vec3* v);                     // 0x8005C158
 void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);      // 0x8005A244 (normalised cross product)
 void fn_800636A0(void);                                         // 0x800636A0 (no-op scalar ctor)
-void  fn_80082BE0(u8* out, u8* v);                               // 0x80082BE0 (plane {v, constant} from a vector)
+void  Vec4FromVec3ZeroW(u8* out, u8* v);                               // 0x80082BE0 (plane {v, constant} from a vector)
 void  fn_80082F20(u8* out, u8* v);                               // 0x80082F20 (copies 3 floats)
-void fn_80082F68(f32* out, f32* in);                            // 0x80082F68 (negated 4-float vector)
+void Vec4Negate(f32* out, f32* in);                            // 0x80082F68 (negated 4-float vector)
 f32* fn_80148D70(f32* dst, const f32* src);                     // 0x80148D70 (copies 4 floats, returns dst)
 void  fn_8015EC78(u8* out, u8* in);                              // 0x8015EC78 (copies 4 floats)
 s32  Frustum_ClassifySphere(u8* view, f32* sphere);                        // 0x8016F648 (sphere vs the six planes: 1 outside, 2 straddling)
@@ -557,7 +557,7 @@ static inline void SidePlane(u8* plane, const Vec3* a, const Vec3* b, const Vec3
     Vec3 n;
     f32 p[4];
     fn_8005A244(&n, a, b);
-    fn_80082BE0((u8*)p, (u8*)&n);
+    Vec4FromVec3ZeroW((u8*)p, (u8*)&n);
     fn_8015EC78(plane, (u8*)p);
     PlaneThrough(plane, point);
 }
@@ -653,7 +653,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     ScalarSet(&negNear, -*(f32*)(view + 0x194));
     for (s32 i = 0; i < 8; i++) {
         Vec3 c, t;
-        fn_8005C158(&c, &corners[i]);
+        Vec3NormalizeInto(&c, &corners[i]);
         ProjectToZ(&t, &c, &negNear);
         Vec3Copy(&corners[i], &t);
     }
@@ -707,8 +707,8 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     Vec3_MinInto(&t, &hi, &nhi);
     Vec3Copy(&hi, &t);
     Vec3 nearLo, nearHi;
-    fn_8005C158(&nearLo, &lo);
-    fn_8005C158(&nearHi, &hi);
+    Vec3NormalizeInto(&nearLo, &lo);
+    Vec3NormalizeInto(&nearHi, &hi);
     Scalar negFar;
     ScalarSet(&negFar, -*(f32*)(view + 0x198));
     Vec3 farLo, farHi;
@@ -740,7 +740,7 @@ s32 View_TestSphere(u8* view, u8* sphere, u8* dir, u8* box) {
     SubInto(&e1, (Vec3*)(view + 0x174), (Vec3*)(view + 0x150));
     SubInto(&e2, (Vec3*)(view + 0x15C), (Vec3*)(view + 0x150));
     SidePlane(view + 0xC0, &e1, &e2, (Vec3*)(view + 0x150));
-    fn_80082F68(p, (f32*)(view + 0xC0));
+    Vec4Negate(p, (f32*)(view + 0xC0));
     fn_8015EC78(view + 0xD0, (u8*)p);
     PlaneThrough(view + 0xD0, (Vec3*)(view + 0x120));
     SubInto(&e1, (Vec3*)(view + 0x168), (Vec3*)(view + 0x15C));

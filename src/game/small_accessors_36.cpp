@@ -69,13 +69,13 @@ extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
 
 // The next two hand the object a vtable-like entry at +0x78 or +0x7C of the first word of a4.
 // 0x801C3E7C
-extern "C" void fn_801C3E7C(s32 a3, u8* a4) {
+extern "C" void EffectTable_FreeTrail(s32 a3, u8* a4) {
     u8* t = *(u8**)a4;
     NodePool_FreeItem(*(u8**)(t + 0x78), a4);
 }
 
 // 0x801C3E88
-extern "C" void fn_801C3E88(s32 a3, u8* a4) {
+extern "C" void EffectTable_FreeBeam(s32 a3, u8* a4) {
     u8* t = *(u8**)a4;
     NodePool_FreeItem(*(u8**)(t + 0x7C), a4);
 }

@@ -22,14 +22,14 @@ void Vec3SetX(Vec3* v, f32 x);
 void Vec3SetY(Vec3* v, f32 y);
 void Vec3SetZ(Vec3* v, f32 z);
 void ScalarSet(Scalar* out, f32 v);
-void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);   // 0x80054484
-void fn_8005C158(Vec3* out, const Vec3* v);                  // 0x8005C158
+void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);   // 0x80054484
+void Vec3NormalizeInto(Vec3* out, const Vec3* v);                  // 0x8005C158
 void fn_8005A244(Vec3* out, const Vec3* a, const Vec3* b);   // 0x8005A244: normalised cross product
-void fn_80082F68(f32* out, f32* in);                         // 0x80082F68: negated 4-float vector
-void  fn_80082BE0(u8* a3, u8* a4);                            // 0x80082BE0: plane {v, constant} from a vector
+void Vec4Negate(f32* out, f32* in);                         // 0x80082F68: negated 4-float vector
+void  Vec4FromVec3ZeroW(u8* a3, u8* a4);                            // 0x80082BE0: plane {v, constant} from a vector
 void  fn_8015EC78(u8* a3, u8* a4);                            // 0x8015EC78: copies 4 floats
 void  fn_80082F20(u8* a3, u8* a4);                            // 0x80082F20: copies 3 floats
-void fn_8016EB0C(u8* a3, f32 f1, f32 f2);                    // 0x8016EB0C: {f1, f2, constant}
+void Vec3FromXY(u8* a3, f32 f1, f32 f2);                    // 0x8016EB0C: {f1, f2, constant}
 void fn_8016EB34(u8* a3, u8* a4);                            // 0x8016EB34: *a3 = a4[0]
 void ScalarNegate(u8* a3, u8* a4);                            // 0x8016EB24: *a3 = -a4[0]
 void fn_8016EB40(u8* a3, u8* a4);                            // 0x8016EB40: *a3 = a4[1]
@@ -181,7 +181,7 @@ static inline void SidePlane(u8* plane, const Vec3* a, const Vec3* b, const Vec3
     Vec3 n;
     f32 p[4];
     fn_8005A244(&n, a, b);
-    fn_80082BE0((u8*)p, (u8*)&n);
+    Vec4FromVec3ZeroW((u8*)p, (u8*)&n);
     fn_8015EC78(plane, (u8*)p);
     PlaneThrough(plane, point);
 }
@@ -197,18 +197,18 @@ extern "C" void fn_8016E304(u8* view) {
         // near and far distances from the position.
         Vec3 half, right, up, fwd, corner;
         Scalar s;
-        fn_8016EB0C((u8*)&half, *(f32*)(view + 0x180), *(f32*)(view + 0x184));
-        fn_8005C158(&right, V(view, 0));        // fn_8016EB20(view) is view itself
+        Vec3FromXY((u8*)&half, *(f32*)(view + 0x180), *(f32*)(view + 0x184));
+        Vec3NormalizeInto(&right, V(view, 0));        // fn_8016EB20(view) is view itself
         fn_8016EB34((u8*)&d, (u8*)&half);
         ScalarNegate((u8*)&s, (u8*)&d);
         Vec3ScaleBy(&right, &s);
-        fn_8005C158(&up, V(view, 0xC));         // fn_800554D4(view)
+        Vec3NormalizeInto(&up, V(view, 0xC));         // fn_800554D4(view)
         fn_8016EB40((u8*)&s, (u8*)&half);
         Vec3ScaleBy(&up, &s);
-        fn_8005C158(&fwd, V(view, 0x18));       // fn_8016EB4C(view)
+        Vec3NormalizeInto(&fwd, V(view, 0x18));       // fn_8016EB4C(view)
         Vec3Negate(&t, &fwd);
         Vec3Copy(&fwd, &t);
-        fn_80054484(&t, &fwd, &right);
+        Vec3Add(&t, &fwd, &right);
         Vec3Copy(&corner, &t);
         Vec3AddTo(&corner, &up);
         fn_8016EB54((u8*)&s);
@@ -231,18 +231,18 @@ extern "C" void fn_8016E304(u8* view) {
             Vec3* c = V(view, 0x120 + i * 0xC);
             Vec3Assign(&dir, c);
             Vec3MulScalar(&scaled, &dir, &nearD);
-            fn_80054484(&at, V(view, 0x24), &scaled);       // fn_800526D4(view): the position
+            Vec3Add(&at, V(view, 0x24), &scaled);       // fn_800526D4(view): the position
             Vec3Copy(c, &at);
             Vec3MulScalar(&scaled, &dir, &farD);
-            fn_80054484(&at, V(view, 0x24), &scaled);
+            Vec3Add(&at, V(view, 0x24), &scaled);
             Vec3Copy(V(view, 0x120 + (i + 4) * 0xC), &at);
         }
 
-        fn_80082BE0((u8*)p, (u8*)&fwd);
+        Vec4FromVec3ZeroW((u8*)p, (u8*)&fwd);
         fn_8015EC78(view + 0xC0, (u8*)p);
         Vec3Dot(&d, V(view, 0x150), &fwd);
         fn_8016EB60(view + 0xC0, (u8*)&d);
-        fn_80082F68(p, (f32*)(view + 0xC0));
+        Vec4Negate(p, (f32*)(view + 0xC0));
         fn_8015EC78(view + 0xD0, (u8*)p);
         PlaneThrough(view + 0xD0, V(view, 0x120));
 
@@ -296,10 +296,10 @@ extern "C" void fn_8016E304(u8* view) {
     Vec3SetY(V(view, 0x174), -hy);
     fn_8016EB6C((const f32*)view, (f32*)(view + 0x120), (const f32*)(view + 0x120), 8);
 
-    fn_80082BE0((u8*)p, view + 0x18);           // fn_8016EB4C(view): the forward axis
+    Vec4FromVec3ZeroW((u8*)p, view + 0x18);           // fn_8016EB4C(view): the forward axis
     fn_8015EC78(view + 0xC0, (u8*)p);
     PlaneThrough(view + 0xC0, V(view, 0x150));
-    fn_80082F68(p, (f32*)(view + 0xC0));
+    Vec4Negate(p, (f32*)(view + 0xC0));
     fn_8015EC78(view + 0xD0, (u8*)p);
     PlaneThrough(view + 0xD0, V(view, 0x120));
 
@@ -311,10 +311,10 @@ extern "C" void fn_8016E304(u8* view) {
     Vec3Sub(&t, V(view, 0x150), V(view, 0x15C));
     Vec3Copy(&e2, &t);
     SidePlane(view + 0xF0, &e2, &e1, V(view, 0x12C));
-    fn_80082F68(p, (f32*)(view + 0xE0));
+    Vec4Negate(p, (f32*)(view + 0xE0));
     fn_8015EC78(view + 0x100, (u8*)p);
     PlaneThrough(view + 0x100, V(view, 0x144));
-    fn_80082F68(p, (f32*)(view + 0xF0));
+    Vec4Negate(p, (f32*)(view + 0xF0));
     fn_8015EC78(view + 0x110, (u8*)p);
     PlaneThrough(view + 0x110, V(view, 0x144));
 }

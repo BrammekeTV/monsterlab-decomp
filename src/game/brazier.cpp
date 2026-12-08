@@ -175,7 +175,7 @@ extern s32 lbl_805F8A00;
 extern "C" {
 void fn_8008CAB8(s32 p);                      // 0x8008CAB8
 
-void fn_801B3378(u8* p, u8* key);             // 0x801B3378
+void PtrArray_Remove(u8* p, u8* key);             // 0x801B3378
 
 void fn_8020B1D4(void* handle, s32 on);       // 0x8020B1D4
 
@@ -759,8 +759,8 @@ void Brazier_Clear(u8* arg0) {
     for (s32 off = 0x480; off <= 0x490; off += 4) *(f32*)(arg0 + off) = lbl_805FD928;
     for (s32 off = 0x494; off <= 0x4A4; off += 4) *(s32*)(arg0 + off) = 0;
     *(f32*)(arg0 + 0x4AC) = lbl_805FD928;
-    fn_801B3378(fn_801B3308(), arg0 + 0x730);
-    fn_801B3378(fn_801B3308(), arg0 + 0x3C0);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x730);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x3C0);
     ResetVoiceHandle();
 }
 }

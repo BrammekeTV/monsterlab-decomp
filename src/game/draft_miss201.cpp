@@ -68,7 +68,7 @@ s32 FileStream_NormalizePath(u8* p, const char* path) {
 
 // Copies two float triples into the object (both current and target slots).
 // 0x801C5C74
-void fn_801C5C74(u8* obj, f32* a, f32* b) {
+void EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b) {
     *(f32*)(obj + 0x44) = a[0];
     *(f32*)(obj + 0x14) = a[0];
     *(f32*)(obj + 0x48) = a[1];

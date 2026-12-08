@@ -4,8 +4,8 @@
 
 extern "C" void fn_801EF980(s32);
 
-extern "C" void fn_80184314(void*, void*, s32);
-extern "C" void fn_80184490(void*, void*, s32);
+extern "C" void RenderObjectWorld_AddModelEx(void*, void*, s32);
+extern "C" void RenderObjectWorld_AddLightEx(void*, void*, s32);
 extern "C" void UIRfFont_MeasureString(u8*, s8*, s32*, s32*);
 extern "C" s32  fn_801EBBE0(u8*, void*, u8*);
 extern "C" s32 fn_801BA470(void*, void*);
@@ -48,10 +48,10 @@ extern "C" void fn_801210E4(u8* a3) {
 }
 
 // 0x8018430C
-extern "C" void fn_8018430C(u8* a3, u8* a4) { fn_80184314(a3, a4, 0); }
+extern "C" void RenderObjectWorld_AddModel(u8* a3, u8* a4) { RenderObjectWorld_AddModelEx(a3, a4, 0); }
 
 // 0x80184488
-extern "C" void fn_80184488(u8* a3, u8* a4) { fn_80184490(a3, a4, 0); }
+extern "C" void RenderObjectWorld_AddLight(u8* a3, u8* a4) { RenderObjectWorld_AddLightEx(a3, a4, 0); }
 
 // 0x80188EDC
 extern "C" void fn_80188EDC(u8* a3, u8* a4, u8* a5) {

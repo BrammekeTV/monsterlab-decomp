@@ -50,7 +50,7 @@ u8* View_800526D4(u8* a3);                                              // 0x800
 u8* fn_800526DC(u8* a3);                                             // 0x800526DC
 void fn_80053208(u8* a3);                                              // 0x80053208
 u32 fn_800533A4(u8* a3);                                              // 0x800533A4
-void View_80054484(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
+void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
 void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x80054530
 void QuatNormalize(f32* q);                                             // 0x8005484C
 void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054AC0
@@ -91,14 +91,14 @@ void Vec4Add(f32* a, f32* b);                                     // 0x80082AC4
 void fn_80082B20(u8* self, f32* src);                                 // 0x80082B20
 s32 fn_80082B88(u8* a3);                                              // 0x80082B88
 void BrainChunk_SetState(u8* obj, s32 idx);                                   // 0x80082B90
-void View_80082BE0(u8* a3, u8* a4);                                      // 0x80082BE0
+void Vec4FromVec3ZeroW(u8* a3, u8* a4);                                      // 0x80082BE0
 void fn_80082C04(u8* obj, f32* v);                                    // 0x80082C04
 void fn_80082D88(u8* obj, f32* v);                                    // 0x80082D88
 void fn_80082F0C(u8* a3, f32 f1);                                     // 0x80082F0C
 void View_80082F20(u8* a3, u8* a4);                                      // 0x80082F20
 u8* fn_80082F3C(u8* a3);                                              // 0x80082F3C
 void fn_80082F44(u8* a3, u8* a4);                                      // 0x80082F44
-void View_80082F68(f32* out, f32* in);                                  // 0x80082F68
+void Vec4Negate(f32* out, f32* in);                                  // 0x80082F68
 s32 BrainChunk_CollideWithHead(u8* obj, u8* arg);                                    // 0x80082F9C
 s32 BrainChunk_CollideWithChunk(u8* obj, s32 arg);                                    // 0x80083314
 void BrainTargetGetMouthPos(f32* out, u8* ctx);                                  // 0x80084D3C

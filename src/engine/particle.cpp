@@ -59,11 +59,11 @@ f32   RandomFloatRange(f32 lo, f32 hi);                                  // 0x80
 
 u8*   fn_80067844(u8* e);                                           // 0x80067844 (leaf: pointer at +0x5C)
 
-void   fn_80082BE0(u8* out, u8* v);                                  // 0x80082BE0
+void   Vec4FromVec3ZeroW(u8* out, u8* v);                                  // 0x80082BE0
 
 void   fn_80082F20(u8* out, u8* v);                                  // 0x80082F20 (copy Vec3)
 
-void  fn_80082F68(f32* out, f32* in);                               // 0x80082F68
+void  Vec4Negate(f32* out, f32* in);                               // 0x80082F68
 
 void  Vec3Fill(u8* vec, f32 v);                                  // 0x8008CE28
 
@@ -95,7 +95,7 @@ void   fn_8016F784(u8* a3, u8* a4, u8* a5);                          // 0x8016F7
 
 u8* fn_801C3EA4(u8* table, s32 key);                              // 0x801C3EA4
 
-void  fn_801C42A8(u8* obj);                                         // 0x801C42A8
+void  EffectTrail_Restart(u8* obj);                                         // 0x801C42A8
 
 void  fn_801C9000(u8* a, u8* b, f32 t);                             // 0x801C9000
 
@@ -403,7 +403,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
     u8* defB = ParticleDef_GetSpinVariance(proto);
     fn_801467D4();
     fn_800636A0();
-    fn_80082F68(sp250, (f32*)defB);
+    Vec4Negate(sp250, (f32*)defB);
     Vec4RandomBetween((u8*)sp310, (u8*)sp250, defB);
     Vec4AddTo((u8*)sp310, defA);
 
@@ -424,7 +424,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         }
         fn_80052638();
         Vec3RandomRange((u8*)sp300, -1.0f, 1.0f);
-        fn_80082BE0((u8*)sp230, (u8*)sp300);
+        Vec4FromVec3ZeroW((u8*)sp230, (u8*)sp300);
         fn_8015EC78((u8*)sp330, (u8*)sp230);
         Particle_SetVelocity(p, (u8*)sp330);
         Vec3Length(&sp88, (Vec3*)Particle_GetVelocity(p));
@@ -434,7 +434,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             fn_801CEC30(Particle_GetVelocity(p), (u8*)&sp68);
         } else {
             Vec3SetUnitZ((Vec3*)sp200);
-            fn_80082BE0((u8*)sp210, (u8*)sp200);
+            Vec4FromVec3ZeroW((u8*)sp210, (u8*)sp200);
             Vec4MulScalar((u8*)sp220, (u8*)sp210, &sp90);
             fn_8015EC78(Particle_GetVelocity(p), (u8*)sp220);
         }
@@ -463,7 +463,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         f32 hi = ((f32*)ParticleDef_GetSpeeds(proto))[2];
         f32 range = (hi - lo) * 1.5707964f;
         Vec3Fill((u8*)sp1E4, lo);
-        fn_80082BE0((u8*)sp2F0, (u8*)sp1E4);
+        Vec4FromVec3ZeroW((u8*)sp2F0, (u8*)sp1E4);
         if (range >= 0.00001f) {
             Vec4RandomRange((u8*)sp2F0, lo, hi);
             Vec4SetX((u8*)sp2F0, RebuildBits(Vec4GetX((u8*)sp2F0)));
@@ -534,7 +534,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
                 fn_801458B0(sp2E0, sp1A4, sp198);
                 fn_80082F20((u8*)sp170, fn_801CC8E0(p));
                 QuatRotateVec3((u8*)sp17C, (u8*)sp2E0, (u8*)sp170);
-                fn_80082BE0((u8*)sp188, (u8*)sp17C);
+                Vec4FromVec3ZeroW((u8*)sp188, (u8*)sp17C);
                 Particle_SetPosition(p, (u8*)sp188);
             }
         }
@@ -557,7 +557,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
                 fn_8015EC78((u8*)sp2D0, (u8*)sp150);
             } else {
                 Vec3SetUnitZ((Vec3*)sp124);
-                fn_80082BE0((u8*)sp130, (u8*)sp124);
+                Vec4FromVec3ZeroW((u8*)sp130, (u8*)sp124);
                 Vec4MulScalar((u8*)sp140, (u8*)sp130, &sp90);
                 fn_8015EC78((u8*)sp2D0, (u8*)sp140);
             }
@@ -734,7 +734,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         u8* obj = fn_801C3EA4(gEffectTable, fn_801D09A8(proto));
         *(u8**)(p + 0x94) = obj;
         if (obj != NULL) {
-            fn_801C42A8(obj);
+            EffectTrail_Restart(obj);
         }
     } else {
         *(u8**)(p + 0x94) = NULL;

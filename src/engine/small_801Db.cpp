@@ -15,8 +15,8 @@ u8*   fn_801D2BB8(u8* p, s32 del);                               // 0x801D2BB8 (
 u8*   RenderObject_Delete(u8* p, s32 del);                               // 0x801D9038 (base deleting dtor, defined below)
 void RenderObject_SetTransform(u8* obj, u8* pos, u8* scale, u8* quat);                               // 0x801D9164
 u8*  fn_80142500(void* p);                                      // 0x80142500
-void  fn_80172E84(u8* obj);                                      // 0x80172E84
-void  fn_80184414(void* a, void* b);                             // 0x80184414
+void  SgLight_Refresh(u8* obj);                                      // 0x80172E84
+void  RenderObjectWorld_RemoveModel(void* a, void* b);                             // 0x80184414
 void* fn_801DA758(void* v);                                      // 0x801DA758
 void* fn_801EB94C(void* p);                                      // 0x801EB94C
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
@@ -203,14 +203,14 @@ u8* RenderObjectWorld_Delete(u8* p, s32 del) {
 }
 
 // 0x801DA9C8
-// If the object's pointer at +0x4C is set and other passes fn_801DA758, passes both to fn_80184414.
+// If the object's pointer at +0x4C is set and other passes fn_801DA758, passes both to RenderObjectWorld_RemoveModel.
 void fn_801DA9C8(u8* obj, void* other) {
     if (*(void**)(obj + 0x4c) == NULL || other == NULL) return;
     if (fn_801DA758(other) == NULL) return;
     void* r = fn_801DA758(other);
     void* cur = *(void**)(obj + 0x4c);
     if (cur == NULL) return;
-    fn_80184414(cur, r);
+    RenderObjectWorld_RemoveModel(cur, r);
 }
 
 // 0x801DB32C

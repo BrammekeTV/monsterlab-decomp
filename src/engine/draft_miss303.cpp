@@ -12,7 +12,7 @@ s32   fn_8019555C(u8* list);                             // 0x8019555C (leaf)
 f32   fn_801AA728(u8* entry);                            // 0x801AA728 (leaf)
 
 void* fn_801EB94C(void* p);                              // 0x801EB94C
-void  fn_801C5AAC(u8* node, u8* src);                    // 0x801C5AAC
+void  EffectBeam_Init(u8* node, u8* src);                    // 0x801C5AAC
 
 extern u8 gWorldState[];                                 // 0x803E6D00
 extern u8 lbl_805FB6F8;                                  // 0x805FB6F8
@@ -226,7 +226,7 @@ void* fn_801C3F6C(u8* self, u8* def) {
     if (*(s32*)(def + 0x4C) != 0) {
         u8* node = (u8*)fn_801EB94C(*(void**)(def + 0x7C));
         result = node;
-        if (node != 0) fn_801C5AAC(node, def);
+        if (node != 0) EffectBeam_Init(node, def);
     } else {
         u8* node = (u8*)fn_801EB94C(*(void**)(def + 0x78));
         result = node;

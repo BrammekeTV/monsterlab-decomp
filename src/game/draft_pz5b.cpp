@@ -14,7 +14,7 @@ void  FileStream_Close(u8* file);                                     // 0x80146
 s32   FileStream_Open(u8* file, const char* name, const char* mode); // 0x80146808
 s32   FileStream_Read(u8* file, void* buf, s32 size);                // 0x80146930
 s32   FileStream_GetSize(u8* file);                                     // 0x80146A58
-void  fn_8018430C(u8* a3, u8* a4);                               // 0x8018430C
+void  RenderObjectWorld_AddModel(u8* a3, u8* a4);                               // 0x8018430C
 
 s32   fn_801DA780(u8* a3);                                       // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
@@ -106,7 +106,7 @@ void fn_80202EFC(s32 chan, s32 result) {
 }
 
 // 0x801DA91C
-// For a model-like obj (type at +4 == 3) with slot+0x4C set, calls fn_8018430C(slot+0x4C, item)
+// For a model-like obj (type at +4 == 3) with slot+0x4C set, calls RenderObjectWorld_AddModel(slot+0x4C, item)
 // for every item 0..fn_801DA780(obj)-1.
 void fn_801DA91C(u8* slot, u8* obj) {
     if (*(s32*)(obj + 0x4) == 3 && *(s32*)(slot + 0x4C) != 0 && obj != NULL && fn_801DA780(obj) > 0) {
@@ -114,7 +114,7 @@ void fn_801DA91C(u8* slot, u8* obj) {
             u8* item = fn_801DA788(obj, i);
             u8* h = *(u8**)(slot + 0x4C);
             if (h != NULL) {
-                fn_8018430C(h, item);
+                RenderObjectWorld_AddModel(h, item);
             }
         }
     }

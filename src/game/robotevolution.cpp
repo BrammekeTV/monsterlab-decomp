@@ -184,7 +184,7 @@ u8* fn_801B3308(void);                  // 0x801B3308
 
 void PtrListAddUnique(u8* p, u8* q);         // 0x801B3310
 
-void fn_801B3378(u8* p, u8* key);       // 0x801B3378
+void PtrArray_Remove(u8* p, u8* key);       // 0x801B3378
 
 void RobotEvolutionDoor_Reset(u8* p);                 // 0x80091E44
 
@@ -437,7 +437,7 @@ void RobotEvolution_ResetHud(u8* arg0) {
 // (+0x1F8, +0xA8, +0x180 arrays), restores the owner +0xB0 float, drops the texture at
 // +0x358 and clears the state fields.
 void RobotEvolution_Clear(u8* arg0) {
-    fn_801B3378(fn_801B3308(), arg0 + 0x35C);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x35C);
     for (s32 i = 0; i < 3; i++) {
         *(s32*)(arg0 + 0x98 + i * 4) = 0;
         RobotEvolutionDoor_Reset(arg0 + 0x1F8 + i * 0x14);

@@ -16,14 +16,14 @@ extern "C" {
 
 void RenderObjectWorld_Free(u8* arg0);                                                              // 0x8016D818
 void  RenderObjectModel_Teardown(void* p);                                                           // 0x80172708
-void  fn_80173164(void* p);                                                           // 0x80173164
-void  fn_801731C8(void* p);                                                           // 0x801731C8
+void  SgLight_Destroy(void* p);                                                           // 0x80173164
+void  SgList_Remove(void* p);                                                           // 0x801731C8
 void  UILogDebugf(const char* fmt, ...);                                              // 0x8018D2B8
 s32 fn_80198C78(u8* set);                                                         // 0x80198C78
 s32   fn_8019BC80(u8* arg0, u32 arg1);                                                // 0x8019BC80
 u8*   fn_8019BF64(u8* widget, u32 hash);                                              // 0x8019BF64
 u8*   fn_801B3308(void);                                                              // 0x801B3308
-void  fn_801B3378(u8* p, u32 key);                                                    // 0x801B3378
+void  PtrArray_Remove(u8* p, u32 key);                                                    // 0x801B3378
 extern const char gUIStrCursorNotDefined[];   // 0x80381318 ("UIEngine::ShowCursor : cursor not defined ...")
 }
 
@@ -42,7 +42,7 @@ void RenderObjectWorld_Teardown(u8* arg0) {
             u8* link = *(u8**)(node + 0xC0);
             u8* owner = (link != NULL) ? link - 4 : NULL;
             if (owner == arg0) {
-                fn_801731C8(node + 0xB8);
+                SgList_Remove(node + 0xB8);
                 if (*(s32*)(node + 0xC) & 4) {
                     *(s32*)(arg0 + 0x38) = *(s32*)(arg0 + 0x38) - 1;
                 }
@@ -53,12 +53,12 @@ void RenderObjectWorld_Teardown(u8* arg0) {
     while ((n = *(u8**)(arg0 + 0x10)) != NULL) {
         u8* node = n - 4;
         if (*(s16*)(n + 0xE) & 4) {
-            fn_80173164(node);
+            SgLight_Destroy(node);
         } else {
             u8* link = *(u8**)(node + 0xC);
             u8* owner = (link != NULL) ? link - 0x10 : NULL;
             if (owner == arg0) {
-                fn_801731C8(node + 4);
+                SgList_Remove(node + 4);
                 if (*(s16*)(node + 0x12) & 4) {
                     *(s32*)(arg0 + 0x3C) = *(s32*)(arg0 + 0x3C) - 1;
                 }
@@ -101,11 +101,11 @@ s32 UIScreen_RemoveFocusEntry(u8* arg0, u8* arg1) {
             }
             w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918u);
             if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-            if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
+            if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
             u8* cursor = *(u8**)(s + 0x7C);
             if (cursor != NULL) {
                 (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
-                if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
+                if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
             } else {
                 UILogDebugf(gUIStrCursorNotDefined);
             }

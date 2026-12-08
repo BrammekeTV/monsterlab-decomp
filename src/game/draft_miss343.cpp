@@ -164,7 +164,7 @@ u8* fn_801C3DB8(u8* arg0, u32 arg1) {
 }
 
 // 0x801C42A8
-void fn_801C42A8(u8* arg0) {
+void EffectTrail_Restart(u8* arg0) {
     if (!(*(s32*)(arg0 + 0x4) & 1)) {
         memset(arg0 + 0xC, 0, 0x300);
         memset(arg0 + 0x30C, 0, 0x80);

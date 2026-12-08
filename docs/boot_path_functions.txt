@@ -569,7 +569,7 @@
 0x80206B6C Save_ReportError src/game/draft_miss122.cpp
 0x8006A764 Prop_UpdateNode src/game/draft_miss123.cpp
 0x8005A244 fn_8005A244 src/game/draft_miss131.cpp
-0x8005C158 fn_8005C158 src/game/draft_miss131.cpp
+0x8005C158 Vec3NormalizeInto src/game/draft_miss131.cpp
 0x801ABA2C UIAnimPlayer_CreatePools src/game/draft_miss131.cpp
 0x801987BC UIScreenSet_PushScreen src/game/draft_miss132.cpp
 0x801088F0 ZoneMemory_ContainsAddress src/game/draft_miss133.cpp
@@ -1259,17 +1259,17 @@
 0x8016A14C TextureCache_Create src/game/draft_miss83.cpp
 0x8016DFF0 fn_8016DFF0 src/game/draft_miss83.cpp
 - ScreenMgrUpdate src/game/draft_miss9.cpp
-0x80172E84 fn_80172E84 src/game/draft_miss9.cpp
+0x80172E84 SgLight_Refresh src/game/draft_miss9.cpp
 0x8018D1FC fn_8018D1FC src/game/draft_miss9.cpp
 0x8018DEF4 fn_8018DEF4 src/game/draft_miss9.cpp
 0x8018E8D8 fn_8018E8D8 src/game/draft_miss9.cpp
 0x80196B4C UIRenderModule_PushColor src/game/draft_miss9.cpp
 0x8019B6CC UIElement_Update src/game/draft_miss9.cpp
 0x801B94F8 InputButtonMask src/game/draft_miss9.cpp
-0x8017323C fn_8017323C src/game/draft_miss91.cpp
+0x8017323C SgList_Append src/game/draft_miss91.cpp
 0x801762E8 fn_801762E8 src/game/draft_miss91.cpp
 0x801842E0 fn_801842E0 src/game/draft_miss91.cpp
-0x80184314 fn_80184314 src/game/draft_miss91.cpp
+0x80184314 RenderObjectWorld_AddModelEx src/game/draft_miss91.cpp
 0x80187DB8 UIAtlas_DrawAll src/game/draft_miss91.cpp
 0x80188C2C VideoMode_Select src/game/draft_miss91.cpp
 0x80188D24 VideoMode_Init src/game/draft_miss91.cpp
@@ -1282,7 +1282,7 @@
 0x80156898 Rend_SetViewportScissor src/game/draft_miss92.cpp
 0x8015A02C ScreenCapture_BuildDownsampleChain src/game/draft_miss92.cpp
 0x801608C8 fn_801608C8 src/game/draft_miss92.cpp
-0x80172F70 fn_80172F70 src/game/draft_miss92.cpp
+0x80172F70 SgLight_Create src/game/draft_miss92.cpp
 0x801840E4 TextureRecord_ReadFromStream src/game/draft_miss93.cpp
 0x8018A1FC UI_ComputeViewport src/game/draft_miss93.cpp
 - CodeTailCall src/game/draft_pz1c.cpp
@@ -1448,7 +1448,7 @@
 0x80021354 InputStageToggle_Init src/game/small_8002.cpp
 0x800214D4 InputStages_ConstructAll src/game/small_8002b.cpp
 0x80031F1C RegisterGemMiningScriptFuncs src/game/small_8003b.cpp
-0x80054484 fn_80054484 src/game/small_8005c.cpp
+0x80054484 Vec3Add src/game/small_8005c.cpp
 0x8005535C Mtx34Copy src/game/small_8005c.cpp
 0x800557B4 fn_800557B4 src/game/small_8005c.cpp
 - SetChildStateBits src/game/small_8006.cpp
@@ -1463,7 +1463,7 @@
 0x80076A6C fn_80076A6C src/game/small_8007b.cpp
 0x8007A34C fn_8007A34C src/game/small_8007c.cpp
 0x80081AA8 fn_80081AA8 src/game/small_8008.cpp
-0x80082F68 fn_80082F68 src/game/small_8008.cpp
+0x80082F68 Vec4Negate src/game/small_8008.cpp
 0x80083668 fn_80083668 src/game/small_8008.cpp
 0x80091CB8 fn_80091CB8 src/game/small_8009.cpp
 0x80097530 fn_80097530 src/game/small_8009b.cpp
@@ -1593,7 +1593,7 @@
 0x8006F5A0 RegisterCountDeathsScriptFunc src/leaf/auto_03_8006F5A0_text.cpp
 0x8006F67C Entity_Static_Update src/leaf/auto_03_8006F61C_text.cpp
 0x8006FA44 fn_8006FA44 src/leaf/auto_03_8006FA44_text.cpp
-0x80082BE0 fn_80082BE0 src/leaf/auto_03_80081AF4_text.cpp
+0x80082BE0 Vec4FromVec3ZeroW src/leaf/auto_03_80081AF4_text.cpp
 0x80082F20 fn_80082F20 src/leaf/auto_03_80081AF4_text.cpp
 0x8008CE28 Vec3Fill src/leaf/auto_03_8008CBB0_text.cpp
 0x800C2174 fn_800C2174 src/leaf/auto_03_800C13D8_text.cpp
@@ -1645,7 +1645,7 @@
 0x80131A14 WorldRefreshZones src/leaf/auto_03_8013022C_text.cpp
 0x80132094 fn_80132094 src/leaf/auto_03_8013022C_text.cpp
 0x80132BC4 fn_80132BC4 src/leaf/auto_03_8013022C_text.cpp
-0x801330D4 fn_801330D4 src/leaf/auto_03_8013022C_text.cpp
+0x801330D4 World_SetZoneSlot src/leaf/auto_03_8013022C_text.cpp
 0x80135220 fn_80135220 src/leaf/auto_03_80133A84_text.cpp
 0x801399E8 fn_801399E8 src/leaf/auto_03_801399E8_text.cpp
 0x80142ED0 fn_80142ED0 src/leaf/auto_03_80142E94_text.cpp
@@ -1708,7 +1708,7 @@
 0x80160030 fn_80160030 src/leaf/auto_03_80156AAC_text.cpp
 0x80162C1C fn_80162C1C src/leaf/auto_03_80160BD4_text.cpp
 0x80169838 ParticleSystemFirst src/leaf/auto_03_80162D4C_text.cpp
-0x8016EB0C fn_8016EB0C src/leaf/auto_03_8016E304_text.cpp
+0x8016EB0C Vec3FromXY src/leaf/auto_03_8016E304_text.cpp
 0x8016EB24 ScalarNegate src/leaf/auto_03_8016E304_text.cpp
 0x8016EB34 fn_8016EB34 src/leaf/auto_03_8016E304_text.cpp
 0x8016EB40 fn_8016EB40 src/leaf/auto_03_8016E304_text.cpp
@@ -1724,7 +1724,7 @@
 0x80174A60 fn_80174A60 src/leaf/auto_03_8016E304_text.cpp
 0x80183FA0 fn_80183FA0 src/leaf/auto_03_8016E304_text.cpp
 0x80184260 fn_80184260 src/leaf/auto_03_8016E304_text.cpp
-0x8018430C fn_8018430C src/leaf/auto_03_8016E304_text.cpp
+0x8018430C RenderObjectWorld_AddModel src/leaf/auto_03_8016E304_text.cpp
 0x8018A3E4 fn_8018A3E4 src/leaf/auto_03_8016E304_text.cpp
 0x8018C8EC fn_8018C8EC src/leaf/auto_03_8016E304_text.cpp
 0x8018D1E4 ScreenSetsCurrent src/leaf/auto_03_8016E304_text.cpp

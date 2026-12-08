@@ -492,7 +492,7 @@ Second kind, 70 entries of 0x80 bytes (`trail_plant`, ...; code around `0x801C2C
 | Offset | Field | Reader |
 |---|---|---|
 | `0x00` | name hash | `fn_801C3EA4` |
-| `0x04` | colour word | `fn_801C5AAC`; `fn_801C3F6C` replaces it with a random colour when the flag `lbl_805FB6F8` is set |
+| `0x04` | colour word | `EffectBeam_Init`; `fn_801C3F6C` replaces it with a random colour when the flag `lbl_805FB6F8` is set |
 | `0x08` | name, text | - |
 | `0x28`, `0x2C`, `0x4C`, `0x54` | words (`0x4C` picks the pool an instance comes from) | `fn_801C3F6C`, `fn_801C5444`, `fn_801C4338` |
 | `0x30`-`0x48`, `0x50`, `0x58`-`0x60` | floats | `fn_801C5444`, `fn_801C4338`, `fn_801C4B90`, `fn_801C3F6C` |
@@ -678,8 +678,8 @@ and the list behind `+0x4C` (below); for type 3 the count at `+0x54` and the poi
 
 | Object | Fields | Reader |
 |---|---|---|
-| list object (type 2 `+0x4C`) | `+0x04` head, `+0x08` tail, `+0x0C` count; `+0x38` how many nodes are flagged | `fn_8017323C`, `fn_80184314` |
-| item (an entry of a type 3 object, a node of a list) | `+0x0C` flags; link at `+0xB8`: next, previous, the list it is in | `fn_80184314`, `fn_8017323C`, `fn_801DB160` |
+| list object (type 2 `+0x4C`) | `+0x04` head, `+0x08` tail, `+0x0C` count; `+0x38` how many nodes are flagged | `SgList_Append`, `RenderObjectWorld_AddModelEx` |
+| item (an entry of a type 3 object, a node of a list) | `+0x0C` flags; link at `+0xB8`: next, previous, the list it is in | `RenderObjectWorld_AddModelEx`, `SgList_Append`, `fn_801DB160` |
 | type 3 object | `+0x48` the entity that uses it, `+0x50` current entry, `+0x5C` one matrix pointer per entry | `fn_801DA344`, `fn_801DA750`, `fn_801DA798` |
 | matrix | twelve floats (in the files it lies in its item, at `+0xD0`) | `RenderObject_SetTransform` writes all of it |
 
@@ -700,7 +700,7 @@ Not converted: the rest of a mesh (bounding box, name, vertex format), the mater
 batch beyond its flags: display lists and vertex data, which the code that draws the queued
 records reads.
 
-`fn_801DA91C` hands every entry of a type 3 object to `fn_80184314`, which appends the entry's
+`fn_801DA91C` hands every entry of a type 3 object to `RenderObjectWorld_AddModelEx`, which appends the entry's
 link to the list of a type 2 object: that is why the tail, the count and an unlisted item's link
 have to be converted, not only the nodes already in a list.
 

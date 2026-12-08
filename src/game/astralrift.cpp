@@ -176,7 +176,7 @@ u8*     fn_8009EC0C(u8* a3);                                                    
 
 void    fn_801C83AC(u8* mgr, u8* item);                                                  // 0x801C83AC
 
-void    fn_801B3378(u8* p, u8* key);                                                     // 0x801B3378
+void    PtrArray_Remove(u8* p, u8* key);                                                     // 0x801B3378
 
 void    fn_80162990(u8* p, s32 h);                                                       // 0x80162990
 
@@ -924,8 +924,8 @@ void AstralAvatar_SetParams(u8* p, u8* arg1) {
 // Resets the sub-object transform and flags, rebuilds two matrices, and releases three handles.
 void AstralAvatar_Reset(u8* arg0) {
     *(s32*)(arg0 + 0x264) = 0;
-    fn_801B3378(fn_801B3308(), arg0 + 0x268);
-    fn_801B3378(fn_801B3308(), arg0 + 0x324);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x268);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x324);
     *(f32*)(arg0 + 0x3E8) = lbl_805FDD18;
     *(f32*)(arg0 + 0x3EC) = lbl_805FDD24;
     *(u8*)(arg0 + 0x3F0) = 0;

@@ -1453,7 +1453,7 @@ static const SirField kFxBoltFields[] = {
 
 // Entry of the second table (0x80 bytes; "trail_plant", ...). +0x64 and +0x68 have no reader.
 static const SirField kFxTrailFields[] = {
-    { 0x00, SIR_U32, 2 },     // code: name hash (fn_801C3EA4); colour word (fn_801C5AAC reads, fn_801C3F6C writes)
+    { 0x00, SIR_U32, 2 },     // code: name hash (fn_801C3EA4); colour word (EffectBeam_Init reads, fn_801C3F6C writes)
     { 0x28, SIR_U32, 2 },     // code: fn_801C3F6C (+0x28), fn_801C5444 (+0x2C)
     { 0x30, SIR_F32, 7 },     // code: fn_801C5444 (+0x30, +0x34, +0x40..+0x48), fn_801C4338 (+0x38), fn_801C3F6C (+0x3C..+0x48)
     { 0x4C, SIR_U32, 1 },     // code: fn_801C3F6C, fn_801C3924 (which pool an instance comes from)
@@ -1892,11 +1892,11 @@ static SirError MaterialPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 // (+0x1B0, +0x1BC) hold. The type word at +4 picks the class; its constructor stores the vtable
 // (RenderObjectDebug_Construct 1, RenderObjectWorld_Construct 2, RenderObjectModel_Construct 3, RenderObjectLight_Construct 4).
 //   type 2: +0x48 an object whose +0x30 / +0x34 are cleared, +0x4C a list object: {+0x04 head,
-//           +0x08 tail, +0x0C count} and at +0x38 how many of its nodes are flagged (fn_80184314,
-//           fn_8017323C). A node is the link {next, prev, owner list} at +0xB8 of an item, whose
-//           flags are at +0x0C (fn_801DB160, fn_801842E0, fn_80184314)
+//           +0x08 tail, +0x0C count} and at +0x38 how many of its nodes are flagged (RenderObjectWorld_AddModelEx,
+//           SgList_Append). A node is the link {next, prev, owner list} at +0xB8 of an item, whose
+//           flags are at +0x0C (fn_801DB160, fn_801842E0, RenderObjectWorld_AddModelEx)
 //   type 3: +0x54 count, +0x58 pointers to entries whose +0x30 / +0x34 are set (RenderObjectModel_BindKeyTracks); the
-//           entries are such items (fn_801DA91C hands each to fn_80184314);
+//           entries are such items (fn_801DA91C hands each to RenderObjectWorld_AddModelEx);
 //           +0x48 the entity that uses the object (fn_801DA344 stores it), +0x50 which entry is
 //           current (fn_801DA750), +0x5C one pointer per entry to its 3x4 float matrix
 //           (fn_801DA798 returns matrix[current]; RenderObject_SetTransform fills it)

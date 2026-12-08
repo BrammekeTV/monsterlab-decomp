@@ -9,8 +9,8 @@ void*  MemAllocSmall(u32 size);                                                 
 
 s32    Experiment_GetGrade(void* ray);                                                 // 0x80070458
 void   TextureRelease(void* tex);                                               // 0x80184028
-void   fn_80173164(void* p);                                                    // 0x80173164
-void   fn_801731C8(void* p);                                                    // 0x801731C8
+void   SgLight_Destroy(void* p);                                                    // 0x80173164
+void   SgList_Remove(void* p);                                                    // 0x801731C8
 void   fn_8016A2B8(u8* p);                                                      // 0x8016A2B8
 
 void   fn_80188E14(void);                                                       // 0x80188E14
@@ -121,7 +121,7 @@ void fn_80169704(void* arg0, void* arg1) {
     u8* data = *(u8**)(p + 0x30);
     u8* owner = data ? data - 4 : NULL;
     if (owner == arg0) {
-        fn_801731C8(p + 0x28);
+        SgList_Remove(p + 0x28);
         s32 rc = *(s32*)(p + 0x24) - 1;
         *(s32*)(p + 0x24) = rc;
         if (rc == 0) {
@@ -138,7 +138,7 @@ void fn_80169854(void* arg0, void* arg1) {
     u8* data = *(u8**)(p + 0xC);
     u8* owner = data ? data - 0x1C : NULL;
     if (owner == arg0) {
-        fn_801731C8(p + 0x4);
+        SgList_Remove(p + 0x4);
         s32 rc = *(s32*)(p + 0x10) - 1;
         *(s32*)(p + 0x10) = rc;
         if (rc == 0) {
@@ -164,7 +164,7 @@ void fn_8016B7AC(void) {
 // 0x8016E2CC
 // Releases the object at gDefaultLight, clears the pointer and runs fn_80188E14.
 void DefaultLight_Release(void) {
-    fn_80173164(gDefaultLight);
+    SgLight_Destroy(gDefaultLight);
     gDefaultLight = NULL;
     fn_80188E14();
 }

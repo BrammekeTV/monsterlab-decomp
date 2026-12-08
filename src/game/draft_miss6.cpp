@@ -104,7 +104,7 @@ void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                      
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
 u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
 u8*    fn_801B3308(void);                                        // 0x801B3308
-void   fn_801B3378(u8* p, u32 key);                              // 0x801B3378
+void   PtrArray_Remove(u8* p, u32 key);                              // 0x801B3378
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
 void   LightningTree_Free(u8* list, u8* item);                          // 0x801BF398
 u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr);   // 0x801C7B20
@@ -596,11 +596,11 @@ void ScreenSetsFlush(void* sets) {
     w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918);
     if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
 
-    if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
+    if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
     u8* cursor = *(u8**)(s + 0x7C);
     if (cursor != NULL) {
         (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
-        if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u32*)(s + 0x78));
+        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
     } else {
         UILogDebugf(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
     }

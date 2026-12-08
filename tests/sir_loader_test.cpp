@@ -2871,7 +2871,7 @@ static void LevelSelfTest(void) {
     const u8* sc = *(const u8**)(ent + 0x90);
     CHECK(sc == zone + L_SCENE && *(const s32*)(sc + 4) == 3 && *(const s32*)(sc + 0x54) == 1);
     CHECK(sc[0] == 0x80 && **(const u8***)(sc + 0x58) == zone + L_ITEM);           // its vtable word: left for the constructor
-    // The entry, as fn_80184314 reads it before it links it into a list; the matrix of the current
+    // The entry, as RenderObjectWorld_AddModelEx reads it before it links it into a list; the matrix of the current
     // entry, as fn_801DA798 finds it; the prop's state list and the state's fields (Prop_SetState).
     CHECK(*(const s32*)(zone + L_ITEM + 0x0C) == 4 && *(const u8**)(zone + L_ITEM + 0xC0) == NULL && zone[L_ITEM] == 0x7F);
     // The entry and its mesh, as SgScene_BuildDrawArrays, SgNode_UpdateWorldTransform and fn_80171228 read them.

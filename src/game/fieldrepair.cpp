@@ -44,7 +44,7 @@ extern u8* lbl_805FAFD8;
 
 void  operator_delete(void* p);                                 // 0x801D426C
 
-void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                              // 0x801B3378
 
 u8*   SpikeRecognizer_Delete(u8* p, s32 del);                              // 0x801F9598
 
@@ -334,8 +334,8 @@ u8* FieldRepair_Init(u8* p) {
 u8* FieldRepair_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(u8**)(p + 0x4) = lbl_80357880;
-        fn_801B3378(fn_801B3308(), p + 0x21C);
-        fn_801B3378(fn_801B3308(), p + 0x31C);
+        PtrArray_Remove(fn_801B3308(), p + 0x21C);
+        PtrArray_Remove(fn_801B3308(), p + 0x31C);
         *(s32*)(p + 0x9C) = 0;
         lbl_805FAFD8 = NULL;
         SpikeRecognizer_Delete(p + 0x31C, -1);

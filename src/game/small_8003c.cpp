@@ -31,7 +31,7 @@ void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                         // 0
 s32 UIParticleEffect_Release(u8* p);                               // 0x801A8AFC (defined in small_8019c)
 void  SoundVoiceHandle_Release(s32 handle);                              // 0x8020A398 (defined in small_8019c)
 u8*   fn_801B3308(void);                                    // 0x801B3308 (defined in small_8002b)
-void  fn_801B3378(u8* p, u8* key);                          // 0x801B3378 (defined in small_801Bb)
+void  PtrArray_Remove(u8* p, u8* key);                          // 0x801B3378 (defined in small_801Bb)
 void  MemFreeSmall(void* p);                                // 0x801D4340
 void  operator_delete(void* p);                             // 0x801D426C
 }
@@ -54,7 +54,7 @@ void DropCatch_ClearResult(u8* p) {
 // If the flag at +0x644 is set, removes the entry at +0x90 from the global list and clears the flag.
 void DropCatch_SendFinished(u8* p) {
     if (*(u8*)(p + 0x644) != 0) {
-        fn_801B3378(fn_801B3308(), p + 0x90);
+        PtrArray_Remove(fn_801B3308(), p + 0x90);
         *(u8*)(p + 0x644) = 0;
     }
 }

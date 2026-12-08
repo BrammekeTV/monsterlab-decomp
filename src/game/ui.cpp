@@ -142,7 +142,7 @@ u8*   fn_801B3308(void);                                          // 0x801B3308
 
 void  PtrListAddUnique(u8* p, u8* q);                                  // 0x801B3310
 
-void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 
 u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                  // 0x801F61AC
 }
@@ -772,7 +772,7 @@ extern "C" void fn_8000B8FC(u8* a3, s32 a4) {
 }
 
 // 0x8000B924
-extern "C" void fn_8000B924(u8* a3, s32 a4, s32 a5) {
+extern "C" void ScriptCtx_RequestPause(u8* a3, s32 a4, s32 a5) {
     u32 flags = (*(u32*)(a3 + 0x148) | 1u) & ~2u;
     u32 mask = *(u32*)(a3 + 0x14c);
     *(s32*)(a3 + 0x150) = a5;
@@ -792,7 +792,7 @@ extern "C" void fn_8000B948(u8* a3) {
 extern "C" {
 // 0x8000B964
 // Clears the bits of arg1 in the flags at +0x148, sets bit 1 and clears bit 0.
-void fn_8000B964(u8* arg0, s32 arg1) {
+void ScriptCtx_RequestResume(u8* arg0, s32 arg1) {
     *(s32*)(arg0 + 0x148) = ((*(s32*)(arg0 + 0x148) & ~arg1) | 2) & ~1;
 }
 
@@ -1276,11 +1276,11 @@ void ScreenSetsActivate(u8* a, u32 hash) {
         if (w != NULL) ScreenSetsClearTint(w);
         w = fn_8019BF64(*(u8**)(a + 0x7c), 0x382C6918u);
         if (w != NULL) (*(WidgetVFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-        if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u8**)(a + 0x78));
+        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u8**)(a + 0x78));
         cur = *(u8**)(a + 0x7c);
         if (cur != NULL) {
             (*(WidgetVFn*)(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
-            if (fn_801B3308() != NULL) fn_801B3378(fn_801B3308(), *(u8**)(a + 0x78));
+            if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u8**)(a + 0x78));
         } else {
             UILogDebugf("UIEngine::ShowCursor : cursor not defined ...\n");
         }

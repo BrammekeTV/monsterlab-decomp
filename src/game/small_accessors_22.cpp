@@ -157,7 +157,7 @@ extern "C" s32 FileStream_GetSize(u8* a3) {
 
 // 0x801C3E94
 // Sets bits 0x2 and 0x8 of the word at +0x4 of a4.
-extern "C" void fn_801C3E94(s32 a3, u8* a4) {
+extern "C" void EffectTable_StopTrail(s32 a3, u8* a4) {
     (void)a3;
     *(u32*)(a4 + 0x4) |= 0xAu;
 }

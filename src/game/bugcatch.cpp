@@ -130,7 +130,7 @@ void  fn_8032F358(void* obj, void* cb);                         // 0x8032F358
 
 u8*   fn_801B3308(void);                                        // 0x801B3308
 
-void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                              // 0x801B3378
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
@@ -1030,8 +1030,8 @@ u8* BugCatchHand_Init(u8* arg0, void* arg1, s32 arg2, u8* arg3, u8* arg4, u8* ar
 u8* BugCatchHand_Delete(u8* p, s32 del) {
     if (p != NULL) {
         *(s32*)(p + 0x48) = 0;
-        fn_801B3378(fn_801B3308(), p + 0x4D8);
-        fn_801B3378(fn_801B3308(), p + 0x54);
+        PtrArray_Remove(fn_801B3308(), p + 0x4D8);
+        PtrArray_Remove(fn_801B3308(), p + 0x54);
         ScreenspacePositionDetector_Delete(p + 0x4D8, -1);
         AxialDirectionSpikeRecognizer_Delete(p + 0x54, -1);
         if (del > 0) operator_delete(p);
