@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "12:57",
+   "text": "Tidying the lab: 635 more named functions moved into their own system files, and 10 grab-bag files are now empty and gone (#547)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "12:10",
    "text": "The title screen logo now keeps its shape at 16:9 as it zooms in, instead of stretching wide (#546)."
   },
