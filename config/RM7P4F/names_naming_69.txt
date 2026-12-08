@@ -1,0 +1,79 @@
+# naming_69: names from reading the code/asm (old new  # evidence)
+fn_8028A5F4 bta_dm_enable  # slot 0 of the DM action table; sets device class, BTM_SecRegister, link defaults, registers ACL change and compress callbacks
+fn_8028A704 bta_dm_disable  # slot 1; bta_sys_disable, turns discoverability/connectability off, bta_dm_disable_pm, starts the disable timer
+fn_8028A870 bta_dm_set_dev_name  # slot 2; calls BTM_SetLocalDeviceName
+fn_8028A878 bta_dm_set_visibility  # slot 3; BTM_SetDiscoverability and BTM_SetConnectability
+fn_8028A8C0 bta_dm_bond  # slot 4; reads the trusted mask and calls BTM_SecBond
+fn_8028A930 bta_dm_pin_reply  # slot 5; calls BTM_PINCodeReply
+fn_8028A9CC bta_dm_auth_reply  # slot 6; calls BTM_DeviceAuthorized
+fn_8028BF04 bta_dm_signal_strength  # slot 7; stores mask and period, starts or stops signal polling
+fn_8028C0A4 bta_dm_acl_change  # slot 8; tracks peer link up/down and reports it to the security callback
+fn_8028D7EC bta_dm_pm_btm_status  # slot 9; handles a BTM power-mode status for a peer and re-runs bta_dm_pm_set_mode
+fn_8028D90C bta_dm_pm_timer  # slot 10; calls bta_dm_pm_set_mode for the timed-out peer
+fn_8028C83C bta_dm_keep_acl  # slot 11; stores the keep flag and sets L2CAP idle timeouts
+fn_8028C8E0 bta_dm_send_hci_reset  # slot 12; disables scans and requests the HCI reset
+fn_8028AAA0 bta_dm_search_start  # slot 0 of the search action table; BTM_ClearInqDb and BTM_StartInquiry
+fn_8028AB00 bta_dm_search_cancel  # slot 1; BTM_CancelInquiry or BTM_CancelRemoteDeviceName, posts the cancel-complete event
+fn_8028AB84 bta_dm_discover  # slot 2; stores the peer and services, reads the remote name or calls bta_dm_find_services
+fn_8028AC98 bta_dm_inq_cmpl  # slot 3; starts with BTM_InqDbFirst and requests the first remote name
+fn_8028AEBC bta_dm_rmt_name  # slot 4; stores the received name and moves to the next inquiry entry
+fn_8028B08C bta_dm_sdp_result  # slot 5; walks the SDP result, collects services, continues or posts the discovery result
+fn_8028B2F4 bta_dm_search_cmpl  # slot 6; calls the search callback with event 3
+BTE_8028B430 bta_dm_free_sdp_db  # slot 7; frees the SDP database buffer
+BTE_8028B30C bta_dm_disc_result  # slot 8; calls the search callback with event 2 and posts event 0x207
+fn_8028B35C bta_dm_search_result  # slot 9; reports the result then bta_dm_discover_next_device (or timer)
+fn_8028B474 bta_dm_queue_search  # slot 10; copies the 0x1C-byte search request into the queued-request slot
+fn_8028B4BC bta_dm_queue_disc  # slot 11; copies the 0x18-byte discover request into the queued-request slot
+BTE_8028B504 bta_dm_search_clear_queue  # slot 12; frees the queued request
+BTE_8028B548 bta_dm_search_cancel_cmpl  # slot 13; sends the queued request
+fn_8028B5E8 bta_dm_search_cancel_notify  # slot 14; calls the search callback with event 4
+BTE_8028B58C bta_dm_search_cancel_transac_cmpl  # slot 15; frees the SDP database and calls the search callback with event 4
+BTE_8028B028 bta_dm_disc_rmt_name  # slot 16; posts event 0x207 and reports the name through the search callback
+fn_8028B600 bta_dm_find_services  # allocates the SDP database and calls SDP_ServiceSearchAttributeRequest for the next service
+bta_8028B7A0 bta_dm_discover_next_device  # BTM_InqDbNext, then name request or bta_dm_find_services, else posts search complete
+BTE_8028B880 bta_dm_sdp_callback  # posts event 0x206 with the SDP status
+fn_8028B8C8 bta_dm_inq_results_cb  # copies address and class of an inquiry result, BTM_InqDbRead, calls the search callback
+BTE_8028B958 bta_dm_inq_cmpl_cb  # posts event 0x203 with the response count
+fn_8028B9A4 bta_dm_service_search_remname_cback  # name-notify callback: copies the name and removes itself with BTM_SecDeleteRmtNameNotifyCallback
+fn_8028B9E4 bta_dm_remname_cback  # name callback set by bta_dm_inq_cmpl and bta_dm_rmt_name; posts event 0x204 for the current inquiry entry
+fn_8028BA70 bta_dm_disc_remname_cback  # name callback set by bta_dm_discover; posts event 0x204 for the stored peer address
+fn_8028BAFC bta_dm_authorize_cback  # first entry of the BTM security callback table; maps the service id and raises the authorize event
+fn_8028BBC4 bta_dm_pinname_cback  # name callback set by bta_dm_pin_cback; raises the PIN request with the name
+fn_8028BDB4 bta_dm_link_key_request_cback  # security callback table entry that just returns 0xB (not authorized)
+fn_8028BDBC bta_dm_new_link_key_cback  # security callback table entry; reports address, name and the 16-byte key
+fn_8028BE58 bta_dm_authentication_complete_cback  # security callback table entry; reports a failed authentication
+fn_8028BEDC bta_dm_local_addr_cback  # set by bta_dm_enable; raises the enable event (0) with the local address
+fn_8028BF40 bta_dm_signal_strength_timer_cback  # calls BTM_ReadRSSI / BTM_ReadLinkQuality per peer and restarts the timer
+BTE_8028C034 bta_dm_acl_change_cback  # set by bta_dm_enable; posts event 0x105 with address and up/down flag
+fn_8028C324 bta_dm_disable_conn_down_timer_cback  # timer callback set by bta_dm_disable and bta_dm_acl_change; raises the disable event (1)
+BTE_8028C340 bta_dm_rssi_cback  # passed to BTM_ReadRSSI; raises the signal-strength event with mask 1
+BTE_8028C3AC bta_dm_link_quality_cback  # link-quality counterpart; raises the signal-strength event with mask 2
+fn_8028C734 bta_dm_rm_cback  # set by bta_dm_enable next to the bta_sys role-manager registration; matches the peer by address
+fn_8028CD9C bta_dm_sm_execute  # runs up to two actions from the DM action table through the DM state table
+fn_8028CE34 bta_dm_search_sm_execute  # same for the search state machine: sets the next search state, runs search actions
+fn_8028CEFC bta_dm_init_pm  # clears the PM block, bta_sys_pm_register and BTM_PmRegister; called by bta_dm_enable
+fn_8028CF64 bta_dm_disable_pm  # BTM_PmRegister to remove the registration; called by bta_dm_disable
+fn_8028CF7C bta_dm_pm_cback  # callback registered with bta_sys_pm_register; updates the connected-service list and calls bta_dm_pm_set_mode
+fn_8028D2FC bta_dm_pm_set_mode  # picks the power mode for a peer, BTM_ReadPowerMode / BTM_SetPowerMode, starts PM timers
+fn_8028D67C bta_dm_pm_btm_cback  # callback registered with BTM_PmRegister; posts the BTM power status event
+BTE_8028D6F4 bta_dm_pm_timer_cback  # timer callback used by bta_dm_pm_set_mode; posts the PM timer event for the peer
+bta_8028D918 bta_hh_api_enable  # HID_HostRegister with bta_hh_cback, clears the HH block; called for the enable event
+bta_8028DA8C bta_hh_api_disable  # closes devices or HID_HostDeregister and cleanup; called for the disable event
+bta_8028DB90 bta_hh_disc_cmpl  # HID_HostDeregister, frees the 16 device descriptors and clears the HH block
+fn_8028DC34 bta_hh_sdp_cback  # SDP callback passed by bta_hh_start_sdp; HID_HostAddDev and bta_hh_add_device_to_list
+fn_8028E064 bta_hh_api_disc_act  # slot 0 of the HH action table; HID_HostCloseDev
+fn_8028E764 bta_hh_close_act  # slot 2; bta_hh_co_close, bta_sys_conn_close, device cleanup
+BTE_8028E2AC bta_hh_data_act  # slot 3; bta_hh_co_data then frees the buffer
+fn_8028E56C bta_hh_ctrl_dat_act  # slot 4; handles data on the control channel
+fn_8028E304 bta_hh_handsk_act  # slot 5; handles a handshake result for the pending request
+fn_8028E964 bta_hh_get_dscp_act  # slot 9; calls the HH callback with event 10
+fn_8028E980 bta_hh_maint_dev_act  # slot 10; HID_HostAddDev or HID_HostRemoveDev for the add/remove request
+fn_8028E0CC bta_hh_open_cmpl_act  # slot 11; bta_hh_co_open, bta_sys_conn_open, reports the open
+bta_8028EAE4 bta_hh_get_acl_q_info  # fills per-channel queue info using l2cu_find_ccb_by_cid; called from bta_hh_hdl_event
+fn_8028EDC8 bta_hh_cback  # HID host callback registered by bta_hh_api_enable; turns HID events into BTA HH messages
+bta_8028F430 bta_hh_sm_execute  # runs HH action-table entries for a device and event through the HH state table
+bta_8028F984 bta_hh_find_cb  # finds or allocates the HH device block for an address
+bta_8028FAC0 bta_hh_clean_up_kdev  # frees the descriptor and clears a known-device entry
+bta_8028FB40 bta_hh_add_device_to_list  # stores attributes and a copy of the descriptor for a device
+fn_8028FBFC bta_hh_tod_spt  # looks the device subclass up in the supported-type table
+bta_8028FC50 bta_hh_trace_dev_db  # only logs the device table
