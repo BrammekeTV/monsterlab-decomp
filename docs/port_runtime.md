@@ -414,7 +414,8 @@ What it does:
   left edge instead of the centre (the battle's monster boxes keep to the sides of the wide picture);
   the same on the right, also a box in the right half that reaches the right edge (a character's
   conversation box), a panel in the bottom half that reaches the right edge and leans right (a battle's
-  action menu: the selected part's bar, its link and the list of attacks move right as one piece) and the
+  action menu, split like the HUD's corners: the selected part's bar keeps to the left edge, the dark box,
+  bracket and list of attacks to the right edge, and the line between them is stretched) and the
   left-hand name box and Return button of a castle room. Menus and anything
   across the middle stay centred; the cursor is never grouped. A group is the whole widget, its pickable
   parts and the rest together (the battle's action buttons with their frame, slot numbers and bracket; a

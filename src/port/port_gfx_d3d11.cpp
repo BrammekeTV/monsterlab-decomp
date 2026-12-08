@@ -268,6 +268,32 @@ extern "C" f32 PortUiGroupShiftNow(u32 id) {
 }
 static const f32 kUiNarrow = 0.75f;
 
+static BOOL UiBottomRight(const UiGroup& u) {
+    return u.y1 - u.y0 <= 0.9f && u.y1 < 0.0f && u.x1 > 0.85f && u.x0 + u.x1 > 0.05f;
+}
+// A battle's action menu is one widget from edge to edge of the 4:3 screen: the selected part's bar (gear icon, name,
+// health) on the left, a thin line from it to a dark box, the bracket and the list of attacks (frame, slot numbers 1
+// and 2, names, strength and energy, the highlight) at the right edge. In 16:9 it is split like the HUD's corners: the
+// bar keeps to the left edge, the box, bracket and list to the right edge, and the line between them is stretched so
+// that they stay joined. Where a draw lies is read across the menu's box of the last frame (it grows in about a point,
+// so the parts keep their places across it): the bar ends at 42.5% of it, the line runs from 40% to 48%, the box starts
+// at 46.7%. sGroupSplit holds the box of each group split so; their shift (for the pointer) is the list's.
+struct UiSplit { f32 x0, x1; };
+static std::unordered_map<u32, UiSplit> sGroupSplit;
+static BOOL UiSplitGroup(const UiGroup& u) { return !gPortSettings.uiCentred && UiBottomRight(u) && u.x0 < -0.6f; }
+static void UiSplitDraw(u32 id, const f32* bnd, f32* squeeze, f32* shift) {
+    auto it = sGroupSplit.find(id);
+    if (it == sGroupSplit.end()) return;
+    const f32 w = it->second.x1 - it->second.x0, side = 1.0f - kUiNarrow;
+    if (w <= 0.0f) return;
+    const f32 f0 = (bnd[0] - it->second.x0) / w, f1 = (bnd[1] - it->second.x0) / w;
+    if (f1 <= 0.445f) { *shift = -side; return; }          // the bar
+    if (f0 >= 0.45f || bnd[1] <= bnd[0]) { *shift = side; return; }   // the box, the bracket, the list
+    // The line: its left end goes with the bar, its right end with the box.
+    const f32 l = bnd[0] * kUiNarrow - side, r = bnd[1] * kUiNarrow + side;
+    *squeeze = (r - l) / (bnd[1] - bnd[0]);
+    *shift = l - *squeeze * bnd[0];
+}
 static f32 UiClusterShift(const UiGroup& u) {
     if (gPortSettings.uiCentred) return 0.0f;              // (the player's choice: all of the 2D layer centred)
     // (A group the pointer acts on moves too: UIElement_PickCallback takes the shift off the pointer, PortUiPickX.)
@@ -279,10 +305,9 @@ static f32 UiClusterShift(const UiGroup& u) {
     // the character is on its left in 3D).
     if (h <= 1.5f && u.x1 > 0.85f && u.x0 > -0.3f) return 1.0f - kUiNarrow;
     // Right: a panel in the bottom half that reaches the right edge and leans right, however far left it starts (a
-    // battle's action menu: the selected part's bar on the left, its link and the list of attacks to the right edge, one
-    // widget, which grows in from 90% about a point right of the middle). It moves as a whole, so that the bar stays
-    // joined to the list.
-    if (h <= 0.9f && u.y1 < 0.0f && u.x1 > 0.85f && u.x0 + u.x1 > 0.05f) return 1.0f - kUiNarrow;
+    // battle's action menu, which grows in from 90% about a point right of the middle). When it also reaches the left
+    // edge it is split (UiSplitDraw).
+    if (UiBottomRight(u)) return 1.0f - kUiNarrow;
     return 0.0f;
 }
 static void UiGroupAdd(u32 id, const f32* bnd) {      // bnd: lowest x, highest x, lowest y, highest y (clip, not narrowed)
@@ -336,6 +361,7 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
     std::vector<u32> first(n, ~0u);                         // each cluster's first draw in the frame
     for (size_t i = 0; i < n; i++) first[find(i)] = std::min(first[find(i)], box[i].order);
     sGroupShift.clear();
+    sGroupSplit.clear();
     for (size_t i = 0; i < n; i++) {
         const size_t r = find(i);
         f32 sh = UiClusterShift(cl[r]);
@@ -346,6 +372,7 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
             if (holder != n) sh = UiClusterShift(box[holder]);
         }
         if (sh != 0.0f) sGroupShift[ids[i]] = sh;
+        if (big(cl[r]) && UiSplitGroup(cl[r])) sGroupSplit[ids[i]] = {cl[r].x0, cl[r].x1};
     }
     sGroupShiftLock.lock();
     sGroupShiftGame = sGroupShift;
@@ -2249,13 +2276,14 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
             const u32 grp = g->bp[PORT_BP_UI_GROUP] & 0xFFFFFF;
             const BOOL fill = (grp & 0x400000) != 0 && !gPortSettings.uiCentred;   // the loading screen (kUiFill)
             const f32 fillCy = 0.0f;
-            if (grp & ~0x400000u) { UiGroupAdd(grp, bnd); shift = UiGroupShift(grp); }
+            if (grp & ~0x400000u) { UiGroupAdd(grp, bnd); shift = UiGroupShift(grp); UiSplitDraw(UiGroupKey(grp), bnd, &squeeze, &shift); }
             if (fill) { squeeze = 1.0f; shift = 0.0f; }
             // Wide replacement art (a texture pack's 16:9 version of a 2D element): the quad keeps the console's
             // stretched width, its middle goes where the rest of the 2D layer puts it (docs/modding.md).
             if (artAny) { shift += (bnd[0] + bnd[1]) * 0.5f * (squeeze - 1.0f); squeeze = 1.0f; }
             if (!gpu) for (u32 n = 0; n < count; n++) sVerts[n].pos[0] = sVerts[n].pos[0] * squeeze + shift * sVerts[n].pos[3];
-            else proj[1] += shift / squeeze;
+            else if (squeeze == 1.0f || squeeze == kUiNarrow) proj[1] += shift / squeeze;
+            else { proj[0] *= squeeze / kUiNarrow; proj[1] = (proj[1] * squeeze + shift) / kUiNarrow; }   // (the shader narrows by 0.75)
             if (fill) {                                     // the loading screen: the 4:3 width over the 16:9 picture, y scaled to match
                 if (!gpu) for (u32 n = 0; n < count; n++) sVerts[n].pos[1] = fillCy * sVerts[n].pos[3] + (sVerts[n].pos[1] - fillCy * sVerts[n].pos[3]) * kUiFill;
                 else { proj[2] *= kUiFill; proj[3] = fillCy + (proj[3] - fillCy) * kUiFill; }
