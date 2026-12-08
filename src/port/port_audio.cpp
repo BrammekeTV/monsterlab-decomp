@@ -503,7 +503,9 @@ static void MixFrame(s16* out) {
             for (int k = 0; k < 4; k++) r->aux[k] = auxTo[k];
             r->rmt = 0;
             sStats.started++;
-            if (gPortOptions.verbose || getenv("PORT_AUDIO_TRACE")) PortLog("audio: voice %d starts: format %u, type %u, ratio %08X, at %08X, loop %08X (%u), end %08X, level %d / %d", i, H(v, V_FORMAT), H(v, V_TYPE), Get32(v, V_RATIO), Get32(v, V_CURADDR), Get32(v, V_LOOPADDR), H(v, V_LOOPFLAG), Get32(v, V_ENDADDR), volL, volR);
+            static int trace = -1;
+            if (trace < 0) trace = getenv("PORT_AUDIO_TRACE") != NULL;
+            if (gPortOptions.verbose || trace) PortLog("audio: voice %d starts: format %u, type %u, ratio %08X, at %08X, loop %08X (%u), end %08X, level %d / %d", i, H(v, V_FORMAT), H(v, V_TYPE), Get32(v, V_RATIO), Get32(v, V_CURADDR), Get32(v, V_LOOPADDR), H(v, V_LOOPFLAG), Get32(v, V_ENDADDR), volL, volR);
         }
         u32 ratio = Get32(v, V_RATIO);
         Decoder d;

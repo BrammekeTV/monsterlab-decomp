@@ -400,10 +400,23 @@ static BOOL ReadPad(XINPUT_STATE* st) {
         if (m) sXInputGetState = (XInputGetStateFn)GetProcAddress(m, "XInputGetState");
     }
     if (!sXInputGetState) return FALSE;
+    // XInputGetState on an empty slot is slow (it looks for the device each time), so the slot of the pad in use is read every
+    // frame and the empty slots are searched again at most once a second.
+    static DWORD sSlot = 4, sNextScan;
+    if (sSlot < 4) {
+        memset(st, 0, sizeof(*st));
+        if (sXInputGetState(sSlot, st) == ERROR_SUCCESS) return TRUE;
+        sSlot = 4;
+        sNextScan = 0;
+    }
+    DWORD now = GetTickCount();
+    if (sNextScan && (LONG)(now - sNextScan) < 0) return FALSE;
     for (DWORD i = 0; i < 4; i++) {
         memset(st, 0, sizeof(*st));
-        if (sXInputGetState(i, st) == ERROR_SUCCESS) return TRUE;   // the first pad connected
+        if (sXInputGetState(i, st) == ERROR_SUCCESS) { sSlot = i; return TRUE; }   // the first pad connected
     }
+    sNextScan = now + 1000;
+    if (!sNextScan) sNextScan = 1;
     return FALSE;
 }
 
@@ -451,13 +464,24 @@ PORT_SAVED_END
 
 #define PAD_NO_KEYS 0x80000000u     // the window has not the focus: only the pad counts
 
+// The keys and mouse buttons, read once per Sample (each GetAsyncKeyState is a call into the system; bindings share keys).
+static u32  sKeyRead;                 // Sample's count, so a key read in an earlier Sample is read again
+static u32  sKeySeen[256];            // sKeyRead when that key was read
+static BOOL sKeyDown[256];
+
+static BOOL KeyDown(int vk) {
+    vk &= 0xFF;
+    if (sKeySeen[vk] != sKeyRead) { sKeySeen[vk] = sKeyRead; sKeyDown[vk] = (GetAsyncKeyState(vk) & 0x8000) != 0; }
+    return sKeyDown[vk];
+}
+
 static BOOL BindingHeld(const PortBinding& b, u32 padBits) {
     if (b.pad && (padBits & b.pad)) return TRUE;
     if (padBits & PAD_NO_KEYS) return FALSE;
     for (int k = 0; k < 2; k++)
-        if (b.key[k] && (GetAsyncKeyState(b.key[k]) & 0x8000)) return TRUE;
+        if (b.key[k] && KeyDown(b.key[k])) return TRUE;
     static const int kButton[4] = {0, VK_LBUTTON, VK_RBUTTON, VK_MBUTTON};
-    return b.mouse >= 1 && b.mouse <= 3 && (GetAsyncKeyState(kButton[b.mouse]) & 0x8000);
+    return b.mouse >= 1 && b.mouse <= 3 && KeyDown(kButton[b.mouse]);
 }
 
 static BOOL SharesKey(const PortBinding& a, const PortBinding& b) {
@@ -469,6 +493,7 @@ static BOOL SharesKey(const PortBinding& a, const PortBinding& b) {
 
 static void Sample(RemoteState* r) {
     memset(r, 0, sizeof(*r));
+    if (++sKeyRead == 0) { memset(sKeySeen, 0, sizeof(sKeySeen)); sKeyRead = 1; }
     s32 frame = PortFrameCount();
     for (int i = 0; i < sPressCount; i++) {
         if (frame < sPress[i].from || frame > sPress[i].to) continue;

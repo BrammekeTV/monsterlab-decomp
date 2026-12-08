@@ -320,9 +320,11 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
     sGroupShiftLock.lock();
     sGroupShiftGame = sGroupShift;
     sGroupShiftLock.unlock();
-    if (getenv("PORT_UI_GROUPS")) {
+    static int uiGroups = -1;                                // PORT_UI_GROUPS, read once
+    if (uiGroups < 0) { const char* e = getenv("PORT_UI_GROUPS"); uiGroups = e ? (atoi(e) > 1 ? 2 : 1) : 0; }
+    if (uiGroups) {
         static u32 frames;
-        if (++frames % (atoi(getenv("PORT_UI_GROUPS")) > 1 ? 1 : 60) == 1 || atoi(getenv("PORT_UI_GROUPS")) > 1)
+        if (++frames % (uiGroups > 1 ? 1 : 60) == 1 || uiGroups > 1)
             for (size_t i = 0; i < n; i++)
                 PortLog("ui group %06X: x %.3f..%.3f y %.3f..%.3f, cluster %06X x %.3f..%.3f y %.3f..%.3f, shift %.2f", ids[i], box[i].x0, box[i].x1,
                         box[i].y0, box[i].y1, ids[find(i)], cl[find(i)].x0, cl[find(i)].x1, cl[find(i)].y0, cl[find(i)].y1, UiGroupShift(ids[i]));
