@@ -87,7 +87,7 @@ void GameLogDebug(const char* fmt, ...);                     // 0x8018D1FC
 
 int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
 
-void*  fn_801D5584(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
+void*  UIEngine_ObjAllocNamed(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
 
 void*  fn_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
 
@@ -157,13 +157,13 @@ s32 UIEngine_Update(u8* sets, f32 dt) {
 }
 
 // 0x8018D428
-// UI engine allocator: when gCurrentMemPool > 0 allocates through fn_801D5584 with a
+// UI engine allocator: when gCurrentMemPool > 0 allocates through UIEngine_ObjAllocNamed with a
 // "ui engine: <tag>" name ("zone_malloc" zone), otherwise from the heap lbl_80412BF8.
 void* UIEngineAlloc(s32 arg0, const char* arg1, const char* arg2, s32 arg3) {
     char name[0x400];
     if (gRendTexelsInMEM2 > 0) {
         SysSprintf(name, "ui engine: %s", arg2);
-        return fn_801D5584((u32)arg0, arg1, arg3, (void*)arg2, "zone_malloc", name);
+        return UIEngine_ObjAllocNamed((u32)arg0, arg1, arg3, (void*)arg2, "zone_malloc", name);
     }
     return fn_801EEB20(lbl_80412BF8, (u32)arg0);
 }

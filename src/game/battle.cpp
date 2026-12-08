@@ -1371,7 +1371,7 @@ extern u32  lbl_8035916C[];                                     // 0x8035916C
 
 extern Vec3 lbl_803475D0;                                       // 0x803475D0
 
-s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
+s32    World_RecordZoneResource(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
 
 void   AnimActor_Destroy(void* p);                                         // 0x8018A78C
 
@@ -2551,7 +2551,7 @@ u32 EntityPartZoneUnloadCallback(u8* a0, void* a1) {
         EntityPart_FreeBuffer(a0 + 0x94);
     }
     if (*(void**)(a0 + 0x4) != NULL) {
-        fn_8012E7B0(gWorldState, a0, 1);
+        World_RecordZoneResource(gWorldState, a0, 1);
         *(void**)(a0 + 0x4) = NULL;
     }
     return 1;
@@ -2563,7 +2563,7 @@ u32 EntityPartZoneUnloadCallback(u8* a0, void* a1) {
 u32 /*0x06*/ DemolishEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
     u8* obj = (u8*)(uintptr_t)a0;
     if (*(s32*)(obj + 0x4) != 0) {
-        fn_8012E7B0(gWorldState, obj, 0);
+        World_RecordZoneResource(gWorldState, obj, 0);
         *(s32*)(obj + 0x4) = 0;
     }
     return 1;
@@ -3411,7 +3411,7 @@ extern "C" void fn_80220178(u8* a3) {
 extern "C" {
 // 0x80220890
 // CRC32 (reflected, table at lbl_803497F0) over `len` bytes; 0 if buf is null.
-u32 fn_80220890(const u8* buf, s32 len) {
+u32 Crc32_Buffer(const u8* buf, s32 len) {
     u32 crc = 0xFFFFFFFFu;
     if (buf == 0) return 0;
     if (len > 0) {
@@ -3438,7 +3438,7 @@ extern "C" void fn_802209D0(s32 a3) {
 extern "C" {
 // 0x802209D8
 // Debug record allocator: forwards to the hook in lbl_805FBBD0, or returns NULL when none is set.
-void* fn_802209D8(s32 kind) {
+void* DebugRecord_Alloc(s32 kind) {
     if (lbl_805FBBD0 == nullptr) {
         return nullptr;
     }
@@ -3447,7 +3447,7 @@ void* fn_802209D8(s32 kind) {
 
 // 0x802209F4
 // Debug record finish: forwards (data, len) to the hook in lbl_805FBBD4 when one is set.
-void fn_802209F4(u8* data, s32 len) {
+void DebugRecord_Finish(u8* data, s32 len) {
     if (lbl_805FBBD4 != nullptr) {
         ((void (*)(u8*, s32))lbl_805FBBD4)(data, len);
     }

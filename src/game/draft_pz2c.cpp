@@ -41,7 +41,7 @@ void ReadFileOrReportDisc(const char* name) {
 // 0x80206DA4
 // Builds a 64-byte path buffer with NANDGetHomeDir, appends lbl_80386E80 and checks it with fn_80266944.
 // Returns 1 when that check reports success (status 0), 0 otherwise.
-s32 fn_80206DA4(void) {
+s32 SaveManager_CheckBannerFile(void) {
     u32 buf[16] = {0};
     s32 sp8;
 

@@ -551,7 +551,7 @@ typedef f32* (*PosVFn)(u8*, u8*, u8*);
 extern "C" {
 u8*  WaypointRef_GetRecord(u8* key);                                                                    // 0x801C6BCC
 
-void fn_801C6C80(u8* out, u8* rec, u8* color, u8* obj);                                       // 0x801C6C80 (4th arg: object pointer in these callers)
+void ZoneRefList_PickNext(u8* out, u8* rec, u8* color, u8* obj);                                       // 0x801C6C80 (4th arg: object pointer in these callers)
 
 extern f32 lbl_805FD420;        // 0x805FD420 (2/pi)
 
@@ -4467,7 +4467,7 @@ s32 AiGoal_FollowWaypoints(u8* arg0, u8* arg1) {
         *(u16*)(col + 2) = *(u16*)(arg0 + 0xBD6);
         col[1] = *(u8*)(arg0 + 0xBD5);
         col[0] = *(u8*)(arg0 + 0xBD4);
-        fn_801C6C80(out, rec, col, arg0);
+        ZoneRefList_PickNext(out, rec, col, arg0);
         *(u16*)(arg1 + 0xE) = *(u16*)(out + 2);
         *(u8*)(arg1 + 0xD) = out[1];
         *(u8*)(arg1 + 0xC) = out[0];

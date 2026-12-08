@@ -20,10 +20,10 @@ s32  fn_801CCDBC(u8* obj);                  // 0x801CCDBC (leaf: word at +0x1A0)
 u8*  fn_80067844(u8* e);                    // 0x80067844 (leaf: pointer at +0x5C)
 void fn_801CCDC4(void);                     // 0x801CCDC4 (start a new vertex batch)
 void fn_801CCFE0(void);                     // 0x801CCFE0 (commit the vertices written so far)
-void fn_801CA940(u8* begin, u8* end);       // 0x801CA940 (draw the quads between begin and end)
+void ParticleQuads_DrawRange(u8* begin, u8* end);       // 0x801CA940 (draw the quads between begin and end)
 void fn_801CA7B0(u32 mode);                 // 0x801CA7B0
-u32  fn_801CCE08(const f32* rgba);          // 0x801CCE08 (float color -> packed color)
-void fn_801CCF00(f32* angle, f32* a, f32* b);  // 0x801CCF00
+u32  ParticleColor_PackFloats(const f32* rgba);          // 0x801CCE08 (float color -> packed color)
+void PhaseToSinCosApprox(f32* angle, f32* a, f32* b);  // 0x801CCF00
 void fn_801CCFAC(f32* out, f32* v);         // 0x801CCFAC (leaf: out = v[1])
 void fn_801CCFB8(f32* out, f32* v);         // 0x801CCFB8 (leaf: out = v[0])
 void  fn_801CCFC4(u8* vertex, Vec3* pos);    // 0x801CCFC4 (leaf: vertex position at +0xC)
@@ -132,13 +132,13 @@ s32 fn_801CC928(u8* e) {
             // fn_801CC8E0 is an identity leaf (returns the node)
             fn_80148D70(rec, (f32*)node);
             fn_80148D70(size, (f32*)fn_801CC8EC(node));
-            u32 color = fn_801CCE08((f32*)fn_801CC8E4(node));
+            u32 color = ParticleColor_PackFloats((f32*)fn_801CC8E4(node));
             fn_80082F20((u8*)&tmp, (u8*)rec);
             Vec3Add(&pos, &tmp, &origin);
             fn_800636A0();
             fn_800636A0();
             fn_8016F6F0(&angle, rec);
-            fn_801CCF00(&angle, &cs, &sn);
+            PhaseToSinCosApprox(&angle, &cs, &sn);
             fn_801CCFAC(&sy, size);
             Vec3 t74, t80, t8c, offA;
             Vec3MulScalar(&t74, &axisB, &cs);
@@ -181,7 +181,7 @@ s32 fn_801CC928(u8* e) {
             lbl_805FB72C = lbl_805FB72C + 0x60;
             if (lbl_805FB72C >= batchLimit) {
                 fn_801CCFE0();
-                fn_801CA940(batchStart, lbl_805FB72C);
+                ParticleQuads_DrawRange(batchStart, lbl_805FB72C);
                 lbl_805FB728 = 0;
                 lbl_805FB72C = 0;
                 fn_801CCDC4();
@@ -193,7 +193,7 @@ s32 fn_801CC928(u8* e) {
     }
     if (lbl_805FB72C != 0 && lbl_805FB72C != batchStart) {
         fn_801CCFE0();
-        fn_801CA940(batchStart, lbl_805FB72C);
+        ParticleQuads_DrawRange(batchStart, lbl_805FB72C);
     }
     lbl_805FB728 = 0;
     lbl_805FB72C = 0;
@@ -273,7 +273,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
             ScalarZero(&zero);
             if (ScalarGreaterEqual(&depth, &zero) != 0) {
                 fn_80148D70(size, (f32*)fn_801CC8EC(node));
-                u32 color = fn_801CCE08((f32*)fn_801CC8E4(node));
+                u32 color = ParticleColor_PackFloats((f32*)fn_801CC8E4(node));
                 if (spread > 0.0f) {
                     f32 minusOne;
                     ScalarSet(&minusOne, -1.0f);
@@ -347,7 +347,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
                 lbl_805FB72C = lbl_805FB72C + 0x60;
                 if (lbl_805FB72C >= batchLimit) {
                     fn_801CCFE0();
-                    fn_801CA940(batchStart, lbl_805FB72C);
+                    ParticleQuads_DrawRange(batchStart, lbl_805FB72C);
                     lbl_805FB728 = 0;
                     lbl_805FB72C = 0;
                     fn_801CCDC4();
@@ -360,7 +360,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
     }
     if (lbl_805FB72C != 0 && lbl_805FB72C != batchStart) {
         fn_801CCFE0();
-        fn_801CA940(batchStart, lbl_805FB72C);
+        ParticleQuads_DrawRange(batchStart, lbl_805FB72C);
     }
     lbl_805FB728 = 0;
     lbl_805FB72C = 0;

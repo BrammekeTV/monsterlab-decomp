@@ -382,7 +382,7 @@ extern u8   gNetChunkSizeTable[];             // 0x8036CA20 (word table, 0x50 en
 extern "C" {
 void* MemAllocDefault(u32 size);  // 0x801D4650
 
-BOOL fn_802188CC(u8* lab);                      // 0x802188CC
+BOOL LabHasExperimentIngredient(u8* lab);                      // 0x802188CC
 
 void    CharacterExplode(u8* obj);
 
@@ -540,7 +540,7 @@ void   fn_801458B0(f32* quat, f32* a, f32* b);                        // 0x80145
 
 extern u8 gScriptSigs[];      // 0x34 bytes per signature
 
-s32 fn_800EF70C(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
+s32 ScriptSound_LoopCallback(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
 
 BOOL  SavePartTierOwned(u8* s, u32 part, s32 tier);   // 0x802241F0
 
@@ -621,7 +621,7 @@ extern "C" s32 sRendDLBytesLeft;     // 0x805FB4CC (vertex buffer bytes left)
 extern "C" u8* sRendDLCursor;     // 0x805FB4D0 (vertex buffer base)
 
 extern "C" {
-void  fn_8014DB90(u8* verts, s32 count);                                     // 0x8014DB90
+void  Rend_DrawPointStrip(u8* verts, s32 count);                                     // 0x8014DB90
 
 void  fn_8014E3EC(s32 n);                                                    // 0x8014E3EC
 
@@ -2972,7 +2972,7 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
 }
 
 // 0x800EF648
-// Builds a 0x80-byte sound-queue record (a1/a2 at +0/+4, callback fn_800EF70C at +0x6C) and
+// Builds a 0x80-byte sound-queue record (a1/a2 at +0/+4, callback ScriptSound_LoopCallback at +0x6C) and
 // hands it to TaskList_AddTail together with the owner's list at +0xFC.
 void QueueSoundFX(void* a0, u32 a1, u32 a2) {
     u8 handle[8];
@@ -2983,7 +2983,7 @@ void QueueSoundFX(void* a0, u32 a1, u32 a2) {
     *(u32*)(anim + 0x04) = a2;
     *(s32*)(anim + 0x64) = 0;
     *(s32*)(anim + 0x68) = 0;
-    *(void**)(anim + 0x6C) = (void*)fn_800EF70C;
+    *(void**)(anim + 0x6C) = (void*)ScriptSound_LoopCallback;
     *(f32*)(anim + 0x70) = lbl_805FEB0C;
     *(s32*)(anim + 0x74) = 0;
     *(s16*)(anim + 0x78) = -1;
@@ -4396,7 +4396,7 @@ s32 GetExperimentMSP(void) {
 // 0x800FA564
 // Table row (+0x8) of the chosen experiment ingredient; 0 when no ingredient is chosen.
 s32 GetExperimentScienceType(void) {
-    if (fn_802188CC((u8*)gLab) != 0) {
+    if (LabHasExperimentIngredient((u8*)gLab) != 0) {
         s32 idx = *(s32*)((u8*)gLab + 0x48);
         u8* tbl = *(u8**)(gGameDb->data + 0x3E60);
         return *(s32*)(tbl + idx * 0xC + 0x8);
@@ -5403,7 +5403,7 @@ void Ribbon_Render(u8* p) {
 // count at +0x24, half-width at +0x38): takes each segment direction, crosses it with the vector
 // to the camera and offsets the point +/- width along the normalised result. Writes two
 // 0x18-byte vertices per point (position, colour word, u, 0/1) into the temp vertex buffer and
-// submits them with fn_8014DB90. arg1 is unused.
+// submits them with Rend_DrawPointStrip. arg1 is unused.
 void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
     s32 size = ((*(s32*)(arg0 + 0x24) * 2 * 0x18) + 0x1F) & ~0x1F;
     u8* base;
@@ -5492,7 +5492,7 @@ void Ribbon_BuildCameraFacingStrip(u8* arg0, s32 arg1) {
         uv += 0xC;
         out += 0x30;
     }
-    fn_8014DB90(base, *(s32*)(arg0 + 0x24));
+    Rend_DrawPointStrip(base, *(s32*)(arg0 + 0x24));
 }
 
 // 0x8010AED8

@@ -59,7 +59,7 @@ s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b);                               
 void   HudCheckEventTriggers(u8* hud);                                              // 0x801BB8A0
 void   HudFollowTransition(u8* hud, u8* sub, u8* state);                          // 0x801BBC9C
 void   FSMState_Update(u8* state, u8* hud);                                   // 0x801BC098
-void*  fn_801D5584(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
+void*  UIEngine_ObjAllocNamed(u32 size, const char* file, s32 line, void* tag, const char* zone, const char* name);   // 0x801D5584
 void*  Heap_801EEB20(u8* heap, u32 size);                                   // 0x801EEB20
 const char* LimbEnumName(s32 idx);                                         // 0x8020E3D8
 s32    fn_80336BF8(u8* file, const char* fmt, ...);                       // 0x80336BF8

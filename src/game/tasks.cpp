@@ -52,9 +52,9 @@ typedef void (*TaskValueFn)(void* value, void* arg, void* task);
 extern "C" {
 u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
 
-void   fn_801C6C80(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
+void   ZoneRefList_PickNext(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
 
-s32    fn_801EAFA4(u8* task, f32 t);                                     // 0x801EAFA4
+s32    PathFollower_SetupInterpTasks(u8* task, f32 t);                                     // 0x801EAFA4
 
 extern ScriptFunc gScriptFuncs[];          // 0x80484230
 
@@ -569,7 +569,7 @@ extern "C" {
 // Waypoint task callback: given the next waypoint position v, state (record being built) and task.
 // When the task progress reaches 1/(first float of the task) the waypoint is reached: the three
 // color records of the state shift down, the new one is resolved, the state's next-waypoint flag
-// is raised if fn_801EAFA4 fails, and the state's callback is called; otherwise the callback
+// is raised if PathFollower_SetupInterpTasks fails, and the state's callback is called; otherwise the callback
 // of the task is called with the position.
 void InterpolateToNextWaypointTask_SetVector3Callback(f32* v, u8* state, u8* task) {
     f32 x = *(f32*)task;
@@ -610,12 +610,12 @@ void InterpolateToNextWaypointTask_SetVector3Callback(f32* v, u8* state, u8* tas
             *(u16*)(col + 2) = *(u16*)(state + 0xE);
             col[1] = state[0xD];
             col[0] = state[0xC];
-            fn_801C6C80(out, rec, col, 0);
+            ZoneRefList_PickNext(out, rec, col, 0);
             *(u16*)(state + 0x12) = *(u16*)(out + 2);
             state[0x11] = out[1];
             state[0x10] = out[0];
         }
-        if (fn_801EAFA4(state, progress - inv) == 0) {
+        if (PathFollower_SetupInterpTasks(state, progress - inv) == 0) {
             *(u32*)(state + 0x38) |= 4;
         }
         void* arg = *(void**)(state + 0x40);

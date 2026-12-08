@@ -12,7 +12,7 @@ void    __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32),
 u8*     fn_80007A8C(u8* p, s32 del);             // 0x80007A8C (global object dtor)
 void    fn_80052504(u8* p);                      // 0x80052504
 u8*     SaveCtor(u8* s);                         // 0x80222228
-u8*     fn_8021818C(u8* a);               // 0x8021818C
+u8*     LabConstruct(u8* a);               // 0x8021818C
 void    fn_800D7F24(u8* p);                      // 0x800D7F24
 
 void    __register_global_object(void* obj, void (*dtor)(void*), void* handle);
@@ -47,7 +47,7 @@ void Game_InitState(void) {
     __construct_array(gGame + 0xAB98, (void (*)(void))XNonInventoryMonster_Construct, (void (*)(void*, s32))OwnedMonster_Delete, 0x13C, 0x14);
     SaveCtor(base + 0xBEA8);
     *(s32*)(base + 0xBE94) = 1;
-    fn_8021818C(gGame + 0xD570); // asm also passes base+0x10000 in r4 (ignored by callee)
+    LabConstruct(gGame + 0xD570); // asm also passes base+0x10000 in r4 (ignored by callee)
     fn_800D7F24(gGame + 0xD5F0);
     __register_global_object(gGame, (void (*)(void*))fn_80007A8C, lbl_803B5390);
 }

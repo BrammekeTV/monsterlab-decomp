@@ -1382,7 +1382,7 @@ void fn_80166EEC(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166EEC
 
 void fn_80164864(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80164864
 
-void fn_80163A4C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80163A4C
+void FrameFx_FilmDust_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80163A4C
 
 void FrameFx_Wobble_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80165DB4
 
@@ -1414,7 +1414,7 @@ void FrameFx_StepSlot(u8* mgr, s32 type, u8* slot, u8* state, f32* dt, u32 b) {
     case 14: return FrameFx_Vignette_Step(mgr, slot, (s32*)state, dt, b);
     case 15: return fn_80166EEC(mgr, slot, (s32*)state, dt, b);
     case 16: return fn_80164864(mgr, slot, (s32*)state, dt, b);
-    case 17: return fn_80163A4C(mgr, slot, (s32*)state, dt, b);
+    case 17: return FrameFx_FilmDust_Step(mgr, slot, (s32*)state, dt, b);
     case 18: return FrameFx_Wobble_Step(mgr, slot, (s32*)state, dt, b);
     case 19: return fn_8016535C(mgr, slot, state, dt, b);
     case 20: return FrameFx_ColorOverride_Step(mgr, slot, (s32*)state, dt, b);

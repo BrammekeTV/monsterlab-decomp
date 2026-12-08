@@ -130,9 +130,9 @@ void  RobotEvolutionRobotsAssignScores(void);                                   
 
 void  RobotEvolutionSmasher_Register(u8* slot, s32 lane, u8* obj, s32 a, s32 b);                   // 0x800939EC
 
-BOOL  fn_80217094(u8* lab, s32 level);                                          // 0x80217094
+BOOL  LabIsDifficultyTuningEnabled(u8* lab, s32 level);                                          // 0x80217094
 
-BOOL  fn_80217134(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
+BOOL  LabGetItemRowFloats(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d);        // 0x80217134
 
 extern f32 lbl_80347200[4];        // 0x80347200
 
@@ -401,7 +401,7 @@ void RobotEvolution_FindZoneObjects(u8* arg0) {
     }
     for (s32 i = 0; i < 5; i++) {
         f32 a, b, c, d;
-        fn_80217134(arg0 + 0x2A8, i, &a, &b, &c, &d);
+        LabGetItemRowFloats(arg0 + 0x2A8, i, &a, &b, &c, &d);
         *(f32*)(arg0 + i * 0x10 + 0x234) = 0.1f;
         *(f32*)(arg0 + i * 0x10 + 0x238) = 0.1f;
         *(f32*)(arg0 + i * 0x10 + 0x23C) = 0.1f;
@@ -854,7 +854,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
     } else if (state == 1) {
         s32 r = Experiment_GetGrade(NULL);
         *(f32*)(p + 0x7EC) = lbl_80347200[(r >= 0 && r <= 3) ? r : 0];
-        if (fn_80217094(p + 0x2A8, *(s32*)(p + 0x354))) {
+        if (LabIsDifficultyTuningEnabled(p + 0x2A8, *(s32*)(p + 0x354))) {
             r = Experiment_GetGrade(NULL);
             *(f32*)(p + 0x7F0) = lbl_80347210[(r >= 0 && r <= 3) ? r : 0];
         } else {

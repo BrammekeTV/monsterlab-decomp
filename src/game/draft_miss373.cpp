@@ -15,7 +15,7 @@ void FrameFx_Flash_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80162D4C
 void fn_80162FD0(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80162FD0
 void fn_80163418(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163418
 void FrameFx_WaveGrid_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163750
-void fn_80163A14(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163A14
+void FrameFx_FilmDust_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163A14
 void fn_8016481C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x8016481C
 void fn_80165320(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80165320
 void FrameFx_Wobble_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80165D70
@@ -267,7 +267,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x8) = lbl_805FF330;
             *(f32*)(def + 0xC) = lbl_805FF32C;
         }
-        fn_80163A14(mgr, item, params, link);
+        FrameFx_FilmDust_Init(mgr, item, params, link);
         break;
     case 18:
         if (params == NULL) {

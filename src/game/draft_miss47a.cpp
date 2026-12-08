@@ -15,7 +15,7 @@ extern "C" {
 
 void TextureRelease(void* tex);                                   // 0x80184028
 
-void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
+void* LabUI_GetPartIconTexture(void* def, s32 flag);                           // 0x8011AD88
 
 }
 
@@ -38,7 +38,7 @@ void Troublescope_LoadPartImage(void) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, gTroublescopePartDef);
         PartDef copy = def;
-        gTroublescopePartImage = (u8*)fn_8011AD88(&copy, 1);
+        gTroublescopePartImage = (u8*)LabUI_GetPartIconTexture(&copy, 1);
     }
 }
 

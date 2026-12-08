@@ -23,7 +23,7 @@ u32   PadGetButtons(s32 chan);
 void* ScreenSetsCurrent(void* sets);                // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34
 
-void  fn_801B3C20(u8* a, u8* b);                    // 0x801B3C20
+void  ListMenu_HandleInput(u8* a, u8* b);                    // 0x801B3C20
 void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
 void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);               // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
@@ -54,7 +54,7 @@ void fn_801B420C(u8* arg0) {
     u32 buttons = PadGetButtons(lbl_805FAEB8);
     u8* cur = *(u8**)(arg0 + 0x4);
     if (cur != NULL) {
-        fn_801B3C20(*(u8**)cur, arg0);
+        ListMenu_HandleInput(*(u8**)cur, arg0);
         if ((buttons & 0x200) != 0) {
             cur = *(u8**)(arg0 + 0x4);
             if (cur != NULL) {

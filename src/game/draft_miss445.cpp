@@ -1,6 +1,6 @@
 // Camera look-at setup from a track object, part info panel fill, UI grid frame update, OBB
 // segment test, OBB-vs-shape collision dispatcher, and the font glyph quad emitter.
-// NISCamera_Update, PartsBook_FillRecord, UIGrid_Update, SegmentVsObb, CollisionPrimitive_OBBox_Collide, fn_80187798.
+// NISCamera_Update, PartsBook_FillRecord, UIGrid_Update, SegmentVsObb, CollisionPrimitive_OBBox_Collide, Font_QueueTextQuads.
 #include <math.h>
 #include <string.h>
 #include "types.h"

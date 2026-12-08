@@ -28,11 +28,11 @@ u32   fn_8022123C(u8* rng);                             // raw 32-bit random
 s32   PartActionStat1(void* p, u32 actionKey);          // 0x8021DE10
 void* ChoiceDestroy(void* c, s32 del);                  // 0x8020F394
 void  FighterStatsGetChoice(u8* dst, u8* src);                    // copy a choice (action, limb flag, limb)
-void* fn_802209D8(s32 kind);                            // debug record allocator hook (NULL in retail)
+void* DebugRecord_Alloc(s32 kind);                            // debug record allocator hook (NULL in retail)
 u32    fn_80220A14(void);                                // debug flag: swap speed-roll sides
 s32   fn_80220A2C(void);
-u32   fn_80220890(u8* data, s32 len);                   // CRC-32
-void  fn_802209F4(u8* data, s32 len);                   // debug record finish hook
+u32   Crc32_Buffer(u8* data, s32 len);                   // CRC-32
+void  DebugRecord_Finish(u8* data, s32 len);                   // debug record finish hook
 int  SysSprintf(char* buf, const char* fmt, ...);      // 0x80142EFC
 s32  BattleLogAdd(void* log, const char* text);        // 0x802207A0
 void* memset(void* p, int c, unsigned long n);
@@ -288,7 +288,7 @@ void BattleTickFighters(u8* b, f32 dt) {
         allDone = (allDone & owner[4]) != 0;
         if (owner[4] != 0 && i == 0 && b[0xACD] == 0) {
             // Debug input recorder (hook is empty in the retail build).
-            u8* rec = (u8*)fn_802209D8(2);
+            u8* rec = (u8*)DebugRecord_Alloc(2);
             if (rec != NULL) {
                 b[0xACD] = 1;
                 *(s32*)(rec + 4) = fn_80220A2C();
@@ -297,8 +297,8 @@ void BattleTickFighters(u8* b, f32 dt) {
                 *(s32*)(rec + 0x24) = ChoiceActionOf(fighter + 0x20);
                 *(s32*)(rec + 0x2C) = ChoiceLimbOf(fighter + 0x20);
                 *(u32*)(rec + 0x14) = 0;
-                *(u32*)(rec + 0x14) = fn_80220890(rec, 0x30);
-                fn_802209F4(rec, 0x30);
+                *(u32*)(rec + 0x14) = Crc32_Buffer(rec, 0x30);
+                DebugRecord_Finish(rec, 0x30);
             }
         }
     }

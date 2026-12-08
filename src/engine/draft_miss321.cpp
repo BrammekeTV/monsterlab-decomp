@@ -9,7 +9,7 @@ extern "C" u8 sRendDLs[];           // 0x80401108 (display-list records, 0x94 by
 extern "C++" void ShadowDepthWrite_Disable(void);  // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
 extern "C" {
-void fn_8014DB90(u8* verts, s32 count);                         // 0x8014DB90 (submits the vertex strip)
+void Rend_DrawPointStrip(u8* verts, s32 count);                         // 0x8014DB90 (submits the vertex strip)
 void Rend_NextDisplayList(void);                                         // 0x8014DE68
 void fn_8014E3EC(s32 n);                                        // 0x8014E3EC
 void Rend_LoadIdentityMatrix(void);                                         // 0x80155D70
@@ -262,7 +262,7 @@ void fn_801C4338(u8* arg0) {
         }
         src += 0x30;
     }
-    fn_8014DB90(dst, pairs);
+    Rend_DrawPointStrip(dst, pairs);
     gGXShadowFlags = gGXShadowFlags | 8;
     GxBpWrite(0xFE00C000);
     GxBpWrite((u32)gGXCopyFilter << 14);

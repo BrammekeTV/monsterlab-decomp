@@ -545,7 +545,7 @@ s32 SaveSetupBanner(void);                                       // 0x800118C4
 extern "C" {
 void fn_80142870(s32 a3);                  // 0x80142870
 
-s32 fn_80206DA4(void);                     // 0x80206DA4
+s32 SaveManager_CheckBannerFile(void);                     // 0x80206DA4
 
 s32 NANDOpen(const char* name, u8* handle, s32 a);  // 0x80266BA4
 
@@ -902,7 +902,7 @@ u32 SaveManager_IsSaveDataCorrupted(void) {
         __destroy_arr(slots, (void (*)(void*, s32))SaveSnapshot_Delete, 0x988, 4);
         return 1;
     }
-    if (fn_80206DA4() == 0) bad = 1;
+    if (SaveManager_CheckBannerFile() == 0) bad = 1;
     if (NANDOpen(lbl_805F8FD0, handle, 1) != 0) bad = 1;
     u8* mem = (u8*)MemAllocSmall(0xF0C0);
     u8* aligned = (u8*)(((uintptr_t)mem + 0x1F) & ~(uintptr_t)0x1F);

@@ -33,7 +33,7 @@ extern "C" {
 // 0x800EF70C
 // Returns a state code for the object's kind byte (+0x7F): 2 for kinds 0x08/0x10/0x40, else 3.
 // Kind 0x20 first calls a vfunc (or Entity_PlayLoopingSound when the name hash at +4 matches).
-s32 fn_800EF70C(u8* arg0) {
+s32 ScriptSound_LoopCallback(u8* arg0) {
     u8 kind = *(u8*)(arg0 + 0x7F);
     if (kind == 0x20) {
         u8* obj = *(u8**)(arg0 + 0x68);

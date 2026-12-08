@@ -656,7 +656,7 @@ void SaveRollRewardKind1(u8* s, const u8* spec) {
 // ---------------------------------------------------------------- experiment / discovery
 
 extern "C" {
-void fn_802189E0(void* lab);              // 0x802189E0
+void LabClearExperimentChoice(void* lab);              // 0x802189E0
 s32  PartPower(s32 defIndex, s32 tier);   // 0x8021B650 (opponent_gen.cpp)
 }
 
@@ -767,7 +767,7 @@ void SaveRewardExperiment(SaveProgress* s, s32 quest, s32 quality) {
         PartSetHealth(p, PartGetMaxHealth(p));
         LabOnPartReward(gLab, p);
     }
-    fn_802189E0(gLab);
+    LabClearExperimentChoice(gLab);
 }
 
 }  // extern "C"

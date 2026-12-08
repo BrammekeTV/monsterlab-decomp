@@ -229,7 +229,7 @@ BOOL  PartAllowedAtRank(void* coll, s32 defIndex, s32 tier);         // 0x802191
 void  TargetListInit(void* t);                                       // 0x802161DC
 void  TargetListDecode(void* t, const u32* mask, s32 side);          // 0x80216240
 void* TargetListDestroy(void* t, s32 del);                           // 0x80216200
-void* fn_8011AD88(void* def, s32 flag);                              // 0x8011AD88
+void* LabUI_GetPartIconTexture(void* def, s32 flag);                              // 0x8011AD88
 void  TextureRelease(void* tex);                                     // 0x80184028
 }
 extern void* gLab;                                                   // 0x805FBBC8
@@ -337,7 +337,7 @@ void PartQuery_LoadTexture(void) {
     PartDef def;
     PartDbGetDef(&def, gGameDb, sQueryPart->defIndex);
     PartDef def2 = def;
-    sQueryTexture = fn_8011AD88(&def2, 1);
+    sQueryTexture = LabUI_GetPartIconTexture(&def2, 1);
 }
 
 extern "C" void PartQuery_ReleaseTexture(void);

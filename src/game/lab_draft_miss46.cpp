@@ -63,7 +63,7 @@ u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
 void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C
 void SaveManager_FillSaveBuffer(s32 v, u8* save);          // 0x80123954
 void fn_80142870(s32 a3);                  // 0x80142870
-s32 fn_80206DA4(void);                     // 0x80206DA4
+s32 SaveManager_CheckBannerFile(void);                     // 0x80206DA4
 s32 NANDOpen(const char* name, u8* handle, s32 a);  // 0x80266BA4
 s32 fn_80265F80(u8* h, void* buf, u32 n);  // 0x80265F80
 s32 NANDClose(u8* handle);               // 0x80266E24

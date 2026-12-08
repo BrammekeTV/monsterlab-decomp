@@ -27,7 +27,7 @@ BOOL  ScriptIsPaused(void* script);                             // 0x8000B8A0
 BOOL  ScriptIsStopped(void* script);                            // 0x8000B8AC
 BOOL  EntityIsFrozen(void* entity);                             // 0x801B70E8
 void  EntitySyncTransform(void* entity, int a);                 // 0x801B4F4C
-void  fn_8012F340(void);
+void  World_CollectProximityFadeSources(void);
 void  WorldPostUpdate(void* world);                             // 0x8012DA58
 u8*   ParticleSystemFirst(void* list);                          // 0x80169838
 void  ParticleEmitterUpdate(u8* system, void* emitter, void* params, f32 dt);   // 0x80174DF4
@@ -450,7 +450,7 @@ extern "C" void WorldTick(WorldState* w, f32 dt) {
             return TRUE;
         });
 
-        fn_8012F340();
+        World_CollectProximityFadeSources();
         WorldPostUpdate(w);
 
         // Pass H: late update.

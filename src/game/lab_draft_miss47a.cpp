@@ -24,12 +24,12 @@ void* ScreenSetFindElement(void* set, u32 hash);                  // 0x80198F18
 void TextureRelease(void* tex);                                   // 0x80184028
 void LimbRelease(u8* p);                                          // 0x8003DCE0
 void CharacterSetLimb(u8* p, s32 idx, u8* elem);                     // 0x8004C718
-void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
+void* LabUI_GetPartIconTexture(void* def, s32 flag);                           // 0x8011AD88
 void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
 void UILogDebugf(const char* fmt, ...);                           // 0x8018D2B8
 void UIDebugLog(const char* fmt, ...);                           // 0x8018D370
 s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
-s32 UI_80198C78(u8* set);                                      // 0x80198C78
+s32 UIScreenSet_CloseAllWidgets(u8* set);                                      // 0x80198C78
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 u8*   AudioListeners_Reset(u8* v);                                       // 0x80209814
 const char* FormatHashString(u32 hash);                                // 0x801EB708

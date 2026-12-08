@@ -955,13 +955,13 @@ extern "C" void fn_801214DC(void*);  // 0x801214DC
 extern "C" {
 void fn_801214E0(void);  // 0x801214E0
 
-void fn_801BE3A4(u8* arg0);  // 0x801BE3A4
+void TrailSystem_DrawAll(u8* arg0);  // 0x801BE3A4
 
-void fn_801CB414(u8* arg0, s32 arg1);  // 0x801CB414
+void ParticleEffects_DrawSorted(u8* arg0, s32 arg1);  // 0x801CB414
 
 void GameLog(int level, int category, const char* fmt, ...);  // 0x8000B2F0
 
-void fn_801BF714(u8* node);  // 0x801BF714
+void Trail_Draw(u8* node);  // 0x801BF714
 }
 
 extern "C" u32 fn_801CB95C(s32 a3, s32 a4);  // 0x801CB95C
@@ -981,7 +981,7 @@ extern "C" f32 fn_801CBD30(u8* a3);  // 0x801CBD30
 extern "C" s32 fn_801CBD38(u8* a3);  // 0x801CBD38
 
 extern "C" {
-void fn_801CBD40(u8* arg0);  // 0x801CBD40
+void ParticleEffect_DrawParticleMeshes(u8* arg0);  // 0x801CBD40
 }
 
 // Sprite records are 16 bytes: key (s32) at +0xC, depth (f32) at +4. Order: larger key first,
@@ -1458,8 +1458,8 @@ void fn_8000A6AC(void) {
         fn_801E28E0(lbl_805FB8A8);
         Camera_RestoreSavedAspect();
         ShadowDepthWrite_Enable();
-        fn_801CB414(gParticleEffectMgr, 0);
-        fn_801BE3A4(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
+        ParticleEffects_DrawSorted(gParticleEffectMgr, 0);
+        TrailSystem_DrawAll(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
         fn_801C3A64(gEffectTable);
         sPendingWorldReset = 0;
         CameraStack_Pop((void*)gMainView);
@@ -1544,7 +1544,7 @@ void fn_8000A6AC(void) {
         *(f32*)(mir + 0x8) = nz;
         fn_8016E304(mir);
         gUIActiveCamera = mir;
-        fn_801CB414(gParticleEffectMgr, 1);
+        ParticleEffects_DrawSorted(gParticleEffectMgr, 1);
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 2);
         *(s32*)((u8*)gMainView + 0x188) = 1;
         fn_801CAD70();
@@ -2126,7 +2126,7 @@ extern "C" {
 // Builds a strip of `count` (>= 2) points into the temp buffer and submits it (prim 0x98).
 // Counts 2/3/4 use dedicated builders; larger counts (capped at 32) use the generic one.
 // Each builder runs twice: once on the base data, once on the data at +0x18.
-void fn_8014DB90(u8* verts, s32 count) {
+void Rend_DrawPointStrip(u8* verts, s32 count) {
     s32 pairs;
     u8* dst;
     if (count < 2) return;
@@ -2178,7 +2178,7 @@ void fn_8014DB90(u8* verts, s32 count) {
 // indexed GX draw: points the CP array registers at the (flushed) vertex data, makes room in the
 // display list, then writes the 0x80 draw command with the index list. Fewer than 0x40 quads use
 // byte indices, otherwise halfword indices.
-void fn_80151E38(s32 quads, void* verts) {
+void Rend_DrawIndexedQuads(s32 quads, void* verts) {
     u8* v = (u8*)verts;
     s32 vcount = quads << 2;
     fn_80142ED0(v, vcount * 0x18);
@@ -2308,7 +2308,7 @@ void fn_801630F0(u8* arg0, u8* arg1) {
 // 0x80163A4C
 // Timed state machine: 1 ramps +0x10 up to +0x0, 2 holds, 3 ramps down to 0 (then 4); the
 // +0x14 timer wraps at +0xC and rerolls the random seed at +0x18 each wrap.
-void fn_80163A4C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
+void FrameFx_FilmDust_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b) {
     switch (*state) {
     case 1:
         if ((s32)b != 0) {
@@ -2459,7 +2459,7 @@ void fn_80163C60(u8* arg0, u8* arg1) {
             *(f32*)(v + 0x4C) = tv;
             v += 0x60;
         }
-        fn_80151E38(chunk, base);
+        Rend_DrawIndexedQuads(chunk, base);
         left -= chunk;
     }
 
@@ -2624,7 +2624,7 @@ void FilmGrain_Draw(u8* arg0, u8* arg1) {
             *(f32*)(v + 0x4C) = w;
             v += 0x60;
         }
-        fn_80151E38(cols, base);
+        Rend_DrawIndexedQuads(cols, base);
     }
 
     Bp(0xFE000FE0);
@@ -2659,7 +2659,7 @@ extern "C" {
 // 0x801758B0
 // Packs a float colour (r, g, b, a in 0..1 at arg0[0..3]) into 0xRRGGBBAA, each channel scaled
 // by lbl_805FF6F0 (255), truncated and clamped to a byte.
-s32 fn_801758B0(f32* arg0) {
+s32 Color_PackFloatsRGBA(f32* arg0) {
     f32 scale = lbl_805FF6F0;
     u32 r = (u32)ClampColorByte((s32)(scale * arg0[0]));
     u32 g = (u32)ClampColorByte((s32)(scale * arg0[1]));
@@ -2870,7 +2870,7 @@ void fn_801868D4(u8* arg0) {
 // 0x80186E1C
 // Builds `count` 3x4 transforms into out (first 9 floats: scaled axes, then 12 floats of the
 // product with a fixed matrix) from 3x3 float inputs, stepping both arrays by stride floats.
-void fn_80186E1C(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
+void Sg_BuildScaledTransforms(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
     u8 fixedM[0x30];   // spE8
     u8 m[0x30];        // spB8 (+0xC / +0x18 / +0x24 hold the other columns)
     u8 prod[0x30];     // sp88
@@ -2943,7 +2943,7 @@ void fn_80186E1C(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
 // matrices from `mats` (table: s32 count, then {s32 byteOffset, f32 weight} pairs), then the
 // matrix-specific post-pass chosen by `flags` (0x20, 0x40, 0x60) and the "load matrix memory"
 // command are issued.
-void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
+void Sg_SkinVertices(s32 n, u8* table, u8* mats, s32 flags) {
     s32 stride = 0xC;
     if (flags & 0x20) {
         stride = 0x15;
@@ -2983,7 +2983,7 @@ void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
     } else if (flags == 0x40) {
         fn_80185F1C((f32*)(buf + 0x30), buf, n, stride);
     } else if (flags == 0x60) {
-        fn_80186E1C((f32*)(buf + 0x30), buf, n, stride);
+        Sg_BuildScaledTransforms((f32*)(buf + 0x30), buf, n, stride);
     }
     GXWGFifo._u8 = 8;
     GXWGFifo._u8 = 0xAC;
@@ -2997,7 +2997,7 @@ void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
 // 0x80187798
 // Lays out len characters of text at (x, y) with the font table: queues a quad per glyph and
 // advances by the glyph advance plus the pair kerning (looked up in the table at +8 of the block).
-void fn_80187798(u8* table, const char* text, s32 len, s32 x, s32 y, s32 tag) {
+void Font_QueueTextQuads(u8* table, const char* text, s32 len, s32 x, s32 y, s32 tag) {
     const u8* s = (const u8*)text;
     for (;;) {
         // Find the first glyph.
@@ -3138,7 +3138,7 @@ extern "C" {
 // +8 list). Buttons: 1 = up, 2 = down (repeated by modifiers), 8/4 = item vfuncs at +0xC8/+0xC4,
 // 0x40 = select (item +0xCC callback, +0xD0 value). Item callbacks take the item. Finally every
 // item's +0xC0 callback is run (first to last) and the four alloc/free counters are cleared.
-void fn_801B3C20(u8* arg0, u8* arg1) {
+void ListMenu_HandleInput(u8* arg0, u8* arg1) {
     typedef void (*ItemFn)(u8*);
     u32 pressed = PadGetButtons(lbl_805FAEB8);
     u32 held = PadGetHeld(lbl_805FAEB8);
@@ -3375,8 +3375,8 @@ void Trail_Update(u8* obj, f32 dt) {
 // 0x801BE3A4
 // For each of the object's entries (0x70 bytes, count at +0xC, array at +0x10), walks the
 // intrusive list at entry+0x68 -> +0x14 (nodes are stored 8 bytes past their link word)
-// and calls fn_801BF714 on every node.
-void fn_801BE3A4(u8* arg0) {
+// and calls Trail_Draw on every node.
+void TrailSystem_DrawAll(u8* arg0) {
     s32 count = *(s32*)(arg0 + 0xC);
     u8* ent = *(u8**)(arg0 + 0x10);
     for (s32 i = 0; i < count; i++, ent += 0x70) {
@@ -3385,7 +3385,7 @@ void fn_801BE3A4(u8* arg0) {
         while (node != NULL) {
             u8* raw = *(u8**)(node - 0x4);
             u8* next = raw != NULL ? raw + 0x8 : NULL;
-            fn_801BF714(node);
+            Trail_Draw(node);
             node = next;
         }
     }
@@ -3395,7 +3395,7 @@ void fn_801BE3A4(u8* arg0) {
 // Per-frame update of the node lists (entries of 0x70 bytes at +0x10, count +0xC) unless +0x18 is
 // set: calls Trail_Update on every node, and for finished nodes (+0x44) runs the entry's callback
 // (+0x6C, skipped when +0x45 is set) then releases the node's child tree and the node.
-void fn_801BE44C(u8* arg0, f32 dt) {
+void TrailSystem_Update(u8* arg0, f32 dt) {
     if (*(u8*)(arg0 + 0x18) != 0) {
         return;
     }
@@ -3430,7 +3430,7 @@ void fn_801BE44C(u8* arg0, f32 dt) {
 // +0x48 quad data. Texture record: +8/+A u16 width/height, +0x11 u8 lod, +0x13 u8 format,
 // +0x14 u8 wrap, +0x15 u8, +0x16 u8, +0x17 u8 index into the 0x20-byte tables at gTexAddressTable/A10,
 // +0x1C/+0x20 data addresses.
-void fn_801BF714(u8* node) {
+void Trail_Draw(u8* node) {
     if (*(u32*)(node + 0x38) < 3) {
         return;
     }
@@ -3615,11 +3615,11 @@ void fn_801C3C2C(u8* p, f32 dt) {
 // 0x801CA940
 // Renders a range of 24-byte records (96 bytes = 4 records per call) between arg0 and arg1,
 // with the render budget checked before and after.
-void fn_801CA940(u8* arg0, u8* arg1) {
+void ParticleQuads_DrawRange(u8* arg0, u8* arg1) {
     s32 diff = (s32)(arg1 - arg0);
     if (diff / 24 > 0) {
         CheckRendBudget();
-        fn_80151E38(diff / 96, arg0);
+        Rend_DrawIndexedQuads(diff / 96, arg0);
         CheckRendBudget();
     }
 }
@@ -3627,7 +3627,7 @@ void fn_801CA940(u8* arg0, u8* arg1) {
 // 0x801CAD80
 // Sorts `count` 16-byte sprite records (quicksort with median-of-three while intervals are
 // larger than 4 records, then a final insertion sort pass).
-void fn_801CAD80(void* recs, s32 count) {
+void ParticleEffects_SortRecords(void* recs, s32 count) {
     u8* base = (u8*)recs;
     u8* last = base + (s32)count * 16 - 16;
 
@@ -3719,10 +3719,10 @@ void fn_801CAD80(void* recs, s32 count) {
 // Walks the entities of the list at +0x18 (up to +4 of them), collects those that pass the filters
 // into 16-byte records (entity, distance along the camera direction plus its radius, flag, id word),
 // sorts them and then handles each one by mode (arg1: 0 = only entities with +0x74 == 0,
-// 1 = only those with +0x74 != 0): flagged ones are released with fn_801CBD40, the first remaining
+// 1 = only those with +0x74 != 0): flagged ones are released with ParticleEffect_DrawParticleMeshes, the first remaining
 // one is processed with fn_801CC928 or fn_801CD044 depending on the flags word at +0x20 (bit 1/2,
 // otherwise by distance thresholds). Finally adds the counters at +0/+4/+8 to the running totals.
-void fn_801CB414(u8* arg0, s32 arg1) {
+void ParticleEffects_DrawSorted(u8* arg0, s32 arg1) {
     u8* cache = lbl_80478570;
     if (Camera_GetCurrent() == 0) return;
     if (*(s32*)(arg0 + 0x18) == 0) return;
@@ -3770,7 +3770,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
         }
         ent = next;
     }
-    fn_801CAD80(recs, count);
+    ParticleEffects_SortRecords(recs, count);
 
     f32 spread = lbl_805FFD98;
     s32 first = 1;     // nothing processed yet in this pass
@@ -3797,7 +3797,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
         if (flag74 == 0 && arg1 == 1) continue;
         if (*(s32*)(rec + 0x8) != 0) {
             first = 1;
-            fn_801CBD40(e);
+            ParticleEffect_DrawParticleMeshes(e);
         } else if (result == 0) {
             if (first != 0) {
                 first = 0;
@@ -3903,7 +3903,7 @@ extern "C" {
 // Builds one 3x4 matrix + one color/uv vec4 per live particle of the effect and submits them in
 // batches of 0x100 (Sg_DrawDebugRecords). Particle orientation: camera aligned (flag bit 2), velocity
 // aligned (bit 5) or rotated by the particle's own angles.
-void fn_801CBD40(u8* arg0) {
+void ParticleEffect_DrawParticleMeshes(u8* arg0) {
     u8* cam = lbl_80478570;
     u8* proto = *(u8**)(arg0 + 0x5C);
     u8* link = *(u8**)(proto + 0x1D8);
@@ -4160,7 +4160,7 @@ void fn_801CCDC4(void) {
 
 // 0x801CCE08
 // Packs four float channels (0..1, arg0[0..3]) into one 32-bit colour, each clamped to a byte.
-u32 fn_801CCE08(f32* arg0) {
+u32 ParticleColor_PackFloats(f32* arg0) {
     s32 c0 = ClampByte((s32)(255.0f * arg0[0]));
     s32 c1 = ClampByte((s32)(255.0f * arg0[1]));
     s32 c2 = ClampByte((s32)(255.0f * arg0[2]));
@@ -4173,7 +4173,7 @@ u32 fn_801CCE08(f32* arg0) {
 // parabolic-sine samples are written: arg2 for the folded value, arg1 for the same value
 // shifted by a quarter cycle and wrapped back into range.
 // Constants (0.25, 4, 2, -1, 1) are taken from the m2c draft; not checked against the data.
-void fn_801CCF00(f32* arg0, f32* arg1, f32* arg2) {
+void PhaseToSinCosApprox(f32* arg0, f32* arg1, f32* arg2) {
     f32 t = *arg0 * 0.25f;
     s32 n = (s32)(t < 0.0f ? t - 0.5f : t + 0.5f);   // round to nearest, as fctiw does
     f32 u = (t - (f32)n) * 4.0f;

@@ -280,7 +280,7 @@ static u8* IngredientIcon(s32 type, s32 idx, char* buf) {
 // 0x8011813C
 // Builds the ingredient list entries (0x20 bytes each from arg0, count at +0x34) from the 0x69
 // save records that match the list kind arg0[0x28] (and arg0[0x20] where it applies).
-void LabBooks_8011813C(u8* arg0) {
+void IngredientsBook_BuildIconTextures(u8* arg0) {
     char buf[0x100];
     *(s32*)(arg0 + 0x34) = 0;
     for (s32 i = 0; i < 0x69; i++) {

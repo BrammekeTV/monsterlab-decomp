@@ -939,7 +939,7 @@ u8*    ChunkReader_ReadTexture(u8* obj, s32 a, const char* name);               
 
 s32    SirLoader_IsRequestDone(void* pool, u32* key);                              // 0x801E6BD0
 
-void   fn_80218588(u8* lab, s32 id);
+void   LabSetExperimentId(u8* lab, s32 id);
 }
 
 extern u8           gSirLoader[];                // 0x8048A8F0
@@ -1324,7 +1324,7 @@ u32 SirLoader_BeginLoad(u8* obj, const char* name, s32 user, s32 unused, s32 key
 u32 SirLoader_AllocRequest(u8* loader, void* a, void* dst, u32 b, u32 c, s32 d, s32 e, s32 f, s32 flags);  // 0x801E6934
 
 extern "C" {
-void fn_8011813C(u8* arg0);  // 0x8011813C
+void IngredientsBook_BuildIconTextures(u8* arg0);  // 0x8011813C
 }
 
 // Marks the render object's transform dirty (same four flag ors the original does after each write).
@@ -7938,7 +7938,7 @@ extern "C" {
 // Steps the page by `delta`: releases the two texture slots (+0x44 texture, +0x48 texture or
 // pending load id) of each of the `count` (+0x34) 0x20-byte entries, then wraps the page number
 // at +0x28 into 0/1, records at +0x14D8 whether it was page 1, resets +0x30, sets +4 to
-// page + 1 and rebuilds with fn_8011813C.
+// page + 1 and rebuilds with IngredientsBook_BuildIconTextures.
 void IngredientsBook_IncrementType(u8* self, s32 delta) {
     u8* e = self;
     for (s32 i = 0; i < *(s32*)(self + 0x34); i++, e += 0x20) {
@@ -7969,7 +7969,7 @@ void IngredientsBook_IncrementType(u8* self, s32 delta) {
     *(s32*)(self + 0x30) = 0;
     *(s32*)(self + 0x28) = wrapped;
     *(s32*)(self + 4) = wrapped + 1;
-    fn_8011813C(self);
+    IngredientsBook_BuildIconTextures(self);
 }
 
 // Moves the window at +0x30 by 3 * arg1 entries, clamped to the list, updates the scroll
@@ -8165,7 +8165,7 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
         if (*(s32*)(slot + 0xBEC) == key && *(s32*)(slot + 0xBE8) == 0) {
             if (*(u8*)(slot + 0xBF0) != 0) {
                 *(s32*)(lbl_803E6B28 + 4) = i;
-                if ((u8*)gLab != NULL) fn_80218588((u8*)gLab, i);
+                if ((u8*)gLab != NULL) LabSetExperimentId((u8*)gLab, i);
             }
             i = 0x69;
         }
@@ -8415,7 +8415,7 @@ void PartsBook_Update(u8* arg0) {
 // 0x8011AD88
 // UI texture for the part in obj: "ui/msa_parts/<part key>" (+"_h" when flag is set), falling back
 // to "ui/msa_parts/placeholder" when that texture is not loaded.
-void* fn_8011AD88(u8* obj, s32 flag) {
+void* LabUI_GetPartIconTexture(u8* obj, s32 flag) {
     char name[0x100];
     char key[0x100];
     PartAnimKey(key, *(s32*)(obj + 0x18), *(s32*)(obj + 0x0));
@@ -9771,14 +9771,14 @@ extern "C" void fn_802186D0(u8* a3, s32 a4) {
 
 // 0x802188A8
 // Stores a4 at +0x48 and -1 at +0x4C.
-extern "C" void fn_802188A8(u8* a3, s32 a4) {
+extern "C" void LabSetExperimentIngredient(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x48) = a4;
     *(s32*)(a3 + 0x4C) = -1;
 }
 
 // 0x802188B8
 // Stores a4 at +0x4C and -1 at +0x48 and +0x60.
-extern "C" void fn_802188B8(u8* a3, s32 a4) {
+extern "C" void LabSetChallenge(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x4C) = a4;
     *(s32*)(a3 + 0x48) = -1;
     *(s32*)(a3 + 0x60) = -1;

@@ -68,7 +68,7 @@ void   fn_801DA344(u8* obj, u8* prop);                               // 0x801DA3
 void   SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
 
 u8*    InventoryIcon_Lookup(u8* rec);                                         // 0x801186FC
-void*  fn_8011AD88(void* def, s32 flag);                             // 0x8011AD88
+void*  LabUI_GetPartIconTexture(void* def, s32 flag);                             // 0x8011AD88
 
 u8*    fn_80218B8C(void* lab, s32 a);                                // 0x80218B8C
 
@@ -535,7 +535,7 @@ void SetUpCombatRewardsScreen(void) {
             PartDef def;
             PartDbGetDef(&def, gGameDb, *partSlot);
             PartDef copy = def;
-            u8* tex = (u8*)fn_8011AD88(&copy, 0);
+            u8* tex = (u8*)LabUI_GetPartIconTexture(&copy, 0);
             gRewardIconTextures[0] = tex;
             if (tex != NULL) {
                 UISetTexture(elIcon, (s32)tex);

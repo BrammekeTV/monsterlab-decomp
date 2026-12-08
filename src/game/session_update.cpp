@@ -39,7 +39,7 @@ void   Experiment_Setup(void);  void CurrentExperiment_Release(void);
 void   fn_8010A3B0(void);  void fn_8010A3B4(void);  BOOL fn_8010A3B8(void);
 void   fn_801214E4(void* p);
 void   ExplorationMarkers_Reset(void);  void ExplorationMarkers_Rebuild(void);
-BOOL   fn_80129334(void* world, u8 level);              // level loaded?
+BOOL   World_LoadLevel(void* world, u8 level);              // level loaded?
 void   fn_80129438(void* world);
 void   fn_8012AAD8(void* world);
 void   fn_8012CD90(void* world);
@@ -292,7 +292,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         break;
 
     case 3:
-        if (fn_80129334(gWorldState, s->level) && fn_8012CDF0(gWorldState)) {
+        if (World_LoadLevel(gWorldState, s->level) && fn_8012CDF0(gWorldState)) {
             fn_801E7E28(s->unk40);
             s->unk138 = 0;
             s->unk13C = 0;

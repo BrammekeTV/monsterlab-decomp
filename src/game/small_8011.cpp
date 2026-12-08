@@ -13,11 +13,11 @@ int     SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EFC
 s32 MonsterGetName(u8* m, char* out, s32 size);             // 0x8021C968
 BOOL     EntryAllowedAtRank(u8* e);                              // 0x80219030
 BOOL     LabTakeMaterial(u8* inv, s32 index, s32 kind, u32 amount); // 0x80219ED4
-void     fn_80218588(u8* lab, s32 id);                           // 0x80218588
+void     LabSetExperimentId(u8* lab, s32 id);                           // 0x80218588
 void     fn_802186D0(u8* lab, s32 id);                           // 0x802186D0
 void     fn_8011A04C(void);                                      // 0x8011A04C
 void     section_Construct(u8* p);                                     // 0x80116BE8 (base ctor, sets vtable)
-void     fn_8011813C(u8* p);                                     // 0x8011813C
+void     IngredientsBook_BuildIconTextures(u8* p);                                     // 0x8011813C
 }
 
 extern "C" {
@@ -111,7 +111,7 @@ char* CreaturesBook_GetMonsterName(u8* p) {
 
 // 0x80117F34
 // Resets the list state: starts at entry 0 when none is set, clears the selection and
-// flags, then hands off to fn_8011813C.
+// flags, then hands off to IngredientsBook_BuildIconTextures.
 void IngredientsBook_Open(u8* p) {
     if (*(s32*)(p + 0x1c) == -1) {
         *(s32*)(p + 0x28) = 0;
@@ -127,7 +127,7 @@ void IngredientsBook_Open(u8* p) {
     *(s32*)(p + 0x4) = cur + 1;
     *(s32*)(p + 0x30) = 0;
     lbl_805FB260[0] = 0;
-    fn_8011813C(p);
+    IngredientsBook_BuildIconTextures(p);
 }
 
 // 0x80118BDC
@@ -207,7 +207,7 @@ u8* IngredientSelection_Delete(u8* p, s32 del) {
 // object when it exists, then runs fn_8011A04C.
 void IngredientSelection_SetKeyIngredient(u8* s) {
     *(s32*)(lbl_803E6B28 + 0x4) = *(s32*)(s + 0x8);
-    if (gLab) fn_80218588((u8*)gLab, *(s32*)(s + 0x8));
+    if (gLab) LabSetExperimentId((u8*)gLab, *(s32*)(s + 0x8));
     fn_8011A04C();
 }
 

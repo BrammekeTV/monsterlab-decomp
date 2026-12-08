@@ -71,7 +71,7 @@ BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80
 
 s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
 
-s32 fn_80198C78(u8* set);                                      // 0x80198C78
+s32 UIScreenSet_CloseAllWidgets(u8* set);                                      // 0x80198C78
 }
 
 extern "C++" const char gUIStrNoActiveScreenSet[];
@@ -222,7 +222,7 @@ void UIScreen_ClearStack(void) {
         return;
     }
     GameLogDebug(lbl_80381994);
-    fn_80198C78((u8*)set);
+    UIScreenSet_CloseAllWidgets((u8*)set);
 }
 
 // 0x8018F0EC
@@ -577,7 +577,7 @@ s32 UIScreen_RemoveFocusEntry(u8* arg0, u8* arg1) {
         *(u8**)(arg0 + 0x90) = NULL;
         if (*(u8**)(arg0 + 0x84) == arg1) *(u8**)(arg0 + 0x84) = f88;
     }
-    fn_80198C78(arg1);
+    UIScreenSet_CloseAllWidgets(arg1);
     return 0;
 }
 }

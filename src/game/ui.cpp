@@ -1676,7 +1676,7 @@ s32 ScreenSet_PopScreen(u8* set) {
 // pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
 // when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
 // child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to gUIPadState. Returns 0.
-s32 fn_80198C78(u8* set) {
+s32 UIScreenSet_CloseAllWidgets(u8* set) {
     while (*(s32*)(set + 0x60) != 0) {
         if (*(s32*)(set + 0x60) > 0) {
             fn_8018DEF4(gScreenSets);
@@ -2012,7 +2012,7 @@ s32 UIAnimTrack_Evaluate(u8* p, f32 pos) {
 // Decodes a byte string into 16-bit characters: 0xFF starts a two-byte char whose
 // second byte is the low byte, the rest are single bytes. Terminated with a 0 char.
 // 0x801BA6F4
-void fn_801BA6F4(void* font, u16* out, const u8* str) {
+void UIText_DecodeByteString(void* font, u16* out, const u8* str) {
     u32 hi = 0;
     s32 pending = 0;
 
@@ -2512,7 +2512,7 @@ extern "C" {
 // 0x801EBD2C
 // Pops the head node of the free list at n + 0x10 (n = arg0 +0x4), links it in front of *arg0
 // and returns its payload (node + 8), or NULL.
-void* fn_801EBD2C(void* node) {
+void* NodeList_AllocFromFreeList(void* node) {
     u8* arg0 = (u8*)node;
     u8* n = *(u8**)(arg0 + 0x4);
     if (*(void**)(n + 0x10) == NULL) {
@@ -2640,7 +2640,7 @@ extern s32 lbl_805FB62C;        // 0x805FB62C
 
 extern s32 lbl_805FB630;        // 0x805FB630
 
-void fn_80151E38(s32 quads, void* verts);                          // 0x80151E38
+void Rend_DrawIndexedQuads(s32 quads, void* verts);                          // 0x80151E38
 
 extern u8  gTexAddressTable[];      // 0x80348950 (0x20-byte records, u32 at +0)
 
@@ -2799,7 +2799,7 @@ static inline void FlushQuads(s32 count, u8* base) {
     }
     sRendDLBytesLeft -= size;
     sRendDLCapacity += size;
-    fn_80151E38(count >> 2, base);
+    Rend_DrawIndexedQuads(count >> 2, base);
 }
 }
 
@@ -3301,7 +3301,7 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
             if (sRendDLBytesLeft < size) fn_8014E3EC(size);
             sRendDLBytesLeft -= size;
             sRendDLCapacity += size;
-            fn_80151E38(n >> 2, verts);
+            Rend_DrawIndexedQuads(n >> 2, verts);
             if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
             n = 0;
             verts = sRendDLCursor + sRendDLCapacity;
@@ -3313,7 +3313,7 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
         if (sRendDLBytesLeft < size) fn_8014E3EC(size);
         sRendDLBytesLeft -= size;
         sRendDLCapacity += size;
-        fn_80151E38(n >> 2, verts);
+        Rend_DrawIndexedQuads(n >> 2, verts);
     }
 }
 
@@ -3647,20 +3647,20 @@ void ScreenspacePositionDetector_Update(u8* arg0) {
 extern u8  lbl_80412BC0[];   // 0x80412BC0 (static table)
 
 extern "C" {
-void fn_80187798(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
+void Font_QueueTextQuads(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
 }
 
 extern "C" {
 // 0x80188F00
 // printf-style debug text: formats into a 0x100-byte buffer with vsprintf and hands the text and
-// its length plus three state words to fn_80187798.
+// its length plus three state words to Font_QueueTextQuads.
 void ScreenText_Printf(const char* fmt, ...) {
     char buf[0x100];
     va_list va;
     va_start(va, fmt);
     s32 n = vsprintf(buf, fmt, va);
     va_end(va);
-    fn_80187798(lbl_80412BC0, buf, n, lbl_805FB628, lbl_805FB62C, lbl_805FB630);
+    Font_QueueTextQuads(lbl_80412BC0, buf, n, lbl_805FB628, lbl_805FB62C, lbl_805FB630);
 }
 }
 
@@ -3845,7 +3845,7 @@ void fn_8012145C(u8* v, f32 x, f32 y, f32 z);            // 0x8012145C (vertex p
 
 void Rend_SetModelMatrix(u8* m);                                 // 0x80155724
 
-void fn_801BA6F4(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
+void UIText_DecodeByteString(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
 
 u16  fn_801BA6E4(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
 
@@ -4127,7 +4127,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         u32 colorsUsed = 1;
         f32 w0, h0, wTotal, hTotal;
 
-        fn_801BA6F4(font, text, str);
+        UIText_DecodeByteString(font, text, str);
         f32 maxX = 0.0f;
         f32 minX = 0.0f;
         u32 lineLast = LineEnd(text, idx, last);
@@ -4207,7 +4207,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
             fn_801BB374(verts * 0x18);
             fn_800446BC(gCamera, *(s32*)(font + 0x4));
             if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
-            fn_80151E38(nQuads, quads);
+            Rend_DrawIndexedQuads(nQuads, quads);
         }
         return rec;
     }
@@ -4221,7 +4221,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     u16* p = text + idx;
     f32 w, h;
 
-    fn_801BA6F4(font, text, str);
+    UIText_DecodeByteString(font, text, str);
     FontMeasureText((u8*)font, text, idx, last, &w, &h);
     w = w * scale;
     h = h * scale;
@@ -4276,7 +4276,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         fn_801BB374(verts * 0x18);
         fn_800446BC(gCamera, *(s32*)(font + 0x4));
         if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
-        fn_80151E38(nQuads, quads);
+        Rend_DrawIndexedQuads(nQuads, quads);
     }
     return rec;
 }

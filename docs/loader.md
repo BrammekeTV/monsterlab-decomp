@@ -478,13 +478,13 @@ First kind, 27 entries of 0x70 bytes (`lightning_scrying`, ...; code around `0x8
 |---|---|---|
 | `0x00` | name hash | `FindRecord` |
 | `0x08` | name, text | - |
-| `0x28` | texture | `fn_801BF714` |
-| `0x2C` | draw mode | `fn_801BF714` -> `fn_801CA7B0` |
+| `0x28` | texture | `Trail_Draw` |
+| `0x2C` | draw mode | `Trail_Draw` -> `fn_801CA7B0` |
 | `0x30`, `0x34`, `0x3C`, `0x40` | words | `Trail_Update` |
 | `0x44`-`0x50`, `0x54`, `0x5C` | floats | `Trail_Update`, `LightningBolt_Setup`, `Lightning_CreateStrand`, `Lightning_DisplaceBolt`, `fn_801BF4B8` |
-| `0x64` | manager, stored at level load | `GameSession_Start`, `fn_801BF714` |
-| `0x68` | pool of the instances | `fn_801BE44C` |
-| `0x6C` | callback when an instance ends (NULL in the file) | `fn_801BE44C` |
+| `0x64` | manager, stored at level load | `GameSession_Start`, `Trail_Draw` |
+| `0x68` | pool of the instances | `TrailSystem_Update` |
+| `0x6C` | callback when an instance ends (NULL in the file) | `TrailSystem_Update` |
 
 Second kind, 70 entries of 0x80 bytes (`trail_plant`, ...; code around `0x801C2C60`-`0x801C5C80`;
 `StartLaser` and `StopLaser` use this manager):
@@ -896,7 +896,7 @@ flags (`+0x0C`), then writes GX command 0x40 (call display list) with the list's
 `batch + [+0x18]`, and its size `[+0x24]`. The loader converts those four words and checks that the
 display list lies in the zone; the list and the vertex arrays stay in GX layout. Not converted:
 `+0x00` (the batch's size), `+0x10`, `+0x14`, `+0x20`, and the skinned pass (second argument
-non-zero), where `+0x1C` is a count and `+0x28` the influence list `fn_801870AC` reads.
+non-zero), where `+0x1C` is a count and `+0x28` the influence list `Sg_SkinVertices` reads.
 
 ### Zone 1 and up
 
@@ -946,7 +946,7 @@ converted:
 | tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `UIHashTree_ForEach` (the walk), `UIHashTree_FindNode` (search by key), `fn_8018E8D8` |
 | screen (the widget of a node) | `+0x13C` how many widgets it names, `+0x140` pointers to them | `UIWidgetFindChild` |
 | | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `UIScreen_UpdateGrid`, `UIScreenSet_PushScreen`, `UIScreen_StopLoopingSfx` |
-| every widget | `+0x00` type (hash of its name) | `fn_80199534`, `fn_80198C78` |
+| every widget | `+0x00` type (hash of its name) | `fn_80199534`, `UIScreenSet_CloseAllWidgets` |
 | | `+0x04`, `+0x08`, `+0x0C` its actions, animations and sounds by event | `fn_8019BD18` |
 | | `+0x10` animation player | `UIElement_Update` |
 | | `+0x14` 16 floats: the start values of `+0x68`..`+0xA4`; `+0x54` start flags | `UIElement_RestoreDefaults` |
@@ -1083,7 +1083,7 @@ Read when the first map level (`village_level.sir`) starts:
 | three of a zone record's four lists | `+0x04`, `+0x1C`, `+0x28` | none found yet |
 | render objects | pool items of fix-up 655 | `RenderObject_TeardownByType` |
 | animation tables of props | definition `+0x48`, in zone 0 | `fn_801AC184`, when a prop whose definition has the byte `+0x1C` set changes state |
-| type 1 materials, and the skinned pass of a batch (`+0x1C`, `+0x28`) | zone images | `fn_8017ACCC`..`fn_80182A14` (type 1 draws through `fn_8017B9BC`, a record of more than 0xD20 bytes), `fn_801870AC` |
+| type 1 materials, and the skinned pass of a batch (`+0x1C`, `+0x28`) | zone images | `fn_8017ACCC`..`fn_80182A14` (type 1 draws through `fn_8017B9BC`, a record of more than 0xD20 bytes), `Sg_SkinVertices` |
 | value tables of the HUD's machines | another zone's image | `HudEvalTrigger`, as soon as a state runs an action |
 | zone action tables and their records | slot `+0xD4` | `TriggerDoAction`; `ActionRecordPlan` applies |
 | the shared zones (`shared_ui.sir`, `shared_parts.sir`), textures, models, collision | the rest | - |

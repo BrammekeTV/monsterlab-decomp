@@ -53,7 +53,7 @@ void GX_ClearShadowFlag4(void);                                           // 0x8
 void Rend_DisableColorAlphaWrite(void);                                           // 0x801759A8
 void Rend_DisableChanLighting(void);                                           // 0x801759D0
 void GX_LoadLightDirection(s32 a, const Vec3* v);                           // 0x80175A0C
-s32  fn_801758B0(const f32* color);                               // 0x801758B0 (packs an RGBA colour)
+s32  Color_PackFloatsRGBA(const f32* color);                               // 0x801758B0 (packs an RGBA colour)
 void Rend_WriteLightPos(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B60
 void Rend_WriteLightDir(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B8C
 void Rend_WriteLightAngleAttn(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175BB8
@@ -228,18 +228,18 @@ void fn_8017514C(s32 mode) {
     PadButtonHeld(0x1085);
     f32 col[4];
     fn_80175C10(col, 1.0f, 1.0f, 1.0f, 0.0f);
-    Rend_WriteLightColor(lbl_805FB598, 0x40, fn_801758B0(col));
+    Rend_WriteLightColor(lbl_805FB598, 0x40, Color_PackFloatsRGBA(col));
 
     fn_80175C10(col, 0.25f, 0.25f, 0.25f, 0.0f);
-    s32 color1 = fn_801758B0(col);
+    s32 color1 = Color_PackFloatsRGBA(col);
     SetDirLight(0x50, &dir1, &cur, color1);
 
     fn_80175C10(col, 1.0f, 1.0f, 1.0f, 0.0f);
-    s32 color2 = fn_801758B0(col);
+    s32 color2 = Color_PackFloatsRGBA(col);
     SetDirLight(0x60, &dir2, &cur, color2);
 
     fn_80175C10(col, 1.0f, 1.0f, 1.0f, 1.0f);
-    s32 color3 = fn_801758B0(col);
+    s32 color3 = Color_PackFloatsRGBA(col);
     Rend_WriteLightPos(lbl_805FB598, 0x70, 0.0f, 0.0f, 0.0f);
     Rend_WriteLightDir(lbl_805FB598, 0x70, 0.0f, 0.0f, 1.0f);
     Rend_WriteLightAngleAttn(lbl_805FB598, 0x70, 1.0f, 0.0f, 0.0f);

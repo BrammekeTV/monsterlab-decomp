@@ -3129,7 +3129,7 @@ void fn_801FCDB4(void* a, u8* b) {
 
 // 0x801FCDE4
 // Resets the object's state fields and the 12-entry table at gVoiceSlots (stride 0x8A0).
-void fn_801FCDE4(u8* arg0) {
+void AudioSystem_ResetState(u8* arg0) {
     u8* p;
     s32 i;
 
@@ -3485,7 +3485,7 @@ void fn_80202E24(s32 chan, s32 result) {
 // 0x80202EFC
 // Pad connect result callback: result 0 resets the channel record (state 1 -> 2) and requests the
 // next step via WPADControlSpeaker; any other result except -1 queues a deferred retry (lbl_805FBAC8..D0).
-void fn_80202EFC(s32 chan, s32 result) {
+void Audio_WpadSpeakerResultCallback(s32 chan, s32 result) {
     if (result == 0) {
         u8* rec = lbl_8051E680 + chan * 0x28;
         if (*(s32*)(rec + 0x24) == 1) {
@@ -3496,15 +3496,15 @@ void fn_80202EFC(s32 chan, s32 result) {
         }
     } else if (result != -1) {
         lbl_805FBAC8 = 5;
-        lbl_805FBACC = (void*)fn_80202EFC;
+        lbl_805FBACC = (void*)Audio_WpadSpeakerResultCallback;
         lbl_805FBAD0 = 1;
     }
 }
 
 // 0x80202FFC
 // Pad connect callback (chan, status): logs, and on connect (status >= 0) with lbl_805FBA34 clear
-// resets the channel and requests the connect result via fn_80202EFC.
-void fn_80202FFC(s32 chan, s32 status) {
+// resets the channel and requests the connect result via Audio_WpadSpeakerResultCallback.
+void Audio_WpadConnectCallback(s32 chan, s32 status) {
     const char* what = "connect";
     if (status < 0) what = "disconnect";
     OSReport("ConnectCallback(%d) : %s\n", chan, what);
@@ -3513,7 +3513,7 @@ void fn_80202FFC(s32 chan, s32 status) {
         u8* rec = lbl_8051E680 + chan * 0x28;
         *(s32*)(rec + 0x24) = 0;
         *(s32*)(rec + 0x24) = 1;
-        WPADControlSpeaker(chan, 1, (void*)fn_80202EFC);
+        WPADControlSpeaker(chan, 1, (void*)Audio_WpadSpeakerResultCallback);
     }
 }
 
@@ -3640,7 +3640,7 @@ void  OSCreateAlarm(u8* alarm);                                   // 0x802340C4
 
 void  Audio_AlarmCallback(void);                                           // 0x80202CAC (alarm callback)
 
-void  fn_80202EFC(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
+void  Audio_WpadSpeakerResultCallback(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
 
 void  OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
 
@@ -3664,7 +3664,7 @@ void   fn_80147988(void* cb);                                    // 0x80147988
 
 void   Audio_FrameCallback(void);                                        // 0x80201F38 (callback)
 
-void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
+void Audio_WpadConnectCallback(s32 chan, s32 status);                                        // 0x80202FFC (callback)
 
 void   Audio_InitEffectDefaults(void);                                        // 0x80203E8C
 
@@ -3747,7 +3747,7 @@ void fn_801FCFB4(u8* audio) {
         OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
         lbl_805FBAB8 = 1;
     }
-    fn_80147988((void*)fn_80202FFC);
+    fn_80147988((void*)Audio_WpadConnectCallback);
     AXARTSet3DDopplerScale(20.0f);
     AXARTSet3DDistanceScale(40.0f);
     *(s32*)(audio + 0x2B0) = 0;
@@ -3823,7 +3823,7 @@ void Audio_PollPadConnection(void) {
         if (*(s32*)(lbl_8051E680 + 0x24) == 6) {
             *(s32*)(lbl_8051E680 + 0x24) = 0;
             *(s32*)(lbl_8051E680 + 0x24) = 1;
-            WPADControlSpeaker(0, 1, (void*)fn_80202EFC);
+            WPADControlSpeaker(0, 1, (void*)Audio_WpadSpeakerResultCallback);
         }
     } else if (r != -1) {
         err = 1;

@@ -59,7 +59,7 @@ void AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);                
 
 u8*  WaypointRef_GetRecord(u8* key);                                                                    // 0x801C6BCC
 
-void fn_801C6C80(u8* out, u8* rec, u8* color, u8* obj);                                       // 0x801C6C80 (4th arg: object pointer in these callers)
+void ZoneRefList_PickNext(u8* out, u8* rec, u8* color, u8* obj);                                       // 0x801C6C80 (4th arg: object pointer in these callers)
 
 s32  WaypointRef_IsValid(u8* key);                                                                    // 0x801C71EC
 
@@ -341,7 +341,7 @@ void TriggerZone_OnEnter(u8* arg0, u8* arg1) {
             sel[0] = 0;
             sel[1] = 0;
             *(u16*)(sel + 2) = 0xFFFF;
-            fn_801C6C80(out, rec, sel, arg1);
+            ZoneRefList_PickNext(out, rec, sel, arg1);
             if (WaypointRef_IsValid(out) != 0) {
                 pick[0] = 0;
                 pick[1] = 0;

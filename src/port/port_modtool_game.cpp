@@ -285,7 +285,7 @@ void Mul34(const f32* a, const f32* b, f32* o) {     // 3x4 matrices (GX rows), 
 
 // Position matrix 0 (and the normal matrix): view x model, as the engine loads them before it draws a mesh. A
 // skinned mesh's list loads its own matrices (indexed XF loads) from what the skinned pass made of the bone
-// palette (fn_801870AC). For a mesh without a pose every bone is at rest, so `kPalette` repeats view x model.
+// palette (Sg_SkinVertices). For a mesh without a pose every bone is at rest, so `kPalette` repeats view x model.
 // Made once per draw and frame (MakeMatrix); the palette is filled only for a skinned mesh at rest, and only when its
 // matrix differs from what the palette holds: 4096 matrices for each of a level's thousands of draws in each pass
 // was most of a frame.

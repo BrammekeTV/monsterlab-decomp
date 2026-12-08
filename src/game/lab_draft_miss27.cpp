@@ -43,10 +43,10 @@ BOOL   ScreenSet_HasScreen(void* set, void* w);                                 
 s32    UIScreenSet_RemoveWidget(void* set, void* widget);                             // 0x80198A8C
 void   AddCompoundTask(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
 u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
-void   ZoneListPickNext(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
+void   ZoneRefList_PickNext(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
 u8*    Task_GetById(u8* base, u16* id);                                   // 0x801E7424
 BOOL   Task_IsValidId(u8* base, u16* id);                                   // 0x801E7460
-s32    WaypointFollowerSetupTasks(u8* task, f32 t);                                     // 0x801EAFA4
+s32    PathFollower_SetupInterpTasks(u8* task, f32 t);                                     // 0x801EAFA4
 u32    NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 void   fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
 void   NodeRef_GetPosition(f32* out, u8* a1);                                    // 0x801ED788

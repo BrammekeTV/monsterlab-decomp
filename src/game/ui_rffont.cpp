@@ -467,7 +467,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
 extern "C" {
 void fn_8014E3EC(s32 n);                    // 0x8014E3EC
 
-void fn_80151E38(s32 quads, void* verts);   // 0x80151E38
+void Rend_DrawIndexedQuads(s32 quads, void* verts);   // 0x80151E38
 
 extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 
@@ -602,7 +602,7 @@ void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f3
     *(f32*)(q + 0x54) = x1;
     *(f32*)(q + 0x58) = y1;
     *(f32*)(q + 0x5C) = 0.0f;
-    fn_80151E38(1, q);
+    Rend_DrawIndexedQuads(1, q);
 }
 
 // 0x80189EFC
