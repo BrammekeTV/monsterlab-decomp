@@ -1065,7 +1065,60 @@ STAGES = [
           press=("STICK_UP@493115-493155", "STICK_RIGHT@493414-493454", "A@493723", "A@494022", "STICK_DOWN@494311-494351", "STICK_LEFT@494610-494650", "A@494919", "STICK_UP@495208-495248", "STICK_RIGHT@495507-495547", "A@495816", "STICK_DOWN@496105-496145", "STICK_LEFT@496404-496444", "A@496713", "STICK_UP@497002-497042", "A@497311", "A@497910", "A@498259", "A@498608", "A@498957", "STICK_DOWN@499016-499056", "STICK_RIGHT@499315-499355",)),
     Stage("manuallabor", "the last radioactive spots: the swamp is safe, the quest ends", 503642,
           [call("SetQuestLevel", 500842), call("EndQuest", 501742)],
-          press=("STICK_DOWN@499614-499654", "STICK_LEFT@499913-499953", "STICK_RIGHT@500212-500252", "STICK_DOWN@500511-500551", "STICK_RIGHT@500511-500551", "STICK_UP@500810-500850", "STICK_DOWN@501109-501149", "STICK_RIGHT@501408-501448", "STICK_RIGHT@501707-501747", "STICK_RIGHT@502006-502046", "A@502595", "A@502944", "A@503293",)),
+          press=("STICK_DOWN@499614-499654", "STICK_LEFT@499913-499953", "STICK_RIGHT@500212-500252", "STICK_DOWN@500511-500551", "STICK_RIGHT@500511-500551", "STICK_UP@500810-500850", "STICK_DOWN@501109-501149", "STICK_RIGHT@501408-501448", "STICK_RIGHT@501707-501747", "STICK_RIGHT@502006-502046", "A@502595", "A@502944",)),
+    # Zig's transmitter: the pieces lie on junctions with a "Search" prompt (PathGetNodeText), found by A there. The
+    # checkpoint patrols beyond the wreckage are close fights for the damaged monster: they were won by stepping onto
+    # the junction a moment later than at first try; the driver's policy 1 lost them.
+    Stage("transmitter", "back to Zig: find the transmitter pieces with his Metal Detector; the wreckage opens", 510063,
+          [call("StartQuest", 508363), call("UnlockJunctionPath", 509363)],
+          press=("STICK_LEFT@504251-504291", "STICK_LEFT@504550-504590", "STICK_LEFT@504849-504889", "STICK_LEFT@505148-505188", "STICK_LEFT@505447-505487", "STICK_UP@505746-505786", "A@506055", "A@506454", "A@506803", "A@507152", "A@507501", "A@507850", "A@508199", "A@508647", "A@508946", "A@509295", "A@509644",),
+          pointer=("1212,594@508548",)),
+    Stage("wreck1", "past the wreckage: a checkpoint and its patrol, won", 519763,
+          [call("SaveCheckPoint", 511863), state("battle won", r"battle result: *victory", 514863)],
+          press=("STICK_UP@510072-510112", "STICK_UP@510371-510411", "STICK_UP@510670-510710", "STICK_DOWN@510969-511009", "STICK_UP@511268-511308", "STICK_UP@511657-511697", "A@516915", "A@517265", "A@518265", "A@518515", "STICK_UP@518915-519215", "SWING@518965-519865", "STICK_LEFT@519415-519565", "STICK_RIGHT@519615-519765",),
+          pointer=("1431,939@516715", "570,849@517215", "1395,786@518235", "1389,936@518415",),
+          driver=("d@512263-516463:2",)),
+    Stage("wreck2", "a second checkpoint and patrol, won", 530863,
+          [state("battle won", r"battle result: *victory", 528363)],
+          press=("A@520515",),
+          pointer=("1350,855@520315",),
+          driver=("d@519863-530663:2",)),
+    Stage("wreckbug1", "the results; Bug Mashing on the map (left to run out)", 463397,
+          [call("StartChallenge", 458497), call("minigame_gameflow_control_failure_outro_entry", 461997)],
+          press=("A@456260", "A@456610", "A@457610", "A@457860", "STICK_UP@458260-458560", "SWING@458310-459210", "STICK_LEFT@458760-458910", "STICK_RIGHT@458960-459110", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530", "STICK_LEFT@463193-463233",),
+          pointer=("1431,939@456060", "570,849@456560", "1395,786@457580", "1389,936@457760", "1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("search2", "the junctions beyond walked; Bug Mashing again, won", 463013,
+          [call("minigame_gameflow_control_success_outro_entry", 461013)],
+          press=("STICK_LEFT@456008-456048", "STICK_RIGHT@456307-456347", "STICK_LEFT@456606-456646", "STICK_DOWN@456905-456945", "STICK_DOWN@457204-457244", "STICK_DOWN@457503-457543", "STICK_DOWN@457802-457842", "STICK_UP@458101-458141", "STICK_UP@458400-458440", "STICK_UP@458699-458739", "STICK_UP@458998-459038", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("search3", "more walking; another Bug Mashing runs out", 463009,
+          [call("minigame_gameflow_control_failure_outro_entry", 461709)],
+          press=("STICK_RIGHT@456389-456429", "STICK_DOWN@456688-456728", "STICK_UP@456987-457027", "STICK_RIGHT@457286-457326", "STICK_LEFT@457585-457625", "STICK_RIGHT@457884-457924", "STICK_LEFT@458183-458223", "STICK_LEFT@458482-458522", "STICK_LEFT@458781-458821", "STICK_RIGHT@459080-459120", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("search4", "more walking; another Bug Mashing runs out", 463070,
+          [call("minigame_gameflow_control_failure_outro_entry", 461470)],
+          press=("STICK_DOWN@456454-456494", "STICK_UP@456753-456793", "STICK_UP@457052-457092", "STICK_LEFT@457351-457391", "STICK_RIGHT@457650-457690", "STICK_UP@457949-457989", "STICK_DOWN@458248-458288", "STICK_UP@458547-458587", "STICK_DOWN@458846-458886", "STICK_DOWN@459145-459185", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("pieces", "A on the Search junctions: three transmitter pieces (1/3 to 3/3)", 466043,
+          [call("minigame_gameflow_control_success_outro_entry", 461543), call("AddJournalEntry", 464543), call("QuestCounterCleanUp", 464543)],
+          press=("STICK_DOWN@456266-456306", "STICK_UP@456565-456605", "STICK_DOWN@456864-456904", "STICK_DOWN@457163-457203", "A@457472", "A@457771", "A@458070", "STICK_DOWN@458359-458399", "STICK_UP@458658-458698", "STICK_UP@458957-458997", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530", "STICK_UP@463193-463233", "STICK_LEFT@463492-463532", "A@463801", "STICK_RIGHT@464190-464230", "STICK_DOWN@464489-464529", "STICK_RIGHT@464788-464828", "A@465097", "STICK_RIGHT@465486-465526", "STICK_LEFT@465785-465825",),
+          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("zigtimer", "the pieces to Zig: two more, against the clock", 469443,
+          [call("StartQuestTimer", 469043)],
+          press=("STICK_LEFT@466084-466124", "STICK_DOWN@466383-466423", "STICK_DOWN@466682-466722", "STICK_DOWN@466981-467021", "A@467290", "A@467919", "A@468268", "A@468617", "A@468966", "A@469315",)),
+    # Which junctions hold the two pieces is random; the countdown (60 s, the way back included) leaves no time to try
+    # all five Search junctions.
+    Stage("countdown", "both pieces found on the Search junctions in time", 471443,
+          [call("QuestCounterCleanUp", 470543)],
+          press=("STICK_UP@469447-469477", "STICK_UP@469596-469626", "STICK_UP@469745-469775", "STICK_UP@469894-469924", "STICK_DOWN@470043-470073", "A@470197", "STICK_UP@470291-470321", "STICK_UP@470440-470470", "STICK_UP@470589-470619", "A@470743", "STICK_DOWN@470837-470867", "STICK_DOWN@470986-471016", "STICK_LEFT@471135-471165", "STICK_DOWN@471284-471314", "STICK_DOWN@471433-471463",)),
+    Stage("zigdone", "back to Zig before the clock runs out: the quest ends, Dr. Sonderbar waits in her Bio-Chamber", 473743,
+          [call("EndQuest", 472543)],
+          press=("STICK_DOWN@471582-471612", "A@472106", "A@472425", "A@472774",)),
     # Later stages go here (a deadline after 553200, frames counted from the run's start).
 ]
 
@@ -1073,6 +1126,11 @@ STAGES = [
 # moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
 # of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
 SHIFTS = [
+    ("wreckbug1", 74866),   # wreckbug1: where the Bug Mashing starts
+    ("search2", 7484),   # search2: where the Bug Mashing starts
+    ("search3", 6804),   # search3: where the Bug Mashing starts
+    ("search4", 6739),   # search4: where the Bug Mashing starts
+    ("pieces", 6927),   # pieces: where the Bug Mashing starts
     ("zigship", 1363),   # the checkpoint battle ends 1363 frames later than the recording the stages after it were written from
     ("swampbug1", 94101),   # swampbug1: where the Bug Mashing starts
     ("swampbug2", 18497),   # swampbug2: where the Bug Mashing starts
