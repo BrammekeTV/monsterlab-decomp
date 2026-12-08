@@ -17,7 +17,7 @@ u8*   GameEntity_Delete(u8* p, s32 del);                                // 0x800
 u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                                // 0x801F94EC (deleting dtor)
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                // 0x801F6238 (deleting dtor)
 u8*   fn_801B3308(void);                                          // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 void  Stitching_Tile_CollectGuides(u8* p);                                         // 0x800C954C
 void  fn_800C72B4(u8* item, u8* base);                            // 0x800C72B4
 void  fn_800C72C4(u8* item, u8* other);                           // 0x800C72C4
@@ -222,16 +222,16 @@ u8* Stitching_Aim_Delete(u8* p, s32 del) {
 
 // 0x800CCA88
 // Cleanup: frees the object at +0x274 (Stitching_Reticle_Reset) and clears the pointer, then resets the two
-// lists at +0x278 and +0x334 through fn_801B3378 and runs KPADSetPosParam(0, lbl_805FE510, lbl_805FE514).
+// lists at +0x278 and +0x334 through PtrArray_Remove and runs KPADSetPosParam(0, lbl_805FE510, lbl_805FE514).
 void Stitching_Aim_Shutdown(u8* p) {
     if (*(u8**)(p + 0x274) != 0) {
         Stitching_Reticle_Reset(*(u8**)(p + 0x274));
         *(s32*)(p + 0x274) = 0;
     }
     u8* h = fn_801B3308();
-    fn_801B3378(h, p + 0x278);
+    PtrArray_Remove(h, p + 0x278);
     h = fn_801B3308();
-    fn_801B3378(h, p + 0x334);
+    PtrArray_Remove(h, p + 0x334);
     KPADSetPosParam(0, lbl_805FE510, lbl_805FE514);
 }
 

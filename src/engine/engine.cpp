@@ -47,7 +47,7 @@ void  Fader_Draw(void);   void  HomeButtonIcon_UpdateFade(void);
 void  HomeButtonIcon_Draw(void);   void  FrameCallbacks_RunAll(void);
 void  InputRebuildPadWords(void);
 s32   DisplayList_BytesWritten(void*);   void  Rend_NextDisplayList(void);
-s32   fn_801CB938(void);    // returns 0x805FB5F8
+s32   Camera_GetCurrent(void);    // returns 0x805FB5F8
 }
 
 // ---- data ----
@@ -288,7 +288,7 @@ extern "C" void EngineFrame(void) {
         CameraUpdate(gCamera);
 
         if (gWorldState[0xF5]) {
-            if (fn_801CB938()) {
+            if (Camera_GetCurrent()) {
                 fn_800446BC(gCamera, 0);
                 CameraStack_Pop(gMainView);
             }
@@ -297,7 +297,7 @@ extern "C" void EngineFrame(void) {
             fn_8016FB20(gMainView);
             CameraStack_Pop(gMainView);
         } else {
-            if (fn_801CB938()) {
+            if (Camera_GetCurrent()) {
                 fn_800446BC(gCamera, 0);
                 CameraStack_Pop(gMainView);
             }
@@ -313,7 +313,7 @@ extern "C" void EngineFrame(void) {
             fn_8018CD70(fn_8013F38C(), 1);
             fn_8018CD70(fn_8013F38C(), 2);
         }
-        if (fn_801CB938()) CameraStack_Pop(gMainView);
+        if (Camera_GetCurrent()) CameraStack_Pop(gMainView);
         fn_801D2388(gMainView, frameState);
         fn_8016FB20(gMainView);
 

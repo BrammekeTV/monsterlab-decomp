@@ -39,12 +39,12 @@ void   fn_800D83B8(u8* a3, s32 a4);                                  // 0x800D83
 void*  TextureLoadShared(const char* name);                                // 0x80109330 (texture lookup by name)
 
 BOOL   fn_80142358(void);                                            // 0x80142358
-u64    fn_801425DC(u8* timer);                                       // 0x801425DC
+u64    TimeStamp_ElapsedMicros(u8* timer);                                       // 0x801425DC
 void   fn_8015EB28(u8* a, f32* outA, f32* outB);                     // 0x8015EB28
 void   DebugDrawZcullStats(void);                                            // 0x8016D8C4
 void   fn_8016DAE8(void);                                            // 0x8016DAE8
 void   fn_80188E5C(u8* p);                                           // 0x80188E5C
-void   fn_80188F00(const char* fmt, ...);                            // 0x80188F00
+void   ScreenText_Printf(const char* fmt, ...);                            // 0x80188F00
 
 void   fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
 u8*    Fighter_Init(u8* p, s32 a);                                    // 0x8020E530 (a is really an owner pointer)
@@ -221,7 +221,7 @@ void DebugDrawStats(void) {
     f32 spC;
     f32 sp8;
 
-    u64 t = fn_801425DC(gStatsTimer);
+    u64 t = TimeStamp_ElapsedMicros(gStatsTimer);
     u32 lo = (u32)t;
     u32 hi = (u32)(t >> 32);
     u64 prev = ((u64)gStatsPrevTimeHi << 32) | gStatsPrevTimeLo;
@@ -271,7 +271,7 @@ void DebugDrawStats(void) {
         lbl_805FB62C = 0;
         lbl_805FB628 = v;
         lbl_805FB630 = -1;
-        fn_80188F00("%s", sp210, v);
+        ScreenText_Printf("%s", sp210, v);
     }
     if (lbl_805FB5C8 != 0) DebugDrawZcullStats();
     if (lbl_805FB5D0 != 0) fn_8016DAE8();

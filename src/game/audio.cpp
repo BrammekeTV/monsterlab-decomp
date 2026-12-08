@@ -867,7 +867,7 @@ s32    OSRestoreInterrupts(s32 level);                         // 0x802393EC
 
 s32    DVDGetDriveStatus(void);                                // 0x8025394C
 
-u8*    fn_80142500(void* p);                                   // 0x80142500
+u8*    TimeStamp_SetNow(void* p);                                   // 0x80142500
 
 f32    TimerReset(u8* timer);                                  // 0x80142744
 
@@ -995,7 +995,7 @@ extern s32  lbl_805FBAA8;           // 0x805FBAA8
 
 void   AudioStreams_Shutdown(u8* audio);
 
-void   fn_801FFC04(u8* audio, f32 v);
+void   Audio_SetMasterVolumeClamped(u8* audio, f32 v);
 
 void Audio_ReleaseAllSounds(u8* audio);                                      // 0x802000F0
 }
@@ -2236,7 +2236,7 @@ void Audio_FrameCallback(void) {
         return;
     }
     if (lbl_805FBB00 == 0) {
-        fn_80142500(lbl_805FBB08);
+        TimeStamp_SetNow(lbl_805FBB08);
         lbl_805FBB00 = 1;
     }
     fn_8025B398();
@@ -2895,7 +2895,7 @@ void Audio_ResetVoiceRecords(void) {
             if (!(x > 1.0f)) v = x;
         }
         gMusicLevelClamped = v;
-        fn_801FFC04(gAudio, v);
+        Audio_SetMasterVolumeClamped(gAudio, v);
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }
@@ -2950,7 +2950,7 @@ s32 Music_StartByName(const char* name, s32 flag) {
             if (v <= 1.0f) c = v;
         }
         gMusicLevelClamped = c;
-        fn_801FFC04(gAudio, c);
+        Audio_SetMasterVolumeClamped(gAudio, c);
         lbl_805F9974 = -1.0f;
         lbl_805F9970 = -1.0f;
     }

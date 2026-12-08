@@ -10,7 +10,7 @@ extern "C" void CastleSaw_PropMap_Assign(u8*, u8*);
 
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 extern "C" void* VideoGetFrameBuffer(u8*, int);
-extern "C" void fn_8000B924(u8*, s32, s32);
+extern "C" void ScriptCtx_RequestPause(u8*, s32, s32);
 extern "C" void FrameCallbacks_Remove(u8*);
 extern "C" void PadReg_SwapTables(void);
 
@@ -149,7 +149,7 @@ extern "C" void InterpolateToNextWaypointTask_DefaultReachedWaypointCallback(u8*
 extern "C" void* fn_80150DD4(void) { return VideoGetFrameBuffer(gVideo, (lbl_805FB518 & 1) == 0); }
 
 // 0x8004947C
-extern "C" void fn_8004947C(void) { fn_8000B924(gScriptCtx, 16, 0x20CE505D); }
+extern "C" void fn_8004947C(void) { ScriptCtx_RequestPause(gScriptCtx, 16, 0x20CE505D); }
 
 // 0x80148308
 extern "C" void fn_80148308(void) { FrameCallbacks_Remove((u8*)PadReg_SwapTables); }

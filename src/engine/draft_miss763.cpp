@@ -16,7 +16,7 @@ void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d); // 0x8
 void GX_ResendVertexDesc(void);                                                 // 0x80149594
 void Rend_NextDisplayList(void);                                                 // 0x8014DE68
 void fn_8015428C(s32 a);                                                // 0x8015428C
-void fn_80154318(void);                                                 // 0x80154318
+void ShadowDepthWrite_Enable(void);                                                 // 0x80154318
 void Texture_ProgramGX(u8* a);                                                // 0x8015A39C (the call site also passes r4 = r31 + 4 and f1 = the width, which it ignores)
 s32  DisplayList_BytesWritten(void* p);                                              // 0x8015BA30
 void fn_80176D18(u8* p);                                                // 0x80176D18
@@ -415,7 +415,7 @@ void fn_80177940(u8* arg0, u8* arg1) {
         GxBp(0xFE000FE0);
         GxBp(0x410004A0);
     }
-    if (*(u8*)(arg0 + 0x58) == 0) fn_80154318();
+    if (*(u8*)(arg0 + 0x58) == 0) ShadowDepthWrite_Enable();
     if (*(u8*)(arg0 + 0x59) == 0) {
         GxBp(0xFE000018);
         GxBp(0x41000018);

@@ -24,7 +24,7 @@ typedef void (*VFnF)(void*, f32);
 extern "C" {
 s32    UISetTexture(u8* el, s32 tex);                           // 0x801A11FC
 
-u8*     fn_8019552C(u8* list, s32 index);                         // 0x8019552C
+u8*     StridedArray_GetAt(u8* list, s32 index);                         // 0x8019552C
 
 s32    fn_8019555C(u8* list);                                    // 0x8019555C
 
@@ -200,7 +200,7 @@ void UIGridItem_StepToTarget(u8* arg0, f32 farg0);  // 0x801A9F5C
 // its dimensions at +0x13C/+0x140, the current cell at +0x14C/+0x150 and the
 // scroll offset at +0x15C/+0x160.
 static u8* UIGridCell(u8* grid, s32 index) {
-    u8** slot = (u8**)fn_8019552C(*(u8**)(grid + 0x1BC), index);
+    u8** slot = (u8**)StridedArray_GetAt(*(u8**)(grid + 0x1BC), index);
     return slot != NULL ? *slot : NULL;
 }
 }
@@ -306,7 +306,7 @@ static inline void ReadDirs(bool useRelease, s32* d0, s32* d1, s32* d2, s32* d3)
 extern "C" {
 // Cell lookup shared by both scroll steps: grid cell list at +0x1BC.
 static inline u8* UIGridCellAt(u8* arg0, s32 index) {
-    u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), index);
+    u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), index);
     return slot != NULL ? *slot : NULL;
 }
 }
@@ -582,7 +582,7 @@ void UIGrid_SetIgnoreAlphaPixels(u32 a0, u32 a1) {
 s32 UIGrid_Destroy(u8* arg0) {
     s32 n = *(s32*)(arg0 + 0x140) * *(s32*)(arg0 + 0x13C);
     for (s32 i = 0; i < n; i++) {
-        u8* elem = (u8*)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        u8* elem = (u8*)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), i);
         u8* obj = *(u8**)elem;
         if (obj != NULL) {
             (*(VFnVoid*)(*(u8**)(obj + 0x138) + 0x14))(obj);
@@ -701,7 +701,7 @@ s32 UIGrid_Update(u8* arg0, f32 dt) {
     }
     s32 count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
     for (s32 i = 0; i < count; i++) {
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), i);
         u8* cell = slot != NULL ? *slot : NULL;
         if (cell != NULL) {
             if (firstFrame != 0) UIGridItem_SetStartPos(cell, *(f32*)(cell + 0x68), *(f32*)(cell + 0x6C), *(f32*)(cell + 0x70));
@@ -724,7 +724,7 @@ s32 UIGrid_CollectChildren(u8* arg0, s32 arg1) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        u8** ent = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        u8** ent = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), i);
         u8* obj = (ent != 0) ? *ent : 0;
         if (obj != 0) {
             CallSubObjSlot20(obj, arg1);
@@ -778,7 +778,7 @@ s32 UIGrid_HandleInput(u8* arg0) {
         } else if (col >= *(s32*)(arg0 + 0x140)) {
             col -= *(s32*)(arg0 + 0x140);
         }
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), col + row * *(s32*)(arg0 + 0x140));
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), col + row * *(s32*)(arg0 + 0x140));
         u8* cell = (slot != NULL) ? *slot : NULL;
         if (cell != NULL) {
             UIPlayAnim(cell, 0x43D82AB2U);  // "accept"
@@ -851,7 +851,7 @@ s32 UIGrid_MoveRowForward(u8* arg0) {
         } else if (r5 >= *(s32*)(arg0 + 0x140)) {
             r5 -= *(s32*)(arg0 + 0x140);
         }
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), r5 + r4 * *(s32*)(arg0 + 0x140));
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), r5 + r4 * *(s32*)(arg0 + 0x140));
         u8* elem = (slot != NULL) ? *slot : NULL;
         s32 var_r27 = 0;
         if (elem != NULL) {
@@ -1000,7 +1000,7 @@ s32 UIGrid_MoveColForward(u8* arg0) {
         } else if (r5 >= *(s32*)(arg0 + 0x140)) {
             r5 -= *(s32*)(arg0 + 0x140);
         }
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), r5 + r4 * *(s32*)(arg0 + 0x140));
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), r5 + r4 * *(s32*)(arg0 + 0x140));
         u8* elem = (slot != NULL) ? *slot : NULL;
         s32 var_r27 = 0;
         if (elem != NULL) {
@@ -1244,7 +1244,7 @@ u32 UIGrid_CountValidCols(void* obj) {
     u32 count = 0;
     for (s32 i = 0; i < *(s32*)(o + 0x140); i++) {
         for (s32 j = 0; j < *(s32*)(o + 0x13C); j++) {
-            u8** slot = (u8**)fn_8019552C(*(u8**)(o + 0x1BC), i + j * *(s32*)(o + 0x140));
+            u8** slot = (u8**)StridedArray_GetAt(*(u8**)(o + 0x1BC), i + j * *(s32*)(o + 0x140));
             u8* e = (slot != NULL) ? *slot : NULL;
             if (e != NULL && (*(s32*)(e + 0x64) & 1)) {
                 count += 1;
@@ -1262,7 +1262,7 @@ u32 UIGrid_CountValidRows(void* obj) {
     u32 count = 0;
     for (s32 i = 0; i < *(s32*)(o + 0x13C); i++) {
         for (s32 j = 0; j < *(s32*)(o + 0x140); j++) {
-            u8** slot = (u8**)fn_8019552C(*(u8**)(o + 0x1BC), j + i * *(s32*)(o + 0x140));
+            u8** slot = (u8**)StridedArray_GetAt(*(u8**)(o + 0x1BC), j + i * *(s32*)(o + 0x140));
             u8* e = (slot != NULL) ? *slot : NULL;
             if (e != NULL && (*(s32*)(e + 0x64) & 1)) {
                 count += 1;
@@ -1309,7 +1309,7 @@ s32 UIGrid_UpdateHighlight(u8* arg0) {
     u8* widget = *(u8**)(arg0 + 0x1B4);
     u8* nodeA = *(u8**)(widget + 0x190);
     if (col >= *(s32*)(arg0 + 0x13C)) col -= *(s32*)(arg0 + 0x13C);
-    f32* base = (f32*)fn_8019552C(*(u8**)(arg0 + 0x1B8), col);
+    f32* base = (f32*)StridedArray_GetAt(*(u8**)(arg0 + 0x1B8), col);
     s32 row0 = *(s32*)(arg0 + 0x150);
     s32 col0 = *(s32*)(arg0 + 0x14C);
     f32 x = *base + (f32)row0 * *(f32*)(arg0 + 0x180);
@@ -1323,7 +1323,7 @@ s32 UIGrid_UpdateHighlight(u8* arg0) {
         else if (cx >= *(s32*)(arg0 + 0x13C)) cx -= *(s32*)(arg0 + 0x13C);
         if (cy < 0) cy += *(s32*)(arg0 + 0x140);
         else if (cy >= *(s32*)(arg0 + 0x140)) cy -= *(s32*)(arg0 + 0x140);
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), cy + cx * *(s32*)(arg0 + 0x140));
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), cy + cx * *(s32*)(arg0 + 0x140));
         u8* cell = slot != NULL ? *slot : NULL;
         if (cell != NULL) {
             u8* img = UIGridItem_FindGroupType(cell, 2);
@@ -1346,7 +1346,7 @@ s32 UIGrid_UpdateHighlight(u8* arg0) {
         else if (cx >= *(s32*)(arg0 + 0x13C)) cx -= *(s32*)(arg0 + 0x13C);
         if (cy < 0) cy += *(s32*)(arg0 + 0x140);
         else if (cy >= *(s32*)(arg0 + 0x140)) cy -= *(s32*)(arg0 + 0x140);
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), cy + cx * *(s32*)(arg0 + 0x140));
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), cy + cx * *(s32*)(arg0 + 0x140));
         u8* cell = slot != NULL ? *slot : NULL;
         u8* img = cell != NULL ? UIGridItem_FindGroupType(cell, 2) : NULL;
         if (img != NULL) {
@@ -1382,11 +1382,11 @@ s32 UIGrid_LayoutCellTargets(u8* grid, s32 a) {
     }
     for (s32 i = 0; i < *(s32*)(grid + 0x13c); i++) {
         for (s32 j = 0; j < *(s32*)(grid + 0x140); j++) {
-            u8* slot = fn_8019552C(*(u8**)(grid + 0x1bc), i * *(s32*)(grid + 0x140) + j);
+            u8* slot = StridedArray_GetAt(*(u8**)(grid + 0x1bc), i * *(s32*)(grid + 0x140) + j);
             u8* cell = slot != NULL ? *(u8**)slot : NULL;
             if (cell == NULL) continue;
             (*(void (**)(u8*, s32))(*(u8**)(cell + 0x138) + 0x2c))(cell, 0x18);
-            f32* rowX = (f32*)fn_8019552C(*(u8**)(grid + 0x1b8), i);
+            f32* rowX = (f32*)StridedArray_GetAt(*(u8**)(grid + 0x1b8), i);
             f32 x = *rowX + stepX * (f32)(*(s32*)(grid + 0x160) - 1);
             f32 y = 0.0f + stepY * (f32)(*(s32*)(grid + 0x15c) - 1);
             UIGridItem_SetTargetPos(cell, x, y, depth);
@@ -1459,12 +1459,12 @@ s32 UIGrid_LayoutCells(u8* obj, s32 force) {
             } else if (gc < 0) {
                 gc += cols;
             }
-            u8** slot = (u8**)fn_8019552C(*(u8**)(obj + 0x1BC), gc + gr * cols);
+            u8** slot = (u8**)StridedArray_GetAt(*(u8**)(obj + 0x1BC), gc + gr * cols);
             u8* o = (slot != NULL) ? *slot : NULL;
             if (o == NULL) continue;
             // virtual call, slot 0x2C of the vtable at +0x138 (arg 0x18; float regs are leftovers)
             (*(GridWidgetFn*)(*(u8**)(o + 0x138) + 0x2C))(o, 0x18);
-            f32 baseX = *(f32*)fn_8019552C(*(u8**)(obj + 0x1B8), gr);
+            f32 baseX = *(f32*)StridedArray_GetAt(*(u8**)(obj + 0x1B8), gr);
             f32 x = baseX + cellW * (f32)col;
             if (colEdge != 0) {
                 if (*(u8*)(obj + 0x178) != 0 && col == colLo) {
@@ -1699,7 +1699,7 @@ s32 UIGrid_HitTest(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     *(s32*)(arg0 + 0x1F4) = -1;
     for (s32 row = 0; row < *(s32*)(arg0 + 0x13C); row++) {
         for (s32 col = 0; col < *(s32*)(arg0 + 0x140); col++) {
-            u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), col + row * *(s32*)(arg0 + 0x140));
+            u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), col + row * *(s32*)(arg0 + 0x140));
             u8* ent = (slot != NULL) ? *slot : NULL;
             if (ent != NULL && (arg1 != 0 || (*(s32*)(ent + 0x64) & 1)) &&
                 (*(s32 (**)(u8*, f32, f32))(*(u8**)(ent + 0x138) + 0x44))(ent, farg0, farg1) != 0) {
@@ -1730,7 +1730,7 @@ void UIGrid_UpdateSelection(u8* arg0) {
         *(u8**)((u8*)gScreenSets + 0x74) == arg0) {
         return;
     }
-    ent = fn_8019552C(*(u8**)(arg0 + 0x1BC),
+    ent = StridedArray_GetAt(*(u8**)(arg0 + 0x1BC),
                                       *(s32*)(arg0 + 0x150) + *(s32*)(arg0 + 0x14C) * *(s32*)(arg0 + 0x140));
     var3 = (ent != NULL) ? *(u8**)ent : NULL;
     if (var3 != NULL && *(u8*)(arg0 + 0x16C) != 0) {
@@ -1745,7 +1745,7 @@ void UIGrid_UpdateSelection(u8* arg0) {
     *(s32*)(arg0 + 0x150) = r6;
     *(s32*)(arg0 + 0x14C) = r7;
     *(u8*)(arg0 + 0x17C) = 0;
-    ent = fn_8019552C(*(u8**)(arg0 + 0x1BC),
+    ent = StridedArray_GetAt(*(u8**)(arg0 + 0x1BC),
                                       r6 + r7 * *(s32*)(arg0 + 0x140));
     var30 = (ent != NULL) ? *(u8**)ent : NULL;
     if (var30 != NULL) {
@@ -2022,7 +2022,7 @@ s32 UIGrid_RestoreDefaults(u8* arg0) {
     UIElement_RestoreDefaults(arg0);
     count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
     for (i = 0; i < count; i++) {
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), i);
         u8* obj = (slot != NULL) ? *slot : NULL;
         if (obj != NULL) {
             u8* n = *(u8**)(obj + 0x120);
@@ -2045,7 +2045,7 @@ s32 UIGrid_ReleaseAnimPlayer(u8* arg0) {
     UIElement_ReleaseAnimPlayer(arg0);
     count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
     for (i = 0; i < count; i++) {
-        u8** slot = (u8**)fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        u8** slot = (u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), i);
         u8* obj = (slot != NULL) ? *slot : NULL;
         if (obj != NULL) {
             u8* n = *(u8**)(obj + 0x120);

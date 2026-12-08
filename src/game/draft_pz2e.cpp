@@ -16,7 +16,7 @@ extern "C" {
 
 u32    StringHash(const char* s);                                   // 0x801EB704
 
-void   fn_80154318(void);                                           // 0x80154318
+void   ShadowDepthWrite_Enable(void);                                           // 0x80154318
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
 s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
 void   TextureCopyJob_CopySlice(RendVideo* v, u8* a, s32 b);                     // 0x8015DE90
@@ -294,7 +294,7 @@ void fn_801C3A64(u8* arg0) {
     GXWGFifo._u32 = 0xFE00000Fu;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0x80000005u;
-    fn_80154318();
+    ShadowDepthWrite_Enable();
 }
 
 // 0x801FBE68

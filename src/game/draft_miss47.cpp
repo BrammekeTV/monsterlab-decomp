@@ -37,13 +37,13 @@ void   FriendList_RefreshSlots(void);                                           
 void   fn_80150148(void);
 void   fn_801514F0(void);
 void   fn_801542DC(void);
-void   fn_80154318(void);
+void   ShadowDepthWrite_Enable(void);
 
 s32    UIEntity_SwapEntity(void* obj, void* data);
 void   LightningTree_Free(u8* list, u8* item);
 void*  MemAllocCounted(s32 n);
 void   Camera_SetAspect(f32 a, f32 b);
-void   fn_801D6780(void);
+void   Camera_RestoreSavedAspect(void);
 void   NodePool_FreeItem(void* list, void* item);
 void   Movie_PumpPackets(void);
 s32    fn_801F38F0(void);                                           // 0x801F38F0
@@ -176,7 +176,7 @@ void fn_801BDA0C(u8* arg0) {
 // fixed GX register writes before and after the camera helpers.
 void MainCamera_Reset(void) {
     fn_80150148();
-    fn_801D6780();
+    Camera_RestoreSavedAspect();
     Camera_SetAspect(0.5f, 1000.0f);
     *(s32*)(gMainView + 0x188) = 0;
     gViewMatrixMode = 0;
@@ -189,7 +189,7 @@ void MainCamera_Reset(void) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0;
     fn_801542DC();
-    fn_80154318();
+    ShadowDepthWrite_Enable();
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE000FE0u;
     GXWGFifo._u8 = 0x61;

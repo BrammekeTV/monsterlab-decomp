@@ -158,7 +158,7 @@ void  ReactorFastener_Reset(u8* p);                                             
 
 void  ReactorHeart_Reset(u8* p);                                                     // 0x80099078
 
-void  fn_801B3378(u8* p, u8* key);                                            // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                            // 0x801B3378
 
 void  fn_8020B1D4(void* h, s32 on);                                           // 0x8020B1D4
 
@@ -528,9 +528,9 @@ void ReactorLeak_Clear(u8* arg0) {
     *(f32*)(arg0 + 0x36C) = lbl_805FDB28;
     *(u8*)(arg0 + 0x370) = 0;
     u8* a = fn_801B3308();
-    fn_801B3378(a, arg0 + 0x294);
+    PtrArray_Remove(a, arg0 + 0x294);
     u8* b = fn_801B3308();
-    fn_801B3378(b, arg0 + 0x1E0);
+    PtrArray_Remove(b, arg0 + 0x1E0);
     StopExperimentSound(NULL, 0x10461444U);
     StopExperimentSound(NULL, 0x29CB2881U);
     StopExperimentSound(NULL, 0x3EB03CC2U);

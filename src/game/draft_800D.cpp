@@ -4,7 +4,7 @@
 
 extern "C" {
 
-void  fn_801C83AC(u8* mgr, u8* item);                              // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                              // 0x801C83AC
 void* MemAllocCounted(s32 n);                                          // 0x801D40E0
 
 u8*   fn_800D4B68(u8* p);                                          // 0x800D4B68
@@ -42,7 +42,7 @@ static inline void ObjDbDestroy(void) {
         for (s32 i = *(s32*)(db + 0x2DCD8) - 1; i > -1; i--) {
             u8* e = ObjDbEntry((u8*)gObjDb, i);
             if (*(u8**)(e + 0x50) != NULL) {
-                fn_801C83AC(gParticleEffectMgr, *(u8**)(ObjDbEntry((u8*)gObjDb, i) + 0x50));
+                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(ObjDbEntry((u8*)gObjDb, i) + 0x50));
                 *(u8**)(ObjDbEntry((u8*)gObjDb, i) + 0x50) = NULL;
             }
         }

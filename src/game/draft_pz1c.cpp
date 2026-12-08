@@ -53,7 +53,7 @@ void fn_801DFE94(u8* base, u8* table) {
 // Walks a linked list of nodes (head at obj+0x14; each node's next-node pointer is at node+4 and
 // the node payload starts at node+8). Calls fn(node, arg) on each node in turn; the walk stops
 // as soon as fn returns 0. Always returns 0.
-s32 fn_801EBBE0(u8* obj, void* fn, s32 arg) {
+s32 NodePool_ForEachUsed(u8* obj, void* fn, s32 arg) {
     u8* head = *(u8**)(obj + 0x14);
     u8* cur = (head != NULL) ? head + 8 : NULL;
     while (cur != NULL) {

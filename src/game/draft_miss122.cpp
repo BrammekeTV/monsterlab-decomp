@@ -21,7 +21,7 @@ u32   StringHash(const char* s);                                // 0x801EB704
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 
 void  UIEngine_ShowCursor(void* sets, s32 a);                           // 0x8018DBB8
-u8*    fn_8019552C(u8* list, s32 index);                         // 0x8019552C
+u8*    StridedArray_GetAt(u8* list, s32 index);                         // 0x8019552C
 s32   fn_8019555C(u8* list);                                    // 0x8019555C
 s32 UIScreenSet_PushScreen(u8* arg0, u8* arg1);                     // 0x801987BC
 s32   UIScreenSet_RemoveWidget(void* set, void* widget);                     // 0x80198A8C
@@ -29,8 +29,8 @@ BOOL  ScreenSet_HasScreen(void* set, void* w);                          // 0x801
 u8*   fn_80198E20(u8* set);                                     // 0x80198E20
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 s32   UIText_SetTextId(u8* widget, u32 id, s32 flag);                // 0x8019EE40
-s32   fn_801AA730(u8* dst, u8* src);                      // 0x801AA730
-void  fn_801AA760(f32* out, u32 id);                            // 0x801AA760
+s32   UIAnimTrack_SetValue(u8* dst, u8* src);                      // 0x801AA730
+void  UIAnimTrack_GetValue(f32* out, u32 id);                            // 0x801AA760
 
 s32   Fader_IsDone(void);                                        // 0x801D5F6C
 void  Fader_GetColor(f32* out);                                    // 0x801D65CC
@@ -239,11 +239,11 @@ void DiggingSpawnDirtParticles(u8* self, f32* pos, f32* vel) {
         v[1] = pos[1] + ((t * (0.098f * t)) * 0.5f + n.y * w);
         v[2] = pos[2] + n.z * w;
         v[3] = pos[3] + 1.0f;
-        u32 id = (u32)(uintptr_t)fn_8019552C(list, i);
-        fn_801AA760(out, id);
+        u32 id = (u32)(uintptr_t)StridedArray_GetAt(list, i);
+        UIAnimTrack_GetValue(out, id);
         v[2] = out[2];
         v[3] = out[3];
-        fn_801AA730((u8*)(intptr_t)id, (u8*)v);  // lint:ok 32-bit handle
+        UIAnimTrack_SetValue((u8*)(intptr_t)id, (u8*)v);  // lint:ok 32-bit handle
     }
 }
 

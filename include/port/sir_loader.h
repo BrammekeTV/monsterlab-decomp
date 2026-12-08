@@ -375,7 +375,7 @@ enum {
 // field. An entry's pool pointers name memory the game initialises itself (fn_801EB908).
 // A pool is the object NodePool_Construct builds: {items per block, item size, alignment, in use, free
 // list, used list, parent, block list, grow flag, block, allocator}; its block holds the nodes
-// {prev, next, item} as fn_801EBAB8 lays them out.
+// {prev, next, item} as NodePool_Grow lays them out.
 // ---------------------------------------------------------------------------------------------
 #define FX_BOLT_SIZE       0x70
 #define FX_TRAIL_SIZE      0x80

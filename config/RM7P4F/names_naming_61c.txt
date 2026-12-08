@@ -1,0 +1,25 @@
+# naming_61c: names from reading the code/asm (old new  # evidence)
+UI_8000B7A8 GameFlow_RequestLevelChange  # called by LoadLevel, LoadDefaultLevel and GameFlowQuitGame: stores the level byte at gScriptCtx+0x1D, frees the gInputLock list, requests mode state 6 and sets or clears flag 0x100
+Session_80142500 TimeStamp_SetNow  # stores OSGetTime in the 64-bit value
+GameFlow_801425DC TimeStamp_ElapsedMicros  # OSGetTime minus the stored time, times 8, divided by (bus clock / 4) / 125000: elapsed microseconds; called by PlayTimeStopwatch_Latch and LoadingScreenTick
+GameFlow_80142744 TimeStamp_LapMicros  # same elapsed-microseconds computation as TimeStamp_ElapsedMicros, and stores the new time
+Session_80144F8C Mtx43RotateX  # cosf/sinf of the argument times pi/2, applied to columns 1 and 2 of the four rows
+Session_80145094 Mtx43RotateY  # cosf/sinf of the argument times pi/2, applied to columns 0 and 2 of the four rows
+Session_801451A0 Mtx43RotateZ  # cosf/sinf of the argument times pi/2, applied to columns 0 and 1 of the four rows
+View_801566E8 Rend_SetOrthoProjection  # computes the six orthographic projection terms from left/right/top/bottom/near/far, sets gProjectionType to 1 and loads them to XF 0x1020 with type 1
+View_801567CC Rend_SetPerspectiveProjection  # computes the six perspective projection terms, sets gProjectionType to 0 and loads them to XF 0x1020 with type 0
+Session_80188F00 ScreenText_Printf  # varargs: vsprintf into a stack buffer, then draws it with the font at 0x80412BC0 and the three position/colour globals; called by ScreenText_DrawEntry, ShowSystemMessage, DebugDrawStats
+Session_801C9D74 ParticleEffectMgr_DetachAll  # called by RemoveAllParticles on gParticleEffectMgr: walks the item list and calls EffectItem_Detach on each
+Session_801C83AC ParticleEffectMgr_ReleaseGroup  # called by CharacterRemoveParticleEffect: detaches each item of the group, clears the owner back-pointer, frees the group into the pool at +0xC and decrements the count
+LabBooks_801D8ADC Path_GetFileName  # scans back from the end of the string for a slash or backslash and returns the character after it, or the string itself
+Session_801F5A14 MoviePacketBuf_Next  # called by Movie_ReadPackets: advances by the packet size and returns the next packet, or null at type 0x6F or past the used size
+Session_801F5BB8 MoviePacketBuf_Append  # called by Movie_FlushPackets and EventPost: if the packet fits in 0x400 bytes, writes the header bit fields at the used size, advances it and returns the packet
+View_8005A244 Vec3CrossNormalized  # out = a cross b, scaled by the reciprocal square root of its squared length
+Spawn_800633D4 LightAttachToZoneWorld  # called by Projectile_Update: creates the light when null, looks up the current zone's render world (+0x4C), refreshes the light and calls RenderObjectWorld_AddLight
+Rend_80149D88 Palette_RGB5A3To32  # called by Palette_Convert: per 16-bit entry, expands either 5-5-5 opaque or 3-bit alpha 4-4-4 to four 8-bit channels
+Rend_80149E1C Palette_32ToRGB5A3  # called by Palette_Convert: per 32-bit entry, writes 5-5-5 with the top bit set when the alpha's top three bits are all set, else 3-bit alpha 4-4-4
+Camera_801EB94C NodePool_AllocItem  # takes the head of the free list (growing the pool when empty and allowed), links it into the used list at +0x14, increments the count at +0xC and returns item + 8; NodePool_FreeItem is the inverse
+Camera_801EBAB8 NodePool_Grow  # allocates a block of count * (item size + 8) bytes, links it into the block list at +0x1C and threads its items onto the free list at +0x10
+UI_801EBBE0 NodePool_ForEachUsed  # walks the used list at +0x14 and calls the callback with each item and the user argument until it returns zero
+UI_801EBC74 NodePool_ForEachFree  # walks the free list at +0x10 of the root pool and calls the callback with each item and the user argument until it returns zero
+UI_801EBE74 SortedPairs_Find  # binary search of (key, value) pairs sorted by key; returns the value, or the third argument when not found

@@ -16,8 +16,8 @@ void fn_80151E38(s32 quads, void* verts);                               // 0x801
 void NodePool_FreeItem(void* list, void* item);                               // 0x801EBA20
 void DebugDraw_Arrow(u8* self, u8* node, u8* vec, s32 a, u8 b, f32 c, f32 d);  // 0x801D79D4
 void Beam_Draw(u8* self, u8* node, u8* vec, u32 a, s32 b, f32 c, f32 d);  // 0x801D82AC
-void fn_801EBC74(u8* a, void* fn, u8* entry);                           // 0x801EBC74
-s32  fn_801EBBE0(u8* a, void* fn, s32 entry);                           // 0x801EBBE0
+void NodePool_ForEachFree(u8* a, void* fn, u8* entry);                           // 0x801EBC74
+s32  NodePool_ForEachUsed(u8* a, void* fn, s32 entry);                           // 0x801EBBE0
 
 extern u8*  lbl_805FB81C;                 // 0x805FB81C (list head object)
 extern u8*  lbl_805FB820;                 // 0x805FB820 (list head object)
@@ -158,7 +158,7 @@ void fn_801D81FC(u8* arg0) {
 
 // 0x801DB1AC
 // Walks the table at arg0 (count at +4, base pointer at +0, 0x2C-byte entries) and, for every
-// entry whose tag is not -1, calls fn_801EBC74 and fn_801EBBE0 with the script handler of that tag.
+// entry whose tag is not -1, calls NodePool_ForEachFree and NodePool_ForEachUsed with the script handler of that tag.
 void TemplateTable_Teardown(u8* arg0) {
     u32 count = *(u32*)(arg0 + 0x4);
     u8* base = *(u8**)arg0;
@@ -167,8 +167,8 @@ void TemplateTable_Teardown(u8* arg0) {
         s32 tag = *(s32*)(entry + 0xC);
         if (tag != -1) {
             void* fnp = gScriptFuncs[tag].fn;
-            fn_801EBC74(*(u8**)(entry + 0x4), fnp, entry);
-            fn_801EBBE0(*(u8**)(entry + 0x4), fnp, (s32)(intptr_t)entry);
+            NodePool_ForEachFree(*(u8**)(entry + 0x4), fnp, entry);
+            NodePool_ForEachUsed(*(u8**)(entry + 0x4), fnp, (s32)(intptr_t)entry);
         }
     }
 }

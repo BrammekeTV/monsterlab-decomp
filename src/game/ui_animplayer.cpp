@@ -26,7 +26,7 @@ f32   fn_801AB7F0(u8* a);                                             // 0x801AB
 
 f32   fn_801AB818(u8* a);                                             // 0x801AB818
 
-void* fn_801EB94C(void* p);                                           // 0x801EB94C
+void* NodePool_AllocItem(void* p);                                           // 0x801EB94C
 
 extern const char lbl_803838A0[];   // 0x803838A0 (string)
 
@@ -38,7 +38,7 @@ s32 fn_801AA79C(u8* dst, u8* src);                    // 0x801AA79C
 
 u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0);                                     // 0x801AA898
 
-s32    fn_801AA730(u8* dst, u8* src);                          // 0x801AA730
+s32    UIAnimTrack_SetValue(u8* dst, u8* src);                          // 0x801AA730
 }
 
 extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to UIAnimTrack_FindKeyFrame)
@@ -119,7 +119,7 @@ s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
 
 // 0x801AB950
 // Five UI animation slots: for each slot with a non-zero word, look up the matching
-// animation track (offsets 0x68/0x74/0x80/0x90/0x9C of arg1) and feed it to fn_801AA730.
+// animation track (offsets 0x68/0x74/0x80/0x90/0x9C of arg1) and feed it to UIAnimTrack_SetValue.
 void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(arg0 + i * 4 + 4) != 0) {
@@ -147,7 +147,7 @@ void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
                 break;
             }
             if (temp != NULL) {
-                fn_801AA730(temp, dst);
+                UIAnimTrack_SetValue(temp, dst);
             }
         }
     }
@@ -160,14 +160,14 @@ void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
 // non-negative, otherwise at the description's start time.
 void* UIAnimPlayer_Alloc(void* anim) {
     u8* src = (u8*)anim;
-    u8* dst = (u8*)fn_801EB94C(gUIAnimPlayerPoolA);
+    u8* dst = (u8*)NodePool_AllocItem(gUIAnimPlayerPoolA);
     if (dst == NULL) {
         UIDebugLog(lbl_803838A0);
         return NULL;
     }
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(src + 4 + i * 4) != 0) {
-            u8* track = (u8*)fn_801EB94C(gUIAnimPlayerPoolB);
+            u8* track = (u8*)NodePool_AllocItem(gUIAnimPlayerPoolB);
             if (track == NULL) {
                 UIDebugLog(lbl_803838D0);
                 UIAnimPlayer_Free(dst);
@@ -179,7 +179,7 @@ void* UIAnimPlayer_Alloc(void* anim) {
         }
     }
     if (*(s32*)(src + 0x18) != 0) {
-        u8* listener = (u8*)fn_801EB94C(gUIAnimPlayerPoolC);
+        u8* listener = (u8*)NodePool_AllocItem(gUIAnimPlayerPoolC);
         if (listener == NULL) {
             UIDebugLog(lbl_803838D0);
             UIAnimPlayer_Free(dst);

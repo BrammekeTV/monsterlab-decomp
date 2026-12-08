@@ -16,7 +16,7 @@ u8*    fn_801B3308(void);                               // 0x801B3308
 
 void   PtrListAddUnique(u8* p, u8* q);                       // 0x801B3310
 
-void   fn_801B3378(u8* p, u8* key);                     // 0x801B3378
+void   PtrArray_Remove(u8* p, u8* key);                     // 0x801B3378
 
 void*  MemAllocCounted(s32 n);                              // 0x801D40E0
 
@@ -266,7 +266,7 @@ void UIEngine_ShowCursor(u8* p, s32 show) {
     } else {
         ((void (*)(u8*, s32)) * (void**)(vt + 0x30))(cursor, 2);
         if (fn_801B3308() != NULL) {
-            fn_801B3378(fn_801B3308(), *(u8**)(p + 0x78));
+            PtrArray_Remove(fn_801B3308(), *(u8**)(p + 0x78));
         }
     }
 }

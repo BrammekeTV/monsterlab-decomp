@@ -1578,7 +1578,7 @@ def image_dump(path):
             i32(e + 0x54), ws(e + 0x58, 3), u(e + 0x6C), ptr(u(e + 0x70)), i32(e + 0x74), ps(e + 0x78, 2), sec[e + 0x64:e + 0x6C].hex()))
 
     # Object pools (header slots 0x10 and 0x418) and the nodes of their block, placed as
-    # fn_801EBAB8 places them: first node where an item lands on the pool's alignment.
+    # NodePool_Grow places them: first node where an item lands on the pool's alignment.
     for s in (0x10, 0x418):
         if not slot(s): continue
         p = off(slot(s))
@@ -1592,7 +1592,7 @@ def image_dump(path):
             L.append('poolnode 0x%03x %d %s prev %s next %s' % (s, i, ptr(a), ptr(u(off(a))), ptr(u(off(a) + 4))))
 
     # Screen set database (header slot 0xDC0): UIEngine_LoadUIScreenSet searches the table at
-    # +0x20 by name hash (fn_801EBE74) and reads the zone at +0x44 of the record it finds.
+    # +0x20 by name hash (SortedPairs_Find) and reads the zone at +0x44 of the record it finds.
     rw = lambda x: struct.unpack_from('>I', sec, x)[0]
     db = hb(0xDC0)
     if db:

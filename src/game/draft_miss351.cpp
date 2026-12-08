@@ -10,7 +10,7 @@ void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, 
 s32     TriggerDoAction(void* action, void* a1, void* a2);                                         // 0x801E0054
 
 void    fn_801B3494(s32 word, f32 t);                                                              // 0x801B3494
-void    fn_801EBAB8(u8* pool);                                                                     // 0x801EBAB8
+void    NodePool_Grow(u8* pool);                                                                     // 0x801EBAB8
 
 extern u8     gWorldState[];         // 0x803E6D00
 extern u8     lbl_80478470[];        // 0x80478470 (256 used flags)
@@ -116,7 +116,7 @@ s32 Subtitles_FindIndexAtTime(f32 key) {
 // 0x801EB858
 // Sets up a fixed-block pool at pool: block size is at least 16 and rounded to 8-byte steps,
 // buf is the backing store, and the block count is (size - 4 - blockSize) / stride.
-// Then the free list is initialised by fn_801EBAB8.
+// Then the free list is initialised by NodePool_Grow.
 void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size) {
     s32 b = align;
     s32 a = elemSize;
@@ -135,7 +135,7 @@ void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size) {
     *(s32*)(pool + 0x14) = 0;
     *(s32*)(pool + 0xC) = 0;
     *(s32*)(pool + 0x0) = (s32)((size - 4 - (u32)b) / stride);
-    fn_801EBAB8(pool);
+    NodePool_Grow(pool);
     return pool;
 }
 

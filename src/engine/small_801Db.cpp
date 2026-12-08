@@ -14,11 +14,11 @@ u8*   fn_801D55F8(u8* p, s32 del);                               // 0x801D55F8 (
 u8*   fn_801D2BB8(u8* p, s32 del);                               // 0x801D2BB8 (deleting dtor)
 u8*   RenderObject_Delete(u8* p, s32 del);                               // 0x801D9038 (base deleting dtor, defined below)
 void RenderObject_SetTransform(u8* obj, u8* pos, u8* scale, u8* quat);                               // 0x801D9164
-u8*  fn_80142500(void* p);                                      // 0x80142500
-void  fn_80172E84(u8* obj);                                      // 0x80172E84
-void  fn_80184414(void* a, void* b);                             // 0x80184414
+u8*  TimeStamp_SetNow(void* p);                                      // 0x80142500
+void  SgLight_Refresh(u8* obj);                                      // 0x80172E84
+void  RenderObjectWorld_RemoveModel(void* a, void* b);                             // 0x80184414
 void* fn_801DA758(void* v);                                      // 0x801DA758
-void* fn_801EB94C(void* p);                                      // 0x801EB94C
+void* NodePool_AllocItem(void* p);                                      // 0x801EB94C
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
 void* ObjAlloc(u32 size);                                        // 0x801D4414
 int   SysSprintf(char* buf, const char* fmt, ...);
@@ -73,7 +73,7 @@ static u8* DerivedDelete(u8* p, s32 del, u8* vtbl) {
 void PlayTimeTimer_StaticInit(void) {
     fn_801D55F4(sEngineCtx);
     __register_global_object(sEngineCtx, (void (*)(void*))fn_801D55F8, lbl_8047C5E8);
-    fn_80142500(gPlayTimeTimer);
+    TimeStamp_SetNow(gPlayTimeTimer);
     fn_801D55F0(sEngineCtx2);
     __register_global_object(sEngineCtx2, (void (*)(void*))fn_801D2BB8, lbl_8047C5F4);
 }
@@ -111,7 +111,7 @@ void Mat33_ScaleRows(f32* m, f32* v) {
 
 // 0x801D8ADC
 // Returns a pointer just past the last '\' or '/' in s, or s itself when there is none.
-char* fn_801D8ADC(char* s) {
+char* Path_GetFileName(char* s) {
     s32 n = 0;
     while (s[n] != '\0') n++;
     for (s32 i = n; i >= 0; i--) {
@@ -203,19 +203,19 @@ u8* RenderObjectWorld_Delete(u8* p, s32 del) {
 }
 
 // 0x801DA9C8
-// If the object's pointer at +0x4C is set and other passes fn_801DA758, passes both to fn_80184414.
+// If the object's pointer at +0x4C is set and other passes fn_801DA758, passes both to RenderObjectWorld_RemoveModel.
 void fn_801DA9C8(u8* obj, void* other) {
     if (*(void**)(obj + 0x4c) == NULL || other == NULL) return;
     if (fn_801DA758(other) == NULL) return;
     void* r = fn_801DA758(other);
     void* cur = *(void**)(obj + 0x4c);
     if (cur == NULL) return;
-    fn_80184414(cur, r);
+    RenderObjectWorld_RemoveModel(cur, r);
 }
 
 // 0x801DB32C
 // Looks up hash in a table of 0x2C-byte entries (base at +0, count at +4; key at entry+0).
-// Returns fn_801EB94C(value) for the matching entry's value at entry+4, or NULL.
+// Returns NodePool_AllocItem(value) for the matching entry's value at entry+4, or NULL.
 void* HashTableFind(void* table, u32 hash) {
     u8* t = (u8*)table;
     u32 count = *(u32*)(t + 0x4);
@@ -230,7 +230,7 @@ void* HashTableFind(void* table, u32 hash) {
     if (found == NULL) return NULL;
     void* value = *(void**)(found + 0x4);
     if (value == NULL) return NULL;
-    return fn_801EB94C(value);
+    return NodePool_AllocItem(value);
 }
 
 // 0x801DB91C

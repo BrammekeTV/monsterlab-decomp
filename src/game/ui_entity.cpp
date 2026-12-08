@@ -55,7 +55,7 @@ typedef u8* (*VFnP)(void*);
 extern "C" {
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);   // 0x801D6814
 
-void   fn_80154294(void);                                    // 0x80154294
+void   ShadowDepthTest_Enable(void);                                    // 0x80154294
 
 void   fn_8016FB20(void*);                                   // 0x8016FB20
 
@@ -194,7 +194,7 @@ s32 UIEntity_Update(u8* arg0, f32 farg0) {
 s32 UIEntity_Draw(u8* arg0) {
     if (EntityHandle_Resolve(arg0 + 0x140, 0) != NULL) {
         fn_8016FB20(gMainView);
-        fn_80154294();
+        ShadowDepthTest_Enable();
         *(s32*)((u8*)gMainView + 0x188) = 1;
         CameraSetMatrix(gCamera, (const f32(*)[4])((u8*)gScreenSets + 0x3C));
         void* child = EntityHandle_Resolve(arg0 + 0x140, 0);

@@ -61,7 +61,7 @@ extern "C" void fn_801F59A4(u8* a3) {
 
 // 0x801F5B30
 // Sets the word at +0x10 to 0x18 and clears the word at +0x0.
-extern "C" void fn_801F5B30(u8* a3) {
+extern "C" void MoviePacketBuf_Reset(u8* a3) {
     *(s32*)(a3 + 0x10) = 0x18;
     *(s32*)(a3 + 0x0) = 0;
 }

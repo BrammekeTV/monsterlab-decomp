@@ -15,7 +15,7 @@ void   AXFreeVoice(u8* voice);                                   // 0x80257FA8
 void   AXARTRemoveSound(u8* p);                                            // 0x80264420
 u32    StringHash(const char* s);                                     // 0x801EB704
 int    SysSprintf(char* buf, const char* fmt, ...);
-char*  fn_801D8ADC(char* s);                                          // 0x801D8ADC
+char*  Path_GetFileName(char* s);                                          // 0x801D8ADC
 u8*    TextureCache_FindByName(const char* name);                                 // 0x8016A08C
 s32    fn_801E5F48(u8* pool, const char* name, u32 hash);             // 0x801E5F48
 void*  IdPoolNext(void* pool);                                        // 0x801E6EB0
@@ -208,7 +208,7 @@ u8* SharedTexture_FindOrRegister(char* arg0, s32 arg1) {
     u32 hash = StringHash(arg0);
     SysSprintf(buf, gSirNameFormat, gStrSharedTexture);
     s32 found = fn_801E5F48(gSirLoader, buf, hash);
-    char* name = fn_801D8ADC(arg0);
+    char* name = Path_GetFileName(arg0);
     u8* tex = TextureCache_FindByName(name);
     if (tex != NULL) {
         *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;

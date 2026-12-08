@@ -51,11 +51,11 @@ void fn_8016FB20(void* cam);               // 0x8016FB20
 void CameraStack_Pop(void* cam);               // 0x80170044
 void MainCamera_Reset(void);                    // 0x8012112C
 void fn_800526D0(u8* out);                 // 0x800526D0 (leaf, takes an out matrix)
-void fn_800557B4(u8* out);                 // 0x800557B4
+void Mtx43SetIdentity(u8* out);                 // 0x800557B4
 void Mtx34Copy(u8* dst, const u8* src);  // 0x8005535C
 void fn_80121490(u8* m, f32 a, f32 b, f32 c);   // 0x80121490 (blr)
 void Rend_SetModelMatrix(u8* m);                   // 0x80155724
-u8* fn_80044634(s32 n);                    // 0x80044634
+u8* Rend_AllocDLBytes(s32 n);                    // 0x80044634
 void fn_800446BC(void* cam, s32 v);        // 0x800446BC
 void fn_80121434(u8* v, f32 a, f32 b);     // 0x80121434: texture coords
 void fn_80121440(u8* v, s32 r, s32 g, s32 b, s32 a);   // 0x80121440: packs the vertex colour
@@ -227,11 +227,11 @@ void fn_80121254(u8* arg0) {
     u8 m1[0x30];
     u8 m2[0x30];
     fn_800526D0(m1);
-    fn_800557B4(m2);
+    Mtx43SetIdentity(m2);
     Mtx34Copy(m1, m2);
     fn_80121490(m1, 0.0f, 0.0f, 0.0f);
     Rend_SetModelMatrix(m1);
-    u8* q = fn_80044634(0x60);
+    u8* q = Rend_AllocDLBytes(0x60);
     fn_80121434(q, 0.0f, 1.0f);
     fn_80121440(q, 0xFF, 0xFF, 0xFF, 0xFF);
     fn_8012145C(q, -0.6666667f, -0.5f, 5.0f);

@@ -25,7 +25,7 @@ void  ReactorLightSetLevelColour(u8* p, s32 b);                                 
 void* AstralRift_FindFollowCamera(u8* p);                                         // 0x8009A47C
 void  AstralFollowCamera_AttachTarget(void* a, u8* p);                                // 0x8009E9C0
 u8*   fn_801B3308(void);                                          // 0x801B3308 (global list)
-void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378 (list remove)
+void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378 (list remove)
 extern u8  gScriptCtx[];                                        // 0x803C4298 (level info block)
 extern f32 lbl_805FDBA0;                                          // 0x805FDBA0 (float)
 extern f32 lbl_805FDBC8;                                          // 0x805FDBC8 (float)
@@ -110,7 +110,7 @@ u8* Entity_ReactorLeakHammer_Delete(u8* p, s32 del) {
 // 0x80098D2C
 // Removes this object's list node (key at +0x268) from the global list.
 void Entity_ReactorLeakHammer_Reset(u8* p) {
-    fn_801B3378(fn_801B3308(), p + 0x268);
+    PtrArray_Remove(fn_801B3308(), p + 0x268);
 }
 
 // 0x80098DA8

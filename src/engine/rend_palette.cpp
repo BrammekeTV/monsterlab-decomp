@@ -26,7 +26,7 @@ static inline u32 Pack(u32 a, u32 hi, u32 mid, u32 lo) {
 
 // 0x80149D88
 // GX RGB5A3 -> 32-bit. The third argument is not used.
-extern "C" void fn_80149D88(u32* dst, const u16* src, s32 unused, s32 count) {
+extern "C" void Palette_RGB5A3To32(u32* dst, const u16* src, s32 unused, s32 count) {
     (void)unused;
     for (; count > 0; count--) {
         u32 c = *src++;
@@ -50,7 +50,7 @@ extern "C" void fn_80149D88(u32* dst, const u16* src, s32 unused, s32 count) {
 // 0x80149E1C
 // 32-bit -> GX RGB5A3: opaque when the top three alpha bits are all set. The third argument is
 // not used.
-extern "C" void fn_80149E1C(u16* dst, const u32* src, s32 unused, s32 count) {
+extern "C" void Palette_32ToRGB5A3(u16* dst, const u32* src, s32 unused, s32 count) {
     (void)unused;
     for (; count > 0; count--) {
         u32 c = *src++;
@@ -113,7 +113,7 @@ extern "C" void Palette_Convert(void* dst, s32 dstFmt, const void* src, s32 srcF
         }
         break;
     case 6:
-        fn_80149D88(tmp, s16, 0, count);
+        Palette_RGB5A3To32(tmp, s16, 0, count);
         break;
     case 7:
     case 8:
@@ -167,7 +167,7 @@ extern "C" void Palette_Convert(void* dst, s32 dstFmt, const void* src, s32 srcF
         }
         break;
     case 6:
-        fn_80149E1C(d16, tmp, 0, count);
+        Palette_32ToRGB5A3(d16, tmp, 0, count);
         break;
     case 7:
     case 8:

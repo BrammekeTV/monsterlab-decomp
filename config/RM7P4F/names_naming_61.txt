@@ -1,0 +1,38 @@
+# naming_61: names from reading the code/asm (old new  # evidence)
+UI_8000B924 ScriptCtx_RequestPause  # called by GameFlowPauseGame on gScriptCtx: sets the pause-pending bit, clears the resume bit, ORs the reason mask into +0x14C and stores the argument at +0x150
+UI_8000B964 ScriptCtx_RequestResume  # called by GameFlowResumeGame and the Clear*Error functions on gScriptCtx: clears the reason bits, sets the resume-pending bit and clears the pause bit
+View_80054484 Vec3Add  # out = a + b on three floats
+View_8005C158 Vec3NormalizeInto  # out = in scaled by the reciprocal square root of its squared length
+View_80082BE0 Vec4FromVec3ZeroW  # copies x, y, z and stores constant 0.0 in w
+View_80082F68 Vec4Negate  # out = -in on four floats
+View_8016EB0C Vec3FromXY  # stores the two float arguments in x and y and constant 0.0 in z
+Spawn_80062F58 Entity_UnregisterOnDespawn  # called by the Character/Projectile/Prop/TriggerZone despawn functions: asks vtable slot 0xB8 for the handle owner and calls Game_UnregisterHandle on it
+Camera_800DB844 AngleShortestDelta  # returns b - a when its magnitude is below pi, otherwise 2*pi - |b - a| with the sign flipped when b > a
+UI_801330D4 World_SetZoneSlot  # called by OnZoneScreensLoaded on gWorldState: stores the zone pointer in the slot array at +0x14
+UI_801330E4 World_ClearZoneSlot  # called by World_InitZoneSlot: clears the one of the three slots at +0x14 whose zone has the same id (+0x18)
+LabBooks_80172E84 SgLight_Refresh  # called by LightSetColor and SgInitDefaultLight after changing a light: recomputes the three floats at +0x2C from the colour at +0x44 and the attenuation at +0x54
+Spawn_80172F70 SgLight_Create  # called by SgInitDefaultLight: allocates a light from gSgMem, copies the name string, stores the type and default colour/attenuation
+Spawn_80173164 SgLight_Destroy  # called by DefaultLight_Release and RenderObjectLight_Release: removes the light from its world, clears its first word and frees it through gSgMem
+Save_801731C8 SgList_Remove  # unlinks a node (next, prev, owner) from its owner's intrusive list and decrements the owner's count
+Spawn_8017323C SgList_Append  # if the node has no owner, links it at the tail of the list and increments the count
+Spawn_801842B0 RenderObjectWorld_FromModelList  # returns the world that owns a model list (pointer - 4), or null
+Spawn_801842C8 RenderObjectWorld_FromLightList  # returns the world that owns a light list (pointer - 0x10), or null
+fn_80184314 RenderObjectWorld_AddModelEx  # moves a model's node at +0xB8 into the world's model list at +4 and sets or clears model flag 4 from the third argument, keeping the count at +0x38
+fn_8018430C RenderObjectWorld_AddModel  # calls RenderObjectWorld_AddModelEx with flag 0
+Spawn_80184414 RenderObjectWorld_RemoveModel  # called by RenderObjectModel_Teardown: if the model is in this world, unlinks its node at +0xB8 and decrements the count at +0x38 when flag 4 is set
+Spawn_80184490 RenderObjectWorld_AddLightEx  # moves a light's node at +4 into the world's light list at +0x10 and sets or clears light flag 4 from the third argument, keeping the count at +0x3C
+Spawn_80184488 RenderObjectWorld_AddLight  # calls RenderObjectWorld_AddLightEx with flag 0
+Spawn_80184590 RenderObjectWorld_RemoveLight  # if the light is in this world, unlinks its node at +4 and decrements the count at +0x3C when flag 4 is set
+Spawn_80063388 LightCreate  # creates a type 1 light with SgLight_Create and sets flag 8 when the argument is zero
+Spawn_800634D0 LightRemoveFromWorld  # if the light is in a world, calls RenderObjectWorld_RemoveLight on it
+Spawn_80063520 LightDestroy  # null check, then tail-calls SgLight_Destroy
+Spawn_80063530 LightSetColorRGBA  # creates the light when null, copies four floats to the colour at +0x44 and calls SgLight_Refresh (same fields as LightSetColor)
+Spawn_8006359C LightSetRange  # creates the light when null; for a positive range stores attenuation (1, 0, 5/range) at +0x54 and calls SgLight_Refresh
+Spawn_801C3E7C EffectTable_FreeTrail  # frees the item into the pool at definition +0x78; called by GrowJuiceProjectile_ReleaseTrails and on the object that EffectTrail_Restart resets
+Spawn_801C3E88 EffectTable_FreeBeam  # frees the item into the pool at definition +0x7C; called by StopLaser and on the object that EffectBeam_SetEndpoints fills
+Spawn_801C3E94 EffectTable_StopTrail  # called by CharacterBase_Release/Deactivate on the character trail: sets flag bits 2 and 8, the bit that EffectTrail_Restart clears
+Spawn_801C42A8 EffectTrail_Restart  # unless already active, clears the 0x300-byte point buffer and the 0x80-byte block and the count; then sets the active bit, clears the stopped bit and resets the timers
+Spawn_801C5AAC EffectBeam_Init  # stores the definition pointer, zero flags, default floats and the definition colour for both ends
+Spawn_801C5C60 EffectBeam_Start  # called by StartLaser: sets the active bit and clears the stopped bit
+Spawn_801C5C74 EffectBeam_SetEndpoints  # called by Prop_UpdateLocatorBeams: copies the start point to +0x14 and +0x44 and the end point to +0x2C and +0x5C
+UI_801B3378 PtrArray_Remove  # finds the pointer in a (count, data) array, shifts the later entries down, decrements the count and nulls the freed slot

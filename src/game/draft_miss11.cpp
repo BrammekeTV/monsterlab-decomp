@@ -336,7 +336,7 @@ u8* fn_8019BF64(u8* widget, u32 hash) {
 // 0x801FFC04
 // Clamps v to [0, 1]; if the lbl_805FBAF8 flag is set stores it in lbl_805FBAF0, otherwise
 // passes it on to Audio_SetMasterVolume.
-void fn_801FFC04(u8* audio, f32 v) {
+void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
     (void)audio;   // r3 is not used by the original
     f32 c;
     if (v < 0.0f) c = 0.0f;

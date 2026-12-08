@@ -67,7 +67,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); /
 
 u8*   Challenge_Delete(u8* p, s32 del);                                     // 0x800216B8
 
-void  fn_801B3378(u8* p, u8* key);                                     // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                     // 0x801B3378
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                                     // 0x801F6238
 
@@ -358,8 +358,8 @@ u8* TomatoSlap_Construct(u8* p) {
 u8* TomatoSlap_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_80358218;
-        fn_801B3378(fn_801B3308(), arg0 + 0x868);
-        fn_801B3378(fn_801B3308(), arg0 + 0x3E4);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x868);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x3E4);
         ScreenspacePositionDetector_Delete(arg0 + 0x868, -1);
         AxialDirectionSpikeRecognizer_Delete(arg0 + 0x3E4, -1);
         __destroy_arr(arg0 + 0x90, (void (*)(void*, s32))TomatoSlapMob_Delete, 0x34, 7);

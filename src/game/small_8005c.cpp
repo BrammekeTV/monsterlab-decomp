@@ -7,7 +7,7 @@
 extern "C" {
 // Globals
 extern f32 lbl_805FD300;          // float constant (used as the 'zero' threshold)
-extern f32 lbl_805FD304;          // float constant (used as the 'one' value in fn_800557B4)
+extern f32 lbl_805FD304;          // float constant (used as the 'one' value in Mtx43SetIdentity)
 extern u8  gParticleEffectMgr[];        // effect manager
 
 // Callees (declared where they are defined elsewhere, or first referenced here)
@@ -17,7 +17,7 @@ void   operator_delete(void* p);                               // 0x801D426C
 s32 TriggerDoAction(void* action, void* a1, void* a2);      // 0x801E0054 (three arguments in the asm)
 u32    AttachedEffects_FindRecord(u8* p, u32 hash);                           // 0x801EC880
 void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);                            // 0x801ECFA0
-void   fn_801C83AC(u8* mgr, u8* item);                         // 0x801C83AC
+void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                         // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
 void* CollisionPrimitive_Delete(u8* arg0, s32 arg1);                         // 0x801ACCA0
 void   CharacterAttackCollide(u8* obj, u8* other, s32 flag);              // 0x80055E38
@@ -42,7 +42,7 @@ extern "C" void* fn_80053BF0(u8* p) {
 
 // 0x80054484
 // out = a + b, componentwise on three floats.
-extern "C" void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b) {
+extern "C" void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
     out->z = a->z + b->z;
@@ -96,7 +96,7 @@ extern "C" void CharacterGetTotalVelocity(Vec3* out, u8* c) {
 // 0x800557B4
 // Resets a 0x30-byte block to three rows of (lbl_805FD304, lbl_805FD300, lbl_805FD300,
 // lbl_805FD300).
-extern "C" void fn_800557B4(u8* out) {
+extern "C" void Mtx43SetIdentity(u8* out) {
     for (s32 row = 0; row < 3; row++) {
         f32* r = (f32*)(out + row * 0x10);
         r[0] = lbl_805FD304;
@@ -186,13 +186,13 @@ extern "C" void CharacterHideQuestGiverEffect(u8* self, s32 clear) {
 }
 
 // 0x800598E8
-// If self+0x15C holds an item, hands it to the effect manager gParticleEffectMgr (fn_801C83AC
+// If self+0x15C holds an item, hands it to the effect manager gParticleEffectMgr (ParticleEffectMgr_ReleaseGroup
 // when flag != 0, else fn_801C849C) and clears the slot.
 extern "C" void CharacterRemoveParticleEffect(u8* self, s32 flag) {
     u8* item = *(u8**)(self + 0x15C);
     if (item != 0) {
         if (flag != 0) {
-            fn_801C83AC(gParticleEffectMgr, item);
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         } else {
             fn_801C849C(gParticleEffectMgr, item);
         }

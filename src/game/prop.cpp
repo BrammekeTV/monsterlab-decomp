@@ -75,7 +75,7 @@ void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);                   // 0x80145
 
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 
-void  fn_801C5C74(u8* obj, f32* a, f32* b);                           // 0x801C5C74
+void  EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b);                           // 0x801C5C74
 
 void  fn_801C5CC0(u8* obj, f32* a, f32* b);                           // 0x801C5CC0
 
@@ -837,7 +837,7 @@ void Prop_UpdateLocatorBeams(u8* self) {
             f32 hz = n.z * 0.25f;
             f32 a[3] = { p[0] + hx, p[1] + hy, p[2] + hz };
             f32 b[3] = { p[0] - hx, p[1] - hy, p[2] - hz };
-            fn_801C5C74(gLaserEffects[i], a, b);
+            EffectBeam_SetEndpoints(gLaserEffects[i], a, b);
             f32 a2[3] = { end[0] + hx, end[1] + hy, end[2] + hz };
             f32 b2[3] = { end[0] - hx, end[1] - hy, end[2] - hz };
             fn_801C5CC0(gLaserEffects[i], a2, b2);

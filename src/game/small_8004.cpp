@@ -216,7 +216,7 @@ u8* HudPowerMeter_Delete(u8* p, s32 del) {
 
 // 0x80044634
 // Carves a 32-byte aligned block from the pool (sRendDLCapacity offset, sRendDLBytesLeft remaining, base sRendDLCursor).
-u8* fn_80044634(s32 n) {
+u8* Rend_AllocDLBytes(s32 n) {
     s32 sz = (n + 31) & ~31;
     if (sRendDLBytesLeft < sz) fn_8014E3EC(sz);
     s32 old = sRendDLCapacity;

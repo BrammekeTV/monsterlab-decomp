@@ -11,11 +11,11 @@ void   EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   /
 
 s32    TriggerDoAction(void* action, void* a1, void* a2);   // 0x801E0054
 
-void   fn_80062F58(u8* p, s32 mode);   // 0x80062F58
+void   Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void   SpawnTableStartRespawnTimer(u8* arg);   // 0x800D7394
 
-void   fn_801C3E94(u8* mgr, u8* obj);   // 0x801C3E94 (asm ignores r3, ors 0xA into obj + 4)
-void   fn_801C83AC(u8* mgr, u8* item);   // 0x801C83AC
+void   EffectTable_StopTrail(u8* mgr, u8* obj);   // 0x801C3E94 (asm ignores r3, ors 0xA into obj + 4)
+void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);   // 0x801C83AC
 void   fn_801E839C(u8* p);   // 0x801E839C
 u32    AttachedEffects_FindRecord(u8* p, u32 hash);   // 0x801EC880
 void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);   // 0x801ECFA0
@@ -67,7 +67,7 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
     if (*(u32*)(inner + 0x20) & 0x20000) return;
     u8* item = *(u8**)(p + 0x15C);
     if (item != NULL) {
-        fn_801C83AC(gParticleEffectMgr, item);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         *(u8**)(p + 0x15C) = NULL;
     }
     s32 hi = (s32)AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);
@@ -75,13 +75,13 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
     u8* owner = *(u8**)(p + 0x9C);
     if (owner != NULL && ((*(u32*)(owner + 0x84) >> 27) & 0xF)) TriggerDoAction(owner + 0x84, p, NULL);
     if ((*(u32*)(p + 0x54) >> 27) & 0xF) TriggerDoAction(p + 0x54, p, NULL);
-    fn_80062F58(p, mode);
+    Entity_UnregisterOnDespawn(p, mode);
     if (mode == 0) return;
     u8* owner2 = *(u8**)(p + 0x9C);
     for (s32 i = 0; i < *(s32*)(owner2 + 0x114); i++) {
         u8* slot = *(u8**)(p + 0x81C + i * 4);
         if (slot != NULL) {
-            fn_801C3E94(gEffectTable, slot);
+            EffectTable_StopTrail(gEffectTable, slot);
             *(u8**)(p + 0x81C + i * 4) = NULL;
         }
     }

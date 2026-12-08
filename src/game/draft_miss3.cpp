@@ -25,7 +25,7 @@ s32   fn_800517C0(void);                                          // 0x800517C0
 
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 u8*   fn_801B3308(void);                                          // 0x801B3308
-void  fn_801B3378(u8* p, u8* key);                                // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
 void  fn_801B75AC(void* p);                                       // 0x801B75AC
 void  EffectItem_Detach(u8* item, u8* mgr);                             // 0x801C7E9C
 
@@ -116,7 +116,7 @@ void ControlsUnlock(void* player) {
     for (s32 i = 0; i < 2; i++) {
         u8* lock = *(u8**)(p + 0xC64 + i * 4);
         if (lock != NULL) {
-            fn_801B3378(fn_801B3308(), lock);
+            PtrArray_Remove(fn_801B3308(), lock);
             u8* obj = *(u8**)(p + 0xC64 + i * 4);
             if (obj != NULL) (*(VFnThisDel*)(*(u8**)obj + 0x8))(obj, 1);
             *(u8**)(p + 0xC64 + i * 4) = NULL;
@@ -286,7 +286,7 @@ void EntitySyncTransform(void* entity, void* xform) {
 // 0x801C83AC
 // Removes an effect group (item) from the effect manager once none of its members are alive:
 // notifies each member, unlinks it, clears the members' back references and drops the group.
-void fn_801C83AC(u8* mgr, u8* item) {
+void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item) {
     if (item == NULL) return;
     for (s32 i = 0; i < *(s32*)(item + 0xC); i++) {
         u8* m = *(u8**)(item + 0x14 + i * 4);
@@ -307,7 +307,7 @@ void fn_801C83AC(u8* mgr, u8* item) {
 }
 
 // 0x801C849C
-// Like fn_801C83AC, but only notifies members whose definition flag (bit 8 of +0x1A8) is set, and
+// Like ParticleEffectMgr_ReleaseGroup, but only notifies members whose definition flag (bit 8 of +0x1A8) is set, and
 // instead of dropping the group it marks it finished (+8) and flags each member with 4.
 void fn_801C849C(u8* mgr, u8* item) {
     if (*(u8*)(item + 0x8) != 0) return;

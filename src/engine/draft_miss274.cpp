@@ -11,7 +11,7 @@ extern "C" {
 u32   RandomU32(void);                                           // 0x80143460
 f32   cosf(f32 x);                                               // 0x8033EC98 (MSL)
 void  fn_801542DC(void);                                         // 0x801542DC
-void  fn_80172E84(u8* obj);                                      // 0x80172E84
+void  SgLight_Refresh(u8* obj);                                      // 0x80172E84
 void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);              // 0x80195A58
 s32   UIRenderModule_BeginFrame(void* gx);                                     // 0x8019600C
 s32   UIRenderModule_EndFrame(void* gx);                                     // 0x801960E4
@@ -120,7 +120,7 @@ void fn_801D9B34(u8* arg0, f32 farg0) {
             *(f32*)(tgt + 0x48) = oy;
             *(f32*)(tgt + 0x4C) = oz;
             *(f32*)(tgt + 0x50) = ow;
-            fn_80172E84(tgt);
+            SgLight_Refresh(tgt);
         }
 
         f31 = *(f32*)(arg0 + 0xA8);
@@ -136,7 +136,7 @@ void fn_801D9B34(u8* arg0, f32 farg0) {
                 *(f32*)(tgt + 0x54) = 1.0f;
                 *(f32*)(tgt + 0x58) = 0.0f;
                 *(f32*)(tgt + 0x5C) = rate;
-                fn_80172E84(tgt);
+                SgLight_Refresh(tgt);
             }
         }
 
@@ -167,7 +167,7 @@ void fn_801D9B34(u8* arg0, f32 farg0) {
             *(f32*)(tgt + 0x48) = *(f32*)(arg0 + 0x7C) * b + *(f32*)(arg0 + 0x6C) * ib;
             *(f32*)(tgt + 0x4C) = *(f32*)(arg0 + 0x80) * b + *(f32*)(arg0 + 0x70) * ib;
             *(f32*)(tgt + 0x50) = 0.0f;
-            fn_80172E84(tgt);
+            SgLight_Refresh(tgt);
         }
 
         if (*(f32*)(arg0 + 0xA8) > 0.0f) {
@@ -181,7 +181,7 @@ void fn_801D9B34(u8* arg0, f32 farg0) {
                 f32 rate = 5.0f / v;
                 *(f32*)(tgt + 0x58) = 0.0f;
                 *(f32*)(tgt + 0x5C) = rate;
-                fn_80172E84(tgt);
+                SgLight_Refresh(tgt);
             }
         }
 

@@ -19,7 +19,7 @@ void  fn_80334458(void* obj, s32 x, s32 y);                      // 0x80334458
 s32   fn_80334290(void* obj);                                    // 0x80334290
 void  fclose(void* obj);                                    // 0x80333B60
 void  DVDClose(u8* p);                                        // 0x8024F494
-u8*   fn_80142500(void* p);                                      // 0x80142500
+u8*   TimeStamp_SetNow(void* p);                                      // 0x80142500
 void  PadReg_ApplyUpdateList(void);                                         // 0x801472A8
 void  Pad_PollRemotes(void);                                    // 0x801479D0
 void  WPADDisconnect(s32 a, s32 b);                                 // 0x802727E0
@@ -136,7 +136,7 @@ s32 DvdStream_Seek(u8* p, s32 mode, s32 val) {
 // 0x80146EEC
 // Init: sets up the sub-block at +0xA8 and claims the shared slot lbl_805FB488 (error code if already held).
 u8* fn_80146EEC(u8* p) {
-    fn_80142500(p + 0xa8);
+    TimeStamp_SetNow(p + 0xa8);
     if (lbl_805FB488 != 0) {
         *(s32*)(p + 0x8) = -0xe;
         *(s32*)(p + 0x4) = -2;
@@ -264,7 +264,7 @@ void Rend_ClearShadowMaskBit(s32 idx) {
 // 0x801494B4
 // Sends a fixed block of GX command words: a 0x10 header, two halfwords, then three rows of
 // 1.0f and four zero words, followed by a final 1.0f and a zero word.
-void fn_801494B4(void) {
+void Rend_LoadIdentityPostTexMtx(void) {
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 0xb;
     GXWGFifo._u16 = 0x500;
@@ -285,7 +285,7 @@ void fn_801494B4(void) {
 // 0x8014950C
 // Writes a two-word BP-style register update (0xFE000090 header) with the fields a and b packed into the
 // second word.
-void fn_8014950C(s32 a, s32 b) {
+void Rend_SetTex0Filter(s32 a, s32 b) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE000090;
     GXWGFifo._u8 = 0x61;

@@ -8,13 +8,13 @@ extern "C" {
 
 void QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);         // 0x80145EE8
 
-u32 fn_80044C0C(void);
+u32 Rend_EnableBlend(void);
 
-void fn_8014950C(s32 a, s32 b);                                         // 0x8014950C
+void Rend_SetTex0Filter(s32 a, s32 b);                                         // 0x8014950C
 void GX_ResendVertexDesc(void);                                                 // 0x80149594
 void fn_8015846C(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u8 a11, u32 a12, u32 a13);                             // 0x8015846C
-void fn_80158BC4(s32 extra);                                            // 0x80158BC4
+void Rend_EnsureDisplayListRoom(s32 extra);                                            // 0x80158BC4
 void fn_80158C34(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
                  u32 a11, u32 a12);                                     // 0x80158C34
 void fn_80158C94(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
@@ -146,8 +146,8 @@ void ScreenCapture_SetupGX(void) {
     s32 bufSize;
     s32 tbl[6];
 
-    fn_80158BC4(0x7800);
-    fn_8014950C(0, 0);
+    Rend_EnsureDisplayListRoom(0x7800);
+    Rend_SetTex0Filter(0, 0);
     // The original passes &lbl_805FB598 as r3 to the fn_80158xxx BP helpers; they ignore it.
     fn_8015846C(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     fn_80158C34(0, 0, 0, 1, 1, 0, 0, 0, 0, 7);
@@ -166,7 +166,7 @@ void ScreenCapture_SetupGX(void) {
     u8* alt = lbl_8040ACB0 + flip * 0x60;
     ScreenCapture_LoadImageSampler(alt, 1, 1);
     fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
-    fn_80044C0C();
+    Rend_EnableBlend();
     fn_80159058();
     ScreenCapture_LoadImageSampler(lbl_8040AC50 + 0x20, 0, 0);
     fn_801584E8(lbl_8040AC50 + 0x20, 0);

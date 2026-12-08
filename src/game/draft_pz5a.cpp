@@ -20,7 +20,7 @@ s32    PadButtonReleasedEdge(s32 button);                                    // 
 s32    PadChannelState_Get(s32 chan);                                      // 0x801481FC
 void   Rend_NextDisplayList(void);                                          // 0x8014DE68
 void    fn_80151644(s32 a, s32 b, u8* quad);                        // 0x80151644
-void   fn_80154318(void);                                          // 0x80154318
+void   ShadowDepthWrite_Enable(void);                                          // 0x80154318
 extern "C++" void ShadowDepthWrite_Disable(void);                                          // 0x80154358
 s32    DisplayList_BytesWritten(void* dl);                                      // 0x8015BA30
 s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
@@ -31,7 +31,7 @@ void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
 u8*    WaypointRef_GetRecord(u8* key);                                       // 0x801C6BCC
 void   fn_801CA7B0(u32 mode);                                      // 0x801CA7B0
 s32    fn_801E9678(void* list, void* handle);                      // 0x801E9678
-void*  fn_801EB94C(void* p);                                       // 0x801EB94C
+void*  NodePool_AllocItem(void* p);                                       // 0x801EB94C
 void*  World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
 void*  EventPost(s32 id, void* sender);                            // 0x801F3918
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -282,7 +282,7 @@ void fn_801B3C20(u8* arg0, u8* arg1) {
         if (fn != NULL) fn(item);
         u32 value = *(u32*)(*(u8**)(arg0 + 0x64) + 0xD0);
         if (value != 0) {
-            u32* slot = (u32*)fn_801EB94C(*(void**)(arg1 + 8));
+            u32* slot = (u32*)NodePool_AllocItem(*(void**)(arg1 + 8));
             if (slot != NULL) {
                 *slot = value;
                 *(u8**)(arg1 + 4) = (u8*)slot;
@@ -589,7 +589,7 @@ void fn_801BF714(u8* node) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
-    fn_80154318();
+    ShadowDepthWrite_Enable();
     GxBp(0xFE000FE0);
     GxBp(0x410004A0);
     gGXShadowFlags |= 8;

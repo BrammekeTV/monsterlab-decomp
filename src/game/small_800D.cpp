@@ -12,7 +12,7 @@ void  GestureTest_Unregister(u8* p);                                            
 void  GestureTest_Init(u8* p);                                              // 0x800D0DC0
 void PathRecordCopy(u8* arg0, u8* arg1);                                              // 0x800D5008
 void  fn_800D50C4(u8* p);                                              // 0x800D50C4
-void  fn_801C83AC(u8* mgr, u8* item);                                  // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                  // 0x801C83AC
 void  PathBindNode(u8* holder, u8* obj, u8* data);                      // 0x800D5110
 }
 
@@ -223,7 +223,7 @@ void PathKillNodeEffect(u8* p, u32 key) {
     if (item == 0) return;
     u8* sub = *(u8**)(item + 0x4);
     if (key != *(u32*)sub) return;
-    fn_801C83AC(gParticleEffectMgr, item);
+    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
     rec = *(u8**)p;
     data = *(u8**)(rec + 0x14);
     *(void**)(data + 0x50) = 0;

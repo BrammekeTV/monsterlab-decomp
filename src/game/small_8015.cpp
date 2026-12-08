@@ -38,7 +38,7 @@ static void GxBpWrite(u32 value) {
 
 // 0x80154294
 // One-shot: when the flag is clear, sets it and sends two BP writes (the second carries gShadowDepthWrite).
-extern "C" void fn_80154294(void) {
+extern "C" void ShadowDepthTest_Enable(void) {
     if (gShadowDepthTest != 0) return;
     gShadowDepthTest = 1;
     u32 v = gShadowDepthWrite;
@@ -55,10 +55,10 @@ extern "C" void fn_801542DC(void) {
     GxBpWrite(0x40000000);
 }
 
-extern "C" void fn_80154318(void);
+extern "C" void ShadowDepthWrite_Enable(void);
 // 0x80154318
 // Sets gShadowDepthWrite to 1; if the flag is set, sends two BP writes.
-extern "C" void fn_80154318(void) {
+extern "C" void ShadowDepthWrite_Enable(void) {
     u8 flag = gShadowDepthTest;
     gShadowDepthWrite = 1;
     if (flag == 0) return;
@@ -118,7 +118,7 @@ void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s
 // 0x80158BC4
 // Checks the render budget for display-list record gViewportIndex; if over, flushes and runs the
 // budget-exceeded path.
-void fn_80158BC4(s32 extra) {
+void Rend_EnsureDisplayListRoom(s32 extra) {
     s32 used = DisplayList_BytesWritten(sRendDLs + gViewportIndex * 0x94) + extra;
     if (used + 0x10C0 > gFrameBudget) {
         Rend_NextDisplayList();

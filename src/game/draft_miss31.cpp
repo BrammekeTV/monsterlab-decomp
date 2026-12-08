@@ -13,7 +13,7 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-void  fn_8000B7A8(u8* p, s32 a, s32 b);                          // 0x8000B7A8
+void  GameFlow_RequestLevelChange(u8* p, s32 a, s32 b);                          // 0x8000B7A8
 
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
@@ -32,7 +32,7 @@ void  UIWidgetWalkTree(void* obj, void* cb, void* arg);               // 0x8019B
 s32   fn_80199094(void* obj);                                    // 0x80199094
 s32   fn_80199100(void* obj);                                    // 0x80199100
 
-void  fn_801C83AC(u8* mgr, u8* item);                            // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                            // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 s32   MemOwnsPointer(void* p);                                      // 0x801D4790
@@ -220,7 +220,7 @@ void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate) {
     u8* slot = *(u8**)(p + 0x4) + off + so;
     u8* item = *(u8**)(slot + 0x88);
     if (item != NULL) {
-        if (immediate != 0) fn_801C83AC(gParticleEffectMgr, item);
+        if (immediate != 0) ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         else fn_801C849C(gParticleEffectMgr, item);
         *(s32*)(*(u8**)(p + 0x4) + off + so + 0x88) = 0;
         *(s32*)(*(u8**)(p + 0x4) + off + so + 0x68) = 0;
@@ -261,7 +261,7 @@ void LoadLevel(u32 a0) {
             void* w = ScreenSetFindWidget(set, 0xBEF77BAEu);
             if (ScreenSet_HasScreen(set, w) != 0) UIScreenSet_RemoveWidget((u8*)set, (u8*)w);
         }
-        fn_8000B7A8(gScriptCtx, level, 0);
+        GameFlow_RequestLevelChange(gScriptCtx, level, 0);
     }
 }
 

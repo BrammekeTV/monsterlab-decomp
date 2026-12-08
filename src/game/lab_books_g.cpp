@@ -23,7 +23,7 @@ s32         BadgesBook_GetBadgeDescription(u8* p, s32 a);   // 0x8011CFF4 (badge
 const char* BadgesBook_GetCurrentTypeName(u8* p);          // 0x8011D038 (current badge type name)
 char*       BadgesBook_GetBadgesEarned(u8* p);          // 0x8011D150 (formats earned/total, returns the buffer)
 const char* CreaturesBook_GetMonsterName(u8* p);          // 0x80117970 (monster name)
-void        fn_80172E84(u8* obj);        // 0x80172E84 (light colour update)
+void        SgLight_Refresh(u8* obj);        // 0x80172E84 (light colour update)
 }
 
 extern "C" {
@@ -127,7 +127,7 @@ void LightSetColor(u8* light, f32 r, f32 g, f32 b) {
     *(f32*)(light + 0x48) = g;
     *(f32*)(light + 0x4C) = b;
     *(f32*)(light + 0x50) = lbl_805FFF90;
-    fn_80172E84(light);
+    SgLight_Refresh(light);
 }
 
 }  // extern "C"

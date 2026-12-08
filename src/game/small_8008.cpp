@@ -117,7 +117,7 @@ void BrainChunk_SetState(u8* obj, s32 idx) {
 
 // 0x80082F68
 // Writes the negation of a 4-float vector.
-void fn_80082F68(f32* out, f32* in) {
+void Vec4Negate(f32* out, f32* in) {
     out[0] = -in[0];
     out[1] = -in[1];
     out[2] = -in[2];

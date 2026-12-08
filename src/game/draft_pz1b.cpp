@@ -7,7 +7,7 @@ void*  MemAllocDefault(u32 size);                              // 0x801D4650
 s32    fn_8019555C(u8* list);                                  // 0x8019555C
 
 u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
-void*  fn_801EB94C(void* p);                                   // 0x801EB94C
+void*  NodePool_AllocItem(void* p);                                   // 0x801EB94C
 void   fn_801EBDF0(u8* list, u8* node);                        // 0x801EBDF0
 s32 fn_801EE46C(u8* arg0, const char* name);                    // 0x801EE46C
 void ReadCursor_Free(u8* arg0);                      // 0x801EE4B8
@@ -48,7 +48,7 @@ u8* DebugMenu_Construct(u8* obj) {
 // at +0x64 if none is set, copies the name twice (at node and node+0x60) and stores six
 // pointers at node+0xC0..0xD4.
 void DebugMenu_AddEntry(u8* obj, const char* name, u8* a2, u8* a3, u8* a4, u8* a5, u8* a6, u8* a7) {
-    u8* node = (u8*)fn_801EB94C(*(void**)(obj + 0x60));
+    u8* node = (u8*)NodePool_AllocItem(*(void**)(obj + 0x60));
     if (node != NULL) {
         if (*(void**)(obj + 0x64) == NULL) {
             *(void**)(obj + 0x64) = node;

@@ -11,7 +11,7 @@ void  StickRead(s32 channel, f32* x, f32* y);                // 0x80147704
 
 u8*   Experiment_ApplyLevelCamera(void);                                     // 0x80073454 (camera/frustum block; planes at +0xC0)
 
-f32   fn_800DB844(f32 a, f32 b);                             // 0x800DB844
+f32   AngleShortestDelta(f32 a, f32 b);                             // 0x800DB844
 void  FollowCamera_SetState(u8* p, s32 mode);                          // 0x800E03F0
 void  fn_800E084C(u8* p);                                    // 0x800E084C
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);  // 0x80146180
@@ -152,7 +152,7 @@ static f32 WrapAngle(f32 a) {
 
 // Limits the shortest-angle step toward `to` to maxStep.
 static f32 LimitedStep(f32 from, f32 to, f32 maxStep) {
-    f32 d = fn_800DB844(from, to);
+    f32 d = AngleShortestDelta(from, to);
     if (fabsf(d) > maxStep) d *= maxStep / fabsf(d);
     return d;
 }
@@ -164,11 +164,11 @@ extern "C" {
 // stick and steers yaw/pitch (+0x5C/+0x64/+0x68); then derives the look vector (+0xC, +0x98).
 void fn_800E0C70(u8* arg0, f32 dt) {
     if (*(u8*)(arg0 + 0x60) != 0) {
-        f32 step = fn_800DB844(*(f32*)(arg0 + 0x58), *(f32*)(arg0 + 0x5c));
+        f32 step = AngleShortestDelta(*(f32*)(arg0 + 0x58), *(f32*)(arg0 + 0x5c));
         f32 lim = 5.0f * dt;
         if (fabsf(step) > lim) {
             step *= lim / fabsf(step);
-        } else if (fabsf(fn_800DB844(*(f32*)(arg0 + 0x4c), *(f32*)(arg0 + 0x5c))) < 0.017453292f) {
+        } else if (fabsf(AngleShortestDelta(*(f32*)(arg0 + 0x4c), *(f32*)(arg0 + 0x5c))) < 0.017453292f) {
             *(u8*)(arg0 + 0x60) = 0;
             FollowCamera_SetState(arg0, 0);
         }

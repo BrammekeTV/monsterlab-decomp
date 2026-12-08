@@ -20,7 +20,7 @@ void  Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);        // 0x8005322
 void  fn_80052638(void);                                         // 0x80052638 (empty leaf)
 void  fn_8005263C(f32* q);                                          // 0x8005263C (quat identity)
 
-void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);         // 0x80054484
+void  Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);         // 0x80054484
 void   ScalarSub(f32* out, f32* a, f32* b);                        // 0x800544B8 (out = a - b)
 void  ScalarSetOne(f32* out);                                        // 0x800544CC (out = 1.0f)
 void  QuatRotateVec3(u8* out, u8* q, u8* v);                           // 0x80054650
@@ -33,14 +33,14 @@ void  fn_80082F0C(u8* a3, f32 f1);                                  // 0x80082F0
 
 void  fn_80139684(u8* world, f32* pos, f32* out, f32 t);            // 0x80139684
 
-void  fn_8016EB0C(u8* a3, f32 f1, f32 f2);                          // 0x8016EB0C
+void  Vec3FromXY(u8* a3, f32 f1, f32 f2);                          // 0x8016EB0C
 
 void  LightningBolt_Setup(u8* bolt, f32* a, f32* b);                        // 0x801BD278
 
 void   fn_801CD680(f32* a, f32* b);                                  // 0x801CD680 (a += b)
 
 u8*   fn_801D6D78(void);                                            // 0x801D6D78 (camera record)
-u8*   fn_801EB94C(void* p);                                         // 0x801EB94C (allocates from the pool in p)
+u8*   NodePool_AllocItem(void* p);                                         // 0x801EB94C (allocates from the pool in p)
 u32   Color_ScaleAlpha(u32 color, s32 a);                                // 0x801E3CE0 (scales color alpha by (a+1)/256)
 void  fn_801E3A30(u8* obj, f32* m);                                 // 0x801E3A30
 void  fn_801E3CCC(u8* out, f32 v);                                  // 0x801E3CCC
@@ -238,7 +238,7 @@ u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u
                     if (*(s32*)(proto + 0x60) != 0) {
                         child = NULL;
                     } else {
-                        child = fn_801EB94C(*(void**)(proto + 0x68));
+                        child = NodePool_AllocItem(*(void**)(proto + 0x68));
                         if (child != NULL) {
                             LightningBolt_Construct(child, proto, from, to, depth + 1, NULL);
                             LightningBolt_Setup(child, from, to);
@@ -297,13 +297,13 @@ void fn_801E361C(u8* obj) {
     }
     fn_8005263C(sp140);
     fn_801E3A30(obj, sp140);
-    fn_8016EB0C((u8*)&sp130, -0.5f * *(f32*)(obj + 0x38), -0.5f * *(f32*)(obj + 0x3C));
+    Vec3FromXY((u8*)&sp130, -0.5f * *(f32*)(obj + 0x38), -0.5f * *(f32*)(obj + 0x3C));
     fn_80082F0C((u8*)&spDC, *(f32*)(obj + 0x38));
-    fn_80054484(&sp124, &sp130, &spDC);
+    Vec3Add(&sp124, &sp130, &spDC);
     fn_801E3CCC((u8*)&spD0, *(f32*)(obj + 0x3C));
-    fn_80054484(&sp118, &sp130, &spD0);
+    Vec3Add(&sp118, &sp130, &spD0);
     fn_801E3CCC((u8*)&spC4, *(f32*)(obj + 0x3C));
-    fn_80054484(&sp10C, &sp124, &spC4);
+    Vec3Add(&sp10C, &sp124, &spC4);
     ScalarZero(&sp24);
     fn_80052638();
     fn_80052638();
@@ -337,11 +337,11 @@ void fn_801E361C(u8* obj) {
         ScalarCopy((u8*)&sp1C, (u8*)&spC);
         Vec3MulScalar(&sp70, &sp118, &sp14);
         Vec3MulScalar(&sp7C, &sp130, &sp1C);
-        fn_80054484(&sp88, &sp7C, &sp70);
+        Vec3Add(&sp88, &sp7C, &sp70);
         Vec3Copy(&sp100, &sp88);
         Vec3MulScalar(&sp4C, &sp10C, &sp14);
         Vec3MulScalar(&sp58, &sp124, &sp1C);
-        fn_80054484(&sp64, &sp58, &sp4C);
+        Vec3Add(&sp64, &sp58, &sp4C);
         Vec3Copy(&spF4, &sp64);
         *(f32*)(rowFirst + 0x10) = 0.0f;
         *(f32*)(rowFirst + 0x14) = ScalarGet((u8*)&sp14);
@@ -360,7 +360,7 @@ void fn_801E361C(u8* obj) {
             ScalarCopy((u8*)&sp20, (u8*)&sp8);
             Vec3MulScalar(&sp28, &spF4, &sp18);
             Vec3MulScalar(&sp34, &sp100, &sp20);
-            fn_80054484(&sp40, &sp34, &sp28);
+            Vec3Add(&sp40, &sp34, &sp28);
             Vec3Copy(&spE8, &sp40);
             *(f32*)(v + 0x60) = ScalarGet((u8*)&sp18);
             *(f32*)(v + 0x64) = ScalarGet((u8*)&sp14);

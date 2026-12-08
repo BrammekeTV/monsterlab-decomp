@@ -26,8 +26,8 @@ void  Prop_Kill(u8* prop);                                     // 0x80069EEC
 void  PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);             // 0x801225F4
 
 void  Basis_Orthonormalize(f32* m);                                       // 0x80144C60
-void  fn_80154294(void);                                         // 0x80154294
-void  fn_80154318(void);                                         // 0x80154318
+void  ShadowDepthTest_Enable(void);                                         // 0x80154294
+void  ShadowDepthWrite_Enable(void);                                         // 0x80154318
 void  fn_8016E304(void* cam);                                    // 0x8016E304
 void  fn_8016FB20(void* cam);                                    // 0x8016FB20
 void  CameraStack_Pop(void* cam);                                    // 0x80170044
@@ -146,8 +146,8 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
     }
     if (gCurrentCamera != NULL) CameraStack_Pop(gMainView);
     fn_8016FB20(gMainView);
-    fn_80154294();
-    fn_80154318();
+    ShadowDepthTest_Enable();
+    ShadowDepthWrite_Enable();
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0xFE000FE0u;
     GXWGFifo._u8  = 0x61;

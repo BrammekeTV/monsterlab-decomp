@@ -9,10 +9,10 @@ void fn_80146180(u8* quat, const f32* axis, f32 angle);  // 0x80146180
 
 u8* fn_801C3DB8(u8* table, u32 key);          // 0x801C3DB8
 void* fn_801C3F6C(u8* table, u8* entry);      // 0x801C3F6C
-void fn_801C42A8(u8* obj);                    // 0x801C42A8
+void EffectTrail_Restart(u8* obj);                    // 0x801C42A8
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);  // 0x801C4B90
-s32 fn_801C5C60(u8* a);                       // 0x801C5C60
-void fn_801C5C74(u8* obj, f32* a, f32* b);    // 0x801C5C74
+s32 EffectBeam_Start(u8* a);                       // 0x801C5C60
+void EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b);    // 0x801C5C74
 
 extern u8 gEffectTable[];     // 0x8047C7AC
 
@@ -73,7 +73,7 @@ void GrowJuiceProjectile_SetupSweepBox(u8* arg0, u32 arg1) {
     u8* shape = *(u8**)(arg0 + 0x290);
     if (shape != NULL) {
         f32 hi[3], lo[3];
-        fn_801C42A8(shape);
+        EffectTrail_Restart(shape);
         hi[0] = *(f32*)(arg0 + 0x27C) + *(f32*)(arg0 + 0x298);
         hi[1] = *(f32*)(arg0 + 0x280) + *(f32*)(arg0 + 0x29C);
         hi[2] = *(f32*)(arg0 + 0x284) + *(f32*)(arg0 + 0x2A0);
@@ -89,14 +89,14 @@ void GrowJuiceProjectile_SetupSweepBox(u8* arg0, u32 arg1) {
     u8* shape2 = *(u8**)(arg0 + 0x294);
     if (shape2 != NULL) {
         f32 hi[3], lo[3];
-        fn_801C5C60(shape2);
+        EffectBeam_Start(shape2);
         hi[0] = *(f32*)(arg0 + 0x27C) + *(f32*)(arg0 + 0x298);
         hi[1] = *(f32*)(arg0 + 0x280) + *(f32*)(arg0 + 0x29C);
         hi[2] = *(f32*)(arg0 + 0x284) + *(f32*)(arg0 + 0x2A0);
         lo[0] = *(f32*)(arg0 + 0x27C) - *(f32*)(arg0 + 0x298);
         lo[1] = *(f32*)(arg0 + 0x280) - *(f32*)(arg0 + 0x29C);
         lo[2] = *(f32*)(arg0 + 0x284) - *(f32*)(arg0 + 0x2A0);
-        fn_801C5C74(*(u8**)(arg0 + 0x294), hi, lo);
+        EffectBeam_SetEndpoints(*(u8**)(arg0 + 0x294), hi, lo);
     }
 }
 

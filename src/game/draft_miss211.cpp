@@ -19,7 +19,7 @@ void    fn_801EFB44(void);                                   // 0x801EFB44
 s32 BumpPool_Alloc(s32 a0);                                   // 0x801EFB48
 s32 fn_801EFBB8(s32 a0, s32 a1);                                   // 0x801EFBB8
 void    fn_801EFC28(void);                                   // 0x801EFC28
-u64     fn_801425DC(u8* timer);                              // 0x801425DC
+u64     TimeStamp_ElapsedMicros(u8* timer);                              // 0x801425DC
 
 void    BufferFree(void* p);
 
@@ -123,7 +123,7 @@ void fn_801EF980(s32 arg0) {
 
 // 0x801F052C
 void PlayTimeStopwatch_Latch(void) {
-    u64 ret = fn_801425DC(gPlayTimeTimer);
+    u64 ret = TimeStamp_ElapsedMicros(gPlayTimeTimer);
     gPlayTimeHi = (s32)(u32)(ret >> 32);
     gPlayTimeLo = (u32)ret;
     lbl_805FB930 = 0;

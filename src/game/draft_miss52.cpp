@@ -57,18 +57,18 @@ u8*   fn_801B6E74(u8* a3);                                              // 0x801
 
 void  Prop_SetState(u8* prop, u32 state, f32 t);                          // 0x800699E4
 void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 0x80062DC4
-void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
+void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);        // 0x801C4B90
-void  fn_801C3E7C(u8* tbl, u8* obj);                                    // 0x801C3E7C
-void   fn_801C3E88(u8* tbl, void* handle);                                 // 0x801C3E88
+void  EffectTable_FreeTrail(u8* tbl, u8* obj);                                    // 0x801C3E7C
+void   EffectTable_FreeBeam(u8* tbl, void* handle);                                 // 0x801C3E88
 void  fn_801C5CC0(u8* obj, f32* a, f32* b);                             // 0x801C5CC0
 void  SoundVoiceHandle_Release(s32 h);
 
 void  fn_801E839C(u8* p);                                               // 0x801E839C
 void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
 s32   fn_8012E7B0(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
-void  fn_800634D0(u8* h);                                               // 0x800634D0
-void  fn_80063520(u8* h);                                               // 0x80063520
+void  LightRemoveFromWorld(u8* h);                                               // 0x800634D0
+void  LightDestroy(u8* h);                                               // 0x80063520
 void  EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
 
 BOOL  NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
@@ -489,7 +489,7 @@ void fn_80068B50(u8* p, s32 notify) {
         fn_801C4B90(h, hi, lo, 0, 0, *(u8**)(*(u8**)h + 4));
         h = *(u8**)(p + 0x234);
         fn_801C4B90(h, hi, lo, 0, 0, *(u8**)(*(u8**)h + 4));
-        fn_801C3E7C(gEffectTable, *(u8**)(p + 0x234));
+        EffectTable_FreeTrail(gEffectTable, *(u8**)(p + 0x234));
         *(u8**)(p + 0x234) = NULL;
     } else if (*(u8**)(p + 0x238) != NULL) {
         u8* pos = *(u8**)(p + 4);
@@ -502,14 +502,14 @@ void fn_80068B50(u8* p, s32 notify) {
         lo[1] = *(f32*)(pos + 4) - *(f32*)(p + 0x18c);
         lo[2] = *(f32*)(pos + 8) - *(f32*)(p + 0x190);
         fn_801C5CC0(*(u8**)(p + 0x238), hi, lo);
-        fn_801C3E88(gEffectTable, *(u8**)(p + 0x238));
+        EffectTable_FreeBeam(gEffectTable, *(u8**)(p + 0x238));
         *(u8**)(p + 0x238) = NULL;
     }
     if (*(s32*)(p + 0x250) != -1) {
         SoundVoiceHandle_Release(*(s32*)(p + 0x250));
         *(s32*)(p + 0x250) = -1;
     }
-    fn_80062F58(p, 0);
+    Entity_UnregisterOnDespawn(p, 0);
     fn_801E839C(p + 0xfc);
     u8* q = *(u8**)(p + 0x228);
     if (q != NULL) {
@@ -532,8 +532,8 @@ void fn_80068B50(u8* p, s32 notify) {
     }
     u8* hook = *(u8**)(p + 0x25c);
     if (hook != NULL) {
-        fn_800634D0(hook);
-        fn_80063520(*(u8**)(p + 0x25c));
+        LightRemoveFromWorld(hook);
+        LightDestroy(*(u8**)(p + 0x25c));
         *(u8**)(p + 0x25c) = NULL;
     }
     *(s32*)(p + 0x23c) = 0;
@@ -596,7 +596,7 @@ void Prop_Despawn(u8* p, s32 mode) {
     *(f32*)(p + 0x16c) = 0.0f;
     *(f32*)(p + 0x170) = 0.0f;
     *(f32*)(p + 0x174) = 0.0f;
-    fn_80062F58(p, mode);
+    Entity_UnregisterOnDespawn(p, mode);
     u8* def = *(u8**)(p + 0x9c);
     if (def != NULL && ((*(u32*)(def + 0x84) >> 27) & 0xF)) TriggerDoAction(def + 0x84, p, NULL);
     if ((*(u32*)(p + 0x54) >> 27) & 0xF) TriggerDoAction(p + 0x54, p, NULL);
@@ -628,7 +628,7 @@ void Prop_Despawn(u8* p, s32 mode) {
     if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u && mode != 0) {
         for (s32 i = 0; i < 2; i++) {
             if (gLaserEffects[i] != 0) {
-                fn_801C3E88(gEffectTable, (void*)(intptr_t)gLaserEffects[i]);
+                EffectTable_FreeBeam(gEffectTable, (void*)(intptr_t)gLaserEffects[i]);
                 gLaserEffects[i] = 0;
             }
             gLaserLocators[i] = 0;

@@ -16,7 +16,7 @@ void  fn_80052638(void);                                    // 0x80052638 (empty
 void  fn_800526D0(u8* out);                                    // 0x800526D0 (matrix identity)
 void  Mtx34Copy(u8* dst, const u8* src);                     // 0x8005535C
 void  fn_800554DC(u8* out, const u8* a, const u8* b);          // 0x800554DC (matrix multiply)
-void  fn_8005C158(Vec3* out, const Vec3* v);                   // 0x8005C158
+void  Vec3NormalizeInto(Vec3* out, const Vec3* v);                   // 0x8005C158
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
 void  ColorRampFade_Update(u8* p, f32 dt);                              // 0x8015F224
 void  FrameFx_UpdateEvents(u8* p);                                      // 0x80160808
@@ -349,11 +349,11 @@ void fn_80186E1C(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
         Vec3Copy(c1, &t1);
         fn_800359F4((u8*)&t2, *(f32*)(in + 0x8), *(f32*)(in + 0x18), *(f32*)(in + 0x28));
         Vec3Copy(c2, &t2);
-        fn_8005C158(&n0, c0);
+        Vec3NormalizeInto(&n0, c0);
         Vec3Copy(c0, &n0);
-        fn_8005C158(&n1, c1);
+        Vec3NormalizeInto(&n1, c1);
         Vec3Copy(c1, &n1);
-        fn_8005C158(&n2, c2);
+        Vec3NormalizeInto(&n2, c2);
         Vec3Copy(c2, &n2);
         Vec3MulScalar(&scaled0, c0, &scale);
         Vec3MulScalar(&scaled1, c1, &scale);

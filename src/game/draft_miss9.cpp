@@ -20,8 +20,8 @@ extern "C" {
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
-u8*    fn_801842C8(u8* a);                                                // 0x801842C8
-void   fn_80184590(u8* a, u8* b);                                         // 0x80184590
+u8*    RenderObjectWorld_FromLightList(u8* a);                                                // 0x801842C8
+void   RenderObjectWorld_RemoveLight(u8* a, u8* b);                                         // 0x80184590
 
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 
@@ -158,7 +158,7 @@ void Rend_NextDisplayList(void) {
 // 0x80172E84
 // Light/plane helper: dot = n . (obj +0x44 vec3) with n = lbl_80376BD8. When |dot| <= 0.0001 the
 // vec3 at +0x2C is zeroed, otherwise it is set to (obj +0x54 vec3) / dot.
-void fn_80172E84(u8* arg0) {
+void SgLight_Refresh(u8* arg0) {
     f32 x = *(f32*)(arg0 + 0x44);
     f32 y = *(f32*)(arg0 + 0x48);
     f32 z = *(f32*)(arg0 + 0x4C);
@@ -182,13 +182,13 @@ void fn_80172E84(u8* arg0) {
 }
 
 // 0x80173164
-// Releases an object: runs fn_80184590 on the owner found by fn_801842C8(+0xC) (if any), clears
+// Releases an object: runs RenderObjectWorld_RemoveLight on the owner found by RenderObjectWorld_FromLightList(+0xC) (if any), clears
 // the first word and calls the callback at +4 of the global object gSgMem with (p, global).
-void fn_80173164(void* p) {
+void SgLight_Destroy(void* p) {
     u8* arg0 = (u8*)p;
-    u8* owner = fn_801842C8(*(u8**)(arg0 + 0xC));
+    u8* owner = RenderObjectWorld_FromLightList(*(u8**)(arg0 + 0xC));
     if (owner != NULL) {
-        fn_80184590(owner, arg0);
+        RenderObjectWorld_RemoveLight(owner, arg0);
     }
     *(s32*)arg0 = 0;
     (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);

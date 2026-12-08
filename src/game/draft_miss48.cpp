@@ -136,7 +136,7 @@ s32   World_FindZoneSlotAtPoint(u8* world, f32* pos);                     // 0x8
 
 void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
-s32   fn_801C5C60(s32 a);                                   // 0x801C5C60
+s32   EffectBeam_Start(s32 a);                                   // 0x801C5C60
 s32   fn_800D59D4(u8* a3);                                  // 0x800D59D4
 void* CharacterSetPresetMonster(u8*, s32, s32);                           // 0x8004D968
 s32  LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                       // 0x800ED944 (lightning callback)
@@ -160,7 +160,7 @@ void  HomeButtonIcon_Draw(void);
 void  fn_80188ED4(s32 a);                                   // 0x80188ED4
 void  fn_80188E5C(u8* p);                                   // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);        // 0x80188EDC (text size)
-void  fn_80188F00(const char* fmt, ...);                    // 0x80188F00
+void  ScreenText_Printf(const char* fmt, ...);                    // 0x80188F00
 
 extern u8 lbl_80348F38[];                  // dispatch table
 extern u8 gScreenSize[];                  // screen size record
@@ -681,7 +681,7 @@ s32 NodeRef_Resolve(u8* ref) {
 // Starts laser a1 (slot 0 or 1) on entity a0: posts event 0x27 (unless flagged 0x4000000), then
 // for player-type entities (state flag 0x40 uses the global slots gLaserLocators/1E0, flag 0x20
 // uses the slots in the entity at +0xC2C/+0xC34) stores the target word *a2 and lazily
-// creates the laser effect (fn_801C3EA4 with a3), then starts it (fn_801C5C60).
+// creates the laser effect (fn_801C3EA4 with a3), then starts it (EffectBeam_Start).
 void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
     u8* e = (u8*)a0;
     if (!(*(s32*)(*(u8**)(e + 0x4) + 0x20) & 0x04000000)) {
@@ -698,14 +698,14 @@ void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
             s32 had = gLaserEffects[a1];
             gLaserLocators[a1] = *(s32*)(uintptr_t)a2;
             if (had == 0) gLaserEffects[a1] = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
-            fn_801C5C60(gLaserEffects[a1]);
+            EffectBeam_Start(gLaserEffects[a1]);
         }
     } else if (flags & 0x20) {
         if (a1 >= 0 && a1 < 2) {
             u8* slot = e + a1 * 4;
             *(s32*)(slot + 0xC2C) = *(s32*)(uintptr_t)a2;
             if (*(s32*)(slot + 0xC34) == 0) *(s32*)(slot + 0xC34) = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
-            fn_801C5C60(*(s32*)(slot + 0xC34));
+            EffectBeam_Start(*(s32*)(slot + 0xC34));
         }
     }
 }
@@ -928,7 +928,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
             fn_80188EDC(line, &w, &h);
             lbl_805FB628 = (*(s32*)gScreenSize - w) / 2;
             lbl_805FB62C = y + (*(s32*)(gScreenSize + 4) / 2 - h);
-            fn_80188F00(gSystemMessageLineFormat, line);
+            ScreenText_Printf(gSystemMessageLineFormat, line);
             y += lineH;
         }
         fn_80188E5C(NULL);

@@ -34,8 +34,8 @@ u32   Crc32Update(s32 seed, void* data, u32 len);                 // 0x80143974
 void  fn_801F5E48(void* a, s32 b);                                // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                                // 0x801F5E4C
 s32   fn_801F5A90(u8* pkt);                                       // 0x801F5A90
-u32   fn_801F5B94(u8* pkt);                                       // 0x801F5B94
-u8*   fn_801F5BA0(u8* pkt);                                       // 0x801F5BA0
+u32   MoviePacketBuf_BytesFree(u8* pkt);                                       // 0x801F5B94
+u8*   MoviePacketBuf_TakeRest(u8* pkt);                                       // 0x801F5BA0
 void* memcpy(void* d, const void* s, size_t n);
 extern u8   gScriptFuncs[];         // 0x80484230 (0xC bytes each: type, fn, hash)
 extern u8   gPacketRing[];         // 0x804DD568 (packet ring: +8 head, +0xC tail, +0x10 size)
@@ -503,10 +503,10 @@ void fn_801F3BB8(void) {
     }
     if (*(s32*)(lbl_804FB5A8 + 0) != 0 && *(s32*)(lbl_804FB5A8 + 4) != 0 && lbl_805FB994 == 0) {
         s32 limit = lbl_80386064[0x10];
-        if (fn_801F5B94(lbl_805FB95C) > (u32)limit) {
+        if (MoviePacketBuf_BytesFree(lbl_805FB95C) > (u32)limit) {
             u8* ev = (u8*)EventPost(0x6f, NULL);
-            s32 n = (s32)fn_801F5B94(lbl_805FB95C);
-            u8* dst = fn_801F5BA0(lbl_805FB95C);
+            s32 n = (s32)MoviePacketBuf_BytesFree(lbl_805FB95C);
+            u8* dst = MoviePacketBuf_TakeRest(lbl_805FB95C);
             s32 cnt;
             if (*(s32*)(lbl_804FB5A8 + 0) == 0) {
                 cnt = 0;
@@ -526,7 +526,7 @@ void fn_801F3BB8(void) {
     }
     {
         s32 need = lbl_80386064[0xf];
-        if (fn_801F5B94(lbl_805FB95C) >= (u32)need) {
+        if (MoviePacketBuf_BytesFree(lbl_805FB95C) >= (u32)need) {
             u8* msg = lbl_804FB5C4;
             if (*(s32*)(msg + 0) != 0 && *(s32*)(msg + 0x10) != 0) {
                 if (EventPost(0x6e, NULL) != NULL) {
@@ -552,7 +552,7 @@ void fn_801F3BB8(void) {
         }
         if (up == 0) lbl_805FB994 = 0;
     }
-    if (lbl_805FB994 != 0 && fn_801F5B94(lbl_805FB95C) > 0x64) {
+    if (lbl_805FB994 != 0 && MoviePacketBuf_BytesFree(lbl_805FB95C) > 0x64) {
         gLockDepth -= 1;
         if (gLockDepth == 0) fn_801F5E48(gMovieLock, 2);
         return;

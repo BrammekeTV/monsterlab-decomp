@@ -95,7 +95,7 @@ void TriggerEndCamera(Character* trigger, int a);
 
 void GameEntity_Reset(u8* p, s32 a, s32 b);
 
-void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
+void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 }
 
 static const u32 kEvtA29C69BA = 0xA29C69BAu;
@@ -220,7 +220,7 @@ void TriggerZone_Teardown(u8* arg0) {
 // 0x8006D83C
 // Teardown: fires the trigger actions and an event for each of the 5 pending entries (slots 8 bytes apart
 // from +0x1D4), releases the two list entries at +0x17C, posts event 0xC unless flag 0x04000000 is set on the
-// child at +4, releases the effect at +0x178 under a scoped lock, then calls fn_80062F58.
+// child at +4, releases the effect at +0x178 under a scoped lock, then calls Entity_UnregisterOnDespawn.
 void TriggerZone_Despawn(u8* arg0, s32 arg1) {
     u8* slot = arg0;
     s32 i;
@@ -260,7 +260,7 @@ void TriggerZone_Despawn(u8* arg0, s32 arg1) {
         *(u8**)(arg0 + 0x178) = NULL;
         ScopedLockDtor(&lock, -1);
     }
-    fn_80062F58(arg0, arg1);
+    Entity_UnregisterOnDespawn(arg0, arg1);
 }
 
 // 0x8006D9A0

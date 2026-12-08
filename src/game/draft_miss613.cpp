@@ -10,7 +10,7 @@ void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
 
 u8* fn_801483BC(s32 idx);                      // 0x801483BC
 
-void fn_801F5B30(u8* slot);                    // 0x801F5B30
+void MoviePacketBuf_Reset(u8* slot);                    // 0x801F5B30
 void fn_801F3BB8(void);                        // 0x801F3BB8
 void fn_801F5E3C(void* a, const void* b, s32 c);  // 0x801F5E3C
 void fn_801F5E48(void* a, s32 b);              // 0x801F5E48
@@ -266,7 +266,7 @@ void fn_801F5540(void) {
     lbl_805FB98C = 0;
     lbl_805FB990 = 0;
     if (lbl_805FB95C != NULL) {
-        fn_801F5B30(lbl_805FB95C);
+        MoviePacketBuf_Reset(lbl_805FB95C);
         fn_801F3BB8();
     }
     lbl_805F97F8 = 1;

@@ -73,7 +73,7 @@ typedef s32 (*VtblFn0)(void*);
 extern const char lbl_80382838[];        // 0x80382838 (log string)
 
 extern "C" {
-u8*  fn_8019552C(u8* a3, s32 a4);                              // 0x8019552C (leaf)
+u8*  StridedArray_GetAt(u8* a3, s32 a4);                              // 0x8019552C (leaf)
 
 s32 fn_8019555C(u8* a3);                                      // 0x8019555C (leaf)
 
@@ -489,15 +489,15 @@ void* UITextureList_NextEntry(u8* arg0, u8* arg1) {
     u8* ent = NULL;
 
     if (arg1 == NULL) {
-        ent = fn_8019552C(list, 0);
+        ent = StridedArray_GetAt(list, 0);
     } else {
         s32 i = 0;
         while (i < fn_8019555C(list)) {
-            u8* cur = fn_8019552C(list, i);
+            u8* cur = StridedArray_GetAt(list, i);
             if (*(u8**)cur == arg1) {
                 s32 last = fn_8019555C(list) - 1;
                 s32 next = (i == last) ? 0 : i + 1;
-                ent = fn_8019552C(list, next);
+                ent = StridedArray_GetAt(list, next);
                 break;
             }
             i++;

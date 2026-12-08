@@ -6,7 +6,7 @@ extern "C" {
 void  fn_80169704(void* a, void* b);                            // 0x80169704
 void  Texture_FreeBlocks(void* p);                                     // 0x8015AAE8
 u32   fn_8015A58C(u8* p);                                       // 0x8015A58C
-void  fn_801731C8(void* p);                                     // 0x801731C8
+void  SgList_Remove(void* p);                                     // 0x801731C8
 void  fn_80330E20(void* p);                                     // 0x80330E20
 void  UI_ComputeViewport(void* p);                                     // 0x8018A1FC
 void  UIAtlas_DrawAll(void* a, void* b, void* c);                   // 0x80187DB8
@@ -128,11 +128,11 @@ u32 fn_80184278(u8* p) {
 // 0x80184414
 // If the owner's stored head (+0xC0 of node, minus its header) is this owner, releases node's
 // sub-object at +0xB8 and, when flagged in node+0xC, decrements the owner's counter at +0x38.
-void fn_80184414(u8* owner, u8* node) {
+void RenderObjectWorld_RemoveModel(u8* owner, u8* node) {
     u8* arr = *(u8**)(node + 0xc0);
     u8* head = arr ? arr - 4 : NULL;
     if (head == owner) {
-        fn_801731C8(node + 0xb8);
+        SgList_Remove(node + 0xb8);
         if (*(s32*)(node + 0xc) & 4) {
             s32 n = *(s32*)(owner + 0x38);
             *(s32*)(owner + 0x38) = n - 1;
@@ -141,13 +141,13 @@ void fn_80184414(u8* owner, u8* node) {
 }
 
 // 0x80184590
-// Same pattern as fn_80184414 with the 0x10-byte header, sub-object at +4 and a halfword flag at
+// Same pattern as RenderObjectWorld_RemoveModel with the 0x10-byte header, sub-object at +4 and a halfword flag at
 // +0x12 that decrements the owner's counter at +0x3C.
-void fn_80184590(u8* owner, u8* node) {
+void RenderObjectWorld_RemoveLight(u8* owner, u8* node) {
     u8* arr = *(u8**)(node + 0xc);
     u8* head = arr ? arr - 0x10 : NULL;
     if (head == owner) {
-        fn_801731C8(node + 0x4);
+        SgList_Remove(node + 0x4);
         if (*(s16*)(node + 0x12) & 4) {
             s32 n = *(s32*)(owner + 0x3c);
             *(s32*)(owner + 0x3c) = n - 1;

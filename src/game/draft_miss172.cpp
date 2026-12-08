@@ -44,12 +44,12 @@ u8* fn_800526D4(u8* a3);                                              // 0x80052
 u8* fn_800526DC(u8* a3);                                             // 0x800526DC
 void fn_80053208(u8* a3);                                              // 0x80053208
 u32 fn_800533A4(u8* a3);                                              // 0x800533A4
-void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
+void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
 void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x80054530
 void QuatNormalize(f32* q);                                             // 0x8005484C
 void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054AC0
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
-void fn_800557B4(u8* out);                                            // 0x800557B4
+void Mtx43SetIdentity(u8* out);                                            // 0x800557B4
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
 
 s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
@@ -77,14 +77,14 @@ void Vec4Add(f32* a, f32* b);                                     // 0x80082AC4
 void fn_80082B20(u8* self, f32* src);                                 // 0x80082B20
 s32 fn_80082B88(u8* a3);                                              // 0x80082B88
 void BrainChunk_SetState(u8* obj, s32 idx);                                   // 0x80082B90
-void fn_80082BE0(u8* a3, u8* a4);                                      // 0x80082BE0
+void Vec4FromVec3ZeroW(u8* a3, u8* a4);                                      // 0x80082BE0
 void fn_80082C04(u8* obj, f32* v);                                    // 0x80082C04
 void fn_80082D88(u8* obj, f32* v);                                    // 0x80082D88
 void fn_80082F0C(u8* a3, f32 f1);                                     // 0x80082F0C
 void fn_80082F20(u8* a3, u8* a4);                                      // 0x80082F20
 u8* fn_80082F3C(u8* a3);                                              // 0x80082F3C
 void fn_80082F44(u8* a3, u8* a4);                                      // 0x80082F44
-void fn_80082F68(f32* out, f32* in);                                  // 0x80082F68
+void Vec4Negate(f32* out, f32* in);                                  // 0x80082F68
 s32 BrainChunk_CollideWithHead(u8* obj, u8* arg);                                    // 0x80082F9C
 s32 BrainChunk_CollideWithChunk(u8* obj, s32 arg);                                    // 0x80083314
 void BrainTargetGetMouthPos(f32* out, u8* ctx);                                  // 0x80084D3C
@@ -453,7 +453,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
                 ScalarSet(&sp8, lbl_805FD830 * fn_80082A04(*(u8**)(arg0 + 0x2C0)));
                 Vec3NormalizeTo(&sp60, &spE0);
                 Vec3MulScalar(&sp6C, &sp60, &sp8);
-                fn_80054484(&sp90, (const Vec3*)(player + 8), &sp6C);
+                Vec3Add(&sp90, (const Vec3*)(player + 8), &sp6C);
                 Vec3SetX(&spEC, Vec3GetX(&sp90));
                 Vec3SetY(&spEC, Vec3GetY(&sp90));
                 Vec3SetZ(&spEC, Vec3GetZ((const Vec3*)(intptr_t)fn_800526DC(arg0)));
@@ -477,7 +477,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             fn_80082C04(sp14, sp84);
             fn_80082D88(sp14, sp84);
             if (*(u8*)(arg0 + 0x2BD) != 0) {
-                fn_800557B4((u8*)sp108);
+                Mtx43SetIdentity((u8*)sp108);
                 fn_80082F0C((u8*)sp44, lbl_805FD824);
                 Mtx3FromAxisAngle((u8*)sp108, (const Vec3*)sp44, lbl_805FD834);
                 for (s32 i = 0; i < *(s32*)(sp14 + 0x10); i++) {
@@ -485,8 +485,8 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
                     if (e != NULL) {
                         fn_80082F20((u8*)sp38, fn_80082F3C(*(u8**)(e + 0x5C)));
                         Mtx34TransformPoint(sp78, (u8*)sp108, (const Vec3*)sp38);
-                        fn_80082BE0((u8*)sp18, (u8*)sp78);
-                        fn_80082F68(sp28, sp18);
+                        Vec4FromVec3ZeroW((u8*)sp18, (u8*)sp78);
+                        Vec4Negate(sp28, sp18);
                         fn_80082F44(e, (u8*)sp28);
                     }
                 }

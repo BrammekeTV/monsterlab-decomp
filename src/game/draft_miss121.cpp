@@ -5,9 +5,9 @@
 extern "C" {
 
 f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
-u64    fn_801425DC(u8* timer);                          // 0x801425DC (64-bit timer read)
+u64    TimeStamp_ElapsedMicros(u8* timer);                          // 0x801425DC (64-bit timer read)
 
-void   fn_801C83AC(u8* mgr, u8* item);                  // 0x801C83AC
+void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                  // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
 
 extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
@@ -103,7 +103,7 @@ void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
             u8* item = *(u8**)(*(u8**)(p + 0x4) + base + k * 4 + 0x88);
             if (item != NULL) {
                 if (flag != 0) {
-                    fn_801C83AC(gParticleEffectMgr, item);
+                    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
                 } else {
                     fn_801C849C(gParticleEffectMgr, item);
                 }
@@ -120,14 +120,14 @@ void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
 // converts it to a clamped float interval (lbl_805FB920, max 0.125) and refreshes the
 // smoothed values gEventMgrTimeStep/918 (when lbl_805FB930 is 0) and lbl_805F95E0.
 void PlayTimeStopwatch_Update(void) {
-    u64 now = fn_801425DC(gPlayTimeTimer);
+    u64 now = TimeStamp_ElapsedMicros(gPlayTimeTimer);
     u64 old = ((u64)(u32)gPlayTimeHi << 32) | (u64)gPlayTimeLo;
     u64 delta = now - old;
-    u64 stamp = fn_801425DC(gPlayTimeTimer);
+    u64 stamp = TimeStamp_ElapsedMicros(gPlayTimeTimer);
     gPlayTimeHi = (s32)(stamp >> 32);
     gPlayTimeLo = (u32)stamp;
     lbl_805FB920 = (__cvt_ull_flt(delta) * lbl_805F97F0) / lbl_80600088;
-    f32 rate = (lbl_805F97F0 * __cvt_ull_flt(fn_801425DC(gPlayTimeTimer))) / lbl_80600088;
+    f32 rate = (lbl_805F97F0 * __cvt_ull_flt(TimeStamp_ElapsedMicros(gPlayTimeTimer))) / lbl_80600088;
     lbl_805FB924 = rate;
     if (lbl_805FB920 < lbl_80600090) {
         lbl_805FB920 = lbl_8060008C;

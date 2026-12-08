@@ -324,7 +324,7 @@ void  MysticBrewVortex_ResetMeter(u8* p);                                       
 
 u8*   fn_801B3308(void);                                            // 0x801B3308
 
-void  fn_801B3378(u8* p, u8* key);                                  // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                  // 0x801B3378
 }
 
 extern f32 lbl_80346D60[];          // 0x80346D60 (f32 table indexed by Experiment_GetGrade)
@@ -722,7 +722,7 @@ void MysticBrew_Clear(u8* arg0) {
     *(u8**)(arg0 + 0x238) = NULL;
     *(u8**)(arg0 + 0x23C) = NULL;
     *(f32*)(arg0 + 0x90) = lbl_805FE234;
-    fn_801B3378(fn_801B3308(), arg0 + 0x3BC);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x3BC);
     *(u8**)(arg0 + 0x488) = NULL;
 }
 
@@ -1838,7 +1838,7 @@ void   Vec3SetZero(Vec3* out);                                    // 0x800531A8
 
 void   Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);          // 0x80053370
 
-void   fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);      // 0x80054484 (a + b)
+void   Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);      // 0x80054484 (a + b)
 
 f32    Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
 
@@ -2524,8 +2524,8 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
                 fn_800C09C0(&n1);
                 Vec3Cross(&tmp0, &n1, &n0);
                 Vec3MulScalar(&offB, &tmp0, &sc1);
-                fn_80054484(&towardsA, (Vec3*)(*(u8**)(ent + 0x0) + 0x14), &offA);
-                fn_80054484(&towardsB, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), &offB);
+                Vec3Add(&towardsA, (Vec3*)(*(u8**)(ent + 0x0) + 0x14), &offA);
+                Vec3Add(&towardsB, (Vec3*)(*(u8**)(ent + 0x8) + 0x14), &offB);
                 Vec3Sub(&cross, &towardsB, &towardsA);
                 fn_800C09C0(&tmp1);
                 Vec3Cross(&crossN, &cross, &tmp1);
@@ -2542,7 +2542,7 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
                     ScalarSet(&sc2, (dist * d2) / d1);
                     Vec3NormalizeTo(&sweepN, &dir);
                     Vec3MulScalar(&sweepOff, &sweepN, &sc2);
-                    fn_80054484(&hit, &relA, &sweepOff);
+                    Vec3Add(&hit, &relA, &sweepOff);
                     ScalarSet(&sc3, *(f32*)(arg1 + 0x3C) / d1);
                 }
                 Vec3NormalizeTo(&hitN, &dir);
@@ -2570,7 +2570,7 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
                             *(f32*)(arg1 + 0x3C), *(f32*)(hitEnt + 0x3C));
                 ScalarSet(&sc5, sc4);
                 Vec3MulScalar(&scaledPt, &dir, &sc5);
-                fn_80054484(&sweepPos, (Vec3*)(arg1 + 0x20), &scaledPt);
+                Vec3Add(&sweepPos, (Vec3*)(arg1 + 0x20), &scaledPt);
                 Vec3Copy(arg2, &sweepPos);
                 Vec3Sub(&tmp0, arg2, (Vec3*)(*(u8**)(arg0 + best * 8 + off) + 0x14));
                 Vec3NormalizeTo(&sweepN, &tmp0);

@@ -24,8 +24,8 @@ s32     fn_80199534(u8* a3);                                    // 0x80199534 (l
 s32     UIRenderModule_PopMatrix(u8* a3);                                    // 0x80196B10 (leaf)
 s32     UIRenderModule_PopColor(u8* a3);                                    // 0x80196C88 (leaf)
 s32     fn_8019555C(u8* a3);                                    // 0x8019555C (leaf)
-u8*      fn_8019552C(u8* a3, s32 a4);                            // 0x8019552C (leaf)
-char*   fn_801D8ADC(char* s);                                   // 0x801D8ADC (path name tail)
+u8*      StridedArray_GetAt(u8* a3, s32 a4);                            // 0x8019552C (leaf)
+char*   Path_GetFileName(char* s);                                   // 0x801D8ADC (path name tail)
 }
 
 extern "C++" void* gScreenSets;                                       // 0x805FB654
@@ -215,7 +215,7 @@ u32 UITextureList_GetTextureByIndex(void* obj, s32 index) {
     if (index >= 0) {
         u8* list = *(u8**)((u8*)obj + 0x4);
         if (index < fn_8019555C(list)) {
-            u8* ent = fn_8019552C(list, index);
+            u8* ent = StridedArray_GetAt(list, index);
             return *(u32*)ent;
         }
     }
@@ -230,7 +230,7 @@ u32 UISoundList_GetSoundByIndex(void* obj, s32 index) {
     if (index >= 0) {
         u8* list = *(u8**)((u8*)obj + 0x4);
         if (index < fn_8019555C(list)) {
-            u8* ent = fn_8019552C(list, index);
+            u8* ent = StridedArray_GetAt(list, index);
             return *(u32*)(ent + 0x4);
         }
     }
@@ -242,7 +242,7 @@ u32 UISoundList_GetSoundByIndex(void* obj, s32 index) {
 // Looks up the child named name (hashed) in the table at obj+0x20. When it is missing, creates it
 // through UIAssetMgr_Load (kind 2). Returns the entry at +0xCC.
 void* UIAssetMgr_GetTexture(void* obj, char* name, u32 arg) {
-    u32 hash = StringHash(fn_801D8ADC(name));
+    u32 hash = StringHash(Path_GetFileName(name));
     void* found = UIHashTree_Find(*(void**)((u8*)obj + 0x20), hash);
     if (found != NULL) {
         return (u8*)found + 0xCC;
@@ -254,7 +254,7 @@ void* UIAssetMgr_GetTexture(void* obj, char* name, u32 arg) {
 // 0x8019B008
 // Same as UIAssetMgr_GetTexture but on the table at obj+0x28 and with kind 4 when it has to create the entry.
 void* UIAssetMgr_GetModel(void* obj, char* name, u32 arg) {
-    u32 hash = StringHash(fn_801D8ADC(name));
+    u32 hash = StringHash(Path_GetFileName(name));
     void* found = UIHashTree_Find(*(void**)((u8*)obj + 0x28), hash);
     if (found != NULL) {
         return (u8*)found + 0xCC;

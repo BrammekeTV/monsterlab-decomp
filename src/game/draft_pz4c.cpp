@@ -16,7 +16,7 @@ s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
 u8*    WaypointRef_GetRecord(u8* key);                                    // 0x801C6BCC
 s32    WaypointRef_IsValid(u8* key);                                    // 0x801C71EC
-void   fn_801D6780(void);                                       // 0x801D6780
+void   Camera_RestoreSavedAspect(void);                                       // 0x801D6780
 
 u8*    LoadTextFile(const char* path, s32* outSize, void* alloc);  // 0x801EBEFC (load file)
 
@@ -150,7 +150,7 @@ s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b) {
         *(s32*)(gCamera + 0x7C) += (o != NULL) ? *(s32*)(o + 0x18) : 0;
     }
     if (*(f32*)(b + 0x28) >= lbl_805FFF50) *(f32*)(b + 0x28) = lbl_805FFF54;
-    if (dist > lbl_805FFF58) fn_801D6780();
+    if (dist > lbl_805FFF58) Camera_RestoreSavedAspect();
     *(u32*)(b + 8) |= 0x10;
     return 1;
 }

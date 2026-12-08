@@ -47,7 +47,7 @@ void        SoundVoice_ReleaseSound(s32 handle);                              //
 void        StatisticsBook_StepDisplay(void* obj, s32 a);                        // 0x8011D69C
 void        Audio_FreeSlotByHandle(u8* audio, s32 handle);                   // 0x801FF2A8
 void        Audio_StopAllSlots(u8* audio);                               // 0x801FF47C
-void         fn_801C3E88(u8* tbl, void* handle);                                   // 0x801C3E88
+void         EffectTable_FreeBeam(u8* tbl, void* handle);                                   // 0x801C3E88
 
 f64         fn_8032F9E8(u32 hi, u32 lo);                          // 0x8032F9E8 (u64 to f64)
 
@@ -230,14 +230,14 @@ void StopLaser(void* a0, s32 a1) {
         s32 h = gLaserEffects[a1];
         gLaserLocators[a1] = 0;
         if (h != 0) {
-            fn_801C3E88((u8*)&gEffectTable, (void*)(intptr_t)h);
+            EffectTable_FreeBeam((u8*)&gEffectTable, (void*)(intptr_t)h);
             gLaserEffects[a1] = 0;
         }
     } else if (flags & 0x20u) {
         if (a1 < 0 || a1 >= 2) return;
         *(s32*)(laser + a1 * 4 + 0xC2C) = 0;
         if (*(s32*)(laser + a1 * 4 + 0xC34) != 0) {
-            fn_801C3E88((u8*)&gEffectTable, (void*)(intptr_t)*(s32*)(laser + a1 * 4 + 0xC34));
+            EffectTable_FreeBeam((u8*)&gEffectTable, (void*)(intptr_t)*(s32*)(laser + a1 * 4 + 0xC34));
             *(s32*)(laser + a1 * 4 + 0xC34) = 0;
         }
     }

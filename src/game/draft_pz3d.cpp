@@ -15,7 +15,7 @@ extern "C" {
 
 void*  EventPost(s32 id, void* sender);                           // 0x801F3918
 
-u8*    fn_80044634(s32 n);                                        // 0x80044634
+u8*    Rend_AllocDLBytes(s32 n);                                        // 0x80044634
 void   fn_800446BC(void* cam, s32 v);                             // 0x800446BC
 void   GX_DisableCopyFilter(void);                                         // 0x8010AB3C
 void   fn_80121434(u8* v, f32 a, f32 b);                          // 0x80121434
@@ -153,7 +153,7 @@ void fn_801C5B0C(u8* node) {
     s32 camArg = *(s32*)(def + 0x70);
     if (*(u8*)(tex + 6) != 0) {
         fn_800446BC(gCamera, camArg);
-        u8* quad = fn_80044634(0x60);
+        u8* quad = Rend_AllocDLBytes(0x60);
         u8* v = quad;
         for (u32 i = 0; i < 4; i++) {
             fn_80121434(v, *(f32*)(node + 0x8), *(f32*)(node + 0xc));
@@ -165,7 +165,7 @@ void fn_801C5B0C(u8* node) {
         fn_80151644(0x98, 4, quad);
     } else {
         fn_800446BC(gCamera, 0);
-        u8* quad = fn_80044634(0x40);
+        u8* quad = Rend_AllocDLBytes(0x40);
         u8* v = quad;
         for (u32 i = 0; i < 4; i++) {
             fn_80174A24(v, *(u32*)(node + 0x10));

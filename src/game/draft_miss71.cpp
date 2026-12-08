@@ -175,7 +175,7 @@ void GX_SetShadowFlag4(void) {
 
 // 0x8014970C
 // Stores the two GX values; when flag bit 4 is set, also writes the BP command pair.
-void fn_8014970C(s32 arg0, s32 arg1) {
+void Rend_SetAlphaTest(s32 arg0, s32 arg1) {
     lbl_805F9211 = (u8)arg0;
     lbl_805FB50E = (u8)arg1;
     if (gGXShadowFlags & 4) {

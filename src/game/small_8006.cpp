@@ -44,12 +44,12 @@ void     Impact_PlaySoundAndEffect(s32 action, void* obj, void* other, const f32
 BOOL     PropIncrementState(void* prop);                                        // 0x80069FDC
 void     fn_80068B50(u8* obj, s32 mode);                                        // 0x80068B50
 u8*       Entity_Dynamic_Delete(u8* obj, s32 mode);                                       // 0x8005CAE8
-void     fn_80184488(void* owner, u8* attached);                                // 0x80184488
+void     RenderObjectWorld_AddLight(void* owner, u8* attached);                                // 0x80184488
 void     fn_801D9B34(void* a, f32 t);                                           // 0x801D9B34
-void*    fn_80172F70(s32 a, const void* b);                                     // 0x80172F70
-void     fn_80172E84(u8* obj);                                                  // 0x80172E84
-u8*      fn_801842C8(u8* a);                                                    // 0x801842C8
-void     fn_80184590(u8* a, u8* b);                                             // 0x80184590
+void*    SgLight_Create(s32 a, const void* b);                                     // 0x80172F70
+void     SgLight_Refresh(u8* obj);                                                  // 0x80172E84
+u8*      RenderObjectWorld_FromLightList(u8* a);                                                    // 0x801842C8
+void     RenderObjectWorld_RemoveLight(u8* a, u8* b);                                             // 0x80184590
 u8*      GameEntity_Delete(u8* p, s32 del);                                           // 0x80062CE0 (deleting dtor)
 
 extern f32 lbl_805FD3F0;           // 0x805FD3F0 (float constant)
@@ -145,7 +145,7 @@ u8* GameEntity_Delete(u8* p, s32 del) {
 
 // 0x80062F58
 // Calls the object's virtual slot 0xB8; if it returns a non-null object, calls Game_UnregisterHandle with it and p.
-void fn_80062F58(u8* p, s32 mode) {
+void Entity_UnregisterOnDespawn(u8* p, s32 mode) {
     fn_801B4944(p, mode);
     void* result = (*(VirtFnSelfPtr*)(*(u8**)p + 0xB8))(p);
     if (result != NULL) {
@@ -185,8 +185,8 @@ void ZoneEntity_Update(u8* p, f32 t) {
 
 // 0x80063388
 // Looks up the object for key lbl_80359C88; when p is NULL, sets bit 0x8 in its s16 word at +0x12.
-u8* fn_80063388(u8* p) {
-    u8* r = (u8*)fn_80172F70(1, lbl_80359C88);
+u8* LightCreate(u8* p) {
+    u8* r = (u8*)SgLight_Create(1, lbl_80359C88);
     if (p == NULL) {
         *(s16*)(r + 0x12) = (s16)(*(s16*)(r + 0x12) | 0x8);
     }
@@ -194,26 +194,26 @@ u8* fn_80063388(u8* p) {
 }
 
 // 0x800634D0
-// If fn_801842C8 on the object at +0xC is non-null, passes the second such result and p to fn_80184590.
-void fn_800634D0(u8* p) {
+// If RenderObjectWorld_FromLightList on the object at +0xC is non-null, passes the second such result and p to RenderObjectWorld_RemoveLight.
+void LightRemoveFromWorld(u8* p) {
     if (p == NULL) return;
-    if (fn_801842C8(*(u8**)(p + 0xC)) == NULL) return;
-    u8* r = fn_801842C8(*(u8**)(p + 0xC));
-    fn_80184590(r, p);
+    if (RenderObjectWorld_FromLightList(*(u8**)(p + 0xC)) == NULL) return;
+    u8* r = RenderObjectWorld_FromLightList(*(u8**)(p + 0xC));
+    RenderObjectWorld_RemoveLight(r, p);
 }
 
 // 0x80063530
-// Copies four floats from v into the object at +0x44..+0x50 and calls fn_80172E84. The object is p, or
+// Copies four floats from v into the object at +0x44..+0x50 and calls SgLight_Refresh. The object is p, or
 // the lookup result for lbl_80359C88 when p is NULL.
-void fn_80063530(u8* a, const f32* v) {
+void LightSetColorRGBA(u8* a, const f32* v) {
     u8* obj = a;
-    if (obj == NULL) obj = (u8*)fn_80172F70(1, lbl_80359C88);
+    if (obj == NULL) obj = (u8*)SgLight_Create(1, lbl_80359C88);
     if (obj == NULL) return;
     *(f32*)(obj + 0x44) = v[0];
     *(f32*)(obj + 0x48) = v[1];
     *(f32*)(obj + 0x4C) = v[2];
     *(f32*)(obj + 0x50) = v[3];
-    fn_80172E84(obj);
+    SgLight_Refresh(obj);
 }
 
 // 0x80063624
@@ -336,8 +336,8 @@ void ZoneEntity_Deactivate(u8* obj) {
 // 0x800633D4
 // Re-attaches the named world attachment to the current zone, preserving its
 // position and resetting the fourth component used by the attachment system.
-u8* fn_800633D4(u8* attachment) {
-    if (attachment == NULL) attachment = (u8*)fn_80172F70(1, lbl_80359C88);
+u8* LightAttachToZoneWorld(u8* attachment) {
+    if (attachment == NULL) attachment = (u8*)SgLight_Create(1, lbl_80359C88);
     if (attachment == NULL) return attachment;
     u8* world = *(u8**)(*(u8**)gWorldState + 8);
     if (world == NULL) return attachment;
@@ -350,21 +350,21 @@ u8* fn_800633D4(u8* attachment) {
     if ((kind != 1 && kind != 2) || *(u8**)(zoneObj + 0x4C) == NULL) return attachment;
     f32 pos[4] = { *(f32*)(attachment + 0x44), *(f32*)(attachment + 0x48), *(f32*)(attachment + 0x4C), 0.0f };
     *(f32*)(attachment + 0x50) = 0.0f;
-    fn_80172E84(attachment);
-    fn_80184488(*(void**)(zoneObj + 0x4C), attachment);
+    SgLight_Refresh(attachment);
+    RenderObjectWorld_AddLight(*(void**)(zoneObj + 0x4C), attachment);
     (void)pos;
     return attachment;
 }
 
 // 0x8006359C
 // Configures attachment interpolation for a positive travel time.
-void fn_8006359C(u8* attachment, f32 duration) {
-    if (attachment == NULL) attachment = (u8*)fn_80172F70(1, lbl_80359C88);
+void LightSetRange(u8* attachment, f32 duration) {
+    if (attachment == NULL) attachment = (u8*)SgLight_Create(1, lbl_80359C88);
     if (attachment == NULL || duration <= 0.0f) return;
     *(f32*)(attachment + 0x54) = 1.0f;
     *(f32*)(attachment + 0x58) = 0.0f;
     *(f32*)(attachment + 0x5C) = 5.0f / duration;
-    fn_80172E84(attachment);
+    SgLight_Refresh(attachment);
 }
 
 // 0x8006371C

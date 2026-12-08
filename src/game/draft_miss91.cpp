@@ -13,7 +13,7 @@ s32      fn_80173400(void* a, s32 b);                                           
 void     fn_8017514C(s32 a);                                                           // 0x8017514C
 void     fn_80170C28(void* a, void* b, s32 c);                                         // 0x80170C28
 void fn_80175C48(void);                                                           // 0x80175C48
-void     fn_801731C8(void* p);                                                         // 0x801731C8
+void     SgList_Remove(void* p);                                                         // 0x801731C8
 void     UI_ComputeViewport(void* p);                                                         // 0x8018A1FC
 s32      DisplayList_BytesWritten(void* p);                                                         // 0x8015BA30
 void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
@@ -133,7 +133,7 @@ void fn_801719DC(u8* arg0) {
 
 // 0x8017323C
 // Appends node to the list at arg0 (head at +0, tail at +4, count at +8) unless node already has an owner (+8).
-void fn_8017323C(u8* list, u8* node) {
+void SgList_Append(u8* list, u8* node) {
     if (*(void**)(node + 0x8) != NULL) {
         return;
     }
@@ -181,7 +181,7 @@ void fn_801842E0(void* arg0, s32 arg1, s32 arg2) {
 // 0x80184314
 // Membership update of node+0xB8 in the list at arg0+4. The current owner (node+0xC0 - 4) is detached first when it
 // is the list being updated; bit 2 of node+0xC mirrors whether the node is in the list (flag arg2 selects it).
-void fn_80184314(void* arg0, void* arg1, s32 arg2) {
+void RenderObjectWorld_AddModelEx(void* arg0, void* arg1, s32 arg2) {
     u8* node = (u8*)arg1;
     u8* owner = *(u8**)(node + 0xC0);
     u8* prev = (owner != NULL) ? owner - 0x4 : NULL;
@@ -191,12 +191,12 @@ void fn_80184314(void* arg0, void* arg1, s32 arg2) {
         return;
     }
     if (prev != NULL) {
-        fn_801731C8(node + 0xB8);
+        SgList_Remove(node + 0xB8);
         if (*(s32*)(node + 0xC) & 0x4) {
             *(s32*)(prev + 0x38) = *(s32*)(prev + 0x38) - 1;
         }
     }
-    fn_8017323C((u8*)arg0 + 0x4, node + 0xB8);
+    SgList_Append((u8*)arg0 + 0x4, node + 0xB8);
     if (arg2 != 0) {
         *(s32*)(node + 0xC) = *(s32*)(node + 0xC) | 0x4;
     } else {
@@ -205,8 +205,8 @@ void fn_80184314(void* arg0, void* arg1, s32 arg2) {
 }
 
 // 0x80184490
-// Same as fn_80184314 for the second list: owner at node+0xC (owner - 0x10), flag halfword at +0x12, node at +4, list at arg0+0x10.
-void fn_80184490(void* arg0, void* arg1, s32 arg2) {
+// Same as RenderObjectWorld_AddModelEx for the second list: owner at node+0xC (owner - 0x10), flag halfword at +0x12, node at +4, list at arg0+0x10.
+void RenderObjectWorld_AddLightEx(void* arg0, void* arg1, s32 arg2) {
     u8* node = (u8*)arg1;
     u8* owner = *(u8**)(node + 0xC);
     u8* prev = (owner != NULL) ? owner - 0x10 : NULL;
@@ -216,12 +216,12 @@ void fn_80184490(void* arg0, void* arg1, s32 arg2) {
         return;
     }
     if (prev != NULL) {
-        fn_801731C8(node + 0x4);
+        SgList_Remove(node + 0x4);
         if (*(s16*)(node + 0x12) & 0x4) {
             *(s32*)(prev + 0x3C) = *(s32*)(prev + 0x3C) - 1;
         }
     }
-    fn_8017323C((u8*)arg0 + 0x10, node + 0x4);
+    SgList_Append((u8*)arg0 + 0x10, node + 0x4);
     if (arg2 != 0) {
         *(s16*)(node + 0x12) = (s16)(*(s16*)(node + 0x12) | 0x4);
     } else {

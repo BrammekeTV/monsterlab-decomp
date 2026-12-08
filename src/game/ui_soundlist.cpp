@@ -11,7 +11,7 @@ extern const char lbl_80382898[];        // 0x80382898 (log string)
 extern "C" {
 void UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debug log)
 
-u8*  fn_8019552C(u8* a3, s32 a4);                              // 0x8019552C (leaf)
+u8*  StridedArray_GetAt(u8* a3, s32 a4);                              // 0x8019552C (leaf)
 
 s32 fn_8019555C(u8* a3);                                      // 0x8019555C (leaf)
 
@@ -165,7 +165,7 @@ s32 UISoundList_FindSound(u8* arg0, u32 arg1) {
     s32 i = 0;
 
     while (i < fn_8019555C(list)) {
-        u8* ent = fn_8019552C(list, i);
+        u8* ent = StridedArray_GetAt(list, i);
         if (*(u32*)ent == arg1) {
             return i;
         }

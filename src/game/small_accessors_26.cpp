@@ -183,7 +183,7 @@ extern "C" void Vec4SetZero(u8* a3) {
 }
 
 // 0x8016EB0C
-extern "C" void fn_8016EB0C(u8* a3, f32 f1, f32 f2) {
+extern "C" void Vec3FromXY(u8* a3, f32 f1, f32 f2) {
     f32 t0 = lbl_805FF618;
     *(f32*)(a3 + 0x0) = f1;
     *(f32*)(a3 + 0x4) = f2;

@@ -25,7 +25,7 @@ u8* LabBookSetB_Init(u8* arg0);
 void    CharacterExplode(u8* obj);
 void*   Prop_TriggerExplode(u8* obj);
 void    ControlFlow_SetActive(s32 a);
-void    fn_8000B7A8(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: gScriptCtx, 0x43, 0)
+void    GameFlow_RequestLevelChange(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: gScriptCtx, 0x43, 0)
 
 extern u8*        lbl_805FAF78;
 
@@ -47,12 +47,12 @@ void GameFlowSetControlFlowActive(void) {
 
 // 0x8000CE0C
 void GameFlowQuitGame(void) {
-    fn_8000B7A8(gScriptCtx, 0x43, 0);
+    GameFlow_RequestLevelChange(gScriptCtx, 0x43, 0);
 }
 
 // 0x801731C8
 // Unlinks node from its intrusive list (prev at +0, next at +4, owner list head at +8) and clears it.
-void fn_801731C8(void* p) {
+void SgList_Remove(void* p) {
     u8* a = (u8*)p;
     u8** prev = (u8**)(a + 0x0);   // the fields are read again after each store, as the original does
     u8** next = (u8**)(a + 0x4);

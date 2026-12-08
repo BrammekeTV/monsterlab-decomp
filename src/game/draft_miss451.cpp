@@ -36,7 +36,7 @@ u32 fn_800544D8(u8* arg0, s32 arg1) {
 
 // 0x800DB844
 // Signed shortest angle from farg0 to farg1 (wrapped to -pi..pi).
-f32 fn_800DB844(f32 farg0, f32 farg1) {
+f32 AngleShortestDelta(f32 farg0, f32 farg1) {
     f32 d = farg1 - farg0;
     if ((f32)fabs(d) >= lbl_805FE700) {
         d = lbl_805FE704 - (f32)fabs(d);

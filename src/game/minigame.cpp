@@ -467,7 +467,7 @@ void  MemFreeSmall(void* p);                                    // 0x801D4340
 
 void  TextureRelease(void* tex);                                // 0x80184028
 
-void  fn_801B3378(u8* p, u8* key);                              // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                              // 0x801B3378
 
 u8*   ScreenspacePositionDetector_Delete(u8* p, s32 del);                              // 0x801F6238
 
@@ -581,11 +581,11 @@ extern s32 gScreenWidth;          // 0x805F9388
 typedef u8*  (*VFnPtr)(u8*);
 
 extern "C" {
-u8*    fn_8019552C(u8* list, s32 index);                                                // 0x8019552C
+u8*    StridedArray_GetAt(u8* list, s32 index);                                                // 0x8019552C
 
 s32   fn_8019555C(u8* list);                                                           // 0x8019555C
 
-void  fn_801AA760(u8* out, u8* key);                                                   // 0x801AA760
+void  UIAnimTrack_GetValue(u8* out, u8* key);                                                   // 0x801AA760
 
 s32   fn_80336BF8(u8* file, const char* fmt, ...);                                     // 0x80336BF8
 
@@ -1565,11 +1565,11 @@ void DiggingChallenge_BuildDirtDistances(u8* arg0) {
     first[2] = lbl_805FC928;
     first[3] = lbl_805FC928;
     for (s32 i = 0; i < count; i++) {
-        u8* key = fn_8019552C(list, i);
+        u8* key = StridedArray_GetAt(list, i);
         if (i == 0) {
-            fn_801AA760((u8*)first, key);
+            UIAnimTrack_GetValue((u8*)first, key);
         }
-        fn_801AA760((u8*)cur, key);
+        UIAnimTrack_GetValue((u8*)cur, key);
         f32 dx = cur[0] - first[0];
         f32 dy = cur[1] - first[1];
         f32 dz = cur[2] - first[2];
@@ -1632,7 +1632,7 @@ void DiggingChallenge_BuildDirtDistances(u8* arg0) {
 u8* SkullPuzzle_Delete(u8* arg0, s32 arg1) {
     if (arg0 != 0) {
         *(void**)(arg0 + 0x4) = lbl_80357408;
-        fn_801B3378(fn_801B3308(), arg0 + 0xCC);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0xCC);
         lbl_805FAFB8 = 0;
         for (s32 i = 0; i < 0xF; i++) {
             u8* tex = *(u8**)(arg0 + 0x1F4 + i * 4);
@@ -2180,8 +2180,8 @@ u8* CatchMinigame_Init(u8* p) {
 u8* CatchMinigame_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_803579D8;
-        fn_801B3378(fn_801B3308(), arg0 + 0x100);
-        fn_801B3378(fn_801B3308(), arg0 + 0x1BC);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x100);
+        PtrArray_Remove(fn_801B3308(), arg0 + 0x1BC);
         s32 h = *(s32*)(arg0 + 0xF78);
         if (h > 0) {
             SoundVoiceHandle_Release(h);
@@ -3422,7 +3422,7 @@ extern "C" s32 fn_80082B88(u8* a3) {
 }
 
 // 0x80082BE0
-extern "C" void View_80082BE0(u8* dst, u8* src) {
+extern "C" void Vec4FromVec3ZeroW(u8* dst, u8* src) {
     f32 v0 = *(f32*)src;
     f32 v1 = *(f32*)(src + 0x4);
     f32 v2 = *(f32*)(src + 0x8);
@@ -4567,7 +4567,7 @@ u8* BrainToss_Delete(u8* p, s32 del) {
     if (p == NULL) return p;
     *(void**)(p + 0x4) = lbl_8035AFD0;
     if (PtrListContains(fn_801B3308(), p + 0xC8)) {
-        fn_801B3378(fn_801B3308(), p + 0xC8);
+        PtrArray_Remove(fn_801B3308(), p + 0xC8);
     }
     if (*(void**)(p + 0x2A8) != NULL) {
         u8* o = *(u8**)(p + 0x2A8);
@@ -4604,7 +4604,7 @@ u8* BrainToss_Delete(u8* p, s32 del) {
         }
     }
 
-    fn_801B3378(fn_801B3308(), p + 0xC8);
+    PtrArray_Remove(fn_801B3308(), p + 0xC8);
     EnsureVoiceHandle();
     fn_8020B1D4(gVoiceSfxHandle, 0);
     ThrowRecognizer_Delete(p + 0xC8, -1);
@@ -4864,7 +4864,7 @@ void BrainToss_ResetGame(u8* arg0) {
         }
     }
 
-    fn_801B3378(fn_801B3308(), arg0 + 0xC8);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0xC8);
     EnsureVoiceHandle();
     fn_8020B1D4(gVoiceSfxHandle, 0);
     BrainToss_Init(arg0);

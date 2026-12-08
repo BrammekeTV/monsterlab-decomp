@@ -12,13 +12,13 @@ void  Vec3Copy(Vec3* out, const Vec3* v);             // 0x80052640
 void  Vec3NormalizeTo(Vec3* out, const Vec3* v);      // 0x80055D9C
 void  Vec3SetUnitZ(Vec3* v);                          // 0x800549A8
 void  fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);    // 0x800359F4
-u8*   fn_80044634(s32 n);                             // 0x80044634
+u8*   Rend_AllocDLBytes(s32 n);                             // 0x80044634
 void  fn_800446BC(void*, int);                        // 0x800446BC
 void  fn_80052638(void);                           // 0x80052638 (empty leaf)
 void  fn_800526D0(u8* out);                           // 0x800526D0
 void  Mtx34Copy(u8* dst, const u8* src);            // 0x8005535C
 u8*   fn_800554D4(u8* mtx);                           // 0x800554D4
-void  fn_800557B4(u8* out);                           // 0x800557B4
+void  Mtx43SetIdentity(u8* out);                           // 0x800557B4
 void  fn_8007FD98(u8* m, u8* v);                      // 0x8007FD98
 void  fn_800C09C0(Vec3* out);                         // 0x800C09C0
 void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);  // 0x800C11A4 (cross product)
@@ -27,14 +27,14 @@ void  GX_DisableCopyFilter(void);                              // 0x8010AB3C
 void  GX_EnableCopyFilter(void);                              // 0x8010AB70
 void  fn_80149094(Vec3* out);                         // 0x80149094
 void   fn_80152620(s32 a, s32 b, u8* quad);            // 0x80152620
-void  fn_80154318(void);                              // 0x80154318
+void  ShadowDepthWrite_Enable(void);                              // 0x80154318
 void  Rend_SetModelMatrix(u8* m);                             // 0x80155724
 u8*   fn_8016EB20(u8* m);                             // 0x8016EB20 (returns its argument)
 u8*   fn_8016EB4C(u8* m);                             // 0x8016EB4C (returns m + 0x18)
 void  fn_80174A24(u8* p, u32 color);                  // 0x80174A24
 void  DebugDraw_BuildArc(void);                              // 0x801D77C0
 void  Mat33_ScaleRows(f32* m, f32* v);                    // 0x801D7E9C
-s32   fn_801CB938(void);                              // 0x801CB938
+s32   Camera_GetCurrent(void);                              // 0x801CB938
 void* memcpy(void* d, const void* s, unsigned long n);
 
 extern u8 gDebugDrawVertexBuffer[];     // 0x8047D378 (0x120-byte debug draw vertex buffer)
@@ -50,7 +50,7 @@ extern "C" {
 // (arg5, arg6), moves it to `arg1`, fills the 0x120-byte vertex buffer with `color` (arg3; the
 // later entries use a half-brightness variant) and queues it (arg4 picks the draw mode).
 void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scale, f32 angle) {
-    if (fn_801CB938() == 0) return;
+    if (Camera_GetCurrent() == 0) return;
 
     u8 m[0x40];
     u8 mT[0x40];
@@ -62,7 +62,7 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     fn_80052638();
     fn_800359F4((u8*)&tmp, s, s, scale);
     Vec3Copy(&vScale, &tmp);
-    fn_800557B4(mT);
+    Mtx43SetIdentity(mT);
     Mtx34Copy(m, mT);
     fn_80052638();
     fn_80052638();
@@ -117,7 +117,7 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
     fn_800446BC(arg0, 0);
     GX_DisableCopyFilter();
     ShadowDepthWrite_Disable();
-    u8* buf = fn_80044634(0x120);
+    u8* buf = Rend_AllocDLBytes(0x120);
     memcpy(buf, gDebugDrawVertexBuffer, 0x120u);
     Rend_SetModelMatrix(m);
     if (mode != 0) {
@@ -126,7 +126,7 @@ void DebugDraw_Arrow(u8* arg0, u8* arg1, u8* arg2, u32 color, s32 mode, f32 scal
         fn_80152620(0xB0, 0x12, buf);
     }
     GX_EnableCopyFilter();
-    fn_80154318();
+    ShadowDepthWrite_Enable();
 }
 
 }  // extern "C"

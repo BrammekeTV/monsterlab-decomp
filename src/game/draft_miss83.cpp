@@ -24,15 +24,15 @@ void   ScreenCapture_RenderLayersMode(s32 a);                                   
 void   ScreenCapture_BuildDownsampleChain(void);                                                  // 0x8015A02C
 
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);              // 0x8014ACCC
-u64    fn_801425DC(u8* timer);                                             // 0x801425DC
+u64    TimeStamp_ElapsedMicros(u8* timer);                                             // 0x801425DC
 void   fn_8016A2B8(u8* p);                                                 // 0x8016A2B8
-void   fn_80172E84(u8* obj);                                               // 0x80172E84
-void*  fn_80172F70(s32 a, const void* b);                                  // 0x80172F70
-void   fn_801731C8(void* p);                                               // 0x801731C8
+void   SgLight_Refresh(u8* obj);                                               // 0x80172E84
+void*  SgLight_Create(s32 a, const void* b);                                  // 0x80172F70
+void   SgList_Remove(void* p);                                               // 0x801731C8
 void   fn_801732B0(u8* p);                                                 // 0x801732B0
 s32    fn_80174C2C(u8* p);                                                 // 0x80174C2C
 void   VideoMode_Init(void);                                                  // 0x80188D24
-void   fn_80188F00(const char* fmt, ...);                                  // 0x80188F00
+void   ScreenText_Printf(const char* fmt, ...);                                  // 0x80188F00
 void   TextureRelease(void* tex);                                          // 0x80184028
 
 extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
@@ -347,7 +347,7 @@ void fn_80169AA8(u8* arg0) {
             u8* o = *(u8**)(item + 0xC);
             u8* owner = (o != NULL) ? o - 0x28 : NULL;
             if (owner == arg0) {
-                fn_801731C8(item + 0x4);
+                SgList_Remove(item + 0x4);
                 s32 rc = *(s32*)(item + 0x10) - 1;
                 *(s32*)(item + 0x10) = rc;
                 if (rc == 0) {
@@ -364,7 +364,7 @@ void fn_80169AA8(u8* arg0) {
             u8* o = *(u8**)(item + 0x18);
             u8* owner = (o != NULL) ? o - 0x10 : NULL;
             if (owner == arg0) {
-                fn_801731C8(item + 0x10);
+                SgList_Remove(item + 0x10);
                 fn_80174C2C(item);
             }
         }
@@ -377,7 +377,7 @@ void fn_80169AA8(u8* arg0) {
             u8* o = *(u8**)(item + 0x30);
             u8* owner = (o != NULL) ? o - 0x4 : NULL;
             if (owner == arg0) {
-                fn_801731C8(item + 0x28);
+                SgList_Remove(item + 0x28);
                 s32 rc = *(s32*)(item + 0x24) - 1;
                 *(s32*)(item + 0x24) = rc;
                 if (rc == 0) {
@@ -394,7 +394,7 @@ void fn_80169AA8(u8* arg0) {
             u8* o = *(u8**)(item + 0xC);
             u8* owner = (o != NULL) ? o - 0x1C : NULL;
             if (owner == arg0) {
-                fn_801731C8(item + 0x4);
+                SgList_Remove(item + 0x4);
                 s32 rc = *(s32*)(item + 0x10) - 1;
                 *(s32*)(item + 0x10) = rc;
                 if (rc == 0) {
@@ -418,7 +418,7 @@ void DebugDrawZcullStats(void) {
     for (s32 k = 0; k < 17; k++) {
         lbl_805FB628 = 0;
         lbl_805FB62C = step * (k + 1);
-        fn_80188F00(gZcullStatFormats + kOff[k], gZcullStats[k]);
+        ScreenText_Printf(gZcullStatFormats + kOff[k], gZcullStats[k]);
     }
 }
 
@@ -430,7 +430,7 @@ void DebugDrawZcullStats(void) {
 // (The original also fills unused stack locals with the same default values; omitted.)
 void fn_8016DFF0(void) {
     VideoMode_Init();
-    gDefaultLight = (u8*)fn_80172F70(0, "defaultLight");   // string at 0x80376BC4
+    gDefaultLight = (u8*)SgLight_Create(0, "defaultLight");   // string at 0x80376BC4
     *(f32*)(gDefaultLight + 0x20) = 0.0f;
     *(f32*)(gDefaultLight + 0x24) = 0.0f;
     *(f32*)(gDefaultLight + 0x28) = 0.0f;
@@ -441,7 +441,7 @@ void fn_8016DFF0(void) {
     *(f32*)(gDefaultLight + 0x48) = 0.5f;
     *(f32*)(gDefaultLight + 0x4C) = 0.5f;
     *(f32*)(gDefaultLight + 0x50) = 1.0f;
-    fn_80172E84(gDefaultLight);
+    SgLight_Refresh(gDefaultLight);
 
     *(f32*)(gFrameStats + 0x4C) = 0.0f;
     u8* cur = gFrameStats + 0x50;
@@ -467,7 +467,7 @@ void fn_8016DFF0(void) {
     *(f32*)(gFrameStats + 0x48) = 0.0f;
     *(f32*)(gFrameStats + 0x4C) = 10.0f;
     for (s32 n = 0; n < 2; n++) {
-        u64 t = fn_801425DC(gStatsTimer);
+        u64 t = TimeStamp_ElapsedMicros(gStatsTimer);
         u32 lo = (u32)t;
         u32 hi = (u32)(t >> 32);
         u64 d = t - (((u64)gStatsPrevTimeHi << 32) | gStatsPrevTimeLo);

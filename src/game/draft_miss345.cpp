@@ -152,7 +152,7 @@ void DrawList_Sort(u8** arr, u32 n) {
 
 // 0x80144F8C
 // Rotates the matrix rows' column pairs (1,2) of a 3x4 matrix by angle*(pi/2) (rotation about X).
-void fn_80144F8C(u8* m, f32 angle) {
+void Mtx43RotateX(u8* m, f32 angle) {
     f32 a = 1.5707964f * angle;
     f32 c = cosf(a);
     f32 s = sinf(a);
@@ -171,7 +171,7 @@ void fn_80144F8C(u8* m, f32 angle) {
 
 // 0x80145094
 // Rotates a 3x4 matrix by angle*(pi/2) about Y (mixes columns 0 and 2 of rows 0..2 / column 3).
-void fn_80145094(u8* m, f32 angle) {
+void Mtx43RotateY(u8* m, f32 angle) {
     f32 a = 1.5707964f * angle;
     f32 c = cosf(a);
     f32 s = sinf(a);
@@ -191,7 +191,7 @@ void fn_80145094(u8* m, f32 angle) {
 
 // 0x801451A0
 // Rotates a 3x4 matrix by angle*(pi/2) about Z (mixes columns 0 and 1).
-void fn_801451A0(u8* m, f32 angle) {
+void Mtx43RotateZ(u8* m, f32 angle) {
     f32 a = 1.5707964f * angle;
     f32 c = cosf(a);
     f32 s = sinf(a);

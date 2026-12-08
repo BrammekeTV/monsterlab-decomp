@@ -20,9 +20,9 @@ void Rend_NextDisplayList(void);                                                
 
 void fn_801514F0(void);                                                     // 0x801514F0
 
-void fn_80154294(void);                                                     // 0x80154294
+void ShadowDepthTest_Enable(void);                                                     // 0x80154294
 
-void fn_80154318(void);                                                     // 0x80154318
+void ShadowDepthWrite_Enable(void);                                                     // 0x80154318
 
 s32 DisplayList_BytesWritten(void* p);                                                   // 0x8015BA30
 }
@@ -68,7 +68,7 @@ void   Rend_LoadIdentityMatrix(void);
 
 void   fn_80154974(void);
 
-void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
+void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);
 
 void   Camera_SetAspect(f32 a, f32 b);                               // 0x801D66C4
 
@@ -306,7 +306,7 @@ s32 UIRenderModule_BeginFrame(void* gx) {
     *(s32*)(gMainView + 0x188) = lbl_805FB65C;
     Rend_LoadIdentityMatrix();
     fn_80154974();
-    fn_801566E8(0.0f, (f32)gScreenWidth, (f32)gScreenHeight, 0.0f, -lbl_805F9390, -lbl_805F9394);
+    Rend_SetOrthoProjection(0.0f, (f32)gScreenWidth, (f32)gScreenHeight, 0.0f, -lbl_805F9390, -lbl_805F9394);
     return 0;
 }
 
@@ -397,8 +397,8 @@ s32 UIRenderModule_EndFrame(void* gx) {
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0;
-    fn_80154294();
-    fn_80154318();
+    ShadowDepthTest_Enable();
+    ShadowDepthWrite_Enable();
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE000FE0u;
     GXWGFifo._u8 = 0x61;

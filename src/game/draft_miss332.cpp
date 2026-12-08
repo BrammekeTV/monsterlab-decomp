@@ -28,7 +28,7 @@ void   SgDrawQueue_Init(u8* p);                                   // 0x80182ABC
 void   SgDrawQueue_Flush(u8* p);                                   // 0x80183CFC
 void   SgDrawQueue_Free(u8* p);                                   // 0x80183E88
 s32    fn_801D3A60(s32 zone);                                // 0x801D3A60
-void   fn_801D6780(void);                                    // 0x801D6780
+void   Camera_RestoreSavedAspect(void);                                    // 0x801D6780
 void   Fog_ApplyRecord(u8* cam);                                 // 0x801D7F18
 void   HardwareLights_Reset(void* zoneObj);                           // 0x801DAAFC
 void   fn_801DAFEC(void* obj, f32* e, f32* d, f32* c);      // 0x801DAFEC
@@ -164,7 +164,7 @@ void fn_80133E60(u8* arg0) {
 
     if (lbl_805FB328 != 0) return;
 
-    fn_801D6780();
+    Camera_RestoreSavedAspect();
     lbl_805FB324 = 0;
     lbl_805FB320 = 0.0f;
     // Find the first zone for which ZoneLightAppend reports 0 (it fills the gZoneLightTable tables).

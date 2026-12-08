@@ -390,7 +390,7 @@ extern u8 lbl_803E9FA8[];  // 0x803E9FA8 (vec3 global)
 typedef s32 (*VFnGet)(u8*);
 
 extern "C" {
-void  fn_801C83AC(u8* mgr, u8* item);                           // 0x801C83AC
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                           // 0x801C83AC
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0; 4th arg is a pointer in the asm
 
@@ -1254,12 +1254,12 @@ u32 PathGetExits(PathFollower* arg0, int arg1) {
 }
 
 // 0x800D5B1C
-// Clears the effect slot at sub+0x50 (releasing it through fn_801C83AC) and spawns an effect at the given position.
+// Clears the effect slot at sub+0x50 (releasing it through ParticleEffectMgr_ReleaseGroup) and spawns an effect at the given position.
 void PathSpawnNodeEffect(u8* arg0, s32 arg1, f32* arg2) {
     u8* sub = *(u8**)(*(u8**)arg0 + 0x14);
     if (sub != NULL) {
         if (*(u8**)(sub + 0x50) != NULL) {
-            fn_801C83AC(gParticleEffectMgr, *(u8**)(sub + 0x50));
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, *(u8**)(sub + 0x50));
             *(s32*)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = 0;
         }
         f32 vec[4];
@@ -1301,7 +1301,7 @@ void PathSetNodeLoopEffect(u8* arg0, s32 arg1) {
         } else if (arg1 == 0) {
             u8* handle = *(u8**)(rec + 0x50);
             if (handle != NULL) {
-                fn_801C83AC(gParticleEffectMgr, handle);
+                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, handle);
                 *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
             }
         }
@@ -3804,7 +3804,7 @@ extern f32 lbl_805FCB9C;            // 0.01f
 
 extern u8  gDefaultNodeRef[];
 
-extern "C" void fn_80173164(void*);
+extern "C" void SgLight_Destroy(void*);
 
 extern "C" {
 // 0x8002BFDC
@@ -3989,9 +3989,9 @@ extern "C" u8* PathSegment_GetPoint(u8* a3) {
 }
 
 // 0x80063520
-extern "C" void fn_80063520(u8* a3) {
+extern "C" void LightDestroy(u8* a3) {
     if (a3 == 0) return;
-    fn_80173164(a3);
+    SgLight_Destroy(a3);
 }
 
 // 0x801C7244
@@ -4390,7 +4390,7 @@ extern "C++" u8  gLevelSingleBank;    // 0x805FB7E0 (level flag: one bank of zon
 
 extern "C++" f32 lbl_805FE668;    // 0x805FE668 (float constant used as zero)
 
-extern "C++" u8* fn_801330E4(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
+extern "C++" u8* World_ClearZoneSlot(u8* world, u8* zone);                // 0x801330E4 (defined with C++ linkage)
 
 extern "C" {
 void World_FinishZoneLoad(u8* world, s32 slot);                          // 0x8013786C
@@ -5365,7 +5365,7 @@ void World_InitZoneSlot(u8* arg0, s32 arg1, s32 arg2) {
     if (ok3 != 0) zone = *(u8**)(*(u8**)arg0 + 0x1A4) + zoneIdx * gZoneResourceSize;
     else zone = NULL;
     if (zone == NULL) return;
-    if (fn_80133134(arg0, *(s32*)(zone + 0x18)) != 0) fn_801330E4(arg0, zone);
+    if (fn_80133134(arg0, *(s32*)(zone + 0x18)) != 0) World_ClearZoneSlot(arg0, zone);
     *(s32*)(slot + 0xC) = *(s32*)(slot + 0xC) | 8;
     ScopedLock lock;
     ScopedLockCtor(&lock);

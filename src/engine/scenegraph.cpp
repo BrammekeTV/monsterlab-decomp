@@ -112,7 +112,7 @@ void      fn_8016B894(void);
 
 void   fn_8016A2B8(u8* p);                       // 0x8016A2B8
 
-void   fn_801731C8(void* p);                     // 0x801731C8
+void   SgList_Remove(void* p);                     // 0x801731C8
 
 s32    fn_80174C2C(u8* p);                       // 0x80174C2C
 
@@ -398,7 +398,7 @@ void SgOwner_ReleaseAll(u8* arg0) {
         owner = *(u8**)(node + 8);
         owner = owner != NULL ? owner - 0x28 : NULL;
         if (owner == arg0) {
-            fn_801731C8(base + 4);
+            SgList_Remove(base + 4);
             cnt = *(s32*)(base + 0x10) - 1;
             *(s32*)(base + 0x10) = cnt;
             if (cnt <= 0 && cnt == 0) fn_801732B0(base);
@@ -409,7 +409,7 @@ void SgOwner_ReleaseAll(u8* arg0) {
         owner = *(u8**)(node + 8);
         owner = owner != NULL ? owner - 0x10 : NULL;
         if (owner == arg0) {
-            fn_801731C8(base + 0x10);
+            SgList_Remove(base + 0x10);
             fn_80174C2C(base);
         }
     }
@@ -418,7 +418,7 @@ void SgOwner_ReleaseAll(u8* arg0) {
         owner = *(u8**)(node + 8);
         owner = owner != NULL ? owner - 4 : NULL;
         if (owner == arg0) {
-            fn_801731C8(base + 0x28);
+            SgList_Remove(base + 0x28);
             cnt = *(s32*)(base + 0x24) - 1;
             *(s32*)(base + 0x24) = cnt;
             if (cnt <= 0 && cnt == 0) TextureRelease(base);
@@ -429,7 +429,7 @@ void SgOwner_ReleaseAll(u8* arg0) {
         owner = *(u8**)(node + 8);
         owner = owner != NULL ? owner - 0x1C : NULL;
         if (owner == arg0) {
-            fn_801731C8(base + 4);
+            SgList_Remove(base + 4);
             cnt = *(s32*)(base + 0x10) - 1;
             *(s32*)(base + 0x10) = cnt;
             if (cnt <= 0 && cnt == 0) fn_8016A2B8(base);

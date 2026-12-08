@@ -21,7 +21,7 @@ extern "C" void NodePool_FreeItem(void*, void*);
 extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
 extern "C" s32  fn_8019555C(u8*);
-extern "C" void* fn_801EB94C(void*);
+extern "C" void* NodePool_AllocItem(void*);
 extern u8 gScriptCtx[];
 
 extern u8 gFlag805FB948;
@@ -69,13 +69,13 @@ extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
 
 // The next two hand the object a vtable-like entry at +0x78 or +0x7C of the first word of a4.
 // 0x801C3E7C
-extern "C" void fn_801C3E7C(s32 a3, u8* a4) {
+extern "C" void EffectTable_FreeTrail(s32 a3, u8* a4) {
     u8* t = *(u8**)a4;
     NodePool_FreeItem(*(u8**)(t + 0x78), a4);
 }
 
 // 0x801C3E88
-extern "C" void fn_801C3E88(s32 a3, u8* a4) {
+extern "C" void EffectTable_FreeBeam(s32 a3, u8* a4) {
     u8* t = *(u8**)a4;
     NodePool_FreeItem(*(u8**)(t + 0x7C), a4);
 }
@@ -117,5 +117,5 @@ extern "C" u8* fn_80183FA0(u8* a3) {
 extern "C" void* fn_801DB194(u8* a3) {
     u8* p = *(u8**)(a3 + 4);
     if (p == 0) return 0;
-    return fn_801EB94C(p);
+    return NodePool_AllocItem(p);
 }

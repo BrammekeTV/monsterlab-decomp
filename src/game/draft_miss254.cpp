@@ -55,17 +55,17 @@ s32    VideoGetWidth(RendVideo* video);                              // 0x8015DE
 // entity attach helpers
 void   CombatHud_SetLimbWidgetsFlag(s32 on);                                          // 0x800493A8
 u8*    fn_8005CBC4(void);                                            // 0x8005CBC4
-u8*    fn_80063388(u8* p);                                           // 0x80063388 (returns the lookup result)
-void   fn_80063530(u8* a, const f32* v);                             // 0x80063530
-void   fn_8006359C(u8* attachment, f32 duration);                    // 0x8006359C
-u8*    fn_800633D4(u8* attachment);                                  // 0x800633D4
+u8*    LightCreate(u8* p);                                           // 0x80063388 (returns the lookup result)
+void   LightSetColorRGBA(u8* a, const f32* v);                             // 0x80063530
+void   LightSetRange(u8* attachment, f32 duration);                    // 0x8006359C
+u8*    LightAttachToZoneWorld(u8* attachment);                                  // 0x800633D4
 s32    fn_800637AC(u8* ent, u8* arg);                                // 0x800637AC
 void   fn_80068B50(u8* p, s32 notify);                               // 0x80068B50
 s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
 void   fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
 void   fn_801B4EA4(u8* obj, u8* flag);                               // 0x801B4EA4
-void    fn_801C3E88(u8* tbl, u8* handle);                             // 0x801C3E88
-void   fn_801C3E94(u8* mgr, u8* obj);                                          // 0x801C3E94
+void    EffectTable_FreeBeam(u8* tbl, u8* handle);                             // 0x801C3E88
+void   EffectTable_StopTrail(u8* mgr, u8* obj);                                          // 0x801C3E94
 void   fn_801C849C(u8* mgr, u8* item);                               // 0x801C849C
 void   fn_801DA344(u8* obj, u8* prop);                               // 0x801DA344
 void   SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
@@ -94,7 +94,7 @@ void   fn_80154290(void);                                           // 0x8015429
 void   fn_801542DC(void);                                            // 0x801542DC
 void   fn_80154974(void);                                            // 0x80154974
 void   Rend_LoadIdentityMatrix(void);                                            // 0x80155D70
-void   fn_801566E8(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
+void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);        // 0x801566E8
 s32    DisplayList_BytesWritten(void* p);                                         // 0x8015BA30
 
 extern u8  gWorldState[];           // 0x803E6D00
@@ -236,7 +236,7 @@ void DrawFullscreenTexture(void* tex) {
     fn_801542DC();
     Rend_LoadIdentityMatrix();
     fn_80154974();
-    fn_801566E8(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
+    Rend_SetOrthoProjection(-1.0f, 1.0f, 1.0f, -1.0f, 0.0f, -1.0f);
     col[0] = 1.0f;
     col[1] = 1.0f;
     col[2] = 1.0f;
@@ -410,12 +410,12 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     }
     u8* h234 = *(u8**)(arg0 + 0x234);
     if (h234 != NULL) {
-        fn_801C3E94(gEffectTable, h234);
+        EffectTable_StopTrail(gEffectTable, h234);
         *(u8**)(arg0 + 0x234) = NULL;
     }
     u8* h238 = *(u8**)(arg0 + 0x238);
     if (h238 != NULL) {
-        fn_801C3E88(gEffectTable, h238);
+        EffectTable_FreeBeam(gEffectTable, h238);
         *(u8**)(arg0 + 0x238) = NULL;
     }
     u8* def = *(u8**)(arg0 + 0x9C);
@@ -484,7 +484,7 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
     if (flags & 0x400) {
         u8* att = *(u8**)(arg0 + 0x25C);
         if (att == NULL) {
-            att = fn_80063388(NULL);
+            att = LightCreate(NULL);
             *(u8**)(arg0 + 0x25C) = att;
             if (att == NULL) return 0;
         }
@@ -495,14 +495,14 @@ s32 fn_80063D6C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, s32 arg5, s32 
         q[1] = *(f32*)(d + 0x154);
         q[2] = *(f32*)(d + 0x158);
         q[3] = *(f32*)(d + 0x15C);
-        fn_80063530(*(u8**)(arg0 + 0x25C), q);
-        fn_8006359C(*(u8**)(arg0 + 0x25C), duration);
+        LightSetColorRGBA(*(u8**)(arg0 + 0x25C), q);
+        LightSetRange(*(u8**)(arg0 + 0x25C), duration);
         u8* o4 = *(u8**)(arg0 + 0x4);
         u8* t = *(u8**)(arg0 + 0x25C);
         *(f32*)(t + 0x20) = *(f32*)(o4 + 0x0);
         *(f32*)(t + 0x24) = *(f32*)(o4 + 0x4);
         *(f32*)(t + 0x28) = *(f32*)(o4 + 0x8);
-        fn_800633D4(*(u8**)(arg0 + 0x25C));
+        LightAttachToZoneWorld(*(u8**)(arg0 + 0x25C));
     }
     s32 hashKey = *(s32*)(*(u8**)(arg0 + 0x228) + 0x104);
     if (hashKey != 0 && *(u8**)(arg0 + 0x254) == NULL) {

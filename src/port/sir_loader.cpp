@@ -1219,7 +1219,7 @@ static SirError HudPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 add
 
 static const SirField kPoolTableEntryFields[5] = {
     { 0x00, SIR_U32, 1 },     // code: the pool's name hash (HashTableFind: SpawnHelper finds its template by it)
-    { 0x04, SIR_PTR, 1 },     // code: pool (TemplateTable_Teardown -> fn_801EBC74, fn_801EBBE0)
+    { 0x04, SIR_PTR, 1 },     // code: pool (TemplateTable_Teardown -> NodePool_ForEachFree, NodePool_ForEachUsed)
     { 0x0C, SIR_U32, 1 },     // code: s32 script function index, -1 for none
     { 0x10, SIR_U32, 1 },     // code: s32 index of the script function run when the zone is unloaded (fn_801DB248)
     { 0x1C, SIR_U32, 1 },     // code: entity type FixUpEntityCallback passes to Entity_ConstructByType
@@ -1453,7 +1453,7 @@ static const SirField kFxBoltFields[] = {
 
 // Entry of the second table (0x80 bytes; "trail_plant", ...). +0x64 and +0x68 have no reader.
 static const SirField kFxTrailFields[] = {
-    { 0x00, SIR_U32, 2 },     // code: name hash (fn_801C3EA4); colour word (fn_801C5AAC reads, fn_801C3F6C writes)
+    { 0x00, SIR_U32, 2 },     // code: name hash (fn_801C3EA4); colour word (EffectBeam_Init reads, fn_801C3F6C writes)
     { 0x28, SIR_U32, 2 },     // code: fn_801C3F6C (+0x28), fn_801C5444 (+0x2C)
     { 0x30, SIR_F32, 7 },     // code: fn_801C5444 (+0x30, +0x34, +0x40..+0x48), fn_801C4338 (+0x38), fn_801C3F6C (+0x3C..+0x48)
     { 0x4C, SIR_U32, 1 },     // code: fn_801C3F6C, fn_801C3924 (which pool an instance comes from)
@@ -1494,16 +1494,16 @@ static SirError FxTablePlan(ImagePlan* plan, const u8* image, u32 imageSize, u32
 }
 
 // Object pool (NodePool_Construct builds one at run time; the two of header slots 0x10 and 0x418 come
-// ready-made in the file). fn_801EB94C takes an item from the free list, NodePool_FreeItem gives it back.
+// ready-made in the file). NodePool_AllocItem takes an item from the free list, NodePool_FreeItem gives it back.
 static const SirField kPoolFields[] = {
     { 0x00, SIR_U32, 4 },     // code: items per block, item size, alignment, items in use
     { 0x10, SIR_PTR, 4 },     // code: free list, used list, parent pool, block list
     // 0x20: u8: grow when empty
-    { 0x24, SIR_PTR, 1 },     // code: block to use instead of allocating one (fn_801EBAB8)
-    { 0x28, SIR_U32, 1 },     // code: s32, -2 selects the allocator (fn_801EBAB8)
+    { 0x24, SIR_PTR, 1 },     // code: block to use instead of allocating one (NodePool_Grow)
+    { 0x28, SIR_U32, 1 },     // code: s32, -2 selects the allocator (NodePool_Grow)
 };
 
-// The block of a pool as fn_801EBAB8 lays it out: the next-block pointer, then, from the first
+// The block of a pool as NodePool_Grow lays it out: the next-block pointer, then, from the first
 // address that puts an item on the pool's alignment, `count` nodes {prev, next, item}.
 struct PoolLayout {
     u32 blockOff;      // in the image
@@ -1892,11 +1892,11 @@ static SirError MaterialPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 // (+0x1B0, +0x1BC) hold. The type word at +4 picks the class; its constructor stores the vtable
 // (RenderObjectDebug_Construct 1, RenderObjectWorld_Construct 2, RenderObjectModel_Construct 3, RenderObjectLight_Construct 4).
 //   type 2: +0x48 an object whose +0x30 / +0x34 are cleared, +0x4C a list object: {+0x04 head,
-//           +0x08 tail, +0x0C count} and at +0x38 how many of its nodes are flagged (fn_80184314,
-//           fn_8017323C). A node is the link {next, prev, owner list} at +0xB8 of an item, whose
-//           flags are at +0x0C (fn_801DB160, fn_801842E0, fn_80184314)
+//           +0x08 tail, +0x0C count} and at +0x38 how many of its nodes are flagged (RenderObjectWorld_AddModelEx,
+//           SgList_Append). A node is the link {next, prev, owner list} at +0xB8 of an item, whose
+//           flags are at +0x0C (fn_801DB160, fn_801842E0, RenderObjectWorld_AddModelEx)
 //   type 3: +0x54 count, +0x58 pointers to entries whose +0x30 / +0x34 are set (RenderObjectModel_BindKeyTracks); the
-//           entries are such items (fn_801DA91C hands each to fn_80184314);
+//           entries are such items (fn_801DA91C hands each to RenderObjectWorld_AddModelEx);
 //           +0x48 the entity that uses the object (fn_801DA344 stores it), +0x50 which entry is
 //           current (fn_801DA750), +0x5C one pointer per entry to its 3x4 float matrix
 //           (fn_801DA798 returns matrix[current]; RenderObject_SetTransform fills it)
@@ -2454,7 +2454,7 @@ static SirError ZoneRecordPlan(ImagePlan* plan, const u8* image, u32 imageSize, 
 
 // ---- screen set database (header slot 0xDC0, the game's gResourceDb)
 //
-// UIEngine_LoadUIScreenSet looks a screen set up by name hash: fn_801EBE74 does a binary search
+// UIEngine_LoadUIScreenSet looks a screen set up by name hash: SortedPairs_Find does a binary search
 // in the table object at +0x20 of the database, {entries, count}, whose 8-byte entries are
 // {key, record}; of the record it reads the zone at +0x44. The records are 0x50 bytes with the
 // set's name in front; nothing else of them, or of the database object, has a known reader.
@@ -2605,7 +2605,7 @@ static const SirField kUiSliderFields[] = {
 #define UI_SLIDER_SIZE 0x34
 
 // A list of the UI code: +0x00 count (fn_8019555C), +0x04 capacity, +0x08 element size and +0x10
-// the elements (fn_8019552C). The widget lists hold pointers.
+// the elements (StridedArray_GetAt). The widget lists hold pointers.
 static const SirField kUiListFields[] = {
     { 0x00, SIR_U32, 3 }, { 0x10, SIR_PTR, 1 },
 };
@@ -2726,7 +2726,7 @@ static SirError UiSlideshowPlan(ImagePlan* plan, const u8* image, u32 imageSize,
 //   selected cell, +0x154 / +0x158 floats, +0x15C / +0x160 the scroll offset, +0x164 a flag (11 words);
 //   +0x170 / +0x174 floats (the fade timer, UIGrid_Update); +0x180 / +0x184 the cell size and the floats up to
 //   +0x1B0 (UIGrid_LayoutCells); +0x1B8 a list with one record of floats per row (0x34 bytes; UIGrid_LayoutCells reads
-//   the first through fn_8019552C).
+//   the first through StridedArray_GetAt).
 // +0x168 and +0x16C hold stray bytes in the file, +0x178..+0x17C are bytes: those are left alone.
 static SirError UiGridFieldsPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 o) {
     u32 l, d;
@@ -2813,8 +2813,8 @@ static SirError UiWidgetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 //              events, +0x1C flags, +0x20 length, +0x24 start position, +0x28 speed, +0x2C a word
 //   track:     +0x04 a list of keys, +0x08..+0x14 the cursor, copied as words (fn_801AA79C)
 //   events:    +0x04 a list of entries, +0x08..+0x10 copied as words (fn_801AAEE4)
-//   list:      as kUiListFields, with 0x30-byte elements in place (fn_8019552C)
-//   key:       +0x00 time (fn_801AA728), +0x10 four floats (fn_801AA760), +0x20 the curve to the
+//   list:      as kUiListFields, with 0x30-byte elements in place (StridedArray_GetAt)
+//   key:       +0x00 time (UIAnimKey_GetTime), +0x10 four floats (UIAnimTrack_GetValue), +0x20 the curve to the
 //              next key (fn_801AA218)
 //   entry:     +0x00 time, +0x24 kind, +0x10 an action word (kind 1), an event (2) or a sound (3),
 //              which is handed on as a pointer (AnimEntryFire in draft_pz5d.cpp, fn_801AA784)

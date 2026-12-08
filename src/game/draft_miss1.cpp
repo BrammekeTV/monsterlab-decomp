@@ -31,7 +31,7 @@ void   Movie_PumpPackets(void);                                        // 0x801F
 void   fn_801F3BB8(void);                                        // 0x801F3BB8
 void   Movie_FlushPackets(void);                                        // 0x801F401C
 s32    fn_801F5B44(u8* p, s32 id);                               // 0x801F5B44
-void*  fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
+void*  MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x801F5BB8
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 
 s32    MemOwnsPointer(void* p);                                     // 0x801D4790
@@ -284,7 +284,7 @@ void* EventPost(s32 id, void* sender) {
     gEventPostTotalSize += size;
     if (cur > gEventPostPeakSize) gEventPostPeakSize = cur;
     if (cur > lbl_805FB9C8) lbl_805FB9C8 = cur;
-    return fn_801F5BB8(lbl_805FB95C, id, var_r31, var_r30, var_r29, var_r28);
+    return MoviePacketBuf_Append(lbl_805FB95C, id, var_r31, var_r30, var_r29, var_r28);
 }
 
 // 0x801D4650

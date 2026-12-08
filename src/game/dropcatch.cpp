@@ -72,7 +72,7 @@ void  operator_delete(void* p);
 
 u8*   Challenge_Delete(u8* p, s32 del);
 
-void  fn_801B3378(u8* p, u8* key);
+void  PtrArray_Remove(u8* p, u8* key);
 
 u8*   ShakeRecognizer_Delete(u8* p, s32 del);
 
@@ -376,7 +376,7 @@ u8 * DropCatch_Delete(u8 * p, s32 del) {
     if (p != NULL) {
         *(void**)(p + 0x4) = lbl_80357E80;
         if (*(u8*)(p + 0x644) != 0) {
-            fn_801B3378(fn_801B3308(), p + 0x90);
+            PtrArray_Remove(fn_801B3308(), p + 0x90);
             *(u8*)(p + 0x644) = 0;
         }
         ShakeRecognizer_Delete(p + 0x90, -1);

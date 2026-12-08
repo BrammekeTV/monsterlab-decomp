@@ -69,7 +69,7 @@ extern "C" void fn_8016B704(u8* a3) {
 // 0x8019552C
 // Returns the address of entry [index] (stride at +0x8) of the table at +0x10, where index is a4; 0 when the
 // index is negative or not below the count at +0x4.
-extern "C" u32 fn_8019552C(u8* a3, s32 a4) {
+extern "C" u32 StridedArray_GetAt(u8* a3, s32 a4) {
     if (a4 >= 0 && a4 < *(s32*)(a3 + 0x4)) {
         return (u32)(*(u8**)(a3 + 0x10) + a4 * *(s32*)(a3 + 0x8));
     }
@@ -104,7 +104,7 @@ extern "C" s32 fn_801AAEE4(u8* a3, u8* a4) {
 
 // 0x801AA730
 // Copies the four floats of a4 (+0x0 to +0xC) to a3 at +0x10 to +0x1C, clears the word at +0x24 of a3; returns 0.
-extern "C" s32 fn_801AA730(u8* a3, u8* a4) {
+extern "C" s32 UIAnimTrack_SetValue(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x10) = *(f32*)(a4 + 0x0);
     *(f32*)(a3 + 0x14) = *(f32*)(a4 + 0x4);
     *(f32*)(a3 + 0x18) = *(f32*)(a4 + 0x8);
@@ -115,7 +115,7 @@ extern "C" s32 fn_801AA730(u8* a3, u8* a4) {
 
 // 0x801AA760
 // Copies the four floats of a4 at +0x10 to +0x1C into a3 at +0x0 to +0xC.
-extern "C" void fn_801AA760(u8* a3, u8* a4) {
+extern "C" void UIAnimTrack_GetValue(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x10);
     *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x14);
     *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x18);
@@ -157,7 +157,7 @@ extern "C" s32 FileStream_GetSize(u8* a3) {
 
 // 0x801C3E94
 // Sets bits 0x2 and 0x8 of the word at +0x4 of a4.
-extern "C" void fn_801C3E94(s32 a3, u8* a4) {
+extern "C" void EffectTable_StopTrail(s32 a3, u8* a4) {
     (void)a3;
     *(u32*)(a4 + 0x4) |= 0xAu;
 }

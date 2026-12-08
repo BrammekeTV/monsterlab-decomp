@@ -542,8 +542,8 @@ static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* lis
 }
 
 // Effect definitions and object pools, read at the offsets the effect code (GameSession_Start,
-// fn_801BF714, Trail_Update, fn_801C3F6C, fn_801C5444, ...) and the pool code (fn_801EB94C,
-// NodePool_FreeItem, fn_801EBAB8) use.
+// fn_801BF714, Trail_Update, fn_801C3F6C, fn_801C5444, ...) and the pool code (NodePool_AllocItem,
+// NodePool_FreeItem, NodePool_Grow) use.
 static void DumpEffects(const GlobalBinaryFile* f) {
     u32 n = *(const u32*)(f->hdr + 0x82C);
     const u8* t = *(const u8**)(f->hdr + 0x830);
@@ -610,7 +610,7 @@ static void DumpEffects(const GlobalBinaryFile* f) {
         printf(" alloc %d next ", *(const s32*)(p + 0x28));
         PrintPtr(block, f);
         printf("\n");
-        // fn_801EBAB8 aligns on the Wii address of the block.
+        // NodePool_Grow aligns on the Wii address of the block.
         u32 blockWii = GLOBAL_BINARY_WII_BASE + (u32)(block - f->image);
         const u8* first = f->image + ((((blockWii + 4 + align + 7) & ~(align - 1)) - 8) - GLOBAL_BINARY_WII_BASE);
         for (u32 i = 0; i < count; i++) {
@@ -1004,7 +1004,7 @@ struct ZoneDump {
                 Ptr(pool + 0x10); printf(" inuse "); Ptr(pool + 0x14); printf(" parent "); Ptr(pool + 0x18);
                 printf(" blocks "); Ptr(pool + 0x1C); printf(" grow %u block ", pool[0x20]); Ptr(pool + 0x24);
                 printf(" alloc %d\n", *(const s32*)(pool + 0x28));
-                // fn_801EBAB8 aligns on the block's Wii address. The node links, as Wii addresses.
+                // NodePool_Grow aligns on the block's Wii address. The node links, as Wii addresses.
                 u32 blockWii = zoneBase + (u32)(block - z->image);
                 u32 firstWii = ((blockWii + 4 + align + 7) & ~(align - 1)) - 8;
                 const u8* first = z->image + (firstWii - zoneBase);
@@ -2764,7 +2764,7 @@ static void LevelSelfTest(void) {
         CHECK(*(const s32*)(sh + SET + 4) == 480 && *(const s32*)(sh + SET + 8) == 0x38 && *(const u8**)(sh + SET + 0x10) == sh + DRAW);
         CHECK(*(const s32*)(sh + WIDGET + 0x13C) == 1 && **(const u8***)(sh + WIDGET + 0x140) == sh + CHILD && *(const s32*)(sh + WIDGET + 0x14C) == -1);
         // The animation, as fn_80198F1C finds it and UIAnimPlayer_CopyFrom / fn_801AA79C / fn_801AAEE4 copy it;
-        // keys as fn_801AA728 / fn_801AA760 / fn_801AA218 read them, the entry as AnimEntryFire does.
+        // keys as UIAnimKey_GetTime / UIAnimTrack_GetValue / fn_801AA218 read them, the entry as AnimEntryFire does.
         const u8* anim = *(const u8**)(*(const u8**)*(const u8**)(sh + SET + 0x20) + 4);
         CHECK(anim == sh + ANIM && *(const u8**)(anim + 4) == NULL && *(const u8**)(anim + 0xC) == sh + TRACK && *(const u8**)(anim + 0x18) == sh + EVENTS);
         CHECK(*(const u32*)(anim + 0x1C) == 1 && *(const f32*)(anim + 0x20) == 1.0f && *(const f32*)(anim + 0x28) == 0.5f && *(const u32*)(anim + 0x2C) == 0x5E6664D7);
@@ -2778,7 +2778,7 @@ static void LevelSelfTest(void) {
         CHECK(*(const s32*)(entry + 0x24) == 3 && *(const u8**)(entry + 0x10) == sh + SOUND);
         const u8* ev = *(const u8**)(child + 4);
         CHECK(ev == sh + EVENT && *(const u8**)ev == NULL && *(const u32*)(ev + 4) == 0x705598E1 && *(const u32*)(ev + 8) == 0x17140061);
-        // The child's kind, as UIScreen_FixupNode reads it, and its list as fn_8019555C / fn_8019552C do.
+        // The child's kind, as UIScreen_FixupNode reads it, and its list as fn_8019555C / StridedArray_GetAt do.
         const u8* uiList = *(const u8**)(child + 0x15C);
         CHECK(*(const u32*)(child + 0x60) == 3 && *(const s32*)(child + 0x13C) == 1 && uiList == sh + LIST);
         CHECK(*(const s32*)uiList == 1 && *(const s32*)(uiList + 4) == 2 && *(const s32*)(uiList + 8) == 4 && uiList[0xC] == 0x7F);
@@ -2871,7 +2871,7 @@ static void LevelSelfTest(void) {
     const u8* sc = *(const u8**)(ent + 0x90);
     CHECK(sc == zone + L_SCENE && *(const s32*)(sc + 4) == 3 && *(const s32*)(sc + 0x54) == 1);
     CHECK(sc[0] == 0x80 && **(const u8***)(sc + 0x58) == zone + L_ITEM);           // its vtable word: left for the constructor
-    // The entry, as fn_80184314 reads it before it links it into a list; the matrix of the current
+    // The entry, as RenderObjectWorld_AddModelEx reads it before it links it into a list; the matrix of the current
     // entry, as fn_801DA798 finds it; the prop's state list and the state's fields (Prop_SetState).
     CHECK(*(const s32*)(zone + L_ITEM + 0x0C) == 4 && *(const u8**)(zone + L_ITEM + 0xC0) == NULL && zone[L_ITEM] == 0x7F);
     // The entry and its mesh, as SgScene_BuildDrawArrays, SgNode_UpdateWorldTransform and fn_80171228 read them.
@@ -2918,7 +2918,7 @@ static void LevelSelfTest(void) {
     const u8* fx = **(const u8***)(s0 + 0x80);
     CHECK(*(const u32*)(s0 + 0x9C) == 1 && fx == zone + L_FX && *(const u32*)fx == 0xCA1557FC && *(const f32*)(fx + 4) == 2.0f);
     CHECK(*(const f32*)(fx + 0x18) == 1.0f && *(const u8**)(fx + 0x1C) == NULL);
-    // The slot's pool table, as TemplateTable_Teardown reads it, and the pool as fn_801EBBE0 walks it.
+    // The slot's pool table, as TemplateTable_Teardown reads it, and the pool as NodePool_ForEachUsed walks it.
     const u8* pt = *(const u8**)(s0 + 0xE4);
     const u8* pool = *(const u8**)(pt + 4);
     CHECK(*(s32*)(s0 + 0xE8) == 1 && pt == zone + L_POOLTAB && pt[3] == 0xBE && *(const s32*)(pt + 0xC) == LEVEL_FIXUP_FSM);
@@ -3212,14 +3212,14 @@ static int SelfTest(void) {
         CHECK(*(const u8**)(t + 0x78) == img + T_FXPOOLS + 0x30 && *(const u8**)(t + 0x7C) == img + T_FXPOOLS + 0x60);
         const u8* p = *(const u8**)(hdr + 0x010);
         CHECK(p == img + T_POOL && *(const s32*)p == 2 && *(const s32*)(p + 4) == 0x28 && *(const s32*)(p + 8) == 0x10);
-        const u8* head = *(const u8**)(p + 0x10);                                  // fn_801EB94C takes this one
+        const u8* head = *(const u8**)(p + 0x10);                                  // NodePool_AllocItem takes this one
         CHECK(head == img + T_POOL_NODES && *(const u8**)(p + 0x14) == NULL && *(const u8**)(p + 0x1C) == img + T_POOL_BLOCK);
         CHECK(p[0x20] == 0 && *(const u8**)(p + 0x24) == img + T_POOL_BLOCK && *(const s32*)(p + 0x28) == -2);
         const u8* second = *(const u8**)(head + 4);
         CHECK(*(const u8**)head == NULL && second == img + T_POOL_NODES + 0x30 && *(const u8**)second == head && *(const u8**)(second + 4) == NULL);
         CHECK(head[8] == 0x7F && head[0x0B] == 0x01);                              // the items: untouched
 
-        // The screen set database, searched the way fn_801EBE74 does for UIEngine_LoadUIScreenSet.
+        // The screen set database, searched the way SortedPairs_Find does for UIEngine_LoadUIScreenSet.
         const u8* db = *(const u8**)(hdr + 0xDC0);
         const u8* table = *(const u8**)(db + 0x20);
         const u8* entries = *(const u8**)table;

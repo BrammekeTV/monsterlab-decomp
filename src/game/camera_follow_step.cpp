@@ -5,7 +5,7 @@
 
 extern "C" {
 f64  fn_8033F1F8(f64 x);                                                      // 0x8033F1F8 (MSL asin)
-f32  fn_800DB844(f32 a, f32 b);                                               // 0x800DB844 (angle difference b - a, wrapped)
+f32  AngleShortestDelta(f32 a, f32 b);                                               // 0x800DB844 (angle difference b - a, wrapped)
 f32  fn_801F5E94(f32 cur, f32 target, f32 lo, f32 hi, f32 range);             // 0x801F5E94
 void fn_801F5F28(f32* out, const f32* cur, const f32* target, f32 lo, f32 hi, f32 range);  // 0x801F5F28
 void fn_800E0688(u8* self, f32 dt);                                           // 0x800E0688 (not decompiled)
@@ -73,7 +73,7 @@ static void FollowPlace(u8* self, bool guardZero) {
 // the new wrapped angle (the two stores of the original, the raw sum and the wrapped one, are
 // left to the caller).
 static f32 TurnStep(f32 angle, f32 want, f32 rate, f32 dt) {
-    f32 d = fn_800DB844(angle, want);
+    f32 d = AngleShortestDelta(angle, want);
     f32 maxStep = rate * dt;
     if ((f32)fabs((f64)d) > maxStep) {
         d = d * (maxStep / (f32)fabs((f64)d));

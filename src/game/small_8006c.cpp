@@ -31,7 +31,7 @@ extern "C" {
 u32   RandomU32(void);                                       // 0x80143460
 void  ScopedLockCtor(ScopedLock* l);                         // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);              // 0x801F53B0
-void  fn_80062F58(u8* p, s32 mode);   // 0x80062F58
+void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void  fn_80068B50(u8* p, s32 a1);                            // 0x80068B50
 void  Entity_Teardown(u8* p);                                    // 0x801B4520
 void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                    // 0x8012F8B8
@@ -42,7 +42,7 @@ void  AnimPlayerRestart(void* p);                                  // 0x8018C3D0
 void  Entity_HandleEvent(u8* obj, u8* ev);                          // 0x801B5D94
 void  Prop_ApplyHighlight(u8* p);                                    // 0x8006C3FC
 void Prop_SetHighlightColours(u8* self, u32 mode);                                    // 0x8006C6C0
-void  fn_801C83AC(u8* mgr, u8* item);                        // 0x801C83AC (small_800D.cpp)
+void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                        // 0x801C83AC (small_800D.cpp)
 void  fn_801C849C(u8* mgr, u8* item);                        // 0x801C849C
 void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);        // 0x800690D4 (base ctor)
 s32   Prop_Reset(u8* p, s32 a1, s32 a2);                                    // 0x80069180
@@ -89,12 +89,12 @@ void fn_80067BB0(u8* obj, u8* item, s32 a2, void* a3, f32 t) {
 }
 
 // 0x80068AE0
-// Runs under a scoped lock: a nonzero flag calls fn_80068B50(obj, 1), a zero flag calls fn_80062F58(obj).
+// Runs under a scoped lock: a nonzero flag calls fn_80068B50(obj, 1), a zero flag calls Entity_UnregisterOnDespawn(obj).
 void Projectile_Despawn(u8* obj, s32 flag) {
     ScopedLock lock;
     ScopedLockCtor(&lock);
     if (flag != 0) fn_80068B50(obj, 1);
-    if (flag == 0) fn_80062F58(obj, 0);
+    if (flag == 0) Entity_UnregisterOnDespawn(obj, 0);
     ScopedLockDtor(&lock, -1);
 }
 
@@ -220,13 +220,13 @@ void Prop_SetHighlight(u8* obj, s32 state) {
 }
 
 // 0x8006CC14
-// If obj+0xA8 holds an item, hands it to the manager gParticleEffectMgr (fn_801C83AC when a1 != 0,
+// If obj+0xA8 holds an item, hands it to the manager gParticleEffectMgr (ParticleEffectMgr_ReleaseGroup when a1 != 0,
 // otherwise fn_801C849C) and clears +0xA8.
 void EntityReleaseParticleEffect(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item == 0) return;
     if (a1 != 0) {
-        fn_801C83AC(gParticleEffectMgr, item);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
     } else {
         fn_801C849C(gParticleEffectMgr, item);
     }
@@ -282,12 +282,12 @@ void Entity_Hazard_Prop_Activate(u8* obj, s32 a1) {
 }
 
 // 0x8006CEC0
-// Releases the item at obj+0xA8 through fn_801C83AC (manager gParticleEffectMgr) if set and clears +0xA8,
+// Releases the item at obj+0xA8 through ParticleEffectMgr_ReleaseGroup (manager gParticleEffectMgr) if set and clears +0xA8,
 // then calls Prop_Despawn(obj, a1).
 void Hazard_Despawn(u8* obj, s32 a1) {
     u8* item = *(u8**)(obj + 0xa8);
     if (item != 0) {
-        fn_801C83AC(gParticleEffectMgr, item);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         *(void**)(obj + 0xa8) = 0;
     }
     Prop_Despawn(obj, a1);
@@ -299,7 +299,7 @@ void Hazard_Despawn(u8* obj, s32 a1) {
 void EntitySpawnParticleEffect(u8* obj, u32 effect) {
     u8* old = *(u8**)(obj + 0xA8);
     if (old != NULL) {
-        fn_801C83AC(gParticleEffectMgr, old);
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, old);
         *(void**)(obj + 0xA8) = NULL;
     }
     if (effect != 0) {

@@ -45,7 +45,7 @@ u8* fn_80007A8C(u8* arg0, s32 arg1) {
 // 0x80142744
 // Elapsed-time helper: the 64-bit timestamp at +0 (hi) / +4 (lo) is reset to now if it is less than 60000000 ticks away from now,
 // then set to now; the elapsed ticks times 8 go to __div2i with divisor (bus clock / 4) * 2^50 / 1e6 style, result unused.
-void fn_80142744(u8* arg0) {
+void TimeStamp_LapMicros(u8* arg0) {
     u64 now = (u64)OSGetTime();
     u64 stamp = ((u64)*(u32*)(arg0 + 0x0) << 32) | *(u32*)(arg0 + 0x4);
 

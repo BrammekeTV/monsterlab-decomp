@@ -112,7 +112,7 @@ void    UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 
 s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 
-u8*     fn_8019552C(u8* list, s32 index);                        // 0x8019552C (returns slot address)
+u8*     StridedArray_GetAt(u8* list, s32 index);                        // 0x8019552C (returns slot address)
 
 s32    fn_8019555C(u8* list);                                   // 0x8019555C (element count)
 
@@ -316,7 +316,7 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         }
         u8* list = *(u8**)(node + 0x15C);
         for (s32 i = 0; i < fn_8019555C(list); i++) {
-            u8* child = *(u8**)fn_8019552C(list, i);
+            u8* child = *(u8**)StridedArray_GetAt(list, i);
             if (child != NULL) *(u8**)(child + 0x138) = lbl_80382E2C;
         }
         break;
@@ -326,7 +326,7 @@ s32 UIScreen_FixupNode(s32 unused, u8* node) {
         UIScreen_FixupNode(0, *(u8**)(node + 0x1B4));
         u8* list = *(u8**)(node + 0x1BC);
         for (s32 i = 0; i < fn_8019555C(list); i++) {
-            u8* child = *(u8**)fn_8019552C(list, i);
+            u8* child = *(u8**)StridedArray_GetAt(list, i);
             if (child != NULL) UIScreen_FixupNode(0, child);
         }
         break;

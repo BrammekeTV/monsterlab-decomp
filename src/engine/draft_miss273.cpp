@@ -33,13 +33,13 @@ void  fn_801CD694(f32* a, f32* b);           // 0x801CD694 (leaf: a *= b)
 void fn_801CD6A8(f32* angle, f32* cosOut, f32* sinOut);  // 0x801CD6A8
 void fn_800446BC(void*, int);               // 0x800446BC
 void fn_80052638(void);                  // 0x80052638 (empty leaf; the caller passes the vector)
-void fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);  // 0x80054484
+void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);  // 0x80054484
 void  ScalarSub(f32* out, f32* a, f32* b); // 0x800544B8 (leaf: out = a - b)
 void ScalarSetOne(f32* out);                 // 0x800544CC (leaf: out = 1.0f)
 void  ScalarReciprocal(f32* out, f32* in);        // 0x80058BD4 (leaf: out = 1.0f / in)
 s32  fn_80058BE8(const f32* a, const f32* b);  // 0x80058BE8 (a > b)
 s32  fn_80058C00(f32 x);                    // 0x80058C00
-void fn_8005C158(Vec3* out, const Vec3* v); // 0x8005C158
+void Vec3NormalizeInto(Vec3* out, const Vec3* v); // 0x8005C158
 void fn_800636A0(void);                     // 0x800636A0 (no-op scalar ctor)
 void  fn_80082F20(u8* out, u8* v);           // 0x80082F20 (copies a Vec3)
 void fn_80121434(u8* vertex, f32 u, f32 v); // 0x80121434 (vertex u/v)
@@ -222,7 +222,7 @@ s32 fn_801CC928(u8* e) {
         f32 s;
         fn_80082F20((u8*)&t, fn_801CBD28(e));
         Vec3Sub(&d, &t, (Vec3*)(lbl_80478570 + 0x3C));
-        fn_8005C158(&nrm, &d);
+        Vec3NormalizeInto(&nrm, &d);
         Vec3Copy(&d, &nrm);
         ScalarSet(&s, fn_801CBD30(fn_80067844(e)));
         Vec3MulScalar(&m, &d, &s);
@@ -244,7 +244,7 @@ s32 fn_801CC928(u8* e) {
             fn_80148D70(size, (f32*)fn_801CC8EC(node));
             u32 color = fn_801CCE08((f32*)fn_801CC8E4(node));
             fn_80082F20((u8*)&tmp, (u8*)rec);
-            fn_80054484(&pos, &tmp, &origin);
+            Vec3Add(&pos, &tmp, &origin);
             fn_800636A0();
             fn_800636A0();
             fn_8016F6F0(&angle, rec);
@@ -259,10 +259,10 @@ s32 fn_801CC928(u8* e) {
             Vec3 t50, t5c, t68, offB;
             Vec3MulScalar(&t50, &axisB, &sn);
             Vec3MulScalar(&t5c, &axisA, &cs);
-            fn_80054484(&t68, &t5c, &t50);
+            Vec3Add(&t68, &t5c, &t50);
             Vec3MulScalar(&offB, &t68, &sx);
             Vec3 plus, minus;
-            fn_80054484(&plus, &pos, &offB);
+            Vec3Add(&plus, &pos, &offB);
             Vec3Sub(&minus, &pos, &offB);
             Vec3 v;
             u8* cur;
@@ -272,7 +272,7 @@ s32 fn_801CC928(u8* e) {
             fn_801CCFC4(cur, &v);
             fn_80121434(cur, 0.0f, 0.0f);
             fn_801BB338(cur, color);
-            fn_80054484(&v, &plus, &offA);
+            Vec3Add(&v, &plus, &offA);
             cur = lbl_805FB72C + 0x18;
             fn_801CCFC4(cur, &v);
             fn_80121434(cur, 0.0f, 1.0f);
@@ -282,7 +282,7 @@ s32 fn_801CC928(u8* e) {
             fn_801CCFC4(cur, &v);
             fn_80121434(cur, 1.0f, 0.0f);
             fn_801BB338(cur, color);
-            fn_80054484(&v, &minus, &offA);
+            Vec3Add(&v, &minus, &offA);
             cur = lbl_805FB72C + 0x48;
             fn_801CCFC4(cur, &v);
             fn_80121434(cur, 1.0f, 1.0f);
@@ -353,7 +353,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
         f32 s;
         fn_80082F20((u8*)&t, fn_801CBD28(e));
         Vec3Sub(&d, &t, (Vec3*)(lbl_80478570 + 0x3C));
-        fn_8005C158(&nrm, &d);
+        Vec3NormalizeInto(&nrm, &d);
         Vec3Copy(&d, &nrm);
         ScalarSet(&s, fn_801CBD30(fn_80067844(e)));
         Vec3MulScalar(&m, &d, &s);
@@ -375,7 +375,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
             // fn_801CC8E0 is an identity leaf (returns the node)
             fn_80148D70(rec, (f32*)node);
             fn_80082F20((u8*)&tmp, (u8*)rec);
-            fn_80054484(&pos, &tmp, &origin);
+            Vec3Add(&pos, &tmp, &origin);
             fn_80082F20((u8*)&refDir, ref);
             Vec3Dot(&dist, &pos, &refDir);
             fn_8016F6F0(&refW, (f32*)ref);
@@ -425,10 +425,10 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
                 Vec3 t50, t5c, t68, offB;
                 Vec3MulScalar(&t50, &axisB, &sn);
                 Vec3MulScalar(&t5c, &axisA, &cs);
-                fn_80054484(&t68, &t5c, &t50);
+                Vec3Add(&t68, &t5c, &t50);
                 Vec3MulScalar(&offB, &t68, &sx);
                 Vec3 plus, minus;
-                fn_80054484(&plus, &pos, &offB);
+                Vec3Add(&plus, &pos, &offB);
                 Vec3Sub(&minus, &pos, &offB);
                 Vec3 v;
                 u8* cur;
@@ -438,7 +438,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
                 fn_801CCFC4(cur, &v);
                 fn_80121434(cur, 0.0f, 0.0f);
                 fn_801BB338(cur, color);
-                fn_80054484(&v, &plus, &offA);
+                Vec3Add(&v, &plus, &offA);
                 cur = lbl_805FB72C + 0x18;
                 fn_801CCFC4(cur, &v);
                 fn_80121434(cur, 0.0f, 1.0f);
@@ -448,7 +448,7 @@ s32 fn_801CD044(u8* e, u8* ref, f32 spread) {
                 fn_801CCFC4(cur, &v);
                 fn_80121434(cur, 1.0f, 0.0f);
                 fn_801BB338(cur, color);
-                fn_80054484(&v, &minus, &offA);
+                Vec3Add(&v, &minus, &offA);
                 cur = lbl_805FB72C + 0x48;
                 fn_801CCFC4(cur, &v);
                 fn_80121434(cur, 1.0f, 1.0f);

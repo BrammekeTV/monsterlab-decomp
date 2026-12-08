@@ -264,7 +264,7 @@ void  ArmWrestleHand_Release(u8* p);                                           /
 
 void  ArmWrestleLightBase_ReleaseLights(u8* p);                                           // 0x800B9008
 
-void  fn_801B3378(u8* p, u8* key);                                  // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                  // 0x801B3378
 
 void  fn_8020B1D4(void* handle, s32 a);                             // 0x8020B1D4
 
@@ -767,11 +767,11 @@ void ArmWrestle_Shutdown(u8* arg0) {
     *(f32*)(arg0 + 0x67C) = 0.0f;
     *(f32*)(arg0 + 0x680) = 0.0f;
     *(f32*)(arg0 + 0x704) = 0.0f;
-    fn_801B3378(fn_801B3308(), arg0 + 0x1F0);
-    fn_801B3378(fn_801B3308(), arg0 + 0x2AC);
-    fn_801B3378(fn_801B3308(), arg0 + 0x360);
-    fn_801B3378(fn_801B3308(), arg0 + 0x460);
-    fn_801B3378(fn_801B3308(), arg0 + 0x514);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x1F0);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x2AC);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x360);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x460);
+    PtrArray_Remove(fn_801B3308(), arg0 + 0x514);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = AudioListeners_Reset(v);

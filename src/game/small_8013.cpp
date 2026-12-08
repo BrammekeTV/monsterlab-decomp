@@ -80,7 +80,7 @@ extern "C" void fn_80132BD8(u8* p) {
 // Looks through the three pointer slots at p+0x14 for one whose id (+0x18) matches the key's
 // id (+0x18). A match is cleared and the address of the slot's index (p + 4*k) is returned;
 // otherwise p is returned.
-u8* fn_801330E4(u8* p, u8* key) {
+u8* World_ClearZoneSlot(u8* p, u8* key) {
     s32 want = *(s32*)(key + 0x18);
     for (s32 k = 0; k < 3; k++) {
         u8* elem = *(u8**)(p + 0x14 + k * 4);

@@ -9,7 +9,7 @@
 //   batch               +0x18 the distance to the display list, +0x24 its size (Sg_DrawRecordedMesh)
 //   material, record    type 0 (fn_80176E20), one picture: shown with the baked light alone, or lit by the item's lights too
 //   texture header      as the loader leaves one (GX_LoadTextureState reads it): sizes, format, level count, pixel data
-// The item is put on the template's list (fn_80184314), so the level's own cull, light pick and draw take it.
+// The item is put on the template's list (RenderObjectWorld_AddModelEx), so the level's own cull, light pick and draw take it.
 //
 // Addresses: a display list is called by its address and a picture is named by its address >> 5 in 24 bits. The
 // heap lies at 0xB0000000, which both lose (the console knows only 0x80000000 and 0x90000000), so
@@ -31,7 +31,7 @@
 #include "port/port_mods.h"
 #include "port/sir_loader.h"
 
-extern "C" void fn_80184314(void* scene, void* item, s32 flag);   // puts an item on a scene's list
+extern "C" void RenderObjectWorld_AddModelEx(void* scene, void* item, s32 flag);   // puts an item on a scene's list
 
 #define MAX_FILES 16
 #define PIC_ALIAS 0x08000000u
@@ -182,7 +182,7 @@ void Link(Loaded& l, const u8* tmpl) {
         memset(item + 0xB0, 0, 8);
         *(u32*)(item + 0xC) = 0;                              // its sphere is made again
         memset(item + 0x30, 0, 8);                            // no question to ask before it is drawn
-        fn_80184314((u8*)list - 4, item, 0);                  // 0: not the engine's own item, which a scene frees when it ends (RenderObjectWorld_Teardown)
+        RenderObjectWorld_AddModelEx((u8*)list - 4, item, 0);                  // 0: not the engine's own item, which a scene frees when it ends (RenderObjectWorld_Teardown)
         put++;
     }
     if (put && !l.linked) PortLog("mods: %u model object(s) are in the level", l.objects);

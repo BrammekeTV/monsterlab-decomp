@@ -11,9 +11,9 @@ void  operator_delete(void* p);                                  // 0x801D426C
 void  fn_801D9028(u8* p);                                        // 0x801D9028 (base constructor)
 void  fn_801D9160(u8* p);                                        // 0x801D9160 (base cleanup, no-op)
 void  fn_801D8BB0(u8* p);                                        // 0x801D8BB0 (base cleanup, no-op)
-void  fn_80173164(void* p);                                      // 0x80173164
+void  SgLight_Destroy(void* p);                                      // 0x80173164
 void  RenderObjectWorld_Teardown(void* p);                                      // 0x80185B4C
-void  fn_80184488(void* a, void* b);                             // 0x80184488
+void  RenderObjectWorld_AddLight(void* a, void* b);                             // 0x80184488
 void  fn_801842E0(void* a, s32 b, s32 c);                        // 0x801842E0
 s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
 s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b);                                         // 0x801DA34C (callback stored by RenderObjectModel_BindKeyTracks)
@@ -119,12 +119,12 @@ void RenderObjectLight_Construct(u8* p) {
 
 // 0x801D9AE4
 // Releases the object at +0x48 (if any): clears +0x34 of this object, frees the
-// object through fn_80173164, and clears the pointer.
+// object through SgLight_Destroy, and clears the pointer.
 void RenderObjectLight_Release(u8* p) {
     u8* obj = (u8*)(uintptr_t)*(u32*)(p + 0x48);
     if (obj) {
         *(u32*)(p + 0x34) = 0;
-        fn_80173164(obj);
+        SgLight_Destroy(obj);
         *(u32*)(p + 0x48) = 0;
     }
 }
@@ -169,7 +169,7 @@ void RenderObjectWorld_Release(u8* p) {
 }
 
 // 0x801DAA40
-// Forwards an event to fn_80184488 when the event type at +0x4 is 1 or 2, and both
+// Forwards an event to RenderObjectWorld_AddLight when the event type at +0x4 is 1 or 2, and both
 // the object at a+0x4C and the payload at b+0x48 are set. Otherwise does nothing.
 // Return value of the tail call is not carried through (uncertain).
 void fn_801DAA40(u8* a, u8* b) {
@@ -179,7 +179,7 @@ void fn_801DAA40(u8* a, u8* b) {
     if (!obj) return;
     u8* payload = (u8*)(uintptr_t)*(u32*)(b + 0x48);
     if (!payload) return;
-    fn_80184488(obj, payload);
+    RenderObjectWorld_AddLight(obj, payload);
 }
 
 // 0x801DB160

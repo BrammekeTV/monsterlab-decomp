@@ -15,9 +15,9 @@ void* IdPoolNext(void* pool);                                    // 0x801E6EB0
 s32 FormatLocalizedName(u8* buf, s32 val, s32 kind);                   // 0x801091EC (localised name lookup)
 void* VoiceLoadShared(u8* name, void* buf, s32 size);                // 0x80109278 (load named sound, returns id)
 u16   fn_801B62C8(u8* a3);                                       // 0x801B62C8
-void  fn_80144F8C(u8* m, f32 angle);                              // 0x80144F8C (rotate matrix about X)
-void  fn_80145094(u8* m, f32 angle);                              // 0x80145094 (rotate matrix about Y)
-void  fn_801451A0(u8* m, f32 angle);                              // 0x801451A0 (rotate matrix about Z)
+void  Mtx43RotateX(u8* m, f32 angle);                              // 0x80144F8C (rotate matrix about X)
+void  Mtx43RotateY(u8* m, f32 angle);                              // 0x80145094 (rotate matrix about Y)
+void  Mtx43RotateZ(u8* m, f32 angle);                              // 0x801451A0 (rotate matrix about Z)
 void  Sg_DrawDebugRecords(u8* batch, s32 count, u8* p);                   // 0x801CAA10 (submit particle batch)
 void  ScalarMul(f32* out, const f32* a, const f32* b);            // 0x80058214
 void  ScalarSet(f32* out, f32 v);                                 // 0x80053250
@@ -28,14 +28,14 @@ void  Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);      // 0x80053224
 void  Vec3ScaleBy(Vec3* v, const f32* s);                         // 0x80054A3C
 void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);           // 0x80053370
 void  fn_80052638(void);                                       // 0x80052638 (empty leaf)
-void  fn_80054484(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80054484 (a + b)
+void  Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80054484 (a + b)
 void   ScalarSub(f32* out, f32* a, f32* b);                      // 0x800544B8 (out = a - b)
 void  ScalarSetOne(u8* out);                                       // 0x800544CC (out = 1.0f)
 void  ScalarCopy(u8* out, u8* in);                               // 0x80054840 (copy float)
 void  fn_800636A0(void);                                          // 0x800636A0 (empty leaf)
 void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);            // 0x800676E0 (normalize, length out)
 u8*   fn_80067844(u8* e);                                         // 0x80067844 (leaf: pointer at +0x5C)
-void   fn_80082BE0(u8* out, u8* v);                                // 0x80082BE0
+void   Vec4FromVec3ZeroW(u8* out, u8* v);                                // 0x80082BE0
 void   fn_80082F20(u8* out, u8* v);                                // 0x80082F20 (copy Vec3)
 void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);       // 0x800C11A4 (cross product)
 void  fn_80144F78(u8* out, u8* in);                               // 0x80144F78 (fabs)
@@ -579,9 +579,9 @@ void fn_801CBD40(u8* arg0) {
                     *(f32*)(mtx + 0x20) = c2 * s8 + (a2 * s6 + v2 * s7);
                 } else {
                     // Rotate by the particle's own angles (scaled by 2/pi).
-                    fn_80144F8C(mtx, 0.63661975f * *(f32*)(node + 0x60));
-                    fn_80145094(mtx, 0.63661975f * *(f32*)(node + 0x64));
-                    fn_801451A0(mtx, 0.63661975f * *(f32*)(node + 0x68));
+                    Mtx43RotateX(mtx, 0.63661975f * *(f32*)(node + 0x60));
+                    Mtx43RotateY(mtx, 0.63661975f * *(f32*)(node + 0x64));
+                    Mtx43RotateZ(mtx, 0.63661975f * *(f32*)(node + 0x68));
                 }
                 f32 bias2 = *(f32*)(*(u8**)(arg0 + 0x5C) + 0x1B0);
                 if (!(bias2 > -0.0001f && bias2 < 0.0001f)) {
@@ -806,13 +806,13 @@ void ParticleEmitter_UpdateParticles(u8* obj, u8* mgr, f32 dt) {
                 ScalarSub(&sp30, &sp2C, &sp64);
                 Vec3MulScalar(&sp128, &sp280, &sp30);
                 Vec3MulScalar(&sp134, &sp28C, &sp64);
-                fn_80054484(&sp140, &sp134, &sp128);
+                Vec3Add(&sp140, &sp134, &sp128);
                 Vec3Copy(&sp274, &sp140);
                 ScalarSet(&sp28, lbl_805F95C8);
                 Vec3MulScalar(&spF0, &sp274, &sp64);
                 Vec3MulScalar(&spFC, &spF0, &sp28);
                 Vec3MulScalar(&sp108, &spFC, &dtScalar);
-                fn_80082BE0((u8*)sp118, (u8*)&sp108);
+                Vec4FromVec3ZeroW((u8*)sp118, (u8*)&sp108);
                 Vec4AddTo(Particle_GetVelocity(node), (u8*)sp118);
             }
         }

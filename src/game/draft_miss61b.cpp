@@ -32,7 +32,7 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 
 void fn_801F5528(void);
 
-void fn_801C9D74(u8* p);
+void ParticleEffectMgr_DetachAll(u8* p);
 void Audio_ResetVoiceRecords(void);
 void fn_801C3924(void* a0);
 void fn_801BDA0C(void* a0);
@@ -136,7 +136,7 @@ void fn_80129438(u8* p) {
     lbl_805FB210 = 0;
     World_Teardown(p);
     if (p[5] != 0) {
-        fn_801C9D74(gParticleEffectMgr);
+        ParticleEffectMgr_DetachAll(gParticleEffectMgr);
         Audio_ResetVoiceRecords();
         fn_801C3924(gEffectTable);
         fn_801BDA0C(gEffectEntryList);

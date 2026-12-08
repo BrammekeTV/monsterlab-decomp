@@ -315,7 +315,7 @@ void fn_801F5414(u8* p) {
 // 0x801F5A14
 // Returns the end of the entry at q (q + fn_801F5308(q)) when it is a valid entry, else 0.
 // An id of 0x6F ends the list; an entry whose end lies at or past p + the limit at +0x10 is rejected.
-u8* fn_801F5A14(u8* p, u8* q) {
+u8* MoviePacketBuf_Next(u8* p, u8* q) {
     if (q == 0) return 0;
     s32 size = fn_801F5308(q);
     u32 w = *(u32*)q;
@@ -399,13 +399,13 @@ s32 fn_801F5A90(u8* p) {
 
 // 0x801F5B94
 // Returns the unused portion of the 0x400-byte command buffer.
-u32 fn_801F5B94(u8* p) {
+u32 MoviePacketBuf_BytesFree(u8* p) {
     return 0x400 - *(u32*)(p + 0x10);
 }
 
 // 0x801F5BA0
 // Reserves the remaining command-buffer space and returns its first byte.
-u8* fn_801F5BA0(u8* p) {
+u8* MoviePacketBuf_TakeRest(u8* p) {
     u32 used = *(u32*)(p + 0x10);
     *(u32*)(p + 0x10) = 0x400;
     return p + used;
@@ -413,7 +413,7 @@ u8* fn_801F5BA0(u8* p) {
 
 // 0x801F5BB8
 // Appends an encoded command when the resolved command size fits in the 0x400-byte buffer.
-u8* fn_801F5BB8(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d) {
+u8* MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d) {
     u32 size = (u32)fn_801F5294(id);
     u32 used = *(u32*)(p + 0x10);
     if (used + size > 0x400) return NULL;

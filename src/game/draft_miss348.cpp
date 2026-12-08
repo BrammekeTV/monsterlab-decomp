@@ -14,7 +14,7 @@ s32   FileStream_GetSize(u8* file);                                       // 0x8
 void  fn_8015D660(void);                                           // 0x8015D660
 void  fn_80188E5C(u8* p);                                          // 0x80188E5C
 void  fn_80188EDC(const char* text, s32* w, s32* h);               // 0x80188EDC (text size)
-void  fn_80188F00(const char* fmt, ...);                           // 0x80188F00
+void  ScreenText_Printf(const char* fmt, ...);                           // 0x80188F00
 
 s32   Subtitles_FindIndexAtTime(f32 v);                                          // 0x801C6564
 s32   fn_801C6604(s32 a3);                                         // 0x801C6604
@@ -384,7 +384,7 @@ void Movie_DrawSubtitles(u8* arg0) {
         s32 w = *(s32*)gScreenSize - spC;
         lbl_805FB62C = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * lbl_805FB63C;
         lbl_805FB628 = (w + (s32)((u32)w >> 31)) >> 1;
-        fn_80188F00(lbl_805F98F8, text);
+        ScreenText_Printf(lbl_805F98F8, text);
     }
     fn_80188E5C((u8*)fn_802044C0);
 }
