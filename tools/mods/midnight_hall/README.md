@@ -65,6 +65,25 @@ patch you have changed (`--reset-level`, `--reset-patch` write the repository's 
 `rooms.json`, the patch and the pictures at once, and a level file or model the next time that level is loaded. To
 keep a change in the repository, copy the file back to `tools/mods/midnight_hall/`.
 
+## Editing it in the mod tool
+
+Build the mod, open `ml_modtool.exe`, pick **MidnightHall** in the top bar and go to **Mod files** (`Ctrl+5`). Every
+file of the mod is there, decoded; nothing of it is shown as bytes:
+
+| File | What the tool shows and edits |
+|---|---|
+| `rooms.json` | the room (id, base level, the door's game flow signal by name, base hotspots on or off, its title text); every hotspot with its level or room (a list), position (x/y/z), radius, label, popup kind and the door (object, hinge, angle as a slider). The hotspots of one level are drawn as the room's camera sees them: drag a point to move it. A note's pages show their texts from `data/strings.json` and are edited right there (saved into `strings.json` with `rooms.json`) |
+| `data/strings.json` | every text by its number |
+| `levels/moon_library.json` | each light: zone, record offset, the disc's position (a check: an entry that does not fit the player's disc is left out) and its colour as a colour picker (above 1 is brighter) |
+| `models/*/*.mlm` | header (zone, "hide the level's own scenery"), every picture (name, size, format, levels) shown as a picture, exported to PNG and replaced from a PNG of the same size, every object (name, picture as a list, solid or see-through, bounding sphere, diffuse), and every display list down to its vertices (position, normal, baked light colour, texture coordinates) |
+| `parts/p_hd_sha078.part` | header (model key, template zones) and the two pictures written over the template |
+| `patches/head.json` | the part: template row, columns by name (model number, strength per tier, health), names, its two attacks (slot, copied row, name, damage, energy cost) and description |
+| `mod.ini` | title, author, description, category |
+
+**Save** (`Ctrl+S`) writes back only what changed, so a file saved unchanged is the same file. `build_mod.py` keeps a
+level file, `rooms.json` or patch the tool has changed. `python tools/modtool_roundtrip_test.py midnight_hall` builds the
+mod and checks that every byte of every file is decoded and written back the same.
+
 ## The part
 
 The Wisp Helm is a copy of the row of the "Taped Head" (`p_hd_sha016`, row 77) with model number 78, so it keeps

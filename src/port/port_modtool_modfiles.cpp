@@ -48,6 +48,8 @@ struct Page {
     bool openSel = false;                     // open the tree down to the picked item once
     int tableRow = 0;                         // a table's record shown in full
     bool redecode = false;                    // bytes changed: read the labels again once no field is being typed in
+    MsDoc strings;                            // the mod's data/strings.json, edited from the hotspots that show its texts
+    std::string planIn;                       // the level or room the hotspot plan shows
 };
 Page& P() { static Page* p = new Page; return *p; }
 
@@ -84,9 +86,10 @@ void DropPics(Page& p) {
 void ReadSide(Page& p) {
     p.texts.clear();
     p.roomIds.clear();
-    MsDoc s;
-    if (MsOpen(ModDir(p.mod) + "\\data\\strings.json", &s) && s.isJson)
-        if (MsJson* t = s.json.Get("strings"))
+    p.strings.Sync();
+    if (!p.strings.isJson || !p.strings.Dirty()) MsOpen(ModDir(p.mod) + "\\data\\strings.json", &p.strings);
+    if (p.strings.isJson)
+        if (MsJson* t = p.strings.json.Get("strings"))
             for (size_t i = 0; i < t->keys.size(); i++) if (t->kids[i].kind == 's') p.texts[t->keys[i]] = t->kids[i].str;
     MsDoc r;
     if (MsOpen(ModDir(p.mod) + "\\rooms.json", &r) && r.isJson)
@@ -692,18 +695,136 @@ bool ValueEdit(Page& p, MsJson& j, const std::string& key, bool compact) {
     return ch;
 }
 
-// A hotspot's note pages in one cell: each page's number (or line) and the text it shows. Always "drawn": returns true.
-bool compactNotes(Page& p, MsJson& m) {
-    for (size_t k = 0; k < m.kids.size(); k++) {
-        const MsJson& e = m.kids[k];
-        std::string t;
-        if (e.kind == 'n') {
-            auto it = p.texts.find(Fmt("%.0f", e.num));
-            t = Fmt("%.0f: %s", e.num, it != p.texts.end() ? it->second.c_str() : "(no such text in data/strings.json)");
-        } else t = e.str;
-        ImGui::TextWrapped("%s", t.c_str());
+// The text of number `id` in the mod's data/strings.json (made when `make`), or NULL.
+MsJson* TextNode(Page& p, const std::string& id, bool make) {
+    if (!p.strings.isJson) {
+        if (!make) return NULL;
+        p.strings = MsDoc();
+        p.strings.path = ModDir(p.mod) + "\\data\\strings.json";
+        p.strings.isJson = true;
+        MsJsonParse("{\n \"strings\": {}\n}\n", &p.strings.json, NULL);
     }
-    return true;
+    MsJson* t = p.strings.json.Get("strings");
+    if (!t || t->kind != 'o') return NULL;
+    if (MsJson* n = t->Get(id.c_str())) return n;
+    if (!make) return NULL;
+    MsJson blank;
+    blank.kind = 's';
+    t->Append(blank);
+    t->keys.back() = id;
+    t->kids.back().dirty = true;
+    return &t->kids.back();
+}
+
+// A hotspot's note pages: each page's number with its text from data/strings.json, edited there (saved with the
+// file that is open), or the line itself. TRUE when something changed.
+bool compactNotes(Page& p, MsJson& m) {
+    bool ch = false;
+    for (size_t k = 0; k < m.kids.size(); k++) {
+        MsJson& e = m.kids[k];
+        ImGui::PushID((int)k);
+        if (e.kind == 'n') {
+            const std::string id = Fmt("%.0f", e.num);
+            ImGui::TextDisabled("%s", id.c_str());
+            ImGui::SameLine(46);
+            MsJson* t = TextNode(p, id, false);
+            if (!t) {
+                if (ImGui::SmallButton("make this text")) { TextNode(p, id, true); ch = true; }
+                ImGui::SameLine();
+                ImGui::TextColored(kCopper, "not in data/strings.json");
+            } else {
+                std::vector<char> buf(t->str.size() + 1024, 0);
+                memcpy(buf.data(), t->str.data(), t->str.size());
+                ImGui::SetNextItemWidth(-FLT_MIN);
+                if (ImGui::InputText("##text", buf.data(), buf.size())) { t->SetStr(buf.data()); p.texts[id] = t->str; ch = true; }
+                Tip("Text number of data/strings.json: saved into that file with this one.");
+            }
+        } else if (e.kind == 's') {
+            std::vector<char> buf(e.str.size() + 1024, 0);
+            memcpy(buf.data(), e.str.data(), e.str.size());
+            ImGui::SetNextItemWidth(-FLT_MIN);
+            if (ImGui::InputText("##line", buf.data(), buf.size())) { e.SetStr(buf.data()); ch = true; }
+        }
+        ImGui::PopID();
+    }
+    return ch;
+}
+
+// The hotspots of one level or room as the fixed camera sees them (x across, z up): a point per hotspot with the
+// circle the pointer must reach, and a door's hinge. Drag a point to move it. TRUE when something moved.
+bool HotspotPlan(Page& p, MsJson& spots, const MsJson* picked) {
+    std::vector<std::string> levels;
+    for (MsJson& h : spots.kids)
+        if (MsJson* in = h.Get("in")) if (in->kind == 's' && std::find(levels.begin(), levels.end(), in->str) == levels.end()) levels.push_back(in->str);
+    if (levels.empty()) return false;
+    if (picked) if (MsJson* in = const_cast<MsJson*>(picked)->Get("in")) if (in->kind == 's') p.planIn = in->str;
+    if (std::find(levels.begin(), levels.end(), p.planIn) == levels.end()) p.planIn = levels[0];
+    Heading("Where they are (seen from the room's camera: x across, z up)");
+    ImGui::SetNextItemWidth(220);
+    if (ImGui::BeginCombo("##planin", p.planIn.c_str())) {
+        for (const std::string& l : levels) if (ImGui::Selectable(l.c_str(), l == p.planIn)) p.planIn = l;
+        ImGui::EndCombo();
+    }
+    ImGui::SameLine();
+    ImGui::TextDisabled("drag a point to move it; y (depth) stays");
+    struct Pt { MsJson* v; std::string label; f32 r; bool hinge, picked; };
+    std::vector<Pt> pts;
+    f32 lo[2] = {1e9f, 1e9f}, hi[2] = {-1e9f, -1e9f};
+    for (MsJson& h : spots.kids) {
+        MsJson* in = h.Get("in");
+        if (!in || in->str != p.planIn) continue;
+        MsJson* lab = h.Get("label");
+        MsJson* rad = h.Get("radius");
+        const std::string label = lab && lab->kind == 's' ? lab->str : "?";
+        if (MsJson* pos = h.Get("pos")) if (IsVec(*pos, 3)) pts.push_back({pos, label, rad && rad->kind == 'n' ? (f32)rad->num : 0.5f, false, &h == picked});
+        if (MsJson* door = h.Get("door")) if (MsJson* hg = door->Get("hinge")) if (IsVec(*hg, 3)) pts.push_back({hg, label + " hinge", 0, true, &h == picked});
+    }
+    for (const Pt& t : pts) {
+        const f32 x = (f32)t.v->kids[0].num, z = (f32)t.v->kids[2].num;
+        lo[0] = std::min(lo[0], x - t.r); hi[0] = std::max(hi[0], x + t.r);
+        lo[1] = std::min(lo[1], z - t.r); hi[1] = std::max(hi[1], z + t.r);
+    }
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const ImVec2 size(ImGui::GetContentRegionAvail().x, 300);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->AddRectFilled(at, ImVec2(at.x + size.x, at.y + size.y), Col(kSide));
+    dl->AddRect(at, ImVec2(at.x + size.x, at.y + size.y), Col(kBorder));
+    const f32 span = std::max(std::max(hi[0] - lo[0], hi[1] - lo[1]), 1.0f) * 1.25f;
+    const f32 sc = std::min(size.x, size.y) / span;
+    const f32 cx = (lo[0] + hi[0]) / 2, cz = (lo[1] + hi[1]) / 2;
+    auto toScreen = [&](f32 x, f32 z) { return ImVec2(at.x + size.x / 2 + (x - cx) * sc, at.y + size.y / 2 - (z - cz) * sc); };
+    for (f32 g = floorf(cx - size.x / sc / 2); g <= cx + size.x / sc / 2; g += 1) {      // a 1-unit grid
+        const ImVec2 a = toScreen(g, 0);
+        if (a.x > at.x && a.x < at.x + size.x) dl->AddLine(ImVec2(a.x, at.y), ImVec2(a.x, at.y + size.y), Col(kBorder, 0.5f));
+    }
+    for (f32 g = floorf(cz - size.y / sc / 2); g <= cz + size.y / sc / 2; g += 1) {
+        const ImVec2 a = toScreen(0, g);
+        if (a.y > at.y && a.y < at.y + size.y) dl->AddLine(ImVec2(at.x, a.y), ImVec2(at.x + size.x, a.y), Col(kBorder, 0.5f));
+    }
+    bool ch = false;
+    for (size_t i = 0; i < pts.size(); i++) {
+        Pt& t = pts[i];
+        const ImVec2 c = toScreen((f32)t.v->kids[0].num, (f32)t.v->kids[2].num);
+        ImGui::SetCursorScreenPos(ImVec2(c.x - 7, c.y - 7));
+        ImGui::PushID((int)i);
+        ImGui::InvisibleButton("pt", ImVec2(14, 14));
+        if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0)) {
+            const ImVec2 d = ImGui::GetIO().MouseDelta;
+            t.v->kids[0].SetNum(floor((t.v->kids[0].num + d.x / sc) * 1000 + 0.5) / 1000);
+            t.v->kids[2].SetNum(floor((t.v->kids[2].num - d.y / sc) * 1000 + 0.5) / 1000);
+            ch = true;
+        }
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s\nx %.3f  y %.3f  z %.3f", t.label.c_str(), t.v->kids[0].num, t.v->kids[1].num, t.v->kids[2].num);
+        ImGui::PopID();
+        const ImU32 col = Col(t.hinge ? kCopper : t.picked ? kGreen : kBlue);
+        if (t.r > 0) dl->AddCircle(c, t.r * sc, Col(t.picked ? kGreen : kBlue, 0.6f), 40, 1.5f);
+        if (t.hinge) dl->AddRectFilled(ImVec2(c.x - 4, c.y - 4), ImVec2(c.x + 4, c.y + 4), col);
+        else dl->AddCircleFilled(c, 5, col);
+        dl->AddText(ImVec2(c.x + 8, c.y - 8), Col(t.picked ? kText : kDim), t.label.c_str());
+    }
+    ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + size.y + 6));
+    ImGui::Dummy(ImVec2(1, 1));
+    return ch;
 }
 
 bool JsonPanel(Page& p, int i) {
@@ -717,9 +838,14 @@ bool JsonPanel(Page& p, int i) {
     }
     // A container: its members as a grid; containers inside are links into the tree.
     const MsItem& it = p.doc.items[i];
+    if (p.doc.kind == "rooms") {                               // hotspots: where they are, to drag
+        MsJson* spots = p.doc.json.Get("hotspots");
+        const bool isList = j == spots, isSpot = spots && j->kind == 'o' && j->Get("pos") && j->Get("in");
+        if (spots && (isList || isSpot) && HotspotPlan(p, *spots, isSpot ? j : NULL)) ch = true;
+    }
     if (j->kind == 'a' && IsVec(*j, 3, key)) { if (ValueEdit(p, *j, key, false)) ch = true; ImGui::Spacing(); }
     if (ImGui::BeginTable("members", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit)) {
-        ImGui::TableSetupColumn("member", ImGuiTableColumnFlags_WidthFixed, 150);
+        ImGui::TableSetupColumn("member", ImGuiTableColumnFlags_WidthFixed, 230);
         ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableSetupColumn("", ImGuiTableColumnFlags_WidthFixed, 60);
         int remove = -1;
@@ -732,10 +858,15 @@ bool JsonPanel(Page& p, int i) {
             ImGui::TableNextColumn();
             ImGui::AlignTextToFramePadding();
             ImGui::TextUnformatted(mk.c_str());
-            if (child >= 0 && !p.doc.items[child].note.empty()) Tip(p.doc.items[child].note.c_str());
+            if (child >= 0 && !p.doc.items[child].note.empty()) {
+                const std::string& n = p.doc.items[child].note;
+                const size_t c = n.find("column: ");
+                if (c != std::string::npos) { ImGui::SameLine(); ImGui::TextDisabled("%s", n.c_str() + c + 8); }   // a table column by name
+                Tip(n.c_str());
+            }
             ImGui::TableNextColumn();
             if (m.kind == 'a' && mk == "note") {
-                compactNotes(p, m);
+                if (compactNotes(p, m)) ch = true;
                 if (child >= 0 && ImGui::SmallButton("pages...")) { p.item = child; p.openSel = true; }
             } else if ((m.kind == 'o' || m.kind == 'a') && !IsVec(m, 3, mk) && !IsVec(m, 2, mk)) {
                 std::string brief = child >= 0 ? p.doc.items[child].label : mk;
@@ -843,6 +974,8 @@ void SelectWanted(Page& p) {
 
 bool MtModFilesDirty(void) {
     Page& p = P();
+    p.strings.Sync();
+    if (p.strings.isJson && p.strings.Dirty()) return true;
     if (p.file < 0) return false;
     p.doc.Sync();
     return p.doc.Dirty();
@@ -854,7 +987,13 @@ bool MtModFilesSave(void) {
     std::string why;
     const std::string dir = PortModsDir();
     if (_strnicmp(p.doc.path.c_str(), dir.c_str(), dir.size())) { p.status = "Only files in the mods folder are saved."; p.statusBad = true; return false; }
-    if (!MsSave(&p.doc, &why)) { p.status = why; p.statusBad = true; return false; }
+    p.strings.Sync();
+    if (p.strings.isJson && p.strings.Dirty()) {             // texts changed from a hotspot
+        CreateDirectoryA((ModDir(p.mod) + "\\data").c_str(), NULL);
+        if (!MsSave(&p.strings, &why)) { p.status = why; p.statusBad = true; return false; }
+    }
+    p.doc.Sync();
+    if (p.doc.Dirty() && !MsSave(&p.doc, &why)) { p.status = why; p.statusBad = true; return false; }
     Redecode(p);
     if (p.doc.kind == "strings" || p.doc.kind == "rooms") ReadSide(p);
     p.status = "Saved " + p.files[p.file] + " (a running game with the mod on takes it up at once or at the next load)";
@@ -953,6 +1092,7 @@ void MtModFilesDraw(void) {
     if (GreenButton("Save")) MtModFilesSave();
     ImGui::SameLine();
     if (ImGui::Button("Revert")) {
+        if (p.strings.isJson) MsOpen(p.strings.path, &p.strings);
         p.doc.bytes = p.doc.disk;
         MsDecode(&p.doc);
         DropPics(p);

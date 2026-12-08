@@ -1206,7 +1206,10 @@ bool DecodeDds(MsDoc* d) {
 // ======================================================================================== JSON files, mod.ini
 
 // What a member means, by the file it is in and its key (docs/modding.md, port_modrooms.h, port_modlevel.h, port_modpatch.h).
-std::string JsonMeaning(const std::string& file, const std::string& key, const std::string& parent) {
+// `ctx`: the object keys from the root to the member's parent ("/parts/attacks/set").
+std::string JsonMeaning(const std::string& file, const std::string& key, const std::string& ctx) {
+    const size_t slash = ctx.find_last_of('/');
+    const std::string parent = slash == std::string::npos ? ctx : ctx.substr(slash + 1);
     struct H { const char* key; const char* what; };
     static const H kRooms[] = {
         {"id", "the room's name (levels/<id>.json and rooms/<id>/ are its files)"},
@@ -1249,6 +1252,8 @@ std::string JsonMeaning(const std::string& file, const std::string& key, const s
         {"copy", "the row of the game's part it starts as a copy of"},
         {"names", "its names, tiers 1 to 4"},
         {"attacks", "its own attacks (copies of attack rows)"},
+        {"slot", "which of the part's two attacks it replaces: 1 or 2"},
+        {"name", "the attack's own name (a new row of the attack type table)"},
         {"data", "texts: description and more"},
     };
     const H* t = NULL;
@@ -1262,9 +1267,16 @@ std::string JsonMeaning(const std::string& file, const std::string& key, const s
             {0x18, "slot"}, {0x1C, "discipline"}, {0x2C, "second attack"}, {0x34, "animation set (model)"}, {0x40, "strength, tier 3"},
             {0x42, "strength, tier 2"}, {0x44, "strength, tier 1"}, {0x46, "health"}, {0x48, "strength, tier 4"}, {0x4A, "model number"},
             {0x4C, "rank base"}};
+        static const struct { u32 off; const char* what; } kAttack[] = {
+            {0x04, "attack type (name)"}, {0x0C, "defence"}, {0x0E, "damage"}, {0x10, "energy cost"}};
         u32 off = (u32)strtoul(key.c_str() + 1, NULL, 0);
+        if (ctx.find("/attacks/") != std::string::npos) {
+            for (auto& k : kAttack) if (k.off == off) return std::string("attack table column: ") + k.what;
+            return "a column of the attack row (table 1), by its byte offset";
+        }
+        if (ctx.find("/tables/") != std::string::npos) return "a column of the row, by its byte offset";
         for (auto& k : kPart) if (k.off == off) return std::string("part table column: ") + k.what;
-        return "a column of the row, by its byte offset";
+        return "a column of the part row (table 22), by its byte offset";
     }
     if (file == "strings" && parent == "strings") return "text number " + key + " of the game's text table";
     for (size_t i = 0; i < n; i++) if (key == t[i].key) return t[i].what;
@@ -1301,15 +1313,19 @@ std::string JsonBrief(const MsJson& j) {
     return "";
 }
 
-void JsonItems(MsDoc* d, int parent, const MsJson& j, std::vector<int>& path, const std::string& key, const std::string& parentKey) {
-    std::string label = (key.empty() ? std::string("(file)") : key) + ": " + JsonBrief(j);
-    int i = d->AddItem(parent, MSI_JSON, label);
+void JsonItems(MsDoc* d, int parent, const MsJson& j, std::vector<int>& path, const std::string& key, const std::string& ctx, bool inObject) {
+    const std::string note = JsonMeaning(d->kind, key, ctx);
+    std::string name = key.empty() ? std::string("(file)") : key;
+    const size_t colon = note.find("column: ");
+    if (colon != std::string::npos) name += " " + note.substr(colon + 8);   // "@0x4A model number"
+    int i = d->AddItem(parent, MSI_JSON, name + ": " + JsonBrief(j));
     d->items[i].json = path;
-    d->items[i].note = JsonMeaning(d->kind, key, parentKey);
+    d->items[i].note = note;
+    const std::string inner = inObject && !key.empty() ? ctx + "/" + key : ctx;
     for (size_t k = 0; k < j.kids.size(); k++) {
         path.push_back((int)k);
         std::string kk = j.kind == 'o' ? j.keys[k] : Fmt("%u", (u32)k);
-        JsonItems(d, i, j.kids[k], path, kk, j.kind == 'o' ? key : parentKey);
+        JsonItems(d, i, j.kids[k], path, kk, inner, j.kind == 'o');
         path.pop_back();
     }
 }
@@ -1327,7 +1343,7 @@ bool DecodeJson(MsDoc* d) {
     else if (p.size() >= 12 && !_stricmp(p.c_str() + p.size() - 12, "strings.json")) d->kind = "strings";
     else d->kind = "json";
     std::vector<int> path;
-    JsonItems(d, 0, d->json, path, "", "");
+    JsonItems(d, 0, d->json, path, "", "", true);
     d->items[0].kids.erase(d->items[0].kids.begin());     // the root's own item is the file
     int root = (int)d->items.size() > 1 ? 1 : -1;
     if (root > 0) {
