@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "22:36",
+   "text": "Fewer stutters on first sight: level textures are now prepared ahead while the level loads, so the worst frame when new textures first appear dropped from about 33 ms to 7 ms or less, with identical pictures (#568)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "22:11",
    "text": "The scripted playthrough now plays Zig's transmitter quest to its end (#566). Naming batches 74 and 75 named 138 more functions in the online-connection libraries (DWC and GameSpy) (#565)."
   },
