@@ -53,17 +53,17 @@ void   fn_8020506C(u8* p);
 void   Movie_WaitDrawSync(u8* p);
 void   GXSetCopyClear(u8* color, u32 z);
 
-s32    fn_802B47A0(s32 a, s32* b);                             // 0x802B47A0
-s32    fn_802B4A1C(u8* bink, u8* p);                           // 0x802B4A1C
-s32    fn_802B4B14(u8* bink, u8* p);                           // 0x802B4B14
-u8*    fn_802B4B30(const char* path, u32 flags);               // 0x802B4B30
-s32    fn_802B5C6C(u8* bink);                                  // 0x802B5C6C
-s32    fn_802B61D0(u8* bink);                                  // 0x802B61D0
-s32    fn_802B625C(u8* bink);                                  // 0x802B625C
-s32    fn_802B6574(u8* bink, s32 a, s32 b);                    // 0x802B6574
-s32    fn_802B6798(u8* bink);                                  // 0x802B6798
-s32    fn_802B6950(u8* bink);                                  // 0x802B6950
-s32    fn_802B6C60(u8* bink, s32 a, s32 b);                    // 0x802B6C60
+s32    BinkSetSoundTrack(s32 a, s32* b);                             // 0x802B47A0
+s32    BinkGetFrameBuffersInfo(u8* bink, u8* p);                           // 0x802B4A1C
+s32    BinkRegisterFrameBuffers(u8* bink, u8* p);                           // 0x802B4B14
+u8*    BinkOpen(const char* path, u32 flags);               // 0x802B4B30
+s32    BinkDoFrame(u8* bink);                                  // 0x802B5C6C
+s32    BinkShouldSkip(u8* bink);                                  // 0x802B61D0
+s32    BinkNextFrame(u8* bink);                                  // 0x802B625C
+s32    BinkGoto(u8* bink, s32 a, s32 b);                    // 0x802B6574
+s32    BinkClose(u8* bink);                                  // 0x802B6798
+s32    BinkWait(u8* bink);                                  // 0x802B6950
+s32    BinkSetVolume(u8* bink, s32 a, s32 b);                    // 0x802B6C60
 
 char*  strcat(char* dst, const char* src);
 char*  strcpy(char* d, const char* s);
@@ -121,11 +121,11 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
         else if (gTextLanguage == 3) soundTrack = 2;
         else if (gTextLanguage == 2) soundTrack = 3;
         else soundTrack = (gTextLanguage == 4) ? 4 : 0;
-        fn_802B47A0(1, &soundTrack);
-        gCurrentBinkHandle = fn_802B4B30(path, 0x104400);
+        BinkSetSoundTrack(1, &soundTrack);
+        gCurrentBinkHandle = BinkOpen(path, 0x104400);
         if (gCurrentBinkHandle == NULL) retry = 1;
         if (gCurrentBinkHandle != NULL) {
-            fn_802B6C60(gCurrentBinkHandle, 0, (s32)(32768.0f * *(f32*)player));
+            BinkSetVolume(gCurrentBinkHandle, 0, (s32)(32768.0f * *(f32*)player));
             s32 hadVideo = (lbl_805FB51C != 0);
             if (lbl_805FB51C != 0) {
                 RendClear(5, 0, 0, 1.0f);
@@ -135,25 +135,25 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                 RendEndFrame();
             }
             VideoGX_Init();
-            fn_802B4A1C(gCurrentBinkHandle, lbl_80526F28 + 0x100);
+            BinkGetFrameBuffersInfo(gCurrentBinkHandle, lbl_80526F28 + 0x100);
             if (Movie_AllocPlaneTextures(lbl_80526F28) != 0) {
-                fn_802B4B14(gCurrentBinkHandle, lbl_80526F28 + 0x100);
-                fn_802B6574(gCurrentBinkHandle, startFrame, 0);
+                BinkRegisterFrameBuffers(gCurrentBinkHandle, lbl_80526F28 + 0x100);
+                BinkGoto(gCurrentBinkHandle, startFrame, 0);
                 aborted = 0;
                 for (;;) {
                     // Decode until the frame is ready.
                     Movie_WaitDrawSync(lbl_80526F28);
-                    fn_802B5C6C(gCurrentBinkHandle);
+                    BinkDoFrame(gCurrentBinkHandle);
                     bool failed = false;
-                    while (fn_802B61D0(gCurrentBinkHandle) != 0) {
-                        fn_802B625C(gCurrentBinkHandle);
+                    while (BinkShouldSkip(gCurrentBinkHandle) != 0) {
+                        BinkNextFrame(gCurrentBinkHandle);
                         if (*(s32*)(gCurrentBinkHandle + 0x1C) != 0) {
                             startFrame = *(s32*)(gCurrentBinkHandle + 0xC);
                             retry = 1;
                             failed = true;
                             break;
                         }
-                        fn_802B5C6C(gCurrentBinkHandle);
+                        BinkDoFrame(gCurrentBinkHandle);
                     }
                     if (failed) break;
                     fn_802062F0(lbl_80526F28);
@@ -216,10 +216,10 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                             aborted = 1;
                             break;
                         }
-                    } while (fn_802B6950(gCurrentBinkHandle) != 0);
+                    } while (BinkWait(gCurrentBinkHandle) != 0);
                     if (done != 0) break;
                     if (*(u32*)(gCurrentBinkHandle + 0xC) == *(u32*)(gCurrentBinkHandle + 0x8)) break;
-                    fn_802B625C(gCurrentBinkHandle);
+                    BinkNextFrame(gCurrentBinkHandle);
                     if (*(s32*)(gCurrentBinkHandle + 0x1C) != 0) {
                         retry = 1;
                         startFrame = *(s32*)(gCurrentBinkHandle + 0xC);
@@ -247,7 +247,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
                 RendBeginFrame();
                 if (aborted == 0) SetRenderEnabled(1);
             }
-            fn_802B6798(gCurrentBinkHandle);
+            BinkClose(gCurrentBinkHandle);
             gCurrentBinkHandle = NULL;
         }
         if (retry != 0) {

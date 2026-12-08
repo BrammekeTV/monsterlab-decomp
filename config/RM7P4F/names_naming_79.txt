@@ -1,0 +1,28 @@
+# naming_79: names from reading the code/asm (old new  # evidence)
+fn_8033782C __sformatter  # the scanf engine: walks the format with the format parser, reads arguments with __va_arg and converts with the strto helpers
+fn_80338C2C __strtold  # the decimal/hex floating-point parser state machine used by the scanf engine and atof
+fn_8033A0A4 __strtoul  # the unsigned long parser shared by atoi, strtol and strtoul
+fn_8033A4D4 __strtoull  # the 64-bit variant of the integer parser (uses the 64-bit divide helper); called by the scanf engine
+fn_8033B5D8 __ieee754_asin  # between __ieee754_acos and __ieee754_atan2 in the math library, uses sqrt; reached through the wrapper below
+fn_8033C1D8 __ieee754_pow  # uses sqrt and scalbn; reached through the pow wrapper used by the gamma and colour-ramp code
+fn_8033CA20 __ieee754_rem_pio2  # reduces an angle and calls __kernel_rem_pio2; called from cosf, sinf and tan
+fn_8033E694 __kernel_tan  # the tangent kernel; called only from tan
+fn_8032FD80 __sys_alloc  # creates the default OS heap on first use ("GCN_Mem_Alloc.c : InitDefaultHeap. No Heap Available") and allocates from it with OSAllocFromHeap; called by the pool allocator
+fn_8032FE38 __sys_free  # same lazy heap setup, then OSFreeToHeap; called when the pool allocator releases a heap
+fn_802B4000 RADTimerRead  # OSGetTime converted to milliseconds since first call; the time base for every Bink timing decision
+fn_802B4140 BinkSetSoundSystem  # stores the sound-system open function and its argument block for the next open; the game registers the AX opener with it
+fn_802B47A0 BinkSetSoundTrack  # stores the count and list of audio tracks the next BinkOpen will play; called by MoviePlay just before opening
+fn_802B4A1C BinkGetFrameBuffersInfo  # fills the caller's frame-buffer description (plane sizes and counts) from the header; MoviePlay allocates its plane textures from it
+fn_802B4B14 BinkRegisterFrameBuffers  # stores the caller's allocated planes in the movie object
+fn_802B4B30 BinkOpen  # reads and validates the header ("Not a Bink file.", "The file has a corrupt header.", "Out of memory."), allocates the movie object and opens its tracks
+fn_802B5C6C BinkDoFrame  # decompresses the current frame's video into the registered planes and queues its audio
+fn_802B61D0 BinkShouldSkip  # reports whether playback is behind schedule so the caller can drop a frame
+fn_802B625C BinkNextFrame  # advances to the next frame and starts reading it
+fn_802B6574 BinkGoto  # seeks to a frame number, decoding forward from the previous key frame when needed
+fn_802B6798 BinkClose  # pauses, closes the sound tracks and the file reader and frees the movie object
+fn_802B6950 BinkWait  # returns non-zero while the next frame is not yet due
+fn_802B6AD8 BinkPause  # pauses or resumes timing and the sound tracks; called from BinkClose
+fn_802B6C60 BinkSetVolume  # sets a track's volume (0..32768) through the track's sound interface
+fn_802B7DDC BinkOpenAX  # the sound-system opener the game registers: reads the console sound mode and installs the AX voice callbacks
+fn_802BE160 radmalloc  # Bink's allocator: malloc with room for an alignment header, or the user allocator when one is set
+fn_802BE220 radfree  # Bink's free: steps back over the alignment header and calls free or the user function

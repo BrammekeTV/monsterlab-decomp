@@ -212,9 +212,9 @@ const char* PortSoftSdk(u32 addr) {
         {0x80275004, "WPAD: send speaker data (WPADSendStreamData)"},
         {0x8027D270, "KPAD: pointer parameter (KPADSetPosParam)"},
         {0x8027D28C, "KPAD: pointer parameter (KPADSetHoriParam)"},
-        // Registers a function and calls it with two words (from fn_80204478, argument fn_802B7DDC,
+        // Registers a function and calls it with two words (from fn_80204478, argument BinkOpenAX,
         // SDK code). What library this starts is not known yet.
-        {0x802B4140, "library start through fn_802B4140 (fn_802B7DDC): not started"},
+        {0x802B4140, "library start through BinkSetSoundSystem (BinkOpenAX): not started"},
     };
     for (const auto& e : kSoft) if (e.addr == addr) return e.what;
     return NULL;
