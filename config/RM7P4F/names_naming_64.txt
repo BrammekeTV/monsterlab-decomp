@@ -1,0 +1,38 @@
+# naming_64: names from reading the code/asm (old new  # evidence)
+fn_8028C930 BTA_EnableBluetooth  # registers the two device-manager ids with bta_sys_register, posts event 0x100 with the security callback
+BTE_8028C9B8 BTA_DisableBluetooth  # posts device-manager event 0x101 with no payload
+BTA_8028C9F0 BTA_DmIsDeviceUp  # locks, returns BTM_IsDeviceUp, unlocks
+fn_8028CA28 BTA_DmSetDeviceName  # posts event 0x102 with a 32-byte name copied by strncpy; called by WUDiInitSub
+BTE_8028CA8C BTA_DmSetVisibility  # posts event 0x103 with the two mode bytes; called by WUDSetVisibility
+fn_8028CAE4 BTA_DmSearch  # posts search event 0x200 with the 10-byte inquiry parameters, service mask and callback
+BTE_8028CB68 BTA_DmSearchCancel  # posts search event 0x201; called by WUDCancelSyncDevice
+fn_8028CBA0 BTA_DmPinReply  # posts event 0x107 with address, accept flag, pin length and pin bytes
+fn_8028CC2C BTA_DmAddDevice  # converts the trusted service bits to a mask and calls BTM_SecAddDevice under the lock
+fn_8028CD1C BTA_DmRemoveDevice  # calls BTM_SecDeleteDevice under the lock and returns success or failure
+fn_8028F060 BTA_HhEnable  # registers HID host id 0x17 with bta_sys_register, posts event 0x170C with security mask and callback
+BTE_8028F0E8 BTA_HhDisable  # posts HID host event 0x170D with no payload
+fn_8028F120 BTA_HhClose  # posts HID host event 0x1701 with the device handle; called by DisconnectCallback
+fn_8028F238 BTA_HhSendData  # posts write event 0x1708 with transaction type 0xA (data) and the buffer; called by __SendData
+fn_8028F2C8 BTA_HhAddDev  # posts maintain-device event 0x170A with sub-event 0xB (add), address and descriptor info
+fn_8028F370 BTA_HhRemoveDev  # posts maintain-device event 0x170A with sub-event 0xC (remove) and the handle
+fn_80291A74 BTM_SecAddDevice  # fills a security device record (address, class, name by strncpy, link key, trusted mask); called by BTA_DmAddDevice
+fn_80291BFC BTM_SecDeleteDevice  # finds the security record by address, clears its flags and calls BTM_DeleteStoredLinkKey
+fn_802923D4 BTM_IsDeviceUp  # returns whether the device state byte equals 5 (ready); checked before commands in BTM_StartInquiry and BTM_CancelInquiry
+fn_802923F0 BTM_SetAfhChannels  # traces, checks controller support, sends btsnd_hcic_set_afh_channels and stores first/last channel; called by WUDSetDisableChannel
+fn_80292FBC BTM_SetLocalDeviceName  # copies the name into the control block and sends btsnd_hcic_change_name
+BTM_802931D4 BTM_SetDeviceClass  # copies the 3-byte class into the control block and sends btsnd_hcic_write_dev_class; called by WUDiInitSub
+fn_80293E80 BTM_SetInquiryScanType  # validates the type (0 or 1), checks support, sends btsnd_hcic_write_inqscan_type and stores it
+fn_80293F30 BTM_SetPageScanType  # same shape as BTM_SetInquiryScanType but sends btsnd_hcic_write_pagescan_type
+fn_80293FE0 BTM_SetInquiryMode  # validates the mode, sends btsnd_hcic_write_inquiry_mode
+BTM_80294D2C btm_set_inq_event_filter  # builds the condition and sends btsnd_hcic_set_event_filter; called by BTM_StartInquiry and btm_event_filter_complete
+BTM_802953AC btm_initiate_rem_name  # stores the address, starts the timer and sends btsnd_hcic_rmt_name_req; called by BTM_ReadRemoteDeviceName
+btm_802957AC BTM_SetPowerMode  # looks up the link by address, stores the requested mode and calls btm_pm_snd_md_req; called by WUDSetSniffMode
+btm_80295E78 btm_pm_snd_md_req  # sends the hold, sniff, park, exit-sniff or exit-park command for the requested power mode
+btm_802963C8 btm_esco_conn_rsp  # accepts or rejects an incoming connection with the SCO/eSCO accept and reject commands; called by btm_sco_conn_req
+fn_802975B0 BTM_PINCodeReply  # stops the pin timer, then sends the pin negative reply or the pin reply and stores the trusted mask
+fn_80298464 btm_sec_dev_reset  # in security mode 3 sends write-auth-enable and write-encryption-mode
+btm_80299B70 btm_sec_execute_procedure  # starts the next security step: create connection, authentication request or set encryption; called by many btm_sec_* handlers
+fn_8029A8C4 btu_hcif_connection_comp_evt  # parses status, handle, address and link type, then calls btm_sec_connected and l2c_link_hci_conn_comp
+fn_8029A9A0 btu_hcif_connection_request_evt  # parses address, class and link type; ACL goes to btm_sec_conn_req, others to btm_sco_conn_req
+fn_8029AC0C btu_hcif_hdl_command_complete  # dispatches by opcode to btm_reset_complete, btm_process_inq_complete, btm_event_filter_complete, btm_read_rssi_complete
+fn_8029AE7C btu_hcif_hdl_command_status  # on a failed command status calls the matching completion handlers (inquiry, remote name, connection, eSCO)
