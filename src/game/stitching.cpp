@@ -1255,7 +1255,7 @@ s32 Stitching_Aim_Init(u8* obj, u8* arg1) {
         if (anims != NULL) {
             PropPlayAnim(obj, AnimSetFindClip(anims, 0x73CDBFAC), 0, 1);
             u8* r = (*(u8*(**)(u8*))(*(u8**)obj + 0x10))(obj);
-            *(s32*)(*(u8**)((*(u8***)r)[0] + 0x14) + 0x20) = 1;
+            *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 1;
         }
     }
     fn_801F8F34(obj + 0x334, 0.3f);
@@ -1510,8 +1510,7 @@ void Stitching_SetupZone(u8* p) {
     }
     (*(VFnSelfArg*)(*(u8**)(p + 0x30F4) + 0xC))(p + 0x3020, p + 0x2FFC);
     Stitching_Objects_Init(p + 0xF4, p + 0x3020);
-    (*(VFnSelf*)(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
-    (*(VFnGetVec*)(*(u8**)(p + 0x30F4) + 0x24))(vec, p + 0x3020);
+    ClipRingPoint(vec, p + 0x3020);
     Stitching_TileGrid_Layout(p + 0xA8, vec);
     Stitching_Aim_Init(*(u8**)(p + 0xA4), p + 0xF4);
 }
@@ -1520,15 +1519,14 @@ void Stitching_SetupZone(u8* p) {
 // Updates the sub-objects at +0xA4, +0xF4 and +0xA8 from the float arguments; reads two
 // result words through the function table at +0x30F4 for the +0x3020 object.
 void Stitching_UpdateObjects(u8* p, f32 a, f32 b) {
-    s32 sp14;
-    s32 sp8;
+    f32 sp14[3];   // both are Vec3 outputs (0xC bytes each in the asm)
+    f32 sp8[3];
 
     Stitching_Aim_SetAngle(*(u8**)(p + 0xA4), b);
     (*(void (**)(u8*, f32))(*(u8**)(p + 0x30F4) + 0x14))(p + 0x3020, a);
-    (*(void (**)(u8*))(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020);
-    (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x24))((u8*)&sp14, p + 0x3020);
-    (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x28))((u8*)&sp8, p + 0x3020);
-    Stitching_TileGrid_Update(p + 0xA8, (u8*)&sp14, (u8*)&sp8);
+    ClipRingPoint(sp14, p + 0x3020);
+    (*(void (**)(u8*, u8*))(*(u8**)(p + 0x30F4) + 0x28))((u8*)sp8, p + 0x3020);
+    Stitching_TileGrid_Update(p + 0xA8, (u8*)sp14, (u8*)sp8);
     Stitching_Objects_UpdateBugs(p + 0xF4, a);
     Stitching_Aim_Update(*(u8**)(p + 0xA4), a);
 }

@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdint.h>
 #include "types.h"
+#include "game/clip_ring.h"
 #include "revolution.h"
 #include "engine/math.h"
 
@@ -89,7 +90,6 @@ extern "C" {
 // (+0x58) and rotation (+0x64), advances the timer at +0x8C and signals the game flow after 0.2 s.
 void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     typedef void (*VFnF)(void* self, f32 v);
-    typedef void (*VFnOut)(f32* out, void* self);
     typedef void (*VFnP2)(void* self, f32* a, f32* b);
     typedef void (*VFnP1)(void* self, f32* a);
 
@@ -103,8 +103,7 @@ void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
     pos[0] = lbl_805FE558;
     pos[1] = lbl_805FE594;
     pos[2] = lbl_805FE558;
-    (*(VFnF*)(*(u8**)(arg0 + 0x30F4) + 0x20))(blk, lbl_805FE558);
-    (*(VFnOut*)(*(u8**)(arg0 + 0x30F4) + 0x24))(off, blk);
+    ClipRingPoint(off, (u8*)blk);
     pos[0] = pos[0] + off[0];
     pos[1] = pos[1] + off[1];
     pos[2] = pos[2] + off[2];

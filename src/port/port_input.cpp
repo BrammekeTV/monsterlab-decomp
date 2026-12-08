@@ -332,6 +332,12 @@ BOOL PortInputAddDriver(const char* spec) {
     return TRUE;
 }
 static f32 sDriverSx, sDriverSy;
+// The stitching driver's remote (port_runtime.cpp): the pointer in KPAD units, the twist in radians, the Nunchuk swing.
+static BOOL sStitchOn, sStitchSwing;
+static f32  sStitchX, sStitchY, sStitchRoll;
+void PortInputDriverStitch(BOOL on, f32 x, f32 y, f32 roll, BOOL swing) {
+    sStitchOn = on; sStitchX = x; sStitchY = y; sStitchRoll = roll; sStitchSwing = swing;
+}
 void PortInputDriverStick(f32 x, f32 y) { sDriverSx = x; sDriverSy = y; }   // the stick the driver holds (while its window lasts)
 s32 PortInputDriverPolicy(s32 frame) {
     for (s32 i = 0; i < sDriverCount; i++) if (frame >= sDriverFrom[i] && frame <= sDriverTo[i]) return sDriverVer[i];
@@ -491,6 +497,11 @@ static void Sample(RemoteState* r) {
         if (PathPointer(frame, &wx, &wy)) {
             PortGfxPointer(wx, wy, &r->px, &r->py);
             r->pointerValid = TRUE;
+        }
+        if (sStitchOn && PortInputDriverActive(frame)) {
+            r->px = sStitchX; r->py = sStitchY;
+            r->pointerValid = TRUE;
+            if (sStitchSwing) r->nswing = TRUE;
         }
     }
 
@@ -681,6 +692,7 @@ s32 KPADRead(s32 chan, u8* buf, s32 count) {
     else if (r.tilt < 0.0f) sRoll -= 0.025f;
     if (sRoll > 3.1415927f) sRoll -= 6.2831853f;
     if (sRoll < -3.1415927f) sRoll += 6.2831853f;
+    if (sStitchOn && PortInputDriverActive(PortFrameCount())) sRoll = sStitchRoll;
     *(f32*)(buf + 0x34) = cosf(sRoll);  // horizon: level at (1, 0)
     *(f32*)(buf + 0x38) = sinf(sRoll);
     *(f32*)(buf + 0x54) = 1.0f;         // acc_vertical.x
