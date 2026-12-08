@@ -76,7 +76,7 @@ void*  ScreenSetsCurrent(void* sets);
 
 void*  ScreenSetFindElement(void* set, u32 hash);
 
-s32    UISetTexture(void* el, void* tex);
+s32    UISetTexture(u8* el, s32 tex);
 
 void   TextureRelease(void* tex);
 
@@ -192,7 +192,7 @@ void PartSetPartUIImage(u32 a0, s32 a1) {
         s32 refs = *(s32*)(old + 0x24) - 1;
         *(s32*)(old + 0x24) = refs;
         if (refs == 0) TextureRelease(old);
-        UISetTexture(el, tex);
+        UISetTexture((u8*)el, (s32)tex);
     }
 }
 

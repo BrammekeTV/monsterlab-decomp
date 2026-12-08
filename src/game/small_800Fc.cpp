@@ -43,7 +43,7 @@ void  ConversationHud_Tick(void* w);                                 // 0x800D81
 s32   fn_80222994(u8* s);                                   // 0x80222994
 void  SaveEndQuest(u8* s, BOOL abandon);                    // 0x802229D8
 void  ConversationHud_ShowQuestGiver(void* w);                                 // 0x800D8280
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                         // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                         // 0x801EC880
 void  AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);    // 0x801ECDE8
 u32    fn_8004936C(void);                                    // 0x8004936C
 void  SaveCountFieldRepairs(u8* s, s32 a1);                           // 0x80228AFC
@@ -212,7 +212,7 @@ void EndQuest(void) {
 void RemoveSpecificAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
     if (a0 == 0) return;
     u8* p = (u8*)a0 + 0x94;
-    s32 idx = (s32)AttachedEffects_FindRecord(p, a2);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(p, a2);
     if (idx >= 0) {
         AttachedEffects_RemoveById(p, idx, a1, 0);
     }

@@ -10,7 +10,7 @@ extern "C" {
 u8*    GetGlobalSettings(void);                                   // 0x801D2BF8
 
 void*  LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
-void*  LimbCreateSlot(void* id, void* part);                         // 0x8004FFB4
+void*  LimbCreateSlot(u8* id, u8* part);                         // 0x8004FFB4
 
 u8*    fn_801F06FC(void);                                         // 0x801F06FC (returns the world params block)
 
@@ -46,7 +46,7 @@ void fn_8003DA7C(void) {
 // 0x8003DFCC
 // Builds the part for the given args and registers it (forwarding the caller's own arguments).
 void* LimbSpawnWithSlot(u8* part, s32 slot, s32 def, s32 flag, s32 a) {
-    return LimbCreateSlot(LimbSpawnForPart(part, slot, def, flag, a), part);
+    return LimbCreateSlot((u8*)(LimbSpawnForPart(part, slot, def, flag, a)), (u8*)part);
 }
 
 // 0x80138864

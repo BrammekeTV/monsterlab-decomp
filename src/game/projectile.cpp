@@ -37,7 +37,7 @@ struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 extern "C" {
 void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 
-s32    PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 void   ScalarSet(Scalar* out, f32 v);
 
@@ -73,7 +73,7 @@ u8*    fn_800526DC(u8* c);                                       // 0x800526DC: 
 
 s32    fn_800544D8(u8* obj, s32 bit);                            // 0x800544D8: bit of the flag word at +4->+0x1C
 
-s32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
+u32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
 
 void   CharacterFireSlotTriggers(u8* obj, s32 slot, s32 arg);                  // 0x8005379C
 
@@ -515,7 +515,7 @@ void Projectile_Move(u8* arg0, f32 farg0) {
     *(u32*)(arg0 + 0x244) = fl;
 
     void* snd = *(void**)(rec + 0x10C);
-    if (snd != NULL && !(*((u8*)snd + 5) & 1)) PlaySoundAt(snd, 0, pos, 1);
+    if (snd != NULL && !(*((u8*)snd + 5) & 1)) PlaySoundAt((u8*)snd, 0, (u8*)pos, 1);
 
     fl = *(u32*)(arg0 + 0x244);
     if (fl & 0x100) {
@@ -566,7 +566,7 @@ void Projectile_Destroy(u8* arg0) {
         Projectile_ReleaseSlot(h);
         *(s32*)(arg0 + 0xA0) = 0;
     }
-    if (fn_80053ACC(arg0, 0x04000000) == 0) {
+    if ((s32)fn_80053ACC(arg0, 0x04000000) == 0) {
         u8* ev = (u8*)EventPost(1, *(void**)(arg0 + 0x24C));
         if (ev != NULL) {
             if (*(u8**)(arg0 + 0x24C) != NULL) {
@@ -590,7 +590,7 @@ void Projectile_Destroy(u8* arg0) {
         rec = *(u8**)(arg0 + 0x228);
         void* snd = *(void**)(rec + 0x110);
         if (snd != NULL && fn_800653E8(snd) == 0) {
-            PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 0);
+            PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x110)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
         }
     } else if (*(u8**)(arg0 + 0x24C) != NULL) {
         Vec3 up;                         // 0x120
@@ -713,13 +713,13 @@ void Projectile_Destroy(u8* arg0) {
         if (*(u8**)(arg0 + 0x24C) == player) {
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x114);
             if (snd != NULL && fn_800653E8(snd) == 0) {
-                PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x114), 0, *(void**)(arg0 + 0x4), 0);
+                PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x114)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
             }
             fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0xFC);
         } else {
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x118);
             if (snd != NULL && fn_800653E8(snd) == 0) {
-                PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x118), 0, *(void**)(arg0 + 0x4), 0);
+                PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x118)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
             }
             fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0x100);
         }
@@ -743,7 +743,7 @@ void Projectile_Destroy(u8* arg0) {
         }
         void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x110);
         if (snd != NULL && fn_800653E8(snd) == 0) {
-            PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 1);
+            PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x110)), 0, (u8*)(*(void**)(arg0 + 0x4)), 1);
         }
         CharacterFireSlotTriggers(arg0, 0x11, 0);
         Vec3 at2;
@@ -755,7 +755,7 @@ void Projectile_Destroy(u8* arg0) {
             SpawnEffectAtVec3(gParticleEffectMgr, fx, *(const f32**)(arg0 + 0x4), NULL);
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x110);
             if (snd != NULL && fn_800653E8(snd) == 0) {
-                PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 0);
+                PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x110)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
             }
         }
     }
@@ -1199,7 +1199,7 @@ extern u8* gProjectileSlots[16];            // 0x803C4000 (pointer table)
 
 extern s32 gProjectileSlotInUse[16];            // 0x803C4040 (flag table)
 
-void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);         // 0x801C4B90
+void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);         // 0x801C4B90
 
 void fn_801C5CC0(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
 
@@ -1330,7 +1330,7 @@ void Projectile_ComputeHalfExtent(u8* p) {
     lo[2] = *(f32*)(pos + 0x8) - *(f32*)(p + 0x190);
     u8* col = *(u8**)(p + 0x234);
     if (col != NULL) {
-        fn_801C4B90(col, hi, lo, 0, 0, *(u8**)(*(u8**)col + 0x4));
+        fn_801C4B90(col, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)col + 0x4)));
     }
     col = *(u8**)(p + 0x238);
     if (col != NULL) {

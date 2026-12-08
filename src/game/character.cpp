@@ -154,7 +154,7 @@ void   FighterStatsGetChoice(u8* dst, u8* src);                                 
 
 s32    LimbPlayActionAnim(void* a, u8* choice, s32 b);                                                // 0x8004F020
 
-void   EntityHandle_Pack(void* anim, void* child);                                                   // 0x801B72A0
+void   EntityHandle_Pack(u8* anim, u8* child);                                                   // 0x801B72A0
 
 void   fn_801BBAC0(u8* a3, s32 a4, s32 a5, s32 a6);                                            // 0x801BBAC0
 
@@ -385,7 +385,7 @@ static const u32 kHashBAse = 0xF62113D5u;     // "BAse"
 typedef s32   (*FnVirtQuery)(u8* self);                         // slot 0x4C
 
 extern "C" {
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);   // 0x80209ABC
 
 u8*   AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);           // 0x801ABF0C
 
@@ -505,7 +505,7 @@ extern u8 lbl_803C54D4[];
 
 extern u8 gCollisionRefPoints[];
 
-void __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
+void __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b, s32 c);  // 0x8032F1E8
 
 extern f32 lbl_803C4BC8[3];   // 0x803C4BC8
 
@@ -1771,7 +1771,7 @@ void CharacterBase_Activate(u8* arg0, s32 arg1) {
                 pos[2] = *(f32*)(p + 0x8);
                 pos[3] = 0.0f;
                 SpawnEffectAt(gParticleEffectMgr, fx, pos, NULL);
-                PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x9C) + 0x1F0), 0, *(u8**)(arg0 + 0x4), 0);
+                PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x9C) + 0x1F0)), 0, (u8*)(*(u8**)(arg0 + 0x4)), 0);
             }
         }
     }
@@ -2625,7 +2625,7 @@ void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg
     }
 
     if (!(*(u32*)(arg0 + 0x838) & 0x20000))
-        PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x9C) + 0x2C), 0, *(void**)(arg0 + 0x4), 0);
+        PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x9C) + 0x2C)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
 
     if ((*(u32*)(arg0 + 0x838) & 0x20000) && scale < 1000.0f) {
         EventSend(gEventMgr, arg0, arg0, 0xC9698F8Au, arg2, FloatToU32(scale), 1, 0);
@@ -2770,7 +2770,7 @@ void CharacterBase_TakeDamage(u8* arg0, void* arg1, s32 arg2, s32 arg3, f32* arg
                     }
                 }
                 void* snd = *(void**)(*(u8**)(arg0 + 0x9C) + 0x1F8);
-                if (snd != 0) PlaySoundAt(snd, 0, *(void**)(arg0 + 0x4), 0);
+                if (snd != 0) PlaySoundAt((u8*)snd, 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
                 EventSend(gEventMgr, arg0, arg0, 0x233E0AD4u, 0, 0, 1, 0);
                 if (!(*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
                     ScopedLock lock;
@@ -2825,7 +2825,7 @@ void CharacterAddParticleEffect(u8* arg0, u32 arg1, f32* arg2) {
 void CharacterPlayListedSounds(u8* arg0) {
     u8* node = AnimSet_FindActiveRecordByHash(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0));
     while (node != NULL) {
-        PlaySoundAt(*(u8**)(node + 0x18), (int)(intptr_t)arg0, *(u8**)(arg0 + 0x4), 0);
+        PlaySoundAt((u8*)(*(u8**)(node + 0x18)), (int)(intptr_t)arg0, (u8*)(*(u8**)(arg0 + 0x4)), 0);
         node = AnimSet_FindNextRecordByHash(*(u8**)(arg0 + 0x84), 0xB3FD94BDU, *(s32*)(arg0 + 0xA0), node);
     }
 }
@@ -2857,7 +2857,7 @@ void CharacterSetGround(u8* ch, u8* ground, u8* obj) {
     s32 prevHandle = *(s32*)(ch + 0x7B0);
     u8* prev = (u8*)EntityHandle_Resolve(&prevHandle, 0);
     s32 handle = lbl_805FB6B8;
-    EntityHandle_Pack(&handle, ground);
+    EntityHandle_Pack((u8*)(&handle), (u8*)ground);
     *(s32*)(ch + 0x7B0) = handle;
     *(u8**)(ch + 0x7B4) = obj;
     if (obj != NULL) {
@@ -3602,7 +3602,7 @@ void CharacterBase_Die(u8* arg0) {
     }
     void* snd = *(void**)(*(u8**)(arg0 + 0x9C) + 0x1F8);
     if (snd != NULL) {
-        PlaySoundAt(snd, 0, *(void**)(arg0 + 0x4), 0);
+        PlaySoundAt((u8*)snd, 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
     }
     *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) &= 0xFFDFFFFFu;
     if (!(*(u32*)(*(u8**)(arg0 + 0x4) + 0x20) & 0x04000000)) {
@@ -3723,7 +3723,7 @@ void CollisionRefPoints_StaticInit(void) {
     *(f32*)(lbl_803C54D4 + 0x0) = lbl_805FD300;
     *(f32*)(lbl_803C54D4 + 0x4) = lbl_805FD304;
     *(f32*)(lbl_803C54D4 + 0x8) = lbl_805FD300;
-    __construct_array(gCollisionRefPoints, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gCollisionRefPoints, (void (*)(void))fn_80052638, (void (*)(void*, s32))0, 0xC, 4);
 }
 
 // 0x8005CA88
@@ -5392,7 +5392,7 @@ u32 CharacterGetGroundMatBelow(u32 /*0x2E*/ a0) {
 void UpdateAllZoneEntities(void);
 
 extern "C" {
-void*   LimbCreateSlot(u32 id, u8* part);                       // 0x8004FFB4
+void*   LimbCreateSlot(u8* id, u8* part);                       // 0x8004FFB4
 
 s32   LimbPlayNamedAnim(void* slot, const char* name, s32 loop);        // 0x8004F0DC
 }
@@ -5447,7 +5447,7 @@ void CharacterAttachSpawnedLimbs(u8* arg0) {
                 u8* table = *(u8**)(world + 0x1A4);
                 *(u32*)(slot + 0xC6C) = *(u32*)(table + (zone - 1) * gZoneResourceSize + 0x10C);
             }
-            void* elem = LimbCreateSlot(*(u32*)(slot + 0xC6C), *(u8**)(slot + 0x89C));
+            void* elem = LimbCreateSlot((u8*)(*(u32*)(slot + 0xC6C)), *(u8**)(slot + 0x89C));
             if (elem != NULL) {
                 CharacterSetLimb(arg0, i, (u8*)elem);
             }

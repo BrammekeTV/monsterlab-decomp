@@ -37,7 +37,7 @@ void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
 void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
 BOOL  fn_80056834(u8* obj);                                   // 0x80056834
 
-s32   PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, u8* d, u8 e);   // 0x801B19C4
+s32   PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e);   // 0x801B19C4
 s32   PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);   // 0x801B1DD4
 s32   fn_801B52AC(u8* p);                                     // 0x801B52AC
 s32   EntityFilter_Passes(u8* p, u8* obj);                            // 0x801B7A4C
@@ -67,14 +67,14 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
         u8* extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
         s32 airborne = 0;
         if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
-        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0x7F20C9C6u, h0, h1, airborne, extra, 0) != 0) {
+        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0x7F20C9C6u, h0, h1, airborne, (s32)extra, 0) != 0) {
             (*(ObjFn*)(*(u8**)arg0 + 0x5C))(arg0, h0);
             (*(ObjFn*)(*(u8**)arg1 + 0x5C))(arg1, h1);
         } else {
             extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
             airborne = 0;
             if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
-            if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, extra, 0) != 0) {
+            if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, (s32)extra, 0) != 0) {
                 CharacterFireSlotTriggers(arg0, 6, arg1);
                 CharacterFireSlotTriggers(arg1, 6, arg0);
             }
@@ -123,7 +123,7 @@ void CharacterBase_Collide(u8* arg0, u8* arg1) {
         u8* extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
         s32 airborne = 0;
         if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
-        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, extra, 0) != 0) {
+        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, (s32)extra, 0) != 0) {
             (*(ObjFn*)(*(u8**)arg0 + 0x60))(arg0, h0);
             fn_80053AE8(arg0 + 0x838, 0x10);
             if (blocked == 0) {

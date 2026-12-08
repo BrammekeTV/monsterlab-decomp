@@ -37,7 +37,7 @@ s32 UIElement_Update(u8* arg0, f32 farg0);                           // 0x8019B6
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
 
-void   EntityHandle_Pack(void* anim, s32 a);                          // 0x801B72A0
+void   EntityHandle_Pack(u8* anim, u8* a);                          // 0x801B72A0
 
 extern const char gStrUIEntityCpp[];   // 0x80382F80 ("UIEntity.cpp")
 
@@ -152,7 +152,7 @@ void* UIEntity_Create(void) {
     UIElement_InitBase(o);
     *(s32*)(o + 0x60) = 2;
     *(s32*)(o + 0x13C) = 1;
-    EntityHandle_Pack(o + 0x140, 0);
+    EntityHandle_Pack((u8*)(o + 0x140), 0);
     *(s32*)(o + 0x144) = 0;
     return o;
 }

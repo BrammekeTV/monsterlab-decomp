@@ -904,7 +904,7 @@ u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1);                           
 
 u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                     // 0x801F9544
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 
 extern u8  gScriptCtx[];        // 0x803C4298 (+0x38 = controller)
 
@@ -942,7 +942,7 @@ u8* ReactorLeak_Construct(u8* arg0) {
     *(f32*)(arg0 + 0x378) = 0.0f;
     *(f32*)(arg0 + 0x368) = 2.3283064e-10f * (f32)rnd;
     *(s32*)(arg0 + 0x37C) = 0;
-    __construct_array(arg0 + 0x384, (void (*)(void))fn_80097574, (void (*)(void))fn_80097590, 0x20, 0x1B);
+    __construct_array((u8*)(arg0 + 0x384), (void (*)(void))fn_80097574, (void (*)(void*, s32))((void (*)(void))fn_80097590), 0x20, 0x1B);
     for (s32 o = 0x9C; o < 0x1D8; o += 4) *(s32*)(arg0 + o) = 0;
     ReactorLeak_Init(arg0);
     fn_80075264(arg0, 0x3A3);

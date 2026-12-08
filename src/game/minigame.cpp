@@ -322,7 +322,7 @@ u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                        
 
 u8* ShakeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F9C2C
 
-void __construct_array(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);     // 0x8032F1E8
 
 u8* CatchObject1_Init(u8* p);
 
@@ -394,7 +394,7 @@ extern u32 lbl_805FC878[2];        // 0x805FC878 (cost text hashes)
 
 void  UISetNumber(void* el, s32 n);                             // 0x8019F2A8
 
-s32   UISetTexture(u8* el, void* tex);                          // 0x801A11FC
+s32   UISetTexture(u8* el, s32 tex);                          // 0x801A11FC
 
 u8*   InventoryIcon_Lookup(u8* rec);                                     // 0x801186FC
 
@@ -1451,7 +1451,7 @@ void ChallengeRefreshRewardScreen(void) {
         if (elIcon != NULL) {
             u8* tex = InventoryIcon_Lookup(sel);
             *(u8**)(exp + 0x84) = tex;
-            if (tex != NULL) UISetTexture(elIcon, tex);
+            if (tex != NULL) UISetTexture(elIcon, (s32)tex);
         }
     } else {
         s32 idx = *(s32*)((u8*)gLab + 0x58);
@@ -1464,7 +1464,7 @@ void ChallengeRefreshRewardScreen(void) {
             if (elIcon != NULL) {
                 void* tex = fn_8011AD88(&def, 0);
                 *(void**)(exp + 0x84) = tex;
-                if (tex != NULL) UISetTexture(elIcon, tex);
+                if (tex != NULL) UISetTexture(elIcon, (s32)tex);
             }
         }
     }
@@ -1780,7 +1780,7 @@ void SkullPuzzle_Setup(u8* p) {
         void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), buf));
         if (tex) {
             *(void**)(p + 0x1f4) = tex;
-            UISetTexture(*(u8**)(p + 0xc0), tex);
+            UISetTexture(*(u8**)(p + 0xc0), (s32)tex);
         }
     }
     SysSprintf(buf, "Skull_%d_background", *(s32*)(p + 0xbc));
@@ -1789,7 +1789,7 @@ void SkullPuzzle_Setup(u8* p) {
         void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), buf));
         if (tex) {
             *(void**)(p + 0x1f8) = tex;
-            UISetTexture(*(u8**)(p + 0xc4), tex);
+            UISetTexture(*(u8**)(p + 0xc4), (s32)tex);
         }
     }
     if (*(u8*)((u8*)lbl_805FAFB8 + 0xb8)) {
@@ -1828,7 +1828,7 @@ void SkullPuzzle_Setup(u8* p) {
                 void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), buf));
                 if (tex) {
                     *(void**)(p + i * 4 + 0x1fc) = tex;
-                    UISetTexture(*(u8**)(*(u8**)(p + 0xb0) + off), tex);
+                    UISetTexture(*(u8**)(*(u8**)(p + 0xb0) + off), (s32)tex);
                 }
             }
             *(u8*)(*(u8**)(p + 0xb0) + off + 0x44) = 0;
@@ -1844,7 +1844,7 @@ void SkullPuzzle_Setup(u8* p) {
                 void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, other, buf));
                 if (tex) {
                     *(void**)(p + 0x22c) = tex;
-                    UISetTexture(*(u8**)(*(u8**)(p + 0xb0) + off), tex);
+                    UISetTexture(*(u8**)(*(u8**)(p + 0xb0) + off), (s32)tex);
                 }
             }
             *(u8*)(*(u8**)(p + 0xb0) + off + 0x44) = 1;
@@ -1908,7 +1908,7 @@ void SkullPuzzle_Setup(u8* p) {
                 void* tex = TextureLoadShared(SkullPuzzle_PieceTextureName(p, *(s32*)(p + 0xbc), gbuf));
                 if (tex) {
                     *(void**)(slotp + 0x214) = tex;
-                    UISetTexture(*(u8**)(slotp + 0x1d8), tex);
+                    UISetTexture(*(u8**)(slotp + 0x1d8), (s32)tex);
                 }
             }
             u8* el = *(u8**)(slotp + 0x1d8);
@@ -2114,11 +2114,11 @@ u8* CatchMinigame_Init(u8* p) {
     *(s32*)(p + 0x2A0) = 0;
     *(s32*)(p + 0x2A4) = 0;
     *(s32*)(p + 0x2A8) = 0;
-    __construct_array(p + 0x2B4, (void*)CatchObject1_Init, (void*)CatchObject1_Delete, 0x44, 0xA);
-    __construct_array(p + 0x55C, (void*)CatchObject4_Init, (void*)CatchObject4_Delete, 0x38, 0xA);
-    __construct_array(p + 0x78C, (void*)CatchObject3_Init, (void*)CatchObject3_Delete, 0x38, 0xA);
-    __construct_array(p + 0x9BC, (void*)CatchObject2_Init, (void*)CatchObject2_Delete, 0x38, 0xA);
-    __construct_array(p + 0xBEC, (void*)CatchObject5_Init, (void*)CatchObject5_Delete, 0x3C, 0xA);
+    __construct_array(p + 0x2B4, (void (*)(void))((void*)CatchObject1_Init), (void (*)(void*, s32))((void*)CatchObject1_Delete), 0x44, 0xA);
+    __construct_array(p + 0x55C, (void (*)(void))((void*)CatchObject4_Init), (void (*)(void*, s32))((void*)CatchObject4_Delete), 0x38, 0xA);
+    __construct_array(p + 0x78C, (void (*)(void))((void*)CatchObject3_Init), (void (*)(void*, s32))((void*)CatchObject3_Delete), 0x38, 0xA);
+    __construct_array(p + 0x9BC, (void (*)(void))((void*)CatchObject2_Init), (void (*)(void*, s32))((void*)CatchObject2_Delete), 0x38, 0xA);
+    __construct_array(p + 0xBEC, (void (*)(void))((void*)CatchObject5_Init), (void (*)(void*, s32))((void*)CatchObject5_Delete), 0x3C, 0xA);
     *(s32*)(p + 0xF0C) = 0;
     *(f32*)(p + 0xF3C) = 0.0f;
     *(f32*)(p + 0xF40) = 0.0f;

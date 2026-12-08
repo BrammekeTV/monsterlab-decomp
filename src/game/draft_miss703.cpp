@@ -21,7 +21,7 @@ int  SysSprintf(char* buf, const char* fmt, ...);
 void TextureRelease(void* tex);
 void GameFlowSignal(s32 id, s32 a, s32 b);
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
-void __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
+void __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b, s32 c);
 f64  fn_8033F1F4(f64 x);
 f32  fn_8033F1FC(f32 y, f32 x);
 s32  fn_80109A0C(void* h);
@@ -217,7 +217,7 @@ void RecipesBook_Close(u8* arg0) {
 void fn_801F5830(void) {
     u8* b = lbl_804DD140;
 
-    __construct_array(b, (void (*)(void))fn_801F59A4, 0, 4, 0xA);
+    __construct_array(b, (void (*)(void))fn_801F59A4, (void (*)(void*, s32))0, 4, 0xA);
 
     *(s32*)(b + 0x28) = -1;
     *(s32*)(b + 0x30) = 0;

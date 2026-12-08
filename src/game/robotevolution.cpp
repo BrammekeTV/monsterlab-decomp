@@ -1001,7 +1001,7 @@ void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                       
 
 u8*   ExperimentResult_Init(u8* p);                                             // 0x802168DC
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 }
 
 extern "C" {
@@ -1013,9 +1013,9 @@ u8* RobotEvolution_Construct(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0xA4) = 0;
-    __construct_array(arg0 + 0xA8, (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void))RobotEvolutionRobot_Delete, 0x48, 3);
-    __construct_array(arg0 + 0x180, (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void))RobotEvolutionSmasher_Delete, 0x28, 3);
-    __construct_array(arg0 + 0x1F8, (void (*)(void))fn_80091D04, (void (*)(void))RobotEvolutionDoor_Delete, 0x14, 3);
+    __construct_array((u8*)(arg0 + 0xA8), (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void*, s32))((void (*)(void))RobotEvolutionRobot_Delete), 0x48, 3);
+    __construct_array((u8*)(arg0 + 0x180), (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void*, s32))((void (*)(void))RobotEvolutionSmasher_Delete), 0x28, 3);
+    __construct_array((u8*)(arg0 + 0x1F8), (void (*)(void))fn_80091D04, (void (*)(void*, s32))((void (*)(void))RobotEvolutionDoor_Delete), 0x14, 3);
     ExperimentResult_Init(arg0 + 0x2A8);
     *(s32*)(arg0 + 0x354) = 1;
     *(s32*)(arg0 + 0x358) = 0;

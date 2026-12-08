@@ -18,7 +18,7 @@ extern "C" s32 fn_801DFF54(u8*, s32);
 
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
-extern "C" s32 PlaySoundAt(void*, int, void*, int);
+extern "C" s32 PlaySoundAt(u8*, s32, u8*, s32);
 extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
 extern "C" void SoundVoiceHandle_Release(s32);
 extern "C" void SetMasterVolumeFractionClamped(f32);
@@ -86,7 +86,7 @@ void TestScriptCallback(void* a3, u32 a4, void* a5) {  // lint:ok callers ignore
 // 0x801DC1BC
 void PlayGlobalSoundWithEffect(u32 a3, s32 a4) {  // lint:ok callers ignore the result of PlaySoundAt
     *(u8*)((u8*)(uintptr_t)a3 + 0x2E) = (u8)a4;
-    PlaySoundAt((void*)(uintptr_t)a3, 0, 0, 0);
+    PlaySoundAt((u8*)((void*)(uintptr_t)a3), 0, 0, 0);
 }
 
 // 0x801DC224

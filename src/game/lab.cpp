@@ -215,7 +215,7 @@ s32   fn_8004E300(void* a, s32 b);                          // 0x8004E300
 
 u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
 
-void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
+void* LimbCreateSlot(u8* id, u8* part);                    // 0x8004FFB4
 
 s32   UIEntity_SwapEntity(void* obj, void* data);                   // 0x801A3010
 
@@ -296,7 +296,7 @@ void  QuatFromMtx(Quat* out, const f32 m[12]);                                  
 
 s32   Skeleton_FindBoneByHash(u8* p, s32 key);                                              // 0x8018BDE0
 
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                             // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                             // 0x801EC880
 
 extern f32 lbl_80346FC0[];         // 0x80346FC0 (float table)
 
@@ -1734,9 +1734,9 @@ static void ReleaseRef(u8* tex) {
 
 // Runs AttachedEffects_ReleaseRecord for the three effect slots of the monster record list at +0x94.
 static void ClearEffectSlots(u8* list) {
-    AttachedEffects_ReleaseRecord(list, AttachedEffects_FindRecord(list, 0x53B643B8u));
-    AttachedEffects_ReleaseRecord(list, AttachedEffects_FindRecord(list, 0x37B4DA5Bu));
-    AttachedEffects_ReleaseRecord(list, AttachedEffects_FindRecord(list, kHashProjection));
+    AttachedEffects_ReleaseRecord(list, (u32)AttachedEffects_FindRecord(list, 0x53B643B8u));
+    AttachedEffects_ReleaseRecord(list, (u32)AttachedEffects_FindRecord(list, 0x37B4DA5Bu));
+    AttachedEffects_ReleaseRecord(list, (u32)AttachedEffects_FindRecord(list, kHashProjection));
 }
 
 // Calls slot 0x2C of the table pointed to by obj+0x138.
@@ -2033,7 +2033,7 @@ void Troublescope_Update(void) {
             CharacterResolveLimbHandle(*(u8**)(gTroublescopeState + 0xC), i);
             void* ent = *(void**)(*(u8**)(gTroublescopeState + 0xC) + off + 0xC6C);
             if (ent != NULL) {
-                void* e = LimbCreateSlot(ent, *(void**)(*(u8**)(gTroublescopeState + 4) + off + 4));
+                void* e = LimbCreateSlot((u8*)ent, (u8*)(*(void**)(*(u8**)(gTroublescopeState + 4) + off + 4)));
                 if (e != NULL) {
                     CharacterSetLimb(*(u8**)(gTroublescopeState + 0xC), i, NULL);
                     CharacterSetLimb(*(u8**)(gTroublescopeState + 0xC), i, e);
@@ -3998,9 +3998,9 @@ void RobotEvolutionRobot_ShowCountdown(u8* arg0) {
     *(s32*)(arg0 + 0x24) = PlaySound(0x7E9A2u, 0, 0, 0, 0, 0);
     if (mon != NULL) {
         u8* list = mon + 0x94;
-        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x53B643B8u), 0x1833D84Cu);
-        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x37B4DA5Bu), 0x1833D84Cu);
-        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, kHashProjection), 0xA80D43C2u);
+        AttachedEffects_Start(list, (u32)AttachedEffects_FindRecord(list, 0x53B643B8u), 0x1833D84Cu);
+        AttachedEffects_Start(list, (u32)AttachedEffects_FindRecord(list, 0x37B4DA5Bu), 0x1833D84Cu);
+        AttachedEffects_Start(list, (u32)AttachedEffects_FindRecord(list, kHashProjection), 0xA80D43C2u);
     }
 }
 
@@ -4024,9 +4024,9 @@ void RobotEvolutionRobot_HideCountdown(u8* arg0) {
     u8* sub = *(u8**)(arg0 + 0x4);
     if (sub != NULL) {
         u8* tbl = sub + 0x94;
-        AttachedEffects_ReleaseRecord(tbl, (s32)AttachedEffects_FindRecord(tbl, 0x53B643B8u));
-        AttachedEffects_ReleaseRecord(tbl, (s32)AttachedEffects_FindRecord(tbl, 0x37B4DA5Bu));
-        AttachedEffects_ReleaseRecord(tbl, (s32)AttachedEffects_FindRecord(tbl, 0x8B9BD519u));
+        AttachedEffects_ReleaseRecord(tbl, (s32)(u32)AttachedEffects_FindRecord(tbl, 0x53B643B8u));
+        AttachedEffects_ReleaseRecord(tbl, (s32)(u32)AttachedEffects_FindRecord(tbl, 0x37B4DA5Bu));
+        AttachedEffects_ReleaseRecord(tbl, (s32)(u32)AttachedEffects_FindRecord(tbl, 0x8B9BD519u));
     }
 }
 
@@ -4101,9 +4101,9 @@ void RobotEvolutionExperiment_RobotShowAnswer(u8* self) {
     u8* obj = *(u8**)(entry + 0x4);
     if (obj != NULL) {
         u8* list = obj + 0x94;
-        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x53B643B8u), 0x1833D84Cu);
-        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, 0x37B4DA5Bu), 0x1833D84Cu);
-        AttachedEffects_Start(list, AttachedEffects_FindRecord(list, kHashProjection), 0xA80D43C2u);
+        AttachedEffects_Start(list, (u32)AttachedEffects_FindRecord(list, 0x53B643B8u), 0x1833D84Cu);
+        AttachedEffects_Start(list, (u32)AttachedEffects_FindRecord(list, 0x37B4DA5Bu), 0x1833D84Cu);
+        AttachedEffects_Start(list, (u32)AttachedEffects_FindRecord(list, kHashProjection), 0xA80D43C2u);
     }
 }
 
@@ -4622,7 +4622,7 @@ void ReactorFastener_Init(u8* p, u8* owner, s32 a, s32 b) {
     if (kind == 0) c = 0x73;
     char name[16];
     SysSprintf(name, "shell_%d_%cLoc%d", a + 1, c, b + 1);
-    *(u32*)(p + 0x268) = AttachedEffects_FindRecord(owner + 0x94, StringHash(name));
+    *(u32*)(p + 0x268) = (u32)AttachedEffects_FindRecord(owner + 0x94, StringHash(name));
     ReactorFastener_SetLeakLevel(p, 0);
     ReactorFastener_UpdatePose(p);
     f32 r = 2.3283064e-10f * (f32)RandomU32();
@@ -5354,7 +5354,7 @@ u8* GrowJuiceLauncher_Delete(u8* p, s32 del) {
 // 0x800ACDE0
 // Stores the key looked up in the table at +0x94 plus three parameters.
 void GrowJuiceLauncher_Init(u8* obj, u32 arg1, u32 arg2, u32 arg3, s32 arg4) {
-    *(s32*)(obj + 0x264) = AttachedEffects_FindRecord(obj + 0x94, arg3);
+    *(s32*)(obj + 0x264) = (u32)AttachedEffects_FindRecord(obj + 0x94, arg3);
     *(u32*)(obj + 0x268) = arg1;
     *(u32*)(obj + 0x26C) = arg2;
     *(s32*)(obj + 0x270) = arg4;
@@ -5850,7 +5850,7 @@ void GrowJuiceTentacle_GoBerserk(void* a0) {
         *(f32*)(csub + 0x3C) = lbl_805FE03C;
         *(f32*)(csub + 0x40) = lbl_805FE03C;
         *(f32*)(csub + 0x44) = lbl_805FE038;
-        AttachedEffects_Start(child + 0x94, AttachedEffects_FindRecord(child + 0x94, 0xE2E205E8u), 0xBA5145F9u);
+        AttachedEffects_Start(child + 0x94, (u32)AttachedEffects_FindRecord(child + 0x94, 0xE2E205E8u), 0xBA5145F9u);
     }
 }
 
@@ -5871,7 +5871,7 @@ void GrowJuiceTentacle_RecoverFromBerserk(void* a0) {
             *(f32*)(t2 + 0x3C) = 1.0f;
             *(f32*)(t2 + 0x40) = 1.0f;
             *(f32*)(t2 + 0x44) = 1.0f;
-            u32 h = AttachedEffects_FindRecord(c + 0x94, 0xE2E205E8u);
+            u32 h = (u32)AttachedEffects_FindRecord(c + 0x94, 0xE2E205E8u);
             AttachedEffects_RemoveById(c + 0x94, (s32)h, 0xBA5145F9u, 0);
         }
     }
@@ -7533,7 +7533,7 @@ void CreaturesBook_UpdateMonsterImage(u8* self) {
         u8* ch = *(u8**)(self + 0x28);
         void* id = *(void**)(ch + i * 4 + 0xC6C);
         if (id != NULL) {
-            u8* part = (u8*)LimbCreateSlot(id, *(void**)(*(u8**)(self + 0x20) + i * 4 + 4));
+            u8* part = (u8*)LimbCreateSlot((u8*)id, (u8*)(*(void**)(*(u8**)(self + 0x20) + i * 4 + 4)));
             if (part != NULL) {
                 CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
                 CharacterSetLimb(*(u8**)(self + 0x28), i, part);

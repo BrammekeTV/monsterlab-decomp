@@ -20,7 +20,7 @@ void  FrameFx_FlagById(void* obj, s32 n);                                // 0x80
 void  NodeRef_GetPosition(f32* out, u8* a1);                                // 0x801ED788
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 void* EventPost(s32 id, void* sender);                              // 0x801F3918
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);      // 0x80209ABC
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);      // 0x80209ABC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 void  SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
@@ -153,7 +153,7 @@ void SpawnParticleAt(u32 a0, u32 a1) {
 void PlayGlobalSoundSynced(u32 a0) {
     u8* ev = (u8*)EventPost(0x68, NULL);
     if (ev != NULL) *(u32*)(ev + 4) = a0;
-    PlaySoundAt((void*)(intptr_t)a0, 0, NULL, 0);
+    PlaySoundAt((u8*)((void*)(intptr_t)a0), 0, NULL, 0);
 }
 
 // Starts sound a0 as the looping group sound. The previous handle in gLoopingGroupSoundHandle (if not

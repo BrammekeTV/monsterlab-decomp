@@ -25,7 +25,7 @@ u32    fn_8021EE94(u8* p);                             // 0x8021EE94
 s32   WorldGetPhase(void* world);                     // 0x800D83A8
 void  SessionAddTime(u8* s, f32 dt);                  // 0x80012F50
 f32   SessionGetTimer(u8* s);                         // 0x80012F70
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                   // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                   // 0x801EC880
 void  fn_801ECD1C(u8* p, s32 idx, s32 immediate);     // 0x801ECD1C
 void  AttachedEffects_ReleaseRecord(u8* p, s32 idx);                    // 0x801ECFA0
 void* CharacterFind(s32 id);                          // 0x800E876C
@@ -107,7 +107,7 @@ u32 IsQuestTimerDone(void) {
 void RemoveAttachedParticleEffectAtEmitter(void* a0, u32 a1) {
     if (a0 == 0) return;
     u8* rec = (u8*)a0 + 0x94;
-    s32 idx = (s32)AttachedEffects_FindRecord(rec, a1);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(rec, a1);
     if (idx >= 0) fn_801ECD1C(rec, idx, 0);
 }
 
@@ -116,7 +116,7 @@ void RemoveAttachedParticleEffectAtEmitter(void* a0, u32 a1) {
 void RemoveAllAttachedParticleEffectAtEmitter(void* a0, u32 a1) {
     if (a0 == 0) return;
     u8* rec = (u8*)a0 + 0x94;
-    s32 idx = (s32)AttachedEffects_FindRecord(rec, a1);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(rec, a1);
     if (idx >= 0) AttachedEffects_ReleaseRecord(rec, idx);
 }
 
@@ -125,7 +125,7 @@ void RemoveAllAttachedParticleEffectAtEmitter(void* a0, u32 a1) {
 void RemoveAttachedParticleEffectAtEmitterImmediate(void* a0, u32 a1) {
     if (a0 == 0) return;
     u8* rec = (u8*)a0 + 0x94;
-    s32 idx = (s32)AttachedEffects_FindRecord(rec, a1);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(rec, a1);
     if (idx >= 0) fn_801ECD1C(rec, idx, 1);
 }
 

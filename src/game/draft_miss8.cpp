@@ -16,7 +16,7 @@ extern "C" {
 
 void*  EventPost(s32 id, void* sender);                                   // 0x801F3918
 
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b);     // 0x80209ABC
 
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
@@ -55,10 +55,10 @@ s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32
                     if (v != NULL) v = AudioListeners_Reset(v);
                     gVoiceSfxHandle = v;
                 }
-                *(s32*)(arg0 + 0x250) = PlaySoundAt(*(u8**)(*(u8**)(arg0 + 0x228) + 0x108), arg0, *(void**)(arg0 + 0x4), 0);
+                *(s32*)(arg0 + 0x250) = PlaySoundAt((u8*)(*(u8**)(*(u8**)(arg0 + 0x228) + 0x108)), (s32)arg0, (u8*)(*(void**)(arg0 + 0x4)), 0);
             }
         } else {
-            PlaySoundAt(snd, NULL, *(void**)(arg0 + 0x4), 0);
+            PlaySoundAt((u8*)snd, (s32)NULL, (u8*)(*(void**)(arg0 + 0x4)), 0);
         }
     }
     (*(VisFn*)(*(u8**)arg0 + 0x14))(arg0, 0);

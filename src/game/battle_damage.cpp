@@ -104,11 +104,11 @@ struct AbilityDef    { u8 pad[0x14]; s16 percent; u8 pad16[0xE]; };   // 0x24, d
 struct ResistanceDef { u8 pad[0x10]; s16 percent; u8 pad12[0xE]; };   // 0x20, db +0x31E8
 
 extern "C" {
-s32        SysSprintf(char* buf, const char* fmt, ...);        // 0x80142EFC
+int        SysSprintf(char* buf, const char* fmt, ...);        // 0x80142EFC
 void*       operator_new(u32 size);                              // 0x801D40E0
 u8*        DamageRecordInit(DamageRecord* r);                   // 0x8021605C
 Fighter*    FighterFromStats(FighterStats* stats);               // 0x80213F8C
-PartInstance** FighterStatsGetPart(FighterStats* stats, s32 slot);   // 0x80213FE0
+u8**           FighterStatsGetPart(u8* stats, s32 slot);   // 0x80213FE0
 const char* PartSlotName(s32 slot);                              // 0x8020E7B4
 s32         PartMatchup(s32 defA, s32 defB);                     // 0x80213988: 0 strong, 1 weak
 void        RoundNoteAbility(Round* r, s32 side, s32 slot, s32 ability);   // 0x802152B4
@@ -182,7 +182,7 @@ extern "C" void BattleResolveAttack(Battle* b) {
     s32 addedLimb[LIMBS] = { 0, 0, 0, 0, 0 };
     if (ability != -1 && ability == ABILITY_HIT_ALL && !RoundMisses(b->round->kind)) {
         for (s32 s = 0; s < LIMBS; s++) {
-            PartInstance** p = FighterStatsGetPart(def, s);
+            PartInstance** p = (PartInstance**)FighterStatsGetPart((u8*)def, s);
             BOOL empty = (p == NULL) || ((*(BattlePart**)p)->inst == NULL);
             if (empty) continue;
             DamageRecord** slot = &b->round->side[def->side].limbs[s];

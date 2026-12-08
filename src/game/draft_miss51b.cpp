@@ -13,7 +13,7 @@ extern "C" {
 void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   // 0x801BA2FC
 
 void Entity_Update(u8* obj, f32 dt);                                             // 0x801B4C6C
-u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                            // 0x801EC880
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);                                            // 0x801EC880
 void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                            // 0x801ECFA0
 
 s32 Zones_SendEventFiltered(u8* world, u32 arg, s32 a, s32 b, s32 c, s32 d);             // 0x8012EB74
@@ -28,7 +28,7 @@ extern "C" {
 
 // 0x800596F0
 void CharacterShowQuestGiverEffect(u8* arg0, s32 arg1) {
-    s32 idx = (s32)AttachedEffects_FindRecord(arg0 + 0x94, 0xCC70BCDEu);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(arg0 + 0x94, 0xCC70BCDEu);
     if (idx >= 0) {
         AttachedEffects_ReleaseRecord(arg0 + 0x94, idx);
     }

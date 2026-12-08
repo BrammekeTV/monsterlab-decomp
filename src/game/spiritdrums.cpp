@@ -663,7 +663,7 @@ void* SegmentPath_Delete(void* p, s32 del);                                  // 
 
 void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                      // 0x801FAAE0
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 
 extern u8  lbl_8035A950[];        // 0x8035A950 (vtable)
 
@@ -687,7 +687,7 @@ u8* SpiritDrums_Construct(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
     DrumMotionRecognizer_Construct(arg0 + 0x8C, *(s32*)(gScriptCtx + 0x38));
     DrumMotionRecognizer_Construct(arg0 + 0x14C, *(s32*)(gScriptCtx + 0x38));
-    __construct_array(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
+    __construct_array((u8*)(arg0 + 0x20C), (void (*)(void))fn_8010B16C, (void (*)(void*, s32))((void (*)(void))SegmentPath_Delete), 0xC, 4);
     *(s32*)(arg0 + 0x5D4) = 0;
     for (u8* e = arg0 + 0x5D8; e < arg0 + 0x6B8; e += 0x38) {
         *(s32*)(e + 0x8) = 0;

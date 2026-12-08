@@ -19,7 +19,7 @@ void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 
 u32 StringHash(const char* s);                                  // 0x801EB704
 
-s32 SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
+int SysSprintf(char* buf, const char* fmt, ...);                // 0x80142EFC
 
 void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 

@@ -19,7 +19,7 @@ extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
 
 extern "C" BOOL DVDInit(void);
 extern "C" BOOL NetDriver_IsServerOrOffline(void);
-extern "C" s32 PlaySoundAt(void*, int, void*, int);
+extern "C" s32 PlaySoundAt(u8*, s32, u8*, s32);
 extern "C" void fn_801B6AA4(u8*);
 extern "C" void Entity_StopLoopingSound(u8*);
 extern "C" void* MemAllocDefault(u32);
@@ -124,7 +124,7 @@ u32 IsHost(void) {
 
 // 0x801DC1AC
 void PlayGlobalSound(u32 a3) {  // lint:ok callers ignore the result of PlaySoundAt
-    PlaySoundAt((void*)(uintptr_t)a3, 0, 0, 0);
+    PlaySoundAt((u8*)((void*)(uintptr_t)a3), 0, 0, 0);
 }
 
 // 0x801DDECC

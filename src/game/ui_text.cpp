@@ -129,7 +129,7 @@ s32    UIElement_Update(u8* arg0, f32 farg0);                                   
 typedef s32 (*UIVirtFn)(u8* self, s32 a);
 
 extern "C" {
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);           // 0x80209ABC
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);           // 0x80209ABC
 
 s32   TriggerDoAction(void* action, void* a1, void* a2);                 // 0x801E0054
 
@@ -868,7 +868,7 @@ void UIText_ParseColourTags(u8* arg0, f32 farg0) {
                 SoundVoiceHandle_Release(lbl_805F9410);
                 lbl_805F9410 = -1;
             }
-            lbl_805F9410 = PlaySoundAt((void*)(intptr_t)*(s32*)(e + 0x8), 0, NULL, 0);
+            lbl_805F9410 = PlaySoundAt((u8*)((void*)(intptr_t)*(s32*)(e + 0x8)), 0, NULL, 0);
         } else if (type == 2) {
             s32 action = *(s32*)(e + 0x8);
             TriggerDoAction(&action, NULL, NULL);

@@ -9,7 +9,7 @@ extern "C++" f32 GetOne(void);  // 0x80014208 (session.cpp defines it with C++ l
 extern "C" {
 
 void  MemFreeSmall(void* p);                                            // 0x801D4340
-void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));         // SDK alarm setter
+void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));         // SDK alarm setter
 
 void  WPADControlMotor(s32 chan, u32 command);                          // 0x80272E3C
 void  CharacterBase_TakeDamage(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC

@@ -17,7 +17,7 @@ s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x
 u32   RandomU32(void);                                            // 0x80143460
 void  TextureRelease(void* texture);                               // 0x80194028
 void  AttachedEffects_ReleaseRecord(void* widget, u32 id);                           // 0x801ECFA0
-u32   AttachedEffects_FindRecord(void* widget, u32 hash);                         // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* widget, u32 hash);                         // 0x801EC880
 void  AttachedEffects_Start(void* widget, u32 id, u32 value);                // 0x801EC8C4
 void* MemAllocCounted(s32 size);                                       // 0x801D40E0
 void* AudioListeners_Reset(void* resource);                                 // 0x80209814
@@ -74,9 +74,9 @@ extern "C" void RobotEvolutionRobot_ShowAnswer(u8* obj, s32 playEffects) {
     *(s32*)(obj + 0x30) = 0;
     if (target != NULL) {
         u8* animations = target + 0x94;
-        AttachedEffects_ReleaseRecord(animations, AttachedEffects_FindRecord(animations, 0x53B643B8u));
-        AttachedEffects_ReleaseRecord(animations, AttachedEffects_FindRecord(animations, 0x37B4DA5Bu));
-        AttachedEffects_ReleaseRecord(animations, AttachedEffects_FindRecord(animations, 0x8B9BD519u));
+        AttachedEffects_ReleaseRecord(animations, (u32)AttachedEffects_FindRecord((u8*)animations, 0x53B643B8u));
+        AttachedEffects_ReleaseRecord(animations, (u32)AttachedEffects_FindRecord((u8*)animations, 0x37B4DA5Bu));
+        AttachedEffects_ReleaseRecord(animations, (u32)AttachedEffects_FindRecord((u8*)animations, 0x8B9BD519u));
     }
 
     if (playEffects != 0) {

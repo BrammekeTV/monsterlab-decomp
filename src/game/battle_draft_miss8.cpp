@@ -24,7 +24,7 @@ void   EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);   /
 void   HudShowConversation(void* hud, s32 conversation);                  // 0x8001B0B8
 void   HudUpdateScreens(void* screens, f32 dt);                           // 0x801BB5BC
 void*  MemAllocSmall(u32 size);                                           // 0x801D41CC
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b);     // 0x80209ABC
 u32    RandomU32(void);                                                   // 0x80143460
 void   ReactionBuildNamed(char* out, s32 limb, void* fighter, s32 reaction);   // 0x802156B0
 s32    Experiment_GetGrade(void* ray);                                           // 0x80070458

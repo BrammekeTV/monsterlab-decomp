@@ -20,7 +20,7 @@ void  Quat_GetMatrixAxis(f32* out, u8* quat);                    // 0x801455E0
 
 extern u8  gScriptCtx[];          // 0x803C4298
 
-void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);
 
 void fn_800C82BC(void);
 
@@ -74,7 +74,7 @@ void   EulerToQuat(Quat* out, const Vec3* euler);                 // 0x80145B00
 
 s32    fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);           // 0x801B5510
 
-u32    AttachedEffects_FindRecord(u8* p, u32 hash);                              // 0x801EC880
+s32    AttachedEffects_FindRecord(u8* p, u32 hash);                              // 0x801EC880
 
 extern f32 lbl_805FE510;                                          // 0.0f
 
@@ -456,9 +456,9 @@ void Stitching_Bug_StartEatingSound(void* a0, u32 a1) {
 // Runs the sub-system init, then sets up the three 0x64-entry arrays with their ctor/dtor and clears four counters.
 void Stitching_Objects_Construct(u8* arg0) {
     fn_800C82BC();
-    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    __construct_array(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
-    __construct_array(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void))fn_800C6CA4, 0x14, 0x64);
+    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C6C88, (void (*)(void*, s32))((void (*)(void))fn_800C6CA4), 0x14, 0x64);
+    __construct_array(arg0 + 0x7E4, (void (*)(void))fn_800C6C88, (void (*)(void*, s32))((void (*)(void))fn_800C6CA4), 0x14, 0x64);
+    __construct_array(arg0 + 0xFB4, (void (*)(void))fn_800C6C88, (void (*)(void*, s32))((void (*)(void))fn_800C6CA4), 0x14, 0x64);
     *(s32*)(arg0 + 0x1784) = 0;
     *(s32*)(arg0 + 0x1788) = 0;
     *(s32*)(arg0 + 0x178C) = 0;
@@ -1350,8 +1350,8 @@ void Stitching_Aim_FindReticle(u8* arg0) {
     *(u32*)(obj + 0x264) = *(u32*)(arg0 + 0x7C4);
     *(s32*)(obj + 0x270) = -1;
     *(s32*)(obj + 0x274) = -1;
-    *(u32*)(obj + 0x270) = AttachedEffects_FindRecord(obj + 0x94, 0x5B6F7FB7u);
-    *(u32*)(obj + 0x274) = AttachedEffects_FindRecord(obj + 0x94, 0x985CF4A4u);
+    *(u32*)(obj + 0x270) = (u32)AttachedEffects_FindRecord(obj + 0x94, 0x5B6F7FB7u);
+    *(u32*)(obj + 0x274) = (u32)AttachedEffects_FindRecord(obj + 0x94, 0x985CF4A4u);
     if (*(u8*)(obj + 0x27D) == 0) {
         *(f32*)(obj + 0x280) = *(f32*)(obj + 0x8);
         *(f32*)(obj + 0x284) = *(f32*)(obj + 0xC);

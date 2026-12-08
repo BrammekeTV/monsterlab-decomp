@@ -29,7 +29,7 @@ s32   AXRmtAdvancePtr(s32 a);                                           // 0x802
 
 void  WENCGetEncodeData(u8* dst, s32 a, u8* src, s32 len, u8* out);       // 0x8026B174
 
-s32   WPADControlSpeaker(s32 a, s32 b, s32 c);                             // 0x802737A8
+s32   WPADControlSpeaker(s32 a, s32 b, void* c);                             // 0x802737A8
 s32   WPADCanSendStreamData(s32 a);                                           // 0x80274F80
 s32   WPADSendStreamData(s32 a, u8* buf, s32 len);                         // 0x80275004
 

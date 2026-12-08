@@ -15,7 +15,7 @@ static const u32 kHashRecipes = 0x9C2C1CAF;   // "Recipes"
 extern "C" {
 
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
-void EntityHandle_Pack(void* anim, void* child);                         // 0x801B72A0
+void EntityHandle_Pack(u8* anim, u8* child);                         // 0x801B72A0
 
 void* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
 void* QuestLogBook_GetSubQuestDescription(u8* obj, s32 idx);                               // 0x8011F1E0
@@ -60,11 +60,11 @@ void fn_801EE078(u8* arg0, void* arg1, void* arg2) {
     mode = (s32)NodeRefKind(NodeRefWord(arg0));
     if (mode == 6) {
         tmp = lbl_805FB6B8;
-        EntityHandle_Pack(&tmp, arg1);
+        EntityHandle_Pack((u8*)(&tmp), (u8*)arg1);
         *(s32*)arg0 = tmp;
     } else if (mode == 7) {
         tmp = lbl_805FB6B8;
-        EntityHandle_Pack(&tmp, arg2);
+        EntityHandle_Pack((u8*)(&tmp), (u8*)arg2);
         *(s32*)arg0 = tmp;
     } else {
         return;

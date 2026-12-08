@@ -26,7 +26,7 @@ u8*   WeldingMeter_Construct(u8* self);                                         
 
 void* MemAllocCounted(s32 n);                                             // 0x801D40E0
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 
 extern u8  gWorldState[];         // 0x803E6D00 (first word = world block pointer)
 
@@ -58,7 +58,7 @@ u8* Welding_Construct(u8* arg0) {
     fn_8007C4AC(arg0 + 0x1D0);
     fn_8007C4AC(arg0 + 0x210);
     *(s32*)(arg0 + 0x250) = 0;
-    __construct_array(arg0 + 0x258, (void (*)(void))fn_8007C4AC, (void (*)(void))Welding_DeletingDtor, 0x40, 0x14);
+    __construct_array((u8*)(arg0 + 0x258), (void (*)(void))fn_8007C4AC, (void (*)(void*, s32))((void (*)(void))Welding_DeletingDtor), 0x40, 0x14);
     *(s32*)(arg0 + 0x758) = 0;
     *(void**)(arg0 + 0x75C) = NULL;
     *(void**)(arg0 + 0x760) = NULL;

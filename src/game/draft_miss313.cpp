@@ -18,7 +18,7 @@ void fn_801BB478(u8* p, s32 a1);                                                
 u8*  fn_801C3DB8(u8* table, u32 key);                                                        // 0x801C3DB8
 void* fn_801C3F6C(u8* table, u8* entry);                                                     // 0x801C3F6C
 void EffectTrail_Restart(u8* obj);                                                                   // 0x801C42A8
-void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);                              // 0x801C4B90
+void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);                              // 0x801C4B90
 void EffectBeam_Start(u8* a);                                                                     // 0x801C5C60
 void EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b);                                                   // 0x801C5C74
 
@@ -484,7 +484,7 @@ s32 fn_800637AC(u8* p, u8* arg1) {
         lo[1] = *(f32*)(tr + 0x4) - *(f32*)(p + 0x18C);
         lo[2] = *(f32*)(tr + 0x8) - *(f32*)(p + 0x190);
         obj = *(u8**)(p + 0x234);
-        fn_801C4B90(obj, hi, lo, 0, 0, *(u8**)(*(u8**)obj + 0x4));
+        fn_801C4B90(obj, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)obj + 0x4)));
     } else if (*(u8**)(p + 0x238) != NULL) {
         u8* tr;
         f32 hi[3];

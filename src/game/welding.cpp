@@ -153,7 +153,7 @@ extern f32 lbl_805FB144;                // 0x805FB144
 
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);   // 0x8015EC9C (stub, returns tbl)
 
-u32 AttachedEffects_FindRecord(u8* p, u32 hash);       // 0x801EC880
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);       // 0x801EC880
 
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);   // 0x80145F9C
 
@@ -1024,7 +1024,7 @@ void WeldingGun_PlaceAtAim(u8* arg0, u8* arg1) {
     *(f32*)(o + 0x14) = q[2];
     *(f32*)(o + 0x18) = q[3];
     MarkMoved(*(u8**)(arg0 + 0x4));
-    u8* rec = *(u8**)(arg0 + 0x98) + AttachedEffects_FindRecord(arg0 + 0x94, 0x1EB241CBu) * 0xC8;
+    u8* rec = *(u8**)(arg0 + 0x98) + (u32)AttachedEffects_FindRecord(arg0 + 0x94, 0x1EB241CBu) * 0xC8;
     f32 rx = *(f32*)(rec + 0x5C);
     f32 rz = *(f32*)(rec + 0x64);
     o = *(u8**)(arg0 + 0x4);

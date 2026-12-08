@@ -11,7 +11,7 @@ BOOL  ScreenSetWidgetVisible(void* set, void* widget);  // 0x80198C34
 void  UiHideByHash(u32 hash, int a);                    // 0x8018F618
 BOOL  NetDriver_IsServerOrOffline(void);
 s32   fn_801F5484(void);
-void* EventPost(s32 id, s32 flags);                     // 0x801F3918: returns the payload to fill
+void* EventPost(s32 id, void* flags);                     // 0x801F3918: returns the payload to fill
 void  SessionBegin(void* session);                      // 0x80013690
 }
 
@@ -946,7 +946,7 @@ extern f32 lbl_805FD37C;
 
 extern "C" void fn_801219F0(u8*, f32, f32);
 
-extern "C" void __construct_array(u8*, void*, void*, s32, s32);
+extern "C" void __construct_array(u8*, void (*)(void), void (*)(void*, s32), s32, s32);
 
 extern u8 lbl_803F7250[];
 
@@ -2113,7 +2113,7 @@ extern "C" void fn_801467D4(void) {}
 
 // 0x801467D8
 extern "C" void fn_801467D8(void) {
-    __construct_array(lbl_803F7250, (void*)&fn_801467D4, 0, 0x10, 0xFF);
+    __construct_array(lbl_803F7250, (void (*)(void))((void*)&fn_801467D4), (void (*)(void*, s32))0, 0x10, 0xFF);
 }
 
 // 0x801467F8

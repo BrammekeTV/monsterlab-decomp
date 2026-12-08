@@ -42,7 +42,7 @@ void fn_8014474C(u8* src, f32* out);        // 0x8014474C
 u8* PathCamera_GetPosition(u8* a, u8* out);            // 0x800D8F70
 void fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3); // 0x800D8CB0
 f32 fn_800D8F90(u8* a);                     // 0x800D8F90
-f32 WeldingMeter_GetScaledValue(s32 h);                     // 0x8007CF94
+f32 WeldingMeter_GetScaledValue(u8* h);                     // 0x8007CF94
 s32 WeldingPlate_TallyIntoMeter(u8* p, s32 h, f32 t);       // 0x8007CDBC
 void WeldingPlate_Place(u8* obj, f32* pt);         // 0x8007C958
 s32 fn_8007D2C4(s32 h, f32 t);              // 0x8007D2C4
@@ -161,7 +161,7 @@ void Welding_UpdateGame(u8* arg0, f32 farg0) {
     if (fn_800D8F90(*(u8**)(arg0 + 0x758)) == lbl_805FD6B8) {
         GameFlowSignal(-0x39F737BE, 0, 0);
     }
-    if (WeldingMeter_GetScaledValue(*(s32*)(arg0 + 0x760)) <= lbl_805FD68C) {
+    if (WeldingMeter_GetScaledValue((u8*)(*(s32*)(arg0 + 0x760))) <= lbl_805FD68C) {
         GameFlowSignal(0x117741C3, 0, 0);
     }
 }

@@ -159,7 +159,7 @@ extern f32 lbl_805FDEB0;                // float constant
 extern f32 lbl_805FDEB4;                // float constant
 
 extern "C" {
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                        // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                        // 0x801EC880
 
 void  fn_801ECD1C(u8* p, s32 idx, s32 immediate);          // 0x801ECD1C
 
@@ -1225,7 +1225,7 @@ void SawBlade_Shutdown(u8* arg0) {
     KPADSetHoriParam(0, lbl_805FDEB0, lbl_805FDEB4);
     SoundVoiceHandle_Release(*(s32*)(arg0 + 0x28C));
     u8* p = arg0 + 0x94;
-    fn_801ECD1C(p, (s32)AttachedEffects_FindRecord(p, 0xAEB44737U), 0);
+    fn_801ECD1C(p, (s32)(u32)AttachedEffects_FindRecord(p, 0xAEB44737U), 0);
 }
 
 // 0x800A6694
@@ -1554,7 +1554,7 @@ void SawBlade_UpdateStateCue(u8* arg0) {
         return;
     }
     u8* sub = arg0 + 0x94;
-    u32 hash = AttachedEffects_FindRecord(sub, 0xAEB44737u);
+    u32 hash = (u32)AttachedEffects_FindRecord(sub, 0xAEB44737u);
     fn_801ECD1C(sub, (s32)hash, 0);
     switch (*(s32*)(arg0 + 0x288)) {
     case 0:

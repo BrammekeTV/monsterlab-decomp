@@ -4,7 +4,7 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);      // 0x80209ABC
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);      // 0x80209ABC
 
 void* ScreenSetFindWidget(void* set, u32 hash);                     // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                                // 0x8018D1E4
@@ -158,7 +158,7 @@ void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
                         if (v != NULL) v = AudioListeners_Reset(v);
                         gVoiceSfxHandle = v;
                     }
-                    *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0x0), 0, NULL, 0);
+                    *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0x0)), 0, NULL, 0);
                 }
             }
         }

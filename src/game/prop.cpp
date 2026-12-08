@@ -133,7 +133,7 @@ void* SpawnHelper(void* owner, void* arg);                              // 0x800
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);                          // 0x801456E4
 
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 
 s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
@@ -149,7 +149,7 @@ extern "C++" f32   GetOne(void);        // 0x80014208 (session.cpp defines it wi
 extern "C" {
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
-s32  PlaySoundAt(void* sound, int a, const void* pos, int b);                                 // 0x80209ABC
+s32  PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);                                 // 0x80209ABC
 
 void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0);                // 0x801B62D8
 
@@ -614,7 +614,7 @@ void Prop_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0
     if ((*(u32*)(arg0 + 0x40) >> 27) & 0xF) {
         TriggerDoAction(arg0 + 0x40, arg0, arg1);
     }
-    PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x9C) + 0x2C), 0, *(u8**)(arg0 + 0x4), 0);
+    PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x9C) + 0x2C)), 0, (u8*)(*(u8**)(arg0 + 0x4)), 0);
 
     u8* flash = *(u8**)(arg0 + 0x90);
     if (flash != NULL && arg2 != 9 && arg2 != 4) {
@@ -889,7 +889,7 @@ void Prop_AttachProjectile(u8* p, u8* obj, u8* spec) {
     s32 idx;
     if (*(u16*)spec & 1) idx = *(u8*)(spec + 2);
     else idx = -1;
-    if (idx < 0) idx = AttachedEffects_FindRecord(p + 0x94, *(s32*)(slot + 0xcc));
+    if (idx < 0) idx = (u32)AttachedEffects_FindRecord(p + 0x94, *(s32*)(slot + 0xcc));
     if (obj == NULL) return;
     if (*(u32*)obj != 0x37645F52u) return;
     if (idx < 0) return;

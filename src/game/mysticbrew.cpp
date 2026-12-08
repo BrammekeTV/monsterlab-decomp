@@ -1772,7 +1772,7 @@ extern f32 lbl_805FE34C;
 void fn_800C0B54(u8* p);
 
 extern "C" {
-void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);
 
 u8* fn_800C0BA4(void*, s32);
 
@@ -2160,7 +2160,7 @@ void MysticBrewVortex_SetMeter(u8* arg0, f32 farg0) {
 // Initialises a block: sets the -1 state, runs the array setup with the two callbacks and zeroes the float fields.
 void MysticBrewZones_Init(u8* arg0) {
     *(s32*)(arg0 + 0x0) = -1;
-    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C0B54, (void (*)(void))fn_800C0BA4, 0x48, 4);
+    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C0B54, (void (*)(void*, s32))((void (*)(void))fn_800C0BA4), 0x48, 4);
     *(f32*)(arg0 + 0x134) = lbl_805FE348;
     *(f32*)(arg0 + 0x138) = lbl_805FE348;
     *(f32*)(arg0 + 0x13C) = lbl_805FE348;

@@ -25,7 +25,7 @@ void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8
 void TextureSlot_Init(void* p);                                              // 0x801BA638
 
 void fn_80234418(void* p);                                              // 0x80234418
-s32 WPADControlSpeaker(s32 a, s32 b, s32 c);                                   // 0x802737A8 (args assumed)
+s32 WPADControlSpeaker(s32 a, s32 b, void* c);                                   // 0x802737A8 (args assumed)
 
 extern u8 gAudio[];                    // audio manager object
 extern u8 gUIReapFontVtable[];              // vtable of the font object

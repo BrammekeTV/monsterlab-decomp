@@ -143,7 +143,7 @@ typedef u8* (*GetRootFn)(u8* obj);          // vtable slot 0xC: the object's fla
 extern "C" {
 s32 fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d);          // 0x801B5510
 
-u32 AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
 extern f32 lbl_805FE208;           // 0x805FE208 (0.0f)
 }
@@ -656,12 +656,12 @@ void ArmWrestle_SetupRig(u8* a) {
         }
     }
 
-    *(u32*)(a + 0x1D8) = AttachedEffects_FindRecord(*(u8**)(a + 0x94) + 0x94, 0xE3D96AECu);
-    *(u32*)(a + 0x1DC) = AttachedEffects_FindRecord(*(u8**)(a + 0x94) + 0x94, 0x58115C13u);
-    *(u32*)(a + 0x1E0) = AttachedEffects_FindRecord(*(u8**)(a + 0x98) + 0x94, 0xC0D24151u);
-    *(u32*)(a + 0x1E4) = AttachedEffects_FindRecord(*(u8**)(a + 0x9C) + 0x94, 0xC0D24151u);
-    *(u32*)(a + 0x1E8) = AttachedEffects_FindRecord(*(u8**)(a + 0x98) + 0x94, 0xE6A2C82Au);
-    *(u32*)(a + 0x1EC) = AttachedEffects_FindRecord(*(u8**)(a + 0x9C) + 0x94, 0xE6A2C82Au);
+    *(u32*)(a + 0x1D8) = (u32)AttachedEffects_FindRecord(*(u8**)(a + 0x94) + 0x94, 0xE3D96AECu);
+    *(u32*)(a + 0x1DC) = (u32)AttachedEffects_FindRecord(*(u8**)(a + 0x94) + 0x94, 0x58115C13u);
+    *(u32*)(a + 0x1E0) = (u32)AttachedEffects_FindRecord(*(u8**)(a + 0x98) + 0x94, 0xC0D24151u);
+    *(u32*)(a + 0x1E4) = (u32)AttachedEffects_FindRecord(*(u8**)(a + 0x9C) + 0x94, 0xC0D24151u);
+    *(u32*)(a + 0x1E8) = (u32)AttachedEffects_FindRecord(*(u8**)(a + 0x98) + 0x94, 0xE6A2C82Au);
+    *(u32*)(a + 0x1EC) = (u32)AttachedEffects_FindRecord(*(u8**)(a + 0x9C) + 0x94, 0xE6A2C82Au);
     for (s32 k = 0; k < 2; k++) fn_800B8A3C(*(u8**)(a + 0x98 + k * 4), k);
     ArmWrestleHand_LockOnto(*(u8**)(a + 0xA0), *(u8**)(a + 0x94), 0xE3D96AECu);
     ArmWrestleHand_LockOnto(*(u8**)(a + 0xA4), *(u8**)(a + 0x94), 0x58115C13u);
@@ -1135,7 +1135,7 @@ s32 ArmWrestleHand_LockOnto(u8* self, u8* other, u32 hash) {
     f32 dz;
 
     *(u8**)(self + 0x268) = other;
-    idx = AttachedEffects_FindRecord(other + 0x94, hash);
+    idx = (u32)AttachedEffects_FindRecord(other + 0x94, hash);
     if (*(f32*)(self + 0x274) == 0.0f && *(f32*)(self + 0x278) == 0.0f && *(f32*)(self + 0x27C) == 0.0f) {
         u8* e = *(u8**)(*(u8**)(self + 0x268) + 0x98) + idx * 0xC8;
         *(f32*)(self + 0x274) = *(f32*)(e + 0x5C);
@@ -1318,7 +1318,7 @@ void ArmWrestleLightBase_Init(u8* arg0) {
 // entries of 0xC8 bytes at +0x98), transforms the zero vector by its matrix (+8..+0x34), hides the
 // object and hands the position to fn_801B5510.
 void ArmWrestleLightBase_AttachLight(u8* arg0, s32 arg1, u8* arg2) {
-    u8* entry = *(u8**)(arg0 + 0x98) + AttachedEffects_FindRecord(arg0 + 0x94, 0x2974C997u) * 0xC8;
+    u8* entry = *(u8**)(arg0 + 0x98) + (u32)AttachedEffects_FindRecord(arg0 + 0x94, 0x2974C997u) * 0xC8;
     f32 z = lbl_805FE208;
     s32 key = *(s32*)(entry + 0x4);
     *(u8**)(arg0 + arg1 * 4 + 0x264) = arg2;

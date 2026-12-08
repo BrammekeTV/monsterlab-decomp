@@ -14,7 +14,7 @@ void  WPADControlMotor(s32 chan, u32 command);
 
 u8*   fn_80234848(u8* alarm);                     // 0x80234848 OSGetAlarmUserData
 u64   fn_8032FB38(u32 clock, f32 scale);          // 0x8032FB38
-void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));
+void  OSSetAlarm(void* alarm, s64 tick, void (*handler)(void));
 extern const f32 lbl_803460C8[];
 extern const f32 lbl_803460D8[];
 

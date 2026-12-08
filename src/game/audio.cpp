@@ -3648,7 +3648,7 @@ void  fn_8020A958(u8* p);                                               // 0x802
 
 void  fn_80052638(void);                                              // 0x80052638
 
-void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);     // 0x8032F1E8
+void  __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b, s32 c);     // 0x8032F1E8
 
 void   AIInit(u8* stack);
 
@@ -3846,9 +3846,9 @@ void Audio_PollPadConnection(void) {
 // 0x8020BC50
 // Sets up the four object pools inside gMusicNameBuffer (element size and count per pool).
 void AudioPools_StaticInit(void) {
-    __construct_array(gMusicNameBuffer + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
-    __construct_array(gMusicNameBuffer + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    __construct_array(gMusicNameBuffer + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    __construct_array(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x80, (void (*)(void))fn_8020A958, (void (*)(void*, s32))0, 0x28, 0x100);
+    __construct_array(gMusicNameBuffer + 0x2C80, (void (*)(void))fn_80052638, (void (*)(void*, s32))0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x2CB0, (void (*)(void))fn_80052638, (void (*)(void*, s32))0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, (void (*)(void*, s32))0, 0xC, 4);
 }
 }

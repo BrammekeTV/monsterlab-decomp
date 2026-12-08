@@ -7,7 +7,7 @@ extern "C" {
 void  ScreenMgrLoad(void* screens);                 // 0x801BC574
 void  HudReset(void* hud);                          // 0x8001AFCC
 BOOL  NetDriver_IsServerOrOffline(void);
-void* EventPost(s32 id, s32 flags);                 // 0x801F3918: returns payload
+void* EventPost(s32 id, void* flags);                 // 0x801F3918: returns payload
 void  ScriptAdvanceTurn(void* script);              // 0x800084B8 (provisional)
 void  fn_8001360C(void* p);
 void  WorldUpdate(void* world, int a, f32 dt);      // 0x800D83C8

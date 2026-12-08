@@ -15,7 +15,7 @@ extern "C" {
 
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
-void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
+void* LimbCreateSlot(u8* id, u8* part);                           // 0x8004FFB4
 
 void  fn_8018DEF4(void* sets);                                   // 0x8018DEF4
 
@@ -118,7 +118,7 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b) {
                     u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + (id - 1) * gZoneResourceSize;
                     *(s32*)(chr + 0xC6C + k * 4) = *(s32*)(res + 0x10C);
                 }
-                void* e = LimbCreateSlot(*(void**)(chr + 0xC6C + k * 4), *(void**)(chr + 0x89C + k * 4));
+                void* e = LimbCreateSlot((u8*)(*(void**)(chr + 0xC6C + k * 4)), (u8*)(*(void**)(chr + 0x89C + k * 4)));
                 if (e != NULL) CharacterSetLimb(chr, k, e);
             }
         }

@@ -21,7 +21,7 @@ void  SessionDisableFor(void* session, s32 id, f32 time);   // 0x80012820
 void  CharacterSetInCombat(Character* c, BOOL on);      // 0x8004D2B8
 BOOL  CharacterStartAttack(Character* c, int a);        // 0x8004D520
 BOOL  CharacterAttackDone(Character* c);                // 0x8004D5BC
-void  WorldSendEvent(void* world, u32 event, s32 from, s32 arg, BOOL queue);   // 0x800D87EC
+void  WorldSendEvent(void* world, s32 event, int from, int arg, int queue);   // 0x800D87EC
 Vec3  PathGetDirection(PathFollower* p);                // 0x800D5724
 void  CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);   // 0x8005B650
 void  UnPauseAllExplorationEnemies(void);             // 0x80016DB0
@@ -518,7 +518,7 @@ void character_exploration_move_update(ScriptCtx* ctx) {
 extern "C" {
 void  UIElement_PlayUIAnim(u32 element, u32 anim);
 void  UIEvent_SendToScreen(u32 event, u32 screen);
-void  UIText_SetString_TextID(u32 hash, s32 textId);
+void  UIText_SetString_TextID(u32 hash, u32 textId);
 void* UIWidgetFindChild(void* widget, u32 hash);        // 0x80199AEC
 const char* UITextGetString(void* text);                // 0x8019F3AC
 s32   PathGetNodeType(PathFollower* p);                 // 0x800D5944

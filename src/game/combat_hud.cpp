@@ -30,12 +30,12 @@ void*  ScreenSetFindElement(void* set, u32 hash);                     // 0x80198
 void   UISetText(void* el, const char* text, s32 a);           // 0x8019EFC8
 void   UISetNumber(void* el, s32 n);                           // 0x8019F2A8
 void   UISetNegativeNumber(void* el, s32 n);                   // 0x8019F2F4
-s32    UISetTexture(void* el, BOOL tex);                       // 0x801A11FC
+s32    UISetTexture(u8* el, s32 tex);                       // 0x801A11FC
 void   UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
-s32   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EFC
+int   SysSprintf(char* buf, const char* fmt, ...);            // 0x80142EFC
 u8** FighterGetSlot(void*, s32);  // 0x8020E794
 s32 FighterPartIsBroken(void*);
-PartInstance** FighterStatsGetPart(void* stats, s32 slot);     // 0x80213FE0
+u8**           FighterStatsGetPart(u8* stats, s32 slot);     // 0x80213FE0
 s32 FighterStatsGet(void*, s32);  // 0x80214950: 3 = energy
 BOOL   FighterStatsHasStatus(PartInstance** p, s32 status);    // 0x80214EE0
 ActionDisplay PartDbGetActionDisplay(GameDb* db, u32 key);     // 0x802165E8
@@ -119,7 +119,7 @@ static void ShowPartModifier(void* set, u32 widget, s32 icon, BOOL tutorial, u32
             CombatHUDDisableInput(0xADBF3357);
             SendNISSignal(nis);
         }
-        UISetTexture(el, UITextureList_GetTexture(textureList, icon));
+        UISetTexture((u8*)el, UITextureList_GetTexture(textureList, icon));
         if (!*shown) {
             *shown = 1;
             UIEvent_SendToAllScreens(showEvent);
@@ -177,11 +177,11 @@ BOOL SetPartSelected(s32 slot) {
             UISetText(el, LookupString(TextIdFromHash(DbActionType(actions[a].type).nameHash)), 1);
     }
 
-    PartInstance* p = *FighterStatsGetPart(stats, gSelectedPart);
+    PartInstance* p = *(PartInstance**)FighterStatsGetPart((u8*)stats, gSelectedPart);
     ShowPartModifier(set, 0xCDC803FB, *(s32*)((u8*)p + 0x20),
                      *(u32*)(gSaveSystem + 0x118) > 300 && !CheckGameProgressBitFlag(0x13),
                      0x67DFB6AA, 0x15182BF7, &sCombatHudDefectShown, 0x96D26F95, 0x480CEFAF);
-    p = *FighterStatsGetPart(stats, gSelectedPart);
+    p = *(PartInstance**)FighterStatsGetPart((u8*)stats, gSelectedPart);
     ShowPartModifier(set, 0x938AC70D, *(s32*)((u8*)p + 0x24),
                      !CheckGameProgressBitFlag(0x14),
                      0xC7395052, 0xFA143C1A, &sCombatHudEnhancementShown, 0xB98AADF8, 0xDC945215);
@@ -216,7 +216,7 @@ BOOL SetPartSelected(s32 slot) {
         }
 
         s32 cost = PartActionCost(part, actions[a].key, fighter);
-        PartInstance** sp = FighterStatsGetPart(stats, slot);
+        PartInstance** sp = (PartInstance**)FighterStatsGetPart((u8*)stats, slot);
         BOOL usable = CanAffordAction(cost, FighterStatsGet(stats, 3), type.unk00[2]) &&
                       !(sp != NULL && FighterStatsHasStatus(sp, STATUS_DISABLED));
         if (usable) {
@@ -252,7 +252,7 @@ BOOL SetPartSelected(s32 slot) {
     for (s32 a = 0; a < 2; a++) {
         const PartActionType& type = DbActionType(actions[a].type);
         s32 cost = PartActionCost(part, actions[a].key, fighter);
-        PartInstance** sp = FighterStatsGetPart(stats, slot);
+        PartInstance** sp = (PartInstance**)FighterStatsGetPart((u8*)stats, slot);
         if (!UIElement_IsCursorOverItem(kActionElem[a])) continue;
         if (!CanAffordAction(cost, FighterStatsGet(stats, 3), type.unk00[2])) continue;
         if (sp != NULL && FighterStatsHasStatus(sp, STATUS_DISABLED)) continue;
@@ -1343,7 +1343,7 @@ void CombatHud_StaticInit(void) {
 }
 
 extern "C" {
-void FighterStatsSetOwner(u8* stats, void* owner);
+void FighterStatsSetOwner(u8* stats, u32 owner);
 
 void* PrescriptedSelection_Init(void* mem, u8* owner);  // 0x8020F564
 
@@ -1371,7 +1371,7 @@ void CombatOMatic_UsePrescripted(u8* arg0) {
         if (owner != NULL) {
             owner = PrescriptedSelection_Init(owner, fighter);
         }
-        FighterStatsSetOwner(fighter + 0x20, owner);
+        FighterStatsSetOwner(fighter + 0x20, (u32)owner);
     }
     n = *(s32*)(gBattle + 0xA30);
     off2 = 0;

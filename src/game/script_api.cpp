@@ -172,7 +172,7 @@ void   MonsterSetName(void* monster, const char* name);          // 0x8021C8E0
 
 u8*    MoveEntityTask_InitRecord(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
 
-void   NodeRef_GetPosition(f32* out, u32 a1);                            // 0x801ED788
+void   NodeRef_GetPosition(f32* out, u8* a1);                            // 0x801ED788
 }
 
 struct Seeker;
@@ -447,7 +447,7 @@ static const u32 kHashInventory = 0xF5EF54D9u;  // "inventory"
 
 static const u32 kHashJournal   = 0xFEE21957u;  // "Journal"
 
-s32    PlaySoundAt(void* sound, int a, const void* pos, int b);
+s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);
 
 void*  MemAllocCounted(s32 n);
 
@@ -480,7 +480,7 @@ void  Prop_AttachProjectile(u8* a0, u32 a1, s32* a2);                         //
 
 void  Projectile_LaunchAtTarget(void* a0, u32 a1, void* a2, void* a3, s32 a4, s32 a5, f32 a6);  // 0x800ECCCC
 
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                 // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                 // 0x801EC880
 }
 
 extern "C++" u8 gFlag805FB948;
@@ -2645,7 +2645,7 @@ void PropFireProjectileAtActiveTarget(u32 a0, u32 a1, u32 a2, f32 a3) {
         var_r0 = -1;
     }
     if (var_r0 < 0) {
-        hit = (s32)AttachedEffects_FindRecord(self + 0x94, *(u32*)(temp_r4 + 0xCC));
+        hit = (s32)(u32)AttachedEffects_FindRecord(self + 0x94, *(u32*)(temp_r4 + 0xCC));
         *(s32*)ap = 0;
         if (hit >= 0 && hit < 0x100) {
             *(u8*)(ap + 0x2) = (u8)hit;
@@ -2695,8 +2695,8 @@ void AddMoveEntityTask(void* a0, u32 /*0x17*/ a1, u32 /*0x17*/ a2, f32 a3, u32 /
     u8  anim[0x80];
     f32 from[3];
     f32 to[3];
-    NodeRef_GetPosition(from, a1);
-    NodeRef_GetPosition(to, a2);
+    NodeRef_GetPosition(from, (u8*)a1);
+    NodeRef_GetPosition(to, (u8*)a2);
     MoveEntityTask_InitRecord(anim, from, to, a4, a5, a3);
     TaskList_AddTail(tween, (u8*)a0 + 0xFC, a0, anim);
 }
@@ -5876,13 +5876,13 @@ void PlayBackgroundSFX(u32 a0, u32 a1) {
         if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
-    PlaySoundAt((void*)(uintptr_t)a0, 0, NULL, 6);
+    PlaySoundAt((u8*)((void*)(uintptr_t)a0), 0, NULL, 6);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
     }
-    PlaySoundAt((void*)(uintptr_t)a1, 0, NULL, 7);
+    PlaySoundAt((u8*)((void*)(uintptr_t)a1), 0, NULL, 7);
 }
 
 // 0x8010FBEC
@@ -5894,9 +5894,9 @@ void PlayBackgroundSFXWithEffect(u32 a0, u32 a1, s32 a2) {
     s0[0x2E] = (u8)a2;
     s1[0x2E] = (u8)a2;
     VoiceSfxEnsureHandle();
-    PlaySoundAt(s0, 0, NULL, 6);
+    PlaySoundAt((u8*)s0, 0, NULL, 6);
     VoiceSfxEnsureHandle();
-    PlaySoundAt(s1, 0, NULL, 7);
+    PlaySoundAt((u8*)s1, 0, NULL, 7);
 }
 
 // 0x8010FC98

@@ -196,7 +196,7 @@ void ScopedLockDtor(ScopedLock* l, s32 flags);                                  
 
 void* EventPost(s32 id, void* sender);                                              // 0x801F3918
 
-s32 PlaySoundAt(void* sound, int a, const void* pos, int b);                        // 0x80209ABC
+s32 PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);                        // 0x80209ABC
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 
@@ -515,7 +515,7 @@ static inline void DespawnEffect(u8* e) {
     if (model == NULL) return;
     f32 p[4] = { *(f32*)(e + 0x18), *(f32*)(e + 0x1C), *(f32*)(e + 0x20), 0.0f };
     SpawnEffectAt(gParticleEffectMgr, *(u32*)(model + 0x1E4), p, NULL);
-    PlaySoundAt(*(void**)(model + 0x1F4), 0, e + 0x18, 0);
+    PlaySoundAt((u8*)(*(void**)(model + 0x1F4)), 0, (u8*)(e + 0x18), 0);
 }
 
 // Clears bit 1 of the object returned by virtual slot 0xC (when there is one).

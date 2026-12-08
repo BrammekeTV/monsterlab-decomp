@@ -2,7 +2,7 @@
 // Original object: .text 0x80014230 - 0x80014330
 #include "types.h"
 
-extern "C" s32 SysSprintf(char* buf, const char* fmt, ...);   // 0x80142EFC
+extern "C" int SysSprintf(char* buf, const char* fmt, ...);   // 0x80142EFC
 
 static const char kBuildDate[] = "Aug 28 2008 (14:30)";       ORIG(0x803476A8)
 

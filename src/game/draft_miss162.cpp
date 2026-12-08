@@ -10,7 +10,7 @@ extern "C" {
 extern "C" {
 u8*   GetGlobalSettings(void);                                    // 0x80143A04
 
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);    // 0x80209ABC
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);    // 0x80209ABC
 s32   ZoneIsLoaded(void* world, s32 zone);
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 void  Vec3Fill(u8* vec, f32 v);
@@ -94,7 +94,8 @@ u32 RandomU32(void);  // 0x80143460
 // Plays the sound with the given id: searches the current zone, then the type-6 entries of the
 // world list, then the remaining zones for the sound group, picks a random variation, sets its
 // volume byte and plays it. Returns -1 if the sound id is unknown.
-s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
+s32 PlaySound(u32 hash, s32 a, s32 posArg, s32 b, s32 unused, s32 vol) {
+    const void* pos = (const void*)posArg;
     u8* grp = NULL;
     s32 n;
     s32 lim;
@@ -187,7 +188,7 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
         }
         gVoiceSfxHandle = h;
     }
-    return PlaySoundAt(snd, a, pos, b);
+    return PlaySoundAt((u8*)snd, a, (u8*)pos, b);
 }
 
 // 0x801B55F4

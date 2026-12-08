@@ -35,7 +35,7 @@ void DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                        
 
 void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);  // 0x8032F028
 
-void __construct_array(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);     // 0x8032F1E8
 }
 
 extern "C++" {
@@ -170,7 +170,7 @@ u8* ChestSmash_Construct(u8* p) {
     DirectionalSpikeRecognizer_Construct(p + 0x160, *(s32*)(gScriptCtx + 0x38));
     *(s32*)(p + 0x5E4) = 0;
     *(s32*)(p + 0x5E8) = 0;
-    __construct_array(p + 0x5EC, (void*)fn_800389A4, (void*)fn_800385A8, 0x28, 4);
+    __construct_array(p + 0x5EC, (void (*)(void))((void*)fn_800389A4), (void (*)(void*, s32))((void*)fn_800385A8), 0x28, 4);
     *(u8*)(p + 0x68C) = 0;
     *(s32*)(p + 0x6B4) = 0x5A;
     *(s32*)(p + 0x6B8) = 0;

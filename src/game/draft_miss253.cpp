@@ -11,7 +11,7 @@ extern u8 gGame[];                  // 0x803B53A0
 extern "C" {
 
 u8*   GetGestureDetector(void* player, int idx);     // 0x8004CED8
-void  WorldSendEvent(void* world, u32 event, s32 from, s32 arg, BOOL queue);   // 0x800D87EC
+void  WorldSendEvent(void* world, s32 event, int from, int arg, int queue);   // 0x800D87EC
 void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);           // 0x801F916C
 BOOL  PadButtonPressedEdge(s32 button);                       // 0x80147554
 

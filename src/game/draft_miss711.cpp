@@ -37,7 +37,7 @@ void Challenge_ResetHintTimer(u8* p);
 void CatchMinigame_CountResult(u8* g, s32 kind);
 void CatchObject_Setup(u8* elem, void* found);
 
-u32 AttachedEffects_FindRecord(u8* p, u32 hash);
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);
 void AttachedEffects_Start(u8* p, u32 a, u32 b);
 
 void* MemAllocCounted(s32 n);
@@ -132,7 +132,7 @@ void RobotEvolution_Reset(u8* p) {
         EnsureVoiceHandle();
         PlaySound(0xCADC05A2u, 0, 0, 0, 0, 0);
         u8* sub = *(u8**)(p + 0xA4) + 0x94;
-        u32 h = AttachedEffects_FindRecord(sub, 0xF3C07FC1u);
+        u32 h = (u32)AttachedEffects_FindRecord(sub, 0xF3C07FC1u);
         AttachedEffects_Start(sub, h, 0xAF0DCAD7u);
     }
     EnsureVoiceHandle();

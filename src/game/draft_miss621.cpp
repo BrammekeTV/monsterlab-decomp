@@ -17,7 +17,7 @@ void   SpawnTableStartRespawnTimer(u8* arg);   // 0x800D7394
 void   EffectTable_StopTrail(u8* mgr, u8* obj);   // 0x801C3E94 (asm ignores r3, ors 0xA into obj + 4)
 void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);   // 0x801C83AC
 void   fn_801E839C(u8* p);   // 0x801E839C
-u32    AttachedEffects_FindRecord(u8* p, u32 hash);   // 0x801EC880
+s32    AttachedEffects_FindRecord(u8* p, u32 hash);   // 0x801EC880
 void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);   // 0x801ECFA0
 void   SoundVoiceHandle_Release(s32 handle);   // 0x8020A398
 
@@ -66,7 +66,7 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
         ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
         *(u8**)(p + 0x15C) = NULL;
     }
-    s32 hi = (s32)AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);
+    s32 hi = (s32)(u32)AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);
     if (hi >= 0) AttachedEffects_ReleaseRecord(p + 0x94, hi);
     u8* owner = *(u8**)(p + 0x9C);
     if (owner != NULL && ((*(u32*)(owner + 0x84) >> 27) & 0xF)) TriggerDoAction(owner + 0x84, p, NULL);

@@ -234,7 +234,7 @@ u32   fn_800B1464(u8* p);                                          // 0x800B1464
 
 BOOL  PadButtonPressedEdge(s32 button);                                     // 0x80147554
 
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                // 0x801EC880
 
 extern f32 lbl_80346CC0[];   // 0x80346CC0
 
@@ -1568,7 +1568,7 @@ void GrowJuiceWeapon_UpdateRounds(u8* arg0, f32 dt) {
             u8* cam = fn_8006FBDC();
             *(void**)(slot + 0x298) = *(void**)(arg0 + 0x294);
             u8* tbl = arg0 + 0x94;
-            u8* entry = *(u8**)(tbl + 0x4) + AttachedEffects_FindRecord(tbl, 0xCD7726D5u) * 0xC8;
+            u8* entry = *(u8**)(tbl + 0x4) + (u32)AttachedEffects_FindRecord(tbl, 0xCD7726D5u) * 0xC8;
             f32 pt[3];
             f32 out[3];
             pt[0] = *(f32*)(entry + 0x5C);

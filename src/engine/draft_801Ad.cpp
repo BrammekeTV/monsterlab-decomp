@@ -7,7 +7,7 @@ extern "C" {
 
 u8*    fn_801B70F8(u8* a3, s32 a4);                          // 0x801B70F8
 void*  EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
-void   EntityHandle_Pack(void* anim, void* child);                 // 0x801B72A0
+void   EntityHandle_Pack(u8* anim, u8* child);                 // 0x801B72A0
 
 // 0x801A3010
 // Swaps the child at +0x140: releases the old one (slot 0x3C, flag cleared via fn_801B70F8), then
@@ -24,7 +24,7 @@ s32 UIEntity_SwapEntity(void* obj, void* data) {
         (*(VFn*)(*(u8**)arg1 + 0x38))(arg1);
         fn_801B70F8(arg1, 1);
     }
-    EntityHandle_Pack(arg0 + 0x140, arg1);
+    EntityHandle_Pack((u8*)(arg0 + 0x140), (u8*)arg1);
     return 0;
 }
 

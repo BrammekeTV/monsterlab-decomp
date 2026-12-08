@@ -39,8 +39,8 @@ void   Vec3SetZero(Vec3* out);                                   // 0x800531A8
 s32    WorldGetPhase(void* world);                               // 0x800D83A8
 void   PropPlayFx(void* prop, u32 key);                         // 0x801254F8
 BOOL   SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
-s32    PlaySound(u32 hash, void* owner, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70 (owner: entity or 0)
-s32    PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+s32    PlaySound(u32 hash, s32 owner, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70 (owner: entity or 0)
+s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 u32    fn_8003F858(void);                                        // 0x8003F858
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
@@ -95,7 +95,7 @@ void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
 u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
 u8*    fn_801B3308(void);                                        // 0x801B3308
-void   PtrArray_Remove(u8* p, u32 key);                              // 0x801B3378
+void   PtrArray_Remove(u8* p, u8* key);                              // 0x801B3378
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
 
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
@@ -241,7 +241,7 @@ BOOL PropIncrementState(void* prop) {
     u32 fx = *(u32*)(def + 0xB4);
     if (fx != 0) PropPlayFx(p, fx);
     EnsureSoundContext();
-    PlaySoundAt(*(void**)(def + 0xB8), 0, *(u8**)(p + 4), 0);
+    PlaySoundAt((u8*)(*(void**)(def + 0xB8)), 0, (u8*)(*(u8**)(p + 4)), 0);
     s8 effectDuration = *(s8*)(def + 0xC0);
     if (effectDuration > 0) PropBlast_Trigger(p, *(u8**)(p + 4), 0, effectDuration);
     u8* emitter = *(u8**)(p + 0xA8);
@@ -311,11 +311,11 @@ void PlayFootStepSound(void* a0) {
     u32 sound = (u32)GameDbFindFootstepSound(gGameDb, (s32)material, ground);
     if (WorldGetPhase(gGame + 0xD5F0) == 6) {
         EnsureSoundContext();
-        PlaySound(sound, NULL, 0, 0, 0, 0);
+        PlaySound(sound, (s32)NULL, 0, 0, 0, 0);
         return;
     }
     EnsureSoundContext();
-    PlaySound(sound, obj, 0, 0, 0, 0);
+    PlaySound(sound, (s32)obj, 0, 0, 0, 0);
 }
 
 // 0x801254F8
@@ -457,11 +457,11 @@ void ScreenSetsFlush(void* sets) {
     w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918);
     if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
 
-    if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
+    if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
     u8* cursor = *(u8**)(s + 0x7C);
     if (cursor != NULL) {
         (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
-        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
+        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
     } else {
         UILogDebugf(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
     }

@@ -57,7 +57,7 @@ void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
 void EulerToQuat(Quat* out, const Vec3* euler);
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
-void __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 void* SaveSnapshot_Init(void* p);                // 0x8022ED60
 u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
 void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C

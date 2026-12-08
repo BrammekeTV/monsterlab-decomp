@@ -16,7 +16,7 @@ void UIElement_PlayUIAnim(u32 element, u32 anim);
 void* ScreenSetsCurrent(void* sets);
 void* ScreenSetFindWidget(void* set, u32 hash);
 void* UIWidgetFindChild(void* widget, u32 hash);
-void UIText_SetString_TextID(u32 hash, s32 textId);
+void UIText_SetString_TextID(u32 hash, u32 textId);
 s32 WorldGetPhase(void* world);
 void PauseAllExplorationCharacters(void);
 f32 sinf(f32 x);

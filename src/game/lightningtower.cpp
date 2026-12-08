@@ -55,7 +55,7 @@ s32  fn_8006C664(u8* obj);                    // 0x8006C664
 
 void Prop_SetHighlight(u8* obj, s32 state);         // 0x8006C66C
 
-s32  PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+s32  PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 u8*  SaveGetCurrentMonster(u8* s);            // 0x8022E170
 
@@ -424,7 +424,7 @@ void LT_SetTutorialText(u32 a0, u32 a1) {
             if (v != NULL) v = AudioListeners_Reset(v);
             gVoiceSfxHandle = v;
         }
-        PlaySoundAt(snd, 0, NULL, 2);
+        PlaySoundAt((u8*)snd, 0, NULL, 2);
         *(u8**)(hl + 0xC44) = snd;
     }
 }
@@ -1004,7 +1004,7 @@ struct Locator;
 extern "C" {
 void  CharacterResolveLimbHandle(u8* p, s32 idx);                          // 0x8004DCEC
 
-void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
+void* LimbCreateSlot(u8* id, u8* part);                    // 0x8004FFB4
 
 void  MtxFromLocatorRotation(f32 out[12], const void* rot); // 0x80143CA8
 
@@ -1028,7 +1028,7 @@ void PartDestroy(u8* p, s32 del);                               // 0x8021D374
 
 u8* XNonInventoryMonster_Construct(u8* arg0);                                      // 0x8020EAD4
 
-void __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);
 
 extern const char lbl_80355530[];
 }
@@ -1136,7 +1136,7 @@ extern "C" {
 u8* OperatingTable_Init(u8* p) {
     *(s32*)(p + 0x0) = 0;
     *(u8*)(p + 0x4) = 0;
-    __construct_array(p + 0x83C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
+    __construct_array((u8*)(p + 0x83C), (void (*)(void))PartInit, (void (*)(void*, s32))((void (*)(void))PartDestroy), 0x30, 5);
     XNonInventoryMonster_Construct(p + 0x940);
     *(s32*)(p + 0xA7C) = 0;
     *(s32*)(p + 0xA80) = -1;
@@ -1741,7 +1741,7 @@ void UpdatePartLoading(void) {
         CharacterResolveLimbHandle(*(u8**)lbl_805FAF78, i);
         void* ent = *(void**)(*(u8**)lbl_805FAF78 + off + 0xC6C);
         if (ent != NULL) {
-            *(void**)(lbl_805FAF78 + soff + 0x1A4) = LimbCreateSlot(ent, *(void**)(lbl_805FAF78 + off + 0x92C));
+            *(void**)(lbl_805FAF78 + soff + 0x1A4) = LimbCreateSlot((u8*)ent, (u8*)(*(void**)(lbl_805FAF78 + off + 0x92C)));
             u8* slot = lbl_805FAF78 + soff + 8;
             s32 count = *(s32*)(slot + 0x198);
             s32 sel;

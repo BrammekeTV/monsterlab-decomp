@@ -7,7 +7,7 @@ extern "C" {
 
 extern "C" {
 
-s32     PlaySoundAt(void* sound, int a, const void* pos, int b);            // 0x80209ABC
+s32     PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);            // 0x80209ABC
 
 void*   MemAllocCounted(s32 n);
 void*   AudioListeners_Reset(void* v);
@@ -40,7 +40,7 @@ s32 PlaySoundEffect(u32 a0) {
     u8* snd = (u8*)(uintptr_t)a0;
     if (snd != NULL && (snd[0x5] & 1)) return 0;
     VoiceSfxEnsureHandle();
-    return PlaySoundAt(snd, 0, NULL, 0);
+    return PlaySoundAt((u8*)snd, 0, NULL, 0);
 }
 
 // 0x8010FAC8
@@ -52,7 +52,7 @@ s32 PlaySoundEffectWithEffect(u32 a0, s32 a1) {
         snd[0x2E] = (u8)a1;
     }
     VoiceSfxEnsureHandle();
-    return PlaySoundAt(snd, 0, NULL, 0);
+    return PlaySoundAt((u8*)snd, 0, NULL, 0);
 }
 
 // 0x801DB498

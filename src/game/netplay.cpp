@@ -378,7 +378,7 @@ void   CharacterResolveLimbHandle(u8* p, s32 idx);
 
 u8*    Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
 
-void*  LimbCreateSlot(void* id, void* part);
+void*  LimbCreateSlot(u8* id, u8* part);
 
 s32    UIEntity_SwapEntity(void* obj, void* data);
 
@@ -974,7 +974,7 @@ void CreaturePreview_Leave(void) {
             CharacterResolveLimbHandle(lbl_805FB3CC, i);
             u8* part = *(u8**)(lbl_805FB3CC + 0xC6C + i * 4);
             if (part != NULL) {
-                void* p2 = LimbCreateSlot(part, *(void**)(lbl_803F20C4 + 4 + i * 4));
+                void* p2 = LimbCreateSlot((u8*)part, (u8*)(*(void**)(lbl_803F20C4 + 4 + i * 4)));
                 if (p2 != NULL) {
                     CharacterSetLimb(lbl_805FB3CC, i, NULL);
                     CharacterSetLimb(lbl_805FB3CC, i, p2);

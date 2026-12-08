@@ -25,7 +25,7 @@ void*  EventPost(s32 id, void* sender);                               // 0x801F3
 const char* GetText(s32 id);                                          // 0x801401FC
 void   LimbPlayReaction(void* limb, u8* reaction, BOOL special);      // 0x8004F398
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, s32 b); // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b); // 0x80209ABC
 void   ReactionBuildHit(void* round, u8* out, s32 side);              // 0x80214F5C
 s32    RoundGetAttacker(void* round);                                 // 0x80214F48
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0

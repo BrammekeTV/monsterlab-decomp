@@ -20,10 +20,10 @@ ScriptValue DecrementPropState(u8* prop, s32 a2) {
 }
 
 extern "C" {
-void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);  // 0x801C4B90
+void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);  // 0x801C4B90
 // 0x80054AB4
 void fn_80054AB4(u8* obj, f32* a, f32* b, s32 c, s32 d) {
-    fn_801C4B90(obj, a, b, c, d, *(u8**)(*(u8**)obj + 4));
+    fn_801C4B90(obj, a, b, c, d, (u32)(*(u8**)(*(u8**)obj + 4)));
 }
 }
 

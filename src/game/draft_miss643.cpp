@@ -10,8 +10,8 @@ void* PhysicsBodyGet(void* handle);                                             
 
 BOOL ZoneIsLoaded(void* world, s32 zone);                                                    // 0x8012F408
 
-u8* AnimSet_FindActiveRecordByHash(u8* table, u32 hash, u8* key);                                               // 0x801ABF0C
-u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, u8* key, u8* prev);                                     // 0x801AC024
+u8* AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);                                               // 0x801ABF0C
+u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);                                     // 0x801AC024
 
 extern u8 gWorldState[];       // 0x803E6D00
 
@@ -44,7 +44,7 @@ void CharacterUpdateTargetRange(u8* p) {
     u8* hit = NULL;
     f32 scale = lbl_805FD304;
     if (table != NULL) scale = *(f32*)(table + 0x8);
-    if (table != NULL) hit = AnimSet_FindActiveRecordByHash(table, kHashTableA, *(u8**)(p + 0xA0));
+    if (table != NULL) hit = AnimSet_FindActiveRecordByHash(table, kHashTableA, (s32)(*(u8**)(p + 0xA0)));
 
     bool far = false;
     if (hit != NULL) {
@@ -130,10 +130,10 @@ void CharacterUpdateTargetRange(u8* p) {
     *(f32*)(p + 0x640) = zero;
     *(f32*)(p + 0x644) = zero;
     if (table != NULL) {
-        u8* e = AnimSet_FindActiveRecordByHash(table, kHashTableB, *(u8**)(p + 0xA0));
+        u8* e = AnimSet_FindActiveRecordByHash(table, kHashTableB, (s32)(*(u8**)(p + 0xA0)));
         while (e != NULL) {
             scale *= *(f32*)(e + 0x10);
-            e = AnimSet_FindNextRecordByHash(table, kHashTableB, *(u8**)(p + 0xA0), e);
+            e = AnimSet_FindNextRecordByHash(table, kHashTableB, (s32)(*(u8**)(p + 0xA0)), e);
         }
     }
     *(f32*)(*(u8**)(p + 0xA0) + 0xE8) = scale;

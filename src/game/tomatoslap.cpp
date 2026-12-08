@@ -21,7 +21,7 @@ u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                        
 
 u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F8110
 
-void __construct_array(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);     // 0x8032F1E8
 }
 
 extern "C++" {
@@ -156,7 +156,7 @@ extern f32 lbl_805FCFD4;              // 0x805FCFD4 (700.0f)
 
 void Challenge_ResetHintTimer(u8* p);
 
-s32 UISetTexture(void*, s32);  // 0x801A11FC
+s32 UISetTexture(u8*, s32);  // 0x801A11FC
 
 void     MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);
 
@@ -265,7 +265,7 @@ extern "C" {
 u8* TomatoSlap_Construct(u8* p) {
     Challenge_Init(p, 5, 0xB8221B4C);
     *(void**)(p + 4) = lbl_80358218;
-    __construct_array(p + 0x90, (void*)TomatoSlapMob_Construct, (void*)TomatoSlapMob_Delete, 0x34, 7);
+    __construct_array(p + 0x90, (void (*)(void))((void*)TomatoSlapMob_Construct), (void (*)(void*, s32))((void*)TomatoSlapMob_Delete), 0x34, 7);
     *(f32*)(p + 0x378) = 25.0f;
     *(f32*)(p + 0x37C) = 300.0f;
     *(f32*)(p + 0x380) = 35.0f;
@@ -568,7 +568,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
         texTimer -= dt;
         *(f32*)(arg0 + 0x958) = texTimer;
         if (texTimer < 0.0f) {
-            UISetTexture(*(u8**)(arg0 + 0x924), *(s32*)(arg0 + 0x3C8));
+            UISetTexture((u8*)(*(u8**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3C8));
             UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x940), 10);
             *(f32*)(arg0 + 0x958) = 0.0f;
         }
@@ -942,19 +942,19 @@ void TomatoSlap_UpdateDirection(u8* arg0) {
     if (v & 0xC) {
         TomatoSlap_OnHit(arg0, v);
         if (v & 4) {
-            UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3D4));
+            UISetTexture((u8*)(*(void**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3D4));
             UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x934), 0xA);
             *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
             return;
         }
-        UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3D0));
+        UISetTexture((u8*)(*(void**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3D0));
         UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x938), 0xA);
         *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
         return;
     }
     if (v & 3) {
         TomatoSlap_PickTarget(arg0);
-        UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3CC));
+        UISetTexture((u8*)(*(void**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3CC));
         UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x93C), 0xA);
         *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
     }

@@ -21,7 +21,7 @@ void* PartFormatBadgeIconName(s32 index);                                       
 void* IngredientRecordLoadIcon(s32* args);                                         // 0x80118858
 void* PartLoadIconModel(PartDef* def, s32 a);                               // 0x8011AE30
 void  UIImage_SetTexture(u32 hash, void* tex);                        // 0x80191B68
-void  UIText_SetString_TextID(u32 hash, s32 textId);                  // 0x80190B8C
+void  UIText_SetString_TextID(u32 hash, u32 textId);                  // 0x80190B8C
 void  UIText_SetString(u32 hash, const char* text);                   // 0x80190E48
 void  UIElement_SetVisibleFlag(u32 hash, s32 on);
 void  UIElement_PlayUIAnim(u32 element, u32 anim);

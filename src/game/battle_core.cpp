@@ -851,7 +851,7 @@ void BattleAdvance(u8* b) {
 // ---------------------------------------------------------------- deciding a round
 
 extern "C" {
-s32  SysSprintf(char* buf, const char* fmt, ...);        // 0x80142EFC
+int  SysSprintf(char* buf, const char* fmt, ...);        // 0x80142EFC
 s32  BattleLogAdd(void* log, const char* text);          // 0x802207A0
 u8*  DamageRecordInit(u8* r);                            // 0x8021605C
 void  TargetListInit(void* t);                            // 0x802161DC

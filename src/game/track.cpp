@@ -19,7 +19,7 @@ void   operator_delete(void* p);                                      // 0x801D4
 
 u8*    Experiment_ApplyLevelCamera(void);                                             // 0x80073454 (returns the camera/frustum block; planes at +0xC0)
 
-u32    AttachedEffects_FindRecord(u8* p, u32 hash);                                  // 0x801EC880
+s32    AttachedEffects_FindRecord(u8* p, u32 hash);                                  // 0x801EC880
 
 extern u8  gWorldState[];       // 0x803E6D00
 
@@ -326,8 +326,8 @@ extern "C" {
 void TrackPiece_Init(u8* arg0) {
     *(u8*)(arg0 + 0x26C) = 0;
     *(u8*)(arg0 + 0x26D) = 0;
-    *(u32*)(arg0 + 0x264) = AttachedEffects_FindRecord(arg0 + 0x94, kHashStart);
-    *(u32*)(arg0 + 0x268) = AttachedEffects_FindRecord(arg0 + 0x94, kHashEnd);
+    *(u32*)(arg0 + 0x264) = (u32)AttachedEffects_FindRecord(arg0 + 0x94, kHashStart);
+    *(u32*)(arg0 + 0x268) = (u32)AttachedEffects_FindRecord(arg0 + 0x94, kHashEnd);
     *(u32*)(arg0 + 0x15C) |= 0x400000;
     typedef u8* (*GetFn)(u8*);
     if ((*(GetFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {

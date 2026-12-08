@@ -208,7 +208,7 @@ extern "C" f32 ExperimentBase_GetScore(void) {
 #include "revolution.h"
 
 extern "C" {
-s32     PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+s32     PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 void    SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 
@@ -658,9 +658,9 @@ void PlayExperimentSoundAttached(void* owner, u32 id, s32 vol) {
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
         if (owner != NULL) {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, *(void**)(*(u8**)(e + 4) + 4), 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, (u8*)(*(void**)(*(u8**)(e + 4) + 4)), 0);
         } else {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, NULL, 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, NULL, 0);
         }
     }
 }
@@ -678,9 +678,9 @@ void PlayExperimentSoundAtPropLocation(void* owner, u32 id, s32 vol) {
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
         if (owner != NULL) {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), (int)(intptr_t)owner, NULL, 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), (int)(intptr_t)owner, NULL, 0);
         } else {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, NULL, 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, NULL, 0);
         }
     }
 }
@@ -696,7 +696,7 @@ void PlayExperimentSound(void* owner, u32 id, s32 vol) {
         u8* snd = *(u8**)(e + 0);
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
-        *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, NULL, 0);
+        *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, NULL, 0);
     }
 }
 

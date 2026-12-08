@@ -127,7 +127,7 @@ typedef void (*GetMtxFn)(u8* cam, f32* out);
 static const s32 kOneBits = 0x3F800000;   // 1.0f
 
 extern "C" {
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, s32 b); // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b); // 0x80209ABC
 
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
@@ -231,7 +231,7 @@ typedef u8* (*GetFn)(u8*);
 extern "C++" u8 gFlag805FB948;      // game_state.cpp (two-player mode flag)
 
 extern "C" {
-void  EntityHandle_Pack(void* out, u8* a1);
+void  EntityHandle_Pack(u8* out, u8* a1);
 
 extern f32 lbl_805FFB28;
 }
@@ -1270,7 +1270,7 @@ void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, u8* arg4, f32 far
     *(f32*)(ev + 0x1C) = *(f32*)(*(u8**)(arg0 + 0x4) + 0x24);
     if (arg1 != NULL && fn_801F38F8(arg1) != 0) {
         tmp = lbl_805FB6B8;
-        EntityHandle_Pack(&tmp, arg1);
+        EntityHandle_Pack((u8*)(&tmp), arg1);
         *(s32*)(ev + 0x20) = tmp;
         *(s32*)(ev + 0x24) = -1;
         return;
@@ -1313,7 +1313,7 @@ void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
             }
             gVoiceSfxHandle = v;
         }
-        PlaySoundAt(arg1, arg0, *(const void**)(arg0 + 0x4), arg2);
+        PlaySoundAt((u8*)arg1, (s32)arg0, (u8*)(*(const void**)(arg0 + 0x4)), arg2);
     }
 }
 
@@ -1408,9 +1408,9 @@ void Entity_PlayLoopingSound(u8* obj, u8* sound, s32 a2, s32 a3) {
     }
     EnsureVoiceSfx();
     if (a2 != 0) {
-        *(s32*)(obj + 0xAC) = PlaySoundAt(sound, NULL, NULL, 0);
+        *(s32*)(obj + 0xAC) = PlaySoundAt((u8*)sound, (s32)NULL, NULL, 0);
     } else {
-        *(s32*)(obj + 0xAC) = PlaySoundAt(sound, obj, *(u8**)(obj + 0x4), 0);
+        *(s32*)(obj + 0xAC) = PlaySoundAt((u8*)sound, (s32)obj, (u8*)(*(u8**)(obj + 0x4)), 0);
     }
 }
 

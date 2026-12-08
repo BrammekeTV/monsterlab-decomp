@@ -14,7 +14,7 @@ extern "C" {
 
 void* EventPost(s32 id, void* sender);                           // 0x801F3918
 
-s32   PlaySoundAt(void* sound, int a, const void* pos, int b);   // 0x80209ABC
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);   // 0x80209ABC
 void  PropPlayFx(void* prop, void* fx);                          // 0x801254F8
 
 int   SysSprintf(char* buf, const char* fmt, ...);               // 0x80142EFC
@@ -172,7 +172,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
                 if (v != NULL) v = AudioListeners_Reset(v);
                 gVoiceSfxHandle = v;
             }
-            PlaySoundAt(*(void**)(def + 0xB8), 0, *(u8**)(prop + 0x4), 0);
+            PlaySoundAt((u8*)(*(void**)(def + 0xB8)), 0, (u8*)(*(u8**)(prop + 0x4)), 0);
             s8 volume = (s8)*(u8*)(def + 0xC0);
             if (volume > 0) PropBlast_Trigger(prop, *(u8**)(prop + 0x4), 0, volume);
             u8* item = *(u8**)(prop + 0xA8);
