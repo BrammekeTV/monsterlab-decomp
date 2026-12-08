@@ -1,0 +1,33 @@
+# naming_77: names from reading the code/asm (old new  # evidence)
+fn_80320F60 NCDGetLinkStatus  # opens /dev/net/ncd/manage and issues command 7 with one output buffer; called by the socket startup while waiting for the link
+fn_80322C88 NWC24iStartupSocket  # no-parameter NWC24 command 6; called from the socket startup
+fn_80322C98 NWC24iCleanupSocket  # no-parameter NWC24 command 7; called from SOCleanup
+fn_80322CA8 NWC24iLockSocket  # no-parameter NWC24 command 8; called from SOiPrepareTempRm
+fn_80322CB8 NWC24iUnlockSocket  # no-parameter NWC24 command 9; called from SOiConcludeTempRm
+fn_80323644 SOInit  # registers the SO version string and stores the allocator config; called from WiiDriver_InitSockets
+fn_80323908 SOStartup  # calls the extended startup with the default timeout; called from WiiDriver_InitSockets
+fn_80323914 SOStartupEx  # opens /dev/net/ip/top, starts the NWC24 socket service and waits for link and DHCP up to a timeout
+fn_80324778 SOSocket  # socket-create command on the IP device; wrapped by gs_socket
+fn_80324868 SOClose  # close command for a descriptor; wrapped by gs_closesocket
+fn_8032490C SOBind  # IOS command 2 with a 0x24-byte address block; wrapped by gs_bind
+fn_803249F4 SOConnect  # IOS command 4 with a 0x24-byte address block; wrapped by gs_connect
+fn_80324ADC SOGetSockName  # reads back the local address of a descriptor; wrapped by gs_getsockname
+fn_80324BD8 SORecvFrom  # receive core with a source-address output; wrapped by gs_recvfrom
+fn_80324C00 SORecv  # receive core with no source address; wrapped by gs_recv
+fn_80324C24 SOSendTo  # send core with a destination address; wrapped by gs_sendto
+fn_80324C4C SOSend  # send core with no destination address; wrapped by gs_send
+fn_80324C70 SOFcntl  # variadic get/set flags command; SetSockBlocking calls it with 3 (get) and 4 (set)
+fn_80324DA0 SOShutdown  # shutdown command for a descriptor; wrapped by gs_shutdown
+fn_80324E54 SOPoll  # poll command over an array of descriptors with a timeout; called from GSISocketSelect
+fn_80324FB0 SOInetAtoN  # converts a dotted string to an address through the IP device; wrapped by gs_inet_addr
+fn_803250BC SOInetNtoA  # formats an address as "%d.%d.%d.%d" into a static buffer
+Stub_80325110 SONtoHl  # identity on this big-endian platform; callers pass received 32-bit addresses (IsPrivateIP)
+fn_80325114 SONtoHs  # 16-bit identity; callers pass received ports
+Stub_8032511C SOHtoNl  # identity; callers pass host constants such as 0x7F000001
+fn_80325120 SOHtoNs  # 16-bit identity; callers pass ports before connect or send
+fn_8032560C SOGetHostID  # returns the interface's own address from the IP device; called by DWC before NAT negotiation and by the DHCP wait
+fn_80325684 SOGetHostByName  # resolves a name into the static host entry; wrapped by gs_gethostbyname
+fn_803257C4 SOGetAddrInfo  # name and service lookup returning an allocated address list; paired with the free function below
+fn_80325AA8 SOFreeAddrInfo  # frees an address list with the SO allocator when the library is initialised
+fn_80325B0C SOSetSockOpt  # IOS command 9 with level, option and value in a 0x24-byte block
+fn_80325C10 SOGetInterfaceOpt  # reads an interface option; getlocalhost uses 0x4002/0x4003 for the address table

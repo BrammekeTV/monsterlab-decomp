@@ -120,9 +120,9 @@ void WiiDriverHeap_FreeAligned(void* unused, s32 value);                   // 0x
 
 const char* SoErrorName(s32 code);                                       // 0x8020716C
 
-s32 fn_80323644(void* tbl, void* a, void* b);                // 0x80323644
+s32 SOInit(void* tbl, void* a, void* b);                // 0x80323644
 
-s32 fn_80323908(void);                                       // 0x80323908
+s32 SOStartup(void);                                       // 0x80323908
 
 extern u8 gNetErrorText[];       // 0x80386ED0 (debug string block)
 
@@ -207,7 +207,7 @@ typedef s32 (*VBoolFn)(void* self);
 
 extern "C" {
 // 0x802078E8
-// One-time setup: registers the two callbacks in a table and runs fn_80323644 / fn_80323908,
+// One-time setup: registers the two callbacks in a table and runs SOInit / SOStartup,
 // logging the outcome. Returns 1 on success, 0 on failure.
 s32 WiiDriver_InitSockets(void) { // lint:ok
     void* tbl[2];
@@ -222,7 +222,7 @@ s32 WiiDriver_InitSockets(void) { // lint:ok
     tbl[1] = (void*)WiiDriverHeap_FreeAligned;
     lbl_805FBB4C = 0;
     lbl_805FBB50 = 0;
-    r = fn_80323644(tbl, (void*)WiiDriverHeap_FreeAligned, (void*)WiiDriverHeap_AllocAligned);
+    r = SOInit(tbl, (void*)WiiDriverHeap_FreeAligned, (void*)WiiDriverHeap_AllocAligned);
     lbl_805FBB4C = r;
     if (r == -28 || r == -49) {
         OSReport((const char*)(gNetErrorText + 0x4DC), lbl_805FBB4C, SoErrorName(lbl_805FBB4C));
@@ -230,7 +230,7 @@ s32 WiiDriver_InitSockets(void) { // lint:ok
     }
     OSReport((const char*)(gNetErrorText + 0x4F0));
     OSReport((const char*)(gNetErrorText + 0x4FC));
-    r2 = fn_80323908();
+    r2 = SOStartup();
     lbl_805FBB50 = r2;
     if (r2 != 0 && (r2 >= 0 || r2 != -7)) {
         OSReport((const char*)(gNetErrorText + 0x4DC), lbl_805FBB50, SoErrorName(lbl_805FBB50));
