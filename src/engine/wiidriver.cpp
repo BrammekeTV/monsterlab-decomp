@@ -54,9 +54,9 @@ s32   fn_80207DCC(void);                         // 0x80207DCC
 
 void* WiiDriverHeap_Alloc(s32 user, s32 arg1, s32 arg2);     // 0x80207734
 
-void  fn_802E49B8(s32 a, const char* name, s32 b, void* cb0, void* cb1, f32 timeout);  // 0x802E49B8
+void  DWC_Init(s32 a, const char* name, s32 b, void* cb0, void* cb1, f32 timeout);  // 0x802E49B8
 
-void  fn_802E4D98(s32 id);                       // 0x802E4D98
+void  DWC_SetReportLevel(s32 id);                       // 0x802E4D98
 
 extern u8  lbl_805FBB54[];                       // 0x805FBB54 (byte flag)
 
@@ -76,9 +76,9 @@ extern f32 lbl_8060047C;                         // 0x8060047C (float constant)
 
 extern f32 lbl_80600480;                         // 0x80600480 (float constant)
 
-s32   fn_802E9EE0(void);                                                // 0x802E9EE0
+s32   DWC_GetNumConnectionHost(void);                                                // 0x802E9EE0
 
-u8    fn_802E9F3C(void);                                                // 0x802E9F3C
+u8    DWC_GetMyAID(void);                                                // 0x802E9F3C
 
 void  DWC_SendUnreliable(u8 slot, s32 a, s32 b);                               // 0x802F78A0
 
@@ -90,7 +90,7 @@ s32     fn_802E925C(void);
 
 void    DWC_CloseAllConnectionsHard(s32 counter);
 
-void    fn_802E4A90(void);
+void    DWC_Shutdown(void);
 
 void    SOCleanup(void);
 
@@ -106,7 +106,7 @@ extern s32 lbl_805FB384;
 
 void fn_801F5540(void);                                                     // 0x801F5540
 
-s32 fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);                     // 0x802E6528
+s32 DWC_SetOwnStatusData(s32* args, s32 a, s32 b, s32 c, s32 d);                     // 0x802E6528
 
 s32 DWC_CancelMatching(void);                                                      // 0x802EB534
 
@@ -172,9 +172,9 @@ extern f32 gFrameTime;
 
 extern f32 lbl_80600484;
 
-s32 fn_802EA048(void);                                                    // 0x802EA048
+s32 DWC_GetState(void);                                                    // 0x802EA048
 
-s32 fn_802E48B8(s32* a, s32* b);                                          // 0x802E48B8
+s32 DWC_GetLastErrorEx(s32* a, s32* b);                                          // 0x802E48B8
 
 void fn_80320968(void);                                                   // 0x80320968
 
@@ -310,11 +310,11 @@ s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
 }
 
 // 0x80207D40
-// Name of the current network state (fn_802EA048): jump table of 7 strings, default at +0x50C.
+// Name of the current network state (DWC_GetState): jump table of 7 strings, default at +0x50C.
 const char* WiiDriver_GetStateName(void) {
     const char* r;
     u8* base = gNetErrorText;
-    switch ((u32)fn_802EA048()) {
+    switch ((u32)DWC_GetState()) {
     case 0: r = lbl_805F9938; break;            // "INIT"
     case 1: r = (const char*)(base + 0x518); break;
     case 2: r = gStrLoginState; break;            // "LOGIN:"
@@ -345,14 +345,14 @@ void* WiiDriver_Construct(void* self) {
 }
 
 // 0x80208180
-// Calls DWC_SendUnreliable for every slot below fn_802E9EE0 except the slot from fn_802E9F3C, counting each call in
+// Calls DWC_SendUnreliable for every slot below DWC_GetNumConnectionHost except the slot from DWC_GetMyAID, counting each call in
 // lbl_805FB9E4. Skipped entirely when virtual slot 0x5C returns nonzero. Always returns 0.
 s32 WiiDriver_SendToPeers(u8* arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     if ((*(s32 (**)(u8*))(*(u8**)arg0 + 0x5C))(arg0) == 0) {
-        for (i = 0; i < fn_802E9EE0(); i++) {
-            if (i != (s32)fn_802E9F3C()) {
+        for (i = 0; i < DWC_GetNumConnectionHost(); i++) {
+            if (i != (s32)DWC_GetMyAID()) {
                 DWC_SendUnreliable((u8)i, arg1, arg2);
                 lbl_805FB9E4 += 1;
             }
@@ -443,8 +443,8 @@ s32 WiiDriver_Startup(u8* arg0) {
     gConnectionState = 1;
     lbl_805F991C = lbl_8060047C;
     lbl_805FBB3C = lbl_80600480;
-    fn_802E49B8(1, (const char*)lbl_8038743C, lbl_805FBB38, (void*)WiiDriverHeap_Alloc, (void*)WiiDriverHeap_Free, lbl_8060047C);
-    fn_802E4D98(0x802A);
+    DWC_Init(1, (const char*)lbl_8038743C, lbl_805FBB38, (void*)WiiDriverHeap_Alloc, (void*)WiiDriverHeap_Free, lbl_8060047C);
+    DWC_SetReportLevel(0x802A);
     return fn_80207DCC() != 0;
 }
 }
@@ -463,7 +463,7 @@ void WiiDriver_Shutdown(u8* arg0) {
     OSUnlockMutex(gConnectionLock);
     DWC_ClearError();
     DWC_CloseAllConnectionsHard(fn_802E925C());
-    fn_802E4A90();
+    DWC_Shutdown();
     SOCleanup();
     SOFinish();
     lbl_805FB384 = 0;
@@ -598,7 +598,7 @@ s32 WiiDriver_PollError(u8* arg0) {
         return 1;
     }
     {
-        s32 r = fn_802E48B8(&lbl_805FBB58, &lbl_805FBB5C);
+        s32 r = DWC_GetLastErrorEx(&lbl_805FBB58, &lbl_805FBB5C);
         *(s32*)(arg0 + 0xAC) = r;
         if (r != *(s32*)(arg0 + 0xB8) || lbl_805FBB58 != *(s32*)(arg0 + 0xBC) ||
             lbl_805FBB5C != *(s32*)(arg0 + 0xC0)) {
@@ -657,7 +657,7 @@ extern "C" u32 WiiDriver_GetErrorState(s32 a3, u8* a4, u8* a5) {
 extern "C" {
 // 0x80208C1C
 // Takes the lock gConnectionLock when the byte at +0xB0 is 0, runs DWC_CloseAllConnectionsHard on the result of DWC_CancelMatching,
-// releases the lock if it was taken, sends a zeroed two-word block to fn_802E6528, and clears two globals.
+// releases the lock if it was taken, sends a zeroed two-word block to DWC_SetOwnStatusData, and clears two globals.
 void WiiDriver_CloseConnections(u8* p) {
     s32 took = 0;
     s32 args[2];
@@ -672,7 +672,7 @@ void WiiDriver_CloseConnections(u8* p) {
     args[0] = 0;
     args[1] = 0;
     // r5..r7 are not set in this function (stale), so they are passed as 0.
-    fn_802E6528(args, 8, 0, 0, 0);
+    DWC_SetOwnStatusData(args, 8, 0, 0, 0);
     fn_801F5540();
     lbl_805FB994 = 0;
     lbl_805FBB3C = lbl_80600480;

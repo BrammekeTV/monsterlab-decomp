@@ -21,7 +21,7 @@ void  fn_801399E8(void);                                         // 0x801399E8
 void  FriendList_Scroll(s32 step);                                     // 0x8013ADD8 (friends list scroll step)
 s32   UIScreen_RemoveFocusEntry(void* sets, void* widget);                     // 0x8018CF1C
 void  fn_8018D648(void* sets, s32 idx);                          // 0x8018D648
-s32   fn_802E64A0(u8* p, s32 n);                                 // 0x802E64A0
+s32   DWC_GetFriendNum(u8* p, s32 n);                                 // 0x802E64A0
 void  book_Init(u8* p);                                        // 0x80116CA8
 u8*   fn_80116D00(u8* p, s32 del);                               // 0x80116D00
 void  __register_global_object(void* obj, void (*dtor)(void*), void* handle); // 0x8032EFC8
@@ -220,12 +220,12 @@ void AggressorDeclined(void) {
 
 // 0x8013BEAC
 // Under the lock at gConnectionLock (with the nesting counter bumped), reports whether the list
-// at gNetPlayerData+0x40 is full: fn_802E64A0 returns its count, full when that is 0x40.
+// at gNetPlayerData+0x40 is full: DWC_GetFriendNum returns its count, full when that is 0x40.
 u32 IsListFull(void) {
     OSLockMutex(gConnectionLock);
     s32 count = gConnectionNesting;
     gConnectionNesting = count + 1;
-    s32 n = fn_802E64A0(gNetPlayerData + 0x40, 0x40);
+    s32 n = DWC_GetFriendNum(gNetPlayerData + 0x40, 0x40);
     u32 full = (n == 0x40) ? 1 : 0;
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting = gConnectionNesting - 1;
