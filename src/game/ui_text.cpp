@@ -1212,3 +1212,24 @@ u8* UIText_Delete(u8* arg0, s32 arg1) {
     return arg0;
 }
 }
+
+// 0x8019AD6C
+extern "C" s32 UITextureList_GetCount(u8* a3) {
+    u8* l = *(u8**)(a3 + 4);
+    if (l == 0) return 0;
+    return fn_8019555C(l);
+}
+
+extern "C" {
+// 0x8019EA7C
+// Stores p as the current list head and marks every entry whose name string is
+// non-empty (entries are 0x14 bytes, name pointer at +0) with -1 at +0xC.
+void UIText_SetSubstitutions(u8* p) {
+    u8* entry = p;
+    gTextSubstitutions = entry;
+    while (**(s8**)entry != 0) {
+        *(s32*)(entry + 0xC) = -1;
+        entry += 0x14;
+    }
+}
+}

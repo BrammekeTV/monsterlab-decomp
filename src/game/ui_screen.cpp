@@ -503,3 +503,86 @@ s32 UIScreen_AddDeferredRender(u8* obj, u8* list) {
     return 0;
 }
 }
+
+#include <stdint.h>
+#include "engine/rend.h"
+
+typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);   // element vtable (+0x138) +0x2C
+
+typedef void (*UIVisFn)(void*, s32);                         // element vtable (+0x138) +0x30
+
+extern "C" {
+s32   fn_8019BC80(u8* arg0, u32 arg1);                                                // 0x8019BC80
+
+u8*   fn_8019BF64(u8* widget, u32 hash);                                              // 0x8019BF64
+
+u8*   fn_801B3308(void);                                                              // 0x801B3308
+
+void  PtrArray_Remove(u8* p, u32 key);                                                    // 0x801B3378
+
+extern const char gUIStrCursorNotDefined[];   // 0x80381318 ("UIEngine::ShowCursor : cursor not defined ...")
+}
+
+// 0x800E75EC
+void UIScreen_SetPS2SnapToEnabled(u32 a3) {}
+
+extern "C" {
+// 0x8018CF1C
+// Removes focus entry arg1 from the focus slots at +0x84/+0x88/+0x8C/+0x90 of arg0; if it was the
+// focused one (+0x84) the cursor screen of gScreenSets is reset and hidden first. Returns 0.
+s32 UIScreen_RemoveFocusEntry(u8* arg0, u8* arg1) {
+    if (*(u8**)(arg0 + 0x84) == arg1) {
+        u8* s = (u8*)gScreenSets;
+        if (*(u8**)(s + 0x7C) != NULL) {
+            u8* w = fn_8019BF64(*(u8**)(s + 0x7C), 0x0517EA02u);
+            if (w != NULL) {
+                fn_8019BC80(w, 0);
+                *(f32*)(w + 0x80) = 0.0f;
+                *(f32*)(w + 0x84) = 0.0f;
+                *(f32*)(w + 0x88) = 0.0f;
+                *(f32*)(w + 0x8C) = 0.0f;
+                (*(UIColorFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 0x20, 0.0f, 0.0f, 0.0f, 0.003921569f);
+            }
+            w = fn_8019BF64(*(u8**)(s + 0x7C), 0x9C1EBBB8u);
+            if (w != NULL) {
+                fn_8019BC80(w, 0);
+                *(f32*)(w + 0x80) = 0.0f;
+                *(f32*)(w + 0x84) = 0.0f;
+                *(f32*)(w + 0x88) = 0.0f;
+                *(f32*)(w + 0x8C) = 0.0f;
+                (*(UIColorFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 0x20, 0.0f, 0.0f, 0.0f, 0.003921569f);
+            }
+            w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918u);
+            if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
+            if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
+            u8* cursor = *(u8**)(s + 0x7C);
+            if (cursor != NULL) {
+                (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
+                if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
+            } else {
+                UILogDebugf(gUIStrCursorNotDefined);
+            }
+            *(u8**)(s + 0x7C) = NULL;
+        }
+    }
+    u8* f88 = *(u8**)(arg0 + 0x88);
+    if (f88 == arg1) {
+        u8* f8c = *(u8**)(arg0 + 0x8C);
+        *(u8**)(arg0 + 0x88) = NULL;
+        *(u8**)(arg0 + 0x84) = f8c;
+    } else if (*(u8**)(arg0 + 0x8C) == arg1) {
+        *(u8**)(arg0 + 0x84) = f88;
+        *(u8**)(arg0 + 0x8C) = NULL;
+    } else if (*(u8**)(arg0 + 0x90) == arg1) {
+        *(u8**)(arg0 + 0x90) = NULL;
+        if (*(u8**)(arg0 + 0x84) == arg1) *(u8**)(arg0 + 0x84) = f88;
+    }
+    fn_80198C78(arg1);
+    return 0;
+}
+}
+
+// 0x801999CC
+extern "C" s32 UIScreen_Draw(void) {
+    return -1;
+}

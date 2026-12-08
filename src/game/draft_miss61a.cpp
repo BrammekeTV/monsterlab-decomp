@@ -2,15 +2,9 @@
 #include "game/fp_convert.h"
 #include "game/part.h"  // GameDb, gGameDb, TextIdFromHash
 
-// Save block pointer: the global holds a pointer to the save block (read as *(u8**)gSaveSystem).
-extern "C++" u8 gSaveSystem[];
-
 extern "C++" const char gStrFileVersionError[];   // 0x80376980, file version error format
 
 extern "C" {
-s32  fn_80222994(u8* s);     // 0x80222994
-
-s32  fn_80226C2C(u8* s);     // 0x80226C2C
 
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);  // 0x8014ACCC
 void Image_TilesToRows(u8* tex, s32 skip);      // 0x8015B19C
@@ -104,17 +98,6 @@ void fn_801B4EA4(u8* arg0, u8* arg1) {
         u8* pa = *(u8**)(arg0 + 0x4);
         (*(VSetupFn*)(*(u8**)obj + 0x14))(obj, pa, arg1, pa + 0xC);
     }
-}
-
-// 0x8011EDAC
-s32 QuestLogBook_HasQuest(u8* arg0) {
-    s32 id = fn_80222994(*(u8**)gSaveSystem);
-    return id != -1;
-}
-
-// 0x8011F2FC
-s32 QuestLogBook_HasNextQuestLocationString(u8* arg0) {
-    return fn_80226C2C(*(u8**)gSaveSystem) != 0;
 }
 
 }  // extern "C"

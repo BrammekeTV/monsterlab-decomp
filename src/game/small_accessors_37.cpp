@@ -4,7 +4,6 @@
 // are restored here.
 #include "types.h"
 
-extern "C" void AudioSetPaused(void*, int);                      // 0x801FF708
 extern "C" s32  UIScreen_FixupNode(s32, u8*);                    // 0x8019914C
 extern "C" s32  UIList_Realloc(u8*, void*, s32);                 // 0x80195608
 extern "C" void CharacterSetLimbPart(u8*, s32, void*);           // 0x8004CAB4
@@ -17,14 +16,13 @@ extern "C" void Challenge_PlayChatter0(void);                    // 0x80022E10
 extern "C" void Challenge_PlayChatter1(void);                    // 0x80022F28
 extern "C" void fn_801219F0(u8*, f32, f32);
 extern "C" void World_InitZoneSlot(u8*, s32, s32);
-extern "C" void RenderObject_SetTransform(u8*, u8*, u8*, u8*);
+
 extern "C" u8*  fn_8022E3DC(u8*);
 extern "C" u8*  TimeStamp_SetNow(void*);
-extern "C" void Camera_SetAspect(f32, f32);
 
 extern u8* gSaveSystem;
 extern u8 gStatsTimer[];
-extern u8* gSavedAspectPtr;
+
 extern f32 lbl_805FFD54;
 extern u8* lbl_805FAFB0;
 
@@ -36,12 +34,6 @@ extern "C" u8* fn_800505E8(u8* a3, s32 a4) { return Limb_Delete(a3 - 0x264, a4);
 
 // 0x8004E58C
 extern "C" u8* fn_8004E58C(u8* a3, s32 a4) { return Character_Delete(a3 - 0xC48, a4); }  // lint:ok Character_Delete is fn_8004B754 in the asm
-
-// 0x801FF908
-extern "C" void Audio_SetSfxSuspended(u8* a3, s32 a4) {
-    a3[0x2B9] = (u8)a4;
-    AudioSetPaused(a3, a4);
-}
 
 // 0x80199534
 extern "C" s32 fn_80199534(u8* a3) { return UIScreen_FixupNode(*(s32*)a3, a3); }  // lint:ok UIScreen_FixupNode is fn_8019914C in the asm
@@ -61,20 +53,11 @@ extern "C" void fn_801214D8(u8* a3, f32 f1, f32 f2) { fn_801219F0(a3, f1, f2); }
 // 0x80131A18
 extern "C" void fn_80131A18(u8* a3, s32 a4, s32 a5) { World_InitZoneSlot(a3, a4, a5); }
 
-// 0x801DA208
-extern "C" void RenderObjectModel_SetTransform(u8* a3, u8* a4, u8* a5, u8* a6) { RenderObject_SetTransform(a3, a4, a5, a6); }
-
 // 0x80051EFC
 extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
 
 // 0x8016E2FC
 extern "C" u8* fn_8016E2FC(void) { return TimeStamp_SetNow(gStatsTimer); }
-
-// 0x801D6780
-extern "C" void Camera_RestoreSavedAspect(void) {
-    u8* p = gSavedAspectPtr;
-    Camera_SetAspect(*(f32*)(p + 8), *(f32*)(p + 12));
-}
 
 // The next two start a chatter line when a count of the challenge object is even and above 1.
 // 0x800258C0

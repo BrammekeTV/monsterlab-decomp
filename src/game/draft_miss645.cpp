@@ -9,8 +9,7 @@
 extern "C" {
 u32   RandomU32(void);                                              // 0x80143460
 s32   Experiment_GetGrade(void* ray);                                      // 0x80070458
-u32   PadGetHeld(s32 chan);                                         // 0x801B9B98
-void  StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
+
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (MSL acos)
@@ -18,8 +17,6 @@ u8*   Stitching_PathRing_FindSegmentStart(u8* a, f32* pos, u8* obj);            
 void* Stitching_FindCamera(void);                                            // 0x800CF71C
 void  Stitching_Camera_Reset(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
 void  Stitching_Flicker_Update(u8* p, f32 x);                                    // 0x800CFDCC
-
-extern u8   gGame[];              // 0x803B53A0
 
 extern u8   gScriptCtx[];       // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel, +0x3C: flags)
 
@@ -45,24 +42,8 @@ extern f32 lbl_805FE57C;          // 0x805FE57C
 extern f32 lbl_805FE580;          // 0x805FE580
 extern f32 lbl_805FE594;          // 0x805FE594
 extern f32 lbl_805FE598;          // 0x805FE598
-extern f32 lbl_805FE830;          // 0x805FE830
-extern f32 lbl_805FE850;          // 0x805FE850
-extern f32 lbl_805FE854;          // 0x805FE854
-extern f32 lbl_805FE858;          // 0x805FE858
-extern f32 lbl_805FE860;          // 0x805FE860
-extern f32 lbl_805FE864;          // 0x805FE864
-extern f32 lbl_805FE868;          // 0x805FE868
-extern f32 lbl_805FE86C;          // 0x805FE86C
-extern f32 lbl_805FE870;          // 0x805FE870
-extern f32 lbl_805FE874;          // 0x805FE874
-extern f32 lbl_805FE878;          // 0x805FE878
-extern f32 lbl_805FE87C;          // 0x805FE87C
-extern f32 lbl_805FE880;          // 0x805FE880
 
 }
-
-extern "C++" f32 GetSign10(u8* p);              // 0x80013F70
-extern "C++" f32 GetSignFlip11(u8* p);          // 0x80013F54
 
 static const u32 kHashStapleTile01A = 0xBB2F4E0Bu;   // "staple_tile_01A"
 static const u32 kHashStapleTile02A = 0x90021DC8u;   // "staple_tile_02A"
@@ -257,120 +238,6 @@ void Stitching_SetupCamera(u8* arg0) {
     *(f32*)(entry2 + 0x70) = q2.w;
     cam2 = *(u8**)(gScriptCtx + 0x8);
     (*(VFnObjFloat*)(*(u8**)cam2 + 0x98))(cam2, lbl_805FE558);
-}
-
-// 0x800DF7C4
-// Free-look camera step: reads the pad stick, turns it into yaw/pitch deltas (or, with the other
-// held buttons, into a pan velocity), clamps yaw to +-pi and pitch to +-85 degrees, and blends
-// the pan velocity at +0x20..+0x28 toward the target.
-void FreeLookCamera_ReadInput(u8* arg0, f32 dt) {
-    f32 yawIn = lbl_805FE830;
-    f32 pitchIn = yawIn;
-    f32 pan[3];
-    pan[0] = lbl_805FE830;   // sp10
-    pan[1] = lbl_805FE830;   // sp14
-    pan[2] = lbl_805FE830;   // sp18
-    f32 sx, sy;              // stick x (spC), y (sp8)
-
-    s32 chan = *(s32*)(gScriptCtx + 0x38);
-    StickRead(chan * 16 + 0xE, &sx, &sy);
-
-    if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x10) {
-        yawIn = sx * GetSign10(gGame + 0xC448);
-        pitchIn = -sy * GetSignFlip11(gGame + 0xC448);
-    } else if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x20) {
-        pan[0] = sx;
-        pan[1] = lbl_805FE830;
-        pan[2] = sy;
-    } else if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x100) {
-        s32 xDead = 0;
-        if (sx > lbl_805FE860 && sx < lbl_805FE864) xDead = 1;
-        bool skip = false;
-        if (xDead != 0) {
-            s32 yDead = 0;
-            if (sy > lbl_805FE860 && sy < lbl_805FE864) yDead = 1;
-            if (yDead != 0) skip = true;
-        }
-        if (!skip) {
-            // Dominant stick axis becomes a +-1 step.
-            s32 stepX = 0;
-            s32 stepY = 0;
-            if (fabsf(sx) > fabsf(sy)) {
-                stepX = (sx > lbl_805FE830) ? 1 : -1;
-            } else {
-                stepY = (sy > lbl_805FE830) ? 1 : -1;
-            }
-            pan[0] = (f32)stepX + pan[0];
-            pan[1] = (f32)stepY + pan[1];
-        }
-    } else {
-        s32 xDead = 0;
-        if (sx > lbl_805FE860 && sx < lbl_805FE864) xDead = 1;
-        bool skip = false;
-        if (xDead != 0) {
-            s32 yDead = 0;
-            if (sy > lbl_805FE860 && sy < lbl_805FE864) yDead = 1;
-            if (yDead != 0) skip = true;
-        }
-        if (!skip) {
-            yawIn = sx * GetSign10(gGame + 0xC448);
-            pitchIn = -sy * GetSignFlip11(gGame + 0xC448);
-        }
-    }
-
-    f32 t = lbl_805FE870 * (dt * lbl_805FE868);
-
-    // Yaw (+0xC): add, clamp to +-2pi, wrap into +-pi, clamp again.
-    f32 yaw = *(f32*)(arg0 + 0xC) + yawIn * t;
-    *(f32*)(arg0 + 0xC) = yaw;
-    f32 y1;
-    if (yaw < lbl_805FE874) y1 = lbl_805FE874;
-    else if (yaw > lbl_805FE878) y1 = lbl_805FE878;
-    else y1 = yaw;
-    if (y1 < lbl_805FE850) y1 = y1 + lbl_805FE878;
-    else if (y1 > lbl_805FE858) y1 = y1 - lbl_805FE878;
-    f32 y2;
-    if (y1 < lbl_805FE850) y2 = lbl_805FE850;
-    else if (y1 > lbl_805FE858) y2 = lbl_805FE858;
-    else y2 = y1;
-
-    // Pitch (+0x10): add, clamp to +-(85 degrees).
-    f32 pitch = *(f32*)(arg0 + 0x10) + pitchIn * t;
-    *(f32*)(arg0 + 0xC) = y2;
-    f32 maxPitch = lbl_805FE870 * lbl_805FE86C;
-    *(f32*)(arg0 + 0x10) = pitch;
-    if (pitch >= maxPitch) pitch = maxPitch;
-    f32 p2 = pitch;
-    *(f32*)(arg0 + 0x10) = pitch;
-    f32 minPitch = lbl_805FE870 * -lbl_805FE86C;
-    if (!(p2 > minPitch)) p2 = minPitch;
-
-    f32 cur = *(f32*)(arg0 + 0x20);
-    f32 scaled0 = pan[0] * lbl_805FE87C;
-    *(f32*)(arg0 + 0x10) = p2;
-    pan[0] = scaled0;
-    f32 blend = lbl_805FE880 * dt;
-    pan[1] = pan[1] * lbl_805FE87C;
-    pan[2] = pan[2] * lbl_805FE87C;
-    if (fabsf(scaled0) < fabsf(cur)) {
-        *(f32*)(arg0 + 0x20) = scaled0;
-    } else {
-        *(f32*)(arg0 + 0x20) = blend * scaled0 + (lbl_805FE854 - blend) * cur;
-    }
-
-    cur = *(f32*)(arg0 + 0x24);
-    if (fabsf(pan[1]) < fabsf(cur)) {
-        *(f32*)(arg0 + 0x24) = pan[1];
-    } else {
-        *(f32*)(arg0 + 0x24) = blend * pan[1] + (lbl_805FE854 - blend) * cur;
-    }
-
-    cur = *(f32*)(arg0 + 0x28);
-    if (fabsf(pan[2]) < fabsf(cur)) {
-        *(f32*)(arg0 + 0x28) = pan[2];
-    } else {
-        *(f32*)(arg0 + 0x28) = blend * pan[2] + (lbl_805FE854 - blend) * cur;
-    }
 }
 
 }  // extern "C"

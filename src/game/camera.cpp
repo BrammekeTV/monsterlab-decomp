@@ -854,3 +854,272 @@ void CameraUpdate(void* camera) {
     }
 }
 }
+
+extern "C" {
+f32 sqrtf(f32 x);
+
+f32 fn_8033F1FC(f32 y, f32 x);                               // 0x8033F1FC (MSL atan2)
+
+f64 fn_8033F1F8(f64 x);                                      // 0x8033F1F8 (MSL asin)
+
+u32   PadGetHeld(s32 chan);                                         // 0x801B9B98
+
+void  StickRead(s32 channel, f32* x, f32* y);                       // 0x80147704
+
+extern f32 lbl_805FE830;          // 0x805FE830
+
+extern f32 lbl_805FE850;          // 0x805FE850
+
+extern f32 lbl_805FE854;          // 0x805FE854
+
+extern f32 lbl_805FE858;          // 0x805FE858
+
+extern f32 lbl_805FE860;          // 0x805FE860
+
+extern f32 lbl_805FE864;          // 0x805FE864
+
+extern f32 lbl_805FE868;          // 0x805FE868
+
+extern f32 lbl_805FE86C;          // 0x805FE86C
+
+extern f32 lbl_805FE870;          // 0x805FE870
+
+extern f32 lbl_805FE874;          // 0x805FE874
+
+extern f32 lbl_805FE878;          // 0x805FE878
+
+extern f32 lbl_805FE87C;          // 0x805FE87C
+
+extern f32 lbl_805FE880;          // 0x805FE880
+}
+
+extern "C++" f32 GetSign10(u8* p);              // 0x80013F70
+
+extern "C++" f32 GetSignFlip11(u8* p);          // 0x80013F54
+
+extern "C" {
+f32  cosf(f32 x);                                                    // 0x8033EC98 (MSL)
+
+f32  sinf(f32 x);                                                    // 0x8033F0A4 (MSL)
+}
+
+extern "C" void Camera_SetAspect(f32, f32);
+
+extern "C" {
+// 0x800DBBA4
+// Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
+u8* FreeLookCamera_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL && arg1 > 0) {
+        operator_delete(arg0);
+    }
+    return arg0;
+}
+
+// 0x800DF630
+// Sets arg0 from the quaternion's axis: yaw (+0xC), pitch (+0x10), then a point at arg1
+// offset by 0.8 times the axis (+0x14..+0x1C), clearing +0x20, +0x24 and +0x28.
+void FreeLookCamera_SetPose(u8* arg0, u8* arg1, u8* quat) {
+    Vec3 axis = QuatGetAxisY((const Quat*)quat);
+    f32 len2;
+    f32 len = 0.0f;
+    f32 zt;
+
+    *(f32*)(arg0 + 0xC) = fn_8033F1FC(axis.y, axis.x);
+    len2 = (axis.z * axis.z) + ((axis.x * axis.x) + (axis.y * axis.y));
+    if (len2 > 0.0f) {
+        len = sqrtf(len2);
+    }
+    if (len < 0.001f) {
+        *(f32*)(arg0 + 0x10) = 0.0f;
+        *(f32*)(arg0 + 0xC) = 0.0f;
+    } else {
+        zt = axis.z / len;
+        if (zt < -1.0f) {
+            *(f32*)(arg0 + 0x10) = -3.1415927f;
+        }
+        if (zt > 1.0f) {
+            *(f32*)(arg0 + 0x10) = 3.1415927f;
+        } else {
+            *(f32*)(arg0 + 0x10) = (f32)fn_8033F1F8((f64)zt);
+        }
+    }
+    *(f32*)(arg0 + 0x14) = *(f32*)(arg1 + 0x0) + (axis.x * 0.8f);
+    *(f32*)(arg0 + 0x18) = *(f32*)(arg1 + 0x4) + (axis.y * 0.8f);
+    *(f32*)(arg0 + 0x1C) = *(f32*)(arg1 + 0x8) + (axis.z * 0.8f);
+    *(f32*)(arg0 + 0x20) = 0.0f;
+    *(f32*)(arg0 + 0x24) = 0.0f;
+    *(f32*)(arg0 + 0x28) = 0.0f;
+}
+
+// 0x800DF7C4
+// Free-look camera step: reads the pad stick, turns it into yaw/pitch deltas (or, with the other
+// held buttons, into a pan velocity), clamps yaw to +-pi and pitch to +-85 degrees, and blends
+// the pan velocity at +0x20..+0x28 toward the target.
+void FreeLookCamera_ReadInput(u8* arg0, f32 dt) {
+    f32 yawIn = lbl_805FE830;
+    f32 pitchIn = yawIn;
+    f32 pan[3];
+    pan[0] = lbl_805FE830;   // sp10
+    pan[1] = lbl_805FE830;   // sp14
+    pan[2] = lbl_805FE830;   // sp18
+    f32 sx, sy;              // stick x (spC), y (sp8)
+
+    s32 chan = *(s32*)(gScriptCtx + 0x38);
+    StickRead(chan * 16 + 0xE, &sx, &sy);
+
+    if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x10) {
+        yawIn = sx * GetSign10(gGame + 0xC448);
+        pitchIn = -sy * GetSignFlip11(gGame + 0xC448);
+    } else if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x20) {
+        pan[0] = sx;
+        pan[1] = lbl_805FE830;
+        pan[2] = sy;
+    } else if (PadGetHeld(*(s32*)(gScriptCtx + 0x38)) & 0x100) {
+        s32 xDead = 0;
+        if (sx > lbl_805FE860 && sx < lbl_805FE864) xDead = 1;
+        bool skip = false;
+        if (xDead != 0) {
+            s32 yDead = 0;
+            if (sy > lbl_805FE860 && sy < lbl_805FE864) yDead = 1;
+            if (yDead != 0) skip = true;
+        }
+        if (!skip) {
+            // Dominant stick axis becomes a +-1 step.
+            s32 stepX = 0;
+            s32 stepY = 0;
+            if (fabsf(sx) > fabsf(sy)) {
+                stepX = (sx > lbl_805FE830) ? 1 : -1;
+            } else {
+                stepY = (sy > lbl_805FE830) ? 1 : -1;
+            }
+            pan[0] = (f32)stepX + pan[0];
+            pan[1] = (f32)stepY + pan[1];
+        }
+    } else {
+        s32 xDead = 0;
+        if (sx > lbl_805FE860 && sx < lbl_805FE864) xDead = 1;
+        bool skip = false;
+        if (xDead != 0) {
+            s32 yDead = 0;
+            if (sy > lbl_805FE860 && sy < lbl_805FE864) yDead = 1;
+            if (yDead != 0) skip = true;
+        }
+        if (!skip) {
+            yawIn = sx * GetSign10(gGame + 0xC448);
+            pitchIn = -sy * GetSignFlip11(gGame + 0xC448);
+        }
+    }
+
+    f32 t = lbl_805FE870 * (dt * lbl_805FE868);
+
+    // Yaw (+0xC): add, clamp to +-2pi, wrap into +-pi, clamp again.
+    f32 yaw = *(f32*)(arg0 + 0xC) + yawIn * t;
+    *(f32*)(arg0 + 0xC) = yaw;
+    f32 y1;
+    if (yaw < lbl_805FE874) y1 = lbl_805FE874;
+    else if (yaw > lbl_805FE878) y1 = lbl_805FE878;
+    else y1 = yaw;
+    if (y1 < lbl_805FE850) y1 = y1 + lbl_805FE878;
+    else if (y1 > lbl_805FE858) y1 = y1 - lbl_805FE878;
+    f32 y2;
+    if (y1 < lbl_805FE850) y2 = lbl_805FE850;
+    else if (y1 > lbl_805FE858) y2 = lbl_805FE858;
+    else y2 = y1;
+
+    // Pitch (+0x10): add, clamp to +-(85 degrees).
+    f32 pitch = *(f32*)(arg0 + 0x10) + pitchIn * t;
+    *(f32*)(arg0 + 0xC) = y2;
+    f32 maxPitch = lbl_805FE870 * lbl_805FE86C;
+    *(f32*)(arg0 + 0x10) = pitch;
+    if (pitch >= maxPitch) pitch = maxPitch;
+    f32 p2 = pitch;
+    *(f32*)(arg0 + 0x10) = pitch;
+    f32 minPitch = lbl_805FE870 * -lbl_805FE86C;
+    if (!(p2 > minPitch)) p2 = minPitch;
+
+    f32 cur = *(f32*)(arg0 + 0x20);
+    f32 scaled0 = pan[0] * lbl_805FE87C;
+    *(f32*)(arg0 + 0x10) = p2;
+    pan[0] = scaled0;
+    f32 blend = lbl_805FE880 * dt;
+    pan[1] = pan[1] * lbl_805FE87C;
+    pan[2] = pan[2] * lbl_805FE87C;
+    if (fabsf(scaled0) < fabsf(cur)) {
+        *(f32*)(arg0 + 0x20) = scaled0;
+    } else {
+        *(f32*)(arg0 + 0x20) = blend * scaled0 + (lbl_805FE854 - blend) * cur;
+    }
+
+    cur = *(f32*)(arg0 + 0x24);
+    if (fabsf(pan[1]) < fabsf(cur)) {
+        *(f32*)(arg0 + 0x24) = pan[1];
+    } else {
+        *(f32*)(arg0 + 0x24) = blend * pan[1] + (lbl_805FE854 - blend) * cur;
+    }
+
+    cur = *(f32*)(arg0 + 0x28);
+    if (fabsf(pan[2]) < fabsf(cur)) {
+        *(f32*)(arg0 + 0x28) = pan[2];
+    } else {
+        *(f32*)(arg0 + 0x28) = blend * pan[2] + (lbl_805FE854 - blend) * cur;
+    }
+}
+
+// 0x800DFC44
+// Moves the object along its velocity rotated by the orientation quaternion (q * v * q^-1) and
+// writes the facing vector (arg2) and the point 0.8 units behind the new position (arg1).
+s32 FreeLookCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 farg0) {
+    f32 q[4];
+    f32 up[3];
+    f32 v[3];
+
+    FreeLookCamera_ReadInput(arg0, farg0);
+    f32 sy = sinf(*(f32*)(arg0 + 0xC));
+    f32 cy = cosf(*(f32*)(arg0 + 0xC));
+    f32 sp = sinf(*(f32*)(arg0 + 0x10));
+    f32 cp = cosf(*(f32*)(arg0 + 0x10));
+    arg2[2] = sp;
+    arg2[0] = cy * cp;
+    arg2[1] = sy * cp;
+    v[0] = *(f32*)(arg0 + 0x20) * farg0;
+    v[1] = *(f32*)(arg0 + 0x24) * farg0;
+    v[2] = *(f32*)(arg0 + 0x28) * farg0;
+    up[0] = 0.0f;
+    up[1] = 0.0f;
+    up[2] = 1.0f;
+    fn_801458B0(q, arg2, up);
+
+    f32 qx = q[0], qy = q[1], qz = q[2], qw = q[3];
+    f32 vx = v[0], vy = v[1], vz = v[2];
+    f32 nx = -qx, ny = -qy, nz = -qz;
+    // t = q * (v, 0)
+    f32 A = ((qy * vz) + ((qw * vx) + (qx * 0.0f))) - (qz * vy);
+    f32 B = (qz * vx) + ((qy * 0.0f) + ((qw * vy) - (qx * vz)));
+    f32 C = (qz * 0.0f) + (((qw * vz) + (qx * vy)) - (qy * vx));
+    f32 D = (((qw * 0.0f) - (qx * vx)) - (qy * vy)) - (qz * vz);
+    // r = t * conj(q)
+    f32 X = ((B * nz) + ((D * nx) + (A * qw))) - (C * ny);
+    f32 Y = (C * nx) + ((B * qw) + ((D * ny) - (A * nz)));
+    f32 Z = (C * qw) + (((D * nz) + (A * ny)) - (B * nx));
+
+    f32 px = *(f32*)(arg0 + 0x14) + X;
+    f32 py = *(f32*)(arg0 + 0x18) + Y;
+    f32 pz = *(f32*)(arg0 + 0x1C) + Z;
+    *(f32*)(arg0 + 0x18) = py;
+    *(f32*)(arg0 + 0x14) = px;
+    *(f32*)(arg0 + 0x1C) = pz;
+    arg1[0] = px - arg2[0] * 0.8f;
+    arg1[1] = py - arg2[1] * 0.8f;
+    arg1[2] = pz - arg2[2] * 0.8f;
+    return 1;
+}
+}
+
+// 0x801CB938
+extern "C" s32 Camera_GetCurrent(void) { return *(s32*)&gCurrentCamera; }
+
+// 0x801D6780
+extern "C" void Camera_RestoreSavedAspect(void) {
+    u8* p = gSavedAspectPtr;
+    Camera_SetAspect(*(f32*)(p + 8), *(f32*)(p + 12));
+}

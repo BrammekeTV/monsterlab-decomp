@@ -188,22 +188,6 @@ BOOL fn_800E6BD4(void) {
     return r;
 }
 
-// 0x800F6B00
-// Sends the pause event to every exploration character (gGame + 0x140, 0x20 slots) that is an
-// ordinary character, has flag 0x10 on its definition and is not already paused (+0x895).
-void PauseAllExplorationCharacters(void) {
-    u8** slot = (u8**)(gGame + 0x140);
-    for (s32 i = 0; i < 0x20; i++, slot++) {
-        u8* ch = *slot;
-        if (ch != NULL && (*(VFnThisS32*)(*(u8**)ch + 0x4C))(ch) == 0) {
-            u8* c = *slot;
-            if ((*(u32*)(*(u8**)(c + 0x4) + 0x1C) & 0x10) && *(u8*)(c + 0x895) == 0) {
-                EventSend(gEventMgr, c, NULL, 0x4F9213C1u, 0, 0, 0, 0);
-            }
-        }
-    }
-}
-
 // 0x800F6BBC
 // Sends the resume event to every exploration character with flag 0x10: the "move on" event when
 // it has no path or is not at a waypoint, the "wait" event when it has a path but is not at one.

@@ -22,26 +22,6 @@ void fn_8014E3EC(s32 n);                                                  // 0x8
 u32  fn_8014EACC(void* a3, s32 a4, s32 a5, s32 a6);                       // 0x8014EACC
 void  fn_80151644(s32 a, s32 b, u8* quad);                                 // 0x80151644
 s32  DisplayList_BytesWritten(void* p);                                                // 0x8015BA30
-void fn_8015D660(void);                                                   // 0x8015D660
-void GXSetVtxDesc(s32 a, s32 b);                                           // 0x8024A3A4
-void GXClearVtxDesc(void);                                                   // 0x8024A7E4
-void GXSetVtxAttrFmt(s32 a, s32 b, s32 c, s32 d, s32 e);                      // 0x8024A818
-void GXInvalidateVtxCache(void);                                                   // 0x8024AC3C
-void GXBegin(s32 a, s32 b, s32 c);                                    // 0x8024B974
-void GXSetDispCopySrc(s32 x, s32 y, s32 w, s32 h);                             // 0x8024BBE4
-void GXSetDispCopyDst(s32 w, u32 h);                                           // 0x8024BC24
-u32  GXSetDispCopyYScale(f32 yScale);                                             // 0x8024BC90
-void GXSetCopyClear(u8* color, u32 z);                                       // 0x8024BD5C
-void GXSetCopyFilter(u32 aa, u8* pattern, s32 vf, u8* vfilter);               // 0x8024BDD4
-void fn_8024BFB8(s32 a);                                                  // 0x8024BFB8
-void GXCopyDisp(void* fb, s32 clear);                                    // 0x8024BFCC
-void GXInvalidateTexAll(void);                                                   // 0x8024CB00
-void GXSetColorUpdate(s32 a);                                                  // 0x8024DF28
-void GXSetZMode(s32 a, s32 b, s32 c);                                    // 0x8024DF80
-void GXSetPixelFmt(s32 a, s32 b);                                           // 0x8024DFE4
-void GXSetDither(u32 a);                                                  // 0x8024E08C
-void GXSetViewport(f32 left, f32 top, f32 w, f32 h, f32 nearZ, f32 farZ);   // 0x8024E48C
-void GXSetScissor(s32 x, s32 y, s32 w, s32 h);                             // 0x8024E4B8
 
 extern u8   lbl_804010A8[];         // 0x804010A8 (base matrix)
 extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
@@ -49,7 +29,7 @@ extern u8   gTexAddressTable[];         // 0x80348950 (texture address table, 0x
 extern u8   lbl_80348A10[];         // 0x80348A10
 extern u32  gTexFormatTable[];         // 0x80348AD0
 extern u8   gTexParamEntries[];         // 0x803765A0 (7-byte texture parameter entries)
-extern u8   lbl_8040AE48[];         // 0x8040AE48 (display copy settings)
+
 extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
 extern s32  gCachedTlutIndex[8];        // 0x8040AE10
 extern s32  gViewportIndex;         // 0x805FB4BC
@@ -59,15 +39,15 @@ extern s32  gFrameBudget;           // 0x805FB4C8
 extern s32  sRendDLBytesLeft;           // 0x805FB4CC
 extern u8*  sRendDLCursor;           // 0x805FB4D0
 extern s32  lbl_805FB500;           // 0x805FB500
-extern s32  lbl_805FB504;           // 0x805FB504
+
 extern s32  lbl_805FB508;           // 0x805FB508
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern s32  gGXShadowWord;           // 0x805FB514 (GX shadow word)
-extern void* gFrameBuffers[];        // 0x805FB538 (frame buffer pointers)
+
 extern s32  lbl_805FB598;           // 0x805FB598
 extern s32  lbl_805F921C;           // 0x805F921C
-extern u8   gCopyVerticalFilter[];         // 0x805F9254 (copy vertical filter)
+
 }
 
 // Writes one BP register command (opcode 0x61) through the write-gather pipe.
@@ -634,69 +614,6 @@ void fn_8015A5A4(u8* p, s32 a) {
         default: p[0x10] = 6; break;
         }
         p[0x11] = 0;
-    }
-}
-
-// 0x8015BBC0
-// Resets the GX state for a frame: viewport/scissor to the display size, display copy source and
-// destination, copy filter, and (when clear != 0) the copy clear color and the three frame buffer
-// clears. Also streams 27 zero words to the FIFO (matrix reset).
-void Rend_ResetFrameState(s32 clear) {
-    fn_8015D660();
-    GXClearVtxDesc();
-    GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-    GXSetVtxAttrFmt(0, 0xA, 0, 4, 0);
-    GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
-    GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-    f32 zero = 0.0f;
-    GXSetViewport(zero, zero, (f32)U16(lbl_8040AE48, 4), (f32)U16(lbl_8040AE48, 6), zero, 1.0f);
-    GXSetScissor(0, 0, U16(lbl_8040AE48, 4), U16(lbl_8040AE48, 6));
-    u16 yScale = (u16)GXSetDispCopyYScale(1.0f);
-    GXSetDispCopySrc(0, 0, U16(lbl_8040AE48, 4), U16(lbl_8040AE48, 6));
-    GXSetDispCopyDst(U16(lbl_8040AE48, 4), yScale);
-    GXSetCopyFilter(lbl_8040AE48[0x19], lbl_8040AE48 + 0x1A, 0, gCopyVerticalFilter);
-    fn_8024BFB8(0);
-    s32 a;
-    switch (lbl_805FB500) {
-    case 1: a = 1; break;
-    case 2: a = 2; break;
-    case 3: a = 3; break;
-    case 4: a = 4; break;
-    case 5: a = 7; break;
-    default: a = 0; break;
-    }
-    s32 b;
-    switch ((u32)lbl_805FB508) {
-    case 8:  b = 1; break;
-    case 16: b = 2; break;
-    case 24: b = 3; break;
-    default: b = 0; break;
-    }
-    GXSetPixelFmt(a, b);
-    GXSetDither((u8)lbl_805FB504);
-    GXSetVtxDesc(9, 1);
-    GXSetVtxDesc(0xA, 1);
-    GXSetVtxDesc(0xB, 1);
-    GXSetVtxDesc(0xD, 1);
-    GXInvalidateVtxCache();
-    GXInvalidateTexAll();
-    GXBegin(0x90, 0, 3);
-    for (s32 i = 0; i < 6; i++) GXWGFifo._f32 = 0.0f;
-    GXWGFifo._u32 = 0;
-    for (s32 i = 0; i < 8; i++) GXWGFifo._f32 = 0.0f;
-    GXWGFifo._u32 = 0;
-    for (s32 i = 0; i < 8; i++) GXWGFifo._f32 = 0.0f;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._f32 = 0.0f;
-    GXWGFifo._f32 = 0.0f;
-    if (clear != 0) {
-        u8 color[4] = {0, 0, 0, 0};
-        GXSetCopyClear(color, 0xFFFFFF);
-        GXSetZMode(1, 3, 1);
-        GXSetColorUpdate(1);
-        GXCopyDisp(gFrameBuffers[0], 1);
-        GXCopyDisp(gFrameBuffers[0], 1);
-        GXCopyDisp(gFrameBuffers[1], 1);
     }
 }
 

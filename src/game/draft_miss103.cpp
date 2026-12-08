@@ -9,16 +9,13 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" s32 gScreenWidth;         // 0x805F9388
-extern "C++" s32 gScreenHeight;        // 0x805F938C
-
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 
 extern "C" {
 u8* GetGlobalSettings(void);
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);
-u32 OSGetTick(void);
+
 int SysSprintf(char* buf, const char* fmt, ...);
 void* EventPost(s32 id, void* sender);
 void FriendListSort(BOOL a0);
@@ -45,11 +42,6 @@ s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info);   // 0x801223C0
 u8* fn_801ED684(u8* handle);
 f64 fn_8033F1F8(f64 x);   // 0x8033F1F8, takes the ratio in f1, returns an angle in f1
 f32 fn_8033F1FC(f32 y, f32 x);
-u32 Crc32Update(s32 seed, void* data, u32 len);
-void MoviePacketBuf_Reset(u8* buf);
-u8* MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);
-void fn_801F5E48(void* a, s32 b);
-void fn_801F5E4C(void* a, s32 b);
 
 extern u8 gWorldState[];
 extern u8 gScriptCtx[];
@@ -68,31 +60,15 @@ extern const char gStrClient[];   // "Client"
 extern const char gStrServer[];   // "Server"
 extern u8 lbl_803E6C20[];
 extern u8 gParticleEffectMgr[];
-extern u8 gPacketRing[];
-extern s32 lbl_804FB698[];
-extern u8 gMovieLock[];
-extern f32 gHomeButtonIconQuad[];   // quad corners (4 x,y pairs)
-extern f32 gHomeButtonIconTransform[];   // 3x4 transform
-extern u8 lbl_805F98B8[];
 
-extern f32 gEventMgrTimeStep;
-extern u8* lbl_805FB95C;
 extern void* lbl_805FB964;
 extern s32 lbl_805FB970;
 extern s32 lbl_805FB974;
-extern s32 lbl_805FB990;
-extern f32 lbl_805FB99C;
-extern s32 gLockDepth;
-extern u32 lbl_805FB9E4;
-extern s32 lbl_805FB9E8;
-extern s32 gHomeButtonIconFadeState;
-extern u32 gHomeButtonIconFadeStart;
-extern u8* lbl_805FBA78;
-extern u8 gHomeButtonIconFade;
+
 }
 
 typedef s32 (*MovieFn0)(void*);
-typedef s32 (*MovieFnSend)(void*, void*, s32);
+
 typedef void (*CamFloatFn)(void*, f32);
 
 static u8* CamObj(void) { return *(u8**)(gScriptCtx + 0x4); }
@@ -103,20 +79,6 @@ static s32 SettingsEntityTotal(void) {
     s32 sum = 0;
     for (s32 off = 0x34; off <= 0x64; off += 4) sum += *(s32*)(g + off);
     return sum;
-}
-
-// Ring-buffer membership test used by the movie packet queue (head at +8, tail at +0xC,
-// capacity at +0x10 of gPacketRing): true when idx lies between head and tail, wrapping.
-static s32 RingContains(s32 head, s32 tail, s32 cap, s32 idx) {
-    if (idx < 0 || idx >= cap) return 0;
-    s32 v = idx;
-    if (tail < head) {
-        if (idx <= tail) v = idx + cap;
-        tail += cap;
-    }
-    if (head > v) return 0;
-    if (v > tail) return 0;
-    return 1;
 }
 
 // Input-source value helpers (dead zone 0.005): positive-only, negative-only, and dead-zoned.
@@ -456,143 +418,6 @@ void RenderObject_SetTransform(u8* obj, u8* pos, u8* scale, u8* quat) {
     *(f32*)(dest + 0x24) = tx;
     *(f32*)(dest + 0x28) = ty;
     *(f32*)(dest + 0x2C) = tz;
-}
-
-// 0x801F401C
-// Movie player: flushes the queued 0x400-byte packets to the player (vtable slot 0x18), at most
-// three stale ones per call, and sends a freshly built command packet when pending.
-void Movie_FlushPackets(void) {
-    u32 packet[0x100];
-    u8* buf = (u8*)packet;
-    s32 sent;
-    u8* cur;
-
-    if (lbl_805FB970 == 0) return;
-    if (lbl_805FB974 == 0) return;
-    if ((*(MovieFn0*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) == 0) return;
-
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 3);
-    gLockDepth = gLockDepth + 1;
-
-    s32 head = *(s32*)(gPacketRing + 0x8);
-    s32 tail = *(s32*)(gPacketRing + 0xC);
-    s32 cap = *(s32*)(gPacketRing + 0x10);
-    if (RingContains(head, tail, cap, head)) cur = *(u8**)(gPacketRing + 0x14) + (head << 10);
-    else cur = NULL;
-
-    sent = 0;
-    s32 timeStep = (s32)gEventMgrTimeStep;
-    if ((f32)(timeStep - lbl_805FB9E8) >= 1.0f) {
-        lbl_805FB9E4 = 0;
-        lbl_805FB9E8 = timeStep;
-    }
-
-    if (lbl_805FB990 != 0 && lbl_805FB9E4 < 9u) {
-        MoviePacketBuf_Reset(buf);
-        s32* src = lbl_804FB698;
-        for (u32 i = 0; i < (u32)lbl_805FB990; i++) {
-            u8* cmd = MoviePacketBuf_Append(buf, 0x7E, 0, 0, 0, 0);
-            if (cmd != NULL) *(s32*)(cmd + 0x4) = *src;
-            src++;
-        }
-        lbl_805FB990 = 0;
-        *(u32*)(buf + 0x4) = 0;
-        *(u32*)(buf + 0x0) = Crc32Update(0, buf + 0x18, *(u32*)(buf + 0x10) - 0x18);
-        (*(MovieFnSend*)(*(u8**)lbl_805FB964 + 0x18))(lbl_805FB964, buf, *(s32*)(buf + 0x10));
-    }
-
-    while (cur != NULL && cur != lbl_805FB95C && lbl_805FB9E4 < 9u) {
-        if ((lbl_805FB99C > 0.15f + *(f32*)(cur + 0x8) && sent < 3) || *(f32*)(cur + 0x8) < 0.0f) {
-            *(f32*)(cur + 0x8) = lbl_805FB99C;
-            (*(MovieFnSend*)(*(u8**)lbl_805FB964 + 0x18))(lbl_805FB964, cur, *(s32*)(cur + 0x10));
-            sent++;
-        }
-        u8* base = *(u8**)(gPacketRing + 0x14);
-        s32 tl = *(s32*)(gPacketRing + 0xC);
-        s32 idx = (s32)(cur - base) / 1024;
-        if (idx == tl) {
-            cur = NULL;
-        } else {
-            s32 cp = *(s32*)(gPacketRing + 0x10);
-            s32 next = (idx + 1) % cp;
-            if (RingContains(*(s32*)(gPacketRing + 0x8), tl, cp, next)) cur = base + (next << 10);
-            else cur = NULL;
-        }
-    }
-
-    gLockDepth = gLockDepth - 1;
-    if (gLockDepth == 0) fn_801F5E48(gMovieLock, 3);
-}
-
-// 0x801FCA38
-// Starts the fade/zoom widget once: records the tick, clamps the centre (x, y) so the sprite
-// (size read from the u16 pair at +4/+6 of lbl_805FBA78) stays inside the 82.4% x 78.8% safe area,
-// and fills the 3x4 transform at gHomeButtonIconTransform and the four corners at gHomeButtonIconQuad.
-// Returns 1 when started, 0 when already running or not ready.
-s32 HomeButtonIcon_Show(f32 x, f32 y) {
-    if (gHomeButtonIconFadeState != 0 || lbl_805FBA78 == NULL || lbl_805F98B8[0] == 0) return 0;
-    gHomeButtonIconFadeState = 1;
-    gHomeButtonIconFadeStart = OSGetTick();
-    gHomeButtonIconFade = 0;
-
-    u16 sizeW = *(u16*)(lbl_805FBA78 + 0x4);
-    u16 sizeH = *(u16*)(lbl_805FBA78 + 0x6);
-    f32 halfW = (f32)(sizeW >> 1);
-    f32 halfH = (f32)(sizeH >> 1);
-    f32 screenW = (f32)gScreenWidth;
-    f32 screenH = (f32)gScreenHeight;
-    f32 marginX = (screenW - 0.824f * screenW) * 0.5f;
-    f32 marginY = (screenH - 0.788f * screenH) * 0.5f;
-
-    f32 minX = marginX + halfW;
-    if (x < minX) {
-        x = minX;
-    } else {
-        f32 maxX = (screenW - marginX) - halfW;
-        if (x > maxX) x = maxX;
-    }
-    f32 minY = marginY + halfH;
-    if (y < minY) {
-        y = minY;
-    } else {
-        f32 maxY = (screenH - marginY) - halfH;
-        if (y > maxY) y = maxY;
-    }
-
-    f32 left = x - halfW;
-    f32 top = y - halfH;
-    f32 h16 = (f32)sizeH;
-    f32 w16 = (f32)sizeW;
-    f32 zero = 0.0f;
-    f32 one = 1.0f;
-    f32 z8 = zero * one;
-    f32 z4 = zero * h16;
-    f32 zC = zero * w16;
-    f32 right = x + halfW;
-    f32 bottom = y + halfH;
-
-    gHomeButtonIconTransform[0] = one * w16;
-    gHomeButtonIconTransform[1] = z4;
-    gHomeButtonIconTransform[2] = z8;
-    gHomeButtonIconTransform[3] = zC;
-    gHomeButtonIconTransform[4] = one * h16;
-    gHomeButtonIconTransform[5] = z8;
-    gHomeButtonIconTransform[6] = zC;
-    gHomeButtonIconTransform[7] = z4;
-    gHomeButtonIconTransform[8] = one * one;
-    gHomeButtonIconTransform[9] = zC + left;
-    gHomeButtonIconTransform[10] = z4 + top;
-    gHomeButtonIconTransform[11] = z8 + zero;
-
-    gHomeButtonIconQuad[0] = left;
-    gHomeButtonIconQuad[1] = top;
-    gHomeButtonIconQuad[2] = right;
-    gHomeButtonIconQuad[3] = top;
-    gHomeButtonIconQuad[4] = right;
-    gHomeButtonIconQuad[5] = bottom;
-    gHomeButtonIconQuad[6] = left;
-    gHomeButtonIconQuad[7] = bottom;
-    return 1;
 }
 
 }  // extern "C"

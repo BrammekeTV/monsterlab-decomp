@@ -5,9 +5,7 @@
 
 extern "C++" u8 gGame[];                        // 0x803B53A0
 
-extern "C++" void* gEventMgr;                   // 0x805FB6C8
 extern "C++" f32 gDebrisVolumeUnit;             // 0x805FB2DC
-extern "C++" u8* gEventTargetList;                  // world/event block pointer
 
 extern "C++" u8 lbl_805FB210;                   // flag byte
 extern "C++" s32 lbl_805FB2D8;                  // counter
@@ -28,7 +26,6 @@ extern const char lbl_80375950[];               // SysSprintf format string
 extern "C" {
 
 int  SysSprintf(char* buf, const char* fmt, ...);
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
 
 void fn_801F5528(void);
 
@@ -99,35 +96,6 @@ s32 Debris_AddVolume(u8* p) {
     }
     lbl_805FB2D8 = lbl_805FB2D8 + 1;
     return 1;
-}
-
-// Queues event 0x7E57AD29 for the entry at world+count*4 (count at +0x104, max 0x40), then sets the
-// count to 0x40.
-static void SendQueuedEvent(u8* world) {
-    s32 count = *(s32*)(world + 0x104);
-    if (count >= 0x40) return;
-    void* target = (void*)(uintptr_t)*(u32*)(world + count * 4);
-    EventSend(gEventMgr, target, NULL, 0x7E57AD29u, 0, 0, 1, 1);
-    *(s32*)(world + 0x104) = 0x40;
-}
-
-// 0x8012660C
-void WiiSelector_SetPaused(s32 v) {
-    u8* world = gEventTargetList;
-    *(s32*)(world + 0x14C) = v;
-    if (v == 0) return;
-    SendQueuedEvent(world);
-}
-
-// 0x80126684
-void WiiSelector_SetActive(s32 v) {
-    u8* world = gEventTargetList;
-    *(s32*)(world + 0x148) = v;
-    if (v != 0) {
-        *(s32*)(world + 0x14C) = 0;
-        return;
-    }
-    SendQueuedEvent(world);
 }
 
 // 0x80129438

@@ -11,7 +11,7 @@ extern u8  lbl_805FB2A8;
 extern u8  lbl_805FB444;
 extern s32 gViewportWidth;
 extern s32 gViewportHeight;
-extern void* gCurrentCamera;
+
 extern u8  lbl_805FBBA0[];
 
 extern f32 lbl_805FE47C;
@@ -25,8 +25,7 @@ extern u8* lbl_805FB95C;
 extern s32 gHomeButtonIconFadeState;
 extern s32 lbl_805FB978;
 extern s32 lbl_805FB97C;
-extern u8  gDvdReadPending[];
-extern u8  gDvdReadResult[];
+
 extern u32 lbl_805F98E0;
 extern "C" u8  gSysExitEnabled[];
 
@@ -47,9 +46,6 @@ extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
 
 // 0x80156A88
 extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
-
-// 0x801CB938
-extern "C" s32 Camera_GetCurrent(void) { return *(s32*)&gCurrentCamera; }
 
 // 0x80208CE8
 extern "C" u8* fn_80208CE8(void) { return *(u8**)lbl_805FBBA0; }
@@ -93,12 +89,6 @@ extern "C" void fn_801F5794(s32 a3) {
 
 // 0x801F57A4
 extern "C" void fn_801F57A4(s32 a3) { lbl_805FB97C = a3; }
-
-// 0x80146B18
-extern "C" void DvdStream_ReadCallback(s32 a3) {
-    *(s32*)gDvdReadResult = a3;
-    *(s32*)gDvdReadPending = 0;
-}
 
 // The first argument is not used.
 // 0x801FFC50

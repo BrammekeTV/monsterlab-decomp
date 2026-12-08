@@ -132,35 +132,4 @@ void fn_8010A678(void) {
     }
 }
 
-// 0x8010B200
-// Walks the segment list at arg1 (base +0, count +4, total +8) with distance farg0 scaled by
-// the total, and writes the interpolated point into arg0 (stride 0x1C, duration at +0x18).
-void SegmentPath_GetPointAt(f32* arg0, u8* arg1, f32 farg0) {
-    f32 total = *(f32*)(arg1 + 0x8);
-    s32 count = *(s32*)(arg1 + 0x4);
-    u8* base = *(u8**)arg1;
-
-    f32 t = farg0 * total;
-    s32 n = 0;
-    for (s32 i = 0; i < count; i++) {
-        f32 d = *(f32*)(base + i * 0x1C + 0x18);
-        if (t < d) {
-            break;
-        }
-        t -= d;
-        n++;
-    }
-    if (n == count) {
-        n--;
-        t = *(f32*)(base + n * 0x1C + 0x18);
-    }
-
-    u8* e = base + n * 0x1C;
-    f32 dur = *(f32*)(e + 0x18);
-    f32 f = t / dur;
-    arg0[0] = *(f32*)(e + 0x0) + *(f32*)(e + 0xC) * f;
-    arg0[1] = *(f32*)(e + 0x4) + *(f32*)(e + 0x10) * f;
-    arg0[2] = *(f32*)(e + 0x8) + *(f32*)(e + 0x14) * f;
-}
-
 }  // extern "C"

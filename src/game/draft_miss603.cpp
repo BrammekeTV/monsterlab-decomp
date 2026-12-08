@@ -6,7 +6,7 @@
 extern "C" {
 
 u32 RandomU32(void);                                         // 0x80143460
-void TextureRelease(void* tex);                              // 0x80184028
+
 f32 cosf(f32 x);
 f32 sinf(f32 x);
 f32 sqrtf(f32 x);
@@ -20,19 +20,11 @@ s32 MysticBrewProjectile_IsOutOfRange(u8* item, const f32* vec);                
 void fn_800BF158(u8* item);                                  // 0x800BF158
 void MysticBrewZones_Update(u8* p, f32 dt);                                      // 0x800BFF64
 
-s32 IdNameRecord_Reset(void* h);                                    // 0x801098DC
-s32 fn_80109A0C(void* h);                                    // 0x80109A0C
 void fn_801458B0(f32* quat, f32* a, f32* b);                 // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 
-f32 fn_8033F1FC(f32 y, f32 x);                               // 0x8033F1FC (MSL atan2)
-f64 fn_8033F1F8(f64 x);                                      // 0x8033F1F8 (MSL asin)
-
 extern u8 lbl_805FB1A1;         // 0x805FB1A1
 
-extern u8* lbl_805FB298;        // 0x805FB298
-extern u8* lbl_805FB29C;        // 0x805FB29C
-extern u8* lbl_805FB2A0;        // 0x805FB2A0
 extern u8 lbl_805FBAD4;         // 0x805FBAD4
 extern u8 lbl_805FBAD5;         // 0x805FBAD5
 extern f32 lbl_805FBAD8;        // 0x805FBAD8
@@ -153,118 +145,6 @@ void fn_800DD3D4(u8* arg0, u8* arg1, u8* arg2) {
     vz[2] = 1.0f;
     fn_801458B0((f32*)(arg0 + 0x1A0), (f32*)(arg0 + 0x194), vz);
     lbl_805FB1A1 = 1;
-}
-
-// 0x800DF630
-// Sets arg0 from the quaternion's axis: yaw (+0xC), pitch (+0x10), then a point at arg1
-// offset by 0.8 times the axis (+0x14..+0x1C), clearing +0x20, +0x24 and +0x28.
-void FreeLookCamera_SetPose(u8* arg0, u8* arg1, u8* quat) {
-    Vec3 axis = QuatGetAxisY((const Quat*)quat);
-    f32 len2;
-    f32 len = 0.0f;
-    f32 zt;
-
-    *(f32*)(arg0 + 0xC) = fn_8033F1FC(axis.y, axis.x);
-    len2 = (axis.z * axis.z) + ((axis.x * axis.x) + (axis.y * axis.y));
-    if (len2 > 0.0f) {
-        len = sqrtf(len2);
-    }
-    if (len < 0.001f) {
-        *(f32*)(arg0 + 0x10) = 0.0f;
-        *(f32*)(arg0 + 0xC) = 0.0f;
-    } else {
-        zt = axis.z / len;
-        if (zt < -1.0f) {
-            *(f32*)(arg0 + 0x10) = -3.1415927f;
-        }
-        if (zt > 1.0f) {
-            *(f32*)(arg0 + 0x10) = 3.1415927f;
-        } else {
-            *(f32*)(arg0 + 0x10) = (f32)fn_8033F1F8((f64)zt);
-        }
-    }
-    *(f32*)(arg0 + 0x14) = *(f32*)(arg1 + 0x0) + (axis.x * 0.8f);
-    *(f32*)(arg0 + 0x18) = *(f32*)(arg1 + 0x4) + (axis.y * 0.8f);
-    *(f32*)(arg0 + 0x1C) = *(f32*)(arg1 + 0x8) + (axis.z * 0.8f);
-    *(f32*)(arg0 + 0x20) = 0.0f;
-    *(f32*)(arg0 + 0x24) = 0.0f;
-    *(f32*)(arg0 + 0x28) = 0.0f;
-}
-
-// 0x8011AAC0
-// Releases the texture and handle references held by each 0x60-byte record (count at +0x25A4).
-void PartsBook_Close(u8* arg0) {
-    s32 i;
-    u8* rec = arg0;
-    lbl_805FB298 = NULL;
-    lbl_805FB29C = NULL;
-    lbl_805FB2A0 = NULL;
-    for (i = 0; i < *(s32*)(arg0 + 0x25A4); i++) {
-        u8* t;
-        void* h;
-
-        t = *(u8**)(rec + 0x1C);
-        if (t != NULL) {
-            s32 rc = *(s32*)(t + 0x24) - 1;
-            *(s32*)(t + 0x24) = rc;
-            if (rc == 0) {
-                TextureRelease(t);
-            }
-            *(u8**)(rec + 0x1C) = NULL;
-        }
-
-        h = *(void**)(rec + 0x20);
-        if (h != NULL) {
-            if (fn_80109A0C(h) == 0) {
-                IdNameRecord_Reset(h);
-            } else {
-                s32 rc = *(s32*)((u8*)h + 0x24) - 1;
-                *(s32*)((u8*)h + 0x24) = rc;
-                if (rc == 0) {
-                    TextureRelease(h);
-                }
-            }
-            *(void**)(rec + 0x20) = NULL;
-        }
-
-        t = *(u8**)(rec + 0x2C);
-        if (t != NULL) {
-            s32 rc = *(s32*)(t + 0x24) - 1;
-            *(s32*)(t + 0x24) = rc;
-            if (rc == 0) {
-                TextureRelease(t);
-            }
-            *(u8**)(rec + 0x2C) = NULL;
-        }
-
-        h = *(void**)(rec + 0x30);
-        if (h != NULL) {
-            if (fn_80109A0C(h) == 0) {
-                IdNameRecord_Reset(h);
-            }
-            *(void**)(rec + 0x30) = NULL;
-        }
-
-        t = *(u8**)(rec + 0x38);
-        if (t != NULL) {
-            s32 rc = *(s32*)(t + 0x24) - 1;
-            *(s32*)(t + 0x24) = rc;
-            if (rc == 0) {
-                TextureRelease(t);
-            }
-            *(u8**)(rec + 0x38) = NULL;
-        }
-
-        h = *(void**)(rec + 0x3C);
-        if (h != NULL) {
-            if (fn_80109A0C(h) == 0) {
-                IdNameRecord_Reset(h);
-            }
-            *(void**)(rec + 0x3C) = NULL;
-        }
-
-        rec += 0x60;
-    }
 }
 
 // 0x801CA624

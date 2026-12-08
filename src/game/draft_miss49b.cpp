@@ -17,7 +17,6 @@ extern u8 gEffectEntryList[];
 
 extern u8 lbl_805FB030[];
 extern u8 gScriptResultRegister[];
-extern u8* gEventTargetList;
 
 extern void* lbl_805FB010;
 extern void* lbl_805FB6D0;
@@ -31,18 +30,8 @@ extern void* gVictoryShotHiddenUI[];
 
 extern "C" {
 
-void* EventPost(s32 id, void* sender);
-
-s32 WorldGetPhase(u8* world);
-
-void fn_801ECD1C(u8* p, s32 idx, s32 immediate);
 void NodeRef_GetPosition(f32* out, u8* a1);
 BOOL StatusFlags_Test(s32 flags);
-u8* World_FindObjectKind15(u32 a0);
-u8* fn_800E5684(u8* p);
-void* World_FindEntityType16(void);
-void fn_8012649C(void);
-s32 fn_8016195C(void* p, s32 a, s32 b, void* c);
 
 void fn_8004CEE8(void*);
 void fn_800D8114(u8* world);
@@ -67,95 +56,9 @@ void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);
 
-// 0x800E9B8C
-void UnspawnAttachedParticleAtChild(void* a0, u32 a1) {
-    u8* p = (u8*)(uintptr_t)a1;
-    s32 idx;
-    u8* ev;
-
-    if (a0 == NULL) {
-        return;
-    }
-    if (*(u16*)p & 2) {
-        idx = *(u8*)(p + 2);
-    } else {
-        idx = -1;
-    }
-    if (idx >= 0) {
-        ev = (u8*)EventPost(0x1A, a0);
-        if (ev != NULL) {
-            *(s32*)(ev + 0x4) = 0;
-            *(s32*)(ev + 0x8) = 3;
-            *(s32*)(ev + 0xC) = *(s32*)p;
-        }
-        fn_801ECD1C((u8*)a0 + 0x94, idx, 0);
-    }
-}
-
-// 0x800F64B4
-void VariableToNormalCamera(f32 a0) {
-    u8* obj;
-
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        *(s32*)(*(u8**)(gScriptCtx + 0x8) + 0x2C0) = *(s32*)(gGame + 0xD614);
-        obj = *(u8**)(gScriptCtx + 0x4);
-        ((void (*)(void*))(*(void**)(*(u8**)obj + 0x10)))(obj);
-        obj = *(u8**)(gScriptCtx + 0x4);
-        ((void (*)(void*, f32))(*(void**)(*(u8**)obj + 0x30)))(obj, a0);
-        return;
-    }
-    if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-        fn_8012649C();
-    }
-}
-
 // 0x8013FE60
 ScriptValue WasPacketDelivered(void) {
     return (ScriptValue)(StatusFlags_Test(1) == 1);
-}
-
-// 0x8012642C
-void WiiSelectorSetUpCameraView(void) {
-    u8* cam;
-    u8* obj;
-    u8* view;
-
-    if (gEventTargetList != NULL) {
-        cam = (u8*)World_FindEntityType16();
-        if (cam != NULL) {
-            *(u8*)(cam + 0x54) = 1;
-            view = World_FindObjectKind15((u32)(uintptr_t)fn_800E5684(cam))  /* lint:ok r3 passthrough */;
-            if (view != NULL) {
-                *(u8*)(view + 0x54) = 0;
-            }
-            obj = *(u8**)(gScriptCtx + 0x4);
-            ((void (*)(void*))(*(void**)(*(u8**)obj + 0x10)))(obj);
-        }
-    }
-}
-
-// 0x800F7D98
-void Wii_StartConversationFX(BOOL a0) {
-    f32 v1[7];
-    f32 v2[6];
-
-    if (a0 == 0) {
-        v1[0] = 0.0f;
-        v1[1] = 0.0f;
-        v1[2] = 0.0f;
-        v1[3] = 1.0f;
-        v1[4] = 1.0f;
-        v1[5] = 0.0f;
-        v1[6] = 20.01f;
-        fn_8016195C(gFrameFx, 4, 0, v1);
-        v2[0] = 1.0f;
-        v2[1] = 0.041666668f;
-        v2[2] = 1.0f;
-        v2[3] = 1.0f;
-        v2[4] = 1.0f;
-        v2[5] = 0.8f;
-        fn_8016195C(gFrameFx, 0x10, 0, v2);
-    }
 }
 
 // 0x800ECA30

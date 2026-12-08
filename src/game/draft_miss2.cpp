@@ -42,7 +42,7 @@ void* MemAllocCounted(s32 n);                                        // 0x801D40
 void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                    // 0x801D6A4C
 
 void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
-void  fn_801EF070(u8* pool, void* p);                            // 0x801EF070
+
 void  EffectRows_FreeAllItems(void* p);                                      // 0x801ED130
 void  SoundVoiceHandle_Release(s32 handle);                                   // 0x8020A398
 
@@ -64,8 +64,7 @@ extern u8   gGXShadowFlags;              // 0x805FB50C (GX shadow flags byte)
 extern void* gCurrentCamera;             // 0x805FB5F8
 extern s32  gAllocCountHi;              // 0x805FB7B0 (alloc count, high word)
 extern s32  gAllocCountLo;              // 0x805FB7B4 (alloc count, low word)
-extern s32  gFreeCountHi;              // 0x805FB7B8 (free count, high word)
-extern s32  gFreeCountLo;              // 0x805FB7BC (free count, low word)
+
 extern s32  gAllocBytesHi;              // 0x805FB7C0 (allocated bytes, high word)
 extern s32  gAllocBytesLo;              // 0x805FB7C4 (allocated bytes, low word)
 extern u8   sMemPoolObj[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
@@ -180,27 +179,6 @@ void* MemAllocSmall(u32 size) {
         p = fn_801EEB20(gMainHeap + 0x394, size);
     }
     return p;
-}
-
-// 0x801D4340
-// Small-block free: bumps the 64-bit free count, ignores NULL, and releases p to whichever pool
-// (primary, or spare at +0x394 when enabled) owns the address range.
-void MemFreeSmall(void* p) {
-    u32 cntLo = (u32)gFreeCountLo;
-    u32 cntHi = (u32)gFreeCountHi;
-    u32 newLo = cntLo + 1;
-    gFreeCountLo = (s32)newLo;
-    gFreeCountHi = (s32)(cntHi + (newLo < cntLo ? 1u : 0u));
-    if (p == NULL) return;
-    u8* a = (u8*)p;
-    if (a >= *(u8**)(gMainHeap + 0x37C) - 0x10 && a < *(u8**)(gMainHeap + 0x384)) {
-        fn_801EF070(gMainHeap, p);
-        return;
-    }
-    if (*(s32*)(sMemPoolObj + 4) == 0) return;
-    if (a >= *(u8**)(gMainHeap + 0x710) - 0x10 && a < *(u8**)(gMainHeap + 0x718)) {
-        fn_801EF070(gMainHeap + 0x394, p);
-    }
 }
 
 // 0x8006BB3C

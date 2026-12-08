@@ -34,7 +34,7 @@ void ScreenSetsActivate(void* sets, u32 hash);                  // 0x8018CD8C
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 
 void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
-s32 UISetTexture(u8* el, s32 tex);                              // 0x801A11FC
+
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 s32 WorldGetPhase(void* world);                                 // 0x800D83A8
 
@@ -46,13 +46,9 @@ void Battle_ReapplyStoredFighters(void);                                        
 u8* BattleScene_Init(u8* p);                                         // 0x80040824
 void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
 u8* AttackSequence_Init(u8* p);                                         // 0x800497F4
-s32 fn_800508D0(void);                                          // 0x800508D0
-void ConversationAimCamera(void);                                         // 0x800508EC
-void ConversationCameraUpdate(f32 a0);                                       // 0x80050EB0
-u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                     // 0x8004EDD0
+
 u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
-void* World_FindEntityType16(void);                                        // 0x800E60BC
-void* QuestFormatIconName(s8 arg0);                                          // 0x8011ECCC
+
 u8*  fn_801265F4(void);                                         // 0x801265F4
 void EventTargetList_FireNext(void);                                         // 0x80126808
 void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
@@ -79,7 +75,7 @@ char* fn_80338BC0(char* s, const char* sub);                    // 0x80338BC0 (s
 extern u8 gGame[];
 extern u8 gWorldState[];
 extern u8 lbl_80347A78[];
-extern u8 lbl_80347E10[];
+
 extern const char lbl_80355530[];
 
 extern s32 lbl_803582E0[];
@@ -112,7 +108,7 @@ extern u8* gConversationTextWidget;
 extern u8* gConversationBoxText;
 
 extern f32 lbl_803475E0[];
-extern f32 lbl_805FEB0C;
+
 }
 extern "C++" void CharacterSetMode(Character* c, u32 hash);  // 0x80016284
 
@@ -156,84 +152,6 @@ s32 FileStream_Open(u8* p, const char* path, const char* mode) {
         DvdStream_Seek(p + 0xC, 0, 0);
     }
     return 1;
-}
-
-// Shared tail of the conversation intro cases: when the world is in phase 2, clears the
-// five fighter slots' state, un-flags the current object and the game-state flag bit.
-static void ConversationIntroResetFighters(void) {
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        u8* g = *(u8**)(gGame + 0xD614);
-        if (*(u32*)(*(u8**)(g + 0x4) + 0x1C) & 0x2000) {
-            u8* slot = g;
-            for (s32 i = 0; i < 5; i++) {
-                u8* f = *(u8**)(slot + 0xC50);
-                if (f != NULL) {
-                    Entity_CompositeCharacterPart_SetActive(f, 0, 0);
-                }
-                slot += 4;
-            }
-        }
-        if ((*(u8*(**)(u8*))(*(u8**)g + 0xC))(g) != NULL) {
-            u8* o = (*(u8*(**)(u8*))(*(u8**)g + 0xC))(g);
-            *(u32*)(o + 0x8) &= 0xFFFFFFFD;
-        }
-        u8* st = *(u8**)(g + 0x4);
-        *(u32*)(st + 0x20) &= 0xFFFFFFFD;
-    }
-}
-
-// 0x800F7938
-// Plays the intro for a conversation type: cases 0/1 reset the fighters and call
-// ConversationCameraUpdate, case 2/4/default call ConversationAimCamera, case 3 sets the portrait texture of the
-// conversation screen from a (key -> row) table, case 5 does nothing.
-void Wii_PlayConversationIntro(BOOL a0) {
-    switch (a0) {
-    case 0:
-    case 1:
-        ConversationIntroResetFighters();
-        ConversationCameraUpdate(lbl_805FEB0C);
-        break;
-    case 2:
-    case 4:
-        ConversationIntroResetFighters();
-        ConversationAimCamera();
-        break;
-    case 3: {
-        s32 tbl[22];
-        memcpy(tbl, lbl_80347E10, 0x58);
-        s32 row = 0xD;
-        for (s32 i = 0; i < 0xB;) {
-            if ((u32)tbl[i * 2] == (u32)fn_800508D0()) {
-                row = tbl[i * 2 + 1];
-                break;
-            }
-            i++;
-        }
-        u8* ent = *(u8**)(gGameDb->data + 0x8930) + row * 8;
-        s32 tex = (s32)(intptr_t)QuestFormatIconName(*(s8*)(ent + 0x4));  // lint:ok 32-bit slot
-        void* set = ScreenSetsCurrent(gScreenSets);
-        if (set != NULL) {
-            void* w = ScreenSetFindWidget(set, 0xBEF77BAEu);
-            if (w != NULL) {
-                void* c = UIWidgetFindChild(w, 0x5881687Au);
-                if (c != NULL) {
-                    UISetTexture((u8*)c, tex);
-                }
-            }
-            UIEvent_SendToScreen(0x240C8EE2u, 0xBEF77BAEu);
-        }
-        break;
-    }
-    case 5:
-        break;
-    default:
-        ConversationAimCamera();
-        break;
-    }
-    u8* o = (u8*)World_FindEntityType16();
-    if (o != NULL) {
-        *(u8*)(o + 0x54) = 0;
-    }
 }
 
 // 0x8001B20C

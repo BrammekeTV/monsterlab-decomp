@@ -47,20 +47,9 @@ extern "C" void fn_800C72B4(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x10) = 2;
 }
 
-// 0x8010BB54
-extern "C" void SegmentRing_Clear(u8* a3) {
-    *(s32*)(a3 + 0xB04) = -1;
-    *(s32*)(a3 + 0xB00) = -1;
-}
-
 // 0x8007D2BC
 extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x0) = f1;
-}
-
-// 0x8011F1C4
-extern "C" u32 QuestLogBook_HasMainIcon(u8* a3) {
-    return *(u32*)(a3 + 0x30) != 0;
 }
 
 // 0x8010A9F4

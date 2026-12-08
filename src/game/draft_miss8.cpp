@@ -17,23 +17,13 @@ extern "C" {
 
 void*  EventPost(s32 id, void* sender);                                   // 0x801F3918
 
-void   HudShowConversation(void* hud, s32 conversation);                  // 0x8001B0B8
-void   HudUpdateScreens(void* screens, f32 dt);                           // 0x801BB5BC
-
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
 
 s32    Experiment_GetGrade(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
 
-u32    StringHash(const char* s);                                         // 0x801EB704
-int    SysSprintf(char* buf, const char* fmt, ...);                       // 0x80142EFC
 void*  UIWidgetFindChild(void* widget, u32 hash);                         // 0x80199AEC
-void   fn_8001B09C(u8* hud, s32 a);                                       // 0x8001B09C
-s32    fn_8001B094(u8* hud);                                              // 0x8001B094
-u8*    fn_8001B044(u8* hud, u32 key);                                     // 0x8001B044
-void   fn_8001B128(void* hud);                                            // 0x8001B128
-void   fn_8001B164(u8* hud);                                              // 0x8001B164
 
 s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
@@ -46,18 +36,15 @@ u32    fn_801F38F8(u8* a3);                                               // 0x8
 void*  AudioListeners_Reset(void* v);                                              // 0x80209814
 
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
-extern u8 gWorldState[];                     // 0x803E6D00 (first word: pointer to the world block)
+
 extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
 
-extern u8 gScriptCtx[];                    // 0x803C4298
 extern void* gFrameCallbacks[];                 // 0x803F2830 (callback table)
 
-extern void* gQuestCounterState;                   // 0x805FB1C8 (state record pointer)
 extern s32 gFrameCallbackCount;                     // 0x805FB458 (callback table count)
 
 extern void* gVoiceSfxHandle;                   // 0x805FBBAC (voice SFX handle)
 extern f32 lbl_805FE8B0;                     // 0x805FE8B0
-extern f32 lbl_805FEAF8;                     // 0x805FEAF8
 
 static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
 
@@ -141,64 +128,6 @@ void SawBlade_UpdateNeedle(u8* arg0) {
     }
 }
 
-// 0x800D81AC
-// Conversation HUD tick (world mode 1 or 2): moves a pending conversation id from +0 into +0x30
-// and shows it on the HUD at +0x44, deferring it back to +0 while the HUD is busy.
-void ConversationHud_Tick(u8* arg0) {
-    if ((u32)(*(s32*)(*(u8**)gWorldState + 0x1E0) - 1) <= 1U) {
-        s32 pending = *(s32*)arg0;
-        if (pending != 0 && *(s32*)(arg0 + 0x30) == 0) {
-            *(s32*)(arg0 + 0x30) = pending;
-            *(s32*)arg0 = 0;
-        }
-        s32 conv = *(s32*)(arg0 + 0x30);
-        if (conv != 0) {
-            if (*(s32*)(gScriptCtx + 0x18) != 5) {
-                u8* hud = *(u8**)(arg0 + 0x44);
-                if (*(s32*)(hud + 0x42C) != 0) {
-                    *(s32*)arg0 = conv;
-                    *(s32*)(arg0 + 0x30) = 0;
-                    return;
-                }
-                HudShowConversation(hud, conv);
-                return;
-            }
-            if (fn_8001B044(*(u8**)(arg0 + 0x44), (u32)conv) != 0) {
-                HudShowConversation(*(u8**)(arg0 + 0x44), *(s32*)(arg0 + 0x30));
-                fn_8001B128(*(u8**)(arg0 + 0x44));
-            }
-        }
-    }
-}
-
-// 0x800D8280
-// Shows the "<level>_questgiver_fsm" conversation on the HUD at +0x44 (world mode 1 or 2, game
-// state 5), restoring the HUD's saved state around the switch.
-void ConversationHud_ShowQuestGiver(u8* arg0) {
-    char name[0x100];
-
-    if ((u32)(*(s32*)(*(u8**)gWorldState + 0x1E0) - 1) <= 1U) {
-        SysSprintf(name, "%s_questgiver_fsm", *(const char**)(gLevelFlags + gScriptCtx[0x1C] * 0x20));
-        u32 hash = StringHash(name);
-        if (fn_8001B044(*(u8**)(arg0 + 0x44), hash) != 0 && *(s32*)(gScriptCtx + 0x18) == 5) {
-            u8* hud = *(u8**)(arg0 + 0x44);
-            s32 saved = fn_8001B094(*(u8**)(arg0 + 0x44));
-            u8 flag = *(u8*)(hud + 0x430);
-            HudShowConversation(hud, (s32)hash);
-            fn_8001B128(*(u8**)(arg0 + 0x44));
-            HudUpdateScreens(*(void**)(*(u8**)(arg0 + 0x44) + 0x434), 1.0f);
-            *(u8*)(*(u8**)(arg0 + 0x44) + 0x430) = 1;
-            fn_8001B164(*(u8**)(arg0 + 0x44));
-            if (saved != 0) {
-                fn_8001B09C(*(u8**)(arg0 + 0x44), saved);
-            }
-            if (flag != 0) {
-                *(u8*)(*(u8**)(arg0 + 0x44) + 0x430) = 1;
-            }
-        }
-    }
-}
-
 // 0x800E03F0
 // Switches the object's state (+0xD4) unless locked (+0x60): state 0 re-arms from states 2/3,
 // state 2 and 3 snapshot the position floats and reset the motion fields.
@@ -237,25 +166,6 @@ void FollowCamera_SetState(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + 0xB4) = z;
         }
         *(s32*)(arg0 + 0xD4) = arg1;
-    }
-}
-
-// 0x800E69EC
-// Shows or hides the conversation HUD info: stores the flag byte, and when showing again cancels
-// the pending hide animation first.
-void ConversationHud_ShowInfo(s32 arg0) {
-    *(u8*)((u8*)gQuestCounterState + 0x10) = (u8)arg0;
-    if (arg0 == 0 && *(u8*)((u8*)gQuestCounterState + 0x11) != 0) {
-        *(u8*)((u8*)gQuestCounterState + 0x11) = 0;
-        u8* rec = (u8*)gQuestCounterState;
-        UIElement_PlayUIAnim(0x24542991u, 0x9C543022u);
-        *(f32*)(rec + 0x14) = lbl_805FEAF8;
-        *(u8*)(rec + 0x11) = 0;
-    }
-    if (arg0 != 0) {
-        ConversationHideHUDInfo();
-    } else {
-        ConversationShowHUDInfo();
     }
 }
 

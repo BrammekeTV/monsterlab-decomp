@@ -10,34 +10,9 @@ extern "C" {
 extern "C" {
 u32   RandomU32(void);                                           // 0x80143460
 f32   cosf(f32 x);                                               // 0x8033EC98 (MSL)
-void  fn_801542DC(void);                                         // 0x801542DC
+
 void  SgLight_Refresh(u8* obj);                                      // 0x80172E84
-void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);              // 0x80195A58
-s32   UIRenderModule_BeginFrame(void* gx);                                     // 0x8019600C
-s32   UIRenderModule_EndFrame(void* gx);                                     // 0x801960E4
-}
 
-extern u8    gFaderColor[];     // 0x8047D248 (fader colour: 4 floats R,G,B,A in 0..1, then GX state blocks)
-extern void* lbl_805FB658;       // 0x805FB658 (global render object)
-extern u8    gFaderInitialized;       // 0x805FB7F0 (fader initialized)
-extern u8    gFaderTexture[];     // 0x805FB7F8 (holds a pointer: fader texture/target)
-extern u8    lbl_805FB7FC;       // 0x805FB7FC
-
-// Float 0..1 colour channel -> 0..255, truncated and clamped.
-static s32 FaderChannel(f32 v) {
-    s32 i = (s32)(255.0f * v);
-    if (i < 0) return 0;
-    if (i > 0xFF) return 0xFF;
-    return i;
-}
-
-// Fader colour packed as R<<24 | G<<16 | B<<8 | A (the channels are byte-swapped through the stack in the original).
-static u32 FaderPackedColor(void) {
-    s32 r = FaderChannel(*(f32*)(gFaderColor + 0x0));
-    s32 g = FaderChannel(*(f32*)(gFaderColor + 0x4));
-    s32 b = FaderChannel(*(f32*)(gFaderColor + 0x8));
-    s32 a = FaderChannel(*(f32*)(gFaderColor + 0xC));
-    return ((u32)r << 24) | ((u32)g << 16) | ((u32)b << 8) | (u32)a;
 }
 
 // Clamp to 0..1.
@@ -48,29 +23,6 @@ static f32 Saturate(f32 v) {
 }
 
 extern "C" {
-
-// 0x801D603C
-// Draws the screen fader: when the fader is initialized and its alpha is not ~0, sets up the render
-// state, writes the fader colour into the four vertex colour slots and draws it.
-void Fader_Draw(void) {
-    if (gFaderInitialized == 0 || lbl_805FB7FC == 1) return;
-    if (*(void**)gFaderTexture == NULL) return;
-    f32 alpha = *(f32*)(gFaderColor + 0xC);
-    if (alpha > -0.0001f && alpha < 0.0001f) return;     // fully transparent: nothing to draw
-    UIRenderModule_BeginFrame(lbl_805FB658);
-    UIRenderModule_EndFrame(lbl_805FB658);
-    fn_801542DC();
-    u32 col = FaderPackedColor();
-    *(u32*)(gFaderColor + 0x18) = col;
-    *(u32*)(gFaderColor + 0x30) = col;
-    *(u32*)(gFaderColor + 0x48) = col;
-    *(u32*)(gFaderColor + 0x60) = col;
-    UIRenderModule_DrawQuad(lbl_805FB658, *(void**)gFaderTexture, gFaderColor + 0x70, gFaderColor + 0x10);
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0xFE00000Fu;
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = 0x80000005u;
-}
 
 // 0x801D9B34
 // Per-frame update of a timed interpolator (duration at +0xBC, remaining time at +0x4C) that drives

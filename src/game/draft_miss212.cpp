@@ -16,7 +16,6 @@ extern "C++" u8* PathTrackRing_Construct(u8* p);  // 0x800C42B8 (defined in smal
 
 extern "C" {
 
-u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                                  // 0x801FA7CC
 u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
 void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
 void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
@@ -75,7 +74,7 @@ void CombatOMatic_ModItemApply(u8* p);   // 0x80043CF8
 extern u8* lbl_803C51D8[];   // 0x803C51D8 (table of object pointers)
 extern u8* gBattle;
 extern u8 gWorldState[];     // 0x803E6D00
-extern u8 lbl_80386428[];    // 0x80386428 (vtable)
+
 extern u8 lbl_8035CF88[];    // 0x8035CF88 (vtable)
 extern u8 lbl_8035D020[];    // 0x8035D020 (vtable)
 extern u8 lbl_8035D080[];    // 0x8035D080 (vtable)
@@ -424,49 +423,6 @@ void ArmWrestle_AssignSlotKinds(u8* p) {
     *(f32*)(p + 0xA18) = 0.0f;
     *(f32*)(p + 0xA1C) = 0.0f;
     *(f32*)(p + 0xA20) = 0.0f;
-}
-
-// 0x801F9D3C
-// Init: runs AccelerometerMotionRecognizer_Construct, sets the vtable and some scalars, then builds an orthonormal basis
-// around the +Z axis stored at +0xA8 (forward at +0xA8, right/up vectors at +0xB4 and +0xC0).
-u8* CyclicRotationRecognizer_Construct(u8* p, s32 a4) {
-    AccelerometerMotionRecognizer_Construct(p, a4);
-    *(void**)p = lbl_80386428;
-    *(s32*)(p + 0xCC) = 0;
-    *(s32*)(p + 0xD4) = -1;
-    *(f32*)(p + 0xE8) = 0.0f;
-    *(s32*)(p + 0xEC) = 0;
-    *(s32*)(p + 0xF0) = 3;
-    *(s32*)(p + 0xF4) = 0;
-    *(f32*)(p + 0xF8) = 1.0f;
-    *(f32*)(p + 0xFC) = 0.0f;
-    Vec3 axis = Vec3Normalized(Vec3{ 0.0f, 0.0f, 1.0f });
-    *(f32*)(p + 0xA8) = axis.x;
-    *(f32*)(p + 0xAC) = axis.y;
-    *(f32*)(p + 0xB0) = axis.z;
-    if (axis.x == 0.0f && axis.y == 0.0f && axis.z == 1.0f) {
-        *(f32*)(p + 0xB4) = 0.0f;
-        *(f32*)(p + 0xB8) = 1.0f;
-        *(f32*)(p + 0xBC) = 0.0f;
-        *(f32*)(p + 0xC0) = -1.0f;
-        *(f32*)(p + 0xC4) = 0.0f;
-        *(f32*)(p + 0xC8) = 0.0f;
-    } else {
-        // Project (1,1,1) off the axis, normalise, then cross with the axis.
-        f32 s = 1.0f * axis.x + 1.0f * axis.y + 1.0f * axis.z;
-        Vec3 v = Vec3Normalized(Vec3{ 1.0f - axis.x * s, 1.0f - axis.y * s, 1.0f - axis.z * s });
-        *(f32*)(p + 0xB4) = v.x;
-        *(f32*)(p + 0xB8) = v.y;
-        *(f32*)(p + 0xBC) = v.z;
-        *(f32*)(p + 0xC0) = axis.y * v.z - axis.z * v.y;
-        *(f32*)(p + 0xC4) = axis.z * v.x - axis.x * v.z;
-        *(f32*)(p + 0xC8) = axis.x * v.y - axis.y * v.x;
-    }
-    *(f32*)(p + 0xD8) = 0.0f;
-    *(f32*)(p + 0xDC) = 0.0f;
-    *(f32*)(p + 0xE0) = 0.0f;
-    *(f32*)(p + 0xE4) = 0.0f;
-    return p;
 }
 
 }  // extern "C"

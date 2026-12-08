@@ -1605,3 +1605,285 @@ s32 AstralFollowCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 dt) {
     return 1;
 }
 }
+
+#include "game/fp_convert.h"
+
+extern "C" {
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
+
+void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
+
+void  AstralRift_SetupZone(u8* self);                                          // 0x80099D08
+
+u8*   AstralObstacleList_Construct(u8* p);                                             // 0x8009B264
+
+u8*   AstralTrack_Construct(u8* p);                                             // 0x8009BE14
+}
+
+typedef u8*  (*GetObjFn)(u8* self);
+
+extern "C" {
+void  fn_800C2174(u8* a3, void* a4, s32 a5);                    // 0x800C2174
+
+extern u8  lbl_803C6B90[];                                      // 0x803C6B90
+
+extern s32 lbl_805FDCB0;                                        // 0x805FDCB0
+
+extern s32 lbl_805FDCB4;                                        // 0x805FDCB4
+
+extern s32 lbl_805FDCB8;                                        // 0x805FDCB8
+
+extern s32 lbl_805FDCBC;                                        // 0x805FDCBC
+
+extern s32 lbl_805FDCC0;                                        // 0x805FDCC0
+
+extern s32 lbl_805FDCC8;                                        // 0x805FDCC8
+
+extern f32 lbl_805FDCCC;                                        // 0x805FDCCC (float constant)
+
+extern f32 lbl_805FDCE0;                                        // 0x805FDCE0 (float constant)
+
+void   ExWorldTrackItem_Reset(u8* p);                                            // 0x800C5F50
+
+extern f32 lbl_80346428[];        // 0x80346428 (float divisor table)
+
+typedef u8* (*GetFn)(u8*);
+}
+
+// DistanceTrackRing_Delete is defined with C linkage in small_800C.cpp.
+extern "C" u8* DistanceTrackRing_Delete(u8* p, s32 del);                   // 0x800C52F0 (deleting dtor)
+
+extern "C++" u8    lbl_8035CCA0[];             // vtable
+
+extern "C++" u8    lbl_8035CDE8[];             // vtable
+
+// ExWorldTrackItem_Construct is defined in small_800C.cpp with C++ linkage, so it is declared outside extern "C".
+u8*   ExWorldTrackItem_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800C5E90 (base ctor)
+
+extern "C" {
+void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
+
+u8* ScreenspacePositionDetector_Construct(u8* arg0, s32 arg1);                                 // 0x801F61AC
+
+u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                // 0x801F9544
+
+void ExWorldTrackItem_Init(u8* p);                       // 0x800C5F44
+
+extern f32 lbl_805FDDD0;                       // 0x805FDDD0
+
+s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
+
+void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
+
+extern f32 lbl_805FDD7C;
+
+extern f32 lbl_805FDD80;
+
+extern f32 lbl_803463F8[];
+
+extern f32 lbl_80346418[];
+}
+
+extern "C" {
+// 0x80099AF4
+// Constructor for an experiment object (vtable lbl_8035C890): base setup, sub-objects at +0x9C and
+// +0x180, zeroed state, then looks up the prop of the +0x180 sub-object, sets flag bit 0x10000 on
+// its animation entry and bit 1 of its +0x15C word, and kicks its first object with time 0.
+u8* AstralRift_Construct(u8* arg0) {
+    ExperimentBase_Construct(arg0, 0xC);
+    *(void**)(arg0 + 0x4) = (void*)lbl_8035C890;
+    *(f32*)(arg0 + 0x8C) = 0.0f;
+    *(f32*)(arg0 + 0x94) = 0.0f;
+    *(s32*)(arg0 + 0x98) = -1;
+    AstralTrack_Construct(arg0 + 0x9C);
+    AstralObstacleList_Construct(arg0 + 0x180);
+    *(s32*)(arg0 + 0x198) = 0;
+    *(s32*)(arg0 + 0x19C) = 0;
+    *(s32*)(arg0 + 0x1A0) = 0;
+    *(f32*)(arg0 + 0x1BC) = 0.0f;
+    *(f32*)(arg0 + 0x1C0) = 0.0f;
+    *(s32*)(arg0 + 0x1A4) = 0;
+    *(s32*)(arg0 + 0x1B0) = 0;
+    *(s32*)(arg0 + 0x1A8) = 0;
+    *(s32*)(arg0 + 0x1B4) = 0;
+    *(s32*)(arg0 + 0x1AC) = 0;
+    *(s32*)(arg0 + 0x1B8) = 0;
+    if (lbl_803462C8[0] > 0.0f) {
+        *(f32*)(arg0 + 0x8C) = lbl_803462C8[Experiment_GetGrade(NULL)];
+    }
+    AstralRift_SetupZone(arg0);
+    AstralObstacleList_Collect(arg0 + 0x180);
+    u8* prop = World_FindObjectKind15(0);  // TODO: asm passes whatever AstralObstacleList_Collect leaves in r3 (unknown)
+    u8* anim = AnimDefFindByHandle(*(u8**)(*(u8**)(NISCamera_GetProp(prop) + 0x9C) + 0x48), *(s32*)(prop + 0x5C));
+    *(u32*)(anim + 0xC) |= 0x10000;
+    *(u8*)(prop + 0x54) = 1;
+    u8* holder = NISCamera_GetProp(prop);
+    u8* obj = (*(GetObjFn*)(*(u8**)holder + 0x10))(holder);
+    fn_800E4CB0(prop);
+    AnimActor_Update(obj, 0.0f);
+    u8* blk = NISCamera_GetProp(prop);
+    *(u32*)(blk + 0x15C) |= 1;
+    fn_80075264(arg0, 0x379);
+    *(s32*)(arg0 + 0x8) = 0x15C;
+    *(s32*)(arg0 + 0xC) = 0x15D;
+    *(u32*)(arg0 + 0x30) = 0x62455C26u;
+    *(u32*)(arg0 + 0x34) = 0xFB4C0D9Cu;
+    return arg0;
+}
+}
+
+// 0x8009A63C
+extern "C" f32 AstralRift_GetScore(u8* a3) {
+    return *(f32*)(a3 + 0x1C0);
+}
+
+// 0x8009ABBC
+extern "C" void AstralRift_BeginSuccess(u8* a3) {
+    f32 t0 = lbl_805FDC50;
+    *(f32*)(a3 + 0x90) = t0;
+}
+
+// 0x8009AC00
+extern "C" void AstralRift_BeginFailure(u8* a3) {
+    f32 t0 = lbl_805FDC50;
+    *(f32*)(a3 + 0x90) = t0;
+}
+
+extern "C" {
+// 0x8009BD6C
+// Resets the float triple at lbl_803C6B90 and registers six entries in the table at gAstralObstacleList.
+void AstralObstacleList_Init(void) {
+    *(f32*)(lbl_803C6B90 + 0x0) = lbl_805FDCCC;
+    *(f32*)(lbl_803C6B90 + 0x4) = lbl_805FDCE0;
+    *(f32*)(lbl_803C6B90 + 0x8) = lbl_805FDCCC;
+    fn_800C2174(gAstralObstacleList,        &lbl_805FDCB0, 1);
+    fn_800C2174(gAstralObstacleList + 0x8,  &lbl_805FDCB4, 1);
+    fn_800C2174(gAstralObstacleList + 0x10, &lbl_805FDCB8, 1);
+    fn_800C2174(gAstralObstacleList + 0x18, &lbl_805FDCBC, 1);
+    fn_800C2174(gAstralObstacleList + 0x20, &lbl_805FDCC0, 2);
+    fn_800C2174(gAstralObstacleList + 0x28, &lbl_805FDCC8, 1);
+}
+
+// 0x8009BE68
+// Deleting destructor: base dtor (DistanceTrackRing_Delete) on the object, then frees it if del > 0. Returns the object.
+u8* AstralTrack_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        DistanceTrackRing_Delete(arg0, 0);
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+    return arg0;
+}
+
+// 0x8009C2C8
+void* AstralAvatar_Construct(void* obj, s32 a, void* params, s32 b) {
+    u8* p = (u8*)obj;
+    Entity_Prop_Construct(p, a, params, b);
+    *(void**)p = lbl_8035CBA8;
+    *(s32*)(p + 0x264) = 0;
+    ScreenspacePositionDetector_Construct(p + 0x268, *(s32*)(gScriptCtx + 0x38));
+    SpikeRecognizer_Construct(p + 0x324, *(s32*)(gScriptCtx + 0x38));
+    *(f32*)(p + 0x3E8) = 0.0f;
+    *(f32*)(p + 0x3EC) = 0.0f;
+    *(u8*)(p + 0x3F0) = 0;
+    *(f32*)(p + 0x3F4) = 1.0f;
+    *(s32*)(p + 0x3F8) = 0;
+    *(s32*)(p + 0x3FC) = 0;
+    *(s32*)(p + 0x400) = 0;
+    u8* src = *(u8**)(p + 0x4);
+    *(f32*)(p + 0x3D8) = *(f32*)(src + 0xC);
+    *(f32*)(p + 0x3DC) = *(f32*)(src + 0x10);
+    *(f32*)(p + 0x3E0) = *(f32*)(src + 0x14);
+    *(f32*)(p + 0x3E4) = *(f32*)(src + 0x18);
+    return obj;
+}
+
+// 0x8009D834
+void* AstralObstacle_Construct(void* obj, s32 a, void* params, s32 b) {
+    u8* p = (u8*)obj;
+    ExWorldTrackItem_Construct(p, a, params, b);
+    *(void**)p = lbl_8035CCA0;
+    *(f32*)(p + 0x274) = 0.0f;
+    *(u8*)(p + 0x278) = 0;
+    return obj;
+}
+
+// 0x8009D8D8
+void AstralObstacle_Init(u8* p) {
+    u32 r;
+    s32 idx1;
+    s32 idx2;
+    f32 scale;
+    u8* t;
+    u8* set;
+    s32 clip;
+    u8* obj;
+
+    ExWorldTrackItem_Init(p);
+    r = RandomU32();
+    idx1 = Experiment_GetGrade((void*)(uintptr_t)r);
+    scale = (lbl_805FDD7C * (f32)r) * lbl_80346418[idx1];
+    idx2 = Experiment_GetGrade((void*)(uintptr_t)idx1);
+    *(f32*)(p + 0x274) = lbl_803463F8[idx2] + scale;
+    if (RandomU32() & 1) {
+        *(f32*)(p + 0x274) = *(f32*)(p + 0x274) * lbl_805FDD80;
+    }
+    t = *(u8**)(p + 0x9C);
+    *(u8*)(p + 0x278) = 0;
+    *(s32*)(p + 0x15C) &= ~1;
+    if (t != NULL) {
+        set = *(u8**)(t + 0x48);
+        if (set != NULL) {
+            clip = AnimSetFindClip(set, 0x548FB9CB);
+            if (clip >= 0) {
+                PropPlayAnim(p, clip, 1, FALSE);
+                *(u8*)(p + 0x278) = 1;
+            }
+        }
+    }
+    obj = (*(u8* (**)(void*))(*(u8**)p + 0x10))(p);
+    if (obj != NULL) {
+        *(f32*)(obj + 0xB0) = *(f32*)(obj + 0xB0) * lbl_80346428[Experiment_GetGrade(obj)];
+    }
+}
+
+// 0x8009DA24
+// Divides the float at +0xB0 of the sub-object returned by virtual slot 0x10 by a table entry.
+void AstralObstacle_Reset(u8* arg0) {
+    u8* sub = (*(GetFn*)(*(u8**)arg0 + 0x10))(arg0);
+    if (sub != NULL) {
+        *(f32*)(sub + 0xB0) = *(f32*)(sub + 0xB0) / lbl_80346428[Experiment_GetGrade(sub)];
+    }
+    ExWorldTrackItem_Reset(arg0);
+}
+
+// 0x8009E164
+void* AstralPickUp_Construct(void* obj, s32 a, void* params, s32 b) {
+    u8* p = (u8*)obj;
+    ExWorldTrackItem_Construct(p, a, params, b);
+    *(void**)p = lbl_8035CDE8;
+    *(f32*)(p + 0x274) = 0.0f;
+    *(f32*)(p + 0x278) = 0.0f;
+    *(f32*)(p + 0x27C) = 0.0f;
+    *(f32*)(p + 0x290) = 0.0f;
+    *(f32*)(p + 0x294) = 12.0f;
+    *(f32*)(p + 0x298) = 0.0f;
+    *(s32*)(p + 0x29C) = -1;
+    return obj;
+}
+
+// 0x8009E22C
+void AstralPickUp_Init(u8* arg0) {
+    ExWorldTrackItem_Init(arg0);
+    *(f32*)(arg0 + 0x298) = lbl_805FDDD0;
+}
+
+// 0x8009E260
+void AstralPickUp_Reset(u8* arg0) {
+    ExWorldTrackItem_Reset(arg0);
+    if (GetPropCurrentState((u32)(uintptr_t)arg0) != 0) {
+        SetPropState(arg0, 0U, 0);
+    }
+}
+}

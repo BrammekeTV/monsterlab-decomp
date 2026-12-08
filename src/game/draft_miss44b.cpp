@@ -6,7 +6,7 @@
 extern "C" {
 
 s32         fn_8016195C(void* p, s32 a, s32 b, void* c);    // 0x8016195C
-void        StatisticsBook_StepDisplay(void* p, s32 a);                    // 0x8011D69C
+
 BOOL        StatusFlags_Test(s32 flags);                         // 0x801F56FC
 BOOL        fn_80142358(void);                              // 0x80142358
 u32         fn_80142468(void);                              // 0x80142468
@@ -15,7 +15,6 @@ void        Audio_FreeSlotByHandle(u8* audio, s32 handle);             // 0x801F
 void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
 }
 
-extern u8   gLabBooksSections[];                                 // 0x805FB248 (table pointer word)
 extern u8   gFrameFx[];                                 // 0x8040E5F0 (frame effects object)
 extern u8   gSoundVoiceRecords[];                                 // 0x80559D78 (0x28-byte audio voice records)
 extern s32  lbl_805FB6B8;                                   // 0x805FB6B8
@@ -23,26 +22,7 @@ extern f32  lbl_806004F0;                                   // 0x806004F0 (zero 
 
 extern u8   gAudio[];
 
-typedef void* (*HashGetFn)(void* self, u32 hash);           // vtable slot taking (object, hash)
-
-static const u32 kHashStatistics = 0xE94C961Du;             // "Statistics"
-
 extern "C" {
-
-// 0x801139F0
-void Statistics_IncDisplay(s32 a0) {
-    u8* table = *(u8**)gLabBooksSections;
-    void* found = NULL;
-    if (table != NULL) {
-        u8* sub = *(u8**)(table + 0x8);
-        if (sub != NULL) {
-            found = ((HashGetFn)(*(void**)(*(u8**)sub + 0x28)))(sub, kHashStatistics);
-        }
-    }
-    if (found != NULL) {
-        StatisticsBook_StepDisplay(found, a0);
-    }
-}
 
 // 0x801DBBC0
 void StartNISFrameFx(void) {

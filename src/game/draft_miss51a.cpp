@@ -7,17 +7,13 @@ extern "C++" void* gScreenSets;   // 0x805FB654
 extern u8 gGame[];                // 0x803B53A0
 extern u32 lbl_805FAEB8;          // pad channel
 extern u8 lbl_805FB0E4;           // flag
-extern "C++" u8 lbl_805FB098;           // part selection lock flag
-extern "C" u8 sCombatHudLocked;
+
 extern u8 gSaveSystem[];         // save block pointer (holds a pointer)
 extern u8 gParticleEffectMgr[];         // effect manager
 
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
 extern void* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
 extern void* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
-
-extern u8 gCombatHudSelection[];         // UI state block
-extern s32 gPartSlotState[];      // 10 part slots
 
 // Helper: when the status word at p+statusOff is 1 or 2, set the byte flag at p+flagOff to 1.
 static void SetFlagIfStatusOne(u8* p, u32 statusOff, u32 flagOff) {
@@ -33,8 +29,7 @@ void   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
 void* CharacterFind(s32 id);                        // 0x800E876C
 s32   WorldGetPhase(void* world);                   // 0x800D83A8
 u32   PadGetButtons(s32 chan);
-void  UIEvent_SendToAllScreens(u32 a0);             // src/game/draft_miss4.cpp
-BOOL  SetPartSelected(s32 slot);                    // src/game/combat_hud.cpp
+
 void* ScreenSetsCurrent(void* sets);                // 0x8018D1E4
 void* ScreenSetFindWidget(void* set, u32 hash);     // 0x80198E34
 
@@ -177,21 +172,6 @@ void Battle_StoreFighters(u8* arg0, u8* arg1, u8* arg2) {
     gStoredFighterA = CharacterBuildFighter(c1, 0, 0);
     CharacterSetMonster(c2, arg2);
     gStoredFighterB = CharacterBuildFighter(c2, 0, 1);
-}
-
-// 0x80046F5C
-// Resets the part-selection UI state: sends the UI reset event, clears the lock flags and all 10 part slots, selects slot 4.
-void CombatHud_ResetSelection(void) {
-    UIEvent_SendToAllScreens(0xD00B7E35u);
-    lbl_805FB098 = 0;
-    *(s32*)(gCombatHudSelection + 0x0) = 0x4E;
-    *(u8*)(gCombatHudSelection + 0x4) = 0;
-    *(s32*)(gCombatHudSelection + 0x8) = 4;
-    sCombatHudLocked = 0;
-    for (s32 i = 0; i < 10; i++) {
-        gPartSlotState[i] = -1;
-    }
-    SetPartSelected(4);
 }
 
 // 0x80050F88

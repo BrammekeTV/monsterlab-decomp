@@ -12,17 +12,12 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct StringTable;
-
-extern u8           gGame[];                     // 0x803B53A0
 extern u8           gWorldState[];               // 0x803E6D00 (first word: pointer to the world block)
 extern u8           gSirLoader[];                   // 0x8048A8F0
 
 extern void*        gEventMgr;                   // 0x805FB6C8
 extern void*        gScreenSets;                 // 0x805FB654
-extern StringTable* gStringTable;                // 0x805FB910
-extern StringTable* gStringTable2;               // 0x805FB90C
-extern u8*          gSaveSystem;                // 0x805FBBE0 (save block pointer)
+
 extern void*        gVoiceSfxHandle;                // 0x805FBBAC (voice SFX handle)
 extern u8*          gEventTargetList;                // 0x805FB2E8 (list of 0x40 event targets, count at +0x104)
 extern "C" u8           sCombatHudActionReady[];              // 0x805FB09C (per-action "selectable" flags)
@@ -31,21 +26,13 @@ extern u8           lbl_8040D4C0[];              // 0x8040D4C0 (OSSemaphore)
 extern u8           lbl_8040D4D8[];              // 0x8040D4D8 (OSSemaphore)
 extern u8           gAsyncFileQueue[];              // 0x8048A8B4 (object checked by fn_801E5E24)
 extern s32          gCurrentScreenHash;                // 0x805F90D8
-extern s32          lbl_805FBAF8;                // 0x805FBAF8
-extern f32          lbl_805FBAF0;                // 0x805FBAF0
+
 extern const u32    gAlertWidgetHashes[];              // 0x80375D80 (6 widget hashes)
-extern const char   gEmptyString[];              // 0x805F8200 (empty string)
-extern const char   gStrNotFound[];              // 0x80354800 (string)
-extern const char   gStrNotFoundUpper[];              // 0x8035480C (string)
 
 extern "C" {
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 u8*    GetGlobalSettings(void);                                  // 0x801D2BF8
-u8*    LabAllocMonster(u8* inv);                                 // 0x80212D28
-void   MonsterBuildPreset(u8* m, s32 preset);                    // 0x8021E4B0
-void   MonsterSetName(void* monster, const char* name);          // 0x8021C8E0
-void   PartSetHealth(PartInstance* p, s32 hp);                   // 0x8021F1F4
-void   PartSetQuality(PartInstance* p, s32 q);                   // 0x8021EF68
+
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 void*  ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
@@ -58,19 +45,16 @@ s32    ZoneSlot_Acquire(u8* world, s32 slot);                         // 0x80138
 void   AlertScreen_UpdateButtons(void* widget, s32 a);                         // 0x8013F45C
 BOOL   ScreenSet_HasScreen(void* set, void* w);                          // 0x80198C34
 u8*    fn_8019BF64(u8* widget, u32 hash);                        // 0x8019BF64
-u8*    MoveEntityTask_InitRecord(u8* out, f32* from, f32* to, u32 a, u32 b, f32 duration);   // 0x801B8040
+
 void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
 void   AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);                       // 0x801E4918
 void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
 BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
-void   TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
-void   NodeRef_GetPosition(f32* out, u32 a1);                            // 0x801ED788
+
 s32    fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
-void   Audio_SetMasterVolume(f32 v);                                       // 0x801FF910
+
 void*  AudioListeners_Reset(void* v);                                     // 0x80209814
 
-BOOL   PathIsAtJunction(void* path);                             // 0x800D5924
-s32    PathGetNodeType(void* path);                              // 0x800D5944
 }
 
 typedef void (*UiVFn)(u8*, s32);
@@ -117,87 +101,6 @@ void AddTrackableScoreTrigger(u32 a0, f32 a1, u32 /*0x0A*/ a2, u32 a3) {
     *(f32*)(slot + 0x10) = a1;
     *(u32*)(slot + 0x14) = cmp;
     *(u32*)(slot + 0x18) = a3;
-}
-
-// 0x800ED4F0
-// Script callback AddMoveEntityTask: queues a move of entity a0 from position a1 to a2.
-void AddMoveEntityTask(void* a0, u32 /*0x17*/ a1, u32 /*0x17*/ a2, f32 a3, u32 /*0x06*/ a4, u32 /*0x06*/ a5) {
-    u8  tween[8];
-    u8  anim[0x80];
-    f32 from[3];
-    f32 to[3];
-    NodeRef_GetPosition(from, a1);
-    NodeRef_GetPosition(to, a2);
-    MoveEntityTask_InitRecord(anim, from, to, a4, a5, a3);
-    TaskList_AddTail(tween, (u8*)a0 + 0xFC, a0, anim);
-}
-
-// 0x800F0B48
-// Script callback ActivateCurrentJunction: when the player's path follower stands on a junction
-// (or a0 forces it), sends the event for the node type (8, 2, 4 or 16) to the player.
-void ActivateCurrentJunction(u32 /*0x06*/ a0) {
-    u8* player = *(u8**)(gGame + 0xD614);
-    void* path = *(void**)(player + 0xA00);
-    if (path == NULL) return;
-    if (!PathIsAtJunction(path) && a0 == 0) return;
-    u32 ev;
-    switch (PathGetNodeType(*(void**)(player + 0xA00))) {
-    case 8:  ev = 0xD0354B85; break;
-    case 2:  ev = 0x74027504; break;
-    case 4:  ev = 0x8AD54581; break;
-    case 16: ev = 0x06B0A31C; break;
-    default: return;
-    }
-    EventSend(gEventMgr, player, NULL, ev, 0, 0, 0, 0);
-}
-
-// 0x801035B4
-// Script callback AltitudeGreaterThan: true when the entity altitude (+0x7D4) is above a1.
-s32 AltitudeGreaterThan(u32 /*0x2F*/ a0, f32 a1) {
-    return *(f32*)((u8*)a0 + 0x7D4) > a1;
-}
-
-// 0x800F8F40
-// Script callback AddPlayerMonsterFromDatabase: allocates a lab monster from preset a0, sets its
-// parts to quality 100 / full health, flags it (+0x4A) and names it from the preset name text.
-void AddPlayerMonsterFromDatabase(u32 /*0x44*/ a0) {
-    u8* m = LabAllocMonster(gSaveSystem + 0xA30);
-    if (m != NULL) {
-        MonsterBuildPreset(m, (s32)a0);
-        *(u8*)(m + 0x4A) = 1;
-        for (s32 i = 0; i < 5; i++) {
-            PartInstance* part = *(PartInstance**)(m + 4 + i * 4);
-            if (part != NULL) {
-                PartSetQuality(part, 100);
-                PartSetHealth(part, PartGetMaxHealth(part));
-            }
-        }
-    }
-    if (m == NULL) return;
-
-    // The preset record (0x48 bytes) holds the name text hash at +8.
-    u8* spec = *(u8**)(gGameDb->data + 0x9180) + a0 * 0x48;
-    s32 id = TextIdFromHash(*(u32*)(spec + 4));
-    const char* name;
-    if (id == -1) {
-        name = gStrNotFound;
-    } else if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
-        const char** arr = *(const char***)(t + 0x0);
-        u32 idx = (u32)id & 0x7FFFFFFFu;
-        if (arr != NULL && idx < *(u32*)(t + 0xC)) name = arr[idx];
-        else name = gEmptyString;
-    } else {
-        u8* t = (u8*)gStringTable;
-        const char** arr = *(const char***)(t + 0x0);
-        if (arr != NULL && (u32)id < *(u32*)(t + 0xC)) {
-            name = arr[(u32)id];
-        } else {
-            name = gEmptyString;
-            if (id == -1) name = gStrNotFoundUpper;   // unreachable: id == -1 handled above
-        }
-    }
-    if (name != NULL) MonsterSetName(m, name);
 }
 
 // 0x80126808
@@ -331,22 +234,6 @@ u8* fn_8019BF64(u8* widget, u32 hash) {
         if (r != NULL) return r;
     }
     return NULL;
-}
-
-// 0x801FFC04
-// Clamps v to [0, 1]; if the lbl_805FBAF8 flag is set stores it in lbl_805FBAF0, otherwise
-// passes it on to Audio_SetMasterVolume.
-void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
-    (void)audio;   // r3 is not used by the original
-    f32 c;
-    if (v < 0.0f) c = 0.0f;
-    else if (v <= 1.0f) c = v;
-    else c = 1.0f;
-    if (lbl_805FBAF8 != 0) {
-        lbl_805FBAF0 = c;
-        return;
-    }
-    Audio_SetMasterVolume(c);
 }
 
 // 0x80221288

@@ -97,10 +97,3 @@ void SetMinimumHitstun(u32 a3, s32 a4) { *(s32*)(a3 + 0x634) = a4; }
 
 // 0x8005C478
 s32 ChooseFlailingLand(u32 a3, s32 a4) { return 0; }
-
-// Platform tests.
-// 0x800E75E0
-s32 IsPS2(void) { return 0; }
-
-// 0x800E7660
-s32 IsCoopGame(void) { return 0; }

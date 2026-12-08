@@ -28,15 +28,6 @@ void fn_800DD85C(u8* arg0, s32 arg1) {
     lbl_805FB1A0 = 1;
 }
 
-// 0x800DBBA4
-// Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
-u8* FreeLookCamera_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL && arg1 > 0) {
-        operator_delete(arg0);
-    }
-    return arg0;
-}
-
 // 0x800DBBE4
 // Deletes arg0 when it is non-null and the delete flag arg1 is positive; returns arg0.
 u8* CIFixed_DJ1_Delete(u8* arg0, s32 arg1) {

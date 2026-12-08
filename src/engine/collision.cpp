@@ -982,3 +982,372 @@ s32 CollisionPrimitive_Ray_Overlaps(u8* arg0, u8* arg1) {
     }
 }
 }
+
+extern "C" {
+s32  fn_801C1960(f32* tmin, f32* tmax, f32 dir, f32 dist);  // 0x801C1960
+}
+
+extern "C++" {
+extern f32   lbl_805FFC70;  // 0x805FFC70 (0.0f)
+
+extern f32   lbl_805FFC74;  // 0x805FFC74 (1.0f)
+}
+
+extern "C" {
+extern f32 lbl_805FFAE4;  // 0x805FFAE4 (tiny direction epsilon)
+}
+
+// Reciprocal square root, refined like the frsqrte + two Newton steps in the original.
+static f32 RSqrtRefined(f32 x) { return (f32)(1.0 / sqrt((f64)x)); }
+
+extern "C" {
+// 0x801AE9AC
+// Slab test of the segment p0 -> p1 against the box (center +/- half) grown by margin. On a hit
+// fills out: +0 hit point, +0xC reversed direction, +0x18 remaining distance. Returns 1 on a hit.
+s32 SegmentVsAabb(u8* p0, u8* p1, u8* center, u8* half, u8* out, f32 margin) {
+    f32 o[3], d[3], mn[3], mx[3], dir[3];
+    for (s32 i = 0; i < 3; i++) {
+        o[i] = *(f32*)(p0 + i * 4);
+        d[i] = *(f32*)(p1 + i * 4) - o[i];
+        f32 c = *(f32*)(center + i * 4);
+        f32 h = *(f32*)(half + i * 4);
+        mn[i] = c - h;
+        mx[i] = c + h;
+    }
+    f32 len2 = d[2] * d[2] + (d[0] * d[0] + d[1] * d[1]);
+    f32 len = lbl_805FFAB8;
+    if (len2 == lbl_805FFAB8) {
+        dir[0] = lbl_805FFAB8;
+        dir[1] = lbl_805FFAB8;
+        dir[2] = lbl_805FFAB8;
+    } else {
+        if (len2 > lbl_805FFAB8) len = sqrtf(len2);
+        f32 inv = lbl_805FFABC / len;
+        dir[0] = d[0] * inv;
+        dir[1] = d[1] * inv;
+        dir[2] = d[2] * inv;
+    }
+    for (s32 i = 0; i < 3; i++) {
+        mn[i] -= margin;
+        mx[i] += margin;
+    }
+    s32 neg[3];
+    for (s32 i = 0; i < 3; i++) neg[i] = dir[i] < lbl_805FFAB8 ? 1 : 0;
+    for (s32 i = 0; i < 3; i++) {
+        if (lbl_805FFAB8 == dir[i]) dir[i] = lbl_805FFAE4;
+    }
+    f32 inv[3] = { lbl_805FFABC / dir[0], lbl_805FFABC / dir[1], lbl_805FFABC / dir[2] };
+    f32 b[6] = { mn[0], mn[1], mn[2], mx[0], mx[1], mx[2] };
+    f32 tminX = (b[3 * neg[0] + 0] - o[0]) * inv[0];
+    f32 tmaxX = (b[3 * (1 - neg[0]) + 0] - o[0]) * inv[0];
+    f32 tmaxY = (b[3 * (1 - neg[1]) + 1] - o[1]) * inv[1];
+    f32 tminY = (b[3 * neg[1] + 1] - o[1]) * inv[1];
+    if (tminX > tmaxY || tminY > tmaxX) return 0;
+    f32 tmin = tminX;
+    if (tminY > tmin) tmin = tminY;
+    f32 tmax = tmaxX;
+    if (tmaxY < tmax) tmax = tmaxY;
+    f32 tmaxZ = (b[3 * (1 - neg[2]) + 2] - o[2]) * inv[2];
+    f32 tminZ = (b[3 * neg[2] + 2] - o[2]) * inv[2];
+    if (tmin > tmaxZ || tminZ > tmax) return 0;
+    if (tminZ > tmin) tmin = tminZ;
+    f32 t = tmin;
+    *(f32*)(out + 0x0) = o[0] + dir[0] * t;
+    *(f32*)(out + 0x4) = o[1] + dir[1] * t;
+    *(f32*)(out + 0x8) = o[2] + dir[2] * t;
+    *(f32*)(out + 0xC) = -dir[0];
+    *(f32*)(out + 0x10) = -dir[1];
+    *(f32*)(out + 0x14) = -dir[2];
+    *(f32*)(out + 0x18) = (lbl_805FFABC - t) * len;
+    if (t > -margin && t < len + margin) return 1;
+    return 0;
+}
+
+// 0x801AEE84
+// Segment vs. oriented box. The segment a..b and box centre c are in world space, m is the 3x3
+// box orientation (rows at +0, +0xC, +0x18), h the box half extents, margin a slab expansion.
+// out receives the hit position (+0), the world normal (+0xC) and the remaining length (+0x18).
+// Returns 1 on a hit inside (-margin, length + margin).
+s32 SegmentVsObb(u8* a, u8* b, u8* c, u8* h, u8* m, u8* out, f32 margin) {
+#define E(i) (*(f32*)(m + (i) * 4))
+    f32 d0x = *(f32*)(a + 0x0) - *(f32*)(c + 0x0);
+    f32 d0y = *(f32*)(a + 0x4) - *(f32*)(c + 0x4);
+    f32 d1x = *(f32*)(b + 0x0) - *(f32*)(c + 0x0);
+    f32 d0z = *(f32*)(a + 0x8) - *(f32*)(c + 0x8);
+    f32 d1y = *(f32*)(b + 0x4) - *(f32*)(c + 0x4);
+    f32 d1z = *(f32*)(b + 0x8) - *(f32*)(c + 0x8);
+    // Segment ends in box space.
+    f32 l0x = (E(2) * d0z) + ((E(0) * d0x) + (E(1) * d0y));
+    f32 l0y = (E(5) * d0z) + ((E(3) * d0x) + (E(4) * d0y));
+    f32 l0z = (E(8) * d0z) + ((E(6) * d0x) + (E(7) * d0y));
+    f32 l1x = (E(2) * d1z) + ((E(0) * d1x) + (E(1) * d1y));
+    f32 l1y = (E(5) * d1z) + ((E(3) * d1x) + (E(4) * d1y));
+    f32 l1z = (E(8) * d1z) + ((E(6) * d1x) + (E(7) * d1y));
+    f32 dx = l1x - l0x;
+    f32 dy = l1y - l0y;
+    f32 dz = l1z - l0z;
+    f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
+    f32 hx = *(f32*)(h + 0x0), hy = *(f32*)(h + 0x4), hz = *(f32*)(h + 0x8);
+    f32 box[6];   // min xyz, max xyz
+    box[0] = 0.0f - hx;
+    box[1] = 0.0f - hy;
+    box[2] = 0.0f - hz;
+    box[3] = 0.0f + hx;
+    box[4] = 0.0f + hy;
+    box[5] = 0.0f + hz;
+    f32 len = 0.0f;
+    f32 nx, ny, nz;
+    if (len2 == 0.0f) {
+        nx = ny = nz = 0.0f;
+    } else {
+        if (len2 > 0.0f) len = len2 * (1.0f / sqrtf(len2));   // original: frsqrte with two Newton steps
+        f32 inv = 1.0f / len;
+        nx = dx * inv;
+        ny = dy * inv;
+        nz = dz * inv;
+    }
+    box[0] -= margin;
+    box[1] -= margin;
+    box[2] -= margin;
+    box[3] += margin;
+    box[4] += margin;
+    box[5] += margin;
+    s32 xneg = nx < 0.0f;
+    s32 yneg = ny < 0.0f;
+    s32 zneg = nz < 0.0f;
+    if (nx == 0.0f) nx = 0.00001f;
+    if (ny == 0.0f) ny = 0.00001f;
+    if (nz == 0.0f) nz = 0.00001f;
+    f32 ix = 1.0f / nx;
+    f32 iy = 1.0f / ny;
+    f32 iz = 1.0f / nz;
+    s32 hit = 0;
+    do {
+        // Slab test, x then y then z; a negative direction swaps near and far planes.
+        f32 txEnter = (box[xneg * 3 + 0] - l0x) * ix;
+        f32 txExit = (box[(1 - xneg) * 3 + 0] - l0x) * ix;
+        f32 tyExit = (box[(1 - yneg) * 3 + 1] - l0y) * iy;
+        f32 tyEnter = (box[yneg * 3 + 1] - l0y) * iy;
+        if (txEnter > tyExit || tyEnter > txExit) break;
+        if (tyEnter > txEnter) txEnter = tyEnter;
+        if (tyExit < txExit) txExit = tyExit;
+        f32 tzExit = (box[(1 - zneg) * 3 + 2] - l0z) * iz;
+        f32 tzEnter = (box[zneg * 3 + 2] - l0z) * iz;
+        if (txEnter > tzExit || tzEnter > txExit) break;
+        if (tzEnter > txEnter) txEnter = tzEnter;
+        f32 t = txEnter;
+        f32 px = l0x + (nx * t);
+        f32 py = l0y + (ny * t);
+        f32 pz = l0z + (nz * t);
+        *(f32*)(out + 0xC) = -nx;
+        *(f32*)(out + 0x10) = -ny;
+        *(f32*)(out + 0x14) = -nz;
+        *(f32*)(out + 0x0) = px;
+        *(f32*)(out + 0x4) = py;
+        *(f32*)(out + 0x8) = pz;
+        *(f32*)(out + 0x18) = (1.0f - t) * len;
+        if (t > -margin && t < len + margin) hit = 1;
+    } while (0);
+
+    // Rotate the normal and the hit position back to world space (this also runs on a miss,
+    // using whatever out holds).
+    f32 ox = *(f32*)(out + 0xC), oy = *(f32*)(out + 0x10), oz = *(f32*)(out + 0x14);
+    f32 vx = (E(6) * oz) + ((E(0) * ox) + (E(3) * oy));
+    f32 vy = (E(7) * oz) + ((E(1) * ox) + (E(4) * oy));
+    f32 vz = (E(8) * oz) + ((E(2) * ox) + (E(5) * oy));
+    f32 vlen2 = (vz * vz) + ((vx * vx) + (vy * vy));
+    f32 wx, wy, wz;
+    if (vlen2 == 0.0f) {
+        wx = wy = wz = 0.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(vlen2);   // original: frsqrte with two Newton steps
+        wx = vx * inv;
+        wy = vy * inv;
+        wz = vz * inv;
+    }
+    *(f32*)(out + 0xC) = wx;
+    *(f32*)(out + 0x10) = wy;
+    *(f32*)(out + 0x14) = wz;
+    f32 qx = *(f32*)(out + 0x0), qy = *(f32*)(out + 0x4), qz = *(f32*)(out + 0x8);
+    f32 rx = (E(6) * qz) + ((E(0) * qx) + (E(3) * qy));
+    f32 ry = (E(7) * qz) + ((E(1) * qx) + (E(4) * qy));
+    f32 rz = (E(8) * qz) + ((E(2) * qx) + (E(5) * qy));
+    *(f32*)(out + 0x0) = rx + *(f32*)(c + 0x0);
+    *(f32*)(out + 0x4) = ry + *(f32*)(c + 0x4);
+    *(f32*)(out + 0x8) = rz + *(f32*)(c + 0x8);
+#undef E
+    return hit;
+}
+
+// 0x801C217C
+// Slab test of a swept segment (arg3 + t*arg4, t in [0,1]) against an oriented box
+// (center arg0, half extents arg1, axes arg2). Writes hit count (0..2) to *arg5, entry/exit
+// points to arg6[0..5] and entry/exit t to arg7[0..1]. Returns nonzero if the segment intersects.
+s32 SegmentVsOBBox(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, s32* arg5, f32* arg6, f32* arg7) {
+    f32 d0 = *(f32*)(arg3 + 0x0) - *(f32*)(arg0 + 0x0);
+    f32 d1 = *(f32*)(arg3 + 0x4) - *(f32*)(arg0 + 0x4);
+    f32 d2 = *(f32*)(arg3 + 0x8) - *(f32*)(arg0 + 0x8);
+    f32 v0 = *(f32*)(arg4 + 0x0);
+    f32 v1 = *(f32*)(arg4 + 0x4);
+    f32 v2 = *(f32*)(arg4 + 0x8);
+    f32 tmin = lbl_805FFC70;
+    f32 tmax = lbl_805FFC74;
+    f32 p0 = d2 * *(f32*)(arg2 + 0x8) + (d0 * *(f32*)(arg2 + 0x0) + d1 * *(f32*)(arg2 + 0x4));
+    f32 p1 = d2 * *(f32*)(arg2 + 0x14) + (d0 * *(f32*)(arg2 + 0xC) + d1 * *(f32*)(arg2 + 0x10));
+    f32 p2 = d2 * *(f32*)(arg2 + 0x20) + (d0 * *(f32*)(arg2 + 0x18) + d1 * *(f32*)(arg2 + 0x1C));
+    f32 q0 = v2 * *(f32*)(arg2 + 0x8) + (v0 * *(f32*)(arg2 + 0x0) + v1 * *(f32*)(arg2 + 0x4));
+    f32 q1 = v2 * *(f32*)(arg2 + 0x14) + (v0 * *(f32*)(arg2 + 0xC) + v1 * *(f32*)(arg2 + 0x10));
+    f32 q2 = v2 * *(f32*)(arg2 + 0x20) + (v0 * *(f32*)(arg2 + 0x18) + v1 * *(f32*)(arg2 + 0x1C));
+    s32 ok0 = 0, ok1 = 0, ok2 = 0, ok3 = 0, ok4 = 0;
+    s32 hit;
+
+    if (fn_801C1960(&tmin, &tmax, q0, -p0 - *(f32*)(arg1 + 0x0)) != 0 &&
+        fn_801C1960(&tmin, &tmax, -q0, p0 - *(f32*)(arg1 + 0x0)) != 0) {
+        ok0 = 1;
+    }
+    if (ok0 != 0 && fn_801C1960(&tmin, &tmax, q1, -p1 - *(f32*)(arg1 + 0x4)) != 0) ok1 = 1;
+    if (ok1 != 0 && fn_801C1960(&tmin, &tmax, -q1, p1 - *(f32*)(arg1 + 0x4)) != 0) ok2 = 1;
+    if (ok2 != 0 && fn_801C1960(&tmin, &tmax, q2, -p2 - *(f32*)(arg1 + 0x8)) != 0) ok3 = 1;
+    if (ok3 != 0 && fn_801C1960(&tmin, &tmax, -q2, p2 - *(f32*)(arg1 + 0x8)) != 0) ok4 = 1;
+
+    hit = 0;
+    if (ok4 != 0 && (tmin != lbl_805FFC70 || tmax != lbl_805FFC74)) hit = 1;
+
+    if (hit != 0) {
+        if (tmin > lbl_805FFC70) {
+            if (tmax < lbl_805FFC74) {
+                *arg5 = 2;
+                arg6[0] = *(f32*)(arg3 + 0x0) + *(f32*)(arg4 + 0x0) * tmin;
+                arg6[1] = *(f32*)(arg3 + 0x4) + *(f32*)(arg4 + 0x4) * tmin;
+                arg6[2] = *(f32*)(arg3 + 0x8) + *(f32*)(arg4 + 0x8) * tmin;
+                arg6[3] = *(f32*)(arg3 + 0x0) + *(f32*)(arg4 + 0x0) * tmax;
+                arg6[4] = *(f32*)(arg3 + 0x4) + *(f32*)(arg4 + 0x4) * tmax;
+                arg6[5] = *(f32*)(arg3 + 0x8) + *(f32*)(arg4 + 0x8) * tmax;
+                arg7[0] = tmin;
+                arg7[1] = tmax;
+                return hit;
+            }
+            *arg5 = 1;
+            arg6[0] = *(f32*)(arg3 + 0x0) + *(f32*)(arg4 + 0x0) * tmin;
+            arg6[1] = *(f32*)(arg3 + 0x4) + *(f32*)(arg4 + 0x4) * tmin;
+            arg6[2] = *(f32*)(arg3 + 0x8) + *(f32*)(arg4 + 0x8) * tmin;
+            arg7[0] = tmin;
+            return hit;
+        }
+        if (tmax < lbl_805FFC74) {
+            *arg5 = 1;
+            arg6[0] = *(f32*)(arg3 + 0x0) + *(f32*)(arg4 + 0x0) * tmax;
+            arg6[1] = *(f32*)(arg3 + 0x4) + *(f32*)(arg4 + 0x4) * tmax;
+            arg6[2] = *(f32*)(arg3 + 0x8) + *(f32*)(arg4 + 0x8) * tmax;
+            arg7[0] = tmax;
+            return hit;
+        }
+        *arg5 = 0;
+        return hit;
+    }
+    *arg5 = 0;
+    return hit;
+}
+
+// 0x801E41E4
+// Sweeps the segment org -> end against `count` triangles (0x48 bytes each: three vertices at
+// +0x18, +0x0, +0xC). Keeps the nearest hit with t < 1: writes hit point (+0), normal (+0xC),
+// t (+0x18) and the triangle's tag (+0x44 -> +0x48) to out. Returns 1 on a hit.
+s32 SegmentVsTriangles(f32* org, f32* end, u8* tri, s32 count, f32* out) {
+    f32 dx = end[0] - org[0];
+    f32 dy = end[1] - org[1];
+    f32 dz = end[2] - org[2];
+    f32 hitPosX = 0.0f, hitPosY = 0.0f, hitPosZ = 0.0f;
+    f32 hitNX = 0.0f, hitNY = 0.0f, hitNZ = 0.0f;
+    f32 bestT = 1.1f;
+    s32 hitTag = 0;
+
+    do {
+        f32 v0x = *(f32*)(tri + 0x18);
+        f32 v0y = *(f32*)(tri + 0x1C);
+        f32 v0z = *(f32*)(tri + 0x20);
+        f32 ax = *(f32*)(tri + 0x0) - v0x;
+        f32 ay = *(f32*)(tri + 0x4) - v0y;
+        f32 az = *(f32*)(tri + 0x8) - v0z;
+        f32 bx = *(f32*)(tri + 0xC) - v0x;
+        f32 by = *(f32*)(tri + 0x10) - v0y;
+        f32 bz = *(f32*)(tri + 0x14) - v0z;
+
+        // h = d x a
+        f32 hx = dy * az - dz * ay;
+        f32 hy = dz * ax - dx * az;
+        f32 hz = dx * ay - dy * ax;
+        f32 det = (bz * hz) + ((bx * hx) + (by * hy));
+
+        if (det > 0.00000001f) {
+            f32 sx = org[0] - v0x;
+            f32 sy = org[1] - v0y;
+            f32 sz = org[2] - v0z;
+            f32 eps = det * 0.00001f;
+            f32 negEps = -eps;
+            f32 hiLim = det + eps;
+            f32 u = (sz * hz) + ((sx * hx) + (sy * hy));
+            if (u >= negEps && u <= hiLim) {
+                // q = s x b
+                f32 qx = sy * bz - sz * by;
+                f32 qy = sz * bx - sx * bz;
+                f32 qz = sx * by - sy * bx;
+                f32 v = (dz * qz) + ((dx * qx) + (dy * qy));
+                if (v >= negEps && (u + v) <= hiLim) {
+                    f32 t = ((az * qz) + ((ax * qx) + (ay * qy))) * (1.0f / det);
+                    if (t >= 0.0f && t <= 1.0f) {
+                        // Triangle normal (b x a), normalised.
+                        f32 nx = by * az - bz * ay;
+                        f32 ny = bz * ax - bx * az;
+                        f32 nz = bx * ay - by * ax;
+                        f32 len2 = (nz * nz) + ((nx * nx) + (ny * ny));
+                        f32 n0, n1, n2;
+                        if (len2 == 0.0f) {
+                            n0 = 0.0f;
+                            n1 = 0.0f;
+                            n2 = 0.0f;
+                        } else {
+                            f32 inv = RSqrtRefined(len2);
+                            n0 = nx * inv;
+                            n1 = ny * inv;
+                            n2 = nz * inv;
+                        }
+                        if (t < bestT) {
+                            // Degenerate normal falls back to +Z.
+                            if (n0 <= 0.0001f && n0 >= -0.0001f && n1 <= 0.0001f && n1 >= -0.0001f &&
+                                n2 <= 0.0001f && n2 >= -0.0001f) {
+                                n0 = 0.0f;
+                                n1 = 0.0f;
+                                n2 = 1.0f;
+                            }
+                            hitPosX = org[0] + dx * t;
+                            hitPosY = org[1] + dy * t;
+                            hitPosZ = org[2] + dz * t;
+                            hitNX = n0;
+                            hitNY = n1;
+                            hitNZ = n2;
+                            bestT = t;
+                            hitTag = *(s32*)(tri + 0x44);
+                        }
+                    }
+                }
+            }
+        }
+        count -= 1;
+        tri += 0x48;
+    } while (count > 0);
+
+    if (bestT <= 1.0f) {
+        out[0] = hitPosX;
+        out[1] = hitPosY;
+        out[2] = hitPosZ;
+        out[3] = hitNX;
+        out[4] = hitNY;
+        out[5] = hitNZ;
+        out[6] = bestT;
+        *(s32*)((u8*)out + 0x48) = hitTag;
+        return 1;
+    }
+    return 0;
+}
+}

@@ -13,8 +13,6 @@
 extern "C" {
 #include "game/script_callbacks.h"
 
-void  GameFlow_RequestLevelChange(u8* p, s32 a, s32 b);                          // 0x8000B7A8
-
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
 void* LimbCreateSlot(void* id, void* part);                           // 0x8004FFB4
@@ -26,14 +24,12 @@ void  fn_8013A6F4(s32 a, s32 b);                                 // 0x8013A6F4 (
 void  NetError_PollAndAlert(void);                                         // 0x8014210C
 BOOL  fn_80142358(void);                                         // 0x80142358
 void  fn_8018DEF4(void* sets);                                   // 0x8018DEF4
-BOOL  ScreenSet_HasScreen(void* set, void* w);                           // 0x80198C34
+
 void  UIScreen_StopLoopingSfx(void* obj);                                    // 0x80199C30
 void  UIWidgetWalkTree(void* obj, void* cb, void* arg);               // 0x8019BFF8
 s32   fn_80199094(void* obj);                                    // 0x80199094
 s32   fn_80199100(void* obj);                                    // 0x80199100
 
-void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                            // 0x801C83AC
-void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 s32   MemOwnsPointer(void* p);                                      // 0x801D4790
 void  fn_801D65C0(void);                                         // 0x801D65C0
@@ -55,8 +51,6 @@ s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d); 
 void* MemAllocDefault(u32 size);                                 // 0x801D4F18 (default allocator)
 s32   PartGetCurrentHealth(const PartInstance* p);               // 0x8021EF68
 
-void* ScreenSetFindWidget(void* set, u32 hash);                  // 0x80198E34
-void* ScreenSetsCurrent(void* sets);                             // 0x8018D1E4
 u32   StringHash(const char* s);                                 // 0x801EB704
 
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
@@ -66,12 +60,11 @@ s32   WorldGetPhase(void* world);                                // 0x800D83A8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                       // 0x8012F408
 
 extern u8 gGame[];                      // 0x803B53A0
-extern u8 gLevelFlags[];                // 0x80369D60: 0x20 bytes per level, hash at +4
+
 extern u8 gWorldState[];                // 0x803E6D00 (first word: world pointer)
-extern u8 gScriptCtx[];               // 0x803C4298
+
 extern u8* gMemPools;                // 0x803C7404 (memory pool records, 0x20 bytes each)
 
-extern u8 gParticleEffectMgr[];               // 0x8047C760 (effect manager)
 extern u8 gMainHeap[];               // 0x8047CAC0 (engine heaps, second one at +0x394)
 extern u8 gConnectionLock[];               // 0x80556AB0 (connection lock object)
 
@@ -199,70 +192,6 @@ s32 UIScreenSet_RemoveWidget(u8* arg0, u8* arg1) {
     }
     if (found == 0) fn_801D65C0();
     return 0;
-}
-
-// 0x801ECDE8
-// Removes the effect in slot with id a from the record idx of the effect list p (count at +0,
-// records of 0xC8 bytes at +4: slot pointers at +0x88, ids at +0x68, extras at +0xA8, 8 slots).
-// A live slot is released through the effect manager (immediate if non-zero); an empty slot just
-// clears its id.
-void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate) {
-    if (idx < 0 || idx >= *(s32*)(p + 0x0)) return;
-    s32 off = idx * 0xC8;
-    u8* rec = *(u8**)(p + 0x4) + off;
-    s32 found = -1;
-    for (s32 k = 0; k < 8; k++) {
-        if (*(s32*)(rec + 0x88 + k * 4) != 0 && a == *(u32*)(rec + 0x68 + k * 4)) found = k;
-    }
-    if (found == -1) return;
-
-    s32 so = found * 4;
-    u8* slot = *(u8**)(p + 0x4) + off + so;
-    u8* item = *(u8**)(slot + 0x88);
-    if (item != NULL) {
-        if (immediate != 0) ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
-        else fn_801C849C(gParticleEffectMgr, item);
-        *(s32*)(*(u8**)(p + 0x4) + off + so + 0x88) = 0;
-        *(s32*)(*(u8**)(p + 0x4) + off + so + 0x68) = 0;
-        *(s32*)(*(u8**)(p + 0x4) + off + so + 0xA8) = 0;
-        return;
-    }
-    if (*(s32*)(slot + 0x68) != 0) {
-        *(s32*)(slot + 0x68) = 0;
-        *(s32*)(*(u8**)(p + 0x4) + off + so + 0xA8) = 0;
-    }
-}
-
-// 0x80107244
-// Script callback: switches to the level whose name hash is a0 ("QUIT" selects the quit level 0x43).
-// Unless it is already the current level, stops the rumble, closes the loading widget if shown and
-// starts the level change.
-void LoadLevel(u32 a0) {
-    u8 level = 0;
-    s32 found = 0;
-    if (a0 == StringHash("QUIT")) {
-        level = 0x43;
-        found = 1;
-    } else if (a0 != 0) {
-        u8 i = 0;
-        // 0x44 levels: the original loop runs 0x11 times over four entries each
-        for (s32 n = 0; n < 0x44; n++, i++) {
-            if (a0 == *(u32*)(gLevelFlags + (u32)i * 0x20 + 4)) {
-                level = i;
-                found = 1;
-                break;
-            }
-        }
-    }
-    if (found != 0 && level != gScriptCtx[0x1C]) {
-        for (s32 ch = 0; ch < 4; ch++) StopRumble(ch);
-        void* set = ScreenSetsCurrent(gScreenSets);
-        if (set != NULL) {
-            void* w = ScreenSetFindWidget(set, 0xBEF77BAEu);
-            if (ScreenSet_HasScreen(set, w) != 0) UIScreenSet_RemoveWidget((u8*)set, (u8*)w);
-        }
-        GameFlow_RequestLevelChange(gScriptCtx, level, 0);
-    }
 }
 
 // 0x8013B9E8

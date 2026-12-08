@@ -1107,3 +1107,347 @@ void SgLights_SelectForRecords(u8* arg0) {
     }
 }
 }
+
+extern "C" {
+s32   fn_80173400(void* a, s32 b);                                          // 0x80173400
+
+void  fn_8017514C(s32 a);                                                   // 0x8017514C
+
+void fn_80175C48(void);                                                   // 0x80175C48
+
+extern u8   lbl_804785B8[];         // 0x804785B8 (0x30-byte matrices)
+
+extern f32  lbl_8047B5B8[];         // 0x8047B5B8 (4-float records)
+
+extern u8   lbl_805F95D0;           // 0x805F95D0
+}
+
+typedef void (*DispatchFn)(void* obj, f32* buf, u8* table);
+
+extern "C" {
+f64    fn_8033F20C(f64 x, f64 y);                                // 0x8033F20C (pow)
+
+extern f32 gViewMatrix[12];       // 0x804010D8 (3x4 view matrix)
+
+u8*    RenderObjectWorld_FromLightList(u8* a);                                                // 0x801842C8
+
+void   RenderObjectWorld_RemoveLight(u8* a, u8* b);                                         // 0x80184590
+
+extern f32  lbl_80376BD8[];          // 0x80376BD8 (vec3)
+}
+
+typedef void* (*HeapAllocFn)(u32 size, u32 align, s32 tag, const char* name, u32 extra);
+
+static inline s32 Clamp255(s32 v) {
+    if (v < 0) return 0;
+    if (v > 0xFF) return 0xFF;
+    return v;
+}
+
+extern "C" {
+// 0x801727EC
+// Submits one light/sprite record to the GX XF registers (light index idx): position transformed
+// by the view matrix, direction (type != 1: attenuation from the record), colour and the extra
+// vector, then bumps the light counter in the draw statistics.
+void Sg_SubmitLight(void* handle, s32 idx) {
+    u8* p = (u8*)handle;
+    s32 base = idx << 4;
+    const f32* m = gViewMatrix;
+
+    if (*(s16*)(p + 0x10) == 1) {
+        f32 x = *(f32*)(p + 0x20);
+        f32 y = *(f32*)(p + 0x24);
+        f32 z = *(f32*)(p + 0x28);
+        f32 px = m[9]  + ((m[6] * z) + ((m[0] * x) + (m[3] * y)));
+        f32 py = m[10] + ((m[7] * z) + ((m[1] * x) + (m[4] * y)));
+        f32 pz = m[11] + ((m[8] * z) + ((m[2] * x) + (m[5] * y)));
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x60A);
+        GXWGFifo._f32 = px;
+        GXWGFifo._f32 = py;
+        GXWGFifo._f32 = pz;
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x60D);
+        GXWGFifo._f32 = 0.0f;
+        GXWGFifo._f32 = 0.0f;
+        GXWGFifo._f32 = 1.0f;
+        f32 c0 = *(f32*)(p + 0x44);
+        f32 c1 = *(f32*)(p + 0x48);
+        f32 c2 = *(f32*)(p + 0x4C);
+        f32 c3 = *(f32*)(p + 0x50);
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x604);
+        GXWGFifo._f32 = 1.0f;
+        GXWGFifo._f32 = 0.0f;
+        GXWGFifo._f32 = 0.0f;
+        s32 r0 = Clamp255((s32)(255.0f * c0));
+        s32 r1 = Clamp255((s32)(255.0f * c1));
+        s32 r2 = Clamp255((s32)(255.0f * c2));
+        s32 r3 = Clamp255((s32)(255.0f * c3));
+        f32 e0 = *(f32*)(p + 0x54);
+        f32 e1 = *(f32*)(p + 0x58);
+        f32 e2 = *(f32*)(p + 0x5C);
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 0;
+        GXWGFifo._u16 = (u16)(base + 0x603);
+        GXWGFifo._u32 = (u32)(r3 | (r2 << 8) | ((r0 << 24) | (r1 << 16)));
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x607);
+        GXWGFifo._f32 = e0;
+        GXWGFifo._f32 = e1;
+        GXWGFifo._f32 = e2;
+    } else {
+        f32 x = *(f32*)(p + 0x20);
+        f32 y = *(f32*)(p + 0x24);
+        f32 z = *(f32*)(p + 0x28);
+        f32 d0 = *(f32*)(p + 0x38);
+        f32 d1 = *(f32*)(p + 0x3C);
+        f32 d2 = *(f32*)(p + 0x40);
+        f32 px = m[9]  + ((m[6] * z) + ((m[0] * x) + (m[3] * y)));
+        f32 py = m[10] + ((m[7] * z) + ((m[1] * x) + (m[4] * y)));
+        f32 pz = m[11] + ((m[8] * z) + ((m[2] * x) + (m[5] * y)));
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x60A);
+        GXWGFifo._f32 = px;
+        GXWGFifo._f32 = py;
+        GXWGFifo._f32 = pz;
+        f32 spread = *(f32*)(p + 0x1C);
+        f32 nx = -d0;
+        f32 ny = -d1;
+        f32 nz = -d2;
+        // direction rotated by the view matrix (no translation)
+        f32 dx = (m[6] * nz) + ((m[0] * nx) + (m[3] * ny));
+        f32 dy = (m[7] * nz) + ((m[1] * nx) + (m[4] * ny));
+        f32 dz = (m[8] * nz) + ((m[2] * nx) + (m[5] * ny));
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x60D);
+        GXWGFifo._f32 = dx;
+        GXWGFifo._f32 = dy;
+        GXWGFifo._f32 = dz;
+        f32 a0, a1, a2;
+        if (spread < 2.0f) {
+            a1 = 4.0f;
+            a2 = 0.0f;
+            a0 = -4.0f * ((5.0f * *(f32*)(p + 0x18)) / 6.0f);
+        } else {
+            f32 s = 1.0f;
+            if (!(spread < 1.0f)) {
+                s = 10.0f;
+                if (!(spread > 10.0f)) s = spread;
+            }
+            a1 = 0.0f;
+            a2 = 4.0f;
+            a0 = -4.0f * (f32)fn_8033F20C(0.0625, (f64)(1.0f / s));
+        }
+        f32 c0 = *(f32*)(p + 0x44);
+        f32 c1 = *(f32*)(p + 0x48);
+        f32 c2 = *(f32*)(p + 0x4C);
+        f32 c3 = *(f32*)(p + 0x50);
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x604);
+        GXWGFifo._f32 = a0;
+        GXWGFifo._f32 = a1;
+        GXWGFifo._f32 = a2;
+        s32 r0 = Clamp255((s32)(255.0f * c0));
+        s32 r1 = Clamp255((s32)(255.0f * c1));
+        s32 r2 = Clamp255((s32)(255.0f * c2));
+        s32 r3 = Clamp255((s32)(255.0f * c3));
+        f32 e0 = *(f32*)(p + 0x54);
+        f32 e1 = *(f32*)(p + 0x58);
+        f32 e2 = *(f32*)(p + 0x5C);
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 0;
+        GXWGFifo._u16 = (u16)(base + 0x603);
+        GXWGFifo._u32 = (u32)(r3 | (r2 << 8) | ((r0 << 24) | (r1 << 16)));
+        GXWGFifo._u8  = 0x10;
+        GXWGFifo._u16 = 2;
+        GXWGFifo._u16 = (u16)(base + 0x607);
+        GXWGFifo._f32 = e0;
+        GXWGFifo._f32 = e1;
+        GXWGFifo._f32 = e2;
+    }
+    *(s32*)(gSgDrawStats + 0x3C) += 1;
+}
+
+// 0x80172E84
+// Light/plane helper: dot = n . (obj +0x44 vec3) with n = lbl_80376BD8. When |dot| <= 0.0001 the
+// vec3 at +0x2C is zeroed, otherwise it is set to (obj +0x54 vec3) / dot.
+void SgLight_Refresh(u8* arg0) {
+    f32 x = *(f32*)(arg0 + 0x44);
+    f32 y = *(f32*)(arg0 + 0x48);
+    f32 z = *(f32*)(arg0 + 0x4C);
+    f32 px = x * lbl_80376BD8[0];
+    f32 py = y * lbl_80376BD8[1];
+    f32 pz = z * lbl_80376BD8[2];
+    f32 dot = pz + (px + py);
+    if (dot <= 0.0001f && dot >= -0.0001f) {
+        *(f32*)(arg0 + 0x2C) = 0.0f;
+        *(f32*)(arg0 + 0x30) = 0.0f;
+        *(f32*)(arg0 + 0x34) = 0.0f;
+        return;
+    }
+    f32 inv = 1.0f / dot;
+    f32 a = *(f32*)(arg0 + 0x54) * inv;
+    f32 b = *(f32*)(arg0 + 0x58) * inv;
+    f32 c = *(f32*)(arg0 + 0x5C) * inv;
+    *(f32*)(arg0 + 0x2C) = a;
+    *(f32*)(arg0 + 0x30) = b;
+    *(f32*)(arg0 + 0x34) = c;
+}
+
+// 0x80172F70
+// Allocates a named 0x64+len object, type 0x4C, with identity-ish transform fields (0/1
+// floats), and a normalised direction at +0x2C..+0x34 (zeroed when the dot product is ~0).
+// The stack stores to a local matrix/vector in the original are dead and omitted.
+void* SgLight_Create(s32 a, const void* name) {
+    u8* obj = (u8*)(*(HeapAllocFn*)gSgMem)(strlen((const char*)name) + 0x64, 0x10, 0xD, 0, 0);
+    *(s32*)(obj + 0x0) = 0x4C;
+    strcpy((char*)(obj + 0x60), (const char*)name);
+    *(s16*)(obj + 0x10) = (s16)a;
+    *(s16*)(obj + 0x12) = 0;
+    *(f32*)(obj + 0x54) = 1.0f;
+    *(f32*)(obj + 0x58) = 0.0f;
+    *(f32*)(obj + 0x5C) = 0.0f;
+    *(f32*)(obj + 0x44) = 0.0f;
+    *(f32*)(obj + 0x48) = 0.0f;
+    *(f32*)(obj + 0x4C) = 0.0f;
+    *(f32*)(obj + 0x50) = 0.0f;
+    *(f32*)(obj + 0x20) = 0.0f;
+    *(f32*)(obj + 0x24) = 0.0f;
+    *(f32*)(obj + 0x28) = 0.0f;
+    *(f32*)(obj + 0x38) = 0.0f;
+    *(f32*)(obj + 0x3C) = 0.0f;
+    *(f32*)(obj + 0x40) = 1.0f;
+    *(f32*)(obj + 0x14) = 1.0f;
+    *(f32*)(obj + 0x18) = 0.0f;
+    *(f32*)(obj + 0x1C) = 0.0f;
+    *(s32*)(obj + 0x4) = 0;
+    *(s32*)(obj + 0x8) = 0;
+    *(s32*)(obj + 0xC) = 0;
+    f32 zero = 0.0f;
+    f32 dot = zero * lbl_80376BD8[2] + (zero * lbl_80376BD8[0] + zero * lbl_80376BD8[1]);
+    if (dot <= 0.0001f && dot >= -0.0001f) {
+        *(f32*)(obj + 0x2C) = 0.0f;
+        *(f32*)(obj + 0x30) = 0.0f;
+        *(f32*)(obj + 0x34) = 0.0f;
+    } else {
+        f32 inv = 1.0f / dot;
+        f32 x = *(f32*)(obj + 0x54) * inv;
+        f32 y = *(f32*)(obj + 0x58) * inv;
+        f32 z = *(f32*)(obj + 0x5C) * inv;
+        *(f32*)(obj + 0x2C) = x;
+        *(f32*)(obj + 0x30) = y;
+        *(f32*)(obj + 0x34) = z;
+    }
+    return obj;
+}
+
+// 0x80173164
+// Releases an object: runs RenderObjectWorld_RemoveLight on the owner found by RenderObjectWorld_FromLightList(+0xC) (if any), clears
+// the first word and calls the callback at +4 of the global object gSgMem with (p, global).
+void SgLight_Destroy(void* p) {
+    u8* arg0 = (u8*)p;
+    u8* owner = RenderObjectWorld_FromLightList(*(u8**)(arg0 + 0xC));
+    if (owner != NULL) {
+        RenderObjectWorld_RemoveLight(owner, arg0);
+    }
+    *(s32*)arg0 = 0;
+    (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
+}
+
+// 0x801731C8
+// Unlinks node from its intrusive list (prev at +0, next at +4, owner list head at +8) and clears it.
+void SgList_Remove(void* p) {
+    u8* a = (u8*)p;
+    u8** prev = (u8**)(a + 0x0);   // the fields are read again after each store, as the original does
+    u8** next = (u8**)(a + 0x4);
+    u8** list = (u8**)(a + 0x8);
+    u8* pc = *list;
+    if (pc == NULL) return;
+    if (*next != NULL) {
+        *(u8**)*next = *prev;
+    } else {
+        *(u8**)pc = *prev;
+    }
+    if (*prev != NULL) {
+        u8* n = *next;
+        *(u8**)(*prev + 0x4) = n;
+    } else {
+        u8* n = *next;
+        *(u8**)(*list + 0x4) = n;
+    }
+    u8* owner = *list;
+    *(s32*)(owner + 0x8) = *(s32*)(owner + 0x8) - 1;
+    *prev = NULL;
+    *next = NULL;
+    *list = NULL;
+}
+
+// 0x8017323C
+// Appends node to the list at arg0 (head at +0, tail at +4, count at +8) unless node already has an owner (+8).
+void SgList_Append(u8* list, u8* node) {
+    if (*(void**)(node + 0x8) != NULL) {
+        return;
+    }
+    *(u8**)(node + 0x8) = list;
+    u8* tail = *(u8**)(list + 0x4);
+    *(s32*)(list + 0x8) = *(s32*)(list + 0x8) + 1;
+    if (tail != NULL) {
+        *(u8**)tail = node;
+        *(u8**)(node + 0x4) = *(u8**)(list + 0x4);   // read again, as the original does
+        *(u8**)(list + 0x4) = node;
+        return;
+    }
+    *(u8**)list = node;
+    *(u8**)(list + 0x4) = node;
+}
+
+// 0x801CAA10
+// Draws the debug records of the objects in arg0 in three passes: for each pass with something to
+// draw, every object whose pass byte (+0xD) matches runs its dispatch hooks around a draw of each
+// of the arg1 positions.
+void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
+    f32 sp[29];
+    if (lbl_805F95D0 == 0) return;
+    for (s32 i = 0; i < 29; i++) ((s32*)sp)[i] = ((s32*)arg2)[i];
+    s32 count = *(s32*)(arg0 + 0x6C);
+    for (s32 pass = 1; pass <= 3; pass++) {
+        if (fn_80173400(arg0, pass) == 0) continue;
+        s32 pass2 = pass;
+        if (pass == 1) pass2 = 3;
+        fn_8017514C(pass2);
+        u8* node = arg0;
+        for (s32 j = 0; j < count; j++, node += 8) {
+            u8* obj = *(u8**)(node + 0x70);
+            if (pass != *(u8*)(obj + 0xD)) continue;
+            f32* rec = lbl_8047B5B8;
+            u8* mtx = lbl_804785B8;
+            for (s32 k = 0; k < arg1; k++, rec += 4, mtx += 0x30) {
+                f32 a = rec[0], b = rec[1], c = rec[2], d = rec[3];
+                s32 counter = *(s32*)(gSgDrawStats + 0x34);
+                sp[0] = a; sp[1] = b; sp[2] = c; sp[3] = d;
+                sp[4] = a; sp[5] = b; sp[6] = c; sp[7] = d;
+                gSgCurrentObject = obj;
+                *(s32*)(gSgDrawStats + 0x34) = counter + 1;
+                u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+                (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), sp, e);
+                gSgCurrentObject = obj;
+                void* drawObj = *(void**)(node + 0x74);
+                Rend_SetModelMatrix(mtx);
+                Sg_DrawRecordedMesh(drawObj, 0, 1);
+                gSgCurrentObject = NULL;
+                e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
+                (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), sp, e);
+            }
+        }
+        fn_80175C48();
+    }
+}
+}

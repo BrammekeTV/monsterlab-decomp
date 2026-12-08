@@ -52,8 +52,6 @@ s32    fn_8003F8D4(void);                                        // 0x8003F8D4
 u32    Rend_EnableBlend(void);                                        // 0x80044C0C
 void   CombatHud_ResetSelection(void);                                        // 0x80046F5C
 
-s32    CharacterGetPartHealth(u8* fighter, s32 slot);                       // 0x8004E2A4
-void   LimbPlayReactionNamed(void* limb, s32 idx, s32 a, s32 b);           // 0x8004F310
 void   Prop_SetState(u8* prop, u32 state, f32 t);                  // 0x800699E4
 void   Prop_Kill(u8* prop);                                    // 0x80069EEC
 s32    fn_800D5800(u8* p);                                       // 0x800D5800
@@ -365,21 +363,6 @@ void TriggerSendToZone(void* trigger, u32 event) {
             }
         }
     }
-}
-
-// 0x800E9494
-// Starts the monster's attack animation: every limb except slot 1 gets its reaction restarted with
-// mode 3 (2 when the fighter's slot 3 health is 0 or less), then the character reaction starts.
-void PlayMonsterAttackAnimation(u32 /*0x55*/ a0) {
-    u8* fighter = (u8*)a0;
-    if (fighter == NULL) return;
-    s32 mode = 3;
-    if (CharacterGetPartHealth(fighter, 3) <= 0) mode = 2;
-    for (s32 i = 0; i < 5; i++) {
-        u8* limb = *(u8**)(fighter + 0xC50 + i * 4);
-        if (limb != NULL && i != 1) LimbPlayReactionNamed(limb, 1, mode, 0);
-    }
-    CharacterStartReaction(fighter);
 }
 
 // 0x800F5294

@@ -117,14 +117,4 @@ void fn_80142498(void) {
     *(f32*)(lbl_803F22B8 + 0x8) = 0.0f;
 }
 
-// 0x8019B860
-// Appends a 32-bit value to a growable list: count at +4, data pointer at +8.
-s32 UIElement_CollectSelf(s32 value, u8* list) {
-    s32 count = *(s32*)(list + 0x4);
-    u8* data = *(u8**)(list + 0x8);
-    *(s32*)(data + count * 4) = value;
-    *(s32*)(list + 0x4) = count + 1;
-    return 0;
-}
-
 }  // extern "C"

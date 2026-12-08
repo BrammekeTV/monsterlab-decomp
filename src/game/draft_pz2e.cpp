@@ -35,11 +35,9 @@ void   NodePool_FreeItem(void* list, void* item);                         // 0x8
 void   Movie_Shutdown(void);                                           // 0x801F31A8
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
-void*  TiltDetector_Construct(u8* p, s32 a);                                   // 0x801F70AC
 
 extern const char lbl_803820A8[];   // 0x803820A8 (file name string, then log formats)
 extern u8 lbl_80348F38[];           // 0x80348F38 (dispatch table)
-extern u8 lbl_80386128[];           // 0x80386128 (vtable)
 
 extern u8 lbl_804DD180[];           // 0x804DD180
 
@@ -167,37 +165,6 @@ u8* fn_80196D0C(u8* arg0, const char* name, s32 kind) {
     }
     StringHash(name);
     return obj;
-}
-
-// 0x801F6848
-// Constructor: runs the base constructor, sets the vtable and builds an orthonormal frame:
-// forward (+0xA8..0xB0) = normalized (0,0,1), and +0xB4..0xBC = forward x (+0x90..0x98).
-u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1) {
-    TiltDetector_Construct(arg0, arg1);
-    *(void**)arg0 = lbl_80386128;
-    f32 x = 0.0f, y = 0.0f, z = 1.0f;
-    f32 len2 = z * z + (x * x + y * y);
-    f32 nx, ny, nz;
-    if (len2 == 0.0f) {
-        nx = 0.0f;
-        ny = 0.0f;
-        nz = 0.0f;
-    } else {
-        f32 r = (f32)(1.0 / sqrt((double)len2));
-        nx = x * r;
-        ny = y * r;
-        nz = z * r;
-    }
-    f32 c = *(f32*)(arg0 + 0x98);
-    f32 a = *(f32*)(arg0 + 0x90);
-    f32 b = *(f32*)(arg0 + 0x94);
-    *(f32*)(arg0 + 0xA8) = nx;
-    *(f32*)(arg0 + 0xAC) = ny;
-    *(f32*)(arg0 + 0xB0) = nz;
-    *(f32*)(arg0 + 0xB8) = nz * a - nx * c;
-    *(f32*)(arg0 + 0xB4) = ny * c - nz * b;
-    *(f32*)(arg0 + 0xBC) = nx * b - ny * a;
-    return arg0;
 }
 
 // 0x801F33C8

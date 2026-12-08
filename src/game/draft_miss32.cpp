@@ -12,9 +12,8 @@
 extern "C++" void* gScreenSets;               // 0x805FB654
 extern void*       gLab;                      // 0x805FBBC8
 
-extern u8          gLabBooksSections[];            // 0x805FB248 (book table pointer)
 extern void*       lbl_805FB964;              // 0x805FB964 (movie player)
-extern void*       gVoiceSfxHandle;              // 0x805FBBAC (voice SFX handle)
+
 extern s32         gFriendListSortMode;              // 0x805F9028 (friend list flag)
 extern u8          gNetLock[];            // 0x80556AC8 (lock object)
 extern u8          gNetPlayerData[];            // 0x80556E80 (player data block)
@@ -32,19 +31,12 @@ void fn_8013A03C(void);
 
 extern "C" {
 
-// StringHash constants (see tools/hashes.py).
-static const u32 kHashInventory = 0xF5EF54D9u;  // "inventory"
-static const u32 kHashJournal   = 0xFEE21957u;  // "Journal"
-
 void*  ScreenSetsCurrent(void* sets);
 void*  ScreenSetFindElement(void* set, u32 hash);
 
 s32    UISetTexture(void* el, void* tex);
 void   TextureRelease(void* tex);
 
-s32    PlaySoundAt(void* sound, int a, const void* pos, int b);
-void*  MemAllocCounted(s32 n);
-void*  AudioListeners_Reset(void* v);
 void*  fn_8011AD88(void* def, s32 flag);
 ScriptValue fn_801A1208(u8* el);
 void   AnimTrack_Advance(void* sys, f32 dt);
@@ -53,35 +45,6 @@ void   fn_802E65C0(u8* rec);
 void   fn_802E6698(void* cb, s32 a);
 void   OSLockMutex(u8* p);
 void   OSUnlockMutex(u8* p);
-
-// 0x8010FF78
-// Book screen switch. gLabBooksSections is a table: [0] = current index (-1 = none), then the
-// screen objects at +4 + index*4. Leaving a screen calls its vfunc 0x10, entering calls 0x0C.
-void SetBook(u32 a0) {
-    s32 var;
-    u8* top = *(u8**)gLabBooksSections;
-    if (top == NULL) return;
-    if (a0 == kHashInventory) {
-        var = 0;
-    } else if (a0 == kHashJournal) {
-        var = 1;
-    } else {
-        var = -1;
-    }
-    s32 old = *(s32*)top;
-    if (var != old) {
-        if (old != -1) {
-            u8* obj = *(u8**)(top + 4 + old * 4);
-            (*(void (**)(void*))(*(u8**)obj + 0x10))(obj);
-        }
-        *(s32*)(*(u8**)gLabBooksSections) = var;
-        s32 cur = *(s32*)(*(u8**)gLabBooksSections);
-        if (cur != -1) {
-            u8* obj = *(u8**)(*(u8**)gLabBooksSections + 4 + cur * 4);
-            (*(void (**)(void*))(*(u8**)obj + 0x0C))(obj);
-        }
-    }
-}
 
 // 0x8013A654
 // Clears the player record at gNetPlayerData + arg0*0x20 under the lock, clears its counters,
@@ -167,45 +130,6 @@ s32 PathFindNode(PathFollower* p, s32 node, int a) {
         return NodeGraphFindExitToNode(p, cur, node, a);
     }
     return -1;
-}
-
-// 0x8010FB48
-// Ensures the voice SFX handle gVoiceSfxHandle exists, plays sound a0 (id 6) and sound a1 (id 7),
-// creating the handle again before the second play if it was cleared.
-void PlayBackgroundSFX(u32 a0, u32 a1) {
-    if (gVoiceSfxHandle == NULL) {
-        void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
-        gVoiceSfxHandle = v;
-    }
-    PlaySoundAt((void*)(uintptr_t)a0, 0, NULL, 6);
-    if (gVoiceSfxHandle == NULL) {
-        void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
-        gVoiceSfxHandle = v;
-    }
-    PlaySoundAt((void*)(uintptr_t)a1, 0, NULL, 7);
-}
-
-// 0x80103788
-// Tail call: forwards to vtable slot 0x80 of obj (NULL obj does nothing).
-void PlayAnim(void* a0, u32 a1) {
-    if (a0 == NULL) return;
-    ((void (*)(void*, u32))(*(void**)(*(u8**)a0 + 0x80)))(a0, a1);
-}
-
-// 0x801037A4
-// Tail call: forwards to vtable slot 0x84 of obj (NULL obj does nothing).
-void PlayAnimByID(void* a0, u32 a1) {
-    if (a0 == NULL) return;
-    ((void (*)(void*, u32))(*(void**)(*(u8**)a0 + 0x84)))(a0, a1);
-}
-
-// 0x801037C0
-// Tail call: forwards to vtable slot 0x88 of obj (NULL obj does nothing).
-void PlayAnimByIDLoop(void* a0, u32 a1) {
-    if (a0 == NULL) return;
-    ((void (*)(void*, u32))(*(void**)(*(u8**)a0 + 0x88)))(a0, a1);
 }
 
 }  // extern "C"

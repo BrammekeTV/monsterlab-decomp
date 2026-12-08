@@ -13,38 +13,25 @@ void   NodePool_FreeItem(void* list, void* item);                           // 0
 void   fn_80203DE8(u8* audio, u8* state);                             // 0x80203DE8
 void   AXFreeVoice(u8* voice);                                   // 0x80257FA8
 void   AXARTRemoveSound(u8* p);                                            // 0x80264420
-u32    StringHash(const char* s);                                     // 0x801EB704
-int    SysSprintf(char* buf, const char* fmt, ...);
-char*  Path_GetFileName(char* s);                                          // 0x801D8ADC
-u8*    TextureCache_FindByName(const char* name);                                 // 0x8016A08C
-s32    fn_801E5F48(u8* pool, const char* name, u32 hash);             // 0x801E5F48
-void*  IdPoolNext(void* pool);                                        // 0x801E6EB0
-u32    DvdStream_ReadBlocking(u8* p, u8* buf, u32 size, u32 offset);             // 0x80146B28
+
 void   operator_delete(void* p);                                      // 0x801D426C
 s32    PadRegRead(u8* table, s32 idx);                               // 0x801478C8
 void   PadRegWrite(u8* table, s32 idx, s32 val);                      // 0x8014792C
 s32    DisplayList_BytesWritten(void* p);                                          // 0x8015BA30
-void   Rend_NextDisplayList(void);                                             // 0x8014DE68
+
 void   fn_80142ED0(u8* base, s32 size);                               // 0x80142ED0
-f64    fn_8033F20C(f64 x, f64 y);                                     // 0x8033F20C
 
 extern u8      gAudio[];
-extern u8      gSirLoader[];                  // 0x8048A8F0
-extern u8      gTextureSlots[];             // 0x803C75C8 (texture slot table, 0x40 bytes per slot)
-extern u8      gDvdStreamReadBuffer[];             // 0x803F8240 (read buffer)
-extern f32     gViewMatrix[12];           // 0x804010D8 (3x4 matrix)
+
 extern "C" u8      sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
 extern u8      gMusicStreamBlocks[];             // 0x8051DAD0 (audio state block)
 extern u8      gVoiceSlots[];             // 0x8051E6A8 (audio stream block)
-extern const char gSirNameFormat[];          // 0x805F8EB8 ("%s.sir")
-extern const char gStrSharedTexture[];          // 0x8036C8DC ("shared_texture")
+
 extern u8*     gPadRegUpdateList;               // 0x805F91F0 (register update list)
 extern s32     gPadRegUpdateCount;               // 0x805F91F4 (register update count)
 extern u8      lbl_805F98C0;               // 0x805F98C0
-extern u32     gNextTextureSlot;               // 0x805FB230 (next texture slot)
-extern u32     gTextureSlotsInUse;               // 0x805FB234 (texture slots in use)
-extern void*   lbl_805FB478;               // 0x805FB478
+
 extern void*   lbl_805FB488;               // 0x805FB488
 extern u8*     gPadRegTable;               // 0x805FB490 (current register table)
 extern s32     sRendCurDL;               // 0x805FB4BC (current display list)
@@ -59,30 +46,14 @@ extern s32     sRendDeferCount;               // 0x805FB4DC
 extern s32     sRendKeepDLs;               // 0x805FB4E0
 extern s32     sRendKeptDLCount;               // 0x805FB4E8
 extern s32     sRendDLBalance;               // 0x805FB4EC
-extern u8      gGXShadowFlags;               // 0x805FB50C (GX shadow flags byte)
+
 extern s32     gAudioBusy;               // 0x805FBAE0
 extern s32     gDspDataAligned[2];            // 0x805FBB80
 extern u8*     gDspDataRaw[2];            // 0x805FBB88
 extern s32     lbl_805FBB90;               // 0x805FBB90
 extern f32     lbl_805FF080;               // 0x805FF080 (1.0f)
 extern f32     lbl_805FF084;               // 0x805FF084 (0.0f)
-extern f32     lbl_805FF0E4;               // 0x805FF0E4 (1.0f)
-extern f32     lbl_805FF0EC;               // 0x805FF0EC (0.0f)
-extern f32     lbl_805FF0F0;               // 0x805FF0F0 (255.0f)
-extern f32     lbl_805FF0F4;               // 0x805FF0F4 (2.0f)
-extern f32     lbl_805FF0F8;               // 0x805FF0F8 (5.0f)
-extern f32     lbl_805FF0FC;               // 0x805FF0FC (6.0f)
-extern f32     lbl_805FF100;               // 0x805FF100 (-4.0f)
-extern f32     lbl_805FF104;               // 0x805FF104 (4.0f)
-extern f32     lbl_805FF108;               // 0x805FF108 (10.0f)
-extern f64     lbl_805FF110;               // 0x805FF110 (0.0625)
-}
 
-// Clamps a converted colour channel to 0..255.
-static inline s32 ClampByte(s32 v) {
-    if (v < 0) return 0;
-    if (v > 0xFF) return 0xFF;
-    return v;
 }
 
 // Reinterprets (v << 3) as a float.
@@ -197,97 +168,6 @@ void AudioStreams_Shutdown(u8* arg0) {
     lbl_805FBB90 = 0;
 }
 
-extern "C" u8* PortModIcon(const char* name);   // PC port
-
-// 0x801094F4
-// Looks up (or registers) a shared texture by name. An existing entry gets its refcount (+0x24) bumped
-// and is returned; otherwise, while fewer than 0x7D0 slots are used, a new 0x40-byte slot is filled in
-// (id, formatted name, hash, arg1, hash lookup result) and the old slot index is returned.
-u8* SharedTexture_FindOrRegister(char* arg0, s32 arg1) {
-    char buf[0x80];
-    u32 hash = StringHash(arg0);
-    SysSprintf(buf, gSirNameFormat, gStrSharedTexture);
-    s32 found = fn_801E5F48(gSirLoader, buf, hash);
-    char* name = Path_GetFileName(arg0);
-    u8* tex = TextureCache_FindByName(name);
-    if (tex != NULL) {
-        *(s32*)(tex + 0x24) = *(s32*)(tex + 0x24) + 1;
-        return tex;
-    }
-    // PC port: a name shared_texture.sir does not have (a mod's part has no picture on the disc) must not be
-    // queued: SirLoad finds no entry and crashes. NULL makes the callers ask for their placeholder picture.
-    if (found == 0) return PortModIcon(name);     // but a mod can bring the picture (port_modicon.cpp)
-    if (gTextureSlotsInUse < 0x7CF) {
-        void* id = IdPoolNext(gSirLoader);
-        u8* slot = gTextureSlots + (gNextTextureSlot << 6);
-        *(void**)slot = id;
-        SysSprintf((char*)(slot + 8), name);
-        u32 idx = gNextTextureSlot;
-        u32 next = idx + 1;
-        slot = gTextureSlots + (idx << 6);
-        *(u32*)(slot + 0x38) = hash;
-        *(s32*)(slot + 0x3C) = arg1;
-        *(s32*)(slot + 0x4) = found;
-        gTextureSlotsInUse = gTextureSlotsInUse + 1;
-        gNextTextureSlot = next;
-        if (next >= 0x7D0) {
-            gNextTextureSlot = 1;
-        }
-        return (u8*)(uintptr_t)idx;
-    }
-    return tex;
-}
-
-// 0x80146C44
-// Cached file read window: returns a pointer into the buffer gDvdStreamReadBuffer for file offset arg1 (clamping
-// *arg2 to what is cached), refilling a window of up to 0x8000 bytes via DvdStream_ReadBlocking when the offset is
-// outside the cached range. Returns NULL (and sets *arg2 = 0) at/after the end or on a short read.
-u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
-    if (*arg2 == 0) {
-        return NULL;
-    }
-    if (lbl_805FB478 != (void*)arg0) {
-        lbl_805FB478 = arg0;
-        *(u32*)(arg0 + 0x48) = 0;
-        *(u32*)(arg0 + 0x44) = 0;
-    }
-    u32 start = *(u32*)(arg0 + 0x48);
-    u32 end = start + *(u32*)(arg0 + 0x44);
-    if (arg1 >= start && arg1 < end) {
-        s32 n = *arg2;
-        u32 e = arg1 + n;
-        if (e > end) {
-            *arg2 = n - (e - end);
-        }
-        return gDvdStreamReadBuffer + (arg1 - start);
-    }
-    u32 limit = *(u32*)(arg0 + 0x3C);
-    if (arg1 >= limit) {
-        *(s32*)(arg0 + 0x50) = -1;
-        *arg2 = 0;
-        return NULL;
-    }
-    u32 len = ((limit - arg1) + 0x1F) & 0xFFFFFFE0u;
-    *(u32*)(arg0 + 0x44) = len;
-    if (len > 0x8000) {
-        *(u32*)(arg0 + 0x44) = 0x8000;
-    }
-    u32 aligned = arg1 & 0xFFFFFFFCu;
-    *(u32*)(arg0 + 0x48) = aligned;
-    u32 got = DvdStream_ReadBlocking(arg0, gDvdStreamReadBuffer, *(u32*)(arg0 + 0x44), aligned);
-    u32 want = *(u32*)(arg0 + 0x44);
-    if (got != want) {
-        *arg2 = 0;
-        *(u32*)(arg0 + 0x44) = 0;
-        *(s32*)(arg0 + 0x4C) = -1;
-        return NULL;
-    }
-    if ((u32)*arg2 > want) {
-        *arg2 = (s32)want;
-    }
-    return gDvdStreamReadBuffer;
-}
-
 // 0x80147150
 // Base destructor: when the object (arg0) is live (+4 set), clears +4, sets +8, and if its u16 at +0
 // is nonzero removes it from the pointer list of lbl_805FB488 (entries at +0x20, count at +0xA0).
@@ -376,219 +256,6 @@ void PadReg_ApplyUpdateList(void) {
             }
         }
         PadRegWrite(gPadRegTable, *(u16*)(e + 2), (s32)out);
-    }
-}
-
-// 0x80148D94
-// Sets the GX clear colour: makes sure the current display list has room (0x1107 bytes), resets the
-// shadowed Z/colour-update state if bit 0 of gGXShadowFlags is set, then writes arg0 (4 floats 0..1 as RGBA)
-// to the BP register 0x100C.
-void GX_SetClearColor(f32* arg0) {
-    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x1107 > sRendDLFlushedEnd) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
-    }
-    u8 flags = gGXShadowFlags;
-    if (flags & 1) {
-        u32 bit1 = flags & 2;
-        gGXShadowFlags = (u8)(flags & 0xFE);
-        if (bit1) {
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE00000Fu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 1;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x103F;
-            GXWGFifo._u32 = 1;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE003C00u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x100E;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x1010;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0x28380040u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC008F8AFu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC108F2F0u;
-        } else {
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE00000Fu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x103F;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE003C00u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x100E;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x1010;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0x28380000u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC008FFFAu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC108FFD0u;
-        }
-    }
-    s32 c0 = ClampByte((s32)(lbl_805FF0F0 * arg0[0]));
-    s32 c1 = ClampByte((s32)(lbl_805FF0F0 * arg0[1]));
-    s32 c2 = ClampByte((s32)(lbl_805FF0F0 * arg0[2]));
-    s32 c3 = ClampByte((s32)(lbl_805FF0F0 * arg0[3]));
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = 0x100C;
-    GXWGFifo._u32 = (u32)(c3 | (c2 << 8) | ((c0 << 24) | (c1 << 16)));
-}
-
-// 0x801490AC
-// Sets up GX light arg0: position (arg1, transformed by the 3x4 matrix gViewMatrix) and negated
-// direction (arg2, rotated by its 3x3 part) are written to light registers 0x60A+/0x60D+, then the
-// attenuation triple at 0x604+ (from distance arg3 / scale arg4: linear below 2, pow-based above).
-void RendSetLight(s32 arg0, Vec3* arg1, Vec3* arg2, f32 arg3, f32 arg4) {
-    f32* m = gViewMatrix;
-    s32 base = arg0 * 0x10;
-    f32 x = arg1->x;
-    f32 y = arg1->y;
-    f32 z = arg1->z;
-    f32 px = m[9] + ((m[6] * z) + ((m[0] * x) + (m[3] * y)));
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 2;
-    GXWGFifo._u16 = (u16)(base + 0x60A);
-    GXWGFifo._f32 = px;
-    f32 py = m[10] + ((m[7] * z) + ((m[1] * x) + (m[4] * y)));
-    GXWGFifo._f32 = py;
-    f32 pz = m[11] + ((m[8] * z) + ((m[2] * x) + (m[5] * y)));
-    GXWGFifo._f32 = pz;
-    f32 dx = -arg2->x;
-    f32 dy = -arg2->y;
-    f32 dz = -arg2->z;
-    f32 rx = (m[6] * dz) + ((m[0] * dx) + (m[3] * dy));
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 2;
-    GXWGFifo._u16 = (u16)(base + 0x60D);
-    GXWGFifo._f32 = rx;
-    f32 ry = (m[7] * dz) + ((m[1] * dx) + (m[4] * dy));
-    f32 rz = (m[8] * dz) + ((m[2] * dx) + (m[5] * dy));
-    GXWGFifo._f32 = ry;
-    GXWGFifo._f32 = rz;
-    f32 a0;
-    f32 a1;
-    f32 a2;
-    if (arg3 < lbl_805FF0F4) {
-        a0 = lbl_805FF100 * ((lbl_805FF0F8 * arg4) / lbl_805FF0FC);
-        a1 = lbl_805FF104;
-        a2 = lbl_805FF0EC;
-    } else {
-        f32 d = lbl_805FF0E4;
-        if (!(arg3 < lbl_805FF0E4)) {
-            d = lbl_805FF108;
-            if (!(arg3 > lbl_805FF108)) {
-                d = arg3;
-            }
-        }
-        a0 = lbl_805FF100 * (f32)fn_8033F20C(lbl_805FF110, (f64)(lbl_805FF0E4 / d));
-        a1 = lbl_805FF0EC;
-        a2 = lbl_805FF104;
-    }
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 2;
-    GXWGFifo._u16 = (u16)(base + 0x604);
-    GXWGFifo._f32 = a0;
-    GXWGFifo._f32 = a1;
-    GXWGFifo._f32 = a2;
-}
-
-// 0x8014930C
-// Writes the RGBA colour arg1 (4 floats 0..1) for light arg0 to BP register 0x603 + arg0 * 0x10.
-void RendSetLightColor(s32 arg0, f32* arg1) {
-    s32 base = arg0 * 0x10;
-    s32 c0 = ClampByte((s32)(lbl_805FF0F0 * arg1[0]));
-    s32 c1 = ClampByte((s32)(lbl_805FF0F0 * arg1[1]));
-    s32 c2 = ClampByte((s32)(lbl_805FF0F0 * arg1[2]));
-    s32 c3 = ClampByte((s32)(lbl_805FF0F0 * arg1[3]));
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = (u16)(base + 0x603);
-    GXWGFifo._u32 = (u32)(c3 | (c2 << 8) | ((c0 << 24) | (c1 << 16)));
-}
-
-// 0x80149594
-// When bit 1 of the GX shadow flags is set, clears it and re-sends the matching state block (which one
-// depends on whether bit 0 was set).
-void GX_ResendVertexDesc(void) {
-    u8 flags = gGXShadowFlags;
-    if (flags & 2) {
-        u32 bit0 = flags & 1;
-        gGXShadowFlags = (u8)(flags & 0xFD);
-        if (bit0) {
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE00000Fu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x103F;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE003C00u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x1010;
-            GXWGFifo._u32 = 0x441;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0x28380000u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC008F2A4u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC108E6F0u;
-        } else {
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE00000Fu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x103F;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xFE003C00u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x100E;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10;
-            GXWGFifo._u16 = 0;
-            GXWGFifo._u16 = 0x1010;
-            GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0x28380000u;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC008FFFAu;
-            GXWGFifo._u8 = 0x61;
-            GXWGFifo._u32 = 0xC108FFD0u;
-        }
     }
 }
 

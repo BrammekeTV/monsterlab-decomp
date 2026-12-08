@@ -9,7 +9,6 @@ extern "C" {
 }
 
 struct Locator;
-extern "C++" u8* fn_801B55A8(u8* ent);               // 0x801B55A8: returns a count (as an integer value)
 
 extern "C" {
 
@@ -23,8 +22,6 @@ void  CharacterResolveLimbHandle(u8* p, s32 idx);                          // 0x
 
 u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);               // 0x8004EDD0
 void* LimbCreateSlot(void* id, void* part);                    // 0x8004FFB4
-
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
 
 void  MtxFromLocatorRotation(f32 out[12], const void* rot); // 0x80143CA8
 
@@ -126,80 +123,6 @@ void UpdatePartLoading(void) {
     *(u8*)(lbl_805FAF78 + 0xA8C) = 1;
     for (i = 0; i < lbl_805FB034; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB034 = 0;
-}
-
-// 0x800EBE74
-// Turret: sets the muzzle orientation from a locator (a1: u16 flags, u8 index, u32 value stored at
-// +0x178). The locator matrix (from the entity's locator list or the record at +0x98, 0xC8 each)
-// is rotated by the entity's quaternion and written back as a quaternion at +0x17C.
-void TurretSetMuzzle(void* a0, u32 /*0x30*/ a1) {
-    u8* obj = (u8*)a0;
-    u8* args = (u8*)(uintptr_t)a1;
-    f32 m[12];
-    s32 have;
-    if (!(*(u32*)(*(u8**)(obj + 4) + 0x1C) & 0x40)) return;
-    u16 flags = *(u16*)args;
-    s32 idx = (flags & 1) ? *(u8*)(args + 2) : -1;
-    if (idx != -1) {
-        if ((intptr_t)idx < (intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)m, idx);
-            have = 1;
-        } else {
-            have = 0;
-        }
-    } else {
-        s32 j = (flags & 2) ? *(u8*)(args + 2) : -1;
-        if (j != -1) {
-            u8* rec = *(u8**)(obj + 0x98) + j * 0xC8;
-            have = 1;
-            for (s32 k = 0; k < 12; k++) m[k] = *(f32*)(rec + 0x38 + k * 4);
-        } else {
-            have = 0;
-        }
-    }
-    if (have != 0) {
-        u8* ent = *(u8**)(obj + 4);
-        f32 qy = *(f32*)(ent + 0x10);
-        f32 qz = *(f32*)(ent + 0x14);
-        f32 qx = *(f32*)(ent + 0xC);
-        f32 qw = *(f32*)(ent + 0x18);
-        f32 y2 = 2.0f * qy;
-        f32 z2 = 2.0f * qz;
-        f32 x2 = 2.0f * qx;
-        f32 yy = y2 * qy;
-        f32 zz = z2 * qz;
-        f32 zw = z2 * qw;
-        f32 xy = y2 * qx;
-        f32 yw = y2 * qw;
-        f32 r10 = xy - zw;
-        f32 r00 = 1.0f - (yy + zz);
-        f32 r01 = xy + zw;
-        f32 zx = z2 * qx;
-        f32 xx = x2 * qx;
-        f32 r20 = zx + yw;
-        f32 r02 = zx - yw;
-        f32 xw = x2 * qw;
-        f32 yz = z2 * qy;
-        f32 r22 = 1.0f - (xx + yy);
-        f32 r11 = 1.0f - (xx + zz);
-        f32 r12 = yz + xw;
-        f32 r21 = yz - xw;
-        f32 out[12];
-        out[0] = (r20 * m[2]) + ((r00 * m[0]) + (r10 * m[1]));
-        out[3] = (r20 * m[5]) + ((r00 * m[3]) + (r10 * m[4]));
-        out[9] = 0.0f + ((r20 * m[11]) + ((r00 * m[9]) + (r10 * m[10])));
-        out[10] = 0.0f + ((r21 * m[11]) + ((r01 * m[9]) + (r11 * m[10])));
-        out[11] = 0.0f + ((r22 * m[11]) + ((r02 * m[9]) + (r12 * m[10])));
-        out[1] = (r21 * m[2]) + ((r01 * m[0]) + (r11 * m[1]));
-        out[4] = (r21 * m[5]) + ((r01 * m[3]) + (r11 * m[4]));
-        out[2] = (r22 * m[2]) + ((r02 * m[0]) + (r12 * m[1]));
-        out[7] = (r21 * m[8]) + ((r01 * m[6]) + (r11 * m[7]));
-        out[6] = (r20 * m[8]) + ((r00 * m[6]) + (r10 * m[7]));
-        out[5] = (r22 * m[5]) + ((r02 * m[3]) + (r12 * m[4]));
-        out[8] = (r22 * m[8]) + ((r02 * m[6]) + (r12 * m[7]));
-        QuatFromMtx((Quat*)(obj + 0x17C), out);
-        *(u32*)(obj + 0x178) = *(u32*)args;
-    }
 }
 
 }  // extern "C"

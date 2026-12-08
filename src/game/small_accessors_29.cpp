@@ -10,10 +10,9 @@ extern s32 gCameraSetCounter;
 extern s32 lbl_805FB630;
 extern s32 lbl_805FB9D0;
 extern u8 lbl_805F91E0[];
-extern u8 lbl_805F98B8[];
+
 extern u8 lbl_805FB130;
 
-extern u8 gDiscAttentionCallback[];
 extern u8 gVideoModeSelect[];
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
@@ -146,11 +145,6 @@ extern "C" void fn_801467F8(s32 a3) {
     *(s32*)lbl_805F91E0 = a3;
 }
 
-// 0x80146800
-extern "C" void DvdStream_SetErrorCallback(s32 a3) {
-    *(s32*)gDiscAttentionCallback = a3;
-}
-
 // 0x80147988
 extern "C" void fn_80147988(s32 a3) {
     *(s32*)&lbl_805FB498 = a3;
@@ -159,11 +153,6 @@ extern "C" void fn_80147988(s32 a3) {
 // 0x801F5814
 extern "C" void fn_801F5814(s32 a3) {
     *(u8*)lbl_805FB9E0 = (u8)a3;
-}
-
-// 0x801FC1E4
-extern "C" void HomeButtonIcon_SetEnabled(s32 a3) {
-    *(u8*)lbl_805F98B8 = (u8)a3;
 }
 
 // 0x80220A1C

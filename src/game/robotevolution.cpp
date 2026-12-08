@@ -152,7 +152,7 @@ u8*   DirectionalSpikeRecognizer_Delete(u8* p, s32 del);                        
 
 u8*   fn_80216B94(u8* p, s32 del);                                              // 0x80216B94
 
-u8*   RobotEvolutionDoor_Delete(u8* p, s32 del);                                              // 0x80091D28
+u8* RobotEvolutionDoor_Delete(void*, s32);  // 0x80091D28
 
 u8*   RobotEvolutionSmasher_Delete(u8* p, s32 del);                                              // 0x800938E0
 
@@ -973,5 +973,131 @@ void RobotEvolution_EndGame(u8* p, s32 unused) {
     } else {
         GameFlowSignal((s32)kEventLose, 0, 0);
     }
+}
+}
+
+extern "C" {
+s32   AnimSetFindClip(void* set, s32 anim);                                       // 0x801AC2FC
+
+void  PropPlayAnim(void* prop, int a, int b, BOOL once);
+
+void  RobotEvolutionDoor_SendClose(u8* p, s32 a);                                                  // 0x80091F28
+
+void  fn_80092C40(u8* p, s32 a);                                                  // 0x80092C40
+
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
+
+void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
+
+void  RobotEvolution_Init(u8* p);                                             // 0x8008F068
+
+void  RobotEvolutionRobot_Construct(u8* p);                                             // 0x8009210C
+
+void  RobotEvolutionSmasher_Construct(u8* p);                                             // 0x800938A4
+
+void  fn_80091D04(u8* p);                                             // 0x80091D04
+
+void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                      // 0x801F94B0
+
+u8*   ExperimentResult_Init(u8* p);                                             // 0x802168DC
+
+void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+}
+
+extern "C" {
+// 0x8008ED38
+// Constructor for an experiment object (vtable lbl_8035BC90): base setup, three arrays of three
+// sub-objects (+0xA8, +0x180, +0x1F8), a controller-bound sub-object at +0x35C, zeroed state.
+u8* RobotEvolution_Construct(u8* arg0) {
+    ExperimentBase_Construct(arg0, 4);
+    *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
+    *(s32*)(arg0 + 0x90) = 0;
+    *(s32*)(arg0 + 0xA4) = 0;
+    __construct_array(arg0 + 0xA8, (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void))RobotEvolutionRobot_Delete, 0x48, 3);
+    __construct_array(arg0 + 0x180, (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void))RobotEvolutionSmasher_Delete, 0x28, 3);
+    __construct_array(arg0 + 0x1F8, (void (*)(void))fn_80091D04, (void (*)(void))RobotEvolutionDoor_Delete, 0x14, 3);
+    ExperimentResult_Init(arg0 + 0x2A8);
+    *(s32*)(arg0 + 0x354) = 1;
+    *(s32*)(arg0 + 0x358) = 0;
+    DirectionalSpikeRecognizer_Construct(arg0 + 0x35C, *(s32*)(gScriptCtx + 0x38));
+    *(s32*)(arg0 + 0x7E0) = -1;
+    *(u8*)(arg0 + 0x7E4) = 0;
+    *(f32*)(arg0 + 0x7E8) = 0.0f;
+    *(f32*)(arg0 + 0x7EC) = 0.0f;
+    *(f32*)(arg0 + 0x7F0) = 0.0f;
+    *(s32*)(arg0 + 0x7F4) = 0;
+    *(s32*)(arg0 + 0x7F8) = 0;
+    *(s32*)(arg0 + 0x7FC) = 0;
+    *(f32*)(arg0 + 0x800) = 0.0f;
+    *(f32*)(arg0 + 0x804) = 0.0f;
+    *(s32*)(arg0 + 0x818) = 0;
+    *(s32*)(arg0 + 0x81C) = 0;
+    *(s32*)(arg0 + 0x820) = 0;
+    *(s32*)(arg0 + 0x824) = 0;
+    for (s32 i = 0; i < 3; i++) {
+        *(s32*)(arg0 + i * 4 + 0x98) = 0;
+        RobotEvolutionRobot_Reset(arg0 + i * 0x48 + 0xA8);
+        RobotEvolutionSmasher_Reset(arg0 + i * 0x28 + 0x180);
+        RobotEvolutionDoor_Reset(arg0 + i * 0x14 + 0x1F8);
+    }
+    for (s32 o = 0x284; o <= 0x2A4; o += 4) *(s32*)(arg0 + o) = 0;
+    RobotEvolution_Init(arg0);
+    fn_80075264(arg0, 0x3A1);
+    *(s32*)(arg0 + 0x8) = 0xFCC;
+    *(s32*)(arg0 + 0xC) = 0xFCD;
+    *(u32*)(arg0 + 0x30) = 0x4436EAC4u;
+    *(u32*)(arg0 + 0x34) = 0xDD3FBB7Eu;
+    return arg0;
+}
+}
+
+// 0x80090038
+extern "C" void RobotEvolution_OnGameplayEnter(u8* a3) { RobotEvolution_SetRoundState(a3, 0); }
+
+extern "C" {
+// 0x80090154
+// Resets the three slots and event targets (mode 1), then plays the intro clip on the prop.
+void RobotEvolution_BeginSuccess(u8* p) {
+    u8* a = p + 0xA8;
+    u8* b = p + 0x1F8;
+    *(f32*)(p + 0x8C) = 0.0f;
+    for (s32 i = 0; i < 3; i++) {
+        fn_80092C40(a, 1);
+        RobotEvolutionDoor_SendClose(b, 1);
+        a += 0x48;
+        b += 0x14;
+    }
+    u8* prop = *(u8**)(p + 0xA4);
+    u8* x = *(u8**)(prop + 0x9C);
+    if (x != NULL) {
+        u8* set = *(u8**)(x + 0x48);
+        if (set != NULL) PropPlayAnim(prop, AnimSetFindClip(set, (s32)0xCD668510u), 0, TRUE);
+    }
+}
+
+// 0x80090248
+// Same as RobotEvolution_BeginSuccess but with mode 0.
+void RobotEvolution_BeginFailure(u8* p) {
+    u8* a = p + 0xA8;
+    u8* b = p + 0x1F8;
+    *(f32*)(p + 0x8C) = 0.0f;
+    for (s32 i = 0; i < 3; i++) {
+        fn_80092C40(a, 0);
+        RobotEvolutionDoor_SendClose(b, 0);
+        a += 0x48;
+        b += 0x14;
+    }
+    u8* prop = *(u8**)(p + 0xA4);
+    u8* x = *(u8**)(prop + 0x9C);
+    if (x != NULL) {
+        u8* set = *(u8**)(x + 0x48);
+        if (set != NULL) PropPlayAnim(prop, AnimSetFindClip(set, (s32)0xCD668510u), 0, TRUE);
+    }
+}
+
+// 0x80090648
+// Returns the signed word at +0x7F4 converted to float.
+f32 RobotEvolution_GetScore(u8* arg0) {
+    return (f32)*(s32*)(arg0 + 0x7F4);
 }
 }

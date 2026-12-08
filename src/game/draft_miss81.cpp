@@ -25,9 +25,6 @@ extern s32  gDrawSyncCount;          // dispatch table count
 extern u8   gDrawSyncKeys[];        // dispatch table keys
 extern u8   gDrawSyncHandlers[];        // dispatch table handlers
 extern s32  sRendQueueWrite;          // render request index
-extern u32  sRendFrameTag;
-extern u32  sRendShownFrameTag;
-extern u8   sRendThread[];         // render-thread request queue
 
 extern void* gDefaultLight;
 extern s32  lbl_805FB5B8;
@@ -69,19 +66,6 @@ void ParticlePool_Alloc(s32 arg0, u8* arg1) {
         *(void**)(e + 0x8) = MemAllocSmall(*(s32*)(e + 0xC) * 4);
         off += 0x1C;
     } while (i < 4);
-}
-
-// 0x8015EA90
-// Waits until the render request queue has 0x40 free slots and the done counter catches up
-// with the submitted counter.
-void RendQueue_WaitIdle(void) {
-    u8* rt = sRendThread;
-    while (OSGetSemaphoreCount((OSSemaphore*)(rt + 0x2618)) < 0x40) {
-        OSWaitSemaphore((OSSemaphore*)(rt + 0x2630));
-    }
-    while (sRendShownFrameTag != sRendFrameTag) {
-        OSWaitSemaphore((OSSemaphore*)(rt + 0x263C));
-    }
 }
 
 // Flushes one pending slot of obj: when the flag halfword at p+valOff+4 is set, moves the

@@ -14,17 +14,13 @@ extern "C++" s32   gZoneResourceSize;  // 0x805FB94C
 extern "C" {
 
 u8*    GetGlobalSettings(void);                                  // 0x801D2BF8
-s32 HeapInit(u8* arg0, u8* arg1, u32 arg2);              // 0x801EF8DC
 
-void   SysInit(void);
-void*  SysAllocMEM2Block(u32 size);                              // 0x801FAEB0
 BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
 s32    Entity_GetZoneResourceIndex(u8* p);                                       // 0x801B5A60
 s32    EventTargetAccepts(u8* sender, u32 id);                          // 0x801B9F14
 ScriptValue ScriptHook_Run(u8* a, u8* b, u32* code);               // 0x801E1BD4
 
-void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20 (heap alloc)
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070 (heap free)
 u32 EventQueue_InsertSorted(u32 key);                                    // 0x801F2C10
 void   Movie_PumpPackets(void);                                        // 0x801F357C
@@ -35,7 +31,6 @@ void*  MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d);   // 0x
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 
 s32    MemOwnsPointer(void* p);                                     // 0x801D4790
-void*  fn_80330D80(s32 size);                                    // 0x80330D80 (malloc)
 
 u32    Crc32CaseFolded(const char* s);                               // 0x80143A5C
 
@@ -56,12 +51,10 @@ extern s32  gScriptFuncCapacity;            // 0x805F9650 (script table capacity
 extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count)
 
 extern u8   sMemPoolObj[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
-extern u32  gAllocCountHi;            // 0x805FB7B0 (alloc count, high word)
-extern u32  gAllocCountLo;            // 0x805FB7B4 (alloc count, low word)
+
 extern u32  gFreeCountHi;            // 0x805FB7B8 (free count, high word)
 extern u32  gFreeCountLo;            // 0x805FB7BC (free count, low word)
-extern u32  gAllocBytesHi;            // 0x805FB7C0 (alloc bytes, high word)
-extern u32  gAllocBytesLo;            // 0x805FB7C4 (alloc bytes, low word)
+
 extern u8*  gGlobalBinaryField844;            // 0x805FB888 (table for zone id 0x1FF)
 extern u8*  lbl_805FB95C;            // 0x805FB95C (event pool)
 extern void* lbl_805FB964;           // 0x805FB964 (object with a virtual ready check at vtable +0x34)
@@ -166,26 +159,6 @@ void EventSendTo(u8* q, u8* sender, void* unused, u32 id, s32 a4, s32 a5) {
     }
 }
 
-// 0x801D40E0
-// Allocates size bytes: before the heaps exist it sets up the MEM2 heap and falls back to malloc;
-// otherwise counts the allocation and allocates from the main heap, then the second heap.
-void* MemAllocCounted(s32 size) {
-    if (*(void**)sMemPoolObj == NULL) {
-        SysInit();
-        if (*(void**)sMemPoolObj == NULL) {
-            void* base = SysAllocMEM2Block(0x03380000);
-            *(void**)sMemPoolObj = base;
-            HeapInit((u8*)gMainHeap, (u8*)base, (u32)((u8*)0x90400000 - (u8*)base));
-        }
-        return fn_80330D80(size);
-    }
-    Add64(&gAllocCountHi, &gAllocCountLo, 1);
-    Add64(&gAllocBytesHi, &gAllocBytesLo, (u32)size);
-    void* r = fn_801EEB20(gMainHeap, (u32)size);
-    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, (u32)size);
-    return r;
-}
-
 // 0x801D4980
 // Frees a heap block: counts the free, then releases it to whichever heap contains it.
 void BufferFree(void* p) {
@@ -287,21 +260,6 @@ void* EventPost(s32 id, void* sender) {
     return MoviePacketBuf_Append(lbl_805FB95C, id, var_r31, var_r30, var_r29, var_r28);
 }
 
-// 0x801D4650
-// Allocates size bytes from the main heap (then the second heap), counts the allocation, and
-// fills the block with the 0x7F800001 debug pattern.
-void* MemAllocDefault(u32 size) {
-    void* r = fn_801EEB20(gMainHeap, size);
-    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = fn_801EEB20(gMainHeap + 0x394, size);
-    Add64(&gAllocCountHi, &gAllocCountLo, 1);
-    Add64(&gAllocBytesHi, &gAllocBytesLo, size);
-    if (r != NULL && size >= 4) {
-        u32 n = size >> 2;
-        for (u32 i = 0; i < n; i++) ((u32*)r)[i] = 0x7F800001;
-    }
-    return r;
-}
-
 // 0x80142EF8
 // sprintf (formats into buf, returns the length).
 int SysSprintf(char* buf, const char* fmt, ...) {
@@ -378,21 +336,6 @@ s32 TriggerDoAction(void* action, void* a1, void* a2) {
         }
     }
     return (s32)result;
-}
-
-// 0x801EC880
-// Finds the index of the 0xC8-byte entry (array at +4, count at +0) whose first word equals key.
-// Returns -1 when none matches.
-s32 AttachedEffects_FindRecord(u8* tbl, u32 key) {
-    s32 n = *(s32*)tbl;
-    u32 off = 0;
-    s32 idx = 0;
-    for (; n > 0; n--) {
-        if (key == *(u32*)(*(u8**)(tbl + 0x4) + off)) return idx;
-        off += 0xC8;
-        idx++;
-    }
-    return -1;
 }
 
 // 0x801D426C

@@ -8,20 +8,6 @@
 
 extern "C" {
 void   fn_80142ED0(u8* base, s32 size);                                    // 0x80142ED0 (DCFlushRange)
-void   DisplayList_End(void);                                                  // 0x8014E090
-void   DisplayList_Begin(void);                                                  // 0x8014E198
-void   fn_8014E2D8(void);                                                  // 0x8014E2D8
-void   DisplayList_DrainDeferred(void);                                                  // 0x8014E2E4
-void   GX_WriteCopyFilterPattern(void);                                                  // 0x8014EAF4
-void   GX_SetupFieldPass(s32 a);                                                 // 0x8014ED64
-void   DisplayList_EnsureRoom(void);                                                  // 0x8014FCB8
-void   fn_80150148(void);                                                  // 0x80150148
-void   fn_801542DC(void);                                                  // 0x801542DC
-void   GX_SendFogRange(void);                                                  // 0x80151264
-void   Rend_SetViewportScissor(s32 x, s32 y, s32 w, s32 h);                            // 0x80156898
-void   ScreenCapture_RenderLayers(void);                                                  // 0x801598AC
-void   ScreenCapture_RenderLayersMode(s32 a);                                                 // 0x80159C60
-void   ScreenCapture_BuildDownsampleChain(void);                                                  // 0x8015A02C
 
 void fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);              // 0x8014ACCC
 u64    TimeStamp_ElapsedMicros(u8* timer);                                             // 0x801425DC
@@ -32,7 +18,7 @@ void   SgList_Remove(void* p);                                               // 
 void   fn_801732B0(u8* p);                                                 // 0x801732B0
 s32    fn_80174C2C(u8* p);                                                 // 0x80174C2C
 void   VideoMode_Init(void);                                                  // 0x80188D24
-void   ScreenText_Printf(const char* fmt, ...);                                  // 0x80188F00
+
 void   TextureRelease(void* tex);                                          // 0x80184028
 
 extern "C" u8   sRendDLs[];             // 0x80401108 (display-list records, 0x94 bytes each)
@@ -51,9 +37,7 @@ extern s32  sRendDeferCount;           // 0x805FB4DC (defer queue count)
 extern s32  sRendKeepDLs;           // 0x805FB4E0 (keep-display-lists flag)
 extern s32  sRendKeptDLCount;           // 0x805FB4E8 (kept display-list count)
 extern s32  sRendDLBalance;           // 0x805FB4EC (display-list balance)
-extern s32 (*gCanRenderCallback)(void);   // 0x805FB4F4 (optional "can render" callback)
-extern s32  gPendingRenderMode;           // 0x805FB520 (pending render-mode change)
-extern u8   gFogEnabled;           // 0x805FB524 (fog enable)
+
 extern void* lbl_805FB528;          // 0x805FB528
 extern void* lbl_805FB52C;          // 0x805FB52C
 
@@ -64,80 +48,13 @@ extern u32  gStatsPrevTimeHi;           // 0x805FB5E8 (previous timer, high word
 extern u32  gStatsPrevTimeLo;           // 0x805FB5EC (previous timer, low word)
 extern u8   gStatsTimer[];         // 0x805FB5F0 (timer)
 
-extern s32  lbl_805FB628;           // 0x805FB628
-extern s32  lbl_805FB62C;           // 0x805FB62C
-extern s32  lbl_805FB630;           // 0x805FB630
-extern s32  lbl_805FB63C;           // 0x805FB63C
-extern u8   lbl_805F9230;           // 0x805F9230 (fog type: 0 = linear)
-extern f32  lbl_805F9220;           // 0x805F9220 (fog near)
-extern f32  lbl_805F9224;           // 0x805F9224 (fog far)
-extern f32  gFogRangeStart;           // 0x805F9228 (fog range start)
-extern f32  gFogRangeEnd;           // 0x805F922C (fog range end)
-extern u8   gScreenGridPositions[];         // 0x80401C40 (grid positions, 12 bytes each)
-extern u8   gScreenGridColors[];         // 0x80403740 (grid colours, 4 bytes each)
 extern u8   lbl_8040ADD0[];         // 0x8040ADD0
 
 extern u8   gFrameStats[];         // 0x80412998 (frame stats, 2 x 0x44 + ring at +0xD8)
-extern s32  gZcullStats[];         // 0x80412A2C (second stats block)
-extern const char gZcullStatFormats[];   // 0x80376A10 (stat format strings)
-}
 
-// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
-static void GxBpWrite(u32 value) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = value;
-}
-
-static u32 FloatBits(f32 v) {
-    union { f32 f; u32 u; } c;
-    c.f = v;
-    return c.u;
 }
 
 extern "C" {
-
-// 0x80150014
-// Applies a pending render-mode change (gPendingRenderMode: 1 = reset viewport, 2..3 = full re-setup).
-void Rend_ApplyPendingMode(void) {
-    if (gPendingRenderMode == 0) {
-        return;
-    }
-    if (gCanRenderCallback != NULL && gCanRenderCallback() == 0) {
-        fn_80150148();
-        return;
-    }
-    if (gPendingRenderMode == 1) {
-        GX_WriteCopyFilterPattern();
-        s32 h = VideoGetHeight(&gVideo);
-        s32 w = VideoGetWidth(&gVideo);
-        Rend_SetViewportScissor(0, 0, w, h);
-        ScreenCapture_RenderLayers();
-        ScreenCapture_BuildDownsampleChain();
-        gPendingRenderMode = 0;
-    } else if (gPendingRenderMode >= 1 && gPendingRenderMode < 4) {
-        DisplayList_End();
-        fn_8014E2D8();
-        DisplayList_Begin();
-        ScreenCapture_RenderLayersMode(1);
-        GX_SetupFieldPass(0);
-        DisplayList_End();
-        DisplayList_DrainDeferred();
-        DisplayList_Begin();
-        DisplayList_EnsureRoom();
-        ScreenCapture_RenderLayersMode(0);
-        GX_WriteCopyFilterPattern();
-        s32 h = VideoGetHeight(&gVideo);
-        s32 w = VideoGetWidth(&gVideo);
-        Rend_SetViewportScissor(0, 0, w, h);
-        DisplayList_EnsureRoom();
-        ScreenCapture_BuildDownsampleChain();
-        gPendingRenderMode = 0;
-    }
-    DisplayList_EnsureRoom();
-    if (gPendingRenderMode == 0) {
-        fn_801542DC();
-    }
-}
 
 // 0x80150DEC
 // Finishes the display list being recorded (flush, submit or defer), advances to the next
@@ -192,107 +109,6 @@ void fn_80150DEC(void) {
     sRendDLBytesLeft = 0;
     sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     sRendDLBalance -= 1;
-}
-
-// 0x80151264
-// Sends the four BP fog-parameter registers (0xEE..0xF1) built from the fog range; sends the
-// disabled setting when fog is off.
-void GX_SendFogRange(void) {
-    if (gFogEnabled == 0) {
-        f32 z = 0.0f;
-        GxBpWrite(0xEE000000 | (FloatBits(z) >> 12));
-        GxBpWrite(0xEF40000F);
-        GxBpWrite(0xF0000001);
-        GxBpWrite(0xF1000000 | (FloatBits(z) >> 12));
-        return;
-    }
-    if (lbl_805F9230 != 0) {
-        f32 a;       // f3
-        f32 b;       // f4
-        f32 c;       // f30
-        if (lbl_805F9220 == lbl_805F9224 || gFogRangeStart == gFogRangeEnd) {
-            a = 0.0f;
-            b = 0.5f;
-            c = 0.0f;
-        } else {
-            f32 d0 = lbl_805F9224 - lbl_805F9220;
-            f32 d1 = gFogRangeEnd - gFogRangeStart;
-            b = lbl_805F9224 / d0;
-            c = gFogRangeStart / d1;
-            a = (lbl_805F9224 * lbl_805F9220) / (d0 * d1);
-        }
-        s32 e = 1;
-        while (b > 1.0f) {
-            b *= 0.5f;
-            e += 1;
-        }
-        while (b > 0.0f && b < 0.5f) {
-            b *= 2.0f;
-            e -= 1;
-        }
-        f32 s = a / (f32)(1 << e);
-        u32 m = FloatToU32(8388638.0f * b);
-        GxBpWrite(0xEE000000 | (FloatBits(s) >> 12));
-        GxBpWrite(0xEF000000 | m);
-        GxBpWrite(0xF0000000 | (u32)e);
-        GxBpWrite(0xF1400000 | (FloatBits(c) >> 12));
-        return;
-    }
-    f32 p;
-    f32 q;
-    if (lbl_805F9220 == lbl_805F9224 || gFogRangeStart == gFogRangeEnd) {
-        p = 0.0f;
-        q = 0.0f;
-    } else {
-        f32 d = gFogRangeEnd - gFogRangeStart;
-        p = (lbl_805F9224 - lbl_805F9220) / d;
-        q = (gFogRangeStart - lbl_805F9220) / d;
-    }
-    GxBpWrite(0xEE000000 | (FloatBits(p) >> 12));
-    GxBpWrite(0xEF000000);
-    GxBpWrite(0xF0000000);
-    GxBpWrite(0xF1500000 | (FloatBits(q) >> 12));
-}
-
-// 0x8015150C
-// Sets the fog range (a, b) and fog colour (RGBA floats 0..1, clamped to bytes) via BP register
-// 0xF2; re-sends the fog parameters when fog is enabled.
-void RendSetFog(const f32* v, f32 a, f32 b) {
-    s32 r = (s32)(255.0f * v[0]);
-    s32 g = (s32)(255.0f * v[1]);
-    s32 bl = (s32)(255.0f * v[2]);
-    s32 al = (s32)(255.0f * v[3]);
-    gFogRangeStart = a;
-    gFogRangeEnd = b;
-    s32 cr = r < 0 ? 0 : (r > 0xFF ? 0xFF : r);
-    s32 cg = g < 0 ? 0 : (g > 0xFF ? 0xFF : g);
-    s32 cb = bl < 0 ? 0 : (bl > 0xFF ? 0xFF : bl);
-    s32 ca = al < 0 ? 0 : (al > 0xFF ? 0xFF : al);
-    u32 packed = (u32)ca | ((u32)cb << 8) | (((u32)cr << 24) | ((u32)cg << 16));
-    GxBpWrite((packed >> 8) | 0xF2000000);
-    if (gFogEnabled != 0) {
-        GX_SendFogRange();
-    }
-}
-
-// 0x80156AC0
-// Fills the 18x32 grid of vertex positions (x in -1..1, y from 1 down, z = 1) and colours (-1)
-// when `fill` is non-zero. Returns the position buffer.
-u8* Rend_BuildScreenGrid(s32 fill) {
-    if (fill != 0) {
-        for (s32 row = 0; row < 0x12; row++) {
-            f32 y = 1.0f + (-2.0f * (0.05882353f * (f32)row));
-            for (s32 i = 0; i < 0x20; i++) {
-                s32 n = row * 0x20 + i;
-                f32* pos = (f32*)(gScreenGridPositions + n * 0xC);
-                pos[0] = (2.0f * (0.032258064f * (f32)i)) - 1.0f;
-                pos[1] = y;
-                pos[2] = 1.0f;
-                *(s32*)(gScreenGridColors + n * 4) = -1;
-            }
-        }
-    }
-    return gScreenGridPositions;
 }
 
 // 0x80157494
@@ -405,23 +221,6 @@ void fn_80169AA8(u8* arg0) {
     }
 }
 
-// 0x8016D8C4
-// Formats the 17 frame-stat counters (gZcullStats) with their format strings (gZcullStatFormats,
-// variable stride), setting up lbl_805FB628/62C/630 before each print.
-void DebugDrawZcullStats(void) {
-    static const u16 kOff[17] = {
-        0x00, 0x14, 0x28, 0x3C, 0x50, 0x64, 0x78, 0x90, 0xA8,
-        0xC0, 0xD8, 0xF0, 0x108, 0x11C, 0x130, 0x144, 0x158,
-    };
-    s32 step = lbl_805FB63C;
-    lbl_805FB630 = -1;
-    for (s32 k = 0; k < 17; k++) {
-        lbl_805FB628 = 0;
-        lbl_805FB62C = step * (k + 1);
-        ScreenText_Printf(gZcullStatFormats + kOff[k], gZcullStats[k]);
-    }
-}
-
 // 0x8016DFF0
 // Frame-stat/lighting init: creates the "defaultLight" object and sets its fields, clears the
 // two stats blocks at gFrameStats (+0x00 and +0x50), then twice rolls the frame-time ring
@@ -500,25 +299,6 @@ void fn_8016DFF0(void) {
         lbl_805FB4B4 = 0;
         memset(cur, 0, 0x44);
     }
-}
-
-// 0x8016F854
-// Projects the point arg2 through the 3x4 plane rows at arg1+0xC0.. (six rows of four floats:
-// 0xC0, 0xD0, 0xE0, 0xF0, 0x100, 0x110) and writes three perspective-style ratios
-// t = n / (n + m) for row pairs (D,F), (B,A), (E,C) to out[1], out[2], out[0].
-void View_ProjectPointRatios(f32* out, u8* arg1, const f32* arg2) {
-    f32 x = arg2[0];
-    f32 y = arg2[1];
-    f32 z = arg2[2];
-    f32 tB = (z * *(f32*)(arg1 + 0xD8) + (x * *(f32*)(arg1 + 0xD0) + y * *(f32*)(arg1 + 0xD4))) - *(f32*)(arg1 + 0xDC);
-    f32 tA = (z * *(f32*)(arg1 + 0xC8) + (x * *(f32*)(arg1 + 0xC0) + y * *(f32*)(arg1 + 0xC4))) - *(f32*)(arg1 + 0xCC);
-    f32 tC = (z * *(f32*)(arg1 + 0xE8) + (x * *(f32*)(arg1 + 0xE0) + y * *(f32*)(arg1 + 0xE4))) - *(f32*)(arg1 + 0xEC);
-    f32 tD = (z * *(f32*)(arg1 + 0xF8) + (x * *(f32*)(arg1 + 0xF0) + y * *(f32*)(arg1 + 0xF4))) - *(f32*)(arg1 + 0xFC);
-    f32 tE = (z * *(f32*)(arg1 + 0x108) + (x * *(f32*)(arg1 + 0x100) + y * *(f32*)(arg1 + 0x104))) - *(f32*)(arg1 + 0x10C);
-    f32 tF = (z * *(f32*)(arg1 + 0x118) + (x * *(f32*)(arg1 + 0x110) + y * *(f32*)(arg1 + 0x114))) - *(f32*)(arg1 + 0x11C);
-    out[0] = tE * (1.0f / (tC + tE));
-    out[1] = tD * (1.0f / (tD + tF));
-    out[2] = tB * (1.0f / (tA + tB));
 }
 
 }  // extern "C"

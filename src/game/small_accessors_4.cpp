@@ -9,9 +9,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern u8  gScriptCtx[];        // 0x803C4298 (level info block: +0x38 the controller)
-extern u8  gLastRandomRoll[];        // 0x805FB1E8 (last random roll)
-extern u8  gIsPlaytest[];        // 0x805FB1F4 (playtest flag)
 extern u8  lbl_805FB1A1[];        // 0x805FB1A1 (camera moving flag)
 extern u8  gSaveContinueSlot[];        // 0x805FB2CC (continue slot)
 extern u8  gSaveCurrentSlot[];        // 0x805FB2C8 (current slot)
@@ -24,28 +21,6 @@ static inline u8* Obj(u32 a) { return (u8*)(uintptr_t)a; }
 // 0x8006BB1C
 BOOL GetNumPropStates(u32 a3) {
     return (BOOL)*(s32*)(Obj(a3) + 0x1A4);
-}
-
-// 0x800E8424
-void SetEntityHealth(void* a3, f32 f1) {
-    // the entity keeps a pointer to its data at +4; the health is the float at +0x24 of that data
-    u8* data = *(u8**)((u8*)a3 + 4);
-    *(f32*)(data + 0x24) = f1;
-}
-
-// 0x800E965C
-s32 GetCurrentController(void) {
-    return *(s32*)(gScriptCtx + 0x38);
-}
-
-// 0x800ED3F8
-s32 GetLastRandomZeroToMax(void) {
-    return *(s32*)gLastRandomRoll;
-}
-
-// 0x800F0160
-u32 GetIsPlaytest(void) {
-    return (u32)*(s32*)gIsPlaytest;
 }
 
 // 0x800F656C

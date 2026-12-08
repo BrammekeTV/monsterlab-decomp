@@ -27,14 +27,10 @@ s32  fn_80178D2C(s32 id);                                               // 0x801
 u16  fn_80178DEC(u32 idx);                                              // 0x80178DEC
 s32  fn_80178E9C(s32 id);                                               // 0x80178E9C
 
-extern u8   gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
-extern u8   lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32  gTexFormatTable;       // 0x80348AD0
 extern u8   lbl_80375E08[];     // 0x80375E08 (stream writer slots: +0 u16, +4 u32, +8 f32)
-extern s32  gCachedTexImageAddr[8];    // 0x8040ADF0
-extern s32  gCachedTlutIndex[8];    // 0x8040AE10
+
 extern u8   gGXCopyFilter;       // 0x805F9212 (copy filter value)
-extern s32  gTextureLoadCounter;       // 0x805FB4B0
+
 extern s32  sRendCurDL;       // 0x805FB4BC (current viewport index)
 extern s32  sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
 extern u8   gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
@@ -260,45 +256,6 @@ void fn_80176E20(u8* a, u8* b) {
     default:
         break;
     }
-}
-
-// 0x80177748
-// Programs the GX texture state for the record at p: BP loads for the tex size / format / address
-// (only when the texture address or generation changed), then the scissor-style size registers.
-void GX_LoadTextureState(u8* arg0) {
-    GxBp(0xFE000060);
-    GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
-    if ((u32)gCachedTexImageAddr[0] != *(u32*)(arg0 + 0x18) || gCachedTlutIndex[0] != 0) {
-        gTextureLoadCounter = gTextureLoadCounter + 1;
-        u32 cfg = gTexFormatTable;
-        gCachedTexImageAddr[0] = *(s32*)(arg0 + 0x18);
-        gCachedTlutIndex[0] = 0;
-        u8 tex = *(u8*)(arg0 + 0x13);
-        s32 second = *(s32*)(lbl_80348A10 + tex * 0x20);
-        GxBp((((u32)*(u8*)(arg0 + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
-        GxBp(((u32)*(u16*)(arg0 + 0x4) - 1) | (((u32)*(u16*)(arg0 + 0x6) - 1) << 10) |
-             ((u32)*(u8*)(arg0 + 0x10) << 20) | 0x88000000u);
-        GxBp((*(u32*)(gTexAddressTable + tex * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
-        if (second >= 0) {
-            GxBp(((u32)second >> 5) | 0x900D0000u | 0x8000u);
-        } else {
-            GxBp(0x90000000u);
-        }
-        GxBp(((*(u32*)(arg0 + 0x18) >> 5) & 0xFFFFFF) | 0x94000000u);
-        if (*(u8*)(arg0 + 0xD) != 0) {
-            u32 g = (cfg >> 9) & 0x3FF;
-            GxBp(((g | 0x98000000u) & ~0x3FC00u) | (((u32)*(u8*)(arg0 + 0x11) << 10) & 0x3FC00u));
-            GxBp(0xFEFFFF00u);
-            GxBp(0x0F000000u);
-            GxBp(((*(u32*)(arg0 + 0x1C) >> 5) & 0xFFFFFF) | 0x64000000u);
-            GxBp(((g | 0x65000000u) & ~0x1FC00u) |
-                 ((((s32)*(u8*)(arg0 + 0xD) >> 1) << 10) & 0x1FC00u));
-            GxBp(0xFEFFFF00u);
-            GxBp(0x0F000000u);
-        }
-    }
-    GxBp(((u32)*(u16*)(arg0 + 0x4) - 1) | 0x30000000u);
-    GxBp(((u32)*(u16*)(arg0 + 0x6) - 1) | 0x31000000u);
 }
 
 // 0x80177940

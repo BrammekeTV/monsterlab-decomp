@@ -12,21 +12,15 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct Seeker;
-struct Mover;
-
 extern "C++" {
-void  PredictTargetPos(u8* self, Seeker* seeker, Mover* target, Vec3* out, f32 dt);   // 0x8000C604 (game_spawn.cpp)
-u8*   fn_801B55A8(u8* ent);                                           // 0x801B55A8 (locator count, returned as an integer value)
+
 }
 
 extern "C" {
 
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);      // 0x80145EE8
-u32   RandomU32(void);                                                // 0x80143460
+
 s32   Experiment_GetGrade(void* ray);                                        // 0x80070458 (returns the difficulty index, ignores its argument)
-void* SpawnHelper(void* owner, s32 arg);                              // 0x8000C478
-s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 u8*    StridedArray_GetAt(u8* list, s32 index);                               // 0x8019552C
 s32   fn_8019555C(u8* list);                                          // 0x8019555C
@@ -34,8 +28,6 @@ s32   UIAnimTrack_SetValue(u8* dst, u8* src);                                  /
 void  UIAnimTrack_GetValue(u8* dst, u8* src);                                  // 0x801AA760
 void  fn_801AA7D8(void* track, s32 loop, s32 rev, f32 pos);           // 0x801AA7D8
 s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev);   // 0x801AAF14
-
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                         // 0x801B55F4
 
 s32   AsyncFile_QueueRead(u8* obj, s32 a, u8* buf, u32 size, s32 b);          // 0x801E4FE0
 BOOL  AsyncFile_IsRequestDone(u8* obj, u32* handle);                              // 0x801E51AC
@@ -48,7 +40,6 @@ s32   OSIsThreadTerminated(OSThread* t);                                       /
 void  OSSleepTicks(s32 hi, u32 lo);                                    // 0x8023D3C8
 f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
 
-extern u8  gGame[];                 // 0x803B53A0
 extern u8  gWorldState[];           // 0x803E6D00
 
 extern f32 lbl_80346670[];          // 0x80346670
@@ -65,8 +56,6 @@ extern u8  gZlibStreamActive[];          // 0x805FB8C8 (zlib stream-active flag 
 extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes)
 extern f32 lbl_80600020;            // 0x80600020 (0.0f)
 }
-
-extern "C++" u8  gIgcMode;          // 0x805FAF64
 
 // Locator hash of the head's walk-path locator (name not resolved by tools/hashes.py).
 static const u32 kLocatorHeadPath = 0xAAE1A370u;
@@ -138,48 +127,6 @@ static void ApplyHeadTransform(u8* obj, const f32* pos, f32 turn) {
     def = *(u8**)(obj + 4);
     *(Quat*)(def + 0xC) = q;
     MarkMoved(*(u8**)(obj + 4));
-}
-
-// Resolves the locator that a script reference selects: by locator index (bit 0, via fn_801B55F4) or by
-// the slot table at obj+0x98 (bit 1, 0xC8-byte slots whose 12 floats at +0x38 are the locator).
-// Returns 0 when the reference selects nothing.
-static s32 ResolveLocator(u8* obj, u8* ref, f32 loc[12]) {
-    u16 flags = *(u16*)ref;
-    s32 idx;
-    if (flags & 1) idx = *(u8*)(ref + 2);
-    else idx = -1;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
-            return 1;
-        }
-        return 0;
-    }
-    s32 idx2;
-    if (flags & 2) idx2 = *(u8*)(ref + 2);
-    else idx2 = -1;
-    if (idx2 != -1) {
-        u8* src = *(u8**)(obj + 0x98) + idx2 * 0xC8;
-        for (s32 i = 0; i < 12; i++) loc[i] = *(f32*)(src + 0x38 + i * 4);
-        return 1;
-    }
-    return 0;
-}
-
-// Picks the shot template id for the shooter and spawns the projectile entity from the target's pool.
-static u8* SpawnShot(u8* obj, u8* ref, u8* target) {
-    s32 spawnArg = 0;
-    s32 refId = *(s32*)ref;
-    s32 objFlags = *(s32*)(*(u8**)(obj + 4) + 0x1C);
-    if (objFlags & 0x20) {
-        spawnArg = *(s32*)(obj + 0xA14);
-    } else if (objFlags & 0x40) {
-        *(s32*)(obj + 0x178) = refId;
-        spawnArg = *(s32*)(obj + 0x18C);
-        *(u8*)(obj + 0x190) = (u8)(*(u8*)(obj + 0x190) + 1);
-    }
-    if (spawnArg == 0) return NULL;
-    return (u8*)SpawnHelper(target, spawnArg);
 }
 
 // Handle (low byte = index, high byte = generation) to its effect-pool record, or NULL.
@@ -516,117 +463,6 @@ void BrainHeadMove(u32 /*0x58*/ a0) {
         *(f32*)(attached + 0xB0) = *(f32*)(obj + 0x288) * (speed / base);
     }
 }
-
-// 0x800EA6A8
-// Script callback FireShot: fires a projectile from the shooter's locator at the target with a random
-// spread (a3, scaled by the difficulty) and a lead time a4 (also scaled by the difficulty).
-void FireShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
-    u8* obj = (u8*)a0;
-    u8* ref = (u8*)(uintptr_t)a1;
-    u8* target = (u8*)(uintptr_t)a2;
-    f32 spread = a3;
-    f32 lead = a4;
-    f32 loc[12];
-    if (gIgcMode != 0) return;
-    if (ResolveLocator(obj, ref, loc) == 0) return;
-    u8* shot = SpawnShot(obj, ref, target);
-    if (shot == NULL) return;
-    s32 diff = *(s32*)(gGame + 0xC45C);
-    if (!(diff >= 0 && diff <= 3)) diff = 1;
-    switch (diff) {
-    case 0: lead = 1.0f + (1.25f * (lead - 1.0f)); break;
-    case 1: lead = 1.0f + (lead - 1.0f); break;
-    case 2: lead = 1.0f + (0.75f * (lead - 1.0f)); break;
-    case 3: lead = 1.0f + (0.66f * (lead - 1.0f)); break;
-    }
-    f32 tgt[3];
-    PredictTargetPos(target, (Seeker*)obj, *(Mover**)(shot + 0x248), (Vec3*)tgt, lead);
-    diff = *(s32*)(gGame + 0xC45C);
-    if (!(diff >= 0 && diff <= 3)) diff = 1;
-    switch (diff) {
-    case 0: spread *= 1.25f; break;
-    case 2: spread *= 0.75f; break;
-    case 3: spread *= 0.66f; break;
-    }
-    f32 ox = (spread * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - spread;
-    f32 oy = (spread * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - spread;
-    f32 oz = (spread * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - spread;
-    if (oz < 0.0f) oz = oz * -1.0f;
-    f32 tx = tgt[0] + ox;
-    f32 ty = tgt[1] + oy;
-    f32 tz = tgt[2] + oz;
-    f32 dx = tx - loc[9];
-    f32 dy = ty - loc[10];
-    f32 dz = tz - loc[11];
-    f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    f32 dir[3];
-    if (len2 == 0.0f) {
-        dir[0] = 0.0f;
-        dir[1] = 0.0f;
-        dir[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-        dir[0] = dx * inv;
-        dir[1] = dy * inv;
-        dir[2] = dz * inv;
-    }
-    Prop_OnHit(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
-}
-
-// 0x800EAF14
-// Script callback FireWarningShot: like FireShot but aims at a random point on a sphere-ish offset
-// (radius a3, always from above) around the predicted target position, so the shot misses on purpose.
-void FireWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
-    u8* obj = (u8*)a0;
-    u8* ref = (u8*)(uintptr_t)a1;
-    u8* target = (u8*)(uintptr_t)a2;
-    f32 loc[12];
-    if (gIgcMode != 0) return;
-    if (ResolveLocator(obj, ref, loc) == 0) return;
-    u8* shot = SpawnShot(obj, ref, target);
-    if (shot == NULL) return;
-    f32 tgt[3];
-    PredictTargetPos(target, (Seeker*)obj, *(Mover**)(shot + 0x248), (Vec3*)tgt, a4);
-    f32 rx = (1.0f * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - 1.0f;
-    f32 ry = (1.0f * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - 1.0f;
-    (void)RandomU32();   // third roll is discarded
-    f32 rz = -1.0f;
-    f32 rlen2 = (rz * rz) + ((rx * rx) + (ry * ry));
-    f32 off[3];
-    if (rlen2 == 0.0f) {
-        off[0] = 0.0f;
-        off[1] = 0.0f;
-        off[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(rlen2);  // original: frsqrte with two Newton steps
-        off[0] = rx * inv;
-        off[1] = ry * inv;
-        off[2] = rz * inv;
-    }
-    f32 ox = off[0] * a3;
-    f32 oy = off[1] * a3;
-    f32 oz = off[2] * a3;
-    f32 tx = tgt[0] + ox;
-    f32 ty = tgt[1] + oy;
-    f32 tz = tgt[2] + oz;
-    f32 dx = tx - loc[9];
-    f32 dy = ty - loc[10];
-    f32 dz = tz - loc[11];
-    f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    f32 dir[3];
-    if (len2 == 0.0f) {
-        dir[0] = 0.0f;
-        dir[1] = 0.0f;
-        dir[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-        dir[0] = dx * inv;
-        dir[1] = dy * inv;
-        dir[2] = dz * inv;
-    }
-    Prop_OnHit(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
-}
-
 
 }  // extern "C"
 

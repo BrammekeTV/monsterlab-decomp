@@ -222,3 +222,37 @@ void UIAnimPlayer_Free(void* h) {
     NodePool_FreeItem(gUIAnimPlayerPoolA, arg0);
 }
 }
+
+extern "C" {
+void* MemAllocDefault(u32 size);
+
+u8* NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
+}
+
+extern "C" {
+// 0x801ABA2C
+// Lazily creates the three UI element pools.
+void UIAnimPlayer_CreatePools(void) {
+    if (gUIAnimPlayerPoolA == NULL) {
+        u8* p = (u8*)MemAllocDefault(0x2C);
+        gUIAnimPlayerPoolA = p;
+        if (p != NULL) {
+            NodePool_Construct(p, 0x38, 0x10, 0x40, 0);
+        }
+    }
+    if (gUIAnimPlayerPoolB == NULL) {
+        u8* p = (u8*)MemAllocDefault(0x2C);
+        gUIAnimPlayerPoolB = p;
+        if (p != NULL) {
+            NodePool_Construct(p, 0x30, 0x10, 0x140, 0);
+        }
+    }
+    if (gUIAnimPlayerPoolC == NULL) {
+        u8* p = (u8*)MemAllocDefault(0x2C);
+        gUIAnimPlayerPoolC = p;
+        if (p != NULL) {
+            NodePool_Construct(p, 0x14, 0x10, 0x40, 0);
+        }
+    }
+}
+}

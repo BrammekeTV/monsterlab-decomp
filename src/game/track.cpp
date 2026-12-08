@@ -1569,3 +1569,322 @@ void DistanceTrackRing_GetDirection(f32* arg0, u8* arg1) {
     arg0[2] = -axis.z;
 }
 }
+
+#include "game/character.h"
+#include "revolution.h"
+#include "game/part.h"
+#include <stdlib.h>
+
+extern "C" {
+extern f32 lbl_805FEC70;            // 0x805FEC70 (0.0f)
+}
+
+extern "C" void TrackPiece_Reset(u8*);
+
+extern "C" {
+// Ring buffer of 0x1C-byte spline segments at owner+0xAF8: flag at +0, tail at +8, head at +0xC,
+// capacity at +0x10, data pointer at +0x14.
+static u8* Ring213Entry(u8* o, s32 idx) {
+    s32 cap = *(s32*)(o + 0xB08);
+    if (idx < 0 || !(idx < cap)) return NULL;
+    s32 lo = *(s32*)(o + 0xB00);
+    s32 hi = idx;
+    s32 x = idx;
+    if (idx < lo) {
+        x = idx + cap;
+        hi = idx + cap;
+    }
+    if (lo > x || x > hi) return NULL;
+    return *(u8**)(o + 0xB0C) + idx * 0x1C;
+}
+
+// Appends a segment slot: advances the head, returns the new slot (NULL when the ring is full).
+static u8* Ring213Push(u8* o) {
+    s32 tail = *(s32*)(o + 0xB00);
+    s32 nh = (*(s32*)(o + 0xB04) + 1) % *(s32*)(o + 0xB08);
+    if (tail == nh) return NULL;
+    *(s32*)(o + 0xB04) = nh;
+    if (tail < 0) {
+        *(s32*)(o + 0xB00) = nh;
+        *(s32*)(o + 0xAF8) = 1;
+    }
+    return Ring213Entry(o, *(s32*)(o + 0xB04));
+}
+
+// Ring-buffer slot check used by fn_800C7C98: is `idx` inside the occupied span [S+8, S+0xC]
+// (wrapping at the capacity S+0x10)?
+static BOOL RingIndexValid(u8* s, s32 idx) {
+    s32 cap = *(s32*)(s + 0x10);
+    if (idx < 0 || !(idx < cap)) return FALSE;
+    s32 lo = *(s32*)(s + 0x8);
+    s32 hi = *(s32*)(s + 0xC);
+    s32 x = idx;
+    if (hi < lo) {
+        if (idx <= hi) x = idx + cap;
+        hi += cap;
+    }
+    return lo <= x && x <= hi;
+}
+
+// Entry `idx` (0x1C bytes) of the ring buffer at self+0xAF8, or NULL when the index is not in
+// the occupied span.
+static u8* RingEntry(u8* self, s32 idx) {
+    if (!RingIndexValid(self + 0xAF8, idx)) return NULL;
+    return *(u8**)(self + 0xB0C) + idx * 0x1C;
+}
+}
+
+// 0x800C4220
+extern "C" void PathTrackPiece_Reset(u8* a3) {
+    TrackPiece_Reset(a3);
+}
+
+// 0x8010B4AC
+extern "C" void SegmentRing_Construct(u8* a3) {
+    f32 t0 = lbl_805FEC70;
+    *(s32*)(a3 + 0x4) = 0;
+    *(f32*)(a3 + 0x0) = t0;
+}
+
+extern "C" {
+// 0x8010B50C
+// Looks up entry arg1->idx in the ring at +0xB0C (start/end window at +0xB00/+0xB04, count at +0xB08)
+// and writes its position (3 floats at +0xC..+0x14) to out. Entry is NULL when out of range.
+void SegmentRing_GetPosition(u8* out, u8* arg1) {
+    s32 idx = *(s32*)(arg1 + 0x4);
+    s32 pos = idx;
+    s32 n = 0;
+    s32 ok = 0;
+    s32 lo;
+    s32 hi;
+    u8* p = NULL;
+
+    if (idx >= 0) {
+        n = *(s32*)(arg1 + 0xB08);
+        if (idx < n) {
+            hi = *(s32*)(arg1 + 0xB04);
+            lo = *(s32*)(arg1 + 0xB00);
+            if (hi < lo) {
+                if (idx <= hi) {
+                    pos = idx + n;
+                }
+                hi += n;
+            }
+            ok = (lo <= pos && pos <= hi) ? 1 : 0;
+        }
+    }
+    if (ok != 0) {
+        p = *(u8**)(arg1 + 0xB0C) + idx * 0x1C;
+    }
+    *(f32*)(out + 0x0) = *(f32*)(p + 0xC);
+    *(f32*)(out + 0x4) = *(f32*)(p + 0x10);
+    *(f32*)(out + 0x8) = *(f32*)(p + 0x14);
+}
+
+// 0x8010B5A0
+// Fills the 100-entry ring of 0x1C-byte segment records at arg0+8 from the segment list in arg1:
+// each entry gets the start point, the start-to-end delta and its length. Returns arg0.
+// (The original square root is a frsqrte + two Newton steps; sqrtf matches to float precision.)
+u8* SegmentRing_Fill(u8* arg0, u8* arg1) {
+    s32 n = *(s32*)(arg1 + 0x24) - 1;
+    s32 off = 0;
+    *(s32*)(arg0 + 0xB08) = 100;
+    *(u8**)(arg0 + 0xB0C) = arg0 + 8;
+    *(s32*)(arg0 + 0xB04) = -1;
+    *(s32*)(arg0 + 0xB00) = -1;
+    *(s32*)(arg0 + 0xAFC) = 0;
+    if (n > 0) {
+        do {
+            // Ring push (inlined): advance the tail unless the ring is full.
+            u8* slot;
+            s32 head = *(s32*)(arg0 + 0xB00);
+            s32 cap = *(s32*)(arg0 + 0xB08);
+            s32 next = (*(s32*)(arg0 + 0xB04) + 1) % cap;
+            if (head == next) {
+                slot = NULL;
+            } else {
+                *(s32*)(arg0 + 0xB04) = next;
+                if (head < 0) {
+                    *(s32*)(arg0 + 0xB00) = next;
+                    *(s32*)(arg0 + 0xAF8) = 1;
+                }
+                s32 idx = *(s32*)(arg0 + 0xB04);
+                s32 ok = 0;
+                if (idx >= 0 && idx < *(s32*)(arg0 + 0xB08)) {
+                    s32 h = *(s32*)(arg0 + 0xB00);
+                    s32 lo = idx;
+                    s32 hi = idx;
+                    if (idx < h) {
+                        lo = idx + *(s32*)(arg0 + 0xB08);
+                        hi = idx + *(s32*)(arg0 + 0xB08);
+                    }
+                    if (!(h > lo) && !(lo > hi)) ok = 1;
+                }
+                if (ok) {
+                    slot = *(u8**)(arg0 + 0xB0C) + idx * 0x1C;
+                } else {
+                    slot = NULL;
+                }
+            }
+            u8* seg = *(u8**)arg1 + off;
+            f32 px = *(f32*)(seg + 0xC);
+            f32 py = *(f32*)(seg + 0x10);
+            f32 pz = *(f32*)(seg + 0x14);
+            *(f32*)(slot + 0x0) = px;
+            *(f32*)(slot + 0x4) = py;
+            *(f32*)(slot + 0x8) = pz;
+            f32 dx = *(f32*)(seg + 0x34) - *(f32*)(seg + 0xC);
+            f32 dy = *(f32*)(seg + 0x38) - *(f32*)(seg + 0x10);
+            f32 dz = *(f32*)(seg + 0x3C) - *(f32*)(seg + 0x14);
+            *(f32*)(slot + 0xC) = dx;
+            *(f32*)(slot + 0x10) = dy;
+            *(f32*)(slot + 0x14) = dz;
+            f32 len2 = dz * dz + (dx * dx + dy * dy);
+            f32 len;
+            if (len2 <= lbl_805FEC70) {
+                len = lbl_805FEC70;
+            } else {
+                len = (f32)sqrt((f64)len2);
+            }
+            off += 0x28;
+            *(f32*)(slot + 0x18) = len;
+            n -= 1;
+        } while (n != 0);
+    }
+    *(s32*)(arg0 + 0x4) = 0;
+    *(f32*)(arg0 + 0x0) = lbl_805FEC70;
+    return arg0;
+}
+
+// 0x8010B7C8
+// Fills a ring buffer of 0x1C-byte trail segments (at +8, capacity +0xB08) from the source
+// segment list: start point, direction transformed by the 3x3 at arg2, and length.
+void SegmentRing_FillTransformed(u8* arg0, u8* arg1, u8* arg2) {
+    s32 count = *(s32*)(arg1 + 0x24) - 1;
+    *(u8**)(arg0 + 0xB0C) = arg0 + 8;
+    *(s32*)(arg0 + 0xB08) = 0x64;
+    *(s32*)(arg0 + 0xB04) = -1;
+    *(s32*)(arg0 + 0xB00) = -1;
+    *(s32*)(arg0 + 0xAFC) = 0;
+    if (count > 0) {
+        s32 off = 0;
+        s32 i;
+        for (i = 0; i < count; i++) {
+            u8* e;
+            s32 tail = *(s32*)(arg0 + 0xB00);
+            s32 cap = *(s32*)(arg0 + 0xB08);
+            s32 next = (*(s32*)(arg0 + 0xB04) + 1) % cap;
+            if (tail == next) {
+                e = NULL;   // ring full
+            } else {
+                *(s32*)(arg0 + 0xB04) = next;
+                if (tail < 0) {
+                    *(s32*)(arg0 + 0xB00) = next;
+                    *(s32*)(arg0 + 0xAF8) = 1;
+                }
+                s32 head = *(s32*)(arg0 + 0xB04);
+                s32 valid = 0;
+                if (head >= 0 && head < *(s32*)(arg0 + 0xB08)) {
+                    s32 t = *(s32*)(arg0 + 0xB00);
+                    s32 lo = head;
+                    s32 hi = head;
+                    if (head < t) {
+                        lo = head + *(s32*)(arg0 + 0xB08);
+                        hi = head + *(s32*)(arg0 + 0xB08);
+                    }
+                    if (t <= lo && lo <= hi) valid = 1;
+                }
+                e = valid ? *(u8**)(arg0 + 0xB0C) + head * 0x1C : NULL;
+            }
+            u8* src = *(u8**)arg1 + off;
+            f32 px = *(f32*)(src + 0xC);
+            f32 py = *(f32*)(src + 0x10);
+            f32 pz = *(f32*)(src + 0x14);
+            *(f32*)(e + 0x0) = px + *(f32*)(arg2 + 0x24);
+            *(f32*)(e + 0x4) = py + *(f32*)(arg2 + 0x28);
+            *(f32*)(e + 0x8) = pz + *(f32*)(arg2 + 0x2C);
+            f32 dx = *(f32*)(src + 0x34) - *(f32*)(src + 0xC);
+            f32 dy = *(f32*)(src + 0x38) - *(f32*)(src + 0x10);
+            f32 dz = *(f32*)(src + 0x3C) - *(f32*)(src + 0x14);
+            f32 rx = (*(f32*)(arg2 + 0x18) * dz) + ((*(f32*)(arg2 + 0x0) * dx) + (*(f32*)(arg2 + 0xC) * dy));
+            *(f32*)(e + 0xC) = rx;
+            f32 ry = (*(f32*)(arg2 + 0x1C) * dz) + ((*(f32*)(arg2 + 0x4) * dx) + (*(f32*)(arg2 + 0x10) * dy));
+            f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
+            *(f32*)(e + 0x10) = ry;
+            f32 rz = (*(f32*)(arg2 + 0x20) * dz) + ((*(f32*)(arg2 + 0x8) * dx) + (*(f32*)(arg2 + 0x14) * dy));
+            *(f32*)(e + 0x14) = rz;
+            f32 len = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);
+            off += 0x28;
+            *(f32*)(e + 0x18) = len;
+        }
+    }
+    *(s32*)(arg0 + 0x4) = 0;
+    *(f32*)(arg0 + 0x0) = 0.0f;
+}
+}
+
+// 0x8010BB54
+extern "C" void SegmentRing_Clear(u8* a3) {
+    *(s32*)(a3 + 0xB04) = -1;
+    *(s32*)(a3 + 0xB00) = -1;
+}
+
+extern "C" {
+// 0x8010BB64
+// Appends one segment per point pair of arg1 to the ring buffer in arg0: start position is the
+// newest ring segment's position advanced by its direction scaled len/len, delta is the point
+// delta rotated by the 3x3 matrix arg2 (columns summed), then its length at +0x18.
+void SegmentRing_Append(u8* arg0, u8* arg1, u8* arg2) {
+    s32 off = 0;
+    s32 n = *(s32*)(arg1 + 0x24) - 1;
+    if (n <= 0) return;
+    do {
+        u8* cur = Ring213Entry(arg0, *(s32*)(arg0 + 0xB04));
+        u8* out = Ring213Push(arg0);
+        f32 len = *(f32*)(cur + 0x18);
+        f32 s = len / len;
+        *(f32*)(out + 0x0) = *(f32*)(cur + 0x0) + *(f32*)(cur + 0xC) * s;
+        *(f32*)(out + 0x4) = *(f32*)(cur + 0x4) + *(f32*)(cur + 0x10) * s;
+        *(f32*)(out + 0x8) = *(f32*)(cur + 0x8) + *(f32*)(cur + 0x14) * s;
+        u8* p = *(u8**)arg1 + off;
+        f32 dx = *(f32*)(p + 0x34) - *(f32*)(p + 0xC);
+        f32 dy = *(f32*)(p + 0x38) - *(f32*)(p + 0x10);
+        f32 dz = *(f32*)(p + 0x3C) - *(f32*)(p + 0x14);
+        *(f32*)(out + 0xC) = *(f32*)(arg2 + 0x18) * dz + (*(f32*)(arg2 + 0x0) * dx + *(f32*)(arg2 + 0xC) * dy);
+        *(f32*)(out + 0x10) = *(f32*)(arg2 + 0x1C) * dz + (*(f32*)(arg2 + 0x4) * dx + *(f32*)(arg2 + 0x10) * dy);
+        *(f32*)(out + 0x14) = *(f32*)(arg2 + 0x20) * dz + (*(f32*)(arg2 + 0x8) * dx + *(f32*)(arg2 + 0x14) * dy);
+        f32 len2 = dz * dz + (dx * dx + dy * dy);
+        *(f32*)(out + 0x18) = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);
+        off += 0x28;
+    } while (--n != 0);
+}
+
+// 0x8010BFB8
+// Advances a timeline by dt over a ring of keyed segments (duration float at +0x18 of each
+// 0x1C-byte entry): the elapsed time at +0 accumulates; when it passes the current segment's
+// duration the cursor at +4 moves on (wrapping at 100) and the remainder carries into the next
+// segment. Stops at the last (newest) segment, clamping the time to its duration.
+void SegmentRing_AdvanceTime(u8* self, f32 dt) {
+    while (dt > 0.0f) {
+        u8* cur = RingEntry(self, *(s32*)(self + 4));
+        f32 t = *(f32*)self + dt;
+        *(f32*)self = t;
+        if (t < *(f32*)(cur + 0x18)) {
+            dt = 0.0f;
+        } else {
+            u8* last = RingEntry(self, *(s32*)(self + 0xB04));
+            u8* now = RingEntry(self, *(s32*)(self + 4));
+            if (last == now) {
+                dt = 0.0f;
+                *(f32*)self = *(f32*)(cur + 0x18);
+            } else {
+                s32 next = *(s32*)(self + 4) + 1;
+                dt = *(f32*)self - *(f32*)(cur + 0x18);
+                *(f32*)self = 0.0f;
+                *(s32*)(self + 4) = next;
+                if (next >= 0x64) *(s32*)(self + 4) = 0;
+            }
+        }
+    }
+}
+}

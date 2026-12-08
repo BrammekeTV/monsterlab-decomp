@@ -14,224 +14,55 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct Seeker;
-struct Mover;
 struct Locator;
 struct StringTable;
-struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 
 typedef u8*  (*GetObjFn)(u8*);                                   // object vtable +0xC / +0xCC / +0x10
 typedef u8   (*CastFn)(u8*, u8*, u8*, u8*, s32, s32, s32);       // ray query vtable +0x14
-typedef void (*MsgFn)(u8*, u8*);                                 // battle object vtable +0x10 / +0x14
 
 extern "C++" {
-void  PredictTargetPos(u8* self, Seeker* seeker, Mover* target, Vec3* out, f32 dt);   // 0x8000C604 (game_spawn.cpp)
-u8*   fn_801B55A8(u8* ent);                                           // 0x801B55A8 (locator count, returned as an integer value)
-f32   ComputeLobSpeed(const Vec3* from, const Vec3* to, f32 angle, f32 gravity);   // 0x80019FB0 (projectile_math.cpp)
+
 }
 
 extern "C" {
 void*  CharacterFind(s32 id);                                         // 0x800E876C
-void*  EventPost(s32 id, void* sender);                               // 0x801F3918
-void   GameFlowSignal(s32 id, s32 a, s32 b);                          // 0x8000C7F4
-void   HideAlertBox(void);
-void*  MEMAllocFromAllocator(MEMAllocator* allocator, u32 size);
-void*  MemAllocDefault(u32 size);                                     // 0x801D4650
+
 void   MtxFromLocatorRotation(f32 out[12], const void* rot);          // 0x80143CA8
 void   NoticePosted(u8* p, s32 idx);                                  // 0x8022DF3C
-u32    RandomU32(void);                                               // 0x80143460
-void   ScopedLockCtor(ScopedLock* l);                                 // 0x801F5384
-void   ScopedLockDtor(ScopedLock* l, s32 flags);                      // 0x801F53B0
-u8     SCGetAspectRatio(void);                                        // 0x8026A9D8: 1 = 16:9
-u8     SCGetLanguage(void);
-void   SetResponse(u32 a3);
 
-void*  SpawnHelper(void* owner, s32 arg);                             // 0x8000C478
-u32    VIGetTvFormat(void);
 Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
 
 void   QuatFromMtx(Quat* out, const f32 m[12]);                       // 0x801456E4
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);          // 0x8004D2C8
 s32    CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);          // 0x8004D3F8
-s32    Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
 void   fn_800D83B8(u8* a3, s32 a4);                                   // 0x800D83B8
-s32    ZoneMemory_ContainsAddress(u8* p, s32 a, s32* out);                           // 0x801088F0
-s32 fn_8010A49C(u8* p, s32 kind);                                            // 0x8010A49C
-s32    SaveFindPartsOfDef(u8* p, s32 a);                                     // 0x8011BC40
-void   fn_8013A4A0(s32 a, s32 b);                                     // 0x8013A4A0
-void   NetSlot_SetName(u8* p);                                            // 0x8013C06C
-char* Matchup_SetOpponentName(const char* src);                                            // 0x8013E3BC
-void   Matchup_SetOpponentFloat0(f32 v);                                            // 0x8013E3D0
-void   Matchup_SetOpponentFloat1(f32 v);                                            // 0x8013E3D8
-void   Matchup_SetOpponentFloat2(f32 v);                                            // 0x8013E3E0
-void   Matchup_SetOpponentFloat3(f32 v);                                            // 0x8013E3E8
-void   fn_8013E41C(s32 v);                                            // 0x8013E41C
-void   fn_8013E424(s32 v);                                            // 0x8013E424
-void   fn_8013E42C(s32 v);                                            // 0x8013E42C
-void   fn_8013E434(s32 v);                                            // 0x8013E434
-void   fn_8013E43C(s32 v);                                            // 0x8013E43C
-void   fn_8013E45C(s32 v);                                            // 0x8013E45C
-void   fn_80140B30(void);                                             // 0x80140B30
-void   fn_80140B7C(s32 mask);                                         // 0x80140B7C
-void   Net_ClearConnectionFlags(s32 mask);                                         // 0x80140B8C
-void   FrameCallbacks_Add(u8* cb);                                           // 0x80142878 (register per-frame callback)
 
-s32    FileStream_Open(u8* file, const char* name, const char* mode);     // 0x80146808
-s32    FileStream_Read(u8* file, void* buf, s32 size);                    // 0x80146930
-void   FileStream_Close(u8* file);                                         // 0x801469FC
-s32    FileStream_GetSize(u8* file);                                         // 0x80146A58
+s32    SaveFindPartsOfDef(u8* p, s32 a);                                     // 0x8011BC40
 
 u8*    OperatingTable_Init(u8* p);                                            // 0x8001B20C (constructor)
 u8*    OperatingTable_FindZoneObjects(u8* p);                                            // 0x8001BA70
 
-void   fn_801B55F4(u8* obj, u8* out, s32 idx);                        // 0x801B55F4
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0 (alloc)
 
-void*  fn_801EEB20(u8* heap, u32 size);                               // 0x801EEB20
-void   fn_801EF070(u8* heap, void* p);                                // 0x801EF070
-void*  Heap_Realloc(u8* heap, u8* p, u32 size);                        // 0x801EF484
-
-void   StatusFlags_Set(u32 button);                                       // 0x801F5724
-void   fn_801F57A4(s32 v);                                            // 0x801F57A4
-void   fn_801F57B8(void);                                             // 0x801F57B8
-void   fn_801F5814(s32 a);                                            // 0x801F5814
 u8*    FighterSlot_Init(u8* p, u8* a, u8* b);                              // 0x8020E7EC (b is a pointer: the old decl takes s32)
 
-void   RngSeed(u8* p, s32 seed);                                  // 0x80220A8C
-
-void   fn_802C8AB4(u8* p);                                            // 0x802C8AB4
-void   fn_802C8DE4(s32 v);                                            // 0x802C8DE4
-void   fn_802C8E00(u8* a, u8* buf, s32 size);                         // 0x802C8E00
-void   fn_801FB0D8(void);                                             // 0x801FB0D8 (sound callback)
-void   HomeButton_Check(void);                                             // 0x801FB760 (per-frame update)
-
-char*  strcat(char* d, const char* s);
-char*  strcpy(char* d, const char* s);
-
-extern u8* gBattle;
 extern u8  gGame[];                      // 0x803B53A0
-extern u8* gGlobalSettings;              // 0x805FB7A4
+
 extern u8  gWorldState[];                // 0x803E6D00 (first word points to the world block)
 
-extern const u8 lbl_80349010[];          // 0x80349010 ("HomeButton2/")
-extern const char gHomeButtonArchiveSuffixes[];        // 0x80386528 (home button archive suffixes, 0x10 apart per language)
-
 extern s32 gCombatPartZoneLoaded[];               // 0x803C4E28
-extern u8* gMemPools;                 // 0x803C7404 (allocation pool table, 0x20 bytes each)
-extern u8  gLocalParts[];               // 0x803E69D8 (5 records of 0x10)
-extern "C" MEMAllocator gSysAllocator;        // 0x803F2870
-extern u8  gMatchupMonsterPreset[];               // 0x803F2250
 
-extern u8  gMainHeap[];               // 0x8047CAC0 (main heap; second heap at +0x394)
-extern u8  lbl_804FB860[];               // 0x804FB860 (home button data record)
-extern u8  gHomeMenuPadRecords[];               // 0x804FB8A0 (4 records of 0x10)
-extern u8  gNetPlayerData[];               // 0x80556E80 (player data block)
 extern const char gEmptyString[];        // 0x805F8200 (empty string)
-extern u32 gAlertPlayerWord;                 // 0x805F9030
-extern "C" s32 gCurrentMemPool;                 // 0x805F95F8 (current allocation pool index, -1 = main heap)
-extern const char lbl_805F98AC[];        // 0x805F98AC ("rb")
+
 extern u8* lbl_805FAF78;                 // 0x805FAF78 (lightning manager)
 extern s32 lbl_805FB034;                 // 0x805FB034
 extern s32 lbl_805FB038;                 // 0x805FB038
 
-extern u8  gGameRunning;                 // 0x805FB211
-extern u32 lbl_805FB23C;                 // 0x805FB23C
-extern s32 lbl_805FB378;                 // 0x805FB378
-extern s32* lbl_805FB7A0;                // 0x805FB7A0 (per-pool allocation counters)
-extern u8  sMemPoolObj[];               // 0x805FB7A8 (+4: second heap enabled)
-extern u32 gAllocCallsHi;                 // 0x805FB7D0 (alloc call counter, high word)
-extern u32 gAllocCallsLo;                 // 0x805FB7D4 (alloc call counter, low word)
-extern u8  lbl_805FB7E1[];               // 0x805FB7E1 (nonzero: allocation disabled)
-extern u8* gHomeButtonLayoutArchive;                 // 0x805FBA24 (home button layout archive)
-extern u8* gHomeButtonWorkMemory;                 // 0x805FBA28 (home button work memory)
-extern s32 gHomeButtonAllocBytes;                 // 0x805FBA2C (bytes allocated by the home button loader)
 extern u8* gSaveSystem;                 // 0x805FBBE0 (save block pointer)
 }
 
-extern "C++" u8  gIgcMode;               // 0x805FAF64
 extern "C++" StringTable* gStringTable;  // 0x805FB910
-
-// Bump-allocates size bytes (16-byte aligned) from an allocation pool; falls back to a fresh
-// block from the default allocator when the pool is full. Pool: +0xC cursor, +0x10 end,
-// +0x14 bytes used, +0x18 allocation count, +0x1C overflow bytes.
-static inline void* PoolAlloc(u8* pool, u32 size) {
-    u32 end = *(u32*)(pool + 0x10);
-    u32 cur = *(u32*)(pool + 0xC);
-    u32 aligned = (cur + 0xF) & ~0xFu;
-    u32 newCur = aligned + size;
-    uintptr_t result;
-    if (cur < end - 1 && newCur < end) {
-        result = aligned;
-    } else {
-        s32 n = (s32)(size + (aligned - cur));
-        s32 m = (s32)((size + 0x10) & ~0xFu);
-        *(s32*)(pool + 0x1C) += n;
-        if (m > n) n = m;
-        result = ((uintptr_t)MemAllocDefault((u32)n) + 0xF) & ~(uintptr_t)0xF;
-    }
-    *(s32*)(pool + 0x14) += (s32)(aligned - cur);
-    *(u32*)(pool + 0xC) = newCur;
-    *(s32*)(pool + 0x18) += 1;
-    return (void*)result;
-}
-
-// The heap record (main or second heap) whose block range contains p, or NULL.
-static u8* HeapOf(u8* p) {
-    if ((uintptr_t)p >= (uintptr_t)*(u8**)(gMainHeap + 0x37C) - 0x10 &&
-        (uintptr_t)p < (uintptr_t)*(u8**)(gMainHeap + 0x384)) {
-        return gMainHeap;
-    }
-    if (*(s32*)(sMemPoolObj + 4) != 0) {
-        if ((uintptr_t)p >= (uintptr_t)*(u8**)(gMainHeap + 0x710) - 0x10 &&
-            (uintptr_t)p < (uintptr_t)*(u8**)(gMainHeap + 0x718)) {
-            return gMainHeap + 0x394;
-        }
-    }
-    return NULL;
-}
-
-// Resolves the locator that a script reference selects: by locator index (bit 0, via fn_801B55F4) or by
-// the slot table at obj+0x98 (bit 1, 0xC8-byte slots whose 12 floats at +0x38 are the locator).
-// Returns 0 when the reference selects nothing.
-static s32 ResolveLocator(u8* obj, u8* ref, f32 loc[12]) {
-    u16 flags = *(u16*)ref;
-    s32 idx;
-    if (flags & 1) idx = *(u8*)(ref + 2);
-    else idx = -1;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
-            return 1;
-        }
-        return 0;
-    }
-    s32 idx2;
-    if (flags & 2) idx2 = *(u8*)(ref + 2);
-    else idx2 = -1;
-    if (idx2 != -1) {
-        u8* src = *(u8**)(obj + 0x98) + idx2 * 0xC8;
-        for (s32 i = 0; i < 12; i++) loc[i] = *(f32*)(src + 0x38 + i * 4);
-        return 1;
-    }
-    return 0;
-}
-
-// Picks the shot template id for the shooter and spawns the projectile entity from the target's pool.
-static u8* SpawnShot(u8* obj, u8* ref, u8* target) {
-    s32 spawnArg = 0;
-    s32 refId = *(s32*)ref;
-    s32 objFlags = *(s32*)(*(u8**)(obj + 4) + 0x1C);
-    if (objFlags & 0x20) {
-        spawnArg = *(s32*)(obj + 0xA14);
-    } else if (objFlags & 0x40) {
-        *(s32*)(obj + 0x178) = refId;
-        spawnArg = *(s32*)(obj + 0x18C);
-        *(u8*)(obj + 0x190) = (u8)(*(u8*)(obj + 0x190) + 1);
-    }
-    if (spawnArg == 0) return NULL;
-    return (u8*)SpawnHelper(target, spawnArg);
-}
 
 // Moves the table object onto the locator 0x42BCE9A5 (position and orientation), marks it moved and
 // clears its flag byte at +0xC83.
@@ -253,25 +84,6 @@ static void PlaceOnTableLocator(u8* t) {
     u8* d2 = *(u8**)(*(u8**)t + 4);
     *(u32*)(d2 + 0x20) = *(u32*)(d2 + 0x20) | 0x8000;
     *(u8*)(*(u8**)t + 0xC83) = 0;
-}
-
-// Loads one home button archive: opens `path`, reads it into a 32-byte aligned allocation and adds the
-// allocation size to the running total. Returns the buffer (NULL when the file can't be opened);
-// *readSize receives the read result.
-static u8* LoadHomeArc(u8* file, const char* path, s32* readSize) {
-    u8* buf;
-    if (FileStream_Open(file, path, lbl_805F98AC) == 0) {
-        buf = NULL;
-    } else {
-        s32 size = FileStream_GetSize(file);
-        s32 alloc = (size + 0x1F) & ~0x1F;
-        buf = (u8*)MEMAllocFromAllocator(&gSysAllocator, (u32)alloc);
-        s32 r = FileStream_Read(file, buf, size);
-        FileStream_Close(file);
-        gHomeButtonAllocBytes += alloc;
-        if (readSize != NULL) *readSize = r;
-    }
-    return buf;
 }
 
 extern "C" {
@@ -375,161 +187,6 @@ void InitializeOperatingTable(void) {
     *(u32*)(lbl_805FAF78 + 0xC3C) = 0x3FB16D4Eu;
 }
 
-// 0x800EB338
-// Script callback LobShot: lobs a projectile from the shooter's locator at the target with a random
-// spread (a3) and a lead time a4. The launch velocity comes from ComputeLobSpeed; when it is positive
-// the shot is aimed horizontally and tilted up by half-pi times the target's +0xD8 value.
-void LobShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
-    u8* obj = (u8*)a0;
-    u8* ref = (u8*)(uintptr_t)a1;
-    u8* target = (u8*)(uintptr_t)a2;
-    f32 spread = a3;
-    f32 loc[12];
-    if (gIgcMode != 0) return;
-    if (ResolveLocator(obj, ref, loc) == 0) return;
-    u8* shot = SpawnShot(obj, ref, target);
-    if (shot == NULL) return;
-    f32 tgt[3];
-    PredictTargetPos(target, (Seeker*)obj, *(Mover**)(shot + 0x248), (Vec3*)tgt, a4);
-    f32 ox = (spread * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - spread;
-    f32 oy = (spread * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - spread;
-    f32 oz = (spread * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - spread;
-    f32 tx = tgt[0] + ox;
-    f32 ty = tgt[1] + oy;
-    f32 tz = tgt[2] + oz;
-    f32 to[3];
-    to[0] = tx;
-    to[1] = ty;
-    to[2] = tz;
-    f32 d[3];
-    d[0] = tx - loc[9];
-    d[1] = ty - loc[10];
-    d[2] = tz - loc[11];
-    u8* proj = *(u8**)(shot + 0x228);
-    f32 speed = ComputeLobSpeed((const Vec3*)&loc[9], (const Vec3*)to, *(f32*)(proj + 0xD8), -*(f32*)(proj + 0xD4));
-    if (speed > 0.0f) {
-        d[2] = 0.0f;
-        f32 len2 = (d[2] * d[2]) + ((d[0] * d[0]) + (d[1] * d[1]));
-        f32 n[3];
-        if (len2 == 0.0f) {
-            n[0] = 0.0f;
-            n[1] = 0.0f;
-            n[2] = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-            n[0] = d[0] * inv;
-            n[1] = d[1] * inv;
-            n[2] = d[2] * inv;
-        }
-        f32 s = (f32)sinf(1.5707964f * *(f32*)(target + 0xD8));
-        f32 c = (f32)cosf(1.5707964f * *(f32*)(target + 0xD8));
-        f32 v[3];
-        v[0] = ((n[0] * c) + 0.0f) * speed;
-        v[1] = ((n[1] * c) + 0.0f) * speed;
-        v[2] = ((n[2] * c) + s) * speed;
-        Prop_OnHit(shot, (u8*)&loc[9], v, obj, 0, 0x4000, 0x4000);
-    } else {
-        f32 len2 = (d[2] * d[2]) + ((d[0] * d[0]) + (d[1] * d[1]));
-        f32 n[3];
-        if (len2 == 0.0f) {
-            n[0] = 0.0f;
-            n[1] = 0.0f;
-            n[2] = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-            n[0] = d[0] * inv;
-            n[1] = d[1] * inv;
-            n[2] = d[2] * inv;
-        }
-        Prop_OnHit(shot, (u8*)&loc[9], n, obj, 0, 0, 0);
-    }
-}
-
-// 0x800EB860
-// Script callback LobWarningShot: like LobShot but aims at a random point on a circle of radius a3
-// (horizontal offset only) around the predicted target, and scales the projectile's own velocity
-// vector (+0x1AC) by the lob speed, so the shot misses on purpose.
-void LobWarningShot(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
-    u8* obj = (u8*)a0;
-    u8* ref = (u8*)(uintptr_t)a1;
-    u8* target = (u8*)(uintptr_t)a2;
-    f32 radius = a3;
-    f32 loc[12];
-    if (gIgcMode != 0) return;
-    if (ResolveLocator(obj, ref, loc) == 0) return;
-    u8* shot = SpawnShot(obj, ref, target);
-    if (shot == NULL) return;
-    f32 tgt[3];
-    PredictTargetPos(target, (Seeker*)obj, *(Mover**)(shot + 0x248), (Vec3*)tgt, a4);
-    f32 rx = (1.0f * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - 1.0f;
-    f32 ry = (1.0f * (2.0f * (2.3283064e-10f * (f32)RandomU32()))) - 1.0f;
-    (void)RandomU32();   // third roll is discarded
-    f32 rz = 0.0f;
-    f32 rlen2 = (rz * rz) + ((rx * rx) + (ry * ry));
-    f32 off[3];
-    if (rlen2 == 0.0f) {
-        off[0] = 0.0f;
-        off[1] = 0.0f;
-        off[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(rlen2);  // original: frsqrte with two Newton steps
-        off[0] = rx * inv;
-        off[1] = ry * inv;
-        off[2] = rz * inv;
-    }
-    f32 ox = off[0] * radius;
-    f32 oy = off[1] * radius;
-    f32 oz = off[2] * radius;
-    tgt[0] = tgt[0] + ox;
-    tgt[1] = tgt[1] + oy;
-    tgt[2] = tgt[2] + oz;
-    f32 d[3];
-    d[0] = tgt[0] - loc[9];
-    d[1] = tgt[1] - loc[10];
-    d[2] = tgt[2] - loc[11];
-    u8* proj = *(u8**)(shot + 0x228);
-    f32 speed = ComputeLobSpeed((const Vec3*)&loc[9], (const Vec3*)tgt, *(f32*)(proj + 0xD8), -*(f32*)(proj + 0xD4));
-    if (speed > 0.0f) {
-        d[2] = 0.0f;
-        f32 len2 = (d[2] * d[2]) + ((d[0] * d[0]) + (d[1] * d[1]));
-        f32 n[3];
-        if (len2 == 0.0f) {
-            n[0] = 0.0f;
-            n[1] = 0.0f;
-            n[2] = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-            n[0] = d[0] * inv;
-            n[1] = d[1] * inv;
-            n[2] = d[2] * inv;
-        }
-        f32 s = (f32)sinf(1.5707964f * *(f32*)(target + 0xD8));
-        f32 c = (f32)cosf(1.5707964f * *(f32*)(target + 0xD8));
-        f32 v[3];
-        v[0] = (n[0] * c) + 0.0f;
-        v[1] = (n[1] * c) + 0.0f;
-        v[2] = (n[2] * c) + s;
-        *(f32*)(shot + 0x1AC) = *(f32*)(shot + 0x1AC) * speed;
-        *(f32*)(shot + 0x1B0) = *(f32*)(shot + 0x1B0) * speed;
-        *(f32*)(shot + 0x1B4) = *(f32*)(shot + 0x1B4) * speed;
-        Prop_OnHit(shot, (u8*)&loc[9], v, obj, 0, 0x4000, 0x4000);
-    } else {
-        f32 len2 = (d[2] * d[2]) + ((d[0] * d[0]) + (d[1] * d[1]));
-        f32 n[3];
-        if (len2 == 0.0f) {
-            n[0] = 0.0f;
-            n[1] = 0.0f;
-            n[2] = 0.0f;
-        } else {
-            f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-            n[0] = d[0] * inv;
-            n[1] = d[1] * inv;
-            n[2] = d[2] * inv;
-        }
-        Prop_OnHit(shot, (u8*)&loc[9], n, obj, 0, 0, 0);
-    }
-}
-
 // 0x801B203C
 // Casts the ray query q through the object list of a world: finds the world entry whose hash (+0x8)
 // equals `filter`, then runs the query's virtual test (vtable +0x14) against each active object of
@@ -580,337 +237,6 @@ BOOL RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2) {
         if (type != 6 && type != 5) break;
     }
     return result;
-}
-
-// 0x80109C98
-// Handles one decoded network message (type = bits 20..26 of the first word) for the game's net
-// lobby: forwards the payload to the battle object, shows or hides the alert box, and adjusts the
-// pad / HBM state. Returns 1 for handled types, 0 otherwise.
-u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
-    u8* msg = (u8*)(uintptr_t)a0;   // really a message pointer (the signature table types it as a u32)
-    u32 type = (*(u32*)msg >> 20) & 0x7F;
-    switch (type) {
-    case 9:
-        return 1;
-    case 50:
-        fn_8010A49C(msg + 4, (s32)type);  // r4 still holds the type in the asm
-        return 1;
-    case 51:
-        fn_8010A49C(msg + 4, (s32)type);  // r4 still holds the type in the asm
-        if (gBattle != NULL) RngSeed(gBattle + 4, *(s32*)(msg + 4 + 0x2C));
-        return 1;
-    case 52: {
-        u8* q = msg + 4;
-        fn_8010A49C(q, (s32)type);  // r4 still holds the type in the asm
-        if (gBattle != NULL) {
-            u8* base = *(u8**)(gBattle + 0xA04);
-            if (base != NULL) {
-                u8** slot = (u8**)(base + 0x20);
-                if (slot != NULL) {
-                    u8* o = *slot;
-                    if (o != NULL) (*(MsgFn*)(*(u8**)o + 0x10))(o, q);
-                }
-            }
-        }
-        return 1;
-    }
-    case 53: {
-        u8* q = msg + 4;
-        fn_8010A49C(q, (s32)type);  // r4 still holds the type in the asm
-        if (gBattle != NULL) {
-            u8* o = *(u8**)(gBattle + 0xA58);
-            if (o != NULL) (*(MsgFn*)(*(u8**)o + 0x14))(o, q);
-        }
-        return 1;
-    }
-    case 54:
-        fn_801F57A4(1);
-        if (lbl_805FB378 != 0) {
-            SetResponse(0x099E8EEDu);
-            HideAlertBox();
-        } else {
-            fn_801F57B8();
-            fn_8013A4A0(*(s32*)(msg + 8), *(s32*)(msg + 0xC));
-        }
-        return 1;
-    case 55:
-        lbl_805FB378 = 0;
-        SetResponse(0xAB6207C8u);
-        HideAlertBox();
-        fn_801F5814(1);
-        EventPost(0x48, NULL);
-        return 1;
-    case 56:
-        SetResponse(0x099E8EEDu);
-        HideAlertBox();
-        return 1;
-    case 57:
-        GameFlowSignal(0x7514E973, 0, 0);
-        return 1;
-    case 58: {
-        ScopedLock lock;
-        ScopedLockCtor(&lock);
-        ScopedLockDtor(&lock, -1);
-        return 1;
-    }
-    case 59:
-        StatusFlags_Set(0x8000);
-        return 1;
-    case 60:
-        StatusFlags_Set(0x1000);
-        fn_801F5814(1);
-        EventPost(0x48, NULL);
-        return 1;
-    case 61:
-        lbl_805FB23C = *(u32*)(msg + 4);
-        return 1;
-    case 62:
-        fn_8013E41C(*(s32*)(msg + 4));
-        fn_8013E424(*(s32*)(msg + 8));
-        if (gAlertPlayerWord != 0x40) {
-            if ((*(u32*)(gNetPlayerData + gAlertPlayerWord * 32 + 0x35C) & 1) != 0) NetSlot_SetName(msg + 0xC);
-        }
-        return 1;
-    case 63: {
-        Matchup_SetOpponentName((const char*)(msg + 0x14));
-        Matchup_SetOpponentFloat0(*(f32*)(msg + 4));
-        Matchup_SetOpponentFloat1(*(f32*)(msg + 8));
-        Matchup_SetOpponentFloat2(*(f32*)(msg + 0xC));
-        Matchup_SetOpponentFloat3(*(f32*)(msg + 0x10));
-        u8* q = msg;
-        u8* dst = gLocalParts;
-        for (s32 i = 0; i < 5; i++) {
-            *(u32*)(dst + 0x0) = *(u32*)(q + 0x24);
-            *(u8*)(dst + 0x4) = *(u8*)(q + 0x28);
-            *(u8*)(dst + 0x5) = *(u8*)(q + 0x29);
-            *(u32*)(dst + 0x8) = *(u32*)(q + 0x2C);
-            *(u32*)(dst + 0xC) = *(u32*)(q + 0x30);
-            switch (i) {
-            case 0: *(u32*)(gMatchupMonsterPreset + 0x14) = *(u32*)(q + 0x24); break;
-            case 1: *(u32*)(gMatchupMonsterPreset + 0x2C) = *(u32*)(q + 0x24); break;
-            case 2: *(u32*)(gMatchupMonsterPreset + 0x30) = *(u32*)(q + 0x24); break;
-            case 3: *(u32*)(gMatchupMonsterPreset + 0x1C) = *(u32*)(q + 0x24); break;
-            case 4: *(u32*)(gMatchupMonsterPreset + 0xC) = *(u32*)(q + 0x24); break;
-            }
-            q += 0x10;
-            dst += 0x10;
-        }
-        fn_8013E45C(1);
-        return 1;
-    }
-    case 64:
-        fn_8013E42C(0);
-        fn_8013E434(0);
-        fn_8013E43C(0);
-        return 1;
-    case 65:
-        fn_8013E43C(1);
-        Net_ClearConnectionFlags(0x10);
-        return 1;
-    case 66:
-        fn_8013E434(0);
-        fn_8013E43C(0);
-        fn_80140B7C(0x10);
-        return 1;
-    case 67:
-        NetSlot_SetName(msg + 4);
-        return 1;
-    case 68:
-        return 1;
-    case 69:
-        fn_801F5814(1);
-        fn_80140B7C(1);
-        Net_ClearConnectionFlags(4);
-        EventPost(0x48, NULL);
-        return 1;
-    case 70:
-        fn_801F5814(1);
-        fn_80140B7C(2);
-        EventPost(0x48, NULL);
-        fn_80140B30();
-        return 1;
-    case 71:
-        fn_80140B7C(4);
-        return 1;
-    case 72:
-        StatusFlags_Set(1);
-        return 1;
-    case 73:
-        fn_8013E42C(1);
-        return 1;
-    case 74:
-        fn_801F5814(1);
-        StatusFlags_Set(0x4000);
-        EventPost(0x48, NULL);
-        return 1;
-    case 75:
-        fn_801F5814(1);
-        SetResponse(0x0167B872u);
-        HideAlertBox();
-        KillMatchConnection();
-        return 1;
-    case 76: {
-        u8* r = (u8*)EventPost(0x43, NULL);
-        if (r != NULL) strcpy((char*)(r + 4), (const char*)(gNetPlayerData + 0xB40));
-        return 1;
-    }
-    case 77:
-        fn_80140B7C(8);
-        return 1;
-    case 78:
-        StatusFlags_Set(0x1000);
-        fn_801F5814(1);
-        EventPost(0x48, NULL);
-        return 1;
-    case 79:
-        SetResponse(0xAFE5DE63u);
-        HideAlertBox();
-        return 1;
-    default:
-        return 0;
-    }
-}
-
-// 0x801D4D30
-// Reallocates: always a new block of `size` bytes with the old contents copied over (the old block is
-// not freed here). Blocks inside the two fixed memory windows (starting at 0x90400000) and blocks of
-// the active pool are bump-allocated from their pool; everything else comes from the main heap
-// (fn_801EEB20) with a fallback to the second heap, whose old block is released again.
-void* MemRealloc(void* ptr, u32 size, u32 flags) {
-    u8* p = (u8*)ptr;
-    (void)flags;
-    void* res = NULL;
-    BOOL inWindow = 0;
-    if ((uintptr_t)p >= 0x90400000u &&
-        (uintptr_t)p <= (uintptr_t)(u32)(*(s32*)gGlobalSettings + 0x90400000)) {
-        inWindow = 1;
-    }
-    if (inWindow != 0 && gGameRunning == 0) {
-        u8* pool = gMemPools;
-        if (lbl_805FB7E1[0] != 0) res = (void*)1;
-        else res = PoolAlloc(pool, size);
-        if (res != NULL && p != NULL) memcpy(res, p, size);
-        return res;
-    }
-    inWindow = 0;
-    if ((uintptr_t)p >= 0x90400000u &&
-        (uintptr_t)p <= (uintptr_t)(u32)(*(s32*)(gGlobalSettings + 0x30) + 0x90400000)) {
-        inWindow = 1;
-    }
-    if (inWindow != 0 && gGameRunning == 0) {
-        u8* pool = gMemPools;
-        if (lbl_805FB7E1[0] != 0) res = (void*)1;
-        else res = PoolAlloc(pool + 0x20, size);
-        if (res != NULL && p != NULL) memcpy(res, p, size);
-        return res;
-    }
-    s32 slot = 0;
-    if (ZoneMemory_ContainsAddress(p, gCurrentMemPool, &slot) != 0) {
-        if (gGameRunning != 0) {
-            lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
-            u8* pool = gMemPools + (gCurrentMemPool << 5);
-            if (lbl_805FB7E1[0] != 0) res = (void*)1;
-            else res = PoolAlloc(pool, size);
-            if (res != NULL && p != NULL) memcpy(res, p, size);
-        }
-        return res;
-    }
-    ZoneMemory_ContainsAddress(p, -1, &slot);
-    void* out;
-    if (p != NULL) {
-        gAllocCallsLo += 1;
-        if (gAllocCallsLo == 0) gAllocCallsHi += 1;
-        out = Heap_Realloc(HeapOf(p), p, size);
-    } else {
-        gAllocCallsLo += 1;
-        if (gAllocCallsLo == 0) gAllocCallsHi += 1;
-        out = fn_801EEB20(gMainHeap, size);
-    }
-    if (out == NULL && *(s32*)(sMemPoolObj + 4) != 0) {
-        out = fn_801EEB20(gMainHeap + 0x394, size);
-        if (p != NULL) {
-            memcpy(out, p, *(u32*)(p - 4) & ~3u);
-            fn_801EF070(HeapOf(p), p);
-        }
-    }
-    return out;
-}
-
-// 0x801FB87C
-// Loads the Home Button menu data: the language archive plus four fixed archives from "HomeButton2/",
-// registers the layout / sound / message buffers in the HBM record, allocates its work memory and the
-// 0x1D128-byte archive memory, sets the aspect adjustment from the TV format, and registers the
-// per-frame update.
-void HomeButtonInit(void) {
-    char path[0x80];
-    u8 file[0x60];
-    s32 readSize = 0;
-    u8* buf;
-    gHomeButtonAllocBytes = 0;
-    for (s32 i = 0; i < 4; i++) {
-        *(f32*)(gHomeMenuPadRecords + i * 0x10 + 0x4) = 0.0f;
-        *(f32*)(gHomeMenuPadRecords + i * 0x10 + 0x8) = 0.0f;
-        *(s32*)(gHomeMenuPadRecords + i * 0x10 + 0xC) = 0;
-    }
-    const char* dir = (const char*)lbl_80349010;
-    strcpy(path, dir);
-    u32 lang = SCGetLanguage();
-    *(u32*)(lbl_804FB860 + 0x1C) = lang;
-    if (lang > 6) {
-        *(s32*)(lbl_804FB860 + 0x1C) = 0;
-        strcat(path, gHomeButtonArchiveSuffixes);
-    } else {
-        strcat(path, gHomeButtonArchiveSuffixes + lang * 0x10);
-    }
-    buf = LoadHomeArc(file, path, NULL);
-    *(u8**)(lbl_804FB860 + 0x0) = buf;
-
-    strcpy(path, dir);
-    strcat(path, gHomeButtonArchiveSuffixes + 0x70);
-    buf = LoadHomeArc(file, path, NULL);
-    *(u8**)(lbl_804FB860 + 0x4) = buf;
-
-    strcpy(path, dir);
-    strcat(path, gHomeButtonArchiveSuffixes + 0x80);
-    buf = LoadHomeArc(file, path, NULL);
-    *(u8**)(lbl_804FB860 + 0x8) = buf;
-
-    strcpy(path, dir);
-    strcat(path, gHomeButtonArchiveSuffixes + 0x8C);
-    buf = LoadHomeArc(file, path, &readSize);
-    if (buf != NULL) *(s32*)(lbl_804FB860 + 0x28) = readSize;
-    *(u8**)(lbl_804FB860 + 0xC) = buf;
-    *(void**)(lbl_804FB860 + 0x14) = (void*)fn_801FB0D8;
-    *(s32*)(lbl_804FB860 + 0x18) = 0;
-    *(s32*)(lbl_804FB860 + 0x20) = 0;
-
-    strcpy(path, dir);
-    strcat(path, gHomeButtonArchiveSuffixes + 0x98);
-    buf = LoadHomeArc(file, path, NULL);
-    gHomeButtonLayoutArchive = buf;
-
-    u8* mem = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x80000);
-    gHomeButtonAllocBytes = gHomeButtonAllocBytes + 0x80000;
-    *(u8**)(lbl_804FB860 + 0x10) = mem;
-    *(s32*)(lbl_804FB860 + 0x2C) = 0x80000;
-    *(s32*)(lbl_804FB860 + 0x3C) = 0;
-    *(s32*)(lbl_804FB860 + 0x24) = 0;
-    *(f32*)(lbl_804FB860 + 0x34) = 1.3684211f;
-    *(f32*)(lbl_804FB860 + 0x38) = 1.0f;
-    u32 fmt = VIGetTvFormat();
-    if (fmt == 1) {
-        *(f32*)(lbl_804FB860 + 0x30) = 1.2f;
-    } else if (fmt == 0 || fmt == 5) {
-        *(f32*)(lbl_804FB860 + 0x30) = 1.0f;
-    }
-    fn_802C8AB4(lbl_804FB860);
-    if (SCGetAspectRatio() == 1) fn_802C8DE4(1);
-    else fn_802C8DE4(0);
-
-    gHomeButtonWorkMemory = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x1D128);
-    gHomeButtonAllocBytes = gHomeButtonAllocBytes + 0x1D128;
-    fn_802C8E00(gHomeButtonLayoutArchive, gHomeButtonWorkMemory, 0x1D128);
-    FrameCallbacks_Add((u8*)HomeButton_Check);
 }
 
 }  // extern "C"

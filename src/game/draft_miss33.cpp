@@ -6,21 +6,13 @@ extern "C" {
 }
 
 extern "C" {
-// Callees (prototypes copied from their definitions in other files).
-void    CharacterStartReaction(void* ch);                                   // 0x8004E3D0
-s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);             // 0x80209E70
+
 s32     PlaySoundAt(void* sound, int a, const void* pos, int b);            // 0x80209ABC
 
-u8*     fn_80021750(void);
-s32     CharacterGetPartHealth(u8* fighters, s32 slot);
-void    LimbPlayReactionNamed(void* slot, s32 idx, s32 a, s32 b);
 void*   MemAllocCounted(s32 n);
 void*   AudioListeners_Reset(void* v);
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);
 void    GameLog(int level, int category, const char* fmt, ...);             // 0x8000B2F0
-
-extern u8    gGame[];
-extern u8*   gBattle;
 
 extern void* gVoiceSfxHandle;
 
@@ -29,8 +21,6 @@ extern const char lbl_805F9648[];
 
 typedef void (*SoundGroupFn4)(void* self, u32 a1, s32 a2, s32 a3);
 typedef void (*SoundGroupFn5)(void* self, u32 a1, s32 a2, s32 a3, s32 a4);
-typedef u8* (*GetPtrFn)(void* self);
-typedef void (*MonsterVoiceFn)(void* self);
 
 extern "C" {
 
@@ -40,50 +30,6 @@ static void VoiceSfxEnsureHandle(void) {
         void* v = MemAllocCounted(1);
         if (v != NULL) v = AudioListeners_Reset(v);
         gVoiceSfxHandle = v;
-    }
-}
-
-// 0x8010FBEC
-// Sets the byte at +0x2E of both sound objects to a2, then plays sound a0 on channel 6 and
-// sound a1 on channel 7.
-void PlayBackgroundSFXWithEffect(u32 a0, u32 a1, s32 a2) {
-    u8* s0 = (u8*)(uintptr_t)a0;
-    u8* s1 = (u8*)(uintptr_t)a1;
-    s0[0x2E] = (u8)a2;
-    s1[0x2E] = (u8)a2;
-    VoiceSfxEnsureHandle();
-    PlaySoundAt(s0, 0, NULL, 6);
-    VoiceSfxEnsureHandle();
-    PlaySoundAt(s1, 0, NULL, 7);
-}
-
-// 0x800EFE80
-// Calls the failure-voice method (slot 0x64) of the object returned by fn_80021750.
-void PlayMonsterFailureVoice(void) {
-    u8* voice = fn_80021750();
-    (*(MonsterVoiceFn*)(*(u8**)(voice + 0x4) + 0x64))(voice);
-}
-
-// 0x800EFE50
-// Calls the success-voice method (slot 0x60) of the object returned by fn_80021750.
-void PlayMonsterSuccessVoice(void) {
-    u8* voice = fn_80021750();
-    (*(MonsterVoiceFn*)(*(u8**)(voice + 0x4) + 0x60))(voice);
-}
-
-// 0x800E936C
-// For the player's fighter group, sets each limb's mode (3 unless CharacterGetPartHealth returns <= 0, then
-// 2) on every present limb except index 1, then starts the reaction.
-void PlayPlayerAttackAnimation(void) {
-    u8* fighters = *(u8**)(gGame + 0xD614);
-    if (fighters != NULL) {
-        s32 mode = 3;
-        if (CharacterGetPartHealth(fighters, 3) <= 0) mode = 2;
-        for (s32 i = 0; i < 5; i++) {
-            u8* limb = *(u8**)(fighters + 0xC50 + i * 4);
-            if (limb != NULL && i != 1) LimbPlayReactionNamed(limb, 1, mode, 0);
-        }
-        CharacterStartReaction(fighters);
     }
 }
 
@@ -107,29 +53,6 @@ s32 PlaySoundEffectWithEffect(u32 a0, s32 a1) {
     }
     VoiceSfxEnsureHandle();
     return PlaySoundAt(snd, 0, NULL, 0);
-}
-
-// 0x800EFF54
-// Plays the spray sound.
-void PlaySpraySound(void) {
-    VoiceSfxEnsureHandle();
-    PlaySound(0xFC1935D9u, 0, 0, 0, 0, 0);
-}
-
-// 0x800F9378
-// Sets the byte at +0xC85 of the object reached through a0's method at slot 0xCC and its
-// +0x24 / +0x1C pointers (minus 0xC48), unless gGame flag +0x24 is set or the battle's slot at
-// +0xA0C holds 3.
-void PlaySwitchBackAnimation(void* a0) {
-    if (gGame[0x24] != 0) return;
-    u8* st = NULL;
-    if (gBattle != NULL) st = *(u8**)(gBattle + 0xA0C);
-    if (st == NULL || *(s32*)st != 3) {
-        u8* x = (*(GetPtrFn*)(*(u8**)a0 + 0xCC))(a0);
-        u8* p = *(u8**)(*(u8**)(x + 0x24) + 0x1C);
-        if (p != NULL) p -= 0xC48;
-        *(u8*)(p + 0xC85) = 1;
-    }
 }
 
 // 0x801DB498
@@ -157,12 +80,6 @@ void PlayLoopingSoundGroupFX(void* a0, u32 a1, s32 a2) {
 void PlayLoopingSoundGroupFXWithEffect(void* a0, u32 a1, s32 a2, s32 a3) {
     if (a0 == NULL) return;
     (*(SoundGroupFn5*)(*(u8**)a0 + 0xAC))(a0, a1, 1, a2, a3);
-}
-
-// 0x800E959C
-// No NULL check in the asm: dispatches through a0's vtable at 0xA8 with flag (a2 != 0).
-void PlayEntitySoundGroupFX(void* a0, u32 a1, u32 /*0x06*/ a2) {
-    (*(SoundGroupFn4*)(*(u8**)a0 + 0xA8))(a0, a1, a2 != 0, 0);
 }
 
 }  // extern "C"

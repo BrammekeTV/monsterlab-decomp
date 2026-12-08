@@ -20,11 +20,8 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
 u8* fn_801B3938(s32 a);                                       // 0x801B3938
 void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801B4308
 
-u8* AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                               // 0x801FA7CC
-
 char* strcpy(char* d, const char* s);
 
-extern u8 lbl_80386320[];          // 0x80386320 (vtable)
 extern s32 lbl_803C51D8[];         // 0x803C51D8
 extern const char gEmptyString[];  // 0x805F8200 (empty string)
 extern const char gStrNotFound[];  // 0x80354800 ("Not found")
@@ -55,47 +52,6 @@ static const char* LookupText(s32 id) {
 }
 
 extern "C" {
-
-// 0x801F8238
-// Object init: base init, vtable, tuning floats at +0x3EC.., 26 slot floats cleared at +0x31C and
-// set to -1 at +0x384, slot timers at +0x2B4 set to 15.0 and decay floats at +0x1E4 set to 0.2.
-void MultidirectionalSpikeRecognizer_Construct(u8* arg0, s32 arg1) {
-    AccelerometerMotionRecognizer_Construct(arg0, arg1);
-    *(void**)arg0 = lbl_80386320;
-    *(s32*)(arg0 + 0x1E0) = 0;
-    *(f32*)(arg0 + 0x3EC) = 0.001f;
-    *(f32*)(arg0 + 0x3F0) = -1.0f;
-    *(f32*)(arg0 + 0x3F4) = 0.05f;
-    *(f32*)(arg0 + 0x3F8) = 0.0f;
-    *(f32*)(arg0 + 0x3FC) = 0.0f;
-    *(f32*)(arg0 + 0x400) = 0.0f;
-    *(f32*)(arg0 + 0x404) = 1.0f;
-    *(f32*)(arg0 + 0x408) = 0.0f;
-    *(f32*)(arg0 + 0x474) = -1.0f;
-    for (s32 i = 0; i < 26; i++) {
-        *(f32*)(arg0 + 0x31C + i * 4) = 0.0f;
-        *(f32*)(arg0 + 0x384 + i * 4) = -1.0f;
-    }
-    f32 zx = 0.0f, zy = 0.0f, zz = 0.0f;  // sp20..sp28
-    f32 ox = 0.0f, oy = 0.0f, oz = 0.0f;  // sp8..sp10
-    s32 allZero = 0;
-    if (ox == ox && oy == oy && oz == oz) allZero = 1;
-    if (allZero != 0) {
-        for (s32 i = 0; i < 26; i++) *(f32*)(arg0 + 0x2B4 + i * 4) = 15.0f;
-    } else {
-        s32 n = *(s32*)(arg0 + 0x1E0);
-        for (s32 i = 0; i < n; i++) {
-            u8* e = arg0 + i * 0xC;
-            if (zx == *(f32*)(e + 0xA8) && zy == *(f32*)(e + 0xAC) && zz == *(f32*)(e + 0xB0)) {
-                *(f32*)(arg0 + 0x2B4 + i * 4) = 15.0f;
-            }
-        }
-    }
-    for (s32 i = 0; i < 52; i++) *(f32*)(arg0 + 0x1E4 + i * 4) = 0.2f;
-    *(f32*)(arg0 + 0x9C) = 0.0f;
-    *(f32*)(arg0 + 0xA0) = -1.0f;
-    *(f32*)(arg0 + 0xA4) = 0.0f;
-}
 
 // 0x800436A0
 // Battle callback: toggles lbl_805FB070[side], sets the fighter's owner from lbl_803C51D8

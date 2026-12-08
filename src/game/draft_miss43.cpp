@@ -14,25 +14,12 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-void QueueMovie(const char* name, u32 duration);   // 0x8000F86C (C++ linkage, game_flow.cpp)
-
 extern "C" {
-void   CharacterStartReaction(void* ch);                              // 0x8004E3D0
 
-void*  EventPost(s32 id, void* sender);                               // 0x801F3918
-const char* GetText(s32 id);                                          // 0x801401FC
-void   LimbPlayReaction(void* limb, u8* reaction, BOOL special);      // 0x8004F398
-
-void   ReactionBuildHit(void* round, u8* out, s32 side);              // 0x80214F5C
-
-s32    MoviePlayer_QueueCommand(u8* camera, u8* movieArgs);                        // 0x8000B0E4
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D5FDC
 s32    NodeGraphFindExitToward(PathFollower* p, u8* cur, s32 node, s32 a);        // 0x800D61D8
 void   AnimTrack_Advance(void* sys, f32 dt);                                        // 0x8016A64C
 
-s32    fn_801DC9B0(void* hash);                                       // 0x801DC9B0 (takes a u32 hash)
-void   fn_801DFAC0(u8* out, s32 a, s32 b);                            // 0x801DFAC0
-s32    fn_801DFAE0(void);                                             // 0x801DFAE0
 BOOL   Task_IsValidId(u8* base, u16* id);                                // 0x801E7460
 void   TaskList_AddHead(u8* out, u8* slot, u8* obj, u8* anim);             // 0x801E86FC
 s32    fn_801E9678(void* list, void* handle);                         // 0x801E9678
@@ -40,40 +27,14 @@ void*  TaskList_FindByKey(void* p, u32 hash, s32 size);                      // 
 void   fn_801EB568(u8* p, s32 a, const f32* v3, s32 b, const f32* v4, f32 f);   // 0x801EB568
 s32 fn_801EB5B0(u8* arg0, u8* arg1);                                             // 0x801EB5B0 (animation callback)
 
-BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
-
-extern u8*  gBattle;                // 0x805FBBB8
-extern u8   gGame[];                // 0x803B53A0
-extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
-
-extern s32  gPlayMovieScriptIndex;           // 0x805FB1D0 (script function index of PlayMovie)
 extern u8*  lbl_805FB8D8;           // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 
 }
 
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
 static const u32 kHashPause              = 0x20CE505Du;   // "PAUSe"
-static const u32 kHashPlayMovie          = 0x0FBC624Au;   // "PlayMovie"
+
 static const u32 kHashWaypointAnim       = 0x9028DA4Eu;
-
-typedef u8* (*ObjGetFn)(u8*);
-typedef void (*CamSetFn)(u8*, f32);
-// Camera slot 0xA8 (fn_800DE49C) stores the clamped amount and returns nothing: see draft_miss14.cpp VFnRet.
-typedef void (*CamSetRetFn)(u8*, f32);
-
-// The character of the fighter opposing the owner of the battle object a0 (Fighter +0x1C points
-// 0xC48 bytes into the character); *side receives that fighter's index.
-static u8* OpponentCharacter(u8* a0, s32* side) {
-    u8* o = (*(ObjGetFn*)(*(u8**)a0 + 0xCC))(a0);
-    u8* c = *(u8**)(*(u8**)(o + 0x24) + 0x1C);
-    if (c != NULL) c -= 0xC48;
-    u8* info = (*(ObjGetFn*)(*(u8**)c + 0xF0))(c);
-    s32 s = 1 - *(s32*)(info + 0x44);
-    u8* t = *(u8**)(((u8**)(gBattle + 0xA00))[s] + 0x1C);
-    if (t != NULL) t -= 0xC48;
-    *side = s;
-    return t;
-}
 
 extern "C" {
 
@@ -220,97 +181,6 @@ void PauseFollowingWaypointPath(void* a0, f32 a1) {
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
-}
-
-// 0x800F9550
-// Plays the hit reaction on the opposing fighter's limbs once its pending-injury flag (+0xC86)
-// is set, then clears the flag.
-void PlayInjuredAnimation(void* a0) {
-    if (*(u8*)(gGame + 0x24) != 0) return;
-    if (gBattle == NULL) return;
-    s32 side;
-    u8* ch = OpponentCharacter((u8*)a0, &side);
-    if (*(u8*)(ch + 0xC86) == 0) return;
-    u8* round = *(u8**)(gBattle + 0xA0C);
-    if (round != NULL) {
-        u8 reactions[0x500];
-        ReactionBuildHit(round, reactions, side);
-        for (s32 k = 0; k < 5; k++) {
-            u8** limbs = (u8**)(*(ObjGetFn*)(*(u8**)ch + 0xF0))(ch);
-            u8* part = limbs[k];
-            if (part != NULL) {
-                u8* limb = *(u8**)(part + 0x20);
-                if (limb != NULL) limb -= 0x264;
-                LimbPlayReaction(limb, reactions + k * 0x100, 0);
-            }
-        }
-        CharacterStartReaction(ch);
-    }
-    *(u8*)(ch + 0xC86) = 0;
-}
-
-// 0x800E76D0
-// Script PlayMovie: in mode 0 queues the movie whose name is the text of id a0; in mode 3
-// (when NetDriver_IsServerOrOffline) builds a movie request for the PlayMovie script function and hands it to
-// the camera object.
-void PlayMovie(u32 /*0x11*/ a0) {
-    switch (fn_801DFAE0()) {
-    case 0:
-        QueueMovie(GetText((s32)a0), 0);
-        return;
-    case 3:
-        if (NetDriver_IsServerOrOffline() != 0) {
-            u8 request[0x18];
-            if (gPlayMovieScriptIndex == 0) {
-                gPlayMovieScriptIndex = fn_801DC9B0((void*)(uintptr_t)kHashPlayMovie);
-            }
-            fn_801DFAC0(request, gPlayMovieScriptIndex, (s32)a0);
-            MoviePlayer_QueueCommand(gScriptCtx, request);
-        }
-        return;
-    }
-}
-
-// 0x800F942C
-// Marks the opposing fighter's sustained-reaction flag (+0xC86) so its reaction keeps playing;
-// only when no round is active or the round state is 0-2.
-void PlaySustainedAnimation(void* a0) {
-    if (*(u8*)(gGame + 0x24) != 0) return;
-    if (gBattle == NULL) return;
-    u8* round = *(u8**)(gBattle + 0xA0C);
-    if (round == NULL || *(u32*)round <= 2U) {
-        s32 side;
-        u8* ch = OpponentCharacter((u8*)a0, &side);
-        *(u8*)(ch + 0xC86) = 1;
-    }
-}
-
-// 0x800E7B34
-// Camera shake with strengths a2/a3/a4 for objects within radius a1 of the camera node: queues
-// event 0x25 when the camera is in event mode, otherwise calls the camera's three shake setters.
-void PositionalCameraShake(void* a0, f32 a1, f32 a2, f32 a3, f32 a4) {
-    if (NetDriver_IsServerOrOffline() == 0) return;
-    u8* pos = *(u8**)((u8*)a0 + 0x4);
-    u8* cam = *(u8**)(*(u8**)(gGame + 0xD614) + 0x4);
-    f32 dx = *(f32*)(pos + 0x0) - *(f32*)(cam + 0x0);
-    f32 dy = *(f32*)(pos + 0x4) - *(f32*)(cam + 0x4);
-    f32 dz = *(f32*)(pos + 0x8) - *(f32*)(cam + 0x8);
-    if (!((dz * dz) + ((dx * dx) + (dy * dy)) < (a1 * a1))) return;
-    if (*(u32*)(cam + 0x20) & 0x04000000) {
-        u8* ev = (u8*)EventPost(0x25, a0);
-        if (ev != NULL) {
-            *(f32*)(ev + 0x4) = a2;
-            *(f32*)(ev + 0x8) = a3;
-            *(f32*)(ev + 0xC) = a4;
-        }
-    } else {
-        u8* camObj = *(u8**)(gScriptCtx + 0x4);
-        (*(CamSetFn*)(*(u8**)camObj + 0xA0))(camObj, a2);
-        camObj = *(u8**)(gScriptCtx + 0x4);
-        (*(CamSetRetFn*)(*(u8**)camObj + 0xA8))(camObj, a3);
-        camObj = *(u8**)(gScriptCtx + 0x4);
-        (*(CamSetFn*)(*(u8**)camObj + 0xA4))(camObj, a4);
-    }
 }
 
 }  // extern "C"

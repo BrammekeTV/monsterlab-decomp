@@ -3,14 +3,12 @@
 #include "game/script_callbacks.h"
 
 struct StringTable;
-extern void* gLab;                  // 0x805FBBC8 (C++ linkage)
 
 extern StringTable* gStringTable;   // 0x805FB910 (C++ linkage)
 extern StringTable* gStringTable2;  // 0x805FB90C (C++ linkage)
 
 extern "C" {
 
-BOOL fn_802188CC(u8* lab);                      // 0x802188CC
 void* fn_8033AE04(u32* out);                    // 0x8033AE04
 
 void AttachedEffects_RemoveById(u8* p, s32 idx, u32 a, s32 immediate);
@@ -24,27 +22,10 @@ extern const char gEmptyString[];               // 0x805F8200 (empty string)
 extern const char gStrNotFound[];               // 0x80354800 (string)
 extern const char gStrNotFoundUpper[];               // 0x8035480C (string)
 
-// 0x800FA564
-// Table row (+0x8) of the chosen experiment ingredient; 0 when no ingredient is chosen.
-s32 GetExperimentScienceType(void) {
-    if (fn_802188CC((u8*)gLab) != 0) {
-        s32 idx = *(s32*)((u8*)gLab + 0x48);
-        u8* tbl = *(u8**)(gGameDb->data + 0x3E60);
-        return *(s32*)(tbl + idx * 0xC + 0x8);
-    }
-    return 0;
-}
-
 // 0x801DC3A8
 // Identity on a hash value.
 u32 GetHash(u32 a0) {
     return a0;
-}
-
-// 0x8010366C
-// Health of an entity: float at +0x24 of the sub-object at +0x4, truncated to an integer.
-s32 GetHealth(void* a0) {
-    return (s32)*(f32*)(*(u8**)((u8*)a0 + 0x4) + 0x24);
 }
 
 // 0x8006F514
@@ -92,12 +73,6 @@ u32 GetRandomSeed(void) {
     u32 seed = 0;
     fn_8033AE04(&seed);
     return seed;
-}
-
-// 0x800E76CC
-// Identity on a pointer.
-void* GetTHIS(void* a0) {
-    return a0;
 }
 
 // 0x801401FC

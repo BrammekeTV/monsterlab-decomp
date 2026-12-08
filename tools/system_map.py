@@ -18,6 +18,13 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 RULES = [   # (system, regex on the function name), first match wins
+    ('f_render', r'^(Rend[A-Z_]|DisplayList_|GX_|View_|Image_|BumpPool_)'), ('f_movie', r'^(Movie|Subtitles)_'),
+    ('f_screenfx', r'^(Fader_|ColorRampFade|Beam_|DebugDraw)'), ('f_gesture', r'^[A-Za-z0-9]*(Recognizer|Detector)_'),
+    ('f_homemenu', r'^Home(Menu|Button)'), ('f_dvd', r'^Dvd'), ('f_text', r'^(StringTable|TextVar_)'), ('f_memory', r'^Mem[A-Z]'),
+    ('f_model', r'^(RenderObjectModel_|AttachedEffects_)'), ('f_collision', r'^SegmentVs'), ('f_fsm', r'^FSMState_'),
+    ('f_camera', r'^FreeLookCamera'), ('f_spiritdrums', r'^XSpiritDrum'), ('f_scenegraph', r'^Sg_'), ('f_track', r'^SegmentRing_'),
+    ('f_objdb', r'^ObjDb'), ('f_noderef', r'^NodeRef_'), ('f_checkpoint', r'^Checkpoint'), ('f_wiiselector', r'^WiiSelector'),
+    ('f_entername', r'^EnterName_'), ('f_partsbook', r'^PartsBook_'),
     ('f_datastore', r'^DS_'), ('f_entity', r'^Entity_'), ('f_framefx', r'^FrameFx'), ('f_wiidriver', r'^WiiDriver_'),
     ('f_collision', r'^CollisionPrimitive_'), ('f_particle', r'^Particle(Def|Emitter|System)?_'), ('f_gesturetest', r'^GestureTest'),
     ('f_fsm', r'^FSM_'), ('f_scenegraph', r'^Sg[A-Z]'), ('f_anim', r'^Anim[A-Z]'), ('f_texture', r'^Texture'),
@@ -81,6 +88,12 @@ RULES = [   # (system, regex on the function name), first match wins
 ]
 NAME_ONLY = {s for s, _ in RULES if s.startswith(('ui_', 'f_'))}   # per-class UI files: by name only, no neighbour inheritance
 FILES = {   # system -> destination file (existing system files are reused)
+    'f_render': 'src/engine/render.cpp', 'f_movie': 'src/engine/movie.cpp', 'f_screenfx': 'src/engine/screenfx.cpp',
+    'f_gesture': 'src/game/gestures.cpp', 'f_homemenu': 'src/game/homemenu.cpp', 'f_dvd': 'src/engine/dvdstream.cpp',
+    'f_text': 'src/game/stringtable.cpp', 'f_memory': 'src/engine/memory.cpp', 'f_model': 'src/engine/model.cpp',
+    'f_objdb': 'src/game/objdb.cpp', 'f_noderef': 'src/game/noderef.cpp', 'f_checkpoint': 'src/game/checkpoint.cpp',
+    'f_wiiselector': 'src/game/wiiselector.cpp', 'f_entername': 'src/game/entername.cpp', 'f_partsbook': 'src/game/partsbook.cpp',
+    'f_script_api': 'src/game/script_api.cpp',
     'f_datastore': 'src/game/datastore.cpp',
     'f_entity': 'src/game/entity.cpp',
     'f_framefx': 'src/engine/framefx.cpp',
@@ -145,6 +158,10 @@ FILES = {   # system -> destination file (existing system files are reused)
 }
 
 
+# Named functions without a name rule, by address: the script commands live together in one stretch of the original code.
+ADDR_RULES = [('f_script_api', 0x800E4000, 0x80114000)]
+
+
 def label(name):
     for sysname, rx in RULES:
         if re.match(rx, name):
@@ -176,6 +193,8 @@ def plan(max_gap):
             continue
         a = int(addr, 16)
         own = label(name)
+        if not own and not name.startswith(('fn_', 'lbl_')):
+            own = next((s for s, lo, hi in ADDR_RULES if lo <= a < hi), None)
         if own:
             res[name] = (own, 'name', f)
             continue

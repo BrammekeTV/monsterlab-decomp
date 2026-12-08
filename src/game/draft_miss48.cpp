@@ -18,10 +18,7 @@ extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
 s32   WorldGetPhase(void* world);                           // 0x800D83A8
-BOOL  ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
-void  fn_8018DEF4(void* sets);                              // 0x8018DEF4
-void fn_800D816C(u8* arg0, s32 arg1);                        // 0x800D816C
-void  ConversationHideHUDInfo(void);                        // 0x8004xxxx (draft_miss9.cpp)
+
 void  SessionResetUnk204(u8* s);                            // 0x80013684
 void  SoundVoice_ReleaseSound(s32 handle);                              // 0x8020A474
 void  UnPauseAllExplorationEnemies(void);                   // 0x80016DB0
@@ -33,20 +30,9 @@ void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
 
 void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
-u8*   ObjDbLookup(void* db, s32 id);
-u8*   ObjRefDtor(u8* ref, s32 flags);
-Vec3* PathGetPosition(PathFollower* p);                     // 0x800D5xxx
-void  CharacterBindNearestNode(u8* arg0);                                // 0x80053418
-void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
-s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
-void  SpawnRecord_Init(s32* rec);                                // 0x800D6B0C (resets a spawn record)
-void  SpawnTableUpsert(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
-s32   ObjDbPickFreeNodeInGroup(void* db, s32 id);                        // 0x800D4730
 
 extern u8 gGame[];                         // 0x803B53A0
-extern u8 gWorldState[];                   // 0x803E6D00
-extern u8 gScriptCtx[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
-extern u8 lbl_805FB0E1;
+
 extern s32* gConversationVoiceHandle;
 extern u32 gConversationFlags;
 extern void* gActiveConversation;
@@ -54,16 +40,10 @@ extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
 extern s32 gConversationTextWidget;
 
-extern f32 lbl_805FEB0C;                   // 0.0f
-extern f32 lbl_805FEB80;                   // 0.8f
-extern f32 lbl_805FEB48;                   // 2.0f
-
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
 s32   WorldGetPhase(void* world);                           // 0x800D83A8
-BOOL  ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
-void  fn_8018DEF4(void* sets);                              // 0x8018DEF4
-void fn_800D816C(u8* arg0, s32 arg1);                        // 0x800D816C
+
 void  SessionResetUnk204(u8* s);                            // 0x80013684
 void  SoundVoice_ReleaseSound(s32 handle);                              // 0x8020A474
 BOOL  PathIsAtJunction(PathFollower* p);                    // 0x800D5924
@@ -73,15 +53,6 @@ void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
 void  ScreenSetsFlush(void* sets);
 
 void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
-u8*   ObjDbLookup(void* db, s32 id);
-u8*   ObjRefDtor(u8* ref, s32 flags);
-Vec3* PathGetPosition(PathFollower* p);
-void  CharacterBindNearestNode(u8* arg0);                                // 0x80053418
-void* CharacterSetRandomMonster(u8*, s32, s32);                           // 0x8004D7E0
-s32   PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
-void  SpawnRecord_Init(s32* rec);                                // 0x800D6B0C (resets a spawn record)
-void  SpawnTableUpsert(s32* rec, f32 amount);                    // 0x800D70EC (registers a spawn record)
-s32   ObjDbPickFreeNodeInGroup(void* db, s32 id);                        // 0x800D4730
 
 s32   fn_801138F8(void);                                    // 0x801138F8
 void  fn_8013E454(u8* mon);                                  // 0x8013E454
@@ -89,19 +60,13 @@ u8    PartGetTier(const PartInstance* p);
 s8    PartGetQuality(const PartInstance* p);
 
 extern u8 gGame[];                         // 0x803B53A0
-extern u8 gWorldState[];                   // 0x803E6D00
-extern u8 gScriptCtx[];                  // 0x803C4298 (+4 camera object, +8 camera target data)
-extern u8 lbl_805FB0E1;
+
 extern s32* gConversationVoiceHandle;
 extern u32 gConversationFlags;
 extern void* gActiveConversation;
 extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
 extern s32 gConversationTextWidget;
-
-extern f32 lbl_805FEB0C;                   // 0.0f
-extern f32 lbl_805FEB80;                   // 0.8f
-extern f32 lbl_805FEB48;                   // 2.0f
 
 extern u8* gSaveSystem;                   // save block pointer
 extern s32 lbl_805F90A0;
@@ -119,35 +84,14 @@ extern f32 lbl_805FD598;                   // 0.0f
 extern f32 lbl_805FD5A0;                   // 0.0001f
 extern f32 lbl_805FD5A4;                   // -0.0001f
 extern f32 lbl_805FD5A8;                   // 1.0f
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);               // 0x801B55F4
-void  Projectile_GetLaunchDirection(f32* out, u8* ent, u8* loc, u32 hash);    // 0x800E9E54
-s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
-void* SpawnHelper(void* owner, s32 arg);                    // 0x8000C478
-u32   RandomU32(void);                                      // 0x80143460
-extern f32 lbl_805FEB04;                   // 1.0f
-extern f32 lbl_805FEB1C;                   // 2^-32
-extern f32 lbl_805FEB38;                   // 0.7853982f (pi/4)
-s32   NodeRef_IsValid(u8* ref);                                 // 0x801ED368
-u32   NodeRef_GetKind(u8* ref);                                 // 0x801ED2FC
-s32   fn_801ED538(u8* ref);                                 // 0x801ED538
-void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
-void  NodeRef_GetPosition(f32* out, u8* a1);                        // 0x801ED788
-s32   World_FindZoneSlotAtPoint(u8* world, f32* pos);                     // 0x8012EE30
 
-void  TaskList_AddTail(void* out, void* list, void* owner, void* anim);   // 0x801E8D74
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   EffectBeam_Start(s32 a);                                   // 0x801C5C60
-s32   fn_800D59D4(u8* a3);                                  // 0x800D59D4
-void* CharacterSetPresetMonster(u8*, s32, s32);                           // 0x8004D968
-s32  LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                       // 0x800ED944 (lightning callback)
-u32   StringHash(const char* s);
+
 extern u8 gEffectTable[];
 extern s32 gLaserLocators[];
 extern s32 gLaserEffects[];
-extern s32 lbl_805FB6B8;
-extern u32 gLightningHashCache;
-extern u8 gLightningHashCached;
-extern const char gLightningEffectName[];
+
 s32 BounceAlphaTask_Step(u8* arg0, f32 dt);                                 // 0x801F1EB0
 
 char* fn_80338BC0(char* s, const char* sub);                // 0x80338BC0 (MSL strstr)
@@ -179,46 +123,13 @@ extern s32 gAudioOverride;
 }
 extern "C++" {
 extern "C" void FrameCallbacks_RunAll(void);                                    // 0x80142970 (runs registered per-frame callbacks)
-u8*   fn_801B55A8(u8* ent);                                  // 0x801B55A8 (locator count, returned as an integer value)
-f32   ComputeLobSpeed(const Vec3* from, const Vec3* to, f32 angle, f32 gravity);   // 0x80019FB0
+
 }
 
 extern "C++" void* gScreenSets;            // 0x805FB654
 extern "C++" void* gEventMgr;              // 0x805FB6C8
-extern "C++" void* gObjDb;
-extern "C++" s32   gZoneResourceSize;      // 0x805FB94C
+
 extern "C++" void* gLab;                   // 0x805FBBC8
-
-// Resolves the child locator selected by spec (u16 flags at +0: bit 0 = bone index in byte +2,
-// bit 1 = locator-table index in byte +2) into out (0x30 bytes; position at +0x24). False if
-// the index is out of range / unset.
-static BOOL GetChildLocator48(u8* ent, u8* spec, u8* out) {
-    u16 flags = *(u16*)spec;
-    s32 idx = (flags & 1) ? (s32)*(u8*)(spec + 2) : -1;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(ent)) {
-            fn_801B55F4(ent, out, idx);
-            return 1;
-        }
-        return 0;
-    }
-    idx = (flags & 2) ? (s32)*(u8*)(spec + 2) : -1;
-    if (idx != -1) {
-        u8* r = *(u8**)(ent + 0x98) + idx * 0xC8;
-        for (s32 i = 0; i < 12; i++) *(f32*)(out + i * 4) = *(f32*)(r + 0x38 + i * 4);
-        return 1;
-    }
-    return 0;
-}
-
-// Hash of the lightning effect name, computed once and cached in gLightningHashCache.
-static u32 LightningHash48(void) {
-    if ((s8)gLightningHashCached == 0) {
-        gLightningHashCache = StringHash(gLightningEffectName);
-        gLightningHashCached = 1;
-    }
-    return gLightningHashCache;
-}
 
 // @@HELPERS@@
 // Hides the conversation widget (hash 0xE7667FBE) in the HUD screen set via its vtable slot 0x2C.
@@ -234,30 +145,8 @@ static void ConversationHideWidget48(void) {
 
 extern "C" {
 
-// 0x800F695C
-// Starts a cutscene (NIS) state machine: flushes the screen sets, optionally switches the world
-// to mode a0 and hides the conversation HUD, then (in exploration phase 2) wakes every entity
-// that supports it with the 0x4F9213C1 event.
-void StartNISFSM(u32 a0) {
-    if (*(s32*)(gGame + 0xFE0) == 0 || WorldGetPhase(gGame + 0xD5F0) == 6) {
-        fn_8018DEF4(gScreenSets);
-        if (a0 != 0) {
-            fn_800D816C(gGame + 0xD5F0, (s32)a0);
-            lbl_805FB0E1 = 1;
-            ConversationHideHUDInfo();
-        }
-        if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-            for (s32 i = 0; i < 0x20; i++) {
-                u8* e = *(u8**)(gGame + 0x140 + i * 4);
-                if (e != NULL && (*(s32 (**)(void*))(*(u8**)e + 0x4C))(e) == 0) {
-                    e = *(u8**)(gGame + 0x140 + i * 4);
-                    if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) && *(u8*)(e + 0x895) == 0) {
-                        EventSend(gEventMgr, e, NULL, 0x4F9213C1u, 0, 0, 0, 0);
-                    }
-                }
-            }
-        }
-    }
+extern "C" {
+
 }
 
 // 0x800512FC
@@ -296,66 +185,6 @@ void StopConversation(void) {
         }
         if (WorldGetPhase(gGame + 0xD5F0) == 2) ScreenSetsFlush(gScreenSets);
     }
-}
-
-// 0x800F6774
-// Walks every loaded zone's entity list; for each CIAnimatedProp (type 0xCC05AC21) clears byte
-// +0x54 and resets the camera object (slots 0x10, 0x14(0), 0x94, 0x24(world+8 id), 0x50(0)).
-void StopUsingAnimatedCamera(void) {
-    for (s32 z = 0; z <= *(s32*)(*(u8**)gWorldState + 0x4); z++) {
-        if (ZoneIsLoaded(gWorldState, z)) {
-            u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;
-            for (s32 i = 0; i < *(u8*)(zone + 0xAC); i++) {
-                u8* ent = *(u8**)(*(u8**)(zone + 0xA8) + i * 4);
-                if (*(u32*)(ent + 0x4) == 0xCC05AC21u) {  // "CIAnimatedProp"
-                    *(u8*)(ent + 0x54) = 0;
-                    u8* cam = *(u8**)(gScriptCtx + 4);
-                    (*(void (**)(void*))(*(u8**)cam + 0x10))(cam);
-                    cam = *(u8**)(gScriptCtx + 4);
-                    (*(void (**)(void*, s32))(*(u8**)cam + 0x14))(cam, 0);
-                    cam = *(u8**)(gScriptCtx + 4);
-                    (*(void (**)(void*))(*(u8**)cam + 0x94))(cam);
-                    cam = *(u8**)(gScriptCtx + 4);
-                    (*(void (**)(void*, s32))(*(u8**)cam + 0x24))(cam, *(s32*)(*(u8**)(*(u8**)gWorldState + 0x8) + 0x4));
-                    cam = *(u8**)(gScriptCtx + 4);
-                    (*(void (**)(void*, s32))(*(u8**)cam + 0x50))(cam, 0);
-                }
-            }
-        }
-    }
-}
-
-// 0x800F65E8
-// Switches the camera object to mode 6 and aims it along the vector from target+0x80 to
-// target+0x98: positions it 0.8 units behind the start point and sets its blend time to 2.0.
-void TransitionToRopeCamera(void) {
-    u8* cam = *(u8**)(gScriptCtx + 4);
-    (*(void (**)(void*, s32))(*(u8**)cam + 0xC))(cam, 6);
-    u8* t = *(u8**)(gScriptCtx + 8);
-    f32 dx = *(f32*)(t + 0x98) - *(f32*)(t + 0x80);
-    f32 dy = *(f32*)(t + 0x9C) - *(f32*)(t + 0x84);
-    f32 dz = *(f32*)(t + 0xA0) - *(f32*)(t + 0x88);
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    f32 dir[3];
-    if (lbl_805FEB0C == len2) {
-        dir[0] = dir[1] = dir[2] = lbl_805FEB0C;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-        dir[0] = dx * inv;
-        dir[1] = dy * inv;
-        dir[2] = dz * inv;
-    }
-    f32 k = lbl_805FEB80;
-    f32 back[3] = {dir[0] * k, dir[1] * k, dir[2] * k};
-    f32 pos[3];
-    pos[0] = *(f32*)(t + 0x80) - back[0];
-    pos[1] = *(f32*)(t + 0x84) - back[1];
-    pos[2] = *(f32*)(t + 0x88) - back[2];
-    cam = *(u8**)(gScriptCtx + 4);
-    // Slot 0x2C also receives two Vec3 by value on the stack: `back` then `dir`.
-    (*(void (**)(void*, f32*, u8*, const f32*, const f32*))(*(u8**)cam + 0x2c))(cam, pos, t + 0x98, back, dir);
-    cam = *(u8**)(gScriptCtx + 4);
-    (*(void (**)(void*, f32))(*(u8**)cam + 0x30))(cam, lbl_805FEB48);
 }
 
 // 0x800747F4
@@ -474,209 +303,6 @@ void TriggerShowProximityText(u8* arg0, s32 arg1) {
     ScopedLockDtor(&lock, -1);
 }
 
-// 0x800E8B94
-// Places entity a0 (flagged 0x2000, when gGame+0xFE0 is 0) at node a2 of the object db: moves it
-// there, clears its velocity, sets mode 3 and refreshes it with a1, and registers a spawn record
-// (a3/a4 as floats) when both are non-negative in phase 2.
-void SpawnRandomMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
-    u8* e = (u8*)a0;
-    u8 ref[0x404];
-    u8 rec[0x28];
-    if (!(*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) || *(s32*)(gGame + 0xFE0) != 0) return;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x100;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) &= 0xFFFFFF7F;
-    *(s32*)(*(u8**)(e + 0x4) + 0x28) = 1;
-    u8* src = ObjDbLookup(gObjDb, (s32)a2);
-    memcpy(ref, src, 0x404);
-    Vec3* pos = PathGetPosition((PathFollower*)ref);
-    f32 x = pos->x, y = pos->y, z = pos->z;
-    EventSend(gEventMgr, e, NULL, 0x337AADAAu, 0, 0, 1, 0);
-    *(f32*)(e + 0xC8) = x;
-    *(f32*)(e + 0xCC) = y;
-    *(f32*)(e + 0xD0) = z;
-    *(f32*)(e + 0xD4) = lbl_805FEB0C;
-    *(f32*)(e + 0xD8) = lbl_805FEB0C;
-    *(f32*)(e + 0xDC) = lbl_805FEB0C;
-    u8* st = *(u8**)(e + 0x4);
-    *(f32*)(st + 0x0) = x;
-    *(f32*)(st + 0x4) = y;
-    *(f32*)(st + 0x8) = z;
-    CharacterBindNearestNode(e);
-    *(s32*)(e + 0x880) = 3;
-    if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetRandomMonster(e, (s32)a1, 0);
-    for (s32 i = 0; i < 5; i++) {
-        PartInstance* part = *(PartInstance**)(e + 0x89C + i * 4);
-        if (part != NULL) PartGetCurrentHealth(part);
-    }
-    if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-        SpawnRecord_Init((s32*)rec);
-        *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
-        *(u32*)(rec + 0x18) = a1;
-        *(s32*)(rec + 0x1C) = -1;
-        *(s32*)(rec + 0x8) = 0;
-        *(u32*)(rec + 0x4) = a2;
-        *(f32*)(rec + 0xC) = (f32)a3;
-        *(f32*)(rec + 0x10) = (f32)a4;
-        *(u8*)(rec + 0x20) = 0;
-        SpawnTableUpsert((s32*)rec, (f32)a3);
-    }
-    ObjRefDtor(ref, -1);
-}
-
-// 0x800E8A6C
-// Spawns a random monster at a node of group a2 (looked up via ObjDbPickFreeNodeInGroup), returning the node
-// id (0 when nothing was spawned); registers a spawn record like SpawnRandomMonsterAtNode.
-u32 SpawnRandomMonsterAtNodeGroup(void* a0, u32 a1, s32 a2, s32 a3, s32 a4) {
-    u8* e = (u8*)a0;
-    u8 rec[0x28];
-    s32 node = 0;
-    if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) && *(s32*)(gGame + 0xFE0) == 0) {
-        node = ObjDbPickFreeNodeInGroup(gObjDb, a2);
-        if (node != 0) {
-            SpawnRandomMonsterAtNode(e, a1, (u32)node, a3, a4);
-            if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-                SpawnRecord_Init((s32*)rec);
-                *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
-                *(s32*)(rec + 0x1C) = -1;
-                *(u32*)(rec + 0x18) = a1;
-                *(s32*)(rec + 0x8) = a2;
-                *(f32*)(rec + 0xC) = (f32)a3;
-                *(f32*)(rec + 0x10) = (f32)a4;
-                *(u8*)(rec + 0x20) = 0;
-                SpawnTableUpsert((s32*)rec, (f32)a3);
-            }
-        }
-    }
-    return (u32)node;
-}
-
-// 0x800E98C8
-// Spawns effect a2 at a child locator of entity a0. The spec a1 selects the locator: u16 flags at
-// +0 (bit 0: bone index in byte +2, bit 1: entity locator-table index in byte +2).
-void SpawnParticleAtChild(void* a0, u32 a1, u32 a2) {
-    u8 loc[0x30];
-    if (GetChildLocator48((u8*)a0, (u8*)(uintptr_t)a1, loc)) {
-        f32 pos[4];
-        pos[0] = *(f32*)(loc + 0x24);
-        pos[1] = *(f32*)(loc + 0x28);
-        pos[2] = *(f32*)(loc + 0x2C);
-        pos[3] = lbl_805FEB0C;
-        SpawnEffectAt(gParticleEffectMgr, a2, pos, 0);
-    }
-}
-
-// 0x800E9C2C
-// Spawns effect a1 at a random point on a random bone segment of entity a0: picks a bone index
-// (rand % count), walks back to the nearest earlier bone whose flag bit 0 is set (else bone 0)
-// and interpolates between the two positions with a uniform random fraction.
-void SpawnParticleOnSkeleton(void* a0, u32 a1) {
-    u8* e = (u8*)a0;
-    if (*(u8**)(e + 0xA0) == NULL) return;
-    s32 count = *(s32*)(**(u8***)(e + 0xA0) + 0x8);
-    s32 idx = rand() % count;
-    s32 parent = idx - 1;
-    s32 off = parent * 8;
-    s32 ctr = parent;
-    u8* bones = **(u8***)(e + 0xA0);
-    if (parent > 0) {
-        for (;;) {
-            u8* ent = *(u8**)(bones + 0xC) + off;
-            if (*(u32*)(ent + 0x4) & 1) break;
-            off -= 8;
-            parent -= 1;
-            ctr -= 1;
-            if (ctr == 0) { parent = 0; break; }
-        }
-    } else {
-        parent = 0;
-    }
-    u8 loc[0x30];
-    fn_801B55F4(e, loc, idx);
-    f32 a[3] = {*(f32*)(loc + 0x24), *(f32*)(loc + 0x28), *(f32*)(loc + 0x2C)};
-    fn_801B55F4(e, loc, parent);
-    f32 b[3] = {*(f32*)(loc + 0x24), *(f32*)(loc + 0x28), *(f32*)(loc + 0x2C)};
-    f32 t = lbl_805FEB0C + lbl_805FEB04 * (lbl_805FEB1C * (f32)RandomU32());   // 0 + 1.0 * (2^-32 * r)
-    f32 d0 = b[0] - a[0];
-    f32 d1 = b[1] - a[1];
-    f32 d2 = b[2] - a[2];
-    f32 pos[4];
-    pos[0] = a[0] + d0 * t;
-    pos[1] = a[1] + d1 * t;
-    pos[2] = a[2] + d2 * t;
-    pos[3] = lbl_805FEB0C;
-    SpawnEffectAt(gParticleEffectMgr, a1, pos, 0);
-}
-
-// 0x800EA3F8
-// Spawns a projectile (object a2 via SpawnHelper) at a child locator of entity a0 (spec a1, as in
-// SpawnParticleAtChild), aimed by Projectile_GetLaunchDirection. For two special projectile hashes the velocity is
-// scaled by a lob speed computed from the target when the shooter has the matching flag.
-void SpawnProjectileAtChild(void* a0, u32 a1, u32 a2, u32 a3) {
-    u8* e = (u8*)a0;
-    u8 loc[0x30];
-    if (!GetChildLocator48(e, (u8*)(uintptr_t)a1, loc)) return;
-    u8* proj = (u8*)SpawnHelper((void*)(uintptr_t)a2, 0);
-    if (proj == NULL) return;
-    f32 vel[4];
-    Projectile_GetLaunchDirection(vel, e, loc, a3);
-    if (a3 == 0xCEFC060Eu && (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x20)) {
-        if (*(s32*)(e + 0xA08) & 8) {
-            u8* d = *(u8**)(proj + 0x228);
-            f32 speed = ComputeLobSpeed((const Vec3*)(loc + 0x24), (const Vec3*)(e + 0xB88), lbl_805FEB38, -*(f32*)(d + 0xD4));
-            if (speed > lbl_805FEB0C) {
-                vel[0] *= speed;
-                vel[1] *= speed;
-                vel[2] *= speed;
-                Prop_OnHit(proj, loc + 0x24, vel, e, 0, 0x4000, 0x4000);
-                return;
-            }
-        }
-    } else if (a3 == 0xC2C3D0ACu && (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x40)) {
-        u8* tgt = *(u8**)(e + 0x18C);
-        f32 speed = ComputeLobSpeed((const Vec3*)(loc + 0x24), *(const Vec3**)(tgt + 0x4), lbl_805FEB38,
-                                    -*(f32*)(*(u8**)(proj + 0x228) + 0xD4));
-        if (speed > lbl_805FEB0C) {
-            vel[0] *= speed;
-            vel[1] *= speed;
-            vel[2] *= speed;
-            Prop_OnHit(proj, loc + 0x24, vel, e, 0, 0x4000, 0x4000);
-            return;
-        }
-    }
-    Prop_OnHit(proj, loc + 0x24, vel, e, 0, 0, 0);
-}
-
-// 0x801EDF58
-// Resolves a node reference (4 bytes: kind in the low nibble, bit 7 = "by id") to a value:
-//   kind 1: id of an entity (from the ref or the global lbl_805FB6B8) -> u16 at +0x30 of its state
-//   kind 4: world zone table entry (u16 index at +2) -> word at +4
-//   other:  world position lookup through NodeRef_GetPosition + World_FindZoneSlotAtPoint
-// The reference word is read as a whole so the code does not depend on byte order.
-s32 NodeRef_Resolve(u8* ref) {
-    u32 w = NodeRefWord(ref);
-    u32 kind = NodeRefKind(w);
-    if (kind == 4) {
-        u32 idx = NodeRefKind(w);
-        idx = (idx == 4) ? NodeRefHalf2(w) : 0xFFFFFFFFu;
-        u8* w = *(u8**)gWorldState;
-        u8* zone = (idx < *(u32*)(w + 0x24)) ? *(u8**)(w + 0x28) + idx * 32 : NULL;
-        if (zone == NULL) return 0;
-        return *(s32*)(zone + 4);
-    }
-    if (kind == 1) {
-        s32 id = lbl_805FB6B8;
-        if (NodeRefIsId(w)) id = (s32)w;
-        u8* obj = (u8*)EntityHandle_Resolve(&id, 0);
-        if (obj == NULL) return 0;
-        u8* st = *(u8**)(obj + 4);
-        if (st == NULL) return 0;
-        return *(u16*)(st + 0x30);
-    }
-    f32 pos[3];
-    NodeRef_GetPosition(pos, ref);
-    return World_FindZoneSlotAtPoint(gWorldState, pos);
-}
-
 // 0x800EC45C
 // Starts laser a1 (slot 0 or 1) on entity a0: posts event 0x27 (unless flagged 0x4000000), then
 // for player-type entities (state flag 0x40 uses the global slots gLaserLocators/1E0, flag 0x20
@@ -708,125 +334,6 @@ void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
             EffectBeam_Start(*(s32*)(slot + 0xC34));
         }
     }
-}
-
-// 0x800E8E00
-// Places entity a0 at node a1 of the object db (phase 2 only, when gGame+0xFE0 is 0): moves it
-// there, clears its velocity and registers a spawn record (a2/a3 as floats, when both >= 0).
-// Flagged (0x10) entities also get byte +0x6B8 set, path-length field +0x9D8 and (for one
-// particular type) their path paused.
-void SpawnMonsterAtNode(void* a0, u32 a1, s32 a2, s32 a3) {
-    u8* e = (u8*)a0;
-    u8 ref[0x404];
-    u8 rec[0x28];
-    if (WorldGetPhase(gGame + 0xD5F0) != 2) return;
-    if (*(s32*)(gGame + 0xFE0) != 0) return;
-    u8* src = ObjDbLookup(gObjDb, (s32)a1);
-    memcpy(ref, src, 0x404);
-    Vec3* pos = PathGetPosition((PathFollower*)ref);
-    f32 x = pos->x, y = pos->y, z = pos->z;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x100;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) &= 0xFFFFFF7F;
-    *(s32*)(*(u8**)(e + 0x4) + 0x28) = 1;
-    EventSend(gEventMgr, e, NULL, 0x337AADAAu, 0, 0, 1, 0);
-    *(f32*)(e + 0xC8) = x;
-    *(f32*)(e + 0xCC) = y;
-    *(f32*)(e + 0xD0) = z;
-    *(f32*)(e + 0xD4) = lbl_805FEB0C;
-    *(f32*)(e + 0xD8) = lbl_805FEB0C;
-    *(f32*)(e + 0xDC) = lbl_805FEB0C;
-    u8* st = *(u8**)(e + 0x4);
-    *(f32*)(st + 0x0) = x;
-    *(f32*)(st + 0x4) = y;
-    *(f32*)(st + 0x8) = z;
-    if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) {
-        *(u8*)(e + 0x6B8) = 1;
-        CharacterBindNearestNode(e);
-        if (fn_800D59D4(ref) > 0) *(s32*)(e + 0x9D8) = fn_800D59D4(ref);
-        if (*(u32*)(e + 0x6B4) == 0x0957DD45u) PathSetPaused(*(PathFollower**)(e + 0xA00), 1);
-    }
-    if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) &&
-        (*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) {
-        CharacterSetPresetMonster(e, 1, 0);
-    }
-    if (WorldGetPhase(gGame + 0xD5F0) == 2 && a2 >= 0 && a3 >= 0) {
-        SpawnRecord_Init((s32*)rec);
-        *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
-        *(s32*)(rec + 0x1C) = -1;
-        *(s32*)(rec + 0x18) = -1;
-        *(s32*)(rec + 0x8) = 0;
-        *(u32*)(rec + 0x4) = a1;
-        *(f32*)(rec + 0xC) = (f32)a2;
-        *(f32*)(rec + 0x10) = (f32)a3;
-        *(u8*)(rec + 0x20) = 0;
-        SpawnTableUpsert((s32*)rec, (f32)a2);
-    }
-    ObjRefDtor(ref, -1);
-}
-
-// 0x800ED6AC
-// Like SpawnLightningBetweenNodes, with a random-bolt width a2 and two extra parameters a3 / a4
-// stored in the descriptor at +0x34 / +0x38; hash a5 (default 0x62AECFDE).
-void SpawnRandomLightningBetweenNodes(u32 a0, u32 a1, f32 a2, f32 a3, f32 a4, u32 a5) {
-    u8* n0 = (u8*)(uintptr_t)a0;
-    u8* n1 = (u8*)(uintptr_t)a1;
-    u32 hash = a5;
-    s32 z1 = NodeRef_Resolve(n1);
-    s32 z0 = NodeRef_Resolve(n0);
-    if (z0 != z1) return;
-    if (hash == 0) hash = 0x62AECFDE;
-    if (NodeRef_IsValid(n0) == 0) return;
-    if (NodeRef_IsValid(n1) == 0) return;
-    s32 idx = NodeRef_Resolve(n0);
-    u8* owner = NULL;
-    if (NodeRef_GetKind(n0) == 1) {
-        s32 id = fn_801ED538(n0);
-        owner = (u8*)EntityHandle_Resolve(&id, 0);
-        idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
-    } else if (NodeRef_GetKind(n1) == 1) {
-        s32 id = fn_801ED538(n1);
-        owner = (u8*)EntityHandle_Resolve(&id, 0);
-        idx = *(u16*)(*(u8**)(owner + 4) + 0x32);
-    }
-    s32 v1 = *(s32*)n1;
-    s32 v0 = *(s32*)n0;
-    u8 d[0x80];
-    u8 out[0x28];
-    memset(d, 0, 0x64);
-    *(f32*)(d + 0x70) = lbl_805FEB0C;
-    *(u16*)(d + 0x78) = 0xFFFF;
-    *(u16*)(d + 0x7A) = 0xFFFF;
-    *(u16*)(d + 0x7C) = 0xFFFF;
-    *(s32*)(d + 0x74) = 0;
-    *(u8*)(d + 0x7E) = 0;
-    *(u8*)(d + 0x7F) = 0;
-    *(s32*)(d + 0x68) = 0;
-    *(void**)(d + 0x6C) = (void*)LightningEffectTask_Callback;   // callback slot (32-bit on the original)
-    *(u32*)(d + 0x48) = hash;
-    *(s32*)(d + 0x4C) = 0;
-    *(s32*)(d + 0x08) = v0;
-    *(s32*)(d + 0x0C) = v1;
-    *(f32*)(d + 0x10) = lbl_805FEB0C;
-    *(f32*)(d + 0x14) = lbl_805FEB0C;
-    *(f32*)(d + 0x18) = lbl_805FEB04;
-    *(f32*)(d + 0x1C) = lbl_805FEB0C;
-    *(f32*)(d + 0x20) = lbl_805FEB0C;
-    *(f32*)(d + 0x24) = lbl_805FEB0C;
-    *(s32*)(d + 0x40) = 0;
-    *(s32*)(d + 0x44) = 0;
-    *(s32*)(d + 0x00) = 0;
-    *(s32*)(d + 0x04) = 0;
-    *(f32*)(d + 0x3C) = lbl_805FEB0C;
-    *(f32*)(d + 0x28) = (a2 >= lbl_805FEB0C) ? a2 : lbl_805FEB0C;
-    *(f32*)(d + 0x2C) = lbl_805FEB0C;
-    *(f32*)(d + 0x30) = lbl_805FEB0C;
-    *(f32*)(d + 0x34) = lbl_805FEB0C;
-    *(f32*)(d + 0x38) = lbl_805FEB0C;
-    *(s32*)(d + 0x50) = ((a2 < lbl_805FEB0C) ? 1 : 0) | 8;
-    *(u32*)(d + 0x64) = LightningHash48();
-    *(f32*)(d + 0x34) = a3;
-    *(f32*)(d + 0x38) = a4;
-    TaskList_AddTail(out, *(u8**)(*(u8**)gWorldState + 0x1C8) + idx * 0xC, owner, d);
 }
 
 // 0x801F1D64

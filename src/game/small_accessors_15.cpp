@@ -76,13 +76,3 @@ extern "C" void BuzzsawQuicksand_OnBladeContact(u8* a3) {
         *(u8*)(a3 + 0x266) = 0;
     }
 }
-
-// 0x80094F98
-extern "C" f32 ReactorLeak_GetScore(u8* a3) {
-    return *(f32*)(a3 + 0x35C);
-}
-
-// 0x8009A63C
-extern "C" f32 AstralRift_GetScore(u8* a3) {
-    return *(f32*)(a3 + 0x1C0);
-}

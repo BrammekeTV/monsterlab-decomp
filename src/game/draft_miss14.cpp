@@ -10,22 +10,9 @@ extern "C" {
 
 BOOL   FighterStatsHasEffect(u8* stats, s32 id);                     // 0x80214050
 
-BOOL   ZoneIsLoaded(void* world, s32 zone);                          // 0x8012F408
-
-void   CIAnimatedProp_PlayClip(u8* p, s32 clip);                                 // 0x800E4E80
-void   CIAnimatedProp_StartInfluenceBlend(u8* p);                                           // 0x800E4F84
-
-f32    fn_8018BE30(void* obj, f32 a);                                // 0x8018BE30
-
-void*  EntityHandle_Resolve(void* anim, s32 a);                               // 0x801B7198
-s32    fn_801ED538(u8* a3);                                          // 0x801ED538
-u8*    NodeRef_GetZoneObject(u32 a0);                                          // 0x801ED6E4
-
 u32     fn_8021EFE8(u8* a3);                                          // 0x8021EFE8
 
-extern u8  gWorldState[];            // 0x803E6D00 (holds a pointer to the world block)
 extern u8* gBattle;                  // 0x805FBBB8
-extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
 
 extern u8* lbl_805FAF78;             // 0x805FAF78 (lightning manager)
 
@@ -36,43 +23,6 @@ extern u8* gSaveSystem;             // 0x805FBBE0 (save block pointer)
 
 static const u32 kHashAll = 0xADBF3357u;      // "ALL"
 static const u32 kHashActions = 0x3A0D0FF5u;  // "Actions"
-
-// Finds the animated prop (object type 0xF) whose handle matches `prop`, searching every loaded
-// zone. Returns NULL when there is none.
-static u8* FindAnimatedPropByProp(u32 prop) {
-    u8* world = *(u8**)gWorldState;
-    for (s32 zone = 0; zone <= *(s32*)(world + 0x4); zone++) {
-        if (!ZoneIsLoaded(gWorldState, zone)) continue;
-        u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-        for (s32 i = 0; i < *(u8*)(res + 0xAC); i++) {
-            u8* obj = *(u8**)(*(u8**)(res + 0xA8) + i * 4);
-            if (*(s32*)(obj + 0x8) == 0xF) {
-                s32 h = fn_801ED538(obj + 0x58);
-                if (EntityHandle_Resolve(&h, 0) == (void*)(uintptr_t)prop) return obj;
-            }
-        }
-    }
-    return NULL;
-}
-
-// Blend step shared by the by-id and by-prop variants: reads the blend position from the prop's
-// animation (virtual slot 0x10, then fn_8018BE30); at 1.0 the blend ends, otherwise the two
-// influences are set to 2*t and 2*(1-t).
-static void UpdateInfluenceBlend(u8* p) {
-    if (*(u8**)(p + 0x78) == NULL) return;
-    s32 h = fn_801ED538(p + 0x58);
-    u8* anim = (u8*)EntityHandle_Resolve(&h, 0);
-    void* obj = (*(void* (**)(void*))(*(u8**)anim + 0x10))(anim);
-    f32 t = fn_8018BE30(obj, 0.0f);
-    if (t == 1.0f) {
-        *(u8*)(*(u8**)(p + 0x78) + 0x54) = 0;
-        *(u8**)(p + 0x78) = NULL;
-        *(f32*)(p + 0x44) = 1.0f;
-        return;
-    }
-    *(f32*)(p + 0x44) = 2.0f * t;
-    *(f32*)(*(u8**)(p + 0x78) + 0x44) = 2.0f * (1.0f - t);
-}
 
 extern "C" {
 
@@ -162,43 +112,6 @@ u32 /*0x4F*/ CastleAccessFromExperimentType(u32 /*0x4D*/ a0) {
     case 11: return 0xA;
     default: return (u32)-1;
     }
-}
-
-// 0x800E5154
-// Enables clip a1 on the animated prop whose handle is a0 (searched through the loaded zones).
-void CIAnimatedPropEnableByProp(u32 /*0x31*/ a0, u32 /*0x2B*/ a1) {
-    u8* p = FindAnimatedPropByProp(a0);
-    CIAnimatedProp_PlayClip(p, (s32)a1);
-}
-
-// 0x800E5238
-// Starts the influence blend on the animated prop with entity id a0.
-void CIAnimatedPropStartInfluenceBlend(u32 /*0x17*/ a0) {
-    CIAnimatedProp_StartInfluenceBlend(NodeRef_GetZoneObject(a0));
-}
-
-// 0x800E525C
-// Starts the influence blend on the animated prop whose handle is a0.
-void CIAnimatedPropStartInfluenceBlendByProp(u32 /*0x31*/ a0) {
-    CIAnimatedProp_StartInfluenceBlend(FindAnimatedPropByProp(a0));
-}
-
-// 0x800E5338
-// Per-frame influence blend update of the animated prop with entity id a0.
-void CIAnimatedPropUpdateInfluenceBlend(u32 /*0x17*/ a0) {
-    UpdateInfluenceBlend(NodeRef_GetZoneObject(a0));
-}
-
-// 0x800E53E0
-// Per-frame influence blend update of the animated prop whose handle is a0.
-void CIAnimatedPropUpdateInfluenceBlendByProp(u32 /*0x31*/ a0) {
-    UpdateInfluenceBlend(FindAnimatedPropByProp(a0));
-}
-
-// 0x800E6188
-// Flags the panner (+0xA4) to return to zero.
-void CIPannerReturnToZero(u32 /*0x17*/ a0) {
-    *(u8*)(NodeRef_GetZoneObject(a0) + 0xA4) = 1;
 }
 
 }  // extern "C"

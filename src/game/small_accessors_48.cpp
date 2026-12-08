@@ -9,10 +9,8 @@ extern u8* lbl_805FAF78;
 extern u8* gSaveSystem;
 extern u8* gBattle;
 extern u8 gWorldState[];
-extern u8 gGame[];
+
 extern u8* lbl_805FB158;
-extern s32 lbl_805FB1D4;
-extern f32 lbl_805FD468;
 
 // Lightning Tower and Troublescope.
 // 0x8001CDE4
@@ -68,13 +66,6 @@ void SetCharCollision(u32 a3, s32 a4) {
     *(u32*)(o + 0x20) &= 0xBFFFFFFFu;
 }
 
-// 0x800636A4
-void Projectile_Set_Dead(u32 a3) {
-    f32 v = lbl_805FD468;
-    *(u32*)(a3 + 0x244) |= 0x80000000u;
-    *(f32*)(a3 + 0x230) = v;
-}
-
 // 0x8006CC7C
 void PropSetAnimUpdate(u32 a3, u32 a4) {
     if (a4 == 0) {
@@ -101,29 +92,6 @@ s32 ShouldShowExperimentFailureMovie(void) { return 1; }
 
 // 0x800747DC
 s32 RunIngredientsSelection(void) { return 1; }
-
-// 0x8007A29C
-u32 WeldingPS2WeldButtonJustPressed(void) { return 0; }
-
-// 0x8007A2A4
-u32 WeldingPS2WeldButtonReleased(void) { return 0; }
-
-// 0x800E75EC
-void UIScreen_SetPS2SnapToEnabled(u32 a3) {}
-
-// 0x800E76C8
-void TestWire(u32 a3) {}
-
-// 0x800E7860
-void SkipFrameRender(s32 a3) { lbl_805FB1D4 = a3; }
-
-// 0x800E76A0
-s32 GetDifficultyLevel(void) {
-    s32 v = *(s32*)(gGame + 0x10000 - 0x3BA4);
-    if (v < 0) return 1;
-    if (v <= 3) return v;
-    return 1;
-}
 
 // Brain minigame.
 // 0x800837A8

@@ -25,8 +25,6 @@ void  fn_801F5E48(void* a, s32 b);                              // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                              // 0x801F5E4C
 void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);         // 0x80200494 (args in f1..f4, none in r4)
 
-s32   fn_80205208(u8* buf, u8* texObj, s32* outA, s32* outB, s32 n);  // 0x80205208 (returns the bytes used)
-void  fn_80205310(u8* p, s32* a, s32* b, s32* c, s32* d, s32* e, u32* f, s32* g);  // 0x80205310
 void  fn_80208D00(u8* obj, void* a, void* b);                   // 0x80208D00
 void* WiiDriver_Construct(void* self);                                  // 0x802080B8 (constructor, returns this)
 
@@ -43,9 +41,9 @@ void  GXSetCullMode(s32 a);                                       // 0x8024BB64
 void  GXSetChanAmbColor(s32 chan, u8* color);                         // 0x8024C140
 void  GXSetNumChans(s32 a);                                       // 0x8024C2F0
 void  GXSetChanCtrl(s32 chan, s32 enable, s32 ambSrc, s32 matSrc, s32 lightMask, s32 diffFn, s32 attnFn);  // 0x8024C314
-void  GXInitTexObj(u8* obj, void* image, s32 w, s32 h, s32 fmt, s32 wrapS, s32 wrapT, s32 mip);  // 0x8024C3B8
+
 void  GXInitTexObjCI(u8* obj, void* image, s32 w, s32 h, s32 fmt, s32 wrapS, s32 wrapT, s32 mip, s32 extra);  // 0x8024C5C4
-void  GXInitTexObjLOD(u8* obj, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f, f32 g, f32 h);  // 0x8024C60C
+
 void  GXInitTexObjFilter(u8* obj, s32 a, s32 b);                       // 0x8024C72C
 void  GXLoadTexObj(u8* obj, s32 id);                             // 0x8024C91C
 void  GXInitTlutObj(u8* obj, void* lut, s32 fmt, s32 n);          // 0x8024C970
@@ -59,9 +57,6 @@ void  GXSetProjection(f32* mtx, s32 a);                             // 0x8024E1D
 void  GXLoadPosMtxImm(f32* mtx, s32 a);                             // 0x8024E280
 void  GXSetCurrentMtx(s32 a);                                       // 0x8024E328
 void  fn_8024E348(f32* mtx, s32 id, s32 type);                  // 0x8024E348
-
-void* fn_802BE160(s32 size, s32 align);                         // 0x802BE160
-void  fn_802BE220(void* h);                                     // 0x802BE220
 
 extern const char lbl_805F9828[];   // 0x805F9828 ("Receive")
 extern const char gStrCreatedGameTrackerSema[];   // 0x80385FC0 ("CreatedGameTrackerSema")
@@ -303,72 +298,6 @@ void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32
     GXWGFifo._u8 = c2;
     GXWGFifo._f32 = u0;
     GXWGFifo._f32 = v1;
-}
-
-// 0x80205454
-// Allocates one 128-byte-aligned block for the four texture planes of every mixer slot, inits
-// the texture objects over it, then lays out the two trailing lookup textures.
-// Returns 1 on success, 0 if the size is out of range or the allocation failed.
-s32 Movie_AllocPlaneTextures(u8* arg0) {
-    s32 planeB;
-    s32 planeA;
-    s32 planeC;
-    s32 stride;
-    s32 extra;
-    u32 width;
-    s32 height;
-
-    fn_80205310(arg0 + 0x100, &planeB, &planeA, &planeC, &stride, &extra, &width, &height);
-    if (width > 0x400U) {
-        return 0;
-    }
-    u8* mem = (u8*)fn_802BE160(extra + stride * *(s32*)(arg0 + 0x100) + 0x7F, stride);
-    if (mem != NULL) {
-        *(u8**)(arg0 + 0x178) = mem;
-        u8* rec = arg0;
-        u8* obj = arg0;
-        u8* cur = (u8*)(((uintptr_t)mem + 0x7F) & ~(uintptr_t)0x7F);
-        for (s32 i = 0; i < *(s32*)(arg0 + 0x100); i++) {
-            if (*(s32*)(rec + 0x118) != 0) {
-                *(u8**)(rec + 0x11C) = cur;
-                *(u32*)(rec + 0x120) = width;
-                GXInitTexObj(obj, cur, (u16)width, (u16)*(u32*)(arg0 + 0x108), 1, 0, 0, 0);
-                GXInitTexObjLOD(obj, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
-            }
-            if (*(s32*)(rec + 0x124) != 0) {
-                *(u8**)(rec + 0x128) = cur + planeB;
-                *(s32*)(rec + 0x12C) = height;
-                GXInitTexObj(obj + 0x20, cur + planeB, (u16)height, (u16)*(u32*)(arg0 + 0x110), 1, 0, 0, 0);
-                GXInitTexObjLOD(obj + 0x20, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
-            }
-            if (*(s32*)(rec + 0x130) != 0) {
-                *(u8**)(rec + 0x134) = cur + planeA;
-                *(s32*)(rec + 0x138) = height;
-                GXInitTexObj(obj + 0x40, cur + planeA, (u16)height, (u16)*(u32*)(arg0 + 0x110), 1, 0, 0, 0);
-                GXInitTexObjLOD(obj + 0x40, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
-            }
-            if (*(s32*)(rec + 0x13C) != 0) {
-                *(u8**)(rec + 0x140) = cur + planeC;
-                *(u32*)(rec + 0x144) = width;
-                GXInitTexObj(obj + 0x60, cur + planeC, (u16)width, (u16)*(u32*)(arg0 + 0x108), 1, 0, 0, 0);
-                GXInitTexObjLOD(obj + 0x60, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f);
-            }
-            rec += 0x30;
-            obj += 0x80;
-            cur += stride;
-        }
-        *(s32*)(arg0 + 0x17C) = stride;
-        // The first lookup texture is placed after the planes, the second after the first.
-        s32 used = fn_80205208(cur, arg0 + 0x190, (s32*)(arg0 + 0x180), (s32*)(arg0 + 0x184), *(s32*)(arg0 + 0x104));
-        fn_80205208(cur + used, arg0 + 0x1B0, (s32*)(arg0 + 0x188), (s32*)(arg0 + 0x18C), *(s32*)(arg0 + 0x10C));
-        return 1;
-    }
-    u8* old = *(u8**)(arg0 + 0x178);
-    if (old != NULL) {
-        fn_802BE220(old);
-        *(u8**)(arg0 + 0x178) = NULL;
-    }
-    return 0;
 }
 
 // 0x802095B0

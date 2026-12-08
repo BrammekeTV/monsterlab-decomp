@@ -12,14 +12,10 @@ extern "C" {
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 
-void RenderObject_TeardownByType(u8* p);                                     // 0x8012F818
-void  Entity_ConstructByType(u8* p, s32 a1, s32 a2);                            // 0x8012F8B8
-
 void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
 void  NetPlayerRecord_Clear(s32 a);                                            // 0x8013A654 (callback)
 void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
 
-void*  FSM_Fixup(void* p);                                          // 0x801BC574
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
 void  StatusFlags_Clear(s32 flags);                                        // 0x801F5714
@@ -36,11 +32,6 @@ extern u8   gNetPlayerData[];         // 0x80556E80 (player data block)
 
 extern u32  gFriendDisplayOrder[];         // 0x803F0E30 (slot table)
 extern u32  gFriendSlotFlags[];         // 0x803F0F30 (flag table, indexed by slot table value)
-
-extern u8   lbl_805FB1A4[];         // 0x805FB1A4 ([0] != 0: camera frozen)
-
-extern s32  gVerifiedFriendCodeHi;           // 0x805FB348 (verified code, high word)
-extern s32  gVerifiedFriendCodeLo;           // 0x805FB34C (verified code, low word)
 
 extern s32  gFriendListIndex;           // 0x805FB35C (list index)
 extern s32  gFriendListScrollOffset;           // 0x805FB360 (list scroll offset)
@@ -60,52 +51,6 @@ static inline u64 ReadCode(const u8* e) {
 }
 
 extern "C" {
-
-// 0x8010C8C8
-// Script callback (type 0x7): re-fixes the entity's parts (kind 0, slot from +0x1C). Returns true.
-u32 FixUpEntityCallback(u32 a0, u32 a1) {
-    Entity_ConstructByType((u8*)a0, 0, *(s32*)((u8*)a1 + 0x1C));
-    return 1;
-}
-
-// 0x8010C87C
-// Script callback (type 0x7): re-fixes the pooled entity stored in the slot, if any. Returns true.
-u32 FixUpPooledEntityCallback(u32 a0, u32 a1) {
-    u8* ent = *(u8**)a0;
-    if (ent != NULL) {
-        Entity_ConstructByType(ent, 1, 0);
-    }
-    return 1;
-}
-
-// 0x8010C758
-// Script callback (type 0x7): re-fixes the render object stored in the slot. Returns true.
-u32 FixUpRenderObjectCallback(u32 a0, u32 a1) {
-    RenderObject_TeardownByType(*(u8**)a0);
-    return 1;
-}
-
-// 0x8010CCB0
-// Script callback (type 0x7): calls FSM_Fixup on the object two pointer levels down the slot
-// (when every level is non-null). Returns true.
-u32 FixupFSMPoolCallback(u32 a0, u32 a1) {
-    if (a0 != 0) {
-        u8** pool = *(u8***)a0;
-        if (pool != NULL) {
-            u8* fsm = *pool;
-            if (fsm != NULL) {
-                FSM_Fixup(fsm);
-            }
-        }
-    }
-    return 1;
-}
-
-// 0x800F7808
-// Script callback (type 0x67): freezes the camera when a0 > 0 (signed).
-void FreezeCamera(u32 a0) {
-    lbl_805FB1A4[0] = (s32)a0 > 0;
-}
 
 // 0x8013ABDC
 // Deletes the selected friend: clears its record and name, saves the options, re-sorts the list
@@ -175,12 +120,6 @@ ScriptValue FriendsListIsBuddy(void) {
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting -= 1;
     return (ScriptValue)buddy;
-}
-
-// 0x8013A004
-// The verified friend code as one 64-bit value (the Wii returns the high word in r3, the low word in r4).
-u64 FriendCodeInput_GetVerifiedCode(void) {
-    return ((u64)(u32)gVerifiedFriendCodeHi << 32) | (u32)gVerifiedFriendCodeLo;
 }
 
 }  // extern "C"

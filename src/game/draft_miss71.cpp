@@ -45,11 +45,7 @@ extern u8    gPadStreamBuffer[];                                     // 0x804002
 extern s32   gPadChannelState;                                       // 0x80400FE0
 extern u8    lbl_803F20C4[];                                     // 0x803F20C4
 extern char  lbl_80375E5C[];                                     // 0x80375E5C (format string)
-extern u8    lbl_805F9211;                                       // 0x805F9211 (GX value byte)
-extern u8    gGXCopyFilter;                                       // 0x805F9212 (copy filter value)
-extern u8    gGXShadowFlags;                                       // 0x805FB50C (GX shadow flags byte)
-extern u8    lbl_805FB50E;                                       // 0x805FB50E (GX shadow byte)
-extern s32   gGXShadowWord;                                       // 0x805FB514 (GX shadow word)
+
 extern f32   lbl_805FF080;                                       // 0x805FF080 (float constant)
 extern f32   lbl_805FF084;                                       // 0x805FF084 (float constant)
 extern f32   lbl_805FF088;                                       // 0x805FF088 (float scale)
@@ -157,43 +153,6 @@ void PadInit(void) {
     gPadRegTableSpare = gPadStreamBuffer;
     gPadRegTable = gPadStreamBuffer + 0x6D0;
     ParticlePool_Alloc(0x64, gPadStreamBuffer);
-}
-
-// 0x80149540
-// Sets GX shadow flag bit 4 and writes the matching BP command pair.
-void GX_SetShadowFlag4(void) {
-    if (gGXShadowFlags & 4) {
-        return;
-    }
-    gGXShadowFlags = (u8)(gGXShadowFlags | 4);
-    gGXShadowWord = (s32)((u32)gGXShadowWord & 0xFFFFFFBFU);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)gGXShadowWord | 0x43000000U;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)lbl_805FB50E | 0xF3380000U | ((u32)lbl_805F9211 << 16);
-}
-
-// 0x8014970C
-// Stores the two GX values; when flag bit 4 is set, also writes the BP command pair.
-void Rend_SetAlphaTest(s32 arg0, s32 arg1) {
-    lbl_805F9211 = (u8)arg0;
-    lbl_805FB50E = (u8)arg1;
-    if (gGXShadowFlags & 4) {
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)(u8)arg1 | 0xF3380000U | ((u32)(u8)arg0 << 16);
-    }
-}
-
-// 0x80149744
-// Stores the filter byte; when flag bit 8 is set, also writes the BP command pair.
-void GX_SetCopyFilter(s32 arg0) {
-    gGXCopyFilter = (u8)arg0;
-    if (gGXShadowFlags & 8) {
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = 0xFE00C000U;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)(u8)arg0 << 14;
-    }
 }
 
 // 0x801497B0

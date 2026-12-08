@@ -3,19 +3,13 @@
 #include <string.h>
 #include "engine/math.h"
 
-struct ScopedLock { u8 pad[4]; };
-
 extern "C" {
 
 void* EventPost(s32 id, void* sender);                            // 0x801F3918
 u8*   GetGlobalSettings(void);                                    // 0x801D2BF8
 void* IdPoolNext(void* pool);                                     // 0x801E6EB0
-void  ScopedLockCtor(ScopedLock* l);                              // 0x801F5384
-void  ScopedLockDtor(ScopedLock* l, s32 flags);                   // 0x801F53B0
-s32   WorldGetEntityZone(void* world, void* entity);              // 0x80132458
-s32   fn_800130E8(u8* obj, s32 zone, s32 flag);                   // 0x800130E8
 
-BOOL  fn_800E6BD4(void);                                          // 0x800E6BD4
+s32   WorldGetEntityZone(void* world, void* entity);              // 0x80132458
 
 void  WorldPickFocusEntity(u8* w);                                         // 0x80130A38
 void  WorldResolveSlotZones(u8* w);                                         // 0x80130B50
@@ -35,12 +29,9 @@ BOOL  SirLoader_IsRequestDone(u8* obj, u32* handle);                          //
 BOOL  NetDriver_IsServerOrOffline(void);                                          // 0x801F5220
 
 extern u8  lbl_80348F38[];   // 0x80348F38 (shader/overlay dispatch table)
-extern u8  gScriptCtx[];   // 0x803C4298
 
 }
 
-extern "C++" void SessionRestoreZoneObjects(u8* s);   // 0x80012534
-extern u8  gGame[];            // 0x803B53A0
 extern u8  gSirLoader[];          // 0x8048A8F0
 extern u8  gWorldState[];      // 0x803E6D00 (+0 holds the world pointer)
 
@@ -48,8 +39,6 @@ extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
 
 extern u32 gWorldLockFlag;       // 0x805FB9A4 (lock flag)
 
-typedef void (*FnV1)(void* self);
-typedef void (*FnV2)(void* self, s32 a);
 typedef u8*  (*FnP1)(void* self);
 typedef s32  (*FnI3)(void* self, s32 a, s32 b);
 typedef void (*OverlayFn)(void* h, s32 mode, u32 bits);
@@ -67,22 +56,6 @@ static inline u32 F2U(f32 f) {
     union { f32 f; u32 u; } c;
     c.f = f;
     return c.u;
-}
-
-// Zone record for zone index z (zone table pointer at world+0x1A4, gZoneResourceSize each).
-static inline u8* ZoneInfo(s32 z) {
-    return *(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize;
-}
-
-// Zone j-th object: the first *(Z+0x94) come from the static list, the rest from the dynamic list.
-static inline u8* ZoneObj(u8* Z, s32 j, u8** rec) {
-    s32 n = *(s32*)(Z + 0x94);
-    if (j < n) {
-        *rec = *(u8**)(Z + 0x8C) + j * 0x40;
-        return ((u8**)*(void**)(Z + 0x120))[j];
-    }
-    *rec = *(u8**)(Z + 0x90) + (j - n) * 0x40;
-    return ((u8**)*(void**)(Z + 0x12C))[j - n];
 }
 
 // Looks up the zone record for zone number z in the zone table `zones` (the world's data block).
@@ -277,97 +250,6 @@ BOOL EntityRefreshLinks(void* entity) {
 
 }  // extern "C"
 
-// Zone number of slot i for SessionBegin: slot count means zone 0; a type-6 slot gives its zone;
-// anything else gives -1.
-static s32 SessionSlotZone(s32 i) {
-    if (i == SlotCountAll()) return 0;
-    u8* slot = *(u8**)(gWorldState + 0xB0) + i * 0x30;
-    if (*(s32*)(slot + 4) == 6) return *(s32*)(slot + 8);
-    return -1;
-}
-
-// Pauses/updates a zone object once for the session start (under a lock), then clears its
-// "session-pending" flag.
-static void SessionReleaseObject(u8* obj) {
-    if (!(*(u32*)(obj + 0xB8) & 1)) {
-        u32 f = *(u32*)(*(u8**)(obj + 4) + 0x1C);
-        if (((f & 0x40) && (*(u32*)(*(u8**)(obj + 4) + 0x20) & 0x80)) || (f & 0x1000)) {
-            ScopedLock lock;
-            ScopedLockCtor(&lock);
-            (*(FnV2*)(*(u8**)obj + 0x18))(obj, 0);
-            ScopedLockDtor(&lock, -1);
-            *(u32*)(*(u8**)(obj + 4) + 0x20) |= 0x80;
-        }
-    }
-    *(u32*)(*(u8**)(obj + 4) + 0x20) &= ~0x00200000u;
-}
-
 extern "C" {
-
-// 0x80013690
-// Begins a play session: if a saved zone state exists, restores it, copies the saved value
-// blocks back, releases the objects of every zone, and resets the camera blend.
-void SessionBegin(void* session) {
-    u8* s = (u8*)session;
-    if (*(s32*)(s + 0xA18) != 0) {
-        SessionRestoreZoneObjects(s + 0xA10);
-        memcpy(s, s + 0xA1C, 0x100);
-        memcpy(s + 0x100, s + 0xB1C, 0x100);
-        *(s32*)(s + 0xA14) = 0;
-
-        for (s32 i = 0; i < SlotCountAll() + 1; i++) {
-            s32 z = SessionSlotZone(i);
-            if (z < 0) continue;
-            u8* Z0 = ZoneInfo(z);
-            s32 total = *(s32*)(Z0 + 0x94) + *(s32*)(Z0 + 0x98);
-            for (s32 j = 0; j < total; j++) {
-                u8* rec;
-                u8* obj = ZoneObj(ZoneInfo(z), j, &rec);
-                if (!(*(u32*)(rec + 0x1C) & 0x40) || obj == NULL) continue;
-                SessionReleaseObject(obj);
-            }
-        }
-
-        s32 i = 0;
-        for (; i < SlotCountAll() + 1; i++) {
-            s32 z = SessionSlotZone(i);
-            if (z < 0) continue;
-            u8* Z0 = ZoneInfo(z);
-            s32 total = *(s32*)(Z0 + 0x94) + *(s32*)(Z0 + 0x98);
-            bool found = false;
-            for (s32 j = 0; j < total; j++) {
-                u8* Z = ZoneInfo(z);
-                u8* obj;
-                if (j < *(s32*)(Z + 0x94)) obj = ((u8**)*(void**)(Z + 0x120))[j];
-                else obj = ((u8**)*(void**)(Z + 0x12C))[j - *(s32*)(Z + 0x94)];
-                if (obj != NULL && fn_800130E8(obj, z, 0) == 0) {
-                    found = true;
-                    break;
-                }
-            }
-            if (found) break;
-        }
-
-        for (s32 zi = 0; zi < 2; zi++) {
-            u8* Z0 = ZoneInfo(zi);
-            s32 total = *(s32*)(Z0 + 0x94) + *(s32*)(Z0 + 0x98);
-            for (s32 j = 0; j < total; j++) {
-                u8* Z = ZoneInfo(zi);
-                u8* obj;
-                if (j < *(s32*)(Z + 0x94)) obj = ((u8**)*(void**)(Z + 0x120))[j];
-                else obj = ((u8**)*(void**)(Z + 0x12C))[j - *(s32*)(Z + 0x94)];
-                if (obj == NULL) continue;
-                SessionReleaseObject(obj);
-            }
-        }
-
-        *(f32*)(s + 0x204) = 0.5f;
-        u8* p = *(u8**)(gScriptCtx + 4);
-        (*(FnV1*)(*(u8**)p + 0x94))(p);
-    }
-
-    u8* g = *(u8**)(gGame + 0xD614);
-    if (*(s32*)(g + 0xA00) != 0 && !fn_800E6BD4()) *(u8*)(g + 0x9F8) = 1;
-}
 
 }  // extern "C"

@@ -11,15 +11,6 @@ u8* LightningBolt_Construct(u8* obj, u8* proto, f32* from, f32* to, u32 depth, u
 void* NodePool_AllocItem(void* p);                                         // 0x801EB94C
 u32   RandomU32(void);                                              // 0x80143460
 
-s32   FileStream_Open(u8* file, const char* name, const char* mode);   // 0x80146808
-s32   FileStream_Read(u8* file, void* buf, s32 size);                  // 0x80146930
-void  FileStream_Close(u8* file);                                       // 0x801469FC
-s32   FileStream_GetSize(u8* file);                                       // 0x80146A58
-void* MemAllocDefault(u32 size);                                   // 0x801D4650
-void  Subtitles_CountBlocks(char* text);                                     // 0x801C5E30
-char* Subtitles_ParseBlock(char* line, u8* entry);                          // 0x801C5F9C
-char* fn_80338BC0(char* s, const char* sub);                       // 0x80338BC0 (strstr)
-
 void* ObjAlloc(u32 size);                                          // 0x801D4414
 void  BufferFree(void* p);                                         // 0x801D4980
 void  NodePool_FreeBlocks(void* p);                                        // 0x801EB748
@@ -30,9 +21,6 @@ void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    /
 
 extern f32 lbl_805FFAA8;  // 0x805FFAA8
 
-extern void* lbl_805FB700;  // 0x805FB700
-extern void* gSubtitleTable;  // 0x805FB704
-extern s32 gSubtitleCount;  // 0x805FB708
 extern s32 lbl_805FB718;  // 0x805FB718
 }
 
@@ -182,33 +170,6 @@ u8* Lightning_CreateStrand(u8* arg0, u32 arg1, f32* arg2, f32* arg3, u32 arg4, s
         }
     }
     return node;
-}
-
-// 0x801C63E4
-// Loads a text file into lbl_805FB700 and parses it line by line into the table at
-// gSubtitleTable (0x10 bytes per line); returns 0 if the file cannot be opened.
-s32 Subtitles_Load(const char* path) {
-    u8 file[0x60];
-    if (FileStream_Open(file, path, "rt") == 0) return 0;
-
-    lbl_805FB700 = MemAllocDefault(FileStream_GetSize(file) + 1);
-    s32 off = 0;
-    s32 got = FileStream_Read(file, lbl_805FB700, FileStream_GetSize(file));
-    ((char*)lbl_805FB700)[got] = 0;
-    Subtitles_CountBlocks((char*)lbl_805FB700);
-    gSubtitleTable = MemAllocDefault((u32)(gSubtitleCount * 0x10));
-
-    char* p = (char*)lbl_805FB700;
-    while (p != NULL && *p != 0) {
-        u8* entry = (u8*)gSubtitleTable + off;
-        off += 0x10;
-        char* next = Subtitles_ParseBlock(p, entry);
-        p = fn_80338BC0(next, "\n");
-        if (p == NULL) p = next + strlen(next);
-        if (*p != 0) p++;
-    }
-    FileStream_Close(file);
-    return 1;
 }
 
 // 0x801C76FC

@@ -1424,3 +1424,48 @@ extern "C" u32 CombatOMatic_NumberItemNext(u8* a3) {
 
 // 0x8004935C
 extern "C" s32 CombatHud_GetSelectedPart(void) { return gSelectedPart; }
+
+extern "C++" u8 lbl_805FB098;           // part selection lock flag
+
+extern "C" u8 sCombatHudLocked;
+
+extern "C" {
+void  UIEvent_SendToAllScreens(u32 a0);             // src/game/draft_miss4.cpp
+
+BOOL  SetPartSelected(s32 slot);                    // src/game/combat_hud.cpp
+
+extern s32 gCombatPartZoneLoaded[];        // per-slot flags set by CombatPartZone_MarkLoaded
+}
+
+extern "C" {
+// arg0 is never read (r3 is overwritten before use); arg1 is the slot index.
+// 0x8003DB60
+void CombatPartZone_MarkLoaded(u8* arg0, s32 arg1) {
+    gCombatPartZoneLoaded[arg1] = 1;
+}
+}
+
+// 0x80046F54
+extern "C" u32 CombatHud_ChoiceMade(void) { return sCombatHudLocked; }
+
+extern "C" {
+// 0x80046F5C
+// Resets the part-selection UI state: sends the UI reset event, clears the lock flags and all 10 part slots, selects slot 4.
+void CombatHud_ResetSelection(void) {
+    UIEvent_SendToAllScreens(0xD00B7E35u);
+    lbl_805FB098 = 0;
+    *(s32*)(gCombatHudSelection + 0x0) = 0x4E;
+    *(u8*)(gCombatHudSelection + 0x4) = 0;
+    *(s32*)(gCombatHudSelection + 0x8) = 4;
+    sCombatHudLocked = 0;
+    for (s32 i = 0; i < 10; i++) {
+        gPartSlotState[i] = -1;
+    }
+    SetPartSelected(4);
+}
+}
+
+// 0x80049374
+void CombatHUDStoreDisableState(void) {  // lint:ok CombatHud_SetLimbWidgetsFlag is fn_800493A8 in the asm
+    CombatHud_SetLimbWidgetsFlag(0);
+}

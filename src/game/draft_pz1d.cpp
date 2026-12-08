@@ -5,28 +5,18 @@
 #include "types.h"
 #include "engine/rend.h"
 
-struct View;
 struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
-
-extern "C" View* gMainView;   // 0x805FB75C
 
 extern "C" {
 void* MemAllocDefault(u32 size);                              // 0x801D4650
 void* ObjAlloc(u32 size);                                     // 0x801D4414
 u32   StringHash(const char* s);                              // 0x801EB704
 
-void  fn_8016E304(void* cam);                                 // 0x8016E304
-void  fn_8016FB20(void*);                                     // 0x8016FB20
-void  CameraStack_Pop(void*);                                     // 0x80170044
-
 s32 FadeToOverlayAlphaTask_Callback(u8* arg0, u8* arg1, f32 farg0);                 // 0x801B7E7C (anim callback)
-
-f64   tan(f64 x);                                     // 0x8033F17C
 
 extern ScriptFunc gScriptFuncs[];       // 0x80484230
 
 extern const char gStrFadeToOverlayAlphaTask[];       // 0x80383E58 ("FadeToOverlayAlphaTask")
-extern void* gCurrentCamera;              // 0x805FB5F8 (current camera)
 
 extern s8    lbl_805FB6C1;              // 0x805FB6C1 (hash cached flag)
 extern u32   gHashFadeToOverlayAlphaTask;              // 0x80601104 (cached "FadeToOverlayAlphaTask" hash)
@@ -35,48 +25,6 @@ extern u32   gHashFadeToOverlayAlphaTask;              // 0x80601104 (cached "Fa
 typedef void (*ScriptCbC)(u8*, u8*, u8*);
 
 extern "C" {
-
-// 0x801D89C8
-// Sets the main view's projection from a vertical FOV: stores the FOV scale (+0x18C), aspect
-// ratio (+0x190), tan of the half angle (+0x184) and tan*aspect (+0x180), then refreshes the view.
-void View_SetProjectionFov(f32 fov) {
-    s32 saved = 0;
-    if (gCurrentCamera != NULL) {
-        saved = 1;
-        CameraStack_Pop(gMainView);
-    }
-    if (VideoGetHeight(&gVideo) > 0) {
-        s32 h = VideoGetHeight(&gVideo);
-        s32 w = VideoGetWidth(&gVideo);
-        f32 scale = 0.63661975f * fov;
-        u8* v = (u8*)gMainView;
-        *(f32*)(v + 0x18C) = scale;
-        f32 aspect = (f32)w / (f32)h;
-        *(f32*)(v + 0x190) = aspect;
-        f32 t = (f32)tan((f64)(1.5707964f * (0.5f * scale)));
-        *(f32*)(v + 0x184) = t;
-        *(f32*)(v + 0x180) = t * aspect;
-        fn_8016E304(gMainView);
-    }
-    if (saved != 0) {
-        fn_8016FB20(gMainView);
-    }
-}
-
-// 0x801ED1F8
-// Searches `count` records (stride 0xC8, array at +4) for a u32 equal to `key` in the 8 words
-// at record+0x68..0x84. Returns 1 if found, else 0.
-s32 AttachedEffects_HasEffect(u8* arg0, u32 key) {
-    s32 count = *(s32*)arg0;
-    u8* rec = *(u8**)(arg0 + 4);
-    for (s32 i = 0; i < count; i++) {
-        for (s32 k = 0; k < 8; k++) {
-            if (key == *(u32*)(rec + 0x68 + k * 4)) return 1;
-        }
-        rec += 0xC8;
-    }
-    return 0;
-}
 
 // 0x801B7D5C
 // Initialises a fade-to-overlay-alpha task record (0x64 bytes zeroed, flags/ids at +0x64..+0x7F),

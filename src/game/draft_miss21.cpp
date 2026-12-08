@@ -5,14 +5,7 @@
 
 #include "types.h"
 
-// Globals (C++ linkage, as in the other src/ files).
-extern u8   gGame[];                    // 0x803B53A0
-
-extern void* gLab;                      // 0x805FBBC8
-
 extern "C" s32  lbl_805FAE8C;               // 0x805FAE8C (quit-to-menu flag)
-
-extern u8   gNetChunkSizeTable[];             // 0x8036CA20 (word table, 0x50 entries)
 
 extern "C" {
 #include "game/script_callbacks.h"
@@ -37,15 +30,6 @@ void EntityPart_FreeBuffer(u8* arg0) {
 // Flags that the game should quit to the main menu.
 void GameFlowQuitToMainMenu(void) {
     lbl_805FAE8C = 1;
-}
-
-// 0x8010A634
-// Script lookup into a word table of 0x50 entries; out-of-range index gives 0.
-ScriptValue GameNetGetChunkSizeCallback(BOOL a0) {
-    if ((u32)a0 <= 0x4FU) {
-        return (ScriptValue)*(s32*)(gNetChunkSizeTable + (u32)a0 * 4);
-    }
-    return 0;
 }
 
 // 0x801DDD64
@@ -87,31 +71,6 @@ f32 GetDistanceTo(void* a0, u32 a1) {
         dist = sqrtf(d2);
     }
     return dist;
-}
-
-// 0x800F92B0
-// Distance from the entity's position (at +4 of a0) to the player's position (player at gGame+0xD614).
-f32 GetDistanceToPlayer(void* a0) {
-    f32 dist = 0.0f;
-    u8* pos = *(u8**)((u8*)a0 + 0x4);
-    u8* player = *(u8**)(gGame + 0xD614);
-    u8* ppos = *(u8**)(player + 0x4);
-    f32 dx, dy, dz, d2;
-
-    dx = *(f32*)(pos + 0x0) - *(f32*)(ppos + 0x0);
-    dy = *(f32*)(pos + 0x4) - *(f32*)(ppos + 0x4);
-    dz = *(f32*)(pos + 0x8) - *(f32*)(ppos + 0x8);
-    d2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    if (d2 > 0.0f) {
-        dist = sqrtf(d2);
-    }
-    return dist;
-}
-
-// 0x800FA52C
-// Returns the experiment word at +0x78 of the lab object.
-s32 GetExperimentMSP(void) {
-    return *(s32*)((u8*)gLab + 0x78);
 }
 
 }  // extern "C"

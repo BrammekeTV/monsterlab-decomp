@@ -15,8 +15,7 @@ extern u8  gMusicStreamBlocks[];              // 0x8051DAD0 (audio state block)
 extern u8  gAudioAlarm[];              // 0x8051E600 (alarm object)
 extern u8  lbl_8051E680[];              // 0x8051E680
 extern u8* gSgMem;                // 0x805FB608 (heap object: slot +0 = alloc)
-extern s32 lbl_805FB6B8;                // 0x805FB6B8
-extern u8  gDefaultNodeRef[];              // 0x805FB710 (default 4-byte key)
+
 extern u8* lbl_805FB8D8;                // 0x805FB8D8 (table of 0x80-byte nodes)
 
 extern s32 lbl_805FBA8C;                // 0x805FBA8C
@@ -49,19 +48,14 @@ s32    DVDGetDriveStatus(void);                                  // 0x8025394C
 s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
 u8*    AnimPose_Alloc(void* a, s32 b);                              // 0x8016B50C
 
-void*  EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
 s32    FSMTransition_AllowsState(u8* a, s32 b);                                // 0x801BC4C4
-u8*    fn_801C668C(u8* key);                                     // 0x801C668C
-u8*    WaypointRef_GetRecord(u8* key);                                     // 0x801C6BCC
-
-s32    WaypointRef_IsValid(u8* key);                                     // 0x801C71EC
 
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
 void*  fn_801EEB20(u8* heap, u32 size);                          // 0x801EEB20
 void   fn_801EF070(u8* heap, void* p);                           // 0x801EF070
-void   TiltDetector_SetReferenceVector(u8* p, f32* v);                               // 0x801F7240
+
 void   fn_80147988(void* cb);                                    // 0x80147988
 
 void   Audio_FrameCallback(void);                                        // 0x80201F38 (callback)
@@ -87,9 +81,6 @@ void   operator_delete(void* p);                                 // 0x801D426C
 }
 
 static const u32 kHashTimeout = 0xBE048B88u;   // "Timeout"
-
-// 4-byte key used by the effect / color tables: two bytes then a halfword.
-struct Key4 { u8 a; u8 b; u16 c; };
 
 // Normalize with 1/sqrt (original: frsqrte with two Newton steps); zero stays zero.
 static inline void Normalize3(f32* out, const f32* v) {
@@ -291,61 +282,6 @@ u8* fn_801E7BC4(u8* p, s32 del) {
     return p;
 }
 
-// 0x801EDD00
-// Looks up a float parameter named by a packed reference: kind 1 = animation record (+0x14),
-// 2 = color table record (+0x30), 3 = record by key (+0x10), 4 = world table entry (value 0);
-// 0.0 when not found.
-// The reference word is read as a whole so the code does not depend on byte order.
-f32 NodeRef_GetFloat(u8* ref) {
-    u32 w = NodeRefWord(ref);
-    switch (NodeRefKind(w)) {
-    case 1: {
-        s32 v = lbl_805FB6B8;
-        if (NodeRefIsId(w)) v = (s32)w;
-        s32 tmp = v;
-        u8* r = (u8*)EntityHandle_Resolve(&tmp, 0);
-        if (r != NULL) return *(f32*)(r + 0x14);
-        return 0.0f;
-    }
-    case 2: {
-        Key4 k = { gDefaultNodeRef[0], gDefaultNodeRef[1], *(u16*)(gDefaultNodeRef + 2) };
-        if (NodeRefKind(w) == 2) {
-            k.b = NodeRefByte1(w);
-            k.a = (u8)NodeRefNibble(w);
-            k.c = NodeRefHalf2(w);
-        }
-        Key4 k2;
-        if (WaypointRef_IsValid((u8*)&k) != 0) {
-            k2 = k;
-        } else {
-            k2.a = gDefaultNodeRef[0];
-            k2.b = gDefaultNodeRef[1];
-            k2.c = *(u16*)(gDefaultNodeRef + 2);
-        }
-        u8* r = WaypointRef_GetRecord((u8*)&k2);
-        if (r != NULL) return *(f32*)(r + 0x30);
-        return 0.0f;
-    }
-    case 3: {
-        Key4 k = { 0xFF, 0, 0 };
-        if (NodeRefKind(w) == 3) {
-            k.a = (u8)NodeRefHalf2(w);
-            k.b = NodeRefByte1(w);
-            k.c = (u16)(u8)NodeRefNibble(w);
-        }
-        u8* r = fn_801C668C((u8*)&k);
-        if (r != NULL) return *(f32*)(r + 0x10);
-        return 0.0f;
-    }
-    case 4:
-        // The original looks up world[0x28] + idx * 0x20 (idx < world[0x24]) here, but both
-        // outcomes return the same constant 0.0.
-        return 0.0f;
-    default:
-        return 0.0f;
-    }
-}
-
 // 0x801EF484
 // Heap realloc (dlmalloc-style chunks: size|flags word at -4 of the payload): returns p when
 // it already fits, grows in place into the top chunk or a free neighbour, otherwise allocates a
@@ -441,33 +377,6 @@ void* Heap_Realloc(u8* heap, u8* p, u32 size) {
         fn_801EF070(heap, mid + 8);
     }
     return c + 8;
-}
-
-// 0x801F6CC4
-// Sets the +0xA8 basis rows of an object from two direction vectors a and b: when the
-// normalized vectors are (nearly) perpendicular (|dot| < 0.0001) it calls TiltDetector_SetReferenceVector with a,
-// stores b at +0xA8 and b x (object's +0x90 axis) at +0xB4.
-void PlanarTiltDetector_SetBasis(u8* obj, const f32* a, const f32* b) {
-    f32 na[3];
-    f32 nb[3];
-    Normalize3(na, a);
-    Normalize3(nb, b);
-    f32 d = na[2] * nb[2] + (na[0] * nb[0] + na[1] * nb[1]);
-    if (d > -0.0001f && d < 0.0001f) {
-        TiltDetector_SetReferenceVector(obj, na);
-        f32 ax = *(f32*)(obj + 0x90);
-        f32 ay = *(f32*)(obj + 0x94);
-        f32 az = *(f32*)(obj + 0x98);
-        *(f32*)(obj + 0xA8) = nb[0];
-        *(f32*)(obj + 0xAC) = nb[1];
-        f32 cy = nb[2] * ax - nb[0] * az;
-        f32 cx = nb[1] * az - nb[2] * ay;
-        *(f32*)(obj + 0xB0) = nb[2];
-        f32 cz = nb[0] * ay - nb[1] * ax;
-        *(f32*)(obj + 0xB4) = cx;
-        *(f32*)(obj + 0xB8) = cy;
-        *(f32*)(obj + 0xBC) = cz;
-    }
 }
 
 // 0x801FCFB4

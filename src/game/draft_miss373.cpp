@@ -9,9 +9,7 @@
 #include "../engine/rend_dl_inline.h"
 
 extern "C" {
-void  fn_8014ACCC(u32 mode, s32 fmt, s32 w, s32 h, s32* outSize, s32* outStride, s32* outW, s32* outH);   // 0x8014ACCC
-s32   fn_80142EE0(void);                 // 0x80142EE0: size of the renderer's scratch buffer
-void* fn_80142ED4(void);                 // 0x80142ED4: the renderer's scratch buffer
+
 // Effect parameter initialisers: (manager, record, parameter block, link). Only dst (r4) and src (r5) are used.
 void fn_80162D4C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80162D4C
 void fn_80162FD0(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80162FD0
@@ -32,8 +30,6 @@ void fn_801688D4(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801688D4
 void fn_80168D1C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168D1C
 void fn_801691A8(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801691A8
 
-extern u8  lbl_80400FF0[];               // 0x80400FF0 (renderer matrix block: +0x10 GX matrix, +0x58 model, +0x88 view x model, +0xE8 view)
-extern f32 gCurrentModelScale;                 // 0x805FB510
 extern f32 lbl_805FF2A8;   // 0x805FF2A8 (default float of the effect parameter block)
 extern f32 lbl_805FF2AC;   // 0x805FF2AC (default float of the effect parameter block)
 extern f32 lbl_805FF2B0;   // 0x805FF2B0 (default float of the effect parameter block)
@@ -127,129 +123,6 @@ void fn_80151E38(s32 quads, void* verts) {
     GXWGFifo._u8 = 0x80;
     GXWGFifo._u16 = (u16)vcount;
     WriteQuadIndices(quads, quads >= 0x40);
-}
-
-// 0x80155724
-// Sets the renderer's model matrix (3x4, column order) from m: stores it at +0x58, builds
-// view x model into +0x88 (the view matrix is at +0xE8), then loads the result as GX position
-// matrix 0 (transposed into +0x10 and sent through the pipe).
-void Rend_SetModelMatrix(u8* m) {
-    const f32* view = (const f32*)(lbl_80400FF0 + 0xE8);
-    f32* model = (f32*)(lbl_80400FF0 + 0x58);
-    f32* comb = (f32*)(lbl_80400FF0 + 0x88);
-    f32* gx = (f32*)(lbl_80400FF0 + 0x10);
-
-    f32 in[12];
-    for (s32 i = 0; i < 12; i++) {
-        in[i] = ((const f32*)m)[i];
-    }
-    f32 c[12];
-    for (s32 j = 0; j < 4; j++) {
-        for (s32 i = 0; i < 3; i++) {
-            f32 r = view[6 + i] * in[3 * j + 2] + (view[i] * in[3 * j] + view[3 + i] * in[3 * j + 1]);
-            if (j == 3) {
-                r = view[9 + i] + r;
-            }
-            c[3 * j + i] = r;
-        }
-    }
-    for (s32 i = 0; i < 12; i++) {
-        model[i] = in[i];
-    }
-    gCurrentModelScale = 0.0f;
-    for (s32 i = 0; i < 12; i++) {
-        comb[i] = c[i];
-    }
-
-    EnsureDLRoom(0x10FC);
-
-    for (s32 row = 0; row < 3; row++) {
-        for (s32 col = 0; col < 4; col++) {
-            gx[row * 4 + col] = comb[col * 3 + row];
-        }
-    }
-    XfHead(0xB, 0);
-    for (s32 i = 0; i < 12; i++) {
-        GXWGFifo._f32 = gx[i];
-    }
-}
-
-// 0x8015B19C
-// Converts a texture's pixel data from GX tiled order to linear rows, in place, for one mip level
-// (skipping `skip` levels first). tex: +4 width, +6 height, +9 format, +0xA bits per pixel, +0x18
-// pixel data. Each band of rows is rearranged in a scratch buffer and copied back.
-void Image_TilesToRows(u8* tex, s32 skip) {
-    if (tex[9] == 8) return;
-    s32 w = *(u16*)(tex + 4);
-    s32 h = *(u16*)(tex + 6);
-    u8* data = *(u8**)(tex + 0x18);
-    s32 size, stride, outW, outH;
-    for (;;) {
-        fn_8014ACCC(4, tex[9], w, h, &size, &stride, &outW, &outH);
-        if (--skip < 0) break;
-        w >>= 1;
-        h >>= 1;
-        data += size;
-    }
-    u8 bpp = tex[0xA];
-    if (bpp == 0x20) {
-        s32 n = stride * 4;
-        u8* buf = (n > fn_80142EE0()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)fn_80142ED4();
-        s32 bands = outH >> 2;
-        s32 tiles = stride >> 4;
-        while (bands-- > 0) {
-            u8* src = data;
-            for (s32 t = 0; t < tiles; t++) {
-                for (s32 k = 0; k < 4; k++) {
-                    u8* d = buf + k * stride + t * 0x10;
-                    for (s32 j = 0; j < 4; j++) {
-                        *(u16*)(d + j * 4) = *(u16*)(src + k * 8 + j * 2);
-                        *(u16*)(d + j * 4 + 2) = *(u16*)(src + 0x20 + k * 8 + j * 2);
-                    }
-                }
-                src += 0x40;
-            }
-            memcpy(data, buf, (u32)n);
-            data += n;
-        }
-        if (n > fn_80142EE0()) gRendMem->freeAny(buf);
-    } else if (bpp == 0x10 || bpp == 8) {
-        s32 n = stride * 4;
-        u8* buf = (n > fn_80142EE0()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)fn_80142ED4();
-        s32 bands = outH >> 2;
-        s32 tiles = stride >> 3;
-        while (bands-- > 0) {
-            u8* src = data;
-            for (s32 t = 0; t < tiles; t++) {
-                for (s32 k = 0; k < 4; k++) {
-                    u8* d = buf + k * stride + t * 8;
-                    *(u32*)(d + 0) = *(u32*)(src + k * 8 + 0);
-                    *(u32*)(d + 4) = *(u32*)(src + k * 8 + 4);
-                }
-                src += 0x20;
-            }
-            memcpy(data, buf, (u32)n);
-            data += n;
-        }
-        if (n > fn_80142EE0()) gRendMem->freeAny(buf);
-    } else if (bpp == 4) {
-        s32 n = stride * 8;
-        u8* buf = (n > fn_80142EE0()) ? (u8*)gRendMem->allocTemp((u32)n) : (u8*)fn_80142ED4();
-        s32 bands = outH >> 3;
-        s32 tiles = stride >> 2;
-        while (bands-- > 0) {
-            u8* src = data;
-            for (s32 t = 0; t < tiles; t++) {
-                for (s32 k = 0; k < 8; k++) {
-                    *(u32*)(buf + k * stride + t * 4) = *(u32*)(src + k * 4);
-                }
-                src += 0x20;
-            }
-            memcpy(data, buf, (u32)n);
-            data += n;
-        }
-        if (n > fn_80142EE0()) gRendMem->freeAny(buf);
-    }
 }
 
 // 0x80160BD4

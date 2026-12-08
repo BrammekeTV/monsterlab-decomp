@@ -18,10 +18,6 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void  fn_800BF180(u8* a3);                                 // 0x800BF180
 f32   DistanceTrackRing_GetRemainingInPiece(u8* p);                                  // 0x800C54A0
 u8*   TrackRing_GetCurrentPiece(u8* p);                                  // 0x800C2FF0
-u8*   fn_8018A41C(u8* p, s32 a);                           // 0x8018A41C
-
-extern u8* gProjectileSlots[16];            // 0x803C4000 (pointer table)
-extern s32 gProjectileSlotInUse[16];            // 0x803C4040 (flag table)
 
 }
 
@@ -45,19 +41,6 @@ f32 AngleShortestDelta(f32 farg0, f32 farg1) {
         }
     }
     return d;
-}
-
-// 0x80007CD4
-// Finds the entry in the table of 16 slots that equals arg0 with a zero flag, releases its
-// handle through fn_8018A41C and clears the flag.
-void Projectile_ReleaseSlot(u8* arg0) {
-    for (s32 i = 0; i < 16; i++) {
-        if (arg0 == gProjectileSlots[i] && gProjectileSlotInUse[i] == 0) {
-            fn_8018A41C(gProjectileSlots[i], -1);
-            gProjectileSlotInUse[i] = 0;
-            return;
-        }
-    }
 }
 
 // 0x80054B38

@@ -7,8 +7,6 @@
 
 typedef u8* (*AllocFn)(s32 size, const char* tag);
 
-typedef void (*TagFn)(u8* rec, u8* text);
-
 extern "C" {
 void  FileStream_Close(u8* file);                                     // 0x801469FC
 s32   FileStream_Open(u8* file, const char* name, const char* mode); // 0x80146808
@@ -18,17 +16,16 @@ void  RenderObjectWorld_AddModel(u8* a3, u8* a4);                               
 
 s32   fn_801DA780(u8* a3);                                       // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
-s32   fn_80338A2C(const char* a, const char* b, u32 n);          // 0x80338A2C (strncmp)
+
 s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
 void  fn_80202E24(s32 chan, s32 result);                         // 0x80202E24
 
 extern u8     sRendThread[];            // 0x8040AEA8
 
-extern u8     gTextTagTable[];           // 0x80385F58 (text tag table, 0x10-byte entries)
 extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
 
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
-extern s32    gTextTagCount;             // 0x805F9738 (text tag table count)
+
 extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
 
 extern s32    lbl_805FBAC8;             // 0x805FBAC8
@@ -139,50 +136,6 @@ u8* LoadTextFile(const char* path, s32* outSize, void* alloc) {
     }
     FileStream_Close(file);
     return buf;
-}
-
-// 0x801F00DC
-// Parses a text line in place: "[Tag...]" sequences matching the tag table (gTextTagTable, 0x10-byte
-// entries: name, id, parse fn, skip) are removed from the text and recorded in the 0xC-byte records
-// at table (id, offset into the stripped text, parse fn output); the list ends with id -1.
-void StringTable_ParseLineTags(u8* self, u8* line, u8* table) {
-    u8* rec = table;
-    u8* rd = line;
-    u8* wr = line;
-    if (rec == NULL) return;
-    while ((s8)*rd != 0) {
-        u8 c = *rd;
-        if ((s8)c == 0x5B) {
-            u8* ent = gTextTagTable;
-            s32 off = (s32)(wr - line);
-            rd += 1;
-            for (s32 i = 0; i < gTextTagCount; i++) {
-                const char* name = *(const char**)ent;
-                u32 n = (u32)strlen(name);
-                if (fn_80338A2C((const char*)rd, name, n) == 0) {
-                    rd = rd + n + *(s32*)(ent + 0xC);
-                    (*(TagFn*)(ent + 0x8))(rec, rd);
-                    *(s32*)(rec + 0x0) = *(s32*)(ent + 0x4);
-                    *(s32*)(rec + 0x4) = off;
-                    rec += 0xC;
-                    while (*rd != 0x5D) {
-                        rd += 1;
-                    }
-                    rd += 1;
-                }
-                ent += 0x10;
-            }
-        } else {
-            if (rd > wr) {
-                *wr = c;
-            }
-            wr += 1;
-            rd += 1;
-        }
-    }
-    *(s32*)(rec + 0x4) = (s32)(wr - line);
-    *(s32*)(rec + 0x0) = -1;
-    *wr = 0;
 }
 
 }  // extern "C"

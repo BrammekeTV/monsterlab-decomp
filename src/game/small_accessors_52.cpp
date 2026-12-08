@@ -5,18 +5,13 @@
 #include "game/script_callbacks.h"
 
 extern "C" void ChangeVacuumAnim(void);
-extern "C" void ChestSmash_ScriptChestHitTest(void);
+
 extern "C" s32 CountDeaths(u8*);
 extern "C" void fn_801467D4(void);
 extern "C" s32 RegisterScriptFunc(char*, s32, void*);
 
 extern "C" void RegisterGameScriptSigs(void);
 extern "C" BOOL ScriptDispatch(s32, u32, u32*, u32*);
-extern "C" s32 IngredientSelection_End(void);
-extern "C" s32 IngredientSelection_GetKeyIngredient(void);
-extern "C" s32 IngredientSelection_GetSecondaryIngredient(void);
-extern "C" s32 IngredientSelection_GetPart(void);
-extern "C" s32 IngredientSelection_GetEnhancementDefect(void);
 
 extern "C" void SysInit(void);
 extern "C" void DCFlushRange(void*, u32);
@@ -36,15 +31,12 @@ extern "C" u32 RngNext(void*);
 extern "C" char* StrCopy(char*, char*);
 
 extern u8 lbl_80357950[];
-extern u8 lbl_80357FF0[];
+
 extern u8 lbl_8035A4B8[];
 
 extern u8 lbl_805FB0A8[];
 extern u8 lbl_805FB0A9[];
 
-extern void* gQuestCounterState;
-extern "C" u8 sSirHeader[];
-extern u8* gSaveSystem;
 extern u8 gInput[];
 extern u8 lbl_803F7250[];
 extern f32 gFaderDuration;
@@ -55,11 +47,6 @@ extern f32 gFaderElapsed;
 // 0x8002E370
 extern "C" s32 RegisterCatchMinigameScriptFuncs(void) {
     return RegisterScriptFunc((char*)lbl_80357950, 0x8F, (void*)&ChangeVacuumAnim);
-}
-
-// 0x80038A8C
-extern "C" s32 ChestSmash_RegisterScriptFuncs(void) {
-    return RegisterScriptFunc((char*)lbl_80357FF0, 0x8F, (void*)&ChestSmash_ScriptChestHitTest);
 }
 
 // 0x8006F5A0
@@ -89,70 +76,6 @@ void ReleaseHUD(void) {
 // 0x80074984
 void LoadExperimentUI(s32 a3) {
     UIEngine_LoadUIScreenSet(a3, 0xF611F736u);
-}
-
-// 0x800E6934
-void HideQuestCounter(void) {
-    if (*((u8*)gQuestCounterState + 0x1D) == 0) return;
-    UIEvent_SendToScreen(0xA737B200u, 0xDB1E4D0Cu);
-}
-
-// Entities and registers.
-// 0x800E8600
-void SetEntityAggressive(void* a3, u32 a4) {
-    if (a3 == 0) return;
-    if (!(*(u32*)(*(u8**)((u8*)a3 + 4) + 0x1C) & 0x20)) return;
-    *((u8*)a3 + 0xBDF) = (a4 != 0);
-}
-
-// 0x800F0168
-void set_reg(BOOL a3, s32 a4) {
-    if ((u32)a3 >= 4) return;
-    u8* base = *(u8**)(sSirHeader + 0xD98);
-    if (base == 0) return;
-    *(s32*)(base + (u32)a3 * 4 + 0x2C) = a4;
-}
-
-// 0x800F0218
-void set_reg0(void* a3, s32 a4) {
-    if (a3 == 0) return;
-    u8* p = *(u8**)((u8*)a3 + 0xA4);
-    if (p == 0) return;
-    u8* q = *(u8**)p;
-    if (q == 0) return;
-    *(s32*)(q + 0x2C) = a4;
-}
-
-// 0x800FB468
-u32 IsCurrentInteractionID(u32 a3) {
-    if (gSaveSystem == 0) return 0;
-    return a3 == *(u32*)(gSaveSystem + 0x130);
-}
-
-// Ingredient selection forwards.
-// 0x801124BC
-void EndIngredientsSelection(void) {  // lint:ok the callee is fn_80119C58 in the asm
-    IngredientSelection_End();
-}
-
-// 0x801124C0
-u32 GetSelectedKeyIngredient(void) {  // lint:ok the callee is fn_80119FFC in the asm
-    return IngredientSelection_GetKeyIngredient();
-}
-
-// 0x801124C4
-u32 GetSelectedSecondaryIngredient(void) {  // lint:ok the callee is fn_8011A004 in the asm
-    return IngredientSelection_GetSecondaryIngredient();
-}
-
-// 0x801124C8
-u32 GetSelectedPartForIngredients(void) {  // lint:ok the callee is fn_8011A00C in the asm
-    return IngredientSelection_GetPart();
-}
-
-// 0x801124CC
-u32 GetEnhancementDefectForIngredients(void) {  // lint:ok the callee is fn_8011A014 in the asm
-    return IngredientSelection_GetEnhancementDefect();
 }
 
 // Multiplayer screens.

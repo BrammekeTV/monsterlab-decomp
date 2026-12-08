@@ -24,13 +24,11 @@ void  CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C71
 s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
 u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                  // 0x8004EDD0
 
-void  fn_80142ED0(u8* base, s32 size);                         // 0x80142ED0
 void  fn_801443B0(f32* m);                                     // 0x801443B0 (matrix op, result unused)
 void  fn_8014474C(u8* src, f32* out);                          // 0x8014474C
 
 void  fn_80145F9C(f32* out, f32* a, f32* b, f32 t);            // 0x80145F9C
-void  fn_801542DC(void);                                       // 0x801542DC
-s32   DisplayList_BytesWritten(void* p);                                    // 0x8015BA30
+
 void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
 void  AnimTrack_ResolveKeyPointers(u8* p);                                      // 0x8016A3F8
 void  AnimTrack_SeekKeys(u8* p);                                      // 0x8016A43C
@@ -41,38 +39,16 @@ u8*   AnimPose_Alloc(void* a, s32 b);                             // 0x8016B50C
 void  AnimActor_Update(u8* obj, f32 t);                             // 0x8018A948
 f32   AnimActor_AlignPhase(u8* obj, f32* a, f32* b);                    // 0x8018AF28
 
-void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);            // 0x80195A58
-s32   UIRenderModule_BeginFrame(void* gx);                                   // 0x8019600C
-s32   UIRenderModule_EndFrame(void* gx);                                   // 0x801960E4
-
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                  // 0x801B55F4
 
 extern const char lbl_80355530[];   // 0x80355530
 extern const char gStrHanging[];   // 0x805F8270 ("hanging")
 extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28
-extern u8  lbl_80400FF0[];          // 0x80400FF0 (GX state block)
-extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (fade quad vertices, 0x18 bytes each)
-extern f32 gHomeButtonIconTransform[];          // 0x804FDA60 (3x4 transform)
+
 extern u32 gRngMag01[];          // 0x805FA0F0 (MT19937 mag01 table)
 extern u8* lbl_805FAF78;            // 0x805FAF78
 extern s32 lbl_805FB034;            // 0x805FB034
-extern s32 sRendCurDL;            // 0x805FB4BC
-extern s32 sRendRecording;            // 0x805FB4C0
-extern s32 sRendDLCapacity;            // 0x805FB4C4
-extern s32 sRendDLFlushedEnd;            // 0x805FB4C8
-extern s32 sRendDLBytesLeft;            // 0x805FB4CC
-extern u8* sRendDLCursor;            // 0x805FB4D0
-extern s32 sRendDeferSubmit;            // 0x805FB4D4
-extern s32 sRendDeferHead;            // 0x805FB4D8
-extern s32 sRendDeferCount;            // 0x805FB4DC
-extern s32 sRendKeepDLs;            // 0x805FB4E0
-extern s32 sRendKeptDLCount;            // 0x805FB4E8
-extern s32 sRendDLBalance;            // 0x805FB4EC
-extern f32 gCurrentModelScale;            // 0x805FB510
-extern void* lbl_805FB658;          // 0x805FB658
 
-extern u8* lbl_805FBA78;            // 0x805FBA78
-extern u8  gHomeButtonIconFade;            // 0x805FBA7C
 extern u8* gSaveSystem;            // 0x805FBBE0
 
 }
@@ -81,39 +57,6 @@ extern "C" {
 
 extern "C" {
 void AnimTrack_Sample(u8* a);  // 0x8016A788
-}
-
-// 0x801FC1EC
-// Draws the full-screen fade quad: with gHomeButtonIconFade (alpha byte) nonzero, sets the four vertex
-// colours of gHomeButtonIconFadeQuad (stride 0x18, colour at +8) to white with alpha = byte / 255 and draws
-// the quad through UIRenderModule_DrawQuad, then writes the two BP register commands.
-void HomeButtonIcon_Draw(void) {
-    if (gHomeButtonIconFade == 0) return;
-    UIRenderModule_BeginFrame(lbl_805FB658);
-    UIRenderModule_EndFrame(lbl_805FB658);
-    fn_801542DC();
-    f32 one = 1.0f;
-    f32 alpha = (1.0f / 255.0f) * (f32)gHomeButtonIconFade;
-    for (s32 i = 0; i < 4; i++) {
-        s32 r = (s32)(255.0f * one);
-        s32 g = (s32)(255.0f * one);
-        s32 b = (s32)(255.0f * one);
-        s32 a = (s32)(255.0f * alpha);
-        if (r < 0) r = 0; else if (r > 0xFF) r = 0xFF;
-        if (g < 0) g = 0; else if (g > 0xFF) g = 0xFF;
-        if (b < 0) b = 0; else if (b > 0xFF) b = 0xFF;
-        if (a < 0) a = 0; else if (a > 0xFF) a = 0xFF;
-        u8* col = gHomeButtonIconFadeQuad + 8 + i * 0x18;
-        col[0] = (u8)r;
-        col[1] = (u8)g;
-        col[2] = (u8)b;
-        col[3] = (u8)a;
-    }
-    UIRenderModule_DrawQuad(lbl_805FB658, lbl_805FBA78, (u8*)gHomeButtonIconTransform, gHomeButtonIconFadeQuad);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE00000Fu;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x80000005u;
 }
 
 // 0x80220C8C
@@ -269,101 +212,6 @@ void LT_UpdateSlotPart(u8* mgr, s32 idx, u8* slot) {
     }
     lbl_805FAF78[0xA8C] = 0;
     *(s32*)(sl + 0x19C) = *(s32*)(sl + 0x198);
-}
-
-// 0x80155D70
-// Loads the identity matrix into the GX state block lbl_80400FF0 (once; gCurrentModelScale = 1.0
-// marks it done): resets the 3x4 matrix at +0x58 and snapshots +0xE8 into +0x88. Makes sure the
-// current display list has room (ends and submits it, starts the next one) and writes the
-// transposed matrix as a GX matrix load (cmd 0x10, reg 0x0B, 12 floats).
-void Rend_LoadIdentityMatrix(void) {
-    if (gCurrentModelScale == 1.0f) return;
-    f32* m58 = (f32*)(lbl_80400FF0 + 0x58);
-    f32* m88 = (f32*)(lbl_80400FF0 + 0x88);
-    f32* mE8 = (f32*)(lbl_80400FF0 + 0xE8);
-    u8* dls = lbl_80400FF0 + 0x118;
-    u8* recs = lbl_80400FF0 + 0xAEC;
-    gCurrentModelScale = 1.0f;
-    m58[0] = 1.0f;
-    m58[1] = 0.0f;
-    m58[2] = 0.0f;
-    m58[3] = 0.0f;
-    m58[4] = 1.0f;
-    m58[5] = 0.0f;
-    m58[6] = 0.0f;
-    m58[7] = 0.0f;
-    m58[8] = 1.0f;
-    m58[9] = 0.0f;
-    m58[10] = 0.0f;
-    m58[11] = 0.0f;
-    for (s32 i = 0; i < 12; i++) m88[i] = mE8[i];
-    if (DisplayList_BytesWritten(dls + sRendCurDL * 0x94) + 0x10FC > sRendDLFlushedEnd) {
-        if (sRendRecording != 0) {
-            RendDLEnd((RendDL*)(dls + sRendCurDL * 0x94));
-            s32 rem = 0x24000 - sRendDLFlushedEnd;
-            if (rem != 0) {
-                fn_80142ED0(RendDLGetBase((RendDL*)(dls + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
-            }
-            if (sRendDeferSubmit != 0) {
-                sRendDeferCount = sRendDeferCount + 1;
-            } else {
-                RendThreadSubmitDL((RendDLRecord*)(recs + sRendCurDL * 0x14), sRendKeepDLs == 0);
-            }
-            sRendRecording = 0;
-            sRendDLCursor = NULL;
-            sRendDLCapacity = 0;
-            sRendDLFlushedEnd = 0;
-            sRendDLBytesLeft = 0;
-            if (sRendKeepDLs != 0) sRendKeptDLCount = sRendKeptDLCount + 1;
-            sRendCurDL = sRendCurDL + 1;
-            if (sRendCurDL >= 0x11) sRendCurDL = 0;
-            if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
-                RendThreadSync();
-                s32 head = sRendDeferHead;
-                s32 count = sRendDeferCount;
-                while (count > 0) {
-                    RendThreadSubmitDL((RendDLRecord*)(recs + head * 0x14), sRendKeepDLs == 0);
-                    head = sRendDeferHead + 1;
-                    sRendDeferHead = head;
-                    if (head >= 0x11) {
-                        sRendDeferHead = 0;
-                        head = 0;
-                    }
-                    count = sRendDeferCount - 1;
-                    sRendDeferCount = count;
-                }
-                sRendDeferSubmit = 0;
-                sRendDeferHead = 0;
-                sRendDeferCount = 0;
-            }
-            RendWaitFreeDL();
-            RendDLBegin((RendDL*)(dls + sRendCurDL * 0x94), (RendDLRecord*)(recs + sRendCurDL * 0x14));
-            sRendRecording = 1;
-            sRendDLCapacity = 0x24000;
-            sRendDLFlushedEnd = 0x24000;
-            sRendDLBytesLeft = 0;
-            sRendDLCursor = RendDLGetBase((RendDL*)(dls + sRendCurDL * 0x94));
-            sRendDLBalance = sRendDLBalance - 1;
-        }
-        DisplayList_BytesWritten(dls + sRendCurDL * 0x94);
-    }
-    f32* out = (f32*)(lbl_80400FF0 + 0x10);
-    out[0] = m88[0];
-    out[1] = m88[3];
-    out[2] = m88[6];
-    out[3] = m88[9];
-    out[4] = m88[1];
-    out[5] = m88[4];
-    out[6] = m88[7];
-    out[7] = m88[10];
-    out[8] = m88[2];
-    out[9] = m88[5];
-    out[10] = m88[8];
-    out[11] = m88[11];
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0xB;
-    GXWGFifo._u16 = 0;
-    for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = out[i];
 }
 
 // Binds track `src` to player `dst`: takes a reference on src, drops the old track (freeing it

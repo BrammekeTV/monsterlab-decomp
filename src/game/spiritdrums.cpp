@@ -812,3 +812,138 @@ s32 SpiritDrumsRightDrumFocus(void) {
 s32 SpiritDrumsRightGongFocus(void) {
     return PadButtonHeld(0x108A);
 }
+
+extern "C" {
+u32   StrLength(const char* s);
+
+u16   MidiFile_GetTrackCount(void* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
+
+void XMidiSongReader_Rewind(u8* arg0);                              // 0x8021F8D8
+
+void  fn_8021FB28(void);                                        // 0x8021FB28: returns 0
+
+void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
+
+void  fn_8021FF9C(void* p, void* v);                            // 0x8021FF9C: stores v at +0x18
+
+void* fn_802209CC(void* dst, s32 val, u32 n);                   // 0x802209CC (tail call memset)
+
+s32   fn_80221288(const char* a, const char* b, u32 n);         // 0x80221288 (tail call string compare)
+
+extern const char* lbl_80389188[4];                             // 0x80389188
+
+extern const char* lbl_805FA0E4;                                // 0x805FA0E4
+}
+
+extern "C" {
+// 0x80220188
+// Binds the menu entries named by the strings at +0x8 (char 2 = row, char 3 = 'a'+column) to the
+// 3x4 slot table at +0x20; marks handled entries in `handled`.
+void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
+    u8 flags[3];
+    s32 i;
+    s32 off = 0;
+    fn_802209CC(arg0 + 0x20, 0, 0x30);
+    *(u8**)(arg0 + 0x50) = 0;
+    fn_802209CC(flags, 0, 3);
+    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
+        if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
+            u32 k = 4;
+            u32 j;
+            for (j = 0; j < 4; j++) {
+                if (fn_80221288(*(const char**)(*(u8**)(arg0 + 0x8) + i * 4), lbl_80389188[j], StrLength(lbl_80389188[j])) == 0) {
+                    k = j;
+                    break;
+                }
+            }
+            if ((s32)k < 4) {
+                const u8* s = *(const u8**)(*(u8**)(arg0 + 0x8) + i * 4);
+                s32 col = (s8)s[3] - 0x61;
+                if ((u32)((s8)s[2] - 0x30) == arg2) {
+                    flags[col] = 1;
+                    *(u8**)(arg0 + k * 0xC + col * 4 + 0x20) = *(u8**)(arg0 + 0x4) + off;
+                } else {
+                    fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)fn_8021FB28);
+                }
+                handled[i] = 1;
+            } else {
+                if (fn_80221288(*(const char**)(*(u8**)(arg0 + 0x8) + i * 4), lbl_805FA0E4, StrLength(lbl_805FA0E4)) == 0) {
+                    const u8* s = *(const u8**)(*(u8**)(arg0 + 0x8) + i * 4);
+                    if ((s8)s[2] - 0x30 == 0) {
+                        *(u8**)(arg0 + 0x50) = *(u8**)(arg0 + 0x4) + off;
+                    } else {
+                        fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)fn_8021FB28);
+                    }
+                    handled[i] = 1;
+                }
+            }
+        }
+    }
+    fn_8021FF9C(*(void**)(arg0 + 0x50), arg0 + 0x406C);
+    for (i = 0; (u32)i < 3; i++) {
+        u8* slot = arg0 + i * 4;
+        u8* v = arg0 + 0x5C;
+        u32 j;
+        for (j = 0; j < 4; j++, slot += 0xC, v += 0x1004) {
+            fn_8021FF9C(*(void**)(slot + 0x20), v);
+        }
+    }
+    fn_8021FF94(*(void**)(arg0 + 0x50), *(void**)(arg0 + 0x58));
+    for (i = 0; (u32)i < 3; i++) {
+        u8* slot = arg0 + i * 4;
+        u32 j;
+        for (j = 0; j < 4; j++, slot += 0xC) {
+            if (i == 0) fn_8021FF94(*(void**)(slot + 0x20), *(void**)(arg0 + 0x54));
+            else        fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
+        }
+    }
+}
+
+// 0x80220404
+// Same slot binding as XSpiritDrumSongReader_BindTracks without the handled flags, then reset the panel via XMidiSongReader_Rewind.
+void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
+    s32 i;
+    s32 off = 0;
+    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
+        if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
+            u32 k = 4;
+            u32 j;
+            for (j = 0; j < 4; j++) {
+                if (fn_80221288(*(const char**)(*(u8**)(arg0 + 0x8) + i * 4), lbl_80389188[j], StrLength(lbl_80389188[j])) == 0) {
+                    k = j;
+                    break;
+                }
+            }
+            if ((s32)k < 4) {
+                const u8* s = *(const u8**)(*(u8**)(arg0 + 0x8) + i * 4);
+                s32 col = (s8)s[3] - 0x61;
+                if ((u32)((s8)s[2] - 0x30) == arg1) {
+                    *(u8**)(arg0 + k * 0xC + col * 4 + 0x20) = *(u8**)(arg0 + 0x4) + off;
+                } else {
+                    fn_8021FF94(*(u8**)(arg0 + 0x4) + off, (void*)fn_8021FB28);
+                }
+            }
+        }
+    }
+    fn_8021FF9C(*(void**)(arg0 + 0x50), arg0 + 0x406C);
+    for (i = 0; (u32)i < 3; i++) {
+        u8* slot = arg0 + i * 4;
+        u8* v = arg0 + 0x5C;
+        u32 j;
+        for (j = 0; j < 4; j++, slot += 0xC, v += 0x1004) {
+            fn_8021FF9C(*(void**)(slot + 0x20), v);
+        }
+    }
+    fn_8021FF94(*(void**)(arg0 + 0x50), *(void**)(arg0 + 0x58));
+    for (i = 0; i < 3; i++) {
+        u8* slot = arg0 + i * 4;
+        u32 j;
+        for (j = 0; j < 4; j++, slot += 0xC) {
+            if (i == 0) fn_8021FF94(*(void**)(slot + 0x20), *(void**)(arg0 + 0x54));
+            else        fn_8021FF94(*(void**)(slot + 0x20), (void*)fn_8021FB28);
+        }
+    }
+    XMidiSongReader_Rewind(arg0);
+    *(s32*)(arg0 + 0x5070) = 0;
+}
+}

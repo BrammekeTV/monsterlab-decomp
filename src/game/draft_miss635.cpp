@@ -50,86 +50,10 @@ extern u8  gNetPlayerData[];          // player data block
 extern u8  gNetErrorText[];          // 0x80386ED0 (debug string block)
 extern u8  lbl_805F9950;            // 0x805F9950
 extern f32 lbl_80600478;            // 0x80600478 (timeout, seconds)
-extern f32 lbl_805FEC70;            // 0x805FEC70 (0.0f)
 
 extern f32 lbl_805FFAB8;            // 0x805FFAB8 (0.0f)
 extern f32 lbl_805FFAC8;            // 0x805FFAC8 (+epsilon)
 extern f32 lbl_805FFAE0;            // 0x805FFAE0 (-epsilon)
-
-// 0x8010B5A0
-// Fills the 100-entry ring of 0x1C-byte segment records at arg0+8 from the segment list in arg1:
-// each entry gets the start point, the start-to-end delta and its length. Returns arg0.
-// (The original square root is a frsqrte + two Newton steps; sqrtf matches to float precision.)
-u8* SegmentRing_Fill(u8* arg0, u8* arg1) {
-    s32 n = *(s32*)(arg1 + 0x24) - 1;
-    s32 off = 0;
-    *(s32*)(arg0 + 0xB08) = 100;
-    *(u8**)(arg0 + 0xB0C) = arg0 + 8;
-    *(s32*)(arg0 + 0xB04) = -1;
-    *(s32*)(arg0 + 0xB00) = -1;
-    *(s32*)(arg0 + 0xAFC) = 0;
-    if (n > 0) {
-        do {
-            // Ring push (inlined): advance the tail unless the ring is full.
-            u8* slot;
-            s32 head = *(s32*)(arg0 + 0xB00);
-            s32 cap = *(s32*)(arg0 + 0xB08);
-            s32 next = (*(s32*)(arg0 + 0xB04) + 1) % cap;
-            if (head == next) {
-                slot = NULL;
-            } else {
-                *(s32*)(arg0 + 0xB04) = next;
-                if (head < 0) {
-                    *(s32*)(arg0 + 0xB00) = next;
-                    *(s32*)(arg0 + 0xAF8) = 1;
-                }
-                s32 idx = *(s32*)(arg0 + 0xB04);
-                s32 ok = 0;
-                if (idx >= 0 && idx < *(s32*)(arg0 + 0xB08)) {
-                    s32 h = *(s32*)(arg0 + 0xB00);
-                    s32 lo = idx;
-                    s32 hi = idx;
-                    if (idx < h) {
-                        lo = idx + *(s32*)(arg0 + 0xB08);
-                        hi = idx + *(s32*)(arg0 + 0xB08);
-                    }
-                    if (!(h > lo) && !(lo > hi)) ok = 1;
-                }
-                if (ok) {
-                    slot = *(u8**)(arg0 + 0xB0C) + idx * 0x1C;
-                } else {
-                    slot = NULL;
-                }
-            }
-            u8* seg = *(u8**)arg1 + off;
-            f32 px = *(f32*)(seg + 0xC);
-            f32 py = *(f32*)(seg + 0x10);
-            f32 pz = *(f32*)(seg + 0x14);
-            *(f32*)(slot + 0x0) = px;
-            *(f32*)(slot + 0x4) = py;
-            *(f32*)(slot + 0x8) = pz;
-            f32 dx = *(f32*)(seg + 0x34) - *(f32*)(seg + 0xC);
-            f32 dy = *(f32*)(seg + 0x38) - *(f32*)(seg + 0x10);
-            f32 dz = *(f32*)(seg + 0x3C) - *(f32*)(seg + 0x14);
-            *(f32*)(slot + 0xC) = dx;
-            *(f32*)(slot + 0x10) = dy;
-            *(f32*)(slot + 0x14) = dz;
-            f32 len2 = dz * dz + (dx * dx + dy * dy);
-            f32 len;
-            if (len2 <= lbl_805FEC70) {
-                len = lbl_805FEC70;
-            } else {
-                len = (f32)sqrt((f64)len2);
-            }
-            off += 0x28;
-            *(f32*)(slot + 0x18) = len;
-            n -= 1;
-        } while (n != 0);
-    }
-    *(s32*)(arg0 + 0x4) = 0;
-    *(f32*)(arg0 + 0x0) = lbl_805FEC70;
-    return arg0;
-}
 
 // 0x801ACD08
 // Builds the world transform arg2 for the attachment object arg0 at point arg1: when the owner

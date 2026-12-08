@@ -99,10 +99,7 @@ extern f32 lbl_805FFD98;    // 0x805FFD98 (float constant)
 extern f32 lbl_805FFD9C;    // 0x805FFD9C (float constant)
 extern f32 lbl_805FFDA0;    // 0x805FFDA0 (float constant)
 extern f32 lbl_805FFDA4;    // 0x805FFDA4 (float constant)
-extern s32* gPoolAllocBytes;  // 0x805FB798 (per-pool requested byte counters)
-extern s32* lbl_805FB79C;  // 0x805FB79C (per-pool allocation counters)
-extern s32* lbl_805FB7A0;  // 0x805FB7A0 (per-pool allocation counters)
-extern u8*  gGlobalSettings;  // 0x805FB7A4 (pointer to the settings block)
+
 extern u8* gSaveSystem;   // 0x805FBBE0 (save block pointer)
 extern s32 lbl_80600620;   // 0x80600620 (table index)
 extern s32 lbl_80600624;   // 0x80600624 (table index)
@@ -304,21 +301,6 @@ s32 RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
     }
     *n = 0;
     return 0;
-}
-
-// 0x801D2E9C
-// Frees the three per-pool counter arrays and the global settings block (each through the counted
-// heap free), then clears all four pointers.
-void MemPools_Shutdown(void) {
-    if (lbl_805FB79C != NULL) BufferFree(lbl_805FB79C);
-    if (gPoolAllocBytes != NULL) BufferFree(gPoolAllocBytes);
-    if (lbl_805FB7A0 != NULL) BufferFree(lbl_805FB7A0);
-    u8* settings = gGlobalSettings;
-    lbl_805FB7A0 = NULL;
-    gPoolAllocBytes = NULL;
-    lbl_805FB79C = NULL;
-    if (settings != NULL) BufferFree(settings);
-    gGlobalSettings = NULL;
 }
 
 extern "C" void BadgeWhy(const char* fmt, ...);   // port: badge award log (progress.cpp)

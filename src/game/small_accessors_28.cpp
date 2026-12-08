@@ -5,8 +5,6 @@
 // the Win32 build. The int cells keep their lbl_ names: nothing in the code that touches them names them yet.
 #include "types.h"
 
-extern u8* lbl_805FB010;
-
 extern s32 gPendingResponseId;
 extern u8 lbl_805FB650[];
 extern u8* gSavedAspectPtr;
@@ -17,18 +15,6 @@ extern f32 lbl_805FD304;
 extern u8 lbl_805FE478[];
 extern f32 lbl_805FE47C;
 extern f32 lbl_805FFD54;
-
-// 0x8015EC78
-extern "C" void View_8015EC78(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    f32 v3 = *(f32*)(src + 0xC);
-    *(f32*)(dst + 0x0) = v0;
-    *(f32*)(dst + 0x4) = v1;
-    *(f32*)(dst + 0x8) = v2;
-    *(f32*)(dst + 0xC) = v3;
-}
 
 // 0x800645AC
 extern "C" void fn_800645AC(u8* dst, u8* src) {
@@ -50,16 +36,6 @@ extern "C" void fn_800CA900(u8* dst, u8* src) {
     *(f32*)(dst + 0x8) = v2;
 }
 
-// 0x801CCFC4
-extern "C" void Session_801CCFC4(u8* dst, u8* src) {
-    f32 v0 = *(f32*)(src + 0x0);
-    f32 v1 = *(f32*)(src + 0x4);
-    f32 v2 = *(f32*)(src + 0x8);
-    *(f32*)(dst + 0xC) = v0;
-    *(f32*)(dst + 0x10) = v1;
-    *(f32*)(dst + 0x14) = v2;
-}
-
 // 0x800544B8
 extern "C" void ScalarSub(u8* dst, u8* a, u8* b) {
     *(f32*)dst = *(f32*)a - *(f32*)b;
@@ -73,16 +49,6 @@ extern "C" void ScalarAdd(u8* dst, u8* a, u8* b) {
 // 0x8016F784
 extern "C" void fn_8016F784(u8* dst, u8* a, u8* b) {
     *(f32*)dst = *(f32*)a / *(f32*)b;
-}
-
-// 0x801CD680
-extern "C" void Session_801CD680(u8* dst, u8* a) {
-    *(f32*)dst = *(f32*)dst + *(f32*)a;
-}
-
-// 0x801CD694
-extern "C" void Session_801CD694(u8* dst, u8* a) {
-    *(f32*)dst = *(f32*)dst * *(f32*)a;
 }
 
 // 0x80058BD4
@@ -192,11 +158,6 @@ extern "C" void fn_801C911C(u8* a3, u8* out, f32 f1) {
     *(f32*)out = span * (lbl_805FFD54 / scale);
 }
 
-// 0x8003E39C
-extern "C" u8* Session_8003E39C(void) {
-    return *(u8**)&lbl_805FB010;
-}
-
 // 0x80140CE0
 extern "C" s32 AlertBox_GetPendingResponseId(void) {
     return gPendingResponseId;
@@ -205,11 +166,6 @@ extern "C" s32 AlertBox_GetPendingResponseId(void) {
 // 0x8018C8E4
 extern "C" u8* fn_8018C8E4(void) {
     return *(u8**)lbl_805FB650;
-}
-
-// 0x801D66B4
-extern "C" u8* Session_801D66B4(void) {
-    return *(u8**)&gSavedAspectPtr;
 }
 
 // 0x801F38F0

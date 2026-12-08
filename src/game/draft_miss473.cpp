@@ -8,12 +8,9 @@ extern "C" {
 }
 
 extern "C" {
-void  BufferFree(void* p);
 
 s32   Experiment_GetGrade(void* ray);
 void  WPADControlMotor(s32 chan, u32 command);
-
-void  RenderObjectModel_Teardown(void* p);
 
 u8*   fn_80234848(u8* alarm);                     // 0x80234848 OSGetAlarmUserData
 u64   fn_8032FB38(u32 clock, f32 scale);          // 0x8032FB38
@@ -69,34 +66,6 @@ s32 fn_801AE544(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
     }
     f32 dot = dx * *(f32*)(arg2 + 0x0) + dy * *(f32*)(arg2 + 0x4) + dz * *(f32*)(arg2 + 0x8);
     return (dot <= farg0) ? 1 : 0;
-}
-
-// 0x801DA280
-// Releases the child array at +0x58: clears matching back-references, calls RenderObjectModel_Teardown on
-// each entry, frees both buffers and zeroes the count at +0x48.
-void RenderObjectModel_Release(u8* arg0) {
-    u8* arr = *(u8**)(arg0 + 0x58);
-    if (arr != NULL) {
-        u8* key = *(u8**)(*(u8**)arr + 0xB0);
-        s32 i = 0;
-        s32 off = 0;
-        while (i < *(s32*)(arg0 + 0x54)) {
-            u8* elem = *(u8**)(*(u8**)(arg0 + 0x58) + off);
-            u8* ev = *(u8**)(elem + 0xB0);
-            if (i != 0 && ev != NULL && ev == key) {
-                *(u8**)(elem + 0xB0) = NULL;
-            }
-            RenderObjectModel_Teardown(elem);
-            off += 4;
-            i += 1;
-        }
-        BufferFree(*(void**)(arg0 + 0x58));
-        *(u8**)(arg0 + 0x58) = NULL;
-        *(s32*)(arg0 + 0x54) = 0;
-        BufferFree(*(void**)(arg0 + 0x5C));
-        *(u8**)(arg0 + 0x5C) = NULL;
-    }
-    *(s32*)(arg0 + 0x48) = 0;
 }
 
 // 0x801B2E10

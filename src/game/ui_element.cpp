@@ -1299,3 +1299,25 @@ s32 UIElement_HitTestCursor(void* el) {
     return (*(WidgetPosFn*)(*(u8**)((u8*)el + 0x138) + 0x38))(el, 0, pos[0], pos[1]);
 }
 }
+
+// 0x8000BD68
+extern "C" void UIElement_SetFlags(u8* a3, s32 a4) {
+    *(u32*)(a3 + 0x64) |= (u32)a4;
+}
+
+// 0x8019956C
+extern "C" u8* UIElement_GetMatrix(u8* a3) {
+    return a3 + 0xF0;
+}
+
+extern "C" {
+// 0x8019B860
+// Appends a 32-bit value to a growable list: count at +4, data pointer at +8.
+s32 UIElement_CollectSelf(s32 value, u8* list) {
+    s32 count = *(s32*)(list + 0x4);
+    u8* data = *(u8**)(list + 0x8);
+    *(s32*)(data + count * 4) = value;
+    *(s32*)(list + 0x4) = count + 1;
+    return 0;
+}
+}

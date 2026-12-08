@@ -21,12 +21,6 @@ extern u8  gScriptSigs[];
 
 extern f32 lbl_805FD378;
 extern f32 lbl_805FD37C;
-extern void* gActiveConversation;
-extern u8  gConversationStarted;
-extern u8  lbl_805FB0E1;
-
-extern s32 lbl_805FB0E8;
-extern u8* gConversationTextWidget;
 
 extern s32 gEventFallbackScriptIndex;
 extern s32 lbl_805F9804;
@@ -155,15 +149,6 @@ extern "C" s32 fn_80058C00(f32 f1) {
     if (!(f1 > lbl_805FD37C)) return 0;
     if (!(f1 < lbl_805FD378)) return 0;
     return 1;
-}
-
-// 0x800512D0
-extern "C" void Conversation_ClearState(void) {
-    if (*(s32*)&gActiveConversation != 0) *(s32*)&gActiveConversation = 0;
-    gConversationStarted = 0;
-    lbl_805FB0E1 = 0;
-    *(s32*)&gConversationTextWidget = 0;
-    lbl_805FB0E8 = 0;
 }
 
 // Stores its eight arguments into eight consecutive cells.

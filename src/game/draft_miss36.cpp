@@ -14,20 +14,17 @@ static const u32 kHashRecipes = 0x9C2C1CAF;   // "Recipes"
 
 extern "C" {
 
-s32 fn_800EF70C(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
 void EntityHandle_Pack(void* anim, void* child);                         // 0x801B72A0
-void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 
 void* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
 void* QuestLogBook_GetSubQuestDescription(u8* obj, s32 idx);                               // 0x8011F1E0
 void* LabBooks_GetRecipeNameByIndex(u8* obj, s32 idx);                               // 0x8012029C
 
-void* memset(void* p, int c, unsigned long n);
 extern u8  gLabBooksSections[];   // 0x805FB248 (lab books section table pointer)
 extern s32 lbl_805FB6B8;     // 0x805FB6B8
 extern f32 lbl_805FD300;     // 0x805FD300 (float 0.0)
-extern f32 lbl_805FEB0C;     // 0x805FEB0C (float 0.0)
+
 }
 
 // Section lookup shared by the QuestLog_* and Recipes_* callbacks:
@@ -69,29 +66,6 @@ void RayHitInit(u8* arg0) {
     *(s32*)(arg0 + 0x68) = 0;
     *(s32*)(arg0 + 0x50) = 0;
     *(s32*)(arg0 + 0x54) = 7;
-}
-
-// 0x800EF648
-// Builds a 0x80-byte sound-queue record (a1/a2 at +0/+4, callback fn_800EF70C at +0x6C) and
-// hands it to TaskList_AddTail together with the owner's list at +0xFC.
-void QueueSoundFX(void* a0, u32 a1, u32 a2) {
-    u8 handle[8];
-    u8 anim[0x80];
-
-    memset(anim, 0, 0x64);
-    *(u32*)(anim + 0x00) = a1;
-    *(u32*)(anim + 0x04) = a2;
-    *(s32*)(anim + 0x64) = 0;
-    *(s32*)(anim + 0x68) = 0;
-    *(void**)(anim + 0x6C) = (void*)fn_800EF70C;
-    *(f32*)(anim + 0x70) = lbl_805FEB0C;
-    *(s32*)(anim + 0x74) = 0;
-    *(s16*)(anim + 0x78) = -1;
-    *(s16*)(anim + 0x7A) = -1;
-    *(s16*)(anim + 0x7C) = -1;
-    *(s8*)(anim + 0x7E) = 0;
-    *(s8*)(anim + 0x7F) = 0;
-    TaskList_AddTail(handle, (u8*)a0 + 0xFC, a0, anim);
 }
 
 // 0x801DDDCC

@@ -7,15 +7,10 @@ extern "C" {
 f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
 u64    TimeStamp_ElapsedMicros(u8* timer);                          // 0x801425DC (64-bit timer read)
 
-void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                  // 0x801C83AC
-void   fn_801C849C(u8* mgr, u8* item);                  // 0x801C849C
-
 extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
 extern s32  gPadChannelState;                               // 0x80400FE0 (4-entry table)
-extern u8   gParticleEffectMgr[];                             // 0x8047C760 (effect manager)
 
 extern u8   gPlayTimeTimer[];                             // 0x805FB768 (timer object)
-extern u8*  gTextSubstitutions;                               // 0x805FB678 (current list head)
 
 extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
 extern f32  lbl_805F95E0;                               // 0x805F95E0
@@ -59,60 +54,6 @@ s32 PadChannelState_Get(s32 idx) {
         return 0;
     }
     return (&gPadChannelState)[idx];
-}
-
-// 0x8019EA7C
-// Stores p as the current list head and marks every entry whose name string is
-// non-empty (entries are 0x14 bytes, name pointer at +0) with -1 at +0xC.
-void UIText_SetSubstitutions(u8* p) {
-    u8* entry = p;
-    gTextSubstitutions = entry;
-    while (**(s8**)entry != 0) {
-        *(s32*)(entry + 0xC) = -1;
-        entry += 0x14;
-    }
-}
-
-// 0x801BC1C0
-// Looks up id in the table at +0x20 (count at +0x2C, 0xC-byte entries, key at +0)
-// and returns that entry's value at +8, or NULL if not found.
-u8* FSMState_FindTransition(u8* p, s32 id) {
-    s32 count = *(s32*)(p + 0x2C);
-    s32 i;
-    for (i = 0; i < count; i++) {
-        u8* arr = *(u8**)(p + 0x20);
-        if ((u32)id == *(u32*)(arr + i * 0xC)) {
-            return *(u8**)(arr + i * 0xC + 0x8);
-        }
-    }
-    return NULL;
-}
-
-// 0x801ED050
-// For each entry of the list at +0x4 (count at +0, 0xC8-byte stride, 8 slots of
-// 4 bytes), releases the item at +0x88 into the effect manager (or detaches it
-// when flag is 0) and clears the item's +0x88, +0x68 and +0xA8 fields.
-void AttachedEffects_ReleaseAll(u8* p, s32 flag) {
-    s32 count = *(s32*)p;
-    s32 base = 0;
-    for (s32 i = 0; i < count; i++, base += 0xC8) {
-        if (i < 0) {
-            continue;
-        }
-        for (s32 k = 0; k < 8; k++) {
-            u8* item = *(u8**)(*(u8**)(p + 0x4) + base + k * 4 + 0x88);
-            if (item != NULL) {
-                if (flag != 0) {
-                    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
-                } else {
-                    fn_801C849C(gParticleEffectMgr, item);
-                }
-                *(s32*)(*(u8**)(p + 0x4) + base + k * 4 + 0x88) = 0;
-                *(s32*)(*(u8**)(p + 0x4) + base + k * 4 + 0x68) = 0;
-                *(s32*)(*(u8**)(p + 0x4) + base + k * 4 + 0xA8) = 0;
-            }
-        }
-    }
 }
 
 // 0x801F0564

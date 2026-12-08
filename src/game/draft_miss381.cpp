@@ -6,8 +6,7 @@ void fn_80152620(s32 prim, s32 count, u8* verts);  // 0x80152620
 void fn_8014E3EC(s32 n);                           // 0x8014E3EC
 
 extern s32 lbl_80404040[];   // 0x80404040 (per-index flag words)
-extern u8  gGXShadowFlags;     // 0x805FB50C (GX shadow flags byte)
-extern s32 gGXShadowWord;     // 0x805FB514 (GX shadow word)
+
 extern s32 sRendDLCapacity;     // 0x805FB4C4
 extern s32 sRendDLBytesLeft;     // 0x805FB4CC
 extern u8* sRendDLCursor;     // 0x805FB4D0 (base of the open display list)
@@ -67,34 +66,6 @@ s32 Frustum_ClassifySphere(u8* arg0, f32* arg1) {
 // Returns 1 when *arg0 <= *arg1 (ordered compare).
 s32 fn_8016F6FC(f32* arg0, f32* arg1) {
     return *arg0 <= *arg1;
-}
-
-// 0x80174A80
-// If the GX shadow flag bit 0x4 is set, clears it and emits the two BP register writes
-// (mode word with bit 0x40 set, then 0xF33F0000) to the write-gather pipe.
-void GX_ClearShadowFlag4(void) {
-    if (gGXShadowFlags & 0x4) {
-        gGXShadowFlags = (u8)(gGXShadowFlags & ~0x4);
-        s32 v = gGXShadowWord | 0x40;
-        gGXShadowWord = v;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = (u32)v | 0x43000000u;
-        GXWGFifo._u8 = 0x61;
-        GXWGFifo._u32 = 0xF33F0000u;
-    }
-}
-
-// 0x801759D0
-// Emits two fixed XF/CP register-write groups to the write-gather pipe.
-void Rend_DisableChanLighting(void) {
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = 0x100E;
-    GXWGFifo._u32 = 0x400;
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = 0x1010;
-    GXWGFifo._u32 = 0x400;
 }
 
 // 0x80165EF0

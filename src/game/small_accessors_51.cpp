@@ -17,44 +17,17 @@ extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 extern "C" void* EventPost(s32, void*);
 extern "C" void Token_UpdateMove(u8*, f32);
 extern "C" void SpiritDrumsMidi_RegisterLoop(u8*, s32, s32);
-extern "C" u32 WeldingGun_ShookThisFrame(u8*);
+
 extern "C" void BrainChunk_UpdateFlight(u8*, s32, f32);
 
 extern "C" void SawBlade_Place(u8*, u8*);
 extern "C" s32 VideoIsPal50(u8*);
-extern "C" void SoundVoice_ReleaseSound(s32);
-extern "C" u32 fn_8010720C(u32);
-extern "C" s32 PathSetExitBlocked(u8*, s32, s32);
+
 extern "C" void Fader_Start(u8, f32);
-extern "C" void SaveQueueNotice(u8*, s32, s32);
-extern "C" void HudShowConversation(void*, s32);
-extern "C" void CharacterRemoveParticleEffect(u8*, s32);
-extern "C" void SaveAddJournalEntry(u8*, s32, s32, s32, s32, s32);
-extern "C" void SaveUpdateJournalEntryCount(u8*, s32, s32, s32);
-extern "C" void SaveSetJournalEntryIcon(u8*, s32, s32);
-extern "C" void SaveCompleteJournalEntryStep(u8*, s32);
-extern "C" s32 SaveInitMerchantIngredients(u8*, s32);
-extern "C" void SaveDoMerchantTrade(u8*);
-extern "C" void SaveDebugSetRank(u8*, s32);
-extern "C" s32 LoadingScreenTick(int, f32);
-extern "C" void HomeButtonIcon_SetEnabled(s32);
-extern "C" void ConversationHud_ShowInfo(s32);
-extern "C" void fn_801DFEA8(u8*, s32, s32);
-extern "C" s32 fn_801DFF00(u8*, u32);
+
 extern "C" u8* fn_801DFF3C(u8*, s32, s32);
 extern "C" s32 fn_801DFF54(u8*, s32);
-extern "C" void fn_801DFF74(u8*, u32, f32);
-extern "C" f32 fn_801DFF9C(u8*, u32);
-extern "C" void fn_801DFFCC(u8*, s32, s32);
-extern "C" void fn_801E0004(u8*, u32, f32);
-extern "C" void fn_8006EC6C(u8*, s32);
-extern "C" s32 fn_8006E99C(u8*, s32, s32);
-extern "C" void AiCharacterSetRival(u8*, s32, s32);
-extern "C" void SetTimeoutFromPropertyImpl(u8*, s32);
-extern "C" void CharacterSetTurningRate(u8*, f32);
-extern "C" void BufferFree(void*);
-extern "C" void IngredientSelection_SetStoredText(s32);
-extern "C" s32 IngredientSelection_GetStoredText(void);
+
 extern "C" void StatusFlags_Set(u32);
 extern "C" void StatusFlags_Clear(s32);
 extern "C" BOOL StatusFlags_Test(s32);
@@ -73,7 +46,7 @@ extern "C" void UIText_SetStringCommon(u32, char*, s32);
 extern u8* lbl_805FAF78;
 
 extern u8* lbl_805FB158;
-extern u8* gSaveSystem;
+
 extern u8* gDanceObject;
 extern u8 gWorldState[];
 extern u8 gGame[];
@@ -83,10 +56,6 @@ extern void* gEventMgr;
 extern u8 gStrHanging[];
 extern f32 lbl_805FC890;
 
-extern f32 lbl_805FEB04;
-extern f32 lbl_805FEB4C;
-
-extern u8 gScriptCtx[];
 extern u8 gNetPlayerData[];
 extern u8* lbl_805FB964;
 extern f32 lbl_805FB428;
@@ -154,11 +123,6 @@ void SendEntitySignal(void* a3, u32 a4) {
     EventSend(gEventMgr, a3, 0, a4, 0, 0, 0, 0);
 }
 
-// 0x800ECBB4
-void SendEvent(void* a3, void* a4, u32 a5, BOOL a6, BOOL a7) {
-    EventSend(gEventMgr, a4, a3, a5, (int)a6, (int)a7, 1, 0);
-}
-
 // 0x801B6D80
 void BroadcastToDstGroup(void* a3, u32 a4) {
     if (a3 == 0) return;
@@ -180,11 +144,6 @@ void RegisterMidiLoop(u32 a3, u32 a4) {  // lint:ok the callee is fn_8007739C in
     SpiritDrumsMidi_RegisterLoop(*(u8**)(gDanceObject + 0x6CC), (s32)a3, (s32)a4);
 }
 
-// 0x80077CC0
-s32 WeldingShakeThisFrame(ScriptCtx* a3) {  // lint:ok the callee is fn_8007C124 in the asm
-    return WeldingGun_ShookThisFrame(*(u8**)((u8*)a3 + 0x10));
-}
-
 // 0x80083444
 void BrainChunkUpdateThrow(u32 a3) {  // lint:ok the callee is fn_80082474 in the asm
     BrainChunk_UpdateFlight((u8*)(uintptr_t)a3, 0, *(f32*)(gWorldState + 0xC));
@@ -201,187 +160,9 @@ BOOL IsVideoModePAL(void) {
     return VideoIsPal50(gVideo);
 }
 
-// 0x800E9638
-void StopVoiceSFX(u32 a3) {
-    if (a3 == 0) return;
-    if (*(u8*)((u8*)(uintptr_t)a3 + 5) & 1) return;
-    SoundVoice_ReleaseSound(*(s32*)(uintptr_t)a3);
-}
-
-// 0x8010FCE0
-void StopSoundEffect(u32 a3) {
-    if (a3 == 0) return;
-    SoundVoice_ReleaseSound(*(s32*)(uintptr_t)a3);
-}
-
-// 0x800F0044
-u32 GetCurrentLevelId(void) {
-    return fn_8010720C(*(u8*)(gScriptCtx + 0x1C));
-}
-
-// 0x800F02FC
-void LockCurrentJunctionPath(BOOL a3, u32 a4) {
-    u8* p = *(u8**)(gGame + 0x10000 - 0x29EC);
-    if (p == 0) return;
-    PathSetExitBlocked(*(u8**)(p + 0xA00), (s32)a3, (s32)a4);
-}
-
-// 0x800F032C
-void UnlockCurrentJunctionPath(BOOL a3) {
-    u8* p = *(u8**)(gGame + 0x10000 - 0x29EC);
-    if (p == 0) return;
-    PathSetExitBlocked(*(u8**)(p + 0xA00), (s32)a3, 0);
-}
-
-// 0x800F1A10
-void InitPreloadFader(s32 a3) {
-    Fader_Start(a3 != 0, lbl_805FEB04);
-}
-
 // 0x801D663C
 void InitFader(s32 a3, f32 f1) {
     Fader_Start(a3 != 0, f1);
-}
-
-// 0x800F7634
-void PushFSM(u32 a3) {
-    HudShowConversation(*(void**)(gGame + 0x10000 - 0x29CC), (s32)a3);
-}
-
-// 0x800F85F4
-void RemoveCharacterParticleEffect(u32 a3, u32 a4) {  // lint:ok the callee is fn_800598E8 in the asm
-    CharacterRemoveParticleEffect((u8*)(uintptr_t)a3, a4 != 0);
-}
-
-// 0x800FA9B8
-void UpdateSplashScreen(void) {  // lint:ok callers ignore the result of LoadingScreenTick
-    LoadingScreenTick(0, lbl_805FEB4C);
-}
-
-// 0x800FA9E4
-void SetEnableHomeButtonDisableIcon(u32 a3) {
-    HomeButtonIcon_SetEnabled(a3 != 0);
-}
-
-// 0x800FA9FC
-void SetSpecialGameEvent(u32 a3) {
-    ConversationHud_ShowInfo(a3 != 0);
-}
-
-// Save and journal wrappers.
-// 0x800F49AC
-void ShowQuestCompleteEvent(u32 a3) {  // lint:ok the callee is fn_8022DE8C in the asm
-    SaveQueueNotice(gSaveSystem, 3, (s32)a3);
-}
-
-// 0x800F969C
-void AddJournalEntry(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is fn_8022E178 in the asm
-    SaveAddJournalEntry(gSaveSystem, (s32)a3, (s32)a4, (s32)a5, a6, 1);
-}
-
-// 0x800F96C4
-void AddJournalEntryNoPopup(u32 a3, u32 a4, u32 a5, s32 a6) {  // lint:ok the callee is fn_8022E178 in the asm
-    SaveAddJournalEntry(gSaveSystem, (s32)a3, (s32)a4, (s32)a5, a6, 0);
-}
-
-// 0x800F96EC
-void UpdateJournalEntryCount(u32 a3, s32 a4, u32 a5) {  // lint:ok the callee is fn_8022E2A4 in the asm
-    SaveUpdateJournalEntryCount(gSaveSystem, (s32)a3, a4, a5 != 0);
-}
-
-// 0x800F971C
-void UpdateJournalEntryIcon(u32 a3, u32 a4) {  // lint:ok the callee is fn_8022E330 in the asm
-    SaveSetJournalEntryIcon(gSaveSystem, (s32)a3, (s32)a4);
-}
-
-// 0x800F9730
-void CompleteJournalEntryStep(u32 a3) {  // lint:ok the callee is fn_8022E354 in the asm
-    SaveCompleteJournalEntryStep(gSaveSystem, (s32)a3);
-}
-
-// 0x800FA5E8
-u32 InitializeMerchantIngredients(s32 a3) {  // lint:ok the callee is fn_8022E440 in the asm
-    return SaveInitMerchantIngredients(gSaveSystem, a3);
-}
-
-// 0x800FA5F4
-void DoTradeWithMerchant(void) {  // lint:ok the callee is fn_8022E658 in the asm
-    SaveDoMerchantTrade(gSaveSystem);
-}
-
-// 0x800FA5FC
-void DebugSetPlayerRank(u32 a3) {  // lint:ok the callee is fn_8022E3E0 in the asm
-    SaveDebugSetRank(gSaveSystem, (s32)a3);
-}
-
-// Script properties.
-// 0x801035F8
-void BroadcastEventFromProperty(u32 a3, u32 a4) {
-    if (a3 == 0) return;
-    fn_8006EC6C((u8*)(uintptr_t)a3, (s32)a4);
-}
-
-// 0x8010368C
-s32 GetIntProperty(u32 a3, u32 a4) {
-    if (a3 == 0) return 0;
-    return fn_8006E99C((u8*)(uintptr_t)a3, (s32)a3, (s32)a4);
-}
-
-// 0x80103958
-void SetRival(u32 a3, u32 a4, s32 a5) {  // lint:ok the callee is fn_800609E0 in the asm
-    AiCharacterSetRival((u8*)(uintptr_t)a3, (s32)a4, a5 & 0xFF);
-}
-
-// 0x80103960
-void SetTimeoutFromProperty(u32 a3, u32 a4) {
-    if (a3 == 0) return;
-    SetTimeoutFromPropertyImpl((u8*)(uintptr_t)a3, (s32)a4);
-}
-
-// 0x80103970
-void SetTurningRate(u32 a3, f32 f1) {  // lint:ok the callee is fn_8005B648 in the asm
-    CharacterSetTurningRate((u8*)(uintptr_t)a3, f1);
-}
-
-// Script variable cells: the global set at gGame+0x5C8, the level set at gGame+0x6C8 and the FSM set.
-// 0x80106AA8
-void SetBit(u32 a3, s32 a4) {
-    fn_801DFEA8(gGame + 0x5C8, (s32)a3, a4);
-}
-
-// 0x80106AC0
-s32 GetBit(u32 a3) {
-    return fn_801DFF00(gGame + 0x5C8, a3);
-}
-
-// 0x80106AD4
-void SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_801DFF3C
-    fn_801DFF3C(gGame + 0x5C8, (s32)a3, a4);
-}
-
-// 0x80106AEC
-s32 GetInt(u32 a3) {
-    return fn_801DFF54(gGame + 0x5C8, (s32)a3);
-}
-
-// 0x80106B00
-void SetFloat(u32 a3, f32 f1) {
-    fn_801DFF74(gGame + 0x5C8, a3, f1);
-}
-
-// 0x80106B14
-f32 GetFloat(u32 a3) {
-    return fn_801DFF9C(gGame + 0x5C8, a3);
-}
-
-// 0x80106B28
-void AddToInt(u32 a3, s32 a4) {
-    fn_801DFFCC(gGame + 0x5C8, (s32)a3, a4);
-}
-
-// 0x80106B40
-void AddToFloat(u32 a3, f32 f1) {
-    fn_801E0004(gGame + 0x5C8, a3, f1);
 }
 
 // 0x80106C9C
@@ -392,20 +173,6 @@ void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_
 // 0x80106CB4
 s32 Level_GetInt(u32 a3) {
     return fn_801DFF54(gGame + 0x6C8, (s32)a3);
-}
-
-// Entity pools and waypoints.
-// 0x8010C8B4
-u32 DeallocPooledEntityCallback(u32 a3, u32 a4) {
-    *(s32*)(*(u8**)(uintptr_t)a3 + 4) = *(s32*)((u8*)(uintptr_t)a4 + 0x20);
-    return 1;
-}
-
-// 0x8010C8F8
-void DemolishEntityPoolCallback(u32 a3) {
-    u8* p = *(u8**)((u8*)(uintptr_t)a3 + 0x20);
-    if (p == 0) return;
-    BufferFree(p);
 }
 
 // 0x801B8700
@@ -420,26 +187,10 @@ void EntityWaypointTaskCompleteCallback(u32 a3, u32 a4) {
     *(u8*)(*(u8**)((u8*)(uintptr_t)a3 + 4) + 0x3A) = 0xFF;
 }
 
-// Ingredient selection.
-// 0x801124D8
-void SetStoredTextForIngredientSelection(u32 a3) {  // lint:ok the callee is fn_8011A03C in the asm
-    IngredientSelection_SetStoredText((s32)a3);
-}
-
-// 0x801124DC
-u32 GetStoredTextForIngredientSelection(void) {  // lint:ok the callee is fn_8011A044 in the asm
-    return IngredientSelection_GetStoredText();
-}
-
 // Multiplayer flags.
 // 0x8013BE0C
 void MultiplayerLevelLoaded(void) {  // lint:ok callers ignore the result of EventPost
     EventPost(0x3B, 0);
-}
-
-// 0x8013BC5C
-void FriendsListSendAccept(void) {  // lint:ok callers ignore the result of EventPost
-    EventPost(0x38, 0);
 }
 
 // 0x8013EB1C
@@ -504,11 +255,6 @@ void ClearBattleRequest(void) {
 // 0x80140B04
 BOOL OpponentCancelled(void) {
     return StatusFlags_Test(0x1000);
-}
-
-// 0x80140B0C
-BOOL MatchupTimerIsUp(void) {
-    return StatusFlags_Test(0x2000);
 }
 
 // 0x80140B14

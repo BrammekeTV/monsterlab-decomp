@@ -4,7 +4,6 @@
 
 extern "C" void fn_8010FA48(void);
 
-extern "C" s32 fn_8019555C(u8*);
 extern "C" void StringTable_LoadLanguageFile(u8*, s32, char*);
 extern "C" void CastleSaw_PropMap_Assign(u8*, u8*);
 
@@ -130,13 +129,6 @@ extern "C" u8* fn_801E6570(s32 a3, s32 a4, s32 a5) {
     lbl_805FB8CC = lbl_804CD0C8 + size;
     lbl_805FB8D0 += 1;
     return lbl_804CD0C8;
-}
-
-// 0x8019AD6C
-extern "C" s32 UITextureList_GetCount(u8* a3) {
-    u8* l = *(u8**)(a3 + 4);
-    if (l == 0) return 0;
-    return fn_8019555C(l);
 }
 
 // 0x801EB310

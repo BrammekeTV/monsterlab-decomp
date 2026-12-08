@@ -1623,3 +1623,74 @@ void Welding_UpdateMeterHud(u8* arg0) {
     }
 }
 }
+
+extern "C" {
+void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
+
+void fn_8007A394(u8* a);                // 0x8007A394 (writes the fields at +0, +4, +8, +0x1C, +0x20)
+
+u8* SpikeRecognizer_Construct(u8* p, s32 a4);         // 0x801F9544
+
+extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
+
+f32 fn_8007CFAC(u8* p);   // 0x8007CFAC
+}
+
+extern "C" f32 Welding_GetQuality(void);
+
+extern "C" u32 WeldingGun_ShookThisFrame(u8*);
+
+// 0x80077CC0
+s32 WeldingShakeThisFrame(ScriptCtx* a3) {  // lint:ok the callee is fn_8007C124 in the asm
+    return WeldingGun_ShookThisFrame(*(u8**)((u8*)a3 + 0x10));
+}
+
+// 0x80077CD8
+f32 WeldingQualityLevel(void) {  // lint:ok Welding_GetQuality is fn_80079190 in the asm
+    return Welding_GetQuality();
+}
+
+// 0x80079FC4
+extern "C" f32 Welding_GetScore(u8* a3) {
+    return fn_8007CFAC(*(u8**)(a3 + 0x760));
+}
+
+// 0x8007A29C
+u32 WeldingPS2WeldButtonJustPressed(void) { return 0; }
+
+// 0x8007A2A4
+u32 WeldingPS2WeldButtonReleased(void) { return 0; }
+
+extern "C" {
+// 0x8007AFC4
+// Constructor: base ctor, vtable, then caches 14 float parameters from the lbl_8040D500
+// table (the lookups are stubs that return the table itself).
+void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
+    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
+    *(void**)arg0 = lbl_8035AED8;
+    fn_8007A394(arg0 + 0x264);
+    *(s32*)(arg0 + 0x29C) = 0;
+    *(f32*)(arg0 + 0x298) = 0.0f;
+    SpikeRecognizer_Construct(arg0 + 0x2A0, *(s32*)(gScriptCtx + 0x38));
+    u8* t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    *(f32*)(arg0 + 0x358) = *(f32*)(t + 0x60);
+    *(f32*)(arg0 + 0x35C) = *(f32*)(t + 0x64);
+    *(f32*)(arg0 + 0x360) = *(f32*)(t + 0x68);
+    *(f32*)(arg0 + 0x364) = *(f32*)(t + 0x6C);
+    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    *(f32*)(arg0 + 0x368) = *(f32*)(t + 0x70);
+    *(f32*)(arg0 + 0x36C) = *(f32*)(t + 0x74);
+    *(f32*)(arg0 + 0x370) = *(f32*)(t + 0x78);
+    *(f32*)(arg0 + 0x374) = *(f32*)(t + 0x7C);
+    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    *(f32*)(arg0 + 0x378) = *(f32*)(t + 0x80);
+    *(f32*)(arg0 + 0x37C) = *(f32*)(t + 0x84);
+    *(f32*)(arg0 + 0x380) = *(f32*)(t + 0x88);
+    *(f32*)(arg0 + 0x384) = *(f32*)(t + 0x8C);
+    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    *(f32*)(arg0 + 0x388) = *(f32*)(t + 0x24);
+    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
+    *(f32*)(arg0 + 0x38C) = *(f32*)(t + 0x1C);
+    return arg0;
+}
+}

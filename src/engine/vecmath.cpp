@@ -1074,3 +1074,95 @@ void Vec4RandomUnit(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x8) = nz;
 }
 }
+
+extern f32 lbl_805FF0EC;
+
+extern f32 lbl_805FF0E4;
+
+extern f32 lbl_805FF618;
+
+extern "C" {
+// 0x80144F8C
+// Rotates the matrix rows' column pairs (1,2) of a 3x4 matrix by angle*(pi/2) (rotation about X).
+void Mtx43RotateX(u8* m, f32 angle) {
+    f32 a = 1.5707964f * angle;
+    f32 c = cosf(a);
+    f32 s = sinf(a);
+    f32 m4 = *(f32*)(m + 0x4), m10 = *(f32*)(m + 0x10), m1c = *(f32*)(m + 0x1C);
+    f32 m8 = *(f32*)(m + 0x8), m14 = *(f32*)(m + 0x14), m20 = *(f32*)(m + 0x20);
+    f32 m28 = *(f32*)(m + 0x28), m2c = *(f32*)(m + 0x2C);
+    *(f32*)(m + 0x4)  = c * m4 - s * m8;
+    *(f32*)(m + 0x10) = c * m10 - s * m14;
+    *(f32*)(m + 0x1C) = c * m1c - s * m20;
+    *(f32*)(m + 0x28) = c * m28 - s * m2c;
+    *(f32*)(m + 0x8)  = s * m4 + c * m8;
+    *(f32*)(m + 0x14) = s * m10 + c * m14;
+    *(f32*)(m + 0x20) = s * m1c + c * m20;
+    *(f32*)(m + 0x2C) = s * m28 + c * m2c;
+}
+
+// 0x80145094
+// Rotates a 3x4 matrix by angle*(pi/2) about Y (mixes columns 0 and 2 of rows 0..2 / column 3).
+void Mtx43RotateY(u8* m, f32 angle) {
+    f32 a = 1.5707964f * angle;
+    f32 c = cosf(a);
+    f32 s = sinf(a);
+    f32 m8 = *(f32*)(m + 0x8), m0 = *(f32*)(m + 0x0), mc = *(f32*)(m + 0xC);
+    f32 ns = -s;
+    f32 m14 = *(f32*)(m + 0x14), m20 = *(f32*)(m + 0x20), m18 = *(f32*)(m + 0x18);
+    f32 m24 = *(f32*)(m + 0x24), m2c = *(f32*)(m + 0x2C);
+    *(f32*)(m + 0xC)  = c * mc + s * m14;
+    *(f32*)(m + 0x0)  = c * m0 + s * m8;
+    *(f32*)(m + 0x8)  = ns * m0 + c * m8;
+    *(f32*)(m + 0x18) = c * m18 + s * m20;
+    *(f32*)(m + 0x24) = c * m24 + s * m2c;
+    *(f32*)(m + 0x14) = ns * mc + c * m14;
+    *(f32*)(m + 0x20) = ns * m18 + c * m20;
+    *(f32*)(m + 0x2C) = ns * m24 + c * m2c;
+}
+
+// 0x801451A0
+// Rotates a 3x4 matrix by angle*(pi/2) about Z (mixes columns 0 and 1).
+void Mtx43RotateZ(u8* m, f32 angle) {
+    f32 a = 1.5707964f * angle;
+    f32 c = cosf(a);
+    f32 s = sinf(a);
+    f32 m0 = *(f32*)(m + 0x0), mc = *(f32*)(m + 0xC), m18 = *(f32*)(m + 0x18);
+    f32 m4 = *(f32*)(m + 0x4), m10 = *(f32*)(m + 0x10), m1c = *(f32*)(m + 0x1C);
+    f32 m24 = *(f32*)(m + 0x24), m28 = *(f32*)(m + 0x28);
+    *(f32*)(m + 0x0)  = c * m0 - s * m4;
+    *(f32*)(m + 0xC)  = c * mc - s * m10;
+    *(f32*)(m + 0x18) = c * m18 - s * m1c;
+    *(f32*)(m + 0x24) = c * m24 - s * m28;
+    *(f32*)(m + 0x4)  = s * m0 + c * m4;
+    *(f32*)(m + 0x10) = s * mc + c * m10;
+    *(f32*)(m + 0x1C) = s * m18 + c * m1c;
+    *(f32*)(m + 0x28) = s * m24 + c * m28;
+}
+}
+
+// 0x8014879C
+extern "C" void Vec4SetOnes(u8* a3) {
+    f32 t0 = lbl_805FF0EC;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x8) = t0;
+    *(f32*)(a3 + 0xc) = t0;
+}
+
+// 0x801487B4
+extern "C" void Vec4SetZero(u8* a3) {
+    f32 t0 = lbl_805FF0E4;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x8) = t0;
+    *(f32*)(a3 + 0xc) = t0;
+}
+
+// 0x8016EB0C
+extern "C" void Vec3FromXY(u8* a3, f32 f1, f32 f2) {
+    f32 t0 = lbl_805FF618;
+    *(f32*)(a3 + 0x0) = f1;
+    *(f32*)(a3 + 0x4) = f2;
+    *(f32*)(a3 + 0x8) = t0;
+}

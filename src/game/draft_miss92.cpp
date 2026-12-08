@@ -32,71 +32,16 @@ extern s32  sRendKeepDLs;                // 0x805FB4E0 (keep-display-lists flag)
 extern s32  lbl_805FB4E4;                // 0x805FB4E4 (kept display-list ring start)
 extern s32  sRendKeptDLCount;                // 0x805FB4E8 (kept display-list count)
 extern s32  sRendDLBalance;                // 0x805FB4EC (display-list balance)
-extern s32  lbl_805FB500;                // 0x805FB500
-extern s32  lbl_805FB504;                // 0x805FB504
-extern u8   gGXShadowFlags;                // 0x805FB50C (GX shadow flags byte)
-extern s32  gGXShadowWord;                // 0x805FB514
-extern u8   gCopyFilterPattern[];              // 0x803488F0 (24 byte GX table)
-extern u8   lbl_80348F38[];              // 0x80348F38 (shader overlay dispatch table)
-extern f32  lbl_80376BD8[];              // 0x80376BD8 (3 floats)
 
-extern s32  gViewportWidth;                // 0x805F9234
-extern s32  gViewportHeight;                // 0x805F9238
+extern u8   lbl_80348F38[];              // 0x80348F38 (shader overlay dispatch table)
+
 extern u8*  gSgMem;                // 0x805FB608 (heap object: alloc fn at +0, free fn at +4)
 }
 
-typedef void* (*HeapAllocFn)(u32 size, u32 align, s32 tag, const char* name, u32 extra);
 typedef void  (*HeapFreeFn)(void* p, void* heap);
 typedef void  (*OverlayFn)(void* p);
 
 extern "C" {
-
-// 0x80172F70
-// Allocates a named 0x64+len object, type 0x4C, with identity-ish transform fields (0/1
-// floats), and a normalised direction at +0x2C..+0x34 (zeroed when the dot product is ~0).
-// The stack stores to a local matrix/vector in the original are dead and omitted.
-void* SgLight_Create(s32 a, const void* name) {
-    u8* obj = (u8*)(*(HeapAllocFn*)gSgMem)(strlen((const char*)name) + 0x64, 0x10, 0xD, 0, 0);
-    *(s32*)(obj + 0x0) = 0x4C;
-    strcpy((char*)(obj + 0x60), (const char*)name);
-    *(s16*)(obj + 0x10) = (s16)a;
-    *(s16*)(obj + 0x12) = 0;
-    *(f32*)(obj + 0x54) = 1.0f;
-    *(f32*)(obj + 0x58) = 0.0f;
-    *(f32*)(obj + 0x5C) = 0.0f;
-    *(f32*)(obj + 0x44) = 0.0f;
-    *(f32*)(obj + 0x48) = 0.0f;
-    *(f32*)(obj + 0x4C) = 0.0f;
-    *(f32*)(obj + 0x50) = 0.0f;
-    *(f32*)(obj + 0x20) = 0.0f;
-    *(f32*)(obj + 0x24) = 0.0f;
-    *(f32*)(obj + 0x28) = 0.0f;
-    *(f32*)(obj + 0x38) = 0.0f;
-    *(f32*)(obj + 0x3C) = 0.0f;
-    *(f32*)(obj + 0x40) = 1.0f;
-    *(f32*)(obj + 0x14) = 1.0f;
-    *(f32*)(obj + 0x18) = 0.0f;
-    *(f32*)(obj + 0x1C) = 0.0f;
-    *(s32*)(obj + 0x4) = 0;
-    *(s32*)(obj + 0x8) = 0;
-    *(s32*)(obj + 0xC) = 0;
-    f32 zero = 0.0f;
-    f32 dot = zero * lbl_80376BD8[2] + (zero * lbl_80376BD8[0] + zero * lbl_80376BD8[1]);
-    if (dot <= 0.0001f && dot >= -0.0001f) {
-        *(f32*)(obj + 0x2C) = 0.0f;
-        *(f32*)(obj + 0x30) = 0.0f;
-        *(f32*)(obj + 0x34) = 0.0f;
-    } else {
-        f32 inv = 1.0f / dot;
-        f32 x = *(f32*)(obj + 0x54) * inv;
-        f32 y = *(f32*)(obj + 0x58) * inv;
-        f32 z = *(f32*)(obj + 0x5C) * inv;
-        *(f32*)(obj + 0x2C) = x;
-        *(f32*)(obj + 0x30) = y;
-        *(f32*)(obj + 0x34) = z;
-    }
-    return obj;
-}
 
 // 0x8014E090
 // Finishes the display list being recorded: flushes the unflushed tail, submits it (or queues
@@ -189,87 +134,6 @@ void DisplayList_DrainDeferred(void) {
             RendThreadSubmitDL(&sRendDLRecords[idx], 1);
         }
     }
-}
-
-// 0x8014EAF4
-// Writes the 24-byte table gCopyFilterPattern to the GX BP registers (0x41/0x11 header, then the
-// 0x01..0x04 packed nibble words), a pair of 0xFE masks/0x0F clears, and the 0x43 mode word.
-// The stack copy of the table in the original is dead and omitted.
-void GX_WriteCopyFilterPattern(void) {
-    const u8* t = gCopyFilterPattern;
-    u32 w1 = ((u32)t[4] << 16) | ((u32)t[3] << 12) | (((u32)t[2] << 8) | ((u32)t[0] | ((u32)t[1] << 4)))
-             | (((u32)t[5] << 20) | 0x01000000);
-    u32 w2 = ((u32)t[11] << 20);
-    u32 w3 = ((u32)t[9] << 12);
-    u32 w4 = ((u32)t[8] << 8);
-    u32 w5 = (u32)t[6] | ((u32)t[7] << 4);
-    u32 w6 = ((u32)t[10] << 16) | w3;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)lbl_805FB504 << 2) | 0x41000000 | 0x4B9;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x11;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = w1;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (w6 | (w4 | w5)) | (w2 | 0x02000000);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)t[16] << 16) | ((u32)t[15] << 12) | (((u32)t[14] << 8) | ((u32)t[12] | ((u32)t[13] << 4)))
-                    | (((u32)t[17] << 20) | 0x03000000);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)t[22] << 16) | ((u32)t[21] << 12) | (((u32)t[20] << 8) | ((u32)t[18] | ((u32)t[19] << 4)))
-                    | (((u32)t[23] << 20) | 0x04000000);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFEFFFF00;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x0F000000;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFEFFFF00;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x0F000000;
-    s32 mode = lbl_805FB500 | 0x40;
-    gGXShadowWord = mode;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)mode | 0x43000000;
-    gGXShadowFlags = (u8)(gGXShadowFlags & ~4);
-}
-
-// 0x80156898
-// Sets the GX viewport and scissor to the clamped rectangle (x, y)-(x2, y2) of the video
-// output, and records its size in gViewportWidth / gViewportHeight.
-void Rend_SetViewportScissor(s32 x, s32 y, s32 x2, s32 y2) {
-    s32 w = VideoGetWidth(&gVideo);
-    s32 h = VideoGetHeight(&gVideo);
-    s32 left = x & ~(x >> 31);
-    s32 top = y & ~(y >> 31);
-    if (x2 < left + 1) x2 = left + 1;
-    if (y2 < top + 1) y2 = top + 1;
-    if (x2 > w) x2 = w;
-    if (y2 > h) y2 = h;
-    if (left > x2 - 1) left = x2 - 1;
-    if (top > y2 - 1) top = y2 - 1;
-    s32 rw = x2 - left;
-    s32 rh = y2 - top;
-    f32 halfW = 0.5f * (f32)rw;
-    f32 halfH = -0.5f * (f32)rh;
-    f32 cx = 342.0f + 0.5f * (f32)(x2 + left);
-    f32 cy = 342.0f + 0.5f * (f32)(top + y2);
-    gViewportWidth = rw;
-    gViewportHeight = rh;
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 5;
-    GXWGFifo._u16 = 0x101A;
-    GXWGFifo._f32 = halfW;
-    GXWGFifo._f32 = halfH;
-    GXWGFifo._f32 = 16777216.0f;
-    GXWGFifo._f32 = cx;
-    GXWGFifo._f32 = cy;
-    GXWGFifo._f32 = 16777216.0f;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((((u32)(left + 0x156)) & 0xFFFF) << 12) | (u16)(top + 0x156) | 0x20000000;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((((u32)(x2 + 0x155)) & 0xFFFF) << 12) | (u16)(y2 + 0x155) | 0x21000000;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x5902ACAB;
 }
 
 // 0x801608C8
