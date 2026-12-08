@@ -1,0 +1,100 @@
+# naming_63: names from reading the code/asm (old new  # evidence)
+l2c_802A2D4C l2c_csm_closed  # l2c_csm_execute jump table entry 0 (channel state 0); Bluetooth stack state order
+l2c_802A2FE0 l2c_csm_orig_w4_sec_comp  # l2c_csm_execute jump table entry 1 (channel state 1); Bluetooth stack state order
+l2c_802A3150 l2c_csm_term_w4_sec_comp  # l2c_csm_execute jump table entry 2 (channel state 2); Bluetooth stack state order
+l2c_802A32B8 l2c_csm_w4_l2cap_connect_rsp  # l2c_csm_execute jump table entry 3 (channel state 3); Bluetooth stack state order
+l2c_802A34FC l2c_csm_w4_l2ca_connect_rsp  # l2c_csm_execute jump table entry 4 (channel state 4); Bluetooth stack state order
+l2c_802A36D4 l2c_csm_config  # l2c_csm_execute jump table entry 5 (channel state 5); Bluetooth stack state order
+l2c_802A3A9C l2c_csm_open  # l2c_csm_execute jump table entry 6 (channel state 6); Bluetooth stack state order
+l2c_802A3CF8 l2c_csm_w4_l2cap_disconnect_rsp  # l2c_csm_execute jump table entry 7 (channel state 7); Bluetooth stack state order
+l2c_802A3EDC l2c_csm_w4_l2ca_disconnect_rsp  # l2c_csm_execute jump table entry 8 (channel state 8); Bluetooth stack state order
+rfc_802AA5F8 rfc_mx_sm_state_idle  # rfc_mx_sm_execute jump table entry 0; entries 4-6 are the already named wait_sabme, connected, disc_wait_ua
+rfc_802AA80C rfc_mx_sm_state_wait_conn_cnf  # rfc_mx_sm_execute jump table entry 1; entries 4-6 are the already named wait_sabme, connected, disc_wait_ua
+rfc_802AA9C8 rfc_mx_sm_state_configure  # rfc_mx_sm_execute jump table entry 2; entries 4-6 are the already named wait_sabme, connected, disc_wait_ua
+rfc_802AAAF0 rfc_mx_sm_sabme_wait_ua  # rfc_mx_sm_execute jump table entry 3; entries 4-6 are the already named wait_sabme, connected, disc_wait_ua
+fn_8029C6EC btsnd_hcic_inquiry  # builds HCI command with opcode 0x0401 (Inquiry)
+BTM_8029C794 btsnd_hcic_inq_cancel  # builds HCI command with opcode 0x0402 (Inquiry Cancel; called by BTM_CancelInquiry)
+fn_8029C7F4 btsnd_hcic_per_inq_mode  # builds HCI command with opcode 0x0403 (Periodic Inquiry Mode)
+fn_8029C8B4 btsnd_hcic_create_conn  # builds HCI command with opcode 0x0405 (Create Connection)
+fn_8029C994 btsnd_hcic_disconnect  # builds HCI command with opcode 0x0406 (Disconnect)
+btm_8029CA1C btsnd_hcic_add_SCO_conn  # builds HCI command with opcode 0x0407 (Add SCO Connection)
+btm_8029CAA8 btsnd_hcic_accept_conn  # builds HCI command with opcode 0x0409 (Accept Connection Request)
+btm_8029CB08 btsnd_hcic_reject_conn  # builds HCI command with opcode 0x040A (Reject Connection Request)
+btm_8029CB64 btsnd_hcic_link_key_req_reply  # builds HCI command with opcode 0x040B (Link Key Request Reply; called by btm_sec_link_key_request)
+btm_8029CD04 btsnd_hcic_link_key_neg_reply  # builds HCI command with opcode 0x040C (Link Key Request Negative Reply)
+fn_8029CDA4 btsnd_hcic_pin_code_req_reply  # builds HCI command with opcode 0x040D (PIN Code Request Reply)
+btm_8029CF88 btsnd_hcic_pin_code_neg_reply  # builds HCI command with opcode 0x040E (PIN Code Request Negative Reply)
+btm_8029D028 btsnd_hcic_change_conn_type  # builds HCI command with opcode 0x040F (Change Connection Packet Type; called by btm_set_packet_types)
+btm_8029D0B8 btsnd_hcic_auth_request  # builds HCI command with opcode 0x0411 (Authentication Requested)
+btm_8029D134 btsnd_hcic_set_conn_encrypt  # builds HCI command with opcode 0x0413 (Set Connection Encryption)
+BTM_8029D1C0 btsnd_hcic_rmt_name_req  # builds HCI command with opcode 0x0419 (Remote Name Request)
+BTM_8029D298 btsnd_hcic_rmt_name_req_cancel  # builds HCI command with opcode 0x041A (Remote Name Request Cancel; called by BTM_CancelRemoteDeviceName)
+fn_8029D338 btsnd_hcic_rmt_features_req  # builds HCI command with opcode 0x041B (Read Remote Supported Features)
+fn_8029D3B4 btsnd_hcic_rmt_ver_req  # builds HCI command with opcode 0x041D (Read Remote Version Information)
+fn_8029D430 btsnd_hcic_read_rmt_clk_offset  # builds HCI command with opcode 0x041F (Read Clock Offset)
+btm_8029D4AC btsnd_hcic_setup_esco_conn  # builds HCI command with opcode 0x0428 (Setup Synchronous Connection)
+btm_8029D5A8 btsnd_hcic_accept_esco_conn  # builds HCI command with opcode 0x0429 (Accept Synchronous Connection Request)
+btm_8029D690 btsnd_hcic_reject_esco_conn  # builds HCI command with opcode 0x042A (Reject Synchronous Connection Request)
+btm_8029D6F0 btsnd_hcic_hold_mode  # builds HCI command with opcode 0x0801 (Hold Mode)
+btm_8029D7A4 btsnd_hcic_sniff_mode  # builds HCI command with opcode 0x0803 (Sniff Mode)
+btm_8029D870 btsnd_hcic_exit_sniff_mode  # builds HCI command with opcode 0x0804 (Exit Sniff Mode)
+btm_8029D8F4 btsnd_hcic_park_mode  # builds HCI command with opcode 0x0805 (Park Mode)
+btm_8029D9A8 btsnd_hcic_exit_park_mode  # builds HCI command with opcode 0x0806 (Exit Park Mode)
+fn_8029DA2C btsnd_hcic_switch_role  # builds HCI command with opcode 0x080B (Switch Role)
+fn_8029DADC btsnd_hcic_write_policy_set  # builds HCI command with opcode 0x080D (Write Link Policy Settings)
+btm_8029DB70 btsnd_hcic_reset  # builds HCI command with opcode 0x0C03 (Reset)
+BTM_8029DBCC btsnd_hcic_set_event_filter  # builds HCI command with opcode 0x0C05 (Set Event Filter)
+fn_8029DD88 btsnd_hcic_write_pin_type  # builds HCI command with opcode 0x0C0A (Write PIN Type)
+BTM_8029DDFC btsnd_hcic_read_stored_key  # builds HCI command with opcode 0x0C0D (Read Stored Link Key; called by BTM_ReadStoredLinkKey)
+BTM_8029DE5C btsnd_hcic_write_stored_key  # builds HCI command with opcode 0x0C11 (Write Stored Link Key; called by BTM_WriteStoredLinkKey)
+BTM_8029E01C btsnd_hcic_delete_stored_key  # builds HCI command with opcode 0x0C12 (Delete Stored Link Key; called by BTM_DeleteStoredLinkKey)
+btm_8029E0CC btsnd_hcic_change_name  # builds HCI command with opcode 0x0C13 (Change Local Name (248 byte parameter))
+BTM_8029E20C btsnd_hcic_write_page_tout  # builds HCI command with opcode 0x0C18 (Write Page Timeout; called by BTM_WritePageTimeout)
+BTM_8029E244 btsnd_hcic_write_scan_enable  # builds HCI command with opcode 0x0C1A (Write Scan Enable)
+BTM_8029E274 btsnd_hcic_write_pagescan_cfg  # builds HCI command with opcode 0x0C1C (Write Page Scan Activity)
+BTM_8029E2B8 btsnd_hcic_write_inqscan_cfg  # builds HCI command with opcode 0x0C1E (Write Inquiry Scan Activity)
+btm_8029E2FC btsnd_hcic_write_auth_enable  # builds HCI command with opcode 0x0C20 (Write Authentication Enable)
+fn_8029E370 btsnd_hcic_write_encr_mode  # builds HCI command with opcode 0x0C22 (Write Encryption Mode)
+fn_8029E3E4 btsnd_hcic_write_dev_class  # builds HCI command with opcode 0x0C24 (Write Class of Device)
+fn_8029E428 btsnd_hcic_write_auto_flush_tout  # builds HCI command with opcode 0x0C28 (Write Automatic Flush Timeout)
+fn_8029E46C btsnd_hcic_set_host_buf_size  # builds HCI command with opcode 0x0C33 (Host Buffer Size)
+fn_8029E528 btsnd_hcic_write_link_super_tout  # builds HCI command with opcode 0x0C37 (Write Link Supervision Timeout)
+BTM_8029E5BC btsnd_hcic_write_cur_iac_lap  # builds HCI command with opcode 0x0C3A (Write Current IAC LAP)
+fn_8029E864 btsnd_hcic_set_afh_channels  # builds HCI command with opcode 0x0C3F (Set AFH Host Channel Classification (10 byte map))
+fn_8029EC84 btsnd_hcic_write_inqscan_type  # builds HCI command with opcode 0x0C43 (Write Inquiry Scan Type)
+fn_8029ECB4 btsnd_hcic_write_inquiry_mode  # builds HCI command with opcode 0x0C45 (Write Inquiry Mode)
+fn_8029ECE4 btsnd_hcic_write_pagescan_type  # builds HCI command with opcode 0x0C47 (Write Page Scan Type)
+fn_8029E62C btsnd_hcic_read_local_ver  # builds HCI command with opcode 0x1001 (Read Local Version Information)
+fn_8029E68C btsnd_hcic_read_local_features  # builds HCI command with opcode 0x1003 (Read Local Supported Features)
+btm_8029E6E8 btsnd_hcic_read_buffer_size  # builds HCI command with opcode 0x1005 (Read Buffer Size)
+fn_8029E710 btsnd_hcic_read_bd_addr  # builds HCI command with opcode 0x1009 (Read BD_ADDR)
+BTM_8029E770 btsnd_hcic_get_link_quality  # builds HCI command with opcode 0x1403 (Read Link Quality; called by BTM_ReadLinkQuality)
+BTM_8029E7EC btsnd_hcic_read_rssi  # builds HCI command with opcode 0x1405 (Read RSSI; called by BTM_ReadRSSI)
+BTM_8029ED14 btsnd_hcic_vendor_spec_cmd  # builds an HCI command with opcode and payload from its arguments; called by BTM_VendorSpecificCommand
+fn_8029A738 btu_hcif_send_cmd  # every HCI command builder hands its buffer here; queues it and starts the command timer checked by btu_hcif_cmd_timeout
+BTE_80289DE0 btu_start_timer  # removes the entry from the GKI timer list, sets it and adds it back; called with a timer type and timeout
+BTE_80289E50 btu_stop_timer  # tail call to GKI_remove_from_timer_list for the entry
+rfc_802AC8C4 rfc_send_sabme  # builds RFCOMM frame with control byte 0x3F (SABME with P bit), FCS, rfc_check_send_cmd
+rfc_802AC974 rfc_send_ua  # builds RFCOMM frame with control byte 0x73 (UA with F bit)
+fn_802ACA24 rfc_send_dm  # builds RFCOMM frame with control byte 0x0F (DM), optional F bit
+rfc_802ACAE8 rfc_send_disc  # builds RFCOMM frame with control byte 0x53 (DISC with P bit)
+fn_802ACD30 rfc_send_pn  # builds multiplexer command type 0x81 (parameter negotiation), sent with rfc_send_buf_uih
+BTE_802ACE18 rfc_send_fcon  # builds multiplexer command type 0xA1 (flow control on)
+BTE_802ACE9C rfc_send_fcoff  # builds multiplexer command type 0x61 (flow control off)
+fn_802ACF20 rfc_send_msc  # builds multiplexer command type 0xE1 (modem status command)
+BTE_802AD040 rfc_send_rls  # builds multiplexer command type 0x51 (remote line status); called by rfc_process_rls
+fn_802AD0F0 rfc_send_rpn  # builds multiplexer command type 0x91 (remote port negotiation)
+BTE_802AD20C rfc_send_test  # prepends multiplexer command type 0x21 (test) to the buffer and sends it
+PORT_802AD2B4 rfc_send_credit  # builds UIH frame with control 0xFF carrying one credit byte
+PORT_802AC49C RFCOMM_ParNegReq  # sends the PN command (rfc_send_pn) and starts the port timer; called by PORT_StartCnf
+PORT_802AC5A4 RFCOMM_PortNegReq  # sends the RPN command (rfc_send_rpn) and starts the port timer
+fn_802AC680 RFCOMM_ControlReq  # sends the modem status command (rfc_send_msc) and starts the port timer; called by PORT_ControlInd
+PORT_802AC724 RFCOMM_FlowReq  # stores the flow flag, sends the modem status command and starts the port timer
+PORT_802AC7C8 RFCOMM_LineStatusReq  # sends the RLS command (rfc_send_rls) and starts the port timer
+fn_802AC1A4 rfc_process_fcon  # clears the peer-flow-off flag, answers with rfc_send_fcon, PORT_FlowInd(enable)
+fn_802AC208 rfc_process_fcoff  # sets the peer-flow-off flag, PORT_FlowInd(disable), answers with rfc_send_fcoff
+fn_802AC26C rfc_process_l2cap_congestion  # stores the congested flag, flushes queued commands, PORT_FlowInd on or off
+fn_802AD374 rfc_parse_data  # parses a received RFCOMM frame header and verifies it with rfc_check_fcs
+fn_802AD8E8 rfc_process_mx_message  # parses a multiplexer command and dispatches to rfc_process_pn / msc / rls
+rfc_802AA598 rfc_save_lcid_mcb  # stores the multiplexer pointer in the table slot for L2CAP channel id minus 0x40
+rfc_802AE170 rfc_timer_start  # traces, then btu_start_timer on the multiplexer's timer entry; called by rfc_mx_sm_state_connected
