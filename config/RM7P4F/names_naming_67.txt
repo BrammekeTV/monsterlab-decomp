@@ -1,0 +1,33 @@
+# naming_67: names from reading the code/asm (old new  # evidence)
+fn_80289A54 btu_task  # main stack loop: GKI_read_mbox, routes HCI events, ACL data (l2c_rcv_acl_data path), command timeouts and timer expiries
+fn_802900E4 btm_acl_removed  # finds the ACL entry by address and clears it, notifying the change callback; called by l2cu_release_lcb
+fn_802901A8 btm_acl_device_down  # for every in-use ACL entry calls l2c_link_hci_disc_comp(handle, 3); called by the reset paths
+fn_80290788 BTM_SetDefaultLinkPolicy  # stores the 16-bit default link policy in the control block; called by WUDiInitSub
+fn_80290B54 BTM_SetDefaultLinkSuperTout  # stores the 16-bit default supervision timeout next to the default policy; called by WUDiInitSub
+bta_80290C3C BTM_GetNumAclLinks  # counts the in-use flags of the 4 ACL entries
+fn_80290C98 btm_get_acl_disc_reason_code  # returns the disconnect-reason byte that l2c_link_hci_disc_comp stores; called by hidh_l2cif_disconnect_ind
+btm_80290CA8 BTM_GetHCIConnHandle  # finds the in-use ACL entry by address and returns its handle
+fn_80290DE0 btm_acl_role_changed  # role-change event: updates the link role, then continues pending encryption or supervision-timeout commands
+port_80291030 btm_get_max_packet_size  # picks the largest packet size from the link's packet-type mask; called by port_select_mtu
+fn_802911D0 BTM_AclRegisterForChanges  # stores or clears the ACL change callback, busy if one is already set
+fn_80291680 btm_read_link_quality_complete  # stops the timer and reports the result through the stored callback; sits right after btm_read_rssi_complete with the same shape
+bta_80291798 btm_remove_acl  # sends btsnd_hcic_disconnect for the link of an address; called by WUDiTerminateDevice
+fn_80291CA8 BTM_SecReadDevName  # finds the security record by address and returns its name
+btm_80291D48 btm_sec_alloc_dev  # takes a free security record or the oldest one, memsets it, fills class from BTM_InqDbRead and handle from BTM_GetHCIConnHandle
+fn_80291E68 btm_find_dev_by_handle  # scans the security records for an in-use entry with a matching handle
+fn_80291F20 btm_find_dev  # scans the 16 security records for an in-use entry with a matching address
+btm_80291FA8 btm_find_oldest_dev  # picks the least recently used security record; called by btm_sec_alloc_dev
+fn_802921E0 btm_db_reset  # calls the inquiry and SCO database resets and fails the pending name, RSSI and link-quality callbacks with a device-down status; called by both reset entry points
+fn_80292290 BTM_DeviceReset  # btm_acl_device_down, btm_db_reset, starts the reset timer and sends btsnd_hcic_reset; called by the patch callbacks
+fn_8029293C btm_read_hci_buf_size_complete  # stores the controller buffer sizes, sends the host buffer size, then read-local-version and read-address
+fn_80292A04 btm_read_local_version_complete  # stores the version fields and sends btsnd_hcic_read_local_features
+fn_80292AC0 btm_read_local_features_complete  # derives packet types and supported modes from the feature bits, then btm_sec_dev_reset and scan/inquiry mode setup
+fn_80293074 btm_read_local_name_complete  # stops the timer and passes the name to the stored callback
+fn_80293100 BTM_ReadLocalDeviceAddr  # calls the given callback with the stored local address
+fn_80293140 btm_read_local_addr_complete  # on success stores the 6 address bytes in reverse order
+fn_80293188 BTM_ReadLocalVersion  # copies the five 16-bit version fields, or returns wrong-mode before the device is up
+BTM_80293254 BTM_ReadDeviceClass  # returns the address of the stored class of device
+fn_80293264 BTM_ReadLocalFeatures  # returns the address of the stored feature mask; used by btm_acl_created and BTM_SetPowerMode
+fn_80293274 BTM_RegisterForDeviceStatusNotif  # swaps in the new status callback and returns the old one; called by WUDiInitSub
+fn_80293388 btm_vsc_complete  # clears the pending vendor command callback and calls it with opcode, length and data; called from command complete and status
+fn_802933F4 BTM_RegisterForVSEvents  # stores the vendor event callback, busy if one is already set; called by WUDiInitSub

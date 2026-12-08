@@ -1,0 +1,54 @@
+# naming_65: names from reading the code/asm (old new  # evidence)
+fn_802A2360 L2CA_ConnectReq  # checks BTM_IsDeviceUp, finds or creates the link (l2cu_create_conn) and runs l2c_csm_execute; called by hidh_conn_initiate and rfc_mx_sm_state_idle
+fn_802A2594 L2CA_ConnectRsp  # looks up the channel and runs l2c_csm_execute with the response; called by gap_connect_ind and rfc_mx_sm_state_idle
+fn_802A29F4 L2CA_DataWrite  # looks up the channel, frees the buffer on failure, otherwise l2c_csm_execute with the data; called by rfc_send_buf_uih and the SDP senders
+l2c_802A4038 l2c_enqueue_peer_data  # adds the L2CAP header and queues the buffer on the channel/link queues; called by l2c_csm_config and l2c_csm_open
+fn_802A461C l2c_link_hci_disc_comp  # runs l2c_csm_execute for each channel on the link and re-creates the connection if one is pending
+fn_802A4748 l2c_link_timeout  # on link timer expiry disconnects the channels through l2c_csm_execute or restarts the timer
+l2c_802A49C4 l2c_link_check_send_pkts  # queues the buffer on the link and sends queued segments while the controller has room; called after every l2cu_send_peer_* builder
+fn_802A547C l2c_rcv_acl_data  # finds the link by handle, holds or routes the packet to the signalling handler or to l2c_csm_execute; called by l2c_process_held_packets
+fn_802A57AC process_l2cap_cmd  # parses signalling commands by code and runs l2c_csm_execute, or answers with l2cu_send_peer_cmd_reject / config_rej
+fn_802A621C l2c_process_timeout  # dispatches by timer type to l2c_link_timeout, l2c_csm_execute(timeout) or l2c_process_held_packets
+btm_802A6398 l2cu_allocate_lcb  # finds a free link block, memsets it and copies the address; called by l2c_link_hci_conn_req
+fn_802A646C l2cu_release_lcb  # stops the link timer and frees queued buffers; called by l2c_link_hci_conn_comp
+fn_802A656C l2cu_find_lcb_by_bd_addr  # scans the 4 link blocks for an in-use entry with a matching 6-byte address
+fn_802A65F4 l2cu_find_lcb_by_handle  # scans the 4 link blocks for an in-use entry with a matching handle
+BTE_802A6694 l2cu_build_header  # allocates a buffer and writes the HCI ACL header, L2CAP length, signalling channel id, command code, id and length
+l2c_802A6854 l2cu_send_peer_connect_req  # builds signalling command code 2 (connection request) and sends it; called by l2c_csm_closed
+l2c_802A6918 l2cu_send_peer_connect_rsp  # builds signalling command code 3 (connection response) from the channel's ids, result and status
+fn_802A69F0 l2cu_reject_connection  # builds signalling command code 3 with a zero local channel id and the given result, for a link with no channel
+l2c_802A6AB0 l2cu_send_peer_config_req  # builds signalling command code 4 (configuration request) with the option list
+l2c_802A6DA8 l2cu_send_peer_config_rsp  # builds signalling command code 5 (configuration response) with the option list
+l2c_802A7254 l2cu_send_peer_disc_req  # builds signalling command code 6 (disconnection request) and queues it
+l2c_802A7328 l2cu_send_peer_disc_rsp  # builds signalling command code 7 (disconnection response) and queues it
+fn_802A73E8 l2cu_send_peer_echo_req  # builds signalling command code 8 (echo request) with optional data
+fn_802A7558 l2cu_send_peer_echo_rsp  # builds signalling command code 9 (echo response), clamping the data length to the MTU
+l2c_802A78A4 l2cu_release_ccb  # stops the channel timer, frees held buffers and returns the channel block; called by most l2c_csm_* handlers
+fn_802A7A48 l2cu_find_ccb_by_cid  # indexes the channel table by channel id minus 0x40 and checks in-use and owning link; called by the L2CA_* API
+fn_802A7B00 l2cu_find_rcb_by_psm  # scans the registration table for an in-use entry with a matching PSM; called by L2CA_Deregister
+l2c_802A7BB8 l2cu_process_peer_cfg_req  # called by l2c_csm_config and l2c_csm_open; first of the four config processors, in source order
+l2c_802A7D00 l2cu_process_peer_cfg_rsp  # copies the 24-byte QoS block from the config info into the channel when its present flag is set; called by l2c_csm_config
+l2c_802A7D40 l2cu_process_our_cfg_req  # stores our options and sends btsnd_hcic_write_auto_flush_tout when the flush timeout changes
+l2c_802A7E50 l2cu_process_our_cfg_rsp  # copies the 24-byte QoS block into the channel's other QoS slot when its present flag is set; called by l2c_csm_config
+btm_802A7E90 l2cu_device_reset  # for every in-use link with a valid handle calls l2c_link_hci_disc_comp(handle, 0xFF); called by btm_reset_complete
+PORT_802A941C port_rfc_send_tx_data  # dequeues transmit buffers and sends them with RFCOMM_DataReq; called by PORT_ControlInd, PORT_ControlCnf, PORT_FlowInd
+fn_802A9900 port_find_mcb_dlci_port  # returns the port for a multiplexer and DLCI; called by the PORT_* indications and the RFCOMM_*Req calls
+PORT_802A9954 port_find_dlci_port  # scans the port table for an in-use port without multiplexer matching the DLCI; called by PORT_ParNegInd, PORT_DlcEstablishInd
+PORT_802A99DC port_flow_control_user  # recomputes the transmit flow-off flag from queue size and peer state and returns the flow-control event bits
+fn_802A9A4C port_get_signal_changes  # turns changed modem signal bits into event bits masked by the port's event mask; called by PORT_ControlInd
+PORT_802A9AB4 port_flow_control_peer  # sends rfc_send_credit or RFCOMM_FlowReq depending on the flow mode; called by PORT_DataInd
+fn_802A9C80 rfcomm_l2cap_if_init  # fills the L2CAP callback table with the eight RFCOMM_* handlers (connect, config, disconnect, data, congestion)
+fn_802A9CFC RFCOMM_ConnectInd  # first slot of the callback table: rfc_alloc_multiplexer_channel, then L2CA_ConnectRsp on failure or rfc_mx_sm_execute
+fn_802A9D88 RFCOMM_ConnectCnf  # L2CAP connect confirm: looks up the multiplexer by channel id and runs rfc_mx_sm_execute
+fn_802A9E8C RFCOMM_ConfigInd  # L2CAP config indication: looks up the multiplexer and runs rfc_mx_sm_execute
+fn_802A9F94 RFCOMM_ConfigCnf  # L2CAP config confirm: looks up the multiplexer and runs rfc_mx_sm_execute
+fn_802AA0A0 RFCOMM_DisconnectInd  # answers with L2CA_DisconnectRsp when asked and runs rfc_mx_sm_execute
+fn_802AA1C4 RFCOMM_BufDataInd  # rfc_parse_data, then multiplexer messages, rfc_mx_sm_execute, rfc_send_dm or rfc_port_sm_execute with rfc_inc_credit
+fn_802AA464 RFCOMM_CongestionStatusInd  # looks up the multiplexer and calls rfc_process_l2cap_congestion
+fn_802ABC94 rfc_process_rpn  # handles remote port negotiation: PORT_PortNegInd, rfc_send_rpn, port timers; called by rfc_process_mx_message
+BTE_802AC19C rfc_process_test_rsp  # frees the buffer; called by rfc_process_mx_message
+fn_802ADF90 rfc_alloc_multiplexer_channel  # finds or clears a multiplexer block, copies the address, GKI_init_q, starts its timer
+fn_802AE0E8 rfc_release_multiplexer_channel  # stops the timer, frees queued commands and memsets the block; called by PORT_CloseInd and rfc_mx_sm_state_disc_wait_ua
+fn_802AE1E4 rfc_timer_stop  # traces, then btu_stop_timer on the multiplexer's timer entry
+fn_802AE314 rfc_check_mcb_active  # closes the multiplexer through rfc_mx_sm_execute or restarts its timer when no port uses it; called by port_rfc_closed
+fn_802AE64C rfc_dec_credit  # in credit flow mode decrements the port's credit and sets the transmit flow-off flag at zero; called by rfc_port_sm_opened
