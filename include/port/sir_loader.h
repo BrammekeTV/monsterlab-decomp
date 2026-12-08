@@ -287,7 +287,7 @@ typedef struct SirTexture {
 extern void (*gSirTextureNote)(const void* pixels, const char* name);
 // Optional: called with every converted texture header (SirTexture) the same way; the renderer makes the texture
 // ahead of its first use (port_gfx_d3d11.cpp, PrepTexture).
-extern void (*gSirTexturePrepare)(const void* header);
+extern void (*gSirTexturePrepare)(const void* header, const void* pixels);   // pixels: where the data is now
 #define SIR_TEXTURE_NODE   0x28
 
 typedef struct SirTextureList {   // at image +4 (typed from the data only)

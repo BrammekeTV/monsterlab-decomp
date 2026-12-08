@@ -1163,7 +1163,8 @@ static void PrepWorker(void) {
 }
 
 // The loader's hook (its thread): a converted texture header (SirTexture, host order; the pixels stay in GX layout).
-static void PrepTexture(const void* header) {
+// `pixels`: where its data is now (a level zone is converted before it is copied to the place t->data names).
+static void PrepTexture(const void* header, const void* pixels) {
     const SirTexture* t = (const SirTexture*)header;
     const u32 fmt = t->format, w = t->gxSize[0], h = t->gxSize[1];
     if (!sPrepOn || t->data == NULL || w == 0 || h == 0 || w > 1024 || h > 1024 || fmt == 8 || fmt == 9 || fmt == 10 || fmt > 14) return;
@@ -1175,7 +1176,8 @@ static void PrepTexture(const void* header) {
     if (span > t->dataSize && levels > 1) return;
     if (span > t->dataSize && t->dataSize != 0) return;
     PrepKey k = { t->data, w, h, fmt, levels };
-    std::vector<u8> bytes(t->data, t->data + span);
+    const u8* now = (const u8*)pixels;
+    std::vector<u8> bytes(now, now + span);
     std::lock_guard<std::mutex> lk(sPrepLock);
     sPrepQueue.push_back(std::make_pair(k, std::move(bytes)));
     sPrepWake.notify_one();
