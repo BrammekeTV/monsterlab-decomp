@@ -41,6 +41,13 @@ static char* Trim(char* s) {
 const char* const kPortFilterNames[PORT_FILTER_COUNT] = {"game", "nearest", "bilinear", "2x", "4x", "8x", "16x"};
 
 static s32 Clamp(s32 v, s32 lo, s32 hi) { return v < lo ? lo : v > hi ? hi : v; }
+s32 PortParseWorkers(const char* text) {
+    while (*text == ' ') text++;
+    if (!_strnicmp(text, "auto", 4)) return 0;
+    if (!_strnicmp(text, "off", 3) || !_strnicmp(text, "no", 2)) return PORT_WORKERS_OFF;
+    const s32 n = atoi(text);
+    return n <= 0 ? PORT_WORKERS_OFF : Clamp(n, 1, 8);
+}
 
 BOOL PortSettingsLoad(const char* path, PortSettings* s) {
     FILE* f = fopen(path, "r");
@@ -89,6 +96,7 @@ BOOL PortSettingsLoad(const char* path, PortSettings* s) {
             else if (!strcmp(key, "exposure")) s->exposure = Clamp(atoi(val), 50, 150);
             else if (!strcmp(key, "shadows")) s->shadows = !_stricmp(val, "original") ? PORT_SHADOWS_ORIGINAL : PORT_SHADOWS_SOFT;
             else if (!strcmp(key, "shadow_darkness")) s->shadowDark = Clamp(atoi(val), 20, 100);
+            else if (!strcmp(key, "worker_threads")) s->workerThreads = PortParseWorkers(val);
         } else if (!strcmp(section, "mods")) {
             PortModsAdd(key, atoi(val) != 0);                  // the order of the lines is the load order
         } else if (!strcmp(section, "launcher")) {
@@ -142,10 +150,15 @@ BOOL PortSettingsSave(const char* path, const PortSettings* s) {
     snprintf(cap, sizeof(cap), "%d", s->fpsCap);
     fprintf(f, "; fps_cap: off (a picture per game frame), 30, 60, 120, 144 or any rate, display (the monitor's rate), uncapped\nfps_cap = %s\n\n",
             s->fpsCap > 0 ? cap : s->fpsCap == PORT_FPS_UNCAPPED ? "uncapped" : s->fpsCap == PORT_FPS_DISPLAY ? "display" : "off");
+    char workers[16];
+    if (s->workerThreads == PORT_WORKERS_OFF) strcpy(workers, "off");
+    else if (s->workerThreads <= 0) strcpy(workers, "auto");
+    else snprintf(workers, sizeof(workers), "%d", (int)s->workerThreads);
     fprintf(f, "[graphics]\n; lighting: improved (lit 3D draws without early clipping, tone-mapped) or original (exactly as the Wii)\nlighting = %s\n"
                "; exposure: improved lighting only, percent (50-150)\nexposure = %d\n"
-               "; shadows: soft (blurred, see-through) or original (hard and black, as the Wii); shadow_darkness: soft only, percent (20-100)\nshadows = %s\nshadow_darkness = %d\n\n",
-            s->lighting == PORT_LIGHTING_ORIGINAL ? "original" : "improved", s->exposure, s->shadows == PORT_SHADOWS_ORIGINAL ? "original" : "soft", s->shadowDark);
+               "; shadows: soft (blurred, see-through) or original (hard and black, as the Wii); shadow_darkness: soft only, percent (20-100)\nshadows = %s\nshadow_darkness = %d\n"
+               "; worker_threads: extra threads for vertex decoding and texture making (auto: by the cores; off: none; or 1-8). The game logic always runs on one\nworker_threads = %s\n\n",
+            s->lighting == PORT_LIGHTING_ORIGINAL ? "original" : "improved", s->exposure, s->shadows == PORT_SHADOWS_ORIGINAL ? "original" : "soft", s->shadowDark, workers);
     if (s->gamePath[0]) fprintf(f, "; your Monster Lab disc image (.iso, .wbfs, .rvz) or extracted folder\n[game]\npath = %s\n\n", s->gamePath);
     fprintf(f, "[audio]\nvolume = %d\nmute = %d\n; remote_speaker: also play the sounds the console sends to the Wii Remote's speaker\nremote_speaker = %d\n\n", s->volume, s->mute ? 1 : 0, s->remoteSpeaker ? 1 : 0);
     fprintf(f, "; skip: 1 starts the game at once when monsterlab.exe is started without options, 0 shows the launcher first\n[launcher]\nskip = %d\n\n", s->skipLauncher ? 1 : 0);
@@ -177,7 +190,7 @@ int PortSelfTestSettings(void) {
 
     PortSettings want = {};
     want.width = 2560; want.height = 1440; want.wide = FALSE; want.stretchUi = TRUE; want.vsync = TRUE; want.fullscreen = TRUE;
-    want.volume = 37; want.mute = TRUE; want.renderScale = 150; want.texFilter = PORT_FILTER_AF8; want.fpsCap = PORT_FPS_UNCAPPED; want.msaa = 4; want.remoteSpeaker = FALSE; want.lighting = PORT_LIGHTING_ORIGINAL; want.exposure = 120; want.shadows = PORT_SHADOWS_ORIGINAL; want.shadowDark = 45; want.giveModParts = FALSE; want.skipLauncher = TRUE; want.uiCentred = TRUE; want.noWide3D = TRUE;
+    want.volume = 37; want.mute = TRUE; want.renderScale = 150; want.texFilter = PORT_FILTER_AF8; want.fpsCap = PORT_FPS_UNCAPPED; want.msaa = 4; want.remoteSpeaker = FALSE; want.lighting = PORT_LIGHTING_ORIGINAL; want.exposure = 120; want.shadows = PORT_SHADOWS_ORIGINAL; want.shadowDark = 45; want.giveModParts = FALSE; want.skipLauncher = TRUE; want.uiCentred = TRUE; want.noWide3D = TRUE; want.workerThreads = 3;
     strcpy(want.gamePath, "D:\\My games\\Monster Lab (disc).iso");
     want.dumpTextures = TRUE;
     strcpy(want.dumpDir, "D:\\My dumps");
@@ -191,7 +204,7 @@ int PortSelfTestSettings(void) {
     if (!fails) {
         if (got.width != want.width || got.height != want.height || got.wide != want.wide || got.stretchUi != want.stretchUi ||
             got.vsync != want.vsync || got.fullscreen != want.fullscreen || got.volume != want.volume || got.mute != want.mute || got.renderScale != want.renderScale || got.texFilter != want.texFilter || got.fpsCap != want.fpsCap || got.msaa != want.msaa || got.remoteSpeaker != want.remoteSpeaker || strcmp(got.gamePath, want.gamePath) || got.dumpTextures != want.dumpTextures || strcmp(got.dumpDir, want.dumpDir) ||
-            got.lighting != want.lighting || got.exposure != want.exposure || got.shadows != want.shadows || got.shadowDark != want.shadowDark || got.giveModParts != want.giveModParts || got.skipLauncher != want.skipLauncher || got.uiCentred != want.uiCentred || got.noWide3D != want.noWide3D) {
+            got.lighting != want.lighting || got.exposure != want.exposure || got.shadows != want.shadows || got.shadowDark != want.shadowDark || got.giveModParts != want.giveModParts || got.skipLauncher != want.skipLauncher || got.uiCentred != want.uiCentred || got.noWide3D != want.noWide3D || got.workerThreads != want.workerThreads) {
             PortLog("selftest settings: read back %dx%d wide %d stretch %d vsync %d fullscreen %d volume %d mute %d",
                     got.width, got.height, got.wide, got.stretchUi, got.vsync, got.fullscreen, got.volume, got.mute);
             fails++;

@@ -675,6 +675,14 @@ that decodes it and creates the Direct3D texture; the renderer takes it only whe
 made from (otherwise it decodes as before, so the picture is the same). Textures with a palette, the streamed ones of
 `shared_texture.sir` and mod replacements take the old way. `PORT_NO_TEXTURE_PREP=1` turns it off.
 
+Threads. The game's own threads (the main loop, its render thread, the loaders) run one at a time under the port's scheduler, as
+on the Wii, so a run is the same every time; the render thread interprets the GX FIFO and draws while it holds the game lock.
+Vertex decoding is shared out: the draw thread queues each draw's vertices, and worker threads decode the queue with it before
+the vertex buffer is unmapped and before the FIFO run ends (so the game never changes vertex data while it is read, and the bytes
+are the same as with one thread). `[graphics] worker_threads` in `monsterlab.ini` (Settings > Graphics: Worker threads), or
+`PORT_WORKER_THREADS`: `auto` (default: up to 2, when the PC has more than 3 cores), `off` (no extra threads at all, the
+textures made ahead included), or 1-8. The game logic always runs on one thread.
+
 On a PC with a monitor, run from the repository folder (the disc in `orig/` as usual), one scenario after the other with nothing else running:
 
 ```powershell

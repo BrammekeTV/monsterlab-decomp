@@ -24,6 +24,8 @@
 #include <condition_variable>
 #include <deque>
 #include <thread>
+#include <atomic>
+#pragma comment(lib, "Synchronization.lib")       // WaitOnAddress
 #include <unordered_map>
 #include <string>
 #include <vector>
@@ -1757,7 +1759,9 @@ static u8* VbReserve(u32 bytes) {
     return at;
 }
 // Ends the open queue before it is drawn; FALSE when its vertices are lost.
+static void DecFlush(void);
 static BOOL VbClose(void) {
+    DecFlush();
     if (!sVbMap) return FALSE;
     if (!sVbLost) sCtx->Unmap(sVb, 0);
     sVbMap = NULL;
@@ -1776,8 +1780,10 @@ struct DecPlan {
     BOOL made, hasPos;
 };
 static DecPlan sPlan;
+static BOOL sPlanMade, sPlanMoved;                         // MakePlan made sPlan again; sPlan changed since the decoders' copy
 static void MakePlan(const PortGxLayout* L, const u32* active, u32 nActive) {
     DecPlan& p = sPlan;
+    sPlanMade = TRUE;
     p.layout = *L; p.made = TRUE; p.nap = 0; p.flags = 0; p.hasPos = FALSE; p.nzero = 0;
     p.pmOff = L->attr[0].mode ? L->attr[0].offset : ~0u;
     // (`active` leaves out array attributes with no array: those are in the layout but not in the vertex)
@@ -1799,6 +1805,129 @@ static void MakePlan(const PortGxLayout* L, const u32* active, u32 nActive) {
     }
 }
 
+// Decoding a GX draw's vertices (the GPU path): the per-vertex flags and records, then each attribute for a few
+// vertices at a time, so the writes stay close together as the write-combined memory of the vertex buffer wants them.
+static void DecRun(const DecPlan& plan, const u8* data, u8* o, u32 count, u32 rec, u32 tmVtx, u32 stride) {
+    const PortGxLayout* L = &plan.layout;
+    const u32 pmOff = plan.pmOff, fl = plan.flags, nzero = plan.nzero, nap = plan.nap;
+    for (u32 left = count; left; ) {
+        const u32 part = left < 8 ? left : 8;
+        u8* v = o;
+        const u8* d0 = data;
+        for (u32 n = 0; n < part; n++, d0 += L->size, v += stride) {
+            u32 vfl = pmOff != ~0u ? fl | (d0[pmOff] & 63u) << 16 : fl, vrec = rec;
+            if (tmVtx) {
+                if (tmVtx & 1) vrec |= (d0[L->attr[1].offset] & 63u) << 20;
+                if (tmVtx & 2) vrec |= (d0[L->attr[2].offset] & 63u) << 26;
+                if (tmVtx & 4) vfl |= (d0[L->attr[3].offset] & 63u) << 22;
+            }
+            memcpy(v + 12, &vrec, 4); memcpy(v + 28, &vfl, 4);
+        }
+        for (u32 k = 0; k < nap; k++) {
+            const DecAttr& q = plan.ap[k];
+            q.fn(data + q.off, L->size, part, q.base, q.arrStride, q.scale, o + q.dst, stride);
+        }
+        if (nzero) for (u32 n = 0; n < part; n++) for (u32 z = 0; z < nzero; z++) memset(o + (size_t)n * stride + plan.zero[z], 0, 4);
+        left -= part; data += (size_t)part * L->size; o += (size_t)part * stride;
+    }
+}
+
+// Decode workers ([graphics] worker_threads, PORT_WORKER_THREADS; 0 turns them off). The draw thread queues each draw's
+// decoding (DecQueue) and the workers and the draw thread do the queue together before the vertex buffer is unmapped
+// (VbClose) and before the FIFO run ends (Hold): the game cannot change the vertex data while it is read, and the
+// bytes written are the same as when the draw thread decodes alone. The game itself stays on one thread.
+struct DecJob { u32 plan; const u8* data; u8* out; u32 count, rec, tmVtx, stride; };
+static std::vector<DecPlan> sDecPlans;                      // the plans the queued jobs use (one per change)
+static std::vector<DecJob>  sDecJobs;
+static u32                  sDecVerts;                      // vertices queued
+static u32                  sDecWorkers;                    // started
+static std::atomic<u32>     sDecGen{0}, sDecNext{0}, sDecDone{0}, sDecBusy{0}, sDecOpen{0};   // sDecOpen: the generation being worked on, 0 none
+static std::atomic<bool>    sDecQuit{false};
+static u64                  sDecRuns, sDecShared;           // runs of the queue; those the workers helped with
+static const u32            kDecChunk = 16;                 // jobs taken at a time
+static void DecTake(void) {
+    const u32 n = (u32)sDecJobs.size();
+    for (;;) {
+        const u32 a = sDecNext.fetch_add(kDecChunk);
+        if (a >= n) return;
+        const u32 b = a + kDecChunk < n ? a + kDecChunk : n;
+        for (u32 i = a; i < b; i++) { const DecJob& j = sDecJobs[i]; DecRun(sDecPlans[j.plan], j.data, j.out, j.count, j.rec, j.tmVtx, j.stride); }
+        sDecDone.fetch_add(b - a);
+    }
+}
+static void DecWorker(void) {
+    u32 seen = sDecGen.load();
+    for (;;) {
+        u32 g;
+        for (int spin = 0; (g = sDecGen.load(std::memory_order_acquire)) == seen && spin < 1000; spin++) _mm_pause();
+        while ((g = sDecGen.load(std::memory_order_acquire)) == seen) {
+            if (sDecQuit.load()) return;
+            WaitOnAddress(&sDecGen, &seen, sizeof(seen), 50);
+        }
+        seen = g;
+        sDecBusy.fetch_add(1);
+        if (sDecOpen.load() == g) DecTake();                // (a worker that comes late leaves the next queue alone)
+        sDecBusy.fetch_sub(1);
+    }
+}
+static u32 DecWorkerCount(void) {
+    s32 want = gPortSettings.workerThreads;                 // 0 automatic, PORT_WORKERS_OFF none, else that many
+    if (const char* e = getenv("PORT_WORKER_THREADS")) want = PortParseWorkers(e);
+    if (want == PORT_WORKERS_OFF) return 0;
+    if (want == 0) {                                        // automatic: the cores the game and draw threads leave
+        const u32 cores = std::thread::hardware_concurrency();
+        want = cores > 3 ? (s32)cores - 3 : 0;
+        if (want > 2) want = 2;                         // (a third and fourth helped no more in battle)
+    }
+    return want > 8 ? 8u : (u32)want;
+}
+// FALSE when the extra threads are turned off ([graphics] worker_threads = off, PORT_WORKER_THREADS=off).
+static BOOL PortWorkersWanted(void) {
+    s32 want = gPortSettings.workerThreads;
+    if (const char* e = getenv("PORT_WORKER_THREADS")) want = PortParseWorkers(e);
+    return want != PORT_WORKERS_OFF;
+}
+static void DecStart(void) {
+    sDecWorkers = DecWorkerCount();
+    for (u32 i = 0; i < sDecWorkers; i++) std::thread(DecWorker).detach();
+    PortLog("gfx: %u vertex decode worker thread(s)", sDecWorkers);
+}
+// Runs the queued decoding; after it the vertex data the queue points at may change.
+static void DecFlush(void) {
+    if (sDecJobs.empty()) return;
+    const u64 t = Tsc();
+    // small queues are not worth waking anyone for
+    if (!sDecWorkers || sDecVerts < 384) {
+        for (const DecJob& j : sDecJobs) DecRun(sDecPlans[j.plan], j.data, j.out, j.count, j.rec, j.tmVtx, j.stride);
+    } else {
+        sDecNext.store(0); sDecDone.store(0);
+        u32 g = sDecGen.load() + 1;
+        if (!g) g = 1;
+        sDecOpen.store(g);
+        sDecGen.store(g);
+        WakeByAddressAll(&sDecGen);
+        DecTake();
+        const u32 n = (u32)sDecJobs.size();
+        while (sDecDone.load() != n) _mm_pause();
+        sDecOpen.store(0);                                  // then every worker still inside is out before the queue changes
+        while (sDecBusy.load()) _mm_pause();
+        sDecShared++;
+    }
+    sDecRuns++;
+    sDecJobs.clear(); sDecVerts = 0;
+    sFrame.decodeTsc += Tsc() - t;
+}
+static void DecQueue(const u8* data, u8* o, u32 count, u32 rec, u32 tmVtx, u32 stride) {
+    if (!sDecWorkers) { DecRun(sPlan, data, o, count, rec, tmVtx, stride); return; }
+    if (sPlanMoved || sDecPlans.empty() || sDecJobs.empty()) {
+        if (sDecJobs.empty()) sDecPlans.clear();
+        sDecPlans.push_back(sPlan);
+        sPlanMoved = FALSE;
+    }
+    sDecJobs.push_back(DecJob{(u32)sDecPlans.size() - 1, data, o, count, rec, tmVtx, stride});
+    sDecVerts += count;
+}
+
 // The vertices and indices of one GX draw, added to the open batch (DrawPrims has set that up or found it unchanged).
 struct DrawSrc { const PortGxLayout* L; const u8* data; const u8* const* arrBase; const u32* arrStride; const BOOL* arrBe; const u32* active; u32 nActive; };
 static void AppendDraw(const DrawSrc& d, u32 prim, u32 count, BOOL gpu, u32 rec, u32 tmVtx, u32 stride) {
@@ -1818,40 +1947,22 @@ static void AppendDraw(const DrawSrc& d, u32 prim, u32 count, BOOL gpu, u32 rec,
             if (!sPlan.made || present != sPresent || memcmp(&sPlan.layout, L, sizeof(*L))) { MakePlan(L, active, nActive); sPresent = present; }
             DecPlan& plan = sPlan;
             const u32 nap = plan.nap;
+            BOOL moved = sPlanMade;                             // a new plan, or arrays elsewhere: the decoders get a new copy
+            sPlanMade = FALSE;
             for (u32 k = 0; k < nap; k++) {                     // where the arrays are this time, and their byte order
                 DecAttr& q = plan.ap[k];
-                q.base = arrBase[q.arr]; q.arrStride = arrStride[q.arr];
-                q.fn = q.mode >= 2 && !arrBe[q.arr] ? q.fnLe : q.fnBe;
+                const u8* b = arrBase[q.arr]; const u32 st = arrStride[q.arr];
+                const DecFn fn = q.mode >= 2 && !arrBe[q.arr] ? q.fnLe : q.fnBe;
+                if (q.base != b || q.arrStride != st || q.fn != fn) { q.base = b; q.arrStride = st; q.fn = fn; moved = TRUE; }
             }
+            if (moved) sPlanMoved = TRUE;
             // The shader reads only what the flags say is there: the rest of a vertex is not written.
             if (!plan.hasPos) {                                 // no position: nothing is drawn (as on the CPU path)
                 memset(o, 0, (size_t)count * stride);
                 const u32 none = 0x80000000u;
                 for (u32 n = 0; n < count; n++) memcpy(o + (size_t)n * stride + 28, &none, 4);
             } else {
-                const u32 pmOff = plan.pmOff, fl = plan.flags, nzero = plan.nzero;
-                // A few vertices at a time, attribute by attribute: the writes stay close together, as the
-                // write-combined memory of the vertex buffer wants them.
-                for (u32 left = count; left; ) {
-                    const u32 part = left < 8 ? left : 8;
-                    u8* v = o;
-                    const u8* d0 = data;
-                    for (u32 n = 0; n < part; n++, d0 += L->size, v += stride) {
-                        u32 vfl = pmOff != ~0u ? fl | (d0[pmOff] & 63u) << 16 : fl, vrec = rec;
-                        if (tmVtx) {
-                            if (tmVtx & 1) vrec |= (d0[L->attr[1].offset] & 63u) << 20;
-                            if (tmVtx & 2) vrec |= (d0[L->attr[2].offset] & 63u) << 26;
-                            if (tmVtx & 4) vfl |= (d0[L->attr[3].offset] & 63u) << 22;
-                        }
-                        memcpy(v + 12, &vrec, 4); memcpy(v + 28, &vfl, 4);
-                    }
-                    for (u32 k = 0; k < nap; k++) {
-                        const DecAttr& q = plan.ap[k];
-                        q.fn(data + q.off, L->size, part, q.base, q.arrStride, q.scale, o + q.dst, stride);
-                    }
-                    if (nzero) for (u32 n = 0; n < part; n++) for (u32 z = 0; z < nzero; z++) memset(o + (size_t)n * stride + plan.zero[z], 0, 4);
-                    left -= part; data += (size_t)part * L->size; o += (size_t)part * stride;
-                }
+                DecQueue(data, o, count, rec, tmVtx, stride);
             }
         } else for (u32 n = 0; n < count; n++, o += stride) memcpy(o, &sVerts[n], stride);
         sFrame.decodeTsc += Tsc() - tscVerts;
@@ -2990,7 +3101,7 @@ static void Copy(const PortGx* g, u32 control) {
     sTotalCopy += __rdtsc() - t;
 }
 // Nests with the lock each draw and copy takes (GfxLock: a nested take is no atomic operation).
-static void Hold(BOOL on) { if (on) sGfxLock.lock(); else sGfxLock.unlock(); }
+static void Hold(BOOL on) { if (on) sGfxLock.lock(); else { DecFlush(); sGfxLock.unlock(); } }
 static const PortGxBackend kBackend = {Draw, Copy, LoadTlut, Hold};
 
 BOOL PortGfxStart(BOOL window) {
@@ -3156,7 +3267,8 @@ BOOL PortGfxStart(BOOL window) {
     sDev->CreateSamplerState(&smp, &sLinearClamp);
     u32 white = 0xFFFFFFFF;
     sWhite = MakeTexture(&white, 1, 1);
-    if (!getenv("PORT_NO_TEXTURE_PREP")) {                   // textures made ahead of time on a worker (PORT_NO_TEXTURE_PREP=1: off)
+    DecStart();
+    if (!getenv("PORT_NO_TEXTURE_PREP") && PortWorkersWanted()) {   // textures made ahead of time on a worker (PORT_NO_TEXTURE_PREP=1: off)
         sPrepOn = TRUE;
         std::thread(PrepWorker).detach();
         gSirTexturePrepare = PrepTexture;
@@ -3178,6 +3290,7 @@ const char* PortGfxStatsText(char* buf, u32 n) {
     if (sStarted) PortLog("gfx draws on the fast path (no register written since the draw before): %u", sFastHits);
     if (sStarted) PortLog("gfx shaders: %u compiled, %u read from the cache on disk", sShaderCompiles, sShaderHits);
     if (sStarted && sPrepOn) PortLog("gfx textures made ahead of time: %u, used %u", sPrepMade, sPrepHits);
+    if (sStarted && sDecWorkers) { sDecQuit = true; PortLog("gfx vertex decoding: %llu queue runs, %llu shared with the %u workers", sDecRuns, sDecShared, sDecWorkers); }
     if (sStarted) PortLog("gfx record ring: %u segment changes, %u records started exactly at a segment end (each was a write without a GPU wait, or past the buffer, before the fix)", sRecWraps, sRecExactFits);
     if (sStarted) PortLog("gfx soft shadows: %u composites, %u shown frames", sShadowComposites, sGfxStats.presents);
     if (sStarted) PortLog("gfx copy time: flush %.1f s, resolve %.1f s, blit %.1f s", sTotalFlush / (double)Ticks_freq(), sTRes / (double)Ticks_freq(), sTBlit / (double)Ticks_freq()); if (sStarted) PortLog("gfx new textures %u: %.1f s, rtv %.1f s", sNewTex, sTNew / (double)Ticks_freq(), sTRtv / (double)Ticks_freq()); PortLog("gfx tex/display part %.1f s, clear+present %.1f s; disp %.1f", sTMk / (double)Ticks_freq(), sTPres / (double)Ticks_freq(), sTDisp / (double)Ticks_freq(), sTPres / (double)Ticks_freq());

@@ -369,6 +369,13 @@ static void PageDisplay(void) {
         int sd = sEdit.shadowDark;
         if (ImGui::SliderInt("Shadow darkness", &sd, 20, 100, "%d%%")) sEdit.shadowDark = gPortSettings.shadowDark = sd;
     }
+    static const char* const kWorkers[10] = {"Off", "Automatic", "1", "2", "3", "4", "5", "6", "7", "8"};
+    int wi = sEdit.workerThreads == PORT_WORKERS_OFF ? 0 : sEdit.workerThreads <= 0 ? 1 : sEdit.workerThreads + 1;
+    if (ImGui::BeginCombo("Worker threads (restart)", kWorkers[wi])) {
+        for (int k = 0; k < 10; k++)
+            if (ImGui::Selectable(kWorkers[k], k == wi)) sEdit.workerThreads = gPortSettings.workerThreads = k == 0 ? PORT_WORKERS_OFF : k == 1 ? 0 : k - 1;
+        ImGui::EndCombo();
+    }
     b = gPortOverlayOn != 0;
     if (ImGui::Checkbox("Stats overlay (F3)", &b)) gPortOverlayOn = b;
 }

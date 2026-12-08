@@ -279,7 +279,11 @@ typedef struct PortSettings {
     BOOL skipLauncher;        // start the game at once, without the launcher ([launcher] skip; --no-launcher for one run)
     BOOL uiCentred;           // 16:9 only: narrow every 2D element about the middle, none kept at the screen's sides ([display] ui_edges = 0, --ui-centred)
     BOOL noWide3D;            // 16:9 only: 3D views with a 4:3 perspective stretch as on the console instead of widening ([display] wide_3d = 0, --no-wide-3d)
+    s32  workerThreads;       // extra threads for the renderer's vertex decoding and texture making: 0 automatic (by the cores), PORT_WORKERS_OFF none,
+                              // else that many ([graphics] worker_threads = auto / off / N, PORT_WORKER_THREADS); the game logic stays on one thread
 } PortSettings;
+#define PORT_WORKERS_OFF (-1)
+s32 PortParseWorkers(const char* text);   // "auto" 0, "off" PORT_WORKERS_OFF, a number (0 is off too) that many, at most 8
 enum { PORT_LIGHTING_ORIGINAL = 0, PORT_LIGHTING_IMPROVED = 1 };
 enum { PORT_SHADOWS_ORIGINAL = 0, PORT_SHADOWS_SOFT = 1 };
 extern PortSettings gPortSettings;
