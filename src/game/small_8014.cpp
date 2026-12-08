@@ -10,7 +10,7 @@ extern "C" {
 extern "C" {
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
-void  fn_802E9CBC(s32 counter);                                 // 0x802E9CBC
+void  DWC_CloseAllConnectionsHard(s32 counter);                                 // 0x802E9CBC
 BOOL  StatusFlags_Test(s32 flags);                                   // 0x801F56FC
 void  StatusFlags_Clear(s32 flags);                                   // 0x801F5714
 void  ScriptCtx_RequestResume(u8* p, s32 a2);                               // 0x8000B964
@@ -49,7 +49,7 @@ void KillMatchConnection(void) {
     OSLockMutex(gConnectionLock);
     s32 count = gConnectionNesting;
     gConnectionNesting = count + 1;
-    fn_802E9CBC(count);
+    DWC_CloseAllConnectionsHard(count);
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting = gConnectionNesting - 1;
 }

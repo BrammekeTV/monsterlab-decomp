@@ -34,7 +34,7 @@ void  fn_801F5814(s32 a);                                       // 0x801F5814
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                       // 0x8023A68C
 
-void  fn_802E9CBC(s32 counter);                                 // 0x802E9CBC
+void  DWC_CloseAllConnectionsHard(s32 counter);                                 // 0x802E9CBC
 
 extern u8    gGame[];             // 0x803B53A0
 
@@ -181,7 +181,7 @@ void fn_8013A4A0(s32 hi, s32 lo) {
     OSLockMutex(gConnectionLock);
     s32 counter = gConnectionNesting;
     gConnectionNesting = counter + 1;
-    fn_802E9CBC(counter);
+    DWC_CloseAllConnectionsHard(counter);
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting = gConnectionNesting - 1;
 }

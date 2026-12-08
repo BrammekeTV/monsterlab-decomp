@@ -2363,7 +2363,7 @@ s32    fn_802E9EE0(void);                                           // 0x802E9EE
 
 u8     fn_802E9F3C(void);                                           // 0x802E9F3C
 
-s32    fn_802F79BC(u8 idx, u8* buf, s32 size);                      // 0x802F79BC
+s32    DWC_SetRecvBuffer(u8 idx, u8* buf, s32 size);                      // 0x802F79BC
 
 s32    fn_8033ADCC(s32* out);                                       // 0x8033ADCC (time)
 
@@ -2402,7 +2402,7 @@ void NetSession_Start(s32 arg0, s32 arg1) {
             if (i != (s32)fn_802E9F3C()) {
                 u8* buf = lbl_803F1068 + off;
                 off += 0x1000;
-                fn_802F79BC((u8)i, buf, 0x1000);
+                DWC_SetRecvBuffer((u8)i, buf, 0x1000);
             }
             i++;
         }

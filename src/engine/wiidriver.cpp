@@ -22,7 +22,7 @@ extern u8  lbl_805FBB60;
 
 u32   OSGetBusClock(void);                                      // *(u32*)0x800000F8
 
-void  fn_802E93CC(void);                                        // 0x802E93CC
+void  DWC_ProcessFriendsMatch(void);                                        // 0x802E93CC
 
 void  OSLockMutex(u8* p);                                       // 0x8023A5B0
 
@@ -80,7 +80,7 @@ s32   fn_802E9EE0(void);                                                // 0x802
 
 u8    fn_802E9F3C(void);                                                // 0x802E9F3C
 
-void  fn_802F78A0(u8 slot, s32 a, s32 b);                               // 0x802F78A0
+void  DWC_SendUnreliable(u8 slot, s32 a, s32 b);                               // 0x802F78A0
 
 extern s32  lbl_805FB9E4;               // 0x805FB9E4 (counter)
 
@@ -88,7 +88,7 @@ void    DWC_ClearError(void);
 
 s32     fn_802E925C(void);
 
-void    fn_802E9CBC(s32 counter);
+void    DWC_CloseAllConnectionsHard(s32 counter);
 
 void    fn_802E4A90(void);
 
@@ -108,7 +108,7 @@ void fn_801F5540(void);                                                     // 0
 
 s32 fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);                     // 0x802E6528
 
-s32 fn_802EB534(void);                                                      // 0x802EB534
+s32 DWC_CancelMatching(void);                                                      // 0x802EB534
 
 extern s32 lbl_805FB994;                                                    // 0x805FB994
 
@@ -298,7 +298,7 @@ s32 WiiDriver_ThreadMain(u8* arg0, s32 arg_sp0) {
         OSLockMutex(gConnectionLock);
         gConnectionNesting += 1;
         if (lbl_805FBB6C != 0 && *(s32*)(arg0 + 0xB4) > 0) {
-            fn_802E93CC();
+            DWC_ProcessFriendsMatch();
             *(s32*)(arg0 + 0xB4) = 0;
         }
         OSUnlockMutex(gConnectionLock);
@@ -345,7 +345,7 @@ void* WiiDriver_Construct(void* self) {
 }
 
 // 0x80208180
-// Calls fn_802F78A0 for every slot below fn_802E9EE0 except the slot from fn_802E9F3C, counting each call in
+// Calls DWC_SendUnreliable for every slot below fn_802E9EE0 except the slot from fn_802E9F3C, counting each call in
 // lbl_805FB9E4. Skipped entirely when virtual slot 0x5C returns nonzero. Always returns 0.
 s32 WiiDriver_SendToPeers(u8* arg0, s32 arg1, s32 arg2) {
     s32 i;
@@ -353,7 +353,7 @@ s32 WiiDriver_SendToPeers(u8* arg0, s32 arg1, s32 arg2) {
     if ((*(s32 (**)(u8*))(*(u8**)arg0 + 0x5C))(arg0) == 0) {
         for (i = 0; i < fn_802E9EE0(); i++) {
             if (i != (s32)fn_802E9F3C()) {
-                fn_802F78A0((u8)i, arg1, arg2);
+                DWC_SendUnreliable((u8)i, arg1, arg2);
                 lbl_805FB9E4 += 1;
             }
         }
@@ -462,7 +462,7 @@ void WiiDriver_Shutdown(u8* arg0) {
     lbl_805FBB6C = 0;
     OSUnlockMutex(gConnectionLock);
     DWC_ClearError();
-    fn_802E9CBC(fn_802E925C());
+    DWC_CloseAllConnectionsHard(fn_802E925C());
     fn_802E4A90();
     SOCleanup();
     SOFinish();
@@ -656,7 +656,7 @@ extern "C" u32 WiiDriver_GetErrorState(s32 a3, u8* a4, u8* a5) {
 
 extern "C" {
 // 0x80208C1C
-// Takes the lock gConnectionLock when the byte at +0xB0 is 0, runs fn_802E9CBC on the result of fn_802EB534,
+// Takes the lock gConnectionLock when the byte at +0xB0 is 0, runs DWC_CloseAllConnectionsHard on the result of DWC_CancelMatching,
 // releases the lock if it was taken, sends a zeroed two-word block to fn_802E6528, and clears two globals.
 void WiiDriver_CloseConnections(u8* p) {
     s32 took = 0;
@@ -665,7 +665,7 @@ void WiiDriver_CloseConnections(u8* p) {
         OSLockMutex(gConnectionLock);
         took = 1;
     }
-    fn_802E9CBC(fn_802EB534());
+    DWC_CloseAllConnectionsHard(DWC_CancelMatching());
     if (took != 0) {
         OSUnlockMutex(gConnectionLock);
     }
