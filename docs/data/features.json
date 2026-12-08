@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "23:42",
+   "text": "At 16:9 the battle attack menu now sits fully against the right edge, with its frame, attack info, part bar and link moving together (#574). The mod tool's 3D view is much faster: it draws on the graphics card and only redraws when something changes (#570). The mod tool can now decode every file in a mod into readable fields and write it back byte for byte (#571). Naming batches 76 to 81 named 208 library functions, among them the network, video and HOME menu libraries (#569)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "22:41",
    "text": "Tidying the lab: every function now has one signature everywhere it is declared, checked against the original code, and 90 more functions moved into their system files (#567)."
   },
