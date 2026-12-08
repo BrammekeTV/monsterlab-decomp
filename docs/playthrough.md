@@ -178,6 +178,12 @@ load messages, never from pictures.
 | zigdome | Zig's thanks at the dome (`AddJournalEntry`), then LEFT, LEFT, UP to `map node -210920438` |
 | sonderbar | Dr. Sonderbar's talk: the quest to find her ends (`EndQuest`) and she asks for tree samples |
 | samples | Yes: the tree samples quest starts (`StartQuest`, counter 0/5) |
+| shrub1, shrub2 | down to the first tree and east to the second: Shrub Shakedown (below), tree samples 1/5 and 2/5 |
+| ivor, bugmash5 | south to Ivor's talk; the moving challenge, Bug Mashing, on the way on |
+| shrub3 | the third tree: sample 3/5; a journal entry and a new quest level |
+| bugmash6, sonderbar2 | Bug Mashing again on the way back; Dr. Sonderbar wants five samples |
+| ivortrap | Ivor's trap: a battle, won by the battle driver; results, Field Repair |
+| handin | Dr. Sonderbar takes the samples: back in the castle's Command Room, the quest ends (`EndQuest`), on to the Bio-Chamber |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
@@ -193,6 +199,13 @@ jaw before the arms). It writes the action and limb into the fighter's choice (+
 which a script can not see). It prints `[state] frame N: battle result: victory` (or `defeat`) when the battle is over, which the
 stage's marker waits for. `PORT_BATTLE_LOG=1` prints each round's numbers (the sides' action, limb, energy and limb hit points, our
 usable cards) and the driver's decision. Any change to the driver changes the rounds, so the frames of every later stage move.
+
+### Shrub Shakedown
+
+The tree challenge needs two things at once: the remote swung to shake items down (scripted as `RSTROKE`) and the Nunchuk
+stick to move the catcher under them. The items are random, so in a `driver` window the driver also steers the stick: it
+heads for the lowest item it can still reach and dodges the one kind that stuns the catcher. Only three trees can be
+reached; the third sample leads on to Ivor's trap, which ends the quest.
 
 ## Reading a failure
 
