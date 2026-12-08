@@ -66,11 +66,11 @@ void   FileStream_Close(u8* file);                                         // 0x
 
 s32    FileStream_GetSize(u8* file);                                         // 0x80146A58
 
-void   fn_802C8AB4(u8* p);                                            // 0x802C8AB4
+void   HBMCreate(u8* p);                                            // 0x802C8AB4
 
-void   fn_802C8DE4(s32 v);                                            // 0x802C8DE4
+void   HBMSetAdjustFlag(s32 v);                                            // 0x802C8DE4
 
-void   fn_802C8E00(u8* a, u8* buf, s32 size);                         // 0x802C8E00
+void   HBMCreateSound(u8* a, u8* buf, s32 size);                         // 0x802C8E00
 
 void   fn_801FB0D8(void);                                             // 0x801FB0D8 (sound callback)
 
@@ -125,15 +125,15 @@ void   PlayTimeStopwatch_Toggle(s32 a);                                        /
 
 void   Audio_ResumeFromHomeMenu(void);                                         // 0x80203184
 
-s32    fn_802C8C04(void);                                         // 0x802C8C04
+s32    HBMInit(void);                                         // 0x802C8C04
 
-s32    fn_802C8C38(u8* p);                                        // 0x802C8C38
+s32    HBMCalc(u8* p);                                        // 0x802C8C38
 
-s32    fn_802C8C88(void);                                         // 0x802C8C88
+s32    HBMDraw(void);                                         // 0x802C8C88
 
-s32    fn_802C8DF4(void);                                         // 0x802C8DF4
+s32    HBMStartBlackOut(void);                                         // 0x802C8DF4
 
-s32    fn_802C8E04(void);                                         // 0x802C8E04
+s32    HBMUpdateSound(void);                                         // 0x802C8E04
 
 extern s32  lbl_805F98A8;       // 0x805F98A8
 
@@ -314,19 +314,19 @@ void HomeMenu_PollPads(void) {
 void HomeMenu_RunLoop(void) {
     PlayTimeStopwatch_Toggle(1);
     VideoGX_Init();
-    fn_802C8C04();
+    HBMInit();
     s32 choice;
     s32 exitMode;
     do {
         HomeMenu_PollPads();
-        choice = fn_802C8C38(gHomeMenuPadRecords);
-        fn_802C8E04();
+        choice = HBMCalc(gHomeMenuPadRecords);
+        HBMUpdateSound();
         fn_8015D578();
         HomeMenu_Setup2D();
-        fn_802C8C88();
+        HBMDraw();
         VideoGX_PresentFrame();
         exitMode = (s32)SysGetExitMode();
-        if (exitMode != 0 || lbl_805F98A8 == 0) fn_802C8DF4();
+        if (exitMode != 0 || lbl_805F98A8 == 0) HBMStartBlackOut();
     } while (choice == -1 && exitMode == 0 && lbl_805F98A8 != 0);
     lbl_805F98A8 = 1;
     VideoGX_Release();
@@ -434,13 +434,13 @@ void HomeButtonInit(void) {
     } else if (fmt == 0 || fmt == 5) {
         *(f32*)(lbl_804FB860 + 0x30) = 1.0f;
     }
-    fn_802C8AB4(lbl_804FB860);
-    if (SCGetAspectRatio() == 1) fn_802C8DE4(1);
-    else fn_802C8DE4(0);
+    HBMCreate(lbl_804FB860);
+    if (SCGetAspectRatio() == 1) HBMSetAdjustFlag(1);
+    else HBMSetAdjustFlag(0);
 
     gHomeButtonWorkMemory = (u8*)MEMAllocFromAllocator(&gSysAllocator, 0x1D128);
     gHomeButtonAllocBytes = gHomeButtonAllocBytes + 0x1D128;
-    fn_802C8E00(gHomeButtonLayoutArchive, gHomeButtonWorkMemory, 0x1D128);
+    HBMCreateSound(gHomeButtonLayoutArchive, gHomeButtonWorkMemory, 0x1D128);
     FrameCallbacks_Add((u8*)HomeButton_Check);
 }
 

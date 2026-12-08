@@ -1,0 +1,23 @@
+# naming_81: names from reading the code/asm (old new  # evidence)
+fn_802C8A94 HBMAllocMem  # allocates from the library's stored MEM allocator; first of the HOME menu library's public functions
+fn_802C8AA4 HBMFreeMem  # frees to the library's stored MEM allocator
+fn_802C8AB4 HBMCreate  # builds the heap and allocator from the caller's data block, constructs the menu object and creates its layout; called once from HomeButtonInit
+fn_802C8C04 HBMInit  # registers the library version string and initialises the menu object; called when the HOME menu loop starts
+fn_802C8C38 HBMCalc  # runs the menu's per-frame update with the pad records and returns the selected button, or -1 while none is chosen
+fn_802C8C88 HBMDraw  # draws the menu and its fade quad with GX; called once per frame from the loop
+fn_802C8DE4 HBMSetAdjustFlag  # passes the wide-screen flag to the menu object; the game calls it with 1 for 16:9 and 0 otherwise
+fn_802C8DF4 HBMStartBlackOut  # starts the menu's closing fade (stops rumble first); called when the loop is told to exit
+fn_802C8E00 HBMCreateSound  # initialises AI/AX and opens the "HomeButtonSe" sound archive from the caller's buffer; called from HomeButtonInit
+fn_802C8E04 HBMUpdateSound  # per-frame sound service: updates the remote speaker streams; called from the loop after HBMCalc
+fn_802C8E58 homebutton_HomeButton_Construct  # constructor of the menu object: draw info, alarms and mutex (descriptive)
+fn_802C8FC8 homebutton_HomeButton_Create  # loads the layouts and animations by name ("back_01" ...) through the archive accessor (descriptive)
+fn_802C9ABC homebutton_HomeButton_Init  # resets state, stops controller sync, resets controllers and frame controllers; called from HBMInit (descriptive)
+fn_802CA3A0 homebutton_HomeButton_Calc  # the menu's per-frame state machine; called from HBMCalc (descriptive)
+fn_802D06D4 homebutton_HomeButton_SetAdjustFlag  # stores the flag and rescales the layout panes for wide screen; called from HBMSetAdjustFlag (descriptive)
+fn_802D08C0 homebutton_HomeButton_StartBlackOut  # begins the black-out sequence; called from HBMStartBlackOut (descriptive)
+fn_802D0AB8 homebutton_HomeButton_Draw  # draws the layouts and cursors; called from HBMDraw (descriptive)
+fn_802C7604 homebutton_Controller_StartMotor  # WPADControlMotor on for the controller's channel when rumble is allowed (descriptive)
+fn_802C7668 homebutton_Controller_StopMotor  # WPADControlMotor off for the controller's channel (descriptive)
+fn_802C7698 homebutton_Controller_GetInfoAsync  # WPADGetInfoAsync for the controller's channel with the battery callback (descriptive)
+fn_802C7784 homebutton_Controller_UpdateSound  # encodes the next block of the playing sound and sends it to the remote's speaker stream (descriptive)
+fn_802C72AC homebutton_Controller_PlaySound  # looks the sound up in the archive and starts it on the remote speaker when the speaker is enabled (descriptive)

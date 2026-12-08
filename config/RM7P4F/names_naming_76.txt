@@ -1,0 +1,35 @@
+# naming_76: names from reading the code/asm (old new  # evidence)
+fn_802FDCC8 getlocalhost  # builds a static host entry named "localhost" from the interface address list
+fn_802FDE7C IsPrivateIP  # returns whether an address is 10.x, 172.16-31.x or 192.168.x
+fn_802FE09C Util_RandSeed  # stores the generator seed (1 when given 0, else the low 31 bits)
+fn_802FE0B4 Util_RandInt  # steps a 16807 Lehmer generator and returns a value in [low, high)
+fn_802FEA0C gsUdpMsgHandlerFree  # array element free: ArrayFree of the handler's pending-connection array at +0x20
+fn_802FEA14 gsUdpMsgHandlerCompare  # compares the 16-byte header at +0 of two handlers
+fn_802FEA1C gsUdpMsgHandlerCompare2  # compares the 16-byte header at +0x10 of two handlers
+fn_802FF2B4 gsUdpEngineIsInitialized  # returns the engine object's initialised flag; checked by gpiStartConnect and gpiDisconnect
+fn_80309FE4 gpiProfilesTableHash  # profile id modulo the bucket count; precedes gpiProfilesTableFree
+fn_80309FF8 gpiProfilesTableCompare  # difference of two profile ids; precedes gpiProfilesTableFree
+fn_8030DA08 gti2GetBufferFreeSpace  # buffer size minus used length
+fn_8030EE54 gt2GetRemotePort  # returns the 16-bit port at connection +4; follows the remote-IP getter
+fn_8030EE64 gt2GetLocalPort  # returns the 16-bit port at socket +8; DWC passes it when starting QR2 and NAT negotiation
+fn_8030EE6C gt2GetIncomingBufferFreeSpace  # size minus length of the connection's incoming buffer (+0x48/+0x4C)
+fn_8030EE84 gt2GetOutgoingBufferFreeSpace  # size minus length of the connection's outgoing buffer (+0x54/+0x58); used by gsUdpEngineGetPeerOutBufferFreeSpace
+fn_8030EEB4 gti2HandleESN  # drops acknowledged entries from the outgoing-message list and shortens the outgoing buffer
+fn_8030F620 gti2DeliverReliableMessage  # handles one in-order reliable message by type (connection handshake steps or application data to the received callback)
+fn_8030FDF0 gti2BufferIncomingMessage  # stores an out-of-order message sorted in the incoming list and sends a nack for the gap
+fn_8030FF9C gti2HandleReliableMessage  # checks the connection state, applies the expected-serial update, delivers the message if in order and then any buffered successors
+fn_803105D4 gti2HandleUnreliableMessage  # handles the non-reliable message types (ack, nack, ping, pong, closed) for a connection (descriptive)
+fn_8031089C gti2HandleReceivedMessage  # finds the connection for a datagram, runs the dump and unrecognised-message callbacks, creates incoming connections and routes to the handlers; called from gti2ReceiveMessages
+fn_80310D28 gti2HandleConnectionReset  # closes the connection for an address after a reset error from recvfrom or send
+fn_80310F40 gti2HandleHostUnreachable  # closes the connection for an address after an unreachable error from send
+fn_803112A4 gti2BeginReliableMessage  # reserves outgoing buffer space, writes the reliable header (type, serial numbers) and records the message in the outgoing list; used by every reliable sender
+fn_80311638 gti2SendClientChallenge  # reliable message of type 1 carrying the 32-byte challenge; sent by gti2StartConnectionAttempt
+fn_80311A68 gti2EndReliableMessage  # sends the prepared message, or copies it to the outgoing buffer when it carries the reliable magic; called from gti2Send
+fn_80311B94 gti2SendAck  # builds a raw message of type 100 with the expected serial number; sent by gti2ConnectionThink
+fn_80311C58 gti2SendNack  # builds a raw message of type 101 with the missing serial range; sent when buffering an out-of-order message
+fn_80311D4C gti2SendClosed  # builds a raw message of type 104 and sends it straight to the address; sent on timeout and close
+fn_80311E04 gti2ResendMessage  # rewrites the expected serial number in a stored outgoing message and sends it again; called from gti2ConnectionThink
+fn_8031C66C SBServerSetFlags  # stores the flags byte at +0x15 that SBServerHasPrivateAddress tests; called from ParseServer
+fn_8031C674 SBServerSetPrivateAddr  # stores the private IP at +8 and port at +0xC read by the private address getters
+fn_8031C688 SBServerSetState  # stores the state byte at +0x14
+fn_8031C690 SBServerGetState  # returns the state byte at +0x14

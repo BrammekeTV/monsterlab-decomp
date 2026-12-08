@@ -125,14 +125,14 @@ BOOL PortBinkSaveFrame(const char* path) {
 
 extern "C" {
 
-// fn_802B47A0: BinkSetSoundTrack(total, tracks): the next BinkOpen plays this audio track.
-s32 fn_802B47A0(s32 total, s32* tracks) {
+// BinkSetSoundTrack: BinkSetSoundTrack(total, tracks): the next BinkOpen plays this audio track.
+s32 BinkSetSoundTrack(s32 total, s32* tracks) {
     gTrackId = (total > 0 && tracks) ? tracks[0] : 0;
     return 1;
 }
 
-// fn_802B4B30: BinkOpen(path, flags). NULL when the movie cannot be played.
-u8* fn_802B4B30(const char* path, u32 flags) {
+// BinkOpen: BinkOpen(path, flags). NULL when the movie cannot be played.
+u8* BinkOpen(const char* path, u32 flags) {
     if (gPortOptions.noMovies) return NULL;
     BinkHandle* h = new BinkHandle();
     memset(h->fileInfo, 0, sizeof(h->fileInfo));
@@ -164,14 +164,14 @@ u8* fn_802B4B30(const char* path, u32 flags) {
     return (u8*)h;
 }
 
-// fn_802B6C60: BinkSetVolume(bink, track, volume 0..32768).
-s32 fn_802B6C60(u8* bink, s32 track, s32 volume) {
+// BinkSetVolume: BinkSetVolume(bink, track, volume 0..32768).
+s32 BinkSetVolume(u8* bink, s32 track, s32 volume) {
     PortAudioMovieVolume((float)volume / 32768.0f);
     return 1;
 }
 
-// fn_802B4A1C: BinkGetFrameBuffersInfo(bink, fb): what the game has to allocate (asm of the original).
-s32 fn_802B4A1C(u8* bink, u8* p) {
+// BinkGetFrameBuffersInfo: BinkGetFrameBuffersInfo(bink, fb): what the game has to allocate (asm of the original).
+s32 BinkGetFrameBuffersInfo(u8* bink, u8* p) {
     BinkHandle* h = (BinkHandle*)bink;
     if (!h || !p) return 0;
     u32* w = (u32*)p;
@@ -191,15 +191,15 @@ s32 fn_802B4A1C(u8* bink, u8* p) {
     return 1;
 }
 
-// fn_802B4B14: BinkRegisterFrameBuffers(bink, fb).
-s32 fn_802B4B14(u8* bink, u8* p) {
+// BinkRegisterFrameBuffers: BinkRegisterFrameBuffers(bink, fb).
+s32 BinkRegisterFrameBuffers(u8* bink, u8* p) {
     BinkHandle* h = (BinkHandle*)bink;
     if (h && p) h->fb = p;
     return 1;
 }
 
-// fn_802B6574: BinkGoto(bink, frame (1-based), flags): decoding resumes at that frame.
-s32 fn_802B6574(u8* bink, s32 frame, s32 flags) {
+// BinkGoto: BinkGoto(bink, frame (1-based), flags): decoding resumes at that frame.
+s32 BinkGoto(u8* bink, s32 frame, s32 flags) {
     BinkHandle* h = (BinkHandle*)bink;
     if (!h) return 0;
     if (frame < 1) frame = 1;
@@ -209,8 +209,8 @@ s32 fn_802B6574(u8* bink, s32 frame, s32 flags) {
     return 1;
 }
 
-// fn_802B5C6C: BinkDoFrame(bink): decodes the current frame into the registered planes.
-s32 fn_802B5C6C(u8* bink) {
+// BinkDoFrame: BinkDoFrame(bink): decodes the current frame into the registered planes.
+s32 BinkDoFrame(u8* bink) {
     BinkHandle* h = (BinkHandle*)bink;
     if (!h || h->readError) return 0;
     u32 n = h->frameNum - 1;
@@ -244,19 +244,19 @@ s32 fn_802B5C6C(u8* bink) {
     return 1;
 }
 
-// fn_802B61D0: BinkShouldSkip(bink): the movie is never behind on PC, no frame is dropped.
-s32 fn_802B61D0(u8* bink) { return 0; }
+// BinkShouldSkip: BinkShouldSkip(bink): the movie is never behind on PC, no frame is dropped.
+s32 BinkShouldSkip(u8* bink) { return 0; }
 
-// fn_802B625C: BinkNextFrame(bink).
-s32 fn_802B625C(u8* bink) {
+// BinkNextFrame: BinkNextFrame(bink).
+s32 BinkNextFrame(u8* bink) {
     BinkHandle* h = (BinkHandle*)bink;
     if (!h) return 0;
     if (h->frameNum < h->frames) h->frameNum++;
     return 1;
 }
 
-// fn_802B6950: BinkWait(bink): non-zero while the next frame is not due yet.
-s32 fn_802B6950(u8* bink) {
+// BinkWait: BinkWait(bink): non-zero while the next frame is not due yet.
+s32 BinkWait(u8* bink) {
     BinkHandle* h = (BinkHandle*)bink;
     if (!h || h->readError || !h->started) return 0;
     s64 due = h->startTicks + (s64)h->frameNum * FrameTicks(h);
@@ -265,8 +265,8 @@ s32 fn_802B6950(u8* bink) {
     return PortTicks() < due ? 1 : 0;
 }
 
-// fn_802B6798: BinkClose(bink).
-s32 fn_802B6798(u8* bink) {
+// BinkClose: BinkClose(bink).
+s32 BinkClose(u8* bink) {
     BinkHandle* h = (BinkHandle*)bink;
     if (!h) return 0;
     if (gPlaying == h) gPlaying = nullptr;
@@ -276,16 +276,16 @@ s32 fn_802B6798(u8* bink) {
     return 1;
 }
 
-// fn_802BE160 / fn_802BE220: the library's allocator (size, ?) and its free. They take the game's heap,
+// radmalloc / radfree: the library's allocator (size, ?) and its free. They take the game's heap,
 // as the original does through MSL malloc: the plane textures must lie in the Wii address space (GX
 // reads them by address).
-void* fn_802BE160(s32 size, s32 unused) {
+void* radmalloc(s32 size, s32 unused) {
     if (size <= 0) return NULL;
     void* p = fn_80330D80(size + 0x40);
     if (p) memset(p, 0, (size_t)size + 0x40);
     return p;
 }
-void fn_802BE220(void* p) { if (p) fn_80330E20(p); }
+void radfree(void* p) { if (p) fn_80330E20(p); }
 
 }  // extern "C"
 BOOL PortBinkPlaying(void) { return gPlaying != nullptr; }

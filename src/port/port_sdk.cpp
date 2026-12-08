@@ -196,14 +196,14 @@ const char* PortSoftSdk(u32 addr) {
         // The SDK's HOME-button menu library (HBM), used by HomeButtonInit and the game's
         // home-menu update and draw. There is no HOME menu on PC yet: every call does nothing
         // and returns 0 ("no button selected").
-        {0x802C8AB4, "HOME menu: create (fn_802C8AB4)"},
-        {0x802C8DE4, "HOME menu: aspect adjust (fn_802C8DE4)"},
-        {0x802C8E00, "HOME menu: sound set-up (fn_802C8E00)"},
-        {0x802C8C04, "HOME menu: fn_802C8C04"},
-        {0x802C8C38, "HOME menu: fn_802C8C38"},
-        {0x802C8C88, "HOME menu: fn_802C8C88"},
-        {0x802C8DF4, "HOME menu: fn_802C8DF4"},
-        {0x802C8E04, "HOME menu: fn_802C8E04"},
+        {0x802C8AB4, "HOME menu: create (HBMCreate)"},
+        {0x802C8DE4, "HOME menu: aspect adjust (HBMSetAdjustFlag)"},
+        {0x802C8E00, "HOME menu: sound set-up (HBMCreateSound)"},
+        {0x802C8C04, "HOME menu: HBMInit"},
+        {0x802C8C38, "HOME menu: HBMCalc"},
+        {0x802C8C88, "HOME menu: HBMDraw"},
+        {0x802C8DF4, "HOME menu: HBMStartBlackOut"},
+        {0x802C8E04, "HOME menu: HBMUpdateSound"},
         // Wii Remote library calls that do nothing while there is no controller on PC.
         {0x802727E0, "WPAD: rumble motor (WPADDisconnect)"},
         {0x80272AB0, "WPAD: WPADSetDataFormat"},
@@ -212,9 +212,9 @@ const char* PortSoftSdk(u32 addr) {
         {0x80275004, "WPAD: send speaker data (WPADSendStreamData)"},
         {0x8027D270, "KPAD: pointer parameter (KPADSetPosParam)"},
         {0x8027D28C, "KPAD: pointer parameter (KPADSetHoriParam)"},
-        // Registers a function and calls it with two words (from fn_80204478, argument fn_802B7DDC,
+        // Registers a function and calls it with two words (from fn_80204478, argument BinkOpenAX,
         // SDK code). What library this starts is not known yet.
-        {0x802B4140, "library start through fn_802B4140 (fn_802B7DDC): not started"},
+        {0x802B4140, "library start through BinkSetSoundSystem (BinkOpenAX): not started"},
     };
     for (const auto& e : kSoft) if (e.addr == addr) return e.what;
     return NULL;

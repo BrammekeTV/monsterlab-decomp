@@ -6,9 +6,9 @@
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
 void  Audio_SetReverbPreset(void* p, s32 zero, s32 idx);                   // 0x80200920
-void  fn_802B4140(void* fn, s32* args);                          // 0x802B4140
-void  fn_802B7DDC(void);                                         // 0x802B7DDC
-void  fn_802BE220(void* h);                                      // 0x802BE220
+void  BinkSetSoundSystem(void* fn, s32* args);                          // 0x802B4140
+void  BinkOpenAX(void);                                         // 0x802B7DDC
+void  radfree(void* h);                                      // 0x802BE220
 s32   GXReadDrawSync(void);                                         // 0x8024B34C
 s32   NANDClose(u8* buf);                                      // 0x80266E24
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
@@ -92,12 +92,12 @@ u8* fn_80204430(u8* p, s32 del) {
 }
 
 // 0x80204478
-// Registers fn_802B7DDC with a two-word argument block copied from two globals.
+// Registers BinkOpenAX with a two-word argument block copied from two globals.
 void fn_80204478(void) {
     s32 args[2];
     args[0] = lbl_806003F8;
     args[1] = lbl_806003FC;
-    fn_802B4140((void*)&fn_802B7DDC, args);
+    BinkSetSoundSystem((void*)&BinkOpenAX, args);
 }
 
 // 0x8020506C
@@ -105,7 +105,7 @@ void fn_80204478(void) {
 void fn_8020506C(u8* p) {
     void* h = *(void**)(p + 0x178);
     if (h) {
-        fn_802BE220(h);
+        radfree(h);
         *(void**)(p + 0x178) = nullptr;
     }
 }

@@ -193,9 +193,9 @@ void  GXInitTexObj(u8* obj, void* image, s32 w, s32 h, s32 fmt, s32 wrapS, s32 w
 
 void  GXInitTexObjLOD(u8* obj, s32 a, s32 b, s32 c, s32 d, s32 e, f32 f, f32 g, f32 h);  // 0x8024C60C
 
-void* fn_802BE160(s32 size, s32 align);                         // 0x802BE160
+void* radmalloc(s32 size, s32 align);                         // 0x802BE160
 
-void  fn_802BE220(void* h);                                     // 0x802BE220
+void  radfree(void* h);                                     // 0x802BE220
 
 void fn_8020574C(void);                                                      // 0x8020574C
 
@@ -954,7 +954,7 @@ s32 Movie_AllocPlaneTextures(u8* arg0) {
     if (width > 0x400U) {
         return 0;
     }
-    u8* mem = (u8*)fn_802BE160(extra + stride * *(s32*)(arg0 + 0x100) + 0x7F, stride);
+    u8* mem = (u8*)radmalloc(extra + stride * *(s32*)(arg0 + 0x100) + 0x7F, stride);
     if (mem != NULL) {
         *(u8**)(arg0 + 0x178) = mem;
         u8* rec = arg0;
@@ -997,7 +997,7 @@ s32 Movie_AllocPlaneTextures(u8* arg0) {
     }
     u8* old = *(u8**)(arg0 + 0x178);
     if (old != NULL) {
-        fn_802BE220(old);
+        radfree(old);
         *(u8**)(arg0 + 0x178) = NULL;
     }
     return 0;
