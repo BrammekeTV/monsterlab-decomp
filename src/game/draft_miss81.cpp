@@ -84,7 +84,7 @@ static void RobotEvolution_FlushSlot(u8* obj, u8* p, s32 valOff) {
 // 0x80160A28
 // Flushes the four pending slots of each of the 8 entries (stride 0x70) of arg0.
 // Returns arg0 unchanged.
-u8* fn_80160A28(u8* arg0) {
+u8* EffectHandlePool_FreeAll(u8* arg0) {
     u8* p = arg0;
     s32 i;
     for (i = 0; i < 8; i++) {

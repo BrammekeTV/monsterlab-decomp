@@ -91,7 +91,7 @@ void  fn_8016EB60(u8* v, u8* w);                                    // 0x8016EB6
 
 void  fn_8016F6F0(u8* out, u8* v);                                  // 0x8016F6F0 (out = v.w)
 
-void   fn_8016F784(u8* a3, u8* a4, u8* a5);                          // 0x8016F784
+void   ScalarDiv(u8* a3, u8* a4, u8* a5);                          // 0x8016F784
 
 u8* fn_801C3EA4(u8* table, s32 key);                              // 0x801C3EA4
 
@@ -430,7 +430,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         Vec3Length(&sp88, (Vec3*)Particle_GetVelocity(p));
         ScalarSet(&sp6C, 0.001f);
         if (fn_80058BE8(&sp88, &sp6C) != 0) {
-            fn_8016F784((u8*)&sp68, (u8*)&sp90, (u8*)&sp88);
+            ScalarDiv((u8*)&sp68, (u8*)&sp90, (u8*)&sp88);
             fn_801CEC30(Particle_GetVelocity(p), (u8*)&sp68);
         } else {
             Vec3SetUnitZ((Vec3*)sp200);
@@ -457,7 +457,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
         Vec3Length(&sp60, (Vec3*)fn_801D0224(em));
         ScalarCopy((u8*)&sp8C, (u8*)&sp60);
         Particle_SetVelocity(p, fn_801D0224(em));
-        fn_8016F784((u8*)&sp5C, (u8*)&sp90, (u8*)&sp8C);
+        ScalarDiv((u8*)&sp5C, (u8*)&sp90, (u8*)&sp8C);
         fn_801CEC30(Particle_GetVelocity(p), (u8*)&sp5C);
         f32 lo = ((f32*)ParticleDef_GetSpeeds(proto))[1];
         f32 hi = ((f32*)ParticleDef_GetSpeeds(proto))[2];
@@ -552,7 +552,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             ScalarSet(&sp50, 0.001f);
             if (fn_80058BE8(&sp80, &sp50) != 0) {
                 Vec3Length(&sp48, (Vec3*)fn_801CC8E0(p));
-                fn_8016F784((u8*)&sp4C, (u8*)&sp90, (u8*)&sp48);
+                ScalarDiv((u8*)&sp4C, (u8*)&sp90, (u8*)&sp48);
                 Vec4MulScalar((u8*)sp150, fn_801CC8E0(p), &sp4C);
                 fn_8015EC78((u8*)sp2D0, (u8*)sp150);
             } else {
@@ -571,7 +571,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             Vec4SetW((u8*)sp2C0, 0.0f);
             fn_80082F20((u8*)sp118, (u8*)sp2C0);
             Vec3Length(&sp3C, (Vec3*)sp118);
-            fn_8016F784((u8*)&sp40, (u8*)&sp90, (u8*)&sp3C);
+            ScalarDiv((u8*)&sp40, (u8*)&sp90, (u8*)&sp3C);
             fn_801CEC30((u8*)sp2C0, (u8*)&sp40);
         }
         if (((f32*)ParticleDef_GetSpeeds(proto))[2] != 0.0f) {
@@ -580,7 +580,7 @@ void Particle_InitFromEmitter(u8* p, u8* em, f32* basePos, u8* fxMgr) {
             ScalarSet(&sp38, ((f32*)ParticleDef_GetSpeeds(proto))[2] + f30);
             ScalarCopy((u8*)&sp90, (u8*)&sp38);
             Vec3Length(&sp30, (Vec3*)fn_801D0224(em));
-            fn_8016F784((u8*)&sp34, (u8*)&sp90, (u8*)&sp30);
+            ScalarDiv((u8*)&sp34, (u8*)&sp90, (u8*)&sp30);
             Vec4MulScalar((u8*)sp108, fn_801D0224(em), &sp34);
             fn_8015EC78((u8*)sp2B0, (u8*)sp108);
         }

@@ -29,7 +29,7 @@ u32   fn_8010720C(s32 a0);                                  // 0x8010720C
 s32   WorldGetPhase(void* world);                           // 0x800D83A8
 s32   PathGetNodeId(void* path);                            // 0x800D56F8
 s32   PathIsAtJunction(PathFollower* p);                    // 0x800D5924
-s32   fn_80126354(void);                                    // 0x80126354
+s32   Junction_GetCurrentId(void);                                    // 0x80126354
 void  fn_800D7FF0(u8* world, s32 a1);                       // 0x800D7FF0
 void  QuestCounter_Reset(void);                                    // 0x800E6C60
 void  SetConversationReady(s32 a0);                         // 0x80051EB8
@@ -38,7 +38,7 @@ void  ScopedLockCtor(ScopedLock* l);                        // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);             // 0x801F53B0
 void* EnhancementGetTexture(s32 enhancement);               // 0x80116870
 void  SaveSetActiveQuest(u8* s, s32 x, s32 q);              // 0x802229A8
-s32   fn_800517C0(void);                                    // 0x800517C0
+s32   Conversation_IsActive(void);                                    // 0x800517C0
 void  ConversationHud_Tick(void* w);                                 // 0x800D81AC
 s32   fn_80222994(u8* s);                                   // 0x80222994
 void  SaveEndQuest(u8* s, BOOL abandon);                    // 0x802229D8
@@ -86,7 +86,7 @@ s32 IsCurrentJunctionID(u32 a0) {
     s32 node = 0;
     s32 phase = *(s32*)(*(u8**)gWorldState + 0x1E0);
     if (phase == 1) {
-        node = fn_80126354();
+        node = Junction_GetCurrentId();
     } else if (phase == 2) {
         Character* player = *(Character**)(gGame + 0xD614);
         if (player->path != 0) {
@@ -188,7 +188,7 @@ ScriptValue PartGetEnhancementTexture(s32 a0) {
 void StartQuest(u32 a0, u32 a1) {
     *(u32*)(gGame + 0xD5F0) = a0;
     SaveSetActiveQuest(*(u8**)gSaveSystem, a0, a1);
-    if (fn_800517C0() == 0) {
+    if (Conversation_IsActive() == 0) {
         u8* hud = *(u8**)(gGame + 0xD634);
         if (*(u8*)(hud + 0x430) == 0) {
             ConversationHud_Tick(gGame + 0xD5F0);

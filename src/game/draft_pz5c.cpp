@@ -10,7 +10,7 @@ extern "C" {
 
 void*  MemAllocDefault(u32 size);                                         // 0x801D4650
 void   BufferFree(void* p);                                               // 0x801D4980
-s32    fn_801F5294(s32 idx);                                              // 0x801F5294
+s32    EventPacket_SizeForType(s32 idx);                                              // 0x801F5294
 void   fn_801F4DFC(u8* entry);                                            // 0x801F4DFC
 void   fn_801DFAC0(u8* a3, s32 a4, s32 a5);                               // 0x801DFAC0 (r6-r8 are ignored by the callee)
 void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x801DFB58
@@ -186,7 +186,7 @@ void fn_80201190(void* p, s32 a, s32 idx) {
 void fn_801F4E8C(u8* p) {
     if (lbl_805F9808 != -1) ((ScriptCbV)gScriptFuncs[lbl_805F9808].fn)(p);
     u32 id = (*(u32*)p >> 20) & 0x7f;
-    u32 size = (u32)fn_801F5294((s32)id);
+    u32 size = (u32)EventPacket_SizeForType((s32)id);
     u32 total = lbl_805FB9B4 + size;
     u32 other = lbl_805FB9BC + size;
     lbl_805FB9B4 = total;

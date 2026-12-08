@@ -5,7 +5,7 @@
 
 // 0x80168100
 // Copies the three floats of a5 to a4; a3 is unused.
-extern "C" void fn_80168100(s32 a3, u8* a4, u8* a5) {
+extern "C" void FrameFx_HeightSplat_Init(s32 a3, u8* a4, u8* a5) {
     (void)a3;
     *(f32*)(a4 + 0x0) = *(f32*)(a5 + 0x0);
     *(f32*)(a4 + 0x4) = *(f32*)(a5 + 0x4);

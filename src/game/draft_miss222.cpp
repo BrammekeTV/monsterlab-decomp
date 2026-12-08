@@ -14,7 +14,7 @@ void  MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n)
 
 void  fn_800A63B4(u8* p);                       // 0x800A63B4 (small_800A.cpp)
 u8*   fn_80138864(u8* p, s32 idx);              // 0x80138864
-s32   fn_801D3A60(s32 zone);                    // 0x801D3A60
+s32   Zone_IndexFromId(s32 zone);                    // 0x801D3A60
 u8*   GetGlobalSettings(void);                  // 0x801D2BF8 (world_alloc.cpp)
 void* memcpy(void* d, const void* s, u32 n);
 }
@@ -143,7 +143,7 @@ void fn_80132FE4(u8* arg0) {
         u8* rec = arg0 + i * 0x30;
 
         if (src != 0) {
-            u8* dst = fn_80138864(arg0, fn_801D3A60(*(s32*)(src + 0x18)));
+            u8* dst = fn_80138864(arg0, Zone_IndexFromId(*(s32*)(src + 0x18)));
             u8* gs;
 
             *(s32*)(dst + 0x0) = *(s32*)(rec + 0x20);

@@ -63,7 +63,7 @@ void fn_800D8114(u8* arg0) {
 
 // 0x80162A70
 // Eight 0x6C0-byte records: where a status word is 1 or 2, sets the matching byte flag to 1.
-void fn_80162A70(u8* arg0) {
+void FrameFx_RequestStopAll(u8* arg0) {
     u8* p = arg0;
     for (s32 i = 0; i < 8; i++) {
         SetFlagIfStatusOne(p, 0xD0, 0xD4);
@@ -132,7 +132,7 @@ void fn_801BB478(u8* arg0, s32 arg1) {
 
 // 0x801D3A60
 // Returns the count from Settings_ItemIndexInGroup minus one.
-s32 fn_801D3A60(s32 arg0) {
+s32 Zone_IndexFromId(s32 arg0) {
     return Settings_ItemIndexInGroup(arg0) - 1;
 }
 

@@ -72,7 +72,7 @@ static inline void DefaultStateTail(void) {
     gGXShadowWord |= 0x40;
     Bp((u32)gGXShadowWord | 0x43000000);
     Bp(0xF33F0000);
-    fn_8015B7D4();
+    Rend_ResetTexBindCache();
 }
 
 // 0x8014F0A0

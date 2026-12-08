@@ -315,7 +315,7 @@ extern "C" void fn_801604F8(void) {}
 extern "C" void fn_80160BD0(void) {}
 
 // 0x8016834C
-extern "C" void fn_8016834C(void*, void*) {}
+extern "C" void FrameFx_HeightSplat_Apply(void*, void*) {}
 
 // 0x8016B894
 extern "C" void fn_8016B894(void) {}

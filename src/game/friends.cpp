@@ -63,7 +63,7 @@ void  fn_80116EF0(u8* p, s32 a);                                     // 0x80116E
 
 void  fn_8013F394(s32 a);                                            // 0x8013F394
 
-void  fn_80142470(void);                                             // 0x80142470
+void  NetError_ClearState(void);                                             // 0x80142470
 
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 
@@ -329,7 +329,7 @@ void FriendListInit(void) {
         gFriendListIndex = 0;
         gFriendListScrollOffset = 0;
         gFriendListScrollActive = 0;
-        fn_80142470();
+        NetError_ClearState();
 
         char digits[16];
         SysSprintf(digits, "%012llu", fn_802FB094(gNetPlayerData));

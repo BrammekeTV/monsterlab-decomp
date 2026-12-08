@@ -76,7 +76,7 @@ extern "C" void fn_801CAD70(void) {
 
 // The next three read or clear fields of the object behind gEventTargetList (the first two allow a null cell).
 // 0x80126354
-extern "C" s32 fn_80126354(void) {
+extern "C" s32 Junction_GetCurrentId(void) {
     u8* p = gEventTargetList;
     if (p == 0) return 0;
     return *(s32*)(p + 0x108);
@@ -124,10 +124,10 @@ extern "C" void fn_8015EB28(s32 a3, u8* a4, u8* a5) {
 }
 
 // 0x80166034
-extern "C" void fn_80166034(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF490; }
+extern "C" void FrameFx_RadialWave_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF490; }
 
 // 0x80168350
-extern "C" void fn_80168350(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF530; }
+extern "C" void FrameFx_HueCycle_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF530; }
 
 // 0x8007043C
 extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }
@@ -150,7 +150,7 @@ extern "C" void fn_801420EC(void) {
 }
 
 // 0x80142470
-extern "C" void fn_80142470(void) {
+extern "C" void NetError_ClearState(void) {
     lbl_805FB440 = 0;
     lbl_805FB444 = 0;
     lbl_805FB448 = 0;

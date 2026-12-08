@@ -55,7 +55,7 @@ u8*   section_Delete(u8* p, s32 del);                              // 0x80116C04
 
 s32   WorldGetPhase(void* world);                                   // 0x800D83A8
 
-s32   fn_800517C0(void);                                            // 0x800517C0
+s32   Conversation_IsActive(void);                                            // 0x800517C0
 
 void  TexturePopup_Update(void* rec, f32 dt);                               // 0x800E6468
 
@@ -130,7 +130,7 @@ void QuestCounterState_FrameUpdate(f32 dt) {
     s32 run = 0;
     if ((WorldGetPhase(gGame + 0xD5F0) == 1 || WorldGetPhase(gGame + 0xD5F0) == 2)
         && *(s32*)(gScriptCtx + 0x18) == 5
-        && fn_800517C0() == 0
+        && Conversation_IsActive() == 0
         && *(u8*)((u8*)gQuestCounterState + 0x10) == 0) {
         run = 1;
     }

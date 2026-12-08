@@ -9,8 +9,8 @@ typedef s32 (*VFnS32)(u8*);
 
 extern "C" {
 
-u8* fn_80160A28(u8* arg0);
-void    fn_80162A70(u8* p);
+u8* EffectHandlePool_FreeAll(u8* arg0);
+void    FrameFx_RequestStopAll(u8* p);
 void    SessionBegin(void* session);
 
 BOOL    PropIncrementState(void* prop);
@@ -37,8 +37,8 @@ extern "C" {
 void fn_800084B8(void) {
     *(s32*)(gGame + 0x5C4) = *(s32*)(gGame + 0x5C4) & ~0x2;
     ForceCameraRotateMode(0);
-    fn_80160A28(gEffectHandlePool);
-    fn_80162A70(gFrameFx);
+    EffectHandlePool_FreeAll(gEffectHandlePool);
+    FrameFx_RequestStopAll(gFrameFx);
     if (gFlag805FB948 != 0) {
         u8* world = *(u8**)gWorldState;
         s32 v = *(s32*)(world + 0x8);

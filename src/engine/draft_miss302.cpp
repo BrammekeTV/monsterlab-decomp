@@ -122,7 +122,7 @@ void fn_801D7728(u8* arg0) {
 // 0x801D7924
 // Walks the node list hanging off lbl_805FB820 and runs DebugDraw_Arrow (with the node's fields)
 // and then removes each node with NodePool_FreeItem.
-void fn_801D7924(u8* arg0) {
+void DebugArrow_DrawQueued(u8* arg0) {
     if (lbl_805FB820 == NULL) {
         return;
     }
@@ -139,7 +139,7 @@ void fn_801D7924(u8* arg0) {
 }
 
 // 0x801D81FC
-// Same walk as fn_801D7924 over the list at lbl_805FB828, calling Beam_Draw instead.
+// Same walk as DebugArrow_DrawQueued over the list at lbl_805FB828, calling Beam_Draw instead.
 void fn_801D81FC(u8* arg0) {
     if (lbl_805FB828 == NULL) {
         return;

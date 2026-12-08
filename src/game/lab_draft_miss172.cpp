@@ -48,7 +48,7 @@ u8* ExperimentMachine_Construct(u8* p, s32 a, void* b, s32 c);                  
 void fn_8005263C(f32* q);                                             // 0x8005263C
 u8* View_800526D4(u8* a3);                                              // 0x800526D4
 u8* fn_800526DC(u8* a3);                                             // 0x800526DC
-void fn_80053208(u8* a3);                                              // 0x80053208
+void QuatSetIdentity(u8* a3);                                              // 0x80053208
 u32 fn_800533A4(u8* a3);                                              // 0x800533A4
 void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
 void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x80054530
@@ -126,8 +126,8 @@ void fn_801DB160(u8* p);                                              // 0x801DB
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
 u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 void fn_8012F6B0(u8* p);                                              // 0x8012F6B0
-s32 fn_802FA554(u8* rec);                                             // 0x802FA554
-s32 fn_802FABA4(u8* rec);                                             // 0x802FABA4
+s32 DWC_IsBuddyFriendData(u8* rec);                                             // 0x802FA554
+s32 DWC_IsValidFriendData(u8* rec);                                             // 0x802FABA4
 
 extern void* gStringTable2;                  // 0x805FB90C
 extern u8 gTexAddressTable[];                    // 0x80348950

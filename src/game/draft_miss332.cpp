@@ -27,7 +27,7 @@ void   CameraStack_Pop(void* view);                              // 0x80170044
 void   SgDrawQueue_Init(u8* p);                                   // 0x80182ABC
 void   SgDrawQueue_Flush(u8* p);                                   // 0x80183CFC
 void   SgDrawQueue_Free(u8* p);                                   // 0x80183E88
-s32    fn_801D3A60(s32 zone);                                // 0x801D3A60
+s32    Zone_IndexFromId(s32 zone);                                // 0x801D3A60
 void   Camera_RestoreSavedAspect(void);                                    // 0x801D6780
 void   Fog_ApplyRecord(u8* cam);                                 // 0x801D7F18
 void   HardwareLights_Reset(void* zoneObj);                           // 0x801DAAFC
@@ -252,7 +252,7 @@ void fn_80133E60(u8* arg0) {
             u8* ent = *(u8**)(gWorldState + 0xB0) + i * 0x30;
             if (*(s32*)(ent + 4) != 6) continue;
             u8* obj6 = *(u8**)(ent + 0x28);
-            s32 z = fn_801D3A60(*(s32*)(obj6 + 0x18));
+            s32 z = Zone_IndexFromId(*(s32*)(obj6 + 0x18));
             if (ZoneSlotIsType6(z) && ((void**)*(u8**)(gWorldState + 0xC8))[z] != NULL &&
                 Zone_HasRecord(gWorldState, obj6) != 0) {
                 DrawZoneObj(((void**)*(u8**)(gWorldState + 0xC8))[z]);
@@ -265,7 +265,7 @@ void fn_80133E60(u8* arg0) {
         s32 capacity = SettingsTotal();
         u8* tmp = (u8*)MemAllocDefault((u32)capacity * 0x58);
         s32 n = 0;
-        s32 z0 = fn_801D3A60((s32)zone);
+        s32 z0 = Zone_IndexFromId((s32)zone);
         if (ZoneSlotIsType6(z0)) {
             if (((void**)*(u8**)(arg0 + 0xC8))[z0] != NULL) {
                 *(s32*)(tmp + 0x0) = z0;
@@ -278,7 +278,7 @@ void fn_80133E60(u8* arg0) {
                 if (!(*(u32*)(item + 0x4) & 1)) continue;
                 s32 id = *(s32*)(item + 0x0);
                 if (id <= 0) continue;
-                s32 z = fn_801D3A60(id);
+                s32 z = Zone_IndexFromId(id);
                 if (ZoneSlotIsType6(z) && ((void**)*(u8**)(arg0 + 0xC8))[z] != NULL) {
                     u8* rec = tmp + n * 0x58;
                     *(s32*)(rec + 0x0) = z;

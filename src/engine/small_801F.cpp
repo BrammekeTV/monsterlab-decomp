@@ -12,7 +12,7 @@ void    fn_80146F50(u8* p, s32 a);                                   // 0x80146F
 u8*     fn_80146FD8(u8* p, s32 a);                                   // 0x80146FD8 (base dtor)
 u8*     fn_80147150(u8* p, s32 a);                                   // 0x80147150 (base dtor)
 u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA82C (deleting dtor)
-s32     fn_801F5294(s32 idx);                                        // 0x801F5294
+s32     EventPacket_SizeForType(s32 idx);                                        // 0x801F5294
 void    fn_801F5E3C(void* a, const void* b, s32 c);                  // 0x801F5E3C (leaf in src/leaf, takes args here)
 void*   EventPost(s32 id, void* sender);                             // 0x801F3918
 void    BufferFree(void* data);                                      // 0x801D4980
@@ -85,9 +85,9 @@ u8* fn_801F59B0(u8* p, s32 del) {
 }
 
 // 0x801F5B44
-// Computes a 0/1 flag from fn_801F5294(x) plus the word at +0x10 (sign bit of a bit-trick difference).
+// Computes a 0/1 flag from EventPacket_SizeForType(x) plus the word at +0x10 (sign bit of a bit-trick difference).
 s32 fn_801F5B44(u8* p, s32 x) {
-    u32 a = (u32)fn_801F5294(x) + (u32)*(s32*)(p + 0x10);
+    u32 a = (u32)EventPacket_SizeForType(x) + (u32)*(s32*)(p + 0x10);
     u32 t = (0x400u - a) >> 1;
     return (s32)(((0x400u | ~a) - t) >> 31);
 }
@@ -278,7 +278,7 @@ void fn_801F005C(u8* p, const char* s) {
 // 0x801F5294
 // Resolves a 7-bit id: 0x5F-0x7F read the static table at lbl_80386064; anything else calls the
 // registered script function at index gEventFallbackScriptIndex with idx.
-s32 fn_801F5294(s32 idx) {
+s32 EventPacket_SizeForType(s32 idx) {
     u32 u = (u32)idx;
     if (u >= 0x5f && u <= 0x7f) return lbl_80386064[u - 0x5f];
     ScriptFunc* f = &gScriptFuncs[gEventFallbackScriptIndex];
@@ -286,10 +286,10 @@ s32 fn_801F5294(s32 idx) {
 }
 
 // 0x801F5308
-// Reads the 7-bit id in bits 5-11 of the word at p and resolves it with fn_801F5294.
-s32 fn_801F5308(u8* p) {
+// Reads the 7-bit id in bits 5-11 of the word at p and resolves it with EventPacket_SizeForType.
+s32 EventPacket_GetSize(u8* p) {
     u32 w = *(u32*)p;
-    return fn_801F5294((s32)((w >> 20) & 0x7f));
+    return EventPacket_SizeForType((s32)((w >> 20) & 0x7f));
 }
 
 // 0x801F53B0
@@ -305,7 +305,7 @@ void ScopedLockDtor(ScopedLock* l, s32 flags) {
 // 0x801F5414
 // While the movie player flag lbl_805FB970 is set, records p as the current target and runs the
 // gMovieLock setup calls when no slot is set (gLockDepth is re-read after the first call).
-void fn_801F5414(u8* p) {
+void Movie_SetCurrentTarget(u8* p) {
     if (lbl_805FB970 == 0) return;
     if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 6);
     gMovieCurrentTarget = p;
@@ -313,11 +313,11 @@ void fn_801F5414(u8* p) {
 }
 
 // 0x801F5A14
-// Returns the end of the entry at q (q + fn_801F5308(q)) when it is a valid entry, else 0.
+// Returns the end of the entry at q (q + EventPacket_GetSize(q)) when it is a valid entry, else 0.
 // An id of 0x6F ends the list; an entry whose end lies at or past p + the limit at +0x10 is rejected.
 u8* MoviePacketBuf_Next(u8* p, u8* q) {
     if (q == 0) return 0;
-    s32 size = fn_801F5308(q);
+    s32 size = EventPacket_GetSize(q);
     u32 w = *(u32*)q;
     u8* next = q + size;
     if (((w >> 20) & 0x7f) == 0x6f) return 0;
@@ -389,7 +389,7 @@ s32 fn_801F5A90(u8* p) {
 
     while (q != NULL) {
         u32 word = *(u32*)q;
-        q += fn_801F5308(q);
+        q += EventPacket_GetSize(q);
         if (((word >> 20) & 0x7F) == 0x6F || (u32)(q - p) >= *(u32*)(p + 0x10)) {
             q = NULL;
         }
@@ -414,7 +414,7 @@ u8* MoviePacketBuf_TakeRest(u8* p) {
 // 0x801F5BB8
 // Appends an encoded command when the resolved command size fits in the 0x400-byte buffer.
 u8* MoviePacketBuf_Append(u8* p, s32 id, s32 a, s32 b, s32 c, s32 d) {
-    u32 size = (u32)fn_801F5294(id);
+    u32 size = (u32)EventPacket_SizeForType(id);
     u32 used = *(u32*)(p + 0x10);
     if (used + size > 0x400) return NULL;
 

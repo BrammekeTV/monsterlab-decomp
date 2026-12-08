@@ -33,8 +33,8 @@ void*  LimbCreateSlot(void* id, void* part);
 BOOL   fn_80142358(void);
 
 void   fn_80150148(void);
-void   fn_801514F0(void);
-void   fn_801542DC(void);
+void   Fog_Disable(void);
+void   ShadowDepthTest_Disable(void);
 void   ShadowDepthWrite_Enable(void);
 
 s32    UIEntity_SwapEntity(void* obj, void* data);
@@ -175,13 +175,13 @@ void MainCamera_Reset(void) {
     gViewMatrixMode = 0;
     f32 m[3][4] = {{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f, 0.0f}};
     CameraSetMatrix(gCamera, m);
-    fn_801514F0();
+    Fog_Disable();
     gGXShadowFlags &= ~8;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0;
-    fn_801542DC();
+    ShadowDepthTest_Disable();
     ShadowDepthWrite_Enable();
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE000FE0u;

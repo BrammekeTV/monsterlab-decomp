@@ -132,7 +132,7 @@ void fn_800C82BC(void) {
 }
 
 // 0x8018C4D8
-void fn_8018C4D8(u8* obj) {
+void UpperBodyAnims_ClearSlot(u8* obj) {
     u8* p = *(u8**)(obj + 0x4);
     if (p != NULL) {
         u8* q = *(u8**)(p + 0x14);

@@ -36,7 +36,7 @@ void   fn_80151244(void);
 void   fn_8015D578(void);
 void   VideoGX_PresentFrame(void);
 
-void   fn_80188E5C(u8* p);
+void   ScreenText_DrawAtlas(u8* p);
 void   fn_80188ED4(s32 a);
 
 s32    Subtitles_Load(const char* name);                          // 0x801C63E4
@@ -180,7 +180,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
     s32 soundTrack;
 
     fn_80188ED4(2);
-    fn_80188E5C(NULL);
+    ScreenText_DrawAtlas(NULL);
     s32 subtitles = 0;
     lbl_805FB630 = 0xFF64FFFF;
     if (subtitleName != NULL) {
@@ -347,7 +347,7 @@ s32 MoviePlay(u8* player, const char* path, const char* subtitleName, u32 unused
     }
     if (subtitles != 0) fn_801C64E8();
     fn_80188ED4(0);
-    fn_80188E5C(NULL);
+    ScreenText_DrawAtlas(NULL);
     return 0;
 }
 

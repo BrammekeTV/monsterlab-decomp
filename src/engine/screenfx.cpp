@@ -15,7 +15,7 @@ extern "C" {
 }
 
 extern "C" {
-void  fn_801542DC(void);                                         // 0x801542DC
+void  ShadowDepthTest_Disable(void);                                         // 0x801542DC
 
 void  UIRenderModule_DrawQuad(void* gx, void* a, u8* b, u8* c);              // 0x80195A58
 
@@ -127,7 +127,7 @@ void   fn_8015EB28(u8* a, f32* outA, f32* outB);                     // 0x8015EB
 
 void   fn_8016DAE8(void);                                            // 0x8016DAE8
 
-void   fn_80188E5C(u8* p);                                           // 0x80188E5C
+void   ScreenText_DrawAtlas(u8* p);                                           // 0x80188E5C
 
 void   ScreenText_Printf(const char* fmt, ...);                            // 0x80188F00
 
@@ -668,7 +668,7 @@ void DebugDrawStats(void) {
     }
     if (lbl_805FB5C8 != 0) DebugDrawZcullStats();
     if (lbl_805FB5D0 != 0) fn_8016DAE8();
-    fn_80188E5C(NULL);
+    ScreenText_DrawAtlas(NULL);
 }
 
 // 0x801D5D14
@@ -813,7 +813,7 @@ void Fader_Draw(void) {
     if (alpha > -0.0001f && alpha < 0.0001f) return;     // fully transparent: nothing to draw
     UIRenderModule_BeginFrame(lbl_805FB658);
     UIRenderModule_EndFrame(lbl_805FB658);
-    fn_801542DC();
+    ShadowDepthTest_Disable();
     u32 col = FaderPackedColor();
     *(u32*)(gFaderColor + 0x18) = col;
     *(u32*)(gFaderColor + 0x30) = col;

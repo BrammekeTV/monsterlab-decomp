@@ -13,8 +13,8 @@ void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
 void* ExperimentHud_FindWidget(void);                                         // 0x80070F4C
 void  ReactorFastener_GetLocatorPos(f32* out, u8* obj);                            // 0x80097BCC
-s32   fn_8016195C(void* p, s32 a, s32 b, void* c);              // 0x8016195C
-void  fn_80162990(u8* p, s32 h);                                 // 0x80162990
+s32   FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);              // 0x8016195C
+void  FrameFx_RequestStop(u8* p, s32 h);                                 // 0x80162990
 f64   fn_8033F1F4(f64 x);                                        // 0x8033F1F4 (MSL acos)
 
 extern f32 lbl_805FDB28;   // 0x805FDB28
@@ -131,7 +131,7 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
             PlayExperimentSound(NULL, 0x3925C988u, 0);
             s32 h = *(s32*)(p + 0x400);
             if (h != 0) {
-                fn_80162990(gFrameFx, h);
+                FrameFx_RequestStop(gFrameFx, h);
                 *(s32*)(p + 0x400) = 0;
             }
         }
@@ -156,7 +156,7 @@ void AstralAvatar_UpdateRiftMeter(u8* p, f32 dt) {
             fx[7] = lbl_805FDD24;
             fx[8] = lbl_805FDD24;
             fx[9] = lbl_805FDD24;
-            *(s32*)(p + 0x400) = fn_8016195C(gFrameFx, 0xF, 0, &fx[4]);
+            *(s32*)(p + 0x400) = FrameFx_StartEffect(gFrameFx, 0xF, 0, &fx[4]);
         } else {
             f32 lim;
             f32 v;

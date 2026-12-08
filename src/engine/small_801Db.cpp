@@ -19,7 +19,7 @@ void  SgLight_Refresh(u8* obj);                                      // 0x80172E
 void  RenderObjectWorld_RemoveModel(void* a, void* b);                             // 0x80184414
 void* fn_801DA758(void* v);                                      // 0x801DA758
 void* NodePool_AllocItem(void* p);                                      // 0x801EB94C
-s32  fn_8016195C(void* p, s32 a, s32 b, void* c);               // 0x8016195C
+s32  FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);               // 0x8016195C
 void* ObjAlloc(u32 size);                                        // 0x801D4414
 int   SysSprintf(char* buf, const char* fmt, ...);
 u32   RandomU32(void);                                           // 0x80143460
@@ -237,21 +237,21 @@ void* HashTableFind(void* table, u32 hash) {
 // Frame effect: tints the screen with seven float parameters (sent to the effect object as type 4).
 void FrameFxTint(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 a5, f32 a6) {
     f32 v[7] = {a0, a1, a2, a3, a4, a5, a6};
-    fn_8016195C(gFrameFx, 4, 0, v);
+    FrameFx_StartEffect(gFrameFx, 4, 0, v);
 }
 
 // 0x801DB98C
 // Frame effect: egg-crate pattern with three float parameters (effect type 8).
 void FrameFxEggcrate(f32 a0, f32 a1, f32 a2) {
     f32 v[3] = {a0, a1, a2};
-    fn_8016195C(gFrameFx, 8, 0, v);
+    FrameFx_StartEffect(gFrameFx, 8, 0, v);
 }
 
 // 0x801DB9CC
 // Frame effect: blur and tint with five float parameters (effect type 11).
 void FrameFxBlurAndTint(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4) {
     f32 v[6] = {a0, a1, a2, a3, a4, 0.0f};
-    fn_8016195C(gFrameFx, 11, 0, v);
+    FrameFx_StartEffect(gFrameFx, 11, 0, v);
 }
 
 }  // extern "C"

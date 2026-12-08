@@ -102,8 +102,8 @@ void  fn_80150148(void);
 void  HomeButtonIcon_UpdateFade(void);
 void  HomeButtonIcon_Draw(void);
 void  fn_80188ED4(s32 a);                                   // 0x80188ED4
-void  fn_80188E5C(u8* p);                                   // 0x80188E5C
-void  fn_80188EDC(const char* text, s32* w, s32* h);        // 0x80188EDC (text size)
+void  ScreenText_DrawAtlas(u8* p);                                   // 0x80188E5C
+void  ScreenText_MeasureString(const char* text, s32* w, s32* h);        // 0x80188EDC (text size)
 void  ScreenText_Printf(const char* fmt, ...);                    // 0x80188F00
 
 extern u8 lbl_80348F38[];                  // dispatch table
@@ -408,7 +408,7 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
         RendClear(7, (s32)0xFF000000, 0, lbl_80600078);
         fn_80150148();
         fn_80188ED4(2);
-        fn_80188E5C(NULL);
+        ScreenText_DrawAtlas(NULL);
         strncpy(buf, msg, 0x400);
         buf[0x3FF] = 0;
         s32 lineH = lbl_805FB63C;
@@ -432,15 +432,15 @@ void ShowSystemMessage(const char* a0, BOOL (*a1)(void)) {
                 cur += 1;
             }
             s32 w, h;
-            fn_80188EDC(line, &w, &h);
+            ScreenText_MeasureString(line, &w, &h);
             lbl_805FB628 = (*(s32*)gScreenSize - w) / 2;
             lbl_805FB62C = y + (*(s32*)(gScreenSize + 4) / 2 - h);
             ScreenText_Printf(gSystemMessageLineFormat, line);
             y += lineH;
         }
-        fn_80188E5C(NULL);
+        ScreenText_DrawAtlas(NULL);
         fn_80188ED4(0);
-        fn_80188E5C(NULL);
+        ScreenText_DrawAtlas(NULL);
         HomeButtonIcon_UpdateFade();
         HomeButtonIcon_Draw();
         RendEndFrame();

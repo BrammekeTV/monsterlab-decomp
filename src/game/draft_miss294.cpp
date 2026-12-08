@@ -25,9 +25,9 @@ void fn_80133E60(u8* world);                               // 0x80133E60
 void Rend_NextDisplayList(void);                                    // 0x8014DE68
 void fn_80150148(void);                                    // 0x80150148
 void Fog_EnableOnce(void);                              // 0x801514D4
-void fn_801514F0(void);                                    // 0x801514F0
+void Fog_Disable(void);                                    // 0x801514F0
 void ShadowDepthTest_Enable(void);                                    // 0x80154294
-void fn_801542DC(void);                                    // 0x801542DC
+void ShadowDepthTest_Disable(void);                                    // 0x801542DC
 void ShadowDepthWrite_Enable(void);                                    // 0x80154318
 s32  DisplayList_BytesWritten(void* p);                                 // 0x8015BA30
 u8*  TimeStamp_SetNow(void* p);                                 // 0x80142500
@@ -58,7 +58,7 @@ void Camera_RestoreSavedAspect(void);                                    // 0x80
 void DebugLine_FlushQueued(void);                               // 0x801D6FD0
 void DebugQuad_FlushQueued(void);                               // 0x801D7350
 void fn_801D7728(void* cam);                               // 0x801D7728
-void fn_801D7924(void* cam);                               // 0x801D7924
+void DebugArrow_DrawQueued(void* cam);                               // 0x801D7924
 void fn_801D81FC(void* cam);                               // 0x801D81FC
 void Beam_DrawQueued(void* cam);                               // 0x801D88B0
 void fn_801E27C8(void* blk);                               // 0x801E27C8
@@ -203,12 +203,12 @@ void fn_8000A6AC(void) {
         fn_8016FB20((void*)gMainView);
         ShadowDepthTest_Enable();
         fn_801D7728(gCamera);
-        fn_801D7924(gCamera);
+        DebugArrow_DrawQueued(gCamera);
         fn_801D81FC(gCamera);
         Beam_DrawQueued(gCamera);
         DebugLine_FlushQueued();
         DebugQuad_FlushQueued();
-        fn_801542DC();
+        ShadowDepthTest_Disable();
         fn_801214E0();
         MemStats_Reset(gInputLock);
         CameraStack_Pop((void*)gMainView);
@@ -270,13 +270,13 @@ void fn_8000A6AC(void) {
         id[1][0] = 0.0f; id[1][1] = 1.0f; id[1][2] = 0.0f; id[1][3] = 0.0f;
         id[2][0] = 0.0f; id[2][1] = 0.0f; id[2][2] = 1.0f; id[2][3] = 0.0f;
         CameraSetMatrix(gCamera, id);
-        fn_801514F0();
+        Fog_Disable();
         gGXShadowFlags &= ~8;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE00C000u;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0;
-        fn_801542DC();
+        ShadowDepthTest_Disable();
         ShadowDepthWrite_Enable();
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE000FE0u;

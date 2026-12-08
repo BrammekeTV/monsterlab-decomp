@@ -14,7 +14,7 @@ extern "C" {
 extern "C" {
 // Callees (prototypes copied from their definitions or callers).
 u32   RandomU32(void);                                              // 0x80143460
-s32  fn_8016195C(void* p, s32 a, s32 b, void* c);                  // 0x8016195C
+s32  FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);                  // 0x8016195C
 s32   FrameFx_IsActive(void* obj, s32 n);                                // 0x80162B6C
 void  FrameFx_FlagById(void* obj, s32 n);                                // 0x801629D0
 void  NodeRef_GetPosition(f32* out, u8* a1);                                // 0x801ED788
@@ -55,7 +55,7 @@ extern f32 lbl_805FFFBC;            // 0x805FFFBC (float, interpolation constant
 void FrameFxBlurBulge(f32 a0, f32 a1, f32 a2, f32 a3, s32 a4) {
     f32 v[4] = { a0, a1, a2, a3 };
     (void)a4;
-    fn_8016195C(gFrameFx, 0xC, 0, v);
+    FrameFx_StartEffect(gFrameFx, 0xC, 0, v);
 }
 
 // Vortex effect (id 0xD). The third parameter is scaled by lbl_805FFF9C.
@@ -63,7 +63,7 @@ void FrameFxBlurBulge(f32 a0, f32 a1, f32 a2, f32 a3, s32 a4) {
 void FrameFxVortex(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, s32 a5) {
     f32 v[5] = { a0, a1, lbl_805FFF9C * a2, a3, a4 };
     (void)a5;
-    fn_8016195C(gFrameFx, 0xD, 0, v);
+    FrameFx_StartEffect(gFrameFx, 0xD, 0, v);
 }
 
 // Tunnel effect (id 0xE), six float parameters.
@@ -71,7 +71,7 @@ void FrameFxVortex(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, s32 a5) {
 void FrameFxTunnel(f32 a0, f32 a1, f32 a2, f32 a3, f32 a4, f32 a5, s32 a6) {
     f32 v[6] = { a0, a1, a2, a3, a4, a5 };
     (void)a6;
-    fn_8016195C(gFrameFx, 0xE, 0, v);
+    FrameFx_StartEffect(gFrameFx, 0xE, 0, v);
 }
 
 // Starts the challenge frame effect (id 2) unless it is already running; the flag is set.
@@ -87,7 +87,7 @@ void StartChallengeFrameFx(void) {
 // 0x801DBB78
 void StopChallengeFrameFx(void) {
     if (gChallengeFrameFxActive) {
-        fn_8016195C(gFrameFx, 2, 0, NULL);
+        FrameFx_StartEffect(gFrameFx, 2, 0, NULL);
         gChallengeFrameFxActive = 0;
     }
 }

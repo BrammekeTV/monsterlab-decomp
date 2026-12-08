@@ -188,7 +188,7 @@ void fn_80188E14(void) {
 // Resets the static state: initialises gScreenSize, runs the lbl_80412BC0 setup with p, clears
 // its entries, zeroes the two counters at lbl_805FB628/2C, sets lbl_805FB630 to -1, then calls
 // VideoMode_Select.
-void fn_80188E5C(u8* p) {
+void ScreenText_DrawAtlas(u8* p) {
     UI_ComputeViewport(gScreenSize);
     UIAtlas_DrawAll(lbl_80412BC0, gScreenSize, p);
     fn_80187D50(lbl_80412BC0);

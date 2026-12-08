@@ -34,7 +34,7 @@ extern s32  gTextureLoadCounter;       // 0x805FB4B0
 // C++ linkage, as in small_8015.cpp which defines them.
 void fn_8015A2E8(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
 
-void fn_8015A368(u8* p, u32 flush);                                    // 0x8015A368
+void Image_Unlock(u8* p, u32 flush);                                    // 0x8015A368
 
 extern "C" {
 s32   VideoIsPal50(RendVideo* video);                                 // 0x8015DE24
@@ -45,11 +45,11 @@ void  Palette_Convert(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x8
 
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
-u8*   fn_8015A340(u8* p, s32 a);                                      // 0x8015A340
+u8*   Image_Lock(u8* p, s32 a);                                      // 0x8015A340
 
 void  fn_8015A5A4(u8* p, s32 a);                                      // 0x8015A5A4
 
-void  fn_8015B7D4(void);                                              // 0x8015B7D4
+void  Rend_ResetTexBindCache(void);                                              // 0x8015B7D4
 
 s32   DisplayList_BytesWritten(void* p);                                           // 0x8015BA30
 
@@ -225,7 +225,7 @@ void fn_8016F778(u8* out, u8* v);                               // 0x8016F778 (*
 
 void  fn_8016F75C(u8* out, u8* x, u8* y, u8* z);                 // 0x8016F75C (out = {*x, *y, *z})
 
-void  fn_8016F784(u8* out, u8* a, u8* b);                        // 0x8016F784 (*out = *a / *b)
+void  ScalarDiv(u8* out, u8* a, u8* b);                        // 0x8016F784 (*out = *a / *b)
 
 void ScalarCopy(u8* out, u8* in);                              // 0x80054840 (copy float)
 
@@ -319,7 +319,7 @@ void   DisplayList_DrainDeferred(void);                                         
 
 void   fn_80150148(void);                                                  // 0x80150148
 
-void   fn_801542DC(void);                                                  // 0x801542DC
+void   ShadowDepthTest_Disable(void);                                                  // 0x801542DC
 
 void   ScreenCapture_RenderLayers(void);                                                  // 0x801598AC
 
@@ -436,7 +436,7 @@ static inline void BoxCorner(Vec3* out, const Vec3* xs, const Vec3* ys, const Ve
 static inline void ProjectToZ(Vec3* out, const Vec3* v, const Scalar* negDist) {
     Scalar z, ratio, s;
     fn_8016F778((u8*)&z, (u8*)v);
-    fn_8016F784((u8*)&ratio, (u8*)negDist, (u8*)&z);
+    ScalarDiv((u8*)&ratio, (u8*)negDist, (u8*)&z);
     ScalarCopy((u8*)&s, (u8*)&ratio);
     Vec3MulScalar(out, v, &s);
 }
@@ -807,9 +807,9 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
     fn_8015A5A4(tex, fmt);
     *(u8*)(tex + 0xB) = (u8)(*(u8*)(tex + 0xB) | 1);
     stride = 0;
-    u8* pal = fn_8015A340(tex, 2);
+    u8* pal = Image_Lock(tex, 2);
     Palette_Convert(pal, 6, palette, 3, 0x10);
-    fn_8015A368(tex, 1);
+    Image_Unlock(tex, 1);
     u8* dst = fn_8015A210(tex, 0, &stride, 6);
     s32 half = (s32)(((u32)width >> 31) + width) >> 1;
     for (s32 y = 0; y < height; y++) {
@@ -1033,7 +1033,7 @@ void DisplayList_EnsureRoom(void) {
     GXWGFifo._u32 = (u32)reg | 0x43000000u;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xF33F0000u;
-    fn_8015B7D4();
+    Rend_ResetTexBindCache();
 }
 
 // 0x80150014
@@ -1075,7 +1075,7 @@ void Rend_ApplyPendingMode(void) {
     }
     DisplayList_EnsureRoom();
     if (gPendingRenderMode == 0) {
-        fn_801542DC();
+        ShadowDepthTest_Disable();
     }
 }
 

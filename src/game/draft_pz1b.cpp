@@ -9,14 +9,14 @@ s32    fn_8019555C(u8* list);                                  // 0x8019555C
 u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);  // 0x801EB7A4
 void*  NodePool_AllocItem(void* p);                                   // 0x801EB94C
 void   fn_801EBDF0(u8* list, u8* node);                        // 0x801EBDF0
-s32 fn_801EE46C(u8* arg0, const char* name);                    // 0x801EE46C
+s32 FileBuffer_Load(u8* arg0, const char* name);                    // 0x801EE46C
 void ReadCursor_Free(u8* arg0);                      // 0x801EE4B8
 s32    fn_801EE504(u8* handle);                                // 0x801EE504
 s32    fn_801EE4FC(u8* handle);                                // 0x801EE4FC
 s32    CheckWiiFileVersion(u8* state, u8* data, s32 size);             // 0x8016B5E0
-s32    fn_8016B6DC(u8* state);                                 // 0x8016B6DC
-void   fn_8016B704(u8* state);                                 // 0x8016B704
-u8*    fn_8016B724(u8* state, s32 a, const char* name);        // 0x8016B724
+s32    ChunkReader_CurrentId(u8* state);                                 // 0x8016B6DC
+void   ChunkReader_Next(u8* state);                                 // 0x8016B704
+u8*    ChunkReader_ReadTexture(u8* state, s32 a, const char* name);        // 0x8016B724
 void*  memset(void* p, int c, unsigned long n);
 char*  strcpy(char* d, char* s);
 char*  strcat(char* d, const char* s);
@@ -97,8 +97,8 @@ void fn_801C9178(u8* obj, u8* list) {
 }
 
 // 0x801D8D80
-// Loads a .texture.wii file named after name (opened through fn_801EE46C), then polls the
-// texture loader until it reports done (state 3, returns the texture via fn_8016B724) or
+// Loads a .texture.wii file named after name (opened through FileBuffer_Load), then polls the
+// texture loader until it reports done (state 3, returns the texture via ChunkReader_ReadTexture) or
 // fails (returns NULL). fallbackName is passed to the loader as the texture name.
 u8* fn_801D8D80(char* name, char* fallbackName) {
     char path[0x400];
@@ -109,7 +109,7 @@ u8* fn_801D8D80(char* name, char* fallbackName) {
 
     strcpy(path, name);
     strcat(path, ".texture.wii");
-    if (fn_801EE46C(handle, path) == 0) {
+    if (FileBuffer_Load(handle, path) == 0) {
         return NULL;
     }
     size = fn_801EE504(handle);
@@ -117,16 +117,16 @@ u8* fn_801D8D80(char* name, char* fallbackName) {
         return NULL;
     }
     for (;;) {
-        if (fn_8016B6DC(state) == 3) {
-            tex = fn_8016B724(state, 0, fallbackName);
+        if (ChunkReader_CurrentId(state) == 3) {
+            tex = ChunkReader_ReadTexture(state, 0, fallbackName);
             ReadCursor_Free(handle);
             return tex;
         }
-        if (fn_8016B6DC(state) != 0) {
+        if (ChunkReader_CurrentId(state) != 0) {
             ReadCursor_Free(handle);
             return NULL;
         }
-        fn_8016B704(state);
+        ChunkReader_Next(state);
     }
 }
 

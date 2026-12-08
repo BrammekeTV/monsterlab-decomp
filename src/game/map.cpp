@@ -200,7 +200,7 @@ u8*   fn_80138864(u8* p, s32 idx);                                         // 0x
 
 f32   fn_801C065C(const void* a, const void* b, const void* c);           // 0x801C065C
 
-s32   fn_801D3A60(s32 zone);                                               // 0x801D3A60
+s32   Zone_IndexFromId(s32 zone);                                               // 0x801D3A60
 
 void  AsyncFile_PumpQueue(u8* obj, s32 a, f32 t);
 
@@ -2312,14 +2312,14 @@ BOOL ZoneIsLoaded(void* world, s32 zone) {
         s32 e = *(s32*)(GetGlobalSettings() + 0x74);
         s32 f = *(s32*)(GetGlobalSettings() + 0x78);
         if (zone <= f + (e + (d + (c + (b + a))))) {
-            u8* rec = *(u8**)(w + 0xB0) + fn_801D3A60(zone) * 0x30;
+            u8* rec = *(u8**)(w + 0xB0) + Zone_IndexFromId(zone) * 0x30;
             if (*(s32*)(rec + 0x4) == 6 && zone == *(s32*)(rec + 0x8)) return 1;
             return 0;
         }
     }
     if (gGameMode == 0 || gGameMode == 3) {
         if (zone <= *(s32*)(*(u8**)w + 0x4)) {
-            u8* rec = *(u8**)(w + 0xB0) + fn_801D3A60(zone) * 0x30;
+            u8* rec = *(u8**)(w + 0xB0) + Zone_IndexFromId(zone) * 0x30;
             if (*(s32*)(rec + 0x4) == 6 && zone == *(s32*)(rec + 0x8)) return 1;
         }
         return 0;
@@ -2335,7 +2335,7 @@ s32 fn_8012F59C(u8* p, s32 id) {
     if (id == 0 || id == 0x63) return 1;
     u8* tbl = (u8*)(uintptr_t)*(u32*)p;
     if (id > *(s32*)(tbl + 4)) return 0;
-    s32 idx = fn_801D3A60(id);
+    s32 idx = Zone_IndexFromId(id);
     u8* base = (u8*)(uintptr_t)*(u32*)(gWorldState + 0xB0);
     u8* e = base + idx * 0x30;
     if (*(s32*)(e + 4) == 3 && *(s32*)(e + 8) == id) return 1;
@@ -2737,7 +2737,7 @@ void WorldResolveSlotZones(u8* self) {
                 } else {
                     for (j = 0; j < *(s32*)(GetGlobalSettings() + 0x34); j++) {
                         s32 z = *(s32*)(*(u8**)(*(u8**)(self + 0xE0) + 0x114) + j * 0x54);
-                        if (z > 0 && i == fn_801D3A60(z)) {
+                        if (z > 0 && i == Zone_IndexFromId(z)) {
                             u8* e2 = *(u8**)(self + 0xB0) + i * 0x30;
                             *(s32*)(e2 + 0x10) = *(s32*)(e2 + 0x8);
                         }
@@ -2747,7 +2747,7 @@ void WorldResolveSlotZones(u8* self) {
         }
     }
     for (i = 0; i < *(s32*)(self + 0x290); i++) {
-        s32 slot = fn_801D3A60(*(s32*)(*(u8**)(self + 0x284) + i * 0x10));
+        s32 slot = Zone_IndexFromId(*(s32*)(*(u8**)(self + 0x284) + i * 0x10));
         u8* q = *(u8**)(self + 0x284) + i * 0x10;
         if (*(s32*)(q + 0xC) != 0 || *(s32*)(*(u8**)(self + 0xB0) + slot * 0x30 + 0x10) < 0) {
             u8* e = *(u8**)(self + 0xB0) + slot * 0x30;
@@ -2762,12 +2762,12 @@ void WorldResolveSlotZones(u8* self) {
             u8* o = *(u8**)e;
             s32 kind = (o != NULL) ? *(s32*)o : 0;
             if (kind == 0) {
-                if (i == fn_801D3A60(*(s32*)(self + 0x1A8))) {
+                if (i == Zone_IndexFromId(*(s32*)(self + 0x1A8))) {
                     *(s32*)(*(u8**)(self + 0xB0) + i * 0x30 + 0x10) = *(s32*)(self + 0x1A8);
                 } else {
                     for (j = 0; j < *(s32*)(GetGlobalSettings() + 0x34); j++) {
                         s32 z = *(s32*)(*(u8**)(*(u8**)(self + 0xE0) + 0x114) + j * 0x54);
-                        if (z > 0 && i == fn_801D3A60(z)) {
+                        if (z > 0 && i == Zone_IndexFromId(z)) {
                             *(s32*)(*(u8**)(self + 0xB0) + i * 0x30 + 0x10) =
                                 *(s32*)(*(u8**)(*(u8**)(self + 0xE0) + 0x114) + j * 0x54);
                         }
@@ -2859,7 +2859,7 @@ f32 WorldZoneDistanceBudget(u8* world, s32 mode, s32 zone) {
 
 // 0x80131500
 // Zone-streaming check on the current zone object: it only walks the neighbouring zone
-// distances (calling fn_801D3A60 / WorldZoneDistanceBudget); every comparison result is unused in this build.
+// distances (calling Zone_IndexFromId / WorldZoneDistanceBudget); every comparison result is unused in this build.
 void WorldCheckZoneStreaming(u8* self) {
     u8* w;
     u8* x;
@@ -2880,7 +2880,7 @@ void WorldCheckZoneStreaming(u8* self) {
     zone = *(u16*)(y + 0x30);
     best = 30.0f;
     if (zone > 0 && x != *(u8**)(w + 0xC) && cur != zone) {
-        s32 slot = fn_801D3A60(zone);
+        s32 slot = Zone_IndexFromId(zone);
         s32 id;
         s32 prev;
         if (slot >= 0 && slot < sZoneBudget) {
@@ -2959,7 +2959,7 @@ s32 ZoneLoadAsync(u8* world, s32 zone, s32 flags, void (*cb)(u8*, s32), s32 arg)
         if (zone == *(s32*)(*(u8**)(world + 0x284) + i * 0x10)) return 1;
     }
     if (ZoneIsLoaded(world, zone)) {
-        u8* slot = *(u8**)(world + 0xb0) + fn_801D3A60(zone) * 0x30;
+        u8* slot = *(u8**)(world + 0xb0) + Zone_IndexFromId(zone) * 0x30;
         *(u32*)(slot + 0xc) &= ~0x10u;
         if (cb != NULL) cb(*(u8**)(*(u8**)world + 0x1a4) + zone * gZoneResourceSize, arg);
         return 1;

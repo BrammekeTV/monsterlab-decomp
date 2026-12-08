@@ -47,7 +47,7 @@ extern "C" void ScalarAdd(u8* dst, u8* a, u8* b) {
 }
 
 // 0x8016F784
-extern "C" void fn_8016F784(u8* dst, u8* a, u8* b) {
+extern "C" void ScalarDiv(u8* dst, u8* a, u8* b) {
     *(f32*)dst = *(f32*)a / *(f32*)b;
 }
 

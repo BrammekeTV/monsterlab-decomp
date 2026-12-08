@@ -4,7 +4,7 @@
 #include "types.h"
 
 // 0x8000B97C
-extern "C" void fn_8000B97C(u8* a3) {
+extern "C" void ScriptCtx_ClearResumeRequest(u8* a3) {
     *(u32*)(a3 + 0x148) &= ~2u;
 }
 

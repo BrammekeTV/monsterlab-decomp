@@ -72,7 +72,7 @@ s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2) {
 }
 
 // 0x8016B724
-u8* fn_8016B724(u8* arg0, u8* arg1, s32 arg2) {
+u8* ChunkReader_ReadTexture(u8* arg0, u8* arg1, s32 arg2) {
     *(s32*)(arg0 + 0x4) += 8;
     u8* tex = TextureRecord_ReadFromStream(arg1, arg0 + 0x4, arg2);
     if (tex != NULL && arg1 != NULL) {

@@ -90,9 +90,9 @@ extern s32 gSubtitleCount;  // 0x805FB708
 
 void  fn_8015D660(void);                                           // 0x8015D660
 
-void  fn_80188E5C(u8* p);                                          // 0x80188E5C
+void  ScreenText_DrawAtlas(u8* p);                                          // 0x80188E5C
 
-void  fn_80188EDC(const char* text, s32* w, s32* h);               // 0x80188EDC (text size)
+void  ScreenText_MeasureString(const char* text, s32* w, s32* h);               // 0x80188EDC (text size)
 
 void  ScreenText_Printf(const char* fmt, ...);                           // 0x80188F00
 
@@ -928,13 +928,13 @@ void Movie_DrawSubtitles(u8* arg0) {
     s32 count = fn_801C6604(block);
     for (s32 i = count - 1; i >= 0; i--) {
         const char* text = Subtitles_GetLine(block, i);
-        fn_80188EDC(text, &spC, &sp8);
+        ScreenText_MeasureString(text, &spC, &sp8);
         s32 w = *(s32*)gScreenSize - spC;
         lbl_805FB62C = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * lbl_805FB63C;
         lbl_805FB628 = (w + (s32)((u32)w >> 31)) >> 1;
         ScreenText_Printf(lbl_805F98F8, text);
     }
-    fn_80188E5C((u8*)fn_802044C0);
+    ScreenText_DrawAtlas((u8*)fn_802044C0);
 }
 
 // 0x80205454

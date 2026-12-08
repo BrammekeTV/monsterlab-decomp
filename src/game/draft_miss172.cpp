@@ -39,7 +39,7 @@ void ScalarSet(Scalar* out, f32 v);
 void fn_8005263C(f32* q);                                             // 0x8005263C
 u8* fn_800526D4(u8* a3);                                              // 0x800526D4
 u8* fn_800526DC(u8* a3);                                             // 0x800526DC
-void fn_80053208(u8* a3);                                              // 0x80053208
+void QuatSetIdentity(u8* a3);                                              // 0x80053208
 u32 fn_800533A4(u8* a3);                                              // 0x800533A4
 void Vec3Add(Vec3* out, const Vec3* a, const Vec3* b);            // 0x80054484
 void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x80054530
@@ -96,8 +96,8 @@ void fn_801B6F34(u8* p);                                              // 0x801B6
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
 u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 
-s32 fn_802FA554(u8* rec);                                             // 0x802FA554
-s32 fn_802FABA4(u8* rec);                                             // 0x802FABA4
+s32 DWC_IsBuddyFriendData(u8* rec);                                             // 0x802FA554
+s32 DWC_IsValidFriendData(u8* rec);                                             // 0x802FABA4
 
 extern u8 gTexAddressTable[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
@@ -179,7 +179,7 @@ void FriendList_RefreshSlots(void) {
         u8* w8 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xA8 + i * 4));
         if (!w0 || !w1 || !w2 || !w3 || !w4 || !w5 || !w6 || !w7 || !w8) continue;
         u8* rec = gNetPlayerData + slot * 0xC + 0x40;
-        if (fn_802FABA4(rec) == 0) {
+        if (DWC_IsValidFriendData(rec) == 0) {
             (*(WidgetFn*)(*(u8**)(w3 + 0x138) + 0x30))(w3, 2);
             (*(WidgetFn*)(*(u8**)(w2 + 0x138) + 0x2C))(w2, 2);
             continue;
@@ -188,7 +188,7 @@ void FriendList_RefreshSlots(void) {
         (*(WidgetFn*)(*(u8**)(w4 + 0x138) + 0x30))(w4, 2);
         (*(WidgetFn*)(*(u8**)(w6 + 0x138) + 0x30))(w6, 2);
         (*(WidgetFn*)(*(u8**)(w8 + 0x138) + 0x30))(w8, 2);
-        if (fn_802FA554(rec) == 0) {
+        if (DWC_IsBuddyFriendData(rec) == 0) {
             UISetText(w0, (const char*)(gNetPlayerData + slot * 0x20 + 0x340), 1);
             UISetText(w1, lbl_805F9068, 1);
             u8* st = (u8*)gStringTable;
@@ -451,7 +451,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
                 }
             }
             fn_80081E24(arg0, (f32*)&spEC);
-            fn_80053208((u8*)sp50);
+            QuatSetIdentity((u8*)sp50);
             fn_80082B20(arg0, sp50);
             EntitySyncTransform(arg0, 0);
             AttachedEffects_Update(arg0 + 0x94, arg0);

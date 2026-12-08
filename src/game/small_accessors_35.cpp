@@ -128,7 +128,7 @@ extern "C" void Fog_EnableOnce(void) {
 }
 
 // 0x801514F0
-extern "C" void fn_801514F0(void) {
+extern "C" void Fog_Disable(void) {
     if (gFogEnabled == 0) return;
     gFogEnabled = 0;
     GX_SendFogRange();

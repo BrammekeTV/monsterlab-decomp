@@ -27,7 +27,7 @@ void*  AnimActor_PlaySlotClip(u8* b, u8* entry, s32 a, f32 x, f32 y, s32 c, s32 
 
 u8* AnimActor_FindSlotByKey(u8* base, u32 key);                                        // 0x8018C48C
 
-void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
+void   UpperBodyAnims_ClearSlot(u8* p);                                        // 0x8018C4D8
 
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
@@ -161,7 +161,7 @@ s32 UpperBodyAnims_SetClip(u8* clip, s32 a, u8* b, s32 c, u8* obj) {
             if (payload != NULL) fn_8017493C(payload);
             *(void**)(e + 4) = NULL;
             *(s32*)(e + 0) = -1;
-            fn_8018C4D8(e);
+            UpperBodyAnims_ClearSlot(e);
         }
         if ((*(u32*)(*(u8**)(obj + 4) + 0x20) & 0x04000000) == 0) {
             u8* ev = (u8*)EventPost(0x7c, obj);

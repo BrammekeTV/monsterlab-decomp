@@ -11,24 +11,24 @@
 extern "C" {
 
 // Effect parameter initialisers: (manager, record, parameter block, link). Only dst (r4) and src (r5) are used.
-void fn_80162D4C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80162D4C
+void FrameFx_Flash_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80162D4C
 void fn_80162FD0(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80162FD0
 void fn_80163418(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163418
-void fn_80163750(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163750
+void FrameFx_WaveGrid_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163750
 void fn_80163A14(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80163A14
 void fn_8016481C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x8016481C
 void fn_80165320(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80165320
-void fn_80165D70(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80165D70
-void fn_80166034(u8* mgr, u8* dst);   // 0x80166034
+void FrameFx_Wobble_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80165D70
+void FrameFx_RadialWave_Init(u8* mgr, u8* dst);   // 0x80166034
 void fn_80166314(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166314
-void fn_801664C4(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801664C4
-void fn_80166B68(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166B68
+void FrameFx_ColorBlend_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801664C4
+void FrameFx_ColorOverride_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166B68
 void fn_80166EB0(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166EB0
-void fn_80168100(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168100
-void fn_80168350(u8* mgr, u8* dst);   // 0x80168350
-void fn_801688D4(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801688D4
-void fn_80168D1C(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168D1C
-void fn_801691A8(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801691A8
+void FrameFx_HeightSplat_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168100
+void FrameFx_HueCycle_Init(u8* mgr, u8* dst);   // 0x80168350
+void FrameFx_ColorTint_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801688D4
+void FrameFx_Vignette_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168D1C
+void FrameFx_Tint_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801691A8
 
 extern f32 lbl_805FF2A8;   // 0x805FF2A8 (default float of the effect parameter block)
 extern f32 lbl_805FF2AC;   // 0x805FF2AC (default float of the effect parameter block)
@@ -142,7 +142,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x4) = lbl_805FF2A8;
             *(f32*)(def + 0x8) = lbl_805FF2AC;
         }
-        fn_80162D4C(mgr, item, params, link);
+        FrameFx_Flash_Init(mgr, item, params, link);
         break;
     case 1:
         if (params == NULL) {
@@ -151,7 +151,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x4) = lbl_805FF2A8;
             *(f32*)(def + 0x8) = lbl_805FF2AC;
         }
-        fn_80162D4C(mgr, item, params, link);
+        FrameFx_Flash_Init(mgr, item, params, link);
         break;
     case 2:
         if (params == NULL) {
@@ -160,7 +160,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x4) = lbl_805FF2B0;
             *(f32*)(def + 0x8) = lbl_805FF2B4;
         }
-        fn_80162D4C(mgr, item, params, link);
+        FrameFx_Flash_Init(mgr, item, params, link);
         break;
     case 3:
         if (params == NULL) {
@@ -182,7 +182,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x14) = lbl_805FF2CC;
             *(f32*)(def + 0x18) = lbl_805FF2D0;
         }
-        fn_801688D4(mgr, item, params, link);
+        FrameFx_ColorTint_Init(mgr, item, params, link);
         break;
     case 5:
         if (params == NULL) {
@@ -196,7 +196,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x18) = lbl_805FF2D8;
             *(f32*)(def + 0x1C) = lbl_805FF2C4;
         }
-        fn_801664C4(mgr, item, params, link);
+        FrameFx_ColorBlend_Init(mgr, item, params, link);
         break;
     case 6:
         if (params == NULL) {
@@ -210,10 +210,10 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x18) = lbl_805FF2EC;
             *(f32*)(def + 0x1C) = lbl_805FF2C4;
         }
-        fn_801664C4(mgr, item, params, link);
+        FrameFx_ColorBlend_Init(mgr, item, params, link);
         break;
     case 7:
-        fn_80168350(mgr, item);
+        FrameFx_HueCycle_Init(mgr, item);
         break;
     case 8:
         if (params == NULL) {
@@ -222,7 +222,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x4) = lbl_805FF2F4;
             *(f32*)(def + 0x8) = lbl_805FF2F8;
         }
-        fn_80163750(mgr, item, params, link);
+        FrameFx_WaveGrid_Init(mgr, item, params, link);
         break;
     case 9:
         if (params == NULL) {
@@ -231,10 +231,10 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x4) = lbl_805FF2A8;
             *(f32*)(def + 0x8) = lbl_805FF2C4;
         }
-        fn_80168100(mgr, item, params, link);
+        FrameFx_HeightSplat_Init(mgr, item, params, link);
         break;
     case 10:
-        fn_80166034(mgr, item);
+        FrameFx_RadialWave_Init(mgr, item);
         break;
     case 11:
         if (params == NULL) {
@@ -269,7 +269,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x10) = lbl_805FF318;
             *(s32*)(def + 0x14) = 1;
         }
-        fn_801691A8(mgr, item, params, link);
+        FrameFx_Tint_Init(mgr, item, params, link);
         break;
     case 14:
         if (params == NULL) {
@@ -282,7 +282,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x14) = lbl_805FF324;
             *(s32*)(def + 0x18) = 2;
         }
-        fn_80168D1C(mgr, item, params, link);
+        FrameFx_Vignette_Init(mgr, item, params, link);
         break;
     case 15:
         if (params == NULL) {
@@ -326,7 +326,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x8) = lbl_805FF334;
             *(f32*)(def + 0xC) = lbl_805FF32C;
         }
-        fn_80165D70(mgr, item, params, link);
+        FrameFx_Wobble_Init(mgr, item, params, link);
         break;
     case 19:
         if (params == NULL) {
@@ -352,7 +352,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x18) = lbl_805FF348;
             *(f32*)(def + 0x1C) = lbl_805FF2C4;
         }
-        fn_80166B68(mgr, item, params, link);
+        FrameFx_ColorOverride_Init(mgr, item, params, link);
         break;
     }
     return 1;

@@ -43,7 +43,7 @@ extern "C" void RenderObjectWorld_AddModel(u8* a3, u8* a4) { RenderObjectWorld_A
 extern "C" void RenderObjectWorld_AddLight(u8* a3, u8* a4) { RenderObjectWorld_AddLightEx(a3, a4, 0); }
 
 // 0x80188EDC
-extern "C" void fn_80188EDC(u8* a3, u8* a4, u8* a5) {
+extern "C" void ScreenText_MeasureString(u8* a3, u8* a4, u8* a5) {
     UIRfFont_MeasureString(*(u8**)(lbl_80412BC0 + 0x10), (s8*)a3, (s32*)a4, (s32*)a5);
 }
 

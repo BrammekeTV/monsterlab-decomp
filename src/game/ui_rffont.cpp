@@ -56,13 +56,13 @@ u8* TextureList_FindByName(u8* arg0, const char* name);    // 0x80169770
 
 s32 CheckWiiFileVersion(u8* arg0, u8* arg1, s32 arg2); // 0x8016B5E0
 
-s32 fn_8016B6DC(u8* state);                    // 0x8016B6DC
+s32 ChunkReader_CurrentId(u8* state);                    // 0x8016B6DC
 
-void fn_8016B704(u8* state);                   // 0x8016B704
+void ChunkReader_Next(u8* state);                   // 0x8016B704
 
-u8* fn_8016B724(u8* obj, u8* list, const char* name);  // 0x8016B724 (list is a pointer in asm)
+u8* ChunkReader_ReadTexture(u8* obj, u8* list, const char* name);  // 0x8016B724 (list is a pointer in asm)
 
-s32 fn_801EE46C(u8* handle, const char* path); // 0x801EE46C (two args in asm)
+s32 FileBuffer_Load(u8* handle, const char* path); // 0x801EE46C (two args in asm)
 
 s32 fn_801EE504(u8* handle);                   // 0x801EE504
 
@@ -414,7 +414,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
     u8* list;
 
     SysSprintf(path, lbl_8038236C, arg2, lbl_805F93C0);
-    if (fn_801EE46C(handle, path) == 0) {
+    if (FileBuffer_Load(handle, path) == 0) {
         buf = NULL;
     } else {
         size = fn_801EE504(handle);
@@ -429,7 +429,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
     list = gTextureCache;
     *(s32*)(arg0 + 0x124) = 0;
     for (;;) {
-        s32 t = fn_8016B6DC(state);
+        s32 t = ChunkReader_CurrentId(state);
         if (t == 0) {
             break;
         }
@@ -438,7 +438,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
             u8* slot;
             SysSprintf(name, lbl_805F93C8, arg2, *(s32*)(arg0 + 0x124));
             idx = *(s32*)(arg0 + 0x124);
-            *(u8**)(arg0 + idx * 4 + 0x24) = fn_8016B724(state, list, name);
+            *(u8**)(arg0 + idx * 4 + 0x24) = ChunkReader_ReadTexture(state, list, name);
             if (*(u8**)(arg0 + idx * 4 + 0x24) == NULL && list != NULL) {
                 u8* r = TextureList_FindByName(list, name);
                 if (r != NULL) {
@@ -456,7 +456,7 @@ s32 UIRfFont_LoadAlbum(u8* arg0, u8* arg1, const char* arg2) {
                 }
             }
         } else {
-            fn_8016B704(state);
+            ChunkReader_Next(state);
         }
     }
     BufferFree(buf);

@@ -47,9 +47,9 @@ BOOL   fn_8012CDF0(void* world);
 void   fn_8013244C(void* world);
 BOOL   fn_80132C50(void* world);                        // still unloading?
 BOOL   PadButtonPressedEdge(s32 button);                         // button pressed
-void   fn_80150148(void);  void fn_801514F0(void);
-void   fn_801542DC(void);  void ShadowDepthWrite_Enable(void);
-s32   fn_8016195C(void* p, s32 a, s32 b, s32 c);
+void   fn_80150148(void);  void Fog_Disable(void);
+void   ShadowDepthTest_Disable(void);  void ShadowDepthWrite_Enable(void);
+s32   FrameFx_StartEffect(void* p, s32 a, s32 b, s32 c);
 void   fn_8016FB20(void* view);  void CameraStack_Pop(void* view);
 void   fn_8018CE64(void* sets, void* a, void* b, void* c);
 void   fn_8018DEF4(void* sets);
@@ -184,10 +184,10 @@ static void DrawBlankFrame(void) {
     Camera_SetAspect(0.5f, 1000.0f);
     *(u32*)((u8*)gMainView + 0x188) = 0;
     CameraSetMatrix(gCamera, kIdentity);
-    fn_801514F0();
+    Fog_Disable();
     gGXShadowFlags &= ~0x08;
     SetCopyFilter(0);
-    fn_801542DC();
+    ShadowDepthTest_Disable();
     ShadowDepthWrite_Enable();
     GXWriteBP(0xFE000FE0);
     GXWriteBP(0x410004A0);
@@ -386,7 +386,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
         }
 
         if (*(s32*)(WORLD_DATA() + 0x1F0) != 0) {
-            fn_8016195C(gFrameFx, 2, 0, 0);
+            FrameFx_StartEffect(gFrameFx, 2, 0, 0);
             *(s32*)(WORLD_DATA() + 0x1F0) = 0;
         }
         Fader_Update(*(f32*)(gWorldState + 0xC));

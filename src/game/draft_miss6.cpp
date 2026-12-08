@@ -76,7 +76,7 @@ void   fn_80149464(s32 idx, s32 a, s32 b);                       // 0x80149464
 void   Rend_ClearShadowMaskBit(s32 idx);                                     // 0x80149468
 void   Rend_LoadIdentityPostTexMtx(void);                                        // 0x801494B4
 void   Rend_SetTex0Filter(s32 a, s32 b);                                // 0x8014950C
-void   fn_801514F0(void);                                        // 0x801514F0
+void   Fog_Disable(void);                                        // 0x801514F0
 void   RendSetFog(const f32* v, f32 a, f32 b);                  // 0x8015150C
 void   GX_SetShadowFlag4(void);                                        // 0x80149540
 void   GX_ResendVertexDesc(void);                                        // 0x80149594
@@ -536,7 +536,7 @@ void RendSetDefaultState(void) {
     ShadowDepthTest_Enable();
     Rend_EnableBlend();
     GX_EnableCopyFilter();
-    fn_801514F0();
+    Fog_Disable();
     GX_ResendVertexDesc();
     Rend_SetAlphaTest(6, 8);
     Rend_SetBlendSrcAlphaInvSrcAlpha();

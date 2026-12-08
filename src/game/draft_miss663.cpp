@@ -18,7 +18,7 @@ void  fn_800712B8(void);                                             // 0x800712
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                              // 0x800712BC
 
 void  ReactorShell_UpdateShake(u8* p, f32 dt);                                    // 0x800977BC
-void  fn_800980C8(u8* p, s32 mode);                                  // 0x800980C8
+void  ReactorLeak_SetLeakEffect(u8* p, s32 mode);                                  // 0x800980C8
 void  ReactorLeak_UpdateLeakSpawner(u8* p, f32 dt);                                    // 0x80095BEC
 void  ReactorLeak_UpdateRingLights(u8* p, f32 dt);                                    // 0x80096038
 void  ReactorLeak_UpdateStickTimers(u8* p, f32 dt);                                    // 0x8009677C
@@ -161,7 +161,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
                 *(u8*)(p + 0x370) = 0;
                 *(f32*)(p + 0x36C) = lbl_805FDB28;
                 if (cur != NULL) {
-                    fn_800980C8(cur, 0);
+                    ReactorLeak_SetLeakEffect(cur, 0);
                     *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
                 }
                 *(u8**)(p + 0x1D8) = NULL;
@@ -208,7 +208,7 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
         ReactorHeart_SetMagnetLight(*(u8**)(p + 0x90), *(u8**)(p + 0x194 + nk * 4));
         ReactorHeart_SetTargetLeak(*(u8**)(p + 0x90), slot);
         if (*(u8**)(p + 0x1D8) != NULL) {
-            fn_800980C8(*(u8**)(p + 0x1D8), 0);
+            ReactorLeak_SetLeakEffect(*(u8**)(p + 0x1D8), 0);
             *(u8**)(p + 0x1DC) = *(u8**)(p + 0x1D8);
         }
         *(u8**)(p + 0x1D8) = NULL;

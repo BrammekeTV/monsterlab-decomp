@@ -11,7 +11,7 @@ s32 fn_801ED538(u8* p);
 void* EntityHandle_Resolve(void* anim, s32 a);
 u8* AnimDefFindByHandle(u8* defs, s32 idx);
 void fn_8017493C(void* p);
-void fn_8018C4D8(u8* p);
+void UpperBodyAnims_ClearSlot(u8* p);
 void* EventPost(s32 id, void* sender);
 void BufferFree(void* p);
 
@@ -61,7 +61,7 @@ void UpperBodyAnims_ClearAll(u8* arg0, u8* arg1) {
         }
         *(void**)(slot + 0x4) = NULL;
         *(s32*)(slot + 0x0) = -1;
-        fn_8018C4D8(slot);
+        UpperBodyAnims_ClearSlot(slot);
         slot += 0x24;
         n++;
     }

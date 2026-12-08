@@ -33,7 +33,7 @@ s32   PathSegment_Advance(u8* hit, u8* query);                                //
 
 BOOL  fn_80142358(void);                                              // 0x80142358
 
-void  fn_80144F78(u8* out, u8* in);                                   // 0x80144F78 (fabs)
+void  ScalarAbs(u8* out, u8* in);                                   // 0x80144F78 (fabs)
 BOOL  PadButtonPressedEdge(s32 button);                                        // 0x80147554
 
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
@@ -216,11 +216,11 @@ void Basis_Orthonormalize(f32* basis) {
             ScalarZero(&z2);
             if (fn_80058BE8(&len2, &z2) != 0) {
                 Vec3Dot(&d0, &v1, &v2);
-                fn_80144F78((u8*)&a0, (u8*)&d0);
+                ScalarAbs((u8*)&a0, (u8*)&d0);
                 Vec3Dot(&d1, &v2, &v0);
-                fn_80144F78((u8*)&a1, (u8*)&d1);
+                ScalarAbs((u8*)&a1, (u8*)&d1);
                 Vec3Dot(&d2, &v0, &v1);
-                fn_80144F78((u8*)&a2, (u8*)&d2);
+                ScalarAbs((u8*)&a2, (u8*)&d2);
                 if (ScalarLess(&a0, &a1) != 0) {
                     if (ScalarLess(&a0, &a2) != 0) {
                         Vec3CrossNormalized(&tmp, &v1, &v2);

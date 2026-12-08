@@ -43,8 +43,8 @@ s32 fn_801BA4A0(u8* a3);
 void fn_801BDA0C(void* a0);
 void fn_801E839C(u8* p);
 void TexturePopup_Close(s32);
-u8* fn_80160A28(u8* arg0);
-void fn_80162A70(u8* p);
+u8* EffectHandlePool_FreeAll(u8* arg0);
+void FrameFx_RequestStopAll(u8* p);
 void fn_801BB478(u8* p, s32 a1);
 s32 WPADProbe(s32 chan, u32* out);
 s32 fn_80272B64(s32 chan, u8* out);
@@ -100,8 +100,8 @@ void fn_80009748(void* arg0, u8 arg1) {
     fn_801BDA0C(gEffectEntryList);
     fn_801E839C((u8*)arg0 + 0x40);
     TexturePopup_Close(1);
-    fn_80160A28(gEffectHandlePool);
-    fn_80162A70(gFrameFx);
+    EffectHandlePool_FreeAll(gEffectHandlePool);
+    FrameFx_RequestStopAll(gFrameFx);
     flags = *(u32*)(gScriptCtx + 0x3C);
     if ((flags >> 8) & 1) {
         TriggerDoAction(*(u8**)gWorldState + 0xA0, NULL, NULL);

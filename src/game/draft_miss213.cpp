@@ -43,7 +43,7 @@ void fn_80107120(void);
 void WorldUpdateZoneTransition(void* world);
 void WorldUnloadLevel(u8* w);
 void fn_80132FE4(u8* w);
-void fn_801F5414(u8* p);
+void Movie_SetCurrentTarget(u8* p);
 BOOL NetDriver_IsServerOrOffline(void);
 u32 World_CalcDataSize(void);
 void fn_8012A790(void* dst, void* src);
@@ -476,7 +476,7 @@ void WorldLoadLevelFiles(u8* self, s32 level, const char* dir, const char* name)
             fn_8012A76C(c, 0x80);
         }
         *(u8*)(gScriptCtx + 0x1F) = 0;
-        fn_801F5414((u8*)(uintptr_t)3);
+        Movie_SetCurrentTarget((u8*)(uintptr_t)3);
         u32 off = *(u32*)(GetGlobalSettings() + 4);
         u32* zone = (u32*)fn_8012F62C(&gZoneBase, 0);
         u32 zbase = *zone;

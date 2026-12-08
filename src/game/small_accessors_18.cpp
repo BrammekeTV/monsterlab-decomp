@@ -36,7 +36,7 @@ extern "C" void WriteCursor_PushF32(u8* a3, f32 f1) {
 
 // 0x80144F78
 // Stores the absolute value of the float at a4 in a3.
-extern "C" void fn_80144F78(u8* a3, u8* a4) {
+extern "C" void ScalarAbs(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = fabsf(*(f32*)(a4 + 0x0));
 }
 

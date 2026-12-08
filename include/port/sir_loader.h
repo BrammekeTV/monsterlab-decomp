@@ -485,11 +485,11 @@ typedef struct LevelZoneRoots {
 } LevelZoneRoots;
 
 // A texture section of shared_texture.sir: a stream that starts with the tags "SG21" "WI00"
-// (fn_8016B5E0 compares them as two words) and holds one texture record (fn_8016B724 ->
+// (fn_8016B5E0 compares them as two words) and holds one texture record (ChunkReader_ReadTexture ->
 // TextureRecord_ReadFromStream): {s32 size, name, four bytes, padding to a multiple of four, u16 width, u16
 // height, pixel data}. Converts the two tags, the size, the width and the height in place; the
 // pixel data stays in GX layout. Nothing is changed when a check fails (SIR_ERR_TEXTURE).
-#define TEXTURE_STREAM_RECORD 0x10   // the record's place: fn_8016B724 skips two more words after the tags
+#define TEXTURE_STREAM_RECORD 0x10   // the record's place: ChunkReader_ReadTexture skips two more words after the tags
 SirError TextureStreamConvert(u8* data, u32 size);
 
 // A voice line section of shared_voice.sir (the section type is the hash of the line's name): a

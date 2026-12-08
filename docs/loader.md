@@ -999,7 +999,7 @@ address the game reads the image to.
 
 `shared_texture.sir` has 607 sections, one texture each; the section type is the hash of the
 texture's name. A section is a stream: `fn_8016B5E0` compares its first two words with the tags
-"SG21" and "WI00", `fn_8016B724` skips two more words and hands the rest to `TextureRecord_ReadFromStream`, which
+"SG21" and "WI00", `ChunkReader_ReadTexture` skips two more words and hands the rest to `TextureRecord_ReadFromStream`, which
 reads one texture record:
 
 | Where | Field | Reader |
