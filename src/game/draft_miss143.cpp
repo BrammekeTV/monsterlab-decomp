@@ -14,7 +14,6 @@ extern "C" {
 
 // C++ linkage, as in small_8015.cpp which defines them.
 void fn_8015A2E8(u8* p, u32 unused4, u32 flush);                       // 0x8015A2E8
-void fn_8015A368(u8* p, u32 flush);                                    // 0x8015A368
 
 extern "C" {
 u8*   GetGlobalSettings(void);
@@ -24,7 +23,7 @@ void  Vec3Copy(Vec3* out, const Vec3* v);
 void  Vec3Dot(f32* out, const Vec3* a, const Vec3* b);
 BOOL  ScalarLess(const f32* a, const f32* b);
 void  ScalarZero(f32* out);
-s32   VideoIsPal50(RendVideo* video);                                 // 0x8015DE24
+
 void  Vec3CrossNormalized(Vec3* out, const Vec3* a, const Vec3* b);           // 0x8005A244 (cross)
 BOOL  fn_80058BE8(const f32* a, const f32* b);                        // 0x80058BE8 (a < b)
 void  fn_800636A0(void);                                              // 0x800636A0 (no-op scalar ctor)
@@ -33,15 +32,12 @@ void  Vec3NormalizeGetLength(Vec3* out, const Vec3* v, f32* len);               
 s32   PathSegment_Advance(u8* hit, u8* query);                                // 0x80138A88 (query callback)
 
 BOOL  fn_80142358(void);                                              // 0x80142358
-void  fn_80142ED0(u8* base, s32 size);                                // 0x80142ED0
+
 void  fn_80144F78(u8* out, u8* in);                                   // 0x80144F78 (fabs)
 BOOL  PadButtonPressedEdge(s32 button);                                        // 0x80147554
-void  Palette_Convert(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x80149E98
+
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
-u8*   fn_8015A340(u8* p, s32 a);                                      // 0x8015A340
-void  fn_8015A5A4(u8* p, s32 a);                                      // 0x8015A5A4
-void  fn_8015B7D4(void);                                              // 0x8015B7D4
-s32   DisplayList_BytesWritten(void* p);                                           // 0x8015BA30
+
 void  fn_8016BB04(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016BB04
 void  fn_8016C2AC(u8* shape, f32* a, f32* b, void* cb, u8* q);        // 0x8016C2AC
 BOOL  ScreenSet_HasScreen(void* set, void* w);                                // 0x80198C34
@@ -50,37 +46,19 @@ BOOL  StatusFlags_Test(s32 flags);                                         // 0x
 void  StatusFlags_Clear(s32 flags);                                         // 0x801F5714
 void  StatusFlags_Set(u32 button);                                        // 0x801F5724
 s32   HomeButtonIcon_Show(f32 x, f32 y);                                      // 0x801FCA38
-void  RendSetDefaultState(void);
 
 extern u8      gWorldState[];       // 0x803E6D00
-extern "C" u8      sRendDLs[];          // 0x80401108 (display-list buffers, 0x94 bytes each)
-extern u8      sRendDLRecords[];    // 0x80401ADC (display-list records, 0x14 bytes each)
-extern u8      lbl_80348908[];      // 0x80348908 (GX register table, 0x18 bytes per entry)
+
 extern u8      gRenderTargetTables[];      // 0x80401C30 (three pointers to 256-entry colour tables)
 extern u8      lbl_8040ACB0[];      // 0x8040ACB0
-extern s32     gUseAltRenderSetup;        // 0x805F9214
+
 extern s32     sZoneBudget;        // 0x805FB30C (world object count)
 extern f32     sMatchupCountdown;        // 0x805FB410 (matchup countdown)
 extern u8      sMatchupCountdownOn;        // 0x805FB414 (matchup ready flag)
 
 extern s32     lbl_805FB42C;        // 0x805FB42C
 extern u8      lbl_805FB43C;        // 0x805FB43C
-extern s32     sRendCurDL;        // 0x805FB4BC (current display list)
-extern s32     sRendRecording;        // 0x805FB4C0
-extern s32     sRendDLCapacity;        // 0x805FB4C4
-extern s32     sRendDLFlushedEnd;        // 0x805FB4C8
-extern s32     sRendDLBytesLeft;        // 0x805FB4CC
-extern u8*     sRendDLCursor;        // 0x805FB4D0
-extern s32     sRendDeferSubmit;        // 0x805FB4D4
-extern s32     sRendDeferHead;        // 0x805FB4D8
-extern s32     sRendDeferCount;        // 0x805FB4DC
-extern s32     sRendKeepDLs;        // 0x805FB4E0
-extern s32     sRendKeptDLCount;        // 0x805FB4E8
-extern s32     sRendDLBalance;        // 0x805FB4EC
-extern s32     lbl_805FB508;        // 0x805FB508
-extern u8      gGXShadowFlags;        // 0x805FB50C (GX shadow flags byte)
-extern u8      gGXShadowMask;        // 0x805FB50D
-extern s32     gGXShadowWord;        // 0x805FB514 (GX shadow word)
+
 extern u8      lbl_805FB518[];      // 0x805FB518
 extern f32     gFrameTime;        // 0x805FB918 (frame time step)
 
@@ -287,210 +265,6 @@ void Basis_Orthonormalize(f32* basis) {
     Vec3Copy((Vec3*)basis, &v0);
     Vec3Copy((Vec3*)(basis + 3), &v1);
     Vec3Copy((Vec3*)(basis + 6), &v2);
-}
-
-// 0x80149B4C
-// Initialises a 4bpp texture header (width x height) and fills it from `src` with the two nibbles
-// of every byte swapped, row by row; `palette` is uploaded as the 16-entry palette.
-void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height, s32 fmt) {
-    s32 stride;
-    *(u8*)(tex + 0xB) = 0;
-    *(u8*)(tex + 0x8) = 0;
-    *(u8*)(tex + 0x9) = 0xB;
-    *(u8*)(tex + 0xA) = 4;
-    *(u8*)(tex + 0xC) = 6;
-    *(u8*)(tex + 0xD) = 2;
-    *(u8*)(tex + 0xE) = 0x10;
-    *(u16*)(tex + 0x0) = (u16)width;
-    *(u16*)(tex + 0x2) = (u16)height;
-    fn_8015A5A4(tex, fmt);
-    *(u8*)(tex + 0xB) = (u8)(*(u8*)(tex + 0xB) | 1);
-    stride = 0;
-    u8* pal = fn_8015A340(tex, 2);
-    Palette_Convert(pal, 6, palette, 3, 0x10);
-    fn_8015A368(tex, 1);
-    u8* dst = fn_8015A210(tex, 0, &stride, 6);
-    s32 half = (s32)(((u32)width >> 31) + width) >> 1;
-    for (s32 y = 0; y < height; y++) {
-        u8* d = dst;
-        for (s32 j = 0; j < half; j++) {
-            u8 b = *src++;
-            *d++ = (u8)((b << 4) | (b >> 4));
-        }
-        dst = dst + stride;
-    }
-    fn_8015A2E8(tex, 0, 3);
-}
-
-// 0x8014ED64
-// Sets up the GX state for a field-rendered pass (arg0 selects the odd/even field): copy-filter
-// registers from the current table entry, a 2D position matrix scaled to the video size, and the
-// scissor / copy-clear registers for the field.
-void GX_SetupFieldPass(s32 field) {
-    s32 pal = VideoIsPal50(&gVideo);
-    s32 width = VideoGetWidth(&gVideo);
-    s32 height = VideoGetHeight(&gVideo);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x410004BDu;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x211;
-    GXWGFifo._u8 = 0x61;
-    u8* e = lbl_80348908 + (gUseAltRenderSetup - 1) * 0x18;
-    GXWGFifo._u32 = ((u32)e[4] << 16) | ((u32)e[3] << 12) | (((u32)e[2] << 8) | (e[0] | ((u32)e[1] << 4))) |
-                    (((u32)e[5] << 20) | 0x01000000u);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)e[10] << 16) | ((u32)e[9] << 12) | (((u32)e[8] << 8) | (e[6] | ((u32)e[7] << 4))) |
-                    (((u32)e[11] << 20) | 0x02000000u);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)e[16] << 16) | ((u32)e[15] << 12) | (((u32)e[14] << 8) | (e[12] | ((u32)e[13] << 4))) |
-                    (((u32)e[17] << 20) | 0x03000000u);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)e[22] << 16) | ((u32)e[21] << 12) | (((u32)e[20] << 8) | (e[18] | ((u32)e[19] << 4))) |
-                    (((u32)e[23] << 20) | 0x04000000u);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFEFFFF00u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x0F000000u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFEFFFF00u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x0F000000u;
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 5;
-    f32 halfH = 0.5f * (f32)height;
-    GXWGFifo._u16 = 0x101A;
-    f32 halfW = 0.5f * (f32)width;
-    GXWGFifo._f32 = halfW;
-    GXWGFifo._f32 = (f32)(-halfH);
-    GXWGFifo._f32 = 1.6777216e7f;
-    GXWGFifo._f32 = 342.0f + halfW;
-    GXWGFifo._f32 = 342.0f + halfH;
-    GXWGFifo._f32 = 1.6777216e7f;
-
-    s32 top;
-    s32 bottom;
-    if (field != 0) {
-        top = 0x156;
-        s32 t = 0x108;
-        if (pal == 0) t = (height >> 1) + 2;
-        bottom = t + 0x156;
-    } else {
-        s32 t = 0x102;
-        if (pal == 0) t = (height >> 1) - 2;
-        top = t + 0x156;
-        bottom = height + 0x156;
-    }
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((u32)(u16)top | 0x20150000u) | 0x6000u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((((u32)(width + 0x155)) << 12) & 0x0FFFF000u) | ((u32)(u16)(bottom - 1) | 0x21000000u);
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = ((((u32)top) << 9) & 0x01FFFC00u) | 0x59000000u | 0xABu;
-    s32 reg = lbl_805FB508 | 0x42;
-    gGXShadowWord = reg;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)reg | 0x43000000u;
-    gGXShadowFlags = (u8)(gGXShadowFlags & ~4);
-}
-
-// 0x8014FCB8
-// Ensures the current display list has room (ends and submits it and starts the next one if not),
-// then resets the GX state to defaults and writes the default Z/blend/scissor registers.
-void DisplayList_EnsureRoom(void) {
-    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x15BA > sRendDLFlushedEnd) {
-        if (sRendRecording != 0) {
-            RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
-            s32 rem = 0x24000 - sRendDLFlushedEnd;
-            if (rem != 0) {
-                fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, rem);
-            }
-            if (sRendDeferSubmit != 0) {
-                sRendDeferCount = sRendDeferCount + 1;
-            } else {
-                RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14), sRendKeepDLs == 0);
-            }
-            sRendRecording = 0;
-            sRendDLCursor = NULL;
-            sRendDLCapacity = 0;
-            sRendDLFlushedEnd = 0;
-            sRendDLBytesLeft = 0;
-            if (sRendKeepDLs != 0) {
-                sRendKeptDLCount = sRendKeptDLCount + 1;
-            }
-            sRendCurDL = sRendCurDL + 1;
-            if (sRendCurDL >= 0x11) {
-                sRendCurDL = 0;
-            }
-            if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
-                RendThreadSync();
-                s32 head = sRendDeferHead;
-                s32 count = sRendDeferCount;
-                while (count > 0) {
-                    RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), sRendKeepDLs == 0);
-                    head = sRendDeferHead + 1;
-                    sRendDeferHead = head;
-                    if (head >= 0x11) {
-                        sRendDeferHead = 0;
-                        head = 0;
-                    }
-                    count = sRendDeferCount - 1;
-                    sRendDeferCount = count;
-                }
-                sRendDeferSubmit = 0;
-                sRendDeferHead = 0;
-                sRendDeferCount = 0;
-            }
-            RendWaitFreeDL();
-            RendDLBegin((RendDL*)(sRendDLs + sRendCurDL * 0x94), (RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14));
-            sRendRecording = 1;
-            sRendDLCapacity = 0x24000;
-            sRendDLFlushedEnd = 0x24000;
-            sRendDLBytesLeft = 0;
-            sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94));
-            sRendDLBalance = sRendDLBalance - 1;
-        }
-        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
-    }
-    RendSetDefaultState();
-    gGXShadowFlags = 0;
-    gGXShadowMask = 0;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE00000Fu;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = 0x103F;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE003C00u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0;
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = 0x100E;
-    GXWGFifo._u32 = 0x442;
-    GXWGFifo._u8 = 0x10;
-    GXWGFifo._u16 = 0;
-    GXWGFifo._u16 = 0x1010;
-    GXWGFifo._u32 = 0x442;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0x28380000u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xC008FFFAu;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xC108FFD0u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xFE00C000u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0;
-    s32 reg = gGXShadowWord | 0x40;
-    gGXShadowWord = reg;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = (u32)reg | 0x43000000u;
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = 0xF33F0000u;
-    fn_8015B7D4();
 }
 
 // 0x80156F70

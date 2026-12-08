@@ -5,20 +5,7 @@
 #include <math.h>
 
 extern "C" {
-void fn_8014E3EC(s32 n);                    // 0x8014E3EC
-void fn_80151E38(s32 quads, void* verts);   // 0x80151E38
 
-extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
-extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 gTexFormatTable;       // 0x80348AD0
-extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
-extern s32 gCachedTlutIndex[8];    // 0x8040AE10
-extern s32 gTextureLoadCounter;       // 0x805FB4B0
-extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
-extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
-extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
-
-void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy);   // 0x80189988
 void fn_8017A618(void* p);                  // 0x8017A618
 void WriteCursor_PushU16(u8* stream, s32 v);        // 0x80142E94 (writes a u16 at the stream cursor)
 void WriteCursor_PushU32(u8* stream, s32 v);        // 0x80142EA8 (writes a u32 at the stream cursor)
@@ -40,16 +27,6 @@ static inline u8  RdBool(u8** s) { return RdU32(s) != 0; }
 static inline void WrU16(u8** s, u32 v) { WriteCursor_PushU16((u8*)s, (s32)v); }
 static inline void WrU32(u8** s, u32 v) { WriteCursor_PushU32((u8*)s, (s32)v); }
 static inline void WrF32(u8** s, f32 v) { WriteCursor_PushF32((u8*)s, v); }
-
-// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
-static void GxBpWrite(u32 value) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = value;
-}
-
-static inline u32 Swap32(u32 v) {
-    return (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000) | (v << 24);
-}
 
 extern "C" {
 
@@ -349,171 +326,8 @@ void fn_80181FA8(u8* p, u8** s) {
     WrU32(s, *(u8*)(p + 0xD1C));
 }
 
-// 0x80189988
-// Draws one glyph as a textured quad at (x, y): `glyph` is a glyph record of `font`, `color` the
-// vertex colour, sx/sy divide the half-size border added around the glyph's texture rectangle.
-// Sets up the texture state (BP writes) when the glyph's page changed, then appends 4 vertices
-// (0x18 bytes each: u, v, colour, x, y, z) to the vertex buffer and submits them as one quad.
-void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f32 sy) {
-    u8* tex = *(u8**)(font + glyph[0xE] * 4 + 0x8C);
-    f32 h = 0.5f * (f32)font[4];
-    s32 ox = (s8)glyph[0xA];
-    s32 oy = (s8)glyph[0xB];
-    s32 rx = (s8)glyph[0xC];
-    s32 ry = (s8)glyph[0xD];
-    s32 u = *(u16*)(glyph + 0x2);
-    s32 v = *(u16*)(glyph + 0x4);
-    f32 invW = 1.0f / (f32)(s32)*(u16*)(tex + 0x0);
-    f32 invH = 1.0f / (f32)(s32)*(u16*)(tex + 0x2);
-    f32 hx = h / sx;
-    f32 hy = h / sy;
-    f32 gx = x + (f32)ox;
-    f32 gy = y + (f32)oy;
-    f32 x0 = gx - h;
-    f32 y0 = (y + (f32)oy) - h;
-    f32 x1 = h + ((f32)rx + gx);
-    f32 y1 = h + ((f32)ry + (y + (f32)oy));
-    f32 u0 = invW * ((f32)u - hx);
-    f32 v0 = invH * ((f32)v - hy);
-
-    GxBpWrite(0xFE000060);
-    GxBpWrite(((u32)tex[0x12] << 5) | 0x80000000u);
-
-    f32 u1 = invW * (hx + (f32)(u + rx));
-    f32 v1 = invH * (hy + (f32)(v + ry));
-
-    if ((u32)gCachedTexImageAddr[0] != *(u32*)(tex + 0x18) || gCachedTlutIndex[0] != 0) {
-        gTextureLoadCounter = gTextureLoadCounter + 1;
-        gCachedTexImageAddr[0] = *(s32*)(tex + 0x18);
-        gCachedTlutIndex[0] = 0;
-        u32 cfg = gTexFormatTable;
-        u32 page = tex[0x13];
-        GxBpWrite((((u32)tex[0xF] - 1) & 0xF) << 12 | 0x84000000u);
-        s32 second = *(s32*)(lbl_80348A10 + page * 0x20);
-        GxBpWrite(((u32)*(u16*)(tex + 0x4) - 1) | (((u32)*(u16*)(tex + 0x6) - 1) << 10) |
-                  ((u32)tex[0x10] << 20) | 0x88000000u);
-        GxBpWrite((*(u32*)(gTexAddressTable + page * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
-        if (second >= 0) {
-            GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
-        } else {
-            GxBpWrite(0x90000000u);
-        }
-        GxBpWrite(((*(u32*)(tex + 0x18) >> 5) & 0xFFFFFF) | 0x94000000u);
-        if (tex[0xD] != 0) {
-            u32 g = (cfg >> 9) & 0x3FF;
-            GxBpWrite(((g | 0x98000000u) & ~0x3FC00u) | (((u32)tex[0x11] << 10) & 0x3FC00u));
-            GxBpWrite(0xFEFFFF00u);
-            GxBpWrite(0x0F000000u);
-            GxBpWrite(((*(u32*)(tex + 0x1C) >> 5) & 0xFFFFFF) | 0x64000000u);
-            GxBpWrite(((g | 0x65000000u) & ~0x1FC00u) | ((((s32)tex[0xD] >> 1) << 10) & 0x1FC00u));
-            GxBpWrite(0xFEFFFF00u);
-            GxBpWrite(0x0F000000u);
-        }
-    }
-    GxBpWrite(((u32)*(u16*)(tex + 0x4) - 1) | 0x30000000u);
-    GxBpWrite(((u32)*(u16*)(tex + 0x6) - 1) | 0x31000000u);
-
-    if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
-    s32 pos = sRendDLCapacity;
-    s32 left = sRendDLBytesLeft;
-    u8* q = sRendDLCursor + pos;
-    sRendDLBytesLeft = left - 0x60;
-    sRendDLCapacity = pos + 0x60;
-    // The original reverses the colour's bytes in memory; as a value that is the same swap.
-    u32 c = Swap32(color);
-    *(f32*)(q + 0x00) = u0;
-    *(f32*)(q + 0x04) = v0;
-    *(u32*)(q + 0x08) = c;
-    *(f32*)(q + 0x0C) = x0;
-    *(f32*)(q + 0x10) = y0;
-    *(f32*)(q + 0x14) = 0.0f;
-    *(f32*)(q + 0x18) = u1;
-    *(f32*)(q + 0x1C) = v0;
-    *(u32*)(q + 0x20) = c;
-    *(f32*)(q + 0x24) = x1;
-    *(f32*)(q + 0x28) = y0;
-    *(f32*)(q + 0x2C) = 0.0f;
-    *(f32*)(q + 0x30) = u0;
-    *(f32*)(q + 0x34) = v1;
-    *(u32*)(q + 0x38) = c;
-    *(f32*)(q + 0x3C) = x0;
-    *(f32*)(q + 0x40) = y1;
-    *(f32*)(q + 0x44) = 0.0f;
-    *(f32*)(q + 0x48) = u1;
-    *(f32*)(q + 0x4C) = v1;
-    *(u32*)(q + 0x50) = c;
-    *(f32*)(q + 0x54) = x1;
-    *(f32*)(q + 0x58) = y1;
-    *(f32*)(q + 0x5C) = 0.0f;
-    fn_80151E38(1, q);
-}
-
 }  // extern "C"
 
-// Looks up the glyph record of byte c in the font's hash buckets (indexed by c & 0x3F, records
-// chained by consecutive entries with the same low 6 bits); NULL when absent.
-static u8* FontFindGlyph(u8* font, u8 c) {
-    u8* e = font + 0x8C + font[3] * 4 + (u32)*(u16*)(font + ((c & 0x3F) << 1) + 0xC) * 0x10;
-    for (;;) {
-        u32 code = *(u16*)e;
-        if (code == 0) return NULL;
-        if (code == c) return e;
-        if ((s32)(code & 0x3F) != (s32)(c & 0x3F)) return NULL;
-        e += 0x10;
-    }
-}
-
 extern "C" {
-
-// 0x80189EFC
-// Draws the NUL-terminated string `str` with `font` starting at (x, y), advancing x by each
-// glyph's advance (s8 at +8) plus the kerning between consecutive glyphs. colors[i] is the colour
-// of the i-th character (the index is clamped to count). Characters without a glyph are skipped.
-void UIRfFont_DrawString(u8* font, f32 x, f32 y, f32 sx, f32 sy, const u8* str, const u32* colors, u32 count) {
-    u32 i = 0;
-    u8* prev;
-    for (;;) {
-        u8 c = *str;
-        if ((s8)c == 0) return;
-        u32 col = colors[i];
-        str++;
-        u32 old = i;
-        i++;
-        if (!(old < count)) i = count;
-        prev = FontFindGlyph(font, c);
-        if (prev != NULL) {
-            UIRfFont_DrawGlyph(font, prev, col, x, y, sx, sy);
-            x += (f32)(s32)(s8)prev[8];
-            break;
-        }
-    }
-    for (;;) {
-        u8 c = *str;
-        if ((s8)c == 0) return;
-        u32 col = colors[i];
-        str++;
-        u32 old = i;
-        i++;
-        if (!(old < count) && count > 1) i = count;
-        u8* cur = FontFindGlyph(font, c);
-        if (cur == NULL) continue;
-        s32 kern = 0;
-        if ((prev[0xF] & 2) && (cur[0xF] & 1)) {
-            u32 want = *(u16*)cur;
-            u8* k = font + 0x8C + font[3] * 4 + (u32)*(u16*)(font + 0x8) * 0x10 + (u32)*(u16*)(prev + 0x6) * 6;
-            for (;;) {
-                if (*(u16*)k != *(u16*)prev) { kern = 0; break; }
-                u32 second = *(u16*)(k + 0x2);
-                if (second > want) { kern = 0; break; }
-                if (second == want) { kern = *(s16*)(k + 0x4); break; }
-                k += 6;
-            }
-        }
-        prev = cur;
-        x = x + (f32)kern;
-        UIRfFont_DrawGlyph(font, cur, col, x, y, sx, sy);
-        x += (f32)(s32)(s8)cur[8];
-    }
-}
 
 }  // extern "C"

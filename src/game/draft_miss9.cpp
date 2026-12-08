@@ -20,9 +20,6 @@ extern "C" {
 
 void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
 
-u8*    RenderObjectWorld_FromLightList(u8* a);                                                // 0x801842C8
-void   RenderObjectWorld_RemoveLight(u8* a, u8* b);                                         // 0x80184590
-
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 
 s32 fn_801AB748(u8* p, f32 v);                                       // 0x801AB748
@@ -31,7 +28,6 @@ s32    fn_801AB56C(void* h, f32 t);                                       // 0x8
 f32    fn_801AB7F0(void* h);                                              // 0x801AB7F0
 f32    fn_801AB818(void* h);                                              // 0x801AB818
 
-extern u8*  gSgMem;            // 0x805FB608 (global object pointer)
 extern "C" u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 extern u8   sRendDLRecords[];        // 0x80401ADC (submit records, 0x14 bytes each)
 extern s32  gViewportIndex;          // 0x805FB4BC (display list being recorded)
@@ -47,7 +43,6 @@ extern s32  sRendKeepDLs;            // 0x805FB4E0 (keep-display-lists flag)
 extern s32  sRendKeptDLCount;            // 0x805FB4E8 (kept display-list count)
 extern s32  sRendDLBalance;            // 0x805FB4EC (display-list balance)
 
-extern f32  lbl_80376BD8[];          // 0x80376BD8 (vec3)
 }
 
 extern "C" {
@@ -153,45 +148,6 @@ void Rend_NextDisplayList(void) {
     sRendDLBytesLeft = 0;
     sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     sRendDLBalance -= 1;
-}
-
-// 0x80172E84
-// Light/plane helper: dot = n . (obj +0x44 vec3) with n = lbl_80376BD8. When |dot| <= 0.0001 the
-// vec3 at +0x2C is zeroed, otherwise it is set to (obj +0x54 vec3) / dot.
-void SgLight_Refresh(u8* arg0) {
-    f32 x = *(f32*)(arg0 + 0x44);
-    f32 y = *(f32*)(arg0 + 0x48);
-    f32 z = *(f32*)(arg0 + 0x4C);
-    f32 px = x * lbl_80376BD8[0];
-    f32 py = y * lbl_80376BD8[1];
-    f32 pz = z * lbl_80376BD8[2];
-    f32 dot = pz + (px + py);
-    if (dot <= 0.0001f && dot >= -0.0001f) {
-        *(f32*)(arg0 + 0x2C) = 0.0f;
-        *(f32*)(arg0 + 0x30) = 0.0f;
-        *(f32*)(arg0 + 0x34) = 0.0f;
-        return;
-    }
-    f32 inv = 1.0f / dot;
-    f32 a = *(f32*)(arg0 + 0x54) * inv;
-    f32 b = *(f32*)(arg0 + 0x58) * inv;
-    f32 c = *(f32*)(arg0 + 0x5C) * inv;
-    *(f32*)(arg0 + 0x2C) = a;
-    *(f32*)(arg0 + 0x30) = b;
-    *(f32*)(arg0 + 0x34) = c;
-}
-
-// 0x80173164
-// Releases an object: runs RenderObjectWorld_RemoveLight on the owner found by RenderObjectWorld_FromLightList(+0xC) (if any), clears
-// the first word and calls the callback at +4 of the global object gSgMem with (p, global).
-void SgLight_Destroy(void* p) {
-    u8* arg0 = (u8*)p;
-    u8* owner = RenderObjectWorld_FromLightList(*(u8**)(arg0 + 0xC));
-    if (owner != NULL) {
-        RenderObjectWorld_RemoveLight(owner, arg0);
-    }
-    *(s32*)arg0 = 0;
-    (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
 }
 
 // 0x8018DEF4

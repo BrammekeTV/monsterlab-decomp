@@ -293,20 +293,4 @@ u8* AnimDefFindByHandle(u8* defs, s32 handle) {
     return NULL;
 }
 
-// 0x801F8628
-// Stores the count at +0x1E0 and fills the unit vectors at +0xA8 (stride 0xC) from n signed-byte
-// xyz triples (zero length stays zero).
-void MultidirectionalSpikeRecognizer_SetAxisDirections(u8* obj, s8* src, s32 n) {
-    *(s32*)(obj + 0x1E0) = n;
-    u8* dst = obj;
-    for (s32 i = 0; i < *(s32*)(obj + 0x1E0); i++) {
-        Vec3 v = Vec3Normalized(Vec3{ (f32)src[0], (f32)src[1], (f32)src[2] });
-        src += 3;
-        *(f32*)(dst + 0xA8) = v.x;
-        *(f32*)(dst + 0xAC) = v.y;
-        *(f32*)(dst + 0xB0) = v.z;
-        dst += 0xC;
-    }
-}
-
 }  // extern "C"

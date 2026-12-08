@@ -5,12 +5,9 @@
 #include "types.h"
 #include "revolution.h"
 
-extern "C++" u8* gGlobalSettings;     // 0x805FB7A4 (pointer to the settings block)
-
 extern "C" {
 u32   RandomU32(void);                                       // 0x80143460
-void* MemAllocDefault(u32 size);                             // 0x801D4650
-s32   HeapInit(u8* arg0, u8* arg1, u32 arg2);                // 0x801EF8DC
+
 void  fn_800446BC(void* cam, s32 v);                         // 0x800446BC
 void  Rend_SetTex0Wrap(s32 a, s32 b);                             // 0x8010AB0C
 void  fn_8014E3EC(s32 n);                                    // 0x8014E3EC
@@ -19,7 +16,7 @@ void  Rend_SetModelMatrix(u8* m);                                    // 0x801557
 void* EntityHandle_Resolve(void* anim, s32 a);                        // 0x801B7198
 u32   fn_801CB96C(u8* list);                                 // 0x801CB96C (leaf)
 u32   fn_801CBCDC(u8* list, u8* e);                          // 0x801CBCDC (leaf)
-void  Beam_Draw(u8* arg0, u8* node, u8* vec, u32 c, s32 d, f32 f1, f32 f2); // 0x801D82AC
+
 u8*   Camera_GetViewMatrix(void);                                     // 0x801D5850
 void  LineStrip_DrawTextured(u8* e);                                    // 0x801E2BB4
 u32   fn_801E29C8(u8* p);                                    // 0x801E29C8
@@ -29,20 +26,17 @@ s32   NodeRef_IsValid(u8* ref);                                  // 0x801ED368
 void  fn_801EE078(u8* params, void* a, void* b);             // 0x801EE078
 
 extern u8  gCamera[];     // 0x8047C640
-extern u8  gMainHeap[];     // 0x8047CAC0 (main heap; second heap at +0x394)
+
 extern u8  gGXCopyFilter;       // 0x805F9212 (copy filter value)
 extern s32 sRendDLCapacity;       // 0x805FB4C4 (vertex buffer write offset)
 extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
-extern s32* gPoolAllocBytes;      // 0x805FB798 (per-pool requested byte counters)
-extern s32* lbl_805FB79C;      // 0x805FB79C (per-pool allocation counters)
-extern s32* lbl_805FB7A0;      // 0x805FB7A0
-extern u8  sMemPoolObj[];     // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
+
 extern u8* gQueuedLineRecords;       // 0x805FB814 (list of queued line records)
 extern u8* gQueuedQuadRecords;       // 0x805FB818 (list of queued quad records)
-extern u8* gQueuedBeamRecords;       // 0x805FB830 (list of queued beam records)
+
 extern u8  gScriptResultRegister[];     // 0x805FB89C (script result register, 32 bits)
 }
 
@@ -175,53 +169,6 @@ void Lightning_DisplacePath(u8* arg0, s32 arg1, s32 arg2, f32 farg0) {
     }
 }
 
-// 0x801D2C00
-// Stores the settings block, allocates the three per-pool counter tables (sum of the pool counts
-// + 1 entries each) and sets up the second heap from the end of MEM2 up to the settings-derived
-// start address.
-void MemPools_Init(u8* arg0) {
-    gGlobalSettings = arg0;
-    u8* s = arg0;
-    s32 pools = *(s32*)(s + 0x74) + *(s32*)(s + 0x70) + *(s32*)(s + 0x98) + *(s32*)(s + 0x8C) +
-                *(s32*)(s + 0x7C) + *(s32*)(s + 0x94) + *(s32*)(s + 0x90) + *(s32*)(s + 0x88) +
-                *(s32*)(s + 0x84) + *(s32*)(s + 0x68) + *(s32*)(s + 0x80) + *(s32*)(s + 0x78) +
-                *(s32*)(s + 0x6C);
-    lbl_805FB79C = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
-    s = gGlobalSettings;
-    pools = *(s32*)(s + 0x74) + *(s32*)(s + 0x70) + *(s32*)(s + 0x98) + *(s32*)(s + 0x8C) +
-            *(s32*)(s + 0x7C) + *(s32*)(s + 0x94) + *(s32*)(s + 0x90) + *(s32*)(s + 0x88) +
-            *(s32*)(s + 0x84) + *(s32*)(s + 0x68) + *(s32*)(s + 0x80) + *(s32*)(s + 0x78) +
-            *(s32*)(s + 0x6C);
-    gPoolAllocBytes = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
-    s = gGlobalSettings;
-    pools = *(s32*)(s + 0x74) + *(s32*)(s + 0x70) + *(s32*)(s + 0x98) + *(s32*)(s + 0x8C) +
-            *(s32*)(s + 0x7C) + *(s32*)(s + 0x94) + *(s32*)(s + 0x90) + *(s32*)(s + 0x88) +
-            *(s32*)(s + 0x84) + *(s32*)(s + 0x68) + *(s32*)(s + 0x80) + *(s32*)(s + 0x78) +
-            *(s32*)(s + 0x6C);
-    lbl_805FB7A0 = (s32*)MemAllocDefault((u32)((pools + 1) * 4));
-
-    s = gGlobalSettings;
-    u8* end = *(u8**)sMemPoolObj + 0x3380000;
-    u32 total = (u32)(*(s32*)(s + 0x0) + *(s32*)(s + 0x4) + *(s32*)(s + 0x34) * *(s32*)(s + 0x8) +
-                      (*(s32*)(s + 0x38) - 1) * *(s32*)(s + 0xC) +
-                      (*(s32*)(s + 0x3C) - 1) * *(s32*)(s + 0x10) +
-                      (*(s32*)(s + 0x40) - 1) * *(s32*)(s + 0x14) +
-                      (*(s32*)(s + 0x44) - 1) * *(s32*)(s + 0x18) +
-                      (*(s32*)(s + 0x48) - 1) * *(s32*)(s + 0x1C) +
-                      *(s32*)(s + 0x4C) * *(s32*)(s + 0x20) + *(s32*)(s + 0x50) * *(s32*)(s + 0x24) +
-                      *(s32*)(s + 0x58) * *(s32*)(s + 0x28) + *(s32*)(s + 0x64) * *(s32*)(s + 0x2C));
-    u8* start = (u8*)0x90400000 + total;
-    if (end >= start) {
-        if (end == start) {
-            *(s32*)(sMemPoolObj + 4) = 0;
-            return;
-        }
-        // The original stores the start address; readers only test the slot for non-zero.
-        *(s32*)(sMemPoolObj + 4) = 1;
-        HeapInit(gMainHeap + 0x394, start, (u32)(end - start));
-    }
-}
-
 // 0x801D6FD0
 // Flushes the queued line records: for each record in the list at gQueuedLineRecords (when a camera
 // exists) packs a 0x20-byte vertex (swapped color + two 3-float endpoints) into the vertex buffer,
@@ -294,23 +241,6 @@ void DebugQuad_FlushQueued(void) {
     gGXShadowFlags |= 8;
     BP(0xFE00C000u);
     BP((u32)gGXCopyFilter << 14);
-}
-
-// 0x801D88B0
-// Draws and releases each queued beam record in the list at gQueuedBeamRecords via Beam_Draw.
-void Beam_DrawQueued(u8* arg0) {
-    if (gQueuedBeamRecords != NULL) {
-        u8* link = *(u8**)(gQueuedBeamRecords + 0x14);
-        u8* node = link != NULL ? link + 8 : NULL;
-        while (node != NULL) {
-            u8* nextLink = *(u8**)(node - 4);
-            u8* next = nextLink != NULL ? nextLink + 8 : NULL;
-            Beam_Draw(arg0, node, node + 0xC, *(u32*)(node + 0x20), *(u8*)(node + 0x24),
-                        *(f32*)(node + 0x18), *(f32*)(node + 0x1C));
-            NodePool_FreeItem(gQueuedBeamRecords, node);
-            node = next;
-        }
-    }
 }
 
 // 0x801E2470

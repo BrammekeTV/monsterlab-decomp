@@ -11,14 +11,7 @@ extern "C" {
 void  OSCreateAlarm(u8* alarm);                                   // 0x802340C4
 
 s32   FileStream_GetSize(u8* file);                                       // 0x80146A58
-void  fn_8015D660(void);                                           // 0x8015D660
-void  fn_80188E5C(u8* p);                                          // 0x80188E5C
-void  fn_80188EDC(const char* text, s32* w, s32* h);               // 0x80188EDC (text size)
-void  ScreenText_Printf(const char* fmt, ...);                           // 0x80188F00
 
-s32   Subtitles_FindIndexAtTime(f32 v);                                          // 0x801C6564
-s32   fn_801C6604(s32 a3);                                         // 0x801C6604
-const char* Subtitles_GetLine(s32 a, s32 b);                             // 0x801C6618
 void  Audio_SetMasterVolume(f32 v);                                          // 0x801FF910
 void  Audio_SetVoiceVolumeScale(f32 v);                                          // 0x801FFC58
 
@@ -26,49 +19,16 @@ void  Audio_AlarmCallback(void);                                           // 0x
 void  fn_80202EFC(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
 void  MusicStream_StartVoices(u8* audio, u8* state);                           // 0x80203ABC
 
-void fn_802044C0(u8* tex, u32 color, f32 x0, f32 x1, f32 y0, f32 y1, f32 u0, f32 u1, f32 v0, f32 v1);                                           // 0x802044C0
-
 void  OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
-void  C_MTXOrtho(f32* mtx, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // 0x8024849C
-void  GXSetVtxDesc(s32 a, s32 b);                                   // 0x8024A3A4
-void  GXClearVtxDesc(void);                                           // 0x8024A7E4
-void  GXSetVtxAttrFmt(s32 a, s32 b, s32 c, s32 d, s32 e);             // 0x8024A818
-void  GXSetTexCoordGen2(s32 coord, s32 func, s32 src, s32 mtx, s32 normalize, s32 postMtx);  // 0x8024AC4C
-void  GXSetNumTexGens(s32 a);                                          // 0x8024AE74
-void  GXBegin(s32 a, s32 b, s32 c);                            // 0x8024B974
-void  GXSetCopyFilter(u32 aa, u8* pattern, s32 vf, u8* vfilter);       // 0x8024BDD4: GXSetCopyFilter
-void  GXSetNumChans(s32 a);                                          // 0x8024C2F0
-void  GXSetChanCtrl(s32 chan, s32 enable, s32 ambSrc, s32 matSrc, s32 lightMask, s32 diffFn, s32 attnFn);  // 0x8024C314
-void  GXInitTexObjCI(u8* obj, void* image, s32 w, s32 h, s32 fmt, s32 wrapS, s32 wrapT, s32 mip, s32 extra);  // 0x8024C5C4 (9th arg on the stack)
-void  GXLoadTexObj(u8* obj, s32 id);                                // 0x8024C91C
-void  GXInitTlutObj(u8* obj, void* lut, s32 fmt, s32 n);             // 0x8024C970
-void  fn_8024C998(u8* obj, s32 id);                                // 0x8024C998
-void  fn_8024D59C(s32 a, s32 b, s32 c, s32 d, s32 e);             // 0x8024D59C
-void  fn_8024D5DC(s32 a, s32 b, s32 c, s32 d, s32 e);             // 0x8024D5DC
-void  fn_8024D61C(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);      // 0x8024D61C
-void  fn_8024D674(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);      // 0x8024D674
-void  fn_8024D6CC(s32 id, u32* color);                             // 0x8024D6CC (reads the packed RGBA word)
-void  GXSetTevOrder(s32 a, s32 b, s32 c, s32 d);                    // 0x8024DA08
-void  GXSetNumTevStages(s32 a);                                          // 0x8024DB64
-void  GXSetBlendMode(s32 a, s32 b, s32 c, s32 d);                    // 0x8024DED8
-void  GXSetZMode(s32 a, s32 b, s32 c);                            // 0x8024DF80
-void  GXSetProjection(f32* mtx, s32 a);                                // 0x8024E1D0
-void  GXSetCurrentMtx(s32 a);                                          // 0x8024E328
 
 s32   WPADProbe(s32 chan, u32* out);                             // 0x802728A4
 s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                      // 0x802737A8
 
-extern s32 gScreenHeight;
-extern s32 gScreenWidth;
-
-extern u8  gScreenSize[];          // 0x80412BE0 (static record)
-extern f32 gHomeButtonIconQuad[];          // 0x804FDA40 (quad vertex data)
 extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (audio stream state)
 extern u8  gAudioAlarm[];          // 0x8051E600 (alarm)
 extern u8  lbl_8051E680[];          // 0x8051E680
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (voice slot table, 0x114 bytes each)
 
-extern const char lbl_805F98F8[];   // 0x805F98F8 ("%s")
 extern u8  lbl_805F98C0;            // 0x805F98C0
 extern u8  lbl_805F98C1;            // 0x805F98C1
 extern f32 gMasterVolume;            // 0x805F98C4
@@ -76,15 +36,7 @@ extern f32 lbl_805F98C8;            // 0x805F98C8
 
 extern f32 lbl_805F98D4;            // 0x805F98D4
 extern f32 lbl_805F996C;            // 0x805F996C
-extern u8  lbl_80600300;            // 0x80600300
-extern u8  lbl_80600301;            // 0x80600301
-extern u8  lbl_80600302;            // 0x80600302
-extern s32 lbl_805FB628;            // 0x805FB628
-extern s32 lbl_805FB62C;            // 0x805FB62C
-extern s32 lbl_805FB63C;            // 0x805FB63C
 
-extern u8* lbl_805FBA78;            // 0x805FBA78
-extern u8  gHomeButtonIconFade;            // 0x805FBA7C
 extern u8  lbl_805FBAA4;            // 0x805FBAA4
 extern s32 lbl_805FBAA8;            // 0x805FBAA8
 extern s32 lbl_805FBAAC;            // 0x805FBAAC
@@ -144,69 +96,6 @@ static void ApplyFadeVolume(f32 vol) {
 }
 
 extern "C" {
-
-// 0x801FC70C
-// Draws the full-screen overlay quad (movie/fade backdrop): ortho setup, TEV/blend state, a
-// palette texture and one textured quad through the write-gather pipe.
-void Movie_DrawBackdrop(void) {
-    f32 sp48[16];
-    u8 sp28[0x20];
-    u8 sp18[0x10];
-    u32 sp14;
-    u8 sp10[4];
-
-    if (gHomeButtonIconFade == 0) return;
-    fn_8015D660();
-    GXSetCopyFilter(0, NULL, 0, NULL);
-    C_MTXOrtho(sp48, 0.0f, (f32)gScreenHeight, 0.0f, (f32)gScreenWidth, 0.0f, 500.0f);
-    GXSetProjection(sp48, 1);
-    GXClearVtxDesc();
-    GXSetVtxAttrFmt(5, 9, 0, 3, 0);
-    GXSetVtxAttrFmt(5, 0xD, 1, 3, 0);
-    GXSetVtxDesc(9, 1);
-    GXSetVtxDesc(0xD, 1);
-    GXSetNumChans(1);
-    GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
-    GXSetNumTexGens(1);
-    GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-    GXSetNumTevStages(1);
-    sp10[0] = lbl_80600300;
-    sp10[1] = lbl_80600301;
-    sp10[2] = lbl_80600302;
-    sp10[3] = gHomeButtonIconFade;
-    sp14 = *(u32*)sp10;
-    fn_8024D6CC(1, &sp14);
-    GXSetTevOrder(0, 0, 0, 0xFF);
-    fn_8024D59C(0, 0xF, 0xF, 0xF, 8);
-    fn_8024D61C(0, 0, 0, 0, 1, 0);
-    fn_8024D5DC(0, 7, 1, 4, 7);
-    fn_8024D674(0, 0, 0, 0, 1, 0);
-    GXSetBlendMode(1, 4, 5, 0);
-    GXSetZMode(0, 3, 0);
-    GXSetCurrentMtx(3);
-    u8* t = lbl_805FBA78;
-    GXInitTlutObj(sp18, *(void**)(t + 0x20), *(u8*)(t + 0x15), 0x10);
-    fn_8024C998(sp18, 0);
-    GXInitTexObjCI(sp28, *(void**)(t + 0x1C), *(u16*)(t + 0x4), *(u16*)(t + 0x6), *(u8*)(t + 0x14), 0, 0, 0, 0);
-    GXLoadTexObj(sp28, 0);
-    GXBegin(0x80, 4, 4);
-    GXWGFifo._f32 = gHomeButtonIconQuad[0];
-    GXWGFifo._f32 = gHomeButtonIconQuad[1];
-    GXWGFifo._f32 = 0.0f;
-    GXWGFifo._f32 = 0.0f;
-    GXWGFifo._f32 = gHomeButtonIconQuad[2];
-    GXWGFifo._f32 = gHomeButtonIconQuad[3];
-    GXWGFifo._f32 = 1.0f;
-    GXWGFifo._f32 = 0.0f;
-    GXWGFifo._f32 = gHomeButtonIconQuad[4];
-    GXWGFifo._f32 = gHomeButtonIconQuad[5];
-    GXWGFifo._f32 = 1.0f;
-    GXWGFifo._f32 = 1.0f;
-    GXWGFifo._f32 = gHomeButtonIconQuad[6];
-    GXWGFifo._f32 = gHomeButtonIconQuad[7];
-    GXWGFifo._f32 = 0.0f;
-    GXWGFifo._f32 = 1.0f;
-}
 
 // 0x801FD95C
 // Per-frame audio update: runs the 4-state music duck fade (0 idle, 1 fading down, 2 held,
@@ -365,28 +254,6 @@ void Audio_PollPadConnection(void) {
     } else {
         lbl_805FBAC4 = 1;
     }
-}
-
-// 0x80204838
-// Draws the movie subtitle lines: picks the subtitle block for the current playback time and
-// prints its lines bottom-up, centred horizontally above the static record's baseline.
-void Movie_DrawSubtitles(u8* arg0) {
-    s32 spC, sp8;
-    fn_8015D660();
-    GXSetCopyFilter(0, NULL, 0, NULL);
-    f32 ratio = (f32)*(u32*)(arg0 + 0x14) / (f32)*(u32*)(arg0 + 0x18);
-    s32 block = Subtitles_FindIndexAtTime((f32)*(s32*)(arg0 + 0x10) / ratio);
-    if (block < 0) return;
-    s32 count = fn_801C6604(block);
-    for (s32 i = count - 1; i >= 0; i--) {
-        const char* text = Subtitles_GetLine(block, i);
-        fn_80188EDC(text, &spC, &sp8);
-        s32 w = *(s32*)gScreenSize - spC;
-        lbl_805FB62C = *(s32*)(gScreenSize + 4) - ((count - i) + 2) * lbl_805FB63C;
-        lbl_805FB628 = (w + (s32)((u32)w >> 31)) >> 1;
-        ScreenText_Printf(lbl_805F98F8, text);
-    }
-    fn_80188E5C((u8*)fn_802044C0);
 }
 
 }  // extern "C"

@@ -7,7 +7,6 @@
 
 extern "C" {
 
-f32 fn_8007CFAC(u8* p);   // 0x8007CFAC
 f32 fn_8007CFD8(u8* p);   // 0x8007CFD8
 
 f32 PathRing_GetElapsed(u8* p);   // 0x8010C194
@@ -15,13 +14,13 @@ f32 PathRing_GetElapsed(u8* p);   // 0x8010C194
 }
 
 extern f32 lbl_805F97F0;
-extern f32 gMasterVolume;
+
 extern f32 lbl_805F98C8;
 
 extern f32 lbl_805FC8BC;
 extern f32 lbl_805FC8C8;
 extern u8 lbl_805FC8D4[];
-extern f32 lbl_805FD5D8;
+
 extern u8 lbl_805FD630[];
 
 extern u8 lbl_805FD958[];
@@ -54,11 +53,6 @@ extern f32 lbl_805FF22C;
 // 0x80020458
 extern "C" f32 CAbstractInputEventStage_GetRate(void) {
     return lbl_805FC8BC;
-}
-
-// 0x80071BA0
-extern "C" f32 ExperimentBase_GetScore(void) {
-    return lbl_805FD5D8;
 }
 
 // 0x800747B4
@@ -166,11 +160,6 @@ extern "C" f32 fn_801F0650(void) {
     return lbl_805F97F0;
 }
 
-// 0x801FFC48
-extern "C" f32 Audio_GetMasterVolume(void) {
-    return gMasterVolume;
-}
-
 // 0x801FFF1C
 extern "C" f32 fn_801FFF1C(void) {
     return lbl_805F98C8;
@@ -234,11 +223,6 @@ extern "C" f32 ScalarMax(u8* a3, u8* a4, u8* a5) {
 // 0x801F0658
 extern "C" void fn_801F0658(f32 f1) {
     lbl_805F97F0 = fabsf(f1);
-}
-
-// 0x80079FC4
-extern "C" f32 Welding_GetScore(u8* a3) {
-    return fn_8007CFAC(*(u8**)(a3 + 0x760));
 }
 
 // 0x80079FCC

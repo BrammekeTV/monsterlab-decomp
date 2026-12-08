@@ -8,22 +8,18 @@ void* MemAllocDefault(u32 size);                                            // 0
 
 void  RendClear(int flags, int a, int b, f32 depth);                        // 0x801534F0
 void  TextureRelease(void* tex);                                            // 0x80184028
-f32   cosf(f32 x);                                                          // 0x8033EC98 (MSL)
-f32   sinf(f32 x);                                                          // 0x8033F0A4 (MSL)
+
 s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 void  Fog_EnableOnce(void);                                                    // 0x801514D4
 void  fn_801514F0(void);                                                    // 0x801514F0
 void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
 void  ShadowDepthTest_Enable(void);                                                    // 0x80154294
 void  fn_801542DC(void);                                                    // 0x801542DC
-void  Rend_SetModelMatrix(u8* m);                                                   // 0x80155724
+
 void  fn_8016E304(void* cam);                                               // 0x8016E304
 void  fn_801719DC(void* p);                                                 // 0x801719DC
 void SgNode_UpdateWorldTransform(u8* p);                                                    // 0x80171ABC
-s32   fn_80173400(void* a, s32 b);                                          // 0x80173400
-void  fn_8017514C(s32 a);                                                   // 0x8017514C
-void fn_80175C48(void);                                                   // 0x80175C48
-void  Sg_DrawRecordedMesh(void* a, s32 b, s32 c);                                   // 0x801873C0
+
 u8*   fn_801D66B4(void);                                                    // 0x801D66B4
 void  Camera_SetAspect(f32 a, f32 b);                                            // 0x801D66C4
 u8*   fn_801D6D78(void);                                                    // 0x801D6D78
@@ -36,26 +32,19 @@ u8*   NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);              
 void  NodePool_FreeItem(void* list, void* item);                                  // 0x801EBA20
 
 extern u8   gWorldState[];
-extern u8   lbl_80348F38[];         // 0x80348F38 (shader/object dispatch table)
+
 extern f32  gViewMatrix[12];       // 0x804010D8 (3x4 matrix)
-extern u8   gSgDrawStats[];         // 0x804129E8
-extern u8   lbl_804785B8[];         // 0x804785B8 (0x30-byte matrices)
-extern f32  lbl_8047B5B8[];         // 0x8047B5B8 (4-float records)
-extern u8   gDebugDrawVertexBuffer[];         // 0x8047D378 (0x120-byte debug draw vertex buffer)
-extern u8   gBeamRingVerts[];         // 0x8047D498 (34 x 0x10-byte colour/vertex records)
-extern u8   lbl_805F95D0;           // 0x805F95D0
+
 extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
 extern u8   gGXShadowMask;           // 0x805FB50D (GX shadow mask byte)
 extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
-extern u8*  gSgCurrentObject;           // 0x805FB610
+
 extern "C" u8*  gMainView;           // 0x805FB75C (main view)
 extern s32  lbl_805FB778;           // 0x805FB778
 extern u8*  gSavedAspectPtr;           // 0x805FB800 (pointer to saved aspect pair)
 extern u8   lbl_805FB858;           // 0x805FB858
 extern s32* lbl_805FB8A0;           // 0x805FB8A0 (pointer to an s32 passed as the 4th arg of NodePool_Construct)
 }
-
-typedef void (*DispatchFn)(void* obj, f32* buf, u8* table);
 
 // Writes an XF register block header (opcode 0x10): count-1, register.
 static inline void XfHead(u16 countMinus1, u16 reg) {
@@ -72,76 +61,6 @@ static inline s32 ClampByte(s32 i) {
 }
 
 extern "C" {
-
-// 0x801CAA10
-// Draws the debug records of the objects in arg0 in three passes: for each pass with something to
-// draw, every object whose pass byte (+0xD) matches runs its dispatch hooks around a draw of each
-// of the arg1 positions.
-void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
-    f32 sp[29];
-    if (lbl_805F95D0 == 0) return;
-    for (s32 i = 0; i < 29; i++) ((s32*)sp)[i] = ((s32*)arg2)[i];
-    s32 count = *(s32*)(arg0 + 0x6C);
-    for (s32 pass = 1; pass <= 3; pass++) {
-        if (fn_80173400(arg0, pass) == 0) continue;
-        s32 pass2 = pass;
-        if (pass == 1) pass2 = 3;
-        fn_8017514C(pass2);
-        u8* node = arg0;
-        for (s32 j = 0; j < count; j++, node += 8) {
-            u8* obj = *(u8**)(node + 0x70);
-            if (pass != *(u8*)(obj + 0xD)) continue;
-            f32* rec = lbl_8047B5B8;
-            u8* mtx = lbl_804785B8;
-            for (s32 k = 0; k < arg1; k++, rec += 4, mtx += 0x30) {
-                f32 a = rec[0], b = rec[1], c = rec[2], d = rec[3];
-                s32 counter = *(s32*)(gSgDrawStats + 0x34);
-                sp[0] = a; sp[1] = b; sp[2] = c; sp[3] = d;
-                sp[4] = a; sp[5] = b; sp[6] = c; sp[7] = d;
-                gSgCurrentObject = obj;
-                *(s32*)(gSgDrawStats + 0x34) = counter + 1;
-                u8* e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
-                (*(DispatchFn*)(e + 0x48))(*(void**)(obj + 0x8), sp, e);
-                gSgCurrentObject = obj;
-                void* drawObj = *(void**)(node + 0x74);
-                Rend_SetModelMatrix(mtx);
-                Sg_DrawRecordedMesh(drawObj, 0, 1);
-                gSgCurrentObject = NULL;
-                e = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
-                (*(DispatchFn*)(e + 0x54))(*(void**)(obj + 0x8), sp, e);
-            }
-        }
-        fn_80175C48();
-    }
-}
-
-// 0x801D77C0
-// Fills the 0x120-byte debug vertex buffer with a quarter-circle arc (16 steps of sin/cos, w = 1),
-// then duplicates the first arc point at +0x110.
-void DebugDraw_BuildArc(void) {
-    u8* p = gDebugDrawVertexBuffer + 0x10;
-    *(f32*)(gDebugDrawVertexBuffer + 0x4) = 0.0f;
-    *(f32*)(gDebugDrawVertexBuffer + 0x8) = 0.0f;
-    *(f32*)(gDebugDrawVertexBuffer + 0xC) = 0.0f;
-    for (s32 i = 1; i <= 0x10; i++) {
-        f32 ang = 1.5707964f * (0.25f * (f32)i);
-        f32 c = cosf(ang);
-        f32 s = sinf(ang);
-        *(f32*)(p + 0x4) = s;
-        *(f32*)(p + 0x8) = c;
-        *(f32*)(p + 0xC) = 1.0f;
-        p += 0x10;
-    }
-    u8* b = gDebugDrawVertexBuffer;
-    s32 w0 = *(s32*)(b + 0x10);
-    f32 f1 = *(f32*)(b + 0x14);
-    f32 f2 = *(f32*)(b + 0x18);
-    f32 f3 = *(f32*)(b + 0x1C);
-    *(s32*)(b + 0x110) = w0;
-    *(f32*)(b + 0x114) = f1;
-    *(f32*)(b + 0x118) = f2;
-    *(f32*)(b + 0x11C) = f3;
-}
 
 // 0x801D7F18
 // Applies a fog/clear colour record: packs the four colour floats (+0x50..+0x5C) to bytes into
@@ -170,42 +89,6 @@ void Fog_ApplyRecord(u8* arg0) {
     col[3] = *(f32*)(arg0 + 0x5C);
     RendSetFog(col, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x64));
     Fog_EnableOnce();
-}
-
-// 0x801D8090
-// Fills the 34-record ring vertex table with sin/cos pairs (even steps give w = 0, odd w = 1) and
-// duplicates the first two records at +0x200.
-void Beam_BuildRingVerts(void) {
-    u8* p = gBeamRingVerts;
-    for (s32 i = 0; i < 0x22; i += 2) {
-        f32 ang = 1.5707964f * (0.25f * (f32)i);
-        f32 c = cosf(ang);
-        f32 s = sinf(ang);
-        *(f32*)(p + 0x4) = s;
-        *(f32*)(p + 0x8) = c;
-        *(f32*)(p + 0xC) = 0.0f;
-        *(f32*)(p + 0x14) = s;
-        *(f32*)(p + 0x18) = c;
-        *(f32*)(p + 0x1C) = 1.0f;
-        p += 0x20;
-    }
-    u8* b = gBeamRingVerts;
-    s32 w0 = *(s32*)(b + 0x0);
-    f32 f5 = *(f32*)(b + 0x4);
-    f32 f4 = *(f32*)(b + 0x8);
-    f32 f3 = *(f32*)(b + 0xC);
-    s32 w1 = *(s32*)(b + 0x10);
-    f32 f2 = *(f32*)(b + 0x14);
-    f32 f1 = *(f32*)(b + 0x18);
-    f32 f0 = *(f32*)(b + 0x1C);
-    *(s32*)(b + 0x200) = w0;
-    *(f32*)(b + 0x204) = f5;
-    *(f32*)(b + 0x208) = f4;
-    *(f32*)(b + 0x20C) = f3;
-    *(s32*)(b + 0x210) = w1;
-    *(f32*)(b + 0x214) = f2;
-    *(f32*)(b + 0x218) = f1;
-    *(f32*)(b + 0x21C) = f0;
 }
 
 // 0x801DAAFC

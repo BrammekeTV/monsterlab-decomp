@@ -16,7 +16,6 @@ s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
 u8*    WaypointRef_GetRecord(u8* key);                                    // 0x801C6BCC
 s32    WaypointRef_IsValid(u8* key);                                    // 0x801C71EC
-void   Camera_RestoreSavedAspect(void);                                       // 0x801D6780
 
 u8*    LoadTextFile(const char* path, s32* outSize, void* alloc);  // 0x801EBEFC (load file)
 
@@ -25,16 +24,12 @@ void   StringTable_ReplaceButtonTags(u8* self, u8* line);                       
 s32    fn_8033861C(const char* s, const char* fmt, ...);        // 0x8033861C (sscanf)
 
 extern u8   gWorldState[];         // 0x803E6D00
-extern u8   gCamera[];        // 0x8047C640 (counters)
 
 extern u8*  lbl_805F96D8;          // 0x805F96D8 (default string slot)
 
 extern s32  lbl_805FB6B8;          // 0x805FB6B8
 extern u8   gDefaultNodeRef[];        // 0x805FB710 (3-byte default key)
 extern u8*  gStringTableAlloc;          // 0x805FB914 (allocator object, first word = alloc fn)
-extern f32  lbl_805FFF50;          // 0x805FFF50
-extern f32  lbl_805FFF54;          // 0x805FFF54
-extern f32  lbl_805FFF58;          // 0x805FFF58
 
 }
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
@@ -94,65 +89,6 @@ void* World_FindEntityByHandle(s32 id) {
         i++;
     }
     return found;
-}
-
-// 0x801DA34C
-// Per-frame step of an animation key track (stored as callback by RenderObjectModel_BindKeyTracks): a = owner,
-// b = track entry. Returns 0 when the entry is not live for this owner, else 1.
-s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b) {
-    u32 flags = *(u32*)(b + 8);
-    if (!(flags & 2)) return 0;
-    if (flags & 0x80) return 1;
-    if (*(u8**)(*(u8**)(b + 0x58) + *(s32*)(b + 0x50) * 4) != a) return 0;
-
-    f32 w = *(f32*)(b + 0x44);
-    f32 zero = lbl_805FFF50;
-    s32 hasSub = *(s32*)(a + 0xB0) != 0;
-    f32 k0 = *(f32*)(b + 0x38);
-    f32 k1 = *(f32*)(b + 0x3C);
-    f32 k2 = *(f32*)(b + 0x40);
-    f32 k3 = *(f32*)(b + 0x44);
-    f32 dist = *(f32*)(a + 0x20);
-    if (w <= zero) return 0;
-
-    u8* src = NULL;
-    if (*(f32*)(b + 0x28) >= zero) {
-        if (flags & 0x40) {
-            *(u32*)(b + 8) = flags & ~0x40u;
-            *(f32*)(b + 0x1C) = *(f32*)(b + 0x1C) + *(f32*)(a + 0x3C);
-            *(f32*)(b + 0x20) = *(f32*)(b + 0x20) + *(f32*)(a + 0x40);
-            *(f32*)(b + 0x24) = *(f32*)(b + 0x24) + *(f32*)(a + 0x44);
-            *(f32*)(b + 0x28) = *(f32*)(b + 0x28) + *(f32*)(a + 0x48);
-        }
-        src = b + 0x1C;
-    } else if (*(f32*)(b + 0x18) >= zero) {
-        src = b + 0xC;
-    }
-    if (src != NULL && *(f32*)(src + 0xC) > lbl_805FFF50) {
-        *(f32*)(a + 0x3C) = *(f32*)(src + 0x0);
-        *(f32*)(a + 0x40) = *(f32*)(src + 0x4);
-        *(f32*)(a + 0x44) = *(f32*)(src + 0x8);
-        *(f32*)(a + 0x48) = *(f32*)(src + 0xC);
-    }
-    *(f32*)(a + 0x9C) = *(f32*)(b + 0x30);
-    *(f32*)(a + 0x4C) = k0;
-    *(f32*)(a + 0x50) = k1;
-    *(f32*)(a + 0x54) = k2;
-    *(f32*)(a + 0x58) = k3;
-    *(u32*)(a + 0xA0) = *(u32*)(b + 0x2C);
-    if (hasSub) {
-        *(s32*)(gCamera + 0x80) += 1;
-        u8* o = *(u8**)(a + 0x10);
-        *(s32*)(gCamera + 0x84) += (o != NULL) ? *(s32*)(o + 0x18) : 0;
-    } else {
-        *(s32*)(gCamera + 0x78) += 1;
-        u8* o = *(u8**)(a + 0x10);
-        *(s32*)(gCamera + 0x7C) += (o != NULL) ? *(s32*)(o + 0x18) : 0;
-    }
-    if (*(f32*)(b + 0x28) >= lbl_805FFF50) *(f32*)(b + 0x28) = lbl_805FFF54;
-    if (dist > lbl_805FFF58) Camera_RestoreSavedAspect();
-    *(u32*)(b + 8) |= 0x10;
-    return 1;
 }
 
 // Record kind: 1 when the high bit of byte 0 is set, else its low nibble.

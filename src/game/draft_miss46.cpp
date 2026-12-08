@@ -10,12 +10,8 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 // Defined with C++ linkage in save.cpp (SaveGameRead/Write are also passed r6 = 1, unused).
 extern "C++" {
-
-extern void* gEventMgr;                                          // 0x805FB6C8
 
 }
 
@@ -30,19 +26,12 @@ BOOL fn_80142358(void);                     // 0x80142358
 u32 fn_80142468(void);                      // 0x80142468
 extern u8* gSaveSystem;
 
-u8* Task_GetById(u8* base, u16* id);      // 0x801E7424
-BOOL Task_IsValidId(u8* base, u16* id);     // 0x801E7460
-s32 fn_801E9678(void* list, void* handle);  // 0x801E9678
 u32 StringHash(const char* s);
-void* CharacterFind(s32 id);
+
 void* EventPost(s32 id, void* sender);
-void ScopedLockCtor(ScopedLock* l);
-void ScopedLockDtor(ScopedLock* l, s32 flags);
-void EulerToQuat(Quat* out, const Vec3* euler);
 
 extern u8 gWorldState[];
-extern u8 gGame[];
-extern void* gObjDb;
+
 extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch table)
 extern u8* lbl_805FAF78;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
@@ -52,16 +41,6 @@ s32 fn_801DC430(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4
 
-s32 WorldGetPhase(void* world);
-u8* ObjDbLookup(void* db, s32 id);
-u8* ObjRefDtor(u8* ref, s32 flags);
-Vec3* PathGetPosition(PathFollower* p);
-s32 ObjDbReleasePath(void* db, void* path, f32 a, f32 b);  // 0x800D3C60
-void fn_80053550(u8* ent, s32 a);             // 0x80053550
-void CharacterBindNearestNode(u8* arg0);                  // 0x80053418
-
-u8* Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);   // 0x8004EDD0
-
 BOOL ZoneIsLoaded(void* world, s32 zone);
 void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
 s32  TweenTask_Update(u8* task, f32 dt);                   // 0x801F2018 (tween update callback)
@@ -70,35 +49,13 @@ f32 NodeRef_GetFloat(u8* obj);                    // 0x801EDD00
 void NodeRef_GetPosition(f32* out, u8* a1);          // 0x801ED788
 s32 NodeRef_Resolve(u8* ref);                      // 0x801EDF58
 
-void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32 fn_801F38F8(u8* a3);                             // 0x801F38F8
 
 extern u8 gParticleEffectMgr[];
 
-void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D968
-void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets a spawn record)
-void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
-s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);                   // 0x800D4730
-s32 PartGetCurrentHealth(const PartInstance* p);  // 0x8021EF68
-s32  Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
-u32* ColorTable_FillRamp(s32 table, s32 enable);                    // 0x80156F70
-u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0
-void Rend_RegisterDrawSyncHandler(RendVideo* video, s32 a, void (*cb)(void));  // 0x8015D2B8
-void fn_80157494(void);                              // 0x80157494
-extern u8 gRenderTargetTables[];                            // 0x80401C30 (render target table)
-extern const char gRendTargetNames[];                    // 0x803765C0 (target name strings)
-extern const char gStrHdrRed[];                    // "hdrRed"
-extern const char gStrHdrBlue[];                    // "hdrBlue"
-extern void* lbl_805FB528;
-extern void* lbl_805FB52C;
-extern u8* lbl_805FB8D8;
-extern u32 gLightningHashCache;
-extern u8 gLightningHashCached;
-extern const char gLightningEffectName[];
 }
 
-typedef u8* (*GetFn)(void*);                  // object vtable +0xC: returns a sub-object
 typedef void (*OverlayFn)(void*, s32, u32);   // overlay table (lbl_80348F38) +0x24: (target, id, float bits)
 
 // Current value of a monster-builder slot list: the item at index +0x190 when it is within the
@@ -151,87 +108,6 @@ void PushExperimentUI(void) {
         if (fn_8006FA5C(Lab_GetHudConfig(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
     }
     UIScreen_Push(0xC62FBC4Eu);
-}
-
-// 0x800ED59C
-// Removes the first lightning effect (matching a1 in +0x4C) from the zone's effect chain.
-void RemoveLightning(void* a0, u32 a1) {
-    u16 idx = 0;
-    if (a0 != NULL) idx = *(u16*)(*(u8**)((u8*)a0 + 0x4) + 0x32);
-    u8* tbl = *(u8**)(*(u8**)gWorldState + 0x1C8);
-    u16 id = *(u16*)(tbl + idx * 0xC + 0x2);
-    u32 hash = gLightningHashCache;
-    u8* node = Task_GetById(lbl_805FB8D8, &id);
-    while (node != NULL) {
-        if ((s8)gLightningHashCached == 0) {
-            hash = StringHash(gLightningEffectName);  // "Lightning"
-            gLightningHashCache = hash;
-            gLightningHashCached = 1;
-        }
-        if (*(u32*)(node + 0x64) == hash && a1 == *(u32*)(node + 0x4C)) break;
-        u16 next = *(u16*)(node + 0x7A);
-        u8* base = lbl_805FB8D8;
-        id = next;
-        if (Task_IsValidId(base, &id)) node = base + ((next & 0xFF) << 7);
-        else node = NULL;
-    }
-    if (node != NULL) {
-        u16 h = *(u16*)(node + 0x7C);
-        fn_801E9678(*(void**)(node + 0x74), &h);
-    }
-}
-
-// 0x800E8278
-// Resets an entity for respawn: clears state flags, posts event 0x64, clears bit 2 of its
-// controller flags and bumps the respawn counter (and the world counter for flagged entities).
-void RespawnEntity(void* a0) {
-    u8* e = (u8*)a0;
-    ScopedLock lock;
-    if (*(s32*)(*(u8**)(e + 0x4) + 0x20) & 3) {
-        ScopedLockCtor(&lock);
-        (*(void (**)(void*, s32))(*(u8**)e + 0x18))(e, 1);
-        ScopedLockDtor(&lock, -1);
-    }
-    if (!(*(s32*)(*(u8**)(e + 0x4) + 0x20) & 0x04000000)) {
-        u8* ev = (u8*)EventPost(0x64, e);
-        if (ev != NULL) *(s32*)(ev + 0x4) = 0;
-    }
-    if ((*(u8* (**)(void*))(*(u8**)e + 0xC))(e) != NULL) {
-        u8* c = (*(u8* (**)(void*))(*(u8**)e + 0xC))(e);
-        *(s32*)(c + 0x8) &= ~2;
-    }
-    u8* st = *(u8**)(e + 0x4);
-    *(s32*)(st + 0x20) &= 0xFFFDF8FC;
-    st = *(u8**)(e + 0x4);
-    *(s32*)(st + 0x20) |= 0x20000;
-    *(u8*)(*(u8**)(e + 0x4) + 0x35) = 0;
-    st = *(u8**)(e + 0x4);
-    s32 n = *(s32*)(st + 0x28);
-    if (n > 0x3E8) {
-        *(s32*)(st + 0x28) = n + 1;
-        if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) *(s32*)(gWorldState + 0xE4) += 1;
-    }
-}
-
-// 0x800F84A8
-// Sets an entity's orientation from euler angles scaled by 2/pi and flags it for update.
-void RotateEntityAroundAxis(u32 a0, f32 a1, f32 a2, f32 a3) {
-    Quat q;
-    Vec3 euler;
-    u8* ent = (u8*)CharacterFind((s32)a0);
-    euler.x = a1 * 0.63661975f;
-    euler.y = a2 * 0.63661975f;
-    euler.z = a3 * 0.63661975f;
-    EulerToQuat(&q, &euler);
-    u8* st = *(u8**)(ent + 0x4);
-    *(f32*)(st + 0xC) = q.x;
-    *(f32*)(st + 0x10) = q.y;
-    *(f32*)(st + 0x14) = q.z;
-    *(f32*)(st + 0x18) = q.w;
-    *(s32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x8000;
-    *(s32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x10000000;
-    *(s32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x4000;
-    *(s32*)(*(u8**)(ent + 0x4) + 0x20) |= 0x10000000;
 }
 
 // 0x8001E03C
@@ -313,77 +189,6 @@ void ScriptSigFinalize(u8* a) {
         if (fn_801DC4D4(t) != 0) *(s32*)(a + 0x10) |= 0x01000000 << k;
         p += 4;
     }
-}
-
-// 0x800F1B98
-// Moves an enemy to the position of the path junction with the given id (only in phase 2).
-void SetEnemyToJunction(void* a0, u32 a1) {
-    u8* e = (u8*)a0;
-    u8 ref[0x404];
-    if (e == NULL || WorldGetPhase(gGame + 0xD5F0) != 2) return;
-    u8* rec = ObjDbLookup(gObjDb, (s32)a1);
-    memcpy(ref, rec, 0x404);
-    Vec3* pos = PathGetPosition((PathFollower*)ref);
-    f32 x = pos->x, y = pos->y, z = pos->z;
-    u8* st = *(u8**)(e + 0x4);
-    *(f32*)(st + 0x0) = x;
-    *(f32*)(st + 0x4) = y;
-    *(f32*)(st + 0x8) = z;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x8000;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x10000000;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x4000;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x10000000;
-    ObjDbReleasePath(gObjDb, *(void**)(e + 0xA00), y, x);
-    fn_80053550(e, 0);
-    CharacterBindNearestNode(e);
-    ObjRefDtor(ref, -1);
-}
-
-// Show/hide an entity: bit 2 of the sub-object's flags (+8) and of the entity state flags (+0x20).
-static void EntitySetShown(u8* e, s32 shown) {
-    GetFn getSub = *(GetFn*)(*(u8**)e + 0xC);
-    if (shown) {
-        if (getSub(e) != NULL) {
-            u8* sub = (*(GetFn*)(*(u8**)e + 0xC))(e);
-            *(s32*)(sub + 0x8) |= 2;
-        }
-        *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 2;
-    } else {
-        if (getSub(e) != NULL) {
-            u8* sub = (*(GetFn*)(*(u8**)e + 0xC))(e);
-            *(s32*)(sub + 0x8) &= 0xFFFFFFFD;
-        }
-        *(s32*)(*(u8**)(e + 0x4) + 0x20) &= 0xFFFFFFFD;
-    }
-}
-
-// 0x800E8464
-// Shows or hides an entity; entities with state flag 0x2000 also toggle byte +0xC87.
-void SetEntityVisibility(void* a0, s32 a1) {
-    u8* e = (u8*)a0;
-    if (e != NULL) EntitySetShown(e, a1 != 0);
-    if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) {
-        if (a1 != 0) {
-            *(u8*)(e + 0xC87) = 0;
-            EntitySetShown(e, 1);
-        } else {
-            *(u8*)(e + 0xC87) = 1;
-            EntitySetShown(e, 0);
-        }
-    }
-}
-
-// 0x800F76DC
-// Shows or hides the player avatar (entity gGame+0xD614) and its five attachments (+0xC50..).
-void SetPlayerAvatarRenderFlag(u32 a0) {
-    u8* e = *(u8**)(gGame + 0xD614);
-    if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) {
-        u8* p = e;
-        for (s32 i = 0; i < 5; i++, p += 4) {
-            if (*(s32*)(p + 0xC50) != 0) Entity_CompositeCharacterPart_SetActive(*(u8**)(p + 0xC50), a0 != 0, 0);
-        }
-    }
-    EntitySetShown(e, a0 != 0);
 }
 
 // Clears the 0x80-byte overlay-tween descriptor and sets the common defaults: update callback at
@@ -537,116 +342,6 @@ void SpawnAttachedParticle(void* a0, u32 a1, u32 a2) {
         pos[3] = 0.0f;
         SpawnEffectAt(gParticleEffectMgr, a1, pos, (u8**)(e + 0xA8));
     }
-}
-// 0x800E909C
-// Places an entity at path node a2 (only in phase 2, for flagged entities when gGame+0xFE0 is 0):
-// moves it there, resets its velocity, refreshes it and registers a spawn record (a3/a4 as floats).
-void SpawnDatabaseMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
-    u8* e = (u8*)a0;
-    u8 ref[0x404];
-    u8 rec[0x28];
-    if (WorldGetPhase(gGame + 0xD5F0) != 2) return;
-    if (!(*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10)) return;
-    if (*(s32*)(gGame + 0xFE0) != 0) return;
-    PortLog("monster spawn: node %d monster 0x%X frame %d", (s32)a2, a1, PortFrameCount());
-    u8* src = ObjDbLookup(gObjDb, (s32)a2);
-    memcpy(ref, src, 0x404);
-    Vec3* pos = PathGetPosition((PathFollower*)ref);
-    f32 x = pos->x, y = pos->y, z = pos->z;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) |= 0x100;
-    *(s32*)(*(u8**)(e + 0x4) + 0x20) &= 0xFFFFFF7F;
-    *(s32*)(*(u8**)(e + 0x4) + 0x28) = 1;
-    EventSend(gEventMgr, e, NULL, 0x337AADAAu, 0, 0, 1, 0);
-    *(f32*)(e + 0xC8) = x;
-    *(f32*)(e + 0xCC) = y;
-    *(f32*)(e + 0xD0) = z;
-    *(f32*)(e + 0xD4) = 0.0f;
-    *(f32*)(e + 0xD8) = 0.0f;
-    *(f32*)(e + 0xDC) = 0.0f;
-    u8* st = *(u8**)(e + 0x4);
-    *(f32*)(st + 0x0) = x;
-    *(f32*)(st + 0x4) = y;
-    *(f32*)(st + 0x8) = z;
-    CharacterBindNearestNode(e);
-    if (*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x2000) {
-        if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetPresetMonster(e, (s32)a1, 0);
-        for (s32 i = 0; i < 5; i++) {
-            PartInstance* part = *(PartInstance**)(e + 0x89C + i * 4);
-            if (part != NULL) PartGetCurrentHealth(part);
-        }
-        if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-            SpawnRecord_Init((s32*)rec);
-            *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
-            *(s32*)(rec + 0x8) = 0;
-            *(s32*)(rec + 0x18) = -1;
-            *(u32*)(rec + 0x1C) = a1;
-            *(u32*)(rec + 0x4) = a2;
-            *(f32*)(rec + 0xC) = (f32)a3;
-            *(f32*)(rec + 0x10) = (f32)a4;
-            *(u8*)(rec + 0x20) = 0;
-            SpawnTableUpsert((s32*)rec, (f32)a3);
-        }
-    }
-    ObjRefDtor(ref, -1);
-}
-
-// 0x800E8944
-// Spawns a database monster at a node of group a2 (looked up via ObjDbPickFreeNodeInGroup), returning the
-// node id (0 when nothing was spawned); registers a spawn record like SpawnDatabaseMonsterAtNode.
-u32 SpawnDatabseMonsterAtNodeGroup(void* a0, u32 a1, s32 a2, s32 a3, s32 a4) {
-    u8* e = (u8*)a0;
-    u8 rec[0x28];
-    s32 node = 0;
-    if ((*(s32*)(*(u8**)(e + 0x4) + 0x1C) & 0x10) && *(s32*)(gGame + 0xFE0) == 0) {
-        node = ObjDbPickFreeNodeInGroup(gObjDb, a2);
-        if (node != 0) {
-            SpawnDatabaseMonsterAtNode(e, a1, (u32)node, a3, a4);
-            if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
-                SpawnRecord_Init((s32*)rec);
-                *(s32*)(rec + 0x0) = *(s32*)(e + 0x2C);
-                *(u32*)(rec + 0x1C) = a1;
-                *(s32*)(rec + 0x18) = -1;
-                *(s32*)(rec + 0x8) = a2;
-                *(f32*)(rec + 0xC) = (f32)a3;
-                *(f32*)(rec + 0x10) = (f32)a4;
-                *(u8*)(rec + 0x20) = 0;
-                SpawnTableUpsert((s32*)rec, (f32)a3);
-            }
-        }
-    }
-    return (u32)node;
-}
-// 0x80157668
-// Creates the renderer's off-screen targets (HDR red/green/blue at screen size, small 256x1
-// ramps, quarter/eighth-size blur buffers, a 48x36 target), two 0x1B00-byte buffers and three
-// 0x400-byte buffers, then installs the video callback fn_80157494.
-void RendInitTargets(void) {
-    s32 w = VideoGetWidth(&gVideo);
-    s32 h = VideoGetHeight(&gVideo);
-    u8* hdr = gRenderTargetTables + 0x9020;
-    Image_InitHeader(hdr, w, h, 0x11, 0, 2, gStrHdrRed);  // "hdrRed"
-    Image_InitHeader(hdr + 0x20, w, h, 0x11, 0, 2, gRendTargetNames);
-    Image_InitHeader(hdr + 0x40, w, h, 0x11, 0, 2, gStrHdrBlue);  // "hdrBlue"
-    u8* ramp = gRenderTargetTables + 0x9080;
-    for (s32 i = 0; i < 2; i++, ramp += 0x60) {
-        Image_InitHeader(ramp, 0x100, 1, 0x16, 0, 2, gRendTargetNames + 0xC);
-        Image_InitHeader(ramp + 0x20, 0x100, 1, 0x16, 0, 2, gRendTargetNames + 0x20);
-        Image_InitHeader(ramp + 0x40, 0x100, 1, 0x16, 0, 2, gRendTargetNames + 0x30);
-    }
-    u8* blur = gRenderTargetTables + 0x9140;
-    Image_InitHeader(blur, w >> 1, h >> 1, 0x16, 0, 0x12, gRendTargetNames + 0x40);
-    Image_InitHeader(blur + 0x20, w >> 2, h >> 2, 0x16, 0, 0x12, gRendTargetNames + 0x4C);
-    Image_InitHeader(blur + 0x40, w >> 3, h >> 3, 0x16, 0, 0x12, gRendTargetNames + 0x58);
-    Image_InitHeader(gRenderTargetTables + 0x91A0, 0x30, 0x24, 0x16, 0, 2, gRendTargetNames + 0x64);
-    lbl_805FB528 = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
-    lbl_805FB52C = gRendMem->alloc(0x1B00, 0x10, 2, NULL, 0);
-    u8* slot = gRenderTargetTables;
-    for (s32 i = 0; i < 3; i++, slot += 4) {
-        *(void**)slot = gRendMem->alloc(0x400, 0x10, 3, NULL, 0);
-        ColorTable_FillRamp(i, 1);
-    }
-    Rend_BuildScreenGrid(1);
-    Rend_RegisterDrawSyncHandler(&gVideo, 1, fn_80157494);
 }
 
 } // extern C

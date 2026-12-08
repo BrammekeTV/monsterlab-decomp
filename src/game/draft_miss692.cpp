@@ -7,13 +7,12 @@ struct ScopedLock { u8 pad[4]; };
 extern "C" {
 
 void* CharacterFind(s32 id);                                    // 0x800E876C
-s32   AnimSetFindClip(void* set, s32 anim);                     // 0x801AC2FC
-void  PropPlayAnim(void* prop, int a, int b, BOOL once);        // 0x80069350
+
 u32   RandomU32(void);                                          // 0x80143460
 s32   Experiment_GetGrade(void* ray);                                  // 0x80070458
 void  ScopedLockCtor(ScopedLock* l);                           // 0x801F5384
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                // 0x801F53B0
-void  StickRead(s32 channel, f32* x, f32* y);                  // 0x80147704
+
 void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
 
 void  ExperimentBase_Reset(u8* p);                                      // 0x80070460
@@ -27,31 +26,24 @@ void  ReactorHeart_SetRollAngle(u8* obj, f32 angle);                         // 
 void* AstralRift_FindFollowCamera(u8* p);                                      // 0x8009A47C
 
 s32   fn_800C2628(s32 a, s32 b);                               // 0x800C2628
-void  ExWorldTrackItem_Init(u8* p);                                      // 0x800C5F44
+
 u8*   NISCamera_GetProp(u8* p);                                      // 0x800E4BFC
 void  fn_800E4CB0(u8* p);                                      // 0x800E4CB0
 u8*   World_FindObjectKind15(u8* p);                                      // 0x800E4D7C (asm passes a pointer; decl in small_800Ec.cpp says u32)
 s32   UISlider_SetMinValueImpl(u8* a3, f32 f1);                             // 0x801A403C
 s32   UISlider_SetMaxValueImpl(u8* a3, f32 f1);                             // 0x801A4050
 
-extern f32 lbl_805FDB28;
-extern f32 lbl_805FDB38;
 extern f32 lbl_805FDB6C;
 extern f32 lbl_805FDB70;
 extern f32 lbl_805FDB74;
-extern f32 lbl_805FDB90;
+
 extern f32 lbl_805FDC50;
 extern f32 lbl_805FDC68;
-extern f32 lbl_805FDD7C;
-extern f32 lbl_805FDD80;
 
 extern const f32 lbl_803462E8[];
-extern f32 lbl_803463F8[];
-extern f32 lbl_80346418[];
-extern f32 lbl_80346428[];
 
 extern s32 lbl_80346A68[];
-extern u8 gScriptCtx[];
+
 }
 
 extern "C" {
@@ -60,52 +52,6 @@ extern "C" {
 static const u32 kHashAstralRiftMeter = 0xEB3D5086u;   // "astral_rift_meter"
 // Hash of character "astral_intro".
 static const u32 kHashAstralIntro = 0x6D235EC6u;       // "astral_intro"
-
-// Shared stick/timer step: runs when the lock-flag at +0x270 is set (stick held),
-// re-arms the timers and clears the active state when no target is set.
-// 0x8009677C
-void ReactorLeak_UpdateStickTimers(u8* p, f32 dt) {
-    u8* sub = *(u8**)(p + 0x90);
-    s32 ch;
-    f32 stickX;
-    f32 stickY;
-    u8* o;
-    ScopedLock lk;
-
-    (void)dt;
-    if (*(s32*)(sub + 0x268) != 0) {
-        *(u8*)(p + 0x354) = 0;
-        *(f32*)(p + 0x8C) = lbl_805FDB28;
-        o = *(u8**)(p + 0x98);
-        ScopedLockCtor(&lk);
-        (*(void (**)(void*, s32))(*(u8**)o + 0x18))(o, 1);
-        ScopedLockDtor(&lk, -1);
-        return;
-    }
-    // Stick values are read but not used by this step.
-    stickX = lbl_805FDB28;
-    stickY = lbl_805FDB28;
-    ch = *(s32*)(gScriptCtx + 0x38);
-    StickRead(ch * 16 + 0xE, &stickX, &stickY);
-    if (*(u8*)(p + 0x270) != 0) {
-        f32 v = *(f32*)(p + 0x274);
-        if (v > lbl_805FDB28) {
-            *(f32*)(p + 0x1E8) = v;
-        }
-    }
-    if (*(u8*)(p + 0x270) != 0 && *(u8**)(p + 0x1D8) != NULL) {
-        *(f32*)(p + 0x374) = lbl_805FDB38;
-        *(f32*)(*(u8**)(p + 0x90) + 0x274) = lbl_805FDB90;
-    }
-    if (*(u8**)(p + 0x1D8) == NULL) {
-        o = *(u8**)(p + 0x98);
-        ScopedLockCtor(&lk);
-        (*(void (**)(void*, s32))(*(u8**)o + 0x18))(o, 1);
-        ScopedLockDtor(&lk, -1);
-        *(u8*)(p + 0x354) = 0;
-        *(f32*)(p + 0x8C) = lbl_805FDB28;
-    }
-}
 
 // Looks up the entry for the index at +0x6C in the table at +0x78 (count +0x74, span +0x70).
 // Stores the entry pointer at +0x7C and returns the entry value, or 0 when out of range.
@@ -159,45 +105,6 @@ s32 fn_8009BFE4(u8* p) {
         count = (last - *(s32*)(p + 0x6C)) + 1;
     }
     return (count <= *(s32*)(p + 0xD0));
-}
-
-// 0x8009D8D8
-void AstralObstacle_Init(u8* p) {
-    u32 r;
-    s32 idx1;
-    s32 idx2;
-    f32 scale;
-    u8* t;
-    u8* set;
-    s32 clip;
-    u8* obj;
-
-    ExWorldTrackItem_Init(p);
-    r = RandomU32();
-    idx1 = Experiment_GetGrade((void*)(uintptr_t)r);
-    scale = (lbl_805FDD7C * (f32)r) * lbl_80346418[idx1];
-    idx2 = Experiment_GetGrade((void*)(uintptr_t)idx1);
-    *(f32*)(p + 0x274) = lbl_803463F8[idx2] + scale;
-    if (RandomU32() & 1) {
-        *(f32*)(p + 0x274) = *(f32*)(p + 0x274) * lbl_805FDD80;
-    }
-    t = *(u8**)(p + 0x9C);
-    *(u8*)(p + 0x278) = 0;
-    *(s32*)(p + 0x15C) &= ~1;
-    if (t != NULL) {
-        set = *(u8**)(t + 0x48);
-        if (set != NULL) {
-            clip = AnimSetFindClip(set, 0x548FB9CB);
-            if (clip >= 0) {
-                PropPlayAnim(p, clip, 1, FALSE);
-                *(u8*)(p + 0x278) = 1;
-            }
-        }
-    }
-    obj = (*(u8* (**)(void*))(*(u8**)p + 0x10))(p);
-    if (obj != NULL) {
-        *(f32*)(obj + 0xB0) = *(f32*)(obj + 0xB0) * lbl_80346428[Experiment_GetGrade(obj)];
-    }
 }
 
 // 0x8009F730

@@ -8,52 +8,25 @@
 #include "engine/math.h"
 
 extern "C" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes each)
-void ShadowDepthWrite_Disable(void);         // 0x80154358 (C++ linkage, defined in small_8015.cpp)
 
 extern "C" {
-f32   FloatAbs(f32 v);                                          // 0x80058240
+
 void* MemAllocDefault(u32 size);                                // 0x801D4650
 void* MemAllocSmall(u32 size);                                  // 0x801D41CC
 void* ObjAlloc(u32 size);                                       // 0x801D4414
 int   SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EF8
-void  Vec3Assign(Vec3* out, const Vec3* v);                     // 0x80053354
-void  Vec3Copy(Vec3* out, const Vec3* v);                       // 0x80052640
-f32   Vec3GetX(const Vec3* v);
-f32   Vec3GetY(const Vec3* v);
-f32   Vec3GetZ(const Vec3* v);
-void  Vec3NormalizeTo(Vec3* out, const Vec3* v);                // 0x80055D9C
-void  Vec3SetUnitZ(Vec3* v);                                    // 0x800549A8
+
 void  ZoneLog(void* loader, const char* fmt, ...);              // 0x801D7340
-void  fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);              // 0x800359F4
-u8*   Rend_AllocDLBytes(s32 n);                                       // 0x80044634
-void  fn_800446BC(void* cam, s32 v);                            // 0x800446BC
-void  fn_80052638(void);                                     // 0x80052638 (empty leaf; the caller passes the vector)
-void  fn_800526D0(u8* out);                                     // 0x800526D0 (matrix identity)
-void  Mtx34Copy(u8* dst, const u8* src);                      // 0x8005535C
-u8*   fn_800554D4(u8* mtx);                                     // 0x800554D4
-void  Mtx43SetIdentity(u8* out);                                     // 0x800557B4
-void  fn_8007FD98(u8* mtx, u8* node);                           // 0x8007FD98
-void  fn_800C09C0(Vec3* out);                                   // 0x800C09C0
-void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);     // 0x800C11A4 (cross product)
-void  GX_DisableCopyFilter(void);                                        // 0x8010AB3C
-void  GX_EnableCopyFilter(void);                                        // 0x8010AB70
-void  fn_80149094(Vec3* out);                                   // 0x80149094
+
 void  Rend_NextDisplayList(void);                                        // 0x8014DE68
 void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
 void   fn_80151644(s32 a, s32 b, u8* quad);                      // 0x80151644
-void  ShadowDepthWrite_Enable(void);                                        // 0x80154318
-void  Rend_SetModelMatrix(u8* m);                                       // 0x80155724
+
 s32   DisplayList_BytesWritten(void* p);                                     // 0x8015BA30
-u8*   fn_8016EB20(u8* m);                                       // 0x8016EB20 (returns its argument)
-u8*   fn_8016EB4C(u8* m);                                       // 0x8016EB4C (returns m + 0x18)
-void  fn_80174A24(u8* p, u32 color);                            // 0x80174A24
+
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 
-void   fn_801D7900(u8* a3, u8* a4);                              // 0x801D7900
-void  Mat33_ScaleRows(f32* m, f32* v);                              // 0x801D7E9C
-void  Beam_BuildRingVerts(void);                                        // 0x801D8090
-s32   Camera_GetCurrent(void);                                        // 0x801CB938
 void  fn_801E29D4(u8* p);                                       // 0x801E29D4
 u8*   AsyncFile_AllocRecord(u8* pool);                                    // 0x801E4B98
 s32   AsyncFile_QueueOpen(u8* pool, u8* rec, const char* name, const char* mode); // 0x801E4BE4
@@ -67,7 +40,6 @@ extern u32 gTexFormatTable;       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
 
-extern u8  gBeamRingVerts[];     // 0x8047D498 (34 x 0x10-byte colour/vertex records)
 extern u8  gAsyncFileQueue[];     // 0x8048A8B4 (async read queue)
 
 extern u32 gSirInvalidHandle;       // 0x805F969C (invalid-handle sentinel)
@@ -79,7 +51,7 @@ extern s32 sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
 extern s32 sRendDLBytesLeft;       // 0x805FB4CC (vertex buffer bytes left)
 extern u8* sRendDLCursor;       // 0x805FB4D0 (vertex buffer base)
 extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
-extern u8  gBeamColorTableReady;       // 0x805FB82C (beam colour table initialised)
+
 }
 
 // One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
@@ -165,113 +137,7 @@ static u32 SwapBytes4(u32 v) {
     return *(u32*)b;
 }
 
-static f32 AbsX(const Vec3* v) { return FloatAbs(Vec3GetX(v)); }
-static f32 AbsY(const Vec3* v) { return FloatAbs(Vec3GetY(v)); }
-static f32 AbsZ(const Vec3* v) { return FloatAbs(Vec3GetZ(v)); }
-
 extern "C" {
-
-// 0x801D82AC
-// Draws one camera-facing beam: builds an orthonormal frame around the direction vec (using a helper
-// axis picked from its smallest/largest component), posts it with the node, fills the colour records
-// and submits the 0x22 quads (twice in the second mode).
-void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 farg1) {
-    u8   sp108[0x48];
-    u8   spD8[0x30];
-    Vec3 spC8;
-    Vec3 spBC;
-    Vec3 spB0;
-    Vec3 spA4;
-    u8   sp98[12];
-    Vec3 tmp;
-
-    if (Camera_GetCurrent() == 0) return;
-
-    fn_800526D0(sp108);
-    fn_80052638();
-    fn_800359F4(sp98, farg1, farg1, farg0);
-    Vec3Copy(&spC8, (Vec3*)sp98);
-    Mtx43SetIdentity(spD8);
-    Mtx34Copy(sp108, spD8);
-    fn_80052638();
-    fn_80052638();
-    Vec3Assign(&spA4, (Vec3*)arg2);
-
-    // Helper axis for the cross products: the axis along the smallest component first, then the largest.
-    if (AbsX(&spA4) < AbsY(&spA4) && AbsX(&spA4) < AbsZ(&spA4)) {
-        fn_80149094(&tmp);
-        Vec3Copy(&spB0, &tmp);
-    } else if (AbsY(&spA4) < AbsX(&spA4) && AbsY(&spA4) < AbsZ(&spA4)) {
-        fn_800C09C0(&tmp);
-        Vec3Copy(&spB0, &tmp);
-    } else if (AbsZ(&spA4) < AbsX(&spA4) && AbsZ(&spA4) < AbsY(&spA4)) {
-        Vec3SetUnitZ(&tmp);
-        Vec3Copy(&spB0, &tmp);
-    } else if (AbsX(&spA4) > AbsY(&spA4) && AbsX(&spA4) > AbsZ(&spA4)) {
-        fn_800C09C0(&tmp);
-        Vec3Copy(&spB0, &tmp);
-    } else if (AbsY(&spA4) > AbsX(&spA4) && AbsY(&spA4) > AbsZ(&spA4)) {
-        Vec3SetUnitZ(&tmp);
-        Vec3Copy(&spB0, &tmp);
-    } else if (AbsZ(&spA4) > AbsX(&spA4) && AbsZ(&spA4) > AbsY(&spA4)) {
-        fn_80149094(&tmp);
-        Vec3Copy(&spB0, &tmp);
-    } else {
-        Vec3SetUnitZ(&tmp);
-        Vec3Copy(&spB0, &tmp);
-    }
-
-    Vec3NormalizeTo(&tmp, &spA4);
-    Vec3Copy(&spA4, &tmp);
-    Vec3Cross(&tmp, &spA4, &spB0);
-    Vec3Copy(&spBC, &tmp);
-    Vec3NormalizeTo(&tmp, &spBC);
-    Vec3Copy(&spBC, &tmp);
-    Vec3Cross(&tmp, &spBC, &spA4);
-    Vec3Copy(&spB0, &tmp);
-    Vec3NormalizeTo(&tmp, &spB0);
-    Vec3Copy(&spB0, &tmp);
-
-    Vec3Copy((Vec3*)fn_8016EB20(sp108), &spBC);
-    Vec3Copy((Vec3*)fn_8016EB4C(sp108), (Vec3*)arg2);
-    Vec3Copy((Vec3*)fn_800554D4(sp108), &spB0);
-    Mat33_ScaleRows((f32*)sp108, (f32*)&spC8);
-    fn_8007FD98(sp108, arg1);
-
-    if (gBeamColorTableReady == 0) {
-        gBeamColorTableReady = 1;
-        Beam_BuildRingVerts();
-    }
-    u8* rec = gBeamRingVerts;
-    for (s32 i = 0; i < 0x22; i++) {
-        fn_80174A24(rec, arg3);
-        rec += 0x10;
-    }
-    fn_800446BC(arg0, 0);
-    GX_DisableCopyFilter();
-    ShadowDepthWrite_Disable();
-    u8* quads = Rend_AllocDLBytes(0x220);
-    memcpy(quads, gBeamRingVerts, 0x220);
-    Rend_SetModelMatrix(sp108);
-    if (arg4 != 0) {
-        fn_80152620(0x98, 0x22, quads);
-    } else {
-        fn_80152620(0xB0, 0x22, quads);
-        u8* half = Rend_AllocDLBytes(0x220);
-        u8* d = half;
-        s32 off = 0;
-        for (s32 i = 0; i < 0x10; i++) {
-            fn_801D7900(d, gBeamRingVerts + off);
-            fn_801D7900(half + (i + 0x10) * 0x10, gBeamRingVerts + off + 0x10);
-            off += 0x20;
-            d += 0x10;
-        }
-        fn_80152620(0xB0, 0x10, half);
-        fn_80152620(0xB0, 0x10, half + 0x100);
-    }
-    GX_EnableCopyFilter();
-    ShadowDepthWrite_Enable();
-}
 
 // 0x801E2BB4
 // Uploads the line-strip vertices of the draw object (3 vertices of 0x18 bytes per source triple) into

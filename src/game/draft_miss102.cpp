@@ -10,8 +10,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" u8* fn_801B55A8(u8* ent);                           // 0x801B55A8 (defined with C++ linkage; returns the locator count as an integer value)
-
 extern "C" {
 
 u8* InventoryIcon_Lookup(u8* rec);                                       // 0x801186FC
@@ -23,30 +21,9 @@ void fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
 void* memset(void* p, int c, unsigned long n);
 f32 cosf(f32 x);                                                // 0x8033EC98 (MSL)
 f32 sinf(f32 x);                                                // 0x8033F0A4 (MSL)
-void fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
-s32 NodeRef_IsValid(u8* ref);                                       // 0x801ED368
-BOOL NetDriver_IsServerOrOffline(void);                                         // 0x801F5220
-void TaskList_AddTail(void* out, void* list, void* owner, void* anim);  // 0x801E8D74
-s32 LightningEffectTask_Callback(u8* p, void* owner, f32 dt);                            // 0x800ED944 (lightning callback)
-u32 StringHash(const char* s);                                  // 0x801EB704
 
-void fn_801F3BB8(void);                                         // 0x801F3BB8
-void fn_801F5E48(void* a, s32 b);                               // 0x801F5E48
-void fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
-void MoviePacketBuf_Reset(u8* slot);                                     // 0x801F5B30
 }
 
-extern u8 gPacketRing[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
-extern u8 gMovieLock[];                                       // 0x804FB5E0
-extern u8* lbl_805FB95C;                                        // 0x805FB95C (current movie slot)
-extern void* lbl_805FB964;                                      // 0x805FB964 (movie player)
-extern void* gMovieCurrentTarget;                                      // 0x805FB968 (current target)
-extern s32 lbl_805FB970;                                        // 0x805FB970
-extern s32 lbl_805FB974;                                        // 0x805FB974
-extern s32 lbl_805FB994;                                        // 0x805FB994
-extern s32 gLockDepth;                                        // 0x805FB9D8
-extern s32 lbl_805FB9AC;                                        // 0x805FB9AC
-extern s32 lbl_805F97F8;                                        // 0x805F97F8
 extern void* gLab;                                              // 0x805FBBC8
 extern u8 lbl_803E6B28[];                                       // 0x803E6B28 (list entry record: +0 kind, +4 index)
 extern u8 lbl_803E6B34[];                                       // 0x803E6B34 (list entry record: +0 kind, +4 index)
@@ -62,101 +39,8 @@ extern void* lbl_805FB284;                                      // 0x805FB284
 extern s32 lbl_805FB288;                                        // 0x805FB288
 extern u8* gSaveSystem;                                        // 0x805FBBE0 (save block pointer)
 extern u8* lbl_805FB8D8;                                        // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
-extern u8 gWorldState[];                                        // 0x803E6D00
-extern const char gLightningEffectName[];                               // 0x8036045C (effect name string)
-extern u32 gLightningHashCache;                                        // 0x805FB1EC (StringHash cache)
-extern u8 gLightningHashCached;                                         // 0x805FB1F0 (cache valid flag)
 
 extern "C" {
-
-typedef s32 (*VFn_ret)(void*);
-
-// Number of queued slots in the ring at gPacketRing (0 if empty/invalid).
-static s32 RingCount(void) {
-    s32 head = *(s32*)(gPacketRing + 8);
-    s32 bad = 1;
-    if (head >= 0 && *(s32*)(gPacketRing + 0xC) >= 0) bad = 0;
-    if (bad != 0) return 0;
-    s32 t = *(s32*)(gPacketRing + 0xC);
-    if (t < head) t += *(s32*)(gPacketRing + 0x10);
-    return (t - head) + 1;
-}
-
-// 0x801F357C
-// Movie streaming pump: keeps a ring of 0x400-byte slots filled while the movie player is
-// ready, throttling (lbl_805FB994) when the ring runs low/high, and grabs the next free slot.
-void Movie_PumpPackets(void) {
-    if (lbl_805FB970 == 0) return;
-    if (lbl_805FB974 == 0) return;
-    if (gMovieCurrentTarget == NULL) return;
-    if ((uintptr_t)gMovieCurrentTarget == 2) return;
-    s32 ok = 0;
-    if (lbl_805FB964 != NULL && (*(VFn_ret*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) ok = 1;
-    if (ok == 0) return;
-    if (lbl_805FB994 != 0) {
-        s32 ok2 = 0;
-        if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-            (*(VFn_ret*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) ok2 = 1;
-        if (ok2 == 0) lbl_805FB994 = 0;
-    }
-    if (lbl_805FB994 != 0) {
-        lbl_805FB994 = lbl_805FB994 + 1;
-        if (RingCount() < 2) {
-            lbl_805FB994 = 0;
-            fn_801F3BB8();
-        } else if (lbl_805FB95C != NULL) {
-            return;
-        }
-    }
-    if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 1);
-    s32 n = gLockDepth + 1;
-    gLockDepth = n;
-    if (RingCount() > 0x1E && lbl_805FB994 == 0) lbl_805FB994 = 1;
-    if (lbl_805FB95C != NULL) {
-        gLockDepth = n - 1;
-        if (n - 1 == 0) fn_801F5E48(gMovieLock, 1);
-        return;
-    }
-    s32 cap = *(s32*)(gPacketRing + 0x10);
-    s32 next = (*(s32*)(gPacketRing + 0xC) + 1) % cap;
-    s32 head = *(s32*)(gPacketRing + 8);
-    u8* slot;
-    if (head == next) {
-        slot = NULL;
-    } else {
-        *(s32*)(gPacketRing + 0xC) = next;
-        if (head < 0) {
-            *(s32*)(gPacketRing + 8) = next;
-            *(s32*)(gPacketRing + 0) = 1;
-        }
-        s32 t = *(s32*)(gPacketRing + 0xC);
-        s32 valid;
-        if (t < 0 || t >= *(s32*)(gPacketRing + 0x10)) {
-            valid = 0;
-        } else {
-            s32 h = *(s32*)(gPacketRing + 8);
-            s32 lo = t;
-            s32 hi = t;
-            if (t < h) {
-                lo = t + *(s32*)(gPacketRing + 0x10);
-                hi = t + *(s32*)(gPacketRing + 0x10);
-            }
-            valid = 0;
-            if (h <= lo && lo <= hi) valid = 1;
-        }
-        if (valid != 0) slot = *(u8**)(gPacketRing + 0x14) + (t << 10);
-        else slot = NULL;
-    }
-    lbl_805FB95C = slot;
-    if (slot != NULL) {
-        MoviePacketBuf_Reset(slot);
-        *(s32*)(lbl_805FB95C + 4) = lbl_805F97F8;
-        *(s32*)(lbl_805FB95C + 0x14) = lbl_805FB9AC;
-    }
-    s32 m = gLockDepth - 1;
-    gLockDepth = m;
-    if (m == 0) fn_801F5E48(gMovieLock, 1);
-}
 
 // 0x8011A04C
 // Rebuilds the lab info-panel state for the selected list entries (a part at lbl_803E6B28 and
@@ -352,102 +236,6 @@ void EulerToQuat(Quat* arg0, const Vec3* arg1) {
     arg0->y = (tz * ax0) + ((ty * cxw) + ((tw * ax1) - (tx * ax2)));
     arg0->z = (tz * cxw) + (((tw * ax2) + (tx * ax1)) - (ty * ax0));
     arg0->w = (((tw * cxw) - (tx * ax0)) - (ty * ax1)) - (tz * ax2);
-}
-
-// 0x800EF048
-// Script callback FireLightningAtTarget: picks a locator on the object (by index or by name slot),
-// then spawns a lightning effect entry (callback LightningEffectTask_Callback) in the world's effect list.
-void FireLightningAtTarget(void* a0, u32 /*0x30*/ a1, u32 a2, u32 /*0x38*/ a3, f32 a4, f32 a5, u32 /*0x17*/ a6) {
-    u8* obj = (u8*)a0;
-    u8* rec = (u8*)(uintptr_t)a1;
-    u8* ref = (u8*)(uintptr_t)a6;
-    u32 hash = a2;
-    u32 arg3 = a3;
-    f32 loc[12];
-    if (obj == NULL) return;
-    u16 flags = *(u16*)rec;
-    s32 idx;
-    if (flags & 1) idx = *(u8*)(rec + 2);
-    else idx = -1;
-    s32 have;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
-            have = 1;
-        } else {
-            have = 0;
-        }
-    } else {
-        s32 idx2;
-        if (flags & 2) idx2 = *(u8*)(rec + 2);
-        else idx2 = -1;
-        if (idx2 != -1) {
-            have = 1;
-            u8* src = *(u8**)(obj + 0x98) + idx2 * 0xC8;
-            for (s32 i = 0; i < 12; i++) loc[i] = *(f32*)(src + 0x38 + i * 4);
-        } else {
-            have = 0;
-        }
-    }
-    if (have == 0 || NodeRef_IsValid(ref) == 0) return;
-    if (hash == 0) hash = 0x62AECFDEu;
-    if (NetDriver_IsServerOrOffline() == 0) arg3 = 0;
-    s32 refId = *(s32*)ref;
-    s32 recId = *(s32*)rec;
-    u32 entBuf[0x20];
-    u8* ent = (u8*)entBuf;
-    *(u16*)(ent + 0x78) = 0xFFFF;
-    *(u16*)(ent + 0x7A) = 0xFFFF;
-    *(u16*)(ent + 0x7C) = 0xFFFF;
-    memset(ent, 0, 0x64);
-    *(s32*)(ent + 0x64) = 0;
-    *(s32*)(ent + 0x68) = 0;
-    *(void**)(ent + 0x6C) = (void*)LightningEffectTask_Callback;
-    *(f32*)(ent + 0x70) = 0.0f;
-    *(u16*)(ent + 0x78) = 0xFFFF;
-    *(u16*)(ent + 0x7A) = 0xFFFF;
-    *(u16*)(ent + 0x7C) = 0xFFFF;
-    *(s32*)(ent + 0x74) = 0;
-    ent[0x7E] = 0;
-    ent[0x7F] = 0;
-    *(u32*)(ent + 0x48) = hash;
-    *(s32*)(ent + 0x4C) = 0;
-    *(s32*)(ent + 0x0) = recId;
-    *(s32*)(ent + 0xC) = refId;
-    *(f32*)(ent + 0x10) = 0.0f;
-    *(f32*)(ent + 0x14) = 0.0f;
-    *(f32*)(ent + 0x18) = 1.0f;
-    *(f32*)(ent + 0x1C) = 0.0f;
-    *(f32*)(ent + 0x20) = 0.0f;
-    *(f32*)(ent + 0x24) = 0.0f;
-    *(u32*)(ent + 0x44) = arg3;
-    *(f32*)(ent + 0x3C) = (0.0f <= a5) ? a5 : 0.0f;
-    *(s32*)(ent + 0x4) = 0;
-    *(u16*)(ent + 0xA) = 0xFFFF;
-    ent[0x8] = 0;
-    ent[0x9] = 0;
-    *(f32*)(ent + 0x28) = (a4 >= 0.0f) ? a4 : 0.0f;
-    *(f32*)(ent + 0x2C) = 0.0f;
-    *(f32*)(ent + 0x30) = 0.0f;
-    *(f32*)(ent + 0x34) = 0.0f;
-    *(f32*)(ent + 0x38) = 0.0f;
-    *(s32*)(ent + 0x40) = 0;
-    *(s32*)(ent + 0x50) = (a4 < 0.0f ? 1 : 0) | 4;
-    if ((s8)gLightningHashCached == 0) {
-        gLightningHashCache = StringHash(gLightningEffectName);
-        gLightningHashCached = 1;
-    }
-    *(u32*)(ent + 0x64) = gLightningHashCache;
-    u32 tween[8];
-    f32* tw = (f32*)tween;
-    tw[1] = 0.0f;
-    tw[2] = 0.0f;
-    tw[3] = 1.0f;
-    tw[4] = 0.0f;
-    tw[5] = 0.0f;
-    tw[6] = 0.0f;
-    u8* wl = *(u8**)(*(u8**)gWorldState + 0x1C8);
-    TaskList_AddTail(tween, wl + *(u16*)(*(u8**)(obj + 4) + 0x32) * 0xC, obj, ent);
 }
 
 // 0x801C4B90

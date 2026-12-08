@@ -7,10 +7,6 @@
 #include "engine/math.h"
 #include "system/sys.h"
 
-// Defined in C++ files (no extern "C" there).
-void VideoGX_Init(void);                 // 0x8015D530
-void VideoGX_Release(void);                 // 0x8015DDEC
-
 extern "C" {
 
 void*  EventPost(s32 id, void* sender);                           // 0x801F3918
@@ -23,8 +19,7 @@ void   fn_8012145C(u8* v, f32 x, f32 y, f32 z);                   // 0x8012145C
 
 void    fn_80151644(s32 a, s32 b, u8* quad);                       // 0x80151644
 void    fn_80152620(s32 a, s32 b, u8* quad);                       // 0x80152620
-void   fn_8015D578(void);                                         // 0x8015D578
-void   VideoGX_PresentFrame(void);                                         // 0x8015D5A4
+
 void   fn_8017493C(void* p);                                      // 0x8017493C
 void   fn_80174A24(u8* p, u32 color);                             // 0x80174A24
 void   fn_80174A70(u8* p, f32 x, f32 y, f32 z);                   // 0x80174A70
@@ -34,110 +29,14 @@ u8* AnimActor_FindSlotByKey(u8* base, u32 key);                                 
 
 void   fn_8018C4D8(u8* p);                                        // 0x8018C4D8
 
-u8*    PositionDetector_Construct(u8* p, s32 a);                                 // 0x801B35C8
 void   fn_801BB338(u8* p, u32 color);                             // 0x801BB338
 void fn_801CA7B0(u32 mode);                                     // 0x801CA7B0
 
-void   PlayTimeStopwatch_Toggle(s32 a);                                        // 0x801F0668
-void   fn_801F5E44(void);                                         // 0x801F5E44
-void   fn_801F5E48(void* a, s32 b);                               // 0x801F5E48
-void   fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
-void   HomeMenu_Setup2D(void);                                         // 0x801FB10C
-void   HomeMenu_PollPads(void);                                         // 0x801FB3F8
-void   Audio_ResumeFromHomeMenu(void);                                         // 0x80203184
-s32    fn_802C8C04(void);                                         // 0x802C8C04
-s32    fn_802C8C38(u8* p);                                        // 0x802C8C38
-s32    fn_802C8C88(void);                                         // 0x802C8C88
-s32    fn_802C8DF4(void);                                         // 0x802C8DF4
-s32    fn_802C8E04(void);                                         // 0x802C8E04
-
-extern u8   lbl_80386190[];     // 0x80386190 (vtable)
 extern u8   gCamera[];     // 0x8047C640 (camera)
-extern u8   lbl_804DD180[];     // 0x804DD180
-extern u8   gMovieLock[];     // 0x804FB5E0
-extern u8   gHomeMenuPadRecords[];     // 0x804FB8A0
 
-extern f32  lbl_805F9820;       // 0x805F9820 (countdown float)
-
-extern s32  lbl_805F98A8;       // 0x805F98A8
-extern void* lbl_805FB964;      // 0x805FB964 movie player
-extern void* gMovieCurrentTarget;      // 0x805FB968 (current target)
-extern u32  lbl_805FB96C;       // 0x805FB96C
-extern s32  lbl_805FB970;       // 0x805FB970 (movie player active flag)
-extern s32  lbl_805FB974;       // 0x805FB974
-extern s32  lbl_805FB978;       // 0x805FB978
-extern s32  lbl_805FB97C;       // 0x805FB97C
-extern s32  lbl_805FB994;       // 0x805FB994
-extern s32  gLockDepth;       // 0x805FB9D8
-extern s32  lbl_805FB9EC;       // 0x805FB9EC
-
-extern s32  lbl_805FBB64;       // 0x805FBB64
-extern s32  lbl_805FBB68;       // 0x805FBB68
-extern s32  lbl_805FBB6C;       // 0x805FBB6C
-extern void (*gHomeMenuQuitCallback)(void);   // 0x805FBA20 (callback run when the home menu asks to quit)
 }
 
 extern "C" {
-
-// 0x801F70AC
-// Constructor: base init (PositionDetector_Construct), vtable, direction (0,-1,0) normalised at +0x90, zero +0x9C/+0xA0/+0xA4.
-u8* TiltDetector_Construct(u8* p, s32 a) {
-    PositionDetector_Construct(p, a);
-    *(void**)p = (void*)lbl_80386190;
-    f32 x = 0.0f, y = -1.0f, z = 0.0f;
-    f32 len2 = y * y + x * x + z * z;
-    f32 nx, ny, nz;
-    if (len2 == 0.0f) {
-        nx = ny = nz = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        nx = x * inv;
-        ny = y * inv;
-        nz = z * inv;
-    }
-    *(f32*)(p + 0x90) = nx;
-    *(f32*)(p + 0x94) = ny;
-    *(f32*)(p + 0x98) = nz;
-    *(s32*)(p + 0x9c) = 0;
-    *(f32*)(p + 0xa0) = 0.0f;
-    *(u8*)(p + 0xa4)  = 0;
-    return p;
-}
-
-// 0x801FB624
-// Home-menu loop: runs the frame steps until the menu closes (exit request or a choice), then
-// reports the choice through gSysEventCallback (1 -> event 2, 2 -> event 1) or gHomeMenuQuitCallback + Audio_ResumeFromHomeMenu.
-void HomeMenu_RunLoop(void) {
-    PlayTimeStopwatch_Toggle(1);
-    VideoGX_Init();
-    fn_802C8C04();
-    s32 choice;
-    s32 exitMode;
-    do {
-        HomeMenu_PollPads();
-        choice = fn_802C8C38(gHomeMenuPadRecords);
-        fn_802C8E04();
-        fn_8015D578();
-        HomeMenu_Setup2D();
-        fn_802C8C88();
-        VideoGX_PresentFrame();
-        exitMode = (s32)SysGetExitMode();
-        if (exitMode != 0 || lbl_805F98A8 == 0) fn_802C8DF4();
-    } while (choice == -1 && exitMode == 0 && lbl_805F98A8 != 0);
-    lbl_805F98A8 = 1;
-    VideoGX_Release();
-    if (exitMode == 0) {
-        if (choice == 1) {
-            if (gSysEventCallback) gSysEventCallback(2);
-        } else if (choice == 2) {
-            if (gSysEventCallback) gSysEventCallback(1);
-        } else {
-            if (gHomeMenuQuitCallback) gHomeMenuQuitCallback();
-            Audio_ResumeFromHomeMenu();
-        }
-    }
-    PlayTimeStopwatch_Toggle(0);
-}
 
 // 0x801C5B0C
 // Draws the 4-vertex quad of a node (stride 0x18 per vertex at +8: u, v, color, x, y, z). The flag at
@@ -216,70 +115,6 @@ s32 fn_801B82A8(u8* p, u8* a4) {
     *(u32*)(*(u8**)(a4 + 4) + 0x20) |= 0x10000000;
     if (done != 0) return 3;
     return *(s32*)(p + 0x2c);
-}
-
-typedef void (*DtorFn)(void* obj, s32 del);
-typedef void (*StopFn)(void* obj);
-
-// 0x801F31A8
-// Movie shutdown: if the movie flag (lbl_805FB970) is set, clears the three pending bytes per 0x1E0
-// record of lbl_804DD180 (decrementing the counter at +0x3C0 and flooring it at 0), resets the
-// movie state globals. Then, if a movie player exists, stops it and deletes it unless a lock is held.
-void Movie_Shutdown(void) {
-    if (lbl_805FB970 != 0) {
-        fn_801F5E4C(lbl_804DD180 + 0x3c4, 0);
-        u8* rec = lbl_804DD180;
-        for (s32 i = 0; i < 2; i++) {
-            if (*(u8*)(rec + 0x94) != 0) {
-                *(u8*)(rec + 0x94) = 0;
-                s32 c = *(s32*)(lbl_804DD180 + 0x3c0) - 1;
-                *(s32*)(lbl_804DD180 + 0x3c0) = c;
-                if (c < 0) *(s32*)(lbl_804DD180 + 0x3c0) = 0;
-            }
-            if (*(u8*)(rec + 0x134) != 0) {
-                *(u8*)(rec + 0x134) = 0;
-                s32 c = *(s32*)(lbl_804DD180 + 0x3c0) - 1;
-                *(s32*)(lbl_804DD180 + 0x3c0) = c;
-                if (c < 0) *(s32*)(lbl_804DD180 + 0x3c0) = 0;
-            }
-            if (*(u8*)(rec + 0x1d4) != 0) {
-                *(u8*)(rec + 0x1d4) = 0;
-                s32 c = *(s32*)(lbl_804DD180 + 0x3c0) - 1;
-                *(s32*)(lbl_804DD180 + 0x3c0) = c;
-                if (c < 0) *(s32*)(lbl_804DD180 + 0x3c0) = 0;
-            }
-            rec += 0x1e0;
-        }
-        fn_801F5E48(lbl_804DD180 + 0x3c4, 0);
-        fn_801F5E44();
-        if (lbl_805FB970 != 0) {
-            if (gLockDepth == 0) fn_801F5E4C(gMovieLock, 6);
-            s32 locked = gLockDepth;
-            gMovieCurrentTarget = NULL;
-            if (locked == 0) fn_801F5E48(gMovieLock, 6);
-        }
-        fn_801F5E44();
-        lbl_805FB974 = 0;
-        lbl_805FB970 = 0;
-        lbl_805FB978 = 0;
-        lbl_805FB97C = 0;
-        lbl_805FB96C = 0;
-        lbl_805F9820 = -1.0f;
-        lbl_805FB994 = 0;
-    }
-    void* mv = lbl_805FB964;
-    if (mv != NULL) {
-        lbl_805FBB6C = 0;
-        if (lbl_805FBB64 == 0 && lbl_805FBB68 == 0) {
-            (*(StopFn*)(*(u8**)mv + 0x14))(mv);
-            mv = lbl_805FB964;
-            if (mv != NULL) (*(DtorFn*)(*(u8**)mv + 0x8))(mv, 1);
-            lbl_805FB964 = NULL;
-            lbl_805FB9EC = 0;
-        } else {
-            lbl_805FB9EC = 1;
-        }
-    }
 }
 
 // 0x801AC944

@@ -5,7 +5,6 @@
 extern "C" void app_StopMusic(void);
 extern "C" void Prop_Update(u8*, f32);
 
-extern "C" void TrackPiece_Reset(u8*);
 extern "C" void fn_800C1768(void);
 
 // 0x8006CD6C
@@ -26,9 +25,4 @@ extern "C" void fn_80079F64(void) {
 // 0x8009B238
 extern "C" void fn_8009B238(void) {
     fn_800C1768();
-}
-
-// 0x800C4220
-extern "C" void PathTrackPiece_Reset(u8* a3) {
-    TrackPiece_Reset(a3);
 }

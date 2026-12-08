@@ -22,8 +22,6 @@ void*   PartTextGetString(u8* out, s32 idx, u8* end);
 u8* LabBookSetA_Init(u8* arg0);
 u8* LabBookSetB_Init(u8* arg0);
 
-void    CharacterExplode(u8* obj);
-void*   Prop_TriggerExplode(u8* obj);
 void    ControlFlow_SetActive(s32 a);
 void    GameFlow_RequestLevelChange(u8* p, s32 a, s32 b);                // 0x8000B7A8 (args from asm: gScriptCtx, 0x43, 0)
 
@@ -48,34 +46,6 @@ void GameFlowSetControlFlowActive(void) {
 // 0x8000CE0C
 void GameFlowQuitGame(void) {
     GameFlow_RequestLevelChange(gScriptCtx, 0x43, 0);
-}
-
-// 0x801731C8
-// Unlinks node from its intrusive list (prev at +0, next at +4, owner list head at +8) and clears it.
-void SgList_Remove(void* p) {
-    u8* a = (u8*)p;
-    u8** prev = (u8**)(a + 0x0);   // the fields are read again after each store, as the original does
-    u8** next = (u8**)(a + 0x4);
-    u8** list = (u8**)(a + 0x8);
-    u8* pc = *list;
-    if (pc == NULL) return;
-    if (*next != NULL) {
-        *(u8**)*next = *prev;
-    } else {
-        *(u8**)pc = *prev;
-    }
-    if (*prev != NULL) {
-        u8* n = *next;
-        *(u8**)(*prev + 0x4) = n;
-    } else {
-        u8* n = *next;
-        *(u8**)(*list + 0x4) = n;
-    }
-    u8* owner = *list;
-    *(s32*)(owner + 0x8) = *(s32*)(owner + 0x8) - 1;
-    *prev = NULL;
-    *next = NULL;
-    *list = NULL;
 }
 
 // 0x8001E854
@@ -162,19 +132,6 @@ void InitLabBooks(void) {
         gLabBooksSections = t;
     }
     lbl_805FB24C = 0;
-}
-
-// 0x800ED2EC
-// Explode dispatch: flag bit 0x40 on obj->sub+0x1C selects one handler, else bit 0x20 selects another.
-void Explode(void* a0) {
-    u32 flags = *(u32*)(*(u8**)((u8*)a0 + 0x4) + 0x1C);
-    if (flags & 0x40) {
-        Prop_TriggerExplode((u8*)a0);
-        return;
-    }
-    if (flags & 0x20) {
-        CharacterExplode((u8*)a0);
-    }
 }
 
 }  // extern "C"

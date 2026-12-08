@@ -392,3 +392,100 @@ char* QuestLogBook_GetCounter(u8* arg0, s32 arg1) {
     return buf;
 }
 }
+
+struct StringTable {
+    const char** strings;
+    u8           pad[8];
+    u32          count;     // 0x0C
+};
+
+extern "C++" StringTable* gStringTable;    // 0x805FB910
+
+extern "C" {
+s32    TextIdFromHash(u32 hash);                                       // 0x80120D34
+}
+
+extern StringTable* gStringTable2;            // 0x805FB90C
+
+extern const char   gStrNotFound[];           // "Not found"
+
+extern const char   gStrNotFoundUpper[];           // "NOT FOUND"
+
+extern const char   gEmptyString[];           // empty string
+
+extern "C" {
+s32  fn_80222994(u8* s);     // 0x80222994
+
+s32  fn_80226C2C(u8* s);     // 0x80226C2C
+
+// String for a text hash (or the "Not found" marker strings): the high bit of the id selects the
+// second string table.
+static const char* TextFromHash(u32 hash) {
+    s32 id = TextIdFromHash(hash);
+    if (id == -1) return gStrNotFound;
+    if ((id & 0x80000000) && gStringTable2 != NULL) {
+        if (gStringTable2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < gStringTable2->count) {
+            return gStringTable2->strings[(u32)id & 0x7FFFFFFFu];
+        }
+        return gEmptyString;
+    }
+    if (gStringTable->strings != NULL && (u32)id < gStringTable->count) {
+        return gStringTable->strings[id];
+    }
+    if (id == -1) return gStrNotFoundUpper;
+    return gEmptyString;
+}
+
+// String 0x43F of the main string table, or empty.
+static const char* TextOther(void) {
+    if (gStringTable->strings != NULL && gStringTable->count > 0x43F) {
+        return gStringTable->strings[0x43F];
+    }
+    return gEmptyString;
+}
+}
+
+// 0x8011CF64
+// True when a4 plus the offset at +0x12EC lies in 0 .. the count at +0x1084 (exclusive).
+extern "C" s32 BadgesBook_DoesBadgeExist(u8* a3, s32 a4) {
+    s32 index = *(s32*)(a3 + 0x12EC) + a4;
+    if (index < 0) {
+        return 0;
+    }
+    if (index >= *(s32*)(a3 + 0x1084)) {
+        return 0;
+    }
+    return 1;
+}
+
+extern "C" {
+// 0x8011D038
+// Name text of the current selection (+0x12F4, 0..2) from the table at data+0x14D0 (8-byte
+// rows, hash at +4); larger values return string 0x43F of the main table.
+const char* BadgesBook_GetCurrentTypeName(u8* self) {
+    s32 sel = *(s32*)(self + 0x12F4);
+    if (sel < 3) {
+        u8* row = *(u8**)(gGameDb->data + 0x14D0) + sel * 8;
+        return TextFromHash(*(u32*)(row + 4));
+    }
+    return TextOther();
+}
+
+// 0x8011EDAC
+s32 QuestLogBook_HasQuest(u8* arg0) {
+    s32 id = fn_80222994(*(u8**)gSaveSystem);
+    return id != -1;
+}
+}
+
+// 0x8011F1C4
+extern "C" u32 QuestLogBook_HasMainIcon(u8* a3) {
+    return *(u32*)(a3 + 0x30) != 0;
+}
+
+extern "C" {
+// 0x8011F2FC
+s32 QuestLogBook_HasNextQuestLocationString(u8* arg0) {
+    return fn_80226C2C(*(u8**)gSaveSystem) != 0;
+}
+}

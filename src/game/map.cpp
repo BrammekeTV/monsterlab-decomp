@@ -5596,3 +5596,11 @@ void World_FreeData(void) {
     sWorldParams = NULL;
 }
 }
+
+// 0x801330D4
+// Stores a4 at +0x14 of entry a5 of the table at a3 (four bytes per entry); returns that entry.
+extern "C" u32 World_SetZoneSlot(s32 a3, s32 a4, s32 a5) {
+    u8* entry = (u8*)(uintptr_t)(u32)a3 + ((u32)a5 << 2);
+    *(s32*)(entry + 0x14) = a4;
+    return (u32)entry;
+}

@@ -12,9 +12,7 @@ extern "C" s32 fn_801BA470(void*, void*);
 extern "C" void SoundVoiceHandle_SetCallback(s32, u8*);
 extern "C" s32  fn_800A7960(void*, void*, void*, f32*);
 extern "C" void RendQueue_WaitIdle(void);
-extern "C" void UIElement_GetParentScale(u8*, u8*);
 
-extern f32 lbl_805FFA3C;
 extern OSSemaphore gVideoDrawDone;
 extern "C" MEMAllocator gSysMEM2Allocator;
 extern u8 lbl_80412BC0[];
@@ -30,15 +28,6 @@ extern "C" void fn_800A660C(u8* a3) {
     *(s32*)(a3 + 0x28C) = -1;
     *(u32*)(a3 + 0x15C) |= 0x600000;
     SoundVoiceHandle_SetCallback(-1, (u8*)fn_800A7960);
-}
-
-// 0x800D3D50
-extern "C" u32 ObjDbClearCounts(u8* a3) {
-    u8* b = a3 + 0x30000;
-    *(s32*)(a3 + 0x10000 + 12928) = 0;
-    *(s32*)(b - 9000) = 0;
-    *(s32*)(b + 25684) = 0;
-    return (u32)b;
 }
 
 // 0x801210E4
@@ -75,18 +64,6 @@ extern "C" void* fn_80173284(s32 a3) { return MEMAllocFromAllocator(&gSysMEM2All
 
 // 0x80173294
 extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3); }
-
-// 0x801A883C
-extern "C" void UIParticleEffect_GetParentScale(u8* a3, u8* a4) {
-    if ((*(u32*)(a4 + 0x64) & 0x40000) == 0) {
-        f32 v = lbl_805FFA3C;
-        *(f32*)(a3 + 8) = v;
-        *(f32*)(a3 + 4) = v;
-        *(f32*)a3 = v;
-        return;
-    }
-    UIElement_GetParentScale(a3, a4);
-}
 
 // 0x8020EA84
 extern "C" void XIBasePart_Construct(u8* a3) { *(void**)a3 = lbl_80388DB0; }

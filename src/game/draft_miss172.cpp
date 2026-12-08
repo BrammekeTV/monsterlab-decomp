@@ -16,15 +16,12 @@ struct StringTable;
 extern "C++" void* gScreenSets;               // 0x805FB654
 extern "C++" StringTable* gStringTable;       // 0x805FB910
 
-extern "C++" u8* fn_801B55A8(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
-
 extern "C" {
 
 void EntitySyncTransform(void* entity, int a);                        // 0x801B4F4C
 
-u32 RandomU32(void);                                                  // 0x80143460
 void* ScreenSetFindWidget(void* set, u32 hash);                       // 0x80198E34
-void* SpawnHelper(void* owner, void* target);                         // 0x8000C478
+
 int SysSprintf(char* buf, const char* fmt, ...);
 void UISetText(void* el, const char* text, s32 a);                    // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);                      // 0x80199AEC
@@ -53,7 +50,6 @@ void Mtx43SetIdentity(u8* out);                                            // 0x
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
 
 s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
-s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
 
 void Welding_PickRandomPlates(u8* obj, s32* outB, s32* outA);                      // 0x800782AC
 s32 WeldingPlate_Init(u8* rec, s32 a, s32 b, s32 c, u8* d, u8* e);          // 0x8007C5FC
@@ -95,7 +91,6 @@ void Rend_NextDisplayList(void);                                               /
 void fn_80154398(void);                                               // 0x80154398
 s32 DisplayList_BytesWritten(void* dl);                                            // 0x8015BA30
 
-void fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
 
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
@@ -140,13 +135,7 @@ extern f32 lbl_805FD824;                     // 0x805FD824
 extern f32 lbl_805FD82C;                     // 0x805FD82C
 extern f32 lbl_805FD830;                     // 0x805FD830
 extern f32 lbl_805FD834;                     // 0x805FD834
-extern f32 lbl_805FEB04;                     // 0x805FEB04 (1.0f)
-extern f32 lbl_805FEB0C;                     // 0x805FEB0C (0.0f)
-extern f32 lbl_805FEB1C;                     // 0x805FEB1C
-extern f32 lbl_805FEB50;                     // 0x805FEB50
-extern f32 lbl_805FEB54;                     // 0x805FEB54
-extern f32 lbl_805FEB58;                     // 0x805FEB58
-extern f32 lbl_805FEB5C;                     // 0x805FEB5C
+
 extern const char lbl_8035ABC0[];            // 0x8035ABC0 (format)
 
 extern const char gEmptyString[];            // 0x805F8200 (empty string)
@@ -498,108 +487,6 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
         return;
     }
     fn_80081E24(arg0, (f32*)&spEC);
-}
-
-// 0x800ECCCC
-// Launches a projectile helper from self towards target: picks the start position from one of
-// the locator records selected by info (or self's own position), jitters the aim direction by a
-// random angle when spread is non-zero, rotates it by the helper's pitch and hands it to
-// Prop_OnHit with its speed scale.
-void Projectile_LaunchAtTarget(u8* arg0, void* owner, u8* target, u8* info, s32 flags1, s32 flags2, f32 spread) {
-    typedef s32 (*TargetCheckFn)(void*);
-    typedef u8* (*TargetPosFn)(void*, u8*, u8*);
-    f32 aim[3];        // sp80
-    f32 start[3];      // sp74
-    f32 dir[3];        // sp5C
-    f32 loc[12];       // sp90: locator record (+0x24..+0x2C = position)
-    u8* helper = (u8*)SpawnHelper(owner, target);
-    if (helper == NULL) return;
-    u16 infoFlags = *(u16*)info;
-    f32 pitch = *(f32*)(*(u8**)(helper + 0x228) + 0xD8);
-    aim[0] = lbl_805FEB0C;
-    aim[1] = lbl_805FEB0C;
-    aim[2] = lbl_805FEB0C;
-    s32 idx = (infoFlags & 1) ? (s32)*(u8*)(info + 2) : -1;
-    s32 haveLoc;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(arg0)) {
-            fn_801B55F4(arg0, (u8*)loc, idx);
-            haveLoc = 1;
-        } else {
-            haveLoc = 0;
-        }
-    } else {
-        idx = (infoFlags & 2) ? (s32)*(u8*)(info + 2) : -1;
-        if (idx != -1) {
-            u8* e = *(u8**)(arg0 + 0x98) + idx * 0xC8;
-            haveLoc = 1;
-            for (s32 i = 0; i < 12; i++) loc[i] = *(f32*)(e + 0x38 + i * 4);
-        } else {
-            haveLoc = 0;
-        }
-    }
-    if (haveLoc != 0) {
-        start[0] = loc[9];
-        start[1] = loc[10];
-        start[2] = loc[11];
-    } else {
-        start[0] = *(f32*)(arg0 + 0x18);
-        start[1] = *(f32*)(arg0 + 0x1C);
-        start[2] = *(f32*)(arg0 + 0x20);
-    }
-    if (target == NULL) return;
-    if ((*(TargetCheckFn*)(*(u8**)target + 0x4C))(target) != 0 &&
-        !(*(u32*)(*(u8**)(target + 0x4) + 0x1C) & 0x20)) {
-        return;
-    }
-    f32* tp = (f32*)(*(TargetPosFn*)(*(u8**)target + 0x44))(target, arg0 + 0x18, arg0);
-    aim[0] = tp[0];
-    aim[1] = tp[1];
-    aim[2] = tp[2];
-    s32 noSpread = 0;
-    if (spread > lbl_805FEB54 && spread < lbl_805FEB58) noSpread = 1;
-    if (noSpread == 0) {
-        // random direction in the XY plane, scaled by spread
-        f32 ang = lbl_805FEB0C + lbl_805FEB5C * (lbl_805FEB1C * (f32)RandomU32());
-        f32 sn = sinf(lbl_805FEB50 * ang);
-        f32 cs = cosf(lbl_805FEB50 * ang);
-        aim[0] += cs * spread;
-        aim[1] += sn * spread;
-        aim[2] += lbl_805FEB0C * spread;
-    }
-    f32 dx = aim[0] - start[0];
-    f32 dy = aim[1] - start[1];
-    f32 dz = aim[2] - start[2];
-    aim[0] = dx;
-    aim[1] = dy;
-    aim[2] = dz;
-    Vec3 n;
-    if (dz * dz + (dx * dx + dy * dy) == 0.0f) {
-        n.x = 0.0f;
-        n.y = 0.0f;
-        n.z = 0.0f;
-    } else {
-        n = Vec3Normalized(Vec3{ dx, dy, dz });
-    }
-    dir[0] = n.x;
-    dir[1] = n.y;
-    dir[2] = n.z;
-    if (pitch != lbl_805FEB0C) {
-        f32 ang = lbl_805FEB50 * pitch;
-        f32 cs = cosf(ang);
-        f32 sn = sinf(ang);
-        f32 x = dir[0];
-        f32 y = dir[1];
-        f32 z = dir[2];
-        dir[0] = x * cs + lbl_805FEB0C * sn;
-        dir[1] = y * cs + lbl_805FEB0C * sn;
-        dir[2] = z * cs + lbl_805FEB04 * sn;
-    }
-    f32 speed = *(f32*)(*(u8**)(helper + 0x228) + 0xB8);
-    dir[0] *= speed;
-    dir[1] *= speed;
-    dir[2] *= speed;
-    Prop_OnHit(helper, (u8*)start, dir, arg0, 0, flags1 | 0x4000, flags2 | 0x4000);
 }
 
 // Display list i of the ring (0x94 bytes each) and its submission record (0x14 bytes each).

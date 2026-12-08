@@ -21,14 +21,6 @@ extern "C" void fn_800DE4C8(u8* a3) {
     *(u8*)(a3 + 0x18) = 1;
 }
 
-// 0x801330D4
-// Stores a4 at +0x14 of entry a5 of the table at a3 (four bytes per entry); returns that entry.
-extern "C" u32 World_SetZoneSlot(s32 a3, s32 a4, s32 a5) {
-    u8* entry = (u8*)(uintptr_t)(u32)a3 + ((u32)a5 << 2);
-    *(s32*)(entry + 0x14) = a4;
-    return (u32)entry;
-}
-
 // 0x800E4260
 extern "C" f32 fn_800E4260(u8* a3) {
     return *(f32*)(a3 + 0x5C);
@@ -39,19 +31,6 @@ extern "C" f32 fn_800D8F90(u8* a3) {
     f32 numerator = *(f32*)(a3 + 0x1C);
     f32 denominator = *(f32*)(a3 + 0x20);
     return numerator / denominator;
-}
-
-// 0x8011CF64
-// True when a4 plus the offset at +0x12EC lies in 0 .. the count at +0x1084 (exclusive).
-extern "C" s32 BadgesBook_DoesBadgeExist(u8* a3, s32 a4) {
-    s32 index = *(s32*)(a3 + 0x12EC) + a4;
-    if (index < 0) {
-        return 0;
-    }
-    if (index >= *(s32*)(a3 + 0x1084)) {
-        return 0;
-    }
-    return 1;
 }
 
 // 0x8007D2C4

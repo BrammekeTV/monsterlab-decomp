@@ -49,11 +49,6 @@ extern "C" s32 fn_8019CE50(void) {
     return 0;
 }
 
-// 0x801999CC
-extern "C" s32 UIScreen_Draw(void) {
-    return -1;
-}
-
 // 0x8018D524
 // Stores a5 at +0x88 of entry a4 of the table at a3 (four bytes per entry); returns that entry.
 extern "C" u32 fn_8018D524(s32 a3, s32 a4, s32 a5) {

@@ -49,6 +49,10 @@ extern s32       lbl_805FB644;       // 0x805FB644
 
 extern "C" {
 
+extern "C" {
+void SgList_Append(u8* list, u8* node);  // 0x8017323C
+}
+
 // 0x801E5F48
 // Looks up a named entry: hashes the first 0x37 chars of name, then scans the 0x18-byte entries of the
 // table at obj+0x7B4 (base at +0, count at +4) for one whose key matches and whose hash matches. Returns its value at +8.
@@ -129,25 +133,6 @@ void fn_801719DC(u8* arg0) {
             Rend_NextDisplayList();
         }
     }
-}
-
-// 0x8017323C
-// Appends node to the list at arg0 (head at +0, tail at +4, count at +8) unless node already has an owner (+8).
-void SgList_Append(u8* list, u8* node) {
-    if (*(void**)(node + 0x8) != NULL) {
-        return;
-    }
-    *(u8**)(node + 0x8) = list;
-    u8* tail = *(u8**)(list + 0x4);
-    *(s32*)(list + 0x8) = *(s32*)(list + 0x8) + 1;
-    if (tail != NULL) {
-        *(u8**)tail = node;
-        *(u8**)(node + 0x4) = *(u8**)(list + 0x4);   // read again, as the original does
-        *(u8**)(list + 0x4) = node;
-        return;
-    }
-    *(u8**)list = node;
-    *(u8**)(list + 0x4) = node;
 }
 
 // 0x801762E8

@@ -9,15 +9,10 @@ extern f32 lbl_805FD304;
 extern f32 lbl_805FD6C4;
 extern f32 lbl_805FD6F0;
 
-extern f32 lbl_805FDC50;
-
 extern f32 lbl_805FE170;
 
 extern f32 lbl_805FEC50;
-extern f32 lbl_805FEC70;
-extern f32 lbl_805FF0EC;
-extern f32 lbl_805FF0E4;
-extern f32 lbl_805FF618;
+
 extern f32 lbl_805FF630;
 extern f32 lbl_806003F0;
 extern f32 lbl_805FFFD0;
@@ -122,18 +117,6 @@ extern "C" void fn_8007BED8(u8* a3) {
     *(f32*)(a3 + 0x390) = t0;
 }
 
-// 0x8009ABBC
-extern "C" void AstralRift_BeginSuccess(u8* a3) {
-    f32 t0 = lbl_805FDC50;
-    *(f32*)(a3 + 0x90) = t0;
-}
-
-// 0x8009AC00
-extern "C" void AstralRift_BeginFailure(u8* a3) {
-    f32 t0 = lbl_805FDC50;
-    *(f32*)(a3 + 0x90) = t0;
-}
-
 // 0x800B5990
 extern "C" void fn_800B5990(u8* a3) {
     f32 t0 = lbl_805FE170;
@@ -154,39 +137,6 @@ extern "C" void fn_8010B16C(u8* a3) {
     f32 t0 = lbl_805FEC50;
     *(s32*)(a3 + 0x0) = 0;
     *(s32*)(a3 + 0x4) = 0;
-    *(f32*)(a3 + 0x8) = t0;
-}
-
-// 0x8010B4AC
-extern "C" void SegmentRing_Construct(u8* a3) {
-    f32 t0 = lbl_805FEC70;
-    *(s32*)(a3 + 0x4) = 0;
-    *(f32*)(a3 + 0x0) = t0;
-}
-
-// 0x8014879C
-extern "C" void Vec4SetOnes(u8* a3) {
-    f32 t0 = lbl_805FF0EC;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x8) = t0;
-    *(f32*)(a3 + 0xc) = t0;
-}
-
-// 0x801487B4
-extern "C" void Vec4SetZero(u8* a3) {
-    f32 t0 = lbl_805FF0E4;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x8) = t0;
-    *(f32*)(a3 + 0xc) = t0;
-}
-
-// 0x8016EB0C
-extern "C" void Vec3FromXY(u8* a3, f32 f1, f32 f2) {
-    f32 t0 = lbl_805FF618;
-    *(f32*)(a3 + 0x0) = f1;
-    *(f32*)(a3 + 0x4) = f2;
     *(f32*)(a3 + 0x8) = t0;
 }
 

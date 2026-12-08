@@ -6,18 +6,11 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern "C++" void* gScreenSets;          // 0x805FB654
-
 extern "C" {
-
-void*    ScreenSetsCurrent(void* sets);                                  // 0x8018D1E4
-
-void*    ScreenSetFindElement(void* set, u32 hash);                      // 0x80198F18
 
 extern u8*   gSaveSystem;     // 0x805FBBE0 (save/inventory block pointer)
 extern u8*   lbl_805FAF78;     // 0x805FAF78 (monster block pointer)
 extern s32   lbl_805FAE8C;     // 0x805FAE8C (global word, game flow flag)
-extern void* gSplashScreenSlots[];   // 0x805FB208 (splash screen slots)
 
 extern u8    gRumbleChannels[];   // 0x804133D8 (rumble channel slots, 4 entries)
 }
@@ -90,38 +83,6 @@ s32 IsValidName(void) {
         *(s32*)(m + 0xBF8) = n - 1;
         m[n - 1 + 0xAE8] = 0;
     }
-}
-
-// 0x800E8720
-s32 IsEntityOfType(void* a0, u32 a1) {
-    u32 n = a1 & 63;   // slw takes six bits of the shift amount; 32..63 give 0
-    return n < 32 && (*(u32*)(*(u8**)((u8*)a0 + 0x4) + 0x1C) & (1U << n)) != 0;
-}
-
-// 0x800EFEBC
-s32 IsUIAnimationFinished(u32 a0) {
-    s32 result = 1;
-    void* set;
-    void* el;
-
-    set = ScreenSetsCurrent(gScreenSets);
-    if (set != NULL) {
-        el = ScreenSetFindElement(set, a0);
-        if (el != NULL && *(s32*)((u8*)el + 0x10) != 0) {
-            result = 0;
-        }
-    }
-    return result;
-}
-
-// 0x800FA8F8
-u32 IsSplashScreenReady(BOOL a0) {
-    u32 ready = 0;
-
-    if ((u32)a0 < 2U && gSplashScreenSlots[a0] != NULL) {
-        ready = 1;
-    }
-    return ready;
 }
 
 // 0x801B2DDC

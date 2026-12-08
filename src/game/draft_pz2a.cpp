@@ -3,9 +3,7 @@
 #include "types.h"
 
 extern void* lbl_805FBA18;          // 0x805FBA18 (callback pointer)
-extern u8 lbl_803864E0[];           // 0x803864E0 (table, stored as an object's first word)
 
-extern f32 lbl_80600290;            // 0x80600290 (float default)
 extern f32 lbl_805FFB68;            // 0x805FFB68 (float zero)
 
 extern "C" {
@@ -14,9 +12,7 @@ s32 FadeToOverlayAlphaTask_Update(u8* arg0, u8* arg1, f32 farg0);               
 void    fn_801C9260(u8* node, u8* owner, f32 dt);               // 0x801C9260
 s32 fn_801EE394(u8* arg0, const char* name);                                  // 0x801EE394 (return type unknown)
 void    BufferFree(void* p);                                    // 0x801D4980
-void    operator_delete(void* p);                               // 0x801D426C
-u8*     AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                             // 0x801FA7CC
-u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                            // 0x801FA82C (deleting dtor)
+
 }
 
 typedef void (*VoidFn)(void);
@@ -82,26 +78,6 @@ void fn_801C9B60(u8* arg0, f32 farg0) {
     }
 }
 
-// 0x801EE334
-// Advances the cursor at +0xC by up to arg1 bytes, clamped to the end at +0x10, and moves
-// the position at +0x8 by the same amount. Returns the position before the advance, or 0
-// when fewer than arg1 bytes remain.
-s32 BumpPool_Advance(u8* arg0, s32 arg1) {
-    s32 n = arg1;
-    if ((u32)(*(s32*)(arg0 + 0x10) - *(s32*)(arg0 + 0xC)) < (u32)n) {
-        return 0;
-    }
-    s32 pos = *(s32*)(arg0 + 0xC);
-    u32 limit = *(u32*)(arg0 + 0x10);
-    s32 old8 = *(s32*)(arg0 + 0x8);
-    if ((u32)(pos + n) > limit) {
-        n = (s32)(limit - (u32)pos);
-    }
-    *(s32*)(arg0 + 0xC) = pos + n;
-    *(s32*)(arg0 + 0x8) = old8 + n;
-    return old8;
-}
-
 // 0x801EE46C
 // Resets the cursor state: calls fn_801EE394 and, if it returned 0, clears +0x4 and +0x8;
 // always clears +0x0 and +0xC. Returns the call's result.
@@ -124,67 +100,6 @@ void ReadCursor_Free(u8* arg0) {
         BufferFree(buf);
         *(s32*)(arg0 + 0x4) = 0;
     }
-}
-
-// 0x801F7920
-// Releases the two buffers held by the object (at +0x120 and +0x10C), clears the fields
-// that describe them, runs AccelerometerMotionRecognizer_Delete on the object and frees it when arg1 > 0.
-// Returns arg0.
-u8* ThrowRecognizer_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        u8* buf = *(u8**)(arg0 + 0x120);
-        if (buf != NULL) {
-            BufferFree(buf);
-            *(s32*)(arg0 + 0x120) = 0;
-        }
-        *(s32*)(arg0 + 0x110) = 0;
-        *(s32*)(arg0 + 0x114) = 0;
-        *(s32*)(arg0 + 0x118) = 0;
-        *(s32*)(arg0 + 0x11C) = 0;
-
-        buf = *(u8**)(arg0 + 0x10C);
-        if (buf != NULL) {
-            BufferFree(buf);
-            *(s32*)(arg0 + 0x10C) = 0;
-        }
-        *(s32*)(arg0 + 0xFC) = 0;
-        *(s32*)(arg0 + 0x100) = 0;
-        *(s32*)(arg0 + 0x104) = 0;
-        *(s32*)(arg0 + 0x108) = 0;
-
-        AccelerometerMotionRecognizer_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
-}
-
-// 0x801FAAE0
-// Constructor: runs the base constructor AccelerometerMotionRecognizer_Construct on arg0, then sets the vtable-like
-// table pointer at +0x0 and two float fields (+0xAC, +0xB4) to lbl_80600290 and two int
-// fields (+0xB0, +0xB8) to 40. Clears +0xA8.
-void DrumMotionRecognizer_Construct(u8* arg0, s32 arg1) {
-    AccelerometerMotionRecognizer_Construct(arg0, arg1);
-    *(s32*)(arg0 + 0xA8) = 0;
-    *(void**)(arg0 + 0x0) = (void*)lbl_803864E0;
-    *(f32*)(arg0 + 0xAC) = lbl_80600290;
-    *(s32*)(arg0 + 0xB0) = 0x28;
-    *(f32*)(arg0 + 0xB4) = lbl_80600290;
-    *(s32*)(arg0 + 0xB8) = 0x28;
-}
-
-// 0x801FAB3C
-// Deleting destructor: base cleanup AccelerometerMotionRecognizer_Delete with del 0, then operator_delete when arg1 > 0.
-// Returns arg0.
-u8* DrumMotionRecognizer_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        AccelerometerMotionRecognizer_Delete(arg0, 0);
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-    return arg0;
 }
 
 // 0x801FB0D8

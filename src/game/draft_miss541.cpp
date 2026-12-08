@@ -49,15 +49,6 @@ u8* FSMEmptyNode_Delete(u8* arg0, s32 arg1) {
     return arg0;
 }
 
-// 0x801BC7A8
-// Free the block if it exists and the delete flag asks for it; returns the pointer.
-u8* FSMState_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != 0 && arg1 > 0) {
-        operator_delete(arg0);
-    }
-    return arg0;
-}
-
 // 0x8008B3E4
 // Stores three float constants into lbl_803C69FC, then tail-calls fn_8006FA44 with its parameter block.
 void fn_8008B3E4(void) {

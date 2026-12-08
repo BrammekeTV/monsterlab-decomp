@@ -12,19 +12,14 @@ extern "C" {
 }
 
 struct StringTable;
-struct Seeker;
-struct Mover;
 
 extern "C++" {
-void  PredictTargetPos(u8* self, Seeker* seeker, Mover* target, Vec3* out, f32 dt);   // 0x8000C604 (game_spawn.cpp)
-u8*   fn_801B55A8(u8* ent);                                           // 0x801B55A8 (locator count, returned as an integer value)
+
 BOOL  SaveFileExists(const char* dir, const char* file);              // 0x80011960
 
 }
 
 extern "C" {
-
-u8*   GetGlobalSettings(void);
 
 void  PartSetDef(PartInstance* p, s32 def);                            // 0x8021D43C
 void  PartSetDefect(u8* p, s32 d);                                     
@@ -33,52 +28,28 @@ void  PartSetHealth(PartInstance* p, s32 hp);
 void  PartSetQuality(PartInstance* p, s32 q);
 void  PartSetTier(PartInstance* p, u8 tier);
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);         // 0x80209E70
-u32   RandomU32(void);                                                 // 0x80143460
 
 void* ScreenSetFindWidget(void* set, u32 hash);
 void* ScreenSetsCurrent(void* sets);                                   // 0x8018D1E4
-void* SpawnHelper(void* owner, s32 arg);                               // 0x8000C478
+
 s32   SpecPower(const u8* spec);                                       // 0x8021B25C
-u32   StringHash(const char* s);
-int   SysSprintf(char* buf, const char* fmt, ...);                     // 0x80142EFC
+
 void  UIPlayAnim(void* el, u32 anim);                                  // 0x8019BE40
 
 void  UISetText(void* el, const char* text, s32 a);
 void* UIWidgetFindChild(void* widget, u32 hash);                       // 0x80199AEC
-BOOL  WorldLoadLevelZones(s32 level);                                  // 0x80126AB0
 
-s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
-
-void  fn_80133698(u8* world, s32 zone);                                // 0x80133698
-void  fn_80133840(u8* world, s32 zone);                                // 0x80133840
-
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
-BOOL  ZoneRef_IsLoaded(u8* col);                                            // 0x801C6634
-s32   WaypointRef_IsValid(u8* key);                                            // 0x801C71EC
-u32   Zone_GetMemoryBudget(s32 n);                                              // 0x801D3A84
 void* MemAllocCounted(s32 n);                                              // 0x801D40E0
-s32   fn_801E5F48(u8* pool, const char* name, u32 hash);               // 0x801E5F48
-s32   fn_801E6040(u8* pool, u8* name, s32 hash);                       // 0x801E6040
-s32   SirLoader_QueueAsyncLoad(u8* pool, u8* name, u8* name2, u32 dst, u32 size, s32 hash);   // 0x801E6374
 
 void* AudioListeners_Reset(void* v);                                            // 0x80209814
 
 void* memset(void* p, int c, unsigned long n);
 
-char* strcpy(char* d, const char* s);
-
-extern "C++" u8    gIgcMode;       // 0x805FAF64
 extern "C++" void* gScreenSets;    // 0x805FB654
 extern "C++" StringTable* gStringTable;   // 0x805FB910
-extern "C++" u32*  gZoneBase;      // 0x803C7434 (world_alloc.cpp)
-extern u8   gSirLoader[];             // 0x8048A8F0
-extern u8   gLevelFlags[];         // 0x80369D60: 0x20 bytes per level, name pointer at +0, hash at +4
-extern u8   gWorldState[];         // 0x803E6D00
 
-extern const char lbl_8036A5F0[];  // 0x8036A5F0 (string)
 extern const char gEmptyString[];  // 0x805F8200 (empty string)
 
-extern u8   gDefaultNodeRef[];        // 0x805FB710 (3-byte default key)
 extern u8*  lbl_805FB8D8;          // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
 extern void* gVoiceSfxHandle;         // 0x805FBBAC
 
@@ -90,7 +61,6 @@ static const u32 kHashDeactivate = 0xF5A9CE6Cu;   // "deactivate"
 static const u32 kHashConnecting = 0x42AFE7BCu;   // "connecting"
 static const u32 kHashAttention = 0x4CE15F62u;    // "attention"
 static const u32 kHashAlertSound = 0xB74304F3u;   // "ui_general_action_alert"
-static const u32 kHashEmptyLevel = 0xE4EBDBE3u;   // "empty_level"
 
 // Returns the effect-pool record for a handle (low byte = index, high byte = generation), or NULL.
 static u8* PoolRecord(u16 h) {
@@ -154,58 +124,6 @@ void fn_801E93EC(u8* list, u8* entry) {
     *(u16*)(list + 4) = (u16)(*(u16*)(list + 4) - 1);
 }
 
-// 0x801ED2FC
-// Kind of a node reference: 1 when bit 7 of the first byte is set, else its low nibble.
-// The reference word is read as a whole so the code does not depend on byte order.
-u32 NodeRef_GetKind(u8* a3) {
-    return NodeRefKind(NodeRefWord(a3));
-}
-
-// 0x801ED368
-// Validates a reference record: type 8 is always valid, type 2 needs a valid 3-byte key (falling
-// back to the default key), type 3 needs a valid color record. 0xFFFF in the second field is invalid.
-// The reference word is read as a whole so the code does not depend on byte order.
-s32 NodeRef_IsValid(u8* ref) {
-    u32 w = NodeRefWord(ref);
-    if (NodeRefKind(w) == 8) return 1;
-    if (NodeRefHalf2(w) == 0xFFFF) return 0;
-    if (NodeRefKind(w) == 2) {
-        u8 key[4];
-        key[0] = gDefaultNodeRef[0];
-        key[1] = gDefaultNodeRef[1];
-        *(u16*)(key + 2) = *(u16*)(gDefaultNodeRef + 2);
-        if (NodeRefKind(w) == 2) {
-            key[1] = NodeRefByte1(w);
-            key[0] = (u8)NodeRefNibble(w);
-            *(u16*)(key + 2) = NodeRefHalf2(w);
-        }
-        u8 key2[4];
-        if (WaypointRef_IsValid(key) != 0) {
-            key2[0] = key[0];
-            key2[1] = key[1];
-            *(u16*)(key2 + 2) = *(u16*)(key + 2);
-        } else {
-            key2[0] = gDefaultNodeRef[0];
-            key2[1] = gDefaultNodeRef[1];
-            *(u16*)(key2 + 2) = *(u16*)(gDefaultNodeRef + 2);
-        }
-        if (WaypointRef_IsValid(key2) == 0) return 0;
-    }
-    if (NodeRefKind(w) == 3) {
-        u8 col[4];
-        col[0] = 0xFF;
-        col[1] = 0;
-        *(s16*)(col + 2) = 0;
-        if (NodeRefKind(w) == 3) {
-            col[0] = (u8)NodeRefHalf2(w);
-            col[1] = NodeRefByte1(w);
-            *(s16*)(col + 2) = (s16)(u8)NodeRefNibble(w);
-        }
-        if (ZoneRef_IsLoaded(col) == 0) return 0;
-    }
-    return 1;
-}
-
 // 0x8020EDF0
 // Initializes the five part slots of an opponent record from a spec: calls virtual +0xC first,
 // fills each slot's inline PartInstance (def, quality, tier, defect, enhancement), sets every
@@ -249,81 +167,6 @@ void Opponent_InitPartSlots(u8* dst, u8* src) {
     *(s32*)(dst + 0x18) = SpecPower(src);
 }
 
-// 0x800EAB70
-// Script callback FireShotAtFeet: picks a locator on the shooter (by index or by name slot), spawns
-// the projectile object and fires it at the target's feet with a random spread.
-void FireShotAtFeet(void* a0, u32 /*0x30*/ a1, u32 /*0x38*/ a2, f32 a3, f32 a4) {
-    u8* obj = (u8*)a0;
-    u8* ref = (u8*)(uintptr_t)a1;
-    u8* target = (u8*)(uintptr_t)a2;
-    f32 loc[12];
-    if (gIgcMode != 0) return;
-    u16 flags = *(u16*)ref;
-    s32 idx;
-    if (flags & 1) idx = *(u8*)(ref + 2);
-    else idx = -1;
-    s32 have;
-    if (idx != -1) {
-        if (idx < (s32)(intptr_t)fn_801B55A8(obj)) {
-            fn_801B55F4(obj, (u8*)loc, idx);
-            have = 1;
-        } else {
-            have = 0;
-        }
-    } else {
-        s32 idx2;
-        if (flags & 2) idx2 = *(u8*)(ref + 2);
-        else idx2 = -1;
-        if (idx2 != -1) {
-            have = 1;
-            u8* src = *(u8**)(obj + 0x98) + idx2 * 0xC8;
-            for (s32 i = 0; i < 12; i++) loc[i] = *(f32*)(src + 0x38 + i * 4);
-        } else {
-            have = 0;
-        }
-    }
-    if (have == 0) return;
-    s32 spawnArg = 0;
-    s32 objFlags = *(s32*)(*(u8**)(obj + 4) + 0x1C);
-    s32 refId = *(s32*)ref;
-    if (objFlags & 0x20) {
-        spawnArg = *(s32*)(obj + 0xA14);
-    } else if (objFlags & 0x40) {
-        *(s32*)(obj + 0x178) = refId;
-        spawnArg = *(s32*)(obj + 0x18C);
-        *(u8*)(obj + 0x190) = (u8)(*(u8*)(obj + 0x190) + 1);
-    }
-    u8* shot;
-    if (spawnArg == 0) shot = NULL;
-    else shot = (u8*)SpawnHelper(target, spawnArg);
-    if (shot == NULL) return;
-    f32 tgt[3];
-    PredictTargetPos(target, (Seeker*)obj, *(Mover**)(shot + 0x248), (Vec3*)tgt, a4);
-    f32 ox = a3 * (2.0f * (2.3283064e-10f * (f32)RandomU32())) - a3;
-    f32 oy = a3 * (2.0f * (2.3283064e-10f * (f32)RandomU32())) - a3;
-    f32 oz = a3 * (2.0f * (2.3283064e-10f * (f32)RandomU32())) - a3;   // result is overwritten below, the RNG still advances
-    (void)oz;
-    tgt[0] = tgt[0] + ox;
-    tgt[1] = tgt[1] + oy;
-    f32 dx = tgt[0] - loc[9];
-    f32 dy = tgt[1] - loc[10];
-    tgt[2] = *(f32*)(*(u8**)(*(u8**)(shot + 0x248) + 4) + 0x8);
-    f32 dz = tgt[2] - loc[11];
-    f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    f32 dir[3];
-    if (len2 == 0.0f) {
-        dir[0] = 0.0f;
-        dir[1] = 0.0f;
-        dir[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-        dir[0] = dx * inv;
-        dir[1] = dy * inv;
-        dir[2] = dz * inv;
-    }
-    Prop_OnHit(shot, (u8*)&loc[9], dir, obj, 0, 0, 0);
-}
-
 // 0x800743E0
 // Script callback GetExperimentTypeFromStation: maps the station's model hash (object +0x9C ->
 // +8) to the experiment type 0..11, or -1 when unknown.
@@ -351,68 +194,6 @@ u32 /*0x4D*/ GetExperimentTypeFromStation(u32 /*0x32*/ a0) {
         if (kTypes[i].hash == hash) return (u32)kTypes[i].type;
     }
     return (u32)-1;
-}
-
-// 0x80107580
-// Script callback PreloadLevel: for the level whose name hash is a0 ("QUIT" = level 0x43), picks
-// the zone files ("<level>.sir" / "<level>c.sir") and preloads them for zones 0..3 into the zone
-// memory slots while the pool budget lasts.
-void PreloadLevel(u32 a0) {
-    if (gSirLoader[0] == 0) return;
-    u8 level = 0;
-    s32 found = 0;
-    if (a0 == StringHash("QUIT")) {
-        level = 0x43;
-        found = 1;
-    } else if (a0 != 0) {
-        u8 i = 0;
-        for (s32 n = 0; n < 0x44; n++, i++) {
-            if (a0 == *(u32*)(gLevelFlags + ((u32)i << 5) + 4)) {
-                level = i;
-                found = 1;
-                break;
-            }
-        }
-    }
-    if (found == 0) return;
-    u8* lvl = gLevelFlags + ((u32)level << 5);
-    char sir[0x40];
-    char sirc[0x40];
-    WorldLoadLevelZones(0);
-    SysSprintf(sir, "%s.%s", *(const char**)lvl, "sir");
-    SysSprintf(sirc, "%sc.%s", *(const char**)lvl, "sir");
-    u8* gs = GetGlobalSettings();
-    s32 total = *(s32*)(gs + 0x6C) + *(s32*)(gs + 0x68) + *(s32*)(gs + 0x70) + *(s32*)(gs + 0x74) + *(s32*)(gs + 0x78) +
-                *(s32*)(gs + 0x7C) + *(s32*)(gs + 0x80) + *(s32*)(gs + 0x84);
-    u32 budget = Zone_GetMemoryBudget(total + 1);
-    u32 dst = gZoneBase[total + 1];
-    for (s32 pass = 0; pass < 4; pass++) {
-        u32 hash = (u32)-1;
-        if (pass != 0) hash = (u32)(pass - 1);
-        if (hash == 2) {
-            if (a0 != kHashEmptyLevel) continue;
-            strcpy(sir, lbl_8036A5F0);
-            hash = 0x1E0;
-        }
-        u8* name = (u8*)sirc;
-        s32 size = fn_801E6040(gSirLoader, name, (s32)hash);
-        if (size == 0) {
-            name = (u8*)sir;
-            size = fn_801E5F48(gSirLoader, (const char*)name, hash);
-        }
-        u32 need = ((u32)size + 0x1F) & 0xFFFFFFE0u;
-        if (budget < need) continue;
-        if (gWorldState[4] != 0) {
-            u8* g = GetGlobalSettings();
-            s32 t2 = *(s32*)(g + 0x6C) + *(s32*)(g + 0x68) + *(s32*)(g + 0x70) + *(s32*)(g + 0x74) + *(s32*)(g + 0x78) +
-                     *(s32*)(g + 0x7C) + *(s32*)(g + 0x80) + *(s32*)(g + 0x84);
-            fn_80133840(gWorldState, t2 + 1);
-            fn_80133698(gWorldState, *(s32*)(GetGlobalSettings() + 0x68) + 1);
-        }
-        SirLoader_QueueAsyncLoad(gSirLoader, name, (u8*)sir, dst, need, (s32)hash);
-        dst += need;
-        budget -= need;
-    }
 }
 
 // 0x8013FE90

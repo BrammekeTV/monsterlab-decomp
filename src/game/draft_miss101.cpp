@@ -7,14 +7,12 @@
 extern "C" {
 void     SgList_Remove(void* p);                                    // 0x801731C8
 void     fn_801732B0(u8* p);                                      // 0x801732B0
-void     fn_8017385C(void* p);                                    // 0x8017385C
-void     fn_8017493C(void* p);                                    // 0x8017493C
+
 s32      fn_80174C2C(u8* p);                                      // 0x80174C2C
 void     fn_801785A8(void* p);                                    // 0x801785A8
 void     fn_8017A618(void* p);                                    // 0x8017A618
 void     PassStateRecord_InitDefaults(void* p, s32 idx);                           // 0x8017ABB8
-u8*      RenderObjectWorld_FromModelList(u8* p);                                      // 0x801842B0
-void     RenderObjectWorld_RemoveModel(u8* owner, u8* node);                        // 0x80184414
+
 s32 fn_80198C78(u8* set);                                  // 0x80198C78
 
 }
@@ -72,43 +70,6 @@ void RenderObjectWorld_Free(u8* arg0) {
         (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x20), gSgMem);
         *(void**)(arg0 + 0x20) = NULL;
     }
-    (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
-}
-
-// 0x80172708
-// Tear down a node: detach from its owner, release sub-objects at +0x4, +0x10, +0x38, +0xB0, clear counters, then free it.
-void RenderObjectModel_Teardown(u8* arg0) {
-    u8* tmp;
-    s32 rc;
-
-    tmp = RenderObjectWorld_FromModelList(*(u8**)(arg0 + 0xC0));
-    if (tmp != NULL) {
-        RenderObjectWorld_RemoveModel(tmp, arg0);
-    }
-    if (*(void**)(arg0 + 0x4) != NULL) {
-        fn_8017385C(*(void**)(arg0 + 0x4));
-        *(void**)(arg0 + 0x4) = NULL;
-    }
-    tmp = *(u8**)(arg0 + 0x10);
-    if (tmp != NULL) {
-        rc = *(s32*)(tmp + 0x10) - 1;
-        *(s32*)(tmp + 0x10) = rc;
-        if (rc == 0) {
-            fn_801732B0(tmp);
-        }
-        *(void**)(arg0 + 0x10) = NULL;
-    }
-    if (*(void**)(arg0 + 0x38) != NULL) {
-        (*(void (**)(void*, void*))(gSgMem + 0x4))(*(void**)(arg0 + 0x38), gSgMem);
-        *(void**)(arg0 + 0x38) = NULL;
-    }
-    if (*(u8**)(arg0 + 0xB0) != NULL) {
-        fn_8017493C(*(void**)(arg0 + 0xB0));
-        *(void**)(arg0 + 0xB0) = NULL;
-    }
-    *(s32*)(arg0 + 0x30) = 0;
-    *(s32*)(arg0 + 0x34) = 0;
-    *(s32*)(arg0 + 0x0) = 0;
     (*(void (**)(void*, void*))(gSgMem + 0x4))(arg0, gSgMem);
 }
 

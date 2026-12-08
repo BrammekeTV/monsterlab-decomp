@@ -3014,3 +3014,39 @@ s32 Music_StartByName(const char* name, s32 flag) {
     return 0;
 }
 }
+
+extern f32          lbl_805FBAF0;                // 0x805FBAF0
+
+extern "C" {
+void   Audio_SetMasterVolume(f32 v);                                       // 0x801FF910
+}
+
+
+// 0x801FF908
+extern "C" void Audio_SetSfxSuspended(u8* a3, s32 a4) {
+    a3[0x2B9] = (u8)a4;
+    AudioSetPaused(a3, a4);
+}
+
+extern "C" {
+// 0x801FFC04
+// Clamps v to [0, 1]; if the lbl_805FBAF8 flag is set stores it in lbl_805FBAF0, otherwise
+// passes it on to Audio_SetMasterVolume.
+void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
+    (void)audio;   // r3 is not used by the original
+    f32 c;
+    if (v < 0.0f) c = 0.0f;
+    else if (v <= 1.0f) c = v;
+    else c = 1.0f;
+    if (lbl_805FBAF8 != 0) {
+        lbl_805FBAF0 = c;
+        return;
+    }
+    Audio_SetMasterVolume(c);
+}
+}
+
+// 0x801FFC48
+extern "C" f32 Audio_GetMasterVolume(void) {
+    return gMasterVolume;
+}

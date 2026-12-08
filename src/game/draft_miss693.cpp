@@ -219,41 +219,4 @@ void fn_801D56A4(void) {
     __construct_array(base + 0x490, (void (*)(void))fn_801EF894, 0, 0x394, 2);
 }
 
-// 0x801F76D4
-// Scans the value array (+0x10) over the index range [start, end] for the best (max) entry,
-// counting ties, and writes the summary record into arg1 (range, best, averages).
-void ThrowRecognizer_FindPeak(u8* arg0, u8* arg1) {
-    s32 start;
-    s32 end;
-    s32 best;
-    s32 cnt;
-    s32 i;
-    s32 mid;
-    u8* arr;
-
-    start = *(s32*)(arg0 + 0x8) - *(s32*)(arg0 + 0xC);
-    end = *(s32*)(arg0 + 0x8) + *(s32*)(arg0 + 0x4) - 1;
-    arr = *(u8**)(arg0 + 0x10);
-    best = start;
-    cnt = 0;
-    for (i = start; i <= end; i++) {
-        f32 vi = *(f32*)(arr + i * 4);
-        f32 vb = *(f32*)(arr + best * 4);
-        if (vi > vb) {
-            best = i;
-            cnt = 1;
-        } else if (vi == vb) {
-            cnt += 1;
-        }
-    }
-    *(s32*)(arg1 + 0x0) = *(s32*)(arg0 + 0xC) + *(s32*)(arg0 + 0x4);
-    *(f32*)(arg1 + 0x4) = *(f32*)(arr + best * 4);
-    *(s32*)(arg1 + 0x8) = cnt;
-    *(s32*)(arg1 + 0xC) = best - start;
-    *(f32*)(arg1 + 0x10) = (*(f32*)(arr + best * 4) - *(f32*)(arr + start * 4)) / (f32)(best - start);
-    mid = best + cnt;
-    *(s32*)(arg1 + 0x14) = end - mid;
-    *(f32*)(arg1 + 0x18) = (*(f32*)(arr + end * 4) - *(f32*)(arr + mid * 4)) / (f32)(end - mid);
-}
-
 }  // extern "C"

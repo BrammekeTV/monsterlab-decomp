@@ -5,8 +5,6 @@
 
 extern "C" {
 
-u8*   fn_801483BC(s32 idx);                               // 0x801483BC
-
 }
 
 extern "C" {
@@ -176,61 +174,6 @@ void RenderObjectDebug_SetTransform(u8* arg0, u8* arg1, u8* arg2, u8* arg3) {
     sp7C = temp_f8_3;
     sp88 = temp_f2_5;
     sp94 = temp_f0_3;
-}
-
-// 0x801FAB94
-// Camera-path state machine: walks the path points from the last down to 0 and runs a 3-state
-// machine at +0xA8 (0 = wait for the point's Y to exceed +0xAC, 1 = hold while it stays above
-// +0xAC counting at +0xBC, 2 = cool down until Y drops below +0xB4). Sets the byte at +0x90 when
-// state 2 ends because Y dropped below +0xB4.
-void DrumMotionRecognizer_Recognize(u8* arg0) {
-    u8* T = fn_801483BC(*(s32*)(arg0 + 0x4));
-    *(u8*)(arg0 + 0x90) = 0;
-    for (s32 i = *(s32*)(T + 0x14) - 1; i >= 0; i--) {
-        s32 state = *(s32*)(arg0 + 0xA8);
-        if (state == 0) {
-            u8* t = fn_801483BC(*(s32*)(arg0 + 0x4));
-            u8* e = *(u8**)(t + 0x4) + ((*(s32*)(t + 0x10) + i) % *(s32*)(t + 0xC)) * 0x84;
-            f32 y = (*(s32*)(arg0 + 0x98) == 0) ? *(f32*)(e + 0x10) : *(f32*)(e + 0x6C);
-            if (y > *(f32*)(arg0 + 0xAC)) {
-                *(s32*)(arg0 + 0xA8) = 1;
-                *(s32*)(arg0 + 0xBC) = 0;
-            }
-        } else if (state == 1) {
-            u8* t = fn_801483BC(*(s32*)(arg0 + 0x4));
-            u8* e = *(u8**)(t + 0x4) + ((*(s32*)(t + 0x10) + i) % *(s32*)(t + 0xC)) * 0x84;
-            f32 y = (*(s32*)(arg0 + 0x98) == 0) ? *(f32*)(e + 0x10) : *(f32*)(e + 0x6C);
-            if (y < *(f32*)(arg0 + 0xAC)) {
-                if (*(s32*)(arg0 + 0xBC) > *(s32*)(arg0 + 0xB0)) {
-                    *(s32*)(arg0 + 0xA8) = 2;
-                    *(s32*)(arg0 + 0xBC) = 0;
-                } else {
-                    *(s32*)(arg0 + 0xA8) = 0;
-                }
-            } else {
-                *(s32*)(arg0 + 0xBC) = *(s32*)(arg0 + 0xBC) + 1;
-            }
-        } else if (state == 2) {
-            u8* t = fn_801483BC(*(s32*)(arg0 + 0x4));
-            u8* e = *(u8**)(t + 0x4) + ((*(s32*)(t + 0x10) + i) % *(s32*)(t + 0xC)) * 0x84;
-            f32 y = (*(s32*)(arg0 + 0x98) == 0) ? *(f32*)(e + 0x10) : *(f32*)(e + 0x6C);
-            u8 flag;
-            if (y < *(f32*)(arg0 + 0xB4)) {
-                *(s32*)(arg0 + 0xA8) = 0;
-                flag = 1;
-                *(s32*)(arg0 + 0xBC) = 0;
-            } else {
-                s32 n = *(s32*)(arg0 + 0xBC) + 1;
-                *(s32*)(arg0 + 0xBC) = n;
-                if (n > *(s32*)(arg0 + 0xB8)) {
-                    *(s32*)(arg0 + 0xA8) = 0;
-                    *(s32*)(arg0 + 0xBC) = 0;
-                }
-                flag = 0;
-            }
-            *(u8*)(arg0 + 0x90) = flag;
-        }
-    }
 }
 
 }  // extern "C"

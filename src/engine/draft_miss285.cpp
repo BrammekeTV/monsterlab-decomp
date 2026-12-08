@@ -7,20 +7,15 @@ extern "C" {
 }
 
 extern "C" {
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
-void  fn_801B55F4(u8* obj, u8* out, s32 idx);                    // 0x801B55F4
-void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);       // 0x801C9DF0
-void  fn_801CA004(u8* obj, const f32* v);                        // 0x801CA004
-void* fn_801DA798(void* p);                                      // 0x801DA798
+
 void  fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
 void* memset(void* p, int c, unsigned long n);
 void* memcpy(void* d, const void* s, unsigned long n);
-extern u8  gParticleEffectMgr[];       // 0x8047C760 (effect manager)
+
 extern u8* lbl_805FB8D8;         // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C, generation counter at +0x8380)
 }
 
 typedef u8 (*PoolCb)(u8* self, void* arg, f32 dt);
-typedef void* (*VirtGetFn)(void*);
 
 // Pool entry for a handle (low byte = slot, high byte = generation), without checking that the
 // slot still carries that handle. NULL when the handle is invalid.
@@ -200,18 +195,6 @@ static void PoolSpawn(u16* out, u8* list, void* owner, u8* tmpl, s32 atTail) {
     *(s32*)(list + 8) = *(s32*)(list + 8) - 1;
 }
 
-// Result = B * M for 3x3 + translation matrices stored as 4 rows of 3 floats (M = parent/bone
-// matrix, B = local matrix); translation row also adds M's translation.
-static void MtxConcat43(const f32* m, const f32* b, f32* r) {
-    for (s32 i = 0; i < 4; i++) {
-        for (s32 j = 0; j < 3; j++) {
-            f32 v = m[6 + j] * b[3 * i + 2] + (m[j] * b[3 * i] + m[3 + j] * b[3 * i + 1]);
-            if (i == 3) v = m[9 + j] + v;
-            r[3 * i + j] = v;
-        }
-    }
-}
-
 extern "C" {
 
 // 0x801E86FC
@@ -226,105 +209,6 @@ void TaskList_AddHead(void* out, void* list, void* owner, void* tmpl) {
 // Same as TaskList_AddHead but appends the new entry at the TAIL of the list.
 void TaskList_AddTail(void* out, void* list, void* owner, void* tmpl) {
     PoolSpawn((u16*)out, (u8*)list, owner, (u8*)tmpl, 1);
-}
-
-// 0x801EC080
-// Per-frame update of the attached effects of an object: arg0 = manager (count at +0, array of
-// 0xC8-byte records at +4), arg1 = the owning object. For every record it computes the world
-// matrix (record local matrix at +8 times the bone matrix, written to +0x38), starts pending
-// effects in the 8 slots (ids at +0x68, instances at +0x88, started flags at +0xA8), and moves
-// each instance's emitters to the record position and orientation.
-void AttachedEffects_Update(u8* arg0, u8* arg1) {
-    for (s32 n = 0, off = 0; n < *(s32*)arg0; n++, off += 0xC8) {
-        u8* rec = *(u8**)(arg0 + 4) + off;
-        s32 bone = *(s32*)(rec + 4);
-        if (bone >= 0) {
-            f32 loc[12];
-            fn_801B55F4(arg1, (u8*)loc, bone);
-            MtxConcat43(loc, (const f32*)(rec + 8), (f32*)(rec + 0x38));
-        } else {
-            const f32* m = (const f32*)fn_801DA798((*(VirtGetFn*)(*(u8**)arg1 + 0xC))(arg1));
-            MtxConcat43(m, (const f32*)(rec + 8), (f32*)(rec + 0x38));
-        }
-
-        for (s32 k = 0, ko = 0; k < 8; k++, ko += 4) {
-            rec = *(u8**)(arg0 + 4) + off;
-            u8* slot = rec + ko;
-            if (*(u32*)(slot + 0x68) != 0 && *(u8**)(slot + 0x88) == NULL && *(s32*)(slot + 0xA8) == 0) {
-                f32 pos[4];
-                pos[0] = *(f32*)(rec + 0x5C);
-                pos[1] = *(f32*)(rec + 0x60);
-                pos[2] = *(f32*)(rec + 0x64);
-                pos[3] = 0.0f;
-                SpawnEffectAt(gParticleEffectMgr, *(u32*)(slot + 0x68), pos, (u8**)(slot + 0x88));
-                *(s32*)(*(u8**)(arg0 + 4) + (ko + off) + 0xA8) = 1;
-            }
-
-            rec = *(u8**)(arg0 + 4) + off;
-            u8* eff = *(u8**)(rec + ko + 0x88);
-            if (eff != NULL) {
-                f32 px = *(f32*)(rec + 0x5C);
-                f32 py = *(f32*)(rec + 0x60);
-                f32 pz = *(f32*)(rec + 0x64);
-                f32 pw = 0.0f;
-                u8* it = eff;
-                for (s32 i = 0; i < *(s32*)(eff + 0xC); i++, it += 4) {
-                    u8* child = *(u8**)(it + 0x14);
-                    if (child != NULL) {
-                        *(f32*)(child + 0x10) = px;
-                        *(f32*)(child + 0x14) = py;
-                        *(f32*)(child + 0x18) = pz;
-                        *(f32*)(child + 0x1C) = pw;
-                    }
-                }
-
-                rec = *(u8**)(arg0 + 4) + off;
-                f32 q[4];
-                f32 out[12];   // Basis_FromDirection writes a 3x4 basis
-                q[0] = *(f32*)(rec + 0x44);
-                q[1] = *(f32*)(rec + 0x48);
-                q[2] = *(f32*)(rec + 0x4C);
-                q[3] = 0.0f;
-                Basis_FromDirection(*(u8**)(*(u8**)(*(u8**)(arg0 + 4) + (off + ko) + 0x88) + 0x14), q, out, pz);
-
-                rec = *(u8**)(arg0 + 4) + off;
-                f32 a = *(f32*)(rec + 0x44);
-                eff = *(u8**)(rec + ko + 0x88);
-                f32 b = *(f32*)(rec + 0x48);
-                f32 c = *(f32*)(rec + 0x4C);
-                f32 v[4];
-                v[0] = a;
-                v[1] = b;
-                v[2] = c;
-                v[3] = 0.0f;
-                s32 nearZero = 0;
-                if (a <= 0.0001f && a >= -0.0001f && b <= 0.0001f && b >= -0.0001f &&
-                    c <= 0.0001f && c >= -0.0001f && 0.0f <= 0.0001f && 0.0f >= -0.0001f) {
-                    nearZero = 1;
-                }
-                if (nearZero != 0) {
-                    // No orientation: use the +Z axis.
-                    it = eff;
-                    for (s32 i = 0; i < *(s32*)(eff + 0xC); i++, it += 4) {
-                        if (*(u8**)(it + 0x14) != NULL) {
-                            f32 axis[4];
-                            axis[0] = 0.0f;
-                            axis[1] = 0.0f;
-                            axis[2] = 1.0f;
-                            axis[3] = 0.0f;
-                            fn_801CA004(*(u8**)(it + 0x14), axis);
-                        }
-                    }
-                } else {
-                    it = eff;
-                    for (s32 i = 0; i < *(s32*)(eff + 0xC); i++, it += 4) {
-                        u8* child = *(u8**)(it + 0x14);
-                        if (child != NULL) fn_801CA004(child, v);
-                    }
-                }
-            }
-        }
-    }
 }
 
 }  // extern "C"

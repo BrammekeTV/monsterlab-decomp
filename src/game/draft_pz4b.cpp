@@ -10,44 +10,28 @@ extern "C" {
 s32   OSDisableInterrupts(void);                                    // 0x802393C4
 s32   OSRestoreInterrupts(s32 level);                               // 0x802393EC
 s32   OSWaitSemaphore(OSSemaphore* sem);
-u8    SCGetAspectRatio(void);                                       // 0x8026A9D8: 1 = 16:9
+
 void  RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E74C
 
 s32   AnimRecord_IsInFrameWindow(u8* rec, s32 key);                                // 0x801ABD84
 
-s32   HomeMenu_DpadToStick(u32 type, f32* out);                              // 0x801FB254
 s32   fn_80244950(void);                                            // 0x80244950
-void  PSMTXIdentity(f32* mtx);                                        // 0x80248050
-void  C_MTXOrtho(f32* mtx, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);   // 0x8024849C
-void  GXSetVtxDesc(s32 a, s32 b);                                    // 0x8024A3A4
-void  GXClearVtxDesc(void);                                            // 0x8024A7E4
-void  GXSetVtxAttrFmt(s32 a, s32 b, s32 c, s32 d, s32 e);              // 0x8024A818
-void  GXSetNumTexGens(s32 a);                                           // 0x8024AE74
+
 s32   fn_8024B358(void);                                            // 0x8024B358
-void  GXSetCullMode(s32 a);                                           // 0x8024BB64
+
 void  GXCopyDisp(void* fb, s32 clear);                             // 0x8024BFCC
-void  GXSetNumChans(s32 a);                                           // 0x8024C2F0
-void  GXSetTevOp(s32 a, s32 b);                                    // 0x8024D508
-void  GXSetTevOrder(s32 a, s32 b, s32 c, s32 d);                      // 0x8024DA08
-void  GXSetNumTevStages(s32 a);                                           // 0x8024DB64
-void  GXSetBlendMode(s32 a, s32 b, s32 c, s32 d);                      // 0x8024DED8
+
 void  GXSetColorUpdate(s32 a);                                           // 0x8024DF28
 void  GXSetZMode(s32 a, s32 b, s32 c);                             // 0x8024DF80
-void  GXSetProjection(f32* mtx, s32 a);                                 // 0x8024E1D0
-void  GXLoadPosMtxImm(f32* mtx, s32 a);                                 // 0x8024E280
-void  GXSetCurrentMtx(s32 a);                                           // 0x8024E328
+
 s32   AXRmtGetSamples(s32 a, u8* buf, s32 len);                         // 0x80259B70
 s32   AXRmtAdvancePtr(s32 a);                                           // 0x80259C34
 
 void  WENCGetEncodeData(u8* dst, s32 a, u8* src, s32 len, u8* out);       // 0x8026B174
-s32   WPADProbe(s32 chan, u32* out);                              // 0x802728A4
+
 s32   WPADControlSpeaker(s32 a, s32 b, s32 c);                             // 0x802737A8
 s32   WPADCanSendStreamData(s32 a);                                           // 0x80274F80
 s32   WPADSendStreamData(s32 a, u8* buf, s32 len);                         // 0x80275004
-s32   KPADRead(s32 chan, u8* buf, s32 len);                      // 0x8027F504
-
-extern u8   gHomeMenuPadRecords[];       // 0x804FB8A0 (4 pad records of 0x10: buf ptr, x, y, status)
-extern u8   gHomeMenuPadBuffers[];       // 0x804FB8E0 (4 pad buffers of 0x840)
 
 extern u8   lbl_8051E630[];       // 0x8051E630 (0x28-byte buffer)
 extern u8   lbl_8051E680[];       // 0x8051E680 (0x28-byte records)
@@ -64,29 +48,6 @@ extern s32  gAudioBusy;         // 0x805FBAE0 (audio busy flag)
 typedef u8* (*HeapAllocFn)(s32 size, s32 a, s32 b, s32 c, s32 d);
 
 extern "C" {
-
-// 0x801F7240
-// Normalizes the vector *v and stores it at +0x90 (zero vector stays zero).
-void TiltDetector_SetReferenceVector(u8* p, f32* v) {
-    f32 x = v[0];
-    f32 y = v[1];
-    f32 z = v[2];
-    f32 len2 = z * z + (x * x + y * y);
-    f32 ox, oy, oz;
-    if (len2 == 0.0f) {
-        ox = 0.0f;
-        oy = 0.0f;
-        oz = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
-        ox = x * inv;
-        oy = y * inv;
-        oz = z * inv;
-    }
-    *(f32*)(p + 0x90) = ox;
-    *(f32*)(p + 0x94) = oy;
-    *(f32*)(p + 0x98) = oz;
-}
 
 // 0x8015D5A4
 // Presents the next frame: runs the queued render command, waits for the GPU to go idle and
@@ -140,36 +101,6 @@ u8* AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev) {
         }
     }
     return NULL;
-}
-
-// 0x801FB10C
-// Sets up the 2D screen state: GX/video init calls, a view matrix and an orthographic projection
-// (wider for 16:9).
-void HomeMenu_Setup2D(void) {
-    f32 proj[16];
-    f32 view[12];
-    GXClearVtxDesc();
-    GXSetVtxAttrFmt(4, 9, 0, 4, 0);
-    GXSetVtxAttrFmt(4, 0xB, 0, 1, 0);
-    GXSetVtxDesc(9, 1);
-    GXSetVtxDesc(0xB, 1);
-    GXSetNumChans(1);
-    GXSetNumTexGens(0);
-    GXSetNumTevStages(1);
-    GXSetTevOrder(0, 0xFF, 0xFF, 4);
-    GXSetTevOp(0, 4);
-    GXSetBlendMode(0, 0, 0, 0);
-    GXSetZMode(1, 3, 1);
-    GXSetCurrentMtx(3);
-    PSMTXIdentity(view);
-    GXLoadPosMtxImm(view, 3);
-    GXSetCullMode(0);
-    if (SCGetAspectRatio() == 1) {
-        C_MTXOrtho(proj, 228.0f, -228.0f, -416.0f, 416.0f, 0.0f, 500.0f);
-    } else {
-        C_MTXOrtho(proj, 228.0f, -228.0f, -304.0f, 304.0f, 0.0f, 500.0f);
-    }
-    GXSetProjection(proj, 1);
 }
 
 // 0x801736EC
@@ -226,58 +157,6 @@ void Audio_AlarmCallback(void) {
         }
     }
     if (did != 0) AXRmtAdvancePtr(0x28);
-}
-
-// 0x801FB3F8
-// Polls the four pad channels: reads status and the 0x840-byte pad buffer, and for connected
-// pads (status 0, -2..-4 or -7) updates the record's stick position (+4/+8, clamped to +-1);
-// if nothing moved and the pad reports a positive value at +0x5E, takes the position at +0x20/+0x24.
-void HomeMenu_PollPads(void) {
-    u32 sp8[4];
-    s32 sp28[4];
-    for (s32 i = 0; i < 4; i++) {
-        u8* rec = gHomeMenuPadRecords + i * 0x10;
-        u8* buf = gHomeMenuPadBuffers + i * 0x840;
-        sp28[i] = WPADProbe(i, &sp8[i]);
-        *(u32*)(rec + 0xC) = sp8[i];
-        s32 st = sp28[i];
-        KPADRead(i, buf, 0x10);
-        if (st == 0 || st == -7 || (st >= -4 && st <= -2)) {
-            *(u8**)(rec + 0x0) = buf;
-            memset(buf + 0x60, 0, 0x24);
-            s32 r = HomeMenu_DpadToStick(*(u32*)(*(u8**)(rec + 0x0) + 0x60), (f32*)(rec + 4));
-            u8* b = *(u8**)(rec + 0x0);
-            f32 dx = *(f32*)(b + 0x6C) / 28.444445f;
-            f32 dy = *(f32*)(b + 0x70) / 28.444445f;
-            if (dx > 1.0f) dx = 1.0f;
-            else if (dx < -1.0f) dx = -1.0f;
-            if (dy > 1.0f) dy = 1.0f;
-            else if (dy < -1.0f) dy = -1.0f;
-            s32 moved;
-            if (dx == 0.0f && dy == 0.0f) {
-                moved = 0;
-            } else {
-                f32 nx = *(f32*)(rec + 0x4) + dx;
-                if (nx > 1.0f) nx = 1.0f;
-                else if (nx < -1.0f) nx = -1.0f;
-                *(f32*)(rec + 0x4) = nx;
-                f32 ny = *(f32*)(rec + 0x8) - dy;
-                if (ny > 1.0f) ny = 1.0f;
-                else if (ny < -1.0f) ny = -1.0f;
-                *(f32*)(rec + 0x8) = ny;
-                moved = 1;
-            }
-            if ((r | moved) == 0) {
-                u8* b2 = *(u8**)(rec + 0x0);
-                if (*(s8*)(b2 + 0x5E) > 0) {
-                    *(f32*)(rec + 0x4) = *(f32*)(b2 + 0x20);
-                    *(f32*)(rec + 0x8) = *(f32*)(*(u8**)(rec + 0x0) + 0x24);
-                }
-            }
-        } else {
-            *(u8**)(rec + 0x0) = NULL;
-        }
-    }
 }
 
 // 0x801CA7B0

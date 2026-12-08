@@ -22,23 +22,20 @@ s32 MonsterGetName(u8* m, char* out, s32 size);                       // 0x8021C
 
 void*  ScreenSetFindWidget(void* set, u32 hash);                         // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                                    // 0x8018D1E4
-u32    StringHash(const char* s);                                        // 0x801EB704
+
 int    SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 void   UISetText(void* el, const char* text, s32 a);                     // 0x8019EFC8
 void*  UIWidgetFindChild(void* widget, u32 hash);                        // 0x80199AEC
-void   GameFlow_RequestLevelChange(u8* p, s32 a, s32 b);                                 // 0x8000B7A8
+
 s32    fn_8001D104(u8* mgr);                                             // 0x8001D104
 void   LT_UpdateSlotPart(u8* mgr, s32 index, u8* slot);                        // 0x8001D718
 void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
 void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
 
-BOOL   ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
-s32    UIScreenSet_RemoveWidget(void* set, void* widget);                             // 0x80198A8C
 void   fn_801B8DDC(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
 u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
 void   fn_801C6C80(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
-u8*    Task_GetById(u8* base, u16* id);                                   // 0x801E7424
-BOOL   Task_IsValidId(u8* base, u16* id);                                   // 0x801E7460
+
 s32    fn_801EAFA4(u8* task, f32 t);                                     // 0x801EAFA4
 u32    NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 void   fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
@@ -47,25 +44,20 @@ void   fn_801EDA4C(u8* out, u8* a1);                                     // 0x80
 s32    DiscRead_StepRequest(u8* e);                                               // 0x80204210
 void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0
 
-extern u8   gLevelFlags[];                 // 0x80xxxxxx (0x20-byte records, hash at +4)
-extern u8   gWorldState[];                 // 0x803E6D00 (first word: pointer to the world block)
 extern ScriptFunc gScriptFuncs[];          // 0x80484230
 extern u32  gCrc32Table[];                // 0x80347E68 (CRC32 table)
 extern u8   lbl_803B4DD0[];                // 0x803B4DD0 (+0x38: locale block, +0xC: case-fold table)
-extern u8   gScriptCtx[];                // 0x803C4298
+
 extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_80413400[];                // 0x80413400
 extern u8   gAsyncFileQueue[];                // 0x8048A8B4 (ring buffer of 0x28-byte records)
 
-extern const char gLightningEffectName[];          // 0x8036045C
-
 extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
 extern s32  lbl_805FB034;                  // 0x805FB034
 extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
-extern u32  gLightningHashCache;                  // 0x805FB1EC (cached string hash)
-extern u8   gLightningHashCached;                  // 0x805FB1F0 (hash cached flag)
+
 extern u8   gDefaultNodeRef[];                // 0x805FB710 (default id record)
-extern u8*  lbl_805FB8D8;                  // 0x805FB8D8 (handle table)
+
 extern u8*  gSaveSystem;                  // 0x805FBBE0 (save block pointer)
 extern f32  lbl_80600028;                  // 0x80600028 (0.0)
 extern f32  lbl_8060002C;                  // 0x8060002C (0.0001)
@@ -195,70 +187,6 @@ void IncrementOption(s32 a0) {
     s32 last = *(s32*)(e + 0x1A0) - 1;
     SysSprintf((char*)text, "%d/%d", (sel + 1) % (last + 1), last);
     UISetText(label, (const char*)text, 1);
-}
-
-// 0x800EF538
-// Script callback: true when the lightning object a0 has a queued entry with the given key a1 that
-// is still pending (its state at +0x40 is 0). Walks the chain of records starting at a0's slot.
-u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
-    u8* world = *(u8**)gWorldState;
-    u32 slot = 0;
-    if (a0 != NULL) slot = *(u16*)(*(u8**)((u8*)a0 + 0x4) + 0x32);
-    u8* entry = *(u8**)(world + 0x1C8) + slot * 0xC;
-    u16 h = *(u16*)(entry + 0x2);
-    u32 hash = gLightningHashCache;
-    u8* rec = Task_GetById(lbl_805FB8D8, &h);
-    while (rec != NULL) {
-        if ((s8)gLightningHashCached == 0) {
-            hash = StringHash(gLightningEffectName);
-            gLightningHashCache = hash;
-            gLightningHashCached = 1;
-        }
-        if (*(u32*)(rec + 0x64) == hash && a1 == *(u32*)(rec + 0x4C)) break;
-        u16 next = *(u16*)(rec + 0x7A);
-        u8* table = lbl_805FB8D8;
-        h = next;
-        if (Task_IsValidId(table, &h)) {
-            rec = table + (((u32)next & 0xFF) << 7);
-        } else {
-            rec = NULL;
-        }
-    }
-    u32 r = 0;
-    if (rec != NULL && *(s32*)(rec + 0x40) == 0) r = 1;
-    return r;
-}
-
-// 0x801073DC
-// Script callback: switches to the default level (forest, or the quit entry) unless it is already
-// loaded; stops rumble, hides the open screen widget first.
-void LoadDefaultLevel(void) {
-    u32 hash = StringHash("l00_forest01");
-    u8 level = 0;
-    s32 found = 0;
-    if (hash == StringHash("QUIT")) {
-        level = 0x43;
-        found = 1;
-    } else if (hash != 0) {
-        u8 i = 0;
-        for (s32 n = 0; n < 0x44; n++) {
-            if (hash == *(u32*)(gLevelFlags + ((i << 5) & 0x1FE0) + 4)) {
-                level = i;
-                found = 1;
-                break;
-            }
-            i++;
-        }
-    }
-    if (found != 0 && level != *(u8*)(gScriptCtx + 0x1C)) {
-        for (s32 c = 0; c < 4; c++) StopRumble(c);
-        void* sets = ScreenSetsCurrent(gScreenSets);
-        if (sets != NULL) {
-            void* w = ScreenSetFindWidget(sets, 0xBEF77BAEu);
-            if (ScreenSet_HasScreen(sets, w) != 0) UIScreenSet_RemoveWidget(sets, w);
-        }
-        GameFlow_RequestLevelChange(gScriptCtx, level, 0);
-    }
 }
 
 // 0x80143A5C

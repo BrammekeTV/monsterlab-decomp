@@ -9,13 +9,9 @@ struct StringTable;  // layout: strings pointer at +0, count at +0xC
 extern "C++" StringTable* gStringTable;  // 0x805FB910
 
 extern "C" {
-void* MemAllocDefault(u32 size);  // 0x801D4650
+
 extern f32 lbl_805FE794;  // initial "distance" (large)
 extern f32 lbl_805FE79C;  // 1.0f
-extern f32 lbl_805FEB04;  // 1.0f
-extern f32 lbl_805FEB0C;  // 0.0f
-void QuatGetAxisXY(const Quat* q, Vec3* out);  // 0x801453BC
-Vec3 Vec3PerpendicularRescaled(u8* a, f32* b);               // 0x80124610
 
 extern u8* gSaveSystem;
 
@@ -87,95 +83,6 @@ extern const char lbl_805F8FEC[];
 extern const char lbl_805F8FF4[];
 
 static f32 Sqrt213(f32 v) { return v <= 0.0f ? 0.0f : sqrtf(v); }
-
-// Ring buffer of 0x1C-byte spline segments at owner+0xAF8: flag at +0, tail at +8, head at +0xC,
-// capacity at +0x10, data pointer at +0x14.
-static u8* Ring213Entry(u8* o, s32 idx) {
-    s32 cap = *(s32*)(o + 0xB08);
-    if (idx < 0 || !(idx < cap)) return NULL;
-    s32 lo = *(s32*)(o + 0xB00);
-    s32 hi = idx;
-    s32 x = idx;
-    if (idx < lo) {
-        x = idx + cap;
-        hi = idx + cap;
-    }
-    if (lo > x || x > hi) return NULL;
-    return *(u8**)(o + 0xB0C) + idx * 0x1C;
-}
-
-// Appends a segment slot: advances the head, returns the new slot (NULL when the ring is full).
-static u8* Ring213Push(u8* o) {
-    s32 tail = *(s32*)(o + 0xB00);
-    s32 nh = (*(s32*)(o + 0xB04) + 1) % *(s32*)(o + 0xB08);
-    if (tail == nh) return NULL;
-    *(s32*)(o + 0xB04) = nh;
-    if (tail < 0) {
-        *(s32*)(o + 0xB00) = nh;
-        *(s32*)(o + 0xAF8) = 1;
-    }
-    return Ring213Entry(o, *(s32*)(o + 0xB04));
-}
-
-// 0x8010B2D8
-// Builds the segment array of a path: for each pair of consecutive 0x28-byte points, stores the
-// start position, the delta to the next point and the delta length; sums the lengths at +8.
-void SegmentPath_Build(u8* arg0, u8* arg1) {
-    s32 n = *(s32*)(arg1 + 0x24) - 1;
-    *(s32*)(arg0 + 0x4) = n;
-    *(void**)(arg0 + 0x0) = MemAllocDefault(n * 0x1C);
-    *(f32*)(arg0 + 0x8) = 0.0f;
-    s32 off = 0;
-    for (s32 i = 0; i < *(s32*)(arg1 + 0x24) - 1; i++) {
-        u8* p = *(u8**)arg1 + i * 0x28;
-        u8* out = *(u8**)arg0 + off;
-        *(f32*)(out + 0x0) = *(f32*)(p + 0xC);
-        *(f32*)(out + 0x4) = *(f32*)(p + 0x10);
-        *(f32*)(out + 0x8) = *(f32*)(p + 0x14);
-        p = *(u8**)arg1 + i * 0x28;
-        out = *(u8**)arg0 + off;
-        f32 dx = *(f32*)(p + 0x34) - *(f32*)(p + 0xC);
-        f32 dy = *(f32*)(p + 0x38) - *(f32*)(p + 0x10);
-        f32 dz = *(f32*)(p + 0x3C) - *(f32*)(p + 0x14);
-        *(f32*)(out + 0xC) = dx;
-        *(f32*)(out + 0x10) = dy;
-        *(f32*)(out + 0x14) = dz;
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        f32 len = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);
-        *(f32*)(*(u8**)arg0 + off + 0x18) = len;
-        *(f32*)(arg0 + 0x8) = *(f32*)(arg0 + 0x8) + *(f32*)(*(u8**)arg0 + off + 0x18);
-        off += 0x1C;
-    }
-}
-
-// 0x8010BB64
-// Appends one segment per point pair of arg1 to the ring buffer in arg0: start position is the
-// newest ring segment's position advanced by its direction scaled len/len, delta is the point
-// delta rotated by the 3x3 matrix arg2 (columns summed), then its length at +0x18.
-void SegmentRing_Append(u8* arg0, u8* arg1, u8* arg2) {
-    s32 off = 0;
-    s32 n = *(s32*)(arg1 + 0x24) - 1;
-    if (n <= 0) return;
-    do {
-        u8* cur = Ring213Entry(arg0, *(s32*)(arg0 + 0xB04));
-        u8* out = Ring213Push(arg0);
-        f32 len = *(f32*)(cur + 0x18);
-        f32 s = len / len;
-        *(f32*)(out + 0x0) = *(f32*)(cur + 0x0) + *(f32*)(cur + 0xC) * s;
-        *(f32*)(out + 0x4) = *(f32*)(cur + 0x4) + *(f32*)(cur + 0x10) * s;
-        *(f32*)(out + 0x8) = *(f32*)(cur + 0x8) + *(f32*)(cur + 0x14) * s;
-        u8* p = *(u8**)arg1 + off;
-        f32 dx = *(f32*)(p + 0x34) - *(f32*)(p + 0xC);
-        f32 dy = *(f32*)(p + 0x38) - *(f32*)(p + 0x10);
-        f32 dz = *(f32*)(p + 0x3C) - *(f32*)(p + 0x14);
-        *(f32*)(out + 0xC) = *(f32*)(arg2 + 0x18) * dz + (*(f32*)(arg2 + 0x0) * dx + *(f32*)(arg2 + 0xC) * dy);
-        *(f32*)(out + 0x10) = *(f32*)(arg2 + 0x1C) * dz + (*(f32*)(arg2 + 0x4) * dx + *(f32*)(arg2 + 0x10) * dy);
-        *(f32*)(out + 0x14) = *(f32*)(arg2 + 0x20) * dz + (*(f32*)(arg2 + 0x8) * dx + *(f32*)(arg2 + 0x14) * dy);
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        *(f32*)(out + 0x18) = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);
-        off += 0x28;
-    } while (--n != 0);
-}
 
 // 0x800DE780
 // Point-vs-tapered-capsule test: segment a..b with radius lerping from r+s0 to r+s1. Finds the
@@ -258,108 +165,6 @@ s32 PointVsTaperedCapsule(u8* self, void* p_, f32* a, f32* b, f32* out, f32 r, f
         }
     }
     return 1;
-}
-
-// 0x800E9E54
-// Computes the launch direction for a projectile hash into out (default: +Y-ish constant, or the
-// location's offset for hash 0). Special hashes derive it from the owner's aim axis, from the
-// target object at +0xA14, or the owner's Y axis (optionally re-oriented by Vec3PerpendicularRescaled).
-void Projectile_GetLaunchDirection(f32* out, u8* ent, u8* loc, u32 hash) {
-    f32 zero = lbl_805FEB0C;
-    out[2] = zero;
-    out[0] = zero;
-    out[1] = lbl_805FEB04;
-    switch (hash) {
-    case 0:
-    case 0xB8875711u:
-        out[0] = *(f32*)(loc + 0xC);
-        out[1] = *(f32*)(loc + 0x10);
-        out[2] = *(f32*)(loc + 0x14);
-        break;
-    case 0x0CFEF9E8u:
-        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x40) {
-            QuatGetAxisXY((const Quat*)(ent + 0x17C), (Vec3*)out);
-            *(u8*)(ent + 0x190) += 1;
-        }
-        break;
-    case 0xC2C3D0ACu:
-        if ((*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x40) && *(s32*)(ent + 0x18C) != 0) {
-            QuatGetAxisXY((const Quat*)(ent + 0x17C), (Vec3*)out);
-            out[2] = zero;
-            Vec3 n = Vec3Normalized(Vec3{out[0], out[1], out[2]});
-            out[0] = n.x;
-            out[1] = n.y;
-            out[2] = lbl_805FEB04;
-            Vec3 m = Vec3Normalized(Vec3{out[0], out[1], out[2]});
-            out[0] = m.x;
-            out[1] = m.y;
-            out[2] = m.z;
-            *(u8*)(ent + 0x190) += 1;
-        }
-        break;
-    case 0x00C12F4Au:
-        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20) {
-            u8* t = *(u8**)(ent + 0xA14);
-            if (t != NULL) {
-                f32 vx = *(f32*)(t + 0x18) - *(f32*)(loc + 0x24);
-                f32 vy = *(f32*)(t + 0x1C) - *(f32*)(loc + 0x28);
-                f32 vz = *(f32*)(t + 0x20) - *(f32*)(loc + 0x2C);
-                out[0] = vx;
-                out[1] = vy;
-                out[2] = vz;
-                Vec3 n = Vec3Normalized(Vec3{vx, vy, vz});
-                out[0] = n.x;
-                out[1] = n.y;
-                out[2] = n.z;
-            }
-        }
-        break;
-    case 0xCEFC060Eu:
-        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20) {
-            u8* t = *(u8**)(ent + 0xA14);
-            if (t != NULL) {
-                u8* q = *(u8**)(t + 4);
-                f32 vx = *(f32*)(q + 0) - *(f32*)(loc + 0x24);
-                f32 vy = *(f32*)(q + 4) - *(f32*)(loc + 0x28);
-                f32 vz = *(f32*)(q + 8) - *(f32*)(loc + 0x2C);
-                (void)vz;
-                out[0] = vx;
-                out[1] = vy;
-                out[2] = zero;
-                Vec3 n = Vec3Normalized(Vec3{vx, vy, zero});
-                out[0] = n.x;
-                out[1] = n.y;
-                out[2] = lbl_805FEB04;
-                Vec3 m = Vec3Normalized(Vec3{out[0], out[1], out[2]});
-                out[0] = m.x;
-                out[1] = m.y;
-                out[2] = m.z;
-            }
-        }
-        break;
-    case 0xC9323448u: {
-        Vec3 a = QuatGetAxisY((const Quat*)(*(u8**)(ent + 4) + 0xC));
-        out[0] = a.x;
-        out[1] = a.y;
-        out[2] = a.z;
-        break;
-    }
-    case 0x2D6C64E5u: {
-        Vec3 a = QuatGetAxisY((const Quat*)(*(u8**)(ent + 4) + 0xC));
-        out[0] = a.x;
-        out[1] = a.y;
-        out[2] = a.z;
-        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x10) {
-            Vec3 b = Vec3PerpendicularRescaled(ent + 0x7A4, out);
-            out[0] = b.x;
-            out[1] = b.y;
-            out[2] = b.z;
-        }
-        break;
-    }
-    default:
-        break;
-    }
 }
 
 // Name/value pair gathered for the records screens.

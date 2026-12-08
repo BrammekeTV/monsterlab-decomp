@@ -15,13 +15,6 @@ BOOL GetGameProgressMarker(void) {
     return (BOOL)*(s32*)(gSaveSystem + 0x118);
 }
 
-// 0x800E8430
-f32 GetEntityHealth(void* a3) {
-    // the entity keeps a pointer to its data at +4; the health is the float at +0x24 of that data
-    u8* data = *(u8**)((u8*)a3 + 4);
-    return *(f32*)(data + 0x24);
-}
-
 // 0x8006BB24
 BOOL GetPropCurrentState(u32 a3) {
     u8* data = *(u8**)((u8*)(uintptr_t)a3 + 4);

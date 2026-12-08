@@ -3,71 +3,16 @@
 #include "engine/math.h"
 
 extern "C" {
-void*  MemAllocDefault(u32 size);                                              // 0x801D4650
+
 f32    cosf(f32 x);                                                            // 0x8033EC98 (MSL)
 f32    sinf(f32 x);                                                            // 0x8033F0A4 (MSL)
 s32    World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
 
-char*  fn_80338A9C(char* s, const char* delim);                                // 0x80338A9C (strtok)
-char*  fn_80338BC0(char* s, const char* sub);                                  // 0x80338BC0 (strstr)
-s32    atoi(const char* s);                                             // 0x8033AB2C (atoi)
-void*  memcpy(void* d, const void* s, unsigned long n);
-u32    strlen(const char* s);
-
-extern u8 gScriptSigs[];      // 0x34 bytes per signature
 extern u8 gWorldState[];      // 0x803E6D00
 extern u8 lbl_80348F38[];     // 0x80348F38 (dispatch tables: +0x24 set, +0x30 get, indexed by type byte * 4)
-extern u8 lbl_803B4DD0[];     // 0x803B4DD0 (+0x38: locale block, +8: char class table)
-
-extern s32 gSubtitleCount;      // 0x805FB708
 
 typedef s32 (*TblGetFn)(void* obj, s32 key);
 typedef void (*TblSetFn)(void* obj, s32 key, s32 val);
-
-// Returns the char class flag 0x100 test for every character: nonzero when the line is empty or all
-// characters have the flag set (blank line).
-static s32 LineIsBlank(const char* buf) {
-    u32 n = strlen(buf);
-    u8* loc = *(u8**)(lbl_803B4DD0 + 0x38);
-    s32 i;
-    for (i = 0; i < (s32)n; i++) {
-        s32 c = (s8)buf[i];
-        s32 v;
-        if (c < 0 || c >= 0x100) {
-            v = 0;
-        } else {
-            v = *(u16*)(*(u8**)(loc + 8) + c * 2) & 0x100;
-        }
-        if (v == 0) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-// Start of the line after the one beginning at s (past the next '\n', or the terminator).
-static char* NextLine(char* s) {
-    char* p = fn_80338BC0(s, "\n");
-    if (p == NULL) {
-        p = s + strlen(s);
-    }
-    if (*p != 0) {
-        p++;
-    }
-    return p;
-}
-
-// Copies the line at s (without '\n') into buf.
-static void CopyLine(char* buf, char* s) {
-    char* p = fn_80338BC0(s, "\n");
-    s32 len;
-    if (p == NULL) {
-        p = s + strlen(s);
-    }
-    len = (s32)(p - s);
-    memcpy(buf, s, len + 1);
-    buf[len] = 0;
-}
 
 // 0x8003EA7C
 // Initialises the 26-byte record slot for a new entry: bumps the count at key 0x3C, then writes
@@ -160,74 +105,6 @@ f32 Actor_GroundHeightBelow(u8* arg0) {
     return res;
 }
 
-// 0x8010F880
-// Checks that every pointer argument of script function `id` (mask in sig+0x10, per-arg type in
-// sig+0x14) refers to an object whose flag for that arg type is set. Returns 1 when all pass.
-s32 Script_CheckPointerArgs(u32 arg0, s32 arg1, u8** arg2) {
-    s32 ok = 1;
-    u32 mask;
-    u32 count;
-    u32 i;
-    u8* sig;
-    s32 type;
-    u8* obj;
-
-    if (arg0 < 0x211U) {
-        mask = *(u32*)(gScriptSigs + arg0 * 0x34 + 0x10);
-    } else {
-        mask = 0;
-    }
-    if ((u8)mask != 0) {
-        ok = 1;
-        if (arg0 < 0x211U) {
-            count = *(u32*)(gScriptSigs + arg0 * 0x34 + 0x8);
-        } else {
-            count = 0;
-        }
-        sig = gScriptSigs + arg0 * 0x34;
-        i = 0;
-        while (ok != 0 && i < count) {
-            if (mask & (1 << i)) {
-                obj = arg2[i];
-                if (obj != NULL) {
-                    if (arg0 < 0x211U && i < *(u32*)(sig + 0x8)) {
-                        type = *(s32*)(sig + i * 4 + 0x14);
-                    } else {
-                        type = 0;
-                    }
-                    if (type == 0xF) {
-                        ok = 1;
-                    } else if (type == 0x34) {
-                        ok = (*(u32*)(*(u8**)(obj + 0x4) + 0x1C) >> 8) & 1;
-                    } else if (type < 0x34) {
-                        if (type == 0x2E) {
-                            ok = (*(u32*)(*(u8**)(obj + 0x4) + 0x1C) >> 4) & 1;
-                        } else if (type > 0x2E && type < 0x30) {
-                            ok = (*(u32*)(*(u8**)(obj + 0x4) + 0x1C) >> 5) & 1;
-                        } else if (type > 0x30 && type < 0x33) {
-                            ok = (*(u32*)(*(u8**)(obj + 0x4) + 0x1C) >> 6) & 1;
-                        } else {
-                            ok = 0;
-                        }
-                    } else if (type == 0x55) {
-                        ok = (*(u32*)(*(u8**)(obj + 0x4) + 0x1C) >> 13) & 1;
-                    } else if (type == 0x3E) {
-                        ok = (*(u32*)(*(u8**)(obj + 0x4) + 0x1C) >> 7) & 1;
-                    } else if (type > 0x55 && type < 0x5B) {
-                        ok = (*(u32*)(*(u8**)(obj + 0x4) + 0x1C) >> 6) & 1;
-                    } else {
-                        ok = 0;
-                    }
-                } else {
-                    ok = 0;
-                }
-            }
-            i++;
-        }
-    }
-    return ok;
-}
-
 // 0x801A9A94
 // Rotates vector arg2 by the three Euler angles (quarter turns) at arg1+0x17C/0x180/0x184,
 // writing xyz to arg0 and copying w.
@@ -265,97 +142,6 @@ void Emitter_RotateByEuler(f32* arg0, u8* arg1, f32* arg2) {
     arg0[0] = x;
     v[1] = y;
     v[0] = x;
-}
-
-// 0x801C5E30
-// Counts the lines of a text blob (first line plus every line following a blank one).
-void Subtitles_CountBlocks(char* arg0) {
-    char buf[0x80];
-    char* p = arg0;
-    s32 count = 1;
-    s32 first = 1;
-
-    while (p != NULL && *p != 0) {
-        CopyLine(buf, p);
-        if (first != 0) {
-            atoi(buf);
-            first = 0;
-            count++;
-        }
-        if (LineIsBlank(buf) != 0) {
-            first = 1;
-        }
-        p = NextLine(p);
-    }
-    gSubtitleCount = count - 1;
-}
-
-// 0x801C5F9C
-// Parses a subtitle-style block: line 2 holds "h:m:s,ms-..." start and end times (written as
-// floats to out+0 / out+4), then the text lines up to the next blank line are split into a
-// pointer array (out+8, count at out+0xC). Returns the position after the block.
-char* Subtitles_ParseBlock(char* arg0, u8* arg1) {
-    char buf[0x80];
-    char* line2;
-    char* line3;
-    char* t0;
-    char* t1;
-    char* t2;
-    char* t3;
-    s32 secs;
-    f32 base;
-    s32 n;
-    s32 i;
-    char* p;
-    char** arr;
-
-    line2 = NextLine(arg0);
-    line3 = NextLine(line2);
-    t0 = fn_80338A9C(line2, ":");
-    t1 = fn_80338A9C(NULL, ":");
-    t2 = fn_80338A9C(NULL, ",");
-    t3 = fn_80338A9C(NULL, "-");
-    secs = atoi(t0) * 0x3C;
-    secs = (atoi(t1) + secs) * 0x3C;
-    base = (f32)(atoi(t2) + secs);
-    *(f32*)(arg1 + 0x0) = 0.001f * (f32)atoi(t3) + base;
-    fn_80338A9C(NULL, " ");
-    t0 = fn_80338A9C(NULL, ":");
-    t1 = fn_80338A9C(NULL, ":");
-    t2 = fn_80338A9C(NULL, ",");
-    t3 = fn_80338A9C(NULL, " \n");
-    secs = atoi(t0) * 0x3C;
-    secs = (atoi(t1) + secs) * 0x3C;
-    base = (f32)(atoi(t2) + secs);
-    p = line3;
-    n = 0;
-    *(f32*)(arg1 + 0x4) = 0.001f * (f32)atoi(t3) + base;
-    for (;;) {
-        CopyLine(buf, p);
-        if (LineIsBlank(buf) != 0) {
-            break;
-        }
-        n++;
-        p = NextLine(p);
-    }
-    *(s32*)(arg1 + 0xC) = n;
-    arr = (char**)MemAllocDefault(n * sizeof(char*));
-    *(char***)(arg1 + 0x8) = arr;
-    i = 0;
-    p = line3;
-    for (;;) {
-        CopyLine(buf, p);
-        if (LineIsBlank(buf) != 0) {
-            break;
-        }
-        arr[i] = p;
-        p = NextLine(p);
-        if (*p != 0) {
-            p[-1] = 0;
-        }
-        i++;
-    }
-    return p;
 }
 
 // 0x801CE944

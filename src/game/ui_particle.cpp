@@ -665,3 +665,19 @@ u8* UIParticleEffect_Delete(u8* arg0, s32 arg1) {
     return arg0;
 }
 }
+
+extern "C" void UIElement_GetParentScale(u8*, u8*);
+
+extern f32 lbl_805FFA3C;
+
+// 0x801A883C
+extern "C" void UIParticleEffect_GetParentScale(u8* a3, u8* a4) {
+    if ((*(u32*)(a4 + 0x64) & 0x40000) == 0) {
+        f32 v = lbl_805FFA3C;
+        *(f32*)(a3 + 8) = v;
+        *(f32*)(a3 + 4) = v;
+        *(f32*)a3 = v;
+        return;
+    }
+    UIElement_GetParentScale(a3, a4);
+}

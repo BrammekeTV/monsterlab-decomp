@@ -8,8 +8,6 @@ void* MemAllocDefault(u32 size);
 void PathCamera_BuildSegments(u8* obj, void* a1, s32 a2);   // 0x800D8D00
 void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
 
-u8* fn_801483BC(s32 idx);                      // 0x801483BC
-
 void MoviePacketBuf_Reset(u8* slot);                    // 0x801F5B30
 void fn_801F3BB8(void);                        // 0x801F3BB8
 void fn_801F5E3C(void* a, const void* b, s32 c);  // 0x801F5E3C
@@ -54,10 +52,6 @@ extern f32 lbl_805FE66C;
 
 extern f32 lbl_805FED58;
 
-extern f32 lbl_80600280;
-extern f32 lbl_80600284;
-extern f32 lbl_80600288;
-extern f32 lbl_8060028C;
 }
 
 extern "C" {
@@ -324,49 +318,6 @@ void fn_801F5540(void) {
     *(s32*)(lbl_804FB5A8 + 0x8) = 0;
     *(s32*)(lbl_804FB5A8 + 0x10) = 0;
     lbl_805FB994 = 0;
-}
-
-// 0x801FA920
-void DirectionalMotionRecognizer_Recognize(u8* arg0) {
-    u8* list = fn_801483BC(*(s32*)(arg0 + 0x4));
-    s32 idx = *(s32*)(list + 0x14) - 1;
-    f32 thr = lbl_80600280;
-    f32 zero = lbl_8060028C;
-
-    for (; idx >= 0; idx--) {
-        u8* e;
-        f32 px, py, pz;
-        s32 c;
-
-        e = *(u8**)(list + 0x4) + (((*(s32*)(list + 0x10) + idx) % *(s32*)(list + 0xC)) * 0x84);
-        if (*(s32*)(arg0 + 0x98) == 0) {
-            px = *(f32*)(e + 0xC);
-            py = *(f32*)(e + 0x10);
-            pz = *(f32*)(e + 0x14);
-        } else {
-            px = *(f32*)(e + 0x68);
-            py = *(f32*)(e + 0x6C);
-            pz = *(f32*)(e + 0x70);
-        }
-        c = *(s32*)(arg0 + 0xA8);
-        if (c != 0) {
-            if (px > thr || py > thr || pz > thr) {
-                *(s32*)(arg0 + 0xA8) = 0x3C;
-            } else {
-                *(s32*)(arg0 + 0xA8) = c - 1;
-            }
-        } else if ((f32)fabs(px) > thr) {
-            *(s32*)(arg0 + 0xA8) = 0x3C;
-            *(f32*)(arg0 + 0xAC) = (px > zero) ? lbl_80600284 : lbl_80600288;
-            *(f32*)(arg0 + 0xB0) = zero;
-            *(u8*)(arg0 + 0x90) = 1;
-        } else if ((f32)fabs(py) > thr) {
-            *(s32*)(arg0 + 0xA8) = 0x3C;
-            *(f32*)(arg0 + 0xAC) = zero;
-            *(f32*)(arg0 + 0xB0) = (py > zero) ? lbl_80600284 : lbl_80600288;
-            *(u8*)(arg0 + 0x90) = 1;
-        }
-    }
 }
 
 }  // extern "C"

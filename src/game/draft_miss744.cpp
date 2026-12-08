@@ -17,15 +17,11 @@ extern "C" {
 
 u32  SaveHasBadge(u8* s, u32 badge);                                 // 0x80223308
 int  SysSprintf(char* buf, const char* fmt, ...);
-f32  cosf(f32 x);                                                    // 0x8033EC98 (MSL)
-f32  sinf(f32 x);                                                    // 0x8033F0A4 (MSL)
 
-void FreeLookCamera_ReadInput(u8* p, f32 dt);                                     // 0x800DF7C4
 s32  CameraMode_Update(u8* p, f32 dt);                                     // 0x800DECD8
 void CameraInfluence_AveragePitch(u8* p, f32 a, f32 b);                               // 0x800E2E48
 u8*  SharedTexture_FindOrRegister(char* name, s32 flags);                             // 0x801094F4
 s32  fn_80109A0C(s32 id);                                            // 0x80109A0C
-void fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
 
 void NodeRef_GetPosition(f32* out, u8* a1);                                  // 0x801ED788
 f32  Atan2Safe(f32 farg0, f32 farg1);                              // 0x801F60F8
@@ -65,55 +61,6 @@ static f32 NormalizeYaw(f32 a) {
 }
 
 extern "C" {
-
-// 0x800DFC44
-// Moves the object along its velocity rotated by the orientation quaternion (q * v * q^-1) and
-// writes the facing vector (arg2) and the point 0.8 units behind the new position (arg1).
-s32 FreeLookCamera_Update(u8* arg0, f32* arg1, f32* arg2, f32 farg0) {
-    f32 q[4];
-    f32 up[3];
-    f32 v[3];
-
-    FreeLookCamera_ReadInput(arg0, farg0);
-    f32 sy = sinf(*(f32*)(arg0 + 0xC));
-    f32 cy = cosf(*(f32*)(arg0 + 0xC));
-    f32 sp = sinf(*(f32*)(arg0 + 0x10));
-    f32 cp = cosf(*(f32*)(arg0 + 0x10));
-    arg2[2] = sp;
-    arg2[0] = cy * cp;
-    arg2[1] = sy * cp;
-    v[0] = *(f32*)(arg0 + 0x20) * farg0;
-    v[1] = *(f32*)(arg0 + 0x24) * farg0;
-    v[2] = *(f32*)(arg0 + 0x28) * farg0;
-    up[0] = 0.0f;
-    up[1] = 0.0f;
-    up[2] = 1.0f;
-    fn_801458B0(q, arg2, up);
-
-    f32 qx = q[0], qy = q[1], qz = q[2], qw = q[3];
-    f32 vx = v[0], vy = v[1], vz = v[2];
-    f32 nx = -qx, ny = -qy, nz = -qz;
-    // t = q * (v, 0)
-    f32 A = ((qy * vz) + ((qw * vx) + (qx * 0.0f))) - (qz * vy);
-    f32 B = (qz * vx) + ((qy * 0.0f) + ((qw * vy) - (qx * vz)));
-    f32 C = (qz * 0.0f) + (((qw * vz) + (qx * vy)) - (qy * vx));
-    f32 D = (((qw * 0.0f) - (qx * vx)) - (qy * vy)) - (qz * vz);
-    // r = t * conj(q)
-    f32 X = ((B * nz) + ((D * nx) + (A * qw))) - (C * ny);
-    f32 Y = (C * nx) + ((B * qw) + ((D * ny) - (A * nz)));
-    f32 Z = (C * qw) + (((D * nz) + (A * ny)) - (B * nx));
-
-    f32 px = *(f32*)(arg0 + 0x14) + X;
-    f32 py = *(f32*)(arg0 + 0x18) + Y;
-    f32 pz = *(f32*)(arg0 + 0x1C) + Z;
-    *(f32*)(arg0 + 0x18) = py;
-    *(f32*)(arg0 + 0x14) = px;
-    *(f32*)(arg0 + 0x1C) = pz;
-    arg1[0] = px - arg2[0] * 0.8f;
-    arg1[1] = py - arg2[1] * 0.8f;
-    arg1[2] = pz - arg2[2] * 0.8f;
-    return 1;
-}
 
 // 0x800E3920
 // Eases the follow camera's yaw (+0xB4) toward the bearing to this object, clamped per step.
@@ -165,72 +112,6 @@ s32 CITrackTarget_Update(u8* arg0, f32 farg0) {
         CameraInfluence_AveragePitch(*(u8**)(gScriptCtx + 8) + 0x68, *(f32*)(arg0 + 0x60), *(f32*)(arg0 + 0x44));
     }
     return 0;
-}
-
-// 0x8010B7C8
-// Fills a ring buffer of 0x1C-byte trail segments (at +8, capacity +0xB08) from the source
-// segment list: start point, direction transformed by the 3x3 at arg2, and length.
-void SegmentRing_FillTransformed(u8* arg0, u8* arg1, u8* arg2) {
-    s32 count = *(s32*)(arg1 + 0x24) - 1;
-    *(u8**)(arg0 + 0xB0C) = arg0 + 8;
-    *(s32*)(arg0 + 0xB08) = 0x64;
-    *(s32*)(arg0 + 0xB04) = -1;
-    *(s32*)(arg0 + 0xB00) = -1;
-    *(s32*)(arg0 + 0xAFC) = 0;
-    if (count > 0) {
-        s32 off = 0;
-        s32 i;
-        for (i = 0; i < count; i++) {
-            u8* e;
-            s32 tail = *(s32*)(arg0 + 0xB00);
-            s32 cap = *(s32*)(arg0 + 0xB08);
-            s32 next = (*(s32*)(arg0 + 0xB04) + 1) % cap;
-            if (tail == next) {
-                e = NULL;   // ring full
-            } else {
-                *(s32*)(arg0 + 0xB04) = next;
-                if (tail < 0) {
-                    *(s32*)(arg0 + 0xB00) = next;
-                    *(s32*)(arg0 + 0xAF8) = 1;
-                }
-                s32 head = *(s32*)(arg0 + 0xB04);
-                s32 valid = 0;
-                if (head >= 0 && head < *(s32*)(arg0 + 0xB08)) {
-                    s32 t = *(s32*)(arg0 + 0xB00);
-                    s32 lo = head;
-                    s32 hi = head;
-                    if (head < t) {
-                        lo = head + *(s32*)(arg0 + 0xB08);
-                        hi = head + *(s32*)(arg0 + 0xB08);
-                    }
-                    if (t <= lo && lo <= hi) valid = 1;
-                }
-                e = valid ? *(u8**)(arg0 + 0xB0C) + head * 0x1C : NULL;
-            }
-            u8* src = *(u8**)arg1 + off;
-            f32 px = *(f32*)(src + 0xC);
-            f32 py = *(f32*)(src + 0x10);
-            f32 pz = *(f32*)(src + 0x14);
-            *(f32*)(e + 0x0) = px + *(f32*)(arg2 + 0x24);
-            *(f32*)(e + 0x4) = py + *(f32*)(arg2 + 0x28);
-            *(f32*)(e + 0x8) = pz + *(f32*)(arg2 + 0x2C);
-            f32 dx = *(f32*)(src + 0x34) - *(f32*)(src + 0xC);
-            f32 dy = *(f32*)(src + 0x38) - *(f32*)(src + 0x10);
-            f32 dz = *(f32*)(src + 0x3C) - *(f32*)(src + 0x14);
-            f32 rx = (*(f32*)(arg2 + 0x18) * dz) + ((*(f32*)(arg2 + 0x0) * dx) + (*(f32*)(arg2 + 0xC) * dy));
-            *(f32*)(e + 0xC) = rx;
-            f32 ry = (*(f32*)(arg2 + 0x1C) * dz) + ((*(f32*)(arg2 + 0x4) * dx) + (*(f32*)(arg2 + 0x10) * dy));
-            f32 len2 = (dz * dz) + ((dx * dx) + (dy * dy));
-            *(f32*)(e + 0x10) = ry;
-            f32 rz = (*(f32*)(arg2 + 0x20) * dz) + ((*(f32*)(arg2 + 0x8) * dx) + (*(f32*)(arg2 + 0x14) * dy));
-            *(f32*)(e + 0x14) = rz;
-            f32 len = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);
-            off += 0x28;
-            *(f32*)(e + 0x18) = len;
-        }
-    }
-    *(s32*)(arg0 + 0x4) = 0;
-    *(f32*)(arg0 + 0x0) = 0.0f;
 }
 
 // 0x8011C7A0

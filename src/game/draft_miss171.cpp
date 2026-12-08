@@ -12,9 +12,6 @@ s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (
 
 void fn_801BF714(u8* node);                               // 0x801BF714
 
-extern u8    sRendThread[];                                        // 0x8040AEA8
-extern s32   sRendQueueWrite;                                         // 0x805FB560
-
 extern void* gStringTable2;                                        // 0x805FB90C
 
 }
@@ -40,43 +37,6 @@ static s32 FireActionWord(u32 word, u8* ctx) {
 }
 
 extern "C" {
-
-// 0x8015E6D0
-// Pushes a type-2 record (frame, value) into the 0x40-entry render request ring.
-// Only r4 (frame) and r7 (value) are inputs; r3, r5, r6 are overwritten before use.
-void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
-    OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
-    u8* ring = sRendThread + 0x2318;
-    s32 idx = sRendQueueWrite;
-    s32 next = idx + 1;
-    sRendQueueWrite = next;
-    u8* rec = ring + idx * 0xC;
-    *(s32*)rec = 2;
-    *(s32*)(rec + 0x4) = value;
-    *(s32*)(rec + 0x8) = frame;
-    if (next >= 0x40) {
-        sRendQueueWrite = 0;
-    }
-    OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
-}
-
-// 0x8015E74C
-// Same as RendQueue_PushType2 with record type 3.
-void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value) {
-    OSWaitSemaphore((OSSemaphore*)(sRendThread + 0x2618));
-    u8* ring = sRendThread + 0x2318;
-    s32 idx = sRendQueueWrite;
-    s32 next = idx + 1;
-    sRendQueueWrite = next;
-    u8* rec = ring + idx * 0xC;
-    *(s32*)rec = 3;
-    *(s32*)(rec + 0x4) = value;
-    *(s32*)(rec + 0x8) = frame;
-    if (next >= 0x40) {
-        sRendQueueWrite = 0;
-    }
-    OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
-}
 
 // 0x8017387C
 // Loads a 3-float vector from arg1's data block (offset at +8); if arg1 has a transform
@@ -120,34 +80,6 @@ s32 fn_801BB434(void* mgr, s32 id, s32 a, s32 b) {
         return 1;
     }
     return 0;
-}
-
-// 0x801BC098
-// Fires the action packed in state's word +0x10 when its type field is non-zero.
-void FSMState_Update(u8* state, u8* hud) {
-    u32 word = *(u32*)(state + 0x10);
-    if (((word >> 27) & 0xF) != 0) {
-        FireActionWord(word, hud);
-    }
-}
-
-// 0x801BC350
-// If state+0x14 is set, stores a pointer into the list entry selected by hud+8 (NULL if
-// none); otherwise fires the action packed in state+0xC when its type field is non-zero.
-void FSMState_Enter(u8* arg0, u8* arg1) {
-    if (*(s32*)(arg0 + 0x14) != 0) {
-        s32 idx = *(s32*)(arg1 + 0x8);
-        u8* result = NULL;
-        if (idx > -1) {
-            result = *(u8**)(*(u8**)arg1) + idx * 0x30;
-        }
-        *(u8**)(arg0 + 0x4) = result;
-        return;
-    }
-    u32 word = *(u32*)(arg0 + 0xC);
-    if (((word >> 27) & 0xF) != 0) {
-        FireActionWord(word, arg1);
-    }
 }
 
 // 0x801BC41C

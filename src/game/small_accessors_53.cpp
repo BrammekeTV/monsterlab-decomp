@@ -4,13 +4,11 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void SaveSetFlag2(u8*, u8, BOOL);
 extern "C" s32 InterpolateVector3Task_Update_LERP(u8*, void*);
 extern "C" s32 InterpolateQuaternionTask_Update_SLERP(u8*, void*);
 
 extern u8* gCurrentExperiment;
-extern u8* gSaveSystem;
-extern u8 gGame[];
+
 extern u8 gScriptFuncs[];
 extern u8 gInterpVec3ScriptIds[];
 extern u8 gInterpQuatScriptIds[];
@@ -31,18 +29,6 @@ void ResetCommentTimer(void) {
     u8* p = t;
     if (t != 0 && *(s32*)t != 1) p = 0;
     *(f32*)(p + 0x88) = lbl_805FD5D8;
-}
-
-// 0x800F49BC
-u32 HasActiveQuest(void) {
-    s32 v = *(s32*)(gGame + 0x10000 - 0x29E0);
-    if (v == 0) v = *(s32*)(gGame + 0x10000 - 0x2A10);
-    return v != 0;
-}
-
-// 0x800F826C
-void SetCastleAccess(u32 a3, u32 a4) {
-    SaveSetFlag2(gSaveSystem, (u8)a3, a4 != 0);
 }
 
 // 0x801EA320

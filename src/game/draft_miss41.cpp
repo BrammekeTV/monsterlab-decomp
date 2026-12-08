@@ -3,8 +3,6 @@
 #include <math.h>
 #include <string.h>
 
-struct Locator;
-
 extern "C" {
 #include "game/script_callbacks.h"
 }
@@ -15,8 +13,7 @@ extern "C" {
 s32       GetRegion(void);
 void      LabShowBattleResult(void* lab, const void* result);
 void      SaveRewardChallenge(u8* s, u32 challenge);
-Locator*  WorldFindLocator(void* world, u32 hash);
-s32       WorldGetPhase(void* world);
+
 BOOL      ZoneIsLoaded(void* world, s32 zone);
 u32       StringHash(const char* s);
 int       SysSprintf(char* buf, const char* fmt, ...);
@@ -30,16 +27,14 @@ void      fn_801EAE20(u8* p, f32 v);
 s32       fn_800D59D4(u8* a3);
 s32       fn_80022608(void);
 void      ChallengeRefreshRewardScreen(void);
-void      AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio);
-void      AiCharacterSetWaypointGoal(u8* arg0, u8* color, f32 farg0);
-void      fn_8012649C(void);
+
 const char* SplashScreen_BuildAssetName(u32 a0, s32 lang, s32 flag);
 
 extern u8    gGame[];
 extern void* gLab;
 extern u8    gWorldState[];
 extern "C++" s32   gTextLanguage;
-extern u8    gScriptCtx[];
+
 extern u8    lbl_805FAF9B;
 extern s32   lbl_805FB028;
 extern u8*   gCurrentExperiment;
@@ -77,19 +72,6 @@ void SetFinalChallengeScore(void) {
     }
 }
 
-// 0x800F6068
-// Points the camera at the locator pair (from hash a0, to hash a1) and sets its zoom a2.
-void SetFixedCamera(u32 a0, u32 a1, f32 a2) {
-    u8* from = (u8*)WorldFindLocator(gWorldState, a0);
-    u8* to = (u8*)WorldFindLocator(gWorldState, a1);
-    if (from != NULL && to != NULL) {
-        u8* cam = *(u8**)(gScriptCtx + 4);
-        (*(void (**)(u8*, s32))(*(u8**)cam + 0xC))(cam, 6);
-        (*(void (**)(u8*, u8*, u8*))(*(u8**)cam + 0x2C))(cam, from + 8, to + 8);
-        (*(void (**)(u8*, f32))(*(u8**)cam + 0x30))(cam, a2);
-    }
-}
-
 // 0x8003F75C
 // Maps a combat type hash to its index in lbl_805FB028 (normal, 1, 2, 3). Unknown hashes do nothing.
 void SetNextCombatType(u32 a0) {
@@ -107,29 +89,6 @@ void SetNextCombatType(u32 a0) {
         lbl_805FB028 = 3;
         break;
     }
-}
-
-// 0x800F63F4
-// Restores the normal camera when the world is in phase 2 (copies the saved value and blends
-// over 1.5 s); phases 1 and 7 call the short camera reset instead.
-void SetNormalCamera(void) {
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        *(s32*)(*(u8**)(gScriptCtx + 8) + 0x2C0) = *(s32*)(gGame + 0xD614);
-        u8* cam = *(u8**)(gScriptCtx + 4);
-        (*(void (**)(u8*))(*(u8**)cam + 0x10))(cam);
-        (*(void (**)(u8*, f32))(*(u8**)cam + 0x30))(cam, 1.5f);   // 1.5f (lbl_805FEB74, value assumed)
-        return;
-    }
-    if (WorldGetPhase(gGame + 0xD5F0) == 1 || WorldGetPhase(gGame + 0xD5F0) == 7) {
-        fn_8012649C();
-    }
-}
-
-// 0x80103920
-// Reads the s32 goal at a1 and passes it to the waypoint goal setter.
-void SetPersistentWaypointGoal(u32 a0, s32* a1, f32 a2) {
-    s32 goal = *a1;
-    AiCharacterSetPersistentWaypointGoal((u8*)(uintptr_t)a0, (u8*)&goal, a2);
 }
 
 // 0x801B6DB0
@@ -151,13 +110,6 @@ void SetRenderFlag(void* a0, u32 a1) {
     }
     u8* sub = *(u8**)(obj + 0x4);
     *(s32*)(sub + 0x20) &= ~2;
-}
-
-// 0x80103978
-// Reads the s32 goal at a1 and passes it to the waypoint goal setter (variant).
-void SetWaypointGoal(u32 a0, s32* a1, f32 a2) {
-    s32 goal = *a1;
-    AiCharacterSetWaypointGoal((u8*)(uintptr_t)a0, (u8*)&goal, a2);  // lint:ok 32-bit build
 }
 
 // Table entry for the waypoint record at node+0x7C (NULL when the id is not in the table).

@@ -14,7 +14,6 @@ void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // 0x801D681
 void*  CharacterFind(s32 id);                                       // 0x800E876C
 void*  EventPost(s32 id, void* sender);                             // 0x801F3918
 
-s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b); // 0x80209ABC
 void*  ScreenSetFindElement(void* set, u32 hash);                   // 0x80198F18
 void*  ScreenSetsCurrent(void* sets);                               // 0x8018D1E4
@@ -30,10 +29,9 @@ void*  CharacterBuildFighter(void* c, s32 a, s32 b);
 void   CharacterResolveLimbHandle(u8* p, s32 idx);
 u8*    Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
 void*  LimbCreateSlot(void* id, void* part);
-void   fn_80116EF0(u8* p, s32 a);
 
 BOOL   fn_80142358(void);
-void   FriendList_RefreshSlots(void);                                           // 0x8013AFF0
+
 void   fn_80150148(void);
 void   fn_801514F0(void);
 void   fn_801542DC(void);
@@ -41,7 +39,7 @@ void   ShadowDepthWrite_Enable(void);
 
 s32    UIEntity_SwapEntity(void* obj, void* data);
 void   LightningTree_Free(u8* list, u8* item);
-void*  MemAllocCounted(s32 n);
+
 void   Camera_SetAspect(f32 a, f32 b);
 void   Camera_RestoreSavedAspect(void);
 void   NodePool_FreeItem(void* list, void* item);
@@ -54,7 +52,6 @@ void   NetDriver_SetConnected(void* arg);
 void   fn_801F57B8(void);
 s32    fn_801F57E0(f32 dt);
 
-void*  AudioListeners_Reset(void* v);
 void   Opponent_InitPartSlots(u8* dst, u8* src);
 void   fn_80220A0C(s32 a);
 void   OSLockMutex(u8* p);
@@ -71,7 +68,7 @@ void   operator_delete(void* p);                                    // 0x801D426
 extern u8   gCamera[];
 extern u8   gParticleEffectMgr[];
 extern u8   gCombatPartZoneLoaded[];
-extern u8   lbl_803F0D10[];
+
 extern u8   lbl_803F1068[];
 extern u8   lbl_803F20C4[];
 extern u8   gMatchupMonsterPreset[];
@@ -85,8 +82,7 @@ extern u32  gViewMatrixMode;
 extern s32  lbl_805FB034;
 extern s32  lbl_805FB038;
 extern s32  lbl_805FB23C;
-extern s32  gFriendListScrollActive;
-extern s32  gFriendListIndex;
+
 extern u8   sMatchupRemoteReady;
 extern u8*  sMatchupRemotePreview;
 extern u8*  lbl_805FB3CC;
@@ -107,14 +103,11 @@ extern u8   gGXShadowFlags;
 extern "C" u8*  gMainView;
 extern f32  gFrameTime;
 extern void* lbl_805FB964;
-extern void* gVoiceSfxHandle;
 
 }
 extern "C++" void* gScreenSets;                                      // 0x805FB654
 
 typedef s32 (*VSlotFn)(void* self, s32 arg);
-
-static const u32 kHashMenuHighlight = 0x6719867Eu;  // "ui_general_menu_highlight"
 
 static const u32 kHashMatGoo        = 0x1B164D9Cu;  // "gOo"
 static const u32 kHashMatGrass      = 0x5F595D43u;  // "grass"
@@ -273,52 +266,6 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         }
     }
     OSUnlockMutex(gNetLock);
-}
-
-// 0x8013ADD8
-// Steps the list index (gFriendListIndex) by dir (-1 / +1), clamped to 0..0x3C, and marks the four
-// table entries at the new position as dirty; refreshes the UI when the index changed.
-void FriendList_Scroll(s32 arg0) {
-    u8* base = lbl_803F0D10;
-    u32 old = (u32)gFriendListIndex;
-    if (arg0 == -1) {
-        if (old != 0) {
-            if (gVoiceSfxHandle == NULL) {
-                void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
-                gVoiceSfxHandle = v;
-            }
-            PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
-            s32 idx = gFriendListIndex - 1;
-            gFriendListIndex = idx;
-            for (s32 k = 0; k < 4; k++) {
-                s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
-                *(u32*)(base + 0x220 + e * 4) |= 1;
-            }
-            FriendList_RefreshSlots();
-        } else {
-            gFriendListScrollActive = 0;
-        }
-    } else if (arg0 == 1) {
-        if (old < 0x3C) {
-            if (gVoiceSfxHandle == NULL) {
-                void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
-                gVoiceSfxHandle = v;
-            }
-            PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
-            s32 idx = gFriendListIndex + 1;
-            gFriendListIndex = idx;
-            for (s32 k = 0; k < 4; k++) {
-                s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
-                *(u32*)(base + 0x220 + e * 4) |= 1;
-            }
-            FriendList_RefreshSlots();
-        } else {
-            gFriendListScrollActive = 0;
-        }
-    }
-    if ((u32)gFriendListIndex != old) fn_80116EF0(base + 0x32C, gFriendListIndex);
 }
 
 // 0x8013DE7C

@@ -4,26 +4,15 @@
 #include "revolution.h"
 #include "game/part.h"
 
-extern "C++" u8 gFlag805FB948;
-
 extern "C++" u8* gWorldState;
 extern "C++" s32 gZoneResourceSize;
 
-extern "C++" u8* gSaveSystem;
-
 typedef void (*VFn)(void* self, ...);
-typedef u8* (*VFnPtr)(void* self, ...);
 
 extern "C" {
 
-void   LabReleasePart(u8* inv, PartInstance* p);
 int    SysSprintf(char* buf, const char* fmt, ...);
 
-s32    fn_801DC9B0(void* p);                                   // 0x801DC9B0
-
-void fn_801F2EE4(void);                              // 0x801F2EE4
-void   fn_801F5414(u8* p);                                     // 0x801F5414
-void   fn_801F5270(s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10);  // 0x801F5270
 void   fn_80333B34(char* dst, char* src);                      // 0x80333B34
 void*  UTF8ToUCS2String(const char* path, const char* mode);        // 0x80333D50
 void   fclose(void* obj);                                 // 0x80333B60
@@ -36,98 +25,11 @@ extern u8  gScriptCtx[];
 
 extern u8  gInput[];
 
-extern s32 lbl_805FBB38;
-
-extern const char lbl_805F8EC0[];
-extern const char lbl_805F8EC8[];
-extern const char lbl_805F8ECC[];
-extern const char lbl_805F8ED0[];
-extern const char lbl_805F8ED4[];
-extern const char lbl_805F8ED8[];
-
 extern const char lbl_805F9178[];
 
 extern const char gStrEndTest[];
 
 extern const char gStrNotFoundUpper[];
-
-// 0x801091EC
-// Formats a value into buf with one of the 0x805F8Exx formats, selected by kind (default: ED8).
-s32 FormatLocalizedName(u8* buf, s32 val, s32 kind) {
-    switch (kind) {
-    case 1:
-        return SysSprintf((char*)buf, lbl_805F8EC0, val, lbl_805F8EC8);
-    case 2:
-        return SysSprintf((char*)buf, lbl_805F8EC0, val, lbl_805F8ED0);
-    case 3:
-        return SysSprintf((char*)buf, lbl_805F8EC0, val, lbl_805F8ECC);
-    case 4:
-        return SysSprintf((char*)buf, lbl_805F8EC0, val, lbl_805F8ED4);
-    default:
-        return SysSprintf((char*)buf, lbl_805F8ED8, val);
-    }
-}
-
-// 0x8010A28C
-// Sets the start-up flags and registers the eight hashed script names with fn_801F5270.
-void Network_RegisterScriptNames(void) {
-    s32 t25;
-    s32 t26;
-    s32 t27;
-    s32 t28;
-    s32 t29;
-    s32 t30;
-    s32 t31;
-    s32 t3;
-
-    gFlag805FB948 = 1;
-    lbl_805FBB38 = 0x524D3745;
-    fn_801F2EE4();
-    fn_801F5414((u8*)1);
-    t25 = fn_801DC9B0((u8*)0xF200EC1E);
-    t26 = fn_801DC9B0((u8*)0x5D8630F8);
-    t27 = fn_801DC9B0((u8*)0x2BFC9A28);
-    t28 = fn_801DC9B0((u8*)0xBCF079A0);
-    t29 = fn_801DC9B0((u8*)0xCDB02413);
-    t30 = fn_801DC9B0((u8*)0x3220DC3F);
-    t31 = fn_801DC9B0((u8*)0x9C194337);
-    t3 = fn_801DC9B0((u8*)0x8AECDF1F);
-    fn_801F5270(t3, t31, t30, t29, t28, t27, t26, t25);
-}
-
-// 0x8010B50C
-// Looks up entry arg1->idx in the ring at +0xB0C (start/end window at +0xB00/+0xB04, count at +0xB08)
-// and writes its position (3 floats at +0xC..+0x14) to out. Entry is NULL when out of range.
-void SegmentRing_GetPosition(u8* out, u8* arg1) {
-    s32 idx = *(s32*)(arg1 + 0x4);
-    s32 pos = idx;
-    s32 n = 0;
-    s32 ok = 0;
-    s32 lo;
-    s32 hi;
-    u8* p = NULL;
-
-    if (idx >= 0) {
-        n = *(s32*)(arg1 + 0xB08);
-        if (idx < n) {
-            hi = *(s32*)(arg1 + 0xB04);
-            lo = *(s32*)(arg1 + 0xB00);
-            if (hi < lo) {
-                if (idx <= hi) {
-                    pos = idx + n;
-                }
-                hi += n;
-            }
-            ok = (lo <= pos && pos <= hi) ? 1 : 0;
-        }
-    }
-    if (ok != 0) {
-        p = *(u8**)(arg1 + 0xB0C) + idx * 0x1C;
-    }
-    *(f32*)(out + 0x0) = *(f32*)(p + 0xC);
-    *(f32*)(out + 0x4) = *(f32*)(p + 0x10);
-    *(f32*)(out + 0x8) = *(f32*)(p + 0x14);
-}
 
 // 0x8010F7F8
 // Dispatches script function func with signature sig when flag is set and the signature check passes.
@@ -141,24 +43,6 @@ u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag) {
         ScriptDispatch(func, sig, args, &result);
     }
     return result;
-}
-
-// 0x8011C22C
-// Releases the current lab part and calls the object's vtable slots 0x10 and 0xC when the index is valid.
-u8* PartsBook_RemoveCurrentPart(u8* arg0) {
-    s32 idx = *(s32*)(arg0 + 0x259C);
-    u8* ret = arg0;
-
-    if (idx < *(s32*)(arg0 + 0x2CA8)) {
-        u8* base = gSaveSystem;
-        u8* el = *(u8**)(arg0 + idx * 4 + 0x25A8);
-        s32 k = *(s32*)(el + 0x54);
-
-        LabReleasePart(base + 0xA30, *(PartInstance**)(base + k * 4 + 0xA58));
-        (*(VFn*)(*(u8**)arg0 + 0x10))(arg0);
-        ret = (*(VFnPtr*)(*(u8**)arg0 + 0xC))(arg0);
-    }
-    return ret;
 }
 
 // 0x801214E0

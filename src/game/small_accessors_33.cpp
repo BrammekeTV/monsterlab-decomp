@@ -90,9 +90,6 @@ extern "C" u8* fn_801265F4(void) {
     return p;
 }
 
-// 0x8012670C
-extern "C" s32 WiiSelector_IsActive(void) { return *(s32*)(gEventTargetList + 0x148); }
-
 // 0x800DD8A0
 extern "C" void fn_800DD8A0(u8* a3) {
     *(s32*)(a3 + 8) = 0;

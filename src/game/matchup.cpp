@@ -1724,3 +1724,8 @@ extern "C" void fn_8013EADC(s32 a3) {
 
 // 0x8013F38C
 extern "C" void* AlertGetScreenSets(void) { return gScreenSets; }
+
+// 0x80140B0C
+BOOL MatchupTimerIsUp(void) {
+    return StatusFlags_Test(0x2000);
+}

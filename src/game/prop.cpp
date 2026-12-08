@@ -1086,3 +1086,49 @@ void Prop_SetHighlightColours(u8* self, u32 mode) {
     }
 }
 }
+
+typedef void (*ObjVisitFn)(u8* self, u8* other);
+
+extern "C" {
+s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);
+
+s32 fn_801B52AC(u8* p);
+}
+
+extern "C" {
+// 0x8006BDF4
+// Pairwise interaction between two objects: when fn_801B52AC(arg1) == 6 and the distance test
+// passes, fires the trigger actions attached to both; otherwise forwards to arg1's handler.
+void Prop_Collide(u8* arg0, u8* arg1) {
+    if (fn_801B52AC(arg1) != 6) {
+        (*(ObjVisitFn*)(*(u8**)arg1 + 0x28))(arg1, arg0);
+        return;
+    }
+
+    // Two 0x6C-byte result records (zeroed); type field 7 at +0x54.
+    u8 recA[0x6C] = {};
+    u8 recB[0x6C] = {};
+    *(s32*)(recA + 0x54) = 7;
+    *(s32*)(recB + 0x54) = 7;
+
+    if (PhysicsBodiesCollide(*(u8**)(arg0 + 0x8C), 0xF62113D5u, *(u8**)(arg1 + 0x8C), 0xF62113D5u,
+                    recA, recB, *(f32*)(arg0 + 0x28)) == 0) {
+        return;
+    }
+
+    u8* a = *(u8**)(arg0 + 0x9C);
+    if (a != NULL && ((*(u32*)(a + 0x7C) >> 27) & 0xF) != 0) {
+        TriggerDoAction(a + 0x7C, arg0, arg1);
+    }
+    if (((*(u32*)(arg0 + 0x4C)) >> 27) & 0xF) {
+        TriggerDoAction(arg0 + 0x4C, arg0, arg1);
+    }
+    a = *(u8**)(arg1 + 0x9C);
+    if (a != NULL && ((*(u32*)(a + 0x7C) >> 27) & 0xF) != 0) {
+        TriggerDoAction(a + 0x7C, arg1, arg0);
+    }
+    if (((*(u32*)(arg1 + 0x4C)) >> 27) & 0xF) {
+        TriggerDoAction(arg1 + 0x4C, arg1, arg0);
+    }
+}
+}

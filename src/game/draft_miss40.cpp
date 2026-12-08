@@ -9,7 +9,6 @@ extern "C" {
 
 extern "C" {
 
-void   CharacterFaceDirection(Character* c, const Vec3* dir, BOOL now);  // 0x8005B650
 void*  ChoiceDestroy(void* c, s32 del);                         // 0x8020F394
 void   ChoiceInit(u8* c);
 void*  EventPost(s32 id, void* sender);                         // 0x801F3918
@@ -20,7 +19,6 @@ s32    fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
 s32    fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, signature guessed by draft_batch
 void   OSLockMutex(u8* p);                                      // 0x8023A5B0
 void   OSUnlockMutex(u8* p);                                      // 0x8023A68C
-f32    fn_800FB5B8(f32 a, f32 b);                               // 0x800FB5B8
 
 // Globals (declared with the type each file loads them as)
 extern u8*  gBattle;
@@ -36,7 +34,7 @@ extern s32  lbl_805FB378;
 extern s32  gConnectionNesting;
 
 extern f32  lbl_805FD1E8;
-extern f32  lbl_805FEB0C;
+
 }
 
 extern "C" {
@@ -115,21 +113,6 @@ void SetEnemyTutorialAction(void) {
     *(s32*)(gBattle + 0xAE8) = 1;
     *(s32*)(gBattle + 0xAD8) = 1;
     ChoiceDestroy(choice, -1);
-}
-
-// 0x800FB66C
-// Faces an entity toward (a1, a2) when its flag word (entity+0x4, +0x1C) has bit 0x10 set,
-// then stores the turn angle computed by fn_800FB5B8 at +0xDC.
-void SetEntityFacing(void* a0, f32 a1, f32 a2, u32 a3) {
-    u8* ent = (u8*)a0;
-    if (*(s32*)(*(u8**)(ent + 0x4) + 0x1C) & 0x10) {
-        Vec3 dir;
-        dir.x = a1;
-        dir.y = a2;
-        dir.z = lbl_805FEB0C;
-        CharacterFaceDirection((Character*)a0, &dir, a3 != 0);
-        *(f32*)(ent + 0xDC) = fn_800FB5B8(a2, a1);
-    }
 }
 
 // 0x801B8658

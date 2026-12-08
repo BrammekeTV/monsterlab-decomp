@@ -1,27 +1,42 @@
-// Render/DVD helpers: texture header setup, dispatch table add, render request ring, async read wait.
 #include "types.h"
 #include "revolution.h"
+#include <stdint.h>
+#include "engine/math.h"
+#include "engine/rend.h"
+#include "system/sys.h"
 
 extern "C" {
-
 s32   DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);  // SDK
+
 s32   DVDGetDriveStatus(void);                                                       // 0x8025394C
+
 u32   OSGetBusClock(void);
-s32   OSSignalSemaphore(OSSemaphore* sem);
-s32   OSWaitSemaphore(OSSemaphore* sem);
-void  DvdStream_ReadCallback(s32 result);                                                       // 0x80146B18 (read-done callback)
-void  fn_8015A5A4(u8* p, const char* name);                                          // 0x8015A5A4
+
 void  OSSleepTicks(s32 hi, u32 lo);                                                   // 0x8023D3C8 (sleep ticks)
 
 extern u8  gDiscAttentionCallback[];     // 0x805FB470 (function-pointer slot, called with 0 when the disc needs attention)
-extern u8  gDvdReadPending[];     // 0x805FB47C (s32: async read pending)
-extern u8  gDvdReadResult[];     // 0x805FB480 (s32: async read result)
-extern s32 gDrawSyncCount;       // 0x805FB544 (dispatch table count)
-extern u8  gDrawSyncKeys[];     // 0x805FB548 (dispatch table keys)
-extern u8  gDrawSyncHandlers[];     // 0x8040AE88 (dispatch table handlers)
-extern s32 sRendQueueWrite;       // 0x805FB560 (render request ring write index)
-extern u8  sRendThread[];      // 0x8040AEA8
 
+extern u8  gDvdReadPending[];     // 0x805FB47C (s32: async read pending)
+
+extern u8  gDvdReadResult[];     // 0x805FB480 (s32: async read result)
+
+extern u8      gDvdStreamReadBuffer[];             // 0x803F8240 (read buffer)
+
+extern void*   lbl_805FB478;               // 0x805FB478
+}
+
+// 0x80146800
+extern "C" void DvdStream_SetErrorCallback(s32 a3) {
+    *(s32*)gDiscAttentionCallback = a3;
+}
+
+// 0x80146B18
+extern "C" void DvdStream_ReadCallback(s32 a3) {
+    *(s32*)gDvdReadResult = a3;
+    *(s32*)gDvdReadPending = 0;
+}
+
+extern "C" {
 // 0x80146B28
 // Starts an asynchronous DVD read (fileInfo, buf, size, offset) and blocks until DvdStream_ReadCallback reports
 // completion, polling the drive status: a fatal error stops the wait, "no disc"/"wrong disc"/"retry"
@@ -63,4 +78,54 @@ u32 DvdStream_ReadBlocking(u8* fileInfo, u8* buf, u32 size, u32 offset) {
     }
     return *(u32*)gDvdReadResult;
 }
-}  // extern "C"
+
+// 0x80146C44
+// Cached file read window: returns a pointer into the buffer gDvdStreamReadBuffer for file offset arg1 (clamping
+// *arg2 to what is cached), refilling a window of up to 0x8000 bytes via DvdStream_ReadBlocking when the offset is
+// outside the cached range. Returns NULL (and sets *arg2 = 0) at/after the end or on a short read.
+u8* DvdStream_GetWindow(u8* arg0, u32 arg1, s32* arg2) {
+    if (*arg2 == 0) {
+        return NULL;
+    }
+    if (lbl_805FB478 != (void*)arg0) {
+        lbl_805FB478 = arg0;
+        *(u32*)(arg0 + 0x48) = 0;
+        *(u32*)(arg0 + 0x44) = 0;
+    }
+    u32 start = *(u32*)(arg0 + 0x48);
+    u32 end = start + *(u32*)(arg0 + 0x44);
+    if (arg1 >= start && arg1 < end) {
+        s32 n = *arg2;
+        u32 e = arg1 + n;
+        if (e > end) {
+            *arg2 = n - (e - end);
+        }
+        return gDvdStreamReadBuffer + (arg1 - start);
+    }
+    u32 limit = *(u32*)(arg0 + 0x3C);
+    if (arg1 >= limit) {
+        *(s32*)(arg0 + 0x50) = -1;
+        *arg2 = 0;
+        return NULL;
+    }
+    u32 len = ((limit - arg1) + 0x1F) & 0xFFFFFFE0u;
+    *(u32*)(arg0 + 0x44) = len;
+    if (len > 0x8000) {
+        *(u32*)(arg0 + 0x44) = 0x8000;
+    }
+    u32 aligned = arg1 & 0xFFFFFFFCu;
+    *(u32*)(arg0 + 0x48) = aligned;
+    u32 got = DvdStream_ReadBlocking(arg0, gDvdStreamReadBuffer, *(u32*)(arg0 + 0x44), aligned);
+    u32 want = *(u32*)(arg0 + 0x44);
+    if (got != want) {
+        *arg2 = 0;
+        *(u32*)(arg0 + 0x44) = 0;
+        *(s32*)(arg0 + 0x4C) = -1;
+        return NULL;
+    }
+    if ((u32)*arg2 > want) {
+        *arg2 = (s32)want;
+    }
+    return gDvdStreamReadBuffer;
+}
+}

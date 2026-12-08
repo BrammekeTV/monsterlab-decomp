@@ -189,3 +189,10 @@ void ExperimentBase_SetupCamera(void) {
     }
 }
 }
+
+#include <math.h>
+
+// 0x80071BA0
+extern "C" f32 ExperimentBase_GetScore(void) {
+    return lbl_805FD5D8;
+}

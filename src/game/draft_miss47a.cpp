@@ -26,25 +26,6 @@ extern "C++" u32 gCrc32Table[];                 // CRC-32 table, 256 entries
 
 extern "C" {
 
-// 0x800D3C60
-// Searches 20 in-use slots (flag byte at +0x5748, slot k at +(k+1)*0x428) in ascending order for
-// the one whose field at +0x24 equals path. On a match clears its flag and returns db + k,
-// otherwise returns db. f1/f2 (a, b) are not read by the asm.
-s32 ObjDbReleasePath(void* db, void* path, f32 a, f32 b) {
-    u8* arg0 = (u8*)db;
-    u8* arg1 = (u8*)path;
-    (void)a;
-    (void)b;
-    for (s32 k = 0; k < 0x14; k++) {
-        if (*(u8*)(arg0 + 0x5748 + k) == 0) continue;
-        if (arg1 == arg0 + (k + 1) * 0x428 + 0x24) {
-            *(u8*)(arg0 + 0x5748 + k) = 0;
-            return (s32)(uintptr_t)(arg0 + k);  // lint:ok (guest address value, as the caller uses it)
-        }
-    }
-    return (s32)(uintptr_t)arg0;  // lint:ok (guest address value)
-}
-
 // 0x80143974
 // CRC-32 (reflected, poly 0xEDB88320) of len bytes at data, continuing from seed. NULL data gives 0.
 // Length is compared as signed (ble in the asm): len <= 0 returns the seed unchanged.

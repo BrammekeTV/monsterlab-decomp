@@ -15,12 +15,6 @@ s32   ZoneIsLoaded(void* world, s32 zone);
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
 void  Vec3Fill(u8* vec, f32 v);
 
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
-void  fn_801C849C(u8* mgr, u8* item);                             // 0x801C849C
-void  Basis_FromDirection(u8* obj, const f32* v, f32* out, f32 s);        // 0x801C9DF0
-void  fn_801CA30C(u8* obj, const f32* v);                         // 0x801CA30C
-extern u8 gParticleEffectMgr[];           // 0x8047C760 (effect manager)
-
 void* fn_801DA798(void* p);                                       // 0x801DA798
 u8*   fn_8018C39C(u8* p, s32 idx);                                // 0x8018C39C
 
@@ -230,106 +224,6 @@ s32 PlaySound(u32 hash, s32 a, const void* pos, s32 b, s32 unused, s32 vol) {
         gVoiceSfxHandle = h;
     }
     return PlaySoundAt(snd, a, pos, b);
-}
-
-// 0x801EC8C4
-// Starts effect `effect` in the first free effect slot (of 8) of record idx in the manager,
-// positions its children at the record position and applies the record orientation to them.
-void AttachedEffects_Start(u8* mgr, s32 idx, u32 effect) {
-    if (idx < 0 || idx >= *(s32*)mgr) return;
-    s32 k;
-    u8* rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    for (k = 0; k < 8; k++) {
-        if (*(u8**)(rec + 0x88 + k * 4) == NULL) break;
-    }
-    if (k == 8) {
-        // No free slot: drop slot 0
-        if (idx >= 0 && idx < *(s32*)mgr) {
-            rec = *(u8**)(mgr + 4) + idx * 0xc8;
-            u8* old = *(u8**)(rec + 0x88);
-            if (old) {
-                fn_801C849C(gParticleEffectMgr, old);
-                *(u32*)(*(u8**)(mgr + 4) + idx * 0xc8 + 0x88) = 0;
-                *(u32*)(*(u8**)(mgr + 4) + idx * 0xc8 + 0x68) = 0;
-                *(u32*)(*(u8**)(mgr + 4) + idx * 0xc8 + 0xa8) = 0;
-            } else if (*(u32*)(rec + 0x68) != 0) {
-                *(u32*)(rec + 0x68) = 0;
-                *(u32*)(*(u8**)(mgr + 4) + idx * 0xc8 + 0xa8) = 0;
-            }
-        }
-        k = 0;
-    }
-    rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    *(u32*)(rec + 0x68 + k * 4) = effect;
-    rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    *(s32*)(rec + 0xa8 + k * 4) = 1;
-    rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    f32 pos[4];
-    pos[0] = *(f32*)(rec + 0x5c);
-    pos[1] = *(f32*)(rec + 0x60);
-    pos[2] = *(f32*)(rec + 0x64);
-    pos[3] = 0.0f;
-    SpawnEffectAt(gParticleEffectMgr, *(u32*)(rec + 0x68 + k * 4), pos, (u8**)(rec + 0x88 + k * 4));
-    rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    u8* eff = *(u8**)(rec + 0x88 + k * 4);
-    if (eff == NULL) return;
-    f32 px = *(f32*)(rec + 0x5c);
-    f32 py = *(f32*)(rec + 0x60);
-    f32 pz = *(f32*)(rec + 0x64);
-    f32 pw = 0.0f;
-    for (s32 i = 0; i < *(s32*)(eff + 0xc); i++) {
-        u8* child = *(u8**)(eff + 0x14 + i * 4);
-        if (child) {
-            *(f32*)(child + 0x10) = px;
-            *(f32*)(child + 0x14) = py;
-            *(f32*)(child + 0x18) = pz;
-            *(f32*)(child + 0x1c) = pw;
-        }
-    }
-    rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    f32 q[4];
-    f32 out[12];   // Basis_FromDirection writes a 3x4 basis (the orientation matrix), not four floats
-    q[0] = *(f32*)(rec + 0x44);
-    q[1] = *(f32*)(rec + 0x48);
-    q[2] = *(f32*)(rec + 0x4c);
-    q[3] = 0.0f;
-    rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    Basis_FromDirection(*(u8**)(*(u8**)(rec + 0x88 + k * 4) + 0x14), q, out, 0.0f);
-    rec = *(u8**)(mgr + 4) + idx * 0xc8;
-    eff = *(u8**)(rec + 0x88 + k * 4);
-    f32 a = *(f32*)(rec + 0x44);
-    f32 b = *(f32*)(rec + 0x48);
-    f32 c = *(f32*)(rec + 0x4c);
-    f32 d = 0.0f;
-    f32 v[4];
-    v[0] = a;
-    v[1] = b;
-    v[2] = c;
-    v[3] = d;
-    s32 inRange = 0;
-    if (a <= 0.0001f && a >= -0.0001f && b <= 0.0001f && b >= -0.0001f &&
-        c <= 0.0001f && c >= -0.0001f && d <= 0.0001f && d >= -0.0001f) {
-        inRange = 1;
-    }
-    if (inRange) {
-        // Orientation is (near) zero: use the identity orientation.
-        for (s32 i = 0; i < *(s32*)(eff + 0xc); i++) {
-            u8* child = *(u8**)(eff + 0x14 + i * 4);
-            if (child) {
-                f32 id[4];
-                id[0] = 0.0f;
-                id[1] = 0.0f;
-                id[2] = 1.0f;
-                id[3] = 0.0f;
-                fn_801CA30C(child, id);
-            }
-        }
-    } else {
-        for (s32 i = 0; i < *(s32*)(eff + 0xc); i++) {
-            u8* child = *(u8**)(eff + 0x14 + i * 4);
-            if (child) fn_801CA30C(child, v);
-        }
-    }
 }
 
 // 0x801B55F4

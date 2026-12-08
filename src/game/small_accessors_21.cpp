@@ -21,12 +21,6 @@ extern "C" u8* RenderObjectWorld_FromLightList(u8* a3) {
     return a3 - 0x10;
 }
 
-// 0x801AA728
-// Returns the float at +0x0.
-extern "C" f32 UIAnimKey_GetTime(u8* a3) {
-    return *(f32*)(a3 + 0x0);
-}
-
 // 0x801AA794
 // Returns the word at +0x10.
 extern "C" s32 fn_801AA794(u8* a3) {

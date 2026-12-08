@@ -430,3 +430,78 @@ void FriendListSort(BOOL a0) {
     FriendList_RefreshSlots();
 }
 }
+
+#include <math.h>
+#include <stdlib.h>
+#include "revolution.h"
+
+extern "C" {
+extern u8   lbl_803F0D10[];
+}
+
+static const u32 kHashMenuHighlight = 0x6719867Eu;  // "ui_general_menu_highlight"
+
+extern "C" void* EventPost(s32, void*);
+
+// 0x80139B0C
+void FriendCodeInputDeInit(void) {
+}
+
+extern "C" {
+// 0x8013A004
+// The verified friend code as one 64-bit value (the Wii returns the high word in r3, the low word in r4).
+u64 FriendCodeInput_GetVerifiedCode(void) {
+    return ((u64)(u32)gVerifiedFriendCodeHi << 32) | (u32)gVerifiedFriendCodeLo;
+}
+
+// 0x8013ADD8
+// Steps the list index (gFriendListIndex) by dir (-1 / +1), clamped to 0..0x3C, and marks the four
+// table entries at the new position as dirty; refreshes the UI when the index changed.
+void FriendList_Scroll(s32 arg0) {
+    u8* base = lbl_803F0D10;
+    u32 old = (u32)gFriendListIndex;
+    if (arg0 == -1) {
+        if (old != 0) {
+            if (gVoiceSfxHandle == NULL) {
+                void* v = MemAllocCounted(1);
+                if (v != NULL) v = AudioListeners_Reset(v);
+                gVoiceSfxHandle = v;
+            }
+            PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
+            s32 idx = gFriendListIndex - 1;
+            gFriendListIndex = idx;
+            for (s32 k = 0; k < 4; k++) {
+                s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
+                *(u32*)(base + 0x220 + e * 4) |= 1;
+            }
+            FriendList_RefreshSlots();
+        } else {
+            gFriendListScrollActive = 0;
+        }
+    } else if (arg0 == 1) {
+        if (old < 0x3C) {
+            if (gVoiceSfxHandle == NULL) {
+                void* v = MemAllocCounted(1);
+                if (v != NULL) v = AudioListeners_Reset(v);
+                gVoiceSfxHandle = v;
+            }
+            PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
+            s32 idx = gFriendListIndex + 1;
+            gFriendListIndex = idx;
+            for (s32 k = 0; k < 4; k++) {
+                s32 e = *(s32*)(base + 0x120 + (idx + k) * 4);
+                *(u32*)(base + 0x220 + e * 4) |= 1;
+            }
+            FriendList_RefreshSlots();
+        } else {
+            gFriendListScrollActive = 0;
+        }
+    }
+    if ((u32)gFriendListIndex != old) fn_80116EF0(base + 0x32C, gFriendListIndex);
+}
+}
+
+// 0x8013BC5C
+void FriendsListSendAccept(void) {  // lint:ok callers ignore the result of EventPost
+    EventPost(0x38, 0);
+}

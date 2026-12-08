@@ -8,8 +8,6 @@ typedef void (*FnVoidObjU32)(void*, u32);
 
 typedef void (*FnVoidObjS32)(void*, s32);
 
-typedef s32  (*FnS32Obj)(void*);
-
 void GameRequestModeState(s32 mode, s32 sub);  // C++ linkage (game_flow.cpp)
 
 extern "C" {
@@ -223,12 +221,6 @@ ScriptValue LeaveInterlabLink(void) {
         r31 = 1;
     }
     return (r31 == 0) ? 1 : 0;
-}
-
-// 0x800EBE2C
-// Tail call: returns the result of slot 0x4C of a0's vtable.
-s32 IsDead(void* a0) {
-    return (*(FnS32Obj*)(*(u8**)a0 + 0x4C))(a0);
 }
 
 // 0x801DDDB0

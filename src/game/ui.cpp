@@ -3638,3 +3638,49 @@ void ScreenspacePositionDetector_Update(u8* arg0) {
     }
 }
 }
+
+extern u8  lbl_80412BC0[];   // 0x80412BC0 (static table)
+
+extern "C" {
+void fn_80187798(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
+}
+
+extern "C" {
+// 0x80188F00
+// printf-style debug text: formats into a 0x100-byte buffer with vsprintf and hands the text and
+// its length plus three state words to fn_80187798.
+void ScreenText_Printf(const char* fmt, ...) {
+    char buf[0x100];
+    va_list va;
+    va_start(va, fmt);
+    s32 n = vsprintf(buf, fmt, va);
+    va_end(va);
+    fn_80187798(lbl_80412BC0, buf, n, lbl_805FB628, lbl_805FB62C, lbl_805FB630);
+}
+}
+
+// 0x801AA728
+// Returns the float at +0x0.
+extern "C" f32 UIAnimKey_GetTime(u8* a3) {
+    return *(f32*)(a3 + 0x0);
+}
+
+// 0x801AA730
+// Copies the four floats of a4 (+0x0 to +0xC) to a3 at +0x10 to +0x1C, clears the word at +0x24 of a3; returns 0.
+extern "C" s32 UIAnimTrack_SetValue(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x10) = *(f32*)(a4 + 0x0);
+    *(f32*)(a3 + 0x14) = *(f32*)(a4 + 0x4);
+    *(f32*)(a3 + 0x18) = *(f32*)(a4 + 0x8);
+    *(f32*)(a3 + 0x1C) = *(f32*)(a4 + 0xC);
+    *(s32*)(a3 + 0x24) = 0;
+    return 0;
+}
+
+// 0x801AA760
+// Copies the four floats of a4 at +0x10 to +0x1C into a3 at +0x0 to +0xC.
+extern "C" void UIAnimTrack_GetValue(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x10);
+    *(f32*)(a3 + 0x4) = *(f32*)(a4 + 0x14);
+    *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x18);
+    *(f32*)(a3 + 0xC) = *(f32*)(a4 + 0x1C);
+}

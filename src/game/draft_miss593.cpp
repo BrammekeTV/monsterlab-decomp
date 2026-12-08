@@ -5,8 +5,6 @@
 #include "game/node_ref.h"
 
 extern "C" {
-extern f32 lbl_805FFEA8;             // 0x805FFEA8 (float constant written to the fader slots)
-extern u8  gFaderColor[];           // 0x8047D248 (fader colour: 4 floats)
 
 extern u8  gSirLoaderThreadBlock[];           // 0x8048A8E0 (thread block)
 extern u8  lbl_80388D70[];           // 0x80388D70 (table of 4-byte pointers)
@@ -18,16 +16,6 @@ void*      fn_80330F50(u8* a0, u32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s
 }
 
 extern "C" {
-
-// 0x801D6694
-// Sets the four floats of the fader colour block (gFaderColor) to the constant lbl_805FFEA8.
-void Fader_ResetColor(void) {
-    f32 c = lbl_805FFEA8;
-    *(f32*)(gFaderColor + 0x0) = c;
-    *(f32*)(gFaderColor + 0x4) = c;
-    *(f32*)(gFaderColor + 0x8) = c;
-    *(f32*)(gFaderColor + 0xC) = c;
-}
 
 // 0x801ED34C
 // Writes the 4-bit value arg1 into the high nibble of the byte at arg0, unless bit 0x80 of that byte is set.

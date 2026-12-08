@@ -3,9 +3,6 @@
 
 #include "types.h"
 
-// Global defined in game_flow.cpp, declared with its defining type.
-extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
-
 extern "C" {
 
 // Callees (addresses as in symbols.txt; signatures from the defining file where one exists).
@@ -18,7 +15,7 @@ u32 StringHash(const char* s);                             // 0x801EB704
 s32 Experiment_GetGrade(void* ray);                               // 0x80070458
 u32 RandomU32(void);                                       // 0x80143460
 s32 WorldGetPhase(void* world);                            // 0x800D83A8
-BOOL ZoneIsLoaded(void* world, s32 zone);                  // 0x8012F408
+
 BOOL fn_800E6BD4(void);
 void SphereGraph_Construct(u8* p);                                   // 0x800DE5B4
 
@@ -29,7 +26,7 @@ void HudShowConversation(void* hud, s32 conversation);     // 0x8001B0B8
 
 // Globals (addresses as in symbols.txt).
 extern u8 gGame[];
-extern u8 gWorldState[];
+
 extern void* lbl_805FAFB8;                                 // global object pointer
 extern u8* lbl_805FAFD8;                                   // global object pointer
 extern u8* gSpawnTable;                                   // global object pointer
@@ -50,8 +47,6 @@ extern f64 lbl_805FE408;
 extern f32 lbl_805FE440;
 extern f32 lbl_805FE444;
 extern f32 lbl_805FE7B0;
-extern f32 lbl_805FEA50;
-extern f32 lbl_805FEA54;
 
 // 0x80026658
 void ShowCompletePuzzle(void) {
@@ -300,34 +295,6 @@ void CIDynamic_Construct(u8* arg0, void* arg1) {
     *(f32*)(arg0 + 0x50) = lbl_805FE7B0;
     *(f32*)(arg0 + 0x34) = lbl_805FE7B0;
     *(f32*)(arg0 + 0x3C) = lbl_805FE7B0;
-}
-
-// 0x800E4F84
-void CIAnimatedProp_StartInfluenceBlend(u8* arg0) {
-    u8* world;
-    s32 zi;
-    s32 k;
-    s32 off;
-    u8* zone;
-    u8* e;
-
-    *(void**)(arg0 + 0x78) = NULL;
-    for (zi = 0; zi <= *(s32*)(*(u8**)gWorldState + 0x4); zi++) {
-        if (ZoneIsLoaded(gWorldState, zi) != 0) {
-            world = *(u8**)gWorldState;
-            zone = *(u8**)(world + 0x1A4) + zi * gZoneResourceSize;
-            off = 0;
-            for (k = 0; k < *(u8*)(zone + 0xAC); k++) {
-                e = *(u8**)(*(u8**)(zone + 0xA8) + off);
-                if (e != arg0 && *(u8*)(e + 0x54) != 0) {
-                    *(void**)(arg0 + 0x78) = e;
-                    *(f32*)(e + 0x44) = lbl_805FEA50;
-                    *(f32*)(arg0 + 0x44) = lbl_805FEA54;
-                }
-                off += 4;
-            }
-        }
-    }
 }
 
 }  // extern "C"

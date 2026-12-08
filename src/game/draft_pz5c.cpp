@@ -16,7 +16,6 @@ void   fn_801DFAC0(u8* a3, s32 a4, s32 a5);                               // 0x8
 void   fn_801DFB58(u8* cmd, s32 mode);                                    // 0x801DFB58
 void   fn_801DFE7C(s32 a);                                                // 0x801DFE7C (tail-jumps through a hook pointer)
 
-s32    String_ReplaceFirst(char* text, const char* pattern, const char* replacement);  // 0x801F0448
 void   AnimTrack_ResolveKeyPointers(u8* p);                                                // 0x8016A3F8
 void   AnimTrack_SeekKeys(u8* p);                                                // 0x8016A43C
 void   AnimTrack_Advance(u8* p, f32 dt);                                        // 0x8016A64C
@@ -60,53 +59,6 @@ typedef void (*ScriptCbV)(void*);
 typedef s32 (*ScriptCbP)(void*);
 
 extern "C" {
-
-// 0x801FB254
-// D-pad direction bits (0xC003) nudge a 2D stick vector by 1/28.4 (cardinal) or by the diagonal
-// step (0.7071 of it); the result is clamped to [-1, 1]. Returns 0 if no direction is held.
-s32 HomeMenu_DpadToStick(u32 dirs, f32* v) {
-    const f32 kStep = 0.03515625f;
-    const f32 kDiag = 0.024858983f;
-    switch (dirs & 0xC003) {
-    case 0x1:    v[1] = v[1] - kStep; break;
-    case 0x2:    v[0] = v[0] - kStep; break;
-    case 0x4000: v[1] = v[1] + kStep; break;
-    case 0x8000: v[0] = v[0] + kStep; break;
-    case 0x3:    v[1] = v[1] - kDiag; v[0] = v[0] - kDiag; break;
-    case 0x8001: v[1] = v[1] - kDiag; v[0] = v[0] + kDiag; break;
-    case 0x4002: v[1] = v[1] + kDiag; v[0] = v[0] - kDiag; break;
-    case 0xC000: v[1] = v[1] + kDiag; v[0] = v[0] + kDiag; break;
-    default: return 0;
-    }
-    f32 x = v[0];
-    f32 cx = 1.0f;
-    if (!(x > 1.0f)) { cx = -1.0f; if (!(x < -1.0f)) cx = x; }
-    f32 y = v[1];
-    f32 cy = 1.0f;
-    v[0] = cx;
-    if (!(y > 1.0f)) { cy = -1.0f; if (!(y < -1.0f)) cy = y; }
-    v[1] = cy;
-    return 1;
-}
-
-// 0x801F020C
-// Text markup: replaces the button tags ([XB], [CB], [TB], [SB], [UP], [DN], [LE], [RI], [ST],
-// [SE], [HO], [L1], [R1], [NBSP], $nonbreakingspace) with their font glyph characters and the
-// literal "\n" with a newline, repeating each replacement until none is left. self is unused.
-void StringTable_ReplaceButtonTags(u8* self, char* line) {
-    static const char* const kTags[13] = {
-        "[XB]", "[CB]", "[TB]", "[SB]", "[UP]", "[DN]", "[LE]", "[RI]", "[ST]", "[SE]", "[HO]", "[L1]", "[R1]"
-    };
-    static const char* const kGlyphs[13] = {
-        "\xA4", "\xBA", "\x89", "\x7F", "\x86", "\x87", "\xAB", "\xBB", "\xA7", "\xB1", "\xB6", "\xF7", "\xAC"
-    };
-    for (s32 i = 0; i < 13; i++) {
-        while (String_ReplaceFirst(line, kTags[i], kGlyphs[i]) != 0) {}
-    }
-    while (String_ReplaceFirst(line, "[NBSP]", "\xA0") != 0) {}
-    while (String_ReplaceFirst(line, "$nonbreakingspace", "\xA0") != 0) {}
-    while (String_ReplaceFirst(line, "\\n", "\n") != 0) {}
-}
 
 // 0x801F1A48
 // Bounding box of four points (x,y,z triples at +0x1C, +0x28, +0x34, +0x40): writes the center to

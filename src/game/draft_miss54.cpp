@@ -17,14 +17,7 @@ void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int
 
 void SegmentPath_GetPointAt(f32* out, void* a, f32 t);   // 0x8010B200
 
-extern u8 gScriptCtx[];               // 0x803C4298
-
 void Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);   // 0x800690D4 (base ctor)
-void fn_8007A394(u8* a);                // 0x8007A394 (writes the fields at +0, +4, +8, +0x1C, +0x20)
-u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);   // 0x8015EC9C (stub, returns tbl)
-u8* SpikeRecognizer_Construct(u8* p, s32 a4);         // 0x801F9544
-extern u8 lbl_8035AED8[];               // 0x8035AED8 (vtable)
-extern u8 lbl_8040D500[];               // 0x8040D500
 
 void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
@@ -69,38 +62,6 @@ void Token_UpdateMove(u8* arg0, f32 dt) {
         *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
         *(u32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
     }
-}
-
-// 0x8007AFC4
-// Constructor: base ctor, vtable, then caches 14 float parameters from the lbl_8040D500
-// table (the lookups are stubs that return the table itself).
-void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
-    *(void**)arg0 = lbl_8035AED8;
-    fn_8007A394(arg0 + 0x264);
-    *(s32*)(arg0 + 0x29C) = 0;
-    *(f32*)(arg0 + 0x298) = 0.0f;
-    SpikeRecognizer_Construct(arg0 + 0x2A0, *(s32*)(gScriptCtx + 0x38));
-    u8* t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
-    *(f32*)(arg0 + 0x358) = *(f32*)(t + 0x60);
-    *(f32*)(arg0 + 0x35C) = *(f32*)(t + 0x64);
-    *(f32*)(arg0 + 0x360) = *(f32*)(t + 0x68);
-    *(f32*)(arg0 + 0x364) = *(f32*)(t + 0x6C);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
-    *(f32*)(arg0 + 0x368) = *(f32*)(t + 0x70);
-    *(f32*)(arg0 + 0x36C) = *(f32*)(t + 0x74);
-    *(f32*)(arg0 + 0x370) = *(f32*)(t + 0x78);
-    *(f32*)(arg0 + 0x374) = *(f32*)(t + 0x7C);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
-    *(f32*)(arg0 + 0x378) = *(f32*)(t + 0x80);
-    *(f32*)(arg0 + 0x37C) = *(f32*)(t + 0x84);
-    *(f32*)(arg0 + 0x380) = *(f32*)(t + 0x88);
-    *(f32*)(arg0 + 0x384) = *(f32*)(t + 0x8C);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
-    *(f32*)(arg0 + 0x388) = *(f32*)(t + 0x24);
-    t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
-    *(f32*)(arg0 + 0x38C) = *(f32*)(t + 0x1C);
-    return arg0;
 }
 
 // 0x800995AC

@@ -3,8 +3,6 @@
 #include "types.h"
 #include "game/part.h"
 
-extern u8* gQueuedBeamRecords;                // 0x805FB830 (list of queued beam records)
-
 extern u8 gInputLock[];               // 0x8047C7D8
 
 extern f32 lbl_805FE2C8;                // float constant (zero)
@@ -14,8 +12,6 @@ extern f32 lbl_805FE33C;                // float constant (lower clamp)
 extern "C" {
 void*  ChoiceDestroy(void* c, s32 del);
 void   ChoiceInit(u8* c);
-
-void*  MemAllocDefault(u32 size);
 
 s32    fn_801B41F0(u8* a, u8* b);
 void   DebugActionSelectionMenu(u8* inner);
@@ -27,8 +23,6 @@ void   DebugActionMenu_Close(u8* inner);
 void   WeldingMeter_TallyCells(s32 dst, u8* src, s32 cur, s32 delta);
 void   SelectionCallback_SetChoice(u8* p, u8* choice);
 f64    fn_8033ED6C(f64 x);
-u8*    NodePool_Construct(void* p, s32 a4, s32 a5, s32 a6, s32 a7);
-void*  NodePool_AllocItem(void* p);
 
 }
 
@@ -118,31 +112,6 @@ s32 fn_80187704(u8* table, s32 idx) {
     *(s16*)(table + 0x1A) = prevB;
     *(s16*)(table + 0x18) = (s16)slot;
     return slot;
-}
-
-// 0x801D87B4
-// Queues one beam record (from, dir, colour, a, len, radius) on gQueuedBeamRecords, creating the
-// list on first use. The view argument is not read by the function.
-void Beam_Queue(u8* view, f32* from, f32* dir, u32 colour, s32 a, f32 len, f32 radius) {
-    if (gQueuedBeamRecords == NULL) {
-        gQueuedBeamRecords = (u8*)MemAllocDefault(0x2C);
-        if (gQueuedBeamRecords != NULL) {
-            NodePool_Construct(gQueuedBeamRecords, 0x28, 4, 8, 1);
-        }
-    }
-    u8* p = (u8*)NodePool_AllocItem(gQueuedBeamRecords);
-    if (p != NULL) {
-        *(f32*)(p + 0x0) = from[0];
-        *(f32*)(p + 0x4) = from[1];
-        *(f32*)(p + 0x8) = from[2];
-        *(f32*)(p + 0xC) = dir[0];
-        *(f32*)(p + 0x10) = dir[1];
-        *(f32*)(p + 0x14) = dir[2];
-        *(f32*)(p + 0x18) = len;
-        *(f32*)(p + 0x1C) = radius;
-        *(u32*)(p + 0x20) = colour;
-        *(u8*)(p + 0x24) = (u8)a;
-    }
 }
 
 // 0x8003FA08

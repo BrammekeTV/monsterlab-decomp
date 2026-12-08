@@ -34,7 +34,6 @@ void Stitching_Flicker_Update(u8* p, f32 x);
 void* Stitching_FindCamera(void);
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);
 
-void TiltDetector_SetReferenceVector(u8* p, f32* v);
 s32  fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);
 void fn_801F59A4(u8* a3);
 u8*  fn_801F59B0(u8* p, s32 del);
@@ -52,8 +51,7 @@ extern f32 lbl_805FE598;
 extern f32 lbl_805FE5A8;
 
 extern f32 lbl_80600130;
-extern f32 lbl_80600150;
-extern f32 lbl_80600154;
+
 extern f32 lbl_80600158;
 extern f32 lbl_8060015C;
 extern f32 lbl_80600160;
@@ -268,40 +266,6 @@ void fn_801F5830(void) {
     lbl_805FB960 = -1;
     *(u8*)(b + 0x1E4B8 + 0x94) = 0;
     *(s32*)(b + 0x1E4B8 + 0x98) = 0;
-}
-
-// 0x801F6A10
-// Normalises the vector at arg1 and, if it is nearly perpendicular to the axis at +0xA8..+0xB0,
-// stores the cross product of the (rotated) axis with it at +0xB4..+0xBC.
-void PlanarTiltDetector_SetReferenceVector(u8* arg0, u8* arg1) {
-    f32 vx = *(f32*)(arg1 + 0x0);
-    f32 vy = *(f32*)(arg1 + 0x4);
-    f32 vz = *(f32*)(arg1 + 0x8);
-    f32 len2 = (vz * vz) + ((vx * vx) + (vy * vy));
-    f32 n[3];
-    if (lbl_80600130 == len2) {
-        n[0] = lbl_80600130;
-        n[1] = lbl_80600130;
-        n[2] = lbl_80600130;
-    } else {
-        f32 r = 1.0f / sqrtf(len2);
-        n[0] = vx * r;
-        n[1] = vy * r;
-        n[2] = vz * r;
-    }
-    f32 dot = (n[2] * *(f32*)(arg0 + 0xB0)) + ((n[0] * *(f32*)(arg0 + 0xA8)) + (n[1] * *(f32*)(arg0 + 0xAC)));
-    if (dot > lbl_80600150 && dot < lbl_80600154) {
-        TiltDetector_SetReferenceVector(arg0, n);
-        f32 ac = *(f32*)(arg0 + 0xAC);
-        f32 a98 = *(f32*)(arg0 + 0x98);
-        f32 a90 = *(f32*)(arg0 + 0x90);
-        f32 b0 = *(f32*)(arg0 + 0xB0);
-        f32 a94 = *(f32*)(arg0 + 0x94);
-        f32 a8 = *(f32*)(arg0 + 0xA8);
-        *(f32*)(arg0 + 0xB4) = (ac * a98) - (b0 * a94);
-        *(f32*)(arg0 + 0xB8) = (b0 * a90) - (a8 * a98);
-        *(f32*)(arg0 + 0xBC) = (a8 * a94) - (ac * a90);
-    }
 }
 
 // 0x801F6EC4

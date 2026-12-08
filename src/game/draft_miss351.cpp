@@ -18,8 +18,7 @@ extern u8     lbl_80415470[];        // 0x80415470 (records of 0x21 * 0x30 bytes
 extern f32    lbl_805FFA38;          // 0x805FFA38
 extern f32    lbl_805FFA40;          // 0x805FFA40
 extern void*  lbl_805FB6A0;          // 0x805FB6A0 (list head)
-extern void*  gSubtitleTable;          // 0x805FB704 (sorted float table, 0x10-byte records)
-extern s32    gSubtitleCount;          // 0x805FB708 (table count)
+
 }
 
 extern "C" {
@@ -86,31 +85,6 @@ u8* fn_801BC910(void) {
         }
     }
     return NULL;
-}
-
-// 0x801C6564
-// Binary search over the 0x10-byte records at gSubtitleTable (count gSubtitleCount). Returns the index
-// whose key range (float +0 .. float +4) contains key, or -1.
-s32 Subtitles_FindIndexAtTime(f32 key) {
-    u8* tbl = (u8*)gSubtitleTable;
-    s32 count = gSubtitleCount;
-    s32 lo = -1;
-    s32 hi = count;
-    while (hi - lo > 1) {
-        s32 mid = (hi + lo) >> 1;
-        f32 v = *(f32*)(tbl + mid * 16 + 0x4);
-        if (key <= v) {
-            hi = mid;
-        } else {
-            lo = mid;
-        }
-    }
-    if (hi < 0 || hi >= count) return -1;
-    f32 v0 = *(f32*)(tbl + hi * 16);
-    if (!(v0 <= key)) return -1;
-    f32 v4 = *(f32*)(tbl + hi * 16 + 0x4);
-    if (v4 >= key) return hi;
-    return -1;
 }
 
 // 0x801EB858

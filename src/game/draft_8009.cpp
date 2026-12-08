@@ -10,16 +10,10 @@ extern "C" {
 typedef f32 (*VGetScoreFn)(void* obj);                      // vtable +0x64: current score (<= 0 means lost)
 
 extern "C" {
-s32   AnimSetFindClip(void* set, s32 anim);                                       // 0x801AC2FC
 
-void  PropPlayAnim(void* prop, int a, int b, BOOL once);
 u32   RandomU32(void);                                                            // 0x80143460
 
-void  RobotEvolutionDoor_SendClose(u8* p, s32 a);                                                  // 0x80091F28
-
 void  RobotEvolutionRobot_SetTexture(u8* p, void* tex, f32* color, s32 flag);                        // 0x800925C0
-
-void  fn_80092C40(u8* p, s32 a);                                                  // 0x80092C40
 
 BOOL  fn_80216C80(u8* lab, s32 level);                                            // 0x80216C80
 f32   fn_802170E8(u8* lab, s32 level);                                            // 0x802170E8
@@ -30,46 +24,6 @@ static const u32 kEventStart       = 0xC608C842u;
 static const u32 kEventLose        = 0x117741C3u;
 
 extern "C" {
-
-// 0x80090154
-// Resets the three slots and event targets (mode 1), then plays the intro clip on the prop.
-void RobotEvolution_BeginSuccess(u8* p) {
-    u8* a = p + 0xA8;
-    u8* b = p + 0x1F8;
-    *(f32*)(p + 0x8C) = 0.0f;
-    for (s32 i = 0; i < 3; i++) {
-        fn_80092C40(a, 1);
-        RobotEvolutionDoor_SendClose(b, 1);
-        a += 0x48;
-        b += 0x14;
-    }
-    u8* prop = *(u8**)(p + 0xA4);
-    u8* x = *(u8**)(prop + 0x9C);
-    if (x != NULL) {
-        u8* set = *(u8**)(x + 0x48);
-        if (set != NULL) PropPlayAnim(prop, AnimSetFindClip(set, (s32)0xCD668510u), 0, TRUE);
-    }
-}
-
-// 0x80090248
-// Same as RobotEvolution_BeginSuccess but with mode 0.
-void RobotEvolution_BeginFailure(u8* p) {
-    u8* a = p + 0xA8;
-    u8* b = p + 0x1F8;
-    *(f32*)(p + 0x8C) = 0.0f;
-    for (s32 i = 0; i < 3; i++) {
-        fn_80092C40(a, 0);
-        RobotEvolutionDoor_SendClose(b, 0);
-        a += 0x48;
-        b += 0x14;
-    }
-    u8* prop = *(u8**)(p + 0xA4);
-    u8* x = *(u8**)(prop + 0x9C);
-    if (x != NULL) {
-        u8* set = *(u8**)(x + 0x48);
-        if (set != NULL) PropPlayAnim(prop, AnimSetFindClip(set, (s32)0xCD668510u), 0, TRUE);
-    }
-}
 
 // 0x80091950
 // Starts the round: ends it at once if the level exceeds the lab's limit, picks the round time and

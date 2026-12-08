@@ -100,53 +100,6 @@ void fn_802005EC(u8* p, u32 hash, s32 idx) {
     }
 }
 
-// Direction/slot picker on a table of candidate vectors (count +0x1E0, vectors at +0xA8 with 0xC
-// stride, scores at +0x40C). Writes to out the vector with the highest score that is above -1 and
-// below a limit. depth 0: the limit is 1e10 (no restriction). depth > 0: the limit is the score of
-// the vector the previous depth-1 call returned (falling back to the depth 0 result when that was
-// the zero vector, -1 if it is not in the table). The zero-vector normalisations the original
-// computes from constant zeros are folded to 0.
-// 0x801F916C
-void MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* obj, s32 depth) {
-    f32 limit;
-    if (depth == 0) {
-        limit = 1e10f;
-    } else {
-        f32 v[3];
-        MultidirectionalSpikeRecognizer_PickDirection(v, obj, depth - 1);
-        f32 w[3];
-        w[0] = v[0];
-        w[1] = v[1];
-        w[2] = v[2];
-        if (v[0] == 0.0f && v[1] == 0.0f && v[2] == 0.0f) {
-            MultidirectionalSpikeRecognizer_PickDirection(w, obj, 0);
-        }
-        limit = -1.0f;
-        s32 n = *(s32*)(obj + 0x1E0);
-        for (s32 i = 0; i < n; i++) {
-            u8* e = obj + 0xA8 + i * 0xC;
-            if (w[0] == *(f32*)(e + 0x0) && w[1] == *(f32*)(e + 0x4) && w[2] == *(f32*)(e + 0x8)) {
-                limit = *(f32*)(obj + 0x40C + i * 4);
-                break;
-            }
-        }
-    }
-    out[0] = 0.0f;
-    out[1] = 0.0f;
-    out[2] = 0.0f;
-    f32 best = -1.0f;
-    for (s32 i = 0; i < *(s32*)(obj + 0x1E0); i++) {
-        f32 d = *(f32*)(obj + 0x40C + i * 4);
-        if (!(d >= limit) && !(d <= best)) {
-            u8* e = obj + 0xA8 + i * 0xC;
-            best = d;
-            out[0] = *(f32*)(e + 0x0);
-            out[1] = *(f32*)(e + 0x4);
-            out[2] = *(f32*)(e + 0x8);
-        }
-    }
-}
-
 // Ray vs sphere: sphere centre a, ray origin b, direction c, radius r. *n = number of hits
 // (0, 1 or 2) with ray parameters in dist[] (if non-null) and hit points in pos[] (if non-null,
 // 3 floats each). Only hits with t >= 0 count. Returns 1 if any.

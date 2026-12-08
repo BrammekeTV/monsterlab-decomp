@@ -890,3 +890,168 @@ void* ReactorHeartGetMagnetLight(void* a3) { return *(void**)((u8*)a3 + 0x26C); 
 
 // 0x80099A9C
 void ReactorHeartUpdateTimer(void* a3) { *(f32*)((u8*)a3 + 0x270) = *(f32*)((u8*)a3 + 0x270) + *(f32*)(gWorldState + 12); }
+
+extern "C" {
+u8*   ExperimentBase_Construct(u8* self, s32 n);                                   // 0x8006FA74
+
+void  fn_80075264(u8* a3, s32 a4);                                    // 0x80075264
+
+void  ReactorLeak_Init(u8* self);                                          // 0x800943CC
+
+void  fn_80097574(u8* p);                                             // 0x80097574
+
+u8* PlanarTiltDetector_Construct(u8* arg0, s32 arg1);                                      // 0x801F6848
+
+u8*   SpikeRecognizer_Construct(u8* p, s32 a4);                                     // 0x801F9544
+
+void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+
+extern u8  gScriptCtx[];        // 0x803C4298 (+0x38 = controller)
+
+void  StickRead(s32 channel, f32* x, f32* y);                  // 0x80147704
+
+extern f32 lbl_805FDB90;
+}
+
+typedef void (*VoidSelfIntFn)(u8* self, s32 a);
+
+extern "C" {
+// 0x800940BC
+// Constructor for an experiment object (vtable lbl_8035C208): base setup, two controller-bound
+// sub-objects (+0x1E0, +0x294), a random float at +0x368 in [0,1), an array of 27 at +0x384 and a
+// zeroed block (+0x9C..+0x1D7).
+u8* ReactorLeak_Construct(u8* arg0) {
+    ExperimentBase_Construct(arg0, 5);
+    *(void**)(arg0 + 0x4) = (void*)lbl_8035C208;
+    *(s32*)(arg0 + 0x90) = 0;
+    *(s32*)(arg0 + 0x94) = 0;
+    *(s32*)(arg0 + 0x98) = 0;
+    *(s32*)(arg0 + 0x1B4) = 0;
+    *(s32*)(arg0 + 0x1D8) = 0;
+    *(s32*)(arg0 + 0x1DC) = 0;
+    SpikeRecognizer_Construct(arg0 + 0x1E0, *(s32*)(gScriptCtx + 0x38));
+    PlanarTiltDetector_Construct(arg0 + 0x294, *(s32*)(gScriptCtx + 0x38));
+    *(f32*)(arg0 + 0x358) = 0.0f;
+    *(f32*)(arg0 + 0x35C) = 0.0f;
+    *(f32*)(arg0 + 0x360) = 0.0f;
+    *(f32*)(arg0 + 0x364) = 0.0f;
+    u32 rnd = RandomU32();
+    *(f32*)(arg0 + 0x36C) = 0.0f;
+    *(u8*)(arg0 + 0x370) = 0;
+    *(f32*)(arg0 + 0x374) = 0.0f;
+    *(f32*)(arg0 + 0x378) = 0.0f;
+    *(f32*)(arg0 + 0x368) = 2.3283064e-10f * (f32)rnd;
+    *(s32*)(arg0 + 0x37C) = 0;
+    __construct_array(arg0 + 0x384, (void (*)(void))fn_80097574, (void (*)(void))fn_80097590, 0x20, 0x1B);
+    for (s32 o = 0x9C; o < 0x1D8; o += 4) *(s32*)(arg0 + o) = 0;
+    ReactorLeak_Init(arg0);
+    fn_80075264(arg0, 0x3A3);
+    *(s32*)(arg0 + 0x8) = 0xFB9;
+    *(s32*)(arg0 + 0xC) = 0xFBA;
+    *(u32*)(arg0 + 0x30) = 0xBA036DE3u;
+    *(u32*)(arg0 + 0x34) = 0x230A3C59u;
+    return arg0;
+}
+}
+
+// 0x80094F98
+extern "C" f32 ReactorLeak_GetScore(u8* a3) {
+    return *(f32*)(a3 + 0x35C);
+}
+
+extern "C" {
+// 0x80095160
+// Sends the "done" event to the object at +0x90, then to every object in the list at +0x9C
+// (count at +0x1B4) and to the one at +0x94. Each target is updated under a scoped lock.
+void ReactorLeak_OnGameplayEnter(u8* arg0) {
+    u8* a = *(u8**)(arg0 + 0x90);
+    if (a != NULL) {
+        ScopedLock lock;
+        ScopedLockCtor(&lock);
+        (*(VoidSelfIntFn*)(*(u8**)a + 0x14))(a, 1);
+        ScopedLockDtor(&lock, -1);
+        EventSend(gEventMgr, *(u8**)(arg0 + 0x90), NULL, 0x437B3D65u, 0, 0, 1, 0);
+    }
+
+    s32 count = *(s32*)(arg0 + 0x1B4);
+    for (s32 i = 0; i < count; i++) {
+        u8* o = *(u8**)(arg0 + 4 * i + 0x9C);
+        if (o != NULL) {
+            ScopedLock lock;
+            ScopedLockCtor(&lock);
+            (*(VoidSelfIntFn*)(*(u8**)o + 0x14))(o, 1);
+            ScopedLockDtor(&lock, -1);
+            EventSend(gEventMgr, o, NULL, 0x437B3D65u, 0, 0, 1, 0);
+        }
+    }
+
+    u8* b = *(u8**)(arg0 + 0x94);
+    if (b != NULL) {
+        ScopedLock lock;
+        ScopedLockCtor(&lock);
+        (*(VoidSelfIntFn*)(*(u8**)b + 0x14))(b, 1);
+        ScopedLockDtor(&lock, -1);
+        EventSend(gEventMgr, *(u8**)(arg0 + 0x94), NULL, 0x437B3D65u, 0, 0, 1, 0);
+    }
+}
+
+// 0x8009588C
+// Broadcasts event 0xC608C842 to the slot objects and clears the float at +0x8C.
+void ReactorLeak_BeginSuccess(u8* arg0) {
+    BroadcastSlotEvents(arg0, 0xC608C842U);
+    *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
+}
+
+// 0x80095A3C
+// Broadcasts event 0x117741C3 to the slot objects and clears the float at +0x8C.
+void ReactorLeak_BeginFailure(u8* arg0) {
+    BroadcastSlotEvents(arg0, 0x117741C3U);
+    *(f32*)(arg0 + 0x8C) = lbl_805FDB28;
+}
+
+// Shared stick/timer step: runs when the lock-flag at +0x270 is set (stick held),
+// re-arms the timers and clears the active state when no target is set.
+// 0x8009677C
+void ReactorLeak_UpdateStickTimers(u8* p, f32 dt) {
+    u8* sub = *(u8**)(p + 0x90);
+    s32 ch;
+    f32 stickX;
+    f32 stickY;
+    u8* o;
+    ScopedLock lk;
+
+    (void)dt;
+    if (*(s32*)(sub + 0x268) != 0) {
+        *(u8*)(p + 0x354) = 0;
+        *(f32*)(p + 0x8C) = lbl_805FDB28;
+        o = *(u8**)(p + 0x98);
+        ScopedLockCtor(&lk);
+        (*(void (**)(void*, s32))(*(u8**)o + 0x18))(o, 1);
+        ScopedLockDtor(&lk, -1);
+        return;
+    }
+    // Stick values are read but not used by this step.
+    stickX = lbl_805FDB28;
+    stickY = lbl_805FDB28;
+    ch = *(s32*)(gScriptCtx + 0x38);
+    StickRead(ch * 16 + 0xE, &stickX, &stickY);
+    if (*(u8*)(p + 0x270) != 0) {
+        f32 v = *(f32*)(p + 0x274);
+        if (v > lbl_805FDB28) {
+            *(f32*)(p + 0x1E8) = v;
+        }
+    }
+    if (*(u8*)(p + 0x270) != 0 && *(u8**)(p + 0x1D8) != NULL) {
+        *(f32*)(p + 0x374) = lbl_805FDB38;
+        *(f32*)(*(u8**)(p + 0x90) + 0x274) = lbl_805FDB90;
+    }
+    if (*(u8**)(p + 0x1D8) == NULL) {
+        o = *(u8**)(p + 0x98);
+        ScopedLockCtor(&lk);
+        (*(void (**)(void*, s32))(*(u8**)o + 0x18))(o, 1);
+        ScopedLockDtor(&lk, -1);
+        *(u8*)(p + 0x354) = 0;
+        *(f32*)(p + 0x8C) = lbl_805FDB28;
+    }
+}
+}

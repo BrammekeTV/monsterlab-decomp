@@ -22,12 +22,6 @@ extern "C++" {
 
 extern "C" {
 
-// 0x801035C8
-// True when the entity's altitude (+0x7D4) is below the given height.
-s32 AltitudeLessThan(u32 /*0x2F*/ a0, f32 a1) {
-    return *(f32*)((u8*)(uintptr_t)a0 + 0x7D4) < a1;
-}
-
 // 0x8008345C
 // Bounce state update: clears the timer at +0x2B8 and runs the shared brain chunk update with dt.
 void BrainChunkUpdateBounce(u32 /*0x56*/ a0) {

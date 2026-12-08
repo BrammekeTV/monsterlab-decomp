@@ -14,18 +14,12 @@ u8*      RenderObjectWorld_FromLightList(u8* a);                                
 void     RenderObjectWorld_RemoveLight(u8* a, u8* b);                          // 0x80184590
 
 extern u8   gSaveSystem[];
-extern u8   gFaderColor[];
+
 extern u8   lbl_8047D348[];
 extern void* gCurrentCamera;
-extern u8   gFaderInitialized;
-extern f32  gFaderElapsed;
-extern u8   lbl_805FB7FC;
+
 extern u8   lbl_805FB810;
-extern u8   gFaderMode;
-extern f32  gFaderDuration;
-extern f32  lbl_805FFEA8;
-extern f32  lbl_805FFEAC;
-extern f32  lbl_805FFEB0;
+
 extern u8   lbl_805FB874[];
 extern u8   lbl_805FB878[];
 extern s32  lbl_805FB970;
@@ -103,52 +97,6 @@ s32 fn_801AA79C(u8* dst, u8* src) {
     *(u8*)(dst + 0x0) = 0;
     *(s32*)(dst + 0x4) = *(s32*)(src + 0x4);
     return 0;
-}
-
-// 0x801D5F98
-// Advances the fader timer by dt (capped at gFaderDuration) and writes the clamped, optionally
-// inverted, fade factor to gFaderColor +0xC.
-void Fader_Update(f32 dt) {
-    f32 v;
-    f32 t;
-    f32 f;
-
-    if (gFaderInitialized == 0) {
-        return;
-    }
-    if (lbl_805FB7FC == 1) {
-        return;
-    }
-    v = gFaderElapsed + dt;
-    gFaderElapsed = v;
-    if (v > gFaderDuration) {
-        v = gFaderDuration;
-        gFaderElapsed = gFaderDuration;
-    }
-    f = lbl_805FFEAC;
-    if (gFaderDuration > lbl_805FFEB0) {
-        t = v / gFaderDuration;
-        if (t < lbl_805FFEA8) {
-            f = lbl_805FFEA8;
-        } else if (t > lbl_805FFEAC) {
-            f = lbl_805FFEAC;
-        } else {
-            f = t;
-        }
-    }
-    if (gFaderMode == 1) {
-        f = lbl_805FFEAC - f;
-    }
-    *(f32*)(gFaderColor + 0xC) = f;
-}
-
-// 0x801D65CC
-// Copies the four floats of gFaderColor into out.
-void Fader_GetColor(u8* out) {
-    *(f32*)(out + 0x0) = *(f32*)(gFaderColor + 0x0);
-    *(f32*)(out + 0x4) = *(f32*)(gFaderColor + 0x4);
-    *(f32*)(out + 0x8) = *(f32*)(gFaderColor + 0x8);
-    *(f32*)(out + 0xC) = *(f32*)(gFaderColor + 0xC);
 }
 
 // 0x801D6D78

@@ -167,3 +167,85 @@ u8* FSM_FindGlobalTransition(u8* base, s32 sub, s32 id) {
     return NULL;
 }
 }
+
+extern "C" {
+s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (returns r3)
+
+extern void* gStringTable2;                                        // 0x805FB90C
+
+void operator_delete(void* p);                                   // 0x801D426C
+}
+
+// Resolves a packed action word: type 3 indexes the context's table (ctx+0x54), others pass through.
+static u32 ResolveActionWord(u32 word, u8* ctx) {
+    if (((word >> 27) & 0xF) != 3) {
+        return word;
+    }
+    u32* table = *(u32**)(ctx + 0x54);
+    u32 idx = word & 0x3FFFF;
+    if (table != NULL && idx < table[0]) {
+        return table[idx + 1];
+    }
+    return 0x3FFFF;
+}
+
+// Points gStringTable2 at the context's first sub-object, then fires the resolved action.
+static s32 FireActionWord(u32 word, u8* ctx) {
+    gStringTable2 = *(void**)(*(u8**)ctx + 0xC);
+    u32 action = ResolveActionWord(word, ctx);
+    return TriggerDoAction(&action, *(void**)(ctx + 0x10), NULL);
+}
+
+extern "C" {
+// 0x801BC098
+// Fires the action packed in state's word +0x10 when its type field is non-zero.
+void FSMState_Update(u8* state, u8* hud) {
+    u32 word = *(u32*)(state + 0x10);
+    if (((word >> 27) & 0xF) != 0) {
+        FireActionWord(word, hud);
+    }
+}
+
+// 0x801BC1C0
+// Looks up id in the table at +0x20 (count at +0x2C, 0xC-byte entries, key at +0)
+// and returns that entry's value at +8, or NULL if not found.
+u8* FSMState_FindTransition(u8* p, s32 id) {
+    s32 count = *(s32*)(p + 0x2C);
+    s32 i;
+    for (i = 0; i < count; i++) {
+        u8* arr = *(u8**)(p + 0x20);
+        if ((u32)id == *(u32*)(arr + i * 0xC)) {
+            return *(u8**)(arr + i * 0xC + 0x8);
+        }
+    }
+    return NULL;
+}
+
+// 0x801BC350
+// If state+0x14 is set, stores a pointer into the list entry selected by hud+8 (NULL if
+// none); otherwise fires the action packed in state+0xC when its type field is non-zero.
+void FSMState_Enter(u8* arg0, u8* arg1) {
+    if (*(s32*)(arg0 + 0x14) != 0) {
+        s32 idx = *(s32*)(arg1 + 0x8);
+        u8* result = NULL;
+        if (idx > -1) {
+            result = *(u8**)(*(u8**)arg1) + idx * 0x30;
+        }
+        *(u8**)(arg0 + 0x4) = result;
+        return;
+    }
+    u32 word = *(u32*)(arg0 + 0xC);
+    if (((word >> 27) & 0xF) != 0) {
+        FireActionWord(word, arg1);
+    }
+}
+
+// 0x801BC7A8
+// Free the block if it exists and the delete flag asks for it; returns the pointer.
+u8* FSMState_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != 0 && arg1 > 0) {
+        operator_delete(arg0);
+    }
+    return arg0;
+}
+}

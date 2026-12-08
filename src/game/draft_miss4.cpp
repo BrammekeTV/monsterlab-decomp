@@ -18,7 +18,7 @@ extern "C" {
 
 void   ExplorationPromptClear(BOOL animate);                     // 0x80016EA0
 void   HudShowConversation(void* hud, s32 conversation);         // 0x8001B0B8
-u32    OSGetTick(void);                                          // 0x8023D494
+
 void   ScreenSetsActivate(void* sets, u32 hash);                 // 0x8018D70C
 void*  ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
@@ -26,7 +26,6 @@ void   UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
 void*  UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 
 s32    WorldGetPhase(void* world);                               // 0x800D83A8
-BOOL   ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 
 void PathSetNodeLoopEffect(u8* arg0, s32 arg1);                              // 0x800D5C48
 void   EventTargetList_FireNext(void);                                        // 0x80126808
@@ -34,19 +33,12 @@ s32    PadRegRead(u8* table, s32 idx);                          // 0x801478C8
 
 void   fn_8018DEF4(void* sets);                                  // 0x8018DEF4
 
-void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                           // 0x801C83AC
-
 void   NodePool_Grow(u8* pool);                                    // 0x801EBAB8 (pool: build the free list)
 
 }
 
 extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
-
-extern u8   gWorldState[];               // 0x803E6D00
-extern "C++" s32   gZoneResourceSize;    // 0x805FB94C
-
-extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
 
 extern const char gDebugMenuLabelFormat[];        // 0x805F9558 ("%s: %s")
 extern u8   gConversationStarted[];              // 0x805FB0E0 (byte flag: set when a conversation starts)
@@ -57,9 +49,7 @@ extern u8*  gPadRegTable;                // 0x805FB490 (current register table)
 extern u8*  gPadRegTableSpare;                // 0x805FB494 (spare register table)
 
 extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
-extern s32  gHomeButtonIconFadeState;                // 0x805FBA70 (fade state 0..3)
-extern u32  gHomeButtonIconFadeStart;                // 0x805FBA74 (fade state start tick)
-extern u8   gHomeButtonIconFade;                // 0x805FBA7C (fade alpha)
+
 extern u8*  gSaveSystem;                // 0x805FBBE0 (save block pointer)
 extern f32  lbl_805FF084;                // 0x805FF084 (float constant)
 
@@ -232,87 +222,10 @@ void* NodePool_AllocItem(void* p) {
     return NULL;
 }
 
-// 0x801ECFA0
-// Releases the 8 effect handles of the given entry (0xC8-byte entries, base at +4, count at +0):
-// each non-null handle at +0x88 is returned to the effect manager and the slots cleared.
-void AttachedEffects_ReleaseRecord(u8* arg0, s32 arg1) {
-    if (arg1 >= 0 && arg1 < *(s32*)arg0) {
-        s32 base = arg1 * 0xC8;
-        s32 off = 0;
-        for (s32 i = 0; i < 8; i++) {
-            u8* h = *(u8**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x88);
-            if (h != NULL) {
-                ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, h);
-                *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x88) = NULL;
-                *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0x68) = NULL;
-                *(void**)(*(u8**)(arg0 + 0x4) + (off + base) + 0xA8) = NULL;
-            }
-            off += 4;
-        }
-    }
-}
-
-// 0x801ED6E4
-// Resolves a packed zone/index reference (kind in the low nibble of byte 0, kind 5 carries zone in
-// byte 1 and index in the low byte of the halfword at +2) to the pointer in the zone's table.
-u8* NodeRef_GetZoneObject(u8* arg0) {
-    u32 kind = 1;
-    u8 index = 0;
-    u8 zone = 0;
-    // The reference word is read as a whole so the code does not depend on byte order.
-    u32 w = NodeRefWord(arg0);
-    kind = NodeRefKind(w);
-    if (kind == 5) {
-        u16 h = NodeRefHalf2(w);
-        zone = NodeRefByte1(w);
-        index = (u8)h;
-    }
-    if (ZoneIsLoaded(gWorldState, (s32)zone) != 0) {
-        u8* z = *(u8**)(*(u8**)gWorldState + 0x1A4) + zone * gZoneResourceSize;
-        return *(u8**)(*(u8**)(z + 0xA8) + ((u32)index << 2));
-    }
-    return NULL;
-}
-
 // 0x801F5714
 // Clears bits in the flag word.
 void StatusFlags_Clear(u32 mask) {
     lbl_805FB9DC &= ~mask;
-}
-
-// 0x801FC0A0
-// Screen fade timer: state 1 fades the alpha in over 250 ms, state 2 holds for 1000 ms, state 3
-// fades out over 250 ms (alpha is a byte; time in ms since the state started).
-void HomeButtonIcon_UpdateFade(void) {
-    if (gHomeButtonIconFadeState == 0) {
-        return;
-    }
-    u32 ticks = OSGetTick() - gHomeButtonIconFadeStart;
-    f32 t = (f32)(ticks / (OS_TIMER_CLOCK / 1000));
-    switch (gHomeButtonIconFadeState) {
-    case 1:
-        gHomeButtonIconFade = (u8)(s32)(255.9f * (t / 250.0f));     // lbl_806002E4 / lbl_806002E8
-        if (t >= 250.0f) {
-            gHomeButtonIconFadeStart = OSGetTick();
-            gHomeButtonIconFadeState = 2;
-            gHomeButtonIconFade = 0xFF;
-        }
-        break;
-    case 2:
-        gHomeButtonIconFade = 0xFF;
-        if (t >= 1000.0f) {                                   // lbl_806002EC
-            gHomeButtonIconFadeStart = OSGetTick();
-            gHomeButtonIconFadeState = 3;
-        }
-        break;
-    case 3:
-        gHomeButtonIconFade = (u8)(s32)(255.9f * ((250.0f - t) / 250.0f));
-        if (t >= 250.0f) {
-            gHomeButtonIconFade = 0;
-            gHomeButtonIconFadeState = 0;
-        }
-        break;
-    }
 }
 
 // 0x801B4308

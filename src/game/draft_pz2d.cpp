@@ -14,20 +14,7 @@ s32   fn_801B82A8(u8* p, u8* a4);                                 // 0x801B82A8
 u8*   SgModel_Alloc(s32 flag);                                      // 0x801724D4
 u8*   SgSkeleton_Clone(u8* src);                                       // 0x80174524
 void SgTransform_Init(u8* p);                                  // 0x80174AC4
-BOOL  PadButtonPressedEdge(s32 button);                                    // 0x80147554
-s32   PadChannelState_Get(s32 chan);                                      // 0x801481FC
-void  HomeMenu_RunLoop(void);                                          // 0x801FB624
-u32   fn_801FCA24(void);                                          // 0x801FCA24
-void  Audio_PauseForHomeMenu(void);                                          // 0x802030A8
 
-u8*   AccelerometerMotionRecognizer_Construct(u8* p, s32 a4);                                 // 0x801FA7CC
-
-extern s32  lbl_803861A8[];         // 0x803861A8 (3 columns x 4 rows of s32/f32 defaults)
-extern u8   lbl_803861D8[];         // 0x803861D8 (vtable)
-
-extern s32  gAudioOverride;           // 0x805FBA30
-extern void (*lbl_805FBA1C)(void);  // 0x805FBA1C
-extern s8   lbl_805FBA34;           // 0x805FBA34
 }
 extern "C++" u8* gSgMem;      // 0x805FB608: heap-like object; +0 alloc fn
 
@@ -62,61 +49,6 @@ u8* AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key) {
         }
     }
     return NULL;
-}
-
-// 0x801FB760
-// Home-button check: if any pad pressed the home button (0x108B + 0x1000*chan, or +0x1E on chan type 8),
-// pauses audio and rumble, runs the home menu loop (HomeMenu_RunLoop), then unpauses rumble.
-void HomeButton_Check(void) {
-    if (gAudioOverride != 0 || SysGetRequestedExitMode() != 0) return;
-    if (fn_801FCA24() != 0) return;
-    s32 pressed = 0;
-    s32 button = 0x108B;
-    for (s32 chan = 0; chan < 4; chan++) {
-        s32 type = PadChannelState_Get(chan);
-        if (type != 0 && PadButtonPressedEdge(button) != 0) pressed = 1;
-        if (type == 8 && PadButtonPressedEdge(button + 0x1E) != 0) pressed = 1;
-        button += 0x1000;
-    }
-    if (pressed == 0) return;
-    if (lbl_805FBA1C != NULL) lbl_805FBA1C();
-    Audio_PauseForHomeMenu();
-    for (s32 c = 0; c < 4; c++) PauseRumble(c);
-    lbl_805FBA34 = 1;
-    HomeMenu_RunLoop();
-    lbl_805FBA34 = 0;
-    for (s32 c = 0; c < 4; c++) UnpauseRumble(c);
-}
-
-// 0x801F7800
-// Constructor: base init, vtable, default floats at +0xAC..+0xC4, zeroes +0xF8..+0x120, and copies the
-// 4x3 default table lbl_803861A8 into +0xC8..+0xF4.
-u8* ThrowRecognizer_Construct(u8* p, s32 a4) {
-    AccelerometerMotionRecognizer_Construct(p, a4);
-    *(u8**)p = lbl_803861D8;
-    *(f32*)(p + 0xAC) = 0.5f;
-    *(f32*)(p + 0xB0) = 1.0f;
-    *(u8*)(p + 0xB4) = 0;
-    *(f32*)(p + 0xB8) = 0.2f;
-    *(f32*)(p + 0xBC) = 0.4f;
-    *(f32*)(p + 0xC0) = 0.25f;
-    *(f32*)(p + 0xC4) = 0.05f;
-    *(u8*)(p + 0xF8) = 0;
-    for (s32 off = 0xFC; off <= 0x120; off += 4) *(s32*)(p + off) = 0;
-    s32* t = lbl_803861A8;
-    *(s32*)(p + 0xC8) = t[0];
-    *(f32*)(p + 0xD4) = *(f32*)&t[3];
-    *(s32*)(p + 0xE0) = t[6];
-    *(f32*)(p + 0xEC) = *(f32*)&t[9];
-    *(s32*)(p + 0xCC) = t[1];
-    *(f32*)(p + 0xD8) = *(f32*)&t[4];
-    *(s32*)(p + 0xE4) = t[7];
-    *(f32*)(p + 0xF0) = *(f32*)&t[10];
-    *(s32*)(p + 0xD0) = t[2];
-    *(f32*)(p + 0xDC) = *(f32*)&t[5];
-    *(s32*)(p + 0xE8) = t[8];
-    *(f32*)(p + 0xF4) = *(f32*)&t[11];
-    return p;
 }
 
 // 0x801B8184

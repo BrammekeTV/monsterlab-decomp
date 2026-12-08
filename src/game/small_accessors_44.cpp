@@ -71,15 +71,6 @@ extern "C" void fn_8002B094(void) {}
 // 0x8002D6D4
 extern "C" void HighlightSelected(void) {}
 
-// 0x8002D6D8
-extern "C" void FieldRepairParticleOn(void) {}
-
-// 0x8002D6DC
-extern "C" void FieldRepairParticleUpdate(void) {}
-
-// 0x8002D6E0
-extern "C" void FieldRepairParticleOff(void) {}
-
 // 0x80030568
 extern "C" void fn_80030568(void) {}
 

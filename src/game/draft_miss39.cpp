@@ -20,7 +20,7 @@ extern StringTable* gStringTable2;   ORIG(0x805FB90C)
 extern u8*          gSaveSystem;     ORIG(0x805FBBE0)
 
 extern "C" {
-BOOL  SavePartTierOwned(u8* s, u32 part, s32 tier);   // 0x802241F0
+
 u8    fn_80112FFC(void);                              // 0x80112FFC
 u32   fn_80114E14(void);                              // 0x80114E14
 void* PartFormatSecondaryIconName(s32 index);                         // 0x80118A6C: texture of ingredient record `index`
@@ -46,28 +46,6 @@ static inline ScriptValue LookupText(s32 id) {
 }
 
 extern "C" {
-
-// 0x800F3E04
-// Does the part have an enhancement? On the recipe/parts screens the matching enhancement
-// entry only counts if the player owns the part at the screen's selected tier.
-s32 PartHasEnhancement(s32 a0) {
-    if (a0 >= 0 && a0 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a0);
-        s32 enhancement = def.unk20;
-        for (s32 i = 0; i < 0x9C; i++) {
-            u8* entry = *(u8**)(gGameDb->data + 0x6C18) + i * 0x24;
-            if (*(s32*)(entry + 0x20) != a0) continue;
-            if (CurrentScreen_Recipes() != 0) {
-                if (SavePartTierOwned(gSaveSystem, i, (u8)fn_80114E14()) == 0) return 0;
-            } else if (CurrentScreen_Parts() == 1) {
-                if (SavePartTierOwned(gSaveSystem, i, fn_80112FFC()) == 0) return 0;
-            }
-            if (enhancement != -1) return 1;
-        }
-    }
-    return 0;
-}
 
 // 0x800F3F80
 // Display name of the part's enhancement, or NULL if it has none.

@@ -3,10 +3,7 @@
 
 extern "C" {
 u32   StringHash(const char* s);                              // 0x801EB704
-void* MemAllocDefault(u32 size);                              // 0x801D4650
-void* ObjAlloc(u32 size);                                     // 0x801D4414
 
-u8*   SgModel_Clone(u8* p);                                     // 0x801725C8
 u32 fn_80184278(u8* p);                                     // 0x80184278 (returns a size, see report)
 
 s32 fn_801B8184(u8* p, u8* a4);                                      // 0x801B8184 (stored as callback)
@@ -14,8 +11,6 @@ void  fn_801C5444(u8* node, f32 dt);                          // 0x801C5444
 
 void  fn_801C9B60(u8* p, f32 dt);                             // 0x801C9B60
 void  ParticleEmitter_UpdateParticles(u8* node, u8* mgr, f32 dt);                           // 0x801CD790
-
-s32 RenderObjectModel_StepKeyTrack(u8* a, u8* b);                                      // 0x801DA34C (callback stored below)
 
 void  NodePool_FreeItem(void* list, void* item);                    // 0x801EBA20
 u32   strlen(const char* s);
@@ -94,41 +89,6 @@ void fn_801CE7FC(u8* p, f32 dt) {
     fn_801C9B60(p, dt);
     lbl_805FB750 = lbl_805FB750 + 1;
     if (lbl_805FB750 == 4) lbl_805FB750 = 0;
-}
-
-// 0x801DA5F4
-// Copies the object array of `src` (+0x54 count, +0x58 objects, +0x5C their +4 field) into `dst`:
-// allocates both arrays (mode 1: MemAllocDefault, mode 2: ObjAlloc), clones each object and hooks
-// RenderObjectModel_StepKeyTrack / dst into it. Calls virtual slot +0x10 of dst first.
-void RenderObjectModel_CopyTracks(u8* dst, u8* src, s32 mode) {
-    (*(void (**)(u8*))(*(u8**)dst + 0x10))(dst);
-    *(u32*)(dst + 0x8) |= 8;
-    s32 n = *(s32*)(src + 0x54);
-    if (n != 0) {
-        *(s32*)(dst + 0x54) = n;
-        if (mode == 1) {
-            *(void**)(dst + 0x58) = MemAllocDefault(n * 4);
-            *(void**)(dst + 0x5c) = MemAllocDefault(*(s32*)(dst + 0x54) * 4);
-        } else if (mode == 2) {
-            *(void**)(dst + 0x58) = ObjAlloc(n * 4);
-            *(void**)(dst + 0x5c) = ObjAlloc(*(s32*)(dst + 0x54) * 4);
-        }
-        for (s32 i = 0, off = 0; i < *(s32*)(dst + 0x54); i++, off += 4) {
-            *(u8**)(*(u8**)(dst + 0x58) + off) = NULL;
-            *(u8**)(*(u8**)(dst + 0x5c) + off) = NULL;
-        }
-        for (s32 i = 0, off = 0; i < *(s32*)(dst + 0x54); i++, off += 4) {
-            u8* obj = SgModel_Clone(*(u8**)(*(u8**)(src + 0x58) + off));
-            *(u8**)(*(u8**)(dst + 0x58) + off) = obj;
-            *(u8**)(*(u8**)(dst + 0x5c) + off) = *(u8**)(*(u8**)(*(u8**)(dst + 0x58) + off) + 0x4);
-            u8* o = *(u8**)(*(u8**)(dst + 0x58) + off);
-            *(void**)(o + 0x30) = (void*)RenderObjectModel_StepKeyTrack;
-            *(u8**)(o + 0x34) = dst;
-        }
-        if (*(s32*)(dst + 0x54) > 0) {
-            *(s32*)(dst + 0x4c) = *(s32*)(*(u8**)(*(u8**)(dst + 0x58)) + 0xb0);
-        }
-    }
 }
 
 // 0x80173568

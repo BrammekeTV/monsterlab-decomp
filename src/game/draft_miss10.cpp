@@ -18,20 +18,11 @@ void        NodePool_FreeItem(void* list, void* item);                          
 void        fn_801F5E48(void* a, s32 b);                                        // 0x801F5E48
 void        fn_801F5E4C(void* a, s32 b);                                        // 0x801F5E4C
 
-extern s32 gScreenHeight;           // 0x805F938C
-extern s32 gScreenWidth;            // 0x805F9388
 extern s32 gEffectHandlePool;            // 0x8040E260
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
-extern u8  gFaderColor[];          // 0x8047D248 (fader state)
+
 extern u32 lbl_804DD140[];          // 0x804DD140 (sorted queue, 10 entries)
 extern u8  lbl_804DD168[];          // 0x804DD168 (queue lock object)
-
-extern u8  gFaderMode;            // 0x805F9608 (fader mode)
-extern f32 gFaderDuration;            // 0x805F960C (fader duration)
-
-extern u8  gFaderInitialized;            // 0x805FB7F0 (fader initialized)
-extern f32 gFaderElapsed;            // 0x805FB7F4 (fader elapsed)
-extern u8  lbl_805FB7FC;            // 0x805FB7FC
 
 extern s32 gEventQueueCount;            // 0x805FB950 (queue count)
 extern s32 lbl_805FB954;            // 0x805FB954
@@ -195,92 +186,6 @@ void ParticleEffectMgr_DetachAll(u8* mgr) {
         }
         EffectItem_Detach(cur, mgr);
         cur = nextItem;
-    }
-}
-
-// 0x801D5D14
-// Starts a screen fade (mode 0 = out, 1 = in, duration f): resets the fader quad and computes the initial alpha.
-void Fader_Start(u8 mode, f32 dur) {
-    if (gFaderInitialized == 0 || gFaderMode != mode) {
-        u8* g = gFaderColor;
-        u8* q = g + 0x10;
-        u8* r = g + 0x70;
-        f32 w = (f32)gScreenWidth;
-        f32 h = (f32)gScreenHeight;
-        *(f32*)(r + 0x8) = 0.0f;
-        *(f32*)(g + 0x70) = 1.0f;
-        *(f32*)(r + 0xc) = 0.0f;
-        *(f32*)(r + 0x4) = 0.0f;
-        *(f32*)(r + 0x10) = 1.0f;
-        *(f32*)(r + 0x14) = 0.0f;
-        *(f32*)(r + 0x18) = 0.0f;
-        gFaderInitialized = 1;
-        gFaderMode = mode;
-        gFaderDuration = dur;
-        gFaderElapsed = 0.0f;
-        *(f32*)(g + 0x10) = 0.0f;
-        *(f32*)(q + 0x4) = 0.0f;
-        *(f32*)(q + 0xc) = 0.0f;
-        *(f32*)(q + 0x10) = 0.0f;
-        *(f32*)(q + 0x14) = 1.0f;
-        *(f32*)(q + 0x18) = 1.0f;
-        *(f32*)(q + 0x1c) = 0.0f;
-        *(f32*)(q + 0x24) = 1.0f;
-        *(f32*)(q + 0x28) = 0.0f;
-        *(f32*)(q + 0x2c) = 1.0f;
-        *(f32*)(q + 0x30) = 0.0f;
-        *(f32*)(q + 0x34) = 1.0f;
-        *(f32*)(q + 0x3c) = 0.0f;
-        *(f32*)(q + 0x40) = 1.0f;
-        *(f32*)(q + 0x44) = 1.0f;
-        *(f32*)(q + 0x48) = 1.0f;
-        *(f32*)(q + 0x4c) = 1.0f;
-        *(f32*)(q + 0x54) = 1.0f;
-        *(f32*)(q + 0x58) = 1.0f;
-        *(f32*)(q + 0x5c) = 1.0f;
-        *(f32*)(r + 0x1c) = 0.0f;
-        *(f32*)(r + 0x20) = 1.0f;
-        *(f32*)(r + 0x24) = 0.0f;
-        *(f32*)(r + 0x28) = 0.0f;
-        *(f32*)(r + 0x2c) = 0.0f;
-        *(f32*)(g + 0x70) = 1.0f * w;
-        *(f32*)(r + 0x4) = 0.0f * h;
-        *(f32*)(r + 0x8) = 0.0f * 1.0f;
-        *(f32*)(r + 0xc) = 0.0f * w;
-        *(f32*)(r + 0x10) = 1.0f * h;
-        *(f32*)(r + 0x14) = 0.0f * 1.0f;
-        *(f32*)(r + 0x18) = 0.0f * w;
-        *(f32*)(r + 0x1c) = 0.0f * h;
-        *(f32*)(r + 0x20) = 1.0f * 1.0f;
-        *(f32*)(r + 0x24) = 0.0f * w + 0.0f;
-        *(f32*)(r + 0x28) = 0.0f * h + 0.0f;
-        *(f32*)(r + 0x2c) = 0.0f * 1.0f + 0.0f;
-        if (lbl_805FB7FC != 1) {
-            f32 t = 0.0f + 0.0f;
-            f32 d = (f32)dur;
-            gFaderElapsed = t;
-            if (t > d) {
-                t = d;
-                gFaderElapsed = d;
-            }
-            f32 total = (f32)dur;
-            f32 alpha = 1.0f;
-            if (total > 0.0001f) {
-                f32 frac = (f32)t / total;
-                f32 clamped = 0.0f;
-                if (!(frac < 0.0f)) {
-                    if (!(frac > 1.0f)) {
-                        alpha = frac;
-                    }
-                    clamped = alpha;
-                }
-                alpha = clamped;
-            }
-            if (mode == 1) {
-                alpha = 1.0f - alpha;
-            }
-            *(f32*)(g + 0xc) = alpha;
-        }
     }
 }
 

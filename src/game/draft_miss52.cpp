@@ -11,9 +11,7 @@ extern "C" {
 }
 
 extern "C" {
-s32   fn_8012F59C(void* world, s32 zone);                               // 0x8012F59C
-void  fn_801B4C40(u8* ent);                                             // 0x801B4C40
-BOOL  ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
+
 void* memcpy(void* d, const void* s, size_t n);
 
 int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
@@ -127,36 +125,6 @@ static const u32 kHashExplorationScreen = 0xDB1E4D0Cu;  // "exploration_screen"
 static const u32 kHashTimerGroup = 0x9ACB282Du;         // "timer_group"
 
 extern "C" {
-// 0x800126A0
-// Gathers the zone-1 entity list into `out`: first the +0x90 block (count at +0x98), then the
-// +0x8C block (count at +0x94); stores counts in p+0x4/+0x58 and total in p+0x8 (0 if it
-// would not fit in `cap`). Pokes every loaded entity that has a non-zero field +4 first.
-void Checkpoint_GatherZoneEntities(u8* p, s32 unused, u8* out, u32 cap) {
-    u8* z = *(u8**)(*(u8**)gWorldState + 0x1a4) + (s32)(1 * gZoneResourceSize);
-    u32 total = 0;
-    if (fn_8012F59C(gWorldState, 1) != 0 || ZoneIsLoaded(gWorldState, 1) != 0) {
-        u8* zz = *(u8**)(*(u8**)gWorldState + 0x1a4) + (s32)(1 * gZoneResourceSize);
-        s32 n = *(s32*)(zz + 0x94) + *(s32*)(zz + 0x98);
-        for (s32 i = 0; i < n; i++) {
-            u8* zr = *(u8**)(*(u8**)gWorldState + 0x1a4) + (s32)(1 * gZoneResourceSize);
-            s32 split = *(s32*)(zr + 0x94);
-            u8* ent;
-            if (i < split) ent = *(u8**)(*(u8**)(zr + 0x120) + i * 4);
-            else           ent = *(u8**)(*(u8**)(zr + 0x12c) + (i - split) * 4);
-            if (ent != NULL && *(s32*)(ent + 4) != 0) fn_801B4C40(ent);
-        }
-    }
-    *(s32*)(p + 0x4) = 0;
-    u32 sum = (u32)(*(s32*)(z + 0x98) + *(s32*)(z + 0x94));
-    *(s32*)(p + 0x58) = *(s32*)(z + 0x98);
-    if (sum < cap) {
-        memcpy(out, *(void**)(z + 0x90), (u32)*(s32*)(z + 0x98) << 6);
-        memcpy(out + ((u32)(*(s32*)(p + 0x4) + *(s32*)(p + 0x58)) << 6), *(void**)(z + 0x8c),
-               (u32)*(s32*)(z + 0x94) << 6);
-        total = sum;
-    }
-    *(u32*)(p + 0x8) = total;
-}
 
 // 0x80012CB0
 // Per-frame countdown timer shown in the "timer_group" UI group (time left at +0x200, shown

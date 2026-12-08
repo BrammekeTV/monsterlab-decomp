@@ -286,3 +286,8 @@ void IncOptionsBrightness(s32 a0) {
 u32 GetOptionsRumble(void) {
     return (u32)*(u8*)(gSaveSystem + 0x91C);
 }
+
+// 0x800FB410
+void SetOptionsRumble(u32 a3) {
+    *(u8*)(gSaveSystem + 0x91C) = ((a3 & 0xFF) != 0);
+}

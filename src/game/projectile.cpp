@@ -1162,3 +1162,383 @@ void Projectile_HandleEvent(u8* arg0, u8* arg1) {
     Entity_HandleEvent(arg0, arg1);
 }
 }
+
+#include "engine/rend.h"
+#include "game/character.h"
+
+extern "C++" u8* fn_801B55A8(u8* ent);        // 0x801B55A8 (C++ linkage; returns the locator count as an integer value)
+
+extern "C" {
+void* SpawnHelper(void* owner, void* target);                         // 0x8000C478
+
+s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6); // 0x80065200
+
+void fn_801B55F4(u8* obj, u8* out, s32 idx);                          // 0x801B55F4
+
+extern f32 lbl_805FEB04;                     // 0x805FEB04 (1.0f)
+
+extern f32 lbl_805FEB0C;                     // 0x805FEB0C (0.0f)
+
+extern f32 lbl_805FEB1C;                     // 0x805FEB1C
+
+extern f32 lbl_805FEB50;                     // 0x805FEB50
+
+extern f32 lbl_805FEB54;                     // 0x805FEB54
+
+extern f32 lbl_805FEB58;                     // 0x805FEB58
+
+extern f32 lbl_805FEB5C;                     // 0x805FEB5C
+
+void QuatGetAxisXY(const Quat* q, Vec3* out);  // 0x801453BC
+
+Vec3 Vec3PerpendicularRescaled(u8* a, f32* b);               // 0x80124610
+
+u8*   fn_8018A41C(u8* p, s32 a);                           // 0x8018A41C
+
+extern u8* gProjectileSlots[16];            // 0x803C4000 (pointer table)
+
+extern s32 gProjectileSlotInUse[16];            // 0x803C4040 (flag table)
+
+void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);         // 0x801C4B90
+
+void fn_801C5CC0(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
+
+extern u8  gScriptCtx[];   // 0x803C4298
+
+extern f32 lbl_805FD484;     // 0x805FD484 (1.0f)
+}
+
+// Normalizes (x, y, z) into out; the zero vector stays zero (the original guards frsqrte the same way).
+static inline void NormalizeOrZero(f32* out, f32 x, f32 y, f32 z) {
+    f32 len2 = z * z + (x * x + y * y);
+    if (lbl_805FD468 == len2) {
+        out[0] = lbl_805FD468;
+        out[1] = lbl_805FD468;
+        out[2] = lbl_805FD468;
+    } else {
+        f32 inv = 1.0f / sqrtf(len2);  // original: frsqrte with two Newton steps
+        out[0] = x * inv;
+        out[1] = y * inv;
+        out[2] = z * inv;
+    }
+}
+
+extern "C" {
+// 0x80007CD4
+// Finds the entry in the table of 16 slots that equals arg0 with a zero flag, releases its
+// handle through fn_8018A41C and clears the flag.
+void Projectile_ReleaseSlot(u8* arg0) {
+    for (s32 i = 0; i < 16; i++) {
+        if (arg0 == gProjectileSlots[i] && gProjectileSlotInUse[i] == 0) {
+            fn_8018A41C(gProjectileSlots[i], -1);
+            gProjectileSlotInUse[i] = 0;
+            return;
+        }
+    }
+}
+}
+
+// 0x800636A4
+void Projectile_Set_Dead(u32 a3) {
+    f32 v = lbl_805FD468;
+    *(u32*)(a3 + 0x244) |= 0x80000000u;
+    *(f32*)(a3 + 0x230) = v;
+}
+
+extern "C" {
+// 0x8006697C
+// Computes the half-extent vector at +0x188 (a perpendicular to the direction towards the player
+// or towards +0x1A0 / +0x1AC, scaled by half of the value at +0xEC of the object at +0x228), then
+// feeds the two points pos +/- vector to the colliders at +0x234 and +0x238.
+void Projectile_ComputeHalfExtent(u8* p) {
+    f32 n[3];
+    f32 a[3];
+    f32 hi[3];
+    f32 lo[3];
+    u32 flags = *(u32*)(p + 0x244);
+
+    if (flags & 0x2000) {
+        u8* pos = *(u8**)(p + 0x4);
+        u8* tgt = *(u8**)(*(u8**)(gScriptCtx + 0x4) + 0x4);
+        f32 px = *(f32*)(pos + 0x0);
+        f32 py = *(f32*)(pos + 0x4);
+        f32 pz = *(f32*)(pos + 0x8);
+        a[0] = *(f32*)(tgt + 0x0) - px;
+        a[1] = *(f32*)(tgt + 0x4) - py;
+        a[2] = *(f32*)(tgt + 0x8) - pz;
+        f32 cx, cy, cz;
+        if (flags & 0x20000) {
+            f32 vx = *(f32*)(p + 0x1A0) - px;
+            f32 vy = *(f32*)(p + 0x1A4) - py;
+            f32 vz = *(f32*)(p + 0x1A8) - pz;
+            cx = a[1] * vz - a[2] * vy;
+            cy = a[2] * vx - a[0] * vz;
+            cz = a[0] * vy - a[1] * vx;
+        } else {
+            f32 wx = *(f32*)(p + 0x1AC);
+            f32 wy = *(f32*)(p + 0x1B0);
+            f32 wz = *(f32*)(p + 0x1B4);
+            cx = a[1] * wz - a[2] * wy;
+            cy = a[2] * wx - a[0] * wz;
+            cz = a[0] * wy - a[1] * wx;
+        }
+        NormalizeOrZero(n, cx, cy, cz);
+        f32 s = lbl_805FD480 * *(f32*)(*(u8**)(p + 0x228) + 0xEC);
+        *(f32*)(p + 0x188) = n[0] * s;
+        *(f32*)(p + 0x18C) = n[1] * s;
+        *(f32*)(p + 0x190) = n[2] * s;
+    } else {
+        f32 zero = lbl_805FD468;
+        f32 one = lbl_805FD484;
+        f32 c0, c1, c2;
+        if (flags & 0x20000) {
+            u8* pos = *(u8**)(p + 0x4);
+            f32 vx = *(f32*)(p + 0x1A0) - *(f32*)(pos + 0x0);
+            f32 vy = *(f32*)(p + 0x1A4) - *(f32*)(pos + 0x4);
+            f32 vz = *(f32*)(p + 0x1A8) - *(f32*)(pos + 0x8);
+            // cross product of v with the axis (0, 0, 1)
+            c0 = vy * one - vz * zero;
+            c1 = vz * zero - vx * one;
+            c2 = vx * zero - vy * zero;
+        } else {
+            f32 wx = *(f32*)(p + 0x1AC);
+            f32 wy = *(f32*)(p + 0x1B0);
+            f32 wz = *(f32*)(p + 0x1B4);
+            c0 = wy * one - wz * zero;
+            c1 = wz * zero - wx * one;
+            c2 = wx * zero - wy * zero;
+        }
+        *(f32*)(p + 0x188) = c0;
+        *(f32*)(p + 0x18C) = c1;
+        *(f32*)(p + 0x190) = c2;
+        NormalizeOrZero(n, *(f32*)(p + 0x188), *(f32*)(p + 0x18C), *(f32*)(p + 0x190));
+        *(f32*)(p + 0x188) = n[0];
+        *(f32*)(p + 0x18C) = n[1];
+        *(f32*)(p + 0x190) = n[2];
+        f32 s = lbl_805FD480 * *(f32*)(*(u8**)(p + 0x228) + 0xEC);
+        *(f32*)(p + 0x188) = n[0] * s;
+        *(f32*)(p + 0x18C) = n[1] * s;
+        *(f32*)(p + 0x190) = n[2] * s;
+    }
+    u8* pos = *(u8**)(p + 0x4);
+    hi[0] = *(f32*)(pos + 0x0) + *(f32*)(p + 0x188);
+    hi[1] = *(f32*)(pos + 0x4) + *(f32*)(p + 0x18C);
+    hi[2] = *(f32*)(pos + 0x8) + *(f32*)(p + 0x190);
+    pos = *(u8**)(p + 0x4);
+    lo[0] = *(f32*)(pos + 0x0) - *(f32*)(p + 0x188);
+    lo[1] = *(f32*)(pos + 0x4) - *(f32*)(p + 0x18C);
+    lo[2] = *(f32*)(pos + 0x8) - *(f32*)(p + 0x190);
+    u8* col = *(u8**)(p + 0x234);
+    if (col != NULL) {
+        fn_801C4B90(col, hi, lo, 0, 0, *(u8**)(*(u8**)col + 0x4));
+    }
+    col = *(u8**)(p + 0x238);
+    if (col != NULL) {
+        fn_801C5CC0(col, hi, lo);
+    }
+}
+
+// 0x800E9E54
+// Computes the launch direction for a projectile hash into out (default: +Y-ish constant, or the
+// location's offset for hash 0). Special hashes derive it from the owner's aim axis, from the
+// target object at +0xA14, or the owner's Y axis (optionally re-oriented by Vec3PerpendicularRescaled).
+void Projectile_GetLaunchDirection(f32* out, u8* ent, u8* loc, u32 hash) {
+    f32 zero = lbl_805FEB0C;
+    out[2] = zero;
+    out[0] = zero;
+    out[1] = lbl_805FEB04;
+    switch (hash) {
+    case 0:
+    case 0xB8875711u:
+        out[0] = *(f32*)(loc + 0xC);
+        out[1] = *(f32*)(loc + 0x10);
+        out[2] = *(f32*)(loc + 0x14);
+        break;
+    case 0x0CFEF9E8u:
+        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x40) {
+            QuatGetAxisXY((const Quat*)(ent + 0x17C), (Vec3*)out);
+            *(u8*)(ent + 0x190) += 1;
+        }
+        break;
+    case 0xC2C3D0ACu:
+        if ((*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x40) && *(s32*)(ent + 0x18C) != 0) {
+            QuatGetAxisXY((const Quat*)(ent + 0x17C), (Vec3*)out);
+            out[2] = zero;
+            Vec3 n = Vec3Normalized(Vec3{out[0], out[1], out[2]});
+            out[0] = n.x;
+            out[1] = n.y;
+            out[2] = lbl_805FEB04;
+            Vec3 m = Vec3Normalized(Vec3{out[0], out[1], out[2]});
+            out[0] = m.x;
+            out[1] = m.y;
+            out[2] = m.z;
+            *(u8*)(ent + 0x190) += 1;
+        }
+        break;
+    case 0x00C12F4Au:
+        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20) {
+            u8* t = *(u8**)(ent + 0xA14);
+            if (t != NULL) {
+                f32 vx = *(f32*)(t + 0x18) - *(f32*)(loc + 0x24);
+                f32 vy = *(f32*)(t + 0x1C) - *(f32*)(loc + 0x28);
+                f32 vz = *(f32*)(t + 0x20) - *(f32*)(loc + 0x2C);
+                out[0] = vx;
+                out[1] = vy;
+                out[2] = vz;
+                Vec3 n = Vec3Normalized(Vec3{vx, vy, vz});
+                out[0] = n.x;
+                out[1] = n.y;
+                out[2] = n.z;
+            }
+        }
+        break;
+    case 0xCEFC060Eu:
+        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x20) {
+            u8* t = *(u8**)(ent + 0xA14);
+            if (t != NULL) {
+                u8* q = *(u8**)(t + 4);
+                f32 vx = *(f32*)(q + 0) - *(f32*)(loc + 0x24);
+                f32 vy = *(f32*)(q + 4) - *(f32*)(loc + 0x28);
+                f32 vz = *(f32*)(q + 8) - *(f32*)(loc + 0x2C);
+                (void)vz;
+                out[0] = vx;
+                out[1] = vy;
+                out[2] = zero;
+                Vec3 n = Vec3Normalized(Vec3{vx, vy, zero});
+                out[0] = n.x;
+                out[1] = n.y;
+                out[2] = lbl_805FEB04;
+                Vec3 m = Vec3Normalized(Vec3{out[0], out[1], out[2]});
+                out[0] = m.x;
+                out[1] = m.y;
+                out[2] = m.z;
+            }
+        }
+        break;
+    case 0xC9323448u: {
+        Vec3 a = QuatGetAxisY((const Quat*)(*(u8**)(ent + 4) + 0xC));
+        out[0] = a.x;
+        out[1] = a.y;
+        out[2] = a.z;
+        break;
+    }
+    case 0x2D6C64E5u: {
+        Vec3 a = QuatGetAxisY((const Quat*)(*(u8**)(ent + 4) + 0xC));
+        out[0] = a.x;
+        out[1] = a.y;
+        out[2] = a.z;
+        if (*(u32*)(*(u8**)(ent + 4) + 0x1C) & 0x10) {
+            Vec3 b = Vec3PerpendicularRescaled(ent + 0x7A4, out);
+            out[0] = b.x;
+            out[1] = b.y;
+            out[2] = b.z;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+// 0x800ECCCC
+// Launches a projectile helper from self towards target: picks the start position from one of
+// the locator records selected by info (or self's own position), jitters the aim direction by a
+// random angle when spread is non-zero, rotates it by the helper's pitch and hands it to
+// Prop_OnHit with its speed scale.
+void Projectile_LaunchAtTarget(u8* arg0, void* owner, u8* target, u8* info, s32 flags1, s32 flags2, f32 spread) {
+    typedef s32 (*TargetCheckFn)(void*);
+    typedef u8* (*TargetPosFn)(void*, u8*, u8*);
+    f32 aim[3];        // sp80
+    f32 start[3];      // sp74
+    f32 dir[3];        // sp5C
+    f32 loc[12];       // sp90: locator record (+0x24..+0x2C = position)
+    u8* helper = (u8*)SpawnHelper(owner, target);
+    if (helper == NULL) return;
+    u16 infoFlags = *(u16*)info;
+    f32 pitch = *(f32*)(*(u8**)(helper + 0x228) + 0xD8);
+    aim[0] = lbl_805FEB0C;
+    aim[1] = lbl_805FEB0C;
+    aim[2] = lbl_805FEB0C;
+    s32 idx = (infoFlags & 1) ? (s32)*(u8*)(info + 2) : -1;
+    s32 haveLoc;
+    if (idx != -1) {
+        if (idx < (s32)(intptr_t)fn_801B55A8(arg0)) {
+            fn_801B55F4(arg0, (u8*)loc, idx);
+            haveLoc = 1;
+        } else {
+            haveLoc = 0;
+        }
+    } else {
+        idx = (infoFlags & 2) ? (s32)*(u8*)(info + 2) : -1;
+        if (idx != -1) {
+            u8* e = *(u8**)(arg0 + 0x98) + idx * 0xC8;
+            haveLoc = 1;
+            for (s32 i = 0; i < 12; i++) loc[i] = *(f32*)(e + 0x38 + i * 4);
+        } else {
+            haveLoc = 0;
+        }
+    }
+    if (haveLoc != 0) {
+        start[0] = loc[9];
+        start[1] = loc[10];
+        start[2] = loc[11];
+    } else {
+        start[0] = *(f32*)(arg0 + 0x18);
+        start[1] = *(f32*)(arg0 + 0x1C);
+        start[2] = *(f32*)(arg0 + 0x20);
+    }
+    if (target == NULL) return;
+    if ((*(TargetCheckFn*)(*(u8**)target + 0x4C))(target) != 0 &&
+        !(*(u32*)(*(u8**)(target + 0x4) + 0x1C) & 0x20)) {
+        return;
+    }
+    f32* tp = (f32*)(*(TargetPosFn*)(*(u8**)target + 0x44))(target, arg0 + 0x18, arg0);
+    aim[0] = tp[0];
+    aim[1] = tp[1];
+    aim[2] = tp[2];
+    s32 noSpread = 0;
+    if (spread > lbl_805FEB54 && spread < lbl_805FEB58) noSpread = 1;
+    if (noSpread == 0) {
+        // random direction in the XY plane, scaled by spread
+        f32 ang = lbl_805FEB0C + lbl_805FEB5C * (lbl_805FEB1C * (f32)RandomU32());
+        f32 sn = sinf(lbl_805FEB50 * ang);
+        f32 cs = cosf(lbl_805FEB50 * ang);
+        aim[0] += cs * spread;
+        aim[1] += sn * spread;
+        aim[2] += lbl_805FEB0C * spread;
+    }
+    f32 dx = aim[0] - start[0];
+    f32 dy = aim[1] - start[1];
+    f32 dz = aim[2] - start[2];
+    aim[0] = dx;
+    aim[1] = dy;
+    aim[2] = dz;
+    Vec3 n;
+    if (dz * dz + (dx * dx + dy * dy) == 0.0f) {
+        n.x = 0.0f;
+        n.y = 0.0f;
+        n.z = 0.0f;
+    } else {
+        n = Vec3Normalized(Vec3{ dx, dy, dz });
+    }
+    dir[0] = n.x;
+    dir[1] = n.y;
+    dir[2] = n.z;
+    if (pitch != lbl_805FEB0C) {
+        f32 ang = lbl_805FEB50 * pitch;
+        f32 cs = cosf(ang);
+        f32 sn = sinf(ang);
+        f32 x = dir[0];
+        f32 y = dir[1];
+        f32 z = dir[2];
+        dir[0] = x * cs + lbl_805FEB0C * sn;
+        dir[1] = y * cs + lbl_805FEB0C * sn;
+        dir[2] = z * cs + lbl_805FEB04 * sn;
+    }
+    f32 speed = *(f32*)(*(u8**)(helper + 0x228) + 0xB8);
+    dir[0] *= speed;
+    dir[1] *= speed;
+    dir[2] *= speed;
+    Prop_OnHit(helper, (u8*)start, dir, arg0, 0, flags1 | 0x4000, flags2 | 0x4000);
+}
+}

@@ -22,17 +22,12 @@ void  Matchup_EnableHitBoxes(s32 on);                                  // 0x8013
 void  fn_8013EADC(s32 on);                                  // 0x8013EADC
 
 void* fn_801B50FC(u8* p);                                   // 0x801B50FC (returns the object's transform matrix)
-void* EntityHandle_Resolve(void* anim, s32 a);                       // 0x801B7198
-u8*   fn_801C668C(u8* key);                                 // 0x801C668C
-u8*   WaypointRef_GetRecord(u8* key);                                 // 0x801C6BCC
-s32   WaypointRef_IsValid(u8* key);                                 // 0x801C71EC
 
 extern u8  gWorldState[];                // 0x803E6D00 (+0xC frame delta; first word points at the world data)
 
 extern const u32 gEmitterIdHash[];         // 0x803881B4 (emitter id -> emitter hash)
 extern s32 gCurrentScreenHash;                 // 0x805F90D8 (current screen hash)
-extern s32 lbl_805FB6B8;                 // 0x805FB6B8
-extern u8  gDefaultNodeRef[];               // 0x805FB710 (default id record)
+
 }
 
 // Marks the object's transform (sub-object at +4) as changed: the four flag ORs the engine does after moving it.
@@ -42,13 +37,6 @@ static inline void MarkTransformDirty(u8* self) {
     *(u32*)(*(u8**)(self + 0x4) + 0x20) |= 0x4000;
     *(u32*)(*(u8**)(self + 0x4) + 0x20) |= 0x10000000;
 }
-
-// Packed id record used by NodeRef_GetPosition: byte, byte, halfword.
-struct IdRec {
-    u8  a;
-    u8  b;
-    u16 c;
-};
 
 extern "C" {
 
@@ -250,95 +238,6 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle) {
     q[3] = n3;
     q[1] = n1;
     q[2] = n2;
-}
-
-// 0x801ED788
-// Resolves a packed reference (type in the first byte: 1 = anim/object lookup by hash, 2 / 3 = id record
-// lookups, 4 = world entry by index) to a position and writes x, y, z to out; 0,0,0 when not found.
-// The reference word is read as a whole so the code does not depend on byte order.
-void NodeRef_GetPosition(f32* out, u8* ref) {
-    u32 w = NodeRefWord(ref);
-    switch (NodeRefKind(w)) {
-    case 1: {
-        u32 hash = (u32)lbl_805FB6B8;
-        if (NodeRefIsId(w)) hash = w;
-        u8* node = (u8*)EntityHandle_Resolve(&hash, 0);
-        if (node != NULL) {
-            u8* src = *(u8**)(node + 0x4);
-            out[0] = *(f32*)(src + 0x0);
-            out[1] = *(f32*)(src + 0x4);
-            out[2] = *(f32*)(src + 0x8);
-            return;
-        }
-        break;
-    }
-    case 2: {
-        IdRec rec;
-        rec.a = gDefaultNodeRef[0];
-        rec.b = gDefaultNodeRef[1];
-        rec.c = *(u16*)(gDefaultNodeRef + 2);
-        if (NodeRefKind(w) == 2) {
-            rec.b = NodeRefByte1(w);
-            rec.a = (u8)NodeRefNibble(w);
-            rec.c = NodeRefHalf2(w);
-        }
-        IdRec use;
-        if (WaypointRef_IsValid((u8*)&rec) != 0) {
-            use = rec;
-        } else {
-            use.a = gDefaultNodeRef[0];
-            use.b = gDefaultNodeRef[1];
-            use.c = *(u16*)(gDefaultNodeRef + 2);
-        }
-        u8* found = WaypointRef_GetRecord((u8*)&use);
-        if (found != NULL) {
-            out[0] = *(f32*)(found + 0x18);
-            out[1] = *(f32*)(found + 0x1C);
-            out[2] = *(f32*)(found + 0x20);
-            return;
-        }
-        break;
-    }
-    case 3: {
-        IdRec rec;
-        rec.a = 0xFF;
-        rec.b = 0;
-        rec.c = 0;
-        if (NodeRefKind(w) == 3) {
-            rec.a = (u8)NodeRefHalf2(w);
-            rec.b = NodeRefByte1(w);
-            rec.c = (u16)(u8)NodeRefNibble(w);
-        }
-        u8* found = fn_801C668C((u8*)&rec);
-        if (found != NULL) {
-            out[0] = *(f32*)(found + 0x4);
-            out[1] = *(f32*)(found + 0x8);
-            out[2] = *(f32*)(found + 0xC);
-            return;
-        }
-        break;
-    }
-    case 4: {
-        u32 idx = (NodeRefKind(w) == 4) ? (u32)NodeRefHalf2(w) : 0xFFFFFFFFu;
-        u8* world = *(u8**)gWorldState;
-        u8* entry = NULL;
-        if (idx < *(u32*)(world + 0x24)) {
-            entry = *(u8**)(world + 0x28) + (idx << 5);
-        }
-        if (entry != NULL) {
-            out[0] = *(f32*)(entry + 0x8);
-            out[1] = *(f32*)(entry + 0xC);
-            out[2] = *(f32*)(entry + 0x10);
-            return;
-        }
-        break;
-    }
-    default:
-        break;
-    }
-    out[2] = 0.0f;
-    out[1] = 0.0f;
-    out[0] = 0.0f;
 }
 
 }  // extern "C"

@@ -623,3 +623,12 @@ void FieldRepair_PlayChatter2(u8* arg0) {
     }
 }
 }
+
+// 0x8002D6D8
+extern "C" void FieldRepairParticleOn(void) {}
+
+// 0x8002D6DC
+extern "C" void FieldRepairParticleUpdate(void) {}
+
+// 0x8002D6E0
+extern "C" void FieldRepairParticleOff(void) {}
