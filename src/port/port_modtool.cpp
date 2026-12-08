@@ -617,6 +617,14 @@ BOOL ReadDiscFile(const std::string& discPath, std::vector<u8>* out, std::string
 
 // The picture settings of the Monster Constructor's room, for the game view's exposure: 0xA0 bytes of the level's
 // world header (+0x1A80), as in the player's file. NULL without it.
+// A level's own picture settings: the same 0xA0 bytes in its file's header section.
+const u8* LevelPicture(const Doc* d) {
+    SirSection s = {};
+    if (!SirContainerSection(d->raw.data(), (u32)d->raw.size(), 0, &s) || s.type != -1 || s.size < 0x1B20 || (u64)s.offset + s.size > d->raw.size())
+        return NULL;
+    return d->raw.data() + s.offset + 0x1A80;
+}
+
 const u8* RoomLight(void) {
     static std::vector<u8> room;
     static BOOL tried;
@@ -1275,6 +1283,11 @@ void DrawModel(Tool* t) {
     Tip("Drawn by the game's own code and renderer: materials, lighting, your graphics settings. Off: a flat debug view.");
     ImGui::SameLine();
     const bool aPart = d->part || d->path.find("shared_parts") != std::string::npos;   // a level has its own exposure
+    if (game && level) {
+        ImGui::Checkbox("Level picture", &room);
+        Tip("The level's own picture settings over the view, as the game shows the level: its exposure and colour tables. Off: the models as drawn.");
+        ImGui::SameLine();
+    }
     if (game && aPart) {
         ImGui::Checkbox("Room exposure", &room);
         Tip("Brightened as the game brightens the whole picture in the Monster Constructor's dark room. Off: the model as drawn, as a bright place shows it.");
@@ -1307,8 +1320,10 @@ void DrawModel(Tool* t) {
     if (t->view && game) {
         std::string why;
         f32 uv[4];
-        pic = MtGameViewShow(t->view, t->dev, t->ctx, zb, zs, z, t->batch, w, h, t->cam, d->part ? t->openPath.c_str() : NULL,
-                             aPart && t->cam.room ? RoomLight() : NULL, uv, &why);
+        MtCamera vc = t->cam;
+        if (!aPart) vc.glow = false;                       // the room's glow is the Monster Constructor's
+        pic = MtGameViewShow(t->view, t->dev, t->ctx, zb, zs, z, t->batch, w, h, vc, d->part ? t->openPath.c_str() : NULL,
+                             !t->cam.room ? NULL : aPart ? RoomLight() : level ? LevelPicture(d) : NULL, uv, &why);
         if (pic) { uv0 = ImVec2(uv[0], uv[1]); uv1 = ImVec2(uv[2], uv[3]); }
         else ImGui::TextDisabled("The game's view cannot draw this: %s. Untick \"as in game\" for the debug view.", why.c_str());
     } else if (t->view) {
