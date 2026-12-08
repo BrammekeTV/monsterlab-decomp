@@ -1,0 +1,34 @@
+# naming_78: names from reading the code/asm (old new  # evidence)
+fn_8032BE48 NHTTPStartup  # registers the "RVL_SDK - NHTTP release build" version and starts the library with the caller's allocator; DWC logs "failed to start NHTTP" when it fails
+fn_8032C110 NHTTPCreateRequest  # creates a request with the two extra arguments zeroed; first NHTTP call in DWCi_Auth_SendRequest
+fn_8032C1EC NHTTPAddHeaderField  # passes its own name "NHTTPAddHeaderField" to the "%s can be called before NHTTPStartConnection()" check, then adds the header
+fn_8032C2B0 NHTTPAddPostDataAscii  # passes its own name "NHTTPAddPostDataAscii" to the same check, then adds the post field
+fn_8032C374 NHTTPSendRequestAsync  # looks up the request, starts the connection and returns its id; last NHTTP call in DWCi_Auth_SendRequest
+fn_8032C728 NHTTPSetProxy  # logs "Using proxy server %s:%d (%s/%s)." and panics with "NHTTPSetProxy failed.(%d)" in d_nhttp.c
+fn_8032C850 NHTTPSetRootCADefault  # clears the request's root CA pointer and size fields; DWC logs "failed to set RootCA" when it fails (descriptive)
+fn_8032C8B0 NHTTPSetClientCertDefault  # clears the request's client cert and key fields and sets the built-in flag; DWC logs "failed to set ClientCert" when it fails (descriptive)
+fn_8032E18C SSLNew  # /dev/net/ssl command 1, registers the SSL version string on first use
+fn_8032E2E4 SSLConnect  # /dev/net/ssl command 2 with the context and socket
+fn_8032E3AC SSLDoHandshake  # /dev/net/ssl command 3
+fn_8032E458 SSLRead  # /dev/net/ssl command 4, looping over the buffer in chunks
+fn_8032E728 SSLWrite  # /dev/net/ssl command 5, looping over the buffer in chunks
+fn_8032E9E8 SSLShutdown  # /dev/net/ssl command 6
+fn_8032EA94 SSLSetClientCert  # /dev/net/ssl command 7 with certificate and key buffers
+fn_8032EC00 SSLSetRootCA  # /dev/net/ssl command 10 with a certificate buffer
+fn_8032ED48 SSLSetBuiltinRootCA  # /dev/net/ssl command 13 with an index
+fn_8032EE10 SSLSetBuiltinClientCert  # /dev/net/ssl command 14 with an index
+fn_8032672C NHTTPi_CreateCommThread  # initialises the message queue and creates and resumes the NHTTP communication thread (descriptive)
+fn_803267C0 NHTTPi_DestroyCommThread  # sets the exit flag, posts a message to the thread's queue and joins the thread (descriptive)
+BTM_WriteEIR NHTTPi_CommThreadProc  # the entry point passed to OSCreateThread by the function above; was mislabelled BTM_WriteEIR, it is in the HTTP library and has nothing to do with Bluetooth (descriptive)
+fn_80327BBC NHTTPi_SocOpen  # creates a TCP socket and, when the request asks for it, sets socket option 0x1002 (descriptive)
+fn_80327C48 NHTTPi_SocClose  # under the mutex shuts down the request's SSL context if any, then closes the socket (descriptive)
+fn_80327CB4 NHTTPi_SocConnect  # connects the socket to the resolved address and port, then runs the SSL setup for https (descriptive)
+fn_80327D74 NHTTPi_SocSSLConnect  # SSLNew, client cert and root CA setup, SSLConnect and SSLDoHandshake on the socket (descriptive)
+fn_80328030 NHTTPi_SocRecv  # reads through SSLRead when the request has an SSL context, otherwise through the plain receive helper; maps errors to NHTTP codes (descriptive)
+fn_803282A4 NHTTPi_SocSend  # writes through SSLWrite when the request has an SSL context, otherwise through the plain send helper; maps errors to NHTTP codes (descriptive)
+fn_80328350 NHTTPi_SocCancel  # under the mutex calls SOShutdown(socket, 2) to abort a pending transfer (descriptive)
+fn_803283A4 NHTTPi_SocResolve  # SOGetAddrInfo on the host name, copies out the first IPv4 address and frees the list (descriptive)
+fn_80328424 NHTTPi_memclr  # memset(ptr, 0, size)
+BTM_8032B72C NHTTPi_CommThreadProcMain  # the communication thread's main loop: waits for a request, resolves, connects, sends, receives and completes it; was mislabelled BTM_8032B72C (descriptive)
+BTM_8032D034 NHTTPi_GetSystemInfoP  # returns the library's single system object, initialising its sub-objects on first use; every NHTTP function calls it first; was mislabelled BTM_8032D034
+fn_8032D0B8 NHTTPi_GetMutexInfoP  # returns system object +0x80C, the block passed to the lock/unlock helpers (descriptive)
