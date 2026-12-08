@@ -1,0 +1,3 @@
+# naming_70: names from reading the code/asm (old new  # evidence)
+btm_acl_created BTM_SetLinkPolicy  # masks the requested settings with BTM_ReadLocalFeatures and sends write_policy_set; called by bta_dm_pm_cback (was mislabelled btm_acl_created)
+rfc_port_closed port_release_port  # frees the port's queued buffers, stops its timer, rfc_check_mcb_active, clears the port; called by PORT_StartCnf and port_rfc_closed (was mislabelled rfc_port_closed)
