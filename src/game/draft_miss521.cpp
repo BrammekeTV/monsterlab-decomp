@@ -4,8 +4,6 @@
 
 extern "C" {
 
-extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, scale factor)
-
 extern u32 lbl_805F8C78[]; // 0x805F8C78 (two record tags)
 }
 
@@ -23,18 +21,6 @@ s32 fn_800CD6E0(u8* arg0) {
         return 1;
     }
     return 0;
-}
-
-// 0x800296C4
-// Sets the object's index field at +0x124 and its four bounds (+0x1C..+0x28) from the two corner points
-// arg1 and arg2, shrunk by half the size stored in the owner record at +0x104 (+0x74 width, +0x78 height).
-void BugCatchTarget_SetBounds(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
-    *(s32*)(arg0 + 0x124) = arg3;
-    u8* owner = *(u8**)(arg0 + 0x104);
-    *(f32*)(arg0 + 0x1C) = *(f32*)(arg1 + 0x0) + (*(f32*)(owner + 0x74) * lbl_805FCAB0);
-    *(f32*)(arg0 + 0x24) = *(f32*)(arg2 + 0x0) - (*(f32*)(owner + 0x74) * lbl_805FCAB0);
-    *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x4) + (*(f32*)(owner + 0x78) * lbl_805FCAB0);
-    *(f32*)(arg0 + 0x28) = *(f32*)(arg2 + 0x4) - (*(f32*)(owner + 0x78) * lbl_805FCAB0);
 }
 
 }  // extern "C"

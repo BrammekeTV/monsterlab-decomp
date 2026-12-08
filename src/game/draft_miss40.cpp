@@ -12,65 +12,14 @@ extern "C" {
 void*  ChoiceDestroy(void* c, s32 del);                         // 0x8020F394
 void   ChoiceInit(u8* c);
 
-void   NetSession_Start(s32 a, s32 b);                                       // matchup callback
-s32    fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
-s32    fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, signature guessed by draft_batch
-void   OSLockMutex(u8* p);                                      // 0x8023A5B0
-void   OSUnlockMutex(u8* p);                                      // 0x8023A68C
-
 // Globals (declared with the type each file loads them as)
 extern u8*  gBattle;
-
-extern u8   gAlertPlayer;
-extern s32  gAlertPlayerWord;
-
-extern u8   gConnectionLock[];
-extern u8   gNetPlayerData[];
-extern u8*  lbl_805FAF78;
-extern u8   gSaveSystem[];         // holds the save block pointer
-extern s32  lbl_805FB378;
-extern s32  gConnectionNesting;
 
 extern f32  lbl_805FD1E8;
 
 }
 
 extern "C" {
-
-// 0x8013BB68
-// Starts a matchup request under the connection lock: when the request is accepted, copies the
-// two player-data words for the matchup slot and sends them with fn_802E6528.
-void SendMatchupRequest(void) {
-    s32 args[2];
-    s32 res;
-    u8* slot;
-
-    MatchupCleanup();
-    OSLockMutex(gConnectionLock);
-    gConnectionNesting += 1;
-    res = fn_802E9AB0(&gAlertPlayer, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
-    if (res != 0) {
-        slot = gNetPlayerData + (gAlertPlayer << 5);
-        lbl_805FB378 = 1;
-        args[1] = *(s32*)(slot + 0x354);
-        gAlertPlayerWord = (s32)gAlertPlayer;
-        args[0] = *(s32*)(slot + 0x350);
-        fn_802E6528(args, 8, args[1], gAlertPlayer, 1);
-    }
-    OSUnlockMutex(gConnectionLock);
-    gConnectionNesting -= 1;
-}
-
-// 0x8001CDB0
-// Copies the monster's +0xA30 block entry (indexed by the current monster slot) into the save
-// block's +0x114 field, when a save block exists and has a non-zero count at +0x10E8.
-void SetCurrentMonster(void) {
-    u8* save = *(u8**)gSaveSystem;
-    if (lbl_805FAF78 != NULL && *(s32*)(save + 0x10E8) > 0) {
-        s32 idx = *(s32*)(lbl_805FAF78 + 0xAD8);
-        *(s32*)(save + 0x114) = *(s32*)(save + (idx << 2) + 0xA30);
-    }
-}
 
 // 0x800489D4
 // Starts the enemy tutorial action: builds a choice record (0x124, 0, 3), stores it in the battle

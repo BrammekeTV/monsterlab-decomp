@@ -12,7 +12,7 @@ extern "C" {
 extern "C" {
 // Globals
 extern u8*   gNameEntryState;        // 0x805FB2B8 name entry state (0x18 bytes)
-extern void* gSaveSystem;        // 0x805FBBE0 save block pointer
+extern u8* gSaveSystem;        // 0x805FBBE0 save block pointer
 extern u8    gSaveErrorFlag;        // 0x805FB2D5 save error flag
 extern void* lbl_805F8FD0;        // 0x805F8FD0 save-related pointer
 extern u8    gScriptCtx[];      // 0x803C4298 level info block
@@ -92,7 +92,7 @@ void EnterName_SaveNameToPlayerName(void) {
     u8* st = gNameEntryState;
     if (st == 0) return;
     GameLogDebug((const char*)st); // lint:ok r4 is whatever the caller left (printf-style varargs)
-    fn_8022E3D8(gSaveSystem, st);
+    fn_8022E3D8((*(void**)&gSaveSystem), st);
 }
 
 // 0x801208F8

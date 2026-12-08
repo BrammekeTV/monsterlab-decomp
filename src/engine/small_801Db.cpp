@@ -32,7 +32,7 @@ extern f32 lbl_805FFEF8;            // 0x805FFEF8 (camera aspect value, 4:3)
 extern f32 lbl_805FFEFC;            // 0x805FFEFC (camera aspect value, 16:9)
 extern u8  gFrameFx[];          // 0x8040E5F0 (frame effects object)
 extern u8  gUIRenderMatrix[];          // 0x8047D2E8 (12-float matrix, copied by UIRender_SetMatrix)
-extern u8  lbl_805FB7E1[];          // 0x805FB7E1 (debug logging suppressed when nonzero)
+extern u8 lbl_805FB7E1;          // 0x805FB7E1 (debug logging suppressed when nonzero)
 extern u8  lbl_805F9600[];          // 0x805F9600 (debug format string)
 extern u8  sEngineCtx[];          // 0x805FB760 (static object, sbss)
 extern u8  gPlayTimeTimer[];          // 0x805FB768 (static object, sbss)
@@ -83,7 +83,7 @@ void PlayTimeTimer_StaticInit(void) {
 // debug name from the two trailing arguments (the result is not kept).
 void* fn_801D5584(u32 size, s32, s32, s32, s32 a7, s32 a8) {
     void* obj = ObjAlloc(size);
-    if (lbl_805FB7E1[0] == 0) {
+    if (((u8*)&lbl_805FB7E1)[0] == 0) {
         char buf[0x40C];
         SysSprintf(buf, (const char*)lbl_805F9600, a7, a8);
     }

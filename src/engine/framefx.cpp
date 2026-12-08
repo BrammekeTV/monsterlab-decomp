@@ -1344,3 +1344,9 @@ extern "C" void FrameFx_HeightSplat_Init(s32 a3, u8* a4, u8* a5) {
     *(f32*)(a4 + 0x4) = *(f32*)(a5 + 0x4);
     *(f32*)(a4 + 0x8) = *(f32*)(a5 + 0x8);
 }
+
+// 0x80166034
+extern "C" void FrameFx_RadialWave_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)((u8*)&lbl_805FF490); }
+
+// 0x80168350
+extern "C" void FrameFx_HueCycle_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)((u8*)&lbl_805FF530); }

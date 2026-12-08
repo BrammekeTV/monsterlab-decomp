@@ -53,7 +53,9 @@ int    strcmp(const char* a, const char* b);
 
 extern void* gCombatOMatic;
 
-extern f32 lbl_805FCEF8, lbl_805FD0E0, lbl_805FD300;
+extern f32 lbl_805FCEF8;
+extern f32 lbl_805FD0E0;
+extern f32 lbl_805FD300;
 }
 
 extern "C" s32 DebugActionMenu_OnItemPicked(u8* a3);  // 0x8003FF7C

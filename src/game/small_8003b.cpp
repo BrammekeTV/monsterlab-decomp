@@ -3,7 +3,7 @@
 #include "game/script_callbacks.h"
 
 extern u8  lbl_80357C10[];   // 0x80357C10 (script registration names)
-extern u8  lbl_805FAFE8[];   // 0x805FAFE8 (global object pointer)
+extern u8* lbl_805FAFE8;   // 0x805FAFE8 (global object pointer)
 extern s32 lbl_805FAFF0;     // 0x805FAFF0 (global value)
 extern "C++" void* gEventMgr;      // 0x805FB6C8
 extern f32 lbl_805FCCA0;     // 0x805FCCA0
@@ -107,7 +107,7 @@ void RegisterGemMiningScriptFuncs(void) {
 // Script query: returns 1 if any entry in the list at +0xC0 (count at +0xA8, 0x60 bytes each)
 // has type 3 at +0x8; otherwise 0.
 s32 GainCrystal(void) {
-    u8* g = *(u8**)lbl_805FAFE8;
+    u8* g = *(u8**)((u8*)&lbl_805FAFE8);
     s32 count = *(s32*)(g + 0xa8);
     u32 off = 0;
     for (s32 i = 0; i < count; i++, off += 0x60) {
@@ -120,20 +120,20 @@ s32 GainCrystal(void) {
 // 0x80032124
 // If the counter at +0xE4 is 1 or more, runs Challenge_PlayChatter0 and clears it.
 void GemMining_PlayChatter0(void) {
-    s32 c = *(s32*)(*(u8**)lbl_805FAFE8 + 0xe4);
+    s32 c = *(s32*)(*(u8**)((u8*)&lbl_805FAFE8) + 0xe4);
     if (c >= 1) {
         Challenge_PlayChatter0();
-        *(s32*)(*(u8**)lbl_805FAFE8 + 0xe4) = 0;
+        *(s32*)(*(u8**)((u8*)&lbl_805FAFE8) + 0xe4) = 0;
     }
 }
 
 // 0x80032160
 // If the counter at +0xE0 is 6 or more, runs Challenge_PlayChatter1 and clears it.
 void GemMining_PlayChatter1(void) {
-    s32 c = *(s32*)(*(u8**)lbl_805FAFE8 + 0xe0);
+    s32 c = *(s32*)(*(u8**)((u8*)&lbl_805FAFE8) + 0xe0);
     if (c >= 6) {
         Challenge_PlayChatter1();
-        *(s32*)(*(u8**)lbl_805FAFE8 + 0xe0) = 0;
+        *(s32*)(*(u8**)((u8*)&lbl_805FAFE8) + 0xe0) = 0;
     }
 }
 
@@ -141,10 +141,10 @@ void GemMining_PlayChatter1(void) {
 // If the value at +0x5BC of the global sub-object +0xCC is at least lbl_805FCD30, runs Challenge_PlayChatter2
 // and sets that value to lbl_805FCD08.
 void GemMining_PlayChatter2(void) {
-    u8* o = *(u8**)(*(u8**)lbl_805FAFE8 + 0xcc);
+    u8* o = *(u8**)(*(u8**)((u8*)&lbl_805FAFE8) + 0xcc);
     if (*(f32*)(o + 0x5bc) >= lbl_805FCD30) {
         Challenge_PlayChatter2();
-        o = *(u8**)(*(u8**)lbl_805FAFE8 + 0xcc);
+        o = *(u8**)(*(u8**)((u8*)&lbl_805FAFE8) + 0xcc);
         *(f32*)(o + 0x5bc) = lbl_805FCD08;
     }
 }

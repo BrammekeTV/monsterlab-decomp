@@ -138,7 +138,7 @@ extern "C" u8   sCombatHudActionReady[];              // 0x805FB09C (per action:
 extern u8   lbl_805FB0A8[];              // 0x805FB0A8
 extern u8   lbl_805FB0A9[];              // 0x805FB0A9
 extern s32  lbl_805FB0B0[];              // 0x805FB0B0
-extern u8   gSelectionHudVisible[];              // 0x805FB0BE
+extern u8 gSelectionHudVisible;              // 0x805FB0BE
 
 extern s32  lbl_805FB2D8;                // 0x805FB2D8
 
@@ -223,7 +223,7 @@ void ShowSelectionHUD(void) {
         PlayCameraAnimation(fn_8003F858());
     }
     SendNISSignal(0x10A8EECC);
-    gSelectionHudVisible[0] = 1;
+    ((u8*)&gSelectionHudVisible)[0] = 1;
 }
 
 // 0x80069FDC

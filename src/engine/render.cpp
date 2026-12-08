@@ -22,7 +22,7 @@ extern u8   gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 
 extern u8   lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 
-extern u32  gTexFormatTable;       // 0x80348AD0
+extern u32 gTexFormatTable[];       // 0x80348AD0
 
 extern s32  gCachedTexImageAddr[8];    // 0x8040ADF0
 
@@ -1966,7 +1966,7 @@ void GX_LoadTextureState(u8* arg0) {
     GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
     if ((u32)gCachedTexImageAddr[0] != *(u32*)(arg0 + 0x18) || gCachedTlutIndex[0] != 0) {
         gTextureLoadCounter = gTextureLoadCounter + 1;
-        u32 cfg = gTexFormatTable;
+        u32 cfg = (*(u32*)gTexFormatTable);
         gCachedTexImageAddr[0] = *(s32*)(arg0 + 0x18);
         gCachedTlutIndex[0] = 0;
         u8 tex = *(u8*)(arg0 + 0x13);
@@ -2478,5 +2478,74 @@ void ColorHsvToRgb(f32* c) {
         c[2] = q;
         break;
     }
+}
+}
+
+#include <stdarg.h>
+#include <stdio.h>
+
+extern "C" {
+extern s32  gViewportIndex;          // 0x805FB4BC (display list being recorded)
+
+extern s32  gViewportCount;          // 0x805FB4C0 (1 while recording)
+
+extern s32  gFrameBudget;            // 0x805FB4C8 (bytes still needing a cache flush start here)
+}
+
+extern "C" {
+// 0x8014DE68
+// Ends the display list being recorded (flushes its unflushed tail, submits or queues it), advances
+// to the next of the 17 display lists (draining the deferred queue when no list is free) and
+// begins recording into it. Does nothing when no list is being recorded.
+// (The original passes the render-thread object &gRendThreadState as a hidden first argument to the
+// Rend* thread calls; the repo's prototypes drop it.)
+void Rend_NextDisplayList(void) {
+    if (gViewportCount == 0) {
+        return;
+    }
+    RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
+    s32 unflushed = 0x24000 - gFrameBudget;
+    if (unflushed != 0) {
+        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
+    }
+    if (sRendDeferSubmit != 0) {
+        sRendDeferCount += 1;
+    } else {
+        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), sRendKeepDLs == 0);
+    }
+    gViewportCount = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = 0;
+    gFrameBudget = 0;
+    sRendDLBytesLeft = 0;
+    if (sRendKeepDLs != 0) {
+        sRendKeptDLCount += 1;
+    }
+    gViewportIndex = gViewportIndex + 1;
+    if (gViewportIndex >= 0x11) {
+        gViewportIndex = 0;
+    }
+    if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
+        RendThreadSync();
+        while (sRendDeferCount > 0) {
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendDeferHead * 0x14), sRendKeepDLs == 0);
+            sRendDeferHead = sRendDeferHead + 1;
+            if (sRendDeferHead >= 0x11) {
+                sRendDeferHead = 0;
+            }
+            sRendDeferCount = sRendDeferCount - 1;
+        }
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
+    }
+    RendWaitFreeDL();
+    RendDLBegin((RendDL*)(sRendDLs + gViewportIndex * 0x94), (RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14));
+    gViewportCount = 1;
+    sRendDLCapacity = 0x24000;
+    gFrameBudget = 0x24000;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
+    sRendDLBalance -= 1;
 }
 }

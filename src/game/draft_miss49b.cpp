@@ -15,8 +15,8 @@ extern u8 gEffectHandlePool[];
 extern u8 gFrameFx[];
 extern u8 gEffectEntryList[];
 
-extern u8 lbl_805FB030[];
-extern u8 gScriptResultRegister[];
+extern u8 lbl_805FB030;
+extern s32 gScriptResultRegister;
 
 extern void* lbl_805FB010;
 extern void* lbl_805FB6D0;
@@ -73,7 +73,7 @@ s32 WithinRangeOf(void* a0, u32 a1, f32 a2) {
 
 // 0x801E1BBC
 void fSetResultRegister(f32 a0) {
-    *(f32*)gScriptResultRegister = a0;
+    *(f32*)((u8*)&gScriptResultRegister) = a0;
 }
 
 // 0x80009748
@@ -151,7 +151,7 @@ u32 fn_8003F858(void) {
     if (gBattle == NULL) {
         return 0;
     }
-    if (lbl_805FB030[0] != 0) {
+    if (((u8*)&lbl_805FB030)[0] != 0) {
         for (i = 0; i < 6; i++) {
             if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
                 result = lbl_80358488[i];

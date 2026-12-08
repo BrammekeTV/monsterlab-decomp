@@ -12,8 +12,6 @@ extern "C" {
 
 extern "C" {
 
-void   GameLog(int level, int category, const char* fmt, ...);
-
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
 s32    Experiment_GetGrade(void* ray);                                       // 0x80070458
 
@@ -22,7 +20,6 @@ void   SpiritDrumsMidi_LoadFiles(u8* self, const char* name);                   
 void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                     // 0x8018BEA4
 
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
-const char* FormatHashString(u32 hash);                                    // 0x801EB708
 
 void*  AudioListeners_Reset(void* v);                                          // 0x80209814
 u32    SoundVoice_IsActive(s32 handle);                                       // 0x8020A9A8
@@ -43,38 +40,12 @@ extern f32 lbl_80347240[];
 extern f32 gSpiritDrumsDifficultyTable[];
 
 extern void* gVoiceSfxHandle;               // voice SFX handle
-extern s32* gAnimSetTable;                // group count pointer
-}
-extern "C++" s32 gZoneResourceSize;      // 0x805FB94C
 
-static const u32 kHashBrainHand    = 0xEA744A2Eu;  // "brain_handA"
-static const u32 kHashBrainChunks  = 0x1C88E0ABu;  // "brain_chunksA"
-static const u32 kHashBrainBody    = 0xB2E0CC76u;  // "brain_bodyA"
-static const u32 kHashBrainPowerup = 0xE50FB3E0u;  // "brain_powerupA"
-static const u32 kHashBrainPointer = 0xA0787F34u;  // "brain_pointerA"
+}
 
 typedef u8* (*ObjVFn)(u8* self);
 
 typedef void (*HitVFn)(u8* self, u8* other, s16 a, s8 b, f32* dir, f32 force);
-
-// Zone resource block for zone index idx (world block +0x1A4 array, stride gZoneResourceSize).
-static inline u8* ZoneRes(s32 idx) {
-    return *(u8**)(*(u8**)gWorldState + 0x1A4) + idx * gZoneResourceSize;
-}
-
-// Object and its record (stride 0x40) for combined index i of a zone: first the static list
-// (+0x94 entries), then the dynamic one (+0x98 entries).
-static inline void ZoneObjAt(u8* res, s32 i, u8** obj, u8** rec) {
-    s32 first = *(s32*)(res + 0x94);
-    if (i < first) {
-        *obj = ((u8**)*(u8**)(res + 0x120))[i];
-        *rec = *(u8**)(res + 0x8C) + i * 0x40;
-    } else {
-        s32 j = i - first;
-        *obj = ((u8**)*(u8**)(res + 0x12C))[j];
-        *rec = *(u8**)(res + 0x90) + j * 0x40;
-    }
-}
 
 // Lazily creates the shared voice SFX handle.
 static inline void EnsureVoiceHandle() {
@@ -131,69 +102,6 @@ u8* SpiritDrumsMidi_Construct(u8* self, const char* name) {
     *(f32*)(self + 0xC) = *(f32*)(self + 0xC) * (1.0f / (f32)XMidiSongReader_GetDivision(*(u8**)(self + 0x14)));
     memset(self + 0x1028, 0xFF, 0x200);
     return self;
-}
-
-// 0x8007DDEC
-// Scans the second zone's flagged objects and stores the brain parts (hand, chunks, body,
-// powerup, pointer) into the slots at +0x1F4..+0x2A4, then finds the record at +0x31C.
-// The asm never reads its second (float) argument.
-void BrainToss_FindZoneObjects(u8* self, f32 unused) {
-    *(void**)(self + 0x2A4) = NULL;
-    u8* res = ZoneRes(1);
-    s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);
-    for (s32 i = 0; i < total; i++) {
-        u8* obj;
-        u8* rec;
-        ZoneObjAt(ZoneRes(1), i, &obj, &rec);
-        if ((*(u32*)(rec + 0x1C) & 0x40) && obj != NULL) {
-            u8* info = *(u8**)(obj + 0x9C);
-            u32 type = (info != NULL) ? *(u32*)(info + 0x8) : 0;
-            switch (type) {
-            case kHashBrainHand: {
-                *(u8**)(self + 0x1F4) = obj;
-                *(u32*)(obj + 0x15C) |= 0x400000;
-                u8* o = *(u8**)(self + 0x1F4);
-                *(f32*)(o + 0x8) = 0.8f;
-                *(f32*)(o + 0xC) = 0.8f;
-                *(f32*)(o + 0x10) = 0.8f;
-                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x8000;
-                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x10000000;
-                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x4000;
-                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x10000000;
-                break;
-            }
-            case kHashBrainChunks: {
-                s32 n = *(s32*)(self + 0x298);
-                ((u8**)(self + 0x1F8))[n] = obj;
-                *(s32*)(self + 0x298) = *(s32*)(self + 0x298) + 1;
-                break;
-            }
-            case kHashBrainBody:
-                *(u8**)(self + 0x29C) = obj;
-                *(f32*)(obj + 0x8) = 1.2f;
-                *(f32*)(obj + 0xC) = 1.2f;
-                *(f32*)(obj + 0x10) = 1.2f;
-                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;
-                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
-                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x4000;
-                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
-                break;
-            case kHashBrainPowerup:
-                *(u8**)(self + 0x2A0) = obj;
-                break;
-            case kHashBrainPointer:
-                *(u8**)(self + 0x2A4) = obj;
-                break;
-            }
-        }
-    }
-    for (s32 z = 0; z <= *(s32*)(*(u8**)gWorldState + 0x4); z++) {
-        u8* zr = ZoneRes(z);
-        for (s32 j = 0; j < (s32)*(u8*)(zr + 0xA4); j++) {
-            u8* rec = *(u8**)(zr + 0xA0) + j * 0x4C;
-            if (*(u32*)(rec + 0x2C) == 0x31E1E0B1u) *(u8**)(self + 0x31C) = rec;
-        }
-    }
 }
 
 // 0x800B8830
@@ -275,22 +183,6 @@ s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info) {
         }
     }
     return 1;
-}
-
-// 0x801AC184
-// Finds the anim_def entry with the given handle: sums the u16 counts at +0x4 (one per group,
-// group count read through gAnimSetTable), then scans that many 0x44-byte entries at +0xC.
-u8* AnimDefFindByHandle(u8* defs, s32 handle) {
-    if (handle == 0) return NULL;
-    s32 total = 0;
-    s32 groups = *gAnimSetTable;
-    for (s32 i = 0; i < groups; i++) total += ((u16*)*(u8**)(defs + 0x4))[i];
-    for (s32 i = 0; i < total; i++) {
-        u8* entry = *(u8**)(defs + 0xC) + i * 0x44;
-        if ((u32)handle == *(u32*)(entry + 0x2C)) return entry;
-    }
-    GameLog(4, 0, "Could not locate anim_def entry with handle %s\n", FormatHashString((u32)handle));
-    return NULL;
 }
 
 }  // extern "C"

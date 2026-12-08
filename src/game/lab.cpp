@@ -41,7 +41,7 @@ extern u8 lbl_8035DE40[];                                        // 0x8035DE40 (
 
 typedef void (*UpdateFn)(u8*, f32);
 
-extern u8  gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
+extern u8* gLabBooksSections;                // 0x805FB248 (lab books section table pointer)
 
 extern u8* gSaveSystem;                 // 0x805FBBE0 (save block pointer)
 
@@ -189,7 +189,7 @@ extern "C++" StringTable* gStringTable;       // 0x805FB910
 extern "C" {
 u8* SharedTexture_FindOrRegister(char*, s32);  // 0x801094F4
 
-extern StringTable* gStringTable2;                 // 0x805FB90C
+extern void* gStringTable2;                 // 0x805FB90C
 
 extern const char gStrNotFound[];            // 0x80354800
 
@@ -280,7 +280,7 @@ extern u8 lbl_80355C80[];            // vtables
 
 extern s32 lbl_805FAFA0;
 
-extern void* lbl_805FAFB0;
+extern u8* lbl_805FAFB0;
 }
 
 typedef u8*  (*VGetPtrFn)(void* obj);                 // vtable +0x10
@@ -906,9 +906,9 @@ s32      LightningTowerGetOnOperatingTable(void);
 void     SetMonsterInventoryPos(s32 a3);
 }
 
-extern u8 gIngredientSelection[];         // 0x805F8F20 (selected entry pointer, -1 when none)
+extern s32 gIngredientSelection;         // 0x805F8F20 (selected entry pointer, -1 when none)
 
-extern u8 lbl_805FB290[];         // 0x805FB290 (byte flag)
+extern u8 lbl_805FB290;         // 0x805FB290 (byte flag)
 
 extern f32 lbl_8034602C[];        // 0x8034602C (3 floats, position offset)
 
@@ -1190,9 +1190,9 @@ extern u8 lbl_805FB28C[];
 
 extern f32 lbl_805FDA28;
 
-extern u8 lbl_805FB291[];
+extern u8 lbl_805FB291;
 
-extern u8  gInputGate[];        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
+extern s32 gInputGate;        // 0x805FB25C (input gate word, written by the setter at 0x8010FDA4)
 
 extern "C" void Challenge_UpdateHints(u8*, f32);
 
@@ -1343,7 +1343,7 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
 
 // gLabBooksSections -> table pointer -> +off sub-object (NULL if the table is missing).
 static u8* LabBooksSub(s32 off) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     if (top == 0) return 0;
     return *(u8**)(top + off);
 }
@@ -1613,11 +1613,11 @@ static const char* LabTextFromId(s32 id) {
     if (id == -1) {
         return gStrNotFound;
     }
-    if ((uid & 0x80000000u) != 0 && gStringTable2 != NULL) {
-        strs = *(u8**)((u8*)gStringTable2 + 0x0);
+    if ((uid & 0x80000000u) != 0 && (*(StringTable**)&gStringTable2) != NULL) {
+        strs = *(u8**)((u8*)(*(StringTable**)&gStringTable2) + 0x0);
         if (strs != NULL) {
             idx = uid & 0x7FFFFFFFu;
-            if (idx < (u32)*(s32*)((u8*)gStringTable2 + 0xC)) {
+            if (idx < (u32)*(s32*)((u8*)(*(StringTable**)&gStringTable2) + 0xC)) {
                 return *(const char**)(strs + idx * 4);
             }
         }
@@ -1635,10 +1635,10 @@ static const char* LabTextFromId(s32 id) {
 // Resolve a text id from TextIdFromHash; bit 31 selects the secondary table.
 static inline ScriptValue LookupText(s32 id) {
     if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)gStrNotFound;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
         u32 index = (u32)id & 0x7FFFFFFFu;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count)
-            return (ScriptValue)gStringTable2->strings[index];
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && index < (*(StringTable**)&gStringTable2)->count)
+            return (ScriptValue)(*(StringTable**)&gStringTable2)->strings[index];
         return (ScriptValue)gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count)
@@ -1660,9 +1660,9 @@ static inline const PartActionType* DbActionType(s32 index) {
 static const char* PartText(u32 hash) {
     s32 id = TextIdFromHash(hash);
     if (id == -1) return "Not found";
-    if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
+    if (((u32)id & 0x80000000u) && (*(StringTable**)&gStringTable2) != NULL) {
         u32 index = (u32)id & 0x7FFFFFFFu;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count) return gStringTable2->strings[index];
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && index < (*(StringTable**)&gStringTable2)->count) return (*(StringTable**)&gStringTable2)->strings[index];
         return "";
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count) return gStringTable->strings[id];
@@ -1798,8 +1798,8 @@ static s32 DispatchByType(u8* d, s32 id) {
 // -1 gives gStrNotFound; an id with bit 31 set indexes gStringTable2 (bit cleared), else gStringTable.
 static const char* TextLookupById(s32 id) {
     if (id == -1) return gStrNotFound;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        u8* st = (u8*)gStringTable2;
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
+        u8* st = (u8*)(*(StringTable**)&gStringTable2);
         const char** strings = *(const char***)st;
         if (strings != NULL) {
             u32 idx = (u32)id & 0x7FFFFFFF;
@@ -1817,8 +1817,8 @@ extern "C" {
 // Text lookup by id (TextIdFromHash result). -1 gives "Not found"; high bit selects gStringTable2.
 static const char* TextStringFromId(s32 id) {
     if (id == -1) return gStrNotFound;
-    if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* st = (u8*)gStringTable2;
+    if (((u32)id & 0x80000000u) && (*(StringTable**)&gStringTable2) != NULL) {
+        u8* st = (u8*)(*(StringTable**)&gStringTable2);
         u8* arr = (u8*)(uintptr_t)*(u32*)st;
         if (arr != NULL) {
             u32 i = (u32)id & 0x7FFFFFFFu;
@@ -1837,7 +1837,7 @@ static const char* TextStringFromId(s32 id) {
 static const char* TextLookup(s32 id) {
     if (id == -1) return gStrNotFound;
     if ((u32)id & 0x80000000u) {
-        StringTable* t2 = gStringTable2;
+        StringTable* t2 = (*(StringTable**)&gStringTable2);
         if (t2 != NULL) {
             if (t2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < t2->count) {
                 return t2->strings[(u32)id & 0x7FFFFFFFu];
@@ -2303,7 +2303,7 @@ u8* DiggingChallenge_Init(u8* p) {
     *(s32*)(p + 0xAFC) = 0;
     *(u8*)(p + 0xB10) = 0;
     *(u8*)(p + 0xB11) = 0;
-    lbl_805FAFB0 = p;
+    (*(void**)&lbl_805FAFB0) = p;
     lbl_805FAFA0 = 0x6DBCBC22;
     *(void**)(p + 0xADC) = fn_8032F028(MemAllocSmall(4 * 0xC + 0x10), (void*)Vec2Array_Init, (void*)Vec2Array_Delete, 0xC, 4);
     *(s32*)(p + 0xE8) = 4;
@@ -2322,17 +2322,17 @@ u8* DiggingChallenge_Init(u8* p) {
     fn_801F8FA0(p + 0x598, 1e-7f);
     fn_801F8F34(p + 0x598, 0.000001f);
     PtrListAddUnique(fn_801B3308(), p + 0x598);
-    u8* g = (u8*)lbl_805FAFB0;
+    u8* g = (u8*)(*(void**)&lbl_805FAFB0);
     *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
     *(s32*)(g + 0xF0) = (*(s32*)(g + 0xEC) * *(s32*)(g + 0xE8)) / 2;
-    g = (u8*)lbl_805FAFB0;
+    g = (u8*)(*(void**)&lbl_805FAFB0);
     *(u8*)(g + 0xBC) = 0;
     *(u8*)(g + 0xBD) = 1;
     s32 r = rand();
     *(s32*)(g + 0xF4) = *(s32*)(g + 0xF0) - r % 8;
     *(s32*)(g + 0xC0) = 6;
-    *(u8*)((u8*)lbl_805FAFB0 + 0xBC) = 0;
-    g = (u8*)lbl_805FAFB0;
+    *(u8*)((u8*)(*(void**)&lbl_805FAFB0) + 0xBC) = 0;
+    g = (u8*)(*(void**)&lbl_805FAFB0);
     *(s32*)(g + 0xEC) = *(s32*)(g + 0xF8);
     if (*(s32*)(g + 0xF4) == *(s32*)(g + 0xEC)) {
         *(s32*)(g + 0xEC) += 1;
@@ -2358,7 +2358,7 @@ u8* DiggingChallenge_Delete(u8* arg0, s32 arg1) {
         PtrArray_Remove(fn_801B3308(), arg0 + 0xA1C);
         PtrArray_Remove(fn_801B3308(), arg0 + 0x114);
         PtrArray_Remove(fn_801B3308(), arg0 + 0x598);
-        lbl_805FAFB0 = NULL;
+        (*(void**)&lbl_805FAFB0) = NULL;
         *(s32*)(arg0 + 0x90) = 0;
         *(s32*)(arg0 + 0x94) = 0;
         *(s32*)(arg0 + 0x98) = 0;
@@ -2840,7 +2840,7 @@ void DiggingPlayDirtFling(u8* arg0) {
 void DiggingPlayDirtFallingAnim(void) {
     f32 sp48[4];   // {x, y, 0, 1}: DiggingSpawnDirtParticles reads four floats (lbl_805FC93C = 1.0f is the fourth)
     f32 sp38[3];
-    u8* g = (u8*)lbl_805FAFB0;
+    u8* g = (u8*)(*(void**)&lbl_805FAFB0);
     f32 a = *(f32*)(g + 0xaac);
     f32 b = *(f32*)(g + 0xab0);
     f32 hw = 0.5f * (f32)gScreenWidth;
@@ -7142,7 +7142,7 @@ void LabBooks_SetCurrentScience(u32 a0) {
 
 // 0x80111704
 s32 CanProcessInput(void) {
-    return *(s32*)gInputGate == 0;
+    return *(s32*)((u8*)&gInputGate) == 0;
 }
 
 extern "C" {
@@ -8200,19 +8200,19 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
 // 1 when the selected-entry pointer is not the -1 sentinel.
 // 0x80119B78
 s32 IngredientSelection_IsActive(void) {
-    return *(s32*)gIngredientSelection != -1;
+    return *(s32*)((u8*)&gIngredientSelection) != -1;
 }
 
 // 1 when the byte flag is not 1.
 // 0x80119B90
 s32 IngredientSelection_IsFinished(void) {
-    return *(u8*)lbl_805FB290 != 1;
+    return *(u8*)((u8*)&lbl_805FB290) != 1;
 }
 }
 
 // 0x80119FF4
 extern "C" s32 IngredientSelection_GetRecipe(void) {
-    return *(s32*)gIngredientSelection;
+    return *(s32*)((u8*)&gIngredientSelection);
 }
 
 // 0x80119FFC
@@ -8237,12 +8237,12 @@ extern "C" s32 IngredientSelection_GetEnhancementDefect(void) {
 
 // 0x8011A01C
 extern "C" void IngredientSelection_SetErrorTransition(void) {
-    *(u8*)lbl_805FB291 = 1;
+    *(u8*)((u8*)&lbl_805FB291) = 1;
 }
 
 // 0x8011A028
 extern "C" void IngredientSelection_ClearErrorTransition(void) {
-    *(u8*)lbl_805FB291 = 0;
+    *(u8*)((u8*)&lbl_805FB291) = 0;
 }
 
 // 0x8011A03C
@@ -8466,8 +8466,8 @@ void* PartTextGetString(u8* out, s32 idx, u8* end) {
     }
     s32 id = TextIdFromHash(hash);
     if (id == -1) return (void*)gStrNotFound;
-    if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
+    if (((u32)id & 0x80000000u) && (*(StringTable**)&gStringTable2) != NULL) {
+        u8* t = (u8*)(*(StringTable**)&gStringTable2);
         const char** arr = *(const char***)(t + 0x0);
         if (arr != NULL) {
             u32 i = (u32)id & 0x7FFFFFFFu;
@@ -9805,7 +9805,7 @@ extern f32  lbl_805FE0B4;
 // Section lookup shared by the QuestLog_* and Recipes_* callbacks:
 // gLabBooksSections -> table pointer -> +8 sub-object -> vfunc 0x28(hash). NULL when a step is missing.
 static u8* SectionQuery(u32 hash) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     u8* obj = top ? *(u8**)(top + 0x8) : NULL;
     if (obj == NULL) {
         return NULL;
@@ -9819,9 +9819,9 @@ extern "C" {
 static const char* TextFromHash(u32 hash) {
     s32 id = TextIdFromHash(hash);
     if (id == -1) return gStrNotFound;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        if (gStringTable2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < gStringTable2->count) {
-            return gStringTable2->strings[(u32)id & 0x7FFFFFFFu];
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && ((u32)id & 0x7FFFFFFFu) < (*(StringTable**)&gStringTable2)->count) {
+            return (*(StringTable**)&gStringTable2)->strings[(u32)id & 0x7FFFFFFFu];
         }
         return gEmptyString;
     }
@@ -10025,7 +10025,7 @@ extern s32 lbl_805FB27C;
 
 extern s32 lbl_805FB280;
 
-extern s32 lbl_805FB284;
+extern void* lbl_805FB284;
 
 typedef void (*VCamFn213)(u8* self);
 
@@ -10260,7 +10260,7 @@ extern "C" {
 // with the creatures hash, and forwards arg0 to CreaturesBook_Select when a page is found.
 // Returns 0 (the asm leaves r3 as whatever CreaturesBook_Select left, which callers never read).
 s32 LabBooks_SelectCreature(s32 arg0) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     u8* o = (top != 0) ? *(u8**)(top + 4) : 0;
     if (o != 0) {
         VcallObjHash fn = *(VcallObjHash*)(*(u8**)o + 0x28);
@@ -10291,8 +10291,8 @@ void Lab_RefreshMenu(u8* unused) {
         UIElement_SetVisibleFlag(0xFF3A8971u, 0);
         UIElement_SetVisibleFlag(0xB2ACFB4Fu, 1);
     }
-    if (lbl_805FB284 != 0) {
-        UIImage_SetTexture(0x7F9A9D72u, lbl_805FB284);
+    if ((*(s32*)&lbl_805FB284) != 0) {
+        UIImage_SetTexture(0x7F9A9D72u, (*(s32*)&lbl_805FB284));
         UIElement_SetVisibleFlag(0x96558200u, 0);
     } else {
         UIElement_SetVisibleFlag(0x7F9A9D72u, 0);
@@ -10538,3 +10538,36 @@ extern "C" void fn_8011D698(void) {}
 
 // 0x8011FF24
 extern "C" void fn_8011FF24(void) {}
+
+// 0x8001FC68
+BOOL Troublescope_GetPartImage(void) { return (*(s32*)&gTroublescopePartImage); }
+
+extern "C" {
+// 0x80024DA4
+void DiggingSetDustCloud(void) {
+    u32 h = StringHash(lbl_80355A60);
+    void* sets = ScreenSetsCurrent(gScreenSets);
+    u8* e = (u8*)ScreenSetFindElement(sets, h);
+    u8* g = lbl_805FAFB0;
+    u8* src = *(u8**)(g + 0x90);
+    *(f32*)(e + 0x68) = *(f32*)(src + 0x68);
+    *(f32*)(e + 0x6C) = *(f32*)(src + 0x6C);
+    *(f32*)(e + 0x80) = *(f32*)(lbl_805FAFB0 + 0xC8);
+    *(f32*)(e + 0x84) = *(f32*)(lbl_805FAFB0 + 0xCC);
+    *(f32*)(e + 0x88) = *(f32*)(lbl_805FAFB0 + 0xD0);
+    *(f32*)(e + 0x8C) = *(f32*)(lbl_805FAFB0 + 0xD4);
+    *(f32*)(e + 0x74) = *(f32*)(lbl_805FAFB0 + 0xD8);
+    *(f32*)(e + 0x78) = *(f32*)(lbl_805FAFB0 + 0xDC);
+    *(f32*)(e + 0x7C) = *(f32*)(lbl_805FAFB0 + 0xE0);
+}
+}
+
+// 0x80119C58
+extern "C" s32 IngredientSelection_End(void) {
+    gIngredientSelection = -1;
+    lbl_805FB290 = 0;
+    return -1;
+}
+
+// 0x8011A034
+extern "C" u32 IngredientSelection_IsErrorTransition(void) { return lbl_805FB291; }

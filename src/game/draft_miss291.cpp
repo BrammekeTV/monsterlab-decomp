@@ -19,8 +19,7 @@ void  fn_80122B9C(u8* p, s32 v);                                   // 0x80122B9C
 void* ScreenSetsCurrent(void* sets);                               // 0x8018D1E4
 void* ScreenSetGetStrings(void* set);                              // 0x80198E20
 void* ScreenSetFindWidget(void* set, u32 hash);                    // 0x80198E34
-void* UIAnim_FindByName(void* set, u32 hash);                            // 0x80198F1C
-s32   UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);                   // 0x8019BBA4
+
 void  UIEngine_ShowCursor(void* sets, s32 a);                              // 0x8018DBB8
 BOOL  ZoneIsLoaded(void* world, s32 zone);                         // 0x8012F408
 void  UpdateZoneEntities(s32 zone);                                // 0x800108B8
@@ -28,7 +27,6 @@ void  EngineRequestSuspend(int on);                                // 0x801D1830
 void  fn_80121254(void*);                                          // 0x80121254
 void  SysRequestExit(int mode);                                    // 0x80142DE8
 void  Fader_Update(f32 dt);                                         // 0x801D5F98
-f64   fn_8033F45C(f64 x);                                          // 0x8033F45C (sqrt)
 
 extern u8  lbl_805FAEC9;      // 0x805FAEC9
 extern u8  lbl_805FAEB0[];    // 0x805FAEB0
@@ -39,8 +37,7 @@ extern f32 lbl_805FC698;      // 0x805FC698
 extern f32 lbl_805FC69C;      // 0x805FC69C
 extern f32 lbl_805FC6A0;      // 0x805FC6A0
 extern f32 lbl_805FC6A4;      // 0x805FC6A4
-extern f32 lbl_805FCAA8;      // 0x805FCAA8
-extern f32 lbl_805FCADC;      // 0x805FCADC
+
 }
 
 struct GameSession;
@@ -62,13 +59,8 @@ extern "C++" s32   gLastSysEvent;        // 0x805FAEAC
 static const u32 kHashLoading = 0x6825C6AEu;   // "Loading"
 
 typedef void (*VFnI)(u8*, s32);
-typedef void (*VFnF)(u8*, f32);
-typedef s32  (*VFnR)(u8*);
-typedef void (*VFnP)(u8*, f32*);
 
 // Calls slot 0x2c / 0x30 of the secondary vtable at +0x138 of an element.
-#define ELEM_CALL2C(el, arg) ((*(VFnI*)(*(u8**)((el) + 0x138) + 0x2c))((el), (arg)))
-#define ELEM_CALL30(el, arg) ((*(VFnI*)(*(u8**)((el) + 0x138) + 0x30))((el), (arg)))
 
 extern "C" {
 
@@ -221,126 +213,5 @@ void Game_UpdateMode(void) {
 }
 
 // ---------------------------------------------------------------- 0x8002A158 / 0x8002A31C
-
-// True when the circle at (+0x2c, +0x30) with radius +0x34 overlaps the rectangle [c, d].
-static inline BOOL CircleInRect(u8* self, f32* c, f32* d) {
-    f32 x = *(f32*)(self + 0x2c);
-    f32 r = *(f32*)(self + 0x34);
-    if (x - r > d[0]) return FALSE;
-    if (x + r < c[0]) return FALSE;
-    f32 y = *(f32*)(self + 0x30);
-    if (y - r > d[1]) return FALSE;
-    if (y + r < c[1]) return FALSE;
-    return TRUE;
-}
-
-// Switch to state 5: tell every child element (message 0x1a), set the final element's
-// parameter and message 0x3a, then run the element's update (vtable slot 0xc).
-static void EnterState5(u8* self, f32 dt) {
-    *(s32*)(self + 0x18) = 5;
-    u8* p = self;
-    for (s32 i = 0; i < (*(VFnR*)(*(u8**)self + 0x14))(self); i++) {
-        u8* child = *(u8**)(p + 0x104);
-        ELEM_CALL30(child, 0x1a);
-        p += 4;
-    }
-    *(f32*)(*(u8**)(self + 0x114) + 0x8c) = lbl_805FCADC;
-    u8* el = *(u8**)(self + 0x114);
-    ELEM_CALL2C(el, 0x3a);
-    (*(VFnF*)(*(u8**)self + 0xc))(self, dt);
-}
-
-// 0x8002A31C
-// UI element state machine (state at +0x18). a points at the element's countdown amount, b is
-// the target point, c/d the min/max corners of the capture rectangle.
-void BugCatchTarget_UpdateState(u8* self, u8* a, u8* b, u8* c, u8* d, f32 dt) {
-    switch (*(s32*)(self + 0x18)) {
-    case 1: {
-        s32 idx = *(s32*)(self + 0x110);
-        *(s32*)(self + 0x18) = 2;
-        u8* child = *(u8**)(self + 0x104 + idx * 4);
-        ELEM_CALL2C(child, 0x18);
-        break;
-    }
-    case 2: {
-        s32 idx = *(s32*)(self + 0x110);
-        *(s32*)(self + 0x18) = 3;
-        u8* child = *(u8**)(self + 0x104 + idx * 4);
-        ELEM_CALL2C(child, 2);
-        break;
-    }
-    case 5:
-        *(s32*)(self + 0x18) = 6;
-        break;
-    case 7: {
-        f32 k = lbl_805FCAA8;
-        f32 t = *(f32*)(self + 0x10) - dt;
-        if (k > t) t = k;
-        *(f32*)(self + 0x10) = t;
-        if (t <= lbl_805FCAA8) {
-            void* set = ScreenSetsCurrent(gScreenSets);
-            void* w = UIAnim_FindByName(set, 0x01CEB043u);
-            UIElement_AttachAnimPlayer(*(u8**)(self + 0x114), (u8*)w, 10);
-            *(s32*)(self + 0x18) = 8;
-        }
-        u8* el = *(u8**)(self + 0x114);
-        ELEM_CALL2C(el, 0x38);
-        break;
-    }
-    case 3: {
-        s32 type = *(s32*)(*(u8**)(self + 0x11c) + 0x4c);
-        if (type == 4 && CircleInRect(self, (f32*)c, (f32*)d)) {
-            EnterState5(self, dt);
-            break;
-        }
-        if (type == 4) {
-            f32 dx = *(f32*)(self + 0x2c) - ((f32*)b)[0];
-            f32 dy = *(f32*)(self + 0x30) - ((f32*)b)[1];
-            f32 dist = (f32)fn_8033F45C(dx * dx + dy * dy);
-            if (dist < *(f32*)(self + 0xc)) *(s32*)(self + 0x18) = 4;
-        }
-        (*(VFnF*)(*(u8**)self + 0xc))(self, dt);
-        break;
-    }
-    case 4: {
-        s32 type = *(s32*)(*(u8**)(self + 0x11c) + 0x4c);
-        if (type == 4 && CircleInRect(self, (f32*)c, (f32*)d)) {
-            EnterState5(self, dt);
-            break;
-        }
-        f32 x = *(f32*)(self + 0x2c);
-        f32 y = *(f32*)(self + 0x30);
-        f32 nx = x + (x - ((f32*)b)[0]);
-        f32 ny = y + (y - ((f32*)b)[1]);
-        f32 lo = *(f32*)(self + 0x1c);
-        if (nx >= lo) lo = nx;
-        f32 outX = *(f32*)(self + 0x24);
-        if (lo <= outX) outX = lo;
-        f32 lo2 = *(f32*)(self + 0x20);
-        if (ny >= lo2) lo2 = ny;
-        f32 outY = *(f32*)(self + 0x28);
-        if (lo2 <= outY) outY = lo2;
-        s32 idx = *(s32*)(self + 0x110);
-        f32 pos[3];
-        pos[0] = outX;
-        pos[1] = outY;
-        pos[2] = *(f32*)(*(u8**)(self + 0x104 + idx * 4) + 0x70);
-        (*(VFnP*)(*(u8**)self + 0x20))(self, pos);
-        *(s32*)(self + 0x18) = 3;
-        (*(VFnF*)(*(u8**)self + 0xc))(self, dt);
-        break;
-    }
-    case 8: {
-        f32 t = *(f32*)(self + 0x14) - dt;
-        *(f32*)(self + 0x14) = t;
-        if (t > lbl_805FCAA8) break;
-        if (*(f32*)a <= lbl_805FCADC) break;
-        if ((*(VFnR*)(*(u8**)self + 0x10))(self) != 0) *(f32*)a = *(f32*)a - lbl_805FCADC;
-        break;
-    }
-    default:
-        break;
-    }
-}
 
 }  // extern "C"

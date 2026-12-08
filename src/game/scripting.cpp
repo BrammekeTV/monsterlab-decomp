@@ -25,7 +25,7 @@ s32   NodeRef_IsValid(u8* ref);                                  // 0x801ED368
 
 void  fn_801EE078(u8* params, void* a, void* b);             // 0x801EE078
 
-extern u8  gScriptResultRegister[];     // 0x805FB89C (script result register, 32 bits)
+extern s32 gScriptResultRegister;     // 0x805FB89C (script result register, 32 bits)
 }
 
 static const u32 kHashThis   = 0xC87B6F93u;  // "this"
@@ -192,7 +192,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
                 } else if (h == kHashOther) {
                     slots[i] = PtrSlot(arg4);
                 } else if (h == kHashResult) {
-                    slots[i] = *(u32*)gScriptResultRegister;
+                    slots[i] = *(u32*)((u8*)&gScriptResultRegister);
                 } else if (h == kHashNull) {
                     slots[i] = 0;
                     isNull = 1;
@@ -233,7 +233,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
                 } else if (h == kHashOther) {
                     obj = (u8*)arg4;
                 } else if (h == kHashResult) {
-                    obj = *(u8**)gScriptResultRegister;
+                    obj = *(u8**)((u8*)&gScriptResultRegister);
                 } else {
                     u32 key = h;
                     obj = (u8*)EntityHandle_Resolve(&key, 0);
@@ -255,7 +255,7 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
     if (ok != 0 && (arg2 & 0xFF000000)) {
         for (u32 i = 0; i < arg1; i++) {
             if ((arg2 & (0x01000000u << i)) && slots[i] == kHashResult) {
-                slots[i] = *(u32*)gScriptResultRegister;
+                slots[i] = *(u32*)((u8*)&gScriptResultRegister);
             }
         }
     }
@@ -289,5 +289,27 @@ void ScriptFunc_CallSig53(u32 idx, u32 a, u32 b, void* c) {
 
 // 0x801E27BC
 extern "C" void ScriptResult_Clear(void) {
-    *(s32*)gScriptResultRegister = 0;
+    *(s32*)((u8*)&gScriptResultRegister) = 0;
+}
+
+extern "C" {
+s32    Script_CheckPointerArgs(u32 sig, s32 func, u32* args);              // 0x8010F880
+
+BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
+}
+
+extern "C" {
+// 0x8010F7F8
+// Dispatches script function func with signature sig when flag is set and the signature check passes.
+u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag) {
+    u32 result = 0;
+
+    if (flag == 0) {
+        return 0;
+    }
+    if (Script_CheckPointerArgs(sig, func, args + 1) != 0) {
+        ScriptDispatch(func, sig, args, &result);
+    }
+    return result;
+}
 }

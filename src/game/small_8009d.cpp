@@ -34,7 +34,7 @@ extern f32 lbl_805FDC50;                                          // 0x805FDC50 
 extern f32 lbl_805FDC58;                                          // 0x805FDC58 (float)
 extern f32 lbl_805FDC5C;                                          // 0x805FDC5C (float)
 extern f32 lbl_805FDC78;                                          // 0x805FDC78 (float)
-extern f32 lbl_803462C8;                                          // 0x803462C8 (float)
+extern f32 lbl_803462C8[];                                          // 0x803462C8 (float)
 extern f32 lbl_803C6B44[3];                                       // 0x803C6B44
 extern u8  lbl_803C6B30[];                                        // 0x803C6B30
 extern u8  gAstralObstacleList[];                                        // 0x803C6B60 (hash table: count +0xC, ptr +0x8)
@@ -183,7 +183,7 @@ void AstralRift_UpdateFailure(u8* p, f32 dt) {
 // Resets the 3-float table lbl_803C6B44 to {0, lbl_805FDC58, 0}, then calls fn_8006FA44 on
 // lbl_803C6B30 with a mode of 3 if lbl_803462C8 is positive, otherwise 1.
 void fn_8009B138(void) {
-    s32 mode = (lbl_803462C8 > lbl_805FDC50) ? 3 : 1;
+    s32 mode = ((*(f32*)lbl_803462C8) > lbl_805FDC50) ? 3 : 1;
     lbl_803C6B44[0] = lbl_805FDC50;
     lbl_803C6B44[1] = lbl_805FDC58;
     lbl_803C6B44[2] = lbl_805FDC50;

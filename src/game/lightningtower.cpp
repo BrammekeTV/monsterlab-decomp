@@ -1897,3 +1897,16 @@ void InputSource_Update(u8* p) {
     }
 }
 }
+
+extern "C" {
+// 0x8001CDB0
+// Copies the monster's +0xA30 block entry (indexed by the current monster slot) into the save
+// block's +0x114 field, when a save block exists and has a non-zero count at +0x10E8.
+void SetCurrentMonster(void) {
+    u8* save = *(u8**)((u8*)&gSaveSystem);
+    if (lbl_805FAF78 != NULL && *(s32*)(save + 0x10E8) > 0) {
+        s32 idx = *(s32*)(lbl_805FAF78 + 0xAD8);
+        *(s32*)(save + 0x114) = *(s32*)(save + (idx << 2) + 0xA30);
+    }
+}
+}

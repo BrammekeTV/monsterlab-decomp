@@ -5,7 +5,6 @@
 #include "game/script_callbacks.h"
 
 extern u8* gBattle;
-extern u8 gWorldState[];
 
 extern u8* lbl_805FB158;
 
@@ -32,10 +31,6 @@ void SetCharCollision(u32 a3, s32 a4) {
     }
     *(u32*)(o + 0x20) &= 0xBFFFFFFFu;
 }
-
-// Brain minigame.
-// 0x800837A8
-void BrainTargetWait(u32 a3) { *(f32*)(a3 + 0x268) = *(f32*)(a3 + 0x268) + *(f32*)(gWorldState + 12); }
 
 // 0x800A1998
 void SetSawInput(s32 a3) { lbl_805FB158[0xCC8] = a3 != 0; }

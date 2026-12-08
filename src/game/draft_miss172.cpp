@@ -12,19 +12,12 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct StringTable;
-extern "C++" void* gScreenSets;               // 0x805FB654
-extern "C++" StringTable* gStringTable;       // 0x805FB910
-
 extern "C" {
 
 void EntitySyncTransform(void* entity, int a);                        // 0x801B4F4C
 
-void* ScreenSetFindWidget(void* set, u32 hash);                       // 0x80198E34
-
 int SysSprintf(char* buf, const char* fmt, ...);
-void UISetText(void* el, const char* text, s32 a);                    // 0x8019EFC8
-void* UIWidgetFindChild(void* widget, u32 hash);                      // 0x80199AEC
+
 f32 Vec3GetX(const Vec3* v);
 f32 Vec3GetY(const Vec3* v);
 f32 Vec3GetZ(const Vec3* v);
@@ -96,23 +89,17 @@ void fn_801B6F34(u8* p);                                              // 0x801B6
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
 u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 
-s32 DWC_IsBuddyFriendData(u8* rec);                                             // 0x802FA554
-s32 DWC_IsValidFriendData(u8* rec);                                             // 0x802FABA4
-
 extern u8 gTexAddressTable[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
-extern u32 gTexFormatTable;                     // 0x80348AD0
-extern u8 lbl_80375C48[];                    // 0x80375C48
+extern u32 gTexFormatTable[];                     // 0x80348AD0
+
 extern u8 lbl_80400FF0[];                    // 0x80400FF0
 extern u8 lbl_80401108[];                    // 0x80401108 (display-list ring, 0x94 bytes each)
 extern u8 gParticleEffectMgr[];                    // 0x8047C760
-extern u8 gNetPlayerData[];                    // 0x80556E80
 
-extern u32 gFriendDisplayOrder[];                   // 0x803F0E30
-extern u32 gFriendSlotFlags[];                   // 0x803F0F30
 extern u32 gCachedTexImageAddr;                     // 0x8040ADF0
 extern s32 gCachedTlutIndex;                     // 0x8040AE10
-extern s32 gFriendListIndex;                     // 0x805FB35C
+
 extern s32 gTextureLoadCounter;                     // 0x805FB4B0
 extern s32 sRendCurDL;                     // 0x805FB4BC (DL being recorded)
 extern s32 sRendRecording;                     // 0x805FB4C0
@@ -138,9 +125,6 @@ extern f32 lbl_805FD834;                     // 0x805FD834
 
 extern const char lbl_8035ABC0[];            // 0x8035ABC0 (format)
 
-extern const char gEmptyString[];            // 0x805F8200 (empty string)
-extern const char lbl_805F9068[];            // 0x805F9068
-
 // Write-gather pipe helpers: BP register write (0x61 + word) and XF register write.
 static void GxBpWrite(u32 value) {
     GXWGFifo._u8 = 0x61;
@@ -152,70 +136,6 @@ static void GxXfWrite(u16 addr, u32 value) {
     GXWGFifo._u16 = 0;
     GXWGFifo._u16 = addr;
     GXWGFifo._u32 = value;
-}
-
-// 0x8013AFF0
-// Refreshes the four lab-select slot widgets: for each slot whose dirty flag is set, clears it
-// and shows/hides the child widgets and texts according to the slot's save state.
-void FriendList_RefreshSlots(void) {
-    typedef void (*WidgetFn)(void*, s32);
-    u8* set = *(u8**)((u8*)gScreenSets + 0x88);
-    if (set == NULL) return;
-    u8* page = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
-    if (page == NULL) return;
-    for (s32 i = 0; i < 4; i++) {
-        s32 slot = (s32)gFriendDisplayOrder[gFriendListIndex + i];
-        u32 flags = gFriendSlotFlags[slot];
-        if (!(flags & 1)) continue;
-        gFriendSlotFlags[slot] = flags & ~1u;
-        u8* w0 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x48 + i * 4));
-        u8* w1 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x58 + i * 4));
-        u8* w2 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x68 + i * 4));
-        u8* w3 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x78 + i * 4));
-        u8* w4 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x88 + i * 4));
-        u8* w5 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xB8 + i * 4));
-        u8* w6 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xC8 + i * 4));
-        u8* w7 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x98 + i * 4));
-        u8* w8 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xA8 + i * 4));
-        if (!w0 || !w1 || !w2 || !w3 || !w4 || !w5 || !w6 || !w7 || !w8) continue;
-        u8* rec = gNetPlayerData + slot * 0xC + 0x40;
-        if (DWC_IsValidFriendData(rec) == 0) {
-            (*(WidgetFn*)(*(u8**)(w3 + 0x138) + 0x30))(w3, 2);
-            (*(WidgetFn*)(*(u8**)(w2 + 0x138) + 0x2C))(w2, 2);
-            continue;
-        }
-        (*(WidgetFn*)(*(u8**)(w5 + 0x138) + 0x30))(w5, 2);
-        (*(WidgetFn*)(*(u8**)(w4 + 0x138) + 0x30))(w4, 2);
-        (*(WidgetFn*)(*(u8**)(w6 + 0x138) + 0x30))(w6, 2);
-        (*(WidgetFn*)(*(u8**)(w8 + 0x138) + 0x30))(w8, 2);
-        if (DWC_IsBuddyFriendData(rec) == 0) {
-            UISetText(w0, (const char*)(gNetPlayerData + slot * 0x20 + 0x340), 1);
-            UISetText(w1, lbl_805F9068, 1);
-            u8* st = (u8*)gStringTable;
-            const char* str;
-            if (*(u8**)st != NULL && *(u32*)(st + 0xC) > 0x68Au) {
-                str = *(const char**)(*(u8**)st + 0x1A28);
-            } else {
-                str = gEmptyString;
-            }
-            UISetText(w7, str, 1);
-            (*(WidgetFn*)(*(u8**)(w8 + 0x138) + 0x2C))(w8, 2);
-        } else {
-            UISetText(w0, lbl_805F9068, 1);
-            UISetText(w1, (const char*)(gNetPlayerData + slot * 0x20 + 0x340), 1);
-            UISetText(w7, lbl_805F9068, 1);
-            u32 f = gFriendSlotFlags[slot];
-            if (f & 2) {
-                (*(WidgetFn*)(*(u8**)(w4 + 0x138) + 0x2C))(w4, 2);
-            } else if (f & 0x10) {
-                (*(WidgetFn*)(*(u8**)(w5 + 0x138) + 0x2C))(w5, 2);
-            } else if ((f & 4) || (f & 8)) {
-                (*(WidgetFn*)(*(u8**)(w6 + 0x138) + 0x2C))(w6, 2);
-            }
-        }
-        (*(WidgetFn*)(*(u8**)(w2 + 0x138) + 0x30))(w2, 2);
-        (*(WidgetFn*)(*(u8**)(w3 + 0x138) + 0x2C))(w3, 2);
-    }
 }
 
 // 0x800446BC
@@ -261,7 +181,7 @@ void fn_800446BC(u8* arg0, u8* arg1) {
         if (gCachedTexImageAddr != w1c || gCachedTlutIndex != 0) {
             gTextureLoadCounter += 1;
             gCachedTexImageAddr = *(u32*)(arg1 + 0x1C);
-            u32 hw = gTexFormatTable;
+            u32 hw = (*(u32*)gTexFormatTable);
             gCachedTlutIndex = 0;
             GxBpWrite((((u32)*(u8*)(arg1 + 0x13) - 1) & 0xF) << 12 | 0x84000000);
             u32 fmt = *(u8*)(arg1 + 0x17);

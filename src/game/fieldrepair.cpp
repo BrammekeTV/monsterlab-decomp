@@ -36,7 +36,7 @@ extern f32 lbl_80347528[];           // float tables
 
 extern f32 lbl_80347538[];
 
-extern f32 lbl_80357748[];
+extern u8 lbl_80357748[];
 
 extern s32 lbl_805FAFA0;
 
@@ -320,11 +320,11 @@ u8* FieldRepair_Init(u8* p) {
     *(s32*)(p + 0xC) = 0x3E0;
     *(u32*)(p + 0x30) = 0x2EDE86EEu;
     *(u32*)(p + 0x34) = 0xB7D7D754u;
-    lbl_80357748[0] = 0.1f;
-    lbl_80357748[1] = 0.5f;
-    lbl_80357748[2] = 0.3f;
-    lbl_80357748[3] = 1.0f;
-    lbl_80357748[4] = 0.9f;
+    ((f32*)lbl_80357748)[0] = 0.1f;
+    ((f32*)lbl_80357748)[1] = 0.5f;
+    ((f32*)lbl_80357748)[2] = 0.3f;
+    ((f32*)lbl_80357748)[3] = 1.0f;
+    ((f32*)lbl_80357748)[4] = 0.9f;
     return p;
 }
 
@@ -444,7 +444,7 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
         u8* el = *(u8**)(s2 + 0x114);
         (*(VFnInt*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
     }
-    lbl_80357748[idx] = *(f32*)(arg0 + *(s32*)(arg0 + 0xA8) * 0x28 + 0x108);
+    ((f32*)lbl_80357748)[idx] = *(f32*)(arg0 + *(s32*)(arg0 + 0xA8) * 0x28 + 0x108);
     FieldRepair_UpdateIndicators(arg0, dt);
     f32 timer = *(f32*)(arg0 + 0xEC) - dt;
     *(f32*)(arg0 + 0xEC) = timer;
@@ -466,12 +466,12 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
 // 0x8002D508
 void FieldRepairSetHealthPoints(s32 arg0, f32 farg0, u32 arg1) {
     lbl_805F83E0[arg0] = (u8)arg1;
-    lbl_80357748[arg0] = farg0;
+    ((f32*)lbl_80357748)[arg0] = farg0;
 }
 
 // 0x8002D524
 f32 FieldRepairGetHealthPoints(s32 arg0) {
-    return lbl_80357748[arg0];
+    return ((f32*)lbl_80357748)[arg0];
 }
 
 // 0x8002D6E4
@@ -632,3 +632,88 @@ extern "C" void FieldRepairParticleUpdate(void) {}
 
 // 0x8002D6E0
 extern "C" void FieldRepairParticleOff(void) {}
+
+typedef s32 (*VFnIFF)(void* self, s32 a, f32 f1, f32 f2);  // vtable slot (self, int, float, float)
+
+extern "C" {
+void    Challenge_StartTimer(u8* p, f32 v);               // 0x800223F0
+
+int     SysSprintf(char* buf, const char* fmt, ...);
+
+void    Challenge_PlayStartVoice(void);
+
+void    FieldRepairSlot_Start(u8* p, u8 flag, u8* target, s32 arg3, f32 scale);  // 0x8002C63C (float in f1, after the integer registers)
+}
+
+extern "C" {
+// 0x8002CBFC
+// Screen-driven setup of the object's UI element sets: looks up the element for each of the
+// five part slots (with its float offset and byte index), caches the element pointers and
+// their positions, forces the X of each cached element, then copies the slot positions
+// into the sub-objects and updates them.
+void FieldRepair_Start(u8* obj) {
+    u8* set;
+    u8* el;
+    u8* e5;
+    u8* e6;
+    u8* q;
+    u8* sub;
+    char buf[0x100];   // asm: 0x100 bytes at sp+0x18; the names are up to 34 characters ("fr_paper_doll_sparks_particle_%d")
+    s32 i;
+
+    Challenge_PlayStartVoice();
+    Challenge_StartTimer(obj, *(f32*)(obj + 0xBC));
+    set = (u8*)ScreenSetsCurrent(gScreenSets);
+
+    e6 = (u8*)ScreenSetFindElement(set, 0xF92AEDD9u);
+    e5 = (u8*)ScreenSetFindElement(set, 0xF190AAEFu);
+    FieldRepairSlot_Start(obj + 0xF8, lbl_805F83E0[0], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x0));
+
+    e6 = (u8*)ScreenSetFindElement(set, 0x24106BEEu);
+    e5 = (u8*)ScreenSetFindElement(set, 0xD56BDF97u);
+    FieldRepairSlot_Start(obj + 0x198, lbl_805F83E0[4], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x10));
+
+    e6 = (u8*)ScreenSetFindElement(set, 0xCF9F95F2u);
+    e5 = (u8*)ScreenSetFindElement(set, 0x5B354D6Cu);
+    FieldRepairSlot_Start(obj + 0x148, lbl_805F83E0[2], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x8));
+
+    e6 = (u8*)ScreenSetFindElement(set, 0xCA398B22u);
+    e5 = (u8*)ScreenSetFindElement(set, 0x6BD28D6Cu);
+    FieldRepairSlot_Start(obj + 0x170, lbl_805F83E0[3], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0xC));
+
+    e6 = (u8*)ScreenSetFindElement(set, 0xD9C5BBCCu);
+    e5 = (u8*)ScreenSetFindElement(set, 0xAB7B1FF9u);
+    FieldRepairSlot_Start(obj + 0x120, lbl_805F83E0[1], e5, (s32)(intptr_t)e6, *(f32*)(lbl_80357748 + 0x4));
+
+    *(void**)(obj + 0xF4) = ScreenSetFindElement(set, 0xA33E6DBFu);
+
+    for (i = 0; i < 5; i++) {
+        SysSprintf(buf, (const char*)(lbl_80357748 + 0x14), i);
+        el = (u8*)ScreenSetFindElement(set, StringHash(buf));
+        *(void**)(obj + 0x1CC + i * 4) = el;
+        *(f32*)(obj + 0x1E0 + i * 12) = *(f32*)(el + 0x68);
+        *(f32*)(obj + 0x1E4 + i * 12) = *(f32*)(el + 0x6C);
+        *(f32*)(obj + 0x1E8 + i * 12) = *(f32*)(el + 0x70);
+        *(f32*)(el + 0x68) = lbl_805FCBB4;
+    }
+
+    for (i = 0; i < 3; i++) {
+        SysSprintf(buf, (const char*)(lbl_80357748 + 0x38), i);
+        el = (u8*)ScreenSetFindElement(set, StringHash(buf));
+        *(void**)(obj + 0x1C0 + i * 4) = el;
+    }
+
+    *(void**)(obj + 0x3D4) = ScreenSetFindElement(set, 0x82BC0ED5u);
+
+    q = obj;
+    for (i = 0; i < 5; i++) {
+        sub = *(u8**)(q + 0x114);
+        *(f32*)(sub + 0x68) = *(f32*)(q + 0xF8);
+        *(f32*)(sub + 0x6C) = *(f32*)(q + 0xFC);
+        *(f32*)(sub + 0x70) = *(f32*)(q + 0x100);
+        sub = *(u8**)(q + 0x114);
+        (*(VFnIFF*)(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x18, *(f32*)(q + 0xFC), *(f32*)(q + 0xF8));
+        q += 0x28;
+    }
+}
+}

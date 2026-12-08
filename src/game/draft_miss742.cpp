@@ -7,17 +7,11 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-struct ScopedLock { u8 pad[4]; };  // as in props.cpp
-
 extern "C" {
 void  AimMinigame_Update(u8* g);                                 // 0x8007FE30
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
+
 void  MtxFromLocatorRotation(f32 out[12], const void* rot);     // 0x80143CA8
-u32   RandomU32(void);                                           // 0x80143460
-s32   Experiment_GetGrade(void* ray);                                   // 0x80070458
-void  ScopedLockCtor(ScopedLock* l);                             // 0x801F5384
-void  ScopedLockDtor(ScopedLock* l, s32 flags);                  // 0x801F53B0
-void  StickRead(s32 channel, f32* x, f32* y);                    // 0x80147704
+
 void  Vec3Copy(Vec3* out, const Vec3* v);                        // 0x80052640
 f32   Vec3GetX(const Vec3* v);
 f32   Vec3GetY(const Vec3* v);
@@ -34,171 +28,29 @@ void  Mtx34Copy(u8* dst, const u8* src);                       // 0x8005535C
 void  fn_800554DC(u8* out, const u8* a, const u8* b);            // 0x800554DC
 f32   Vec3AngleBetween(const Vec3* a, const Vec3* b);                 // 0x8005B4A4 (dot)
 void  Mtx34Invert(u8* out, u8* in);                              // 0x8005C204 (matrix inverse)
-u32   ExperimentSound_IsPlaying(void* owner, u32 id);                          // 0x80070D88
 
 f32   Vec3LengthSafe(Vec3* v);                                      // 0x8007DD7C
 u8*   fn_8007DD0C(u8* table, s32 idx);                           // 0x8007DD0C
 s32   fn_8007DD38(u8* table, u32 key);                           // 0x8007DD38
 u8*   fn_8007E0B8(u8* base, s32 idx);                            // 0x8007E0B8
 
-u8*   BrainToss_ActivateFreeChunk(u8* mgr, s32 type);                            // 0x8007F900
 void  fn_8007FD98(u8* mtx, u8* node);                            // 0x8007FD98
 void  fn_8007FDCC(u8* out, u8* mtx);                             // 0x8007FDCC
 
 u8*   BrainTossFindTurntableLocator(void);                                         // 0x80081A34
-void  BrainChunk_SetupTossTo(u8* obj, f32* v);                              // 0x80082120
 
-s32   BrainTarget_ClassifyRing(u8* self, f32* pos);                           // 0x80083930
-void  BrainTargetGetMouthPos(f32* out, u8* ctx);                            // 0x80084D3C
 void* fn_801B50FC(u8* p);                                        // 0x801B50FC (object transform matrix)
 
-extern "C++" void* gEventMgr;     // 0x805FB6C8
 extern u8   gWorldState[];        // 0x803E6D00 (first word: world block pointer)
 extern u8   gScriptCtx[];       // 0x803C4298 (+0x4: object, +0x38: pad channel)
 
-extern f32  lbl_803464F0[];       // 0x803464F0
-
-extern f32  lbl_80346590[];       // 0x80346590
-
-extern f32  lbl_803465B0[];       // 0x803465B0
-
 }
-
-typedef u8*  (*GetSubFn)(u8*);
-typedef void (*SetFlagFn)(u8*, s32);
 
 typedef void (*VoidFn)(u8*);
 
 static const f32 kHalfPi = 1.5707964f;
 
-static const f32 kU32ToUnit = 2.3283064e-10f;  // 1 / 2^32
-
 extern "C" {
-
-// Marks a prop active: state byte +0x268 = 1 (plus the inlined "wake" flags the first time), then
-// sets bits 0x8000/0x10000000/0x4000/0x10000000 in the flags word at +0x20 of its sub-object (+4).
-static void ActivateProp(u8* o) {
-    u8* p;
-    if (*(u8*)(o + 0x268) != 1) {
-        *(u8*)(o + 0x268) = 1;
-        if ((*(GetSubFn*)(*(u8**)o + 0xC))(o) != NULL) {
-            u8* q = (*(GetSubFn*)(*(u8**)o + 0xC))(o);
-            *(u32*)(q + 0x8) |= 2;
-        }
-        p = *(u8**)(o + 0x4);
-        *(u32*)(p + 0x20) |= 2;
-        *(s32*)(o + 0x2B4) = 0;
-    }
-}
-
-// Sets the position (x, y, z) of the prop's sub-object (+4) and the four flag bits in +0x20.
-static void PlaceProp(u8* o, f32 x, f32 y, f32 z) {
-    u8* p = *(u8**)(o + 0x4);
-    *(f32*)(p + 0x0) = x;
-    *(f32*)(p + 0x4) = y;
-    *(f32*)(p + 0x8) = z;
-    p = *(u8**)(o + 0x4);
-    *(u32*)(p + 0x20) |= 0x8000;
-    p = *(u8**)(o + 0x4);
-    *(u32*)(p + 0x20) |= 0x10000000;
-    p = *(u8**)(o + 0x4);
-    *(u32*)(p + 0x20) |= 0x4000;
-    p = *(u8**)(o + 0x4);
-    *(u32*)(p + 0x20) |= 0x10000000;
-}
-
-// 0x8007EB58
-// Reads the stick (squared, keeping sign), eases the value at +0xB8 toward it by at most 1 per
-// call, plays/stops the turning sounds, turns the angle at +0xA8 within its limits and hands the
-// selected slot index over to the experiment object (+0x1F4). The second argument is unused.
-void BrainToss_UpdateTurntable(u8* arg0, f32 /*unused dt*/) {
-    f32 sy = 0.0f;
-    f32 sx = 0.0f;
-    StickRead(*(s32*)(gScriptCtx + 0x38) * 16 + 0xE, &sx, &sy);
-    f32 sign = 0.0f;
-    if (sx != 0.0f) {
-        if (sx < 0.0f) sign = -1.0f;
-        else sign = 1.0f;
-    }
-    f32 target = sx * (sx * sign);
-    sx = target;
-    f32 cur = *(f32*)(arg0 + 0xB8);
-    if (cur < target) {
-        f32 n = 1.0f + cur;
-        f32 r;
-        if (n < cur) r = cur;
-        else if (n > target) r = target;
-        else r = n;
-        *(f32*)(arg0 + 0xB8) = r;
-    } else if (cur > target) {
-        f32 n = cur - 1.0f;
-        f32 r;
-        if (n < target) {
-            r = target;
-        } else {
-            if (n > cur) n = cur;
-            r = n;
-        }
-        *(f32*)(arg0 + 0xB8) = r;
-    }
-    if (0.0f != *(f32*)(arg0 + 0xB8)) {
-        void* owner = *(void**)(arg0 + 0x1F4);
-        if (0.0f == cur) {
-            PlayExperimentSound(owner, 0x867F5E9Fu, 1);
-        } else if (ExperimentSound_IsPlaying(owner, 0x867F5E9Fu) == 0 && *(u8*)(arg0 + 0x394) == 0) {
-            PlayExperimentSound(owner, 0x8BF23844u, 1);
-            *(u8*)(arg0 + 0x394) = 1;
-        }
-        f32 lo = -*(f32*)(arg0 + 0xB0);
-        f32 hi = 0.35f + *(f32*)(arg0 + 0xAC);
-        f32 ang = *(f32*)(arg0 + 0xA8) + 0.017453292f * (-*(f32*)(arg0 + 0xB8) * *(f32*)(arg0 + 0xC4));
-        f32 r;
-        if (lo < hi) {
-            if (ang < lo) r = lo;
-            else if (ang > hi) r = hi;
-            else r = ang;
-        } else {
-            if (ang < hi) r = hi;
-            else if (ang > lo) r = lo;
-            else r = ang;
-        }
-        *(f32*)(arg0 + 0xA8) = r;
-    } else if (0.0f != cur) {
-        *(u8*)(arg0 + 0x394) = 0;
-        StopExperimentSound(*(void**)(arg0 + 0x1F4), 0x8BF23844u);
-        PlayExperimentSound(*(void**)(arg0 + 0x1F4), 0x97FDFC6Fu, 1);
-    }
-    u8 held = *(u8*)(arg0 + 0x1C0);
-    if (held != 0 && *(u8*)(arg0 + 0x1EC) == 0) {
-        u8* exp = *(u8**)(arg0 + 0x1F4);
-        if (*(void**)(exp + 0x264) != NULL) *(s32*)(exp + 0x268) = 0;
-    }
-    if (*(u8*)(arg0 + 0x158) != 0) {
-        f32 f = *(f32*)(arg0 + 0x15C);
-        if (f > 0.0f) *(f32*)(arg0 + 0xD0) = f;
-    }
-    if (*(u8*)(arg0 + 0x158) != 0) {
-        if (*(void**)(*(u8**)(arg0 + 0x1F4) + 0x264) != NULL) {
-            s32 idx;
-            if (*(u8*)(arg0 + 0xC0) != 0) {
-                u8* sub = *(u8**)(arg0 + 0x29C);
-                idx = BrainTarget_ClassifyRing(sub, *(f32**)(sub + 0x4));
-            } else {
-                idx = *(s32*)(arg0 + 0x170);
-            }
-            u8* exp = *(u8**)(arg0 + 0x1F4);
-            s32 state = idx + 1;
-            *(s32*)(exp + 0x268) = state;
-            u8* other = *(u8**)(exp + 0x264);
-            if (other != NULL && state > 0) {
-                *(f32*)(other + 0x2B0) = lbl_803464F0[idx];
-            }
-        }
-    } else if (*(u8*)(arg0 + 0x1EC) != 0 && held == 0) {
-        *(s32*)(*(u8**)(arg0 + 0x1F4) + 0x268) = -1;
-    }
-    *(u8*)(arg0 + 0x1EC) = held;
-}
 
 // 0x8007FA1C
 // Finds the target-zone record (key 0x38425456) in the loaded zones, then builds the aim frame:
@@ -278,65 +130,6 @@ void BrainToss_SetupCamera(u8* arg0) {
     fn_800554DC((u8*)mG, (u8*)mB, (u8*)mE);
     Mtx34Copy(arg0 + 0x2EC, (u8*)mG);
     AimMinigame_Update(arg0);
-}
-
-// 0x80081674
-// When the spawn timer (+0x38C) runs out, re-arms it and launches a prop: activates it at the
-// spawn point, sends it the launch event and gives it a random kick direction (unit vector in
-// the XY plane, scaled by 10).
-void BrainToss_UpdateChunkSpawner(u8* arg0, f32 dt) {
-    f32 pos[3];
-    f32 rnd[3];
-    f32 dir[3];
-    f32 kick[3];
-    ScopedLock lock;
-
-    f32 t = *(f32*)(arg0 + 0x38C) - dt;
-    *(f32*)(arg0 + 0x38C) = t;
-    if (!(t <= 0.0f)) return;
-    f32 div = lbl_80346590[Experiment_GetGrade(arg0)];
-    *(f32*)(arg0 + 0x38C) = lbl_803465B0[Experiment_GetGrade(NULL)] / div;
-    u8* o = BrainToss_ActivateFreeChunk(arg0, 0);
-    if (o == NULL) return;
-    ActivateProp(o);
-    BrainTargetGetMouthPos(pos, *(u8**)(arg0 + 0x29C));
-    PlaceProp(o, pos[0], pos[1], pos[2]);
-    *(f32*)(o + 0x280) = pos[0];
-    *(f32*)(o + 0x284) = pos[1];
-    *(f32*)(o + 0x288) = pos[2];
-    *(f32*)(o + 0x274) = 0.0f;
-    *(f32*)(o + 0x278) = 0.6f;
-    *(f32*)(o + 0x2B0) = lbl_803464F0[0];
-    ScopedLockCtor(&lock);
-    (*(SetFlagFn*)(*(u8**)o + 0x14))(o, 1);
-    ScopedLockDtor(&lock, -1);
-    *(s32*)(o + 0x2B8) = 0;
-    EventSend(gEventMgr, o, NULL, 0x6A19C907u, 0, 0, 1, 0);
-    f32 ry = -1.0f + 2.0f * (kU32ToUnit * (f32)RandomU32());
-    f32 rx = -1.0f + 2.0f * (kU32ToUnit * (f32)RandomU32());
-    rnd[1] = ry;
-    rnd[2] = 0.0f;
-    rnd[0] = rx;
-    f32 lenSq = 0.0f * 0.0f + (rx * rx + ry * ry);
-    if (lenSq == 0.0f) {
-        dir[0] = 0.0f;
-        dir[1] = 0.0f;
-        dir[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(lenSq);
-        dir[0] = rx * inv;
-        dir[1] = ry * inv;
-        dir[2] = 0.0f * inv;
-    }
-    f32 kx = dir[0] * 10.0f;
-    f32 ky = dir[1] * 10.0f;
-    dir[0] = kx;
-    dir[1] = ky;
-    dir[2] *= 10.0f;
-    kick[0] = pos[0] + kx;
-    kick[1] = pos[1] + ky;
-    kick[2] = 0.0f;
-    BrainChunk_SetupTossTo(o, kick);
 }
 
 }  // extern "C"

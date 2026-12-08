@@ -104,7 +104,9 @@ extern f32 lbl_805FCEC4;   // 0x805FCEC4 (float constant, rumble strength)
 
 extern f32 lbl_80347684[];
 
-extern f32 lbl_805FCEF8, lbl_805FD0E0, lbl_805FD300;
+extern f32 lbl_805FCEF8;
+extern f32 lbl_805FD0E0;
+extern f32 lbl_805FD300;
 
 extern f32 lbl_805FCEC0;            // 1.0
 

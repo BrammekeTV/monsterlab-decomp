@@ -21,7 +21,7 @@ f32  sinf(f32 x);                                               // 0x8033F0A4 (M
 
 extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 gTexFormatTable;       // 0x80348AD0
+extern u32 gTexFormatTable[];       // 0x80348AD0
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 extern s32 gCachedTlutIndex[8];    // 0x8040AE10
 extern u8  gEffectHandlePool[];     // 0x8040E260 (effect handle pool)
@@ -189,7 +189,7 @@ void fn_801C4338(u8* arg0) {
             gTextureLoadCounter = gTextureLoadCounter + 1;
             gCachedTexImageAddr[0] = *(s32*)(f + 0x1C);
             gCachedTlutIndex[0] = 0;
-            u32 cfg = gTexFormatTable;
+            u32 cfg = (*(u32*)gTexFormatTable);
             u8 texIdx = *(u8*)(f + 0x17);
             s32 second = *(s32*)(lbl_80348A10 + texIdx * 0x20);
             GxBpWrite((((u32)*(u8*)(f + 0x13) - 1) & 0xF) << 12 | 0x84000000u);

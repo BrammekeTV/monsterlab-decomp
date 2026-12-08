@@ -4,7 +4,6 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern s32 gTroublescopePartImage;
 extern u8 lbl_805FB098;
 extern u8 lbl_805FB0A8;
 extern u8 lbl_805FB0AA;
@@ -12,11 +11,7 @@ extern u8 lbl_805FB0AA;
 extern f32 lbl_805FD318;
 extern f32 lbl_805FD300;
 
-extern u8 lbl_805FB131;
 extern s32 lbl_805FB1A8;
-
-// 0x8001FC68
-BOOL Troublescope_GetPartImage(void) { return gTroublescopePartImage; }
 
 // HUD, conversation and experiment flags.
 // 0x80046B9C
@@ -30,9 +25,6 @@ void SetInTargetedPartTutorial(void) { lbl_805FB0AA = 1; }
 
 // 0x8004FE38
 u32 CreateEntityPartCallback(u32 a3, u32 a4) { return 0; }
-
-// 0x80074D68
-void minigame_gameflow_control_pause_transition(void) { lbl_805FB131 = 1; }
 
 // 0x800DD1E4
 void ForceCameraRotateMode(u32 a3) { lbl_805FB1A8 = a3; }

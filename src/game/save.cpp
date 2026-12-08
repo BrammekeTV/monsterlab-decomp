@@ -84,7 +84,7 @@ static u32  sBannerRectA[8];           ORIG(0x805FAF20)
 static u32  sBannerRectB[8];           ORIG(0x805FAF40)
 extern u8   gFlag805FB948;               ORIG(0x805FB948)
 extern StringTable* gStringTable;      // 0x805FB910
-extern StringTable* gStringTable2;     ORIG(0x805FB90C)
+extern void* gStringTable2;     ORIG(0x805FB90C)
 extern u8*  gSaveSystem;               ORIG(0x805FBBE0)
 extern "C" s32  lbl_805FB51C;
 extern void* gTextureCache;            ORIG(0x805FB5A8)
@@ -98,9 +98,9 @@ static inline const char* GetString(StringTable* t, u32 id, const char* missing)
 // Resolve a string id; bit 31 selects the secondary table.
 static inline const char* LookupString(u32 id) {
     if (id == 0xFFFFFFFF) return "Not found";
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
         u32 index = id & 0x7FFFFFFF;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count) return gStringTable2->strings[index];
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && index < (*(StringTable**)&gStringTable2)->count) return (*(StringTable**)&gStringTable2)->strings[index];
         return index == 0x7FFFFFFF ? "NOT FOUND" : "";
     }
     if (gStringTable->strings != NULL && id < gStringTable->count) return gStringTable->strings[id];
@@ -498,7 +498,7 @@ void OSReturnToDataManager(void);
 void SaveEndQuest(u8* s, BOOL abandon);          // 0x802229D8
 }
 
-extern u8 lbl_805FB238[];         // 0x805FB238, byte flag
+extern u8 lbl_805FB238;         // 0x805FB238, byte flag
 
 extern u8 gSaveErrorMessages[];         // 0x80386C10
 
@@ -624,7 +624,7 @@ extern s32  sRendDLBalance;            // 0x805FB4EC (display-list balance)
 extern s32  gRendThreadState;            // 0x805FB594 (render-thread object)
 }
 
-extern u8  gInOverwriteScreen[];        // 0x805FB2D4 (overwrite screen flag)
+extern u8 gInOverwriteScreen;        // 0x805FB2D4 (overwrite screen flag)
 
 extern "C" {
 void NoticePosted(u8* p, s32 idx);  // 0x8022DF3C
@@ -781,7 +781,7 @@ u8* fn_80010FF4(void) {
 
 // 0x801038C0
 s32 SaveManager_IsInOverwriteScreen(void) {
-    return (s32)*(u8*)gInOverwriteScreen;
+    return (s32)*(u8*)((u8*)&gInOverwriteScreen);
 }
 
 extern "C" {
@@ -789,7 +789,7 @@ extern "C" {
 // Memory card callback: clears the flag byte and copies the received 0xCFA8-byte save block
 // into gGame at +0x5C8.
 void SavedGameMCReceivedCallback(u8* a0) {
-    lbl_805FB238[0] = 0;
+    ((u8*)&lbl_805FB238)[0] = 0;
     memcpy(gGame + 0x5C8, *(void**)(a0 + 0x8), 0x10000 - 0x3058);
 }
 
@@ -2328,4 +2328,67 @@ extern "C" char* StrCopy(char*, char*);
 // 0x8022E3D8
 extern "C" void fn_8022E3D8(u8* a3, u8* a4) {  // lint:ok callers ignore the result of StrCopy
     StrCopy((char*)a3, (char*)a4);
+}
+
+// 0x801038A0
+u32 SaveManager_CanContinue(void) {
+    return ((u32)gSaveContinueSlot >> 31) ^ 1;
+}
+
+// 0x801038B0
+s32 SaveManager_GetContinueSlot(void) {
+    return *(s32*)((u8*)&gSaveContinueSlot);
+}
+
+// 0x801038B8
+s32 SaveManager_GetCurrentSlot(void) {
+    return *(s32*)((u8*)&gSaveCurrentSlot);
+}
+
+// 0x801038C8
+void SaveManager_SetContinueSlot(s32 a3) {
+    gSaveContinueSlot = a3;
+}
+
+// 0x801038D0
+void SaveManager_SetCurrentSlot(s32 a3) {
+    gSaveCurrentSlot = a3;
+}
+
+// 0x801038D8
+void SaveManager_SetInOverwriteScreen(u32 a3) {
+    gInOverwriteScreen = (u8)a3;
+}
+
+// 0x8010A380
+void SavedGameMCSentCallback(u32 a3) {
+    lbl_805FB238 = 0;
+}
+
+extern "C" {
+// 0x8011BC40
+// Scans the save block's list of part slots and writes the index of every slot whose
+// PartDef field at +0x18 equals target into out (s32 array). Returns the number written.
+s32 SaveFindPartsOfDef(u8* out, s32 target) {
+    u8 def[0x50];
+    u8* save;
+    s32 count = 0;
+    s32 idx = 0;
+    s32 i = 0;
+    s32 n;
+
+    save = *(u8**)((u8*)&gSaveSystem);
+    n = *(s32*)(save + 0x10EC);
+    while (i < n) {
+        u8* ent = *(u8**)(save + i * 4 + 0xA58);
+        PartDbGetDef((PartDef*)def, gGameDb, *(s32*)ent);
+        if (*(s32*)(def + 0x18) == target) {
+            *(s32*)(out + idx) = i;
+            count += 1;
+            idx += 4;
+        }
+        i += 1;
+    }
+    return count;
+}
 }

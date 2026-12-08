@@ -28,7 +28,7 @@ u8*   fn_8006FBDC(void);                                          // 0x8006FBDC
 extern "C++" void* gScreenSets;                                         // 0x805FB654
 extern void* gLab;                                                // 0x805FBBC8
 extern u8  gCurrentExperiment[];                                        // experiment object pointer
-extern u8  gSaveSystem[];                                        // save block pointer
+extern u8* gSaveSystem;                                        // save block pointer
 extern u8  gScriptCtx[];                                        // level info block
 extern u8  gCamera[];                                        // camera
 extern u8  gScoreTriggers[];                                        // score tracker block
@@ -99,7 +99,7 @@ void SetSuccessExperimentScore(void) {
     *(u32*)(res + 8) = 0;
     *(u32*)(res + 0x10) = 0;
     LabShowBattleResult(gLab, res);
-    SaveRewardExperiment(*(u8**)gSaveSystem, *(u32*)((u8*)gLab + 0x48), 0x64);
+    SaveRewardExperiment(*(u8**)((u8*)&gSaveSystem), *(u32*)((u8*)gLab + 0x48), 0x64);
 }
 
 // 0x80071AF8
@@ -168,7 +168,7 @@ s32 Instructions_CanExit(u8* p) {
     if (*(s32*)(p + 0x64) != 0) return 1;
     s32 flag = Instructions_GetProgressFlagId(p);
     if (flag == -1) return 0;
-    if (SaveCheckProgressFlag(*(u8**)gSaveSystem, (u32)flag) != 0) return 1;
+    if (SaveCheckProgressFlag(*(u8**)((u8*)&gSaveSystem), (u32)flag) != 0) return 1;
     return 0;
 }
 
@@ -177,7 +177,7 @@ s32 Instructions_CanExit(u8* p) {
 void Instructions_MarkExited(u8* p) {
     s32 flag = Instructions_GetProgressFlagId(p);
     if (flag == -1) return;
-    SaveSetProgressFlag(*(u8**)gSaveSystem, (u32)flag, 1);
+    SaveSetProgressFlag(*(u8**)((u8*)&gSaveSystem), (u32)flag, 1);
 }
 
 // 0x80075434

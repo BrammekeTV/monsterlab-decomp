@@ -159,7 +159,7 @@ struct StringTable;
 
 extern StringTable* gStringTable;                // 0x805FB910
 
-extern StringTable* gStringTable2;               // 0x805FB90C
+extern void* gStringTable2;               // 0x805FB90C
 
 extern const char   gEmptyString[];              // 0x805F8200 (empty string)
 
@@ -246,7 +246,7 @@ void*  AiCharacterFindNearestTarget(u8* p);                                     
 
 void   fn_801EE078(void* params, u8* path, s32 a);                   // 0x801EE078
 
-extern u8   gLabBooksSections[];                // 0x805FB248 (lab books section table pointer)
+extern u8* gLabBooksSections;                // 0x805FB248 (lab books section table pointer)
 
 extern u8   lbl_805FB24C;                  // 0x805FB24C
 }
@@ -328,7 +328,7 @@ extern u8  gNetPlayerData[];               // 0x80556E80 (player data block)
 
 extern u32 gAlertPlayerWord;                 // 0x805F9030
 
-extern u32 lbl_805FB23C;                 // 0x805FB23C
+extern s32 lbl_805FB23C;                 // 0x805FB23C
 
 extern s32 lbl_805FB378;                 // 0x805FB378
 
@@ -849,7 +849,13 @@ extern u8 lbl_805FEB6C[];
 
 extern s32 gAudioOverride;
 
-extern s32 gSaveContinueSlot, gSaveCurrentSlot, lbl_805FB02C, gInputGate, gScriptResultRegister, lbl_805FB420, lbl_805FB42C;
+extern s32 gSaveContinueSlot;
+extern s32 gSaveCurrentSlot;
+extern s32 lbl_805FB02C;
+extern s32 gInputGate;
+extern s32 gScriptResultRegister;
+extern s32 lbl_805FB420;
+extern s32 lbl_805FB42C;
 
 extern "C" u32 fn_8010720C(u32);
 
@@ -4242,8 +4248,8 @@ void AddPlayerMonsterFromDatabase(u32 /*0x44*/ a0) {
     const char* name;
     if (id == -1) {
         name = gStrNotFound;
-    } else if (((u32)id & 0x80000000u) && gStringTable2 != NULL) {
-        u8* t = (u8*)gStringTable2;
+    } else if (((u32)id & 0x80000000u) && (*(StringTable**)&gStringTable2) != NULL) {
+        u8* t = (u8*)(*(StringTable**)&gStringTable2);
         const char** arr = *(const char***)(t + 0x0);
         u32 idx = (u32)id & 0x7FFFFFFFu;
         if (arr != NULL && idx < *(u32*)(t + 0xC)) name = arr[idx];
@@ -5212,7 +5218,7 @@ u32 /*0x06*/ GameNetDistributeChunkCallback(u32 /*0x18*/ a0) {
         EventPost(0x48, NULL);
         return 1;
     case 61:
-        lbl_805FB23C = *(u32*)(msg + 4);
+        (*(u32*)&lbl_805FB23C) = *(u32*)(msg + 4);
         return 1;
     case 62:
         fn_8013E41C(*(s32*)(msg + 4));
@@ -5927,14 +5933,14 @@ u8* book_Delete(u8* p, s32 del) {
 // Script callback: destroys the lab book section table: closes the current section's object (when a
 // section is selected), releases both section objects, deletes the table and clears its pointer.
 void DestroyLabBooks(void) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     if (top != NULL) {
         s32 cur = *(s32*)top;
         if (cur != -1) {
             u8* sub = *(u8**)(*(u8**)(top + 4 + cur * 4) + 0x4);
             (*(VFn*)(*(u8**)sub + 0x10))(sub);
         }
-        u8* table = *(u8**)gLabBooksSections;
+        u8* table = *(u8**)((u8*)&gLabBooksSections);
         if (table != NULL) {
             for (s32 i = 0; i < 2; i++) {
                 u8* sec = *(u8**)(table + 4 + i * 4);
@@ -5945,7 +5951,7 @@ void DestroyLabBooks(void) {
             }
             operator_delete(table);
         }
-        *(u8**)gLabBooksSections = NULL;
+        *(u8**)((u8*)&gLabBooksSections) = NULL;
     }
     if (lbl_805FB24C != 0) GameDbRelease();
 }
@@ -5955,7 +5961,7 @@ void DestroyLabBooks(void) {
 // screen objects at +4 + index*4. Leaving a screen calls its vfunc 0x10, entering calls 0x0C.
 void SetBook(u32 a0) {
     s32 var;
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     if (top == NULL) return;
     if (a0 == kHashInventory) {
         var = 0;
@@ -5970,10 +5976,10 @@ void SetBook(u32 a0) {
             u8* obj = *(u8**)(top + 4 + old * 4);
             (*(void (**)(void*))(*(u8**)obj + 0x10))(obj);
         }
-        *(s32*)(*(u8**)gLabBooksSections) = var;
-        s32 cur = *(s32*)(*(u8**)gLabBooksSections);
+        *(s32*)(*(u8**)((u8*)&gLabBooksSections)) = var;
+        s32 cur = *(s32*)(*(u8**)((u8*)&gLabBooksSections));
         if (cur != -1) {
-            u8* obj = *(u8**)(*(u8**)gLabBooksSections + 4 + cur * 4);
+            u8* obj = *(u8**)(*(u8**)((u8*)&gLabBooksSections) + 4 + cur * 4);
             (*(void (**)(void*))(*(u8**)obj + 0x0C))(obj);
         }
     }
@@ -6025,7 +6031,7 @@ u32 GetStoredTextForIngredientSelection(void) {  // lint:ok the callee is fn_801
 extern "C" {
 // 0x801139F0
 void Statistics_IncDisplay(s32 a0) {
-    u8* table = *(u8**)gLabBooksSections;
+    u8* table = *(u8**)((u8*)&gLabBooksSections);
     void* found = NULL;
     if (table != NULL) {
         u8* sub = *(u8**)(table + 0x8);
@@ -6036,5 +6042,72 @@ void Statistics_IncDisplay(s32 a0) {
     if (found != NULL) {
         StatisticsBook_StepDisplay(found, a0);
     }
+}
+}
+
+typedef void (*ObjFn)(u8*);
+
+extern "C" {
+u8* LabBookSetA_Init(u8* arg0);
+
+u8* LabBookSetB_Init(u8* arg0);
+}
+
+extern "C" {
+// 0x800F0FBC
+// Stores the castle location in the save block and signals the game flow by world phase.
+void GotoCastleLocation(u32 /*0x4B*/ a0) {
+    *(u32*)(*(u8**)((u8*)&gSaveSystem) + 0x104) = a0;
+    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
+        GameFlowSignal(0x06B0A31C, 0, 0);
+        return;
+    }
+    if (WorldGetPhase(gGame + 0xD5F0) == 1) {
+        GameFlowSignal(0x1D45B14E, 0, 0);
+    }
+}
+}
+
+// 0x800F656C
+u32 IsCameraMoving(void) {
+    return (u32)*(u8*)((u8*)&lbl_805FB1A1);
+}
+
+extern "C" {
+// 0x8010FDA4
+// Creates the lab book section table once (-1 counter, two sub-objects), then clears lbl_805FB24C.
+void InitLabBooks(void) {
+    if (gLabBooksSections == NULL) {
+        u8* t = (u8*)MemAllocCounted(0xC);
+        if (t != NULL) {
+            *(s32*)(t + 0x0) = -1;
+            *(u8**)(t + 0x4) = NULL;
+            *(u8**)(t + 0x8) = NULL;
+            u8* a = (u8*)MemAllocCounted(0x1C);
+            if (a != NULL) {
+                a = (u8*)LabBookSetA_Init(a);
+            }
+            *(u8**)(t + 0x4) = a;
+            u8* b = (u8*)MemAllocCounted(0x20);
+            if (b != NULL) {
+                b = (u8*)LabBookSetB_Init(b);
+            }
+            *(u8**)(t + 0x8) = b;
+        }
+        gLabBooksSections = t;
+    }
+    lbl_805FB24C = 0;
+}
+
+// 0x8010FF1C
+// Closes the currently open lab book (virtual slot 0x10 of the open section) and marks none open.
+void CloseBooks(void) {
+    u8* tbl = gLabBooksSections;
+    if (tbl == NULL) return;
+    s32 idx = *(s32*)tbl;
+    if (idx == -1) return;
+    u8* obj = *(u8**)(tbl + 4 + idx * 4);
+    (*(ObjFn*)(*(u8**)obj + 0x10))(obj);
+    *(s32*)gLabBooksSections = -1;
 }
 }

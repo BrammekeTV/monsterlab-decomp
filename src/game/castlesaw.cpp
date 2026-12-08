@@ -117,7 +117,7 @@ void* AudioListeners_Reset(void* v);                                        // 0
 
 extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by Experiment_GetGrade)
 
-extern f32 lbl_80346AB8[];         // 0x80346AB8
+extern u8 lbl_80346AB8[];         // 0x80346AB8
 
 extern f32 lbl_80346AC8[];         // 0x80346AC8
 
@@ -1338,9 +1338,9 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
         idx = Experiment_GetGrade(NULL);
         *(f32*)(arg0 + 0x264) = *(f32*)(arg0 + 0x264) + farg0 * lbl_80346AA8[idx];
         idx = Experiment_GetGrade(NULL);
-        if (*(f32*)(arg0 + 0x264) >= lbl_80346AB8[idx]) {
+        if (*(f32*)(arg0 + 0x264) >= ((f32*)lbl_80346AB8)[idx]) {
             idx = Experiment_GetGrade(NULL);
-            *(f32*)(arg0 + 0x264) = lbl_80346AB8[idx];
+            *(f32*)(arg0 + 0x264) = ((f32*)lbl_80346AB8)[idx];
         }
     }
     u8* vt = *(u8**)(arg1 + 0xD4);
@@ -1370,7 +1370,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
     f32 spin = SawBlade_ReadTilt();
     *(f32*)(arg0 + 0x268) = spin;
     idx = Experiment_GetGrade(NULL);
-    f32 ratio = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
+    f32 ratio = *(f32*)(arg0 + 0x264) / ((f32*)lbl_80346AB8)[idx];
     f32 lo = 0.1f;
     if (ratio >= 0.1f) lo = ratio;
     f32 hi = 0.8f;
@@ -1428,7 +1428,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
         *(s32*)(arg0 + 0x288) = 0;
     }
     idx = Experiment_GetGrade(NULL);
-    lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[idx];
+    lbl_805FB168 = *(f32*)(arg0 + 0x264) / ((f32*)lbl_80346AB8)[idx];
 }
 
 // 0x800A6F00
@@ -1501,9 +1501,9 @@ void SawBlade_UpdateOnArm(u8* arg0, f32 farg0) {
     *(u32*)(*(u8**)(arg0 + 4) + 0x20) |= 0x10000000;
     EntitySyncTransform(arg0, 0);
     AttachedEffects_Update(arg0 + 0x94, arg0);
-    lbl_805FB168 = *(f32*)(arg0 + 0x264) / lbl_80346AB8[Experiment_GetGrade(NULL)];
+    lbl_805FB168 = *(f32*)(arg0 + 0x264) / ((f32*)lbl_80346AB8)[Experiment_GetGrade(NULL)];
     f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[Experiment_GetGrade(NULL)]);
+    f32 step = dt * (*(f32*)(arg0 + 0x264) / ((f32*)lbl_80346AB8)[Experiment_GetGrade(NULL)]);
     *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
     u8* r = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
     AnimPlayer_SetTimeFraction(r, *(f32*)(arg0 + 0x270));
@@ -1540,7 +1540,7 @@ void SawBlade_UpdateAnim(u8* arg0) {
         *(s32*)(*(u8**)(*(u8**)r + 0x14) + 0x20) = 1;
     }
     f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 step = dt * (*(f32*)(arg0 + 0x264) / lbl_80346AB8[Experiment_GetGrade(NULL)]);
+    f32 step = dt * (*(f32*)(arg0 + 0x264) / ((f32*)lbl_80346AB8)[Experiment_GetGrade(NULL)]);
     *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x270) + step;
     u8* r2 = (*(VCallRetPtr*)(*(u8**)arg0 + 0x10))(arg0);
     AnimPlayer_SetTimeFraction(r2, *(f32*)(arg0 + 0x270));
@@ -1577,7 +1577,7 @@ void SawBlade_UpdateStateCue(u8* arg0) {
 f32 SawBlade_GetPowerRatio(u8* arg0) {
     s32 idx = Experiment_GetGrade(arg0);
     f32 value = *(f32*)(arg0 + 0x264);
-    return value / lbl_80346AB8[idx];
+    return value / ((f32*)lbl_80346AB8)[idx];
 }
 }
 
@@ -2333,5 +2333,43 @@ void BuzzsawGate_OnBladeContact(u8* arg0) {
         gVoiceSfxHandle = var;
     }
     PlaySound(0x9904AB9BU, 0, 0, 0, 0, 0);
+}
+}
+
+typedef void (*UIAngleFn)(void*, s32, f32, f32);   // UI element (+0x138) vtable +0x2C
+
+extern "C" {
+void*  UIWidgetFindChild(void* widget, u32 hash);                         // 0x80199AEC
+
+void*  ExperimentHud_FindWidget(void);                                                 // 0x80070F4C
+
+static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
+}
+
+extern "C" {
+// 0x800A75C8
+// Swings the HUD needle widget: maps the ratio at +0x264 (over the table entry) to an angle between
+// -62.68 and 108.04 degrees (via 26.4 at the midpoint), stores it in radians and refreshes the widget.
+void SawBlade_UpdateNeedle(u8* arg0) {
+    u8* hud = (u8*)ExperimentHud_FindWidget();
+    if (hud != NULL) {
+        u8* needle = (u8*)UIWidgetFindChild(hud, kHashBuzzsawNeedle);
+        f32 t = *(f32*)(arg0 + 0x264) / *(f32*)(lbl_80346AB8 + Experiment_GetGrade(needle) * 4);
+        f32 lo, hi, k;
+        if (t > 0.5f) {
+            lo = 26.4f;
+            hi = 108.04f;
+            k = (f32)(2.0 * ((f64)t - 0.5));
+        } else {
+            lo = -62.68f;
+            k = 2.0f * t;
+            hi = 26.4f;
+        }
+        *(f32*)(needle + 0x90) = 0.0f;
+        *(f32*)(needle + 0x94) = 0.0f;
+        f32 deg = lo + k * (hi - lo);
+        *(f32*)(needle + 0x98) = 0.017453292f * deg;
+        (*(UIAngleFn*)(*(u8**)(needle + 0x138) + 0x2C))(needle, 0x18, 0.0f, deg);
+    }
 }
 }

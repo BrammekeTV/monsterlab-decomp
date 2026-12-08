@@ -33,7 +33,7 @@ extern s32 gAudioOverride;                    // 0x805FBA30 (home button icon st
 extern f32 gScreenWidthScale;                    // 0x805FBA80
 extern f32 lbl_806002D8;                    // 0x806002D8
 extern s32 lbl_805FB970, lbl_805FB974;     // 0x805FB970 / 0x805FB974 (movie / session flags)
-extern u8* lbl_805FB964;                    // 0x805FB964 (session object, vtable call)
+extern void* lbl_805FB964;                    // 0x805FB964 (session object, vtable call)
 extern s32 gPendingResponseId;                    // 0x805FB438 (pending response id)
 extern u32 gNetUiScreenHashes[];                  // 0x805F90E8 (two screen-hash ids)
 extern u8  gScriptCtx[];                  // 0x803C4298 (level info block)
@@ -132,8 +132,8 @@ void HandleHomeButtonIcon(void) {
 // virtual check (slot 0x34) reports success.
 BOOL DidWeConnectToOpponent(void) {
     s32 result = 0;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != 0) {
-        s32 ok = (*(s32 (**)(u8*))(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964);
+    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && (*(u8**)&lbl_805FB964) != 0) {
+        s32 ok = (*(s32 (**)(u8*))(*(u8**)(*(u8**)&lbl_805FB964) + 0x34))((*(u8**)&lbl_805FB964));
         if (ok != 0) result = 1;
     }
     return result;

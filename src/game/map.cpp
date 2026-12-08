@@ -5925,3 +5925,35 @@ void fn_801C6C80(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     *(u8*)(arg0 + 0) = resA;
 }
 }
+
+extern "C" {
+// 0x80133D74
+// Returns 1 when arg1's record (+0x18) is the current zone's record or is found in the zone's 0x54-byte list.
+s32 Zone_HasRecord(u8* arg0, u8* arg1) {
+    s32 found = 0;
+    u8* zone = *(u8**)(arg0 + 0xE0);
+    u8* t = *(u8**)(*(u8**)(gScriptCtx + 0x8) + 0x2C0);
+
+    if (t != NULL) {
+        u8* ent = *(u8**)(t + 0x4);
+        u32 zi = *(u16*)(ent + 0x30);
+        zone = *(u8**)((*(u8**)gWorldState) + 0x1A4) + zi * gZoneResourceSize;
+    }
+    if (zone != NULL && *(s32*)(zone + 0x18) == *(s32*)(arg1 + 0x18)) {
+        found = 1;
+    } else if (zone != NULL) {
+        s32 i = 0;
+        s32 off = 0;
+        while (i < *(s32*)((u8*)GetGlobalSettings() + 0x34)) {
+            s32 list = *(s32*)(zone + 0x114);
+            if (*(s32*)(arg1 + 0x18) == *(s32*)(list + off) && (*(u32*)(list + off + 0x4) & 1) != 0) {
+                found = 1;
+                break;
+            }
+            off += 0x54;
+            i += 1;
+        }
+    }
+    return found;
+}
+}

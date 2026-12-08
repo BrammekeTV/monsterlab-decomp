@@ -41,7 +41,7 @@ u8*  fn_801F59B0(u8* p, s32 del);
 extern u8* gGameDb;
 extern u8  gScriptCtx[];
 extern u8  lbl_804DD140[];
-extern u8  gSaveSystem[];
+extern u8* gSaveSystem;
 extern const char* gQuestIconPrefix;
 extern s32 lbl_805FB960;
 extern f32 lbl_80347290[];
@@ -133,7 +133,7 @@ void QuestLogBook_Open(u8* arg0) {
 
     *(u8*)(arg0 + 0x2B) = 0;
     *(s32*)(arg0 + 0x2C) = 0;
-    save = *(u8**)gSaveSystem;
+    save = *(u8**)((u8*)&gSaveSystem);
     SaveGetJournalMessage(save, 1, 0);
     if (SaveGetQuestLevel(save, 0x16U) > 0) {
         *(u8*)(arg0 + 0x2B) = 1;

@@ -47,7 +47,7 @@ extern u8   lbl_805FB06A;    // 0x805FB06A
 
 extern s32  gPooledEntitySerial;    // 0x805FB6AC
 extern s32  lbl_805FB6B8;    // 0x805FB6B8
-extern u8   gLabBooksSections[];  // 0x805FB248 (lab books section table pointer)
+extern u8* gLabBooksSections;  // 0x805FB248 (lab books section table pointer)
 
 extern u8   gFrameFx[];  // 0x8040E5F0 (NIS effect manager)
 extern u8   gSoundVoiceRecords[];  // 0x80559D78 (SFX voice table, 256 x 0x28)

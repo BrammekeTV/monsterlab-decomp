@@ -107,7 +107,7 @@ extern void* gCombatOMatic;         // 0x805FB058
 
 extern u8  lbl_805FB070[];         // 0x805FB070
 
-extern u8* lbl_805FB964;           // 0x805FB964
+extern void* lbl_805FB964;           // 0x805FB964
 
 extern s32 lbl_805FB970;           // 0x805FB970
 
@@ -312,7 +312,7 @@ struct StringTable;
 
 extern "C++" StringTable* gStringTable;   // 0x805FB910
 
-extern "C++" StringTable* gStringTable2;  // 0x805FB90C
+extern "C++" void* gStringTable2;  // 0x805FB90C
 
 typedef void (*VFn2)(u8* obj, s32 a);                       // vtable slot: (obj, mask)
 
@@ -491,8 +491,8 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     u8* f1 = ((u8**)(gBattle + 0xA00))[1];
     ((void**)(gBattle + 0xA54))[1] = NULL;
     BOOL alt = FALSE;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        (*(VGetIntFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) {
+    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && (*(u8**)&lbl_805FB964) != NULL &&
+        (*(VGetIntFn*)(*(u8**)(*(u8**)&lbl_805FB964) + 0x34))((*(u8**)&lbl_805FB964)) != 0) {
         alt = TRUE;
     }
     if (alt) {
@@ -644,8 +644,8 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
                 const char* name;
                 if ((u32)(tid + 0x10000) == 0xFFFF) {
                     name = gStrNotFound;
-                } else if ((tid & 0x80000000) && gStringTable2 != NULL) {
-                    u8* t2 = (u8*)gStringTable2;
+                } else if ((tid & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
+                    u8* t2 = (u8*)(*(StringTable**)&gStringTable2);
                     u8* arr = *(u8**)t2;
                     if (arr != NULL && (u32)(tid & 0x7FFFFFFF) < *(u32*)(t2 + 0xC)) {
                         name = *(const char**)(arr + ((u32)tid << 2));
@@ -1500,7 +1500,7 @@ void  FighterSlot_Delete(u8* p, s32 del);                      // 0x8020E864
 
 extern s32 lbl_805FB034;            // 0x805FB034
 
-extern u8 lbl_805FB030[];           // 0x805FB030
+extern u8 lbl_805FB030;           // 0x805FB030
 }
 
 extern "C++" s32 gZoneResourceSize; // 0x805FB94C
@@ -1731,7 +1731,7 @@ void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
         hash = StringHash(key);
         r = CharacterFind((s32)hash);
         gCombatPartZoneLoaded[lbl_805FB034++] = 1;
-        lbl_805FB030[0] = 1;
+        ((u8*)&lbl_805FB030)[0] = 1;
     } else {
         strcat(key, "A");
         hash = StringHash(key);
@@ -3459,7 +3459,7 @@ extern "C" void fn_80220A0C(s32 a3) {
 }
 
 // 0x8003F8D4
-extern "C" s32 fn_8003F8D4(void) { return lbl_805FB030[0]; }
+extern "C" s32 fn_8003F8D4(void) { return ((u8*)&lbl_805FB030)[0]; }
 
 // 0x80220A14
 extern "C" u32 fn_80220A14(void) { return lbl_805FBBD8[0]; }
@@ -4050,7 +4050,7 @@ void* fn_8003F7DC(void) {
     if (gBattle == NULL) {
         return NULL;
     }
-    if (lbl_805FB030[0] != 0) {
+    if (((u8*)&lbl_805FB030)[0] != 0) {
         for (i = 0; i < 6; i++) {
             if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
                 result = lbl_80358470[i];
@@ -4198,3 +4198,194 @@ extern "C" void fn_8020F494(void) {}
 
 // 0x8020F560
 extern "C" void fn_8020F560(void) {}
+
+extern "C" {
+void  UISetText(void* el, const char* text, s32 a);             // 0x8019EFC8
+
+s32   fn_80214F50(u8* p);                                       // 0x80214F50
+
+s32   fn_80215274(u8* round, s32 side, s32 i);                  // 0x80215274
+
+s32   fn_8021529C(u8* round, s32 side, s32 i);                  // 0x8021529C
+
+extern u32 gBattleHudActionLabelHashes[];      // 0x805F8628 (HUD element hashes, one per side)
+
+void  MonsterBuildPreset(u8* m, s32 preset);
+
+BOOL  IsOnlineBattle(void);
+
+s32   PartGetCurrentHealth(const PartInstance* p);
+
+s32   PartGetMaxHealth(PartInstance* p);
+
+s8    PartGetQuality(const PartInstance* p);
+
+u8*   MonsterDtor(u8* m, s32 del);
+
+u8*   SaveGetCurrentMonster(u8* s);
+
+void  fn_8003D964(u8* a);                               // 0x8003D964
+
+extern s8 lbl_805FB025;             // 0x805FB025
+
+void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
+
+void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
+
+void Battle_StoreFighters(u8* arg0, u8* arg1, u8* arg2);  // 0x8003E000
+}
+
+// Localized string for a text hash (as inlined in the HUD callbacks): "Not found" when the hash is
+// unknown, otherwise the entry of the matching string table (empty string when out of range).
+static const char* TextFromHash(u32 hash) {
+    s32 id = TextIdFromHash(hash);
+    if (id == -1) return "Not found";
+    if ((id & 0x80000000) && gStringTable2 != NULL) {
+        const char** arr = *(const char***)((u8*)gStringTable2 + 0x0);
+        if (arr != NULL && ((u32)id & 0x7FFFFFFFu) < *(u32*)((u8*)gStringTable2 + 0xC)) {
+            return arr[(u32)id & 0x7FFFFFFFu];
+        }
+        return "";
+    }
+    const char** arr = *(const char***)((u8*)gStringTable + 0x0);
+    if (arr != NULL && (u32)id < *(u32*)((u8*)gStringTable + 0xC)) return arr[id];
+    if (id == -1) return "NOT FOUND";
+    return "";
+}
+
+extern "C" {
+// 0x8003D580
+// Resets the combat part-load bookkeeping, then restores every part of the two combatants to
+// full health (the second record only in online battles) and continues in Battle_StoreFighters. When there
+// is no current battle (indices at gGame+0xD62C/0xD630 negative) it builds a preset monster 4
+// (field +0x44 = 6) to compare against the saved one, or calls fn_8003D964 without a saved monster.
+void Battle_SetupStoredFighters(u8* arg) {
+    (*(s32*)&gStoredFighterA) = 0;
+    (*(s32*)&gStoredFighterB) = 0;
+    ((u8*)&lbl_805FB030)[0] = 0;
+    lbl_805FB038 = 10;
+    for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
+    lbl_805FB034 = 0;
+    lbl_805FB025 = 1;
+    s32 idxA = *(s32*)(gGame + 0xD62C);
+    s32 idxB = *(s32*)(gGame + 0xD630);
+    if (idxA >= 0 && idxB >= 0) {
+        u8* recB = gGame + 0xAB98 + idxB * 0x13C;
+        PartInstance* torso = *(PartInstance**)(recB + 0x14);
+        u8* recA = gGame + 0xAB98 + idxA * 0x13C;
+        if (!IsOnlineBattle()) {
+            if (torso == NULL) {
+                ZoneLog(gSirLoader, "Inventory Torso Missing!!!!\n");
+            } else if (PartGetCurrentHealth(torso) <= 0) {
+                ZoneLog(gSirLoader, "Inventory Torso HP < 0!!!!\n");
+                ZoneLog(gSirLoader, "Inventory Torso Max HP %d\n", PartGetMaxHealth(torso));
+                ZoneLog(gSirLoader, "Inventory Torso Quality %d\n", (s32)PartGetQuality(torso));
+            }
+        }
+        for (s32 k = 0; k < 5; k++) {
+            PartInstance* p = *(PartInstance**)(recB + 0x4 + k * 4);
+            if (p != NULL) PartSetHealth(p, PartGetMaxHealth(p));
+            if (IsOnlineBattle()) {
+                PartInstance* q = *(PartInstance**)(recA + 0x4 + k * 4);
+                if (q != NULL) PartSetHealth(q, PartGetMaxHealth(q));
+            }
+        }
+        Battle_StoreFighters(arg, recA, recB);
+        return;
+    }
+    if (SaveGetCurrentMonster(gSaveSystem) == NULL) {
+        fn_8003D964(arg);
+        return;
+    }
+    u8 mon[0x68];
+    MonsterCtor(mon);
+    MonsterBuildPreset(mon, 4);
+    *(s32*)(mon + 0x44) = 6;
+    Battle_StoreFighters(arg, SaveGetCurrentMonster(gSaveSystem), mon);
+    MonsterDtor(mon, -1);
+}
+
+// 0x8003E000
+// Looks up two fixed characters, binds each to its arg with CharacterSetMonster and stores the results in gStoredFighterA/20.
+void Battle_StoreFighters(u8* arg0, u8* arg1, u8* arg2) {
+    u8* c1 = (u8*)CharacterFind((s32)0x9C2CDBD4u);
+    u8* c2 = (u8*)CharacterFind((s32)0xE9A6975Bu);
+    CharacterSetMonster(c1, arg1);
+    (*(void**)&gStoredFighterA) = CharacterBuildFighter(c1, 0, 0);
+    CharacterSetMonster(c2, arg2);
+    (*(void**)&gStoredFighterB) = CharacterBuildFighter(c2, 0, 1);
+}
+
+// 0x80048CB4
+// Fills the combat HUD action label of one side: the name of the selected action's item when one of
+// its slots is usable (kind 5 or 7), otherwise a generic "no action" text; returns 1 when set.
+s32 BattleHud_SetActionLabel(s32 side) {
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    if (set == NULL || *(u32*)set != 0x1B66AC94u) return 0;   // "UI_MSA_Combat_HUD"
+    u8* el = (u8*)ScreenSetFindElement(set, gBattleHudActionLabelHashes[side]);
+    if (el == NULL) return 0;
+    u8* round = *(u8**)(gBattle + 0xA0C);
+    u8 choice[12];
+    FighterStatsGetChoice(choice, *(u8**)(gBattle + 0xA00 + side * 4) + 0x20);
+    s32 actionIdx = *(s32*)choice;
+    ChoiceDestroy(choice, -1);
+    u8* data = gGameDb->data;
+    u8* selected = *(u8**)(gBattle + 0xA4C);
+    u8* act = *(u8**)(data + 0x430) + actionIdx * 0x14;
+    u8* type = *(u8**)(data + 0x8) + *(s32*)(act + 0x4) * 0x24;
+    s32 statKey = *(s32*)(type + 0x8);
+    u32 nameHash = *(u32*)(type + 0x10);
+    if (selected != NULL && selected != *(u8**)(gBattle + 0xA00 + side * 4) && statKey != 5) return 0;
+    for (s32 i = 0; i < 5; i++) {
+        if (fn_80215274(round, side, i) != 0) {
+            u8* rec = *(u8**)(data + 0x3610) + fn_8021529C(round, side, i) * 0x24;
+            s32 kind = *(s32*)rec;
+            if (kind == 7 || kind == 5) {
+                UISetText(el, TextFromHash(*(u32*)(rec + 0x4)), 1);
+                return 1;
+            }
+        }
+    }
+    s32 mode = *(s32*)round;
+    if (((u32)(mode - 6) <= 1u && statKey != 3 && statKey != 5) || side == fn_80214F50(round)) {
+        if (mode == 7) {
+            if (statKey == 2) mode = 4;
+            else if (statKey == 1) mode = 5;
+        }
+        s32 ok = 0;
+        u8* ch = *(u8**)(gBattle + 0xA00 + RoundGetAttacker(round) * 4) + 0x20;
+        u8 c2[12];
+        FighterStatsGetChoice(c2, ch);
+        s32 has = fn_80215274(round, RoundGetAttacker(round), *(s32*)(c2 + 8));
+        ChoiceDestroy(c2, -1);
+        if (has != 0) {
+            u8 c3[12];
+            FighterStatsGetChoice(c3, ch);
+            u8* rec = *(u8**)(data + 0x3610) + fn_8021529C(round, RoundGetAttacker(round), *(s32*)(c3 + 8)) * 0x24;
+            s32 kind = *(s32*)rec;
+            ChoiceDestroy(c3, -1);
+            if (kind != 5) ok = 1;
+        }
+        if (ok != 0) {
+            u8 c4[12];
+            FighterStatsGetChoice(c4, ch);
+            u8* rec = *(u8**)(data + 0x3610) + fn_8021529C(round, RoundGetAttacker(round), *(s32*)(c4 + 8)) * 0x24;
+            u32 hash = *(u32*)(rec + 0x4);
+            ChoiceDestroy(c4, -1);
+            UISetText(el, TextFromHash(hash), 1);
+            return 1;
+        }
+        switch (mode) {
+        case 4: UIText_SetString_TextID(gBattleHudActionLabelHashes[side], 0x570u); return 1;
+        case 5: UIText_SetString_TextID(gBattleHudActionLabelHashes[side], 0x56Fu); return 1;
+        case 3: UIText_SetString_TextID(gBattleHudActionLabelHashes[side], 0x572u); return 1;
+        default: return 0;
+        }
+    }
+    if (side == RoundGetAttacker(round) && *(u8*)(round + RoundGetAttacker(round) + 0x74) == 0) {
+        UISetText(el, TextFromHash(nameHash), 1);
+        return 1;
+    }
+    return 0;
+}
+}

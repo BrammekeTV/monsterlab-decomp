@@ -47,7 +47,7 @@ extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (two music stream blocks
 
 extern u8   lbl_805F98C1;           // 0x805F98C1
 
-extern u8*  gDspDataAligned[2];        // 0x805FBB80 (aligned DSP data per slot)
+extern s32 gDspDataAligned[2];        // 0x805FBB80 (aligned DSP data per slot)
 
 extern u8*  gDspDataRaw[2];        // 0x805FBB88 (raw DSP allocation per slot)
 
@@ -112,7 +112,7 @@ extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
 
 s32 Music_StartByName(const char* name, s32 flag);                                         // 0x8020AB5C
 
-extern char gMusicNameBuffer[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
+extern u8 gMusicNameBuffer[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
 
 extern f32 lbl_805F9970;                 // 0x805F9970
 
@@ -438,7 +438,7 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     memset(mem, 0, lbl_805FBB90);
     u8* aligned = (u8*)(((uintptr_t)gDspDataRaw[slot] + 0x1F) & ~(uintptr_t)0x1F);
     *(u8**)(gMusicStreamBlocks + slot * 4 + 0x94) = aligned;
-    gDspDataAligned[slot] = aligned;
+    ((u8**)gDspDataAligned)[slot] = aligned;
     *(u16*)(gMusicStreamBlocks + 0x78) = 0;
     *(s32*)(gMusicStreamBlocks + 0x7C) = 0;
     if (lbl_805F98C1 != 0) {
@@ -538,14 +538,14 @@ s32 MusicPlay(const char* name, u8 loop, f32 volume) {
     if (name == NULL) return 0;
     if (gMusicLoaded == 0) return Music_StartByName(name, loop);   // r4 is passed on as it came: the stereo flag
     if (lbl_805F9974 >= lbl_806004F0) {
-        strncpy(gMusicNameBuffer, name, 0x7F);
-        gMusicNameBuffer[0x7F] = 0;
+        strncpy(((char*)gMusicNameBuffer), name, 0x7F);
+        ((char*)gMusicNameBuffer)[0x7F] = 0;
     } else {
         if (volume <= lbl_806004F0) return 0;
         lbl_805F9970 = volume;
         lbl_805F9974 = volume;
-        strncpy(gMusicNameBuffer, name, 0x7F);
-        gMusicNameBuffer[0x7F] = 0;
+        strncpy(((char*)gMusicNameBuffer), name, 0x7F);
+        ((char*)gMusicNameBuffer)[0x7F] = 0;
         lbl_805F997C = gMusicLevelClamped;
     }
     return 1;
@@ -1322,8 +1322,8 @@ s32 Music_LoadDsp(u8* audio, const char* name, s32 flag) {
     gDspDataRaw[flag] = mem;
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);
-    gDspDataAligned[flag] = (u8*)(((uintptr_t)gDspDataRaw[flag] + 0x1F) & ~(uintptr_t)0x1F);
-    s32 got = FileStream_Read(v + 0x1C, gDspDataAligned[flag], size);
+    ((u8**)gDspDataAligned)[flag] = (u8*)(((uintptr_t)gDspDataRaw[flag] + 0x1F) & ~(uintptr_t)0x1F);
+    s32 got = FileStream_Read(v + 0x1C, ((u8**)gDspDataAligned)[flag], size);
     FileStream_Close(v + 0x1C);
     return (got != size) ? -1 : 0;
 }
@@ -1355,7 +1355,7 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
         return 0;
     }
     *(s32*)(v + 0xC) = 0;
-    AXARTInitSound(v + 0x10, *(s32*)(v + 0x0), *(s32*)(gDspDataAligned[idx] + 0x8));
+    AXARTInitSound(v + 0x10, *(s32*)(v + 0x0), *(s32*)(((u8**)gDspDataAligned)[idx] + 0x8));
     AXARTInitArtVolume(v + 0x68);
     AXARTAddArticulator(v + 0x10, v + 0x68);
     f32 level = gMasterVolume;
@@ -1400,8 +1400,8 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
             *(u8*)(audio + 0x28) = 1;
         }
     } else {
-        *(u16*)(gDspDataAligned[idx] + 0xC) = (u16)lbl_805F98E0;
-        DspVoice_SetupFromHeader(gDspDataAligned[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
+        *(u16*)(((u8**)gDspDataAligned)[idx] + 0xC) = (u16)lbl_805F98E0;
+        DspVoice_SetupFromHeader(((u8**)gDspDataAligned)[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
         *(u8*)(audio + 0x28) = 1;
         *(u8*)(audio + 0x29) = 1;
     }
@@ -2961,13 +2961,13 @@ s32 Music_StartByName(const char* name, s32 flag) {
     if (gMusicLoaded != 0) {
         // (The original also has a recursive call here for gMusicLoaded == 0; it is unreachable.)
         if (lbl_805F9974 >= 0.0f) {
-            strncpy(gMusicNameBuffer, name, 0x7f);
-            gMusicNameBuffer[0x7f] = 0;
+            strncpy(((char*)gMusicNameBuffer), name, 0x7f);
+            ((char*)gMusicNameBuffer)[0x7f] = 0;
         } else {
             lbl_805F9970 = 1.0f;
             lbl_805F9974 = 1.0f;
-            strncpy(gMusicNameBuffer, name, 0x7f);
-            gMusicNameBuffer[0x7f] = 0;
+            strncpy(((char*)gMusicNameBuffer), name, 0x7f);
+            ((char*)gMusicNameBuffer)[0x7f] = 0;
             lbl_805F997C = gMusicLevelClamped;
         }
         return 1;
@@ -3630,5 +3630,225 @@ void StopMusic(void) {
     }
     AudioStreams_Shutdown(gAudio);
     gMusicLoaded = 0;
+}
+}
+
+#include "revolution.h"   // MEMAllocator, OSTime, GXWGFifo
+
+extern "C" {
+void  OSCreateAlarm(u8* alarm);                                   // 0x802340C4
+
+void  Audio_AlarmCallback(void);                                           // 0x80202CAC (alarm callback)
+
+void  fn_80202EFC(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
+
+void  OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
+
+void  fn_8020A958(u8* p);                                               // 0x8020A958
+
+void  fn_80052638(void);                                              // 0x80052638
+
+void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);     // 0x8032F1E8
+
+void   AIInit(u8* stack);
+
+void   AXInit(void);
+
+void*  MemAllocDefault(u32 size);
+
+OSTime OSGetTime(void);
+
+u32    OSGetBusClock(void);
+
+void   fn_80147988(void* cb);                                    // 0x80147988
+
+void   Audio_FrameCallback(void);                                        // 0x80201F38 (callback)
+
+void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
+
+void   Audio_InitEffectDefaults(void);                                        // 0x80203E8C
+
+s32    AXSetMode(s32 a);                                       // 0x80259418
+
+void*  AXRegisterCallback(void* cb);                                    // 0x80259B2C
+
+s32    MIXInit(void);                                        // 0x8026099C
+
+s32    MIXSetSoundMode(s32 a);                                       // 0x80260AC4
+
+s32    AXARTInit(void);                                        // 0x80263F18
+
+s32    AXARTSet3DDopplerScale(f32 a);                                       // 0x80264CC8
+
+s32    AXARTSet3DDistanceScale(f32 a);                                       // 0x80264CD0
+
+u8     SCGetSoundMode(void);                                        // 0x8026AC14
+
+}
+
+extern "C" {
+// 0x801FCFB4
+// Audio bring-up on the audio object: once only (flag at +0x2AC), allocates the sound heap
+// and scratch buffer, resets the audio state block, initializes AI/AX, picks the output mode
+// from SCGetSoundMode, installs callbacks, starts the periodic alarm and clears the object fields.
+void fn_801FCFB4(u8* audio) {
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
+    if (*(u8*)(audio + 0x2AC) != 0) {
+        gAudioBusy = saved;
+        return;
+    }
+    lbl_805FBA8C = 0;
+    lbl_805FBA90 = MEMAllocFromAllocator(&gSysAllocator, 0x60000);
+    lbl_805FBADC = MemAllocDefault(0x100);
+    memset(lbl_805FBADC, 0, 0x100);
+    DCFlushRange(lbl_805FBADC, 0x100);
+    gDspDataAligned[0] = 0;
+    gDspDataRaw[0] = NULL;
+    gDspDataAligned[1] = 0;
+    gDspDataRaw[1] = NULL;
+    *(s32*)(gMusicStreamBlocks + 0x9C) = 0;
+    *(s32*)(gMusicStreamBlocks + 0x15C) = 1;
+    *(s32*)(gMusicStreamBlocks + 0x160) = 1;
+    lbl_805FBA94 = IdPoolNext(gSirLoader);
+    AIInit(NULL);
+    AXInit();
+    MIXInit();
+    AXARTInit();
+    lbl_805FBA9C = SCGetSoundMode();
+    switch (lbl_805FBA9C) {
+    case 0:
+        AXSetMode(0);
+        MIXSetSoundMode(0);
+        break;
+    case 1:
+        AXSetMode(0);
+        MIXSetSoundMode(1);
+        break;
+    case 2:
+        AXSetMode(2);
+        MIXSetSoundMode(3);
+        break;
+    }
+    AXRegisterCallback((void*)Audio_FrameCallback);
+    Audio_InitEffectDefaults();
+    u8 started = lbl_805FBAB8;
+    gUnpausedLoopVoices = 0;
+    lbl_8051E680[0] = 0;
+    *(s32*)(lbl_8051E680 + 0x24) = 0;
+    gUnpausedLoopVoicesSaved = 0;
+    lbl_805FBAC4 = 0;
+    if (started == 0) {
+        OSCreateAlarm(gAudioAlarm);
+        OSTime now = OSGetTime();
+        u32 timer = OSGetBusClock() >> 2;
+        u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
+        u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
+        OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
+        lbl_805FBAB8 = 1;
+    }
+    fn_80147988((void*)fn_80202FFC);
+    AXARTSet3DDopplerScale(20.0f);
+    AXARTSet3DDistanceScale(40.0f);
+    *(s32*)(audio + 0x2B0) = 0;
+    *(s32*)(audio + 0x2B4) = 0;
+    *(u8*)(audio + 0x2B9) = 0;
+    *(u8*)(audio + 0x2B8) = 0;
+    *(u8*)(audio + 0x2AC) = 1;
+    gAudioBusy = saved;
+}
+
+// 0x801FD730
+// Audio shutdown: clears two flag bytes on arg0, waits for pending audio work, then stops and frees
+// both streams (channels 0 and 1) with the busy flag gAudioBusy raised.
+void AudioStreams_Shutdown(u8* arg0) {
+    s32 saved = gAudioBusy;
+    gAudioBusy = 1;
+    *(u8*)(arg0 + 0x29) = 0;
+    *(u8*)(arg0 + 0x28) = 0;
+    gAudioBusy = saved;
+    if (lbl_805F98C0 != 0 && *(s32*)(gMusicStreamBlocks + 0xB4) != 0) {
+        fn_80203DE8(gAudio, gMusicStreamBlocks);
+        while (*(volatile s32*)(gMusicStreamBlocks + 0xB4) != 0) {
+            WAIT_FOR_INTERRUPT();
+        }
+    }
+    s32 saved2 = gAudioBusy;
+    gAudioBusy = 1;
+    if (gDspDataAligned[0] != 0) {
+        if (*(s32*)(gVoiceSlots + 0x0) != 0) {
+            if (*(u8*)(gVoiceSlots + 0xFE) != 0) {
+                AXARTRemoveSound(gVoiceSlots + 0x10);
+            }
+            *(s32*)(gMusicStreamBlocks + 0x8C) = 0;
+            AXFreeVoice(*(u8**)(gVoiceSlots + 0x0));
+            *(s32*)(gVoiceSlots + 0x0) = 0;
+            *(s32*)(gVoiceSlots + 0x4) = 0;
+        }
+        if (gDspDataRaw[0] != NULL) {
+            MEMFreeToAllocator(&gSysAllocator, gDspDataRaw[0]);
+        }
+        gDspDataAligned[0] = 0;
+        gDspDataRaw[0] = NULL;
+        *(s32*)(gMusicStreamBlocks + 0x94) = 0;
+    }
+    if (gDspDataAligned[1] != 0) {
+        if (*(s32*)(gVoiceSlots + 0x114) != 0) {
+            if (*(u8*)(gVoiceSlots + 0x212) != 0) {
+                AXARTRemoveSound(gVoiceSlots + 0x124);
+            }
+            *(s32*)(gMusicStreamBlocks + 0x90) = 0;
+            AXFreeVoice(*(u8**)(gVoiceSlots + 0x114));
+            *(s32*)(gVoiceSlots + 0x114) = 0;
+            *(s32*)(gVoiceSlots + 0x118) = 0;
+        }
+        if (gDspDataRaw[1] != NULL) {
+            MEMFreeToAllocator(&gSysAllocator, gDspDataRaw[1]);
+        }
+        gDspDataAligned[1] = 0;
+        gDspDataRaw[1] = NULL;
+        *(s32*)(gMusicStreamBlocks + 0x98) = 0;
+    }
+    gAudioBusy = saved2;
+    lbl_805FBB90 = 0;
+}
+
+// 0x80203220
+// Polls the pad connection: on a fresh connect starts the callback, and (once) creates the
+// periodic audio-tick alarm; otherwise flags a pad error.
+void Audio_PollPadConnection(void) {
+    s32 err = 0;
+    s32 r = WPADProbe(0, NULL);
+    if (r == 0) {
+        if (*(s32*)(lbl_8051E680 + 0x24) == 6) {
+            *(s32*)(lbl_8051E680 + 0x24) = 0;
+            *(s32*)(lbl_8051E680 + 0x24) = 1;
+            WPADControlSpeaker(0, 1, (void*)fn_80202EFC);
+        }
+    } else if (r != -1) {
+        err = 1;
+    }
+    if (err == 0) {
+        if (lbl_805FBAB8 == 0) {
+            OSCreateAlarm(gAudioAlarm);
+            OSTime now = OSGetTime();
+            u32 timer = OSGetBusClock() >> 2;
+            u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
+            u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
+            OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
+            lbl_805FBAB8 = 1;
+        }
+    } else {
+        (*(u8*)&lbl_805FBAC4) = 1;
+    }
+}
+
+// 0x8020BC50
+// Sets up the four object pools inside gMusicNameBuffer (element size and count per pool).
+void AudioPools_StaticInit(void) {
+    __construct_array(gMusicNameBuffer + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
+    __construct_array(gMusicNameBuffer + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
+    __construct_array(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
 }
 }

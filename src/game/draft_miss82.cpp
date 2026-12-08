@@ -10,9 +10,6 @@
 
 extern "C" {
 void   NodePool_FreeItem(void* list, void* item);                           // 0x801EBA20
-void   fn_80203DE8(u8* audio, u8* state);                             // 0x80203DE8
-void   AXFreeVoice(u8* voice);                                   // 0x80257FA8
-void   AXARTRemoveSound(u8* p);                                            // 0x80264420
 
 void   operator_delete(void* p);                                      // 0x801D426C
 
@@ -20,14 +17,8 @@ s32    DisplayList_BytesWritten(void* p);                                       
 
 void   fn_80142ED0(u8* base, s32 size);                               // 0x80142ED0
 
-extern u8      gAudio[];
-
 extern "C" u8      sRendDLs[];                 // 0x80401108 (display-list buffers, 0x94 bytes each)
 extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 0x14 bytes each)
-extern u8      gMusicStreamBlocks[];             // 0x8051DAD0 (audio state block)
-extern u8      gVoiceSlots[];             // 0x8051E6A8 (audio stream block)
-
-extern u8      lbl_805F98C0;               // 0x805F98C0
 
 extern void*   lbl_805FB488;               // 0x805FB488
 
@@ -43,11 +34,6 @@ extern s32     sRendDeferCount;               // 0x805FB4DC
 extern s32     sRendKeepDLs;               // 0x805FB4E0
 extern s32     sRendKeptDLCount;               // 0x805FB4E8
 extern s32     sRendDLBalance;               // 0x805FB4EC
-
-extern s32     gAudioBusy;               // 0x805FBAE0
-extern s32     gDspDataAligned[2];            // 0x805FBB80
-extern u8*     gDspDataRaw[2];            // 0x805FBB88
-extern s32     lbl_805FBB90;               // 0x805FBB90
 
 }
 
@@ -88,61 +74,6 @@ void LightningTree_Free(u8* arg0, u8* arg1) {
         }
         NodePool_FreeItem(*(void**)(*(u8**)arg1 + 0x68), arg1);
     }
-}
-
-// 0x801FD730
-// Audio shutdown: clears two flag bytes on arg0, waits for pending audio work, then stops and frees
-// both streams (channels 0 and 1) with the busy flag gAudioBusy raised.
-void AudioStreams_Shutdown(u8* arg0) {
-    s32 saved = gAudioBusy;
-    gAudioBusy = 1;
-    *(u8*)(arg0 + 0x29) = 0;
-    *(u8*)(arg0 + 0x28) = 0;
-    gAudioBusy = saved;
-    if (lbl_805F98C0 != 0 && *(s32*)(gMusicStreamBlocks + 0xB4) != 0) {
-        fn_80203DE8(gAudio, gMusicStreamBlocks);
-        while (*(volatile s32*)(gMusicStreamBlocks + 0xB4) != 0) {
-            WAIT_FOR_INTERRUPT();
-        }
-    }
-    s32 saved2 = gAudioBusy;
-    gAudioBusy = 1;
-    if (gDspDataAligned[0] != 0) {
-        if (*(s32*)(gVoiceSlots + 0x0) != 0) {
-            if (*(u8*)(gVoiceSlots + 0xFE) != 0) {
-                AXARTRemoveSound(gVoiceSlots + 0x10);
-            }
-            *(s32*)(gMusicStreamBlocks + 0x8C) = 0;
-            AXFreeVoice(*(u8**)(gVoiceSlots + 0x0));
-            *(s32*)(gVoiceSlots + 0x0) = 0;
-            *(s32*)(gVoiceSlots + 0x4) = 0;
-        }
-        if (gDspDataRaw[0] != NULL) {
-            MEMFreeToAllocator(&gSysAllocator, gDspDataRaw[0]);
-        }
-        gDspDataAligned[0] = 0;
-        gDspDataRaw[0] = NULL;
-        *(s32*)(gMusicStreamBlocks + 0x94) = 0;
-    }
-    if (gDspDataAligned[1] != 0) {
-        if (*(s32*)(gVoiceSlots + 0x114) != 0) {
-            if (*(u8*)(gVoiceSlots + 0x212) != 0) {
-                AXARTRemoveSound(gVoiceSlots + 0x124);
-            }
-            *(s32*)(gMusicStreamBlocks + 0x90) = 0;
-            AXFreeVoice(*(u8**)(gVoiceSlots + 0x114));
-            *(s32*)(gVoiceSlots + 0x114) = 0;
-            *(s32*)(gVoiceSlots + 0x118) = 0;
-        }
-        if (gDspDataRaw[1] != NULL) {
-            MEMFreeToAllocator(&gSysAllocator, gDspDataRaw[1]);
-        }
-        gDspDataAligned[1] = 0;
-        gDspDataRaw[1] = NULL;
-        *(s32*)(gMusicStreamBlocks + 0x98) = 0;
-    }
-    gAudioBusy = saved2;
-    lbl_805FBB90 = 0;
 }
 
 // 0x80147150

@@ -9,8 +9,6 @@ extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
 
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 
-extern "C" void BrainChunk_UpdateFlight(u8*, s32, f32);
-
 extern "C" s32 VideoIsPal50(u8*);
 
 extern "C" void Fader_Start(u8, f32);
@@ -31,14 +29,11 @@ extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
 extern u8* lbl_805FAF78;
 
-extern u8 gWorldState[];
 extern u8 gGame[];
 extern u8 gVideo[];
 extern u8 gAudio[];
 extern void* gEventMgr;
 extern u8 gStrHanging[];
-
-extern u8* lbl_805FB964;
 
 extern u8 lbl_805FBBB1;
 extern u8 gSfxMuted;
@@ -62,11 +57,6 @@ void BroadcastToDstGroup(void* a3, u32 a4) {
 }
 
 
-// 0x80083444
-void BrainChunkUpdateThrow(u32 a3) {  // lint:ok the callee is fn_80082474 in the asm
-    BrainChunk_UpdateFlight((u8*)(uintptr_t)a3, 0, *(f32*)(gWorldState + 0xC));
-}
-
 // Game helpers.
 // 0x800E75D8
 BOOL IsVideoModePAL(void) {
@@ -86,12 +76,6 @@ void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_
 // 0x80106CB4
 s32 Level_GetInt(u32 a3) {
     return fn_801DFF54(gGame + 0x6C8, (s32)a3);
-}
-
-// 0x8014205C
-BOOL IsNetThreadRunning(void) {
-    if (lbl_805FB964 == 0) return 1;
-    return *(u8*)(lbl_805FB964 + 0xB0) == 0;
 }
 
 // 0x801DC19C

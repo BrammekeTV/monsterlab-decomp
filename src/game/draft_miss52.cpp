@@ -22,7 +22,6 @@ void  WorldSendEvent(void* world, s32 id, int a, int b, int c);         // 0x800
 void* World_FindEntityType16(void);                                                // 0x800E60BC
 void* fn_801F06FC(void);                                                // 0x801F06FC
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
-s32 TriggerDoAction(void* action, void* a1, void* a2);                // 0x801E0054
 
 s32   PartGetCurrentHealth(const PartInstance* p);                      // 0x80214A28
 void  PartSetHealth(PartInstance* p, s32 hp);
@@ -41,8 +40,6 @@ void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 
 void* LimbCreateSlot(void* id, void* part);                                // 0x8004FFB4
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                          // 0x8004C718
 
-void  Prop_SetState(u8* prop, u32 state, f32 t);                          // 0x800699E4
-void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 0x80062DC4
 void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);        // 0x801C4B90
 void  EffectTable_FreeTrail(u8* tbl, u8* obj);                                    // 0x801C3E7C
@@ -55,9 +52,6 @@ void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
 s32   fn_8012E7B0(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
 void  LightRemoveFromWorld(u8* h);                                               // 0x800634D0
 void  LightDestroy(u8* h);                                               // 0x80063520
-void  EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
-
-BOOL  NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
 
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gGame[];                // 0x803B53A0
@@ -81,12 +75,12 @@ extern s32  lbl_805FB0B0[];         // 0x805FB0B0
 extern s32  lbl_805FB0B8;           // 0x805FB0B8
 extern u8   sCombatHudDefectShown;           // 0x805FB0BC
 extern u8   sCombatHudEnhancementShown;           // 0x805FB0BD
-extern u8   gSelectionHudVisible[];         // 0x805FB0BE
+extern u8 gSelectionHudVisible;         // 0x805FB0BE
 extern u8   lbl_805FB0BF;           // 0x805FB0BF
 extern u8   lbl_805FB0C0;           // 0x805FB0C0
 extern s32  lbl_805F8658;           // 0x805F8658
 extern u8   sCombatHudEnabled;           // 0x805F865C
-extern u8   lbl_805F865D[];         // 0x805F865D
+extern u8 lbl_805F865D;         // 0x805F865D
 
 extern s32  lbl_805F84E0;           // 0x805F84E0
 extern s32  lbl_805F84E4;           // 0x805F84E4
@@ -94,9 +88,7 @@ extern s32  lbl_805F84E8;           // 0x805F84E8
 extern s32  lbl_805FB03C;           // 0x805FB03C
 extern s32  lbl_805FB040;           // 0x805FB040
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
-extern u32  gWorldLockFlag;           // 0x805FB9A4 (lock flag)
-extern s32  gLaserLocators[];         // 0x805FB1D8 (2 entries)
-extern s32  gLaserEffects[];         // 0x805FB1E0 (2 entries)
+
 extern u8*  gEventTargetList;           // 0x805FB2E8
 
 extern "C++" struct StringTable* gStringTable;           // 0x805FB910
@@ -218,8 +210,8 @@ void* CombatHudState_Init(void* arg) {
     sCombatHudDefectShown = 0;
     sCombatHudEnhancementShown = 0;
     sCombatHudEnabled = 1;
-    gSelectionHudVisible[0] = 0;
-    lbl_805F865D[0] = 1;
+    ((u8*)&gSelectionHudVisible)[0] = 0;
+    ((u8*)&lbl_805F865D)[0] = 1;
     lbl_805FB0BF = 0;
     lbl_805FB0C0 = 0;
     sCombatHudActionReady[0] = 1;
@@ -444,102 +436,6 @@ void fn_80068B50(u8* p, s32 notify) {
     }
     *(s32*)(p + 0x23c) = 0;
     *(s32*)(p + 0x248) = 0;
-}
-
-// 0x80069180
-// Resets the object's runtime fields from its def (+0x9C), applies the def's flags/opacity,
-// fires the def's and the object's trigger actions, then runs GameEntity_Reset(p, 0, a2).
-s32 Prop_Reset(u8* p, s32 unused, s32 a2) {
-    u8* def = *(u8**)(p + 0x9c);
-    *(s32*)(p + 0x198) = 0;
-    *(f32*)(p + 0x168) = 0.0f;
-    *(f32*)(p + 0x16c) = 0.0f;
-    *(f32*)(p + 0x170) = 0.0f;
-    *(f32*)(p + 0x174) = 0.0f;
-    *(f32*)(p + 0x19c) = 0.0f;
-    *(f32*)(p + 0x1b0) = 0.0f;
-    *(f32*)(p + 0x1b4) = 0.0f;
-    *(f32*)(p + 0x1b8) = 0.0f;
-    *(f32*)(p + 0x1bc) = 0.0f;
-    *(f32*)(p + 0x1c0) = 0.0f;
-    if (def != NULL) {
-        f32 v = *(f32*)(def + 0x24);
-        *(f32*)(p + 0x158) = v;
-        if (a2 == 0) *(f32*)(*(u8**)(p + 4) + 0x24) = v;
-        def = *(u8**)(p + 0x9c);
-        *(s32*)(p + 0x15c) = *(s32*)(def + 0xbc);
-        if (*(u8*)(def + 0x1c) != 0 && (*(s32 (**)(u8*))(*(u8**)p + 0x10))(p) != 0 &&
-            !(*(u32*)(p + 0x15c) & 1)) {
-            u8* st = *(u8**)(p + 4);
-            *(u32*)(st + 0x20) |= 0x8000;
-            st = *(u8**)(p + 4);
-            *(u32*)(st + 0x20) |= 0x4000;
-        }
-        f32 alpha = 0.0f;
-        if (*(s32*)(p + 0xa0) != 0) alpha = (f32)*(u8*)(*(u8**)(p + 4) + 0x38) / 255.0f;
-        Prop_SetState(p, *(u8*)(*(u8**)(p + 4) + 0x35), alpha);
-        u8* d2 = *(u8**)(p + 0x9c);
-        if (d2 != NULL && ((*(u32*)(d2 + 0x98) >> 27) & 0xF)) TriggerDoAction(d2 + 0x98, p, NULL);
-        if ((*(u32*)(p + 0x68) >> 27) & 0xF) TriggerDoAction(p + 0x68, p, NULL);
-    }
-    if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u) {
-        gLaserLocators[0] = 0;
-        gLaserEffects[0] = 0;
-        gLaserLocators[1] = 0;
-        gLaserEffects[1] = 0;
-    }
-    GameEntity_Reset(p, 0, a2);
-    return 1; // asm returns r3 as left by the call chain (ends in Entity_Reset, which returns 1)
-}
-
-// 0x800696C4
-// Despawn/disable hook: clears the motion fields, fires the def's and object's trigger actions
-// and, for mode 2, the "gone" actions; for any mode releases the attachment at +0x160 and
-// clears the two cached effect handles of the 0x1AC481C5 object type.
-void Prop_Despawn(u8* p, s32 mode) {
-    if (*(s32*)(p + 4) == 0) return;
-    *(f32*)(p + 0x168) = 0.0f;
-    *(f32*)(p + 0x16c) = 0.0f;
-    *(f32*)(p + 0x170) = 0.0f;
-    *(f32*)(p + 0x174) = 0.0f;
-    Entity_UnregisterOnDespawn(p, mode);
-    u8* def = *(u8**)(p + 0x9c);
-    if (def != NULL && ((*(u32*)(def + 0x84) >> 27) & 0xF)) TriggerDoAction(def + 0x84, p, NULL);
-    if ((*(u32*)(p + 0x54) >> 27) & 0xF) TriggerDoAction(p + 0x54, p, NULL);
-    if (mode != 0 && mode == 2) {
-        if (!(*(u32*)(*(u8**)(p + 4) + 0x20) & 0x08000000)) {
-            EffectRows_FreeAllItems(p + 0x94);
-            u8* d2 = *(u8**)(p + 0x9c);
-            if (d2 != NULL && ((*(u32*)(d2 + 0x78) >> 27) & 0xF)) TriggerDoAction(d2 + 0x78, p, NULL);
-            if ((*(u32*)(p + 0x48) >> 27) & 0xF) TriggerDoAction(p + 0x48, p, NULL);
-            *(u32*)(*(u8**)(p + 4) + 0x20) |= 0x08000000;
-        }
-        fn_801E839C(p + 0xfc);
-        *(u8*)(*(u8**)(p + 4) + 0x35) = 0;
-        *(u8*)(*(u8**)(p + 4) + 0x36) = 0;
-        if (NetDriver_IsServerOrOffline() != 0 || *(u32*)(p + 0xec) == 0x6C938971u) {
-            u8* st = *(u8**)(p + 4);
-            if (*(s32*)(st + 0x28) > 0) *(u32*)(st + 0x20) |= 0x20000;
-        }
-    }
-    if (mode != 0) {
-        s32 saved = gWorldLockFlag;
-        gWorldLockFlag = 0;
-        u8* o = *(u8**)(p + 0x160);
-        if (o != NULL) (*(void (**)(u8*))(*(u8**)o + 0x58))(o);
-        *(u8**)(p + 0x160) = NULL;
-        *(s32*)(p + 0x164) = -1;
-        gWorldLockFlag = saved;
-    }
-    if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u && mode != 0) {
-        for (s32 i = 0; i < 2; i++) {
-            if (gLaserEffects[i] != 0) {
-                EffectTable_FreeBeam(gEffectTable, (void*)(intptr_t)gLaserEffects[i]);
-                gLaserEffects[i] = 0;
-            }
-            gLaserLocators[i] = 0;
-        }
-    }
 }
 
 // 0x8012649C

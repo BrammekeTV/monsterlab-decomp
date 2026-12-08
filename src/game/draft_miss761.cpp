@@ -14,8 +14,8 @@ extern s32  gCombatPartZoneLoaded[];         // 0x803C4E28 (combat part zone-loa
 extern void* lbl_805FB010;          // 0x805FB010
 extern u8*  gBattleScene;           // 0x805FB014 (battle camera object)
 extern u8*  lbl_805FB018;           // 0x805FB018
-extern void* gStoredFighterA;          // 0x805FB01C
-extern void* gStoredFighterB;          // 0x805FB020
+extern u8* gStoredFighterA;          // 0x805FB01C
+extern u8* gStoredFighterB;          // 0x805FB020
 extern u8   lbl_805FB024;           // 0x805FB024
 extern u8   lbl_805FB025;           // 0x805FB025
 extern s32  lbl_805FB028;           // 0x805FB028
@@ -56,8 +56,8 @@ u8* CombatContext_Delete(u8* p, s32 del) {
         lbl_805FB018 = NULL;
     }
     lbl_805FB010 = NULL;
-    gStoredFighterA = NULL;
-    gStoredFighterB = NULL;
+    (*(void**)&gStoredFighterA) = NULL;
+    (*(void**)&gStoredFighterB) = NULL;
     lbl_805FB024 = 0;
     lbl_805FB025 = 0;
     lbl_805FB028 = 0;

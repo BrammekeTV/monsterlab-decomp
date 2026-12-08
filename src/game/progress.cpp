@@ -54,7 +54,7 @@ struct SaveProgress {
 };
 
 extern "C" void NoticePosted(u8* p, s32 idx);    // 0x8022DF3C (idx: the entry just queued)
-extern SaveProgress* gSaveSystem;                // 0x805FBBE0
+extern u8* gSaveSystem;                // 0x805FBBE0
 
 static inline u8* Db(void) { return gGameDb->data; }
 
@@ -65,7 +65,7 @@ static inline u8* Db(void) { return gGameDb->data; }
 
 struct StringTable { const char** strings; u8 pad[8]; u32 count; };
 extern "C++" StringTable* gStringTable;      // 0x805FB910
-extern "C++" StringTable* gStringTable2;     // 0x805FB90C
+extern "C++" void* gStringTable2;     // 0x805FB90C
 extern "C" char __ImageBase;
 
 static char sBadgeWhy[128];
@@ -83,7 +83,7 @@ static const char* BadgeName(s32 id) {
     s32 text = TextIdFromHash(*(const u32*)(*(u8**)(db + 0x10A8) + id * 0x18 + 4));
     if (text == -1) return "?";
     const StringTable* t = gStringTable;
-    if ((text & 0x80000000) && gStringTable2 != NULL) { t = gStringTable2; text &= 0x7FFFFFFF; }
+    if ((text & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) { t = (*(StringTable**)&gStringTable2); text &= 0x7FFFFFFF; }
     if (t == NULL || t->strings == NULL || (u32)text >= t->count) return "?";
     return t->strings[text];
 }
@@ -126,7 +126,7 @@ static void AddMSPTo(SaveProgress* s, u32 amount) {
     if (gained) PushNotice(s, NOTICE_RANK_UP, s->rank);
 }
 
-static void AddMSP(u32 amount) { AddMSPTo(gSaveSystem, amount); }
+static void AddMSP(u32 amount) { AddMSPTo((*(SaveProgress**)&gSaveSystem), amount); }
 
 static void Unlock(SaveProgress* s, s32 id) {
     u64 bit = (u64)1 << (id - 0x40);
@@ -618,7 +618,7 @@ void SaveRollRewardKind1(u8* s, const u8* spec) {
     }
 
     const u8* tab = *(u8**)(Db() + 0x5328);
-    u32 limit = *(u32*)((u8*)gSaveSystem + 0x118);
+    u32 limit = *(u32*)((u8*)(*(SaveProgress**)&gSaveSystem) + 0x118);
     s32 cand[64];
     s32 cnt[3];
     s32 n;

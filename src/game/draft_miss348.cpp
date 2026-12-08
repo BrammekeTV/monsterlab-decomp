@@ -8,25 +8,15 @@
 
 extern "C" {
 
-void  OSCreateAlarm(u8* alarm);                                   // 0x802340C4
-
 s32   FileStream_GetSize(u8* file);                                       // 0x80146A58
 
 void  Audio_SetMasterVolume(f32 v);                                          // 0x801FF910
 void  Audio_SetVoiceVolumeScale(f32 v);                                          // 0x801FFC58
 
-void  Audio_AlarmCallback(void);                                           // 0x80202CAC (alarm callback)
-void  fn_80202EFC(s32 chan, s32 result);                           // 0x80202EFC (pad connect result callback)
 void  MusicStream_StartVoices(u8* audio, u8* state);                           // 0x80203ABC
 
-void  OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
-
-s32   WPADProbe(s32 chan, u32* out);                             // 0x802728A4
-s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                      // 0x802737A8
-
 extern u8  gMusicStreamBlocks[];          // 0x8051DAD0 (audio stream state)
-extern u8  gAudioAlarm[];          // 0x8051E600 (alarm)
-extern u8  lbl_8051E680[];          // 0x8051E680
+
 extern u8  gVoiceSlots[];          // 0x8051E6A8 (voice slot table, 0x114 bytes each)
 
 extern u8  lbl_805F98C0;            // 0x805F98C0
@@ -40,9 +30,7 @@ extern f32 lbl_805F996C;            // 0x805F996C
 extern u8  lbl_805FBAA4;            // 0x805FBAA4
 extern s32 lbl_805FBAA8;            // 0x805FBAA8
 extern s32 lbl_805FBAAC;            // 0x805FBAAC
-extern u8  lbl_805FBAB8;            // 0x805FBAB8
 
-extern u8  lbl_805FBAC4;            // 0x805FBAC4
 extern u8  lbl_805FBAD5;            // 0x805FBAD5
 extern s32 gAudioBusy;            // 0x805FBAE0 (critical-section flag)
 extern f32 lbl_805FBAE8;            // 0x805FBAE8
@@ -224,36 +212,6 @@ void Audio_UpdateMusicDuck(u8* arg0, f32 farg0, f32 farg1) {
         }
     }
     gAudioBusy = saved;
-}
-
-// 0x80203220
-// Polls the pad connection: on a fresh connect starts the callback, and (once) creates the
-// periodic audio-tick alarm; otherwise flags a pad error.
-void Audio_PollPadConnection(void) {
-    s32 err = 0;
-    s32 r = WPADProbe(0, NULL);
-    if (r == 0) {
-        if (*(s32*)(lbl_8051E680 + 0x24) == 6) {
-            *(s32*)(lbl_8051E680 + 0x24) = 0;
-            *(s32*)(lbl_8051E680 + 0x24) = 1;
-            WPADControlSpeaker(0, 1, (void*)fn_80202EFC);
-        }
-    } else if (r != -1) {
-        err = 1;
-    }
-    if (err == 0) {
-        if (lbl_805FBAB8 == 0) {
-            OSCreateAlarm(gAudioAlarm);
-            OSTime now = OSGetTime();
-            u32 timer = OSGetBusClock() >> 2;
-            u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
-            u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
-            OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
-            lbl_805FBAB8 = 1;
-        }
-    } else {
-        lbl_805FBAC4 = 1;
-    }
 }
 
 }  // extern "C"

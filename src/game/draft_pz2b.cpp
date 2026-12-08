@@ -5,14 +5,7 @@
 // Globals (C++ linkage, defined elsewhere or in the original binary).
 extern u8  gWorldState[];           // 0x803E6D00
 
-extern u8  gHomeButtonIconFadeQuad[];          // 0x804FD9E0 (0x60-byte float block, reset by HomeButtonIcon_Init)
-
-extern u32 lbl_805FBA78;            // 0x805FBA78 (value stored by HomeButtonIcon_Init)
-
 extern s32 gAudioBusy;            // 0x805FBAE0 (re-entrancy guard, set to 1 while a slot op runs)
-
-extern f32 lbl_806002DC;            // 0x806002DC (float constant, value not verified)
-extern f32 lbl_806002E0;            // 0x806002E0 (float constant, value not verified)
 
 extern "C" {
 
@@ -23,33 +16,6 @@ s32   Audio_StartSound(u8* audio, u8* desc, s32 c);                   // 0x801FE
 }  // extern "C"
 
 extern "C" {
-
-// 0x801FC038
-// Stores the argument in lbl_805FBA78 and writes the float constants lbl_806002DC /
-// lbl_806002E0 into fixed offsets of the 0x60-byte block at gHomeButtonIconFadeQuad.
-void HomeButtonIcon_Init(u32 arg0) {
-    lbl_805FBA78 = arg0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x0) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x4) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0xC) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x10) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x14) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x18) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x1C) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x24) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x28) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x2C) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x30) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x34) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x3C) = lbl_806002DC;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x40) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x44) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x48) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x4C) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x54) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x58) = lbl_806002E0;
-    *(f32*)(gHomeButtonIconFadeQuad + 0x5C) = lbl_806002E0;
-}
 
 // 0x801FF090
 // Plays the sound described by arg1 on the zone stored in its target record, after

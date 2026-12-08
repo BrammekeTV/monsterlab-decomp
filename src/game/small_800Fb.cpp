@@ -10,7 +10,7 @@ extern "C" {
 extern u8   gGame[];                  // 0x803B53A0
 extern u8*  gBattle;                  // 0x805FBBB8
 extern u8   gScriptCtx[];           // 0x803C4298 (level info block)
-extern u8   gSaveSystem[];           // 0x805FBBE0 (inventory block pointer)
+extern u8* gSaveSystem;           // 0x805FBBE0 (inventory block pointer)
 extern u8   gBattleScene[];           // 0x805FB014 (global object pointer)
 extern void* lbl_805FB964;            // 0x805FB964 (network object)
 extern s32  lbl_805FB974;             // 0x805FB974
@@ -44,7 +44,7 @@ void  fn_80220A0C(s32 a);                             // 0x80220A0C
 // Returns the inventory part at index idx, or null if the index is out of range or the slot is empty.
 static u8* InventoryPartAt(s32 idx) {
     if (idx < 0) return 0;
-    u8* inv = *(u8**)gSaveSystem;
+    u8* inv = *(u8**)((u8*)&gSaveSystem);
     if (idx >= *(s32*)(inv + 0x10EC)) return 0;
     return *(u8**)(inv + idx * 4 + 0xA58);
 }
@@ -160,7 +160,7 @@ void StoreFOV(void) {
 // 0x800F5DF0
 // Sends the combat exit location signal, chosen by the state of the object at gSaveSystem.
 void SendSignalCombatExitLocation(void) {
-    u8* obj = *(u8**)gSaveSystem;
+    u8* obj = *(u8**)((u8*)&gSaveSystem);
     if (obj == 0) {
         GameFlowSignal(0x1F511018, 0, 0);
     } else if (*(s32*)(obj + 0x138) == 1) {

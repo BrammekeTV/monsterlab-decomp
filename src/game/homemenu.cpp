@@ -590,3 +590,38 @@ s32 HomeButtonIcon_Show(f32 x, f32 y) {
     return 1;
 }
 }
+
+#include "revolution.h"   // MEMAllocator, MEMFreeToAllocator
+
+extern f32 lbl_806002DC;            // 0x806002DC (float constant, value not verified)
+
+extern f32 lbl_806002E0;            // 0x806002E0 (float constant, value not verified)
+
+extern "C" {
+// 0x801FC038
+// Stores the argument in lbl_805FBA78 and writes the float constants lbl_806002DC /
+// lbl_806002E0 into fixed offsets of the 0x60-byte block at gHomeButtonIconFadeQuad.
+void HomeButtonIcon_Init(u32 arg0) {
+    (*(u32*)&lbl_805FBA78) = arg0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x0) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x4) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0xC) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x10) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x14) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x18) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x1C) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x24) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x28) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x2C) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x30) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x34) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x3C) = lbl_806002DC;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x40) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x44) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x48) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x4C) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x54) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x58) = lbl_806002E0;
+    *(f32*)(gHomeButtonIconFadeQuad + 0x5C) = lbl_806002E0;
+}
+}

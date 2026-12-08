@@ -60,11 +60,11 @@ u8* PathSegment_Delete(u8* p, s32 v);        // 0x8002C040
 
 extern u8 lbl_8035763C[];   // 0x8035763C (vtable)
 
-extern u8 lbl_805FCAA8[];   // 0x805FCAA8 (float constant, read as f32)
+extern f32 lbl_805FCAA8;   // 0x805FCAA8 (float constant, read as f32)
 
-extern u8 lbl_805FCAAC[];   // 0x805FCAAC (float constant, read as f32)
+extern f32 lbl_805FCAAC;   // 0x805FCAAC (float constant, read as f32)
 
-extern u8 lbl_805FCAB0[];   // 0x805FCAB0 (float constant, read as f32)
+extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, read as f32)
 }
 
 typedef s32 (*CountFn)(u8* obj);
@@ -563,20 +563,20 @@ void BugCatching_PlayChatter2(u8* arg0) {
 void BugCatchTarget_Init(u8* arg0) {
     s32 i;
     s32 off;
-    *(f32*)(arg0 + 0x4) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0x4) = *(f32*)((u8*)&lbl_805FCAA8);
     *(void**)arg0 = lbl_8035763C;
     *(s32*)(arg0 + 0x8) = 0;
-    *(f32*)(arg0 + 0xC) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0xC) = *(f32*)((u8*)&lbl_805FCAA8);
     *(s32*)(arg0 + 0x18) = 0;
-    *(f32*)(arg0 + 0x34) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0x34) = *(f32*)((u8*)&lbl_805FCAA8);
     *(s32*)(arg0 + 0xB4) = 0;
     PathSegment_Init(arg0 + 0xB8);
     *(s32*)(arg0 + 0x10C) = 0;
     *(s32*)(arg0 + 0x110) = 0;
     *(s32*)(arg0 + 0x11C) = 0;
     *(s32*)(arg0 + 0x124) = 0;
-    *(f32*)(arg0 + 0x10) = *(f32*)lbl_805FCAAC;
-    *(f32*)(arg0 + 0x14) = *(f32*)lbl_805FCAB0;
+    *(f32*)(arg0 + 0x10) = *(f32*)((u8*)&lbl_805FCAAC);
+    *(f32*)(arg0 + 0x14) = *(f32*)((u8*)&lbl_805FCAB0);
     i = 0;
     off = 0;
     while (i < (*(CountFn*)(*(u8**)arg0 + 0x14))(arg0)) {
@@ -584,12 +584,12 @@ void BugCatchTarget_Init(u8* arg0) {
         i += 1;
         off += 4;
     }
-    *(f32*)(arg0 + 0x1C) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x20) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x24) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x28) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x2C) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x30) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0x1C) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x20) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x24) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x28) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x2C) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x30) = *(f32*)((u8*)&lbl_805FCAA8);
 }
 
 // 0x800294BC
@@ -1241,4 +1241,321 @@ void BugCatching_Update(u8* arg0, f32 farg0) {
     }
     BugCatching_UpdateTargets(arg0, farg0);
 }
+}
+
+#include <stdlib.h>
+
+extern "C" {
+f64   fn_8033F45C(f64 x);                                          // 0x8033F45C (sqrt)
+
+extern f32 lbl_805FCADC;      // 0x805FCADC
+}
+
+typedef void (*VFnF)(u8*, f32);
+
+typedef s32  (*VFnR)(u8*);
+
+typedef void (*VFnP)(u8*, f32*);
+
+#define ELEM_CALL30(el, arg) ((*(VFnI*)(*(u8**)((el) + 0x138) + 0x30))((el), (arg)))
+
+extern "C" {
+extern f32 lbl_805FCAD8;            // 2.3283064e-10f (1 / 2^32)
+
+extern f32 lbl_805FCAE8;            // 3.1f
+
+extern f32 lbl_805FCAEC;            // 20.0f
+
+typedef void (*VFnInt)(u8* obj, s32 a);   // second-vtable (+0x138) slots 0x2C / 0x30
+
+typedef s32  (*VFnSelfRet)(u8* obj);
+}
+
+#define RAND01() (lbl_805FCAD8 * (f32)RandomU32())
+
+extern "C" {
+// True when the circle at (+0x2c, +0x30) with radius +0x34 overlaps the rectangle [c, d].
+static inline BOOL CircleInRect(u8* self, f32* c, f32* d) {
+    f32 x = *(f32*)(self + 0x2c);
+    f32 r = *(f32*)(self + 0x34);
+    if (x - r > d[0]) return FALSE;
+    if (x + r < c[0]) return FALSE;
+    f32 y = *(f32*)(self + 0x30);
+    if (y - r > d[1]) return FALSE;
+    if (y + r < c[1]) return FALSE;
+    return TRUE;
+}
+
+// Switch to state 5: tell every child element (message 0x1a), set the final element's
+// parameter and message 0x3a, then run the element's update (vtable slot 0xc).
+static void EnterState5(u8* self, f32 dt) {
+    *(s32*)(self + 0x18) = 5;
+    u8* p = self;
+    for (s32 i = 0; i < (*(VFnR*)(*(u8**)self + 0x14))(self); i++) {
+        u8* child = *(u8**)(p + 0x104);
+        ELEM_CALL30(child, 0x1a);
+        p += 4;
+    }
+    *(f32*)(*(u8**)(self + 0x114) + 0x8c) = lbl_805FCADC;
+    u8* el = *(u8**)(self + 0x114);
+    ELEM_CALL2C(el, 0x3a);
+    (*(VFnF*)(*(u8**)self + 0xc))(self, dt);
+}
+}
+
+extern "C" {
+// 0x800296C4
+// Sets the object's index field at +0x124 and its four bounds (+0x1C..+0x28) from the two corner points
+// arg1 and arg2, shrunk by half the size stored in the owner record at +0x104 (+0x74 width, +0x78 height).
+void BugCatchTarget_SetBounds(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+    *(s32*)(arg0 + 0x124) = arg3;
+    u8* owner = *(u8**)(arg0 + 0x104);
+    *(f32*)(arg0 + 0x1C) = *(f32*)(arg1 + 0x0) + (*(f32*)(owner + 0x74) * lbl_805FCAB0);
+    *(f32*)(arg0 + 0x24) = *(f32*)(arg2 + 0x0) - (*(f32*)(owner + 0x74) * lbl_805FCAB0);
+    *(f32*)(arg0 + 0x20) = *(f32*)(arg1 + 0x4) + (*(f32*)(owner + 0x78) * lbl_805FCAB0);
+    *(f32*)(arg0 + 0x28) = *(f32*)(arg2 + 0x4) - (*(f32*)(owner + 0x78) * lbl_805FCAB0);
+}
+
+// 0x80029724
+// Picks the spawn slots of the minigame targets: optionally one random point just outside one
+// of the four edges of the play area (+0x1C..+0x28 bounds, chosen at random), then random points
+// inside the bounds (kept only if fn_80031114 accepts them) until ten are stored at +0x3C (12
+// bytes each, z from the pointer object's +0x70). Then PathSegment_SetLine on the path at +0xB8, and
+// every child at +0x104 / +0x114 is placed at the first point (+0x3C/+0x40).
+void BugCatchTarget_PickPoints(u8* arg0) {
+    *(s32*)(arg0 + 0xB4) = 0;
+    if (*(s32*)(arg0 + 0x18) != 0) {
+        f32 x = lbl_805FCAA8;
+        f32 y = lbl_805FCAA8;
+        s32 side = (s32)(lbl_805FCAA8 + lbl_805FCAE8 * RAND01());
+        switch (side % 4) {
+        case 0: {
+            f32 hi = *(f32*)(arg0 + 0x28);
+            x = *(f32*)(arg0 + 0x1C) - lbl_805FCAEC;
+            f32 lo = *(f32*)(arg0 + 0x20);
+            y = lo + (hi - lo) * RAND01();
+            break;
+        }
+        case 1: {
+            f32 hi = *(f32*)(arg0 + 0x28);
+            x = lbl_805FCAEC + *(f32*)(arg0 + 0x24);
+            f32 lo = *(f32*)(arg0 + 0x20);
+            y = lo + (hi - lo) * RAND01();
+            break;
+        }
+        case 2: {
+            f32 hi = *(f32*)(arg0 + 0x24);
+            f32 lo = *(f32*)(arg0 + 0x1C);
+            y = *(f32*)(arg0 + 0x20) - lbl_805FCAEC;
+            x = lo + (hi - lo) * RAND01();
+            break;
+        }
+        case 3: {
+            f32 hi = *(f32*)(arg0 + 0x24);
+            f32 lo = *(f32*)(arg0 + 0x1C);
+            y = lbl_805FCAEC + *(f32*)(arg0 + 0x20);
+            x = lo + (hi - lo) * RAND01();
+            break;
+        }
+        }
+        f32 z = *(f32*)(*(u8**)(arg0 + 0x104) + 0x70);
+        u8* slot = arg0 + *(s32*)(arg0 + 0xB4) * 0xC;
+        *(f32*)(slot + 0x3C) = x;
+        *(f32*)(slot + 0x40) = y;
+        *(f32*)(slot + 0x44) = z;
+        *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
+    }
+    while (*(s32*)(arg0 + 0xB4) < 10) {
+        f32 z = *(f32*)(*(u8**)(arg0 + 0x104) + 0x70);
+        f32 yhi = *(f32*)(arg0 + 0x28);
+        f32 ylo = *(f32*)(arg0 + 0x20);
+        f32 y = ylo + (yhi - ylo) * RAND01();
+        f32 xhi = *(f32*)(arg0 + 0x24);
+        f32 xlo = *(f32*)(arg0 + 0x1C);
+        f32 x = xlo + (xhi - xlo) * RAND01();
+        u8* slot = arg0 + *(s32*)(arg0 + 0xB4) * 0xC;
+        *(f32*)(slot + 0x3C) = x;
+        *(f32*)(slot + 0x40) = y;
+        *(f32*)(slot + 0x44) = z;
+        if (fn_80031114(*(void**)(arg0 + 0x124), (f32*)(arg0 + *(s32*)(arg0 + 0xB4) * 0xC + 0x3C)) != 0) {
+            *(s32*)(arg0 + 0xB4) = *(s32*)(arg0 + 0xB4) + 1;
+        }
+    }
+    PathSegment_SetLine(arg0 + 0xB8, arg0 + 0x3C, arg0 + 0x48);
+    *(s32*)(arg0 + 0xB4) = 2;
+    *(f32*)(arg0 + 0x2C) = *(f32*)(arg0 + 0x3C);
+    *(f32*)(arg0 + 0x30) = *(f32*)(arg0 + 0x40);
+    for (s32 i = 0; i < (*(VFnSelfRet*)(*(u8**)arg0 + 0x14))(arg0); i++) {
+        u8* el = *(u8**)(arg0 + 0x104 + i * 4);
+        f32 ex = *(f32*)(arg0 + 0x2C);
+        f32 ey = *(f32*)(arg0 + 0x30);
+        f32 ez = *(f32*)(el + 0x70);
+        *(f32*)(el + 0x68) = ex;
+        *(f32*)(el + 0x6C) = ey;
+        *(f32*)(el + 0x70) = ez;
+        el = *(u8**)(arg0 + 0x104 + i * 4);
+        (*(VFnInt*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
+    }
+    u8* last = *(u8**)(arg0 + 0x114);
+    f32 lx = *(f32*)(arg0 + 0x2C);
+    f32 ly = *(f32*)(arg0 + 0x30);
+    f32 lz = *(f32*)(last + 0x70);
+    *(f32*)(last + 0x68) = lx;
+    *(f32*)(last + 0x6C) = ly;
+    *(f32*)(last + 0x70) = lz;
+    last = *(u8**)(arg0 + 0x114);
+    (*(VFnInt*)(*(u8**)(last + 0x138) + 0x2C))(last, 0x18);
+}
+
+// 0x8002A180
+// Refreshes the sub-object positions, advances the random offset at +0x8, and returns 1.
+s32 BugCatchTarget_Respawn(u8* arg0) {
+    f32 out[3];  // the callee (PathSegment_StepLine) fills three floats
+    (*(void (**)(void*))(*(u8**)arg0 + 0x18))(arg0);
+    PathSegment_StepLine(out, arg0 + 0xB8, lbl_805FCAA8);
+    *(f32*)(arg0 + 0x2C) = out[0];
+    *(f32*)(arg0 + 0x30) = out[1];
+    for (s32 i = 0; i < ObjCount14(arg0); i++) {
+        u8* sub = *(u8**)(arg0 + i * 4 + 0x104);
+        *(f32*)(sub + 0x68) = *(f32*)(arg0 + 0x2C);
+        *(f32*)(sub + 0x6C) = *(f32*)(arg0 + 0x30);
+        (*(void (**)(void*, s32, f32, f32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x18, *(f32*)(arg0 + 0x30), *(f32*)(sub + 0x70));
+    }
+    u8* t = *(u8**)(arg0 + 0x114);
+    *(f32*)(t + 0x68) = *(f32*)(arg0 + 0x2C);
+    *(f32*)(t + 0x6C) = *(f32*)(arg0 + 0x30);
+    (*(void (**)(void*, s32, f32, f32))(*(u8**)(t + 0x138) + 0x2C))(t, 0x18, *(f32*)(arg0 + 0x30), *(f32*)(t + 0x70));
+    *(s32*)(arg0 + 0x18) = 1;
+    s32 r = (s32)(RandomU32() & 3) + *(s32*)(arg0 + 0x8);
+    *(s32*)(arg0 + 0x8) = r - 2;
+    u8* t2 = *(u8**)(arg0 + 0x114);
+    (*(void (**)(void*, s32, s32))(*(u8**)(t2 + 0x138) + 0x30))(t2, 2, r);
+    for (s32 i = 0; i < ObjCount14(arg0); i++) {
+        u8* sub = *(u8**)(arg0 + i * 4 + 0x104);
+        (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x18);
+    }
+    return 1;
+}
+
+// 0x8002A31C
+// UI element state machine (state at +0x18). a points at the element's countdown amount, b is
+// the target point, c/d the min/max corners of the capture rectangle.
+void BugCatchTarget_UpdateState(u8* self, u8* a, u8* b, u8* c, u8* d, f32 dt) {
+    switch (*(s32*)(self + 0x18)) {
+    case 1: {
+        s32 idx = *(s32*)(self + 0x110);
+        *(s32*)(self + 0x18) = 2;
+        u8* child = *(u8**)(self + 0x104 + idx * 4);
+        ELEM_CALL2C(child, 0x18);
+        break;
+    }
+    case 2: {
+        s32 idx = *(s32*)(self + 0x110);
+        *(s32*)(self + 0x18) = 3;
+        u8* child = *(u8**)(self + 0x104 + idx * 4);
+        ELEM_CALL2C(child, 2);
+        break;
+    }
+    case 5:
+        *(s32*)(self + 0x18) = 6;
+        break;
+    case 7: {
+        f32 k = lbl_805FCAA8;
+        f32 t = *(f32*)(self + 0x10) - dt;
+        if (k > t) t = k;
+        *(f32*)(self + 0x10) = t;
+        if (t <= lbl_805FCAA8) {
+            void* set = ScreenSetsCurrent(gScreenSets);
+            void* w = UIAnim_FindByName(set, 0x01CEB043u);
+            UIElement_AttachAnimPlayer(*(u8**)(self + 0x114), (u8*)w, 10);
+            *(s32*)(self + 0x18) = 8;
+        }
+        u8* el = *(u8**)(self + 0x114);
+        ELEM_CALL2C(el, 0x38);
+        break;
+    }
+    case 3: {
+        s32 type = *(s32*)(*(u8**)(self + 0x11c) + 0x4c);
+        if (type == 4 && CircleInRect(self, (f32*)c, (f32*)d)) {
+            EnterState5(self, dt);
+            break;
+        }
+        if (type == 4) {
+            f32 dx = *(f32*)(self + 0x2c) - ((f32*)b)[0];
+            f32 dy = *(f32*)(self + 0x30) - ((f32*)b)[1];
+            f32 dist = (f32)fn_8033F45C(dx * dx + dy * dy);
+            if (dist < *(f32*)(self + 0xc)) *(s32*)(self + 0x18) = 4;
+        }
+        (*(VFnF*)(*(u8**)self + 0xc))(self, dt);
+        break;
+    }
+    case 4: {
+        s32 type = *(s32*)(*(u8**)(self + 0x11c) + 0x4c);
+        if (type == 4 && CircleInRect(self, (f32*)c, (f32*)d)) {
+            EnterState5(self, dt);
+            break;
+        }
+        f32 x = *(f32*)(self + 0x2c);
+        f32 y = *(f32*)(self + 0x30);
+        f32 nx = x + (x - ((f32*)b)[0]);
+        f32 ny = y + (y - ((f32*)b)[1]);
+        f32 lo = *(f32*)(self + 0x1c);
+        if (nx >= lo) lo = nx;
+        f32 outX = *(f32*)(self + 0x24);
+        if (lo <= outX) outX = lo;
+        f32 lo2 = *(f32*)(self + 0x20);
+        if (ny >= lo2) lo2 = ny;
+        f32 outY = *(f32*)(self + 0x28);
+        if (lo2 <= outY) outY = lo2;
+        s32 idx = *(s32*)(self + 0x110);
+        f32 pos[3];
+        pos[0] = outX;
+        pos[1] = outY;
+        pos[2] = *(f32*)(*(u8**)(self + 0x104 + idx * 4) + 0x70);
+        (*(VFnP*)(*(u8**)self + 0x20))(self, pos);
+        *(s32*)(self + 0x18) = 3;
+        (*(VFnF*)(*(u8**)self + 0xc))(self, dt);
+        break;
+    }
+    case 8: {
+        f32 t = *(f32*)(self + 0x14) - dt;
+        *(f32*)(self + 0x14) = t;
+        if (t > lbl_805FCAA8) break;
+        if (*(f32*)a <= lbl_805FCADC) break;
+        if ((*(VFnR*)(*(u8**)self + 0x10))(self) != 0) *(f32*)a = *(f32*)a - lbl_805FCADC;
+        break;
+    }
+    default:
+        break;
+    }
+}
+
+// 0x8002A814
+// Advances the cycle counter at +0x10C and wraps it, then refreshes the current slot at +0x110.
+void BugCatchCurvedTarget_AdvanceCycle(u8* p) {
+    u8* t = *(u8**)(p + *(s32*)(p + 0x110) * 4 + 0x104);
+    (*(void (**)(u8*, s32))(*(u8**)(t + 0x138) + 0x30))(t, 2);
+
+    s32 cnt = *(s32*)(p + 0x10C);
+    *(s32*)(p + 0x10C) = cnt + 1;
+    s32 n = (*(s32 (**)(u8*, s32))(*(u8**)p + 0x14))(p, cnt);
+    if (*(s32*)(p + 0x10C) >= *(s32*)((u8*)&lbl_805FAFC8) * n) {
+        *(s32*)(p + 0x10C) = 0;
+    }
+
+    s32 idx = *(s32*)(p + 0x10C) / *(s32*)((u8*)&lbl_805FAFC8);
+    *(s32*)(p + 0x110) = idx;
+    u8* u = *(u8**)(p + idx * 4 + 0x104);
+    (*(void (**)(u8*, s32))(*(u8**)(u + 0x138) + 0x2C))(u, 2);
+}
+}
+
+// 0x8002AA64
+extern "C" void BugCatchTarget_SetCaught(u8* a3, u8* a4) {
+    *(s32*)(a3 + 0x18) = 7;
+    if (a4 != 0) {
+        *(f32*)(a3 + 0x10) = *(f32*)(a4 + 0x10);
+        return;
+    }
+    *(f32*)(a3 + 0x10) = lbl_805FCAAC;
 }

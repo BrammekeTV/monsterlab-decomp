@@ -61,7 +61,7 @@ extern u32 gAllocCallsHi;                 // 0x805FB7D0 (alloc call counter, hig
 
 extern u32 gAllocCallsLo;                 // 0x805FB7D4 (alloc call counter, low word)
 
-extern u8  lbl_805FB7E1[];               // 0x805FB7E1 (nonzero: allocation disabled)
+extern u8 lbl_805FB7E1;               // 0x805FB7E1 (nonzero: allocation disabled)
 
 extern s32  gFreeCountHi;              // 0x805FB7B8 (free count, high word)
 
@@ -313,7 +313,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     }
     if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
-        if (lbl_805FB7E1[0] != 0) res = (void*)1;
+        if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
         return res;
@@ -325,7 +325,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     }
     if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
-        if (lbl_805FB7E1[0] != 0) res = (void*)1;
+        if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool + 0x20, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
         return res;
@@ -335,7 +335,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         if (gGameRunning != 0) {
             lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
             u8* pool = gMemPools + (gCurrentMemPool << 5);
-            if (lbl_805FB7E1[0] != 0) res = (void*)1;
+            if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
             else res = PoolAlloc(pool, size);
             if (res != NULL && p != NULL) memcpy(res, p, size);
         }
@@ -739,5 +739,30 @@ s32 HeapInit(u8* arg0, u8* arg1, u32 arg2) {
     *(u32*)(arg0 + 0x390) = 0x696E6974u;  // "init"
     fn_801EF070(arg0, fn_801EEB20(arg0, 1));
     return 1;
+}
+}
+
+extern "C" {
+// 0x801D41CC
+// Small-block allocator: bumps the 64-bit allocation count and byte total, then allocates from
+// the primary pool, falling back to the spare pool (pool + 0x394) when enabled.
+void* MemAllocSmall(u32 size) {
+    u32 cntLo = (u32)(*(s32*)&gAllocCountLo);
+    u32 cntHi = (u32)(*(s32*)&gAllocCountHi);
+    u32 newCntLo = cntLo + 1;
+    u32 newCntHi = cntHi + (newCntLo < cntLo ? 1u : 0u);
+    u32 byteLo = (u32)(*(s32*)&gAllocBytesLo);
+    u32 byteHi = (u32)(*(s32*)&gAllocBytesHi);
+    u32 newByteLo = byteLo + size;
+    u32 newByteHi = byteHi + (newByteLo < byteLo ? 1u : 0u);
+    (*(s32*)&gAllocCountLo) = (s32)newCntLo;
+    (*(s32*)&gAllocCountHi) = (s32)newCntHi;
+    (*(s32*)&gAllocBytesLo) = (s32)newByteLo;
+    (*(s32*)&gAllocBytesHi) = (s32)newByteHi;
+    void* p = fn_801EEB20(gMainHeap, size);
+    if (p == NULL && *(s32*)(sMemPoolObj + 4) != 0) {
+        p = fn_801EEB20(gMainHeap + 0x394, size);
+    }
+    return p;
 }
 }

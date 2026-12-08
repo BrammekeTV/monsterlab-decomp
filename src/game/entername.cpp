@@ -59,3 +59,19 @@ void EnterName_AddSpace(void) {
     }
 }
 }
+
+// 0x80103610
+u32 EnterName_EnteringPlayerName(void) {
+    return (*(s32*)&gNameEntryState) != 0;
+}
+
+// 0x80120CBC
+BOOL EnterName_GetName(void) {
+    return (*(s32*)&gNameEntryState);
+}
+
+// 0x80120D00
+void EnterName_NameInputDone(u32 a3) {
+    if ((*(s32*)&gNameEntryState) == 0) return;
+    *(u8*)((u8*)(uintptr_t)(*(s32*)&gNameEntryState) + 0x14) = (u8)a3;
+}

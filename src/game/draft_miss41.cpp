@@ -11,63 +11,23 @@ extern "C" {
 
 // Callees and globals used by this file.
 s32       GetRegion(void);
-void      LabShowBattleResult(void* lab, const void* result);
-void      SaveRewardChallenge(u8* s, u32 challenge);
 
 int       SysSprintf(char* buf, const char* fmt, ...);
 void*     TextureLoadShared(const char* name);
-void      fn_80219004(void* p, s32 v);
 
 void*     TaskList_FindByKey(void* p, u32 hash, s32 size);
 BOOL      Task_IsValidId(u8* base, u16* id);
 
 void      fn_801EAE20(u8* p, f32 v);
-s32       fn_800D59D4(u8* a3);
-s32       fn_80022608(void);
-void      ChallengeRefreshRewardScreen(void);
 
 const char* SplashScreen_BuildAssetName(u32 a0, s32 lang, s32 flag);
 
-extern u8    gGame[];
-extern void* gLab;
-extern u8    gWorldState[];
 extern "C++" s32   gTextLanguage;
 
-extern u8    lbl_805FAF9B;
-
-extern u8*   gCurrentExperiment;
 extern void* gSplashScreenSlots[];
 extern u8*   lbl_805FB8D8;
 
-extern u8*   gSaveSystem;
-
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
-
-// 0x80022610
-// Records the final challenge score: shows the battle result, then, if the challenge flag is set
-// in the world and the save has a reward slot, stores the challenge id and runs the reward hook.
-void SetFinalChallengeScore(void) {
-    // The 0x14-byte battle result: +0 won, +4 and +0xC zero, +0x10 the score (never negative).
-    u8 result[0x14] = {0};
-    result[0] = lbl_805FAF9B;
-    if (gCurrentExperiment != NULL) {
-        s32 score = fn_80022608();                       // stw r3, 0x18(r1): result +0x10
-        *(s32*)(result + 0x10) = score < 0 ? 0 : score;  // bge, else stw r31 (0)
-    }
-    LabShowBattleResult(gLab, result);
-    if (result[0] != 0 && *(s32*)(*(u8**)gWorldState + 0x1E0) == 2) {
-        s32 flag = *(s32*)(*(u8**)(gGame + 0xD614) + 0xA00);
-        if (flag != 0) {
-            s32 mode = *(s32*)((u8*)gLab + 0x4C);
-            if (mode != 1 && mode != 5) {
-                // fn_800D59D4 receives the leftover r3 (the flag value loaded above).
-                fn_80219004(gLab, fn_800D59D4((u8*)(intptr_t)flag));
-            }
-            SaveRewardChallenge(gSaveSystem, (u32)*(s32*)((u8*)gLab + 0x4C));
-            ChallengeRefreshRewardScreen();
-        }
-    }
-}
 
 // 0x801B6DB0
 // Sets (a1 != 0) or clears bit 0x2 in the render flags of object a0 and its sub-record at +4.
