@@ -25,7 +25,7 @@ void*    CreateEntityByType(void* mem, u32 typeHash, void* params); // entity_fa
 void     CharacterExplode(u8* obj);                                     // 0x8005F204
 void     AiCharacterJumpToPlatform(void* a0, void* a1, void* a2);                // 0x80061A64 (signature not confirmed)
 s32      fn_801DFF00(u8* base, s32 idx);                           // 0x801DFF00 (get bit)
-s32      fn_801DFF54(u8* base, s32 idx);                           // 0x801DFF54 (get int)
+s32      fn_801DFF54(u8* base, u32 idx);                           // 0x801DFF54 (get int)
 f32      fn_801DFF9C(u8* base, s32 idx);                           // 0x801DFF9C (get float)
 void     fn_801DFE94(u8* base, u8* table);                         // 0x801DFE94
 void     fn_801DC574(s32 fn);                                      // 0x801DC574 (callback slot setter)
@@ -234,7 +234,7 @@ void     BufferFree(void* p);                              // 0x801D4980
 u8*      fn_801F5408(void);                               // 0x801F5408
 void     fn_80132094(void);                                // 0x80132094 (bare blr in this build)
 void     fn_8012AAA4(u8* world);                           // 0x8012AAA4
-void     __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c); // 0x8032F1E8
+void     __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b, s32 c); // 0x8032F1E8
 void*    IdNameRecord_Init(void* obj);                           // 0x80109BE0
 }
 
@@ -333,7 +333,7 @@ void TextureSlots_StaticInit(void) {
     *(f32*)(lbl_803E69C8 + 0x0) = a;
     *(f32*)(lbl_803E69C8 + 0x4) = b;
     *(f32*)(lbl_803E69C8 + 0x8) = a;
-    __construct_array(gTextureSlots, (void (*)(void))IdNameRecord_Init, 0, 0x40, 0x7D0);
+    __construct_array(gTextureSlots, (void (*)(void))IdNameRecord_Init, (void (*)(void*, s32))0, 0x40, 0x7D0);
 }
 
 // 0x80109BE0

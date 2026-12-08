@@ -64,7 +64,7 @@ void  RobotEvolutionSmasher_SetHighlight(u8* p, s32 on);                        
 
 void* MemAllocCounted(s32 n);                                                         // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                                       // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                                       // 0x80209814
 
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 
@@ -168,11 +168,11 @@ extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
 
 struct Locator;
 
-Locator* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);   // 0x8012AA50
 
 BOOL fn_80216BF0(u8* p);               // 0x80216BF0
 
-s32 fn_80216C60(u8* p, s32 a);          // 0x80216C60
+void fn_80216C60(u8* p);          // 0x80216C60
 
 void fn_801F8F34(u8* p, f32 v);          // 0x801F8F34
 
@@ -313,15 +313,15 @@ u8* RobotEvolution_Delete(u8* arg0, s32 arg1) {
 // the +0x35C sub-object and registers it.
 void RobotEvolution_Init(u8* arg0) {
     (*(void (**)(u8*))(*(u8**)(arg0 + 0x4) + 0x54))(arg0);
-    *(Locator**)(arg0 + 0x284) = WorldFindLocator(gWorldState, 0xB0D82495u);
-    *(Locator**)(arg0 + 0x288) = WorldFindLocator(gWorldState, 0x29D1752Fu);
-    *(Locator**)(arg0 + 0x28C) = WorldFindLocator(gWorldState, 0x5ED645B9u);
-    *(Locator**)(arg0 + 0x290) = WorldFindLocator(gWorldState, 0x2663C0F0u);
-    *(Locator**)(arg0 + 0x294) = WorldFindLocator(gWorldState, 0xBF6A914Au);
-    *(Locator**)(arg0 + 0x298) = WorldFindLocator(gWorldState, 0xC86DA1DCu);
-    *(Locator**)(arg0 + 0x29C) = WorldFindLocator(gWorldState, 0xCF0BE857u);
-    *(Locator**)(arg0 + 0x2A0) = WorldFindLocator(gWorldState, 0x5602B9EDu);
-    *(Locator**)(arg0 + 0x2A4) = WorldFindLocator(gWorldState, 0x2105897Bu);
+    *(Locator**)(arg0 + 0x284) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xB0D82495u);
+    *(Locator**)(arg0 + 0x288) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x29D1752Fu);
+    *(Locator**)(arg0 + 0x28C) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x5ED645B9u);
+    *(Locator**)(arg0 + 0x290) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x2663C0F0u);
+    *(Locator**)(arg0 + 0x294) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xBF6A914Au);
+    *(Locator**)(arg0 + 0x298) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xC86DA1DCu);
+    *(Locator**)(arg0 + 0x29C) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xCF0BE857u);
+    *(Locator**)(arg0 + 0x2A0) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x5602B9EDu);
+    *(Locator**)(arg0 + 0x2A4) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x2105897Bu);
     RobotEvolution_FindZoneObjects(arg0);
     fn_80216BF0(arg0 + 0x2A8);
     *(f32*)(arg0 + 0x7E8) = 70.0f;
@@ -461,7 +461,7 @@ void RobotEvolution_Clear(u8* arg0) {
     *(s32*)(arg0 + 0x354) = 1;
     *(f32*)(arg0 + 0x800) = 0.0f;
     *(f32*)(arg0 + 0x804) = 0.0f;
-    fn_80216C60(arg0 + 0x2A8, 0);
+    fn_80216C60(arg0 + 0x2A8);
 }
 }
 
@@ -674,7 +674,7 @@ void RobotEvolution_UpdateSelection(u8* p, f32 /*unused dt*/) {
         ScopedLockDtor(&lock, -1);
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x01C16BFEu, 0, 0, 0, 0, 0);
@@ -760,7 +760,7 @@ void RobotEvolution_UpdateRound(u8* arg0, f32 farg0) {
         if (expired != 0) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xF48CB226u, 0, 0, 0, 0, 0);
@@ -862,7 +862,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
         }
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0xD05A9099u, 0, 0, 0, 0, 0);
@@ -890,7 +890,7 @@ void RobotEvolution_SetRoundState(u8* p, s32 state) {
         *(u8*)(p + 0x7E4) = 1;
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x876455A2u, 0, 0, 0, 0, 0);
@@ -1001,7 +1001,7 @@ void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                       
 
 u8*   ExperimentResult_Init(u8* p);                                             // 0x802168DC
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 }
 
 extern "C" {
@@ -1013,9 +1013,9 @@ u8* RobotEvolution_Construct(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035BC90;
     *(s32*)(arg0 + 0x90) = 0;
     *(s32*)(arg0 + 0xA4) = 0;
-    __construct_array(arg0 + 0xA8, (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void))RobotEvolutionRobot_Delete, 0x48, 3);
-    __construct_array(arg0 + 0x180, (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void))RobotEvolutionSmasher_Delete, 0x28, 3);
-    __construct_array(arg0 + 0x1F8, (void (*)(void))fn_80091D04, (void (*)(void))RobotEvolutionDoor_Delete, 0x14, 3);
+    __construct_array((u8*)(arg0 + 0xA8), (void (*)(void))RobotEvolutionRobot_Construct, (void (*)(void*, s32))((void (*)(void))RobotEvolutionRobot_Delete), 0x48, 3);
+    __construct_array((u8*)(arg0 + 0x180), (void (*)(void))RobotEvolutionSmasher_Construct, (void (*)(void*, s32))((void (*)(void))RobotEvolutionSmasher_Delete), 0x28, 3);
+    __construct_array((u8*)(arg0 + 0x1F8), (void (*)(void))fn_80091D04, (void (*)(void*, s32))((void (*)(void))RobotEvolutionDoor_Delete), 0x14, 3);
     ExperimentResult_Init(arg0 + 0x2A8);
     *(s32*)(arg0 + 0x354) = 1;
     *(s32*)(arg0 + 0x358) = 0;

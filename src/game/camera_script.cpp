@@ -284,7 +284,7 @@ BOOL special_camera_done_slerping(ScriptCtx* ctx) {
 
 extern "C" {
 struct Locator;
-Locator* WorldFindLocator(void* world, u32 hash);        // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);        // 0x8012AA50
 void  EulerToQuat(Quat* out, const Vec3* euler);         // 0x80145B00
 void  QuatGetForward(Vec3* out, const Quat* q);          // 0x801454CC
 }
@@ -306,8 +306,8 @@ typedef void (*CamSetPosFn)(CameraCtl*, const Vec3* eye);
 // Put the camera at locator `from`, looking at locator `to` (or along `from`'s facing).
 // Without a valid `from`, look at the player from where the camera is.
 static inline void PlaceCamera(u32 fromId, u32 toId) {
-    Locator* from = WorldFindLocator(gWorldState, fromId);
-    Locator* to = toId != 0 ? WorldFindLocator(gWorldState, toId) : NULL;
+    Locator* from = (Locator*)WorldFindLocator((u8*)gWorldState, fromId);
+    Locator* to = toId != 0 ? (Locator*)WorldFindLocator((u8*)gWorldState, toId) : NULL;
     CameraCtl* cam = CAMERA();
 
     if (from == NULL) {

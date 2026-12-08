@@ -4,71 +4,17 @@
 #include "types.h"
 #include "revolution.h"   // OSSemaphore, GXWGFifo, GXGetGPStatus, VIFlush, VISetNextFrameBuffer
 
-extern OSSemaphore gVideoDrawDone;  // 0x8040AE30
-
 extern "C" {
-s32   OSDisableInterrupts(void);                                    // 0x802393C4
-s32   OSRestoreInterrupts(s32 level);                               // 0x802393EC
-s32   OSWaitSemaphore(OSSemaphore* sem);
-
-void  RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);   // 0x8015E74C
 
 s32   AnimRecord_IsInFrameWindow(u8* rec, s32 key);                                // 0x801ABD84
 
-s32   fn_80244950(void);                                            // 0x80244950
-
-s32   fn_8024B358(void);                                            // 0x8024B358
-
-void  GXCopyDisp(void* fb, s32 clear);                             // 0x8024BFCC
-
-void  GXSetColorUpdate(s32 a);                                           // 0x8024DF28
-void  GXSetZMode(s32 a, s32 b, s32 c);                             // 0x8024DF80
-
-s32   AXRmtGetSamples(s32 a, u8* buf, s32 len);                         // 0x80259B70
-s32   AXRmtAdvancePtr(s32 a);                                           // 0x80259C34
-
-void  WENCGetEncodeData(u8* dst, s32 a, u8* src, s32 len, u8* out);       // 0x8026B174
-
-s32   WPADControlSpeaker(s32 a, s32 b, s32 c);                             // 0x802737A8
-s32   WPADCanSendStreamData(s32 a);                                           // 0x80274F80
-s32   WPADSendStreamData(s32 a, u8* buf, s32 len);                         // 0x80275004
-
-extern u8   lbl_8051E630[];       // 0x8051E630 (0x28-byte buffer)
-extern u8   lbl_8051E680[];       // 0x8051E680 (0x28-byte records)
-extern s32  lbl_805FB518;         // 0x805FB518 (frame counter)
-extern void* gFrameBuffers[];      // 0x805FB538 (frame buffer pointers)
-extern u8   gRendThreadState[];       // 0x805FB594 (render thread state)
 extern u8*  gSgMem;         // 0x805FB608 (heap object, slot +0 = alloc)
 
-extern s32  gUnpausedLoopVoices;         // 0x805FBABC (count of unpaused looping voices)
-extern s32  gUnpausedLoopVoicesSaved;         // 0x805FBAC0 (saved copy of gUnpausedLoopVoices)
-extern s32  gAudioBusy;         // 0x805FBAE0 (audio busy flag)
 }
 
 typedef u8* (*HeapAllocFn)(s32 size, s32 a, s32 b, s32 c, s32 d);
 
 extern "C" {
-
-// 0x8015D5A4
-// Presents the next frame: runs the queued render command, waits for the GPU to go idle and
-// flips the frame buffer.
-void VideoGX_PresentFrame(void) {
-    void* fb = gFrameBuffers[lbl_805FB518 & 1];
-    RendQueue_PushType3(gRendThreadState, lbl_805FB518, 0, 0, 0);  // r5 = &gFrameBuffers (unused); r6/r7 stale
-    lbl_805FB518 += 1;
-    GXSetZMode(1, 3, 1);
-    GXSetColorUpdate(1);
-    GXCopyDisp(fb, 1);
-    fn_8024B358();
-    OSWaitSemaphore(&gVideoDrawDone);
-    u8 overhi, underlow, readIdle, cmdIdle, brkpt;
-    do {
-        GXGetGPStatus(&overhi, &underlow, &readIdle, &cmdIdle, &brkpt);
-    } while (!readIdle || !cmdIdle);
-    VISetNextFrameBuffer(fb);
-    VIFlush();
-    fn_80244950();
-}
 
 // 0x801AC024
 // Finds the next 0x1C-byte record after `prev` in the table (base +0x10, count +0x14) whose first
@@ -116,47 +62,6 @@ u8* SgModel_AllocAxisTable(void) {
     }
     *(s32*)(p + 0x60) = 0x56;
     return p;
-}
-
-// 0x80202CAC
-// Audio alarm callback: re-syncs the saved voice count (pause/resume) under the busy flag,
-// reads a 0x28-byte block and, when record 0 is active, advances its state machine.
-void Audio_AlarmCallback(void) {
-    s32 did = 0;
-    if (gUnpausedLoopVoices != gUnpausedLoopVoicesSaved) {
-        if (gUnpausedLoopVoices == 0) {
-            s32 saved = gAudioBusy;
-            gAudioBusy = 1;
-            if (WPADControlSpeaker(0, 2, 0) == 0) gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
-            gAudioBusy = saved;
-        } else if (gUnpausedLoopVoices >= 1 && gUnpausedLoopVoicesSaved == 0) {
-            s32 saved = gAudioBusy;
-            gAudioBusy = 1;
-            if (WPADControlSpeaker(0, 3, 0) == 0) gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
-            gAudioBusy = saved;
-        }
-    }
-    if (AXRmtGetSamples(0, lbl_8051E630, 0x28) == 0x28) {
-        did = 1;
-        if (*(u8*)lbl_8051E680 != 0) {
-            u8 sp8[0x14];
-            s32 level = OSDisableInterrupts();
-            if (WPADCanSendStreamData(0) != 0) {
-                s32 st = *(s32*)(lbl_8051E680 + 0x24);
-                if (st == 3 || st == 4) {
-                    s32 flag = 1;
-                    if (st == 3) {
-                        *(s32*)(lbl_8051E680 + 0x24) = 4;
-                        flag = 0;
-                    }
-                    WENCGetEncodeData(lbl_8051E680 + 1, flag, lbl_8051E630, 0x28, sp8);
-                    WPADSendStreamData(0, sp8, 0x14);
-                }
-            }
-            OSRestoreInterrupts(level);
-        }
-    }
-    if (did != 0) AXRmtAdvancePtr(0x28);
 }
 
 // 0x801CA7B0

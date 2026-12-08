@@ -25,7 +25,7 @@ void  fn_800D50C4(u8* p);                                          // 0x800D50C4
 
 void  PathBindNode(u8* holder, u8* obj, u8* data);                  // 0x800D5110
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count); // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count); // 0x8032F1E8
 
 extern void* gObjDb;
 
@@ -77,12 +77,12 @@ void ObjDbCreate(void) {
         *(u8**)(p + 0x36458) = lbl_8035FC08;
         fn_800D50C4(p);
         u8* arrA = p + 0x428;
-        __construct_array(arrA, (void (*)(void))fn_800D4BB4, (void (*)(void))fn_800D4BE8, 0x428, 0x14);
+        __construct_array((u8*)arrA, (void (*)(void))fn_800D4BB4, (void (*)(void*, s32))((void (*)(void))fn_800D4BE8), 0x428, 0x14);
         for (s32 i = 0; i < 0x14; i++) {
             *(u8*)(arrA + 0x5320 + i) = 0;
         }
         u8* arrB = p + 0x575C;
-        __construct_array(arrB, (void (*)(void))fn_800D4B68, (void (*)(void))fn_800D4B74, 0xDC, 0xFF);
+        __construct_array((u8*)arrB, (void (*)(void))fn_800D4B68, (void (*)(void*, s32))((void (*)(void))fn_800D4B74), 0xDC, 0xFF);
         *(s32*)(arrB + 0xDB24) = 0;
         for (u8* e = p + 0x13284; e < p + 0x2DCD8; e += 0x1AC) {
             NodeRecord_Init(e);

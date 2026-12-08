@@ -16,7 +16,7 @@ void  operator_delete(void* p);                                      // 0x801D42
 u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
 void  MidiEventList_Append(void* p, u8* ev);                                  // 0x8021F338
 u8*   MidiEventList_Get(u8* p, s32 idx);                                   // 0x8021F350
-u16   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
+u32   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
 u32   MidiFile_GetDivision(u8* seqData);                                      // 0x8021F454
 u8*   MidiFile_GetChunk(u8* seqData, s32 track);                           // 0x8021F464
 void  fn_8021FA50(u8* p);                                           // 0x8021FA50
@@ -28,7 +28,7 @@ void  SetObj_18_8021FF9C(u8* p, u8* q);                                     // 0
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028
 s32   fn_80221288(const char* a, const char* b, u32 n);              // 0x80221288
 void* Thunk_memset(void* dst, s32 val, u32 n);                        // 0x802209CC
-void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, s32 arg);                          // 0x80220188
+void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, u32 arg);                          // 0x80220188
 
 extern u8 lbl_80389160[];            // 0x80389160 (vtable)
 extern u8 lbl_80389198[];            // 0x80389198 (vtable)

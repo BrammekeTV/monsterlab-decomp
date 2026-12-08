@@ -55,7 +55,7 @@ void  BattleSetFighter(u8* b, s32 side, u8* f, u32 owner);                      
 
 void* CharacterFind(s32 id);                                                    // 0x800E876C
 
-void  FighterStatsSetOwner(u8* stats, void* owner);                                  // 0x80213F84
+void  FighterStatsSetOwner(u8* stats, u32 owner);                                  // 0x80213F84
 
 void  app_PlayMusic(u32 hash, f32 vol);
 
@@ -91,7 +91,7 @@ void  fn_801B4160(u8* p);                                                       
 
 void* MemAllocCounted(s32 n);                                                       // 0x801D40E0
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 
 extern u8  gScriptCtx[];         // 0x803C4298
 
@@ -387,8 +387,8 @@ u32 /*0x06*/ CombatPartZonesAreLoaded(void) {
 // 0x80040824
 // Battle scene constructor: two element arrays, then the camera/target slot tables cleared.
 u8* BattleScene_Init(u8* arg0) {
-    __construct_array(arg0, (void (*)(void))fn_80044C58, (void (*)(void))fn_80044C7C, 0x148, 2);
-    __construct_array(arg0 + 0x290, (void (*)(void))HudPowerMeter_Construct, (void (*)(void))HudPowerMeter_Delete, 0xBC, 2);
+    __construct_array((u8*)arg0, (void (*)(void))fn_80044C58, (void (*)(void*, s32))((void (*)(void))fn_80044C7C), 0x148, 2);
+    __construct_array((u8*)(arg0 + 0x290), (void (*)(void))HudPowerMeter_Construct, (void (*)(void*, s32))((void (*)(void))HudPowerMeter_Delete), 0xBC, 2);
     *(s32*)(arg0 + 0x4EC) = 2;
     *(s32*)(arg0 + 0x408) = 0;
     *(s32*)(arg0 + 0x4D4) = 0;
@@ -468,7 +468,7 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
 
     for (s32 i = 0; i < 2; i++) {
         FighterStatsSetOwner(((u8**)(gBattle + 0xA00))[i] + 0x20,
-                             lbl_805FB070[i] == 0 ? lbl_803C51D8[i * 2] : lbl_803C51D8[i * 2 + 1]);
+                             (u32)(lbl_805FB070[i] == 0 ? lbl_803C51D8[i * 2] : lbl_803C51D8[i * 2 + 1]));
         ((void**)(gBattle + 0xA54))[i] = NULL;
         ((void**)(gBattle + 0xA54))[i] = CombatOMatic_GetChargeCallback(gCombatOMatic, i, lbl_805FB070[i] != 0);
     }
@@ -481,10 +481,10 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     u8* f0 = ((u8**)(gBattle + 0xA00))[0];
     ((void**)(gBattle + 0xA54))[0] = NULL;
     if (gScriptCtx[0x1C] == 1) {
-        FighterStatsSetOwner(f0 + 0x20, lbl_803C51D8[1]);
+        FighterStatsSetOwner(f0 + 0x20, (u32)lbl_803C51D8[1]);
         ((void**)(gBattle + 0xA54))[0] = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 1);
     } else {
-        FighterStatsSetOwner(f0 + 0x20, lbl_803C51D8[4]);
+        FighterStatsSetOwner(f0 + 0x20, (u32)lbl_803C51D8[4]);
         ((void**)(gBattle + 0xA54))[0] = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 0);
     }
 
@@ -496,10 +496,10 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
         alt = TRUE;
     }
     if (alt) {
-        FighterStatsSetOwner(f1 + 0x20, lbl_803C51D8[5]);
+        FighterStatsSetOwner(f1 + 0x20, (u32)lbl_803C51D8[5]);
         ((void**)(gBattle + 0xA54))[1] = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 2);
     } else {
-        FighterStatsSetOwner(f1 + 0x20, lbl_803C51D8[3]);
+        FighterStatsSetOwner(f1 + 0x20, (u32)lbl_803C51D8[3]);
         ((void**)(gBattle + 0xA54))[1] = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 1);
     }
 
@@ -544,9 +544,9 @@ void BattleScene_NextMode(u8* p) {
                 *(u8**)(gBattle + 0xA54) = NULL;
                 *(u8**)(gBattle + 0xA58) = NULL;
                 fn_801B4160(gInputLock);
-                FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, lbl_803C51D8[4]);
+                FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, (u32)lbl_803C51D8[4]);
                 *(void**)(gBattle + 0xA54) = CombatOMatic_GetChargeCallback(gCombatOMatic, 0, 0);
-                FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, lbl_803C51D8[3]);
+                FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, (u32)lbl_803C51D8[3]);
                 *(void**)(gBattle + 0xA58) = CombatOMatic_GetChargeCallback(gCombatOMatic, 1, 1);
             }
             return;
@@ -554,8 +554,8 @@ void BattleScene_NextMode(u8* p) {
         bit <<= 1;
     }
     gBattleSceneMode = 7;
-    FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, lbl_803C51D8[0]);
-    FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, lbl_803C51D8[2]);
+    FighterStatsSetOwner(*(u8**)(gBattle + 0xA00) + 0x20, (u32)lbl_803C51D8[0]);
+    FighterStatsSetOwner(*(u8**)(gBattle + 0xA04) + 0x20, (u32)lbl_803C51D8[2]);
     for (s32 i = 0; i < 2; i++) {
         *(u8**)(gBattle + 0xA54 + i * 4) = NULL;
         *(void**)(gBattle + 0xA54 + i * 4) = CombatOMatic_GetChargeCallback(gCombatOMatic, i, 0);
@@ -1363,7 +1363,7 @@ void  QuatGetForward(Vec3* out, const Quat* q);                 // 0x801454CC
 
 void  Quat_GetMatrixAxis(f32* out, u8* quat);                          // 0x801455E0
 
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
 void  AttachedEffects_Start(u8* p, u32 a, u32 b);                         // 0x801EC8C4
 
@@ -1443,7 +1443,7 @@ void*  TargetListDestroy(void* t, s32 del);                           // 0x80216
 
 void   TargetListInit(void* t);                                       // 0x802161DC
 
-void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
 
@@ -1456,7 +1456,7 @@ typedef u8* (*ObjGetFn)(u8*);
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -2363,7 +2363,7 @@ void LimbStartFall(u8* self, s32 flag) {
     *(f32*)(self + 0x3A8) = dir.y;
     *(f32*)(self + 0x3AC) = dir.z;
     u8* owner2 = (*(VFnP*)(*(u8**)self + 0xCC))(self);
-    s32 h = (s32)AttachedEffects_FindRecord(fxs, lbl_8035916C[*(s32*)(owner2 + 4)]);
+    s32 h = (s32)(u32)AttachedEffects_FindRecord(fxs, lbl_8035916C[*(s32*)(owner2 + 4)]);
     if (h >= 0) AttachedEffects_Start(fxs, (u32)h, 0x5F73A0E4u);
 }
 
@@ -2474,7 +2474,7 @@ BOOL LimbUpdateFall(void* limb, f32 dt) {
     BOOL done = (left < 0.0f);
     if (done) {
         gLookAtTarget = 0;
-        s32 idx = (s32)AttachedEffects_FindRecord(l + 0x94, lbl_8035916C[emitter]);
+        s32 idx = (s32)(u32)AttachedEffects_FindRecord(l + 0x94, lbl_8035916C[emitter]);
         if (idx >= 0) AttachedEffects_RemoveById(l + 0x94, idx, 0x5F73A0E4u, 0);
         *(u8*)(l + 0x38F) = 0;
         if ((*(GetObjFn*)(*(u8**)l + 0xC))(l) != NULL) {
@@ -2724,7 +2724,7 @@ void PlayAttachedParticleEffectAtEmitter(void* a0, u32 a1, u32 a2) {
         return;
     }
     u8* emitters = obj + 0x94;
-    s32 idx = (s32)AttachedEffects_FindRecord(emitters, a2);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(emitters, a2);
     if (idx >= 0) AttachedEffects_Start(emitters, (u32)idx, a1);
 }
 
@@ -2809,8 +2809,8 @@ void PlayFootStepEffect(void* a0) {
     u8* p = (u8*)a0;
     u8* ents = p + 0x94;
     u32 hashB = gEmitterIdHash[0x14];
-    s32 idxA = (s32)AttachedEffects_FindRecord(ents, gEmitterIdHash[0x19]);
-    s32 idxB = (s32)AttachedEffects_FindRecord(ents, hashB);
+    s32 idxA = (s32)(u32)AttachedEffects_FindRecord(ents, gEmitterIdHash[0x19]);
+    s32 idxB = (s32)(u32)AttachedEffects_FindRecord(ents, hashB);
     s32 side = -1;
     if (idxA < 0 || idxB < 0) return;
 
@@ -2861,7 +2861,7 @@ void PlayFootStepEffect(void* a0) {
             if (FighterPartIsBroken((u8**)(o2 + 0x28)) != 0) return;
         }
     }
-    s32 idx = (s32)AttachedEffects_FindRecord(p + 0x94, emitter);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(p + 0x94, emitter);
     if (idx < 0) return;
     u8* e = *(u8**)(p + 0x94 + 4) + idx * 0xC8;
     f32 pos[4];
@@ -3114,8 +3114,9 @@ extern "C" u32 fn_8021EFE8(u8* a3) {
 
 // 0x8021F32C
 // Clears the word at +0x1000.
-extern "C" void MidiEventList_Init(u8* a3) {
+extern "C" u8* MidiEventList_Init(u8* a3) {
     *(s32*)(a3 + 0x1000) = 0;
+    return a3;
 }
 
 extern "C" {
@@ -3612,7 +3613,7 @@ extern u8 lbl_803584A0[];
 extern "C" {
 u8* BattleCtor(u8* b);
 
-void* WorldFindLocator(void* world, u32 hash);
+void* WorldFindLocator(u8* world, u32 hash);
 
 void BattleScene_Update(u8* p, f32 dt);                   // 0x80040E4C
 
@@ -3772,8 +3773,8 @@ void CombatContext_Construct(void) {
             lbl_805FB010 = temp;
         }
     }
-    WorldFindLocator(gWorldState, 0x834C7963u);
-    WorldFindLocator(gWorldState, 0xAAE1A370u);
+    WorldFindLocator((u8*)gWorldState, 0x834C7963u);
+    WorldFindLocator((u8*)gWorldState, 0xAAE1A370u);
 }
 
 // 0x8003E0A4
@@ -3804,10 +3805,10 @@ void Battle_ReapplyStoredFighters(void) {
         }
         u8* owner = (u8*)MemAllocCounted(0x5C);
         if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterA);  // lint:ok 32-bit slot
-        FighterStatsSetOwner(gStoredFighterA + 0x20, owner);
+        FighterStatsSetOwner(gStoredFighterA + 0x20, (u32)owner);
         owner = (u8*)MemAllocCounted(0x5C);
         if (owner != NULL) owner = StoredSelection_Init(owner, (s32)(intptr_t)gStoredFighterB);  // lint:ok 32-bit slot
-        FighterStatsSetOwner(gStoredFighterB + 0x20, owner);
+        FighterStatsSetOwner(gStoredFighterB + 0x20, (u32)owner);
     }
     lbl_805FB024 = 1;
     for (s32 i = 0; i < lbl_805FB038; i++) gCombatPartZoneLoaded[i] = 0;
@@ -4077,7 +4078,7 @@ extern "C" {
 u8* XNonInventoryMonster_Construct(u8* arg0) {
     MonsterCtor(arg0);
     *(void**)arg0 = lbl_80388DC0;
-    __construct_array(arg0 + 0x4C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
+    __construct_array((u8*)(arg0 + 0x4C), (void (*)(void))PartInit, (void (*)(void*, s32))((void (*)(void))PartDestroy), 0x30, 5);
     (*(void (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
     return arg0;
 }
@@ -4214,7 +4215,7 @@ void  MonsterBuildPreset(u8* m, s32 preset);
 
 BOOL  IsOnlineBattle(void);
 
-s32   PartGetCurrentHealth(const PartInstance* p);
+s32   PartGetCurrentHealth(u8* p);
 
 s32   PartGetMaxHealth(PartInstance* p);
 
@@ -4276,7 +4277,7 @@ void Battle_SetupStoredFighters(u8* arg) {
         if (!IsOnlineBattle()) {
             if (torso == NULL) {
                 ZoneLog(gSirLoader, "Inventory Torso Missing!!!!\n");
-            } else if (PartGetCurrentHealth(torso) <= 0) {
+            } else if (PartGetCurrentHealth((u8*)torso) <= 0) {
                 ZoneLog(gSirLoader, "Inventory Torso HP < 0!!!!\n");
                 ZoneLog(gSirLoader, "Inventory Torso Max HP %d\n", PartGetMaxHealth(torso));
                 ZoneLog(gSirLoader, "Inventory Torso Quality %d\n", (s32)PartGetQuality(torso));
@@ -4387,5 +4388,19 @@ s32 BattleHud_SetActionLabel(s32 side) {
         return 1;
     }
     return 0;
+}
+}
+
+extern "C" {
+void*  LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
+
+void*  LimbCreateSlot(u8* id, u8* part);                         // 0x8004FFB4
+}
+
+extern "C" {
+// 0x8003DFCC
+// Builds the part for the given args and registers it (forwarding the caller's own arguments).
+void* LimbSpawnWithSlot(u8* part, s32 slot, s32 def, s32 flag, s32 a) {
+    return LimbCreateSlot((u8*)(LimbSpawnForPart(part, slot, def, flag, a)), (u8*)part);
 }
 }

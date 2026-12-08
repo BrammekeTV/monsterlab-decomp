@@ -17,14 +17,7 @@ extern "C++" {
 
 extern "C" {
 
-extern u8* gSaveSystem;
-
 void* EventPost(s32 id, void* sender);
-
-extern u8* lbl_805FAF78;                     // monster-builder UI state
-u8* LabAllocMonster(u8* inv);
-void MonsterSetName(void* monster, const char* name);
-s32 fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32 fn_801F38F8(u8* a3);                             // 0x801F38F8
@@ -33,67 +26,10 @@ extern u8 gParticleEffectMgr[];
 
 }
 
-// Current value of a monster-builder slot list: the item at index +0x190 when it is within the
-// count at +0x198, else -1.
-static inline s32 SaveMonsterSlotValue(u8* slot) {
-    s32 count = *(s32*)(slot + 0x198);
-    if (count > 0) {
-        s32 idx = *(s32*)(slot + 0x190);
-        if (idx < count) return *(s32*)(slot + idx * 4);
-    }
-    return -1;
-}
-
 extern "C" {
 
 extern "C" {
 
-}
-
-// 0x8001E03C
-// Commits the monster being built in the lab UI (lbl_805FAF78) into the save: a new monster
-// when the selected slot (+0xAD8) is negative, else updates the existing one, then sets its name.
-void SaveMonster(void) {
-    u8* ui = lbl_805FAF78;
-    u8* save;
-    if (*(s32*)ui == 0) return;
-    s32 sel = *(s32*)(ui + 0xAD8);
-    if (sel < 0) {
-        u8* mon = LabAllocMonster(gSaveSystem + 0xA30);
-        for (s32 i = 0; i < 5; i++) {
-            u8* cur = lbl_805FAF78;
-            (*(void (**)(void*, s32))(*(u8**)(cur + 0x940) + 0x18))(cur + 0x940, i);
-            u8* slot = lbl_805FAF78 + i * 0x1A4 + 8;
-            s32 v = SaveMonsterSlotValue(slot);
-            if (v >= 0) {
-                s32 v2 = SaveMonsterSlotValue(slot);
-                (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, *(s32*)(gSaveSystem + v2 * 4 + 0xA58));
-            }
-        }
-        MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
-        fn_80226C3C(gSaveSystem, 1);
-        *(u8**)(gSaveSystem + 0x114) = mon;
-        return;
-    }
-    save = gSaveSystem;
-    u8* mon = *(u8**)(save + sel * 4 + 0xA30);
-    if (mon == NULL) return;
-    for (s32 i = 0; i < 5; i++) (*(void (**)(void*, s32))(*(u8**)mon + 0x18))(mon, i);
-    for (s32 i = 0; i < 5; i++) {
-        s32 part = 0;
-        u8* ui2 = lbl_805FAF78;
-        u8* slot = ui2 + i * 0x1A4 + 8;
-        if (SaveMonsterSlotValue(slot) >= 0 && *(s32*)(ui2 + i * 4 + 0x944) != 0) {
-            s32 v2 = SaveMonsterSlotValue(slot);
-            part = *(s32*)(gSaveSystem + v2 * 4 + 0xA58);
-        }
-        if (part != 0) {
-            (*(void (**)(void*, s32))(*(u8**)(ui2 + 0x940) + 0x18))(ui2 + 0x940, i);
-            (*(void (**)(void*, s32, s32))(*(u8**)mon + 0x14))(mon, i, part);
-        }
-    }
-    MonsterSetName(mon, (const char*)(lbl_805FAF78 + 0xAE8));
-    *(u8**)(gSaveSystem + 0x114) = mon;
 }
 
 // 0x801DBF3C

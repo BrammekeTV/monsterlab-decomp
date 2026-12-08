@@ -6,25 +6,7 @@
 #include "types.h"
 #include "engine/math.h"
 
-typedef u8* (*VFnRetPtr)(u8* self);                   // virtual slot returning a pointer
-
-typedef void (*VFnSelfArg)(u8* self, u8* arg);        // virtual slot with one pointer argument
-typedef void (*VFnSelfFloat)(u8* self, f32 v);        // virtual slot with one float argument
-
-extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-extern "C++" u8* PathTrackRing_Construct(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
-
 extern "C" {
-
-u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
-void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
-void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
-void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
-u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
-u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
-void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
-void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
-void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 
 void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C
 void ArmWrestleLightBase_SetActiveLight(u8* obj, s32 v);                                // 0x800B9548
@@ -36,17 +18,6 @@ void fn_800B999C(u8* obj, s32 a, s32 b);                         // 0x800B999C
 u8* fn_800B6328(u8* base, u8* slot, s32 idx);                    // 0x800B6328
 
 s32 Experiment_GetGrade(void* ray);                                     // 0x80070458 (ignores its argument)
-
-extern u8 gWorldState[];     // 0x803E6D00
-
-extern u8 lbl_8035CF88[];    // 0x8035CF88 (vtable)
-extern u8 lbl_8035D020[];    // 0x8035D020 (vtable)
-extern u8 lbl_8035D080[];    // 0x8035D080 (vtable)
-extern u8 lbl_803C6C08[];    // 0x803C6C08
-
-extern u8* lbl_805FB158;     // 0x805FB158
-extern u8* lbl_805FB160;     // 0x805FB160
-extern u8* lbl_805FB164;     // 0x805FB164
 
 extern f32 lbl_80346108[];   // 0x80346108
 extern f32 lbl_803460E8[];   // 0x803460E8
@@ -68,118 +39,6 @@ static inline s32 ClampedRayScene(void) {
 }
 
 extern "C" {
-
-// 0x8009F8E8
-// Constructor of the saw-blade boss prop: base init (ExperimentBase_Construct), vtables and fields of the
-// embedded sub-objects, then registers the zone objects of kinds A/B in the tree at +0xCE8 and
-// clears per-zone flags before the final camera/offset setup.
-u8* CastleSaw_Construct(u8* p) {
-    struct KeyNode { u32 key; u8* node; };
-    f32 vec[3];
-    ExperimentBase_Construct(p, 2);
-    u8* sub = p + 0x8C;
-    *(void**)(p + 4) = lbl_8035CF88;
-    PathTrackRing_Construct(sub);
-    *(void**)(sub + 0xD4) = lbl_8035D020;
-    *(s32*)(sub + 0xD0) = 1;
-    u8* list = p + 0xC74;
-    TrackPieceGroups_Construct(list);
-    *(void**)(list + 0xC) = lbl_8035D080;
-    *(s32*)(list + 0x10) = 0;
-    *(s32*)(list + 0x14) = 0;
-    *(u8**)(p + 0xC8C) = NULL;
-    *(f32*)(p + 0xC90) = 0.0f;       // lbl_805FDE40
-    *(u8**)(p + 0xCAC) = NULL;
-    *(f32*)(p + 0xCCC) = 0.0f;
-    *(s32*)(p + 0xCD4) = 0;
-    *(s32*)(p + 0xCD8) = 0;
-    *(s32*)(p + 0xCDC) = 0;
-    *(u8**)(p + 0xCE4) = p + 0xCD8 + 4;
-    *(s32*)(p + 0xCE8) = 0;
-    *(s32*)(p + 0xCEC) = 0;
-    *(u8**)(p + 0xCF0) = p + 0xCE8 + 4;
-    *(f32*)(p + 0xCF4) = 50.0f;      // lbl_805FDE44
-    lbl_805FB158 = p;
-    lbl_805FB160 = p + 0xCD8;
-    lbl_805FB164 = p + 0xCE8;
-    CastleSaw_FindProps(p);
-    u8* world = *(u8**)gWorldState;
-    u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
-    for (s32 j = 0; j < *(s32*)(zone + 0x98); j++) {
-        u8* node = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
-        u8* o = *(u8**)(node + 0x9C);
-        u32 tag = (o != NULL) ? *(u32*)(o + 8) : 0;
-        switch (tag) {
-        case 0xAB868DB8u:
-        case 0x8D6957B0u: {
-            u8* t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
-            if (t != NULL) {
-                t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
-                *(u32*)(t + 8) = *(u32*)(t + 8) & ~2u;
-            }
-            u8* sh = *(u8**)(node + 4);
-            *(u32*)(sh + 0x20) = *(u32*)(sh + 0x20) & ~3u;
-            o = *(u8**)(node + 0x9C);
-            KeyNode kn;
-            kn.key = (o != NULL) ? *(u32*)(o + 8) : 0;
-            kn.node = node;
-            void* outNode;
-            u8 left, all;
-            u8* parent = CastleSaw_TreeFindInsertPos(p + 0xCE8, &kn.key, &outNode, &left, &all);
-            CastleSaw_TreeInsertNode(p + 0xCE8, parent, left, all, (s32*)&kn);
-            break;
-        }
-        case 0x677E3F1Bu: {
-            u8* t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
-            if (t != NULL) {
-                t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
-                *(u32*)(t + 8) = *(u32*)(t + 8) & ~2u;
-            }
-            u8* sh = *(u8**)(node + 4);
-            *(u32*)(sh + 0x20) = *(u32*)(sh + 0x20) & ~2u;
-            o = *(u8**)(node + 0x9C);
-            KeyNode kn;
-            kn.key = (o != NULL) ? *(u32*)(o + 8) : 0;
-            kn.node = node;
-            void* outNode;
-            u8 left, all;
-            u8* parent = CastleSaw_TreeFindInsertPos(p + 0xCE8, &kn.key, &outNode, &left, &all);
-            CastleSaw_TreeInsertNode(p + 0xCE8, parent, left, all, (s32*)&kn);
-            break;
-        }
-        default:
-            break;
-        }
-    }
-    for (s32 z = 0; z <= *(s32*)(world + 4); z++) {
-        u8 k = 0;
-        u8* entries = *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize + 0xA0);
-        while (k < *(u8*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize + 0xA4)) {
-            u8* ent = entries + k * 0x4C;
-            k++;
-            *(u32*)(ent + 0x30) = *(u32*)(ent + 0x30) & ~1u;
-        }
-    }
-    SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x2397C385u);
-    CastleSaw_RegisterPaths(p);
-    *(s32*)(p + 0xC84) = 1;
-    TrackPieceGroups_Build(p + 0xC74, lbl_803C6C08, 3);
-    (*(VFnSelfArg*)(*(u8**)(p + 0x160) + 0xC))(p + 0x8C, p + 0xC74);
-    (*(VFnSelfFloat*)(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, 0.0f);
-    ClipRingPoint(vec, p + 0x8C);
-    f32* tgt = *(f32**)(*(u8**)(p + 0xCAC) + 4);
-    *(f32*)(p + 0xCB0) = tgt[0] - vec[0];
-    *(f32*)(p + 0xCB4) = tgt[1] - vec[1];
-    *(f32*)(p + 0xCB8) = tgt[2] - vec[2];
-    *(s32*)(p + 0xCF8) = -1;
-    *(s32*)(p + 0xCFC) = -1;
-    fn_80075264(p, 0x3A2);
-    *(s32*)(p + 0x8) = 0x2A8;
-    *(s32*)(p + 0xC) = 0x2A9;
-    *(u32*)(p + 0x30) = 0xFAB3B8A8u;
-    *(u32*)(p + 0x34) = 0x63BAE912u;
-    return p;
-}
 
 // 0x800B33CC
 // Assigns the five slot objects at +0xA8 (stride 0x14) to difficulty-limited kinds 0/1/2 (counts

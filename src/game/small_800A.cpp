@@ -15,8 +15,8 @@ u8*   PathTrackPiece_Delete(u8* p, s32 del);                               // 0x
 u8*   PathTrackPiece_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800C407C (base ctor)
 void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);            // 0x800690D4 (base ctor)
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                      // 0x80209814
-void  SawBlade_SendEvent(u8* p, u32 a);                                 // 0x800A71C8
+u8*   AudioListeners_Reset(u8* v);                                      // 0x80209814
+void  SawBlade_SendEvent(u8* p, s32 a);                                 // 0x800A71C8
 void  SawBlade_UpdateNeedle(u8* p);                                        // 0x800A75C8
 
 extern f32 lbl_80346B58[];          // 0x80346B58 (f32 table indexed by Experiment_GetGrade)
@@ -225,7 +225,7 @@ void BuzzsawObstacle_OnBladeContact(u8* p) {
     *(u8*)(p + 0x266) = 0;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v) v = AudioListeners_Reset(v);
+        if (v) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0x9189B7A9u, 0, 0, 0, 0, 0);

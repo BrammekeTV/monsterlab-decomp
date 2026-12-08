@@ -39,7 +39,7 @@ void  SkullPuzzle_LayoutPieces(u8* p);                                   // 0x80
 u8*   fn_801B3308(void);                                    // 0x801B3308
 void  PtrListAddUnique(u8* p, u8* q);                            // 0x801B3310
 void* MemAllocCounted(s32 n);                                   // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                 // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                 // 0x80209814
 void  BugCatching_UpdateTargets(u8* p, f32 v);                            // 0x80028A84
 s32  PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e); // 0x80209E70
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);
@@ -77,7 +77,7 @@ s32 ChallengeRollMonsterVoice(void) {
 void Challenge_PlayStartVoice(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0x8E77F0E1, 0, 0, 0, 0, 0);

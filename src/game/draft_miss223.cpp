@@ -11,24 +11,20 @@ extern void* gStringTable2;               // 0x805FB90C
 extern "C" {
 
 void EulerToQuat(Quat* out, const Vec3* euler);               // 0x80145B00
-void FighterStatsSetOwner(u8* stats, u32 v);                  // 0x80213F84
 
 int SysSprintf(char* buf, const char* fmt, ...);
 
 void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
-u8* fn_801B3938(s32 a);                                       // 0x801B3938
+u8* fn_801B3938(u8* a);                                       // 0x801B3938
 void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801B4308
 
 char* strcpy(char* d, const char* s);
 
-extern u8* lbl_803C51D8[];         // 0x803C51D8
 extern const char gEmptyString[];  // 0x805F8200 (empty string)
 extern const char gStrNotFound[];  // 0x80354800 ("Not found")
 extern const char gStrNotFoundUpper[];  // 0x8035480C ("NOT FOUND")
-extern u8 lbl_805FB070[];          // 0x805FB070
-extern u8* lbl_805FB078[];         // 0x805FB078 (pointer table)
-extern u8* lbl_805FB080[];         // 0x805FB080 (pointer table)
+
 extern f32 lbl_805FE208;           // 0x805FE208 (0.0f)
 extern f32 lbl_805FE20C;           // 0x805FE20C (1.0f)
 extern f32 lbl_805FE228;           // 0x805FE228 (2/pi)
@@ -53,36 +49,6 @@ static const char* LookupText(s32 id) {
 
 extern "C" {
 
-// 0x800436A0
-// Battle callback: toggles lbl_805FB070[side], sets the fighter's owner from lbl_803C51D8
-// (entry side*2+1 when set, side*2 when cleared), points the +0xA54 entry at the matching pointer
-// table and flags every effect record of kind 2.
-void CombatOMatic_ToggleSideOwner(u8* arg0) {
-    u8* rec = *(u8**)(arg0 + 0xD4);
-    s32 side = *(s32*)(rec + 0x4);
-    u8* fighter = *(u8**)(gBattle + side * 4 + 0xA00);
-    lbl_805FB070[side] = (lbl_805FB070[side] == 0);
-    side = *(s32*)(rec + 0x4);
-    if (lbl_805FB070[side] != 0) {
-        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2 + 1]);
-        *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
-        s32 s = *(s32*)(rec + 0x4);
-        *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB080[s];
-    } else {
-        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2]);
-        *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
-        s32 s = *(s32*)(rec + 0x4);
-        *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB078[s];
-    }
-    s32 count = *(s32*)(gBattle + 0xA30);
-    for (s32 i = 0; i < count; i++) {
-        u8* e;
-        if (i >= *(s32*)(gBattle + 0xA30)) e = NULL;
-        else e = *(u8**)(gBattle + i * 4 + 0xA1C);
-        if (*(s32*)(e + 0x8) == 2) *(u8*)(e + 0xC) = 1;
-    }
-}
-
 // 0x80043964
 // Battle callback: shows the name of the selected entry. The record (+0xD4) holds the kind at +0x18
 // (1 = part action table +0x3610, -1 = table +0x31E8, 0 = none) and the indices at +0x10/+0x14;
@@ -104,7 +70,7 @@ void CombatOMatic_ModItemText(u8* arg0) {
         sel = *(s32*)(rec + 0x10);
         break;
     }
-    if (fn_801B3938(*(s32*)(*(u8**)(rec + 0x0) + 0x260)) != arg0) {
+    if (fn_801B3938(*(u8**)(*(u8**)(rec + 0x0) + 0x260)) != arg0) {
         u8* fighter = *(u8**)(*(u8**)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA00) + *(s32*)(rec + 0x8) * 4);
         if (fighter != NULL) {
             u8* status = *(u8**)(fighter + 0x28);

@@ -19,7 +19,7 @@ void fn_8007C5B4(u8* obj, u8* a, u8* b);
 
 void fn_8007A3F4(u8* obj, u8* a, u8* b);
 
-void fn_8007C5E4(u8* obj, s32* w, s32* h);
+u8* fn_8007C5E4(u8* obj, s32* w, s32* h);
 
 void fn_8007A418(u8* obj, u8* a, u8* b);
 }
@@ -73,7 +73,7 @@ typedef u8*  (*GetSubFn)(u8* self);
 extern "C" {
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
 
-u8*   Image_Lock(u8* p, s32 a);                                // 0x8015A340
+u8*   Image_Lock(u8* p);                                // 0x8015A340
 }
 
 void  fn_8015A2E8(u8* p, u32 unused4, u32 flush);               // 0x8015A2E8 (C++ linkage)
@@ -153,7 +153,7 @@ extern f32 lbl_805FB144;                // 0x805FB144
 
 u8* fn_8015EC9C(u8* tbl, f32 a, f32 b);   // 0x8015EC9C (stub, returns tbl)
 
-u32 AttachedEffects_FindRecord(u8* p, u32 hash);       // 0x801EC880
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);       // 0x801EC880
 
 void fn_80145F9C(f32* out, f32* a, f32* b, f32 t);   // 0x80145F9C
 
@@ -742,7 +742,7 @@ void Welding_ResetPlates(u8* arg0) {
 // or 4.
 s32 WeldingPlate_ClassifyTexture(u8* p) {
     u8 table[256];
-    u16* pal = (u16*)Image_Lock(p, 0);
+    u16* pal = (u16*)Image_Lock(p);
     u32 v = (u32)*(u16*)p ^ 0x80;
     u32 neg = (u32)(((s32)v >> 1) - (s32)(v & 0x80)) >> 31;
     s32 n = *(u8*)(p + 0xD) * 8;
@@ -1024,7 +1024,7 @@ void WeldingGun_PlaceAtAim(u8* arg0, u8* arg1) {
     *(f32*)(o + 0x14) = q[2];
     *(f32*)(o + 0x18) = q[3];
     MarkMoved(*(u8**)(arg0 + 0x4));
-    u8* rec = *(u8**)(arg0 + 0x98) + AttachedEffects_FindRecord(arg0 + 0x94, 0x1EB241CBu) * 0xC8;
+    u8* rec = *(u8**)(arg0 + 0x98) + (u32)AttachedEffects_FindRecord(arg0 + 0x94, 0x1EB241CBu) * 0xC8;
     f32 rx = *(f32*)(rec + 0x5C);
     f32 rz = *(f32*)(rec + 0x64);
     o = *(u8**)(arg0 + 0x4);
@@ -1692,5 +1692,57 @@ void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     t = fn_8015EC9C(lbl_8040D500, 0.0f, 0.0f);
     *(f32*)(arg0 + 0x38C) = *(f32*)(t + 0x1C);
     return arg0;
+}
+}
+
+extern "C" {
+void GameFlowSignal(s32 id, s32 arg1, s32 arg2);
+
+void fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3); // 0x800D8CB0
+
+f32 fn_800D8F90(u8* a);                     // 0x800D8F90
+
+s32 WeldingPlate_TallyIntoMeter(u8* p, s32 h, f32 t);       // 0x8007CDBC
+
+s32 fn_8007D2C4(s32 h, f32 t);              // 0x8007D2C4
+
+void Welding_UpdateMeterHud(u8* p);                     // 0x8007D2C8
+
+extern f32 lbl_805FD68C;   // 0x805FD68C
+
+extern f32 lbl_805FD6B8;   // 0x805FD6B8
+}
+
+extern "C" {
+// 0x80079ADC
+// Updates the object list at +0x90 against the current frame value and signals the game flow when done.
+void Welding_UpdateGame(u8* arg0, f32 farg0) {
+    f32 sp14, spC, sp10, sp8;
+    u8 sp18[16];
+    PathCamera_GetPosition(*(u8**)(arg0 + 0x758), sp18);
+    fn_800D8CB0(*(u8**)(arg0 + 0x758), &sp14, &spC, &sp10, &sp8);
+    for (s32 i = *(s32*)(arg0 + 0x250); i < *(s32*)(arg0 + 0x8C); i++) {
+        u8* p = *(u8**)(arg0 + i * 4 + 0x90);
+        if (WeldingPlate_TallyIntoMeter(p, *(s32*)(arg0 + 0x760), sp14) != 0) {
+            s32 n = *(s32*)(arg0 + 0x8C);
+            for (s32 j = i + 1; j < n; j++) {
+                if (*(u8**)(arg0 + i * 4 + 0x90) == *(u8**)(arg0 + j * 4 + 0x90)) {
+                    WeldingPlate_Place(*(u8**)(arg0 + j * 4 + 0x90), (f32*)(arg0 + j * 0xC + 0xE0));
+                    break;
+                }
+            }
+            *(s32*)(arg0 + 0x250) = *(s32*)(arg0 + 0x250) + 1;
+        }
+    }
+    WeldingPlate_TallyIntoMeter(arg0 + 0x1D0, *(s32*)(arg0 + 0x760), sp14);
+    WeldingPlate_TallyIntoMeter(arg0 + 0x210, *(s32*)(arg0 + 0x760), sp14);
+    fn_8007D2C4(*(s32*)(arg0 + 0x760), farg0);
+    Welding_UpdateMeterHud(*(u8**)(arg0 + 0x760));
+    if (fn_800D8F90(*(u8**)(arg0 + 0x758)) == lbl_805FD6B8) {
+        GameFlowSignal(-0x39F737BE, 0, 0);
+    }
+    if (WeldingMeter_GetScaledValue((u8*)(*(s32*)(arg0 + 0x760))) <= lbl_805FD68C) {
+        GameFlowSignal(0x117741C3, 0, 0);
+    }
 }
 }

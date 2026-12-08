@@ -103,7 +103,7 @@ void  UIParticleEffect_SetVisible(u8* obj, s32 a1);                             
 
 void* MemAllocCounted(s32 n);                                                              // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                                            // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                                            // 0x80209814
 
 void  SoundVoiceHandle_Release(s32 handle);                                                         // 0x8020A398
 
@@ -184,7 +184,7 @@ extern "C" {
 static inline void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

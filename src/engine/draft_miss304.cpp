@@ -9,7 +9,7 @@ extern "C" {
 u32   RandomU32(void);                                       // 0x80143460
 
 void  fn_800446BC(void* cam, s32 v);                         // 0x800446BC
-void  Rend_SetTex0Wrap(s32 a, s32 b);                             // 0x8010AB0C
+void  Rend_SetTex0Wrap(u32 a, u32 b);                             // 0x8010AB0C
 void  fn_8014E3EC(s32 n);                                    // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                   // 0x80152620
 void  Rend_SetModelMatrix(u8* m);                                    // 0x80155724

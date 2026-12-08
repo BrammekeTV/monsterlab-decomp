@@ -9,7 +9,7 @@ extern "C" {
 s32   Experiment_GetGrade(void* ray);                                        // 0x80070458
 u32   StringHash(const char* s);                                      // 0x801EB704
 struct Locator;
-Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                     // 0x8012AA50
 
 void  FloatStoreClamped(u8* p, f32 v);                                      // 0x80070FAC
 void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006FB68
@@ -21,7 +21,7 @@ void  PtrListAddUnique(u8* p, u8* q);                                      // 0x
 void* fn_801B50FC(u8* p);                                             // 0x801B50FC
 
 void* MemAllocCounted(s32 n);                                             // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                           // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                           // 0x80209814
 void  AudioPlaySoundByHash(void* handle, u32 hash, s32 a);                     // 0x8020B1C8
 f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
 
@@ -154,7 +154,7 @@ void BrainToss_Init(u8* self) {
     PtrListAddUnique(fn_801B3308(), self + 0xC8);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
@@ -187,7 +187,7 @@ void BrainToss_Init(u8* self) {
     memcpy(name, lbl_80347D78, 11);
     for (s32 i = 0; i < 6; i++) {
         name[9] = (char)(0x31 + i);
-        *(void**)(self + 0x354 + i * 4) = WorldFindLocator(gWorldState, StringHash(name));
+        *(void**)(self + 0x354 + i * 4) = (Locator*)WorldFindLocator((u8*)gWorldState, StringHash(name));
     }
     *(s32*)(self + 0x36C) = 0;
     *(s32*)(self + 0x370) = 0;

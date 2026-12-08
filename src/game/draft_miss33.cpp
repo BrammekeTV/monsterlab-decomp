@@ -7,14 +7,8 @@ extern "C" {
 
 extern "C" {
 
-s32     PlaySoundAt(void* sound, int a, const void* pos, int b);            // 0x80209ABC
-
-void*   MemAllocCounted(s32 n);
-void*   AudioListeners_Reset(void* v);
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);
 void    GameLog(int level, int category, const char* fmt, ...);             // 0x8000B2F0
-
-extern void* gVoiceSfxHandle;
 
 extern const char lbl_805F9648[];
 }
@@ -23,37 +17,6 @@ typedef void (*SoundGroupFn4)(void* self, u32 a1, s32 a2, s32 a3);
 typedef void (*SoundGroupFn5)(void* self, u32 a1, s32 a2, s32 a3, s32 a4);
 
 extern "C" {
-
-// Lazily creates the shared voice SFX handle (gVoiceSfxHandle) on first use.
-static void VoiceSfxEnsureHandle(void) {
-    if (gVoiceSfxHandle == NULL) {
-        void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
-        gVoiceSfxHandle = v;
-    }
-}
-
-// 0x8010FA4C
-// Plays sound a0 on the voice channel. Returns 0 without playing if the sound is flagged (bit 0
-// of +0x5).
-s32 PlaySoundEffect(u32 a0) {
-    u8* snd = (u8*)(uintptr_t)a0;
-    if (snd != NULL && (snd[0x5] & 1)) return 0;
-    VoiceSfxEnsureHandle();
-    return PlaySoundAt(snd, 0, NULL, 0);
-}
-
-// 0x8010FAC8
-// Like PlaySoundEffect, but first stores a1 (low byte) at +0x2E of the sound.
-s32 PlaySoundEffectWithEffect(u32 a0, s32 a1) {
-    u8* snd = (u8*)(uintptr_t)a0;
-    if (snd != NULL) {
-        if (snd[0x5] & 1) return 0;
-        snd[0x2E] = (u8)a1;
-    }
-    VoiceSfxEnsureHandle();
-    return PlaySoundAt(snd, 0, NULL, 0);
-}
 
 // 0x801DB498
 // Logs a0 as a string at level 1, category 3. Does nothing if a0 is NULL.

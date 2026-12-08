@@ -11,7 +11,7 @@ void Image_TilesToRows(u8* tex, s32 skip);      // 0x8015B19C
 void TextureOwner_ReleaseSlot(u8* mgr, u8* tex);     // 0x8016964C
 u8*  TextureRecord_ReadFromStream(u8* a, u8* b, s32 c);  // 0x801840E4
 void TextureRelease(void* tex);         // 0x80184028
-s32  SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EFC
+int  SysSprintf(char* buf, const char* fmt, ...);  // 0x80142EFC
 }
 
 typedef u8* (*VGetObjFn)(u8* self);

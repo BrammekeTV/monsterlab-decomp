@@ -15,7 +15,7 @@ void* ObjAlloc(u32 size);                                          // 0x801D4414
 void  BufferFree(void* p);                                         // 0x801D4980
 void  NodePool_FreeBlocks(void* p);                                        // 0x801EB748
 void* FixedPool_Init(u8* pool, s32 elemSize, s32 align, u8* buf, u32 size);  // 0x801EB858
-s32   fn_801EBD1C(u8* node, void* owner);                          // 0x801EBD1C
+void  fn_801EBD1C(u8* node, void* owner);                          // 0x801EBD1C
 
 extern f32 lbl_805FFAA8;  // 0x805FFAA8
 

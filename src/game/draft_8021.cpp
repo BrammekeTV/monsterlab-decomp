@@ -14,22 +14,20 @@ void  operator_delete(void* p);                                      // 0x801D42
 u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
 void  MidiEventList_Append(void* p, u8* ev);                                  // 0x8021F338
 u8*   MidiEventList_Get(u8* p, s32 idx);                                   // 0x8021F350
-u16   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
+u32   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
 u32   MidiFile_GetDivision(u8* seqData);                                      // 0x8021F454
 u8*   MidiFile_GetChunk(u8* seqData, s32 track);                           // 0x8021F464
 void  fn_8021FA50(u8* p);                                           // 0x8021FA50
 s32   MidiEvent_IsTrackName(u8* p);                                           // 0x8021FA80
 s32   MidiEvent_IsTempo(u8* p);                                           // 0x8021FAD4
-void  fn_8021FB28(void);                                             // 0x8021FB28
+s32   fn_8021FB28(void);                                             // 0x8021FB28
 void* MidiTrack_Init(u8* p, u8* seqData, s32 idx, void* cb, s32 arg);   // 0x8021FEFC
-void  fn_8021FF9C(u8* p, u8* q);                                     // 0x8021FF9C
+
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028
 s32   fn_80221288(const char* a, const char* b, u32 n);              // 0x80221288
-void* fn_802209CC(void* dst, s32 val, u32 n);                        // 0x802209CC
-void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, s32 arg);                          // 0x80220188
 
 extern u8 lbl_80389160[];            // 0x80389160 (vtable)
-extern u8 lbl_80389198[];            // 0x80389198 (vtable)
+
 extern const char* lbl_805FA0C0;     // 0x805FA0C0 (name string pointer, SDA)
 
 u8*  MidiTrack_Construct(u8* p, u8* seqData, s32 track, void* cb, void* user);
@@ -210,38 +208,6 @@ u8* MidiTrack_FindFirstMetaEvent(u8* arg0, u32* arg1) {
     *arg1 = 0;
     operator_delete(buf);
     return 0;
-}
-
-// 0x8021FFA4
-// Full player constructor: base constructor (XMidiSongReader_Construct, forwarding arg1/farg0), then
-// initialises the 4 event buffers at +0x5C (stride 0x1004) plus one at +0x406C, and for each
-// track after the first whose flag from XSpiritDrumSongReader_BindTracks is 0 runs fn_8021FF9C.
-u8* XSpiritDrumSongReader_Construct(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
-    u8 flags[0x64];
-    XMidiSongReader_Construct(arg0, arg1, farg0);
-    *(s32*)(arg0 + 0x54) = arg4;
-    u8* buf = arg0 + 0x5C;
-    *(u8**)(arg0 + 0x1C) = lbl_80389198;
-    u8* bufEnd = arg0 + 0x406C;
-    *(s32*)(arg0 + 0x58) = arg3;
-    do {
-        MidiEventList_Init(buf);
-        buf += 0x1004;
-    } while (buf < bufEnd);
-    MidiEventList_Init(bufEnd);
-    *(s32*)(arg0 + 0x5070) = 0;
-    fn_802209CC(flags, 0, 0x64);
-    XSpiritDrumSongReader_BindTracks(arg0, flags, arg2);
-    s32 i = 1;
-    s32 off = 0x20;
-    while (i < (s32)MidiFile_GetTrackCount(*(u8**)(arg0 + 0x0))) {
-        if (flags[i] == 0) {
-            fn_8021FF9C(*(u8**)(arg0 + 0x4) + off, arg0 + 0x406C);
-        }
-        off += 0x20;
-        i++;
-    }
-    return arg0;
 }
 
 }  // extern "C"

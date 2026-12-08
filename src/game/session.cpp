@@ -11,7 +11,7 @@ BOOL  ScreenSetWidgetVisible(void* set, void* widget);  // 0x80198C34
 void  UiHideByHash(u32 hash, int a);                    // 0x8018F618
 BOOL  NetDriver_IsServerOrOffline(void);
 s32   fn_801F5484(void);
-void* EventPost(s32 id, s32 flags);                     // 0x801F3918: returns the payload to fill
+void* EventPost(s32 id, void* flags);                     // 0x801F3918: returns the payload to fill
 void  SessionBegin(void* session);                      // 0x80013690
 }
 
@@ -946,7 +946,7 @@ extern f32 lbl_805FD37C;
 
 extern "C" void fn_801219F0(u8*, f32, f32);
 
-extern "C" void __construct_array(u8*, void*, void*, s32, s32);
+extern "C" void __construct_array(u8*, void (*)(void), void (*)(void*, s32), s32, s32);
 
 extern u8 lbl_803F7250[];
 
@@ -2113,7 +2113,7 @@ extern "C" void fn_801467D4(void) {}
 
 // 0x801467D8
 extern "C" void fn_801467D8(void) {
-    __construct_array(lbl_803F7250, (void*)&fn_801467D4, 0, 0x10, 0xFF);
+    __construct_array(lbl_803F7250, (void (*)(void))((void*)&fn_801467D4), (void (*)(void*, s32))0, 0x10, 0xFF);
 }
 
 // 0x801467F8
@@ -3042,9 +3042,9 @@ void fn_80187798(u8* table, const char* text, s32 len, s32 x, s32 y, s32 tag) {
 
 // 0x801AB3CC
 // Stores a5 at +0xC and a4 at +0x10; returns 0.
-extern "C" s32 fn_801AB3CC(u8* a3, s32 a4, s32 a5) {
+extern "C" s32 fn_801AB3CC(u8* a3, u8* a4, s32 a5) {
     *(s32*)(a3 + 0xC) = a5;
-    *(s32*)(a3 + 0x10) = a4;
+    *(u8**)(a3 + 0x10) = a4;
     return 0;
 }
 
@@ -4086,10 +4086,10 @@ extern "C" u8* fn_801CC8A4(u8* a3) {
 
 // 0x801CC8AC
 // Returns the address 8 bytes past the pointer at +0x0, or 0 when that pointer is NULL.
-extern "C" u32 fn_801CC8AC(u8* a3) {
+extern "C" u8* fn_801CC8AC(u8* a3) {
     u8* block = *(u8**)(a3 + 0x0);
     if (block != 0) {
-        return (u32)(block + 0x8);
+        return (block + 0x8);
     }
     return 0;
 }
@@ -4130,11 +4130,11 @@ s32 fn_801CC8F4(u8* obj, s32 bit) {
 
 // 0x801CC90C
 // Like fn_801CBCDC: returns the address 8 bytes past the pointer stored 4 bytes before a4, or 0 when NULL.
-extern "C" u32 fn_801CC90C(s32 a3, u8* a4) {
+extern "C" u8* fn_801CC90C(u8* a3, u8* a4) {
     (void)a3;
     u8* block = *(u8**)(a4 - 0x4);
     if (block != 0) {
-        return (u32)(block + 0x8);
+        return (block + 0x8);
     }
     return 0;
 }

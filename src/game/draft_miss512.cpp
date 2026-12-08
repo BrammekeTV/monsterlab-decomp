@@ -3,7 +3,7 @@
 
 extern "C" {
 
-void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);  // 0x8032F1E8
+void  __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b, s32 c);  // 0x8032F1E8
 void  fn_800526D0(u8* p);                                       // 0x800526D0
 void  fn_801467D4(void);                                        // 0x801467D4
 
@@ -46,8 +46,8 @@ void fn_801CD718(void) {
     *(f32*)(lbl_80478570 + 0x24) = lbl_805FFD98;
     *(f32*)(lbl_80478570 + 0x28) = lbl_805FFD98;
     *(f32*)(lbl_80478570 + 0x2C) = lbl_805FFD98;
-    __construct_array(lbl_80478570 + 0x48, (void (*)(void))fn_800526D0, 0, 0x30, 0x100);
-    __construct_array(lbl_80478570 + 0x3048, fn_801467D4, 0, 0x10, 0x100);
+    __construct_array(lbl_80478570 + 0x48, (void (*)(void))fn_800526D0, (void (*)(void*, s32))0, 0x30, 0x100);
+    __construct_array(lbl_80478570 + 0x3048, fn_801467D4, (void (*)(void*, s32))0, 0x10, 0x100);
 }
 
 // 0x8003F994

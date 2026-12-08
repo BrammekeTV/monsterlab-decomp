@@ -21,7 +21,7 @@ u8* ScreenspacePositionDetector_Construct(u8* p, s32 a);                        
 
 u8* AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                                   // 0x801F8110
 
-void __construct_array(u8* arr, void* ctor, void* dtor, s32 size, s32 count);     // 0x8032F1E8
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);     // 0x8032F1E8
 }
 
 extern "C++" {
@@ -99,7 +99,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                      // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                      // 0x80209814
 
 extern void* gVoiceSfxHandle;            // 0x805FBBAC (voice SFX handle)
 
@@ -156,7 +156,7 @@ extern f32 lbl_805FCFD4;              // 0x805FCFD4 (700.0f)
 
 void Challenge_ResetHintTimer(u8* p);
 
-s32 UISetTexture(void*, s32);  // 0x801A11FC
+s32 UISetTexture(u8*, s32);  // 0x801A11FC
 
 void     MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);
 
@@ -232,7 +232,7 @@ void TomatoSlap_PickTarget(u8* arg0);  // 0x8003BC78
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
 }
@@ -242,7 +242,7 @@ extern "C" {
 static inline void EnsureVoiceBank(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -252,7 +252,7 @@ static inline void EnsureVoiceBank(void) {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -265,7 +265,7 @@ extern "C" {
 u8* TomatoSlap_Construct(u8* p) {
     Challenge_Init(p, 5, 0xB8221B4C);
     *(void**)(p + 4) = lbl_80358218;
-    __construct_array(p + 0x90, (void*)TomatoSlapMob_Construct, (void*)TomatoSlapMob_Delete, 0x34, 7);
+    __construct_array(p + 0x90, (void (*)(void))((void*)TomatoSlapMob_Construct), (void (*)(void*, s32))((void*)TomatoSlapMob_Delete), 0x34, 7);
     *(f32*)(p + 0x378) = 25.0f;
     *(f32*)(p + 0x37C) = 300.0f;
     *(f32*)(p + 0x380) = 35.0f;
@@ -545,7 +545,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) {
-                    v = AudioListeners_Reset(v);
+                    v = (void*)AudioListeners_Reset((u8*)v);
                 }
                 gVoiceSfxHandle = v;
             }
@@ -568,7 +568,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
         texTimer -= dt;
         *(f32*)(arg0 + 0x958) = texTimer;
         if (texTimer < 0.0f) {
-            UISetTexture(*(u8**)(arg0 + 0x924), *(s32*)(arg0 + 0x3C8));
+            UISetTexture((u8*)(*(u8**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3C8));
             UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x940), 10);
             *(f32*)(arg0 + 0x958) = 0.0f;
         }
@@ -942,19 +942,19 @@ void TomatoSlap_UpdateDirection(u8* arg0) {
     if (v & 0xC) {
         TomatoSlap_OnHit(arg0, v);
         if (v & 4) {
-            UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3D4));
+            UISetTexture((u8*)(*(void**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3D4));
             UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x934), 0xA);
             *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
             return;
         }
-        UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3D0));
+        UISetTexture((u8*)(*(void**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3D0));
         UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x938), 0xA);
         *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
         return;
     }
     if (v & 3) {
         TomatoSlap_PickTarget(arg0);
-        UISetTexture(*(void**)(arg0 + 0x924), *(s32*)(arg0 + 0x3CC));
+        UISetTexture((u8*)(*(void**)(arg0 + 0x924)), *(s32*)(arg0 + 0x3CC));
         UIElement_AttachAnimPlayer(*(u8**)(arg0 + 0x924), *(u8**)(arg0 + 0x93C), 0xA);
         *(f32*)(arg0 + 0x958) = fn_801AB7F0(*(u8**)(arg0 + 0x934));
     }
@@ -992,7 +992,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2F0) = *(f32*)(arg0 + 0x390);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xBC8DC241u, 0, 0, 0, 0, 0);
@@ -1005,7 +1005,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2A8) = *(f32*)(arg0 + 0x390);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xB36206DBu, 0, 0, 0, 0, 0);
@@ -1013,7 +1013,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
     } else {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x16CB5F04u, 0, 0, 0, 0, 0);
@@ -1307,4 +1307,78 @@ void TomatoSlapMob_FindElements(u8* arg0, s32 arg1, s32 arg2) {
 extern "C" u8* TomatoSlapMob_GetPosition(u8* a3) {
     // The block pointer at +8, moved to its +0x68 sub-block.
     return *(u8**)(a3 + 8) + 0x68;
+}
+
+extern "C" {
+void  UIElement_SetVisibleFlag(u32 el, u32 on);                   // conflicts with ai_states.cpp decl (u32 hash)
+
+extern f32 lbl_805FD074;   // 0x805FD074 (float constant, 1.0f)
+}
+
+// Reads the first word of the object pointed to by the pointer at p+off (lwz, lwz).
+static inline void* FirstWordOf(u8* p, s32 off) {
+    return *(void**)(*(u8**)(p + off));
+}
+
+extern "C" {
+// 0x8003CBB0
+// Timed UI step: advances the timer at +4 by farg0 and, when it passes the phase limit,
+// toggles the visible widget pair and advances the phase at +0x1C.
+void TomatoSlapMob_Update(u8* arg0, f32 farg0) {
+    *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) + farg0;
+    s32 phase = *(s32*)(arg0 + 0x1C);
+    f32 limit;
+    if (phase & 3) {
+        limit = *(f32*)(arg0 + 0x20);
+    } else if (phase == 4) {
+        limit = *(f32*)(arg0 + 0x24);
+    } else {
+        limit = *(f32*)(arg0 + 0x28);
+    }
+    if (*(u8*)(arg0 + 0x2C) != 0) {
+        f32 t = *(f32*)(arg0 + 0x4);
+        f32 end = *(f32*)(arg0 + 0x30);
+        if (t >= end) {
+            u8* obj = *(u8**)(arg0 + 0x8);
+            u8* vt = *(u8**)(obj + 0x138);
+            ((s32 (*)(void*, s32))(*(void**)(vt + 0x30)))(obj, 2);
+            *(u8*)(arg0 + 0x2E) = 1;
+            return;
+        }
+        f32 frac = t / end;
+        u8* obj = *(u8**)(arg0 + 0x8);
+        *(f32*)(obj + 0x8C) = lbl_805FD074 - frac;
+        u8* vt = *(u8**)(obj + 0x138);
+        ((s32 (*)(void*, s32, f32))(*(void**)(vt + 0x2C)))(obj, 0x20, frac);
+        return;
+    }
+    if (*(f32*)(arg0 + 0x4) > limit) {
+        *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) - limit;
+        switch (*(s32*)(arg0 + 0x1C)) {
+        case 1:
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x8)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0xC)), 1);
+            *(s32*)(arg0 + 0x1C) = 2;
+            return;
+        case 2:
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0xC)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x8)), 1);
+            *(s32*)(arg0 + 0x1C) = 1;
+            return;
+        case 4:
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x10)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x14)), 1);
+            *(s32*)(arg0 + 0x1C) = 8;
+            *(u8*)(arg0 + 0x0) = 1;
+            return;
+        case 8:
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x14)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x8)), 1);
+            *(s32*)(arg0 + 0x1C) = 1;
+            return;
+        default:
+            return;
+        }
+    }
+}
 }

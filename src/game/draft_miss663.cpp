@@ -7,7 +7,6 @@ void ReactorFastener_UpdateTimer(u8* p, f32 dt);   // 0x8009803C (C++ linkage, d
 
 extern "C" {
 
-void  QuatGetForward(Vec3* out, const Quat* q);                      // 0x801454CC
 u32   RandomU32(void);                                               // 0x80143460
 s32   Experiment_GetGrade(void* ray);                                       // 0x80070458 (takes no argument: returns a global index)
 void  GameFlowSignal(s32 id, s32 a, s32 b);                          // 0x8000C7F4
@@ -34,12 +33,8 @@ void  AttachedEffects_Update(u8* a, u8* b);                                     
 
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
 
-void  DistanceTrackRing_GetRotationAt(f32* out, u8* p, f32 t);                           // 0x800C597C
 void  Quat_GetMatrixAxis(f32* out, u8* quat);                               // 0x801455E0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180
-void  fn_801B7020(u8* p);                                            // 0x801B7020
-u8*   CollisionPrimitive_Construct(u8* obj, u8* src, s32 n);                          // 0x801ACFC4 (returns obj; r4/r5 go on to its init call)
-void* CollisionPrimitive_Delete(u8* obj, s32 mode);                                // 0x801ACCA0
 
 extern s32 lbl_80347150[];       // 0x80347150
 extern s32 lbl_80347160[];       // 0x80347160
@@ -58,13 +53,7 @@ extern f32 lbl_805FDB70;
 extern f32 lbl_805FDB74;
 extern f32 lbl_805FDB78;
 extern f32 lbl_805FDB7C;
-extern f32 lbl_805FDD00;         // 6.0
-extern f32 lbl_805FDD18;         // 0.0
 
-extern f32 lbl_805FDD28;         // 4.0
-
-extern f32 lbl_805FDD58;         // 0.0001
-extern f32 lbl_805FDD5C;         // 100000.0
 extern f32 lbl_805FE178;         // 0.0
 extern f32 lbl_805FE17C;         // 1.0
 extern f32 lbl_805FE180;         // 10.0
@@ -79,39 +68,6 @@ static void MarkTransformDirty(u8* obj) {
     *(u32*)(obj + 0x20) |= 0x10000000;
     *(u32*)(obj + 0x20) |= 0x4000;
     *(u32*)(obj + 0x20) |= 0x10000000;
-}
-
-// Camera offset behind the orientation q: -p[0x2F8] along the forward vector plus -p[0x2FC]
-// along the second axis, times 4, clamped to a length of 6. Writes v[0..2].
-static void CameraOffset(u8* p, f32* q, f32* v) {
-    f32 axis[3];
-    Vec3 fwd;
-    Quat_GetMatrixAxis(axis, (u8*)q);
-    QuatGetForward(&fwd, (const Quat*)q);
-    f32 n1 = -*(f32*)(p + 0x2F8);
-    f32 n2 = -*(f32*)(p + 0x2FC);
-    f32 x = (fwd.x * n1 + axis[0] * n2) * lbl_805FDD28;
-    f32 y = (fwd.y * n1 + axis[1] * n2) * lbl_805FDD28;
-    f32 z = (fwd.z * n1 + axis[2] * n2) * lbl_805FDD28;
-    f32 len2 = z * z + (x * x + y * y);
-    f32 len = lbl_805FDD18;
-    if (len2 > lbl_805FDD18) len = sqrtf(len2);
-    if (len > lbl_805FDD00) {
-        f32 l2 = z * z + (x * x + y * y);
-        f32 nx = lbl_805FDD18, ny = lbl_805FDD18, nz = lbl_805FDD18;
-        if (l2 != lbl_805FDD18) {
-            f32 inv = 1.0f / sqrtf(l2);
-            nx = x * inv;
-            ny = y * inv;
-            nz = z * inv;
-        }
-        x = nx * lbl_805FDD00;
-        y = ny * lbl_805FDD00;
-        z = nz * lbl_805FDD00;
-    }
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
 }
 
 // 0x800952D0
@@ -231,69 +187,6 @@ void ReactorLeak_UpdateGame(u8* p, f32 dt) {
     ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[2] * lbl_80346FF0[Experiment_GetGrade(NULL)]));
     ReactorHeart_AddPressure(*(u8**)(p + 0x90), dt * ((f32)counts[3] * lbl_80347000[Experiment_GetGrade(NULL)]));
     ReactorLeak_UpdateMeterSounds(p, dt);
-}
-
-// 0x8009D130
-// Tests whether the camera for the viewer p stays clear of the geometry of q: builds a query
-// object, places it at the target position plus CameraOffset, and over every sub-shape of q's
-// object list takes the smallest clearance (radius - (distance - 0.0001)). Stores it to *out
-// (100000.0 when nothing was hit) and returns 1 when no shape was hit.
-s32 AstralAvatar_TestClearance(u8* p, u8* q, f32* out) {
-    alignas(16) u8 query[0x40];
-    u8 params[0x40];
-    f32 tpos[3];
-    f32 rotq[4];
-    f32 off[3];
-    f32 hitA[7];
-    f32 hitB[7];
-
-    for (s32 i = 0; i < 0x40; i++) params[i] = 0;   // asm zeroes the used fields only
-    CollisionPrimitive_Construct(query, params, 0);
-    (*(void (**)(u8*, u8*, s32, s32))(*(u8**)query + 0xC))(query, params, 0, 0);
-
-    f32 t = *(f32*)(q + 0x264);
-    u8* tobj = *(u8**)(p + 0x264) + 0x9C;
-    (*(void (**)(f32*, u8*, f32))(*(u8**)(tobj + 0xD4) + 0x24))(tpos, tobj, t);
-    DistanceTrackRing_GetRotationAt(rotq, *(u8**)(p + 0x264) + 0x9C, t);
-    CameraOffset(p, rotq, off);
-
-    *(f32*)(query + 0x14) = tpos[0] + off[0];
-    *(f32*)(query + 0x18) = tpos[1] + off[1];
-    *(f32*)(query + 0x1C) = tpos[2] + off[2];
-    *(f32*)(query + 0x3C) = lbl_805FDD58;
-    fn_801B7020(q);
-
-    s32 result = 1;
-    u8* list = *(u8**)(q + 0x8C);
-    f32 best = lbl_805FDD5C;
-    for (u32 i = 0; i < *(u32*)(list + 0x10); i++) {
-        u8* group = (i >= *(u32*)(list + 0x10)) ? NULL : *(u8**)(*(u8**)(list + 0xC) + i * 4);
-        if (*(s32*)(group + 0x28) == 0) continue;
-        for (u32 j = 0; j < *(u32*)(group + 0x28); j++) {
-            for (s32 k = 0; k < 7; k++) {
-                hitA[k] = lbl_805FDD18;
-                hitB[k] = lbl_805FDD18;
-            }
-            u8* shape = (j >= *(u32*)(group + 0x28)) ? NULL : *(u8**)(*(u8**)(group + 0x24) + j * 4);
-            s32 hit = (*(s32 (**)(u8*, f32*, u8*, f32*, s32, s32, s32))(*(u8**)shape + 0x14))(
-                shape, hitA, query, hitB, 0, 0, 0);
-            if (hit != 0) {
-                result = 0;
-                f32 dx = *(f32*)(shape + 0x14) - *(f32*)(query + 0x14);
-                f32 dy = *(f32*)(shape + 0x18) - *(f32*)(query + 0x18);
-                f32 dz = *(f32*)(shape + 0x1C) - *(f32*)(query + 0x1C);
-                f32 rad = *(f32*)(shape + 0x3C);
-                f32 len2 = dz * dz + (dx * dx + dy * dy);
-                f32 len = lbl_805FDD18;
-                if (len2 > lbl_805FDD18) len = sqrtf(len2);
-                f32 clear = rad - (len - lbl_805FDD58);
-                if (clear < best) best = clear;
-            }
-        }
-    }
-    *out = best;
-    CollisionPrimitive_Delete(query, 0);
-    return result;
 }
 
 // 0x800B6A88

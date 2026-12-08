@@ -37,7 +37,7 @@ struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 extern "C" {
 void*  EventPost(s32 id, void* sender);                          // 0x801F3918
 
-s32    PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 void   ScalarSet(Scalar* out, f32 v);
 
@@ -73,9 +73,9 @@ u8*    fn_800526DC(u8* c);                                       // 0x800526DC: 
 
 s32    fn_800544D8(u8* obj, s32 bit);                            // 0x800544D8: bit of the flag word at +4->+0x1C
 
-s32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
+u32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
 
-void   CharacterFireSlotTriggers(u8* obj, s32 slot, s32 arg);                  // 0x8005379C
+void   CharacterFireSlotTriggers(u8* obj, s32 slot, void* arg);                  // 0x8005379C
 
 void   QuatRotateVec3(u8* out, u8* q, u8* v);                       // 0x80054650
 
@@ -115,7 +115,7 @@ void   Projectile_ApplyVectorToChildren(u8* list, const f32* vec);              
 
 void   fn_80066960(u8* list);                                    // 0x80066960
 
-s32    World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);   // 0x80138C40
+s32    World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
 
 void   fn_801458B0(f32* quat, f32* a, f32* b);                   // 0x801458B0
 
@@ -488,7 +488,7 @@ void Projectile_Move(u8* arg0, f32 farg0) {
     from[0] = cur[0];
     from[1] = cur[1];
     from[2] = cur[2];
-    if (World_SegmentQuery(gWorldState, (f32*)(arg0 + 0x1A0), from, (f32*)hit, NULL, 0, 0) == 0) return;
+    if (World_SegmentQuery((u8*)gWorldState, (f32*)(arg0 + 0x1A0), from, (u8*)((f32*)hit), NULL, 0, 0) == 0) return;
 
     // Surface the character is touching.
     *(u32*)(arg0 + 0x14C) = kSurfaceHash[(*(u32*)(hit + 0x48) >> 12) & 0xF];
@@ -515,7 +515,7 @@ void Projectile_Move(u8* arg0, f32 farg0) {
     *(u32*)(arg0 + 0x244) = fl;
 
     void* snd = *(void**)(rec + 0x10C);
-    if (snd != NULL && !(*((u8*)snd + 5) & 1)) PlaySoundAt(snd, 0, pos, 1);
+    if (snd != NULL && !(*((u8*)snd + 5) & 1)) PlaySoundAt((u8*)snd, 0, (u8*)pos, 1);
 
     fl = *(u32*)(arg0 + 0x244);
     if (fl & 0x100) {
@@ -566,7 +566,7 @@ void Projectile_Destroy(u8* arg0) {
         Projectile_ReleaseSlot(h);
         *(s32*)(arg0 + 0xA0) = 0;
     }
-    if (fn_80053ACC(arg0, 0x04000000) == 0) {
+    if ((s32)fn_80053ACC(arg0, 0x04000000) == 0) {
         u8* ev = (u8*)EventPost(1, *(void**)(arg0 + 0x24C));
         if (ev != NULL) {
             if (*(u8**)(arg0 + 0x24C) != NULL) {
@@ -590,7 +590,7 @@ void Projectile_Destroy(u8* arg0) {
         rec = *(u8**)(arg0 + 0x228);
         void* snd = *(void**)(rec + 0x110);
         if (snd != NULL && fn_800653E8(snd) == 0) {
-            PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 0);
+            PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x110)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
         }
     } else if (*(u8**)(arg0 + 0x24C) != NULL) {
         Vec3 up;                         // 0x120
@@ -713,13 +713,13 @@ void Projectile_Destroy(u8* arg0) {
         if (*(u8**)(arg0 + 0x24C) == player) {
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x114);
             if (snd != NULL && fn_800653E8(snd) == 0) {
-                PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x114), 0, *(void**)(arg0 + 0x4), 0);
+                PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x114)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
             }
             fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0xFC);
         } else {
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x118);
             if (snd != NULL && fn_800653E8(snd) == 0) {
-                PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x118), 0, *(void**)(arg0 + 0x4), 0);
+                PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x118)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
             }
             fx = *(u32*)(*(u8**)(arg0 + 0x228) + 0x100);
         }
@@ -743,7 +743,7 @@ void Projectile_Destroy(u8* arg0) {
         }
         void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x110);
         if (snd != NULL && fn_800653E8(snd) == 0) {
-            PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 1);
+            PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x110)), 0, (u8*)(*(void**)(arg0 + 0x4)), 1);
         }
         CharacterFireSlotTriggers(arg0, 0x11, 0);
         Vec3 at2;
@@ -755,7 +755,7 @@ void Projectile_Destroy(u8* arg0) {
             SpawnEffectAtVec3(gParticleEffectMgr, fx, *(const f32**)(arg0 + 0x4), NULL);
             void* snd = *(void**)(*(u8**)(arg0 + 0x228) + 0x110);
             if (snd != NULL && fn_800653E8(snd) == 0) {
-                PlaySoundAt(*(void**)(*(u8**)(arg0 + 0x228) + 0x110), 0, *(void**)(arg0 + 0x4), 0);
+                PlaySoundAt((u8*)(*(void**)(*(u8**)(arg0 + 0x228) + 0x110)), 0, (u8*)(*(void**)(arg0 + 0x4)), 0);
             }
         }
     }
@@ -1199,7 +1199,7 @@ extern u8* gProjectileSlots[16];            // 0x803C4000 (pointer table)
 
 extern s32 gProjectileSlotInUse[16];            // 0x803C4040 (flag table)
 
-void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);         // 0x801C4B90
+void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);         // 0x801C4B90
 
 void fn_801C5CC0(u8* obj, f32* a, f32* b);                              // 0x801C5CC0
 
@@ -1330,7 +1330,7 @@ void Projectile_ComputeHalfExtent(u8* p) {
     lo[2] = *(f32*)(pos + 0x8) - *(f32*)(p + 0x190);
     u8* col = *(u8**)(p + 0x234);
     if (col != NULL) {
-        fn_801C4B90(col, hi, lo, 0, 0, *(u8**)(*(u8**)col + 0x4));
+        fn_801C4B90(col, hi, lo, 0, 0, (u32)(*(u8**)(*(u8**)col + 0x4)));
     }
     col = *(u8**)(p + 0x238);
     if (col != NULL) {
@@ -1540,5 +1540,75 @@ void Projectile_LaunchAtTarget(u8* arg0, void* owner, u8* target, u8* info, s32 
     dir[1] *= speed;
     dir[2] *= speed;
     Prop_OnHit(helper, (u8*)start, dir, arg0, 0, flags1 | 0x4000, flags2 | 0x4000);
+}
+}
+
+extern "C" {
+void Entity_Dynamic_Update(u8* p, f32 t, s32 flag);
+
+u8* LightAttachToZoneWorld(u8* attachment);
+
+void fn_800645AC(u8* a3, u8* a4);
+
+void Projectile_UpdateNode(u8* arg0, f32 dt);
+
+void Projectile_OrientToVelocity(u8* p);
+
+void Projectile_UpdateTimer(u8* p, f32 t);
+
+s32 fn_80065F40(u8* p);
+
+void Projectile_Move(u8* arg0, f32 farg0);
+
+u32 fn_80065FE4(u8* a3);
+
+s32 Vec3IsNearZero(const f32* v);
+
+void Projectile_ComputeHalfExtent(u8* p);
+}
+
+extern "C" {
+// 0x80065D1C
+// Per-frame update of a moving object: steps its timer and position, and sends the
+// junction/move helpers depending on the flags at +0x244 and the timer at +0x230.
+void Projectile_Update(u8* arg0, f32 dt) {
+    if (fn_80053ACC(arg0, 1) == 0) return;
+
+    if (*(f32*)(arg0 + 0x230) <= lbl_805FD468 && !(*(u32*)(arg0 + 0x244) & 0x20000)) {
+        Projectile_UpdateTimer(arg0, dt);
+        return;
+    }
+
+    u8* o228 = *(u8**)(arg0 + 0x228);
+    if (*(s32*)(o228 + 0xB4) == 0) fn_80065F40(arg0);
+
+    if (fn_80065FE4(arg0) == 0) {
+        *(f32*)(arg0 + 0x230) = *(f32*)(arg0 + 0x230) - dt;
+    }
+    Projectile_Move(arg0, dt);
+    Projectile_OrientToVelocity(arg0);
+
+    if (*(void**)(arg0 + 0x25C) != NULL) {
+        u8* a = fn_800526DC(arg0);
+        fn_800645AC(*(u8**)(arg0 + 0x25C), a);
+        LightAttachToZoneWorld(*(u8**)(arg0 + 0x25C));
+    }
+
+    if (*(s32*)(arg0 + 0x234) != 0 || *(s32*)(arg0 + 0x238) != 0) {
+        Projectile_ComputeHalfExtent(arg0);
+    }
+
+    if (*(void**)(arg0 + 0xA8) != NULL && !(*(u32*)(arg0 + 0x244) & 0x1000)) {
+        Vec3 tmp;
+        Vec3Sub(&tmp, *(Vec3**)(arg0 + 4), (Vec3*)(arg0 + 0x1A0));
+        if (Vec3IsNearZero((const f32*)&tmp) == 0) {
+            Projectile_ApplyVectorToChildren(*(u8**)(arg0 + 0xA8), (const f32*)&tmp);
+        }
+    }
+
+    Vec3Copy((Vec3*)(arg0 + 0x1A0), *(Vec3**)(arg0 + 4));
+    Vec3Copy((Vec3*)(arg0 + 0x18), *(Vec3**)(arg0 + 4));
+    Projectile_UpdateNode(arg0, dt);
+    Entity_Dynamic_Update(arg0, dt, 0);
 }
 }

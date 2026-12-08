@@ -13,7 +13,7 @@ extern "C" {
 void*  ChoiceDestroy(void* c, s32 del);
 void   ChoiceInit(u8* c);
 
-s32    fn_801B41F0(u8* a, u8* b);
+s32    fn_801B41F0(u8* a);
 void   DebugActionSelectionMenu(u8* inner);
 void   DebugActionMenu_Build(u8* inner, s32 v);
 void   DebugActionMenu_Open(u8* inner);
@@ -126,7 +126,7 @@ void DebugMenuSelection_Update(u8* obj) {
     }
     u8* inner2 = *(u8**)(obj + 0x4C);
     s32 cur = *(s32*)(inner2 + 0x84);
-    u8 match = (fn_801B41F0(gInputLock, inner2) == cur);
+    u8 match = (fn_801B41F0(gInputLock) == cur);
     u8* inner3 = *(u8**)(obj + 0x4C);
     if (*(u8*)(inner3 + 0x98) == 0 || (match == 1 && *(u8*)(obj + 0x50) == 0)) {
         DebugActionMenu_Build(inner3, *(s32*)(obj + 0x8));

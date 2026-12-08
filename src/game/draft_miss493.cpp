@@ -9,15 +9,10 @@ extern "C++" f32 GetOne(void);  // 0x80014208 (session.cpp defines it with C++ l
 extern "C" {
 
 void  MemFreeSmall(void* p);                                            // 0x801D4340
-void  OSSetAlarm(void* alarm, u64 tick, void (*handler)(void));         // SDK alarm setter
 
-void  WPADControlMotor(s32 chan, u32 command);                          // 0x80272E3C
 void  CharacterBase_TakeDamage(s32 a, s32 b, s32 c, s32 d, s32 e, f32 scale);        // 0x80058CEC
 void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800C2174
 
-void  RumbleAlarmHandler(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
-
-u64   fn_8032FB38(u32 clk, f32 secs);                                   // 0x8032FB38
 void  operator_delete(void* p);                                         // 0x801D426C
 
 extern u8   gFlag805FB948;              // 0x805FB948
@@ -31,8 +26,6 @@ extern u32  lbl_805F8C70;               // 0x805F8C70 (tag)
 extern u32  lbl_805F8C78[];             // 0x805F8C78 (tag table)
 extern u32  lbl_805F8C80[];             // 0x805F8C80 (tag table)
 extern u8   lbl_805F8C88[];             // 0x805F8C88
-
-extern f32  lbl_805FFAF4;               // 0x805FFAF4
 
 extern f32  lbl_805FE540;               // 0x805FE540
 extern f32  lbl_805FE550;               // 0x805FE550
@@ -88,22 +81,6 @@ void fn_800CE3E4(void) {
     fn_800C2174(lbl_803C6ED8 + 0x10, (s32)(uintptr_t)lbl_805F8C78, 2);
     fn_800C2174(lbl_803C6ED8 + 0x18, (s32)(uintptr_t)lbl_805F8C80, 2);
     fn_800C2174(lbl_803C6ED8 + 0x20, (s32)(uintptr_t)lbl_805F8C88, 1);
-}
-
-// 0x801B2F10
-// Rumble: when rumble is enabled, arms an alarm from the time at +0xC (seconds, scaled by the clock at 0x800000F8),
-// sets the rumble-active byte at +0x48 and turns the motor on for the channel at +0x4.
-void RumbleChannel_Start(u8* arg0) {
-    if (GetOptionsRumble() != 0) {
-        f32 secs = *(f32*)(arg0 + 0xC);
-        if (secs > lbl_805FFAF4) {
-            u32 clk = *(u32*)0x800000F8;
-            u64 tick = fn_8032FB38(clk, secs * (f32)(clk >> 2));
-            OSSetAlarm(arg0 + 0x18, tick, (void (*)(void))RumbleAlarmHandler);
-        }
-        *(u8*)(arg0 + 0x48) = 1;
-        WPADControlMotor(*(s32*)(arg0 + 0x4), 1);
-    }
 }
 
 }  // extern "C"

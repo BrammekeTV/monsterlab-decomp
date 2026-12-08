@@ -15,9 +15,6 @@ s32   UIAnimTrack_Evaluate(u8* self, f32 pos);                                  
 void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                      // 0x801B737C
 void  fn_801B75AC(void* p);                                               // 0x801B75AC
 s32   BounceOverlayAlphaTask_Update(u8* a, void* b, f32 dt);                                // 0x801B7C5C
-void  FontMeasureText(void* a3, u16* text, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA74C
-
-extern u16        gDecodedTextBuffer[];   // 0x80413C40 (decoded text buffer)
 
 // 0x801AA7D8
 // Updates a track at the given position when its list has at least two entries.
@@ -52,29 +49,6 @@ void fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* pos, f32* e) {
 // Thunk to BounceOverlayAlphaTask_Update (vtable entry), same arguments.
 s32 BounceOverlayAlphaTask_UpdateThunk(u8* a, void* b, f32 dt) {
     return BounceOverlayAlphaTask_Update(a, b, dt);
-}
-
-// 0x801BA8C8
-// Decodes a 0-terminated byte string into 16-bit chars in gDecodedTextBuffer (0xFF escapes: the next
-// byte becomes the high byte of the following chars), then forwards to FontMeasureText.
-void FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8) {
-    u16* out = gDecodedTextBuffer;
-    u32 hi = 0;
-    s32 escape = 0;
-    while (*str != 0) {
-        u32 c = *str;
-        if (escape != 0) {
-            hi = c << 8;
-            escape = 0;
-        } else if (c == 0xFF) {
-            escape = 1;
-        } else {
-            *out++ = (u16)(hi | c);
-        }
-        str++;
-    }
-    *out = 0;
-    FontMeasureText(a3, gDecodedTextBuffer, a5, a6, a7, a8);
 }
 
 }  // extern "C"

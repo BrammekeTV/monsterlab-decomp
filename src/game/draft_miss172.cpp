@@ -87,7 +87,7 @@ s32 DisplayList_BytesWritten(void* dl);                                         
 void fn_801B6F34(u8* p);                                              // 0x801B6F34
 
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
-u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 
 extern u8 gTexAddressTable[];                    // 0x80348950
 extern u8 lbl_80348A10[];                    // 0x80348A10
@@ -375,7 +375,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             fn_80082B20(arg0, sp50);
             EntitySyncTransform(arg0, 0);
             AttachedEffects_Update(arg0 + 0x94, arg0);
-            u32 idx = AttachedEffects_FindRecord(arg0 + 0x94, 0x8E78D2A9u);
+            u32 idx = (u32)AttachedEffects_FindRecord(arg0 + 0x94, 0x8E78D2A9u);
             sp14 = NULL;
             u32 hash = 0x0B478219u;
             u8* entry = *(u8**)(arg0 + 0x98) + idx * 0xC8;

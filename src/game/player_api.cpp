@@ -275,16 +275,16 @@ void SaveSetQuestInt(u8* s, u32 quest, s32 v);             // 0x80222ECC
 s32  SaveGetQuestInt(u8* s, u32 quest);                    // 0x80222EF0
 void SaveSetQuestIntBits(u8* s, u32 quest, BOOL which, s32 v);   // 0x80222F18
 s32  SaveGetQuestIntBits(u8* s, u32 quest, BOOL which);    // 0x80222F58
-void SaveSetQuestDescription(u8* s, u32 text);             // 0x80226C1C
+void SaveSetQuestDescription(u8* s, s32 text);             // 0x80226C1C
 u32  SaveCheckProgressFlag(u8* s, u32 flag);               // 0x80225C90
 void SaveSetProgressFlag(u8* s, u32 flag, BOOL on);        // 0x80225CFC
 u8*  SaveGetCurrentMonster(u8* s);                         // 0x8022E170
 BOOL MonsterHasPartDef(u8* m, s32 def, BOOL checkTier);    // 0x8021CA88
-s32  PartGetCurrentHealth(const PartInstance* p);          // 0x8021EF68
+s32  PartGetCurrentHealth(u8* p);          // 0x8021EF68
 void SaveAddMSP(u8* s, BOOL amount);                       // 0x80225F70
 void SaveSetRankFromQuest(u8* s, u32 quest);               // 0x802260FC
 void LabReleaseMonsterAt(u8* inv, s32 index);              // 0x8021998C
-void SaveSetNextQuestLocation(u8* s, u32 text);            // 0x80226C34
+void SaveSetNextQuestLocation(u8* s, s32 text);            // 0x80226C34
 void SaveReset(u8* s);                                     // 0x80222300
 void* LabInventoryCtor(u8* inv);                           // 0x8021957C
 void* LabInventoryDtor(u8* inv, s32 del);                  // 0x8021984C
@@ -408,9 +408,9 @@ u32 DoesPlayerMonsterHaveAnArm(void) {
     BOOL left = FALSE, right = FALSE;
     if (m != NULL) {
         PartInstance* a = ((PartInstance**)(m + 4))[2];
-        if (a != NULL && PartGetCurrentHealth(a) > 0) left = TRUE;
+        if (a != NULL && PartGetCurrentHealth((u8*)a) > 0) left = TRUE;
         PartInstance* b = ((PartInstance**)(m + 4))[3];
-        if (b != NULL && PartGetCurrentHealth(b) > 0) right = TRUE;
+        if (b != NULL && PartGetCurrentHealth((u8*)b) > 0) right = TRUE;
     }
     return left || right;
 }

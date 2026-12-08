@@ -127,11 +127,11 @@ typedef void (*GetMtxFn)(u8* cam, f32* out);
 static const s32 kOneBits = 0x3F800000;   // 1.0f
 
 extern "C" {
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, s32 b); // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b); // 0x80209ABC
 
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 }
@@ -231,7 +231,7 @@ typedef u8* (*GetFn)(u8*);
 extern "C++" u8 gFlag805FB948;      // game_state.cpp (two-player mode flag)
 
 extern "C" {
-void  EntityHandle_Pack(void* out, u8* a1);
+void  EntityHandle_Pack(u8* out, u8* a1);
 
 extern f32 lbl_805FFB28;
 }
@@ -279,7 +279,7 @@ u8*    AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);    
 
 void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
 
-void   fn_801D949C(void* p, f32 dt);                             // 0x801D949C
+void   fn_801D949C(u8* p);                             // 0x801D949C
 
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
 
@@ -402,7 +402,7 @@ static void RenderEntry(u8* obj, s32 i, f32 height) {
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -412,7 +412,7 @@ extern "C" {
 static void EnsureVoiceSlot(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -1144,12 +1144,12 @@ void Entity_Update(u8* obj, f32 dt) {
         }
         if (*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x04000000) {
             (*(VFn*)(*(u8**)obj + 0x7C))(obj);
-            if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90), dt);
+            if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90));
             return;
         }
         if (*(u8**)(obj + 0xA4) != NULL) fn_801ACBEC(*(u8**)(obj + 0xA4), dt);
         if (*(u16*)(obj + 0x100) != 0) ZoneEffectsUpdate(obj + 0xFC, dt);
-        if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90), dt);
+        if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90));
         (*(VFn*)(*(u8**)obj + 0x7C))(obj);
         if (*(s32*)(*(u8**)(obj + 0x9C) + 0x48) != 0) {
             u8* table = *(u8**)(obj + 0x84);
@@ -1270,7 +1270,7 @@ void Entity_TakeDamage(u8* arg0, u8* arg1, s32 arg2, s32 arg3, u8* arg4, f32 far
     *(f32*)(ev + 0x1C) = *(f32*)(*(u8**)(arg0 + 0x4) + 0x24);
     if (arg1 != NULL && fn_801F38F8(arg1) != 0) {
         tmp = lbl_805FB6B8;
-        EntityHandle_Pack(&tmp, arg1);
+        EntityHandle_Pack((u8*)(&tmp), arg1);
         *(s32*)(ev + 0x20) = tmp;
         *(s32*)(ev + 0x24) = -1;
         return;
@@ -1309,11 +1309,11 @@ void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) {
-                v = AudioListeners_Reset(v);
+                v = (void*)AudioListeners_Reset((u8*)v);
             }
             gVoiceSfxHandle = v;
         }
-        PlaySoundAt(arg1, arg0, *(const void**)(arg0 + 0x4), arg2);
+        PlaySoundAt((u8*)arg1, (s32)arg0, (u8*)(*(const void**)(arg0 + 0x4)), arg2);
     }
 }
 
@@ -1408,9 +1408,9 @@ void Entity_PlayLoopingSound(u8* obj, u8* sound, s32 a2, s32 a3) {
     }
     EnsureVoiceSfx();
     if (a2 != 0) {
-        *(s32*)(obj + 0xAC) = PlaySoundAt(sound, NULL, NULL, 0);
+        *(s32*)(obj + 0xAC) = PlaySoundAt((u8*)sound, (s32)NULL, NULL, 0);
     } else {
-        *(s32*)(obj + 0xAC) = PlaySoundAt(sound, obj, *(u8**)(obj + 0x4), 0);
+        *(s32*)(obj + 0xAC) = PlaySoundAt((u8*)sound, (s32)obj, (u8*)(*(u8**)(obj + 0x4)), 0);
     }
 }
 
@@ -1826,5 +1826,32 @@ void EntityPart_FreeBuffer(u8* arg0) {
     *(s32*)(arg0 + 0x0) = 0;
     BufferFree(*(void**)(arg0 + 0x4));
     *(void**)(arg0 + 0x4) = NULL;
+}
+}
+
+extern "C" {
+s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
+}
+
+extern "C" {
+// 0x801B72A0
+// Packs the target's anim info into the flag word at *p: bit 19 set, bit 18 from type flag, type key, anim index.
+void EntityHandle_Pack(u8* p, u8* target) {
+    u32* w = (u32*)p;
+    if (target != NULL) {
+        *w = (*w & 0xfff7ffffu) | 0x80000u;
+        u32 key = *(u16*)(*(u8**)(target + 0x4) + 0x32);
+        u32 bit = (*(u32*)(*(u8**)(target + 0x4) + 0x1c) >> 3) & 1;
+        s32 idx = Entity_GetZoneResourceIndex(target);
+        u32 v = (*w & 0xfffbffffu) | (bit << 18);
+        *w = v;
+        if (key >= 3u) {
+            *w = ((((((v & 0xfffcffffu) | 0x30000u) & 0xffff007fu) | (key << 7)) & 0xffffff83u) | ((u32)idx << 2));
+            return;
+        }
+        *w = ((((v & 0xfffcffffu) | (key << 16)) & 0xffff0003u) | ((u32)idx << 2));
+        return;
+    }
+    *w = *w & 0xfff7ffffu;
 }
 }

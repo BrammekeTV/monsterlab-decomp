@@ -5,7 +5,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
+extern "C" BOOL CharacterPlayLimbAnim(void*, const char*, s32, s32);
 
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 
@@ -13,12 +13,9 @@ extern "C" s32 VideoIsPal50(u8*);
 
 extern "C" void Fader_Start(u8, f32);
 
-extern "C" u8* fn_801DFF3C(u8*, s32, s32);
-extern "C" s32 fn_801DFF54(u8*, s32);
-
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
-extern "C" s32 PlaySoundAt(void*, int, void*, int);
+extern "C" s32 PlaySoundAt(u8*, s32, u8*, s32);
 extern "C" s32 PlaySound(u32, s32, s32, s32, s32, s32);
 extern "C" void SoundVoiceHandle_Release(s32);
 extern "C" void SetMasterVolumeFractionClamped(f32);
@@ -29,7 +26,6 @@ extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
 extern u8* lbl_805FAF78;
 
-extern u8 gGame[];
 extern u8 gVideo[];
 extern u8 gAudio[];
 extern void* gEventMgr;
@@ -45,7 +41,7 @@ void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_800
     if (lbl_805FAF78 == 0) return;
     u8* t = *(u8**)lbl_805FAF78;
     if (t == 0) return;
-    CharacterPlayLimbAnim(t, (char*)gStrHanging, 0, 1);
+    CharacterPlayLimbAnim(t, (const char*)((char*)gStrHanging), 0, 1);
 }
 
 // 0x801B6D80
@@ -68,16 +64,6 @@ void InitFader(s32 a3, f32 f1) {
     Fader_Start(a3 != 0, f1);
 }
 
-// 0x80106C9C
-void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_801DFF3C
-    fn_801DFF3C(gGame + 0x6C8, (s32)a3, a4);
-}
-
-// 0x80106CB4
-s32 Level_GetInt(u32 a3) {
-    return fn_801DFF54(gGame + 0x6C8, (s32)a3);
-}
-
 // 0x801DC19C
 void TestScriptCallback(void* a3, u32 a4, void* a5) {  // lint:ok callers ignore the result of TriggerDoAction
     TriggerDoAction((void*)(uintptr_t)a4, a3, a5);
@@ -86,7 +72,7 @@ void TestScriptCallback(void* a3, u32 a4, void* a5) {  // lint:ok callers ignore
 // 0x801DC1BC
 void PlayGlobalSoundWithEffect(u32 a3, s32 a4) {  // lint:ok callers ignore the result of PlaySoundAt
     *(u8*)((u8*)(uintptr_t)a3 + 0x2E) = (u8)a4;
-    PlaySoundAt((void*)(uintptr_t)a3, 0, 0, 0);
+    PlaySoundAt((u8*)((void*)(uintptr_t)a3), 0, 0, 0);
 }
 
 // 0x801DC224

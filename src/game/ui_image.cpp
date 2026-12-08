@@ -45,7 +45,7 @@ extern void* lbl_805FB658;          // 0x805FB658 (global render object)
 
 void* UIAssetMgr_GetTexture(void* obj, char* name, u32 arg);                  // 0x8019AF88
 
-u8* UIRenderModule_TopColor(void*);  // 0x80196C9C
+u8* UIRenderModule_TopColor(u8*);  // 0x80196C9C
 
 extern f32 lbl_805FF998;          // 0x805FF998
 
@@ -307,7 +307,7 @@ s32 UIImage_LoadAsset(u8* arg0, char* name, u32 arg) {
         *(f32*)(arg0 + 0x14C) = (f32)(s32)*(u16*)(*entry + 0x6);
     }
 
-    u8* tint = UIRenderModule_TopColor(lbl_805FB658);
+    u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
     if (tint != NULL) {
         *(f32*)(arg0 + 0x270) = *(f32*)(arg0 + 0x80) * *(f32*)(tint + 0x0);
         *(f32*)(arg0 + 0x274) = *(f32*)(arg0 + 0x84) * *(f32*)(tint + 0x4);
@@ -360,7 +360,7 @@ extern "C" {
 s32 UIImage_Update(u8* p, f32 dt) {
     UIElement_Update(p, dt);
     if ((*(u32*)(p + 0x64) & 0x20) != 0) {
-        u8* tint = UIRenderModule_TopColor(lbl_805FB658);
+        u8* tint = UIRenderModule_TopColor((u8*)lbl_805FB658);
         if (tint != NULL) {
             f32 r = *(f32*)(p + 0x80) * *(f32*)(tint + 0x0);
             f32 g = *(f32*)(p + 0x84) * *(f32*)(tint + 0x4);
@@ -469,7 +469,7 @@ s32 UIImage_SetRect(u8* obj, f32* box) {
     *(f32*)(obj + 0x194) = z;
     *(f32*)(obj + 0x198) = w;
     *(f32*)(obj + 0x19c) = z;
-    f32* tint = (f32*)UIRenderModule_TopColor(lbl_805FB658);
+    f32* tint = (f32*)UIRenderModule_TopColor((u8*)lbl_805FB658);
     if (tint != NULL) {
         *(f32*)(obj + 0x270) = *(f32*)(obj + 0x80) * tint[0];
         *(f32*)(obj + 0x274) = *(f32*)(obj + 0x84) * tint[1];

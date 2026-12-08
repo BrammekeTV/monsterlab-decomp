@@ -1772,7 +1772,7 @@ extern f32 lbl_805FE34C;
 void fn_800C0B54(u8* p);
 
 extern "C" {
-void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);
 
 u8* fn_800C0BA4(void*, s32);
 
@@ -2160,7 +2160,7 @@ void MysticBrewVortex_SetMeter(u8* arg0, f32 farg0) {
 // Initialises a block: sets the -1 state, runs the array setup with the two callbacks and zeroes the float fields.
 void MysticBrewZones_Init(u8* arg0) {
     *(s32*)(arg0 + 0x0) = -1;
-    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C0B54, (void (*)(void))fn_800C0BA4, 0x48, 4);
+    __construct_array(arg0 + 0x14, (void (*)(void))fn_800C0B54, (void (*)(void*, s32))((void (*)(void))fn_800C0BA4), 0x48, 4);
     *(f32*)(arg0 + 0x134) = lbl_805FE348;
     *(f32*)(arg0 + 0x138) = lbl_805FE348;
     *(f32*)(arg0 + 0x13C) = lbl_805FE348;
@@ -2580,5 +2580,115 @@ s32 MysticBrewProjectile_SweepPointLists(u8* arg0, u8* arg1, Vec3* arg2, Vec3* a
         }
     }
     return 0;
+}
+}
+
+extern "C" {
+s32 MysticBrew_TestProjectileHit(u8* p, u8* item);                            // 0x800BB7D0
+
+void MysticBrewGhost_UpdateDrift(u8* e, f32 dt);                              // 0x800BD064
+
+void MysticBrewPowerUp_UpdateTimer(u8* e, f32 dt);                              // 0x800BDC14
+
+void MysticBrewPowerUp_UpdateDrift(u8* item, f32 dt);                           // 0x800BDC68
+
+void MysticBrewProjectile_UpdateMove(u8* item, u8* ctx, u8* flag, f32 dt);        // 0x800BE9E0
+
+s32 MysticBrewProjectile_IsOutOfRange(u8* item, f32* vec);                   // 0x800BF044
+
+void fn_800BF158(u8* item);                                  // 0x800BF158
+
+void MysticBrewZones_Update(u8* p, f32 dt);                                      // 0x800BFF64
+
+extern f32 lbl_80346EF0[];  // 0x80346EF0
+
+extern s32 lbl_80346F40[];  // 0x80346F40
+
+extern s32 lbl_80346F50[];  // 0x80346F50
+
+extern s32 lbl_80346F60[];  // 0x80346F60
+}
+
+extern "C" {
+// 0x800BB658
+// Per-frame update of the 18 + 8 + 50 entry tables: calls the per-entry update helpers with dt.
+void MysticBrew_UpdateObjects(u8* p, f32 dt) {
+    s32 i;
+    MysticBrewZones_Update(p + 0x240, dt);
+    for (i = 0; i < 0x12; i++) {
+        u8* e = *(u8**)(p + 4 * i + 0x94);
+        if (*(u8*)(e + 0x298) != 0) {
+            MysticBrewGhost_UpdateDrift(e, dt);
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        u8* e = *(u8**)(p + 4 * i + 0x130);
+        if (*(u8*)(e + 0x264) != 0) {
+            MysticBrewPowerUp_UpdateTimer(e, dt);
+            MysticBrewPowerUp_UpdateDrift(e, dt);
+        }
+    }
+    for (i = 0; i < 0x32; i++) {
+        u8* e = *(u8**)(p + 4 * i + 0x170);
+        if ((u32)(*(s32*)(e + 0x290) - 3) <= 2U) {
+            u8 flag = 0;
+            MysticBrewProjectile_UpdateMove(e, p + 0x240, &flag, dt);
+            if (flag == 0) {
+                if (MysticBrew_TestProjectileHit(p, e) != 0) {
+                    fn_800BF158(e);
+                } else {
+                    u8* src = *(u8**)(*(u8**)(p + 0x238) + 4);
+                    f32 vec[3];
+                    vec[0] = *(f32*)(src + 0x0);
+                    vec[1] = *(f32*)(src + 0x4);
+                    vec[2] = *(f32*)(src + 0x8);
+                    if (MysticBrewProjectile_IsOutOfRange(e, (f32*)vec) != 0) {
+                        fn_800BF158(e);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 0x800BC388
+// Same idea as MysticBrew_SpawnGhost for three groups of two slots (+0x150/+0x160/+0x158, flag +0x264):
+// launches a free one at a random valid position with the radius from lbl_80346EF0, arms +0x3B4.
+void MysticBrew_SpawnPowerUp(u8* p) {
+    static const s32 kOffs[3] = {0x150, 0x160, 0x158};
+    s32 idx = Experiment_GetGrade(p);
+    s32 w0 = lbl_80346F40[idx];
+    s32 w01 = w0 + lbl_80346F50[idx];
+    s32 r = (s32)(RandomU32() % (u32)(lbl_80346F60[idx] + w01));
+    s32 g;
+    if (r < w0) g = 0;
+    else if (r < w01) g = 1;
+    else g = 2;
+    u8* obj = NULL;
+    for (s32 i = 0; i < 2; i++) {
+        u8* cand = *(u8**)(p + kOffs[g] + i * 4);
+        if (*(u8*)(cand + 0x264) == 0) {
+            obj = cand;
+            break;
+        }
+    }
+    if (obj == NULL) return;
+    f32 radius = lbl_80346EF0[idx];
+    f32 pos[3];
+    pos[2] = lbl_805FE230;
+    pos[1] = lbl_805FE230;
+    pos[0] = lbl_805FE230;
+    for (s32 tries = 0; tries < 10; tries++) {
+        f32 tmp[3];
+        MysticBrew_RandomPowerUpOffset(tmp, (u8*)(*(f32**)(*(u8**)(p + 0x238) + 4)));
+        pos[0] = tmp[0];
+        pos[1] = tmp[1];
+        pos[2] = tmp[2];
+        if (MysticBrew_IsSpawnPointClear(p, pos) != 0) {
+            MysticBrewPowerUp_Launch(obj, pos, radius);
+            *(f32*)(p + 0x3B4) = lbl_80346EE0[idx];
+            return;
+        }
+    }
 }
 }

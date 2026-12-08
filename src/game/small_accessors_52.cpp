@@ -4,10 +4,6 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" void ChangeVacuumAnim(void);
-
-extern "C" s32 RegisterScriptFunc(char*, s32, void*);
-
 extern "C" void RegisterGameScriptSigs(void);
 extern "C" BOOL ScriptDispatch(s32, u32, u32*, u32*);
 
@@ -19,14 +15,12 @@ extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
 
 extern "C" BOOL DVDInit(void);
 extern "C" BOOL NetDriver_IsServerOrOffline(void);
-extern "C" s32 PlaySoundAt(void*, int, void*, int);
+extern "C" s32 PlaySoundAt(u8*, s32, u8*, s32);
 extern "C" void fn_801B6AA4(u8*);
 extern "C" void Entity_StopLoopingSound(u8*);
 extern "C" void* MemAllocDefault(u32);
 extern "C" void BufferFree(void*);
 extern "C" u32 RngNext(void*);
-
-extern u8 lbl_80357950[];
 
 extern u8 lbl_805FB0A8[];
 extern u8 lbl_805FB0A9[];
@@ -34,12 +28,6 @@ extern u8 lbl_805FB0A9[];
 extern f32 gFaderDuration;
 extern u8 gFaderInitialized;
 extern f32 gFaderElapsed;
-
-// Script-table registrations.
-// 0x8002E370
-extern "C" s32 RegisterCatchMinigameScriptFuncs(void) {
-    return RegisterScriptFunc((char*)lbl_80357950, 0x8F, (void*)&ChangeVacuumAnim);
-}
 
 // 0x80106884
 extern "C" void fn_80106884(void) {
@@ -124,7 +112,7 @@ u32 IsHost(void) {
 
 // 0x801DC1AC
 void PlayGlobalSound(u32 a3) {  // lint:ok callers ignore the result of PlaySoundAt
-    PlaySoundAt((void*)(uintptr_t)a3, 0, 0, 0);
+    PlaySoundAt((u8*)((void*)(uintptr_t)a3), 0, 0, 0);
 }
 
 // 0x801DDECC

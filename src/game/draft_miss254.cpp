@@ -34,7 +34,7 @@ void   ScreenSetsActivate(void* sets, u32 hash);                     // 0x8018CD
 int    SysSprintf(char* buf, const char* fmt, ...);                  // 0x80142EFC
 void   UISetNumber(void* el, s32 n);                                 // 0x8019F2A8
 void   UISetText(void* el, const char* text, s32 a);                 // 0x8019EFC8
-s32    UISetTexture(u8* el, void* tex);                              // 0x801A11FC
+s32    UISetTexture(u8* el, s32 tex);                              // 0x801A11FC
 u8**   FighterGetSlot(u8* f, s32 i);                                 // battle_core.cpp
 BOOL   MonsterIsFullyHealed(u8* m);                                  // part_instance.cpp
 
@@ -61,7 +61,7 @@ void   fn_80068B50(u8* p, s32 notify);                               // 0x80068B
 s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
 void   fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
 void   fn_801B4EA4(u8* obj, u8* flag);                               // 0x801B4EA4
-void    EffectTable_FreeBeam(u8* tbl, u8* handle);                             // 0x801C3E88
+void    EffectTable_FreeBeam(u8* tbl, void* handle);                             // 0x801C3E88
 void   EffectTable_StopTrail(u8* mgr, u8* obj);                                          // 0x801C3E94
 void   fn_801C849C(u8* mgr, u8* item);                               // 0x801C849C
 void   fn_801DA344(u8* obj, u8* prop);                               // 0x801DA344
@@ -538,7 +538,7 @@ void SetUpCombatRewardsScreen(void) {
             u8* tex = (u8*)fn_8011AD88(&copy, 0);
             gRewardIconTextures[0] = tex;
             if (tex != NULL) {
-                UISetTexture(elIcon, tex);
+                UISetTexture(elIcon, (s32)tex);
             }
             const char* text = TextFromHash(copy.tierName[0]);
             if (text != NULL) {
@@ -583,7 +583,7 @@ void SetUpCombatRewardsScreen(void) {
         u8* icon = InventoryIcon_Lookup(item);
         gRewardIconTextures[n] = icon;
         if (icon != NULL) {
-            UISetTexture(elTex, icon);
+            UISetTexture(elTex, (s32)icon);
         }
         n++;
     }

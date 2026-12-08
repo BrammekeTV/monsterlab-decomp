@@ -27,7 +27,7 @@ s32 SaveSetupBanner(void);                                       // 0x800118C4
 extern "C" {
 void fn_8006D248(u8* obj, s32 value);        // 0x8006D248 (stores value at obj+0x268)
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
-s32* Lab_GetHudConfig(void);                     // 0x800701A4
+void* Lab_GetHudConfig(void);                     // 0x800701A4
 u32 ExperimentUIScreenHash(s32 flags);                 // 0x80070270
 void AnimTrack_SeekKeys(u8* p);                    // 0x8016A43C
 void AnimTrack_Sample(u8* p);                    // 0x8016A788
@@ -57,7 +57,7 @@ void ScopedLockCtor(ScopedLock* l);
 void ScopedLockDtor(ScopedLock* l, s32 flags);
 void EulerToQuat(Quat* out, const Vec3* euler);
 void __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count);  // 0x8032F2E0
-void __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 void* SaveSnapshot_Init(void* p);                // 0x8022ED60
 u8* SaveSnapshot_Delete(u8* p, s32 del);           // 0x8022ED98
 void SaveCaptureSnapshot(u8* slot);                 // 0x8022F50C
@@ -86,7 +86,7 @@ extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch tab
 extern u8* lbl_805FAF78;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
-s32 fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
+void fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
 s32 fn_801DC430(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4
@@ -140,7 +140,7 @@ void* CharacterSetPresetMonster(u8*, s32, s32);                      // 0x8004D9
 void SpawnRecord_Init(s32* rec);                          // 0x800D6B0C (resets a spawn record)
 void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registers a spawn record)
 s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);                   // 0x800D4730
-s32 PartGetCurrentHealth(const PartInstance* p);  // 0x8021EF68
+s32 PartGetCurrentHealth(u8* p);  // 0x8021EF68
 s32  Image_InitHeader(u8* target, s32 w, s32 h, s32 fmt, s32 a, s32 b, const char* name);  // 0x801499F8
 u32* ColorTable_FillRamp(s32 table, s32 enable);                    // 0x80156F70
 u8* Rend_BuildScreenGrid(s32 a);                             // 0x80156AC0

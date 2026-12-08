@@ -7,8 +7,7 @@
 typedef u8* (*HeapAllocFn)(s32, s32, s32, s32, s32);
 
 extern "C" {
-// Callees and small externs (prototypes copied from their definitions where they exist).
-void AudioSetPaused(void* audio, int paused);                          // 0x801FF708
+
 s32 LoadingScreenTick2(int unused, f32 dt);                             // 0x8000E390
 void* MemAllocDefault(u32 size);                                        // 0x801D4650
 void TextureRelease(void* tex);                                         // 0x80184028
@@ -24,10 +23,6 @@ void* UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);     // 0x8
 
 void TextureSlot_Init(void* p);                                              // 0x801BA638
 
-void fn_80234418(void* p);                                              // 0x80234418
-s32 WPADControlSpeaker(s32 a, s32 b, s32 c);                                   // 0x802737A8 (args assumed)
-
-extern u8 gAudio[];                    // audio manager object
 extern u8 gUIReapFontVtable[];              // vtable of the font object
 extern u8 lbl_803821C0[];              // source-file name string
 
@@ -39,13 +34,7 @@ extern f32 lbl_805FF648;               // float default for the object's float f
 extern f32 lbl_805FF64C;               // float default for the object's scale field
 
 extern u8* gSgMem;               // heap object (slot +0 = alloc)
-extern u8 gAudioAlarm[];              // object passed to fn_80234418
-extern u8 lbl_8051E680[];              // 0x28-byte records
 
-extern u8 lbl_805FBAB8;                // flag byte, cleared after fn_80234418
-extern s32 gUnpausedLoopVoices;               // count of unpaused looping voices
-extern s32 gUnpausedLoopVoicesSaved;               // saved copy of gUnpausedLoopVoices
-extern s32 gAudioBusy;               // audio busy flag
 extern u8 lbl_805F96B8[];              // file mode string used by fn_801EE394
 }
 
@@ -128,33 +117,6 @@ s32 fn_801EE394(u8* arg0, const char* name) {
     LoadingScreenTick2(1, lbl_80600070);
     FileStream_Close(file);
     return *(s32*)(arg0 + 0x8) == got;
-}
-
-// Pauses the audio manager and does the per-frame audio housekeeping: bumps its pause
-// counter, drops the looping voice count (and remembers it when it was zero), clamps
-// the lbl_8051E680 record to 6 and releases the pending object.
-// 0x802030A8
-void Audio_PauseForHomeMenu(void) {
-    s32 saved;
-
-    AudioSetPaused(gAudio, 1);
-    *(u8*)(gAudio + 0x29) = 0;
-    *(s32*)(gAudio + 0x2B4) = *(s32*)(gAudio + 0x2B4) + 1;
-    if (gUnpausedLoopVoices == 0) {
-        saved = gAudioBusy;
-        gAudioBusy = 1;
-        if (WPADControlSpeaker(0, 2, 0) == 0) {
-            gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
-        }
-        gAudioBusy = saved;
-    }
-    if (*(s32*)(lbl_8051E680 + 0x24) > 0) {
-        *(s32*)(lbl_8051E680 + 0x24) = 6;
-    }
-    if (lbl_805FBAB8 != 0) {
-        fn_80234418(gAudioAlarm);
-        lbl_805FBAB8 = 0;
-    }
 }
 
 // Looks up a cached texture entry by name. If the entry matches the requested

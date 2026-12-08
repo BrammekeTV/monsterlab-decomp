@@ -18,7 +18,7 @@ void* EventPost(s32 id, void* sender);                      // 0x801F3918 (retur
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
 
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
-s32   EffectBeam_Start(s32 a);                                   // 0x801C5C60
+void  EffectBeam_Start(u8* a);                                   // 0x801C5C60
 
 extern u8 gEffectTable[];
 extern s32 gLaserLocators[];
@@ -82,14 +82,14 @@ void StartLaser(void* a0, s32 a1, u32 a2, u32 a3) {
             s32 had = gLaserEffects[a1];
             gLaserLocators[a1] = *(s32*)(uintptr_t)a2;
             if (had == 0) gLaserEffects[a1] = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
-            EffectBeam_Start(gLaserEffects[a1]);
+            EffectBeam_Start((u8*)gLaserEffects[a1]);
         }
     } else if (flags & 0x20) {
         if (a1 >= 0 && a1 < 2) {
             u8* slot = e + a1 * 4;
             *(s32*)(slot + 0xC2C) = *(s32*)(uintptr_t)a2;
             if (*(s32*)(slot + 0xC34) == 0) *(s32*)(slot + 0xC34) = (s32)(intptr_t)fn_801C3EA4(gEffectTable, (s32)a3);  // lint:ok
-            EffectBeam_Start(*(s32*)(slot + 0xC34));
+            EffectBeam_Start(*(u8**)(slot + 0xC34));
         }
     }
 }

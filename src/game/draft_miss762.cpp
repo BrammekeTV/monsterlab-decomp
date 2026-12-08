@@ -10,24 +10,13 @@ extern "C++" void* gEventMgr;            // 0x805FB6C8
 
 extern "C" {
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-void  GameFlowSignal(s32 id, s32 a, s32 b);                     // 0x8000C7F4
 
 s32   Experiment_GetGrade(void* ray);                                  // 0x80070458 (ignores its argument)
 
 void  fn_800712B4(void);                                        // 0x800712B4
 void  fn_800712B8(void);                                        // 0x800712B8
 
-void  Stitching_Flicker_Update(u8* p, f32 x);                                // 0x800CFDCC
-void* Stitching_FindCamera(void);                                        // 0x800CF71C
-void  fn_80146180(void* quat, const Vec3* axis, f32 angle);     // 0x80146180 (rotate quat about axis)
-
-extern f32 lbl_80347290[];      // 0x80347290
 extern u8  gScriptCtx[];      // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel)
-
-extern f32 lbl_805FE558;        // 0x805FE558 (0.0)
-extern f32 lbl_805FE594;        // 0x805FE594 (-70.0)
-extern f32 lbl_805FE598;        // 0x805FE598 (1.0)
-extern f32 lbl_805FE5A4;        // 0x805FE5A4 (0.2)
 
 extern f32 lbl_805FF6F8;       // 0x805FF6F8 (1.0)
 
@@ -39,7 +28,7 @@ BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                     // 0x80209814
 void  FloatStoreClamped(u8* p, f32 v);                                // 0x80070FAC
 void  ArmWrestleCodeList_Update(u8* p, f32 dt);                               // 0x800B59E8
 void  fn_800B5B20(u8* p, f32 v);                                // 0x800B5B20
@@ -84,62 +73,6 @@ extern void* gVoiceSfxHandle;     // 0x805FBBAC (voice SFX handle)
 
 extern "C" {
 
-// 0x800CF2F8
-// Per-frame step of a camera-attached effect: pushes the scale/offset through the vtable of the
-// block at +0x3020, moves the level objects (gScriptCtx +4/+8), sets the effect record's position
-// (+0x58) and rotation (+0x64), advances the timer at +0x8C and signals the game flow after 0.2 s.
-void Stitching_UpdateSuccess(u8* arg0, f32 dt) {
-    typedef void (*VFnF)(void* self, f32 v);
-    typedef void (*VFnP2)(void* self, f32* a, f32* b);
-    typedef void (*VFnP1)(void* self, f32* a);
-
-    f32 pos[3];
-    f32 off[3];
-    f32 quat[4];
-    f32 axis[3];
-    void* blk = arg0 + 0x3020;
-
-    (*(VFnF*)(*(u8**)(arg0 + 0x30F4) + 0x1C))(blk, dt * lbl_80347290[Experiment_GetGrade(0)]);
-    pos[0] = lbl_805FE558;
-    pos[1] = lbl_805FE594;
-    pos[2] = lbl_805FE558;
-    ClipRingPoint(off, (u8*)blk);
-    pos[0] = pos[0] + off[0];
-    pos[1] = pos[1] + off[1];
-    pos[2] = pos[2] + off[2];
-
-    void* o4 = *(void**)(gScriptCtx + 0x4);
-    (*(VFnP2*)(*(u8**)o4 + 0x2C))(o4, pos, off);
-    o4 = *(void**)(gScriptCtx + 0x4);
-    (*(VFnP1*)(*(u8**)o4 + 0x1C))(o4, pos);
-    void* o8 = *(void**)(gScriptCtx + 0x8);
-    (*(VFnF*)(*(u8**)o8 + 0x98))(o8, lbl_805FE558);
-    Stitching_Flicker_Update(arg0 + 0x90, dt);
-
-    u8* rec = (u8*)Stitching_FindCamera();
-    quat[0] = lbl_805FE558;
-    quat[1] = lbl_805FE558;
-    quat[2] = lbl_805FE558;
-    quat[3] = lbl_805FE598;
-    axis[0] = lbl_805FE558;
-    axis[1] = lbl_805FE598;
-    axis[2] = lbl_805FE558;
-    fn_80146180(quat, (const Vec3*)axis, *(f32*)(arg0 + 0xA0));
-    *(f32*)(rec + 0x58) = pos[0];
-    *(f32*)(rec + 0x5C) = pos[1];
-    *(f32*)(rec + 0x60) = pos[2];
-    *(f32*)(rec + 0x64) = quat[0];
-    *(f32*)(rec + 0x68) = quat[1];
-    *(f32*)(rec + 0x6C) = quat[2];
-    *(f32*)(rec + 0x70) = quat[3];
-
-    f32 t = *(f32*)(arg0 + 0x8C) + dt;
-    *(f32*)(arg0 + 0x8C) = t;
-    if (t >= lbl_805FE5A4) {
-        GameFlowSignal((s32)0x88C6E941, 0, 0);
-    }
-}
-
 // Clamps the Experiment_GetGrade result to the 0..3 table range.
 static s32 ClampIdx3(s32 v) {
     if (v < 0) return 0;
@@ -151,7 +84,7 @@ static s32 ClampIdx3(s32 v) {
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
 }

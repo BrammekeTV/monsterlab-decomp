@@ -124,7 +124,7 @@ void RenderObjectModel_BindKeyTracks(u8* p);                                    
 void RenderObjectWorld_Construct(u8* p);                                              // 0x801DA81C
 void fn_801DB160(u8* p);                                              // 0x801DB160
 void AttachedEffects_Update(u8* a, u8* b);                                       // 0x801EC080
-u32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
+s32 AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 void fn_8012F6B0(u8* p);                                              // 0x8012F6B0
 s32 DWC_IsBuddyFriendData(u8* rec);                                             // 0x802FA554
 s32 DWC_IsValidFriendData(u8* rec);                                             // 0x802FABA4

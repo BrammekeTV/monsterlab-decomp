@@ -144,7 +144,7 @@ void  fn_801F8FA0(u8* p, f32 v);                                 // 0x801F8FA0
 
 void  DirectionalSpikeRecognizer_Construct(u8* p, s32 v);                                 // 0x801F94B0
 
-void* AudioListeners_Reset(void* v);                                      // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                      // 0x80209814
 }
 
 extern f32 lbl_80347548[];       // 0x80347548 (3 floats)
@@ -524,7 +524,7 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
             *(u8**)(arg0 + 0x14) = target;
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0x7336F883u, 0, 0, 0, 0, 0);
@@ -548,7 +548,7 @@ void Pickaxe_UpdateSwing(u8* arg0, f32 dt) {
             anim = (u8*)UIAnim_FindByName(ScreenSetsCurrent(gScreenSets), 0xBB143141u);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xB31D9C02u, 0, 0, 0, 0, 0);
@@ -828,7 +828,7 @@ void Gem_Update(u8* p, f32 dt) {
         if (*(s32*)(p + 0x4) < *(s32*)(p + 0x0)) return;
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x961CE754u, 0, 0, 0, 0, 0);
@@ -891,7 +891,7 @@ void Gem_Update(u8* p, f32 dt) {
         }
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x22102C0Eu, 0, 0, 0, 0, 0);
@@ -1058,7 +1058,7 @@ extern "C" {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

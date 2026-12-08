@@ -18,7 +18,7 @@ u32 Crc32Update(s32 seed, void* data, u32 len);
 u32 fn_8022CD34(u8* s, s32 idx);  // 0x8022CD34
 void UIText_SetString(u32 hash, const char* text);  // 0x80190E48
 void UIText_SetString_Int(u32 hash, s32 value);
-void UIElement_SetVisibleFlag(u32 hash, BOOL on);
+void UIElement_SetVisibleFlag(u32 hash, u32 on);
 extern void* gStringTable2;
 extern u8* gGameDb;
 extern const char gStrNotFound[];  // "Not found"

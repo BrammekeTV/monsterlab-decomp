@@ -39,7 +39,7 @@ void OSLockMutex(u8* p);                                         // 0x8023A5B0
 void OSUnlockMutex(u8* p);                                         // 0x8023A68C
 u8*  SelectionCallback_Init(u8* arg0, s32 arg1);                            // 0x8020F3D4
 void MidiTrack_Rewind(u8* p);                                         // 0x8021FF78 (src/leaf)
-u16  MidiFile_GetTrackCount(u8* p);                                         // 0x8021F448 (src/leaf)
+u32  MidiFile_GetTrackCount(u8* p);                                         // 0x8021F448 (src/leaf)
 u32  MidiFile_GetDivision(u8* p);                                         // 0x8021F454 (src/leaf)
 void SoundVoice_SetVolume(u8* audio, s32 id, f32 v);                      // 0x8020001C (tail call target, return type assumed void)
 

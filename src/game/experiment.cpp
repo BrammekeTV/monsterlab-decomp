@@ -10,7 +10,7 @@ extern "C" {
 extern "C" {
 struct Locator;
 
-Locator* WorldFindLocator(void* world, u32 hash);                 // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                 // 0x8012AA50
 
 extern u8 gWorldState[];
 
@@ -36,7 +36,7 @@ void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198
 
 s32 UIElement_AttachAnimPlayer(void* el, void* aux, s32 n);                    // 0x8019BBA4
 
-void* AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                     // 0x80209814
 
 void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 
@@ -87,7 +87,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(sndHash, 0, 0, 0, 0, 0);
@@ -172,8 +172,8 @@ void ExperimentBase_UpdateHints(u8* arg0, f32 dt) {
 // 0x80070884
 // Camera setup between two locators (hashes 0x834C7963 / 0xAAE1A370) via the camera object's vtable.
 void ExperimentBase_SetupCamera(void) {
-    u8* a = (u8*)WorldFindLocator(gWorldState, 0x834C7963);
-    u8* b = (u8*)WorldFindLocator(gWorldState, 0xAAE1A370);
+    u8* a = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0x834C7963);
+    u8* b = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0xAAE1A370);
     if (a != NULL && b != NULL) {
         u8* cam = *(u8**)(gScriptCtx + 4);
         (*(Fn*)(*(u8**)cam + 0x50))(cam, 0);
@@ -208,7 +208,7 @@ extern "C" f32 ExperimentBase_GetScore(void) {
 #include "revolution.h"
 
 extern "C" {
-s32     PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+s32     PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 void    SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 
@@ -240,7 +240,7 @@ extern s32       gExperimentGrade;
 
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 
-s32* Lab_GetHudConfig(void);                     // 0x800701A4
+void* Lab_GetHudConfig(void);                     // 0x800701A4
 }
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
@@ -317,7 +317,7 @@ extern "C" void SpiritDrumsMidi_RegisterLoop(u8*, s32, s32);
 
 extern u8* gDanceObject;
 
-extern "C" s32 RegisterScriptFunc(char*, s32, void*);
+extern "C" s32 RegisterScriptFunc(const char*, s32, void*);
 
 extern u8 lbl_8035A4B8[];
 
@@ -332,7 +332,7 @@ void Token_UpdateMove(u8* arg0, f32 dt);  // 0x80076BA4
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -555,7 +555,7 @@ s32 GetIntersectorCount(void* a0) {
 
 // 0x8006F5A0
 extern "C" void RegisterCountDeathsScriptFunc(void) {  // lint:ok callers ignore the result of RegisterScriptFunc
-    RegisterScriptFunc((char*)lbl_8035A4B8, 0x16, (void*)&CountDeaths);
+    RegisterScriptFunc((const char*)((char*)lbl_8035A4B8), 0x16, (void*)&CountDeaths);
 }
 
 extern "C" {
@@ -658,9 +658,9 @@ void PlayExperimentSoundAttached(void* owner, u32 id, s32 vol) {
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
         if (owner != NULL) {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, *(void**)(*(u8**)(e + 4) + 4), 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, (u8*)(*(void**)(*(u8**)(e + 4) + 4)), 0);
         } else {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, NULL, 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, NULL, 0);
         }
     }
 }
@@ -678,9 +678,9 @@ void PlayExperimentSoundAtPropLocation(void* owner, u32 id, s32 vol) {
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
         if (owner != NULL) {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), (int)(intptr_t)owner, NULL, 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), (int)(intptr_t)owner, NULL, 0);
         } else {
-            *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, NULL, 0);
+            *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, NULL, 0);
         }
     }
 }
@@ -696,7 +696,7 @@ void PlayExperimentSound(void* owner, u32 id, s32 vol) {
         u8* snd = *(u8**)(e + 0);
         if (snd != NULL) *(u8*)(snd + 0x2E) = (u8)vol;
         EnsureVoiceHandle();
-        *(s32*)(e + 0xC) = PlaySoundAt(*(void**)(e + 0), 0, NULL, 0);
+        *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0)), 0, NULL, 0);
     }
 }
 
@@ -908,10 +908,10 @@ extern "C" {
 void PushExperimentUI(void) {
     static const s32 kFlags[] = { 1, 2, 0x4000, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200,
                                   0x400, 0x800, 0x1000, 0x2000, 0x8000 };
-    s32 first = *Lab_GetHudConfig();
+    s32 first = *(s32*)Lab_GetHudConfig();
     if (first != 0) UIScreen_Push((u32)first);
     for (u32 i = 0; i < sizeof(kFlags) / sizeof(kFlags[0]); i++) {
-        if (fn_8006FA5C(Lab_GetHudConfig(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
+        if (fn_8006FA5C((s32*)Lab_GetHudConfig(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
     }
     UIScreen_Push(0xC62FBC4Eu);
 }
@@ -1158,5 +1158,106 @@ void Experiment_Setup(void) {
     *(f32*)(AsExperiment(gCurrentExperiment) + 0x84) = 0.5f;
     fn_80070FD8(AsExperiment(gCurrentExperiment));
     *(f32*)(AsExperiment(gCurrentExperiment) + 0x88) = 0.0f;
+}
+}
+
+extern "C" {
+u32   StringHash(const char* s);                                    // 0x801EB704
+
+void  UIPlayAnim(void* el, u32 anim);                               // 0x8019BE40
+
+void  UISetNumber(void* el, s32 n);                                 // 0x8019F2A8
+
+extern s32 gExperimentHudLastSeconds;          // 0x805F88C8 (last shown timer seconds)
+
+extern const char lbl_805F88CC[]; // 0x805F88CC (":")
+
+typedef void (*WFn)(void* self, s32 a);
+
+// Looks up the HUD screen widget with the given name hash if the current lab state's HUD
+// config has `flag` set; NULL otherwise.
+static u8* HudScreen(u32 flag, u32 hash) {
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return NULL;
+    u8* cfg = (u8*)Lab_GetHudConfig();
+    if (cfg == NULL) return NULL;
+    if (*(u32*)(cfg + 0x10) & flag) return (u8*)ScreenSetFindWidget(set, hash);
+    return NULL;
+}
+
+// Widget vtable (pointer at +0x138): slot +0x2C show, +0x30 hide, both (widget, mode).
+static inline void WidgetShow(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x2C))(w, a); }
+
+static inline void WidgetHide(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x30))(w, a); }
+}
+
+extern "C" {
+// 0x800712BC
+// Countdown timer HUD: shows |arg1| as M:SS (digit widgets) when it changed; with arg2 != 0
+// starts the countdown anim and sound, otherwise hides the timer widget.
+void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
+    u8* screen = HudScreen(0x2, 0x4A0420DE);
+    if (screen == NULL) return;
+
+    s32 secs = arg1 < 0 ? -arg1 : arg1;
+    u8* d[4];
+    d[0] = (u8*)UIWidgetFindChild(screen, 0xE3D91B28);
+    d[1] = (u8*)UIWidgetFindChild(screen, 0x7AD04A92);
+    d[2] = (u8*)UIWidgetFindChild(screen, 0x0DD77A04);
+    d[3] = (u8*)UIWidgetFindChild(screen, 0x93B3EFA7);
+    if (gExperimentHudLastSeconds != secs) {
+        s32 s = secs % 60;
+        UISetNumber(d[0], s % 10);
+        UISetNumber(d[1], s / 10);
+        UISetText(d[2], lbl_805F88CC, 1);
+        UISetNumber(d[3], secs / 60);
+        gExperimentHudLastSeconds = secs;
+    }
+    if (arg2 != 0) {
+        u8* w = (u8*)UIWidgetFindChild(screen, 0x88847792);
+        if (w != NULL && *(s32*)(w + 0x10) == 0) {
+            UIPlayAnim(w, 0xCB4C4D10);
+            WidgetShow(w, 2);
+            u32 hash = StringHash("Generic_Timer_Countdown_Mo_01");
+            u8* e = gExperimentSounds;
+            for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
+                if (*(s32*)(e + 0x4) == 0 && *(u32*)(e + 0x8) == hash) {
+                    s32 h = *(s32*)(e + 0xC);
+                    if (h != -1) SoundVoiceHandle_Release(h);
+                    u8* snd = *(u8**)(e + 0x0);
+                    if (snd != NULL) *(u8*)(snd + 0x2E) = 0;
+                    if (gVoiceSfxHandle == NULL) {
+                        void* v = MemAllocCounted(1);
+                        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
+                        gVoiceSfxHandle = v;
+                    }
+                    *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0x0)), 0, NULL, 0);
+                }
+            }
+        }
+        for (s32 i = 0; i < 4; i++) {
+            if (*(s32*)(d[i] + 0x10) == 0) UIPlayAnim(d[i], 0xDB3BF285);
+        }
+    } else {
+        u8* w = (u8*)UIWidgetFindChild(screen, 0x88847792);
+        if (w != NULL) WidgetHide(w, 2);
+    }
+}
+
+// 0x800715B8
+// Two-digit counter HUD: sets the ones and tens digit widgets from |arg1|.
+void ExperimentHudSetTwoDigitCounter(u8* arg0, s32 arg1) {
+    u8* screen = HudScreen(0x4000, 0x4AD84AA2);
+    if (screen == NULL) return;
+    s32 n = arg1 < 0 ? -arg1 : arg1;
+    void* ones = UIWidgetFindChild(screen, 0x4DD2D818);
+    void* tens = UIWidgetFindChild(screen, 0xD4DB89A2);
+    UISetNumber(ones, n % 10);
+    UISetNumber(tens, n / 10);
+}
+
+// 0x80074C10
+void LoadExperiment(void) {
+    LoadLevel(*(u32*)((u8*)Lab_GetHudConfig() + 0x4));
 }
 }

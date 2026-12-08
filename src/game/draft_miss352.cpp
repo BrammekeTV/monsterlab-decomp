@@ -6,7 +6,7 @@ extern "C" {
 
 f32    cosf(f32 x);                                                            // 0x8033EC98 (MSL)
 f32    sinf(f32 x);                                                            // 0x8033F0A4 (MSL)
-s32    World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
+s32    World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 
 extern u8 gWorldState[];      // 0x803E6D00
 extern u8 lbl_80348F38[];     // 0x80348F38 (dispatch tables: +0x24 set, +0x30 get, indexed by type byte * 4)
@@ -96,7 +96,7 @@ f32 Actor_GroundHeightBelow(u8* arg0) {
     *(s32*)(h + 0x60) = 0;
     *(s32*)(h + 0x64) = 0;
     *(s32*)(h + 0x68) = 0;
-    if (World_SegmentQuery(gWorldState, a, b, hit, NULL, 0, 0) != 0) {
+    if (World_SegmentQuery((u8*)gWorldState, a, b, (u8*)hit, NULL, 0, 0) != 0) {
         res = a[2] - *(f32*)(h + 0x8);
     }
     if (res >= 0.0f) {

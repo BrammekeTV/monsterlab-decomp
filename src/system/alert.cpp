@@ -12,7 +12,7 @@ const char* GetText(s32 id);                                  // 0x801401FC
 u32         AlertGetLastError(void);                           // 0x80140B58
 void        AlertShowScreen(const char* title, const char* body, s32 style);   // 0x80141CA4
 s32         AlertGetTimer(void);                               // 0x80142460
-s32        SysSprintf(char* buf, const char* fmt, ...);       // 0x80142EFC
+int        SysSprintf(char* buf, const char* fmt, ...);       // 0x80142EFC
 ScriptValue IsThisPAL(void);
 BOOL        IsShowingError(void);
 void        UIPlayAnim(void* el, u32 anim);                    // 0x8019BE40

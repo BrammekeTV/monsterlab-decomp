@@ -492,10 +492,10 @@ extern "C" s32 UIRenderModule_PopMatrix(u8* a3) {
 // 0x80196B24
 // Returns the address of the last of the records at +0x74 (0x60 bytes each) when the count at +0x40 is
 // positive, else NULL.
-extern "C" u32 UIRenderModule_TopMatrix(u8* a3) {
+extern "C" u8* UIRenderModule_TopMatrix(u8* a3) {
     s32 count = *(s32*)(a3 + 0x40);
     if (count > 0) {
-        return (u32)(a3 + (count - 1) * 0x60 + 0x74);
+        return (a3 + (count - 1) * 0x60 + 0x74);
     }
     return 0;
 }
@@ -557,10 +557,10 @@ extern "C" s32 UIRenderModule_PopColor(u8* a3) {
 // 0x80196C9C
 // Returns the address of the last of the records at +0x418 (0x20 bytes each) when the count at +0x404 is
 // 1 to 10, else NULL.
-extern "C" u32 UIRenderModule_TopColor(u8* a3) {
+extern "C" u8* UIRenderModule_TopColor(u8* a3) {
     s32 count = *(s32*)(a3 + 0x404);
     if (count > 0 && count <= 0xA) {
-        return (u32)(a3 + (count - 1) * 0x20 + 0x418);
+        return (a3 + (count - 1) * 0x20 + 0x418);
     }
     return 0;
 }

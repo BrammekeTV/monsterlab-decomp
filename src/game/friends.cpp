@@ -67,7 +67,7 @@ void  NetError_ClearState(void);                                             // 
 
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 s32   DWC_CheckFriendKey(u8* rec, u64 code);                                // 0x802FA5BC
 
@@ -187,7 +187,7 @@ void FriendCodeInputInit(void) {
 void FriendCodeInputClickedKey(BOOL a0) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xCA084594u, 0, 0, 0, 0, 0);
@@ -464,7 +464,7 @@ void FriendList_Scroll(s32 arg0) {
         if (old != 0) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);
@@ -482,7 +482,7 @@ void FriendList_Scroll(s32 arg0) {
         if (old < 0x3C) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(kHashMenuHighlight, 0, 0, 0, 0, 0);

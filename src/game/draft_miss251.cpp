@@ -7,7 +7,7 @@ extern "C" {
 u32      fn_801B5420(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
 s32      fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d); // 0x801B5510
 
-u32      AttachedEffects_FindRecord(u8* p, u32 hash);
+s32      AttachedEffects_FindRecord(u8* p, u32 hash);
 
 }
 
@@ -42,7 +42,7 @@ s32 fn_800B8624(u8* arg0, u8* arg1) {
 // clears bit 0 of arg1's entity flags.
 s32 fn_800B8708(u8* arg0, u8* arg1, u32 arg2) {
     f32 v[3];
-    u32 idx = AttachedEffects_FindRecord(arg0 + 0x94, arg2);
+    u32 idx = (u32)AttachedEffects_FindRecord(arg0 + 0x94, arg2);
     u8* rec = *(u8**)(arg0 + 0x98) + idx * 0xC8;
     f32 z = 0.0f;
     v[0] = *(f32*)(rec + 0x2C) + (*(f32*)(rec + 0x20) * z + (*(f32*)(rec + 0x8) * z + *(f32*)(rec + 0x14) * z));

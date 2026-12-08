@@ -27,7 +27,7 @@ u8            gQuitRequested;     ORIG(0x805FB758)
 
 extern "C" {
 void* MEMAllocFromAllocator(struct MEMAllocator* allocator, u32 size);
-void  MEMFreeToAllocator(struct MEMAllocator* allocator, void* block);
+void  MEMFreeToAllocator(MEMAllocator* allocator, void* block);
 }
 
 
@@ -39,7 +39,7 @@ extern "C" void* SysAllocMEM2Block(u32 size) {
 
 // 0x801FAEC0
 extern "C" void SysFreeMEM2Block(void* ptr) {
-    MEMFreeToAllocator(&gSysMEM2Allocator, ptr);
+    MEMFreeToAllocator((MEMAllocator*)(&gSysMEM2Allocator), ptr);
 }
 
 // 0x801FAED0

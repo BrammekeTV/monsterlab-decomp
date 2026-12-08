@@ -69,7 +69,7 @@ s32    WPADProbe(s32 chan, u32* out);
 s32    fn_80272B64(s32 chan, u8* out);
 void   ConversationHud_Tick(void* w);  s32 fn_800D83B0(void* w);  void ConversationHud_ShowQuestGiver(void* w);
 s32    WorldGetPhase(void* world);                       // 0x800D83A8
-Locator* WorldFindLocator(void* world, u32 hash);        // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);        // 0x8012AA50
 void   WorldPreUpdate(void* world);                      // 0x80130418
 void*  CharacterFind(s32 id);                            // 0x800E876C
 s32 TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
@@ -203,8 +203,8 @@ static void Session_SetupLevelCamera(GameSession* s) {
     case 2:
         ConversationHud_Tick(WORLD);
         if (IntroCharacterPresent()) {
-            Locator* a = WorldFindLocator(gWorldState, 0x4A9DC9E2);
-            Locator* b = WorldFindLocator(gWorldState, 0x56D1FD27);
+            Locator* a = (Locator*)WorldFindLocator((u8*)gWorldState, 0x4A9DC9E2);
+            Locator* b = (Locator*)WorldFindLocator((u8*)gWorldState, 0x56D1FD27);
             f32 from[3], to[3];
             if (a != NULL && b != NULL) {
                 from[0] = a->pos[0]; from[1] = a->pos[1]; from[2] = a->pos[2];
@@ -235,11 +235,11 @@ static void Session_SetupLevelCamera(GameSession* s) {
 
     if (WorldGetPhase(WORLD) == 1 && s->level != LEVEL_LAB) {
         if (IntroCharacterPresent()) {
-            Locator* a = WorldFindLocator(gWorldState, 0x4A9DC9E2);
-            Locator* b = WorldFindLocator(gWorldState, 0x56D1FD27);
+            Locator* a = (Locator*)WorldFindLocator((u8*)gWorldState, 0x4A9DC9E2);
+            Locator* b = (Locator*)WorldFindLocator((u8*)gWorldState, 0x56D1FD27);
             if (a == NULL || b == NULL) {
-                a = WorldFindLocator(gWorldState, 0x834C7963);
-                b = WorldFindLocator(gWorldState, 0xAAE1A370);
+                a = (Locator*)WorldFindLocator((u8*)gWorldState, 0x834C7963);
+                b = (Locator*)WorldFindLocator((u8*)gWorldState, 0xAAE1A370);
             }
             CamLookAt(s, a->pos, b->pos);
             CamCallI(s->camera, 0x50, 0);

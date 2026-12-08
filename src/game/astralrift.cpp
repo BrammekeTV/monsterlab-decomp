@@ -1887,3 +1887,136 @@ void AstralPickUp_Reset(u8* arg0) {
     }
 }
 }
+
+extern "C" {
+void  fn_801B7020(u8* p);                                            // 0x801B7020
+
+u8*   CollisionPrimitive_Construct(u8* obj, u8* src, s32 n);                          // 0x801ACFC4 (returns obj; r4/r5 go on to its init call)
+
+void* CollisionPrimitive_Delete(u8* obj, s32 mode);                                // 0x801ACCA0
+
+extern f32 lbl_805FDD58;         // 0.0001
+
+extern f32 lbl_805FDD5C;         // 100000.0
+
+void* CharacterFind(s32 id);                                    // 0x800E876C
+
+void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
+
+void  ExperimentBase_Reset(u8* p);                                      // 0x80070460
+
+void* ExperimentHud_FindWidget(void);                                       // 0x80070F4C
+
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                        // 0x800712BC
+
+s32   UISlider_SetMinValueImpl(u8* a3, f32 f1);                             // 0x801A403C
+
+s32   UISlider_SetMaxValueImpl(u8* a3, f32 f1);                             // 0x801A4050
+
+// Hash of UI widget "astral_rift_meter".
+static const u32 kHashAstralRiftMeter = 0xEB3D5086u;   // "astral_rift_meter"
+
+// Hash of character "astral_intro".
+static const u32 kHashAstralIntro = 0x6D235EC6u;       // "astral_intro"
+}
+
+extern "C" {
+// Refreshes the HUD widget, then resets the child block at +0x54 and the character state.
+// 0x8009A65C
+void AstralRift_Reset(u8* p) {
+    f32 f;
+    void* hud;
+    u8* w;
+    u8* o;
+    u8* q;
+    u8* o3;
+    ScopedLock lk;
+
+    ExperimentBase_Reset(p);
+    f = *(f32*)(p + 0x8C);
+    ExperimentHudSetCountdown(p, (s32)f, (s32)(f <= lbl_805FDC68));
+    hud = ExperimentHud_FindWidget();
+    if (hud != NULL) {
+        w = (u8*)UIWidgetFindChild(hud, kHashAstralRiftMeter);
+        UISlider_SetMaxValueImpl(w, lbl_803462E8[Experiment_GetGrade((void*)(intptr_t)UISlider_SetMinValueImpl(w, lbl_805FDC50))]);
+    }
+    o = (u8*)AstralRift_FindFollowCamera(p);
+    *(u8*)(o + 0x54) = 0;
+    q = World_FindObjectKind15((u32)o);
+    *(u8*)(q + 0x54) = 1;
+    o = NISCamera_GetProp(q);
+    (*(void (**)(void*))(*(u8**)o + 0x10))(o);
+    fn_800E4CB0(q);
+    o = NISCamera_GetProp(q);
+    *(s32*)(o + 0x15C) &= ~1;
+    o3 = (u8*)CharacterFind((s32)kHashAstralIntro);
+    ScopedLockCtor(&lk);
+    (*(void (**)(void*, s32))(*(u8**)o3 + 0x14))(o3, 1);
+    ScopedLockDtor(&lk, -1);
+    (*(void (**)(void*, u32))(*(u8**)o3 + 0x84))(o3, 0x3B03C373u);
+    (*(void (**)(void*, f32))(*(u8**)o3 + 0x90))(o3, lbl_805FDC50);
+}
+
+// 0x8009D130
+// Tests whether the camera for the viewer p stays clear of the geometry of q: builds a query
+// object, places it at the target position plus CameraOffset, and over every sub-shape of q's
+// object list takes the smallest clearance (radius - (distance - 0.0001)). Stores it to *out
+// (100000.0 when nothing was hit) and returns 1 when no shape was hit.
+s32 AstralAvatar_TestClearance(u8* p, u8* q, f32* out) {
+    alignas(16) u8 query[0x40];
+    u8 params[0x40];
+    f32 tpos[3];
+    f32 rotq[4];
+    f32 off[3];
+    f32 hitA[7];
+    f32 hitB[7];
+
+    for (s32 i = 0; i < 0x40; i++) params[i] = 0;   // asm zeroes the used fields only
+    CollisionPrimitive_Construct(query, params, 0);
+    (*(void (**)(u8*, u8*, s32, s32))(*(u8**)query + 0xC))(query, params, 0, 0);
+
+    f32 t = *(f32*)(q + 0x264);
+    u8* tobj = *(u8**)(p + 0x264) + 0x9C;
+    (*(void (**)(f32*, u8*, f32))(*(u8**)(tobj + 0xD4) + 0x24))(tpos, tobj, t);
+    DistanceTrackRing_GetRotationAt((u8*)rotq, *(u8**)(p + 0x264) + 0x9C, t);
+    CameraOffset(p, rotq, off);
+
+    *(f32*)(query + 0x14) = tpos[0] + off[0];
+    *(f32*)(query + 0x18) = tpos[1] + off[1];
+    *(f32*)(query + 0x1C) = tpos[2] + off[2];
+    *(f32*)(query + 0x3C) = lbl_805FDD58;
+    fn_801B7020(q);
+
+    s32 result = 1;
+    u8* list = *(u8**)(q + 0x8C);
+    f32 best = lbl_805FDD5C;
+    for (u32 i = 0; i < *(u32*)(list + 0x10); i++) {
+        u8* group = (i >= *(u32*)(list + 0x10)) ? NULL : *(u8**)(*(u8**)(list + 0xC) + i * 4);
+        if (*(s32*)(group + 0x28) == 0) continue;
+        for (u32 j = 0; j < *(u32*)(group + 0x28); j++) {
+            for (s32 k = 0; k < 7; k++) {
+                hitA[k] = lbl_805FDD18;
+                hitB[k] = lbl_805FDD18;
+            }
+            u8* shape = (j >= *(u32*)(group + 0x28)) ? NULL : *(u8**)(*(u8**)(group + 0x24) + j * 4);
+            s32 hit = (*(s32 (**)(u8*, f32*, u8*, f32*, s32, s32, s32))(*(u8**)shape + 0x14))(
+                shape, hitA, query, hitB, 0, 0, 0);
+            if (hit != 0) {
+                result = 0;
+                f32 dx = *(f32*)(shape + 0x14) - *(f32*)(query + 0x14);
+                f32 dy = *(f32*)(shape + 0x18) - *(f32*)(query + 0x18);
+                f32 dz = *(f32*)(shape + 0x1C) - *(f32*)(query + 0x1C);
+                f32 rad = *(f32*)(shape + 0x3C);
+                f32 len2 = dz * dz + (dx * dx + dy * dy);
+                f32 len = lbl_805FDD18;
+                if (len2 > lbl_805FDD18) len = sqrtf(len2);
+                f32 clear = rad - (len - lbl_805FDD58);
+                if (clear < best) best = clear;
+            }
+        }
+    }
+    *out = best;
+    CollisionPrimitive_Delete(query, 0);
+    return result;
+}
+}

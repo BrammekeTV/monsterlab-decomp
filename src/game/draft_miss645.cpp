@@ -12,21 +12,10 @@ u32   RandomU32(void);                                              // 0x8014346
 s32   Experiment_GetGrade(void* ray);                                      // 0x80070458
 
 void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);    // 0x80145EE8
-void  fn_80146180(void* quat, const Vec3* axis, f32 angle);         // 0x80146180 (rotate quat about axis)
+
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (MSL acos)
 u8*   Stitching_PathRing_FindSegmentStart(u8* a, f32* pos, u8* obj);                        // 0x800C965C (r3 unused by the callee)
-void* Stitching_FindCamera(void);                                            // 0x800CF71C
-void  Stitching_Camera_Reset(u8* p);                                           // 0x800D0174 (resets the pos/quat at p+0x58)
-void  Stitching_Flicker_Update(u8* p, f32 x);                                    // 0x800CFDCC
 
-extern u8   gScriptCtx[];       // 0x803C4298 (+0x4/+0x8: objects with vtables, +0x38: pad channel, +0x3C: flags)
-
-extern f32 lbl_80347290[];        // 0x80347290
-extern s32 lbl_803472A0[];        // 0x803472A0
-extern f32 lbl_803472B0[];        // 0x803472B0
-extern f32 lbl_803472C0[];        // 0x803472C0
-extern f32 lbl_803472D0[];        // 0x803472D0
-extern f32 lbl_803472E0[];        // 0x803472E0
 extern f32 lbl_80347420[];        // 0x80347420
 extern f32 lbl_80347430[];        // 0x80347430
 
@@ -36,23 +25,12 @@ extern f32 lbl_805FE4D8;          // 0x805FE4D8
 extern f32 lbl_805FE4DC;          // 0x805FE4DC
 extern f32 lbl_805FE4E0;          // 0x805FE4E0
 extern f32 lbl_805FE4E4;          // 0x805FE4E4
-extern f32 lbl_805FE558;          // 0x805FE558
-extern f32 lbl_805FE574;          // 0x805FE574
-extern f32 lbl_805FE578;          // 0x805FE578
-extern f32 lbl_805FE57C;          // 0x805FE57C
-extern f32 lbl_805FE580;          // 0x805FE580
-extern f32 lbl_805FE594;          // 0x805FE594
-extern f32 lbl_805FE598;          // 0x805FE598
 
 }
 
 static const u32 kHashStapleTile01A = 0xBB2F4E0Bu;   // "staple_tile_01A"
 static const u32 kHashStapleTile02A = 0x90021DC8u;   // "staple_tile_02A"
 
-typedef void (*VFnObjInt)(u8* obj, s32 a);
-typedef void (*VFnObjFloat)(u8* obj, f32 x);
-typedef void (*VFnObjVec)(u8* obj, f32* a);
-typedef void (*VFnObjVec2)(u8* obj, f32* a, f32* b);
 typedef void (*VFnOutObj)(f32* out, u8* obj);
 
 // Square root that returns 0 for zero/negative input (the original's frsqrte path).
@@ -139,105 +117,6 @@ void Stitching_Tile_ReaimStaple(u8* arg0, u8* arg1, u8* arg2) {
     *(u32*)(o + 0x20) |= 0x4000;
     o = *(u8**)(arg1 + 0x4);
     *(u32*)(o + 0x20) |= 0x10000000;
-}
-
-// 0x800CEB8C
-// Sets up the camera/helper object for a level: resets the entry found by Stitching_FindCamera, rolls the
-// random orbit parameters (+0x90 flag, +0x94 spin speed, +0x98 distance), positions the camera
-// from the helper at arg0+0x3020 and stores the resulting position/orientation back.
-void Stitching_SetupCamera(u8* arg0) {
-    u8* cam = *(u8**)(gScriptCtx + 0x4);
-    (*(VFnObjInt*)(*(u8**)cam + 0x50))(cam, 0);
-    (*(VFnObjInt*)(*(u8**)cam + 0xC))(cam, 6);
-
-    u8* entry = (u8*)Stitching_FindCamera();
-    Stitching_Camera_Reset(entry);
-
-    f32 zero = lbl_805FE558;
-    f32 one = lbl_805FE598;
-    Quat q;
-    q.x = zero;
-    q.y = zero;
-    q.z = zero;
-    q.w = one;
-    Vec3 axis;
-    axis.x = zero;
-    axis.y = one;
-    axis.z = zero;
-    fn_80146180(&q, &axis, zero);
-    *(f32*)(entry + 0x58) = zero;
-    *(f32*)(entry + 0x5C) = zero;
-    *(f32*)(entry + 0x60) = zero;
-    *(f32*)(entry + 0x64) = q.x;
-    *(f32*)(entry + 0x68) = q.y;
-    *(f32*)(entry + 0x6C) = q.z;
-    *(f32*)(entry + 0x70) = q.w;
-
-    *(f32*)(arg0 + 0xA0) = lbl_805FE558;
-    *(f32*)(arg0 + 0x9C) = lbl_805FE558;
-
-    // Experiment_GetGrade gets leftover register contents as its argument; pass 0.
-    if (lbl_803472A0[Experiment_GetGrade(NULL)] != 0) {
-        *(u8*)(arg0 + 0x90) = 1;
-        f32 a = lbl_803472C0[Experiment_GetGrade(NULL)];
-        f32 b = lbl_803472B0[Experiment_GetGrade(NULL)];
-        f32 r = lbl_805FE574 * (f32)RandomU32();
-        *(f32*)(arg0 + 0x94) = lbl_805FE578 * (b + (a - b) * r);
-        if (RandomU32() & 1) {
-            *(f32*)(arg0 + 0x94) = *(f32*)(arg0 + 0x94) * lbl_805FE57C;
-        }
-        f32 c = lbl_803472E0[Experiment_GetGrade(NULL)];
-        f32 d = lbl_803472D0[Experiment_GetGrade(NULL)];
-        f32 r2 = lbl_805FE574 * (f32)RandomU32();
-        *(f32*)(arg0 + 0x98) = d + (c - d) * r2;
-    } else {
-        *(u8*)(arg0 + 0x90) = 0;
-        *(f32*)(arg0 + 0x98) = lbl_805FE580;
-    }
-
-    u8* helper = arg0 + 0x3020;
-    u8* helperVt = *(u8**)(arg0 + 0x30F4);   // vtable of the embedded helper object
-    f32 scale = lbl_805FE558 * lbl_80347290[Experiment_GetGrade(NULL)];
-    (*(VFnObjFloat*)(helperVt + 0x1C))(helper, scale);
-
-    f32 look[3];
-    look[0] = lbl_805FE558;
-    look[1] = lbl_805FE594;
-    look[2] = lbl_805FE558;
-    f32 off[3];
-    ClipRingPoint(off, helper);
-    look[0] = look[0] + off[0];
-    look[1] = look[1] + off[1];
-    look[2] = look[2] + off[2];
-
-    cam = *(u8**)(gScriptCtx + 0x4);
-    (*(VFnObjVec2*)(*(u8**)cam + 0x2C))(cam, look, off);
-    (*(VFnObjVec*)(*(u8**)cam + 0x1C))(cam, look);
-    u8* cam2 = *(u8**)(gScriptCtx + 0x8);
-    (*(VFnObjFloat*)(*(u8**)cam2 + 0x98))(cam2, lbl_805FE558);
-
-    Stitching_Flicker_Update(arg0 + 0x90, lbl_805FE558);
-
-    u8* entry2 = (u8*)Stitching_FindCamera();
-    Quat q2;
-    q2.x = lbl_805FE558;
-    q2.y = lbl_805FE558;
-    q2.z = lbl_805FE558;
-    q2.w = lbl_805FE598;
-    Vec3 axis2;
-    axis2.x = lbl_805FE558;
-    axis2.y = lbl_805FE598;
-    axis2.z = lbl_805FE558;
-    fn_80146180(&q2, &axis2, *(f32*)(arg0 + 0xA0));
-    *(f32*)(entry2 + 0x58) = look[0];
-    *(f32*)(entry2 + 0x5C) = look[1];
-    *(f32*)(entry2 + 0x60) = look[2];
-    *(f32*)(entry2 + 0x64) = q2.x;
-    *(f32*)(entry2 + 0x68) = q2.y;
-    *(f32*)(entry2 + 0x6C) = q2.z;
-    *(f32*)(entry2 + 0x70) = q2.w;
-    cam2 = *(u8**)(gScriptCtx + 0x8);
-    (*(VFnObjFloat*)(*(u8**)cam2 + 0x98))(cam2, lbl_805FE558);
 }
 
 }  // extern "C"

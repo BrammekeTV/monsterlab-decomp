@@ -11,7 +11,7 @@ extern "C" {
 void   EulerToQuat(Quat* out, const Vec3* euler);               // 0x80145B00
 u8*    GetGlobalSettings(void);                                 // 0x801D2BF8
 
-s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
+int    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                          // 0x801B7198
 u8*    WaypointRef_GetRecord(u8* key);                                    // 0x801C6BCC

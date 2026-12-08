@@ -20,13 +20,13 @@ extern const char lbl_803826A8[];        // 0x803826A8 (log string)
 extern const char lbl_803826E8[];        // 0x803826E8 (log string)
 
 extern "C" {
-s32 PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+s32 PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 void UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debug log)
 
 void* MemAllocCounted(s32 n);                                     // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                   // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                   // 0x80209814
 
 void SoundVoiceHandle_Release(s32 handle);                                 // 0x8020A398
 }
@@ -110,7 +110,7 @@ s32 UIElement_IsPickable(u8* self);                                      // 0x80
 
 void    UIPlayAnim(void* el, u32 anim);                         // 0x8019BE40
 
-s32    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
+int    SysSprintf(char* buf, const char* fmt, ...);             // 0x8033..
 
 u8*     StridedArray_GetAt(u8* list, s32 index);                        // 0x8019552C (returns slot address)
 
@@ -464,11 +464,11 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
         if (gVoiceSfxHandle == NULL) {
             v = MemAllocCounted(1);
             if (v != NULL) {
-                v = AudioListeners_Reset(v);
+                v = (void*)AudioListeners_Reset((u8*)v);
             }
             gVoiceSfxHandle = v;
         }
-        *(s32*)(arg0 + 0x14C) = PlaySoundAt(arg1, 0, NULL, 0);
+        *(s32*)(arg0 + 0x14C) = PlaySoundAt((u8*)arg1, 0, NULL, 0);
         return;
     }
     UIDebugLog(lbl_803826E8);
@@ -518,7 +518,7 @@ u8*   fn_8019BF64(u8* widget, u32 hash);                                        
 
 u8*   fn_801B3308(void);                                                              // 0x801B3308
 
-void  PtrArray_Remove(u8* p, u32 key);                                                    // 0x801B3378
+void  PtrArray_Remove(u8* p, u8* key);                                                    // 0x801B3378
 
 extern const char gUIStrCursorNotDefined[];   // 0x80381318 ("UIEngine::ShowCursor : cursor not defined ...")
 }
@@ -554,11 +554,11 @@ s32 UIScreen_RemoveFocusEntry(u8* arg0, u8* arg1) {
             }
             w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918u);
             if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-            if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
+            if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
             u8* cursor = *(u8**)(s + 0x7C);
             if (cursor != NULL) {
                 (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
-                if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
+                if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
             } else {
                 UILogDebugf(gUIStrCursorNotDefined);
             }

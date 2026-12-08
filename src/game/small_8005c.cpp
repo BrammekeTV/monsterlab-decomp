@@ -15,7 +15,7 @@ u8*    AnimSetGetClip(void* set, s32 index);                   // 0x801AC164
 s32    AnimSetFindClip(void* set, s32 anim);                   // 0x801AC2FC
 void   operator_delete(void* p);                               // 0x801D426C
 s32 TriggerDoAction(void* action, void* a1, void* a2);      // 0x801E0054 (three arguments in the asm)
-u32    AttachedEffects_FindRecord(u8* p, u32 hash);                           // 0x801EC880
+s32    AttachedEffects_FindRecord(u8* p, u32 hash);                           // 0x801EC880
 void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);                            // 0x801ECFA0
 void   ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                         // 0x801C83AC
 void   fn_801C849C(u8* mgr, u8* item);                         // 0x801C849C
@@ -176,7 +176,7 @@ extern "C" void GameEntity_FireTouchTriggers(u8* a, u8* b) {
 // AttachedEffects_ReleaseRecord. When clear is nonzero, zeroes the counter at self+0x9FC.
 extern "C" void CharacterHideQuestGiverEffect(u8* self, s32 clear) {
     u8* table = self + 0x94;
-    s32 idx = (s32)AttachedEffects_FindRecord(table, 0xCC70BCDEu);
+    s32 idx = (s32)(u32)AttachedEffects_FindRecord(table, 0xCC70BCDEu);
     if (idx >= 0) {
         AttachedEffects_ReleaseRecord(table, idx);
     }

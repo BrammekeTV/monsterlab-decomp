@@ -155,7 +155,7 @@ s32   Experiment_GetGrade(void* ray);                                      // 0x
 
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                         // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                         // 0x80209814
 
 u8*   XSpiritDrumSongReader_GetMainEvents(u8* a3);                                          // 0x80220168
 
@@ -581,13 +581,13 @@ void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
     if (soundA != 0 && soundB != 0) {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         *(s32*)(arg0 + 0x12e4) = PlaySound((u32)soundA, 0, 0, 4, 0, 0);
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         *(s32*)(arg0 + 0x12e8) = PlaySound((u32)soundB, 0, 0, 5, 0, 0);
@@ -611,7 +611,7 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
         if (((*e >> 4) & 0xF) == 9) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(e[1] == 2 ? 0xF7544DF9u : 0x3F2E4C43u, 0, 0, 0, 0, 0);
@@ -663,7 +663,7 @@ void* SegmentPath_Delete(void* p, s32 del);                                  // 
 
 void  DrumMotionRecognizer_Construct(u8* p, s32 a);                                      // 0x801FAAE0
 
-void  __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);  // 0x8032F1E8
+void  __construct_array(u8* arr, void (*ctor)(void), void (*dtor)(void*, s32), s32 size, s32 count);  // 0x8032F1E8
 
 extern u8  lbl_8035A950[];        // 0x8035A950 (vtable)
 
@@ -687,7 +687,7 @@ u8* SpiritDrums_Construct(u8* arg0) {
     *(void**)(arg0 + 0x4) = (void*)lbl_8035A950;
     DrumMotionRecognizer_Construct(arg0 + 0x8C, *(s32*)(gScriptCtx + 0x38));
     DrumMotionRecognizer_Construct(arg0 + 0x14C, *(s32*)(gScriptCtx + 0x38));
-    __construct_array(arg0 + 0x20C, (void (*)(void))fn_8010B16C, (void (*)(void))SegmentPath_Delete, 0xC, 4);
+    __construct_array((u8*)(arg0 + 0x20C), (void (*)(void))fn_8010B16C, (void (*)(void*, s32))((void (*)(void))SegmentPath_Delete), 0xC, 4);
     *(s32*)(arg0 + 0x5D4) = 0;
     for (u8* e = arg0 + 0x5D8; e < arg0 + 0x6B8; e += 0x38) {
         *(s32*)(e + 0x8) = 0;
@@ -816,15 +816,15 @@ s32 SpiritDrumsRightGongFocus(void) {
 extern "C" {
 u32   StrLength(const char* s);
 
-u16   MidiFile_GetTrackCount(void* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
+u32   MidiFile_GetTrackCount(u8* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
 
 void XMidiSongReader_Rewind(u8* arg0);                              // 0x8021F8D8
 
-void  fn_8021FB28(void);                                        // 0x8021FB28: returns 0
+s32   fn_8021FB28(void);                                        // 0x8021FB28: returns 0
 
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 
-void  fn_8021FF9C(void* p, void* v);                            // 0x8021FF9C: stores v at +0x18
+void fn_8021FF9C(void*, void*);  // 0x8021FF9C: stores v at +0x18
 
 void* fn_802209CC(void* dst, s32 val, u32 n);                   // 0x802209CC (tail call memset)
 
@@ -846,7 +846,7 @@ void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
     fn_802209CC(arg0 + 0x20, 0, 0x30);
     *(u8**)(arg0 + 0x50) = 0;
     fn_802209CC(flags, 0, 3);
-    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
+    for (i = 0; i < (s32)MidiFile_GetTrackCount((u8*)*(void**)arg0); i++, off += 0x20) {
         if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
             u32 k = 4;
             u32 j;
@@ -904,7 +904,7 @@ void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
 void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
     s32 i;
     s32 off = 0;
-    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
+    for (i = 0; i < (s32)MidiFile_GetTrackCount((u8*)*(void**)arg0); i++, off += 0x20) {
         if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
             u32 k = 4;
             u32 j;
@@ -945,5 +945,51 @@ void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
     }
     XMidiSongReader_Rewind(arg0);
     *(s32*)(arg0 + 0x5070) = 0;
+}
+}
+
+#include "game/fp_convert.h"
+
+extern "C" {
+u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
+
+void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, u32 arg);                          // 0x80220188
+
+extern u8 lbl_80389198[];            // 0x80389198 (vtable)
+
+u8* XMidiSongReader_Construct(u8* arg0, u8* arg1, f32 farg0);  // 0x8021F474
+}
+
+extern "C" {
+// 0x8021FFA4
+// Full player constructor: base constructor (XMidiSongReader_Construct, forwarding arg1/farg0), then
+// initialises the 4 event buffers at +0x5C (stride 0x1004) plus one at +0x406C, and for each
+// track after the first whose flag from XSpiritDrumSongReader_BindTracks is 0 runs fn_8021FF9C.
+u8* XSpiritDrumSongReader_Construct(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
+    u8 flags[0x64];
+    XMidiSongReader_Construct(arg0, arg1, farg0);
+    *(s32*)(arg0 + 0x54) = arg4;
+    u8* buf = arg0 + 0x5C;
+    *(u8**)(arg0 + 0x1C) = lbl_80389198;
+    u8* bufEnd = arg0 + 0x406C;
+    *(s32*)(arg0 + 0x58) = arg3;
+    do {
+        MidiEventList_Init(buf);
+        buf += 0x1004;
+    } while (buf < bufEnd);
+    MidiEventList_Init(bufEnd);
+    *(s32*)(arg0 + 0x5070) = 0;
+    fn_802209CC(flags, 0, 0x64);
+    XSpiritDrumSongReader_BindTracks(arg0, flags, arg2);
+    s32 i = 1;
+    s32 off = 0x20;
+    while (i < (s32)MidiFile_GetTrackCount(*(u8**)(arg0 + 0x0))) {
+        if (flags[i] == 0) {
+            fn_8021FF9C(*(u8**)(arg0 + 0x4) + off, arg0 + 0x406C);
+        }
+        off += 0x20;
+        i++;
+    }
+    return arg0;
 }
 }

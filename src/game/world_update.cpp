@@ -22,7 +22,7 @@ BOOL  EntityRefreshLinks(void* entity);                         // 0x8012CDFC
 s32   WorldGetEntityZone(void* world, void* entity);            // 0x80132458
 BOOL  ZoneIsLoaded(void* world, s32 zone);                      // 0x8012F408
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
-s32   PlaySoundAt(void* sound, int a, const Vec3* pos, int b);  // 0x80209ABC
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 BOOL  ScriptIsPaused(void* script);                             // 0x8000B8A0
 BOOL  ScriptIsStopped(void* script);                            // 0x8000B8AC
 BOOL  EntityIsFrozen(void* entity);                             // 0x801B70E8
@@ -195,7 +195,7 @@ static inline void SpawnDespawnEffect(Character* e) {
     const Vec3* pos = (const Vec3*)((u8*)e + 0x18);
     f32 p[4] = { pos->x, pos->y, pos->z, 0.0f };
     SpawnEffectAt(gParticleEffectMgr, *(u32*)(model + 0x1E4), p, 0);
-    PlaySoundAt(*(void**)(model + 0x1F4), 0, pos, 0);
+    PlaySoundAt((u8*)(*(void**)(model + 0x1F4)), 0, (u8*)pos, 0);
 }
 
 static inline void MarkDespawned(Character* e) {

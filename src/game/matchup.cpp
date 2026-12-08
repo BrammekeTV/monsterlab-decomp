@@ -25,7 +25,7 @@ void   UIWidgetPlayAnim(void* w, u32 anim);                // 0x80199B38
 void   UISetText(void* el, const char* text, s32 a);       // 0x8019EFC8
 void   UISetProgress(void* widget, f32 t);                 // 0x801A3FA0
 void   StatusFlags_Set(u32 button);
-s32   SysSprintf(char* buf, const char* fmt, ...);
+int   SysSprintf(char* buf, const char* fmt, ...);
 void*  EventPost(s32 id, void* target);                    // 0x801F3918
 void   PartInit(PartInstance* p);                          // 0x8021D320
 void   PartDestroy(PartInstance* p, s32 del);              // 0x8021D374
@@ -1733,7 +1733,7 @@ BOOL MatchupTimerIsUp(void) {
 extern "C" {
 void  LimbRelease(u8* p);                                        // 0x8003DCE0
 
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
+void  CharacterSetLimb(u8* p, s32 idx, u8* elem);                   // 0x8004C718
 
 void  OwnedMonster_Reset(u8* p);                                        // 0x8020EDAC
 }

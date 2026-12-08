@@ -19,7 +19,7 @@ void  GameFlowSignal(s32 id, s32 a, s32 b);                       // 0x8000C7F4
 void  fn_80219004(void* p, s32 v);
 void  UnPauseAllExplorationCharacters(void);
 void  fn_8004CE44(void* player);
-void  UIElement_SetVisibleFlag(u32 hash, BOOL on);
+void  UIElement_SetVisibleFlag(u32 hash, u32 on);
 void  UIScreen_PopScreen(u32 hash);
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 BOOL  fn_800E6BD4(void);
@@ -417,7 +417,7 @@ void  RemoteInputUpdate(void* input, f32 dt);            // 0x80020070
 f32   RemoteInputShake(void* input);                     // 0x80020068
 void  ExplorationPromptClear(BOOL animate);            // 0x80016EA0
 void  UIScreen_Push(u32 hash);
-void  UIText_SetString_TextID(u32 hash, s32 textId);
+void  UIText_SetString_TextID(u32 hash, u32 textId);
 void  UIElement_SetColor_Floats(u32 hash, f32 r, f32 g, f32 b, f32 a);
 void  UIElement_SetColor_Ints(u32 hash, int r, int g, int b, int a);
 void  UISlider_SetValue(u32 hash, f32 value);

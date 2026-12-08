@@ -7,54 +7,35 @@ extern "C" {
 }
 #include "engine/math.h"
 
-// Virtual-call signatures used by the slot calls below (vtable slot at +OFF).
-typedef void (*Fn_Pfv)(void* a, const void* b, f32 f);   // (obj+0x3020, table, float)
 typedef void (*Fn_PP)(void* out, void* in);              // slot 0x24: (out, in)
-typedef void (*Fn_OPP)(u8* self, void* a, void* b);      // slot 0x2C: (self, a, b)
-typedef void (*Fn_OP)(u8* self, void* a);                // slot 0x1C: (self, a)
-typedef void (*Fn_Of)(u8* self, f32 f);                  // slot 0x98: (self, f)
 
 extern "C" {
-s32  Experiment_GetGrade(void* ray);
+
 s32  SaveGetQuestLevel(u8* s, u32 quest);
 int  SysSprintf(char* buf, const char* fmt, ...);
 void TextureRelease(void* tex);
-void GameFlowSignal(s32 id, s32 a, s32 b);
+
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);
-void __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);
+void __construct_array(u8* obj, void (*cb)(void), void (*a)(void*, s32), s32 b, s32 c);
 f64  fn_8033F1F4(f64 x);
-f32  fn_8033F1FC(f32 y, f32 x);
+
 s32  fn_80109A0C(void* h);
 s32  IdNameRecord_Reset(void* h);
 u8*  TextureLoadShared(const char* name);
 u8*  SaveGetJournalMessage(u8* s, s32 a, s32 b);
 s32  fn_80222994(u8* s);
 u8*  fn_801483BC(s32 idx);
-void Stitching_Flicker_Update(u8* p, f32 x);
-void* Stitching_FindCamera(void);
-void fn_80146180(void* quat, const Vec3* axis, f32 angle);
 
-s32  fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);
 void fn_801F59A4(u8* a3);
 u8*  fn_801F59B0(u8* p, s32 del);
 
 extern u8* gGameDb;
-extern u8  gScriptCtx[];
+
 extern u8  lbl_804DD140[];
 extern u8* gSaveSystem;
 extern const char* gQuestIconPrefix;
 extern s32 lbl_805FB960;
-extern f32 lbl_80347290[];
-extern f32 lbl_805FE558;
-extern f32 lbl_805FE594;
-extern f32 lbl_805FE598;
-extern f32 lbl_805FE5A8;
 
-extern f32 lbl_80600130;
-
-extern f32 lbl_80600158;
-extern f32 lbl_8060015C;
-extern f32 lbl_80600160;
 extern f32 lbl_80600188;
 extern f32 lbl_8060018C;
 }
@@ -66,62 +47,6 @@ static void DraftTexUnref(u8* tex) {
     s32 rc = *(s32*)(tex + 0x24) - 1;
     *(s32*)(tex + 0x24) = rc;
     if (rc == 0) TextureRelease(tex);
-}
-
-// 0x800CF50C
-// Updates the scene node's transform from a ray-selected offset and posts a flow signal when the
-// accumulated value at +0x8C drops below 0.5.
-void Stitching_UpdateFailure(u8* arg0, f32 farg0) {
-    f32 v[3];     // sp8
-    f32 d[3];     // sp14
-    f32 q[4];     // sp20
-    f32 ax[3];    // sp30
-    u8* obj;
-    u8* obj2;
-    u8* st;
-
-    s32 idx = Experiment_GetGrade(arg0);
-    u8* vt = *(u8**)(arg0 + 0x30F4);
-    (*(Fn_Pfv*)(vt + 0x1C))(arg0 + 0x3020, lbl_80347290, farg0 * lbl_80347290[idx]);
-    v[0] = lbl_805FE558;
-    v[1] = lbl_805FE594;
-    v[2] = lbl_805FE558;
-    ClipRingPoint(d, arg0 + 0x3020);
-    v[0] = v[0] + d[0];
-    v[1] = v[1] + d[1];
-    v[2] = v[2] + d[2];
-
-    obj = *(u8**)(gScriptCtx + 0x4);
-    (*(Fn_OPP*)(*(u8**)obj + 0x2C))(obj, v, d);
-    (*(Fn_OP*)(*(u8**)obj + 0x1C))(obj, v);
-    obj2 = *(u8**)(gScriptCtx + 0x8);
-    (*(Fn_Of*)(*(u8**)obj2 + 0x98))(obj2, lbl_805FE558);
-
-    Stitching_Flicker_Update(arg0 + 0x90, farg0);
-    st = (u8*)Stitching_FindCamera(); /* r3 (arg0) is unused by the callee */
-
-    q[0] = lbl_805FE558;
-    q[1] = lbl_805FE558;
-    q[2] = lbl_805FE558;
-    q[3] = lbl_805FE598;
-    ax[0] = lbl_805FE558;
-    ax[1] = lbl_805FE598;
-    ax[2] = lbl_805FE558;
-    fn_80146180(q, (const Vec3*)ax, *(f32*)(arg0 + 0xA0));
-
-    *(f32*)(st + 0x58) = v[0];
-    *(f32*)(st + 0x5C) = v[1];
-    *(f32*)(st + 0x60) = v[2];
-    *(f32*)(st + 0x64) = q[0];
-    *(f32*)(st + 0x68) = q[1];
-    *(f32*)(st + 0x6C) = q[2];
-    *(f32*)(st + 0x70) = q[3];
-
-    f32 acc = *(f32*)(arg0 + 0x8C) + farg0;
-    *(f32*)(arg0 + 0x8C) = acc;
-    if (acc < lbl_805FE5A8) {
-        GameFlowSignal((s32)0x88C6E941u, 0, 0);
-    }
 }
 
 // 0x8011EAC4
@@ -217,7 +142,7 @@ void RecipesBook_Close(u8* arg0) {
 void fn_801F5830(void) {
     u8* b = lbl_804DD140;
 
-    __construct_array(b, (void (*)(void))fn_801F59A4, 0, 4, 0xA);
+    __construct_array(b, (void (*)(void))fn_801F59A4, (void (*)(void*, s32))0, 4, 0xA);
 
     *(s32*)(b + 0x28) = -1;
     *(s32*)(b + 0x30) = 0;
@@ -266,50 +191,6 @@ void fn_801F5830(void) {
     lbl_805FB960 = -1;
     *(u8*)(b + 0x1E4B8 + 0x94) = 0;
     *(s32*)(b + 0x1E4B8 + 0x98) = 0;
-}
-
-// 0x801F6EC4
-// Projects the axis at +0xA8..+0xB0 onto the surface normal from fn_801F72F0 and, when it is
-// not too steep, stores the resulting angle at +0xA0 (flag at +0xA4).
-void PlanarTiltDetector_Update(u8* arg0) {
-    f32 v[3];
-    u8 flag = 0;
-    v[0] = lbl_80600130;
-    v[1] = lbl_80600130;
-    v[2] = lbl_80600130;
-    if (fn_801F72F0(arg0, v, (s8*)&flag) != 0) {
-        if (flag != 0) {
-            *(u8*)(arg0 + 0xA4) = 0;
-            return;
-        }
-        f32 a8 = *(f32*)(arg0 + 0xA8);
-        f32 ac = *(f32*)(arg0 + 0xAC);
-        f32 b0 = *(f32*)(arg0 + 0xB0);
-        f32 d = (b0 * v[2]) + ((a8 * v[0]) + (ac * v[1]));
-        if (d > lbl_80600158) {
-            *(u8*)(arg0 + 0xA4) = 0;
-            return;
-        }
-        f32 w0 = v[0] - (a8 * d);
-        f32 w1 = v[1] - (ac * d);
-        f32 w2 = v[2] - (b0 * d);
-        f32 l2 = (w2 * w2) + ((w0 * w0) + (w1 * w1));
-        if (lbl_80600130 == l2) {
-            v[0] = lbl_80600130;
-            v[1] = lbl_80600130;
-            v[2] = lbl_80600130;
-        } else {
-            f32 r = 1.0f / sqrtf(l2);
-            v[0] = w0 * r;
-            v[1] = w1 * r;
-            v[2] = w2 * r;
-        }
-        *(u8*)(arg0 + 0xA4) = 1;
-        f32 y = (v[2] * *(f32*)(arg0 + 0xBC)) + ((v[0] * *(f32*)(arg0 + 0xB4)) + (v[1] * *(f32*)(arg0 + 0xB8)));
-        f32 x = (v[2] * *(f32*)(arg0 + 0x98)) + ((v[0] * *(f32*)(arg0 + 0x90)) + (v[1] * *(f32*)(arg0 + 0x94)));
-        f32 ang = fn_8033F1FC(y, x);
-        *(f32*)(arg0 + 0xA0) = lbl_80600160 * (lbl_8060015C * ang);
-    }
 }
 
 // 0x801F72F0

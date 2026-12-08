@@ -15,8 +15,6 @@ extern "C" {
 
 void  GameSetNextMode(s32 mode);
 
-void* Lab_GetHudConfig(void);
-
 void  fn_801B4160(u8* p);  // 0x801B4160
 s32   WaypointRef_IsValid(u8* key);
 void* MemAllocCounted(s32 n);
@@ -108,11 +106,6 @@ void fn_801ED554(u8* arg0, u8* arg1) {
     *(u16*)(arg0 + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
     arg0[1] = gDefaultNodeRef[1];
     arg0[0] = gDefaultNodeRef[0];
-}
-
-// 0x80074C10
-void LoadExperiment(void) {
-    LoadLevel(*(u32*)((u8*)Lab_GetHudConfig() + 0x4));
 }
 
 // 0x80120FD8

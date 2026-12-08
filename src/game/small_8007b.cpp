@@ -16,7 +16,7 @@ void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, in
 void  PropPlayAnim(void* prop, int a, int b, BOOL once);                // 0x80069350
 void  ExperimentBase_Reset(u8* p);                                               // 0x80070460
 s32   fn_8021F9B8(u8* p);                                               // 0x8021F9B8
-u8    XSpiritDrumSongReader_IsFinished(u8* p);                                               // 0x8022015C
+u32   XSpiritDrumSongReader_IsFinished(u8* p);                                               // 0x8022015C
 void  SpiritDrumsMidi_Update(u8* p, f32 v);                                        // 0x800773CC
 u8*   PathCamera_GetPosition(u8* a3, u8* a4);                                      // 0x800D8F70
 void  PathCamera_SetTimeScale(u8* a3, f32 f1);                                      // 0x800D9180

@@ -14,7 +14,7 @@ s32   NANDClose(u8* buf);                                      // 0x80266E24
 void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
 void  fn_801EF070(u8* obj, s32 v);                               // 0x801EF070
-void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                        // 0x801EF6E8
+void* Heap_AllocAligned(u8* obj, u32 a, u32 v);                        // 0x801EF6E8
 void  DWC_SetConnectionClosedCallback(void* fn, s32 arg);                            // 0x802E9C94
 void  DWC_SetUserSendCallback(void* fn);                                     // 0x802F7A2C
 void  DWC_SetUserRecvCallback(void* fn);                                     // 0x802F7A4C

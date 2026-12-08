@@ -30,8 +30,8 @@ extern "C" u32 fn_801B62C8(u8* a3) {
 
 // 0x801B3938
 // Returns the word at +0x64.
-extern "C" s32 fn_801B3938(u8* a3) {
-    return *(s32*)(a3 + 0x64);
+extern "C" u8* fn_801B3938(u8* a3) {
+    return *(u8**)(a3 + 0x64);
 }
 
 // 0x801B6ACC

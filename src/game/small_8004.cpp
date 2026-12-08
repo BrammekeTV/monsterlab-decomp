@@ -19,7 +19,7 @@ u8* ChargeCallback_Delete(u8* p, s32 del);                              // 0x802
 void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
 void  PtrListAddUnique(u8* p, u8* q);                                // 0x801B3310
 u8*   fn_801B3308(void);                                        // 0x801B3308
-void  DebugMenu_FormatLabel(u8*, s32);                                    // 0x801B4308
+void  DebugMenu_FormatLabel(u8*, const char*);                                    // 0x801B4308
 
 extern u8  gInputLock[];   // 0x8047C7D8
 extern u8  lbl_803585A0[];   // 0x803585A0 (vtable)
@@ -159,7 +159,7 @@ void CombatOMatic_NumberItemText(u8* p) {
     char buf[0x40];
     u8* o = *(u8**)(p + 0xd4);
     SysSprintf(buf, lbl_805F85B4, *(s32*)(o + 4));
-    DebugMenu_FormatLabel(p, (s32)(uintptr_t)buf);
+    DebugMenu_FormatLabel(p, (const char*)((s32)(uintptr_t)buf));
 }
 
 // 0x80044098

@@ -26,7 +26,6 @@ void  fn_80140B30(void);                                        // 0x80140B30
 void  RenderObjectWorld_Construct(u8* p);                                       // 0x801DA81C
 void  fn_801DB160(u8* p);                                       // 0x801DB160
 void  fn_801E7E28(void* p);                                     // 0x801E7E28
-s32   AttachedEffects_FindRecord(u8* p, u32 hash);                             // 0x801EC880
 
 void  StatusFlags_Set(u32 button);                                  // 0x801F5724
 void  fn_801F5814(s32 a);                                       // 0x801F5814
@@ -52,59 +51,7 @@ extern u8*   gSaveSystem;        // 0x805FBBE0 (save block pointer)
 extern "C++" u32 Net_IsUiScreenPushed(void);    // 0x80141C38 (C++ linkage, small_8014.cpp)
 extern "C++" s32 gZoneResourceSize;   // 0x805FB94C
 
-// Marks the object's body (+4) as moved: sets the four dirty flags at +0x20.
-static inline void MarkMoved(u8* obj) {
-    u8* body = *(u8**)(obj + 4);
-    *(u32*)(body + 0x20) |= 0x8000;
-    body = *(u8**)(obj + 4);
-    *(u32*)(body + 0x20) |= 0x10000000;
-    body = *(u8**)(obj + 4);
-    *(u32*)(body + 0x20) |= 0x4000;
-    body = *(u8**)(obj + 4);
-    *(u32*)(body + 0x20) |= 0x10000000;
-}
-
 extern "C" {
-
-// 0x800CD9F0
-// Lays out a 3x3 grid of child objects (obj+4..) around the position at pos: spacing comes from
-// the first child's +0x264/+0x26C, which are filled for every child from the distance to its
-// 0xC8026704 marker (x2).
-void Stitching_TileGrid_Layout(u8* obj, f32* pos) {
-    s32 i;
-    for (i = 0; i < 9; i++) {
-        u8* c = *(u8**)(obj + 4 + i * 4);
-        *(f32*)(c + 0x264) = 0.0f;
-        *(f32*)(c + 0x268) = 0.0f;
-        *(f32*)(c + 0x26C) = 0.0f;
-        s32 idx = AttachedEffects_FindRecord(c + 0x94, 0xC8026704u);
-        if (idx > -1) {
-            u8* base = *(u8**)(c + 4);
-            u8* rec = *(u8**)(c + 0x98) + idx * 0xC8;
-            f32 dx = *(f32*)(rec + 0x5C) - *(f32*)(base + 0x0);
-            f32 dz = *(f32*)(rec + 0x64) - *(f32*)(base + 0x8);
-            *(f32*)(c + 0x264) = dx * 2.0f;
-            *(f32*)(c + 0x26C) = dz * 2.0f;
-            *(f32*)(c + 0x268) = 0.0f;
-        }
-    }
-    u8* first = *(u8**)(obj + 4);
-    f32 stepX = *(f32*)(first + 0x264);
-    f32 stepZ = *(f32*)(first + 0x26C);
-    s32 row;
-    for (row = 0; row < 3; row++) {
-        s32 col;
-        for (col = 0; col < 3; col++) {
-            u8* c = *(u8**)(obj + 4 + (row + col * 3) * 4);
-            u8* p = *(u8**)(c + 4);
-            *(f32*)(p + 0x0) = pos[0] + (f32)(row - 1) * stepX;
-            *(f32*)(p + 0x4) = pos[1] + 0.0f;
-            *(f32*)(p + 0x8) = pos[2] + (f32)(col - 1) * stepZ;
-            MarkMoved(c);
-            *(u8**)(obj + 0x28 + row * 0xC + col * 4) = c;
-        }
-    }
-}
 
 // 0x8013006C
 // Tears down the loaded world: frees the zone resources, the two owned objects (+0x1B0, +0x1BC),

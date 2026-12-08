@@ -149,7 +149,7 @@ BOOL BattleCommitAction(u8* battle, s32 side) {
 
 extern "C" {
 s32  PartGetMaxHealth(PartInstance* p);                   // 0x8021F168
-s32  PartGetCurrentHealth(const PartInstance* p);         // 0x8021EF68
+s32  PartGetCurrentHealth(u8* p);         // 0x8021EF68
 s8   PartGetQuality(const PartInstance* p);               // 0x8021EF60
 s8   PartGetMadness(const PartInstance* p);               // 0x8021EF80
 s8   fn_8021EFB0(const PartInstance* p);
@@ -193,7 +193,7 @@ void LimbStatusInit(u8** field, PartInstance** part) {
         st[4] = PartGetQuality(p);
         st[8] = p->enhancement;
         st[9] = p->defect;
-        st[0] = PartGetCurrentHealth(p);
+        st[0] = PartGetCurrentHealth((u8*)p);
         st[2] = PartGetMadness(p);
         st[5] = fn_8021EFB0(p);
         return;
@@ -851,7 +851,7 @@ void BattleAdvance(u8* b) {
 // ---------------------------------------------------------------- deciding a round
 
 extern "C" {
-s32  SysSprintf(char* buf, const char* fmt, ...);        // 0x80142EFC
+int  SysSprintf(char* buf, const char* fmt, ...);        // 0x80142EFC
 s32  BattleLogAdd(void* log, const char* text);          // 0x802207A0
 u8*  DamageRecordInit(u8* r);                            // 0x8021605C
 void  TargetListInit(void* t);                            // 0x802161DC

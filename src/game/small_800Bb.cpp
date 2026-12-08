@@ -15,7 +15,7 @@ void ExperimentBase_UpdateHints(u8* arg0, f32 dt);                              
 void  ArmWrestleMechArm_UpdateMotion(u8* child, f32 delta);                                // 0x800B82E0
 void  ArmWrestleMechArm_Reset(u8* p);                                               // 0x800B8180
 BOOL  fn_801B50B0(void* unused, u8* obj);                               // 0x801B50B0
-u32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
+s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                     // 0x801EC880
 s32   Experiment_GetGrade(void* ray);                                          // 0x80070458
 u32   RandomU32(void);                                                  // 0x80143460
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d); // 0x801BA190
@@ -178,7 +178,7 @@ void* ArmWrestleHand_Construct(void* obj, s32 a, void* params, s32 b) {
 // 0x800B7B08
 // Looks up a handle for the sub-block at +0x94 with AttachedEffects_FindRecord and stores it at +0x26C, with a at +0x270.
 void ArmWrestleHand_Init(u8* p, s32 a, u32 hash) {
-    *(s32*)(p + 0x26c) = (s32)AttachedEffects_FindRecord(p + 0x94, hash);
+    *(s32*)(p + 0x26c) = (s32)(u32)AttachedEffects_FindRecord(p + 0x94, hash);
     *(s32*)(p + 0x270) = a;
 }
 

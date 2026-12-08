@@ -35,7 +35,7 @@ void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                    // 0x800359
 void UIParticleEffect_SetVisible(u8* obj, s32 a1);                                   // 0x801A8654
 
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 extern u8  gScriptCtx[];            // 0x803C4298
 extern u8  lbl_805FAFC4;              // 0x805FAFC4
@@ -75,7 +75,7 @@ extern "C" {
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

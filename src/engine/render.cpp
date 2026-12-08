@@ -45,7 +45,7 @@ void  Palette_Convert(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x8
 
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
-u8*   Image_Lock(u8* p, s32 a);                                      // 0x8015A340
+u8*   Image_Lock(u8* p);                                      // 0x8015A340
 
 void  fn_8015A5A4(u8* p, s32 a);                                      // 0x8015A5A4
 
@@ -807,7 +807,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
     fn_8015A5A4(tex, fmt);
     *(u8*)(tex + 0xB) = (u8)(*(u8*)(tex + 0xB) | 1);
     stride = 0;
-    u8* pal = Image_Lock(tex, 2);
+    u8* pal = Image_Lock(tex);
     Palette_Convert(pal, 6, palette, 3, 0x10);
     Image_Unlock(tex, 1);
     u8* dst = fn_8015A210(tex, 0, &stride, 6);
@@ -2547,5 +2547,302 @@ void Rend_NextDisplayList(void) {
     sRendDLBytesLeft = 0;
     sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
     sRendDLBalance -= 1;
+}
+}
+
+// 0x8015A340
+// Returns the word at +0x1C. Before that, when the byte at +0xD is not 0, sets bit 0x4 of the byte at +0xB;
+// when it is 0 the function returns 0 and leaves the flags alone.
+extern "C" u8* Image_Lock(u8* a3) {
+    if (*(u8*)(a3 + 0xD) == 0) {
+        return 0;
+    }
+    *(u8*)(a3 + 0xB) |= 0x4;
+    return *(u8**)(a3 + 0x1C);
+}
+
+#include "revolution.h"   // OSSemaphore, GXWGFifo, GXGetGPStatus, VIFlush, VISetNextFrameBuffer
+
+extern "C" {
+void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E6D0
+
+void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E74C
+
+extern u8   gTexParamEntries[];         // 0x803765A0 (7-byte texture/copy config entries)
+
+extern s32  lbl_805F9218;           // 0x805F9218
+
+extern u8   gShadowDepthTest;           // 0x805F9231
+
+extern u8   gShadowDepthWrite;           // 0x805F9232
+
+extern s32  lbl_805FB518;           // 0x805FB518 (frame counter)
+
+extern "C" s32  lbl_805FB51C;           // 0x805FB51C
+}
+
+extern "C++" void  RendQueue_PushType1(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7);   // 0x8015E654
+
+extern "C" {
+void   Vec3SetZero(Vec3* out);                                   // 0x800531A8
+
+s32    Rend_EnableBlend(void);                                        // 0x80044C0C
+
+void   Rend_SetBlendSrcAlphaInvSrcAlpha(void);                                        // 0x8010AAE0
+
+void   Rend_SetTex0Wrap(u32 a, u32 b);                                // 0x8010AB0C
+
+void   GX_EnableCopyFilter(void);                                        // 0x8010AB70
+
+void   Rend_SetDepthFunc(u32 n);                                       // 0x80148770
+
+void   Vec4SetOnes(f32* out);                                    // 0x8014879C
+
+void   Vec4SetZero(f32* out);                                    // 0x801487B4
+
+void   fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);   // 0x801487CC
+
+void   GX_SetClearColor(f32* v);                                // 0x80148D94
+
+void   fn_80149094(Vec3* out);                                   // 0x80149094
+
+void   RendSetLight(s32 idx, Vec3* a, Vec3* b, f32 x, f32 y);   // 0x801490AC
+
+void   RendSetLightColor(s32 idx, f32* color);                   // 0x8014930C
+
+void   GX_LoadXFVec3(s32 idx, const Vec3* v);                      // 0x80149428
+
+void   fn_80149464(s32 idx, s32 a, s32 b);                       // 0x80149464
+
+void   Rend_ClearShadowMaskBit(s32 idx);                                     // 0x80149468
+
+void   Rend_LoadIdentityPostTexMtx(void);                                        // 0x801494B4
+
+void   Rend_SetTex0Filter(s32 a, s32 b);                                // 0x8014950C
+
+void   Fog_Disable(void);                                        // 0x801514F0
+
+void   RendSetFog(const f32* v, f32 a, f32 b);                  // 0x8015150C
+
+void   GX_SetShadowFlag4(void);                                        // 0x80149540
+
+void   GX_ResendVertexDesc(void);                                        // 0x80149594
+
+void   Rend_SetAlphaTest(s32 a, s32 b);                         // 0x8014970C
+
+void   GX_SetCopyFilter(s32 a);                                       // 0x80149744
+
+void   fn_8014977C(f32 v);                                       // 0x8014977C
+
+void   Rend_EnableColorAlphaWrite(void);                                        // 0x80149780
+
+void   fn_801497AC(void);                                        // 0x801497AC
+
+void   fn_801497B0(f32 v);                                       // 0x801497B0
+
+void   ShadowDepthTest_Enable(void);                                        // 0x80154294
+
+void   ShadowDepthWrite_Enable(void);                                        // 0x80154318
+
+void   fn_8015428C(s32 a);                                       // 0x8015428C
+
+void   fn_80154290(void);                                       // 0x80154290
+
+void   fn_80154974(void);                                        // 0x80154974
+
+void   Rend_LoadIdentityMatrix(void);                                        // 0x80155D70
+
+void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
+
+void   fn_80156894(s32 i);                                       // 0x80156894
+}
+
+extern OSSemaphore gVideoDrawDone;  // 0x8040AE30
+
+extern "C" {
+s32   OSWaitSemaphore(OSSemaphore* sem);
+
+s32   fn_80244950(void);                                            // 0x80244950
+
+s32   fn_8024B358(void);                                            // 0x8024B358
+
+extern u8   gRendThreadState[];       // 0x805FB594 (render thread state)
+
+// Writes one BP register load (0x61 command + 32-bit value) to the write-gather pipe.
+static inline void BPWrite(u32 v) {
+    GXWGFifo._u8 = 0x61;
+    GXWGFifo._u32 = v;
+}
+
+// Closes the current display list, submits it to the render thread and starts the next one.
+static void RendCycleDL(void) {
+    RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+    s32 left = 0x24000 - sRendDLFlushedEnd;
+    if (left != 0) {
+        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, left);
+    }
+    if (sRendDeferSubmit != 0) {
+        sRendDeferCount += 1;
+    } else {
+        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14), sRendKeepDLs == 0);
+    }
+    sRendRecording = 0;
+    sRendDLCursor = NULL;
+    sRendDLCapacity = 0;
+    sRendDLFlushedEnd = 0;
+    sRendDLBytesLeft = 0;
+    if (sRendKeepDLs != 0) sRendKeptDLCount += 1;
+    s32 next = sRendCurDL + 1;
+    sRendCurDL = next;
+    if (next >= 0x11) sRendCurDL = 0;
+}
+}
+
+extern "C" {
+// 0x8014855C
+// Resets the GX render state to the engine defaults: colours, lights, projection, per-channel
+// state and the fixed pipeline switches.
+void RendSetDefaultState(void) {
+    f32 clear[4], white[4];
+    f32 c0[4], c1[4], c2[4], c3[4], c4[4], c5[4];
+    Vec3 zero, unit, a, b, c;
+    f32 identity[4];
+
+    Rend_SetDepthFunc(3);
+    Vec4SetOnes(clear);
+    Vec4SetZero(white);
+    f32* w0 = fn_80148D70(c0, white);
+    f32* x0 = fn_80148D70(c1, clear);
+    f32* x1 = fn_80148D70(c2, clear);
+    f32* x2 = fn_80148D70(c3, clear);
+    fn_801487CC(x2, x1, x0, w0);
+    GX_SetClearColor((f32*)(fn_80148D70(c4, white)));
+    for (s32 i = 0; i < 8; i++) fn_80156894(i);
+    Rend_LoadIdentityMatrix();
+    fn_80154974();
+    Rend_SetOrthoProjection(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
+    Vec3SetZero(&zero);
+    fn_80149094(&unit);
+    for (s32 i = 0; i < 4; i++) {
+        Vec3Assign(&a, &zero);
+        Vec3Assign(&b, &zero);
+        RendSetLight(i, (Vec3*)(&b), (Vec3*)(&a), 0.0f, 0.0f);
+        RendSetLightColor(i, (f32*)(fn_80148D70(c5, clear)));
+        Vec3Assign(&c, &unit);
+        GX_LoadXFVec3(i, &c);
+        fn_80149464(i, 0, 0);
+        Rend_ClearShadowMaskBit(i);
+    }
+    Rend_LoadIdentityPostTexMtx();
+    Rend_SetTex0Filter(1, 1);
+    Rend_SetTex0Wrap(1, 1);
+    Vec4SetOnes(identity);
+    RendSetFog(identity, 0.0f, 1.0f);
+    GX_SetShadowFlag4();
+    ShadowDepthTest_Enable();
+    Rend_EnableBlend();
+    GX_EnableCopyFilter();
+    Fog_Disable();
+    GX_ResendVertexDesc();
+    Rend_SetAlphaTest(6, 8);
+    Rend_SetBlendSrcAlphaInvSrcAlpha();
+    ShadowDepthWrite_Enable();
+    GX_SetCopyFilter(2);
+    fn_8015428C(1);
+    fn_80154290();
+    fn_8014977C(0.0f);
+    Rend_EnableColorAlphaWrite();
+    fn_801497AC();
+    fn_801497B0(1.0f);
+}
+
+// 0x801508AC
+// End of frame: emits the PE finish/token BP writes, flushes the last display list, then starts
+// a fresh display list that holds the XFB copy for this frame buffer and hands both off.
+void RendEndFrame(void) {
+    s32 parity = lbl_805FB518 & 1;
+    if (gShadowDepthTest == 0) {
+        gShadowDepthTest = 1;
+        BPWrite(0xFE000011u);
+        BPWrite((u32)(gShadowDepthWrite << 4) | 0x40000001u);
+    }
+    gShadowDepthWrite = 1;
+    if (gShadowDepthTest != 0) {
+        BPWrite(0xFE000011u);
+        BPWrite(0x40000011u);
+    }
+    BPWrite(0xFE000018u);
+    BPWrite(0x41000018u);
+    BPWrite(0xFE00000Eu);
+    BPWrite(0x40000006u);
+    RendCycleDL();
+    RendQueue_PushType1(0, (u32)parity, 0, 0, 0);  // r3 = gRendThreadState (unused by callee)
+    if (sRendDeferSubmit != 0 && RendHasFreeDL() == 0 && sRendDeferSubmit != 0) {
+        RendThreadSync();
+        s32 head = sRendDeferHead;
+        s32 pending = sRendDeferCount;
+        while (pending > 0) {
+            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), sRendKeepDLs == 0);
+            head = sRendDeferHead + 1;
+            sRendDeferHead = head;
+            if (head >= 0x11) {
+                sRendDeferHead = 0;
+                head = 0;
+            }
+            pending = sRendDeferCount - 1;
+            sRendDeferCount = pending;
+        }
+        sRendDeferSubmit = 0;
+        sRendDeferHead = 0;
+        sRendDeferCount = 0;
+    }
+    RendWaitFreeDL();
+    RendDLBegin((RendDL*)(sRendDLs + sRendCurDL * 0x94), (RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14));
+    sRendRecording = 1;
+    sRendDLCapacity = 0x24000;
+    sRendDLFlushedEnd = 0x24000;
+    sRendDLBytesLeft = 0;
+    sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94));
+    sRendDLBalance -= 1;
+    void* fb = VideoGetFrameBuffer(&gVideo, parity);
+    s32 w = VideoGetWidth(&gVideo);
+    s32 h = VideoGetHeight(&gVideo);
+    BPWrite(((u32)(lbl_805FB504 << 2) | 0x41000000u) | 0x4B8u);
+    BPWrite(0x4000001Fu);
+    BPWrite((u32)((lbl_805FB500 | 0x40) & 0x1F) | 0x43000000u);
+    u8* t = gTexParamEntries + lbl_805F9218 * 7;
+    BPWrite((u32)t[0] | ((u32)t[1] << 6) | ((u32)t[2] << 12) | ((u32)t[3] << 18) | 0x53000000u);
+    BPWrite((u32)t[4] | ((u32)t[5] << 6) | ((u32)t[6] << 12) | 0x54000000u);
+    BPWrite(0x49000000u);
+    BPWrite((u32)((h - 1) << 10) | ((u32)(w - 1) | 0x4A000000u));
+    BPWrite((u32)(((uintptr_t)fb >> 5) & 0xFFFFFF) | 0x4B000000u);
+    BPWrite((u32)(w >> 4) | 0x4D000000u);
+    BPWrite(0x52004003u);
+    RendCycleDL();
+    RendQueue_PushType2(NULL, parity, 0, 0, 0);  // asm value arg is stale r7
+    RendQueue_PushType3(NULL, lbl_805FB518, 0, 0, 0);  // asm value arg is stale r7
+    lbl_805FB51C = 0;
+    lbl_805FB518 += 1;
+}
+
+// 0x8015D5A4
+// Presents the next frame: runs the queued render command, waits for the GPU to go idle and
+// flips the frame buffer.
+void VideoGX_PresentFrame(void) {
+    void* fb = gFrameBuffers[lbl_805FB518 & 1];
+    RendQueue_PushType3(gRendThreadState, lbl_805FB518, 0, 0, 0);  // r5 = &gFrameBuffers (unused); r6/r7 stale
+    lbl_805FB518 += 1;
+    GXSetZMode(1, 3, 1);
+    GXSetColorUpdate(1);
+    GXCopyDisp(fb, 1);
+    fn_8024B358();
+    OSWaitSemaphore(&gVideoDrawDone);
+    u8 overhi, underlow, readIdle, cmdIdle, brkpt;
+    do {
+        GXGetGPStatus(&overhi, &underlow, &readIdle, &cmdIdle, &brkpt);
+    } while (!readIdle || !cmdIdle);
+    VISetNextFrameBuffer(fb);
+    VIFlush();
+    fn_80244950();
 }
 }

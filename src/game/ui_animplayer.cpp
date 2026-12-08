@@ -46,7 +46,7 @@ extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to UIAnimTrack_Fi
 extern "C" {
 s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2);              // 0x801AA85C
 
-void  fn_801AB3CC(u8* arg, u8* owner, s32 flag);              // 0x801AB3CC
+s32   fn_801AB3CC(u8* arg, u8* owner, s32 flag);              // 0x801AB3CC
 
 void UIAnimPlayer_Free(void* h);  // 0x801ABC50
 }

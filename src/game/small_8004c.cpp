@@ -18,7 +18,7 @@ u8* Entity_Dynamic_Delete(u8* arg0, s32 arg1);                              // 0
 void  CharacterBase_Release(u8* p);                                       // 0x80053558
 void  Fighter_Delete(u8* p, s32 del);                              // 0x8020E59C
 void  Entity_Enemy_UpdateGroundContact(u8* p);                                       // 0x8005E11C
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);                  // 0x8004C718
+void  CharacterSetLimb(u8* p, s32 idx, u8* elem);                  // 0x8004C718
 void  OwnedMonster_Copy(u8* p, u8* b);                                // 0x8020ECB0
 void  LimbStatusInit(u8** field, PartInstance** part);          // 0x80214A58
 s32   PartGetCurrentHealth(u8* p);                              // 0x8021EF68
@@ -167,7 +167,7 @@ void fn_8004BDD0(u8* p) {
 void CharacterSetLimbPart(u8* p, s32 idx, void* elem) {
     u8* table = *(u8**)(p + 0xc4c);
     u8* obj = *(u8**)(table + idx * 4);
-    CharacterSetLimb(p, idx, obj);
+    CharacterSetLimb(p, idx, (u8*)obj);
     *(void**)obj = elem;
     if (elem != NULL) LimbStatusInit((u8**)(obj + 0x28), (PartInstance**)obj);
 }

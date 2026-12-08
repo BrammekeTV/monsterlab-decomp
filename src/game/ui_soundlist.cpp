@@ -25,9 +25,9 @@ u32         UISoundList_GetSoundByIndex(void* obj, s32 index);                  
 
 void*       MemAllocCounted(s32 n);                                  // 0x801D40E0
 
-void*       AudioListeners_Reset(void* v);                                // 0x80209814
+u8*         AudioListeners_Reset(u8* v);                                // 0x80209814
 
-s32         PlaySoundAt(void* sound, int a, const void* pos, int b); // 0x80209ABC
+s32         PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b); // 0x80209ABC
 
 // Screen-set debug strings (gUIStringBlock table: +0x40, +0x238, +0x530, +0x674, +0x708, +0x73c).
 extern const char gUIStringBlock[];
@@ -67,10 +67,10 @@ static void UISoundList_Play(u32 listHash, u32 entryHash, int flag) {
     }
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
-    PlaySoundAt((void*)(intptr_t)sound, 0, NULL, flag);
+    PlaySoundAt((u8*)((void*)(intptr_t)sound), 0, NULL, flag);
 }
 }
 
@@ -118,10 +118,10 @@ void UISoundList_PlayRandomSfx(u32 a0) {
     }
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
-    PlaySoundAt(snd, 0, NULL, 0);
+    PlaySoundAt((u8*)snd, 0, NULL, 0);
 }
 
 // 0x80194D04
@@ -152,10 +152,10 @@ void UISoundList_PlayRandomVoiceSfx(u32 a0) {
     }
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
-    PlaySoundAt(snd, 0, NULL, 2);
+    PlaySoundAt((u8*)snd, 0, NULL, 2);
 }
 
 // 0x8019ADFC

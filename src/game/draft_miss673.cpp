@@ -12,17 +12,9 @@ void  UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
 void* ExperimentHud_FindWidget(void);                                         // 0x80070F4C
-void  ReactorFastener_GetLocatorPos(f32* out, u8* obj);                            // 0x80097BCC
+
 s32   FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);              // 0x8016195C
 void  FrameFx_RequestStop(u8* p, s32 h);                                 // 0x80162990
-f64   fn_8033F1F4(f64 x);                                        // 0x8033F1F4 (MSL acos)
-
-extern f32 lbl_805FDB28;   // 0x805FDB28
-extern f32 lbl_805FDB38;   // 0x805FDB38
-extern f32 lbl_805FDB64;   // 0x805FDB64
-extern f32 lbl_805FDB78;   // 0x805FDB78
-
-extern f32 lbl_805FDB84;   // 0x805FDB84
 
 extern f32 lbl_805FDD18;   // 0x805FDD18
 
@@ -39,55 +31,7 @@ extern u8  gFrameFx[];  // 0x8040E5F0 (frame effects object)
 
 static const u32 kHashAstralRiftMeter = 0xEB3D5086u;  // "astral_rift_meter"
 
-// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
-static inline f32 SqrtGuard(f32 v) {
-    return v <= 0.0f ? 0.0f : sqrtf(v);
-}
-
 extern "C" {
-
-// 0x800964AC
-// Returns the live candidate (slot list at +0x9C, count at +0x1B4) whose direction from ReactorFastener_GetLocatorPos is
-// closest to straight up (smallest angle); skips +0x1D8 and, when mode != 0, +0x1DC.
-u8* ReactorLeak_FindTopFastener(u8* p, s32 mode) {
-    f32 zero = lbl_805FDB28;
-    f32 one = lbl_805FDB64;
-    f32 upX = zero;
-    f32 upY = one;
-    f32 best = lbl_805FDB78;
-    u8* found = NULL;
-    for (s32 i = 0; i < *(s32*)(p + 0x1B4); i++) {
-        u8* cand = *(u8**)(p + i * 4 + 0x9C);
-        s32 ok = 0;
-        if (*(u8*)(cand + 0x26E) != 0 && *(u8*)(cand + 0x26C) > 0 && cand != *(u8**)(p + 0x1D8)) {
-            ok = 1;
-        }
-        if (mode != 0 && cand == *(u8**)(p + 0x1DC)) ok = 0;
-        if (ok != 0) {
-            f32 v[3];
-            ReactorFastener_GetLocatorPos(v, cand);
-            f32 dot = v[2] * upX + (v[0] * upX + v[1] * upY);
-            f32 lenA = SqrtGuard(v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]));
-            f32 sq = upX * upX;
-            f32 lenB = SqrtGuard(sq + (sq + upY * upY));
-            f32 prod = lenA * lenB;
-            f32 ang;
-            if (prod <= zero) {
-                ang = zero;
-            } else {
-                f32 c = dot / prod;
-                if (c < lbl_805FDB38) c = lbl_805FDB38;
-                else if (c > one) c = one;
-                ang = lbl_805FDB84 * (f32)fn_8033F1F4((f64)c);
-            }
-            if (ang < best) {
-                found = cand;
-                best = ang;
-            }
-        }
-    }
-    return found;
-}
 
 // 0x8009CE40
 // Timer/meter update for the experiment station: +0x3EC is a countdown (negative = idle), +0x3E8 the meter.

@@ -8,7 +8,7 @@ definition reads, or a return value that travels differently (float, struct, 64-
 more parameters is harmless and only counted (-v lists them).
 Usage: python tools/check_protos.py [-v] [names...]   (exit code 1 if conflicts are found)
 """
-import os, re, sys
+import bisect, os, re, sys
 from collections import defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,9 +21,12 @@ DECL = re.compile(
     re.M)
 
 
+COMMENT = re.compile(r"""(?P<str>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|//[^\n]*|/\*.*?\*/""", re.S)
+
+
 def strip_comments(s):
-    s = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), s, flags=re.S)
-    return re.sub(r'//[^\n]*', '', s)
+    # one pass, so that a `/*` inside a line comment or a string does not start a block comment
+    return COMMENT.sub(lambda m: m.group('str') or re.sub(r'[^\n]', ' ', m.group(0)), s)
 
 
 def linkage_map(s):
@@ -42,11 +45,34 @@ def linkage_map(s):
     return spans
 
 
+BRACE = re.compile(r"""(?P<c>extern\s+"C(?:\+\+)?"\s*\{)|(?P<str>"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|"""
+                   r"""\bnamespace\b(?P<ns>[\s\w:]*)\{|(?P<open>\{)|(?P<close>\})""")
+
+
+def scopes(s):
+    """[(offset, prefix, nested)] at every brace: `prefix` names the enclosing namespaces (None inside an
+    anonymous one), `nested` is True inside a function or class body."""
+    out, stack = [(0, '', False)], []
+    for m in BRACE.finditer(s):
+        if m.group('str'):
+            continue
+        if m.group('close'):
+            if stack:
+                stack.pop()
+        else:
+            stack.append(('body', '') if m.group('open') else
+                         ('c', '') if m.group('c') else ('ns', m.group('ns').strip()))
+        names = [n for k, n in stack if k == 'ns']
+        prefix = None if '' in names else ''.join(n + '::' for n in names)
+        out.append((m.end(), prefix, any(k == 'body' for k, _ in stack)))
+    return out
+
+
 def norm_ret(r):
     r = re.sub(r'\b(extern|static|inline)\b', '', r)
     r = re.sub(r'\s+', ' ', r).strip().replace(' *', '*')
     # Same ABI class on every target: all pointers; 32-bit integers (signedness is only semantic).
-    if r.endswith('*'):
+    if r.endswith('*') or r == 'HWND':
         return 'ptr'
     return {'BOOL': 'int32', 'int': 'int32', 's32': 'int32', 'u32': 'int32', 'ScriptValue': 'intptr'}.get(r, r)
 
@@ -75,6 +101,8 @@ def scan():
                 raw = open(path, encoding='utf-8', errors='replace').read()
                 s = strip_comments(raw)
                 spans = linkage_map(s)
+                where = scopes(s)
+                starts = [w[0] for w in where]
                 c_names = set()   # declared extern "C" earlier in this file: later redeclarations keep C linkage
                 for m in DECL.finditer(s):
                     name = m.group('name')
@@ -87,12 +115,17 @@ def scan():
                     # skip statements like `x = foo(a);` / calls: require a return type token
                     if not re.match(r'^[A-Za-z_]', ret):
                         continue
+                    # Names with internal linkage (anonymous namespace), class members and local variables
+                    # (`std::lock_guard<M> lk(m);`) are not the file-scope function of the same name.
+                    _, prefix, nested = where[bisect.bisect_right(starts, m.start('name')) - 1]
+                    if prefix is None or (nested and 'extern' not in m.group('pre')):
+                        continue
                     line = s.count('\n', 0, m.start('name')) + 1
                     explicit = '"C"' in m.group('pre') or 'extern "C"' in s[max(0, m.start() - 12):m.start()] or \
                         any(a <= m.start() < b for a, b in spans) or name in c_names
                     if explicit:
                         c_names.add(name)
-                    sigs[name].append((ret, count_params(m.group('args')), explicit,
+                    sigs[prefix + name].append((ret, count_params(m.group('args')), explicit,
                                        os.path.relpath(path, ROOT).replace(os.sep, '/'), line,
                                        m.group('end') == '{'))
     return sigs

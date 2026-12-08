@@ -25,7 +25,7 @@ void*  EventPost(s32 id, void* sender);                               // 0x801F3
 const char* GetText(s32 id);                                          // 0x801401FC
 void   LimbPlayReaction(void* limb, u8* reaction, BOOL special);      // 0x8004F398
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);        // 0x80209E70
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, s32 b); // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b); // 0x80209ABC
 void   ReactionBuildHit(void* round, u8* out, s32 side);              // 0x80214F5C
 s32    RoundGetAttacker(void* round);                                 // 0x80214F48
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
@@ -49,7 +49,7 @@ s32 fn_801EB5B0(u8* arg0, u8* arg1);                                            
 s32    AttachedEffects_FindRecord(u8* p, u32 hash);                                  // 0x801EC880
 BOOL   NetDriver_IsServerOrOffline(void);                                             // 0x801F5220
 u32    Spawn_801F38F8(u8* a3);                                           // 0x801F38F8
-void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                          // 0x80209814
 void   SoundVoiceHandle_Release(s32 handle);                                       // 0x8020A398
 BOOL   FighterPartIsBroken(u8** slot);                                        // 0x80212E28
 s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
@@ -77,7 +77,7 @@ typedef void (*CamSetRetFn)(u8*, f32);
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

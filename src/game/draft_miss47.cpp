@@ -12,7 +12,7 @@ extern "C" {
 extern "C" {
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // 0x801D6814
 
-s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b); // 0x80209ABC
+s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b); // 0x80209ABC
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 int    SysSprintf(char* buf, const char* fmt, ...);
@@ -148,7 +148,7 @@ void Impact_PlaySoundAndEffect(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
     }
     s32 idx = (slot == 0xF) ? 0 : slot;
     if (*(u8*)(arg0 + 0x57) != 0) {
-        PlaySoundAt(*(void**)(arg0 + idx * 4 + 0x90), arg2, arg2 != NULL ? NULL : arg3, 0);
+        PlaySoundAt((u8*)(*(void**)(arg0 + idx * 4 + 0x90)), (s32)arg2, (u8*)(arg2 != NULL ? NULL : arg3), 0);
     }
     f32 pos[4];
     pos[0] = arg3[0];

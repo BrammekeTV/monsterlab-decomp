@@ -14,10 +14,8 @@ extern "C" {
 
 struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 
-typedef u8*  (*GetCCFn)(void*);                                  // object vtable +0xCC
-
 typedef void (*UIVisFn)(void*, s32);                             // element vtable (+0x138): 0x2C show, 0x30 hide
-typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);       // element vtable (+0x138) +0x2C with a mode and floats
+
 typedef s32  (*ShapeFn)(u8*, u8*);
 
 extern "C" {
@@ -34,69 +32,24 @@ void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
 void   UIPlayAnim(void* el, u32 anim);                           // 0x8019BE40
-void   Vec3Assign(Vec3* out, const Vec3* v);                     // 0x80053354
-void   Vec3SetZero(Vec3* out);                                   // 0x800531A8
-s32    WorldGetPhase(void* world);                               // 0x800D83A8
+
 void   PropPlayFx(void* prop, u32 key);                         // 0x801254F8
 BOOL   SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);   // 0x801C81D8
-s32    PlaySound(u32 hash, void* owner, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70 (owner: entity or 0)
-s32    PlaySoundAt(void* sound, int a, const void* pos, int b);  // 0x80209ABC
+
+s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 u32    fn_8003F858(void);                                        // 0x8003F858
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
-u32    Rend_EnableBlend(void);                                        // 0x80044C0C
+
 void   CombatHud_ResetSelection(void);                                        // 0x80046F5C
 
 void   Prop_SetState(u8* prop, u32 state, f32 t);                  // 0x800699E4
 void   Prop_Kill(u8* prop);                                    // 0x80069EEC
-s32    fn_800D5800(u8* p);                                       // 0x800D5800
-void   Rend_SetBlendSrcAlphaInvSrcAlpha(void);                                        // 0x8010AAE0
-void   Rend_SetTex0Wrap(s32 a, s32 b);                                // 0x8010AB0C
-void   GX_EnableCopyFilter(void);                                        // 0x8010AB70
+
 void   PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);            // 0x801225F4
 s32    Debris_AddVolume(u8* collider);                                // 0x80124824 (adds the collider volume to gDebrisVolumeUnit)
 BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
 
-void   Rend_SetDepthFunc(s32 n);                                       // 0x80148770
-void   Vec4SetOnes(f32* out);                                    // 0x8014879C
-void   Vec4SetZero(f32* out);                                    // 0x801487B4
-void   fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);   // 0x801487CC
-f32*   fn_80148D70(f32* dst, const f32* src);                    // 0x80148D70 (copies 4 floats, returns dst)
-void   GX_SetClearColor(const f32* v);                                // 0x80148D94
-void   fn_80149094(Vec3* out);                                   // 0x80149094
-void   RendSetLight(s32 idx, const Vec3* a, const Vec3* b, f32 x, f32 y);   // 0x801490AC
-void   RendSetLightColor(s32 idx, const f32* color);                   // 0x8014930C
-void   GX_LoadXFVec3(s32 idx, const Vec3* v);                      // 0x80149428
-void   fn_80149464(s32 idx, s32 a, s32 b);                       // 0x80149464
-void   Rend_ClearShadowMaskBit(s32 idx);                                     // 0x80149468
-void   Rend_LoadIdentityPostTexMtx(void);                                        // 0x801494B4
-void   Rend_SetTex0Filter(s32 a, s32 b);                                // 0x8014950C
-void   Fog_Disable(void);                                        // 0x801514F0
-void   RendSetFog(const f32* v, f32 a, f32 b);                  // 0x8015150C
-void   GX_SetShadowFlag4(void);                                        // 0x80149540
-void   GX_ResendVertexDesc(void);                                        // 0x80149594
-void   Rend_SetAlphaTest(s32 a, s32 b);                         // 0x8014970C
-void   GX_SetCopyFilter(s32 a);                                       // 0x80149744
-void   fn_8014977C(f32 v);                                       // 0x8014977C
-void   Rend_EnableColorAlphaWrite(void);                                        // 0x80149780
-void   fn_801497AC(void);                                        // 0x801497AC
-void   fn_801497B0(f32 v);                                       // 0x801497B0
-void   ShadowDepthTest_Enable(void);                                        // 0x80154294
-void   ShadowDepthWrite_Enable(void);                                        // 0x80154318
-void   fn_8015428C(s32 a);                                       // 0x8015428C
-void   fn_80154290(void);                                       // 0x80154290
-void   fn_80154974(void);                                        // 0x80154974
-void   Rend_LoadIdentityMatrix(void);                                        // 0x80155D70
-void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 0x801566E8
-void   fn_80156894(s32 i);                                       // 0x80156894
-
-void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
-void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
-void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                           // 0x8019AA10
-s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
-u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
-u8*    fn_801B3308(void);                                        // 0x801B3308
-void   PtrArray_Remove(u8* p, u32 key);                              // 0x801B3378
 void   fn_801B154C(u8* group, u32 key, ShapeFn fn, u8* arg);     // 0x801B154C
 
 void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
@@ -105,11 +58,8 @@ void*  MemAllocCounted(s32 n);                                       // 0x801D40
 
 void   EffectRows_FreeAllItems(void* p);                                     // 0x801ED130
 
-void*  AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                     // 0x80209814
 void   SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
-
-s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
-s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
 
 }
 
@@ -123,12 +73,7 @@ extern f32  gDebrisVolume;               // 0x805FB2E0
 extern f32  gDebrisVolumeUnit;           // 0x805FB2DC
 extern u8*  gDebrisEffect;               // 0x805FB2E4
 
-extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
-
-extern u8   gWorldState[];               // 0x803E6D00 (first word points to the world block)
-extern const char gUIStrCursorNotDefined[];        // 0x80381318 (log: cursor not defined)
-extern const char gUIStringBlock[];        // 0x80381868 (UI script log strings)
 
 extern const u32  gBattleHudAnimHashes[];        // 0x80358A08 (HUD animation hashes)
 extern const u32  gSelectionHudNotReadyEvents[];        // 0x805F85E8 (UI events sent while an action is not ready)
@@ -154,7 +99,7 @@ static const u32 kHashBase = 0xF62113D5u;   // "Base"
 static void EnsureSoundContext(void) {
     if (gVoiceSfxHandle == NULL) {
         void* p = MemAllocCounted(1);
-        if (p != NULL) p = AudioListeners_Reset(p);
+        if (p != NULL) p = (void*)AudioListeners_Reset((u8*)p);
         gVoiceSfxHandle = p;
     }
 }
@@ -243,7 +188,7 @@ BOOL PropIncrementState(void* prop) {
     u32 fx = *(u32*)(def + 0xB4);
     if (fx != 0) PropPlayFx(p, fx);
     EnsureSoundContext();
-    PlaySoundAt(*(void**)(def + 0xB8), 0, *(u8**)(p + 4), 0);
+    PlaySoundAt((u8*)(*(void**)(def + 0xB8)), 0, (u8*)(*(u8**)(p + 4)), 0);
     s8 effectDuration = *(s8*)(def + 0xC0);
     if (effectDuration > 0) PropBlast_Trigger(p, *(u8**)(p + 4), 0, effectDuration);
     u8* emitter = *(u8**)(p + 0xA8);
@@ -279,45 +224,6 @@ BOOL PropIncrementState(void* prop) {
     *(f32*)(p + 0x158) = *(f32*)(*(u8**)(p + 0x9C) + 0x24);
     ScopedLockDtor(&lock, -1);
     return 1;
-}
-
-// 0x800F5294
-// Footstep sound for a character: finds the sound for the standing part's material (and the world's
-// ground type), then plays it, positioned on the object except during phase 6.
-void PlayFootStepSound(void* a0) {
-    u8* obj = (u8*)a0;
-    u8* state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
-    if (*(u8**)(state + 0x24) == NULL) return;
-
-    state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
-    u8* slot = *(u8**)(state + 0x24);
-    PartDef def;
-    PartDbGetDef(&def, gGameDb, ***(s32***)(slot + 4));
-    if (def.unk34 == 0xD) return;
-    u32 material = (u32)def.unk3C;
-
-    s32 ground = fn_80216754(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
-        u8* ch = *(u8**)(*(u8**)(state + 0x24) + 0x1C);
-        if (ch != NULL) ch -= 0xC48;
-        u8* link = *(u8**)(ch + 0xA00);
-        if (link != NULL) {
-            s32 g = fn_800D5800(link);
-            if (g != -1) ground = g;
-        }
-    }
-    if (*(s32*)((u8*)gGameDb + 0x10) != 1) return;
-    if (ground == -1) return;
-
-    u32 sound = (u32)GameDbFindFootstepSound(gGameDb, (s32)material, ground);
-    if (WorldGetPhase(gGame + 0xD5F0) == 6) {
-        EnsureSoundContext();
-        PlaySound(sound, NULL, 0, 0, 0, 0);
-        return;
-    }
-    EnsureSoundContext();
-    PlaySound(sound, obj, 0, 0, 0, 0);
 }
 
 // 0x801254F8
@@ -370,138 +276,6 @@ void PropPlayFx(void* prop, u32 key) {
         u8* at = *(u8**)(p + 4);
         f32 pos[4] = { *(f32*)(at + 0), *(f32*)(at + 4), *(f32*)(at + 8), 0.0f };
         SpawnEffectAtPos(gParticleEffectMgr, effect, pos, NULL);
-    }
-}
-
-// 0x8014855C
-// Resets the GX render state to the engine defaults: colours, lights, projection, per-channel
-// state and the fixed pipeline switches.
-void RendSetDefaultState(void) {
-    f32 clear[4], white[4];
-    f32 c0[4], c1[4], c2[4], c3[4], c4[4], c5[4];
-    Vec3 zero, unit, a, b, c;
-    f32 identity[4];
-
-    Rend_SetDepthFunc(3);
-    Vec4SetOnes(clear);
-    Vec4SetZero(white);
-    f32* w0 = fn_80148D70(c0, white);
-    f32* x0 = fn_80148D70(c1, clear);
-    f32* x1 = fn_80148D70(c2, clear);
-    f32* x2 = fn_80148D70(c3, clear);
-    fn_801487CC(x2, x1, x0, w0);
-    GX_SetClearColor(fn_80148D70(c4, white));
-    for (s32 i = 0; i < 8; i++) fn_80156894(i);
-    Rend_LoadIdentityMatrix();
-    fn_80154974();
-    Rend_SetOrthoProjection(-1.0f, 1.0f, -1.0f, 1.0f, 1.0f, 100.0f);
-    Vec3SetZero(&zero);
-    fn_80149094(&unit);
-    for (s32 i = 0; i < 4; i++) {
-        Vec3Assign(&a, &zero);
-        Vec3Assign(&b, &zero);
-        RendSetLight(i, &b, &a, 0.0f, 0.0f);
-        RendSetLightColor(i, fn_80148D70(c5, clear));
-        Vec3Assign(&c, &unit);
-        GX_LoadXFVec3(i, &c);
-        fn_80149464(i, 0, 0);
-        Rend_ClearShadowMaskBit(i);
-    }
-    Rend_LoadIdentityPostTexMtx();
-    Rend_SetTex0Filter(1, 1);
-    Rend_SetTex0Wrap(1, 1);
-    Vec4SetOnes(identity);
-    RendSetFog(identity, 0.0f, 1.0f);
-    GX_SetShadowFlag4();
-    ShadowDepthTest_Enable();
-    Rend_EnableBlend();
-    GX_EnableCopyFilter();
-    Fog_Disable();
-    GX_ResendVertexDesc();
-    Rend_SetAlphaTest(6, 8);
-    Rend_SetBlendSrcAlphaInvSrcAlpha();
-    ShadowDepthWrite_Enable();
-    GX_SetCopyFilter(2);
-    fn_8015428C(1);
-    fn_80154290();
-    fn_8014977C(0.0f);
-    Rend_EnableColorAlphaWrite();
-    fn_801497AC();
-    fn_801497B0(1.0f);
-}
-
-// 0x8018DCA4
-// Removes the UI cursor: when a cursor screen is set (+0x7C) its three widgets are reset (two get a
-// zero tint, the third is hidden), the cursor key (+0x78) is removed from the list and the cursor
-// screen is hidden and cleared. Logs when the cursor screen is gone.
-void ScreenSetsFlush(void* sets) {
-    u8* s = (u8*)sets;
-    if (*(u8**)(s + 0x7C) == NULL) return;
-
-    u8* w = fn_8019BF64(*(u8**)(s + 0x7C), 0x0517EA02);
-    if (w != NULL) {
-        fn_8019BC80(w, 0);
-        *(f32*)(w + 0x80) = 0.0f;
-        *(f32*)(w + 0x84) = 0.0f;
-        *(f32*)(w + 0x88) = 0.0f;
-        *(f32*)(w + 0x8C) = 0.0f;
-        (*(UIColorFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 0x20, 0.0f, 0.0f, 0.0f, 0.003921569f);
-    }
-    w = fn_8019BF64(*(u8**)(s + 0x7C), 0x9C1EBBB8);
-    if (w != NULL) {
-        fn_8019BC80(w, 0);
-        *(f32*)(w + 0x80) = 0.0f;
-        *(f32*)(w + 0x84) = 0.0f;
-        *(f32*)(w + 0x88) = 0.0f;
-        *(f32*)(w + 0x8C) = 0.0f;
-        (*(UIColorFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 0x20, 0.0f, 0.0f, 0.0f, 0.003921569f);
-    }
-    w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918);
-    if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
-
-    if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
-    u8* cursor = *(u8**)(s + 0x7C);
-    if (cursor != NULL) {
-        (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
-        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), *(u32*)(s + 0x78));
-    } else {
-        UILogDebugf(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
-    }
-    *(u8**)(s + 0x7C) = NULL;
-}
-
-// 0x8018F2BC
-// Script callback: enables or disables the activation grid of the current screen's active widget.
-// Logs when there is no active screen set, no screen widgets or the widget has no grid (+0x144).
-void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
-    if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        UIDebugLog(gUIStringBlock + 0x40);
-        return;
-    }
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    u8* el;
-    if (set == NULL) {
-        UILogDebugf(gUIStringBlock + 0x40);
-        el = NULL;
-    } else {
-        s32 count = *(s32*)(set + 0x60);
-        if (count <= 0) {
-            UILogDebugf(gUIStringBlock + 0x14C);
-            el = NULL;
-        } else {
-            el = *(u8**)(set + count * 4 + 0x3C);
-            if (el == NULL) {
-                UIDebugLog(gUIStringBlock + 0x170);
-                el = NULL;
-            }
-        }
-    }
-    if (el != NULL) {
-        if (*(u8**)(el + 0x144) == NULL) {
-            UILogDebugf(gUIStringBlock + 0x190);
-            return;
-        }
-        UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
     }
 }
 

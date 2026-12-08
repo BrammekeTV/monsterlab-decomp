@@ -13,7 +13,7 @@ u8*     fn_80146FD8(u8* p, s32 a);                                   // 0x80146F
 u8*     fn_80147150(u8* p, s32 a);                                   // 0x80147150 (base dtor)
 u8*     AccelerometerMotionRecognizer_Delete(u8* p, s32 del);                                 // 0x801FA82C (deleting dtor)
 s32     EventPacket_SizeForType(s32 idx);                                        // 0x801F5294
-void    fn_801F5E3C(void* a, const void* b, s32 c);                  // 0x801F5E3C (leaf in src/leaf, takes args here)
+s32     fn_801F5E3C(void);                  // 0x801F5E3C (leaf in src/leaf, takes args here)
 void*   EventPost(s32 id, void* sender);                             // 0x801F3918
 void    BufferFree(void* data);                                      // 0x801D4980
 void*   World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
@@ -40,7 +40,7 @@ extern "C" {
 // 0x801F2BCC
 // Starts the setup call with the 0x18-byte object and the string, then clears three counters.
 void EventQueue_Init(void) {
-    fn_801F5E3C(lbl_804DD168, gStrNetErrorManager, 1);
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(lbl_804DD168, gStrNetErrorManager, 1);
     gEventQueueCount = 0;
     lbl_805FB954 = 0;
     lbl_805FB958 = 0;

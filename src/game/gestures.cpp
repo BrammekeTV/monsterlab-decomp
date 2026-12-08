@@ -84,7 +84,7 @@ extern f32 lbl_80600150;
 
 extern f32 lbl_80600154;
 
-s32 fn_801F72F0(u8* arg0, f32* arg1, u8* arg2);                           // 0x801F72F0
+s32 fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);                           // 0x801F72F0
 
 f64 fn_8033F1F4(f64 x);                                                   // 0x8033F1F4 (MSL acos)
 }
@@ -318,7 +318,7 @@ void TiltDetector_Update(u8* arg0) {
     v[2] = 0.0f;
     v[1] = 0.0f;
     v[0] = 0.0f;
-    if (fn_801F72F0(arg0, v, &flag) != 0) {
+    if (fn_801F72F0(arg0, v, (s8*)(&flag)) != 0) {
         if (flag != 0) {
             *(u8*)(arg0 + 0xA4) = 0;
             return;
@@ -1105,6 +1105,62 @@ void DrumMotionRecognizer_Recognize(u8* arg0) {
             }
             *(u8*)(arg0 + 0x90) = flag;
         }
+    }
+}
+}
+
+extern "C" {
+f32  fn_8033F1FC(f32 y, f32 x);
+
+extern f32 lbl_80600158;
+
+extern f32 lbl_8060015C;
+
+extern f32 lbl_80600160;
+}
+
+extern "C" {
+// 0x801F6EC4
+// Projects the axis at +0xA8..+0xB0 onto the surface normal from fn_801F72F0 and, when it is
+// not too steep, stores the resulting angle at +0xA0 (flag at +0xA4).
+void PlanarTiltDetector_Update(u8* arg0) {
+    f32 v[3];
+    u8 flag = 0;
+    v[0] = lbl_80600130;
+    v[1] = lbl_80600130;
+    v[2] = lbl_80600130;
+    if (fn_801F72F0(arg0, v, (s8*)&flag) != 0) {
+        if (flag != 0) {
+            *(u8*)(arg0 + 0xA4) = 0;
+            return;
+        }
+        f32 a8 = *(f32*)(arg0 + 0xA8);
+        f32 ac = *(f32*)(arg0 + 0xAC);
+        f32 b0 = *(f32*)(arg0 + 0xB0);
+        f32 d = (b0 * v[2]) + ((a8 * v[0]) + (ac * v[1]));
+        if (d > lbl_80600158) {
+            *(u8*)(arg0 + 0xA4) = 0;
+            return;
+        }
+        f32 w0 = v[0] - (a8 * d);
+        f32 w1 = v[1] - (ac * d);
+        f32 w2 = v[2] - (b0 * d);
+        f32 l2 = (w2 * w2) + ((w0 * w0) + (w1 * w1));
+        if (lbl_80600130 == l2) {
+            v[0] = lbl_80600130;
+            v[1] = lbl_80600130;
+            v[2] = lbl_80600130;
+        } else {
+            f32 r = 1.0f / sqrtf(l2);
+            v[0] = w0 * r;
+            v[1] = w1 * r;
+            v[2] = w2 * r;
+        }
+        *(u8*)(arg0 + 0xA4) = 1;
+        f32 y = (v[2] * *(f32*)(arg0 + 0xBC)) + ((v[0] * *(f32*)(arg0 + 0xB4)) + (v[1] * *(f32*)(arg0 + 0xB8)));
+        f32 x = (v[2] * *(f32*)(arg0 + 0x98)) + ((v[0] * *(f32*)(arg0 + 0x90)) + (v[1] * *(f32*)(arg0 + 0x94)));
+        f32 ang = fn_8033F1FC(y, x);
+        *(f32*)(arg0 + 0xA0) = lbl_80600160 * (lbl_8060015C * ang);
     }
 }
 }

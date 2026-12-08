@@ -30,14 +30,12 @@ extern void* gVictoryShotHiddenUI[];
 
 extern "C" {
 
-void NodeRef_GetPosition(f32* out, u8* a1);
-
 void fn_8004CEE8(void*);
 void fn_800D8114(u8* world);
 u8* fn_800D85CC(u8* arg0, s32 arg1);
 void ConversationHud_ShowInfo(s32 flag);
 void fn_801214E4(void* p);
-s32 fn_801B9E7C(u8* a3);
+void fn_801B9E7C(u8* a3);
 s32 fn_801BA4A0(u8* a3);
 void fn_801BDA0C(void* a0);
 void fn_801E839C(u8* p);
@@ -54,22 +52,6 @@ s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 void FaderSetTargetColour(f32 a0, f32 a1, f32 a2);
 
 s32 TriggerDoAction(void* action, void* a1, void* a2);
-
-// 0x800ECA30
-s32 WithinRangeOf(void* a0, u32 a1, f32 a2) {
-    f32 v[3];
-    u8* pos;
-    f32 dx;
-    f32 dy;
-    f32 dz;
-
-    NodeRef_GetPosition(v, (u8*)(uintptr_t)a1);
-    pos = *(u8**)((u8*)a0 + 0x4);
-    dx = *(f32*)(pos + 0x0) - v[0];
-    dy = *(f32*)(pos + 0x4) - v[1];
-    dz = *(f32*)(pos + 0x8) - v[2];
-    return ((dx * dx + dy * dy) + dz * dz) <= (a2 * a2);
-}
 
 // 0x801E1BBC
 void fSetResultRegister(f32 a0) {
