@@ -1,0 +1,55 @@
+# naming_71: names from reading the code/asm (old new  # evidence)
+fn_802B2E50 sdpu_build_attrib_seq  # writes a 0x35/0x36 sequence header then 3 bytes per attribute id, or the full range when none are given
+fn_802B3020 sdpu_build_attrib_entry  # writes 0x09 + attribute id, then the type/size descriptor and the value
+fn_802B32B0 sdpu_extract_uid_seq  # parses a UUID sequence from a request; called by the service search handlers
+fn_802B3600 sdpu_extract_attr_seq  # parses an attribute id/range sequence from a request; called by the attribute request handlers
+fn_802B3850 sdpu_get_len_from_type  # jump table on the size index: 1, 2, 4, 8, 16 or a following 8/16/32-bit length
+fn_802B3920 sdpu_is_base_uuid  # compares bytes 4..15 with the Bluetooth base UUID table; called by add_attr
+fn_802B3A00 sdpu_compare_uuid_arrays  # compares two UUIDs of length 2, 4 or 16, widening the shorter one
+fn_802B3C74 sdpu_compare_uuid_with_attr  # compares a UUID structure with a UUID attribute; called by SDP_FindServiceUUIDInDb
+SDP_802B3D04 sdpu_sort_attr_list  # orders the 16-bit attribute filter list of a discovery database; called by SDP_InitDiscoveryDb
+fn_802E4DA0 DWC_Printf  # flag argument selects a "DWC_INFO     :"-style prefix, then vprintf/OSReport; called by every DWC debug message
+fn_802EB75C DWCi_QR2Startup  # logs "QR2 is already set up." or calls qr2_init_socketA with the DWC QR2 callbacks and registers the other three
+fn_802EA064 DWCi_GT2Startup  # logs "gt2Socket is already made." or calls gt2CreateSocket, gt2Listen and sets the unrecognized-message callback
+fn_802F63AC DWCi_QR2ServerKeyCallback  # passed to qr2_init_socketA; logs "QR2, Received ServerKeyReq : keyID %d - %d"
+Stub_802F65E0 DWCi_QR2PlayerKeyCallback  # empty; player-key slot of the qr2_init_socketA arguments
+Stub_802F65E4 DWCi_QR2TeamKeyCallback  # empty; team-key slot of the qr2_init_socketA arguments
+fn_802F65E8 DWCi_QR2KeyListCallback  # passed to qr2_init_socketA; logs "QR2, Received KeyListReq : keytype %d"
+Stub_802F66D8 DWCi_QR2CountCallback  # count slot of the qr2_init_socketA arguments
+fn_802F66E0 DWCi_QR2AddErrorCallback  # passed to qr2_init_socketA; logs "QR2 Failed query addition to master server %d"
+fn_802F6748 DWCi_QR2PublicAddrCallback  # registered with qr2_register_publicaddress_callback; logs "Got my query IP ... & port"
+fn_802F67B4 DWCi_QR2NatnegCallback  # registered with qr2_register_natneg_callback; logs "Got NN request, cookie = %x."
+fn_802F68A0 DWCi_QR2ClientMsgCallback  # registered with qr2_register_clientmessage_callback
+fn_802EB4BC DWCi_GT2SocketErrorCallback  # passed to gt2CreateSocket; logs "Socket fatal error! (%d)" and sets the DWC error
+fn_802ECBF4 DWCi_GT2ConnectAttemptCallback  # passed to gt2Listen; accepts or rejects with gt2Accept / gt2Reject
+fn_802ECA80 DWCi_GT2UnrecognizedMessageCallback  # stored in the socket's unrecognized-message slot by DWCi_GT2Startup
+fn_802F6A5C DWCi_NNProgressCallback  # only logs "NN, Got state update: %d"
+fn_802E77A8 DWCi_FriendHandleGPError  # logs "Friend, GP error %d"
+fn_802E78D0 DWCi_FriendHandlePersError  # logs "Friend, persistent error %d"
+fn_802E8610 DWCi_LoginHandleGPError  # logs "Login, GP error %d"
+fn_802EA480 DWCi_MainHandleGPError  # logs "Main, GP error %d"
+fn_802EA5F8 DWCi_MainHandleGT2Error  # logs "Main, GT2 error %d"; called after gt2CreateSocket
+fn_802F5074 DWCi_MatchHandleGPError  # logs "Match, GP error %d", sets the DWC error and closes matching
+fn_802F51C8 DWCi_MatchHandleSBError  # logs "Match, SB error %d"
+fn_802F5340 DWCi_MatchHandleQR2Error  # logs "Match, QR2 error %d"; called after qr2_init_socketA
+fn_802F5508 DWCi_MatchHandleNNError  # logs "Match, NN error %d"
+fn_802F564C DWCi_MatchHandleGT2Error  # logs "Match, GT2 error %d"
+fn_802F600C DWCi_EvaluateServers  # reads dwc_pid / dwc_eval of each browsed server, logs "Deleted server [%d] (eval point is %d)."
+fn_802F61F4 DWCi_RandomizeServers  # weighted pick by dwc_eval, logs "Server[%d] is selected (%d/100: rand %d)"
+fn_802F3E10 DWCi_SendMatchSynPacket  # logs "Sent SYN %d packet to aid %d."
+fn_802ED500 DWCi_ProcessMatchSynPacket  # logs "Received SYN %d packet from aid %d." and answers with DWCi_SendMatchSynPacket
+fn_802F463C DWCi_SendCancelMatchSynCommand  # logs "Sent CANCEL SYN %d command to %u."
+fn_802EEDC8 DWCi_SendGPBuddyMsgCommand  # formats a GPCM/MAT buddy message, logs "<GP> SEND-0x%02x -> ..."
+fn_802EF00C DWCi_SendSBMsgCommand  # builds an SBCM message, logs "<SB> SEND-0x%02x -> ..."
+fn_802ED320 DWCi_MatchGPRecvBuddyMsgCallback  # logs "<GP> RECV-0x%02x <- ... [pid=%u]" for a received match command
+fn_802E6B7C DWCi_GPRecvBuddyRequestCallback  # logs "Received buddy request from %u"
+fn_802E6C0C DWCi_GPRecvBuddyAuthCallback  # logs "Received buddy authenticated message from %u."
+fn_802E6C90 DWCi_GPRecvBuddyStatusCallback  # logs "RECV update friend status. p:%d"
+fn_8031309C qr2_register_natneg_callback  # stores the callback at +0xA0 of the given or current qr2 record; first of three in qr2.c order
+fn_803130B0 qr2_register_clientmessage_callback  # stores the callback at +0xA4
+fn_803130C4 qr2_register_publicaddress_callback  # stores the callback at +0xA8
+fn_8030EAA8 gt2CreateSocket  # calls gti2CreateSocket with a zero extra argument; first in gt2Main.c order
+fn_8030EB40 gt2Listen  # tail-calls gti2Listen; between gt2Think and the accept thunk
+SetObj_20_803122F4 gti2Listen  # stores the connect-attempt callback at +0x20 of the socket; target of gt2Listen
+Thunk_gti2AcceptConnection_8030EB44 gt2Accept  # thunk to gti2AcceptConnection; used by the connect-attempt callbacks
+Thunk_gti2RejectConnection_8030EB48 gt2Reject  # thunk to gti2RejectConnection

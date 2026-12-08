@@ -1,0 +1,73 @@
+# naming_68: names from reading the code/asm (old new  # evidence)
+fn_80293AC8 btm_discovery_db_init  # clears the btm_cb discovery block (0x1020 bytes) and calls SDP_InitDiscoveryDb; called from btu_init_core
+fn_80293B40 btm_discovery_db_reset  # stops the discovery timer, fires the pending callback, then re-inits the discovery block; called from btm_db_reset
+fn_80294200 BTM_IsInquiryActive  # returns btm_cb inquiry-active byte (+0x1848), the one BTM_CancelInquiry tests
+fn_802946EC BTM_InqDbFirst  # returns the first in-use entry of the 12-entry inquiry database
+bta_802947A4 BTM_InqDbNext  # from an entry pointer, returns the next in-use inquiry database entry (or the first for NULL)
+fn_802948E0 BTM_ClearInqDb  # refuses while inquiry is active, clears all entries or the one matching the address
+fn_802949B0 btm_inq_db_reset  # stops inquiry and name timers, fails the pending inquiry/name callbacks; called from btm_db_reset
+Stub_80294B48 btm_inq_db_init  # first call of btm_init, same order as the BTE source (empty in this build)
+fn_80294B4C btm_inq_find_bdaddr  # looks an address up in the per-inquiry address list and adds it when absent
+fn_80294C28 btm_inq_db_new  # takes a free inquiry database entry or evicts the oldest, copies the address in
+fn_80295030 btm_process_inq_results  # inquiry result event handler: per response calls btm_inq_find_bdaddr and btm_inq_db_new
+fn_802954FC btm_process_remote_name  # stops the name timer, copies up to 248 name bytes and calls the name callback
+fn_80295654 btm_inq_rmt_name_failed  # name timer expiry: btm_process_remote_name and btm_sec_rmt_name_request_complete with status 0x1F
+fn_80295694 btm_init  # zeroes btm_cb (0x27C4) then calls the inquiry, ACL, security, SCO and device inits
+fn_8028FD30 btm_acl_init  # called second from btm_init; sets the ACL default link supervision timeout 0x7D00
+fn_80298448 btm_sec_init  # called from btm_init with the security mode; stores it and fills the connecting address with 0xFF
+fn_80296384 btm_sco_init  # called from btm_init; sets the SCO disconnect reason to 0xFFFF and copies the default eSCO parameters
+fn_80292140 btm_dev_init  # called last from btm_init; copies the default device class and sets device-control defaults
+fn_802956F0 BTM_PmRegister  # registers or removes a power-manager callback slot in btm_cb (mask bits 2 and 4), returns the slot id
+btm_8029597C BTM_ReadPowerMode  # finds the ACL link by address and returns its power-mode state byte
+fn_80295A34 btm_pm_reset  # clears the power-manager registration and pending link, notifies the pending callback
+fn_80295AAC btm_pm_sm_alloc  # zeroes the 0x22-byte power-mode record of one ACL link; called from ACL creation
+fn_80295AFC btm_pm_compare_modes  # merges two power-mode requests; only called by btm_pm_get_set_mode
+fn_80295D18 btm_pm_get_set_mode  # picks the resulting mode over all registered requests; called by btm_pm_snd_md_req
+fn_802960AC btm_pm_proc_cmd_status  # command-status handler for the pending power-mode command, notifies the registered callback
+fn_8029615C btm_pm_proc_mode_change  # mode change event: maps handle to ACL index, updates the link state, resends pending requests
+fn_8028FD4C btm_handle_to_acl_index  # returns the index of the in-use ACL link with the given HCI handle, 4 when none
+fn_802970D4 BTM_GetNumScoLinks  # counts SCO links whose state is between 2 and 6
+fn_80296910 btm_sco_connected  # stores the status as SCO disconnect reason, moves the matching SCO link to connected or reports failure
+fn_80296AB0 BTM_RemoveSco  # by SCO index: frees an unconnected link or sends HCI disconnect (reason 0x13)
+fn_80296B68 btm_remove_sco_links  # calls BTM_RemoveSco for each SCO link to the given address
+fn_80296BEC btm_sco_removed  # disconnection handler by handle: stores the reason, frees the SCO link and calls its callback
+fn_80296D00 btm_sco_acl_removed  # frees SCO links to the address (or all) when the ACL link goes down
+fn_80296DB8 BTM_ChangeEScoLinkParms  # connected SCO index only (else 6): change_conn_type for SCO links, setup_esco_conn for eSCO
+fn_80297064 btm_is_sco_active  # true when a connected SCO link has the given handle
+fn_80297134 btm_is_sco_active_by_bdaddr  # true when a connected SCO link has the given address
+fn_802971BC BTM_SecRegister  # copies the six security callbacks into btm_cb (+0x190C) and returns TRUE
+bta_80297234 BTM_SecAddRmtNameNotifyCallback  # stores the callback in the first free of two name-notify slots
+fn_80297284 BTM_SecDeleteRmtNameNotifyCallback  # clears the name-notify slot holding the callback
+fn_80297388 BTM_SetSecurityLevel  # 7 arguments; finds or allocates a service security record by psm/protocol/channel and copies the service name
+fn_80297850 BTM_SecBond  # address, PIN length (max 16), PIN, trusted mask; deletes the stored link key and starts pairing
+fn_80297C1C btm_sec_l2cap_access_req  # address, psm, handle, originator flag, callback; called from l2c_csm_closed
+fn_802984A4 btm_sec_abort_access_req  # resets a device record that is authorizing or authenticating; called from the L2CAP and RFCOMM security-wait states
+fn_80298DBC btm_sec_is_bonding  # by handle: tests the bonding bit of the device record
+fn_8029927C btm_sec_disconnect  # handle and reason; sends HCI disconnect unless bonding or already disconnecting
+fn_80299338 btm_sec_disconnected  # handle and reason; reports bonding failure and resets the security record
+fn_802997C4 btm_sec_pin_code_request  # PIN code request event: replies from the stored PIN or calls the PIN callback
+fn_80299B20 btm_sec_update_clock_offset  # stores the clock offset in the device record and its inquiry database entry
+btm_80299F50 btm_sec_start_authorization  # needs the authorize callback, sets state 4, else starts the name request
+btu_hcif_hardware_error_evt btu_hcif_process_event  # dispatcher on the HCI event code that calls every event handler; called from btu_task (was mislabelled as the hardware error handler)
+fn_8029AA2C btu_hcif_qos_setup_comp_evt  # parses status, handle, flags, service type and four 32-bit flow values, calls btm_qossetup_complete
+fn_80291214 btm_qossetup_complete  # stops the QoS setup timer and calls the QoS callback with status, handle and flow
+fn_8029AB2C btu_hcif_esco_connection_comp_evt  # parses status, handle, address and eSCO link data, calls btm_sco_connected
+fn_8029AD64 btu_hcif_command_complete_evt  # reads the opcode, removes the command from the sent queue, calls btu_hcif_hdl_command_complete
+fn_8029B07C btu_hcif_command_status_evt  # reads status and opcode, removes the command from the sent queue, calls btu_hcif_hdl_command_status
+BTE_8029B2FC btu_hcif_link_key_notification_evt  # parses address, 16-byte key and key type, calls btm_sec_link_key_notification
+BTA_8029B3DC btu_init_core  # calls btm_init, l2c_init, sdp_init and btm_discovery_db_init
+BTA_8029B408 BTE_Init  # zeroes btu_cb (0x84 bytes) and sets its ACL packet size and trace level
+BTA_802A5368 l2c_init  # zeroes the L2CAP control block (0x7E8 bytes); called from btu_init_core
+fn_8028972C BTE_InitStack  # calls RFCOMM_Init, GAP_Init, HID_DevInit and HID_HostInit
+fn_802A825C RFCOMM_Init  # zeroes the RFCOMM control block (0x418) and calls rfcomm_l2cap_if_init
+fn_8029EE08 HID_DevInit  # zeroes the HID device block (0x144), sets default MTUs and the repage timeout handler
+fn_8029B534 GAP_Init  # zeroes the GAP block (0x3AC), stores the two BTM callbacks, calls gap_conn_init
+fn_8029B594 gap_conn_init  # fills the GAP L2CAP registration with the gap_* callbacks
+fn_8029B790 gap_connect_cfm  # L2CAP connect confirm for a GAP channel: sends L2CA_ConfigReq or frees the channel
+BTE_8029B96C gap_config_ind  # L2CAP config indication for a GAP channel: answers with L2CA_ConfigRsp
+fn_8029BAA8 gap_config_cfm  # L2CAP config confirm for a GAP channel: marks it open or frees it
+BTE_8029BE8C gap_data_ind  # L2CAP data for a GAP channel: queues the buffer and calls the channel callback
+fn_8029C0D0 gap_proc_btm_cback  # shared body of the two GAP BTM callbacks, indexed by the slot argument
+fn_8029C2A8 gap_btm_cback0  # calls gap_proc_btm_cback with index 0; stored by GAP_Init
+fn_8029C2B4 gap_btm_cback1  # calls gap_proc_btm_cback with index 1; stored by GAP_Init
+fn_8029C68C gap_convert_btm_status  # jump table mapping BTM status 0..8 to GAP error codes (0x10B, 0x103, ...)

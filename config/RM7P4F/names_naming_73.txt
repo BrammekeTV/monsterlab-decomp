@@ -1,0 +1,11 @@
+# naming_73: names from reading the code/asm (old new  # evidence)
+DWCi_802EE650 DWCi_SBUpdateAsync  # builds the "%s = %d and %s != %u and maxplayers = %d ..." filter, ServerBrowserClear, then ServerBrowserLimitUpdateA
+DWCi_8031CC48 ServerBrowserLimitUpdateA  # 3-instruction wrapper around ServerBrowserBeginUpdate2; DWC logs it as "ServerBrowserLimitUpdate"
+fn_802F357C DWCi_DoCancelMatching  # only called by DWC_CancelMatching; logs "CANCEL! state %d, numHost nn=%d gt2=%d." and tears the match down
+fn_802F1B0C DWCi_SendResvCommand  # sends the reservation command to a browsed server; logs "Delay ResvCommand - qr2IP & qr2Port = 0."
+fn_802EE964 DWCi_NNStartupAsync  # logs which side is behind NAT ("Server[%d] is behind NAT.") and "Send NN cookie = %x", starts negotiation
+fn_802F2A80 DWCi_PostProcessConnection  # called from the GT2 connect-attempt and connected callbacks; logs "Send client-client link request.", "Tell new client completion of matching."
+fn_802F4990 DWCi_ProcessOptMinComp  # called by DWCi_MatchProcess; every log line starts with "[OPT_MIN_COMP]"
+fn_802E892C DWCi_RemoteLogin  # logs "Start Remote Auth" and picks or creates the authentic login id
+fn_802E8AF8 DWCi_RemoteLoginProcess  # called by DWCi_LoginProcess; polls the auth request, logs "*** Auth Done", then gpConnectPreAuthenticatedA
+fn_802E8D44 DWCi_LoginGPGetInfoCallback  # GP callback of the login step: logs "login id is authenticated. set lastname field.", "call gpSetInfos"

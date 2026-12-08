@@ -1,0 +1,33 @@
+# naming_70b: names from reading the code/asm (old new  # evidence)
+fn_8028FDD0 btm_acl_created  # called from l2c_link_hci_conn_comp: fills a free ACL record, btm_pm_sm_alloc, reads clock offset and remote version
+fn_8029020C BTM_SwitchRole  # called by l2cu_create_conn: refuses with SCO active, leaves sniff/park, turns encryption off, then switches role
+fn_80290428 btm_acl_encrypt_change  # encryption change event by handle: continues the pending role switch with btsnd_hcic_switch_role
+fn_80290798 btm_read_link_policy_complete  # command complete: stops the link-policy timer and calls its callback with handle and settings
+fn_8029089C btm_read_remote_version_complete  # event with status, handle, LMP version, manufacturer, subversion stored in the ACL record
+fn_80290D44 btm_process_clk_off_comp_evt  # clock offset complete event: stores the offset in the ACL record for the handle
+fn_80290FD4 btm_acl_timeout  # ACL timer expiry from btu_task: fails the pending link-policy callback with status 0xA
+btm_80291854 btm_chg_all_acl_pkt_types  # flag argument: changes the packet types of every ACL link when a SCO link starts or ends
+fn_8029232C BTM_SendHciReset  # stores the completion callback, takes all links down, resets the database and sends HCI reset; called by bta_dm_send_hci_reset
+fn_802924E0 btm_dev_timeout  # device-control timer expiry from btu_task: resends reset or the next startup command
+fn_802937DC btm_read_stored_link_key_complete  # command complete: calls the stored-key callback with event 2, status, max keys, keys read
+fn_80293858 btm_write_stored_link_key_complete  # command complete: calls the stored-key callback with event 3, status, keys written
+fn_802938B4 btm_delete_stored_link_key_complete  # command complete: calls the stored-key callback with event 4, status, keys deleted
+fn_8029391C btm_return_link_keys_evt  # return link keys event: passes each address and key to the stored-key callback
+fn_80293AA8 btm_report_device_status  # calls the callback set by BTM_RegisterForDeviceStatusNotif (+0x568)
+fn_802A46D8 l2c_link_hci_qos_violation  # by handle: runs event 6 on every channel whose registration has a QoS violation callback
+fn_802A48BC l2c_link_send_to_lower  # sends one ACL buffer to HCI, updates the sent-not-acked and transmit window counts
+fn_802A4C90 l2c_link_adjust_allocation  # redistributes the controller buffer quota over links; called when a link is allocated or released
+fn_802A4E28 l2c_link_process_num_completed_pkts  # number-of-completed-packets event: credits each handle and calls l2c_link_check_send_pkts
+fn_802A4F0C l2c_link_processs_num_bufs  # stores the controller ACL buffer count; called from btm_read_hci_buf_size_complete (BTE spelling)
+fn_802A5324 l2c_pin_code_request  # by address: restarts the link timer with 120 s when the link has no channels yet
+fn_802A6684 l2cu_get_conn_role  # returns the desired-role byte of the L2CAP block; called from l2c_link_hci_conn_req
+fn_802A76F4 l2cu_send_peer_info_rsp  # builds signalling command 0x0B with the info type and result 1 (not supported)
+fn_802A7798 l2cu_allocate_ccb  # takes a channel block from the free queue, assigns CID index+0x40 and links it to the link
+bta_802A7AA4 l2cu_allocate_rcb  # takes a free registration block and stores the PSM; called by L2CA_Register
+fn_802A80E4 l2cu_find_lcb_by_state  # returns the in-use link whose state equals the argument
+fn_802A8174 l2cu_lcb_disconnecting  # true when a link has no channels, is disconnecting, or its only channel waits for a disconnect response
+fn_802AE468 rfc_port_closed  # stops the port timer, clears the DLCI in the multiplexer, closes or times the multiplexer, port_rfc_closed(0x13)
+fn_802AEB4C SDP_FindServiceInDb  # walks records for a 16-bit UUID in the service class list (attribute 1), from an optional start record
+fn_802AEC18 SDP_FindServiceUUIDInDb  # same walk comparing a full UUID; called by hidh_search_callback
+fn_802B0C74 save_attr_seq  # called by the attribute response handlers: add_record then add_attr for each attribute in the sequence
+fn_802B0F00 add_attr  # recursive: parses one attribute element, descending into sequences

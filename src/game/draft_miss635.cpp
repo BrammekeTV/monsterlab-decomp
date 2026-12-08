@@ -18,9 +18,9 @@ void OSSleepTicks(s32 hi, u32 lo);                                   // 0x8023D3
 void WiiDriver_OnLoginDone(s32 flag);                                         // 0x80207BE4
 s32  fn_802FAC0C(u8* p);                                            // 0x802FAC0C
 void fn_802FABD4(u8* p);                                            // 0x802FABD4
-void fn_802E8FD4(s32 a, u8* buf, s32 b, const void* str, void* c, s32 d, s32 e, u8* buf2, s32 f);  // 0x802E8FD4
-s32  fn_802E9668(s16* name, s32 a, void* cb, s32 b);                // 0x802E9668
-void fn_802E93CC(void);                                             // 0x802E93CC
+void DWC_InitFriendsMatch(s32 a, u8* buf, s32 b, const void* str, void* c, s32 d, s32 e, u8* buf2, s32 f);  // 0x802E8FD4
+s32  DWC_LoginAsync(s16* name, s32 a, void* cb, s32 b);                // 0x802E9668
+void DWC_ProcessFriendsMatch(void);                                             // 0x802E93CC
 s32  fn_802EA048(void);                                             // 0x802EA048
 s32  fn_802E48B8(s32* a, s32* b);                                   // 0x802E48B8
 void DWC_ClearError(void);                                             // 0x802E4970
@@ -154,7 +154,7 @@ s32 fn_80207DCC(void) {
         fn_802FABD4(gNetPlayerData);
         memset(gNetPlayerData + 0x40, 0, 0x300);
     }
-    fn_802E8FD4(0, gNetPlayerData, 0x2C61, (const void*)(gNetErrorText + 0x56C), (void*)&lbl_805F9950,
+    DWC_InitFriendsMatch(0, gNetPlayerData, 0x2C61, (const void*)(gNetErrorText + 0x56C), (void*)&lbl_805F9950,
                 0x3E80, 0x3E80, gNetPlayerData + 0x40, 0x40);
     lbl_805FB374 = 0;
     // Widen the NUL-terminated byte string at +0xB40 into name[] (at most 16 entries).
@@ -163,14 +163,14 @@ s32 fn_80207DCC(void) {
         name[i] = (s16)c;
         if (c == 0) break;
     }
-    if (fn_802E9668(name, 0, (void*)WiiDriver_OnLoginDone, 0) == 0) {
+    if (DWC_LoginAsync(name, 0, (void*)WiiDriver_OnLoginDone, 0) == 0) {
         return 0;
     }
     prev = -1;
     TimeStamp_SetNow(timer);
     TimerReset(timer);
     while (lbl_805FB374 == 0 && TimerGetSeconds(timer) < lbl_80600478) {
-        fn_802E93CC();
+        DWC_ProcessFriendsMatch();
         u64 ticks = (u64)(OSGetBusClock() / 4 / 1000) * 5;
         OSSleepTicks((s32)(ticks >> 32), (u32)ticks);
         got = fn_802EA048();

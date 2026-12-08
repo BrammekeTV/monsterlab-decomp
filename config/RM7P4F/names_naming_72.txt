@@ -1,0 +1,39 @@
+# naming_72: names from reading the code/asm (old new  # evidence)
+fn_802E8FD4 DWC_InitFriendsMatch  # prints "!!DWC_InitFriendsMatch() was called!!", allocates the 0xF10 control block, runs the login, friend, match and transport inits
+fn_802E8220 DWCi_LoginInit  # first init called by DWC_InitFriendsMatch; stores the login control and prints the pseudo/authentic user id banner
+fn_802E66C0 DWCi_FriendInit  # second init called by DWC_InitFriendsMatch (before DWCi_MatchInit)
+fn_802F7A6C DWCi_TransportInit  # last init called by DWC_InitFriendsMatch (after DWCi_MatchInit)
+fn_802E9668 DWC_LoginAsync  # prints "!!DWC_LoginAsync() was called!!", builds the gpcm/gpsp server names and starts the availability check
+fn_802E9CBC DWC_CloseAllConnectionsHard  # prints "!!DWC_CloseAllConnectionsHard() was called!!"
+fn_802E9DB4 DWC_CloseConnectionHard  # prints "!!DWC_CloseConnectionHard() was called!! aid = ..."
+fn_802E93CC DWC_ProcessFriendsMatch  # called every frame by WiiDriver_ThreadMain; runs the login, friend, match and transport process functions
+fn_802E83C0 DWCi_LoginProcess  # called by DWC_ProcessFriendsMatch; gpProcess with a login timeout, logs "Ignore invalid login state."
+fn_802E6790 DWCi_FriendProcess  # called by DWC_ProcessFriendsMatch; gpProcess, PersistThink, logs "Connection to the stats server was lost"
+fn_802EBC7C DWCi_MatchProcess  # called by DWC_ProcessFriendsMatch; per-state matching timeouts ("Timeout: wait server response %d/%d.")
+fn_802F7C18 DWCi_TransportProcess  # called by DWC_ProcessFriendsMatch; logs "DWCi_TransportProcess:timeout aid=..."
+DWCi_802E6F3C DWCi_SetGPStatus  # logs "Change GP status->status %d", statusString and locationString
+fn_802E7A24 DWCi_GPProfileSearchCallback  # logs "Happned to find %d profiles." and sends buddy requests
+fn_802E7D30 DWCi_GPGetInfoCallback_RecvBuddyRequest  # logs "GetInfo Req: profileID %u, lastname '%s'." and "Auth buddy request from %u"
+fn_802E7F60 DWCi_GPGetInfoCallback_RecvAuthMessage  # logs "GetInfo Auth: profileID %u, lastname '%s'." and "Established buddy with %u"
+fn_802E8724 DWCi_GPConnectCallback  # logs "Finished connecting to GP server, result = %d"
+fn_802EAA28 DWCi_GPErrorCallback  # maps the GP error code to its "GP_..._ERROR" text and logs it
+fn_802EAE98 DWCi_GPRecvBuddyMessageCallback  # checks the GPCM prefix and version, logs "Received undefined buddy message. '%s'"
+fn_802ECFE8 DWCi_GT2ConnectedCallback  # first GT2 callback stored by DWC_InitFriendsMatch; logs "gt2ConnectedCallback: Already cancel", "GT2 connected."
+fn_802EB008 DWCi_GT2ReceivedCallback  # second GT2 callback stored by DWC_InitFriendsMatch; forwards to DWCi_RecvCallback
+fn_802EB00C DWCi_GT2ClosedCallback  # third GT2 callback; logs "Connection was closed (reason %d)."
+fn_802EB464 DWCi_GT2PingCallback  # fourth GT2 callback; logs "Ping: %dms"
+fn_802EB534 DWC_CancelMatching  # called by WiiDriver_CloseConnections; cancels when allowed, else logs "Now unable to cancel." and returns FALSE
+fn_802EE538 DWCi_CloseMatching  # logs " Close Matching....", frees the server browser and clears the match state
+fn_802ED878 DWCi_ProcessMatchClosing  # logs "DWCi_ProcessMatchClosing: SC_SV."
+fn_802EF1FC DWCi_ProcessRecvMatchCommand  # called by the GP buddy-message and QR2 client-message callbacks; switch over every match command
+fn_802F21C8 DWCi_CancelPreConnectedServerProcess  # logs "DWCi_CancelPreConnectedServerProcess : client/server"
+fn_802F3F14 DWCi_ProcessMatchSynTimeout  # logs "[SYN] No ACK from server %d/%d." and "Timeout: wait SYN-ACK (aidbitmap 0x%x)"
+fn_802F41D4 DWCi_ProcessCancelMatchSynCommand  # called by DWCi_ProcessRecvMatchCommand; logs "Received CANCEL SYN %d command from %u."
+DWCi_SendCancelMatchSynCommand DWCi_ProcessCancelMatchSynTimeout  # called by DWCi_MatchProcess; resends ("Sent CANCEL SYN %d command to %u.") and logs "Timeout: wait cancel SYN-ACK" (batch 71 called it a plain send)
+fn_802F57B8 DWCi_SBCallback  # logs "SBCallback : reason %d (state = %d)" and names itself in the timeout text
+fn_802F5D94 DWCi_SBPrintServerData  # only logs the private/public address and port of a browsed server
+fn_802F6A74 DWCi_NNCompletedCallback  # logs "NN, Complete NAT Negotiation. result : %d"
+fn_802F7548 DWCi_SendReliable  # only called by DWCi_SendMatchSynPacket; logs "+++ Cannot send to %d from %d (busy)", "gt2Send() Failed code:%d"
+fn_802F78A0 DWC_SendUnreliable  # called by WiiDriver_SendToPeers; logs "+++ SendUnreliable size is too large ( %d > %d"
+fn_802F79BC DWC_SetRecvBuffer  # called by NetSession_Start; stores buffer and size for an aid or logs "+++ Cannot set recv buffer"
+fn_802F7AA8 DWCi_RecvCallback  # called from the GT2 received callback; logs "Recv NULL message %x, size = %d"
