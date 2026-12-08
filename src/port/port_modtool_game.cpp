@@ -29,8 +29,12 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <chrono>
 #include <string>
 #include <vector>
+
+#include <windows.h>
+#include <d3d11.h>
 
 #include "port/port.h"
 #include "port/port_gx.h"
@@ -101,6 +105,7 @@ void GXSetTevSwapModeTable(s32 table, s32 r, s32 g, s32 b, s32 a);
 void GXSetTevDirect(s32 stage);
 void GXSetNumIndStages(s32 count);
 void GXFlush(void);
+HANDLE PortGfxSharePicture(f32* uv);                                 // port_gfx_d3d11.cpp: the shown picture for another device
 extern u8  gPassStateRecords[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (PassStateRecords_Create makes them)
 extern s32 sRendDLFlushedEnd;      // 0x805FB4C8 (render budget)
 extern u8  gSkinnedViewMatrix[];    // 0x80401000: the view matrix the skinned draws start from
@@ -281,20 +286,31 @@ void Mul34(const f32* a, const f32* b, f32* o) {     // 3x4 matrices (GX rows), 
 // Position matrix 0 (and the normal matrix): view x model, as the engine loads them before it draws a mesh. A
 // skinned mesh's list loads its own matrices (indexed XF loads) from what the skinned pass made of the bone
 // palette (fn_801870AC). For a mesh without a pose every bone is at rest, so `kPalette` repeats view x model.
-void LoadMatrix(const f32* view, const f32* model) {
-    f32 m[12];
-    Mul34(view, model, m);
-    f32 n[9];
+// Made once per draw and frame (MakeMatrix); the palette is filled only for a skinned mesh at rest, and only when its
+// matrix differs from what the palette holds: 4096 matrices for each of a level's thousands of draws in each pass
+// was most of a frame.
+struct DrawMatrix { f32 m[12]; f32 n[9]; };
+void MakeMatrix(const f32* view, const f32* model, DrawMatrix* o) {
+    Mul34(view, model, o->m);
     for (int r = 0; r < 3; r++) {
-        f32 len = sqrtf(m[r * 4] * m[r * 4] + m[r * 4 + 1] * m[r * 4 + 1] + m[r * 4 + 2] * m[r * 4 + 2]);
+        const f32* m = o->m + r * 4;
+        f32 len = sqrtf(m[0] * m[0] + m[1] * m[1] + m[2] * m[2]);
         f32 s = len > 1e-12f ? 1.0f / len : 1.0f;
-        for (int c = 0; c < 3; c++) n[r * 3 + c] = m[r * 4 + c] * s;
+        for (int c = 0; c < 3; c++) o->n[r * 3 + c] = m[c] * s;
     }
-    XfF(0x000, m, 12);
-    XfF(0x400, n, 9);
-    f32* pal = (f32*)(uintptr_t)kPalette;
-    for (u32 i = 0; i < kPaletteSize / 0x30; i++) memcpy(pal + i * 12, m, sizeof(m));
-    memcpy(gSkinnedViewMatrix, m, sizeof(m));
+}
+f32 sPaletteHolds[12];
+bool sPaletteValid;
+void LoadMatrix(const DrawMatrix& d, bool restPalette) {
+    XfF(0x000, d.m, 12);
+    XfF(0x400, d.n, 9);
+    if (restPalette && (!sPaletteValid || memcmp(sPaletteHolds, d.m, sizeof(d.m)))) {
+        f32* pal = (f32*)(uintptr_t)kPalette;
+        for (u32 i = 0; i < kPaletteSize / 0x30; i++) memcpy(pal + i * 12, d.m, sizeof(d.m));
+        memcpy(sPaletteHolds, d.m, sizeof(d.m));
+        sPaletteValid = true;
+    }
+    memcpy(gSkinnedViewMatrix, d.m, sizeof(d.m));
 }
 
 // The posed items' matrix palettes, the tool's own: the block an item has in the file (+0x38) can be smaller than
@@ -434,23 +450,143 @@ void Copy(bool clear) {
 }  // namespace
 
 static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                         const u8* room, std::vector<u32>* rgba, std::string* error);
-void MtGameViewForget(void) { sLoadedKey = NULL; }
+                         const u8* room, int frames, std::string* error);
+static u32 sGeneration;          // goes up when the zone's bytes changed (MtGameViewForget): the picture is drawn again
+void MtGameViewForget(void) { sLoadedKey = NULL; sGeneration++; }
+
+static u64 sProf[MT_PROF_COUNT];
+static u32 sProfCalls;
+u64 MtProfNow(void) { return (u64)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+void MtProfAdd(int stage, u64 since) { sProf[stage] += MtProfNow() - since; }
+void MtGameViewProfile(void) {
+    static const char* const kNames[MT_PROF_COUNT] = {"load", "setup", "matrices", "draw", "end of scene", "readback", "upload"};
+    const f64 n = sProfCalls ? sProfCalls : 1;
+    fprintf(stderr, "[modtool] game view per frame (%u frames):", sProfCalls);
+    for (int i = 0; i < MT_PROF_COUNT; i++) fprintf(stderr, " %s %.2f ms%s", kNames[i], sProf[i] / 1000.0 / n, i + 1 < MT_PROF_COUNT ? "," : "\n");
+    memset(sProf, 0, sizeof(sProf));
+    sProfCalls = 0;
+}
+
+// What a picture of the view depends on: the same key, the same picture (MtGameViewShow draws only when it changed).
+struct ViewKey {
+    const void* zone; u32 size, base, batches, w, h, generation; s32 only;
+    f32 yaw, pitch, dist, animTime, pivot[3], pivotRadius;
+    s32 anim; u8 room, glow, play, pad;
+    const void* roomBytes; const char* part;
+};
+static ViewKey sLastKey;
+static bool sHaveKey, sInteractive;
+static int sSettle;              // frames still to draw after a change while the room's glow becomes steady
+void MtGameViewInteractive(bool on) { sInteractive = on; }
+
+// The picture on the tool's device: the renderer's shared copy (PortGfxSharePicture), else read back and uploaded.
+static struct {
+    HANDLE handle;
+    ID3D11Device* dev;
+    ID3D11Texture2D* tex;
+    IDXGIKeyedMutex* km;
+    ID3D11ShaderResourceView* srv;
+    int key;                     // the key the next reader takes: 1 after a new picture, else 0
+    bool used, held;
+    f32 uv[4];
+} sShared;
+static ID3D11ShaderResourceView* sUploaded;
+static void DropShared(void) {
+    if (sShared.srv) sShared.srv->Release();
+    if (sShared.km) sShared.km->Release();
+    if (sShared.tex) sShared.tex->Release();
+    sShared.srv = NULL; sShared.km = NULL; sShared.tex = NULL; sShared.handle = NULL; sShared.dev = NULL; sShared.key = 0;
+}
+// The renderer's next copy waits for key 0: a picture the reader never took is handed back first.
+static void HandBack(void) {
+    if (sShared.km && sShared.key == 1 && sShared.km->AcquireSync(1, 0) == S_OK) { sShared.km->ReleaseSync(0); sShared.key = 0; }
+}
+void MtGameViewSyncBegin(void) {
+    sShared.held = sShared.used && sShared.km && sShared.km->AcquireSync(sShared.key, 500) == S_OK;
+}
+void MtGameViewSyncEnd(void) {
+    if (sShared.held) { sShared.km->ReleaseSync(0); sShared.key = 0; }
+    sShared.held = sShared.used = false;
+}
 
 // The game's renderer has an overlay of its own (port_overlay.cpp) with its own Dear ImGui context: the tool's is
 // the current one again afterwards.
-bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                    const u8* room, std::vector<u32>* rgba, std::string* error) {
+ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11DeviceContext* ctx, const u8* zone, u32 size, const MtZone& z,
+                                         int only, u32 w, u32 h, const MtCamera& cam, const char* part, const u8* room, f32* uv,
+                                         std::string* error) {
+    ViewKey k;
+    memset(&k, 0, sizeof(k));
+    k.zone = zone; k.size = size; k.base = z.base; k.batches = (u32)z.batches.size(); k.w = w; k.h = h; k.generation = sGeneration; k.only = only;
+    k.yaw = cam.yaw; k.pitch = cam.pitch; k.dist = cam.dist; k.animTime = cam.animTime; k.pivotRadius = cam.pivotRadius;
+    memcpy(k.pivot, cam.pivot, sizeof(k.pivot));
+    k.anim = cam.anim; k.room = room != NULL; k.glow = cam.glow; k.play = cam.play;
+    k.roomBytes = room; k.part = part;
+    ID3D11ShaderResourceView* shown = sShared.srv && sShared.dev == dev ? sShared.srv : sUploaded;
+    const bool changed = !sHaveKey || memcmp(&k, &sLastKey, sizeof(k)) != 0;
+    if (!changed && sSettle == 0 && shown) {           // nothing changed: the picture there is
+        if (shown == sShared.srv) { sShared.used = true; memcpy(uv, sShared.uv, sizeof(sShared.uv)); }
+        else { uv[0] = uv[1] = 0; uv[2] = uv[3] = 1; }
+        return shown;
+    }
+    // The room's blur feeds on the frame before: the window draws one frame for each of its own and a few more once
+    // the view stands still (as the game would); a picture alone (--modtool-shot) draws them all at once.
+    const bool glow = room && cam.glow && !cam.play;
+    int frames = 1;
+    if (!glow) sSettle = 0;
+    else if (!sInteractive) { frames = 7; sSettle = 0; }
+    else if (changed) sSettle = 6;
+    else sSettle--;
+    sLastKey = k;
+    sHaveKey = true;
     ImGuiContext* tool = ImGui::GetCurrentContext();
-    bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, room, rgba, error);
+    HandBack();
+    bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, room, frames, error);
     ImGui::SetCurrentContext(tool);
-    return ok;
+    if (!ok) { sHaveKey = false; return NULL; }
+    const u64 at = MtProfNow();
+    f32 got[4];
+    HANDLE hd = getenv("PORT_MODTOOL_READBACK") ? NULL : PortGfxSharePicture(got);
+    if (hd && (hd != sShared.handle || dev != sShared.dev)) {
+        DropShared();
+        if (SUCCEEDED(dev->OpenSharedResource(hd, __uuidof(ID3D11Texture2D), (void**)&sShared.tex)) &&
+            SUCCEEDED(sShared.tex->QueryInterface(__uuidof(IDXGIKeyedMutex), (void**)&sShared.km)) &&
+            SUCCEEDED(dev->CreateShaderResourceView(sShared.tex, NULL, &sShared.srv))) {
+            sShared.handle = hd;
+            sShared.dev = dev;
+        } else {
+            DropShared();
+            // Another device that cannot open it (the software rasteriser next to the card): hand the picture back
+            // and read it back from now on.
+            hd = NULL;
+        }
+    }
+    if (hd) {
+        sShared.key = 1;
+        sShared.used = true;
+        memcpy(sShared.uv, got, sizeof(got));
+        memcpy(uv, got, sizeof(got));
+        MtProfAdd(MT_PROF_READBACK, at);
+        return sShared.srv;
+    }
+    static std::vector<u32> rgba;
+    rgba.assign((size_t)w * h, 0);
+    if (!PortGfxThumbnail(w, h, (u8*)rgba.data())) { *error = "the renderer showed no picture"; sHaveKey = false; return NULL; }
+    MtProfAdd(MT_PROF_READBACK, at);
+    const u64 up = MtProfNow();
+    sUploaded = MtViewUpload(v, ctx, rgba.data(), w, h);
+    MtProfAdd(MT_PROF_UPLOAD, up);
+    uv[0] = uv[1] = 0; uv[2] = uv[3] = 1;
+    return sUploaded;
 }
 
 static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                         const u8* room, std::vector<u32>* rgba, std::string* error) {
+                         const u8* room, int frames, std::string* error) {
     const bool dark = room != NULL;
+    sProfCalls++;
+    u64 at = MtProfNow();
     if (!Start(error) || !Load(zone, zone, size, z, part, error)) return false;
+    MtProfAdd(MT_PROF_LOAD, at);
+    at = MtProfNow();
     // The camera, as the game's (right-handed, looking down -z; GX rows).
     f32 eye[3], mid[3], nz, fz;
     // The pose, and the box the camera turns around: a posed part lies elsewhere than its vertices as stored.
@@ -563,7 +699,7 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     // The draws: per material pass, every item's mesh (with its matrix and its block of draw values), then the
     // meshes no item uses, at the origin. One batch alone: the mesh part that holds it.
     const u8* base = (const u8*)(uintptr_t)z.base;
-    struct Draw { const u8* mesh; f32 model[12]; u8 buf[0x80]; bool skinned; u8* palette = NULL; };
+    struct Draw { const u8* mesh; f32 model[12]; u8 buf[0x80]; bool skinned; u8* palette = NULL; DrawMatrix mv; u32 passes; };
     std::vector<Draw> draws;
     auto values = [](Draw& d, const u8* item) {   // the block Sg_DrawListPass hands the material functions (item +0x3C)
         memset(d.buf, 0, sizeof(d.buf));
@@ -622,14 +758,26 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     // The room's blur is the last frame's picture, so a glowing frame depends on the ones before it: each takes
     // over 0.37 of the one before, and after a few the picture is steady.
     // While an animation plays, the last picture drawn is that frame before, as in the game.
-    const int frames = room && cam.glow && !cam.play ? 7 : 1;
+    for (Draw& d : draws) {
+        MakeMatrix(view, d.model, &d.mv);
+        // The passes the mesh has parts in (Sg_DrawListPass draws a part in the pass of its material, +0xD): the others
+        // would only load its matrix.
+        d.passes = 0;
+        for (s32 i = 0; i < *(const s32*)(d.mesh + 0x6C); i++) d.passes |= 1u << (*(const u8* const*)(d.mesh + 0x70 + i * 8))[0xD];
+    }
+    sPaletteValid = false;
+    MtProfAdd(MT_PROF_SETUP, at);
     for (int frame = 0; frame < frames; frame++) {
+        u64 fat = MtProfNow();
         SdkDefaults();                                // the end of a scene leaves its own state
         frameStart();
         for (s32 pass = 0; pass < 4; pass++) {
             SendPassState(pass);
             for (Draw& d : draws) {
-                LoadMatrix(view, d.model);
+                if (!(d.passes & (1u << pass))) continue;
+                u64 mat = MtProfNow();
+                LoadMatrix(d.mv, d.skinned && !d.palette);
+                MtProfAdd(MT_PROF_MATRIX, mat);
                 sRendDLCapacity = 0;                     // the skinned pass's arena: fresh for each mesh
                 sRendDLBytesLeft = (s32)kScratchSize;
                 sRendDLCursor = (u8*)(uintptr_t)kScratch;
@@ -637,12 +785,13 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
                 GXFlush();
             }
         }
+        MtProfAdd(MT_PROF_DRAW, fat);
+        fat = MtProfNow();
         if (room) EndScene(cam.glow);
+        MtProfAdd(MT_PROF_END, fat);
     }
     Copy(false);
     GXFlush();
-    rgba->assign((size_t)w * h, 0);
-    if (!PortGfxThumbnail(w, h, (u8*)rgba->data())) { *error = "the renderer showed no picture"; return false; }
     return true;
 }
 #endif

@@ -3062,6 +3062,49 @@ BOOL PortGfxSaveScreenshot(const char* path) {
     return SavePng(sOutTex, sOutW, sOutH, path);
 }
 
+// The shown picture for another Direct3D 11 device (the mod tool's game view, port_modtool_game.cpp): copied on the
+// card into a texture that device opens, so the tool shows it without reading it back. Its keyed mutex orders the
+// two: key 0 is the renderer's turn, key 1 the reader's after a new picture. NULL where the device cannot share (the
+// reader then takes PortGfxThumbnail). `uv`: the picture's part of the texture (x0, y0, x1, y1).
+extern "C" HANDLE PortGfxSharePicture(f32* uv) {
+    if (!sStarted || !sShown) return NULL;
+    std::lock_guard<GfxLock> lk(sGfxLock);
+    static ID3D11Texture2D* tex;
+    static IDXGIKeyedMutex* km;
+    static HANDLE handle;
+    static u32 tw, th;
+    static BOOL failed;
+    if (tex && (tw != sOutW || th != sOutH)) {
+        km->Release(); tex->Release();
+        km = NULL; tex = NULL; handle = NULL;
+    }
+    if (!tex && !failed) {
+        D3D11_TEXTURE2D_DESC d;
+        sOutTex->GetDesc(&d);
+        d.BindFlags = D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET;
+        d.MiscFlags = D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX;
+        IDXGIResource* r = NULL;
+        if (SUCCEEDED(sDev->CreateTexture2D(&d, NULL, &tex)) && SUCCEEDED(tex->QueryInterface(__uuidof(IDXGIKeyedMutex), (void**)&km)) &&
+            SUCCEEDED(tex->QueryInterface(__uuidof(IDXGIResource), (void**)&r)) && SUCCEEDED(r->GetSharedHandle(&handle)) && handle) {
+            tw = sOutW; th = sOutH;
+        } else {
+            if (km) km->Release();
+            if (tex) tex->Release();
+            km = NULL; tex = NULL; handle = NULL;
+            failed = TRUE;
+            PortLog("gfx: the picture cannot be shared with another device; the mod tool reads it back");
+        }
+        if (r) r->Release();
+    }
+    if (!tex || km->AcquireSync(0, 500) != S_OK) return NULL;
+    sCtx->CopyResource(tex, sOutTex);
+    km->ReleaseSync(1);
+    sCtx->Flush();
+    uv[0] = (f32)sPicX / sOutW; uv[1] = (f32)sPicY / sOutH;
+    uv[2] = (f32)(sPicX + sPicW) / sOutW; uv[3] = (f32)(sPicY + sPicH) / sOutH;
+    return handle;
+}
+
 // The shown picture without the overlay, scaled down (a savestate slot's picture).
 BOOL PortGfxThumbnail(u32 w, u32 h, u8* rgba) {
     if (!sStarted || !sShown) return FALSE;
