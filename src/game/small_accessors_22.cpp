@@ -33,17 +33,6 @@ extern "C" f32 fn_800C121C(u8* a3, u8* a4) {
     return (p0 + p1) + p2;
 }
 
-// 0x8015A340
-// Returns the word at +0x1C. Before that, when the byte at +0xD is not 0, sets bit 0x4 of the byte at +0xB;
-// when it is 0 the function returns 0 and leaves the flags alone.
-extern "C" u8* Image_Lock(u8* a3) {
-    if (*(u8*)(a3 + 0xD) == 0) {
-        return 0;
-    }
-    *(u8*)(a3 + 0xB) |= 0x4;
-    return *(u8**)(a3 + 0x1C);
-}
-
 // 0x8016B6DC
 // Returns the word that the pointer at +0x4 refers to when the distance from the pointer at +0x0 to it
 // (signed) is below the value at +0x8; otherwise 0.

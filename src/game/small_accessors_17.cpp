@@ -60,14 +60,6 @@ extern "C" u8* fn_800C73D0(u8* a3) {
     return 0;
 }
 
-// 0x800C73EC
-extern "C" u8* StitchingItem_AsStaple(u8* a3) {
-    if (*(s32*)(a3 + 0xC) == 3) {
-        return *(u8**)(a3 + 0x4);
-    }
-    return 0;
-}
-
 // 0x800DE55C
 // True when the state word at +0x13C is 2 and the byte at +0xC8 is clear.
 extern "C" s32 fn_800DE55C(u8* a3) {

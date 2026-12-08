@@ -91,8 +91,7 @@ void   Rend_SetOrthoProjection(f32 l, f32 r, f32 b, f32 t, f32 n, f32 f);    // 
 void   fn_80156894(s32 i);                                       // 0x80156894
 
 void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
-void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
-s32    UIActivationGrid_SetEnabledFlag(u8* widget, s32 a);                           // 0x8019AA10
+
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
 u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
 u8*    fn_801B3308(void);                                        // 0x801B3308
@@ -128,7 +127,6 @@ extern "C++" void* gScreenSets;          // 0x805FB654
 
 extern u8   gWorldState[];               // 0x803E6D00 (first word points to the world block)
 extern const char gUIStrCursorNotDefined[];        // 0x80381318 (log: cursor not defined)
-extern const char gUIStringBlock[];        // 0x80381868 (UI script log strings)
 
 extern const u32  gBattleHudAnimHashes[];        // 0x80358A08 (HUD animation hashes)
 extern const u32  gSelectionHudNotReadyEvents[];        // 0x805F85E8 (UI events sent while an action is not ready)
@@ -468,41 +466,6 @@ void ScreenSetsFlush(void* sets) {
         UILogDebugf(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
     }
     *(u8**)(s + 0x7C) = NULL;
-}
-
-// 0x8018F2BC
-// Script callback: enables or disables the activation grid of the current screen's active widget.
-// Logs when there is no active screen set, no screen widgets or the widget has no grid (+0x144).
-void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
-    if (ScreenSetsCurrent(gScreenSets) == NULL) {
-        UIDebugLog(gUIStringBlock + 0x40);
-        return;
-    }
-    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
-    u8* el;
-    if (set == NULL) {
-        UILogDebugf(gUIStringBlock + 0x40);
-        el = NULL;
-    } else {
-        s32 count = *(s32*)(set + 0x60);
-        if (count <= 0) {
-            UILogDebugf(gUIStringBlock + 0x14C);
-            el = NULL;
-        } else {
-            el = *(u8**)(set + count * 4 + 0x3C);
-            if (el == NULL) {
-                UIDebugLog(gUIStringBlock + 0x170);
-                el = NULL;
-            }
-        }
-    }
-    if (el != NULL) {
-        if (*(u8**)(el + 0x144) == NULL) {
-            UILogDebugf(gUIStringBlock + 0x190);
-            return;
-        }
-        UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
-    }
 }
 
 }  // extern "C"

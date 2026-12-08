@@ -2549,3 +2549,14 @@ void Rend_NextDisplayList(void) {
     sRendDLBalance -= 1;
 }
 }
+
+// 0x8015A340
+// Returns the word at +0x1C. Before that, when the byte at +0xD is not 0, sets bit 0x4 of the byte at +0xB;
+// when it is 0 the function returns 0 and leaves the flags alone.
+extern "C" u8* Image_Lock(u8* a3) {
+    if (*(u8*)(a3 + 0xD) == 0) {
+        return 0;
+    }
+    *(u8*)(a3 + 0xB) |= 0x4;
+    return *(u8**)(a3 + 0x1C);
+}

@@ -420,3 +420,51 @@ void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
     }
 }
 }
+
+#include <string.h>
+#include "revolution.h"
+#include "game/part.h"
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+s32    UIActivationGrid_SetEnabledFlag(u8* widget, s32 a);                           // 0x8019AA10
+}
+
+extern "C" {
+// 0x8018F2BC
+// Script callback: enables or disables the activation grid of the current screen's active widget.
+// Logs when there is no active screen set, no screen widgets or the widget has no grid (+0x144).
+void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
+    if (ScreenSetsCurrent(gScreenSets) == NULL) {
+        UIDebugLog(gUIStringBlock + 0x40);
+        return;
+    }
+    u8* set = (u8*)ScreenSetsCurrent(gScreenSets);
+    u8* el;
+    if (set == NULL) {
+        UILogDebugf(gUIStringBlock + 0x40);
+        el = NULL;
+    } else {
+        s32 count = *(s32*)(set + 0x60);
+        if (count <= 0) {
+            UILogDebugf(gUIStringBlock + 0x14C);
+            el = NULL;
+        } else {
+            el = *(u8**)(set + count * 4 + 0x3C);
+            if (el == NULL) {
+                UIDebugLog(gUIStringBlock + 0x170);
+                el = NULL;
+            }
+        }
+    }
+    if (el != NULL) {
+        if (*(u8**)(el + 0x144) == NULL) {
+            UILogDebugf(gUIStringBlock + 0x190);
+            return;
+        }
+        UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
+    }
+}
+}
