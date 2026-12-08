@@ -23,6 +23,11 @@ What makes the linker (link /INCREMENTAL) lay everything out again, and what is 
                             supplied by an object that may change.
   many objects change       an object that is the same code and data as the linked one is not replaced
                             (a header change or a fresh checkout compiles everything).
+  a function leaves         a stub (a symbol of port_gen.obj) that a source now defines: the linker kept the old
+  port_gen.obj (or joins it)  address in objects that call it and did not change (the call then reached another
+                            function's stub). Those objects are written again with a new time stamp, and after the
+                            link every call of such a function is checked in the exe; one that is still wrong (a
+                            function that went back into port_gen.obj) makes a link from scratch.
 
 The baseline (<stage>/base) is the link of master: made by the first clean master checkout to build a newer
 master, on top of the one before (the first link made here stands in until then). A worktree without a link of
@@ -287,6 +292,110 @@ def empty_object():
     return struct.pack("<HHIIIHH", 0x14C, 0, 0, 20, 1, 0, 0) + symbol + struct.pack("<I", 4)
 
 
+# ---------------------------------------------------------------- functions that leave port_gen.obj
+# A function that was a stub (a symbol of port_gen.obj) and is now defined in a source: link /INCREMENTAL keeps
+# the old address in the objects that call it and did not change (a call of the stub of another function, which
+# took the place: #554, the Stitch-O-Matic's abs()). Those objects are written again (a new time stamp: the
+# linker then fixes them up again), and after the link every such reference is checked in the exe.
+def stub_names(port_gen_aliases):
+    return sorted(name for name, target in port_gen_aliases if target.startswith("stub$"))
+
+
+def references(data, names):
+    """-> [(section number, offset, symbol, relocation type)] of the relocations of a plain object to `names`."""
+    if data[:4] == b"\0\0\xff\xff":
+        return []
+    _, nsec, _, symoff, nsym, optsize = struct.unpack_from("<HHIIIH", data, 0)
+    _, _, _, found = coff_symbols(data)
+    index = {i: n for i, n, _, _, _ in found}
+    out = []
+    for k in range(nsec):
+        at = 20 + optsize + k * 40
+        relptr, nrel = struct.unpack_from("<I", data, at + 24)[0], struct.unpack_from("<H", data, at + 32)[0]
+        for r in range(nrel):
+            off, sym, kind = struct.unpack_from("<IIH", data, relptr + r * 10)
+            if index.get(sym) in names:
+                out.append((k + 1, off, index[sym], kind))
+    return out
+
+
+def stamp(data):
+    """The object with a new time stamp (what the linker looks at to see a changed object)."""
+    at = 8 if data[:4] == b"\0\0\xff\xff" else 4
+    t = struct.unpack_from("<I", data, at)[0]
+    return data[:at] + struct.pack("<I", (max(t, int(time.time())) + 1) & 0xFFFFFFFF) + data[at + 4:]
+
+
+def read_map(path):
+    """-> ({name: address}, {(name, object): address}) of a link map (publics and statics)."""
+    pub, by_obj = {}, {}
+    pat = re.compile(r"^\s*[0-9a-fA-F]{4}:[0-9a-fA-F]{8}\s+(\S+)\s+([0-9a-fA-F]{8})\s+(?:f\s+)?(?:i\s+)?(\S+)\s*$")
+    with open(path, errors="replace") as f:
+        for line in f:
+            m = pat.match(line)
+            if m:
+                a = int(m.group(2), 16)
+                pub.setdefault(m.group(1), a)
+                by_obj[(m.group(1), m.group(3).split(":")[-1].lower())] = a
+    return pub, by_obj
+
+
+def check_references(exe_path, map_path, objects, names):
+    """-> the references to `names` in `objects` ({module: bytes}) that do not reach the name's definition in the
+    exe (directly or through one incremental-link jump), as text."""
+    pub, by_obj = read_map(map_path)
+    with open(exe_path, "rb") as f:
+        exe = f.read()
+    pe = struct.unpack_from("<I", exe, 0x3C)[0]
+    nsec, optsize = struct.unpack_from("<H", exe, pe + 6)[0], struct.unpack_from("<H", exe, pe + 20)[0]
+    base = struct.unpack_from("<I", exe, pe + 24 + 28)[0]
+    secs = [struct.unpack_from("<IIII", exe, pe + 24 + optsize + i * 40 + 8) for i in range(nsec)]   # vsize, va, rawsize, raw
+
+    def at(va):
+        rva = va - base
+        for vsize, sva, rawsize, raw in secs:
+            if sva <= rva < sva + min(vsize, rawsize):
+                return raw + rva - sva
+        return None
+
+    def follow(va):
+        o = at(va)
+        if o is not None and exe[o] == 0xE9:                 # an incremental-link jump
+            return va + 5 + struct.unpack_from("<i", exe, o + 1)[0]
+        return va
+
+    bad = []
+    for module, data in objects.items():
+        refs = references(data, names)
+        if not refs:
+            continue
+        _, _, _, found = coff_symbols(data)
+        # where each section starts: a symbol defined at its offset 0 (each function has its own section, /Gy)
+        start = {}
+        for _, n, value, sec, cls in found:
+            if sec > 0 and value == 0 and sec not in start and cls in (2, 3, 6):
+                a = by_obj.get((n, module.lower()), pub.get(n) if cls == 2 else None)
+                if a is not None:
+                    start[sec] = a
+        for sec, off, name, kind in refs:
+            want = pub.get(name)
+            if sec not in start or want is None:
+                continue
+            va = start[sec] + off
+            o = at(va)
+            if o is None:
+                continue
+            if kind == 0x14:                                 # REL32
+                got = va + 4 + struct.unpack_from("<i", exe, o)[0]
+            elif kind == 0x06:                               # DIR32
+                got = struct.unpack_from("<I", exe, o)[0]
+            else:
+                continue
+            if follow(got) != want and got != want:
+                bad.append(f"{module} +{va - base:x}: {name} goes to {got:x}, not {want:x}")
+    return bad
+
+
 # ---------------------------------------------------------------- folders
 def git(*args):
     r = subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True, text=True)
@@ -417,15 +526,17 @@ def staged_objects(objdir, port_gen, env):
     return out, directives
 
 
-def place(work, manifest, objects):
-    """Writes the objects that changed into the stage. -> False when the spares are used up."""
+def place(work, manifest, objects, force=()):
+    """Writes the objects that changed (and those named in `force`) into the stage. -> False when the spares are used up."""
     keys, slots = manifest["keys"], manifest["slots"]
     objdir = os.path.join(work, "obj")
 
-    def put(target, data):
+    def put(target, data, again=False):
         key = object_key(data)
         path = os.path.join(work, target) if target == "port_gen.obj" else os.path.join(objdir, target)
-        if keys.get(target) != key or not os.path.exists(path):
+        if again:
+            data = stamp(data)
+        if again or keys.get(target) != key or not os.path.exists(path):
             with open(path, "wb") as f:
                 f.write(data)
             keys[target] = key
@@ -436,7 +547,7 @@ def place(work, manifest, objects):
         put(name, empty_object())                                 # ... or leaves its own object empty
     for name, data in objects.items():
         if name in keys:
-            put(name, data)
+            put(name, data, name in force)
             continue
         if name not in slots:
             # by the source's name, so two worktrees that add the same file give it the same spare
@@ -447,8 +558,20 @@ def place(work, manifest, objects):
                 return False
             slots[name] = free[0]
             print(f"link: new source {name[:-4]} goes into {free[0]}")
-        put(slots[name], data)
+        put(slots[name], data, name in force)
     return True
+
+
+def defined_names(data):
+    """The external symbols an object defines."""
+    if not data or data[:4] == b"\0\0\xff\xff":
+        return set()
+    return {n for _, n, _, sec, cls in coff_symbols(data)[3] if cls == 2 and sec > 0}
+
+
+def placed_names(manifest, objects):
+    """-> {the object's name in the stage (and the map): its bytes}."""
+    return {(n if n in manifest["keys"] else manifest["slots"].get(n, n)): d for n, d in objects.items()}
 
 
 def stage_of(out, flags_text):
@@ -487,7 +610,18 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
             # an option stays once it is there: taking it out would be a change too
             directives.update(manifest["directives"])
         objects["directives.obj"] = directives_object(sorted(directives))
-        if start and not place(work, manifest, objects):
+        # stubs that left port_gen.obj (or came back) since the link we start from: who calls them is fixed up again, and checked
+        moved, callers = set(), set()
+        if start:
+            try:
+                with open(os.path.join(work, "port_gen.obj"), "rb") as f:
+                    moved = defined_names(f.read()) ^ defined_names(objects["port_gen.obj"])   # (or came back to it)
+            except OSError:
+                moved = set()
+            callers = {n for n, d in objects.items() if n != "port_gen.obj" and moved and references(d, moved)}
+            if moved:
+                print(f"link: {len(moved)} function(s) left or joined port_gen.obj; {len(callers)} object(s) that call them are linked again")
+        if start and not place(work, manifest, objects, callers):
             start, why = None, f"all {SPARES} spare objects are in use"
         if not start:
             why = why or ("--clean" if clean else "no earlier link and no baseline")
@@ -531,6 +665,14 @@ def link(out, vcvars_call, link_flags, flags_text, clean):
             os.remove(os.path.join(work, logname))
         except OSError:
             pass
+        if not code and start and moved:
+            bad = check_references(os.path.join(work, "monsterlab.exe"), os.path.join(work, "monsterlab.map"),
+                                   placed_names(manifest, objects), moved)
+            if bad:                                                  # the incremental linker kept an old address
+                print("link: a call still goes to an old place (" + bad[0] + (f", and {len(bad) - 1} more" if len(bad) > 1 else "") + "): linking again from scratch")
+                os.remove(os.path.join(work, "monsterlab.ilk"))
+                why = "a call kept the old address of a function that left port_gen.obj"
+                code, log = run()
         if code:
             return 3, why
         if "performing full link" in log:
