@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "14:11",
+   "text": "Tidying the lab: 364 more named functions moved into their system files, and 13 more grab-bag files are now empty and gone (#550)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "13:11",
    "text": "The scripted playthrough now finishes Dr. Sonderbar's errand: it wins the Shrub Shakedown, collects all the tree samples, hands them in and returns to the castle, passing 143 stages from boot (#548). Naming batch 62 named 54 more functions, including frame effects, SDK helpers and the chunk reader (#549)."
   },
