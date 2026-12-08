@@ -72,15 +72,6 @@ u8* fn_801FB098(u8* p, s32 del) {
     return p;
 }
 
-// Deleting destructor (no base dtor): frees the block when del > 0, returns p.
-// 0x801FCF74
-u8* fn_801FCF74(u8* p, s32 del) {
-    if ((p != NULL) && (del > 0)) {
-        operator_delete(p);
-    }
-    return p;
-}
-
 // Returns 1 if key appears in the table lbl_805F8B10 (count from record +0x10), else 0.
 // 0x8009F6F8
 s32 fn_8009F6F8(u8* p, u32 key) {

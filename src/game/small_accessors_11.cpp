@@ -3,31 +3,6 @@
 // Win32 build's pointers are 32-bit). Callers pass the object first, then the value.
 #include "types.h"
 
-// 0x801CB954
-extern "C" u8* fn_801CB954(u8* a3) {
-    return a3 + 0x24;
-}
-
-// 0x801CBD30
-extern "C" f32 fn_801CBD30(u8* a3) {
-    return *(f32*)(a3 + 0x1B0);
-}
-
-// 0x801CBD38
-extern "C" s32 fn_801CBD38(u8* a3) {
-    return *(s32*)(a3 + 0x1D4);
-}
-
-// 0x801CC8E4
-extern "C" u8* fn_801CC8E4(u8* a3) {
-    return a3 + 0x10;
-}
-
-// 0x801CC8EC
-extern "C" u8* fn_801CC8EC(u8* a3) {
-    return a3 + 0x20;
-}
-
 // 0x801CE2BC
 extern "C" void fn_801CE2BC(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x8) = f1;

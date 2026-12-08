@@ -22,7 +22,7 @@ extern void* lbl_805FB010;
 extern void* lbl_805FB6D0;
 
 extern s32 lbl_803582E0[];
-extern void* lbl_80358470[];
+
 extern u32 lbl_80358488[];
 extern void* gVictoryShotHiddenUI[];
 
@@ -161,28 +161,6 @@ u32 fn_8003F858(void) {
     }
     if (result == 0) {
         return 0x38EE8A9Cu;
-    }
-    return result;
-}
-
-// 0x8003F7DC
-void* fn_8003F7DC(void) {
-    void* result = NULL;
-    s32 i;
-
-    if (gBattle == NULL) {
-        return NULL;
-    }
-    if (lbl_805FB030[0] != 0) {
-        for (i = 0; i < 6; i++) {
-            if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
-                result = lbl_80358470[i];
-                break;
-            }
-        }
-    }
-    if (result == NULL) {
-        return (void*)(uintptr_t)0x0B8025EFu;
     }
     return result;
 }

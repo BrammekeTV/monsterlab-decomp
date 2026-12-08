@@ -14,7 +14,6 @@ void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                   // 0x
 void  fn_801C849C(u8* mgr, u8* item);                   // 0x801C849C
 
 u8*   GetGlobalSettings(void);
-void  GameLog(int level, int category, const char* fmt, ...);
 
 BOOL  ZoneIsLoaded(void* world, s32 zone);
 
@@ -42,14 +41,9 @@ void  fn_801B420C(void* p);                             // 0x801B420C
 void  fn_801D8BB4(u8* p, f32 dt);                       // 0x801D8BB4
 void  fn_801E28DC(u8* p, f32 dt);                       // 0x801E28DC
 u32   EventQueue_InsertSorted(u32 key);                             // 0x801F2C10
-BOOL  NetDriver_IsServerOrOffline(void);                                // 0x801F5220
-void fn_801DFB58(u8* cmd, s32 mode);                        // 0x801DFB58
+
 void  WorldTick(u8* world, f32 dt);                     // 0x8012AB00
 void  ZoneEffectsUpdate(void* effects, f32 dt);         // 0x801E97FC
-u8*   fn_8015EC9C(u8* tbl, f32 a, f32 b);               // 0x8015EC9C
-void  SetMusicLevelClamped(f32 v);                               // 0x8020B024
-void  SetMasterVolumeFractionClamped(f32 v);                               // 0x8020B078
-void  SetVoiceLevelClamped(f32 v);                               // 0x8020B160
 
 BOOL  MonsterHasPart(u8* m, const PartInstance* p);
 u32    fn_8021EE94(u8* p);                               // 0x8021EE94
@@ -78,7 +72,7 @@ extern u8 gEffectTable[];           // 0x8047C7AC
 extern u8 gInputLock[];           // 0x8047C7D8
 extern u8 gCamera[];           // 0x8047C640
 extern "C" u8 sSirHeader[];           // 0x803C2A20
-extern u8 lbl_8040D500[];           // 0x8040D500
+
 extern u8 lbl_805FB8A8[];           // 0x805FB8A8
 
 extern u8* gCurrentExperiment;            // 0x805FB134 (experiment object)
@@ -289,66 +283,6 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
     fn_801E28DC(lbl_805FB8A8, dt);
 }
 
-// 0x8000B0E4
-// Pushes a 0x18-byte command record onto the ring buffer (head +0x5C, tail +0x60, capacity +0x64,
-// records at +0x68) when the movie player is ready; otherwise hands it to fn_801DFB58(cmd, 2).
-// On success switches the state at +0x18 to 8 (flag +0x50). Returns 1 when queued.
-s32 MoviePlayer_QueueCommand(u8* q, u8* cmd) {
-    s32 queued = 0;
-    if (cmd == NULL) return 0;
-    if (MoviePlayerReady()) {
-        if (NetDriver_IsServerOrOffline()) {
-            s32 pushed = 0;
-            if (cmd != NULL) {
-                u8* rec;
-                s32 head = *(s32*)(q + 0x5C);
-                s32 next = (*(s32*)(q + 0x60) + 1) % *(s32*)(q + 0x64);
-                if (head == next) {
-                    rec = NULL;  // full
-                } else {
-                    *(s32*)(q + 0x60) = next;
-                    if (head < 0) {
-                        *(s32*)(q + 0x5C) = next;
-                        *(s32*)(q + 0x54) = 1;
-                    }
-                    s32 idx = *(s32*)(q + 0x60);
-                    s32 ok;
-                    if (idx < 0 || idx >= *(s32*)(q + 0x64)) {
-                        ok = 0;
-                    } else {
-                        s32 cap = *(s32*)(q + 0x64);
-                        s32 h = *(s32*)(q + 0x5C);
-                        s32 lo = idx;
-                        s32 hi = idx;
-                        if (idx < h) {
-                            lo = idx + cap;
-                            hi = idx + cap;
-                        }
-                        ok = (h <= lo && lo <= hi);
-                    }
-                    rec = ok ? *(u8**)(q + 0x68) + idx * 0x18 : NULL;
-                }
-                if (rec != NULL) {
-                    pushed = 1;
-                    memcpy(rec, cmd, 0x18);
-                } else {
-                    GameLog(4, 0, "QueueCommand failed.\n");
-                }
-            }
-            if (pushed != 0) {
-                if (*(s32*)(q + 0x18) != 8) {
-                    *(s32*)(q + 0x18) = 8;
-                    *(s32*)(q + 0x50) = 1;
-                }
-                queued = 1;
-            }
-        } else {
-            fn_801DFB58(cmd, 2);
-        }
-    }
-    return queued;
-}
-
 // 0x80013340
 // Snapshots the game state (copies the two 0x100-byte blocks, resets counters) and then walks the
 // zone slots (plus the extra slot after the last) looking for the first zone-resource entity
@@ -385,49 +319,6 @@ void Checkpoint_Snapshot(u8* g) {
             }
         }
         if (found) return;
-    }
-}
-
-// 0x80013D54
-// Resets the 4-field setting record and feeds the three tuning values (0.4, 0.5, 0.7) to the
-// audio-ish setters, then blends the world values at +0x1A84/+0x1A88 (clamped to 1.0..1.4 and
-// -0.15..0.15) with 1.4/-0.15 or 1.0/0.15 into the two floats at +4/+8 of two fn_8015EC9C slots.
-void fn_80013D54(u8* r) {
-    *(u8*)(r + 0x10) = 0;
-    *(u8*)(r + 0x11) = 0;
-    *(s32*)(r + 0x0) = 4;
-    SetMusicLevelClamped((f32)4 / 10.0f);
-    *(s32*)(r + 0x8) = 5;
-    SetMasterVolumeFractionClamped((f32)5 / 10.0f);
-    *(s32*)(r + 0x4) = 7;
-    SetVoiceLevelClamped((f32)7 / 10.0f);
-    *(s32*)(r + 0xC) = 5;
-    f32 t = (f32)5 / 10.0f;
-    u8* w = *(u8**)gWorldState;
-    f32 x = *(f32*)(w + 0x1A84);
-    f32 hi;
-    if (x < 1.0f) hi = 1.0f;
-    else if (x > 1.4f) hi = 1.4f;
-    else hi = x;
-    f32 y = *(f32*)(w + 0x1A88);
-    f32 lo;
-    if (y < -0.15f) lo = -0.15f;
-    else if (y > 0.15f) lo = 0.15f;
-    else lo = y;
-    if (t < 0.5f) {
-        f32 u = t / 0.5f;
-        f32 v = 1.4f + u * (hi - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, u) + 0x4) = v;
-        u = t / 0.5f;
-        v = -0.15f + u * (lo - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, u) + 0x8) = v;
-    } else {
-        f32 u = (t - 0.5f) / 0.5f;
-        f32 v = hi + u * (1.0f - hi);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 0x4) = v;
-        u = (t - 0.5f) / 0.5f;
-        v = lo + u * (0.15f - lo);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, u, 0.5f) + 0x8) = v;
     }
 }
 

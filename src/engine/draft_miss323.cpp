@@ -14,8 +14,6 @@ extern "C++" void VideoGX_Release(void);   // 0x8015DDEC (C++ linkage, small_801
 
 extern "C" {
 
-void   GameLog(int level, int category, const char* fmt, ...);
-
 void   RendBeginFrame(void);
 void   RendClear(int flags, int a, int b, f32 depth);
 void   RendEndFrame(void);
@@ -55,16 +53,6 @@ void   fn_8020506C(u8* p);
 void   Movie_WaitDrawSync(u8* p);
 void   GXSetCopyClear(u8* color, u32 z);
 
-s32    AXSetVoiceSrcType(u8* voice, s32 a);                          // 0x8025AC30
-void   AXSetVoiceType(u8* voice, s32 a);                   // 0x8025AD60
-s32    AXSetVoiceMix(u8* voice, u16* p);                         // 0x8025ADAC
-
-s32    AXSetVoiceAddr(u8* voice, u16* p);                         // 0x8025B0A4
-s32    AXSetVoiceAdpcm(u8* voice, u16* p);                         // 0x8025B19C
-s32    AXSetVoiceSrc(u8* voice, u16* p);                         // 0x8025B234
-s32    AXSetVoiceAdpcmLoop(u8* voice, u16* p);                         // 0x8025B330
-s32    AXSetVoiceRmtOn(u8* voice, s32 a);                          // 0x8025B3A0
-
 s32    fn_802B47A0(s32 a, s32* b);                             // 0x802B47A0
 s32    fn_802B4A1C(u8* bink, u8* p);                           // 0x802B4A1C
 s32    fn_802B4B14(u8* bink, u8* p);                           // 0x802B4B14
@@ -77,7 +65,6 @@ s32    fn_802B6798(u8* bink);                                  // 0x802B6798
 s32    fn_802B6950(u8* bink);                                  // 0x802B6950
 s32    fn_802B6C60(u8* bink, s32 a, s32 b);                    // 0x802B6C60
 
-void*  memset(void* p, int c, unsigned long n);
 char*  strcat(char* dst, const char* src);
 char*  strcpy(char* d, const char* s);
 
@@ -89,80 +76,11 @@ extern u8   gDiscAttentionCallback[];         // 0x805FB470 (function-pointer sl
 extern "C" s32  lbl_805FB51C;           // 0x805FB51C
 extern s32  lbl_805FB630;           // 0x805FB630
 
-extern void* lbl_805FBADC;          // 0x805FBADC
-
 extern u8*  gCurrentBinkHandle;           // 0x805FBB18 (current Bink handle)
 
 }
 
 extern "C" {
-
-// 0x80203340
-// Fills the DSP voice's parameter blocks from a Wii .dsp header (ADPCM/PCM8/PCM16 format, start/loop/
-// end addresses in DSP nibble units, ADPCM coefficients, pitch ratio from the sample rate / 32000).
-// 'streamed' (or a header loop flag) selects the header's own loop address instead of the shared
-// buffer at lbl_805FBADC.
-void DspVoice_SetupFromHeader(u8* hdr, u8* voice, s32 streamed) {
-    u16 addrBlk[8];      // 0x20: loop flag, format, loop/end/current addresses (hi, lo)
-    u16 loopBlk[3];      // 0x08: ADPCM loop state (predictor scale, history 1, history 2)
-    u16 srcBlk[7];       // 0x10: pitch ratio (hi, lo), then zeroed counters
-    u16 coefBlk[20];     // 0x60: ADPCM coefficients
-    u16 zeroBlk[24];     // 0x30
-
-    addrBlk[0] = *(u16*)(hdr + 0xC);
-    u16 fmt = *(u16*)(hdr + 0xE);
-    addrBlk[1] = fmt;
-    if (fmt != 0xA && fmt != 0x19 && fmt != 0) {
-        GameLog(4, 2, "Invalid WiiDSP data - not PCM16, PCM8, or ADPCM. Did you perhaps just add a 32-bit PCM sound?");
-        return;
-    }
-    // Physical address of the sample data, in DSP units (2 per byte), 0x60 bytes past the header.
-    uintptr_t hdrPtr = (uintptr_t)hdr;
-    u32 dataBase = (u32)hdrPtr + 0x80000060u;
-    u32 loopAddr;
-    loopBlk[0] = 0;
-    loopBlk[1] = 0;
-    loopBlk[2] = 0;
-    if (addrBlk[0] != 0 || streamed != 0) {
-        addrBlk[0] = 1;
-        loopBlk[0] = *(u16*)(hdr + 0x44);
-        loopBlk[1] = *(u16*)(hdr + 0x46);
-        loopBlk[2] = *(u16*)(hdr + 0x48);
-        loopAddr = *(u32*)(hdr + 0x10) + dataBase * 2;
-    } else {
-        uintptr_t sharedPtr = (uintptr_t)lbl_805FBADC;
-        loopAddr = (((u32)sharedPtr + 0x80000000u) << 1) + 2;
-    }
-    addrBlk[2] = (u16)(loopAddr >> 16);
-    addrBlk[3] = (u16)loopAddr;
-    u32 endAddr = *(u32*)(hdr + 0x14) + dataBase * 2;
-    addrBlk[5] = (u16)endAddr;
-    addrBlk[4] = (u16)(endAddr >> 16);
-    u32 curAddr = *(u32*)(hdr + 0x18) + dataBase * 2;
-    addrBlk[7] = (u16)curAddr;
-    addrBlk[6] = (u16)(curAddr >> 16);
-    for (s32 i = 0; i < 20; i++) {
-        coefBlk[i] = *(u16*)(hdr + 0x1C + i * 2);
-    }
-    u32 ratio = FloatToU32(65536.0f * ((f32)*(u32*)(hdr + 0x8) / 32000.0f));
-    srcBlk[1] = (u16)ratio;
-    srcBlk[0] = (u16)(ratio >> 16);
-    srcBlk[2] = 0;
-    srcBlk[3] = 0;
-    srcBlk[4] = 0;
-    srcBlk[5] = 0;
-    srcBlk[6] = 0;
-    AXSetVoiceType(voice, 0);  // the asm passes only r3/r4
-    AXSetVoiceAddr(voice, addrBlk);
-    AXSetVoiceAdpcm(voice, coefBlk);
-    AXSetVoiceAdpcmLoop(voice, loopBlk);
-    AXSetVoiceRmtOn(voice, 0);
-    AXSetVoiceSrcType(voice, 1);
-    AXSetVoiceSrc(voice, srcBlk);
-    // The original copies 24 halfwords from the voice (+0x3C..) and then clears them before the call.
-    memset(zeroBlk, 0, 0x30);
-    AXSetVoiceMix(voice, zeroBlk);
-}
 
 // 0x802049E0
 // Plays the Bink movie 'path' full screen (player+0 is the volume 0..1). 'subtitleName' (may be NULL)

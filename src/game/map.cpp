@@ -176,9 +176,9 @@ typedef void (*UpdateFn)(void* self, s32 a);       // vtable + 0x18 on zone obje
 extern "C" {
 void* IdPoolNext(void* pool);                                              // 0x801E6EB0
 
-void  ScopedLockCtor(ScopedLock* l);                                       // 0x801F5384
+void ScopedLockCtor(void*);  // 0x801F5384
 
-void  ScopedLockDtor(ScopedLock* l, s32 flags);                            // 0x801F53B0
+void ScopedLockDtor(void*, s32);  // 0x801F53B0
 
 void  ZoneLog(void* loader, const char* fmt, ...);                         // 0x8000CC30
 
@@ -5614,5 +5614,314 @@ extern "C" {
 // Returns the count from Settings_ItemIndexInGroup minus one.
 s32 Zone_IndexFromId(s32 arg0) {
     return Settings_ItemIndexInGroup(arg0) - 1;
+}
+}
+
+extern "C" {
+s32  rand(void);                                        // 0x80337150
+
+s32  EntityFilter_Passes(u8* p, s32 mode);                      // 0x801B7A4C
+
+
+extern f32 lbl_805FE658;  // 0x805FE658 (float constant)
+
+extern f32 lbl_805FE65C;  // 0x805FE65C (float constant)
+
+extern f32 lbl_803C6FA0[];  // 0x803C6FA0 (3-float vector)
+}
+
+extern "C++" f32 lbl_805FE68C;             // float constant
+
+extern "C++" f32 lbl_805FE690;             // float constant
+
+extern u8 gLevelFlags[];               // 0x80369D60: 0x20 bytes per level, name pointer at +0
+
+extern char lbl_80384390[];            // 0x80384390 (asset path buffer, initially "RW_ASSETS_nolevel")
+
+extern const char lbl_805F8FE8[];      // 0x805F8FE8
+
+extern "C++" void* gTextureCache;       // 0x805FB5A8 (handle passed to TextureDescribe)
+
+extern "C++" void WorldStateInit(u8* w, s32 level);   // 0x80127680 (world_alloc.cpp)
+
+extern "C" {
+void TextureDescribe(void* a0, s32 a1);        // 0x80169C6C
+
+void WorldLoadLevelFiles(u8* w, s32 level, const char* dir, const char* name);   // 0x801294CC
+}
+
+extern "C" {
+// 0x800D885C
+// Resets the default vector lbl_803C6FA0.
+void fn_800D885C(void) {
+    lbl_803C6FA0[0] = lbl_805FE65C;
+    lbl_803C6FA0[1] = lbl_805FE658;
+    lbl_803C6FA0[2] = lbl_805FE65C;
+}
+
+// 0x800D8CB0
+// Splits the vector at arg0->[1] into four outputs: x+c1, x-c1 (out 3), z-c2, z+c2.
+void fn_800D8CB0(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4) {
+    f32* v = *(f32**)(arg0 + 0x4);
+    f32 x = v[0];
+    f32 z = v[2];
+    *arg1 = lbl_805FE68C + x;
+    *arg2 = z - lbl_805FE690;
+    *arg3 = x - lbl_805FE68C;
+    *arg4 = lbl_805FE690 + z;
+}
+}
+
+// 0x800D8F90
+extern "C" f32 fn_800D8F90(u8* a3) {
+    f32 numerator = *(f32*)(a3 + 0x1C);
+    f32 denominator = *(f32*)(a3 + 0x20);
+    return numerator / denominator;
+}
+
+extern "C" {
+// 0x801292D4
+// Teardown: if the flag byte at +0x4 is set, run the cleanup routine, then free if del > 0.
+u8* fn_801292D4(u8* p, s32 del) {
+    if (p != NULL) {
+        if (*(u8*)(p + 0x4) != 0) {
+            World_Teardown(p);
+        }
+        if (del > 0) {
+            operator_delete(p);
+        }
+    }
+    return p;
+}
+
+// 0x80129334
+// Loads the level: world reset with a "World::Reset waiting..." scoped lock, builds the asset
+// path buffer ("RW_ASSETS_%s") and the "levels\%s\\" name, and hands over to WorldLoadLevelFiles with the
+// "Streams\\" directory. Always returns 1.
+BOOL fn_80129334(void* world, u8 level) {
+    u8* w = (u8*)world;
+    u8 lock[0x8];   // scoped lock object (0x10-byte window on the stack in the original)
+    char path[0x80];
+    ScopedLockCtor(lock);
+    const char* name = *(const char**)(gLevelFlags + (level & 0xFF) * 0x20);
+    SysSprintf(lbl_80384390, "RW_ASSETS_%s", name);
+    SysSprintf(path, "%s - %s", name, lbl_805F8FE8);
+    if (w[0x120] == 0) WorldStateInit(w, level);
+    if (name != NULL) SysSprintf(path, "levels\\%s\\", name);
+    if (w[0x120] == 0) TextureDescribe(gTextureCache, 1);
+    WorldLoadLevelFiles(w, level, "Streams\\", name);
+    ScopedLockDtor(lock, -1);
+    return 1;
+}
+}
+
+// 0x8012A77C
+extern "C" void fn_8012A77C(void*, void*) {}
+
+// 0x8012F33C
+extern "C" void fn_8012F33C(void*) {}
+
+// 0x80132094
+extern "C" void fn_80132094(void) {}
+
+extern "C" {
+// 0x801C668C
+u8* fn_801C668C(u8* arg0) {
+    s32 loaded = 0;
+    if (arg0[0] != 0xFF && ZoneIsLoaded(gWorldState, (s32)arg0[1]) != 0) {
+        loaded = 1;
+    }
+    if (loaded != 0) {
+        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + (s32)arg0[1] * gZoneResourceSize;
+        return *(u8**)(zone + 0xBC) + (s32)arg0[0] * 0x3C;
+    }
+    return NULL;
+}
+
+// Picks the next entry of a list of 4-byte zone references (count at arg1+0x48, array at
+// arg1+0x4C) into arg0, honouring the list's selection mode (+0x34: 0/1 sequential, 2 ping-pong,
+// 3 random without repeat, 5 fixed, else random). arg2 is the currently used entry (to avoid
+// repeating it with two candidates), arg3 a filter passed to EntityFilter_Passes (0 = take all).
+// 0x801C6C80
+void fn_801C6C80(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+    u8  resA = 0;
+    u8  resB = 0;
+    u16 resC = 0xFFFF;
+    u32 idx[32];  // the original has room for 8 on its stack
+    u32 cnt = 0;
+
+    if (*(s32*)(arg1 + 0x48) == 0) {
+        *(u16*)(arg0 + 2) = 0xFFFF;
+        *(u8*)(arg0 + 1) = 0;
+        *(u8*)(arg0 + 0) = 0;
+        return;
+    }
+
+    if (arg3 == 0) {
+        u32 i = 0;
+        for (;;) {
+            cnt = *(u32*)(arg1 + 0x48);
+            if (!(i < cnt)) break;
+            idx[i] = i;
+            i++;
+        }
+    } else {
+        for (u32 i = 0; i < *(u32*)(arg1 + 0x48); i++) {
+            u8* e = *(u8**)(arg1 + 0x4C) + i * 4;
+            u8 key[4];
+            key[0] = *(u8*)(e + 0);
+            key[1] = *(u8*)(e + 1);
+            *(u16*)(key + 2) = *(u16*)(e + 2);
+            u8* zone = *(u8**)gWorldState;
+            u8* p;
+            if ((s32)key[1] > *(s32*)(zone + 0x4)) {
+                p = NULL;
+            } else {
+                u8* res = *(u8**)(zone + 0x1A4) + key[1] * gZoneResourceSize;
+                if (*(u16*)(key + 2) >= *(u32*)(res + 0xCC)) {
+                    p = NULL;
+                } else if (WaypointRef_IsValid(key) == 0) {
+                    p = NULL;
+                } else {
+                    u8* res2 = *(u8**)(*(u8**)gWorldState + 0x1A4) + key[1] * gZoneResourceSize;
+                    p = *(u8**)(res2 + 0xD0) + *(u16*)(key + 2) * 0x50;
+                }
+            }
+            if (p != NULL && EntityFilter_Passes(p + 4, arg3) != 0) {
+                idx[cnt] = i;
+                cnt++;
+            }
+        }
+    }
+
+    if (cnt == 0) {
+        *(u16*)(arg0 + 2) = resC;
+        *(u8*)(arg0 + 1) = resB;
+        *(u8*)(arg0 + 0) = resA;
+        return;
+    }
+    if (cnt == 1) {
+        u8* e = *(u8**)(arg1 + 0x4C) + idx[0] * 4;
+        *(u16*)(arg0 + 2) = *(u16*)(e + 2);
+        *(u8*)(arg0 + 1) = *(u8*)(e + 1);
+        *(u8*)(arg0 + 0) = *(u8*)(e + 0);
+        return;
+    }
+
+    // Locate the current entry (arg2) in the list: same zone slot and id, byte 0 ignored.
+    u32 total = *(u32*)(arg1 + 0x48);
+    u8* arr = *(u8**)(arg1 + 0x4C);
+    u8 cur[4];
+    cur[0] = *(u8*)(arg2 + 0);
+    cur[1] = *(u8*)(arg2 + 1);
+    *(u16*)(cur + 2) = *(u16*)(arg2 + 2);
+    s32 pos;
+    if (WaypointRef_IsValid(cur) == 0) {
+        pos = -1;
+    } else {
+        pos = -1;
+        for (u32 i = 0; i < total; i++) {
+            u8* e = arr + i * 4;
+            if (*(u16*)(cur + 2) == *(u16*)(e + 2) && cur[1] == *(u8*)(e + 1)) {
+                pos = (s32)i;
+                break;
+            }
+        }
+    }
+    if (pos != -1 && *(u32*)(arg1 + 0x48) != cnt) {
+        // Translate to the position within the filtered list.
+        s32 found = -1;
+        for (u32 k = 0; k < cnt; k++) {
+            if ((u32)pos == idx[k]) {
+                found = (s32)k;
+                break;
+            }
+        }
+        pos = found;
+    }
+
+    s32 mode = *(s32*)(arg1 + 0x34);
+    s32 sel;
+    if (cnt == 2 && mode == 0) {
+        // Two candidates: take the one that is not current (random when unknown).
+        if (pos == -1) {
+            sel = (s32)((u32)rand() % cnt);
+        } else {
+            sel = (s32)(cnt - 1) - pos;
+        }
+        u8* e = *(u8**)(arg1 + 0x4C) + idx[sel] * 4;
+        resC = *(u16*)(e + 2);
+        resB = *(u8*)(e + 1);
+        resA = *(u8*)(e + 0);
+    } else {
+        if (mode == 3) {
+            // Random without repeat until every entry was used (bit mask at +0x38).
+            sel = (s32)((u32)rand() % cnt);
+            u32 used = *(u32*)(arg1 + 0x38);
+            u32 n = *(u32*)(arg1 + 0x48);
+            u32 full = (((n & 0x20) ? 0u : (1u << (n & 31))) - 1u);
+            if (used == full) {
+                *(u32*)(arg1 + 0x38) = 1u << (idx[sel] & 31);
+            } else {
+                u32 bit = 1u << (idx[sel] & 31);
+                if (!(used & bit)) {
+                    *(u32*)(arg1 + 0x38) = used | bit;
+                } else {
+                    s32 s = sel + 1;
+                    if (s >= (s32)cnt) s = 0;
+                    while (s != sel && (*(u32*)(arg1 + 0x38) & (1u << (idx[s] & 31)))) {
+                        s++;
+                        if (s >= (s32)cnt) s = 0;
+                    }
+                    if (!(*(u32*)(arg1 + 0x38) & (1u << (idx[s] & 31)))) {
+                        sel = s;
+                    }
+                    *(u32*)(arg1 + 0x38) = *(u32*)(arg1 + 0x38) | (1u << (idx[sel] & 31));
+                }
+            }
+        } else if (mode > 3) {
+            if (mode == 5) {
+                sel = *(s32*)(arg1 + 0x38);
+            } else {
+                sel = (s32)((u32)rand() % cnt);
+            }
+        } else if (mode >= 2) {
+            // Ping-pong through the list (direction flag at +0x3A, position at +0x38).
+            if (*(u16*)(arg1 + 0x3A) == 0) {
+                u16 curPos = *(u16*)(arg1 + 0x38);
+                sel = curPos + 1;
+                if (sel >= (s32)cnt) {
+                    sel = curPos - 1;
+                    *(u16*)(arg1 + 0x3A) = 1;
+                }
+            } else {
+                sel = *(u16*)(arg1 + 0x38) - 1;
+                if (sel < 0) {
+                    sel = 1;
+                    *(u16*)(arg1 + 0x3A) = 0;
+                }
+            }
+            *(u16*)(arg1 + 0x38) = (u16)sel;
+        } else if (mode >= 0) {
+            // Sequential, forwards or backwards by the flag at +0x3A.
+            if (*(u16*)(arg1 + 0x3A) == 0) {
+                sel = *(u16*)(arg1 + 0x38) + 1;
+                if (sel >= (s32)cnt) sel = 0;
+            } else {
+                sel = *(u16*)(arg1 + 0x38) - 1;
+                if (sel < 0) sel = (s32)cnt - 1;
+            }
+            *(u16*)(arg1 + 0x38) = (u16)idx[sel];
+        } else {
+            sel = (s32)((u32)rand() % cnt);
+        }
+        u8* e = *(u8**)(arg1 + 0x4C) + idx[sel] * 4;
+        resC = *(u16*)(e + 2);
+        resB = *(u8*)(e + 1);
+        resA = *(u8*)(e + 0);
+    }
+    *(u16*)(arg0 + 2) = resC;
+    *(u8*)(arg0 + 1) = resB;
+    *(u8*)(arg0 + 0) = resA;
 }
 }

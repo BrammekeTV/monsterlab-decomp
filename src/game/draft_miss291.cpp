@@ -29,12 +29,7 @@ void  fn_80121254(void*);                                          // 0x80121254
 void  SysRequestExit(int mode);                                    // 0x80142DE8
 void  Fader_Update(f32 dt);                                         // 0x801D5F98
 f64   fn_8033F45C(f64 x);                                          // 0x8033F45C (sqrt)
-BOOL  NetDriver_IsServerOrOffline(void);                                           // 0x801F5220
-s32   Game_AdjustPauseCounter(u8* ctx, s32 a, s32 b, s32 c);                   // 0x8000AF80
-void  fn_801DFB58(u8* cmd, s32 mode);                              // 0x801DFB58
-void  fn_8012AAD8(void* world);                                    // 0x8012AAD8
 
-extern u8  lbl_805FAE80;      // 0x805FAE80 (movie hand-off flag)
 extern u8  lbl_805FAEC9;      // 0x805FAEC9
 extern u8  lbl_805FAEB0[];    // 0x805FAEB0
 extern u32 lbl_805FAEB8;      // 0x805FAEB8 (pad channel)
@@ -78,97 +73,6 @@ typedef void (*VFnP)(u8*, f32*);
 extern "C" {
 
 // ---------------------------------------------------------------- 0x8000B340
-
-// Pops one 0x18-byte command from the ring buffer at s+0x5c (head), +0x60 (tail), +0x64 (capacity),
-// +0x68 (entries); returns FALSE when empty.
-static BOOL HandoffQueuePop(u8* s, u8* out) {
-    s32 head = *(s32*)(s + 0x5c);
-    s32 tail = *(s32*)(s + 0x60);
-    if (head < 0 || tail < 0) return FALSE;
-    s32 cap = *(s32*)(s + 0x64);
-    if (head >= 0 && head < cap) memcpy(out, *(u8**)(s + 0x68) + head * 0x18, 0x18);
-    if (tail == head) {
-        *(s32*)(s + 0x60) = -1;
-        *(s32*)(s + 0x5c) = -1;
-    } else {
-        *(s32*)(s + 0x5c) = (head + 1) % cap;
-    }
-    return TRUE;
-}
-
-static inline BOOL HandoffQueueEmpty(u8* s) {
-    return *(s32*)(s + 0x5c) < 0 || *(s32*)(s + 0x60) < 0;
-}
-
-// 0x8000B340
-// Movie hand-off state machine (state at +0x50): drains the queued commands, waits for them to
-// be consumed, and finally resets the session.
-void MovieHandOff_Update(u8* s) {
-    if (!NetDriver_IsServerOrOffline()) return;
-    switch (*(s32*)(s + 0x50)) {
-    case 1:
-        lbl_805FAE80 = 0;
-        *(s32*)(s + 0x12c) = 0;
-        *(s32*)(s + 0x130) = 0;
-        *(s32*)(s + 0x134) = 0;
-        if (!HandoffQueueEmpty(s)) {
-            Game_AdjustPauseCounter(s, 1, 1, 0);
-            *(s32*)(s + 0x50) = 2;
-        } else {
-            *(s32*)(s + 0x50) = 0;
-        }
-        break;
-    case 2: {
-        u32 v = *(u32*)(s + 0x12c);
-        if (v & 1) {
-            *(u32*)(s + 0x12c) = v & ~1u;
-            *(s32*)(s + 0x50) = 3;
-        }
-        break;
-    }
-    case 3: {
-        u8 cmd[0x18];
-        while (!HandoffQueueEmpty(s)) {
-            if (HandoffQueuePop(s, cmd)) {
-                fn_801DFB58(cmd, 1);
-                *(s32*)(s + 0x130) += 1;
-                *(s32*)(s + 0x134) += 1;
-            } else {
-                *(s32*)(s + 0x50) = 6;
-            }
-        }
-        *(s32*)(s + 0x50) = 4;
-        break;
-    }
-    case 4:
-        if (*(s32*)(s + 0x130) <= 0) {
-            *(s32*)(s + 0x130) = 0;
-            *(s32*)(s + 0x50) = 5;
-        }
-        break;
-    case 5:
-        if (*(s32*)(s + 0x134) <= 0) {
-            *(s32*)(s + 0x134) = 0;
-            if (!HandoffQueueEmpty(s)) *(s32*)(s + 0x50) = 3;
-            else                       *(s32*)(s + 0x50) = 6;
-            u8 flag = lbl_805FAE80;
-            *(s32*)(s + 0x12c) = 0;
-            if (flag) lbl_805FAE80 = 0;
-        } else if (lbl_805FAE80 == 0) {
-            lbl_805FAE80 = 1;
-        }
-        break;
-    case 6:
-        Game_AdjustPauseCounter(s, 0, 0, 0);
-        *(s32*)(s + 0x50) = 0;
-        *(s32*)(s + 0x12c) = 0;
-        *(s32*)(s + 0x130) = 0;
-        *(s32*)(s + 0x134) = 0;
-        *(s32*)(s + 0x18) = 5;
-        fn_8012AAD8(gWorldState);
-        break;
-    }
-}
 
 // ---------------------------------------------------------------- 0x8000D3AC
 

@@ -46,8 +46,7 @@ extern f32 lbl_805FFD54;
 
 extern f32 lbl_805FFE00;
 extern f32 lbl_80600020;
-extern f32 lbl_80600334;
-extern f32 lbl_8060034C;
+
 }
 
 // Frees a slot list: zeroes its pointer array (count at +0, array at +4), then frees array and object.
@@ -313,43 +312,6 @@ void fn_801E74AC(u8* arg0) {
 void fn_801E7574(u8* arg0) {
     InitRecordTable(arg0);
     lbl_805FB8D8 = arg0;
-}
-
-// One step of a small state machine: state word at +0x8 selects a swap of the values at +0x64, +0x70, +0x108, +0x10C.
-// 0x802019C4
-void fn_802019C4(u8* arg0) {
-    switch (*(s32*)(arg0 + 0x8)) {
-    case 1: {
-        *(s32*)(arg0 + 0x10C) = *(s32*)(arg0 + 0x70);
-        s32 r = (s32)(lbl_8060034C * lbl_80600334);
-        s32 v;
-        if (r < -0x8000) {
-            v = -0x8000;
-        } else if (r <= 0x7FFF) {
-            v = r;
-        } else {
-            v = 0x7FFF;
-        }
-        *(s32*)(arg0 + 0x70) = (s32)((u32)v << 16);
-        *(s32*)(arg0 + 0x8) = 2;
-        return;
-    }
-    case 2:
-        *(s32*)(arg0 + 0x108) = *(s32*)(arg0 + 0x64);
-        *(s32*)(arg0 + 0x64) = (s32)0xD1200000u;
-        *(s32*)(arg0 + 0x8) = 3;
-        return;
-    case 4:
-        *(s32*)(arg0 + 0x8) = 5;
-        *(s32*)(arg0 + 0x64) = *(s32*)(arg0 + 0x108);
-        return;
-    case 5:
-        *(s32*)(arg0 + 0x8) = 0;
-        *(s32*)(arg0 + 0x70) = *(s32*)(arg0 + 0x10C);
-        return;
-    default:
-        return;
-    }
 }
 
 }  // extern "C"

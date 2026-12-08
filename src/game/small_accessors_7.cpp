@@ -38,16 +38,6 @@ extern "C" f32 fn_800E3C6C(u8* a3) {
     return *(f32*)(a3 + 0x58);
 }
 
-// 0x8011D030
-extern "C" void fn_8011D030(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x1330) = a4;
-}
-
-// 0x8011F1D8
-extern "C" s32 fn_8011F1D8(u8* a3) {
-    return *(s32*)(a3 + 0x30);
-}
-
 // 0x8012CDF0
 extern "C" u32 fn_8012CDF0(u8* a3) {
     return *(u8*)(a3 + 0x121);

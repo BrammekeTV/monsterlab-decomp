@@ -4,21 +4,6 @@
 extern "C" {
 void* MemAllocDefault(u32 size);                               // 0x801D4650
 
-void  fn_8025C650(void* a, u8* b);                             // 0x8025C650
-void  fn_8025B780(void* a, u8* b);                             // 0x8025B780
-
-extern u8   lbl_805FBA9C;       // 0x805FBA9C (platform/mode, 2 = alternate)
-
-// 0x801FCDB4
-// Tail call into the platform-specific variant (mode 2 = alternate).
-void fn_801FCDB4(void* a, u8* b) {
-    if (lbl_805FBA9C == 2) {
-        fn_8025C650(a, b);
-    } else {
-        fn_8025B780(a, b);
-    }
-}
-
 // 0x801E47D8
 // Allocates the two pool buffers (0x1400 and 0xB200 bytes) and clears the first byte of every
 // 0x164-byte slot in the 8 records (0xB20 bytes each) of the second buffer.

@@ -72,14 +72,6 @@ extern "C" void fn_801F9164(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x3F4) = f1;
 }
 
-// 0x801FD8EC
-// Clears the byte at +0x29 and counts the word at +0x2B4 up by one.
-extern "C" void fn_801FD8EC(u8* a3) {
-    s32 count = *(s32*)(a3 + 0x2B4);
-    *(u8*)(a3 + 0x29) = 0;
-    *(s32*)(a3 + 0x2B4) = count + 1;
-}
-
 // 0x802044B8
 // Stores f1 at +0x0.
 extern "C" void fn_802044B8(u8* a3, f32 f1) {

@@ -11,12 +11,10 @@ void SgDrawQueue_Free(u8* p);
 void SgScene_BuildDrawArrays(u8* p, s32 b);
 void SgLights_SelectForRecords(u8* p);
 void fn_80171228(s32 a, s32 b, s32 c, f32 scale);
-s32  AXSetVoiceAdpcmLoop(u8* voice, u16* p);
 
 extern u8  lbl_80412B20[];   // static record
 
 extern u8* gSgMem;     // global object pointer
-extern s32 gAudioBusy;     // audio busy flag
 
 extern f32 lbl_805FFD54;     // 1.0f
 
@@ -62,34 +60,6 @@ u32 Color_ScaleAlpha(u32 color, s32 a) {
     u32 alpha = (color >> 24) * (u32)(a + 1);
 
     return ((alpha << 16) & 0xFF000000u) | (color & 0xFFFFFFu);
-}
-
-// 0x80201AD8
-// Audio voice update: while the busy flag is set, pushes the current sample byte of the
-// state's source into the voice (when the state is in mode 2 and not looping), then clears
-// the pending flags of the state.
-void fn_80201AD8(u8* audio, u8* state) {
-    u16 params[3];
-    s32 saved;
-    u8* src;
-
-    saved = gAudioBusy;
-    gAudioBusy = 1;
-    src = *(u8**)(state + 0x98);
-    if (src == 0 && *(s32*)(state + 0xA0) == 2) {
-        *(s32*)(state + 0xB8) = 0;
-        gAudioBusy = saved;
-        return;
-    }
-    if (*(s32*)(state + 0xA0) == 2 && *(s32*)(state + 0xA4) == 0 && *(u8**)(state + 0x90) != 0) {
-        params[0] = *src;
-        params[1] = 0;
-        params[2] = 0;
-        AXSetVoiceAdpcmLoop(*(u8**)(state + 0x90), params);
-    }
-    *(s32*)(state + 0xBC) = 1;
-    *(s32*)(state + 0xB8) = 0;
-    gAudioBusy = saved;
 }
 
 // 0x80185A64

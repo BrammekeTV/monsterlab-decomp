@@ -66,8 +66,6 @@ extern s32  gAllocBytesLo;              // 0x805FB7C4 (allocated bytes, low word
 extern u8   sMemPoolObj[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
 
 extern void* gVoiceSfxHandle;             // 0x805FBBAC (voice SFX handle)
-extern void* lbl_805FB964;             // 0x805FB964 (movie player)
-extern s32  lbl_805FB970;              // 0x805FB970 (movie player active flag)
 
 }
 
@@ -251,16 +249,6 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
     }
     Prop_Kill(prop);
     return (ScriptValue)old;
-}
-
-// 0x801F5220
-// While networking is on, returns the network driver virtual slot 0x38 (server or offline);
-// otherwise 1.
-BOOL NetDriver_IsServerOrOffline(void) {
-    if (lbl_805FB970 != 0) {
-        return (*(BOOL (**)(void*))(*(u8**)lbl_805FB964 + 0x38))(lbl_805FB964);
-    }
-    return 1;
 }
 
 }  // extern "C"

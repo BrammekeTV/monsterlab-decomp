@@ -16,7 +16,7 @@ u8*    AnimDefFindByHandle(u8* defs, s32 idx);                                  
 void*  EntityHandle_Resolve(void* anim, s32 a);                                       // 0x801B7198
 
 s32    fn_801ED538(u8* a3);                                                  // 0x801ED538
-s32    fn_80187704(u8* table, s32 idx);                                            // 0x80187704
+
 f64    fn_8033E8EC(f64 x);                                                   // 0x8033E8EC (atan)
 
 extern s32  lbl_80347DE0[];         // 0x80347DE0 (5 name hashes)
@@ -185,106 +185,6 @@ s32 NISCamera_Update(u8* arg0, f32* outPos, f32* outDir) {
         CameraSetFov(gCamera, 1.5707964f * (2.0f * (0.63661975f * at)));
     }
     return 1;
-}
-
-// Looks up the glyph record for character ch in the font table's hash chain (0x10-byte records,
-// first u16 = character code, chains stay within the same ch & 0x3F bucket). NULL when absent.
-static u8* FontFindGlyph(u8* table, u8 ch) {
-    u8* blk = *(u8**)(table + 0x10);
-    u8* p = blk + 0x8C + blk[3] * 4 + *(u16*)(blk + (ch & 0x3F) * 2 + 0xC) * 0x10;
-    for (;;) {
-        u32 v = *(u16*)p;
-        if (v == 0) return NULL;
-        if (v == ch) return p;
-        if ((v & 0x3F) != (u32)(ch & 0x3F)) return NULL;
-        p += 0x10;
-    }
-}
-
-// Queues one glyph quad: takes a node from the table's free list (+0xC), appends it to the list of
-// the glyph's texture page (0xC-byte heads at +4, page chosen through the two-entry cache at +0x14)
-// and fills in its position, size, tag and page offset.
-static void FontQueueGlyph(u8* table, u8* g, s32 x, s32 y, s32 tag) {
-    if ((s8)g[0xC] == 0) return;
-    s32 page = g[0xE];
-    s32 idx;
-    s16 c0 = *(s16*)(table + 0x14);
-    if (c0 == page) {
-        idx = *(s16*)(table + 0x18);
-    } else {
-        s16 c1 = *(s16*)(table + 0x16);
-        if (c1 == page) {
-            idx = *(s16*)(table + 0x1A);
-            s16 i0 = *(s16*)(table + 0x18);
-            *(s16*)(table + 0x16) = c0;
-            *(s16*)(table + 0x14) = c1;
-            *(s16*)(table + 0x1A) = i0;
-            *(s16*)(table + 0x18) = (s16)idx;
-        } else {
-            idx = fn_80187704(table, page);
-        }
-    }
-    u8* node = *(u8**)(table + 0xC);
-    if (node == NULL) return;
-    *(u8**)(table + 0xC) = *(u8**)(node + 0x0);
-    *(u8**)(node + 0x0) = NULL;
-    u8* head = *(u8**)(table + 0x4) + idx * 0xC;
-    u8** tail = *(u8***)(head + 0x8);
-    if (tail != NULL) *tail = node;
-    else *(u8**)(head + 0x4) = node;
-    *(u8**)(*(u8**)(table + 0x4) + idx * 0xC + 0x8) = node;
-    *(s32*)(node + 0x4) = tag;
-    *(s16*)(node + 0xC) = (s16)(x + (s8)g[0xA]);
-    *(s16*)(node + 0xE) = (s16)(y + (s8)g[0xB]);
-    *(u16*)(node + 0x10) = *(u16*)(g + 0x2);
-    *(u16*)(node + 0x12) = *(u16*)(g + 0x4);
-    *(s16*)(node + 0x8) = (s8)g[0xC];
-    *(s16*)(node + 0xA) = (s8)g[0xD];
-}
-
-// 0x80187798
-// Lays out len characters of text at (x, y) with the font table: queues a quad per glyph and
-// advances by the glyph advance plus the pair kerning (looked up in the table at +8 of the block).
-void fn_80187798(u8* table, const char* text, s32 len, s32 x, s32 y, s32 tag) {
-    const u8* s = (const u8*)text;
-    for (;;) {
-        // Find the first glyph.
-        u8* g;
-        do {
-            if (--len < 0) return;
-            g = FontFindGlyph(table, *s++);
-        } while (g == NULL);
-        FontQueueGlyph(table, g, x, y, tag);
-        x += (s8)g[0x8];
-        // Following glyphs: apply kerning against the previous glyph.
-        for (;;) {
-            if (--len < 0) return;
-            u8 ch = *s++;
-            u8* g2 = FontFindGlyph(table, ch);
-            if (g2 == NULL) continue;
-            s32 kern = 0;
-            if ((g[0xF] & 2) != 0 && (g2[0xF] & 1) != 0) {
-                u8* blk = *(u8**)(table + 0x10);
-                u16 prev = *(u16*)(g + 0x0);
-                u16 cur = *(u16*)(g2 + 0x0);
-                u8* k = blk + 0x8C + blk[3] * 4 + *(u16*)(blk + 0x8) * 0x10 + *(u16*)(g + 0x6) * 6;
-                for (;;) {
-                    if (*(u16*)k != prev) break;
-                    u16 v = *(u16*)(k + 0x2);
-                    if (v > cur) break;
-                    if (v == cur) {
-                        kern = *(s16*)(k + 0x4);
-                        break;
-                    }
-                    k += 6;
-                }
-            }
-            g = g2;
-            x += kern;
-            FontQueueGlyph(table, g, x, y, tag);
-            x += (s8)g[0x8];
-        }
-    }
 }
 
 }  // extern "C"

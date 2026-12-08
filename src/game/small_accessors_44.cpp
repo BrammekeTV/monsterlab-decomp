@@ -23,39 +23,6 @@ extern "C" void fn_80009738(void) {}
 // 0x80009744
 extern "C" void fn_80009744(void) {}
 
-// 0x80009BDC
-extern "C" void fn_80009BDC(void) {}
-
-// 0x8001A240
-extern "C" void fn_8001A240(void) {}
-
-// 0x8001A2FC
-extern "C" void fn_8001A2FC(void) {}
-
-// 0x8001A3E4
-extern "C" void fn_8001A3E4(void) {}
-
-// 0x800222F0
-extern "C" void fn_800222F0(void) {}
-
-// 0x8002238C
-extern "C" void fn_8002238C(void) {}
-
-// 0x80022390
-extern "C" void fn_80022390(void) {}
-
-// 0x800223D4
-extern "C" void fn_800223D4(void) {}
-
-// 0x800223D8
-extern "C" void fn_800223D8(void) {}
-
-// 0x800223EC
-extern "C" void fn_800223EC(void) {}
-
-// 0x80022E0C
-extern "C" void fn_80022E0C(void) {}
-
 // 0x8002327C
 extern "C" void fn_8002327C(void) {}
 
@@ -70,12 +37,6 @@ extern "C" void fn_8002B094(void) {}
 
 // 0x8002D6D4
 extern "C" void HighlightSelected(void) {}
-
-// 0x80030568
-extern "C" void fn_80030568(void) {}
-
-// 0x80041990
-extern "C" void fn_80041990(void) {}
 
 // 0x800445C0
 extern "C" void fn_800445C0(void) {}
@@ -172,15 +133,6 @@ extern "C" void fn_8007A334(void) {}
 
 // 0x8007A348
 extern "C" void fn_8007A348(void) {}
-
-// 0x8007E344
-extern "C" void fn_8007E344(void) {}
-
-// 0x8007E940
-extern "C" void fn_8007E940(void) {}
-
-// 0x8007E964
-extern "C" void fn_8007E964(void) {}
 
 // 0x80087EA8
 extern "C" void fn_80087EA8(void) {}

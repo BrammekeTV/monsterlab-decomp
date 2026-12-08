@@ -8,11 +8,10 @@ extern "C" {
 
 extern "C" {
 
-u8*    StridedArray_GetAt(u8* list, s32 index);                                   // 0x8019552C
 s32   fn_8019555C(u8* list);                                              // 0x8019555C
 s32   fn_801AA974(u8* self, s32 loop, s32 rev, f32 pos);                  // 0x801AA974
 s32   UIAnimTrack_Evaluate(u8* self, f32 pos);                                     // 0x801AAC08
-f32   UIAnimKey_GetTime(u8* entry);                                             // 0x801AA728 (leaf)
+
 void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                      // 0x801B737C
 void  fn_801B75AC(void* p);                                               // 0x801B75AC
 s32   BounceOverlayAlphaTask_Update(u8* a, void* b, f32 dt);                                // 0x801B7C5C
@@ -29,32 +28,6 @@ void fn_801AA7D8(void* track, s32 loop, s32 rev, f32 pos) {
     }
     fn_801AA974(self, loop, rev, pos);
     UIAnimTrack_Evaluate(self, pos);
-}
-
-// 0x801AB3DC
-// Finds the track entry whose time reaches pos (forward from the start, or backward from the
-// end when rev != 0) and stores its index at +0x8 (-2 if none).
-void fn_801AB3DC(u8* obj, f32 pos, s32 loop, s32 rev) {
-    (void)loop;
-    s32 count = fn_8019555C(*(u8**)(obj + 0x4));
-    *(s32*)(obj + 0x8) = -2;
-    if (rev == 0) {
-        for (s32 i = 0; i < fn_8019555C(*(u8**)(obj + 0x4)); i++) {
-            u8* entry = StridedArray_GetAt(*(u8**)(obj + 0x4), i);
-            if (entry != NULL && UIAnimKey_GetTime(entry) >= pos) {
-                *(s32*)(obj + 0x8) = i;
-                break;
-            }
-        }
-    } else {
-        for (s32 i = count - 1; i >= 0; i--) {
-            u8* entry = StridedArray_GetAt(*(u8**)(obj + 0x4), i);
-            if (entry != NULL && UIAnimKey_GetTime(entry) <= pos) {
-                *(s32*)(obj + 0x8) = i;
-                break;
-            }
-        }
-    }
 }
 
 // 0x801B7484

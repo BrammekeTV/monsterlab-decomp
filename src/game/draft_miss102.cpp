@@ -17,8 +17,6 @@ BOOL SavePartTierSeen(u8* s, u32 part, s32 tier);               // progress.cpp
 void* fn_8011AD88(void* def, s32 flag);                         // 0x8011AD88
 void EntryComputeRequiredRank(u8* e);                           // monster.cpp
 s32 LabExperimentGrade(u8* lab);                                // lab_object.cpp
-void fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
-void* memset(void* p, int c, unsigned long n);
 
 }
 
@@ -36,7 +34,6 @@ extern s32 lbl_805FB280;                                        // 0x805FB280
 extern void* lbl_805FB284;                                      // 0x805FB284
 extern s32 lbl_805FB288;                                        // 0x805FB288
 extern u8* gSaveSystem;                                        // 0x805FBBE0 (save block pointer)
-extern u8* lbl_805FB8D8;                                        // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
 
 extern "C" {
 
@@ -100,88 +97,6 @@ void fn_8011A04C(void) {
         u8* eb = *(u8**)(gGameDb->data + 0x5328) + *(s32*)(lbl_803E6B34 + 4) * 0x18;
         lbl_805FB270 = TextIdFromHash(*(u32*)(eb + 4));
         lbl_805FB280 = (s32)(intptr_t)InventoryIcon_Lookup(lbl_803E6B34);  // lint:ok 32-bit slot
-    }
-}
-
-typedef u8 (*PoolCb)(u8* self, void* arg, f32 dt);
-
-// Resolves a pool handle (low byte = slot, high byte = generation) to its entry, or NULL.
-static u8* PoolEntry(u16 h) {
-    u8* pool = lbl_805FB8D8;
-    u32 idx = h & 0xFF;
-    if (idx < 0xFF && (h & 0xFF00) != 0) return pool + (idx << 7);
-    return NULL;
-}
-
-// Runs a pool entry's callback once (state 0x40 while running, 0x80 when done).
-static void PoolRun(u8* e) {
-    e[0x7F] = 0x40;
-    if (*(PoolCb*)(e + 0x6C) != NULL) {
-        *(f32*)(e + 0x70) = *(f32*)(e + 0x70) + 0.0f;
-        e[0x7E] = (*(PoolCb*)(e + 0x6C))(e, *(void**)(e + 0x68), 0.0f);
-    }
-    e[0x7F] = 0x80;
-}
-
-// 0x801E839C
-// Updates the effect list owned by arg0: runs every pending entry of its chain, hands finished
-// ones to fn_801E93EC, then frees all pool entries owned by arg0 back to the free list.
-void fn_801E839C(u8* arg0) {
-    *(u16*)(arg0 + 6) = *(u16*)(arg0 + 6) & 0xFFFE;
-    if (*(u16*)(arg0 + 4) != 0) {
-        u8* e = PoolEntry(*(u16*)(arg0 + 0));
-        while (e != NULL) {
-            if (e[0x7F] != 0x80) PoolRun(e);
-            e = PoolEntry(*(u16*)(e + 0x78));
-        }
-        u16 fl = *(u16*)(arg0 + 6) | 2;
-        *(u16*)(arg0 + 6) = fl;
-        if (!(fl & 1) && (fl & 2)) {
-            e = PoolEntry(*(u16*)(arg0 + 0));
-            while (e != NULL) {
-                u8* next = PoolEntry(*(u16*)(e + 0x78));
-                u8 st = e[0x7F];
-                if (st == 0x40 && st != 0x80) PoolRun(e);
-                if (st == 0x80) fn_801E93EC(arg0, e);
-                e = next;
-            }
-            *(u16*)(arg0 + 6) = *(u16*)(arg0 + 6) & 0xFFFD;
-        }
-    }
-    u8* pool = lbl_805FB8D8;
-    if (pool != NULL) {
-        u8* it = pool;
-        for (s32 i = 0; i < 0xFF; i++) {
-            if (it[0x7F] != 0 && *(u8**)(it + 0x74) == arg0) {
-                it[0x7F] = 0x80;
-                u16 h = *(u16*)(it + 0x7C);
-                s32 valid = 0;
-                s32 ok = 0;
-                u32 idx = h & 0xFF;
-                if (idx < 0xFF && (h & 0xFF00) != 0) ok = 1;
-                if (ok != 0 && *(u16*)(pool + (idx << 7) + 0x7C) == h) valid = 1;
-                if (valid != 0) {
-                    u8* t = pool + ((u32)(h & 0xFF) << 7);
-                    memset(t, 0, 0x64);
-                    *(s32*)(t + 0x64) = 0;
-                    *(s32*)(t + 0x68) = 0;
-                    *(s32*)(t + 0x6C) = 0;
-                    *(f32*)(t + 0x70) = 0.0f;
-                    *(u16*)(t + 0x78) = 0xFFFF;
-                    *(u16*)(t + 0x7A) = 0xFFFF;
-                    *(u16*)(t + 0x7C) = 0xFFFF;
-                    *(u8**)(t + 0x74) = NULL;
-                    t[0x7E] = 0;
-                    t[0x7F] = 0;
-                    if (*(s32*)(pool + 0x837C) + 1 != 0xFF) {
-                        s32 n = *(s32*)(pool + 0x837C) + 1;
-                        *(s32*)(pool + 0x837C) = n;
-                        *(s32*)(pool + n * 4 + 0x7F80) = (s32)(u8)h;
-                    }
-                }
-            }
-            it += 0x80;
-        }
     }
 }
 

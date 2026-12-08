@@ -155,86 +155,11 @@ extern "C" void fn_8010A3B4(void) {}
 // 0x8010FA48
 extern "C" void fn_8010FA48(void) {}
 
-// 0x80117264
-extern "C" void fn_80117264(void) {}
-
-// 0x80117268
-extern "C" void fn_80117268(void) {}
-
-// 0x80118138
-extern "C" void fn_80118138(void) {}
-
-// 0x80119788
-extern "C" void fn_80119788(void) {}
-
-// 0x8011978C
-extern "C" void fn_8011978C(void) {}
-
-// 0x80119790
-extern "C" void fn_80119790(void) {}
-
-// 0x80119794
-extern "C" void fn_80119794(void) {}
-
-// 0x8011A520
-extern "C" void fn_8011A520(void) {}
-
-// 0x8011A57C
-extern "C" void fn_8011A57C(void) {}
-
-// 0x8011A580
-extern "C" void fn_8011A580(void) {}
-
 // 0x8011AD84
 extern "C" void fn_8011AD84(void) {}
 
-// 0x8011CC58
-extern "C" void fn_8011CC58(void) {}
-
-// 0x8011D398
-extern "C" void fn_8011D398(void) {}
-
-// 0x8011D39C
-extern "C" void fn_8011D39C(void) {}
-
-// 0x8011D690
-extern "C" void fn_8011D690(void) {}
-
-// 0x8011D694
-extern "C" void fn_8011D694(void) {}
-
-// 0x8011D698
-extern "C" void fn_8011D698(void) {}
-
-// 0x8011ECC4
-extern "C" void fn_8011ECC4(void) {}
-
-// 0x8011ECC8
-extern "C" void fn_8011ECC8(void) {}
-
-// 0x8011FF24
-extern "C" void fn_8011FF24(void) {}
-
 // 0x80120FD4
 extern "C" void fn_80120FD4(void) {}
-
-// 0x8012148C
-extern "C" void fn_8012148C(void) {}
-
-// 0x80121490
-extern "C" void fn_80121490(void*, f32, f32, f32) {}
-
-// 0x80121494
-extern "C" void fn_80121494(void*, void*, f32) {}
-
-// 0x801214DC
-extern "C" void fn_801214DC(void*) {}
-
-// 0x80121898
-extern "C" void DebugPing(void*, void*) {}
-
-// 0x801219F0
-extern "C" void fn_801219F0(void*, f32, f32) {}
 
 // 0x801229D0
 extern "C" void fn_801229D0(void) {}
@@ -242,17 +167,8 @@ extern "C" void fn_801229D0(void) {}
 // 0x80122B98
 extern "C" void fn_80122B98(void*) {}
 
-// 0x8012A77C
-extern "C" void fn_8012A77C(void*, void*) {}
-
 // 0x8012CDF8
 extern "C" void fn_8012CDF8(void*) {}
-
-// 0x8012F33C
-extern "C" void fn_8012F33C(void*) {}
-
-// 0x80132094
-extern "C" void fn_80132094(void) {}
 
 // 0x80132BC0
 extern "C" void fn_80132BC0(void*) {}
@@ -268,9 +184,6 @@ extern "C" void fn_80142EE8(void) {}
 
 // 0x80142EF4
 extern "C" void fn_80142EF4(void) {}
-
-// 0x801467D4
-extern "C" void fn_801467D4(void) {}
 
 // 0x80146A78
 extern "C" void fn_80146A78(void) {}

@@ -18,9 +18,6 @@ extern u8  lbl_805FB8A8[];
 
 extern u8  gScriptSigs[];
 
-extern f32 lbl_805FD378;
-extern f32 lbl_805FD37C;
-
 extern s32 gEventFallbackScriptIndex;
 extern s32 lbl_805F9804;
 extern s32 lbl_805F9808;
@@ -114,13 +111,6 @@ extern "C" void fn_802041F4(s32 a3) {
     }
     lbl_805FBB11[0] = 1;
     lbl_805FBB10[0] = 0;
-}
-
-// 0x80058C00
-extern "C" s32 fn_80058C00(f32 f1) {
-    if (!(f1 > lbl_805FD37C)) return 0;
-    if (!(f1 < lbl_805FD378)) return 0;
-    return 1;
 }
 
 // Stores its eight arguments into eight consecutive cells.

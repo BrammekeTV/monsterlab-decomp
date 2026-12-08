@@ -9,19 +9,6 @@ extern "C" s32 fn_801AA794(u8* a3) {
     return *(s32*)(a3 + 0x10);
 }
 
-// 0x801AB7D4
-// Clears bit 0x2 of the flags at +0x1C; returns 0.
-extern "C" s32 fn_801AB7D4(u8* a3) {
-    *(u32*)(a3 + 0x1C) &= ~0x2u;
-    return 0;
-}
-
-// 0x801AB7F0
-// Returns the float at +0x20.
-extern "C" f32 fn_801AB7F0(u8* a3) {
-    return *(f32*)(a3 + 0x20);
-}
-
 // 0x801AB818
 // Returns the float at +0x28.
 extern "C" f32 fn_801AB818(u8* a3) {

@@ -3,7 +3,7 @@
 
 extern "C" {
 extern u8 lbl_803E6BE0[];  // 0x803E6BE0 (vec3 global)
-extern u8 lbl_803E6BF0[];  // 0x803E6BF0 (vec3 global)
+
 extern u8 lbl_803E6C00[];  // 0x803E6C00 (vec3 global)
 extern u8 lbl_803E6C10[];  // 0x803E6C10 (vec3 global)
 extern u8 lbl_803E6CA0[];  // 0x803E6CA0 (vec3 global)
@@ -27,14 +27,6 @@ void fn_801210C4(void) {
     *(f32*)(lbl_803E6BE0 + 0x0) = 0.0f;
     *(f32*)(lbl_803E6BE0 + 0x4) = 1.0f;
     *(f32*)(lbl_803E6BE0 + 0x8) = 0.0f;
-}
-
-// 0x8012146C
-// Resets the global vec3 to (0, 1, 0).
-void fn_8012146C(void) {
-    *(f32*)(lbl_803E6BF0 + 0x0) = 0.0f;
-    *(f32*)(lbl_803E6BF0 + 0x4) = 1.0f;
-    *(f32*)(lbl_803E6BF0 + 0x8) = 0.0f;
 }
 
 // 0x801214E8

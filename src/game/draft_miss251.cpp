@@ -4,12 +4,9 @@
 
 extern "C" {
 
-u8*      fn_80138864(u8* p, s32 idx);
-
 u32      fn_801B5420(u8* a, u8* b, s32 c, f32* v0, f32* v1, s32 d);  // 0x801B5420
 s32      fn_801B5510(u8* a, u8* b, s32 c, f32* v, s32 d); // 0x801B5510
 
-s32      Zone_IndexFromId(s32 zone);
 u32      AttachedEffects_FindRecord(u8* p, u32 hash);
 
 }
@@ -17,34 +14,6 @@ u32      AttachedEffects_FindRecord(u8* p, u32 hash);
 // Calls the object's slot at +0x2C of the vtable stored at +0x138.
 
 extern "C" {
-
-// 0x80132F04
-// Copies three 0x30-byte records (looked up per zone) into the slots at +0x20.
-void fn_80132F04(u8* arg0) {
-    s32 i;
-    u8* pp = arg0;
-    u8* dst = arg0;
-    for (i = 0; i < 3; i++) {
-        u8* z = *(u8**)(pp + 0x14);
-        if (z != NULL) {
-            u8* s = fn_80138864(arg0, Zone_IndexFromId(*(s32*)(z + 0x18)));
-            *(s32*)(dst + 0x20) = *(s32*)(s + 0x0);
-            *(s32*)(dst + 0x24) = *(s32*)(s + 0x4);
-            *(s32*)(dst + 0x28) = *(s32*)(s + 0x8);
-            *(s32*)(dst + 0x2C) = *(s32*)(s + 0xC);
-            *(s32*)(dst + 0x30) = *(s32*)(s + 0x10);
-            *(f32*)(dst + 0x34) = *(f32*)(s + 0x14);
-            *(u16*)(dst + 0x38) = *(u16*)(s + 0x18);
-            *(s32*)(dst + 0x3C) = *(s32*)(s + 0x1C);
-            *(s32*)(dst + 0x40) = *(s32*)(s + 0x20);
-            *(s32*)(dst + 0x44) = *(s32*)(s + 0x24);
-            *(s32*)(dst + 0x48) = *(s32*)(s + 0x28);
-            *(s32*)(dst + 0x4C) = *(s32*)(s + 0x2C);
-        }
-        dst += 0x30;
-        pp += 4;
-    }
-}
 
 // 0x800B8624
 // Sets the target at +0x28C and tests it from the entity's position relative to the current record's origin;

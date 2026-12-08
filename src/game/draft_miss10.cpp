@@ -19,43 +19,6 @@ extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
 extern s32 lbl_805FB9A8;            // 0x805FB9A8
 extern u32 lbl_805FB9F0;            // 0x805FB9F0
 
-// 0x801AB748
-// Stores a float at +0x24, clears two counters on each of five child records, and sets +8 of the one at +0x18 to -1.
-s32 fn_801AB748(u8* p, f32 v) {
-    *(f32*)(p + 0x24) = v;
-    u8* c = *(u8**)(p + 0x4);
-    if (c != NULL) {
-        *(s32*)(c + 0xc) = 0;
-        *(s32*)(c + 0x10) = 0;
-    }
-    c = *(u8**)(p + 0x8);
-    if (c != NULL) {
-        *(s32*)(c + 0xc) = 0;
-        *(s32*)(c + 0x10) = 0;
-    }
-    c = *(u8**)(p + 0xc);
-    u8* q = p + 8;
-    if (c != NULL) {
-        *(s32*)(c + 0xc) = 0;
-        *(s32*)(c + 0x10) = 0;
-    }
-    c = *(u8**)(q + 0x8);
-    if (c != NULL) {
-        *(s32*)(c + 0xc) = 0;
-        *(s32*)(c + 0x10) = 0;
-    }
-    c = *(u8**)(q + 0xc);
-    if (c != NULL) {
-        *(s32*)(c + 0xc) = 0;
-        *(s32*)(c + 0x10) = 0;
-    }
-    c = *(u8**)(p + 0x18);
-    if (c != NULL) {
-        *(s32*)(c + 0x8) = -1;
-    }
-    return 0;
-}
-
 // 0x801B72A0
 // Packs the target's anim info into the flag word at *p: bit 19 set, bit 18 from type flag, type key, anim index.
 void EntityHandle_Pack(u8* p, u8* target) {

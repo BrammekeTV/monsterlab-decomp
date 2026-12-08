@@ -26,8 +26,6 @@ s32 LimbPlayAnimHash(u8* arg0, u32 arg1, s32 arg2);              // 0x8004EED0
 void*  fn_800E6228(void);                                        // 0x800E6228
 u32    fn_80122E88(u32 button);                                  // 0x80122E88
 
-u8*    fn_8015EC9C(u8* tbl, f32 a, f32 b);                       // 0x8015EC9C
-
 u32    InputButtonMask(void* obj, u32 flags);                        // 0x801B94F8
 
 void   fn_801E93EC(void* list, void* entry);                     // 0x801E93EC
@@ -38,13 +36,7 @@ void   fn_801F3BB8(void);                                        // 0x801F3BB8
 BOOL   NetDriver_IsServerOrOffline(void);                                        // 0x801F5220
 s32    fn_801F525C(void);                                        // 0x801F525C
 
-void   SetMusicLevelClamped(f32 v);                                       // 0x8020B024
-void   SetMasterVolumeFractionClamped(f32 v);                                       // 0x8020B078
-
-extern u8   gWorldState[];            // 0x803E6D00 (first word: pointer to the world tuning record)
-
 extern u8   gScriptCtx[];           // 0x803C4298 (+4: camera object with vtable)
-extern u8   lbl_8040D500[];           // 0x8040D500 (shadow tuning curve)
 
 extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
 
@@ -157,60 +149,6 @@ void fn_8000B6A0(u8* arg0, s32 arg1) {
             fn_801F3BB8();
         }
     }
-}
-
-// 0x80013F8C
-// Maps three 0..10 settings from the record onto the audio/shadow tuning: the first two go to
-// SetMusicLevelClamped / SetMasterVolumeFractionClamped (as 0..1), the third (+0xC) drives a two-segment curve through the
-// world tuning values (+0x1A84 clamped to 1..1.4, +0x1A88 clamped to -0.15..0.15) into table lbl_8040D500.
-void fn_80013F8C(u8* arg0) {
-    u32 s2 = *(u32*)(arg0 + 0xC);
-    u32 c2 = 10;
-    if (s2 < 10) c2 = s2;
-    f32 t = (f32)c2 / 10.0f;
-    u32 s0 = *(u32*)(arg0 + 0x0);
-    u32 c0 = 10;
-    if (s0 < 10) c0 = s0;
-    SetMusicLevelClamped((f32)c0 / 10.0f);
-    u32 s1 = *(u32*)(arg0 + 0x8);
-    u32 c1 = 10;
-    if (s1 < 10) c1 = s1;
-    SetMasterVolumeFractionClamped((f32)c1 / 10.0f);
-
-    u8* w = *(u8**)gWorldState;
-    f32 a = *(f32*)(w + 0x1A84);
-    f32 hi;
-    if (a < 1.0f) {
-        hi = 1.0f;
-    } else if (a > 1.4f) {
-        hi = 1.4f;
-    } else {
-        hi = a;
-    }
-    f32 b = *(f32*)(w + 0x1A88);
-    f32 lo;
-    if (b < -0.15f) {
-        lo = -0.15f;
-    } else if (b > 0.15f) {
-        lo = 0.15f;
-    } else {
-        lo = b;
-    }
-    if (t < 0.5f) {
-        f32 k = t / 0.5f;
-        f32 v = 1.4f + k * (hi - 1.4f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, 1.4f, k) + 4) = v;
-        k = t / 0.5f;
-        v = -0.15f + k * (lo - -0.15f);
-        *(f32*)(fn_8015EC9C(lbl_8040D500, -0.15f, k) + 8) = v;
-        return;
-    }
-    f32 k = (t - 0.5f) / 0.5f;
-    f32 v = hi + k * (1.0f - hi);
-    *(f32*)(fn_8015EC9C(lbl_8040D500, k, 0.5f) + 4) = v;
-    k = (t - 0.5f) / 0.5f;
-    v = lo + k * (0.15f - lo);
-    *(f32*)(fn_8015EC9C(lbl_8040D500, k, 0.5f) + 8) = v;
 }
 
 }  // extern "C"

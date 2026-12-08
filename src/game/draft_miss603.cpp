@@ -25,14 +25,6 @@ void fn_80146180(void* quat, const Vec3* axis, f32 angle);   // 0x80146180
 
 extern u8 lbl_805FB1A1;         // 0x805FB1A1
 
-extern u8 lbl_805FBAD4;         // 0x805FBAD4
-extern u8 lbl_805FBAD5;         // 0x805FBAD5
-extern f32 lbl_805FBAD8;        // 0x805FBAD8
-extern u8 lbl_805FBAA4;         // 0x805FBAA4
-extern u8 lbl_805F98C0;         // 0x805F98C0
-extern u8 lbl_805F98C1;         // 0x805F98C1
-extern u8 gVoiceSlots[];       // 0x8051E6A8
-
 // Shared helper for the two spin-offset functions: scrambles a random offset of the
 // base vector and rotates a fixed axis by it. lo and span are in degrees (scaled by 1/90).
 static void SpinOffset(f32* out, const f32* base, f32 lo, f32 span) {
@@ -189,107 +181,6 @@ void fn_801CA624(u8* arg0, u8* arg1) {
     *(f32*)(arg0 + 0x38) = vz;
     *(f32*)(arg0 + 0x34) = vy;
     *(f32*)(arg0 + 0x30) = vx;
-}
-
-// 0x801FCDE4
-// Resets the object's state fields and the 12-entry table at gVoiceSlots (stride 0x8A0).
-void fn_801FCDE4(u8* arg0) {
-    u8* p;
-    s32 i;
-
-    *(u8*)(arg0 + 0x29) = 0;
-    *(u8*)(arg0 + 0xFD) = 0;
-    *(u8*)(arg0 + 0x1D1) = 0;
-    *(s32*)(arg0 + 0x20) = -1;
-    *(s32*)(arg0 + 0x24) = -1;
-    *(u8*)(arg0 + 0x28) = 0;
-    *(s32*)(arg0 + 0x2C) = 0;
-    *(s32*)(arg0 + 0x30) = 0;
-    *(s32*)(arg0 + 0x34) = 0;
-    *(s32*)(arg0 + 0x38) = 0;
-    *(s32*)(arg0 + 0xF0) = 0;
-    *(s32*)(arg0 + 0xF4) = -1;
-    *(s32*)(arg0 + 0xF8) = -1;
-    *(u8*)(arg0 + 0xFC) = 0;
-    *(s32*)(arg0 + 0x100) = 0;
-    *(s32*)(arg0 + 0x104) = 0;
-    *(s32*)(arg0 + 0x108) = 0;
-    *(s32*)(arg0 + 0x10C) = 0;
-    *(s32*)(arg0 + 0x1C4) = 0;
-    *(s32*)(arg0 + 0x1C8) = -1;
-    *(s32*)(arg0 + 0x1CC) = -1;
-    *(u8*)(arg0 + 0x1D0) = 0;
-    *(s32*)(arg0 + 0x1D4) = 0;
-    *(s32*)(arg0 + 0x1D8) = 0;
-    *(s32*)(arg0 + 0x1DC) = 0;
-    *(s32*)(arg0 + 0x1E0) = 0;
-    *(s32*)(arg0 + 0x298) = 0;
-    *(s32*)(arg0 + 0x29C) = -1;
-    *(s32*)(arg0 + 0x2A0) = -1;
-    *(s32*)(arg0 + 0x2A4) = -1;
-    *(u8*)(arg0 + 0x2A8) = 0;
-    lbl_805FBAD4 = 0;
-    lbl_805FBAD5 = 0;
-    lbl_805FBAD8 = 0.5f;
-    *(u8*)(arg0 + 0x2AC) = 0;
-    *(s32*)(arg0 + 0x2BC) = 0;
-    *(s32*)(arg0 + 0x2C0) = 0;
-
-    p = gVoiceSlots;
-    for (i = 0; i < 12; i++) {
-        *(u8*)(p + 0xFC) = 0;
-        *(s32*)(p + 0xC) = 0;
-        *(s32*)(p + 0x0) = 0;
-        *(u8*)(p + 0xFE) = 0;
-        *(u8*)(p + 0x105) = 0;
-        *(s32*)(p + 0x110) = 0;
-        *(u8*)(p + 0x210) = 0;
-        *(s32*)(p + 0x120) = 0;
-        *(s32*)(p + 0x114) = 0;
-        *(u8*)(p + 0x212) = 0;
-        *(u8*)(p + 0x219) = 0;
-        *(s32*)(p + 0x224) = 0;
-        *(u8*)(p + 0x324) = 0;
-        *(s32*)(p + 0x234) = 0;
-        *(s32*)(p + 0x228) = 0;
-        *(u8*)(p + 0x326) = 0;
-        *(u8*)(p + 0x32D) = 0;
-        *(s32*)(p + 0x338) = 0;
-        *(u8*)(p + 0x438) = 0;
-        *(s32*)(p + 0x348) = 0;
-        *(s32*)(p + 0x33C) = 0;
-        *(u8*)(p + 0x43A) = 0;
-        *(u8*)(p + 0x441) = 0;
-        *(s32*)(p + 0x44C) = 0;
-        *(u8*)(p + 0x54C) = 0;
-        *(s32*)(p + 0x45C) = 0;
-        *(s32*)(p + 0x450) = 0;
-        *(u8*)(p + 0x54E) = 0;
-        *(u8*)(p + 0x555) = 0;
-        *(s32*)(p + 0x560) = 0;
-        *(u8*)(p + 0x660) = 0;
-        *(s32*)(p + 0x570) = 0;
-        *(s32*)(p + 0x564) = 0;
-        *(u8*)(p + 0x662) = 0;
-        *(u8*)(p + 0x669) = 0;
-        *(s32*)(p + 0x674) = 0;
-        *(u8*)(p + 0x774) = 0;
-        *(s32*)(p + 0x684) = 0;
-        *(s32*)(p + 0x678) = 0;
-        *(u8*)(p + 0x776) = 0;
-        *(u8*)(p + 0x77D) = 0;
-        *(s32*)(p + 0x788) = 0;
-        *(u8*)(p + 0x888) = 0;
-        *(s32*)(p + 0x798) = 0;
-        *(s32*)(p + 0x78C) = 0;
-        *(u8*)(p + 0x88A) = 0;
-        *(u8*)(p + 0x891) = 0;
-        *(s32*)(p + 0x89C) = 0;
-        p += 0x8A0;
-    }
-    lbl_805F98C0 = 1;
-    lbl_805F98C1 = 1;
-    lbl_805FBAA4 = 0;
 }
 
 }  // extern "C"

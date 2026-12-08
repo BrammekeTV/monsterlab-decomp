@@ -50,14 +50,5 @@ void SetAirFriction(u32 a3, f32 f1) { *(f32*)(a3 + 0x85C) = f1; }
 // 0x8005C40C
 void SetAirFrictionToDefault(u32 a3) { *(f32*)(a3 + 0x85C) = lbl_805FD300; }
 
-// 0x8005C64C
-void SetMinimumKnockbackVel(u32 a3, f32 f1) { *(f32*)(a3 + 0x62C) = f1; }
-
-// 0x8005C654
-void SetMinimumDamage(u32 a3, f32 f1) { *(f32*)(a3 + 0x630) = f1; }
-
-// 0x8005C65C
-void SetMinimumHitstun(u32 a3, s32 a4) { *(s32*)(a3 + 0x634) = a4; }
-
 // 0x8005C478
 s32 ChooseFlailingLand(u32 a3, s32 a4) { return 0; }

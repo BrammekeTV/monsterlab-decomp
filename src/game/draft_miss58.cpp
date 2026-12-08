@@ -11,7 +11,6 @@ void  UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);               // 0x8019BB1
 
 void  UIElement_AttachToParent(void* widget, u8* obj);                           // 0x8019CAD4
 
-s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0 (4th arg is really the owner slot pointer)
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
@@ -24,7 +23,6 @@ void  WeldingPlate_StampMask(u8* a, u8* st, u8* b, u8* c);                     /
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);                      // 0x801456E4
 
-void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                               // 0x801C83AC
 void  operator_delete(void* p);                                     // 0x801D426C
 void  SpawnTableSpawnMonster(u8* tbl, s32 idx);                                // 0x800D795C
 void   fn_8001AFB4(u8* p, s32 del);                                  // 0x8001AFB4
@@ -37,8 +35,6 @@ extern s32 gScreenHeight;         // 0x805F938C
 extern s32 gScreenWidth;          // 0x805F9388
 
 extern void* lbl_805FAFB8;        // 0x805FAFB8 (puzzle object)
-
-extern u8 gParticleEffectMgr[];         // 0x8047C760 (effect manager)
 
 extern void* gBugCatching;        // 0x805FAFC0 (bug-catching object)
 extern f32 gTimeScale;          // 0x805F95A0 (time scale)
@@ -289,40 +285,6 @@ void fn_801C5CC0(u8* arg0, f32* arg1, f32* arg2) {
         *(f32*)(arg0 + 0x5c) = arg2[0] + dx;
         *(f32*)(arg0 + 0x60) = arg2[1] + dy;
         *(f32*)(arg0 + 0x64) = arg2[2] + dz;
-    }
-}
-
-// 0x800D59F4
-// Sets the byte flag at +0x9C of the attached object; turning it on spawns the effect for its
-// kind (4 or 0x10) at its position with the object as owner, turning it off releases the effect.
-void fn_800D59F4(u8* arg0, s32 arg1) {
-    u8* obj = *(u8**)(*(u8**)arg0 + 0x14);
-    if (obj == NULL) return;
-    *(u8*)(obj + 0x9c) = (u8)arg1;
-    obj = *(u8**)(*(u8**)arg0 + 0x14);
-    if (obj == NULL) return;
-    if (arg1 != 0 && *(s32*)(obj + 0x50) == 0) {
-        s32 kind = *(s32*)(obj + 0x40);
-        f32 pos[4];
-        if (kind == 0x10) {
-            pos[0] = *(f32*)(obj + 0x34);
-            pos[1] = *(f32*)(obj + 0x38);
-            pos[2] = *(f32*)(obj + 0x3c);
-            pos[3] = 0.0f;
-            SpawnEffectAt(gParticleEffectMgr, 0xE8774AA7u, pos, (u8**)(obj + 0x50));
-        } else if (kind == 4) {
-            pos[0] = *(f32*)(obj + 0x34);
-            pos[1] = *(f32*)(obj + 0x38);
-            pos[2] = *(f32*)(obj + 0x3c);
-            pos[3] = 0.0f;
-            SpawnEffectAt(gParticleEffectMgr, 0x8BEBBC3Du, pos, (u8**)(obj + 0x50));
-        }
-    } else if (arg1 == 0) {
-        u8* fx = *(u8**)(obj + 0x50);
-        if (fx != NULL) {
-            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, fx);
-            *(u8**)(*(u8**)(*(u8**)arg0 + 0x14) + 0x50) = NULL;
-        }
     }
 }
 

@@ -3987,3 +3987,214 @@ BOOL BattleRequestNoMonsters(void) {
 BOOL BattleRequestOk(void) {
     return StatusFlags_Test(0x800);
 }
+
+extern "C" {
+void  PartSetDef(PartInstance* p, s32 def);                            // 0x8021D43C
+
+void  PartSetDefect(u8* p, s32 d);                                     
+
+void  PartSetEnhancement(u8* p, s32 e);
+
+void  PartSetHealth(PartInstance* p, s32 hp);
+
+void  PartSetQuality(PartInstance* p, s32 q);
+
+void  PartSetTier(PartInstance* p, u8 tier);
+
+s32   SpecPower(const u8* spec);                                       // 0x8021B25C
+
+u8*     MonsterCtor(u8* m);
+
+void    PartInit(PartInstance* p);                                      // 0x8021D320
+
+void    PartDestroy(PartInstance* p, s32 del);                          // 0x8021D374
+
+extern u8  lbl_80388DC0[];      // 0x80388DC0 (vtable)
+
+void  PartCopy(const PartInstance* src, PartInstance* dst);
+
+static const u32 kHashNormal = 0xD17DAF62u;               // "normal"
+}
+
+extern "C++" {
+extern s32 lbl_803582E0[];
+
+extern void* lbl_80358470[];
+}
+
+extern "C" {
+// 0x8003F75C
+// Maps a combat type hash to its index in lbl_805FB028 (normal, 1, 2, 3). Unknown hashes do nothing.
+void SetNextCombatType(u32 a0) {
+    switch (a0) {
+    case kHashNormal:
+        lbl_805FB028 = 0;
+        break;
+    case 0x463377A0u:
+        lbl_805FB028 = 2;
+        break;
+    case 0x7EDD0A3Du:
+        lbl_805FB028 = 1;
+        break;
+    case 0xAFB915F6u:
+        lbl_805FB028 = 3;
+        break;
+    }
+}
+
+// 0x8003F7DC
+void* fn_8003F7DC(void) {
+    void* result = NULL;
+    s32 i;
+
+    if (gBattle == NULL) {
+        return NULL;
+    }
+    if (lbl_805FB030[0] != 0) {
+        for (i = 0; i < 6; i++) {
+            if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
+                result = lbl_80358470[i];
+                break;
+            }
+        }
+    }
+    if (result == NULL) {
+        return (void*)(uintptr_t)0x0B8025EFu;
+    }
+    return result;
+}
+}
+
+// 0x80041990
+extern "C" void fn_80041990(void) {}
+
+// 0x8020E710
+extern "C" void fn_8020E710(void) {}
+
+extern "C" {
+// Writes the object's vtable and part array, then runs its virtual slot 0xC.
+// 0x8020EAD4
+u8* XNonInventoryMonster_Construct(u8* arg0) {
+    MonsterCtor(arg0);
+    *(void**)arg0 = lbl_80388DC0;
+    __construct_array(arg0 + 0x4C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
+    (*(void (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
+    return arg0;
+}
+
+// 0x8020EBB8
+// Copies a monster's name and its five parts from src into dst (part slots at dst+4).
+void MonsterCopyName(u8* dst, u8* src) {
+    *(u16*)(dst + 0x20) = *(u16*)(src + 0x20);
+    u32 i = 0;
+    for (; i < *(u16*)(dst + 0x20); i++) {
+        *(u16*)(dst + 0x22 + i * 2) = *(u16*)(src + 0x22 + i * 2);
+    }
+    *(u16*)(dst + 0x22 + i * 2) = 0;
+    *(s32*)(dst + 0x18) = *(s32*)(src + 0x18);
+    *(s32*)(dst + 0x1C) = *(s32*)(src + 0x1C);
+    *(u8*)(dst + 0x48) = *(u8*)(src + 0x48);
+    *(u8*)(dst + 0x49) = *(u8*)(src + 0x49);
+    *(u8*)(dst + 0x4A) = *(u8*)(src + 0x4A);
+    *(s32*)(dst + 0x44) = *(s32*)(src + 0x44);
+    for (u32 p = 0; p < 5; p++) {
+        PartInstance* sp = (PartInstance*)(src + 0x4C + p * 0x30);
+        PartInstance* dp = (PartInstance*)(dst + 0x4C + p * 0x30);
+        PartCopy(sp, dp);
+        ((void**)(dst + 4))[p] = (*(s32*)dp != -1) ? (void*)dp : NULL;
+    }
+}
+
+// 0x8020ECB0
+// Copies a part record: count and u16 table at +0x20/+0x22, scalar fields, and five part slots
+// (each slot copies the part into the 0x30-byte block at +0x4C, or is cleared to -1 / NULL).
+void OwnedMonster_Copy(u8* arg0, u8* arg1) {
+    u32 i = 0;
+    s32 k;
+
+    *(u16*)(arg0 + 0x20) = *(u16*)(arg1 + 0x20);
+    while (i < *(u16*)(arg0 + 0x20)) {
+        *(u16*)(arg0 + 0x22 + i * 2) = *(u16*)(arg1 + 0x22 + i * 2);
+        i++;
+    }
+    *(u16*)(arg0 + 0x22 + i * 2) = 0;
+    *(s32*)(arg0 + 0x18) = *(s32*)(arg1 + 0x18);
+    *(s32*)(arg0 + 0x1C) = *(s32*)(arg1 + 0x1C);
+    *(u8*)(arg0 + 0x48) = *(u8*)(arg1 + 0x48);
+    *(u8*)(arg0 + 0x49) = *(u8*)(arg1 + 0x49);
+    *(u8*)(arg0 + 0x4A) = *(u8*)(arg1 + 0x4A);
+    *(s32*)(arg0 + 0x44) = *(s32*)(arg1 + 0x44);
+    for (k = 0; k < 5; k++) {
+        u8* srcPart = *(u8**)(arg1 + 0x4 + k * 4);
+        u8* dstPart = arg0 + 0x4C + k * 0x30;
+        if (srcPart != NULL) {
+            PartCopy((const PartInstance*)srcPart, (PartInstance*)dstPart);
+            *(u8**)(arg0 + 0x4 + k * 4) = dstPart;
+        } else {
+            *(s32*)(arg0 + 0x4C + k * 0x30) = -1;
+            *(u8**)(arg0 + 0x4 + k * 4) = NULL;
+        }
+    }
+}
+
+// 0x8020EDF0
+// Initializes the five part slots of an opponent record from a spec: calls virtual +0xC first,
+// fills each slot's inline PartInstance (def, quality, tier, defect, enhancement), sets every
+// part to full health, then copies the id, the two flags and the spec power.
+void Opponent_InitPartSlots(u8* dst, u8* src) {
+    struct SlotSrc { u8 def, quality, tier, defect, enh; };
+    static const SlotSrc kSlots[5] = {
+        {0x14, 0x35, 0x3F, 0x20, 0x44},
+        {0x2C, 0x42, 0x41, 0x24, 0x43},
+        {0x30, 0x38, 0x37, 0x10, 0x39},
+        {0x1C, 0x34, 0x36, 0x18, 0x40},
+        {0x0C, 0x3D, 0x3C, 0x28, 0x3E},
+    };
+    typedef void (*Fn)(u8*);
+    (*(Fn*)(*(u8**)dst + 0xC))(dst);
+    for (s32 i = 0; i < 5; i++) {
+        const SlotSrc& s = kSlots[i];
+        if (*(s32*)(src + s.def) != -1) {
+            u8* inst = dst + 0x4C + i * 0x30;
+            *(u8**)(dst + 4 + i * 4) = inst;
+            PartSetDef((PartInstance*)inst, *(s32*)(src + s.def));
+            PartSetQuality(*(PartInstance**)(dst + 4 + i * 4), *(s8*)(src + s.quality));
+            PartSetTier(*(PartInstance**)(dst + 4 + i * 4), *(u8*)(src + s.tier));
+            PartSetDefect(*(u8**)(dst + 4 + i * 4), *(s32*)(src + s.defect));
+            if (*(u8*)(src + s.enh) != 0) {
+                PartDef def;
+                PartDbGetDef(&def, gGameDb, *(s32*)(src + s.def));
+                PartSetEnhancement(*(u8**)(dst + 4 + i * 4), def.unk20);
+            }
+        }
+    }
+    for (s32 i = 0; i < 5; i++) {
+        PartInstance* p = *(PartInstance**)(dst + 4 + i * 4);
+        if (p != NULL && p->defIndex != -1) {
+            PartSetHealth(*(PartInstance**)(dst + 4 + i * 4), PartGetMaxHealth(p));
+        }
+    }
+    *(s32*)(dst + 0x44) = *(s32*)(src + 0x8);
+    *(u8*)(dst + 0x48) = (*(u8*)(src + 0x3A) == 0);
+    *(u8*)(dst + 0x49) = (*(u8*)(src + 0x3B) == 0);
+    *(s32*)(dst + 0x18) = SpecPower(src);
+}
+}
+
+// 0x8020F304
+extern "C" void fn_8020F304(void) {}
+
+// 0x8020F308
+extern "C" void fn_8020F308(void) {}
+
+// 0x8020F35C
+extern "C" void fn_8020F35C(void) {}
+
+// 0x8020F360
+extern "C" void fn_8020F360(void) {}
+
+// 0x8020F494
+extern "C" void fn_8020F494(void) {}
+
+// 0x8020F560
+extern "C" void fn_8020F560(void) {}

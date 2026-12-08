@@ -6,7 +6,6 @@
 
 extern "C" void ChangeVacuumAnim(void);
 
-extern "C" void fn_801467D4(void);
 extern "C" s32 RegisterScriptFunc(char*, s32, void*);
 
 extern "C" void RegisterGameScriptSigs(void);
@@ -18,7 +17,6 @@ extern "C" void* fn_80330D80(s32);
 extern "C" void fn_80330E20(void*);
 extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
 
-extern "C" void __construct_array(u8*, void*, void*, s32, s32);
 extern "C" BOOL DVDInit(void);
 extern "C" BOOL NetDriver_IsServerOrOffline(void);
 extern "C" s32 PlaySoundAt(void*, int, void*, int);
@@ -27,14 +25,12 @@ extern "C" void Entity_StopLoopingSound(u8*);
 extern "C" void* MemAllocDefault(u32);
 extern "C" void BufferFree(void*);
 extern "C" u32 RngNext(void*);
-extern "C" char* StrCopy(char*, char*);
 
 extern u8 lbl_80357950[];
 
 extern u8 lbl_805FB0A8[];
 extern u8 lbl_805FB0A9[];
 
-extern u8 lbl_803F7250[];
 extern f32 gFaderDuration;
 extern u8 gFaderInitialized;
 extern f32 gFaderElapsed;
@@ -83,11 +79,6 @@ extern "C" void* fn_80142EEC(s32 a3) {
 // 0x80142EF0
 extern "C" void fn_80142EF0(u8* a3) {
     fn_80330E20(a3);
-}
-
-// 0x801467D8
-extern "C" void fn_801467D8(void) {
-    __construct_array(lbl_803F7250, (void*)&fn_801467D4, 0, 0x10, 0xFF);
 }
 
 // 0x80146A74
@@ -182,9 +173,4 @@ extern "C" void fn_80204474(u8* a3) {
 // 0x8022123C
 extern "C" u32 fn_8022123C(u8* a3) {
     return RngNext(a3);
-}
-
-// 0x8022E3D8
-extern "C" void fn_8022E3D8(u8* a3, u8* a4) {  // lint:ok callers ignore the result of StrCopy
-    StrCopy((char*)a3, (char*)a4);
 }

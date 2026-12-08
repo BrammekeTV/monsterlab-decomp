@@ -19,15 +19,6 @@ BOOL  SaveFileExists(const char* dir, const char* file);              // 0x80011
 
 extern "C" {
 
-void  PartSetDef(PartInstance* p, s32 def);                            // 0x8021D43C
-void  PartSetDefect(u8* p, s32 d);                                     
-void  PartSetEnhancement(u8* p, s32 e);
-void  PartSetHealth(PartInstance* p, s32 hp);
-void  PartSetQuality(PartInstance* p, s32 q);
-void  PartSetTier(PartInstance* p, u8 tier);
-
-s32   SpecPower(const u8* spec);                                       // 0x8021B25C
-
 void* memset(void* p, int c, unsigned long n);
 
 extern u8*  lbl_805FB8D8;          // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes, free list at +0x7F80, count at +0x837C)
@@ -96,49 +87,6 @@ void fn_801E93EC(u8* list, u8* entry) {
         }
     }
     *(u16*)(list + 4) = (u16)(*(u16*)(list + 4) - 1);
-}
-
-// 0x8020EDF0
-// Initializes the five part slots of an opponent record from a spec: calls virtual +0xC first,
-// fills each slot's inline PartInstance (def, quality, tier, defect, enhancement), sets every
-// part to full health, then copies the id, the two flags and the spec power.
-void Opponent_InitPartSlots(u8* dst, u8* src) {
-    struct SlotSrc { u8 def, quality, tier, defect, enh; };
-    static const SlotSrc kSlots[5] = {
-        {0x14, 0x35, 0x3F, 0x20, 0x44},
-        {0x2C, 0x42, 0x41, 0x24, 0x43},
-        {0x30, 0x38, 0x37, 0x10, 0x39},
-        {0x1C, 0x34, 0x36, 0x18, 0x40},
-        {0x0C, 0x3D, 0x3C, 0x28, 0x3E},
-    };
-    typedef void (*Fn)(u8*);
-    (*(Fn*)(*(u8**)dst + 0xC))(dst);
-    for (s32 i = 0; i < 5; i++) {
-        const SlotSrc& s = kSlots[i];
-        if (*(s32*)(src + s.def) != -1) {
-            u8* inst = dst + 0x4C + i * 0x30;
-            *(u8**)(dst + 4 + i * 4) = inst;
-            PartSetDef((PartInstance*)inst, *(s32*)(src + s.def));
-            PartSetQuality(*(PartInstance**)(dst + 4 + i * 4), *(s8*)(src + s.quality));
-            PartSetTier(*(PartInstance**)(dst + 4 + i * 4), *(u8*)(src + s.tier));
-            PartSetDefect(*(u8**)(dst + 4 + i * 4), *(s32*)(src + s.defect));
-            if (*(u8*)(src + s.enh) != 0) {
-                PartDef def;
-                PartDbGetDef(&def, gGameDb, *(s32*)(src + s.def));
-                PartSetEnhancement(*(u8**)(dst + 4 + i * 4), def.unk20);
-            }
-        }
-    }
-    for (s32 i = 0; i < 5; i++) {
-        PartInstance* p = *(PartInstance**)(dst + 4 + i * 4);
-        if (p != NULL && p->defIndex != -1) {
-            PartSetHealth(*(PartInstance**)(dst + 4 + i * 4), PartGetMaxHealth(p));
-        }
-    }
-    *(s32*)(dst + 0x44) = *(s32*)(src + 0x8);
-    *(u8*)(dst + 0x48) = (*(u8*)(src + 0x3A) == 0);
-    *(u8*)(dst + 0x49) = (*(u8*)(src + 0x3B) == 0);
-    *(s32*)(dst + 0x18) = SpecPower(src);
 }
 
 }  // extern "C"

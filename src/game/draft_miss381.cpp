@@ -14,14 +14,7 @@ extern f32 lbl_805FF47C;     // 0x805FF47C (float constant)
 extern f32 lbl_805FF488;     // 0x805FF488 (float constant)
 extern f32 lbl_805FF458;     // 0x805FF458 (float constant)
 extern f32 lbl_805FF48C;     // 0x805FF48C (float constant)
-extern f32 lbl_805FF6F0;     // 0x805FF6F0 (float constant, colour scale)
-}
 
-// Clamps a colour channel to 0..255.
-static s32 ClampColorByte(s32 v) {
-    if (v < 0) return 0;
-    if (v > 0xFF) return 0xFF;
-    return v;
 }
 
 extern "C" {
@@ -81,18 +74,6 @@ void fn_80165EF0(u8* arg0, u8* arg1) {
         GXWGFifo._u8 = 0x61;
         GXWGFifo._u32 = 0x410004A0;
     }
-}
-
-// 0x801758B0
-// Packs a float colour (r, g, b, a in 0..1 at arg0[0..3]) into 0xRRGGBBAA, each channel scaled
-// by lbl_805FF6F0 (255), truncated and clamped to a byte.
-s32 fn_801758B0(f32* arg0) {
-    f32 scale = lbl_805FF6F0;
-    u32 r = (u32)ClampColorByte((s32)(scale * arg0[0]));
-    u32 g = (u32)ClampColorByte((s32)(scale * arg0[1]));
-    u32 b = (u32)ClampColorByte((s32)(scale * arg0[2]));
-    u32 a = (u32)ClampColorByte((s32)(scale * arg0[3]));
-    return (s32)((r << 24) | (g << 16) | (b << 8) | a);
 }
 
 }  // extern "C"

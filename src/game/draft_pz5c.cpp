@@ -23,21 +23,6 @@ void   AnimTrack_Sample(u8* p);                                                /
 s32    AnimPose_BlendAll(u8* a, u8* b, u8* c, f32 t);                           // 0x8016AFE8 (tail-calls AnimPose_Blend)
 void   Skeleton_BuildBoneMatrices(u8* obj);                                              // 0x80173944
 
-void   AudioFx_DelayAuxCallback(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
-void   AudioFx_ChorusAuxCallback(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
-
-void   AXRegisterAuxACallback(void* cb, void* p);                                    // 0x80258904
-void   AXRegisterAuxBCallback(void* cb, void* p);                                    // 0x80258968
-void   fn_8025D5A4(u8* p);                                                // 0x8025D5A4
-void   fn_8025D724(u8* p);                                                // 0x8025D724
-void   fn_8025DE60(u8* p);                                                // 0x8025DE60
-void   fn_8025DF84(u8* p);                                                // 0x8025DF84
-void   fn_8025E640(u8* p);                                                // 0x8025E640
-void   fn_8025E768(u8* p);                                                // 0x8025E768
-void   fn_8025F0CC(u8* p);                                                // 0x8025F0CC
-void   fn_8025F1F4(u8* p);                                                // 0x8025F1F4
-
-extern u8   lbl_804FDAA0[];          // 0x804FDAA0
 extern u8   lbl_804FB5A8[];          // 0x804FB5A8
 extern u8   lbl_804FB5C4[];          // 0x804FB5C4
 
@@ -50,8 +35,6 @@ extern u32  lbl_805FB9C4;            // 0x805FB9C4
 extern u32  lbl_805FB9CC;            // 0x805FB9CC
 extern s32  lbl_805F9804;            // 0x805F9804
 extern s32  lbl_805F9808;            // 0x805F9808
-
-extern u8   lbl_805FBA9C;            // 0x805FBA9C (platform/mode, 2 = alternate)
 
 }
 
@@ -83,98 +66,6 @@ void BoundsOfFourPoints(u8* p, f32* center, f32* half) {
         f32 ctr = (mx[i] + mn[i]) * 0.5f;
         center[i] = ctr;
         half[i] = mx[i] - ctr;
-    }
-}
-
-// 0x80200F34
-// Sets the 3D audio/camera parameters of record slot idx (record picked by lbl_805FBA9C == 2 and
-// idx) for preset a (1..5; others leave the values alone), then applies them through the
-// platform setup call (a != 0 with the callback, a == 0 with none). p is unused.
-void fn_80200F34(void* p, s32 a, s32 idx) {
-    u8* r;
-    u32 mode = lbl_805FBA9C;
-    u8* base = lbl_804FDAA0 + 0x20000;
-    if (mode == 2) {
-        r = (idx == 0) ? base + 0x1b0 : base + 0x440;
-    } else {
-        r = base + 0x910;
-        if (idx == 0) r = base + 0x6d0;
-    }
-    f32 va = 0.0f, vb = 0.0f, vc = 0.0f, vd = 0.0f;
-    bool set = true;
-    switch (a) {
-    case 1: va = 80.0f;   vb = 100.0f;  vc = 0.6f; vd = 1.0f; break;
-    case 2: va = 40.0f;   vb = 100.0f;  vc = 0.5f; vd = 0.4f; break;
-    case 3: va = 1500.0f; vb = 1500.0f; vc = 0.5f; vd = 0.5f; break;
-    case 4: va = 0.1f;    vb = 100.0f;  vc = 0.6f; vd = 1.0f; break;
-    case 5: va = 0.5f;    vb = 100.0f;  vc = 0.6f; vd = 0.7f; break;
-    default: set = false; break;
-    }
-    if (set) {
-        *(f32*)(r + 0x3c) = va;
-        *(f32*)(r + 0x38) = vb;
-        *(f32*)(r + 0x40) = vc;
-        *(f32*)(r + 0x44) = vd;
-        *(s32*)(r + 0x48) = 0;
-        *(s32*)(r + 0x4c) = 0;
-        *(f32*)(r + 0x50) = 1.0f;
-        *(f32*)(r + 0x54) = 0.0f;
-    }
-    if (a != 0) {
-        if (mode == 2) fn_8025DE60(r); else fn_8025D5A4(r);
-        if (idx == 0) AXRegisterAuxACallback((void*)AudioFx_DelayAuxCallback, r);
-        else          AXRegisterAuxBCallback((void*)AudioFx_DelayAuxCallback, r);
-    } else {
-        if (mode == 2) fn_8025DF84(r); else fn_8025D724(r);
-        if (idx == 0) AXRegisterAuxACallback(NULL, NULL);
-        else          AXRegisterAuxBCallback(NULL, NULL);
-    }
-}
-
-// 0x80201190
-// Same as fn_80200F34 for the second record set (+0x80..+0x9C of each record): presets 1..9 fill
-// six floats; preset 0 and anything above 9 leave the record alone. p is unused.
-void fn_80201190(void* p, s32 a, s32 idx) {
-    u8* r;
-    u32 mode = lbl_805FBA9C;
-    u8* base = lbl_804FDAA0 + 0x20000;
-    if (mode == 2) {
-        r = (idx == 0) ? base + 0x388 : base + 0x618;
-    } else {
-        r = base + 0xab0;
-        if (idx == 0) r = base + 0x870;
-    }
-    if ((u32)a <= 9 && a != 0) {
-        static const f32 kPresets[10][6] = {
-            { 0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
-            { 20.0f, 0.6f, 0.1f, 0.0f, 1.0f, 0.0f },
-            { 30.0f, 0.3f, 0.5f, 0.1f, 1.0f, 0.0f },
-            { 40.0f, 0.1f, 1.5f, 0.0f, 1.0f, 0.0f },
-            { 0.8f,  0.9f, 0.5f, 0.9f, 1.0f, 0.0f },
-            { 0.3f,  0.9f, 2.0f, 0.8f, 1.0f, 0.0f },
-            { 30.0f, 0.1f, 0.5f, 0.7f, 1.0f, 0.0f },
-            { 40.0f, 0.8f, 1.0f, 0.8f, 1.0f, 0.0f },
-            { 40.0f, 0.8f, 1.5f, 0.0f, 1.0f, 0.0f },
-            { 50.0f, 1.0f, 2.0f, 0.3f, 1.0f, 0.0f },
-        };
-        const f32* k = kPresets[a];
-        *(f32*)(r + 0x80) = k[0];
-        *(f32*)(r + 0x84) = k[1];
-        *(f32*)(r + 0x88) = k[2];
-        *(f32*)(r + 0x8c) = k[3];
-        *(s32*)(r + 0x90) = 0;
-        *(s32*)(r + 0x94) = 0;
-        *(f32*)(r + 0x98) = k[4];
-        *(f32*)(r + 0x9c) = k[5];
-    }
-    if (a != 0) {
-        if (mode == 2) fn_8025F0CC(r); else fn_8025E640(r);
-        if (idx == 0) AXRegisterAuxACallback((void*)AudioFx_ChorusAuxCallback, r);
-        else          AXRegisterAuxBCallback((void*)AudioFx_ChorusAuxCallback, r);
-    } else {
-        if (mode == 2) fn_8025F1F4(r); else fn_8025E768(r);
-        if (idx == 0) AXRegisterAuxACallback(NULL, NULL);
-        else          AXRegisterAuxBCallback(NULL, NULL);
     }
 }
 

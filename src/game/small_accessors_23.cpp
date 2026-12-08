@@ -43,22 +43,6 @@ extern "C" s32 fn_801A8AF4(void) {
     return 0;
 }
 
-// 0x801CB95C
-// Returns the address of entry [a4] of the 0x10-byte records that start at a3 + 0xC0.
-extern "C" u32 fn_801CB95C(s32 a3, s32 a4) {
-    return (u32)(a3 + a4 * 0x10 + 0xC0);
-}
-
-// 0x801CB96C
-// Returns the address 8 bytes past the pointer at +0x14, or 0 when that pointer is NULL.
-extern "C" u32 fn_801CB96C(u8* a3) {
-    u8* block = *(u8**)(a3 + 0x14);
-    if (block != 0) {
-        return (u32)(block + 0x8);
-    }
-    return 0;
-}
-
 // 0x801CBCDC
 // Returns the address 8 bytes past the pointer stored 4 bytes before a4, or 0 when that pointer is NULL.
 extern "C" u32 fn_801CBCDC(s32 a3, u8* a4) {
@@ -68,51 +52,6 @@ extern "C" u32 fn_801CBCDC(s32 a3, u8* a4) {
         return (u32)(block + 0x8);
     }
     return 0;
-}
-
-// 0x801CC8AC
-// Returns the address 8 bytes past the pointer at +0x0, or 0 when that pointer is NULL.
-extern "C" u32 fn_801CC8AC(u8* a3) {
-    u8* block = *(u8**)(a3 + 0x0);
-    if (block != 0) {
-        return (u32)(block + 0x8);
-    }
-    return 0;
-}
-
-// 0x801CC8E0
-// Returns its argument unchanged (the original leaves it in r3).
-extern "C" u8* fn_801CC8E0(u8* a3) {
-    return a3;
-}
-
-// 0x801CC90C
-// Like fn_801CBCDC: returns the address 8 bytes past the pointer stored 4 bytes before a4, or 0 when NULL.
-extern "C" u32 fn_801CC90C(s32 a3, u8* a4) {
-    (void)a3;
-    u8* block = *(u8**)(a4 - 0x4);
-    if (block != 0) {
-        return (u32)(block + 0x8);
-    }
-    return 0;
-}
-
-// 0x801CBD10
-// Returns 1 when the word at +0x7C of a4 equals the word at +0x24 of a3, else 0.
-extern "C" u32 fn_801CBD10(u8* a3, u8* a4) {
-    return *(s32*)(a4 + 0x7C) == *(s32*)(a3 + 0x24) ? 1u : 0u;
-}
-
-// 0x801CCFAC
-// Stores the float at +0x4 of a4 at +0x0 of a3.
-extern "C" void fn_801CCFAC(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x4);
-}
-
-// 0x801CCFB8
-// Stores the float at +0x0 of a4 at +0x0 of a3.
-extern "C" void fn_801CCFB8(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
 }
 
 // 0x801CE2D4

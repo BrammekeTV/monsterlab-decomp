@@ -30,14 +30,12 @@ void  InterpQuatTask_Setup(u8* task, u8** pts, s32 a, s32 b, s32 c, f32 t0, f32 
 void  Audio_FreeSlotByHandle(u8* audio, s32 handle);                                         // 0x801FF2A8
 void  Audio_SetMasterVolume(f32 v);                                                         // 0x801FF910
 void  Audio_SetVoiceVolumeScale(f32 v);                                                         // 0x801FFC58
-void  Audio_SetReverbPreset(void* p, s32 a, s32 idx);                                       // 0x80200920
-void  fn_80200F34(void* p, s32 a, s32 idx);                                       // 0x80200F34
-void  fn_80201190(void* p, s32 a, s32 idx);                                       // 0x80201190
+
 void  fn_802044B8(u8* p, f32 v);                                                  // 0x802044B8
 void  fn_80209810(void);                                                          // 0x80209810
 
 extern u8   lbl_80413400[];            // 0x80413400
-extern s32  lbl_8051E5F0[];            // 0x8051E5F0 (s32 table)
+
 extern u8   gVoiceSlots[];            // 0x8051E6A8 (sound voices, 0x228 each)
 extern u8   gSoundTable[];            // 0x80524E28 (sound table entries, 0x58 each, 0x60 of them)
 
@@ -55,50 +53,6 @@ extern f32  lbl_805FBAF0;              // 0x805FBAF0
 extern f32  lbl_805FBAF4;              // 0x805FBAF4
 extern s32  lbl_805FBAF8;              // 0x805FBAF8
 extern u32  gHashCompoundTask;              // 0x806010F0 (hash of "CompoundTask")
-
-// Sound-name dispatch: maps a name hash to (voice group, index) and starts it with the matching
-// per-group helper (Audio_SetReverbPreset / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
-// first (starting index 0 with Audio_SetReverbPreset when it was set). Unknown hashes leave group 0 and do nothing.
-// 0x802005EC
-void fn_802005EC(u8* p, u32 hash, s32 idx) {
-    static const struct {
-        u32 hash;
-        s32 sub;
-        s32 group;
-    } kNames[] = {
-        {0xDE309136u, 1, 1},  {0x4739C08Cu, 2, 1},  {0x329117F6u, 3, 1},  {0x8019C3C1u, 4, 1},
-        {0x88A768AFu, 5, 1},  {0xA5237C5Fu, 6, 1},  {0x6F0A7224u, 7, 1},  {0x225157C4u, 8, 1},
-        {0xE1B7910Bu, 9, 1},  {0x061A8B80u, 10, 1}, {0x59E612ABu, 11, 1}, {0x78C25129u, 12, 1},
-        {0x287B8FAAu, 1, 2},  {0xB172DE10u, 2, 2},  {0xAE087CDCu, 3, 2},  {0x0516C72Bu, 4, 2},
-        {0x9C1F9691u, 5, 2},  {0x5A6F665Bu, 1, 3},  {0xC36637E1u, 2, 3},  {0xB4610777u, 3, 3},
-        {0x24764266u, 4, 3},  {0xBD7F13DCu, 5, 3},  {0xD09175D0u, 6, 3},  {0x4998246Au, 7, 3},
-        {0x5F2E4F5Bu, 8, 3},  {0xC6271EE1u, 9, 3},
-    };
-    s32 sub = 0;
-    s32 group = 0;
-    for (u32 i = 0; i < sizeof(kNames) / sizeof(kNames[0]); i++) {
-        if (hash == kNames[i].hash) {
-            sub = kNames[i].sub;
-            group = kNames[i].group;
-            break;
-        }
-    }
-    if (lbl_8051E5F0[idx] != 0) {
-        Audio_SetReverbPreset(p, 0, idx);
-        lbl_8051E5F0[idx] = 0;
-    }
-    switch (group) {
-    case 1:
-        Audio_SetReverbPreset(p, sub, idx);
-        break;
-    case 2:
-        fn_80200F34(p, sub, idx);
-        break;
-    case 3:
-        fn_80201190(p, sub, idx);
-        break;
-    }
-}
 
 // Ray vs sphere: sphere centre a, ray origin b, direction c, radius r. *n = number of hits
 // (0, 1 or 2) with ray parameters in dist[] (if non-null) and hit points in pos[] (if non-null,

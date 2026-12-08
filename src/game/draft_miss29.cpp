@@ -13,7 +13,6 @@ extern "C" {
 // Prototypes of callees (defined elsewhere).
 void* CharacterFind(s32 id);                                   // 0x800E876C
 
-void PartCopy(const PartInstance* src, PartInstance* dst);     // 0x8021EE9C
 void* ScreenSetFindWidget(void* set, u32 hash);                // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                           // 0x8018D1E4
 
@@ -46,29 +45,6 @@ void MatchupShowStatus(u32 arg0) {
         UIWidgetPlayAnim(w, 0x77C91068u);
     }
     sMatchupConnecting = (u8)arg0;
-}
-
-// 0x8020EBB8
-// Copies a monster's name and its five parts from src into dst (part slots at dst+4).
-void MonsterCopyName(u8* dst, u8* src) {
-    *(u16*)(dst + 0x20) = *(u16*)(src + 0x20);
-    u32 i = 0;
-    for (; i < *(u16*)(dst + 0x20); i++) {
-        *(u16*)(dst + 0x22 + i * 2) = *(u16*)(src + 0x22 + i * 2);
-    }
-    *(u16*)(dst + 0x22 + i * 2) = 0;
-    *(s32*)(dst + 0x18) = *(s32*)(src + 0x18);
-    *(s32*)(dst + 0x1C) = *(s32*)(src + 0x1C);
-    *(u8*)(dst + 0x48) = *(u8*)(src + 0x48);
-    *(u8*)(dst + 0x49) = *(u8*)(src + 0x49);
-    *(u8*)(dst + 0x4A) = *(u8*)(src + 0x4A);
-    *(s32*)(dst + 0x44) = *(s32*)(src + 0x44);
-    for (u32 p = 0; p < 5; p++) {
-        PartInstance* sp = (PartInstance*)(src + 0x4C + p * 0x30);
-        PartInstance* dp = (PartInstance*)(dst + 0x4C + p * 0x30);
-        PartCopy(sp, dp);
-        ((void**)(dst + 4))[p] = (*(s32*)dp != -1) ? (void*)dp : NULL;
-    }
 }
 
 // 0x800320F8

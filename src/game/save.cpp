@@ -2322,3 +2322,10 @@ s32 Save_LoadIntoBuffer(const char* title, const char* subtitle, u32* outSize) {
     return 1;
 }
 }
+
+extern "C" char* StrCopy(char*, char*);
+
+// 0x8022E3D8
+extern "C" void fn_8022E3D8(u8* a3, u8* a4) {  // lint:ok callers ignore the result of StrCopy
+    StrCopy((char*)a3, (char*)a4);
+}

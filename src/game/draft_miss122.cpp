@@ -12,7 +12,6 @@ extern "C" {
 typedef void (*VFnI)(u8*, s32);
 
 extern "C" {
-void  AudioSetPaused(void* audio, int paused);                  // 0x801FF708
 
 void* ScreenSetFindWidget(void* set, u32 hash);                 // 0x80198E34
 void* ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
@@ -35,15 +34,6 @@ void  UIAnimTrack_GetValue(f32* out, u32 id);                            // 0x80
 s32   Fader_IsDone(void);                                        // 0x801D5F6C
 void  Fader_GetColor(f32* out);                                    // 0x801D65CC
 
-f32   fn_801F0650(void);                                        // 0x801F0650
-void  fn_801F0658(f32 t);                                       // 0x801F0658
-
-extern u8   gAudio[];                                           // 0x8048A8F0 region (audio state)
-
-extern u8   gEffectEntryList[];                                     // 0x8047C790
-
-extern f32  gCameraShakeAmount;                                       // 0x805FB80C
-
 }
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 
@@ -62,49 +52,6 @@ static void WidgetSlot(void* root, u32 hash, s32 off) {
 }
 
 extern "C" {
-
-// 0x8000AF80
-// Adjusts one of the two pause counters (+0x13C when `which`, else +0x138) up or down, updates
-// the paused flag (bit 1 of +0x3C), pauses/resumes audio and the screen sets, and saves/restores
-// the time scale. Returns the previous paused flag.
-s32 Game_AdjustPauseCounter(u8* p, s32 up, s32 unused, s32 which) {
-    s32 was = (*(u32*)(p + 0x3C) >> 1) & 1;
-    if (which != 0) {
-        if (up != 0) {
-            *(s32*)(p + 0x13C) = *(s32*)(p + 0x13C) + 1;
-        } else {
-            s32 c = *(s32*)(p + 0x13C);
-            if (c > 0) *(s32*)(p + 0x13C) = c - 1;
-        }
-    } else if (up != 0) {
-        *(s32*)(p + 0x138) = *(s32*)(p + 0x138) + 1;
-    } else {
-        s32 c = *(s32*)(p + 0x138);
-        if (c != 0) *(s32*)(p + 0x138) = c - 1;
-    }
-    if ((*(s32*)(p + 0x138) + *(s32*)(p + 0x13C)) != 0) {
-        *(u32*)(p + 0x3C) |= 2;
-    } else {
-        *(u32*)(p + 0x3C) &= ~2u;
-    }
-    if (*(u32*)(p + 0x3C) & 2) {
-        AudioSetPaused(gAudio, 1);
-        *(u8*)((u8*)gScreenSets + 0x94) = 1;
-        gEffectEntryList[2] = 1;
-        gCameraShakeAmount = 0.0f;
-    } else {
-        AudioSetPaused(gAudio, 0);
-        *(u8*)((u8*)gScreenSets + 0x94) = 0;
-        gEffectEntryList[2] = 0;
-    }
-    if (up != 0) {
-        *(f32*)(p + 0x144) = fn_801F0650();
-        fn_801F0658(1.0f);
-    } else {
-        fn_801F0658(*(f32*)(p + 0x144));
-    }
-    return was;
-}
 
 // 0x8000BD88
 // Controller-state prompt: shows/hides the pad icons for the current mode (+0x158 / +0x154),
