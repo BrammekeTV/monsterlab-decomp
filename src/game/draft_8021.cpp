@@ -14,13 +14,13 @@ void  operator_delete(void* p);                                      // 0x801D42
 u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
 void  MidiEventList_Append(void* p, u8* ev);                                  // 0x8021F338
 u8*   MidiEventList_Get(u8* p, s32 idx);                                   // 0x8021F350
-u16   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
+u32   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
 u32   MidiFile_GetDivision(u8* seqData);                                      // 0x8021F454
 u8*   MidiFile_GetChunk(u8* seqData, s32 track);                           // 0x8021F464
 void  fn_8021FA50(u8* p);                                           // 0x8021FA50
 s32   MidiEvent_IsTrackName(u8* p);                                           // 0x8021FA80
 s32   MidiEvent_IsTempo(u8* p);                                           // 0x8021FAD4
-void  fn_8021FB28(void);                                             // 0x8021FB28
+s32   fn_8021FB28(void);                                             // 0x8021FB28
 void* MidiTrack_Init(u8* p, u8* seqData, s32 idx, void* cb, s32 arg);   // 0x8021FEFC
 void  fn_8021FF9C(u8* p, u8* q);                                     // 0x8021FF9C
 void* fn_8032F028(void* mem, void* ctor, s32 a, s32 size, s32 count); // 0x8032F028

@@ -194,7 +194,7 @@ void  TrackPiece_Activate(u8* p);                                       // 0x800
 
 void  fn_800C72B4(u8* item, u8* base);                          // 0x800C72B4
 
-void* fn_800C73D0(u8* p);                                       // 0x800C73D0 (returns a pointer)
+u8* fn_800C73D0(u8* p);                                       // 0x800C73D0 (returns a pointer)
 
 u8*   fn_800C7974(u8* p);                                       // 0x800C7974
 

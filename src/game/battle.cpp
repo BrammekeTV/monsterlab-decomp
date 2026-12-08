@@ -3114,8 +3114,9 @@ extern "C" u32 fn_8021EFE8(u8* a3) {
 
 // 0x8021F32C
 // Clears the word at +0x1000.
-extern "C" void MidiEventList_Init(u8* a3) {
+extern "C" u8* MidiEventList_Init(u8* a3) {
     *(s32*)(a3 + 0x1000) = 0;
+    return a3;
 }
 
 extern "C" {

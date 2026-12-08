@@ -30,7 +30,7 @@ u32    XMidiSongReader_GetDivision(u8* p);                                      
 u32    XMidiSongReader_GetTicksPerSecond(u8* p);                                            // 0x8021F7E8
 s32    MidiEvent_IsNoteOn(u8* p);                                           // 0x8021FAA8
 s32    fn_8021FAFC(u8* p);                                           // 0x8021FAFC
-void   fn_8021FB28(void);                                             // 0x8021FB28
+s32    fn_8021FB28(void);                                             // 0x8021FB28
 u8*    XSpiritDrumSongReader_Construct(u8* p, u8* seq, s32 idx, void* cbA, void* cbB, f32 f);  // 0x8021FFA4
 
 extern u8 gWorldState[];                 // 0x803E6D00 (first word: world block pointer)

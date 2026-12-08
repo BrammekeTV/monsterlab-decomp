@@ -92,7 +92,7 @@ void   fn_80156894(s32 i);                                       // 0x80156894
 
 void   UILogDebugf(const char* fmt, ...);                        // 0x8018D2B8 (debug log)
 void   UIDebugLog(const char* fmt, ...);                        // 0x8018D370 (debug log)
-void   UIActivationGrid_SetEnabledFlag(u8* widget, u32 a);                           // 0x8019AA10
+s32    UIActivationGrid_SetEnabledFlag(u8* widget, s32 a);                           // 0x8019AA10
 s32 fn_8019BC80(u8* arg0, u32 arg1);                          // 0x8019BC80
 u8*    fn_8019BF64(u8* container, u32 hash);                     // 0x8019BF64
 u8*    fn_801B3308(void);                                        // 0x801B3308

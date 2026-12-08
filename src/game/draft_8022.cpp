@@ -4,7 +4,7 @@
 
 extern "C" {
 
-void  fn_8021FB28(void);                                        // 0x8021FB28: returns 0
+s32   fn_8021FB28(void);                                        // 0x8021FB28: returns 0
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 
 u64   __shl2i(s32, s32, s32);                                   // 0x8032F9A0

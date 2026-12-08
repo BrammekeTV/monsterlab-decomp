@@ -403,7 +403,7 @@ void   Entity_HandleEvent(u8* obj, u8* event);                    // 0x801B5D94
 
 void  CharacterBase_Deactivate(u8* p, s32 mode);
 
-s32   EffectTable_FreeBeam(u8* tbl, u8* handle);
+void  EffectTable_FreeBeam(u8* tbl, void* handle);
 
 extern u8 lbl_805FB118[];   // pointer slot
 
@@ -3894,7 +3894,8 @@ s32 AiCharacter_Deactivate(u8* p, s32 arg1) {
             *(s32*)(slot + 0xC2C) = 0;
             u8* h = *(u8**)(slot + 0xC34);
             if (h != NULL) {
-                r = EffectTable_FreeBeam(gEffectTable, h);
+                // leftover r3 of the free is returned by the original
+                r = ((s32 (*)(u8*, void*))EffectTable_FreeBeam)(gEffectTable, h);
                 *(u8**)(slot + 0xC34) = NULL;
             }
             slot += 4;

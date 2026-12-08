@@ -279,7 +279,7 @@ u8*    AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);    
 
 void   fn_801ACBEC(void* p, f32 dt);                             // 0x801ACBEC
 
-void   fn_801D949C(void* p, f32 dt);                             // 0x801D949C
+void   fn_801D949C(u8* p);                             // 0x801D949C
 
 BOOL   ZoneIsLoaded(void* world, s32 zone);                     // 0x8012F408
 
@@ -1144,12 +1144,12 @@ void Entity_Update(u8* obj, f32 dt) {
         }
         if (*(u32*)(*(u8**)(obj + 0x4) + 0x20) & 0x04000000) {
             (*(VFn*)(*(u8**)obj + 0x7C))(obj);
-            if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90), dt);
+            if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90));
             return;
         }
         if (*(u8**)(obj + 0xA4) != NULL) fn_801ACBEC(*(u8**)(obj + 0xA4), dt);
         if (*(u16*)(obj + 0x100) != 0) ZoneEffectsUpdate(obj + 0xFC, dt);
-        if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90), dt);
+        if (*(u8**)(obj + 0x90) != NULL) fn_801D949C(*(u8**)(obj + 0x90));
         (*(VFn*)(*(u8**)obj + 0x7C))(obj);
         if (*(s32*)(*(u8**)(obj + 0x9C) + 0x48) != 0) {
             u8* table = *(u8**)(obj + 0x84);

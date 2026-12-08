@@ -10,7 +10,7 @@ void fn_801458B0(f32* quat, f32* a, f32* b);   // 0x801458B0
 
 void MoviePacketBuf_Reset(u8* slot);                    // 0x801F5B30
 void fn_801F3BB8(void);                        // 0x801F3BB8
-void fn_801F5E3C(void* a, const void* b, s32 c);  // 0x801F5E3C
+s32 fn_801F5E3C(void);  // 0x801F5E3C
 void fn_801F5E48(void* a, s32 b);              // 0x801F5E48
 void fn_801F5E4C(void* a, s32 b);              // 0x801F5E4C
 
@@ -265,7 +265,7 @@ void fn_801F5540(void) {
     }
     lbl_805F97F8 = 1;
     lbl_805F97FC = 1;
-    fn_801F5E3C(base + 0x3C4, gStrCreatedGameTrackerSema, 1);
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(base + 0x3C4, gStrCreatedGameTrackerSema, 1);
     *(s32*)(base + 0x3C0) = 0;
     fn_801F5E4C(base + 0x3C4, 0);
     for (k = 0; k < 2; k++) {

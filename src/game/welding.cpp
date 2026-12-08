@@ -19,7 +19,7 @@ void fn_8007C5B4(u8* obj, u8* a, u8* b);
 
 void fn_8007A3F4(u8* obj, u8* a, u8* b);
 
-void fn_8007C5E4(u8* obj, s32* w, s32* h);
+u8* fn_8007C5E4(u8* obj, s32* w, s32* h);
 
 void fn_8007A418(u8* obj, u8* a, u8* b);
 }
@@ -73,7 +73,7 @@ typedef u8*  (*GetSubFn)(u8* self);
 extern "C" {
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);               // 0x8015A210
 
-u8*   Image_Lock(u8* p, s32 a);                                // 0x8015A340
+u8*   Image_Lock(u8* p);                                // 0x8015A340
 }
 
 void  fn_8015A2E8(u8* p, u32 unused4, u32 flush);               // 0x8015A2E8 (C++ linkage)
@@ -742,7 +742,7 @@ void Welding_ResetPlates(u8* arg0) {
 // or 4.
 s32 WeldingPlate_ClassifyTexture(u8* p) {
     u8 table[256];
-    u16* pal = (u16*)Image_Lock(p, 0);
+    u16* pal = (u16*)Image_Lock(p);
     u32 v = (u32)*(u16*)p ^ 0x80;
     u32 neg = (u32)(((s32)v >> 1) - (s32)(v & 0x80)) >> 31;
     s32 n = *(u8*)(p + 0xD) * 8;

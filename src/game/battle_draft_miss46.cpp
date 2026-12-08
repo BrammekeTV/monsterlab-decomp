@@ -86,7 +86,7 @@ extern u8 lbl_80348F38[];                    // 0x80348F38 (overlay dispatch tab
 extern u8* lbl_805FAF78;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
-s32 fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
+void fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
 s32 fn_801DC430(s32 t);                      // 0x801DC430
 s32 fn_801DC3AC(s32 t);                      // 0x801DC3AC
 s32 fn_801DC4D4(s32 t);                      // 0x801DC4D4

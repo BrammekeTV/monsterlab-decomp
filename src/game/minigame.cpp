@@ -279,7 +279,7 @@ u8* ChestSmash_Construct(u8* p);                                         // 0x80
 
 u8* TomatoSlap_Construct(u8* p);                                         // 0x80039CF8
 
-s32 fn_802188B8(void* lab, s32 idx);                            // 0x802188B8
+void fn_802188B8(u8* lab, s32 idx);                            // 0x802188B8
 }
 
 extern "C++" void* gLab;                                        // 0x805FBBC8
@@ -1224,7 +1224,7 @@ void ChallengeStart(u32 hash) {
             break;
         }
     }
-    fn_802188B8(gLab, idx);
+    fn_802188B8((u8*)gLab, idx);
 }
 
 // 0x80021BE4
@@ -4617,9 +4617,9 @@ u8* BrainToss_Delete(u8* p, s32 del) {
 // 0x8007DD0C
 // Returns the address of record [index] (0x20 bytes each) of the table at +0x28, where index is a4; 0 when the
 // index is negative or not below the count at +0x24.
-extern "C" u32 fn_8007DD0C(u8* a3, s32 a4) {
+extern "C" u8* fn_8007DD0C(u8* a3, s32 a4) {
     if (a4 >= 0 && a4 < *(s32*)(a3 + 0x24)) {
-        return (u32)(*(u8**)(a3 + 0x28) + a4 * 0x20);
+        return (*(u8**)(a3 + 0x28) + a4 * 0x20);
     }
     return 0;
 }

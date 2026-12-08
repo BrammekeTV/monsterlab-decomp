@@ -32,7 +32,7 @@ void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
 
 void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
-s32 BattleAddListener(u8* battle, u8* x);                             // 0x80213130
+void BattleAddListener(u8* battle, s32 x);                             // 0x80213130
 void BattleSetIntroOutro(u8* battle, u8* x);                             // 0x80213150
 
 extern u8 gGame[];
@@ -102,7 +102,7 @@ void fn_8003CF7C(f32 dt) {
             if (a != NULL) {
                 a2 = AttackSequence_Init(a);
             }
-            BattleAddListener(gBattle, a2);
+            BattleAddListener(gBattle, (s32)a2);
             u8* b = (u8*)MemAllocCounted(4);
             u8* b2 = b;
             if (b != NULL) {

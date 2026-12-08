@@ -36,12 +36,12 @@ extern "C" f32 fn_800C121C(u8* a3, u8* a4) {
 // 0x8015A340
 // Returns the word at +0x1C. Before that, when the byte at +0xD is not 0, sets bit 0x4 of the byte at +0xB;
 // when it is 0 the function returns 0 and leaves the flags alone.
-extern "C" s32 Image_Lock(u8* a3) {
+extern "C" u8* Image_Lock(u8* a3) {
     if (*(u8*)(a3 + 0xD) == 0) {
         return 0;
     }
     *(u8*)(a3 + 0xB) |= 0x4;
-    return *(s32*)(a3 + 0x1C);
+    return *(u8**)(a3 + 0x1C);
 }
 
 // 0x8016B6DC
@@ -69,9 +69,9 @@ extern "C" void ChunkReader_Next(u8* a3) {
 // 0x8019552C
 // Returns the address of entry [index] (stride at +0x8) of the table at +0x10, where index is a4; 0 when the
 // index is negative or not below the count at +0x4.
-extern "C" u32 StridedArray_GetAt(u8* a3, s32 a4) {
+extern "C" u8* StridedArray_GetAt(u8* a3, s32 a4) {
     if (a4 >= 0 && a4 < *(s32*)(a3 + 0x4)) {
-        return (u32)(*(u8**)(a3 + 0x10) + a4 * *(s32*)(a3 + 0x8));
+        return (*(u8**)(a3 + 0x10) + a4 * *(s32*)(a3 + 0x8));
     }
     return 0;
 }
@@ -79,7 +79,7 @@ extern "C" u32 StridedArray_GetAt(u8* a3, s32 a4) {
 // 0x801A1208
 // Returns the word at +0x144 when it is set. Otherwise returns the word that the pointer at +0x140 refers
 // to, or 0 when that pointer is NULL.
-extern "C" s32 fn_801A1208(u8* a3) {
+extern "C" ScriptValue fn_801A1208(u8* a3) {
     s32 first = *(s32*)(a3 + 0x144);
     if (first != 0) {
         return first;

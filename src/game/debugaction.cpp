@@ -47,7 +47,7 @@ void   DebugMenu_FreeEntries(u8* p);   // 0x801B38BC
 
 const char* PartDefEnumName(s32 idx);   // 0x8020E438
 
-u8     fn_8021EF70(u8* part);   // 0x8021EF70
+u32    fn_8021EF70(u8* part);   // 0x8021EF70
 
 int    strcmp(const char* a, const char* b);
 

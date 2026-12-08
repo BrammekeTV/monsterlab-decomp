@@ -24,7 +24,7 @@ void fn_80166314(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166314
 void FrameFx_ColorBlend_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801664C4
 void FrameFx_ColorOverride_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166B68
 void fn_80166EB0(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80166EB0
-void FrameFx_HeightSplat_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168100
+void FrameFx_HeightSplat_Init(s32 mgr, u8* dst, u8* src);   // 0x80168100
 void FrameFx_HueCycle_Init(u8* mgr, u8* dst);   // 0x80168350
 void FrameFx_ColorTint_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x801688D4
 void FrameFx_Vignette_Init(u8* mgr, u8* dst, u8* src, u8* link);   // 0x80168D1C
@@ -182,7 +182,7 @@ s32 fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link) {
             *(f32*)(def + 0x4) = lbl_805FF2A8;
             *(f32*)(def + 0x8) = lbl_805FF2C4;
         }
-        FrameFx_HeightSplat_Init(mgr, item, params, link);
+        FrameFx_HeightSplat_Init((s32)mgr, item, params);
         break;
     case 10:
         FrameFx_RadialWave_Init(mgr, item);

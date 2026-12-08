@@ -2503,8 +2503,8 @@ void NodePool_ForEachFree(u8* arg0, void* fn, u8* entry) {
 
 // 0x801EBD1C
 // Stores a4 at +0x4 and clears the word at +0x0.
-extern "C" void fn_801EBD1C(u8* a3, s32 a4) {
-    *(s32*)(a3 + 0x4) = a4;
+extern "C" void fn_801EBD1C(u8* a3, void* a4) {
+    *(void**)(a3 + 0x4) = a4;
     *(s32*)(a3 + 0x0) = 0;
 }
 

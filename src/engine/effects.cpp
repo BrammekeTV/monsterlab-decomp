@@ -161,7 +161,7 @@ extern "C" void EffectTable_FreeTrail(s32 a3, u8* a4) {
 }
 
 // 0x801C3E88
-extern "C" void EffectTable_FreeBeam(s32 a3, u8* a4) {
+extern "C" void EffectTable_FreeBeam(u8* a3, void* a4) {
     u8* t = *(u8**)a4;
     NodePool_FreeItem(*(u8**)(t + 0x7C), a4);
 }

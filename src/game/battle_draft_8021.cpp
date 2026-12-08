@@ -16,7 +16,7 @@ void  operator_delete(void* p);                                      // 0x801D42
 u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
 void  MidiEventList_Append(void* p, u8* ev);                                  // 0x8021F338
 u8*   MidiEventList_Get(u8* p, s32 idx);                                   // 0x8021F350
-u16   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
+u32   MidiFile_GetTrackCount(u8* seqData);                                      // 0x8021F448
 u32   MidiFile_GetDivision(u8* seqData);                                      // 0x8021F454
 u8*   MidiFile_GetChunk(u8* seqData, s32 track);                           // 0x8021F464
 void  fn_8021FA50(u8* p);                                           // 0x8021FA50

@@ -7875,10 +7875,10 @@ u8* SecondaryIngredientLoadInventoryIcon(s32 idx) {
 // 0x80118C24
 // Returns entry [index] of the table at +0xD5C, where index is the value at +0x2C; 0 when the index is
 // negative or not below the count at +0x34.
-extern "C" s32 IngredientsBook_GetSelectedCount(u8* a3) {
+extern "C" u8* IngredientsBook_GetSelectedCount(u8* a3) {
     s32 index = *(s32*)(a3 + 0x2C);
     if (index >= 0 && index < *(s32*)(a3 + 0x34)) {
-        return *(s32*)(a3 + 0xD5C + index * 4);
+        return *(u8**)(a3 + 0xD5C + index * 4);
     }
     return 0;
 }

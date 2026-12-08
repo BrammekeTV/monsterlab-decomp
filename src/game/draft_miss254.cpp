@@ -61,7 +61,7 @@ void   fn_80068B50(u8* p, s32 notify);                               // 0x80068B
 s32    Zone_RegisterObject(u8* world, u8* obj, s32 a, s32 b);                // 0x8012E420
 void   fn_801458B0(f32* quat, f32* a, f32* b);                       // 0x801458B0
 void   fn_801B4EA4(u8* obj, u8* flag);                               // 0x801B4EA4
-void    EffectTable_FreeBeam(u8* tbl, u8* handle);                             // 0x801C3E88
+void    EffectTable_FreeBeam(u8* tbl, void* handle);                             // 0x801C3E88
 void   EffectTable_StopTrail(u8* mgr, u8* obj);                                          // 0x801C3E94
 void   fn_801C849C(u8* mgr, u8* item);                               // 0x801C849C
 void   fn_801DA344(u8* obj, u8* prop);                               // 0x801DA344

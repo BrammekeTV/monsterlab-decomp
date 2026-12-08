@@ -45,7 +45,7 @@ void  Palette_Convert(u8* dst, s32 fmt, u8* src, s32 type, s32 count);    // 0x8
 
 u8*   fn_8015A210(u8* p, s32 a, s32* out, s32 b);                     // 0x8015A210
 
-u8*   Image_Lock(u8* p, s32 a);                                      // 0x8015A340
+u8*   Image_Lock(u8* p);                                      // 0x8015A340
 
 void  fn_8015A5A4(u8* p, s32 a);                                      // 0x8015A5A4
 
@@ -807,7 +807,7 @@ void Image_Init4bppSwapped(u8* tex, u8* src, u8* palette, s32 width, s32 height,
     fn_8015A5A4(tex, fmt);
     *(u8*)(tex + 0xB) = (u8)(*(u8*)(tex + 0xB) | 1);
     stride = 0;
-    u8* pal = Image_Lock(tex, 2);
+    u8* pal = Image_Lock(tex);
     Palette_Convert(pal, 6, palette, 3, 0x10);
     Image_Unlock(tex, 1);
     u8* dst = fn_8015A210(tex, 0, &stride, 6);

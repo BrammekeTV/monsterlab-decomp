@@ -14,7 +14,7 @@ void  SleepMicroseconds(int unused, u32 us);                     // 0x80142818
 void* IdPoolNext(void* pool);                                    // 0x801E6EB0
 s32 FormatLocalizedName(u8* buf, s32 val, s32 kind);                   // 0x801091EC (localised name lookup)
 void* VoiceLoadShared(u8* name, void* buf, s32 size);                // 0x80109278 (load named sound, returns id)
-u16   fn_801B62C8(u8* a3);                                       // 0x801B62C8
+u32   fn_801B62C8(u8* a3);                                       // 0x801B62C8
 
 void  ScalarMul(f32* out, const f32* a, const f32* b);            // 0x80058214
 void  ScalarSet(f32* out, f32 v);                                 // 0x80053250

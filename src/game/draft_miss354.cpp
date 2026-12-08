@@ -19,7 +19,7 @@ void* MemAllocSmall(u32 size);                                  // 0x801D41CC
 
 void* EntityHandle_Resolve(void* anim, s32 a);                           // 0x801B7198
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-void  fn_801F5E3C(void* a, const void* b, s32 c);               // 0x801F5E3C
+s32   fn_801F5E3C(void);               // 0x801F5E3C
 void  fn_801F5E44(void);                                        // 0x801F5E44
 void  fn_801F5E48(void* a, s32 b);                              // 0x801F5E48
 void  fn_801F5E4C(void* a, s32 b);                              // 0x801F5E4C
@@ -130,10 +130,10 @@ void fn_801F2EE4(void) {
         lbl_805FB964 = player;
         (*(VFn*)(*(u8**)player + 0xC))(player);
     }
-    fn_801F5E3C(base - 0x1B60, lbl_805F9828, 1);
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(base - 0x1B60, lbl_805F9828, 1);
     gLockDepth = 0;
     fn_801F5E44();
-    fn_801F5E3C(net + 0x28, gStrNetErrorManager, 1);
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(net + 0x28, gStrNetErrorManager, 1);
     gEventQueueCount = 0;
     lbl_805FB954 = 0;
     lbl_805FB958 = 0;
@@ -146,7 +146,7 @@ void fn_801F2EE4(void) {
     lbl_805FB95C = NULL;
     lbl_805F97F8 = 1;
     lbl_805F97FC = 1;
-    fn_801F5E3C(sema + 0x3C4, gStrCreatedGameTrackerSema, 1);
+    ((void (*)(void*, const void*, s32))fn_801F5E3C)(sema + 0x3C4, gStrCreatedGameTrackerSema, 1);
     *(s32*)(sema + 0x3C0) = 0;
     fn_801F5E4C(sema + 0x3C4, 0);
     // Two groups of three slots (stride 0xA0 inside a 0x1E0 block): clear the in-use bytes and

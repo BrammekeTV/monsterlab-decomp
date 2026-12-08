@@ -34,9 +34,9 @@ extern "C" s32 fn_80106900(s32 a3) {
 
 // 0x8007C5E4
 // Stores the two halfwords at +0x4 and +0x6 of the block at +0x24 of a3 into a4 and a5; returns that block.
-extern "C" u8* fn_8007C5E4(u8* a3, u8* a4, u8* a5) {
+extern "C" u8* fn_8007C5E4(u8* a3, s32* a4, s32* a5) {
     u8* block = *(u8**)(a3 + 0x24);
-    *(u32*)(a4 + 0x0) = *(u16*)(block + 0x4);
-    *(u32*)(a5 + 0x0) = *(u16*)(block + 0x6);
+    *a4 = *(u16*)(block + 0x4);
+    *a5 = *(u16*)(block + 0x6);
     return block;
 }

@@ -17,7 +17,7 @@ int SysSprintf(char* buf, const char* fmt, ...);
 
 void fn_801458B0(Quat* q, const Vec3* a, const Vec3* b);      // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);    // 0x80146180
-u8* fn_801B3938(s32 a);                                       // 0x801B3938
+u8* fn_801B3938(u8* a);                                       // 0x801B3938
 void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801B4308
 
 char* strcpy(char* d, const char* s);
@@ -104,7 +104,7 @@ void CombatOMatic_ModItemText(u8* arg0) {
         sel = *(s32*)(rec + 0x10);
         break;
     }
-    if (fn_801B3938(*(s32*)(*(u8**)(rec + 0x0) + 0x260)) != arg0) {
+    if (fn_801B3938(*(u8**)(*(u8**)(rec + 0x0) + 0x260)) != arg0) {
         u8* fighter = *(u8**)(*(u8**)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA00) + *(s32*)(rec + 0x8) * 4);
         if (fighter != NULL) {
             u8* status = *(u8**)(fighter + 0x28);

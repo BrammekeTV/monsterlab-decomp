@@ -19,7 +19,7 @@ u8*  fn_801C3DB8(u8* table, u32 key);                                           
 void* fn_801C3F6C(u8* table, u8* entry);                                                     // 0x801C3F6C
 void EffectTrail_Restart(u8* obj);                                                                   // 0x801C42A8
 void fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u8* e);                              // 0x801C4B90
-s32  EffectBeam_Start(u8* a);                                                                     // 0x801C5C60
+void EffectBeam_Start(u8* a);                                                                     // 0x801C5C60
 void EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b);                                                   // 0x801C5C74
 
 void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);                                                         // 0x801C83AC

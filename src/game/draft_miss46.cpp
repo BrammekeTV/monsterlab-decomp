@@ -24,7 +24,7 @@ void* EventPost(s32 id, void* sender);
 extern u8* lbl_805FAF78;                     // monster-builder UI state
 u8* LabAllocMonster(u8* inv);
 void MonsterSetName(void* monster, const char* name);
-s32 fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
+void fn_80226C3C(u8* save, s32 a);            // 0x80226C3C
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);  // 0x801C80E0
 u32 fn_801F38F8(u8* a3);                             // 0x801F38F8

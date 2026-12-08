@@ -13,7 +13,7 @@ extern s32 gScreenHeight;        // 0x805F938C
 extern "C" {
 void ScreenPointToWorld(f32* out, f64 t, f32 x, f32 y, u8* cam, f32* nearOut, f32* farOut);  // 0x80073B68
 void Quat_GetMatrixAxis(f32* out, u8* quat);   // 0x801455E0
-s32  StitchingItem_AsStaple(u8* item);         // 0x800C73EC
+u8*  StitchingItem_AsStaple(u8* item);         // 0x800C73EC
 }
 
 // The test driver in the Stitch-O-Matic (the input script's "driver FROM-TO" windows): it points the gun at the guide nearest the

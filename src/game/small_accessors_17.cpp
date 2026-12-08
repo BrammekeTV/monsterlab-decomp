@@ -53,17 +53,17 @@ extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
 }
 
 // 0x800C73D0
-extern "C" s32 fn_800C73D0(u8* a3) {
+extern "C" u8* fn_800C73D0(u8* a3) {
     if (*(s32*)(a3 + 0xC) == 1) {
-        return *(s32*)(a3 + 0x4);
+        return *(u8**)(a3 + 0x4);
     }
     return 0;
 }
 
 // 0x800C73EC
-extern "C" s32 StitchingItem_AsStaple(u8* a3) {
+extern "C" u8* StitchingItem_AsStaple(u8* a3) {
     if (*(s32*)(a3 + 0xC) == 3) {
-        return *(s32*)(a3 + 0x4);
+        return *(u8**)(a3 + 0x4);
     }
     return 0;
 }
@@ -79,18 +79,17 @@ extern "C" s32 fn_800DE55C(u8* a3) {
 
 // 0x800A43A8
 // Word at +0x2E8 of entry a5 in the row a4 of the table at a3 (40-byte rows).
-extern "C" s32 fn_800A43A8(s32 a3, s32 a4, s32 a5) {
-    u8* base = (u8*)(uintptr_t)(u32)a3;
-    u8* entry = base + (u32)a4 * 0x28 + ((u32)a5 << 2);
-    return *(s32*)(entry + 0x2E8);
+extern "C" u8* fn_800A43A8(u8* a3, s32 a4, s32 a5) {
+    u8* entry = a3 + (u32)a4 * 0x28 + ((u32)a5 << 2);
+    return *(u8**)(entry + 0x2E8);
 }
 
 // 0x800B6328
 // Stores a4 at +0x2DC of the entry a5 of the table at a3 and returns that entry's address.
-extern "C" u32 fn_800B6328(s32 a3, s32 a4, s32 a5) {
-    u8* entry = (u8*)(uintptr_t)(u32)a3 + ((u32)a5 << 2);
-    *(s32*)(entry + 0x2DC) = a4;
-    return (u32)entry;
+extern "C" u8* fn_800B6328(u8* a3, u8* a4, s32 a5) {
+    u8* entry = a3 + ((u32)a5 << 2);
+    *(u8**)(entry + 0x2DC) = a4;
+    return entry;
 }
 
 // 0x800B66E0

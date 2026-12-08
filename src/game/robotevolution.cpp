@@ -172,7 +172,7 @@ Locator* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
 
 BOOL fn_80216BF0(u8* p);               // 0x80216BF0
 
-s32 fn_80216C60(u8* p, s32 a);          // 0x80216C60
+void fn_80216C60(u8* p);          // 0x80216C60
 
 void fn_801F8F34(u8* p, f32 v);          // 0x801F8F34
 
@@ -461,7 +461,7 @@ void RobotEvolution_Clear(u8* arg0) {
     *(s32*)(arg0 + 0x354) = 1;
     *(f32*)(arg0 + 0x800) = 0.0f;
     *(f32*)(arg0 + 0x804) = 0.0f;
-    fn_80216C60(arg0 + 0x2A8, 0);
+    fn_80216C60(arg0 + 0x2A8);
 }
 }
 

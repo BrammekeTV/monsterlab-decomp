@@ -816,11 +816,11 @@ s32 SpiritDrumsRightGongFocus(void) {
 extern "C" {
 u32   StrLength(const char* s);
 
-u16   MidiFile_GetTrackCount(void* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
+u32   MidiFile_GetTrackCount(u8* p);                                     // 0x8021F448: u16 count at (*(p+4))+0xA
 
 void XMidiSongReader_Rewind(u8* arg0);                              // 0x8021F8D8
 
-void  fn_8021FB28(void);                                        // 0x8021FB28: returns 0
+s32   fn_8021FB28(void);                                        // 0x8021FB28: returns 0
 
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 
@@ -846,7 +846,7 @@ void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
     fn_802209CC(arg0 + 0x20, 0, 0x30);
     *(u8**)(arg0 + 0x50) = 0;
     fn_802209CC(flags, 0, 3);
-    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
+    for (i = 0; i < (s32)MidiFile_GetTrackCount((u8*)*(void**)arg0); i++, off += 0x20) {
         if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
             u32 k = 4;
             u32 j;
@@ -904,7 +904,7 @@ void XSpiritDrumSongReader_BindTracks(u8* arg0, u8* handled, u32 arg2) {
 void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
     s32 i;
     s32 off = 0;
-    for (i = 0; i < (s32)MidiFile_GetTrackCount(*(void**)arg0); i++, off += 0x20) {
+    for (i = 0; i < (s32)MidiFile_GetTrackCount((u8*)*(void**)arg0); i++, off += 0x20) {
         if (*(s32*)(*(u8**)(arg0 + 0x8) + i * 4) != 0) {
             u32 k = 4;
             u32 j;
