@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "22:41",
+   "text": "Tidying the lab: every function now has one signature everywhere it is declared, checked against the original code, and 90 more functions moved into their system files (#567)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "22:36",
    "text": "Fewer stutters on first sight: level textures are now prepared ahead while the level loads, so the worst frame when new textures first appear dropped from about 33 ms to 7 ms or less, with identical pictures (#568)."
   },
