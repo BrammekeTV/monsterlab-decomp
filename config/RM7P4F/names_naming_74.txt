@@ -1,0 +1,68 @@
+# naming_74: names from reading the code/asm (old new  # evidence)
+fn_802E48B8 DWC_GetLastErrorEx  # writes the stored error code to *r3 and maps the stored error (jump table of 21 cases) to an error type in *r4, returns the error; next to DWC_ClearError
+DWC_802E498C DWCi_IsError  # returns (stored DWC error != 0); every DWC process function tests it first
+fn_802E49B8 DWC_Init  # registers the "RVL_SDK - DWC release build" version string, stores the alloc/free pair and game code, installs the GameSpy memory callbacks; called once from WiiDriver_Startup
+fn_802E4A90 DWC_Shutdown  # re-installs the memory callbacks and clears the init flag; called from WiiDriver_Shutdown
+fn_802E4AE4 DWCi_GetGameCode  # returns the game code global stored by DWC_Init; passed to the user-data creator
+fn_802E4AEC DWCi_SetMemFunc  # stores the alloc and free function pointers used by DWC_Alloc/DWC_Free
+fn_802E4AF8 DWC_Alloc  # calls the stored alloc function for size+0x20 and writes the 'DWCM' header and size
+fn_802E4B5C DWC_AllocEx  # same as DWC_Alloc with a caller-given alignment
+fn_802E4BB8 DWC_Free  # steps back over the 0x20 header and calls the stored free function
+fn_802E4BD4 DWCi_GsMalloc  # GameSpy malloc callback: DWC alloc with type 9; first argument to the memory-callback setter
+fn_802E4C3C DWCi_GsRealloc  # GameSpy realloc callback (third argument to the memory-callback setter): allocates, copies, frees
+fn_802E4D0C DWCi_GsFree  # GameSpy free callback: DWC free with type 9; second argument to the memory-callback setter
+fn_802E4D30 DWCi_GsMemalign  # GameSpy memalign callback (fourth argument): aligned DWC alloc with type 9
+fn_802E4D98 DWC_SetReportLevel  # stores the report mask read by DWC_Printf; WiiDriver_Startup passes 0x802A
+fn_802E4550 DWC_Base64Encode  # 3-byte to 4-char encoder through a 64-char table with '*' padding, returns -1 if the output is too small
+fn_802E5A74 DWCi_GetConsoleFriendCode  # reads and caches the console's 64-bit code once, logs "failed to get console friend code." on error (descriptive)
+fn_802E5B98 DWCi_CRC8InitTable  # builds a 256-byte table from a polynomial, shifting left 8 times per entry (descriptive)
+fn_802E5C38 DWCi_CRC32InitTable  # builds a 256-word table from a polynomial (0xEDB88320 at the call sites), shifting right 8 times (descriptive)
+fn_802E5CD8 DWCi_CalcCRC8  # byte-table CRC over a buffer, used for the friend-key check digit (descriptive)
+fn_802E5DA8 DWCi_CalcCRC32  # word-table CRC starting from -1 over a buffer, used on the user data (descriptive)
+fn_802E5EEC DWC_SetCommonKeyValueString  # snprintf "%c%s%c%s" of separator, key, separator, value into the buffer, returns strlen
+fn_802E5F44 DWC_AddCommonKeyValueString  # same format, appended at the end of the existing string (strchr for the terminator)
+fn_802E5FD4 DWC_GetCommonValueString  # finds separator+key in the string and copies the value up to the next separator
+DWC_802E612C DWCi_GetMathRand32  # seeds a 64-bit linear congruential generator from the tick counter on first use and returns a value scaled to the given maximum
+fn_802E6274 DWCi_WStrLen  # counts 16-bit characters up to the terminator
+fn_802E63E4 DWC_GetFriendStatusData  # gets a friend's status string and decodes it into the caller's binary buffer; called from GetFriendStatusString
+fn_802E64A0 DWC_GetFriendNum  # counts the valid entries of a friend list (12 bytes each)
+fn_802E6528 DWC_SetOwnStatusData  # Base64-encodes the caller's binary data and sets it as the GP status string; only when logged in
+fn_802E6698 DWC_SetBuddyFriendCallback  # stores callback and parameter at friend control +0x48/+0x4C; that callback is called from the profile-search and auth-message handlers when a buddy is established
+DWC_802E6A54 DWCi_UpdateServersAsync  # stores the update/status/delete callbacks and parameters in the friend control and starts the friend-list update state; called from DWC_UpdateServersAsync
+fn_802E6AE4 DWCi_StopFriendProcess  # sets the error, calls the update callback with it and resets the friend state
+DWC_802E6DAC DWCi_GetFriendListLen  # returns friend control +0x18, the list length used by the loops
+fn_802E6DC8 DWCi_GetProfileIDFromList  # returns the GameSpy profile id of friend list entry [index], 0 if none
+DWCi_802E6E34 DWCi_GetFriendListIndex  # searches the friend list for a profile id and returns its index or -1
+DWC_802E7054 DWCi_ShutdownFriend  # clears the friend control pointer; called from DWC_ShutdownFriendsMatch
+fn_802E853C DWCi_GetUserData  # returns login control +0x1C, the user data pointer passed to the profile-id getter
+fn_802E8558 DWCi_StopLogin  # sets the error, calls the login callback with failure and resets the login state
+DWC_802E85DC DWCi_ShutdownLogin  # destroys the pending auth response and clears the login control pointer; called from DWC_ShutdownFriendsMatch
+fn_802E8FAC DWCi_CheckLogin  # returns whether the login state is 5 (logged in)
+fn_802E9C94 DWC_SetConnectionClosedCallback  # stores callback and parameter at main control +0x90/+0x94; DWCi_GT2ClosedCallback calls it; the game passes WiiDriver_OnConnectionClosed
+fn_802E9EE0 DWC_GetNumConnectionHost  # returns the match control's connection count plus one (self)
+fn_802E9F3C DWC_GetMyAID  # returns main control +0x2C, the byte that the "My AID has been reset as 0." function clears
+fn_802E9F58 DWC_GetAIDList  # returns a pointer to the AID array and the number of hosts
+fn_802E9F9C DWC_IsValidAID  # tests the AID bitmap and looks for a live connection with that AID
+fn_802EA048 DWC_GetState  # returns main control +0x24; the game maps it to a name in WiiDriver_GetStateName
+fn_802EA15C DWCi_GetGT2Connection  # returns the GT2 connection whose user data has the given AID
+fn_802EA1F8 DWCi_GetConnectionAID  # returns the AID byte from a connection's user data
+fn_802EA2C0 DWCi_GetGT2ConnectionByIdx  # returns the address of connection table entry [index]
+fn_802EA3D0 DWCi_GetConnectionInfoByIdx  # returns the address of connection info entry [index] (8 bytes each)
+fn_802EA460 DWCi_ResetMyAID  # clears main control +0x2C and logs "My AID has been reset as 0." (descriptive)
+DWC_802EE180 DWCi_ShutdownMatch  # frees the match control's buffers and clears it; called from DWC_ShutdownFriendsMatch
+fn_802EE248 DWCi_IsShutdownMatch  # returns whether the match control pointer is NULL
+fn_802F7A2C DWC_SetUserSendCallback  # stores the callback at transport +0x700, called after every send; set at login
+fn_802F7A4C DWC_SetUserRecvCallback  # stores the callback at transport +0x704, called from DWCi_RecvCallback; the game passes WiiDriver_OnPacketReceived
+DWC_802F7F08 DWCi_ShutdownTransport  # clears the transport pointer and frees the reliable-send queue; called from DWC_ShutdownFriendsMatch
+fn_802FA514 DWCi_Acc_GetUserId  # returns the 43-bit user id from a login id's first two words (descriptive)
+fn_802FA52C DWCi_Acc_SetUserId  # stores a 43-bit user id into a login id, keeping the upper flag bits (descriptive)
+fn_802FA578 DWC_GetFriendDataType  # returns the 2-bit type field of a friend data entry
+fn_802FA584 DWCi_SetBuddyFlagFriendData  # for a profile-id entry (type 3) sets the buddy flag that DWC_IsBuddyFriendData tests (descriptive)
+fn_802FA5BC DWC_CheckFriendKey  # recomputes the check digit of a 64-bit friend key from the profile id and game code and compares; called from FriendCodeInputVerify
+fn_802FA67C DWC_LoginIdToUserName  # formats the login id in base 32 ("0123456789abcdefghijklmnopqrstuv") plus the game code characters into the GP user name
+fn_802FABD4 DWC_CreateUserData  # fills a new user data block for the current game code; called from the game's first-run setup
+fn_802FAC0C DWC_CheckUserData  # recomputes the CRC32 of the user data and compares with the stored one
+fn_802FAF18 DWC_GetGsProfileId  # returns the profile id of a friend data entry: decoded from a friend key (after checking it), or stored directly, or -1 for a login id
+fn_802FB094 DWC_CreateFriendKey  # builds the 64-bit friend key from the user's profile id and a check digit
+fn_802FB13C DWC_CreateFriendKeyToken  # clears a friend data entry and stores a friend key with type 2; called from FriendsListAddFriend
+fn_802FB1B4 DWC_SetGsProfileId  # clears a friend data entry and stores a profile id with type 3

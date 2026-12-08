@@ -35,9 +35,9 @@ void MatchupCleanup(void);
 
 void SetResponse(u32 a3);
 
-u64 fn_802FB094(u8* rec);                                    // own friend code
+u64 DWC_CreateFriendKey(u8* rec);                                    // own friend code
 
-s32 fn_802E63E4(u8* rec, void* code, u32* state);            // 0x802E63E4
+s32 DWC_GetFriendStatusData(u8* rec, void* code, u32* state);            // 0x802E63E4
 
 s32 fn_802E9AB0(u8* p, s32 a, s32 b, s32 c, void* cb, s32 d, s32 e, s32 f);
 
@@ -821,7 +821,7 @@ void GetFriendStatusString(s32 a, s32 b) {
             if (fn_801F525C() == 0) Movie_PumpPackets();
             u8* ev = (u8*)EventPost(0x36, NULL);
             if (ev != NULL) {
-                u64 own = fn_802FB094(gNetPlayerData);
+                u64 own = DWC_CreateFriendKey(gNetPlayerData);
                 *(u32*)(ev + 0x8) = (u32)(own >> 32);
                 *(u32*)(ev + 0xC) = (u32)own;
             }
@@ -838,9 +838,9 @@ void GetFriendStatusString(s32 a, s32 b) {
             arg.state = 0;
             arg.code = 0;
             u8* rec = gNetPlayerData + slot * 0xC + 0x40;
-            fn_802E63E4(rec, NULL, &arg.state);
-            if (arg.state == 8) fn_802E63E4(rec, &arg.code, &arg.state);
-            if (arg.code == fn_802FB094(gNetPlayerData)) {
+            DWC_GetFriendStatusData(rec, NULL, &arg.state);
+            if (arg.state == 8) DWC_GetFriendStatusData(rec, &arg.code, &arg.state);
+            if (arg.code == DWC_CreateFriendKey(gNetPlayerData)) {
                 gAlertPlayerWord = (u32)slot;
                 fn_801F57AC();
                 arg.slot = (u8)slot;
@@ -2349,7 +2349,7 @@ s32    WPADProbe(s32 chan, u32* out);                              // 0x802728A4
 
 u8*    fn_801483BC(s32 idx);                                         // 0x801483BC
 
-s32    fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, signature guessed by draft_batch
+s32    DWC_SetOwnStatusData(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, signature guessed by draft_batch
 
 extern u8   gAlertPlayer;
 
@@ -2359,9 +2359,9 @@ void   NetDriver_SetConnected(void* arg);
 
 void   fn_80220A0C(s32 a);
 
-s32    fn_802E9EE0(void);                                           // 0x802E9EE0
+s32    DWC_GetNumConnectionHost(void);                                           // 0x802E9EE0
 
-u8     fn_802E9F3C(void);                                           // 0x802E9F3C
+u8     DWC_GetMyAID(void);                                           // 0x802E9F3C
 
 s32    DWC_SetRecvBuffer(u8 idx, u8* buf, s32 size);                      // 0x802F79BC
 
@@ -2398,8 +2398,8 @@ void NetSession_Start(s32 arg0, s32 arg1) {
     lbl_805FB23C = 0;
     if (arg0 == 0 && arg1 == 0) {
         s32 i = 0;
-        while (i < fn_802E9EE0()) {
-            if (i != (s32)fn_802E9F3C()) {
+        while (i < DWC_GetNumConnectionHost()) {
+            if (i != (s32)DWC_GetMyAID()) {
                 u8* buf = lbl_803F1068 + off;
                 off += 0x1000;
                 DWC_SetRecvBuffer((u8)i, buf, 0x1000);
@@ -2409,7 +2409,7 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         NetDriver_SetConnected((void*)1);
         bool start = false;
         if ((u32)(*(s32*)&gAlertPlayerWord) != 0x40) {
-            u64 mine = fn_802FB094(gNetPlayerData);
+            u64 mine = DWC_CreateFriendKey(gNetPlayerData);
             u8* ent = gNetPlayerData + ((*(s32*)&gAlertPlayerWord) << 5);
             u64 stored = ((u64)*(u32*)(ent + 0x350) << 32) | *(u32*)(ent + 0x354);
             start = stored < mine;
@@ -2434,7 +2434,7 @@ void NetSession_Start(s32 arg0, s32 arg1) {
 
 // 0x8013BB68
 // Starts a matchup request under the connection lock: when the request is accepted, copies the
-// two player-data words for the matchup slot and sends them with fn_802E6528.
+// two player-data words for the matchup slot and sends them with DWC_SetOwnStatusData.
 void SendMatchupRequest(void) {
     s32 args[2];
     s32 res;
@@ -2450,7 +2450,7 @@ void SendMatchupRequest(void) {
         args[1] = *(s32*)(slot + 0x354);
         (*(s32*)&gAlertPlayerWord) = (s32)gAlertPlayer;
         args[0] = *(s32*)(slot + 0x350);
-        fn_802E6528(args, 8, args[1], gAlertPlayer, 1);
+        DWC_SetOwnStatusData(args, 8, args[1], gAlertPlayer, 1);
     }
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting -= 1;

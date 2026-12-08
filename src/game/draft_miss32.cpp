@@ -29,7 +29,7 @@ extern "C" {
 void   AnimTrack_Advance(void* sys, f32 dt);
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);
 
-void   fn_802E6698(void* cb, s32 a);
+void   DWC_SetBuddyFriendCallback(void* cb, s32 a);
 void   OSLockMutex(u8* p);
 void   OSUnlockMutex(u8* p);
 
@@ -39,7 +39,7 @@ void   OSUnlockMutex(u8* p);
 void fn_8013A6F4(s32 arg0, s32 arg1) {
     OSLockMutex(gNetLock);
     if (arg0 == 0) {
-        fn_802E6698((void*)fn_8013A03C, 0);
+        DWC_SetBuddyFriendCallback((void*)fn_8013A03C, 0);
         if (arg1 != 0 && lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
             *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
         }

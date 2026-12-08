@@ -15,9 +15,9 @@ void  OSLockMutex(u8* p);                                        // 0x8023A5B0
 void  OSUnlockMutex(u8* p);                                        // 0x8023A68C
 void  fn_801EF070(u8* obj, s32 v);                               // 0x801EF070
 void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                        // 0x801EF6E8
-void  fn_802E9C94(void* fn, s32 arg);                            // 0x802E9C94
-void  fn_802F7A2C(void* fn);                                     // 0x802F7A2C
-void  fn_802F7A4C(void* fn);                                     // 0x802F7A4C
+void  DWC_SetConnectionClosedCallback(void* fn, s32 arg);                            // 0x802E9C94
+void  DWC_SetUserSendCallback(void* fn);                                     // 0x802F7A2C
+void  DWC_SetUserRecvCallback(void* fn);                                     // 0x802F7A4C
 void WiiDriver_OnConnectionClosed(s32 arg);                                         // 0x80207AB8
 void  fn_80207A28(void);                                         // 0x80207A28
 void WiiDriver_OnPacketReceived(u32 unusedR3, const void* src);                                         // 0x80207A2C
@@ -203,9 +203,9 @@ void WiiDriverHeap_FreeAligned(void* unused, s32 value) {
 void WiiDriver_OnLoginDone(s32 flag) {
     lbl_805FB374 = 1;
     if (flag == 0) {
-        fn_802E9C94((void*)&WiiDriver_OnConnectionClosed, 0);
-        fn_802F7A2C((void*)&fn_80207A28);
-        fn_802F7A4C((void*)&WiiDriver_OnPacketReceived);
+        DWC_SetConnectionClosedCallback((void*)&WiiDriver_OnConnectionClosed, 0);
+        DWC_SetUserSendCallback((void*)&fn_80207A28);
+        DWC_SetUserRecvCallback((void*)&WiiDriver_OnPacketReceived);
         lbl_805FB36C = 1;
         lbl_805FBB30 = 1;
     } else {

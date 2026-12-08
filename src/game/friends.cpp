@@ -17,7 +17,7 @@ void  FriendListHideFloaty(s32 a);
 
 void  FriendList_RefreshSlots(void);                                          // 0x8013AFF0
 
-s32   fn_802E64A0(u8* p, s32 n);                                  // 0x802E64A0
+s32   DWC_GetFriendNum(u8* p, s32 n);                                  // 0x802E64A0
 
 void  OSLockMutex(u8* p);                                         // 0x8023A5B0
 
@@ -69,9 +69,9 @@ void* MemAllocCounted(s32 n);                                            // 0x80
 
 void* AudioListeners_Reset(void* v);                                          // 0x80209814
 
-s32   fn_802FA5BC(u8* rec, u64 code);                                // 0x802FA5BC
+s32   DWC_CheckFriendKey(u8* rec, u64 code);                                // 0x802FA5BC
 
-u64   fn_802FB094(u8* rec);                                          // 0x802FB094 (own friend code)
+u64   DWC_CreateFriendKey(u8* rec);                                          // 0x802FB094 (own friend code)
 
 s32   fn_8033861C(const char* s, const char* fmt, ...);              // 0x8033861C (sscanf)
 
@@ -129,7 +129,7 @@ void FriendListSort(BOOL a0);  // 0x8013B53C
 static s32 FriendListCount(void) {
     OSLockMutex(gConnectionLock);
     gConnectionNesting += 1;
-    s32 n = fn_802E64A0(gNetPlayerData + 0x40, 0x40);
+    s32 n = DWC_GetFriendNum(gNetPlayerData + 0x40, 0x40);
     OSUnlockMutex(gConnectionLock);
     gConnectionNesting -= 1;
     return n;
@@ -288,7 +288,7 @@ void FriendCodeInputVerify(void) {
     u64 code;
     fn_8033861C((const char*)gFriendCodeDigits, "%012llu", &code);
 
-    if (code == fn_802FB094(gNetPlayerData) || fn_802FA5BC(gNetPlayerData, code) == 0) {
+    if (code == DWC_CreateFriendKey(gNetPlayerData) || DWC_CheckFriendKey(gNetPlayerData, code) == 0) {
         GameFlowSignal((s32)0x94B1685Fu, 0, 0);
     } else {
         for (s32 i = 0; i < 64; i++) {
@@ -332,7 +332,7 @@ void FriendListInit(void) {
         NetError_ClearState();
 
         char digits[16];
-        SysSprintf(digits, "%012llu", fn_802FB094(gNetPlayerData));
+        SysSprintf(digits, "%012llu", DWC_CreateFriendKey(gNetPlayerData));
         u8* out = lbl_803F2298;
         for (s32 i = 0; i < 12; i++) {
             if (i % 4 == 0 && i != 0) *out++ = '-';

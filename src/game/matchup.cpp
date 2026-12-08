@@ -492,7 +492,7 @@ s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d); 
 
 s32   DWC_IsValidFriendData(u8* rec);                                          // 0x802FABA4 (record slot is unused)
 
-void  fn_802FB13C(u8* rec, u64 code);                                // 0x802FB13C (store a friend code)
+void  DWC_CreateFriendKeyToken(u8* rec, u64 code);                                // 0x802FB13C (store a friend code)
 
 extern u8   gConnectionLock[];         // 0x80556AB0 (connection lock object)
 
@@ -786,7 +786,7 @@ void FriendsListAddFriend(void) {
     u64 code = FriendCodeInput_GetVerifiedCode();
     for (s32 i = 0; i < 64; i++) {
         if (DWC_IsValidFriendData(gNetPlayerData + 0x40 + i * 0xC) == 0) {
-            fn_802FB13C(gNetPlayerData + i * 0xC + 0x40, code);
+            DWC_CreateFriendKeyToken(gNetPlayerData + i * 0xC + 0x40, code);
             u8* e = gNetPlayerData + i * 0x20;
             strcpy((char*)(e + 0x340), fn_8013A010());
             *(u32*)(e + 0x354) = (u32)code;

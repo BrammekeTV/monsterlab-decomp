@@ -16,13 +16,13 @@ f32  TimerReset(u8* timer);                                         // 0x8014274
 f32  TimerGetSeconds(void* timer);                                  // 0x80142538
 void OSSleepTicks(s32 hi, u32 lo);                                   // 0x8023D3C8 (sleep ticks)
 void WiiDriver_OnLoginDone(s32 flag);                                         // 0x80207BE4
-s32  fn_802FAC0C(u8* p);                                            // 0x802FAC0C
-void fn_802FABD4(u8* p);                                            // 0x802FABD4
+s32  DWC_CheckUserData(u8* p);                                            // 0x802FAC0C
+void DWC_CreateUserData(u8* p);                                            // 0x802FABD4
 void DWC_InitFriendsMatch(s32 a, u8* buf, s32 b, const void* str, void* c, s32 d, s32 e, u8* buf2, s32 f);  // 0x802E8FD4
 s32  DWC_LoginAsync(s16* name, s32 a, void* cb, s32 b);                // 0x802E9668
 void DWC_ProcessFriendsMatch(void);                                             // 0x802E93CC
-s32  fn_802EA048(void);                                             // 0x802EA048
-s32  fn_802E48B8(s32* a, s32* b);                                   // 0x802E48B8
+s32  DWC_GetState(void);                                             // 0x802EA048
+s32  DWC_GetLastErrorEx(s32* a, s32* b);                                   // 0x802E48B8
 void DWC_ClearError(void);                                             // 0x802E4970
 
 extern s32 lbl_805FB36C;            // 0x805FB36C
@@ -150,8 +150,8 @@ s32 fn_80207DCC(void) {
     if (lbl_805FB380 != 0) {
         return 1;
     }
-    if (fn_802FAC0C(gNetPlayerData) == 0) {
-        fn_802FABD4(gNetPlayerData);
+    if (DWC_CheckUserData(gNetPlayerData) == 0) {
+        DWC_CreateUserData(gNetPlayerData);
         memset(gNetPlayerData + 0x40, 0, 0x300);
     }
     DWC_InitFriendsMatch(0, gNetPlayerData, 0x2C61, (const void*)(gNetErrorText + 0x56C), (void*)&lbl_805F9950,
@@ -173,11 +173,11 @@ s32 fn_80207DCC(void) {
         DWC_ProcessFriendsMatch();
         u64 ticks = (u64)(OSGetBusClock() / 4 / 1000) * 5;
         OSSleepTicks((s32)(ticks >> 32), (u32)ticks);
-        got = fn_802EA048();
+        got = DWC_GetState();
         if (got != prev) {
             prev = got;  // the asm has a 7-entry jump table here; every entry goes to the next step
         }
-        if (fn_802E48B8(&aux, &ev) != 0) {
+        if (DWC_GetLastErrorEx(&aux, &ev) != 0) {
             if (ev == 1) {
                 DWC_ClearError();
             } else if (ev >= 2 && ev < 8) {
