@@ -35,6 +35,7 @@ void ScalarNegate(u8* a3, u8* a4);                            // 0x8016EB24: *a3
 void fn_8016EB40(u8* a3, u8* a4);                            // 0x8016EB40: *a3 = a4[1]
 void fn_8016EB54(u8* a3);                                    // 0x8016EB54: *a3 = constant
 void fn_8016EB60(u8* a3, u8* a4);                            // 0x8016EB60: a3[3] = *a4
+f32  PortCullHalfWidth(f32 hx, f32 hy);                       // PC port (port_gfx_d3d11.cpp)
 }
 
 extern "C" {
@@ -197,7 +198,8 @@ extern "C" void fn_8016E304(u8* view) {
         // near and far distances from the position.
         Vec3 half, right, up, fwd, corner;
         Scalar s;
-        Vec3FromXY((u8*)&half, *(f32*)(view + 0x180), *(f32*)(view + 0x184));
+        // PC port: a 4:3 view drawn widened to 16:9 (Hor+) culls against the width it is drawn at.
+        Vec3FromXY((u8*)&half, PortCullHalfWidth(*(f32*)(view + 0x180), *(f32*)(view + 0x184)), *(f32*)(view + 0x184));
         Vec3NormalizeInto(&right, V(view, 0));        // fn_8016EB20(view) is view itself
         fn_8016EB34((u8*)&d, (u8*)&half);
         ScalarNegate((u8*)&s, (u8*)&d);
