@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "18:11",
+   "text": "16:9 menus hold together: the battle action menu's frame, slot numbers and bracket now move with its buttons, Yes/No prompts sit where the other talk boxes do, and the I.G.O.R. close button stays on its panel (#558)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "17:41",
    "text": "At 16:9, things at the left and right edges of the castle, menu and village views no longer vanish too early: the game now checks visibility against the full widened view (#557). Naming batches 65 to 67 named 131 more functions in the Wii Remote's Bluetooth stack (#556)."
   },
