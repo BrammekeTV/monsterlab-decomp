@@ -264,7 +264,7 @@ extern f32 lbl_805FD104;                     // 0x805FD104 (stick high threshold
 
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 
-void* AudioListeners_Reset(void* v);                                       // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                       // 0x80209814
 }
 
 extern "C++" void* gVoiceSfxHandle;                 // voice SFX handle
@@ -597,7 +597,7 @@ static void ScreenRay(u8* cam, f32 x, f32 y, f32* nr, f32* fr) {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -947,7 +947,7 @@ u32 /*0x06*/ Popup_IsPlayingLevelUpEvent(void) {
 void UIPlayGlobalGroupSound(u32 a0) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(a0, 0, 0, 0, 0, 0);

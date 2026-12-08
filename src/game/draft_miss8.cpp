@@ -28,7 +28,7 @@ void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        
 void*  MemAllocCounted(s32 n);                                                // 0x801D40E0
 
 u32    fn_801F38F8(u8* a3);                                               // 0x801F38F8
-void*  AudioListeners_Reset(void* v);                                              // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                              // 0x80209814
 
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 
@@ -52,7 +52,7 @@ s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32
             if (*(s32*)(arg0 + 0x250) < 0) {
                 if (gVoiceSfxHandle == NULL) {
                     void* v = MemAllocCounted(1);
-                    if (v != NULL) v = AudioListeners_Reset(v);
+                    if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                     gVoiceSfxHandle = v;
                 }
                 *(s32*)(arg0 + 0x250) = PlaySoundAt((u8*)(*(u8**)(*(u8**)(arg0 + 0x228) + 0x108)), (s32)arg0, (u8*)(*(void**)(arg0 + 0x4)), 0);

@@ -34,7 +34,7 @@ u8*   TrackRing_GetCurrentPiece(u8* p);                                        /
 void  AnimPlayer_SetTimeFraction(u8* p, f32 t);                                 // 0x8018BEA4
 
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                      // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                      // 0x80209814
 
 extern u8   gWorldState[];          // 0x803E6D00 (holds a pointer to the world block; +0xC frame delta)
 
@@ -63,7 +63,7 @@ static void SetMoveFlags(u8* t) {
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

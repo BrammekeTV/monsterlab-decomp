@@ -42,7 +42,7 @@ void  fn_801E7E28(void* p);                                     // 0x801E7E28
 void  fn_801E839C(u8* p);                                       // 0x801E839C
 void  ZoneEffectsUpdate(void* effects, f32 dt);                 // 0x801E97FC
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                     // 0x80209814
 s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 void  fn_801B55F4(u8* obj, u8* out, s32 idx);                   // 0x801B55F4
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
@@ -314,7 +314,7 @@ void PlayVoiceSFX(u32 a0) {
     if (*(u8*)(obj + 0x5) & 1) return;
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v) v = AudioListeners_Reset(v);
+        if (v) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySoundAt((u8*)obj, 0, NULL, 2);

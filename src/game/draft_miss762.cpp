@@ -39,7 +39,7 @@ BOOL  PadButtonHeld(s32 button);                                // 0x801474EC
 BOOL  PadButtonPressedEdge(s32 button);                                  // 0x80147554
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);  // 0x80209E70
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                     // 0x80209814
 void  FloatStoreClamped(u8* p, f32 v);                                // 0x80070FAC
 void  ArmWrestleCodeList_Update(u8* p, f32 dt);                               // 0x800B59E8
 void  fn_800B5B20(u8* p, f32 v);                                // 0x800B5B20
@@ -151,7 +151,7 @@ static s32 ClampIdx3(s32 v) {
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
 }

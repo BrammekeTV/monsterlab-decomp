@@ -14,7 +14,7 @@ void    EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, 
 s32     PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);                          // 0x80209E70
 
 void*   MemAllocCounted(s32 n);                                                              // 0x801D40E0
-void*   AudioListeners_Reset(void* v);                                                            // 0x80209814
+u8*     AudioListeners_Reset(u8* v);                                                            // 0x80209814
 
 // Returns the zone record: *(gWorldState)->0x1A4 plus gZoneResourceSize bytes.
 static u8* ZoneRecord(void) {
@@ -57,7 +57,7 @@ void RobotEvolution_OnIntroExit(void) {
     }
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0x58D10FEFU, 0, 0, 0, 0, 0);

@@ -636,7 +636,7 @@ f32   AnimGetFrame(void* anim, f32 fps);                         // 0x8018C014
 
 s32 PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 
-void* AudioListeners_Reset(void* v);             // 0x80209814
+u8*   AudioListeners_Reset(u8* v);             // 0x80209814
 
 extern void* gVoiceSfxHandle;              // 0x805FBBAC
 
@@ -1748,7 +1748,7 @@ static inline void CallSlot2C(u8* obj, s32 arg) {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -3985,13 +3985,13 @@ void RobotEvolutionRobot_ShowCountdown(u8* arg0) {
     UIElement_PlayUIAnim(*(u32*)(arg0 + 0x10), 0x15726E29u);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xF6127B57u, 0, 0, 0, 0, 0);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     u8* mon = *(u8**)(arg0 + 0x4);

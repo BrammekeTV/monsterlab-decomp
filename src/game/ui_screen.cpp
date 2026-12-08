@@ -26,7 +26,7 @@ void UIDebugLog(const char* fmt, ...);                       // 0x8018D370 (debu
 
 void* MemAllocCounted(s32 n);                                     // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                   // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                   // 0x80209814
 
 void SoundVoiceHandle_Release(s32 handle);                                 // 0x8020A398
 }
@@ -464,7 +464,7 @@ void UIScreen_PlayLoopingSoundFX(u8* arg0, u8* arg1) {
         if (gVoiceSfxHandle == NULL) {
             v = MemAllocCounted(1);
             if (v != NULL) {
-                v = AudioListeners_Reset(v);
+                v = (void*)AudioListeners_Reset((u8*)v);
             }
             gVoiceSfxHandle = v;
         }

@@ -36,7 +36,7 @@ void* UIAnim_FindByName(void* set, u32 hash);                         // 0x80198
 
 s32 UIElement_AttachAnimPlayer(void* el, void* aux, s32 n);                    // 0x8019BBA4
 
-void* AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                     // 0x80209814
 
 void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 
@@ -87,7 +87,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(sndHash, 0, 0, 0, 0, 0);
@@ -332,7 +332,7 @@ void Token_UpdateMove(u8* arg0, f32 dt);  // 0x80076BA4
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

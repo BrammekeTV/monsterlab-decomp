@@ -99,7 +99,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);   // 0x80209E70
 
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                      // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                      // 0x80209814
 
 extern void* gVoiceSfxHandle;            // 0x805FBBAC (voice SFX handle)
 
@@ -232,7 +232,7 @@ void TomatoSlap_PickTarget(u8* arg0);  // 0x8003BC78
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
 }
@@ -242,7 +242,7 @@ extern "C" {
 static inline void EnsureVoiceBank(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -252,7 +252,7 @@ static inline void EnsureVoiceBank(void) {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -545,7 +545,7 @@ void TomatoSlap_Update(u8* arg0, f32 dt) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
                 if (v != NULL) {
-                    v = AudioListeners_Reset(v);
+                    v = (void*)AudioListeners_Reset((u8*)v);
                 }
                 gVoiceSfxHandle = v;
             }
@@ -992,7 +992,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2F0) = *(f32*)(arg0 + 0x390);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xBC8DC241u, 0, 0, 0, 0, 0);
@@ -1005,7 +1005,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
             *(f32*)(arg0 + *(s32*)(arg0 + 0x3E0) * 0xC + 0x2A8) = *(f32*)(arg0 + 0x390);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xB36206DBu, 0, 0, 0, 0, 0);
@@ -1013,7 +1013,7 @@ void TomatoSlap_OnHit(u8* arg0, s32 arg1) {
     } else {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x16CB5F04u, 0, 0, 0, 0, 0);

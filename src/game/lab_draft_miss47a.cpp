@@ -31,7 +31,7 @@ void UIDebugLog(const char* fmt, ...);                           // 0x8018D370
 s32 ScreenSet_PopScreen(u8* set);                                      // 0x8019892C
 s32 UI_80198C78(u8* set);                                      // 0x80198C78
 void* MemAllocCounted(s32 n);                                         // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                       // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                       // 0x80209814
 const char* FormatHashString(u32 hash);                                // 0x801EB708
 }
 

@@ -139,7 +139,7 @@ void  fn_801C849C(u8* mgr, u8* item);                                           
 
 void* MemAllocCounted(s32 n);                                                                     // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                                                   // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                                                   // 0x80209814
 
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 
@@ -751,7 +751,7 @@ static void HintShowText(u8* el, void* aux, u32 strIdx, u32 sndHash) {
     UIElement_AttachAnimPlayer(el, aux, 0xA);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(sndHash, 0, 0, 0, 0, 0);
@@ -3183,7 +3183,7 @@ void BrainToss_UpdateGasSpouts(u8* obj, f32 dt) {
             ((SpawnFn)SpawnEffectAt)(gParticleEffectMgr, 0xFDB35BFEu, pos, obj + 0x36C + i * 4);  // 4th arg: handle slot
             if (gVoiceSfxHandle == NULL) {
                 void* h = MemAllocCounted(1);
-                if (h != NULL) h = AudioListeners_Reset(h);
+                if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
                 gVoiceSfxHandle = h;
             }
             PlaySound(0x6158D3FDu, 0, 0, 0, 0, 1);
@@ -4515,7 +4515,7 @@ extern "C" {
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
 }

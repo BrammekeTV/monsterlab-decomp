@@ -30,7 +30,7 @@ void*   fn_800E6228(void);                                       // 0x800E6228
 void*   MemAllocCounted(s32 n);                                      // 0x801D40E0
 void    operator_delete(void* p);                                // 0x801D426C
 void    GameLogDebug(const char* fmt, ...);                                       // 0x8018D1FC
-void    fn_8022E3D8(void* save, u8* name);                       // 0x8022E3D8
+void    fn_8022E3D8(u8* save, u8* name);                       // 0x8022E3D8
 void    fn_801EFA18(void* p);                                    // 0x801EFA18
 s32     DisciplineIndexFromHash(s32 hash);                                   // 0x8020E4E8
 u32     fn_80122E88(u32 button);                                 // 0x80122E88
@@ -92,7 +92,7 @@ void EnterName_SaveNameToPlayerName(void) {
     u8* st = gNameEntryState;
     if (st == 0) return;
     GameLogDebug((const char*)st); // lint:ok r4 is whatever the caller left (printf-style varargs)
-    fn_8022E3D8((*(void**)&gSaveSystem), st);
+    fn_8022E3D8((u8*)(*(void**)&gSaveSystem), st);
 }
 
 // 0x801208F8

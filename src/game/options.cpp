@@ -21,7 +21,7 @@ extern u8* gSaveSystem;               // 0x805FBBE0 (options record)
 
 void*   MemAllocCounted(s32 n);
 
-void*   AudioListeners_Reset(void* v);
+u8*     AudioListeners_Reset(u8* v);
 
 void    SetMusicLevelClamped(f32 v);
 
@@ -45,7 +45,7 @@ static void EnsureVolumeHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
-            h = AudioListeners_Reset(h);
+            h = (void*)AudioListeners_Reset((u8*)h);
         }
         gVoiceSfxHandle = h;
     }
@@ -128,7 +128,7 @@ void IncOptionsMusicVolume(s32 a0) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
-            h = AudioListeners_Reset(h);
+            h = (void*)AudioListeners_Reset((u8*)h);
         }
         gVoiceSfxHandle = h;
     }
@@ -209,7 +209,7 @@ void IncOptionsVoiceVolume(s32 a0) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
         if (h != NULL) {
-            h = AudioListeners_Reset(h);
+            h = (void*)AudioListeners_Reset((u8*)h);
         }
         gVoiceSfxHandle = h;
     }

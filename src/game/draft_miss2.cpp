@@ -43,7 +43,7 @@ void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                    // 0
 void  EffectRows_FreeAllItems(void* p);                                      // 0x801ED130
 void  SoundVoiceHandle_Release(s32 handle);                                   // 0x8020A398
 
-void* AudioListeners_Reset(void* v);                                      // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                      // 0x80209814
 
 extern "C" View* gMainView;          // 0x805FB75C
 
@@ -169,7 +169,7 @@ ScriptValue SetPropState(u8* prop, u32 state, s32 a2) {
             if (fx != NULL) PropPlayFx(prop, fx);
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySoundAt((u8*)(*(void**)(def + 0xB8)), 0, (u8*)(*(u8**)(prop + 0x4)), 0);

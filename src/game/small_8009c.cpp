@@ -20,7 +20,7 @@ void  AttachedEffects_ReleaseRecord(void* widget, u32 id);                      
 s32   AttachedEffects_FindRecord(u8* widget, u32 hash);                         // 0x801EC880
 void  AttachedEffects_Start(void* widget, u32 id, u32 value);                // 0x801EC8C4
 void* MemAllocCounted(s32 size);                                       // 0x801D40E0
-void* AudioListeners_Reset(void* resource);                                 // 0x80209814
+u8*   AudioListeners_Reset(u8* resource);                                 // 0x80209814
 void  SoundVoiceHandle_Release(s32 handle);                                    // 0x8020A398
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);      // 0x80209E70
 }

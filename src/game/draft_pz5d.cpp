@@ -25,7 +25,7 @@ void UIEvent_SendToAllScreens(u32 a0);      // 0x80195104
 s32  PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 s32  TriggerDoAction(void* action, void* a1, void* a2);        // 0x801E0054
 void* MemAllocCounted(s32 n);                   // 0x801D40E0
-void* AudioListeners_Reset(void* v);                 // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                 // 0x80209814
 s32  BattleListActions(u8* stats, void* out);  // 0x8021415C
 s32  FighterStatsGet(u8* stats, s32 i);     // 0x80214950
 s32  PartGetBattleEnergy(const PartInstance* torso, u8** limbs);  // 0x8021ED90
@@ -224,7 +224,7 @@ static void AnimEntryFire(u8* self, u8* e) {
         if (snd != 0) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySoundAt((u8*)((void*)(uintptr_t)snd), 0, NULL, 0);

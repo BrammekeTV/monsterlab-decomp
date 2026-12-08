@@ -67,7 +67,7 @@ void SoundVoice_ReleaseSound(s32 handle);                 // 0x8020A474
 
 void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                   // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                   // 0x80209814
 
 extern void* gVoiceSfxHandle;                    // 0x805FBBAC (voice SFX handle)
 
@@ -421,7 +421,7 @@ void LT_SetTutorialText(u32 a0, u32 a1) {
     if (hl != NULL && snd != NULL && !(*(u8*)(snd + 5) & 1)) {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySoundAt((u8*)snd, 0, NULL, 2);
@@ -971,7 +971,7 @@ s32 LT_SelectPartIndex(s32 arg0) {
         }
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         PlaySound(0x175183F7u, 0, 0, 0, 0, 0);

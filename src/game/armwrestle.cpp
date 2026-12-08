@@ -129,7 +129,7 @@ void   ArmWrestleMechArm_UpdateGauge(u8* p, f32 v);                      // 0x80
 
 void*  MemAllocCounted(s32 n);                             // 0x801D40E0
 
-void*  AudioListeners_Reset(void* v);                           // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                           // 0x80209814
 
 u32    SoundVoice_IsActive(s32 handle);                        // 0x8020A9A8
 
@@ -370,7 +370,7 @@ void ArmWrestleArm_UpdateLean(u8* arg0, f32 farg0);  // 0x800B6E48
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -531,7 +531,7 @@ void ArmWrestle_Init(u8* arg0) {
     *(f32*)(arg0 + 0x67C) = 0.5f * lbl_80346268[d];
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
@@ -774,7 +774,7 @@ void ArmWrestle_Shutdown(u8* arg0) {
     PtrArray_Remove(fn_801B3308(), arg0 + 0x514);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     fn_8020B1D4(gVoiceSfxHandle, 0);

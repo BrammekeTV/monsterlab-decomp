@@ -104,7 +104,7 @@ void*  MemAllocCounted(s32 n);                                       // 0x801D40
 
 void   EffectRows_FreeAllItems(void* p);                                     // 0x801ED130
 
-void*  AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                     // 0x80209814
 void   SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 
 s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
@@ -152,7 +152,7 @@ static const u32 kHashBase = 0xF62113D5u;   // "Base"
 static void EnsureSoundContext(void) {
     if (gVoiceSfxHandle == NULL) {
         void* p = MemAllocCounted(1);
-        if (p != NULL) p = AudioListeners_Reset(p);
+        if (p != NULL) p = (void*)AudioListeners_Reset((u8*)p);
         gVoiceSfxHandle = p;
     }
 }

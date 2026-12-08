@@ -131,7 +131,7 @@ s32    PlaySoundAt(u8* sound, s32 owner, u8* pos, s32 b); // 0x80209ABC
 
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 }
@@ -402,7 +402,7 @@ static void RenderEntry(u8* obj, s32 i, f32 height) {
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -412,7 +412,7 @@ extern "C" {
 static void EnsureVoiceSlot(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -1309,7 +1309,7 @@ void Entity_PlaySoundFromEmitter(u8* arg0, u8* arg1, s32 arg2) {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
             if (v != NULL) {
-                v = AudioListeners_Reset(v);
+                v = (void*)AudioListeners_Reset((u8*)v);
             }
             gVoiceSfxHandle = v;
         }

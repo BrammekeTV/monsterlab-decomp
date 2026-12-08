@@ -72,7 +72,7 @@ void  fn_800C176C(f32* out, u8* obj);                                         //
 u8*   World_FindObjectKind15(u32 a0);                                                    // 0x800E4D7C
 
 void* MemAllocCounted(s32 n);                                                     // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                                   // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                                   // 0x80209814
 
 s32 fn_800B66F0(u8* p, s32 mode);                                           // 0x800B66F0
 
@@ -187,7 +187,7 @@ void fn_800B68C0(u8* arg0, s32 arg1, f32 farg0, f32 farg1) {
     if ((a4 * a0) < lbl_805FE178 && fabsf(a0 - a4) > lbl_805FE1A0) {
         if (gVoiceSfxHandle == NULL) {
             void* h = MemAllocCounted(1);
-            if (h != NULL) h = AudioListeners_Reset(h);
+            if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
             gVoiceSfxHandle = h;
         }
         PlaySound(0x42A93043U, 0, 0, 0, 0, 1);

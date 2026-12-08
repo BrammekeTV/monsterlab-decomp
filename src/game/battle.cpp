@@ -1443,7 +1443,7 @@ void*  TargetListDestroy(void* t, s32 del);                           // 0x80216
 
 void   TargetListInit(void* t);                                       // 0x802161DC
 
-void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 s32    GameDbFindStrikeSound(GameDb* db, s32 a, s32 b);                         // 0x802166AC
 
@@ -1456,7 +1456,7 @@ typedef u8* (*ObjGetFn)(u8*);
 static void EnsureVoiceSfx(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

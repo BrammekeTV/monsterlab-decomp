@@ -14,7 +14,7 @@ s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E7
 
 void* MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                          // 0x80209814
 
 extern u8   gAlertPlayer;           ORIG(0x805F902C)
 
@@ -36,7 +36,7 @@ void FriendListSetSelectedSlot(BOOL a0) {
     FriendListHideFloaty(TRUE);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xFBD5E144u, 0, 0, 0, 0, 0);

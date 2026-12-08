@@ -75,7 +75,7 @@ s32    fn_800544D8(u8* obj, s32 bit);                            // 0x800544D8: 
 
 u32    fn_80053ACC(u8* obj, s32 mask);                           // 0x80053ACC: mask on the flag word at +4->+0x20
 
-void   CharacterFireSlotTriggers(u8* obj, s32 slot, s32 arg);                  // 0x8005379C
+void   CharacterFireSlotTriggers(u8* obj, s32 slot, void* arg);                  // 0x8005379C
 
 void   QuatRotateVec3(u8* out, u8* q, u8* v);                       // 0x80054650
 

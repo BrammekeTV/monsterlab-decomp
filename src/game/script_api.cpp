@@ -451,7 +451,7 @@ s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);
 
 void*  MemAllocCounted(s32 n);
 
-void*  AudioListeners_Reset(void* v);
+u8*    AudioListeners_Reset(u8* v);
 
 // Callees (prototypes copied from their definitions in other files).
 void    CharacterStartReaction(void* ch);                                   // 0x8004E3D0
@@ -1042,7 +1042,7 @@ static void DecodePartActionTargets(s32 defIndex, s32 useAction2, TargetListBuf*
 static void VoiceSfxEnsureHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
@@ -5873,13 +5873,13 @@ s32 Script_CheckPointerArgs(u32 arg0, s32 arg1, u8** arg2) {
 void PlayBackgroundSFX(u32 a0, u32 a1) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySoundAt((u8*)((void*)(uintptr_t)a0), 0, NULL, 6);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySoundAt((u8*)((void*)(uintptr_t)a1), 0, NULL, 7);

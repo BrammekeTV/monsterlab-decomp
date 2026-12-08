@@ -58,7 +58,7 @@ void fn_8022D460(u8* s, s32 idx, s32 value);                    // 0x8022D460
 
 void fn_8022D94C(u8* s, s32 amount);                            // 0x8022D94C
 
-void fn_8022E3D8(void* save, u8* name);                         // 0x8022E3D8
+void fn_8022E3D8(u8* save, u8* name);                         // 0x8022E3D8
 
 }
 
@@ -124,7 +124,7 @@ void SaveRestoreFromSnapshot(u8* snap) {
         for (s32 j = 0; j < 3; j++) SaveSetJournalMessage(gSaveSystem, i, j, (u8*)(snap + 0x178 + i * 0x3C + j * 0x14));
     }
     SaveSetQuestRewards(gSaveSystem, snap + 0xF8);
-    fn_8022E3D8(gSaveSystem, snap + 0x268);
+    fn_8022E3D8((u8*)gSaveSystem, snap + 0x268);
     fn_8022D94C(gSaveSystem, snap[0x3BA]);
     SaveCountFieldRepairs(gSaveSystem, snap[0x3BB]);
     SaveCountFullFieldRepairs(gSaveSystem, snap[0x3BC]);

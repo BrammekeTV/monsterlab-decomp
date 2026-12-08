@@ -140,7 +140,7 @@ void PtrArray_Remove(u8* p, u8* key);             // 0x801B3378
 
 void* MemAllocCounted(s32 n);                     // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                   // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                   // 0x80209814
 
 void fn_8020B1D4(void* handle, s32 on);       // 0x8020B1D4
 
@@ -366,7 +366,7 @@ static void SetSubFlags(u8* sub) {
 static void ResetVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     fn_8020B1D4(gVoiceSfxHandle, 0);
@@ -982,7 +982,7 @@ void GrowJuice_ResetGame(u8* arg0) {
     PtrListAddUnique(fn_801B3308(), arg0 + 0x21C);
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
     AudioPlaySoundByHash(gVoiceSfxHandle, 0xA5237C5Fu, 0);
@@ -1822,7 +1822,7 @@ static inline void WidgetHide(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x30
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

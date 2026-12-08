@@ -10,7 +10,7 @@ extern "C" {
 s32     PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);            // 0x80209ABC
 
 void*   MemAllocCounted(s32 n);
-void*   AudioListeners_Reset(void* v);
+u8*     AudioListeners_Reset(u8* v);
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);
 void    GameLog(int level, int category, const char* fmt, ...);             // 0x8000B2F0
 
@@ -28,7 +28,7 @@ extern "C" {
 static void VoiceSfxEnsureHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

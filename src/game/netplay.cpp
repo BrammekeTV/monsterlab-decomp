@@ -150,7 +150,7 @@ void   fn_801E5C3C(u8* obj, s32 a, f32 t);                       // 0x801E5C3C
 
 BOOL   fn_801E5E24(u8* p);                                       // 0x801E5E24
 
-void*  AudioListeners_Reset(void* v);                                     // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                     // 0x80209814
 }
 
 typedef void (*UiVFn)(u8*, s32);
@@ -1193,7 +1193,7 @@ void InitProgressScreen(u32 a0) {
     SetHitBoxes(0);
     if (gVoiceSfxHandle == NULL) {
         void* p = MemAllocCounted(1);
-        if (p != NULL) p = AudioListeners_Reset(p);
+        if (p != NULL) p = (void*)AudioListeners_Reset((u8*)p);
         gVoiceSfxHandle = p;
     }
     PlaySound(kHashAlertSound, 0, 0, 0, 0, 0);
@@ -1504,7 +1504,7 @@ void AlertShowScreen(const char* title, const char* text, s32 a2) {
     SetHitBoxes(0);
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
     PlaySound(0xB74304F3u, 0, 0, 0, 0, 0);   // "ui_general_action_alert"

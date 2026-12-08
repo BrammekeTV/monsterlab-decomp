@@ -41,7 +41,7 @@ s32 AttachedEffects_FindRecord(u8* p, u32 hash);
 void AttachedEffects_Start(u8* p, u32 a, u32 b);
 
 void* MemAllocCounted(s32 n);
-void* AudioListeners_Reset(void* v);
+u8*   AudioListeners_Reset(u8* v);
 void RobotEvolution_ResetHud(u8* p);
 
 s32 TrackPiece_PlaceAfter(s32 a, s32 b);
@@ -50,7 +50,7 @@ s32 TrackPiece_PlaceAfter(s32 a, s32 b);
 static void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
 }

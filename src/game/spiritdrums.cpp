@@ -155,7 +155,7 @@ s32   Experiment_GetGrade(void* ray);                                      // 0x
 
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                         // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                         // 0x80209814
 
 u8*   XSpiritDrumSongReader_GetMainEvents(u8* a3);                                          // 0x80220168
 
@@ -581,13 +581,13 @@ void SpiritDrumsMidi_PlayKeySounds(u8* arg0, u8* arg1) {
     if (soundA != 0 && soundB != 0) {
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         *(s32*)(arg0 + 0x12e4) = PlaySound((u32)soundA, 0, 0, 4, 0, 0);
         if (gVoiceSfxHandle == NULL) {
             void* v = MemAllocCounted(1);
-            if (v != NULL) v = AudioListeners_Reset(v);
+            if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
             gVoiceSfxHandle = v;
         }
         *(s32*)(arg0 + 0x12e8) = PlaySound((u32)soundB, 0, 0, 5, 0, 0);
@@ -611,7 +611,7 @@ void SpiritDrumsMidi_PlayNoteEvents(u8* arg0) {
         if (((*e >> 4) & 0xF) == 9) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(e[1] == 2 ? 0xF7544DF9u : 0x3F2E4C43u, 0, 0, 0, 0, 0);

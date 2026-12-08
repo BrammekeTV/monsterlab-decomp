@@ -21,7 +21,7 @@ void   AnimPlayer_SetTimeFraction(u8* p, f32 t);                                
 
 void*  MemAllocCounted(s32 n);                                            // 0x801D40E0
 
-void*  AudioListeners_Reset(void* v);                                          // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                          // 0x80209814
 u32    SoundVoice_IsActive(s32 handle);                                       // 0x8020A9A8
 
 u8*    MidiEventList_Init(u8* p);                                            // 0x8021F32C
@@ -51,7 +51,7 @@ typedef void (*HitVFn)(u8* self, u8* other, s16 a, s8 b, f32* dir, f32 force);
 static inline void EnsureVoiceHandle() {
     if (gVoiceSfxHandle == NULL) {
         void* h = MemAllocCounted(1);
-        if (h != NULL) h = AudioListeners_Reset(h);
+        if (h != NULL) h = (void*)AudioListeners_Reset((u8*)h);
         gVoiceSfxHandle = h;
     }
 }

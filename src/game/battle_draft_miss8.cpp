@@ -57,7 +57,7 @@ void*  MemAllocCounted(s32 n);                                                //
 s32    GetObj_54_801DA780(u8* a3);                                               // 0x801DA780
 u8*    fn_801DA788(u8* a3, s32 i);                                        // 0x801DA788
 u32    Spawn_801F38F8(u8* a3);                                               // 0x801F38F8
-void*  AudioListeners_Reset(void* v);                                              // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                                              // 0x80209814
 void   operator_delete(void* p);                                          // 0x801D426C
 
 extern "C++" void* gEventMgr;                // 0x805FB6C8

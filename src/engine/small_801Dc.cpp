@@ -24,7 +24,7 @@ s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);      // 0x80209ABC
 s32   PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);       // 0x80209E70
 void  SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                         // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                         // 0x80209814
 void  SetMusicLevelClamped(f32 v);                                           // 0x8020B024
 f32   AudioGetMusicVolume(void);                                            // 0x8020B05C
 f32   fn_8020B154(void);                                            // 0x8020B154
@@ -169,7 +169,7 @@ void PlayGlobalLoopingGroupSound_NoLoad(u32 a0) {
 static void EnsureVoiceSfxHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }

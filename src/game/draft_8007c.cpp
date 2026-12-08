@@ -17,7 +17,7 @@ void* UIWidgetFindChild(void* widget, u32 hash);
 void* Lab_GetHudConfig(void);                                            // 0x800701A4 (jump table; per-lab-state HUD config or NULL)
 
 void* MemAllocCounted(s32 n);                                           // 0x801D40E0
-void* AudioListeners_Reset(void* v);                                         // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                         // 0x80209814
 void  SoundVoiceHandle_Release(s32 handle);                                      // 0x8020A398
 
 extern "C++" void* gScreenSets;         // 0x805FB654
@@ -155,7 +155,7 @@ void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
                     if (snd != NULL) *(u8*)(snd + 0x2E) = 0;
                     if (gVoiceSfxHandle == NULL) {
                         void* v = MemAllocCounted(1);
-                        if (v != NULL) v = AudioListeners_Reset(v);
+                        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                         gVoiceSfxHandle = v;
                     }
                     *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0x0)), 0, NULL, 0);

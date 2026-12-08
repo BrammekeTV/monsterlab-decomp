@@ -27,7 +27,7 @@ void  Vec3Sub(Vec3* out, const Vec3* a, const Vec3* b);       // 0x80053370
 u8*   fn_800526DC(u8* c);                                     // 0x800526DC
 f32   fn_8005334C(u8* a3);                                    // 0x8005334C
 u8*   fn_80053410(u8* c);                                     // 0x80053410
-void  CharacterFireSlotTriggers(u8* obj, s32 slot, u8* other);              // 0x8005379C
+void  CharacterFireSlotTriggers(u8* obj, s32 slot, void* other);              // 0x8005379C
 u32   fn_80053ACC(u8* c, s32 mask);                           // 0x80053ACC
 void  fn_80053AE8(u8* a3, s32 a4);                            // 0x80053AE8
 u32   fn_80054A30(u8* c);                                     // 0x80054A30

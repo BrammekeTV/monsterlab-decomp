@@ -113,7 +113,7 @@ void  fn_801458B0(f32* quat, f32* a, f32* b);                      // 0x801458B0
 
 void* MemAllocCounted(s32 n);                                          // 0x801D40E0
 
-void* AudioListeners_Reset(void* v);                                        // 0x80209814
+u8*   AudioListeners_Reset(u8* v);                                        // 0x80209814
 
 extern f32 lbl_80346AA8[];         // 0x80346AA8 (f32 table indexed by Experiment_GetGrade)
 
@@ -1235,7 +1235,7 @@ s32 SawBlade_StartSound(u8* arg0) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
         if (v != NULL) {
-            v = AudioListeners_Reset(v);
+            v = (void*)AudioListeners_Reset((u8*)v);
         }
         gVoiceSfxHandle = v;
     }
@@ -1330,7 +1330,7 @@ void SawBlade_UpdatePower(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
         if (0.0f == *(f32*)(arg0 + 0x264)) {
             if (gVoiceSfxHandle == NULL) {
                 void* v = MemAllocCounted(1);
-                if (v != NULL) v = AudioListeners_Reset(v);
+                if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
                 gVoiceSfxHandle = v;
             }
             PlaySound(0xC34E71F0u, 0, 0, 0, 0, 0);
@@ -2328,7 +2328,7 @@ void BuzzsawGate_OnBladeContact(u8* arg0) {
     if (gVoiceSfxHandle == NULL) {
         var = MemAllocCounted(1);
         if (var != NULL) {
-            var = AudioListeners_Reset(var);
+            var = (void*)AudioListeners_Reset((u8*)var);
         }
         gVoiceSfxHandle = var;
     }

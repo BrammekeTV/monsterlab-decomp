@@ -23,7 +23,7 @@ u8*    TrackRing_GetCurrentPiece(u8* p);                             // 0x800C2F
 
 void*  MemAllocCounted(s32 n);                             // 0x801D40E0
 
-void*  AudioListeners_Reset(void* v);                           // 0x80209814
+u8*    AudioListeners_Reset(u8* v);                           // 0x80209814
 void   SoundVoiceHandle_Release(s32 handle);                        // 0x8020A398
 
 extern f32 lbl_80346AC8[];           // 0x80346AC8
@@ -37,7 +37,7 @@ extern void* gVoiceSfxHandle;           // 0x805FBBAC (voice SFX handle)
 static inline void EnsureVoiceHandle(void) {
     if (gVoiceSfxHandle == NULL) {
         void* v = MemAllocCounted(1);
-        if (v != NULL) v = AudioListeners_Reset(v);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
         gVoiceSfxHandle = v;
     }
 }
