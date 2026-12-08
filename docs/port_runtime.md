@@ -658,10 +658,22 @@ exit; the log goes to `build/pc/bench.csv` unless `--perf-log` says otherwise.
 | `battle` | from 8300: the first fight (the input of `tools/playthrough.py` up to the first attacks) |
 | `castle` | from 3900: the Command Room after Join Now |
 
-Same settings (`--res`, `--msaa`, `--render-scale`, `--vsync`, `--fps-cap`) give comparable runs; add `--no-ini --no-mods --no-audio` and an
-empty `MONSTERLAB_SAVE` folder to keep the player's settings and saves out of it. `PORT_SAMPLE=1` samples the instruction pointer of the game
+Same settings (`--res`, `--msaa`, `--render-scale`, `--vsync`, `--fps-cap`) give comparable runs. A benchmark leaves the player's
+settings and saves out by itself: it runs without `monsterlab.ini` and mods, with an empty save folder of its own (`bench_save` beside the
+executable, emptied at each start; `MONSTERLAB_SAVE` still names another), since a save adds "Continue" and the scripted input would end up
+elsewhere. Add `--no-audio` to leave the sound out too. `--bench-loads` plays the scenario in real time from the main menu on (the same input,
+ending where its 1200 frames end), so the frames that load a scene are in the log: the ones the fast-forward otherwise hides.
+`PORT_SAMPLE=1` samples the instruction pointer of the game
 thread, the one that draws (`PORT_SAMPLE=2`: the one the game logic runs on), and names the system functions the other
-samples were in and who called them (`tools/sample_report.py`).
+samples were in and who called them (`tools/sample_report.py`). `PORT_SAMPLE_FRAMES=FROM-TO` samples only while those frames run
+(a stall: `PORT_SAMPLE=2 PORT_SAMPLE_FRAMES=4270-4280 ... --bench battle --bench-loads --frames 4400`) and adds every return address
+on the stack, which the report lists as "on the stack" (inclusive time, a hint). End the run some frames after the window: the
+samples are written every 200 of them.
+
+Textures of the level files are made ahead of their first use: the loader hands each converted texture header to a worker thread
+that decodes it and creates the Direct3D texture; the renderer takes it only when the bytes in memory are still exactly those it was
+made from (otherwise it decodes as before, so the picture is the same). Textures with a palette, the streamed ones of
+`shared_texture.sir` and mod replacements take the old way. `PORT_NO_TEXTURE_PREP=1` turns it off.
 
 On a PC with a monitor, run from the repository folder (the disc in `orig/` as usual), one scenario after the other with nothing else running:
 
