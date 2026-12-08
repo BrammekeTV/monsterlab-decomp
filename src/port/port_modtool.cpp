@@ -16,6 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <algorithm>
 #include <map>
 #include <string>
 #include <vector>
@@ -1301,17 +1302,19 @@ void DrawModel(Tool* t) {
     u32 w = avail.x > 64 ? (u32)avail.x : 64, h = avail.y > 64 ? (u32)avail.y : 64;
     if (!t->view && t->dev) t->view = MtViewCreate(t->dev);
     ID3D11ShaderResourceView* pic = NULL;
+    ImVec2 uv0(0, 0), uv1(1, 1);
     if (t->view && game) {
-        static std::vector<u32> rgba;
         std::string why;
-        if (MtGameViewDraw(zb, zs, z, t->batch, w, h, t->cam, d->part ? t->openPath.c_str() : NULL,
-                           aPart && t->cam.room ? RoomLight() : NULL, &rgba, &why)) pic = MtViewUpload(t->view, t->ctx, rgba.data(), w, h);
+        f32 uv[4];
+        pic = MtGameViewShow(t->view, t->dev, t->ctx, zb, zs, z, t->batch, w, h, t->cam, d->part ? t->openPath.c_str() : NULL,
+                             aPart && t->cam.room ? RoomLight() : NULL, uv, &why);
+        if (pic) { uv0 = ImVec2(uv[0], uv[1]); uv1 = ImVec2(uv[2], uv[3]); }
         else ImGui::TextDisabled("The game's view cannot draw this: %s. Untick \"as in game\" for the debug view.", why.c_str());
     } else if (t->view) {
         pic = MtViewDraw(t->view, t->ctx, &t->zone, zb, zs, z, t->batch, w, h, t->cam);
     }
     if (pic) {
-        ImGui::Image((ImTextureID)(uintptr_t)pic, ImVec2((f32)w, (f32)h));
+        ImGui::Image((ImTextureID)(uintptr_t)pic, ImVec2((f32)w, (f32)h), uv0, uv1);
         f32 at[3];
         if (level && MtLevelMarker(t->zone, at)) {                    // a ring where the picked object is, through the same camera
             f32 eye[3], mid[3], nz, fz;
@@ -2322,7 +2325,11 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
     ID3D11RenderTargetView* rtv = NULL;
     static const D3D_DRIVER_TYPE kDrivers[2] = {D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP};
     HRESULT hr = E_FAIL;
-    for (int i = shot ? 1 : 0; i < 2 && FAILED(hr); i++) {
+    // PORT_MODTOOL_BENCH=N (headless, with --modtool-shot): N frames of the model view while the camera turns, timed;
+    // on the hardware device, as the window uses.
+    const char* benchEnv = getenv("PORT_MODTOOL_BENCH");
+    const int bench = benchEnv ? atoi(benchEnv) : 0;
+    for (int i = shot && !bench ? 1 : 0; i < 2 && FAILED(hr); i++) {
         if (t.wnd) {
             DXGI_SWAP_CHAIN_DESC sd = {};
             sd.BufferCount = 2; sd.BufferDesc.Width = W; sd.BufferDesc.Height = H; sd.BufferDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
@@ -2343,6 +2350,10 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
         if (target) dev->CreateRenderTargetView(target, NULL, &rtv);
     };
     if (SUCCEEDED(hr)) makeTarget();
+    // The game's view: in the window (and timed) on the graphics card, one frame of the room's glow per frame of the
+    // tool; the game's renderer would otherwise take the software rasteriser, as it does without a window.
+    if (t.wnd || bench) gPortOptions.gpu = TRUE;
+    MtGameViewInteractive(t.wnd || bench);
     int result = 1;
     if (rtv) {
         ImGuiContext* gui = ImGui::CreateContext();
@@ -2381,9 +2392,39 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
             ImGui::Render();
             ctx->OMSetRenderTargets(1, &rtv, NULL);
             ctx->ClearRenderTargetView(rtv, clear);
+            MtGameViewSyncBegin();
             ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+            MtGameViewSyncEnd();
             if (swap) swap->Present(1, 0);
-            else if (frame == 3) {                               // the layout has settled
+            else if (bench > 0 && frame >= 3 && frame < 3 + bench) {   // timed frames: the camera turns as a drag turns it
+                ID3D11Query* q = NULL;
+                D3D11_QUERY_DESC qd = {D3D11_QUERY_EVENT, 0};
+                if (SUCCEEDED(dev->CreateQuery(&qd, &q))) {
+                    ctx->End(q);
+                    BOOL done = FALSE;
+                    while (ctx->GetData(q, &done, sizeof(done), 0) == S_FALSE) {}
+                    q->Release();
+                }
+                static LARGE_INTEGER last, freq;
+                static std::vector<f64> ms;
+                LARGE_INTEGER now;
+                QueryPerformanceCounter(&now);
+                if (!freq.QuadPart) QueryPerformanceFrequency(&freq);
+                else ms.push_back((now.QuadPart - last.QuadPart) * 1000.0 / freq.QuadPart);
+                last = now;
+                t.cam.yaw += 0.05f;
+                if (frame == 2 + bench) {
+                    std::vector<f64> s = ms;
+                    std::sort(s.begin(), s.end());
+                    f64 sum = 0;
+                    for (f64 v : s) sum += v;
+                    if (!s.empty())
+                        fprintf(stderr, "[modtool] bench: %u frames, mean %.2f ms (%.1f fps), median %.2f, p95 %.2f, max %.2f\n", (u32)s.size(),
+                                sum / s.size(), 1000.0 * s.size() / sum, s[s.size() / 2], s[s.size() * 95 / 100], s.back());
+                    MtGameViewProfile();
+                }
+            }
+            else if (frame >= 3) {                               // the layout has settled
                 ctx->OMSetRenderTargets(0, NULL, NULL);
                 result = PortGfxSaveTexture(dev, ctx, target, W, H, shot) ? 0 : 1;
                 if (result) fprintf(stderr, "[modtool] cannot write %s\n", shot);

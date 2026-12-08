@@ -79,8 +79,17 @@ ID3D11ShaderResourceView* MtViewUpload(MtView* v, ID3D11DeviceContext* ctx, cons
 // loader, drawn by the engine (Sg_DrawListPass: material functions, Sg_DrawRecordedMesh's display list) into the game's GX
 // interpreter and Direct3D 11 renderer, off screen, with a fixed light rig. `part` is the .part file the zone comes
 // from (its draws of light, as port_mod_parts.cpp draws them in the game), or NULL. FALSE and why in `error`.
-bool MtGameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u32 w, u32 h, const MtCamera& cam, const char* part,
-                    const u8* room, std::vector<u32>* rgba, std::string* error);
+// It draws only when what it shows changed (and, under the room's glow, a few frames more until the blur is steady); the
+// picture stays on the card: the renderer's shared copy (PortGfxSharePicture), opened on `dev`, else read back into
+// `v`. The picture and its part of it in `uv` (x0, y0, x1, y1); NULL and why in `error`.
+ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11DeviceContext* ctx, const u8* zone, u32 size, const MtZone& z,
+                                         int only, u32 w, u32 h, const MtCamera& cam, const char* part, const u8* room, f32* uv,
+                                         std::string* error);
+// The window (on) draws the room's glow one frame per tool frame; a headless picture (off) all at once.
+void MtGameViewInteractive(bool on);
+// Around the tool's draw of its window: the shared picture's keyed mutex.
+void MtGameViewSyncBegin(void);
+void MtGameViewSyncEnd(void);
 
 // Draws the zone (only == -1) or one batch into a w x h picture; the picture to show, or NULL.
 ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const void* key, const u8* zone, u32 size, const MtZone& z,
@@ -90,6 +99,11 @@ ID3D11ShaderResourceView* MtViewDraw(MtView* v, ID3D11DeviceContext* ctx, const 
 // The game view and the flat view keep a zone they have seen: forget it after its bytes changed.
 void MtViewForget(MtView* v);
 void MtGameViewForget(void);
+// Where the game view's time goes (PORT_MODTOOL_BENCH): per stage, summed over the timed frames.
+enum { MT_PROF_LOAD, MT_PROF_SETUP, MT_PROF_MATRIX, MT_PROF_DRAW, MT_PROF_END, MT_PROF_READBACK, MT_PROF_UPLOAD, MT_PROF_COUNT };
+u64  MtProfNow(void);
+void MtProfAdd(int stage, u64 since);
+void MtGameViewProfile(void);   // prints it (stderr) and starts again
 
 // ---- the mod that is worked on (port_modtool.cpp): one for the whole tool; both editors save into it ----
 const std::string& MtActiveMod(void);        // "" until one is picked or made

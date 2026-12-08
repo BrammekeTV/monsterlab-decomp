@@ -164,6 +164,14 @@ else as `#index` / hex, the same spellings the patch format accepts.
   +z (the monster's bone stands it up), so the view turns it upright. `PORT_MODTOOL_ANIM=<name>` and
   `PORT_MODTOOL_TIME=<seconds>` pick a pose for headless captures, `PORT_MODTOOL_NOGLOW=1` unticks the glow.
   Not yet: the scene's own lights and posing in levels, whole assembled monsters.
+  **Speed**: in the window the game's renderer draws on the graphics card (headless pictures keep the software
+  rasteriser, as the game does without a window). The view is drawn only when what it shows changed (camera, pose,
+  batch, size, the zone's bytes); under the room's glow one frame per frame of the tool and six more once the view
+  stands still. The picture stays on the card: the renderer copies it into a texture the tool's device opens
+  (`PortGfxSharePicture`, keyed mutex), with a readback only where the devices cannot share (`PORT_MODTOOL_READBACK=1`
+  forces it). Each draw's matrices are made once per frame, a mesh is sent only in the passes it has parts in, and
+  the rest palette of skinned meshes is filled only when it changes. `PORT_MODTOOL_BENCH=N` with `--modtool-shot`
+  times N frames while the camera turns and prints where the time goes.
 - **Strings**: the string table with ids, search, and the JSON key a `data/strings.json` uses.
 
 ## `.part` viewer (step 3)
