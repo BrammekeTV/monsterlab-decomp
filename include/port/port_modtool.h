@@ -128,6 +128,9 @@ struct MtIcon { unsigned long long picture = 0; std::string pack; };
 MtIcon MtDiscIcon(const std::string& name);
 unsigned long long MtFileIcon(const std::string& path);
 void MtForgetFileIcons(void);
+// An RGBA8 picture (red in the low byte) as a picture the tool shows (0 when it cannot), and its release.
+unsigned long long MtPictureUpload(const u32* rgba, u32 w, u32 h);
+void MtPictureRelease(unsigned long long picture);
 int  PortSelfTestModToolParts(void);
 
 #endif

@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "port/port_modschema.h"
 #include "port/port.h"
 #include "port/port_stateslots.h"
 #include "port/port_input.h"
@@ -1459,6 +1460,7 @@ static int SelfTest(void) {
     fails += PortSelfTestDisc();
     fails += PortSelfTestPicker();
     fails += PortSelfTestModTool();
+    fails += PortSelfTestModSchema();
     fails += PortSelfTestMods();
     fails += PortSelfTestModPatch();
     fails += PortSelfTestModGrant();
@@ -1657,6 +1659,10 @@ struct PortBoot {
             else if (!strcmp(a, "--no-launcher")) launcher = -1;        // start the game at once this time
             else if (!strcmp(a, "--modtool")) sModTool = TRUE;                       // the mod tool (port_modtool.cpp)
             else if (!strcmp(a, "--modtool-test")) sModTool = sModToolTest = TRUE;
+            else if (!strcmp(a, "--modtool-roundtrip") && i + 1 < __argc) {   // decode and encode every file of a mod folder (no game data)
+                const char* dir = __argv[++i];
+                ExitProcess(PortModToolRoundTrip(dir));
+            }
             else if (!strcmp(a, "--modtool-open") && i + 1 < __argc) { sModTool = TRUE; sModToolOpen = __argv[++i]; }
             else if (!strcmp(a, "--modtool-select") && i + 1 < __argc) sModToolSelect = __argv[++i];
             else if (!strcmp(a, "--modtool-row") && i + 1 < __argc) sModToolRow = atoi(__argv[++i]);
