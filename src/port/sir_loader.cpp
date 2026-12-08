@@ -6,6 +6,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <algorithm>
+#include <set>
+#include <vector>
 
 #include "port/sir_loader.h"
 
@@ -415,7 +418,52 @@ static bool PlanAdd(ImagePlan* plan, u32 off, u32 size, u8 kind) {
     return true;
 }
 
+// PlanHas's index: a hash set of (offset, kind) of one plan's first `count` regions, filled as the plan grows. A plan
+// only grows between PlanFree / PlanFinish (which reset it), so the entries indexed stay as they were. It belongs to
+// this process (rebuilt from the plan when needed), not to a savestate. Without it each look-up walked the whole plan
+// and a level zone's check took up to 0.6 s.
+#if defined(_MSC_VER)
+__pragma(bss_seg(push)) __pragma(data_seg(push)) __pragma(bss_seg()) __pragma(data_seg())
+#endif
+static const ImagePlan* sIndexPlan;   // the plan indexed
+static u32  sIndexCount;              // its regions indexed so far
+static u64* sIndex;                   // open addressing; 0 = empty, else ((u64)off << 8 | kind) + 1
+static u32  sIndexMask, sIndexUsed;
+// Zone 0's converted objects (sOtherDone) are in RegionCompare's order (PlanFinish sorted them) while LevelZoneConvert
+// plans: looked up by halving instead of a walk of the whole list.
+static bool sOtherDoneSorted;
+#if defined(_MSC_VER)
+__pragma(bss_seg(pop)) __pragma(data_seg(pop))
+#endif
+
+static void PlanIndexReset(void) { sIndexPlan = NULL; sIndexCount = 0; if (sIndex && sIndexUsed) memset(sIndex, 0, ((size_t)sIndexMask + 1) * sizeof(u64)); sIndexUsed = 0; }
+
+static inline u32 PlanIndexSlot(u64 key) {
+    u64 h = key * 0x9E3779B97F4A7C15ull;
+    return (u32)(h >> 32) & sIndexMask;
+}
+
+static bool PlanIndexInsert(u64 key) {
+    if (sIndex == NULL || (sIndexUsed + 1) * 2 > sIndexMask + 1) {        // grow to keep it at most half full
+        u32 size = sIndex ? (sIndexMask + 1) * 2 : 4096;
+        u64* grown = (u64*)calloc(size, sizeof(u64));
+        if (grown == NULL) return false;
+        u64* old = sIndex;
+        u32 oldSize = sIndex ? sIndexMask + 1 : 0;
+        sIndex = grown; sIndexMask = size - 1;
+        for (u32 i = 0; i < oldSize; i++)
+            if (old[i]) { u32 j = PlanIndexSlot(old[i]); while (sIndex[j]) j = (j + 1) & sIndexMask; sIndex[j] = old[i]; }
+        free(old);
+    }
+    u32 j = PlanIndexSlot(key);
+    while (sIndex[j]) { if (sIndex[j] == key) return true; j = (j + 1) & sIndexMask; }
+    sIndex[j] = key;
+    sIndexUsed++;
+    return true;
+}
+
 static void PlanFree(ImagePlan* plan) {
+    if (plan == sIndexPlan) PlanIndexReset();
     sPlanFree(plan->regions);
     plan->regions = NULL;
     plan->count = plan->capacity = 0;
@@ -424,8 +472,20 @@ static void PlanFree(ImagePlan* plan) {
 // True when an object of this kind at `off` is already in the plan (objects that several others
 // point to are walked once).
 static bool PlanHas(const ImagePlan* plan, u32 off, u8 kind) {
-    for (u32 i = 0; i < plan->count; i++)
-        if (plan->regions[i].off == off && plan->regions[i].kind == kind) return true;
+    if (plan != sIndexPlan || plan->count < sIndexCount) { PlanIndexReset(); sIndexPlan = plan; }
+    for (; sIndexCount < plan->count; sIndexCount++) {
+        const Region* g = &plan->regions[sIndexCount];
+        if (!PlanIndexInsert(((u64)g->off << 8 | g->kind) + 1)) {           // no memory: the plain walk
+            PlanIndexReset();
+            for (u32 i = 0; i < plan->count; i++)
+                if (plan->regions[i].off == off && plan->regions[i].kind == kind) return true;
+            return false;
+        }
+    }
+    if (sIndex == NULL) return false;
+    const u64 key = ((u64)off << 8 | kind) + 1;
+    for (u32 j = PlanIndexSlot(key); sIndex[j]; j = (j + 1) & sIndexMask)
+        if (sIndex[j] == key) return true;
     return false;
 }
 
@@ -440,6 +500,7 @@ static int RegionCompare(const void* a, const void* b) {
 // Sorts the plan, drops an object that was found more than once (same place, size and kind) and
 // reports whether any two of the others share bytes.
 static bool PlanFinish(ImagePlan* plan) {
+    if (plan == sIndexPlan) PlanIndexReset();
     if (plan->count == 0) return true;
     qsort(plan->regions, plan->count, sizeof(Region), RegionCompare);
     u32 n = 1;
@@ -461,8 +522,9 @@ static bool PlanFinish(ImagePlan* plan) {
 // PORT_LOADER_WATCH=<hex Wii address>: log every object the level loader converts within 0x200 bytes of it
 // (which zone's pass, where, how long, which kind), to find a field that is converted twice or not at all.
 static u32 sWatchAddr = 0, sConvertBase = 0;
+// Read at the start of each conversion (a savestate brings this file's statics back); the checks inside use sWatchAddr.
 static u32 LoaderWatch(void) {
-    const char* v = getenv("PORT_LOADER_WATCH");     // read every time: a savestate brings this file's statics back
+    const char* v = getenv("PORT_LOADER_WATCH");
     sWatchAddr = v != NULL ? (u32)strtoul(v, NULL, 16) : 0;
     return sWatchAddr;
 }
@@ -484,11 +546,26 @@ static int OtherSpan(u32 addr, u32 size, u32* off) {
 
 // Notes an object of the other image for conversion, unless that image's earlier conversions
 // already converted exactly this object.
-static bool OtherAdd(u32 off, u32 size, u8 kind) {
-    for (u32 i = 0; sOtherDone != NULL && i < sOtherDone->count; i++) {
+static bool OtherDoneHas(u32 off, u32 size, u8 kind) {
+    if (sOtherDone == NULL) return false;
+    if (sOtherDoneSorted) {
+        const Region key = { off, size, kind };
+        u32 lo = 0, hi = sOtherDone->count;
+        while (lo < hi) {
+            u32 mid = lo + (hi - lo) / 2;
+            if (RegionCompare(&sOtherDone->regions[mid], &key) < 0) lo = mid + 1; else hi = mid;
+        }
+        return lo < sOtherDone->count && RegionCompare(&sOtherDone->regions[lo], &key) == 0;
+    }
+    for (u32 i = 0; i < sOtherDone->count; i++) {
         const Region* g = &sOtherDone->regions[i];
         if (g->off == off && g->size == size && g->kind == kind) return true;
     }
+    return false;
+}
+
+static bool OtherAdd(u32 off, u32 size, u8 kind) {
+    if (OtherDoneHas(off, size, kind)) return true;
     return PlanAdd(&sOtherNew, off, size, kind);
 }
 
@@ -510,10 +587,7 @@ static AnyObj AnyFind(const ImagePlan* plan, u32 imageSize, u32 addr, u32 size, 
         o.done = PlanHas(plan, o.off, kind);
     } else if (OtherSpan(addr, size, &o.off)) {
         o.found = o.other = true;
-        for (u32 i = 0; sOtherDone != NULL && i < sOtherDone->count && !o.done; i++) {
-            const Region* g = &sOtherDone->regions[i];
-            o.done = g->off == o.off && g->size == size && g->kind == kind;
-        }
+        o.done = OtherDoneHas(o.off, size, kind);
     }
     return o;
 }
@@ -1751,7 +1825,7 @@ static SirError AnimSetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32
 // A prop's definition, in this image or in zone 0's, and its animation table.
 static SirError PropDefPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr) {
     AnyObj def = AnyFind(plan, imageSize, addr, PROP_DEF_USED, REGION_PROP_DEF);
-    if (LoaderWatch() != 0 && addr - sWatchAddr < 0x200)
+    if (sWatchAddr != 0 && addr - sWatchAddr < 0x200)
         fprintf(stderr, "[loader watch] prop definition 0x%08X: found %d, in zone 0 %d, done %d (zone 0 at 0x%08X size 0x%X, this image at 0x%08X size 0x%X)\n",
                 addr, def.found, def.other, def.done, sOtherBase, sOtherSize, sImageBase, imageSize);
     if (!def.found) return SIR_OK;
@@ -2977,7 +3051,7 @@ static void ImagePlanConvert(const ImagePlan* plan, SirReloc* r, u8* image, u32 
     for (u32 i = 0; i < plan->count; i++) {
         const Region* g = &plan->regions[i];
         u8* p = image + g->off;
-        if (LoaderWatch() != 0 && sConvertBase != 0 && sConvertBase + g->off < sWatchAddr + 0x200 && sConvertBase + g->off + g->size + 0x200 > sWatchAddr)
+        if (sWatchAddr != 0 && sConvertBase != 0 && sConvertBase + g->off < sWatchAddr + 0x200 && sConvertBase + g->off + g->size + 0x200 > sWatchAddr)
             fprintf(stderr, "[loader watch] 0x%08X size 0x%X kind %u (image at 0x%08X, converted at %p)\n", sConvertBase + g->off, g->size, g->kind, sConvertBase, image);
         switch (g->kind) {
         case REGION_INPUT_TABLE:  InputTableConvert(r, p); break;
@@ -3136,6 +3210,8 @@ extern "C" SirError GlobalBinaryConvertHeader(SirReloc* r, u8* hdr) {
 }
 
 extern "C" SirError GlobalBinaryConvert(SirReloc* r, u8* hdr, u8* image, u32 imageSize, s32* failTable) {
+    LoaderWatch();
+    PlanIndexReset();
     if (!SirRelocAddRange(r, GLOBAL_BINARY_WII_BASE, imageSize, image)) return SIR_ERR_BOUNDS;
     if (failTable != NULL) *failTable = -1;
     // Check everything before the first byte changes: the hand-typed objects here, the database
@@ -3816,6 +3892,7 @@ static SirError OtherActionSoundsPlan(ImagePlan* plan, const u8* image, u32 imag
 extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, const LevelZoneRoots* roots,
                                      LevelZoneDone* done, const LevelZoneOther* other) {
     ImagePlan plan = { NULL, 0, 0 }, merged = { NULL, 0, 0 };
+    PlanIndexReset();
     if (LoaderWatch() != 0)
         fprintf(stderr, "[loader watch] zone image at 0x%08X size 0x%X (converted at %p); zone 0 at 0x%08X size 0x%X (%p)%c",
                 wiiBase, imageSize, image, other != NULL ? other->wiiBase : 0, other != NULL ? other->imageSize : 0, other != NULL ? other->image : NULL, 10);
@@ -3827,6 +3904,13 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
         sOtherBase = other->wiiBase;
         sOtherDone = (const ImagePlan*)other->done;
     }
+    sOtherDoneSorted = false;
+    if (other != NULL && sOtherDone != NULL) {
+        sOtherDoneSorted = true;
+        for (u32 i = 1; i < sOtherDone->count && sOtherDoneSorted; i++)
+            sOtherDoneSorted = RegionCompare(&sOtherDone->regions[i - 1], &sOtherDone->regions[i]) <= 0;
+    }
+    struct DoneSortedOff { ~DoneSortedOff() { sOtherDoneSorted = false; } } doneSortedOff;   // only while this conversion plans
     SirError e = SIR_OK;
     if (roots->hud != 0) e = HudPlan(&plan, image, imageSize, roots->hud, true);
     for (u32 i = 0; i < roots->entityCount && e == SIR_OK; i++) e = EntityPlan(&plan, image, imageSize, roots->entities[i], 0);
@@ -3876,15 +3960,32 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
         e = SlotRopesPlan(&plan, image, imageSize, roots->slotRopes[i * 2], roots->slotRopes[i * 2 + 1]);
     for (u32 i = 0; i < roots->slotObjectCount && e == SIR_OK; i++)
         e = SlotObjectsPlan(&plan, image, imageSize, roots->slotObjects[i * 2], roots->slotObjects[i * 2 + 1]);
+    // A record is taken when any object planned so far shares bytes with it. The objects planned before this step,
+    // by offset with the furthest end among those up to each (u32 sums, as the plain walk of the plan had them),
+    // and the records this step adds (all ENTITY_RECORD_SIZE long), answer that without walking the plan per record.
+    std::vector<std::pair<u32, u32>> before;     // (offset, furthest end so far)
+    std::set<u32> added;
+    if (roots->recordArrayCount != 0 && e == SIR_OK) {
+        before.reserve(plan.count);
+        for (u32 j = 0; j < plan.count; j++) before.push_back(std::make_pair(plan.regions[j].off, plan.regions[j].off + plan.regions[j].size));
+        std::sort(before.begin(), before.end());
+        for (size_t j = 1; j < before.size(); j++) before[j].second = std::max(before[j].second, before[j - 1].second);
+    }
     for (u32 i = 0; i < roots->recordArrayCount && e == SIR_OK; i++) {
         u32 addr = roots->recordArrays[i * 2], cap = roots->recordArrays[i * 2 + 1], o;
         if (cap > imageSize / ENTITY_RECORD_SIZE) { e = SIR_ERR_LEVEL; break; }
         for (u32 k = 0; k < cap; k++) {
             if (!LevelSpan(addr + k * ENTITY_RECORD_SIZE, ENTITY_RECORD_SIZE, imageSize, &o)) break;
-            bool taken = false;                  // a record some entity leads to is planned already; others overlap nothing
-            for (u32 j = 0; j < plan.count && !taken; j++)
-                taken = plan.regions[j].off < o + ENTITY_RECORD_SIZE && o < plan.regions[j].off + plan.regions[j].size;
+            const u32 end = o + ENTITY_RECORD_SIZE;
+            // a record some entity leads to is planned already; others overlap nothing
+            size_t n = std::lower_bound(before.begin(), before.end(), std::make_pair(end, 0u)) - before.begin();   // offsets below end
+            bool taken = n != 0 && o < before[n - 1].second;
+            if (!taken) {
+                std::set<u32>::iterator a = added.lower_bound(end);
+                taken = a != added.begin() && o < *--a + ENTITY_RECORD_SIZE;
+            }
             if (!taken && !PlanAdd(&plan, o, ENTITY_RECORD_SIZE, REGION_ENTITY_RECORD)) { e = SIR_ERR_LEVEL; break; }
+            if (!taken) added.insert(o);
         }
     }
     for (u32 i = 0; i < roots->zoneRecordCount && e == SIR_OK; i++) e = ZoneRecordPlan(&plan, image, imageSize, roots->zoneRecords[i]);
@@ -3949,6 +4050,8 @@ extern "C" SirError LevelZoneConvert(SirReloc* r, u8* image, u32 imageSize, u32 
 extern "C" SirError SirSceneDrawConvert(SirReloc* r, u8* image, u32 imageSize, u32 wiiBase, const u32* items, u32 itemCount,
                                         const u32* meshes, u32 meshCount, const u32* clips, u32 clipCount) {
     ImagePlan plan = { NULL, 0, 0 };
+    LoaderWatch();
+    PlanIndexReset();
     sImageBase = wiiBase;
     sLevelZone = true;
     SirError e = SIR_OK;
