@@ -424,7 +424,8 @@ What it does:
   whatever the console's setting (the battle's views follow it). At 16:9 a perspective of 4:3 shape over
   the whole viewport is widened to 16:9 in `Draw` (same height, more at the sides), so the 3D lines up with
   the narrowed 2D (the main menu's beam and its text). The castle's hover pick takes this into account
-  (`PortPointer3DScaleFor`, from the camera's half extents). `--no-wide-3d` (`[display] wide_3d = 0`)
+  (`PortPointer3DScaleFor`, from the camera's half extents), and so does the view's frustum (`fn_8016E304` builds its
+  corners from `PortCullHalfWidth`): objects near the sides are culled only once they leave the wider picture. `--no-wide-3d` (`[display] wide_3d = 0`)
   stretches them as the console does. The playthrough and the tests that replay its pointer positions run
   with `--ui-centred --no-wide-3d`, the layout those positions were recorded in.
   2D the game places over a 3D position goes through `PortUiRatioFrom3D` (the battle's floating numbers).

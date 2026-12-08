@@ -361,6 +361,11 @@ extern "C" f32 PortPointer3DScaleFor(const void* view) {
     }
     return 0.75f;
 }
+// The half width a perspective view's frustum is built from (fn_8016E304): a 4:3 view drawn widened (PortWiden3D) shows
+// 4/3 more to the sides, so what is there is not culled before it leaves the picture.
+extern "C" f32 PortCullHalfWidth(f32 hx, f32 hy) {
+    return hy > 0.0f && PortWiden3D(hx / hy) ? hx * (4.0f / 3.0f) : hx;
+}
 extern "C" void* gCurrentCamera;
 extern "C" f32 PortPointer3DScale(void) { return PortPointer3DScaleFor(gCurrentCamera); }
 
