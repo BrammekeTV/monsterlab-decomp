@@ -29,15 +29,9 @@ extern u8* gEventTargetList;               // 0x805FB2E8 (marker state record)
 extern "C++" void* gEventMgr;          // 0x805FB6C8
 extern "C++" s32 gZoneResourceSize;    // 0x805FB94C
 extern u8 gGame[];                     // 0x80xxxxxx
-extern u8 gLevelFlags[];               // 0x80369D60: 0x20 bytes per level, name pointer at +0
-extern char lbl_80384390[];            // 0x80384390 (asset path buffer, initially "RW_ASSETS_nolevel")
-extern const char lbl_805F8FE8[];      // 0x805F8FE8
-extern "C++" void* gTextureCache;       // 0x805FB5A8 (handle passed to TextureDescribe)
 
 extern u8* gSaveSystem;               // 0x805FBBE0 (save block pointer)
 extern void* gQuestCounterState;             // 0x805FB1C8 (state record pointer)
-
-extern "C++" void WorldStateInit(u8* w, s32 level);   // 0x80127680 (world_alloc.cpp)
 
 extern "C" {
 
@@ -70,10 +64,7 @@ void LabScan_UpdateTargetPick(u8* self, f32 dt);        // 0x80125970
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
 void* World_FindEntityType16(void);                   // 0x800E60BC
-void ScopedLockCtor(u8* l);                // 0x801F5384
-void ScopedLockDtor(u8* l, s32 flags);     // 0x801F53B0
-void TextureDescribe(void* a0, s32 a1);        // 0x80169C6C
-void WorldLoadLevelFiles(u8* w, s32 level, const char* dir, const char* name);   // 0x801294CC
+
 u8* GetGlobalSettings(void);               // 0x801D2BF8
 
 u8* fn_800E5684(u8* p);                     // 0x800E5684
@@ -361,26 +352,6 @@ void ExplorationMarkers_Rebuild(void) {
             }
         }
     }
-}
-
-// 0x80129334
-// Loads the level: world reset with a "World::Reset waiting..." scoped lock, builds the asset
-// path buffer ("RW_ASSETS_%s") and the "levels\%s\\" name, and hands over to WorldLoadLevelFiles with the
-// "Streams\\" directory. Always returns 1.
-BOOL fn_80129334(void* world, u8 level) {
-    u8* w = (u8*)world;
-    u8 lock[0x8];   // scoped lock object (0x10-byte window on the stack in the original)
-    char path[0x80];
-    ScopedLockCtor(lock);
-    const char* name = *(const char**)(gLevelFlags + (level & 0xFF) * 0x20);
-    SysSprintf(lbl_80384390, "RW_ASSETS_%s", name);
-    SysSprintf(path, "%s - %s", name, lbl_805F8FE8);
-    if (w[0x120] == 0) WorldStateInit(w, level);
-    if (name != NULL) SysSprintf(path, "levels\\%s\\", name);
-    if (w[0x120] == 0) TextureDescribe(gTextureCache, 1);
-    WorldLoadLevelFiles(w, level, "Streams\\", name);
-    ScopedLockDtor(lock, -1);
-    return 1;
 }
 
 // Start of the cumulative zone ranges: sum of the first n 32-bit counts at global settings +0x68.

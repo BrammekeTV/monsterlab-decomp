@@ -84,7 +84,7 @@ extern u8 gBadgesBookPageVtable[];              // 0x8036D230 (UI page vtable)
 extern "C" {
 void book_Init(u8* p);                   // 0x80116CA8
 
-u8*   SharedTexture_FindOrRegister(char* name, s32 flags);                       // 0x801094F4
+u8* SharedTexture_FindOrRegister(char*, s32);  // 0x801094F4
 
 extern const char  lbl_8036D2E4[];  // format string
 
@@ -488,4 +488,45 @@ extern "C" {
 s32 QuestLogBook_HasNextQuestLocationString(u8* arg0) {
     return fn_80226C2C(*(u8**)gSaveSystem) != 0;
 }
+}
+
+extern "C" {
+extern const char* gBadgeIconPrefix;    // 0x805F8F50
+}
+
+// 0x8011CC58
+extern "C" void fn_8011CC58(void) {}
+
+extern "C" {
+// 0x8011CC5C
+// Looks up the badge texture "<prefix>inventory_badge_%03d" for entry idx (0x18-byte records at
+// db+0x10A8, id at +0x14), falling back to the placeholder badge.
+void* PartFormatBadgeIconName(s32 idx) {
+    char buf[0x100];
+    u8* rec = *(u8**)(gGameDb->data + 0x10A8) + idx * 0x18;
+    void* r;
+    SysSprintf(buf, "%sinventory_badge_%03d", gBadgeIconPrefix, (s32)*(s16*)(rec + 0x14));
+    r = SharedTexture_FindOrRegister(buf, 0);
+    if (r == NULL) {
+        SysSprintf(buf, "%sinventory_badge_placeholder", gBadgeIconPrefix);
+        r = SharedTexture_FindOrRegister(buf, 0);
+    }
+    return r;
+}
+}
+
+// 0x8011D030
+extern "C" void fn_8011D030(u8* a3, s32 a4) {
+    *(s32*)(a3 + 0x1330) = a4;
+}
+
+// 0x8011ECC4
+extern "C" void fn_8011ECC4(void) {}
+
+// 0x8011ECC8
+extern "C" void fn_8011ECC8(void) {}
+
+// 0x8011F1D8
+extern "C" s32 fn_8011F1D8(u8* a3) {
+    return *(s32*)(a3 + 0x30);
 }

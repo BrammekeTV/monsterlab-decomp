@@ -4,19 +4,9 @@
 #include "engine/math.h"
 
 extern "C" {
-void  ScalarSet(f32* out, f32 v);                              // 0x80053250
-void  Vec3Copy(Vec3* out, const Vec3* v);                      // 0x80052640
-f32   Vec3GetX(const Vec3* v);
-f32   Vec3GetY(const Vec3* v);
-f32   Vec3GetZ(const Vec3* v);
-void  Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);   // 0x80053224
-void  Vec3SetZero(Vec3* out);                                  // 0x800531A8
-void  fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);             // 0x800359F4
+
 void  fn_80052638(void);                                    // 0x80052638 (empty leaf)
-void  fn_800526D0(u8* out);                                    // 0x800526D0 (matrix identity)
-void  Mtx34Copy(u8* dst, const u8* src);                     // 0x8005535C
-void  fn_800554DC(u8* out, const u8* a, const u8* b);          // 0x800554DC (matrix multiply)
-void  Vec3NormalizeInto(Vec3* out, const Vec3* v);                   // 0x8005C158
+
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
 void  ColorRampFade_Update(u8* p, f32 dt);                              // 0x8015F224
 void  FrameFx_UpdateEvents(u8* p);                                      // 0x80160808
@@ -35,7 +25,7 @@ void  SgDrawQueue_SortByKey(u8* list, u32 count);                        // 0x80
 void  SgDrawQueue_SortByDepth(u8* list, u32 count);                        // 0x80182FAC
 void  SgDrawQueue_DrawList(u8* self, u8* list, s32 count);              // 0x801833B8
 void  SgDrawQueue_DrawObjects(u8* self, u8* list, s32 count);              // 0x80183BD0
-void  fn_801868D4(u8* m);                                      // 0x801868D4
+
 void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
 void  operator_delete(void* p);                                // 0x801D426C
 
@@ -44,7 +34,6 @@ extern u8  gEffectHandlePool[];   // 0x8040E260 (effect handle pool)
 extern u8  gSgDrawStats[];   // 0x804129E8 (draw statistics, 4 counters)
 
 extern u8* gSgMem;     // 0x805FB608 (heap-like object, free function at +4)
-extern f32 lbl_805F9208;     // 0x805F9208
 
 extern f32 lbl_805FF2C4;     // 0x805FF2C4 (1.0f)
 extern f32 lbl_805FF2C8;     // 0x805FF2C8 (0.0f)
@@ -257,77 +246,6 @@ u8* fn_8018A41C(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x80186E1C
-// Builds `count` 3x4 transforms into out (first 9 floats: scaled axes, then 12 floats of the
-// product with a fixed matrix) from 3x3 float inputs, stepping both arrays by stride floats.
-void fn_80186E1C(f32* arg0, u8* arg1, s32 arg2, s32 arg3) {
-    u8 fixedM[0x30];   // spE8
-    u8 m[0x30];        // spB8 (+0xC / +0x18 / +0x24 hold the other columns)
-    u8 prod[0x30];     // sp88
-    Vec3 scaled0, scaled1, scaled2;  // sp78 / sp6C / sp60
-    Vec3 t0, t1, t2;   // sp54 / sp48 / sp3C
-    Vec3 n0, n1, n2;   // sp30 / sp24 / sp18
-    Vec3 zero;         // spC
-    f32 scale;         // sp8
-    Vec3* c0 = (Vec3*)(m + 0x0);
-    Vec3* c1 = (Vec3*)(m + 0xC);
-    Vec3* c2 = (Vec3*)(m + 0x18);
-    Vec3* c3 = (Vec3*)(m + 0x24);
-    u8* in = arg1;
-    f32* out = arg0;
-    s32 n = arg2;
-
-    fn_800526D0(fixedM);
-    fn_801868D4(fixedM);
-    ScalarSet(&scale, lbl_805F9208);
-    fn_800526D0(m);
-    s32 stride = arg3 * 4;
-    while (n-- > 0) {
-        fn_800359F4((u8*)&t0, *(f32*)(in + 0x0), *(f32*)(in + 0x10), *(f32*)(in + 0x20));
-        Vec3Copy(c0, &t0);
-        fn_800359F4((u8*)&t1, *(f32*)(in + 0x4), *(f32*)(in + 0x14), *(f32*)(in + 0x24));
-        Vec3Copy(c1, &t1);
-        fn_800359F4((u8*)&t2, *(f32*)(in + 0x8), *(f32*)(in + 0x18), *(f32*)(in + 0x28));
-        Vec3Copy(c2, &t2);
-        Vec3NormalizeInto(&n0, c0);
-        Vec3Copy(c0, &n0);
-        Vec3NormalizeInto(&n1, c1);
-        Vec3Copy(c1, &n1);
-        Vec3NormalizeInto(&n2, c2);
-        Vec3Copy(c2, &n2);
-        Vec3MulScalar(&scaled0, c0, &scale);
-        Vec3MulScalar(&scaled1, c1, &scale);
-        Vec3MulScalar(&scaled2, c2, &scale);
-        out[0x30 / 4] = Vec3GetX(&scaled0);
-        out[0x34 / 4] = Vec3GetX(&scaled1);
-        out[0x38 / 4] = Vec3GetX(&scaled2);
-        out[0x3C / 4] = Vec3GetY(&scaled0);
-        out[0x40 / 4] = Vec3GetY(&scaled1);
-        out[0x44 / 4] = Vec3GetY(&scaled2);
-        out[0x48 / 4] = Vec3GetZ(&scaled0);
-        out[0x4C / 4] = Vec3GetZ(&scaled1);
-        out[0x50 / 4] = Vec3GetZ(&scaled2);
-        Vec3SetZero(&zero);
-        Vec3Copy(c3, &zero);
-        fn_800554DC(prod, m, fixedM);
-        Mtx34Copy(m, prod);
-        out[0x00 / 4] = Vec3GetX(c0);
-        out[0x04 / 4] = Vec3GetX(c1);
-        out[0x08 / 4] = Vec3GetX(c2);
-        out[0x0C / 4] = Vec3GetX(c3);
-        out[0x10 / 4] = Vec3GetY(c0);
-        out[0x14 / 4] = Vec3GetY(c1);
-        out[0x18 / 4] = Vec3GetY(c2);
-        out[0x1C / 4] = Vec3GetY(c3);
-        out[0x20 / 4] = Vec3GetZ(c0);
-        out[0x24 / 4] = Vec3GetZ(c1);
-        out[0x28 / 4] = Vec3GetZ(c2);
-        out[0x2C / 4] = Vec3GetZ(c3);
-        in += stride;
-        out += arg3;
-    }
 }
 
 }  // extern "C"

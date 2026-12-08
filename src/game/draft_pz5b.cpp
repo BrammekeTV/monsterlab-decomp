@@ -17,20 +17,12 @@ void  RenderObjectWorld_AddModel(u8* a3, u8* a4);                               
 s32   fn_801DA780(u8* a3);                                       // 0x801DA780
 u8*   fn_801DA788(u8* a3, s32 i);                                // 0x801DA788
 
-s32   WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
-void  fn_80202E24(s32 chan, s32 result);                         // 0x80202E24
-
 extern u8     sRendThread[];            // 0x8040AEA8
-
-extern u8     lbl_8051E680[];           // 0x8051E680 (0x28-byte pad records)
 
 extern const char lbl_805F96B0[];       // 0x805F96B0 (file mode string)
 
 extern s32    sRendQueueWrite;             // 0x805FB560 (render ring write index)
 
-extern s32    lbl_805FBAC8;             // 0x805FBAC8
-extern void*  lbl_805FBACC;             // 0x805FBACC
-extern s32    lbl_805FBAD0;             // 0x805FBAD0
 }
 
 extern "C" {
@@ -52,25 +44,6 @@ void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 v
         sRendQueueWrite = 0;
     }
     OSSignalSemaphore((OSSemaphore*)(sRendThread + 0x2624));
-}
-
-// 0x80202EFC
-// Pad connect result callback: result 0 resets the channel record (state 1 -> 2) and requests the
-// next step via WPADControlSpeaker; any other result except -1 queues a deferred retry (lbl_805FBAC8..D0).
-void fn_80202EFC(s32 chan, s32 result) {
-    if (result == 0) {
-        u8* rec = lbl_8051E680 + chan * 0x28;
-        if (*(s32*)(rec + 0x24) == 1) {
-            *(u8*)rec = 1;
-            *(s32*)(rec + 0x24) = 2;
-            memset(rec + 1, 0, 0x20);
-            WPADControlSpeaker(chan, 4, (void*)fn_80202E24);
-        }
-    } else if (result != -1) {
-        lbl_805FBAC8 = 5;
-        lbl_805FBACC = (void*)fn_80202EFC;
-        lbl_805FBAD0 = 1;
-    }
 }
 
 // 0x801DA91C

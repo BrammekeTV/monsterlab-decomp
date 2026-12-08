@@ -132,14 +132,6 @@ extern "C" u8* fn_801CB944(u8* a3) {
     return a3 + 0xC;
 }
 
-// 0x801AB3CC
-// Stores a5 at +0xC and a4 at +0x10; returns 0.
-extern "C" s32 fn_801AB3CC(u8* a3, s32 a4, s32 a5) {
-    *(s32*)(a3 + 0xC) = a5;
-    *(s32*)(a3 + 0x10) = a4;
-    return 0;
-}
-
 // 0x801B9C94
 // Copies the word at +0x8 to +0xC and the word at +0x414 to +0x418.
 extern "C" void fn_801B9C94(u8* a3) {

@@ -3050,3 +3050,585 @@ void Audio_SetMasterVolumeClamped(u8* audio, f32 v) {
 extern "C" f32 Audio_GetMasterVolume(void) {
     return gMasterVolume;
 }
+
+extern "C" {
+extern s32  gUnpausedLoopVoicesSaved;       // 0x805FBAC0
+
+void  fn_8025C650(void* a, u8* b);                             // 0x8025C650
+
+void  fn_8025B780(void* a, u8* b);                             // 0x8025B780
+
+s32    AXSetVoiceMix(u8* voice, u16* p);                         // 0x8025ADAC
+
+s32    AXSetVoiceRmtOn(u8* voice, s32 a);                          // 0x8025B3A0
+
+
+extern f32 lbl_80600334;
+
+extern f32 lbl_8060034C;
+
+void operator_delete(void* p);
+
+extern u8 lbl_805FBAD4;         // 0x805FBAD4
+
+extern u8 lbl_805FBAD5;         // 0x805FBAD5
+
+extern f32 lbl_805FBAD8;        // 0x805FBAD8
+}
+
+extern s32 lbl_805FBAAC;              // 0x805FBAAC
+
+extern "C" {
+void MIXSetFader(s32 handle, s32 code);                          // 0x80262384 (args from asm, return ignored)
+
+void OSReport(const char* fmt, ...);
+
+void WPADSetDataFormat(s32 chan, s32 a);                              // 0x80272AB0
+
+extern s8 lbl_805FBA34;
+
+void  Audio_SetReverbPreset(void* p, s32 a, s32 idx);                                       // 0x80200920
+
+extern s32  lbl_8051E5F0[];            // 0x8051E5F0 (s32 table)
+
+void   AudioFx_DelayAuxCallback(void* data, u8* ctx);                                               // 0x801FCD9C (callback)
+
+void   AudioFx_ChorusAuxCallback(void* data, u8* ctx);                                               // 0x801FCDCC (callback)
+
+void   fn_8025D5A4(u8* p);                                                // 0x8025D5A4
+
+void   fn_8025D724(u8* p);                                                // 0x8025D724
+
+void   fn_8025DE60(u8* p);                                                // 0x8025DE60
+
+void   fn_8025DF84(u8* p);                                                // 0x8025DF84
+
+void   fn_8025E640(u8* p);                                                // 0x8025E640
+
+void   fn_8025E768(u8* p);                                                // 0x8025E768
+
+void   fn_8025F0CC(u8* p);                                                // 0x8025F0CC
+
+void   fn_8025F1F4(u8* p);                                                // 0x8025F1F4
+
+void fn_80200F34(void* p, s32 a, s32 idx);  // 0x80200F34
+
+void fn_80201190(void* p, s32 a, s32 idx);  // 0x80201190
+}
+
+extern "C" {
+// 0x801FCDB4
+// Tail call into the platform-specific variant (mode 2 = alternate).
+void fn_801FCDB4(void* a, u8* b) {
+    if (lbl_805FBA9C == 2) {
+        fn_8025C650(a, b);
+    } else {
+        fn_8025B780(a, b);
+    }
+}
+
+// 0x801FCDE4
+// Resets the object's state fields and the 12-entry table at gVoiceSlots (stride 0x8A0).
+void fn_801FCDE4(u8* arg0) {
+    u8* p;
+    s32 i;
+
+    *(u8*)(arg0 + 0x29) = 0;
+    *(u8*)(arg0 + 0xFD) = 0;
+    *(u8*)(arg0 + 0x1D1) = 0;
+    *(s32*)(arg0 + 0x20) = -1;
+    *(s32*)(arg0 + 0x24) = -1;
+    *(u8*)(arg0 + 0x28) = 0;
+    *(s32*)(arg0 + 0x2C) = 0;
+    *(s32*)(arg0 + 0x30) = 0;
+    *(s32*)(arg0 + 0x34) = 0;
+    *(s32*)(arg0 + 0x38) = 0;
+    *(s32*)(arg0 + 0xF0) = 0;
+    *(s32*)(arg0 + 0xF4) = -1;
+    *(s32*)(arg0 + 0xF8) = -1;
+    *(u8*)(arg0 + 0xFC) = 0;
+    *(s32*)(arg0 + 0x100) = 0;
+    *(s32*)(arg0 + 0x104) = 0;
+    *(s32*)(arg0 + 0x108) = 0;
+    *(s32*)(arg0 + 0x10C) = 0;
+    *(s32*)(arg0 + 0x1C4) = 0;
+    *(s32*)(arg0 + 0x1C8) = -1;
+    *(s32*)(arg0 + 0x1CC) = -1;
+    *(u8*)(arg0 + 0x1D0) = 0;
+    *(s32*)(arg0 + 0x1D4) = 0;
+    *(s32*)(arg0 + 0x1D8) = 0;
+    *(s32*)(arg0 + 0x1DC) = 0;
+    *(s32*)(arg0 + 0x1E0) = 0;
+    *(s32*)(arg0 + 0x298) = 0;
+    *(s32*)(arg0 + 0x29C) = -1;
+    *(s32*)(arg0 + 0x2A0) = -1;
+    *(s32*)(arg0 + 0x2A4) = -1;
+    *(u8*)(arg0 + 0x2A8) = 0;
+    lbl_805FBAD4 = 0;
+    lbl_805FBAD5 = 0;
+    lbl_805FBAD8 = 0.5f;
+    *(u8*)(arg0 + 0x2AC) = 0;
+    *(s32*)(arg0 + 0x2BC) = 0;
+    *(s32*)(arg0 + 0x2C0) = 0;
+
+    p = gVoiceSlots;
+    for (i = 0; i < 12; i++) {
+        *(u8*)(p + 0xFC) = 0;
+        *(s32*)(p + 0xC) = 0;
+        *(s32*)(p + 0x0) = 0;
+        *(u8*)(p + 0xFE) = 0;
+        *(u8*)(p + 0x105) = 0;
+        *(s32*)(p + 0x110) = 0;
+        *(u8*)(p + 0x210) = 0;
+        *(s32*)(p + 0x120) = 0;
+        *(s32*)(p + 0x114) = 0;
+        *(u8*)(p + 0x212) = 0;
+        *(u8*)(p + 0x219) = 0;
+        *(s32*)(p + 0x224) = 0;
+        *(u8*)(p + 0x324) = 0;
+        *(s32*)(p + 0x234) = 0;
+        *(s32*)(p + 0x228) = 0;
+        *(u8*)(p + 0x326) = 0;
+        *(u8*)(p + 0x32D) = 0;
+        *(s32*)(p + 0x338) = 0;
+        *(u8*)(p + 0x438) = 0;
+        *(s32*)(p + 0x348) = 0;
+        *(s32*)(p + 0x33C) = 0;
+        *(u8*)(p + 0x43A) = 0;
+        *(u8*)(p + 0x441) = 0;
+        *(s32*)(p + 0x44C) = 0;
+        *(u8*)(p + 0x54C) = 0;
+        *(s32*)(p + 0x45C) = 0;
+        *(s32*)(p + 0x450) = 0;
+        *(u8*)(p + 0x54E) = 0;
+        *(u8*)(p + 0x555) = 0;
+        *(s32*)(p + 0x560) = 0;
+        *(u8*)(p + 0x660) = 0;
+        *(s32*)(p + 0x570) = 0;
+        *(s32*)(p + 0x564) = 0;
+        *(u8*)(p + 0x662) = 0;
+        *(u8*)(p + 0x669) = 0;
+        *(s32*)(p + 0x674) = 0;
+        *(u8*)(p + 0x774) = 0;
+        *(s32*)(p + 0x684) = 0;
+        *(s32*)(p + 0x678) = 0;
+        *(u8*)(p + 0x776) = 0;
+        *(u8*)(p + 0x77D) = 0;
+        *(s32*)(p + 0x788) = 0;
+        *(u8*)(p + 0x888) = 0;
+        *(s32*)(p + 0x798) = 0;
+        *(s32*)(p + 0x78C) = 0;
+        *(u8*)(p + 0x88A) = 0;
+        *(u8*)(p + 0x891) = 0;
+        *(s32*)(p + 0x89C) = 0;
+        p += 0x8A0;
+    }
+    lbl_805F98C0 = 1;
+    lbl_805F98C1 = 1;
+    lbl_805FBAA4 = 0;
+}
+
+// Deleting destructor (no base dtor): frees the block when del > 0, returns p.
+// 0x801FCF74
+u8* fn_801FCF74(u8* p, s32 del) {
+    if ((p != NULL) && (del > 0)) {
+        operator_delete(p);
+    }
+    return p;
+}
+}
+
+// 0x801FD8EC
+// Clears the byte at +0x29 and counts the word at +0x2B4 up by one.
+extern "C" void fn_801FD8EC(u8* a3) {
+    s32 count = *(s32*)(a3 + 0x2B4);
+    *(u8*)(a3 + 0x29) = 0;
+    *(s32*)(a3 + 0x2B4) = count + 1;
+}
+
+// 0x801FFF1C
+extern "C" f32 fn_801FFF1C(void) {
+    return lbl_805F98C8;
+}
+
+extern "C" {
+// Sound-name dispatch: maps a name hash to (voice group, index) and starts it with the matching
+// per-group helper (Audio_SetReverbPreset / fn_80200F34 / fn_80201190). Clears the pending flag for slot idx
+// first (starting index 0 with Audio_SetReverbPreset when it was set). Unknown hashes leave group 0 and do nothing.
+// 0x802005EC
+void fn_802005EC(u8* p, u32 hash, s32 idx) {
+    static const struct {
+        u32 hash;
+        s32 sub;
+        s32 group;
+    } kNames[] = {
+        {0xDE309136u, 1, 1},  {0x4739C08Cu, 2, 1},  {0x329117F6u, 3, 1},  {0x8019C3C1u, 4, 1},
+        {0x88A768AFu, 5, 1},  {0xA5237C5Fu, 6, 1},  {0x6F0A7224u, 7, 1},  {0x225157C4u, 8, 1},
+        {0xE1B7910Bu, 9, 1},  {0x061A8B80u, 10, 1}, {0x59E612ABu, 11, 1}, {0x78C25129u, 12, 1},
+        {0x287B8FAAu, 1, 2},  {0xB172DE10u, 2, 2},  {0xAE087CDCu, 3, 2},  {0x0516C72Bu, 4, 2},
+        {0x9C1F9691u, 5, 2},  {0x5A6F665Bu, 1, 3},  {0xC36637E1u, 2, 3},  {0xB4610777u, 3, 3},
+        {0x24764266u, 4, 3},  {0xBD7F13DCu, 5, 3},  {0xD09175D0u, 6, 3},  {0x4998246Au, 7, 3},
+        {0x5F2E4F5Bu, 8, 3},  {0xC6271EE1u, 9, 3},
+    };
+    s32 sub = 0;
+    s32 group = 0;
+    for (u32 i = 0; i < sizeof(kNames) / sizeof(kNames[0]); i++) {
+        if (hash == kNames[i].hash) {
+            sub = kNames[i].sub;
+            group = kNames[i].group;
+            break;
+        }
+    }
+    if (lbl_8051E5F0[idx] != 0) {
+        Audio_SetReverbPreset(p, 0, idx);
+        lbl_8051E5F0[idx] = 0;
+    }
+    switch (group) {
+    case 1:
+        Audio_SetReverbPreset(p, sub, idx);
+        break;
+    case 2:
+        fn_80200F34(p, sub, idx);
+        break;
+    case 3:
+        fn_80201190(p, sub, idx);
+        break;
+    }
+}
+
+// 0x80200F34
+// Sets the 3D audio/camera parameters of record slot idx (record picked by lbl_805FBA9C == 2 and
+// idx) for preset a (1..5; others leave the values alone), then applies them through the
+// platform setup call (a != 0 with the callback, a == 0 with none). p is unused.
+void fn_80200F34(void* p, s32 a, s32 idx) {
+    u8* r;
+    u32 mode = lbl_805FBA9C;
+    u8* base = lbl_804FDAA0 + 0x20000;
+    if (mode == 2) {
+        r = (idx == 0) ? base + 0x1b0 : base + 0x440;
+    } else {
+        r = base + 0x910;
+        if (idx == 0) r = base + 0x6d0;
+    }
+    f32 va = 0.0f, vb = 0.0f, vc = 0.0f, vd = 0.0f;
+    bool set = true;
+    switch (a) {
+    case 1: va = 80.0f;   vb = 100.0f;  vc = 0.6f; vd = 1.0f; break;
+    case 2: va = 40.0f;   vb = 100.0f;  vc = 0.5f; vd = 0.4f; break;
+    case 3: va = 1500.0f; vb = 1500.0f; vc = 0.5f; vd = 0.5f; break;
+    case 4: va = 0.1f;    vb = 100.0f;  vc = 0.6f; vd = 1.0f; break;
+    case 5: va = 0.5f;    vb = 100.0f;  vc = 0.6f; vd = 0.7f; break;
+    default: set = false; break;
+    }
+    if (set) {
+        *(f32*)(r + 0x3c) = va;
+        *(f32*)(r + 0x38) = vb;
+        *(f32*)(r + 0x40) = vc;
+        *(f32*)(r + 0x44) = vd;
+        *(s32*)(r + 0x48) = 0;
+        *(s32*)(r + 0x4c) = 0;
+        *(f32*)(r + 0x50) = 1.0f;
+        *(f32*)(r + 0x54) = 0.0f;
+    }
+    if (a != 0) {
+        if (mode == 2) fn_8025DE60(r); else fn_8025D5A4(r);
+        if (idx == 0) AXRegisterAuxACallback((void*)AudioFx_DelayAuxCallback, r);
+        else          AXRegisterAuxBCallback((void*)AudioFx_DelayAuxCallback, r);
+    } else {
+        if (mode == 2) fn_8025DF84(r); else fn_8025D724(r);
+        if (idx == 0) AXRegisterAuxACallback(NULL, NULL);
+        else          AXRegisterAuxBCallback(NULL, NULL);
+    }
+}
+
+// 0x80201190
+// Same as fn_80200F34 for the second record set (+0x80..+0x9C of each record): presets 1..9 fill
+// six floats; preset 0 and anything above 9 leave the record alone. p is unused.
+void fn_80201190(void* p, s32 a, s32 idx) {
+    u8* r;
+    u32 mode = lbl_805FBA9C;
+    u8* base = lbl_804FDAA0 + 0x20000;
+    if (mode == 2) {
+        r = (idx == 0) ? base + 0x388 : base + 0x618;
+    } else {
+        r = base + 0xab0;
+        if (idx == 0) r = base + 0x870;
+    }
+    if ((u32)a <= 9 && a != 0) {
+        static const f32 kPresets[10][6] = {
+            { 0.0f,  0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+            { 20.0f, 0.6f, 0.1f, 0.0f, 1.0f, 0.0f },
+            { 30.0f, 0.3f, 0.5f, 0.1f, 1.0f, 0.0f },
+            { 40.0f, 0.1f, 1.5f, 0.0f, 1.0f, 0.0f },
+            { 0.8f,  0.9f, 0.5f, 0.9f, 1.0f, 0.0f },
+            { 0.3f,  0.9f, 2.0f, 0.8f, 1.0f, 0.0f },
+            { 30.0f, 0.1f, 0.5f, 0.7f, 1.0f, 0.0f },
+            { 40.0f, 0.8f, 1.0f, 0.8f, 1.0f, 0.0f },
+            { 40.0f, 0.8f, 1.5f, 0.0f, 1.0f, 0.0f },
+            { 50.0f, 1.0f, 2.0f, 0.3f, 1.0f, 0.0f },
+        };
+        const f32* k = kPresets[a];
+        *(f32*)(r + 0x80) = k[0];
+        *(f32*)(r + 0x84) = k[1];
+        *(f32*)(r + 0x88) = k[2];
+        *(f32*)(r + 0x8c) = k[3];
+        *(s32*)(r + 0x90) = 0;
+        *(s32*)(r + 0x94) = 0;
+        *(f32*)(r + 0x98) = k[4];
+        *(f32*)(r + 0x9c) = k[5];
+    }
+    if (a != 0) {
+        if (mode == 2) fn_8025F0CC(r); else fn_8025E640(r);
+        if (idx == 0) AXRegisterAuxACallback((void*)AudioFx_ChorusAuxCallback, r);
+        else          AXRegisterAuxBCallback((void*)AudioFx_ChorusAuxCallback, r);
+    } else {
+        if (mode == 2) fn_8025F1F4(r); else fn_8025E768(r);
+        if (idx == 0) AXRegisterAuxACallback(NULL, NULL);
+        else          AXRegisterAuxBCallback(NULL, NULL);
+    }
+}
+
+// One step of a small state machine: state word at +0x8 selects a swap of the values at +0x64, +0x70, +0x108, +0x10C.
+// 0x802019C4
+void fn_802019C4(u8* arg0) {
+    switch (*(s32*)(arg0 + 0x8)) {
+    case 1: {
+        *(s32*)(arg0 + 0x10C) = *(s32*)(arg0 + 0x70);
+        s32 r = (s32)(lbl_8060034C * lbl_80600334);
+        s32 v;
+        if (r < -0x8000) {
+            v = -0x8000;
+        } else if (r <= 0x7FFF) {
+            v = r;
+        } else {
+            v = 0x7FFF;
+        }
+        *(s32*)(arg0 + 0x70) = (s32)((u32)v << 16);
+        *(s32*)(arg0 + 0x8) = 2;
+        return;
+    }
+    case 2:
+        *(s32*)(arg0 + 0x108) = *(s32*)(arg0 + 0x64);
+        *(s32*)(arg0 + 0x64) = (s32)0xD1200000u;
+        *(s32*)(arg0 + 0x8) = 3;
+        return;
+    case 4:
+        *(s32*)(arg0 + 0x8) = 5;
+        *(s32*)(arg0 + 0x64) = *(s32*)(arg0 + 0x108);
+        return;
+    case 5:
+        *(s32*)(arg0 + 0x8) = 0;
+        *(s32*)(arg0 + 0x70) = *(s32*)(arg0 + 0x10C);
+        return;
+    default:
+        return;
+    }
+}
+
+// 0x80201AD8
+// Audio voice update: while the busy flag is set, pushes the current sample byte of the
+// state's source into the voice (when the state is in mode 2 and not looping), then clears
+// the pending flags of the state.
+void fn_80201AD8(u8* audio, u8* state) {
+    u16 params[3];
+    s32 saved;
+    u8* src;
+
+    saved = gAudioBusy;
+    gAudioBusy = 1;
+    src = *(u8**)(state + 0x98);
+    if (src == 0 && *(s32*)(state + 0xA0) == 2) {
+        *(s32*)(state + 0xB8) = 0;
+        gAudioBusy = saved;
+        return;
+    }
+    if (*(s32*)(state + 0xA0) == 2 && *(s32*)(state + 0xA4) == 0 && *(u8**)(state + 0x90) != 0) {
+        params[0] = *src;
+        params[1] = 0;
+        params[2] = 0;
+        AXSetVoiceAdpcmLoop(*(u8**)(state + 0x90), params);
+    }
+    *(s32*)(state + 0xBC) = 1;
+    *(s32*)(state + 0xB8) = 0;
+    gAudioBusy = saved;
+}
+}
+
+// 0x80202CA8
+extern "C" void fn_80202CA8(void) {}
+
+extern "C" {
+// 0x80202E24
+// Audio channel callback: result 0 = finished (restore voice count), otherwise re-arm self.
+void fn_80202E24(s32 chan, s32 result) {
+    if (result == 0) {
+        u8* rec = lbl_8051E680 + chan * 0x28;
+        s32 saved;
+        if (*(s32*)(rec + 0x24) == 2) {
+            *(s32*)(rec + 0x24) = 3;
+        }
+        if ((&gUnpausedLoopVoices)[chan] == 0) {
+            saved = gAudioBusy;
+            gAudioBusy = 1;
+            if (WPADControlSpeaker(chan, 2, 0) == 0) {
+                (&gUnpausedLoopVoicesSaved)[chan] = (&gUnpausedLoopVoices)[chan];
+            }
+            gAudioBusy = saved;
+        }
+    } else if (result != -1) {
+        lbl_805FBAC8 = 5;
+        lbl_805FBACC = (void*)fn_80202E24;
+        lbl_805FBAD0 = 4;
+    }
+}
+
+// 0x80202EFC
+// Pad connect result callback: result 0 resets the channel record (state 1 -> 2) and requests the
+// next step via WPADControlSpeaker; any other result except -1 queues a deferred retry (lbl_805FBAC8..D0).
+void fn_80202EFC(s32 chan, s32 result) {
+    if (result == 0) {
+        u8* rec = lbl_8051E680 + chan * 0x28;
+        if (*(s32*)(rec + 0x24) == 1) {
+            *(u8*)rec = 1;
+            *(s32*)(rec + 0x24) = 2;
+            memset(rec + 1, 0, 0x20);
+            WPADControlSpeaker(chan, 4, (void*)fn_80202E24);
+        }
+    } else if (result != -1) {
+        lbl_805FBAC8 = 5;
+        lbl_805FBACC = (void*)fn_80202EFC;
+        lbl_805FBAD0 = 1;
+    }
+}
+
+// 0x80202FFC
+// Pad connect callback (chan, status): logs, and on connect (status >= 0) with lbl_805FBA34 clear
+// resets the channel and requests the connect result via fn_80202EFC.
+void fn_80202FFC(s32 chan, s32 status) {
+    const char* what = "connect";
+    if (status < 0) what = "disconnect";
+    OSReport("ConnectCallback(%d) : %s\n", chan, what);
+    if (status >= 0 && lbl_805FBA34 == 0) {
+        WPADSetDataFormat(chan, 0);
+        u8* rec = lbl_8051E680 + chan * 0x28;
+        *(s32*)(rec + 0x24) = 0;
+        *(s32*)(rec + 0x24) = 1;
+        WPADControlSpeaker(chan, 1, (void*)fn_80202EFC);
+    }
+}
+
+// 0x80203340
+// Fills the DSP voice's parameter blocks from a Wii .dsp header (ADPCM/PCM8/PCM16 format, start/loop/
+// end addresses in DSP nibble units, ADPCM coefficients, pitch ratio from the sample rate / 32000).
+// 'streamed' (or a header loop flag) selects the header's own loop address instead of the shared
+// buffer at lbl_805FBADC.
+void DspVoice_SetupFromHeader(u8* hdr, u8* voice, s32 streamed) {
+    u16 addrBlk[8];      // 0x20: loop flag, format, loop/end/current addresses (hi, lo)
+    u16 loopBlk[3];      // 0x08: ADPCM loop state (predictor scale, history 1, history 2)
+    u16 srcBlk[7];       // 0x10: pitch ratio (hi, lo), then zeroed counters
+    u16 coefBlk[20];     // 0x60: ADPCM coefficients
+    u16 zeroBlk[24];     // 0x30
+
+    addrBlk[0] = *(u16*)(hdr + 0xC);
+    u16 fmt = *(u16*)(hdr + 0xE);
+    addrBlk[1] = fmt;
+    if (fmt != 0xA && fmt != 0x19 && fmt != 0) {
+        GameLog(4, 2, "Invalid WiiDSP data - not PCM16, PCM8, or ADPCM. Did you perhaps just add a 32-bit PCM sound?");
+        return;
+    }
+    // Physical address of the sample data, in DSP units (2 per byte), 0x60 bytes past the header.
+    uintptr_t hdrPtr = (uintptr_t)hdr;
+    u32 dataBase = (u32)hdrPtr + 0x80000060u;
+    u32 loopAddr;
+    loopBlk[0] = 0;
+    loopBlk[1] = 0;
+    loopBlk[2] = 0;
+    if (addrBlk[0] != 0 || streamed != 0) {
+        addrBlk[0] = 1;
+        loopBlk[0] = *(u16*)(hdr + 0x44);
+        loopBlk[1] = *(u16*)(hdr + 0x46);
+        loopBlk[2] = *(u16*)(hdr + 0x48);
+        loopAddr = *(u32*)(hdr + 0x10) + dataBase * 2;
+    } else {
+        uintptr_t sharedPtr = (uintptr_t)lbl_805FBADC;
+        loopAddr = (((u32)sharedPtr + 0x80000000u) << 1) + 2;
+    }
+    addrBlk[2] = (u16)(loopAddr >> 16);
+    addrBlk[3] = (u16)loopAddr;
+    u32 endAddr = *(u32*)(hdr + 0x14) + dataBase * 2;
+    addrBlk[5] = (u16)endAddr;
+    addrBlk[4] = (u16)(endAddr >> 16);
+    u32 curAddr = *(u32*)(hdr + 0x18) + dataBase * 2;
+    addrBlk[7] = (u16)curAddr;
+    addrBlk[6] = (u16)(curAddr >> 16);
+    for (s32 i = 0; i < 20; i++) {
+        coefBlk[i] = *(u16*)(hdr + 0x1C + i * 2);
+    }
+    u32 ratio = FloatToU32(65536.0f * ((f32)*(u32*)(hdr + 0x8) / 32000.0f));
+    srcBlk[1] = (u16)ratio;
+    srcBlk[0] = (u16)(ratio >> 16);
+    srcBlk[2] = 0;
+    srcBlk[3] = 0;
+    srcBlk[4] = 0;
+    srcBlk[5] = 0;
+    srcBlk[6] = 0;
+    AXSetVoiceType(voice, 0);  // the asm passes only r3/r4
+    AXSetVoiceAddr(voice, addrBlk);
+    AXSetVoiceAdpcm(voice, coefBlk);
+    AXSetVoiceAdpcmLoop(voice, loopBlk);
+    AXSetVoiceRmtOn(voice, 0);
+    AXSetVoiceSrcType(voice, 1);
+    AXSetVoiceSrc(voice, srcBlk);
+    // The original copies 24 halfwords from the voice (+0x3C..) and then clears them before the call.
+    memset(zeroBlk, 0, 0x30);
+    AXSetVoiceMix(voice, zeroBlk);
+}
+
+// 0x80203DE8
+// Resets per-object counters from the state at arg1+0x9C; on state 1 also clears two globals.
+// When the flag lbl_805F98C0 is set, flushes pending entries (MIXSetFader) and sets arg1+0xB4 to 3.
+void fn_80203DE8(u8* arg0, u8* arg1) {
+    s32 state;
+
+    if (arg1 == NULL) return;
+    state = *(s32*)(arg1 + 0x9C);
+    if (state == 0) {
+        *(u8*)(arg0 + 0x29) = 0;
+        *(u8*)(arg0 + 0x28) = 0;
+        *(u8*)(arg0 + 0x1D1) = 0;
+        *(u8*)(arg0 + 0x1D0) = 0;
+    } else if ((u32)state == 1) {
+        lbl_805FBAAC = 0;
+        lbl_805FBAA8 = 0;
+    }
+    if (lbl_805F98C0 != 0) {
+        if (*(s32*)(arg1 + 0x8C) != 0) {
+            MIXSetFader(*(s32*)(arg1 + 0x8C), -0x3C0);
+        }
+        if (*(s32*)(arg1 + 0x90) != 0) {
+            MIXSetFader(*(s32*)(arg1 + 0x90), -0x3C0);
+        }
+        *(s32*)(arg1 + 0xB4) = 3;
+    }
+}
+
+// 0x8020AF2C
+// Stops the music: when the fade timer (lbl_805F9970) is non-negative, applies the clamped target
+// level (0..1) immediately and cancels the fade; then stops the audio manager's music.
+void StopMusic(void) {
+    if (lbl_805F9970 >= 0.0f) {
+        f32 v = lbl_805F997C;
+        f32 c = 0.0f;
+        if (v >= 0.0f) {
+            c = 1.0f;
+            if (v <= 1.0f) c = v;
+        }
+        gMusicLevelClamped = c;
+        Audio_SetMasterVolumeClamped(gAudio, c);
+        lbl_805F9974 = -1.0f;
+        lbl_805F9970 = -1.0f;
+    }
+    AudioStreams_Shutdown(gAudio);
+    gMusicLoaded = 0;
+}
+}

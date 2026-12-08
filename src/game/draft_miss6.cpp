@@ -104,8 +104,7 @@ void   fn_801C849C(u8* mgr, u8* item);                           // 0x801C849C
 void*  MemAllocCounted(s32 n);                                       // 0x801D40E0
 
 void   EffectRows_FreeAllItems(void* p);                                     // 0x801ED130
-void   AudioStreams_Shutdown(u8* audio);                                   // 0x801FD730
-void   Audio_SetMasterVolumeClamped(u8* audio, f32 v);                            // 0x801FFC04
+
 void*  AudioListeners_Reset(void* v);                                     // 0x80209814
 void   SoundVoiceHandle_Release(s32 handle);                                  // 0x8020A398
 
@@ -119,7 +118,6 @@ extern "C++" {
 
 }
 
-extern u8   gAudio[];                    // audio manager
 extern u8*  gBattle;                     // 0x805FBBB8
 extern f32  gDebrisVolume;               // 0x805FB2E0
 extern f32  gDebrisVolumeUnit;           // 0x805FB2DC
@@ -136,10 +134,6 @@ extern const u32  gBattleHudAnimHashes[];        // 0x80358A08 (HUD animation ha
 extern const u32  gSelectionHudNotReadyEvents[];        // 0x805F85E8 (UI events sent while an action is not ready)
 extern const u32  gBattleHudElementHashes[];        // 0x805F8630 (HUD element hashes)
 
-extern f32  lbl_805F9970;                // 0x805F9970
-extern f32  lbl_805F9974;                // 0x805F9974
-extern f32  gMusicLevelClamped;                // 0x805F9978 (last clamped music level)
-extern f32  lbl_805F997C;                // 0x805F997C
 extern "C" u8   sCombatHudActionReady[];              // 0x805FB09C (per action: ready flag, sActionReady in combat_hud.cpp)
 extern u8   lbl_805FB0A8[];              // 0x805FB0A8
 extern u8   lbl_805FB0A9[];              // 0x805FB0A9
@@ -149,7 +143,7 @@ extern u8   gSelectionHudVisible[];              // 0x805FB0BE
 extern s32  lbl_805FB2D8;                // 0x805FB2D8
 
 extern void* gVoiceSfxHandle;               // 0x805FBBAC (sound context)
-extern u8   gMusicLoaded;                // 0x805FBBB3 (music enabled flag)
+
 extern u8   gParticleEffectMgr[];              // 0x8047C760 (effect manager)
 
 #define HUD_COMBAT 0x1B66AC94   // "UI_MSA_Combat_HUD"
@@ -509,26 +503,6 @@ void UIActivationGrid_SetEnabled(u32 /*0x06*/ a0) {
         }
         UIActivationGrid_SetEnabledFlag(*(u8**)(el + 0x144), a0);
     }
-}
-
-// 0x8020AF2C
-// Stops the music: when the fade timer (lbl_805F9970) is non-negative, applies the clamped target
-// level (0..1) immediately and cancels the fade; then stops the audio manager's music.
-void StopMusic(void) {
-    if (lbl_805F9970 >= 0.0f) {
-        f32 v = lbl_805F997C;
-        f32 c = 0.0f;
-        if (v >= 0.0f) {
-            c = 1.0f;
-            if (v <= 1.0f) c = v;
-        }
-        gMusicLevelClamped = c;
-        Audio_SetMasterVolumeClamped(gAudio, c);
-        lbl_805F9974 = -1.0f;
-        lbl_805F9970 = -1.0f;
-    }
-    AudioStreams_Shutdown(gAudio);
-    gMusicLoaded = 0;
 }
 
 }  // extern "C"

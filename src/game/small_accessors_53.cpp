@@ -7,19 +7,9 @@
 extern "C" s32 InterpolateVector3Task_Update_LERP(u8*, void*);
 extern "C" s32 InterpolateQuaternionTask_Update_SLERP(u8*, void*);
 
-extern u8* gCurrentExperiment;
-
 extern u8 gScriptFuncs[];
 extern u8 gInterpVec3ScriptIds[];
 extern u8 gInterpQuatScriptIds[];
-
-// 0x80022DDC
-void SetQuitPauseGame(void) {
-    u8* t = gCurrentExperiment;
-    if (t == 0) return;
-    if (*(s32*)t != 0) return;
-    *(u8*)(t + 0x81) = 1;
-}
 
 // 0x801EA320
 extern "C" s32 InterpolateVector3Task_Update_SLERP(u8* a3, u8* a4) {

@@ -50,12 +50,6 @@ extern "C" s32 fn_801B41F0(u8* a3) {
     return 0;
 }
 
-// 0x801F5248
-// Returns 1 when the word at +0x4 is 6, else 0.
-extern "C" u32 NetworkDriver_IsServer(u8* a3) {
-    return *(s32*)(a3 + 0x4) == 6 ? 1u : 0u;
-}
-
 // 0x801F59F0
 // Returns the address a3 + 0x18 when 0x18 is below the word at +0x10 (unsigned), else NULL.
 extern "C" u8* MoviePacketBuf_First(u8* a3) {

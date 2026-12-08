@@ -3,8 +3,6 @@
 #include "types.h"
 #include <math.h>
 
-extern "C++" f32 lbl_805FE68C;             // float constant
-extern "C++" f32 lbl_805FE690;             // float constant
 extern "C++" f32 lbl_805FEB0C;             // float constant
 extern "C++" f32 lbl_805FEB50;             // float constant
 extern "C++" f32 lbl_805FEBAC;             // float constant
@@ -31,18 +29,6 @@ f64     fn_8033E8EC(f64 x);                                                     
 typedef void (*VcallObjArgFlag)(u8*, void*, s32, s32);
 
 extern "C" {
-
-// 0x800D8CB0
-// Splits the vector at arg0->[1] into four outputs: x+c1, x-c1 (out 3), z-c2, z+c2.
-void fn_800D8CB0(u8* arg0, f32* arg1, f32* arg2, f32* arg3, f32* arg4) {
-    f32* v = *(f32**)(arg0 + 0x4);
-    f32 x = v[0];
-    f32 z = v[2];
-    *arg1 = lbl_805FE68C + x;
-    *arg2 = z - lbl_805FE690;
-    *arg3 = x - lbl_805FE68C;
-    *arg4 = lbl_805FE690 + z;
-}
 
 // 0x800EF70C
 // Returns a state code for the object's kind byte (+0x7F): 2 for kinds 0x08/0x10/0x40, else 3.

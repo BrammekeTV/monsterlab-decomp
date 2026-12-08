@@ -10,10 +10,7 @@ f32  sinf(f32 x);                         // 0x8033F0A4 (MSL)
 extern s32 sRendDLCapacity;                  // 0x805FB4C4 (temp buffer offset of the free area)
 extern s32 sRendDLBytesLeft;                  // 0x805FB4CC (temp buffer bytes left)
 extern u8* sRendDLCursor;                  // 0x805FB4D0 (temp buffer base)
-extern u8* lbl_805FB728;                  // 0x805FB728 (vertex batch start)
-extern u8* lbl_805FB72C;                  // 0x805FB72C (vertex batch write cursor)
-extern f32 lbl_805FFDB8;                  // 0x805FFDB8 (lower bound of the float compare)
-extern f32 lbl_805FFDBC;                  // 0x805FFDBC (upper bound of the float compare)
+
 extern f32 lbl_805FFDE8;                  // 0x805FFDE8 (angle scale constant)
 }
 
@@ -45,60 +42,6 @@ void fn_801BB374(s32 size) {
     }
     sRendDLBytesLeft -= n;
     sRendDLCapacity += n;
-}
-
-// Bit test on the flags word at +0x98 of a node: returns the bit as 0 or 1.
-// 0x801CC8C8
-s32 fn_801CC8C8(u8* node, s32 bit) {
-    u32 flags = *(u32*)(node + 0x98);
-    return (s32)PpcSrw(flags & PpcSlw(1u, bit), bit);
-}
-
-// Bit test on the flags word at +0x1A8 of an object: returns the bit as 0 or 1.
-// 0x801CC8F4
-s32 fn_801CC8F4(u8* obj, s32 bit) {
-    u32 flags = *(u32*)(obj + 0x1A8);
-    return (s32)PpcSrw(flags & PpcSlw(1u, bit), bit);
-}
-
-// Starts a new vertex batch at the current end of the temp buffer.
-// 0x801CCDC4
-void fn_801CCDC4(void) {
-    u8* start;
-
-    if (sRendDLBytesLeft < 0x400) {
-        fn_8014E3EC(0x400);
-    }
-    start = sRendDLCursor + sRendDLCapacity;
-    lbl_805FB728 = start;
-    lbl_805FB72C = start;
-}
-
-// Commits the vertices written since the batch started (the batch size rounded to 32 bytes).
-// 0x801CCFE0
-void fn_801CCFE0(void) {
-    s32 n = (s32)(lbl_805FB72C - lbl_805FB728);
-    n = (n + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < n) {
-        fn_8014E3EC(n);
-    }
-    sRendDLBytesLeft -= n;
-    sRendDLCapacity += n;
-}
-
-// Returns 1 when a - b lies strictly between the two float bounds, 0 otherwise.
-// 0x801CD648
-s32 fn_801CD648(f32* a, f32* b) {
-    f32 d = *a - *b;
-
-    // 1 when the difference is in [lbl_805FFDBC, lbl_805FFDB8]: "<= lbl_805FFDB8", then ">= lbl_805FFDBC".
-    if (!(d <= lbl_805FFDB8)) {
-        return 0;
-    }
-    if (!(d >= lbl_805FFDBC)) {
-        return 0;
-    }
-    return 1;
 }
 
 // Cosine and sine of angle * scale (scale constant at lbl_805FFDE8).

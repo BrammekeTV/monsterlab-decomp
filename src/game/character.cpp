@@ -5581,3 +5581,22 @@ void Character_Deactivate(u8* arg0, s32 arg1) {
 u32 CharacterIsAirborne(u32 a3) {
     return *(s32*)((u8*)(uintptr_t)a3 + 0x78C) == 1;
 }
+
+extern "C" void CharacterBase_Update(u8*, f32);                  // 0x80053C2C
+
+// 0x8004CB10
+extern "C" s32 fn_8004CB10(u8* a3) {
+    return *(s32*)(a3 + 0xC4C);
+}
+
+// 0x8004CB18
+extern "C" void fn_8004CB18(u8* a3, f32 f1) { CharacterBase_Update(a3, f1); }  // lint:ok CharacterBase_Update is fn_80053C2C in the asm
+
+// 0x8005C64C
+void SetMinimumKnockbackVel(u32 a3, f32 f1) { *(f32*)(a3 + 0x62C) = f1; }
+
+// 0x8005C654
+void SetMinimumDamage(u32 a3, f32 f1) { *(f32*)(a3 + 0x630) = f1; }
+
+// 0x8005C65C
+void SetMinimumHitstun(u32 a3, s32 a4) { *(s32*)(a3 + 0x634) = a4; }

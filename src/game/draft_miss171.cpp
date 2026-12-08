@@ -10,8 +10,6 @@ void UIElement_UpdateTransform(void* obj);                                      
 void HudSendEvent(void* mgr, s32 id, s32 a, s32 b);                 // 0x801BBB68
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054 (returns r3)
 
-void fn_801BF714(u8* node);                               // 0x801BF714
-
 extern void* gStringTable2;                                        // 0x805FB90C
 
 }
@@ -91,25 +89,6 @@ BOOL FSMTransition_CheckCondition(u8* arg0, u8* arg1) {
         return 1;
     }
     return FireActionWord(word, arg1);
-}
-
-// 0x801BE3A4
-// For each of the object's entries (0x70 bytes, count at +0xC, array at +0x10), walks the
-// intrusive list at entry+0x68 -> +0x14 (nodes are stored 8 bytes past their link word)
-// and calls fn_801BF714 on every node.
-void fn_801BE3A4(u8* arg0) {
-    s32 count = *(s32*)(arg0 + 0xC);
-    u8* ent = *(u8**)(arg0 + 0x10);
-    for (s32 i = 0; i < count; i++, ent += 0x70) {
-        u8* head = *(u8**)(*(u8**)(ent + 0x68) + 0x14);
-        u8* node = head != NULL ? head + 0x8 : NULL;
-        while (node != NULL) {
-            u8* raw = *(u8**)(node - 0x4);
-            u8* next = raw != NULL ? raw + 0x8 : NULL;
-            fn_801BF714(node);
-            node = next;
-        }
-    }
 }
 
 }  // extern "C"

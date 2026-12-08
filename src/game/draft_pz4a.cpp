@@ -4,17 +4,11 @@
 extern "C" {
 
 void HudUpdateScreens(void* screens, f32 dt);                   // 0x801BB5BC
-void OSReport(const char* fmt, ...);
 
 u64  TimeStamp_ElapsedMicros(u8* timer);                                    // 0x801425DC (64-bit timer read)
 void Rend_ResetFrameState(s32 a);                                        // 0x8015BBC0
 void fn_8015E7C8(void* unusedR3, s32 unusedR4, s32 unusedR5, s32 unusedR6, s32 value);                                    // 0x8015E7C8
 void InputBlockUpdate(u8* p, f32 dt);                                      // 0x801B9278 (arg = *(hud + 4))
-void WPADSetDataFormat(s32 chan, s32 a);                              // 0x80272AB0
-s32  WPADControlSpeaker(s32 chan, s32 a, void* cb);                    // 0x802737A8
-void fn_80202EFC(s32 chan, s32 result);                         // 0x80202EFC (pad connect result callback)
-
-extern u8 lbl_8051E680[];                                       // 0x28-byte records
 
 extern u8 gRendThreadState[];                                       // render thread state
 extern u8 gPlayTimeTimer[];                                       // timer object
@@ -23,7 +17,6 @@ extern u32 gPlayTimeLo;                                        // accumulated ti
 extern u8 gPlayTimeRunning;                                         // timer running flag
 extern u32 gPlayTimeStartHi;                                        // start stamp, high word
 extern u32 gPlayTimeStartLo;                                        // start stamp, low word
-extern s8 lbl_805FBA34;
 
 }
 
@@ -81,22 +74,6 @@ void PlayTimeStopwatch_Toggle(s32 enable) {
         gPlayTimeRunning = (u8)enable;
         gPlayTimeLo = (u32)total;
         gPlayTimeHi = (u32)(total >> 32);
-    }
-}
-
-// 0x80202FFC
-// Pad connect callback (chan, status): logs, and on connect (status >= 0) with lbl_805FBA34 clear
-// resets the channel and requests the connect result via fn_80202EFC.
-void fn_80202FFC(s32 chan, s32 status) {
-    const char* what = "connect";
-    if (status < 0) what = "disconnect";
-    OSReport("ConnectCallback(%d) : %s\n", chan, what);
-    if (status >= 0 && lbl_805FBA34 == 0) {
-        WPADSetDataFormat(chan, 0);
-        u8* rec = lbl_8051E680 + chan * 0x28;
-        *(s32*)(rec + 0x24) = 0;
-        *(s32*)(rec + 0x24) = 1;
-        WPADControlSpeaker(chan, 1, (void*)fn_80202EFC);
     }
 }
 

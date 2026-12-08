@@ -14,12 +14,6 @@ extern void* lbl_805FB898;  // 0x805FB898 (hook function pointer, may be null)
 
 extern "C" {
 
-// 0x801CBCF8
-// Returns bit `bit` of the flags word at p.
-s32 fn_801CBCF8(u8* p, s32 bit) {
-    return (s32)PpcSrw(*(u32*)p & PpcSlw(1u, bit), bit);
-}
-
 // 0x801C3EA4
 // Looks up the entry whose first word equals `key` in a table of 0x80-byte entries
 // (count at +0x18, base at +0x1C; binary search if the byte at +0x20 is set, else linear),

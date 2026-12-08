@@ -15,8 +15,6 @@ f32 PathRing_GetElapsed(u8* p);   // 0x8010C194
 
 extern f32 lbl_805F97F0;
 
-extern f32 lbl_805F98C8;
-
 extern f32 lbl_805FC8BC;
 extern f32 lbl_805FC8C8;
 extern u8 lbl_805FC8D4[];
@@ -158,11 +156,6 @@ extern "C" f32 fn_800E567C(void) {
 // 0x801F0650
 extern "C" f32 fn_801F0650(void) {
     return lbl_805F97F0;
-}
-
-// 0x801FFF1C
-extern "C" f32 fn_801FFF1C(void) {
-    return lbl_805F98C8;
 }
 
 // The next two functions are the same code at two addresses: with the divisor field at +0x58 equal to the

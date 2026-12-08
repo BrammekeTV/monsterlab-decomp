@@ -18,7 +18,7 @@ void*  UTF8ToUCS2String(const char* path, const char* mode);        // 0x80333D5
 void   fclose(void* obj);                                 // 0x80333B60
 s32    Script_CheckPointerArgs(u32 sig, s32 func, u32* args);              // 0x8010F880
 BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
-void   ScreenText_Flush(void);                                      // 0x8012189C
+
 u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 
 extern u8  gScriptCtx[];
@@ -43,12 +43,6 @@ u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag) {
         ScriptDispatch(func, sig, args, &result);
     }
     return result;
-}
-
-// 0x801214E0
-// Tail-calls ScreenText_Flush.
-void fn_801214E0(void) {
-    ScreenText_Flush();
 }
 
 // 0x80128318

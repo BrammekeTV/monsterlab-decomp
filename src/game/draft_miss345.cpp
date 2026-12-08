@@ -5,17 +5,6 @@
 
 extern "C" {
 
-void  fn_8014B428(u8* dst, u8* src, s32 n);                                                 // 0x8014B428
-void  fn_8014C8F0(u8* dst, u8* src);                                                        // 0x8014C8F0
-void  fn_8014D190(u8* dst, u8* src);                                                        // 0x8014D190
-void  fn_8014D834(u8* dst, u8* src);                                                        // 0x8014D834
-void  fn_8014E3EC(s32 n);                                                                   // 0x8014E3EC
-void   fn_80151644(s32 a, s32 b, u8* quad);                                                  // 0x80151644
-
-extern s32 sRendDLCapacity;              // 0x805FB4C4 (temp buffer offset of the free area)
-extern s32 sRendDLBytesLeft;              // 0x805FB4CC (temp buffer bytes left)
-extern u8* sRendDLCursor;              // 0x805FB4D0 (temp buffer base)
-
 }
 
 // Draw-list ordering: entries whose owner flags (+0x20 of the object at +4) have 0x80000 or
@@ -145,57 +134,6 @@ void DrawList_Sort(u8** arr, u32 n) {
             *dst = v;
         }
     }
-}
-
-// 0x8014DB90
-// Builds a strip of `count` (>= 2) points into the temp buffer and submits it (prim 0x98).
-// Counts 2/3/4 use dedicated builders; larger counts (capped at 32) use the generic one.
-// Each builder runs twice: once on the base data, once on the data at +0x18.
-void fn_8014DB90(u8* verts, s32 count) {
-    s32 pairs;
-    u8* dst;
-    if (count < 2) return;
-    if (count == 2) {
-        pairs = 2;
-        if (sRendDLBytesLeft < 0x60) fn_8014E3EC(0x60);
-        s32 off = sRendDLCapacity;
-        sRendDLCapacity = off + 0x60;
-        dst = sRendDLCursor + off;
-        sRendDLBytesLeft -= 0x60;
-        fn_8014D834(dst, verts);
-        fn_8014D834(dst + 0x18, verts + 0x18);
-    } else if (count == 3) {
-        pairs = 0x11;
-        if (sRendDLBytesLeft < 0x340) fn_8014E3EC(0x340);
-        s32 off = sRendDLCapacity;
-        sRendDLCapacity = off + 0x340;
-        dst = sRendDLCursor + off;
-        sRendDLBytesLeft -= 0x340;
-        fn_8014D190(dst, verts);
-        fn_8014D190(dst + 0x18, verts + 0x18);
-    } else if (count == 4) {
-        pairs = 0x19;
-        if (sRendDLBytesLeft < 0x4C0) fn_8014E3EC(0x4C0);
-        s32 off = sRendDLCapacity;
-        sRendDLCapacity = off + 0x4C0;
-        dst = sRendDLCursor + off;
-        sRendDLBytesLeft -= 0x4C0;
-        fn_8014C8F0(dst, verts);
-        fn_8014C8F0(dst + 0x18, verts + 0x18);
-    } else {
-        if (count > 0x20) count = 0x20;
-        s32 k = count - 5;
-        pairs = k * 8 + 0x21;
-        s32 size = (pairs * 2 * 0x18 + 0x1F) & ~0x1F;
-        if (sRendDLBytesLeft < size) fn_8014E3EC(size);
-        s32 off = sRendDLCapacity;
-        sRendDLCapacity = off + size;
-        dst = sRendDLCursor + off;
-        sRendDLBytesLeft -= size;
-        fn_8014B428(dst, verts, k);
-        fn_8014B428(dst + 0x18, verts + 0x18, k);
-    }
-    fn_80151644(0x98, pairs * 2, dst);
 }
 
 }  // extern "C"

@@ -34,14 +34,13 @@ extern u8    gWorldState[];
 extern "C++" s32   gTextLanguage;
 
 extern u8    lbl_805FAF9B;
-extern s32   lbl_805FB028;
+
 extern u8*   gCurrentExperiment;
 extern void* gSplashScreenSlots[];
 extern u8*   lbl_805FB8D8;
 
 extern u8*   gSaveSystem;
 
-static const u32 kHashNormal = 0xD17DAF62u;               // "normal"
 static const u32 kHashFollowWaypointPath = 0x80B4120Fu;   // "FollowWaypointPath"
 
 // 0x80022610
@@ -67,25 +66,6 @@ void SetFinalChallengeScore(void) {
             SaveRewardChallenge(gSaveSystem, (u32)*(s32*)((u8*)gLab + 0x4C));
             ChallengeRefreshRewardScreen();
         }
-    }
-}
-
-// 0x8003F75C
-// Maps a combat type hash to its index in lbl_805FB028 (normal, 1, 2, 3). Unknown hashes do nothing.
-void SetNextCombatType(u32 a0) {
-    switch (a0) {
-    case kHashNormal:
-        lbl_805FB028 = 0;
-        break;
-    case 0x463377A0u:
-        lbl_805FB028 = 2;
-        break;
-    case 0x7EDD0A3Du:
-        lbl_805FB028 = 1;
-        break;
-    case 0xAFB915F6u:
-        lbl_805FB028 = 3;
-        break;
     }
 }
 

@@ -15,10 +15,7 @@ void* IdPoolNext(void* pool);                                    // 0x801E6EB0
 s32 FormatLocalizedName(u8* buf, s32 val, s32 kind);                   // 0x801091EC (localised name lookup)
 void* VoiceLoadShared(u8* name, void* buf, s32 size);                // 0x80109278 (load named sound, returns id)
 u16   fn_801B62C8(u8* a3);                                       // 0x801B62C8
-void  Mtx43RotateX(u8* m, f32 angle);                              // 0x80144F8C (rotate matrix about X)
-void  Mtx43RotateY(u8* m, f32 angle);                              // 0x80145094 (rotate matrix about Y)
-void  Mtx43RotateZ(u8* m, f32 angle);                              // 0x801451A0 (rotate matrix about Z)
-void  Sg_DrawDebugRecords(u8* batch, s32 count, u8* p);                   // 0x801CAA10 (submit particle batch)
+
 void  ScalarMul(f32* out, const f32* a, const f32* b);            // 0x80058214
 void  ScalarSet(f32* out, f32 v);                                 // 0x80053250
 void  ScalarZero(f32* out);                                       // 0x80055E2C
@@ -131,8 +128,7 @@ f64   fn_8033F204(f64 x);                                        // 0x8033F204 (
 
 extern u8   gWorldState[];          // 0x803E6D00
 extern u8   gSirLoader[];              // 0x8048A8F0
-extern u8   lbl_80478570[];         // 0x80478570 (camera data: axes at +0xC/+0x18/+0x30, pos +0x3C, particle batch +0x48)
-extern void* gCurrentCamera;          // 0x805FB5F8 (current camera)
+
 extern f32  lbl_805F95C8;           // 0x805F95C8 (150.0f)
 extern u8   lbl_804FDAA0[];         // 0x804FDAA0
 extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (audio state block)
@@ -434,185 +430,6 @@ s32 Audio_StartSound(u8* audio, u8* desc, s32 mode) {
     }
     gAudioBusy = savedBusy;
     return *(s32*)(slot + 0x0);
-}
-
-// 0x801CBD40
-// Builds one 3x4 matrix + one color/uv vec4 per live particle of the effect and submits them in
-// batches of 0x100 (Sg_DrawDebugRecords). Particle orientation: camera aligned (flag bit 2), velocity
-// aligned (bit 5) or rotated by the particle's own angles.
-void fn_801CBD40(u8* arg0) {
-    u8* cam = lbl_80478570;
-    u8* proto = *(u8**)(arg0 + 0x5C);
-    u8* link = *(u8**)(proto + 0x1D8);
-    if (link == NULL || gCurrentCamera == NULL) return;
-    u8* batch = *(u8**)(link + 0x10);
-    if (batch == NULL || *(s32*)(batch + 0x60) != 3) return;
-    f32 scale = *(f32*)(batch + 0x54);
-    if (scale <= 0.0001f && scale >= -0.0001f) return;
-    u8* listHdr = *(u8**)(arg0 + 0x60);
-    if (*(u8**)listHdr == NULL) return;
-
-    // Direction from the camera to the effect, used to push particles along the view ray.
-    f32 viewDir[3];
-    f32 bias = *(f32*)(proto + 0x1B0);
-    if (!(bias > -0.0001f && bias < 0.0001f)) {
-        f32 dx = *(f32*)(arg0 + 0x10) - *(f32*)(cam + 0x3C);
-        f32 dy = *(f32*)(arg0 + 0x14) - *(f32*)(cam + 0x40);
-        f32 dz = *(f32*)(arg0 + 0x18) - *(f32*)(cam + 0x44);
-        f32 len2 = dz * dz + (dx * dx + dy * dy);
-        f32 inv = 1.0f / sqrtf(len2);   // original: frsqrte with two Newton steps
-        viewDir[0] = dx * inv;
-        viewDir[1] = dy * inv;
-        viewDir[2] = dz * inv;
-    } else {
-        viewDir[0] = 0.0f;
-        viewDir[1] = 0.0f;
-        viewDir[2] = 0.0f;
-    }
-
-    u8* mtx = cam + 0x48;      // matrix batch (0x30 bytes each)
-    u8* col = cam + 0x3048;    // vec4 batch (0x10 bytes each)
-    s32 count = 0;
-    const f32 minScale = 0.0001f;
-
-    if (*(s32*)(arg0 + 0x74) != 0) {
-        // Plane normal = axisA x axisB (the normalized copy of it is never used).
-        f32 a0 = *(f32*)(cam + 0x18), a1 = *(f32*)(cam + 0x1C), a2 = *(f32*)(cam + 0x20);
-        f32 b0 = *(f32*)(cam + 0x0C), b1 = *(f32*)(cam + 0x10), b2 = *(f32*)(cam + 0x14);
-        *(f32*)(cam + 0x24) = a1 * b2 - a2 * b1;
-        *(f32*)(cam + 0x28) = a2 * b0 - a0 * b2;
-        *(f32*)(cam + 0x2C) = a0 * b1 - a1 * b0;
-    }
-
-    u8* node = *(u8**)listHdr + 8;
-    while (node != NULL) {
-        if (((*(u32*)(node + 0x98) >> 3) & 1) == 0) {
-            u32 flags = *(u32*)(*(u8**)(arg0 + 0x5C) + 0x1A8);
-            f32 px = *(f32*)(node + 0x0);
-            f32 py = *(f32*)(node + 0x4);
-            f32 pz = *(f32*)(node + 0x8);
-            if (flags & 1) {
-                // Particle positions are relative to the effect.
-                px = px + *(f32*)(arg0 + 0x10);
-                py = py + *(f32*)(arg0 + 0x14);
-                pz = pz + *(f32*)(arg0 + 0x18);
-            }
-            if (*(s32*)(arg0 + 0x74) != 0) {
-                // Flatten the particle onto the plane through the effect position.
-                f32 dx = px - *(f32*)(arg0 + 0x10);
-                f32 dy = py - *(f32*)(arg0 + 0x14);
-                f32 dz = pz - *(f32*)(arg0 + 0x18);
-                f32 n0 = *(f32*)(cam + 0x24), n1 = *(f32*)(cam + 0x28), n2 = *(f32*)(cam + 0x2C);
-                f32 t = n2 * dz + (n0 * dx + n1 * dy);
-                px = px - n0 * t;
-                py = py - n1 * t;
-                pz = pz - n2 * t;
-            }
-            if ((flags >> 2) & 1) {
-                // Camera aligned: the camera axes scaled by the effect scale, then the position.
-                *(f32*)(mtx + 0x00) = *(f32*)(cam + 0x0C) * scale;
-                *(f32*)(mtx + 0x04) = *(f32*)(cam + 0x10) * scale;
-                *(f32*)(mtx + 0x08) = *(f32*)(cam + 0x14) * scale;
-                *(f32*)(mtx + 0x0C) = *(f32*)(cam + 0x30) * scale;
-                *(f32*)(mtx + 0x10) = *(f32*)(cam + 0x34) * scale;
-                *(f32*)(mtx + 0x14) = *(f32*)(cam + 0x38) * scale;
-                *(f32*)(mtx + 0x18) = *(f32*)(cam + 0x18) * scale;
-                *(f32*)(mtx + 0x1C) = *(f32*)(cam + 0x1C) * scale;
-                *(f32*)(mtx + 0x20) = *(f32*)(cam + 0x20) * scale;
-                *(f32*)(mtx + 0x24) = px;
-                *(f32*)(mtx + 0x28) = py;
-                *(f32*)(mtx + 0x2C) = pz;
-            } else {
-                // Diagonal scale matrix from the particle size (clamped to a minimum).
-                f32 sx = *(f32*)(node + 0x20) * scale;
-                f32 sy = *(f32*)(node + 0x24) * scale;
-                f32 sz = *(f32*)(node + 0x28) * scale;
-                if (!(sx > minScale)) sx = minScale;
-                if (!(sy > minScale)) sy = minScale;
-                if (!(sz > minScale)) sz = minScale;
-                *(f32*)(mtx + 0x00) = sx;
-                *(f32*)(mtx + 0x04) = 0.0f;
-                *(f32*)(mtx + 0x08) = 0.0f;
-                *(f32*)(mtx + 0x0C) = 0.0f;
-                *(f32*)(mtx + 0x10) = sy;
-                *(f32*)(mtx + 0x14) = 0.0f;
-                *(f32*)(mtx + 0x18) = 0.0f;
-                *(f32*)(mtx + 0x1C) = 0.0f;
-                *(f32*)(mtx + 0x20) = sz;
-                *(f32*)(mtx + 0x24) = 0.0f;
-                *(f32*)(mtx + 0x28) = 0.0f;
-                *(f32*)(mtx + 0x2C) = 0.0f;
-                if ((*(u32*)(*(u8**)(arg0 + 0x5C) + 0x1A8) >> 5) & 1) {
-                    // Velocity aligned: basis (a, v, c) built around the velocity direction v,
-                    // multiplied into the scale matrix (the translation row is rewritten below).
-                    f32 vx = *(f32*)(node + 0x30), vy = *(f32*)(node + 0x34), vz = *(f32*)(node + 0x38);
-                    f32 vlen2 = vz * vz + (vx * vx + vy * vy);
-                    f32 v0, v1, v2;
-                    if (vlen2 == 0.0f) {
-                        v0 = 0.0f;
-                        v1 = 0.0f;
-                        v2 = 0.0f;
-                    } else {
-                        f32 vinv = 1.0f / sqrtf(vlen2);   // original: frsqrte with two Newton steps
-                        v0 = vx * vinv;
-                        v1 = vy * vinv;
-                        v2 = vz * vinv;
-                    }
-                    // a = v x (0,0,1), c = a x v
-                    f32 a0 = v1 * 1.0f - v2 * 0.0f;
-                    f32 a1 = v2 * 0.0f - v0 * 1.0f;
-                    f32 a2 = v0 * 0.0f - v1 * 0.0f;
-                    f32 c0 = a1 * v2 - a2 * v1;
-                    f32 c1 = a2 * v0 - a0 * v2;
-                    f32 c2 = a0 * v1 - a1 * v0;
-                    f32 s0 = *(f32*)(mtx + 0x00), s1 = *(f32*)(mtx + 0x04), s2 = *(f32*)(mtx + 0x08);
-                    f32 s3 = *(f32*)(mtx + 0x0C), s4 = *(f32*)(mtx + 0x10), s5 = *(f32*)(mtx + 0x14);
-                    f32 s6 = *(f32*)(mtx + 0x18), s7 = *(f32*)(mtx + 0x1C), s8 = *(f32*)(mtx + 0x20);
-                    *(f32*)(mtx + 0x00) = c0 * s2 + (a0 * s0 + v0 * s1);
-                    *(f32*)(mtx + 0x04) = c1 * s2 + (a1 * s0 + v1 * s1);
-                    *(f32*)(mtx + 0x08) = c2 * s2 + (a2 * s0 + v2 * s1);
-                    *(f32*)(mtx + 0x0C) = c0 * s5 + (a0 * s3 + v0 * s4);
-                    *(f32*)(mtx + 0x10) = c1 * s5 + (a1 * s3 + v1 * s4);
-                    *(f32*)(mtx + 0x14) = c2 * s5 + (a2 * s3 + v2 * s4);
-                    *(f32*)(mtx + 0x18) = c0 * s8 + (a0 * s6 + v0 * s7);
-                    *(f32*)(mtx + 0x1C) = c1 * s8 + (a1 * s6 + v1 * s7);
-                    *(f32*)(mtx + 0x20) = c2 * s8 + (a2 * s6 + v2 * s7);
-                } else {
-                    // Rotate by the particle's own angles (scaled by 2/pi).
-                    Mtx43RotateX(mtx, 0.63661975f * *(f32*)(node + 0x60));
-                    Mtx43RotateY(mtx, 0.63661975f * *(f32*)(node + 0x64));
-                    Mtx43RotateZ(mtx, 0.63661975f * *(f32*)(node + 0x68));
-                }
-                f32 bias2 = *(f32*)(*(u8**)(arg0 + 0x5C) + 0x1B0);
-                if (!(bias2 > -0.0001f && bias2 < 0.0001f)) {
-                    px = px + viewDir[0] * bias2;
-                    py = py + viewDir[1] * bias2;
-                    pz = pz + viewDir[2] * bias2;
-                }
-                *(f32*)(mtx + 0x24) = px;
-                *(f32*)(mtx + 0x28) = py;
-                *(f32*)(mtx + 0x2C) = pz;
-            }
-            count++;
-            mtx += 0x30;
-            *(f32*)(col + 0x0) = *(f32*)(node + 0x10);
-            *(f32*)(col + 0x4) = *(f32*)(node + 0x14);
-            *(f32*)(col + 0x8) = *(f32*)(node + 0x18);
-            *(f32*)(col + 0xC) = *(f32*)(node + 0x1C);
-            col += 0x10;
-            if (count >= 0x100) {
-                Sg_DrawDebugRecords(batch, count, link + 0x3C);
-                mtx = cam + 0x48;
-                col = cam + 0x3048;
-                count = 0;
-            }
-        }
-        u8* next = *(u8**)(node - 4);
-        node = next != NULL ? next + 8 : NULL;
-    }
-    if (count > 0) {
-        Sg_DrawDebugRecords(batch, count, link + 0x3C);
-    }
 }
 
 // 0x801CD790

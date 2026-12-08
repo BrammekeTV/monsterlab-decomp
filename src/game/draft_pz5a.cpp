@@ -4,32 +4,22 @@
 #include "revolution.h"
 
 extern "C++" void* gEventMgr;            // 0x805FB6C8
-extern "C" u8 sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 
 extern "C" {
 
 void*  ObjAlloc(u32 size);                                         // 0x801D4414
 BOOL   PadButtonHeld(s32 button);                                  // 0x801474EC
-u32    PadGetButtons(s32 chan);                                    // 0x801B9B40
-u32    PadGetHeld(s32 chan);                                       // 0x801B9B98
+
 void   StickRead(s32 channel, f32* x, f32* y);                     // 0x80147704
 BOOL   PadButtonPressedEdge(s32 button);                                    // 0x80147554 (button pressed)
 s32    PadButtonReleasedEdge(s32 button);                                    // 0x8014762C (button released)
 s32    PadChannelState_Get(s32 chan);                                      // 0x801481FC
-void   Rend_NextDisplayList(void);                                          // 0x8014DE68
-void    fn_80151644(s32 a, s32 b, u8* quad);                        // 0x80151644
-void   ShadowDepthWrite_Enable(void);                                          // 0x80154318
-extern "C++" void ShadowDepthWrite_Disable(void);                                          // 0x80154358
-s32    DisplayList_BytesWritten(void* dl);                                      // 0x8015BA30
+
 s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
 
 void*  EntityHandle_Resolve(void* anim, s32 a);                             // 0x801B7198
 void   fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* d, f32* e);  // 0x801B7484
-void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
 
-void   fn_801CA7B0(u32 mode);                                      // 0x801CA7B0
-
-void*  NodePool_AllocItem(void* p);                                       // 0x801EB94C
 void*  World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
 void*  EventPost(s32 id, void* sender);                            // 0x801F3918
 void   EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
@@ -39,30 +29,7 @@ void   fn_801B1778(void* p, s32 a);                                // 0x801B1778
 void   Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);             // 0x801B6878
 void   Entity_StopLoopingSound(u8* p);                                         // 0x801B69F8
 
-extern u8   gTexAddressTable[];         // 0x80348950 (0x20-byte records, u32 at +0)
-extern u8   lbl_80348A10[];         // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32  gTexFormatTable;           // 0x80348AD0
-extern s32  gCachedTexImageAddr[8];        // 0x8040ADF0
-extern s32  gCachedTlutIndex[8];        // 0x8040AE10
 extern u32  gPadWords[];         // 0x80413410 (3 x 4 pad words: held, pressed, released)
-extern u8   gGXCopyFilter;           // 0x805F9212 (copy filter value)
-extern u32  lbl_805FAEB8;           // 0x805FAEB8 (pad channel)
-extern s32  gTextureLoadCounter;           // 0x805FB4B0
-extern s32  sRendCurDL;           // 0x805FB4BC (current display list)
-extern s32  sRendRecording;           // 0x805FB4C0
-extern s32  sRendDLFlushedEnd;           // 0x805FB4C8
-extern u8   gGXShadowFlags;           // 0x805FB50C (GX shadow flags byte)
-
-extern u32  gAllocCallsHi;           // 0x805FB7D0
-extern u32  gAllocCallsLo;           // 0x805FB7D4
-extern u32  gFreeCallsHi;           // 0x805FB7D8
-extern u32  gFreeCallsLo;           // 0x805FB7DC
-
-// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
-static void GxBp(u32 v) {
-    GXWGFifo._u8  = 0x61;
-    GXWGFifo._u32 = v;
-}
 
 // 0x801B5420
 // Tries to start a path/probe effect for object a: the object's vfunc 0x10 yields a lookup source;
@@ -140,139 +107,6 @@ void InputBlockUpdate(u8* p, f32 dt) {
     }
 }
 
-// Menu list helpers. Items are intrusive: the link at (item - 4) points at the previous item's
-// link, the link at (item - 8) at the next item's link; item = link + 8. The list owner at +0x60
-// of the menu has the tail link at +0x14.
-static u8* MenuPrev(u8* item) {
-    u8* l = *(u8**)(item - 4);
-    return l != NULL ? l + 8 : NULL;
-}
-static u8* MenuNext(u8* item) {
-    u8* l = *(u8**)(item - 8);
-    return l != NULL ? l + 8 : NULL;
-}
-static u8* MenuTail(u8* menu) {
-    u8* l = *(u8**)(*(u8**)(menu + 0x60) + 0x14);
-    return l != NULL ? l + 8 : NULL;
-}
-// Repeat count for held modifier buttons (D-pad style accelerators).
-static s16 MenuStepCount(u32 held) {
-    s16 n = 1;
-    if (held & 0x1000) n = 3;
-    if (held & 0x2000) n = (s16)(n + 4);
-    if (held & 0x10) n = (s16)(n + 8);
-    if (held & 0x20) n = (s16)(n + 0x10);
-    return n;
-}
-
-// 0x801B3C20
-// Menu input: arg0 = menu (+0x60 list owner, +0x64 selected item, +0x68 s16 visible rows,
-// +0x6A s16 scroll top, +0x6C s16 selected index), arg1 = result slot (+0 u8 set, +4 value ptr,
-// +8 list). Buttons: 1 = up, 2 = down (repeated by modifiers), 8/4 = item vfuncs at +0xC8/+0xC4,
-// 0x40 = select (item +0xCC callback, +0xD0 value). Item callbacks take the item. Finally every
-// item's +0xC0 callback is run (first to last) and the four alloc/free counters are cleared.
-void fn_801B3C20(u8* arg0, u8* arg1) {
-    typedef void (*ItemFn)(u8*);
-    u32 pressed = PadGetButtons(lbl_805FAEB8);
-    u32 held = PadGetHeld(lbl_805FAEB8);
-
-    if ((pressed & 1) || ((held & 1) && (held & 0x100))) {
-        s16 n = MenuStepCount(held);
-        for (s16 i = 0; i < n; i++) {
-            u8* prev = MenuPrev(*(u8**)(arg0 + 0x64));
-            *(s16*)(arg0 + 0x6C) = (s16)(*(s16*)(arg0 + 0x6C) - 1);
-            if (prev == NULL) {
-                // wrap to the last item and recount the index
-                prev = MenuTail(arg0);
-                *(s16*)(arg0 + 0x6C) = -1;
-                u8* t = prev;
-                while (t != NULL) {
-                    t = MenuPrev(t);
-                    *(s16*)(arg0 + 0x6C) = (s16)(*(s16*)(arg0 + 0x6C) + 1);
-                }
-                s16 top = (s16)((*(s16*)(arg0 + 0x6C) - *(s16*)(arg0 + 0x68)) + 2);
-                *(s16*)(arg0 + 0x6A) = top;
-                if (top < 0) {
-                    *(s16*)(arg0 + 0x6A) = 0;
-                }
-            }
-            if (prev != NULL) {
-                s16 lim = (s16)(*(s16*)(arg0 + 0x6A) - 1);
-                *(u8**)(arg0 + 0x64) = prev;
-                if (*(s16*)(arg0 + 0x6C) < lim) {
-                    *(s16*)(arg0 + 0x6A) = lim;
-                }
-            }
-        }
-    }
-    if ((pressed & 2) || ((held & 2) && (held & 0x100))) {
-        s16 n = MenuStepCount(held);
-        for (s16 i = 0; i < n; i++) {
-            u8* next = MenuNext(*(u8**)(arg0 + 0x64));
-            s16 idx = (s16)(*(s16*)(arg0 + 0x6C) + 1);
-            *(s16*)(arg0 + 0x6C) = idx;
-            if (next == NULL) {
-                // wrap to the first item
-                *(s16*)(arg0 + 0x6C) = 0;
-                *(s16*)(arg0 + 0x6A) = 0;
-                u8* last = MenuTail(arg0);
-                u8* t = last;
-                while (t != NULL) {
-                    t = MenuPrev(t);
-                    if (t != NULL) last = t;
-                }
-                *(u8**)(arg0 + 0x64) = last;
-            } else {
-                s16 top = *(s16*)(arg0 + 0x6A);
-                s32 lim = top + *(s16*)(arg0 + 0x68) - 1;
-                *(u8**)(arg0 + 0x64) = next;
-                if (idx >= lim) {
-                    *(s16*)(arg0 + 0x6A) = (s16)(top + 1);
-                }
-            }
-        }
-    }
-    if ((pressed & 8) || ((held & 8) && (held & 0x100))) {
-        u8* item = *(u8**)(arg0 + 0x64);
-        ItemFn fn = *(ItemFn*)(item + 0xC8);
-        if (fn != NULL) fn(item);
-    }
-    if ((pressed & 4) || ((held & 4) && (held & 0x100))) {
-        u8* item = *(u8**)(arg0 + 0x64);
-        ItemFn fn = *(ItemFn*)(item + 0xC4);
-        if (fn != NULL) fn(item);
-    }
-    if (pressed & 0x40) {
-        u8* item = *(u8**)(arg0 + 0x64);
-        ItemFn fn = *(ItemFn*)(item + 0xCC);
-        if (fn != NULL) fn(item);
-        u32 value = *(u32*)(*(u8**)(arg0 + 0x64) + 0xD0);
-        if (value != 0) {
-            u32* slot = (u32*)NodePool_AllocItem(*(void**)(arg1 + 8));
-            if (slot != NULL) {
-                *slot = value;
-                *(u8**)(arg1 + 4) = (u8*)slot;
-                *(u8*)(arg1 + 0) = 1;
-            }
-        }
-    }
-    u8* it = MenuTail(arg0);
-    u8* first = it;
-    while (it != NULL) {
-        first = it;
-        it = MenuPrev(it);
-    }
-    while (first != NULL) {
-        ItemFn upd = *(ItemFn*)(first + 0xC0);
-        if (upd != NULL) upd(first);
-        first = MenuNext(first);
-    }
-    gAllocCallsLo = 0;
-    gAllocCallsHi = 0;
-    gFreeCallsLo = 0;
-    gFreeCallsHi = 0;
-}
-
 // Builds a pad bit mask for one 16-button group starting at button index b: for each of the 14
 // button slots (offsets 0xA, 0xB, 7, 5, 4, 6, 9, 8, 2, 1, 3, 0, 0xC, 0xD) calls test(slot) and sets
 // the matching mask bit (0x10, 0x20, 0x200, 0x80, 0x40, 0x100, 0x800, 0x400, 1, 8, 2, 4, 0x1000,
@@ -315,154 +149,6 @@ void InputRebuildPadWords(void) {
             gPadWords[8 + chan] = PadMask(PadButtonReleasedEdge, b);
         }
     }
-}
-
-// 0x801BF714
-// Draws a screen-space UI node through GX: ensures display-list space, resets the copy/scissor
-// state, picks the node's texture record (+0x1FC, else *(*(node)+0x28), only used when
-// *(*(*node + 0x64) + 3) is set), programs the TEV/texture/BP registers on a change, then submits
-// a quad via fn_80151644 (0xB0 when *(*(*node + 0x64) + 1) is set, else 0x98). Fields: +0 owner
-// (+0x28 default texture record, +0x2C mode, +0x64 settings), +0x38 u32 vertex count (must be >= 3),
-// +0x48 quad data. Texture record: +8/+A u16 width/height, +0x11 u8 lod, +0x13 u8 format,
-// +0x14 u8 wrap, +0x15 u8, +0x16 u8, +0x17 u8 index into the 0x20-byte tables at gTexAddressTable/A10,
-// +0x1C/+0x20 data addresses.
-void fn_801BF714(u8* node) {
-    if (*(u32*)(node + 0x38) < 3) {
-        return;
-    }
-    u8* dl = sRendDLs + sRendCurDL * 0x94;
-    if (DisplayList_BytesWritten(dl) + 0x1176 > sRendDLFlushedEnd) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
-    }
-    fn_801BF4B8(node);
-    fn_801CA7B0(*(u32*)(*(u8**)node + 0x2C));
-    gGXShadowFlags &= 0xF7;
-    GxBp(0xFE00C000);
-    GxBp(0);
-    GxBp(0xFE00000F);
-    GxBp(0x80000001);
-
-    u8* tex = *(u8**)(node + 0x1FC);
-    if (tex == NULL) {
-        tex = *(u8**)(*(u8**)node + 0x28);
-    }
-    if (*(u8*)(*(u8**)(*(u8**)node + 0x64) + 3) == 0) {
-        tex = NULL;
-    }
-    if (tex != NULL) {
-        if (sRendRecording != 0) {
-            if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10C0 > sRendDLFlushedEnd) {
-                Rend_NextDisplayList();
-            }
-        }
-        if (!(gGXShadowFlags & 2)) {
-            gGXShadowFlags |= 2;
-            if (gGXShadowFlags & 1) {
-                GxBp(0xFE00000F);
-                GxBp(1);
-                GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 1;
-                GxBp(0xFE003C00);
-                GxBp(0x400);
-                GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x441;
-                GxBp(0x283C0000);
-                GxBp(0xC008F2A4);
-                GxBp(0xC108E6F0);
-                GxBp(0xC208F80F);
-                GxBp(0xC308F070);
-            } else {
-                GxBp(0xFE00000F);
-                GxBp(1);
-                GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 1;
-                GxBp(0xFE003C00);
-                GxBp(0);
-                GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
-                GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
-                GxBp(0x28380040);
-                GxBp(0xC008F8AF);
-                GxBp(0xC108F2F0);
-            }
-        }
-        GxBp(0xFE000060);
-        GxBp(((u32)*(u8*)(tex + 0x16) << 5) | 0x80000000u);
-        if ((u32)gCachedTexImageAddr[0] != *(u32*)(tex + 0x1C) || gCachedTlutIndex[0] != 0) {
-            gTextureLoadCounter = gTextureLoadCounter + 1;
-            gCachedTexImageAddr[0] = *(s32*)(tex + 0x1C);
-            gCachedTlutIndex[0] = 0;
-            u32 cfg = gTexFormatTable;
-            GxBp(((((u32)*(u8*)(tex + 0x13) - 1) << 12) & 0xF000u) | 0x84000000u);
-            u32 idx = *(u8*)(tex + 0x17);
-            u32 w0 = *(u32*)(gTexAddressTable + idx * 0x20);
-            s32 w1 = *(s32*)(lbl_80348A10 + idx * 0x20);
-            GxBp((u32)(*(u16*)(tex + 8) - 1) | ((u32)(*(u16*)(tex + 0xA) - 1) << 10) |
-                 ((u32)*(u8*)(tex + 0x14) << 20) | 0x88000000u);
-            GxBp((w0 >> 5) | 0x8C0D0000u | 0x8000u);
-            if (w1 >= 0) {
-                GxBp(((u32)w1 >> 5) | 0x900D0000u | 0x8000u);
-            } else {
-                GxBp(0x90000000u);
-            }
-            GxBp(((*(u32*)(tex + 0x1C) >> 5) & 0xFFFFFFu) | 0x94000000u);
-            if (*(u8*)(tex + 0x11) != 0) {
-                u32 m = (cfg >> 9) & 0x3FF;
-                u32 r98 = ((m | 0x98000000u) & ~0x3FC00u) | (((u32)*(u8*)(tex + 0x15) << 10) & 0x3FC00u);
-                GxBp(r98);
-                GxBp(0xFEFFFF00u);
-                GxBp(0x0F000000u);
-                GxBp(((*(u32*)(tex + 0x20) >> 5) & 0xFFFFFFu) | 0x64000000u);
-                u32 r65 = ((m | 0x65000000u) & ~0x1FC00u) |
-                          ((((u32)*(u8*)(tex + 0x11) >> 1) << 10) & 0x1FC00u);
-                GxBp(r65);
-                GxBp(0xFEFFFF00u);
-                GxBp(0x0F000000u);
-            }
-        }
-        GxBp((u32)(*(u16*)(tex + 8) - 1) | 0x30000000u);
-        GxBp((u32)(*(u16*)(tex + 0xA) - 1) | 0x31000000u);
-    } else if (gGXShadowFlags & 2) {
-        u8 fl = gGXShadowFlags;
-        gGXShadowFlags = fl & 0xFD;
-        if (fl & 1) {
-            GxBp(0xFE00000F);
-            GxBp(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
-            GxBp(0xFE003C00);
-            GxBp(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x441;
-            GxBp(0x28380000);
-            GxBp(0xC008F2A4);
-            GxBp(0xC108E6F0);
-        } else {
-            GxBp(0xFE00000F);
-            GxBp(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x103F; GXWGFifo._u32 = 0;
-            GxBp(0xFE003C00);
-            GxBp(0);
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x100E; GXWGFifo._u32 = 0x442;
-            GXWGFifo._u8 = 0x10; GXWGFifo._u16 = 0; GXWGFifo._u16 = 0x1010; GXWGFifo._u32 = 0x442;
-            GxBp(0x28380000);
-            GxBp(0xC008FFFA);
-            GxBp(0xC108FFD0);
-        }
-    }
-    ShadowDepthWrite_Disable();
-    if (*(u8*)(*(u8**)(*(u8**)node + 0x64) + 1) != 0) {
-        fn_80151644(0xB0, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
-    } else {
-        fn_80151644(0x98, *(s32*)(node + 0x38) * 2, *(u8**)(node + 0x48));
-    }
-    if (DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94) + 0x10E8 > sRendDLFlushedEnd) {
-        Rend_NextDisplayList();
-        DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
-    }
-    ShadowDepthWrite_Enable();
-    GxBp(0xFE000FE0);
-    GxBp(0x410004A0);
-    gGXShadowFlags |= 8;
-    GxBp(0xFE00C000);
-    GxBp((u32)gGXCopyFilter << 14);
-    GxBp(0xFE00000F);
-    GxBp(0x80000005);
 }
 
 // 0x801B5D94

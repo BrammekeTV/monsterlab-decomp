@@ -9,9 +9,7 @@ extern "C" s32 sRendKeepDLs;
 extern s32 gCameraSetCounter;
 extern s32 lbl_805FB630;
 extern s32 lbl_805FB9D0;
-extern u8 lbl_805F91E0[];
 
-extern u8 gVideoModeSelect[];
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
 extern u8 lbl_805FB6E0[];
@@ -37,11 +35,6 @@ extern u8* lbl_805FB648;
 extern u8* gAnimSetTable;
 extern void* lbl_805FB498;
 extern void* lbl_805FB898;
-
-// 0x80188ED4
-extern "C" void fn_80188ED4(s32 a3) {
-    *(s32*)gVideoModeSelect = a3;
-}
 
 // 0x8018A3E4
 extern "C" void fn_8018A3E4(s32 a3) {
@@ -136,11 +129,6 @@ extern "C" void fn_801EFC74(s32 a3) {
 // 0x80207164
 extern "C" void fn_80207164(s32 a3) {
     *(s32*)gSaveErrorCallback = a3;
-}
-
-// 0x801467F8
-extern "C" void fn_801467F8(s32 a3) {
-    *(s32*)lbl_805F91E0 = a3;
 }
 
 // 0x80147988

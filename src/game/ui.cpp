@@ -3684,3 +3684,22 @@ extern "C" void UIAnimTrack_GetValue(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x8) = *(f32*)(a4 + 0x18);
     *(f32*)(a3 + 0xC) = *(f32*)(a4 + 0x1C);
 }
+
+extern u8 gVideoModeSelect[];
+
+// 0x80121898
+extern "C" void DebugPing(void*, void*) {}
+
+// 0x801219F0
+extern "C" void fn_801219F0(void*, f32, f32) {}
+
+// 0x80188ED4
+extern "C" void fn_80188ED4(s32 a3) {
+    *(s32*)gVideoModeSelect = a3;
+}
+
+// 0x801BBE38
+extern "C" void fn_801BBE38(void) {}
+
+// 0x801BBE3C
+extern "C" void fn_801BBE3C(void) {}

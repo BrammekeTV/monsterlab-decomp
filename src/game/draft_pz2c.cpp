@@ -2,12 +2,9 @@
 // string/table helpers, sequence/record setup helpers.
 #include "types.h"
 
-// Globals (C++ linkage, as defined in the C++ leaf and game files).
-extern u8 lbl_805F98C0;               // 0x805F98C0 (byte flag)
 extern const char lbl_805F98FC[];     // 0x805F98FC (file mode string)
 extern u8 gDiscAttentionCallback[];             // 0x805FB470 (function-pointer slot, called with 0)
-extern s32 lbl_805FBAA8;              // 0x805FBAA8
-extern s32 lbl_805FBAAC;              // 0x805FBAAC
+
 extern const char lbl_80386E80[];     // 0x80386E80 (string appended to the buffer)
 
 extern "C" {
@@ -16,38 +13,10 @@ extern "C" {
 s32  FileStream_Open(u8* file, const char* name, const char* mode);  // 0x80146808
 s32  FileStream_Read(u8* p, void* a, s32 c);                         // 0x80146930 (src/engine/small_8014c.cpp)
 void FileStream_Close(u8* p);                                         // 0x801469FC (src/engine/small_8014c.cpp)
-void MIXSetFader(s32 handle, s32 code);                          // 0x80262384 (args from asm, return ignored)
+
 s32  fn_80266944(u8* path, s32* out);                            // 0x80266944 (return used as status)
 s32  NANDGetHomeDir(u8* buf);                                       // 0x80267B14
 char* strcat(char* d, const char* s);
-
-// 0x80203DE8
-// Resets per-object counters from the state at arg1+0x9C; on state 1 also clears two globals.
-// When the flag lbl_805F98C0 is set, flushes pending entries (MIXSetFader) and sets arg1+0xB4 to 3.
-void fn_80203DE8(u8* arg0, u8* arg1) {
-    s32 state;
-
-    if (arg1 == NULL) return;
-    state = *(s32*)(arg1 + 0x9C);
-    if (state == 0) {
-        *(u8*)(arg0 + 0x29) = 0;
-        *(u8*)(arg0 + 0x28) = 0;
-        *(u8*)(arg0 + 0x1D1) = 0;
-        *(u8*)(arg0 + 0x1D0) = 0;
-    } else if ((u32)state == 1) {
-        lbl_805FBAAC = 0;
-        lbl_805FBAA8 = 0;
-    }
-    if (lbl_805F98C0 != 0) {
-        if (*(s32*)(arg1 + 0x8C) != 0) {
-            MIXSetFader(*(s32*)(arg1 + 0x8C), -0x3C0);
-        }
-        if (*(s32*)(arg1 + 0x90) != 0) {
-            MIXSetFader(*(s32*)(arg1 + 0x90), -0x3C0);
-        }
-        *(s32*)(arg1 + 0xB4) = 3;
-    }
-}
 
 // 0x80204978
 // Opens the named file in read-binary mode and, if that works, reads one item and closes it.

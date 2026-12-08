@@ -3,19 +3,6 @@
 // build's pointers are 32-bit). Float returns are the value the PowerPC code leaves in f1.
 #include "types.h"
 
-// 0x8012145C
-extern "C" void fn_8012145C(u8* a3, f32 f1, f32 f2, f32 f3) {
-    *(f32*)(a3 + 0xC) = f1;
-    *(f32*)(a3 + 0x10) = f2;
-    *(f32*)(a3 + 0x14) = f3;
-}
-
-// 0x80121434
-extern "C" void fn_80121434(u8* a3, f32 f1, f32 f2) {
-    *(f32*)(a3 + 0x0) = f1;
-    *(f32*)(a3 + 0x4) = f2;
-}
-
 // 0x800DE4C8
 extern "C" void fn_800DE4C8(u8* a3) {
     *(u8*)(a3 + 0x18) = 1;
@@ -24,13 +11,6 @@ extern "C" void fn_800DE4C8(u8* a3) {
 // 0x800E4260
 extern "C" f32 fn_800E4260(u8* a3) {
     return *(f32*)(a3 + 0x5C);
-}
-
-// 0x800D8F90
-extern "C" f32 fn_800D8F90(u8* a3) {
-    f32 numerator = *(f32*)(a3 + 0x1C);
-    f32 denominator = *(f32*)(a3 + 0x20);
-    return numerator / denominator;
 }
 
 // 0x8007D2C4

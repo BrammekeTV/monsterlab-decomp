@@ -110,12 +110,6 @@ extern "C" void fn_801B643C(void) {}
 // 0x801B6440
 extern "C" void fn_801B6440(void) {}
 
-// 0x801BBE38
-extern "C" void fn_801BBE38(void) {}
-
-// 0x801BBE3C
-extern "C" void fn_801BBE3C(void) {}
-
 // 0x801BC788
 extern "C" void fn_801BC788(void) {}
 
@@ -185,9 +179,6 @@ extern "C" void fn_801F3384(void) {}
 // 0x801F3578
 extern "C" void fn_801F3578(void) {}
 
-// 0x801F521C
-extern "C" void fn_801F521C(void) {}
-
 // 0x801F5524
 extern "C" void fn_801F5524(void) {}
 
@@ -202,9 +193,6 @@ extern "C" void fn_801F5E48(void*, void*) {}
 
 // 0x801F5E4C
 extern "C" void fn_801F5E4C(void*, void*) {}
-
-// 0x80202CA8
-extern "C" void fn_80202CA8(void) {}
 
 // 0x802044B4
 extern "C" void fn_802044B4(void) {}
@@ -238,24 +226,3 @@ extern "C" void fn_80209810(void) {}
 
 // 0x8020E30C
 extern "C" void fn_8020E30C(void*, void*, void*) {}
-
-// 0x8020E710
-extern "C" void fn_8020E710(void) {}
-
-// 0x8020F304
-extern "C" void fn_8020F304(void) {}
-
-// 0x8020F308
-extern "C" void fn_8020F308(void) {}
-
-// 0x8020F35C
-extern "C" void fn_8020F35C(void) {}
-
-// 0x8020F360
-extern "C" void fn_8020F360(void) {}
-
-// 0x8020F494
-extern "C" void fn_8020F494(void) {}
-
-// 0x8020F560
-extern "C" void fn_8020F560(void) {}

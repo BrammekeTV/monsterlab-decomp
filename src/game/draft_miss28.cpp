@@ -14,7 +14,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 
 void  GameSetNextMode(s32 mode);
-void  PartCopy(const PartInstance* src, PartInstance* dst);
 
 void* Lab_GetHudConfig(void);
 
@@ -109,38 +108,6 @@ void fn_801ED554(u8* arg0, u8* arg1) {
     *(u16*)(arg0 + 0x2) = *(u16*)(gDefaultNodeRef + 0x2);
     arg0[1] = gDefaultNodeRef[1];
     arg0[0] = gDefaultNodeRef[0];
-}
-
-// 0x8020ECB0
-// Copies a part record: count and u16 table at +0x20/+0x22, scalar fields, and five part slots
-// (each slot copies the part into the 0x30-byte block at +0x4C, or is cleared to -1 / NULL).
-void OwnedMonster_Copy(u8* arg0, u8* arg1) {
-    u32 i = 0;
-    s32 k;
-
-    *(u16*)(arg0 + 0x20) = *(u16*)(arg1 + 0x20);
-    while (i < *(u16*)(arg0 + 0x20)) {
-        *(u16*)(arg0 + 0x22 + i * 2) = *(u16*)(arg1 + 0x22 + i * 2);
-        i++;
-    }
-    *(u16*)(arg0 + 0x22 + i * 2) = 0;
-    *(s32*)(arg0 + 0x18) = *(s32*)(arg1 + 0x18);
-    *(s32*)(arg0 + 0x1C) = *(s32*)(arg1 + 0x1C);
-    *(u8*)(arg0 + 0x48) = *(u8*)(arg1 + 0x48);
-    *(u8*)(arg0 + 0x49) = *(u8*)(arg1 + 0x49);
-    *(u8*)(arg0 + 0x4A) = *(u8*)(arg1 + 0x4A);
-    *(s32*)(arg0 + 0x44) = *(s32*)(arg1 + 0x44);
-    for (k = 0; k < 5; k++) {
-        u8* srcPart = *(u8**)(arg1 + 0x4 + k * 4);
-        u8* dstPart = arg0 + 0x4C + k * 0x30;
-        if (srcPart != NULL) {
-            PartCopy((const PartInstance*)srcPart, (PartInstance*)dstPart);
-            *(u8**)(arg0 + 0x4 + k * 4) = dstPart;
-        } else {
-            *(s32*)(arg0 + 0x4C + k * 0x30) = -1;
-            *(u8**)(arg0 + 0x4 + k * 4) = NULL;
-        }
-    }
 }
 
 // 0x80074C10

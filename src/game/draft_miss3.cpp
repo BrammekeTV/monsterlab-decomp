@@ -94,14 +94,6 @@ static inline void* PoolAlloc(u8* pool, u32 size) {
 
 extern "C" {
 
-// 0x8000B2F0
-// Debug log stub: the original only spills its argument registers to the stack and returns.
-void GameLog(int level, int category, const char* fmt, ...) {
-    (void)level;
-    (void)category;
-    (void)fmt;
-}
-
 // 0x8004CE44
 // Releases the two control locks (slots at +0xC64): unregisters each with the input manager and
 // destroys it through its vtable.

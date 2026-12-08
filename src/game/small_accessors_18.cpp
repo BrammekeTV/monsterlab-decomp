@@ -61,13 +61,6 @@ extern "C" void fn_8019C710(u8* a3, u8* a4) {
     *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
 }
 
-// 0x80174A70
-extern "C" void fn_80174A70(u8* a3, f32 f1, f32 f2, f32 f3) {
-    *(f32*)(a3 + 0x4) = f1;
-    *(f32*)(a3 + 0x8) = f2;
-    *(f32*)(a3 + 0xC) = f3;
-}
-
 // 0x80175C10
 extern "C" void fn_80175C10(u8* a3, f32 f1, f32 f2, f32 f3, f32 f4) {
     *(f32*)(a3 + 0x0) = f1;
@@ -129,13 +122,6 @@ extern "C" u32 fn_8016A768(u8* a3) {
 // 0x8018DEE0
 extern "C" u32 fn_8018DEE0(u8* a3) {
     return *(u32*)(a3 + 0x7C) != 0;
-}
-
-// 0x80174A60
-// Address of entry a4 (12 bytes each) of the table at a3, starting at +0x120.
-extern "C" u32 fn_80174A60(s32 a3, s32 a4) {
-    u8* base = (u8*)(uintptr_t)(u32)a3;
-    return (u32)(base + (u32)a4 * 0xC + 0x120);
 }
 
 // 0x8018C47C

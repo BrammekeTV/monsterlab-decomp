@@ -52,13 +52,6 @@ extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
     *(f32*)(a3 + 0x0) = f1;
 }
 
-// 0x8010A9F4
-// True when the bits of a4 overlap the word at +0x0 of a3.
-extern "C" u32 fn_8010A9F4(u8* a3, s32 a4) {
-    u32 both = *(u32*)(a3 + 0x0) & (u32)a4;
-    return both != 0;
-}
-
 // 0x800C73D0
 extern "C" s32 fn_800C73D0(u8* a3) {
     if (*(s32*)(a3 + 0xC) == 1) {

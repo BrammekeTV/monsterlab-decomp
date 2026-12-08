@@ -13,10 +13,6 @@ extern "C" {
 
 extern "C" {
 
-u32    RandomU32(void);
-
-s32    VerletSystem_Step(u8* obj, f64 dt);                                   // 0x801D0C04
-
 }
 
 extern "C" {
@@ -87,63 +83,6 @@ u8* fn_800C7C98(u8* self, f32* pos) {
         }
     }
     return best;
-}
-
-// 0x8010A76C
-// Random jitter of the entries (0x28 bytes each, count at +0x24) while flag 2 of +0x30 is set:
-// counts down the timer at +0x44 (dt clamped to 0..1/30 s); when it expires picks a random
-// entry with a zero state byte (+0x24, up to 5 tries) and a new timer of 3..10 s. The picked
-// entry's vector at +0x18 is offset by random amounts in [20, 100] * scale (+0x3C) for the
-// duration of VerletSystem_Step and then restored. Sets +0x48 to 1.
-void fn_8010A76C(u8* self, f32 dt) {
-    if ((*(s32*)(self + 0x30) & 2) == 0) return;
-    f32 d = 0.0f;
-    if (!(dt < 0.0f)) {
-        d = 0.0333333f;
-        if (dt <= d) d = dt;
-    }
-    s32 pick = -1;
-    f32 saved[3];
-    saved[0] = 0.0f;
-    saved[1] = 0.0f;
-    saved[2] = 0.0f;
-    f32 timer = *(f32*)(self + 0x44) - d;
-    *(f32*)(self + 0x44) = timer;
-    if (timer <= 0.0f) {
-        s32 tries = 5;
-        s32 i;
-        do {
-            tries--;
-            i = rand() % *(s32*)(self + 0x24);
-        } while (*(u8*)(*(u8**)self + i * 0x28 + 0x24) != 0 && tries > 0);
-        if (tries > 0) pick = i;
-        *(f32*)(self + 0x44) = 3.0f + 7.0f * (2.3283064e-10f * (f32)RandomU32());
-    }
-    if (pick >= 0) {
-        f32 scale = *(f32*)(self + 0x3C);
-        f32 hi = 100.0f * scale;
-        f32 lo = 20.0f * scale;
-        u8* e = *(u8**)self + pick * 0x28;
-        saved[0] = *(f32*)(e + 0x18);
-        saved[1] = *(f32*)(e + 0x1C);
-        saved[2] = *(f32*)(e + 0x20);
-        f32 ox = lo + (hi - lo) * (2.3283064e-10f * (f32)RandomU32());
-        f32 oy = lo + (hi - lo) * (2.3283064e-10f * (f32)RandomU32());
-        e = *(u8**)self + pick * 0x28;
-        f32 r3 = (f32)RandomU32();
-        *(f32*)(e + 0x18) = *(f32*)(e + 0x18) + ox;
-        *(f32*)(e + 0x1C) = *(f32*)(e + 0x1C) + oy;
-        f32 oz = lo + (hi - lo) * (2.3283064e-10f * r3);
-        *(f32*)(e + 0x20) = *(f32*)(e + 0x20) + oz;
-    }
-    VerletSystem_Step(self, d);
-    if (pick >= 0) {
-        u8* e = *(u8**)self + pick * 0x28;
-        *(f32*)(e + 0x18) = saved[0];
-        *(f32*)(e + 0x1C) = saved[1];
-        *(f32*)(e + 0x20) = saved[2];
-    }
-    *(u8*)(self + 0x48) = 1;
 }
 
 }  // extern "C"

@@ -56,10 +56,4 @@ s32 fn_800A7960(void* a0, void* a1, void* a2, f32* out) {
     return 0;
 }
 
-// 0x80121440
-// Packs four byte channels into the word at +8: a in the top byte, then b, c, d.
-void fn_80121440(u8* obj, s32 a, s32 b, s32 c, s32 d) {
-    *(u32*)(obj + 0x8) = ((u32)(u8)a << 24) | ((u32)(u8)b << 16) | ((u32)(u8)c << 8) | (u32)(u8)d;
-}
-
 }  // extern "C"

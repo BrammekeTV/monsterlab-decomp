@@ -26,12 +26,10 @@ void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x80
 void   UIFree(void* p);                                        // 0x8018D4CC (free)
 u8*    fn_80196E98(void* obj, const char* name, void* tag);         // 0x80196E98
 
-void   Trail_Update(u8* node, f32 dt);                               // 0x801BDB6C
-void   LightningTree_Free(u8* list, u8* item);                             // 0x801BF398
 void   fn_801C4338(u8* node);                                       // 0x801C4338
 void   fn_801C5B0C(u8* node);                                       // 0x801C5B0C
 u8*    VerletSystem_Relax(u8* p, f64 dt);                                          // 0x801D0DDC
-void   NodePool_FreeItem(void* list, void* item);                         // 0x801EBA20
+
 void   Movie_Shutdown(void);                                           // 0x801F31A8
 void   fn_801F5E48(void* a, s32 b);                                 // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                 // 0x801F5E4C
@@ -73,7 +71,6 @@ extern s32 lbl_805FBB68;            // 0x805FBB68
 }
 
 typedef s32 (*VirtS32Fn)(void* self);
-typedef void (*CallbackFn)(u8* node);
 
 extern "C" {
 
@@ -265,58 +262,6 @@ void TextureCopyJob_Step(void) {
         lbl_805FBA3C = NULL;
     }
     lbl_805FBA54 = lbl_805FBA54 + 1;
-}
-
-// Recursively releases the 6-way child tree below node: leaves (4th level) are handed to
-// LightningTree_Free, every visited child is freed through its owner's list (+0x68 of its object).
-static void SweepTree(u8* list, u8* node, s32 depth) {
-    for (s32 i = 0; i < 6; i++) {
-        u8* c = *(u8**)(node + 4 + i * 4);
-        if (c == NULL) {
-            continue;
-        }
-        if (depth < 2) {
-            SweepTree(list, c, depth + 1);
-        } else {
-            for (s32 k = 0; k < 6; k++) {
-                u8* leaf = *(u8**)(c + 4 + k * 4);
-                if (leaf != NULL) {
-                    LightningTree_Free(list, leaf);
-                }
-            }
-        }
-        NodePool_FreeItem(*(void**)(*(u8**)c + 0x68), c);
-    }
-}
-
-// 0x801BE44C
-// Per-frame update of the node lists (entries of 0x70 bytes at +0x10, count +0xC) unless +0x18 is
-// set: calls Trail_Update on every node, and for finished nodes (+0x44) runs the entry's callback
-// (+0x6C, skipped when +0x45 is set) then releases the node's child tree and the node.
-void fn_801BE44C(u8* arg0, f32 dt) {
-    if (*(u8*)(arg0 + 0x18) != 0) {
-        return;
-    }
-    u8* ent = *(u8**)(arg0 + 0x10);
-    for (s32 i = 0; i < *(s32*)(arg0 + 0xC); i++) {
-        u8* head = *(u8**)(*(u8**)(ent + 0x68) + 0x14);
-        u8* node = head != NULL ? head + 8 : NULL;
-        while (node != NULL) {
-            u8* nextRaw = *(u8**)(node - 4);
-            u8* next = nextRaw != NULL ? nextRaw + 8 : NULL;
-            Trail_Update(node, dt);
-            if (*(u8*)(node + 0x44) != 0) {
-                CallbackFn cb = *(CallbackFn*)(ent + 0x6C);
-                if (cb != NULL && *(u8*)(node + 0x45) == 0) {
-                    cb(node);
-                }
-                SweepTree(arg0, node, 0);
-                NodePool_FreeItem(*(void**)(*(u8**)node + 0x68), node);
-            }
-            node = next;
-        }
-        ent += 0x70;
-    }
 }
 
 // 0x801D0C04

@@ -74,56 +74,7 @@ extern f32 lbl_805FF348;   // 0x805FF348 (default float of the effect parameter 
 extern f32 lbl_805FF34C;   // 0x805FF34C (default float of the effect parameter block)
 }
 
-// Writes the quad index list: per quad four indices, each sent three times (n, n+1, n+3, n+2), the
-// base advancing by 4. Indices are bytes or halfwords depending on the vertex count.
-static void WriteQuadIndices(s32 n, bool wide) {
-    u32 idx = 0;
-    for (s32 i = 0; i < n; i++) {
-        u32 order[4] = {idx, idx + 1, idx + 3, idx + 2};
-        for (s32 k = 0; k < 4; k++) {
-            for (s32 t = 0; t < 3; t++) {
-                if (wide) GXWGFifo._u16 = (u16)order[k];
-                else GXWGFifo._u8 = (u8)order[k];
-            }
-        }
-        idx = wide ? (u16)(idx + 4) : (u8)(idx + 4);
-    }
-}
-
 extern "C" {
-
-// 0x80151E38
-// Draws `quads` quads from the vertex array (0x18 bytes per vertex, 4 vertices per quad) as an
-// indexed GX draw: points the CP array registers at the (flushed) vertex data, makes room in the
-// display list, then writes the 0x80 draw command with the index list. Fewer than 0x40 quads use
-// byte indices, otherwise halfword indices.
-void fn_80151E38(s32 quads, void* verts) {
-    u8* v = (u8*)verts;
-    s32 vcount = quads << 2;
-    fn_80142ED0(v, vcount * 0x18);
-    XfHead(0, 0x1008);
-    GXWGFifo._u32 = 0x11;
-    Cp(0xA0, (u32)((uintptr_t)(v + 0xC) & 0x3FFFFFFF));
-    Cp(0xA2, (u32)((uintptr_t)(v + 8) & 0x3FFFFFFF));
-    Cp(0xA4, (u32)((uintptr_t)v & 0x3FFFFFFF));
-    Cp(0xB0, 0x18);
-    Cp(0xB2, 0x18);
-    Cp(0xB4, 0x18);
-    if (quads < 0x40) {
-        Cp(0x50, 0x4400);
-        Cp(0x60, 2);
-        GXWGFifo._u8 = 0x48;
-        EnsureDLRoom(quads * 0xC + 0x10C0);
-    } else {
-        Cp(0x50, 0x6600);
-        Cp(0x60, 3);
-        GXWGFifo._u8 = 0x48;
-        EnsureDLRoom(quads * 0x18 + 0x10C0);
-    }
-    GXWGFifo._u8 = 0x80;
-    GXWGFifo._u16 = (u16)vcount;
-    WriteQuadIndices(quads, quads >= 0x40);
-}
 
 // 0x80160BD4
 // Starts effect kind `a` (0..0x14) for a record: when the caller gave no parameter block, one with

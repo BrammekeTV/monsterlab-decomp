@@ -14,18 +14,11 @@ extern "C" {
 
 void* memcpy(void* d, const void* s, size_t n);
 
-int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
-
 u8*   GetGlobalSettings(void);                                          // 0x801D2BF8
 void* HashTableFind(void* table, u32 hash);                             // 0x801DB32C
 s32   WorldGetPhase(void* world);                                       // 0x800D83A8
 void  WorldSendEvent(void* world, s32 id, int a, int b, int c);         // 0x800D87EC
-void* ScreenSetsCurrent(void* sets);                                    // 0x8018D1E4
-void* ScreenSetFindWidget(void* set, u32 hash);                         // 0x80198E34
-void* ScreenSetFindElement(void* set, u32 hash);                        // 0x80198F18
-BOOL  ScreenSet_HasScreen(void* set, void* w);                                  // 0x80198C34
-void  UISetText(void* el, const char* text, s32 a);                     // 0x8019EFC8
-BOOL  fn_800E6BD4(void);                                                // 0x800E6BD4
+
 void* World_FindEntityType16(void);                                                // 0x800E60BC
 void* fn_801F06FC(void);                                                // 0x801F06FC
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
@@ -111,61 +104,11 @@ extern "C++" struct StringTable* gStringTable;           // 0x805FB910
 
 extern "C++" void  UpdateAllZoneEntities(void);                             // game_flow.cpp
 extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
-extern "C++" void* gScreenSets;         // 0x805FB654
 
 extern "C++" s32   gSelectedPart;       // 0x805F8650
 extern "C++" s32   gHighlightedAction;  // 0x805F8654
 
-static const u32 kHashExplorationScreen = 0xDB1E4D0Cu;  // "exploration_screen"
-static const u32 kHashTimerGroup = 0x9ACB282Du;         // "timer_group"
-
 extern "C" {
-
-// 0x80012CB0
-// Per-frame countdown timer shown in the "timer_group" UI group (time left at +0x200, shown
-// flag at +0x208). Counts down in game state 5 / world phase 2; phase 1 resets and hides it.
-void GameUpdateCountdownTimer(u8* p, f32 dt) {
-    if (!(*(f32*)(p + 0x200) > 0.0f)) return;
-    s32 v = *(s32*)(gGame + 0xD620);
-    if (v == 0) v = *(s32*)(gGame + 0xD5F0);
-    if (v == 0) return;
-    s32 phase = WorldGetPhase(gGame + 0xD5F0);
-    void* set = ScreenSetsCurrent(gScreenSets);
-    u8* el = NULL;
-    s32 show = 0;
-    if (set != NULL && ScreenSet_HasScreen(set, ScreenSetFindWidget(set, kHashExplorationScreen)) &&
-        *(u8*)(p + 0x208) != 0) {
-        UIElement_SetVisibleFlag(kHashTimerGroup, 1);
-        el = (u8*)ScreenSetFindElement(set, 0x52B01273u);
-    }
-    if (fn_800E6BD4() == 0 && *(s32*)(gScriptCtx + 0x18) == 5 && phase == 2) {
-        f32 t = *(f32*)(p + 0x200) - dt;
-        *(f32*)(p + 0x200) = t;
-        if (t < 0.0f) *(f32*)(p + 0x200) = 0.0f;
-        if (*(f32*)(p + 0x200) > 0.0f && *(u8*)(p + 0x208) != 0) show = 1;
-    } else if (phase == 1) {
-        *(u8*)(p + 0x208) = 0;
-        *(f32*)(p + 0x200) = -1.0f;
-        void* set2 = ScreenSetsCurrent(gScreenSets);
-        if (set2 != NULL && ScreenSet_HasScreen(set2, ScreenSetFindWidget(set2, kHashExplorationScreen)))
-            UIElement_SetVisibleFlag(kHashTimerGroup, 0);
-        return;
-    }
-    if (show != 0 && el != NULL) {
-        if (!(*(u32*)(el + 0x64) & 2))
-            (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x2c))(el, 2);
-        f32 t = *(f32*)(p + 0x200);
-        s32 mins = (s32)(t / 60.0f);
-        char buf[32];
-        SysSprintf(buf, "%d:%02d", mins, (s32)(t - (f32)(mins * 60)));
-        UISetText(el, buf, 1);
-        return;
-    }
-    if (el != NULL && (*(u32*)(el + 0x64) & 2)) {
-        (*(void (**)(u8*, s32))(*(u8**)(el + 0x138) + 0x30))(el, 2);
-        UIElement_SetVisibleFlag(kHashTimerGroup, 0);
-    }
-}
 
 // 0x8003D964
 // Builds two 0x13C-byte records from the game-db template at (db+0xC)->+0x9180 + 0xD8 (0x48 bytes

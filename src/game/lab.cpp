@@ -10490,3 +10490,51 @@ s32 Lab_HasEnoughPartsOfSlot(u8* lab, PartInstance* part) {
     return 0;
 }
 }
+
+// 0x80117264
+extern "C" void fn_80117264(void) {}
+
+// 0x80117268
+extern "C" void fn_80117268(void) {}
+
+// 0x80118138
+extern "C" void fn_80118138(void) {}
+
+// 0x80119788
+extern "C" void fn_80119788(void) {}
+
+// 0x8011978C
+extern "C" void fn_8011978C(void) {}
+
+// 0x80119790
+extern "C" void fn_80119790(void) {}
+
+// 0x80119794
+extern "C" void fn_80119794(void) {}
+
+// 0x8011A520
+extern "C" void fn_8011A520(void) {}
+
+// 0x8011A57C
+extern "C" void fn_8011A57C(void) {}
+
+// 0x8011A580
+extern "C" void fn_8011A580(void) {}
+
+// 0x8011D398
+extern "C" void fn_8011D398(void) {}
+
+// 0x8011D39C
+extern "C" void fn_8011D39C(void) {}
+
+// 0x8011D690
+extern "C" void fn_8011D690(void) {}
+
+// 0x8011D694
+extern "C" void fn_8011D694(void) {}
+
+// 0x8011D698
+extern "C" void fn_8011D698(void) {}
+
+// 0x8011FF24
+extern "C" void fn_8011FF24(void) {}

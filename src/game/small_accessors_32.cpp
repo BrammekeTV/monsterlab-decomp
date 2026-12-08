@@ -20,7 +20,7 @@ extern f32 lbl_805F9820;
 extern u8  lbl_806000D0[];
 extern u8  lbl_806000B4[];
 extern u32 lbl_805FB9DC;
-extern u8* lbl_805FB95C;
+
 extern s32 gHomeButtonIconFadeState;
 extern s32 lbl_805FB978;
 extern s32 lbl_805FB97C;
@@ -70,9 +70,6 @@ extern "C" void StatusFlags_Set(s32 a3) { lbl_805FB9DC = lbl_805FB9DC | (u32)a3;
 // Non-zero when any bit of the mask is set in the flag cell.
 // 0x801F56FC
 extern "C" u32 StatusFlags_Test(s32 a3) { return (lbl_805FB9DC & (u32)a3) != 0; }
-
-// 0x801F525C
-extern "C" u32 fn_801F525C(void) { return *(s32*)&lbl_805FB95C != 0; }
 
 // 0x801FCA24
 extern "C" u32 fn_801FCA24(void) { return gHomeButtonIconFadeState != 0; }

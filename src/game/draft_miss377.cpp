@@ -5,7 +5,6 @@
 #include <math.h>
 
 extern "C" {
-void fn_8014E3EC(s32 n);                                           // 0x8014E3EC
 
 void fn_8016A2B8(u8* p);                                           // 0x8016A2B8
 void AnimTrack_ResolveKeyPointers(u8* p);                                           // 0x8016A3F8
@@ -16,182 +15,15 @@ void AnimPose_CopyRange(u8* track, s32 zero, u8* table, s32 idx, s32 id); // 0x8
 void AnimPose_Copy(u8* player, u8* track);                           // 0x8016B478
 u8*  AnimPose_Alloc(void* a, s32 b);                                  // 0x8016B50C
 u8*  fn_80174788(u8* res, s32 idx);                                // 0x80174788
-void fn_80185C98(f32* out, u8* src, s32 n, s32 idx);               // 0x80185C98
-void fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);               // 0x80186E1C
+
 void AnimActor_Update(u8* obj, f32 t);                                  // 0x8018A948
 f32  AnimActor_AlignPhase(u8* obj, f32* a, f32* b);                         // 0x8018AF28
-
-extern u8  lbl_80400FF0[];      // 0x80400FF0 (the renderer's matrix block)
-extern f32 gViewMatrix[12];    // 0x804010D8 (3x4 matrix)
-
-extern u8  gSgDrawStats[];      // 0x804129E8 (draw statistics, +0x30 = vertex count)
-extern s32 gMatrixBuildFlags;        // 0x805F920C (matrix build flags)
-
-extern s32 sRendDLCapacity;        // 0x805FB4C4 (display list write offset)
-extern s32 sRendDLBytesLeft;        // 0x805FB4CC (display list bytes left)
-extern u8* sRendDLCursor;        // 0x805FB4D0 (base of the open display list)
 
 extern u8* gSgMem;        // 0x805FB608 (heap object: slot +4 = free, called as (p, heap))
 extern u8* lbl_805FB648;        // 0x805FB648 (pointer to a flag byte)
 }
 
-// Normalizes (x, y, z) into out[0..2]; a zero-length vector gives zeros (original: frsqrte plus
-// two Newton steps).
-static void Norm3(f32 x, f32 y, f32 z, f32* out) {
-    f32 len2 = (z * z) + ((x * x) + (y * y));
-    if (len2 == 0.0f) {
-        out[0] = 0.0f;
-        out[1] = 0.0f;
-        out[2] = 0.0f;
-    } else {
-        f32 inv = 1.0f / sqrtf(len2);
-        out[0] = x * inv;
-        out[1] = y * inv;
-        out[2] = z * inv;
-    }
-}
-
 extern "C" {
-
-// 0x80185F1C
-// Builds a 3x4 transform from the flags in gMatrixBuildFlags (bit 0: camera-facing basis from the
-// renderer matrix, bit 1: +1 in z, bit 2: scale (3,3,4) and offset -3.14 in z), then writes it,
-// concatenated with each of `n` source 3x3 bases (rows normalised), to `out` (stride `stride`
-// floats).
-void fn_80185F1C(f32* out, u8* src, s32 n, s32 stride) {
-    f32 m[12];   // m[0..8]: basis (row-major), m[9..11]: translation
-    s32 flags = gMatrixBuildFlags;
-    if (flags & 1) {
-        const f32* c = (const f32*)lbl_80400FF0;
-        const f32* u = gViewMatrix;
-        f32 px = u[9] + ((u[6] * c[2]) + ((u[0] * c[0]) + (u[3] * c[1])));
-        f32 py = u[10] + ((u[7] * c[2]) + ((u[1] * c[0]) + (u[4] * c[1])));
-        f32 pz = (f32)-(u[11] + ((u[8] * c[2]) + ((u[2] * c[0]) + (u[5] * c[1]))));
-        f32 a[3];   // forward axis
-        f32 b[3];   // side axis
-        f32 d[3];   // up axis
-        Norm3(px, py, pz, a);
-        m[6] = a[0];
-        m[7] = a[1];
-        m[8] = a[2];
-        Norm3((1.0f * a[2]) - (0.0f * a[1]), (0.0f * a[0]) - (0.0f * a[2]),
-              (0.0f * a[1]) - (1.0f * a[0]), b);
-        Norm3((a[1] * b[2]) - (a[2] * b[1]), (a[2] * b[0]) - (a[0] * b[2]),
-              (a[0] * b[1]) - (a[1] * b[0]), d);
-        m[3] = d[0];
-        m[4] = d[1];
-        m[5] = d[2];
-        m[0] = (d[1] * a[2]) - (d[2] * a[1]);
-        m[1] = (d[2] * a[0]) - (d[0] * a[2]);
-        m[2] = (d[0] * a[1]) - (d[1] * a[0]);
-        m[9] = 0.0f;
-        m[10] = 0.0f;
-        m[11] = 0.0f;
-    } else {
-        m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
-        m[3] = 0.0f; m[4] = 1.0f; m[5] = 0.0f;
-        m[6] = 0.0f; m[7] = 0.0f; m[8] = 1.0f;
-        m[9] = 0.0f;
-        m[10] = 0.0f;
-        m[11] = 0.0f;
-    }
-    if (flags & 2) {
-        m[9] += 0.0f;
-        m[10] += 0.0f;
-        m[11] += 1.0f;
-    }
-    if (flags & 4) {
-        m[0] *= 3.0f; m[1] *= 3.0f; m[2] *= 4.0f;
-        m[3] *= 3.0f; m[4] *= 3.0f; m[5] *= 4.0f;
-        m[6] *= 3.0f; m[7] *= 3.0f; m[8] *= 4.0f;
-        m[9] = (m[9] * 3.0f) + 0.0f;
-        m[10] = (m[10] * 3.0f) + 0.0f;
-        m[11] = (m[11] * 4.0f) + -3.14f;
-    }
-    f32 tx = m[9] + ((m[6] * 0.0f) + ((m[0] * 0.0f) + (m[3] * 0.0f)));
-    f32 ty = m[10] + ((m[7] * 0.0f) + ((m[1] * 0.0f) + (m[4] * 0.0f)));
-    f32 tz = m[11] + ((m[8] * 0.0f) + ((m[2] * 0.0f) + (m[5] * 0.0f)));
-    for (s32 i = 0; i < n; i++) {
-        const f32* s = (const f32*)src;
-        // Columns of the source basis, normalised.
-        f32 inv0 = 1.0f / sqrtf((s[8] * s[8]) + ((s[0] * s[0]) + (s[4] * s[4])));
-        f32 inv1 = 1.0f / sqrtf((s[9] * s[9]) + ((s[1] * s[1]) + (s[5] * s[5])));
-        f32 inv2 = 1.0f / sqrtf((s[10] * s[10]) + ((s[2] * s[2]) + (s[6] * s[6])));
-        f32 n0x = s[0] * inv0, n0y = s[4] * inv0, n0z = s[8] * inv0;
-        f32 n1x = s[1] * inv1, n1y = s[5] * inv1, n1z = s[9] * inv1;
-        f32 n2x = s[2] * inv2, n2y = s[6] * inv2, n2z = s[10] * inv2;
-        out[0] = (m[6] * n0z) + ((m[0] * n0x) + (m[3] * n0y));
-        out[1] = (m[6] * n1z) + ((m[0] * n1x) + (m[3] * n1y));
-        out[2] = (m[6] * n2z) + ((m[0] * n2x) + (m[3] * n2y));
-        out[3] = tx;
-        out[4] = (m[7] * n0z) + ((m[1] * n0x) + (m[4] * n0y));
-        out[5] = (m[7] * n1z) + ((m[1] * n1x) + (m[4] * n1y));
-        out[6] = (m[7] * n2z) + ((m[1] * n2x) + (m[4] * n2y));
-        out[7] = ty;
-        out[8] = (m[8] * n0z) + ((m[2] * n0x) + (m[5] * n0y));
-        out[9] = (m[8] * n1z) + ((m[2] * n1x) + (m[5] * n1y));
-        out[10] = (m[8] * n2z) + ((m[2] * n2x) + (m[5] * n2y));
-        out[11] = tz;
-        src += stride * 4;
-        out += stride;
-    }
-}
-
-// 0x801870AC
-// Skins `n` vertices into the open display list: each vertex is a weighted sum of 12-float
-// matrices from `mats` (table: s32 count, then {s32 byteOffset, f32 weight} pairs), then the
-// matrix-specific post-pass chosen by `flags` (0x20, 0x40, 0x60) and the "load matrix memory"
-// command are issued.
-void fn_801870AC(s32 n, u8* table, u8* mats, s32 flags) {
-    s32 stride = 0xC;
-    if (flags & 0x20) {
-        stride = 0x15;
-    }
-    if (flags & 0x40) {
-        stride += 0xC;
-    }
-    s32 size = ((n * (stride * 4)) + 0x1F) & ~0x1F;
-    if (sRendDLBytesLeft < size) {
-        fn_8014E3EC(size);
-    }
-    s32 off = sRendDLCapacity;
-    sRendDLCapacity = off + size;
-    u8* buf = sRendDLCursor + off;
-    sRendDLBytesLeft -= size;
-    f32* dst = (f32*)buf;
-    for (s32 i = 0; i < n; i++) {
-        f32 w = *(f32*)(table + 0x8);
-        const f32* m = (const f32*)(mats + *(s32*)(table + 0x4));
-        for (s32 k = 0; k < 12; k++) {
-            dst[k] = w * m[k];
-        }
-        s32 count = *(s32*)table;
-        table += 0xC;
-        for (s32 j = 1; j < count; j++) {
-            f32 w2 = *(f32*)(table + 0x4);
-            const f32* m2 = (const f32*)(mats + *(s32*)table);
-            table += 8;
-            for (s32 k = 0; k < 12; k++) {
-                dst[k] = dst[k] + (w2 * m2[k]);
-            }
-        }
-        dst += stride;
-    }
-    if (flags == 0x20) {
-        fn_80185C98((f32*)(buf + 0x30), buf, n, stride);
-    } else if (flags == 0x40) {
-        fn_80185F1C((f32*)(buf + 0x30), buf, n, stride);
-    } else if (flags == 0x60) {
-        fn_80186E1C((f32*)(buf + 0x30), buf, n, stride);
-    }
-    GXWGFifo._u8 = 8;
-    GXWGFifo._u8 = 0xAC;
-    GXWGFifo._u32 = (u32)(uintptr_t)buf & 0x3FFFFFFF;   // lint:ok
-    GXWGFifo._u8 = 8;
-    GXWGFifo._u8 = 0xBC;
-    GXWGFifo._u32 = 4;
-    *(s32*)(gSgDrawStats + 0x30) += n;
-}
 
 // Attaches `anim` to `track` (reference-counted), clamps the track length and restarts it.
 static inline void BindTrack(u8* track, u8* anim) {

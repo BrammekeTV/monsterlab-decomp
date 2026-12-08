@@ -9,7 +9,6 @@ extern "C++" s32 gZoneResourceSize;
 
 extern "C" {
 void* ObjAlloc(u32 size);
-BOOL ZoneIsLoaded(void* world, s32 zone);
 
 void NodePool_FreeItem(void* list, void* item);
 s32 Skeleton_FindBoneByHash(u8* p, s32 key);
@@ -26,19 +25,6 @@ extern s32 gProjectileSlotInUse[16];      // per-slot "in use" flags
 }
 
 extern "C" {
-
-// 0x801C668C
-u8* fn_801C668C(u8* arg0) {
-    s32 loaded = 0;
-    if (arg0[0] != 0xFF && ZoneIsLoaded(gWorldState, (s32)arg0[1]) != 0) {
-        loaded = 1;
-    }
-    if (loaded != 0) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + (s32)arg0[1] * gZoneResourceSize;
-        return *(u8**)(zone + 0xBC) + (s32)arg0[0] * 0x3C;
-    }
-    return NULL;
-}
 
 // 0x801B5338
 s32 fn_801B5338(u8* arg0, u8* arg1, u32 arg2, f32* arg3, u8 arg4) {

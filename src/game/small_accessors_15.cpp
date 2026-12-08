@@ -3,16 +3,6 @@
 // pointers are 32-bit). Each one was checked against its PowerPC code with the difftest.
 #include "types.h"
 
-// 0x800D59D4
-extern "C" s32 fn_800D59D4(u8* a3) {
-    u8* obj = *(u8**)a3;
-    u8* sub = *(u8**)(obj + 0x14);
-    if (sub == 0) {
-        return 0;
-    }
-    return *(s32*)(sub + 0x60);
-}
-
 // 0x800C6EFC
 extern "C" void fn_800C6EFC(u8* a3) {
     *(u32*)(a3 + 0x0) = 0;
