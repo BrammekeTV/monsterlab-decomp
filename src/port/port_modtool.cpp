@@ -28,6 +28,7 @@
 #include "port/port.h"
 #include "port/port_mods.h"
 #include "port/sir_loader.h"
+#include "port/port_modschema.h"
 #include "port/port_modtool.h"
 #include "port/port_theme.h"
 
@@ -631,7 +632,7 @@ const u8* RoomLight(void) {
     return room.empty() ? NULL : room.data();
 }
 
-enum { WS_START, WS_FILES, WS_LEVELS, WS_PARTS, WS_COUNT };   // the workspaces of the top bar
+enum { WS_START, WS_FILES, WS_LEVELS, WS_PARTS, WS_MODFILES, WS_COUNT };   // the workspaces of the top bar
 
 struct Tool {
     std::vector<std::string> files;   // disc paths of the .sir files
@@ -1357,15 +1358,16 @@ void DrawModel(Tool* t) {
 }
 
 // ---------------------------------------------------------------------------------------- the shell
-// What the tool's window is made of (docs/ui-style.md): a menu bar, a top bar with the four workspaces and the mod
+// What the tool's window is made of (docs/ui-style.md): a menu bar, a top bar with the workspaces and the mod
 // that is worked on, the workspace, a status bar.
-const char* const kWsNames[WS_COUNT] = {"Start", "Files", "Levels", "Parts"};
-const int kWsIcons[WS_COUNT] = {ICON_HOME, ICON_FILE, ICON_LEVELS, ICON_PARTS};
+const char* const kWsNames[WS_COUNT] = {"Start", "Files", "Levels", "Parts", "Mod files"};
+const int kWsIcons[WS_COUNT] = {ICON_HOME, ICON_FILE, ICON_LEVELS, ICON_PARTS, ICON_MODS};
 const char* const kWsTips[WS_COUNT] = {
     "Where to begin: make a mod, change something, try it in the game, share it.",
     "Every file of your disc: tables, text, textures, models, down to the bytes.",
     "The level editor: move, copy and remove things in a room, its lights and places.",
-    "The part editor: names, strength, attacks, icons and models of monster parts."};
+    "The part editor: names, strength, attacks, icons and models of monster parts.",
+    "Every file of the mod you work on, decoded field by field: models, parts, effects, rooms, level edits, patches, texts, pictures."};
 
 enum { FK_DATA, FK_LEVEL, FK_PART };
 int FileKind(const std::string& f) {
@@ -1501,7 +1503,7 @@ std::string ExeDir(void) {
     return exe;
 }
 
-bool Unsaved(void) { return MtPartEditorDirty() || MtLevelDirty(); }
+bool Unsaved(void) { return MtPartEditorDirty() || MtLevelDirty() || MtModFilesDirty(); }
 
 // Starts monsterlab.exe next to the tool: the game itself (it reads the mods folder and takes up every save from
 // here: hot reload, docs/modding.md), or its launcher on the Mods page.
@@ -1536,9 +1538,11 @@ void OpenFileDialog(Tool* t) {
 }
 
 void SaveChanges(Tool* t) {
-    if (t->ws == WS_PARTS && MtPartEditorDirty()) MtPartEditorSave();
+    if (t->ws == WS_MODFILES && MtModFilesDirty()) MtModFilesSave();
+    else if (t->ws == WS_PARTS && MtPartEditorDirty()) MtPartEditorSave();
     else if (MtLevelDirty()) MtLevelSave();
     else if (MtPartEditorDirty()) MtPartEditorSave();
+    else if (MtModFilesDirty()) MtModFilesSave();
 }
 
 void Package(Tool* t) {
@@ -1687,6 +1691,7 @@ void MenuBar(Tool* t) {
             if (ImGui::MenuItem("Package as a zip", "Ctrl+P", false, !mod.empty())) Package(t);
             ImGui::Separator();
             if (ImGui::MenuItem("Open its folder", NULL, false, !mod.empty())) OpenFolderOf(std::string(PortModsDir()) + "\\" + mod);
+            if (ImGui::MenuItem("Every file of it, decoded", "Ctrl+5", false, !mod.empty())) GoTo(t, WS_MODFILES);
             if (ImGui::MenuItem("Edit its mod.ini", NULL, false, !mod.empty()))
                 ShellExecuteA(NULL, "open", "notepad.exe", ("\"" + std::string(PortModsDir()) + "\\" + mod + "\\mod.ini\"").c_str(), NULL, SW_SHOWNORMAL);
             ImGui::EndMenu();
@@ -1806,7 +1811,7 @@ void StatusBar(Tool* t, f32 w, f32 h) {
                          s.find("first") != std::string::npos;
         DrawIcon(dl, bad ? ICON_WARN : ICON_BOLT, ImVec2(22, y + kStatusH * 0.5f), 14, Col(bad ? kCopper : kViolet));
         dl->AddText(ImVec2(38, y + 5), Col(bad ? kCopper : kText), s.c_str());
-    } else if (t->doc && t->ws != WS_START && t->ws != WS_PARTS) {
+    } else if (t->doc && t->ws != WS_START && t->ws != WS_PARTS && t->ws != WS_MODFILES) {
         char line[MAX_PATH + 96];
         snprintf(line, sizeof(line), "%s   from %s, %u bytes", t->doc->path.c_str(), t->doc->from.c_str(), (u32)t->doc->raw.size());
         dl->AddText(ImVec2(14, y + 5), Col(kDim), line);
@@ -2149,7 +2154,7 @@ void LevelsPage(Tool* t, f32 avail) {
 void Keys(Tool* t) {
     ImGuiIO& io = ImGui::GetIO();
     if (ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopupId)) return;
-    static const ImGuiKey kDigits[WS_COUNT] = {ImGuiKey_1, ImGuiKey_2, ImGuiKey_3, ImGuiKey_4};
+    static const ImGuiKey kDigits[WS_COUNT] = {ImGuiKey_1, ImGuiKey_2, ImGuiKey_3, ImGuiKey_4, ImGuiKey_5};
     if (io.KeyCtrl) {
         for (int ws = 0; ws < WS_COUNT; ws++) if (ImGui::IsKeyPressed(kDigits[ws], false)) GoTo(t, ws);
         if (ImGui::IsKeyPressed(ImGuiKey_N, false)) t->dialogOpen = DLG_NEWMOD;
@@ -2188,6 +2193,7 @@ void Build(Tool* t, f32 w, f32 h) {
         ImGui::BeginChild("workspace", ImVec2(w - pad * 2, avail));
         ImGui::PopStyleColor();
         if (t->ws == WS_PARTS) MtPartEditorDraw();
+        else if (t->ws == WS_MODFILES) MtModFilesDraw();
         else if (t->ws == WS_LEVELS) LevelsPage(t, avail);
         else FilesPage(t, w, avail);
         ImGui::EndChild();
@@ -2293,12 +2299,13 @@ int PortModToolRun(const char* open, const char* select, int row, const char* sh
     ListFiles(&t);
     ScanMods();
     // --modtool-open: a workspace (start, files, levels, parts) or a file; a level's zone opens in the level editor.
-    static const char* const kWsOpen[WS_COUNT] = {"start", "files", "levels", "parts"};
+    static const char* const kWsOpen[WS_COUNT] = {"start", "files", "levels", "parts", "modfiles"};
     int ws = -1;
     for (int i = 0; open && i < WS_COUNT; i++) if (!_stricmp(open, kWsOpen[i])) ws = i;
     if (ws >= 0) t.ws = ws;
     else if (open) { OpenDoc(&t, open); t.ws = WS_FILES; }
     if (t.ws == WS_PARTS) MtPartEditorSelect(select);
+    else if (t.ws == WS_MODFILES) MtModFilesSelect(select);
     else Select(&t, select);
     t.row = row;
     if (ws < 0 && t.doc && !t.doc->part && FileKind(t.doc->path) == FK_LEVEL && IsZone(t.doc, t.doc->nodes[t.sel])) t.ws = WS_LEVELS;
@@ -2637,6 +2644,25 @@ unsigned long long MtFileIcon(const std::string& path) {
         it = sFileIcons.insert(std::make_pair(path, srv)).first;
     }
     return (unsigned long long)(uintptr_t)it->second;
+}
+
+unsigned long long MtPictureUpload(const u32* rgba, u32 w, u32 h) {
+    if (!rgba || !w || !h || !sTool || !sTool->dev) return 0;
+    D3D11_TEXTURE2D_DESC d = {};
+    d.Width = w; d.Height = h; d.MipLevels = 1; d.ArraySize = 1; d.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+    d.SampleDesc.Count = 1; d.Usage = D3D11_USAGE_IMMUTABLE; d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    D3D11_SUBRESOURCE_DATA init = {rgba, w * 4, 0};
+    ID3D11Texture2D* tx = NULL;
+    ID3D11ShaderResourceView* srv = NULL;
+    if (SUCCEEDED(sTool->dev->CreateTexture2D(&d, &init, &tx))) {
+        sTool->dev->CreateShaderResourceView(tx, NULL, &srv);
+        tx->Release();
+    }
+    return (unsigned long long)(uintptr_t)srv;
+}
+
+void MtPictureRelease(unsigned long long picture) {
+    if (picture) ((ID3D11ShaderResourceView*)(uintptr_t)picture)->Release();
 }
 
 void MtForgetFileIcons(void) {

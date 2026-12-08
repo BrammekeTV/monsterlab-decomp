@@ -242,11 +242,53 @@ scripts, the map's path records; a level view without the level's own lights and
 - The tool refuses any save path outside the mods folder and never opens disc sources for
   writing.
 
+## Decoders: every file of a mod (the "Mod files" page)
+
+`include/port/port_modschema.h`, `src/port/port_modschema.cpp` (decoders), `src/port/port_modtool_modfiles.cpp`
+(the page, `Ctrl+5`). Every file of the mod that is worked on is decoded into named fields, so nothing of it is
+shown as raw bytes where its meaning is known:
+
+- **Schemas** describe a binary record: per field its name, offset, type (u8 ... f32, chars, bytes), count,
+  endianness (the schema's), unit, help text, and a view: number (with a fixed-point scale), hex, enum (named
+  values), flags (named bits, shown as check boxes), bit fields (a word of named sub-fields: the CP's vertex
+  description and vertex format words), bool, colour (RGB / RGBA bytes, HDR floats, RGB565), position (x, y, z),
+  text (zero-padded chars), hash. `MsSchema::Finish` covers every byte no field names with an `unknown +0xNN`
+  field, so what is not understood stays visible with its offset and can still be edited as bytes.
+- **Items**: a file becomes a tree of items: headings, records (one record or a table of records), pictures (GX
+  formats or a PNG's own rows), display lists, JSON values and mod.ini lines. Every byte of a binary file belongs to
+  exactly one record, picture or (not understood) byte range.
+- **Formats** (all the port's own or the console's command stream; no game data is embedded):
+  - `.mlm` models (`port_modmodels.h`): header (zone, flags), pictures (name, size, format, levels), objects
+    (name, picture, pass, bounding sphere, diffuse), and in the data every picture as a picture and every display
+    list as its commands (XF loads, CP writes, draws with their vertices as a table: position, normal, colour,
+    texture coordinates).
+  - `.part` parts (`port_mod_parts.cpp`): header, blocks by kind: kind 0 bytes decoded as display lists, as the
+    vertex arrays those lists name (through the kind 1 address fixes: position, normal, colour, texture
+    coordinates, fixed point scaled), or as CMPR pictures (format from the size); kind 1 address fixes; kind 2
+    draws of light; kind 3 attack effects (timeline in frames, origin, length, groups, strips, vertices, picture).
+  - PNG (chunks, `IHDR`, the picture) and DDS (header) pictures.
+  - JSON (`rooms.json`, `levels/*.json`, `patches/*.json`, `data/strings.json`): a tree that keeps every byte
+    of the text (`MsJson`): unchanged values are written back as they were read, a changed one fresh. Members are
+    edited by what they mean: positions as x/y/z, colours as colour pickers, rooms and levels from a list, door
+    signals by name, a hotspot's note pages with their texts, part table columns (`@0x..`) by name.
+  - `mod.ini`: its lines; a value is changed inside its line.
+- **Editing** writes the fields into the file's own bytes and nothing else; pictures can be exported to PNG and
+  replaced from a PNG of the same size (encoded as CMPR or RGBA8 with every level). **Save** writes only inside
+  the mods folder. **Check** decodes the file on disk, encodes every field again and compares.
+- **Round trip** (`MsRoundTrip`): every field of every record is read and written again into a copy, which must
+  equal the file byte for byte, and every byte must belong to one item. `--modtool-roundtrip DIR` runs it over
+  every file under a folder (no game data); `tools/modtool_roundtrip_test.py` builds every mod of `tools/mods`
+  into a temporary folder and runs it.
+
 ## Tests
 
 - `--selftest` (CI, no game data): the tool's document model on a small `.sir` made in memory
   (container, sections, a game-database table), and a patch round trip: edit -> JSON -> the
   patch code of the game (`PortModPatchRun`) -> the same values.
+- `--selftest` also runs the decoders (`selftest modschema`) on a model, a part and a mod.ini made in memory and
+  a JSON text: decode, encode, same bytes; a changed JSON value touches only its own text.
+- `tools/modtool_roundtrip_test.py` (no game data; numpy and Pillow): every file of every mod of `tools/mods`
+  decoded and encoded again, byte for byte (`ROUNDTRIP OK`).
 - `--modtool-test` (local, with the player's disc; `tools/modtool_test.py`): opens
   `catalog.sir`, `global_binary.sir` and a level file, checks counts against the loader, makes a
   mod with one table edit in a temporary folder, loads it the way the game does and compares.

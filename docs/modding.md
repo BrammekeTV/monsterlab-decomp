@@ -28,6 +28,20 @@ mods\
 3. **Test in game** (`F5`) starts the game. Leave it open: it takes up every save by itself ([hot reload](#hot-reload)).
 4. **Show in the launcher** to switch mods on and off, **Package as a zip** to share the mod.
 
+### Every file of a mod in the mod tool
+
+The **Mod files** page (`Ctrl+5`, or **Mod > Every file of it, decoded**) lists every file of the mod you work on
+and shows each one as what it means, field by field: models (`.mlm`: pictures, objects, display lists and their
+vertices), parts (`.part`: header, vertex arrays, display lists, pictures, lights, attack effects with their
+timeline), pictures (PNG, DDS), rooms and hotspots, level edits, table patches, texts and `mod.ini`. Numbers show
+their unit, named values are lists, flags are check boxes, colours are colour pickers, positions are x/y/z; a
+picture can be exported to PNG and replaced from a PNG of the same size. Bytes the tool does not understand are
+shown as `unknown +0xNN` with their offset, and kept as they are.
+
+**Save** (`Ctrl+S`) writes only the bytes you changed: a file saved with no change stays the same file, byte for
+byte (**Check** proves it for the open file; `python tools/modtool_roundtrip_test.py` for every mod of
+`tools/mods`). A running game takes the change up as it does any other change of the mod ([hot reload](#hot-reload)).
+
 The rest of this page describes what is in a mod's folder, for work by hand or with scripts.
 
 ## Start with the sample mod
@@ -767,5 +781,8 @@ database), and models and icons. New text lines are possible with `strings.json`
 game's own disc functions, and table patches, added parts and `save.modparts` across adding, removing and
 reordering mods (no game data needed). `python tools/smoke.py` runs the menu with the sample mod
 and fails unless the game took its text, its new part and, with an extracted disc, its file.
+`python tools/modtool_roundtrip_test.py` builds every mod of `tools/mods` and checks that the mod tool reads every
+byte of every file into fields and writes the same file back (`monsterlab.exe --modtool-roundtrip DIR` does it for
+any folder, no game data needed).
 
 Do not share files of the game itself: a mod should hold only what you made or changed.
