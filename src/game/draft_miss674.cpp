@@ -6,6 +6,7 @@
 #include <math.h>
 
 #include "types.h"
+#include "game/clip_ring.h"
 #include "engine/math.h"
 
 typedef void (*VFn0)(u8* self);
@@ -521,9 +522,7 @@ void Stitching_ResetGame(u8* p) {
     pos[0] = lbl_805FE558;
     pos[1] = lbl_805FE594;
     pos[2] = lbl_805FE558;
-    // f1 still holds the zero constant at this call; it may be a leftover rather than an argument.
-    (*(VFnF1*)(*(u8**)(p + 0x30F4) + 0x20))(p + 0x3020, 0.0f);
-    (*(VFnOut*)(*(u8**)(p + 0x30F4) + 0x24))(off, p + 0x3020);
+    ClipRingPoint(off, p + 0x3020);
     pos[0] = pos[0] + off[0];
     pos[1] = pos[1] + off[1];
     pos[2] = pos[2] + off[2];

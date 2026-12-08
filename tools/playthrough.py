@@ -992,6 +992,21 @@ STAGES = [
     Stage("handin", "Dr. Sonderbar takes the samples: back in the castle, the quest ends, on to the Bio-Chamber", 498784,
           [call("StartConversationID", 492584), call("EndQuest", 497784)],
           press=("STICK_RIGHT@489794-489834", "STICK_LEFT@490494-490534", "STICK_LEFT@491194-491234", "STICK_UP@491894-491934", "A@492684", "A@493294", "A@493794", "A@494294", "A@494794", "A@495294", "A@495794", "A@496294", "A@496794", "A@497294", "A@497794",)),
+    Stage("biochamber", "back to the Grand Hall, into the Bio-Chamber: Dr. Sonderbar starts the Stitch-O-Matic quest", 504984,
+          [call("StartConversationID", 502984), call("StartQuest", 503784)],
+          press=("A@499834", "A@501844", "A@503344", "A@503994", "A@504544",),
+          pointer=("354,894@499794", "891,735@501794", "735,780@503294", "1212,594@504494",)),
+    Stage("stitchin", "the ingredients picked and confirmed: the Stitch-O-Matic and its instructions", 511734,
+          [call("minigame_gameflow_control_gameplay_entry", 510784)],
+          press=("A@505184", "A@505784", "A@506284", "A@506784", "A@507284", "A@510884", "A@511484",),
+          pointer=("591,615@505094", "681,486@505694", "900,615@506194", "681,486@506694", "1314,918@507194", "1152,954@510794", "1395,945@511394",)),
+    Stage("stitch", "the Stitch-O-Matic: the driver aims, twists and swings at the guides; won", 517434,
+          [call("Stitching_Reticle_FireStaple", 511784), call("minigame_gameflow_control_success_outro_entry", 514784)],
+          driver=("d@511734-517384",)),
+    Stage("rootlegs", "Part Received: Root Legs; Dr. Sonderbar's thanks, the quest ends", 521784,
+          [call("LoadLevel", 517384), call("StartConversationID", 518784), call("EndQuest", 520784)],
+          press=("A@517484", "A@519734", "A@521094",),
+          pointer=("1374,906@519694",)),
     # Later stages go here (a deadline after 553200, frames counted from the run's start).
 ]
 

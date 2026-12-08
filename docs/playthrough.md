@@ -184,6 +184,9 @@ load messages, never from pictures.
 | bugmash6, sonderbar2 | Bug Mashing again on the way back; Dr. Sonderbar wants five samples |
 | ivortrap | Ivor's trap: a battle, won by the battle driver; results, Field Repair |
 | handin | Dr. Sonderbar takes the samples: back in the castle's Command Room, the quest ends (`EndQuest`), on to the Bio-Chamber |
+| biochamber, stitchin | through the Grand Hall to the Bio-Chamber: Dr. Sonderbar's next quest, the ingredients, the Stitch-O-Matic |
+| stitch | the Stitch-O-Matic, played by its driver (below) and won |
+| rootlegs | Part Received: Root Legs; the quest ends |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
@@ -206,6 +209,12 @@ The tree challenge needs two things at once: the remote swung to shake items dow
 stick to move the catcher under them. The items are random, so in a `driver` window the driver also steers the stick: it
 heads for the lowest item it can still reach and dodges the one kind that stuns the catcher. Only three trees can be
 reached; the third sample leads on to Ivor's trap, which ends the quest.
+
+### Stitch-O-Matic
+
+Staples have to land on the guides along a scrolling wound, turned the same way, or the meter runs out; no fixed script
+can do that. In a `driver` window `PortStitchDriver` (port_stitch.cpp) points the gun at the nearest guide it has not
+stapled, twists the remote until the staple lies the guide's way, and swings the Nunchuk.
 
 ## Reading a failure
 

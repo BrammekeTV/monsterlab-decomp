@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "types.h"
+#include "game/clip_ring.h"
 #include "engine/math.h"
 
 extern "C" {
@@ -203,9 +204,8 @@ void Stitching_SetupCamera(u8* arg0) {
     look[0] = lbl_805FE558;
     look[1] = lbl_805FE594;
     look[2] = lbl_805FE558;
-    (*(VFnObjFloat*)(helperVt + 0x20))(helper, lbl_805FE558);
     f32 off[3];
-    (*(VFnOutObj*)(helperVt + 0x24))(off, helper);
+    ClipRingPoint(off, helper);
     look[0] = look[0] + off[0];
     look[1] = look[1] + off[1];
     look[2] = look[2] + off[2];

@@ -209,6 +209,18 @@ static u8* RingFirst(u8* r) {
     return NULL;
 }
 
+// The clip at the head (+0x6C), the one added last.
+static u8* RingHead(u8* r) {
+    if (*(s32*)(r + 0x6C) >= 0 && *(s32*)(r + 0x70) >= 0) {
+        u8** s = RingSlot(r, *(s32*)(r + 0x6C));
+        *(u8***)(r + 0x7C) = s;
+        if (s != NULL) {
+            return *s;
+        }
+    }
+    return NULL;
+}
+
 // Steps the current slot one clip back towards the head and returns that clip (NULL at the head).
 static u8* RingNext(u8* r) {
     u8** it = *(u8***)(r + 0x7C);
@@ -1135,8 +1147,8 @@ void TrackRing_Update(u8* arg0, f32 dt) {
     } while (!done);
     do {
         done = TRUE;
-        u8* first = RingFirst(arg0);  // the hooks take it too (left in r4)
-        if (first != NULL && (*(FnHook*)(PlayerVt(arg0) + 0x2C))(arg0, first) != 0) {
+        u8* newest = RingHead(arg0);  // the add hook tests the newest piece (+0x6C), not the oldest
+        if (newest != NULL && (*(FnHook*)(PlayerVt(arg0) + 0x2C))(arg0, newest) != 0) {
             (*(FnV0*)(PlayerVt(arg0) + 0x18))(arg0);
             done = FALSE;
         }

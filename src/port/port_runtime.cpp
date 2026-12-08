@@ -320,6 +320,7 @@ extern "C" { extern u8* gBattle; }  // 0x805FBBB8
 extern u8* gCurrentExperiment;   // 0x805FB134 (src/game/minigame.cpp): the running challenge
 extern u8 lbl_80357E80[];        // the DropCatch challenge's vtable (src/game/dropcatch.cpp)
 void PortInputDriverStick(f32 x, f32 y);
+void PortStitchDriver(s32 frame);   // port_stitch.cpp
 extern "C" { extern s32 gCombatPartZoneLoaded[]; extern s32 lbl_805FB038; extern s32 lbl_805FB034; }   // combat part zones: loaded flags, wanted, requested
 extern "C" {
 s32  PathGetNodeId(u8* p);        // 0x800D56F8
@@ -613,6 +614,7 @@ static __declspec(noinline) void FrameWork(void) {
     PortStateLog();
     PortBattleDriver();
     PortCatchDriver();
+    PortStitchDriver(sFrames);
     // PORT_SAVE_AT=<frame>: saves the running game into its profile slot at that frame, as the game's own
     // save does (SaveManager_SaveData). A test aid: Join Now picks the slot but asks for no name, and the
     // first save of the story (after the scientist's name entry) comes after the village map the port

@@ -63,7 +63,7 @@ void fn_800AA68C(u8* arg0, u8* arg1, u8* arg2) {
 // 0x800C2EE4
 // Looks up the element at index 0x6C in the 0x78 array (range 0x70..0x70+0x74) and, if valid,
 // passes its value through fn_800C2628; returns the byte at obj+0x26D after a virtual call.
-u8 fn_800C2EE4(u8* arg0, u8* arg1) {
+s32 fn_800C2EE4(u8* arg0, u8* arg1) {   // r3 = lbz in the asm: the caller tests all of r3
     typedef void (*FnF32)(u8*, f32);
     s32 v = 0;
     s32 idx = *(s32*)(arg0 + 0x6C);

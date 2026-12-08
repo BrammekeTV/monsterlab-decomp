@@ -2,6 +2,7 @@
 #include <math.h>
 
 #include "types.h"
+#include "game/clip_ring.h"
 
 extern "C" {
 #include "game/script_callbacks.h"
@@ -57,8 +58,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
     a[0] = 0.0f;
     a[1] = -70.0f;
     a[2] = 0.0f;
-    (*(void (**)(u8*))(*(u8**)(arg0 + 0x30F4) + 0x20))(arg0 + 0x3020);
-    (*(void (**)(f32*, u8*))(*(u8**)(arg0 + 0x30F4) + 0x24))(b, arg0 + 0x3020);
+    ClipRingPoint(b, arg0 + 0x3020);
     f32 ax = a[0] + b[0];
     f32 ay = a[1] + b[1];
     f32 az = a[2] + b[2];
