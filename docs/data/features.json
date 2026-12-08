@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "20:41",
+   "text": "Naming batches 68 to 73 named 285 library functions: the rest of the Wii Remote's Bluetooth stack, plus the online-connection libraries (DWC and GameSpy) (#564). The PC build no longer produces a broken exe when a function's real code replaces its placeholder, the problem that once broke the Stitch-O-Matic (#563)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "20:11",
    "text": "Faster drawing on PC: vertex decoding now runs on up to two worker threads, cutting render time by about 30% with identical pictures. The longest frame in the battle benchmark dropped from 32 to 19 ms. A new Graphics setting, worker threads, can turn this off (#562). The scripted playthrough now plays the Manual Labor quest to its end, through the De-Radioactivator and Zig's ship code: 161 stages (#561)."
   },
