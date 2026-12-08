@@ -1,0 +1,46 @@
+# naming_66b: names from reading the code/asm (old new  # evidence)
+bta_802A200C hidh_conn_initiate  # HID host block entry by device handle: resets channel ids and L2CA_ConnectReq on PSM 0x11 with the device address; tail-called by HID_HostOpenDev
+bta_8029F374 HID_HostGetSDPRecord  # SDP_InitDiscoveryDb for UUID 0x1124 (HID), starts the search with hidh_search_callback, stores the user callback; called by bta_hh_start_sdp
+fn_8029F43C hidh_search_callback  # SDP completion callback passed by HID_HostGetSDPRecord; parses the HID attributes from the discovery database
+bta_8029F88C HID_HostInit  # memsets the 0x404-byte HID host control block and clears the trace level
+bta_8029F8D0 HID_HostRegister  # fails if already registered or callback is null, calls hidh_conn_reg, stores the callback and sets the registered flag
+bta_8029F94C HID_HostDeregister  # for every device in use stops its timer and disconnects, then hidh_conn_dereg
+bta_8029FA30 HID_HostAddDev  # finds or takes a device slot and copies the address and attributes; follows HID_HostDeregister in source order; called by bta_hh_start_sdp
+bta_8029FBC0 HID_HostRemoveDev  # validates the handle, stops the timer, disconnects when connected and clears the in-use flag
+bta_8029FC88 HID_HostOpenDev  # validates the handle and state, sets the originator flag and tail-calls hidh_conn_initiate
+bta_8029FCEC HID_HostWriteDev  # validates registration, handle and parameters, frees the buffer on error, otherwise sends; called by bta_hh_write_dev_act
+fn_8029FE2C HID_HostCloseDev  # validates the handle, stops the timer and calls hidh_conn_disconnect when connected
+bta_802A00F4 hidh_conn_reg  # fills the L2CAP config defaults and registers PSM 0x11 and 0x13 with L2CA_Register, deregistering on failure
+bta_802A024C hidh_conn_disconnect  # traces, then L2CA_DisconnectReq on the interrupt and control channels of the device
+fn_802A02F0 hidh_sec_check_complete_term  # security result for an incoming connection: L2CA_ConfigReq on success, L2CA_DisconnectReq on failure; follows hidh_conn_disconnect in source order
+fn_802A0420 hidh_l2cif_connect_ind  # incoming L2CAP connection: checks the device and PSM, btm_sec_mx_access_request, L2CA_ConfigReq
+fn_802A0678 hidh_proc_repage_timeout  # timer callback: retries L2CA_ConnectReq on PSM 0x11 for the device, same connect sequence as hidh_conn_initiate
+fn_802A07C4 hidh_sec_check_complete_orig  # security result for an outgoing connection: continues or L2CA_DisconnectReq
+fn_802A09D8 hidh_l2cif_connect_cfm  # L2CAP connect confirm: on failure reports/disconnects, otherwise btm_sec_mx_access_request and L2CA_ConfigReq; precedes hidh_l2cif_config_ind
+fn_802A0FC8 hidh_l2cif_config_cfm  # L2CAP config confirm: L2CA_DisconnectReq on failure; sits between hidh_l2cif_config_ind and hidh_l2cif_disconnect_ind
+bta_802A1D70 hidh_conn_snd_data  # builds the HID transaction header in a pool buffer (copying data) and sends it; follows hidh_l2cif_data_ind in source order
+bta_802A2134 L2CA_Register  # traces, validates the callback table and PSM, allocates a registration entry; called twice by hidh_conn_reg
+fn_802A2BE0 L2CA_SetIdleTimeoutByBdAddr  # sets the idle timeout on the link for an address, or on all connected links for the wildcard address
+bta_802AEA64 SDP_ServiceSearchRequest  # sdp_conn_originate, then stores the discovery database and callback in the connection block
+fn_802AEAC0 SDP_ServiceSearchAttributeRequest  # same as SDP_ServiceSearchRequest but sets the attribute-search flag read by sdp_disc_connected
+fn_802AEB24 SDP_FindAttributeInRec  # walks the record's attribute list for a matching attribute id
+BTA_802AF530 SDP_SetTraceLevel  # stores the level unless it is 0xFF and returns the current level; called by BTA_Init
+fn_802AF554 sdp_db_service_search  # scans the server records with find_uuid_in_seq; called by process_service_search
+fn_802AF768 sdp_db_find_record  # scans the server record table for a matching record handle
+fn_802AF804 SDP_CreateRecord  # clears a new server record and adds its record-handle attribute with SDP_AddAttribute
+fn_802AF8E4 SDP_DeleteRecord  # handle 0 clears the whole database, otherwise removes the matching record and compacts the table
+fn_802B030C sdp_snd_service_search_req  # builds a service search request with sdpu_build_uuid_seq, sends it and starts the timer; called by process_service_search_rsp
+fn_802B043C sdp_disc_connected  # starts discovery: attribute-search flag set goes to the search-attribute request, otherwise the service search request
+fn_802B06F8 process_service_attr_rsp  # handles an attribute response and sends the next attribute request or disconnects; called by sdp_disc_server_rsp
+fn_802B09A0 process_service_search_attr_rsp  # handles a search-attribute response; builds the continuation request with sdpu_build_uuid_seq
+fn_802B0E60 add_record  # takes 0x14 bytes from the discovery database, copies the address and links the record at the list tail
+BTA_802B1498 sdp_init  # memsets the 0x4634-byte SDP control block, sets defaults and registers with L2CAP
+fn_802B1638 sdp_connect_ind  # incoming connection: allocates a connection block, copies the address, L2CA_ConfigReq
+fn_802B16FC sdp_connect_cfm  # connect confirm: on success L2CA_ConfigReq; sits between sdp_connect_ind and sdp_config_ind
+fn_802B19C8 sdp_config_cfm  # config confirm: starts the inactivity timer or L2CA_DisconnectReq on failure; follows sdp_config_ind
+bta_802B1D10 sdp_conn_originate  # sdpu_allocate_ccb, traces, copies the address and connects; called by the SDP search requests
+fn_802B2568 process_service_attr_req  # server attribute request: sdp_db_find_attr_in_rec, builds the response or sdpu_build_n_send_error; called by sdp_server_handle_client_req
+fn_802B28F8 process_service_search_attr_req  # server search-attribute request, same helpers; called by sdp_server_handle_client_req
+fn_802B2D14 sdpu_find_ccb_by_cid  # scans the 4 connection blocks for an in-use entry with a matching channel id
+bta_802B2DA4 sdpu_allocate_ccb  # finds a free connection block, memsets it and sets its timer parameter
+bta_802B2E18 sdpu_release_ccb  # stops the block's timer and clears its state; called by sdp_disconnect and sdp_conn_timeout

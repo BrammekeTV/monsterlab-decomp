@@ -1,0 +1,2 @@
+# naming_66: names from reading the code/asm (old new  # evidence)
+hidh_conn_initiate hidd_conn_initiate  # corrects batch 46: uses the 0x144-byte HID device block (the one HID device init clears and whose timer callback is hidd_proc_repage_timeout), not the HID host block
