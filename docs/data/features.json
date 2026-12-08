@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "17:11",
+   "text": "The Stitch-O-Matic works on PC: the minigame no longer crashes on loading or partway through, the wound now scrolls and the stitching guides appear. These were mistakes in our own rebuilt code, now matched to the original. The scripted playthrough goes into the Bio-Chamber, wins it and gets Root Legs, passing 147 stages (#554). The full playthrough also runs again in one go: it now stays within the savestate limit (#555)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "16:11",
    "text": "Naming batch 64 named 37 more functions in the Wii Remote's Bluetooth stack (#553)."
   },
