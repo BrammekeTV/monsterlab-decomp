@@ -13,49 +13,9 @@ extern "C" {
 
 extern "C" {
 
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
-s32   WorldGetPhase(void* world);                           // 0x800D83A8
 
-void  SessionResetUnk204(u8* s);                            // 0x80013684
-void  SoundVoice_ReleaseSound(s32 handle);                              // 0x8020A474
-void  UnPauseAllExplorationEnemies(void);                   // 0x80016DB0
-void  GameFlowSignal(s32 id, s32 a, s32 b);                 // 0x8000C7F4
-BOOL  PathIsAtJunction(PathFollower* p);                    // 0x800D5924
-void  PathSetNodeLoopEffect(u8* arg0, s32 arg1);
-void  fn_80016FD0(Character* c, int animate);
-void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
-void  ScreenSetsFlush(void* sets);
-
-extern u8 gGame[];                         // 0x803B53A0
-
-extern s32* gConversationVoiceHandle;
-extern u32 gConversationFlags;
-extern void* gActiveConversation;
-extern u8 gConversationStarted;
-extern s32 lbl_805FB0E8;
-extern u8* gConversationTextWidget;
-
-void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
-s32   WorldGetPhase(void* world);                           // 0x800D83A8
-
-void  SessionResetUnk204(u8* s);                            // 0x80013684
-void  SoundVoice_ReleaseSound(s32 handle);                              // 0x8020A474
-BOOL  PathIsAtJunction(PathFollower* p);                    // 0x800D5924
-void  PathSetNodeLoopEffect(u8* arg0, s32 arg1);
-void  fn_80016FD0(Character* c, int animate);
-void* ScreenSetFindWidget(void* set, u32 hash);             // 0x80198E34
-void  ScreenSetsFlush(void* sets);
-
-extern u8 gGame[];                         // 0x803B53A0
-
-extern s32* gConversationVoiceHandle;
-extern u32 gConversationFlags;
-extern void* gActiveConversation;
-extern u8 gConversationStarted;
-extern s32 lbl_805FB0E8;
-extern u8* gConversationTextWidget;
 
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   EffectBeam_Start(s32 a);                                   // 0x801C5C60
@@ -95,63 +55,10 @@ extern "C" void FrameCallbacks_RunAll(void);                                    
 
 }
 
-extern "C++" void* gScreenSets;            // 0x805FB654
-extern "C++" void* gEventMgr;              // 0x805FB6C8
-
-// @@HELPERS@@
-// Hides the conversation widget (hash 0xE7667FBE) in the HUD screen set via its vtable slot 0x2C.
-static void ConversationHideWidget48(void) {
-    u8* set = *(u8**)((u8*)gScreenSets + 0x88);
-    if (set != NULL) {
-        u8* w = (u8*)ScreenSetFindWidget(set, 0xE7667FBEu);
-        if (w != NULL) {
-            (*(void (**)(void*, s32))(*(u8**)(w + 0x138) + 0x2c))(w, 2);
-        }
-    }
-}
-
 extern "C" {
 
 extern "C" {
 
-}
-
-// 0x800512FC
-// Ends the current conversation: releases its handle and state, clears button presses, tells the
-// player entity (event 0x6877205C), resumes exploration enemies and restores the HUD / path state.
-void StopConversation(void) {
-    if (gConversationVoiceHandle != NULL) {
-        SoundVoice_ReleaseSound(*gConversationVoiceHandle);
-        gConversationVoiceHandle = NULL;
-    }
-    SessionResetUnk204(gGame + 0x5C8);
-    u32 flags = gConversationFlags & ~2u;
-    (*(s32*)&gConversationTextWidget) = 0;
-    gConversationStarted = 0;
-    lbl_805FB0E8 = 0;
-    gConversationFlags = flags;
-    if (gActiveConversation != NULL) gActiveConversation = NULL;
-    WasButtonPressed(1);
-    WasButtonPressed(0xC);
-    WasButtonPressed(0xB);
-    u8* player = *(u8**)(gGame + 0xD614);
-    if (player != NULL) {
-        EventSend(gEventMgr, player, NULL, 0x6877205Cu, 0, 0, 0, 0);
-        UnPauseAllExplorationEnemies();
-        GameFlowSignal(0x6877205C, 0, 0);
-        u8* p = *(u8**)(gGame + 0xD614);
-        if (WorldGetPhase(gGame + 0xD5F0) == 2 && PathIsAtJunction(*(PathFollower**)(p + 0xA00)) != 0) {
-            PathSetNodeLoopEffect(*(u8**)(p + 0xA00), 1);
-            if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-                fn_80016FD0(*(Character**)(gGame + 0xD614), 1);
-            } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-                ConversationHideWidget48();
-            }
-        } else if (WorldGetPhase(gGame + 0xD5F0) == 1) {
-            ConversationHideWidget48();
-        }
-        if (WorldGetPhase(gGame + 0xD5F0) == 2) ScreenSetsFlush(gScreenSets);
-    }
 }
 
 // 0x800EC45C

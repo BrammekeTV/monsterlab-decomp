@@ -10538,3 +10538,36 @@ extern "C" void fn_8011D698(void) {}
 
 // 0x8011FF24
 extern "C" void fn_8011FF24(void) {}
+
+// 0x8001FC68
+BOOL Troublescope_GetPartImage(void) { return (*(s32*)&gTroublescopePartImage); }
+
+extern "C" {
+// 0x80024DA4
+void DiggingSetDustCloud(void) {
+    u32 h = StringHash(lbl_80355A60);
+    void* sets = ScreenSetsCurrent(gScreenSets);
+    u8* e = (u8*)ScreenSetFindElement(sets, h);
+    u8* g = lbl_805FAFB0;
+    u8* src = *(u8**)(g + 0x90);
+    *(f32*)(e + 0x68) = *(f32*)(src + 0x68);
+    *(f32*)(e + 0x6C) = *(f32*)(src + 0x6C);
+    *(f32*)(e + 0x80) = *(f32*)(lbl_805FAFB0 + 0xC8);
+    *(f32*)(e + 0x84) = *(f32*)(lbl_805FAFB0 + 0xCC);
+    *(f32*)(e + 0x88) = *(f32*)(lbl_805FAFB0 + 0xD0);
+    *(f32*)(e + 0x8C) = *(f32*)(lbl_805FAFB0 + 0xD4);
+    *(f32*)(e + 0x74) = *(f32*)(lbl_805FAFB0 + 0xD8);
+    *(f32*)(e + 0x78) = *(f32*)(lbl_805FAFB0 + 0xDC);
+    *(f32*)(e + 0x7C) = *(f32*)(lbl_805FAFB0 + 0xE0);
+}
+}
+
+// 0x80119C58
+extern "C" s32 IngredientSelection_End(void) {
+    gIngredientSelection = -1;
+    lbl_805FB290 = 0;
+    return -1;
+}
+
+// 0x8011A034
+extern "C" u32 IngredientSelection_IsErrorTransition(void) { return lbl_805FB291; }

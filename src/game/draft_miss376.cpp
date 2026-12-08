@@ -9,7 +9,6 @@
 #include "engine/math.h"
 
 extern "C" u8 sRendDLs[];                // 0x80401108 (display-list records, 0x94 bytes each)
-extern u8* gSgMem;         // 0x805FB608 (scene-graph memory callbacks)
 
 extern "C" {
 BOOL PadButtonHeld(s32 button);                                   // 0x801474EC
@@ -49,7 +48,7 @@ void ShadowDepthWrite_Enable(void);                                           //
 void Rend_EnsureDisplayListRoom(s32 extra);                                      // 0x80158BC4
 void GX_SendVertexDescOnce(void);                                           // 0x801590A0
 s32  DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
-void SgNode_UpdateWorldTransform(u8* p);                                          // 0x80171ABC
+
 void GX_ClearShadowFlag4(void);                                           // 0x80174A80
 void Rend_DisableColorAlphaWrite(void);                                           // 0x801759A8
 void Rend_DisableChanLighting(void);                                           // 0x801759D0
@@ -61,15 +60,12 @@ void Rend_WriteLightAngleAttn(void* obj, s32 slot, f32 x, f32 y, f32 z);       /
 void Rend_WriteLightDistAttn(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175BE4
 void fn_80175C10(f32* out, f32 a, f32 b, f32 c, f32 d);           // 0x80175C10
 void Rend_WriteLightColor(void* obj, s32 slot, s32 color);                 // 0x80175C24
-void* fn_80183F64(u8* p);                                         // 0x80183F64
 
-extern u8  lbl_80412B20[];     // 0x80412B20 (static record)
 extern s32 lbl_805F9330;       // 0x805F9330
-extern u8  lbl_805F9210;       // 0x805F9210
+
 extern u8  lbl_805F9211;       // 0x805F9211
 extern u8  gGXCopyFilter;       // 0x805F9212
-extern u8  lbl_805F9340;       // 0x805F9340
-extern u8  lbl_805F9341;       // 0x805F9341
+
 extern f32 lbl_805F9208;       // 0x805F9208
 extern s32 sRendCurDL;       // 0x805FB4BC (current viewport index)
 extern s32 sRendDLFlushedEnd;       // 0x805FB4C8 (render budget)
@@ -77,7 +73,7 @@ extern u8  gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8  lbl_805FB50E;       // 0x805FB50E
 extern u32 gGXShadowWord;       // 0x805FB514
 extern u8  lbl_805FB598[];     // 0x805FB598
-extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
+
 extern s32 lbl_805FB614;       // 0x805FB614
 }
 
@@ -374,142 +370,6 @@ void fn_80175C48(void) {
     }
     GxXfWrite(0x10, 0, 0x100C,
               (u32)c[3] | ((u32)c[2] << 8) | (((u32)c[0] << 24) | ((u32)c[1] << 16)));
-}
-
-// 0x80184C18
-// Builds the three per-frame draw arrays from the object list at +4 (count at +0xC): each entry is
-// tested as a sphere against the camera's two groups of three planes (0 = outside, 1 = inside,
-// 2/3 = straddling one/both groups) and the visible ones are appended to the arrays at +0x5C,
-// +0x60 and +0x64; +0x68 gets the number of records written.
-void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
-    u8* cam;
-    f32 size;
-    u8* rec;      // 0x20-byte records at +0x5C
-    u8* rec2;     // 0x20-byte records at +0x60
-    u8* rec3;     // 0x10-byte records at +0x64
-
-    u8* mem = (u8*)(*(EngineMemCallbacks**)&gSgMem)->allocTemp((u32)(*(s32*)(arg0 + 0xC) * 0x50));
-    *(u8**)(arg0 + 0x5C) = mem;
-    rec = mem;
-    s32 bytes = *(s32*)(arg0 + 0xC) << 5;
-    u8* node = *(u8**)(arg0 + 0x4);
-    rec2 = mem + bytes;
-    rec3 = rec2 + bytes;
-    *(u8**)(arg0 + 0x60) = rec2;
-    *(u8**)(arg0 + 0x64) = rec3;
-    cam = (u8*)gCurrentCamera;
-    if (arg1 != 0) {
-        size = 48.0f;
-    } else {
-        size = 16.0f;
-    }
-    while (node != NULL) {
-        u8* e = node - 0xB8;
-        u32 flags = *(u32*)(node - 0xAC);
-        u32 keep = flags & ~0x80u;
-        if ((flags & 0xC) != 0xC || (flags & 3) != 0) {
-            SgNode_UpdateWorldTransform(e);
-        }
-        f32 x = *(f32*)(e + 0x14);
-        f32 y = *(f32*)(e + 0x18);
-        f32 z = *(f32*)(e + 0x1C);
-        f32 radius = *(f32*)(e + 0x20);
-        if (lbl_805F9210 == 0) {
-            radius = 10000.0f * radius;
-        }
-        // Group 1: planes at camera +0xE0, +0xF0, +0x100 (a, b, c, d each).
-        f32 d1 = ((x * *(f32*)(cam + 0xE0) + y * *(f32*)(cam + 0xE4)) + z * *(f32*)(cam + 0xE8)) -
-                 *(f32*)(cam + 0xEC);
-        f32 d2 = ((x * *(f32*)(cam + 0xF0) + y * *(f32*)(cam + 0xF4)) + z * *(f32*)(cam + 0xF8)) -
-                 *(f32*)(cam + 0xFC);
-        f32 d3 = ((x * *(f32*)(cam + 0x100) + y * *(f32*)(cam + 0x104)) + z * *(f32*)(cam + 0x108)) -
-                 *(f32*)(cam + 0x10C);
-        f32 m = d1 > d2 ? d1 : d2;
-        m = m > d3 ? m : d3;
-        s32 vis;
-        if (m > radius) {
-            vis = 0;
-        } else {
-            vis = 0;
-            if (m > -radius) vis = 1;
-            // Group 2: planes at camera +0xC0, +0xD0, +0x110.
-            f32 e1 = ((x * *(f32*)(cam + 0xC0) + y * *(f32*)(cam + 0xC4)) + z * *(f32*)(cam + 0xC8)) -
-                     *(f32*)(cam + 0xCC);
-            f32 e2 = ((x * *(f32*)(cam + 0xD0) + y * *(f32*)(cam + 0xD4)) + z * *(f32*)(cam + 0xD8)) -
-                     *(f32*)(cam + 0xDC);
-            f32 e3 = ((x * *(f32*)(cam + 0x110) + y * *(f32*)(cam + 0x114)) + z * *(f32*)(cam + 0x118)) -
-                     *(f32*)(cam + 0x11C);
-            f32 m2 = e1 > e2 ? e1 : e2;
-            m2 = m2 > e3 ? m2 : e3;
-            if (m2 > radius) {
-                vis = 0;
-            } else {
-                if (m2 > -radius) vis += 1;
-                vis += 1;
-            }
-        }
-        if (vis != 0) {
-            if (vis > 1) {
-                keep |= 0x80;
-                *(u32*)(e + 0xC) = keep;
-            }
-            if ((lbl_805F9341 != 0 && vis > 1) || (lbl_805F9340 != 0 && vis == 1)) {
-                *(f32*)(e + 0x3C) = *(f32*)(arg0 + 0x48);
-                *(f32*)(e + 0x40) = *(f32*)(arg0 + 0x4C);
-                *(f32*)(e + 0x44) = *(f32*)(arg0 + 0x50);
-                *(f32*)(e + 0x48) = *(f32*)(arg0 + 0x54);
-                typedef s32 (*EntryCb)(u8*, s32);
-                EntryCb cb = *(EntryCb*)(e + 0x30);
-                s32 ok = 1;
-                if (cb != NULL) {
-                    ok = cb(e, *(s32*)(e + 0x34));
-                }
-                if (ok != 0) {
-                    u32* slot = (u32*)fn_80183F64(lbl_80412B20);
-                    if (slot != NULL) {
-                        slot[0] = 0;
-                        slot[1] = 0;
-                        slot[2] = 0;
-                        *(u8**)(rec + 0x10) = e;
-                        f32 ex = *(f32*)(e + 0x14);
-                        f32 ey = *(f32*)(e + 0x18);
-                        f32 ez = *(f32*)(e + 0x1C);
-                        f32 er = *(f32*)(e + 0x20);
-                        *(f32*)(rec + 0x0) = ex;
-                        *(f32*)(rec + 0x4) = ey;
-                        *(f32*)(rec + 0x8) = ez;
-                        *(f32*)(rec + 0xC) = er;
-                        f32 px = *(f32*)(cam + 0xD0);
-                        f32 py = *(f32*)(cam + 0xD4);
-                        f32 pz = *(f32*)(cam + 0xD8);
-                        *(f32*)(rec + 0x14) =
-                            (*(f32*)(cam + 0xDC) - ((ez * pz) + ((ex * px) + (ey * py)))) + er;
-                        *(u32**)(rec + 0x18) = slot;
-                        *(f32*)(rec2 + 0x0) = *(f32*)(e + 0x24);
-                        *(f32*)(rec2 + 0x4) = *(f32*)(e + 0x28);
-                        *(f32*)(rec2 + 0x8) = *(f32*)(e + 0x2C);
-                        *(u32*)(rec2 + 0xC) = keep & 4;
-                        *(f32*)(rec2 + 0x10) = size;
-                        *(f32*)(rec2 + 0x14) = size;
-                        *(f32*)(rec2 + 0x18) = size;
-                        *(u32**)(rec2 + 0x1C) = slot;
-                        rec2 += 0x20;
-                        *(f32*)(rec3 + 0x0) = *(f32*)(rec + 0x0);
-                        *(f32*)(rec3 + 0x4) = *(f32*)(rec + 0x4);
-                        *(f32*)(rec3 + 0x8) = *(f32*)(rec + 0x8);
-                        f32 w = *(f32*)(rec + 0xC);
-                        rec += 0x20;
-                        *(f32*)(rec3 + 0xC) = w;
-                        rec3 += 0x10;
-                    }
-                }
-            }
-        } else {
-            *(u32*)(e + 0xC) = keep;
-        }
-        node = *(u8**)node;
-    }
-    *(s32*)(arg0 + 0x68) = (s32)((rec - *(u8**)(arg0 + 0x5C)) / 32);
 }
 
 // 0x80185C98

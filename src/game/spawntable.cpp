@@ -190,3 +190,96 @@ void SpawnTableSpawnMonster(u8* arg0, s32 arg1) {
     }
 }
 }
+
+extern "C" {
+void* MemAllocCounted(s32 n);                                           // 0x801D40E0
+
+// Index accessor of the spawn record table: out-of-range indexes give the table base.
+static inline u8* SpawnRecAt(u8* tbl, s32 count, s32 i) {
+    return (i < 0 || i > count) ? tbl : tbl + i * 0x28;
+}
+}
+
+extern "C" {
+// 0x800D6B44
+// (Re)creates the 20-entry spawn record table (0x28-byte records, count at +0x320) at gSpawnTable.
+u8* SpawnTableCreate(void) {
+    if ((*(void**)&gSpawnTable) != NULL) operator_delete((*(void**)&gSpawnTable));
+    (*(void**)&gSpawnTable) = NULL;
+    u8* t = (u8*)MemAllocCounted(0x324);
+    if (t != NULL) {
+        for (s32 i = 0; i < 20; i++) {
+            u8* r = t + i * 0x28;
+            *(s32*)(r + 0x0) = 0;
+            *(s32*)(r + 0x4) = 0;
+            *(s32*)(r + 0x8) = 0;
+            *(f32*)(r + 0xc) = 0.0f;
+            *(f32*)(r + 0x10) = 0.0f;
+            *(f32*)(r + 0x14) = 0.0f;
+            *(s32*)(r + 0x18) = -1;
+            *(s32*)(r + 0x1c) = -1;
+            *(u8*)(r + 0x20) = 0;
+            *(s32*)(r + 0x24) = 0;
+        }
+        *(s32*)(t + 0x320) = 0;
+    }
+    (*(void**)&gSpawnTable) = t;
+    *(s32*)(t + 0x320) = 0;
+    return t;
+}
+
+// 0x800D7288
+// Removes the spawn record whose first word equals handle, moving the last record into its slot.
+void SpawnTableRemove(s32 handle) {
+    u8* tbl = (u8*)(*(void**)&gSpawnTable);
+    if (tbl == NULL) return;
+    s32 found = -1;
+    s32 n = *(s32*)(tbl + 0x320);
+    for (s32 i = 0; i < n; i++) {
+        u8* r = SpawnRecAt(tbl, *(s32*)((u8*)(*(void**)&gSpawnTable) + 0x320), i);
+        if ((u32)handle == *(u32*)r) { found = i; break; }
+    }
+    if (found < 0) return;
+    u8* t = (u8*)(*(void**)&gSpawnTable);
+    s32 count = *(s32*)(t + 0x320);
+    if (found >= count) return;
+    s32 last = count - 1;
+    *(s32*)(t + 0x320) = last;
+    if (found == last) return;
+    u8* src = t + last * 0x28;
+    u8* dst = t + found * 0x28;
+    *(u32*)(dst + 0x0) = *(u32*)(src + 0x0);
+    *(s32*)(dst + 0x4) = *(s32*)(src + 0x4);
+    *(s32*)(dst + 0x8) = *(s32*)(src + 0x8);
+    *(f32*)(dst + 0xc) = *(f32*)(src + 0xc);
+    *(f32*)(dst + 0x10) = *(f32*)(src + 0x10);
+    *(f32*)(dst + 0x14) = *(f32*)(src + 0x14);
+    *(s32*)(dst + 0x18) = *(s32*)(src + 0x18);
+    *(s32*)(dst + 0x1c) = *(s32*)(src + 0x1c);
+    *(u8*)(dst + 0x20) = *(u8*)(src + 0x20);
+    *(s32*)(dst + 0x24) = *(s32*)(src + 0x24);
+}
+
+// 0x800D75D0
+// Finds the active spawn record (flag byte +0x20) whose owner (+0x24) is obj, clears it via
+// SpawnTableSpawnMonster and zeroes its owner.
+void SpawnTableCoffinLanded(u8* arg0) {
+    u8* tbl = (u8*)(*(void**)&gSpawnTable);
+    if (tbl == NULL) return;
+    s32 n = *(s32*)(tbl + 0x320);
+    for (s32 i = 0; i < n; i++) {
+        s32 count = *(s32*)(tbl + 0x320);
+        u8* r = SpawnRecAt(tbl, count, i);
+        if (*(u8*)(r + 0x20) != 0) {
+            r = SpawnRecAt(tbl, count, i);
+            if (*(u8**)(r + 0x24) == arg0) {
+                SpawnTableSpawnMonster(tbl, i);
+                u8* t2 = (u8*)(*(void**)&gSpawnTable);
+                u8* r2 = SpawnRecAt(t2, *(s32*)(t2 + 0x320), i);
+                *(s32*)(r2 + 0x24) = 0;
+                return;
+            }
+        }
+    }
+}
+}

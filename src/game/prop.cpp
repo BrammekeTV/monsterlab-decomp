@@ -1132,3 +1132,117 @@ void Prop_Collide(u8* arg0, u8* arg1) {
     }
 }
 }
+
+extern "C" {
+void  Prop_SetState(u8* prop, u32 state, f32 t);                          // 0x800699E4
+
+void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 0x80062DC4
+
+void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
+
+void   EffectTable_FreeBeam(u8* tbl, void* handle);                                 // 0x801C3E88
+
+void  fn_801E839C(u8* p);                                               // 0x801E839C
+
+BOOL  NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
+
+extern u8   gEffectTable[];         // 0x8047C7AC
+}
+
+extern "C" {
+// 0x80069180
+// Resets the object's runtime fields from its def (+0x9C), applies the def's flags/opacity,
+// fires the def's and the object's trigger actions, then runs GameEntity_Reset(p, 0, a2).
+s32 Prop_Reset(u8* p, s32 unused, s32 a2) {
+    u8* def = *(u8**)(p + 0x9c);
+    *(s32*)(p + 0x198) = 0;
+    *(f32*)(p + 0x168) = 0.0f;
+    *(f32*)(p + 0x16c) = 0.0f;
+    *(f32*)(p + 0x170) = 0.0f;
+    *(f32*)(p + 0x174) = 0.0f;
+    *(f32*)(p + 0x19c) = 0.0f;
+    *(f32*)(p + 0x1b0) = 0.0f;
+    *(f32*)(p + 0x1b4) = 0.0f;
+    *(f32*)(p + 0x1b8) = 0.0f;
+    *(f32*)(p + 0x1bc) = 0.0f;
+    *(f32*)(p + 0x1c0) = 0.0f;
+    if (def != NULL) {
+        f32 v = *(f32*)(def + 0x24);
+        *(f32*)(p + 0x158) = v;
+        if (a2 == 0) *(f32*)(*(u8**)(p + 4) + 0x24) = v;
+        def = *(u8**)(p + 0x9c);
+        *(s32*)(p + 0x15c) = *(s32*)(def + 0xbc);
+        if (*(u8*)(def + 0x1c) != 0 && (*(s32 (**)(u8*))(*(u8**)p + 0x10))(p) != 0 &&
+            !(*(u32*)(p + 0x15c) & 1)) {
+            u8* st = *(u8**)(p + 4);
+            *(u32*)(st + 0x20) |= 0x8000;
+            st = *(u8**)(p + 4);
+            *(u32*)(st + 0x20) |= 0x4000;
+        }
+        f32 alpha = 0.0f;
+        if (*(s32*)(p + 0xa0) != 0) alpha = (f32)*(u8*)(*(u8**)(p + 4) + 0x38) / 255.0f;
+        Prop_SetState(p, *(u8*)(*(u8**)(p + 4) + 0x35), alpha);
+        u8* d2 = *(u8**)(p + 0x9c);
+        if (d2 != NULL && ((*(u32*)(d2 + 0x98) >> 27) & 0xF)) TriggerDoAction(d2 + 0x98, p, NULL);
+        if ((*(u32*)(p + 0x68) >> 27) & 0xF) TriggerDoAction(p + 0x68, p, NULL);
+    }
+    if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u) {
+        gLaserLocators[0] = 0;
+        gLaserEffects[0] = 0;
+        gLaserLocators[1] = 0;
+        gLaserEffects[1] = 0;
+    }
+    GameEntity_Reset(p, 0, a2);
+    return 1; // asm returns r3 as left by the call chain (ends in Entity_Reset, which returns 1)
+}
+
+// 0x800696C4
+// Despawn/disable hook: clears the motion fields, fires the def's and object's trigger actions
+// and, for mode 2, the "gone" actions; for any mode releases the attachment at +0x160 and
+// clears the two cached effect handles of the 0x1AC481C5 object type.
+void Prop_Despawn(u8* p, s32 mode) {
+    if (*(s32*)(p + 4) == 0) return;
+    *(f32*)(p + 0x168) = 0.0f;
+    *(f32*)(p + 0x16c) = 0.0f;
+    *(f32*)(p + 0x170) = 0.0f;
+    *(f32*)(p + 0x174) = 0.0f;
+    Entity_UnregisterOnDespawn(p, mode);
+    u8* def = *(u8**)(p + 0x9c);
+    if (def != NULL && ((*(u32*)(def + 0x84) >> 27) & 0xF)) TriggerDoAction(def + 0x84, p, NULL);
+    if ((*(u32*)(p + 0x54) >> 27) & 0xF) TriggerDoAction(p + 0x54, p, NULL);
+    if (mode != 0 && mode == 2) {
+        if (!(*(u32*)(*(u8**)(p + 4) + 0x20) & 0x08000000)) {
+            EffectRows_FreeAllItems(p + 0x94);
+            u8* d2 = *(u8**)(p + 0x9c);
+            if (d2 != NULL && ((*(u32*)(d2 + 0x78) >> 27) & 0xF)) TriggerDoAction(d2 + 0x78, p, NULL);
+            if ((*(u32*)(p + 0x48) >> 27) & 0xF) TriggerDoAction(p + 0x48, p, NULL);
+            *(u32*)(*(u8**)(p + 4) + 0x20) |= 0x08000000;
+        }
+        fn_801E839C(p + 0xfc);
+        *(u8*)(*(u8**)(p + 4) + 0x35) = 0;
+        *(u8*)(*(u8**)(p + 4) + 0x36) = 0;
+        if (NetDriver_IsServerOrOffline() != 0 || *(u32*)(p + 0xec) == 0x6C938971u) {
+            u8* st = *(u8**)(p + 4);
+            if (*(s32*)(st + 0x28) > 0) *(u32*)(st + 0x20) |= 0x20000;
+        }
+    }
+    if (mode != 0) {
+        s32 saved = gWorldLockFlag;
+        gWorldLockFlag = 0;
+        u8* o = *(u8**)(p + 0x160);
+        if (o != NULL) (*(void (**)(u8*))(*(u8**)o + 0x58))(o);
+        *(u8**)(p + 0x160) = NULL;
+        *(s32*)(p + 0x164) = -1;
+        gWorldLockFlag = saved;
+    }
+    if (*(u32*)(*(u8**)(p + 0x9c) + 8) == 0x1AC481C5u && mode != 0) {
+        for (s32 i = 0; i < 2; i++) {
+            if (gLaserEffects[i] != 0) {
+                EffectTable_FreeBeam(gEffectTable, (void*)(intptr_t)gLaserEffects[i]);
+                gLaserEffects[i] = 0;
+            }
+            gLaserLocators[i] = 0;
+        }
+    }
+}
+}

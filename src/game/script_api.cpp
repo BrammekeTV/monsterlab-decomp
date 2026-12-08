@@ -6044,3 +6044,70 @@ void Statistics_IncDisplay(s32 a0) {
     }
 }
 }
+
+typedef void (*ObjFn)(u8*);
+
+extern "C" {
+u8* LabBookSetA_Init(u8* arg0);
+
+u8* LabBookSetB_Init(u8* arg0);
+}
+
+extern "C" {
+// 0x800F0FBC
+// Stores the castle location in the save block and signals the game flow by world phase.
+void GotoCastleLocation(u32 /*0x4B*/ a0) {
+    *(u32*)(*(u8**)((u8*)&gSaveSystem) + 0x104) = a0;
+    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
+        GameFlowSignal(0x06B0A31C, 0, 0);
+        return;
+    }
+    if (WorldGetPhase(gGame + 0xD5F0) == 1) {
+        GameFlowSignal(0x1D45B14E, 0, 0);
+    }
+}
+}
+
+// 0x800F656C
+u32 IsCameraMoving(void) {
+    return (u32)*(u8*)((u8*)&lbl_805FB1A1);
+}
+
+extern "C" {
+// 0x8010FDA4
+// Creates the lab book section table once (-1 counter, two sub-objects), then clears lbl_805FB24C.
+void InitLabBooks(void) {
+    if (gLabBooksSections == NULL) {
+        u8* t = (u8*)MemAllocCounted(0xC);
+        if (t != NULL) {
+            *(s32*)(t + 0x0) = -1;
+            *(u8**)(t + 0x4) = NULL;
+            *(u8**)(t + 0x8) = NULL;
+            u8* a = (u8*)MemAllocCounted(0x1C);
+            if (a != NULL) {
+                a = (u8*)LabBookSetA_Init(a);
+            }
+            *(u8**)(t + 0x4) = a;
+            u8* b = (u8*)MemAllocCounted(0x20);
+            if (b != NULL) {
+                b = (u8*)LabBookSetB_Init(b);
+            }
+            *(u8**)(t + 0x8) = b;
+        }
+        gLabBooksSections = t;
+    }
+    lbl_805FB24C = 0;
+}
+
+// 0x8010FF1C
+// Closes the currently open lab book (virtual slot 0x10 of the open section) and marks none open.
+void CloseBooks(void) {
+    u8* tbl = gLabBooksSections;
+    if (tbl == NULL) return;
+    s32 idx = *(s32*)tbl;
+    if (idx == -1) return;
+    u8* obj = *(u8**)(tbl + 4 + idx * 4);
+    (*(ObjFn*)(*(u8**)obj + 0x10))(obj);
+    *(s32*)gLabBooksSections = -1;
+}
+}

@@ -17,11 +17,6 @@ void  fn_800C2174(u8* a3, s32 a4, s32 a5);                              // 0x800
 
 void  RumbleAlarmHandler(u8* alarm, void* context);                                                // 0x801B2E10 (alarm handler)
 
-void  fn_8020A958(u8* p);                                               // 0x8020A958
-
-void  fn_80052638(void);                                              // 0x80052638
-
-void  __construct_array(u8* obj, void (*cb)(void), s32 a, s32 b, s32 c);     // 0x8032F1E8
 u64   fn_8032FB38(u32 clk, f32 secs);                                   // 0x8032FB38
 void  operator_delete(void* p);                                         // 0x801D426C
 
@@ -36,8 +31,6 @@ extern u32  lbl_805F8C70;               // 0x805F8C70 (tag)
 extern u32  lbl_805F8C78[];             // 0x805F8C78 (tag table)
 extern u32  lbl_805F8C80[];             // 0x805F8C80 (tag table)
 extern u8   lbl_805F8C88[];             // 0x805F8C88
-
-extern u8   gMusicNameBuffer[];             // 0x80559CF8 (pool block)
 
 extern f32  lbl_805FFAF4;               // 0x805FFAF4
 
@@ -111,15 +104,6 @@ void RumbleChannel_Start(u8* arg0) {
         *(u8*)(arg0 + 0x48) = 1;
         WPADControlMotor(*(s32*)(arg0 + 0x4), 1);
     }
-}
-
-// 0x8020BC50
-// Sets up the four object pools inside gMusicNameBuffer (element size and count per pool).
-void AudioPools_StaticInit(void) {
-    __construct_array(gMusicNameBuffer + 0x80, (void (*)(void))fn_8020A958, 0, 0x28, 0x100);
-    __construct_array(gMusicNameBuffer + 0x2C80, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    __construct_array(gMusicNameBuffer + 0x2CB0, (void (*)(void))fn_80052638, 0, 0xC, 4);
-    __construct_array(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, 0, 0xC, 4);
 }
 
 }  // extern "C"

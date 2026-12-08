@@ -18,8 +18,6 @@ typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);  // UI element (+0x13
 
 extern "C" {
 
-void   fn_80142ED0(u8* base, s32 size);                                   // 0x80142ED0 (DCFlushRange)
-
 u8*    fn_8019BF64(u8* container, u32 hash);                              // 0x8019BF64
 
 s32 fn_801AB748(u8* p, f32 v);                                       // 0x801AB748
@@ -27,21 +25,6 @@ s32    fn_801AB56C(void* h, f32 t);                                       // 0x8
 
 f32    fn_801AB7F0(void* h);                                              // 0x801AB7F0
 f32    fn_801AB818(void* h);                                              // 0x801AB818
-
-extern "C" u8   sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
-extern u8   sRendDLRecords[];        // 0x80401ADC (submit records, 0x14 bytes each)
-extern s32  gViewportIndex;          // 0x805FB4BC (display list being recorded)
-extern s32  gViewportCount;          // 0x805FB4C0 (1 while recording)
-extern s32  sRendDLCapacity;            // 0x805FB4C4 (display-list capacity)
-extern s32  gFrameBudget;            // 0x805FB4C8 (bytes still needing a cache flush start here)
-extern s32  sRendDLBytesLeft;            // 0x805FB4CC
-extern u8*  sRendDLCursor;            // 0x805FB4D0 (display-list write cursor)
-extern s32  sRendDeferSubmit;            // 0x805FB4D4 (defer-submit flag)
-extern s32  sRendDeferHead;            // 0x805FB4D8 (defer queue head)
-extern s32  sRendDeferCount;            // 0x805FB4DC (defer queue count)
-extern s32  sRendKeepDLs;            // 0x805FB4E0 (keep-display-lists flag)
-extern s32  sRendKeptDLCount;            // 0x805FB4E8 (kept display-list count)
-extern s32  sRendDLBalance;            // 0x805FB4EC (display-list balance)
 
 }
 
@@ -92,62 +75,6 @@ u32 fn_80122E88(u32 button) {
     default: break;
     }
     return mask;
-}
-
-// 0x8014DE68
-// Ends the display list being recorded (flushes its unflushed tail, submits or queues it), advances
-// to the next of the 17 display lists (draining the deferred queue when no list is free) and
-// begins recording into it. Does nothing when no list is being recorded.
-// (The original passes the render-thread object &gRendThreadState as a hidden first argument to the
-// Rend* thread calls; the repo's prototypes drop it.)
-void Rend_NextDisplayList(void) {
-    if (gViewportCount == 0) {
-        return;
-    }
-    RendDLEnd((RendDL*)(sRendDLs + gViewportIndex * 0x94));
-    s32 unflushed = 0x24000 - gFrameBudget;
-    if (unflushed != 0) {
-        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94)) + gFrameBudget, unflushed);
-    }
-    if (sRendDeferSubmit != 0) {
-        sRendDeferCount += 1;
-    } else {
-        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14), sRendKeepDLs == 0);
-    }
-    gViewportCount = 0;
-    sRendDLCursor = NULL;
-    sRendDLCapacity = 0;
-    gFrameBudget = 0;
-    sRendDLBytesLeft = 0;
-    if (sRendKeepDLs != 0) {
-        sRendKeptDLCount += 1;
-    }
-    gViewportIndex = gViewportIndex + 1;
-    if (gViewportIndex >= 0x11) {
-        gViewportIndex = 0;
-    }
-    if (sRendDeferSubmit != 0 && !RendHasFreeDL() && sRendDeferSubmit != 0) {
-        RendThreadSync();
-        while (sRendDeferCount > 0) {
-            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendDeferHead * 0x14), sRendKeepDLs == 0);
-            sRendDeferHead = sRendDeferHead + 1;
-            if (sRendDeferHead >= 0x11) {
-                sRendDeferHead = 0;
-            }
-            sRendDeferCount = sRendDeferCount - 1;
-        }
-        sRendDeferSubmit = 0;
-        sRendDeferHead = 0;
-        sRendDeferCount = 0;
-    }
-    RendWaitFreeDL();
-    RendDLBegin((RendDL*)(sRendDLs + gViewportIndex * 0x94), (RendDLRecord*)(sRendDLRecords + gViewportIndex * 0x14));
-    gViewportCount = 1;
-    sRendDLCapacity = 0x24000;
-    gFrameBudget = 0x24000;
-    sRendDLBytesLeft = 0;
-    sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + gViewportIndex * 0x94));
-    sRendDLBalance -= 1;
 }
 
 // 0x8018DEF4

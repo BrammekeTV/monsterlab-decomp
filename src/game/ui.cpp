@@ -3708,3 +3708,53 @@ extern "C" void fn_801BBE38(void) {}
 
 // 0x801BBE3C
 extern "C" void fn_801BBE3C(void) {}
+
+// Writes one BP register command (opcode 0x61) through the write-gather pipe.
+static inline void GxBp(u32 value) {
+    GXWGFifo._u8  = 0x61;
+    GXWGFifo._u32 = value;
+}
+
+// Reads the u16 at p + off.
+static inline s32 U16(const u8* p, s32 off) { return *(const u16*)(p + off); }
+
+extern "C" {
+// 0x80158228
+// Programs image sampler `idx` (0..7) from the image header p: size, format, address and, for
+// images with a second plane (byte +0xD), the extra address / tmem registers. `arg` selects the
+// table column (0..3); the programming is skipped when the sampler already holds the same image.
+void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
+    GxBp(0xFE000060);
+    GxBp(((u32)(idx + 0x80) << 24) | (((u32)*(u8*)(p + 0x12) << 5) & 0x1FE0));
+    s32 k = (idx & 3) | (idx >> 3);
+    if ((u32)gCachedTexImageAddr[k] != *(u32*)(p + 0x18) || arg != gCachedTlutIndex[k]) {
+        gCachedTlutIndex[k] = arg;
+        gTextureLoadCounter += 1;
+        gCachedTexImageAddr[k] = *(s32*)(p + 0x18);
+        GxBp((((u32)*(u8*)(p + 0xF) - 1) & 0xF) << 12 | ((u32)(idx + 0x84) << 24));
+        GxBp(((u32)(idx + 0x88) << 24) | ((u32)*(u8*)(p + 0x10) << 20) |
+             (((u32)U16(p, 6) - 1) << 10) | ((u32)U16(p, 4) - 1));
+        s32 off = arg * 4 + ((s32)*(u8*)(p + 0x13) << 5);
+        u32 tbl = *(u32*)(gTexAddressTable + off);
+        s32 tbl2 = *(s32*)(lbl_80348A10 + off);
+        u32 mask = gTexFormatTable[arg];
+        GxBp(((u32)(idx + 0x8C) << 24) | 0xD8000 | (tbl >> 5));
+        if (tbl2 >= 0) {
+            GxBp(((u32)tbl2 >> 5) | 0xD8000 | ((u32)(idx + 0x90) << 24));
+        } else {
+            GxBp((u32)(idx + 0x90) << 24);
+        }
+        u32 planes = *(u8*)(p + 0xD);
+        GxBp(((u32)(idx + 0x94) << 24) | ((*(u32*)(p + 0x18) >> 5) & 0xFFFFFF));
+        if (planes != 0) {
+            GxBp(((u32)(idx + 0x98) << 24) | ((u32)*(u8*)(p + 0x11) << 10) | ((mask >> 9) & 0x3FF));
+            GxBp(0xFEFFFF00);
+            GxBp(0x0F000000);
+            GxBp(((*(u32*)(p + 0x1C) >> 5) & 0xFFFFFF) | 0x64000000);
+            GxBp(((mask >> 9) & 0x3FF) | 0x65000000 | ((((s32)planes >> 1) << 10) & 0x1FC00));
+            GxBp(0xFEFFFF00);
+            GxBp(0x0F000000);
+        }
+    }
+}
+}

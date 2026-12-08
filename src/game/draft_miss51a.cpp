@@ -12,14 +12,11 @@ extern u8* gSaveSystem;         // save block pointer (holds a pointer)
 extern u8 gParticleEffectMgr[];         // effect manager
 
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
-extern u8* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
-extern u8* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
 
 extern "C" {
 // Callees (addresses from config/RM7P4F/symbols.txt).
 void   fn_8001AFB4(u8* p, s32 del);                  // 0x8001AFB4
 
-void* CharacterFind(s32 id);                        // 0x800E876C
 s32   WorldGetPhase(void* world);                   // 0x800D83A8
 u32   PadGetButtons(s32 chan);
 
@@ -30,9 +27,6 @@ void  fn_801B3C20(u8* a, u8* b);                    // 0x801B3C20
 void  NodePool_FreeItem(void* list, void* item);          // 0x801EBA20
 void  ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item);               // 0x801C83AC
 void  fn_801C849C(u8* mgr, u8* item);               // 0x801C849C
-
-void  CharacterSetMonster(u8* c, u8* monster);              // 0x8004D760
-void* CharacterBuildFighter(void* c, s32 a, s32 b);           // 0x8004DAF8
 
 }
 
@@ -131,17 +125,6 @@ void fn_801ECD1C(u8* arg0, s32 arg1, s32 arg2) {
             *(s32*)(*(u8**)(arg0 + 0x4) + off + 0xA8) = 0;
         }
     }
-}
-
-// 0x8003E000
-// Looks up two fixed characters, binds each to its arg with CharacterSetMonster and stores the results in gStoredFighterA/20.
-void Battle_StoreFighters(u8* arg0, u8* arg1, u8* arg2) {
-    u8* c1 = (u8*)CharacterFind((s32)0x9C2CDBD4u);
-    u8* c2 = (u8*)CharacterFind((s32)0xE9A6975Bu);
-    CharacterSetMonster(c1, arg1);
-    (*(void**)&gStoredFighterA) = CharacterBuildFighter(c1, 0, 0);
-    CharacterSetMonster(c2, arg2);
-    (*(void**)&gStoredFighterB) = CharacterBuildFighter(c2, 0, 1);
 }
 
 // 0x80050F88

@@ -9,16 +9,6 @@ extern "C++" void* gScreenSets;        // 0x805FB654
 
 extern u8 gWorldState[];               // 0x803E6D00
 
-extern const char gStrNotFound[];      // 0x80354800 (string)
-extern const char gStrNotFoundUpper[];      // 0x8035480C (string)
-extern const char gEmptyString[];      // 0x805F8200 (empty string)
-struct StringTable {
-    const char** strings;
-    u8           pad[8];
-    u32          count;     // 0x0C
-};
-extern "C++" StringTable* gStringTable;    // 0x805FB910
-extern "C++" void* gStringTable2;   // 0x805FB90C
 extern u8 gCamera[];              // 0x8047C640 (camera)
 extern u8 lbl_805FB2C0;                // 0x805FB2C0
 extern "C" u8* gMainView;               // 0x805FB75C (camera)
@@ -75,9 +65,7 @@ void* ScreenSet_FindScreen(void* set, u32 hash);    // 0x80198E68
 u8* SaveFindCountedJournalEntry(u8* save);                 // 0x8022E2F0
 u8* QuestLoadIcon(s32 a);                    // 0x8011ED38
 s32 fn_80109A0C(s32 id);                   // 0x80109A0C
-s32 TextIdFromHash(u32 hash);              // 0x80120D34: -1 if unknown
 
-u8* SaveGetJournalMessage(u8* s, s32 a, s32 b);      // 0x80222704
 void UIImage_SetTexture(u32 hash, BOOL tex);            // 0x80191B68
 void UIEvent_SendToScreen(u32 event, u32 screen);
 void UIText_SetString(u32 hash, const char* text);       // 0x80190E48
@@ -167,40 +155,6 @@ void TexturePopup_UpdateCounter(u8* arg0) {
         UIEvent_SendToScreen(0x8159F179u, 0xDB1E4D0Cu);
         arg0[0x1D] = 1;
     }
-}
-
-// Looks a text id up in the string tables (ids with the top bit set use the second table),
-// as the inlined text lookup in the callers below does.
-static const char* TextLookup(s32 id) {
-    if (id == -1) return gStrNotFound;
-    if ((u32)id & 0x80000000u) {
-        StringTable* t2 = (*(StringTable**)&gStringTable2);
-        if (t2 != NULL) {
-            if (t2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < t2->count) {
-                return t2->strings[(u32)id & 0x7FFFFFFFu];
-            }
-            return gEmptyString;
-        }
-    }
-    StringTable* t = gStringTable;
-    if (t->strings != NULL && (u32)id < t->count) return t->strings[id];
-    if (id == -1) return gStrNotFoundUpper;
-    return gEmptyString;
-}
-
-// 0x8011F1E0
-// Text of the entry found by SaveGetJournalMessage: counted from the front (+1) when the flag byte at
-// +0x2B is set, otherwise counted from the back of the +0x2C entries. NULL when out of range.
-const char* QuestLogBook_GetSubQuestDescription(u8* arg0, s32 arg1) {
-    u8* e = NULL;
-    if (arg0[0x2B] != 0) {
-        e = SaveGetJournalMessage(gSaveSystem, arg1 + 1, 0);
-    } else {
-        s32 n = *(s32*)(arg0 + 0x2C);
-        if (arg1 < n) e = SaveGetJournalMessage(gSaveSystem, 0, n - arg1 - 1);
-    }
-    if (e == NULL) return NULL;
-    return TextLookup(TextIdFromHash(*(u32*)e));
 }
 
 // 0x80121254

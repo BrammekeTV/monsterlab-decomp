@@ -189,3 +189,16 @@ void StringTable_ReplaceButtonTags(u8* self, char* line) {
     while (String_ReplaceFirst(line, "\\n", "\n") != 0) {}
 }
 }
+
+extern "C" void StringTable_LoadLanguageFile(u8*, s32, char*);
+
+// 0x801EFC7C
+extern "C" void StringTableInit(u8* a3, s32 a4, u8* a5) {
+    *(s32*)a3 = 0;
+    *(s32*)(a3 + 4) = 0;
+    *(s32*)(a3 + 8) = 0;
+    *(s32*)(a3 + 12) = 0;
+    *(s32*)(a3 + 16) = 0;
+    gStringTable2 = a3;
+    StringTable_LoadLanguageFile(a3, a4, (char*)a5);
+}

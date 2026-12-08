@@ -1469,3 +1469,240 @@ void CombatHud_ResetSelection(void) {
 void CombatHUDStoreDisableState(void) {  // lint:ok CombatHud_SetLimbWidgetsFlag is fn_800493A8 in the asm
     CombatHud_SetLimbWidgetsFlag(0);
 }
+
+#include "game/clip_ring.h"
+
+extern "C" {
+const char* PartSlotName(s32 slot);                              // 0x8020E7B4
+
+char* BattleSideLabel(s32 idx, u8* buf);                             // 0x80040EFC
+
+void DebugMenu_AddEntry(u8* menu, const char* name, void* a, void* b, void* c, void* d, void* e, void* user);  // 0x801B381C
+
+u8* DebugMenuSelection_Init(u8* p, u8* owner);                               // 0x8003F91C
+
+u8* AiSelectionCallback_Init(u8* p, u8* owner);                               // 0x8020BCEC
+
+u8* HudSelection_Init(u8* p, u8* owner);                               // 0x80040090
+
+void QueuedSelection_Init(u8* p, u8* owner);                              // 0x80040638
+
+u8* PlayerChargeCallback_Init(u8* p, s32 arg1);                                  // 0x8004421C
+
+void ChargeCallback_Init(u8* p, s32 a2);                                 // 0x8020F498
+
+u8* NoChargeCallback_Init(u8* p, s32 a2);                                  // 0x800444FC
+
+// Menu callbacks registered by DebugCombatOMaticOptionsMenu
+void CombatOMatic_ForcedChargeText(u8* p);   // 0x800440E0
+
+void CombatOMatic_ForcedChargeStep(u8* p);   // 0x8004415C (second entry point at +8)
+
+void CombatOMatic_ApplyForcedCharge(u8* p);   // 0x80044098
+
+void CombatOMatic_OnResetBattle(void);    // 0x800433F8
+
+void CombatOMatic_UsePrescripted(u8* p);   // 0x80043824
+
+void CombatOMatic_OwnerNameText(u8* p);   // 0x80043800
+
+void CombatOMatic_ToggleSideOwner(u8* p);   // 0x800436A0
+
+void CombatOMatic_NumberItemText(u8* p);   // 0x80044010
+
+void CombatOMatic_NumberItemPrev(u8* p);   // 0x8004405C
+
+u32 CombatOMatic_NumberItemNext(u8* p);    // 0x80044078
+
+void CombatOMatic_GenerateOpponent(u8* p);   // 0x80043E94
+
+void CombatOMatic_PartItemText(u8* p);   // 0x80043400
+
+void CombatOMatic_PartItemNext(u8* p);   // 0x800434C8
+
+void CombatOMatic_PartItemPrev(u8* p);   // 0x80043500
+
+void CombatOMatic_PartItemApply(u8* p);   // 0x80043538
+
+void CombatOMatic_ModItemText(u8* p);   // 0x80043964
+
+void CombatOMatic_ModItemPrev(u8* p);   // 0x80043CE8
+
+void CombatOMatic_ModItemNext(u8* p);   // 0x80043CF0
+
+void CombatOMatic_ModItemApply(u8* p);   // 0x80043CF8
+
+extern char gCombatOMaticMenuLabels[];  // 0x803587F0 (menu label strings)
+
+extern char lbl_805F85A0[];  // 0x805F85A0 (" ")
+
+u8* DebugMenu_Delete(u8* p, s32 del);            // 0x801B37C4
+}
+
+extern "C" {
+// 0x80042CC0
+// Releases the cached object slots, the table at +0x260 and optionally frees the object (del > 0).
+void CombatOMatic_Delete(u8* arg0, s32 arg1) {
+    if (arg0 != NULL) {
+        for (s32 i = 0; i < 6; i++) {
+            u8* p = lbl_803C51D8[i];
+            if (p != NULL) {
+                (*(void (**)(void*, s32))(*(u8**)p + 8))(p, 1);
+            }
+            lbl_803C51D8[i] = NULL;
+        }
+        for (s32 i = 0; i < 2; i++) {
+            u8* p0 = lbl_805FB078[i];
+            if (p0 != NULL) {
+                (*(void (**)(void*, s32))(*(u8**)p0 + 8))(p0, 1);
+            }
+            lbl_805FB078[i] = NULL;
+            u8* p1 = lbl_805FB080[i];
+            if (p1 != NULL) {
+                (*(void (**)(void*, s32))(*(u8**)p1 + 8))(p1, 1);
+            }
+            lbl_805FB080[i] = NULL;
+            u8* p2 = lbl_805FB088;
+            if (p2 != NULL) {
+                (*(void (**)(void*, s32))(*(u8**)p2 + 8))(p2, 1);
+            }
+            lbl_805FB088 = NULL;
+        }
+        DebugMenu_Delete(*(u8**)(arg0 + 0x260), 1);
+        *(void**)(arg0 + 0x260) = NULL;
+        if (arg1 > 0) {
+            operator_delete(arg0);
+        }
+    }
+}
+
+// 0x80042E04
+// Builds the battle debug menu: registers the per-fighter option rows (state, pad, mode, part
+// rows) on the menu at +0x260, then allocates and constructs the HUD/helper objects stored in
+// lbl_803C51D8, lbl_805FB078/80 and lbl_805FB088.
+void DebugCombatOMaticOptionsMenu(u8* p) {
+    char buf[0x40];
+    u8* menu = *(u8**)(p + 0x260);
+    strncpy((char*)menu, gCombatOMaticMenuLabels, 0x5F);
+    *(u8*)(menu + 0x5F) = 0;
+    for (s32 i = 0; i < 2; i++) {
+        BattleSideLabel(i, (u8*)buf);
+        strcat(buf, gCombatOMaticMenuLabels + 0x20);
+        s32 st = *(s32*)(p + 0x250 + i * 8);
+        if (st != 0 && st != 1) {
+            *(u8*)(p + 0x254 + i * 8) = 0;
+            *(u8*)(p + 0x255 + i * 8) = 0;
+        }
+        *(s32*)(p + 0x250 + i * 8) = i;
+        DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_ForcedChargeText, (void*)CombatOMatic_ForcedChargeStep,
+                    (void*)((u8*)CombatOMatic_ForcedChargeStep + 8), (void*)CombatOMatic_ApplyForcedCharge, NULL, p + 0x250 + i * 8);
+    }
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0x34, NULL, NULL, NULL, (void*)CombatOMatic_OnResetBattle, NULL, p);
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0x54, NULL, NULL, NULL, (void*)CombatOMatic_UsePrescripted, NULL, p);
+    for (s32 i = 0; i < 2; i++) {
+        BattleSideLabel(i, (u8*)buf);
+        strcat(buf, gCombatOMaticMenuLabels + 0x70);
+        *(u8**)(p + 0x230 + i * 8) = p;
+        *(s32*)(p + 0x234 + i * 8) = i;
+        DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_OwnerNameText, (void*)CombatOMatic_ToggleSideOwner, (void*)CombatOMatic_ToggleSideOwner,
+                    NULL, NULL, p + 0x230 + i * 8);
+    }
+    for (s32 i = 0; i < 2; i++) {
+        BattleSideLabel(i, (u8*)buf);
+        strcat(buf, gCombatOMaticMenuLabels + 0x88);
+        s32 v = *(s32*)(p + 0x244 + i * 8);
+        if (v < 0 || v >= 0x11) *(s32*)(p + 0x244 + i * 8) = 0;
+        *(s32*)(p + 0x240 + i * 8) = i;
+        DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_NumberItemText, (void*)CombatOMatic_NumberItemPrev, (void*)CombatOMatic_NumberItemNext,
+                    (void*)CombatOMatic_GenerateOpponent, NULL, p + 0x240 + i * 8);
+    }
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0xA4, NULL, NULL, NULL, NULL, NULL, NULL);
+    for (s32 fi = 0; fi < 2; fi++) {
+        for (s32 part = 0; part < 5; part++) {
+            u8* e = p + fi * 0x8C + part * 0x1C;
+            *(u8**)(e + 0x0) = p;
+            *(s32*)(e + 0x4) = fi;
+            *(s32*)(e + 0x8) = part;
+            u8* fighter = *(u8**)(gBattle + 0xA00 + fi * 4);
+            u8* partObj = *(u8**)(fighter + part * 4);
+            if (partObj != NULL) {
+                *(s32*)(e + 0xC) = **(s32**)partObj;
+                BattleSideLabel(fi, (u8*)buf);
+                strcat(buf, lbl_805F85A0);
+                strcat(buf, PartSlotName(part));
+                DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_PartItemText, (void*)CombatOMatic_PartItemNext,
+                            (void*)CombatOMatic_PartItemPrev, (void*)CombatOMatic_PartItemApply, NULL, e);
+            }
+        }
+    }
+    DebugMenu_AddEntry(*(u8**)(p + 0x260), gCombatOMaticMenuLabels + 0xCC, NULL, NULL, NULL, NULL, NULL, NULL);
+    for (s32 fi = 0; fi < 2; fi++) {
+        for (s32 part = 0; part < 5; part++) {
+            u8* e = p + fi * 0x8C + part * 0x1C;
+            *(u8**)(e + 0x118) = p;
+            *(s32*)(e + 0x11C) = fi;
+            *(s32*)(e + 0x120) = part;
+            *(s32*)(e + 0x124) = *(s32*)(e + 0xC);
+            u8* fighter = *(u8**)(gBattle + 0xA00 + fi * 4);
+            u8* partObj = *(u8**)(fighter + part * 4);
+            // (partObj + 0x28) is never null once partObj is non-null, so the asm's second test is moot.
+            if (partObj != NULL) {
+                *(s32*)(e + 0x124) = **(s32**)partObj;
+                u8* info = *(u8**)(partObj + 0x28);
+                s32 a = *(s32*)(info + 0x20);
+                s32 b = *(s32*)(info + 0x24);
+                if (a != -1) {
+                    *(s32*)(e + 0x128) = a;
+                    *(s32*)(e + 0x12C) = -1;
+                    *(s32*)(e + 0x130) = 1;
+                } else if (b != -1) {
+                    *(s32*)(e + 0x128) = -1;
+                    *(s32*)(e + 0x12C) = b;
+                    *(s32*)(e + 0x130) = -1;
+                } else {
+                    *(s32*)(e + 0x128) = -1;
+                    *(s32*)(e + 0x12C) = -1;
+                    *(s32*)(e + 0x130) = 0;
+                }
+                BattleSideLabel(fi, (u8*)buf);
+                strcat(buf, lbl_805F85A0);
+                strcat(buf, PartSlotName(part));
+                DebugMenu_AddEntry(*(u8**)(p + 0x260), buf, (void*)CombatOMatic_ModItemText, (void*)CombatOMatic_ModItemPrev,
+                            (void*)CombatOMatic_ModItemNext, (void*)CombatOMatic_ModItemApply, NULL, e + 0x118);
+            }
+        }
+    }
+    u8* f0 = *(u8**)(gBattle + 0xA00);
+    u8* f1 = *(u8**)(gBattle + 0xA04);
+    u8* o = (u8*)MemAllocCounted(0x54);
+    if (o != NULL) o = DebugMenuSelection_Init(o, f0);
+    lbl_803C51D8[0] = o;
+    o = (u8*)MemAllocCounted(0x50);
+    if (o != NULL) o = AiSelectionCallback_Init(o, f0);
+    lbl_803C51D8[1] = o;
+    o = (u8*)MemAllocCounted(0x54);
+    if (o != NULL) o = DebugMenuSelection_Init(o, f1);
+    lbl_803C51D8[2] = o;
+    o = (u8*)MemAllocCounted(0x50);
+    if (o != NULL) o = AiSelectionCallback_Init(o, f1);
+    lbl_803C51D8[3] = o;
+    o = (u8*)MemAllocCounted(0x50);
+    if (o != NULL) o = HudSelection_Init(o, f0);
+    lbl_803C51D8[4] = o;
+    // The asm stores r3 after the constructor call; the constructor leaves the object in r3.
+    o = (u8*)MemAllocCounted(0x6C);
+    if (o != NULL) QueuedSelection_Init(o, f1);
+    lbl_803C51D8[5] = o;
+    for (s32 i = 0; i < 2; i++) {
+        o = (u8*)MemAllocCounted(0x4D4);
+        if (o != NULL) o = PlayerChargeCallback_Init(o, 0)/*arg1 leftover*/;
+        lbl_805FB078[i] = o;
+        o = (u8*)MemAllocCounted(0x48);
+        if (o != NULL) ChargeCallback_Init(o, 0);
+        lbl_805FB080[i] = o;
+    }
+    o = (u8*)MemAllocCounted(0x48);
+    if (o != NULL) o = NoChargeCallback_Init(o, 0);
+    lbl_805FB088 = o;
+}
+}

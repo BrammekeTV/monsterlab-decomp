@@ -8,8 +8,6 @@
 #include "game/part.h"
 #include "game/character.h"
 
-// Globals with C++ linkage (same declarations as their defining files).
-extern "C++" void* gScreenSets;               // 0x805FB654
 extern void*       gLab;                      // 0x805FBBC8
 
 extern void*       lbl_805FB964;              // 0x805FB964 (movie player)
@@ -21,7 +19,6 @@ extern u8          lbl_80348F38[];            // 0x80348F38 (particle dispatch t
 extern "C" {
 #include "game/script_callbacks.h"
 
-extern "C" s32 PortPartRows(void);   // PC port: 186, more with mod parts (port_modpatch.cpp)
 }
 
 // C++ linkage: defined in small_8013.cpp outside extern "C".
@@ -29,14 +26,6 @@ void fn_8013A03C(void);
 
 extern "C" {
 
-void*  ScreenSetsCurrent(void* sets);
-void*  ScreenSetFindElement(void* set, u32 hash);
-
-s32    UISetTexture(void* el, void* tex);
-void   TextureRelease(void* tex);
-
-void*  fn_8011AD88(void* def, s32 flag);
-ScriptValue fn_801A1208(u8* el);
 void   AnimTrack_Advance(void* sys, f32 dt);
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);
 
@@ -56,24 +45,6 @@ void fn_8013A6F4(s32 arg0, s32 arg1) {
         }
     }
     OSUnlockMutex(gNetLock);
-}
-
-// 0x800F1E3C
-// Sets the UI element for hash a0 to the texture of part a1 (0..0xB9); releases the element's
-// previous texture (refcount at +0x24) when it drops to zero.
-void PartSetPartUIImage(u32 a0, s32 a1) {
-    u8* el = (u8*)ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), a0);
-    if (a1 >= 0 && a1 < PortPartRows()) {
-        PartDef def;
-        PartDbGetDef(&def, gGameDb, a1);
-        PartDef copy = def;
-        void* tex = fn_8011AD88(&copy, 0);
-        u8* old = (u8*)(intptr_t)fn_801A1208(el);
-        s32 refs = *(s32*)(old + 0x24) - 1;
-        *(s32*)(old + 0x24) = refs;
-        if (refs == 0) TextureRelease(old);
-        UISetTexture(el, tex);
-    }
 }
 
 // 0x80174FF0

@@ -12,8 +12,6 @@ extern "C" {
 extern "C" {
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // 0x801D6814
 
-void*  EventPost(s32 id, void* sender);                             // 0x801F3918
-
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b); // 0x80209ABC
 
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
@@ -30,38 +28,18 @@ void   LightningTree_Free(u8* list, u8* item);
 void   Camera_SetAspect(f32 a, f32 b);
 void   Camera_RestoreSavedAspect(void);
 void   NodePool_FreeItem(void* list, void* item);
-void   Movie_PumpPackets(void);
 
-void   NetDriver_SetServerMode(s32 flag);
-s32    fn_801F525C(void);
-
-void   NetDriver_SetConnected(void* arg);
-
-void   fn_80220A0C(s32 a);
-void   OSLockMutex(u8* p);
-void   OSUnlockMutex(u8* p);
-s32    fn_802E9EE0(void);                                           // 0x802E9EE0
-u8     fn_802E9F3C(void);                                           // 0x802E9F3C
-s32    fn_802F79BC(u8 idx, u8* buf, s32 size);                      // 0x802F79BC
-u64    fn_802FB094(u8* rec);
 void   fclose(void* obj);
 void*  UTF8ToUCS2String(const char* path, const char* mode);             // 0x80333D50 (fopen)
-s32    fn_8033ADCC(s32* out);                                       // 0x8033ADCC (time)
+
 void   operator_delete(void* p);                                    // 0x801D426C
 
 extern u8   gCamera[];
 extern u8   gParticleEffectMgr[];
 
-extern u8   lbl_803F1068[];
-
 extern char gStrEndTest[];
-extern u8   gNetLock[];
-extern u8   gNetPlayerData[];
 
-extern u32 gAlertPlayerWord;
 extern u32  gViewMatrixMode;
-
-extern s32  lbl_805FB23C;
 
 extern u8*  lbl_805FB488;
 extern u8   gGXShadowFlags;
@@ -183,50 +161,6 @@ void Impact_PlaySoundAndEffect(u8* arg0, u8* arg1, u8* arg2, f32* arg3) {
     } else if (((*(u32*)(arg0 + 0x64) >> 27) & 0xF) != 0) {
         TriggerDoAction(arg0 + 0x64, arg1, NULL);
     }
-}
-
-// 0x8013A780
-// Starts the multiplayer/online session when neither argument is set: reads each other
-// player's 0x1000-byte block, and if the stored code is below our own, seeds the RNG and posts
-// event 0x3D with a random 0-5 value; otherwise sets the alternate state.
-void NetSession_Start(s32 arg0, s32 arg1) {
-    OSLockMutex(gNetLock);
-    s32 off = 0;
-    lbl_805FB23C = 0;
-    if (arg0 == 0 && arg1 == 0) {
-        s32 i = 0;
-        while (i < fn_802E9EE0()) {
-            if (i != (s32)fn_802E9F3C()) {
-                u8* buf = lbl_803F1068 + off;
-                off += 0x1000;
-                fn_802F79BC((u8)i, buf, 0x1000);
-            }
-            i++;
-        }
-        NetDriver_SetConnected((void*)1);
-        bool start = false;
-        if ((u32)(*(s32*)&gAlertPlayerWord) != 0x40) {
-            u64 mine = fn_802FB094(gNetPlayerData);
-            u8* ent = gNetPlayerData + ((*(s32*)&gAlertPlayerWord) << 5);
-            u64 stored = ((u64)*(u32*)(ent + 0x350) << 32) | *(u32*)(ent + 0x354);
-            start = stored < mine;
-        }
-        if (start) {
-            NetDriver_SetServerMode(1);
-            srand((u32)fn_8033ADCC(NULL));
-            if (fn_801F525C() == 0) Movie_PumpPackets();
-            u8* ev = (u8*)EventPost(0x3D, NULL);
-            if (ev != NULL) {
-                lbl_805FB23C = rand() % 6;
-                *(s32*)(ev + 0x4) = lbl_805FB23C;
-            }
-            fn_80220A0C(0);
-        } else {
-            NetDriver_SetServerMode(0);
-            fn_80220A0C(1);
-        }
-    }
-    OSUnlockMutex(gNetLock);
 }
 
 // 0x80143350

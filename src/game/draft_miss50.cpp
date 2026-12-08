@@ -17,13 +17,8 @@ u8*   GetGlobalSettings(void);
 
 BOOL  ZoneIsLoaded(void* world, s32 zone);
 
-void  MonsterBuildPreset(u8* m, s32 preset);
-
 void* ScreenSetsFind(void* sets, s32 zone);
 
-extern s32 lbl_805FB034;            // 0x805FB034
-extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28 (combat part zone-loaded flags)
-extern u8 lbl_805FB030;           // 0x805FB030
 extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 
 void  QuestCounterState_FrameUpdate(f32 dt);                              // 0x800E6360
@@ -53,21 +48,9 @@ BOOL  RegisterMovingCharacter(u8* chr);                 // 0x80012F78
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
-BOOL  IsOnlineBattle(void);
-void  ZoneLog(void* loader, const char* fmt, ...);
-s32   PartGetCurrentHealth(const PartInstance* p);
-s32   PartGetMaxHealth(PartInstance* p);
-s8    PartGetQuality(const PartInstance* p);
-void  PartSetHealth(PartInstance* p, s32 hp);
-u8*   MonsterCtor(u8* m);
-u8*   MonsterDtor(u8* m, s32 del);
-u8*   SaveGetCurrentMonster(u8* s);
-void  Battle_StoreFighters(u8* a, u8* b, u8* c);                 // 0x8003E000
-void  fn_8003D964(u8* a);                               // 0x8003D964
-
 
 extern u8 gEffectEntryList[];           // 0x8047C790
-extern u8 gSirLoader[];                // 0x803xxxxx (zone loader / id pool)
+
 extern u8 gEffectTable[];           // 0x8047C7AC
 extern u8 gInputLock[];           // 0x8047C7D8
 extern u8 gCamera[];           // 0x8047C640
@@ -86,12 +69,7 @@ extern s32 lbl_805FB9D0;            // 0x805FB9D0
 extern u32 lbl_805FAE68;            // 0x805FAE68
 extern f32 lbl_805FAE64;            // 0x805FAE64
 extern f32 lbl_805FB314;            // 0x805FB314
-extern u8* gStoredFighterA;            // 0x805FB01C
-extern u8* gStoredFighterB;            // 0x805FB020
-extern s32 lbl_805FB038;            // 0x805FB038
-extern s8 lbl_805FB025;             // 0x805FB025
 
-extern u8 gGame[];
 extern u8 gScriptCtx[];           // 0x803C4298
 extern u8* gSaveSystem;            // 0x805FBBE0 (save block pointer)
 
@@ -380,57 +358,6 @@ s32 fn_8001D104(u8* g) {
         if (mon != NULL && MonsterHasPart(mon, (const PartInstance*)part)) return 1;
     }
     return fn_8021EE94(part) == 0;
-}
-
-// 0x8003D580
-// Resets the combat part-load bookkeeping, then restores every part of the two combatants to
-// full health (the second record only in online battles) and continues in Battle_StoreFighters. When there
-// is no current battle (indices at gGame+0xD62C/0xD630 negative) it builds a preset monster 4
-// (field +0x44 = 6) to compare against the saved one, or calls fn_8003D964 without a saved monster.
-void Battle_SetupStoredFighters(u8* arg) {
-    (*(s32*)&gStoredFighterA) = 0;
-    (*(s32*)&gStoredFighterB) = 0;
-    ((u8*)&lbl_805FB030)[0] = 0;
-    lbl_805FB038 = 10;
-    for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
-    lbl_805FB034 = 0;
-    lbl_805FB025 = 1;
-    s32 idxA = *(s32*)(gGame + 0xD62C);
-    s32 idxB = *(s32*)(gGame + 0xD630);
-    if (idxA >= 0 && idxB >= 0) {
-        u8* recB = gGame + 0xAB98 + idxB * 0x13C;
-        PartInstance* torso = *(PartInstance**)(recB + 0x14);
-        u8* recA = gGame + 0xAB98 + idxA * 0x13C;
-        if (!IsOnlineBattle()) {
-            if (torso == NULL) {
-                ZoneLog(gSirLoader, "Inventory Torso Missing!!!!\n");
-            } else if (PartGetCurrentHealth(torso) <= 0) {
-                ZoneLog(gSirLoader, "Inventory Torso HP < 0!!!!\n");
-                ZoneLog(gSirLoader, "Inventory Torso Max HP %d\n", PartGetMaxHealth(torso));
-                ZoneLog(gSirLoader, "Inventory Torso Quality %d\n", (s32)PartGetQuality(torso));
-            }
-        }
-        for (s32 k = 0; k < 5; k++) {
-            PartInstance* p = *(PartInstance**)(recB + 0x4 + k * 4);
-            if (p != NULL) PartSetHealth(p, PartGetMaxHealth(p));
-            if (IsOnlineBattle()) {
-                PartInstance* q = *(PartInstance**)(recA + 0x4 + k * 4);
-                if (q != NULL) PartSetHealth(q, PartGetMaxHealth(q));
-            }
-        }
-        Battle_StoreFighters(arg, recA, recB);
-        return;
-    }
-    if (SaveGetCurrentMonster(gSaveSystem) == NULL) {
-        fn_8003D964(arg);
-        return;
-    }
-    u8 mon[0x68];
-    MonsterCtor(mon);
-    MonsterBuildPreset(mon, 4);
-    *(s32*)(mon + 0x44) = 6;
-    Battle_StoreFighters(arg, SaveGetCurrentMonster(gSaveSystem), mon);
-    MonsterDtor(mon, -1);
 }
 
 }  // extern "C"

@@ -11,7 +11,6 @@ extern "C" {
 struct ScopedLock { u8 pad[4]; };   // as in props.cpp
 
 typedef void (*VisFn)(void*, s32);                 // object vtable slot (self, arg)
-typedef void (*UIAngleFn)(void*, s32, f32, f32);   // UI element (+0x138) vtable +0x2C
 
 extern "C" {
 
@@ -19,16 +18,12 @@ void*  EventPost(s32 id, void* sender);                                   // 0x8
 
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b);     // 0x80209ABC
 
-s32    Experiment_GetGrade(void* ray);                                           // 0x80070458
 void   ScopedLockCtor(ScopedLock* l);                                     // 0x801F5384
 void   ScopedLockDtor(ScopedLock* l, s32 flags);                          // 0x801F53B0
-
-void*  UIWidgetFindChild(void* widget, u32 hash);                         // 0x80199AEC
 
 s32    fn_80063D6C(u8* self, u8* a, void* pos, u8* b, s32 c, s32 d, s32 e);   // 0x80063D6C
 void   fn_800645C8(u8* self, void* pos);                                  // 0x800645C8
 void   ProjectileAnimate(u8* self, s32 a, s32 b, s32 c);                        // 0x800653F4
-void*  ExperimentHud_FindWidget(void);                                                 // 0x80070F4C
 
 void*  MemAllocCounted(s32 n);                                                // 0x801D40E0
 
@@ -37,11 +32,7 @@ void*  AudioListeners_Reset(void* v);                                           
 
 extern u8 gLevelFlags[];                     // 0x80369D60: 0x20 bytes per level
 
-extern u8 lbl_80346AB8[];                    // 0x80346AB8 (f32 table)
-
 extern void* gVoiceSfxHandle;                   // 0x805FBBAC (voice SFX handle)
-
-static const u32 kHashBuzzsawNeedle = 0x1C42349Au;   // "Buzzsaw_needle"
 
 // 0x80065200
 // Prop hit: runs the hit test under the lock, plays the hit sound, calls the prop's vtable +0x14
@@ -95,32 +86,6 @@ s32 Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32
         }
     }
     return 1;
-}
-
-// 0x800A75C8
-// Swings the HUD needle widget: maps the ratio at +0x264 (over the table entry) to an angle between
-// -62.68 and 108.04 degrees (via 26.4 at the midpoint), stores it in radians and refreshes the widget.
-void SawBlade_UpdateNeedle(u8* arg0) {
-    u8* hud = (u8*)ExperimentHud_FindWidget();
-    if (hud != NULL) {
-        u8* needle = (u8*)UIWidgetFindChild(hud, kHashBuzzsawNeedle);
-        f32 t = *(f32*)(arg0 + 0x264) / *(f32*)(lbl_80346AB8 + Experiment_GetGrade(needle) * 4);
-        f32 lo, hi, k;
-        if (t > 0.5f) {
-            lo = 26.4f;
-            hi = 108.04f;
-            k = (f32)(2.0 * ((f64)t - 0.5));
-        } else {
-            lo = -62.68f;
-            k = 2.0f * t;
-            hi = 26.4f;
-        }
-        *(f32*)(needle + 0x90) = 0.0f;
-        *(f32*)(needle + 0x94) = 0.0f;
-        f32 deg = lo + k * (hi - lo);
-        *(f32*)(needle + 0x98) = 0.017453292f * deg;
-        (*(UIAngleFn*)(*(u8**)(needle + 0x138) + 0x2C))(needle, 0x18, 0.0f, deg);
-    }
 }
 
 // 0x8010720C

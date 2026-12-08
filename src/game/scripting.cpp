@@ -291,3 +291,25 @@ void ScriptFunc_CallSig53(u32 idx, u32 a, u32 b, void* c) {
 extern "C" void ScriptResult_Clear(void) {
     *(s32*)((u8*)&gScriptResultRegister) = 0;
 }
+
+extern "C" {
+s32    Script_CheckPointerArgs(u32 sig, s32 func, u32* args);              // 0x8010F880
+
+BOOL   ScriptDispatch(s32 func, u32 sig, u32* args, u32* result);
+}
+
+extern "C" {
+// 0x8010F7F8
+// Dispatches script function func with signature sig when flag is set and the signature check passes.
+u32 Script_DispatchChecked(s32 func, u32 sig, u32* args, s32 flag) {
+    u32 result = 0;
+
+    if (flag == 0) {
+        return 0;
+    }
+    if (Script_CheckPointerArgs(sig, func, args + 1) != 0) {
+        ScriptDispatch(func, sig, args, &result);
+    }
+    return result;
+}
+}

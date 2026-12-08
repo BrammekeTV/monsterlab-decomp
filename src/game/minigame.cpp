@@ -5107,3 +5107,806 @@ extern "C" void fn_8007E940(void) {}
 
 // 0x8007E964
 extern "C" void fn_8007E964(void) {}
+
+extern "C" {
+void  BrainChunk_UpdateFlight(u8* chunk, s32 a, f32 dt);                         // 0x80082474
+}
+
+static const u32 kHashBrainHand    = 0xEA744A2Eu;  // "brain_handA"
+
+static const u32 kHashBrainChunks  = 0x1C88E0ABu;  // "brain_chunksA"
+
+static const u32 kHashBrainBody    = 0xB2E0CC76u;  // "brain_bodyA"
+
+static const u32 kHashBrainPowerup = 0xE50FB3E0u;  // "brain_powerupA"
+
+static const u32 kHashBrainPointer = 0xA0787F34u;  // "brain_pointerA"
+
+extern "C" {
+void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);      // 0x80145EE8
+
+extern f32 lbl_80346670[];          // 0x80346670
+
+extern f32 lbl_80346680[];          // 0x80346680
+
+extern s32 lbl_80346690[];          // 0x80346690
+
+extern f32 lbl_803466C0[];          // 0x803466C0
+
+extern f32 lbl_803466D0[];          // 0x803466D0
+}
+
+// Locator hash of the head's walk-path locator (name not resolved by tools/hashes.py).
+static const u32 kLocatorHeadPath = 0xAAE1A370u;
+
+extern "C" {
+void* MemAllocSmall(u32 size);                                    // 0x801D41CC
+
+
+u8* Challenge_Init(u8* p, s32 type, s32 hash);                       // 0x80021594 (base constructor)
+
+void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);  // 0x8032F028
+
+// element constructors / destructors passed to the array helpers
+void fn_800259D8(u8* p);
+
+void      LabShowBattleResult(void* lab, const void* result);
+
+void      SaveRewardChallenge(u8* s, u32 challenge);
+
+void      fn_80219004(void* p, s32 v);
+
+s32       fn_800D59D4(u8* a3);
+
+s32       fn_80022608(void);
+
+void      ChallengeRefreshRewardScreen(void);
+
+void ExperimentBase_Reset(u8* p);                                          // 0x80070460
+
+void  StickRead(s32 channel, f32* x, f32* y);                    // 0x80147704
+
+u32   ExperimentSound_IsPlaying(void* owner, u32 id);                          // 0x80070D88
+
+u8*   BrainToss_ActivateFreeChunk(u8* mgr, s32 type);                            // 0x8007F900
+
+void  BrainChunk_SetupTossTo(u8* obj, f32* v);                              // 0x80082120
+
+s32   BrainTarget_ClassifyRing(u8* self, f32* pos);                           // 0x80083930
+
+void  BrainTargetGetMouthPos(f32* out, u8* ctx);                            // 0x80084D3C
+
+extern f32  lbl_803465B0[];       // 0x803465B0
+}
+
+// Finds the first entry of the gWorldState list (count +0x24, base +0x28, 0x20 bytes each) whose
+// first word is 0xAAE1A370; NULL if none.
+static inline u8* FindTurntableLocator(void) {
+    u8* list = *(u8**)gWorldState;
+    s32 count = *(s32*)(list + 0x24);
+    u8* base = *(u8**)(list + 0x28);
+    s32 idx = -1;
+    for (s32 i = 0; i < count; i++) {
+        if (*(u32*)(base + i * 0x20) == 0xAAE1A370u) {
+            idx = i;
+            break;
+        }
+    }
+    if (idx >= 0 && idx < *(s32*)(list + 0x24)) return base + idx * 0x20;
+    return NULL;
+}
+
+// Zone resource block for zone index idx (world block +0x1A4 array, stride gZoneResourceSize).
+static inline u8* ZoneRes(s32 idx) {
+    return *(u8**)(*(u8**)gWorldState + 0x1A4) + idx * gZoneResourceSize;
+}
+
+// Object and its record (stride 0x40) for combined index i of a zone: first the static list
+// (+0x94 entries), then the dynamic one (+0x98 entries).
+static inline void ZoneObjAt(u8* res, s32 i, u8** obj, u8** rec) {
+    s32 first = *(s32*)(res + 0x94);
+    if (i < first) {
+        *obj = ((u8**)*(u8**)(res + 0x120))[i];
+        *rec = *(u8**)(res + 0x8C) + i * 0x40;
+    } else {
+        s32 j = i - first;
+        *obj = ((u8**)*(u8**)(res + 0x12C))[j];
+        *rec = *(u8**)(res + 0x90) + j * 0x40;
+    }
+}
+
+// Finds the world locator with the given hash (records of 0x20 bytes at +0x28), or NULL.
+static u8* FindLocator(u32 hash) {
+    u8* data = *(u8**)gWorldState;
+    u32 n = *(u32*)(data + 0x24);
+    s32 found = -1;
+    for (u32 i = 0; i < n; i++) {
+        if (*(u32*)(*(u8**)(data + 0x28) + i * 0x20) == hash) {
+            found = (s32)i;
+            break;
+        }
+    }
+    if (found >= 0 && found < *(s32*)(data + 0x24)) return *(u8**)(data + 0x28) + found * 0x20;
+    return NULL;
+}
+
+// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
+static inline f32 SqrtPos(f32 x) {
+    return x > 0.0f ? sqrtf(x) : 0.0f;  // original: frsqrte with two Newton steps
+}
+
+static inline f32 Clamp1(f32 v) {
+    if (v < -1.0f) return -1.0f;
+    if (v > 1.0f) return 1.0f;
+    return v;
+}
+
+static inline void MarkMoved(u8* def) {
+    *(u32*)(def + 0x20) |= 0x8000;
+    *(u32*)(def + 0x20) |= 0x10000000;
+    *(u32*)(def + 0x20) |= 0x4000;
+    *(u32*)(def + 0x20) |= 0x10000000;
+}
+
+// Turn angle (in half turns, 2 +/- acos of the heading) the head faces when moving from `pos` along the
+// path locator's vertical axis; `pos` is the new position, `loc` the locator record.
+static f32 HeadFacingAngle(const f32* pos, const u8* loc) {
+    f32 ax = pos[0] - *(const f32*)(loc + 0x8);
+    f32 ay = pos[1] - *(const f32*)(loc + 0xC);
+    f32 az = 0.0f;
+    f32 bx = 0.0f, by = 1.0f, bz = 0.0f;   // reference direction: +Y
+    f32 dot = (bz * az) + ((bx * ax) + (by * ay));
+    f32 lenB = SqrtPos((bz * bz) + ((bx * bx) + (by * by)));
+    f32 lenA = SqrtPos((az * az) + ((ax * ax) + (ay * ay)));
+    f32 prod = lenB * lenA;
+    f32 angle = 0.0f;
+    if (!(prod <= 0.0f)) {
+        f32 c = dot / prod;
+        c = Clamp1(Clamp1(c));
+        angle = 0.63661975f * (f32)fn_8033F1F4((f64)c);
+    }
+    if (pos[0] < 0.0f) return 2.0f + angle;
+    return 2.0f - angle;
+}
+
+// Writes the new position and facing quaternion into the object's transform and flags it as moved.
+static void ApplyHeadTransform(u8* obj, const f32* pos, f32 turn) {
+    Vec3 axis = { 0.0f, 0.0f, 1.0f };
+    Quat q;
+    QuatFromAxisAngle(&q, &axis, turn);
+    u8* def = *(u8**)(obj + 4);
+    *(f32*)(def + 0x0) = pos[0];
+    *(f32*)(def + 0x4) = pos[1];
+    *(f32*)(def + 0x8) = pos[2];
+    MarkMoved(*(u8**)(obj + 4));
+    def = *(u8**)(obj + 4);
+    *(Quat*)(def + 0xC) = q;
+    MarkMoved(*(u8**)(obj + 4));
+}
+
+// Finds the zone object whose name hash (+0x9C -> +8) equals `hash`; stores the last match in *out.
+static void FindZoneObj(u8** out, u32 hash) {
+    u8* rec = *(u8**)(*(u8**)gWorldState + 0x1A4) + (gZoneResourceSize * 2 - gZoneResourceSize);
+    for (s32 i = 0; i < *(s32*)(*(u8**)gWorldState + 4); i++) {
+        for (s32 j = 0; j < *(s32*)(rec + 0x98); j++) {
+            u8* obj = (*(u8***)(rec + 0x12C))[j];
+            u8* nm = *(u8**)(obj + 0x9C);
+            u32 h = nm != NULL ? *(u32*)(nm + 8) : 0;
+            if (h == hash) *out = obj;
+        }
+    }
+}
+
+extern "C" {
+// 0x80022610
+// Records the final challenge score: shows the battle result, then, if the challenge flag is set
+// in the world and the save has a reward slot, stores the challenge id and runs the reward hook.
+void SetFinalChallengeScore(void) {
+    // The 0x14-byte battle result: +0 won, +4 and +0xC zero, +0x10 the score (never negative).
+    u8 result[0x14] = {0};
+    result[0] = lbl_805FAF9B;
+    if (gCurrentExperiment != NULL) {
+        s32 score = fn_80022608();                       // stw r3, 0x18(r1): result +0x10
+        *(s32*)(result + 0x10) = score < 0 ? 0 : score;  // bge, else stw r31 (0)
+    }
+    LabShowBattleResult(gLab, result);
+    if (result[0] != 0 && *(s32*)(*(u8**)gWorldState + 0x1E0) == 2) {
+        s32 flag = *(s32*)(*(u8**)(gGame + 0xD614) + 0xA00);
+        if (flag != 0) {
+            s32 mode = *(s32*)((u8*)gLab + 0x4C);
+            if (mode != 1 && mode != 5) {
+                // fn_800D59D4 receives the leftover r3 (the flag value loaded above).
+                fn_80219004(gLab, fn_800D59D4((u8*)(intptr_t)flag));
+            }
+            SaveRewardChallenge(gSaveSystem, (u32)*(s32*)((u8*)gLab + 0x4C));
+            ChallengeRefreshRewardScreen();
+        }
+    }
+}
+
+// 0x80025A28
+// Constructor of the skull-puzzle controller (UI_MSA_SkullPuzzle): clears state, replaces the
+// global instance (deleting the old one), finds the "ancient_puzzleA" zone object.
+u8* SkullPuzzle_Init(u8* p) {
+    Challenge_Init(p, 2, 0x0F2194DF);
+    *(void**)(p + 4) = lbl_80357408;
+    *(u8*)(p + 0x90) = 0;
+    *(s32*)(p + 0x94) = 0;
+    *(s32*)(p + 0x98) = -1;
+    *(s32*)(p + 0xB0) = 0;
+    *(s32*)(p + 0xB4) = 0;
+    *(u8*)(p + 0xB8) = 0;
+    *(u8*)(p + 0xB9) = 0;
+    *(s32*)(p + 0xBC) = 1;
+    *(s32*)(p + 0xC0) = 0;
+    *(s32*)(p + 0xC4) = 0;
+    *(s32*)(p + 0xC8) = 0;
+    ScreenspacePositionDetector_Construct(p + 0xCC, *(s32*)(gScriptCtx + 0x38));
+    if (lbl_805FAFB8 != NULL) {
+        void* o = lbl_805FAFB8;
+        (*(void (**)(void*, s32))(*(u8**)((u8*)o + 4) + 8))(o, 1);
+    }
+    lbl_805FAFB8 = p;
+    lbl_805FAFA0 = 0x7B794FF5;
+    FindZoneObj((u8**)(p + 0x94), 0x5B78F414u);  // "ancient_puzzleA"
+    *(void**)(p + 0xB0) = fn_8032F028(MemAllocSmall(0x250), (void*)fn_800259D8, NULL, 0x48, 8);
+    memset(p + 0x18C, 0, 0x50);
+    fn_80075264(p, 0x3C1);
+    *(s32*)(p + 8) = 0x14F;
+    *(s32*)(p + 0xC) = 0x150;
+    *(u32*)(p + 0x30) = 0x9DCDDE25u;
+    *(u32*)(p + 0x34) = 0x04C48F9Fu;
+    memset(p + 0x1DC, 0, 0x18);
+    memset(p + 0x1F4, 0, 0x3C);
+    return p;
+}
+
+// 0x8002671C
+void PuzzleSetCursor(s32 unused, u32 hash) {
+    // The first argument is overwritten before it is read in the original, so it is unused.
+    u8* saved = NULL;
+    u8* cur = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
+    if (cur != NULL) {
+        (*(void (**)(void*, s32))(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
+        saved = *(u8**)((u8*)lbl_805FAFB8 + 0xB4) + 0x68;
+    }
+    gCursorElementHash = hash;
+    void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
+    *(void**)((u8*)lbl_805FAFB8 + 0xB4) = el;
+    if (saved != NULL) {
+        u8* dst = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
+        *(f32*)(dst + 0x68) = *(f32*)(saved + 0x0);
+        *(f32*)(dst + 0x6C) = *(f32*)(saved + 0x4);
+        *(f32*)(dst + 0x70) = *(f32*)(saved + 0x8);
+    }
+    u8* nw = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
+    *(f32*)(nw + 0x70) = lbl_805FC99C;
+    (*(void (**)(void*, s32))(*(u8**)(nw + 0x138) + 0x2C))(nw, 0x18);
+}
+}
+
+// 0x80074D68
+void minigame_gameflow_control_pause_transition(void) { lbl_805FB131 = 1; }
+
+extern "C" {
+// 0x8007DDEC
+// Scans the second zone's flagged objects and stores the brain parts (hand, chunks, body,
+// powerup, pointer) into the slots at +0x1F4..+0x2A4, then finds the record at +0x31C.
+// The asm never reads its second (float) argument.
+void BrainToss_FindZoneObjects(u8* self, f32 unused) {
+    *(void**)(self + 0x2A4) = NULL;
+    u8* res = ZoneRes(1);
+    s32 total = *(s32*)(res + 0x94) + *(s32*)(res + 0x98);
+    for (s32 i = 0; i < total; i++) {
+        u8* obj;
+        u8* rec;
+        ZoneObjAt(ZoneRes(1), i, &obj, &rec);
+        if ((*(u32*)(rec + 0x1C) & 0x40) && obj != NULL) {
+            u8* info = *(u8**)(obj + 0x9C);
+            u32 type = (info != NULL) ? *(u32*)(info + 0x8) : 0;
+            switch (type) {
+            case kHashBrainHand: {
+                *(u8**)(self + 0x1F4) = obj;
+                *(u32*)(obj + 0x15C) |= 0x400000;
+                u8* o = *(u8**)(self + 0x1F4);
+                *(f32*)(o + 0x8) = 0.8f;
+                *(f32*)(o + 0xC) = 0.8f;
+                *(f32*)(o + 0x10) = 0.8f;
+                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x8000;
+                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x10000000;
+                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x4000;
+                *(u32*)(*(u8**)(o + 0x4) + 0x20) |= 0x10000000;
+                break;
+            }
+            case kHashBrainChunks: {
+                s32 n = *(s32*)(self + 0x298);
+                ((u8**)(self + 0x1F8))[n] = obj;
+                *(s32*)(self + 0x298) = *(s32*)(self + 0x298) + 1;
+                break;
+            }
+            case kHashBrainBody:
+                *(u8**)(self + 0x29C) = obj;
+                *(f32*)(obj + 0x8) = 1.2f;
+                *(f32*)(obj + 0xC) = 1.2f;
+                *(f32*)(obj + 0x10) = 1.2f;
+                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x8000;
+                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x4000;
+                *(u32*)(*(u8**)(obj + 0x4) + 0x20) |= 0x10000000;
+                break;
+            case kHashBrainPowerup:
+                *(u8**)(self + 0x2A0) = obj;
+                break;
+            case kHashBrainPointer:
+                *(u8**)(self + 0x2A4) = obj;
+                break;
+            }
+        }
+    }
+    for (s32 z = 0; z <= *(s32*)(*(u8**)gWorldState + 0x4); z++) {
+        u8* zr = ZoneRes(z);
+        for (s32 j = 0; j < (s32)*(u8*)(zr + 0xA4); j++) {
+            u8* rec = *(u8**)(zr + 0xA0) + j * 0x4C;
+            if (*(u32*)(rec + 0x2C) == 0x31E1E0B1u) *(u8**)(self + 0x31C) = rec;
+        }
+    }
+}
+
+// 0x8007E0DC
+// Aim-minigame setup: places the target entity (arg0+0x29C) at a world-state record xy
+// position offset by the (cos/sin-blended) aim vector times a scale, flags it dirty, then runs
+// AimMinigame_Update.
+void BrainToss_Reset(u8* arg0) {
+    ExperimentBase_Reset(arg0);
+    BrainToss_BroadcastEvent(arg0, 0xCA90298Eu);
+    f32 f324 = *(f32*)(arg0 + 0x324);
+    ExperimentHudSetCountdown(arg0, (s32)f324, f324 <= 10.0f);
+    f32 scale = lbl_803464E4[1] * *(f32*)(arg0 + 0xB4);
+    f32 c = cosf(0.0f);
+    f32 ax = *(f32*)(arg0 + 0x9C);
+    f32 ay = *(f32*)(arg0 + 0xA0);
+    f32 s = sinf(0.0f);
+    f32 bx = *(f32*)(arg0 + 0x90);
+    f32 by = *(f32*)(arg0 + 0x94);
+    f32 vx = bx * s + ax * c;
+    f32 vy = by * s + ay * c;
+
+    // find the world-state record with hash 0xAAE1A370
+    u8* ws = *(u8**)gWorldState;
+    u32 count = *(u32*)(ws + 0x24);
+    s32 idx = -1;
+    for (u32 i = 0; i < count; i++) {
+        if (*(u32*)(*(u8**)(ws + 0x28) + i * 0x20) == 0xAAE1A370u) {
+            idx = (s32)i;
+            break;
+        }
+    }
+    u8* rec;
+    if (idx >= 0 && idx < *(s32*)(ws + 0x24)) rec = *(u8**)(ws + 0x28) + idx * 0x20;
+    else rec = 0;
+
+    u8* tgt = *(u8**)(arg0 + 0x29C);
+    u8* ent = *(u8**)(tgt + 0x4);
+    *(f32*)(ent + 0x0) = *(f32*)(rec + 0x8) - vx * scale;
+    *(f32*)(ent + 0x4) = *(f32*)(rec + 0xC) - vy * scale;
+    *(f32*)(ent + 0x8) = 0.0f;
+    *(u32*)(*(u8**)(tgt + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(tgt + 0x4) + 0x20) |= 0x10000000;
+    *(u32*)(*(u8**)(tgt + 0x4) + 0x20) |= 0x4000;
+    *(u32*)(*(u8**)(tgt + 0x4) + 0x20) |= 0x10000000;
+    AimMinigame_Update(arg0);
+}
+
+// 0x8007EB58
+// Reads the stick (squared, keeping sign), eases the value at +0xB8 toward it by at most 1 per
+// call, plays/stops the turning sounds, turns the angle at +0xA8 within its limits and hands the
+// selected slot index over to the experiment object (+0x1F4). The second argument is unused.
+void BrainToss_UpdateTurntable(u8* arg0, f32 /*unused dt*/) {
+    f32 sy = 0.0f;
+    f32 sx = 0.0f;
+    StickRead(*(s32*)(gScriptCtx + 0x38) * 16 + 0xE, &sx, &sy);
+    f32 sign = 0.0f;
+    if (sx != 0.0f) {
+        if (sx < 0.0f) sign = -1.0f;
+        else sign = 1.0f;
+    }
+    f32 target = sx * (sx * sign);
+    sx = target;
+    f32 cur = *(f32*)(arg0 + 0xB8);
+    if (cur < target) {
+        f32 n = 1.0f + cur;
+        f32 r;
+        if (n < cur) r = cur;
+        else if (n > target) r = target;
+        else r = n;
+        *(f32*)(arg0 + 0xB8) = r;
+    } else if (cur > target) {
+        f32 n = cur - 1.0f;
+        f32 r;
+        if (n < target) {
+            r = target;
+        } else {
+            if (n > cur) n = cur;
+            r = n;
+        }
+        *(f32*)(arg0 + 0xB8) = r;
+    }
+    if (0.0f != *(f32*)(arg0 + 0xB8)) {
+        void* owner = *(void**)(arg0 + 0x1F4);
+        if (0.0f == cur) {
+            PlayExperimentSound(owner, 0x867F5E9Fu, 1);
+        } else if (ExperimentSound_IsPlaying(owner, 0x867F5E9Fu) == 0 && *(u8*)(arg0 + 0x394) == 0) {
+            PlayExperimentSound(owner, 0x8BF23844u, 1);
+            *(u8*)(arg0 + 0x394) = 1;
+        }
+        f32 lo = -*(f32*)(arg0 + 0xB0);
+        f32 hi = 0.35f + *(f32*)(arg0 + 0xAC);
+        f32 ang = *(f32*)(arg0 + 0xA8) + 0.017453292f * (-*(f32*)(arg0 + 0xB8) * *(f32*)(arg0 + 0xC4));
+        f32 r;
+        if (lo < hi) {
+            if (ang < lo) r = lo;
+            else if (ang > hi) r = hi;
+            else r = ang;
+        } else {
+            if (ang < hi) r = hi;
+            else if (ang > lo) r = lo;
+            else r = ang;
+        }
+        *(f32*)(arg0 + 0xA8) = r;
+    } else if (0.0f != cur) {
+        *(u8*)(arg0 + 0x394) = 0;
+        StopExperimentSound(*(void**)(arg0 + 0x1F4), 0x8BF23844u);
+        PlayExperimentSound(*(void**)(arg0 + 0x1F4), 0x97FDFC6Fu, 1);
+    }
+    u8 held = *(u8*)(arg0 + 0x1C0);
+    if (held != 0 && *(u8*)(arg0 + 0x1EC) == 0) {
+        u8* exp = *(u8**)(arg0 + 0x1F4);
+        if (*(void**)(exp + 0x264) != NULL) *(s32*)(exp + 0x268) = 0;
+    }
+    if (*(u8*)(arg0 + 0x158) != 0) {
+        f32 f = *(f32*)(arg0 + 0x15C);
+        if (f > 0.0f) *(f32*)(arg0 + 0xD0) = f;
+    }
+    if (*(u8*)(arg0 + 0x158) != 0) {
+        if (*(void**)(*(u8**)(arg0 + 0x1F4) + 0x264) != NULL) {
+            s32 idx;
+            if (*(u8*)(arg0 + 0xC0) != 0) {
+                u8* sub = *(u8**)(arg0 + 0x29C);
+                idx = BrainTarget_ClassifyRing(sub, *(f32**)(sub + 0x4));
+            } else {
+                idx = *(s32*)(arg0 + 0x170);
+            }
+            u8* exp = *(u8**)(arg0 + 0x1F4);
+            s32 state = idx + 1;
+            *(s32*)(exp + 0x268) = state;
+            u8* other = *(u8**)(exp + 0x264);
+            if (other != NULL && state > 0) {
+                *(f32*)(other + 0x2B0) = lbl_803464F0[idx];
+            }
+        }
+    } else if (*(u8*)(arg0 + 0x1EC) != 0 && held == 0) {
+        *(s32*)(*(u8**)(arg0 + 0x1F4) + 0x268) = -1;
+    }
+    *(u8*)(arg0 + 0x1EC) = held;
+}
+
+// 0x80081004
+// Computes a target position at the turntable locator, offset backwards along a direction that is
+// blended between the vectors at +0x9C (cos) and +0x90 (sin) of obj by the angle t, scaled by
+// table[idx] * obj[+0xB4]. Writes (x, y, 0) to out.
+void BrainToss_GetRingPoint(u8* out, u8* obj, s32 idx, f32 t) {
+    *(f32*)(out + 0x8) = 0.0f;
+    f32 dist = lbl_803464E4[idx] * *(f32*)(obj + 0xB4);
+    *(f32*)(out + 0x4) = 0.0f;
+    *(f32*)(out + 0x0) = 0.0f;
+    f32 c = cosf(kHalfPi * (kTwoOverPi * t));
+    f32 cx = *(f32*)(obj + 0x9C) * c;
+    f32 cy = *(f32*)(obj + 0xA0) * c;
+    f32 cz = *(f32*)(obj + 0xA4) * c;
+    f32 s = sinf(kHalfPi * (kTwoOverPi * t));
+    f32 dx = *(f32*)(obj + 0x90) * s + cx;
+    f32 dy = *(f32*)(obj + 0x94) * s + cy;
+    f32 dz = *(f32*)(obj + 0x98) * s + cz;
+    u8* loc = FindTurntableLocator();
+    f32 px = dx * dist;
+    f32 py = dy * dist;
+    f32 pz = dz * dist;
+    f32 ox = *(f32*)(loc + 0x8) - px;
+    f32 oy = *(f32*)(loc + 0xC) - py;
+    f32 oz = *(f32*)(loc + 0x10) - pz;
+    *(f32*)(out + 0x8) = oz;
+    *(f32*)(out + 0x0) = ox;
+    *(f32*)(out + 0x4) = oy;
+    *(f32*)(out + 0x8) = 0.0f;
+}
+
+// 0x80081210
+// Angle (scaled by 2/pi * pi/2) of the vector from p to the turntable locator, measured with the
+// two axes at +0x90 and +0x9C of obj.
+f32 BrainToss_GetAngleTo(u8* obj, u8* p) {
+    u8* loc = FindTurntableLocator();
+    f32 dx = *(f32*)(loc + 0x8) - *(f32*)(p + 0x0);
+    f32 ax = *(f32*)(obj + 0x90);
+    f32 ay = *(f32*)(obj + 0x94);
+    f32 dy = *(f32*)(loc + 0xC) - *(f32*)(p + 0x4);
+    f32 bx = *(f32*)(obj + 0x9C);
+    f32 by = *(f32*)(obj + 0xA0);
+    f32 az = *(f32*)(obj + 0x98);
+    f32 bz = *(f32*)(obj + 0xA4);
+    f32 dz = *(f32*)(loc + 0x10) - *(f32*)(p + 0x8);
+    f32 ang = fn_8033F1FC(dz * az + (dx * ax + dy * ay), dz * bz + (dx * bx + dy * by));
+    return kHalfPi * (kTwoOverPi * ang);
+}
+
+// 0x80081674
+// When the spawn timer (+0x38C) runs out, re-arms it and launches a prop: activates it at the
+// spawn point, sends it the launch event and gives it a random kick direction (unit vector in
+// the XY plane, scaled by 10).
+void BrainToss_UpdateChunkSpawner(u8* arg0, f32 dt) {
+    f32 pos[3];
+    f32 rnd[3];
+    f32 dir[3];
+    f32 kick[3];
+    ScopedLock lock;
+
+    f32 t = *(f32*)(arg0 + 0x38C) - dt;
+    *(f32*)(arg0 + 0x38C) = t;
+    if (!(t <= 0.0f)) return;
+    f32 div = lbl_80346590[Experiment_GetGrade(arg0)];
+    *(f32*)(arg0 + 0x38C) = lbl_803465B0[Experiment_GetGrade(NULL)] / div;
+    u8* o = BrainToss_ActivateFreeChunk(arg0, 0);
+    if (o == NULL) return;
+    ActivateProp(o);
+    BrainTargetGetMouthPos(pos, *(u8**)(arg0 + 0x29C));
+    PlaceProp(o, pos[0], pos[1], pos[2]);
+    *(f32*)(o + 0x280) = pos[0];
+    *(f32*)(o + 0x284) = pos[1];
+    *(f32*)(o + 0x288) = pos[2];
+    *(f32*)(o + 0x274) = 0.0f;
+    *(f32*)(o + 0x278) = 0.6f;
+    *(f32*)(o + 0x2B0) = lbl_803464F0[0];
+    ScopedLockCtor(&lock);
+    (*(SetFlagFn*)(*(u8**)o + 0x14))(o, 1);
+    ScopedLockDtor(&lock, -1);
+    *(s32*)(o + 0x2B8) = 0;
+    EventSend(gEventMgr, o, NULL, 0x6A19C907u, 0, 0, 1, 0);
+    f32 ry = -1.0f + 2.0f * (kU32ToUnit * (f32)RandomU32());
+    f32 rx = -1.0f + 2.0f * (kU32ToUnit * (f32)RandomU32());
+    rnd[1] = ry;
+    rnd[2] = 0.0f;
+    rnd[0] = rx;
+    f32 lenSq = 0.0f * 0.0f + (rx * rx + ry * ry);
+    if (lenSq == 0.0f) {
+        dir[0] = 0.0f;
+        dir[1] = 0.0f;
+        dir[2] = 0.0f;
+    } else {
+        f32 inv = 1.0f / sqrtf(lenSq);
+        dir[0] = rx * inv;
+        dir[1] = ry * inv;
+        dir[2] = 0.0f * inv;
+    }
+    f32 kx = dir[0] * 10.0f;
+    f32 ky = dir[1] * 10.0f;
+    dir[0] = kx;
+    dir[1] = ky;
+    dir[2] *= 10.0f;
+    kick[0] = pos[0] + kx;
+    kick[1] = pos[1] + ky;
+    kick[2] = 0.0f;
+    BrainChunk_SetupTossTo(o, kick);
+}
+
+// 0x80081F04
+// Sets up a toss: precomputes the launch velocity (+0x298..) from start (+0x280) to end (+0x28C)
+// over time +0x278 under gravity, solves the quadratic for the flight time stored at +0x27C.
+void BrainChunk_SetupToss(u8* obj) {
+    ScopedLock lock;
+    ScopedLockCtor(&lock);
+    (*(SetFlagFn*)(*(u8**)obj + 0x14))(obj, 1);
+    ScopedLockDtor(&lock, -1);
+    f32 half = 0.5f;
+    f32 zero = 0.0f;
+    f32 speed = *(f32*)(obj + 0x2B0);
+    f32 dur = *(f32*)(obj + 0x278);
+    f32 half_speed = half * speed;
+    *(f32*)(obj + 0x274) = zero;
+    *(f32*)(obj + 0x270) = *(f32*)(gWorldState + 0x8);
+    *(s32*)(obj + 0x2B8) = 0;
+    f32 invDur = 1.0f / dur;
+    f32 sy0 = *(f32*)(obj + 0x288);
+    half_speed = half_speed * dur;
+    f32 k = dur * half_speed;
+    f32 sx0 = *(f32*)(obj + 0x280);
+    f32 sy1 = *(f32*)(obj + 0x284);
+    f32 gx = gBrainChunkGravity[0] * k;
+    f32 gy = gBrainChunkGravity[1] * k;
+    f32 gz = gBrainChunkGravity[2] * k;
+    f32 z0 = sy0 - zero;
+    f32 ex = *(f32*)(obj + 0x28C);
+    f32 ey = *(f32*)(obj + 0x290);
+    f32 ez = *(f32*)(obj + 0x294);
+    f32 py = gy + sy1;
+    f32 px = gx + sx0;
+    f32 s2 = *(f32*)(obj + 0x2B0);
+    f32 pz = gz + sy0;
+    f32 ddx = ex - px;
+    f32 ddy = ey - py;
+    f32 vx = ddx * invDur;
+    f32 ddz = ez - pz;
+    f32 vy = ddy * invDur;
+    f32 vz = ddz * invDur;
+    *(f32*)(obj + 0x298) = vx;
+    *(f32*)(obj + 0x29C) = vy;
+    *(f32*)(obj + 0x2A0) = vz;
+    f32 a = s2 * (half * gBrainChunkGravity[2]);
+    f32 disc = vz * vz - 4.0f * a * z0;
+    f32 root = SqrtGuard(disc);
+    f32 nb = -vz;
+    f32 den = 2.0f * a;
+    f32 t1 = (nb + root) / den;
+    f32 t2 = (nb - root) / den;
+    if (t1 <= t2) t1 = t2;
+    *(f32*)(obj + 0x27C) = t1;
+    *(f32*)(obj + 0x2A4) = zero;
+    *(f32*)(obj + 0x2A8) = zero;
+    *(f32*)(obj + 0x2AC) = 20.0f;
+}
+
+// 0x800822A8
+// Resets arg0's timers (+0x274, +0x2B8), sets +0x270 from the world global, and copies
+// the fifteen floats at +0x278..+0x2B0 from arg1.
+void BrainChunk_CopyTossFrom(u8* arg0, u8* arg1) {
+    s32 off;
+
+    *(f32*)(arg0 + 0x274) = lbl_805FD800;
+    *(f32*)(arg0 + 0x270) = *(f32*)(gWorldState + 0x8);
+    *(s32*)(arg0 + 0x2B8) = 0;
+    for (off = 0x278; off <= 0x2B0; off += 4) {
+        *(f32*)(arg0 + off) = *(f32*)(arg1 + off);
+    }
+}
+}
+
+// 0x80083444
+void BrainChunkUpdateThrow(u32 a3) {  // lint:ok the callee is fn_80082474 in the asm
+    BrainChunk_UpdateFlight((u8*)(uintptr_t)a3, 0, *(f32*)(gWorldState + 0xC));
+}
+
+extern "C" {
+// 0x8008345C
+// Bounce state update: clears the timer at +0x2B8 and runs the shared brain chunk update with dt.
+void BrainChunkUpdateBounce(u32 /*0x56*/ a0) {
+    u8* chunk = (u8*)(uintptr_t)a0;
+    *(s32*)(chunk + 0x2B8) = 0;
+    BrainChunk_UpdateFlight(chunk, 1, *(f32*)(gWorldState + 0xC));
+}
+}
+
+// Brain minigame.
+// 0x800837A8
+void BrainTargetWait(u32 a3) { *(f32*)(a3 + 0x268) = *(f32*)(a3 + 0x268) + *(f32*)(gWorldState + 12); }
+
+extern "C" {
+// 0x80083C80
+void BrainHead_GoToTrapDoorImpl(u8* arg0) {
+    u8* world = *(u8**)gWorldState;
+    s32 total = *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x94)
+              + *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x98);
+    for (s32 i = 0; i < total; i++) {
+        u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
+        s32 countA = *(s32*)(zone + 0x94);
+        u8* item;
+        u8* ent;
+        if (i < countA) {
+            item = (*(u8***)(zone + 0x120))[i];
+            ent = *(u8**)(zone + 0x8C) + i * 0x40;
+        } else {
+            item = (*(u8***)(zone + 0x12C))[i - countA];
+            ent = *(u8**)(zone + 0x90) + (i - countA) * 0x40;
+        }
+        if ((*(u32*)(ent + 0x1C) & 0x40) && item != NULL) {
+            u8* p9c = *(u8**)(item + 0x9C);
+            u32 id = (p9c != NULL) ? *(u32*)(p9c + 0x8) : 0u;
+            if ((u32)(id + 0x03CB0000u) == 0x0000E14Cu) {
+                u8* pos = *(u8**)(item + 0x4);
+                *(f32*)(arg0 + 0x274) = *(f32*)(pos + 0x0);
+                *(f32*)(arg0 + 0x278) = *(f32*)(pos + 0x4);
+                *(f32*)(arg0 + 0x27C) = 0.0f;
+                return;
+            }
+        }
+    }
+}
+
+// 0x800840C4
+// Script callback BrainHeadMove: steps the head toward its target (+0x274) at a speed that scales with the
+// head's damage (difficulty tables lbl_80346670/80/90), faces it away from the path locator and updates
+// the attached object's (virtual slot +0x10) scale field from the speed.
+void BrainHeadMove(u32 /*0x58*/ a0) {
+    u8* obj = (u8*)(uintptr_t)a0;
+    u8* def = *(u8**)(obj + 4);
+    f32 dx = *(f32*)(obj + 0x274) - *(f32*)(def + 0x0);
+    f32 dy = *(f32*)(obj + 0x278) - *(f32*)(def + 0x4);
+    f32 dz = *(f32*)(obj + 0x27C) - *(f32*)(def + 0x8);
+    f32 dt = *(f32*)(gWorldState + 0xC);
+    f32 len = SqrtPos((dz * dz) + ((dx * dx) + (dy * dy)));
+    f32 dir[3];
+    dir[0] = dx / len;
+    dir[1] = dy / len;
+    dir[2] = dz / len;
+    f32 slow = lbl_80346670[Experiment_GetGrade(NULL)];
+    f32 speed = lbl_80346680[Experiment_GetGrade(NULL)];
+    s32 hp = *(s32*)(*(u8**)(obj + 0x264) + 0x334);
+    s32 cnt = lbl_80346690[Experiment_GetGrade(NULL)];
+    s32 n = cnt;
+    if (hp < cnt) n = hp;
+    if (cnt > 0) {
+        speed = slow + ((f32)n * ((speed - slow) / (f32)cnt));
+    }
+    f32 stepLen = speed * dt;
+    if (!(stepLen < len)) stepLen = len;
+    f32 mv[3];
+    mv[0] = dir[0] * stepLen;
+    mv[1] = dir[1] * stepLen;
+    mv[2] = dir[2] * stepLen;
+    def = *(u8**)(obj + 4);
+    f32 pos[3];
+    pos[0] = *(f32*)(def + 0x0) + mv[0];
+    pos[1] = *(f32*)(def + 0x4) + mv[1];
+    pos[2] = *(f32*)(def + 0x8) + mv[2];
+    u8* loc = FindLocator(kLocatorHeadPath);
+    f32 turn = HeadFacingAngle(pos, loc);
+    ApplyHeadTransform(obj, pos, turn);
+    f32 base = lbl_80346670[0];
+    typedef u8* (*VFn)(u8*);
+    u8* attached = (*(VFn*)(*(u8**)obj + 0x10))(obj);
+    if (attached != NULL) {
+        *(f32*)(attached + 0xB0) = *(f32*)(obj + 0x288) * (speed / base);
+    }
+}
+
+// 0x80084768
+// Script callback BrainHeadCrazyWalk: moves the head along a sine-shaped offset (amplitude from the
+// difficulty table, period lbl_803466D0) for one frame step, turns it to face away from the path
+// locator and returns 1 while the walk is running; at the end of the period resets the phase and returns 0.
+u32 /*0x06*/ BrainHeadCrazyWalk(u32 /*0x58*/ a0) {
+    u8* obj = (u8*)(uintptr_t)a0;
+    f32 dt = *(f32*)(gWorldState + 0xC);
+    f32 period = lbl_803466D0[Experiment_GetGrade(NULL)];
+    f32 amp[3];
+    amp[0] = 0.0f;
+    amp[1] = 0.0f;
+    amp[2] = 0.0f;
+    amp[0] = lbl_803466C0[Experiment_GetGrade(NULL)];
+    f32 s1 = (f32)sinf(1.5707964f * (0.63661975f * (6.2831855f * (*(f32*)(obj + 0x268) / period))));
+    f32 phase = *(f32*)(obj + 0x268) + dt;
+    f32 d1[3];
+    d1[0] = amp[0] * s1;
+    d1[1] = amp[1] * s1;
+    d1[2] = amp[2] * s1;
+    *(f32*)(obj + 0x268) = phase;
+    f32 s2 = (f32)sinf(1.5707964f * (0.63661975f * (6.2831855f * (phase / period))));
+    f32 d2[3];
+    d2[0] = amp[0] * s2;
+    d2[1] = amp[1] * s2;
+    d2[2] = amp[2] * s2;
+    f32 step[3];
+    step[0] = d2[0] - d1[0];
+    step[1] = d2[1] - d1[1];
+    step[2] = d2[2] - d1[2];
+    u8* def = *(u8**)(obj + 4);
+    f32 pos[3];
+    pos[0] = *(f32*)(def + 0x0) + step[0];
+    pos[1] = *(f32*)(def + 0x4) + step[1];
+    pos[2] = *(f32*)(def + 0x8) + step[2];
+    u8* loc = FindLocator(kLocatorHeadPath);
+    f32 turn = HeadFacingAngle(pos, loc);
+    ApplyHeadTransform(obj, pos, turn);
+    if (*(f32*)(obj + 0x268) >= period) {
+        *(f32*)(obj + 0x268) = 0.0f;
+        return 0;
+    }
+    return 1;
+}
+}

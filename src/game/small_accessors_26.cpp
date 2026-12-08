@@ -3,8 +3,6 @@
 // passed in as an address (the Win32 build's pointers are 32-bit). Stores run in the PowerPC order.
 #include "types.h"
 
-extern f32 lbl_805FC8C8;
-
 extern f32 lbl_805FD6C4;
 extern f32 lbl_805FD6F0;
 
@@ -15,84 +13,6 @@ extern f32 lbl_805FEC50;
 extern f32 lbl_805FF630;
 extern f32 lbl_806003F0;
 extern f32 lbl_805FFFD0;
-
-// 0x800204BC
-extern "C" void InputStageReleaseAll_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x50) = t0;
-}
-
-// 0x80020794
-extern "C" void InputStagePressAll_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x50) = t0;
-}
-
-// 0x800208A0
-extern "C" void InputStageAlternate_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(s32*)(a3 + 0x50) = -1;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x54) = t0;
-    *(f32*)(a3 + 0x58) = t0;
-}
-
-// 0x80020A40
-extern "C" void InputStageRotateA_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(s32*)(a3 + 0x50) = -1;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x54) = t0;
-    *(f32*)(a3 + 0x58) = t0;
-    *(f32*)(a3 + 0x5c) = t0;
-}
-
-// 0x80020D64
-extern "C" void InputStageRotateB_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(s32*)(a3 + 0x50) = -1;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x54) = t0;
-    *(f32*)(a3 + 0x58) = t0;
-    *(f32*)(a3 + 0x5c) = t0;
-}
-
-// 0x80021168
-extern "C" void InputStageAnyRelease_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x5c) = t0;
-    *(f32*)(a3 + 0x58) = t0;
-    *(f32*)(a3 + 0x54) = t0;
-    *(f32*)(a3 + 0x50) = t0;
-}
-
-// 0x8002127C
-extern "C" void InputStageAnyPress_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x5c) = t0;
-    *(f32*)(a3 + 0x58) = t0;
-    *(f32*)(a3 + 0x54) = t0;
-    *(f32*)(a3 + 0x50) = t0;
-}
-
-// 0x80021390
-extern "C" void InputStageToggle_ClearOutput(u8* a3) {
-    f32 t0 = lbl_805FC8C8;
-    *(f32*)(a3 + 0x4) = t0;
-    *(f32*)(a3 + 0x0) = t0;
-    *(f32*)(a3 + 0x50) = t0;
-}
 
 // 0x8007A394
 extern "C" void fn_8007A394(u8* a3) {

@@ -1729,3 +1729,38 @@ extern "C" void* AlertGetScreenSets(void) { return gScreenSets; }
 BOOL MatchupTimerIsUp(void) {
     return StatusFlags_Test(0x2000);
 }
+
+extern "C" {
+void  LimbRelease(u8* p);                                        // 0x8003DCE0
+
+void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
+
+void  OwnedMonster_Reset(u8* p);                                        // 0x8020EDAC
+}
+
+extern "C" {
+// 0x8013E2DC
+// Frees the five entries of both entry tables (table pointers at +0xC50), then resets the tables.
+void Matchup_FreeMonsterEntries(void) {
+    s32 i;
+
+    if (sMatchupRemoteData != NULL) {
+        for (i = 0; i < 5; i++) {
+            u8* elem = *(u8**)(sMatchupRemoteData + 0xC50 + i * 4);
+            CharacterSetLimb(sMatchupRemoteData, i, NULL);
+            LimbRelease(elem);
+        }
+        sMatchupRemoteData = NULL;
+    }
+    *(s32*)lbl_805FB3C4 = 0;
+    if (lbl_805FB3CC != NULL) {
+        for (i = 0; i < 5; i++) {
+            u8* elem = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
+            CharacterSetLimb(lbl_805FB3CC, i, NULL);
+            LimbRelease(elem);
+        }
+        lbl_805FB3CC = NULL;
+    }
+    OwnedMonster_Reset(lbl_803F20C4);
+}
+}

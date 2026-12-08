@@ -9,10 +9,6 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-extern u8 lbl_805FB1A1;        // 0x805FB1A1 (camera moving flag)
-extern s32 gSaveContinueSlot;        // 0x805FB2CC (continue slot)
-extern s32 gSaveCurrentSlot;        // 0x805FB2C8 (current slot)
-
 extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 // The script passes object addresses as integers (Win32 build: pointers are 32-bit).
@@ -21,21 +17,6 @@ static inline u8* Obj(u32 a) { return (u8*)(uintptr_t)a; }
 // 0x8006BB1C
 BOOL GetNumPropStates(u32 a3) {
     return (BOOL)*(s32*)(Obj(a3) + 0x1A4);
-}
-
-// 0x800F656C
-u32 IsCameraMoving(void) {
-    return (u32)*(u8*)((u8*)&lbl_805FB1A1);
-}
-
-// 0x801038B0
-s32 SaveManager_GetContinueSlot(void) {
-    return *(s32*)((u8*)&gSaveContinueSlot);
-}
-
-// 0x801038B8
-s32 SaveManager_GetCurrentSlot(void) {
-    return *(s32*)((u8*)&gSaveCurrentSlot);
 }
 
 // 0x80221E9C

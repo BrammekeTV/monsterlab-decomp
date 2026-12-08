@@ -26,32 +26,12 @@ extern const char lbl_80387380[];
 
 extern u8 lbl_80556A98[];
 extern u8 lbl_80556AE0[];
-extern s32 lbl_805FAFC8;   // s32 word
 
 extern u8 gDanceObject[];   // pointer slot
 
 }
 
 extern "C" {
-
-// 0x8002A814
-// Advances the cycle counter at +0x10C and wraps it, then refreshes the current slot at +0x110.
-void BugCatchCurvedTarget_AdvanceCycle(u8* p) {
-    u8* t = *(u8**)(p + *(s32*)(p + 0x110) * 4 + 0x104);
-    (*(void (**)(u8*, s32))(*(u8**)(t + 0x138) + 0x30))(t, 2);
-
-    s32 cnt = *(s32*)(p + 0x10C);
-    *(s32*)(p + 0x10C) = cnt + 1;
-    s32 n = (*(s32 (**)(u8*, s32))(*(u8**)p + 0x14))(p, cnt);
-    if (*(s32*)(p + 0x10C) >= *(s32*)((u8*)&lbl_805FAFC8) * n) {
-        *(s32*)(p + 0x10C) = 0;
-    }
-
-    s32 idx = *(s32*)(p + 0x10C) / *(s32*)((u8*)&lbl_805FAFC8);
-    *(s32*)(p + 0x110) = idx;
-    u8* u = *(u8**)(p + idx * 4 + 0x104);
-    (*(void (**)(u8*, s32))(*(u8**)(u + 0x138) + 0x2C))(u, 2);
-}
 
 // 0x80075894
 // Deleting destructor: releases the handle at +0x6CC, tears down the lists and the array at

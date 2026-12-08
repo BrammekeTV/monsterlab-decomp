@@ -5,18 +5,12 @@
 extern "C" s32  PartGetMaxHealth(u8*);
 
 extern u8* gBugCatching;
-extern f32 lbl_805FCAAC;
+
 extern s32 lbl_805FAFD8;
 extern u8* lbl_805FAFE8;
 
-extern u8 lbl_805FB0E3;
-
 extern u8* gGameDb;
 extern "C" u8 sSirHeader[];
-
-extern s32 gIngredientSelection;
-extern u8 lbl_805FB290;
-extern u8 lbl_805FB291;
 
 extern u8 lbl_805FB41C;
 
@@ -33,16 +27,6 @@ extern "C" u8* RemoteInputGet(u8* a3, s32 a4) {
 extern "C" void ResetCounter(void) {
     *(s32*)(gBugCatching + 0xF0) = 0;
     *(s32*)(gBugCatching + 0xEC) = 0;
-}
-
-// 0x8002AA64
-extern "C" void BugCatchTarget_SetCaught(u8* a3, u8* a4) {
-    *(s32*)(a3 + 0x18) = 7;
-    if (a4 != 0) {
-        *(f32*)(a3 + 0x10) = *(f32*)(a4 + 0x10);
-        return;
-    }
-    *(f32*)(a3 + 0x10) = lbl_805FCAAC;
 }
 
 // 0x8002D538
@@ -79,9 +63,6 @@ extern "C" s32 CharacterGetPartMaxHealth(u8* a3, s32 a4) {
     return PartGetMaxHealth(part);
 }
 
-// 0x8005191C
-extern "C" u32 IsConversationPopupVisible(void) { return lbl_805FB0E3; }
-
 // 0x80052384
 extern "C" void GameDbRestorePointer(void) { gGameDb = *(u8**)(sSirHeader + 0xDC8); }
 
@@ -104,16 +85,6 @@ extern "C" void PathSetSpeed(u8* a3, f32 f1) { **(f32**)a3 = f1; }
 // World.
 // 0x800D83A8
 extern "C" s32 WorldGetPhase(u8* a3) { return *(s32*)(a3 + 0x28); }
-
-// 0x80119C58
-extern "C" s32 IngredientSelection_End(void) {
-    gIngredientSelection = -1;
-    lbl_805FB290 = 0;
-    return -1;
-}
-
-// 0x8011A034
-extern "C" u32 IngredientSelection_IsErrorTransition(void) { return lbl_805FB291; }
 
 // 0x801409FC
 extern "C" u32 MatchupIsActive(void) { return lbl_805FB41C; }

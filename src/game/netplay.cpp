@@ -2338,3 +2338,346 @@ u32 HslToColor(f32 h, f32 s, f32 l) {
     return 0xFF000000u | ((u32)(u8)(s32)b << 16) | ((u32)(u8)(s32)g << 8) | (u32)(u8)(s32)r;
 }
 }
+
+extern "C" {
+f32    fn_8033F1FC(f32 y, f32 x);                                    // 0x8033F1FC (atan2)
+
+// gamepad polling
+s32    KPADRead(s32 chan, u8* buf, s32 count);                    // 0x8027F504
+
+s32    WPADProbe(s32 chan, u32* out);                              // 0x802728A4
+
+u8*    fn_801483BC(s32 idx);                                         // 0x801483BC
+
+s32    fn_802E6528(s32* args, s32 a, s32 b, s32 c, s32 d);      // 0x802E6528, signature guessed by draft_batch
+
+extern u8   gAlertPlayer;
+
+void   NetDriver_SetServerMode(s32 flag);
+
+void   NetDriver_SetConnected(void* arg);
+
+void   fn_80220A0C(s32 a);
+
+s32    fn_802E9EE0(void);                                           // 0x802E9EE0
+
+u8     fn_802E9F3C(void);                                           // 0x802E9F3C
+
+s32    fn_802F79BC(u8 idx, u8* buf, s32 size);                      // 0x802F79BC
+
+s32    fn_8033ADCC(s32* out);                                       // 0x8033ADCC (time)
+
+extern u8   lbl_803F1068[];
+
+extern s32  lbl_805FB23C;
+}
+
+extern s32 lbl_805FB420;
+
+extern s32 lbl_805FB3E0;
+
+extern s32 lbl_805FB40C;
+
+extern s32 lbl_805FB434;
+
+// Raw bit pattern of a float.
+static inline u32 FloatBits(f32 v) {
+    u32 u;
+    memcpy(&u, &v, sizeof(u));
+    return u;
+}
+
+extern "C" {
+// 0x8013A780
+// Starts the multiplayer/online session when neither argument is set: reads each other
+// player's 0x1000-byte block, and if the stored code is below our own, seeds the RNG and posts
+// event 0x3D with a random 0-5 value; otherwise sets the alternate state.
+void NetSession_Start(s32 arg0, s32 arg1) {
+    OSLockMutex(gNetLock);
+    s32 off = 0;
+    lbl_805FB23C = 0;
+    if (arg0 == 0 && arg1 == 0) {
+        s32 i = 0;
+        while (i < fn_802E9EE0()) {
+            if (i != (s32)fn_802E9F3C()) {
+                u8* buf = lbl_803F1068 + off;
+                off += 0x1000;
+                fn_802F79BC((u8)i, buf, 0x1000);
+            }
+            i++;
+        }
+        NetDriver_SetConnected((void*)1);
+        bool start = false;
+        if ((u32)(*(s32*)&gAlertPlayerWord) != 0x40) {
+            u64 mine = fn_802FB094(gNetPlayerData);
+            u8* ent = gNetPlayerData + ((*(s32*)&gAlertPlayerWord) << 5);
+            u64 stored = ((u64)*(u32*)(ent + 0x350) << 32) | *(u32*)(ent + 0x354);
+            start = stored < mine;
+        }
+        if (start) {
+            NetDriver_SetServerMode(1);
+            srand((u32)fn_8033ADCC(NULL));
+            if (fn_801F525C() == 0) Movie_PumpPackets();
+            u8* ev = (u8*)EventPost(0x3D, NULL);
+            if (ev != NULL) {
+                lbl_805FB23C = rand() % 6;
+                *(s32*)(ev + 0x4) = lbl_805FB23C;
+            }
+            fn_80220A0C(0);
+        } else {
+            NetDriver_SetServerMode(0);
+            fn_80220A0C(1);
+        }
+    }
+    OSUnlockMutex(gNetLock);
+}
+
+// 0x8013BB68
+// Starts a matchup request under the connection lock: when the request is accepted, copies the
+// two player-data words for the matchup slot and sends them with fn_802E6528.
+void SendMatchupRequest(void) {
+    s32 args[2];
+    s32 res;
+    u8* slot;
+
+    MatchupCleanup();
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting += 1;
+    res = fn_802E9AB0(&gAlertPlayer, 1, 2, 0, (void*)NetSession_Start, 0, 0, 0);
+    if (res != 0) {
+        slot = gNetPlayerData + (gAlertPlayer << 5);
+        lbl_805FB378 = 1;
+        args[1] = *(s32*)(slot + 0x354);
+        (*(s32*)&gAlertPlayerWord) = (s32)gAlertPlayer;
+        args[0] = *(s32*)(slot + 0x350);
+        fn_802E6528(args, 8, args[1], gAlertPlayer, 1);
+    }
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
+}
+}
+
+// 0x8013BE74
+BOOL GetMultiplayerLevel(void) {
+    return lbl_805FB23C;
+}
+
+// 0x8013E2D4
+s32 WeArePostMatchupScreen(void) {
+    return lbl_805FB3E0;
+}
+
+// 0x8013E744
+void SetMyMonsterHitpoints(f32 f1) {
+    gSelectedMonsterHealth = f1;
+}
+
+// 0x8013E74C
+void SetMyMonsterEnergy(f32 f1) {
+    lbl_805FB3F4 = f1;
+}
+
+// 0x8013E754
+void SetMyMonsterAttack(f32 f1) {
+    lbl_805FB3F8 = f1;
+}
+
+// 0x8013E75C
+void SetMyMonsterDefense(f32 f1) {
+    gSelectedMonsterDefense = f1;
+}
+
+// 0x8013EC58
+void EnterScientistNameDeInit(void) {
+    lbl_805FB40C = 0;
+}
+
+// 0x8013EF6C
+BOOL MPNameInput(void) {
+    return lbl_805FB40C;
+}
+
+// 0x8013FC10
+void InitRematchFlow(void) {
+    gConnectionFlags = 0;
+}
+
+// 0x801403A0
+void DisableHomeButton(void) {
+    lbl_805FB434 = gAudioOverride;
+    gAudioOverride = 1;
+}
+
+// 0x801403B4
+void ReturnHomeButton(void) {
+    gAudioOverride = lbl_805FB434;
+}
+
+// 0x80140828
+void SetErrorType(BOOL a3) {
+    lbl_805FB420 = a3;
+}
+
+// 0x80140830
+BOOL GetErrorType(void) {
+    return lbl_805FB420;
+}
+
+// 0x80140B48
+void SetInterlabLink(BOOL a3) {
+    lbl_805FB42C = a3;
+}
+
+// 0x80140B50
+void SetMPSection(u32 a3) {
+    (*(u32*)&gCurrentScreenHash) = a3;
+}
+
+// 0x80140CC4
+void SetResponse(u32 a3) {
+    (*(u32*)&gPendingResponseId) = a3;
+}
+
+// 0x80140CCC
+BOOL GotResponse(void) {
+    return (*(u32*)&gPendingResponseId) != 0;
+}
+
+// 0x8014205C
+BOOL IsNetThreadRunning(void) {
+    if ((*(u8**)&lbl_805FB964) == 0) return 1;
+    return *(u8*)((*(u8**)&lbl_805FB964) + 0xB0) == 0;
+}
+
+// 0x80142490
+u32 IsShowingError(void) {
+    return lbl_805FB44C;
+}
+
+extern "C" {
+// 0x801479D0
+// Polls the four Wii remote channels: reads up to 16 KPAD status records per channel, pushes them
+// into the channel's history ring (0x84-byte entries), and converts the newest record into the
+// register block at gPadRegTable + 0x400 + chan * 0xB4 (button bits as 0x2000000x words, analog values
+// as float bits >> 3 with the top bit set). gPadChannelState[chan] gets the controller state
+// (0 none, 6 plain remote, 7 with nunchuk-style stick, 8 other extension).
+void Pad_PollRemotes(void) {
+    u32 words[0x840 / 4];
+    u8* buf = (u8*)words;
+
+    for (s32 chan = 0; chan < 4; chan++) {
+        s32 off = chan * 0xB4;
+        s32* state = &gPadChannelState[chan];
+        s32 n = KPADRead(chan, buf, 0x10);
+        u8* ring = fn_801483BC(chan);
+        if (ring != NULL) {
+            *(s32*)(ring + 0x14) = n;
+            for (s32 k = 0; k < n; k++) {
+                s32 cap = *(s32*)(ring + 0xC);
+                s32 head = (cap + *(s32*)(ring + 0x10) - 1) % cap;
+                *(s32*)(ring + 0x10) = head;
+                memcpy(*(u8**)(ring + 0x4) + head * 0x84, buf + (n - (k + 1)) * 0x84, 0x84);
+                *(s32*)(*(u8**)(ring + 0x8) + head * 4) = *(s32*)(ring + 0x18);
+                s32 serial = *(s32*)(ring + 0x18) + 1;
+                *(s32*)(ring + 0x18) = serial;
+                if (serial == 0) {
+                    *(s32*)(ring + 0x18) = *(s32*)(ring + 0x18) + 1;
+                }
+            }
+        }
+        s8 err = *(s8*)(buf + 0x5D);
+        if (n < 1 || err != 0) {
+            if (err == -1) {
+                memset(gPadRegTable + off + 0x400, 0, 0xB4);
+                *state = 0;
+            } else {
+                memcpy(gPadRegTable + off + 0x400, gPadRegTableSpare + off + 0x400, 0xB4);
+                u32 type = 0;
+                if (WPADProbe(0, &type) == -1) {
+                    *state = 0;
+                }
+            }
+        } else {
+            u8 ext = *(u8*)(buf + 0x5C);
+            if (ext == 1) {
+                *state = 7;
+            } else if (ext == 2) {
+                *state = 8;
+            } else if (ext == 0xFD) {
+                *state = 0;
+            } else {
+                *state = 6;
+            }
+            u32 hold = *(u32*)(buf + 0x0);
+            u8* rec = gPadRegTable + off + 0x400;
+            *(u32*)(rec + 0x00) = ((hold >> 3) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x04) = ((hold >> 2) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x08) = (hold & 1) | 0x20000000u;
+            *(u32*)(rec + 0x0C) = ((hold >> 1) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x10) = ((hold >> 11) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x14) = ((hold >> 10) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x18) = ((hold >> 15) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x1C) = ((hold >> 4) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x20) = ((hold >> 12) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x24) = ((hold >> 9) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x28) = ((hold >> 8) & 1) | 0x20000000u;
+            *(u32*)(rec + 0x2C) = (FloatBits(*(f32*)(buf + 0xC)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x30) = (FloatBits(*(f32*)(buf + 0x10)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x34) = (FloatBits(*(f32*)(buf + 0x14)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x38) = (FloatBits(*(f32*)(buf + 0x20)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x3C) = (FloatBits(*(f32*)(buf + 0x24)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x40) = (FloatBits((f32)*(s8*)(buf + 0x5E)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x44) = (FloatBits(*(f32*)(buf + 0x34)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x48) = (FloatBits(*(f32*)(buf + 0x38)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x4C) = (FloatBits(*(f32*)(buf + 0x48)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x50) = (FloatBits(*(f32*)(buf + 0x54)) >> 3) | 0x80000000u;
+            *(u32*)(rec + 0x54) = (FloatBits(*(f32*)(buf + 0x58)) >> 3) | 0x80000000u;
+            if (*state == 7) {
+                *(u32*)(rec + 0x58) = ((hold >> 13) & 1) | 0x20000000u;
+                *(u32*)(rec + 0x5C) = ((hold >> 14) & 1) | 0x20000000u;
+                f32 sy = *(f32*)(buf + 0x64);
+                f32 sx = *(f32*)(buf + 0x60);
+                f32 ang = 0.63661975f * fn_8033F1FC(sy, sx);
+                f32 len2 = sx * sx + sy * sy;
+                f32 len = (len2 <= 0.0f) ? 0.0f : sqrtf(len2);   // original: frsqrte with two Newton steps
+                u32 packed;
+                if (len < 0.2f) {
+                    packed = 0x60000000u;
+                } else {
+                    f32 t = (len - 0.2f) / 0.8f;
+                    if (t < 0.0f) {
+                        t = 0.0f;
+                    } else if (t > 1.0f) {
+                        t = 1.0f;
+                    }
+                    f32 scaled = 8191.0f * t;
+                    s32 mag;
+                    if ((s32)scaled < 0) {
+                        mag = 0;
+                    } else if ((s32)scaled > 0x1FFF) {
+                        mag = 0x1FFF;
+                    } else {
+                        mag = (s32)scaled;
+                    }
+                    f32 bias = (ang < 0.0f) ? -0.5f : 0.5f;
+                    packed = ((u32)mag << 16) | ((u32)(u16)(s32)(4096.0f * ang + bias) | 0x60000000u);
+                }
+                *(u32*)(rec + 0x60) = packed;
+                *(u32*)(rec + 0x64) = (FloatBits(*(f32*)(buf + 0x68)) >> 3) | 0x80000000u;
+                *(u32*)(rec + 0x68) = (FloatBits(*(f32*)(buf + 0x6C)) >> 3) | 0x80000000u;
+                *(u32*)(rec + 0x6C) = (FloatBits(*(f32*)(buf + 0x70)) >> 3) | 0x80000000u;
+            } else {
+                *(u32*)(rec + 0x58) = 0;
+                *(u32*)(rec + 0x5C) = 0;
+                *(u32*)(rec + 0x60) = 0;
+                *(u32*)(rec + 0x64) = 0;
+                *(u32*)(rec + 0x68) = 0;
+                *(u32*)(rec + 0x6C) = 0;
+            }
+            for (s32 o = 0x70; o <= 0xB0; o += 4) {
+                *(u32*)(rec + o) = 0;
+            }
+        }
+    }
+}
+}

@@ -1044,3 +1044,21 @@ s32 AnimSet_BindSubAnim(u8* p, u8* obj, u8* target) {
     return 0;
 }
 }
+
+extern "C" {
+// 0x801AC184
+// Finds the anim_def entry with the given handle: sums the u16 counts at +0x4 (one per group,
+// group count read through gAnimSetTable), then scans that many 0x44-byte entries at +0xC.
+u8* AnimDefFindByHandle(u8* defs, s32 handle) {
+    if (handle == 0) return NULL;
+    s32 total = 0;
+    s32 groups = *(*(s32**)&gAnimSetTable);
+    for (s32 i = 0; i < groups; i++) total += ((u16*)*(u8**)(defs + 0x4))[i];
+    for (s32 i = 0; i < total; i++) {
+        u8* entry = *(u8**)(defs + 0xC) + i * 0x44;
+        if ((u32)handle == *(u32*)(entry + 0x2C)) return entry;
+    }
+    GameLog(4, 0, "Could not locate anim_def entry with handle %s\n", FormatHashString((u32)handle));
+    return NULL;
+}
+}

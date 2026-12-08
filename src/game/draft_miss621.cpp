@@ -22,7 +22,6 @@ void   AttachedEffects_ReleaseRecord(u8* p, s32 idx);   // 0x801ECFA0
 void   SoundVoiceHandle_Release(s32 handle);   // 0x8020A398
 
 extern u8 gGame[];   // 0x803B53A0
-extern u8 gWorldState[];   // 0x803E6D00
 
 extern u8 gParticleEffectMgr[];   // effect manager
 extern u8 gEffectTable[];
@@ -30,11 +29,7 @@ extern u8 gEffectTable[];
 extern f32 lbl_805FCEF8;
 extern f32 lbl_805FD0E0;
 extern f32 lbl_805FD300;
-extern f32 lbl_805FD318;
-extern f32 lbl_805FD368;
-extern f32 lbl_805FD378;
-extern f32 lbl_805FD37C;
-extern f32 lbl_805FD3B0, lbl_805FD3B4, lbl_805FD3B8, lbl_805FD3BC;
+
 }
 
 static const u32 kHashCC70BCDE = 0xCC70BCDEu;   // no name known
@@ -113,58 +108,6 @@ void CharacterBase_Deactivate(u8* p, s32 mode) {
     if (st != -1) {
         *(u32*)(p + 0x838) |= 0x80;
         *(u32*)(inner + 0x20) |= 0x20000;
-    }
-}
-
-// 0x80059EB0
-// Per-frame tick of an effect timer: counts the countdown at +0x6D0 down by the step at +0x24, and
-// when the value at +0x7D8 is inside the open range (lbl_805FD37C, lbl_805FD378) and the countdown
-// has run out, re-arms it and picks a rate from the mode nibble at +0x748 (some modes scale it
-// from the sub-mode, mode 7 from +0x5F4). A second nibble scales the vector at +0x810. If the
-// resulting duration, relative to the world's +0x5F4, falls outside the range, virtual slot 0x50
-// (restart) is called.
-void CharacterUpdateEffectTimer(u8* p) {
-    f32 cd = *(f32*)(p + 0x6D0);
-    if (cd > lbl_805FD300) *(f32*)(p + 0x6D0) = cd - *(f32*)(p + 0x24);
-    f32 v = *(f32*)(p + 0x7D8);
-    if (!(v > lbl_805FD37C && v < lbl_805FD378)) return;
-    f32 cd2 = *(f32*)(p + 0x6D0);
-    if (!(cd2 <= lbl_805FD300)) return;
-    u32 flags = *(u32*)(p + 0x748);
-    *(f32*)(p + 0x6D0) = cd2 + lbl_805FD3B0;
-    u32 mode = (flags >> 4) & 0xF;
-    u32 sub = (flags >> 2) & 3;
-    f32 rate = lbl_805FD300;
-    switch (mode) {
-    case 1:
-    case 2:
-    case 3:
-    case 5:
-    case 6:
-        rate = lbl_805FD318 + lbl_805FD3B4 * (f32)(sub / 3);
-        break;
-    case 7:
-        rate = lbl_805FD3B8 * *(f32*)(p + 0x5F4);
-        break;
-    default:
-        break;
-    }
-    u32 scaleMode = (*(u32*)(p + 0x748) >> 12) & 0xF;
-    if (scaleMode == 1) {
-        *(f32*)(p + 0x810) = *(f32*)(p + 0x810) * lbl_805FD368;
-        *(f32*)(p + 0x814) = *(f32*)(p + 0x814) * lbl_805FD368;
-        *(f32*)(p + 0x818) = *(f32*)(p + 0x818) * lbl_805FD368;
-    } else if (scaleMode == 3) {
-        *(f32*)(p + 0x810) = *(f32*)(p + 0x810) * lbl_805FD3B0;
-        *(f32*)(p + 0x814) = *(f32*)(p + 0x814) * lbl_805FD3B0;
-        *(f32*)(p + 0x818) = *(f32*)(p + 0x818) * lbl_805FD3B0;
-    }
-    u8* world = *(u8**)(*(u8**)gWorldState + 0x8);
-    f32 dur = rate * lbl_805FD3BC * (*(f32*)(p + 0x5F4) / *(f32*)(world + 0x5F4));
-    if (!(dur > lbl_805FD37C && dur < lbl_805FD378)) {
-        typedef void (*RestartFn)(u8*, s32, s32, s32, s32);
-        // r5 is a leftover register in the original; passed as 0 here
-        (*(RestartFn*)(*(u8**)p + 0x50))(p, 0, 0, 0, 0);
     }
 }
 

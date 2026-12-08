@@ -40,8 +40,6 @@ void  fn_801C849C(u8* mgr, u8* item);                            // 0x801C849C
 void* MemAllocCounted(s32 n);                                        // 0x801D40E0
 void  Camera_BuildViewMatrix(void* cam, const f32* mtx);                    // 0x801D6A4C
 
-void* fn_801EEB20(u8* pool, u32 size);                           // 0x801EEB20
-
 void  EffectRows_FreeAllItems(void* p);                                      // 0x801ED130
 void  SoundVoiceHandle_Release(s32 handle);                                   // 0x8020A398
 
@@ -50,7 +48,7 @@ void* AudioListeners_Reset(void* v);                                      // 0x8
 extern "C" View* gMainView;          // 0x805FB75C
 
 extern u8   gParticleEffectMgr[];            // 0x8047C760 (effect manager)
-extern u8   gMainHeap[];            // 0x8047CAC0 (small-block pool)
+
 extern u8   gCameraMatrixCopy[];            // 0x8047D318 (camera matrix copy, 12 floats)
 
 extern u8   gGXCopyFilter;              // 0x805F9212 (copy filter value)
@@ -58,12 +56,6 @@ extern u32  gViewMatrixMode;              // 0x805F9614
 
 extern u8   gGXShadowFlags;              // 0x805FB50C (GX shadow flags byte)
 extern void* gCurrentCamera;             // 0x805FB5F8
-extern u32 gAllocCountHi;              // 0x805FB7B0 (alloc count, high word)
-extern u32 gAllocCountLo;              // 0x805FB7B4 (alloc count, low word)
-
-extern u32 gAllocBytesHi;              // 0x805FB7C0 (allocated bytes, high word)
-extern u32 gAllocBytesLo;              // 0x805FB7C4 (allocated bytes, low word)
-extern u8   sMemPoolObj[];            // 0x805FB7A8 (flags, second word at +4: spare pool enabled)
 
 extern void* gVoiceSfxHandle;             // 0x805FBBAC (voice SFX handle)
 
@@ -150,29 +142,6 @@ void CameraSetMatrix(void* camera, const f32 mtx[3][4]) {
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = (u32)gGXCopyFilter << 14;
-}
-
-// 0x801D41CC
-// Small-block allocator: bumps the 64-bit allocation count and byte total, then allocates from
-// the primary pool, falling back to the spare pool (pool + 0x394) when enabled.
-void* MemAllocSmall(u32 size) {
-    u32 cntLo = (u32)(*(s32*)&gAllocCountLo);
-    u32 cntHi = (u32)(*(s32*)&gAllocCountHi);
-    u32 newCntLo = cntLo + 1;
-    u32 newCntHi = cntHi + (newCntLo < cntLo ? 1u : 0u);
-    u32 byteLo = (u32)(*(s32*)&gAllocBytesLo);
-    u32 byteHi = (u32)(*(s32*)&gAllocBytesHi);
-    u32 newByteLo = byteLo + size;
-    u32 newByteHi = byteHi + (newByteLo < byteLo ? 1u : 0u);
-    (*(s32*)&gAllocCountLo) = (s32)newCntLo;
-    (*(s32*)&gAllocCountHi) = (s32)newCntHi;
-    (*(s32*)&gAllocBytesLo) = (s32)newByteLo;
-    (*(s32*)&gAllocBytesHi) = (s32)newByteHi;
-    void* p = fn_801EEB20(gMainHeap, size);
-    if (p == NULL && *(s32*)(sMemPoolObj + 4) != 0) {
-        p = fn_801EEB20(gMainHeap + 0x394, size);
-    }
-    return p;
 }
 
 // 0x8006BB3C

@@ -5,8 +5,6 @@
 
 extern u8 lbl_805FB131;
 
-extern u8  lbl_805FB2A8;
-
 extern u8  lbl_805FB444;
 extern s32 gViewportWidth;
 extern s32 gViewportHeight;
@@ -30,9 +28,6 @@ extern "C" u8  gSysExitEnabled[];
 
 // 0x80074D50
 extern "C" u32 fn_80074D50(void) { return ((u8*)&lbl_805FB131)[0]; }
-
-// 0x8011CD10
-extern "C" u32 BadgesBook_IsTextureAsyncLoaded(void) { return lbl_805FB2A8; }
 
 // 0x80142468
 extern "C" u32 fn_80142468(void) { return lbl_805FB444; }

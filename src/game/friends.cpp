@@ -505,3 +505,167 @@ void FriendList_Scroll(s32 arg0) {
 void FriendsListSendAccept(void) {  // lint:ok callers ignore the result of EventPost
     EventPost(0x38, 0);
 }
+
+#include "engine/math.h"
+#include "game/part.h"
+
+struct StringTable;
+
+extern "C++" StringTable* gStringTable;       // 0x805FB910
+
+extern "C" {
+s32 DWC_IsBuddyFriendData(u8* rec);                                             // 0x802FA554
+
+s32 DWC_IsValidFriendData(u8* rec);                                             // 0x802FABA4
+
+extern u8 lbl_80375C48[];                    // 0x80375C48
+
+extern const char gEmptyString[];            // 0x805F8200 (empty string)
+
+extern const char lbl_805F9068[];            // 0x805F9068
+
+void  GetFriendStatusString(s32 a, s32 b);                                     // 0x8013A0A4 (callback)
+
+void  NetPlayerRecord_Clear(s32 a);                                            // 0x8013A654 (callback)
+
+void  fn_8013A6F4(s32 a, s32 b);                                     // 0x8013A6F4 (callback)
+
+BOOL  StatusFlags_Test(s32 flags);                                        // 0x801F56FC
+
+void  StatusFlags_Clear(s32 flags);                                        // 0x801F5714
+
+void  fn_802E65C0(u8* rec);                                          // 0x802E65C0 (clears a 12-byte friend record)
+
+s32   fn_802E99C4(s32 a, void* cb1, s32 b, void* cb2, s32 c, void* cb3, s32 d);  // 0x802E99C4
+
+extern s32  gInvitedFriendCodeHi;           // 0x805FB388 (invited code, high word)
+
+extern s32  gInvitedFriendCodeLo;           // 0x805FB38C (invited code, low word)
+}
+
+extern "C" {
+// 0x8013ABDC
+// Deletes the selected friend: clears its record and name, saves the options, re-sorts the list
+// and, when a pending invite (+0x800 flag) is no longer from any listed friend, cancels it.
+void FriendListDelete(void) {
+    OSLockMutex(gConnectionLock);
+    u32 slot = gFriendDisplayOrder[gFriendListIndex + gFriendListScrollOffset];
+    gConnectionNesting = gConnectionNesting + 1;
+
+    u8* e = gNetPlayerData + slot * 0x20;
+    *(u8*)(e + 0x340) = 0;
+    *(u32*)(e + 0x354) = 0;
+    *(u32*)(e + 0x350) = 0;
+    *(u32*)(e + 0x35C) = 0;
+    *(u32*)(e + 0x358) = 0;
+    gFriendSlotFlags[slot] = 0;
+    fn_802E65C0(gNetPlayerData + slot * 0xC + 0x40);
+    SaveManager_SaveOptions();
+    fn_802E99C4(0, (void*)fn_8013A6F4, 0, (void*)GetFriendStatusString, 0, (void*)NetPlayerRecord_Clear, 0);
+    FriendListSort(gFriendListSortMode);
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
+
+    if (StatusFlags_Test(0x800) != 0) {
+        u64 invited = ((u64)(u32)gInvitedFriendCodeHi << 32) | (u32)gInvitedFriendCodeLo;
+        bool found = false;
+        for (s32 i = 0; i < 64; i++) {
+            u64 c = ReadCode(gNetPlayerData + i * 0x20 + 0x340);
+            if (c != 0 && c == invited) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            StatusFlags_Clear(0x800);
+            gInvitedFriendCodeLo = 0;
+            gInvitedFriendCodeHi = 0;
+            MatchupCleanup();
+        }
+    }
+    GameFlowSignal((s32)0x30B41BCAu, 0, 0);
+}
+
+// 0x8013AFF0
+// Refreshes the four lab-select slot widgets: for each slot whose dirty flag is set, clears it
+// and shows/hides the child widgets and texts according to the slot's save state.
+void FriendList_RefreshSlots(void) {
+    typedef void (*WidgetFn)(void*, s32);
+    u8* set = *(u8**)((u8*)gScreenSets + 0x88);
+    if (set == NULL) return;
+    u8* page = (u8*)ScreenSetFindWidget(set, 0x9DE0B3FEu);
+    if (page == NULL) return;
+    for (s32 i = 0; i < 4; i++) {
+        s32 slot = (s32)gFriendDisplayOrder[gFriendListIndex + i];
+        u32 flags = gFriendSlotFlags[slot];
+        if (!(flags & 1)) continue;
+        gFriendSlotFlags[slot] = flags & ~1u;
+        u8* w0 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x48 + i * 4));
+        u8* w1 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x58 + i * 4));
+        u8* w2 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x68 + i * 4));
+        u8* w3 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x78 + i * 4));
+        u8* w4 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x88 + i * 4));
+        u8* w5 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xB8 + i * 4));
+        u8* w6 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xC8 + i * 4));
+        u8* w7 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0x98 + i * 4));
+        u8* w8 = (u8*)UIWidgetFindChild(page, *(u32*)(lbl_80375C48 + 0xA8 + i * 4));
+        if (!w0 || !w1 || !w2 || !w3 || !w4 || !w5 || !w6 || !w7 || !w8) continue;
+        u8* rec = gNetPlayerData + slot * 0xC + 0x40;
+        if (DWC_IsValidFriendData(rec) == 0) {
+            (*(WidgetFn*)(*(u8**)(w3 + 0x138) + 0x30))(w3, 2);
+            (*(WidgetFn*)(*(u8**)(w2 + 0x138) + 0x2C))(w2, 2);
+            continue;
+        }
+        (*(WidgetFn*)(*(u8**)(w5 + 0x138) + 0x30))(w5, 2);
+        (*(WidgetFn*)(*(u8**)(w4 + 0x138) + 0x30))(w4, 2);
+        (*(WidgetFn*)(*(u8**)(w6 + 0x138) + 0x30))(w6, 2);
+        (*(WidgetFn*)(*(u8**)(w8 + 0x138) + 0x30))(w8, 2);
+        if (DWC_IsBuddyFriendData(rec) == 0) {
+            UISetText(w0, (const char*)(gNetPlayerData + slot * 0x20 + 0x340), 1);
+            UISetText(w1, lbl_805F9068, 1);
+            u8* st = (u8*)gStringTable;
+            const char* str;
+            if (*(u8**)st != NULL && *(u32*)(st + 0xC) > 0x68Au) {
+                str = *(const char**)(*(u8**)st + 0x1A28);
+            } else {
+                str = gEmptyString;
+            }
+            UISetText(w7, str, 1);
+            (*(WidgetFn*)(*(u8**)(w8 + 0x138) + 0x2C))(w8, 2);
+        } else {
+            UISetText(w0, lbl_805F9068, 1);
+            UISetText(w1, (const char*)(gNetPlayerData + slot * 0x20 + 0x340), 1);
+            UISetText(w7, lbl_805F9068, 1);
+            u32 f = gFriendSlotFlags[slot];
+            if (f & 2) {
+                (*(WidgetFn*)(*(u8**)(w4 + 0x138) + 0x2C))(w4, 2);
+            } else if (f & 0x10) {
+                (*(WidgetFn*)(*(u8**)(w5 + 0x138) + 0x2C))(w5, 2);
+            } else if ((f & 4) || (f & 8)) {
+                (*(WidgetFn*)(*(u8**)(w6 + 0x138) + 0x2C))(w6, 2);
+            }
+        }
+        (*(WidgetFn*)(*(u8**)(w2 + 0x138) + 0x30))(w2, 2);
+        (*(WidgetFn*)(*(u8**)(w3 + 0x138) + 0x2C))(w3, 2);
+    }
+}
+}
+
+// 0x8013B984
+void FriendListDisableAutoScroll(void) {
+    gFriendListScrollActive = 0;
+}
+
+extern "C" {
+// 0x8013BCE8
+// Script callback (type 0x2E): true when the selected list entry is a buddy.
+ScriptValue FriendsListIsBuddy(void) {
+    OSLockMutex(gConnectionLock);
+    gConnectionNesting = gConnectionNesting + 1;
+    u32 slot = gFriendDisplayOrder[gFriendListIndex + gFriendListScrollOffset];
+    s32 buddy = DWC_IsBuddyFriendData(gNetPlayerData + slot * 0xC + 0x40) != 0;
+    OSUnlockMutex(gConnectionLock);
+    gConnectionNesting -= 1;
+    return (ScriptValue)buddy;
+}
+}

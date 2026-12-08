@@ -9,10 +9,6 @@ extern void* gScreenSets;
 extern s32 gSelectedPart;
 
 extern u8 gSelectionHudVisible;             // 0x805FB0BE
-extern u8* lbl_805FB088;            // 0x805FB088
-extern u8* lbl_805FB078[];          // 0x805FB078
-extern u8* lbl_805FB080[];          // 0x805FB080
-extern u8* lbl_803C51D8[];          // 0x803C51D8 (table of object pointers)
 
 extern u32 gCombatRewardsHashes[];           // 0x803589D8 (screen element hash table)
 }
@@ -25,20 +21,14 @@ u8** FighterStatsGetPart(u8* stats, s32 slot);
 BOOL FighterPartIsBroken(u8** slot);
 
 s32 Experiment_GetGrade(void* ray);
-u32 RandomU32(void);
 
 void SoundVoiceHandle_Release(s32 handle);
 void GameFlowSignal(s32 id, s32 arg1, s32 arg2);
 u32 UIScreen_Is_Pushed(u32 hash);
 
 s32 UIElement_SetHitTestFlag(void* el, u32 flag);
-void operator_delete(void* p);
 
 void* memset(void* p, int c, unsigned long n);
-
-void PathSegment_StepLine(f32* out, u8* p, f32 v);    // 0x8002C444
-
-u8* DebugMenu_Delete(u8* p, s32 del);            // 0x801B37C4
 
 void fn_801B55F4(u8* obj, u8* out, s32 idx); // 0x801B55F4
 
@@ -58,9 +48,6 @@ void WeldingPlate_Place(u8* obj, f32* pt);         // 0x8007C958
 s32 fn_8007D2C4(s32 h, f32 t);              // 0x8007D2C4
 void Welding_UpdateMeterHud(u8* p);                     // 0x8007D2C8
 
-// float constants (asm labels; values not recovered)
-extern f32 lbl_805FCAA8;   // 0x805FCAA8
-
 extern f32 lbl_805FD3FC;   // 0x805FD3FC
 
 extern f32 lbl_805FD670;   // 0x805FD670
@@ -73,78 +60,7 @@ extern f32 gSpiritDrumsDifficultyTable[]; // 0x80347250
 
 }
 
-// Helper: object's vtable slot 0x14 (returns an item count).
-static s32 ObjCount14(u8* obj) {
-    return (*(s32 (**)(void*))(*(u8**)obj + 0x14))(obj);
-}
-
 extern "C" {
-
-// 0x8002A180
-// Refreshes the sub-object positions, advances the random offset at +0x8, and returns 1.
-s32 BugCatchTarget_Respawn(u8* arg0) {
-    f32 out[3];  // the callee (PathSegment_StepLine) fills three floats
-    (*(void (**)(void*))(*(u8**)arg0 + 0x18))(arg0);
-    PathSegment_StepLine(out, arg0 + 0xB8, lbl_805FCAA8);
-    *(f32*)(arg0 + 0x2C) = out[0];
-    *(f32*)(arg0 + 0x30) = out[1];
-    for (s32 i = 0; i < ObjCount14(arg0); i++) {
-        u8* sub = *(u8**)(arg0 + i * 4 + 0x104);
-        *(f32*)(sub + 0x68) = *(f32*)(arg0 + 0x2C);
-        *(f32*)(sub + 0x6C) = *(f32*)(arg0 + 0x30);
-        (*(void (**)(void*, s32, f32, f32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x18, *(f32*)(arg0 + 0x30), *(f32*)(sub + 0x70));
-    }
-    u8* t = *(u8**)(arg0 + 0x114);
-    *(f32*)(t + 0x68) = *(f32*)(arg0 + 0x2C);
-    *(f32*)(t + 0x6C) = *(f32*)(arg0 + 0x30);
-    (*(void (**)(void*, s32, f32, f32))(*(u8**)(t + 0x138) + 0x2C))(t, 0x18, *(f32*)(arg0 + 0x30), *(f32*)(t + 0x70));
-    *(s32*)(arg0 + 0x18) = 1;
-    s32 r = (s32)(RandomU32() & 3) + *(s32*)(arg0 + 0x8);
-    *(s32*)(arg0 + 0x8) = r - 2;
-    u8* t2 = *(u8**)(arg0 + 0x114);
-    (*(void (**)(void*, s32, s32))(*(u8**)(t2 + 0x138) + 0x30))(t2, 2, r);
-    for (s32 i = 0; i < ObjCount14(arg0); i++) {
-        u8* sub = *(u8**)(arg0 + i * 4 + 0x104);
-        (*(void (**)(void*, s32))(*(u8**)(sub + 0x138) + 0x2C))(sub, 0x18);
-    }
-    return 1;
-}
-
-// 0x80042CC0
-// Releases the cached object slots, the table at +0x260 and optionally frees the object (del > 0).
-void CombatOMatic_Delete(u8* arg0, s32 arg1) {
-    if (arg0 != NULL) {
-        for (s32 i = 0; i < 6; i++) {
-            u8* p = lbl_803C51D8[i];
-            if (p != NULL) {
-                (*(void (**)(void*, s32))(*(u8**)p + 8))(p, 1);
-            }
-            lbl_803C51D8[i] = NULL;
-        }
-        for (s32 i = 0; i < 2; i++) {
-            u8* p0 = lbl_805FB078[i];
-            if (p0 != NULL) {
-                (*(void (**)(void*, s32))(*(u8**)p0 + 8))(p0, 1);
-            }
-            lbl_805FB078[i] = NULL;
-            u8* p1 = lbl_805FB080[i];
-            if (p1 != NULL) {
-                (*(void (**)(void*, s32))(*(u8**)p1 + 8))(p1, 1);
-            }
-            lbl_805FB080[i] = NULL;
-            u8* p2 = lbl_805FB088;
-            if (p2 != NULL) {
-                (*(void (**)(void*, s32))(*(u8**)p2 + 8))(p2, 1);
-            }
-            lbl_805FB088 = NULL;
-        }
-        DebugMenu_Delete(*(u8**)(arg0 + 0x260), 1);
-        *(void**)(arg0 + 0x260) = NULL;
-        if (arg1 > 0) {
-            operator_delete(arg0);
-        }
-    }
-}
 
 // 0x8004784C
 // Clears the fighter HUD elements of the current screen when that screen is the expected type.

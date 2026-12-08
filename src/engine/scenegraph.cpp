@@ -1451,3 +1451,250 @@ void Sg_DrawDebugRecords(u8* arg0, s32 arg1, u8* arg2) {
     }
 }
 }
+
+#include "engine/engine.h"
+#include "game/node_ref.h"
+#include "revolution.h"   // MEMAllocator, OSTime, GXWGFifo
+
+extern "C" {
+void SgNode_UpdateWorldTransform(u8* p);                                          // 0x80171ABC
+
+void* fn_80183F64(u8* p);                                         // 0x80183F64
+
+extern u8  lbl_805F9210;       // 0x805F9210
+
+extern u8  lbl_805F9340;       // 0x805F9340
+
+extern u8  lbl_805F9341;       // 0x805F9341
+
+u8*   SgModel_Alloc(s32 flag);                                      // 0x801724D4
+
+void SgTransform_Init(u8* p);                                  // 0x80174AC4
+}
+
+typedef u8* (*AllocFn)(s32 size, s32 a, s32 b, s32 c, s32 d, u8* e);
+
+extern "C" {
+u8*    AnimPose_Alloc(void* a, s32 b);                              // 0x8016B50C
+
+u8* SgSkeleton_Clone(u8* src);  // 0x80174524
+}
+
+extern "C" {
+// 0x801725C8
+// Copy constructor: allocates via SgModel_Alloc, clones the child at +0xB0 (and its 0x30-byte-per-entry buffer
+// through the heap object), shares the refcounted object at +0x10, and resets the animation fields.
+u8* SgModel_Clone(u8* src) {
+    s32 f4 = *(s32*)(src + 0x4);
+    u8* o = SgModel_Alloc(f4 != 0);
+    u8* child = *(u8**)(src + 0xB0);
+    if (child != NULL) {
+        u8* c = SgSkeleton_Clone(child);
+        *(u8**)(o + 0xB0) = c;
+        *(s32*)(c + 0x10) = *(s32*)(o + 0x4);
+        u8* c2 = *(u8**)(o + 0xB0);
+        *(u8**)(o + 0x38) = (*(AllocFn*)gSgMem)(*(s32*)(c2 + 0x8) * 0x30, 0x10, 9, 0, 0, c2);
+    } else {
+        *(s32*)(o + 0xB0) = 0;
+        *(s32*)(o + 0x38) = 0;
+    }
+    *(s32*)(o + 0xB4) = -1;
+    u8* shared = *(u8**)(src + 0x10);
+    *(u8**)(o + 0x10) = shared;
+    if (shared != NULL) *(s32*)(shared + 0x10) = *(s32*)(shared + 0x10) + 1;
+    *(s32*)(o + 0x30) = 0;
+    *(s32*)(o + 0x34) = 0;
+    *(s32*)(o + 0xB8) = 0;
+    *(s32*)(o + 0xBC) = 0;
+    *(s32*)(o + 0xC0) = 0;
+    *(u32*)(o + 0xC) = *(u32*)(src + 0xC) & 0xFFFFFFF3u;
+    *(f32*)(o + 0x8) = 1.0f;
+    SgTransform_Init(o + 0x3C);
+    for (s32 off = 0x14; off <= 0x2C; off += 4) *(f32*)(o + off) = 0.0f;
+    return o;
+}
+
+// 0x80174524
+// Copy constructor of a 0x24-byte skeleton record: allocates the matrix block, copies the
+// first matrix array from src, resets the second to identity, copies the (word pair) table.
+u8* SgSkeleton_Clone(u8* src) {
+    typedef void* (*AllocFn)(s32, s32, s32, s32, s32);
+    typedef void* (*AllocFn6)(s32, s32, s32, s32, s32, void*);
+    u8* n = (u8*)(*(AllocFn*)gSgMem)(0x24, 0x10, 0x10, 0, 0);
+    *(s32*)(n + 0x20) = 0x52;
+    s32 count = *(s32*)(src + 0x8);
+    *(s32*)(n + 0x8) = count;
+    u8* buf = (u8*)(*(AllocFn6*)gSgMem)(count * 0x68, 0x10, 0x11, 0, 0, gSgMem);
+    *(u8**)(n + 0x18) = buf;
+    *(u8**)(n + 0x0) = buf;
+    *(u8**)(n + 0x4) = buf + *(s32*)(n + 0x8) * 0x30;
+    *(u8**)(n + 0xC) = *(u8**)(n + 0x4) + *(s32*)(n + 0x8) * 0x30;
+    for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 0x30) {
+        u8* s = *(u8**)(src + 0x0) + off;
+        u8* d = *(u8**)(n + 0x0) + off;
+        for (s32 k = 0; k < 0x30; k += 4) *(f32*)(d + k) = *(f32*)(s + k);
+    }
+    *(u8**)(n + 0x14) = AnimPose_Alloc(NULL, *(s32*)(n + 0x8));
+    for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 0x30) {
+        u8* d = *(u8**)(n + 0x4) + off;
+        // 3x4 identity matrix (the original also fills two dead stack matrices)
+        *(f32*)(d + 0x00) = 1.0f;
+        *(f32*)(d + 0x04) = 0.0f;
+        *(f32*)(d + 0x08) = 0.0f;
+        *(f32*)(d + 0x0C) = 0.0f;
+        *(f32*)(d + 0x10) = 1.0f;
+        *(f32*)(d + 0x14) = 0.0f;
+        *(f32*)(d + 0x18) = 0.0f;
+        *(f32*)(d + 0x1C) = 0.0f;
+        *(f32*)(d + 0x20) = 1.0f;
+        *(f32*)(d + 0x24) = 0.0f;
+        *(f32*)(d + 0x28) = 0.0f;
+        *(f32*)(d + 0x2C) = 0.0f;
+    }
+    for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 8) {
+        u8* s = *(u8**)(src + 0xC) + off;
+        u8* d = *(u8**)(n + 0xC) + off;
+        *(s32*)(d + 0x0) = *(s32*)(s + 0x0);
+        *(s32*)(d + 0x4) = *(s32*)(s + 0x4);
+    }
+    *(s32*)(n + 0x10) = 0;
+    *(s32*)(n + 0x1C) = 0;
+    return n;
+}
+
+// 0x80184C18
+// Builds the three per-frame draw arrays from the object list at +4 (count at +0xC): each entry is
+// tested as a sphere against the camera's two groups of three planes (0 = outside, 1 = inside,
+// 2/3 = straddling one/both groups) and the visible ones are appended to the arrays at +0x5C,
+// +0x60 and +0x64; +0x68 gets the number of records written.
+void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
+    u8* cam;
+    f32 size;
+    u8* rec;      // 0x20-byte records at +0x5C
+    u8* rec2;     // 0x20-byte records at +0x60
+    u8* rec3;     // 0x10-byte records at +0x64
+
+    u8* mem = (u8*)(*(EngineMemCallbacks**)&gSgMem)->allocTemp((u32)(*(s32*)(arg0 + 0xC) * 0x50));
+    *(u8**)(arg0 + 0x5C) = mem;
+    rec = mem;
+    s32 bytes = *(s32*)(arg0 + 0xC) << 5;
+    u8* node = *(u8**)(arg0 + 0x4);
+    rec2 = mem + bytes;
+    rec3 = rec2 + bytes;
+    *(u8**)(arg0 + 0x60) = rec2;
+    *(u8**)(arg0 + 0x64) = rec3;
+    cam = (u8*)gCurrentCamera;
+    if (arg1 != 0) {
+        size = 48.0f;
+    } else {
+        size = 16.0f;
+    }
+    while (node != NULL) {
+        u8* e = node - 0xB8;
+        u32 flags = *(u32*)(node - 0xAC);
+        u32 keep = flags & ~0x80u;
+        if ((flags & 0xC) != 0xC || (flags & 3) != 0) {
+            SgNode_UpdateWorldTransform(e);
+        }
+        f32 x = *(f32*)(e + 0x14);
+        f32 y = *(f32*)(e + 0x18);
+        f32 z = *(f32*)(e + 0x1C);
+        f32 radius = *(f32*)(e + 0x20);
+        if (lbl_805F9210 == 0) {
+            radius = 10000.0f * radius;
+        }
+        // Group 1: planes at camera +0xE0, +0xF0, +0x100 (a, b, c, d each).
+        f32 d1 = ((x * *(f32*)(cam + 0xE0) + y * *(f32*)(cam + 0xE4)) + z * *(f32*)(cam + 0xE8)) -
+                 *(f32*)(cam + 0xEC);
+        f32 d2 = ((x * *(f32*)(cam + 0xF0) + y * *(f32*)(cam + 0xF4)) + z * *(f32*)(cam + 0xF8)) -
+                 *(f32*)(cam + 0xFC);
+        f32 d3 = ((x * *(f32*)(cam + 0x100) + y * *(f32*)(cam + 0x104)) + z * *(f32*)(cam + 0x108)) -
+                 *(f32*)(cam + 0x10C);
+        f32 m = d1 > d2 ? d1 : d2;
+        m = m > d3 ? m : d3;
+        s32 vis;
+        if (m > radius) {
+            vis = 0;
+        } else {
+            vis = 0;
+            if (m > -radius) vis = 1;
+            // Group 2: planes at camera +0xC0, +0xD0, +0x110.
+            f32 e1 = ((x * *(f32*)(cam + 0xC0) + y * *(f32*)(cam + 0xC4)) + z * *(f32*)(cam + 0xC8)) -
+                     *(f32*)(cam + 0xCC);
+            f32 e2 = ((x * *(f32*)(cam + 0xD0) + y * *(f32*)(cam + 0xD4)) + z * *(f32*)(cam + 0xD8)) -
+                     *(f32*)(cam + 0xDC);
+            f32 e3 = ((x * *(f32*)(cam + 0x110) + y * *(f32*)(cam + 0x114)) + z * *(f32*)(cam + 0x118)) -
+                     *(f32*)(cam + 0x11C);
+            f32 m2 = e1 > e2 ? e1 : e2;
+            m2 = m2 > e3 ? m2 : e3;
+            if (m2 > radius) {
+                vis = 0;
+            } else {
+                if (m2 > -radius) vis += 1;
+                vis += 1;
+            }
+        }
+        if (vis != 0) {
+            if (vis > 1) {
+                keep |= 0x80;
+                *(u32*)(e + 0xC) = keep;
+            }
+            if ((lbl_805F9341 != 0 && vis > 1) || (lbl_805F9340 != 0 && vis == 1)) {
+                *(f32*)(e + 0x3C) = *(f32*)(arg0 + 0x48);
+                *(f32*)(e + 0x40) = *(f32*)(arg0 + 0x4C);
+                *(f32*)(e + 0x44) = *(f32*)(arg0 + 0x50);
+                *(f32*)(e + 0x48) = *(f32*)(arg0 + 0x54);
+                typedef s32 (*EntryCb)(u8*, s32);
+                EntryCb cb = *(EntryCb*)(e + 0x30);
+                s32 ok = 1;
+                if (cb != NULL) {
+                    ok = cb(e, *(s32*)(e + 0x34));
+                }
+                if (ok != 0) {
+                    u32* slot = (u32*)fn_80183F64(lbl_80412B20);
+                    if (slot != NULL) {
+                        slot[0] = 0;
+                        slot[1] = 0;
+                        slot[2] = 0;
+                        *(u8**)(rec + 0x10) = e;
+                        f32 ex = *(f32*)(e + 0x14);
+                        f32 ey = *(f32*)(e + 0x18);
+                        f32 ez = *(f32*)(e + 0x1C);
+                        f32 er = *(f32*)(e + 0x20);
+                        *(f32*)(rec + 0x0) = ex;
+                        *(f32*)(rec + 0x4) = ey;
+                        *(f32*)(rec + 0x8) = ez;
+                        *(f32*)(rec + 0xC) = er;
+                        f32 px = *(f32*)(cam + 0xD0);
+                        f32 py = *(f32*)(cam + 0xD4);
+                        f32 pz = *(f32*)(cam + 0xD8);
+                        *(f32*)(rec + 0x14) =
+                            (*(f32*)(cam + 0xDC) - ((ez * pz) + ((ex * px) + (ey * py)))) + er;
+                        *(u32**)(rec + 0x18) = slot;
+                        *(f32*)(rec2 + 0x0) = *(f32*)(e + 0x24);
+                        *(f32*)(rec2 + 0x4) = *(f32*)(e + 0x28);
+                        *(f32*)(rec2 + 0x8) = *(f32*)(e + 0x2C);
+                        *(u32*)(rec2 + 0xC) = keep & 4;
+                        *(f32*)(rec2 + 0x10) = size;
+                        *(f32*)(rec2 + 0x14) = size;
+                        *(f32*)(rec2 + 0x18) = size;
+                        *(u32**)(rec2 + 0x1C) = slot;
+                        rec2 += 0x20;
+                        *(f32*)(rec3 + 0x0) = *(f32*)(rec + 0x0);
+                        *(f32*)(rec3 + 0x4) = *(f32*)(rec + 0x4);
+                        *(f32*)(rec3 + 0x8) = *(f32*)(rec + 0x8);
+                        f32 w = *(f32*)(rec + 0xC);
+                        rec += 0x20;
+                        *(f32*)(rec3 + 0xC) = w;
+                        rec3 += 0x10;
+                    }
+                }
+            }
+        } else {
+            *(u32*)(e + 0xC) = keep;
+        }
+        node = *(u8**)node;
+    }
+    *(s32*)(arg0 + 0x68) = (s32)((rec - *(u8**)(arg0 + 0x5C)) / 32);
+}
+}

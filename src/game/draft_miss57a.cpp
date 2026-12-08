@@ -2,24 +2,15 @@
 
 // Globals defined elsewhere (or only referenced here), typed as their defining file uses them.
 extern "C++" u8* gSgMem;      // 0x805FB608: object; slot +4 is a function pointer called as (p, obj)
-extern "C++" void* gScreenSets;     // 0x805FB654
-extern "C++" void* lbl_805FAFB8;    // 0x805FAFB8: global object (+0x6C / +0x78 floats, +0xB4 cursor element)
-extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC: voice SFX handle
-extern "C++" u32 gCursorElementHash;      // 0x805FAFA4: current cursor element hash
 
-extern "C++" f32 lbl_805FC99C;      // 0x805FC99C: float (cursor height)
+extern "C++" void* gVoiceSfxHandle;    // 0x805FBBAC: voice SFX handle
+
 extern "C++" u8* lbl_805FAFD8;      // 0x805FAFD8: global digging/dirt-pile object pointer
-extern "C++" u8* lbl_805FAFB0;      // 0x805FAFB0: global template object pointer
 
 extern "C++" f32 lbl_805FCBC0;      // 0x805FCBC0: float threshold (full)
 extern "C++" f32 lbl_805FCBB0;      // 0x805FCBB0: float threshold (spinning)
 
-extern "C++" const char lbl_80355A60[]; // 0x80355A60: UI name string
-
 extern "C" {
-void*  ScreenSetsCurrent(void* sets);
-void*  ScreenSetFindElement(void* set, u32 hash);
-u32    StringHash(const char* s);
 
 s32    PlaySound(u32 hash, s32 a, s32 b, s32 c, s32 d, s32 e);
 
@@ -99,24 +90,6 @@ void fn_8017493C(u8* p) {
     *(s32*)(p + 0x1C) = 0;
     *(s32*)(p + 0x20) = 0;
     (*(void (**)(void*, void*))(gSgMem + 0x4))(p, gSgMem);
-}
-
-// 0x80024DA4
-void DiggingSetDustCloud(void) {
-    u32 h = StringHash(lbl_80355A60);
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    u8* e = (u8*)ScreenSetFindElement(sets, h);
-    u8* g = lbl_805FAFB0;
-    u8* src = *(u8**)(g + 0x90);
-    *(f32*)(e + 0x68) = *(f32*)(src + 0x68);
-    *(f32*)(e + 0x6C) = *(f32*)(src + 0x6C);
-    *(f32*)(e + 0x80) = *(f32*)(lbl_805FAFB0 + 0xC8);
-    *(f32*)(e + 0x84) = *(f32*)(lbl_805FAFB0 + 0xCC);
-    *(f32*)(e + 0x88) = *(f32*)(lbl_805FAFB0 + 0xD0);
-    *(f32*)(e + 0x8C) = *(f32*)(lbl_805FAFB0 + 0xD4);
-    *(f32*)(e + 0x74) = *(f32*)(lbl_805FAFB0 + 0xD8);
-    *(f32*)(e + 0x78) = *(f32*)(lbl_805FAFB0 + 0xDC);
-    *(f32*)(e + 0x7C) = *(f32*)(lbl_805FAFB0 + 0xE0);
 }
 
 // 0x8002D54C
@@ -203,29 +176,6 @@ void PlayHealthRecoverySound(void) {
     }
     s32 handle = PlaySound(0xC374641Eu, 0, 0, 0, 0, 0);
     *(s32*)(lbl_805FAFD8 + 0x94) = handle;
-}
-
-// 0x8002671C
-void PuzzleSetCursor(s32 unused, u32 hash) {
-    // The first argument is overwritten before it is read in the original, so it is unused.
-    u8* saved = NULL;
-    u8* cur = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
-    if (cur != NULL) {
-        (*(void (**)(void*, s32))(*(u8**)(cur + 0x138) + 0x30))(cur, 2);
-        saved = *(u8**)((u8*)lbl_805FAFB8 + 0xB4) + 0x68;
-    }
-    gCursorElementHash = hash;
-    void* el = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), hash);
-    *(void**)((u8*)lbl_805FAFB8 + 0xB4) = el;
-    if (saved != NULL) {
-        u8* dst = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
-        *(f32*)(dst + 0x68) = *(f32*)(saved + 0x0);
-        *(f32*)(dst + 0x6C) = *(f32*)(saved + 0x4);
-        *(f32*)(dst + 0x70) = *(f32*)(saved + 0x8);
-    }
-    u8* nw = *(u8**)((u8*)lbl_805FAFB8 + 0xB4);
-    *(f32*)(nw + 0x70) = lbl_805FC99C;
-    (*(void (**)(void*, s32))(*(u8**)(nw + 0x138) + 0x2C))(nw, 0x18);
 }
 
 }  // extern "C"

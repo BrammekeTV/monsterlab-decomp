@@ -20,16 +20,11 @@ void  BugCatchCurvedTarget_AdvanceCycle(u8* p);                                 
 void  PathSegment_StepBezier(void* out, u8* src, f32 scale);               // 0x8002C540
 void  BugCatchTarget_SetXY(u8* p, void* vec);                            // 0x80029F30
 
-void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
-
 f32   fn_8033F200(f32 a, f32 b);                                // 0x8033F200
 
 extern u32 lbl_805F8C78[];       // 0x805F8C78 (two tags: [0] at 805F8C78, [1] at 805F8C7C)
 extern u32 lbl_805F8C80[];       // 0x805F8C80 (two tags: [0] at 805F8C80, [1] at 805F8C84)
 
-extern u8  lbl_805FB2A4[];       // 0x805FB2A4 (byte flag)
-
-extern u8* gSaveSystem;       // 0x805FBBE0 (save block pointer)
 extern f32 lbl_805FCB18;         // 0x805FCB18 (float threshold)
 extern f32 lbl_805FCB24;         // 0x805FCB24 (float offset)
 
@@ -97,36 +92,6 @@ s32 fn_800CD59C(u8* arg0) {
         return 1;
     }
     return 0;
-}
-
-// 0x8011A9E0
-// Resets the list header, copies the record count from the save block (+0x10EC), and for each
-// record calls PartsBook_FillRecord with the block entry at +0xA58 and the record slot; then clears flags.
-void PartsBook_Open(u8* arg0, s32 arg_sp0) {
-    *(s32*)(arg0 + 0x4) = 5;
-    *(s32*)(arg0 + 0x2CB0) = 5;
-    *(s32*)(arg0 + 0x2CAC) = 3;
-    *(s32*)(arg0 + 0x4) = 1;
-    u8* rec = arg0;
-    u8* dst = arg0 + 0x1C;
-    s32 i = 0;
-    s32 off = 0;
-    u8* save = *(u8**)((u8*)&gSaveSystem);
-    *(s32*)(arg0 + 0x25A4) = *(s32*)(save + 0x10EC);
-    *(s32*)(arg0 + 0x2DE0) = 0;
-    while (i < *(s32*)(arg0 + 0x25A4)) {
-        u8* blk = *(u8**)(*(u8**)((u8*)&gSaveSystem) + off + 0xA58);
-        PartsBook_FillRecord(blk, dst);
-        *(s32*)(rec + 0x70) = i;
-        off += 4;
-        dst += 0x60;
-        rec += 0x60;
-        i += 1;
-    }
-    *(s32*)(arg0 + 0x8) = 5;
-    *(s32*)(arg0 + 0x25A0) = 0;
-    lbl_805FB2A4[0] = 0;
-    *(s32*)(arg0 + 0x2DE4) = -1;
 }
 
 }  // extern "C"

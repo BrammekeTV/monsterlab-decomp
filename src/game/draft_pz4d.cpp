@@ -20,11 +20,6 @@ void   ScopedLockDtor(ScopedLock* l, s32 flags);                         // 0x80
 BOOL   ZoneIsLoaded(void* world, s32 zone);                              // 0x8012F408
 s32    fn_8012F59C(void* world, s32 zone);                               // 0x8012F59C
 
-s32    EffectHandlePool_Alloc(u8* p);                                               // 0x801604FC
-u8* EffectHandlePool_Find(u8* table, s32 handle, f32* v);                                // 0x8016056C
-u8*    EffectHandlePool_SetValue(u8* p, s32 h, f32 v);                                 // 0x8016060C
-void   EffectHandlePool_AllocWithVec(u8* p, f32* v, f32 a);                                // 0x80160650
-
 u8*    RenderObjectWorld_FromModelList(u8* p);                                               // 0x801842B0
 void   ScreenText_Printf(const char* fmt, ...);                                // 0x80188F00
 void   fn_801B9EAC(void* mgr, u8* obj);                                  // 0x801B9EAC
@@ -47,7 +42,6 @@ f64    fn_8033F204(f64 x);                                               // 0x80
 extern u8  gWorldState[];           // 0x803E6D00
 extern ScriptFunc gScriptFuncs[];   // 0x80484230
 
-extern u8  gEffectHandlePool[];          // 0x8040E260 (effect handle pool)
 extern u8  gParticleEffectMgr[];          // 0x8047C760
 extern u8  gMoviePacketRing[];          // 0x804EC590 (movie packet ring: +8 head, +0xC tail, +0x10 count, +0x14 base)
 extern u8  gMovieLock[];          // 0x804FB5E0
@@ -240,110 +234,6 @@ void fn_801B3940(void* menu) {
         y = y + (f32)lbl_805FB644;
         last = (pb != NULL) ? pb + 8 : NULL;
     }
-}
-
-// 0x801C7B20
-// Initialises a particle effect instance fx from its descriptor desc (spawn position pos[4]) owned by
-// manager mgr: timing/scale fields, position, a slot taken from the manager's slot ring (fx+0x60),
-// optional effect handles for light (+0x78) and a pooled marker; bumps the manager's live count.
-// Returns fx.
-u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr) {
-    *(s32*)(fx + 0x7C) = 0;
-    if ((*(u32*)(desc + 0x1A8) >> 6) & 1) {
-        f32 one = 1.0f;
-        *(u32*)(fx + 0x0) |= 1;
-        f32 d = *(f32*)(desc + 0x140);
-        *(f32*)(fx + 0x50) = d;
-        *(f32*)(fx + 0x54) = d;
-        *(f32*)(fx + 0xC) = one / d;
-        f32 e = *(f32*)(desc + 0x184) * *(f32*)(desc + 0x13C);
-        f32 span = *(f32*)(desc + 0x144) - *(f32*)(desc + 0x140);
-        *(f32*)(fx + 0x58) = span * (one / e);
-    } else {
-        *(s32*)(fx + 0x0) = 0;
-        f32 d = *(f32*)(desc + 0x170);
-        *(f32*)(fx + 0x50) = d;
-        *(f32*)(fx + 0x54) = d;
-        *(f32*)(fx + 0x58) = 0.0f;
-        *(f32*)(fx + 0xC) = 1.0f / d;
-    }
-    *(f32*)(fx + 0x4) = *(f32*)(fx + 0xC) + *(f32*)(desc + 0x38);
-    f32 life = *(f32*)(desc + 0x184);
-    if (life < 0.0f) *(f32*)(fx + 0x8) = -1.0f;
-    else             *(f32*)(fx + 0x8) = life + *(f32*)(desc + 0x38);
-
-    f32 c0 = *(f32*)(desc + 0x6C);
-    f32 c1 = *(f32*)(desc + 0x70);
-    f32 c2 = *(f32*)(desc + 0x74);
-    f32 c3 = *(f32*)(desc + 0x78);
-    u32 flags = *(u32*)(fx + 0x0);
-    *(f32*)(fx + 0x30) = c0;
-    *(f32*)(fx + 0x34) = c1;
-    *(f32*)(fx + 0x38) = c2;
-    *(f32*)(fx + 0x3C) = c3;
-    *(f32*)(fx + 0x40) = c0;
-    *(f32*)(fx + 0x44) = c1;
-    *(f32*)(fx + 0x48) = c2;
-    *(f32*)(fx + 0x4C) = c3;
-    f32 p0 = *(f32*)(desc + 0x2C) + pos[0];
-    f32 p1 = *(f32*)(desc + 0x30) + pos[1];
-    f32 p2 = *(f32*)(desc + 0x34) + pos[2];
-    f32 p3 = *(f32*)(desc + 0x38) + pos[3];
-    *(f32*)(fx + 0x10) = p0;
-    *(f32*)(fx + 0x14) = p1;
-    *(f32*)(fx + 0x18) = p2;
-    *(f32*)(fx + 0x1C) = p3;
-    *(f32*)(fx + 0x20) = p0;
-    *(f32*)(fx + 0x24) = p1;
-    *(f32*)(fx + 0x28) = p2;
-    *(f32*)(fx + 0x2C) = p3;
-    *(u8**)(fx + 0x5C) = desc;
-    *(u32*)(fx + 0x0) = flags & ~4u;
-    *(s32*)(fx + 0x64) = 0;
-
-    // take a free slot from the manager's ring (pool at mgr+0x10: +0 size, +4 cursor, +8 used flags, +0xC ids)
-    u8* pool = *(u8**)(mgr + 0x10);
-    s32 idx = *(s32*)(pool + 0x4);
-    s32 wrapped = 0;
-    s32 id;
-    for (;;) {
-        if (wrapped == 1 && idx == *(s32*)(pool + 0x4)) { id = 0; break; }
-        if (idx == *(s32*)(pool + 0x0)) { idx = 0; wrapped = 1; }
-        s32* used = *(s32**)(pool + 0x8);
-        s32 at = idx;
-        if (used[at] == 0) {
-            used[at] = 1;
-            idx++;
-            *(s32*)(pool + 0x4) = idx % *(s32*)(pool + 0x0);
-            id = (*(s32**)(pool + 0xC))[at];
-            break;
-        }
-        idx++;
-    }
-    *(s32*)(fx + 0x60) = id;
-
-    if (*(f32*)(desc + 0x1B8) > 0.0f) {
-        f32 v[3];
-        v[0] = *(f32*)(fx + 0x10);
-        v[1] = *(f32*)(fx + 0x14);
-        v[2] = *(f32*)(fx + 0x18);
-        EffectHandlePool_AllocWithVec(gEffectHandlePool, v, *(f32*)(desc + 0x1B8));
-    }
-    f32 glow = *(f32*)(desc + 0x1B4);
-    if (glow > 0.0f) {
-        *(s32*)(fx + 0x78) = EffectHandlePool_Alloc(gEffectHandlePool);
-        f32 v[3];
-        v[0] = *(f32*)(fx + 0x10);
-        v[1] = *(f32*)(fx + 0x14);
-        v[2] = *(f32*)(fx + 0x18);
-        EffectHandlePool_Find(gEffectHandlePool, *(s32*)(fx + 0x78), v);
-        EffectHandlePool_SetValue(gEffectHandlePool, *(s32*)(fx + 0x78), glow);
-    } else {
-        *(s32*)(fx + 0x78) = 0;
-    }
-    *(s32*)(fx + 0x74) = 0;
-    *(s32*)(mgr + 0x4) = *(s32*)(mgr + 0x4) + 1;
-    return fx;
 }
 
 // 0x801F487C

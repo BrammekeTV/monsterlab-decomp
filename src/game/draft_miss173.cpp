@@ -18,10 +18,6 @@ extern "C++" {
 
 extern "C" {
 
-void  QuatFromAxisAngle(Quat* out, const Vec3* axis, f32 angle);      // 0x80145EE8
-
-s32   Experiment_GetGrade(void* ray);                                        // 0x80070458 (returns the difficulty index, ignores its argument)
-
 u8*    StridedArray_GetAt(u8* list, s32 index);                               // 0x8019552C
 s32   fn_8019555C(u8* list);                                          // 0x8019555C
 s32   UIAnimTrack_SetValue(u8* dst, u8* src);                                  // 0x801AA730
@@ -38,16 +34,6 @@ void  fn_801E93EC(u8* list, u8* entry);                               // 0x801E9
 
 s32   OSIsThreadTerminated(OSThread* t);                                       // 0x8023C168
 void  OSSleepTicks(s32 hi, u32 lo);                                    // 0x8023D3C8
-f64   fn_8033F1F4(f64 x);                                             // 0x8033F1F4 (acos)
-
-extern u8  gWorldState[];           // 0x803E6D00
-
-extern f32 lbl_80346670[];          // 0x80346670
-
-extern f32 lbl_80346680[];          // 0x80346680
-extern s32 lbl_80346690[];          // 0x80346690
-extern f32 lbl_803466C0[];          // 0x803466C0
-extern f32 lbl_803466D0[];          // 0x803466D0
 
 extern u8  gAsyncFileQueue[];          // 0x8048A8B4 (archive handle table)
 extern u8  gSirLoaderThreadBlock[];          // 0x8048A8E0 (thread block: thread at +0x4A0, stack at +0x7C8, buffer at +0x27E0)
@@ -55,78 +41,6 @@ extern u8  gSirLoaderThreadBlock[];          // 0x8048A8E0 (thread block: thread
 extern u8  gZlibStreamActive[];          // 0x805FB8C8 (zlib stream-active flag byte)
 extern u8* lbl_805FB8D8;            // 0x805FB8D8 (effect pool: 0xFF entries of 0x80 bytes)
 extern f32 lbl_80600020;            // 0x80600020 (0.0f)
-}
-
-// Locator hash of the head's walk-path locator (name not resolved by tools/hashes.py).
-static const u32 kLocatorHeadPath = 0xAAE1A370u;
-
-// Finds the world locator with the given hash (records of 0x20 bytes at +0x28), or NULL.
-static u8* FindLocator(u32 hash) {
-    u8* data = *(u8**)gWorldState;
-    u32 n = *(u32*)(data + 0x24);
-    s32 found = -1;
-    for (u32 i = 0; i < n; i++) {
-        if (*(u32*)(*(u8**)(data + 0x28) + i * 0x20) == hash) {
-            found = (s32)i;
-            break;
-        }
-    }
-    if (found >= 0 && found < *(s32*)(data + 0x24)) return *(u8**)(data + 0x28) + found * 0x20;
-    return NULL;
-}
-
-// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
-static inline f32 SqrtPos(f32 x) {
-    return x > 0.0f ? sqrtf(x) : 0.0f;  // original: frsqrte with two Newton steps
-}
-
-static inline f32 Clamp1(f32 v) {
-    if (v < -1.0f) return -1.0f;
-    if (v > 1.0f) return 1.0f;
-    return v;
-}
-
-static inline void MarkMoved(u8* def) {
-    *(u32*)(def + 0x20) |= 0x8000;
-    *(u32*)(def + 0x20) |= 0x10000000;
-    *(u32*)(def + 0x20) |= 0x4000;
-    *(u32*)(def + 0x20) |= 0x10000000;
-}
-
-// Turn angle (in half turns, 2 +/- acos of the heading) the head faces when moving from `pos` along the
-// path locator's vertical axis; `pos` is the new position, `loc` the locator record.
-static f32 HeadFacingAngle(const f32* pos, const u8* loc) {
-    f32 ax = pos[0] - *(const f32*)(loc + 0x8);
-    f32 ay = pos[1] - *(const f32*)(loc + 0xC);
-    f32 az = 0.0f;
-    f32 bx = 0.0f, by = 1.0f, bz = 0.0f;   // reference direction: +Y
-    f32 dot = (bz * az) + ((bx * ax) + (by * ay));
-    f32 lenB = SqrtPos((bz * bz) + ((bx * bx) + (by * by)));
-    f32 lenA = SqrtPos((az * az) + ((ax * ax) + (ay * ay)));
-    f32 prod = lenB * lenA;
-    f32 angle = 0.0f;
-    if (!(prod <= 0.0f)) {
-        f32 c = dot / prod;
-        c = Clamp1(Clamp1(c));
-        angle = 0.63661975f * (f32)fn_8033F1F4((f64)c);
-    }
-    if (pos[0] < 0.0f) return 2.0f + angle;
-    return 2.0f - angle;
-}
-
-// Writes the new position and facing quaternion into the object's transform and flags it as moved.
-static void ApplyHeadTransform(u8* obj, const f32* pos, f32 turn) {
-    Vec3 axis = { 0.0f, 0.0f, 1.0f };
-    Quat q;
-    QuatFromAxisAngle(&q, &axis, turn);
-    u8* def = *(u8**)(obj + 4);
-    *(f32*)(def + 0x0) = pos[0];
-    *(f32*)(def + 0x4) = pos[1];
-    *(f32*)(def + 0x8) = pos[2];
-    MarkMoved(*(u8**)(obj + 4));
-    def = *(u8**)(obj + 4);
-    *(Quat*)(def + 0xC) = q;
-    MarkMoved(*(u8**)(obj + 4));
 }
 
 // Handle (low byte = index, high byte = generation) to its effect-pool record, or NULL.
@@ -371,97 +285,6 @@ void fn_801E7E28(void* p) {
     *(u16*)(obj + 0) = 0xFFFF;
     *(u16*)(obj + 2) = 0xFFFF;
     *(s32*)(obj + 8) = 0;
-}
-
-// 0x80084768
-// Script callback BrainHeadCrazyWalk: moves the head along a sine-shaped offset (amplitude from the
-// difficulty table, period lbl_803466D0) for one frame step, turns it to face away from the path
-// locator and returns 1 while the walk is running; at the end of the period resets the phase and returns 0.
-u32 /*0x06*/ BrainHeadCrazyWalk(u32 /*0x58*/ a0) {
-    u8* obj = (u8*)(uintptr_t)a0;
-    f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 period = lbl_803466D0[Experiment_GetGrade(NULL)];
-    f32 amp[3];
-    amp[0] = 0.0f;
-    amp[1] = 0.0f;
-    amp[2] = 0.0f;
-    amp[0] = lbl_803466C0[Experiment_GetGrade(NULL)];
-    f32 s1 = (f32)sinf(1.5707964f * (0.63661975f * (6.2831855f * (*(f32*)(obj + 0x268) / period))));
-    f32 phase = *(f32*)(obj + 0x268) + dt;
-    f32 d1[3];
-    d1[0] = amp[0] * s1;
-    d1[1] = amp[1] * s1;
-    d1[2] = amp[2] * s1;
-    *(f32*)(obj + 0x268) = phase;
-    f32 s2 = (f32)sinf(1.5707964f * (0.63661975f * (6.2831855f * (phase / period))));
-    f32 d2[3];
-    d2[0] = amp[0] * s2;
-    d2[1] = amp[1] * s2;
-    d2[2] = amp[2] * s2;
-    f32 step[3];
-    step[0] = d2[0] - d1[0];
-    step[1] = d2[1] - d1[1];
-    step[2] = d2[2] - d1[2];
-    u8* def = *(u8**)(obj + 4);
-    f32 pos[3];
-    pos[0] = *(f32*)(def + 0x0) + step[0];
-    pos[1] = *(f32*)(def + 0x4) + step[1];
-    pos[2] = *(f32*)(def + 0x8) + step[2];
-    u8* loc = FindLocator(kLocatorHeadPath);
-    f32 turn = HeadFacingAngle(pos, loc);
-    ApplyHeadTransform(obj, pos, turn);
-    if (*(f32*)(obj + 0x268) >= period) {
-        *(f32*)(obj + 0x268) = 0.0f;
-        return 0;
-    }
-    return 1;
-}
-
-// 0x800840C4
-// Script callback BrainHeadMove: steps the head toward its target (+0x274) at a speed that scales with the
-// head's damage (difficulty tables lbl_80346670/80/90), faces it away from the path locator and updates
-// the attached object's (virtual slot +0x10) scale field from the speed.
-void BrainHeadMove(u32 /*0x58*/ a0) {
-    u8* obj = (u8*)(uintptr_t)a0;
-    u8* def = *(u8**)(obj + 4);
-    f32 dx = *(f32*)(obj + 0x274) - *(f32*)(def + 0x0);
-    f32 dy = *(f32*)(obj + 0x278) - *(f32*)(def + 0x4);
-    f32 dz = *(f32*)(obj + 0x27C) - *(f32*)(def + 0x8);
-    f32 dt = *(f32*)(gWorldState + 0xC);
-    f32 len = SqrtPos((dz * dz) + ((dx * dx) + (dy * dy)));
-    f32 dir[3];
-    dir[0] = dx / len;
-    dir[1] = dy / len;
-    dir[2] = dz / len;
-    f32 slow = lbl_80346670[Experiment_GetGrade(NULL)];
-    f32 speed = lbl_80346680[Experiment_GetGrade(NULL)];
-    s32 hp = *(s32*)(*(u8**)(obj + 0x264) + 0x334);
-    s32 cnt = lbl_80346690[Experiment_GetGrade(NULL)];
-    s32 n = cnt;
-    if (hp < cnt) n = hp;
-    if (cnt > 0) {
-        speed = slow + ((f32)n * ((speed - slow) / (f32)cnt));
-    }
-    f32 stepLen = speed * dt;
-    if (!(stepLen < len)) stepLen = len;
-    f32 mv[3];
-    mv[0] = dir[0] * stepLen;
-    mv[1] = dir[1] * stepLen;
-    mv[2] = dir[2] * stepLen;
-    def = *(u8**)(obj + 4);
-    f32 pos[3];
-    pos[0] = *(f32*)(def + 0x0) + mv[0];
-    pos[1] = *(f32*)(def + 0x4) + mv[1];
-    pos[2] = *(f32*)(def + 0x8) + mv[2];
-    u8* loc = FindLocator(kLocatorHeadPath);
-    f32 turn = HeadFacingAngle(pos, loc);
-    ApplyHeadTransform(obj, pos, turn);
-    f32 base = lbl_80346670[0];
-    typedef u8* (*VFn)(u8*);
-    u8* attached = (*(VFn*)(*(u8**)obj + 0x10))(obj);
-    if (attached != NULL) {
-        *(f32*)(attached + 0xB0) = *(f32*)(obj + 0x288) * (speed / base);
-    }
 }
 
 }  // extern "C"

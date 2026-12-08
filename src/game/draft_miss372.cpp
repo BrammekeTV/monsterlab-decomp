@@ -8,10 +8,7 @@ extern "C" {
 void  fn_80052638(void);                                    // 0x80052638 (empty leaf)
 
 void   fn_8015EC78(u8* out, u8* in);                            // 0x8015EC78 (copy vec4)
-void  ColorRampFade_Update(u8* p, f32 dt);                              // 0x8015F224
-void  FrameFx_UpdateEvents(u8* p);                                      // 0x80160808
-void  FrameFx_StepSlot(u8* mgr, s32 a, u8* slot, u8* state, f32* dt, u32 b);  // 0x8016120C (jump table)
-void  WaterFx_StepHeightField(u8* p);                                      // 0x80161464
+
 void  fn_8016A2B8(u8* p);                                      // 0x8016A2B8
 void  fn_8016C28C(u8* p, s32 v);                               // 0x8016C28C (empty leaf; leaf file declares void)
 void   fn_8016C290(u8* dst, u8* src);                           // 0x8016C290 (copy vec3)
@@ -29,66 +26,16 @@ void  SgDrawQueue_DrawObjects(u8* self, u8* list, s32 count);              // 0x
 void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
 void  operator_delete(void* p);                                // 0x801D426C
 
-extern u8  lbl_8040D500[];   // 0x8040D500
-extern u8  gEffectHandlePool[];   // 0x8040E260 (effect handle pool)
 extern u8  gSgDrawStats[];   // 0x804129E8 (draw statistics, 4 counters)
 
 extern u8* gSgMem;     // 0x805FB608 (heap-like object, free function at +4)
 
-extern f32 lbl_805FF2C4;     // 0x805FF2C4 (1.0f)
-extern f32 lbl_805FF2C8;     // 0x805FF2C8 (0.0f)
-extern f32 lbl_805FF350;     // 0x805FF350 (fixed step, 1/30)
 }
 
 typedef s32 (*TriCallback)(u8* query, u8* userData);
 typedef void (*HeapFreeFn)(void* p, void* heap);
 
 extern "C" {
-
-// 0x80161A28
-// Per-frame update of the effect manager: steps every active slot (0x40 slots of 0xD8 bytes)
-// by dt until it finishes (state 4) or the time runs out, then advances the fixed-step counter.
-void EffectManager_Update(u8* arg0, f32 dt) {
-    f32 rem;
-    f32 zero;
-
-    FrameFx_UpdateEvents(gEffectHandlePool);
-    *(s32*)(arg0 + 0x3614) = 0;
-    zero = lbl_805FF2C8;
-    u8* slot = arg0;
-    for (s32 i = 0; i < 0x40; i++, slot += 0xD8) {
-        if (*(s32*)(slot + 0xD0) != 0) {
-            rem = dt;
-            while (*(s32*)(slot + 0xD0) != 4 && rem > zero) {
-                FrameFx_StepSlot(arg0, *(s32*)(slot + 0xC4), slot, slot + 0xD0, &rem, *(u8*)(slot + 0xD4));
-            }
-            if (*(s32*)(slot + 0xD0) == 4) {
-                s32 gen = *(s32*)(slot + 0xC0) + 0x40;
-                *(s32*)(slot + 0xC0) = gen;
-                *(s32*)(slot + 0xD0) = 0;
-                *(s32*)(slot + 0xC8) = *(s32*)(arg0 + 0x3600);
-                *(s32*)(arg0 + 0x3600) = gen & 0x3F;
-            }
-        }
-    }
-    if (*(s32*)(arg0 + 0x3614) != 0) {
-        *(s32*)(arg0 + 0x40BC) = 0;
-    }
-    if (*(s32*)(arg0 + 0x40BC) == 0) {
-        f32 step = lbl_805FF2C4;
-        if (step >= dt) {
-            step = dt;
-        }
-        f32 fixed = lbl_805FF350;
-        *(f32*)(arg0 + 0x40C0) = *(f32*)(arg0 + 0x40C0) + step;
-        while (*(f32*)(arg0 + 0x40C0) >= fixed) {
-            WaterFx_StepHeightField(arg0);
-        }
-    } else {
-        *(f32*)(arg0 + 0x40C0) = lbl_805FF2C8;
-    }
-    ColorRampFade_Update(lbl_8040D500, dt);
-}
 
 // 0x8016CA24
 // Walks a BSP-like tree (arg0: +8 node count, +0x18 vertices, +0x1C per-triangle data, +0x20 nodes)

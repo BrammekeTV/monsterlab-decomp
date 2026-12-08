@@ -2329,3 +2329,66 @@ extern "C" char* StrCopy(char*, char*);
 extern "C" void fn_8022E3D8(u8* a3, u8* a4) {  // lint:ok callers ignore the result of StrCopy
     StrCopy((char*)a3, (char*)a4);
 }
+
+// 0x801038A0
+u32 SaveManager_CanContinue(void) {
+    return ((u32)gSaveContinueSlot >> 31) ^ 1;
+}
+
+// 0x801038B0
+s32 SaveManager_GetContinueSlot(void) {
+    return *(s32*)((u8*)&gSaveContinueSlot);
+}
+
+// 0x801038B8
+s32 SaveManager_GetCurrentSlot(void) {
+    return *(s32*)((u8*)&gSaveCurrentSlot);
+}
+
+// 0x801038C8
+void SaveManager_SetContinueSlot(s32 a3) {
+    gSaveContinueSlot = a3;
+}
+
+// 0x801038D0
+void SaveManager_SetCurrentSlot(s32 a3) {
+    gSaveCurrentSlot = a3;
+}
+
+// 0x801038D8
+void SaveManager_SetInOverwriteScreen(u32 a3) {
+    gInOverwriteScreen = (u8)a3;
+}
+
+// 0x8010A380
+void SavedGameMCSentCallback(u32 a3) {
+    lbl_805FB238 = 0;
+}
+
+extern "C" {
+// 0x8011BC40
+// Scans the save block's list of part slots and writes the index of every slot whose
+// PartDef field at +0x18 equals target into out (s32 array). Returns the number written.
+s32 SaveFindPartsOfDef(u8* out, s32 target) {
+    u8 def[0x50];
+    u8* save;
+    s32 count = 0;
+    s32 idx = 0;
+    s32 i = 0;
+    s32 n;
+
+    save = *(u8**)((u8*)&gSaveSystem);
+    n = *(s32*)(save + 0x10EC);
+    while (i < n) {
+        u8* ent = *(u8**)(save + i * 4 + 0xA58);
+        PartDbGetDef((PartDef*)def, gGameDb, *(s32*)ent);
+        if (*(s32*)(def + 0x18) == target) {
+            *(s32*)(out + idx) = i;
+            count += 1;
+            idx += 4;
+        }
+        i += 1;
+    }
+    return count;
+}
+}

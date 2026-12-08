@@ -141,3 +141,44 @@ u8* PartsBook_RemoveCurrentPart(u8* arg0) {
     return ret;
 }
 }
+
+#include <math.h>
+#include <stdint.h>
+
+extern "C" {
+void  PartsBook_FillRecord(u8* a, u8* b);                                // 0x8011B060
+
+extern u8  lbl_805FB2A4[];       // 0x805FB2A4 (byte flag)
+}
+
+extern "C" {
+// 0x8011A9E0
+// Resets the list header, copies the record count from the save block (+0x10EC), and for each
+// record calls PartsBook_FillRecord with the block entry at +0xA58 and the record slot; then clears flags.
+void PartsBook_Open(u8* arg0, s32 arg_sp0) {
+    *(s32*)(arg0 + 0x4) = 5;
+    *(s32*)(arg0 + 0x2CB0) = 5;
+    *(s32*)(arg0 + 0x2CAC) = 3;
+    *(s32*)(arg0 + 0x4) = 1;
+    u8* rec = arg0;
+    u8* dst = arg0 + 0x1C;
+    s32 i = 0;
+    s32 off = 0;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
+    *(s32*)(arg0 + 0x25A4) = *(s32*)(save + 0x10EC);
+    *(s32*)(arg0 + 0x2DE0) = 0;
+    while (i < *(s32*)(arg0 + 0x25A4)) {
+        u8* blk = *(u8**)(*(u8**)((u8*)&gSaveSystem) + off + 0xA58);
+        PartsBook_FillRecord(blk, dst);
+        *(s32*)(rec + 0x70) = i;
+        off += 4;
+        dst += 0x60;
+        rec += 0x60;
+        i += 1;
+    }
+    *(s32*)(arg0 + 0x8) = 5;
+    *(s32*)(arg0 + 0x25A0) = 0;
+    lbl_805FB2A4[0] = 0;
+    *(s32*)(arg0 + 0x2DE4) = -1;
+}
+}

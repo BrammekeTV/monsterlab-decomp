@@ -19,8 +19,6 @@ s32    fn_80062C38(u8* a);                                                      
 
 extern u8          gGame[];               // 0x803B53A0
 
-extern u8*         gLabBooksSections;          // 0x805FB248 (lab books section table pointer)
-
 extern u8*         gSaveSystem;          // 0x805FBBE0 (save block pointer)
 
 extern f32         lbl_805FEB0C;          // 0.0f
@@ -31,8 +29,6 @@ extern "C++" void* gEventMgr;     // 0x805FB6C8
 
 #define WORLD   ((void*)(gGame + 0xD5F0))
 #define PLAYER  (*(u8**)(gGame + 0xD614))
-
-typedef void (*ObjFn)(u8*);
 
 typedef void (*ObjHashFn)(u8*, u32, s32, s32);
 
@@ -98,18 +94,6 @@ u32 CheckQuestInterrupt(u32 a0) {
     *(s32*)(gSaveSystem + 0x100) = 0;
     WorldSendEvent(WORLD, (s32)a0, 0, 0, 1);
     return (u32)*(s32*)(gSaveSystem + 0x100);
-}
-
-// 0x8010FF1C
-// Closes the currently open lab book (virtual slot 0x10 of the open section) and marks none open.
-void CloseBooks(void) {
-    u8* tbl = gLabBooksSections;
-    if (tbl == NULL) return;
-    s32 idx = *(s32*)tbl;
-    if (idx == -1) return;
-    u8* obj = *(u8**)(tbl + 4 + idx * 4);
-    (*(ObjFn*)(*(u8**)obj + 0x10))(obj);
-    *(s32*)gLabBooksSections = -1;
 }
 
 }  // extern "C"

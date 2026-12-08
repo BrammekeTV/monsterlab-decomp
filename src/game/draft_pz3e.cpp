@@ -5,48 +5,19 @@
 #include "game/node_ref.h"
 #include "revolution.h"   // MEMAllocator, OSTime, GXWGFifo
 
-extern u8  gSirLoader[];                   // id pool object
 extern u8  gWorldState[];               // 0x803E6D00 (first word points at the world data)
 
-extern "C" MEMAllocator gSysAllocator;       // 0x803F2870 (heap allocator)
-
 extern u8  gAsyncFileQueue[];              // 0x8048A8B4 (disc request queue: ring buffer + callbacks)
-extern u8  gMusicStreamBlocks[];              // 0x8051DAD0 (audio state block)
-extern u8  gAudioAlarm[];              // 0x8051E600 (alarm object)
-extern u8  lbl_8051E680[];              // 0x8051E680
-extern u8* gSgMem;                // 0x805FB608 (heap object: slot +0 = alloc)
 
 extern u8* lbl_805FB8D8;                // 0x805FB8D8 (table of 0x80-byte nodes)
 
-extern s32 lbl_805FBA8C;                // 0x805FBA8C
-extern void* lbl_805FBA90;              // 0x805FBA90
-extern void* lbl_805FBA94;              // 0x805FBA94 (id from gSirLoader)
-extern u8  lbl_805FBA9C;                // 0x805FBA9C
-extern u8  lbl_805FBAB8;                // 0x805FBAB8
-extern s32 gUnpausedLoopVoices;                // 0x805FBABC
-extern s32 gUnpausedLoopVoicesSaved;                // 0x805FBAC0
-extern s8  lbl_805FBAC4;                // 0x805FBAC4
-extern void* lbl_805FBADC;              // 0x805FBADC
-extern s32 gAudioBusy;                // 0x805FBAE0 (re-entrancy guard)
-extern s32 gDspDataAligned[2];             // 0x805FBB80
-extern u8* gDspDataRaw[2];             // 0x805FBB88
 extern u8  lbl_805FBB10[];              // 0x805FBB10 (flag, see fn_802041F4)
 extern u8  lbl_805FBB11[];              // 0x805FBB11
 
 extern "C" {
-void   AIInit(u8* stack);
-void   AXInit(void);
-void   DCFlushRange(void* addr, u32 size);
-void*  IdPoolNext(void* pool);
-void*  MEMAllocFromAllocator(MEMAllocator* allocator, u32 size);
-void*  MemAllocDefault(u32 size);
-void   OSCreateAlarm(u8* alarm);
-OSTime OSGetTime(void);
-u32    OSGetBusClock(void);
 
 s32    DVDGetDriveStatus(void);                                  // 0x8025394C
 s32    DVDReadAsync(u8* fileInfo, void* addr, s32 len, s32 offset, void* cb, s32 prio);
-u8*    AnimPose_Alloc(void* a, s32 b);                              // 0x8016B50C
 
 void   HudSendEvent(void* mgr, s32 id, s32 a, s32 b);            // 0x801BBB68
 s32    HudEvalTrigger(void* cond, u8* hud, s32 a);                  // 0x801BBE40
@@ -54,27 +25,11 @@ s32    FSMTransition_AllowsState(u8* a, s32 b);                                /
 
 void   fn_801E93EC(u8* list, u8* entry);                         // 0x801E93EC
 
-void   fn_80147988(void* cb);                                    // 0x80147988
-
-void   Audio_FrameCallback(void);                                        // 0x80201F38 (callback)
-void   Audio_AlarmCallback(void);                                        // 0x80202CAC (alarm callback)
-void fn_80202FFC(s32 chan, s32 status);                                        // 0x80202FFC (callback)
 void   fn_802041F4(s32 a3);                                      // 0x802041F4 (read-done callback)
 
-void   Audio_InitEffectDefaults(void);                                        // 0x80203E8C
-void   OSSetPeriodicAlarm(u8* alarm, u32 a, OSTime start, OSTime period, void* handler, u32 extra); // 0x80234394
 s32    DVDOpen(char* path, u8* p);                           // 0x8024F1E8
 void   DVDClose(u8* p);                                       // 0x8024F494
-s32    AXSetMode(s32 a);                                       // 0x80259418
-void*  AXRegisterCallback(void* cb);                                    // 0x80259B2C
-s32    MIXInit(void);                                        // 0x8026099C
-s32    MIXSetSoundMode(s32 a);                                       // 0x80260AC4
-s32    AXARTInit(void);                                        // 0x80263F18
-s32    AXARTSet3DDopplerScale(f32 a);                                       // 0x80264CC8
-s32    AXARTSet3DDistanceScale(f32 a);                                       // 0x80264CD0
-u8     SCGetSoundMode(void);                                        // 0x8026AC14
 
-void*  memset(void* p, int c, unsigned long n);
 void   operator_delete(void* p);                                 // 0x801D426C
 }
 
@@ -111,54 +66,6 @@ static inline void NodeRun(u8* n) {
 }
 
 extern "C" {
-
-// 0x80174524
-// Copy constructor of a 0x24-byte skeleton record: allocates the matrix block, copies the
-// first matrix array from src, resets the second to identity, copies the (word pair) table.
-u8* SgSkeleton_Clone(u8* src) {
-    typedef void* (*AllocFn)(s32, s32, s32, s32, s32);
-    typedef void* (*AllocFn6)(s32, s32, s32, s32, s32, void*);
-    u8* n = (u8*)(*(AllocFn*)gSgMem)(0x24, 0x10, 0x10, 0, 0);
-    *(s32*)(n + 0x20) = 0x52;
-    s32 count = *(s32*)(src + 0x8);
-    *(s32*)(n + 0x8) = count;
-    u8* buf = (u8*)(*(AllocFn6*)gSgMem)(count * 0x68, 0x10, 0x11, 0, 0, gSgMem);
-    *(u8**)(n + 0x18) = buf;
-    *(u8**)(n + 0x0) = buf;
-    *(u8**)(n + 0x4) = buf + *(s32*)(n + 0x8) * 0x30;
-    *(u8**)(n + 0xC) = *(u8**)(n + 0x4) + *(s32*)(n + 0x8) * 0x30;
-    for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 0x30) {
-        u8* s = *(u8**)(src + 0x0) + off;
-        u8* d = *(u8**)(n + 0x0) + off;
-        for (s32 k = 0; k < 0x30; k += 4) *(f32*)(d + k) = *(f32*)(s + k);
-    }
-    *(u8**)(n + 0x14) = AnimPose_Alloc(NULL, *(s32*)(n + 0x8));
-    for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 0x30) {
-        u8* d = *(u8**)(n + 0x4) + off;
-        // 3x4 identity matrix (the original also fills two dead stack matrices)
-        *(f32*)(d + 0x00) = 1.0f;
-        *(f32*)(d + 0x04) = 0.0f;
-        *(f32*)(d + 0x08) = 0.0f;
-        *(f32*)(d + 0x0C) = 0.0f;
-        *(f32*)(d + 0x10) = 1.0f;
-        *(f32*)(d + 0x14) = 0.0f;
-        *(f32*)(d + 0x18) = 0.0f;
-        *(f32*)(d + 0x1C) = 0.0f;
-        *(f32*)(d + 0x20) = 1.0f;
-        *(f32*)(d + 0x24) = 0.0f;
-        *(f32*)(d + 0x28) = 0.0f;
-        *(f32*)(d + 0x2C) = 0.0f;
-    }
-    for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 8) {
-        u8* s = *(u8**)(src + 0xC) + off;
-        u8* d = *(u8**)(n + 0xC) + off;
-        *(s32*)(d + 0x0) = *(s32*)(s + 0x0);
-        *(s32*)(d + 0x4) = *(s32*)(s + 0x4);
-    }
-    *(s32*)(n + 0x10) = 0;
-    *(s32*)(n + 0x1C) = 0;
-    return n;
-}
 
 // 0x801BB8A0
 // Scans the HUD's event table of the current entry for a triggered record: the "Timeout" event
@@ -278,77 +185,6 @@ u8* fn_801E7BC4(u8* p, s32 del) {
         if (del > 0) operator_delete(p);
     }
     return p;
-}
-
-// 0x801FCFB4
-// Audio bring-up on the audio object: once only (flag at +0x2AC), allocates the sound heap
-// and scratch buffer, resets the audio state block, initializes AI/AX, picks the output mode
-// from SCGetSoundMode, installs callbacks, starts the periodic alarm and clears the object fields.
-void fn_801FCFB4(u8* audio) {
-    s32 saved = gAudioBusy;
-    gAudioBusy = 1;
-    if (*(u8*)(audio + 0x2AC) != 0) {
-        gAudioBusy = saved;
-        return;
-    }
-    lbl_805FBA8C = 0;
-    lbl_805FBA90 = MEMAllocFromAllocator(&gSysAllocator, 0x60000);
-    lbl_805FBADC = MemAllocDefault(0x100);
-    memset(lbl_805FBADC, 0, 0x100);
-    DCFlushRange(lbl_805FBADC, 0x100);
-    gDspDataAligned[0] = 0;
-    gDspDataRaw[0] = NULL;
-    gDspDataAligned[1] = 0;
-    gDspDataRaw[1] = NULL;
-    *(s32*)(gMusicStreamBlocks + 0x9C) = 0;
-    *(s32*)(gMusicStreamBlocks + 0x15C) = 1;
-    *(s32*)(gMusicStreamBlocks + 0x160) = 1;
-    lbl_805FBA94 = IdPoolNext(gSirLoader);
-    AIInit(NULL);
-    AXInit();
-    MIXInit();
-    AXARTInit();
-    lbl_805FBA9C = SCGetSoundMode();
-    switch (lbl_805FBA9C) {
-    case 0:
-        AXSetMode(0);
-        MIXSetSoundMode(0);
-        break;
-    case 1:
-        AXSetMode(0);
-        MIXSetSoundMode(1);
-        break;
-    case 2:
-        AXSetMode(2);
-        MIXSetSoundMode(3);
-        break;
-    }
-    AXRegisterCallback((void*)Audio_FrameCallback);
-    Audio_InitEffectDefaults();
-    u8 started = lbl_805FBAB8;
-    gUnpausedLoopVoices = 0;
-    lbl_8051E680[0] = 0;
-    *(s32*)(lbl_8051E680 + 0x24) = 0;
-    gUnpausedLoopVoicesSaved = 0;
-    lbl_805FBAC4 = 0;
-    if (started == 0) {
-        OSCreateAlarm(gAudioAlarm);
-        OSTime now = OSGetTime();
-        u32 timer = OSGetBusClock() >> 2;
-        u32 ms = (u32)(((u64)0x431BDE83u * timer) >> 32) >> 15;
-        u32 period = (u32)(((u64)0x10624DD3u * (u32)(ms * 0x65B9ABu)) >> 32) >> 9;
-        OSSetPeriodicAlarm(gAudioAlarm, ms, now, (OSTime)period, (void*)Audio_AlarmCallback, 0x10624DD3u);
-        lbl_805FBAB8 = 1;
-    }
-    fn_80147988((void*)fn_80202FFC);
-    AXARTSet3DDopplerScale(20.0f);
-    AXARTSet3DDistanceScale(40.0f);
-    *(s32*)(audio + 0x2B0) = 0;
-    *(s32*)(audio + 0x2B4) = 0;
-    *(u8*)(audio + 0x2B9) = 0;
-    *(u8*)(audio + 0x2B8) = 0;
-    *(u8*)(audio + 0x2AC) = 1;
-    gAudioBusy = saved;
 }
 
 // 0x80204210

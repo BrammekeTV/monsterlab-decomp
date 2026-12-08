@@ -397,3 +397,139 @@ void InputStageAnyRelease_Update(u8* p) {
     }
 }
 }
+
+extern u8 lbl_805FC8D4[];
+
+// 0x800204BC
+extern "C" void InputStageReleaseAll_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x50) = t0;
+}
+
+// 0x80020794
+extern "C" void InputStagePressAll_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x50) = t0;
+}
+
+// 0x800208A0
+extern "C" void InputStageAlternate_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(s32*)(a3 + 0x50) = -1;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x54) = t0;
+    *(f32*)(a3 + 0x58) = t0;
+}
+
+// 0x80020A40
+extern "C" void InputStageRotateA_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(s32*)(a3 + 0x50) = -1;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x54) = t0;
+    *(f32*)(a3 + 0x58) = t0;
+    *(f32*)(a3 + 0x5c) = t0;
+}
+
+// 0x80020D64
+extern "C" void InputStageRotateB_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(s32*)(a3 + 0x50) = -1;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x54) = t0;
+    *(f32*)(a3 + 0x58) = t0;
+    *(f32*)(a3 + 0x5c) = t0;
+}
+
+// 0x80021168
+extern "C" void InputStageAnyRelease_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x5c) = t0;
+    *(f32*)(a3 + 0x58) = t0;
+    *(f32*)(a3 + 0x54) = t0;
+    *(f32*)(a3 + 0x50) = t0;
+}
+
+// 0x8002127C
+extern "C" void InputStageAnyPress_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x5c) = t0;
+    *(f32*)(a3 + 0x58) = t0;
+    *(f32*)(a3 + 0x54) = t0;
+    *(f32*)(a3 + 0x50) = t0;
+}
+
+extern "C" {
+// 0x8002129C
+// Updates every input source in the set; flag at +4 becomes 1 when one went from 0 to positive.
+void InputStageAnyPress_Update(u8* p) {
+    f32 zero = lbl_805FC8C8;
+    f32 one = lbl_805FC8CC;
+    *(f32*)(p + 0x4) = zero;
+    for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
+        InputSource_Update(p + 0xC + i * 0xC);
+        if (zero == *(f32*)(p + 0x50 + i * 4) && *(f32*)(p + 0x10 + i * 0xC) > zero) {
+            *(f32*)(p + 0x4) = one;
+        }
+        *(f32*)(p + 0x50 + i * 4) = *(f32*)(p + 0x10 + i * 0xC);
+    }
+}
+}
+
+// 0x80021390
+extern "C" void InputStageToggle_ClearOutput(u8* a3) {
+    f32 t0 = lbl_805FC8C8;
+    *(f32*)(a3 + 0x4) = t0;
+    *(f32*)(a3 + 0x0) = t0;
+    *(f32*)(a3 + 0x50) = t0;
+}
+
+extern "C" {
+// 0x800213A4
+// Updates every input source; +0 is the product of their values, +4 toggles on a rising edge.
+void InputStageToggle_Update(u8* p) {
+    *(f32*)(p + 0x0) = lbl_805FC8CC;
+    for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
+        InputSource_Update(p + 0xC + i * 0xC);
+        *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
+    }
+    f32 zero = lbl_805FC8C8;
+    if (zero != *(f32*)(p + 0x0) && zero == *(f32*)(p + 0x50)) {
+        if (zero == *(f32*)(p + 0x4)) {
+            *(f32*)(p + 0x4) = lbl_805FC8CC;
+        } else {
+            *(f32*)(p + 0x4) = zero;
+        }
+    }
+    *(f32*)(p + 0x50) = *(f32*)(p + 0x0);
+}
+}
+
+// The next two functions are the same code at two addresses: with the divisor field at +0x58 equal to the
+// first constant (zero) the result is that constant, otherwise (second constant * field +0x5C) / divisor.
+// 0x8002146C
+extern "C" f32 InputStageRotateB_GetRate(u8* a3) {
+    f32 zero = lbl_805FC8C8;
+    f32 div = *(f32*)(a3 + 0x58);
+    if (zero == div) return zero;
+    return (*(f32*)lbl_805FC8D4 * *(f32*)(a3 + 0x5C)) / div;
+}
+
+// 0x80021490
+extern "C" f32 InputStageRotateA_GetRate(u8* a3) {
+    f32 zero = lbl_805FC8C8;
+    f32 div = *(f32*)(a3 + 0x58);
+    if (zero == div) return zero;
+    return (*(f32*)lbl_805FC8D4 * *(f32*)(a3 + 0x5C)) / div;
+}

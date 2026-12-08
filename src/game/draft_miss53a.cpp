@@ -4,8 +4,6 @@
 struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
 
 extern ScriptFunc gScriptFuncs[];
-extern u8 gWorldState[];          // first word is a pointer to the world object (zone table at +0x1A4)
-extern "C++" s32 gZoneResourceSize;
 
 extern "C" {
 void* ObjAlloc(u32 size);
@@ -139,37 +137,6 @@ f32 fn_8007CFAC(u8* arg0) {
 // 0x8007CFD8
 f32 fn_8007CFD8(u8* arg0) {
     return (f32)*(s32*)(arg0 + 0xC);
-}
-
-// 0x80083C80
-void BrainHead_GoToTrapDoorImpl(u8* arg0) {
-    u8* world = *(u8**)gWorldState;
-    s32 total = *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x94)
-              + *(s32*)(*(u8**)(world + 0x1A4) + gZoneResourceSize + 0x98);
-    for (s32 i = 0; i < total; i++) {
-        u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
-        s32 countA = *(s32*)(zone + 0x94);
-        u8* item;
-        u8* ent;
-        if (i < countA) {
-            item = (*(u8***)(zone + 0x120))[i];
-            ent = *(u8**)(zone + 0x8C) + i * 0x40;
-        } else {
-            item = (*(u8***)(zone + 0x12C))[i - countA];
-            ent = *(u8**)(zone + 0x90) + (i - countA) * 0x40;
-        }
-        if ((*(u32*)(ent + 0x1C) & 0x40) && item != NULL) {
-            u8* p9c = *(u8**)(item + 0x9C);
-            u32 id = (p9c != NULL) ? *(u32*)(p9c + 0x8) : 0u;
-            if ((u32)(id + 0x03CB0000u) == 0x0000E14Cu) {
-                u8* pos = *(u8**)(item + 0x4);
-                *(f32*)(arg0 + 0x274) = *(f32*)(pos + 0x0);
-                *(f32*)(arg0 + 0x278) = *(f32*)(pos + 0x4);
-                *(f32*)(arg0 + 0x27C) = 0.0f;
-                return;
-            }
-        }
-    }
 }
 
 }  // extern "C"

@@ -97,12 +97,3 @@ extern "C" s32 RoundGetAttacker(u8* a3) { return *(s32*)(a3 + 0x7C); }
 
 // 0x802152B4
 extern "C" void RoundNoteAbility(u8* a3, s32 a4, s32 a5, s32 a6) { *(s32*)(a3 + a4 * 0x14 + a5 * 4 + 0x80) = a6; }
-
-// 0x8021DA80
-extern "C" void PartSetDefect(u8* a3, s32 a4) { *(s32*)(a3 + 4) = a4; }
-
-// 0x8021DA88
-extern "C" void PartSetEnhancement(u8* a3, s32 a4) { *(s32*)(a3 + 8) = a4; }
-
-// 0x8021EF68
-extern "C" s32 PartGetCurrentHealth(u8* a3) { return *(s32*)(a3 + 0x28); }
