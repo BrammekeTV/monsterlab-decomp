@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "22:11",
+   "text": "The scripted playthrough now plays Zig's transmitter quest to its end (#566). Naming batches 74 and 75 named 138 more functions in the online-connection libraries (DWC and GameSpy) (#565)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "20:41",
    "text": "Naming batches 68 to 73 named 285 library functions: the rest of the Wii Remote's Bluetooth stack, plus the online-connection libraries (DWC and GameSpy) (#564). The PC build no longer produces a broken exe when a function's real code replaces its placeholder, the problem that once broke the Stitch-O-Matic (#563)."
   },
