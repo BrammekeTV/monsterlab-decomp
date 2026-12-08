@@ -1,0 +1,72 @@
+# naming_75: names from reading the code/asm (old new  # evidence)
+fn_802ED3E8 DWCi_StopMatching  # sets the error, closes all GT2 connections, resets the GP status and calls the matching-complete callback with the error; called from the main GP error handler
+fn_802EE0AC DWCi_GPSetServerStatus  # for a server-type match builds the status key/value string (current/max entries) and sets it with DWCi_SetGPStatus
+fn_802EE258 DWCi_ResetMatchParam  # clears the match control fields for a given reset level, picks a new random value and resets the own AID; called from DWCi_MatchInit, the connect entry point and DWCi_RestartFromCancel
+fn_802F7E88 DWCi_ClearTransConnection  # zeroes the 0x38-byte transport entry of one AID; called from DWCi_GT2ClosedCallback
+fn_802F83AC DWCi_Auth_Init  # zeroes the two auth work areas and stores the caller's flag; called from DWC_Init (descriptive)
+fn_802F841C DWCi_Auth_Start  # allocates the auth work area, reads the network interface config and starts NHTTP; logs "memory shortage", "failed to start NHTTP"; called from DWCi_RemoteLogin (descriptive)
+fn_802F8764 DWCi_Auth_Process  # auth state machine: opens /shared2/DWC_AUTHDATA, reads or writes the user id, sends the account-create and login requests and handles their timeouts; called from DWCi_RemoteLoginProcess (descriptive)
+fn_802F8E40 DWCi_Auth_IsSucceeded  # returns whether the auth result word is 1 (descriptive)
+fn_802F8E58 DWCi_Auth_GetResult  # returns the auth result word (descriptive)
+fn_802F8EB0 DWCi_Auth_GetConsoleUserId  # returns the 64-bit user id at auth work +0x1B0, compared against a login id's user id (descriptive)
+fn_802F8EC4 DWCi_Auth_Alloc  # NHTTP alloc callback: calls the stored allocator with DWC alloc type 12 (descriptive)
+fn_802F8EDC DWCi_Auth_Free  # NHTTP free callback: calls the stored free function with DWC alloc type 12 (descriptive)
+fn_802F8F10 DWCi_Auth_SendRequest  # builds and sends the HTTPS request (root CA, client cert, post fields), panics in dwc_auth_interface.c on setup failure (descriptive)
+fn_802F9A54 DWCi_Auth_RequestCallback  # NHTTP completion callback: logs "request_callback = %d", parses the response fields into the auth result (descriptive)
+fn_802FA394 DWCi_Auth_EndProcess  # logs "DWCi_Auth_EndProcess()", frees the work area and marks the auth state finished
+fn_802FA3EC DWCi_Auth_HandleNandError  # logs "NAND access failed.[%d]", stores the error and ends the auth process (descriptive)
+fn_802FD1F0 gs_closesocket  # thin wrapper over the SO close call; called where GameSpy closes sockets (gpiDisconnect, gti2CloseSocket)
+fn_802FD224 gs_shutdown  # thin wrapper over the SO shutdown call; called before close in gpiDisconnect and CloseStatsConnection
+fn_802FD3CC gs_send  # thin wrapper over the SO send call; called from gpiSendData and the server-browser senders
+fn_802FD514 GOAGetLastError  # returns the saved last socket error; called after failed socket calls
+fn_802FD644 gs_gethostbyname  # resolves a host name through a small cache of host entries; callers pass a host name and read the address list
+fn_802FDBC0 SetSockBlocking  # reads the socket flags (fcntl 3), sets or clears the non-blocking bit and writes them back (fcntl 4); called from gpiStartConnect and gpiStartProfileSearch
+fn_802FDC38 CanReceiveOnSocket  # GSISocketSelect with only the read flag; called before every gs_recvfrom
+fn_802FDC80 CanSendOnSocket  # GSISocketSelect with only the write flag; called from gti2SocketSend
+fn_802FDF44 goastrdup  # NULL check, gsimalloc(strlen+1), strcpy
+Stub_802FE010 SocketStartUp  # empty on this platform; called at the start of every GameSpy init (gpiInitialize, gti2CreateSocket, SBQueryEngineInit)
+Stub_802FE014 SocketShutDown  # empty on this platform; called at every GameSpy socket teardown
+fn_802FE018 current_time  # OSGetTime converted to milliseconds; the GameSpy time base used for all timeouts
+fn_802FE060 msleep  # converts milliseconds to ticks and calls OSSleepTicks
+fn_802FE128 B64Decode  # 4-char to 3-byte decoder with three selectable alphabets; called from gpiBuddyHandleKeyReply
+fn_802FE44C B64Encode  # 3-byte to 4-char encoder with three selectable alphabets; called from gpiEncodeString
+fn_802FE658 gsiMemoryCallbacksSet  # stores the malloc, free, realloc and memalign pointers read by gsimalloc and friends
+fn_802FE834 GSIAvailableCheckThink  # polls the availability-check socket, parses the reply and resends on timeout; follows GSIStartAvailableCheckA
+fn_8030000C gpSetInfos  # public wrapper: checks the connection ("The connection has already been disconnected.") and calls gpiSetInfos
+fn_803001EC gpAuthBuddyRequest  # public wrapper with the same connection check around gpiAuthBuddyRequest
+fn_803032A4 gpiAppendStringToBuffer  # strlen then gpiAppendStringToBufferLen
+fn_80303300 gpiAppendIntToBuffer  # sprintf of an integer then gpiAppendStringToBufferLen
+fn_80303584 gpiSendOrBufferString  # strlen then gpiSendOrBufferStringLenToPeer
+fn_8030A5C8 gpiRemoveProfile  # TableRemove on the connection's profile table; follows gpiRemoveProfileByID
+fn_8030CDB0 gpiProcessRegisterUniqueNick  # parses the "\rn\" reply of a register-unique-nick operation and queues its callback
+fn_8030CEDC gpiProcessRegisterCdKey  # parses the "\rc\" reply of a register-cdkey operation and queues its callback
+fn_8030EDF0 gt2CloseConnectionHard  # gti2CloseConnection(connection, hard = 1)
+fn_8030EDF8 gti2CloseAllConnectionsHardMap  # table-map callback: hard-closes one connection; passed to TableMapSafe by gt2CloseAllConnectionsHard (descriptive)
+DWC_8030EE04 gt2CloseAllConnectionsHard  # TableMapSafe over the socket's connection table with the hard-close callback
+fn_80311070 gti2ReceiveMessages  # gs_recvfrom loop on the socket, dispatching each datagram or handling a reset; called from gt2Think
+fn_8031171C gti2SendAccept  # begins a reliable message and sends it; the only message sent by gti2AcceptConnection
+fn_803117E4 gti2SendReject  # begins a reliable message, appends the reason and sends it; the only message sent by gti2RejectConnection
+fn_803118D8 gti2SendClose  # begins a reliable message and sends it; sent by gti2CloseConnection
+fn_803119A0 gti2SendKeepAlive  # begins a reliable message and sends it; sent by gti2ConnectionThink when idle
+fn_80311EC0 gti2Send  # begins a reliable message, appends the caller's data and ends it; called from gt2Send
+fn_80312004 gti2ConnectionFree  # table element free callback: gti2ConnectionCleanup(*elem)
+fn_80312B40 gt2AddressToString  # formats an IP and port as "%s:%d" (or the IP alone) into a caller or static buffer
+fn_8031364C get_sockaddrin  # fills a sockaddr_in from a host name (resolving it unless "255.255.255.255") and port; called from qr2_init_socketA
+DWC_8031916C NNFreeNegotiateList  # frees the negotiator array; called from the DWC shutdown and match-close paths
+fn_803197E4 NNBeginNegotiationWithSocket  # resolves natneg1/2/3.gs.nintendowifi.net, creates a negotiator entry and sends the first init packets; called from DWCi_NNStartupAsync
+fn_80319B00 NNCancel  # finds the negotiator with the given cookie and marks it cancelled, closing its socket; called from the DWC cancel paths
+fn_80319BAC NegotiateThink  # per-negotiator state machine: retries, timeouts, receives on its socket; called for each entry by NNThink
+fn_8031A0C0 NNThink  # runs NegotiateThink over the negotiator array (or once with NULL when empty); called from DWCi_MatchProcess
+fn_8031A8FC NNProcessData  # validates a NAT negotiation packet and dispatches on its type; called from DWCi_GT2UnrecognizedMessageCallback
+fn_8031BA40 RefStringCompare  # case-insensitive compare of two ref-string entries; precedes SBRefStrHash, which creates the table
+fn_8031BA4C RefStringFree  # gsifree of a ref-string entry's string
+fn_8031B9CC RefStringHash  # string hash of a ref-string entry modulo the bucket count
+fn_8031BE24 SBServerGetPublicQueryPort  # byte-swaps the 16-bit port at +4
+fn_8031BE34 SBServerHasPrivateAddress  # tests the private-address flag bit at +0x15
+fn_8031BE74 SBServerGetPrivateQueryPort  # byte-swaps the 16-bit port at +0xC; follows the private address getters
+fn_8031C508 KeyValHashKey  # hashes a key/value entry's key; between KeyValFree and KeyValCompareKey
+fn_8031CE28 ServerBrowserGetServer  # SBServerListNth on the browser's list at +0x4C
+fn_8031CE30 ServerBrowserCount  # list count on the browser's list at +0x4C
+fn_8031D598 SBServerListCount  # array length of the server list; precedes SBServerListNth
+fn_8031D1C4 StrCaseKeyCompare  # sort callback: strcmp of two servers' string values for the sort key; follows FloatKeyCompare
+fn_8031D268 StrNoCaseKeyCompare  # sort callback: case-insensitive compare of two servers' string values
