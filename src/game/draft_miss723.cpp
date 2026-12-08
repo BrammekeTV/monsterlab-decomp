@@ -4,7 +4,7 @@
 
 extern "C" {
 
-u8**  Stitching_ItemQueue_GetEntry(u8* p, s32 idx);                               // 0x800CBFC8 (ring slot lookup, NULL if none)
+u8*   Stitching_ItemQueue_GetEntry(u8* p, s32 idx);                               // 0x800CBFC8 (ring slot lookup, NULL if none)
 }
 
 extern "C" {
@@ -12,7 +12,7 @@ extern f32 lbl_805FE4B8;  // 0x805FE4B8 (float constant, "no item" distance and 
 
 // Returns the item stored in ring slot idx of the queue at p+0x464, or NULL.
 static u8* RingItem(u8* p, s32 idx) {
-    u8** slot = Stitching_ItemQueue_GetEntry(p + 0x464, idx);
+    u8** slot = (u8**)Stitching_ItemQueue_GetEntry(p + 0x464, idx);
     return slot ? *slot : NULL;
 }
 
