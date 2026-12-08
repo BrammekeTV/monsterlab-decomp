@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-09",
+   "time": "00:41",
+   "text": "The black hole head's Singularity Beam is now its own attack with its own animation: the beam hits the whole enemy at the moment of impact (#578). A new minimap mod shows a map of the area in a screen corner, snapping to the edge at 16:9, and mods can now draw their own overlays and ask where things are in the world (#577)."
+  },
+  {
+   "date": "2026-12-09",
    "time": "00:11",
    "text": "The mod tool now draws levels through the game's own level renderer, with the right lighting and exposure, so they look much closer to in-game (#576). The Midnight Hall mod is editable in the tool: its hotspot plan, note texts and table columns are shown with names (#572). Naming batches 82 to 84 named 80 more functions, 57 of them in the game itself (#575)."
   },
