@@ -29,6 +29,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <algorithm>
 #include <chrono>
 #include <string>
 #include <vector>
@@ -54,7 +55,8 @@ void fn_8017A618(void* p);                                           // 0x8017A6
 void PassStateRecord_InitDefaults(void* p, s32 idx);                                  // 0x8017ABB8
 s32  fn_8017B9BC(void* a, void* b, void* c, void* d);                 // 0x8017B9BC: sends a GX state record where it differs from another
 void fn_8012A79C(u8* dst, u8* src);                                   // 0x8012A79C: copies a level's 0xA0 bytes of picture settings
-void ColorRampFade_BuildTables(u8* p);                                              // 0x8015F4CC: the exposure's three colour tables from the settings
+void ColorRampFade_BuildTables(u8* p);
+void ColorRampFade_Update(u8* p, f32 dt);                             // 0x8015F224: the exposure follows the last frame's brightness                                              // 0x8015F4CC: the exposure's three colour tables from the settings
 void RendInitTargets(void);                                           // 0x80157668: the targets of the end of the scene
 void Rend_ApplyPendingMode(void);                                               // 0x80150014: the end of the 3D scene
 void fn_80150148(void);                                               // 0x80150148: the frame's default GX state
@@ -105,7 +107,21 @@ void GXSetTevSwapModeTable(s32 table, s32 r, s32 g, s32 b, s32 a);
 void GXSetTevDirect(s32 stage);
 void GXSetNumIndStages(s32 count);
 void GXFlush(void);
-HANDLE PortGfxSharePicture(f32* uv);                                 // port_gfx_d3d11.cpp: the shown picture for another device
+HANDLE PortGfxSharePicture(f32* uv);
+void fn_8016FB20(u8* camera);                                         // 0x8016FB20: makes a camera current (axes, projection, view, frustum)
+void SgLights_Accumulate(u8* list);                                   // 0x80184604: a scene list's ambient and directional lights
+void fn_80185A64(u8* list, s32 bloom);                                // 0x80185A64: draws a scene list (culling, lights per item, the draw queue)
+extern s32 gCameraStackDepth;                                         // 0x805FB600
+extern u8* gSgMem;                                                    // 0x805FB608: the scene graph's memory callbacks
+void* SgLight_Create(s32 kind, const void* name);                     // 0x80172F70
+void  SgLight_Refresh(u8* light);                                     // 0x80172E84
+extern u8* gPadRegTable;                                              // 0x805FB490: the pad registers (the light rig's debug buttons read them)
+extern u8* gDefaultLight;                                             // 0x805FB5DC: the light a camera turns (fn_8016DDAC)
+void* OSInitAlloc(void* lo, void* hi, int maxHeaps);                  // port_os.cpp
+int   OSCreateHeap(void* lo, void* hi);
+int   OSSetCurrentHeap(int heap);
+void* fn_80330D80(s32 size);                                          // MSL malloc (port_os.cpp)
+void  fn_80330E20(void* p);                                           // and free                                 // port_gfx_d3d11.cpp: the shown picture for another device
 extern u8  gPassStateRecords[];    // 0x80412B10 (4 record pointers): the GX state last sent, per pass (PassStateRecords_Create makes them)
 extern s32 sRendDLFlushedEnd;      // 0x805FB4C8 (render budget)
 extern u8  gSkinnedViewMatrix[];    // 0x80401000: the view matrix the skinned draws start from
@@ -121,6 +137,9 @@ BOOL sReady;
 u8*  sFifo;
 const u32 kFifoSize = 1u << 20;
 u32  sLoadedBase, sLoadedSize;
+// A level zone's type 2 scene objects (Wii addresses) and their item lists (+0x4C): what the game draws the zone with
+// (fn_801DB0A0: SgLights_Accumulate, fn_80185A64).
+std::vector<u32> sSceneObjects, sSceneLists;
 const void* sLoadedKey;
 std::string sLoadError;
 // At the top of MEM2, where the GX reads it (physical addresses): the skinned pass's output and the rest palette.
@@ -209,10 +228,55 @@ bool Start(std::string* error) {
         PassStateRecord_InitDefaults(rec, i);
     }
     sRendDLFlushedEnd = 0x7FFFFFFF;
+    // The C heap the game's malloc takes from (fn_80330D80; the boot's SysInit makes it): the draw queue of a level's
+    // scene lists lives there.
+    const int heap = OSSetCurrentHeap(-1);
+    OSSetCurrentHeap(heap);
+    if (heap < 0) {
+        const u32 heapSize = 16u << 20;
+        u8* lo = (u8*)PortHostAlloc(heapSize);
+        if (lo) {
+            u8* first = (u8*)OSInitAlloc(lo, lo + heapSize, 1);
+            OSSetCurrentHeap(OSCreateHeap(first, lo + heapSize));
+        }
+    }
     SdkDefaults();
     sReady = TRUE;
     return true;
 }
+
+// A level zone's scene objects, in its file bytes (big-endian): a type 2 object (+0x04 == 2) whose list (+0x4C) has a
+// count (+0x0C) and a first item node (+0x04) whose item (node - 0xB8) draws one of the zone's meshes (+0x10); its
+// lights hang at +0x10 (SceneObjectPlan). Parts have none: they are drawn item by item.
+void FindSceneObjects(const u8* zone, u32 size, const MtZone& z) {
+    sSceneObjects.clear();
+    sSceneLists.clear();
+    if (getenv("PORT_MODTOOL_OWNDRAW") || !z.anims.empty()) return;
+    auto be = [&](u32 o) { return (u32)zone[o] << 24 | (u32)zone[o + 1] << 16 | (u32)zone[o + 2] << 8 | zone[o + 3]; };
+    auto in = [&](u32 a, u32 n) { return a >= z.base && (u64)a - z.base + n <= size; };
+    std::vector<u32> meshes(z.meshAt);
+    std::sort(meshes.begin(), meshes.end());
+    for (u32 o = 0; o + 0x50 <= size; o += 4) {
+        if (be(o + 4) != 2) continue;
+        const u32 list = be(o + 0x4C);
+        if (!in(list, 0x6C)) continue;
+        const u32 node = be(list - z.base + 4), count = be(list - z.base + 0xC);
+        if (!count || count > 100000 || !in(node - 0xB8, 0xB8 + 0xC)) continue;
+        const u32 mesh = be(node - 0xB8 - z.base + 0x10);
+        if (!in(mesh, 0x78) || !std::binary_search(meshes.begin(), meshes.end(), mesh - z.base)) continue;
+        if (std::find(sSceneLists.begin(), sSceneLists.end(), list) != sSceneLists.end()) continue;
+        sSceneObjects.push_back(z.base + o);
+        sSceneLists.push_back(list);
+    }
+}
+
+// The scene graph's memory as the game's draw of a scene list asks for it: the per-frame arrays (allocTemp) and
+// their release (+0x10), from the C heap.
+void* SgAlloc(u32 size, u32, int, const char*, u32) { return fn_80330D80((s32)size); }
+void  SgFree(void* p) { if (p) fn_80330E20(p); }
+void* SgAllocTemp(u32 size) { return fn_80330D80((s32)size); }
+void* SgRealloc(void* p, u32 size) { void* q = fn_80330D80((s32)size); if (p && q) { memcpy(q, p, size); fn_80330E20(p); } return q; }
+EngineMemCallbacks sSgMemTool = {SgAlloc, SgFree, SgAllocTemp, SgRealloc, SgFree};
 
 // The zone at its Wii address, converted as the game converts it when it reads the zone.
 bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char* part, std::string* error) {
@@ -235,9 +299,25 @@ bool Load(const void* key, const u8* zone, u32 size, const MtZone& z, const char
         for (size_t i = 0; i < z.meshAt.size(); i++) if (!z.meshPlaced[i]) meshes.push_back(z.base + z.meshAt[i]);
         std::vector<u32> clips;                       // every animation the zone carries, for the pose picker
         for (const MtAnim& a : z.anims) clips.push_back(z.base + a.clip);
+        FindSceneObjects(zone, size, z);
         SirError e = SirSceneDrawConvert(&r, at, size, z.base, z.itemAt.data(), (u32)z.itemAt.size(), meshes.data(), (u32)meshes.size(),
-                                         clips.data(), (u32)clips.size());
+                                         clips.data(), (u32)clips.size(), sSceneObjects.data(), (u32)sSceneObjects.size());
+        if (e != SIR_OK && !sSceneObjects.empty()) {   // the objects refused: the tool's own draw of the items
+            sSceneObjects.clear();
+            sSceneLists.clear();
+            memcpy(at, zone, size);
+            SirRelocInit(&r, NULL, NULL);
+            SirRelocAddRange(&r, 0x90000000u, PORT_MEM2_SIZE, (u8*)(uintptr_t)0x90000000u);
+            e = SirSceneDrawConvert(&r, at, size, z.base, z.itemAt.data(), (u32)z.itemAt.size(), meshes.data(), (u32)meshes.size(),
+                                    clips.data(), (u32)clips.size());
+        }
         if (e != SIR_OK) sLoadError = std::string("the loader refuses the zone's meshes: ") + SirErrorText(e);
+        // A list's items: their callback before they are drawn (+0x30, +0x34) is the entity's, set when the level
+        // runs (the file has what was there when it was written); no entity here, so none (as port_modmodels.cpp).
+        for (u32 list : sSceneLists) {
+            u32 guard = 100000;
+            for (u8* node = *(u8**)(uintptr_t)(list + 4); node && guard--; node = *(u8**)node) memset(node - 0xB8 + 0x30, 0, 8);
+        }
         PortModPartsToolView(sLoadError.empty() ? part : NULL, at);
     }
     if (!sLoadError.empty()) *error = sLoadError;
@@ -393,7 +473,10 @@ void Targets(void) {
 // The picture settings of a level (its world header +0x1A80, `room`: those 0xA0 bytes as in the file), as the game
 // takes them over, and the exposure's colour tables for a dark place: the lower of the level's bounds, which in the
 // Monster Constructor's room shows a part about 2.5 times as bright as the part is drawn.
-void RoomSettings(const u8* room) {
+// `adapt` (a level): the exposure is the game's own, adapted to the brightness of the frame before (AdaptExposure);
+// else the room's lower bound.
+bool sAdaptPrimed;               // a frame with the 48x36 copy the adaptation reads has been drawn
+void RoomSettings(const u8* room, bool adapt) {
     Targets();
     u8 host[0xA0];
     memcpy(host, room, 4);                                              // two flag bytes
@@ -402,9 +485,36 @@ void RoomSettings(const u8* room) {
     u8* p = lbl_8040D500 + 0xA0;
     fn_8012A79C(p, host);
     *(s32*)(lbl_8040D500 + 0x140) = 0;
-    *(f32*)(lbl_8040D500 + 0x14C) = *(const f32*)(lbl_8040D500 + 0xBC);   // the lower bound
+    if (!adapt || !sAdaptPrimed) *(f32*)(lbl_8040D500 + 0x14C) = *(const f32*)(lbl_8040D500 + 0xBC);   // the lower bound
     *(f32*)(lbl_8040D500 + 0x158) = 0.0f;                               // the gamma tables again
     ColorRampFade_BuildTables(lbl_8040D500);
+}
+// A level's exposure, as the game's ColorRampFade_Update settles it (ColorRampFade_SampleLuma, at once as with +0x140):
+// the average luma of the picture at 48x36 (drawn at exposure 1), pow(luma, +0xC4) + +0xC8, doubled, within the
+// level's bounds (+0xBC, +0xC0), times 2^-(+0xA8), within 0..1. The game reads its own 48x36 copy; the tool's copies
+// stay on the card, so it takes the shown picture at that size. < 0: not measured yet.
+f32 sLevelExposure = -1;
+void SetExposure(f32 e) {
+    *(f32*)(lbl_8040D500 + 0x14C) = e;
+    *(f32*)(lbl_8040D500 + 0x158) = 0.0f;
+    ColorRampFade_BuildTables(lbl_8040D500);
+}
+void MeasureExposure(void) {
+    u8* p = lbl_8040D500;
+    static u8 px[48 * 36 * 4];
+    if (!PortGfxThumbnail(48, 36, px)) return;
+    const s32 w = (s32)(0.5f + 48.0f * *(f32*)(p + 0xAC)), h = (s32)(0.5f + 36.0f * *(f32*)(p + 0xB0));
+    f32 r = 0, g = 0, b = 0;
+    for (s32 y = (36 - h) / 2; y < (36 - h) / 2 + h; y++)
+        for (s32 x = (48 - w) / 2; x < (48 - w) / 2 + w; x++) { const u8* q = px + (y * 48 + x) * 4; r += q[0]; g += q[1]; b += q[2]; }
+    const f32 lum = (0.11f * b + 0.3f * g + 0.59f * r) / (255.0f * (f32)(w * h > 0 ? w * h : 1));
+    f32 t = 2.0f * (powf(lum, *(f32*)(p + 0xC4)) + *(f32*)(p + 0xC8));
+    f32 lo = *(f32*)(p + 0xBC), hi = *(f32*)(p + 0xC0);
+    if (!(lo < hi)) { const f32 k = lo; lo = hi; hi = k; }
+    t = t < lo ? lo : t > hi ? hi : t;
+    t *= powf(2.0f, -*(f32*)(p + 0xA8));
+    sLevelExposure = t < 0 ? 0 : t > 1 ? 1 : t;
+    if (getenv("PORT_MODTOOL_EXPOSURE_LOG")) fprintf(stderr, "[modtool] exposure: luma %.3f -> %.3f (bounds %.2f..%.2f, pow %.2f, add %.2f, ev %.2f)\n", lum, sLevelExposure, lo, hi, *(f32*)(p + 0xC4), *(f32*)(p + 0xC8), *(f32*)(p + 0xA8));
 }
 
 // The end of the game's 3D scene (Rend_ApplyPendingMode) over what is in the frame buffer: the blur layers that are on, the
@@ -530,12 +640,13 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     }
     // The room's blur feeds on the frame before: the window draws one frame for each of its own and a few more once
     // the view stands still (as the game would); a picture alone (--modtool-shot) draws them all at once.
-    const bool glow = room && cam.glow && !cam.play;
+    const bool level = !sSceneLists.empty() && only < 0;
+    const bool glow = room && ((cam.glow && !cam.play) || level);
     int frames = 1;
     if (!glow) sSettle = 0;
-    else if (!sInteractive) { frames = 7; sSettle = 0; }
-    else if (changed) sSettle = 6;
-    else sSettle--;
+    else if (!sInteractive) { frames = level ? 2 : 7; sSettle = 0; }
+    else if (changed) sSettle = level ? 1 : 6;
+    else { sSettle--; if (level) frames = 2; }
     sLastKey = k;
     sHaveKey = true;
     ImGuiContext* tool = ImGui::GetCurrentContext();
@@ -543,6 +654,7 @@ ID3D11ShaderResourceView* MtGameViewShow(MtView* v, ID3D11Device* dev, ID3D11Dev
     bool ok = GameViewDraw(zone, size, z, only, w, h, cam, part, room, frames, error);
     ImGui::SetCurrentContext(tool);
     if (!ok) { sHaveKey = false; return NULL; }
+    if (const char* pic = getenv("PORT_MODTOOL_PICTURE")) PortGfxSaveScreenshot(pic);   // the renderer's own picture (comparisons)
     const u64 at = MtProfNow();
     f32 got[4];
     HANDLE hd = getenv("PORT_MODTOOL_READBACK") ? NULL : PortGfxSharePicture(got);
@@ -659,14 +771,40 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             view[r * 4 + 1] = view[r * 4 + 2];
             view[r * 4 + 2] = y;
         }
-    if (room) RoomSettings(room);
+    // PORT_MODTOOL_CAMERA: a camera of the game's instead of the orbit (comparisons with in-game pictures): its 16 words
+    // as the camera object holds them, in hex (--peek): +0x90..+0xBC the view (CameraStack_Pop: rotation by columns, then the translation),
+    // +0x180 and +0x184 the half width and height of the view at distance 1, +0x194 and +0x198 near and far.
+    f32 projX = 0, projY = 0;
+    if (const char* gc = getenv("PORT_MODTOOL_CAMERA")) {
+        f32 v[16];
+        int n = 0;
+        for (const char* c = gc; n < 16 && *c;) {
+            char* end;
+            const u32 bits = (u32)strtoul(c, &end, 16);
+            if (end == c) break;
+            memcpy(&v[n++], &bits, 4);
+            c = end;
+            while (*c == ' ' || *c == ',') c++;
+        }
+        if (n == 16) {
+            for (int r = 0; r < 3; r++) {
+                for (int c = 0; c < 3; c++) view[r * 4 + c] = v[c * 3 + r];
+                view[r * 4 + 3] = v[9 + r];
+            }
+            projX = 1.0f / v[12]; projY = 1.0f / v[13]; nz = v[14]; fz = v[15];
+        }
+    }
+    const bool adapt = room && !sSceneLists.empty() && only < 0;
+    if (room) RoomSettings(room, adapt);
+    const f32 proj0 = projX ? projX : 1.0f / tanf(0.4f) / ((f32)w / (f32)h), proj2 = projY ? projY : 1.0f / tanf(0.4f);
+    const bool gameScene = only < 0 && !sSceneLists.empty();
     // The frame: viewport, projection, scissor, pixel engine, clear (the copy clears the frame buffer).
     auto frameStart = [&](void) {
     const f32 W = 640, H = 480;
     const f32 vp[6] = {W / 2, -H / 2, 16777215.0f, W / 2 + 342, H / 2 + 342, 16777215.0f};
     XfF(0x101A, vp, 6);
     const f32 cot = 1.0f / tanf(0.4f), aspect = (f32)w / (f32)h;
-    const f32 proj[6] = {cot / aspect, 0, cot, 0, -nz / (fz - nz), -(fz * nz) / (fz - nz)};
+    const f32 proj[6] = {proj0, 0, proj2, 0, -nz / (fz - nz), -(fz * nz) / (fz - nz)};
     XfF(0x1020, proj, 6);
     Xf1(0x1026, 0);
     Bp(0x20000000u | 342 | (342 << 12));
@@ -731,7 +869,11 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
             if (z.meshPlaced[i]) continue;
             Draw d;
             d.mesh = base + z.meshAt[i];
+            // An item without a matrix (a room's shell): the engine draws its mesh at the origin, scaled by the mesh's
+            // scale (fn_80170C28: Rend_SetUniformScale).
             memcpy(d.model, ident, sizeof(ident));
+            f32 s = RdF(d.mesh + 0x54);
+            if (s > 0 && s < 1000) d.model[0] = d.model[5] = d.model[10] = s;
             values(d, NULL);
             d.skinned = Skinned(d.mesh);
             draws.push_back(d);
@@ -769,9 +911,51 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
     MtProfAdd(MT_PROF_SETUP, at);
     for (int frame = 0; frame < frames; frame++) {
         u64 fat = MtProfNow();
+        if (adapt) SetExposure(frame + 1 < frames ? 1.0f : sLevelExposure >= 0 ? sLevelExposure : 1.0f);
         SdkDefaults();                                // the end of a scene leaves its own state
         frameStart();
-        for (s32 pass = 0; pass < 4; pass++) {
+        if (gameScene) {
+            // A level: the game's own draw of its scene lists, from a camera of its own (fn_8016FB20: billboard axes,
+            // projection, view, frustum), as fn_801DB0A0 draws a zone: the lists' lights, then each list (items culled
+            // by the frustum, three of the scene's lights picked per item, the draw queue sorted by pass and depth).
+            static u8 camBuf[0x200 + 32];
+            u8* cam = (u8*)(((uintptr_t)camBuf + 31) & ~(uintptr_t)31);
+            memset(cam, 0, 0x200);
+            f32* c = (f32*)cam;
+            f32 eyeW[3];                              // the eye in world space: -R^T t
+            for (int k = 0; k < 3; k++) eyeW[k] = -(view[k] * view[3] + view[4 + k] * view[7] + view[8 + k] * view[11]);
+            for (int r = 0; r < 3; r++) for (int k = 0; k < 3; k++) c[r * 3 + k] = view[r * 4 + k];   // rows: right, up, back
+            for (int k = 0; k < 3; k++) c[9 + k] = eyeW[k];
+            *(f32*)(cam + 0x180) = 1.0f / proj0;
+            *(f32*)(cam + 0x184) = 1.0f / proj2;
+            *(s32*)(cam + 0x188) = 1;
+            *(f32*)(cam + 0x194) = nz;
+            *(f32*)(cam + 0x198) = fz;
+            void* keepMem = gSgMem;
+            gSgMem = (u8*)&sSgMemTool;
+            if (!gDefaultLight) {                     // as the scene graph's init makes it (fn_8016DFF0)
+                gDefaultLight = (u8*)SgLight_Create(0, "defaultLight");
+                const f32 v[13] = {0, 0, 0, 0, 0, 0, -0.0f, -0.0f, -1.0f, 0.5f, 0.5f, 0.5f, 1.0f};   // +0x20..+0x50
+                for (int k = 0; k < 13; k++) if (k < 3 || k >= 6) *(f32*)(gDefaultLight + 0x20 + k * 4) = v[k];
+                SgLight_Refresh(gDefaultLight);
+            }
+            static u8 noPad[0x800];                   // no buttons held (PadRegRead: words, four banks at +0x400)
+            u8* keepPad = gPadRegTable;
+            if (!gPadRegTable) gPadRegTable = noPad;
+            const s32 keepDepth = gCameraStackDepth;
+            void* keepCam = gCurrentCamera;
+            fn_8016FB20(cam);
+            for (u32 list : sSceneLists) {
+                SgLights_Accumulate((u8*)(uintptr_t)list);
+                fn_80185A64((u8*)(uintptr_t)list, 0);
+                GXFlush();
+            }
+            gCameraStackDepth = keepDepth;
+            gCurrentCamera = keepCam;
+            gSgMem = (u8*)keepMem;
+            gPadRegTable = keepPad;
+        }
+        for (s32 pass = 0; pass < 4 && !gameScene; pass++) {
             SendPassState(pass);
             for (Draw& d : draws) {
                 if (!(d.passes & (1u << pass))) continue;
@@ -787,7 +971,8 @@ static bool GameViewDraw(const u8* zone, u32 size, const MtZone& z, int only, u3
         }
         MtProfAdd(MT_PROF_DRAW, fat);
         fat = MtProfNow();
-        if (room) EndScene(cam.glow);
+        if (room) { EndScene(cam.glow); sAdaptPrimed = true; }
+        if (adapt && frame + 1 < frames) { Copy(false); GXFlush(); MeasureExposure(); }
         MtProfAdd(MT_PROF_END, fat);
     }
     Copy(false);
