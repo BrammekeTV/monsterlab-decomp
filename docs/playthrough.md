@@ -201,6 +201,11 @@ load messages, never from pictures.
 | code2 | five lights |
 | code3 | six lights: the ship opens |
 | manuallabor | the swamp is safe; the quest ends |
+| transmitter | Zig lends the Metal Detector: find his transmitter pieces; the wreckage opens |
+| wreck1, wreck2 | two checkpoint patrols beyond the wreckage, won |
+| wreckbug1, search2..search4 | the junctions beyond walked, Bug Mashing on the way |
+| pieces | three pieces found on the Search junctions |
+| zigtimer, countdown, zigdone | two more against the clock; the quest ends |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
