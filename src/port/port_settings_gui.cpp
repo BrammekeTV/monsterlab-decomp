@@ -12,6 +12,7 @@
 #include "port/port_theme.h"
 #include "port/port.h"
 #include "port/port_input.h"
+#include "port/port_modmap.h"
 #include "port/port_modpatch.h"
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
@@ -296,6 +297,22 @@ static void PageDisplay(void) {
     if (ImGui::Checkbox("Widen the 3D scenes the game draws in 4:3 (16:9)", &b)) sEdit.noWide3D = gPortSettings.noWide3D = !b;
     b = sEdit.windowsCursor != 0;
     if (ImGui::Checkbox("Show the Windows mouse cursor over the game", &b)) sEdit.windowsCursor = gPortSettings.windowsCursor = b;
+    // A mod's minimap (port_modmap.cpp): shown while walking a level's map when a mod has a minimap.json.
+    b = sEdit.noMinimap == 0;
+    if (ImGui::Checkbox("Show a mod's minimap", &b)) sEdit.noMinimap = gPortSettings.noMinimap = !b;
+    if (const char* mod = PortModMapMod()) { ImGui::SameLine(); ImGui::TextDisabled("(%s)", mod); }
+    else { ImGui::SameLine(); ImGui::TextDisabled("(no mod has one)"); }
+    if (!sEdit.noMinimap) {
+        static const char* const kSizeLabels[PORT_MINIMAP_SIZE_COUNT] = {"The mod's", "Small", "Medium", "Large"};
+        static const char* const kCornerLabels[PORT_MINIMAP_CORNER_COUNT] = {"The mod's", "Top left", "Top right", "Bottom left", "Bottom right"};
+        int k = sEdit.minimapSize >= 0 && sEdit.minimapSize < PORT_MINIMAP_SIZE_COUNT ? sEdit.minimapSize : 0;
+        ImGui::SetNextItemWidth(160);
+        if (ImGui::Combo("Minimap size", &k, kSizeLabels, PORT_MINIMAP_SIZE_COUNT)) sEdit.minimapSize = gPortSettings.minimapSize = k;
+        ImGui::SameLine();
+        k = sEdit.minimapCorner >= 0 && sEdit.minimapCorner < PORT_MINIMAP_CORNER_COUNT ? sEdit.minimapCorner : 0;
+        ImGui::SetNextItemWidth(160);
+        if (ImGui::Combo("Corner", &k, kCornerLabels, PORT_MINIMAP_CORNER_COUNT)) sEdit.minimapCorner = gPortSettings.minimapCorner = k;
+    }
     b = sEdit.vsync != 0;
     if (ImGui::Checkbox("Vertical sync", &b)) sEdit.vsync = gPortSettings.vsync = b;
     static const struct { int cap; const char* name; const char* what; } kRates[] = {

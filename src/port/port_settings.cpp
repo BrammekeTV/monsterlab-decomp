@@ -39,6 +39,8 @@ static char* Trim(char* s) {
 }
 
 const char* const kPortFilterNames[PORT_FILTER_COUNT] = {"game", "nearest", "bilinear", "2x", "4x", "8x", "16x"};
+const char* const kPortMinimapSizeNames[PORT_MINIMAP_SIZE_COUNT] = {"mod", "small", "medium", "large"};
+const char* const kPortMinimapCornerNames[PORT_MINIMAP_CORNER_COUNT] = {"mod", "top-left", "top-right", "bottom-left", "bottom-right"};
 
 static s32 Clamp(s32 v, s32 lo, s32 hi) { return v < lo ? lo : v > hi ? hi : v; }
 s32 PortParseWorkers(const char* text) {
@@ -101,6 +103,10 @@ BOOL PortSettingsLoad(const char* path, PortSettings* s) {
             PortModsAdd(key, atoi(val) != 0);                  // the order of the lines is the load order
         } else if (!strcmp(section, "launcher")) {
             if (!strcmp(key, "skip")) s->skipLauncher = atoi(val) != 0;
+        } else if (!strcmp(section, "minimap")) {
+            if (!strcmp(key, "show")) s->noMinimap = atoi(val) == 0;
+            else if (!strcmp(key, "size")) { for (int k = 0; k < PORT_MINIMAP_SIZE_COUNT; k++) if (!_stricmp(val, kPortMinimapSizeNames[k])) s->minimapSize = k; }
+            else if (!strcmp(key, "corner")) { for (int k = 0; k < PORT_MINIMAP_CORNER_COUNT; k++) if (!_stricmp(val, kPortMinimapCornerNames[k])) s->minimapCorner = k; }
         } else if (!strcmp(section, "modparts")) {
             if (!strcmp(key, "give")) s->giveModParts = atoi(val) != 0;
         } else if (!strcmp(section, "textures")) {
@@ -163,6 +169,9 @@ BOOL PortSettingsSave(const char* path, const PortSettings* s) {
     fprintf(f, "[audio]\nvolume = %d\nmute = %d\n; remote_speaker: also play the sounds the console sends to the Wii Remote's speaker\nremote_speaker = %d\n\n", s->volume, s->mute ? 1 : 0, s->remoteSpeaker ? 1 : 0);
     fprintf(f, "; skip: 1 starts the game at once when monsterlab.exe is started without options, 0 shows the launcher first\n[launcher]\nskip = %d\n\n", s->skipLauncher ? 1 : 0);
     fprintf(f, "; give: 1 gives you the parts that mods add (once, after your first monster), 0 leaves them out\n[modparts]\ngive = %d\n\n", s->giveModParts ? 1 : 0);
+    fprintf(f, "; a mod's minimap (docs/modding.md): show 1 or 0; size: mod (the mod's own), small, medium, large; corner: mod, top-left, top-right, bottom-left, bottom-right\n[minimap]\nshow = %d\nsize = %s\ncorner = %s\n\n",
+            s->noMinimap ? 0 : 1, kPortMinimapSizeNames[s->minimapSize >= 0 && s->minimapSize < PORT_MINIMAP_SIZE_COUNT ? s->minimapSize : 0],
+            kPortMinimapCornerNames[s->minimapCorner >= 0 && s->minimapCorner < PORT_MINIMAP_CORNER_COUNT ? s->minimapCorner : 0]);
     fprintf(f, "; dump: save every texture the game draws with as a PNG; folder: where (empty: dump\\textures next to the exe)\n[textures]\ndump = %d\nfolder = %s\n\n", s->dumpTextures ? 1 : 0, s->dumpDir);
     fprintf(f, "; savestate keys, Windows virtual-key codes (F1 = 112 ... F12 = 123), 0 = none: save and load the current slot, previous and next slot\n[savestates]\n");
     for (int k = 0; k < PORT_STATEKEY_COUNT; k++) fprintf(f, "%s = %d\n", kPortStateKeyNames[k], gPortStateKeys[k]);
@@ -191,6 +200,7 @@ int PortSelfTestSettings(void) {
     PortSettings want = {};
     want.width = 2560; want.height = 1440; want.wide = FALSE; want.stretchUi = TRUE; want.vsync = TRUE; want.fullscreen = TRUE;
     want.volume = 37; want.mute = TRUE; want.renderScale = 150; want.texFilter = PORT_FILTER_AF8; want.fpsCap = PORT_FPS_UNCAPPED; want.msaa = 4; want.remoteSpeaker = FALSE; want.lighting = PORT_LIGHTING_ORIGINAL; want.exposure = 120; want.shadows = PORT_SHADOWS_ORIGINAL; want.shadowDark = 45; want.giveModParts = FALSE; want.skipLauncher = TRUE; want.uiCentred = TRUE; want.noWide3D = TRUE; want.workerThreads = 3;
+    want.noMinimap = TRUE; want.minimapSize = PORT_MINIMAP_SIZE_LARGE; want.minimapCorner = PORT_MINIMAP_BOTTOM_LEFT;
     strcpy(want.gamePath, "D:\\My games\\Monster Lab (disc).iso");
     want.dumpTextures = TRUE;
     strcpy(want.dumpDir, "D:\\My dumps");
@@ -204,7 +214,8 @@ int PortSelfTestSettings(void) {
     if (!fails) {
         if (got.width != want.width || got.height != want.height || got.wide != want.wide || got.stretchUi != want.stretchUi ||
             got.vsync != want.vsync || got.fullscreen != want.fullscreen || got.volume != want.volume || got.mute != want.mute || got.renderScale != want.renderScale || got.texFilter != want.texFilter || got.fpsCap != want.fpsCap || got.msaa != want.msaa || got.remoteSpeaker != want.remoteSpeaker || strcmp(got.gamePath, want.gamePath) || got.dumpTextures != want.dumpTextures || strcmp(got.dumpDir, want.dumpDir) ||
-            got.lighting != want.lighting || got.exposure != want.exposure || got.shadows != want.shadows || got.shadowDark != want.shadowDark || got.giveModParts != want.giveModParts || got.skipLauncher != want.skipLauncher || got.uiCentred != want.uiCentred || got.noWide3D != want.noWide3D || got.workerThreads != want.workerThreads) {
+            got.lighting != want.lighting || got.exposure != want.exposure || got.shadows != want.shadows || got.shadowDark != want.shadowDark || got.giveModParts != want.giveModParts || got.skipLauncher != want.skipLauncher || got.uiCentred != want.uiCentred || got.noWide3D != want.noWide3D || got.workerThreads != want.workerThreads ||
+            got.noMinimap != want.noMinimap || got.minimapSize != want.minimapSize || got.minimapCorner != want.minimapCorner) {
             PortLog("selftest settings: read back %dx%d wide %d stretch %d vsync %d fullscreen %d volume %d mute %d",
                     got.width, got.height, got.wide, got.stretchUi, got.vsync, got.fullscreen, got.volume, got.mute);
             fails++;

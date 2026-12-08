@@ -40,6 +40,17 @@ static const PortGxFilter* sFilter;    // draws the port takes out of the stream
 PORT_SAVED_BEGIN                       // a state made without mods is loaded with them, and the other way round
 
 PORT_SAVED_END
+// Overlays (PortGxAddOverlay): drawn by the port over the finished picture at each copy to the display. Not part of
+// a savestate either: they only add draws, and a state is loaded with or without the mods that add them.
+static PortGxOverlay sOverlays[8];
+static void* sOverlayUser[8];
+static int sOverlayCount;
+// A frame drawn in two bands (anti-aliasing on the console, GX_SetupFieldPass) has two copies to the display: the
+// overlays go on with the top band's, whose scissor offset is 0 (the renderer draws that band at full height).
+static void RunOverlays(const PortGx* g) {
+    if (((g->bp[0x59] >> 10) & 0x3FF) << 1 > 342) return;          // the bottom band
+    for (int i = 0; i < sOverlayCount; i++) sOverlays[i](g, sOverlayUser[i]);
+}
 static std::unordered_map<u8*, u32> sUiGroupOf;   // each widget's UI group as last drawn (PortUiPickX; not in a savestate)
 PORT_SAVED_BEGIN
 extern "C++" void* gScreenSets;        // 0x805FB654: the UI's screen sets (+0x7C: the pointer's cursor widget)
@@ -281,6 +292,7 @@ static void BpWrite(PortGx* g, u32 word) {
     case 0x52:                                              // copy the frame buffer (to a texture or to the display)
         sStats.copies++;
         if (sFilter && sFilter->beforeCopy) sFilter->beforeCopy();
+        if ((value & 0x4000) && sOverlayCount) RunOverlays(g);     // a copy to the display: the mods' overlays go on top
         if (sBackend && sBackend->copy) sBackend->copy(g, value);
         break;
     case 0x64: case 0x65:                                   // load a palette
@@ -441,6 +453,21 @@ void* fn_8024B50C(void* cb) { void* old = (void*)sDrawSyncCb; sDrawSyncCb = (GXD
 
 void PortGxSetBackend(const PortGxBackend* backend) { sBackend = backend; }
 void PortGxSetFilter(const PortGxFilter* filter) { sFilter = filter; }
+BOOL PortGxAddOverlay(PortGxOverlay draw, void* user) {
+    for (int i = 0; i < sOverlayCount; i++) if (sOverlays[i] == draw && sOverlayUser[i] == user) return TRUE;
+    if (sOverlayCount >= 8) return FALSE;
+    sOverlays[sOverlayCount] = draw;
+    sOverlayUser[sOverlayCount++] = user;
+    return TRUE;
+}
+void PortGxRemoveOverlay(PortGxOverlay draw, void* user) {
+    for (int i = 0; i < sOverlayCount; i++)
+        if (sOverlays[i] == draw && sOverlayUser[i] == user) {
+            for (int k = i + 1; k < sOverlayCount; k++) { sOverlays[k - 1] = sOverlays[k]; sOverlayUser[k - 1] = sOverlayUser[k]; }
+            sOverlayCount--;
+            return;
+        }
+}
 void PortGxDraw(const PortGx* g, u32 prim, const PortGxLayout* layout, u32 count, const u8* data) {
     if (sBackend && sBackend->draw) sBackend->draw(g, prim, layout, count, data);
 }

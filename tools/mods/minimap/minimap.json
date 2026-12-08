@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "name": "Minimap",
+  "comment": "Read by the PC port (src/port/port_modmap.cpp). Keys and values: tools/mods/minimap/README.md and docs/modding.md, 'A minimap'.",
+  "corner": "top-right",
+  "size": 120,
+  "margin": 14,
+  "view": "follow",
+  "range": 22,
+  "rotate": 0,
+  "turn": false,
+  "opacity": 0.92,
+  "path_width": 2.0,
+  "node_size": 2.5,
+  "player_size": 7,
+  "border_width": 1.5,
+  "colors": {
+    "panel": "#141A26C0",
+    "border": "#E8C66A",
+    "path": "#93AEC4",
+    "node": "#93AEC4",
+    "challenge": "#5AD2FF",
+    "stop": "#FFD94A",
+    "exit": "#7CFF7C",
+    "landing": "#FFFFFF",
+    "player": "#FF5A3C",
+    "outline": "#000000"
+  },
+  "levels": {
+    "village_level": {"range": 22},
+    "swamp_level": {"range": 26}
+  }
+}

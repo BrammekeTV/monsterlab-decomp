@@ -1,0 +1,229 @@
+// PC port: the pieces the port's mod features are built from (include/port/port_modapi.h): 2D drawing in the game's
+// screen over the finished frame, and the world as the player is in it. Only reads the game's memory.
+#ifdef _WIN32
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <unordered_map>
+
+#include "port/port.h"
+#include "port/port_gx.h"
+#include "port/port_modapi.h"
+
+extern u8 gScriptCtx[];        // 0x803C4298: +0x18 the script state (5: a level runs), +0x1C the level's number
+extern u8 sWorldReady;         // 0x805FB2F0
+extern u8* gCurrentExperiment; // 0x805FB134: the running challenge (minigame), NULL: none
+extern "C" {
+extern u8  gGame[];            // 0x803B53A0: the world at +0xD5F0 (+0x24 the player's character, +0x28 its phase)
+extern u8  gLevelFlags[];      // 0x80369D60: 0x20 bytes per level, its name's pointer at +0
+s32   Conversation_IsActive(void);                       // 0x8005194C (conversation.cpp)
+u8*   ScreenSetsCurrent(u8* sets);                       // 0x8018D1E4
+void* ScreenSetFindWidget(void* set, u32 hash);          // 0x80198E34
+BOOL  ScreenSetWidgetVisible(void* set, void* widget);   // 0x80198C34
+}
+extern "C++" void* gScreenSets;  // 0x805FB654
+
+// ------------------------------------------------------------------ 2D drawing
+// The registers are the game's with the 2D parts replaced. Each set gets register generations of its own, so that
+// nothing the renderer kept for the game's draws is taken for these (port_gfx_d3d11.cpp compares them), nor the other
+// way round. Generation numbers with bit 30 flipped: the game's count up from 0, the mod parts' have bit 31 flipped.
+static u32 sSerial;
+static void SetF(u32* reg, f32 v) { memcpy(reg, &v, 4); }
+
+void PortDraw2DBegin(PortDraw2D* d, const PortGx* game, u32 group) {
+    PortGx* r = &d->regs;
+    *r = *game;
+    // Projection: orthographic over x 0..640, y 0..480 (y down), z: the vertices' -0.5 lands in the middle of the range.
+    SetF(&r->xf[0x20], 2.0f / 640.0f); SetF(&r->xf[0x21], -1.0f);
+    SetF(&r->xf[0x22], -2.0f / 480.0f); SetF(&r->xf[0x23], 1.0f);
+    SetF(&r->xf[0x24], -1.0f); SetF(&r->xf[0x25], -1.0f);
+    r->xf[0x26] = 1;
+    // Viewport: the 640 x 480 screen (x, y scale and origin + 342, z range).
+    SetF(&r->xf[0x1A], 320.0f); SetF(&r->xf[0x1B], -240.0f); SetF(&r->xf[0x1C], 16777215.0f);
+    SetF(&r->xf[0x1D], 342.0f + 320.0f); SetF(&r->xf[0x1E], 342.0f + 240.0f); SetF(&r->xf[0x1F], 16777215.0f);
+    // Scissor: the whole screen, no offset.
+    r->bp[0x20] = 342u | (342u << 12);
+    r->bp[0x21] = (342u + 479u) | ((342u + 639u) << 12);
+    r->bp[0x59] = 0;
+    // Position matrix 0 = identity, picked by the matrix indices (texture matrices: the identity, 60).
+    static const f32 kIdent[12] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+    memcpy(&r->xfMem[0], kIdent, sizeof(kIdent));
+    r->cp[0x30] = (60u << 6) | (60u << 12) | (60u << 18) | (60u << 24);
+    r->cp[0x40] = 60u | (60u << 6) | (60u << 12) | (60u << 18);
+    r->xf[0x18] = r->cp[0x30]; r->xf[0x19] = r->cp[0x40];
+    // Vertex: position x y z (f32) and colour RGBA8, both in the vertex; format 0.
+    r->cp[0x50] = (1u << 9) | (1u << 13);
+    r->cp[0x60] = 0;
+    r->cp[0x70] = 1u | (4u << 1) | (1u << 13) | (5u << 14);
+    r->xf[0x08] = 1;                                                  // one colour, no normal, no texture coordinate
+    r->xf[0x09] = 1; r->xf[0x3F] = 0;
+    r->xf[0x0E] = 1; r->xf[0x0F] = 1; r->xf[0x10] = 1; r->xf[0x11] = 1;   // colour and alpha: the vertex's, no lights
+    // One TEV stage, no texture: colour and alpha of the rasteriser (the vertex colour), no culling, no indirect.
+    r->bp[0x00] = (r->bp[0x00] & ~0x7FC7Fu) | (1u << 4);
+    r->bp[0x28] = (r->bp[0x28] & ~0xFFFu) | 7u | (7u << 3);
+    r->bp[0xC0] = 0xFFFAu | (1u << 19);
+    r->bp[0xC1] = 0xFFD0u | (1u << 19);
+    r->bp[0xF6] = (r->bp[0xF6] & ~0xFu) | (1u << 2);                  // swap table 0: r g b a
+    r->bp[0xF7] = (r->bp[0xF7] & ~0xFu) | 2u | (3u << 2);
+    r->bp[0x10] = 0;
+    r->bp[0xF3] = (7u << 16) | (7u << 19);                             // no alpha test
+    r->bp[0xF1] &= ~(7u << 21);                                        // no fog
+    r->bp[0x41] = (r->bp[0x41] & 4) | 1u | (1u << 3) | (5u << 5) | (4u << 8);   // blended by alpha; colour written, alpha kept
+    r->bp[0x40] = 0;                                                   // no depth test, no depth write
+    r->bp[PORT_BP_UI_GROUP] = group & 0xFFFFFF;
+    sSerial++;
+    r->bpGen = (r->bpGen ^ 0x40000000u) + sSerial; r->xfGen = (r->xfGen ^ 0x40000000u) + sSerial;
+    r->xfMtxGen = (r->xfMtxGen ^ 0x40000000u) + sSerial; r->xfLightGen = (r->xfLightGen ^ 0x40000000u) + sSerial;
+    PortGxVertexLayout(r, 0, &d->layout);
+}
+
+static void PutBe32(u8* p, u32 v) { p[0] = (u8)(v >> 24); p[1] = (u8)(v >> 16); p[2] = (u8)(v >> 8); p[3] = (u8)v; }
+
+void PortDraw2DTris(PortDraw2D* d, const PortVert2D* v, u32 n) {
+    static u8 buf[16 * 3 * 256];                                       // one call to the renderer per 256 triangles
+    n -= n % 3;
+    while (n) {
+        const u32 k = n > 3 * 256 ? 3 * 256 : n;
+        for (u32 i = 0; i < k; i++) {
+            u8* p = buf + i * 16;
+            u32 w;
+            memcpy(&w, &v[i].x, 4); PutBe32(p, w);
+            memcpy(&w, &v[i].y, 4); PutBe32(p + 4, w);
+            const f32 z = -0.5f; memcpy(&w, &z, 4); PutBe32(p + 8, w);
+            memcpy(p + 12, v[i].rgba, 4);
+        }
+        PortGxDraw(&d->regs, 0x90, &d->layout, k, buf);
+        v += k; n -= k;
+    }
+}
+
+u32 PortDraw2DGroup(u32 key) {
+    if (!gPortSettings.wide || gPortSettings.stretchUi) return 0;
+    // The game's groups are 22 bits of a widget's address >> 2 with bit 0 set (port_gx.cpp, PortUiGroupMark), so any
+    // value can be one; a feature's are odd values at the top of the range, where a widget lands only by chance (then
+    // the two are measured as one widget for a frame: no harm).
+    return 0x3F0001u | ((key & 0x7FFu) << 4);
+}
+
+// ------------------------------------------------------------------ the world
+static BOOL Mem(u32 a, u32 bytes) {
+    if (a & 3) return FALSE;
+    return (a >= PORT_MEM1_BASE && a + bytes <= PORT_MEM1_BASE + PORT_MEM1_SIZE) ||
+           (a >= PORT_MEM2_BASE && a + bytes <= PORT_MEM2_BASE + PORT_MEM2_SIZE);
+}
+static u32 Word(u32 a) { return *(const u32*)(uintptr_t)a; }
+static f32 Real(u32 a) { return *(const f32*)(uintptr_t)a; }
+
+static const u32 kExplorationScreen = 0xDB1E4D0Cu;   // "exploration_screen", the HUD of walking the map
+
+// The node the player stands at: Character +0xA00, the path follower -> its state (+0) -> the node (+0x14), NULL
+// while walking between two nodes. Then the last node of this level stands for it (the graph is the same from any of
+// its nodes); it is forgotten whenever no level runs, so it never outlives its level (every level change loads).
+static u32 sLastNode;
+static BOOL sWalking;
+static u32 PlayerNode(u32 player) {
+    sWalking = FALSE;
+    if (!Mem(player + 0xA00, 4)) return 0;
+    const u32 path = Word(player + 0xA00);
+    if (!Mem(path, 4)) return 0;
+    const u32 st = Word(path);
+    if (!Mem(st + 0x14, 4)) return 0;
+    const u32 node = Word(st + 0x14);
+    if (Mem(node, 0xA4)) return sLastNode = node;
+    sWalking = sLastNode != 0;
+    return sLastNode;
+}
+
+void PortWorldGet(PortWorldView* v) {
+    memset(v, 0, sizeof(*v));
+    v->why = "no level";
+    v->inLevel = *(s32*)(gScriptCtx + 0x18) == 5 && sWorldReady;
+    if (!v->inLevel) { sLastNode = 0; return; }
+    const u8 level = gScriptCtx[0x1C];
+    if (level < 0x44) {
+        const char* name = *(const char* const*)(gLevelFlags + level * 0x20);
+        if (name) snprintf(v->level, sizeof(v->level), "%s", name);
+    }
+    const u32 player = *(u32*)(gGame + 0xD5F0 + 0x24);
+    v->why = "no player";
+    if (!Mem(player + 4, 4) || !Mem(Word(player + 4), 0x1C)) { sLastNode = 0; return; }
+    const u32 def = Word(player + 4);                    // the character's scene node: position, rotation
+    v->hasPlayer = TRUE;
+    for (int i = 0; i < 3; i++) v->pos[i] = Real(def + 4 * i);
+    for (int i = 0; i < 4; i++) v->rot[i] = Real(def + 0xC + 4 * i);
+    // Its forward is its local +y turned by the rotation; on the ground: the angle from +y towards +x.
+    const f32 x = v->rot[0], y = v->rot[1], z = v->rot[2], w = v->rot[3];
+    const f32 fx = 2.0f * (x * y - w * z), fy = 1.0f - 2.0f * (x * x + z * z);
+    v->heading = atan2f(fx, fy);
+    const u32 node = PlayerNode(player);
+    v->node = node ? (s32)Word(node) : 0;
+    v->walking = sWalking;
+    if (!node) { v->why = "no map node"; return; }
+    if (*(s32*)(gGame + 0xD5F0 + 0x28) != 2) { v->why = "world phase"; return; }
+    if (gCurrentExperiment) { v->why = "challenge"; return; }
+    if (*(u32*)(gScriptCtx + 0x148) & 1) { v->why = "paused"; return; }   // ScriptCtx_IsPauseRequested
+    if (Conversation_IsActive()) { v->why = "conversation"; return; }
+    if (!gScreenSets) { v->why = "no screen"; return; }
+    u8* set = ScreenSetsCurrent((u8*)gScreenSets);
+    void* scr = set ? ScreenSetFindWidget(set, kExplorationScreen) : NULL;
+    if (!scr || !ScreenSetWidgetVisible(set, scr)) { v->why = "exploration screen"; return; }
+    v->exploring = TRUE;
+    v->why = "";
+}
+
+// The graph: a node is {+0 id, +4..+0x10 four exit links (up, right, down, left), +0x34 position, +0x40 type,
+// +0x94 challenge}; a link is {+4 one node, +8 the other}. Walked from the player's node every time it is asked for
+// (the graph belongs to the level and goes with it).
+int PortWorldMap(PortMapNode* out, int max) {
+    if (max <= 0) return 0;
+    const u32 player = *(u32*)(gGame + 0xD5F0 + 0x24);
+    const u32 start = PlayerNode(player);
+    if (!start) return 0;
+    static std::unordered_map<u32, int> index;
+    static u32 addr[1024];
+    if (max > 1024) max = 1024;
+    index.clear();
+    int n = 0;
+    addr[n] = start; index[start] = n++;
+    for (int i = 0; i < n; i++) {
+        const u32 a = addr[i];
+        PortMapNode& o = out[i];
+        o.id = (s32)Word(a);
+        o.type = Word(a + 0x40);
+        o.challenge = Word(a + 0x94);
+        for (int k = 0; k < 3; k++) o.pos[k] = Real(a + 0x34 + 4 * k);
+        for (int e = 0; e < 4; e++) {
+            o.next[e] = -1;
+            const u32 link = Word(a + 4 + 4 * e);
+            if (!Mem(link, 0xC)) continue;
+            const u32 na = Word(link + 4), nb = Word(link + 8);
+            const u32 other = na == a ? nb : na;
+            if (!Mem(other, 0xA4)) continue;
+            auto it = index.find(other);
+            if (it != index.end()) { o.next[e] = it->second; continue; }
+            if (n >= max) continue;
+            addr[n] = other; index[other] = n;
+            o.next[e] = n++;
+        }
+    }
+    return n;
+}
+
+int PortSelfTestModApi(void) {
+    // 2D registers: an orthographic projection, vertex colour, the group, and generations of their own.
+    static PortGx game;
+    memset(&game, 0, sizeof(game));
+    game.bpGen = 7; game.xfGen = 9;
+    game.bp[0x41] = 4;
+    static PortDraw2D d;
+    PortDraw2DBegin(&d, &game, 0x3F0011);
+    f32 p0; memcpy(&p0, &d.regs.xf[0x20], 4);
+    BOOL ok = (d.regs.xf[0x26] & 1) && p0 > 0.0031f && p0 < 0.0032f && d.regs.bp[PORT_BP_UI_GROUP] == 0x3F0011 &&
+              d.regs.bpGen != game.bpGen && d.regs.xfGen != game.xfGen && (d.regs.bp[0x41] & 4) && d.layout.size == 16 &&
+              d.layout.attr[9].mode == 1 && d.layout.attr[11].mode == 1;
+    if (ok) PortLog("selftest modapi: ok (2D registers)");
+    else PortLog("selftest modapi: failed (2D registers)");
+    return ok ? 0 : 1;
+}
+#endif

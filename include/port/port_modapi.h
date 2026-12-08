@@ -1,0 +1,63 @@
+// PC port: what the port gives the mod features it runs itself (port_modapi.cpp, docs/modding.md, "For the port's
+// mod features"). Mods are data: a feature such as the minimap (port_modmap.cpp) is the port's code, switched on and
+// shaped by a mod's files. These are the general pieces such a feature is built from:
+//
+// - Overlays: a function that draws over each finished frame (PortGxAddOverlay, port_gx.h).
+// - 2D drawing in the game's own 640 x 480 screen (PortDraw2D): coloured triangles, drawn as the game's 2D layer is,
+//   so the widescreen handling applies to them too (narrowed in 16:9 and, in a UI group, kept at the side of the
+//   wide picture it hugs, as the HUD is: docs/port_runtime.md, "HUD at the sides").
+// - The world as the player is in it (PortWorldGet): the level, whether the player walks the map, where the player
+//   is and which way they face, and the level's map graph (PortWorldMap): the nodes the player walks between.
+//
+// All of it only reads the game's memory; nothing here changes what the game does, so runs without mods are as
+// before and savestates do not hold any of it.
+#pragma once
+#include "types.h"
+#include "port/port_gx.h"
+
+// ---- 2D drawing
+// One vertex: a point of the 640 x 480 screen (x right, y down) and a colour (r, g, b, a: 0-255).
+typedef struct PortVert2D { f32 x, y; u8 rgba[4]; } PortVert2D;
+// Registers of our own for 2D: everything the game set is kept except what 2D drawing needs (an orthographic
+// projection over the screen, the whole screen as viewport and scissor, untextured vertex colour, alpha blending,
+// no depth). `group`: 0 = none, else a UI group (PortDraw2DGroup) the widescreen edge snapping handles as one widget.
+typedef struct PortDraw2D {
+    PortGx       regs;
+    PortGxLayout layout;
+} PortDraw2D;
+void PortDraw2DBegin(PortDraw2D* d, const PortGx* game, u32 group);
+// `n` vertices, three per triangle (either winding).
+void PortDraw2DTris(PortDraw2D* d, const PortVert2D* v, u32 n);
+// The UI group id for one widget of a feature (`key`: any number the feature picks; the same key is the same widget
+// in every frame). 0 when the 2D layer is not narrowed (4:3, or stretched): then nothing is snapped.
+u32  PortDraw2DGroup(u32 key);
+
+// ---- the world
+typedef struct PortWorldView {
+    BOOL inLevel;          // a level runs (the script state is "running" and the world is ready)
+    BOOL exploring;        // the player walks the level's map: its exploration screen is up, no conversation,
+                           // challenge, battle or pause menu (see `why` for the first reason it is not)
+    const char* why;       // when not exploring: why not (a short word, for logs)
+    char level[48];        // the level file's name ("village_level"), "" outside a level
+    BOOL hasPlayer;        // the player's character exists
+    f32  pos[3];           // where it is (game units, z up)
+    f32  rot[4];           // its rotation (quaternion x, y, z, w)
+    f32  heading;          // the way it faces on the ground, radians from +y towards +x (0 = +y, pi/2 = +x)
+    s32  node;             // the map node it is at (its id); while it walks between two: the last one it was at. 0: none
+    BOOL walking;          // between two nodes
+} PortWorldView;
+void PortWorldGet(PortWorldView* v);
+
+// One node of the level's map graph: the points the player walks between with the D-pad.
+enum { PORT_NODE_PLAIN = 1, PORT_NODE_CHALLENGE = 2, PORT_NODE_STOP = 4, PORT_NODE_EXIT = 8, PORT_NODE_LANDING = 16 };
+typedef struct PortMapNode {
+    s32 id;
+    u32 type;              // PORT_NODE_* as the level gives it (other values can occur)
+    u32 challenge;         // the challenge's name hash on a challenge node, else 0
+    f32 pos[3];
+    s32 next[4];           // the neighbours through the node's four exits (up, right, down, left): indices, -1: none
+} PortMapNode;
+// The nodes reachable from the player's node (that one first), at most `max`. 0 when there is no map.
+int  PortWorldMap(PortMapNode* out, int max);
+
+int  PortSelfTestModApi(void);
