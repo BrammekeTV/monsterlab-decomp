@@ -10,12 +10,15 @@
 #include <string>
 #include <atomic>
 
+#include "port/port.h"
 namespace {
 std::map<unsigned, unsigned> sHist;
 unsigned sOther, sDbg;
 std::map<std::string, unsigned> sMods;
 std::map<std::pair<unsigned, unsigned>, unsigned> sSys;   // samples in system code, by address and the return address into the exe
 std::map<unsigned, unsigned> sCallers;      // callers of system code, by return address
+std::map<unsigned, unsigned> sIncl;         // PORT_SAMPLE_FRAMES: return addresses into the exe found on the stack (inclusive time, a hint)
+int sFrom = -1, sTo = -1;                   // PORT_SAMPLE_FRAMES=FROM-TO: only samples taken while these frames run
 std::atomic<bool> sStop;
 std::atomic<DWORD> sTarget;                 // the thread sampled
 bool sMainOnly;                             // PORT_SAMPLE=2: stay on the thread that started it (the game logic)
@@ -31,17 +34,30 @@ DWORD WINAPI SampleMain(void*) {
     unsigned n = 0;
     while (!sStop) {
         if (++n % 200 == 0) Write();   // the process may leave without running atexit handlers
+        if (sFrom >= 0) {
+            const int f = PortFrameCount();
+            if (f < sFrom || f > sTo) { Sleep(1); continue; }
+        }
         HANDLE h = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, FALSE, sTarget.load());
         if (h) {
             // While the thread is suspended it may own the heap or loader lock: no allocation, no module lookup
             // here (that deadlocked the sampler); only copy the registers and scan the stack.
             unsigned ip = 0, caller = 0;
+            unsigned seen[48]; int ns = 0;
             bool have = false;
             if (SuspendThread(h) != (DWORD)-1) {
                 CONTEXT c = {};
                 c.ContextFlags = CONTEXT_CONTROL;
                 if (GetThreadContext(h, &c)) {
                     ip = c.Eip; have = true;
+                    if (sFrom >= 0) {   // the windowed profile: every return address into the exe on the stack (counted after the resume)
+                        for (unsigned at = c.Esp; at < c.Esp + 0x8000 && ns < 48; at += 128) {
+                            unsigned stack[32];
+                            SIZE_T got = 0;
+                            if (!ReadProcessMemory(GetCurrentProcess(), (LPCVOID)(size_t)at, stack, sizeof(stack), &got)) break;
+                            for (SIZE_T i = 0; i < got / 4 && ns < 48; i++) if (stack[i] >= codeLo && stack[i] < codeHi) seen[ns++] = stack[i] - lo;
+                        }
+                    }
                     if (!(ip >= lo && ip < hi)) {
                         // ReadProcessMemory fails quietly where a plain read would fault into the port's exception handler.
                         // Read in small pieces: one that runs past the top of the stack fails as a whole.
@@ -55,6 +71,7 @@ DWORD WINAPI SampleMain(void*) {
                 }
                 ResumeThread(h);
             }
+            for (int i = 0; i < ns; i++) sIncl[seen[i]]++;
             if (have) {
                 if (ip >= lo && ip < hi) sHist[ip - lo]++;
                 else {
@@ -123,6 +140,8 @@ void PortSamplerStart() {
     const char* e = getenv("PORT_SAMPLE");
     if (!e || (*e != '1' && *e != '2') || sThread) return;
     sMainOnly = *e == '2';
+    const char* w = getenv("PORT_SAMPLE_FRAMES");
+    if (w && sscanf(w, "%d-%d", &sFrom, &sTo) != 2) sFrom = sTo = -1;
     sTarget = GetCurrentThreadId();         // the caller goes on to run the game
     sThread = CreateThread(NULL, 0, SampleMain, NULL, 0, NULL);
 }

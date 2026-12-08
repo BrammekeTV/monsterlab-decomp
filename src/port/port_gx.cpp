@@ -14,6 +14,7 @@
 #ifdef _WIN32
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include <unordered_map>
 
 #include "port/port.h"
@@ -115,8 +116,30 @@ static inline void Put(u8 b) {
 }
 extern "C" void PortGxFlushState(void);            // port_gxstate.cpp
 extern "C" void PortGxWrite8(u8 v) { Put(v); }
-extern "C" void PortGxWrite16(u16 v) { Put((u8)(v >> 8)); Put((u8)v); }
-extern "C" void PortGxWrite32(u32 v) { Put((u8)(v >> 24)); Put((u8)(v >> 16)); Put((u8)(v >> 8)); Put((u8)v); }
+// Two or four bytes at once when they end before the FIFO's end (no wrap inside): the same bytes and the same write
+// pointer as byte by byte, which the write at the end takes.
+extern "C" void PortGxWrite16(u16 v) {
+    PortFifo* f = sCpu;
+    if (f && f->base && f->wr + 2 < f->base + f->size) {
+        const u16 be = _byteswap_ushort(v);
+        memcpy(f->wr, &be, 2);
+        f->wr += 2;
+        PI_FIFO_WRITE_PTR = (u32)(uintptr_t)f->wr;
+        return;
+    }
+    Put((u8)(v >> 8)); Put((u8)v);
+}
+extern "C" void PortGxWrite32(u32 v) {
+    PortFifo* f = sCpu;
+    if (f && f->base && f->wr + 4 < f->base + f->size) {
+        const u32 be = _byteswap_ulong(v);
+        memcpy(f->wr, &be, 4);
+        f->wr += 4;
+        PI_FIFO_WRITE_PTR = (u32)(uintptr_t)f->wr;
+        return;
+    }
+    Put((u8)(v >> 24)); Put((u8)(v >> 16)); Put((u8)(v >> 8)); Put((u8)v);
+}
 extern "C" void PortGxWriteF32(f32 v) { u32 u; memcpy(&u, &v, 4); PortGxWrite32(u); }
 
 // ------------------------------------------------------------------ interrupts

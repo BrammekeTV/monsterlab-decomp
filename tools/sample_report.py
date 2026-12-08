@@ -10,12 +10,16 @@ for ln in open('build/pc/monsterlab.map', errors='ignore'):
     if m: syms.append((int(m.group(2), 16), m.group(1)))
 syms.sort()
 keys = [a for a, _ in syms]
-tot = collections.Counter(); callers = collections.Counter(); other = 0; mods = []
+tot = collections.Counter(); callers = collections.Counter(); incl = collections.Counter(); other = 0; mods = []
 for ln in open('build/pc/samples.txt'):
     if ln.startswith('#'): mods.append(ln[2:].strip()); continue
     a, c = ln.split()
     isc = a.startswith('C')
     if isc: a = a[1:]
+    if a.startswith('I'):                   # PORT_SAMPLE_FRAMES: return addresses on the stack (inclusive, a hint)
+        i = bisect.bisect_right(keys, int(a[1:], 16) + base) - 1
+        incl[syms[i][1] if i >= 0 else '?'] += int(c)
+        continue
     if a == 'other': other = int(c); continue
     va = int(a, 16) + base + 0x1000 * 0  # rva
     i = bisect.bisect_right(keys, va) - 1
@@ -38,3 +42,7 @@ for title, fns in (('system modules (name count):', False), ('system functions (
 
 print('callers of system code (waits, heap, driver):')
 for n, c in callers.most_common(25): print(f'{100.0*c/cs:5.1f}%  {c:6d}  {n}')
+
+if incl:
+    print('on the stack (PORT_SAMPLE_FRAMES; inclusive, a function may count more than once per sample):')
+    for n, c in incl.most_common(40): print(f'{c:8d}  {n[:110]}')

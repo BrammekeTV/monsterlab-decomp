@@ -21,6 +21,9 @@
 #include <string.h>
 #include <map>
 #include <mutex>
+#include <condition_variable>
+#include <deque>
+#include <thread>
 #include <unordered_map>
 #include <string>
 #include <vector>
@@ -30,6 +33,7 @@
 #include "port/port_mods.h"
 #include "port/port_overlay.h"
 #include "port/port_stateslots.h"
+#include "port/sir_loader.h"
 
 #pragma comment(lib, "d3d11.lib")
 #pragma comment(lib, "d3dcompiler.lib")
@@ -339,9 +343,11 @@ static void UiGroupsFrameDone(void) {                  // at a copy to the displ
     sGroupShiftLock.lock();
     sGroupShiftGame = sGroupShift;
     sGroupShiftLock.unlock();
-    if (getenv("PORT_UI_GROUPS")) {
+    static int uiGroups = -1;                                // PORT_UI_GROUPS, read once
+    if (uiGroups < 0) { const char* e = getenv("PORT_UI_GROUPS"); uiGroups = e ? (atoi(e) > 1 ? 2 : 1) : 0; }
+    if (uiGroups) {
         static u32 frames;
-        if (++frames % (atoi(getenv("PORT_UI_GROUPS")) > 1 ? 1 : 60) == 1 || atoi(getenv("PORT_UI_GROUPS")) > 1)
+        if (++frames % (uiGroups > 1 ? 1 : 60) == 1 || uiGroups > 1)
             for (size_t i = 0; i < n; i++)
                 PortLog("ui group %06X: x %.3f..%.3f y %.3f..%.3f, cluster %06X x %.3f..%.3f y %.3f..%.3f, shift %.2f", ids[i], box[i].x0, box[i].x1,
                         box[i].y0, box[i].y1, ids[find(i)], cl[find(i)].x0, cl[find(i)].x1, cl[find(i)].y0, cl[find(i)].y1, UiGroupShift(ids[i]));
@@ -1062,6 +1068,145 @@ static BOOL WideArt(const PortGx* g, u32 map) {
     return it != sTextures.end() && it->second.wideArt && it->second.w == w && it->second.h == h && it->second.fmt == fmt;
 }
 
+// A texture of the game's data decoded and made at the size, format and mip levels given: level 0 decoded, then the
+// levels below it from the data (each after the one before, padded to whole tiles); MakeTexture adds a box-filtered
+// chain when there are none and the filter setting wants one. NULL when the format is not decoded.
+static ID3D11ShaderResourceView* MakeGameTexture(const u8* data, u32 w, u32 h, u32 fmt, u32 levels, const u8* tlut, u32 tlutFmt,
+                                                 std::vector<u32>* rgba) {
+    rgba->resize(w * h);
+    if (!DecodeTexture(data, w, h, fmt, tlut, tlutFmt, rgba->data())) return NULL;
+    std::vector<std::vector<u32>> mips;
+    const u8* at = data;
+    for (u32 i = 1; i < levels; i++) {
+        u32 pw = w >> (i - 1) ? w >> (i - 1) : 1, ph = h >> (i - 1) ? h >> (i - 1) : 1;
+        at += TextureBytes(pw, ph, fmt);
+        u32 lw = w >> i ? w >> i : 1, lh = h >> i ? h >> i : 1;
+        mips.emplace_back(lw * lh);
+        if (!DecodeTexture(at, lw, lh, fmt, tlut, tlutFmt, mips.back().data())) { mips.clear(); break; }
+    }
+    return MakeTexture(rgba->data(), w, h, &mips);
+}
+
+// The bytes MakeGameTexture reads: level 0 and the levels below it.
+static u32 GameTextureSpan(u32 w, u32 h, u32 fmt, u32 levels) {
+    u32 n = 0;
+    for (u32 i = 0; i < levels; i++) n += TextureBytes(w >> i ? w >> i : 1, h >> i ? h >> i : 1, fmt);
+    return n;
+}
+
+// ---- textures made ahead of time. The level loader names every texture it converts (gSirTexturePrepare); a worker
+// thread copies its bytes, decodes them and makes the texture, so the first picture that uses it does not wait for
+// that. GetTexture takes one only when the bytes in memory are still exactly the ones it was made from (and the
+// size, format, mip levels and filter setting are the same), so the picture is the same as without it; otherwise
+// it decodes as before. Textures with a palette (the palette is only known when drawn) and mods are left out.
+struct PrepKey {
+    const u8* data; u32 w, h, fmt, levels;
+    bool operator<(const PrepKey& o) const {
+        if (data != o.data) return data < o.data;
+        if (w != o.w) return w < o.w;
+        if (h != o.h) return h < o.h;
+        if (fmt != o.fmt) return fmt < o.fmt;
+        return levels < o.levels;
+    }
+};
+struct PrepTex { std::vector<u8> bytes; ID3D11ShaderResourceView* srv; BOOL mips; u32 serial; };
+static std::mutex sPrepLock;
+static std::condition_variable sPrepWake;
+static std::deque<std::pair<PrepKey, std::vector<u8>>> sPrepQueue;   // waiting for the worker
+static std::map<PrepKey, PrepTex> sPrepared;                         // made, not yet used
+static std::deque<std::pair<PrepKey, u32>> sPrepOrder;              // oldest first (key, serial), to drop the oldest
+static u64 sPreparedBytes;                                           // the copies kept in sPrepared
+static u32 sPrepSerial, sPrepHits, sPrepMade;
+static BOOL sPrepOn;
+static const u64 kPrepMaxBytes = 96u << 20;                          // console bytes kept (the RGBA on the card is 2-8 times that)
+
+static void PrepDropOldest(void) {                                   // with sPrepLock held
+    while (sPreparedBytes > kPrepMaxBytes && !sPrepOrder.empty()) {
+        std::pair<PrepKey, u32> o = sPrepOrder.front();
+        sPrepOrder.pop_front();
+        auto it = sPrepared.find(o.first);
+        if (it == sPrepared.end() || it->second.serial != o.second) continue;   // used or replaced meanwhile
+        sPreparedBytes -= it->second.bytes.size();
+        if (it->second.srv) it->second.srv->Release();
+        sPrepared.erase(it);
+    }
+}
+
+static void PrepWorker(void) {
+    std::vector<u32> rgba;
+    for (;;) {
+        std::pair<PrepKey, std::vector<u8>> job;
+        {
+            std::unique_lock<std::mutex> lk(sPrepLock);
+            sPrepWake.wait(lk, [] { return !sPrepQueue.empty(); });
+            job = std::move(sPrepQueue.front());
+            sPrepQueue.pop_front();
+        }
+        const PrepKey& k = job.first;
+        const BOOL mips = WantMips();
+        ID3D11ShaderResourceView* srv = MakeGameTexture(job.second.data(), k.w, k.h, k.fmt, k.levels, sTlutMem, 0, &rgba);
+        if (!srv) continue;
+        std::lock_guard<std::mutex> lk(sPrepLock);
+        PrepTex& t = sPrepared[k];
+        if (t.srv) { t.srv->Release(); sPreparedBytes -= t.bytes.size(); }
+        sPreparedBytes += job.second.size();
+        t.bytes = std::move(job.second);
+        t.srv = srv;
+        t.mips = mips;
+        t.serial = ++sPrepSerial;
+        sPrepOrder.push_back(std::make_pair(k, t.serial));
+        sPrepMade++;
+        PrepDropOldest();
+    }
+}
+
+// The loader's hook (its thread): a converted texture header (SirTexture, host order; the pixels stay in GX layout).
+static void PrepTexture(const void* header) {
+    const SirTexture* t = (const SirTexture*)header;
+    const u32 fmt = t->format, w = t->gxSize[0], h = t->gxSize[1];
+    if (!sPrepOn || t->data == NULL || w == 0 || h == 0 || w > 1024 || h > 1024 || fmt == 8 || fmt == 9 || fmt == 10 || fmt > 14) return;
+    // The levels GetTexture will ask for: one, or the game's mip chain when its sampler uses one (max LOD (mipCount - 1) << 4).
+    u32 full = 1;
+    for (u32 m = w > h ? w : h; m > 1; m >>= 1) full++;
+    const u32 levels = t->mipCount > 1 ? (t->mipCount < full ? t->mipCount : full) : 1;
+    const u32 span = GameTextureSpan(w, h, fmt, levels);
+    if (span > t->dataSize && levels > 1) return;
+    if (span > t->dataSize && t->dataSize != 0) return;
+    PrepKey k = { t->data, w, h, fmt, levels };
+    std::vector<u8> bytes(t->data, t->data + span);
+    std::lock_guard<std::mutex> lk(sPrepLock);
+    sPrepQueue.push_back(std::make_pair(k, std::move(bytes)));
+    sPrepWake.notify_one();
+}
+
+// A texture made ahead of time for exactly these bytes, or NULL (the caller owns the reference it returns).
+static ID3D11ShaderResourceView* TakePrepared(const u8* data, u32 w, u32 h, u32 fmt, u32 levels) {
+    if (!sPrepOn) return NULL;
+    std::lock_guard<std::mutex> lk(sPrepLock);
+    if (sPrepared.empty()) return NULL;
+    auto it = sPrepared.find(PrepKey{ data, w, h, fmt, levels });
+    if (it == sPrepared.end()) return NULL;
+    ID3D11ShaderResourceView* srv = NULL;
+    const std::vector<u8>& b = it->second.bytes;
+    if (it->second.mips == WantMips() && b.size() == GameTextureSpan(w, h, fmt, levels) && !memcmp(b.data(), data, b.size())) {
+        srv = it->second.srv;
+        it->second.srv = NULL;
+        sPrepHits++;
+    } else if (it->second.srv) it->second.srv->Release();
+    sPreparedBytes -= b.size();
+    sPrepared.erase(it);
+    return srv;
+}
+
+// Settings that change how textures are made (the filter's mip chain) drop what was made ahead.
+static void PrepClear(void) {
+    std::lock_guard<std::mutex> lk(sPrepLock);
+    for (auto& e : sPrepared) if (e.second.srv) e.second.srv->Release();
+    sPrepared.clear();
+    sPrepOrder.clear();
+    sPreparedBytes = 0;
+}
+
 static ID3D11ShaderResourceView* GetTexture(const PortGx* g, u32 map) {
     u32 base = (map < 4 ? 0x80 : 0xA0) + (map & 3);
     u32 img0 = g->bp[base + 8], addr = (g->bp[base + 0x14] & 0xFFFFFF) << 5, tl = g->bp[base + 0x18];
@@ -1098,6 +1243,16 @@ static ID3D11ShaderResourceView* GetTexture(const PortGx* g, u32 map) {
         return e.srv ? e.srv : sWhite;
     }
     const s64 t0 = Ticks();
+    // Made ahead of time from these very bytes (not with a palette, not for mods): no decode here.
+    ID3D11ShaderResourceView* prepared = pal || PortModsTexturesWanted() ? NULL : TakePrepared(data, w, h, fmt, levels);
+    if (prepared) {
+        if (it != sTextures.end() && it->second.srv) { FlushDraws(); it->second.srv->Release(); }
+        TexEntry e = {prepared, hash, w, h, fmt, gen, levels, 0, FALSE, FALSE, flushNow};
+        sTextures[key] = e;
+        sTextureTicks += Ticks() - t0;
+        sGfxStats.textures++;
+        return prepared;
+    }
     std::vector<u32> rgba(w * h);
     if (!DecodeTexture(data, w, h, fmt, tlut, (tl >> 10) & 3, rgba.data())) {
         static u32 warned;
@@ -2567,6 +2722,7 @@ static void CopyEfb(const PortGx* g, u32 control) {
         sFilterDirty = FALSE;
         for (auto& e : sTextures) if (e.second.srv) e.second.srv->Release();
         sTextures.clear();
+        PrepClear();
         for (auto& sm : sSamplers) if (sm.second) sm.second->Release();
         sSamplers.clear();
         sDrawBound = FALSE;
@@ -3024,6 +3180,11 @@ BOOL PortGfxStart(BOOL window) {
     sDev->CreateSamplerState(&smp, &sLinearClamp);
     u32 white = 0xFFFFFFFF;
     sWhite = MakeTexture(&white, 1, 1);
+    if (!getenv("PORT_NO_TEXTURE_PREP")) {                   // textures made ahead of time on a worker (PORT_NO_TEXTURE_PREP=1: off)
+        sPrepOn = TRUE;
+        std::thread(PrepWorker).detach();
+        gSirTexturePrepare = PrepTexture;
+    }
 
     // PORT_GFX_TRACE=N (N > 1) starts the trace when N pictures have been shown; any other value at once.
     sTraceFrom = getenv("PORT_GFX_TRACE") ? (u32)atoi(getenv("PORT_GFX_TRACE")) : 0;
@@ -3040,6 +3201,7 @@ BOOL PortGfxStart(BOOL window) {
 const char* PortGfxStatsText(char* buf, u32 n) {
     if (sStarted) PortLog("gfx draws on the fast path (no register written since the draw before): %u", sFastHits);
     if (sStarted) PortLog("gfx shaders: %u compiled, %u read from the cache on disk", sShaderCompiles, sShaderHits);
+    if (sStarted && sPrepOn) PortLog("gfx textures made ahead of time: %u, used %u", sPrepMade, sPrepHits);
     if (sStarted) PortLog("gfx record ring: %u segment changes, %u records started exactly at a segment end (each was a write without a GPU wait, or past the buffer, before the fix)", sRecWraps, sRecExactFits);
     if (sStarted) PortLog("gfx soft shadows: %u composites, %u shown frames", sShadowComposites, sGfxStats.presents);
     if (sStarted) PortLog("gfx copy time: flush %.1f s, resolve %.1f s, blit %.1f s", sTotalFlush / (double)Ticks_freq(), sTRes / (double)Ticks_freq(), sTBlit / (double)Ticks_freq()); if (sStarted) PortLog("gfx new textures %u: %.1f s, rtv %.1f s", sNewTex, sTNew / (double)Ticks_freq(), sTRtv / (double)Ticks_freq()); PortLog("gfx tex/display part %.1f s, clear+present %.1f s; disp %.1f", sTMk / (double)Ticks_freq(), sTPres / (double)Ticks_freq(), sTDisp / (double)Ticks_freq(), sTPres / (double)Ticks_freq());

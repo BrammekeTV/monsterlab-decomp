@@ -626,7 +626,7 @@ static __declspec(noinline) void FrameWork(void) {
         PortLog("save: slot %d saved, can load %u, continue slot %d", (int)SaveManager_GetCurrentSlot(),
                 (unsigned)SaveManager_CanLoadGame(), (int)SaveManager_GetContinueSlot());
     }
-    if (getenv("PORT_CURSOR_LOG") && sFrames == 3500) {   // where the game put its cursor widget (screen units, 640 x 480)
+    if (sFrames == 3500 && getenv("PORT_CURSOR_LOG")) {   // where the game put its cursor widget (screen units, 640 x 480)
         u8* cur = *(u8**)((u8*)gScreenSets + 0x7C);
         if (cur) PortLog("cursor: %.1f %.1f", *(f32*)(cur + 0x68), *(f32*)(cur + 0x6C));
     }
@@ -1532,6 +1532,40 @@ static BOOL StartedAsModTool(void) {
     return _strnicmp(base ? base + 1 : exe, "ml_modtool", 10) == 0;
 }
 
+// --bench: an empty save folder beside the executable (bench_save), emptied at every start, unless MONSTERLAB_SAVE names one.
+static void BenchEmptyDir(const char* dir) {
+    char pat[MAX_PATH + 4];
+    snprintf(pat, sizeof(pat), "%s\\*", dir);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return;
+    do {
+        if (!strcmp(fd.cFileName, ".") || !strcmp(fd.cFileName, "..")) continue;
+        char path[MAX_PATH];
+        snprintf(path, sizeof(path), "%s\\%s", dir, fd.cFileName);
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue;   // never follow a link out of the folder
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { BenchEmptyDir(path); RemoveDirectoryA(path); }
+        else { SetFileAttributesA(path, FILE_ATTRIBUTE_NORMAL); DeleteFileA(path); }
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+}
+
+static void BenchSaveFolder(void) {
+    const char* env = getenv("MONSTERLAB_SAVE");
+    if (env && env[0]) return;
+    char dir[MAX_PATH];
+    GetModuleFileNameA(NULL, dir, MAX_PATH);
+    char* slash = strrchr(dir, '\\');
+    if (slash) *slash = 0;
+    strncat(dir, "\\bench_save", MAX_PATH - strlen(dir) - 1);
+    CreateDirectoryA(dir, NULL);
+    BenchEmptyDir(dir);
+    char set[MAX_PATH + 20];
+    snprintf(set, sizeof(set), "MONSTERLAB_SAVE=%s", dir);
+    _putenv(set);
+    fprintf(stderr, "[port] bench: default settings, no mods, empty save folder %s\n", dir);
+}
+
 struct PortBoot {
     PortBoot() {
         sModTool = StartedAsModTool();
@@ -1543,11 +1577,14 @@ struct PortBoot {
         gPortOptions.secondsLimit = 60;
         gPortOptions.drawEvery = 1;
         const char* asked = getenv("MONSTERLAB_DATA");
-        BOOL sawFrames = FALSE, sawSeconds = FALSE, noMods = FALSE;
+        BOOL sawFrames = FALSE, sawSeconds = FALSE, noMods = FALSE, benchLoads = FALSE;
         int launcher = 0;
         // monsterlab.ini first, so the command line wins; the self-test runs without it.
         BOOL ini = TRUE;
         for (int i = 1; i < __argc && __argv; i++) if (!strcmp(__argv[i], "--selftest") || !strcmp(__argv[i], "--no-ini")) ini = FALSE;
+        // A benchmark runs with the default settings, no mods and an empty save folder of its own, so a player's settings
+        // and saves (which change the menus the scripted input walks through) never keep it from its scene.
+        for (int i = 1; i < __argc && __argv; i++) if (!strcmp(__argv[i], "--bench")) { ini = FALSE; noMods = TRUE; BenchSaveFolder(); }
         if (ini && PortSettingsLoad(PortSettingsPath(), &gPortSettings)) fprintf(stderr, "[port] settings: %s\n", PortSettingsPath());
         for (int i = 1; i < __argc && __argv; i++) {
             const char* a = __argv[i];
@@ -1559,6 +1596,7 @@ struct PortBoot {
             else if (!strcmp(a, "--fast")) gPortOptions.fastAll = TRUE;
             else if (!strcmp(a, "--to-menu")) gPortOptions.toMenu = TRUE;
             else if (!strcmp(a, "--perf-log") && i + 1 < __argc) gPortOptions.perfLog = __argv[++i];
+            else if (!strcmp(a, "--bench-loads")) benchLoads = TRUE;
             else if (!strcmp(a, "--bench") && i + 1 < __argc) {
                 const char* v = __argv[++i];
                 gPortOptions.bench = !strcmp(v, "menu") ? 1 : !strcmp(v, "village") ? 2 : !strcmp(v, "battle") ? 3 : !strcmp(v, "castle") ? 4 : 0;
@@ -1726,6 +1764,9 @@ struct PortBoot {
                 // village: the map is idle from about frame 4710; battle: the first fight, its HUD is up by 8100
                 const s32 from = gPortOptions.bench == 2 ? 4800 : gPortOptions.bench == 3 ? 8300 : 3900;
                 if (gPortOptions.fastForward < from) gPortOptions.fastForward = from;
+                // --bench-loads: real time from the main menu on, so the scene changes on the way (the loads) are measured too;
+                // the run ends where the scenario's own 1200 frames end.
+                if (benchLoads) { gPortOptions.fastForward = kMenuFrame; if (!sawFrames) { gPortOptions.frameLimit = from + 1200; sawFrames = TRUE; } }
             }
             if (!gPortOptions.perfLog) gPortOptions.perfLog = "build/pc/bench.csv";
         }
