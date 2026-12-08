@@ -17,7 +17,7 @@ extern "C" {
 extern "C" {
 void  LT_RefreshSlotHighlights(u8* mgr);
 
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);
+void  CharacterSetLimb(u8* p, s32 idx, u8* elem);
 
 BOOL  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 
@@ -207,7 +207,7 @@ void LightningTowerShowMonster(u32 /*0x06*/ a0) {
                         CharacterSetLimb(m, i, NULL);
                         if (want2 != NULL) {
                             u8* elem = (*(VFn*)(*(u8**)want2 + 0xCC))(want2);
-                            CharacterSetLimb(m, i, elem);
+                            CharacterSetLimb(m, i, (u8*)elem);
                             u8* cur3 = *(u8**)(m + i * 4 + 0xC50);
                             if (cur3 != NULL) Entity_CompositeCharacterPart_SetActive(cur3, 0, 1);
                             if (lbl_805FAF78 != NULL && *(u8**)lbl_805FAF78 != NULL) {
@@ -1754,7 +1754,7 @@ void UpdatePartLoading(void) {
                 u8* body = *(u8**)(*(u8**)lbl_805FAF78 + off + 0xC50);
                 if (body != NULL) *(u8*)(body + 0x28C) = 0;
                 CharacterSetLimb(*(u8**)lbl_805FAF78, i, NULL);
-                CharacterSetLimb(*(u8**)lbl_805FAF78, i, *(void**)(lbl_805FAF78 + soff + 0x1A4));
+                CharacterSetLimb(*(u8**)lbl_805FAF78, i, (u8*)(*(void**)(lbl_805FAF78 + soff + 0x1A4)));
                 u8* obj = *(u8**)(lbl_805FAF78 + soff + 0x1A8);
                 if ((*(ObjGetFn*)(*(u8**)obj + 0xC))(obj) != NULL) {
                     u8* c = (*(ObjGetFn*)(*(u8**)obj + 0xC))(obj);

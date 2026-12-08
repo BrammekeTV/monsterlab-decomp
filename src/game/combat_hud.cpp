@@ -453,7 +453,7 @@ void LimbRelease(u8* p);                                      // 0x8003DCE0
 
 void* LimbSpawnWithSlot(void* part, s32 idx, s32 def, s32 zero, s32 side);  // 0x8003DFCC
 
-void CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
+void CharacterSetLimb(u8* p, s32 idx, u8* elem);                 // 0x8004C718
 }
 
 // Sets or clears flag bits in the object's root block (vtable slot 0xC, +8) and in its child (+4, +0x20).
@@ -619,7 +619,7 @@ void CombatOMatic_PartItemApply(u8* arg0) {
     LimbRelease(obj);
     PartSetDef(part, *(s32*)(rec + 0xC));
     CharacterSetLimb(ctx, *(s32*)(rec + 0x8),
-                LimbSpawnWithSlot(part, *(s32*)(rec + 0x8), *(s32*)(rec + 0xC), 0, *(s32*)(rec + 0x4)));
+                (u8*)(LimbSpawnWithSlot(part, *(s32*)(rec + 0x8), *(s32*)(rec + 0xC), 0, *(s32*)(rec + 0x4))));
     u8* o = *(u8**)(ctx + *(s32*)(rec + 0x8) * 4 + 0xC50);
     ObjSetFlags(o, 2, 2, true);
     u8* c = *(u8**)(*(u8**)(ctx + *(s32*)(rec + 0x8) * 4 + 0xC50) + 0x4);
@@ -721,7 +721,7 @@ void CombatOMatic_GenerateOpponent(u8* arg0) {
                 u8* part = *(u8**)(ctx + i * 4 + 0x89C);
                 CharacterSetLimb(ctx, i, NULL);
                 LimbRelease(obj);
-                CharacterSetLimb(ctx, i, LimbSpawnWithSlot(part, i, def, 0, *(s32*)(rec + 0x0)));
+                CharacterSetLimb(ctx, i, (u8*)(LimbSpawnWithSlot(part, i, def, 0, *(s32*)(rec + 0x0))));
                 u8* o = *(u8**)(ctx + i * 4 + 0xC50);
                 ObjSetFlags(o, 2, 2, true);
                 u8* c = *(u8**)(*(u8**)(ctx + i * 4 + 0xC50) + 0x4);

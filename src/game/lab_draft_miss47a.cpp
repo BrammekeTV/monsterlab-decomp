@@ -23,7 +23,7 @@ void* ScreenSetFindWidget(void* set, u32 hash);                   // 0x80198E34
 void* ScreenSetFindElement(void* set, u32 hash);                  // 0x80198F18
 void TextureRelease(void* tex);                                   // 0x80184028
 void LimbRelease(u8* p);                                          // 0x8003DCE0
-void CharacterSetLimb(u8* p, s32 idx, void* elem);                     // 0x8004C718
+void CharacterSetLimb(u8* p, s32 idx, u8* elem);                     // 0x8004C718
 void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 void GameLogDebug(const char* fmt, ...);                           // 0x8018D1FC
 void UILogDebugf(const char* fmt, ...);                           // 0x8018D2B8

@@ -25,7 +25,7 @@ void   PartDestroy(PartInstance* p, s32 del);                        // 0x8021D3
 void   operator_delete(void* p);                                     // 0x801D426C
 
 void   LimbRelease(u8* p);                                           // 0x8003DCE0
-void   CharacterSetLimb(u8* p, s32 idx, void* elem);                      // 0x8004C718
+void   CharacterSetLimb(u8* p, s32 idx, u8* elem);                      // 0x8004C718
 
 void   CharacterClearPendingLimbAnims(u8* p);                                           // 0x8004D39C
 

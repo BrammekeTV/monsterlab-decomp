@@ -20,7 +20,7 @@ u32   StringHash(const char* s);
 void  LT_RefreshSlotHighlights(u8* mgr);                                    // 0x8001D4FC
 void  LimbRelease(u8* p);                                      // 0x8003DCE0
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
+void  CharacterSetLimb(u8* p, s32 idx, u8* elem);                 // 0x8004C718
 BOOL  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
 u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                  // 0x8004EDD0
 
@@ -106,7 +106,7 @@ static void LightningSlotClear(u8* mgr, s32 idx) {
     CharacterSetLimb(*(u8**)mgr, idx, NULL);
     u8* obj = *(u8**)(mgr + off + 0xC04);
     if (obj != NULL) {
-        CharacterSetLimb(*(u8**)mgr, idx, (*(MgrVFn0*)(*(u8**)obj + 0xCC))(obj));
+        CharacterSetLimb(*(u8**)mgr, idx, (u8*)((*(MgrVFn0*)(*(u8**)obj + 0xCC))(obj)));
         u8* t = *(u8**)(*(u8**)mgr + off + 0xC50);
         if (t != NULL) Entity_CompositeCharacterPart_SetActive(t, 0, 1);
         if (lbl_805FAF78 != NULL) {

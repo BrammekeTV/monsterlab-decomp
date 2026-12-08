@@ -1733,7 +1733,7 @@ BOOL MatchupTimerIsUp(void) {
 extern "C" {
 void  LimbRelease(u8* p);                                        // 0x8003DCE0
 
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
+void  CharacterSetLimb(u8* p, s32 idx, u8* elem);                   // 0x8004C718
 
 void  OwnedMonster_Reset(u8* p);                                        // 0x8020EDAC
 }

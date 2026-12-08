@@ -203,7 +203,7 @@ extern const char gEmptyString[];            // 0x805F8200 (empty string)
 
 void  LimbRelease(u8* p);                                   // 0x8003DCE0
 
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);              // 0x8004C718
+void  CharacterSetLimb(u8* p, s32 idx, u8* elem);              // 0x8004C718
 
 void  CharacterSetMonster(u8* c, u8* monster);                      // 0x8004D760
 
@@ -2036,7 +2036,7 @@ void Troublescope_Update(void) {
                 void* e = LimbCreateSlot((u8*)ent, (u8*)(*(void**)(*(u8**)(gTroublescopeState + 4) + off + 4)));
                 if (e != NULL) {
                     CharacterSetLimb(*(u8**)(gTroublescopeState + 0xC), i, NULL);
-                    CharacterSetLimb(*(u8**)(gTroublescopeState + 0xC), i, e);
+                    CharacterSetLimb(*(u8**)(gTroublescopeState + 0xC), i, (u8*)e);
                     u8* body = *(u8**)(*(u8**)(gTroublescopeState + 0xC) + off + 0xC50);
                     if (body != NULL) {
                         Entity_CompositeCharacterPart_SetActive(body, 1, 0);
@@ -7536,7 +7536,7 @@ void CreaturesBook_UpdateMonsterImage(u8* self) {
             u8* part = (u8*)LimbCreateSlot((u8*)id, (u8*)(*(void**)(*(u8**)(self + 0x20) + i * 4 + 4)));
             if (part != NULL) {
                 CharacterSetLimb(*(u8**)(self + 0x28), i, NULL);
-                CharacterSetLimb(*(u8**)(self + 0x28), i, part);
+                CharacterSetLimb(*(u8**)(self + 0x28), i, (u8*)part);
                 u8* limb = *(u8**)(*(u8**)(self + 0x28) + i * 4 + 0xC50);
                 if (limb != NULL) {
                     Entity_CompositeCharacterPart_SetActive(limb, 0, 0);

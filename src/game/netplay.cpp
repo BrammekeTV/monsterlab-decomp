@@ -368,7 +368,7 @@ s32    __cvt_fp2signed(s32 v);                                      // 0x80332ED
 
 void   LimbRelease(u8* p);
 
-void   CharacterSetLimb(u8* p, s32 idx, void* elem);
+void   CharacterSetLimb(u8* p, s32 idx, u8* elem);
 
 void   CharacterSetMonster(u8* c, u8* monster);
 
@@ -977,7 +977,7 @@ void CreaturePreview_Leave(void) {
                 void* p2 = LimbCreateSlot((u8*)part, (u8*)(*(void**)(lbl_803F20C4 + 4 + i * 4)));
                 if (p2 != NULL) {
                     CharacterSetLimb(lbl_805FB3CC, i, NULL);
-                    CharacterSetLimb(lbl_805FB3CC, i, p2);
+                    CharacterSetLimb(lbl_805FB3CC, i, (u8*)p2);
                     u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
                     if (obj != NULL) {
                         Entity_CompositeCharacterPart_SetActive(obj, 0, 0);

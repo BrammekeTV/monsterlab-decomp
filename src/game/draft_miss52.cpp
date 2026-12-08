@@ -38,7 +38,7 @@ s32   Entity_CompositeCharacterPart_CopyState(u8* obj, u8* other);              
 
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
 void* LimbCreateSlot(u8* id, u8* part);                                // 0x8004FFB4
-void  CharacterSetLimb(u8* p, s32 idx, void* elem);                          // 0x8004C718
+void  CharacterSetLimb(u8* p, s32 idx, u8* elem);                          // 0x8004C718
 
 void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);        // 0x801C4B90
@@ -333,7 +333,7 @@ void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
                 }
                 u8* q = (u8*)LimbCreateSlot((u8*)(*(u8**)(pa + 0xc6c)), (u8*)(*(u8**)(pa + 0x89c)));
                 if (q != NULL) {
-                    CharacterSetLimb(p, slot, q);
+                    CharacterSetLimb(p, slot, (u8*)q);
                     UpdateAllZoneEntities();
                 }
             }
