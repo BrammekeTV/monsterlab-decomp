@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "20:11",
+   "text": "Faster drawing on PC: vertex decoding now runs on up to two worker threads, cutting render time by about 30% with identical pictures. The longest frame in the battle benchmark dropped from 32 to 19 ms. A new Graphics setting, worker threads, can turn this off (#562). The scripted playthrough now plays the Manual Labor quest to its end, through the De-Radioactivator and Zig's ship code: 161 stages (#561)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "19:11",
    "text": "No more hitches when a new area loads: on PC, entering a scene used to freeze the game for up to 1.4 seconds while the level was prepared. The longest frame is now about 37 ms. Textures are also prepared on a separate thread ahead of time, and the benchmark now uses its own save so it always measures the right scene (#560)."
   },
