@@ -6,7 +6,6 @@ extern "C" {
 u8*   SaveDtor(u8* s, s32 del);                                 // defined in player_api.cpp
 
 void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); // 0x8032F2E0
-void  __div2i(u32 nhi, u32 nlo, u32 dhi, u32 dlo);              // 0x8032F678 (64-bit divide, result unused here)
 
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
 
@@ -40,26 +39,6 @@ u8* fn_80007A8C(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x80142744
-// Elapsed-time helper: the 64-bit timestamp at +0 (hi) / +4 (lo) is reset to now if it is less than 60000000 ticks away from now,
-// then set to now; the elapsed ticks times 8 go to __div2i with divisor (bus clock / 4) * 2^50 / 1e6 style, result unused.
-void TimeStamp_LapMicros(u8* arg0) {
-    u64 now = (u64)OSGetTime();
-    u64 stamp = ((u64)*(u32*)(arg0 + 0x0) << 32) | *(u32*)(arg0 + 0x4);
-
-    if (stamp - now < 60000000ull) {
-        stamp = now;
-    }
-    u64 dt = now - stamp;
-
-    *(u32*)(arg0 + 0x4) = (u32)now;
-    *(u32*)(arg0 + 0x0) = (u32)(now >> 32);
-
-    u64 scaled = dt << 3;
-    u32 divisor = (u32)((((u64)0x431BDE83u * (u64)(*(u32*)0x800000F8 >> 2)) >> 32) >> 15);
-    __div2i((u32)(scaled >> 32), (u32)scaled, 0, divisor);
 }
 
 // 0x801EFF50

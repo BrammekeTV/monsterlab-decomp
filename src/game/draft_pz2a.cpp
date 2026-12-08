@@ -4,11 +4,8 @@
 
 extern void* lbl_805FBA18;          // 0x805FBA18 (callback pointer)
 
-extern f32 lbl_805FFB68;            // 0x805FFB68 (float zero)
-
 extern "C" {
 
-s32 FadeToOverlayAlphaTask_Update(u8* arg0, u8* arg1, f32 farg0);                        // 0x801B7F40 (return type unknown)
 void    fn_801C9260(u8* node, u8* owner, f32 dt);               // 0x801C9260
 s32 fn_801EE394(u8* arg0, const char* name);                                  // 0x801EE394 (return type unknown)
 void    BufferFree(void* p);                                    // 0x801D4980
@@ -16,7 +13,6 @@ void    BufferFree(void* p);                                    // 0x801D4980
 }
 
 typedef void (*VoidFn)(void);
-typedef u8* (*GetObjFn)(u8* obj);
 
 extern "C" {
 
@@ -33,31 +29,6 @@ s32 fn_801AA85C(u8* arg0, u8* arg1, s32 arg2) {
         *(f32*)(arg0 + 0x2C) = *(f32*)(arg1 + 0xC);
     }
     return 0;
-}
-
-// 0x801B7E7C
-// Dispatches on the kind byte at +0x7F. Kind 0x20 forwards to FadeToOverlayAlphaTask_Update with the caller's dt (f1); kinds 0x8 and 0x10
-// return the stored value at +0x10, and kind 0x10 also updates the distance at +0xC from the
-// object reached through arg1's vtable slot 0xC. Kind 0x40 returns 3, others return 0.
-s32 FadeToOverlayAlphaTask_Callback(u8* arg0, u8* arg1, f32 farg0) {
-    u8 kind = *(u8*)(arg0 + 0x7F);
-    switch (kind) {
-    case 0x20:
-        return FadeToOverlayAlphaTask_Update(arg0, arg1, farg0);
-    case 0x10:
-    case 0x8:
-        if (kind == 0x10) {
-            u8* obj = (*(GetObjFn*)(*(u8**)arg1 + 0xC))(arg1);
-            f32 dist = *(f32*)(arg0 + 0x0) - *(f32*)(obj + 0x30);
-            *(f32*)(arg0 + 0xC) = dist;
-            if (lbl_805FFB68 == dist) return 3;
-        }
-        return *(s32*)(arg0 + 0x10);
-    case 0x40:
-        return 3;
-    default:
-        return 0;
-    }
 }
 
 // 0x801C9B60

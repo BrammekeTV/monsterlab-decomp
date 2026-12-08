@@ -126,22 +126,6 @@ extern "C" u8* fn_801B70F8(u8* a3, s32 a4) {
     return obj;
 }
 
-// 0x80146A58
-// Returns the word at +0x48 when the word at +0x0 is 1, else the word at +0x8.
-extern "C" s32 FileStream_GetSize(u8* a3) {
-    if (*(s32*)(a3 + 0x0) == 1) {
-        return *(s32*)(a3 + 0x48);
-    }
-    return *(s32*)(a3 + 0x8);
-}
-
-// 0x801C3E94
-// Sets bits 0x2 and 0x8 of the word at +0x4 of a4.
-extern "C" void EffectTable_StopTrail(s32 a3, u8* a4) {
-    (void)a3;
-    *(u32*)(a4 + 0x4) |= 0xAu;
-}
-
 // 0x801CB944
 // Returns the address of the block at +0xC.
 extern "C" u8* fn_801CB944(u8* a3) {

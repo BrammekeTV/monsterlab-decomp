@@ -16,9 +16,6 @@ void* memcpy(void* d, const void* s, size_t n);
 
 int   SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
 
-u32   RandomU32(void);                                                  // 0x80143460
-void  GameLog(int level, int category, const char* fmt, ...);           // 0x8000B2F0
-
 u8*   GetGlobalSettings(void);                                          // 0x801D2BF8
 void* HashTableFind(void* table, u32 hash);                             // 0x801DB32C
 s32   WorldGetPhase(void* world);                                       // 0x800D83A8
@@ -50,8 +47,6 @@ s32   Entity_CompositeCharacterPart_CopyState(u8* obj, u8* other);              
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
 void* LimbCreateSlot(void* id, void* part);                                // 0x8004FFB4
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                          // 0x8004C718
-
-u8*   fn_801B6E74(u8* a3);                                              // 0x801B6E74
 
 void  Prop_SetState(u8* prop, u32 state, f32 t);                          // 0x800699E4
 void  GameEntity_Reset(u8* p, s32 a, s32 b);                                 // 0x80062DC4
@@ -601,53 +596,6 @@ void Prop_Despawn(u8* p, s32 mode) {
             }
             gLaserLocators[i] = 0;
         }
-    }
-}
-
-// 0x8006E9D8
-// SetTimeoutFromProperty: picks a timeout for the FSM at +0xA4's state (+0x4C/+0x50) from a
-// property hash: fixed (+0x160) or random within value +/- spread (+0x158/+0x170 or +0x15C/+0x174).
-void SetTimeoutFromPropertyImpl(u8* p, s32 hash) {
-    f32 t = -1.0f;
-    switch ((u32)hash) {
-    case 0xEF6D2B59u: {
-        f32 base = *(f32*)(p + 0x15c);
-        f32 spread = fabsf(*(f32*)(p + 0x174));
-        f32 lo = base - spread;
-        if (!(lo > 0.0f)) lo = 0.0f;
-        f32 hi = base + spread;
-        if (!(hi > lo)) hi = lo;
-        t = lo + ((hi - lo) * (2.3283064e-10f * (f32)RandomU32()));
-        break;
-    }
-    case 0x973C055Bu: {
-        f32 base = *(f32*)(p + 0x158);
-        f32 spread = fabsf(*(f32*)(p + 0x170));
-        f32 lo = base - spread;
-        if (!(lo > 0.0f)) lo = 0.0f;
-        f32 hi = base + spread;
-        if (!(hi > lo)) hi = lo;
-        t = lo + ((hi - lo) * (2.3283064e-10f * (f32)RandomU32()));
-        break;
-    }
-    case 0xDC4DDAD6u:
-        t = *(f32*)(p + 0x160);
-        break;
-    default:
-        GameLog(4, 6, "%s.SetTimeoutFromProperty(): property not found\n", fn_801B6E74(p));
-        break;
-    }
-    if (t >= 0.0f) {
-        u8** fsm = *(u8***)(p + 0xa4);
-        if (fsm != NULL) {
-            u8* st = *fsm;
-            if (st != NULL) {
-                *(f32*)(st + 0x4c) = t;
-                *(f32*)(st + 0x50) = t;
-                return;
-            }
-        }
-        GameLog(4, 6, "%s.SetTimeoutFromProperty(): not FSM\n", fn_801B6E74(p));
     }
 }
 

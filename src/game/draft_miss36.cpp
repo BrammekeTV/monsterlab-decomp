@@ -23,7 +23,6 @@ void* LabBooks_GetRecipeNameByIndex(u8* obj, s32 idx);                          
 
 extern u8  gLabBooksSections[];   // 0x805FB248 (lab books section table pointer)
 extern s32 lbl_805FB6B8;     // 0x805FB6B8
-extern f32 lbl_805FD300;     // 0x805FD300 (float 0.0)
 
 }
 
@@ -39,34 +38,6 @@ static u8* SectionQuery(u32 hash) {
 }
 
 extern "C" {
-
-// 0x80055CD8
-// Zeroes a ray-hit record: float fields to 0.0, flag words to 0, and the word at +0x54 to 7.
-void RayHitInit(u8* arg0) {
-    *(s32*)(arg0 + 0x58) = 0;
-    *(f32*)(arg0 + 0x0) = lbl_805FD300;
-    *(f32*)(arg0 + 0x4) = lbl_805FD300;
-    *(f32*)(arg0 + 0x8) = lbl_805FD300;
-    *(f32*)(arg0 + 0xC) = lbl_805FD300;
-    *(f32*)(arg0 + 0x10) = lbl_805FD300;
-    *(f32*)(arg0 + 0x14) = lbl_805FD300;
-    *(f32*)(arg0 + 0x18) = lbl_805FD300;
-    *(f32*)(arg0 + 0x1C) = lbl_805FD300;
-    *(f32*)(arg0 + 0x20) = lbl_805FD300;
-    *(f32*)(arg0 + 0x24) = lbl_805FD300;
-    *(f32*)(arg0 + 0x28) = lbl_805FD300;
-    *(f32*)(arg0 + 0x2C) = lbl_805FD300;
-    *(f32*)(arg0 + 0x30) = lbl_805FD300;
-    *(f32*)(arg0 + 0x34) = lbl_805FD300;
-    *(f32*)(arg0 + 0x38) = lbl_805FD300;
-    *(f32*)(arg0 + 0x3C) = lbl_805FD300;
-    *(s32*)(arg0 + 0x5C) = 0;
-    *(s32*)(arg0 + 0x60) = 0;
-    *(s32*)(arg0 + 0x64) = 0;
-    *(s32*)(arg0 + 0x68) = 0;
-    *(s32*)(arg0 + 0x50) = 0;
-    *(s32*)(arg0 + 0x54) = 7;
-}
 
 // 0x801DDDCC
 // Starts a looping sound on a valid handle; a NULL handle does nothing.

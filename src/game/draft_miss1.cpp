@@ -34,7 +34,6 @@ s32    MemOwnsPointer(void* p);                                     // 0x801D479
 
 u32    Crc32CaseFolded(const char* s);                               // 0x80143A5C
 
-u32    StringHash(const char* s);                                // 0x801EB704
 void   operator_delete(void* p);                                 // 0x801D426C
 void*  MemAllocCounted(s32 size);                                    // 0x801D40E0
 
@@ -47,8 +46,6 @@ extern u8   gMainHeap[];          // 0x8047CAC0 (main heap; second heap at +0x39
 
 extern s32  lbl_80386064[];          // 0x80386064 table (read at idx - 0x5F)
 extern s32  gEventFallbackScriptIndex;            // script function index for the fallback call
-extern s32  gScriptFuncCapacity;            // 0x805F9650 (script table capacity)
-extern s32  gScriptFuncCount;            // 0x805FB880 (script table entry count)
 
 extern u8   sMemPoolObj[];          // 0x805FB7A8 (+0 MEM2 heap base, +4 second heap enabled)
 
@@ -174,26 +171,6 @@ void BufferFree(void* p) {
     }
 }
 
-// 0x801DC91C
-// Adds a script function to the table (hash of its name, signature type, code pointer).
-// Returns its index, or -1 when the table is full; 0 when no name is given.
-s32 RegisterScriptFunc(const char* name, s32 type, void* fn) {
-    if (name == NULL) return 0;
-    u32 hash = StringHash(name);
-    s32 idx = -1;
-    if ((u32)gScriptFuncCount < (u32)gScriptFuncCapacity) {
-        idx = gScriptFuncCount;
-        gScriptFuncCount++;
-    }
-    if (idx != -1) {
-        ScriptFunc* f = &gScriptFuncs[idx];
-        f->hash = hash;
-        f->type = (u32)type;
-        f->fn = fn;
-    }
-    return idx;
-}
-
 // 0x801F3918
 // Posts event id for the sender (target) to the event pool. Does nothing unless the session is
 // ready; updates the posted-size counters from the script function size callback and returns the
@@ -258,16 +235,6 @@ void* EventPost(s32 id, void* sender) {
     if (cur > gEventPostPeakSize) gEventPostPeakSize = cur;
     if (cur > lbl_805FB9C8) lbl_805FB9C8 = cur;
     return MoviePacketBuf_Append(lbl_805FB95C, id, var_r31, var_r30, var_r29, var_r28);
-}
-
-// 0x80142EF8
-// sprintf (formats into buf, returns the length).
-int SysSprintf(char* buf, const char* fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    int r = vsprintf(buf, fmt, ap);
-    va_end(ap);
-    return r;
 }
 
 // 0x801E0054

@@ -7,20 +7,15 @@ extern "C" void fn_8010FA48(void);
 extern "C" void StringTable_LoadLanguageFile(u8*, s32, char*);
 extern "C" void CastleSaw_PropMap_Assign(u8*, u8*);
 
-extern "C" s32 TriggerDoAction(void*, void*, void*);
 extern "C" void* VideoGetFrameBuffer(u8*, int);
 extern "C" void ScriptCtx_RequestPause(u8*, s32, s32);
 extern "C" void FrameCallbacks_Remove(u8*);
 extern "C" void PadReg_SwapTables(void);
 
-extern f32 lbl_805FD5D8;
-extern f32 lbl_805FD5F0;
 extern f32 lbl_805F996C;
 extern f32 lbl_80600488;
 extern f32 lbl_8060048C;
-extern u8 lbl_80376138[];
-extern u8 lbl_8035FDE0[];
-extern "C" s32 gCurrentMemPool;
+
 extern u8 gScriptCtx[];
 extern u8 lbl_805FB2F3;
 extern u8 gFrameFx[];
@@ -30,22 +25,6 @@ extern s32 lbl_805FB8D0;
 extern void* gStringTable2;
 extern u8 gVideo[];
 extern "C" s32 lbl_805FB518;
-
-// Clamps a float into a range and stores it.
-// 0x80070FAC
-extern "C" void FloatStoreClamped(u8* a3, f32 f1) {
-    f32 lo = lbl_805FD5D8;
-    if (!(f1 < lo)) {
-        f32 hi = lbl_805FD5F0;
-        if (!(f1 > hi)) {
-            *(f32*)(a3 + 0x84) = f1;
-            return;
-        }
-        *(f32*)(a3 + 0x84) = hi;
-        return;
-    }
-    *(f32*)(a3 + 0x84) = lo;
-}
 
 // 0x802097E4
 extern "C" void fn_802097E4(f32 f1) {
@@ -60,28 +39,6 @@ extern "C" void fn_802097E4(f32 f1) {
         return;
     }
     lbl_805F996C = lo;
-}
-
-// Record initialisers.
-// 0x801483CC
-extern "C" void WiiInputHistory_Construct(u8* a3) {
-    *(s32*)(a3 + 4) = 0;
-    *(s32*)(a3 + 8) = 0;
-    *(s32*)(a3 + 12) = 0;
-    *(s32*)(a3 + 16) = 0;
-    *(s32*)(a3 + 20) = 0;
-    *(s32*)(a3 + 24) = 1;
-    *(void**)a3 = lbl_80376138;
-}
-
-// 0x800DE5B4
-extern "C" void SphereGraph_Construct(u8* a3) {
-    *(void**)(a3 + 16) = lbl_8035FDE0;
-    if (gCurrentMemPool == -1) return;
-    *(s32*)a3 = 0;
-    *(s32*)(a3 + 8) = 0;
-    *(s32*)(a3 + 4) = 0;
-    *(s32*)(a3 + 12) = 0;
 }
 
 // 0x800A4EBC
@@ -129,12 +86,6 @@ extern "C" u8* fn_801E6570(s32 a3, s32 a4, s32 a5) {
     lbl_805FB8CC = lbl_804CD0C8 + size;
     lbl_805FB8D0 += 1;
     return lbl_804CD0C8;
-}
-
-// 0x801EB310
-extern "C" void InterpolateToNextWaypointTask_DefaultReachedWaypointCallback(u8* a3) {
-    if (((*(u32*)(a3 + 0x40) >> 27) & 0xF) == 0) return;
-    TriggerDoAction(a3 + 0x40, 0, 0);
 }
 
 // 0x80150DD4

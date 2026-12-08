@@ -15,8 +15,7 @@ void   AXFreeVoice(u8* voice);                                   // 0x80257FA8
 void   AXARTRemoveSound(u8* p);                                            // 0x80264420
 
 void   operator_delete(void* p);                                      // 0x801D426C
-s32    PadRegRead(u8* table, s32 idx);                               // 0x801478C8
-void   PadRegWrite(u8* table, s32 idx, s32 val);                      // 0x8014792C
+
 s32    DisplayList_BytesWritten(void* p);                                          // 0x8015BA30
 
 void   fn_80142ED0(u8* base, s32 size);                               // 0x80142ED0
@@ -28,12 +27,10 @@ extern u8      sRendDLRecords[];           // 0x80401ADC (display-list records, 
 extern u8      gMusicStreamBlocks[];             // 0x8051DAD0 (audio state block)
 extern u8      gVoiceSlots[];             // 0x8051E6A8 (audio stream block)
 
-extern u8*     gPadRegUpdateList;               // 0x805F91F0 (register update list)
-extern s32     gPadRegUpdateCount;               // 0x805F91F4 (register update count)
 extern u8      lbl_805F98C0;               // 0x805F98C0
 
 extern void*   lbl_805FB488;               // 0x805FB488
-extern u8*     gPadRegTable;               // 0x805FB490 (current register table)
+
 extern s32     sRendCurDL;               // 0x805FB4BC (current display list)
 extern s32     sRendRecording;               // 0x805FB4C0
 extern s32     sRendDLCapacity;               // 0x805FB4C4
@@ -51,27 +48,7 @@ extern s32     gAudioBusy;               // 0x805FBAE0
 extern s32     gDspDataAligned[2];            // 0x805FBB80
 extern u8*     gDspDataRaw[2];            // 0x805FBB88
 extern s32     lbl_805FBB90;               // 0x805FBB90
-extern f32     lbl_805FF080;               // 0x805FF080 (1.0f)
-extern f32     lbl_805FF084;               // 0x805FF084 (0.0f)
 
-}
-
-// Reinterprets (v << 3) as a float.
-static inline f32 BitsToF32(u32 v) {
-    return *(f32*)&v;
-}
-
-// max(f1, f0), clamped to [0, 1], returned as packed register bits (float bits >> 3, kind 2 in the top bits).
-static inline u32 PackClamped(f32 f1, f32 f0) {
-    f32 lo = lbl_805FF084;
-    f32 hi = lbl_805FF080;
-    if (!(f1 > f0)) f1 = f0;
-    if (f1 < lo) {
-        f1 = lo;
-    } else if (f1 > hi) {
-        f1 = hi;
-    }
-    return (*(u32*)&f1 >> 3) | 0x40000000;
 }
 
 extern "C" {
@@ -223,40 +200,6 @@ u8* fn_80147150(u8* arg0, s32 arg1) {
         }
     }
     return arg0;
-}
-
-// 0x801472A8
-// Applies the update list (gPadRegUpdateList, gPadRegUpdateCount entries of two u16 register ids): combines the
-// current values of the two registers (kind in the top 3 bits: 0 plain, 1 bit, 2 float) and writes the
-// result to the second register.
-void PadReg_ApplyUpdateList(void) {
-    s32 count = gPadRegUpdateCount;
-    u8* e = gPadRegUpdateList;
-    for (s32 i = 0; i < count; i++, e += 4) {
-        u32 a = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 0));
-        u32 b = (u32)PadRegRead(gPadRegTable, *(u16*)(e + 2));
-        u32 kb = b >> 29;
-        u32 ka = a >> 29;
-        u32 out = b;
-        if (kb == 0) {
-            out = a;
-        } else if (kb == 1) {
-            if (ka == 1) {
-                out = (((a & 1) | (b & 1)) != 0) | 0x20000000;
-            } else if (ka == 2) {
-                f32 f0 = (b & 1) ? lbl_805FF080 : lbl_805FF084;
-                out = PackClamped(BitsToF32(a << 3), f0);
-            }
-        } else if (kb == 2) {
-            if (ka == 1) {
-                f32 f0 = (a & 1) ? lbl_805FF080 : lbl_805FF084;
-                out = PackClamped(BitsToF32(b << 3), f0);
-            } else if (ka == 2) {
-                out = PackClamped(BitsToF32(a << 3), BitsToF32(b << 3));
-            }
-        }
-        PadRegWrite(gPadRegTable, *(u16*)(e + 2), (s32)out);
-    }
 }
 
 // 0x8014E3EC

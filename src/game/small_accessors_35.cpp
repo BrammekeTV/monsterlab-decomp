@@ -5,10 +5,9 @@
 
 extern "C" void UIGroup_DisableHitTest(u32);
 extern "C" void UIGroup_EnableHitTest(u32);
-extern "C" void GX_SendFogRange(void);
 
 extern u8  lbl_805FB069;
-extern u8  gFogEnabled;
+
 extern u8  lbl_805FBB10[];
 extern u8  lbl_805FBB11[];
 
@@ -92,18 +91,6 @@ extern "C" s32 fn_801E23D8(u32 a3) {
     return *(s32*)(gScriptSigs + a3 * 52 + 12);
 }
 
-// 0x801E2420
-extern "C" s32 ScriptSig_GetWordCount(u32 a3) {
-    if (a3 >= 0x211) return 0;
-    return *(s32*)(gScriptSigs + a3 * 52 + 8);
-}
-
-// 0x801E2448
-extern "C" s32 ScriptSig_GetArgMask(u32 a3) {
-    if (a3 >= 0x211) return 0;
-    return *(s32*)(gScriptSigs + a3 * 52 + 16);
-}
-
 // 1 when the second signed word is not negative (and the first is).
 // 0x801E4B00
 extern "C" u32 fn_801E4B00(u8* a3) {
@@ -117,21 +104,6 @@ extern "C" u8* fn_801E47BC(void) {
     *(s32*)(lbl_805FB8A8 + 4) = 0;
     *(s32*)lbl_805FB8A8 = 1;
     return lbl_805FB8A8;
-}
-
-// The next two flip the same flag in opposite directions and then call the same routine.
-// 0x801514D4
-extern "C" void Fog_EnableOnce(void) {
-    if (gFogEnabled != 0) return;
-    gFogEnabled = 1;
-    GX_SendFogRange();
-}
-
-// 0x801514F0
-extern "C" void Fog_Disable(void) {
-    if (gFogEnabled == 0) return;
-    gFogEnabled = 0;
-    GX_SendFogRange();
 }
 
 // 0x802041F4

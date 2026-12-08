@@ -4,8 +4,7 @@
 #include "engine/rend.h"
 
 extern "C" {
-void     MemFreeSmall(void* p);                                                        // 0x801D4340
-void     operator_delete(void* p);                                                     // 0x801D426C
+
 u32      Crc32CaseFolded(const char* s);                                                   // 0x80143A5C
 void     Image_Init4bppSwapped(void* a, void* b, void* c, s32 w, s32 h, const char* name);       // 0x80149B4C
 void     UIAtlasPool_Init(void* p, s32 a, s32 b);                                           // 0x80187B68
@@ -13,7 +12,7 @@ s32      fn_80173400(void* a, s32 b);                                           
 void     fn_8017514C(s32 a);                                                           // 0x8017514C
 void     fn_80170C28(void* a, void* b, s32 c);                                         // 0x80170C28
 void fn_80175C48(void);                                                           // 0x80175C48
-void     SgList_Remove(void* p);                                                         // 0x801731C8
+
 void     UI_ComputeViewport(void* p);                                                         // 0x8018A1FC
 s32      DisplayList_BytesWritten(void* p);                                                         // 0x8015BA30
 void     Rend_NextDisplayList(void);                                                            // 0x8014DE68
@@ -26,10 +25,9 @@ void     UILayer_DrawRects(void* a, void* b, void* c, s32 idx);                 
 void     UIOverlay_EndPass(void);                                                            // 0x80188FC0
 void     UIOverlay_BeginGX(void);                                                            // 0x80189410
 
-extern u8        lbl_8037617C[];     // 0x8037617C (vtable of the base object)
 extern u8        lbl_80377938[];     // 0x80377938 (static debug buffer block)
 extern u8        lbl_80412B80[];     // 0x80412B80 (static record)
-extern u8        lbl_80412BC0[];     // 0x80412BC0 (static table)
+
 extern const char lbl_803812E0[];    // 0x803812E0 (debug name string)
 extern const char lbl_803812EC[];    // 0x803812EC (debug name string)
 extern "C" u8        sRendDLs[];         // 0x80401108 (display-list records, 0x94 bytes each)
@@ -42,15 +40,17 @@ extern s32       lbl_805FB62C;       // 0x805FB62C
 extern s32       lbl_805FB630;       // 0x805FB630
 extern s32       gVideoModeIndex;       // 0x805FB634 (current mode index)
 extern u8        gVideoModeSelect[];     // 0x805FB638 (video mode selector, read as s32)
-extern s32       lbl_805FB63C;       // 0x805FB63C
-extern s32       lbl_805FB640;       // 0x805FB640
-extern s32       lbl_805FB644;       // 0x805FB644
+
 }
 
 extern "C" {
 
 extern "C" {
-void SgList_Append(u8* list, u8* node);  // 0x8017323C
+
+}
+
+extern "C" {
+void VideoMode_Select(void);  // 0x80188C2C
 }
 
 // 0x801E5F48
@@ -84,30 +84,6 @@ s32 fn_801E5F48(u8* obj, const char* name, u32 key) {
         return 0;
     }
     return *(s32*)(found + 0x8);
-}
-
-// 0x801483FC
-// Base destructor: restores the vtable, frees the two owned buffers (+4, +8) and clears their slots;
-// deletes the object when del > 0. Returns obj.
-u8* WiiInputHistory_Delete(u8* obj, s32 del) {
-    if (obj != NULL) {
-        u8* buf = *(u8**)(obj + 0x4);
-        *(void**)obj = lbl_8037617C;
-        if (buf != NULL) {
-            MemFreeSmall(buf);
-            *(void**)(obj + 0x4) = NULL;
-        }
-        u8* buf2 = *(u8**)(obj + 0x8);
-        if (buf2 != NULL) {
-            MemFreeSmall(buf2);
-            *(void**)(obj + 0x8) = NULL;
-        }
-        *(s32*)(obj + 0xC) = 0;
-        if (del > 0) {
-            operator_delete(obj);
-        }
-    }
-    return obj;
 }
 
 // 0x801719DC
@@ -163,57 +139,6 @@ void fn_801842E0(void* arg0, s32 arg1, s32 arg2) {
     }
 }
 
-// 0x80184314
-// Membership update of node+0xB8 in the list at arg0+4. The current owner (node+0xC0 - 4) is detached first when it
-// is the list being updated; bit 2 of node+0xC mirrors whether the node is in the list (flag arg2 selects it).
-void RenderObjectWorld_AddModelEx(void* arg0, void* arg1, s32 arg2) {
-    u8* node = (u8*)arg1;
-    u8* owner = *(u8**)(node + 0xC0);
-    u8* prev = (owner != NULL) ? owner - 0x4 : NULL;
-    s32 inList = (*(s32*)(node + 0xC) & 0x4) != 0;
-
-    if (prev == (u8*)arg0 && ((arg2 != 0) == inList)) {
-        return;
-    }
-    if (prev != NULL) {
-        SgList_Remove(node + 0xB8);
-        if (*(s32*)(node + 0xC) & 0x4) {
-            *(s32*)(prev + 0x38) = *(s32*)(prev + 0x38) - 1;
-        }
-    }
-    SgList_Append((u8*)arg0 + 0x4, node + 0xB8);
-    if (arg2 != 0) {
-        *(s32*)(node + 0xC) = *(s32*)(node + 0xC) | 0x4;
-    } else {
-        *(s32*)(node + 0xC) = *(s32*)(node + 0xC) & ~0x4;
-    }
-}
-
-// 0x80184490
-// Same as RenderObjectWorld_AddModelEx for the second list: owner at node+0xC (owner - 0x10), flag halfword at +0x12, node at +4, list at arg0+0x10.
-void RenderObjectWorld_AddLightEx(void* arg0, void* arg1, s32 arg2) {
-    u8* node = (u8*)arg1;
-    u8* owner = *(u8**)(node + 0xC);
-    u8* prev = (owner != NULL) ? owner - 0x10 : NULL;
-    s32 inList = (*(s16*)(node + 0x12) & 0x4) != 0;
-
-    if (prev == (u8*)arg0 && ((arg2 != 0) == inList)) {
-        return;
-    }
-    if (prev != NULL) {
-        SgList_Remove(node + 0x4);
-        if (*(s16*)(node + 0x12) & 0x4) {
-            *(s32*)(prev + 0x3C) = *(s32*)(prev + 0x3C) - 1;
-        }
-    }
-    SgList_Append((u8*)arg0 + 0x10, node + 0x4);
-    if (arg2 != 0) {
-        *(s16*)(node + 0x12) = (s16)(*(s16*)(node + 0x12) | 0x4);
-    } else {
-        *(s16*)(node + 0x12) = (s16)(*(s16*)(node + 0x12) & ~0x4);
-    }
-}
-
 // 0x80187DB8
 // Walks the entry table at arg0+4 (count at +0, 0xC-byte entries). Entries with a non-zero second word are
 // dispatched to UIAtlas_DrawEntry (first word set) or UILayer_DrawRects; the first live entry calls UIOverlay_EndPass when arg2 is NULL,
@@ -241,36 +166,6 @@ void UIAtlas_DrawAll(void* arg0, void* arg1, void* arg2) {
     }
     if (seen != 0 && arg2 == NULL) {
         UIOverlay_BeginGX();
-    }
-}
-
-// 0x80188C2C
-// Selects the active video mode record: mode 0 is chosen by a height check (>= 0x2D0), modes 2 and 3 always pick record 1.
-// On change it refreshes the static table at lbl_80412BC0 and the three derived globals from the record.
-void VideoMode_Select(void) {
-    s32 sel = *(s32*)gVideoModeSelect;
-    s32 want = 0;
-    if (sel == 0) {
-        if (VideoGetHeight(&gVideo) >= 0x2D0) {
-            want = 1;
-        }
-    } else if (sel == 2 || sel == 3) {
-        want = 1;
-    }
-    if (gVideoModeIndex != want) {
-        gVideoModeIndex = want;
-        u8* rec = gVideoModeRecords[want];
-        if (*(u8**)(lbl_80412BC0 + 0x10) != rec) {
-            *(u8**)(lbl_80412BC0 + 0x10) = rec;
-            *(s16*)(lbl_80412BC0 + 0x16) = -1;
-            *(s16*)(lbl_80412BC0 + 0x14) = -1;
-            *(s16*)(lbl_80412BC0 + 0x1A) = 0;
-            *(s16*)(lbl_80412BC0 + 0x18) = 0;
-        }
-        s32 isFirst = ((want - 2) == 0) ? 1 : 0;
-        lbl_805FB63C = (s32)(*(s8*)(rec + 0x2)) - (isFirst + 1);
-        lbl_805FB640 = (s32)(*(s8*)(rec + 0x1));
-        lbl_805FB644 = (s32)(*(s8*)(rec + 0x2));
     }
 }
 

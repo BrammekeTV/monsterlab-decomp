@@ -10,9 +10,6 @@ extern "C++" StringTable* gStringTable;  // 0x805FB910
 
 extern "C" {
 
-extern f32 lbl_805FE794;  // initial "distance" (large)
-extern f32 lbl_805FE79C;  // 1.0f
-
 extern u8* gSaveSystem;
 
 s32 TextIdFromHash(u32 hash);  // 0x80120D34
@@ -81,91 +78,6 @@ extern "C++" u8 sWorldSuspended;   // 0x805FB2F4 (static in world_update.cpp)
 extern "C++" u32 sLoadFrames;      // 0x805FB2F8 (static in world_update.cpp)
 extern const char lbl_805F8FEC[];
 extern const char lbl_805F8FF4[];
-
-static f32 Sqrt213(f32 v) { return v <= 0.0f ? 0.0f : sqrtf(v); }
-
-// 0x800DE780
-// Point-vs-tapered-capsule test: segment a..b with radius lerping from r+s0 to r+s1. Finds the
-// closest point on the segment to p; if p is inside the radius there, writes out[1] = distance and
-// out[0] = radius - distance (penetration), out[2..4] = segment direction. The end caps are
-// tested too (the larger-radius end first). Returns 0 for a degenerate segment, else 1.
-s32 PointVsTaperedCapsule(u8* self, void* p_, f32* a, f32* b, f32* out, f32 r, f32 s0, f32 s1) {
-    f32* p = (f32*)p_;
-    f32 lo = s0 + r;
-    f32 hi = s1 + r;
-    out[1] = lbl_805FE794;
-    f32 dx = b[0] - a[0];
-    f32 dy = b[1] - a[1];
-    f32 dz = b[2] - a[2];
-    f32 wx = p[0] - a[0];
-    f32 wy = p[1] - a[1];
-    f32 wz = p[2] - a[2];
-    f32 len2 = dz * dz + (dx * dx + dy * dy);
-    if (len2 == 0.0f) return 0;
-    out[2] = dx;
-    out[3] = dy;
-    out[4] = dz;
-    f32 t = (wz * dz + (wx * dx + wy * dy)) / len2;
-    f32 rad;
-    f32 cx, cy, cz;
-    if (t < 0.0f) {
-        rad = lo;
-        cx = a[0];
-        cy = a[1];
-        cz = a[2];
-    } else if (t > lbl_805FE79C) {
-        rad = hi;
-        cx = b[0];
-        cy = b[1];
-        cz = b[2];
-    } else {
-        cx = a[0] + dx * t;
-        cy = a[1] + dy * t;
-        cz = a[2] + dz * t;
-        rad = lo + (hi - lo) * t;
-    }
-    f32 qx = p[0] - cx;
-    f32 qy = p[1] - cy;
-    f32 qz = p[2] - cz;
-    f32 q2 = qz * qz + (qx * qx + qy * qy);
-    if (q2 < rad * rad && q2 < out[1] * out[1]) {
-        f32 d = Sqrt213(q2);
-        out[1] = d;
-        out[0] = rad - d;
-    }
-    if (lo > hi) {
-        f32 vx = a[0] - p[0];
-        f32 vy = a[1] - p[1];
-        f32 vz = a[2] - p[2];
-        f32 k = r + lo;
-        if ((vz * vz + (vx * vx + vy * vy)) - k * k <= 0.0f) {
-            f32 ex = p[0] - a[0];
-            f32 ey = p[1] - a[1];
-            f32 ez = p[2] - a[2];
-            f32 d = Sqrt213(ez * ez + (ex * ex + ey * ey));
-            if (d < out[1]) {
-                out[1] = d;
-                out[0] = lo - d;
-            }
-        }
-    } else {
-        f32 vx = b[0] - p[0];
-        f32 vy = b[1] - p[1];
-        f32 vz = b[2] - p[2];
-        f32 k = r + hi;
-        if ((vz * vz + (vx * vx + vy * vy)) - k * k <= 0.0f) {
-            f32 ex = p[0] - b[0];
-            f32 ey = p[1] - b[1];
-            f32 ez = p[2] - b[2];
-            f32 d = Sqrt213(ez * ez + (ex * ex + ey * ey));
-            if (d < out[1]) {
-                out[1] = d;
-                out[0] = hi - d;
-            }
-        }
-    }
-    return 1;
-}
 
 // Name/value pair gathered for the records screens.
 struct Pair213 {

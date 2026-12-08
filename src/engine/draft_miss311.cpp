@@ -1,77 +1,13 @@
 // Drafts miss311: script-function thunks, tween step, effect-list helpers.
 #include "types.h"
 
-struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes
-extern "C++" ScriptFunc gScriptFuncs[];                // 0x80484230
-
 extern "C" {
 void* MemAllocDefault(u32 size);                               // 0x801D4650
 
 void  fn_8025C650(void* a, u8* b);                             // 0x8025C650
 void  fn_8025B780(void* a, u8* b);                             // 0x8025B780
 
-extern u8   lbl_80348F38[];     // 0x80348F38 (dispatch table)
-
 extern u8   lbl_805FBA9C;       // 0x805FBA9C (platform/mode, 2 = alternate)
-
-extern f32  lbl_805FFCB0;       // 0x805FFCB0 (0.0f)
-extern f32  lbl_805FFCB4;       // 0x805FFCB4 (1.0f)
-extern f32  lbl_80600098;       // 0x80600098 (0.0f)
-
-typedef s32  (*QueryFn)(void* obj, s32 what);
-typedef void (*StoreFn)(void* obj, s32 what, s32 bits);
-
-// 0x801C5AAC
-// Initializes an animation channel record from its source definition.
-void EffectBeam_Init(u8* arg0, u8* arg1) {
-    f32 zero = lbl_805FFCB0;
-    f32 one = lbl_805FFCB4;
-    *(s32*)(arg0 + 0x4) = 0;
-    *(u8**)(arg0 + 0x0) = arg1;
-    *(f32*)(arg0 + 0x8) = zero;
-    *(f32*)(arg0 + 0xC) = zero;
-    *(u32*)(arg0 + 0x10) = *(u32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x20) = zero;
-    *(f32*)(arg0 + 0x24) = one;
-    *(u32*)(arg0 + 0x28) = *(u32*)(arg1 + 0x4);
-    *(f32*)(arg0 + 0x38) = one;
-    *(f32*)(arg0 + 0x3C) = zero;
-    u32 w = *(u32*)(arg1 + 0x4) & 0xFFFFFF;
-    *(f32*)(arg0 + 0x50) = one;
-    *(u32*)(arg0 + 0x40) = w;
-    *(f32*)(arg0 + 0x54) = one;
-    *(u32*)(arg0 + 0x58) = *(u32*)(arg1 + 0x4) & 0xFFFFFF;
-}
-
-// 0x801E2400
-// Tail call: gScriptFuncs[idx].fn(a).
-void ScriptFunc_CallSig8B(u32 idx, void* a) {
-    ((void (*)(void*))gScriptFuncs[idx].fn)(a);
-}
-
-// 0x801E2724
-// Tail call: gScriptFuncs[idx].fn(a, b).
-void ScriptFunc_CallSig4A(u32 idx, u32 a, void* b) {
-    ((void (*)(u32, void*))gScriptFuncs[idx].fn)(a, b);
-}
-
-// 0x801E2748
-// Tail call: gScriptFuncs[idx].fn(a, b).
-void ScriptFunc_CallSig54(u32 idx, u32 a, void* b) {
-    ((void (*)(u32, void*))gScriptFuncs[idx].fn)(a, b);
-}
-
-// 0x801E276C
-// Tail call: gScriptFuncs[idx].fn(a, b, c).
-void ScriptFunc_CallSig47(u32 idx, u32 a, u32 b, void* c) {
-    ((void (*)(u32, u32, void*))gScriptFuncs[idx].fn)(a, b, c);
-}
-
-// 0x801E2794
-// Tail call: gScriptFuncs[idx].fn(a, b, c).
-void ScriptFunc_CallSig53(u32 idx, u32 a, u32 b, void* c) {
-    ((void (*)(u32, u32, void*))gScriptFuncs[idx].fn)(a, b, c);
-}
 
 // 0x801FCDB4
 // Tail call into the platform-specific variant (mode 2 = alternate).
@@ -81,50 +17,6 @@ void fn_801FCDB4(void* a, u8* b) {
     } else {
         fn_8025B780(a, b);
     }
-}
-
-// 0x801F2118
-// Tween step: moves the value (at +0x9C of the target, or read through the dispatch table) toward
-// the goal at +0x8 by dt * speed * direction. Returns 3 = done / nothing to do, 2 = running.
-s32 TweenTask_Step(u8* arg0, f32 dt) {
-    u8* target = *(u8**)(arg0 + 0x4);
-    f32 base;
-    if (target == NULL && *(u8**)(arg0 + 0x0) == NULL) {
-        return 3;
-    }
-    if (target != NULL) {
-        base = *(f32*)(target + 0x9C);
-    } else {
-        u8* obj = *(u8**)(arg0 + 0x0);
-        u8* tbl = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
-        s32 bits = (*(QueryFn*)(tbl + 0x30))(*(void**)(obj + 0x8), 0x10);
-        base = *(f32*)&bits;
-    }
-    s32 done = 0;
-    f32 value;
-    if (!(*(f32*)(arg0 + 0x70) < *(f32*)(arg0 + 0xC))) {
-        value = *(f32*)(arg0 + 0x8);
-        done = 1;
-    } else {
-        f32 dir = *(f32*)(arg0 + 0x14);
-        f32 speed = *(f32*)(arg0 + 0x10);
-        value = base + dt * (dir * speed);
-        if ((dir > lbl_80600098 && value > *(f32*)(arg0 + 0x8)) ||
-            (*(f32*)(arg0 + 0x14) < lbl_80600098 && value < *(f32*)(arg0 + 0x8))) {
-            value = *(f32*)(arg0 + 0x8);
-        }
-    }
-    u8* obj = *(u8**)(arg0 + 0x0);
-    if (obj != NULL) {
-        u8* tbl = lbl_80348F38 + *(u8*)(obj + 0xC) * 4;
-        (*(StoreFn*)(tbl + 0x24))(*(void**)(obj + 0x8), 0x10, *(s32*)&value);
-    } else {
-        *(f32*)(*(u8**)(arg0 + 0x4) + 0x9C) = value;
-    }
-    if (done != 0) {
-        return 3;
-    }
-    return 2;
 }
 
 // 0x801E47D8

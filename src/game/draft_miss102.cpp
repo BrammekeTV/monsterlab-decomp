@@ -19,8 +19,6 @@ void EntryComputeRequiredRank(u8* e);                           // monster.cpp
 s32 LabExperimentGrade(u8* lab);                                // lab_object.cpp
 void fn_801E93EC(u8* list, u8* entry);                          // 0x801E93EC
 void* memset(void* p, int c, unsigned long n);
-f32 cosf(f32 x);                                                // 0x8033EC98 (MSL)
-f32 sinf(f32 x);                                                // 0x8033F0A4 (MSL)
 
 }
 
@@ -185,57 +183,6 @@ void fn_801E839C(u8* arg0) {
             it += 0x80;
         }
     }
-}
-
-static f32 WrapEuler(f32 v) {
-    if (v > -0.0001f && v < 0.0001f) {
-        v = 0.0f;
-    } else if (v > 4.0f) {
-        v = v - 4.0f;
-    } else if (v < 0.0f) {
-        v = 4.0f + v;
-    }
-    return v;
-}
-
-// 0x80145B00
-// Euler angles (units of quarter turns, wrapped to 0..4) to a quaternion: builds the X, Y and Z
-// half-angle quaternions and multiplies them as (Z * Y) * X.
-void EulerToQuat(Quat* arg0, const Vec3* arg1) {
-    f32 ax[3] = {1.0f, 0.0f, 0.0f};
-    f32 ay[3] = {0.0f, 1.0f, 0.0f};
-    f32 az[3] = {0.0f, 0.0f, 1.0f};
-
-    f32 hx = 1.5707964f * (0.5f * WrapEuler(arg1->x));
-    f32 cxw = cosf(hx);
-    f32 sx = sinf(hx);
-    f32 ax0 = sx * ax[0];
-    f32 ax1 = sx * ax[1];
-    f32 ax2 = sx * ax[2];
-
-    f32 hy = 1.5707964f * (0.5f * WrapEuler(arg1->y));
-    f32 cyw = cosf(hy);
-    f32 sy = sinf(hy);
-    f32 by0 = sy * ay[0];
-    f32 by1 = sy * ay[1];
-    f32 by2 = sy * ay[2];
-
-    f32 hz = 1.5707964f * (0.5f * WrapEuler(arg1->z));
-    f32 czw = cosf(hz);
-    f32 sz = sinf(hz);
-    f32 cz0 = sz * az[0];
-    f32 cz1 = sz * az[1];
-    f32 cz2 = sz * az[2];
-
-    f32 tx = ((cz1 * by2) + ((czw * by0) + (cz0 * cyw))) - (cz2 * by1);
-    f32 tw = (((czw * cyw) - (cz0 * by0)) - (cz1 * by1)) - (cz2 * by2);
-    f32 ty = (cz2 * by0) + ((cz1 * cyw) + ((czw * by1) - (cz0 * by2)));
-    f32 tz = (cz2 * cyw) + (((czw * by2) + (cz0 * by1)) - (cz1 * by0));
-
-    arg0->x = ((ty * ax2) + ((tw * ax0) + (tx * cxw))) - (tz * ax1);
-    arg0->y = (tz * ax0) + ((ty * cxw) + ((tw * ax1) - (tx * ax2)));
-    arg0->z = (tz * cxw) + (((tw * ax2) + (tx * ax1)) - (ty * ax0));
-    arg0->w = (((tw * cxw) - (tx * ax0)) - (ty * ax1)) - (tz * ax2);
 }
 
 // 0x801C4B90

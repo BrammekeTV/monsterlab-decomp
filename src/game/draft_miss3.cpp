@@ -6,13 +6,10 @@
 #include "game/part.h"
 
 typedef s32 (*VFnThisS32)(void*);
-typedef void* (*VFnThisPtr)(void*);
+
 typedef void (*VFnThisDel)(void*, s32);
-typedef void (*VFnTransform)(void* self, void* entity, void* xform, void* pos);
 
 extern "C" {
-
-void  BufferFree(void* p);                                        // 0x801D4980
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 
@@ -26,14 +23,12 @@ s32   Conversation_IsActive(void);                                          // 0
 s32   fn_80160BD4(u8* mgr, s32 a, u8* item, void* c, u8* link);   // 0x80160BD4
 u8*   fn_801B3308(void);                                          // 0x801B3308
 void  PtrArray_Remove(u8* p, u8* key);                                // 0x801B3378
-void  fn_801B75AC(void* p);                                       // 0x801B75AC
+
 void  EffectItem_Detach(u8* item, u8* mgr);                             // 0x801C7E9C
 
 void* fn_801EEB20(u8* heap, u32 size);                            // 0x801EEB20
 void  NodePool_FreeItem(void* list, void* item);                        // 0x801EBA20
 void  fn_801EF1A8(u8* heap, u8* arg);                             // 0x801EF1A8
-
-void  operator_delete(void* p);                                   // 0x801D426C
 
 // Defined in save.cpp with C++ linkage (r6 = 1 is also passed to the Read/Write calls, unused).
 }
@@ -45,7 +40,6 @@ extern "C++" void* gEventMgr;      // 0x805FB6C8
 
 extern u8   gGame[];               // 0x803B53A0
 
-extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
 extern u8   gParticleEffectMgr[];        // 0x8047C760 (effect manager)
 extern u8   gMainHeap[];        // 0x8047CAC0 (main heap; second heap at +0x394)
 extern u8*  gMemPools;          // 0x803C7404 (allocation pool table, 0x20 bytes each)
@@ -156,25 +150,6 @@ BOOL PathTakeExit(void* path, s32 exit, s32 allowBlocked) {
     return 1;
 }
 
-// 0x800DE5E4
-// Buffer object destructor: installs the base vtable, frees the two buffers (+4, +0xC), clears the
-// fields and deletes the object when del > 0. Returns the object.
-u8* SphereGraph_Delete(u8* p, s32 del) {
-    if (p != NULL) {
-        void* buf = *(void**)(p + 0x4);
-        *(u8**)(p + 0x10) = lbl_8035FDE0;
-        if (buf != NULL) BufferFree(buf);
-        void* buf2 = *(void**)(p + 0xC);
-        if (buf2 != NULL) BufferFree(buf2);
-        *(s32*)(p + 0x0) = 0;
-        *(s32*)(p + 0x8) = 0;
-        *(void**)(p + 0x4) = NULL;
-        *(void**)(p + 0xC) = NULL;
-        if (del > 0) operator_delete(p);
-    }
-    return p;
-}
-
 // 0x800E6BD4
 // TRUE when the world is in phase 6 and (flag byte or the state record's byte +0x10 is set), or
 // in another phase and (Conversation_IsActive or the state record's byte +0x10 is set).
@@ -241,55 +216,6 @@ s32 FrameFx_StartEffect(u8* mgr, s32 a, s32 b, void* c) {
     return *(s32*)(item + 0xC0);
 }
 
-// 0x801B4F4C
-// If the entity's flag 0x8000 is set: clears it and pushes the transform (xform, or the entity's own
-// at +8 when NULL) to the object returned by the vtable, then refreshes all children (+0xB0 list)
-// whose entity has flag 1 or 2.
-void EntitySyncTransform(void* entity, void* xform) {
-    u8* e = (u8*)entity;
-    if (*(u32*)(*(u8**)(e + 0x4) + 0x20) & 0x8000) {
-        void* obj = (*(VFnThisPtr*)(*(u8**)e + 0xC))(e);
-        u8* c = *(u8**)(e + 0x4);
-        *(u32*)(c + 0x20) &= 0xFFFF7FFFu;
-        if (xform == NULL) {
-            if (obj != NULL) {
-                u8* c2 = *(u8**)(e + 0x4);
-                (*(VFnTransform*)(*(u8**)obj + 0x14))(obj, c2, e + 0x8, c2 + 0xC);
-            }
-        } else if (obj != NULL) {
-            u8* c2 = *(u8**)(e + 0x4);
-            (*(VFnTransform*)(*(u8**)obj + 0x14))(obj, c2, xform, c2 + 0xC);
-        }
-    }
-    for (u8* n = *(u8**)(e + 0xB0); n != NULL; n = *(u8**)(n + 0x8)) {
-        u8* child = *(u8**)(n + 0x4);
-        if (child != NULL && (*(u32*)(*(u8**)(child + 0x4) + 0x20) & 3)) fn_801B75AC(n);
-    }
-}
-
-// 0x801C83AC
-// Removes an effect group (item) from the effect manager once none of its members are alive:
-// notifies each member, unlinks it, clears the members' back references and drops the group.
-void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item) {
-    if (item == NULL) return;
-    for (s32 i = 0; i < *(s32*)(item + 0xC); i++) {
-        u8* m = *(u8**)(item + 0x14 + i * 4);
-        if (m != NULL) EffectItem_Detach(m, mgr);
-    }
-    if (*(u8*)(item + 0x8) != 0) return;
-    s32* link = *(s32**)(item + 0x0);
-    if (link != NULL) {
-        *link = 0;
-        *(s32**)(item + 0x0) = NULL;
-    }
-    for (s32 i = 0; i < *(s32*)(item + 0xC); i++) {
-        u8* m = *(u8**)(item + 0x14 + i * 4);
-        if (m != NULL) *(s32*)(m + 0x68) = 0;
-    }
-    NodePool_FreeItem(*(void**)(mgr + 0xC), item);
-    *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
-}
-
 // 0x801C849C
 // Like ParticleEffectMgr_ReleaseGroup, but only notifies members whose definition flag (bit 8 of +0x1A8) is set, and
 // instead of dropping the group it marks it finished (+8) and flags each member with 4.
@@ -337,35 +263,6 @@ void* ObjAlloc(u32 size) {
     Add64(&gAllocCountHi, &gAllocCountLo, 1);
     Add64(&gAllocBytesHi, &gAllocBytesLo, size);
     return r;
-}
-
-// 0x801EBA20
-// Removes an item from the list (item - 8 is its link node: +0 prev, +4 next; list +0x14 head,
-// +0x18 free-list owner or NULL for the list itself) and pushes the node onto the free list at
-// +0x10; decrements the list's count (+0xC).
-void NodePool_FreeItem(void* list, void* item) {
-    u8* l = (u8*)list;
-    u8* node = (u8*)item - 8;
-    u8* owner = *(u8**)(l + 0x18);
-    if (owner == NULL) owner = l;
-
-    u8* prev = *(u8**)(node + 0x0);
-    if (prev != NULL) *(u8**)(prev + 0x4) = *(u8**)(node + 0x4);
-    u8* next = *(u8**)(node + 0x4);
-    if (next != NULL) *(u8**)next = *(u8**)(node + 0x0);
-
-    u8* head = *(u8**)(l + 0x14);
-    if (node == head) {
-        u8* nh = *(u8**)(head + 0x4);
-        *(u8**)(l + 0x14) = nh;
-        if (nh != NULL) *(u8**)nh = NULL;
-    }
-    *(u8**)(node + 0x4) = *(u8**)(owner + 0x10);
-    *(u8**)(node + 0x0) = NULL;
-    u8* freeHead = *(u8**)(owner + 0x10);
-    if (freeHead != NULL) *(u8**)freeHead = node;
-    *(u8**)(owner + 0x10) = node;
-    *(s32*)(l + 0xC) = *(s32*)(l + 0xC) - 1;
 }
 
 // 0x801EF070

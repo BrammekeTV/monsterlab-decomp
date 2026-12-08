@@ -4,7 +4,6 @@
 #include <string.h>
 #include "types.h"
 
-typedef u8* (*VFnRetPtr)(u8*);
 typedef u8* (*HeapAllocFn)(s32, s32, s32, s32, s32);
 
 extern "C" {
@@ -38,7 +37,6 @@ extern f32 lbl_80600070;               // loading-screen tick delta constant
 
 extern f32 lbl_805FF648;               // float default for the object's float fields
 extern f32 lbl_805FF64C;               // float default for the object's scale field
-extern f32 lbl_805FFB68;               // float zero
 
 extern u8* gSgMem;               // heap object (slot +0 = alloc)
 extern u8 gAudioAlarm[];              // object passed to fn_80234418
@@ -103,36 +101,6 @@ u8* fn_80196E98(u8* obj, const char* name, void* tag) {
     }
     *(u8**)(obj + 0x8) = p;
     return obj;
-}
-
-// Advances a float parameter of arg0 by farg0 * (arg0 +0xC * arg0 +0x8) and clamps it to
-// arg0 +0x0 when it overshoots, while arg1 supplies the current value via its vtable (slot 0xC).
-// Returns 3 when the step has finished, or arg0's +0x10 otherwise.
-// 0x801B7F40
-s32 FadeToOverlayAlphaTask_Update(u8* arg0, u8* arg1, f32 farg0) {
-    f32 var_f31;
-    s32 var_r31 = 0;
-
-    if (*(f32*)(arg0 + 0x70) < *(f32*)(arg0 + 0x4)) {
-        f32 step = *(f32*)(arg0 + 0xC) * *(f32*)(arg0 + 0x8);
-        u8* cur = (*(VFnRetPtr*)(*(u8**)arg1 + 0xC))(arg1);
-        var_f31 = farg0 * step + *(f32*)(cur + 0x30);
-        if ((*(f32*)(arg0 + 0xC) > lbl_805FFB68 && var_f31 > *(f32*)(arg0 + 0x0)) ||
-            (*(f32*)(arg0 + 0xC) < lbl_805FFB68 && var_f31 < *(f32*)(arg0 + 0x0))) {
-            var_f31 = *(f32*)(arg0 + 0x0);
-        }
-    } else {
-        var_f31 = *(f32*)(arg0 + 0x0);
-        var_r31 = 1;
-    }
-    {
-        u8* cur = (*(VFnRetPtr*)(*(u8**)arg1 + 0xC))(arg1);
-        *(f32*)(cur + 0x30) = var_f31;
-    }
-    if (var_r31 != 0) {
-        return 3;
-    }
-    return *(s32*)(arg0 + 0x10);
 }
 
 // Opens the file, reads its contents into a freshly allocated buffer (arg0+0x4, size at +0x8).

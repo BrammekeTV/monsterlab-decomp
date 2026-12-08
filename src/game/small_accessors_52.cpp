@@ -6,7 +6,6 @@
 
 extern "C" void ChangeVacuumAnim(void);
 
-extern "C" s32 CountDeaths(u8*);
 extern "C" void fn_801467D4(void);
 extern "C" s32 RegisterScriptFunc(char*, s32, void*);
 
@@ -18,7 +17,7 @@ extern "C" void DCFlushRange(void*, u32);
 extern "C" void* fn_80330D80(s32);
 extern "C" void fn_80330E20(void*);
 extern "C" void* fn_80330F50(u8*, u32, s32, s32, s32, s32, s32, s32);
-extern "C" s32 TestLog_OpenFile(u8*);
+
 extern "C" void __construct_array(u8*, void*, void*, s32, s32);
 extern "C" BOOL DVDInit(void);
 extern "C" BOOL NetDriver_IsServerOrOffline(void);
@@ -32,12 +31,9 @@ extern "C" char* StrCopy(char*, char*);
 
 extern u8 lbl_80357950[];
 
-extern u8 lbl_8035A4B8[];
-
 extern u8 lbl_805FB0A8[];
 extern u8 lbl_805FB0A9[];
 
-extern u8 gInput[];
 extern u8 lbl_803F7250[];
 extern f32 gFaderDuration;
 extern u8 gFaderInitialized;
@@ -47,11 +43,6 @@ extern f32 gFaderElapsed;
 // 0x8002E370
 extern "C" s32 RegisterCatchMinigameScriptFuncs(void) {
     return RegisterScriptFunc((char*)lbl_80357950, 0x8F, (void*)&ChangeVacuumAnim);
-}
-
-// 0x8006F5A0
-extern "C" void RegisterCountDeathsScriptFunc(void) {  // lint:ok callers ignore the result of RegisterScriptFunc
-    RegisterScriptFunc((char*)lbl_8035A4B8, 0x16, (void*)&CountDeaths);
 }
 
 // 0x80106884
@@ -73,27 +64,6 @@ void ReleaseHUD(void) {
     ShowSelectionHUD();
 }
 
-// 0x80074984
-void LoadExperimentUI(s32 a3) {
-    UIEngine_LoadUIScreenSet(a3, 0xF611F736u);
-}
-
-// Multiplayer screens.
-// 0x8013BF94
-void CancelMatchup(void) {
-    GameFlowSignal((s32)0xF326D6AF, 0, 0);
-}
-
-// 0x8013C6BC
-void InspectOpponentDeInit(void) {
-    UIElement_SetVisibleFlag(0x60B15D91u, 0);
-}
-
-// 0x8013E734
-void MonsterSelectDeInit(void) {
-    UIElement_SetVisibleFlag(0x60B15D91u, 0);
-}
-
 // Shims.
 // 0x80142E90
 extern "C" void fn_80142E90(void) {
@@ -113,11 +83,6 @@ extern "C" void* fn_80142EEC(s32 a3) {
 // 0x80142EF0
 extern "C" void fn_80142EF0(u8* a3) {
     fn_80330E20(a3);
-}
-
-// 0x80142F84
-BOOL StartTest(void) {
-    return TestLog_OpenFile(gInput);
 }
 
 // 0x801467D8

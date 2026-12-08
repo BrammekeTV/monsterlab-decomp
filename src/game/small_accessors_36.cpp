@@ -14,7 +14,6 @@ extern "C" void fn_800E04CC(u8*);
 extern "C" void Movie_Shutdown(void);
 
 extern "C" void EffectItem_Detach(u8*, u8*);
-extern "C" void NodePool_FreeItem(void*, void*);
 
 extern "C" void fn_801BB530(u8*, u8*);
 extern "C" void fn_801B1778(u8*, s32);
@@ -61,19 +60,6 @@ extern "C" void fn_8010A374(void) {
 
 // 0x801C85E0
 extern "C" void fn_801C85E0(u8* a3, u8* a4) { EffectItem_Detach(a4, a3); }
-
-// The next two hand the object a vtable-like entry at +0x78 or +0x7C of the first word of a4.
-// 0x801C3E7C
-extern "C" void EffectTable_FreeTrail(s32 a3, u8* a4) {
-    u8* t = *(u8**)a4;
-    NodePool_FreeItem(*(u8**)(t + 0x78), a4);
-}
-
-// 0x801C3E88
-extern "C" void EffectTable_FreeBeam(s32 a3, u8* a4) {
-    u8* t = *(u8**)a4;
-    NodePool_FreeItem(*(u8**)(t + 0x7C), a4);
-}
 
 // 0x801B4C40
 extern "C" void fn_801B4C40(u8* a3) {

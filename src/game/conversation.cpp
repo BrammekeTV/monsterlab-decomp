@@ -255,3 +255,99 @@ void ConversationHud_ShowInfo(s32 arg0) {
     }
 }
 }
+
+#include <math.h>
+#include "engine/math.h"
+
+extern "C" {
+void fn_8001AFCC(u8* p);                                         // 0x8001AFCC
+
+u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
+
+u8* XNonInventoryMonster_Construct(u8* arg0);                                      // 0x8020EAD4
+
+extern u8 lbl_803598A0[];
+
+extern "C" u8 gCurrentMemPool[];
+}
+
+extern "C++" void CharacterSetMode(Character* c, u32 hash);  // 0x80016284
+
+extern u8 lbl_805FB0E4;
+
+extern s32 lbl_805FB02C;
+
+extern "C" void EventSend(void*, void*, void*, u32, int, int, int, int);
+
+extern void* gEventMgr;
+
+// 0x80050F1C
+extern "C" s32 GetTalkingToCharacterEntity(void) { return (s32)gActiveConversation; }
+
+// Event sends.
+// 0x80050F24
+void SendPlayerSignal(u32 a3) {
+    EventSend(gEventMgr, *(void**)(gGame + 0x10000 - 0x29EC), 0, a3, 0, 0, 1, 0);
+}
+
+// 0x80050F54
+void SendEntitySignal(void* a3, u32 a4) {
+    EventSend(gEventMgr, a3, 0, a4, 0, 0, 0, 0);
+}
+
+// 0x80050F7C
+void SendChatTargetSignal(u32 a3, u32 a4) {}
+
+// 0x80050F80
+void StartCombatConversationID(u32 a3, s32 a4) {
+    lbl_805FB02C = a4;
+    StartConversationID(a3);
+}
+
+// 0x80051648
+BOOL NotDebugging(void) { return 1; }
+
+// 0x80051650
+void SetNPCDefaultAnimation(u32 a3) { lbl_805FB0E8 = a3; }
+
+// 0x80051EB8
+extern "C" void SetConversationReady(s32 a3) { lbl_805FB0E4 = a3 != 0; }
+
+extern "C" {
+// 0x80052530
+// Constructor of the experiment machine object: runs the base constructor, installs the
+// vtable, clears state, and optionally snapshots the transform position into +0x74C.
+u8* ExperimentMachine_Construct(u8* p, s32 a1, u8* a2, s32 a3) {
+    Entity_Dynamic_Construct(p, a1, a2, a3);
+    *(void**)(p + 0x0) = lbl_803598A0;
+    *(s32*)(p + 0x87C) = 0;
+    *(s32*)(p + 0x880) = 0;
+    *(s32*)(p + 0x884) = 0;
+    *(s32*)(p + 0x888) = 0;
+    *(s32*)(p + 0x88C) = 0;
+    *(s32*)(p + 0x890) = 0;
+    *(u8*)(p + 0x894) = 1;
+    *(u8*)(p + 0x895) = 0;
+    XNonInventoryMonster_Construct(p + 0x898);
+    u8* t = *(u8**)(p + 0x4);
+    if (t != NULL) {
+        *(u32*)(t + 0x1C) |= 0x10;
+        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 4;
+    }
+    if (a2 != NULL) {
+        t = *(u8**)(p + 0x4);
+        *(f32*)(p + 0x74C) = *(f32*)(t + 0x0);
+        *(f32*)(p + 0x750) = *(f32*)(t + 0x4);
+        *(f32*)(p + 0x754) = *(f32*)(t + 0x8);
+        if (a3 != 0) {
+            *(f32*)(t + 0x24) = *(f32*)(p + 0x5F4);
+        }
+    }
+    if (*(s32*)gCurrentMemPool == -1) {
+        CharacterSetMode((Character*)p, *(u32*)(*(u8**)(p + 0x9C) + 0x8));
+        fn_8001AFCC(p + 0x170);
+    }
+    *(s32*)(p + 0x830) = -1;
+    return p;
+}
+}

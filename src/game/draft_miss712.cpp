@@ -5,18 +5,9 @@
 #include <math.h>
 
 extern "C" {
-s32   CameraMode_Update(u8* p, f32 dt);                                        // 0x800DECD8
 
 f32   fn_8033F1FC(f32 y, f32 x);                                         // 0x8033F1FC (MSL atan2)
 u8*   fn_801483BC(s32 idx);                                              // 0x801483BC
-
-extern u8  gScriptCtx[];
-
-extern f32 lbl_805FE978;
-extern f32 lbl_805FE97C;
-extern f32 lbl_805FE980;
-extern f32 lbl_805FE984;
-extern f32 lbl_805FE988;
 
 extern f32 lbl_80600110;
 extern f32 lbl_80600114;
@@ -33,61 +24,6 @@ extern f32 lbl_805FFAC4;
 }
 
 extern "C" {
-
-// 0x800E3040
-s32 CIFixedTrackPlayer_Update(u8* arg0, u8* arg1, u8* arg2, f32 farg0) {
-    if (CameraMode_Update(arg0, farg0) == 0) {
-        return 0;
-    }
-    u8* cam = *(u8**)(gScriptCtx + 0x8);
-    f32 camX = *(f32*)(cam + 0x80);
-    f32 camY = *(f32*)(cam + 0x84);
-    f32 camZ = *(f32*)(cam + 0x88);
-    f32 camA = *(f32*)(cam + 0x98);
-    f32 camB = *(f32*)(cam + 0x9C);
-    f32 camC = *(f32*)(cam + 0xA0);
-
-    // Blend weight from the cosine of the angle at +0x44.
-    f32 c = cosf(lbl_805FE97C * (lbl_805FE980 * *(f32*)(arg0 + 0x44)));
-    f32 t = lbl_805FE984 * (lbl_805FE988 + c);
-    f32 w = lbl_805FE988 * (lbl_805FE988 - t) + lbl_805FE978 * t;
-
-    *(f32*)(arg0 + 0x68) = camA;
-    *(f32*)(arg0 + 0x6C) = camB;
-    *(f32*)(arg0 + 0x70) = camC;
-
-    u8* pos = *(u8**)(arg0 + 0x58);
-    f32 ox = (*(f32*)(pos + 0x8) - camX) * w + camX;
-    f32 oy = (*(f32*)(pos + 0xC) - camY) * w + camY;
-    f32 oz = (*(f32*)(pos + 0x10) - camZ) * w + camZ;
-    *(f32*)(arg0 + 0x5C) = ox;
-    *(f32*)(arg0 + 0x60) = oy;
-    *(f32*)(arg0 + 0x64) = oz;
-    *(f32*)(arg1 + 0x0) = ox;
-    *(f32*)(arg1 + 0x4) = oy;
-    *(f32*)(arg1 + 0x8) = oz;
-
-    f32 vx = camA - ox;
-    f32 vy = camB - oy;
-    f32 vz = camC - oz;
-    *(f32*)(arg2 + 0x0) = vx;
-    *(f32*)(arg2 + 0x4) = vy;
-    *(f32*)(arg2 + 0x8) = vz;
-
-    f32 d2 = vz * vz + (vx * vx + vy * vy);
-    if (d2 == lbl_805FE978) {
-        *(f32*)(arg2 + 0x0) = lbl_805FE978;
-        *(f32*)(arg2 + 0x4) = lbl_805FE978;
-        *(f32*)(arg2 + 0x8) = lbl_805FE978;
-    } else {
-        // asm uses frsqrte + Newton steps; sqrtf gives the same single-precision result.
-        f32 inv = 1.0f / sqrtf(d2);
-        *(f32*)(arg2 + 0x0) = vx * inv;
-        *(f32*)(arg2 + 0x4) = vy * inv;
-        *(f32*)(arg2 + 0x8) = vz * inv;
-    }
-    return 1;
-}
 
 // 0x801AD47C
 s32 fn_801AD47C(u8* arg0, u8* arg1, u8* arg2, u8* arg3, s32 arg4, f32 farg0) {

@@ -7,10 +7,6 @@ extern "C" {
 
 s32         FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);    // 0x8016195C
 
-BOOL        StatusFlags_Test(s32 flags);                         // 0x801F56FC
-BOOL        fn_80142358(void);                              // 0x80142358
-u32         fn_80142468(void);                              // 0x80142468
-u32         IsMultiPlayer(void);                            // src/game/small_800Fc.cpp
 void        Audio_FreeSlotByHandle(u8* audio, s32 handle);             // 0x801FF2A8 (audio voice release)
 void        Audio_StopAllSlots(u8* audio);                         // 0x801FF47C
 }
@@ -44,25 +40,6 @@ void StartNISTVStaticFrameFx(void) {
     FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
     FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
     FrameFx_StartEffect(gFrameFx, 0x12, 0, NULL);
-}
-
-// 0x801408F8
-ScriptValue ShouldWeLeaveCombat(void) {
-    s32 ok = 0;
-    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) {
-        ok = 1;
-    }
-    if (ok != 1) {
-        if ((StatusFlags_Test(4) != 0 || StatusFlags_Test(8) != 0) && fn_80142358() != 0) {
-            ok = 1;
-        }
-    }
-    if (ok != 1) {
-        if (fn_80142468() != 1) {
-            return 0;
-        }
-    }
-    return IsMultiPlayer() != 0 ? 1 : 0;
 }
 
 // 0x8020A59C

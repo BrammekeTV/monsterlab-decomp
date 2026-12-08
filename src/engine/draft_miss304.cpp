@@ -13,7 +13,7 @@ void  Rend_SetTex0Wrap(s32 a, s32 b);                             // 0x8010AB0C
 void  fn_8014E3EC(s32 n);                                    // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                   // 0x80152620
 void  Rend_SetModelMatrix(u8* m);                                    // 0x80155724
-void* EntityHandle_Resolve(void* anim, s32 a);                        // 0x801B7198
+
 u32   fn_801CB96C(u8* list);                                 // 0x801CB96C (leaf)
 u32   fn_801CBCDC(u8* list, u8* e);                          // 0x801CBCDC (leaf)
 
@@ -22,8 +22,6 @@ void  LineStrip_DrawTextured(u8* e);                                    // 0x801
 u32   fn_801E29C8(u8* p);                                    // 0x801E29C8
 void  LineStrip_DrawPlain(u8* e);                                    // 0x801E32E4
 void  NodePool_FreeItem(void* list, void* item);                   // 0x801EBA20
-s32   NodeRef_IsValid(u8* ref);                                  // 0x801ED368
-void  fn_801EE078(u8* params, void* a, void* b);             // 0x801EE078
 
 extern u8  gCamera[];     // 0x8047C640
 
@@ -37,13 +35,7 @@ extern void* gCurrentCamera;     // 0x805FB5F8 (current camera)
 extern u8* gQueuedLineRecords;       // 0x805FB814 (list of queued line records)
 extern u8* gQueuedQuadRecords;       // 0x805FB818 (list of queued quad records)
 
-extern u8  gScriptResultRegister[];     // 0x805FB89C (script result register, 32 bits)
 }
-
-static const u32 kHashThis   = 0xC87B6F93u;  // "this"
-static const u32 kHashOther  = 0x2E0CF790u;  // "Other"
-static const u32 kHashResult = 0xE3920695u;  // "Result"
-static const u32 kHashNull   = 0x135E11FBu;  // "NULL"
 
 // Clamp v into the interval given by (lo, hi); a reversed interval snaps to the nearer end.
 static f32 ClampPair(f32 v, f32 lo, f32 hi) {
@@ -55,11 +47,6 @@ static f32 ClampPair(f32 v, f32 lo, f32 hi) {
     if (v < hi) return hi;
     if (v > lo) return lo;
     return v;
-}
-
-// Original stores 32-bit script slots; the PC port keeps them 32 bits wide.
-static u32 PtrSlot(const void* p) {
-    return (u32)(uintptr_t)p;  // lint:ok
 }
 
 // Writes one 0x61 BP register word to the GX FIFO.
@@ -241,96 +228,6 @@ void DebugQuad_FlushQueued(void) {
     gGXShadowFlags |= 8;
     BP(0xFE00C000u);
     BP((u32)gGXCopyFilter << 14);
-}
-
-// 0x801E2470
-// Resolves hook argument slots in place. Mask bits 0-7: object hash -> pointer ("this", "Other",
-// "Result", "NULL" or a looked-up object; slot 0 must not resolve to null). Bits 8-15: resolve a
-// reference through fn_801EE078/NodeRef_IsValid. Bits 16-23: take the first value stored behind the
-// object's +0xA4 pointer. Bits 24-31: replace a "Result" hash with the result register.
-// Returns 0 if a required slot failed to resolve.
-s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4) {
-    u32* slots = arg0;
-    s32 ok = 1;
-
-    if ((u8)arg2 != 0) {
-        for (u32 i = 0; i < arg1; i++) {
-            if (arg2 & PpcSlw(1u, i)) {
-                u32 h = slots[i];
-                s32 isNull = 0;
-                if (h == kHashThis) {
-                    slots[i] = PtrSlot(arg3);
-                } else if (h == kHashOther) {
-                    slots[i] = PtrSlot(arg4);
-                } else if (h == kHashResult) {
-                    slots[i] = *(u32*)gScriptResultRegister;
-                } else if (h == kHashNull) {
-                    slots[i] = 0;
-                    isNull = 1;
-                } else {
-                    u32 key = h;
-                    slots[i] = PtrSlot(EntityHandle_Resolve(&key, 0));
-                }
-                if (i == 0 && slots[i] == 0 && isNull == 0) {
-                    ok = 0;
-                    break;
-                }
-            }
-        }
-    }
-
-    if (ok != 0 && (arg2 & 0xFF00)) {
-        for (u32 i = 0; i < arg1; i++) {
-            if (arg2 & (0x100u << i)) {
-                u32 ref = slots[i];
-                fn_801EE078((u8*)&ref, arg3, arg4);
-                if (NodeRef_IsValid((u8*)&ref) != 0) {
-                    slots[i] = ref;
-                } else {
-                    ok = 0;
-                    slots[i] = 0;
-                }
-            }
-        }
-    }
-
-    if (ok != 0 && (arg2 & 0xFF0000)) {
-        for (u32 i = 0; i < arg1; i++) {
-            if (arg2 & (0x10000u << i)) {
-                u32 h = slots[i];
-                u8* obj;
-                if (h == kHashThis) {
-                    obj = (u8*)arg3;
-                } else if (h == kHashOther) {
-                    obj = (u8*)arg4;
-                } else if (h == kHashResult) {
-                    obj = *(u8**)gScriptResultRegister;
-                } else {
-                    u32 key = h;
-                    obj = (u8*)EntityHandle_Resolve(&key, 0);
-                }
-                s32* p;
-                if (obj != NULL && (p = *(s32**)(obj + 0xA4)) != NULL && *p != 0) {
-                    slots[i] = (u32)*p;
-                } else {
-                    slots[i] = 0;
-                }
-                if (slots[i] == 0) {
-                    ok = 0;
-                    break;
-                }
-            }
-        }
-    }
-
-    if (ok != 0 && (arg2 & 0xFF000000)) {
-        for (u32 i = 0; i < arg1; i++) {
-            if ((arg2 & (0x01000000u << i)) && slots[i] == kHashResult) {
-                slots[i] = *(u32*)gScriptResultRegister;
-            }
-        }
-    }
-    return ok;
 }
 
 // 0x801E28E0

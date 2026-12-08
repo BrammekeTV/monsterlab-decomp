@@ -11,8 +11,6 @@ extern s32 lbl_805FB630;
 extern s32 lbl_805FB9D0;
 extern u8 lbl_805F91E0[];
 
-extern u8 lbl_805FB130;
-
 extern u8 gVideoModeSelect[];
 extern u8 lbl_805FB688[];
 extern u8 lbl_805FB6A8[];
@@ -28,7 +26,7 @@ extern u8 lbl_805FB874[];
 extern u8 lbl_805FB878[];
 extern u8 lbl_805FB890[];
 extern u8 lbl_805FB894[];
-extern u8 gScriptResultRegister[];
+
 extern u8 lbl_805FB8A0[];
 extern u8 lbl_805FB908[];
 extern u8 lbl_805FB9E0[];
@@ -160,11 +158,6 @@ extern "C" void fn_80220A1C(s32 a3) {
     *(u8*)lbl_805FBBD9 = (u8)a3;
 }
 
-// 0x80074D60
-extern "C" void ControlFlow_SetActive(s32 a3) {
-    lbl_805FB130 = (u8)a3;
-}
-
 // 0x8002A8CC
 extern "C" void fn_8002A8CC(void) {
     lbl_805FAFC8 = 5;
@@ -183,11 +176,6 @@ extern "C" void fn_8014E2D8(void) {
 // 0x8016DAE8
 extern "C" void fn_8016DAE8(void) {
     lbl_805FB630 = -1;
-}
-
-// 0x801E27BC
-extern "C" void ScriptResult_Clear(void) {
-    *(s32*)gScriptResultRegister = 0;
 }
 
 // 0x801D65B4

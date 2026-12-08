@@ -22,7 +22,6 @@ extern "C" {
 f32 AnimGetLength(void* anim);                                  // 0x8021EB4C
 f32 AnimGetTime(void* anim);                                    // 0x8021EB44
 
-void* CharacterFind(s32 id);                                    // 0x800E876C
 void ExplorationPromptClear(BOOL animate);
 void HudShowConversation(void* hud, s32 conversation);
 
@@ -38,22 +37,14 @@ void UISetText(void* el, const char* text, s32 a);              // 0x8019EFC8
 void* UIWidgetFindChild(void* widget, u32 hash);                // 0x80199AEC
 s32 WorldGetPhase(void* world);                                 // 0x800D83A8
 
-void PartInit(u8* p);                                           // 0x8021D320
-void PartDestroy(u8* p, s32 del);                               // 0x8021D374
-void fn_8001AFCC(u8* p);                                         // 0x8001AFCC
-
 void Battle_ReapplyStoredFighters(void);                                         // 0x8003E0A4
 u8* BattleScene_Init(u8* p);                                         // 0x80040824
 void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2);                         // 0x80040ACC
 u8* AttackSequence_Init(u8* p);                                         // 0x800497F4
 
-u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                         // 0x8005CA88
-
 u8*  fn_801265F4(void);                                         // 0x801265F4
 void EventTargetList_FireNext(void);                                         // 0x80126808
 void fn_801458B0(f32* quat, f32* a, f32* b);                    // 0x801458B0
-s32 FileStream_NormalizePath(u8* p, const char* path);                       // 0x80146A7C
-s32 DvdStream_Seek(u8* p, s32 mode, s32 val);                      // 0x80146DD8
 
 void UIText_NextPage(void* el);                                      // 0x8019DB14
 u32 UIText_IsLastPageShown(void* el);                                      // 0x8019DC10
@@ -61,33 +52,24 @@ s32 fn_8019DC48(void* el);                                      // 0x8019DC48
 s32 fn_8019DC50(void* el);                                      // 0x8019DC50
 
 void* MemAllocCounted(s32 n);                                       // 0x801D40E0
-u8* XNonInventoryMonster_Construct(u8* arg0);                                      // 0x8020EAD4
+
 void BattleIntroOutro_BaseInit(u8* p);                                         // 0x8020F2A4
 s32 BattleAddListener(u8* battle, u8* x);                             // 0x80213130
 void BattleSetIntroOutro(u8* battle, u8* x);                             // 0x80213150
 
-void __construct_array(void* arr, void (*ctor)(void), void (*dtor)(void), s32 size, s32 count);
-void* UTF8ToUCS2String(const char* path, const char* mode);          // 0x80333D50 (fopen)
-s32 fn_80334290(void* obj);                                     // 0x80334290
-void fn_80334458(void* obj, s32 x, s32 y);                      // 0x80334458
-char* fn_80338BC0(char* s, const char* sub);                    // 0x80338BC0 (strstr)
-
 extern u8 gGame[];
-extern u8 gWorldState[];
+
 extern u8 lbl_80347A78[];
 
-extern const char lbl_80355530[];
-
 extern s32 lbl_803582E0[];
-extern u8 lbl_803598A0[];
+
 extern u8 gScriptCtx[];
 extern s32 gCombatPartZoneLoaded[];
 extern f32 lbl_805F8738;
 extern const char lbl_805F873C[];
-extern u8 lbl_805F91E0[];
-extern const char lbl_805F91E8[];
+
 extern f32 lbl_805F9408;
-extern "C" u8 gCurrentMemPool[];
+
 extern u8* lbl_805FB010;
 extern u8* gBattleScene;
 extern u8* gStoredFighterA;
@@ -110,127 +92,12 @@ extern u8* gConversationBoxText;
 extern f32 lbl_803475E0[];
 
 }
-extern "C++" void CharacterSetMode(Character* c, u32 hash);  // 0x80016284
 
 extern "C++" void* gScreenSets;                                 // 0x805FB654
 extern "C++" u8* gBattle;                                       // 0x805FBBB8
 extern "C++" u8* gSaveSystem;                                   // 0x805FBBE0
-extern "C++" s32 gZoneResourceSize;                             // 0x805FB94C
 
 extern "C" {
-
-// 0x80146808
-// Opens a file (path, mode) through the stdio wrapper and stores the handle at +4 and its
-// size at +8; in the alternate mode (global == 1, mode lacks 'w') it uses the sub-reader at +0xC.
-s32 FileStream_Open(u8* p, const char* path, const char* mode) {
-    s32 kind = *(s32*)lbl_805F91E0;
-    s32 size;
-    *(s32*)(p + 0x0) = kind;
-    *(void**)(p + 0x4) = NULL;
-    if (kind == 1 && fn_80338BC0((char*)mode, lbl_805F91E8) == NULL) {
-        return FileStream_NormalizePath(p + 0xC, path);
-    }
-    void* fp = UTF8ToUCS2String(path, mode);
-    *(void**)(p + 0x4) = fp;
-    if (fp == NULL) {
-        return 0;
-    }
-    if (fp != NULL) {
-        fn_80334458(fp, 0, 2);
-        size = fn_80334290(*(void**)(p + 0x4));
-    } else if (*(s32*)(p + 0x0) == 1) {
-        size = DvdStream_Seek(p + 0xC, 2, 0);
-    } else {
-        size = 0;
-    }
-    void* fp2 = *(void**)(p + 0x4);
-    *(s32*)(p + 0x8) = size;
-    if (fp2 != NULL) {
-        fn_80334458(fp2, 0, 0);
-        fn_80334290(*(void**)(p + 0x4));
-    } else if (*(s32*)(p + 0x0) == 1) {
-        DvdStream_Seek(p + 0xC, 0, 0);
-    }
-    return 1;
-}
-
-// 0x8001B20C
-// Constructor for the lab character record: clears fields, builds the 5 parts, resets the
-// zone-object pointers (+0x1A8, +0x34C, +0x4F0, +0x694, +0x838) and slot ids.
-u8* OperatingTable_Init(u8* p) {
-    *(s32*)(p + 0x0) = 0;
-    *(u8*)(p + 0x4) = 0;
-    __construct_array(p + 0x83C, (void (*)(void))PartInit, (void (*)(void))PartDestroy, 0x30, 5);
-    XNonInventoryMonster_Construct(p + 0x940);
-    *(s32*)(p + 0xA7C) = 0;
-    *(s32*)(p + 0xA80) = -1;
-    *(s32*)(p + 0xA84) = -1;
-    *(s32*)(p + 0xA88) = -1;
-    *(u8*)(p + 0xA8C) = 0;
-    *(s32*)(p + 0xA90) = 0;
-    *(s32*)(p + 0xAD4) = 0;
-    *(s32*)(p + 0xAD8) = -1;
-    *(s32*)(p + 0xADC) = 0;
-    *(s32*)(p + 0xAE0) = 0;
-    *(s32*)(p + 0xAE4) = 0;
-    *(s32*)(p + 0xBF8) = 0;
-    *(u8*)(p + 0xBFC) = 0;
-    *(s32*)(p + 0xC00) = 0;
-    *(u8*)(p + 0xC18) = 1;
-    *(u8*)(p + 0xC19) = 1;
-    *(s32*)(p + 0xC44) = 0;
-    *(s32*)(p + 0x1A4) = 0;
-    *(s32*)(p + 0x1A8) = 0;
-    *(s32*)(p + 0x92C) = 0;
-    *(s32*)(p + 0xC04) = 0;
-    *(s32*)(p + 0x348) = 0;
-    *(s32*)(p + 0x34C) = 0;
-    *(s32*)(p + 0x930) = 0;
-    *(s32*)(p + 0xC08) = 0;
-    *(s32*)(p + 0x4EC) = 0;
-    *(s32*)(p + 0x4F0) = 0;
-    *(s32*)(p + 0x934) = 0;
-    *(s32*)(p + 0xC0C) = 0;
-    *(s32*)(p + 0x690) = 0;
-    *(s32*)(p + 0x694) = 0;
-    *(s32*)(p + 0x938) = 0;
-    *(s32*)(p + 0xC10) = 0;
-    *(s32*)(p + 0x834) = 0;
-    *(s32*)(p + 0x838) = 0;
-    *(s32*)(p + 0x93C) = 0;
-    *(s32*)(p + 0xC14) = 0;
-    return p;
-}
-
-// 0x8001BA70
-// Finds the lab character, then scans the zone's object list for flagged objects (bit 0x40)
-// whose name matches one of five known names and stores them in the record.
-void* OperatingTable_FindZoneObjects(u8* p) {
-    void* ch = CharacterFind(0x4CF9FE5B);
-    s32 off = 0;
-    for (s32 i = 0;; i++) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1A4) + gZoneResourceSize;
-        if (i >= *(s32*)(zone + 0x98)) {
-            break;
-        }
-        u8* o = *(u8**)(*(u8**)(zone + 0x12C) + off);
-        if (*(u32*)(*(u8**)(o + 0x4) + 0x1C) & 0x40) {
-            if (strcmp((char*)(o + 0x108), lbl_80355530) == 0) {
-                *(u8**)(p + 0x1A8) = o;
-            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x10) == 0) {
-                *(u8**)(p + 0x4F0) = o;
-            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x24) == 0) {
-                *(u8**)(p + 0x694) = o;
-            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x38) == 0) {
-                *(u8**)(p + 0x838) = o;
-            } else if (strcmp((char*)(o + 0x108), lbl_80355530 + 0x50) == 0) {
-                *(u8**)(p + 0x34C) = o;
-            }
-        }
-        off += 4;
-    }
-    return ch;
-}
 
 // Marks the object's transform (at +4) dirty: ORs the four update flags into +0x20.
 static void ObjTransformDirty(u8* o) {
@@ -584,43 +451,6 @@ void ConversationUpdate(f32 dt) {
         UIScreen_PopScreen(0xBEF77BAEu);
         gConversationBoxText = NULL;
     }
-}
-
-// 0x80052530
-// Constructor of the experiment machine object: runs the base constructor, installs the
-// vtable, clears state, and optionally snapshots the transform position into +0x74C.
-u8* ExperimentMachine_Construct(u8* p, s32 a1, u8* a2, s32 a3) {
-    Entity_Dynamic_Construct(p, a1, a2, a3);
-    *(void**)(p + 0x0) = lbl_803598A0;
-    *(s32*)(p + 0x87C) = 0;
-    *(s32*)(p + 0x880) = 0;
-    *(s32*)(p + 0x884) = 0;
-    *(s32*)(p + 0x888) = 0;
-    *(s32*)(p + 0x88C) = 0;
-    *(s32*)(p + 0x890) = 0;
-    *(u8*)(p + 0x894) = 1;
-    *(u8*)(p + 0x895) = 0;
-    XNonInventoryMonster_Construct(p + 0x898);
-    u8* t = *(u8**)(p + 0x4);
-    if (t != NULL) {
-        *(u32*)(t + 0x1C) |= 0x10;
-        *(u8*)(*(u8**)(p + 0x4) + 0x34) = 4;
-    }
-    if (a2 != NULL) {
-        t = *(u8**)(p + 0x4);
-        *(f32*)(p + 0x74C) = *(f32*)(t + 0x0);
-        *(f32*)(p + 0x750) = *(f32*)(t + 0x4);
-        *(f32*)(p + 0x754) = *(f32*)(t + 0x8);
-        if (a3 != 0) {
-            *(f32*)(t + 0x24) = *(f32*)(p + 0x5F4);
-        }
-    }
-    if (*(s32*)gCurrentMemPool == -1) {
-        CharacterSetMode((Character*)p, *(u32*)(*(u8**)(p + 0x9C) + 0x8));
-        fn_8001AFCC(p + 0x170);
-    }
-    *(s32*)(p + 0x830) = -1;
-    return p;
 }
 
 }  // extern "C"

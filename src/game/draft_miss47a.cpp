@@ -22,24 +22,7 @@ void* fn_8011AD88(void* def, s32 flag);                           // 0x8011AD88
 extern "C++" u8* gTroublescopePartImage;                   // loaded part image object (refcount at +0x24)
 extern "C++" s32 gTroublescopePartDef;                   // current part def index, -1 = none
 
-extern "C++" u32 gCrc32Table[];                 // CRC-32 table, 256 entries
-
 extern "C" {
-
-// 0x80143974
-// CRC-32 (reflected, poly 0xEDB88320) of len bytes at data, continuing from seed. NULL data gives 0.
-// Length is compared as signed (ble in the asm): len <= 0 returns the seed unchanged.
-u32 Crc32Update(s32 seed, void* data, u32 len) {
-    const u8* buf = (const u8*)data;
-    if (buf == NULL) return 0;
-    u32 c = (u32)seed ^ 0xFFFFFFFFu;
-    if ((s32)len > 0) {
-        for (u32 i = 0; i < len; i++) {
-            c = (c >> 8) ^ gCrc32Table[(c ^ buf[i]) & 0xFF];
-        }
-    }
-    return c ^ 0xFFFFFFFFu;
-}
 
 // 0x8001FB88
 // Releases the previous part image (refcount at +0x24, freed at zero), then loads the image for

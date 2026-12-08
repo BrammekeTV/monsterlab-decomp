@@ -39,14 +39,13 @@ void  fn_801868D4(u8* m);                                      // 0x801868D4
 void  AnimActor_InitSlots(void* p);                                    // 0x8018A5F4
 void  operator_delete(void* p);                                // 0x801D426C
 
-extern u8  gCollectedTriangles[];   // 0x803EA0D0 (array of 0x48-byte collision shapes)
 extern u8  lbl_8040D500[];   // 0x8040D500
 extern u8  gEffectHandlePool[];   // 0x8040E260 (effect handle pool)
 extern u8  gSgDrawStats[];   // 0x804129E8 (draw statistics, 4 counters)
-extern s32 lbl_805FB330;     // 0x805FB330 (number of recorded shapes)
+
 extern u8* gSgMem;     // 0x805FB608 (heap-like object, free function at +4)
 extern f32 lbl_805F9208;     // 0x805F9208
-extern f32 lbl_805FEF68;     // 0x805FEF68 (1.0f)
+
 extern f32 lbl_805FF2C4;     // 0x805FF2C4 (1.0f)
 extern f32 lbl_805FF2C8;     // 0x805FF2C8 (0.0f)
 extern f32 lbl_805FF350;     // 0x805FF350 (fixed step, 1/30)
@@ -56,63 +55,6 @@ typedef s32 (*TriCallback)(u8* query, u8* userData);
 typedef void (*HeapFreeFn)(void* p, void* heap);
 
 extern "C" {
-
-// 0x80139514
-// Records a collision shape (4 corner points, a flag word from the owner, and a mask test) in the
-// global 0x48-byte shape array. Returns 0 if the array (0x180 entries) is full, else 1.
-s32 CollectedTriangles_Add(u8* arg0, u8* arg1) {
-    s32 count = lbl_805FB330;
-    if (count > 0x17F) {
-        return 0;
-    }
-    u8* entry;
-    u8* a;
-    if (arg1 != NULL && (a = *(u8**)(arg1 + 0x4C)) != NULL &&
-        *(s32*)(*(u8**)(*(u8**)(a + 0x4C) + 0x1C) + 0xC) > 0) {
-        u32 flags = **(u32**)(arg0 + 0x14);
-        *(u32*)(arg1 + 0x48) = flags;
-        entry = gCollectedTriangles + lbl_805FB330 * 0x48;
-        *(u32*)(entry + 0x44) = flags;
-    } else {
-        entry = gCollectedTriangles + count * 0x48;
-        *(s32*)(entry + 0x44) = -1;
-    }
-    u32 mask = (*(u32*)(arg1 + 0x48) >> 16) & 0xF;
-    s32 ok = 0;
-    if ((*(u32*)(arg1 + 0x50) & ~mask) == 0 && (*(u32*)(arg1 + 0x54) & mask) != 0) {
-        ok = 1;
-    }
-    if (ok == 0) {
-        return 1;
-    }
-    u8* p = *(u8**)(arg0 + 0x18);
-    entry = gCollectedTriangles + count * 0x48;
-    f32 one = lbl_805FEF68;
-    s32 idx = lbl_805FB330;
-    *(f32*)(entry + 0x24) = *(f32*)(p + 0x0);
-    *(f32*)(entry + 0x28) = *(f32*)(p + 0x4);
-    *(f32*)(entry + 0x2C) = *(f32*)(p + 0x8);
-    u8* e2 = gCollectedTriangles + idx * 0x48;
-    p = *(u8**)(arg0 + 0x1C);
-    *(f32*)(e2 + 0x30) = *(f32*)(p + 0x0);
-    *(f32*)(e2 + 0x34) = *(f32*)(p + 0x4);
-    *(f32*)(e2 + 0x38) = *(f32*)(p + 0x8);
-    p = *(u8**)(arg0 + 0x1C);
-    *(f32*)(e2 + 0x18) = *(f32*)(p + 0x0);
-    *(f32*)(e2 + 0x1C) = *(f32*)(p + 0x4);
-    *(f32*)(e2 + 0x20) = *(f32*)(p + 0x8);
-    p = *(u8**)(arg0 + 0x20);
-    *(f32*)(e2 + 0xC) = *(f32*)(p + 0x0);
-    *(f32*)(e2 + 0x10) = *(f32*)(p + 0x4);
-    *(f32*)(e2 + 0x14) = *(f32*)(p + 0x8);
-    p = *(u8**)(arg0 + 0x24);
-    *(f32*)(e2 + 0x0) = *(f32*)(p + 0x0);
-    *(f32*)(e2 + 0x4) = *(f32*)(p + 0x4);
-    *(f32*)(e2 + 0x8) = *(f32*)(p + 0x8);
-    lbl_805FB330 = idx + 1;
-    *(f32*)(arg1 + 0x18) = one;
-    return 1;
-}
 
 // 0x80161A28
 // Per-frame update of the effect manager: steps every active slot (0x40 slots of 0xD8 bytes)

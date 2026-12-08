@@ -5,8 +5,6 @@
 
 extern "C" { void PortGxWrite8(u8 v); void PortGxWrite16(u16 v); void PortGxWrite32(u32 v); void PortGxWriteF32(f32 v); }
 
-extern "C" void SaveManager_SaveOptions(void);
-
 // 0x80159058
 extern "C" s32 fn_80159058(void) {
     PortGxWrite8(0x61);
@@ -40,9 +38,3 @@ extern "C" s32 fn_8014EACC(s32 a3, u32 a4, u32 a5, u8* a6) {
     PortGxWrite16((u16)((a4 & 0xFFFF) | (a5 & 0xFFFF)));
     return a4 & 0xFFFF;
 }
-
-// 0x80140320
-extern "C" void OnlineRecordWin(s32, s32) { SaveManager_SaveOptions(); }
-
-// 0x80140324
-extern "C" void OnlineRecordLoss(s32, s32) { SaveManager_SaveOptions(); }

@@ -10,21 +10,11 @@ extern "C" s32  lbl_805FAE8C;               // 0x805FAE8C (quit-to-menu flag)
 extern "C" {
 #include "game/script_callbacks.h"
 
-void   BufferFree(void* p);                                          // 0x801D4980
-
 void   NodeRef_GetPosition(f32* out, u8* ref);                               // 0x801ED788
 
 }
 
 extern "C" {
-
-// 0x801EC03C
-// Clears the object's first word and frees its buffer at +4.
-void EntityPart_FreeBuffer(u8* arg0) {
-    *(s32*)(arg0 + 0x0) = 0;
-    BufferFree(*(void**)(arg0 + 0x4));
-    *(void**)(arg0 + 0x4) = NULL;
-}
 
 // 0x8000CDE8
 // Flags that the game should quit to the main menu.

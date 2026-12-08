@@ -7,9 +7,6 @@ extern "C" {
 f32    __cvt_ull_flt(u64 v);                            // 0x8032FA98 (u64 -> float)
 u64    TimeStamp_ElapsedMicros(u8* timer);                          // 0x801425DC (64-bit timer read)
 
-extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
-extern s32  gPadChannelState;                               // 0x80400FE0 (4-entry table)
-
 extern u8   gPlayTimeTimer[];                             // 0x805FB768 (timer object)
 
 extern f32  lbl_805F97F0;                               // 0x805F97F0 (float scale)
@@ -39,21 +36,6 @@ void fn_8000B98C(u8* p) {
         }
     }
     *(s32*)(p + 0x148) = *(s32*)(p + 0x148) | *(s32*)(p + 0x14C);
-}
-
-// 0x80140B8C
-// Clears the given bits in the connection flags gConnectionFlags.
-void Net_ClearConnectionFlags(s32 mask) {
-    gConnectionFlags &= ~mask;
-}
-
-// 0x801481FC
-// Returns entry idx (0..3) of the 4-word table at gPadChannelState, or 0 if out of range.
-s32 PadChannelState_Get(s32 idx) {
-    if (idx < 0 || idx >= 4) {
-        return 0;
-    }
-    return (&gPadChannelState)[idx];
 }
 
 // 0x801F0564

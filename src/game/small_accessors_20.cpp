@@ -3,15 +3,6 @@
 // Win32 build's pointers are 32-bit). Constant returns give the value the PowerPC code loads into r3.
 #include "types.h"
 
-// 0x80168100
-// Copies the three floats of a5 to a4; a3 is unused.
-extern "C" void FrameFx_HeightSplat_Init(s32 a3, u8* a4, u8* a5) {
-    (void)a3;
-    *(f32*)(a4 + 0x0) = *(f32*)(a5 + 0x0);
-    *(f32*)(a4 + 0x4) = *(f32*)(a5 + 0x4);
-    *(f32*)(a4 + 0x8) = *(f32*)(a5 + 0x8);
-}
-
 // 0x8016EB20
 // Returns its argument unchanged (the original leaves it in r3).
 extern "C" u8* fn_8016EB20(u8* a3) {

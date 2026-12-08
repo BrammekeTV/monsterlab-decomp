@@ -25,8 +25,6 @@ void  fn_8017493C(void* p);                                         // 0x8017493
 void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
 void  AnimActor_InitSlots(void* p);                                         // 0x8018A5F4
 
-void  Entity_Prop_Construct(u8* p, s32 a, void* params, s32 b);               // 0x800690D4 (base ctor)
-
 u32   MachineIsOn(void);
 s32   IsFull(void);
 s32   IsNewlyFull(void);
@@ -51,9 +49,6 @@ void  StartBrokenGunLightingEffect(u8* a3);
 void  StopWeldLightingEffect(u8* a3);
 void  WeldingGunHeatDecrease(u8* a3);
 }
-
-extern u8    lbl_8035D6D0[];        // 0x8035D6D0 (vtable)
-extern u8    lbl_8035D3C0[];        // 0x8035D3C0 (vtable)
 
 extern u8*   gSgMem;           // 0x805FB608 (heap-like object, free function at +4)
 
@@ -90,33 +85,6 @@ s32 fn_8007919C(void) {
     RegisterScriptFunc("StartBrokenGunLightingEffect", 0x4e, (void*)StartBrokenGunLightingEffect);
     RegisterScriptFunc("StopWeldLightingEffect", 0x4e, (void*)StopWeldLightingEffect);
     return RegisterScriptFunc("WeldingGunHeatDecrease", 0x4e, (void*)WeldingGunHeatDecrease);
-}
-
-typedef u8* (*GetObjFn)(u8* self);
-
-// 0x800A610C
-// Constructor: base ctor, then runs twice with two successive vtables (lbl_8035D6D0 then
-// lbl_8035D3C0): sets flags |= 0x600000 at +0x15C, hides the vtable-slot-0xC object and clears
-// bit 1 (first pass also bit 0) of the flags at +0x20 of the object at +4.
-void* BuzzsawGate_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
-    Entity_Prop_Construct(arg0, arg1, arg2, arg3);
-    *(u8*)(arg0 + 0x264) = 0;
-    *(void**)arg0 = lbl_8035D6D0;
-    *(u8*)(arg0 + 0x265) = 0;
-    *(u32*)(arg0 + 0x15C) |= 0x600000;
-    if ((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-        u8* v = (*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
-        *(u32*)(v + 0x8) &= 0xFFFFFFFD;
-    }
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) &= ~3u;
-    *(void**)arg0 = lbl_8035D3C0;
-    *(u32*)(arg0 + 0x15C) |= 0x600000;
-    if ((*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0) != NULL) {
-        u8* v = (*(GetObjFn*)(*(u8**)arg0 + 0xC))(arg0);
-        *(u32*)(v + 0x8) &= 0xFFFFFFFD;
-    }
-    *(u32*)(*(u8**)(arg0 + 4) + 0x20) &= 0xFFFFFFFD;
-    return arg0;
 }
 
 typedef void (*VCallSelf)(u8* self);

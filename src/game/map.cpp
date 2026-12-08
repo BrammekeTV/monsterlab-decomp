@@ -5604,3 +5604,15 @@ extern "C" u32 World_SetZoneSlot(s32 a3, s32 a4, s32 a5) {
     *(s32*)(entry + 0x14) = a4;
     return (u32)entry;
 }
+
+extern "C" {
+s32   Settings_ItemIndexInGroup(s32 arg0);                        // 0x801D329C
+}
+
+extern "C" {
+// 0x801D3A60
+// Returns the count from Settings_ItemIndexInGroup minus one.
+s32 Zone_IndexFromId(s32 arg0) {
+    return Settings_ItemIndexInGroup(arg0) - 1;
+}
+}

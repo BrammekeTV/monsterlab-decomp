@@ -4,46 +4,16 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern u8* lbl_805FAF78;
-
 extern s32 gTroublescopePartImage;
 extern u8 lbl_805FB098;
 extern u8 lbl_805FB0A8;
 extern u8 lbl_805FB0AA;
-extern s32 lbl_805FB0E8;
+
 extern f32 lbl_805FD318;
 extern f32 lbl_805FD300;
-extern s32 gExperimentSoundCount;
+
 extern u8 lbl_805FB131;
 extern s32 lbl_805FB1A8;
-
-// 0x8001E414
-s32 LighthingTowerGetSelectingPart(void) {
-    if (lbl_805FAF78 == 0) return 0;
-    return *(s32*)(lbl_805FAF78 + 0xADC);
-}
-
-// 0x8001E6F0
-void SetNameScreen(u32 a3) {
-    if (lbl_805FAF78 == 0) return;
-    lbl_805FAF78[0xBFC] = (u8)a3;
-}
-
-// 0x8001EDE4
-void SetMonsterSelected(s32 a3) {
-    if (lbl_805FAF78 == 0) return;
-    if ((u32)a3 > 1u) return;
-    *(s32*)(lbl_805FAF78 + 0xC00) = a3;
-}
-
-// 0x8001EE00
-s32 GetMonsterSelected(void) {
-    if (lbl_805FAF78 == 0) return 0;
-    return *(s32*)(lbl_805FAF78 + 0xC00);
-}
-
-// 0x8001EE1C
-u32 IsPartLoaded(void) { return lbl_805FAF78[0xA8C]; }
 
 // 0x8001FC68
 BOOL Troublescope_GetPartImage(void) { return gTroublescopePartImage; }
@@ -60,12 +30,6 @@ void SetInTargetedPartTutorial(void) { lbl_805FB0AA = 1; }
 
 // 0x8004FE38
 u32 CreateEntityPartCallback(u32 a3, u32 a4) { return 0; }
-
-// 0x80051650
-void SetNPCDefaultAnimation(u32 a3) { lbl_805FB0E8 = a3; }
-
-// 0x80070F40
-void ClearExperimentSounds(void) { gExperimentSoundCount = 0; }
 
 // 0x80074D68
 void minigame_gameflow_control_pause_transition(void) { lbl_805FB131 = 1; }

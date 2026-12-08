@@ -2595,3 +2595,11 @@ u8* Stitching_PathRing_GetPoint(u8* arg0, s32 arg1) {
     return *(u8**)(temp + 0x14) + idx * 0x1C;
 }
 }
+
+// 0x800C73B4
+extern "C" s32 StitchingItem_AsBug(u8* a3) {
+    if (*(s32*)(a3 + 0xC) == 2) {
+        return *(s32*)(a3 + 0x4);
+    }
+    return 0;
+}

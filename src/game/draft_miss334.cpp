@@ -11,18 +11,12 @@ void*    IdPoolNext(void* pool);                                 // 0x801E6EB0
 
 Locator* WorldFindLocator(void* world, u32 hash);                // 0x8012AA50
 
-s32      PadRegRead(u8* table, s32 idx);                        // 0x801478C8
-
 void     fn_80137684(u8* world, s32 slot);                       // 0x80137684
 
 extern u8  gSirLoader[];             // 0x8048A8F0
 extern u8  gWorldState[];         // 0x803E6D00
 extern u8* gEventTargetList;          // 0x805FB2E8 (list of event targets, count at +0x114)
 
-extern u8* gPadRegTable;          // 0x805FB490 (current register table)
-extern u8* gPadRegTableSpare;          // 0x805FB494 (spare register table)
-
-extern f32 lbl_805FF084;          // 0x805FF084 (0.0f)
 }
 
 extern "C" {
@@ -31,27 +25,6 @@ extern "C" {
 // Thin wrapper: tail-calls fn_80137684 with the same arguments.
 void fn_80131A1C(u8* world, s32 slot) {
     return fn_80137684(world, slot);
-}
-
-// Register-table query: the top three bits of the entry select the form (1: bit 0; 2: the entry
-// shifted left 3 read as a float is greater than 0.0; else false).
-static BOOL RegisterHeld(u8* table, s32 button) {
-    u32 v = (u32)PadRegRead(table, button);
-    u32 kind = v >> 29;
-    if (kind == 1) return (BOOL)(v & 1);
-    if (kind == 2) {
-        u32 bits = v << 3;
-        f32 f = *(f32*)&bits;
-        return f > lbl_805FF084;
-    }
-    return 0;
-}
-
-// 0x8014762C
-// Button released: held in the spare (previous) register table and not held in the current one.
-s32 PadButtonReleasedEdge(s32 button) {
-    if (RegisterHeld(gPadRegTableSpare, button) == 0) return 0;
-    return RegisterHeld(gPadRegTable, button) == 0;
 }
 
 // 0x8012636C

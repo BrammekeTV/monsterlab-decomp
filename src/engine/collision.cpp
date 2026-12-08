@@ -1351,3 +1351,973 @@ s32 SegmentVsTriangles(f32* org, f32* end, u8* tri, s32 count, f32* out) {
     return 0;
 }
 }
+
+#include "revolution.h"
+#include "game/character.h"
+#include "game/node_ref.h"
+#include <stddef.h>
+#include <stdlib.h>
+
+typedef s32 (*VFn2)(u8*, u8*);
+
+typedef u8   (*CastFn)(u8*, u8*, u8*, u8*, s32, s32, s32);       // ray query vtable +0x14
+
+extern "C" {
+extern f32 lbl_805FE794;  // initial "distance" (large)
+
+extern f32 lbl_805FE79C;  // 1.0f
+
+void  BufferFree(void* p);                                        // 0x801D4980
+
+extern u8   lbl_8035FDE0[];        // 0x8035FDE0 (vtable)
+
+extern f32 lbl_805FD300;     // 0x805FD300 (float 0.0)
+
+void   QuatFromMtx(Quat* out, const f32 m[12]);                  // 0x801456E4
+
+extern u8  jumptable_803597C0[];    // 0x803597C0 (+0x40: four Vec3 corner points)
+
+extern f32 gCollisionRefPoints[12];        // 0x803C5498 (four Vec3 points, transformed in place)
+
+extern f32 lbl_803C54C8[3];         // 0x803C54C8
+
+extern f32 lbl_805FB108;            // 0x805FB108
+
+extern f32 lbl_805FB10C;            // 0x805FB10C
+
+extern u8  lbl_805FB110;            // 0x805FB110
+
+void Vec3AddTo(Vec3* v, const Vec3* d);                             // 0x800544FC
+
+void Vec3Rotate(Vec3* out, const f32 m[9], const Vec3* v);          // 0x8005844C
+
+void fn_800526D0(u8* out);                                          // 0x800526D0 (matrix identity)
+
+u8*  fn_800526D4(u8* mtx);                                          // 0x800526D4 (matrix translation)
+
+void Mtx34Copy(u8* dst, const u8* src);                           // 0x8005535C
+
+void  Mtx34SetTranslation(u8* mtx, const Vec3* v);                           // 0x800553C0
+
+void QuatToMtx34(f32* q, u8* mtx);                                  // 0x800553DC (quat to matrix)
+
+void fn_800554DC(u8* out, const u8* a, const u8* b);                // 0x800554DC
+
+void Mtx43SetIdentity(u8* out);                                          // 0x800557B4
+
+void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                 // 0x80055828
+
+s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                   // 0x8018BDE0
+
+u8*  fn_8018C39C(u8* p, s32 idx);                                   // 0x8018C39C
+
+void* fn_801DA798(void* p);                                         // 0x801DA798
+
+u8*  fn_801ACF80(u8* obj, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);                                          // 0x801ACF80 (vtable thunk, slot 0x10; returns a pointer)
+
+void fn_801ACF90(u8* arg0, u8* arg1);                               // 0x801ACF90
+
+extern f32 lbl_805FFC78;   // 0x805FFC78 (float constant)
+
+extern f32 lbl_805FFC7C;   // 0x805FFC7C (float constant)
+
+extern f32 lbl_805FFC80;   // 0x805FFC80 (float constant, zero)
+
+extern f32 lbl_805FFC98;   // 0x805FFC98 (float constant, one)
+
+s32 PointVsTaperedCapsule(u8* self, void* p_, f32* a, f32* b, f32* out, f32 r, f32 s0, f32 s1);  // 0x800DE780
+}
+
+// Returns the entry of list (array at +0xC, count at +0x10) whose id at +0x8 equals id, or NULL.
+static u8* ListFindById(u8* list, u32 id) {
+    u32 n = *(u32*)(list + 0x10);
+    for (u32 i = 0; i < n; i++) {
+        u8* arr = *(u8**)(list + 0xC);
+        u8* e = *(u8**)(arr + i * 4);
+        if (e != NULL && *(u32*)(e + 0x8) == id) {
+            return *(u8**)(arr + i * 4);
+        }
+    }
+    return NULL;
+}
+
+// Returns the i-th shape of a body, or NULL when out of range.
+static u8* BodyShape(u8* body, u32 i) {
+    if (i >= *(u32*)(body + 0x28)) return NULL;
+    return *(u8**)(*(u8**)(body + 0x24) + i * 4);
+}
+
+// Shared tail of the body getters: first shape of the found entry, only if its +0xC is zero.
+static void* FirstShapeIfFree(u8* found) {
+    u8* shape;
+    if (found == NULL) return NULL;
+    if (*(u32*)(found + 0x28) == 0) {
+        shape = NULL;
+    } else {
+        shape = **(u8***)(found + 0x24);
+    }
+    if (shape == NULL) return NULL;
+    if (*(s32*)(shape + 0xC) != 0) return NULL;
+    return shape;
+}
+
+extern "C" {
+static f32 Sqrt213(f32 v) { return v <= 0.0f ? 0.0f : sqrtf(v); }
+}
+
+extern "C" {
+// 0x80054B48
+// Places a collision shape's four reference points (gCollisionRefPoints) in the world: builds a 3x3
+// matrix plus translation from the shape record arg1 (kind 4: axis-aligned box, kind 7: oriented
+// box with rotation matrix at +0x3C and half extents at +0x6C, else identity), transforms the
+// points by it, stores the shape position (arg0) and the two extra floats.
+void CollisionShape_PlaceRefPoints(u8* arg0, u8* arg1, f32 farg0, f32 farg1) {
+    const f32* tbl = (const f32*)(jumptable_803597C0 + 0x40);
+    for (s32 i = 0; i < 12; ++i) gCollisionRefPoints[i] = tbl[i];
+
+    f32 m[12];   // 3x3 matrix (row-major, 9 floats) followed by the translation
+    switch (*(s32*)(arg1 + 0xC)) {
+    case 4: {
+        f32 sx = *(f32*)(arg1 + 0x3C) * 2.0f;
+        f32 sy = *(f32*)(arg1 + 0x40) * 2.0f;
+        f32 sz = *(f32*)(arg1 + 0x44) * 2.0f;
+        m[0] = sx;   m[1] = 0.0f; m[2] = 0.0f;
+        m[3] = 0.0f; m[4] = sy;   m[5] = 0.0f;
+        m[6] = 0.0f; m[7] = 0.0f; m[8] = sz;
+        m[9] = *(f32*)(arg1 + 0x14);
+        m[10] = *(f32*)(arg1 + 0x18);
+        m[11] = *(f32*)(arg1 + 0x1C);
+        break;
+    }
+    case 7: {
+        f32 sx = *(f32*)(arg1 + 0x6C) * 2.0f;
+        f32 sy = *(f32*)(arg1 + 0x70) * 2.0f;
+        f32 sz = *(f32*)(arg1 + 0x74) * 2.0f;
+        Quat q;
+        QuatFromMtx(&q, (const f32*)(arg1 + 0x3C));
+        f32 qx2 = 2.0f * q.x;
+        f32 qy2 = 2.0f * q.y;
+        f32 qz2 = 2.0f * q.z;
+        f32 xx = qx2 * q.x, xw = qx2 * q.w;
+        f32 yy = qy2 * q.y, yw = qy2 * q.w, yx = qy2 * q.x;
+        f32 zz = qz2 * q.z, zy = qz2 * q.y, zx = qz2 * q.x, zw = qz2 * q.w;
+        // rotation matrix rows, each row i then scaled by the extent s_i
+        m[0] = (1.0f - (yy + zz)) * sx;
+        m[1] = (yx + zw) * sx;
+        m[2] = (zx - yw) * sx;
+        m[3] = (yx - zw) * sy;
+        m[4] = (1.0f - (xx + zz)) * sy;
+        m[5] = (zy + xw) * sy;
+        m[6] = (zx + yw) * sz;
+        m[7] = (zy - xw) * sz;
+        m[8] = (1.0f - (xx + yy)) * sz;
+        m[9] = *(f32*)(arg1 + 0x14);
+        m[10] = *(f32*)(arg1 + 0x18);
+        m[11] = *(f32*)(arg1 + 0x1C);
+        break;
+    }
+    default:
+        m[0] = 1.0f; m[1] = 0.0f; m[2] = 0.0f;
+        m[3] = 0.0f; m[4] = 1.0f; m[5] = 0.0f;
+        m[6] = 0.0f; m[7] = 0.0f; m[8] = 1.0f;
+        m[9] = 0.0f; m[10] = 0.0f; m[11] = 0.0f;
+        break;
+    }
+
+    for (s32 i = 0; i < 4; ++i) {
+        f32* p = gCollisionRefPoints + i * 3;
+        f32 x = p[0], y = p[1], z = p[2];
+        p[0] = m[9] + (m[6] * z + (m[0] * x + m[3] * y));
+        p[1] = m[10] + (m[7] * z + (m[1] * x + m[4] * y));
+        p[2] = m[11] + (m[8] * z + (m[2] * x + m[5] * y));
+    }
+
+    lbl_803C54C8[0] = *(f32*)(arg0 + 0x0);
+    lbl_803C54C8[1] = *(f32*)(arg0 + 0x4);
+    lbl_803C54C8[2] = *(f32*)(arg0 + 0x8);
+    lbl_805FB110 = 1;
+    lbl_805FB108 = farg0;
+    lbl_805FB10C = farg1;
+}
+
+// 0x80055CD8
+// Zeroes a ray-hit record: float fields to 0.0, flag words to 0, and the word at +0x54 to 7.
+void RayHitInit(u8* arg0) {
+    *(s32*)(arg0 + 0x58) = 0;
+    *(f32*)(arg0 + 0x0) = lbl_805FD300;
+    *(f32*)(arg0 + 0x4) = lbl_805FD300;
+    *(f32*)(arg0 + 0x8) = lbl_805FD300;
+    *(f32*)(arg0 + 0xC) = lbl_805FD300;
+    *(f32*)(arg0 + 0x10) = lbl_805FD300;
+    *(f32*)(arg0 + 0x14) = lbl_805FD300;
+    *(f32*)(arg0 + 0x18) = lbl_805FD300;
+    *(f32*)(arg0 + 0x1C) = lbl_805FD300;
+    *(f32*)(arg0 + 0x20) = lbl_805FD300;
+    *(f32*)(arg0 + 0x24) = lbl_805FD300;
+    *(f32*)(arg0 + 0x28) = lbl_805FD300;
+    *(f32*)(arg0 + 0x2C) = lbl_805FD300;
+    *(f32*)(arg0 + 0x30) = lbl_805FD300;
+    *(f32*)(arg0 + 0x34) = lbl_805FD300;
+    *(f32*)(arg0 + 0x38) = lbl_805FD300;
+    *(f32*)(arg0 + 0x3C) = lbl_805FD300;
+    *(s32*)(arg0 + 0x5C) = 0;
+    *(s32*)(arg0 + 0x60) = 0;
+    *(s32*)(arg0 + 0x64) = 0;
+    *(s32*)(arg0 + 0x68) = 0;
+    *(s32*)(arg0 + 0x50) = 0;
+    *(s32*)(arg0 + 0x54) = 7;
+}
+}
+
+// 0x80055D64
+extern "C" void RayQuerySetStart(u8* a3, u8* a4) {
+    *(f32*)(a3 + 0x3C) = *(f32*)a4;
+    *(f32*)(a3 + 0x40) = *(f32*)(a4 + 4);
+    *(f32*)(a3 + 0x44) = *(f32*)(a4 + 8);
+}
+
+// 0x800DE5B4
+extern "C" void SphereGraph_Construct(u8* a3) {
+    *(void**)(a3 + 16) = lbl_8035FDE0;
+    if (gCurrentMemPool == -1) return;
+    *(s32*)a3 = 0;
+    *(s32*)(a3 + 8) = 0;
+    *(s32*)(a3 + 4) = 0;
+    *(s32*)(a3 + 12) = 0;
+}
+
+extern "C" {
+// 0x800DE5E4
+// Buffer object destructor: installs the base vtable, frees the two buffers (+4, +0xC), clears the
+// fields and deletes the object when del > 0. Returns the object.
+u8* SphereGraph_Delete(u8* p, s32 del) {
+    if (p != NULL) {
+        void* buf = *(void**)(p + 0x4);
+        *(u8**)(p + 0x10) = lbl_8035FDE0;
+        if (buf != NULL) BufferFree(buf);
+        void* buf2 = *(void**)(p + 0xC);
+        if (buf2 != NULL) BufferFree(buf2);
+        *(s32*)(p + 0x0) = 0;
+        *(s32*)(p + 0x8) = 0;
+        *(void**)(p + 0x4) = NULL;
+        *(void**)(p + 0xC) = NULL;
+        if (del > 0) operator_delete(p);
+    }
+    return p;
+}
+
+// 0x800DE678
+// Tests every segment (a byte pair of node indices at +0xC, count at +8, nodes of 0x14 bytes at
+// +4) with PointVsTaperedCapsule and keeps the hit with the smallest distance (float at +4 of the 5-float
+// result block `best`, preset to 9999). Returns 1 if any segment hit.
+s32 SphereGraph_TestSegments(u8* self, void* arg1, f32* best, f32 dt) {
+    f32 hit[5];
+    s32 found = 0;
+    best[1] = 9999.0f;
+    for (s32 i = 0; i < *(s32*)(self + 0x8); i++) {
+        u8* nodes = *(u8**)(self + 0x4);
+        u8* idx = *(u8**)(self + 0xC) + i * 2;
+        u8* nodeA = nodes + idx[0] * 0x14;
+        u8* nodeB = nodes + idx[1] * 0x14;
+        if (PointVsTaperedCapsule(self, arg1, (f32*)(nodeA + 4), (f32*)(nodeB + 4), hit, dt,
+                        *(f32*)(nodeA + 0x10), *(f32*)(nodeB + 0x10)) != 0 &&
+            hit[1] < best[1]) {
+            found = 1;
+            best[0] = hit[0];
+            best[1] = hit[1];
+            best[2] = hit[2];
+            best[3] = hit[3];
+            best[4] = hit[4];
+        }
+    }
+    return found;
+}
+
+// 0x800DE780
+// Point-vs-tapered-capsule test: segment a..b with radius lerping from r+s0 to r+s1. Finds the
+// closest point on the segment to p; if p is inside the radius there, writes out[1] = distance and
+// out[0] = radius - distance (penetration), out[2..4] = segment direction. The end caps are
+// tested too (the larger-radius end first). Returns 0 for a degenerate segment, else 1.
+s32 PointVsTaperedCapsule(u8* self, void* p_, f32* a, f32* b, f32* out, f32 r, f32 s0, f32 s1) {
+    f32* p = (f32*)p_;
+    f32 lo = s0 + r;
+    f32 hi = s1 + r;
+    out[1] = lbl_805FE794;
+    f32 dx = b[0] - a[0];
+    f32 dy = b[1] - a[1];
+    f32 dz = b[2] - a[2];
+    f32 wx = p[0] - a[0];
+    f32 wy = p[1] - a[1];
+    f32 wz = p[2] - a[2];
+    f32 len2 = dz * dz + (dx * dx + dy * dy);
+    if (len2 == 0.0f) return 0;
+    out[2] = dx;
+    out[3] = dy;
+    out[4] = dz;
+    f32 t = (wz * dz + (wx * dx + wy * dy)) / len2;
+    f32 rad;
+    f32 cx, cy, cz;
+    if (t < 0.0f) {
+        rad = lo;
+        cx = a[0];
+        cy = a[1];
+        cz = a[2];
+    } else if (t > lbl_805FE79C) {
+        rad = hi;
+        cx = b[0];
+        cy = b[1];
+        cz = b[2];
+    } else {
+        cx = a[0] + dx * t;
+        cy = a[1] + dy * t;
+        cz = a[2] + dz * t;
+        rad = lo + (hi - lo) * t;
+    }
+    f32 qx = p[0] - cx;
+    f32 qy = p[1] - cy;
+    f32 qz = p[2] - cz;
+    f32 q2 = qz * qz + (qx * qx + qy * qy);
+    if (q2 < rad * rad && q2 < out[1] * out[1]) {
+        f32 d = Sqrt213(q2);
+        out[1] = d;
+        out[0] = rad - d;
+    }
+    if (lo > hi) {
+        f32 vx = a[0] - p[0];
+        f32 vy = a[1] - p[1];
+        f32 vz = a[2] - p[2];
+        f32 k = r + lo;
+        if ((vz * vz + (vx * vx + vy * vy)) - k * k <= 0.0f) {
+            f32 ex = p[0] - a[0];
+            f32 ey = p[1] - a[1];
+            f32 ez = p[2] - a[2];
+            f32 d = Sqrt213(ez * ez + (ex * ex + ey * ey));
+            if (d < out[1]) {
+                out[1] = d;
+                out[0] = lo - d;
+            }
+        }
+    } else {
+        f32 vx = b[0] - p[0];
+        f32 vy = b[1] - p[1];
+        f32 vz = b[2] - p[2];
+        f32 k = r + hi;
+        if ((vz * vz + (vx * vx + vy * vy)) - k * k <= 0.0f) {
+            f32 ex = p[0] - b[0];
+            f32 ey = p[1] - b[1];
+            f32 ez = p[2] - b[2];
+            f32 d = Sqrt213(ez * ez + (ex * ex + ey * ey));
+            if (d < out[1]) {
+                out[1] = d;
+                out[0] = hi - d;
+            }
+        }
+    }
+    return 1;
+}
+
+// 0x801ACD08
+// Builds the world transform arg2 for the attachment object arg0 at point arg1: when the owner
+// (+0x10) has a bone cache the bone matrix (looked up once by the hash at +0x30 and cached at +0x34)
+// is applied to arg1 and composed with the owner's matrix; otherwise a transform from the owner's
+// position plus the rotated offset is built. The two float arguments are not used by the asm.
+void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
+    u8 m1E0[0x30];
+    u8 m1B0[0x30];
+    u8 m180[0x30];
+    u8 m150[0x30];
+    u8 m120[0x30];
+    u8 mF0[0x30];
+    u8 mC0[0x30];
+    u8 m90[0x30];
+    u8 m60[0x30];
+    u8 m30[0x30];
+    Vec3 v20;
+    Vec3 v14;
+    Vec3 v8;
+    u8* bone;
+
+    if (*(s32*)(arg0 + 0x34) == -1) {
+        s32 key = *(s32*)(arg0 + 0x30);
+        if (key != 0) {
+            *(s32*)(arg0 + 0x34) = Skeleton_FindBoneByHash(fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0), key);
+        }
+    }
+    bone = NULL;
+    if (*(s32*)(arg0 + 0x34) != -1 && fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0) != NULL) {
+        bone = fn_8018C39C(fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0), *(s32*)(arg0 + 0x34));
+    }
+    if (bone != NULL) {
+        fn_800526D0(m1E0);
+        if (bone != NULL) {
+            const u8* owner;
+            Mtx34Copy(m1E0, bone);
+            Mtx34TransformPoint((f32*)&v20, m1E0, (const Vec3*)arg1);
+            Mtx34SetTranslation(m1E0, &v20);
+            u8* skin = *(u8**)(*(u8**)(arg0 + 0x10) + 0x90);
+            if (skin != NULL) {
+                owner = (const u8*)fn_801DA798(skin);
+            } else {
+                owner = arg2;
+                fn_800526D0(m1B0);
+                fn_800526D0(m180);
+                Mtx43SetIdentity(mF0);
+                Mtx34Copy(m180, mF0);
+                fn_801ACF90(m180, *(u8**)(arg0 + 0x10) + 8);
+                QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m1B0);
+                fn_800554DC(mC0, m180, m1B0);
+                Mtx34Copy(arg2, mC0);
+                Mtx34SetTranslation(arg2, *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
+            }
+            fn_800554DC(m90, m1E0, owner);
+            Mtx34Copy(arg2, m90);
+        }
+    } else {
+        u8* skin = *(u8**)(*(u8**)(arg0 + 0x10) + 0x90);
+        if (skin != NULL) {
+            Mtx34Copy(arg2, (const u8*)fn_801DA798(skin));
+            Vec3Rotate(&v14, (const f32*)arg2, (const Vec3*)arg1);
+            Vec3AddTo((Vec3*)fn_800526D4(arg2), &v14);
+            return;
+        }
+        fn_800526D0(m150);
+        fn_800526D0(m120);
+        Mtx43SetIdentity(m60);
+        Mtx34Copy(m120, m60);
+        fn_801ACF90(m120, *(u8**)(arg0 + 0x10) + 8);
+        QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m150);
+        fn_800554DC(m30, m120, m150);
+        Mtx34Copy(arg2, m30);
+        Vec3Copy((Vec3*)fn_800526D4(arg2), *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
+        Vec3Rotate(&v8, (const f32*)arg2, (const Vec3*)arg1);
+        Vec3AddTo((Vec3*)fn_800526D4(arg2), &v8);
+    }
+}
+
+// 0x801AD6AC
+// Box-vs-box penetration test: offset b-a is projected on the axes in rot (three rows of 3 floats at
+// +0, +0xC, +0x18) and compared with the half-extents in ext plus margin. On overlap writes the
+// hit point (+0), contact normal (+0xC) and depth (+0x18) to out and returns 1.
+s32 BoxBoxPenetration(u8* a, u8* ext, u8* rot, u8* b, u8* out, s32 flag, f32 margin) {
+    f32 dx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
+    f32 dy = *(f32*)(b + 0x4) - *(f32*)(a + 0x4);
+    f32 dz = *(f32*)(b + 0x8) - *(f32*)(a + 0x8);
+    f32 pen[3];
+    f32 proj[3];
+    proj[0] = *(f32*)(rot + 0x8) * dz + (*(f32*)(rot + 0x0) * dx + *(f32*)(rot + 0x4) * dy);
+    proj[1] = *(f32*)(rot + 0x14) * dz + (*(f32*)(rot + 0xc) * dx + *(f32*)(rot + 0x10) * dy);
+    proj[2] = *(f32*)(rot + 0x20) * dz + (*(f32*)(rot + 0x18) * dx + *(f32*)(rot + 0x1c) * dy);
+    pen[0] = (margin + *(f32*)(ext + 0x0)) - fabsf(proj[0]);
+    if (pen[0] < lbl_805FFAC8) return 0;
+    pen[1] = (margin + *(f32*)(ext + 0x4)) - fabsf(proj[1]);
+    if (pen[1] < lbl_805FFAC8) return 0;
+    pen[2] = (margin + *(f32*)(ext + 0x8)) - fabsf(proj[2]);
+    if (pen[2] < lbl_805FFAC8) return 0;
+    if (pen[2] > lbl_805FFAB8) flag = 0;
+    // Pick the axis of least penetration; it becomes the unit axis vector in pen[].
+    f32 depth;
+    if (fabsf(pen[0]) < fabsf(pen[1])) {
+        if (flag != 0 || fabsf(pen[0]) < fabsf(pen[2])) {
+            depth = fabsf(pen[0]);
+            pen[1] = lbl_805FFAB8;
+            pen[2] = lbl_805FFAB8;
+            pen[0] = (proj[0] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
+        } else {
+            depth = fabsf(pen[2]);
+            pen[0] = lbl_805FFAB8;
+            pen[1] = lbl_805FFAB8;
+            pen[2] = (proj[2] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
+        }
+    } else if (flag != 0 || fabsf(pen[1]) < fabsf(pen[2])) {
+        depth = fabsf(pen[1]);
+        pen[0] = lbl_805FFAB8;
+        pen[2] = lbl_805FFAB8;
+        pen[1] = (proj[1] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
+    } else {
+        depth = fabsf(pen[2]);
+        pen[0] = lbl_805FFAB8;
+        pen[1] = lbl_805FFAB8;
+        pen[2] = (proj[2] < lbl_805FFAB8) ? lbl_805FFAC4 : lbl_805FFABC;
+    }
+    // World-space normal = rot^T * axis, then normalised (original: frsqrte with two Newton steps).
+    f32 nx = *(f32*)(rot + 0x18) * pen[2] + (*(f32*)(rot + 0x0) * pen[0] + *(f32*)(rot + 0xc) * pen[1]);
+    f32 ny = *(f32*)(rot + 0x1c) * pen[2] + (*(f32*)(rot + 0x4) * pen[0] + *(f32*)(rot + 0x10) * pen[1]);
+    f32 nz = *(f32*)(rot + 0x20) * pen[2] + (*(f32*)(rot + 0x8) * pen[0] + *(f32*)(rot + 0x14) * pen[1]);
+    f32 len2 = nz * nz + (nx * nx + ny * ny);
+    f32 ux, uy, uz;
+    if (lbl_805FFAB8 == len2) {
+        ux = uy = uz = lbl_805FFAB8;
+    } else {
+        f32 inv = 1.0f / sqrtf(len2);
+        ux = nx * inv;
+        uy = ny * inv;
+        uz = nz * inv;
+    }
+    *(f32*)(out + 0xc) = ux;
+    *(f32*)(out + 0x10) = uy;
+    *(f32*)(out + 0x14) = uz;
+    *(f32*)(out + 0x18) = depth;
+    *(f32*)(out + 0x0) = *(f32*)(b + 0x0) + ux * depth;
+    *(f32*)(out + 0x4) = *(f32*)(b + 0x4) + uy * depth;
+    *(f32*)(out + 0x8) = *(f32*)(b + 0x8) + uz * depth;
+    return 1;
+}
+
+// 0x801B1840
+// Finds the entry with id 0x7F20C9C6 (hash not resolved) in the list and returns its first shape.
+void* PhysicsBodyGet(void* handle) {
+    return FirstShapeIfFree(ListFindById((u8*)handle, 0x7F20C9C6u));
+}
+
+// 0x801B18E4
+// Same as PhysicsBodyGet for the entry with id 0xF62113D5 ("Base").
+void* PhysicsBodyGetBase(u8* list) {
+    return FirstShapeIfFree(ListFindById(list, 0xF62113D5u));
+}
+
+// 0x801B19C4
+// Hit test between two named parts lists. a/b: +0xC array of record pointers, +0x10 count (u32),
+// record +8 holds its name hash; the chosen records have +0x1C (enabled byte), +0x20 flags (bit 1 =
+// write result), +0x24 part pointer array, +0x28 part count, +4 owner record whose +8 is an id.
+// Each enabled part (+0x38 byte != 0) of a is tested against each of b with the part's vfunc 0x14
+// (part, &hitA, other, &hitB, c, d, e). The 0x6C-byte hit record layout (outA/outB and locals):
+// +0..+0x18 seven f32 (+0x18 = distance), +0x1C..+0x3C nine f32, +0x50 s32, +0x54 s32 = 7,
+// +0x58 part, +0x5C owner id, +0x60 owner, +0x64 list record, +0x68 other part.
+// Returns 1 on the first pair that collides (results written to outA/outB), else 0.
+s32 PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e) {
+    u8* ra = NULL;
+    for (u32 i = 0; i < *(u32*)(a + 0x10); i++) {
+        u8* rec = *(u8**)(*(u8**)(a + 0xC) + i * 4);
+        if (rec != NULL && hashA == *(u32*)(rec + 8)) {
+            ra = rec;
+            break;
+        }
+    }
+    if (ra == NULL || *(u8*)(ra + 0x1C) == 0) {
+        return 0;
+    }
+    u8* rb = NULL;
+    for (u32 i = 0; i < *(u32*)(b + 0x10); i++) {
+        u8* rec = *(u8**)(*(u8**)(b + 0xC) + i * 4);
+        if (rec != NULL && hashB == *(u32*)(rec + 8)) {
+            rb = rec;
+            break;
+        }
+    }
+    if (rb == NULL || ra == rb || *(u8*)(rb + 0x1C) == 0) {
+        return 0;
+    }
+    u32 countA = *(u32*)(ra + 0x28);
+    u32 countB = *(u32*)(rb + 0x28);
+    s32 hit = 0;
+    for (u32 ia = 0; ia < countA; ia++) {
+        u8* pa = ia >= *(u32*)(ra + 0x28) ? NULL : *(u8**)(*(u8**)(ra + 0x24) + ia * 4);
+        if (pa == NULL || *(u8*)(pa + 0x38) == 0) {
+            continue;
+        }
+        for (u32 ib = 0; ib < countB; ib++) {
+            u8* pb = ib >= *(u32*)(rb + 0x28) ? NULL : *(u8**)(*(u8**)(rb + 0x24) + ib * 4);
+            if (pb == NULL || *(u8*)(pb + 0x38) == 0) {
+                continue;
+            }
+            u32 hitA[0x6C / 4];
+            u32 hitB[0x6C / 4];
+            u8* hA = (u8*)hitA;
+            u8* hB = (u8*)hitB;
+            for (s32 k = 0; k <= 0x18; k += 4) {
+                *(f32*)(hA + k) = 0.0f;
+                *(f32*)(hB + k) = 0.0f;
+            }
+            for (s32 k = 0x1C; k <= 0x3C; k += 4) {
+                *(f32*)(hA + k) = 0.0f;
+                *(f32*)(hB + k) = 0.0f;
+            }
+            *(s32*)(hA + 0x50) = 0;
+            *(s32*)(hA + 0x54) = 7;
+            *(s32*)(hB + 0x50) = 0;
+            *(s32*)(hB + 0x54) = 7;
+            for (s32 k = 0x58; k <= 0x68; k += 4) {
+                *(s32*)(hA + k) = 0;
+                *(s32*)(hB + k) = 0;
+            }
+            typedef s32 (*TestFn)(u8*, u8*, u8*, u8*, s32, s32, u8);
+            TestFn test = *(TestFn*)(*(u8**)pa + 0x14);
+            if (test(pa, hA, pb, hB, c, d, e) == 0) {
+                continue;
+            }
+            if ((*(u32*)(ra + 0x20) & 2) && (hit == 0 || *(f32*)(hA + 0x18) < *(f32*)(outA + 0x18))) {
+                *(u32*)(outA + 0x5C) = *(u32*)(*(u8**)(rb + 4) + 8);
+                *(u8**)(outA + 0x58) = pa;
+                *(u8**)(outA + 0x60) = *(u8**)(rb + 4);
+                *(u8**)(outA + 0x64) = rb;
+                *(u8**)(outA + 0x68) = pb;
+                for (s32 k = 0; k <= 0x18; k += 4) {
+                    *(f32*)(outA + k) = *(f32*)(hA + k);
+                }
+            }
+            if ((*(u32*)(rb + 0x20) & 2) && (hit == 0 || *(f32*)(hB + 0x18) < *(f32*)(outB + 0x18))) {
+                *(u32*)(outB + 0x5C) = *(u32*)(*(u8**)(ra + 4) + 8);
+                *(u8**)(outB + 0x58) = pb;
+                *(u8**)(outB + 0x60) = *(u8**)(ra + 4);
+                *(u8**)(outB + 0x64) = ra;
+                *(u8**)(outB + 0x68) = pa;
+                for (s32 k = 0; k <= 0x18; k += 4) {
+                    *(f32*)(outB + k) = *(f32*)(hB + k);
+                }
+            }
+            hit = 1;
+            break;
+        }
+        if (hit != 0) {
+            break;
+        }
+    }
+    return hit;
+}
+
+// 0x801B1DD4
+// Tests body idA (in listA) against body idB (in listB) shape by shape through the shape vtable
+// (slot 0x1C). On a hit fills the contact records outA/outB (when the body has flag 2) and returns 1.
+s32 PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit) {
+    s32 res = 0;
+    u8* a = ListFindById(listA, idA);
+    if (a == NULL || *(u8*)(a + 0x1C) == 0) return 0;
+    u8* b = ListFindById(listB, idB);
+    if (b == NULL || a == b || *(u8*)(b + 0x1C) == 0) return 0;
+
+    u32 na = *(u32*)(a + 0x28);
+    u32 nb = *(u32*)(b + 0x28);
+    for (u32 i = 0; i < na; i++) {
+        u8* x = BodyShape(a, i);
+        if (x == NULL || *(u8*)(x + 0x38) == 0) continue;
+        for (u32 j = 0; j < nb; j++) {
+            u8* y = BodyShape(b, j);
+            if (y == NULL || *(u8*)(y + 0x38) == 0) continue;
+            if ((*(VFn2*)(*(u8**)x + 0x1C))(x, y) == 0) continue;
+            if (*(u32*)(a + 0x20) & 2) {
+                *(u32*)(outA + 0x5C) = *(u32*)(*(u8**)(b + 0x4) + 0x8);
+                *(u8**)(outA + 0x58) = x;
+                *(u8**)(outA + 0x60) = *(u8**)(b + 0x4);
+                *(u8**)(outA + 0x64) = b;
+                *(u8**)(outA + 0x68) = y;
+            }
+            if (*(u32*)(b + 0x20) & 2) {
+                *(u32*)(outB + 0x5C) = *(u32*)(*(u8**)(a + 0x4) + 0x8);
+                *(u8**)(outB + 0x58) = y;
+                *(u8**)(outB + 0x60) = *(u8**)(a + 0x4);
+                *(u8**)(outB + 0x64) = a;
+                *(u8**)(outB + 0x68) = x;
+            }
+            res = 1;
+            if (*(f32*)(b + 0x18) > limit) return 1;
+            break;
+        }
+        if (res != 0) return res;
+    }
+    return res;
+}
+
+// 0x801B203C
+// Casts the ray query q through the object list of a world: finds the world entry whose hash (+0x8)
+// equals `filter`, then runs the query's virtual test (vtable +0x14) against each active object of
+// that entry. A hit fills `hit` / `hit2` (hit entity, entry, object). For query types 5 and 6 the
+// closest hit (smallest depth at +0x18) is kept and the search continues over all objects.
+BOOL RayQueryCast(u8* q, void* world, u32 filter, u8* hit, u8* hit2) {
+    u8* w = (u8*)world;
+    if (w == NULL) return 0;
+    u8* entry = NULL;
+    s32 n = *(s32*)(w + 0x10);
+    for (s32 i = 0; i < n; i++) {
+        u8* e = *(u8**)(*(u8**)(w + 0xC) + i * 4);
+        if (e != NULL && filter == *(u32*)(e + 0x8)) {
+            entry = *(u8**)(*(u8**)(w + 0xC) + i * 4);
+            break;
+        }
+    }
+    if (entry == NULL || *(u8*)(entry + 0x1C) == 0) return 0;
+    BOOL result = 0;
+    if (q == NULL) return 0;
+    if ((u32)(*(s32*)(q + 0xC) - 5) <= 1u) {
+        *(f32*)(hit + 0x18) = 10000000.0f;
+    }
+    u32 count = *(u32*)(entry + 0x28);
+    u32 save[27] = { 0 };   // copy of the hit record while the next object is tested
+    for (u32 i = 0; i < count; i++) {
+        u8* obj;
+        if (i >= *(u32*)(entry + 0x28)) obj = NULL;
+        else obj = *(u8**)(*(u8**)(entry + 0x24) + i * 4);
+        if (obj == NULL || *(u8*)(obj + 0x38) == 0) continue;
+        if ((u32)(*(s32*)(q + 0xC) - 5) <= 1u) memcpy(save, hit, 0x6C);
+        if ((*(CastFn*)(*(u8**)q + 0x14))(q, hit, obj, hit2, 0, 0, 0) == 0) continue;
+        if ((u32)(*(s32*)(q + 0xC) - 5) <= 1u && *(f32*)(hit + 0x18) > *(f32*)&save[6]) {
+            memcpy(hit, save, 0x6C);   // not closer than the previous hit: restore it
+        }
+        result = 1;
+        *(s32*)(hit + 0x5C) = *(s32*)(*(u8**)(entry + 0x4) + 0x8);
+        *(u8**)(hit + 0x58) = q;
+        *(u8**)(hit + 0x60) = *(u8**)(entry + 0x4);
+        *(u8**)(hit + 0x64) = entry;
+        *(u8**)(hit + 0x68) = obj;
+        *(u8**)(hit2 + 0x5C) = NULL;
+        *(u8**)(hit2 + 0x58) = obj;
+        *(u8**)(hit2 + 0x60) = NULL;
+        *(u8**)(hit2 + 0x64) = NULL;
+        *(u8**)(hit2 + 0x68) = q;
+        s32 type = *(s32*)(q + 0xC);
+        if (type != 6 && type != 5) break;
+    }
+    return result;
+}
+
+// 0x801C10B4
+// Oriented-box overlap test (separating axis theorem, 15 axes). Arguments are the two boxes as
+// (centre vec3, half extents vec3, 3x3 axis matrix of floats, rows = box axes). Returns 1 when the
+// boxes overlap, 0 as soon as a separating axis is found.
+s32 OBBoxOverlapsOBBox(u8* arg0, u8* arg1, u8* arg2, u8* arg3, u8* arg4, u8* arg5) {
+    const f32* pa = (const f32*)arg0;  // centre A
+    const f32* ea = (const f32*)arg1;  // half extents A
+    const f32* ra = (const f32*)arg2;  // axes A
+    const f32* pb = (const f32*)arg3;  // centre B
+    const f32* eb = (const f32*)arg4;  // half extents B
+    const f32* rb = (const f32*)arg5;  // axes B
+
+    // cIJ = axisA_I . axisB_J, aIJ = |cIJ|, tAI / tBJ = centre offset projected on axis.
+    f32 c00 = ra[2] * rb[2] + (ra[0] * rb[0] + ra[1] * rb[1]);
+    f32 c01 = ra[2] * rb[5] + (ra[0] * rb[3] + ra[1] * rb[4]);
+    f32 c02 = ra[2] * rb[8] + (ra[0] * rb[6] + ra[1] * rb[7]);
+    f32 t0 = pb[0] - pa[0];
+    f32 t1 = pb[1] - pa[1];
+    f32 t2 = pb[2] - pa[2];
+    f32 a00 = fabsf(c00);
+    f32 a01 = fabsf(c01);
+    f32 a02 = fabsf(c02);
+    f32 ta0 = ra[2] * t2 + (ra[0] * t0 + ra[1] * t1);
+    if (fabsf(ta0) > a02 * eb[2] + (a00 * eb[0] + a01 * eb[1]) + ea[0]) return 0;
+
+    f32 c10 = ra[5] * rb[2] + (ra[3] * rb[0] + ra[4] * rb[1]);
+    f32 c11 = ra[5] * rb[5] + (ra[3] * rb[3] + ra[4] * rb[4]);
+    f32 c12 = ra[5] * rb[8] + (ra[3] * rb[6] + ra[4] * rb[7]);
+    f32 a10 = fabsf(c10);
+    f32 a11 = fabsf(c11);
+    f32 a12 = fabsf(c12);
+    f32 ta1 = ra[5] * t2 + (ra[3] * t0 + ra[4] * t1);
+    if (fabsf(ta1) > a12 * eb[2] + (a10 * eb[0] + a11 * eb[1]) + ea[1]) return 0;
+
+    f32 c20 = ra[8] * rb[2] + (ra[6] * rb[0] + ra[7] * rb[1]);
+    f32 c21 = ra[8] * rb[5] + (ra[6] * rb[3] + ra[7] * rb[4]);
+    f32 c22 = ra[8] * rb[8] + (ra[6] * rb[6] + ra[7] * rb[7]);
+    f32 a20 = fabsf(c20);
+    f32 a21 = fabsf(c21);
+    f32 a22 = fabsf(c22);
+    f32 ta2 = ra[8] * t2 + (ra[6] * t0 + ra[7] * t1);
+    if (fabsf(ta2) > a22 * eb[2] + (a20 * eb[0] + a21 * eb[1]) + ea[2]) return 0;
+
+    // Axes of B.
+    f32 tb0 = rb[2] * t2 + (rb[0] * t0 + rb[1] * t1);
+    if (fabsf(tb0) > a20 * ea[2] + (a00 * ea[0] + a10 * ea[1]) + eb[0]) return 0;
+    f32 tb1 = rb[5] * t2 + (rb[3] * t0 + rb[4] * t1);
+    if (fabsf(tb1) > a21 * ea[2] + (a01 * ea[0] + a11 * ea[1]) + eb[1]) return 0;
+    f32 tb2 = rb[8] * t2 + (rb[6] * t0 + rb[7] * t1);
+    if (fabsf(tb2) > a22 * ea[2] + (a02 * ea[0] + a12 * ea[1]) + eb[2]) return 0;
+
+    // Cross products of axes (A_I x B_J).
+    if (fabsf(ta2 * c10 - ta1 * c20) > (a20 * ea[1] + a10 * ea[2]) + (a02 * eb[1] + a01 * eb[2])) return 0;
+    if (fabsf(ta2 * c11 - ta1 * c21) > (a21 * ea[1] + a11 * ea[2]) + (a02 * eb[0] + a00 * eb[2])) return 0;
+    if (fabsf(ta2 * c12 - ta1 * c22) > (a22 * ea[1] + a12 * ea[2]) + (a01 * eb[0] + a00 * eb[1])) return 0;
+    if (fabsf(ta0 * c20 - ta2 * c00) > (a20 * ea[0] + a00 * ea[2]) + (a12 * eb[1] + a11 * eb[2])) return 0;
+    if (fabsf(ta0 * c21 - ta2 * c01) > (a21 * ea[0] + a01 * ea[2]) + (a12 * eb[0] + a10 * eb[2])) return 0;
+    if (fabsf(ta0 * c22 - ta2 * c02) > (a22 * ea[0] + a02 * ea[2]) + (a11 * eb[0] + a10 * eb[1])) return 0;
+    if (fabsf(ta1 * c00 - ta0 * c10) > (a10 * ea[0] + a00 * ea[1]) + (a22 * eb[1] + a21 * eb[2])) return 0;
+    if (fabsf(ta1 * c01 - ta0 * c11) > (a11 * ea[0] + a01 * ea[1]) + (a22 * eb[0] + a20 * eb[2])) return 0;
+    f32 lhs = fabsf(ta1 * c02 - ta0 * c12);
+    f32 rhs = (a12 * ea[0] + a02 * ea[1]) + (a21 * eb[0] + a20 * eb[1]);
+    return !(lhs > rhs);
+}
+
+// 0x801C19F4
+// Clips the ray c + d*t against the box centred at a with half extents b (via fn_801C1960 per axis
+// slab). Writes the number of hits (0..2) to *n, the hit points to pos (3 floats each) and their
+// ray parameters to dist.
+s32 RayVsAABBox(u8* a, u8* b, u8* c, u8* d, s32* n, f32* pos, f32* dist) {
+    f32 vx = *(f32*)(c + 0x0) - *(f32*)(a + 0x0);
+    f32 vy = *(f32*)(c + 0x4) - *(f32*)(a + 0x4);
+    f32 vz = *(f32*)(c + 0x8) - *(f32*)(a + 0x8);
+    f32 dx = *(f32*)(d + 0x0), dy = *(f32*)(d + 0x4), dz = *(f32*)(d + 0x8);
+    f32 tmin = lbl_805FFC70;
+    f32 tmax = lbl_805FFC74;
+    s32 ok = 0;
+    if (fn_801C1960(&tmin, &tmax, dx, -vx - *(f32*)(b + 0x0)) != 0 &&
+        fn_801C1960(&tmin, &tmax, -dx, vx - *(f32*)(b + 0x0)) != 0 &&
+        fn_801C1960(&tmin, &tmax, dy, -vy - *(f32*)(b + 0x4)) != 0 &&
+        fn_801C1960(&tmin, &tmax, -dy, vy - *(f32*)(b + 0x4)) != 0 &&
+        fn_801C1960(&tmin, &tmax, dz, -vz - *(f32*)(b + 0x8)) != 0 &&
+        fn_801C1960(&tmin, &tmax, -dz, vz - *(f32*)(b + 0x8)) != 0) {
+        ok = 1;
+    }
+    s32 hit = ok && (tmin != lbl_805FFC70 || tmax != lbl_805FFC74);
+    if (hit) {
+        if (tmin > lbl_805FFC70) {
+            if (tmax < lbl_805FFC74) {
+                *n = 2;
+                pos[0] = *(f32*)(c + 0x0) + dx * tmin;
+                pos[1] = *(f32*)(c + 0x4) + dy * tmin;
+                pos[2] = *(f32*)(c + 0x8) + dz * tmin;
+                pos[3] = *(f32*)(c + 0x0) + dx * tmax;
+                pos[4] = *(f32*)(c + 0x4) + dy * tmax;
+                pos[5] = *(f32*)(c + 0x8) + dz * tmax;
+                dist[0] = tmin;
+                dist[1] = tmax;
+            } else {
+                *n = 1;
+                pos[0] = *(f32*)(c + 0x0) + dx * tmin;
+                pos[1] = *(f32*)(c + 0x4) + dy * tmin;
+                pos[2] = *(f32*)(c + 0x8) + dz * tmin;
+                dist[0] = tmin;
+            }
+        } else if (tmax < lbl_805FFC74) {
+            *n = 1;
+            pos[0] = *(f32*)(c + 0x0) + dx * tmax;
+            pos[1] = *(f32*)(c + 0x4) + dy * tmax;
+            pos[2] = *(f32*)(c + 0x8) + dz * tmax;
+            dist[0] = tmax;
+        } else {
+            *n = 0;
+        }
+    } else {
+        *n = 0;
+    }
+    return hit;
+}
+
+// 0x801C26A8
+// Clips the ray d + e*t against an oriented box: a is the box centre, b the half extents, c the 3x3
+// rotation (rows at +0, +0xC, +0x18). The ray is brought into box space and clipped slab by slab.
+// Writes the number of hits (0..2) to *n, hit points to pos and ray parameters to dist.
+s32 RayVsOBBox(u8* a, u8* b, u8* c, u8* d, u8* e, s32* n, f32* pos, f32* dist) {
+    f32 mx = *(f32*)(d + 0x0) - *(f32*)(a + 0x0);
+    f32 my = *(f32*)(d + 0x4) - *(f32*)(a + 0x4);
+    f32 mz = *(f32*)(d + 0x8) - *(f32*)(a + 0x8);
+    f32 r00 = *(f32*)(c + 0x00), r01 = *(f32*)(c + 0x04), r02 = *(f32*)(c + 0x08);
+    f32 r10 = *(f32*)(c + 0x0C), r11 = *(f32*)(c + 0x10), r12 = *(f32*)(c + 0x14);
+    f32 r20 = *(f32*)(c + 0x18), r21 = *(f32*)(c + 0x1C), r22 = *(f32*)(c + 0x20);
+    f32 ex = *(f32*)(e + 0x0), ey = *(f32*)(e + 0x4), ez = *(f32*)(e + 0x8);
+    f32 lmx = mx * r00 + my * r01 + mz * r02;
+    f32 ldx = ex * r00 + ey * r01 + ez * r02;
+    f32 lmy = mx * r10 + my * r11 + mz * r12;
+    f32 ldy = ex * r10 + ey * r11 + ez * r12;
+    f32 lmz = mx * r20 + my * r21 + mz * r22;
+    f32 ldz = ex * r20 + ey * r21 + ez * r22;
+    f32 tmin = lbl_805FFC7C;
+    f32 tmax = lbl_805FFC78;
+    s32 ok = 0;
+    if (fn_801C1960(&tmin, &tmax, ldx, -lmx - *(f32*)(b + 0x0)) != 0 &&
+        fn_801C1960(&tmin, &tmax, -ldx, lmx - *(f32*)(b + 0x0)) != 0 &&
+        fn_801C1960(&tmin, &tmax, ldy, -lmy - *(f32*)(b + 0x4)) != 0 &&
+        fn_801C1960(&tmin, &tmax, -ldy, lmy - *(f32*)(b + 0x4)) != 0 &&
+        fn_801C1960(&tmin, &tmax, ldz, -lmz - *(f32*)(b + 0x8)) != 0 &&
+        fn_801C1960(&tmin, &tmax, -ldz, lmz - *(f32*)(b + 0x8)) != 0) {
+        ok = 1;
+    }
+    s32 hit = ok && (tmin != lbl_805FFC7C || tmax != lbl_805FFC78);
+    if (hit) {
+        if (tmin >= lbl_805FFC70) {
+            *n = 2;
+            pos[0] = *(f32*)(d + 0x0) + ex * tmin;
+            pos[1] = *(f32*)(d + 0x4) + ey * tmin;
+            pos[2] = *(f32*)(d + 0x8) + ez * tmin;
+            pos[3] = *(f32*)(d + 0x0) + ex * tmax;
+            pos[4] = *(f32*)(d + 0x4) + ey * tmax;
+            pos[5] = *(f32*)(d + 0x8) + ez * tmax;
+            dist[0] = tmin;
+            dist[1] = tmax;
+        } else {
+            *n = 1;
+            pos[0] = *(f32*)(d + 0x0) + ex * tmax;
+            pos[1] = *(f32*)(d + 0x4) + ey * tmax;
+            pos[2] = *(f32*)(d + 0x8) + ez * tmax;
+            dist[0] = tmax;
+        }
+    } else {
+        *n = 0;
+    }
+    return hit;
+}
+
+// 0x801C2C60
+// Ray/sphere test: sphere centre a, radius r; ray origin b, direction c. Writes the number of hits
+// (0..2, only roots with t <= 1 and a hit in front) to *n, optionally the hit points (pos) and ray
+// parameters (dist). Returns 1 if the ray hits.
+s32 RayVsSphere(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist) {
+    f32 mx = *(f32*)(b + 0x0) - *(f32*)(a + 0x0);
+    f32 my = *(f32*)(b + 0x4) - *(f32*)(a + 0x4);
+    f32 mz = *(f32*)(b + 0x8) - *(f32*)(a + 0x8);
+    f32 dx = *(f32*)(c + 0x0), dy = *(f32*)(c + 0x4), dz = *(f32*)(c + 0x8);
+    f32 A = dx * dx + dy * dy + dz * dz;
+    f32 B = mx * dx + my * dy + mz * dz;
+    f32 C = mx * mx + my * my + mz * mz - r * r;
+    f32 disc = B * B - A * C;
+    f32 zero = lbl_805FFC80;
+    if (disc < zero) {
+        *n = 0;
+        return 0;
+    }
+    if (disc > zero) {
+        f32 sq = sqrtf(disc);
+        f32 t0 = (-B - sq) * (lbl_805FFC98 / A);
+        f32 t1 = (-B + sq) * (lbl_805FFC98 / A);
+        if (t0 > lbl_805FFC98 || t1 < lbl_805FFC80) {
+            *n = 0;
+            return 0;
+        }
+        if (t0 >= lbl_805FFC80) {
+            if (t1 > lbl_805FFC98) {
+                *n = 1;
+                if (dist) dist[0] = t0;
+                if (pos) {
+                    pos[0] = *(f32*)(b + 0x0) + dx * t0;
+                    pos[1] = *(f32*)(b + 0x4) + dy * t0;
+                    pos[2] = *(f32*)(b + 0x8) + dz * t0;
+                }
+                return 1;
+            }
+            *n = 2;
+            if (dist) { dist[0] = t0; dist[1] = t1; }
+            if (pos) {
+                pos[0] = *(f32*)(b + 0x0) + dx * t0;
+                pos[1] = *(f32*)(b + 0x4) + dy * t0;
+                pos[2] = *(f32*)(b + 0x8) + dz * t0;
+                pos[3] = *(f32*)(b + 0x0) + dx * t1;
+                pos[4] = *(f32*)(b + 0x4) + dy * t1;
+                pos[5] = *(f32*)(b + 0x8) + dz * t1;
+            }
+            return 1;
+        }
+        *n = 1;
+        if (dist) dist[0] = t1;
+        if (pos) {
+            pos[0] = *(f32*)(b + 0x0) + dx * t1;
+            pos[1] = *(f32*)(b + 0x4) + dy * t1;
+            pos[2] = *(f32*)(b + 0x8) + dz * t1;
+        }
+        return 1;
+    }
+    // Tangent ray: single root.
+    if (A == zero) {
+        *n = 0;
+        return 0;
+    }
+    f32 t = -B / A;
+    if (zero <= t && t <= lbl_805FFC98) {
+        *n = 1;
+        if (dist) dist[0] = t;
+        if (pos) {
+            pos[0] = *(f32*)(b + 0x0) + dx * t;
+            pos[1] = *(f32*)(b + 0x4) + dy * t;
+            pos[2] = *(f32*)(b + 0x8) + dz * t;
+        }
+        return 1;
+    }
+    *n = 0;
+    return 0;
+}
+}

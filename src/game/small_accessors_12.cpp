@@ -3,11 +3,6 @@
 // pointers are 32-bit). Callers pass the object first, then the value(s).
 #include "types.h"
 
-// 0x8000B97C
-extern "C" void ScriptCtx_ClearResumeRequest(u8* a3) {
-    *(u32*)(a3 + 0x148) &= ~2u;
-}
-
 // 0x8001AFB4
 extern "C" void fn_8001AFB4(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x24) = a4;
@@ -68,11 +63,6 @@ extern "C" void fn_80052504(u8* a3) {
     *(s32*)(a3 + 0x14) = 0;
     *(u8*)(a3 + 0x18) = 1;
     *(u8*)(a3 + 0x19) = 0;
-}
-
-// 0x80054840
-extern "C" void ScalarCopy(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x0) = *(f32*)(a4 + 0x0);
 }
 
 // 0x800505B0

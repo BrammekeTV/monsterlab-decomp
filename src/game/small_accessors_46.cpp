@@ -164,12 +164,6 @@ extern "C" void fn_801DA8CC(void) {}
 // 0x801E28DC
 extern "C" void fn_801E28DC(void*, f32) {}
 
-// 0x801E9E4C
-extern "C" void InterpolateVector3Task_DefaultSetVector3Callback(void) {}
-
-// 0x801EA598
-extern "C" void InterpolateQuaternionTask_DefaultSetQuaternionCallback(void) {}
-
 // 0x801EFB44
 extern "C" void fn_801EFB44(void) {}
 
@@ -265,6 +259,3 @@ extern "C" void fn_8020F494(void) {}
 
 // 0x8020F560
 extern "C" void fn_8020F560(void) {}
-
-// 0x8021659C
-extern "C" void EffectOnHit(void*, void*) {}

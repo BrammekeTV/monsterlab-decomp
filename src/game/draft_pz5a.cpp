@@ -3,8 +3,6 @@
 #include "types.h"
 #include "revolution.h"
 
-struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
-
 extern "C++" void* gEventMgr;            // 0x805FB6C8
 extern "C" u8 sRendDLs[];              // 0x80401108 (display-list records, 0x94 bytes each)
 
@@ -28,9 +26,9 @@ s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                /
 void*  EntityHandle_Resolve(void* anim, s32 a);                             // 0x801B7198
 void   fn_801B7484(u8* self, u8* a, u8* b, s32 idx, f32* d, f32* e);  // 0x801B7484
 void   fn_801BF4B8(u8* node);                                      // 0x801BF4B8
-u8*    WaypointRef_GetRecord(u8* key);                                       // 0x801C6BCC
+
 void   fn_801CA7B0(u32 mode);                                      // 0x801CA7B0
-s32    fn_801E9678(void* list, void* handle);                      // 0x801E9678
+
 void*  NodePool_AllocItem(void* p);                                       // 0x801EB94C
 void*  World_FindEntityByHandle(s32 id);                                        // 0x801F4B6C
 void*  EventPost(s32 id, void* sender);                            // 0x801F3918
@@ -41,7 +39,6 @@ void   fn_801B1778(void* p, s32 a);                                // 0x801B1778
 void   Entity_PlayLoopingSound(u8* obj, void* a1, s32 a2, s32 a3);             // 0x801B6878
 void   Entity_StopLoopingSound(u8* p);                                         // 0x801B69F8
 
-extern ScriptFunc gScriptFuncs[];   // 0x80484230
 extern u8   gTexAddressTable[];         // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8   lbl_80348A10[];         // 0x80348A10 (0x20-byte records, s32 at +0)
 extern u32  gTexFormatTable;           // 0x80348AD0
@@ -65,37 +62,6 @@ extern u32  gFreeCallsLo;           // 0x805FB7DC
 static void GxBp(u32 v) {
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = v;
-}
-
-// 0x801B8474
-// Task update for a "play effect" event record (UI event block, byte +0x7F == 0x20). Fields of the
-// record: +0 u16 handle, +4 u32 anim id, +8 u8 key0, +9 u8 key1, +A u16 key2, +C s32 script index.
-// Looks up the anim object, runs the script callback gScriptFuncs[idx].fn(rec, anim, ev, entry)
-// when the key resolves and the index is not -1, then adds the handle to the anim's list at +0xFC.
-s32 PlayEffectTask_Update(u8* arg0) {
-    if (*(u8*)(arg0 + 0x7F) != 0x20) {
-        return 1;
-    }
-    u32 animId = *(u32*)(arg0 + 4);
-    u8* anim = (u8*)EntityHandle_Resolve(&animId, 0);
-    if (anim != NULL) {
-        u8 key[4];
-        key[0] = *(u8*)(arg0 + 8);
-        key[1] = *(u8*)(arg0 + 9);
-        *(u16*)(key + 2) = *(u16*)(arg0 + 0xA);
-        u8* rec = WaypointRef_GetRecord(key);
-        if (rec != NULL) {
-            s32 idx = *(s32*)(arg0 + 0xC);
-            if (idx != -1) {
-                ScriptFunc* ent = &gScriptFuncs[idx];
-                typedef void (*ScriptCb)(u8*, u8*, u8*, ScriptFunc*);
-                ((ScriptCb)ent->fn)(rec, anim, arg0, ent);
-            }
-        }
-        u16 handle = *(u16*)(arg0 + 0);
-        fn_801E9678(anim + 0xFC, &handle);
-    }
-    return 3;
 }
 
 // 0x801B5420
@@ -305,106 +271,6 @@ void fn_801B3C20(u8* arg0, u8* arg1) {
     gAllocCallsHi = 0;
     gFreeCallsLo = 0;
     gFreeCallsHi = 0;
-}
-
-// 0x801B19C4
-// Hit test between two named parts lists. a/b: +0xC array of record pointers, +0x10 count (u32),
-// record +8 holds its name hash; the chosen records have +0x1C (enabled byte), +0x20 flags (bit 1 =
-// write result), +0x24 part pointer array, +0x28 part count, +4 owner record whose +8 is an id.
-// Each enabled part (+0x38 byte != 0) of a is tested against each of b with the part's vfunc 0x14
-// (part, &hitA, other, &hitB, c, d, e). The 0x6C-byte hit record layout (outA/outB and locals):
-// +0..+0x18 seven f32 (+0x18 = distance), +0x1C..+0x3C nine f32, +0x50 s32, +0x54 s32 = 7,
-// +0x58 part, +0x5C owner id, +0x60 owner, +0x64 list record, +0x68 other part.
-// Returns 1 on the first pair that collides (results written to outA/outB), else 0.
-s32 PhysicsBodyListsCollide(u8* a, u32 hashA, u8* b, u32 hashB, u8* outA, u8* outB, s32 c, s32 d, u8 e) {
-    u8* ra = NULL;
-    for (u32 i = 0; i < *(u32*)(a + 0x10); i++) {
-        u8* rec = *(u8**)(*(u8**)(a + 0xC) + i * 4);
-        if (rec != NULL && hashA == *(u32*)(rec + 8)) {
-            ra = rec;
-            break;
-        }
-    }
-    if (ra == NULL || *(u8*)(ra + 0x1C) == 0) {
-        return 0;
-    }
-    u8* rb = NULL;
-    for (u32 i = 0; i < *(u32*)(b + 0x10); i++) {
-        u8* rec = *(u8**)(*(u8**)(b + 0xC) + i * 4);
-        if (rec != NULL && hashB == *(u32*)(rec + 8)) {
-            rb = rec;
-            break;
-        }
-    }
-    if (rb == NULL || ra == rb || *(u8*)(rb + 0x1C) == 0) {
-        return 0;
-    }
-    u32 countA = *(u32*)(ra + 0x28);
-    u32 countB = *(u32*)(rb + 0x28);
-    s32 hit = 0;
-    for (u32 ia = 0; ia < countA; ia++) {
-        u8* pa = ia >= *(u32*)(ra + 0x28) ? NULL : *(u8**)(*(u8**)(ra + 0x24) + ia * 4);
-        if (pa == NULL || *(u8*)(pa + 0x38) == 0) {
-            continue;
-        }
-        for (u32 ib = 0; ib < countB; ib++) {
-            u8* pb = ib >= *(u32*)(rb + 0x28) ? NULL : *(u8**)(*(u8**)(rb + 0x24) + ib * 4);
-            if (pb == NULL || *(u8*)(pb + 0x38) == 0) {
-                continue;
-            }
-            u32 hitA[0x6C / 4];
-            u32 hitB[0x6C / 4];
-            u8* hA = (u8*)hitA;
-            u8* hB = (u8*)hitB;
-            for (s32 k = 0; k <= 0x18; k += 4) {
-                *(f32*)(hA + k) = 0.0f;
-                *(f32*)(hB + k) = 0.0f;
-            }
-            for (s32 k = 0x1C; k <= 0x3C; k += 4) {
-                *(f32*)(hA + k) = 0.0f;
-                *(f32*)(hB + k) = 0.0f;
-            }
-            *(s32*)(hA + 0x50) = 0;
-            *(s32*)(hA + 0x54) = 7;
-            *(s32*)(hB + 0x50) = 0;
-            *(s32*)(hB + 0x54) = 7;
-            for (s32 k = 0x58; k <= 0x68; k += 4) {
-                *(s32*)(hA + k) = 0;
-                *(s32*)(hB + k) = 0;
-            }
-            typedef s32 (*TestFn)(u8*, u8*, u8*, u8*, s32, s32, u8);
-            TestFn test = *(TestFn*)(*(u8**)pa + 0x14);
-            if (test(pa, hA, pb, hB, c, d, e) == 0) {
-                continue;
-            }
-            if ((*(u32*)(ra + 0x20) & 2) && (hit == 0 || *(f32*)(hA + 0x18) < *(f32*)(outA + 0x18))) {
-                *(u32*)(outA + 0x5C) = *(u32*)(*(u8**)(rb + 4) + 8);
-                *(u8**)(outA + 0x58) = pa;
-                *(u8**)(outA + 0x60) = *(u8**)(rb + 4);
-                *(u8**)(outA + 0x64) = rb;
-                *(u8**)(outA + 0x68) = pb;
-                for (s32 k = 0; k <= 0x18; k += 4) {
-                    *(f32*)(outA + k) = *(f32*)(hA + k);
-                }
-            }
-            if ((*(u32*)(rb + 0x20) & 2) && (hit == 0 || *(f32*)(hB + 0x18) < *(f32*)(outB + 0x18))) {
-                *(u32*)(outB + 0x5C) = *(u32*)(*(u8**)(ra + 4) + 8);
-                *(u8**)(outB + 0x58) = pb;
-                *(u8**)(outB + 0x60) = *(u8**)(ra + 4);
-                *(u8**)(outB + 0x64) = ra;
-                *(u8**)(outB + 0x68) = pa;
-                for (s32 k = 0; k <= 0x18; k += 4) {
-                    *(f32*)(outB + k) = *(f32*)(hB + k);
-                }
-            }
-            hit = 1;
-            break;
-        }
-        if (hit != 0) {
-            break;
-        }
-    }
-    return hit;
 }
 
 // Builds a pad bit mask for one 16-button group starting at button index b: for each of the 14

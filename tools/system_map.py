@@ -85,9 +85,18 @@ RULES = [   # (system, regex on the function name), first match wins
     ('ui_image', r'^UIImage'), ('ui_slideshow', r'^UISlideshow'), ('ui_particle', r'^UIParticleEffect'),
     ('ui_animplayer', r'^UIAnimPlayer'), ('ui_entity', r'^UIEntity'), ('ui_model', r'^UIModel'), ('ui_graphic', r'^UIGraphic'),
     ('ui', r'^(UI|U[A-Z]|Hud|Screen|Font|Menu|Widget|Popup)'),
+    ('f_castlesaw', r'^(Buzzsaw|PlaceSaw)'), ('f_camera', r'^(CIFixed|CITrack|CIDirection|CIDynamic|OffsetCamera|FollowCamera|EntityCamera)'),
+    ('f_rumble', r'^(Rumble|StartRumble|TimedRumble|PauseRumble|IsRumbling)'),
+    ('f_collision', r'^(RayVs|OBBox|BoxBox|PointVs|SphereGraph|CollisionShape|RayQuery|RayHit|PhysicsBod)'),
+    ('f_effects', r'^(Effect|ParticleEffect|SpawnEffect)'), ('f_tasks', r'^([A-Za-z0-9]*Task(_|$|List)|(Shader|Mesh)[A-Za-z]*OverlayAlpha)'),
+    ('f_scripting', r'^(Script[A-Z_]|RegisterScriptFunc)'), ('f_vecmath', r'^Scalar'),
+    ('f_render', r'^(Video(GX|Is|Get|Mode)|ColorTable|ColorRgb|ColorHsv|Fog|Palette|Frustum|YuyvRow|LightFog|PassState)'),
+    ('f_model', r'^RenderObject'), ('f_entity', r'^Entity[A-Z]'), ('f_flow', r'^GameFlow'), ('f_memory', r'^(Heap|NodePool|FixedPool)'),
 ]
 NAME_ONLY = {s for s, _ in RULES if s.startswith(('ui_', 'f_'))}   # per-class UI files: by name only, no neighbour inheritance
 FILES = {   # system -> destination file (existing system files are reused)
+    'f_rumble': 'src/engine/rumble.cpp', 'f_effects': 'src/engine/effects.cpp', 'f_tasks': 'src/game/tasks.cpp',
+    'f_scripting': 'src/game/scripting.cpp', 'f_flow': 'src/game/game_flow.cpp', 'f_netplay': 'src/game/netplay.cpp',
     'f_render': 'src/engine/render.cpp', 'f_movie': 'src/engine/movie.cpp', 'f_screenfx': 'src/engine/screenfx.cpp',
     'f_gesture': 'src/game/gestures.cpp', 'f_homemenu': 'src/game/homemenu.cpp', 'f_dvd': 'src/engine/dvdstream.cpp',
     'f_text': 'src/game/stringtable.cpp', 'f_memory': 'src/engine/memory.cpp', 'f_model': 'src/engine/model.cpp',
@@ -159,7 +168,9 @@ FILES = {   # system -> destination file (existing system files are reused)
 
 
 # Named functions without a name rule, by address: the script commands live together in one stretch of the original code.
-ADDR_RULES = [('f_script_api', 0x800E4000, 0x80114000)]
+ADDR_RULES = [('f_script_api', 0x800E4000, 0x80114000), ('f_lightningtower', 0x80018000, 0x80020000),
+              ('conversation', 0x80050000, 0x80058000), ('f_experiment', 0x8006C000, 0x80078000),
+              ('f_netplay', 0x80130000, 0x8014C000)]
 
 
 def label(name):

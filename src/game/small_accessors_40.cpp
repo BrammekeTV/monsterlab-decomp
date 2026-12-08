@@ -4,16 +4,12 @@
 
 extern "C" s32  PartGetMaxHealth(u8*);
 
-extern "C" void WeldLightingSetBrokenGunPreset(u8*);
-
 extern u8* gBugCatching;
 extern f32 lbl_805FCAAC;
 extern s32 lbl_805FAFD8;
 extern u8* lbl_805FAFE8;
 
-extern void* gActiveConversation;
 extern u8 lbl_805FB0E3;
-extern u8 lbl_805FB0E4;
 
 extern u8* gGameDb;
 extern "C" u8 sSirHeader[];
@@ -23,7 +19,6 @@ extern u8 lbl_805FB290;
 extern u8 lbl_805FB291;
 
 extern u8 lbl_805FB41C;
-extern s32 gCurrentScreenHash;
 
 // 0x80020068
 extern "C" f32 RemoteInputShake(u8* a3) { return *(f32*)(a3 + 0xC); }
@@ -84,27 +79,11 @@ extern "C" s32 CharacterGetPartMaxHealth(u8* a3, s32 a4) {
     return PartGetMaxHealth(part);
 }
 
-// 0x80050F1C
-extern "C" s32 GetTalkingToCharacterEntity(void) { return (s32)gActiveConversation; }
-
 // 0x8005191C
 extern "C" u32 IsConversationPopupVisible(void) { return lbl_805FB0E3; }
 
-// 0x80051EB8
-extern "C" void SetConversationReady(s32 a3) { lbl_805FB0E4 = a3 != 0; }
-
 // 0x80052384
 extern "C" void GameDbRestorePointer(void) { gGameDb = *(u8**)(sSirHeader + 0xDC8); }
-
-// 0x80055D64
-extern "C" void RayQuerySetStart(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x3C) = *(f32*)a4;
-    *(f32*)(a3 + 0x40) = *(f32*)(a4 + 4);
-    *(f32*)(a3 + 0x44) = *(f32*)(a4 + 8);
-}
-
-// 0x80077CEC
-extern "C" void StartBrokenGunLightingEffect(u8* a3) { WeldLightingSetBrokenGunPreset(*(u8**)(a3 + 0x10)); }
 
 // Path.
 // 0x800D56E0
@@ -138,6 +117,3 @@ extern "C" u32 IngredientSelection_IsErrorTransition(void) { return lbl_805FB291
 
 // 0x801409FC
 extern "C" u32 MatchupIsActive(void) { return lbl_805FB41C; }
-
-// 0x80140B58
-extern "C" s32 AlertGetLastError(void) { return gCurrentScreenHash; }

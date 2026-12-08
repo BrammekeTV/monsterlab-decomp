@@ -1,0 +1,559 @@
+#include "types.h"
+#include <string.h>
+#include <math.h>
+#include <stddef.h>
+#include <stdint.h>
+#include "game/node_ref.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include "revolution.h"
+#include "engine/math.h"
+#include "engine/view.h"
+#include "game/character.h"
+#include "game/part.h"
+#include "engine/rend.h"  // gRendMem (C++ linkage, defined in rend_init.cpp)
+extern "C" {
+#include "game/script_callbacks.h"
+}
+
+extern "C" {
+extern f32  lbl_805FFCB0;       // 0x805FFCB0 (0.0f)
+
+extern f32  lbl_805FFCB4;       // 0x805FFCB4 (1.0f)
+
+void        EffectHandlePool_Free(u8* p, s32 h);                                          // 0x801609CC
+
+void        fn_801C9178(u8* a, u8* b);                                          // 0x801C9178
+
+void        EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                                   // 0x801D0B48
+
+void        NodePool_FreeItem(void* list, void* item);                                // 0x801EBA20
+
+extern s32 gEffectHandlePool;            // 0x8040E260
+
+extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
+
+extern const u32 gEmitterIdHash[];         // 0x803881B4 (emitter id -> emitter hash)
+
+
+void* fn_801EBD2C(void* node);                                     // 0x801EBD2C
+
+void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    // 0x801CEC68
+
+extern s32 lbl_805FB718;  // 0x805FB718
+
+int    SysSprintf(char* buf, const char* fmt, ...);              // 0x80142EFC
+
+u8* ParticleEffect_Init(u8* fx, u8* desc, const f32* pos, u8* mgr);   // 0x801C7B20
+
+const char* FormatHashString(u32 hash);                               // 0x801EB708 (hash -> name for logs)
+
+void*  NodePool_AllocItem(void* p);                                     // 0x801EB94C
+
+BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner);  // 0x801C81D8
+
+// Builds the emitter basis for direction d (xyz, normalized here) with the reference axis +Z
+// (+Y when d is nearly parallel to Z), and returns the offset  right*c0 + d*c1 + up*c2.
+static Vec3 EmitterOffset(const f32* d, f32 c0, f32 c1, f32 c2) {
+    Vec3 dn = Vec3Normalized(Vec3{ d[0], d[1], d[2] });
+    Vec3 ref = { 0.0f, 0.0f, 1.0f };
+    f32 dot = ref.x * dn.x + ref.y * dn.y + ref.z * dn.z;
+    f32 dev = (f32)fabs((f64)dot) - 1.0f;
+    if (dev > -0.0001f && dev < 0.0001f) ref = Vec3{ 0.0f, 1.0f, 0.0f };
+    Vec3 r = { dn.y * ref.z - dn.z * ref.y, dn.z * ref.x - dn.x * ref.z, dn.x * ref.y - dn.y * ref.x };
+    Vec3 u = { r.y * dn.z - r.z * dn.y, r.z * dn.x - r.x * dn.z, r.x * dn.y - r.y * dn.x };
+    Vec3 o;
+    o.x = 0.0f + (u.x * c2 + (r.x * c0 + dn.x * c1));
+    o.y = 0.0f + (u.y * c2 + (r.y * c0 + dn.y * c1));
+    o.z = 0.0f + (u.z * c2 + (r.z * c0 + dn.z * c1));
+    return o;
+}
+
+// Flushes one pending slot of obj: when the flag halfword at p+valOff+4 is set, moves the
+// value into the 0x380 free list (low 5 bits) and clears the flag.
+static void RobotEvolution_FlushSlot(u8* obj, u8* p, s32 valOff) {
+    if (*(s16*)(p + valOff + 0x4) == 0) {
+        return;
+    }
+    s32 v = *(s32*)(p + valOff) + 0x20;
+    *(s32*)(p + valOff) = v;
+    *(s16*)(p + valOff + 0x4) = 0;
+    *(s16*)(p + valOff + 0x6) = (s16)*(s32*)(obj + 0x380);
+    *(s32*)(obj + 0x380) = v & 0x1F;
+}
+}
+
+extern "C" {
+// 0x800523B8
+// Returns the emitter hash for effect id `effect`. Limbs 2 and 3 use a per-effect pair of hashes
+// (effects 0x1E..0x26, limb 3 gets the second one); other limbs index the emitter table.
+u32 EffectEmitter(void* db, s32 effect, s32 limb) {
+    (void)db;
+    if (limb != 3 && limb != 2) {
+        if (effect == -1 || effect >= 0x28) return 0;
+        return gEmitterIdHash[effect];
+    }
+    switch ((u32)(effect - 0x1E)) {
+    case 0: return limb != 3 ? 0xCE4CC037u : 0x163C6F3Eu;
+    case 1:
+    case 7:
+    case 8: return limb != 3 ? 0xFBDEF319u : 0xF913A97Bu;
+    case 2: return limb != 3 ? 0xD55155FFu : 0x16DBEE1Fu;
+    case 3: return limb != 3 ? 0xC0F0855Fu : 0x1C85365Du;
+    case 4: return limb != 3 ? 0x21EC130Fu : 0xA7D952F2u;
+    case 5: return limb != 3 ? 0xBACCDB01u : 0x1972162Fu;
+    case 6: return limb != 3 ? 0x0C9C52B7u : 0xCF16E957u;
+    default: return 0;
+    }
+}
+
+// 0x8016056C
+// Looks up a handle in a 32-slot table (0x1C-byte entries, slot = handle & 0x1F, entry word 0 must
+// equal the handle). For a type-1 entry, copies the 3 floats of v to +0x10 and sets the dirty flag
+// +0xC when they differ. Returns the entry or NULL.
+u8* EffectHandlePool_Find(u8* table, s32 handle, f32* v) {
+    u8* e;
+    if (handle == 0) {
+        e = NULL;
+    } else {
+        e = table + ((u32)handle & 0x1F) * 0x1C;
+        if (*(u32*)e != (u32)handle) {
+            e = NULL;
+        }
+    }
+    if (e == NULL) return e;
+    if (*(s16*)(e + 0x4) != 1) return e;
+    if (*(f32*)(e + 0x10) == v[0] && *(f32*)(e + 0x14) == v[1] && *(f32*)(e + 0x18) == v[2]) {
+        return e;
+    }
+    f32 x = v[0];
+    f32 y = v[1];
+    f32 z = v[2];
+    *(f32*)(e + 0x10) = x;
+    *(f32*)(e + 0x14) = y;
+    *(f32*)(e + 0x18) = z;
+    *(s32*)(e + 0xC) = 1;
+    return e;
+}
+
+// 0x80160A28
+// Flushes the four pending slots of each of the 8 entries (stride 0x70) of arg0.
+// Returns arg0 unchanged.
+u8* EffectHandlePool_FreeAll(u8* arg0) {
+    u8* p = arg0;
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        RobotEvolution_FlushSlot(arg0, p, 0x00);
+        RobotEvolution_FlushSlot(arg0, p, 0x1C);
+        RobotEvolution_FlushSlot(arg0, p, 0x38);
+        RobotEvolution_FlushSlot(arg0, p, 0x54);
+        p += 0x70;
+    }
+    return arg0;
+}
+}
+
+// The next two hand the object a vtable-like entry at +0x78 or +0x7C of the first word of a4.
+// 0x801C3E7C
+extern "C" void EffectTable_FreeTrail(s32 a3, u8* a4) {
+    u8* t = *(u8**)a4;
+    NodePool_FreeItem(*(u8**)(t + 0x78), a4);
+}
+
+// 0x801C3E88
+extern "C" void EffectTable_FreeBeam(s32 a3, u8* a4) {
+    u8* t = *(u8**)a4;
+    NodePool_FreeItem(*(u8**)(t + 0x7C), a4);
+}
+
+// 0x801C3E94
+// Sets bits 0x2 and 0x8 of the word at +0x4 of a4.
+extern "C" void EffectTable_StopTrail(s32 a3, u8* a4) {
+    (void)a3;
+    *(u32*)(a4 + 0x4) |= 0xAu;
+}
+
+extern "C" {
+// 0x801C42A8
+void EffectTrail_Restart(u8* arg0) {
+    if (!(*(s32*)(arg0 + 0x4) & 1)) {
+        memset(arg0 + 0xC, 0, 0x300);
+        memset(arg0 + 0x30C, 0, 0x80);
+        *(s32*)(arg0 + 0x8) = 0;
+        *(s32*)(arg0 + 0x4) = *(s32*)(arg0 + 0x4) | 0x80;
+    }
+    *(f32*)(arg0 + 0x390) = lbl_805FFCB0;
+    *(s32*)(arg0 + 0x4) = (*(s32*)(arg0 + 0x4) | 1) & ~2;
+    *(f32*)(arg0 + 0x394) = lbl_805FFCB4;
+    *(s32*)(arg0 + 0x39C) = 0;
+}
+
+// 0x801C5AAC
+// Initializes an animation channel record from its source definition.
+void EffectBeam_Init(u8* arg0, u8* arg1) {
+    f32 zero = lbl_805FFCB0;
+    f32 one = lbl_805FFCB4;
+    *(s32*)(arg0 + 0x4) = 0;
+    *(u8**)(arg0 + 0x0) = arg1;
+    *(f32*)(arg0 + 0x8) = zero;
+    *(f32*)(arg0 + 0xC) = zero;
+    *(u32*)(arg0 + 0x10) = *(u32*)(arg1 + 0x4);
+    *(f32*)(arg0 + 0x20) = zero;
+    *(f32*)(arg0 + 0x24) = one;
+    *(u32*)(arg0 + 0x28) = *(u32*)(arg1 + 0x4);
+    *(f32*)(arg0 + 0x38) = one;
+    *(f32*)(arg0 + 0x3C) = zero;
+    u32 w = *(u32*)(arg1 + 0x4) & 0xFFFFFF;
+    *(f32*)(arg0 + 0x50) = one;
+    *(u32*)(arg0 + 0x40) = w;
+    *(f32*)(arg0 + 0x54) = one;
+    *(u32*)(arg0 + 0x58) = *(u32*)(arg1 + 0x4) & 0xFFFFFF;
+}
+}
+
+// 0x801C5C60
+// Sets bit 0x1 and clears bit 0x2 of the flags at +0x4.
+extern "C" void EffectBeam_Start(u8* a3) {
+    u32 flags = *(u32*)(a3 + 0x4);
+    flags |= 0x1u;
+    flags &= ~0x2u;
+    *(u32*)(a3 + 0x4) = flags;
+}
+
+extern "C" {
+// Copies two float triples into the object (both current and target slots).
+// 0x801C5C74
+void EffectBeam_SetEndpoints(u8* obj, f32* a, f32* b) {
+    *(f32*)(obj + 0x44) = a[0];
+    *(f32*)(obj + 0x14) = a[0];
+    *(f32*)(obj + 0x48) = a[1];
+    *(f32*)(obj + 0x18) = a[1];
+    *(f32*)(obj + 0x4C) = a[2];
+    *(f32*)(obj + 0x1C) = a[2];
+    *(f32*)(obj + 0x5C) = b[0];
+    *(f32*)(obj + 0x2C) = b[0];
+    *(f32*)(obj + 0x60) = b[1];
+    *(f32*)(obj + 0x30) = b[1];
+    *(f32*)(obj + 0x64) = b[2];
+    *(f32*)(obj + 0x34) = b[2];
+}
+
+// 0x801C7E9C
+// Detaches an effect item from its manager: removes all part nodes, unlinks it, and frees its group when empty.
+void EffectItem_Detach(u8* item, u8* mgr) {
+    *(s32*)(item + 0x74) = 0;
+    u8* list = *(u8**)(item + 0x60);
+    u8* first = *(u8**)list;
+    u8* cur;
+    if (first != NULL) {
+        cur = first + 8;
+    } else {
+        cur = NULL;
+    }
+    for (;;) {
+        list = *(u8**)(item + 0x60);
+        first = *(u8**)list;
+        u8* head = (first == NULL) ? NULL : first + 8;
+        if (head == NULL) break;
+        u8* next = *(u8**)(cur - 4);
+        u8* nextItem = (next != NULL) ? next + 8 : NULL;
+        EffectOwner_ReleaseList(item, cur, mgr);
+        cur = nextItem;
+    }
+    fn_801C9178(*(u8**)(mgr + 0x10), list);
+    u8* owner = *(u8**)(mgr + 0x18);
+    *(s32*)(mgr + 0x4) = *(s32*)(mgr + 0x4) - 1;
+    u8* ownerFirst = *(u8**)(owner + 0x14);
+    if (ownerFirst != NULL) {
+        NodePool_FreeItem(owner, item);
+        u8* group = *(u8**)(item + 0x68);
+        if (group != NULL) {
+            *(s32*)(group + 0x10) = *(s32*)(group + 0x10) - 1;
+            **(s32**)(item + 0x6c) = 0;
+            *(u8**)(item + 0x6c) = NULL;
+            u8* g = *(u8**)(item + 0x68);
+            if (*(s32*)(g + 0x10) == 0 && *(u8*)(g + 0x8) == 0) {
+                u8* e = g;
+                for (s32 i = 0; i < *(s32*)(g + 0xc); i++) {
+                    u8* part = *(u8**)(e + 0x14);
+                    if (part != NULL && ((*(u32*)(*(u8**)(part + 0x5c) + 0x1a8) >> 8) & 1)) {
+                        EffectItem_Detach(part, mgr);
+                    }
+                    e += 4;
+                }
+                if (*(u8*)(g + 0x8) == 0) {
+                    s32* slot = *(s32**)(g + 0x0);
+                    if (slot != NULL) {
+                        *slot = 0;
+                        *(u8**)(g + 0x0) = NULL;
+                    }
+                    e = g;
+                    for (s32 i = 0; i < *(s32*)(g + 0xc); i++) {
+                        u8* part = *(u8**)(e + 0x14);
+                        if (part != NULL) {
+                            *(s32*)(part + 0x68) = 0;
+                        }
+                        e += 4;
+                    }
+                    e = g;
+                    *(u8*)(g + 0x8) = 1;
+                    for (s32 i = 0; i < *(s32*)(g + 0xc); i++) {
+                        u32* part = *(u32**)(e + 0x14);
+                        if (part != NULL) {
+                            *part |= 4;
+                        }
+                        e += 4;
+                    }
+                    NodePool_FreeItem(*(u8**)(mgr + 0xc), g);
+                    *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
+                }
+            }
+        }
+    }
+    if (*(s32*)(item + 0x78) != 0) {
+        EffectHandlePool_Free((u8*)&gEffectHandlePool, *(s32*)(item + 0x78));
+        *(s32*)(item + 0x78) = 0;
+    }
+}
+
+// 0x801C80E0
+// Looks up the effect record with id `effect` in the manager's effect table (manager +0x1C ->
+// table +0x10, count +0xC, 0xEC bytes per record, id in the first word; binary search when the
+// table byte +0x14 says it is sorted, else linear) and spawns it at pos. Does nothing when the
+// id is not found. (The asm returns SpawnEffectAtPos' pointer, or 0; declared void like its callers.)
+s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner) {
+    if (effect == 0) return 0;
+    u8* db = *(u8**)((u8*)fxMgr + 0x1C);
+    s32 count = *(s32*)(db + 0xC);
+    s32 found;
+    if (*(u8*)(db + 0x14) != 0) {
+        s32 lo = -1;
+        s32 hi = count;
+        while (hi - lo > 1) {
+            s32 mid = (hi + lo) / 2;
+            u32 key = *(u32*)(*(u8**)(db + 0x10) + mid * 0xEC);
+            if (effect <= key) hi = mid;
+            if (effect > key) lo = mid;
+        }
+        // The original reads the record at `hi` even when hi == count; that is guarded here.
+        if (hi < count && effect == *(u32*)(*(u8**)(db + 0x10) + hi * 0xEC)) found = hi;
+        else found = -1;
+    } else {
+        found = -1;
+        for (s32 i = 0; i < count; i++) {
+            if (effect == *(u32*)(*(u8**)(db + 0x10) + i * 0xEC)) {
+                found = i;
+                break;
+            }
+        }
+    }
+    u8* rec = NULL;
+    if (found >= 0) rec = *(u8**)(db + 0x10) + found * 0xEC;
+    if (rec == NULL) return 0;
+    return SpawnEffectAtPos((u8*)fxMgr, (u8*)rec, pos, owner);
+}
+
+// 0x801C81D8
+// Spawns an effect (a record with a count at +4 and 0x1C-byte emitter entries from +0xC) in the effect
+// manager. Fails (0) when the pool limit would be exceeded. Each emitter entry gets its effect object
+// (initialised by ParticleEffect_Init at pos); infinite-life emitters without an owner are refused with a log
+// message. owner, when given, receives the new effect record. Returns 1 on success.
+BOOL SpawnEffectAtPos(u8* mgr, u8* effect, const f32* pos, u8** owner) {
+    if (effect == NULL) return 0;
+    if (*(s32*)(mgr + 4) + *(s32*)(effect + 4) > **(s32**)(mgr + 0x18)) return 0;
+
+    *(s32*)(mgr + 0) += 1;
+    u8* node = (u8*)NodePool_AllocItem(*(void**)(mgr + 0xC));
+    if (node == NULL) {
+        *(s32*)(mgr + 0) -= 1;
+        return 0;
+    }
+    *(u8**)(node + 4) = effect;
+    s32 count = *(s32*)(effect + 4);
+    *(s32*)(node + 0xC) = count;
+    *(s32*)(node + 0x10) = count;
+    *(u8*)(node + 8) = 0;
+    *(u8***)(node + 0) = owner;
+
+    for (s32 i = 0; i < *(s32*)(effect + 4); i++) {
+        u8* desc = *(u8**)(effect + i * 0x1C + 0xC);
+        f32 life = *(f32*)(desc + 0x184);
+        if (!(life >= 0.0f) && owner == NULL) {
+            char buf[0x230];
+            SysSprintf(buf, "EmitterDesc error: %s : attempting to add infinite life emitter without an owner.",
+                       FormatHashString(*(u32*)(desc + 4)));
+            *(u8**)(node + 0x14 + i * 4) = NULL;
+        } else {
+            u8* fx = NULL;
+            u8* pool = *(u8**)(mgr + 0x18);
+            if (*(s32*)(mgr + 4) < *(s32*)pool) {
+                fx = (u8*)NodePool_AllocItem(pool);
+                if (fx != NULL) {
+                    ParticleEffect_Init(fx, desc, pos, mgr);
+                    *(u32*)fx |= 2;
+                }
+            }
+            *(u8**)(node + 0x14 + i * 4) = fx;
+            if (fx != NULL) {
+                *(u8**)(fx + 0x68) = node;
+                *(u8**)(*(u8**)(node + 0x14 + i * 4) + 0x6C) = node + 0x14 + i * 4;
+                *(u8**)(*(u8**)(node + 0x14 + i * 4) + 0x70) = effect + 0xC + i * 0x1C;
+            }
+        }
+    }
+    if (owner != NULL) *owner = node;
+    return 1;
+}
+
+// 0x801C83AC
+// Removes an effect group (item) from the effect manager once none of its members are alive:
+// notifies each member, unlinks it, clears the members' back references and drops the group.
+void ParticleEffectMgr_ReleaseGroup(u8* mgr, u8* item) {
+    if (item == NULL) return;
+    for (s32 i = 0; i < *(s32*)(item + 0xC); i++) {
+        u8* m = *(u8**)(item + 0x14 + i * 4);
+        if (m != NULL) EffectItem_Detach(m, mgr);
+    }
+    if (*(u8*)(item + 0x8) != 0) return;
+    s32* link = *(s32**)(item + 0x0);
+    if (link != NULL) {
+        *link = 0;
+        *(s32**)(item + 0x0) = NULL;
+    }
+    for (s32 i = 0; i < *(s32*)(item + 0xC); i++) {
+        u8* m = *(u8**)(item + 0x14 + i * 4);
+        if (m != NULL) *(s32*)(m + 0x68) = 0;
+    }
+    NodePool_FreeItem(*(void**)(mgr + 0xC), item);
+    *(s32*)(mgr + 0x0) = *(s32*)(mgr + 0x0) - 1;
+}
+
+// 0x801C85F0
+// Spawns count particle effects along the segment obj+0x10 -> obj+0x20 (xyz + a 4th "w"
+// channel), optionally offset by the emitter's local-space offsets in its config (+0x3C..+0x48).
+// The count is re-derived from the segment length when the step would be too long.
+void ParticleEffect_SpawnAlongSegment(u8* obj, s32 count, void* fxMgr) {
+    u8* cfg = *(u8**)(obj + 0x5C);
+    f32 inv = 1.0f / (f32)count;
+    f32 pos[4] = { *(f32*)(obj + 0x10), *(f32*)(obj + 0x14), *(f32*)(obj + 0x18), *(f32*)(obj + 0x1C) };
+    f32 step[4];
+    for (s32 i = 0; i < 4; i++) step[i] = (*(f32*)(obj + 0x20 + i * 4) - *(f32*)(obj + 0x10 + i * 4)) * inv;
+
+    s32 noOffset = 0;
+    if (*(f32*)(cfg + 0x3C) <= 0.0001f && *(f32*)(cfg + 0x3C) >= -0.0001f &&
+        *(f32*)(cfg + 0x40) <= 0.0001f && *(f32*)(cfg + 0x40) >= -0.0001f &&
+        *(f32*)(cfg + 0x44) <= 0.0001f && *(f32*)(cfg + 0x44) >= -0.0001f &&
+        *(f32*)(cfg + 0x48) <= 0.0001f && *(f32*)(cfg + 0x48) >= -0.0001f) {
+        noOffset = 1;
+    }
+    if (!noOffset) {
+        f32 c0 = *(f32*)(cfg + 0x3C);
+        f32 c1 = *(f32*)(cfg + 0x40);
+        f32 c2 = *(f32*)(cfg + 0x44);
+        f32 cw = *(f32*)(cfg + 0x48);
+        // end point offset along the +0x40 direction
+        Vec3 oe = EmitterOffset((f32*)(obj + 0x40), c0, c1, c2);
+        f32 end[4] = { oe.x + *(f32*)(obj + 0x20), oe.y + *(f32*)(obj + 0x24),
+                       oe.z + *(f32*)(obj + 0x28), cw + *(f32*)(obj + 0x2C) };
+        // start point offset along the +0x30 direction
+        Vec3 os = EmitterOffset((f32*)(obj + 0x30), c0, c1, c2);
+        pos[0] = os.x + *(f32*)(obj + 0x10);
+        pos[1] = os.y + *(f32*)(obj + 0x14);
+        pos[2] = os.z + *(f32*)(obj + 0x18);
+        pos[3] = cw + *(f32*)(obj + 0x1C);
+        f32 inv2 = 1.0f / (f32)count;
+        step[0] = (end[0] - pos[0]) * inv2;
+        step[1] = (end[1] - pos[1]) * inv2;
+        step[2] = (end[2] - pos[2]) * inv2;
+        step[3] = (end[3] - pos[3]) * inv2;
+    }
+
+    cfg = *(u8**)(obj + 0x5C);
+    if (step[2] * step[2] + (step[0] * step[0] + step[1] * step[1]) > *(f32*)(cfg + 0x1D0)) {
+        f32 dx = *(f32*)(obj + 0x20) - *(f32*)(obj + 0x10);
+        f32 dy = *(f32*)(obj + 0x24) - *(f32*)(obj + 0x14);
+        f32 dz = *(f32*)(obj + 0x28) - *(f32*)(obj + 0x18);
+        f32 dw = *(f32*)(obj + 0x2C) - *(f32*)(obj + 0x1C);
+        f32 l2 = dz * dz + (dx * dx + dy * dy);
+        f32 len = 0.0f;
+        if (l2 > 0.0f) len = sqrtf(l2);  // original: frsqrte with two Newton steps
+        count = (s32)(len / *(f32*)(cfg + 0x1CC));
+        f32 inv3 = 1.0f / (f32)count;
+        step[0] = dx * inv3;
+        step[1] = dy * inv3;
+        step[2] = dz * inv3;
+        step[3] = dw * inv3;
+    }
+
+    f32 sx = step[0], sy = step[1], sz = step[2], sw = step[3];
+    for (s32 i = 0; i < count; i++) {
+        void* item = fn_801EBD2C(*(void**)(obj + 0x60));
+        if (item == NULL) {
+            s32 c = lbl_805FB718;
+            lbl_805FB718 = c + 1;
+            if (c % 100 == 0) lbl_805FB718 = 0;
+            return;
+        }
+        lbl_805FB718 = 0;
+        Particle_InitFromEmitter(item, obj, pos, fxMgr);
+        *(s32*)(obj + 0x64) += 1;
+        pos[0] = pos[0] + sx;
+        pos[1] = pos[1] + sy;
+        pos[2] = pos[2] + sz;
+        pos[3] = pos[3] + sw;
+    }
+}
+
+// 0x801C9D74
+// Detaches every effect item in the manager's list (+0x18 owner, first node at +0x14).
+void ParticleEffectMgr_DetachAll(u8* mgr) {
+    u8* first = *(u8**)(*(u8**)(mgr + 0x18) + 0x14);
+    u8* cur;
+    if (first != NULL) {
+        cur = first + 8;
+    } else {
+        cur = NULL;
+    }
+    while (cur != NULL) {
+        u8* next = *(u8**)(cur - 4);
+        u8* nextItem;
+        if (next != NULL) {
+            nextItem = next + 8;
+        } else {
+            nextItem = NULL;
+        }
+        EffectItem_Detach(cur, mgr);
+        cur = nextItem;
+    }
+}
+
+// 0x801ED130
+// Frees the effect item in each of the 8 slots of every 0xC8-byte row, clearing the slot fields.
+void EffectRows_FreeAllItems(u8* p) {
+    s32 row = 0;
+    s32 rowOff = 0;
+    while (row < *(s32*)(p + 0x0)) {
+        if (row >= 0 && row < *(s32*)(p + 0x0)) {
+            s32 col = 0;
+            s32 colOff = 0;
+            do {
+                u8* item = *(u8**)(*(u8**)(p + 0x4) + (colOff + rowOff) + 0x88);
+                if (item != NULL) {
+                    ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
+                    s32 off = colOff + rowOff;
+                    *(s32*)(*(u8**)(p + 0x4) + off + 0x88) = 0;
+                    *(s32*)(*(u8**)(p + 0x4) + off + 0x68) = 0;
+                    *(s32*)(*(u8**)(p + 0x4) + off + 0xa8) = 0;
+                }
+                col++;
+                colOff += 4;
+            } while (col < 8);
+        }
+        rowOff += 0xc8;
+        row++;
+    }
+}
+}
+
+// 0x8021659C
+extern "C" void EffectOnHit(void*, void*) {}

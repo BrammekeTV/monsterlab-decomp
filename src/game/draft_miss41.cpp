@@ -14,15 +14,13 @@ s32       GetRegion(void);
 void      LabShowBattleResult(void* lab, const void* result);
 void      SaveRewardChallenge(u8* s, u32 challenge);
 
-BOOL      ZoneIsLoaded(void* world, s32 zone);
-u32       StringHash(const char* s);
 int       SysSprintf(char* buf, const char* fmt, ...);
 void*     TextureLoadShared(const char* name);
 void      fn_80219004(void* p, s32 v);
 
 void*     TaskList_FindByKey(void* p, u32 hash, s32 size);
 BOOL      Task_IsValidId(u8* base, u16* id);
-s32       fn_801E9678(void* list, void* handle);
+
 void      fn_801EAE20(u8* p, f32 v);
 s32       fn_800D59D4(u8* a3);
 s32       fn_80022608(void);
@@ -148,24 +146,6 @@ void SetupSplashScreen(u32 a0, BOOL a1) {
         SysSprintf(buf, "%s", "ui/msa_legal/");
         strcat(buf, SplashScreen_BuildAssetName(a0, gTextLanguage, isDefaultRegion));
         gSplashScreenSlots[a1] = TextureLoadShared(buf);
-    }
-}
-
-// 0x801F248C
-// Removes the bouncing overlay entry for the name at a1+0x80 in the zone given by byte +1 of a0.
-void ShaderStopBouncingOverlayAlpha(void* a0, void* a1) {
-    if (a1 == NULL) {
-        return;
-    }
-    u8 zone = *((u8*)a0 + 0x1);
-    if (ZoneIsLoaded(gWorldState, zone) == 0) {
-        return;
-    }
-    u8* list = *(u8**)(*(u8**)gWorldState + 0x1C8) + zone * 0xC;
-    u8* node = (u8*)TaskList_FindByKey(list, StringHash((const char*)((u8*)a1 + 0x80)), 0xF8);
-    if (node != NULL) {
-        u16 id = *(u16*)(node + 0x7C);
-        fn_801E9678(list, &id);
     }
 }
 

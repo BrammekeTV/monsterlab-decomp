@@ -14,8 +14,6 @@ void Challenge_PlayChatter2(void);                                   // 0x800231
 
 f32 TrackRing_GetTotalLength(u8* a);                                    // 0x800C3E84
 
-void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
-
 u8*  StridedArray_GetAt(u8* list, s32 index);                     // 0x8019552C
 s32 fn_8022E438(u8* a);                                   // 0x8022E438
 
@@ -28,12 +26,11 @@ extern u8 gTextVarScratch[];
 extern u8 lbl_805F874C[];
 extern u8 gSaveSystem[];
 extern u8* gGameDb;
-extern u8 lbl_805FB1A1;
+
 extern f32 lbl_805FC630;
 extern f32 lbl_805FC660;
 
 extern f32 lbl_805FE3E0;
-extern f32 lbl_805FE820;
 
 }
 
@@ -108,27 +105,6 @@ void fn_800C53B0(u8* arg0, f32 farg0) {
         }
     }
     *(f32*)(arg0 + 0xD8) = r;
-}
-
-// 0x800DF570
-s32 CIFixedPlayerTracking_DJ1_Update(u8* arg0, u8* arg1, u8* arg2) {
-    f32 vec[3];
-    f32 dx;
-    f32 dy;
-    f32 dz;
-
-    lbl_805FB1A1 = 0;
-    *(f32*)(arg1 + 0x0) = *(f32*)(arg0 + 0xC);
-    *(f32*)(arg1 + 0x4) = *(f32*)(arg0 + 0x10);
-    *(f32*)(arg1 + 0x8) = *(f32*)(arg0 + 0x14);
-    fn_801F5E50((u8*)vec, lbl_805FE820);
-    dx = vec[0] - *(f32*)(arg1 + 0x0);
-    dy = vec[1] - *(f32*)(arg1 + 0x4);
-    dz = vec[2] - *(f32*)(arg1 + 0x8);
-    *(f32*)(arg2 + 0x0) = dx;
-    *(f32*)(arg2 + 0x4) = dy;
-    *(f32*)(arg2 + 0x8) = dz;
-    return 1;
 }
 
 // 0x8000C380

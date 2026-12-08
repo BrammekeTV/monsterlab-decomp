@@ -49,23 +49,6 @@ void fn_801DFE94(u8* base, u8* table) {
     memcpy(base, table, 0x100);
 }
 
-// 0x801EBBE0
-// Walks a linked list of nodes (head at obj+0x14; each node's next-node pointer is at node+4 and
-// the node payload starts at node+8). Calls fn(node, arg) on each node in turn; the walk stops
-// as soon as fn returns 0. Always returns 0.
-s32 NodePool_ForEachUsed(u8* obj, void* fn, s32 arg) {
-    u8* head = *(u8**)(obj + 0x14);
-    u8* cur = (head != NULL) ? head + 8 : NULL;
-    while (cur != NULL) {
-        u8* nextBase = *(u8**)(cur - 4);
-        u8* next = (nextBase != NULL) ? nextBase + 8 : NULL;
-        s32 r = ((s32(*)(u8*, s32))fn)(cur, arg);
-        if (r == 0) return 0;
-        cur = next;
-    }
-    return 0;
-}
-
 // 0x801EE1F8
 // Resets the buffer record at `a` (flags at +0 and +0x14, buffer at +0x4, cursor at +0x8,
 // used count at +0xC, capacity at +0x10). Frees any owned buffer, then allocates `n` bytes.

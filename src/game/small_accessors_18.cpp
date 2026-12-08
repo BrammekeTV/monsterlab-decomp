@@ -10,36 +10,6 @@ extern "C" void fn_8013244C(u8* a3) {
     *(u32*)(a3 + 0x290) = 0;
 }
 
-// 0x80142E94
-// Pushes a 16-bit value onto the write cursor at +0x0 of a3 (the cursor moves two bytes on).
-extern "C" void WriteCursor_PushU16(u8* a3, s32 a4) {
-    u8* cursor = *(u8**)a3;
-    *(u32*)a3 = (u32)(cursor + 2);
-    *(u16*)cursor = (u16)a4;
-}
-
-// 0x80142EA8
-// Pushes a 32-bit value onto the write cursor at +0x0 of a3 (the cursor moves four bytes on).
-extern "C" void WriteCursor_PushU32(u8* a3, s32 a4) {
-    u8* cursor = *(u8**)a3;
-    *(u32*)a3 = (u32)(cursor + 4);
-    *(s32*)cursor = a4;
-}
-
-// 0x80142EBC
-// Pushes a float onto the write cursor at +0x0 of a3 (the cursor moves four bytes on).
-extern "C" void WriteCursor_PushF32(u8* a3, f32 f1) {
-    u8* cursor = *(u8**)a3;
-    *(u32*)a3 = (u32)(cursor + 4);
-    *(f32*)cursor = f1;
-}
-
-// 0x80144F78
-// Stores the absolute value of the float at a4 in a3.
-extern "C" void ScalarAbs(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x0) = fabsf(*(f32*)(a4 + 0x0));
-}
-
 // 0x80146FB8
 extern "C" void fn_80146FB8(u8* a3) {
     *(u16*)(a3 + 0x0) = 0;
@@ -54,11 +24,6 @@ extern "C" void fn_80147130(u8* a3) {
     *(u16*)(a3 + 0x2) = 0;
     *(u16*)(a3 + 0x0) = 2;
     *(u32*)(a3 + 0x4) = 0;
-}
-
-// 0x8016EB24
-extern "C" void ScalarNegate(u8* a3, u8* a4) {
-    *(f32*)(a3 + 0x0) = -*(f32*)(a4 + 0x0);
 }
 
 // 0x8016EB34

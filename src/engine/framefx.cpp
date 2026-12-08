@@ -1307,3 +1307,40 @@ void FrameFxStop(u32 a3) {
 void FrameFxStopAll(void) {
     FrameFx_RequestStopAll(gFrameFx);
 }
+
+#include "game/part.h"
+
+// Helper: when the status word at p+statusOff is 1 or 2, set the byte flag at p+flagOff to 1.
+static void SetFlagIfStatusOne(u8* p, u32 statusOff, u32 flagOff) {
+    if ((u32)(*(s32*)(p + statusOff) - 1) <= 1u) {
+        *(u8*)(p + flagOff) = 1;
+    }
+}
+
+extern "C" {
+// 0x80162A70
+// Eight 0x6C0-byte records: where a status word is 1 or 2, sets the matching byte flag to 1.
+void FrameFx_RequestStopAll(u8* arg0) {
+    u8* p = arg0;
+    for (s32 i = 0; i < 8; i++) {
+        SetFlagIfStatusOne(p, 0xD0, 0xD4);
+        SetFlagIfStatusOne(p, 0x1A8, 0x1AC);
+        SetFlagIfStatusOne(p, 0x280, 0x284);
+        SetFlagIfStatusOne(p, 0x358, 0x35C);
+        SetFlagIfStatusOne(p, 0x430, 0x434);
+        SetFlagIfStatusOne(p, 0x508, 0x50C);
+        SetFlagIfStatusOne(p, 0x5E0, 0x5E4);
+        SetFlagIfStatusOne(p, 0x6B8, 0x6BC);
+        p += 0x6C0;
+    }
+}
+}
+
+// 0x80168100
+// Copies the three floats of a5 to a4; a3 is unused.
+extern "C" void FrameFx_HeightSplat_Init(s32 a3, u8* a4, u8* a5) {
+    (void)a3;
+    *(f32*)(a4 + 0x0) = *(f32*)(a5 + 0x0);
+    *(f32*)(a4 + 0x4) = *(f32*)(a5 + 0x4);
+    *(f32*)(a4 + 0x8) = *(f32*)(a5 + 0x8);
+}

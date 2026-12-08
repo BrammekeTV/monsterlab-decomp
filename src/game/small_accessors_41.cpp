@@ -2,8 +2,6 @@
 // save and reward cells, round and effect records). The globals keep their lbl_ names.
 #include "types.h"
 
-struct RendVideo;
-
 extern "C" void DebugMenu_FormatLabel(u8*, char*);
 
 extern "C" s32  CharacterPlayLimbAnim(void*, char*, s32, s32);
@@ -14,11 +12,9 @@ extern "C" void MEMFreeToAllocator(u8*, void*);
 extern "C" void RendQueue_SetRetraceRate(u8*, s32);
 extern "C" void RendQueue_SetScreenOn(u8*, s32);
 
-extern s32 lbl_805FB448;
 extern s32 gFrameStartCallback;
 extern s32 gCanRenderCallback;
-extern s32 gFrameBufferHeight;
-extern s32 gFrameBufferWidth;
+
 extern s32 sEngineSuspendRequest;
 extern u8* gGlobalSettings;
 extern u8* gSirInvalidHandle;
@@ -32,24 +28,11 @@ extern u8 lbl_805F86F8[];
 extern "C" u8 gSysMEM2Allocator[];
 extern s32 gRendThreadState;
 
-// Rend and video cells.
-// 0x80142460
-extern "C" s32 AlertGetTimer(void) { return lbl_805FB448; }
-
 // 0x8014DD74
 extern "C" void RendSetCallbackA(s32 a3) { gFrameStartCallback = a3; }
 
 // 0x8014DD7C
 extern "C" void RendSetCallbackB(s32 a3) { gCanRenderCallback = a3; }
-
-// 0x8015DE24
-extern "C" s32 VideoIsPal50(RendVideo*) { return gFrameBufferHeight == 0x208; }
-
-// 0x8015DE48
-extern "C" s32 VideoGetWidth(RendVideo*) { return gFrameBufferWidth; }
-
-// 0x8015DE50
-extern "C" s32 VideoGetHeight(RendVideo*) { return gFrameBufferHeight; }
 
 // 0x80148540
 extern "C" void RendDefaultFree(u8* a3) { MEMFreeToAllocator(gSysMEM2Allocator, a3); }
@@ -99,9 +82,6 @@ extern "C" void PathReverse(u8* a3) {  // lint:ok PathAdvanceWaypoint is fn_800D
     p[4] = p[4] == 0;
     PathAdvanceWaypoint((u8**)a3);
 }
-
-// 0x801B70E8
-extern "C" u32 EntityIsFrozen(u8* a3) { return (*(u32*)(*(u8**)(a3 + 4) + 0x2C) >> 7) & 1; }
 
 // 0x8019F3AC
 extern "C" u8* UITextGetString(u8* a3) { return *(u8**)(a3 + 0x170); }

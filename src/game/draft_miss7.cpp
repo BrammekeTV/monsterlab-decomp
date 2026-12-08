@@ -48,7 +48,6 @@ extern u8   lbl_8040D500[];           // 0x8040D500 (shadow tuning curve)
 
 extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
 
-extern void* gFrameBuffers[];          // 0x805FB538 (frame buffer pointers)
 extern u8   gScriptResultRegister[];           // 0x805FB89C (float result register)
 extern u8*  lbl_805FB8D8;             // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern void* lbl_805FB964;            // 0x805FB964 (movie player)
@@ -108,12 +107,6 @@ s32 fn_801E9678(void* list, void* handle) {
 // Plays the named reaction on the limb.
 void LimbPlayReaction(void* limb, const char* name, BOOL special) {
     LimbPlayAnimHash((u8*)limb, StringHash(name), special);
-}
-
-// 0x8015DE38
-// Returns frame buffer number index.
-void* VideoGetFrameBuffer(RendVideo* video, int index) {
-    return gFrameBuffers[index];
 }
 
 // 0x80122FA0

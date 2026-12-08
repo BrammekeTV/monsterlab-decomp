@@ -12,12 +12,6 @@ extern u8   gMainHeap[]; // 0x8047CAC0 (main heap object, second heap at +0x394)
 
 extern "C" {
 
-// 0x8016F740
-// Returns 1 when *a >= *b (fcmpo, then cror eq,gt,eq), 0 otherwise.
-s32 ScalarGreaterEqual(f32* a, f32* b) {
-    return (s32)(*a >= *b);
-}
-
 // 0x802050B0
 // Writes a 4-row block of packed byte pairs (row and column index, biased by 0x80) into dst,
 // row pitch in units of stride, w >> 3 entries per row.

@@ -38,30 +38,6 @@ void fn_80156F58(s32 index) {
     lbl_80404040[index] = 0;
 }
 
-// 0x8016F648
-// Classifies a bounding sphere (xyz + radius at arg1) against the six frustum planes at
-// arg0 + 0xC0 (nx, ny, nz, d per plane). Returns 1 when the sphere lies past a plane, 2 when it
-// straddles one, otherwise 0.
-s32 Frustum_ClassifySphere(u8* arg0, f32* arg1) {
-    u8* plane = arg0 + 0xC0;
-    s32 result = 0;
-    s32 i = 6;
-    do {
-        f32 dot = (*(f32*)(plane + 0x0) * arg1[0] + *(f32*)(plane + 0x4) * arg1[1]) +
-                  *(f32*)(plane + 0x8) * arg1[2];
-        f32 dist = dot - *(f32*)(plane + 0xC);
-        f32 radius = arg1[3];
-        if (dist > radius) {
-            return 1;
-        }
-        if (dist > -radius) {
-            result = 2;
-        }
-        plane += 0x10;
-    } while (--i);
-    return result;
-}
-
 // 0x8016F6FC
 // Returns 1 when *arg0 <= *arg1 (ordered compare).
 s32 fn_8016F6FC(f32* arg0, f32* arg1) {

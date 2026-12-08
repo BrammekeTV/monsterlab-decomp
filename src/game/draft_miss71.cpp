@@ -9,46 +9,23 @@ extern "C" {
 #include "game/script_callbacks.h"
 }
 
-// Reinterprets a register-table word as an f32 bit pattern (no numeric conversion).
-static inline f32 RegBitsToF32(u32 v) {
-    union {
-        u32 u;
-        f32 f;
-    } cv;
-    cv.u = v;
-    return cv.f;
-}
-
 extern "C" {
 void  operator_delete(void* p);                                  // 0x801D426C
-s32   PadRegRead(u8* table, s32 idx);                           // 0x801478C8
-void  fn_80147990(s32 a, s32 b);                                 // 0x80147990
-void  PadReg_SwapTables(void);                                         // 0x80148228
-void  ParticlePool_Alloc(s32 n, u8* buf);                               // 0x80148314
-void  fn_8027FF24(void);                                         // 0x8027FF24
+
 void  LimbRelease(u8* p);                                        // 0x8003DCE0
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                   // 0x8004C718
 void  OwnedMonster_Reset(u8* p);                                        // 0x8020EDAC
 s32   fn_80333424(const char* s, void* file);                    // 0x80333424
 void  fclose(void* obj);                                    // 0x80333B60
 u8*   DvdStream_GetWindow(u8* p, u8* src, s32* count);                   // 0x80146C44
-void  WPADSetConnectCallback(s32 chan, void (*cb)(s32, s32));    // SDK call, no game address
 
 extern u8*   sMatchupRemoteData;                                       // 0x805FB3C0 (table A)
 extern u8    lbl_805FB3C4[];                                     // 0x805FB3C4 (table A flag word)
 extern u8*   lbl_805FB3CC;                                       // 0x805FB3CC (table B)
-extern s32   gFrameCallbackCount;                                       // 0x805FB458 (callback table count)
-extern void* gFrameCallbacks[];                                     // 0x803F2830 (callback table)
-extern u8*   gPadRegTable;                                       // 0x805FB490 (current register table)
-extern u8*   gPadRegTableSpare;                                       // 0x805FB494 (spare register table)
-extern u8    gPadStreamBuffer[];                                     // 0x80400240 (stream buffer)
-extern s32   gPadChannelState;                                       // 0x80400FE0
+
 extern u8    lbl_803F20C4[];                                     // 0x803F20C4
 extern char  lbl_80375E5C[];                                     // 0x80375E5C (format string)
 
-extern f32   lbl_805FF080;                                       // 0x805FF080 (float constant)
-extern f32   lbl_805FF084;                                       // 0x805FF084 (float constant)
-extern f32   lbl_805FF088;                                       // 0x805FF088 (float scale)
 extern f32   lbl_805FF0FC;                                       // 0x805FF0FC (float scale)
 
 // 0x8013E2DC
@@ -74,13 +51,6 @@ void Matchup_FreeMonsterEntries(void) {
         lbl_805FB3CC = NULL;
     }
     OwnedMonster_Reset(lbl_803F20C4);
-}
-
-// 0x80142878
-// Appends a callback pointer to the callback table (count in gFrameCallbackCount).
-void FrameCallbacks_Add(u8* arg0) {
-    gFrameCallbacks[gFrameCallbackCount] = arg0;
-    gFrameCallbackCount += 1;
 }
 
 // 0x8014328C
@@ -118,41 +88,6 @@ s32 DvdStream_Read(u8* p, u8* dst, s32 count) {
         total += n;
     }
     return total;
-}
-
-// 0x80147800
-// Decodes a register-table entry as a float: the top 3 bits pick the encoding.
-f32 PadRegReadFloat(s32 arg0) {
-    u32 v = (u32)PadRegRead(gPadRegTable, arg0);
-
-    switch (v >> 29) {
-    case 1:
-        return (v & 1) ? lbl_805FF080 : lbl_805FF084;
-    case 2:
-    case 4:
-        return RegBitsToF32(v << 3);
-    case 3:
-        return lbl_805FF088 * (f32)(s32)((v >> 16) & 0x1FFF);
-    default:
-        return lbl_805FF084;
-    }
-}
-
-// 0x8014826C
-// Sets up pad state: clears the pad block, hooks connect callbacks, inits register tables.
-void PadInit(void) {
-    s32 i;
-
-    fn_8027FF24();
-    memset(&gPadChannelState, 0, 0x10);
-    for (i = 0; i <= 3; i++) {
-        WPADSetConnectCallback(i, fn_80147990);
-    }
-    FrameCallbacks_Add((u8*)(uintptr_t)&PadReg_SwapTables);
-    memset(gPadStreamBuffer, 0, 0xDA0);
-    gPadRegTableSpare = gPadStreamBuffer;
-    gPadRegTable = gPadStreamBuffer + 0x6D0;
-    ParticlePool_Alloc(0x64, gPadStreamBuffer);
 }
 
 // 0x801497B0

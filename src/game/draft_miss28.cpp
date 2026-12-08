@@ -17,14 +17,10 @@ void  GameSetNextMode(s32 mode);
 void  PartCopy(const PartInstance* src, PartInstance* dst);
 
 void* Lab_GetHudConfig(void);
-BOOL  fn_80142358(void);
+
 void  fn_801B4160(u8* p);  // 0x801B4160
 s32   WaypointRef_IsValid(u8* key);
 void* MemAllocCounted(s32 n);
-BOOL  StatusFlags_Test(s32 flags);
-u32    fn_8021EFE8(u8* a3);
-
-extern u8*    gSaveSystem;          // 0x805FBBE0
 
 extern s32    lbl_80375900;
 extern u8     gScriptCtx[];
@@ -32,7 +28,6 @@ extern u8     gScriptCtx[];
 extern u8     gInputLock[];
 extern "C" u32    gGameMode;
 extern "C++" u8     lbl_805FAECA;
-extern u8*    lbl_805FAF78;
 
 extern u8     gDefaultNodeRef[];
 
@@ -178,49 +173,6 @@ void* LoadingAnimCreate(void** lines) {
     *(f32*)(out + 0x30) = *(f32*)(*(u8**)(out + 0x8) + 0x68);
     *(f32*)(out + 0x34) = *(f32*)(*(u8**)(out + 0x1C) + 0x68);
     return out;
-}
-
-// 0x8001DCEC
-// Returns 1 if the current entry's record passes fn_8021EFE8, else 0.
-s32 LightningMonsterCharged(void) {
-    u8* w = lbl_805FAF78;
-    u8* p;
-    s32 count;
-    s32 idx = -1;
-    if (w == NULL || *(s32*)w == 0) {
-        return 0;
-    }
-    p = w + 0x698;
-    count = *(s32*)(p + 0x198);
-    if (count > 0) {
-        s32 i = *(s32*)(p + 0x190);
-        if (i < count) {
-            idx = *(s32*)(p + i * 4);
-        }
-    }
-    if (idx < 0) {
-        return 0;
-    }
-    if (fn_8021EFE8(*(u8**)(gSaveSystem + idx * 4 + 0xA58)) != 0) {
-        return 1;
-    }
-    return 0;
-}
-
-// 0x80140700
-// Returns 1 when flag 0x100 is set and neither the 0x10 nor the 0x4/0x8 flag check passes
-// with fn_80142358; otherwise 0.
-ScriptValue LeaveInterlabLink(void) {
-    s32 r31 = 0;
-    if (StatusFlags_Test(0x100) == 0) {
-        return 0;
-    }
-    if (StatusFlags_Test(0x10) != 0 && fn_80142358() != 0) {
-        r31 = 1;
-    } else if ((StatusFlags_Test(0x4) != 0 || StatusFlags_Test(0x8) != 0) && fn_80142358() != 0) {
-        r31 = 1;
-    }
-    return (r31 == 0) ? 1 : 0;
 }
 
 // 0x801DDDB0

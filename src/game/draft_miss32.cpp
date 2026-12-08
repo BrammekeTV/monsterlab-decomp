@@ -14,9 +14,7 @@ extern void*       gLab;                      // 0x805FBBC8
 
 extern void*       lbl_805FB964;              // 0x805FB964 (movie player)
 
-extern s32         gFriendListSortMode;              // 0x805F9028 (friend list flag)
 extern u8          gNetLock[];            // 0x80556AC8 (lock object)
-extern u8          gNetPlayerData[];            // 0x80556E80 (player data block)
 
 extern u8          lbl_80348F38[];            // 0x80348F38 (particle dispatch table)
 
@@ -41,29 +39,10 @@ void*  fn_8011AD88(void* def, s32 flag);
 ScriptValue fn_801A1208(u8* el);
 void   AnimTrack_Advance(void* sys, f32 dt);
 s32    NodeGraphFindExitToNode(PathFollower* p, u8* cur, s32 node, s32 a);
-void   fn_802E65C0(u8* rec);
+
 void   fn_802E6698(void* cb, s32 a);
 void   OSLockMutex(u8* p);
 void   OSUnlockMutex(u8* p);
-
-// 0x8013A654
-// Clears the player record at gNetPlayerData + arg0*0x20 under the lock, clears its counters,
-// marks the movie player's flag at +0xB1, and re-sorts the friend list.
-void NetPlayerRecord_Clear(s32 arg0) {
-    OSLockMutex(gNetLock);
-    u8* rec = gNetPlayerData + (arg0 << 5);
-    *(u8*)(rec + 0x340) = 0;
-    *(s32*)(rec + 0x354) = 0;
-    *(s32*)(rec + 0x350) = 0;
-    *(s32*)(rec + 0x35C) = 0;
-    *(s32*)(rec + 0x358) = 0;
-    fn_802E65C0(gNetPlayerData + arg0 * 0xC + 0x40);
-    if (lbl_805FB964 != NULL && *(u8*)((u8*)lbl_805FB964 + 0xB1) != 0) {
-        *(u8*)((u8*)lbl_805FB964 + 0xB1) = 1;
-    }
-    FriendListSort((BOOL)gFriendListSortMode);
-    OSUnlockMutex(gNetLock);
-}
 
 // 0x8013A6F4
 // Under the lock: when arg0 == 0, registers fn_8013A03C; then if arg1 is set, sets the movie

@@ -7,210 +7,25 @@
 #include "types.h"
 #include "game/part.h"
 
-struct ScriptFunc { u32 type; void* fn; u32 hash; };   // 0xC bytes (as in script_dispatch.cpp)
-
-// Callback stored in gScriptFuncs[i].fn used by the interpolation tasks: (value, user data, task).
-typedef void (*TaskValueFn)(void* value, void* arg, void* task);
-
-// Virtual call on the manager's first object.
-typedef s32 (*VLoadFn)(void* self, void* slot, s32 a);
-
 extern "C" {
 #include "game/script_callbacks.h"
 
-s32 MonsterGetName(u8* m, char* out, s32 size);                       // 0x8021C968
-
-void*  ScreenSetFindWidget(void* set, u32 hash);                         // 0x80198E34
-void*  ScreenSetsCurrent(void* sets);                                    // 0x8018D1E4
-
-int    SysSprintf(char* buf, const char* fmt, ...);                      // 0x80142EFC
-void   UISetText(void* el, const char* text, s32 a);                     // 0x8019EFC8
-void*  UIWidgetFindChild(void* widget, u32 hash);                        // 0x80199AEC
-
-s32    fn_8001D104(u8* mgr);                                             // 0x8001D104
-void   LT_UpdateSlotPart(u8* mgr, s32 index, u8* slot);                        // 0x8001D718
-void   CharacterSetMonster(u8* c, u8* monster);                                  // 0x8004D760
-void*  CharacterBuildFighter(void* c, s32 a, s32 b);                               // 0x8004DAF8
-
 void   fn_801B8DDC(void* a0, f32* from, u8* a2, s32 a3, u8* color, s32 a5, f32 f); // 0x801B8DDC
-u8*    WaypointRef_GetRecord(u8* key);                                             // 0x801C6BCC
-void   fn_801C6C80(u8* out, u8* rec, u8* color, s32 a);                  // 0x801C6C80
 
-s32    fn_801EAFA4(u8* task, f32 t);                                     // 0x801EAFA4
 u32    NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 void   fn_801ED554(u8* out, u8* color);                                  // 0x801ED554
 void   NodeRef_GetPosition(f32* out, u8* a1);                                    // 0x801ED788
 void   fn_801EDA4C(u8* out, u8* a1);                                     // 0x801EDA4C
 s32    DiscRead_StepRequest(u8* e);                                               // 0x80204210
-void   OwnedMonster_Copy(u8* p, u8* b);                                        // 0x8020ECB0
 
-extern ScriptFunc gScriptFuncs[];          // 0x80484230
-extern u32  gCrc32Table[];                // 0x80347E68 (CRC32 table)
-extern u8   lbl_803B4DD0[];                // 0x803B4DD0 (+0x38: locale block, +0xC: case-fold table)
-
-extern s32  gCombatPartZoneLoaded[];                // 0x803C4E28 (combat part zone-loaded flags)
 extern u8   lbl_80413400[];                // 0x80413400
 extern u8   gAsyncFileQueue[];                // 0x8048A8B4 (ring buffer of 0x28-byte records)
 
-extern u8*  lbl_805FAF78;                  // 0x805FAF78 (operating table / lightning manager)
-extern s32  lbl_805FB034;                  // 0x805FB034
-extern s32  lbl_805FB038;                  // 0x805FB038 (number of combat part zones)
-
 extern u8   gDefaultNodeRef[];                // 0x805FB710 (default id record)
 
-extern u8*  gSaveSystem;                  // 0x805FBBE0 (save block pointer)
-extern f32  lbl_80600028;                  // 0x80600028 (0.0)
-extern f32  lbl_8060002C;                  // 0x8060002C (0.0001)
-extern f32  lbl_80600030;                  // 0x80600030 (-0.0001)
-extern f32  lbl_80600034;                  // 0x80600034 (1.0)
-}
-
-extern "C++" void* gScreenSets;            // 0x805FB654
-
-// Selected item of a lightning manager slot entry (0x1A4 bytes): the list lives at +8, the selected
-// index at +0x198 and the item count at +0x1A0. Returns the item id, or -1 when the index is invalid.
-static s32 EntrySelectedItem(u8* entry) {
-    u8* base = entry + 8;
-    s32 count = *(s32*)(base + 0x198);
-    s32 idx = *(s32*)(base + 0x190);
-    if (count > 0 && idx < count) return *(s32*)(base + idx * 4);
-    return -1;
-}
-
-// Wraps the selected index of a manager slot entry into [0, count) after adding delta.
-static void EntryStepIndex(u8* entry, s32 delta) {
-    if (*(s32*)(entry + 0x1A0) > 1) {
-        s32 v = *(s32*)(entry + 0x198) + delta;
-        *(s32*)(entry + 0x198) = v;
-        s32 count = *(s32*)(entry + 0x1A0);
-        if (v >= count) {
-            *(s32*)(entry + 0x198) = *(s32*)(entry + 0x198) % count;
-        }
-        while (*(s32*)(entry + 0x198) < 0) {
-            *(s32*)(entry + 0x198) = *(s32*)(entry + 0x198) + *(s32*)(entry + 0x1A0);
-        }
-    }
 }
 
 extern "C" {
-
-// 0x8001CAC0
-// Script callback: loads the selected inventory monster into the operating table: builds its
-// character, copies five values, points each slot's selection at the matching part and caches the name length.
-void LoadInventoryMonster(void) {
-    u8* mgr = lbl_805FAF78;
-    if (mgr == NULL || *(u8**)mgr == NULL) return;
-    s32 sel = *(s32*)(mgr + 0xAD8);
-    if (sel < 0) return;
-    for (s32 k = 0; k < 10; k++) gCombatPartZoneLoaded[k] = 0;
-    s32 loaded = 0;
-    lbl_805FB038 = 10;
-    lbl_805FB034 = 0;
-    u8* obj = *(u8**)mgr;
-    u8* slot = gSaveSystem + sel * 4;
-    u8* m = *(u8**)(slot + 0xA30);
-    if ((*(VLoadFn*)(*(u8**)obj + 0xF0))(obj, slot, 0) == 0) {
-        loaded = 1;
-        CharacterSetMonster(*(u8**)mgr, m);
-        CharacterBuildFighter(*(void**)mgr, 1, 0);
-        *(s32*)(mgr + 0x92C) = *(s32*)(*(u8**)mgr + 0x89C);
-        *(s32*)(mgr + 0x930) = *(s32*)(*(u8**)mgr + 0x8A0);
-        *(s32*)(mgr + 0x934) = *(s32*)(*(u8**)mgr + 0x8A4);
-        *(s32*)(mgr + 0x938) = *(s32*)(*(u8**)mgr + 0x8A8);
-        *(s32*)(mgr + 0x93C) = *(s32*)(*(u8**)mgr + 0x8AC);
-    }
-    OwnedMonster_Copy(mgr + 0x940, m);
-    u8* mp = m;
-    s32 i = 0;
-    s32 off = 0;
-    do {
-        void* want = *(void**)(mp + 4);
-        if (want != NULL) {
-            s32 found = 0;
-            s32 j = 0;
-            while (j < *(s32*)(mgr + off + 0x1A0) && found == 0) {
-                *(s32*)(mgr + off + 0x198) = j;
-                *(s32*)(mgr + off + 0x19C) = j;
-                s32 item = EntrySelectedItem(mgr + off);
-                if (item >= 0 && *(void**)(gSaveSystem + item * 4 + 0xA58) == want) found = 1;
-                j++;
-            }
-        } else {
-            *(s32*)(mgr + off + 0x198) = *(s32*)(mgr + off + 0x1A0) - 1;
-        }
-        if (loaded == 0) {
-            *(s32*)(mgr + off + 0x19C) = *(s32*)(mgr + off + 0x1A0);
-            LT_UpdateSlotPart(mgr, i, NULL);
-        }
-        i++;
-        off += 0x1A4;
-        mp += 4;
-    } while (i < 5);
-    MonsterGetName(m, (char*)(mgr + 0xAE8), 0x10);
-    *(s32*)(mgr + 0xBF8) = 0;
-    while (*(s8*)(mgr + *(s32*)(mgr + 0xBF8) + 0xAE8) != 0) {
-        *(s32*)(mgr + 0xBF8) = *(s32*)(mgr + 0xBF8) + 1;
-    }
-}
-
-// 0x8001CE84
-// Script callback: steps the selected option of the current manager slot by a0 (skipping entries
-// fn_8001D104 rejects) and updates the "n/count" label on the screen.
-void IncrementOption(s32 a0) {
-    u8* mgr = lbl_805FAF78;
-    if (mgr == NULL || *(u8**)mgr == NULL) return;
-    s32 cur = *(s32*)(mgr + 0xA80);
-    u8* entry = mgr + cur * 0x1A4;
-    if (*(s32*)(entry + 0x1A0) > 1 && a0 != 0) {
-        if (cur == 4) {
-            s32 item = EntrySelectedItem(mgr + 4 * 0x1A4);
-            if (item >= 0) {
-                u8* part = *(u8**)(gSaveSystem + item * 4 + 0xA58);
-                *(u8*)(part + 0x1F) = 0;
-            }
-        }
-        EntryStepIndex(lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 0x1A4, a0);
-        s32 dir = (a0 < 0) ? -1 : 1;
-        while (fn_8001D104(lbl_805FAF78) == 0) {
-            EntryStepIndex(lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 0x1A4, dir);
-        }
-    }
-    void* sets = ScreenSetsCurrent(gScreenSets);
-    if (sets == NULL) return;
-    void* widget = ScreenSetFindWidget(sets, 0xAD57FC00u);
-    if (widget == NULL) return;
-    void* label = UIWidgetFindChild(widget, *(u32*)(lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 4 + 0xC30));
-    if (label == NULL) return;
-    s32 text[4] = {0, 0, 0, 0};
-    u8* e = lbl_805FAF78 + *(s32*)(lbl_805FAF78 + 0xA80) * 0x1A4;
-    s32 sel = *(s32*)(e + 0x198);
-    s32 last = *(s32*)(e + 0x1A0) - 1;
-    SysSprintf((char*)text, "%d/%d", (sel + 1) % (last + 1), last);
-    UISetText(label, (const char*)text, 1);
-}
-
-// 0x80143A5C
-// Case-folded CRC32 of a string (up to 0x3FF chars): maps bytes through the locale case table, then
-// runs the standard table CRC. Returns 0 for NULL or too long strings.
-u32 Crc32CaseFolded(const char* s) {
-    char buf[0x400];
-    if (s == NULL) return 0;
-    u32 len = (u32)strlen(s);
-    if (len >= 0x400) return 0;
-    u8* locale = *(u8**)(lbl_803B4DD0 + 0x38);
-    for (u32 i = 0; i < len; i++) {
-        s8 c = (s8)s[i];
-        if (c >= 0) c = (s8)(*(u8**)(locale + 0xC))[c];
-        buf[i] = c;
-    }
-    buf[len] = 0;
-    s32 n = (s32)strlen(buf);
-    u32 crc = 0xFFFFFFFFu;
-    for (s32 i = 0; i < n; i++) {
-        crc = (crc >> 8) ^ gCrc32Table[(crc ^ (u8)buf[i]) & 0xFF];
-    }
-    return crc ^ 0xFFFFFFFFu;
-}
 
 // Last record of the ring buffer q (head at +0x10, tail at +0x14, capacity at +0x18, records of
 // 0x28 bytes at *(q + 0x1C)), or NULL when the tail is not a valid slot.
@@ -296,75 +111,6 @@ void InterpolateTo(void* a0, u32 /*0x17*/ a1, f32 a2, u32 /*0x06*/ a3) {
     col[1] = c1;
     col[0] = c0;
     fn_801B8DDC(a0, pos, NULL, 1, col, id, a2);
-}
-
-// 0x801EB330
-// Waypoint task callback: given the next waypoint position v, state (record being built) and task.
-// When the task progress reaches 1/(first float of the task) the waypoint is reached: the three
-// color records of the state shift down, the new one is resolved, the state's next-waypoint flag
-// is raised if fn_801EAFA4 fails, and the state's callback is called; otherwise the callback
-// of the task is called with the position.
-void InterpolateToNextWaypointTask_SetVector3Callback(f32* v, u8* state, u8* task) {
-    f32 x = *(f32*)task;
-    f32 inv;
-    if (x > lbl_80600030 && x < lbl_8060002C) {
-        inv = lbl_80600028;
-    } else {
-        inv = lbl_80600034 / x;
-    }
-    f32 progress = *(f32*)(task + 0x70);
-    if (progress >= inv) {
-        u16 h1 = *(u16*)(state + 0xA);
-        u8 b1 = state[0x9];
-        u8 b0 = state[0x8];
-        u16 h2 = *(u16*)(state + 0xE);
-        u8 b3 = state[0xD];
-        u8 b2 = state[0xC];
-        u16 h3 = *(u16*)(state + 0x12);
-        u8 b5 = state[0x11];
-        u8 b4 = state[0x10];
-        *(u16*)(state + 0x6) = h1;
-        state[0x5] = b1;
-        state[0x4] = b0;
-        *(u16*)(state + 0xA) = h2;
-        state[0x9] = b3;
-        state[0x8] = b2;
-        *(u16*)(state + 0xE) = h3;
-        state[0xD] = b5;
-        state[0xC] = b4;
-        u8 key[4];
-        *(u16*)(key + 2) = h3;
-        key[1] = state[0xD];
-        key[0] = state[0xC];
-        u8* rec = WaypointRef_GetRecord(key);
-        if (rec != NULL) {
-            u8 col[4];
-            u8 out[4];
-            *(u16*)(col + 2) = *(u16*)(state + 0xE);
-            col[1] = state[0xD];
-            col[0] = state[0xC];
-            fn_801C6C80(out, rec, col, 0);
-            *(u16*)(state + 0x12) = *(u16*)(out + 2);
-            state[0x11] = out[1];
-            state[0x10] = out[0];
-        }
-        if (fn_801EAFA4(state, progress - inv) == 0) {
-            *(u32*)(state + 0x38) |= 4;
-        }
-        void* arg = *(void**)(state + 0x40);
-        u8 cur[4];
-        *(u16*)(cur + 2) = *(u16*)(state + 0x6);
-        cur[1] = state[0x5];
-        cur[0] = state[0x4];
-        u8* r = WaypointRef_GetRecord(cur);
-        ((TaskValueFn)gScriptFuncs[*(s32*)(state + 0x48)].fn)(r, arg, state);
-        return;
-    }
-    f32 pos[3];
-    pos[0] = v[0];
-    pos[1] = v[1];
-    pos[2] = v[2];
-    ((TaskValueFn)gScriptFuncs[*(s32*)(state + 0x1C)].fn)(pos, *(void**)(state + 0x40), task);
 }
 
 }  // extern "C"

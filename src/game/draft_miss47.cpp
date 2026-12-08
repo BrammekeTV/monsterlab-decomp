@@ -11,48 +11,32 @@ extern "C" {
 
 extern "C" {
 void   CameraSetMatrix(void* camera, const f32 mtx[3][4]);          // 0x801D6814
-void*  CharacterFind(s32 id);                                       // 0x800E876C
+
 void*  EventPost(s32 id, void* sender);                             // 0x801F3918
 
 s32    PlaySoundAt(void* sound, void* owner, const void* pos, int b); // 0x80209ABC
-void*  ScreenSetFindElement(void* set, u32 hash);                   // 0x80198F18
-void*  ScreenSetsCurrent(void* sets);                               // 0x8018D1E4
+
 s32 SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner); // 0x801C80E0
 int    SysSprintf(char* buf, const char* fmt, ...);
 s32 TriggerDoAction(void* action, void* a1, void* a2);           // 0x801E0054
-
-s32    __cvt_fp2signed(s32 v);                                      // 0x80332ED0 (integer abs)
-void   LimbRelease(u8* p);
-void   CharacterSetLimb(u8* p, s32 idx, void* elem);
-void   CharacterSetMonster(u8* c, u8* monster);
-void*  CharacterBuildFighter(void* c, s32 a, s32 b);
-void   CharacterResolveLimbHandle(u8* p, s32 idx);
-u8*    Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
-void*  LimbCreateSlot(void* id, void* part);
-
-BOOL   fn_80142358(void);
 
 void   fn_80150148(void);
 void   Fog_Disable(void);
 void   ShadowDepthTest_Disable(void);
 void   ShadowDepthWrite_Enable(void);
 
-s32    UIEntity_SwapEntity(void* obj, void* data);
 void   LightningTree_Free(u8* list, u8* item);
 
 void   Camera_SetAspect(f32 a, f32 b);
 void   Camera_RestoreSavedAspect(void);
 void   NodePool_FreeItem(void* list, void* item);
 void   Movie_PumpPackets(void);
-s32    fn_801F38F0(void);                                           // 0x801F38F0
+
 void   NetDriver_SetServerMode(s32 flag);
 s32    fn_801F525C(void);
-BOOL   StatusFlags_Test(s32 flags);
-void   NetDriver_SetConnected(void* arg);
-void   fn_801F57B8(void);
-s32    fn_801F57E0(f32 dt);
 
-void   Opponent_InitPartSlots(u8* dst, u8* src);
+void   NetDriver_SetConnected(void* arg);
+
 void   fn_80220A0C(s32 a);
 void   OSLockMutex(u8* p);
 void   OSUnlockMutex(u8* p);
@@ -67,11 +51,9 @@ void   operator_delete(void* p);                                    // 0x801D426
 
 extern u8   gCamera[];
 extern u8   gParticleEffectMgr[];
-extern u8   gCombatPartZoneLoaded[];
 
 extern u8   lbl_803F1068[];
-extern u8   lbl_803F20C4[];
-extern u8   gMatchupMonsterPreset[];
+
 extern u8   gStrEndTest[];
 extern u8   gNetLock[];
 extern u8   gNetPlayerData[];
@@ -79,35 +61,14 @@ extern u8   gNetPlayerData[];
 extern s32  gAlertPlayerWord;
 extern u32  gViewMatrixMode;
 
-extern s32  lbl_805FB034;
-extern s32  lbl_805FB038;
 extern s32  lbl_805FB23C;
 
-extern u8   sMatchupRemoteReady;
-extern u8*  sMatchupRemotePreview;
-extern u8*  lbl_805FB3CC;
-extern void* lbl_805FB3D0;
-extern s32  lbl_805FB3D4;
-extern u8   lbl_805FB3DC;
-extern u8   lbl_805FB3DD;
-extern s32  sMatchupRemoteDelay;
-extern s32  lbl_805FB3EC;
-extern s32  lbl_805FB440;
-extern u8   lbl_805FB444;
-extern s32  lbl_805FB448;
-extern s32  lbl_805FB44C;
-extern u8   lbl_805FB454;
 extern u8*  lbl_805FB488;
 extern u8   gGXShadowFlags;
 
 extern "C" u8*  gMainView;
-extern f32  gFrameTime;
-extern void* lbl_805FB964;
 
 }
-extern "C++" void* gScreenSets;                                      // 0x805FB654
-
-typedef s32 (*VSlotFn)(void* self, s32 arg);
 
 static const u32 kHashMatGoo        = 0x1B164D9Cu;  // "gOo"
 static const u32 kHashMatGrass      = 0x5F595D43u;  // "grass"
@@ -266,172 +227,6 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         }
     }
     OSUnlockMutex(gNetLock);
-}
-
-// 0x8013DE7C
-// Leaves the creature preview: if no zone-loaded flag is clear, drops the preview parts back
-// to the character, clears the flag list, re-enables the four hit-test groups.
-void CreaturePreview_Leave(void) {
-    if (lbl_805FB3DD != 0 && Creatures_GetCreatureLoaded() != 0) {
-        s32* flags = (s32*)gCombatPartZoneLoaded;
-        s32 n = lbl_805FB034;
-        if (n > 0) {
-            for (s32 i = 0; i < n; i++) {
-                if (flags[i] == 0) return;
-            }
-        }
-        for (s32 i = 0; i < 5; i++) {
-            CharacterResolveLimbHandle(lbl_805FB3CC, i);
-            u8* part = *(u8**)(lbl_805FB3CC + 0xC6C + i * 4);
-            if (part != NULL) {
-                void* p2 = LimbCreateSlot(part, *(void**)(lbl_803F20C4 + 4 + i * 4));
-                if (p2 != NULL) {
-                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
-                    CharacterSetLimb(lbl_805FB3CC, i, p2);
-                    u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
-                    if (obj != NULL) {
-                        Entity_CompositeCharacterPart_SetActive(obj, 0, 0);
-                        u8* obj2 = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
-                        *(u32*)(obj2 + 0x15C) |= 0x400000;
-                    }
-                }
-                *(void**)(lbl_805FB3CC + 0xC6C + i * 4) = NULL;
-            }
-        }
-        for (s32 i = 0; i < lbl_805FB034; i++) flags[i] = 0;
-        lbl_805FB034 = 0;
-        lbl_805FB038 = 0;
-        if (sMatchupRemotePreview != NULL) {
-            UIEntity_SwapEntity(sMatchupRemotePreview, lbl_805FB3CC);
-            (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x2C))(sMatchupRemotePreview, 0x18);
-            sMatchupRemoteDelay = 5;
-        }
-        lbl_805FB3DD = 0;
-        sMatchupRemoteReady = 1;
-        UIGroup_EnableHitTest(0x4DD41D3Du);
-        UIGroup_EnableHitTest(0x4D2C3770u);
-        UIGroup_EnableHitTest(0x7CC42DEDu);
-        UIGroup_EnableHitTest(0x38569AA8u);
-    }
-}
-
-// 0x8013E0EC
-// Enters the creature preview: disables the four hit-test groups, finds the preview element and
-// character, clears old parts, and loads the preview creature setup.
-void CreaturePreview_Enter(void) {
-    if (lbl_805FB3DC == 1 && lbl_805FB3DD == 0) {
-        UIGroup_DisableHitTest(0x4DD41D3Du);
-        UIGroup_DisableHitTest(0x4D2C3770u);
-        UIGroup_DisableHitTest(0x7CC42DEDu);
-        UIGroup_DisableHitTest(0x38569AA8u);
-        lbl_805FB3D4 = 0;
-        void* set = ScreenSetsCurrent(gScreenSets);
-        if (set != NULL) {
-            sMatchupRemotePreview = (u8*)ScreenSetFindElement(set, 0x6530D136u);
-            if (sMatchupRemotePreview != NULL) {
-                UIEntity_SwapEntity(sMatchupRemotePreview, NULL);
-                (*(VSlotFn*)(*(u8**)(sMatchupRemotePreview + 0x138) + 0x30))(sMatchupRemotePreview, 0x1A);
-            }
-            if (lbl_805FB3CC != NULL) {
-                for (s32 i = 0; i < 5; i++) {
-                    u8* obj = *(u8**)(lbl_805FB3CC + 0xC50 + i * 4);
-                    CharacterSetLimb(lbl_805FB3CC, i, NULL);
-                    LimbRelease(obj);
-                }
-            }
-            lbl_805FB3CC = (u8*)CharacterFind(0x3E5D2A8E);
-            if (lbl_805FB3CC != NULL) {
-                Opponent_InitPartSlots(lbl_803F20C4, gMatchupMonsterPreset);
-                *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
-                CharacterSetMonster(lbl_805FB3CC, lbl_803F20C4);
-                lbl_805FB3D0 = CharacterBuildFighter(lbl_805FB3CC, 1, 1);
-            }
-        }
-        lbl_805FB3DC = 0;
-        lbl_805FB3EC = 0;
-        lbl_805FB3DD = 1;
-    }
-}
-
-// 0x8014210C
-// Online-session poll: ticks the connection through the object's virtual status call (vtable
-// +0x58) and, on an error state, shows the alert box that matches the error code.
-void NetError_PollAndAlert(void) {
-    if (lbl_805FB964 != NULL && fn_80142358() != 0 && fn_801F38F0() == 0) {
-        if (StatusFlags_Test(2) != 0) return;
-        if (fn_801F57E0(gFrameTime) == 0) {
-            fn_801F57B8();
-            MatchupCleanup();
-        }
-        typedef u8 (*StatusFn)(void* self, s32* mode, s32* code);
-        lbl_805FB444 = (*(StatusFn*)(*(u8**)lbl_805FB964 + 0x58))(lbl_805FB964, &lbl_805FB440, &lbl_805FB448);
-        if (lbl_805FB444 != 0 && lbl_805FB440 < 7 && lbl_805FB440 >= 3) {
-            MultiplayerCleanup();
-        }
-        if (lbl_805FB444 == 1 && lbl_805FB44C == 0) {
-            lbl_805FB44C = 1;
-            s32 c = __cvt_fp2signed(lbl_805FB448);
-            if ((c >= 0x4E86 && c <= 0x4E8D) || (c >= 0x4E8F && c <= 0x5207)) {
-                ShowAlertBox(0x8554F56Cu);
-            } else if (c == 0x4E85 || (c >= 0x59D8 && c <= 0x5DBF)) {
-                ShowAlertBox(0x0FDD8F3Au);
-            } else if (c == 0x4E8E) {
-                ShowAlertBox(0x8F2E6505u);
-            } else if (c == 0x7148) {
-                ShowAlertBox(0x0D84AA48u);
-            } else if (c == 0x7149) {
-                ShowAlertBox(0x340550DDu);
-            } else if (c == 0x4E84 || (c >= 0xC350 && c <= 0xEA5F)) {
-                ShowAlertBox(0xEB4BCABFu);
-            } else if ((u32)(c - 0x10000) == 0x3A2Eu) {
-                ShowAlertBox(0xD48D7CA1u);
-            } else if (lbl_805FB440 == 7) {
-                ShowAlertBox(0xBD65120Au);
-            } else if ((u32)(lbl_805FB440 - 3) <= 3u) {
-                ShowAlertBox(0xC0189F1Eu);
-            } else if (c < 0x7918 || c > 0x7CFF) {
-                ShowAlertBox(0x5A9872D0u);
-            } else {
-                ShowAlertBox(0x5639D127u);
-            }
-        }
-        if (lbl_805FB454 == 1) {
-            lbl_805FB454 = 0;
-            UIScreen_PopScreen(0x28DCC9E9u);
-        }
-    }
-}
-
-// 0x80143158
-// Initializes a log/file record: clears state fields, default path "./", and the month and
-// weekday abbreviation tables. Returns the record.
-u8* LogFile_Init(u8* arg0) {
-    *(s32*)(arg0 + 0x304) = 0;
-    *(u8*)(arg0 + 0x4) = 0;
-    *(u8*)(arg0 + 0x104) = 0;
-    *(s32*)(arg0 + 0x0) = 0;
-    *(s32*)(arg0 + 0x308) = 0;
-    strcpy((char*)(arg0 + 0x458), "./");
-    strcpy((char*)(arg0 + 0x30C), "Jan");
-    strcpy((char*)(arg0 + 0x310), "Feb");
-    strcpy((char*)(arg0 + 0x314), "Mar");
-    strcpy((char*)(arg0 + 0x318), "Apr");
-    strcpy((char*)(arg0 + 0x31C), "May");
-    strcpy((char*)(arg0 + 0x320), "Jun");
-    strcpy((char*)(arg0 + 0x324), "Jul");
-    strcpy((char*)(arg0 + 0x328), "Aug");
-    strcpy((char*)(arg0 + 0x32C), "Sep");
-    strcpy((char*)(arg0 + 0x330), "Oct");
-    strcpy((char*)(arg0 + 0x334), "Nov");
-    strcpy((char*)(arg0 + 0x338), "Dec");
-    strcpy((char*)(arg0 + 0x33C), "Sun");
-    strcpy((char*)(arg0 + 0x340), "Mon");
-    strcpy((char*)(arg0 + 0x344), "Tue");
-    strcpy((char*)(arg0 + 0x348), "Wed");
-    strcpy((char*)(arg0 + 0x34C), "Thu");
-    strcpy((char*)(arg0 + 0x350), "Fri");
-    strcpy((char*)(arg0 + 0x354), "Sat");
-    return arg0;
 }
 
 // 0x80143350

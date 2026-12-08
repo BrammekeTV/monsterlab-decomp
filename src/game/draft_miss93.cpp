@@ -5,65 +5,11 @@
 #include "types.h"
 #include "engine/rend.h"
 
-extern "C++" u8* gSgMem;       // 0x805FB608: heap-like object; +0 alloc fn, +4 free fn
-
-typedef void (*FreeFn)(void* p, void* heap);
-
 extern "C" {
-
-void RenderObjectWorld_Free(u8* arg0);                                                              // 0x8016D818
-void  RenderObjectModel_Teardown(void* p);                                                           // 0x80172708
-void  SgLight_Destroy(void* p);                                                           // 0x80173164
-void  SgList_Remove(void* p);                                                           // 0x801731C8
 
 }
 
 extern "C" {
-
-// 0x80185B4C
-// Tears down a screen-set object: releases all nodes of the lists at +4 and +0x10 (decrementing the
-// counters at +0x38/+0x3C), the object at +0x1C, then frees the object itself.
-void RenderObjectWorld_Teardown(u8* arg0) {
-    u8* n;
-    while ((n = *(u8**)(arg0 + 0x4)) != NULL) {
-        u8* node = n - 0xB8;
-        if (*(s32*)(node + 0xC) & 4) {
-            RenderObjectModel_Teardown(node);
-        } else {
-            u8* link = *(u8**)(node + 0xC0);
-            u8* owner = (link != NULL) ? link - 4 : NULL;
-            if (owner == arg0) {
-                SgList_Remove(node + 0xB8);
-                if (*(s32*)(node + 0xC) & 4) {
-                    *(s32*)(arg0 + 0x38) = *(s32*)(arg0 + 0x38) - 1;
-                }
-            }
-        }
-    }
-    *(s32*)(arg0 + 0x38) = 0;
-    while ((n = *(u8**)(arg0 + 0x10)) != NULL) {
-        u8* node = n - 4;
-        if (*(s16*)(n + 0xE) & 4) {
-            SgLight_Destroy(node);
-        } else {
-            u8* link = *(u8**)(node + 0xC);
-            u8* owner = (link != NULL) ? link - 0x10 : NULL;
-            if (owner == arg0) {
-                SgList_Remove(node + 4);
-                if (*(s16*)(node + 0x12) & 4) {
-                    *(s32*)(arg0 + 0x3C) = *(s32*)(arg0 + 0x3C) - 1;
-                }
-            }
-        }
-    }
-    *(s32*)(arg0 + 0x3C) = 0;
-    if (*(s32*)(arg0 + 0x1C) != 0) {
-        RenderObjectWorld_Free(arg0);
-        *(s32*)(arg0 + 0x1C) = 0;
-    }
-    *(s32*)(arg0 + 0x0) = 0;
-    (*(FreeFn*)(gSgMem + 4))(arg0, gSgMem);
-}
 
 }  // extern "C"
 

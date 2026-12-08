@@ -8,8 +8,6 @@ extern "C++" void DistanceTrackRing_Init(u8* p, u8* owner);   // 0x800C5348 (C++
 
 extern "C" {
 
-extern f32 lbl_805FDEA8;           // float constant
-
 void   AstralObstacleList_PlaceRandomFree(s32 a, s32 b, u8* obj);                 // 0x8009BBCC
 
 }
@@ -47,28 +45,6 @@ void fn_8009BEC0(u8* arg0, u8* arg1) {
         if (slot != NULL) r4v = *slot;
     }
     AstralObstacleList_PlaceRandomFree(*(s32*)(arg0 + 0x60), r4v, arg0);
-}
-
-// 0x800A6210
-// Object setup: flags the two children (+0x4 and the first virtual child), sets the prop state to 0,
-// resets the scale words at +0x8..+0x10 to the default constant and sets the draw flag bits.
-void BuzzsawGate_Activate(u8* arg0) {
-    *(u8*)(arg0 + 0x264) = 1;
-    *(u8*)(arg0 + 0x265) = 1;
-    if ((*(s32 (**)(u8*))(*(u8**)arg0 + 0xC))(arg0) != 0) {
-        u8* t = (*(u8* (**)(u8*))(*(u8**)arg0 + 0xC))(arg0);
-        *(s32*)(t + 0x8) |= 2;
-    }
-    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 2;
-    *(s32*)(arg0 + 0x15C) |= 0x600000;
-    SetPropState(arg0, 0u, 0);
-    *(f32*)(arg0 + 0x8) = lbl_805FDEA8;
-    *(f32*)(arg0 + 0xC) = lbl_805FDEA8;
-    *(f32*)(arg0 + 0x10) = lbl_805FDEA8;
-    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x8000;
-    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
-    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x4000;
-    *(s32*)(*(u8**)(arg0 + 0x4) + 0x20) |= 0x10000000;
 }
 
 }  // extern "C"

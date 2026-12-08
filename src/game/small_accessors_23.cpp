@@ -183,13 +183,6 @@ extern "C" void fn_801D949C(u8* a3) {
     *(u32*)(a3 + 0x8) = flags;
 }
 
-// 0x801D9AD4
-// Clears the word at +0x48 and the byte at +0x50.
-extern "C" void RenderObjectLight_Init(u8* a3) {
-    *(s32*)(a3 + 0x48) = 0;
-    *(u8*)(a3 + 0x50) = 0;
-}
-
 // 0x801DA7C0
 // Returns the word at +0x4C.
 extern "C" s32 fn_801DA7C0(u8* a3) {

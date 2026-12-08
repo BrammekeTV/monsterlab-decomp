@@ -15,8 +15,6 @@ extern "C" {
 
 u32    RandomU32(void);
 
-s32    PointVsTaperedCapsule(u8* self, void* a, f32* pa, f32* pb, f32* out, f32 dt, f32 fa, f32 fb);  // 0x800DE780
-
 s32    VerletSystem_Step(u8* obj, f64 dt);                                   // 0x801D0C04
 
 }
@@ -89,33 +87,6 @@ u8* fn_800C7C98(u8* self, f32* pos) {
         }
     }
     return best;
-}
-
-// 0x800DE678
-// Tests every segment (a byte pair of node indices at +0xC, count at +8, nodes of 0x14 bytes at
-// +4) with PointVsTaperedCapsule and keeps the hit with the smallest distance (float at +4 of the 5-float
-// result block `best`, preset to 9999). Returns 1 if any segment hit.
-s32 SphereGraph_TestSegments(u8* self, void* arg1, f32* best, f32 dt) {
-    f32 hit[5];
-    s32 found = 0;
-    best[1] = 9999.0f;
-    for (s32 i = 0; i < *(s32*)(self + 0x8); i++) {
-        u8* nodes = *(u8**)(self + 0x4);
-        u8* idx = *(u8**)(self + 0xC) + i * 2;
-        u8* nodeA = nodes + idx[0] * 0x14;
-        u8* nodeB = nodes + idx[1] * 0x14;
-        if (PointVsTaperedCapsule(self, arg1, (f32*)(nodeA + 4), (f32*)(nodeB + 4), hit, dt,
-                        *(f32*)(nodeA + 0x10), *(f32*)(nodeB + 0x10)) != 0 &&
-            hit[1] < best[1]) {
-            found = 1;
-            best[0] = hit[0];
-            best[1] = hit[1];
-            best[2] = hit[2];
-            best[3] = hit[3];
-            best[4] = hit[4];
-        }
-    }
-    return found;
 }
 
 // 0x8010A76C

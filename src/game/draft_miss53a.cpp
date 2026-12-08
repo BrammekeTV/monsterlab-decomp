@@ -20,9 +20,6 @@ void Entity_Activate(u8* self, s32 arg1);
 void Game_RegisterHandle(u8* p, u32 handle);
 void fn_801B7410(void* self, void* p4, void* p5, s32 p6, f32* pos);
 
-s32 fn_8007919C(void);
-s32 RobotEvolutionExperiment_RegisterScripts(void);
-
 extern u8* gProjectileSlots[16];      // per-slot record pointers
 extern s32 gProjectileSlotInUse[16];      // per-slot "in use" flags
 
@@ -128,12 +125,6 @@ s32 GameEntity_Activate(u8* arg0, s32 arg1) {
     }
     Entity_Activate(arg0, arg1);
     return 0;
-}
-
-// 0x8006FBB8
-s32 RegisterExperimentScriptFuncs(void) {
-    fn_8007919C();
-    return RobotEvolutionExperiment_RegisterScripts();
 }
 
 // 0x8007A598

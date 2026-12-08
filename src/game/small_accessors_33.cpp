@@ -149,16 +149,6 @@ extern "C" void fn_801420EC(void) {
     lbl_805FB454 = 0;
 }
 
-// 0x80142470
-extern "C" void NetError_ClearState(void) {
-    lbl_805FB440 = 0;
-    lbl_805FB444 = 0;
-    lbl_805FB448 = 0;
-    lbl_805FB44C = 0;
-    *(s32*)lbl_805FB450 = 0;
-    lbl_805FB454 = 0;
-}
-
 // 0x80225C10
 extern "C" void fn_80225C10(u8* a3, s32 a4, s32 a5, s32 a6) {
     *(s32*)(a3 + 0x144) = a6;

@@ -26,10 +26,3 @@ BOOL GetPropPreviousState(u32 a3) {
     u8* data = *(u8**)((u8*)(uintptr_t)a3 + 4);
     return (BOOL)*(u8*)(data + 0x36);
 }
-
-// 0x800747E4
-s32 StringHashValid(u32 a3) {
-    // 1 when a3 is non-zero, 0 when it is zero: the top bit of (-a3 | a3) is set exactly then
-    u32 x = (0u - a3) | a3;
-    return (s32)(x >> 31);
-}

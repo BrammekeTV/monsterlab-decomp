@@ -11,24 +11,6 @@
 
 extern "C" {
 
-void Vec3AddTo(Vec3* v, const Vec3* d);                             // 0x800544FC
-void Vec3Copy(Vec3* out, const Vec3* v);                            // 0x80052640
-void Vec3Rotate(Vec3* out, const f32 m[9], const Vec3* v);          // 0x8005844C
-void fn_800526D0(u8* out);                                          // 0x800526D0 (matrix identity)
-u8*  fn_800526D4(u8* mtx);                                          // 0x800526D4 (matrix translation)
-void Mtx34Copy(u8* dst, const u8* src);                           // 0x8005535C
-void  Mtx34SetTranslation(u8* mtx, const Vec3* v);                           // 0x800553C0
-void QuatToMtx34(f32* q, u8* mtx);                                  // 0x800553DC (quat to matrix)
-void fn_800554DC(u8* out, const u8* a, const u8* b);                // 0x800554DC
-void Mtx43SetIdentity(u8* out);                                          // 0x800557B4
-void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                 // 0x80055828
-
-s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                   // 0x8018BDE0
-u8*  fn_8018C39C(u8* p, s32 idx);                                   // 0x8018C39C
-void* fn_801DA798(void* p);                                         // 0x801DA798
-u8*  fn_801ACF80(u8* obj, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7);                                          // 0x801ACF80 (vtable thunk, slot 0x10; returns a pointer)
-void fn_801ACF90(u8* arg0, u8* arg1);                               // 0x801ACF90
-
 u8*  TimeStamp_SetNow(void* p);                                          // 0x80142500
 f32  TimerReset(u8* timer);                                         // 0x80142744
 f32  TimerGetSeconds(void* timer);                                  // 0x80142538
@@ -54,84 +36,6 @@ extern f32 lbl_80600478;            // 0x80600478 (timeout, seconds)
 extern f32 lbl_805FFAB8;            // 0x805FFAB8 (0.0f)
 extern f32 lbl_805FFAC8;            // 0x805FFAC8 (+epsilon)
 extern f32 lbl_805FFAE0;            // 0x805FFAE0 (-epsilon)
-
-// 0x801ACD08
-// Builds the world transform arg2 for the attachment object arg0 at point arg1: when the owner
-// (+0x10) has a bone cache the bone matrix (looked up once by the hash at +0x30 and cached at +0x34)
-// is applied to arg1 and composed with the owner's matrix; otherwise a transform from the owner's
-// position plus the rotated offset is built. The two float arguments are not used by the asm.
-void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0, f32 farg1) {
-    u8 m1E0[0x30];
-    u8 m1B0[0x30];
-    u8 m180[0x30];
-    u8 m150[0x30];
-    u8 m120[0x30];
-    u8 mF0[0x30];
-    u8 mC0[0x30];
-    u8 m90[0x30];
-    u8 m60[0x30];
-    u8 m30[0x30];
-    Vec3 v20;
-    Vec3 v14;
-    Vec3 v8;
-    u8* bone;
-
-    if (*(s32*)(arg0 + 0x34) == -1) {
-        s32 key = *(s32*)(arg0 + 0x30);
-        if (key != 0) {
-            *(s32*)(arg0 + 0x34) = Skeleton_FindBoneByHash(fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0), key);
-        }
-    }
-    bone = NULL;
-    if (*(s32*)(arg0 + 0x34) != -1 && fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0) != NULL) {
-        bone = fn_8018C39C(fn_801ACF80(*(u8**)(arg0 + 0x10), 0, 0, 0, 0, 0, 0, 0), *(s32*)(arg0 + 0x34));
-    }
-    if (bone != NULL) {
-        fn_800526D0(m1E0);
-        if (bone != NULL) {
-            const u8* owner;
-            Mtx34Copy(m1E0, bone);
-            Mtx34TransformPoint((f32*)&v20, m1E0, (const Vec3*)arg1);
-            Mtx34SetTranslation(m1E0, &v20);
-            u8* skin = *(u8**)(*(u8**)(arg0 + 0x10) + 0x90);
-            if (skin != NULL) {
-                owner = (const u8*)fn_801DA798(skin);
-            } else {
-                owner = arg2;
-                fn_800526D0(m1B0);
-                fn_800526D0(m180);
-                Mtx43SetIdentity(mF0);
-                Mtx34Copy(m180, mF0);
-                fn_801ACF90(m180, *(u8**)(arg0 + 0x10) + 8);
-                QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m1B0);
-                fn_800554DC(mC0, m180, m1B0);
-                Mtx34Copy(arg2, mC0);
-                Mtx34SetTranslation(arg2, *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
-            }
-            fn_800554DC(m90, m1E0, owner);
-            Mtx34Copy(arg2, m90);
-        }
-    } else {
-        u8* skin = *(u8**)(*(u8**)(arg0 + 0x10) + 0x90);
-        if (skin != NULL) {
-            Mtx34Copy(arg2, (const u8*)fn_801DA798(skin));
-            Vec3Rotate(&v14, (const f32*)arg2, (const Vec3*)arg1);
-            Vec3AddTo((Vec3*)fn_800526D4(arg2), &v14);
-            return;
-        }
-        fn_800526D0(m150);
-        fn_800526D0(m120);
-        Mtx43SetIdentity(m60);
-        Mtx34Copy(m120, m60);
-        fn_801ACF90(m120, *(u8**)(arg0 + 0x10) + 8);
-        QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m150);
-        fn_800554DC(m30, m120, m150);
-        Mtx34Copy(arg2, m30);
-        Vec3Copy((Vec3*)fn_800526D4(arg2), *(Vec3**)(*(u8**)(arg0 + 0x10) + 0x4));
-        Vec3Rotate(&v8, (const f32*)arg2, (const Vec3*)arg1);
-        Vec3AddTo((Vec3*)fn_800526D4(arg2), &v8);
-    }
-}
 
 // 0x801ADB44
 // Moves from point a toward point b until the distance equals farg0 + farg1 (R). Returns 0 when b
