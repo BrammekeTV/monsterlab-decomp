@@ -162,7 +162,7 @@ Callers are game-range functions (below `0x8022FEC4`) that call into the library
 - `__destroy_arr` and the array helper at `0x8032F1E8` are called from the save manager (`SaveManager_LoadData`, `SaveManager_EraseData`, …) and `BattleUpdate`.
 
 ### MetroTRK
-- `__start` calls `InitMetroTRK_BBA`; `fn_8000446C` calls `0x80341D64`.
+- `__start` calls `InitMetroTRK_BBA`; `TRK_memset` calls `0x80341D64`.
 
 ## Names applied
 

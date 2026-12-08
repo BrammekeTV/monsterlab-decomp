@@ -1,0 +1,61 @@
+# naming_80: names from reading the code/asm (old new  # evidence)
+fn_8000446C TRK_memset  # calls the fill helper and returns the destination; used by the buffer reset and every message handler to clear reply blocks
+fn_8000449C TRK_memcpy  # byte copy loop; used by the buffer read/append functions
+fn_8033F57C TRKConstructEvent  # fills an event record (type, id 0, buffer -1); always followed by the post call
+fn_8033F594 TRKPostEvent  # takes the queue mutex and copies an event into the ring, bumping the count; pairs with TRKGetNextEvent
+fn_8033F930 TRKReadBuffer_ui32  # 1st of the 11 message-buffer accessors between TRKMessageSend and TRKGetBuffer; reads 32-bit values for the register handlers
+fn_8033FA20 TRKReadBuffer_ui8  # 2nd accessor: reads byte values
+fn_8033FAB8 TRKReadBuffer1_ui64  # 3rd accessor: reads one 64-bit value; used by the extended-register access
+fn_8033FBA0 TRKAppendBuffer_ui32  # 4th accessor: appends 32-bit values for the register handlers
+fn_8033FC9C TRKAppendBuffer_ui8  # 5th accessor: appends bytes; used to build every reply and support request
+fn_8033FD04 TRKAppendBuffer1_ui64  # 6th accessor: appends one 64-bit value
+fn_8033FE00 TRKReadBuffer  # 7th accessor: copies a byte range out of the buffer at its position; used by the memory-write handler
+fn_8033FE8C TRKAppendBuffer  # 8th accessor: copies a byte range into the buffer, growing its length
+fn_8033FF30 TRKSetBufferPosition  # 9th accessor: sets the read/write position, bounds-checked
+fn_8033FF60 TRKResetBuffer  # 10th accessor: zeroes length and position and optionally clears the data
+fn_8033FFA0 TRKReleaseBuffer  # 11th accessor: marks a buffer free under its mutex; called when an event is destroyed
+fn_80340030 TRKGetFreeBuffer  # scans the buffers for a free one under each mutex, prints "ERROR : No buffer available" when none
+fn_8034016C TRKTerminateSerialHandler  # returns 0; called from TRKTerminateNub
+fn_80340198 TRKProcessInput  # posts a request event for a received message buffer; follows TRKInitializeSerialHandler
+fn_80340248 TRKTestForPacket  # polls the UART, reads a packet into a free buffer and validates it; called from TRKGetInput
+fn_803404EC TRKDoSetOption  # 1st message handler: prints "MetroTRK Option : SerialIO - Enable/Disable" and replies
+fn_803405B8 TRKDoStop  # 2nd handler: stops the target and sends the reply
+fn_80340684 TRKDoStep  # 3rd handler: validates the step options, then single-steps or steps out of a range
+fn_80340958 TRKDoContinue  # 4th handler: replies and continues the target if it is stopped
+fn_80340A3C TRKDoWriteRegisters  # 5th handler: reads values from the message and writes the selected register block
+fn_80340CF8 TRKDoReadRegisters  # 6th handler: reads the selected register block and appends it to the reply
+fn_80340F1C TRKDoWriteMemory  # 7th handler: copies the message's data to target memory through the memory accessor
+fn_80341138 TRKDoReadMemory  # 8th handler: reads target memory through the memory accessor into the reply
+fn_8034140C TRKDoReset  # replies, then calls the reset routine in .init
+fn_80341488 TRKDoDisconnect  # replies, clears the connected flag and posts the disconnect event
+fn_80341524 TRKDoConnect  # sets the connected flag and replies
+fn_803415AC SetTRKConnected  # stores the connected flag
+fn_803415B8 GetTRKConnected  # returns the connected flag; usr_puts_serial checks it before writing
+fn_803415C8 HandlePositionFileSupportRequest  # builds a file-position support request and waits for the reply; dispatched from TRKTargetSupportRequest
+fn_803416D8 HandleCloseFileSupportRequest  # builds a file-close support request and waits for the reply
+fn_803417C0 HandleOpenFileSupportRequest  # builds a file-open support request (appends the name using the string-length helper) and waits for the reply
+fn_803418DC TRKRequestSend  # sends a request and loops reading replies with retries until the matching acknowledgement arrives
+fn_80341A5C TRKSuppAccessFile  # read/write file support request in chunks, sending each block and reading back the result
+fn_80341C7C TRKReleaseMutex  # returns 0; the lock-release call around every queue and buffer access
+fn_80341C84 TRKAcquireMutex  # returns 0; the lock-acquire call around every queue and buffer access
+fn_80341C8C TRKInitializeMutex  # returns 0; called only from the two initialisers
+fn_80341C94 TRKDoNotifyStopped  # builds the stopped notification (exception or stop info) and sends it as a request; called from TRKTargetInterrupt
+fn_80341D64 TRK_fill_mem  # fills memory with a byte, word-at-a-time for the aligned middle; called from TRK_memset
+fn_80341E1C TRK_strlen  # counts bytes up to the terminator; used for the file name in the open-file request
+fn_80342224 TRKTargetStop  # sets the target's stopped flag; called from TRKDoStop
+fn_8034245C TRKTargetGetPC  # returns the saved program counter; called from TRKDoStep
+fn_8034246C TRKTargetStepOutOfRange  # stores the step range and arms single-step; second step helper called from TRKDoStep
+fn_803424E8 TRKTargetSingleStep  # stores the step count and arms single-step; third step helper called from TRKDoStep
+fn_80342554 TRKTargetAddExceptionInfo  # appends the exception record (PC, instruction, exception id) to the notification
+fn_803425D8 TRKTargetAddStopInfo  # appends the stop record (PC, instruction) to the notification
+fn_8034286C TRKTargetAccessExtended2  # reads or writes the 64-bit extended register block using the 64-bit buffer accessors
+fn_80342CA4 TRKTargetAccessExtended1  # reads or writes the extended-1 register block as 32-bit values
+fn_80342E14 TRKTargetAccessFP  # reads or writes the floating-point registers, enabling FP in the machine state and handling the status register
+fn_80343320 TRKTargetAccessDefault  # reads or writes the general register block as 32-bit values
+fn_80343414 TRKTargetReadInstruction  # reads four bytes at an address through the memory accessor; used for the stop and exception records
+fn_80343460 TRKTargetAccessMemory  # validates the range, then copies to or from target memory with the machine state adjusted and the cache flushed
+fn_803435AC TRKValidMemory32  # recursive check of an address range against the memory map table
+fn_80344670 TRKWriteUARTN  # writes a block through the comm table's write function; called from TRKMessageSend and every handler
+fn_803446AC TRKReadUARTN  # reads a block through the comm table's read function; called from TRKTestForPacket
+fn_803446E8 TRKPollUART  # returns the comm table's peek result; called from TRKTestForPacket
+fn_80344718 EnableEXI2Interrupts  # calls the comm table's init-interrupts function; called from EnableMetroTRKInterrupts
