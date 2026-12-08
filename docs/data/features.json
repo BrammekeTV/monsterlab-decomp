@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "18:41",
+   "text": "Tidying the lab: about 100 shared game variables that different files described in different ways now have one type each, checked against the original code. That let 137 more functions move into their system files (#559)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "18:11",
    "text": "16:9 menus hold together: the battle action menu's frame, slot numbers and bracket now move with its buttons, Yes/No prompts sit where the other talk boxes do, and the I.G.O.R. close button stays on its panel (#558)."
   },
