@@ -464,6 +464,10 @@ Signals of the Grand Hall's doors (the number is the place the game then goes to
 
 Only the first row has been tried with a room.
 
+In the mod tool, **Mod files** shows `rooms.json` member by member: levels and rooms from a list, door signals by
+name, positions as x/y/z, and the hotspots of a level drawn as its camera sees them, to drag. A note's pages show
+their texts from `data/strings.json` and can be changed right there (both files are saved together).
+
 ### Popups
 
 A hotspot's `note` is a list of pages, one per click; each entry is a line of text or the number of a text of
