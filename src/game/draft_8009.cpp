@@ -15,8 +15,8 @@ u32   RandomU32(void);                                                          
 
 void  RobotEvolutionRobot_SetTexture(u8* p, void* tex, f32* color, s32 flag);                        // 0x800925C0
 
-BOOL  fn_80216C80(u8* lab, s32 level);                                            // 0x80216C80
-f32   fn_802170E8(u8* lab, s32 level);                                            // 0x802170E8
+BOOL  LabGenerateExperimentCandidates(u8* lab, s32 level);                                            // 0x80216C80
+f32   LabGetDifficultyTuningFactor(u8* lab, s32 level);                                            // 0x802170E8
 
 }
 
@@ -36,8 +36,8 @@ void RobotEvolution_StartRound(u8* p) {
             GameFlowSignal((s32)kEventLose, 0, 0);
         }
     }
-    fn_80216C80(p + 0x2A8, *(s32*)(p + 0x354));
-    *(f32*)(p + 0x800) = 0.011111111f * fn_802170E8(p + 0x2A8, *(s32*)(p + 0x354));
+    LabGenerateExperimentCandidates(p + 0x2A8, *(s32*)(p + 0x354));
+    *(f32*)(p + 0x800) = 0.011111111f * LabGetDifficultyTuningFactor(p + 0x2A8, *(s32*)(p + 0x354));
     if (RandomU32() & 1) *(f32*)(p + 0x800) = *(f32*)(p + 0x800) * -1.0f;
     s32 colorIdx = *(s32*)(p + 0x314);
     *(f32*)(p + 0x804) = 0.0f;

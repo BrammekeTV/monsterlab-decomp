@@ -1,0 +1,41 @@
+# naming_84: names from reading the code/asm (old new  # evidence)
+fn_80216C80 LabGenerateExperimentCandidates  # source comment: generates the three candidate records (X, A, B) of an experiment at a difficulty level and places them in random slots
+fn_80217094 LabIsDifficultyTuningEnabled  # loads the tuning for a level if needed and returns whether its flag byte at +0xA4 is clear
+fn_802170E8 LabGetDifficultyTuningFactor  # returns the factor at +0x88 of the tuning for a level, 0 if it can't be loaded
+fn_80217134 LabGetItemRowFloats  # copies four floats of the item row (db+0xA220) with the given id
+Lab_802171A0 LabLoadDifficultyTuning  # copies the last tuning row (db+0xAA70) that fits the level into the lab object
+Lab_802172C4 LabMakeExperimentRecord  # rolls one new experiment record (kind, bucket, option, item) against the current record and looks up its value
+Lab_80217468 LabMakeExperimentRecordPair  # rolls two new experiment records A and B that differ from the current record and from each other
+Lab_80217908 LabMakeExperimentRecordPairAfterFirst  # same as the pair maker when a first new record already exists; A and B must also differ from it
+Lab_80217E90 LabPickBucketFromRoll  # picks one of six buckets from a roll using the six s16 weights at +0x90..+0x9A
+Lab_80217F20 LabPickRandomItem  # picks a random item row whose level and match strength fit the lab's limits
+Lab_80218060 LabGetMatchStrength  # looks up the float for a pair of ids in the symmetric match table (db+0xA648)
+Lab_802180EC LabFindExperimentRow  # finds the experiment row (db+0x9DF8) with the four keys and copies it out
+fn_8021818C LabConstruct  # constructor of the lab object: LabTickReset state plus +0x64/+0x68 set to -1
+fn_8021824C LabDestroy  # deleting destructor of the lab object (frees when del > 0), right after the constructor
+LabBooks_80218588 LabSetExperimentId  # stores the experiment id at +0x50 and finds the result row for it and the chosen ingredient
+LabBooks_802188A8 LabSetExperimentIngredient  # stores the ingredient at +0x48 and clears the challenge at +0x4C (fields documented in lab_object.cpp, used by LabShowBattleResult)
+fn_802188B8 LabSetChallenge  # stores the challenge at +0x4C and clears the ingredient (+0x48) and +0x60
+fn_802188CC LabHasExperimentIngredient  # source comment: has an ingredient been chosen for the experiment
+Progress_802189E0 LabClearExperimentChoice  # sets experiment id, row and result row to -1
+Session_80163A14 FrameFx_FilmDust_Init  # slot init called from the same place as FrameFx_WaveGrid_Init, directly before the film dust step and FilmDustEffect
+fn_80163A4C FrameFx_FilmDust_Step  # called by FrameFx_StepSlot; ramps the dust fade up, holds and ramps down, rerolling the random seed FilmDustEffect draws with
+Session_80151E38 Rend_DrawIndexedQuads  # writes an indexed GX quad draw (command 0x80) for n quads from a 0x18-byte vertex array
+Session_8014DB90 Rend_DrawPointStrip  # builds a strip of 2..32 points into the temp buffer and submits it as primitive 0x98
+Session_80186E1C Sg_BuildScaledTransforms  # builds count 3x4 transforms from 3x3 inputs; called by Sg_DrawRecordedMesh
+Session_801870AC Sg_SkinVertices  # writes n vertices as weighted sums of matrices into the display list; called by Sg_DrawRecordedMesh
+Session_80187798 Font_QueueTextQuads  # lays out a string with the font table: one quad per glyph, advance plus pair kerning
+Session_801B3C20 ListMenu_HandleInput  # menu input: up/down moves the selected row and scroll top, select runs the item's callback
+Session_801BE3A4 TrailSystem_DrawAll  # walks every entry's node list and draws each node; called from the world draw pass
+Session_801BE44C TrailSystem_Update  # per-frame: Trail_Update on every node, frees finished ones (LightningTree_Free, NodePool_FreeItem)
+Session_801BF714 Trail_Draw  # draws one node of the lists that Trail_Update steps: sets its texture and TEV state and submits its quad strip
+Session_801CA940 ParticleQuads_DrawRange  # draws a range of 24-byte vertices four at a time through Rend_DrawIndexedQuads; only the two particle draw routines call it
+Session_801CAD80 ParticleEffects_SortRecords  # quicksort plus insertion sort of the 16-byte (effect, camera distance) records its only caller collects
+Session_801CB414 ParticleEffects_DrawSorted  # collects the visible effects with their camera distance, sorts them and draws each one; called from the world draw pass
+Session_801CBD40 ParticleEffect_DrawParticleMeshes  # builds a matrix and colour per live particle and submits them in batches through Sg_DrawDebugRecords
+Session_801CCE08 ParticleColor_PackFloats  # packs four 0..1 float channels into one 32-bit colour; only the particle draw routines call it
+Session_801758B0 Color_PackFloatsRGBA  # packs r, g, b, a floats (scaled by 255, clamped) into 0xRRGGBBAA
+Session_801CCF00 PhaseToSinCosApprox  # folds a phase and writes two parabolic sine samples a quarter cycle apart
+fn_801EBD2C NodeList_AllocFromFreeList  # pops the head of the pool's free list, links it at the front of the list and returns its payload
+Spawn_8012E7B0 World_RecordZoneResource  # records a resource object of a zone in the context's 12-byte entry list
+fn_801FCDE4 AudioSystem_ResetState  # resets the audio object's state fields and the 12 voice slots; sits between the aux callbacks and AudioSystemInit

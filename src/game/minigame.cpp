@@ -279,7 +279,7 @@ u8* ChestSmash_Construct(u8* p);                                         // 0x80
 
 u8* TomatoSlap_Construct(u8* p);                                         // 0x80039CF8
 
-void fn_802188B8(u8* lab, s32 idx);                            // 0x802188B8
+void LabSetChallenge(u8* lab, s32 idx);                            // 0x802188B8
 }
 
 extern "C++" void* gLab;                                        // 0x805FBBC8
@@ -1224,7 +1224,7 @@ void ChallengeStart(u32 hash) {
             break;
         }
     }
-    fn_802188B8((u8*)gLab, idx);
+    LabSetChallenge((u8*)gLab, idx);
 }
 
 // 0x80021BE4

@@ -9,7 +9,7 @@ void  __destroy_arr(void* arr, void (*dtor)(void*, s32), u32 size, u32 count); /
 
 u8* fn_800D7FB0(u8* p, s32 del);                              // 0x800D7FB0 (return unused)
 
-u8*   fn_8021824C(u8* lab, s32 del);                            // 0x8021824C
+u8*   LabDestroy(u8* lab, s32 del);                            // 0x8021824C
 void  OwnedMonster_Delete(u8* p, s32 del);                              // 0x8020EB44
 s32   fn_80338A2C(const char* a, const char* b, u32 n);        // 0x80338A2C (strncmp)
 s32   fn_8033861C(const char* s, const char* fmt, ...);         // 0x8033861C (sscanf)
@@ -27,7 +27,7 @@ extern "C" {
 u8* fn_80007A8C(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         fn_800D7FB0(arg0 + 0xD5F0, -1);
-        fn_8021824C(arg0 + 0xD570, -1);
+        LabDestroy(arg0 + 0xD570, -1);
         if (arg0 + 0x5C8 != NULL) {
             SaveDtor(arg0 + 0xC470, -1);
             if (arg0 + 0xFD8 != NULL) {

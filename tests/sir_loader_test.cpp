@@ -542,7 +542,7 @@ static void DumpMachines(const GlobalBinaryFile* f, const u8* hud, const u8* lis
 }
 
 // Effect definitions and object pools, read at the offsets the effect code (GameSession_Start,
-// fn_801BF714, Trail_Update, fn_801C3F6C, fn_801C5444, ...) and the pool code (NodePool_AllocItem,
+// Trail_Draw, Trail_Update, fn_801C3F6C, fn_801C5444, ...) and the pool code (NodePool_AllocItem,
 // NodePool_FreeItem, NodePool_Grow) use.
 static void DumpEffects(const GlobalBinaryFile* f) {
     u32 n = *(const u32*)(f->hdr + 0x82C);

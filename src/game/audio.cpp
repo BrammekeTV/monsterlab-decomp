@@ -3129,7 +3129,7 @@ void fn_801FCDB4(void* a, u8* b) {
 
 // 0x801FCDE4
 // Resets the object's state fields and the 12-entry table at gVoiceSlots (stride 0x8A0).
-void fn_801FCDE4(u8* arg0) {
+void AudioSystem_ResetState(u8* arg0) {
     u8* p;
     s32 i;
 

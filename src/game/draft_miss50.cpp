@@ -30,7 +30,7 @@ void fn_8010A678(void);                              // 0x8010A678
 void  fn_8010A76C(u8* p, f32 dt);                       // 0x8010A76C
 void  fn_801214D8(u8* p, f32 a, f32 dt);                // 0x801214D8
 void  fn_801CE7FC(u8* p, f32 dt);                       // 0x801CE7FC
-void  fn_801BE44C(u8* p, f32 dt);                       // 0x801BE44C
+void  TrailSystem_Update(u8* p, f32 dt);                       // 0x801BE44C
 void  fn_801C3C2C(u8* p, f32 dt);                       // 0x801C3C2C
 void  fn_801B420C(void* p);                             // 0x801B420C
 void  fn_801D8BB4(u8* p, f32 dt);                       // 0x801D8BB4
@@ -237,7 +237,7 @@ void fn_800098F4(u8* g, f32 f1, f32 dt) {
         if (*(u8*)(g + 0x4C) == 0) {
             if (!((*(u32*)(g + 0x3C) >> 2) & 1)) {
                 fn_801CE7FC(gParticleEffectMgr, dt);
-                fn_801BE44C(gEffectEntryList, dt);
+                TrailSystem_Update(gEffectEntryList, dt);
                 fn_801C3C2C(gEffectTable, dt);
                 fn_8010A678();
             }

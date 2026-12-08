@@ -22,7 +22,7 @@ void  fn_801BF36C(u8* p);
 void  fn_801C37F4(u8* p);
 void  fn_801C7614(u8* p);
 void  fn_801C763C(u8* p);
-void  fn_801FCDE4(u8* p);
+void  AudioSystem_ResetState(u8* p);
 u8*   fn_801FCF74(u8* p, s32 del);
 void  fn_8020441C(u8* p);
 u8*   fn_801EF894(u8* p);
@@ -212,7 +212,7 @@ void fn_801D56A4(void) {
     fn_801BF36C(base + 0x160);
     fn_801C37F4(base + 0x17C);
     fn_801B4028(base + 0x1A8);
-    fn_801FCDE4(base + 0x1C0);
+    AudioSystem_ResetState(base + 0x1C0);
     __register_global_object(base + 0x1C0, (void (*)(void*))fn_801FCF74, base + 0x1B4);
     fn_8020441C(gMoviePlayer);
     __register_global_object(gMoviePlayer, (void (*)(void*))fn_80204430, base + 0x484);

@@ -157,7 +157,7 @@ void fn_80163418(u8* mgr, u8* dst, u8* src, u8* link) {
 // 0x80163A14
 // Copies a float, a word, and two floats from src; sets +0x10 and +0x14 to the default
 // constant and clears the word at +0x18.
-void fn_80163A14(u8* mgr, u8* dst, u8* src, u8* link) {
+void FrameFx_FilmDust_Init(u8* mgr, u8* dst, u8* src, u8* link) {
     *(f32*)(dst + 0x0)  = *(f32*)(src + 0x0);
     *(s32*)(dst + 0x4)  = *(s32*)(src + 0x4);
     *(f32*)(dst + 0x8)  = *(f32*)(src + 0x8);

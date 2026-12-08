@@ -939,7 +939,7 @@ u8*    ChunkReader_ReadTexture(u8* obj, s32 a, const char* name);               
 
 s32    SirLoader_IsRequestDone(void* pool, u32* key);                              // 0x801E6BD0
 
-void   fn_80218588(u8* lab, s32 id);
+void   LabSetExperimentId(u8* lab, s32 id);
 }
 
 extern u8           gSirLoader[];                // 0x8048A8F0
@@ -8165,7 +8165,7 @@ void IngredientSelection_SetFromRecipe(s32 part, s32 tier) {
         if (*(s32*)(slot + 0xBEC) == key && *(s32*)(slot + 0xBE8) == 0) {
             if (*(u8*)(slot + 0xBF0) != 0) {
                 *(s32*)(lbl_803E6B28 + 4) = i;
-                if ((u8*)gLab != NULL) fn_80218588((u8*)gLab, i);
+                if ((u8*)gLab != NULL) LabSetExperimentId((u8*)gLab, i);
             }
             i = 0x69;
         }
@@ -9771,14 +9771,14 @@ extern "C" void fn_802186D0(u8* a3, s32 a4) {
 
 // 0x802188A8
 // Stores a4 at +0x48 and -1 at +0x4C.
-extern "C" void fn_802188A8(u8* a3, s32 a4) {
+extern "C" void LabSetExperimentIngredient(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x48) = a4;
     *(s32*)(a3 + 0x4C) = -1;
 }
 
 // 0x802188B8
 // Stores a4 at +0x4C and -1 at +0x48 and +0x60.
-extern "C" void fn_802188B8(u8* a3, s32 a4) {
+extern "C" void LabSetChallenge(u8* a3, s32 a4) {
     *(s32*)(a3 + 0x4C) = a4;
     *(s32*)(a3 + 0x48) = -1;
     *(s32*)(a3 + 0x60) = -1;

@@ -15,8 +15,8 @@ s32   DisplayList_BytesWritten(void* p);                                        
 
 void  fn_80185C98(f32* out, u8* src, s32 n, s32 idx);              // 0x80185C98
 void  fn_80185F1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80185F1C
-void  fn_80186E1C(f32* out, u8* src, s32 n, s32 idx);              // 0x80186E1C
-void  fn_801870AC(s32 n, u8* p, s32 arg, s32 flags);               // 0x801870AC
+void  Sg_BuildScaledTransforms(f32* out, u8* src, s32 n, s32 idx);              // 0x80186E1C
+void  Sg_SkinVertices(s32 n, u8* p, s32 arg, s32 flags);               // 0x801870AC
 void  SoundVoice_SetVolumeRamp(u8* obj, f32 a, f32 b, f32 c, f32 d);            // 0x80200494 (args in f1..f4, none in r4)
 f64   fn_8033F1F4(f64 x);                                          // 0x8033F1F4 (acos)
 f64   fn_8033F204(f64 x);                                          // 0x8033F204 (natural log)
@@ -69,7 +69,7 @@ void Sg_DrawRecordedMesh(u8* arg0, s32 arg1, s32 arg2) {
     }
     s32 flags = *(s32*)(arg0 + 0xC) & 0x60;
     if (arg1 != 0) {
-        fn_801870AC(*(s32*)(arg0 + 0x1C), arg0 + 0x28, arg1, flags);
+        Sg_SkinVertices(*(s32*)(arg0 + 0x1C), arg0 + 0x28, arg1, flags);
     } else if (flags == 0x20) {
         fn_80185C98(m, gSkinnedViewMatrix, 1, 0);
         GXWGFifo._u8 = 0x10;
@@ -83,7 +83,7 @@ void Sg_DrawRecordedMesh(u8* arg0, s32 arg1, s32 arg2) {
         GXWGFifo._u16 = 0x78;
         for (s32 i = 0; i < 12; i++) GXWGFifo._f32 = m[i];
     } else if (flags == 0x60) {
-        fn_80186E1C(m, gSkinnedViewMatrix, 1, 0);
+        Sg_BuildScaledTransforms(m, gSkinnedViewMatrix, 1, 0);
         GXWGFifo._u8 = 0x10;
         GXWGFifo._u16 = 0xB;
         GXWGFifo._u16 = 0x78;

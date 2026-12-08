@@ -38,7 +38,7 @@ void  SoundVoiceHandle_Release(s32 h);
 
 void  fn_801E839C(u8* p);                                               // 0x801E839C
 void  fn_801DB398(u8* a, u32 hash, u8* b);                     // 0x801DB398
-s32   fn_8012E7B0(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
+s32   World_RecordZoneResource(u8* world, u8* obj, s32 a);                           // 0x8012E7B0
 void  LightRemoveFromWorld(u8* h);                                               // 0x800634D0
 void  LightDestroy(u8* h);                                               // 0x80063520
 
@@ -301,7 +301,7 @@ void fn_8004CEE8(void* arg) {
 // 0x80068B50
 // Tears down a spawned object's attachments: removes its two possible effect handles (+0x234 /
 // +0x238, with the box centred on its position +/- the offset at +0x188), sound, hooks, zone
-// registrations; if `notify` is set also calls fn_8012E7B0 for the world.
+// registrations; if `notify` is set also calls World_RecordZoneResource for the world.
 void fn_80068B50(u8* p, s32 notify) {
     if (*(u8**)(p + 0x234) != NULL) {
         u8* pos = *(u8**)(p + 4);
@@ -356,7 +356,7 @@ void fn_80068B50(u8* p, s32 notify) {
     if ((flags & 1) && !(flags & 2)) {
         fn_801DB398(*(u8**)(*(u8**)gWorldState + 0x1a4) + 0xe4, 0xBE8520ABu, p);
         *(u32*)(p + 0xb8) |= 2;
-        if (notify != 0) fn_8012E7B0(gWorldState, p, 0);
+        if (notify != 0) World_RecordZoneResource(gWorldState, p, 0);
     }
     u8* hook = *(u8**)(p + 0x25c);
     if (hook != NULL) {

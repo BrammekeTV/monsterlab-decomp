@@ -262,7 +262,7 @@
 0x801C0830 fn_801C0830 src/engine/draft_801C.cpp
 0x801C34CC fn_801C34CC src/engine/draft_801C.cpp
 0x801C383C fn_801C383C src/engine/draft_801C.cpp
-0x801CAD80 fn_801CAD80 src/engine/draft_miss273.cpp
+0x801CAD80 ParticleEffects_SortRecords src/engine/draft_miss273.cpp
 - FaderChannel src/engine/draft_miss274.cpp
 - FaderPackedColor src/engine/draft_miss274.cpp
 0x801D603C Fader_Draw src/engine/draft_miss274.cpp
@@ -627,7 +627,7 @@
 0x801BC350 FSMState_Enter src/game/draft_miss171.cpp
 0x801BC41C FSMTransition_CheckCondition src/game/draft_miss171.cpp
 0x801BC5F0 FSM_FixupVtables src/game/draft_miss171.cpp
-0x801BE3A4 fn_801BE3A4 src/game/draft_miss171.cpp
+0x801BE3A4 TrailSystem_DrawAll src/game/draft_miss171.cpp
 - DlAt src/game/draft_miss172.cpp
 - TexFmtBits src/game/draft_miss172.cpp
 0x800446BC fn_800446BC src/game/draft_miss172.cpp
@@ -1198,7 +1198,7 @@
 0x801455E0 Quat_GetMatrixAxis src/game/draft_miss60.cpp
 - SlotAt src/game/draft_miss603.cpp
 0x8019B4E8 UIElement_RestoreDefaults src/game/draft_miss603.cpp
-0x801FCDE4 fn_801FCDE4 src/game/draft_miss603.cpp
+0x801FCDE4 AudioSystem_ResetState src/game/draft_miss603.cpp
 0x8015A210 fn_8015A210 src/game/draft_miss61a.cpp
 0x8016B5E0 fn_8016B5E0 src/game/draft_miss61a.cpp
 0x8016B724 ChunkReader_ReadTexture src/game/draft_miss61a.cpp
@@ -1308,7 +1308,7 @@
 - QueueMakeHandle src/game/draft_pz2e.cpp
 - QueueTakeSlot src/game/draft_pz2e.cpp
 0x801B5BD8 Entity_Reset src/game/draft_pz2e.cpp
-0x801BE44C fn_801BE44C src/game/draft_pz2e.cpp
+0x801BE44C TrailSystem_Update src/game/draft_pz2e.cpp
 0x801C3A64 fn_801C3A64 src/game/draft_pz2e.cpp
 0x801E4E20 fn_801E4E20 src/game/draft_pz2e.cpp
 0x801E4FE0 AsyncFile_QueueRead src/game/draft_pz2e.cpp
@@ -1347,7 +1347,7 @@
 0x801F020C StringTable_ReplaceButtonTags src/game/draft_pz5c.cpp
 - TreeWalk src/game/draft_pz5d.cpp
 0x8018E2F4 UIHashTree_ForEach src/game/draft_pz5d.cpp
-0x801CB414 fn_801CB414 src/game/draft_pz5d.cpp
+0x801CB414 ParticleEffects_DrawSorted src/game/draft_pz5d.cpp
 0x8006B9F4 fn_8006B9F4 src/game/entity_child_step.cpp
 0x801B512C fn_801B512C src/game/entity_child_step.cpp
 0x80071BB4 CreateEntityByType src/game/entity_factory.cpp
@@ -1396,7 +1396,7 @@
 0x80219F44 LabInventoryReset src/game/lab_inventory.cpp
 0x8021A064 MonsterCtor src/game/lab_inventory.cpp
 0x8021A0E8 MonsterReset src/game/lab_inventory.cpp
-0x8021818C fn_8021818C src/game/lab_object.cpp
+0x8021818C LabConstruct src/game/lab_object.cpp
 0x801078F4 InitNameHashes src/game/level_table.cpp
 0x800DB888 fn_800DB888 src/game/listener_dir.cpp
 0x800DB8D4 fn_800DB8D4 src/game/listener_dir.cpp

@@ -1371,7 +1371,7 @@ extern u32  lbl_8035916C[];                                     // 0x8035916C
 
 extern Vec3 lbl_803475D0;                                       // 0x803475D0
 
-s32    fn_8012E7B0(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
+s32    World_RecordZoneResource(u8* world, u8* obj, s32 a);                       // 0x8012E7B0
 
 void   AnimActor_Destroy(void* p);                                         // 0x8018A78C
 
@@ -2551,7 +2551,7 @@ u32 EntityPartZoneUnloadCallback(u8* a0, void* a1) {
         EntityPart_FreeBuffer(a0 + 0x94);
     }
     if (*(void**)(a0 + 0x4) != NULL) {
-        fn_8012E7B0(gWorldState, a0, 1);
+        World_RecordZoneResource(gWorldState, a0, 1);
         *(void**)(a0 + 0x4) = NULL;
     }
     return 1;
@@ -2563,7 +2563,7 @@ u32 EntityPartZoneUnloadCallback(u8* a0, void* a1) {
 u32 /*0x06*/ DemolishEntityPartCallback(u32 /*0x08*/ a0, u32 /*0x08*/ a1) {
     u8* obj = (u8*)(uintptr_t)a0;
     if (*(s32*)(obj + 0x4) != 0) {
-        fn_8012E7B0(gWorldState, obj, 0);
+        World_RecordZoneResource(gWorldState, obj, 0);
         *(s32*)(obj + 0x4) = 0;
     }
     return 1;

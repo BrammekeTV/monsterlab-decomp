@@ -23,7 +23,7 @@ extern "C" {
 // 0x80218060
 // Strength of the match between two things (symmetric table at db+0xA648, 0xC-byte rows); 0 if
 // either is -1 or there is no row.
-f32 fn_80218060(void* unused, s32 a, s32 b) {
+f32 LabGetMatchStrength(void* unused, s32 a, s32 b) {
     (void)unused;
     if (a == -1 || b == -1) return 0.0f;
     s32 n = *(const s32*)(Db() + 0xA64C);
@@ -38,7 +38,7 @@ f32 fn_80218060(void* unused, s32 a, s32 b) {
 // 0x802180EC
 // Find the row (0x18 bytes, db+0x9DF8) matching four keys whose s16 at +0x14 is set; copy it to
 // `out` as { +0, +4, +8, +0xC, s16 +0x14 } (note the order of the words) and return 1.
-BOOL fn_802180EC(void* unused, s32* out, s32 k0, s32 k1, s32 k2, s32 k3) {
+BOOL LabFindExperimentRow(void* unused, s32* out, s32 k0, s32 k1, s32 k2, s32 k3) {
     (void)unused;
     s32 n = *(const s32*)(Db() + 0x9DFC);
     for (s32 i = 0; i < n; i++) {
@@ -58,7 +58,7 @@ BOOL fn_802180EC(void* unused, s32* out, s32 k0, s32 k1, s32 k2, s32 k3) {
 
 // 0x8021818C
 // Lab constructor: the same clean state as a reset, plus +0x64 and +0x68 set to -1.
-u8* fn_8021818C(u8* lab) {
+u8* LabConstruct(u8* lab) {
     LabTickReset(lab);
     *(s32*)(lab + 0x64) = -1;
     *(s32*)(lab + 0x68) = -1;
@@ -66,7 +66,7 @@ u8* fn_8021818C(u8* lab) {
 }
 
 // 0x8021824C
-u8* fn_8021824C(u8* lab, s32 del) {
+u8* LabDestroy(u8* lab, s32 del) {
     if (lab != NULL && del > 0) operator_delete(lab);
     return lab;
 }
@@ -107,7 +107,7 @@ s32 LabExperimentGrade(u8* lab) {
 // Set the experiment id (+0x50). For a real id, find the result row (0x24 bytes, db+0x6C18)
 // whose +0x10 is the id and whose +0x0C is the lab's ingredient (+0x48) and remember it at
 // +0x58 (left alone if there is no such row); -1 clears the id and the result row.
-void fn_80218588(u8* lab, s32 id) {
+void LabSetExperimentId(u8* lab, s32 id) {
     *(s32*)(lab + 0x50) = id;
     if (id == -1) {
         *(s32*)(lab + 0x58) = -1;
@@ -125,7 +125,7 @@ void fn_80218588(u8* lab, s32 id) {
 
 // 0x802188CC
 // Has an ingredient been chosen for the experiment?
-BOOL fn_802188CC(u8* lab) { return *(s32*)(lab + 0x48) != -1; }
+BOOL LabHasExperimentIngredient(u8* lab) { return *(s32*)(lab + 0x48) != -1; }
 
 // 0x80218998
 // Forget the rewards collected so far (the quest id is not used).
@@ -150,7 +150,7 @@ void LabQuestFinished(u8* lab, s32 quest) {
 
 // 0x802189E0
 // Clear the experiment choice: experiment id, row and result row all -1.
-void fn_802189E0(u8* lab) {
+void LabClearExperimentChoice(u8* lab) {
     *(s32*)(lab + 0x50) = -1;
     *(s32*)(lab + 0x54) = -1;
     *(s32*)(lab + 0x58) = -1;
@@ -263,7 +263,7 @@ extern "C" {
 // 0x80217E90
 // Pick one of six buckets from a roll, with weights s16 at +0x90, +0x92, +0x94, +0x96, +0x98,
 // +0x9A; -1 if the roll is past the last.
-s32 fn_80217E90(u8* lab, s32 r) {
+s32 LabPickBucketFromRoll(u8* lab, s32 r) {
     static const u32 w[6] = { 0x90, 0x92, 0x94, 0x96, 0x98, 0x9A };
     for (s32 i = 0; i < 6; i++) {
         if (r <= LabS16(lab, w[i])) return i;
@@ -277,7 +277,7 @@ s32 fn_80217E90(u8* lab, s32 r) {
 static s32 PickBucket(u8* lab) {
     s32 total = LabS16(lab, 0x9A) + LabS16(lab, 0x98) +
                 (LabS16(lab, 0x96) + LabS16(lab, 0x94) + (LabS16(lab, 0x90) + LabS16(lab, 0x92)));
-    return fn_80217E90(lab, RandomUpTo(total));
+    return LabPickBucketFromRoll(lab, RandomUpTo(total));
 }
 
 static inline s32 Rand3() { return (s32)((u32)RandomRoll() % 3u); }
@@ -287,7 +287,7 @@ extern "C" {
 // 0x802171A0
 // Load the tuning for `level` into the lab: the last row (db+0xAA70, 0x28 bytes) whose id
 // matches +0x04 and whose s16 at +0x1C is <= level. 0 if level <= 0 or nothing fits.
-BOOL fn_802171A0(u8* lab, s32 level) {
+BOOL LabLoadDifficultyTuning(u8* lab, s32 level) {
     if (level <= 0) return FALSE;
     if (level == *(s32*)(lab + 0xA8)) return TRUE;
     s32 n = *(const s32*)(Db() + 0xAA74);
@@ -309,9 +309,9 @@ BOOL fn_802171A0(u8* lab, s32 level) {
 
 // 0x80217F20
 // Pick a random item (row id at +0 of the 0x18-byte rows at db+0xA220) among the rows with a
-// level (+0x14) not below the lab's +0x04 whose match with `x` (fn_80218060) is within the lab's
+// level (+0x14) not below the lab's +0x04 whose match with `x` (LabGetMatchStrength) is within the lab's
 // limit (+0x84). -1 if none.
-s32 fn_80217F20(u8* lab, s32 x) {
+s32 LabPickRandomItem(u8* lab, s32 x) {
     const u8* db = Db();
     s32 n = *(const s32*)(db + 0xA224);
     s32 count = 0;
@@ -319,7 +319,7 @@ s32 fn_80217F20(u8* lab, s32 x) {
         const u8* row = *(const u8**)(db + 0xA220) + i * 0x18;
         s32 lvl = *(const s32*)(row + 0x14);
         if (lvl == -1 || lvl < *(s32*)(lab + 4)) continue;
-        if (fn_80218060(lab, x, *(const s32*)row) <= *(const f32*)(lab + 0x84)) count++;
+        if (LabGetMatchStrength(lab, x, *(const s32*)row) <= *(const f32*)(lab + 0x84)) count++;
     }
     if (count == 0) return -1;
     u32 k = (u32)RandomRoll() % (u32)count;
@@ -327,7 +327,7 @@ s32 fn_80217F20(u8* lab, s32 x) {
         const u8* row = *(const u8**)(db + 0xA220) + i * 0x18;
         s32 lvl = *(const s32*)(row + 0x14);
         if (lvl == -1 || lvl < *(s32*)(lab + 4)) continue;
-        if (fn_80218060(lab, x, *(const s32*)row) <= *(const f32*)(lab + 0x84)) {
+        if (LabGetMatchStrength(lab, x, *(const s32*)row) <= *(const f32*)(lab + 0x84)) {
             if (k == 0) return *(const s32*)row;
             k--;
         }
@@ -366,7 +366,7 @@ extern "C" {
 // Make a new record `out`: with the lab's +0x9E percent chance it keeps the current record's
 // kind and bucket (and then half the time its option, with a fresh item), otherwise it rolls
 // kind and bucket until they differ from the current record's. Then looks up its value.
-BOOL fn_802172C4(u8* lab, ExpRec* out) {
+BOOL LabMakeExperimentRecord(u8* lab, ExpRec* out) {
     const ExpRec* cur = (const ExpRec*)(lab + 0x60);
     s32 kind, bucket;
     if (RandomUpTo(99) < LabS16(lab, 0x9E)) {
@@ -382,7 +382,7 @@ BOOL fn_802172C4(u8* lab, ExpRec* out) {
     if (kind == cur->key[0] && bucket == cur->key[1]) {
         if (RandomUpTo(1) == 0) {
             option = cur->key[2];
-            item = fn_80217F20(lab, cur->key[3]);
+            item = LabPickRandomItem(lab, cur->key[3]);
         } else {
             option = Rand3();
             item = cur->key[3];
@@ -391,7 +391,7 @@ BOOL fn_802172C4(u8* lab, ExpRec* out) {
         option = Rand3();
         item = cur->key[3];
     }
-    return fn_802180EC(lab, (s32*)out, kind, bucket, option, item);
+    return LabFindExperimentRow(lab, (s32*)out, kind, bucket, option, item);
 }
 
 // 0x80217468
@@ -399,7 +399,7 @@ BOOL fn_802172C4(u8* lab, ExpRec* out) {
 // both copy the current record's kind and bucket, otherwise each rolls its own until it differs
 // from the current. Option and item are then rolled so that A differs from the current record
 // and B differs from both A and the current. Returns whether both have a value in the table.
-BOOL fn_80217468(u8* lab, ExpRec* a, ExpRec* b) {
+BOOL LabMakeExperimentRecordPair(u8* lab, ExpRec* a, ExpRec* b) {
     const ExpRec* cur = (const ExpRec*)(lab + 0x60);
     if (RandomUpTo(99) < LabS16(lab, 0x9E)) {
         a->key[0] = cur->key[0]; a->key[1] = cur->key[1];
@@ -416,11 +416,11 @@ BOOL fn_80217468(u8* lab, ExpRec* a, ExpRec* b) {
     }
     do {
         a->key[2] = Rand3();
-        a->key[3] = fn_80217F20(lab, cur->key[3]);
+        a->key[3] = LabPickRandomItem(lab, cur->key[3]);
     } while (Key4Eq(a->key, cur->key));
     do {
         b->key[2] = Rand3();
-        b->key[3] = fn_80217F20(lab, cur->key[3]);
+        b->key[3] = LabPickRandomItem(lab, cur->key[3]);
     } while (Key4Eq(b->key, cur->key) || Key4Eq(b->key, a->key));
     if (!FindRecordValue(a)) return FALSE;
     return FindRecordValue(b);
@@ -430,7 +430,7 @@ BOOL fn_80217468(u8* lab, ExpRec* a, ExpRec* b) {
 // Like the above, for the case where a first new record `x` already exists: A and B must also
 // differ from `x` (and B from A), and from the current record in the ways the checks below spell
 // out (first three keys equal, or kind/bucket/item equal).
-BOOL fn_80217908(u8* lab, ExpRec* x, ExpRec* a, ExpRec* b) {
+BOOL LabMakeExperimentRecordPairAfterFirst(u8* lab, ExpRec* x, ExpRec* a, ExpRec* b) {
     const ExpRec* cur = (const ExpRec*)(lab + 0x60);
     do {
         a->key[0] = PickKind(lab);
@@ -442,14 +442,14 @@ BOOL fn_80217908(u8* lab, ExpRec* x, ExpRec* a, ExpRec* b) {
     } while (Key2Eq(b->key, cur->key));
     for (;;) {
         a->key[2] = Rand3();
-        a->key[3] = fn_80217F20(lab, cur->key[3]);
+        a->key[3] = LabPickRandomItem(lab, cur->key[3]);
         if (Key4Eq(a->key, x->key)) continue;
         if (Key3Eq(a->key, cur->key) || KeyEqNo2(a->key, cur->key)) continue;
         break;
     }
     for (;;) {
         b->key[2] = Rand3();
-        b->key[3] = fn_80217F20(lab, cur->key[3]);
+        b->key[3] = LabPickRandomItem(lab, cur->key[3]);
         if (Key4Eq(b->key, x->key)) continue;
         if (Key4Eq(b->key, a->key)) continue;
         if (Key3Eq(b->key, cur->key) || KeyEqNo2(b->key, cur->key)) continue;
@@ -484,24 +484,24 @@ extern "C" {
 // the difficulty tuning or any record can't be found. The first record is X (a fresh one, or a
 // copy of the current record), then A and B; they go into random distinct slots, and X's slot is
 // remembered at +0x7C.
-BOOL fn_80216C80(u8* lab, s32 level) {
+BOOL LabGenerateExperimentCandidates(u8* lab, s32 level) {
     lab[8] = lab[9] = lab[0xA] = 0;
-    if (!fn_802171A0(lab, level)) return FALSE;
+    if (!LabLoadDifficultyTuning(lab, level)) return FALSE;
     s32 kind = PickKind(lab);
     s32 bucket = PickBucket(lab);
     s32 option = Rand3();
-    s32 item = fn_80217F20(lab, -1);
-    if (!fn_802180EC(lab, (s32*)(lab + 0x60), kind, bucket, option, item)) return FALSE;
+    s32 item = LabPickRandomItem(lab, -1);
+    if (!LabFindExperimentRow(lab, (s32*)(lab + 0x60), kind, bucket, option, item)) return FALSE;
     ExpRec x, a, b;
     ExpRecClear(&x);
     ExpRecClear(&a);
     ExpRecClear(&b);
     if (RandomUpTo(99) < LabS16(lab, 0xA0)) {
-        if (!fn_802172C4(lab, &x)) return FALSE;
-        if (!fn_80217908(lab, &x, &a, &b)) return FALSE;
+        if (!LabMakeExperimentRecord(lab, &x)) return FALSE;
+        if (!LabMakeExperimentRecordPairAfterFirst(lab, &x, &a, &b)) return FALSE;
     } else {
         x = *(const ExpRec*)(lab + 0x60);
-        if (!fn_80217468(lab, &a, &b)) return FALSE;
+        if (!LabMakeExperimentRecordPair(lab, &a, &b)) return FALSE;
     }
     *(s32*)(lab + 0x7C) = PlaceRecord(lab, &x);
     PlaceRecord(lab, &a);
@@ -515,21 +515,21 @@ extern "C" {
 
 // 0x80217094
 // Is the tuning for `level` loaded (loading it if needed) and its flag byte (+0xA4) clear?
-BOOL fn_80217094(u8* lab, s32 level) {
-    if (level != *(s32*)(lab + 0xA8) && !fn_802171A0(lab, level)) return FALSE;
+BOOL LabIsDifficultyTuningEnabled(u8* lab, s32 level) {
+    if (level != *(s32*)(lab + 0xA8) && !LabLoadDifficultyTuning(lab, level)) return FALSE;
     return lab[0xA4] == 0;
 }
 
 // 0x802170E8
 // The factor (+0x88) of the tuning for `level`; 0 if it can't be loaded.
-f32 fn_802170E8(u8* lab, s32 level) {
-    if (level != *(s32*)(lab + 0xA8) && !fn_802171A0(lab, level)) return 0.0f;
+f32 LabGetDifficultyTuningFactor(u8* lab, s32 level) {
+    if (level != *(s32*)(lab + 0xA8) && !LabLoadDifficultyTuning(lab, level)) return 0.0f;
     return *(f32*)(lab + 0x88);
 }
 
 // 0x80217134
 // Four floats (+4, +8, +0xC, +0x10) of the item row (db+0xA220) with this id; FALSE if none.
-BOOL fn_80217134(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d) {
+BOOL LabGetItemRowFloats(void* unused, s32 id, f32* a, f32* b, f32* c, f32* d) {
     (void)unused;
     s32 n = *(const s32*)(Db() + 0xA224);
     for (s32 i = 0; i < n; i++) {

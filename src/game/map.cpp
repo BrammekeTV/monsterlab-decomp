@@ -2147,7 +2147,7 @@ s32 Zone_RegisterObject(u8* ctx, u8* obj, s32 type, s32 zone) {
 // 0x8012E7B0
 // Records resource obj of zone idx in the context's 12-byte entry list (+0x294: obj, index inside
 // the zone table, kind 0/1). Returns 1 when found and recorded.
-s32 fn_8012E7B0(u8* ctx, u8* obj, s32 idx) {
+s32 World_RecordZoneResource(u8* ctx, u8* obj, s32 idx) {
     if (idx < 0) return 0;
     u8* zone = *(u8**)(*(u8**)ctx + 0x1A4) + idx * gZoneResourceSize;
     if (obj == NULL) return 0;

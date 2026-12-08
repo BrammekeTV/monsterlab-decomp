@@ -1513,16 +1513,16 @@ static SirError ActionRecordsPlan(ImagePlan* plan, const u8* image, u32 imageSiz
 // that cares about their order (+0x60 is only tested against 0) and are left.
 static const SirField kFxBoltFields[] = {
     { 0x00, SIR_U32, 1 },     // code: name hash, the search key (FindRecord in draft_miss346.cpp; sorted when the flag is set)
-    { 0x28, SIR_PTR, 1 },     // code: texture (fn_801BF714)
-    { 0x2C, SIR_U32, 3 },     // code: draw mode (fn_801BF714 -> fn_801CA7B0), +0x30, +0x34 (Trail_Update)
+    { 0x28, SIR_PTR, 1 },     // code: texture (Trail_Draw)
+    { 0x2C, SIR_U32, 3 },     // code: draw mode (Trail_Draw -> fn_801CA7B0), +0x30, +0x34 (Trail_Update)
     { 0x38, SIR_U32, 1 },     // code: deepest level that still gets branches (LightningBolt_Construct; 2 for lightning_boss)
     { 0x3C, SIR_U32, 2 },     // code: Trail_Update
     { 0x44, SIR_F32, 4 },     // code: Trail_Update (+0x44, +0x48, +0x50), LightningBolt_Setup, Lightning_CreateStrand, Lightning_DisplaceBolt (+0x48, +0x4C)
     { 0x54, SIR_F32, 1 },     // code: fn_801BF4B8
     { 0x5C, SIR_F32, 1 },     // code: Trail_Update
     { 0x64, SIR_U32, 1 },     // code: GameSession_Start stores the manager here (the file has a build-time address)
-    { 0x68, SIR_PTR, 1 },     // code: pool of the instances (GameSession_Start, fn_801BE44C)
-    { 0x6C, SIR_PTR, 1 },     // code: callback run when an instance ends (fn_801BE44C); NULL in the file
+    { 0x68, SIR_PTR, 1 },     // code: pool of the instances (GameSession_Start, TrailSystem_Update)
+    { 0x6C, SIR_PTR, 1 },     // code: callback run when an instance ends (TrailSystem_Update); NULL in the file
 };
 
 // Entry of the second table (0x80 bytes; "trail_plant", ...). +0x64 and +0x68 have no reader.
@@ -2001,7 +2001,7 @@ static const SirField kCountPtrFields[] = {
 //   +0xA4 three floats (buf +0x68): the direction of the light a type 1 material puts in light 4
 //   (fn_80181DE0: normalised, times 1e19, as the light's position)
 // and of the mesh: +0x20 centre and radius, +0x30 the bounding box (lowest and highest corner; the Weld-O-Tron's seam tiles take
-// their place on the table from it, WeldingPlate_Place), +0x48 three floats, +0x54 scale, +0x60 the kind (3 = a particle mesh, fn_801CBD40), +0x64 a pointer,
+// their place on the table from it, WeldingPlate_Place), +0x48 three floats, +0x54 scale, +0x60 the kind (3 = a particle mesh, ParticleEffect_DrawParticleMeshes), +0x64 a pointer,
 // +0x6C the number of parts, +0x70 the parts {material, batch}; of a batch the flags at +0x0C.
 static SirError SkeletonPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 addr);
 
@@ -2011,7 +2011,7 @@ static SirError SkeletonPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 //   size; the batch then hands the display list to the GX FIFO (command 0x40: its address and size).
 // The display list and the vertex arrays behind it stay in GX layout. Not converted: +0x00, +0x10,
 // +0x14, +0x20 (no reader on this path).
-// The skinned pass (fn_801870AC) reads +0x1C, the number of vertex groups, and from +0x28 one entry per
+// The skinned pass (Sg_SkinVertices) reads +0x1C, the number of vertex groups, and from +0x28 one entry per
 // group: {u32 k, then k times {u32 offset into the matrix palette, f32 weight}}, 4 + 8k bytes each
 // (the first influence initialises the group's matrix, the others are added to it).
 #define BATCH_USED 0x28
@@ -2089,7 +2089,7 @@ static SirError FxEffectLibraryPlan(ImagePlan* plan, const u8* image, u32 imageS
             if (!PlanAdd(plan, e, 4, REGION_PTR_ARRAY) || !PlanAdd(plan, e + 4, FX_EMITTER_SIZE - 4, REGION_U32_ARRAY)) return SIR_ERR_EFFECTS;
             if (!ImageSpan(Be32(image + e), FX_EMITTER_DESC_SIZE, imageSize, &o)) return SIR_ERR_EFFECTS;
             if (PlanHas(plan, o, REGION_U32_ARRAY)) continue;
-            // +0x1D4 a texture record (a sprite emitter), +0x1D8 a scene item whose mesh is the particle (fn_801CBD40).
+            // +0x1D4 a texture record (a sprite emitter), +0x1D8 a scene item whose mesh is the particle (ParticleEffect_DrawParticleMeshes).
             if (!PlanAdd(plan, o, 0x1D4, REGION_U32_ARRAY) || !PlanAdd(plan, o + 0x1D4, 8, REGION_PTR_ARRAY) ||
                 !PlanAdd(plan, o + 0x1DC, FX_EMITTER_DESC_SIZE - 0x1DC, REGION_U32_ARRAY)) return SIR_ERR_EFFECTS;
             SirError te = MaterialTexturePlan(plan, image, imageSize, Be32(image + o + 0x1D4));

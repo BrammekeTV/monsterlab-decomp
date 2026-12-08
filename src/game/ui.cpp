@@ -2512,7 +2512,7 @@ extern "C" {
 // 0x801EBD2C
 // Pops the head node of the free list at n + 0x10 (n = arg0 +0x4), links it in front of *arg0
 // and returns its payload (node + 8), or NULL.
-void* fn_801EBD2C(void* node) {
+void* NodeList_AllocFromFreeList(void* node) {
     u8* arg0 = (u8*)node;
     u8* n = *(u8**)(arg0 + 0x4);
     if (*(void**)(n + 0x10) == NULL) {
@@ -2640,7 +2640,7 @@ extern s32 lbl_805FB62C;        // 0x805FB62C
 
 extern s32 lbl_805FB630;        // 0x805FB630
 
-void fn_80151E38(s32 quads, void* verts);                          // 0x80151E38
+void Rend_DrawIndexedQuads(s32 quads, void* verts);                          // 0x80151E38
 
 extern u8  gTexAddressTable[];      // 0x80348950 (0x20-byte records, u32 at +0)
 
@@ -2799,7 +2799,7 @@ static inline void FlushQuads(s32 count, u8* base) {
     }
     sRendDLBytesLeft -= size;
     sRendDLCapacity += size;
-    fn_80151E38(count >> 2, base);
+    Rend_DrawIndexedQuads(count >> 2, base);
 }
 }
 
@@ -3301,7 +3301,7 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
             if (sRendDLBytesLeft < size) fn_8014E3EC(size);
             sRendDLBytesLeft -= size;
             sRendDLCapacity += size;
-            fn_80151E38(n >> 2, verts);
+            Rend_DrawIndexedQuads(n >> 2, verts);
             if (sRendDLBytesLeft < 0xC00) fn_8014E3EC(0xC00);
             n = 0;
             verts = sRendDLCursor + sRendDLCapacity;
@@ -3313,7 +3313,7 @@ void UILayer_DrawRects(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
         if (sRendDLBytesLeft < size) fn_8014E3EC(size);
         sRendDLBytesLeft -= size;
         sRendDLCapacity += size;
-        fn_80151E38(n >> 2, verts);
+        Rend_DrawIndexedQuads(n >> 2, verts);
     }
 }
 
@@ -3647,20 +3647,20 @@ void ScreenspacePositionDetector_Update(u8* arg0) {
 extern u8  lbl_80412BC0[];   // 0x80412BC0 (static table)
 
 extern "C" {
-void fn_80187798(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
+void Font_QueueTextQuads(u8* table, const char* text, s32 len, s32 a, s32 b, s32 c); // 0x80187798
 }
 
 extern "C" {
 // 0x80188F00
 // printf-style debug text: formats into a 0x100-byte buffer with vsprintf and hands the text and
-// its length plus three state words to fn_80187798.
+// its length plus three state words to Font_QueueTextQuads.
 void ScreenText_Printf(const char* fmt, ...) {
     char buf[0x100];
     va_list va;
     va_start(va, fmt);
     s32 n = vsprintf(buf, fmt, va);
     va_end(va);
-    fn_80187798(lbl_80412BC0, buf, n, lbl_805FB628, lbl_805FB62C, lbl_805FB630);
+    Font_QueueTextQuads(lbl_80412BC0, buf, n, lbl_805FB628, lbl_805FB62C, lbl_805FB630);
 }
 }
 
@@ -4207,7 +4207,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
             fn_801BB374(verts * 0x18);
             fn_800446BC(gCamera, *(s32*)(font + 0x4));
             if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
-            fn_80151E38(nQuads, quads);
+            Rend_DrawIndexedQuads(nQuads, quads);
         }
         return rec;
     }
@@ -4276,7 +4276,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         fn_801BB374(verts * 0x18);
         fn_800446BC(gCamera, *(s32*)(font + 0x4));
         if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
-        fn_80151E38(nQuads, quads);
+        Rend_DrawIndexedQuads(nQuads, quads);
     }
     return rec;
 }

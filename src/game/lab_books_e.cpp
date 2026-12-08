@@ -24,9 +24,9 @@ extern void* gLab;                           // 0x805FBBC8
 void     operator_delete(void* p);           // 0x801D426C
 void     TextureRelease(void* tex);          // 0x80184028
 BOOL     LabTakeMaterial(u8* inv, s32 index, s32 kind, u32 amount); // 0x80219ED4
-void     fn_80218588(u8* lab, s32 id);       // 0x80218588
+void     LabSetExperimentId(u8* lab, s32 id);       // 0x80218588
 void     fn_802186D0(u8* lab, s32 id);       // 0x802186D0
-void     fn_802188A8(u8* lab, u8* entry);    // 0x802188A8
+void     LabSetExperimentIngredient(u8* lab, u8* entry);    // 0x802188A8
 void     fn_8011A04C(void);                  // 0x8011A04C
 u8*      fn_80116D00(u8* p, s32 del);        // 0x80116D00
 u8*      section_Delete(u8* p, s32 del);        // 0x80116C04
@@ -169,7 +169,7 @@ void IngredientSelection_Start(u8* p) {
     *(u8*)((u8*)&lbl_805FB290) = 1;
     *(u8*)((u8*)&lbl_805FB291) = 0;
     fn_8011A04C();
-    if (gLab != 0) fn_802188A8((u8*)gLab, p);
+    if (gLab != 0) LabSetExperimentIngredient((u8*)gLab, p);
 }
 
 // 0x80119BA8
@@ -178,7 +178,7 @@ void IngredientSelection_Cancel(void) {
     *(void**)((u8*)&gIngredientSelection) = (void*)(intptr_t)-1;
     *(s32*)(lbl_803E6B28 + 0x4) = -1;
     *(s32*)(lbl_803E6B34 + 0x4) = -1;
-    fn_80218588((u8*)gLab, -1);
+    LabSetExperimentId((u8*)gLab, -1);
     fn_802186D0((u8*)gLab, -1);
 }
 

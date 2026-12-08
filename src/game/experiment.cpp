@@ -248,7 +248,7 @@ struct ScopedLock { u8 pad[4]; };  // as in props.cpp
 extern "C" {
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
 
-void  fn_802188A8(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
+void  LabSetExperimentIngredient(u8* lab, u8* entry);                      // 0x802188A8 (stores r4 at lab+0x48)
 
 void  ScopedLockCtor(ScopedLock* l);
 
@@ -873,7 +873,7 @@ s32 StringHashValid(u32 a3) {
 extern "C" {
 // 0x800747F4
 // Maps a castle experiment name hash to its experiment index (-1 if unknown) and stores it in the
-// lab (tail call fn_802188A8).
+// lab (tail call LabSetExperimentIngredient).
 void SetNextExperiment(u32 a0) {
     s32 idx = -1;
     switch (a0) {
@@ -893,7 +893,7 @@ void SetNextExperiment(u32 a0) {
         case 0x5B291F8Cu: idx = 9; break;   // "castle_arm_wrestle"
         default: break;
     }
-    fn_802188A8((u8*)gLab, (u8*)(intptr_t)idx);  // r4 is an int index here
+    LabSetExperimentIngredient((u8*)gLab, (u8*)(intptr_t)idx);  // r4 is an int index here
 }
 }
 

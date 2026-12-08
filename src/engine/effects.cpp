@@ -36,7 +36,7 @@ extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 extern const u32 gEmitterIdHash[];         // 0x803881B4 (emitter id -> emitter hash)
 
 
-void* fn_801EBD2C(void* node);                                     // 0x801EBD2C
+void* NodeList_AllocFromFreeList(void* node);                                     // 0x801EBD2C
 
 void  Particle_InitFromEmitter(void* item, u8* obj, f32* pos, void* fxMgr);    // 0x801CEC68
 
@@ -487,7 +487,7 @@ void ParticleEffect_SpawnAlongSegment(u8* obj, s32 count, void* fxMgr) {
 
     f32 sx = step[0], sy = step[1], sz = step[2], sw = step[3];
     for (s32 i = 0; i < count; i++) {
-        void* item = fn_801EBD2C(*(void**)(obj + 0x60));
+        void* item = NodeList_AllocFromFreeList(*(void**)(obj + 0x60));
         if (item == NULL) {
             s32 c = lbl_805FB718;
             lbl_805FB718 = c + 1;
