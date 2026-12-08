@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "11:32",
+   "text": "Naming batch 61 gave more of the game's functions and globals real names in place of placeholders (#545)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "01:11",
    "text": "True widescreen everywhere: at 16:9 the main menu, the castle rooms and conversations now keep the original picture in the centre and show more of the scene at the sides instead of stretching it. The room name, Return button and talk boxes sit at the screen edges, the loading bar fills the screen, and texture packs can add 16:9-only GUI art (#544)."
   },
