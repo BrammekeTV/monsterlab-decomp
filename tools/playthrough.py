@@ -17,7 +17,7 @@ A stall (hang) fails the test; --retries N repeats a stalled run and names it in
 Prints one line per stage and a verdict; exits 0/1. The log is build/playthrough/run.log.
 Needs the game in orig/RM7P4F, MONSTERLAB_DATA or --iso PATH.
 
-Savestates (docs/savestates.md): a run from boot writes a state every 1000 frames into build/pc/states and,
+Savestates (docs/savestates.md): a run from boot writes a state every 1200 frames (wider apart in a very long run) into build/pc/states and,
 at its end, keeps the one each stage needs (index.json lists them). --from STAGE loads the newest state
 before that stage and plays on from there with the same input: seconds instead of minutes. After a rebuild
 the states of the last full run still load when the new exe has the same layout (the build links
@@ -45,8 +45,9 @@ DRAW_EVERY = 100                                      # draw one frame in this m
 STALL = 90                                            # wall seconds without a new frame number
 STATES = os.path.join(PC, "states")                   # savestates of the last run from boot (never committed)
 INDEX = os.path.join(STATES, "index.json")
-STATE_EVERY = 1200                                    # a run from boot writes a state every this many frames
-                                                      # (500 pushed the command line past Windows' 32k)
+STATE_EVERY = 1200                                    # a run from boot writes a state at least every this many frames
+STATE_MAX = 500                                       # the exe takes 512 --save-state (and the command line ends at 32k):
+                                                      # a longer run spaces its states wider
 
 FRAME = re.compile(r"^\[script\] .*frame (\d+)\)|^\[state\] frame (\d+):")
 
@@ -1237,6 +1238,14 @@ def input_lines(stages):
     return lines
 
 
+def state_every(end):
+    """Frames between the savestates of a run to frame `end`: STATE_EVERY, wider when that would be too many."""
+    every = STATE_EVERY
+    while end // every > STATE_MAX:
+        every += 100
+    return every
+
+
 def run(stages, iso, seconds, gpu=False, start=None, draw=False):
     """start: (state file, its frame, frames the stages before passed at) to go on from a savestate; None plays from boot
     and writes the savestates."""
@@ -1250,10 +1259,11 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
     cmd = [EXE, "--to-menu", "--fast", "--no-audio", "--no-movies", "--no-ini", "--no-mods", "--ui-centred", "--no-wide-3d",
            "--res", f"{WIDTH}x{HEIGHT}", "--draw-every", "1" if draw else str(DRAW_EVERY),
            "--frames", str(stages[-1].deadline + 1), "--seconds", str(seconds)]
+    every = state_every(stages[-1].deadline)
     if start:
         cmd += ["--load-state", start[0]]
         # the states after the start too, so that a stage that fails later can be tried again from just before it
-        for frame in range(STATE_EVERY, stages[-1].deadline, STATE_EVERY):
+        for frame in range(every, stages[-1].deadline, every):
             if frame > start[1]:
                 cmd += ["--save-state", os.path.relpath(os.path.join(STATES, f"f{frame:06d}.mlst"), ROOT) + f"@{frame}"]
     else:
@@ -1262,7 +1272,7 @@ def run(stages, iso, seconds, gpu=False, start=None, draw=False):
         for old in glob.glob(os.path.join(STATES, "f??????.mlst")) + glob.glob(INDEX):
             os.remove(old)
         # Relative to the run's folder (cwd=ROOT): about 230 absolute paths went past Windows' 32k command line.
-        for frame in range(STATE_EVERY, stages[-1].deadline, STATE_EVERY):
+        for frame in range(every, stages[-1].deadline, every):
             cmd += ["--save-state", os.path.relpath(os.path.join(STATES, f"f{frame:06d}.mlst"), ROOT) + f"@{frame}"]
     # The scripted input goes into a file: as options it grew past Windows' 32k command line.
     with open(INPUT, "w", encoding="utf-8") as f:

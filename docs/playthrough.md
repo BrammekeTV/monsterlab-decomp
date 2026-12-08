@@ -29,7 +29,7 @@ problems that need the card.
 
 ## Starting in the middle: savestates
 
-A run from boot writes a savestate every 1000 frames into `build/pc/states` and keeps, at its end, the newest one before
+A run from boot writes a savestate every 1200 frames (wider apart when that would be more than 500 states) into `build/pc/states` and keeps, at its end, the newest one before
 each stage (`index.json` lists them and the frame each stage passed at). Then:
 
 ```powershell

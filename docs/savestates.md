@@ -11,7 +11,7 @@ build\pc\monsterlab.exe --fast ... --load-state village.mlst --frames 5400
 
 | Option | |
 |---|---|
-| `--save-state FILE@FRAME` | write the state at the end of frame FRAME (as `PortFrameDone` counts them); up to 128 per run |
+| `--save-state FILE@FRAME` | write the state at the end of frame FRAME (as `PortFrameDone` counts them); up to 512 per run |
 | `--load-state FILE` | start from that state instead of booting. Frame numbers go on from the state's: `--frames`, `--press`, `--pointer`, `--shot-at` and `--save-state` mean the same frames as in the run that saved |
 | `--check-state FILE` | print whether this exe loads the state (and why not), exit code 0 or 13 |
 | `--state-strict` | load only states this very exe wrote (determinism checks); by default a later build with the same layout loads them too |
