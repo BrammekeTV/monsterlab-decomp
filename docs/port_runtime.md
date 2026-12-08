@@ -665,7 +665,8 @@ exit; the log goes to `build/pc/bench.csv` unless `--perf-log` says otherwise.
 Same settings (`--res`, `--msaa`, `--render-scale`, `--vsync`, `--fps-cap`) give comparable runs. A benchmark leaves the player's
 settings and saves out by itself: it runs without `monsterlab.ini` and mods, with an empty save folder of its own (`bench_save` beside the
 executable, emptied at each start; `MONSTERLAB_SAVE` still names another), since a save adds "Continue" and the scripted input would end up
-elsewhere. Add `--no-audio` to leave the sound out too. `--bench-loads` plays the scenario in real time from the main menu on (the same input,
+elsewhere. To measure what a mod costs, name a folder with only that mod: with `--mods DIR` a benchmark keeps every mod in `DIR` on
+(`--bench village --mods build\pc\mm_mods`, a folder with the minimap of `tools/mods/minimap`). Add `--no-audio` to leave the sound out too. `--bench-loads` plays the scenario in real time from the main menu on (the same input,
 ending where its 1200 frames end), so the frames that load a scene are in the log: the ones the fast-forward otherwise hides.
 `PORT_SAMPLE=1` samples the instruction pointer of the game
 thread, the one that draws (`PORT_SAMPLE=2`: the one the game logic runs on), and names the system functions the other

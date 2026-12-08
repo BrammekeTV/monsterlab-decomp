@@ -19,6 +19,8 @@
 #include "port/port_gx.h"
 #include "port/port_modlevel.h"
 #include "port/port_modrooms.h"
+#include "port/port_modmap.h"
+#include "port/port_modapi.h"
 #include "port/port_modpopup.h"
 #include "port/port_modmodels.h"
 #include "port/port_modpatch.h"
@@ -607,6 +609,7 @@ static __declspec(noinline) void FrameWork(void) {
     PortModPatchFrame();
     PortModReloadFrame();
     PortModRoomsFrame();
+    PortModMapFrame();
     PortModPartsFrame();
     PortModGrantFrame();
     if (sFrames == 1 && getenv("PORT_SCRIPT_TRACE")) InstallScriptTrace();
@@ -1464,6 +1467,8 @@ static int SelfTest(void) {
     fails += PortSelfTestModGrant();
     fails += PortSelfTestModLevel();
     fails += PortSelfTestModRooms();
+    fails += PortSelfTestModApi();
+    fails += PortSelfTestModMap();
     fails += PortSelfTestModPopup();
     fails += PortSelfTestModModels();
     fails += PortSelfTestModParts();
@@ -1563,7 +1568,7 @@ static void BenchSaveFolder(void) {
     char set[MAX_PATH + 20];
     snprintf(set, sizeof(set), "MONSTERLAB_SAVE=%s", dir);
     _putenv(set);
-    fprintf(stderr, "[port] bench: default settings, no mods, empty save folder %s\n", dir);
+    fprintf(stderr, "[port] bench: default settings (no mods unless --mods), empty save folder %s\n", dir);
 }
 
 struct PortBoot {
@@ -1584,7 +1589,10 @@ struct PortBoot {
         for (int i = 1; i < __argc && __argv; i++) if (!strcmp(__argv[i], "--selftest") || !strcmp(__argv[i], "--no-ini")) ini = FALSE;
         // A benchmark runs with the default settings, no mods and an empty save folder of its own, so a player's settings
         // and saves (which change the menus the scripted input walks through) never keep it from its scene.
-        for (int i = 1; i < __argc && __argv; i++) if (!strcmp(__argv[i], "--bench")) { ini = FALSE; noMods = TRUE; BenchSaveFolder(); }
+        // An explicit --mods DIR keeps the mods of that folder (all of them: there is no monsterlab.ini), to measure what they cost.
+        BOOL benchMods = FALSE;
+        for (int i = 1; i + 1 < __argc && __argv; i++) if (!strcmp(__argv[i], "--mods")) benchMods = TRUE;
+        for (int i = 1; i < __argc && __argv; i++) if (!strcmp(__argv[i], "--bench")) { ini = FALSE; noMods = !benchMods; BenchSaveFolder(); }
         if (ini && PortSettingsLoad(PortSettingsPath(), &gPortSettings)) fprintf(stderr, "[port] settings: %s\n", PortSettingsPath());
         for (int i = 1; i < __argc && __argv; i++) {
             const char* a = __argv[i];

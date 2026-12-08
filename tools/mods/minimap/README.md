@@ -1,0 +1,92 @@
+# Minimap (mod)
+
+A small map in a corner of the screen while you walk a level: the paths you walk along with the D-pad, the places on
+them and you as an arrow that points the way you face. Programmer art: a see-through panel with a gold frame, light
+blue paths, coloured points, a red arrow.
+
+```
+python tools/mods/minimap/build_mod.py      # -> build/pc/mods/Minimap   (--out MODS_DIR for another mods folder)
+```
+
+Needs only Python. The mod is two text files and holds nothing of the game: no pictures, no game files. The port draws
+the map itself, every frame, from the level's own map graph (`src/port/port_modmap.cpp`); the mod switches it on and
+says how it looks.
+
+| File | What |
+|---|---|
+| `minimap.json` | the minimap: look, size, corner, view, per-level settings (format below). Copied into the mod as it is |
+| `build_mod.py` | writes `mod.ini` and `minimap.json` into the mods folder, after checking the file as the port does; a `minimap.json` the mod tool changed there is kept (`--reset` writes this one again) |
+
+## What it shows, and when
+
+- **Paths**: the links between the level's map nodes (the points the player stops at and turns at).
+- **Points**: a challenge (a minigame projector: light blue diamond), a stop (a person to talk to or a place with a
+  prompt: yellow square), an exit (green diamond), the landing point (white square), other nodes as small dots.
+- **You**: a red arrow with a black outline, pointing the way your monster faces.
+
+Shown while you walk a level's map: the village and the towns, the swamp and the other levels. Hidden in battles,
+challenges (minigames), conversations, the pause menu, menus and cutscenes, and while a level loads; it fades in and
+out over eight frames. The castle has no map graph (its rooms are pointed at, not walked), so nothing is shown there.
+
+In 16:9 it stays in its corner of the wide picture, as the game's HUD does with *Keep the HUD at the sides*
+(`[display] ui_edges`); with the 2D layer centred or stretched it follows that choice too. In 4:3 it sits in the
+corner of the picture.
+
+The player's own settings: **Settings > Display** (F1 in the game, or the launcher): *Show a mod's minimap*, its size
+(the mod's, small, medium, large) and corner (the mod's or one of the four); `[minimap]` in `monsterlab.ini`.
+
+## minimap.json
+
+One JSON object. Every key but `format` may be left out (the default is then used). An unknown key or a value out of
+range makes the port skip the file; the log names the line and column (`mods: Minimap: ...: line 3, column 12: ...`).
+
+| Key | Type | Range | Default | Meaning |
+|---|---|---|---|---|
+| `format` | number | `1` | (required) | the version of this format |
+| `name`, `comment` | string | | | free text, not used |
+| `corner` | string | `top-left`, `top-right`, `bottom-left`, `bottom-right` | `top-right` | where the map sits |
+| `size` | number | 64-200 | 120 | the square's side, in pixels of the game's 640 x 480 screen (at 1080p one is 2.25 pixels) |
+| `margin` | number | 0-60 | 14 | distance from the screen's edges, same pixels |
+| `view` | string | `follow`, `fit` | `follow` | `follow`: you stay in the middle; `fit`: the whole map of the level |
+| `range` | number | 2-500 | 24 | `follow`: game units from the middle of the map to its edge (bigger: more of the level) |
+| `rotate` | number | -360-360 | 0 | degrees: the level's direction that is up on the map, from +y towards +x (0: +y up) |
+| `turn` | bool | | `false` | the map turns so that you always face up |
+| `opacity` | number | 0-1 | 1 | of all of it |
+| `path_width` | number | 0.5-8 | 2 | the paths' width |
+| `node_size` | number | 0-12 | 3 | the points' size; 0 hides them |
+| `player_size` | number | 2-24 | 7 | the arrow's length |
+| `border_width` | number | 0-8 | 1.5 | the frame; 0: none |
+| `colors` | object | | | `"#RRGGBB"` or `"#RRGGBBAA"` (AA: 00 clear, FF solid) for each of `panel`, `border`, `path`, `node`, `challenge`, `stop`, `exit`, `landing`, `player`, `outline` |
+| `levels` | object | | | per level file name (`village_level`, `swamp_level`, ...): an object with `hide` (bool), `range`, `rotate` (as above) |
+
+Sizes and widths are in pixels of the 640 x 480 screen. The level names are the level files' names without `.sir`;
+`PORT_MINIMAP_LOG=1` logs the level the player is in and why the map is shown or hidden.
+
+This mod's file:
+
+```json
+{
+  "format": 1,
+  "corner": "top-right", "size": 120, "margin": 14,
+  "view": "follow", "range": 22, "rotate": 0, "turn": false, "opacity": 0.92,
+  "path_width": 2.0, "node_size": 2.5, "player_size": 7, "border_width": 1.5,
+  "colors": {"panel": "#141A26C0", "border": "#E8C66A", "path": "#93AEC4", "node": "#93AEC4",
+             "challenge": "#5AD2FF", "stop": "#FFD94A", "exit": "#7CFF7C", "landing": "#FFFFFF",
+             "player": "#FF5A3C", "outline": "#000000"},
+  "levels": {"village_level": {"range": 22}, "swamp_level": {"range": 26}}
+}
+```
+
+For an editor: the checks of `build_mod.py` (`check()`) are the port's (`PortMapParse` in `src/port/port_modmap.cpp`),
+and the port reads the file again on a hot reload, so a change is seen in a running game at once.
+
+## How it gets into the game
+
+`docs/modding.md`, "A minimap", has the player's side and "For the port's mod features" the pieces of the port the
+map is made of: an overlay drawn over each finished frame (`PortGxAddOverlay`), 2D drawing in the game's screen that
+takes part in the HUD's widescreen edge snapping (`PortDraw2D`), and the world as the player is in it (`PortWorldGet`,
+`PortWorldMap`: the level, whether the player walks its map, where they are and face, the map graph). They only read
+the game's memory; a run without this mod draws nothing more.
+
+Its cost: `monsterlab.exe --bench village --mods FOLDER` with a folder holding only this mod (compare with `--bench
+village`).

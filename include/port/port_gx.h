@@ -60,6 +60,13 @@ typedef struct PortGxFilter {
 } PortGxFilter;
 void PortGxSetFilter(const PortGxFilter* filter);      // NULL: none
 void PortGxDraw(const PortGx* g, u32 prim, const PortGxLayout* layout, u32 count, const u8* data);
+// Overlays: `draw` runs at each copy of a finished frame to the display, after everything the game drew (its 2D layer
+// too), with the registers as the game left them (`g`, read only). It draws with PortGxDraw and registers of its own
+// (PortDraw2D in port_modapi.h makes them for 2D in the game's 640 x 480 screen). Up to 8; FALSE: no room. Used by mods
+// (port_modmap.cpp: the minimap): a run without mods adds none.
+typedef void (*PortGxOverlay)(const PortGx* g, void* user);
+BOOL PortGxAddOverlay(PortGxOverlay draw, void* user);
+void PortGxRemoveOverlay(PortGxOverlay draw, void* user);
 
 // Widescreen: the UI group of the draws that follow (BP 0x7E, unused by the console's GX; 0 = none). Written by
 // PortUiGroupMark from ScreenSet_Draw; the renderer snaps groups at the screen's sides to the 16:9 edges.

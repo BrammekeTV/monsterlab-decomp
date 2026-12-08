@@ -281,7 +281,14 @@ typedef struct PortSettings {
     BOOL noWide3D;            // 16:9 only: 3D views with a 4:3 perspective stretch as on the console instead of widening ([display] wide_3d = 0, --no-wide-3d)
     s32  workerThreads;       // extra threads for the renderer's vertex decoding and texture making: 0 automatic (by the cores), PORT_WORKERS_OFF none,
                               // else that many ([graphics] worker_threads = auto / off / N, PORT_WORKER_THREADS); the game logic stays on one thread
+    BOOL noMinimap;           // a mod's minimap is not shown ([minimap] show = 0; port_modmap.cpp)
+    s32  minimapSize;         // PORT_MINIMAP_SIZE_*: the mod's size, or small, medium, large ([minimap] size)
+    s32  minimapCorner;       // PORT_MINIMAP_CORNER_*: the mod's corner, or one of the four ([minimap] corner)
 } PortSettings;
+enum { PORT_MINIMAP_SIZE_MOD, PORT_MINIMAP_SIZE_SMALL, PORT_MINIMAP_SIZE_MEDIUM, PORT_MINIMAP_SIZE_LARGE, PORT_MINIMAP_SIZE_COUNT };
+enum { PORT_MINIMAP_CORNER_MOD, PORT_MINIMAP_TOP_LEFT, PORT_MINIMAP_TOP_RIGHT, PORT_MINIMAP_BOTTOM_LEFT, PORT_MINIMAP_BOTTOM_RIGHT, PORT_MINIMAP_CORNER_COUNT };
+extern const char* const kPortMinimapSizeNames[PORT_MINIMAP_SIZE_COUNT];       // "mod", "small", "medium", "large"
+extern const char* const kPortMinimapCornerNames[PORT_MINIMAP_CORNER_COUNT];   // "mod", "top-left", "top-right", "bottom-left", "bottom-right"
 #define PORT_WORKERS_OFF (-1)
 s32 PortParseWorkers(const char* text);   // "auto" 0, "off" PORT_WORKERS_OFF, a number (0 is off too) that many, at most 8
 enum { PORT_LIGHTING_ORIGINAL = 0, PORT_LIGHTING_IMPROVED = 1 };

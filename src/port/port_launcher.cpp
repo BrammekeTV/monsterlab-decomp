@@ -285,6 +285,7 @@ struct ModLook {
     int  patchFiles;                     // patches\*.json
     int  levelFiles;                     // levels\*.json
     BOOL strings;                        // data\strings.json
+    BOOL minimap;                        // minimap.json (port_modmap.cpp)
     char firstPart[MAX_PATH];            // one of them, for the mod tool
 };
 // The launcher runs while the C++ statics of the program are still being made (PortBoot): objects with
@@ -370,6 +371,8 @@ static const ModLook& LookAt(const PortMod* m) {
     char probe[MAX_PATH + 32];
     snprintf(probe, sizeof(probe), "%s\\%s\\data\\strings.json", PortModsDir(), m->name);
     l.strings = GetFileAttributesA(probe) != INVALID_FILE_ATTRIBUTES;
+    snprintf(probe, sizeof(probe), "%s\\%s\\minimap.json", PortModsDir(), m->name);
+    l.minimap = GetFileAttributesA(probe) != INVALID_FILE_ATTRIBUTES;
     char dir[MAX_PATH];
     if ((u32)snprintf(dir, sizeof(dir), "%s\\%s\\files", PortModsDir(), m->name) < sizeof(dir)) Walk(dir, "", &l.files, FALSE, 0);
     if ((u32)snprintf(dir, sizeof(dir), "%s\\%s\\textures", PortModsDir(), m->name) < sizeof(dir)) Walk(dir, "", &l.textures, TRUE, 0);
@@ -736,6 +739,7 @@ static void TabMods(Launcher* L) {
         add((u32)l.patchFiles, "data patch", "data patches");
         add((u32)l.levelFiles, "changed level", "changed levels");
         if (l.strings) n += snprintf(counts + n, sizeof(counts) - n, "%stext changes", n ? "  \xC2\xB7  " : "");
+        if (l.minimap) n += snprintf(counts + n, sizeof(counts) - n, "%sa minimap", n ? "  \xC2\xB7  " : "");
         if (!n) snprintf(counts, sizeof(counts), "%s", m->present ? "Nothing in it the game uses yet" : "-");
         dl->AddText(sRegular, 14, ImVec2(tx, cy), Col(kDim), counts);
         // buttons on the right

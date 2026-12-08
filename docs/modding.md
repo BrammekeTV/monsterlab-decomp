@@ -519,6 +519,68 @@ python tools/mlm.py --info mods\MyMod\models\my_room\ROOM.mlm
 dump and the pictures it names (`PICTURES\<name>.png`, powers of two up to 1024) into the file the game reads.
 Leave `--hide-scenery` out for something added to a level as it is.
 
+## A minimap
+
+`mods\<mod name>\minimap.json` switches on a small map in a corner of the screen while the player walks a level's
+map (the village and the towns, the swamp and the other levels): the paths the player walks along with the D-pad, the
+places on them (challenges, people to talk to, exits, the landing point) and the player as an arrow that points the
+way they face. It is drawn every frame from the level's own data, so it needs no pictures and fits every level, a
+mod's too. It is hidden in battles, challenges (minigames), conversations, menus, cutscenes and while a level loads;
+the castle has no map graph (its rooms are pointed at, not walked), so none is shown there. In 16:9 it keeps to its
+corner of the wide picture as the HUD does (*Keep the HUD at the sides*, `[display] ui_edges`). The sample is
+`tools/mods/minimap` (`python tools/mods/minimap/build_mod.py` writes `build\pc\mods\Minimap`).
+
+```json
+{
+  "format": 1,
+  "corner": "top-right",
+  "size": 120,
+  "view": "follow",
+  "range": 22,
+  "colors": {"panel": "#141A26C0", "border": "#E8C66A", "player": "#FF5A3C"},
+  "levels": {"swamp_level": {"range": 26}, "village_arena": {"hide": true}}
+}
+```
+
+| Key | Meaning | Default |
+|---|---|---|
+| `format` | `1` (required) | |
+| `corner` | `top-left`, `top-right`, `bottom-left`, `bottom-right` | `top-right` |
+| `size` | side of the square in pixels of the game's 640 x 480 screen (64-200; 120 is a quarter of its height) | 120 |
+| `margin` | from the screen's edges, same pixels (0-60) | 14 |
+| `view` | `follow`: the player stays in the middle; `fit`: all of the level's map at once | `follow` |
+| `range` | `follow`: game units from the middle to the edge (2-500) | 24 |
+| `rotate` | degrees: the level's direction that is up on the map, turned from +y towards +x (-360-360) | 0 (+y up) |
+| `turn` | `true`: the map turns so that the player always faces up | `false` |
+| `opacity` | all of it, 0-1 | 1 |
+| `path_width`, `node_size`, `player_size`, `border_width` | in the same pixels (0.5-8, 0-12, 2-24, 0-8); `node_size` 0 hides the points | 2, 3, 7, 1.5 |
+| `colors` | `"#RRGGBB"` or `"#RRGGBBAA"` for `panel`, `border`, `path`, `node` (a plain point), `challenge`, `stop` (a person or place to stop at), `exit`, `landing`, `player`, `outline` (around the player's arrow) | |
+| `levels` | per level file name (`village_level`, `swamp_level`; `PORT_MINIMAP_LOG=1` logs the names): `hide`, `range`, `rotate` | |
+| `name`, `comment` | free text, not used | |
+
+An unknown key or a value out of range makes the port skip the file, with the line and column in the log. When two
+mods have a `minimap.json`, the later one in the load order is used. The player can switch the minimap off and pick
+another size or corner under **Settings > Display** (`[minimap]` in `monsterlab.ini`: `show`, `size` = `mod`, `small`,
+`medium`, `large`, `corner` = `mod` or a corner); `mod` keeps the mod's own. The file is read again on a hot reload.
+
+### For the port's mod features
+
+Mods are data: the minimap is code of the port (`src/port/port_modmap.cpp`) that a mod switches on and shapes. It is
+built from general pieces that another such feature can use too (`include/port/port_modapi.h`):
+
+- **Overlays** (`PortGxAddOverlay`, `port_gx.h`): a function that draws over each finished frame, at its copy to the
+  display, after everything the game drew. It gets the game's registers to read and draws with registers of its own,
+  so the game's drawing is never changed.
+- **2D in the game's screen** (`PortDraw2DBegin`, `PortDraw2DTris`): coloured triangles in the 640 x 480 screen the
+  game lays its 2D out in. They go through the same widescreen handling as the game's 2D: narrowed in 16:9, and with
+  a UI group (`PortDraw2DGroup`) kept at the side of the wide picture they hug, as the HUD is.
+- **The world** (`PortWorldGet`): the level's name, whether the player walks its map (`exploring`, and `why` not:
+  `conversation`, `challenge`, `paused`, `exploration screen` for battles and menus, `no map node` for the castle),
+  the player's position, rotation and heading, and the map node they are at. `PortWorldMap` gives the level's map
+  graph from there: each node's id, type, position, challenge and its neighbours through its four exits.
+
+All of these only read the game's memory, and a run without mods adds no overlay.
+
 What the exporter takes from the scene:
 
 | In Blender | In the game |
@@ -763,7 +825,7 @@ database), and models and icons. New text lines are possible with `strings.json`
 
 ## Testing
 
-`monsterlab.exe --selftest` checks the lookup, the load order, `mod.ini`, `rooms.json`, a mod's file opened through the
+`monsterlab.exe --selftest` checks the lookup, the load order, `mod.ini`, `rooms.json`, `minimap.json`, a mod's file opened through the
 game's own disc functions, and table patches, added parts and `save.modparts` across adding, removing and
 reordering mods (no game data needed). `python tools/smoke.py` runs the menu with the sample mod
 and fails unless the game took its text, its new part and, with an extracted disc, its file.
