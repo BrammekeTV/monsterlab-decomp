@@ -268,7 +268,7 @@ s32  GrowJuiceSeed_TestRoundHit(u8* p, u8* a);            // 0x800AC850
 struct Locator;
 
 extern "C" {
-Locator* WorldFindLocator(void* world, u32 hash);                       // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                       // 0x8012AA50
 
 void Prop_Update(u8* p, f32 delta);                                     // 0x8006AADC
 
@@ -461,8 +461,8 @@ void GrowJuice_SendEventOnce(void* obj, u32 hash) {
 // Sets up the two locator-defined axes (start/end points, direction quaternions, lengths) and
 // then runs the common update with zero deltas.
 void GrowJuice_SetupCamera(u8* arg0) {
-    u8* locA = (u8*)WorldFindLocator(gWorldState, 0x834C7963u);
-    u8* locB = (u8*)WorldFindLocator(gWorldState, 0xAAE1A370u);
+    u8* locA = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0x834C7963u);
+    u8* locB = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0xAAE1A370u);
     if (locA != NULL && locB != NULL) {
         f32 zero = 0.0f;
         f32 one = 1.0f;

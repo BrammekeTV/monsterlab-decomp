@@ -9,7 +9,7 @@ extern "C" {
 
 void*    IdPoolNext(void* pool);                                 // 0x801E6EB0
 
-Locator* WorldFindLocator(void* world, u32 hash);                // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                // 0x8012AA50
 
 void     fn_80137684(u8* world, s32 slot);                       // 0x80137684
 
@@ -33,10 +33,10 @@ void fn_80131A1C(u8* world, s32 slot) {
 s32 EventTargetList_Add(u32 hashA, u32 hashB) {
     s32 ok = 0;
     u8* t = gEventTargetList;
-    void* a = WorldFindLocator(gWorldState, hashA);
+    void* a = (Locator*)WorldFindLocator((u8*)gWorldState, hashA);
     *(void**)(t + *(s32*)(t + 0x114) * 8 + 0x118) = a;
     t = gEventTargetList;
-    void* b = WorldFindLocator(gWorldState, hashB);
+    void* b = (Locator*)WorldFindLocator((u8*)gWorldState, hashB);
     *(void**)(t + *(s32*)(t + 0x114) * 8 + 0x11c) = b;
     u8* list = gEventTargetList;
     s32 n = *(s32*)(list + 0x114);

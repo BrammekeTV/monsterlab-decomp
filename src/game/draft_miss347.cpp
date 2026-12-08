@@ -9,7 +9,7 @@ void* MemAllocDefault(u32 size);                                            // 0
 void  RendClear(int flags, int a, int b, f32 depth);                        // 0x801534F0
 void  TextureRelease(void* tex);                                            // 0x80184028
 
-s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
+s32   World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 void  Fog_EnableOnce(void);                                                    // 0x801514D4
 void  Fog_Disable(void);                                                    // 0x801514F0
 void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
@@ -269,7 +269,7 @@ void fn_801E29D4(u8* arg0) {
         *(f32*)(sp + 0x6C) = zero;
         *(f32*)(sp + 0x70) = zero;
         *(f32*)(sp + 0x74) = zero;
-        if (World_SegmentQuery(gWorldState, (f32*)arg0, (f32*)(sp + 0x44), (f32*)(sp + 0x50), NULL, 0, 0) == 0) {
+        if (World_SegmentQuery((u8*)gWorldState, (f32*)arg0, (f32*)(sp + 0x44), (u8*)((f32*)(sp + 0x50)), NULL, 0, 0) == 0) {
             *(s32*)(arg0 + 0x4C) = *(s32*)(arg0 + 0x4C) & 0xFFFC0000;
             return;
         }

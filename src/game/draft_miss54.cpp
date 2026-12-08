@@ -11,7 +11,7 @@ extern "C" {
 
 extern "C" {
 
-void ReactorFastener_GetLocatorPos(f32* out, u8* obj);    // 0x80097BCC
+void ReactorFastener_GetLocatorPos(u8* out, u8* obj);    // 0x80097BCC
 f64 fn_8033F1F4(f64 x);                 // 0x8033F1F4
 
 // @@DECLS
@@ -32,7 +32,7 @@ void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
         *(f32*)(arg0 + 0x280) = *(f32*)(o + 0x14);
         *(f32*)(arg0 + 0x284) = *(f32*)(o + 0x18);
         f32 v[3];
-        ReactorFastener_GetLocatorPos(v, arg1);
+        ReactorFastener_GetLocatorPos((u8*)v, arg1);
         const f32 up[3] = {0.0f, 1.0f, 0.0f};
         f32 refLen2 = 0.0f * 0.0f + (0.0f * 0.0f + (1.0f * 1.0f));
         f32 dot = (0.0f * v[2]) + ((0.0f * v[0]) + (1.0f * v[1]));

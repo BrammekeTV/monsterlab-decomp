@@ -19,7 +19,7 @@ void  GameFlowSignal(s32 id, s32 a, s32 b);                       // 0x8000C7F4
 void  fn_80219004(void* p, s32 v);
 void  UnPauseAllExplorationCharacters(void);
 void  fn_8004CE44(void* player);
-void  UIElement_SetVisibleFlag(u32 hash, BOOL on);
+void  UIElement_SetVisibleFlag(u32 hash, u32 on);
 void  UIScreen_PopScreen(u32 hash);
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);  // 0x801DC91C
 BOOL  fn_800E6BD4(void);

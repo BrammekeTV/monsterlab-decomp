@@ -9,7 +9,7 @@ extern "C" {
 void BufferFree(void* p);                                  // 0x801D4980
 
 void UIElement_AttachToParent(void* a, void* b);                        // 0x8019CAD4
-void UIElement_SetVisibleFlag(u32 hash, BOOL on);
+void UIElement_SetVisibleFlag(u32 hash, u32 on);
 void UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);       // 0x8019BB1C
 u32 StringHash(const char* s);                             // 0x801EB704
 s32 Experiment_GetGrade(void* ray);                               // 0x80070458

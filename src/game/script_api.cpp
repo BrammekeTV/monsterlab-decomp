@@ -53,7 +53,7 @@ void  fn_80016FD0(void* c, int animate);
 
 void  fn_80044F20(void);
 
-s32  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
+BOOL CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 
 void  CharacterSetMonster(u8* c, u8* monster);
 
@@ -554,7 +554,7 @@ f32    fn_800FB5B8(f32 a, f32 b);                               // 0x800FB5B8
 struct Locator;
 
 extern "C" {
-Locator*  WorldFindLocator(void* world, u32 hash);
+void*     WorldFindLocator(u8* world, u32 hash);
 
 void      AiCharacterSetPersistentWaypointGoal(u8* p, u8* arg, f32 prio);
 
@@ -597,7 +597,7 @@ u32  fn_8010A9F4(u8* p, s32 mask);                                // 0x8010A9F4
 
 void Rend_SetBlendSrcAlphaInvSrcAlpha(void);                                           // 0x8010AAE0
 
-void Rend_SetTex0Wrap(s32 a, s32 b);                                   // 0x8010AB0C
+void Rend_SetTex0Wrap(u32 a, u32 b);                                   // 0x8010AB0C
 
 void GX_DisableCopyFilter(void);                                           // 0x8010AB3C
 
@@ -678,7 +678,7 @@ void SpawnTableUpsert(s32* rec, f32 amount);              // 0x800D70EC (registe
 
 s32 ObjDbPickFreeNodeInGroup(void* db, s32 id);                   // 0x800D4730
 
-s32 PartGetCurrentHealth(const PartInstance* p);  // 0x8021EF68
+s32 PartGetCurrentHealth(u8* p);  // 0x8021EF68
 }
 
 typedef u8* (*GetFn)(void*);                  // object vtable +0xC: returns a sub-object
@@ -891,9 +891,9 @@ extern "C" void fn_801DFEA8(u8*, s32, s32);
 
 extern "C" s32 fn_801DFF00(u8*, u32);
 
-extern "C" u8* fn_801DFF3C(u8*, s32, s32);
+extern "C" u8* fn_801DFF3C(u8*, u32, s32);
 
-extern "C" s32 fn_801DFF54(u8*, s32);
+extern "C" s32 fn_801DFF54(u8*, u32);
 
 extern "C" void fn_801DFF74(u8*, u32, f32);
 
@@ -1726,7 +1726,7 @@ void SpawnRandomMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
     if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetRandomMonster(e, (s32)a1, 0);
     for (s32 i = 0; i < 5; i++) {
         PartInstance* part = *(PartInstance**)(e + 0x89C + i * 4);
-        if (part != NULL) PartGetCurrentHealth(part);
+        if (part != NULL) PartGetCurrentHealth((u8*)part);
     }
     if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
         SpawnRecord_Init((s32*)rec);
@@ -1831,7 +1831,7 @@ void SpawnDatabaseMonsterAtNode(void* a0, u32 a1, u32 a2, s32 a3, s32 a4) {
         if ((*(s32 (**)(void*))(*(u8**)e + 0xF0))(e) == 0) CharacterSetPresetMonster(e, (s32)a1, 0);
         for (s32 i = 0; i < 5; i++) {
             PartInstance* part = *(PartInstance**)(e + 0x89C + i * 4);
-            if (part != NULL) PartGetCurrentHealth(part);
+            if (part != NULL) PartGetCurrentHealth((u8*)part);
         }
         if (WorldGetPhase(gGame + 0xD5F0) == 2 && a3 >= 0 && a4 >= 0) {
             SpawnRecord_Init((s32*)rec);
@@ -3692,8 +3692,8 @@ extern "C" {
 // 0x800F6068
 // Points the camera at the locator pair (from hash a0, to hash a1) and sets its zoom a2.
 void SetFixedCamera(u32 a0, u32 a1, f32 a2) {
-    u8* from = (u8*)WorldFindLocator(gWorldState, a0);
-    u8* to = (u8*)WorldFindLocator(gWorldState, a1);
+    u8* from = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, a0);
+    u8* to = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, a1);
     if (from != NULL && to != NULL) {
         u8* cam = *(u8**)(gScriptCtx + 4);
         (*(void (**)(u8*, s32))(*(u8**)cam + 0xC))(cam, 6);

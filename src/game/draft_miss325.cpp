@@ -30,8 +30,8 @@ void SaveReset(u8* s);                                          // 0x80222300
 void SaveSetQuestRecord(u8* s, s32 q, const u8* r);             // 0x80222FB4
 void SaveSetQuestRewards(u8* s, const u8* in);                  // 0x8022309C
 
-void SaveSetNextQuestLocation(u8* s, u32 text);                 // 0x80226C34
-void SaveSetQuestDescription(u8* s, u32 text);                  // 0x80226C1C
+void SaveSetNextQuestLocation(u8* s, s32 text);                 // 0x80226C34
+void SaveSetQuestDescription(u8* s, s32 text);                  // 0x80226C1C
 void SaveRecordBestTime(u8* s, s32 i, u32 t);
 void SaveRecordBestScore(u8* s, s32 i, u32 score);              // 0x80225C5C
 void SaveCountLimbsLost(u8* s, s32 n);                          // 0x8022A3D8
@@ -49,7 +49,7 @@ void SaveCountFullFieldRepairs(u8* s, s32 n);                                 //
 
 void SaveRestoreActiveQuest(u8* s, s32 a, s32 b);                          // 0x8022299C
 
-void SaveSetJournalMessage(u8* s, s32 a, s32 b, const u8* rec);           // 0x80222744
+void SaveSetJournalMessage(u8* s, s32 a, s32 b, u8* rec);           // 0x80222744
 
 void SaveCountMerchantTrades(u8* s, s32 n);                                 // 0x8022C7F0
 
@@ -121,7 +121,7 @@ void SaveRestoreFromSnapshot(u8* snap) {
     SaveSetNextQuestLocation(gSaveSystem, *(u32*)(snap + 0xF0));
     SaveSetQuestDescription(gSaveSystem, *(u32*)(snap + 0xF4));
     for (s32 i = 0; i < 4; i++) {
-        for (s32 j = 0; j < 3; j++) SaveSetJournalMessage(gSaveSystem, i, j, snap + 0x178 + i * 0x3C + j * 0x14);
+        for (s32 j = 0; j < 3; j++) SaveSetJournalMessage(gSaveSystem, i, j, (u8*)(snap + 0x178 + i * 0x3C + j * 0x14));
     }
     SaveSetQuestRewards(gSaveSystem, snap + 0xF8);
     fn_8022E3D8(gSaveSystem, snap + 0x268);

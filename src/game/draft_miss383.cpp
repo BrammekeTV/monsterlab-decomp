@@ -18,7 +18,7 @@ void fn_8016633C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016633C
 void FrameFx_ColorTint_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016891C
 void FrameFx_ColorBlend_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166510
 void FrameFx_HueCycle_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016835C
-void FrameFx_WaveGrid_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80163778
+void FrameFx_WaveGrid_Step(u8* mgr, u8* slot, s32* state, f32* dt, s32 b);   // 0x80163778
 void FrameFx_HeightSplat_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016811C
 void FrameFx_RadialWave_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166040
 void fn_80163010(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80163010

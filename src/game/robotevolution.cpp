@@ -168,7 +168,7 @@ extern u8 lbl_8035BC90[];                    // 0x8035BC90 (vtable)
 
 struct Locator;
 
-Locator* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);   // 0x8012AA50
 
 BOOL fn_80216BF0(u8* p);               // 0x80216BF0
 
@@ -313,15 +313,15 @@ u8* RobotEvolution_Delete(u8* arg0, s32 arg1) {
 // the +0x35C sub-object and registers it.
 void RobotEvolution_Init(u8* arg0) {
     (*(void (**)(u8*))(*(u8**)(arg0 + 0x4) + 0x54))(arg0);
-    *(Locator**)(arg0 + 0x284) = WorldFindLocator(gWorldState, 0xB0D82495u);
-    *(Locator**)(arg0 + 0x288) = WorldFindLocator(gWorldState, 0x29D1752Fu);
-    *(Locator**)(arg0 + 0x28C) = WorldFindLocator(gWorldState, 0x5ED645B9u);
-    *(Locator**)(arg0 + 0x290) = WorldFindLocator(gWorldState, 0x2663C0F0u);
-    *(Locator**)(arg0 + 0x294) = WorldFindLocator(gWorldState, 0xBF6A914Au);
-    *(Locator**)(arg0 + 0x298) = WorldFindLocator(gWorldState, 0xC86DA1DCu);
-    *(Locator**)(arg0 + 0x29C) = WorldFindLocator(gWorldState, 0xCF0BE857u);
-    *(Locator**)(arg0 + 0x2A0) = WorldFindLocator(gWorldState, 0x5602B9EDu);
-    *(Locator**)(arg0 + 0x2A4) = WorldFindLocator(gWorldState, 0x2105897Bu);
+    *(Locator**)(arg0 + 0x284) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xB0D82495u);
+    *(Locator**)(arg0 + 0x288) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x29D1752Fu);
+    *(Locator**)(arg0 + 0x28C) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x5ED645B9u);
+    *(Locator**)(arg0 + 0x290) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x2663C0F0u);
+    *(Locator**)(arg0 + 0x294) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xBF6A914Au);
+    *(Locator**)(arg0 + 0x298) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xC86DA1DCu);
+    *(Locator**)(arg0 + 0x29C) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xCF0BE857u);
+    *(Locator**)(arg0 + 0x2A0) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x5602B9EDu);
+    *(Locator**)(arg0 + 0x2A4) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x2105897Bu);
     RobotEvolution_FindZoneObjects(arg0);
     fn_80216BF0(arg0 + 0x2A8);
     *(f32*)(arg0 + 0x7E8) = 70.0f;

@@ -84,7 +84,7 @@ extern f32 lbl_80600150;
 
 extern f32 lbl_80600154;
 
-s32 fn_801F72F0(u8* arg0, f32* arg1, u8* arg2);                           // 0x801F72F0
+s32 fn_801F72F0(u8* arg0, f32* arg1, s8* arg2);                           // 0x801F72F0
 
 f64 fn_8033F1F4(f64 x);                                                   // 0x8033F1F4 (MSL acos)
 }
@@ -318,7 +318,7 @@ void TiltDetector_Update(u8* arg0) {
     v[2] = 0.0f;
     v[1] = 0.0f;
     v[0] = 0.0f;
-    if (fn_801F72F0(arg0, v, &flag) != 0) {
+    if (fn_801F72F0(arg0, v, (s8*)(&flag)) != 0) {
         if (flag != 0) {
             *(u8*)(arg0 + 0xA4) = 0;
             return;

@@ -11,7 +11,7 @@ extern "C" u8 sRendDLs[];     // 0x80401108 (display-list records, 0x94 bytes ea
 extern "C++" void ShadowDepthWrite_Disable(void);   // 0x80154358 (defined in small_8015.cpp)
 
 extern "C" {
-void GX_SetClearColor(const f32* v);                                          // 0x80148D94
+void GX_SetClearColor(f32* v);                                          // 0x80148D94
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d); // 0x801487CC
 void GX_ResendVertexDesc(void);                                                 // 0x80149594
 void Rend_NextDisplayList(void);                                                 // 0x8014DE68
@@ -176,7 +176,7 @@ void fn_80176E20(u8* a, u8* b) {
         fn_801487CC(va, vb, vc, vd);
     } else {
         f32 bf[4] = {*(f32*)(b + 0x10), *(f32*)(b + 0x14), *(f32*)(b + 0x18), *(f32*)(b + 0x1C)};
-        GX_SetClearColor(bf);
+        GX_SetClearColor((f32*)bf);
     }
 
     u8* owner = *(u8**)(a + 0);

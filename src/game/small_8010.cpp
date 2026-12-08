@@ -25,7 +25,7 @@ void*    CreateEntityByType(void* mem, u32 typeHash, void* params); // entity_fa
 void     CharacterExplode(u8* obj);                                     // 0x8005F204
 void     AiCharacterJumpToPlatform(void* a0, void* a1, void* a2);                // 0x80061A64 (signature not confirmed)
 s32      fn_801DFF00(u8* base, s32 idx);                           // 0x801DFF00 (get bit)
-s32      fn_801DFF54(u8* base, s32 idx);                           // 0x801DFF54 (get int)
+s32      fn_801DFF54(u8* base, u32 idx);                           // 0x801DFF54 (get int)
 f32      fn_801DFF9C(u8* base, s32 idx);                           // 0x801DFF9C (get float)
 void     fn_801DFE94(u8* base, u8* table);                         // 0x801DFE94
 void     fn_801DC574(s32 fn);                                      // 0x801DC574 (callback slot setter)

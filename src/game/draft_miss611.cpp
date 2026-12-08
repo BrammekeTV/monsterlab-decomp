@@ -3,7 +3,7 @@
 
 extern "C" {
 
-void  UIElement_SetVisibleFlag(void* el, u32 on);                   // conflicts with ai_states.cpp decl (u32 hash)
+void  UIElement_SetVisibleFlag(u32 el, u32 on);                   // conflicts with ai_states.cpp decl (u32 hash)
 
 extern f32 lbl_805FD074;   // 0x805FD074 (float constant, 1.0f)
 }
@@ -50,24 +50,24 @@ void TomatoSlapMob_Update(u8* arg0, f32 farg0) {
         *(f32*)(arg0 + 0x4) = *(f32*)(arg0 + 0x4) - limit;
         switch (*(s32*)(arg0 + 0x1C)) {
         case 1:
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0x8), 0);
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0xC), 1);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x8)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0xC)), 1);
             *(s32*)(arg0 + 0x1C) = 2;
             return;
         case 2:
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0xC), 0);
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0x8), 1);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0xC)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x8)), 1);
             *(s32*)(arg0 + 0x1C) = 1;
             return;
         case 4:
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0x10), 0);
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0x14), 1);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x10)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x14)), 1);
             *(s32*)(arg0 + 0x1C) = 8;
             *(u8*)(arg0 + 0x0) = 1;
             return;
         case 8:
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0x14), 0);
-            UIElement_SetVisibleFlag(FirstWordOf(arg0, 0x8), 1);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x14)), 0);
+            UIElement_SetVisibleFlag((u32)(FirstWordOf(arg0, 0x8)), 1);
             *(s32*)(arg0 + 0x1C) = 1;
             return;
         default:

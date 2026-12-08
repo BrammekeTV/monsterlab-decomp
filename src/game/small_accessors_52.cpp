@@ -6,7 +6,7 @@
 
 extern "C" void ChangeVacuumAnim(void);
 
-extern "C" s32 RegisterScriptFunc(char*, s32, void*);
+extern "C" s32 RegisterScriptFunc(const char*, s32, void*);
 
 extern "C" void RegisterGameScriptSigs(void);
 extern "C" BOOL ScriptDispatch(s32, u32, u32*, u32*);
@@ -38,7 +38,7 @@ extern f32 gFaderElapsed;
 // Script-table registrations.
 // 0x8002E370
 extern "C" s32 RegisterCatchMinigameScriptFuncs(void) {
-    return RegisterScriptFunc((char*)lbl_80357950, 0x8F, (void*)&ChangeVacuumAnim);
+    return RegisterScriptFunc((const char*)((char*)lbl_80357950), 0x8F, (void*)&ChangeVacuumAnim);
 }
 
 // 0x80106884

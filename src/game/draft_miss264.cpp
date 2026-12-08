@@ -17,7 +17,7 @@ void fn_80151E38(s32 quads, void* verts);                // 0x80151E38
 void Rend_SetModelMatrix(u8* m);                                 // 0x80155724
 void fn_801BA6F4(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
 u16  fn_801BA6E4(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
-void FontMeasureText(void* font, u16* text, s32 first, s32 last, f32* outW, f32* outH); // 0x801BA74C
+void FontMeasureText(u8* font, u16* text, s32 first, u32 last, f32* outW, f32* outH); // 0x801BA74C
 s32  fn_801BA9BC(void);                                  // 0x801BA9BC (stub, returns 0; the original is called with a char)
 u8*  fn_801BB2F8(s32 size);                              // 0x801BB2F8 (temp vertex buffer)
 void fn_801BB338(u8* v, u32 color);                      // 0x801BB338
@@ -91,8 +91,8 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         f32 maxX = 0.0f;
         f32 minX = 0.0f;
         u32 lineLast = LineEnd(text, idx, last);
-        FontMeasureText(font, text, idx, lineLast, &w0, &h0);
-        FontMeasureText(font, text, idx, last, &wTotal, &hTotal);
+        FontMeasureText((u8*)font, text, idx, lineLast, &w0, &h0);
+        FontMeasureText((u8*)font, text, idx, last, &wTotal, &hTotal);
 
         f32 x = AlignX(hAlign, x0, w0);
         if (vAlign == 1) y -= 0.5f * hTotal;
@@ -121,7 +121,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
                 if (!(maxX >= x)) maxX = x;
                 idx++;
                 lineLast = LineEnd(text, idx, last);
-                FontMeasureText(font, text, idx, lineLast, &w0, &h0);
+                FontMeasureText((u8*)font, text, idx, lineLast, &w0, &h0);
                 x = AlignX(hAlign, x0, w0);
                 if (minX > x) minX = x;
                 y += 1.0f;
@@ -182,7 +182,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     f32 w, h;
 
     fn_801BA6F4(font, text, str);
-    FontMeasureText(font, text, idx, last, &w, &h);
+    FontMeasureText((u8*)font, text, idx, last, &w, &h);
     w = w * scale;
     h = h * scale;
 

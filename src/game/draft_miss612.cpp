@@ -57,7 +57,7 @@ void  ScopedLockCtor(ScopedLock* l);                                          //
 void  ScopedLockDtor(ScopedLock* l, s32 flags);                               // 0x801F53B0
 s32   SpawnEffectAt(void* fxMgr, u32 effect, const f32 pos[4], u8** owner);   // 0x801C80E0
 
-void* WorldFindLocator(void* world, u32 hash);                                // 0x8012AA50
+void* WorldFindLocator(u8* world, u32 hash);                                // 0x8012AA50
 
 void  FloatStoreClamped(u8* p, f32 v);                                              // 0x80070FAC
 void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                                       // 0x800712BC
@@ -89,9 +89,9 @@ void AstralRift_OnIntroExit(u8* arg0) {
     s32 j = Experiment_GetGrade(NULL);
     *(s32*)(arg0 + 0x98) = -1;
     *(f32*)(arg0 + 0x94) = lbl_80346388[j];
-    *(void**)(arg0 + 0x1A4) = WorldFindLocator(gWorldState, 0x3C49F42CU);
-    *(void**)(arg0 + 0x1A8) = WorldFindLocator(gWorldState, 0x4B4EC4BAU);
-    void* loc3 = WorldFindLocator(gWorldState, 0xD2479500U);
+    *(void**)(arg0 + 0x1A4) = WorldFindLocator((u8*)gWorldState, 0x3C49F42CU);
+    *(void**)(arg0 + 0x1A8) = WorldFindLocator((u8*)gWorldState, 0x4B4EC4BAU);
+    void* loc3 = WorldFindLocator((u8*)gWorldState, 0xD2479500U);
     *(void**)(arg0 + 0x1AC) = loc3;
     // Last r3 value of the locator lookups; passed through to World_FindObjectKind15 below.
     intptr_t lastRet = (intptr_t)loc3;

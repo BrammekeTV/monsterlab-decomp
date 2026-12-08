@@ -22,19 +22,19 @@ void Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);       // 0x80053224
 void Vec3NormalizeTo(Vec3* out, const Vec3* v);                   // 0x80055D9C
 void fn_800359F4(Vec3* out, f32 x, f32 y, f32 z);                 // 0x800359F4
 s32  Rend_DisableBlend(void);                                           // 0x80044694
-u32  Rend_EnableBlend(void);                                           // 0x80044C0C
+s32  Rend_EnableBlend(void);                                           // 0x80044C0C
 void fn_80052638(void);                                        // 0x80052638
 void fn_8005263C(Quat* q);                                        // 0x8005263C
 void Rend_SetBlendSrcAlphaInvSrcAlpha(void);                                           // 0x8010AAE0
-void Rend_SetTex0Wrap(s32 a, s32 b);                                   // 0x8010AB0C
+void Rend_SetTex0Wrap(u32 a, u32 b);                                   // 0x8010AB0C
 void GX_EnableCopyFilter(void);                                           // 0x8010AB70
 void fn_801458B0(Quat* quat, const Vec3* a, const Vec3* b);       // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);        // 0x80146180
-void Rend_SetDepthFunc(s32 n);                                          // 0x80148770
+void Rend_SetDepthFunc(u32 n);                                          // 0x80148770
 void Vec4SetOnes(f32* out);                                       // 0x8014879C
 void Vec4SetZero(f32* out);                                       // 0x801487B4
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);  // 0x801487CC
-void GX_SetClearColor(const f32* v);                                   // 0x80148D94
+void GX_SetClearColor(f32* v);                                   // 0x80148D94
 void Rend_LoadIdentityPostTexMtx(void);                                           // 0x801494B4
 void Rend_SetTex0Filter(s32 a, s32 b);                                   // 0x8014950C
 void GX_SetShadowFlag4(void);                                           // 0x80149540
@@ -145,7 +145,7 @@ void fn_8017514C(s32 mode) {
     case 0:
         GX_ResendVertexDesc();
         Vec4SetZero(camA);
-        GX_SetClearColor(camA);
+        GX_SetClearColor((f32*)camA);
         fn_8015428C(0);
         Rend_DisableColorAlphaWrite();
         GX_ClearShadowFlag4();

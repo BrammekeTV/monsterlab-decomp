@@ -19,7 +19,7 @@ void*  ScreenSetsCurrent(void* sets);                            // 0x8018D1E4
 u32    StringHash(const char* s);
 int    SysSprintf(char* buf, const char* fmt, ...);
 
-void   UIElement_SetVisibleFlag(u32 hash, BOOL on);
+void   UIElement_SetVisibleFlag(u32 hash, u32 on);
 
 void   HideSelectionHUD(void);
 void   ShowSelectionHUD(void);

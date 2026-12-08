@@ -15,7 +15,7 @@ s32   UIAnimTrack_Evaluate(u8* self, f32 pos);                                  
 void  Entity_LinkChild(void* a, void* b, void* c, s32 d);                      // 0x801B737C
 void  fn_801B75AC(void* p);                                               // 0x801B75AC
 s32   BounceOverlayAlphaTask_Update(u8* a, void* b, f32 dt);                                // 0x801B7C5C
-void  FontMeasureText(void* a3, u16* text, s32 a5, s32 a6, f32* a7, f32* a8); // 0x801BA74C
+void  FontMeasureText(u8* a3, u16* text, s32 a5, u32 a6, f32* a7, f32* a8); // 0x801BA74C
 
 extern u16        gDecodedTextBuffer[];   // 0x80413C40 (decoded text buffer)
 
@@ -74,7 +74,7 @@ void FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32
         str++;
     }
     *out = 0;
-    FontMeasureText(a3, gDecodedTextBuffer, a5, a6, a7, a8);
+    FontMeasureText((u8*)a3, gDecodedTextBuffer, a5, a6, a7, a8);
 }
 
 }  // extern "C"

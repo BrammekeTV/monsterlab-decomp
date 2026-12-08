@@ -44,28 +44,28 @@ s32    PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);  // 0x80209ABC
 
 u32    fn_8003F858(void);                                        // 0x8003F858
 s32    fn_8003F8D4(void);                                        // 0x8003F8D4
-u32    Rend_EnableBlend(void);                                        // 0x80044C0C
+s32    Rend_EnableBlend(void);                                        // 0x80044C0C
 void   CombatHud_ResetSelection(void);                                        // 0x80046F5C
 
 void   Prop_SetState(u8* prop, u32 state, f32 t);                  // 0x800699E4
 void   Prop_Kill(u8* prop);                                    // 0x80069EEC
 s32    fn_800D5800(u8* p);                                       // 0x800D5800
 void   Rend_SetBlendSrcAlphaInvSrcAlpha(void);                                        // 0x8010AAE0
-void   Rend_SetTex0Wrap(s32 a, s32 b);                                // 0x8010AB0C
+void   Rend_SetTex0Wrap(u32 a, u32 b);                                // 0x8010AB0C
 void   GX_EnableCopyFilter(void);                                        // 0x8010AB70
 void   PropBlast_Trigger(u8* prop, u8* data, s32 a, s32 b);            // 0x801225F4
 s32    Debris_AddVolume(u8* collider);                                // 0x80124824 (adds the collider volume to gDebrisVolumeUnit)
 BOOL   DebrisSpawnForCollider(u8* collider);                     // 0x801249C4
 
-void   Rend_SetDepthFunc(s32 n);                                       // 0x80148770
+void   Rend_SetDepthFunc(u32 n);                                       // 0x80148770
 void   Vec4SetOnes(f32* out);                                    // 0x8014879C
 void   Vec4SetZero(f32* out);                                    // 0x801487B4
 void   fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);   // 0x801487CC
 f32*   fn_80148D70(f32* dst, const f32* src);                    // 0x80148D70 (copies 4 floats, returns dst)
-void   GX_SetClearColor(const f32* v);                                // 0x80148D94
+void   GX_SetClearColor(f32* v);                                // 0x80148D94
 void   fn_80149094(Vec3* out);                                   // 0x80149094
-void   RendSetLight(s32 idx, const Vec3* a, const Vec3* b, f32 x, f32 y);   // 0x801490AC
-void   RendSetLightColor(s32 idx, const f32* color);                   // 0x8014930C
+void   RendSetLight(s32 idx, Vec3* a, Vec3* b, f32 x, f32 y);   // 0x801490AC
+void   RendSetLightColor(s32 idx, f32* color);                   // 0x8014930C
 void   GX_LoadXFVec3(s32 idx, const Vec3* v);                      // 0x80149428
 void   fn_80149464(s32 idx, s32 a, s32 b);                       // 0x80149464
 void   Rend_ClearShadowMaskBit(s32 idx);                                     // 0x80149468
@@ -388,7 +388,7 @@ void RendSetDefaultState(void) {
     f32* x1 = fn_80148D70(c2, clear);
     f32* x2 = fn_80148D70(c3, clear);
     fn_801487CC(x2, x1, x0, w0);
-    GX_SetClearColor(fn_80148D70(c4, white));
+    GX_SetClearColor((f32*)(fn_80148D70(c4, white)));
     for (s32 i = 0; i < 8; i++) fn_80156894(i);
     Rend_LoadIdentityMatrix();
     fn_80154974();
@@ -398,8 +398,8 @@ void RendSetDefaultState(void) {
     for (s32 i = 0; i < 4; i++) {
         Vec3Assign(&a, &zero);
         Vec3Assign(&b, &zero);
-        RendSetLight(i, &b, &a, 0.0f, 0.0f);
-        RendSetLightColor(i, fn_80148D70(c5, clear));
+        RendSetLight(i, (Vec3*)(&b), (Vec3*)(&a), 0.0f, 0.0f);
+        RendSetLightColor(i, (f32*)(fn_80148D70(c5, clear)));
         Vec3Assign(&c, &unit);
         GX_LoadXFVec3(i, &c);
         fn_80149464(i, 0, 0);

@@ -20,7 +20,7 @@ extern f32  lbl_805FEB0C;             // 0x805FEB0C (float constant)
 extern f32  lbl_805FEB78;             // 0x805FEB78 (float constant)
 
 extern "C" {
-s32   PartGetCurrentHealth(const PartInstance* p);    // 0x8021EF68
+s32   PartGetCurrentHealth(u8* p);    // 0x8021EF68
 u32    fn_8021EE94(u8* p);                             // 0x8021EE94
 s32   WorldGetPhase(void* world);                     // 0x800D83A8
 void  SessionAddTime(u8* s, f32 dt);                  // 0x80012F50
@@ -56,7 +56,7 @@ extern "C" {
 s32 InventoryGetPartHealth(s32 a0) {
     u8* p = InventoryPartAt(a0);
     if (p == 0) return 0;
-    return PartGetCurrentHealth((const PartInstance*)p);
+    return PartGetCurrentHealth((u8*)((const PartInstance*)p));
 }
 
 // 0x800F20A8

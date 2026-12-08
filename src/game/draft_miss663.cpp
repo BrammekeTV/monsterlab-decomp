@@ -34,7 +34,7 @@ void  AttachedEffects_Update(u8* a, u8* b);                                     
 
 f32   fn_800B9914(u8* obj);                                          // 0x800B9914
 
-void  DistanceTrackRing_GetRotationAt(f32* out, u8* p, f32 t);                           // 0x800C597C
+void  DistanceTrackRing_GetRotationAt(u8* out, u8* p, f32 t);                           // 0x800C597C
 void  Quat_GetMatrixAxis(f32* out, u8* quat);                               // 0x801455E0
 void  fn_80146180(void* quat, const Vec3* axis, f32 angle);          // 0x80146180
 void  fn_801B7020(u8* p);                                            // 0x801B7020
@@ -254,7 +254,7 @@ s32 AstralAvatar_TestClearance(u8* p, u8* q, f32* out) {
     f32 t = *(f32*)(q + 0x264);
     u8* tobj = *(u8**)(p + 0x264) + 0x9C;
     (*(void (**)(f32*, u8*, f32))(*(u8**)(tobj + 0xD4) + 0x24))(tpos, tobj, t);
-    DistanceTrackRing_GetRotationAt(rotq, *(u8**)(p + 0x264) + 0x9C, t);
+    DistanceTrackRing_GetRotationAt((u8*)rotq, *(u8**)(p + 0x264) + 0x9C, t);
     CameraOffset(p, rotq, off);
 
     *(f32*)(query + 0x14) = tpos[0] + off[0];

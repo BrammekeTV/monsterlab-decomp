@@ -200,7 +200,7 @@ static const u32 kHashBAse              = 0xF62113D5u;  // "BAse"
 struct Locator;
 
 extern "C" {
-Locator* WorldFindLocator(void* world, u32 hash);         // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);         // 0x8012AA50
 
 f32   fn_800B7464(u8* p);                                                  // 0x800B7464
 
@@ -1301,8 +1301,8 @@ void ArmWrestleLightBase_Init(u8* arg0) {
     *(u8*)(arg0 + 0x2A8) = 1;
     *(u8*)(arg0 + 0x2A9) = 1;
     *(f32*)(arg0 + 0x2AC) = 1.0f;
-    *(Locator**)(arg0 + 0x270) = WorldFindLocator(gWorldState, 0x372667E6u);
-    u8* b = (u8*)WorldFindLocator(gWorldState, 0xB0381BDCu);
+    *(Locator**)(arg0 + 0x270) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x372667E6u);
+    u8* b = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0xB0381BDCu);
     u8* a = *(u8**)(arg0 + 0x270);
     f32 dx = *(f32*)(a + 0x8) - *(f32*)(b + 0x8);
     f32 dy = *(f32*)(a + 0xC) - *(f32*)(b + 0xC);

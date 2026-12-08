@@ -248,7 +248,7 @@ extern "C" {
 s32  PartActionStat1(PartInstance* p, u32 actionKey);        // 0x8021DE10
 s32  PartActionStat2(PartInstance* p, u32 actionKey);        // 0x8021DA90
 s8   PartGetMadness(const PartInstance* p);                  // 0x8021EF80
-s32  PartGetCurrentHealth(const PartInstance* p);            // 0x8021EF68
+s32  PartGetCurrentHealth(u8* p);            // 0x8021EF68
 u8   PartGetTier(const PartInstance* p);                     // 0x8021EF58
 BOOL PartAllowedAtRank(void* coll, s32 defIndex, s32 tier);  // 0x802191CC
 }
@@ -280,7 +280,7 @@ BOOL MonsterIsFullyHealed(u8* m) {
         PartInstance* p = MONSTER_PART(m, i);
         if (p == NULL) continue;
         s32 max = PartGetMaxHealth(p);
-        if (PartGetCurrentHealth(MONSTER_PART(m, i)) < max) return FALSE;
+        if (PartGetCurrentHealth((u8*)(MONSTER_PART(m, i))) < max) return FALSE;
     }
     return TRUE;
 }

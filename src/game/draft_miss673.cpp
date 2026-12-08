@@ -12,7 +12,7 @@ void  UISetProgress(void* obj, f32 t);
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
 void* ExperimentHud_FindWidget(void);                                         // 0x80070F4C
-void  ReactorFastener_GetLocatorPos(f32* out, u8* obj);                            // 0x80097BCC
+void  ReactorFastener_GetLocatorPos(u8* out, u8* obj);                            // 0x80097BCC
 s32   FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);              // 0x8016195C
 void  FrameFx_RequestStop(u8* p, s32 h);                                 // 0x80162990
 f64   fn_8033F1F4(f64 x);                                        // 0x8033F1F4 (MSL acos)
@@ -65,7 +65,7 @@ u8* ReactorLeak_FindTopFastener(u8* p, s32 mode) {
         if (mode != 0 && cand == *(u8**)(p + 0x1DC)) ok = 0;
         if (ok != 0) {
             f32 v[3];
-            ReactorFastener_GetLocatorPos(v, cand);
+            ReactorFastener_GetLocatorPos((u8*)v, cand);
             f32 dot = v[2] * upX + (v[0] * upX + v[1] * upY);
             f32 lenA = SqrtGuard(v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]));
             f32 sq = upX * upX;

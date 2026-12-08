@@ -17,7 +17,7 @@ struct Locator;
 extern "C" {
 s32    Experiment_GetGrade(void* ray);                                       // 0x80070458
 
-Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                     // 0x8012AA50
 
 u8*    fn_801B3308(void);                                             // 0x801B3308
 
@@ -541,16 +541,16 @@ u8* Brazier_Delete(u8* p, s32 del) {
 // sets the difficulty-scaled value at +0x484.
 void Brazier_Init(u8* self) {
     (*(ObjVFn*)(*(u8**)(self + 0x4) + 0x54))(self);
-    *(Locator**)(self + 0x358) = WorldFindLocator(gWorldState, 0x6991059Bu);
-    *(Locator**)(self + 0x35C) = WorldFindLocator(gWorldState, 0x8944EC85u);
-    *(Locator**)(self + 0x360) = WorldFindLocator(gWorldState, 0x19FBF114u);
-    *(Locator**)(self + 0x364) = WorldFindLocator(gWorldState, 0x6EFCC182u);
-    *(Locator**)(self + 0x368) = WorldFindLocator(gWorldState, 0xFE43DC13u);
-    *(Locator**)(self + 0x36C) = WorldFindLocator(gWorldState, 0x1E96350Du);
-    *(Locator**)(self + 0x370) = WorldFindLocator(gWorldState, 0xF7F59038u);
-    *(Locator**)(self + 0x374) = WorldFindLocator(gWorldState, 0xB842572Bu);
-    *(Locator**)(self + 0x378) = WorldFindLocator(gWorldState, 0xF0985421u);
-    *(Locator**)(self + 0x37C) = WorldFindLocator(gWorldState, 0x80F2A0AEu);
+    *(Locator**)(self + 0x358) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x6991059Bu);
+    *(Locator**)(self + 0x35C) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x8944EC85u);
+    *(Locator**)(self + 0x360) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x19FBF114u);
+    *(Locator**)(self + 0x364) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x6EFCC182u);
+    *(Locator**)(self + 0x368) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xFE43DC13u);
+    *(Locator**)(self + 0x36C) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x1E96350Du);
+    *(Locator**)(self + 0x370) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xF7F59038u);
+    *(Locator**)(self + 0x374) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xB842572Bu);
+    *(Locator**)(self + 0x378) = (Locator*)WorldFindLocator((u8*)gWorldState, 0xF0985421u);
+    *(Locator**)(self + 0x37C) = (Locator*)WorldFindLocator((u8*)gWorldState, 0x80F2A0AEu);
     Brazier_FindZoneObjects(self);
     *(f32*)(self + 0x47C) = 70.0f;
     *(f32*)(self + 0x480) = 0.0f;

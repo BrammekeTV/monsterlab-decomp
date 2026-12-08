@@ -13,7 +13,7 @@ void AnimPose_Reset(u8* p);                                           // 0x8016A
 void AnimTrack_Sample(u8* p);                                           // 0x8016A788
 void AnimPose_CopyRange(u8* track, s32 zero, u8* table, s32 idx, s32 id); // 0x8016B024
 void AnimPose_Copy(u8* player, u8* track);                           // 0x8016B478
-u8*  AnimPose_Alloc(void* a, s32 b);                                  // 0x8016B50C
+u8*  AnimPose_Alloc(s32 a, s32 b);                                  // 0x8016B50C
 u8*  fn_80174788(u8* res, s32 idx);                                // 0x80174788
 
 void AnimActor_Update(u8* obj, f32 t);                                  // 0x8018A948
@@ -117,7 +117,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
     s32 notShared = (oldFlags & 0x20000) == 0;
     *(s32*)(*(u8**)(res + 0x14) + 0x1C) = 0;
     if (*(u8**)(slot + 0x18) == NULL) {
-        *(u8**)(slot + 0x18) = AnimPose_Alloc(NULL, *(s32*)(res + 0x8));
+        *(u8**)(slot + 0x18) = AnimPose_Alloc((s32)NULL, *(s32*)(res + 0x8));
     }
     u8* track = *(u8**)(slot + 0x18);
     if (track != NULL &&
@@ -133,7 +133,7 @@ void* AnimActor_PlaySlotClip(u8* obj, u8* anim, s32 flags, f32 farg0, f32 farg1,
         }
         *(s32*)track = 0;
         (*(void (**)(void*, void*))(gSgMem + 0x4))(track, gSgMem);
-        *(u8**)(slot + 0x18) = AnimPose_Alloc(NULL, *(s32*)(res + 0x8));
+        *(u8**)(slot + 0x18) = AnimPose_Alloc((s32)NULL, *(s32*)(res + 0x8));
     }
     if (*(s32*)(obj + 0x74) == 0) {
         return NULL;

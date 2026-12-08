@@ -23,7 +23,7 @@ void CastleSaw_FindProps(u8* p);                                         // 0x80
 u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
 u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
 void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
-void SawBlade_SendEvent(u8* p, u32 a);                                  // 0x800A71C8
+void SawBlade_SendEvent(u8* p, s32 a);                                  // 0x800A71C8
 void fn_80075264(u8* p, s32 a);                                  // 0x80075264
 
 void ArmWrestleLightBase_AttachLight(u8* obj, s32 idx, s32 val);                     // 0x800B8E8C

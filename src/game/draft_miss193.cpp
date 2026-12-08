@@ -9,7 +9,7 @@ extern "C" {
 s32   Experiment_GetGrade(void* ray);                                        // 0x80070458
 u32   StringHash(const char* s);                                      // 0x801EB704
 struct Locator;
-Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                     // 0x8012AA50
 
 void  FloatStoreClamped(u8* p, f32 v);                                      // 0x80070FAC
 void  fn_8006FB68(u8* p, f32 v);                                      // 0x8006FB68
@@ -187,7 +187,7 @@ void BrainToss_Init(u8* self) {
     memcpy(name, lbl_80347D78, 11);
     for (s32 i = 0; i < 6; i++) {
         name[9] = (char)(0x31 + i);
-        *(void**)(self + 0x354 + i * 4) = WorldFindLocator(gWorldState, StringHash(name));
+        *(void**)(self + 0x354 + i * 4) = (Locator*)WorldFindLocator((u8*)gWorldState, StringHash(name));
     }
     *(s32*)(self + 0x36C) = 0;
     *(s32*)(self + 0x370) = 0;

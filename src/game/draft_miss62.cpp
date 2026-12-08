@@ -52,7 +52,7 @@ BOOL fn_800E6BD4(void);                    // 0x800E6BD4
 u8* fn_8019BF64(u8* container, u32 hash);  // 0x8019BF64
 void LabScan_UpdateTargetPick(u8* self, f32 dt);        // 0x80125970
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
-void* WorldFindLocator(void* world, u32 hash);   // 0x8012AA50
+void* WorldFindLocator(u8* world, u32 hash);   // 0x8012AA50
 void* World_FindEntityType16(void);                   // 0x800E60BC
 
 u8* GetGlobalSettings(void);               // 0x801D2BF8
@@ -256,9 +256,9 @@ void ExplorationMarkers_Rebuild(void) {
     if (WorldGetPhase(gGame + 0xD5F0) != 1) return;
     BOOL found = 0;
     u8* st = gEventTargetList;
-    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x118) = WorldFindLocator(gWorldState, 0x834C7963u);
+    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x118) = WorldFindLocator((u8*)gWorldState, 0x834C7963u);
     st = gEventTargetList;
-    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x11C) = WorldFindLocator(gWorldState, 0xAAE1A370u);
+    *(void**)(st + *(s32*)(st + 0x114) * 8 + 0x11C) = WorldFindLocator((u8*)gWorldState, 0xAAE1A370u);
     s32 n = *(s32*)(gEventTargetList + 0x114);
     u8* rec = gEventTargetList + n * 8;
     if (*(void**)(rec + 0x118) != NULL && *(void**)(rec + 0x11C) != NULL) {

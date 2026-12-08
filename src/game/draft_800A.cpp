@@ -24,7 +24,7 @@ void CastleSaw_AimCamera(u8* p);                                // 0x800A0BAC
 s32   SawBlade_StartSound(u8* p);                                        // 0x800A6694 (returns a PlaySound handle)
 void  SawBlade_Update(u8* a, u8* b, u8* c, f32 dt);                  // 0x800A7020
 
-void  SawBlade_SendEvent(u8* p, u32 a);                                 // 0x800A71C8
+void  SawBlade_SendEvent(u8* p, s32 a);                                 // 0x800A71C8
 void  SawBlade_UpdateNeedle(u8* p);                                        // 0x800A75C8
 void  SawBlade_UpdateAnim(u8* p);                                        // 0x800A76B4
 void  SawBlade_UpdateStateCue(u8* p);                                        // 0x800A7828

@@ -29,14 +29,14 @@ s32   MemOwnsPointer(void* p);                                      // 0x801D479
 void  fn_801D65C0(void);                                         // 0x801D65C0
 
 void  fn_801EF070(u8* heap, void* p);                            // 0x801EF070
-void* Heap_AllocAligned(u8* obj, s32 a, s32 v);                   // 0x801EF6E8
+void* Heap_AllocAligned(u8* obj, u32 a, u32 v);                   // 0x801EF6E8
 
 u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
 u32    fn_8021D310(u8* p);                                        // 0x8021D310
 u32    fn_8021D318(u8* p);                                        // 0x8021D318
 
 void* MemAllocDefault(u32 size);                                 // 0x801D4F18 (default allocator)
-s32   PartGetCurrentHealth(const PartInstance* p);               // 0x8021EF68
+s32   PartGetCurrentHealth(u8* p);               // 0x8021EF68
 
 void* UIWidgetFindChild(void* widget, u32 hash);                 // 0x80199AEC
 
@@ -97,7 +97,7 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b) {
         PartInstance* p = *(PartInstance**)(chr + 0x89C + k * 4);
         if (p != NULL) {
             s32 def = p->defIndex;
-            if (def != -1 && (PartGetCurrentHealth(p) > 0 || k == 1 || k == 4)) {
+            if (def != -1 && (PartGetCurrentHealth((u8*)p) > 0 || k == 1 || k == 4)) {
                 *(s32*)(chr + 0xC6C + k * 4) = (s32)(intptr_t)LimbSpawnForPart(p, k, def, resolve, b);
             } else {
                 *(s32*)(chr + 0xC6C + k * 4) = 0;
@@ -108,7 +108,7 @@ void* CharacterBuildFighter(void* c, s32 a, s32 b) {
         }
     }
     PartInstance* extra = *(PartInstance**)(chr + 0x8AC);
-    if (extra != NULL) PartGetCurrentHealth(extra);
+    if (extra != NULL) PartGetCurrentHealth((u8*)extra);
 
     if (resolve != 0) {
         for (s32 k = 0; k < 5; k++) {

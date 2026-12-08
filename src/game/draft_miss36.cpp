@@ -17,7 +17,7 @@ extern "C" {
 void    Entity_PlayLoopingSound(void* a0, u32 a1, s32 a2, s32 a3);                        // 0x801B6878
 void EntityHandle_Pack(u8* anim, u8* child);                         // 0x801B72A0
 
-void* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
+char* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
 void* QuestLogBook_GetSubQuestDescription(u8* obj, s32 idx);                               // 0x8011F1E0
 void* LabBooks_GetRecipeNameByIndex(u8* obj, s32 idx);                               // 0x8012029C
 
@@ -81,7 +81,7 @@ ScriptValue QuestLog_GetCounter(s32 a0) {
     if (sub == NULL) {
         return 0;
     }
-    return (ScriptValue)QuestLogBook_GetCounter(sub, a0);
+    return (ScriptValue)(void*)QuestLogBook_GetCounter(sub, a0);
 }
 
 // 0x80114A04

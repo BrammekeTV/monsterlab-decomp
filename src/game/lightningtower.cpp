@@ -19,7 +19,7 @@ void  LT_RefreshSlotHighlights(u8* mgr);
 
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);
 
-s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
+BOOL  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);
 
 u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);
 
@@ -1010,7 +1010,7 @@ void  MtxFromLocatorRotation(f32 out[12], const void* rot); // 0x80143CA8
 
 void  QuatFromMtx(Quat* out, const f32 m[12]);              // 0x801456E4
 
-Locator* WorldFindLocator(void* world, u32 hash);           // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);           // 0x8012AA50
 
 extern s32  gCombatPartZoneLoaded[];      // 0x803C4E28 (combat part zone-loaded flags)
 
@@ -1024,7 +1024,7 @@ void* CharacterFind(s32 id);                                    // 0x800E876C
 
 void PartInit(u8* p);                                           // 0x8021D320
 
-void PartDestroy(u8* p, s32 del);                               // 0x8021D374
+void PartDestroy(PartInstance* p, s32 del);                               // 0x8021D374
 
 u8* XNonInventoryMonster_Construct(u8* arg0);                                      // 0x8020EAD4
 
@@ -1769,7 +1769,7 @@ void UpdatePartLoading(void) {
             *(void**)(*(u8**)lbl_805FAF78 + off + 0xC6C) = NULL;
             u8* mgr = lbl_805FAF78;
             if (*(u8**)mgr != NULL) {
-                u8* loc = (u8*)WorldFindLocator(gWorldState, 0x42BCE9A5u);
+                u8* loc = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0x42BCE9A5u);
                 if (loc != NULL) {
                     f32* dst = *(f32**)(*(u8**)mgr + 4);
                     f32 rot[15];
@@ -1796,7 +1796,7 @@ void UpdatePartLoading(void) {
             CharacterQueueLimbAnim(*(u8**)lbl_805FAF78, "hanging", 0, 1);
             if (lbl_805FAF78 != NULL) {
                 u8* chr = *(u8**)lbl_805FAF78;
-                if (chr != NULL) CharacterPlayLimbAnim(chr, "hanging", 0, 1);
+                if (chr != NULL) (s32)CharacterPlayLimbAnim(chr, "hanging", 0, 1);
             }
             *(u8*)(lbl_805FAF78 + 0xA8C) = 1;
             if (i == *(s32*)(lbl_805FAF78 + 0xA80)) LT_RefreshSlotHighlights(lbl_805FAF78);

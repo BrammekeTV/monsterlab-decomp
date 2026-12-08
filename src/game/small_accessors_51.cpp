@@ -5,7 +5,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern "C" s32 CharacterPlayLimbAnim(void*, char*, s32, s32);
+extern "C" BOOL CharacterPlayLimbAnim(void*, const char*, s32, s32);
 
 extern "C" void EventSendTo(void*, u32, void*, u32, int, int);
 
@@ -13,8 +13,8 @@ extern "C" s32 VideoIsPal50(u8*);
 
 extern "C" void Fader_Start(u8, f32);
 
-extern "C" u8* fn_801DFF3C(u8*, s32, s32);
-extern "C" s32 fn_801DFF54(u8*, s32);
+extern "C" u8* fn_801DFF3C(u8*, u32, s32);
+extern "C" s32 fn_801DFF54(u8*, u32);
 
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
@@ -45,7 +45,7 @@ void LightningTowerResetAnim(void) {  // lint:ok CharacterPlayLimbAnim is fn_800
     if (lbl_805FAF78 == 0) return;
     u8* t = *(u8**)lbl_805FAF78;
     if (t == 0) return;
-    CharacterPlayLimbAnim(t, (char*)gStrHanging, 0, 1);
+    CharacterPlayLimbAnim(t, (const char*)((char*)gStrHanging), 0, 1);
 }
 
 // 0x801B6D80

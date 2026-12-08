@@ -176,7 +176,7 @@ typedef void (*LockedVFn)(void* obj, s32 a);
 extern "C" {
 void   LimbStatusInit(u8** field, PartInstance** part);                                         // 0x80214A58
 
-s32 PartGetCurrentHealth(const void*);  // 0x8021EF68
+s32 PartGetCurrentHealth(u8*);  // 0x8021EF68
 
 void   PartSetHealth(PartInstance* p, s32 hp);                                                  // 0x8021D8EC
 
@@ -489,7 +489,7 @@ void  fn_801ED624(u8* out, u8* src);                                    // 0x801
 
 u32   NodeRef_GetKind(u8* a3);                                              // 0x801ED2FC
 
-s32   World_SegmentQuery(void* world, u8* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
+s32   World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);   // 0x80138C40
 
 s32   fn_801C2B40(u8* a, u8* b, f32* c, f32 radius);                    // 0x801C2B40
 
@@ -727,7 +727,7 @@ static inline f32 SqrtPos(f32 x) {
 }
 
 extern "C" {
-static inline BOOL PartAlive(const PartInstance* p) { return p != NULL && PartGetCurrentHealth(p) > 0; }
+static inline BOOL PartAlive(const PartInstance* p) { return p != NULL && PartGetCurrentHealth((u8*)p) > 0; }
 
 // Resets one 0x20-byte colour-entry slot (+8 = 0xFF, rest of the colour block zeroed).
 static inline void ResetColorSlot(u8* e) {
@@ -1504,7 +1504,7 @@ void CharacterStorePartHealth(u8* p) {
             if (el != NULL) {
                 FighterSlotStoreToPart(el);
                 PartSetHealth((PartInstance*)*(u8**)(p + 0x89C + i * 4),
-                              PartGetCurrentHealth((const PartInstance*)*(u8**)el));
+                              PartGetCurrentHealth((u8*)((const PartInstance*)*(u8**)el)));
             }
         }
     }
@@ -1521,7 +1521,7 @@ void CharacterDamageAllParts(void* mon, s32 kind) {
         u8* elem = *(u8**)(*(u8**)(m + 0xC4C) + i * 4);
         if (elem == NULL) continue;
         PartInstance* part = *(PartInstance**)(m + 0x89C + i * 4);
-        s32 hp = PartGetCurrentHealth(part) - kind;
+        s32 hp = PartGetCurrentHealth((u8*)part) - kind;
         if (hp <= 0) {
             hp = 0;
             if (i != 4 && i != 1) {
@@ -5113,7 +5113,7 @@ s32 AiCharacterRequestRangedAttack(u8* p) {
     *(s32*)(hit + 0x54) = 7;
     u8* t1 = *(u8**)(p + 0xa14);
     f32* v = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)t1 + 0x44))(t1, p + 0x18, p);
-    if (World_SegmentQuery(gWorldState, p + 0x18, v, hit, p, 0, 0) != 0) return 0;
+    if (World_SegmentQuery((u8*)gWorldState, (f32*)(p + 0x18), v, hit, p, 0, 0) != 0) return 0;
     u8* t2 = *(u8**)(p + 0xa14);
     f32* w = (*(f32*(**)(u8*, u8*, u8*))(*(u8**)t2 + 0x44))(t2, p + 0x18, p);
     f32 d[3];
@@ -5466,7 +5466,7 @@ extern u8 lbl_803839F0[];
 extern "C" s32 CharacterGetPartHealth(u8* a3, s32 a4) {
     u8* part = *(u8**)(a3 + a4 * 4 + 0x89C);
     if (part == 0) return 0;
-    return PartGetCurrentHealth(part);
+    return PartGetCurrentHealth((u8*)part);
 }
 
 // 0x800533C8

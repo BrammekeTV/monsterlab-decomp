@@ -23,7 +23,7 @@ void* World_FindEntityType16(void);                                             
 void* fn_801F06FC(void);                                                // 0x801F06FC
 void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
 
-s32   PartGetCurrentHealth(const PartInstance* p);                      // 0x80214A28
+s32   PartGetCurrentHealth(u8* p);                      // 0x80214A28
 void  PartSetHealth(PartInstance* p, s32 hp);
 void  LimbStatusInit(u8** field, PartInstance** part);                  // 0x80214A58
 
@@ -341,7 +341,7 @@ void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
         cur = *(u8***)(*(u8**)(p + 0xc4c) + off);
     }
     if (cur != NULL) {
-        s32 hp = PartGetCurrentHealth(*(PartInstance**)(p + off + 0x89c)) - delta;
+        s32 hp = PartGetCurrentHealth((u8*)(*(PartInstance**)(p + off + 0x89c))) - delta;
         if (hp < 0) hp = 0;
         u8* pa = p + off;
         PartSetHealth(*(PartInstance**)(pa + 0x89c), hp);
@@ -353,15 +353,15 @@ void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
         if (delta > 0) WorldSendEvent(gGame + 0xD5F0, 0x520CC75C, 0, 0, 0);
         PartInstance* t = *(PartInstance**)(p + 0x8ac);
         s32 allDead = 0;
-        if (t == NULL || PartGetCurrentHealth(t) <= 0) {
+        if (t == NULL || PartGetCurrentHealth((u8*)t) <= 0) {
             allDead = 1;
         } else {
             PartInstance* a = *(PartInstance**)(p + 0x89c);
             PartInstance* b = *(PartInstance**)(p + 0x8a4);
             PartInstance* c = *(PartInstance**)(p + 0x8a8);
             PartInstance* d = *(PartInstance**)(p + 0x8a0);
-            if ((a == NULL || PartGetCurrentHealth(a) <= 0) && (b == NULL || PartGetCurrentHealth(b) <= 0) &&
-                (c == NULL || PartGetCurrentHealth(c) <= 0) && (d == NULL || PartGetCurrentHealth(d) <= 0))
+            if ((a == NULL || PartGetCurrentHealth((u8*)a) <= 0) && (b == NULL || PartGetCurrentHealth((u8*)b) <= 0) &&
+                (c == NULL || PartGetCurrentHealth((u8*)c) <= 0) && (d == NULL || PartGetCurrentHealth((u8*)d) <= 0))
                 allDead = 1;
         }
         if (allDead != 0 && WorldGetPhase(gGame + 0xD5F0) == 2) GameFlowSignal(0x06B0A31C, 0, 0);

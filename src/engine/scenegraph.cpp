@@ -1475,7 +1475,7 @@ void SgTransform_Init(u8* p);                                  // 0x80174AC4
 typedef u8* (*AllocFn)(s32 size, s32 a, s32 b, s32 c, s32 d, u8* e);
 
 extern "C" {
-u8*    AnimPose_Alloc(void* a, s32 b);                              // 0x8016B50C
+u8*    AnimPose_Alloc(s32 a, s32 b);                              // 0x8016B50C
 
 u8* SgSkeleton_Clone(u8* src);  // 0x80174524
 }
@@ -1534,7 +1534,7 @@ u8* SgSkeleton_Clone(u8* src) {
         u8* d = *(u8**)(n + 0x0) + off;
         for (s32 k = 0; k < 0x30; k += 4) *(f32*)(d + k) = *(f32*)(s + k);
     }
-    *(u8**)(n + 0x14) = AnimPose_Alloc(NULL, *(s32*)(n + 0x8));
+    *(u8**)(n + 0x14) = AnimPose_Alloc((s32)NULL, *(s32*)(n + 0x8));
     for (s32 i = 0, off = 0; i < *(s32*)(n + 0x8); i++, off += 0x30) {
         u8* d = *(u8**)(n + 0x4) + off;
         // 3x4 identity matrix (the original also fills two dead stack matrices)

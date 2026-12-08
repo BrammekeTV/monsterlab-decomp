@@ -33,9 +33,9 @@ extern u8         gDefaultFsmTable[];
 
 extern "C" s32 fn_801DFF00(u8*, u32);
 
-extern "C" u8* fn_801DFF3C(u8*, s32, s32);
+extern "C" u8* fn_801DFF3C(u8*, u32, s32);
 
-extern "C" s32 fn_801DFF54(u8*, s32);
+extern "C" s32 fn_801DFF54(u8*, u32);
 
 extern "C" f32 fn_801DFF9C(u8*, u32);
 

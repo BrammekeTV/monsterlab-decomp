@@ -5,7 +5,7 @@
 extern "C" {
 
 void Quat_GetMatrixAxis(f32* out, u8* quat);         // 0x801455E0
-void fn_80146180(u8* quat, const f32* axis, f32 angle);  // 0x80146180
+void fn_80146180(void* quat, const Vec3* axis, f32 angle);  // 0x80146180
 
 u8* fn_801C3DB8(u8* table, u32 key);          // 0x801C3DB8
 void* fn_801C3F6C(u8* table, u8* entry);      // 0x801C3F6C
@@ -134,7 +134,7 @@ void GrowJuiceSeed_Update(u8* arg0, f32 dt) {
         axis[1] = lbl_805FDFC0;
         axis[2] = lbl_805FDFC4;
         pz += v;
-        fn_80146180(arg0 + 0x278, axis, *(f32*)(arg0 + 0x274) * dt);
+        fn_80146180(arg0 + 0x278, (const Vec3*)axis, *(f32*)(arg0 + 0x274) * dt);
         f32 frac = pz / lbl_805FDFD4;
         f32 clamped;
         if (frac < lbl_805FDFC0) {

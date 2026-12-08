@@ -61,7 +61,7 @@ void StitchingVec_Div(u8* out, u8* v, u8* div);                                 
 f32 StitchingVec_Length(u8* v);                                                                     // 0x800CAA00
 void StitchingVec_Sub(u8* out, u8* a, u8* b);                                                    // 0x800CAA70
 void fn_800CAAC4(u8* p);                                                                    // 0x800CAAC4
-s32 Stitching_PathRing_PushFront(u8* ring, u8* item);                                                        // 0x800CAAE0
+s32 Stitching_PathRing_PushFront(u8* ring, s32 item);                                                        // 0x800CAAE0
 void Stitching_Aim_Shutdown(u8* p);                                                                    // 0x800CCA88
 s32 fn_800CD59C(u8* p);                                                                     // 0x800CD59C
 void Stitching_TileGrid_Clear(s32* p);                                                                   // 0x800CDC44
@@ -329,7 +329,7 @@ static void QueuePathNode(u8* ctx, u8* rec) {
     u8* node = (u8*)MemAllocCounted(0x18);
     if (node != NULL) fn_800CAAC4(node);  // constructor; returns node
     Vec3Copy((Vec3*)(node + 0xC), (Vec3*)rec);
-    Stitching_PathRing_PushFront(ctx + 0x464, node);
+    Stitching_PathRing_PushFront(ctx + 0x464, (s32)node);
 }
 
 extern "C" {

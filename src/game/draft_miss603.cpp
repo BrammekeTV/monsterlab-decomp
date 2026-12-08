@@ -16,7 +16,7 @@ void MysticBrewGhost_UpdateDrift(u8* e, f32 dt);                              //
 void MysticBrewPowerUp_UpdateTimer(u8* e, f32 dt);                              // 0x800BDC14
 void MysticBrewPowerUp_UpdateDrift(u8* item, f32 dt);                           // 0x800BDC68
 void MysticBrewProjectile_UpdateMove(u8* item, u8* ctx, u8* flag, f32 dt);        // 0x800BE9E0
-s32 MysticBrewProjectile_IsOutOfRange(u8* item, const f32* vec);                   // 0x800BF044
+s32 MysticBrewProjectile_IsOutOfRange(u8* item, f32* vec);                   // 0x800BF044
 void fn_800BF158(u8* item);                                  // 0x800BF158
 void MysticBrewZones_Update(u8* p, f32 dt);                                      // 0x800BFF64
 
@@ -82,7 +82,7 @@ void MysticBrew_UpdateObjects(u8* p, f32 dt) {
                     vec[0] = *(f32*)(src + 0x0);
                     vec[1] = *(f32*)(src + 0x4);
                     vec[2] = *(f32*)(src + 0x8);
-                    if (MysticBrewProjectile_IsOutOfRange(e, vec) != 0) {
+                    if (MysticBrewProjectile_IsOutOfRange(e, (f32*)vec) != 0) {
                         fn_800BF158(e);
                     }
                 }

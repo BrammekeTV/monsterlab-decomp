@@ -582,11 +582,11 @@ void ChestSmash_PlayChatter2(u8* arg0) {
 
 extern "C" void ChestSmash_ScriptChestHitTest(void);
 
-extern "C" s32 RegisterScriptFunc(char*, s32, void*);
+extern "C" s32 RegisterScriptFunc(const char*, s32, void*);
 
 extern u8 lbl_80357FF0[];
 
 // 0x80038A8C
 extern "C" s32 ChestSmash_RegisterScriptFuncs(void) {
-    return RegisterScriptFunc((char*)lbl_80357FF0, 0x8F, (void*)&ChestSmash_ScriptChestHitTest);
+    return RegisterScriptFunc((const char*)((char*)lbl_80357FF0), 0x8F, (void*)&ChestSmash_ScriptChestHitTest);
 }

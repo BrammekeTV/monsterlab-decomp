@@ -29,11 +29,11 @@ void*  CharacterFind(s32 id);                                         // 0x800E8
 void   MtxFromLocatorRotation(f32 out[12], const void* rot);          // 0x80143CA8
 void   NoticePosted(u8* p, s32 idx);                                  // 0x8022DF3C
 
-Locator* WorldFindLocator(void* world, u32 hash);                     // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                     // 0x8012AA50
 
 void   QuatFromMtx(Quat* out, const f32 m[12]);                       // 0x801456E4
 void* CharacterQueueLimbAnim(u8* arg0, const char* arg1, s32 arg2, s32 arg3);          // 0x8004D2C8
-s32    CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);          // 0x8004D3F8
+BOOL   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);          // 0x8004D3F8
 
 void   fn_800D83B8(u8* a3, s32 a4);                                   // 0x800D83B8
 
@@ -66,7 +66,7 @@ extern "C++" StringTable* gStringTable;  // 0x805FB910
 // Moves the table object onto the locator 0x42BCE9A5 (position and orientation), marks it moved and
 // clears its flag byte at +0xC83.
 static void PlaceOnTableLocator(u8* t) {
-    u8* loc = (u8*)WorldFindLocator(gWorldState, 0x42BCE9A5u);
+    u8* loc = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0x42BCE9A5u);
     if (loc != NULL) {
         u8* d = *(u8**)(*(u8**)t + 4);
         *(f32*)(d + 0x0) = *(f32*)(loc + 0x8);
@@ -169,7 +169,7 @@ void InitializeOperatingTable(void) {
     LightningTowerShowMonster(0);
     if (lbl_805FAF78 != NULL) {
         u8* obj = *(u8**)lbl_805FAF78;
-        if (obj != NULL) CharacterPlayLimbAnim(obj, "hanging", 0, 1);
+        if (obj != NULL) (s32)CharacterPlayLimbAnim(obj, "hanging", 0, 1);
     }
     *(s32*)(lbl_805FAF78 + 0xAE4) = 1;
     fn_800D83B8(gGame + 0xD5F0, 7);

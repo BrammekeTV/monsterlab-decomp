@@ -10,7 +10,7 @@ extern "C" {
 extern "C" {
 struct Locator;
 
-Locator* WorldFindLocator(void* world, u32 hash);                 // 0x8012AA50
+void*    WorldFindLocator(u8* world, u32 hash);                 // 0x8012AA50
 
 extern u8 gWorldState[];
 
@@ -172,8 +172,8 @@ void ExperimentBase_UpdateHints(u8* arg0, f32 dt) {
 // 0x80070884
 // Camera setup between two locators (hashes 0x834C7963 / 0xAAE1A370) via the camera object's vtable.
 void ExperimentBase_SetupCamera(void) {
-    u8* a = (u8*)WorldFindLocator(gWorldState, 0x834C7963);
-    u8* b = (u8*)WorldFindLocator(gWorldState, 0xAAE1A370);
+    u8* a = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0x834C7963);
+    u8* b = (u8*)(Locator*)WorldFindLocator((u8*)gWorldState, 0xAAE1A370);
     if (a != NULL && b != NULL) {
         u8* cam = *(u8**)(gScriptCtx + 4);
         (*(Fn*)(*(u8**)cam + 0x50))(cam, 0);
@@ -240,7 +240,7 @@ extern s32       gExperimentGrade;
 
 s32 fn_8006FA5C(void* obj, s32 flags);      // 0x8006FA5C
 
-s32* Lab_GetHudConfig(void);                     // 0x800701A4
+void* Lab_GetHudConfig(void);                     // 0x800701A4
 }
 
 struct ScopedLock { u8 pad[4]; };  // as in props.cpp
@@ -317,7 +317,7 @@ extern "C" void SpiritDrumsMidi_RegisterLoop(u8*, s32, s32);
 
 extern u8* gDanceObject;
 
-extern "C" s32 RegisterScriptFunc(char*, s32, void*);
+extern "C" s32 RegisterScriptFunc(const char*, s32, void*);
 
 extern u8 lbl_8035A4B8[];
 
@@ -555,7 +555,7 @@ s32 GetIntersectorCount(void* a0) {
 
 // 0x8006F5A0
 extern "C" void RegisterCountDeathsScriptFunc(void) {  // lint:ok callers ignore the result of RegisterScriptFunc
-    RegisterScriptFunc((char*)lbl_8035A4B8, 0x16, (void*)&CountDeaths);
+    RegisterScriptFunc((const char*)((char*)lbl_8035A4B8), 0x16, (void*)&CountDeaths);
 }
 
 extern "C" {
@@ -908,10 +908,10 @@ extern "C" {
 void PushExperimentUI(void) {
     static const s32 kFlags[] = { 1, 2, 0x4000, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200,
                                   0x400, 0x800, 0x1000, 0x2000, 0x8000 };
-    s32 first = *Lab_GetHudConfig();
+    s32 first = *(s32*)Lab_GetHudConfig();
     if (first != 0) UIScreen_Push((u32)first);
     for (u32 i = 0; i < sizeof(kFlags) / sizeof(kFlags[0]); i++) {
-        if (fn_8006FA5C(Lab_GetHudConfig(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
+        if (fn_8006FA5C((s32*)Lab_GetHudConfig(), kFlags[i]) != 0) UIScreen_Push(ExperimentUIScreenHash(kFlags[i]));
     }
     UIScreen_Push(0xC62FBC4Eu);
 }

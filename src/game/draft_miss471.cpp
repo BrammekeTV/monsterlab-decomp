@@ -15,7 +15,7 @@ u8*   SpiritDrumsMidi_Delete(s32 a, s32 b);
 u8*   fn_801B3308(void);
 void  PtrArray_Remove(u8* p, u8* key);
 
-void* Heap_AllocAligned(u8* obj, s32 a, s32 v);
+void* Heap_AllocAligned(u8* obj, u32 a, u32 v);
 u8*   DrumMotionRecognizer_Delete(u8* p, s32 del);
 
 void  OSLockMutex(u8* p);

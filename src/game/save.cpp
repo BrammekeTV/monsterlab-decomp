@@ -465,7 +465,7 @@ BOOL LabTakeMaterial(u8* inv, s32 index, s32 kind, u32 amount); // 0x80219ED4
 
 s32  LabFindPart(u8* inv, PartInstance* p);                     // 0x80219B48
 
-s32  PartGetCurrentHealth(const PartInstance* p);               // 0x8021EF68
+s32  PartGetCurrentHealth(u8* p);               // 0x8021EF68
 
 s8   PartGetQuality(const PartInstance* p);                     // 0x8021EF60
 
@@ -2127,7 +2127,7 @@ void SaveCaptureSnapshot(u8* snap) {
         if (p == NULL) continue;
         u8* rec = b + i * 8;
         rec[0x1FE] = (u8)p->defIndex;
-        *(s16*)(rec + 0x1FC) = (s16)PartGetCurrentHealth(p);
+        *(s16*)(rec + 0x1FC) = (s16)PartGetCurrentHealth((u8*)p);
         rec[0x1FF] = (u8)PartGetQuality(p);
         rec[0x200] = PartGetTier(p);
         rec[0x201] = (u8)p->enhancement;

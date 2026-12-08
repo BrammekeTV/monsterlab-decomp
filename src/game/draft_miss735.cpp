@@ -21,7 +21,7 @@ void Stitching_UpdateObjects(u8* p, f32 a, f32 b);               // 0x800CFCFC
 void Stitching_Flicker_Update(u8* p, f32 x);                               // 0x800CFDCC
 
 void fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
-void fn_80146180(f32* quat, f32* axis, f32 angle);            // 0x80146180
+void fn_80146180(void* quat, const Vec3* axis, f32 angle);            // 0x80146180
 s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);  // 0x801C3170
 void* fn_80108FB4(void* p, s32 del);                          // 0x80108FB4
 void* fn_80108FF4(void* p, s32 del);                          // 0x80108FF4
@@ -80,7 +80,7 @@ void Stitching_UpdateGame(u8* arg0, f32 farg0) {
     axis[0] = 0.0f;
     axis[1] = 1.0f;
     axis[2] = 0.0f;
-    fn_80146180(quat, axis, *(f32*)(arg0 + 0xA0));
+    fn_80146180(quat, (const Vec3*)axis, *(f32*)(arg0 + 0xA0));
     *(f32*)(rec + 0x58) = a[0];
     *(f32*)(rec + 0x5C) = a[1];
     *(f32*)(rec + 0x60) = a[2];

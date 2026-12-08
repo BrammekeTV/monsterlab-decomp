@@ -362,7 +362,7 @@ void  CharacterResetRace(Character* c);                 // 0x800534C0
 void  CharacterSetBlend(Character* c, f32 t);           // 0x8004D248
 void  UIScreen_Push(u32 hash);
 void  UIScreen_PopScreen(u32 hash);
-void  UIElement_SetVisibleFlag(u32 hash, BOOL on);
+void  UIElement_SetVisibleFlag(u32 hash, u32 on);
 void  UISlider_SetValue(u32 hash, f32 value);
 BOOL  PathIsAtJunction(PathFollower* p);                // 0x800D5924
 void  HudUpdateScreens(void* screens, f32 dt);          // 0x801BB5BC

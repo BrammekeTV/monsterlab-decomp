@@ -19,7 +19,7 @@ u32    StringHash(const char* s);                                   // 0x801EB70
 void   ShadowDepthWrite_Enable(void);                                           // 0x80154318
 u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
 s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
-void   TextureCopyJob_CopySlice(RendVideo* v, u8* a, s32 b);                     // 0x8015DE90
+void   TextureCopyJob_CopySlice(void* v, u8* a, s32 b);                     // 0x8015DE90
 void   YuyvRowToRgb(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF1C
 void   UILogDebugf(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)

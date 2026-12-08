@@ -67,7 +67,7 @@ extern f32 lbl_805FD508;            // 0x805FD508 (1.0)
 
 void* EventPost(s32 id, void* sender);                                // 0x801F3918
 
-s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, s32 d);  // 0x80138C40
+s32   World_SegmentQuery(u8* world, f32* a, f32* b, u8* hit, u8* p, s32 c, s32 d);  // 0x80138C40
 
 void  fn_801458B0(f32* quat, f32* a, f32* b);                         // 0x801458B0
 
@@ -818,7 +818,7 @@ void Prop_UpdateLocatorBeams(u8* self) {
         Vec3 axis = QuatGetAxisY((const Quat*)(self + 0x17C));
         f32 end[3] = { p[0] + axis.x * 60.0f, p[1] + axis.y * 60.0f, p[2] + axis.z * 60.0f };
         f32 hit[3];
-        if (World_SegmentQuery(gWorldState, p, end, hit, NULL, 1, 0) != 0) {
+        if (World_SegmentQuery((u8*)gWorldState, p, end, (u8*)hit, NULL, 1, 0) != 0) {
             end[0] = hit[0];
             end[1] = hit[1];
             end[2] = hit[2];

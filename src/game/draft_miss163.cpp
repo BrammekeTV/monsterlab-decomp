@@ -21,7 +21,7 @@ void  LT_RefreshSlotHighlights(u8* mgr);                                    // 0
 void  LimbRelease(u8* p);                                      // 0x8003DCE0
 void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);   // 0x8003DDE8
 void  CharacterSetLimb(u8* p, s32 idx, void* elem);                 // 0x8004C718
-s32   CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
+BOOL  CharacterPlayLimbAnim(void* c, const char* name, s32 a, s32 b);    // 0x8004D3F8
 u8*   Entity_CompositeCharacterPart_SetActive(u8* obj, s32 flag, s32 a2);                  // 0x8004EDD0
 
 void  fn_801443B0(f32* m);                                     // 0x801443B0 (matrix op, result unused)
@@ -34,7 +34,7 @@ void  AnimTrack_ResolveKeyPointers(u8* p);                                      
 void  AnimTrack_SeekKeys(u8* p);                                      // 0x8016A43C
 void  AnimPose_Reset(u8* p);                                      // 0x8016A570
 void  AnimPose_Copy(u8* player, u8* track);                      // 0x8016B478
-u8*   AnimPose_Alloc(void* a, s32 b);                             // 0x8016B50C
+u8*   AnimPose_Alloc(s32 a, s32 b);                             // 0x8016B50C
 
 void  AnimActor_Update(u8* obj, f32 t);                             // 0x8018A948
 f32   AnimActor_AlignPhase(u8* obj, f32* a, f32* b);                    // 0x8018AF28
@@ -111,7 +111,7 @@ static void LightningSlotClear(u8* mgr, s32 idx) {
         if (t != NULL) Entity_CompositeCharacterPart_SetActive(t, 0, 1);
         if (lbl_805FAF78 != NULL) {
             u8* x = *(u8**)lbl_805FAF78;
-            if (x != NULL) CharacterPlayLimbAnim(x, gStrHanging, 0, 1);
+            if (x != NULL) (s32)CharacterPlayLimbAnim(x, gStrHanging, 0, 1);
         }
     }
 }
@@ -261,8 +261,8 @@ void AnimActor_PlayClip(u8* obj, u8* clip, s32 a, s32 b, f32 c, f32 d) {
     *(f32*)(obj + 0xA8) = d;
     u8* cur = *(u8**)(*(u8**)(state + 0x14) + 0x14);
     if (*(u8**)(obj + 0x74) == NULL) {
-        *(u8**)(obj + 0x74) = AnimPose_Alloc(NULL, *(s32*)(state + 8));
-        *(u8**)(obj + 0x78) = AnimPose_Alloc(NULL, *(s32*)(*(u8**)obj + 8));
+        *(u8**)(obj + 0x74) = AnimPose_Alloc((s32)NULL, *(s32*)(state + 8));
+        *(u8**)(obj + 0x78) = AnimPose_Alloc((s32)NULL, *(s32*)(*(u8**)obj + 8));
     }
     u8* pl = *(u8**)(obj + 0x74);
     if (pl == NULL || *(u8**)(obj + 0x78) == NULL) return;

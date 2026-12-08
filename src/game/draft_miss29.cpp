@@ -18,7 +18,7 @@ void* ScreenSetsCurrent(void* sets);                           // 0x8018D1E4
 
 void* UIWidgetFindChild(void* widget, u32 hash);               // 0x80199AEC
 void UIWidgetPlayAnim(void* w, u32 anim);                      // 0x80199B38
-void* WorldFindLocator(void* world, u32 hash);                 // 0x8012AA50
+void* WorldFindLocator(u8* world, u32 hash);                 // 0x8012AA50
 
 // Globals.
 extern u8 gWorldState[];                 // 0x803E6D00
@@ -60,7 +60,7 @@ s32 MonsterFeelSuccess(void) {
 // Moves an entity to a locator's position and sets its flag word bits.
 void MoveEntityToLocator(u32 a0, u32 a1) {
     u8* ent = (u8*)CharacterFind((s32)a0);
-    u8* loc = (u8*)WorldFindLocator(gWorldState, a1);
+    u8* loc = (u8*)WorldFindLocator((u8*)gWorldState, a1);
     if (ent == NULL || loc == NULL) return;
     u8* obj = *(u8**)(ent + 0x4);
     *(f32*)(obj + 0x0) = *(f32*)(loc + 0x8);

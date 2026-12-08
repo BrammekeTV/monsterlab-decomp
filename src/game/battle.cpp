@@ -3613,7 +3613,7 @@ extern u8 lbl_803584A0[];
 extern "C" {
 u8* BattleCtor(u8* b);
 
-void* WorldFindLocator(void* world, u32 hash);
+void* WorldFindLocator(u8* world, u32 hash);
 
 void BattleScene_Update(u8* p, f32 dt);                   // 0x80040E4C
 
@@ -3773,8 +3773,8 @@ void CombatContext_Construct(void) {
             lbl_805FB010 = temp;
         }
     }
-    WorldFindLocator(gWorldState, 0x834C7963u);
-    WorldFindLocator(gWorldState, 0xAAE1A370u);
+    WorldFindLocator((u8*)gWorldState, 0x834C7963u);
+    WorldFindLocator((u8*)gWorldState, 0xAAE1A370u);
 }
 
 // 0x8003E0A4
@@ -4215,7 +4215,7 @@ void  MonsterBuildPreset(u8* m, s32 preset);
 
 BOOL  IsOnlineBattle(void);
 
-s32   PartGetCurrentHealth(const PartInstance* p);
+s32   PartGetCurrentHealth(u8* p);
 
 s32   PartGetMaxHealth(PartInstance* p);
 
@@ -4277,7 +4277,7 @@ void Battle_SetupStoredFighters(u8* arg) {
         if (!IsOnlineBattle()) {
             if (torso == NULL) {
                 ZoneLog(gSirLoader, "Inventory Torso Missing!!!!\n");
-            } else if (PartGetCurrentHealth(torso) <= 0) {
+            } else if (PartGetCurrentHealth((u8*)torso) <= 0) {
                 ZoneLog(gSirLoader, "Inventory Torso HP < 0!!!!\n");
                 ZoneLog(gSirLoader, "Inventory Torso Max HP %d\n", PartGetMaxHealth(torso));
                 ZoneLog(gSirLoader, "Inventory Torso Quality %d\n", (s32)PartGetQuality(torso));
