@@ -455,6 +455,36 @@ def attack_timeline():
     }
 
 
+# --------------------------------------------------------------------------
+# The head's own attack animation (build_mod.py writes it as a block of kind 4; the port plays it on the limb's skeleton)
+# --------------------------------------------------------------------------
+# Frames at 60/s with 0 at the impact: the port starts the attack so that this frame comes when the game's opponent is
+# hit, whatever clip carries the attack (the beam's own frame 16, impact_visible_from, is that moment too). Before the
+# first key and after the last the head is as the game has it; in between it keeps the pose it had when the attack
+# started (ANIM_FLAGS 1), so the motion is all ours. Keys: (frame, turn in degrees about the bone's own x, y, z, move
+# along them in the head's units). The template head's skeleton has four bones: 0 the root (the game puts it back at
+# the body's place), 1 the neck, 2 the skull on it, 3 one that moves nothing of ours. The black hole follows the skull
+# (found by moving each bone in a fight): +Z is up, +Y the front.
+ANIM_FLAGS, ANIM_BLEND = 1, 8
+IMPACT = 16                                         # the beam's frame of the impact
+ANIM = {2: [
+    (-96, (0, 0, 0), (0, 0, 0)),
+    (-60, (-8, 0, 4), (0, -0.08, 0.06)),           # gathers: leans back and rises, a slow pull
+    (-36, (-12, 0, -4), (0, -0.14, 0.10)),
+    (-16, (-18, 0, 0), (0, -0.24, 0.16)),           # the wind-up (the beam's frames 0-12): coiled
+    (-5, (-22, 0, 0), (0, -0.28, 0.18)),
+    (-1, (10, 0, 0), (0, 0.24, 0.0)),              # thrown forward as the beam reaches out (frames 12-16)
+    (4, (6, 0, 0), (0, 0.16, 0.02)),               # recoil while it fires, shaking
+    (10, (8, 0, 4), (0.05, 0.20, 0.0)),
+    (16, (5, 0, -4), (-0.05, 0.17, 0.02)),
+    (22, (8, 0, 4), (0.05, 0.20, 0.0)),
+    (28, (5, 0, -4), (-0.05, 0.17, 0.02)),
+    (34, (7, 0, 3), (0.03, 0.18, 0.0)),
+    (44, (3, 0, 0), (0, 0.10, 0.0)),               # the beam fades (frames 60-75): back to rest
+    (59, (0, 0, 0), (0, 0, 0)),
+]}
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)

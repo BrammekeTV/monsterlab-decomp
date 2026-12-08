@@ -293,13 +293,23 @@ picture, unlit, after the solid things of the scene, with a scrolling picture, a
 
 **An attack's effect.** A `.part` file can carry an effect for one of the part's two attacks (a block of kind 3:
 its own mesh and 256x256 picture, groups drawn solid or as light, and a timeline). While a fight plays that attack
-of the part, the port runs the timeline from the start of the exchange: the head's light scrolls faster over the
+of the part, the port runs the timeline so that the impact lands on the frame the game deals the damage (the
+attack's impact frame in its clip; the log says "impact in N frames"): the head's light scrolls faster over the
 wind-up, the effect grows out of the part, an impact shows on the opponent, and it fades out. The effect starts at
 a point of the part and its +z is turned at the opponent and stretched to reach them, whatever the attack's
 animation does with the head: the port finds the opponent among the draws of the scene (their parts' zones of
-`shared_parts.sir`). The game's own beam attacks work differently: the Optical Beam head carries its beam as meshes
-of its own model, moved by its own animation, so a template head without that animation cannot show one. The black
-hole's Singularity Beam (`tools/mods/blackhole/make_beam.py`) is the example; `build_mod.py`'s header has the format.
+`shared_parts.sir`) and aims at the middle of the box around all their parts. The impact groups (flag 2) sit on that
+middle, turned to the camera and scaled up (at most 8 times) until they cover the box. When no opponent is seen
+the effect aims straight ahead of the part and the log says so once. The game's own beam attacks work differently:
+the Optical Beam head carries its beam as meshes of its own model, moved by its own animation, so a template head
+without that animation cannot show one.
+
+**An attack's animation.** A block of kind 4 moves the bones of the limb that wears the part while that attack
+plays, on top of (or instead of, with flag 1) the clip the game plays: tracks of keys, each key a frame counted
+from the impact (negative before it), a turn in degrees about the bone's own x, y and z and a move in the parent's
+units. Between keys the port eases (smoothstep); before the first and after the last key it holds; it blends in
+and out over `blend` frames. Up to 64 bones and 4096 keys. The black hole's Singularity Beam
+(`tools/mods/blackhole/make_beam.py`, `ANIM`) is the example of both blocks; `build_mod.py`'s header has the format.
 
 `tools/mods/blackhole` is the worked example (a black hole head). One command builds the whole mod into
 `build/pc/mods/BlackHoleHead`:
@@ -712,7 +722,7 @@ Each entry of `attacks` replaces one of the part's two attacks with a new row of
 
 ```json
 "attacks": [
-  {"slot": 1, "copy": 24, "name": "Singularity Beam", "set": {"@0x0E": 122, "@0x10": 20}},
+  {"slot": 1, "copy": 24, "name": "Singularity Beam", "targets": "all", "set": {"@0x0E": 122, "@0x10": 20}},
   {"slot": 2, "copy": 46, "name": "Gravity Pull"}
 ]
 ```
@@ -722,7 +732,11 @@ the same animations and effects. In `set`, `@0x0E` is the damage, `@0x0C` the de
 With a `name` the attack also gets its own row of the action type table (table 0) so it can be called that; the
 port makes it animate as the copied type. A part only has the animation clips of the attacks its model was made
 with: copy an attack the model can play (for the black hole, the template head's: Sea Splatter, Chomp, Gnaw,
-spit). An attack without a clip still does its damage, with a warning in the log and no movement.
+spit). An attack without a clip still does its damage, with a warning in the log and no movement; a `.part`
+file's own animation (kind 4, above) still moves the part.
+`targets` picks the limbs the attack hits instead of the copied attack's: `"all"` (the whole opponent: torso,
+head, both arms, legs), or a list of `"head"`, `"torso"`, `"arm 1"`, `"arm 2"`, `"legs"` (or their numbers 0-4).
+The damage is shared out over the limbs hit.
 `PORT_MODPART_EQUIP=1` (tests) gives every fighter built in a battle the first mod part of the matching slot.
 
 The columns of a part that matter most (`set` of the part): `@0x44`, `@0x42`, `@0x40`, `@0x48` are the strength

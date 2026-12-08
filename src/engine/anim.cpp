@@ -35,6 +35,7 @@ void BufferFree(void* p);
 void  fn_8017387C(f32* out, u8* obj);                             // 0x8017387C
 
 void  Skeleton_BuildBoneMatrices(u8* obj);                                       // 0x80173944
+void  PortModPartsPose(u8* actor);                                                // PC port: a mod part's attack animation (port_mod_parts.cpp)
 
 void  fn_8018C508(u8* p, f32 dt);                                 // 0x8018C508
 
@@ -661,6 +662,7 @@ void AnimActor_Update(u8* a, f32 dt) {
             AnimPose_Blend(m, first, *(u8**)(a + 0x7c), first, m, first, last - first + 1, k);
         }
     }
+    PortModPartsPose(a);   // PC port: a mod part's attack animation moves its limb
     Skeleton_BuildBoneMatrices(*(u8**)a);
     {
         u8* q = a + 4;

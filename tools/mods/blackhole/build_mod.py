@@ -46,6 +46,12 @@ The .part file (little-endian; src/port/port_mod_parts.cpp reads it):
              vertex data: per vertex f32 x, y, z, u8 r, g, b, a, f32 s, t (big-endian, as a GX stream), effect space:
                           the head's units, origin at `origin`, x right, y up, z forward (the port aims z at the opponent)
              texture: 256x256 CMPR, 7 levels
+     kind 4: an attack's animation, played by the port on the bones of the limb that wears the part (offset: the slot):
+             u32 tracks, keys, flags (1: the limb keeps its pose from the attack's start: only these keys move it);
+             f32 blend (frames to blend in and out)
+             tracks x {u32 bone (its number in the limb's skeleton), u32 firstKey, u32 keys}
+             keys x {f32 frame (60/s, 0 at the game's impact; in order per track), f32 turn[3] (degrees about the bone's
+                     own x, y, z, in that order), f32 move[3] (along the bone's own axes, the head's units)}
 """
 import argparse
 import json
@@ -101,7 +107,7 @@ STATS = {"@0x44": 14, "@0x42": 35, "@0x40": 62, "@0x48": 86,     # strength of t
 # Two attacks under the mod's own names. A head only has the animations of the clips in its own data, and the model is
 # drawn over the template's: so both are attacks the template can play (Sea Splatter's spray and a Chomp's lunge; it has
 # none for an optical beam or a roar). Copied by row of the action table; @0x0E damage, @0x10 energy cost.
-ATTACKS = ({"slot": 1, "copy": 24, "name": "Singularity Beam", "set": {"@0x0E": 122, "@0x10": 20}},   # Sea Splatter
+ATTACKS = ({"slot": 1, "copy": 24, "name": "Singularity Beam", "targets": "all", "set": {"@0x0E": 122, "@0x10": 20}},   # Sea Splatter
            {"slot": 2, "copy": 46, "name": "Gravity Pull", "set": {"@0x0E": 168, "@0x10": 20}})       # Chomp
 DESCRIPTION = "A black hole where a head should be."
 
@@ -168,6 +174,18 @@ def main():
         make_assets.write(a.assets)
         make_beam.write(os.path.join(a.assets, "textures", "bho_h_01.png"), os.path.join(a.assets, "effects"))
         build(a)
+
+
+def anim_block(slot):
+    """The head's own animation of the Singularity Beam (make_beam.ANIM) as a block of kind 4, for attack `slot`."""
+    tracks, keys = bytearray(), bytearray()
+    n = 0
+    for bone, ks in sorted(make_beam.ANIM.items()):
+        tracks += struct.pack("<III", bone, n, len(ks))
+        for frame, rot, move in ks:
+            keys += struct.pack("<7f", frame, *rot, *move)
+        n += len(ks)
+    return block(4, slot, struct.pack("<IIIf", len(make_beam.ANIM), n, make_beam.ANIM_FLAGS, make_beam.ANIM_BLEND) + tracks + keys)
 
 
 def effect_block(assets, slot, origin):
@@ -281,6 +299,7 @@ def build(a):
               block(0, LIST_DRAWS, bytes(draws)), block(0, TEX_COLOUR, colour), block(0, TEX_GLOSS, gloss),
               block(1, 0, b"".join(struct.pack("<II", w, t) for w, t in fix))] + [block(2, 0, l) for l in lights]
     blocks.append(effect_block(a.assets, 1, to_bone(np.array(make_beam.CENTRE) * SCALE + np.array(OFFSET))))   # Singularity Beam
+    blocks.append(anim_block(1))                                        # and the head's own motion for it
     head = b"MLP1" + struct.pack("<I", 2) + KEY.encode().ljust(32, b"\0")
     head += struct.pack("<III", TEMPLATE_ROW, MODEL_NUMBER, string_hash(TEMPLATE_KEY + "_geoA"))
     head += struct.pack("<IIII", ZONES[0], ZONES[1], ZONE_SIZE, DEF_ID)

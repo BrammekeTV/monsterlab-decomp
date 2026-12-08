@@ -69,6 +69,24 @@ struct Fx {                         // an attack's effect
     u8* texture;                    // its picture, 32-byte aligned (C heap), named by a texture register through sFxTex
     u8* raw;
     s32 texSlot;
+    f32 impactRadius;               // how far the impact's vertices reach from its middle (effect units)
+};
+// A block of kind 4 is the animation of one of the part's attacks: keys for bones of the limb that wears the part, played
+// by the port over what the game's clip makes of them (tools/mods/blackhole/build_mod.py writes it). Its frames are at
+// 60/s with 0 at the attack's impact (when the opponent is hit), so it fits whatever clip carries the attack.
+struct AnimKey { f32 frame, rot[3], move[3]; };     // turn in degrees about the bone's own x, y, z (in that order); move along them
+struct AnimTrack { u32 bone, firstKey, keys; };     // the bone's number in the limb's skeleton, its keys (in frame order)
+struct AnimHead {
+    u32 tracks, keys;
+    u32 flags;                      // 1: the limb keeps the pose it has when the attack starts (only the mod's keys move it)
+    f32 blend;                      // frames to blend in at the start and out at the end
+};
+struct Anim {                       // an attack's animation
+    u32 slot;                       // the part's attack (1 or 2)
+    AnimHead h;
+    const AnimTrack* track;
+    const AnimKey* key;
+    f32 first, last;                // the first and last key's frame
 };
 struct Pack {                       // one .part file (host memory: read again by every run)
     char key[32];
@@ -77,6 +95,7 @@ struct Pack {                       // one .part file (host memory: read again b
     std::vector<Block> blocks;
     std::vector<Light> lights;
     std::vector<Fx> fx;
+    std::vector<Anim> anims;
     u32  hash;                     // of "<key>_geoA": what the part list and the zone are asked for
     u8*  backup[2];                 // the template's bytes under the blocks, per fighter zone
     u8*  file;                      // the .part file's bytes: the blocks point into them
@@ -145,6 +164,18 @@ BOOL ParseFx(const Block& b, Pack* p) {
         if (f.group[i].mode > 1 || (u64)f.group[i].firstStrip + f.group[i].strips > f.h.strips) return FALSE;
     for (u32 i = 0; i < f.h.strips; i++)
         if (f.strip[2 * i + 1] < 3 || (u64)f.strip[2 * i] + f.strip[2 * i + 1] * 24ull > f.h.vertexBytes || f.strip[2 * i] % 24) return FALSE;
+    for (u32 gi = 0; gi < f.h.groups; gi++) {
+        if (!(f.group[gi].flags & 2)) continue;
+        for (u32 si = f.group[gi].firstStrip; si < f.group[gi].firstStrip + f.group[gi].strips; si++)
+            for (u32 vi = 0; vi < f.strip[2 * si + 1]; vi++) {
+                const u8* v = f.verts + f.strip[2 * si] + vi * 24;
+                f32 x, y;
+                u32 w = (u32)v[0] << 24 | (u32)v[1] << 16 | (u32)v[2] << 8 | v[3]; memcpy(&x, &w, 4);
+                w = (u32)v[4] << 24 | (u32)v[5] << 16 | (u32)v[6] << 8 | v[7]; memcpy(&y, &w, 4);
+                const f32 r = sqrtf(x * x + y * y);
+                if (r > f.impactRadius && r < 1e6f) f.impactRadius = r;
+            }
+    }
     for (int i = 0; i < MAX_FX_TEX && f.texSlot < 0; i++) if (!sFxTex[i]) f.texSlot = i;
     f.raw = (u8*)malloc(f.h.textureBytes + 32);
     if (f.texSlot < 0 || !f.raw) { free(f.raw); return FALSE; }
@@ -152,6 +183,31 @@ BOOL ParseFx(const Block& b, Pack* p) {
     memcpy(f.texture, f.verts + f.h.vertexBytes, f.h.textureBytes);
     sFxTex[f.texSlot] = f.texture;
     p->fx.push_back(f);
+    return TRUE;
+}
+
+// A block of kind 4: checks it (the keys stay in the file's bytes).
+BOOL ParseAnim(const Block& b, Pack* p) {
+    Anim a = {};
+    a.slot = b.off;
+    if (b.size < sizeof(AnimHead) || (a.slot != 1 && a.slot != 2)) return FALSE;
+    memcpy(&a.h, b.data, sizeof(AnimHead));
+    if (!a.h.tracks || !a.h.keys || a.h.tracks > 64 || a.h.keys > 4096 || !(a.h.blend >= 0)) return FALSE;
+    if (sizeof(AnimHead) + (u64)a.h.tracks * sizeof(AnimTrack) + (u64)a.h.keys * sizeof(AnimKey) != b.size) return FALSE;
+    a.track = (const AnimTrack*)(b.data + sizeof(AnimHead));
+    a.key = (const AnimKey*)(a.track + a.h.tracks);
+    a.first = 1e9f; a.last = -1e9f;
+    for (u32 i = 0; i < a.h.tracks; i++) {
+        const AnimTrack& t = a.track[i];
+        if (t.bone > 63 || !t.keys || (u64)t.firstKey + t.keys > a.h.keys) return FALSE;
+        for (u32 k = 0; k < t.keys; k++) {
+            const f32 f = a.key[t.firstKey + k].frame;
+            if (!(f > -10000 && f < 10000) || (k && f < a.key[t.firstKey + k - 1].frame)) return FALSE;
+            if (f < a.first) a.first = f;
+            if (f > a.last) a.last = f;
+        }
+    }
+    p->anims.push_back(a);
     return TRUE;
 }
 
@@ -175,7 +231,11 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
             if (o + 12 > (u32)n) { ok = FALSE; break; }
             Block b = { Rd32(d + o), Rd32(d + o + 4), Rd32(d + o + 8), d + o + 12 };
             o += 12 + ((b.size + 3) & ~3u);
-            if (o > (u32)n || b.kind > 3) { ok = FALSE; break; }
+            if (o > (u32)n || b.kind > 4) { ok = FALSE; break; }
+            if (b.kind == 4) {
+                if (!ParseAnim(b, &p)) { ok = FALSE; break; }
+                continue;
+            }
             if (b.kind == 3) {
                 if (!ParseFx(b, &p)) { ok = FALSE; break; }
                 continue;
@@ -207,8 +267,8 @@ BOOL ParsePack(const char* mod, const char* path, Pack* out) {
 }
 
 void LogPack(const Pack& p) {
-    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s), %u attack effect(s))", p.mod, p.key,
-            p.zone[0], p.zone[1], (u32)p.lights.size(), (u32)p.fx.size());
+    PortLog("mods: %s draws the part %s over the zones %u and %u of shared_parts.sir (%u light(s), %u attack effect(s), %u attack animation(s))",
+            p.mod, p.key, p.zone[0], p.zone[1], (u32)p.lights.size(), (u32)p.fx.size(), (u32)p.anims.size());
 }
 
 BOOL LoadPack(const char* mod, const char* path) {
@@ -466,11 +526,24 @@ void LightRegs(PortGx* r, const Light& l, u32 map, const f64* phase) {
 struct FxRun {
     const void* seq;                // the exchange that started it
     int pack, fx, side;             // whose effect, and which fighter wears the part
-    s32 start;                      // PortFrameCount() at its start
+    s32 start;                      // PortFrameCount() at its frame 0 (may lie ahead: it starts so its impact meets the game's)
     s32 lastTick;                   // the last frame an exchange told us its attack (a new one may reuse the address)
     BOOL on;
+    f32 target[3], size;            // where the opponent was last seen (view space), and how big (the box's width)
+    s32 seenAt;                     // PortFrameCount() then
+    BOOL haveTarget, warned;
 };
 FxRun sFx;
+// The attack's animation, while it plays: the limb's animation actor (+0xA0 of the limb's object) and its keys.
+#define MAX_BONES 64
+struct AnimRun {
+    const u8* actor;
+    int pack, anim;
+    s32 begin, impact;              // PortFrameCount() at the exchange's start and at its impact
+    BOOL on, haveBase;
+    f32 base[MAX_BONES][7];         // the limb's pose when the attack started (position, quaternion x y z w)
+};
+AnimRun* sAnim;
 struct FxCaptured {                 // the registers of the head's first draw of light in this scene
     PortGx regs;
     u32 map, matrix;
@@ -484,6 +557,69 @@ FxCaptured* sFxCap;
 struct FxFoe { u32 proj[2]; f32 lo[3], hi[3]; u32 n; } sFoe[FX_PROJ];
 
 f32 FxFrame(void) { return (f32)(PortFrameCount() - sFx.start); }
+
+// Frames at 60/s from the exchange's start to its impact: the game's clip of the timed fighter is at `frame` (30/s, 1 at
+// its start) and hits at `hitFrame`. Without a clip (the part has none of that attack, "Animation for Head not present")
+// the game hits at once.
+s32 FramesToImpact(s32 frame, s32 hitFrame) {
+    if (hitFrame <= 0 || frame <= 0 || frame > hitFrame) return 0;
+    return (hitFrame - frame) * 2;
+}
+
+// An attack animation's track at frame `f`: the turn (degrees) and move between the two keys around it, held before the
+// first and after the last.
+void AnimSample(const Anim& a, const AnimTrack& t, f32 f, f32 rot[3], f32 move[3]) {
+    const AnimKey* k = a.key + t.firstKey;
+    u32 i = 0;
+    while (i + 1 < t.keys && k[i + 1].frame <= f) i++;
+    const AnimKey& p = k[i];
+    const AnimKey& q = k[i + 1 < t.keys ? i + 1 : i];
+    f32 u = q.frame > p.frame ? (f - p.frame) / (q.frame - p.frame) : 0;
+    u = u < 0 ? 0 : u > 1 ? 1 : u;
+    u = u * u * (3 - 2 * u);                                            // eased between keys
+    for (int c = 0; c < 3; c++) {
+        rot[c] = p.rot[c] + (q.rot[c] - p.rot[c]) * u;
+        move[c] = p.move[c] + (q.move[c] - p.move[c]) * u;
+    }
+}
+
+void QuatMul(const f32 a[4], const f32 b[4], f32 o[4]) {               // x y z w
+    const f32 r[4] = {a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+                      a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]};
+    memcpy(o, r, sizeof(r));
+}
+
+// A pose record (position, quaternion) turned by `rot` in its own axes and moved by `move` along them.
+void AnimApply(f32 pose[7], const f32 rot[3], const f32 move[3]) {
+    f32 q[4];
+    memcpy(q, pose + 3, sizeof(q));
+    for (int c = 0; c < 3; c++) {
+        if (rot[c] == 0) continue;
+        const f32 h = rot[c] * 3.14159265f / 360.0f;
+        f32 d[4] = {0, 0, 0, cosf(h)};
+        d[c] = sinf(h);
+        QuatMul(q, d, q);
+    }
+    // move: along the bone's axes as its pose had them (q before the turn), into its parent's space
+    const f32* o = pose + 3;
+    const f32 x = o[0], y = o[1], z = o[2], w = o[3];
+    const f32 m[9] = {1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+                      2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+                      2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)};
+    for (int r = 0; r < 3; r++) pose[r] += m[r * 3] * move[0] + m[r * 3 + 1] * move[1] + m[r * 3 + 2] * move[2];
+    memcpy(pose + 3, q, sizeof(q));
+}
+
+// `a` moved towards `b` by `w` (positions straight, quaternions the short way round, normalised).
+void PoseBlend(f32 a[7], const f32 b[7], f32 w) {
+    for (int c = 0; c < 3; c++) a[c] += (b[c] - a[c]) * w;
+    const f32 dot = a[3] * b[3] + a[4] * b[4] + a[5] * b[5] + a[6] * b[6];
+    const f32 sb = dot < 0 ? -w : w;
+    f32 len = 0;
+    for (int c = 3; c < 7; c++) { a[c] = a[c] * (1 - w) + b[c] * sb; len += a[c] * a[c]; }
+    len = sqrtf(len);
+    if (len > 1e-6f) for (int c = 3; c < 7; c++) a[c] /= len;
+}
 
 f32 Clamp01(f32 v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
@@ -535,12 +671,19 @@ void FxSample(const PortGx* g, const PortGxLayout* layout, const u8* data) {
     }
 }
 
-// Where the opponent was drawn in this scene with projection `g`'s, in view space. FALSE: not drawn.
-BOOL FxFoePlace(const PortGx* g, f32 out[3]) {
+// Where the opponent was drawn in this scene with projection `g`'s, in view space: the middle of the box around all their
+// parts, and the box's size across the picture (`size`, may be NULL). FALSE: not drawn.
+BOOL FxFoePlace(const PortGx* g, f32 out[3], f32* size) {
     const u32 proj[2] = {g->xf[0x20], g->xf[0x22]};
     for (int i = 0; i < FX_PROJ; i++)
         if (sFoe[i].n && !memcmp(sFoe[i].proj, proj, sizeof(proj))) {
             for (int k = 0; k < 3; k++) out[k] = 0.5f * (sFoe[i].lo[k] + sFoe[i].hi[k]);
+            // the box is of their bones' places: their top bone is below the top of them, their feet bones on the floor
+            out[1] += 0.1f * (sFoe[i].hi[1] - sFoe[i].lo[1]);
+            if (size) {
+                const f32 w = sFoe[i].hi[0] - sFoe[i].lo[0], h = sFoe[i].hi[1] - sFoe[i].lo[1];
+                *size = sqrtf(w * w + h * h);
+            }
             return TRUE;
         }
     return FALSE;
@@ -573,7 +716,8 @@ BOOL FxAim(const FxHead& h, const f32* m, const f32* t, f32 grow, f32 out[12]) {
 
 void FxDraw(void) {
     f32 target[3];
-    const BOOL seen = sFxCap && sFxCap->have && FxFoePlace(&sFxCap->regs, target);
+    f32 size = 0;
+    const BOOL seen = sFxCap && sFxCap->have && FxFoePlace(&sFxCap->regs, target, &size);
     memset(sFoe, 0, sizeof(sFoe));                                      // the next scene samples again
     if (!sFxCap || !sFxCap->have) return;
     sFxCap->have = FALSE;
@@ -586,7 +730,25 @@ void FxDraw(void) {
     const f32 fade = f < h.timeline[4] ? 1.0f : 1.0f - Clamp01((f - h.timeline[4]) / (h.timeline[5] - h.timeline[4]));
     f32 aim[12];
     const f32* head = &sFxCap->regs.xfMem[sFxCap->matrix * 4];
-    if (!seen || !FxAim(h, head, target, grow > 0.02f ? grow : 0.02f, aim)) return;
+    if (seen) {                                                         // kept a moment: a scene that misses them still aims
+        memcpy(sFx.target, target, sizeof(target));
+        sFx.size = size;
+        sFx.seenAt = PortFrameCount();
+        sFx.haveTarget = TRUE;
+    } else if (sFx.haveTarget && PortFrameCount() - sFx.seenAt <= 3) {  // (not longer: the camera may have cut)
+        memcpy(target, sFx.target, sizeof(target));
+    } else {                                                            // not seen: straight ahead of the head
+        for (int i = 0; i < 3; i++)
+            target[i] = head[i * 4] * h.origin[0] + head[i * 4 + 1] * (h.origin[1] + 2 * h.length) + head[i * 4 + 2] * h.origin[2] + head[i * 4 + 3];
+        if (!sFx.warned) PortLog("mods: the attack effect does not see the opponent; it aims straight ahead");
+        sFx.warned = TRUE;
+    }
+    if (!FxAim(h, head, target, grow > 0.02f ? grow : 0.02f, aim)) return;
+    // The impact covers the opponent: scaled from its own size up to most of the box around them.
+    const f32 s = sqrtf(aim[0] * aim[0] + aim[4] * aim[4] + aim[8] * aim[8]);
+    f32 cover = 1;
+    if (sFx.haveTarget && fx.impactRadius > 0 && s > 1e-6f) cover = 0.5f * sFx.size / (s * fx.impactRadius);
+    cover = cover < 1 ? 1 : cover > 8 ? 8 : cover;
     static std::vector<u8> sVerts;                                      // the vertices with the fade: drawn from here
     sVerts.assign(fx.verts, fx.verts + h.vertexBytes);
     const f32 secs = f / 60.0f;
@@ -597,6 +759,8 @@ void FxDraw(void) {
             static PortGx r;
             r = sFxCap->regs;
             memcpy(&r.xfMem[sFxCap->matrix * 4], aim, sizeof(aim));
+            if (gr.flags & 2)                                            // the impact: bigger across, its place stays
+                for (int i = 0; i < 3; i++) { r.xfMem[sFxCap->matrix * 4 + i * 4] *= cover; r.xfMem[sFxCap->matrix * 4 + i * 4 + 1] *= cover; }
             Light l = {};
             l.flags = gr.flags & 1;
             l.matrix = sFxCap->matrix;
@@ -849,10 +1013,12 @@ void PortModPartsFrame(void) {
     sPhaseOn = TRUE;
 }
 
-// AttackSequence_Update, every frame of an attack exchange: the attacker's action (+0x30 of its side of the round) and
-// the limb it attacks with (+0x38). When that limb is a mod's part and the action is an attack of it with an effect,
-// the effect starts (once per exchange) and follows the fighters.
-extern "C" void PortModPartsAttack(const void* seq, const u8* round, s32 attacker) {
+// AttackSequence_Update, every frame of an attack exchange: the attacker's action (+0x30 of its side of the round), the
+// limb it attacks with (+0x38), the frame of the timed fighter's clip (30/s) and the frame it hits at. When that limb is
+// a mod's part and the action is one of its attacks with an effect or an animation, they start (once per exchange),
+// timed so that their impact comes when the game's does: the beam lands as the opponent is hit, whatever clip carries
+// the attack.
+extern "C" void PortModPartsAttack(const void* seq, const u8* round, s32 attacker, s32 frame, s32 hitFrame) {
     if (!gBattle || !round || attacker < 0 || attacker > 1 || !gGameDb || !gGameDb->data) return;
     const u8* rec = round + attacker * 0x38;
     const s32 action = *(const s32*)(rec + 0x30), limb = *(const s32*)(rec + 0x38);
@@ -865,20 +1031,70 @@ extern "C" void PortModPartsAttack(const void* seq, const u8* round, s32 attacke
         if (sRow[pi] <= 0 || sRow[pi] != row) continue;
         PartDef def;
         PartDbGetDef(&def, gGameDb, row);
-        for (size_t fi = 0; fi < sPacks[pi].fx.size(); fi++) {
-            const Fx& fx = sPacks[pi].fx[fi];
-            if (action != (fx.slot == 1 ? def.action1 : def.action2)) continue;
-            const BOOL fresh = sFx.seq != seq || PortFrameCount() - sFx.lastTick > 2;
-            sFx.lastTick = PortFrameCount();
-            if (!sFx.on || fresh) {
-                if (!fresh) return;                         // this exchange's effect has run already
-                sFx.seq = seq; sFx.pack = (int)pi; sFx.fx = (int)fi; sFx.side = attacker;
-                sFx.start = PortFrameCount();
-                sFx.on = TRUE;
-                PortLog("mods: %s: attack %u's effect starts (fighter %d, action %d)", sPacks[pi].key, fx.slot, attacker, action);
-            }
-            return;
+        const Pack& pk = sPacks[pi];
+        int fi = -1, ai = -1;
+        for (size_t i = 0; i < pk.fx.size(); i++) if (action == (pk.fx[i].slot == 1 ? def.action1 : def.action2)) fi = (int)i;
+        for (size_t i = 0; i < pk.anims.size(); i++) if (action == (pk.anims[i].slot == 1 ? def.action1 : def.action2)) ai = (int)i;
+        if (fi < 0 && ai < 0) return;
+        const BOOL fresh = sFx.seq != seq || PortFrameCount() - sFx.lastTick > 2;
+        sFx.lastTick = PortFrameCount();
+        if (!fresh) return;                                 // this exchange's effect and animation have started already
+        sFx.seq = seq;
+        const s32 impact = PortFrameCount() + FramesToImpact(frame, hitFrame);
+        if (fi >= 0) {
+            sFx.pack = (int)pi; sFx.fx = fi; sFx.side = attacker;
+            sFx.start = impact - (s32)pk.fx[fi].h.timeline[3];
+            sFx.on = TRUE;
+            sFx.haveTarget = sFx.warned = FALSE;
+            int hit = 0;                                    // the opponent's parts it hits (the round's damage records)
+            for (int i = 0; i < 5; i++) if (*(u8* const*)(round + (1 - attacker) * 0x38 + 4 + i * 4)) hit++;
+            PortLog("mods: %s: attack %u's effect starts (fighter %d, action %d, impact in %d frames, %d of the opponent's parts hit)",
+                    pk.key, pk.fx[fi].slot, attacker, action, impact - PortFrameCount(), hit);
         }
+        u8* obj = InMemory(part + 0x20, 4) ? *(u8**)(part + 0x20) : NULL;
+        u8* actor = obj && InMemory(obj - 0x264 + 0xA0, 4) ? *(u8**)(obj - 0x264 + 0xA0) : NULL;
+        if (ai >= 0 && actor && (sAnim || (sAnim = (AnimRun*)calloc(1, sizeof(AnimRun))) != NULL)) {
+            sAnim->actor = actor; sAnim->pack = (int)pi; sAnim->anim = ai;
+            sAnim->begin = PortFrameCount(); sAnim->impact = impact;
+            sAnim->on = TRUE; sAnim->haveBase = FALSE;
+            PortLog("mods: %s: attack %u's animation starts (%u bone(s))", pk.key, pk.anims[ai].slot, pk.anims[ai].h.tracks);
+        }
+        return;
+    }
+}
+
+// AnimActor_Update, just before the bones' matrices are made from the pose: while an attack's animation plays, its limb's
+// pose gets the mod's keys (over the pose it had at the start, or over the clip's), blended in and out.
+extern "C" void PortModPartsPose(u8* actor) {
+    if (!sAnim || !sAnim->on || actor != sAnim->actor || sAnim->pack >= (int)sPacks.size() ||
+        sAnim->anim >= (int)sPacks[sAnim->pack].anims.size()) return;
+    const Anim& a = sPacks[sAnim->pack].anims[sAnim->anim];
+    u8* obj = *(u8**)actor;
+    u8* m = obj ? *(u8**)(obj + 0x14) : NULL;
+    if (!m || *(s32*)(m + 4) != 0) return;                              // not a pose of positions and quaternions
+    const s32 n = *(s32*)(m + 0x10) < MAX_BONES ? *(s32*)(m + 0x10) : MAX_BONES;
+    f32* pose = (f32*)(m + *(s32*)(m + 8));                             // 7 floats (0x1C bytes) a bone
+    const f32 t = (f32)(PortFrameCount() - sAnim->impact);
+    const f32 end = a.last > a.first ? a.last : a.first + 1;
+    if (t > end) { sAnim->on = FALSE; return; }
+    if ((a.h.flags & 1) && !sAnim->haveBase) {
+        for (s32 i = 0; i < n; i++) memcpy(sAnim->base[i], pose + i * 7, 7 * sizeof(f32));
+        sAnim->haveBase = TRUE;
+    }
+    const f32 b = a.h.blend > 0 ? a.h.blend : 1;
+    f32 w = Clamp01((f32)(PortFrameCount() - sAnim->begin) / b);
+    const f32 wOut = Clamp01((end - t) / b);
+    if (wOut < w) w = wOut;
+    for (s32 i = 0; i < n; i++) {
+        f32 want[7];
+        memcpy(want, (a.h.flags & 1) ? sAnim->base[i] : pose + i * 7, sizeof(want));
+        for (u32 ti = 0; ti < a.h.tracks; ti++) {
+            if ((s32)a.track[ti].bone != i) continue;
+            f32 rot[3], move[3];
+            AnimSample(a, a.track[ti], t, rot, move);
+            AnimApply(want, rot, move);
+        }
+        PoseBlend(pose + i * 7, want, w);
     }
 }
 
@@ -920,7 +1136,8 @@ int PortSelfTestModParts(void) {
     }
     g.xf[0x20] = 0x3F800000u;
     f32 target[3], m[12];
-    BOOL ok = FxFoePlace(&g, target) && FxAim(h, head, target, 1.0f, m);
+    f32 size = 0;
+    BOOL ok = FxFoePlace(&g, target, &size) && FxAim(h, head, target, 1.0f, m) && fabsf(size - 1) < 1e-4f;
     f32 tip[3], tail[3];
     for (int i = 0; i < 3; i++) {
         tip[i] = m[i * 4 + 2] * h.length + m[i * 4 + 3];
@@ -940,7 +1157,26 @@ int PortSelfTestModParts(void) {
     ok = ok && fabsf(sc[0] - 0.15f) < 1e-6f;
     FxHeadScroll(h, l, 80, sc);
     ok = ok && fabsf(sc[0] - 0.04f) < 1e-6f;
-    PortLog(ok ? "selftest modparts: ok (an attack effect aimed at the opponent, the head's scroll eased)" : "selftest modparts: failed");
+    // The impact comes when the game's does: a clip at frame 1 that hits at 48 is 94 frames (60/s) away; no clip, at once.
+    ok = ok && FramesToImpact(1, 48) == 94 && FramesToImpact(0, 48) == 0 && FramesToImpact(50, 48) == 0 && FramesToImpact(5, -1) == 0;
+    // An animation's keys: half way between a rest key and one turned a quarter about z and moved 1 along x.
+    static const AnimKey keys[2] = {{0, {0, 0, 0}, {0, 0, 0}}, {10, {0, 0, 90}, {1, 0, 0}}};
+    static const AnimTrack track = {2, 0, 2};
+    Anim an = {};
+    an.h.tracks = 1; an.h.keys = 2; an.track = &track; an.key = keys;
+    f32 rot[3], move[3], pose[7] = {0, 0, 0, 0, 0, 0, 1};
+    AnimSample(an, track, 5, rot, move);
+    ok = ok && fabsf(rot[2] - 45) < 1e-3f && fabsf(move[0] - 0.5f) < 1e-4f;
+    AnimSample(an, track, 20, rot, move);                               // held after the last key
+    ok = ok && fabsf(rot[2] - 90) < 1e-3f && fabsf(move[0] - 1) < 1e-4f;
+    AnimSample(an, track, 5, rot, move);
+    AnimApply(pose, rot, move);
+    ok = ok && fabsf(pose[0] - 0.5f) < 1e-4f && fabsf(pose[5] - sinf(3.14159265f / 8)) < 1e-4f && fabsf(pose[6] - cosf(3.14159265f / 8)) < 1e-4f;
+    const f32 rest[7] = {0, 0, 0, 0, 0, 0, 1};
+    PoseBlend(pose, rest, 1);
+    ok = ok && fabsf(pose[0]) < 1e-5f && fabsf(pose[6] - 1) < 1e-5f;
+    PortLog(ok ? "selftest modparts: ok (an attack effect aimed at the opponent and timed to its impact, the head's scroll eased, an attack animation's keys)"
+               : "selftest modparts: failed");
     return ok ? 0 : 1;
 }
 #endif

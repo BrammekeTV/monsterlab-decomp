@@ -104,9 +104,17 @@ game: that is what the put-back of the template's bytes is for.
 
 ## Singularity Beam
 
-The head's first attack plays the Sea Splatter's animation (the template has no beam clip: the game's own Optical
-Beam is meshes of its head's model moved by that head's animation). The beam is drawn by the port on top, from the
-`.part` file's block of kind 3 (`make_beam.py` makes it, `build_mod.py` writes it):
+The head's first attack is its own row of the action table ("Singularity Beam", 122 damage, 20 energy,
+`"targets": "all"`: it hits torso, head, both arms and legs, the damage shared out). The game times it as a Sea
+Splatter (the template has no beam clip: the game's own Optical Beam is meshes of its head's model moved by that
+head's animation). On top of that the port plays two blocks of the `.part` file, both locked to the frame the game
+deals the damage:
+
+- **its animation** (kind 4, `make_beam.ANIM`): the skull coils up and back over the wind-up, is thrown forward as
+  the beam fires, shakes while it holds, and eases back. Bone 2 of the head's skeleton is the skull (bone 1 the
+  neck; +Z is up, +Y the front).
+- **its effect** (kind 3, `make_beam.py` makes it, `build_mod.py` writes it), counted here from its start, which
+  is set so the impact (frame 16) lands on the game's:
 
 | frames (60/s) | what |
 |---|---|
@@ -115,14 +123,15 @@ Beam is meshes of its head's model moved by that head's animation). The beam is 
 | 16-60 | fire: the impact (an implosion vortex and a shockwave ring, facing the camera) shows on the opponent |
 | 60-75 | recover: the beam fades out and the scroll eases back to 0.04 |
 
-The beam starts at the core's centre and its +z is turned at the middle of the opponent and stretched to reach them
-(their parts' draws in the scene tell the port where they are), so it hits wherever the animation turns the head.
+The beam starts at the core's centre and its +z is turned at the middle of the box around all the opponent's parts
+and stretched to reach it (their parts' draws in the scene tell the port where they are), so it hits wherever the
+animation turns the head. The vortex and shockwave sit on that middle and are scaled up to cover the whole opponent.
 The dark core is drawn solid; sheath, ribbons, vortex and shockwave are added to the picture as the head's own light.
-The timeline does not depend on the exchange: the effect ends at frame 75 whatever the animation does.
 
-Checked in the first battle (every fighter given the head with `PORT_MODPART_EQUIP=1`, the playthrough's input):
-the effect starts when the player picks Singularity Beam, ends cleanly 75 frames later, and the game keeps 59 fps
-(16.7 ms a frame during the effect, as before it).
+Checked as a player: the head equipped from the inventory (no `PORT_MODPART_EQUIP`), Singularity Beam picked in
+the patrol battle after the first lab visit, in 16:9 and 4:3. The log says "impact in 94 frames, 5 of the
+opponent's parts hit", the beam lands as the opponent reels, and the battle runs to its results screen with the
+beam picked every round. Paced, the frames of the attack take the same time as the rest of the fight.
 
 ## What is left
 
