@@ -398,7 +398,7 @@ s32   UISetTexture(u8* el, s32 tex);                          // 0x801A11FC
 
 u8*   InventoryIcon_Lookup(u8* rec);                                     // 0x801186FC
 
-void* fn_8011AD88(void* def, s32 flag);                         // 0x8011AD88
+void* LabUI_GetPartIconTexture(void* def, s32 flag);                         // 0x8011AD88
 
 u8*   fn_80218B8C(void* lab, s32 a);                            // 0x80218B8C
 }
@@ -1462,7 +1462,7 @@ void ChallengeRefreshRewardScreen(void) {
             PartDef def = tmp;
             if (elName != NULL) UISetText(elName, TextFromHash(def.tierName[0]), 1);
             if (elIcon != NULL) {
-                void* tex = fn_8011AD88(&def, 0);
+                void* tex = LabUI_GetPartIconTexture(&def, 0);
                 *(void**)(exp + 0x84) = tex;
                 if (tex != NULL) UISetTexture(elIcon, (s32)tex);
             }

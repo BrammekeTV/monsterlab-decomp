@@ -14,7 +14,7 @@ extern "C" {
 
 u8* InventoryIcon_Lookup(u8* rec);                                       // 0x801186FC
 BOOL SavePartTierSeen(u8* s, u32 part, s32 tier);               // progress.cpp
-void* fn_8011AD88(void* def, s32 flag);                         // 0x8011AD88
+void* LabUI_GetPartIconTexture(void* def, s32 flag);                         // 0x8011AD88
 void EntryComputeRequiredRank(u8* e);                           // monster.cpp
 s32 LabExperimentGrade(u8* lab);                                // lab_object.cpp
 
@@ -82,7 +82,7 @@ void fn_8011A04C(void) {
             names[2] = def.tierName[2];
             names[3] = def.tierName[3];
             lbl_805FB274 = TextIdFromHash(names[ti]);
-            lbl_805FB284 = fn_8011AD88(&def, 0);
+            lbl_805FB284 = LabUI_GetPartIconTexture(&def, 0);
         }
         EntryComputeRequiredRank((u8*)gLab);
         return;

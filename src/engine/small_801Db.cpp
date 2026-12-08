@@ -81,7 +81,7 @@ void PlayTimeTimer_StaticInit(void) {
 // 0x801D5584
 // Allocates an object of the requested size. When the debug flag byte is clear, formats a
 // debug name from the two trailing arguments (the result is not kept).
-void* fn_801D5584(u32 size, s32, s32, s32, s32 a7, s32 a8) {
+void* UIEngine_ObjAllocNamed(u32 size, s32, s32, s32, s32 a7, s32 a8) {
     void* obj = ObjAlloc(size);
     if (((u8*)&lbl_805FB7E1)[0] == 0) {
         char buf[0x40C];

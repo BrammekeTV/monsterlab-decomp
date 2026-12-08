@@ -50,7 +50,7 @@ extern "C" void WiiDriverHeap_Free(void* unused, s32 value);
 extern "C" {
 s32   NANDInit(void);                            // 0x802675BC
 
-s32   fn_80207DCC(void);                         // 0x80207DCC
+s32   WiiDriver_LoginFriendsMatch(void);                         // 0x80207DCC
 
 void* WiiDriverHeap_Alloc(s32 user, s32 arg1, s32 arg2);     // 0x80207734
 
@@ -445,7 +445,7 @@ s32 WiiDriver_Startup(u8* arg0) {
     lbl_805FBB3C = lbl_80600480;
     DWC_Init(1, (const char*)lbl_8038743C, lbl_805FBB38, (void*)WiiDriverHeap_Alloc, (void*)WiiDriverHeap_Free, lbl_8060047C);
     DWC_SetReportLevel(0x802A);
-    return fn_80207DCC() != 0;
+    return WiiDriver_LoginFriendsMatch() != 0;
 }
 }
 

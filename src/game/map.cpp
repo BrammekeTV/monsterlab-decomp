@@ -416,7 +416,7 @@ extern f32 lbl_80600030;                                      // 0x80600030
 extern s32 lbl_805FB8E8;                // 0x805FB8E8 (script func id)
 
 extern "C" {
-void   fn_801C6C80(u8* out, u8* rec, u8* color, s32 a);          // 0x801C6C80
+void   ZoneRefList_PickNext(u8* out, u8* rec, u8* color, s32 a);          // 0x801C6C80
 }
 
 // 4-byte key used by the effect / color tables: two bytes then a halfword.
@@ -463,7 +463,7 @@ s32 InterpolateQuaternionTask_Update_SLERP(u8* task, void* arg);  // 0x801EA7F8
 
 s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t);  // 0x801EACF4
 
-s32 fn_801EAFA4(u8* obj, f32 t);  // 0x801EAFA4
+s32 PathFollower_SetupInterpTasks(u8* obj, f32 t);  // 0x801EAFA4
 
 extern "C" {
 void InterpQuatTask_Setup(u8* task, u8** pts, s32 mode, s32 idA, s32 idB, f32 t, f32 t1);  // 0x801EA62C
@@ -2275,7 +2275,7 @@ s32 World_FindZoneSlotAtPoint(u8* world, f32* pos) {
 // 0x8012F340
 // Collects the position of each flagged object in the gGame+0x140 table (32 slots) into a list of
 // 0x10-byte records {x, y, z, 8} and passes the list to World_UpdateProximityFades.
-void fn_8012F340(void) {
+void World_CollectProximityFadeSources(void) {
     u8 buf[0x200];
     u8* out = buf;
     s32 count = 0;
@@ -3546,7 +3546,7 @@ void fn_801EAA5C(u8* arg0) {
 }
 
 // 0x801EAAEC
-// Builds an effect record: chains four 4-byte color keys through WaypointRef_GetRecord / fn_801C6C80
+// Builds an effect record: chains four 4-byte color keys through WaypointRef_GetRecord / ZoneRefList_PickNext
 // (each key's successor comes from the table record of the previous), then fills the scalar
 // fields. Script function id `id` is kept only when its type is 0x66, else the default id.
 void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2,
@@ -3560,7 +3560,7 @@ void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7,
     for (u32 i = 0; i < 4; i++) {
         if (rec != NULL) {
             Key4 out;
-            fn_801C6C80((u8*)&out, rec, (u8*)&prev, 0);
+            ZoneRefList_PickNext((u8*)&out, rec, (u8*)&prev, 0);
             nxt = out;
         }
         u8* e4 = e + i * 4;
@@ -3601,7 +3601,7 @@ void fn_801EAAEC(u8* e, s32 a1, s32 a2, u8* col, s32 a4, s32 a5, s32 a6, s32 a7,
 
 // 0x801EACF4
 // Anim/task callback by event type at +0x7F. Type 8: looks up a record by the 4-byte key at +4,
-// runs fn_801EAFA4 (sets flag 4 at +0x38 when it returns 0) and calls the script function of
+// runs PathFollower_SetupInterpTasks (sets flag 4 at +0x38 when it returns 0) and calls the script function of
 // +0x48 with (record, +0x40, self); returns 2. Type 32: if flag 4 is set and the script function
 // index at +0x4C is not -1, calls it with (arg1, self); returns 3. Otherwise returns 2.
 s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t) {
@@ -3611,7 +3611,7 @@ s32 fn_801EACF4(u8* arg0, u8* arg1, f32 t) {
         key[0] = *(u16*)(arg0 + 4);
         key[1] = *(u16*)(arg0 + 6);
         u8* rec = WaypointRef_GetRecord((u8*)key);
-        if (fn_801EAFA4(arg0, t) == 0) {
+        if (PathFollower_SetupInterpTasks(arg0, t) == 0) {
             *(u32*)(arg0 + 0x38) |= 4;
         }
         if (rec != NULL) {
@@ -3673,7 +3673,7 @@ void fn_801EAE20(u8* p, f32 dt) {
 // InterpQuatTask_Setup, giving both the elapsed time t, and stores the task handles at +0x24 and +0x34.
 // Returns 0 if either start point is missing or both keys are equal, else 1.
 // 0x801EAFA4
-s32 fn_801EAFA4(u8* obj, f32 t) {
+s32 PathFollower_SetupInterpTasks(u8* obj, f32 t) {
     u8 A[0x80];
     u8 B[0x80];
     u8* pts[4];
@@ -5698,7 +5698,7 @@ u8* fn_801292D4(u8* p, s32 del) {
 // Loads the level: world reset with a "World::Reset waiting..." scoped lock, builds the asset
 // path buffer ("RW_ASSETS_%s") and the "levels\%s\\" name, and hands over to WorldLoadLevelFiles with the
 // "Streams\\" directory. Always returns 1.
-BOOL fn_80129334(void* world, u8 level) {
+BOOL World_LoadLevel(void* world, u8 level) {
     u8* w = (u8*)world;
     u8 lock[0x8];   // scoped lock object (0x10-byte window on the stack in the original)
     char path[0x80];
@@ -5743,7 +5743,7 @@ u8* fn_801C668C(u8* arg0) {
 // 3 random without repeat, 5 fixed, else random). arg2 is the currently used entry (to avoid
 // repeating it with two candidates), arg3 a filter passed to EntityFilter_Passes (0 = take all).
 // 0x801C6C80
-void fn_801C6C80(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
+void ZoneRefList_PickNext(u8* arg0, u8* arg1, u8* arg2, s32 arg3) {
     u8  resA = 0;
     u8  resB = 0;
     u16 resC = 0xFFFF;

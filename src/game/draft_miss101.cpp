@@ -11,7 +11,7 @@ void     fn_801732B0(u8* p);                                      // 0x801732B0
 s32      fn_80174C2C(u8* p);                                      // 0x80174C2C
 void     fn_801785A8(void* p);                                    // 0x801785A8
 
-s32 fn_80198C78(u8* set);                                  // 0x80198C78
+s32 UIScreenSet_CloseAllWidgets(u8* set);                                  // 0x80198C78
 
 }
 
@@ -86,11 +86,11 @@ void fn_8017A56C(void) {
 }
 
 // 0x8018D648
-// Release the pointer at slot arg1 (4-byte stride from +0x88 of arg0) through fn_80198C78, then clear it.
+// Release the pointer at slot arg1 (4-byte stride from +0x88 of arg0) through UIScreenSet_CloseAllWidgets, then clear it.
 void fn_8018D648(u8* arg0, s32 arg1) {
     u8* slot = arg0 + arg1 * 4;
     if (*(void**)(slot + 0x88) != NULL) {
-        fn_80198C78(*(u8**)(slot + 0x88));
+        UIScreenSet_CloseAllWidgets(*(u8**)(slot + 0x88));
     }
     *(void**)(slot + 0x88) = NULL;
 }

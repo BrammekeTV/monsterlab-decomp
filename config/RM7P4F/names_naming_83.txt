@@ -1,0 +1,18 @@
+# naming_83: names from reading the code/asm (old new  # evidence)
+fn_800EF70C ScriptSound_LoopCallback  # stored only as the callback of a script sound-queue record; hashes "loop" and calls Entity_PlayLoopingSound on the record's entity
+LabBooks_8011813C IngredientsBook_BuildIconTextures  # builds "ui/msa_ingredients/" icon names ("%sinventory_icon_%03d", placeholder and secondary variants) and registers them as shared textures; called from IngredientsBook_Open and IngredientsBook_IncrementType
+UI_80198C78 UIScreenSet_CloseAllWidgets  # pops every widget of a screen set topmost first, clears its callbacks, stops its looping sounds and restores pad state for the one underneath
+FontDecodeString UIText_DecodeByteString  # converts a byte string to 16-bit characters: 0xFF introduces a two-byte character, other bytes map directly; writes a terminating 0
+fn_801D5584 UIEngine_ObjAllocNamed  # ObjAlloc(size) plus a debug label built with "%s [%s]" from the zone and name arguments; the UI engine allocator calls it with "zone_malloc"
+fn_80202EFC Audio_WpadSpeakerResultCallback  # result callback of the remote-speaker set-up: on success advances the channel record's state and issues the next WPADControlSpeaker step, otherwise queues a deferred retry
+fn_80202FFC Audio_WpadConnectCallback  # controller connect callback (channel, status): logs "connect"/"disconnect", sets the data format and starts the remote-speaker set-up with the callback above
+fn_80206DA4 SaveManager_CheckBannerFile  # appends "/banner.bin" to the title's NAND home directory and queries that path; SaveManager_IsSaveDataCorrupted treats a zero result as bad save data
+fn_80207DCC WiiDriver_LoginFriendsMatch  # validates or creates the DWC user data, calls DWC_InitFriendsMatch and DWC_LoginAsync and pumps DWC_ProcessFriendsMatch against a timer; called from WiiDriver_Startup, which returns whether it succeeded
+PartLoadUIImage LabUI_GetPartIconTexture  # returns the UI texture "ui/msa_parts/<part key>" (with "_h" when the flag is set), falling back to "ui/msa_parts/placeholder" when it is not loaded
+WorldResetWait World_LoadLevel  # resets the world under the "World::Reset waiting..." lock, builds the "RW_ASSETS_%s" and "levels\%s\" names and calls WorldLoadLevelFiles with the "Streams\" directory
+World_8012F340 World_CollectProximityFadeSources  # gathers the position of each flagged object in the game's 32-slot table into a list and passes it to World_UpdateProximityFades
+ZoneListPickNext ZoneRefList_PickNext  # picks the next entry of a list of zone references by the list's selection mode (sequential, ping-pong, random without repeat, fixed, random)
+WaypointFollowerSetupTasks PathFollower_SetupInterpTasks  # looks up the four spline points around the follower's position and starts the position (and optional rotation) interpolation tasks for the next path segment
+Battle_80220890 Crc32_Buffer  # reflected CRC32 through the 256-entry table over a buffer and length; returns 0 for a null buffer
+Battle_802209D8 DebugRecord_Alloc  # forwards to the allocator hook stored in a global, or returns NULL when no hook is set
+Battle_802209F4 DebugRecord_Finish  # forwards (data, length) to the finish hook stored in the next global when one is set

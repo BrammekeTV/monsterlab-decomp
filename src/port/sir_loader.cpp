@@ -2586,7 +2586,7 @@ static const SirField kUiTreeNodeFields[] = {
 // +0xB8 / +0xB9 (a cell of the grid, UIElement_UpdateFlagged) need no conversion. No reader yet, left alone:
 // the words at +0xAC and +0xB4 (UIElement_InitBase sets them like the action words), +0x12C, +0x134.
 static const SirField kUiWidgetFields[] = {
-    { 0x000, SIR_U32, 1 },    // code: type, the hash of its name (fn_80199534, fn_80198C78)
+    { 0x000, SIR_U32, 1 },    // code: type, the hash of its name (fn_80199534, UIScreenSet_CloseAllWidgets)
     { 0x004, SIR_PTR, 3 },    // code: its actions, animations and sounds by event (fn_8019BD18)
     { 0x010, SIR_PTR, 1 },    // code: animation player (UIElement_Update)
     { 0x014, SIR_F32, 16 },   // code: start values of +0x68..+0xA4 (UIElement_RestoreDefaults)
@@ -2632,7 +2632,7 @@ static const SirField kUiSetFields[] = {
 #define UI_SET_USED 0x40
 // What a screen (the widget of a node of the set's screen table) has from +0x13C on: how many
 // named widgets it has and pointers to them (UIWidgetFindChild), its activation grid
-// (UIScreen_UpdateGrid), a float handed on when the screen comes to the top (UIScreenSet_PushScreen, fn_80198C78)
+// (UIScreen_UpdateGrid), a float handed on when the screen comes to the top (UIScreenSet_PushScreen, UIScreenSet_CloseAllWidgets)
 // and a handle (UIScreen_StopLoopingSfx). The byte at +0x150 (UIScreen_Update) needs no conversion.
 static const SirField kUiScreenFields[] = {
     { 0x00, SIR_U32, 1 }, { 0x04, SIR_PTR, 2 }, { 0x0C, SIR_F32, 1 }, { 0x10, SIR_U32, 1 },
@@ -3311,7 +3311,7 @@ static const SirField kLevelSlotFields[] = {
     { 0x0A0, SIR_PTR, 1 },    // code: the zone's particle systems (0x4C bytes each, SlotRopesPlan), their count in the byte at +0xA4 (fn_800098F4)
     { 0x0A8, SIR_PTR, 1 },    // code: pointers to the zone's objects, their count in the byte at +0xAC (Zone_TeardownObjects)
     { 0x0BC, SIR_U32, 1 },    // word: fn_801C668C (u8 at +0xC0: AiCharacterTrackWaypointNode)
-    { 0x0CC, SIR_U32, 2 },    // word: WaypointRef_GetRecord, fn_801C6C80
+    { 0x0CC, SIR_U32, 2 },    // word: WaypointRef_GetRecord, ZoneRefList_PickNext
     { 0x0D4, SIR_PTR, 1 },    // code: the zone's action table (TriggerDoAction)
     { 0x0E4, SIR_PTR, 1 },    // code: pool table: 0x2C-byte entries (Zone_TeardownObjects -> TemplateTable_Teardown),
     { 0x0E8, SIR_U32, 1 },    //       their count

@@ -540,7 +540,7 @@ void   fn_801458B0(f32* quat, f32* a, f32* b);                        // 0x80145
 
 extern u8 gScriptSigs[];      // 0x34 bytes per signature
 
-s32 fn_800EF70C(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
+s32 ScriptSound_LoopCallback(u8* arg0);                                            // 0x800EF70C (stored as a callback only)
 
 BOOL  SavePartTierOwned(u8* s, u32 part, s32 tier);   // 0x802241F0
 
@@ -2972,7 +2972,7 @@ u32 /*0x06*/ IsLightningQueued(void* a0, u32 a1) {
 }
 
 // 0x800EF648
-// Builds a 0x80-byte sound-queue record (a1/a2 at +0/+4, callback fn_800EF70C at +0x6C) and
+// Builds a 0x80-byte sound-queue record (a1/a2 at +0/+4, callback ScriptSound_LoopCallback at +0x6C) and
 // hands it to TaskList_AddTail together with the owner's list at +0xFC.
 void QueueSoundFX(void* a0, u32 a1, u32 a2) {
     u8 handle[8];
@@ -2983,7 +2983,7 @@ void QueueSoundFX(void* a0, u32 a1, u32 a2) {
     *(u32*)(anim + 0x04) = a2;
     *(s32*)(anim + 0x64) = 0;
     *(s32*)(anim + 0x68) = 0;
-    *(void**)(anim + 0x6C) = (void*)fn_800EF70C;
+    *(void**)(anim + 0x6C) = (void*)ScriptSound_LoopCallback;
     *(f32*)(anim + 0x70) = lbl_805FEB0C;
     *(s32*)(anim + 0x74) = 0;
     *(s16*)(anim + 0x78) = -1;

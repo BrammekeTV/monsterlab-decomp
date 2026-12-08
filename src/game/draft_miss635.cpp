@@ -139,7 +139,7 @@ s32 fn_801ADB44(u8* arg0, u8* arg1, u8* arg2, s32 arg3, u8* arg4, f32 farg0, f32
 // sleeps, up to lbl_80600478 seconds) for the init callback WiiDriver_OnLoginDone to set lbl_805FB374,
 // servicing the pending event (1: DWC_ClearError, 2..7: mark the init as failed). Returns 0 when
 // the stream could not be opened, else 1.
-s32 fn_80207DCC(void) {
+s32 WiiDriver_LoginFriendsMatch(void) {
     s16 name[16];
     u8 timer[8];
     s32 ev;

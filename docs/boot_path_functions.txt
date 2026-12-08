@@ -1203,14 +1203,14 @@
 0x8016B5E0 fn_8016B5E0 src/game/draft_miss61a.cpp
 0x8016B724 ChunkReader_ReadTexture src/game/draft_miss61a.cpp
 0x80122A10 Game_RegisterHandle src/game/draft_miss61b.cpp
-0x8012F340 fn_8012F340 src/game/draft_miss61b.cpp
+0x8012F340 World_CollectProximityFadeSources src/game/draft_miss61b.cpp
 - InLateZoneRanges src/game/draft_miss62.cpp
 - SettingPrefix src/game/draft_miss62.cpp
 0x800E6684 TexturePopup_UpdateCounter src/game/draft_miss62.cpp
 0x8012570C ExplorationMarkers_Update src/game/draft_miss62.cpp
 0x80125F68 ExplorationMarkers_Reset src/game/draft_miss62.cpp
 0x801260C8 ExplorationMarkers_Rebuild src/game/draft_miss62.cpp
-0x80129334 fn_80129334 src/game/draft_miss62.cpp
+0x80129334 World_LoadLevel src/game/draft_miss62.cpp
 0x80133134 fn_80133134 src/game/draft_miss62.cpp
 0x801333B0 fn_801333B0 src/game/draft_miss62.cpp
 0x8019C174 UIElement_WalkChildren src/game/draft_miss635.cpp

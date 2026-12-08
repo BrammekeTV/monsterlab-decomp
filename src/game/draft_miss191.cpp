@@ -8,7 +8,7 @@ typedef s32 (*FnObjS32)(u8* obj);
 
 extern "C" {
 
-u32      fn_80220890(u8* data, s32 len);                     // CRC-32
+u32      Crc32_Buffer(u8* data, s32 len);                     // CRC-32
 s32      fn_80220A2C(void);
 u8*      RenderObjectWorld_FromLightList(u8* a);                                 // 0x801842C8
 void     RenderObjectWorld_RemoveLight(u8* a, u8* b);                          // 0x80184590
@@ -30,7 +30,7 @@ extern s32  lbl_805F9688;
 extern "C" {
 
 // 0x8010A49C
-// Tests the record at p against kind (0x32..0x35) and, if it matches, runs fn_80220890 over it.
+// Tests the record at p against kind (0x32..0x35) and, if it matches, runs Crc32_Buffer over it.
 s32 fn_8010A49C(u8* p, s32 kind) {
     s32 match = 0;
     u32 want;
@@ -53,7 +53,7 @@ s32 fn_8010A49C(u8* p, s32 kind) {
     }
     saved = *(s32*)(p + 0x14);
     *(s32*)(p + 0x14) = 0;
-    fn_80220890(p, (s32)want);
+    Crc32_Buffer(p, (s32)want);
     *(s32*)(p + 0x14) = saved;
     return result;
 }

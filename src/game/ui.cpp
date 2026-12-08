@@ -1676,7 +1676,7 @@ s32 ScreenSet_PopScreen(u8* set) {
 // pops it, clears its callbacks (fn_80199094 / fn_80199100 / UIScreen_StopLoopingSfx) and calls fn_801D65C0
 // when no remaining widget is a blocking one (type "loading", or 0x1B6732BB with flag 2 on its
 // child 0x8DC6BEC1). The new top widget's value at +0x148 is handed to gUIPadState. Returns 0.
-s32 fn_80198C78(u8* set) {
+s32 UIScreenSet_CloseAllWidgets(u8* set) {
     while (*(s32*)(set + 0x60) != 0) {
         if (*(s32*)(set + 0x60) > 0) {
             fn_8018DEF4(gScreenSets);
@@ -2012,7 +2012,7 @@ s32 UIAnimTrack_Evaluate(u8* p, f32 pos) {
 // Decodes a byte string into 16-bit characters: 0xFF starts a two-byte char whose
 // second byte is the low byte, the rest are single bytes. Terminated with a 0 char.
 // 0x801BA6F4
-void fn_801BA6F4(void* font, u16* out, const u8* str) {
+void UIText_DecodeByteString(void* font, u16* out, const u8* str) {
     u32 hi = 0;
     s32 pending = 0;
 
@@ -3845,7 +3845,7 @@ void fn_8012145C(u8* v, f32 x, f32 y, f32 z);            // 0x8012145C (vertex p
 
 void Rend_SetModelMatrix(u8* m);                                 // 0x80155724
 
-void fn_801BA6F4(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
+void UIText_DecodeByteString(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
 
 u16  fn_801BA6E4(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
 
@@ -4127,7 +4127,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
         u32 colorsUsed = 1;
         f32 w0, h0, wTotal, hTotal;
 
-        fn_801BA6F4(font, text, str);
+        UIText_DecodeByteString(font, text, str);
         f32 maxX = 0.0f;
         f32 minX = 0.0f;
         u32 lineLast = LineEnd(text, idx, last);
@@ -4221,7 +4221,7 @@ void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors
     u16* p = text + idx;
     f32 w, h;
 
-    fn_801BA6F4(font, text, str);
+    UIText_DecodeByteString(font, text, str);
     FontMeasureText((u8*)font, text, idx, last, &w, &h);
     w = w * scale;
     h = h * scale;

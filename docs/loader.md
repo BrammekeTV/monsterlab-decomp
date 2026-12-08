@@ -946,7 +946,7 @@ converted:
 | tree node | `+0x00` key, `+0x04` value (a screen in the table of screens), `+0x0C` left, `+0x10` right | `UIHashTree_ForEach` (the walk), `UIHashTree_FindNode` (search by key), `fn_8018E8D8` |
 | screen (the widget of a node) | `+0x13C` how many widgets it names, `+0x140` pointers to them | `UIWidgetFindChild` |
 | | `+0x144` its activation grid, `+0x148` a float handed on when the screen comes to the top, `+0x14C` a handle | `UIScreen_UpdateGrid`, `UIScreenSet_PushScreen`, `UIScreen_StopLoopingSfx` |
-| every widget | `+0x00` type (hash of its name) | `fn_80199534`, `fn_80198C78` |
+| every widget | `+0x00` type (hash of its name) | `fn_80199534`, `UIScreenSet_CloseAllWidgets` |
 | | `+0x04`, `+0x08`, `+0x0C` its actions, animations and sounds by event | `fn_8019BD18` |
 | | `+0x10` animation player | `UIElement_Update` |
 | | `+0x14` 16 floats: the start values of `+0x68`..`+0xA4`; `+0x54` start flags | `UIElement_RestoreDefaults` |

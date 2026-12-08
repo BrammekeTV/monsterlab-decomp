@@ -6,9 +6,9 @@ extern "C" {
 u8*      fn_801B3308(void);
 void     PtrArray_Remove(u8* p, u8* key);
 
-void*    fn_802209D8(s32 kind);
+void*    DebugRecord_Alloc(s32 kind);
 s32      fn_80220A2C(void);
-u32      fn_80220890(u8* data, s32 len);
+u32      Crc32_Buffer(u8* data, s32 len);
 
 extern f32 lbl_805FD194;     // 0x805FD194 (0.0f)
 
@@ -33,13 +33,13 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     if (*(u8*)(arg0 + 0xD8) != 0) {
         *(u8*)(arg0 + 0x44) = 1;
         PtrArray_Remove(fn_801B3308(), arg0 + 0x48);
-        u8* r = (u8*)fn_802209D8(3);
+        u8* r = (u8*)DebugRecord_Alloc(3);
         if (r != NULL) {
             *(s32*)(r + 0x4) = fn_80220A2C();
             *(s32*)(r + 0xC) = 0x28;
             *(s32*)(r + 0x24) = 1;
             *(s32*)(r + 0x14) = 0;
-            *(s32*)(r + 0x14) = (s32)fn_80220890(r, 0x28);
+            *(s32*)(r + 0x14) = (s32)Crc32_Buffer(r, 0x28);
         }
         return 1;
     }
@@ -47,13 +47,13 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     if (!(cd >= lbl_805FD194)) {
         *(u8*)(arg0 + 0x44) = 1;
         PtrArray_Remove(fn_801B3308(), arg0 + 0x48);
-        u8* r = (u8*)fn_802209D8(3);
+        u8* r = (u8*)DebugRecord_Alloc(3);
         if (r != NULL) {
             *(s32*)(r + 0x4) = fn_80220A2C();
             *(s32*)(r + 0xC) = 0x28;
             *(s32*)(r + 0x24) = 0;
             *(s32*)(r + 0x14) = 0;
-            *(s32*)(r + 0x14) = (s32)fn_80220890(r, 0x28);
+            *(s32*)(r + 0x14) = (s32)Crc32_Buffer(r, 0x28);
         }
         return 0;
     }

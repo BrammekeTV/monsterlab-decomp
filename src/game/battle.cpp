@@ -3411,7 +3411,7 @@ extern "C" void fn_80220178(u8* a3) {
 extern "C" {
 // 0x80220890
 // CRC32 (reflected, table at lbl_803497F0) over `len` bytes; 0 if buf is null.
-u32 fn_80220890(const u8* buf, s32 len) {
+u32 Crc32_Buffer(const u8* buf, s32 len) {
     u32 crc = 0xFFFFFFFFu;
     if (buf == 0) return 0;
     if (len > 0) {
@@ -3438,7 +3438,7 @@ extern "C" void fn_802209D0(s32 a3) {
 extern "C" {
 // 0x802209D8
 // Debug record allocator: forwards to the hook in lbl_805FBBD0, or returns NULL when none is set.
-void* fn_802209D8(s32 kind) {
+void* DebugRecord_Alloc(s32 kind) {
     if (lbl_805FBBD0 == nullptr) {
         return nullptr;
     }
@@ -3447,7 +3447,7 @@ void* fn_802209D8(s32 kind) {
 
 // 0x802209F4
 // Debug record finish: forwards (data, len) to the hook in lbl_805FBBD4 when one is set.
-void fn_802209F4(u8* data, s32 len) {
+void DebugRecord_Finish(u8* data, s32 len) {
     if (lbl_805FBBD4 != nullptr) {
         ((void (*)(u8*, s32))lbl_805FBBD4)(data, len);
     }

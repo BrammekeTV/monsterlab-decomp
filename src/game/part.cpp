@@ -35,7 +35,7 @@ void*  DefectGetTexture(s32 defect);                                 // 0x80116A
 // lab / part info
 void*  TextureLoadShared(const char* name);                                // 0x80109330
 
-void*  fn_8011AD88(void* def, s32 flag);                             // 0x8011AD88
+void*  LabUI_GetPartIconTexture(void* def, s32 flag);                             // 0x8011AD88
 
 s32    fn_8011C214(u8* p);                                           // 0x8011C214
 
@@ -187,7 +187,7 @@ void PartSetPartUIImage(u32 a0, s32 a1) {
         PartDef def;
         PartDbGetDef(&def, gGameDb, a1);
         PartDef copy = def;
-        void* tex = fn_8011AD88(&copy, 0);
+        void* tex = LabUI_GetPartIconTexture(&copy, 0);
         u8* old = (u8*)(intptr_t)fn_801A1208(el);
         s32 refs = *(s32*)(old + 0x24) - 1;
         *(s32*)(old + 0x24) = refs;
@@ -281,7 +281,7 @@ void PartInfo_LoadModel(void) {
     PartDef def;
     PartDbGetDef(&def, gGameDb, partId);
     PartDef copy = def;
-    gPartModelTexture = (u8*)fn_8011AD88(&copy, 1);
+    gPartModelTexture = (u8*)LabUI_GetPartIconTexture(&copy, 1);
     gPartDefectTexture = NULL;
     if (PageActive(1, kHashRecipes)) {
         u8* page = SubQuery(8, kHashRecipes);
