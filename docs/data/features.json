@@ -99,6 +99,11 @@
  "changelog": [
   {
    "date": "2026-12-08",
+   "time": "15:41",
+   "text": "Tidying the lab: 182 more functions moved into their system files, and 4 more grab-bag files are now empty and gone (#552)."
+  },
+  {
+   "date": "2026-12-08",
    "time": "14:41",
    "text": "Naming batch 63 named 99 functions in the Wii Remote's Bluetooth stack, which handles the controller connection (#551)."
   },
