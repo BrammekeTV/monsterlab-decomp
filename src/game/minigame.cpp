@@ -581,11 +581,11 @@ extern s32 gScreenWidth;          // 0x805F9388
 typedef u8*  (*VFnPtr)(u8*);
 
 extern "C" {
-u8*    fn_8019552C(u8* list, s32 index);                                                // 0x8019552C
+u8*    StridedArray_GetAt(u8* list, s32 index);                                                // 0x8019552C
 
 s32   fn_8019555C(u8* list);                                                           // 0x8019555C
 
-void  fn_801AA760(u8* out, u8* key);                                                   // 0x801AA760
+void  UIAnimTrack_GetValue(u8* out, u8* key);                                                   // 0x801AA760
 
 s32   fn_80336BF8(u8* file, const char* fmt, ...);                                     // 0x80336BF8
 
@@ -1565,11 +1565,11 @@ void DiggingChallenge_BuildDirtDistances(u8* arg0) {
     first[2] = lbl_805FC928;
     first[3] = lbl_805FC928;
     for (s32 i = 0; i < count; i++) {
-        u8* key = fn_8019552C(list, i);
+        u8* key = StridedArray_GetAt(list, i);
         if (i == 0) {
-            fn_801AA760((u8*)first, key);
+            UIAnimTrack_GetValue((u8*)first, key);
         }
-        fn_801AA760((u8*)cur, key);
+        UIAnimTrack_GetValue((u8*)cur, key);
         f32 dx = cur[0] - first[0];
         f32 dy = cur[1] - first[1];
         f32 dz = cur[2] - first[2];

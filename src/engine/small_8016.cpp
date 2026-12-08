@@ -105,7 +105,7 @@ void EffectHandlePool_AllocWithVec(u8* p, f32* v, f32 a) {
 
 // 0x801609CC
 // Releases a pool entry: state 0, bumps the handle generation and pushes it on the free list.
-void fn_801609CC(u8* p, s32 h) {
+void EffectHandlePool_Free(u8* p, s32 h) {
     u8* e = PoolFind(p, h);
     if (!e) return;
     s32 next = *(s32*)(e + 0x0) + 0x20;

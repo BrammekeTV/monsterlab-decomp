@@ -49,7 +49,7 @@ void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x8005
 void QuatNormalize(f32* q);                                             // 0x8005484C
 void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054AC0
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
-void fn_800557B4(u8* out);                                            // 0x800557B4
+void Mtx43SetIdentity(u8* out);                                            // 0x800557B4
 void fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
 
 s32 SpawnEffectAtVec3(void* fxMgr, u32 hash, const f32* v, u8** out);      // 0x80064568
@@ -477,7 +477,7 @@ void BrainChunk_UpdateFlight(u8* arg0, s32 arg1, f32 farg0) {
             fn_80082C04(sp14, sp84);
             fn_80082D88(sp14, sp84);
             if (*(u8*)(arg0 + 0x2BD) != 0) {
-                fn_800557B4((u8*)sp108);
+                Mtx43SetIdentity((u8*)sp108);
                 fn_80082F0C((u8*)sp44, lbl_805FD824);
                 Mtx3FromAxisAngle((u8*)sp108, (const Vec3*)sp44, lbl_805FD834);
                 for (s32 i = 0; i < *(s32*)(sp14 + 0x10); i++) {

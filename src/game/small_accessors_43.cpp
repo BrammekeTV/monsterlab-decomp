@@ -12,7 +12,7 @@ extern "C" void fn_80330E20(void*);
 
 // BP register writes with fixed values.
 // 0x80044694
-extern "C" s32 fn_80044694(void) {
+extern "C" s32 Rend_DisableBlend(void) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE000001u);
     PortGxWrite8(0x61);
@@ -21,7 +21,7 @@ extern "C" s32 fn_80044694(void) {
 }
 
 // 0x80044C0C
-extern "C" s32 fn_80044C0C(void) {
+extern "C" s32 Rend_EnableBlend(void) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE000001u);
     PortGxWrite8(0x61);
@@ -30,7 +30,7 @@ extern "C" s32 fn_80044C0C(void) {
 }
 
 // 0x8010AAE0
-extern "C" void fn_8010AAE0(void) {
+extern "C" void Rend_SetBlendSrcAlphaInvSrcAlpha(void) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE000FE0u);
     PortGxWrite8(0x61);
@@ -38,7 +38,7 @@ extern "C" void fn_8010AAE0(void) {
 }
 
 // 0x80149780
-extern "C" void fn_80149780(void) {
+extern "C" void Rend_EnableColorAlphaWrite(void) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE000018u);
     PortGxWrite8(0x61);
@@ -55,7 +55,7 @@ extern "C" s32 fn_80159058(void) {
 }
 
 // 0x801759A8
-extern "C" void fn_801759A8(void) {
+extern "C" void Rend_DisableColorAlphaWrite(void) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE000018u);
     PortGxWrite8(0x61);
@@ -64,7 +64,7 @@ extern "C" void fn_801759A8(void) {
 
 // BP register writes with a value built from the arguments.
 // 0x8010AB0C
-extern "C" void fn_8010AB0C(u32 a3, u32 a4) {
+extern "C" void Rend_SetTex0Wrap(u32 a3, u32 a4) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE00000Fu);
     PortGxWrite8(0x61);
@@ -72,7 +72,7 @@ extern "C" void fn_8010AB0C(u32 a3, u32 a4) {
 }
 
 // 0x80148770
-extern "C" void fn_80148770(u32 a3) {
+extern "C" void Rend_SetDepthFunc(u32 a3) {
     PortGxWrite8(0x61);
     PortGxWrite32(0xFE00000Eu);
     PortGxWrite8(0x61);
@@ -105,7 +105,7 @@ extern "C" s32 fn_8014EACC(s32 a3, u32 a4, u32 a5, u8* a6) {
 }
 
 // 0x80175B60
-extern "C" void fn_80175B60(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
+extern "C" void Rend_WriteLightPos(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
     PortGxWrite8(0x10);
     PortGxWrite16(2);
     PortGxWrite16((u16)(u32)(a4 + 0x60A));
@@ -115,7 +115,7 @@ extern "C" void fn_80175B60(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
 }
 
 // 0x80175B8C
-extern "C" void fn_80175B8C(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
+extern "C" void Rend_WriteLightDir(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
     PortGxWrite8(0x10);
     PortGxWrite16(2);
     PortGxWrite16((u16)(u32)(a4 + 0x60D));
@@ -125,7 +125,7 @@ extern "C" void fn_80175B8C(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
 }
 
 // 0x80175BB8
-extern "C" void fn_80175BB8(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
+extern "C" void Rend_WriteLightAngleAttn(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
     PortGxWrite8(0x10);
     PortGxWrite16(2);
     PortGxWrite16((u16)(u32)(a4 + 0x604));
@@ -135,7 +135,7 @@ extern "C" void fn_80175BB8(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
 }
 
 // 0x80175BE4
-extern "C" void fn_80175BE4(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
+extern "C" void Rend_WriteLightDistAttn(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
     PortGxWrite8(0x10);
     PortGxWrite16(2);
     PortGxWrite16((u16)(u32)(a4 + 0x607));
@@ -145,7 +145,7 @@ extern "C" void fn_80175BE4(s32 a3, u8* a4, f32 f1, f32 f2, f32 f3) {
 }
 
 // 0x80175C24
-extern "C" void fn_80175C24(s32 a3, u8* a4, s32 a5) {
+extern "C" void Rend_WriteLightColor(s32 a3, u8* a4, s32 a5) {
     PortGxWrite8(0x10);
     PortGxWrite16(0);
     PortGxWrite16((u16)(u32)(a4 + 0x603));

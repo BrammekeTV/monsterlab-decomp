@@ -4,8 +4,8 @@
 extern "C" {
 void fn_800446BC(void* cam, s32 v);                               // 0x800446BC
 u32  fn_8010A9F4(u8* p, s32 mask);                                // 0x8010A9F4
-void fn_8010AAE0(void);                                           // 0x8010AAE0
-void fn_8010AB0C(s32 a, s32 b);                                   // 0x8010AB0C
+void Rend_SetBlendSrcAlphaInvSrcAlpha(void);                                           // 0x8010AAE0
+void Rend_SetTex0Wrap(s32 a, s32 b);                                   // 0x8010AB0C
 void GX_DisableCopyFilter(void);                                           // 0x8010AB3C
 void GX_EnableCopyFilter(void);                                           // 0x8010AB70
 void Ribbon_BuildCameraFacingStrip(u8* p, s32 v);                                   // 0x8010ABA8
@@ -52,13 +52,13 @@ void fn_80156CDC(s32 idx, s32 flag, void** c, u32** out) {
 }
 
 // 0x8010AA0C
-// Renders one object inside the pass bracket (fn_8010AB0C), using the camera value at
+// Renders one object inside the pass bracket (Rend_SetTex0Wrap), using the camera value at
 // (*(p+0x34))+0x70; flag byte +0x4A picks the draw routine.
 void Ribbon_Render(u8* p) {
     if (fn_8010A9F4(p + 0x30, 1) != 0) {
         s32 v = 0;
-        fn_8010AAE0();
-        fn_8010AB0C(1, 0);
+        Rend_SetBlendSrcAlphaInvSrcAlpha();
+        Rend_SetTex0Wrap(1, 0);
         ShadowDepthWrite_Disable();
         Rend_LoadIdentityMatrix();
         GX_DisableCopyFilter();
@@ -76,7 +76,7 @@ void Ribbon_Render(u8* p) {
         }
         GX_EnableCopyFilter();
         ShadowDepthWrite_Disable();
-        fn_8010AB0C(1, 1);
+        Rend_SetTex0Wrap(1, 1);
     }
 }
 

@@ -12,7 +12,7 @@ u32   RandomU32(void);                                       // 0x80143460
 void* MemAllocDefault(u32 size);                             // 0x801D4650
 s32   HeapInit(u8* arg0, u8* arg1, u32 arg2);                // 0x801EF8DC
 void  fn_800446BC(void* cam, s32 v);                         // 0x800446BC
-void  fn_8010AB0C(s32 a, s32 b);                             // 0x8010AB0C
+void  Rend_SetTex0Wrap(s32 a, s32 b);                             // 0x8010AB0C
 void  fn_8014E3EC(s32 n);                                    // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                   // 0x80152620
 void  Rend_SetModelMatrix(u8* m);                                    // 0x80155724
@@ -404,12 +404,12 @@ s32 ScriptHook_ResolveArgs(u32* arg0, u32 arg1, u32 arg2, void* arg3, void* arg4
 }
 
 // 0x801E28E0
-// Runs one update pass over the entries of the list at +4, bracketed by fn_8010AB0C(0,0) and
-// fn_8010AB0C(1,1). If bit 1 of the owner's flags is set the entries are processed with
+// Runs one update pass over the entries of the list at +4, bracketed by Rend_SetTex0Wrap(0,0) and
+// Rend_SetTex0Wrap(1,1). If bit 1 of the owner's flags is set the entries are processed with
 // LineStrip_DrawPlain after the camera reset, otherwise with LineStrip_DrawTextured before it.
 void fn_801E28E0(u8* arg0) {
     if (*(u8**)(arg0 + 0x4) != NULL) {
-        fn_8010AB0C(0, 0);
+        Rend_SetTex0Wrap(0, 0);
         if (fn_801E29C8(arg0) != 0) {
             fn_800446BC(gCamera, 0);
             u8* e = (u8*)(uintptr_t)fn_801CB96C(*(u8**)(arg0 + 0x4));
@@ -425,7 +425,7 @@ void fn_801E28E0(u8* arg0) {
             }
             fn_800446BC(gCamera, 0);
         }
-        fn_8010AB0C(1, 1);
+        Rend_SetTex0Wrap(1, 1);
     }
 }
 

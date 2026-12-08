@@ -7,7 +7,7 @@
 extern "C" {
 // Globals
 extern f32 lbl_805FD300;          // float constant (used as the 'zero' threshold)
-extern f32 lbl_805FD304;          // float constant (used as the 'one' value in fn_800557B4)
+extern f32 lbl_805FD304;          // float constant (used as the 'one' value in Mtx43SetIdentity)
 extern u8  gParticleEffectMgr[];        // effect manager
 
 // Callees (declared where they are defined elsewhere, or first referenced here)
@@ -96,7 +96,7 @@ extern "C" void CharacterGetTotalVelocity(Vec3* out, u8* c) {
 // 0x800557B4
 // Resets a 0x30-byte block to three rows of (lbl_805FD304, lbl_805FD300, lbl_805FD300,
 // lbl_805FD300).
-extern "C" void fn_800557B4(u8* out) {
+extern "C" void Mtx43SetIdentity(u8* out) {
     for (s32 row = 0; row < 3; row++) {
         f32* r = (f32*)(out + row * 0x10);
         r[0] = lbl_805FD304;

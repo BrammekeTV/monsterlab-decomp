@@ -20,9 +20,9 @@ void Rend_NextDisplayList(void);                                                
 
 void fn_801514F0(void);                                                     // 0x801514F0
 
-void fn_80154294(void);                                                     // 0x80154294
+void ShadowDepthTest_Enable(void);                                                     // 0x80154294
 
-void fn_80154318(void);                                                     // 0x80154318
+void ShadowDepthWrite_Enable(void);                                                     // 0x80154318
 
 s32 DisplayList_BytesWritten(void* p);                                                   // 0x8015BA30
 }
@@ -397,8 +397,8 @@ s32 UIRenderModule_EndFrame(void* gx) {
     GXWGFifo._u32 = 0xFE00C000u;
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0;
-    fn_80154294();
-    fn_80154318();
+    ShadowDepthTest_Enable();
+    ShadowDepthWrite_Enable();
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE000FE0u;
     GXWGFifo._u8 = 0x61;

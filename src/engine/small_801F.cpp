@@ -399,13 +399,13 @@ s32 fn_801F5A90(u8* p) {
 
 // 0x801F5B94
 // Returns the unused portion of the 0x400-byte command buffer.
-u32 fn_801F5B94(u8* p) {
+u32 MoviePacketBuf_BytesFree(u8* p) {
     return 0x400 - *(u32*)(p + 0x10);
 }
 
 // 0x801F5BA0
 // Reserves the remaining command-buffer space and returns its first byte.
-u8* fn_801F5BA0(u8* p) {
+u8* MoviePacketBuf_TakeRest(u8* p) {
     u32 used = *(u32*)(p + 0x10);
     *(u32*)(p + 0x10) = 0x400;
     return p + used;

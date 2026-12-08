@@ -37,7 +37,7 @@ void   fn_801E839C(u8* p);                                               // 0x80
 void   EffectRows_FreeAllItems(void* p);                                             // 0x801ED130
 void   fn_801F4E8C(u8* p);                                               // 0x801F4E8C
 BOOL   NetDriver_IsServerOrOffline(void);                                                // 0x801F5220
-u8*    fn_801F59F0(u8* p);                                               // 0x801F59F0
+u8*    MoviePacketBuf_First(u8* p);                                               // 0x801F59F0
 u8*    fn_801F5A14(u8* p, u8* q);                                        // 0x801F5A14
 void   fn_801F5E48(void* a, s32 b);                                      // 0x801F5E48
 void   fn_801F5E4C(void* a, s32 b);                                      // 0x801F5E4C
@@ -380,7 +380,7 @@ void fn_801F487C(void) {
     }
 
     while (blk != NULL) {
-        u8* ent = fn_801F59F0(blk);
+        u8* ent = MoviePacketBuf_First(blk);
         s32 resume = lbl_805FB9D4;
         s32 count = 0;
         if (resume > 0) {

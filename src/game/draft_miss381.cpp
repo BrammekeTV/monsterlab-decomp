@@ -86,7 +86,7 @@ void GX_ClearShadowFlag4(void) {
 
 // 0x801759D0
 // Emits two fixed XF/CP register-write groups to the write-gather pipe.
-void fn_801759D0(void) {
+void Rend_DisableChanLighting(void) {
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 0;
     GXWGFifo._u16 = 0x100E;

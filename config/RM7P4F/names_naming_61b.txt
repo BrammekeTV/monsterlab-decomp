@@ -1,0 +1,35 @@
+# naming_61b: names from reading the code/asm (old new  # evidence)
+Session_80044694 Rend_DisableBlend  # writes BP mask 0x000001 then register 0x41 (blend mode) with bit 0 clear
+Session_80044C0C Rend_EnableBlend  # writes BP mask 0x000001 then register 0x41 (blend mode) with bit 0 set
+Session_8010AAE0 Rend_SetBlendSrcAlphaInvSrcAlpha  # writes BP mask 0xFE0 then register 0x41 value 0x4A0: source factor 4 (source alpha), destination factor 5 (inverse source alpha)
+Session_8010AB0C Rend_SetTex0Wrap  # writes BP mask 0xF then register 0x80 (texture 0 mode) with the two arguments in the wrap S and wrap T fields
+Session_8014950C Rend_SetTex0Filter  # writes BP mask 0x90 then register 0x80 (texture 0 mode) with the arguments in the min-filter linear bit and the mag-filter bit
+Session_80148770 Rend_SetDepthFunc  # writes BP mask 0xE then register 0x40 (Z mode) with the argument in the compare function field
+Session_8014970C Rend_SetAlphaTest  # stores the function and reference in two globals and, when gGXShadowFlags bit 4 is set, writes BP register 0xF3 (alpha compare) with them and ALWAYS for the second compare
+Session_80149780 Rend_EnableColorAlphaWrite  # writes BP mask 0x18 then register 0x41 with the colour-update and alpha-update bits set
+Session_801759A8 Rend_DisableColorAlphaWrite  # writes BP mask 0x18 then register 0x41 with the colour-update and alpha-update bits clear
+Session_801494B4 Rend_LoadIdentityPostTexMtx  # XF load of 12 words at address 0x500 (first post-transform texture matrix): a 3x4 identity
+Session_801759D0 Rend_DisableChanLighting  # XF loads of 0x400 to registers 0x100E and 0x1010 (colour 0 and alpha 0 channel control): lighting bit clear, material from register
+Session_80175B60 Rend_WriteLightPos  # XF load of three floats at 0x60A + light offset (light position)
+Session_80175B8C Rend_WriteLightDir  # XF load of three floats at 0x60D + light offset (light direction)
+Session_80175BB8 Rend_WriteLightAngleAttn  # XF load of three floats at 0x604 + light offset (angle attenuation a0-a2)
+Session_80175BE4 Rend_WriteLightDistAttn  # XF load of three floats at 0x607 + light offset (distance attenuation k0-k2)
+Session_80175C24 Rend_WriteLightColor  # XF load of one word at 0x603 + light offset (light colour)
+Session_80154294 ShadowDepthTest_Enable  # if gShadowDepthTest is clear, sets it and writes BP mask 0x11 / register 0x40 with the test bit set and gShadowDepthWrite in the write bit (pairs with ShadowDepthWrite_Disable)
+Session_80154318 ShadowDepthWrite_Enable  # sets gShadowDepthWrite and, when gShadowDepthTest is set, writes BP mask 0x11 / register 0x40 with test and write bits set
+Session_80044634 Rend_AllocDLBytes  # rounds the size up to 32, refills when sRendDLBytesLeft is too small, then returns sRendDLCursor + sRendDLCapacity and advances both counters
+Session_80158BC4 Rend_EnsureDisplayListRoom  # called by ScreenCapture_SetupGX: if DisplayList_BytesWritten of the current list + size + 0x10C0 passes sRendDLFlushedEnd, calls Rend_NextDisplayList
+Session_800512D0 Conversation_ClearState  # called by GameSessionUpdate: clears gActiveConversation, gConversationStarted, gConversationTextWidget and two neighbouring globals
+Session_800557B4 Mtx43SetIdentity  # stores 1.0 on the diagonal of three rows of three floats and 0.0 elsewhere, including the fourth row
+Session_801609CC EffectHandlePool_Free  # called by EffectItem_Detach on gEffectHandlePool: finds the slot of the handle, bumps its generation by 0x20 and pushes it on the free list at +0x380
+Session_8019552C StridedArray_GetAt  # returns data(+0x10) + index * stride(+8) when 0 <= index < count(+4), else null
+Session_801AA728 UIAnimKey_GetTime  # returns the float at +0; called by UIAnimTrack_FindKeyFrame on each key
+Session_801AA730 UIAnimTrack_SetValue  # called by UIAnimPlayer_SeekTracks: copies four floats to the track value at +0x10 and clears +0x24
+Session_801AA760 UIAnimTrack_GetValue  # called by UIAnimTrack_Evaluate: copies the four floats at +0x10 to the output
+Session_801CB938 Camera_GetCurrent  # returns gCurrentCamera
+Session_801D6780 Camera_RestoreSavedAspect  # tail-calls Camera_SetAspect with the two floats at +8 and +0xC of gSavedAspectPtr
+Session_801F59F0 MoviePacketBuf_First  # called by Movie_ReadPackets: returns the first packet at +0x18 when the used size at +0x10 is beyond it, else null
+Session_801F5B30 MoviePacketBuf_Reset  # called by Movie_PumpPackets and Movie_FlushPackets: used size = 0x18 (header only), first word = 0
+Session_801F5B94 MoviePacketBuf_BytesFree  # returns 0x400 - used size
+Session_801F5BA0 MoviePacketBuf_TakeRest  # returns the address at the used size and sets the used size to 0x400
+Session_801FFC04 Audio_SetMasterVolumeClamped  # clamps the volume between two constants; stores it as pending when the global at 0x805FBAF8 is set, else tail-calls Audio_SetMasterVolume

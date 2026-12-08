@@ -20,7 +20,7 @@ s32    PadButtonReleasedEdge(s32 button);                                    // 
 s32    PadChannelState_Get(s32 chan);                                      // 0x801481FC
 void   Rend_NextDisplayList(void);                                          // 0x8014DE68
 void    fn_80151644(s32 a, s32 b, u8* quad);                        // 0x80151644
-void   fn_80154318(void);                                          // 0x80154318
+void   ShadowDepthWrite_Enable(void);                                          // 0x80154318
 extern "C++" void ShadowDepthWrite_Disable(void);                                          // 0x80154358
 s32    DisplayList_BytesWritten(void* dl);                                      // 0x8015BA30
 s32    Skeleton_FindBoneByHash(u8* p, s32 key);                                // 0x8018BDE0
@@ -589,7 +589,7 @@ void fn_801BF714(u8* node) {
         Rend_NextDisplayList();
         DisplayList_BytesWritten(sRendDLs + sRendCurDL * 0x94);
     }
-    fn_80154318();
+    ShadowDepthWrite_Enable();
     GxBp(0xFE000FE0);
     GxBp(0x410004A0);
     gGXShadowFlags |= 8;

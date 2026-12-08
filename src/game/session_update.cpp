@@ -34,7 +34,7 @@ void   ControllerPrompt_PollConnection(void* s, f32 dt);                    // s
 void   fn_80013F8C(void* p);
 void   CombatContext_Construct(void);  void* fn_8003E39C(void);
 void   Battle_SetupStoredFighters(void* p);  void fn_8003E354(void);
-void   fn_800512D0(void);
+void   Conversation_ClearState(void);
 void   Experiment_Setup(void);  void CurrentExperiment_Release(void);
 void   fn_8010A3B0(void);  void fn_8010A3B4(void);  BOOL fn_8010A3B8(void);
 void   fn_801214E4(void* p);
@@ -48,7 +48,7 @@ void   fn_8013244C(void* world);
 BOOL   fn_80132C50(void* world);                        // still unloading?
 BOOL   PadButtonPressedEdge(s32 button);                         // button pressed
 void   fn_80150148(void);  void fn_801514F0(void);
-void   fn_801542DC(void);  void fn_80154318(void);
+void   fn_801542DC(void);  void ShadowDepthWrite_Enable(void);
 s32   fn_8016195C(void* p, s32 a, s32 b, s32 c);
 void   fn_8016FB20(void* view);  void CameraStack_Pop(void* view);
 void   fn_8018CE64(void* sets, void* a, void* b, void* c);
@@ -188,7 +188,7 @@ static void DrawBlankFrame(void) {
     gGXShadowFlags &= ~0x08;
     SetCopyFilter(0);
     fn_801542DC();
-    fn_80154318();
+    ShadowDepthWrite_Enable();
     GXWriteBP(0xFE000FE0);
     GXWriteBP(0x410004A0);
     MemStats_Reset(gInputLock);
@@ -256,7 +256,7 @@ void GameSessionUpdate(GameSession* s, f32 a, f32 dt) {
     s32 entryState = s->state;
     switch (entryState) {
     case 1:
-        fn_800512D0();
+        Conversation_ClearState();
         fn_8018DEF4(gScreenSets);
         if (s->level == LEVEL_FRONTEND) {
             lbl_805F81B0 = 0;

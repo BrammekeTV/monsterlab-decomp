@@ -14,7 +14,7 @@ s32   World_SegmentQuery(void* world, f32* a, f32* b, f32* hit, void* p, s32 c, 
 void  Fog_EnableOnce(void);                                                    // 0x801514D4
 void  fn_801514F0(void);                                                    // 0x801514F0
 void  RendSetFog(const f32* v, f32 a, f32 b);                              // 0x8015150C
-void  fn_80154294(void);                                                    // 0x80154294
+void  ShadowDepthTest_Enable(void);                                                    // 0x80154294
 void  fn_801542DC(void);                                                    // 0x801542DC
 void  Rend_SetModelMatrix(u8* m);                                                   // 0x80155724
 void  fn_8016E304(void* cam);                                               // 0x8016E304
@@ -292,7 +292,7 @@ void HardwareLights_Reset(u8* arg0) {
     Camera_SetAspect(*(f32*)(fn_801D66B4() + 0x8), 3.0f * scale);
     fn_801719DC(*(void**)(arg0 + 0x48));
     Fog_EnableOnce();
-    fn_80154294();
+    ShadowDepthTest_Enable();
 }
 
 // 0x801E27D0

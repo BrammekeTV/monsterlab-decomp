@@ -102,7 +102,7 @@ u8*  fn_800554D4(u8* mtx);                                            // 0x80055
 
 void fn_800554DC(u8* out, const u8* a, const u8* b);                  // 0x800554DC (matrix multiply)
 
-void fn_800557B4(u8* out);
+void Mtx43SetIdentity(u8* out);
 
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
 
@@ -5220,7 +5220,7 @@ void AiCharacterOrientBoneToTarget(u8* arg0, u8* arg1, f32 dt) {
     Vec3NormalizeInto(&tmp, &b);
     Vec3Copy(&b, &tmp);
     f32 dot = Vec3AngleBetween(&a, &b);
-    fn_800557B4(mAim);
+    Mtx43SetIdentity(mAim);
     if (dot > 0.001f) {
         Vec3 axis;
         fn_8005A244(&axis, &b, &a);

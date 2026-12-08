@@ -2605,7 +2605,7 @@ static const SirField kUiSliderFields[] = {
 #define UI_SLIDER_SIZE 0x34
 
 // A list of the UI code: +0x00 count (fn_8019555C), +0x04 capacity, +0x08 element size and +0x10
-// the elements (fn_8019552C). The widget lists hold pointers.
+// the elements (StridedArray_GetAt). The widget lists hold pointers.
 static const SirField kUiListFields[] = {
     { 0x00, SIR_U32, 3 }, { 0x10, SIR_PTR, 1 },
 };
@@ -2726,7 +2726,7 @@ static SirError UiSlideshowPlan(ImagePlan* plan, const u8* image, u32 imageSize,
 //   selected cell, +0x154 / +0x158 floats, +0x15C / +0x160 the scroll offset, +0x164 a flag (11 words);
 //   +0x170 / +0x174 floats (the fade timer, UIGrid_Update); +0x180 / +0x184 the cell size and the floats up to
 //   +0x1B0 (UIGrid_LayoutCells); +0x1B8 a list with one record of floats per row (0x34 bytes; UIGrid_LayoutCells reads
-//   the first through fn_8019552C).
+//   the first through StridedArray_GetAt).
 // +0x168 and +0x16C hold stray bytes in the file, +0x178..+0x17C are bytes: those are left alone.
 static SirError UiGridFieldsPlan(ImagePlan* plan, const u8* image, u32 imageSize, u32 o) {
     u32 l, d;
@@ -2813,8 +2813,8 @@ static SirError UiWidgetPlan(ImagePlan* plan, const u8* image, u32 imageSize, u3
 //              events, +0x1C flags, +0x20 length, +0x24 start position, +0x28 speed, +0x2C a word
 //   track:     +0x04 a list of keys, +0x08..+0x14 the cursor, copied as words (fn_801AA79C)
 //   events:    +0x04 a list of entries, +0x08..+0x10 copied as words (fn_801AAEE4)
-//   list:      as kUiListFields, with 0x30-byte elements in place (fn_8019552C)
-//   key:       +0x00 time (fn_801AA728), +0x10 four floats (fn_801AA760), +0x20 the curve to the
+//   list:      as kUiListFields, with 0x30-byte elements in place (StridedArray_GetAt)
+//   key:       +0x00 time (UIAnimKey_GetTime), +0x10 four floats (UIAnimTrack_GetValue), +0x20 the curve to the
 //              next key (fn_801AA218)
 //   entry:     +0x00 time, +0x24 kind, +0x10 an action word (kind 1), an event (2) or a sound (3),
 //              which is handed on as a pointer (AnimEntryFire in draft_pz5d.cpp, fn_801AA784)

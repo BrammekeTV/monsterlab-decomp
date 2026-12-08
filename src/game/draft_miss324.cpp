@@ -9,7 +9,7 @@ u64   __shl2i(s32, s32, s32);                                   // 0x8032F9A0
 u64   __shr2u(s32, s32, s32);                                   // 0x8032F9C4
 
 u8*   fn_80208CE8(void);                                        // 0x80208CE8
-void  fn_801FFC04(u8* audio, f32 v);                            // 0x801FFC04
+void  Audio_SetMasterVolumeClamped(u8* audio, f32 v);                            // 0x801FFC04
 s32   Music_StartByName(const char* name, s32 flag);                  // 0x8020AB5C
 void  Audio_FreeSlotByHandle(u8* audio, s32 handle);                       // 0x801FF2A8 (audio voice release)
 void  VoiceUpdateDistanceVolume(u8* voice, u8* arg);                          // 0x8020B1E0
@@ -103,12 +103,12 @@ void AudioUpdate(u8* arg0, f32 farg0, f32 farg1) {
         lbl_805F9974 = t;
         if (t >= 0.0f) {
             gMusicLevelClamped = Clamp01(lbl_805F997C * (t / lbl_805F9970));
-            fn_801FFC04(gAudio, gMusicLevelClamped);
+            Audio_SetMasterVolumeClamped(gAudio, gMusicLevelClamped);
         } else {
             gMusicLoaded = 0;
             Music_StartByName((const char*)gMusicNameBuffer, lbl_805FBBA8);
             gMusicLevelClamped = Clamp01(lbl_805F997C);
-            fn_801FFC04(gAudio, gMusicLevelClamped);
+            Audio_SetMasterVolumeClamped(gAudio, gMusicLevelClamped);
         }
     }
     for (i = 0; i < 0x100; i++) {

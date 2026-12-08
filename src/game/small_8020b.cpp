@@ -23,7 +23,7 @@ void  fn_801FD8EC(u8* audio);                                    // 0x801FD8EC
 void  MusicStream_TickDoneTimer(u8* audio);                                    // 0x801FD904
 s32   Audio_IsSlotActive(u8* audio, s32 id);                            // 0x801FF620 (return type assumed)
 void  Audio_SetSlotCallback(u8* audio, s32 id, u8* cb);                    // 0x801FF6A4
-void  fn_801FFC04(u8* audio, f32 v);                             // 0x801FFC04
+void  Audio_SetMasterVolumeClamped(u8* audio, f32 v);                             // 0x801FFC04
 void  Audio_SetMasterVolumeFraction(u8* audio, f32 v);                             // 0x801FFDB0
 void  Audio_SetVoiceLevelClamped(u8* audio, f32 v);                             // 0x801FFF24
 void  fn_802097E4(f32 f1);                                       // 0x802097E4 (defined in the leaf file)
@@ -124,7 +124,7 @@ void PauseMusic(u32 a0) {
 void SetMusicLevelClamped(f32 v) {
     f32 c = ClampToRange(v);
     gMusicLevelClamped = c;
-    fn_801FFC04(gAudio, c);
+    Audio_SetMasterVolumeClamped(gAudio, c);
 }
 
 // 0x8020B078

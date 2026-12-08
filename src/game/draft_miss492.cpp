@@ -16,7 +16,7 @@ f32 TrackRing_GetTotalLength(u8* a);                                    // 0x800
 
 void fn_801F5E50(u8* out, f32 dz);                        // 0x801F5E50
 
-u8*  fn_8019552C(u8* list, s32 index);                     // 0x8019552C
+u8*  StridedArray_GetAt(u8* list, s32 index);                     // 0x8019552C
 s32 fn_8022E438(u8* a);                                   // 0x8022E438
 
 void* memset(void* p, int c, unsigned long n);
@@ -52,7 +52,7 @@ s32 fn_801A51FC(u8* arg0) {
     n = 0;
     count = *(s32*)(arg0 + 0x13C) * *(s32*)(arg0 + 0x140);
     for (i = 0; i < count; i++) {
-        ent = fn_8019552C(*(u8**)(arg0 + 0x1BC), i);
+        ent = StridedArray_GetAt(*(u8**)(arg0 + 0x1BC), i);
         v = (ent != NULL) ? *(s32*)ent : 0;
         if (v != 0) {
             n += 2;

@@ -264,7 +264,7 @@ void Rend_ClearShadowMaskBit(s32 idx) {
 // 0x801494B4
 // Sends a fixed block of GX command words: a 0x10 header, two halfwords, then three rows of
 // 1.0f and four zero words, followed by a final 1.0f and a zero word.
-void fn_801494B4(void) {
+void Rend_LoadIdentityPostTexMtx(void) {
     GXWGFifo._u8 = 0x10;
     GXWGFifo._u16 = 0xb;
     GXWGFifo._u16 = 0x500;
@@ -285,7 +285,7 @@ void fn_801494B4(void) {
 // 0x8014950C
 // Writes a two-word BP-style register update (0xFE000090 header) with the fields a and b packed into the
 // second word.
-void fn_8014950C(s32 a, s32 b) {
+void Rend_SetTex0Filter(s32 a, s32 b) {
     GXWGFifo._u8 = 0x61;
     GXWGFifo._u32 = 0xFE000090;
     GXWGFifo._u8 = 0x61;

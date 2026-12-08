@@ -2764,7 +2764,7 @@ static void LevelSelfTest(void) {
         CHECK(*(const s32*)(sh + SET + 4) == 480 && *(const s32*)(sh + SET + 8) == 0x38 && *(const u8**)(sh + SET + 0x10) == sh + DRAW);
         CHECK(*(const s32*)(sh + WIDGET + 0x13C) == 1 && **(const u8***)(sh + WIDGET + 0x140) == sh + CHILD && *(const s32*)(sh + WIDGET + 0x14C) == -1);
         // The animation, as fn_80198F1C finds it and UIAnimPlayer_CopyFrom / fn_801AA79C / fn_801AAEE4 copy it;
-        // keys as fn_801AA728 / fn_801AA760 / fn_801AA218 read them, the entry as AnimEntryFire does.
+        // keys as UIAnimKey_GetTime / UIAnimTrack_GetValue / fn_801AA218 read them, the entry as AnimEntryFire does.
         const u8* anim = *(const u8**)(*(const u8**)*(const u8**)(sh + SET + 0x20) + 4);
         CHECK(anim == sh + ANIM && *(const u8**)(anim + 4) == NULL && *(const u8**)(anim + 0xC) == sh + TRACK && *(const u8**)(anim + 0x18) == sh + EVENTS);
         CHECK(*(const u32*)(anim + 0x1C) == 1 && *(const f32*)(anim + 0x20) == 1.0f && *(const f32*)(anim + 0x28) == 0.5f && *(const u32*)(anim + 0x2C) == 0x5E6664D7);
@@ -2778,7 +2778,7 @@ static void LevelSelfTest(void) {
         CHECK(*(const s32*)(entry + 0x24) == 3 && *(const u8**)(entry + 0x10) == sh + SOUND);
         const u8* ev = *(const u8**)(child + 4);
         CHECK(ev == sh + EVENT && *(const u8**)ev == NULL && *(const u32*)(ev + 4) == 0x705598E1 && *(const u32*)(ev + 8) == 0x17140061);
-        // The child's kind, as UIScreen_FixupNode reads it, and its list as fn_8019555C / fn_8019552C do.
+        // The child's kind, as UIScreen_FixupNode reads it, and its list as fn_8019555C / StridedArray_GetAt do.
         const u8* uiList = *(const u8**)(child + 0x15C);
         CHECK(*(const u32*)(child + 0x60) == 3 && *(const s32*)(child + 0x13C) == 1 && uiList == sh + LIST);
         CHECK(*(const s32*)uiList == 1 && *(const s32*)(uiList + 4) == 2 && *(const s32*)(uiList + 8) == 4 && uiList[0xC] == 0x7F);

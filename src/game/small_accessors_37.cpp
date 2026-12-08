@@ -71,7 +71,7 @@ extern "C" u8* fn_80051EFC(void) { return fn_8022E3DC(gSaveSystem); }
 extern "C" u8* fn_8016E2FC(void) { return fn_80142500(gStatsTimer); }
 
 // 0x801D6780
-extern "C" void fn_801D6780(void) {
+extern "C" void Camera_RestoreSavedAspect(void) {
     u8* p = gSavedAspectPtr;
     Camera_SetAspect(*(f32*)(p + 8), *(f32*)(p + 12));
 }

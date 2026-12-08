@@ -32,11 +32,11 @@ void  fn_80082F20(u8* a3, u8* a4);           // 0x80082F20 (copies a Vec3)
 u32  fn_8010A9F4(u8* p, s32 mask);          // 0x8010A9F4 (leaf: p[0] & mask != 0)
 void GX_DisableCopyFilter(void);                     // 0x8010AB3C
 void GX_EnableCopyFilter(void);                     // 0x8010AB70
-void fn_80154318(void);                     // 0x80154318
+void ShadowDepthWrite_Enable(void);                     // 0x80154318
 extern "C++" void ShadowDepthWrite_Disable(void);                     // 0x80154358
 void fn_8016F6F0(u8* out, u8* p);           // 0x8016F6F0 (leaf)
 u32  fn_80174A60(s32 base, s32 i);          // 0x80174A60 (leaf: base + i*12 + 0x120)
-s32  fn_801CB938(void);                     // 0x801CB938 (leaf)
+s32  Camera_GetCurrent(void);                     // 0x801CB938 (leaf)
 u32  fn_801CB95C(s32 base, s32 i);          // 0x801CB95C (leaf: base + i*16 + 0xC0)
 u32  fn_801CB96C(u8* list);                 // 0x801CB96C (leaf)
 void Entity_TestCameraPlanes(u8* e);                    // 0x801CB988
@@ -51,9 +51,9 @@ void fn_801CAD80(void* recs, s32 count);    // 0x801CAD80
 s32  fn_801CC928(u8* e);                    // 0x801CC928
 s32  fn_801CD044(u8* e, u8* ref, f32 v);    // 0x801CD044
 u8*  fn_801D6D78(void);                     // 0x801D6D78 (camera record: axes at +0/+0xC/+0x18, position at +0x24)
-u8*   fn_8019552C(u8* list, s32 index);      // 0x8019552C (leaf)
+u8*   StridedArray_GetAt(u8* list, s32 index);      // 0x8019552C (leaf)
 s32  fn_8019555C(u8* list);                 // 0x8019555C (leaf)
-f32  fn_801AA728(u8* entry);                // 0x801AA728 (leaf)
+f32  UIAnimKey_GetTime(u8* entry);                // 0x801AA728 (leaf)
 s32  fn_801AA784(u8* entry);                // 0x801AA784 (leaf)
 s32  fn_801AA78C(u8* entry);                // 0x801AA78C (leaf)
 s32  fn_801AA794(u8* entry);                // 0x801AA794 (leaf)
@@ -468,7 +468,7 @@ void AiSelection_PrepareTables(u8* obj) {
 }
 
 static inline u8* ListEntry(u8* list, s32 i) {
-    return fn_8019552C(list, i);
+    return StridedArray_GetAt(list, i);
 }
 
 // Fires the event stored in an anim-list entry, by its kind (+0x24): 1 triggers an action if the
@@ -508,7 +508,7 @@ static void AnimEntryFire(u8* self, u8* e) {
 // Advances an anim-track player from oldPos to newPos (rev = playing backwards): first the entries
 // passed when the position wrapped (current index +8 .. end, or down to 0 when reversed; the entry
 // at the current index is fired each time, as in the original), then every following entry whose
-// time (fn_801AA728) lies up to newPos (down to it when reversed), moving the index (+8; -2 = none).
+// time (UIAnimKey_GetTime) lies up to newPos (down to it when reversed), moving the index (+8; -2 = none).
 s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev) {
     if (*(s32*)(self + 0x8) <= -1) fn_801AB3DC(self, oldPos, loop, rev);
     s32 n = fn_8019555C(*(u8**)(self + 0x4));
@@ -535,7 +535,7 @@ s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev) {
     u8* e = (cur == -2) ? NULL : ListEntry(*(u8**)(self + 0x4), cur);
     while (e != NULL) {
         if (rev == 0) {
-            if (!(fn_801AA728(e) <= newPos)) { e = NULL; continue; }
+            if (!(UIAnimKey_GetTime(e) <= newPos)) { e = NULL; continue; }
             AnimEntryFire(self, e);
             s32 next = *(s32*)(self + 0x8) + 1;
             *(s32*)(self + 0x8) = next;
@@ -546,7 +546,7 @@ s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev) {
                 e = NULL;
             }
         } else {
-            if (!(fn_801AA728(e) >= newPos)) { e = NULL; continue; }
+            if (!(UIAnimKey_GetTime(e) >= newPos)) { e = NULL; continue; }
             AnimEntryFire(self, e);
             s32 next = *(s32*)(self + 0x8) - 1;
             *(s32*)(self + 0x8) = next;
@@ -570,7 +570,7 @@ s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev) {
 // otherwise by distance thresholds). Finally adds the counters at +0/+4/+8 to the running totals.
 void fn_801CB414(u8* arg0, s32 arg1) {
     u8* cache = lbl_80478570;
-    if (fn_801CB938() == 0) return;
+    if (Camera_GetCurrent() == 0) return;
     if (*(s32*)(arg0 + 0x18) == 0) return;
     if (lbl_805F98A0 != lbl_805F95D8 || lbl_805F95D4 != 0) lbl_805F95D8 = lbl_805F98A0;
 
@@ -590,7 +590,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
 
     u8* recs = (u8*)MemAllocDefault((u32)(*(s32*)(arg0 + 0x4) << 4));
     s32 count = 0;
-    s32 base = fn_801CB938();
+    s32 base = Camera_GetCurrent();
     u8* ref = (u8*)(uintptr_t)fn_801CB95C(base, 1);
     u8* rec = recs;
     u8* ent = (u8*)(uintptr_t)fn_801CB96C(*(u8**)(arg0 + 0x18));
@@ -676,7 +676,7 @@ void fn_801CB414(u8* arg0, s32 arg1) {
         }
     }
     BufferFree(recs);
-    fn_80154318();
+    ShadowDepthWrite_Enable();
     GX_EnableCopyFilter();
     if (first != 0) {
         lbl_805FB720 = 0;

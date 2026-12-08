@@ -49,7 +49,7 @@ extern "C" s32 fn_80156A80(void) { return gViewportWidth; }
 extern "C" s32 fn_80156A88(void) { return gViewportHeight; }
 
 // 0x801CB938
-extern "C" s32 fn_801CB938(void) { return *(s32*)&gCurrentCamera; }
+extern "C" s32 Camera_GetCurrent(void) { return *(s32*)&gCurrentCamera; }
 
 // 0x80208CE8
 extern "C" u8* fn_80208CE8(void) { return *(u8**)lbl_805FBBA0; }

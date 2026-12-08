@@ -55,7 +55,7 @@ void QuatMultiply(f32* out, f32* a, f32* b);                           // 0x8005
 void QuatNormalize(f32* q);                                             // 0x8005484C
 void fn_80054AC0(u8* obj, const Vec3* v);                             // 0x80054AC0
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                   // 0x80055828
-void Session_800557B4(u8* out);                                            // 0x800557B4
+void Mtx43SetIdentity(u8* out);                                            // 0x800557B4
 void Rend_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);                     // 0x800359F4
 u8* Entity_Dynamic_Construct(u8* p, s32 type, u8* rec, s32 reset);                                               // 0x8005CA88
 u8* Entity_Enemy_Construct(u8* p, s32 a, void* b, s32 c);                        // 0x8005CC30

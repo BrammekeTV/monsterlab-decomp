@@ -158,7 +158,7 @@ extern "C" s32 fn_80058C00(f32 f1) {
 }
 
 // 0x800512D0
-extern "C" void fn_800512D0(void) {
+extern "C" void Conversation_ClearState(void) {
     if (*(s32*)&gActiveConversation != 0) *(s32*)&gActiveConversation = 0;
     gConversationStarted = 0;
     lbl_805FB0E1 = 0;

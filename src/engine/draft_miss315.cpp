@@ -25,13 +25,13 @@ void  Vec3NormalizeTo(Vec3* out, const Vec3* v);                // 0x80055D9C
 void  Vec3SetUnitZ(Vec3* v);                                    // 0x800549A8
 void  ZoneLog(void* loader, const char* fmt, ...);              // 0x801D7340
 void  fn_800359F4(u8* a3, f32 f1, f32 f2, f32 f3);              // 0x800359F4
-u8*   fn_80044634(s32 n);                                       // 0x80044634
+u8*   Rend_AllocDLBytes(s32 n);                                       // 0x80044634
 void  fn_800446BC(void* cam, s32 v);                            // 0x800446BC
 void  fn_80052638(void);                                     // 0x80052638 (empty leaf; the caller passes the vector)
 void  fn_800526D0(u8* out);                                     // 0x800526D0 (matrix identity)
 void  Mtx34Copy(u8* dst, const u8* src);                      // 0x8005535C
 u8*   fn_800554D4(u8* mtx);                                     // 0x800554D4
-void  fn_800557B4(u8* out);                                     // 0x800557B4
+void  Mtx43SetIdentity(u8* out);                                     // 0x800557B4
 void  fn_8007FD98(u8* mtx, u8* node);                           // 0x8007FD98
 void  fn_800C09C0(Vec3* out);                                   // 0x800C09C0
 void  Vec3Cross(Vec3* out, const Vec3* a, const Vec3* b);     // 0x800C11A4 (cross product)
@@ -42,7 +42,7 @@ void  Rend_NextDisplayList(void);                                        // 0x80
 void  fn_8014E3EC(s32 n);                                       // 0x8014E3EC
 void   fn_80152620(s32 a, s32 b, u8* quad);                      // 0x80152620
 void   fn_80151644(s32 a, s32 b, u8* quad);                      // 0x80151644
-void  fn_80154318(void);                                        // 0x80154318
+void  ShadowDepthWrite_Enable(void);                                        // 0x80154318
 void  Rend_SetModelMatrix(u8* m);                                       // 0x80155724
 s32   DisplayList_BytesWritten(void* p);                                     // 0x8015BA30
 u8*   fn_8016EB20(u8* m);                                       // 0x8016EB20 (returns its argument)
@@ -53,7 +53,7 @@ void* MemAllocCounted(s32 n);                                       // 0x801D40E
 void   fn_801D7900(u8* a3, u8* a4);                              // 0x801D7900
 void  Mat33_ScaleRows(f32* m, f32* v);                              // 0x801D7E9C
 void  Beam_BuildRingVerts(void);                                        // 0x801D8090
-s32   fn_801CB938(void);                                        // 0x801CB938
+s32   Camera_GetCurrent(void);                                        // 0x801CB938
 void  fn_801E29D4(u8* p);                                       // 0x801E29D4
 u8*   AsyncFile_AllocRecord(u8* pool);                                    // 0x801E4B98
 s32   AsyncFile_QueueOpen(u8* pool, u8* rec, const char* name, const char* mode); // 0x801E4BE4
@@ -185,13 +185,13 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     u8   sp98[12];
     Vec3 tmp;
 
-    if (fn_801CB938() == 0) return;
+    if (Camera_GetCurrent() == 0) return;
 
     fn_800526D0(sp108);
     fn_80052638();
     fn_800359F4(sp98, farg1, farg1, farg0);
     Vec3Copy(&spC8, (Vec3*)sp98);
-    fn_800557B4(spD8);
+    Mtx43SetIdentity(spD8);
     Mtx34Copy(sp108, spD8);
     fn_80052638();
     fn_80052638();
@@ -250,14 +250,14 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
     fn_800446BC(arg0, 0);
     GX_DisableCopyFilter();
     ShadowDepthWrite_Disable();
-    u8* quads = fn_80044634(0x220);
+    u8* quads = Rend_AllocDLBytes(0x220);
     memcpy(quads, gBeamRingVerts, 0x220);
     Rend_SetModelMatrix(sp108);
     if (arg4 != 0) {
         fn_80152620(0x98, 0x22, quads);
     } else {
         fn_80152620(0xB0, 0x22, quads);
-        u8* half = fn_80044634(0x220);
+        u8* half = Rend_AllocDLBytes(0x220);
         u8* d = half;
         s32 off = 0;
         for (s32 i = 0; i < 0x10; i++) {
@@ -270,7 +270,7 @@ void Beam_Draw(u8* arg0, u8* arg1, u8* arg2, u32 arg3, s32 arg4, f32 farg0, f32 
         fn_80152620(0xB0, 0x10, half + 0x100);
     }
     GX_EnableCopyFilter();
-    fn_80154318();
+    ShadowDepthWrite_Enable();
 }
 
 // 0x801E2BB4

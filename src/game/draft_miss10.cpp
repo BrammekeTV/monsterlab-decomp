@@ -5,7 +5,7 @@
 
 extern "C" {
 
-void        fn_801609CC(u8* p, s32 h);                                          // 0x801609CC
+void        EffectHandlePool_Free(u8* p, s32 h);                                          // 0x801609CC
 
 s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
 
@@ -170,7 +170,7 @@ void EffectItem_Detach(u8* item, u8* mgr) {
         }
     }
     if (*(s32*)(item + 0x78) != 0) {
-        fn_801609CC((u8*)&gEffectHandlePool, *(s32*)(item + 0x78));
+        EffectHandlePool_Free((u8*)&gEffectHandlePool, *(s32*)(item + 0x78));
         *(s32*)(item + 0x78) = 0;
     }
 }

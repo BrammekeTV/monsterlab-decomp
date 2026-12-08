@@ -26,7 +26,7 @@ extern "C++" void* gScreenSets;                  // 0x805FB654
 
 extern const char gUIStringBlock[];          // 0x80381868 (string block)
 
-void  fn_801AA760(u8* out, u8* key);                     // 0x801AA760 (leaf)
+void  UIAnimTrack_GetValue(u8* out, u8* key);                     // 0x801AA760 (leaf)
 
 extern const char lbl_80383850[];                        // 0x80383850 (string)
 
@@ -336,9 +336,9 @@ extern const char lbl_80383820[];   // 0x80383820 (debug string)
 extern "C" {
 s32     fn_8019555C(u8* list);                                  // 0x8019555C (leaf)
 
-u8*      fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf)
+u8*      StridedArray_GetAt(u8* list, s32 index);                       // 0x8019552C (leaf)
 
-f32     fn_801AA728(u8* entry);                                 // 0x801AA728 (leaf)
+f32     UIAnimKey_GetTime(u8* entry);                                 // 0x801AA728 (leaf)
 
 extern u32 gInvalidRequestHandle;            // 0x805F9690 (invalid-handle sentinel)
 
@@ -1931,9 +1931,9 @@ u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0) {
     u8* entry = NULL;
     s32 i = 0;
     while (i < count) {
-        entry = fn_8019552C(*(u8**)(arg0 + 0x4), i);
-        if (farg0 == fn_801AA728(entry)) break;
-        if (fn_801AA728(entry) > farg0) {
+        entry = StridedArray_GetAt(*(u8**)(arg0 + 0x4), i);
+        if (farg0 == UIAnimKey_GetTime(entry)) break;
+        if (UIAnimKey_GetTime(entry) > farg0) {
             entry = NULL;
             break;
         }
@@ -1951,7 +1951,7 @@ s32 UIAnimTrack_Evaluate(u8* p, f32 pos) {
     if (*(u8**)(p + 0x10) != NULL) {
         UIKeyFrame_Interpolate((u8*)v, *(u8**)(p + 0xC), *(u8**)(p + 0x10), NULL, pos);
     } else {
-        fn_801AA760((u8*)v, *(u8**)(p + 0xC));
+        UIAnimTrack_GetValue((u8*)v, *(u8**)(p + 0xC));
     }
     u8* dst = *(u8**)(p + 0x18);
     switch (*(s32*)(p + 0x14)) {
@@ -2687,15 +2687,15 @@ typedef void (*VFnP)(void*, void*);
 extern "C" {
 void   Fog_EnableOnce(void);                                  // 0x801514D4
 
-void   fn_80154294(void);                                        // 0x80154294
+void   ShadowDepthTest_Enable(void);                                        // 0x80154294
 
-void   fn_80154318(void);                                        // 0x80154318
+void   ShadowDepthWrite_Enable(void);                                        // 0x80154318
 
 void*  UIAnim_FindByName(void* set, u32 hash);                         // 0x80198F1C
 
 s32 UIElement_AttachAnimPlayer(u8* arg0, u8* arg1, s32 arg2);             // 0x8019BBA4
 
-void   fn_801D6780(void);                                        // 0x801D6780
+void   Camera_RestoreSavedAspect(void);                                        // 0x801D6780
 
 extern const char lbl_80382AB4[];     // 0x80382AB4 (log string)
 
@@ -2824,15 +2824,15 @@ extern "C" {
 void UIView_BeginFrame(u8* arg0) {
     if (gViewMatrixMode != 1) {
         gViewMatrixMode = 1;
-        fn_801D6780();
+        Camera_RestoreSavedAspect();
         *(s32*)((u8*)gMainView + 0x188) = 1;
         Fog_EnableOnce();
         f32 m[3][4];
         u8* cam = *(u8**)(gScriptCtx + 4);
         (*(VFnP*)(*(u8**)cam + 0x38))(cam, m);
         CameraSetMatrix(gCamera, m);
-        fn_80154294();
-        fn_80154318();
+        ShadowDepthTest_Enable();
+        ShadowDepthWrite_Enable();
         gGXShadowFlags |= 8;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE00C000u;

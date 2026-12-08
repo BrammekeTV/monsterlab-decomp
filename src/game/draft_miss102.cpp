@@ -33,7 +33,7 @@ u32 StringHash(const char* s);                                  // 0x801EB704
 void fn_801F3BB8(void);                                         // 0x801F3BB8
 void fn_801F5E48(void* a, s32 b);                               // 0x801F5E48
 void fn_801F5E4C(void* a, s32 b);                               // 0x801F5E4C
-void fn_801F5B30(u8* slot);                                     // 0x801F5B30
+void MoviePacketBuf_Reset(u8* slot);                                     // 0x801F5B30
 }
 
 extern u8 gPacketRing[];                                       // 0x804DD568 (ring: +0 flag, +8 head, +0xC tail, +0x10 cap, +0x14 base, 0x400-byte slots)
@@ -149,7 +149,7 @@ void Movie_PumpPackets(void) {
     }
     lbl_805FB95C = slot;
     if (slot != NULL) {
-        fn_801F5B30(slot);
+        MoviePacketBuf_Reset(slot);
         *(s32*)(lbl_805FB95C + 4) = lbl_805F97F8;
         *(s32*)(lbl_805FB95C + 0x14) = lbl_805FB9AC;
     }

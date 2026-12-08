@@ -38,7 +38,7 @@ s32 fn_801AA79C(u8* dst, u8* src);                    // 0x801AA79C
 
 u8* UIAnimTrack_FindKeyFrame(u8* arg0, s32 a4, f32 farg0);                                     // 0x801AA898
 
-s32    fn_801AA730(u8* dst, u8* src);                          // 0x801AA730
+s32    UIAnimTrack_SetValue(u8* dst, u8* src);                          // 0x801AA730
 }
 
 extern f32 lbl_805FFA98;  // 0x805FFA98 (float constant passed to UIAnimTrack_FindKeyFrame)
@@ -119,7 +119,7 @@ s32 UIAnimPlayer_BindTracks(u8* arg0, u8* arg1) {
 
 // 0x801AB950
 // Five UI animation slots: for each slot with a non-zero word, look up the matching
-// animation track (offsets 0x68/0x74/0x80/0x90/0x9C of arg1) and feed it to fn_801AA730.
+// animation track (offsets 0x68/0x74/0x80/0x90/0x9C of arg1) and feed it to UIAnimTrack_SetValue.
 void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
     for (s32 i = 0; i < 5; i++) {
         if (*(s32*)(arg0 + i * 4 + 4) != 0) {
@@ -147,7 +147,7 @@ void UIAnimPlayer_SeekTracks(u8* arg0, u8* arg1) {
                 break;
             }
             if (temp != NULL) {
-                fn_801AA730(temp, dst);
+                UIAnimTrack_SetValue(temp, dst);
             }
         }
     }

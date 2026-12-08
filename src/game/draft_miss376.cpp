@@ -22,45 +22,45 @@ f32  Vec3GetZ(const Vec3* v);
 void Vec3MulScalar(Vec3* out, const Vec3* v, const f32* s);       // 0x80053224
 void Vec3NormalizeTo(Vec3* out, const Vec3* v);                   // 0x80055D9C
 void fn_800359F4(Vec3* out, f32 x, f32 y, f32 z);                 // 0x800359F4
-s32  fn_80044694(void);                                           // 0x80044694
-u32  fn_80044C0C(void);                                           // 0x80044C0C
+s32  Rend_DisableBlend(void);                                           // 0x80044694
+u32  Rend_EnableBlend(void);                                           // 0x80044C0C
 void fn_80052638(void);                                        // 0x80052638
 void fn_8005263C(Quat* q);                                        // 0x8005263C
-void fn_8010AAE0(void);                                           // 0x8010AAE0
-void fn_8010AB0C(s32 a, s32 b);                                   // 0x8010AB0C
+void Rend_SetBlendSrcAlphaInvSrcAlpha(void);                                           // 0x8010AAE0
+void Rend_SetTex0Wrap(s32 a, s32 b);                                   // 0x8010AB0C
 void GX_EnableCopyFilter(void);                                           // 0x8010AB70
 void fn_801458B0(Quat* quat, const Vec3* a, const Vec3* b);       // 0x801458B0
 void fn_80146180(void* quat, const Vec3* axis, f32 angle);        // 0x80146180
-void fn_80148770(s32 n);                                          // 0x80148770
+void Rend_SetDepthFunc(s32 n);                                          // 0x80148770
 void Vec4SetOnes(f32* out);                                       // 0x8014879C
 void Vec4SetZero(f32* out);                                       // 0x801487B4
 void fn_801487CC(const f32* a, const f32* b, const f32* c, const f32* d);  // 0x801487CC
 void GX_SetClearColor(const f32* v);                                   // 0x80148D94
-void fn_801494B4(void);                                           // 0x801494B4
-void fn_8014950C(s32 a, s32 b);                                   // 0x8014950C
+void Rend_LoadIdentityPostTexMtx(void);                                           // 0x801494B4
+void Rend_SetTex0Filter(s32 a, s32 b);                                   // 0x8014950C
 void GX_SetShadowFlag4(void);                                           // 0x80149540
 void GX_ResendVertexDesc(void);                                           // 0x80149594
-void fn_8014970C(s32 a, s32 b);                                   // 0x8014970C
+void Rend_SetAlphaTest(s32 a, s32 b);                                   // 0x8014970C
 void GX_SetCopyFilter(s32 a);                                          // 0x80149744
-void fn_80149780(void);                                           // 0x80149780
+void Rend_EnableColorAlphaWrite(void);                                           // 0x80149780
 void Rend_NextDisplayList(void);                                           // 0x8014DE68
 void fn_8015428C(s32 a);                                          // 0x8015428C
-void fn_80154318(void);                                           // 0x80154318
-void fn_80158BC4(s32 extra);                                      // 0x80158BC4
+void ShadowDepthWrite_Enable(void);                                           // 0x80154318
+void Rend_EnsureDisplayListRoom(s32 extra);                                      // 0x80158BC4
 void GX_SendVertexDescOnce(void);                                           // 0x801590A0
 s32  DisplayList_BytesWritten(void* p);                                        // 0x8015BA30
 void SgNode_UpdateWorldTransform(u8* p);                                          // 0x80171ABC
 void GX_ClearShadowFlag4(void);                                           // 0x80174A80
-void fn_801759A8(void);                                           // 0x801759A8
-void fn_801759D0(void);                                           // 0x801759D0
+void Rend_DisableColorAlphaWrite(void);                                           // 0x801759A8
+void Rend_DisableChanLighting(void);                                           // 0x801759D0
 void GX_LoadLightDirection(s32 a, const Vec3* v);                           // 0x80175A0C
 s32  fn_801758B0(const f32* color);                               // 0x801758B0 (packs an RGBA colour)
-void fn_80175B60(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B60
-void fn_80175B8C(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B8C
-void fn_80175BB8(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175BB8
-void fn_80175BE4(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175BE4
+void Rend_WriteLightPos(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B60
+void Rend_WriteLightDir(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175B8C
+void Rend_WriteLightAngleAttn(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175BB8
+void Rend_WriteLightDistAttn(void* obj, s32 slot, f32 x, f32 y, f32 z);       // 0x80175BE4
 void fn_80175C10(f32* out, f32 a, f32 b, f32 c, f32 d);           // 0x80175C10
-void fn_80175C24(void* obj, s32 slot, s32 color);                 // 0x80175C24
+void Rend_WriteLightColor(void* obj, s32 slot, s32 color);                 // 0x80175C24
 void* fn_80183F64(u8* p);                                         // 0x80183F64
 
 extern u8  lbl_80412B20[];     // 0x80412B20 (static record)
@@ -101,10 +101,10 @@ static void SetLightSlot(s32 slot, const Vec3* pos) {
     f32 z = Vec3GetZ(pos);
     f32 y = Vec3GetY(pos);
     f32 x = Vec3GetX(pos);
-    fn_80175B60(lbl_805FB598, slot, x, y, z);
-    fn_80175B8C(lbl_805FB598, slot, 0.0f, 0.0f, 1.0f);
-    fn_80175BB8(lbl_805FB598, slot, 1.0f, 0.0f, 0.0f);
-    fn_80175BE4(lbl_805FB598, slot, 1.0f, 0.0f, 0.0f);
+    Rend_WriteLightPos(lbl_805FB598, slot, x, y, z);
+    Rend_WriteLightDir(lbl_805FB598, slot, 0.0f, 0.0f, 1.0f);
+    Rend_WriteLightAngleAttn(lbl_805FB598, slot, 1.0f, 0.0f, 0.0f);
+    Rend_WriteLightDistAttn(lbl_805FB598, slot, 1.0f, 0.0f, 0.0f);
 }
 
 // Light slot from a fixed direction: normalise it, push it far away (1e19) and set the slot.
@@ -116,7 +116,7 @@ static void SetDirLight(s32 slot, const Vec3* dir, Vec3* cur, s32 color) {
     Vec3MulScalar(&v, &n, &scale);
     Vec3Copy(cur, &v);
     SetLightSlot(slot, cur);
-    fn_80175C24(lbl_805FB598, slot, color);
+    Rend_WriteLightColor(lbl_805FB598, slot, color);
 }
 
 // Reciprocal square root, refined like the frsqrte + Newton steps in the original.
@@ -134,27 +134,27 @@ void fn_8017514C(s32 mode) {
     Quat q;                          // 0x1D0
     f32 camA[4], camB[4], camC[4], camD[4];
 
-    fn_80158BC4(0x294);
+    Rend_EnsureDisplayListRoom(0x294);
     lbl_805F9330 = mode;
-    fn_80148770(3);
-    fn_801494B4();
-    fn_8014950C(1, 1);
-    fn_8010AB0C(1, 1);
+    Rend_SetDepthFunc(3);
+    Rend_LoadIdentityPostTexMtx();
+    Rend_SetTex0Filter(1, 1);
+    Rend_SetTex0Wrap(1, 1);
     GX_EnableCopyFilter();
-    fn_80154318();
+    ShadowDepthWrite_Enable();
     GX_SetCopyFilter(2);
-    fn_8014970C(6, 8);
-    fn_8010AAE0();
+    Rend_SetAlphaTest(6, 8);
+    Rend_SetBlendSrcAlphaInvSrcAlpha();
     switch (mode) {
     case 0:
         GX_ResendVertexDesc();
         Vec4SetZero(camA);
         GX_SetClearColor(camA);
         fn_8015428C(0);
-        fn_801759A8();
+        Rend_DisableColorAlphaWrite();
         GX_ClearShadowFlag4();
-        fn_80044694();
-        fn_801759D0();
+        Rend_DisableBlend();
+        Rend_DisableChanLighting();
         break;
     case 1:
         GX_SendVertexDescOnce();
@@ -164,9 +164,9 @@ void fn_8017514C(s32 mode) {
         Vec4SetOnes(camA);
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
-        fn_80149780();
+        Rend_EnableColorAlphaWrite();
         GX_ClearShadowFlag4();
-        fn_80044694();
+        Rend_DisableBlend();
         break;
     case 2:
         GX_SendVertexDescOnce();
@@ -176,9 +176,9 @@ void fn_8017514C(s32 mode) {
         Vec4SetOnes(camA);
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
-        fn_80149780();
+        Rend_EnableColorAlphaWrite();
         GX_SetShadowFlag4();
-        fn_80044694();
+        Rend_DisableBlend();
         break;
     case 3:
         GX_SendVertexDescOnce();
@@ -188,9 +188,9 @@ void fn_8017514C(s32 mode) {
         Vec4SetOnes(camA);
         fn_801487CC(camA, camB, camC, camD);
         fn_8015428C(1);
-        fn_80149780();
+        Rend_EnableColorAlphaWrite();
         GX_SetShadowFlag4();
-        fn_80044C0C();
+        Rend_EnableBlend();
         break;
     }
     fn_800359F4(&dir0, 1.0f, -1.0f, 6.0f);
@@ -232,7 +232,7 @@ void fn_8017514C(s32 mode) {
     PadButtonHeld(0x1085);
     f32 col[4];
     fn_80175C10(col, 1.0f, 1.0f, 1.0f, 0.0f);
-    fn_80175C24(lbl_805FB598, 0x40, fn_801758B0(col));
+    Rend_WriteLightColor(lbl_805FB598, 0x40, fn_801758B0(col));
 
     fn_80175C10(col, 0.25f, 0.25f, 0.25f, 0.0f);
     s32 color1 = fn_801758B0(col);
@@ -244,11 +244,11 @@ void fn_8017514C(s32 mode) {
 
     fn_80175C10(col, 1.0f, 1.0f, 1.0f, 1.0f);
     s32 color3 = fn_801758B0(col);
-    fn_80175B60(lbl_805FB598, 0x70, 0.0f, 0.0f, 0.0f);
-    fn_80175B8C(lbl_805FB598, 0x70, 0.0f, 0.0f, 1.0f);
-    fn_80175BB8(lbl_805FB598, 0x70, 1.0f, 0.0f, 0.0f);
-    fn_80175BE4(lbl_805FB598, 0x70, 1.0f, 0.0f, 0.0f);
-    fn_80175C24(lbl_805FB598, 0x70, color3);
+    Rend_WriteLightPos(lbl_805FB598, 0x70, 0.0f, 0.0f, 0.0f);
+    Rend_WriteLightDir(lbl_805FB598, 0x70, 0.0f, 0.0f, 1.0f);
+    Rend_WriteLightAngleAttn(lbl_805FB598, 0x70, 1.0f, 0.0f, 0.0f);
+    Rend_WriteLightDistAttn(lbl_805FB598, 0x70, 1.0f, 0.0f, 0.0f);
+    Rend_WriteLightColor(lbl_805FB598, 0x70, color3);
 }
 
 // 0x80175C48
@@ -326,7 +326,7 @@ void fn_80175C48(void) {
     }
     GxBpWrite(0xFE000FE0);
     GxBpWrite(0x410004A0);
-    fn_80154318();
+    ShadowDepthWrite_Enable();
     gGXCopyFilter = 2;
     if (gGXShadowFlags & 8) {
         GxBpWrite(0xFE00C000);

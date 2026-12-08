@@ -11,7 +11,7 @@ BOOL UIInput_Pressed(void* obj, u32 mask);   // 0x801982A8 (C++ linkage)
 BOOL UIInput_Repeated(void* obj, u32 mask);   // 0x801982E4 (C++ linkage)
 
 extern "C" {
-u8*    fn_8019552C(u8* list, s32 index);                       // 0x8019552C (leaf; returns a slot pointer)
+u8*    StridedArray_GetAt(u8* list, s32 index);                       // 0x8019552C (leaf; returns a slot pointer)
 
 s32   fn_8019555C(u8* list);                                  // 0x8019555C (leaf; element count)
 
@@ -38,8 +38,8 @@ extern "C" {
 void UIActivationGrid_SetIndex(u8* arg0, s32 arg1);  // 0x8019A9EC
 }
 
-// Slot pointer returned by fn_8019552C (declared u32 by the other files; pointer-sized here).
-static inline u8** Slot(u8* list, s32 index) { return (u8**)fn_8019552C(list, index); }
+// Slot pointer returned by StridedArray_GetAt (declared u32 by the other files; pointer-sized here).
+static inline u8** Slot(u8* list, s32 index) { return (u8**)StridedArray_GetAt(list, index); }
 
 // Looks up grid cell (x,y): the grid is a list of rows, each row a list of cell pointers.
 // Logs and returns NULL when the row or the cell is missing (the second log only passes x).
@@ -370,14 +370,14 @@ void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
         u8* spr = NULL;
         old_x = *(s32*)(arg0 + 0xC);
         if (fn_8019555C(*(u8**)(arg0 + 0x4)) > old_x) {
-            cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), old_x);
+            cell = *(u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x4), old_x);
         }
         if (cell == NULL) {
             UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, cur_y);
             spr = NULL;
         } else {
             if (fn_8019555C(cell) > cur_y) {
-                sub = fn_8019552C(cell, cur_y);
+                sub = StridedArray_GetAt(cell, cur_y);
             }
             if (sub == NULL) {
                 UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", old_x, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0
@@ -398,14 +398,14 @@ void UIActivationGrid_Select(u8* arg0, s32 arg1, s32 arg2) {
         cell = NULL;
         sub = NULL;
         if (fn_8019555C(*(u8**)(arg0 + 0x4)) > arg1) {
-            cell = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x4), arg1);
+            cell = *(u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x4), arg1);
         }
         if (cell == NULL) {
             UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, arg2);
             a3 = NULL;
         } else {
             if (fn_8019555C(cell) > arg2) {
-                sub = fn_8019552C(cell, arg2);
+                sub = StridedArray_GetAt(cell, arg2);
             }
             if (sub == NULL) {
                 UILogDebugf("UIActivationGrid : index (%d,%d) not valid ...\n", arg1, 0);  // 2nd %d: r5 clobbered by earlier calls, passed 0

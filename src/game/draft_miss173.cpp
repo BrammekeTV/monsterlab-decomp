@@ -28,10 +28,10 @@ s32   Experiment_GetGrade(void* ray);                                        // 
 void* SpawnHelper(void* owner, s32 arg);                              // 0x8000C478
 s32   Prop_OnHit(u8* arg0, u8* arg1, void* arg2, u8* arg3, s32 arg4, s32 arg5, s32 arg6);   // 0x80065200
 
-u8*    fn_8019552C(u8* list, s32 index);                               // 0x8019552C
+u8*    StridedArray_GetAt(u8* list, s32 index);                               // 0x8019552C
 s32   fn_8019555C(u8* list);                                          // 0x8019555C
-s32   fn_801AA730(u8* dst, u8* src);                                  // 0x801AA730
-void  fn_801AA760(u8* dst, u8* src);                                  // 0x801AA760
+s32   UIAnimTrack_SetValue(u8* dst, u8* src);                                  // 0x801AA730
+void  UIAnimTrack_GetValue(u8* dst, u8* src);                                  // 0x801AA760
 void  fn_801AA7D8(void* track, s32 loop, s32 rev, f32 pos);           // 0x801AA7D8
 s32 fn_801AAF14(u8* self, f32 oldPos, f32 newPos, s32 loop, s32 rev);   // 0x801AAF14
 
@@ -241,11 +241,11 @@ s32 fn_801AB56C(void* h, f32 dt) {
                     u8* slot = *(u8**)(obj + 4 + i * 4);
                     if (slot != NULL) {
                         u8* list = *(u8**)(slot + 4);
-                        u8* last = fn_8019552C(list, fn_8019555C(list) - 1);
-                        u8* first = fn_8019552C(*(u8**)(slot + 4), 0);
+                        u8* last = StridedArray_GetAt(list, fn_8019555C(list) - 1);
+                        u8* first = StridedArray_GetAt(*(u8**)(slot + 4), 0);
                         f32 v[4];
-                        fn_801AA760((u8*)v, last);
-                        fn_801AA730(first, (u8*)v);
+                        UIAnimTrack_GetValue((u8*)v, last);
+                        UIAnimTrack_SetValue(first, (u8*)v);
                     }
                 }
             }

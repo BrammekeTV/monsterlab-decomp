@@ -84,7 +84,7 @@ void Mtx34SetTranslation(u8* mtx, const Vec3* v);
 
 void fn_800554DC(u8* out, const u8* a, const u8* b);
 
-void fn_800557B4(u8* out);
+void Mtx43SetIdentity(u8* out);
 
 void ScalarReciprocal(Scalar* out, const Scalar* in);
 
@@ -1144,32 +1144,32 @@ void UIElement_UpdateTransform(u8* self) {
     fn_800526D0(MP(mC));
     fn_800526D0(MP(mD));
     fn_80052638();
-    fn_800557B4(MP(t));
+    Mtx43SetIdentity(MP(t));
     Mtx34Copy(MP(mA), MP(t));
     Mtx33ScaleRows(MP(mA), (const Vec3*)(self + 0x74));
     Vec3Copy(&v84, (const Vec3*)(self + 0x9C));
-    fn_800557B4(MP(t));
+    Mtx43SetIdentity(MP(t));
     Mtx34Copy(MP(mB), MP(t));
     Vec3Negate(&v6C, (const Vec3*)(self + 0x9C));
     Mtx34SetTranslation(MP(mB), &v6C);
     ScalarSet(&s38, 0.63661975f);
     Vec3MulScalar(&v60, (const Vec3*)(self + 0x90), &s38);
     MtxFromLocatorRotation(mC.m, &v60);
-    fn_800557B4(MP(t));
+    Mtx43SetIdentity(MP(t));
     Mtx34Copy(MP(mD), MP(t));
     Mtx34SetTranslation(MP(mD), (const Vec3*)(self + 0x68));
     fn_800554DC(MP(m1E0), MP(mB), MP(mA));
     fn_800554DC(MP(m210), MP(m1E0), MP(mC));
     fn_800554DC(MP(m240), MP(m210), MP(mD));
     Mtx34Copy(self + 0xF0, MP(m240));
-    fn_800557B4(MP(t));
+    Mtx43SetIdentity(MP(t));
     Mtx34Copy(self + 0xC0, MP(t));
     u8* parent = *(u8**)(self + 0x128);
     if (parent != NULL) {
         fn_800554DC(MP(m180), parent + 0xC0, self + 0xC0);
         Mtx34Copy(self + 0xC0, MP(m180));
     }
-    fn_800557B4(MP(t));
+    Mtx43SetIdentity(MP(t));
     Mtx34Copy(MP(mA), MP(t));
     Vec3SetZero(&v78);
 
@@ -1198,7 +1198,7 @@ void UIElement_UpdateTransform(u8* self) {
         fn_800676D4(&v78, &s18);
     }
     Mtx33ScaleRows(MP(mA), &v78);
-    fn_800557B4(MP(t));
+    Mtx43SetIdentity(MP(t));
     Mtx34Copy(MP(mB), MP(t));
     Mtx34SetTranslation(MP(mB), (const Vec3*)(self + 0x9C));
     ScalarSet(&sC, -1.0f);

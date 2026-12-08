@@ -58,7 +58,7 @@ extern "C" u32 NetworkDriver_IsServer(u8* a3) {
 
 // 0x801F59F0
 // Returns the address a3 + 0x18 when 0x18 is below the word at +0x10 (unsigned), else NULL.
-extern "C" u8* fn_801F59F0(u8* a3) {
+extern "C" u8* MoviePacketBuf_First(u8* a3) {
     if (0x18u < *(u32*)(a3 + 0x10)) {
         return a3 + 0x18;
     }

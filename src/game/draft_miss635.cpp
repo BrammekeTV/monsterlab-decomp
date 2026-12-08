@@ -20,7 +20,7 @@ void Mtx34Copy(u8* dst, const u8* src);                           // 0x8005535C
 void  Mtx34SetTranslation(u8* mtx, const Vec3* v);                           // 0x800553C0
 void QuatToMtx34(f32* q, u8* mtx);                                  // 0x800553DC (quat to matrix)
 void fn_800554DC(u8* out, const u8* a, const u8* b);                // 0x800554DC
-void fn_800557B4(u8* out);                                          // 0x800557B4
+void Mtx43SetIdentity(u8* out);                                          // 0x800557B4
 void Mtx34TransformPoint(f32* out, u8* mtx, const Vec3* v);                 // 0x80055828
 
 s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                   // 0x8018BDE0
@@ -176,7 +176,7 @@ void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0,
                 owner = arg2;
                 fn_800526D0(m1B0);
                 fn_800526D0(m180);
-                fn_800557B4(mF0);
+                Mtx43SetIdentity(mF0);
                 Mtx34Copy(m180, mF0);
                 fn_801ACF90(m180, *(u8**)(arg0 + 0x10) + 8);
                 QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m1B0);
@@ -197,7 +197,7 @@ void CollisionShape_BuildWorldTransform(u8* arg0, u8* arg1, u8* arg2, f32 farg0,
         }
         fn_800526D0(m150);
         fn_800526D0(m120);
-        fn_800557B4(m60);
+        Mtx43SetIdentity(m60);
         Mtx34Copy(m120, m60);
         fn_801ACF90(m120, *(u8**)(arg0 + 0x10) + 8);
         QuatToMtx34((f32*)(*(u8**)(*(u8**)(arg0 + 0x10) + 0x4) + 0xC), m150);

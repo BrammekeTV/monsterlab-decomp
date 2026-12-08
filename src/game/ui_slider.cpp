@@ -32,7 +32,7 @@ typedef void (*VFnII)(void*, s32, s32);
 typedef void (*VFnF)(void*, f32);
 
 extern "C" {
-u8*     fn_8019552C(u8* list, s32 index);                     // 0x8019552C (leaf)
+u8*     StridedArray_GetAt(u8* list, s32 index);                     // 0x8019552C (leaf)
 
 s32    fn_8019555C(u8* list);                                // 0x8019555C (leaf)
 
@@ -425,7 +425,7 @@ s32 UISlider_Update(u8* arg0, f32 farg0) {
     u8* list = *(u8**)(arg0 + 0x15C);
     s32 count = fn_8019555C(list);
     for (s32 i = 0; i < count; i++) {
-        u8* ent = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x15C), i);
+        u8* ent = *(u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x15C), i);
         if (mask != 0) {
             (*(VFnI*)(*(u8**)(ent + 0x138) + 0x2C))(ent, mask);
         }
@@ -450,7 +450,7 @@ s32 UISlider_CollectChildren(u8* arg0, u8* arg1) {
     f32 full = lbl_805FF9EC;
     s32 count = fn_8019555C(*(u8**)(arg0 + 0x15C));
     for (s32 i = 0; i < count; i++) {
-        u8* ent = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x15C), i);
+        u8* ent = *(u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x15C), i);
         if (*(u32*)ent != 2u) {
             s32 n = *(s32*)(arg1 + 4);
             (*(u8***)(arg1 + 8))[n] = ent;
@@ -583,7 +583,7 @@ s32 UISlider_UnloadGraphic(u8* arg0, s32 arg1) {
     }
     s32 count = fn_8019555C(*(u8**)(arg0 + 0x15C));
     for (s32 i = 0; i < count; i++) {
-        u8* ent = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x15C), i);
+        u8* ent = *(u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x15C), i);
         if ((u32)arg1 == *(u32*)ent) {
             (*(VFn*)(*(u8**)(ent + 0x138) + 0x14))(ent);
             UIList_RemoveAt(*(u8**)(arg0 + 0x15C), i);
@@ -709,7 +709,7 @@ s32 UISlider_LayoutGraphics(u8* arg0) {
     }
     s32 count = fn_8019555C(*(u8**)(arg0 + 0x15C));
     for (s32 i = 0; i < count; i++) {
-        u8* ent = *(u8**)fn_8019552C(*(u8**)(arg0 + 0x15C), i);
+        u8* ent = *(u8**)StridedArray_GetAt(*(u8**)(arg0 + 0x15C), i);
         s32 type = *(s32*)ent;
         switch (type) {
         case 0:

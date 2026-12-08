@@ -26,9 +26,9 @@ void Rend_NextDisplayList(void);                                    // 0x8014DE6
 void fn_80150148(void);                                    // 0x80150148
 void Fog_EnableOnce(void);                              // 0x801514D4
 void fn_801514F0(void);                                    // 0x801514F0
-void fn_80154294(void);                                    // 0x80154294
+void ShadowDepthTest_Enable(void);                                    // 0x80154294
 void fn_801542DC(void);                                    // 0x801542DC
-void fn_80154318(void);                                    // 0x80154318
+void ShadowDepthWrite_Enable(void);                                    // 0x80154318
 s32  DisplayList_BytesWritten(void* p);                                 // 0x8015BA30
 u8*  fn_80142500(void* p);                                 // 0x80142500
 void fn_801214DC(void* p);                                 // 0x801214DC
@@ -54,7 +54,7 @@ void MemPools_Init(void* blk);  // 0x801D2C00
 u8*  fn_801D66B4(void);                                    // 0x801D66B4
 void fn_801D66BC(void* blk);                               // 0x801D66BC
 void Camera_SetAspect(f32 a, f32 b);                            // 0x801D66C4
-void fn_801D6780(void);                                    // 0x801D6780
+void Camera_RestoreSavedAspect(void);                                    // 0x801D6780
 void DebugLine_FlushQueued(void);                               // 0x801D6FD0
 void DebugQuad_FlushQueued(void);                               // 0x801D7350
 void fn_801D7728(void* cam);                               // 0x801D7728
@@ -143,15 +143,15 @@ void fn_8000A6AC(void) {
         if (gViewMatrixMode != 1) {
             f32 m[3][4];
             gViewMatrixMode = 1;
-            fn_801D6780();
+            Camera_RestoreSavedAspect();
             view = (u8*)gMainView;
             *(s32*)(view + 0x188) = 1;
             Fog_EnableOnce();
             u8* cam = *(u8**)(gScriptCtx + 4);
             (*(CamMatrixFn*)(*(u8**)cam + 0x38))(cam, &m[0][0]);
             CameraSetMatrix(gCamera, m);
-            fn_80154294();
-            fn_80154318();
+            ShadowDepthTest_Enable();
+            ShadowDepthWrite_Enable();
             gGXShadowFlags |= 8;
             GXWGFifo._u8  = 0x61;
             GXWGFifo._u32 = 0xFE00C000u;
@@ -166,8 +166,8 @@ void fn_8000A6AC(void) {
         Camera_SetAspect(*(f32*)(v + 0x8) + lbl_805FAE6C, *(f32*)(v + 0xC) - 2.0f * lbl_805FAE6C);
         ShadowDepthWrite_Disable();
         fn_801E28E0(lbl_805FB8A8);
-        fn_801D6780();
-        fn_80154318();
+        Camera_RestoreSavedAspect();
+        ShadowDepthWrite_Enable();
         fn_801CB414(gParticleEffectMgr, 0);
         fn_801BE3A4(gEffectEntryList);   // asm also leaves the frame delta (gWorldState+0xC) in f1; the callee ignores it
         fn_801C3A64(gEffectTable);
@@ -201,7 +201,7 @@ void fn_8000A6AC(void) {
         ScreenSetsDraw(*(void**)(sets + 0xDB0), 1);
         RendBudgetCheck();
         fn_8016FB20((void*)gMainView);
-        fn_80154294();
+        ShadowDepthTest_Enable();
         fn_801D7728(gCamera);
         fn_801D7924(gCamera);
         fn_801D81FC(gCamera);
@@ -217,14 +217,14 @@ void fn_8000A6AC(void) {
         // Second view setup, then render again from the mirrored camera.
         f32 m2[3][4];
         gViewMatrixMode = 1;
-        fn_801D6780();
+        Camera_RestoreSavedAspect();
         view = (u8*)gMainView;
         *(s32*)(view + 0x188) = 1;
         u8* cam = *(u8**)(gScriptCtx + 4);
         (*(CamMatrixFn*)(*(u8**)cam + 0x38))(cam, &m2[0][0]);
         CameraSetMatrix(gCamera, m2);
-        fn_80154294();
-        fn_80154318();
+        ShadowDepthTest_Enable();
+        ShadowDepthWrite_Enable();
         gGXShadowFlags |= 8;
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE00C000u;
@@ -277,7 +277,7 @@ void fn_8000A6AC(void) {
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0;
         fn_801542DC();
-        fn_80154318();
+        ShadowDepthWrite_Enable();
         GXWGFifo._u8  = 0x61;
         GXWGFifo._u32 = 0xFE000FE0u;
         GXWGFifo._u8  = 0x61;
