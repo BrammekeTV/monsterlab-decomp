@@ -317,6 +317,9 @@ extern u8 gScriptCtx[];    // 0x803C4298
 extern u8 sWorldReady;     // 0x805FB2F0
 extern "C" { extern u8 gGame[]; }   // 0x803B53A0
 extern "C" { extern u8* gBattle; }  // 0x805FBBB8
+extern u8* gCurrentExperiment;   // 0x805FB134 (src/game/minigame.cpp): the running challenge
+extern u8 lbl_80357E80[];        // the DropCatch challenge's vtable (src/game/dropcatch.cpp)
+void PortInputDriverStick(f32 x, f32 y);
 extern "C" { extern s32 gCombatPartZoneLoaded[]; extern s32 lbl_805FB038; extern s32 lbl_805FB034; }   // combat part zones: loaded flags, wanted, requested
 extern "C" {
 s32  PathGetNodeId(u8* p);        // 0x800D56F8
@@ -563,6 +566,38 @@ static __declspec(noinline) void PortBattleDriver(void) {
     if (getenv("PORT_BATTLE_LOG")) fprintf(stderr, "[driver] frame %d: enemy act %X limb %d, energy %d -> action %X with limb %d%c", (int)sFrames, *(u32*)(f1 + 0x20 + 0x18), elimb, en, wantKey, wantLimb, 10);
 }
 
+// The same driver in the Shrub Shakedown (the DropCatch challenge): it holds the Nunchuk stick towards the lowest item
+// that can still be caught (teams 1, 2 and 4; team 8 stuns the catcher and is dodged). The shaking stays scripted.
+static __declspec(noinline) void PortCatchDriver(void) {
+    f32 stick = 0.0f;
+    u8* c = gCurrentExperiment;
+    if (PortInputDriverActive(sFrames) && c != NULL && *(u8**)(c + 4) == lbl_80357E80 && *(s32*)(c + 0x624) == 0 &&
+        *(u8**)(c + 0x59C) != NULL) {
+        static const s32 kSlots[4] = { 0x198, 0x2A8, 0x368, 0x428 };
+        static const s32 kActive[4] = { 0x1C0, 0x2D0, 0x390, 0x450 };
+        static const s32 kLanded[4] = { 0x244, 0x354, 0x414, 0x4D4 };
+        f32 x = *(f32*)(*(u8**)(c + 0x59C) + 0x68);
+        f32 best = -1.0e9f, target = x, bad = 0.0f;
+        BOOL danger = FALSE;
+        for (s32 t = 0; t < 4; t++) {
+            for (s32 i = 0; i < 10; i++) {
+                u8* item = *(u8**)(c + kSlots[t] + i * 4);
+                if (c[kActive[t] + i] == 0 || c[kLanded[t] + i] != 0 || item == NULL) continue;
+                f32 ix = *(f32*)(item + 0x68), iy = *(f32*)(item + 0x6C);
+                if (t == 3) {
+                    if (iy > 220.0f && fabsf(ix - x) < 90.0f) { danger = TRUE; bad = ix; }
+                } else if (iy > best && iy < 370.0f && fabsf(ix - x) < 40.0f + (390.0f - iy) * 1.2f) {
+                    best = iy;
+                    target = ix;
+                }
+            }
+        }
+        if (danger) stick = bad > x ? -1.0f : 1.0f;
+        else if (fabsf(target - x) > 15.0f) stick = target > x ? 1.0f : -1.0f;
+    }
+    PortInputDriverStick(stick, 0.0f);
+}
+
 // What the port does at the end of every frame. A function of its own so that PortFrameDone, which a state is
 // saved in (its thread goes on there after a load: the code must not have changed), stays as it is when
 // something is added here.
@@ -577,6 +612,7 @@ static __declspec(noinline) void FrameWork(void) {
     sFrames++;
     PortStateLog();
     PortBattleDriver();
+    PortCatchDriver();
     // PORT_SAVE_AT=<frame>: saves the running game into its profile slot at that frame, as the game's own
     // save does (SaveManager_SaveData). A test aid: Join Now picks the slot but asks for no name, and the
     // first save of the story (after the scientist's name entry) comes after the village map the port

@@ -953,6 +953,45 @@ STAGES = [
           [call("StartQuest", 478859), call("AddJournalEntry", 478859), call("StopConversation", 479059)],
           press=("A@479009", "A@479459"),
           pointer=("1215,594@478909",)),
+    Stage("shrub1", "down to the first tree: Shrub Shakedown (the remote stroked, the driver steers the catcher), sample 1/5", 489359,
+          [call("StartChallenge", 482859), call("minigame_gameflow_control_success_outro_entry", 485559), call("QuestCounterUpdateNumber", 488359)],
+          press=("DOWN@481369-481469", "LEFT@482059-482159", "DOWN@482759-482859", "A@483759", "A@484759", "A@485159", "RSTROKE@485519-487559", "A@488459",),
+          pointer=("1401,786@484669", "1401,930@485059", "1320,855@488379",),
+          driver=("d@485519-487559",)),
+    Stage("shrub2", "east past Dr. Sonderbar to the second tree: sample 2/5", 498859,
+          [call("StartChallenge", 492859), call("minigame_gameflow_control_success_outro_entry", 495259), call("QuestCounterUpdateNumber", 498159)],
+          press=("STICK_RIGHT@489869-489909", "STICK_DOWN@490569-490609", "STICK_RIGHT@490569-490609", "STICK_RIGHT@491269-491309", "STICK_RIGHT@491969-492009", "STICK_RIGHT@492669-492709", "A@493459", "A@494459", "A@494859", "RSTROKE@495219-497259", "A@498159",),
+          pointer=("1401,786@494369", "1401,930@494759", "1320,855@498079",),
+          driver=("d@495219-497259",)),
+    Stage("ivor", "south to Ivor: Ivor's talk", 502759,
+          [call("StartConversationID", 499359)],
+          press=("STICK_LEFT@498869-498909", "STICK_DOWN@499569-499609", "A@500759", "A@501059", "A@501359", "A@501659", "A@501959", "A@502259",)),
+    Stage("bugmash5", "on south: the moving challenge, Bug Mashing, won", 462867,
+          [call("StartChallenge", 458867), call("minigame_gameflow_control_success_outro_entry", 460367), call("DeinitChallenge", 462367)],
+          press=("STICK_DOWN@458377-458417", "STICK_LEFT@459097-459137", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("shrub3", "to the third tree: sample 3/5, a new journal entry", 471767,
+          [call("StartChallenge", 466367), call("minigame_gameflow_control_success_outro_entry", 468367), call("QuestCounterUpdateNumber", 471267)],
+          press=("STICK_DOWN@464377-464417", "STICK_RIGHT@463677-463717", "STICK_RIGHT@465377-465417", "A@466577", "A@467577", "A@467977", "RSTROKE@468337-470377", "A@471277",),
+          pointer=("1401,786@467487", "1401,930@467877", "1320,855@471197",),
+          driver=("d@468337-470377",)),
+    Stage("bugmash6", "back north: Bug Mashing again, won", 463084,
+          [call("StartChallenge", 459084), call("minigame_gameflow_control_success_outro_entry", 460784), call("DeinitChallenge", 461784)],
+          press=("STICK_LEFT@458294-458334", "STICK_UP@458994-459034", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("sonderbar2", "Dr. Sonderbar with three samples: not enough", 469584,
+          [call("StartConversationID", 468384)],
+          press=("STICK_LEFT@463094-463134", "STICK_UP@463794-463834", "STICK_RIGHT@464494-464534", "STICK_LEFT@465194-465234", "STICK_LEFT@465894-465934", "STICK_UP@466594-466634", "A@468504", "A@469194",)),
+    Stage("ivortrap", "Ivor again: the trap, a battle (won by the driver), results, Field Repair", 489684,
+          [call("LoadLevel", 473784), state("battle won", r"battle result: victory", 474784), call("AssignFieldRepairHealthPointsToPlayer", 487784)],
+          press=("STICK_DOWN@469594-469634", "STICK_RIGHT@470294-470334", "STICK_RIGHT@470994-471034", "STICK_DOWN@471694-471734", "A@472994", "A@473694", "A@473784", "A@485834", "A@486184", "A@487184", "A@487434", "STICK_UP@487834-488134", "SWING@487884-488784", "STICK_LEFT@488334-488484", "STICK_RIGHT@488534-488684",),
+          pointer=("1431,939@485634", "570,849@486134", "1395,786@487154", "1389,936@487334", "1350,855@489234",),
+          driver=("d@473694-484984:2",)),
+    Stage("handin", "Dr. Sonderbar takes the samples: back in the castle, the quest ends, on to the Bio-Chamber", 498784,
+          [call("StartConversationID", 492584), call("EndQuest", 497784)],
+          press=("STICK_RIGHT@489794-489834", "STICK_LEFT@490494-490534", "STICK_LEFT@491194-491234", "STICK_UP@491894-491934", "A@492684", "A@493294", "A@493794", "A@494294", "A@494794", "A@495294", "A@495794", "A@496294", "A@496794", "A@497294", "A@497794",)),
     # Later stages go here (a deadline after 553200, frames counted from the run's start).
 ]
 
@@ -960,6 +999,8 @@ STAGES = [
 # moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
 # of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
 SHIFTS = [
+    ("bugmash5", 44492),   # bugmash5: where the Bug Mashing starts
+    ("bugmash6", 13583),   # bugmash6: where the Bug Mashing starts
     ("trace5", 23773),   # the fifth forcefield
     ("bugmash4", -389),  # the moving challenge arrives at 508552
     ("trace4", 9284),    # the fourth forcefield
