@@ -285,6 +285,9 @@ typedef struct SirTexture {
 // Optional: called for every texture the loader converts (global_binary.sir, level materials), with its
 // pixel data and the name in its header. The renderer uses it to name textures for mods.
 extern void (*gSirTextureNote)(const void* pixels, const char* name);
+// Optional: called with every converted texture header (SirTexture) the same way; the renderer makes the texture
+// ahead of its first use (port_gfx_d3d11.cpp, PrepTexture).
+extern void (*gSirTexturePrepare)(const void* header);
 #define SIR_TEXTURE_NODE   0x28
 
 typedef struct SirTextureList {   // at image +4 (typed from the data only)

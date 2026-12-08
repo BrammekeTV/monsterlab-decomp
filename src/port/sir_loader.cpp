@@ -3036,9 +3036,18 @@ static SirError ImagePlanBuild(ImagePlan* plan, const u8* hdr, u8* image, u32 im
 }
 
 void (*gSirTextureNote)(const void* pixels, const char* name) = NULL;
+#if defined(_MSC_VER)
+__pragma(bss_seg(push)) __pragma(data_seg(push)) __pragma(bss_seg()) __pragma(data_seg())
+#endif
+void (*gSirTexturePrepare)(const void* header) = NULL;   // the renderer's, set at its start (this process, not a savestate)
+#if defined(_MSC_VER)
+__pragma(bss_seg(pop)) __pragma(data_seg(pop))
+#endif
 
-// Tells the port which pixel data belongs to which texture name (called after the header is converted).
+// Tells the port which pixel data belongs to which texture name (called after the header is converted), and hands
+// the header to the renderer, which makes the texture ahead of its first use.
 static void TextureNote(const u8* p, const u8* end) {
+    if (gSirTexturePrepare != NULL && p + SIR_TEXTURE_HEADER <= end) gSirTexturePrepare(p);
     if (gSirTextureNote == NULL || p + 0x36 > end) return;
     const void* pixels;
     memcpy(&pixels, p + 0x1C, sizeof(pixels));
