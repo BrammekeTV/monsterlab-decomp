@@ -107,7 +107,7 @@ extern void* gCombatOMatic;         // 0x805FB058
 
 extern u8  lbl_805FB070[];         // 0x805FB070
 
-extern u8* lbl_805FB964;           // 0x805FB964
+extern void* lbl_805FB964;           // 0x805FB964
 
 extern s32 lbl_805FB970;           // 0x805FB970
 
@@ -312,7 +312,7 @@ struct StringTable;
 
 extern "C++" StringTable* gStringTable;   // 0x805FB910
 
-extern "C++" StringTable* gStringTable2;  // 0x805FB90C
+extern "C++" void* gStringTable2;  // 0x805FB90C
 
 typedef void (*VFn2)(u8* obj, s32 a);                       // vtable slot: (obj, mask)
 
@@ -491,8 +491,8 @@ void BattleScene_Start(u8* arg0, u8* arg1, u8* arg2) {
     u8* f1 = ((u8**)(gBattle + 0xA00))[1];
     ((void**)(gBattle + 0xA54))[1] = NULL;
     BOOL alt = FALSE;
-    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && lbl_805FB964 != NULL &&
-        (*(VGetIntFn*)(*(u8**)lbl_805FB964 + 0x34))(lbl_805FB964) != 0) {
+    if (lbl_805FB970 != 0 && lbl_805FB974 != 0 && (*(u8**)&lbl_805FB964) != NULL &&
+        (*(VGetIntFn*)(*(u8**)(*(u8**)&lbl_805FB964) + 0x34))((*(u8**)&lbl_805FB964)) != 0) {
         alt = TRUE;
     }
     if (alt) {
@@ -644,8 +644,8 @@ void BattleScene_DrawDebugStatus(u8* arg0, f32 dt) {
                 const char* name;
                 if ((u32)(tid + 0x10000) == 0xFFFF) {
                     name = gStrNotFound;
-                } else if ((tid & 0x80000000) && gStringTable2 != NULL) {
-                    u8* t2 = (u8*)gStringTable2;
+                } else if ((tid & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
+                    u8* t2 = (u8*)(*(StringTable**)&gStringTable2);
                     u8* arr = *(u8**)t2;
                     if (arr != NULL && (u32)(tid & 0x7FFFFFFF) < *(u32*)(t2 + 0xC)) {
                         name = *(const char**)(arr + ((u32)tid << 2));
@@ -1500,7 +1500,7 @@ void  FighterSlot_Delete(u8* p, s32 del);                      // 0x8020E864
 
 extern s32 lbl_805FB034;            // 0x805FB034
 
-extern u8 lbl_805FB030[];           // 0x805FB030
+extern u8 lbl_805FB030;           // 0x805FB030
 }
 
 extern "C++" s32 gZoneResourceSize; // 0x805FB94C
@@ -1731,7 +1731,7 @@ void* LimbSpawnForPart(void* unused, s32 kind, s32 arg2, s32 lowRes, s32 arg4) {
         hash = StringHash(key);
         r = CharacterFind((s32)hash);
         gCombatPartZoneLoaded[lbl_805FB034++] = 1;
-        lbl_805FB030[0] = 1;
+        ((u8*)&lbl_805FB030)[0] = 1;
     } else {
         strcat(key, "A");
         hash = StringHash(key);
@@ -3459,7 +3459,7 @@ extern "C" void fn_80220A0C(s32 a3) {
 }
 
 // 0x8003F8D4
-extern "C" s32 fn_8003F8D4(void) { return lbl_805FB030[0]; }
+extern "C" s32 fn_8003F8D4(void) { return ((u8*)&lbl_805FB030)[0]; }
 
 // 0x80220A14
 extern "C" u32 fn_80220A14(void) { return lbl_805FBBD8[0]; }
@@ -4050,7 +4050,7 @@ void* fn_8003F7DC(void) {
     if (gBattle == NULL) {
         return NULL;
     }
-    if (lbl_805FB030[0] != 0) {
+    if (((u8*)&lbl_805FB030)[0] != 0) {
         for (i = 0; i < 6; i++) {
             if ((s32)gScriptCtx[0x1C] == lbl_803582E0[i]) {
                 result = lbl_80358470[i];

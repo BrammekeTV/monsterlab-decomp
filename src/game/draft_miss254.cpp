@@ -100,7 +100,7 @@ s32    DisplayList_BytesWritten(void* p);                                       
 extern u8  gWorldState[];           // 0x803E6D00
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (particle effect manager)
 extern u8  gEffectTable[];          // 0x8047C7AC (handle table)
-extern u8  gCombatRewardsHashes[];          // 0x803589D8 (combat rewards screen element hash table)
+extern u32 gCombatRewardsHashes[];          // 0x803589D8 (combat rewards screen element hash table)
 extern u8* gRewardIconTextures[];          // 0x803C5308 (reward icon textures)
 extern s32 gPadChannelState[4];         // 0x80400FE0 (per-channel controller state)
 extern const char gDefectTexturePathPieces[];   // 0x8036CF70 (texture path pieces)
@@ -722,8 +722,8 @@ void SetUpCombatRewardsScreen(void) {
     CombatHud_SetLimbWidgetsFlag(1);
     CombatHUDDisableInput(gLastDisabledHudInput);
     s32 n = 0;
-    u8* elText = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x138));
-    u8* elIcon = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x148));
+    u8* elText = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x138));
+    u8* elIcon = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x148));
     if (elText != NULL && elIcon != NULL) {
         s32* partSlot = *(s32**)((u8*)gLab + 0x3C);
         if (partSlot != NULL) {
@@ -744,12 +744,12 @@ void SetUpCombatRewardsScreen(void) {
         }
     }
     for (u32 idx = 0; idx < *(u32*)((u8*)gLab + 0x8); idx++) {
-        u8* elName = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x138 + n * 4));
-        u8* elTex = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x148 + n * 4));
+        u8* elName = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x138 + n * 4));
+        u8* elTex = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x148 + n * 4));
         if (elName == NULL || elTex == NULL) continue;
         u8* item = fn_80218B8C(gLab, (s32)idx);
         if (item == NULL) continue;
-        u8* elCount = (u8*)ScreenSetFindElement(set, *(u32*)(gCombatRewardsHashes + 0x178 + n * 4));
+        u8* elCount = (u8*)ScreenSetFindElement(set, *(u32*)(((u8*)gCombatRewardsHashes) + 0x178 + n * 4));
         if (elCount != NULL) {
             char numbuf[16];
             memset(numbuf, 0, sizeof(numbuf));
@@ -783,7 +783,7 @@ void SetUpCombatRewardsScreen(void) {
         n++;
     }
     if (n > 0) {
-        UIEvent_SendToScreen(*(u32*)(gCombatRewardsHashes + 0x128 + (n - 1) * 4), 0xCFBD5B9Eu);
+        UIEvent_SendToScreen(*(u32*)(((u8*)gCombatRewardsHashes) + 0x128 + (n - 1) * 4), 0xCFBD5B9Eu);
         lbl_805FB0B8 = 0;
         UIEvent_SendToScreen(0xB2133ED4u, 0xCFBD5B9Eu);
     }

@@ -81,12 +81,12 @@ extern s32  lbl_805FB0B0[];         // 0x805FB0B0
 extern s32  lbl_805FB0B8;           // 0x805FB0B8
 extern u8   sCombatHudDefectShown;           // 0x805FB0BC
 extern u8   sCombatHudEnhancementShown;           // 0x805FB0BD
-extern u8   gSelectionHudVisible[];         // 0x805FB0BE
+extern u8 gSelectionHudVisible;         // 0x805FB0BE
 extern u8   lbl_805FB0BF;           // 0x805FB0BF
 extern u8   lbl_805FB0C0;           // 0x805FB0C0
 extern s32  lbl_805F8658;           // 0x805F8658
 extern u8   sCombatHudEnabled;           // 0x805F865C
-extern u8   lbl_805F865D[];         // 0x805F865D
+extern u8 lbl_805F865D;         // 0x805F865D
 
 extern s32  lbl_805F84E0;           // 0x805F84E0
 extern s32  lbl_805F84E4;           // 0x805F84E4
@@ -218,8 +218,8 @@ void* CombatHudState_Init(void* arg) {
     sCombatHudDefectShown = 0;
     sCombatHudEnhancementShown = 0;
     sCombatHudEnabled = 1;
-    gSelectionHudVisible[0] = 0;
-    lbl_805F865D[0] = 1;
+    ((u8*)&gSelectionHudVisible)[0] = 0;
+    ((u8*)&lbl_805F865D)[0] = 1;
     lbl_805FB0BF = 0;
     lbl_805FB0C0 = 0;
     sCombatHudActionReady[0] = 1;

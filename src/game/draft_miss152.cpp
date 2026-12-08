@@ -43,7 +43,7 @@ void LightFogParams_Init(u8* p);                                                
 extern s32 lbl_80348938[6];             // 0x80348938
 extern u8 gTexAddressTable[];               // 0x80348950 (0x20-byte records, u32 at +0)
 extern u8 lbl_80348A10[];               // 0x80348A10 (0x20-byte records, s32 at +0)
-extern u32 gTexFormatTable;                // 0x80348AD0
+extern u32 gTexFormatTable[];                // 0x80348AD0
 
 extern u8 gRenderTargetTables[];               // 0x80401C30
 extern u8 gScreenGridPositions[];               // 0x80401C40
@@ -74,7 +74,7 @@ static void GxBpWrite(u32 value) {
 // programs the GX copy/texture registers and draws its 17 tile blocks.
 static void RenderCaptureLayers(void) {
     Rend_SetupFullscreenLayer();
-    u32 cfg = gTexFormatTable;
+    u32 cfg = (*(u32*)gTexFormatTable);
     s32* enabled = (s32*)(gRenderTargetTables + 0x2410);
     u8* tblB = gRenderTargetTables + 0x7520;
     u8* tblA = gRenderTargetTables + 0x2420;

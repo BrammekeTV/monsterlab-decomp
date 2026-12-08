@@ -32,8 +32,8 @@ extern u8    gConnectionLock[];        // 0x80556AB0 (connection lock object)
 extern u8    gNetLock[];        // 0x80556AC8 (lock object)
 extern u8    gNetPlayerData[];        // 0x80556E80 (player data block)
 extern s32   gConnectionNesting;          // 0x805FBB48 (connection nesting counter)
-extern u8    gSaveSystem[];        // 0x805FBBE0 (save block pointer)
-extern u8*   lbl_805FB964;          // 0x805FB964 (object with flag at +0xB1)
+extern u8* gSaveSystem;        // 0x805FBBE0 (save block pointer)
+extern void* lbl_805FB964;          // 0x805FB964 (object with flag at +0xB1)
 extern s32   gFriendListScrollActive;          // 0x805FB350 (scroll active)
 extern s32   gFriendListScrollDir;          // 0x805FB354 (scroll direction)
 extern f32   gFriendListScrollTimer;          // 0x805FB358 (scroll repeat timer)
@@ -129,7 +129,7 @@ void CollectedTriangles_StaticInit(void) {
 void fn_8013A03C(void) {
     OSLockMutex(gNetLock);
     GameFlowSignal((s32)0xE2C48A06, 0, 0);
-    u8* obj = lbl_805FB964;
+    u8* obj = (*(u8**)&lbl_805FB964);
     if (obj != 0 && obj[0xB1] != 0) {
         obj[0xB1] = 1;
     }
@@ -205,7 +205,7 @@ BOOL FriendsListIsPlayerBusy(void) {
 void TransmitMe(void) {
     u8* p = (u8*)EventPost(0x3E, 0);
     if (p == 0) return;
-    u8* save = *(u8**)gSaveSystem;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
     *(s32*)(p + 0x4) = *(s32*)(save + 0xA28);
     *(s32*)(p + 0x8) = *(s32*)(save + 0xA2C);
     strcpy((char*)(p + 0xC), (const char*)(gNetPlayerData + 0xB40));
@@ -254,7 +254,7 @@ void FriendListScrollDown(void) {
 // Sends a flow signal for the challenge: one id when the save's flag at +0x10E8 is 0,
 // another when it is set.
 void FriendListChallenge(void) {
-    u8* save = *(u8**)gSaveSystem;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
     if (*(s32*)(save + 0x10E8) == 0) {
         GameFlowSignal((s32)0x6D46D31D, 0, 0);
         return;

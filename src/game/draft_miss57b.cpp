@@ -29,7 +29,7 @@ extern u8 gGame[];
 extern void* lbl_805FAFB8;                                 // global object pointer
 extern u8* lbl_805FAFD8;                                   // global object pointer
 extern u8* gSpawnTable;                                   // global object pointer
-extern void* gSaveSystem;                                 // save block pointer
+extern u8* gSaveSystem;                                 // save block pointer
 extern u8 gScriptCtx[];                                  // level info block
 
 extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
@@ -247,7 +247,7 @@ void fn_800D6E14(f32 farg0) {
 void fn_800D816C(u8* arg0, s32 arg1) {
     u8* hud = *(u8**)(arg0 + 0x44);
 
-    if (*(s32*)(hud + 0x42C) == 0 && *(s32*)((u8*)gSaveSystem + 0xA1C) == 0 &&
+    if (*(s32*)(hud + 0x42C) == 0 && *(s32*)((u8*)(*(void**)&gSaveSystem) + 0xA1C) == 0 &&
         *(s32*)(arg0 + 0x28) != 4) {
         HudShowConversation(hud, arg1);
         return;

@@ -8,7 +8,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8 gLabBooksSections[];   // 0x805FB248 (lab books section table pointer)
+extern u8* gLabBooksSections;   // 0x805FB248 (lab books section table pointer)
 extern f32 lbl_805FFF90;    // 0x805FFF90 (light colour alpha constant)
 
 const char* QuestLogBook_GetQuestName(u8* page);   // 0x8011EDE0 (current quest name)
@@ -38,7 +38,7 @@ typedef u8* (*HashMethod)(u8* self, u32 hash);
 // Section table (gLabBooksSections) -> sub-object at `off` -> vfunc[0x28](hash): the page object,
 // or NULL if any step is missing.
 static u8* PageObj(s32 off, u32 hash) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     if (top == 0) return 0;
     u8* sec = *(u8**)(top + off);
     if (sec == 0) return 0;

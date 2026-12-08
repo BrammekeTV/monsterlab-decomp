@@ -8,9 +8,9 @@ extern "C" {
 extern "C" {
 void InputSource_Update(u8* p);           // 0x8001FCA8 (input source update, result stored at +4)
 
-extern u8 lbl_805FC8C8[];          // 0x805FC8C8 (0.0f)
+extern f32 lbl_805FC8C8;          // 0x805FC8C8 (0.0f)
 
-extern u8 lbl_805FC8CC[];          // 0x805FC8CC (1.0f)
+extern f32 lbl_805FC8CC;          // 0x805FC8CC (1.0f)
 
 extern u8 lbl_805FC8D0[];          // 0x805FC8D0 (0.15f)
 
@@ -85,16 +85,16 @@ void InputStageList_Construct(u8* list) {
 // Product of all sources (count at +8, 12-byte entries from +0xC); +4 = 1.0 on the frame the
 // product becomes zero after being non-zero.
 void InputStageReleaseAll_Update(u8* p) {
-    *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
+    *(f32*)(p + 0x0) = *(f32*)((u8*)&lbl_805FC8CC);
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
         InputSource_Update(p + 0xC + i * 0xC);
         *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
     }
-    f32 zero = *(f32*)lbl_805FC8C8;
+    f32 zero = *(f32*)((u8*)&lbl_805FC8C8);
     if (zero == *(f32*)(p + 0x0) && zero != *(f32*)(p + 0x50)) {
-        *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+        *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
     } else {
-        *(f32*)(p + 0x4) = *(f32*)lbl_805FC8C8;
+        *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8C8);
     }
     *(f32*)(p + 0x50) = *(f32*)(p + 0x0);
 }
@@ -103,21 +103,21 @@ void InputStageReleaseAll_Update(u8* p) {
 // Product of all sources, then clamped/dead-zoned to the [+0x40, +0x44] magnitude range
 // (+0x3C selects zeroing vs clamping); result copied to +4.
 void InputStageAnalog_Update(u8* p) {
-    *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
+    *(f32*)(p + 0x0) = *(f32*)((u8*)&lbl_805FC8CC);
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
         InputSource_Update(p + 0xC + i * 0xC);
         *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
     }
-    f32 zero = *(f32*)lbl_805FC8C8;
+    f32 zero = *(f32*)((u8*)&lbl_805FC8C8);
     if (zero != *(f32*)(p + 0x40) || zero != *(f32*)(p + 0x44)) {
         if (*(s32*)(p + 0x3C) != 0) {
             f32 v = *(f32*)(p + 0x0);
             if (v < zero) {
                 if (v > -*(f32*)(p + 0x40)) *(f32*)(p + 0x0) = zero;
-                if (*(f32*)(p + 0x0) < -*(f32*)(p + 0x44)) *(f32*)(p + 0x0) = *(f32*)lbl_805FC8C8;
+                if (*(f32*)(p + 0x0) < -*(f32*)(p + 0x44)) *(f32*)(p + 0x0) = *(f32*)((u8*)&lbl_805FC8C8);
             } else {
                 if (v < *(f32*)(p + 0x40)) *(f32*)(p + 0x0) = zero;
-                if (*(f32*)(p + 0x0) > *(f32*)(p + 0x44)) *(f32*)(p + 0x0) = *(f32*)lbl_805FC8C8;
+                if (*(f32*)(p + 0x0) > *(f32*)(p + 0x44)) *(f32*)(p + 0x0) = *(f32*)((u8*)&lbl_805FC8C8);
             }
         } else {
             f32 v = *(f32*)(p + 0x0);
@@ -140,17 +140,17 @@ void InputStageAnalog_Update(u8* p) {
 // 0x800207A8
 // Product of all sources; +4 = product on the frame it becomes non-zero (was zero before), else 0.
 void InputStagePressAll_Update(u8* p) {
-    *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
+    *(f32*)(p + 0x0) = *(f32*)((u8*)&lbl_805FC8CC);
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
         InputSource_Update(p + 0xC + i * 0xC);
         *(f32*)(p + 0x0) = *(f32*)(p + 0x0) * *(f32*)(p + 0x10 + i * 0xC);
     }
-    f32 zero = *(f32*)lbl_805FC8C8;
+    f32 zero = *(f32*)((u8*)&lbl_805FC8C8);
     f32 v = *(f32*)(p + 0x0);
     if (zero != v && zero == *(f32*)(p + 0x50)) {
         *(f32*)(p + 0x4) = v;
     } else {
-        *(f32*)(p + 0x4) = *(f32*)lbl_805FC8C8;
+        *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8C8);
     }
     *(f32*)(p + 0x50) = *(f32*)(p + 0x0);
 }
@@ -162,18 +162,18 @@ void InputStageAlternate_Update(u8* p) {
     u8 pressed[2] = {0, 0};
     InputSource_Update(p + 0xC);
     InputSource_Update(p + 0x18);
-    f32 zero = *(f32*)lbl_805FC8C8;
+    f32 zero = *(f32*)((u8*)&lbl_805FC8C8);
     if (zero != *(f32*)(p + 0x10) && zero == *(f32*)(p + 0x54)) pressed[0] = 1;
-    zero = *(f32*)lbl_805FC8C8;
+    zero = *(f32*)((u8*)&lbl_805FC8C8);
     if (zero != *(f32*)(p + 0x1C) && zero == *(f32*)(p + 0x58)) pressed[1] = 1;
     if (*(s32*)(p + 0x50) == -1) {
-        if (*(f32*)(p + 0x10) > *(f32*)lbl_805FC8C8) {
+        if (*(f32*)(p + 0x10) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 0;
-        } else if (*(f32*)(p + 0x1C) > *(f32*)lbl_805FC8C8) {
+        } else if (*(f32*)(p + 0x1C) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 1;
         }
     } else {
-        zero = *(f32*)lbl_805FC8C8;
+        zero = *(f32*)((u8*)&lbl_805FC8C8);
         *(f32*)(p + 0x4) = zero;
         if (pressed[0] && pressed[1]) {
             *(f32*)(p + 0x54) = zero;
@@ -200,12 +200,12 @@ void InputStageAlternate_Update(u8* p) {
 // rotation (1->3, 3->0, 0->2, 2->1) emits +4 = 1.0 and arms the +0x54 timer; any other press
 // resets. +0x5C counts steps.
 void InputStageRotateA_Update(u8* p, f32 dt) {
-    *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
+    *(f32*)(p + 0x0) = *(f32*)((u8*)&lbl_805FC8CC);
     f32 t = *(f32*)(p + 0x54) - dt;
     *(f32*)(p + 0x54) = t;
-    if (t <= *(f32*)lbl_805FC8C8) {
-        *(f32*)(p + 0x4) = *(f32*)lbl_805FC8C8;
-        *(f32*)(p + 0x54) = *(f32*)lbl_805FC8C8;
+    if (t <= *(f32*)((u8*)&lbl_805FC8C8)) {
+        *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8C8);
+        *(f32*)(p + 0x54) = *(f32*)((u8*)&lbl_805FC8C8);
     }
     *(f32*)(p + 0x58) = *(f32*)(p + 0x58) + dt;
     InputSource_Update(p + 0xC);
@@ -213,68 +213,68 @@ void InputStageRotateA_Update(u8* p, f32 dt) {
     InputSource_Update(p + 0x24);
     InputSource_Update(p + 0x30);
     if (*(s32*)(p + 0x50) == -1) {
-        f32 zero = *(f32*)lbl_805FC8C8;
+        f32 zero = *(f32*)((u8*)&lbl_805FC8C8);
         *(f32*)(p + 0x58) = zero;
         *(f32*)(p + 0x5C) = zero;
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 0;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 1;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 2;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 3;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
         }
     } else {
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 1) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 3;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 3) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 0;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 0) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 2;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 2) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 1;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
@@ -285,12 +285,12 @@ void InputStageRotateA_Update(u8* p, f32 dt) {
 // 0x80020D88
 // Same as InputStageRotateA_Update with the opposite rotation (0->3, 2->0, 1->2, 3->1).
 void InputStageRotateB_Update(u8* p, f32 dt) {
-    *(f32*)(p + 0x0) = *(f32*)lbl_805FC8CC;
+    *(f32*)(p + 0x0) = *(f32*)((u8*)&lbl_805FC8CC);
     f32 t = *(f32*)(p + 0x54) - dt;
     *(f32*)(p + 0x54) = t;
-    if (t <= *(f32*)lbl_805FC8C8) {
-        *(f32*)(p + 0x4) = *(f32*)lbl_805FC8C8;
-        *(f32*)(p + 0x54) = *(f32*)lbl_805FC8C8;
+    if (t <= *(f32*)((u8*)&lbl_805FC8C8)) {
+        *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8C8);
+        *(f32*)(p + 0x54) = *(f32*)((u8*)&lbl_805FC8C8);
     }
     *(f32*)(p + 0x58) = *(f32*)(p + 0x58) + dt;
     InputSource_Update(p + 0xC);
@@ -298,68 +298,68 @@ void InputStageRotateB_Update(u8* p, f32 dt) {
     InputSource_Update(p + 0x24);
     InputSource_Update(p + 0x30);
     if (*(s32*)(p + 0x50) == -1) {
-        f32 zero = *(f32*)lbl_805FC8C8;
+        f32 zero = *(f32*)((u8*)&lbl_805FC8C8);
         *(f32*)(p + 0x58) = zero;
         *(f32*)(p + 0x5C) = zero;
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 0;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 1;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 2;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             *(s32*)(p + 0x50) = 3;
-            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+            *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
         }
     } else {
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x34)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 0) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 3;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x10)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 2) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 0;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x28)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 1) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 2;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
             return;
         }
-        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)lbl_805FC8C8) {
+        if (InputStage_FilterRange(p, *(f32*)(p + 0x1C)) > *(f32*)((u8*)&lbl_805FC8C8)) {
             if (*(s32*)(p + 0x50) == 3) {
-                *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
                 *(f32*)(p + 0x54) = *(f32*)lbl_805FC8D0;
                 *(s32*)(p + 0x50) = 1;
-                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)lbl_805FC8CC;
+                *(f32*)(p + 0x5C) = *(f32*)(p + 0x5C) + *(f32*)((u8*)&lbl_805FC8CC);
                 return;
             }
             *(s32*)(p + 0x50) = -1;
@@ -370,14 +370,14 @@ void InputStageRotateB_Update(u8* p, f32 dt) {
 // 0x80021088
 // Sum of all sources; +4 = 1.0 if the sum is positive, else 0.0.
 void InputStageAny_Update(u8* p) {
-    f32 sum = *(f32*)lbl_805FC8C8;
+    f32 sum = *(f32*)((u8*)&lbl_805FC8C8);
     *(f32*)(p + 0x4) = sum;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
         InputSource_Update(p + 0xC + i * 0xC);
         sum += *(f32*)(p + 0x10 + i * 0xC);
     }
-    if (sum > *(f32*)lbl_805FC8C8) {
-        *(f32*)(p + 0x4) = *(f32*)lbl_805FC8CC;
+    if (sum > *(f32*)((u8*)&lbl_805FC8C8)) {
+        *(f32*)(p + 0x4) = *(f32*)((u8*)&lbl_805FC8CC);
     }
 }
 
@@ -385,8 +385,8 @@ void InputStageAny_Update(u8* p) {
 // Edge detect over all sources: +4 = 1.0 if any source went from positive (previous values at
 // +0x50 + i*4) to exactly zero this frame; previous values are updated.
 void InputStageAnyRelease_Update(u8* p) {
-    f32 zero = *(f32*)lbl_805FC8C8;
-    f32 one = *(f32*)lbl_805FC8CC;
+    f32 zero = *(f32*)((u8*)&lbl_805FC8C8);
+    f32 one = *(f32*)((u8*)&lbl_805FC8CC);
     *(f32*)(p + 0x4) = zero;
     for (s32 i = 0; i < *(s32*)(p + 0x8); i++) {
         InputSource_Update(p + 0xC + i * 0xC);

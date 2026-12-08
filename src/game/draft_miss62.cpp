@@ -18,7 +18,7 @@ struct StringTable {
     u32          count;     // 0x0C
 };
 extern "C++" StringTable* gStringTable;    // 0x805FB910
-extern "C++" StringTable* gStringTable2;   // 0x805FB90C
+extern "C++" void* gStringTable2;   // 0x805FB90C
 extern u8 gCamera[];              // 0x8047C640 (camera)
 extern u8 lbl_805FB2C0;                // 0x805FB2C0
 extern "C" u8* gMainView;               // 0x805FB75C (camera)
@@ -174,7 +174,7 @@ void TexturePopup_UpdateCounter(u8* arg0) {
 static const char* TextLookup(s32 id) {
     if (id == -1) return gStrNotFound;
     if ((u32)id & 0x80000000u) {
-        StringTable* t2 = gStringTable2;
+        StringTable* t2 = (*(StringTable**)&gStringTable2);
         if (t2 != NULL) {
             if (t2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < t2->count) {
                 return t2->strings[(u32)id & 0x7FFFFFFFu];

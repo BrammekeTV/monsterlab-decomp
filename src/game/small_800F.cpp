@@ -12,7 +12,7 @@ extern u8 gWorldState[];           // 0x803E6D00
 extern "C" u8 sSirHeader[];          // holds the register-table pointer at +0xD98
 extern u8 gScriptCtx[];          // level info block
 extern u8 lbl_80360334[];          // level-name log format string
-extern u8 gSaveSystem[];          // inventory block pointer
+extern u8* gSaveSystem;          // inventory block pointer
 extern u8 lbl_805FEB0C[];          // float constant
 
 extern "C" {
@@ -160,7 +160,7 @@ void SetPlayerConfused(u32 a0) {
 // 0x800F1FC0
 // Returns the madness of the inventory part at index a0, or 0 if out of range or empty.
 s32 InventoryGetPartMadness(s32 a0) {
-    u8* inv = *(u8**)gSaveSystem;
+    u8* inv = *(u8**)((u8*)&gSaveSystem);
     if (a0 < 0 || a0 >= *(s32*)(inv + 0x10EC)) return 0;
     u8* p = *(u8**)(inv + a0 * 4 + 0xA58);
     if (p == 0) return 0;
@@ -170,7 +170,7 @@ s32 InventoryGetPartMadness(s32 a0) {
 // 0x800F2018
 // Returns the quality of the inventory part at index a0, or 0 if out of range or empty.
 s32 InventoryGetPartQuality(s32 a0) {
-    u8* inv = *(u8**)gSaveSystem;
+    u8* inv = *(u8**)((u8*)&gSaveSystem);
     if (a0 < 0 || a0 >= *(s32*)(inv + 0x10EC)) return 0;
     u8* p = *(u8**)(inv + a0 * 4 + 0xA58);
     if (p == 0) return 0;

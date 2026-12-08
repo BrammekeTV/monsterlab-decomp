@@ -25,7 +25,7 @@ void  OSUnlockMutex(u8* p);                                         // 0x8023A68
 
 int   strcmp(const char* a, const char* b);
 
-extern s32  gFriendDisplayOrder[];         // 0x803F0E30 (friend display order, 64 entries)
+extern u32 gFriendDisplayOrder[];         // 0x803F0E30 (friend display order, 64 entries)
 
 extern u32  gFriendSlotFlags[];         // 0x803F0F30 (per-friend flags/sort keys)
 
@@ -366,16 +366,16 @@ void FriendListSort(BOOL a0) {
     s32 swapped;
     gFriendListSortMode = a0;
     for (i = 0; i < 0x40; i++) {
-        gFriendDisplayOrder[i] = -1;
-        if ((s8)gNetPlayerData[i * 0x20 + 0x340] != 0) gFriendDisplayOrder[n++] = i;
+        ((s32*)gFriendDisplayOrder)[i] = -1;
+        if ((s8)gNetPlayerData[i * 0x20 + 0x340] != 0) ((s32*)gFriendDisplayOrder)[n++] = i;
     }
     swapped = 1;
     gap = FriendListCount();
     if (a0 == 0) {
         while (swapped != 0 || gap > 1) {
-            s32* lo = gFriendDisplayOrder;
+            s32* lo = ((s32*)gFriendDisplayOrder);
             gap = (gap + 1) / 2;
-            s32* hi = gFriendDisplayOrder + gap;
+            s32* hi = ((s32*)gFriendDisplayOrder) + gap;
             swapped = 0;
             for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
                 s32 x = *lo;
@@ -390,9 +390,9 @@ void FriendListSort(BOOL a0) {
         }
     } else if (a0 == 1) {
         while (swapped != 0 || gap > 1) {
-            s32* lo = gFriendDisplayOrder;
+            s32* lo = ((s32*)gFriendDisplayOrder);
             gap = (gap + 1) / 2;
-            s32* hi = gFriendDisplayOrder + gap;
+            s32* hi = ((s32*)gFriendDisplayOrder) + gap;
             swapped = 0;
             for (i = 0; i < FriendListCount() - gap; i++, lo++, hi++) {
                 s32 y = *hi;
@@ -423,10 +423,10 @@ void FriendListSort(BOOL a0) {
         }
     }
     FriendListHideFloaty(1);
-    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex]] |= 1;
-    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex + 1]] |= 1;
-    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex + 2]] |= 1;
-    gFriendSlotFlags[gFriendDisplayOrder[gFriendListIndex + 3]] |= 1;
+    gFriendSlotFlags[((s32*)gFriendDisplayOrder)[gFriendListIndex]] |= 1;
+    gFriendSlotFlags[((s32*)gFriendDisplayOrder)[gFriendListIndex + 1]] |= 1;
+    gFriendSlotFlags[((s32*)gFriendDisplayOrder)[gFriendListIndex + 2]] |= 1;
+    gFriendSlotFlags[((s32*)gFriendDisplayOrder)[gFriendListIndex + 3]] |= 1;
     FriendList_RefreshSlots();
 }
 }

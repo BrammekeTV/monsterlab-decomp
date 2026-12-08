@@ -16,7 +16,7 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  gLabBooksSections[];           // 0x805FB248 (lab books section table pointer)
+extern u8* gLabBooksSections;           // 0x805FB248 (lab books section table pointer)
 }
 
 static const u32 kHashBadges = 0x880E941Cu;          // "badges"
@@ -47,7 +47,7 @@ static const u32 kHashQuestLog = 0x0FD3AF4D;  // "QuestLog"
 extern "C" {
 s32 TextureLoadQueue_Poll(void*);  // 0x80109600
 
-extern u8   lbl_805FB2A8[];             // 0x805FB2A8 (flag byte)
+extern u8 lbl_805FB2A8;             // 0x805FB2A8 (flag byte)
 
 void  operator_delete(void* p);
 
@@ -67,7 +67,7 @@ extern u8 gGame[];                // 0x803B53A0
 extern u8 gScriptCtx[];         // 0x803C4298
 
 // Save block pointer: the global holds a pointer to the save block (read as *(u8**)gSaveSystem).
-extern "C++" u8 gSaveSystem[];
+extern "C++" u8* gSaveSystem;
 
 extern "C++" u8 lbl_8036D314[];           // 0x8036D314, address stored into object vtable slot
 
@@ -106,7 +106,7 @@ void BadgesBook_StepType(u8* self, s32 delta);  // 0x8011CE04
 // Section lookup shared by the QuestLog_* and Recipes_* callbacks:
 // gLabBooksSections -> table pointer -> +8 sub-object -> vfunc 0x28(hash). NULL when a step is missing.
 static u8* SectionQuery(u32 hash) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     u8* obj = top ? *(u8**)(top + 0x8) : NULL;
     if (obj == NULL) {
         return NULL;
@@ -117,7 +117,7 @@ static u8* SectionQuery(u32 hash) {
 // List record lookup shared by QuestLogBook_IsComplete, QuestLogBook_HasCounter and QuestLogBook_GetCounter. NULL when index >= count (+0x2C).
 static u8* GetListRecord(u8* arg0, s32 arg1) {
     if (arg1 >= *(s32*)(arg0 + 0x2C)) return NULL;
-    u8* save = *(u8**)gSaveSystem;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
     if (*(u8*)(arg0 + 0x2B) != 0) return SaveGetJournalMessage(save, arg1 + 1, 0);
     return SaveGetJournalMessage(save, 0, *(s32*)(arg0 + 0x2C) - arg1 - 1);
 }
@@ -204,7 +204,7 @@ s32 QuestLog_IsComplete(s32 a0) {
 // Increments the given badge type if the lab books section table has an object that answers the
 // "badges" query.
 void Badges_IncType(s32 a0) {
-    u8* table = *(u8**)gLabBooksSections;
+    u8* table = *(u8**)((u8*)&gLabBooksSections);
     u8* obj = NULL;
     if (table != NULL) obj = *(u8**)(table + 8);
     u8* badges = NULL;
@@ -264,13 +264,13 @@ void BadgesBook_Update(u8* arg0) {
     u8* key = arg0 + 0x34;
     s32 i;
 
-    lbl_805FB2A8[0] = 0;
+    ((u8*)&lbl_805FB2A8)[0] = 0;
     for (i = 0; i < *(s32*)(arg0 + 0x12F0); i++) {
         s32 id = *(s32*)(slot + 0x34);
         if (id != 0 && fn_80109A0C(id) == 0 && TextureLoadQueue_Poll(key) != 0) {
             *(s32*)(slot + 0x30) = *(s32*)(slot + 0x34);
             *(s32*)(slot + 0x34) = 0;
-            lbl_805FB2A8[0] = 1;
+            ((u8*)&lbl_805FB2A8)[0] = 1;
         }
         slot += 0x1C;
         key += 0x1C;
@@ -405,7 +405,7 @@ extern "C" {
 s32    TextIdFromHash(u32 hash);                                       // 0x80120D34
 }
 
-extern StringTable* gStringTable2;            // 0x805FB90C
+extern void* gStringTable2;            // 0x805FB90C
 
 extern const char   gStrNotFound[];           // "Not found"
 
@@ -423,9 +423,9 @@ s32  fn_80226C2C(u8* s);     // 0x80226C2C
 static const char* TextFromHash(u32 hash) {
     s32 id = TextIdFromHash(hash);
     if (id == -1) return gStrNotFound;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
-        if (gStringTable2->strings != NULL && ((u32)id & 0x7FFFFFFFu) < gStringTable2->count) {
-            return gStringTable2->strings[(u32)id & 0x7FFFFFFFu];
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && ((u32)id & 0x7FFFFFFFu) < (*(StringTable**)&gStringTable2)->count) {
+            return (*(StringTable**)&gStringTable2)->strings[(u32)id & 0x7FFFFFFFu];
         }
         return gEmptyString;
     }
@@ -473,7 +473,7 @@ const char* BadgesBook_GetCurrentTypeName(u8* self) {
 
 // 0x8011EDAC
 s32 QuestLogBook_HasQuest(u8* arg0) {
-    s32 id = fn_80222994(*(u8**)gSaveSystem);
+    s32 id = fn_80222994(*(u8**)((u8*)&gSaveSystem));
     return id != -1;
 }
 }
@@ -486,7 +486,7 @@ extern "C" u32 QuestLogBook_HasMainIcon(u8* a3) {
 extern "C" {
 // 0x8011F2FC
 s32 QuestLogBook_HasNextQuestLocationString(u8* arg0) {
-    return fn_80226C2C(*(u8**)gSaveSystem) != 0;
+    return fn_80226C2C(*(u8**)((u8*)&gSaveSystem)) != 0;
 }
 }
 

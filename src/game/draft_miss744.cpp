@@ -11,7 +11,7 @@ struct StringTable {
 };
 
 extern "C++" StringTable* gStringTable;       // 0x805FB910
-extern "C++" StringTable* gStringTable2;      // 0x805FB90C
+extern "C++" void* gStringTable2;      // 0x805FB90C
 
 extern "C" {
 
@@ -32,9 +32,9 @@ extern u8 lbl_805FB2A8;                     // 0x805FB2A8
 // Resolve a string id; bit 31 selects the secondary table.
 static const char* BadgeText(s32 id) {
     if (id == -1) return gStrNotFound;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
         u32 index = (u32)id & 0x7FFFFFFF;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count) return gStringTable2->strings[index];
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && index < (*(StringTable**)&gStringTable2)->count) return (*(StringTable**)&gStringTable2)->strings[index];
         return gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count) return gStringTable->strings[(u32)id];

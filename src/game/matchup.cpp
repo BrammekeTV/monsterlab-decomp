@@ -363,7 +363,7 @@ extern u8*  sMatchupLocalPreview;          // 0x805FB3BC
 
 extern u8*  sMatchupRemotePreview;          // 0x805FB3C8
 
-extern s32  lbl_805FB3CC;          // 0x805FB3CC
+extern u8* lbl_805FB3CC;          // 0x805FB3CC
 
 extern s32  lbl_805FB3E0;          // 0x805FB3E0
 
@@ -923,7 +923,7 @@ void MatchupPreInit(void) {
     lbl_805FB3DC = 0;
     lbl_805FB3DD = 0;
     sMatchupNamesShown = 0;
-    lbl_805FB3CC = 0;
+    (*(s32*)&lbl_805FB3CC) = 0;
     lbl_805FB3E0 = 0;
     InitLabBooks();
     SetBook(0xF5EF54D9u);     // "inventory"
@@ -968,7 +968,7 @@ void MatchupInit(void) {
             lbl_805F9094 = *(f32*)(el + 0x6C);
             lbl_805F9098 = *(f32*)(el + 0x70);
         }
-        if (lbl_805FB3CC != 0) *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
+        if ((*(s32*)&lbl_805FB3CC) != 0) *(s32*)(lbl_803F20C4 + 0x44) = 0x39;
         u8* widget = (u8*)ScreenSetFindWidget(set, 0x9631294Eu);
         if (widget != NULL && UIWidgetFindChild(widget, 0x4DD41D3Du) != NULL) {
             u8* a = (u8*)UIWidgetFindChild(widget, 0x514126CCu);
@@ -1690,7 +1690,7 @@ void MatchupSetHighlight(void* panel, u32 hash, BOOL on) {
 extern "C" u32 fn_8013E444(void) { return sMatchupLocalConfirmed; }
 
 // 0x8013E44C
-extern "C" s32 fn_8013E44C(void) { return lbl_805FB3CC; }
+extern "C" s32 fn_8013E44C(void) { return (*(s32*)&lbl_805FB3CC); }
 
 // 0x8013E464
 extern "C" u32 fn_8013E464(void) { return lbl_805FB3DD; }

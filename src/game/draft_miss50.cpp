@@ -23,7 +23,7 @@ void* ScreenSetsFind(void* sets, s32 zone);
 
 extern s32 lbl_805FB034;            // 0x805FB034
 extern s32 gCombatPartZoneLoaded[];          // 0x803C4E28 (combat part zone-loaded flags)
-extern u8 lbl_805FB030[];           // 0x805FB030
+extern u8 lbl_805FB030;           // 0x805FB030
 extern void* gVictoryShotHiddenUI[];        // 0x803C4F60
 
 void  QuestCounterState_FrameUpdate(f32 dt);                              // 0x800E6360
@@ -86,8 +86,8 @@ extern s32 lbl_805FB9D0;            // 0x805FB9D0
 extern u32 lbl_805FAE68;            // 0x805FAE68
 extern f32 lbl_805FAE64;            // 0x805FAE64
 extern f32 lbl_805FB314;            // 0x805FB314
-extern s32 gStoredFighterA;            // 0x805FB01C
-extern s32 gStoredFighterB;            // 0x805FB020
+extern u8* gStoredFighterA;            // 0x805FB01C
+extern u8* gStoredFighterB;            // 0x805FB020
 extern s32 lbl_805FB038;            // 0x805FB038
 extern s8 lbl_805FB025;             // 0x805FB025
 
@@ -388,9 +388,9 @@ s32 fn_8001D104(u8* g) {
 // is no current battle (indices at gGame+0xD62C/0xD630 negative) it builds a preset monster 4
 // (field +0x44 = 6) to compare against the saved one, or calls fn_8003D964 without a saved monster.
 void Battle_SetupStoredFighters(u8* arg) {
-    gStoredFighterA = 0;
-    gStoredFighterB = 0;
-    lbl_805FB030[0] = 0;
+    (*(s32*)&gStoredFighterA) = 0;
+    (*(s32*)&gStoredFighterB) = 0;
+    ((u8*)&lbl_805FB030)[0] = 0;
     lbl_805FB038 = 10;
     for (s32 i = 0; i < 10; i++) gCombatPartZoneLoaded[i] = 0;
     lbl_805FB034 = 0;

@@ -22,7 +22,7 @@ void DebugMenu_FormatLabel(u8* p, const char* text);                    // 0x801
 
 char* strcpy(char* d, const char* s);
 
-extern s32 lbl_803C51D8[];         // 0x803C51D8
+extern u8* lbl_803C51D8[];         // 0x803C51D8
 extern const char gEmptyString[];  // 0x805F8200 (empty string)
 extern const char gStrNotFound[];  // 0x80354800 ("Not found")
 extern const char gStrNotFoundUpper[];  // 0x8035480C ("NOT FOUND")
@@ -64,12 +64,12 @@ void CombatOMatic_ToggleSideOwner(u8* arg0) {
     lbl_805FB070[side] = (lbl_805FB070[side] == 0);
     side = *(s32*)(rec + 0x4);
     if (lbl_805FB070[side] != 0) {
-        FighterStatsSetOwner(fighter + 0x20, (u32)lbl_803C51D8[side * 2 + 1]);
+        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2 + 1]);
         *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
         s32 s = *(s32*)(rec + 0x4);
         *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB080[s];
     } else {
-        FighterStatsSetOwner(fighter + 0x20, (u32)lbl_803C51D8[side * 2]);
+        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2]);
         *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
         s32 s = *(s32*)(rec + 0x4);
         *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB078[s];

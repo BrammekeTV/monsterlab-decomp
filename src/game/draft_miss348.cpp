@@ -42,7 +42,7 @@ extern s32 lbl_805FBAA8;            // 0x805FBAA8
 extern s32 lbl_805FBAAC;            // 0x805FBAAC
 extern u8  lbl_805FBAB8;            // 0x805FBAB8
 
-extern u8  lbl_805FBAC4;            // 0x805FBAC4
+extern s8 lbl_805FBAC4;            // 0x805FBAC4
 extern u8  lbl_805FBAD5;            // 0x805FBAD5
 extern s32 gAudioBusy;            // 0x805FBAE0 (critical-section flag)
 extern f32 lbl_805FBAE8;            // 0x805FBAE8
@@ -252,7 +252,7 @@ void Audio_PollPadConnection(void) {
             lbl_805FBAB8 = 1;
         }
     } else {
-        lbl_805FBAC4 = 1;
+        (*(u8*)&lbl_805FBAC4) = 1;
     }
 }
 

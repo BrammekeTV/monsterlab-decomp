@@ -60,11 +60,11 @@ u8* PathSegment_Delete(u8* p, s32 v);        // 0x8002C040
 
 extern u8 lbl_8035763C[];   // 0x8035763C (vtable)
 
-extern u8 lbl_805FCAA8[];   // 0x805FCAA8 (float constant, read as f32)
+extern f32 lbl_805FCAA8;   // 0x805FCAA8 (float constant, read as f32)
 
-extern u8 lbl_805FCAAC[];   // 0x805FCAAC (float constant, read as f32)
+extern f32 lbl_805FCAAC;   // 0x805FCAAC (float constant, read as f32)
 
-extern u8 lbl_805FCAB0[];   // 0x805FCAB0 (float constant, read as f32)
+extern f32 lbl_805FCAB0;   // 0x805FCAB0 (float constant, read as f32)
 }
 
 typedef s32 (*CountFn)(u8* obj);
@@ -563,20 +563,20 @@ void BugCatching_PlayChatter2(u8* arg0) {
 void BugCatchTarget_Init(u8* arg0) {
     s32 i;
     s32 off;
-    *(f32*)(arg0 + 0x4) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0x4) = *(f32*)((u8*)&lbl_805FCAA8);
     *(void**)arg0 = lbl_8035763C;
     *(s32*)(arg0 + 0x8) = 0;
-    *(f32*)(arg0 + 0xC) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0xC) = *(f32*)((u8*)&lbl_805FCAA8);
     *(s32*)(arg0 + 0x18) = 0;
-    *(f32*)(arg0 + 0x34) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0x34) = *(f32*)((u8*)&lbl_805FCAA8);
     *(s32*)(arg0 + 0xB4) = 0;
     PathSegment_Init(arg0 + 0xB8);
     *(s32*)(arg0 + 0x10C) = 0;
     *(s32*)(arg0 + 0x110) = 0;
     *(s32*)(arg0 + 0x11C) = 0;
     *(s32*)(arg0 + 0x124) = 0;
-    *(f32*)(arg0 + 0x10) = *(f32*)lbl_805FCAAC;
-    *(f32*)(arg0 + 0x14) = *(f32*)lbl_805FCAB0;
+    *(f32*)(arg0 + 0x10) = *(f32*)((u8*)&lbl_805FCAAC);
+    *(f32*)(arg0 + 0x14) = *(f32*)((u8*)&lbl_805FCAB0);
     i = 0;
     off = 0;
     while (i < (*(CountFn*)(*(u8**)arg0 + 0x14))(arg0)) {
@@ -584,12 +584,12 @@ void BugCatchTarget_Init(u8* arg0) {
         i += 1;
         off += 4;
     }
-    *(f32*)(arg0 + 0x1C) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x20) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x24) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x28) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x2C) = *(f32*)lbl_805FCAA8;
-    *(f32*)(arg0 + 0x30) = *(f32*)lbl_805FCAA8;
+    *(f32*)(arg0 + 0x1C) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x20) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x24) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x28) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x2C) = *(f32*)((u8*)&lbl_805FCAA8);
+    *(f32*)(arg0 + 0x30) = *(f32*)((u8*)&lbl_805FCAA8);
 }
 
 // 0x800294BC

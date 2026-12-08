@@ -19,8 +19,8 @@ extern u8   lbl_805FB1A4[];
 extern f32  lbl_805FE4B8;
 extern "C" u8   sDisplayFps[];
 extern "C" u8   sGpuFps[];
-extern u8   lbl_805FF490[];
-extern u8   lbl_805FF530[];
+extern f32 lbl_805FF490;
+extern f32 lbl_805FF530;
 extern s32  gExperimentGrade;
 extern u8   lbl_805FB128[];
 extern void* lbl_805FB528;
@@ -124,10 +124,10 @@ extern "C" void fn_8015EB28(s32 a3, u8* a4, u8* a5) {
 }
 
 // 0x80166034
-extern "C" void FrameFx_RadialWave_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF490; }
+extern "C" void FrameFx_RadialWave_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)((u8*)&lbl_805FF490); }
 
 // 0x80168350
-extern "C" void FrameFx_HueCycle_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)lbl_805FF530; }
+extern "C" void FrameFx_HueCycle_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)((u8*)&lbl_805FF530); }
 
 // 0x8007043C
 extern "C" void fn_8007043C(void) { gExperimentGrade = *(s32*)lbl_805FB128; }

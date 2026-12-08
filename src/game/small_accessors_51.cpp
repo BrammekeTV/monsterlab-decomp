@@ -38,7 +38,7 @@ extern u8 gAudio[];
 extern void* gEventMgr;
 extern u8 gStrHanging[];
 
-extern u8* lbl_805FB964;
+extern void* lbl_805FB964;
 
 extern u8 lbl_805FBBB1;
 extern u8 gSfxMuted;
@@ -90,8 +90,8 @@ s32 Level_GetInt(u32 a3) {
 
 // 0x8014205C
 BOOL IsNetThreadRunning(void) {
-    if (lbl_805FB964 == 0) return 1;
-    return *(u8*)(lbl_805FB964 + 0xB0) == 0;
+    if ((*(u8**)&lbl_805FB964) == 0) return 1;
+    return *(u8*)((*(u8**)&lbl_805FB964) + 0xB0) == 0;
 }
 
 // 0x801DC19C

@@ -2646,7 +2646,7 @@ extern u8  gTexAddressTable[];      // 0x80348950 (0x20-byte records, u32 at +0)
 
 extern u8  lbl_80348A10[];      // 0x80348A10 (0x20-byte records, s32 at +0)
 
-extern u32 gTexFormatTable;        // 0x80348AD0
+extern u32 gTexFormatTable[];        // 0x80348AD0
 
 extern s32 gCachedTexImageAddr[8];     // 0x8040ADF0
 
@@ -2762,7 +2762,12 @@ extern f32 lbl_805FF7FC;   // 0x805FF7FC (float constant, 255.0)
 
 extern u8 lbl_803589B8[];
 
-extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
+extern u8 gInOverwriteScreen;
+extern u8 lbl_805FB24D;
+extern u8 lbl_805FB41C;
+extern u8 lbl_805FB41D;
+extern u8 lbl_805FB238;
+extern u8 gFaderInitialized;
 
 extern "C" {
 void ScreenText_DrawEntry(u8* p);  // 0x80121B08
@@ -3105,7 +3110,7 @@ void UIAtlas_DrawEntry(void* arg0, void* arg1, void* arg2, s32 idx) {
     if ((u32)gCachedTexImageAddr[0] != *(u32*)(info + 0x18) || gCachedTlutIndex[0] != 0) {
         gTextureLoadCounter += 1;
         gCachedTexImageAddr[0] = *(s32*)(info + 0x18);
-        u32 cfg = gTexFormatTable;
+        u32 cfg = (*(u32*)gTexFormatTable);
         gCachedTlutIndex[0] = 0;
         u32 recIdx = (u32)*(u8*)(info + 0x13) << 5;
         u32 texAddr = *(u32*)(gTexAddressTable + recIdx);

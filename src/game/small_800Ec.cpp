@@ -11,7 +11,7 @@ extern u8  gScriptCtx[];          // 0x803C4298
 extern u8  lbl_803C7110[];          // 0x803C7110 (three floats)
 extern u8  lbl_803601B8[];          // 0x803601B8 (vtable)
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
-extern u8  gSaveSystem[];          // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;          // 0x805FBBE0 (save block pointer)
 extern void* gQuestCounterState;          // 0x805FB1C8 (texture/state record pointer)
 extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
 extern void* gConversationVoiceHandle;          // 0x805FB0F4 (pending voice SFX handle)
@@ -195,7 +195,7 @@ void DisablePlayerInput(u32 a0) {
 // active, otherwise from the state record at +0x20. Sends the text to UI widget 0xC216F8BC.
 void QuestCounterUpdateNumber(void) {
     char buf[0x88];
-    u8* save = *(u8**)gSaveSystem;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
     u8* rec = SaveFindCountedJournalEntry(save);
     if (rec) {
         SysSprintf(buf, lbl_805F8D90, *(s32*)(rec + 0xc), *(s32*)(rec + 0x10));

@@ -67,7 +67,7 @@ extern u8   gGame[];
 
 extern "C++" void* gScreenSets;
 
-extern u8*  gWorldState;                // first word is a pointer to the world block
+extern u8 gWorldState[];                // first word is a pointer to the world block
 
 extern u8   lbl_80355940[];             // 0x80355940 (4 ints, reset to -1)
 
@@ -99,7 +99,7 @@ extern s32  lbl_805FAF9C;               // 0x805FAF9C
 
 extern s32  lbl_805FAFA0;               // 0x805FAFA0
 
-extern s32  gCursorElementHash;               // 0x805FAFA4
+extern u32 gCursorElementHash;               // 0x805FAFA4
 
 extern s32  lbl_805FAFA8;               // 0x805FAFA8
 
@@ -155,7 +155,7 @@ extern s32   lbl_80346550[];       // 0x80346550
 
 extern f32   lbl_80346560[];       // 0x80346560
 
-extern f32   lbl_803464F0;         // 0x803464F0
+extern f32 lbl_803464F0[];         // 0x803464F0
 
 extern s32   lbl_80346750[];       // 0x80346750
 
@@ -690,7 +690,7 @@ void  BrainChunk_CopyTossFrom(u8* arg0, u8* arg1);                       // 0x80
 
 typedef u8* (*GetFn)(void* self);            // virtual slot returning an object pointer
 
-extern u8 lbl_805FB131[];
+extern u8 lbl_805FB131;
 
 extern "C" void Challenge_ClearResult(void);
 
@@ -1111,7 +1111,7 @@ u8* Challenge_Init(u8* p, s32 a1, s32 a2) {
     lbl_805FAF9A = 0;
     lbl_805FAF9C = a2;
     lbl_805FAFA0 = 0;
-    gCursorElementHash = 0;
+    (*(s32*)&gCursorElementHash) = 0;
     // asm passes the leftover r3 (address of lbl_80355970) as the id; not representable on x64
     u8* prop = World_FindObjectKind15(0);
     if (prop != 0) {
@@ -1239,7 +1239,7 @@ void ChallengeEnd(void) {
         }
         gCurrentExperiment = 0;
         if (WorldGetPhase(gGame + 0xD5F0) == 4) {
-            fn_800D83B8(gGame + 0xD5F0, *(s32*)(gWorldState + 0x1E0));
+            fn_800D83B8(gGame + 0xD5F0, *(s32*)((*(u8**)gWorldState) + 0x1E0));
             u8* sb = gSaveSystem;
             s32 a = *(s32*)(sb + 0x108);
             s32 b = *(s32*)(sb + 0x10C);
@@ -1883,7 +1883,7 @@ void SkullPuzzle_Setup(u8* p) {
         (*(UIVFn*)(*(u8**)(f + 0x138) + 0x30))(f, 2);
         oldPos = (f32*)(*(u8**)((u8*)lbl_805FAFB8 + 0xb4) + 0x68);
     }
-    gCursorElementHash = (s32)fingerHash;
+    (*(s32*)&gCursorElementHash) = (s32)fingerHash;
     *(void**)((u8*)lbl_805FAFB8 + 0xb4) = ScreenSetFindElement(ScreenSetsCurrent(gScreenSets), fingerHash);
     if (oldPos) {
         f32 x = oldPos[0], y = oldPos[1], z = oldPos[2];
@@ -2816,7 +2816,7 @@ void CatchObject1_NextFrame(u8* p) {
 
 // 0x80074D74
 extern "C" void fn_80074D74(void) {
-    *(u8*)lbl_805FB131 = 0;
+    *(u8*)((u8*)&lbl_805FB131) = 0;
 }
 
 extern "C" {
@@ -3223,7 +3223,7 @@ u8* BrainChunk_Construct(u8* obj, s32 a, void* params, s32 b) {
     *(f32*)(obj + 0x2A4) = zero;
     *(f32*)(obj + 0x2A8) = zero;
     *(f32*)(obj + 0x2AC) = zero;
-    *(f32*)(obj + 0x2B0) = lbl_803464F0;
+    *(f32*)(obj + 0x2B0) = (*(f32*)lbl_803464F0);
     *(s32*)(obj + 0x2B4) = 0;
     *(s32*)(obj + 0x2B8) = 0;
     *(s32*)(obj + 0x2C0) = 0;

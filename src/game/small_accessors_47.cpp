@@ -4,7 +4,7 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern s32 gTroublescopePartImage;
+extern u8* gTroublescopePartImage;
 extern u8 lbl_805FB098;
 extern u8 lbl_805FB0A8;
 extern u8 lbl_805FB0AA;
@@ -16,7 +16,7 @@ extern u8 lbl_805FB131;
 extern s32 lbl_805FB1A8;
 
 // 0x8001FC68
-BOOL Troublescope_GetPartImage(void) { return gTroublescopePartImage; }
+BOOL Troublescope_GetPartImage(void) { return (*(s32*)&gTroublescopePartImage); }
 
 // HUD, conversation and experiment flags.
 // 0x80046B9C

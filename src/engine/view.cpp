@@ -28,11 +28,11 @@ struct View {
     s32 unk1A0;             // 0x1A0
 };
 
-extern EngineMemCallbacks* gSgMem;      ORIG(0x805FB608) // set by SgInit
+extern u8* gSgMem;      ORIG(0x805FB608) // set by SgInit
 
 // 0x80170374
 extern "C" View* ViewCreate(void) {
-    View* v = (View*)gSgMem->alloc(sizeof(View), 16, SG_MEMORY_FRUSTUM, NULL, 0);
+    View* v = (View*)(*(EngineMemCallbacks**)&gSgMem)->alloc(sizeof(View), 16, SG_MEMORY_FRUSTUM, NULL, 0);
 
     v->unk19C = 0;
     v->unk1A0 = 0;
@@ -56,5 +56,5 @@ extern "C" View* ViewCreate(void) {
 
 // 0x801704D8
 extern "C" void ViewDestroy(View* v) {
-    gSgMem->free(v);
+    (*(EngineMemCallbacks**)&gSgMem)->free(v);
 }

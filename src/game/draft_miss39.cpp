@@ -16,7 +16,7 @@ struct StringTable {
 };
 
 extern StringTable* gStringTable;    ORIG(0x805FB910)
-extern StringTable* gStringTable2;   ORIG(0x805FB90C)
+extern void* gStringTable2;   ORIG(0x805FB90C)
 extern u8*          gSaveSystem;     ORIG(0x805FBBE0)
 
 extern "C" {
@@ -33,10 +33,10 @@ extern const char gEmptyString[];   // 0x805F8200 (empty string)
 // Resolve a text id from TextIdFromHash; bit 31 selects the secondary table.
 static inline ScriptValue LookupText(s32 id) {
     if ((u32)(id + 0x10000) == 0xFFFFu) return (ScriptValue)gStrNotFound;
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
         u32 index = (u32)id & 0x7FFFFFFFu;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count)
-            return (ScriptValue)gStringTable2->strings[index];
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && index < (*(StringTable**)&gStringTable2)->count)
+            return (ScriptValue)(*(StringTable**)&gStringTable2)->strings[index];
         return (ScriptValue)gEmptyString;
     }
     if (gStringTable->strings != NULL && (u32)id < gStringTable->count)

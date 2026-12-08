@@ -473,7 +473,7 @@ extern u8  gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 
 extern u8  lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 
-extern u32 gTexFormatTable;       // 0x80348AD0
+extern u32 gTexFormatTable[];       // 0x80348AD0
 
 extern s32 gCachedTexImageAddr[8];    // 0x8040ADF0
 
@@ -543,7 +543,7 @@ void UIRfFont_DrawGlyph(u8* font, u8* glyph, u32 color, f32 x, f32 y, f32 sx, f3
         gTextureLoadCounter = gTextureLoadCounter + 1;
         gCachedTexImageAddr[0] = *(s32*)(tex + 0x18);
         gCachedTlutIndex[0] = 0;
-        u32 cfg = gTexFormatTable;
+        u32 cfg = (*(u32*)gTexFormatTable);
         u32 page = tex[0x13];
         GxBpWrite((((u32)tex[0xF] - 1) & 0xF) << 12 | 0x84000000u);
         s32 second = *(s32*)(lbl_80348A10 + page * 0x20);

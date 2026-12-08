@@ -7,13 +7,13 @@ extern "C" {
 }
 
 extern "C" {
-extern u8  gLabBooksSections[];                   // 0x805FB248 (lab books section table pointer)
-extern u8  gPartModelTexture[];                   // 0x805FB250 (texture pointer, released by PartInfo_UnloadModel)
-extern u8  gPartDefectTexture[];                   // 0x805FB254 (texture pointer, released by PartInfo_UnloadModel)
-extern u8  lbl_805FB290[];                   // 0x805FB290 (byte flag)
-extern u8  lbl_805FB291[];                   // 0x805FB291 (byte flag)
-extern u8  gIngredientSelection[];                   // 0x805F8F20 (pointer to the selected entry)
-extern u8  gSaveSystem[];                   // 0x805FBBE0 (save block pointer)
+extern u8* gLabBooksSections;                   // 0x805FB248 (lab books section table pointer)
+extern u8* gPartModelTexture;                   // 0x805FB250 (texture pointer, released by PartInfo_UnloadModel)
+extern u8* gPartDefectTexture;                   // 0x805FB254 (texture pointer, released by PartInfo_UnloadModel)
+extern u8 lbl_805FB290;                   // 0x805FB290 (byte flag)
+extern u8 lbl_805FB291;                   // 0x805FB291 (byte flag)
+extern s32 gIngredientSelection;                   // 0x805F8F20 (pointer to the selected entry)
+extern u8* gSaveSystem;                   // 0x805FBBE0 (save block pointer)
 extern u8  lbl_803E6B28[];                   // 0x803E6B28 (list entry record: +0 kind, +4 index)
 extern u8  lbl_803E6B34[];                   // 0x803E6B34 (list entry record: +0 kind, +4 index)
 extern const char gEmptyString[];            // 0x805F8200 (empty string, fallback text)
@@ -65,7 +65,7 @@ static void CallVoidVirt(u8* obj, s32 off) {
 // Badges section: gLabBooksSections -> table pointer -> +8 sub-object (NULL if the table is missing).
 // Its vfunc[0x28] with the "badges" hash returns the badge page object (NULL if none).
 static u8* BadgesObj(void) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     if (top == 0) return 0;
     u8* sec = *(u8**)(top + 8);
     if (sec == 0) return 0;
@@ -117,7 +117,7 @@ void CreaturesBook_Select(u8* p, s32 idx) {
     *(s32*)(p + 0x2c) = idx;
     if (idx >= *(s32*)(p + 0x34)) *(s32*)(p + 0x2c) = 0;
     s32 cur = *(s32*)(p + 0x2c);
-    u8* save = *(u8**)gSaveSystem;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
     *(s32*)(p + 0x20) = *(s32*)(save + 0xa30 + cur * 4);
     *(s32*)(p + 0x4) = cur + 1;
     if (LightningTowerGetOnOperatingTable() > 0) SetMonsterInventoryPos(*(s32*)(p + 0x2c));
@@ -161,13 +161,13 @@ const char* IngredientsBook_GetTypeName(u8* p) {
 // Selects the entry p: records it in gIngredientSelection, resets both list records (index -1, kind 0 /
 // 1), sets the two flag bytes, refreshes the list and tells the lab about the new selection.
 void IngredientSelection_Start(u8* p) {
-    *(void**)gIngredientSelection = p;
+    *(void**)((u8*)&gIngredientSelection) = p;
     *(s32*)(lbl_803E6B28 + 0x4) = -1;
     *(s32*)(lbl_803E6B28 + 0x0) = 0;
     *(s32*)(lbl_803E6B34 + 0x4) = -1;
     *(s32*)(lbl_803E6B34 + 0x0) = 1;
-    *(u8*)lbl_805FB290 = 1;
-    *(u8*)lbl_805FB291 = 0;
+    *(u8*)((u8*)&lbl_805FB290) = 1;
+    *(u8*)((u8*)&lbl_805FB291) = 0;
     fn_8011A04C();
     if (gLab != 0) fn_802188A8((u8*)gLab, p);
 }
@@ -175,7 +175,7 @@ void IngredientSelection_Start(u8* p) {
 // 0x80119BA8
 // Clears the selected-entry pointer and both list indices, then notifies the lab (-1 index).
 void IngredientSelection_Cancel(void) {
-    *(void**)gIngredientSelection = (void*)(intptr_t)-1;
+    *(void**)((u8*)&gIngredientSelection) = (void*)(intptr_t)-1;
     *(s32*)(lbl_803E6B28 + 0x4) = -1;
     *(s32*)(lbl_803E6B34 + 0x4) = -1;
     fn_80218588((u8*)gLab, -1);
@@ -185,8 +185,8 @@ void IngredientSelection_Cancel(void) {
 // 0x80119BFC
 // Takes one of each list record's material from the save block inventory (gSaveSystem + 0xA30).
 void IngredientSelection_Confirm(void) {
-    LabTakeMaterial(*(u8**)gSaveSystem + 0xa30, *(s32*)(lbl_803E6B28 + 0x4), *(s32*)(lbl_803E6B28 + 0x0), 1);
-    LabTakeMaterial(*(u8**)gSaveSystem + 0xa30, *(s32*)(lbl_803E6B34 + 0x4), *(s32*)(lbl_803E6B34 + 0x0), 1);
+    LabTakeMaterial(*(u8**)((u8*)&gSaveSystem) + 0xa30, *(s32*)(lbl_803E6B28 + 0x4), *(s32*)(lbl_803E6B28 + 0x0), 1);
+    LabTakeMaterial(*(u8**)((u8*)&gSaveSystem) + 0xa30, *(s32*)(lbl_803E6B34 + 0x4), *(s32*)(lbl_803E6B34 + 0x0), 1);
 }
 
 // 0x8011A524
@@ -219,21 +219,21 @@ s32 LabBookSetA_PageIndexFromHash(u8* unused, s32 hash) {
 // Drops one reference from each of the two cached model textures (gPartModelTexture / gPartDefectTexture);
 // a texture is released when its count reaches zero, and the cache slot is cleared.
 void PartInfo_UnloadModel(void) {
-    u8* a = *(u8**)gPartModelTexture;
+    u8* a = *(u8**)((u8*)&gPartModelTexture);
     if (a != 0) {
         s32 refs = *(s32*)(a + 0x24) - 1;
         *(s32*)(a + 0x24) = refs;
         if (refs == 0) TextureRelease(a);
     }
-    *(u8**)gPartModelTexture = 0;
+    *(u8**)((u8*)&gPartModelTexture) = 0;
 
-    u8* b = *(u8**)gPartDefectTexture;
+    u8* b = *(u8**)((u8*)&gPartDefectTexture);
     if (b != 0) {
         s32 refs = *(s32*)(b + 0x24) - 1;
         *(s32*)(b + 0x24) = refs;
         if (refs == 0) TextureRelease(b);
     }
-    *(u8**)gPartDefectTexture = 0;
+    *(u8**)((u8*)&gPartDefectTexture) = 0;
 }
 
 }  // extern "C"

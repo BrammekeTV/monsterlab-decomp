@@ -9,11 +9,11 @@
 extern "C++" u8 gFlag805FB948;
 extern "C++" u8 gSirLoader[];
 extern "C" MEMAllocator gSysAllocator;
-extern "C++" u8* gWorldState;
+extern "C++" u8 gWorldState[];
 extern "C++" s32 gZoneResourceSize;
 struct StringTable;
 extern "C++" StringTable* gStringTable;  // 0x805FB910
-extern "C++" StringTable* gStringTable2;  // 0x805FB90C
+extern "C++" void* gStringTable2;  // 0x805FB90C
 extern "C++" u8* gSaveSystem;
 
 typedef void (*VFn)(void* self, ...);
@@ -41,7 +41,7 @@ u8*    GetGlobalSettings(void);                                // 0x801D2BF8
 extern u8  gScriptCtx[];
 extern u8  gTextureSlots[];
 extern u8  gInput[];
-extern u8  gLocalMonsterName[];
+extern char gLocalMonsterName[];
 extern s32 lbl_805FB22C;
 extern s32 gNextTextureSlot;
 extern s32 gTextureSlotsInUse;
@@ -95,11 +95,11 @@ static const char* LabTextFromId(s32 id) {
     if (id == -1) {
         return gStrNotFound;
     }
-    if ((uid & 0x80000000u) != 0 && gStringTable2 != NULL) {
-        strs = *(u8**)((u8*)gStringTable2 + 0x0);
+    if ((uid & 0x80000000u) != 0 && (*(StringTable**)&gStringTable2) != NULL) {
+        strs = *(u8**)((u8*)(*(StringTable**)&gStringTable2) + 0x0);
         if (strs != NULL) {
             idx = uid & 0x7FFFFFFFu;
-            if (idx < (u32)*(s32*)((u8*)gStringTable2 + 0xC)) {
+            if (idx < (u32)*(s32*)((u8*)(*(StringTable**)&gStringTable2) + 0xC)) {
                 return *(const char**)(strs + idx * 4);
             }
         }
@@ -129,7 +129,7 @@ static const char* LabTextFromId(s32 id) {
 // 0x8013E3BC
 // Copies up to 15 characters of src into the shared name buffer and returns it.
 char* Matchup_SetOpponentName(const char* src) {
-    return strncpy((char*)gLocalMonsterName, src, 15);
+    return strncpy((char*)((u8*)gLocalMonsterName), src, 15);
 }
 
 

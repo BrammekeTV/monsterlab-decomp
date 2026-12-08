@@ -61,7 +61,7 @@ extern u32 gAllocCallsHi;                 // 0x805FB7D0 (alloc call counter, hig
 
 extern u32 gAllocCallsLo;                 // 0x805FB7D4 (alloc call counter, low word)
 
-extern u8  lbl_805FB7E1[];               // 0x805FB7E1 (nonzero: allocation disabled)
+extern u8 lbl_805FB7E1;               // 0x805FB7E1 (nonzero: allocation disabled)
 
 extern s32  gFreeCountHi;              // 0x805FB7B8 (free count, high word)
 
@@ -313,7 +313,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     }
     if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
-        if (lbl_805FB7E1[0] != 0) res = (void*)1;
+        if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
         return res;
@@ -325,7 +325,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
     }
     if (inWindow != 0 && gGameRunning == 0) {
         u8* pool = gMemPools;
-        if (lbl_805FB7E1[0] != 0) res = (void*)1;
+        if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
         else res = PoolAlloc(pool + 0x20, size);
         if (res != NULL && p != NULL) memcpy(res, p, size);
         return res;
@@ -335,7 +335,7 @@ void* MemRealloc(void* ptr, u32 size, u32 flags) {
         if (gGameRunning != 0) {
             lbl_805FB7A0[slot] = lbl_805FB7A0[slot] + 1;
             u8* pool = gMemPools + (gCurrentMemPool << 5);
-            if (lbl_805FB7E1[0] != 0) res = (void*)1;
+            if (((u8*)&lbl_805FB7E1)[0] != 0) res = (void*)1;
             else res = PoolAlloc(pool, size);
             if (res != NULL && p != NULL) memcpy(res, p, size);
         }

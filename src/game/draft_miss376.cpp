@@ -9,7 +9,7 @@
 #include "engine/math.h"
 
 extern "C" u8 sRendDLs[];                // 0x80401108 (display-list records, 0x94 bytes each)
-extern EngineMemCallbacks* gSgMem;         // 0x805FB608 (scene-graph memory callbacks)
+extern u8* gSgMem;         // 0x805FB608 (scene-graph memory callbacks)
 
 extern "C" {
 BOOL PadButtonHeld(s32 button);                                   // 0x801474EC
@@ -388,7 +388,7 @@ void SgScene_BuildDrawArrays(u8* arg0, s32 arg1) {
     u8* rec2;     // 0x20-byte records at +0x60
     u8* rec3;     // 0x10-byte records at +0x64
 
-    u8* mem = (u8*)gSgMem->allocTemp((u32)(*(s32*)(arg0 + 0xC) * 0x50));
+    u8* mem = (u8*)(*(EngineMemCallbacks**)&gSgMem)->allocTemp((u32)(*(s32*)(arg0 + 0xC) * 0x50));
     *(u8**)(arg0 + 0x5C) = mem;
     rec = mem;
     s32 bytes = *(s32*)(arg0 + 0xC) << 5;

@@ -38,10 +38,10 @@ extern u8   gGame[];                     // 0x803B53A0
 extern "C++" void* gScreenSets;          // 0x805FB654
 
 extern const char gDebugMenuLabelFormat[];        // 0x805F9558 ("%s: %s")
-extern u8   gConversationStarted[];              // 0x805FB0E0 (byte flag: set when a conversation starts)
+extern u8 gConversationStarted;              // 0x805FB0E0 (byte flag: set when a conversation starts)
 extern u8   lbl_805FB0E4;                // 0x805FB0E4
 extern u32  gPendingConversationId;                // 0x805FB0EC (pending conversation id)
-extern u8   gConversationTextWidget[];              // 0x805FB0F8 (pointer slot: conversation text widget)
+extern u8* gConversationTextWidget;              // 0x805FB0F8 (pointer slot: conversation text widget)
 
 extern u32  lbl_805FB9DC;                // 0x805FB9DC (flag word)
 
@@ -54,7 +54,7 @@ extern "C" {
 // blocks it, otherwise remembers the id for later; then resets the exploration prompt / HUD state.
 void StartConversationID(u32 a0) {
     fn_8018DEF4(gScreenSets);
-    gConversationStarted[0] = 1;
+    ((u8*)&gConversationStarted)[0] = 1;
     u8* w = (u8*)ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu);
     s32 show = 0;
     if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL
@@ -64,9 +64,9 @@ void StartConversationID(u32 a0) {
         show = 1;
     }
     if (show != 0) {
-        *(void**)gConversationTextWidget = UIWidgetFindChild(w, 0xF8F01FECu);
+        *(void**)((u8*)&gConversationTextWidget) = UIWidgetFindChild(w, 0xF8F01FECu);
         void* second = UIWidgetFindChild(w, 0x9D8A77u);
-        UISetText(*(void**)gConversationTextWidget, NULL, 1);
+        UISetText(*(void**)((u8*)&gConversationTextWidget), NULL, 1);
         UISetText(second, NULL, 1);
         if (WorldGetPhase(gGame + 0xD5F0) == 2) {
             ScreenSetsActivate(gScreenSets, 0x7A1060A7u);

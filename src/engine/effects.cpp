@@ -29,7 +29,7 @@ void        EffectOwner_ReleaseList(u8* a, u8* b, u8* c);                       
 
 void        NodePool_FreeItem(void* list, void* item);                                // 0x801EBA20
 
-extern s32 gEffectHandlePool;            // 0x8040E260
+extern u8 gEffectHandlePool[];            // 0x8040E260
 
 extern u8  gParticleEffectMgr[];          // 0x8047C760 (effect manager)
 
@@ -311,7 +311,7 @@ void EffectItem_Detach(u8* item, u8* mgr) {
         }
     }
     if (*(s32*)(item + 0x78) != 0) {
-        EffectHandlePool_Free((u8*)&gEffectHandlePool, *(s32*)(item + 0x78));
+        EffectHandlePool_Free((u8*)&(*(s32*)gEffectHandlePool), *(s32*)(item + 0x78));
         *(s32*)(item + 0x78) = 0;
     }
 }

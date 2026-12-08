@@ -4,12 +4,37 @@
 #include "types.h"
 #include "game/script_callbacks.h"
 
-extern s32 gSaveContinueSlot, gSaveCurrentSlot, lbl_805FB02C, gInputGate, gScriptResultRegister, lbl_805FB420, lbl_805FB42C;
-extern u32 gCurrentScreenHash, gPendingResponseId;
-extern s32 lbl_805FB23C, lbl_805FB3E0, lbl_805FB40C, lbl_805FB44C, gNameEntryState, gPartModelTexture, gPartDefectTexture;
-extern s32 gDefectText, gFriendListScrollActive, gConnectionFlags, lbl_805FB434, gAudioOverride;
-extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
-extern f32 gSelectedMonsterHealth, lbl_805FB3F4, lbl_805FB3F8, gSelectedMonsterDefense;
+extern s32 gSaveContinueSlot;
+extern s32 gSaveCurrentSlot;
+extern s32 lbl_805FB02C;
+extern s32 gInputGate;
+extern s32 gScriptResultRegister;
+extern s32 lbl_805FB420;
+extern s32 lbl_805FB42C;
+extern s32 gCurrentScreenHash;
+extern s32 gPendingResponseId;
+extern s32 lbl_805FB23C;
+extern s32 lbl_805FB3E0;
+extern s32 lbl_805FB40C;
+extern s32 lbl_805FB44C;
+extern u8* gNameEntryState;
+extern u8* gPartModelTexture;
+extern u8* gPartDefectTexture;
+extern char* gDefectText;
+extern s32 gFriendListScrollActive;
+extern s32 gConnectionFlags;
+extern s32 lbl_805FB434;
+extern s32 gAudioOverride;
+extern u8 gInOverwriteScreen;
+extern u8 lbl_805FB24D;
+extern u8 lbl_805FB41C;
+extern u8 lbl_805FB41D;
+extern u8 lbl_805FB238;
+extern u8 gFaderInitialized;
+extern f32 gSelectedMonsterHealth;
+extern f32 lbl_805FB3F4;
+extern f32 lbl_805FB3F8;
+extern f32 gSelectedMonsterDefense;
 
 extern u8 gWorldState[];
 
@@ -99,17 +124,17 @@ void SetInterlabLink(BOOL a3) {
 
 // 0x80140B50
 void SetMPSection(u32 a3) {
-    gCurrentScreenHash = a3;
+    (*(u32*)&gCurrentScreenHash) = a3;
 }
 
 // 0x80140CC4
 void SetResponse(u32 a3) {
-    gPendingResponseId = a3;
+    (*(u32*)&gPendingResponseId) = a3;
 }
 
 // 0x80140CCC
 BOOL GotResponse(void) {
-    return gPendingResponseId != 0;
+    return (*(u32*)&gPendingResponseId) != 0;
 }
 
 // 0x8013BE74
@@ -134,33 +159,33 @@ u32 IsShowingError(void) {
 
 // 0x80120CBC
 BOOL EnterName_GetName(void) {
-    return gNameEntryState;
+    return (*(s32*)&gNameEntryState);
 }
 
 // 0x80103610
 u32 EnterName_EnteringPlayerName(void) {
-    return gNameEntryState != 0;
+    return (*(s32*)&gNameEntryState) != 0;
 }
 
 // 0x80120D00
 void EnterName_NameInputDone(u32 a3) {
-    if (gNameEntryState == 0) return;
-    *(u8*)((u8*)(uintptr_t)gNameEntryState + 0x14) = (u8)a3;
+    if ((*(s32*)&gNameEntryState) == 0) return;
+    *(u8*)((u8*)(uintptr_t)(*(s32*)&gNameEntryState) + 0x14) = (u8)a3;
 }
 
 // 0x80116848
 BOOL PartInfo_GetTexture(void) {
-    return gPartModelTexture;
+    return (*(s32*)&gPartModelTexture);
 }
 
 // 0x80116850
 BOOL PartInfo_GetEnhanceDefectTexture(void) {
-    return gPartDefectTexture;
+    return (*(s32*)&gPartDefectTexture);
 }
 
 // 0x80116858
 BOOL PartInfo_GetEnhanceDefectDesc(void) {
-    return gDefectText;
+    return (*(s32*)&gDefectText);
 }
 
 // 0x80116860

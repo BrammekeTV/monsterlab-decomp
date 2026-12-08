@@ -34,7 +34,7 @@ extern u32 gConversationFlags;
 extern void* gActiveConversation;
 extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
-extern s32 gConversationTextWidget;
+extern u8* gConversationTextWidget;
 
 void  EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);   // 0x801BA190
 void* EventPost(s32 id, void* sender);                      // 0x801F3918 (returns payload)
@@ -55,7 +55,7 @@ extern u32 gConversationFlags;
 extern void* gActiveConversation;
 extern u8 gConversationStarted;
 extern s32 lbl_805FB0E8;
-extern s32 gConversationTextWidget;
+extern u8* gConversationTextWidget;
 
 u8* fn_801C3EA4(u8* table, s32 key);                            // 0x801C3EA4
 s32   EffectBeam_Start(s32 a);                                   // 0x801C5C60
@@ -126,7 +126,7 @@ void StopConversation(void) {
     }
     SessionResetUnk204(gGame + 0x5C8);
     u32 flags = gConversationFlags & ~2u;
-    gConversationTextWidget = 0;
+    (*(s32*)&gConversationTextWidget) = 0;
     gConversationStarted = 0;
     lbl_805FB0E8 = 0;
     gConversationFlags = flags;

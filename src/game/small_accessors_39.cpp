@@ -16,8 +16,8 @@ extern "C" MEMAllocator gSysMEM2Allocator;
 extern u8 lbl_80412BC0[];
 
 extern u8 lbl_80388DB0[];
-extern u8 gLocalMonsterName[];
-extern u8 gMonsterNameText[];
+extern char gLocalMonsterName[];
+extern char gMonsterNameText[];
 extern u8 gUIRenderMatrix[];
 extern u8 gCameraMatrixCopy[];
 
@@ -61,10 +61,10 @@ extern "C" void fn_80173294(u8* a3) { MEMFreeToAllocator(&gSysMEM2Allocator, a3)
 extern "C" void XIBasePart_Construct(u8* a3) { *(void**)a3 = lbl_80388DB0; }
 
 // 0x8013E3F0
-extern "C" u8* fn_8013E3F0(void) { return gLocalMonsterName; }
+extern "C" u8* fn_8013E3F0(void) { return ((u8*)gLocalMonsterName); }
 
 // 0x8013E774
-extern "C" u8* fn_8013E774(void) { return gMonsterNameText; }
+extern "C" u8* fn_8013E774(void) { return ((u8*)gMonsterNameText); }
 
 // 0x801D6790
 extern "C" u8* fn_801D6790(u8* cam) { return gUIRenderMatrix; }

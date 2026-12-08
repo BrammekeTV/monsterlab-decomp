@@ -46,7 +46,7 @@ extern u8*  gMemPools;          // 0x803C7404 (allocation pool table, 0x20 bytes
 extern s32* gPoolAllocBytes;          // 0x805FB798 (per-pool requested byte counters)
 extern "C" s32  gCurrentMemPool;          // 0x805F95F8 (current allocation pool index, -1 = main heap)
 
-extern u8   gConversationStarted[];        // 0x805FB0E0
+extern u8 gConversationStarted;        // 0x805FB0E0
 extern void* gQuestCounterState;         // 0x805FB1C8 (state record pointer)
 
 extern u8   sMemPoolObj[];        // 0x805FB7A8 (+4: second heap enabled)
@@ -56,7 +56,7 @@ extern u32  gAllocBytesHi;          // 0x805FB7C0 (allocated bytes, high word)
 extern u32  gAllocBytesLo;          // 0x805FB7C4 (allocated bytes, low word)
 extern u32  gFreedBytesHi;          // 0x805FB7C8 (freed bytes, high word)
 extern u32  gFreedBytesLo;          // 0x805FB7CC (freed bytes, low word)
-extern u8   lbl_805FB7E1[];        // 0x805FB7E1 (nonzero: allocation disabled)
+extern u8 lbl_805FB7E1;        // 0x805FB7E1 (nonzero: allocation disabled)
 
 }
 
@@ -148,7 +148,7 @@ BOOL PathTakeExit(void* path, s32 exit, s32 allowBlocked) {
 BOOL fn_800E6BD4(void) {
     BOOL r = 0;
     if (WorldGetPhase(gGame + 0xD5F0) == 6) {
-        if (gConversationStarted[0] != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) r = 1;
+        if (((u8*)&gConversationStarted)[0] != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) r = 1;
     } else if (Conversation_IsActive() != 0 || *(u8*)((u8*)gQuestCounterState + 0x10) != 0) {
         r = 1;
     }
@@ -245,7 +245,7 @@ void* ObjAlloc(u32 size) {
     if (idx == 0x1FF) idx = 0;
     void* r;
     if (idx >= 0) {
-        if (lbl_805FB7E1[0] != 0) return (void*)1;
+        if (((u8*)&lbl_805FB7E1)[0] != 0) return (void*)1;
         gPoolAllocBytes[idx] += (s32)size;
         r = PoolAlloc(gMemPools + (idx << 5), size);
     } else {

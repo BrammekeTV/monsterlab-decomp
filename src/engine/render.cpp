@@ -22,7 +22,7 @@ extern u8   gTexAddressTable[];     // 0x80348950 (0x20-byte records, u32 at +0)
 
 extern u8   lbl_80348A10[];     // 0x80348A10 (0x20-byte records, s32 at +0)
 
-extern u32  gTexFormatTable;       // 0x80348AD0
+extern u32 gTexFormatTable[];       // 0x80348AD0
 
 extern s32  gCachedTexImageAddr[8];    // 0x8040ADF0
 
@@ -1966,7 +1966,7 @@ void GX_LoadTextureState(u8* arg0) {
     GxBp(((u32)*(u8*)(arg0 + 0x12) << 5) | 0x80000000u);
     if ((u32)gCachedTexImageAddr[0] != *(u32*)(arg0 + 0x18) || gCachedTlutIndex[0] != 0) {
         gTextureLoadCounter = gTextureLoadCounter + 1;
-        u32 cfg = gTexFormatTable;
+        u32 cfg = (*(u32*)gTexFormatTable);
         gCachedTexImageAddr[0] = *(s32*)(arg0 + 0x18);
         gCachedTlutIndex[0] = 0;
         u8 tex = *(u8*)(arg0 + 0x13);

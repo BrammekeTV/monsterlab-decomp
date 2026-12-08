@@ -8,7 +8,7 @@ extern "C" {
 
 extern f32 lbl_805FD670;                              // 0x805FD670 (float)
 
-extern f32 lbl_803462C8;                              // 0x803462C8 (float)
+extern f32 lbl_803462C8[];                              // 0x803462C8 (float)
 extern f32 lbl_805FDC50;                              // 0x805FDC50 (float, 0.0)
 extern f32 lbl_803E6B90[3];                           // 0x803E6B90
 
@@ -37,7 +37,7 @@ s32 fn_800771F8(u8* p) {
 // 0x80099AD8
 // Returns 1 when the float global lbl_803462C8 is greater than 0.0.
 s32 fn_80099AD8(void) {
-    return lbl_803462C8 > lbl_805FDC50;
+    return (*(f32*)lbl_803462C8) > lbl_805FDC50;
 }
 
 // 0x8011EA00

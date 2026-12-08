@@ -12,7 +12,7 @@ extern "C" {
 extern u8    gGame[];              // 0x803B53A0
 extern void* gObjDb;               // 0x805FB180
 extern void* gVoiceSfxHandle;         // 0x805FBBAC (aux effect handle)
-extern void* gSaveSystem;         // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;         // 0x805FBBE0 (save block pointer)
 extern f32   lbl_805FEB0C;         // 0x805FEB0C (float constant, zero)
 extern f32   lbl_805FEB84;         // 0x805FEB84 (float constant)
 extern u8    gFrameFx[];       // 0x8040E5F0 (frame effects object)
@@ -95,7 +95,7 @@ void Wii_StopConversationFX(BOOL a0) {
 // Returns 1 if the castle access flag is set in the save block, else 0.
 u32 CheckCastleAccess(u32 a0) {
     u32 r = 0;
-    if (SaveCheckFlag2((u8*)gSaveSystem, (u8)a0) != 0) r = 1;
+    if (SaveCheckFlag2((u8*)(*(void**)&gSaveSystem), (u8)a0) != 0) r = 1;
     return r;
 }
 
@@ -103,7 +103,7 @@ u32 CheckCastleAccess(u32 a0) {
 // Returns 1 if the castle access flag is NOT set in the save block, else 0.
 u32 IsCastleAccessBlocked(u32 a0) {
     u32 r = 0;
-    if (SaveCheckFlag2((u8*)gSaveSystem, (u8)a0) == 0) r = 1;
+    if (SaveCheckFlag2((u8*)(*(void**)&gSaveSystem), (u8)a0) == 0) r = 1;
     return r;
 }
 

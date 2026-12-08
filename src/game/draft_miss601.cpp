@@ -14,7 +14,7 @@ extern u8* lbl_805FB078[];          // 0x805FB078
 extern u8* lbl_805FB080[];          // 0x805FB080
 extern u8* lbl_803C51D8[];          // 0x803C51D8 (table of object pointers)
 
-extern u8 gCombatRewardsHashes[];           // 0x803589D8 (screen element hash table)
+extern u32 gCombatRewardsHashes[];           // 0x803589D8 (screen element hash table)
 }
 
 extern "C" {
@@ -162,7 +162,7 @@ void CombatHud_DisableBrokenLimbWidgets(void) {
         if (FighterPartIsBroken(part) != 0 || *(s32*)(fset + i * 4) == 0) {
             void* scr = ScreenSetsCurrent(gScreenSets);
             if (scr != NULL && *(u32*)scr == 0x1B66AC94U) {
-                void* el = ScreenSetFindElement(scr, *(u32*)(gCombatRewardsHashes + i * 4));
+                void* el = ScreenSetFindElement(scr, *(u32*)(((u8*)gCombatRewardsHashes) + i * 4));
                 if (el != NULL) {
                     UIElement_SetHitTestFlag(el, 0U);
                 }

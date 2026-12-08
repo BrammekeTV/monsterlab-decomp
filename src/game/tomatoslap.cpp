@@ -37,7 +37,7 @@ extern u8 lbl_80358218[];
 
 extern s32 lbl_805FAFA0;
 
-extern s32 gCursorElementHash;
+extern u32 gCursorElementHash;
 }
 
 extern "C++" void* gScreenSets;    // 0x805FB654
@@ -323,7 +323,7 @@ u8* TomatoSlap_Construct(u8* p) {
     *(f32*)(p + 0x9C0) = 0.0f;
     *(f32*)(p + 0x9C4) = 0.0f;
     lbl_805FAFA0 = 0x68BAEC35;
-    gCursorElementHash = 0x2E7C2F6E;
+    (*(s32*)&gCursorElementHash) = 0x2E7C2F6E;
     PtrListAddUnique(fn_801B3308(), p + 0x868);
     *(s32*)(p + 0x47C) = 1;
     *(f32*)(p + 0x480) = 0.0f;

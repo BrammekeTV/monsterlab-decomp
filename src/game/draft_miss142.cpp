@@ -43,7 +43,7 @@ extern f32 lbl_80347240[];
 extern f32 gSpiritDrumsDifficultyTable[];
 
 extern void* gVoiceSfxHandle;               // voice SFX handle
-extern s32* gAnimSetTable;                // group count pointer
+extern u8* gAnimSetTable;                // group count pointer
 }
 extern "C++" s32 gZoneResourceSize;      // 0x805FB94C
 
@@ -283,7 +283,7 @@ s32 PropBlast_HitEntity(u8* self, s32 unused, u8** info) {
 u8* AnimDefFindByHandle(u8* defs, s32 handle) {
     if (handle == 0) return NULL;
     s32 total = 0;
-    s32 groups = *gAnimSetTable;
+    s32 groups = *(*(s32**)&gAnimSetTable);
     for (s32 i = 0; i < groups; i++) total += ((u16*)*(u8**)(defs + 0x4))[i];
     for (s32 i = 0; i < total; i++) {
         u8* entry = *(u8**)(defs + 0xC) + i * 0x44;

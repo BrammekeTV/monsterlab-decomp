@@ -48,7 +48,7 @@ extern u8  gConversationStarted;
 
 extern u8  lbl_805FB0E1;
 
-extern u8  lbl_805FB0E3[];
+extern u8 lbl_805FB0E3;
 
 // 0x800508D0
 extern "C" s32 fn_800508D0(void) {
@@ -106,7 +106,7 @@ void EnqueIdleAnim(u32 a0) {
 extern "C" s32 Conversation_IsActive(void) {
     if (gConversationStarted != 0) return 1;
     if (lbl_805FB0E1 != 0) return 1;
-    if (lbl_805FB0E3[0] == 0) return 0;
+    if (((u8*)&lbl_805FB0E3)[0] == 0) return 0;
     return 1;
 }
 

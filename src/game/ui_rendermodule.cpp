@@ -46,7 +46,7 @@ extern u8  gTexAddressTable[];          // 0x80348950 (0x20-byte records, u32 at
 
 extern u8  lbl_80348A10[];          // 0x80348A10 (0x20-byte records, s32 at +0)
 
-extern u32 gTexFormatTable;            // 0x80348AD0
+extern u32 gTexFormatTable[];            // 0x80348AD0
 
 extern s32 gCachedTexImageAddr[8];         // 0x8040ADF0
 
@@ -234,7 +234,7 @@ void UIRenderModule_DrawQuad(void* gx, void* rec_, u8* m, u8* quad) {
         GxBpWrite(0xFE000060);
         GxBpWrite(((u32)*(u8*)(rec + 0x16) << 5) | 0x80000000u);
         if ((u32)gCachedTexImageAddr[0] != *(u32*)(rec + 0x1C) || gCachedTlutIndex[0] != 0) {
-            u32 cfg = gTexFormatTable;
+            u32 cfg = (*(u32*)gTexFormatTable);
             gTextureLoadCounter = gTextureLoadCounter + 1;
             gCachedTexImageAddr[0] = (s32)*(u32*)(rec + 0x1C);
             gCachedTlutIndex[0] = 0;

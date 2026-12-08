@@ -22,12 +22,12 @@ void   OSUnlockMutex(u8* p);                                      // 0x8023A68C
 extern u8*  gBattle;
 
 extern u8   gAlertPlayer;
-extern s32  gAlertPlayerWord;
+extern u32 gAlertPlayerWord;
 
 extern u8   gConnectionLock[];
 extern u8   gNetPlayerData[];
 extern u8*  lbl_805FAF78;
-extern u8   gSaveSystem[];         // holds the save block pointer
+extern u8* gSaveSystem;         // holds the save block pointer
 extern s32  lbl_805FB378;
 extern s32  gConnectionNesting;
 
@@ -53,7 +53,7 @@ void SendMatchupRequest(void) {
         slot = gNetPlayerData + (gAlertPlayer << 5);
         lbl_805FB378 = 1;
         args[1] = *(s32*)(slot + 0x354);
-        gAlertPlayerWord = (s32)gAlertPlayer;
+        (*(s32*)&gAlertPlayerWord) = (s32)gAlertPlayer;
         args[0] = *(s32*)(slot + 0x350);
         fn_802E6528(args, 8, args[1], gAlertPlayer, 1);
     }
@@ -65,7 +65,7 @@ void SendMatchupRequest(void) {
 // Copies the monster's +0xA30 block entry (indexed by the current monster slot) into the save
 // block's +0x114 field, when a save block exists and has a non-zero count at +0x10E8.
 void SetCurrentMonster(void) {
-    u8* save = *(u8**)gSaveSystem;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
     if (lbl_805FAF78 != NULL && *(s32*)(save + 0x10E8) > 0) {
         s32 idx = *(s32*)(lbl_805FAF78 + 0xAD8);
         *(s32*)(save + 0x114) = *(s32*)(save + (idx << 2) + 0xA30);

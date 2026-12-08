@@ -54,11 +54,11 @@ extern u8   gParticleEffectMgr[];
 
 extern u8   lbl_803F1068[];
 
-extern u8   gStrEndTest[];
+extern char gStrEndTest[];
 extern u8   gNetLock[];
 extern u8   gNetPlayerData[];
 
-extern s32  gAlertPlayerWord;
+extern u32 gAlertPlayerWord;
 extern u32  gViewMatrixMode;
 
 extern s32  lbl_805FB23C;
@@ -205,9 +205,9 @@ void NetSession_Start(s32 arg0, s32 arg1) {
         }
         NetDriver_SetConnected((void*)1);
         bool start = false;
-        if ((u32)gAlertPlayerWord != 0x40) {
+        if ((u32)(*(s32*)&gAlertPlayerWord) != 0x40) {
             u64 mine = fn_802FB094(gNetPlayerData);
-            u8* ent = gNetPlayerData + (gAlertPlayerWord << 5);
+            u8* ent = gNetPlayerData + ((*(s32*)&gAlertPlayerWord) << 5);
             u64 stored = ((u64)*(u32*)(ent + 0x350) << 32) | *(u32*)(ent + 0x354);
             start = stored < mine;
         }
@@ -241,9 +241,9 @@ s32 TestLog_OpenFile(u8* arg0) {
     s8 nameA = *(s8*)(arg0 + 0x4);
     s32 ok = (nameA != 0 && *(s8*)(arg0 + 0x104) != 0) ? 1 : 0;
     if (ok == 0) return 0;
-    const char* a = (nameA != 0) ? (const char*)(arg0 + 0x4) : (const char*)(gStrEndTest + 0xC);
-    const char* b = (*(s8*)(arg0 + 0x104) != 0) ? (const char*)(arg0 + 0x104) : (const char*)(gStrEndTest + 0x34);
-    SysSprintf((char*)(arg0 + 0x204), (const char*)(gStrEndTest + 0x1E0), (char*)(arg0 + 0x458), a, b);
+    const char* a = (nameA != 0) ? (const char*)(arg0 + 0x4) : (const char*)(((u8*)gStrEndTest) + 0xC);
+    const char* b = (*(s8*)(arg0 + 0x104) != 0) ? (const char*)(arg0 + 0x104) : (const char*)(((u8*)gStrEndTest) + 0x34);
+    SysSprintf((char*)(arg0 + 0x204), (const char*)(((u8*)gStrEndTest) + 0x1E0), (char*)(arg0 + 0x458), a, b);
     if (*(u32*)(arg0 + 0x308) & 1) {
         *(void**)(arg0 + 0x0) = UTF8ToUCS2String((const char*)(arg0 + 0x204), "wt");
     } else {

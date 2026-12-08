@@ -176,7 +176,7 @@ static const u32 kHashAlertSound = 0xB74304F3u;   // "ui_general_action_alert"
 extern "C" {
 extern s32  gConnectionFlags;                               // 0x805FB418 (connection flags)
 
-extern s32  gPadChannelState;                               // 0x80400FE0 (4-entry table)
+extern s32 gPadChannelState[];                               // 0x80400FE0 (4-entry table)
 
 void  CombatHud_SetLimbWidgetsFlag(s32 on);                                  // 0x800493A8
 
@@ -277,7 +277,7 @@ extern const char lbl_805F91E8[];
 s32     DVDOpen(char* path, u8* p);
 }
 
-extern StringTable* gStringTable2;  // 0x805FB90C (C++ linkage)
+extern void* gStringTable2;  // 0x805FB90C (C++ linkage)
 
 extern "C" {
 void* fn_8033AE04(u32* out);                    // 0x8033AE04
@@ -497,7 +497,12 @@ extern u8 lbl_80376138[];
 
 extern "C" void SaveManager_SaveOptions(void);
 
-extern u8 gInOverwriteScreen, lbl_805FB24D, lbl_805FB41C, lbl_805FB41D, lbl_805FB238, gFaderInitialized;
+extern u8 gInOverwriteScreen;
+extern u8 lbl_805FB24D;
+extern u8 lbl_805FB41C;
+extern u8 lbl_805FB41D;
+extern u8 lbl_805FB238;
+extern u8 gFaderInitialized;
 
 extern "C" void fn_801F5814(s32);
 
@@ -1202,8 +1207,8 @@ const char* GetText(s32 id) {
     if (uid + 0x10000u == 0xFFFFu) {
         return gStrNotFound;
     }
-    if ((uid & 0x80000000u) && gStringTable2 != NULL) {
-        u8* tbl2 = (u8*)gStringTable2;
+    if ((uid & 0x80000000u) && (*(StringTable**)&gStringTable2) != NULL) {
+        u8* tbl2 = (u8*)(*(StringTable**)&gStringTable2);
         const char** strings2 = *(const char***)tbl2;
         u32 idx = uid & 0x7FFFFFFFu;
         if (strings2 != NULL && idx < *(u32*)(tbl2 + 0xC)) {
@@ -2212,7 +2217,7 @@ s32 PadChannelState_Get(s32 idx) {
     if (idx < 0 || idx >= 4) {
         return 0;
     }
-    return (&gPadChannelState)[idx];
+    return (&(*(s32*)gPadChannelState))[idx];
 }
 
 // 0x8014826C
@@ -2221,7 +2226,7 @@ void PadInit(void) {
     s32 i;
 
     fn_8027FF24();
-    memset(&gPadChannelState, 0, 0x10);
+    memset(&(*(s32*)gPadChannelState), 0, 0x10);
     for (i = 0; i <= 3; i++) {
         WPADSetConnectCallback(i, fn_80147990);
     }

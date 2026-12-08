@@ -36,7 +36,7 @@ extern f32 lbl_80347528[];           // float tables
 
 extern f32 lbl_80347538[];
 
-extern f32 lbl_80357748[];
+extern u8 lbl_80357748[];
 
 extern s32 lbl_805FAFA0;
 
@@ -320,11 +320,11 @@ u8* FieldRepair_Init(u8* p) {
     *(s32*)(p + 0xC) = 0x3E0;
     *(u32*)(p + 0x30) = 0x2EDE86EEu;
     *(u32*)(p + 0x34) = 0xB7D7D754u;
-    lbl_80357748[0] = 0.1f;
-    lbl_80357748[1] = 0.5f;
-    lbl_80357748[2] = 0.3f;
-    lbl_80357748[3] = 1.0f;
-    lbl_80357748[4] = 0.9f;
+    ((f32*)lbl_80357748)[0] = 0.1f;
+    ((f32*)lbl_80357748)[1] = 0.5f;
+    ((f32*)lbl_80357748)[2] = 0.3f;
+    ((f32*)lbl_80357748)[3] = 1.0f;
+    ((f32*)lbl_80357748)[4] = 0.9f;
     return p;
 }
 
@@ -444,7 +444,7 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
         u8* el = *(u8**)(s2 + 0x114);
         (*(VFnInt*)(*(u8**)(el + 0x138) + 0x2C))(el, 0x18);
     }
-    lbl_80357748[idx] = *(f32*)(arg0 + *(s32*)(arg0 + 0xA8) * 0x28 + 0x108);
+    ((f32*)lbl_80357748)[idx] = *(f32*)(arg0 + *(s32*)(arg0 + 0xA8) * 0x28 + 0x108);
     FieldRepair_UpdateIndicators(arg0, dt);
     f32 timer = *(f32*)(arg0 + 0xEC) - dt;
     *(f32*)(arg0 + 0xEC) = timer;
@@ -466,12 +466,12 @@ void FieldRepair_Update(u8* arg0, f32 dt) {
 // 0x8002D508
 void FieldRepairSetHealthPoints(s32 arg0, f32 farg0, u32 arg1) {
     lbl_805F83E0[arg0] = (u8)arg1;
-    lbl_80357748[arg0] = farg0;
+    ((f32*)lbl_80357748)[arg0] = farg0;
 }
 
 // 0x8002D524
 f32 FieldRepairGetHealthPoints(s32 arg0) {
-    return lbl_80357748[arg0];
+    return ((f32*)lbl_80357748)[arg0];
 }
 
 // 0x8002D6E4

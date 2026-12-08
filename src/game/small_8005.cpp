@@ -26,7 +26,7 @@ extern u8    gPlayerOptionFlag;            // player option flag
 extern s32   gConversationNpcLineId;            // NPC line id
 extern s32   gConversationNameId;            // name id
 extern u8    gGameDbReleased;            // one-shot flag for the GameDb release
-extern void* gSaveSystem;            // save block pointer
+extern u8* gSaveSystem;            // save block pointer
 extern f32   lbl_805FD2D4;            // float constant
 extern f32   lbl_805F8738;            // float global
 
@@ -185,7 +185,7 @@ void ShowEventPopup(s32 /*r3: overwritten before use*/, u32 a1) {
 // 0x80051F04
 // Writes the current monster's name into the scratch buffer and returns it.
 u8* TextVar_MonsterName(void) {
-    u8* m = SaveGetCurrentMonster((u8*)gSaveSystem);
+    u8* m = SaveGetCurrentMonster((u8*)(*(void**)&gSaveSystem));
     MonsterGetName(m, (char*)gTextVarScratch, 0x20);
     return gTextVarScratch;
 }
@@ -207,7 +207,7 @@ u8* TextVar_LabCounterDiff(void) {
     memset(gTextVarScratch, 0, 0x80);
     s32 v = 0;
     if (gLab != 0) {
-        v = *(s32*)((u8*)gLab + 0x68) - *(s32*)((u8*)gSaveSystem + 0x128);
+        v = *(s32*)((u8*)gLab + 0x68) - *(s32*)((u8*)(*(void**)&gSaveSystem) + 0x128);
     }
     fn_8033B310(v, gTextVarScratch, 10);
     return gTextVarScratch;

@@ -62,7 +62,7 @@ extern f32 lbl_805FF500;            // 0x805FF500 (float constant)
 extern f32 lbl_805FF558;            // 0x805FF558 (float constant)
 extern f32 lbl_805FF560;            // 0x805FF560 (float constant)
 extern f32 lbl_805FF590;            // 0x805FF590 (float constant)
-extern EngineMemCallbacks* gSgMem;  // 0x805FB608 (set by SgInit)
+extern u8* gSgMem;  // 0x805FB608 (set by SgInit)
 
 extern "C" {
 
@@ -285,7 +285,7 @@ void FrameFx_Tint_Init(u8* mgr, u8* dst, u8* src, u8* link) {
 // gSgMem, then runs the subsystem init calls in order.
 void SgInit(EngineMemCallbacks* mem) {
     if (mem == 0) mem = (EngineMemCallbacks*)gSgDefaultMemCallbacks;
-    gSgMem = mem;
+    (*(EngineMemCallbacks**)&gSgMem) = mem;
     fn_8016B7AC();
     fn_80174A1C();
     fn_801731C0();

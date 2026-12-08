@@ -76,12 +76,12 @@ extern u8* gStoredFighterA;
 extern u8* gStoredFighterB;
 extern u8 lbl_805FB024;
 extern u8 lbl_805FB025;
-extern u8 lbl_805FB030[];
+extern u8 lbl_805FB030;
 extern s32 lbl_805FB038;
-extern u8* gActiveConversation;
+extern void* gActiveConversation;
 extern u8 gConversationStarted;
 extern u8 gPlayerOptionFlag;
-extern u8 lbl_805FB0E3[];
+extern u8 lbl_805FB0E3;
 extern u8 lbl_805FB0E4;
 extern s32 lbl_805FB0E8;
 extern s32 gPendingConversationId;
@@ -207,7 +207,7 @@ void fn_8003CF7C(f32 dt) {
         *(f32*)(t + 0x14) = quat[2];
         *(f32*)(t + 0x18) = quat[3];
         ObjTransformDirty(cam);
-        if (lbl_805FB030[0] != 0) {
+        if (((u8*)&lbl_805FB030)[0] != 0) {
             for (s32 i = 0; i < 6; i++) {
                 if (gScriptCtx[0x1C] == lbl_803582E0[i]) {
                     f32 k = lbl_803475E0[i];
@@ -268,7 +268,7 @@ void ConversationAimCamera(void) {
     };
     ShotEntry tbl[16];
     memcpy(tbl, lbl_80347A78, 0x180);
-    u8* obj = gActiveConversation;
+    u8* obj = (*(u8**)&gActiveConversation);
     if (obj == NULL) {
         return;
     }
@@ -393,12 +393,12 @@ void ConversationUpdate(f32 dt) {
             UIActivationGrid_SetEnabled(1);
             gPlayerOptionFlag = 0;
         }
-        if (((gConversationFlags >> 1) & 1) && lbl_805FB0E8 != 0 && gActiveConversation != NULL) {
-            u8* d = gActiveConversation;
+        if (((gConversationFlags >> 1) & 1) && lbl_805FB0E8 != 0 && (*(u8**)&gActiveConversation) != NULL) {
+            u8* d = (*(u8**)&gActiveConversation);
             f32 len = AnimGetLength((*(void* (**)(u8*))(*(u8**)d + 0x10))(d));
-            f32 t = AnimGetTime((*(void* (**)(u8*))(*(u8**)gActiveConversation + 0x10))(gActiveConversation));
+            f32 t = AnimGetTime((*(void* (**)(u8*))(*(u8**)(*(u8**)&gActiveConversation) + 0x10))((*(u8**)&gActiveConversation)));
             if (t / len >= 1.0f) {
-                d = gActiveConversation;
+                d = (*(u8**)&gActiveConversation);
                 if (*(u32*)(*(u8**)(d + 0x4) + 0x1C) & 0x10) {
                     (*(VFnI*)(*(u8**)d + 0x84))(d, lbl_805FB0E8);
                 } else {
@@ -417,7 +417,7 @@ void ConversationUpdate(f32 dt) {
             UIElement_PlayUIAnim(0x24542991u, 0x9C543022u);
         }
     }
-    if (lbl_805FB0E3[0] != 0 && gConversationStarted == 0) {
+    if (((u8*)&lbl_805FB0E3)[0] != 0 && gConversationStarted == 0) {
         if (UIElement_IsUIAnimPlaying(0x3BD6A2A1u) == 0 && gConversationBoxText != NULL
             && WasButtonPressed(1) != 0) {
             f32 pos = *(f32*)(gConversationBoxText + 0x14C);
@@ -425,7 +425,7 @@ void ConversationUpdate(f32 dt) {
                 pos *= lbl_805F9408;
             }
             if (UIText_IsLastPageShown(gConversationBoxText) != 0) {
-                lbl_805FB0E3[0] = 0;
+                ((u8*)&lbl_805FB0E3)[0] = 0;
             } else {
                 if (fn_8019DC48(gConversationBoxText) > 1) {
                     s32 n = fn_8019DC48(gConversationBoxText);
@@ -440,13 +440,13 @@ void ConversationUpdate(f32 dt) {
             }
         }
     doneInput:
-        if (lbl_805FB0E3[0] == 0) {
+        if (((u8*)&lbl_805FB0E3)[0] == 0) {
             if (WorldGetPhase(gGame + 0xD5F0) == 2) {
                 UnPauseAllExplorationCharacters();
             }
             UIElement_PlayUIAnim(0x3BD6A2A1u, 0xC54D0D97u);
         }
-    } else if (lbl_805FB0E3[0] == 0 && gConversationBoxText != NULL
+    } else if (((u8*)&lbl_805FB0E3)[0] == 0 && gConversationBoxText != NULL
                && UIElement_IsUIAnimPlaying(0x3BD6A2A1u) == 0) {
         UIScreen_PopScreen(0xBEF77BAEu);
         gConversationBoxText = NULL;

@@ -18,9 +18,9 @@ extern "C++" GameDb* gGameDb;
 
 extern "C++" StringTable* gStringTable;
 
-extern "C++" StringTable* gStringTable2;
+extern "C++" void* gStringTable2;
 
-extern u8 gSaveSystem[];
+extern u8* gSaveSystem;
 
 extern const char lbl_805F8748[];
 
@@ -60,7 +60,7 @@ extern "C" {
 // (high bit set = the second table). Falls back to a placeholder when nothing matches.
 const char* TextVar_MerchantIngredientName(void) {
     const char* str = lbl_805F8748;
-    s32 idx = fn_8022E438(*(u8**)gSaveSystem);
+    s32 idx = fn_8022E438(*(u8**)((u8*)&gSaveSystem));
     if (idx != -1) {
         u8* table = *(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x4F00);
         u8* entry = table + idx * 0x10;
@@ -68,8 +68,8 @@ const char* TextVar_MerchantIngredientName(void) {
         s32 id = TextIdFromHash(hash);
         if (id == -1) {
             str = gStrNotFound;
-        } else if ((id & 0x80000000) && (u8*)gStringTable2 != NULL) {
-            u8* st2 = (u8*)gStringTable2;
+        } else if ((id & 0x80000000) && (u8*)(*(StringTable**)&gStringTable2) != NULL) {
+            u8* st2 = (u8*)(*(StringTable**)&gStringTable2);
             u8* strs = *(u8**)st2;
             u32 k = (u32)id & 0x7FFFFFFF;
             if (strs != NULL && k < *(u32*)(st2 + 0xC)) {
@@ -95,7 +95,7 @@ const char* TextVar_MerchantIngredientName(void) {
 // Same lookup as TextVar_MerchantIngredientName, using the selector fn_8022E430.
 const char* TextVar_MerchantIngredient2Name(void) {
     const char* str = lbl_805F8748;
-    s32 idx = fn_8022E430(*(u8**)gSaveSystem);
+    s32 idx = fn_8022E430(*(u8**)((u8*)&gSaveSystem));
     if (idx != -1) {
         u8* table = *(u8**)(*(u8**)((u8*)gGameDb + 0xC) + 0x4F00);
         u8* entry = table + idx * 0x10;
@@ -103,8 +103,8 @@ const char* TextVar_MerchantIngredient2Name(void) {
         s32 id = TextIdFromHash(hash);
         if (id == -1) {
             str = gStrNotFound;
-        } else if ((id & 0x80000000) && (u8*)gStringTable2 != NULL) {
-            u8* st2 = (u8*)gStringTable2;
+        } else if ((id & 0x80000000) && (u8*)(*(StringTable**)&gStringTable2) != NULL) {
+            u8* st2 = (u8*)(*(StringTable**)&gStringTable2);
             u8* strs = *(u8**)st2;
             u32 k = (u32)id & 0x7FFFFFFF;
             if (strs != NULL && k < *(u32*)(st2 + 0xC)) {

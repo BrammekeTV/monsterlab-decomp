@@ -8,12 +8,12 @@ extern u8 gGame[];                // 0x803B53A0
 extern u32 lbl_805FAEB8;          // pad channel
 extern u8 lbl_805FB0E4;           // flag
 
-extern u8 gSaveSystem[];         // save block pointer (holds a pointer)
+extern u8* gSaveSystem;         // save block pointer (holds a pointer)
 extern u8 gParticleEffectMgr[];         // effect manager
 
 extern f32 lbl_805FFBC0;          // float constant (zeroed value for +0x4C)
-extern void* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
-extern void* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
+extern u8* gStoredFighterA;        // stored pointer (result of CharacterBuildFighter)
+extern u8* gStoredFighterB;        // stored pointer (result of CharacterBuildFighter)
 
 extern "C" {
 // Callees (addresses from config/RM7P4F/symbols.txt).
@@ -139,9 +139,9 @@ void Battle_StoreFighters(u8* arg0, u8* arg1, u8* arg2) {
     u8* c1 = (u8*)CharacterFind((s32)0x9C2CDBD4u);
     u8* c2 = (u8*)CharacterFind((s32)0xE9A6975Bu);
     CharacterSetMonster(c1, arg1);
-    gStoredFighterA = CharacterBuildFighter(c1, 0, 0);
+    (*(void**)&gStoredFighterA) = CharacterBuildFighter(c1, 0, 0);
     CharacterSetMonster(c2, arg2);
-    gStoredFighterB = CharacterBuildFighter(c2, 0, 1);
+    (*(void**)&gStoredFighterB) = CharacterBuildFighter(c2, 0, 1);
 }
 
 // 0x80050F88
@@ -150,7 +150,7 @@ void Battle_StoreFighters(u8* arg0, u8* arg1, u8* arg2) {
 BOOL fn_80050F88(void) {
     BOOL result = FALSE;
     if (ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEu) != NULL &&
-        *(s32*)(*(u8**)gSaveSystem + 0xA1C) == 0 &&
+        *(s32*)(*(u8**)((u8*)&gSaveSystem) + 0xA1C) == 0 &&
         lbl_805FB0E4 != 0 &&
         WorldGetPhase(gGame + 0xD5F0) != 4) {
         result = TRUE;

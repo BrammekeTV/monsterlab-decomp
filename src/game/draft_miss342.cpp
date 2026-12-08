@@ -4,7 +4,7 @@
 #include "revolution.h"
 #include "game/part.h"
 
-extern "C++" u8* gWorldState;
+extern "C++" u8 gWorldState[];
 extern "C++" s32 gZoneResourceSize;
 
 typedef void (*VFn)(void* self, ...);
@@ -62,7 +62,7 @@ s32 Zone_HasRecord(u8* arg0, u8* arg1) {
     if (t != NULL) {
         u8* ent = *(u8**)(t + 0x4);
         u32 zi = *(u16*)(ent + 0x30);
-        zone = *(u8**)(gWorldState + 0x1A4) + zi * gZoneResourceSize;
+        zone = *(u8**)((*(u8**)gWorldState) + 0x1A4) + zi * gZoneResourceSize;
     }
     if (zone != NULL && *(s32*)(zone + 0x18) == *(s32*)(arg1 + 0x18)) {
         found = 1;

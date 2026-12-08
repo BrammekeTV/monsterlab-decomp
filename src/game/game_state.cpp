@@ -20,7 +20,9 @@ extern u8   gFlag805FB948;                   ORIG(0x805FB948)  // two-player mod
 extern u8*  gSaveSystem;                     // 0x805FBBE0
 extern u8*  lbl_805FBBC8;
 extern f32  gTimeScale, lbl_805FB314, lbl_805FB300;
-extern u8   gIgcMode, lbl_805FB1A1, lbl_805FB1A0;     // gIgcMode: camera_script.cpp
+extern u8 gIgcMode;     // gIgcMode: camera_script.cpp
+extern u8 lbl_805FB1A1;
+extern u8 lbl_805FB1A0;
 extern s32  gCameraLocks;
 struct Character;
 extern Character* gCameraOwner;

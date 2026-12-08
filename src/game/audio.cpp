@@ -47,7 +47,7 @@ extern u8   gMusicStreamBlocks[];         // 0x8051DAD0 (two music stream blocks
 
 extern u8   lbl_805F98C1;           // 0x805F98C1
 
-extern u8*  gDspDataAligned[2];        // 0x805FBB80 (aligned DSP data per slot)
+extern s32 gDspDataAligned[2];        // 0x805FBB80 (aligned DSP data per slot)
 
 extern u8*  gDspDataRaw[2];        // 0x805FBB88 (raw DSP allocation per slot)
 
@@ -112,7 +112,7 @@ extern s32  gAudioBusy;              // 0x805FBAE0 (audio busy flag)
 
 s32 Music_StartByName(const char* name, s32 flag);                                         // 0x8020AB5C
 
-extern char gMusicNameBuffer[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
+extern u8 gMusicNameBuffer[];              // 0x80559CF8 (music name buffer, 0x80 bytes)
 
 extern f32 lbl_805F9970;                 // 0x805F9970
 
@@ -438,7 +438,7 @@ s32 MusicLoadAsync(u8* audio, const char* name, s32 slot) {
     memset(mem, 0, lbl_805FBB90);
     u8* aligned = (u8*)(((uintptr_t)gDspDataRaw[slot] + 0x1F) & ~(uintptr_t)0x1F);
     *(u8**)(gMusicStreamBlocks + slot * 4 + 0x94) = aligned;
-    gDspDataAligned[slot] = aligned;
+    ((u8**)gDspDataAligned)[slot] = aligned;
     *(u16*)(gMusicStreamBlocks + 0x78) = 0;
     *(s32*)(gMusicStreamBlocks + 0x7C) = 0;
     if (lbl_805F98C1 != 0) {
@@ -538,14 +538,14 @@ s32 MusicPlay(const char* name, u8 loop, f32 volume) {
     if (name == NULL) return 0;
     if (gMusicLoaded == 0) return Music_StartByName(name, loop);   // r4 is passed on as it came: the stereo flag
     if (lbl_805F9974 >= lbl_806004F0) {
-        strncpy(gMusicNameBuffer, name, 0x7F);
-        gMusicNameBuffer[0x7F] = 0;
+        strncpy(((char*)gMusicNameBuffer), name, 0x7F);
+        ((char*)gMusicNameBuffer)[0x7F] = 0;
     } else {
         if (volume <= lbl_806004F0) return 0;
         lbl_805F9970 = volume;
         lbl_805F9974 = volume;
-        strncpy(gMusicNameBuffer, name, 0x7F);
-        gMusicNameBuffer[0x7F] = 0;
+        strncpy(((char*)gMusicNameBuffer), name, 0x7F);
+        ((char*)gMusicNameBuffer)[0x7F] = 0;
         lbl_805F997C = gMusicLevelClamped;
     }
     return 1;
@@ -1322,8 +1322,8 @@ s32 Music_LoadDsp(u8* audio, const char* name, s32 flag) {
     gDspDataRaw[flag] = mem;
     if (mem == NULL) return -1;
     memset(mem, 0, lbl_805FBB90);
-    gDspDataAligned[flag] = (u8*)(((uintptr_t)gDspDataRaw[flag] + 0x1F) & ~(uintptr_t)0x1F);
-    s32 got = FileStream_Read(v + 0x1C, gDspDataAligned[flag], size);
+    ((u8**)gDspDataAligned)[flag] = (u8*)(((uintptr_t)gDspDataRaw[flag] + 0x1F) & ~(uintptr_t)0x1F);
+    s32 got = FileStream_Read(v + 0x1C, ((u8**)gDspDataAligned)[flag], size);
     FileStream_Close(v + 0x1C);
     return (got != size) ? -1 : 0;
 }
@@ -1355,7 +1355,7 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
         return 0;
     }
     *(s32*)(v + 0xC) = 0;
-    AXARTInitSound(v + 0x10, *(s32*)(v + 0x0), *(s32*)(gDspDataAligned[idx] + 0x8));
+    AXARTInitSound(v + 0x10, *(s32*)(v + 0x0), *(s32*)(((u8**)gDspDataAligned)[idx] + 0x8));
     AXARTInitArtVolume(v + 0x68);
     AXARTAddArticulator(v + 0x10, v + 0x68);
     f32 level = gMasterVolume;
@@ -1400,8 +1400,8 @@ s32 Music_StartDspVoice(u8* audio, s32 idx, s32 pan) {
             *(u8*)(audio + 0x28) = 1;
         }
     } else {
-        *(u16*)(gDspDataAligned[idx] + 0xC) = (u16)lbl_805F98E0;
-        DspVoice_SetupFromHeader(gDspDataAligned[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
+        *(u16*)(((u8**)gDspDataAligned)[idx] + 0xC) = (u16)lbl_805F98E0;
+        DspVoice_SetupFromHeader(((u8**)gDspDataAligned)[idx], *(u8**)(v + 0x0), lbl_805F98E0 != 0);
         *(u8*)(audio + 0x28) = 1;
         *(u8*)(audio + 0x29) = 1;
     }
@@ -2961,13 +2961,13 @@ s32 Music_StartByName(const char* name, s32 flag) {
     if (gMusicLoaded != 0) {
         // (The original also has a recursive call here for gMusicLoaded == 0; it is unreachable.)
         if (lbl_805F9974 >= 0.0f) {
-            strncpy(gMusicNameBuffer, name, 0x7f);
-            gMusicNameBuffer[0x7f] = 0;
+            strncpy(((char*)gMusicNameBuffer), name, 0x7f);
+            ((char*)gMusicNameBuffer)[0x7f] = 0;
         } else {
             lbl_805F9970 = 1.0f;
             lbl_805F9974 = 1.0f;
-            strncpy(gMusicNameBuffer, name, 0x7f);
-            gMusicNameBuffer[0x7f] = 0;
+            strncpy(((char*)gMusicNameBuffer), name, 0x7f);
+            ((char*)gMusicNameBuffer)[0x7f] = 0;
             lbl_805F997C = gMusicLevelClamped;
         }
         return 1;

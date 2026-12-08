@@ -84,7 +84,7 @@ static u32  sBannerRectA[8];           ORIG(0x805FAF20)
 static u32  sBannerRectB[8];           ORIG(0x805FAF40)
 extern u8   gFlag805FB948;               ORIG(0x805FB948)
 extern StringTable* gStringTable;      // 0x805FB910
-extern StringTable* gStringTable2;     ORIG(0x805FB90C)
+extern void* gStringTable2;     ORIG(0x805FB90C)
 extern u8*  gSaveSystem;               ORIG(0x805FBBE0)
 extern "C" s32  lbl_805FB51C;
 extern void* gTextureCache;            ORIG(0x805FB5A8)
@@ -98,9 +98,9 @@ static inline const char* GetString(StringTable* t, u32 id, const char* missing)
 // Resolve a string id; bit 31 selects the secondary table.
 static inline const char* LookupString(u32 id) {
     if (id == 0xFFFFFFFF) return "Not found";
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
         u32 index = id & 0x7FFFFFFF;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count) return gStringTable2->strings[index];
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && index < (*(StringTable**)&gStringTable2)->count) return (*(StringTable**)&gStringTable2)->strings[index];
         return index == 0x7FFFFFFF ? "NOT FOUND" : "";
     }
     if (gStringTable->strings != NULL && id < gStringTable->count) return gStringTable->strings[id];
@@ -498,7 +498,7 @@ void OSReturnToDataManager(void);
 void SaveEndQuest(u8* s, BOOL abandon);          // 0x802229D8
 }
 
-extern u8 lbl_805FB238[];         // 0x805FB238, byte flag
+extern u8 lbl_805FB238;         // 0x805FB238, byte flag
 
 extern u8 gSaveErrorMessages[];         // 0x80386C10
 
@@ -624,7 +624,7 @@ extern s32  sRendDLBalance;            // 0x805FB4EC (display-list balance)
 extern s32  gRendThreadState;            // 0x805FB594 (render-thread object)
 }
 
-extern u8  gInOverwriteScreen[];        // 0x805FB2D4 (overwrite screen flag)
+extern u8 gInOverwriteScreen;        // 0x805FB2D4 (overwrite screen flag)
 
 extern "C" {
 void NoticePosted(u8* p, s32 idx);  // 0x8022DF3C
@@ -781,7 +781,7 @@ u8* fn_80010FF4(void) {
 
 // 0x801038C0
 s32 SaveManager_IsInOverwriteScreen(void) {
-    return (s32)*(u8*)gInOverwriteScreen;
+    return (s32)*(u8*)((u8*)&gInOverwriteScreen);
 }
 
 extern "C" {
@@ -789,7 +789,7 @@ extern "C" {
 // Memory card callback: clears the flag byte and copies the received 0xCFA8-byte save block
 // into gGame at +0x5C8.
 void SavedGameMCReceivedCallback(u8* a0) {
-    lbl_805FB238[0] = 0;
+    ((u8*)&lbl_805FB238)[0] = 0;
     memcpy(gGame + 0x5C8, *(void**)(a0 + 0x8), 0x10000 - 0x3058);
 }
 

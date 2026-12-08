@@ -23,7 +23,7 @@ f32 sinf(f32 x);
 
 extern f32 lbl_805FE380;
 
-extern u8 lbl_805FB0E3[];
+extern u8 lbl_805FB0E3;
 extern u8* gConversationBoxText;
 extern void* gSplashScreenSlots[];
 extern void* lbl_805FAFE0;
@@ -100,7 +100,7 @@ void ShowConversationPopup(u32 /*character*/, s32 textId) {   // script signatur
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         PauseAllExplorationCharacters();
     }
-    lbl_805FB0E3[0] = 1;
+    ((u8*)&lbl_805FB0E3)[0] = 1;
     UIScreen_Push(0xBEF77BAEU);
     UIElement_PlayUIAnim(0x3BD6A2A1U, 0xA0DD766CU);
     void* widget = ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEU);

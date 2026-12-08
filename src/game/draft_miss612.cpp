@@ -21,7 +21,7 @@ extern f32 lbl_805FDC68;
 extern f32 lbl_805FDC6C;
 extern f32 lbl_805FDC70;
 extern f32 lbl_805FDC74;
-extern f32 lbl_803462C8;
+extern f32 lbl_803462C8[];
 
 extern f32 lbl_805FE178;
 extern f32 lbl_805FE194;
@@ -131,7 +131,7 @@ void AstralRift_UpdateGame(u8* arg0, f32 farg0) {
         return;
     }
     bool cond;
-    if (lbl_803462C8 > lbl_805FDC50) {
+    if ((*(f32*)lbl_803462C8) > lbl_805FDC50) {
         cond = *(f32*)(arg0 + 0x8C) <= lbl_805FDC50;
     } else {
         f32 pos = TrackRing_GetTotalLength(arg0 + 0x9C);

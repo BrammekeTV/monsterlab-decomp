@@ -102,7 +102,7 @@ extern u8 gSirLoader[];                                             // global id
 extern u8 gScriptCtx[];                                          // 0x803C4298
 extern u8 gWorldState[];                                         // 0x803E6D00
 extern "C" u8 sSirHeader[0x1000];                                    // 0x803C2A20
-extern u8 gLabBooksSections[];                                        // 0x805FB248 (lab books section table pointer)
+extern u8* gLabBooksSections;                                        // 0x805FB248 (lab books section table pointer)
 extern u8 gAsyncFileQueue[];                                        // 0x8048A8B4
 extern u8 gSaveErrorMessages[];                                        // 0x80386C10 (save error messages)
 extern u8 gSaveBuffer[];                                        // 0x80527140 (save buffer)
@@ -158,7 +158,7 @@ static u8* CallVirt(u8* obj, s32 off, u32 hash) {
 
 // sub-object (+off of the lab books table)->vfunc[0x28](hash), or NULL when it is missing.
 static u8* LabSubQuery(s32 off, u32 hash) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     if (top == 0) return 0;
     u8* sub = *(u8**)(top + off);
     if (sub == 0) return 0;
@@ -167,7 +167,7 @@ static u8* LabSubQuery(s32 off, u32 hash) {
 
 // True when the active lab books section is `screen` and its vfunc[0x24](hash) agrees.
 static bool LabScreenIs(s32 screen, u32 hash) {
-    u8* top = *(u8**)gLabBooksSections;
+    u8* top = *(u8**)((u8*)&gLabBooksSections);
     if (top == 0) return false;
     if (*(s32*)top != screen) return false;
     return CallVirt(*(u8**)(top + screen * 4 + 4), 0x24, hash) != 0;

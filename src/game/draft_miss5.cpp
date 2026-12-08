@@ -44,7 +44,7 @@ u8*   AxialDirectionSpikeRecognizer_Construct(u8* p, s32 a4);                   
 }
 
 extern StringTable* gStringTable;          // 0x805FB910
-extern StringTable* gStringTable2;         // 0x805FB90C
+extern void* gStringTable2;         // 0x805FB90C
 
 extern const char gEmptyString[];          // 0x805F8200 (empty string)
 
@@ -114,8 +114,8 @@ void* EnhancementGetTexture(s32 arg0) {
     const char* text;
     if (id == -1) {
         text = "Not found";
-    } else if ((id & 0x80000000) && gStringTable2 != NULL) {
-        text = StringTableEntry(gStringTable2, (u32)id & 0x7FFFFFFFu, gEmptyString);
+    } else if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
+        text = StringTableEntry((*(StringTable**)&gStringTable2), (u32)id & 0x7FFFFFFFu, gEmptyString);
     } else {
         text = StringTableEntry(gStringTable, (u32)id, gEmptyString);
     }

@@ -40,7 +40,7 @@ extern "C++" u8* gTroublescopeState;                   // Troublescope state (st
 extern "C++" s32 gTroublescopeSlot;                   // selected slot index in the save-block table
 extern "C++" u8* gTroublescopePartImage;                   // loaded part image object (refcount at +0x24)
 extern "C++" s32 gTroublescopePartDef;                   // current part def index, -1 = none
-extern "C++" u8 gSaveSystem[];                  // save block pointer (*(u8**)gSaveSystem)
+extern "C++" u8* gSaveSystem;                  // save block pointer (*(u8**)gSaveSystem)
 extern "C++" void* gVoiceSfxHandle;                 // voice SFX handle
 extern "C++" u32 gCrc32Table[];                 // CRC-32 table, 256 entries
 extern "C++" const char gUIStrNoActiveScreenSet[];
@@ -84,7 +84,7 @@ static void TroublescopeSetSlot(s32 off) {
     gTroublescopePartDef = idx;
     gTroublescopeSlot = 0;
     if (idx == -1) return;
-    u8* save = *(u8**)gSaveSystem;
+    u8* save = *(u8**)((u8*)&gSaveSystem);
     s32 count = *(s32*)(save + 0x10EC);
     for (s32 i = 0; i < count; i++) {
         if (*(u32*)(save + 0xA58 + i * 4) == q) gTroublescopeSlot = i;

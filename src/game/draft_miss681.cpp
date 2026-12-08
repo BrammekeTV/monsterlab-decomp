@@ -8,7 +8,7 @@ void* MemAllocCounted(s32 n);
 
 void* AudioListeners_Reset(void* v);
 
-extern u8 lbl_805FAFE8[];
+extern u8* lbl_805FAFE8;
 
 extern void* gVoiceSfxHandle;
 
@@ -31,7 +31,7 @@ extern "C" {
 // by progress over +0x9C) into the object at +0xAC, pushes its position (+0xB4..+0xBC) there,
 // calls its show slot, bumps the event counter and plays the chime.
 void GemMiningAddProgress(s32 arg0) {
-    u8* g = *(u8**)lbl_805FAFE8;
+    u8* g = *(u8**)((u8*)&lbl_805FAFE8);
     *(s32*)(g + 0xD0) += arg0;
     f32 b0 = *(f32*)(g + 0xB0);
     f32 frac = (b0 * (f32)*(s32*)(g + 0xD0)) / (f32)*(s32*)(g + 0x9C);

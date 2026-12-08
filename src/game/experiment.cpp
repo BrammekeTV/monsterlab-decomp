@@ -67,7 +67,7 @@ u8* Instructions_Construct(u8* p, void* a);
 f32 fn_801D8AD4(u8* p);
 }
 
-extern "C++" s32 gTrackedActor;          // 0x805FB120
+extern "C++" u8* gTrackedActor;          // 0x805FB120
 
 extern "C" {
 void operator_delete(void* p);
@@ -115,7 +115,7 @@ void ExperimentBase_Delete(u8* arg0, s32 arg1) {
     if (arg0 != NULL) {
         *(void**)(arg0 + 0x4) = lbl_8035A760;
         CameraSetFov(gCamera, *(f32*)(arg0 + 0x70));
-        gTrackedActor = 0;
+        (*(s32*)&gTrackedActor) = 0;
         if (arg1 > 0) {
             operator_delete(arg0);
         }

@@ -11,7 +11,7 @@ extern "C" int SysSprintf(char* buf, const char* fmt, ...);
 extern "C" {
 struct StringTable;
 extern "C++" StringTable* gStringTable;             // 0x805FB910 (string table pointer)
-extern u8    gSaveSystem[];           // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;           // 0x805FBBE0 (save block pointer)
 extern const char gEmptyString[];      // 0x805F8200 (default format string)
 extern const char lbl_805F8F54[];      // 0x805F8F54 (format string)
 extern u8    lbl_8036D29C[];           // 0x8036D29C (UI page vtable)
@@ -111,7 +111,7 @@ s32 PartsBook_HasRecipe(u8* p) {
 s32 PartsBook_CanDelete(u8* p) {
     s32 i = *(s32*)(p + 0x259C);
     if (i < *(s32*)(p + 0x2CA8)) {
-        u8* base = *(u8**)gSaveSystem;
+        u8* base = *(u8**)((u8*)&gSaveSystem);
         u8* entry = *(u8**)(p + i * 4 + 0x25A8);
         s32 idx = *(s32*)(entry + 0x54);
         u8* elem = *(u8**)(base + idx * 4 + 0xA58);
@@ -125,7 +125,7 @@ s32 PartsBook_CanDelete(u8* p) {
 s32 PartsBook_IsCurrentPartOnMonster(u8* p) {
     s32 i = *(s32*)(p + 0x259C);
     if (i < *(s32*)(p + 0x2CA8)) {
-        u8* base = *(u8**)gSaveSystem;
+        u8* base = *(u8**)((u8*)&gSaveSystem);
         u8* entry = *(u8**)(p + i * 4 + 0x25A8);
         s32 idx = *(s32*)(entry + 0x54);
         u8* elem = *(u8**)(base + idx * 4 + 0xA58);

@@ -16,12 +16,12 @@ extern u8  lbl_80383C90[];      // 0x80383C90 (vtable)
 extern u8  lbl_80383CC0[];      // 0x80383CC0 (vtable)
 extern f32 lbl_805FFAC4;        // 0x805FFAC4
 extern f32 lbl_805FFB10;        // 0x805FFB10
-extern s32 gAllocCountHi;        // 0x805FB7B0
-extern s32 gAllocCountLo;        // 0x805FB7B4
+extern u32 gAllocCountHi;        // 0x805FB7B0
+extern u32 gAllocCountLo;        // 0x805FB7B4
 extern s32 gFreeCountHi;        // 0x805FB7B8
 extern s32 gFreeCountLo;        // 0x805FB7BC
-extern s32 gAllocBytesHi;        // 0x805FB7C0
-extern s32 gAllocBytesLo;        // 0x805FB7C4
+extern u32 gAllocBytesHi;        // 0x805FB7C0
+extern u32 gAllocBytesLo;        // 0x805FB7C4
 extern s32 gFreedBytesHi;        // 0x805FB7C8
 extern s32 gFreedBytesLo;        // 0x805FB7CC
 
@@ -204,12 +204,12 @@ u8* DebugMenu_Delete(u8* p, s32 del) {
 void MemStats_Reset(void* p) {
     u8* q = *(u8**)((u8*)p + 0x4);
     if (q != NULL) fn_801B3940(*(void**)q);
-    gAllocCountLo = 0;
-    gAllocCountHi = 0;
+    (*(s32*)&gAllocCountLo) = 0;
+    (*(s32*)&gAllocCountHi) = 0;
     gFreeCountLo = 0;
     gFreeCountHi = 0;
-    gAllocBytesLo = 0;
-    gAllocBytesHi = 0;
+    (*(s32*)&gAllocBytesLo) = 0;
+    (*(s32*)&gAllocBytesHi) = 0;
     gFreedBytesLo = 0;
     gFreedBytesHi = 0;
 }

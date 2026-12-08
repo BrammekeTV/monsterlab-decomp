@@ -26,7 +26,7 @@ extern const char lbl_80387380[];
 
 extern u8 lbl_80556A98[];
 extern u8 lbl_80556AE0[];
-extern u8 lbl_805FAFC8[];   // s32 word
+extern s32 lbl_805FAFC8;   // s32 word
 
 extern u8 gDanceObject[];   // pointer slot
 
@@ -43,11 +43,11 @@ void BugCatchCurvedTarget_AdvanceCycle(u8* p) {
     s32 cnt = *(s32*)(p + 0x10C);
     *(s32*)(p + 0x10C) = cnt + 1;
     s32 n = (*(s32 (**)(u8*, s32))(*(u8**)p + 0x14))(p, cnt);
-    if (*(s32*)(p + 0x10C) >= *(s32*)lbl_805FAFC8 * n) {
+    if (*(s32*)(p + 0x10C) >= *(s32*)((u8*)&lbl_805FAFC8) * n) {
         *(s32*)(p + 0x10C) = 0;
     }
 
-    s32 idx = *(s32*)(p + 0x10C) / *(s32*)lbl_805FAFC8;
+    s32 idx = *(s32*)(p + 0x10C) / *(s32*)((u8*)&lbl_805FAFC8);
     *(s32*)(p + 0x110) = idx;
     u8* u = *(u8**)(p + idx * 4 + 0x104);
     (*(void (**)(u8*, s32))(*(u8**)(u + 0x138) + 0x2C))(u, 2);

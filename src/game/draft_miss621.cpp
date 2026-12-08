@@ -27,8 +27,13 @@ extern u8 gWorldState[];   // 0x803E6D00
 extern u8 gParticleEffectMgr[];   // effect manager
 extern u8 gEffectTable[];
 
-extern f32 lbl_805FCEF8, lbl_805FD0E0, lbl_805FD300;
-extern f32 lbl_805FD318, lbl_805FD368, lbl_805FD378, lbl_805FD37C;
+extern f32 lbl_805FCEF8;
+extern f32 lbl_805FD0E0;
+extern f32 lbl_805FD300;
+extern f32 lbl_805FD318;
+extern f32 lbl_805FD368;
+extern f32 lbl_805FD378;
+extern f32 lbl_805FD37C;
 extern f32 lbl_805FD3B0, lbl_805FD3B4, lbl_805FD3B8, lbl_805FD3BC;
 }
 

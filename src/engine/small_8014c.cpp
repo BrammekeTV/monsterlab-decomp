@@ -35,7 +35,7 @@ extern void* lbl_805FB498;       // 0x805FB498 (callback pointer)
 extern u8    gGXShadowFlags;       // 0x805FB50C (GX shadow flags byte)
 extern u8    gGXShadowMask;       // 0x805FB50D (GX shadow mask byte)
 extern f32   lbl_805FF084;       // 0x805FF084 (float constant)
-extern s32   gPadChannelState;       // 0x80400FE0
+extern s32 gPadChannelState[];       // 0x80400FE0
 
 extern "C" {
 
@@ -213,7 +213,7 @@ void PadRegWrite(u8* table, s32 idx, s32 val) {
 // with a != 0 and b == 0, forwards to WPADDisconnect.
 void fn_80147990(s32 a, s32 b) {
     if (a == 0) {
-        if (b < 0) gPadChannelState = 0;
+        if (b < 0) (*(s32*)gPadChannelState) = 0;
         void* cb = lbl_805FB498;
         if (cb != 0) ((void (*)(s32, s32))cb)(a, b);
         return;

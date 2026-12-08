@@ -12,14 +12,14 @@ s32   WorldGetPhase(void* world);                                        // 0x80
 
 extern u8    gGame[];       // 0x803B53A0
 
-extern u8    gSaveSystem[];  // 0x805FBBE0 (save block pointer)
+extern u8* gSaveSystem;  // 0x805FBBE0 (save block pointer)
 
 // Player entity pointer lives at gGame + 0xD614.
 
 // 0x800F0FBC
 // Stores the castle location in the save block and signals the game flow by world phase.
 void GotoCastleLocation(u32 /*0x4B*/ a0) {
-    *(u32*)(*(u8**)gSaveSystem + 0x104) = a0;
+    *(u32*)(*(u8**)((u8*)&gSaveSystem) + 0x104) = a0;
     if (WorldGetPhase(gGame + 0xD5F0) == 2) {
         GameFlowSignal(0x06B0A31C, 0, 0);
         return;

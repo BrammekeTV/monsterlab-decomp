@@ -50,7 +50,7 @@ extern "C++" void*        gScreenSets;     // 0x805FB654
 extern u8*          gBattle;         ORIG(0x805FBBB8)
 extern u8*          gSaveSystem;     ORIG(0x805FBBE0)
 extern StringTable* gStringTable;    // 0x805FB910
-extern StringTable* gStringTable2;   ORIG(0x805FB90C)
+extern void* gStringTable2;   ORIG(0x805FB90C)
 
 #define HUD_COMBAT          0x1B66AC94   // "UI_MSA_Combat_HUD"
 #define STATUS_DISABLED     0xD
@@ -89,9 +89,9 @@ static const u32 kActionAnimOn[2]     = { 0x76B42FFE, 0xEF5649FF };   // 0x805F8
 // Resolve a string id; bit 31 selects the secondary table.
 static inline const char* LookupString(u32 id) {
     if (id == 0xFFFFFFFF) return "Not found";
-    if ((id & 0x80000000) && gStringTable2 != NULL) {
+    if ((id & 0x80000000) && (*(StringTable**)&gStringTable2) != NULL) {
         u32 index = id & 0x7FFFFFFF;
-        if (gStringTable2->strings != NULL && index < gStringTable2->count) return gStringTable2->strings[index];
+        if ((*(StringTable**)&gStringTable2)->strings != NULL && index < (*(StringTable**)&gStringTable2)->count) return (*(StringTable**)&gStringTable2)->strings[index];
         return "";
     }
     if (gStringTable->strings != NULL && id < gStringTable->count) return gStringTable->strings[id];
@@ -387,7 +387,7 @@ void*   MemAllocCounted(s32 n);                                  // 0x801D40E0
 
 void*   DebugMenu_Construct(void* p);                                // 0x801B373C
 
-extern s32  lbl_803C51D8[];     // 0x803C51D8
+extern u8* lbl_803C51D8[];     // 0x803C51D8
 
 extern u8*  lbl_805FB078[];     // 0x805FB078 (pointer table)
 
@@ -557,7 +557,7 @@ u8* CombatOMatic_Init(u8* p) {
 
     *(void**)(p + 0x260) = NULL;
     for (s32 i = 0; i < 6; i++) {
-        lbl_803C51D8[i] = 0;
+        ((s32*)lbl_803C51D8)[i] = 0;
     }
     lbl_805FB078[0] = NULL;
     lbl_805FB080[0] = NULL;

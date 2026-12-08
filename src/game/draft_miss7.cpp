@@ -40,7 +40,7 @@ extern u8   gScriptCtx[];           // 0x803C4298 (+4: camera object with vtable
 
 extern u8   gInputLock[];           // 0x8047C7D8 (input lock byte)
 
-extern u8   gScriptResultRegister[];           // 0x805FB89C (float result register)
+extern s32 gScriptResultRegister;           // 0x805FB89C (float result register)
 extern u8*  lbl_805FB8D8;             // 0x805FB8D8 (animation slot table, 0x80 bytes per entry)
 extern void* lbl_805FB964;            // 0x805FB964 (movie player)
 extern s32  lbl_805FB970;             // 0x805FB970
@@ -122,7 +122,7 @@ u32 /*0x06*/ WasButtonPressed(u32 /*0x36*/ a0) {
 // 0x801E1BA4
 // Returns the script float result register.
 f32 fGetResultRegister(void) {
-    return *(f32*)gScriptResultRegister;
+    return *(f32*)((u8*)&gScriptResultRegister);
 }
 
 // 0x8000B6A0

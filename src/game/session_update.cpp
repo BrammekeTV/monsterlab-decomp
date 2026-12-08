@@ -92,7 +92,9 @@ extern "C" s32    gGameMode;           // 0x805F81C0
 extern u8     sWorldReady;         // 0x805FB2F0
 extern "C" u8     gInputLock[], gEffectEntryList[], sSirHeader[], gFrameFx[], sGameModeTable[];
 extern u8     gCamera[];      // camera
-extern u8     lbl_805F81B0, lbl_805FB308, lbl_805FB1A1;
+extern u8 lbl_805F81B0;
+extern u8 lbl_805FB308;
+extern u8 lbl_805FB1A1;
 extern u8     gGXShadowFlags, lbl_805F9210, gGXCopyFilter;
 extern s32    lbl_805FB1D4, lbl_805FB778, lbl_805F81A0;
 extern s32    lbl_805FB970, lbl_805FB974;
