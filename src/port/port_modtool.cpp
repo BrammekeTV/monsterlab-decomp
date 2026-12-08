@@ -479,10 +479,13 @@ void BuildPart(Doc* d, int root) {
     for (u32 i = 0; i < count; i++) {
         if (o + 12 > n) { d->error = "the blocks run past the end of the file"; return; }
         Blk k = {Le32(f + o), Le32(f + o + 4), Le32(f + o + 8), o + 12};
-        if (k.at + k.size > n || k.kind > 3) { d->error = "a block runs past the end of the file, or has an unknown kind"; return; }
+        if (k.at + k.size > n || k.kind > 4) { d->error = "a block runs past the end of the file, or has an unknown kind"; return; }
         if (k.kind == 3 && k.size >= 16) {                  // an attack's effect: the port draws it in a fight (port_mod_parts.cpp)
             snprintf(b, sizeof(b), "attack %u's effect: %u vertices in %u strips, %u groups", k.off, Le32(f + k.at) / 24, Le32(f + k.at + 4),
                      Le32(f + k.at + 8));
+            Add(d, bn, K_PBLOCK, b, o, 12 + k.size, (int)blocks.size());
+        } else if (k.kind == 4 && k.size >= 16) {           // an attack's animation: the port plays it on the limb's bones
+            snprintf(b, sizeof(b), "attack %u's animation: %u bone track(s), %u keys", k.off, Le32(f + k.at), Le32(f + k.at + 4));
             Add(d, bn, K_PBLOCK, b, o, 12 + k.size, (int)blocks.size());
         } else if (k.kind == 2 && k.size == 56) {
             const u8* l = f + k.at;
@@ -927,11 +930,14 @@ void NodeFields(const Tool* t, std::vector<Field>* f) {
             for (int k = 0; k < 4; k++) Push(f, ("name " + Int(k + 1)).c_str(), "char[48]", std::string((const char*)raw + 0x44 + 48 * k, strnlen((const char*)raw + 0x44 + 48 * k, 48)), 0x44 + 48 * k, 48);
             break;
         }
-        case K_PBLOCK:
-            Push(f, "kind", "u32", Le32(raw + n.off) == 0 ? "0: bytes" : Le32(raw + n.off) == 1 ? "1: addresses" : "3: an attack's effect", n.off, 4);
-            Push(f, Le32(raw + n.off) == 3 ? "attack slot" : "zone offset", "u32", Hex32(Le32(raw + n.off + 4)), n.off + 4, 4);
+        case K_PBLOCK: {
+            static const char* const kKinds[] = {"0: bytes", "1: addresses", "2: light", "3: an attack's effect", "4: an attack's animation"};
+            const u32 kind = Le32(raw + n.off);
+            Push(f, "kind", "u32", kind < 5 ? kKinds[kind] : Int(kind), n.off, 4);
+            Push(f, kind >= 3 ? "attack slot" : "zone offset", "u32", Hex32(Le32(raw + n.off + 4)), n.off + 4, 4);
             Push(f, "size", "u32", Hex32(Le32(raw + n.off + 8)), n.off + 8, 4);
             break;
+        }
         case K_PLIGHT: {
             const u8* l = raw + n.off + 12;
             u32 o = n.off + 12;

@@ -7,7 +7,7 @@ The head's colour sheet (made by make_assets.py) is only read for its palette. W
     singularity_beam.json          the mesh (positions, normals, uvs, groups, strips, colours, lit, light, solid)
     singularity_beam.obj           the same, for a look in any viewer
     bho_fx_01.png                  256x256 picture, black background (added to the frame)
-    singularity_beam_attack.json   wind-up / fire / recover timing (build_mod.py writes it into the .part)
+The attack's timing and the head's animation for it are in blackhole.json (README.md, "The mod's data").
 
 As make_assets.py and the port read them (checked against make_assets.py, build_mod.py and port_mod_parts.cpp):
   * model space: +y up, +z the head's front; the core (radius 0.13) at (0, 0.36, 0). The beam runs along +z from
@@ -42,6 +42,10 @@ import numpy as np
 from PIL import Image
 
 import make_assets
+
+DATA_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blackhole.json")
+with open(DATA_PATH, encoding="utf-8") as _f:
+    DATA = json.load(_f)                                # the mod's data: part, attacks, timelines, animations
 
 # --------------------------------------------------------------------------
 # Tunables
@@ -427,32 +431,8 @@ def write_obj(part, path):
     make_assets.write_obj(m, path)
 
 
-def attack_timeline():
-    return {
-        "attack": "singularity_beam",
-        "head_part": "bho_h_01",
-        "effect_part": KEY,
-        "origin": list(CENTRE),
-        "forward": [0.0, 0.0, 1.0],
-        "fps": 60,
-        "phases": [
-            {"name": "windup", "frames": [0, 12],
-             "head_light_scroll": {"groups": ["disc", "halo"],
-                                   "from": [0.04, 0.0], "to": [0.15, 0.0],
-                                   "ease": "in"}},
-            {"name": "fire", "frames": [12, 60],
-             "show_effect": True,
-             "grow_along_forward": {"frames": [12, 16], "from": 0.0, "to": 1.0},
-             "impact_visible_from": 16,
-             "head_light_scroll": {"groups": ["disc", "halo"],
-                                   "hold": [0.15, 0.0]}},
-            {"name": "recover", "frames": [60, 75],
-             "effect_intensity": {"from": 1.0, "to": 0.0},
-             "head_light_scroll": {"groups": ["disc", "halo"],
-                                   "from": [0.15, 0.0], "to": [0.04, 0.0],
-                                   "ease": "out"}},
-        ],
-    }
+# The attack's timing (wind-up, grow, impact, fire, recover) and the head's own animation for it are data, not code:
+# blackhole.json, attack_effects (README.md, "The mod's data"); build_mod.py writes them into the .part file.
 
 
 def main():
@@ -469,8 +449,6 @@ def write(head_png, out_dir):
     with open(os.path.join(out_dir, "singularity_beam.json"), "w") as f:
         json.dump(part, f)
     write_obj(part, os.path.join(out_dir, "singularity_beam.obj"))
-    with open(os.path.join(out_dir, "singularity_beam_attack.json"), "w") as f:
-        json.dump(attack_timeline(), f, indent=2)
     tris = sum(len(t) for t in part["groups"].values())
     print("verts %d (lit %d), tris %d" % (len(part["positions"]), part["lit"], tris))
 

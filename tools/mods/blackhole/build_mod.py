@@ -46,6 +46,12 @@ The .part file (little-endian; src/port/port_mod_parts.cpp reads it):
              vertex data: per vertex f32 x, y, z, u8 r, g, b, a, f32 s, t (big-endian, as a GX stream), effect space:
                           the head's units, origin at `origin`, x right, y up, z forward (the port aims z at the opponent)
              texture: 256x256 CMPR, 7 levels
+     kind 4: an attack's animation, played by the port on the bones of the limb that wears the part (offset: the slot):
+             u32 tracks, keys, flags (1: the limb keeps its pose from the attack's start: only these keys move it);
+             f32 blend (frames to blend in and out)
+             tracks x {u32 bone (its number in the limb's skeleton), u32 firstKey, u32 keys}
+             keys x {f32 frame (60/s, 0 at the game's impact; in order per track), f32 turn[3] (degrees about the bone's
+                     own x, y, z, in that order), f32 move[3] (along the bone's own axes, the head's units)}
 """
 import argparse
 import json
@@ -93,17 +99,14 @@ def to_bone(v):
     v = np.asarray(v, dtype=float)
     return np.stack([-v[..., 0], v[..., 2], v[..., 1]], axis=-1)
 
-# The part's values (columns by byte offset in the row, include/game/part.h). The rank a tier asks for is the first
-# whose limit is at least its strength (src/game/monster.cpp; rank 0 allows 15). The template's own are rank 5 and up;
-# these are those of an early head.
-STATS = {"@0x44": 14, "@0x42": 35, "@0x40": 62, "@0x48": 86,     # strength of tiers 1 to 4, percent
-         "@0x46": 210}                                           # health
-# Two attacks under the mod's own names. A head only has the animations of the clips in its own data, and the model is
-# drawn over the template's: so both are attacks the template can play (Sea Splatter's spray and a Chomp's lunge; it has
-# none for an optical beam or a roar). Copied by row of the action table; @0x0E damage, @0x10 energy cost.
-ATTACKS = ({"slot": 1, "copy": 24, "name": "Singularity Beam", "set": {"@0x0E": 122, "@0x10": 20}},   # Sea Splatter
-           {"slot": 2, "copy": 46, "name": "Gravity Pull", "set": {"@0x0E": 168, "@0x10": 20}})       # Chomp
-DESCRIPTION = "A black hole where a head should be."
+# The mod's data: the part's names, values and attacks, and each attack's effect timeline and animation
+# (blackhole.json, its format in README.md, "The mod's data"). Edit that file, not these names.
+DATA = make_beam.DATA
+assert DATA["part"]["key"] == KEY
+NAMES = tuple(DATA["part"]["names"])                             # tiers 1 to 4
+STATS = DATA["part"]["stats"]
+ATTACKS = DATA["part"]["attacks"]
+DESCRIPTION = DATA["part"]["description"]
 
 
 def string_hash(s):
@@ -170,12 +173,32 @@ def main():
         build(a)
 
 
+def attack_effect(slot):
+    """The entry of blackhole.json's attack_effects for attack `slot`."""
+    return next(e for e in DATA["attack_effects"] if e["slot"] == slot)
+
+
+def anim_block(slot):
+    """Attack `slot`'s own animation (blackhole.json, attack_effects[].animation) as a block of kind 4."""
+    a = attack_effect(slot)["animation"]
+    tracks, keys = bytearray(), bytearray()
+    n = 0
+    for t in sorted(a["tracks"], key=lambda t: t["bone"]):
+        ks = t["keys"]
+        assert all(p["frame"] < q["frame"] for p, q in zip(ks, ks[1:])), "keys out of order on bone %d" % t["bone"]
+        tracks += struct.pack("<III", t["bone"], n, len(ks))
+        for k in ks:
+            keys += struct.pack("<7f", k["frame"], *k["turn"], *k["move"])
+        n += len(ks)
+    return block(4, slot, struct.pack("<IIIf", len(a["tracks"]), n, a["flags"], a["blend"]) + tracks + keys)
+
+
 def effect_block(assets, slot, origin):
     """The Singularity Beam (make_beam.py) as a block of kind 3, for attack `slot`."""
     with open(os.path.join(assets, "effects", "singularity_beam.json")) as f:
         m = json.load(f)
-    with open(os.path.join(assets, "effects", "singularity_beam_attack.json")) as f:
-        t = {p["name"]: p for p in json.load(f)["phases"]}
+    fx = attack_effect(slot)
+    t = fx["timeline"]
     centre = np.array(m["centre"])
     pos = (np.array(m["positions"]) - centre) * SCALE
     billboard = {g for light in m["light"] if light["billboard"] for g in light["groups"]}
@@ -200,11 +223,11 @@ def effect_block(assets, slot, origin):
     with Image.open(os.path.join(assets, "effects", "bho_fx_01.png")) as img:
         tex = cmpr_chain(img)
     assert len(tex) == TEX_BYTES
-    timeline = (t["windup"]["frames"][1], *t["fire"]["grow_along_forward"]["frames"], t["fire"]["impact_visible_from"],
-                t["fire"]["frames"][1], t["recover"]["frames"][1])
+    timeline = (t["windup_end"], *t["grow"], t["impact"], t["fire_end"], t["recover_end"])
+    assert all(p <= q for p, q in zip(timeline, timeline[1:])), "the timeline's frames must not go back"
     length = (m["tip"] - centre[2]) * SCALE                          # the tip from the core's centre
     head = struct.pack("<4I6f2f3ff", len(verts), nstrips, len(groups), len(tex), *timeline,
-                       *t["windup"]["head_light_scroll"]["to"], *origin, length)
+                       *fx["head_light_scroll"], *origin, length)
     return block(3, slot, head + bytes(grp) + bytes(strips) + bytes(verts) + tex)
 
 
@@ -281,6 +304,7 @@ def build(a):
               block(0, LIST_DRAWS, bytes(draws)), block(0, TEX_COLOUR, colour), block(0, TEX_GLOSS, gloss),
               block(1, 0, b"".join(struct.pack("<II", w, t) for w, t in fix))] + [block(2, 0, l) for l in lights]
     blocks.append(effect_block(a.assets, 1, to_bone(np.array(make_beam.CENTRE) * SCALE + np.array(OFFSET))))   # Singularity Beam
+    blocks.append(anim_block(1))                                        # and the head's own motion for it
     head = b"MLP1" + struct.pack("<I", 2) + KEY.encode().ljust(32, b"\0")
     head += struct.pack("<III", TEMPLATE_ROW, MODEL_NUMBER, string_hash(TEMPLATE_KEY + "_geoA"))
     head += struct.pack("<IIII", ZONES[0], ZONES[1], ZONE_SIZE, DEF_ID)

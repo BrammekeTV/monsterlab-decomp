@@ -141,6 +141,37 @@ BOOL Pairs(Reader& r, Fields* out) {
 
 BOOL Unknown(Reader& r) { r.Fail("unknown key"); return FALSE; }
 
+// An attack's "targets": "all" (every part of the opponent: torso, head, both arms, legs, as the game's own attacks that
+// hit the whole monster) or a list of limbs ("head", "legs", "arm 1", "arm 2", "torso" or 0-4). The game hits them in
+// that order and splits the damage over them. Written as the action's target column (@0x08: a limb a nibble, 0xF ends).
+BOOL Targets(Reader& r, Fields* set) {
+    static const char* const kLimbs[5] = {"head", "legs", "arm 1", "arm 2", "torso"};
+    std::vector<int> limbs;
+    r.Space();
+    if (*r.p == '"') {
+        std::string v;
+        if (!r.Str(&v)) return FALSE;
+        if (v != "all") { r.Fail("\"targets\" is \"all\" or a list of limbs"); return FALSE; }
+        limbs = {4, 0, 2, 3, 1};
+    } else if (!Array(r, [&]() {
+                   std::string v;
+                   if (!Scalar(r, &v)) return FALSE;
+                   int at = -1;
+                   for (int i = 0; i < 5; i++) if (v == kLimbs[i] || v == std::to_string(i)) at = i;
+                   for (int l : limbs) if (l == at) at = -2;
+                   if (at < 0) { r.Fail(at == -2 ? "a limb is in \"targets\" twice" : "a target is head, legs, arm 1, arm 2, torso or 0-4"); return FALSE; }
+                   limbs.push_back(at);
+                   return TRUE;
+               })) {
+        return FALSE;
+    }
+    if (limbs.empty()) { r.Fail("\"targets\" names no limb"); return FALSE; }
+    u32 mask = 0xFFFFFFFFu;
+    for (size_t i = 0; i < limbs.size(); i++) mask = (mask & ~(0xFu << (4 * i))) | ((u32)limbs[i] << (4 * i));
+    set->push_back(std::make_pair(std::string("@0x08"), std::to_string(mask)));
+    return TRUE;
+}
+
 BOOL ParseFile(const std::string& text, const char* mod, const std::string& modDir, ModPatches* out, std::string* err) {
     const char* p = text.c_str();
     if (!strncmp(p, "\xEF\xBB\xBF", 3)) p += 3;
@@ -179,6 +210,7 @@ BOOL ParseFile(const std::string& text, const char* mod, const std::string& modD
                                 if (f == "copy") return ReadInt(r, &a.copy);
                                 if (f == "name") return (BOOL)r.Str(&a.name);
                                 if (f == "set") return Pairs(r, &a.set);
+                                if (f == "targets") return Targets(r, &a.set);
                                 return Unknown(r);
                             })) return FALSE;
                         if (a.slot < 1 || a.slot > 2 || a.copy < 0) { r.Fail("an attack needs \"slot\" (1 or 2) and \"copy\" (an action's row)"); return FALSE; }

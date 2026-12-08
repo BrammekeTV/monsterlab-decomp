@@ -129,7 +129,8 @@ void PortModPartsFrame(void);                              // once per frame: pa
 int  PortModPartsReload(void);                             // reads new and changed .part files; the parts read
 // An attack's effect (a .part block of kind 3): AttackSequence_Update tells the port each frame which attack plays,
 // the port draws the effect of a mod part's attack aimed at the opponent. `seq` tells one exchange from the next.
-extern "C" void PortModPartsAttack(const void* seq, const u8* round, s32 attacker);
+extern "C" void PortModPartsAttack(const void* seq, const u8* round, s32 attacker, s32 frame, s32 hitFrame);
+extern "C" void PortModPartsPose(u8* actor);   // AnimActor_Update: an attack animation of a mod part moves its limb (port_mod_parts.cpp)
 u8*  PortModPartsHostPtr(u32 phys);                        // an effect's picture, as a texture register names it, or NULL
 int  PortSelfTestModParts(void);                           // reads an effect block and aims it
 
