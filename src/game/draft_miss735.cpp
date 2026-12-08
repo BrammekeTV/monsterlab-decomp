@@ -10,18 +10,11 @@ extern "C" {
 
 extern "C" {
 void QuatGetAxisXY(Quat* q, Vec3* out);                       // 0x801453BC
-s32  Experiment_GetGrade(void* unused);                                      // 0x80070458 (takes no arguments, returns a global)
+
 void __register_global_object(void* obj, void (*dtor)(void*), void* handle);  // 0x8032EFC8
 
-void FloatStoreClamped(u8* p, f32 v);                               // 0x80070FAC
-f32  TrackRing_GetTotalLength(u8* a);                                      // 0x800C3E84
-f32  fn_800C8A64(u8* a);                                      // 0x800C8A64
-void* Stitching_FindCamera(void);                                    // 0x800CF71C
-void Stitching_UpdateObjects(u8* p, f32 a, f32 b);               // 0x800CFCFC
-void Stitching_Flicker_Update(u8* p, f32 x);                               // 0x800CFDCC
-
 void fn_801458B0(f32* quat, f32* a, f32* b);                  // 0x801458B0
-void fn_80146180(void* quat, const Vec3* axis, f32 angle);            // 0x80146180
+
 s32  fn_801C3170(f32 r, u8* a, u8* b, u8* c, s32* n, f32* pos, f32* dist);  // 0x801C3170
 void* fn_80108FB4(void* p, s32 del);                          // 0x80108FB4
 void* fn_80108FF4(void* p, s32 del);                          // 0x80108FF4
@@ -31,8 +24,7 @@ void* fn_801090B4(void* p, s32 del);                          // 0x801090B4
 void* fn_801090F4(void* p, s32 del);                          // 0x801090F4
 void* fn_80109134(void* p, s32 del);                          // 0x80109134
 void* fn_80109174(void* p, s32 del);                          // 0x80109174
-extern f32 lbl_80347290[];                                    // 0x80347290
-extern u8  gScriptCtx[];                                    // 0x803C4298
+
 extern u8  lbl_803C7390[];                                    // 0x803C7390
 extern f32 lbl_803C75A8[];                                    // 0x803C75A8
 }
@@ -42,64 +34,6 @@ typedef void (*VFn)();
 static inline f32 Rsqrt(f32 v) { return 1.0f / sqrtf(v); }
 
 extern "C" {
-
-// 0x800CEF88
-// Per-frame update of the camera orbit state: positions the follow target from the camera
-// object's vtable, records the pose in the camera record, and fires the game-flow signals when
-// the view has settled or the timer ran out.
-void Stitching_UpdateGame(u8* arg0, f32 farg0) {
-    f32 a[3];       // sp8
-    f32 b[3];       // sp14
-    f32 quat[4];    // sp20
-    f32 axis[3];    // sp30
-
-    u8* vt = *(u8**)(arg0 + 0x30F4);
-    (*(void (**)(u8*, f32))(vt + 0x1C))(arg0 + 0x3020, farg0 * lbl_80347290[Experiment_GetGrade(0)]);
-    a[0] = 0.0f;
-    a[1] = -70.0f;
-    a[2] = 0.0f;
-    ClipRingPoint(b, arg0 + 0x3020);
-    f32 ax = a[0] + b[0];
-    f32 ay = a[1] + b[1];
-    f32 az = a[2] + b[2];
-    a[0] = ax;
-    a[1] = ay;
-    a[2] = az;
-    u8* g = gScriptCtx;
-    u8* o4 = *(u8**)(g + 0x4);
-    (*(void (**)(u8*, f32*, f32*))(*(u8**)o4 + 0x2C))(o4, a, b);
-    (*(void (**)(u8*, f32*))(*(u8**)o4 + 0x1C))(o4, a);
-    u8* o8 = *(u8**)(g + 0x8);
-    (*(void (**)(u8*, f32))(*(u8**)o8 + 0x98))(o8, 0.0f);
-    Stitching_Flicker_Update(arg0 + 0x90, farg0);
-    u8* rec = (u8*)Stitching_FindCamera();
-    quat[0] = 0.0f;
-    quat[1] = 0.0f;
-    quat[2] = 0.0f;
-    quat[3] = 1.0f;
-    axis[0] = 0.0f;
-    axis[1] = 1.0f;
-    axis[2] = 0.0f;
-    fn_80146180(quat, (const Vec3*)axis, *(f32*)(arg0 + 0xA0));
-    *(f32*)(rec + 0x58) = a[0];
-    *(f32*)(rec + 0x5C) = a[1];
-    *(f32*)(rec + 0x60) = a[2];
-    *(f32*)(rec + 0x64) = quat[0];
-    *(f32*)(rec + 0x68) = quat[1];
-    *(f32*)(rec + 0x6C) = quat[2];
-    *(f32*)(rec + 0x70) = quat[3];
-    f32 angle = *(f32*)(arg0 + 0xA0);
-    // Note: the asm passes the leftover r3 (return of fn_80146180) to Experiment_GetGrade, which ignores it.
-    Stitching_UpdateObjects(arg0, farg0, angle);
-    f32 t = fn_800C8A64(arg0 + 0xF4);
-    FloatStoreClamped(arg0, t);
-    f32 h = TrackRing_GetTotalLength(arg0 + 0x3020);
-    f32 d = (*(f32 (**)(u8*))(*(u8**)(arg0 + 0x30F4) + 0x20))(arg0 + 0x3020) - h;
-    bool settled = false;
-    if (d > -0.0001f && d < 0.0001f) settled = true;
-    if (settled) GameFlowSignal((s32)0xC608C842, 0, 0);  // won
-    if (fn_800C8A64(arg0 + 0xF4) <= 0.0f) GameFlowSignal(0x117741C3, 0, 0);  // out of time
-}
 
 // 0x80108CB4
 // Static initializer: sets the global vector (0,1,0), registers the destructors of the static

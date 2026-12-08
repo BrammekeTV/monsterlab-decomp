@@ -3852,3 +3852,241 @@ void AudioPools_StaticInit(void) {
     __construct_array(gMusicNameBuffer + 0x2CE0, (void (*)(void))fn_80052638, (void (*)(void*, s32))0, 0xC, 4);
 }
 }
+
+extern "C" {
+u8*   GetGlobalSettings(void);                                    // 0x80143A04
+
+s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);    // 0x80209ABC
+
+s32   ZoneIsLoaded(void* world, s32 zone);
+
+void* MemAllocCounted(s32 n);                                         // 0x801D40E0
+
+extern u8   gWorldState[];          // 0x803E6D00
+
+extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
+}
+
+extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
+
+extern "C" {
+void PortSoundLogGroup(u32 hash, const void* group);   // PC port (port_sound_log.cpp)
+
+u8*     AudioListeners_Reset(u8* v);
+
+// Callees and small externs (prototypes copied from their definitions where they exist).
+
+s32   AXRmtGetSamples(s32 a, u8* buf, s32 len);                         // 0x80259B70
+
+s32   AXRmtAdvancePtr(s32 a);                                           // 0x80259C34
+
+void  WENCGetEncodeData(u8* dst, s32 a, u8* src, s32 len, u8* out);       // 0x8026B174
+
+s32   WPADCanSendStreamData(s32 a);                                           // 0x80274F80
+
+s32   WPADSendStreamData(s32 a, u8* buf, s32 len);                         // 0x80275004
+
+extern u8   lbl_8051E630[];       // 0x8051E630 (0x28-byte buffer)
+
+// Lazily creates the shared voice SFX handle (gVoiceSfxHandle) on first use.
+static void VoiceSfxEnsureHandle(void) {
+    if (gVoiceSfxHandle == NULL) {
+        void* v = MemAllocCounted(1);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
+        gVoiceSfxHandle = v;
+    }
+}
+}
+
+extern "C" {
+// 0x8010FA4C
+// Plays sound a0 on the voice channel. Returns 0 without playing if the sound is flagged (bit 0
+// of +0x5).
+s32 PlaySoundEffect(u32 a0) {
+    u8* snd = (u8*)(uintptr_t)a0;
+    if (snd != NULL && (snd[0x5] & 1)) return 0;
+    VoiceSfxEnsureHandle();
+    return PlaySoundAt((u8*)snd, 0, NULL, 0);
+}
+
+// 0x8010FAC8
+// Like PlaySoundEffect, but first stores a1 (low byte) at +0x2E of the sound.
+s32 PlaySoundEffectWithEffect(u32 a0, s32 a1) {
+    u8* snd = (u8*)(uintptr_t)a0;
+    if (snd != NULL) {
+        if (snd[0x5] & 1) return 0;
+        snd[0x2E] = (u8)a1;
+    }
+    VoiceSfxEnsureHandle();
+    return PlaySoundAt((u8*)snd, 0, NULL, 0);
+}
+
+// 0x80202CAC
+// Audio alarm callback: re-syncs the saved voice count (pause/resume) under the busy flag,
+// reads a 0x28-byte block and, when record 0 is active, advances its state machine.
+void Audio_AlarmCallback(void) {
+    s32 did = 0;
+    if (gUnpausedLoopVoices != gUnpausedLoopVoicesSaved) {
+        if (gUnpausedLoopVoices == 0) {
+            s32 saved = gAudioBusy;
+            gAudioBusy = 1;
+            if (WPADControlSpeaker(0, 2, 0) == 0) gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
+            gAudioBusy = saved;
+        } else if (gUnpausedLoopVoices >= 1 && gUnpausedLoopVoicesSaved == 0) {
+            s32 saved = gAudioBusy;
+            gAudioBusy = 1;
+            if (WPADControlSpeaker(0, 3, 0) == 0) gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
+            gAudioBusy = saved;
+        }
+    }
+    if (AXRmtGetSamples(0, lbl_8051E630, 0x28) == 0x28) {
+        did = 1;
+        if (*(u8*)lbl_8051E680 != 0) {
+            u8 sp8[0x14];
+            s32 level = OSDisableInterrupts();
+            if (WPADCanSendStreamData(0) != 0) {
+                s32 st = *(s32*)(lbl_8051E680 + 0x24);
+                if (st == 3 || st == 4) {
+                    s32 flag = 1;
+                    if (st == 3) {
+                        *(s32*)(lbl_8051E680 + 0x24) = 4;
+                        flag = 0;
+                    }
+                    WENCGetEncodeData(lbl_8051E680 + 1, flag, lbl_8051E630, 0x28, sp8);
+                    WPADSendStreamData(0, sp8, 0x14);
+                }
+            }
+            OSRestoreInterrupts(level);
+        }
+    }
+    if (did != 0) AXRmtAdvancePtr(0x28);
+}
+
+// Pauses the audio manager and does the per-frame audio housekeeping: bumps its pause
+// counter, drops the looping voice count (and remembers it when it was zero), clamps
+// the lbl_8051E680 record to 6 and releases the pending object.
+// 0x802030A8
+void Audio_PauseForHomeMenu(void) {
+    s32 saved;
+
+    AudioSetPaused(gAudio, 1);
+    *(u8*)(gAudio + 0x29) = 0;
+    *(s32*)(gAudio + 0x2B4) = *(s32*)(gAudio + 0x2B4) + 1;
+    if (gUnpausedLoopVoices == 0) {
+        saved = gAudioBusy;
+        gAudioBusy = 1;
+        if (WPADControlSpeaker(0, 2, 0) == 0) {
+            gUnpausedLoopVoicesSaved = gUnpausedLoopVoices;
+        }
+        gAudioBusy = saved;
+    }
+    if (*(s32*)(lbl_8051E680 + 0x24) > 0) {
+        *(s32*)(lbl_8051E680 + 0x24) = 6;
+    }
+    if (lbl_805FBAB8 != 0) {
+        fn_80234418(gAudioAlarm);
+        lbl_805FBAB8 = 0;
+    }
+}
+
+// 0x80209E70
+// Plays the sound with the given id: searches the current zone, then the type-6 entries of the
+// world list, then the remaining zones for the sound group, picks a random variation, sets its
+// volume byte and plays it. Returns -1 if the sound id is unknown.
+s32 PlaySound(u32 hash, s32 a, s32 posArg, s32 b, s32 unused, s32 vol) {
+    const void* pos = (const void*)posArg;
+    u8* grp = NULL;
+    s32 n;
+    s32 lim;
+    s32 i;
+    n = *(s32*)(GetGlobalSettings() + 0x4c);
+    n += *(s32*)(GetGlobalSettings() + 0x34);
+    n += *(s32*)(GetGlobalSettings() + 0x50);
+    n += *(s32*)(GetGlobalSettings() + 0x54);
+    n += *(s32*)(GetGlobalSettings() + 0x58);
+    n += *(s32*)(GetGlobalSettings() + 0x5c);
+    n += *(s32*)(GetGlobalSettings() + 0x60);
+    n += *(s32*)(GetGlobalSettings() + 0x64);
+    n += *(s32*)(GetGlobalSettings() + 0x38);
+    n += *(s32*)(GetGlobalSettings() + 0x3c);
+    n += *(s32*)(GetGlobalSettings() + 0x40);
+    n += *(s32*)(GetGlobalSettings() + 0x44);
+    n += *(s32*)(GetGlobalSettings() + 0x48);
+    if (*(s32*)(gWorldState + 0xb4) == 0) n = 0;
+    if (ZoneIsLoaded(gWorldState, 0)) {
+        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1a4);
+        if (zone) {
+            grp = *(u8**)(zone + 0x110);
+            while (grp && *(u32*)grp != hash) grp = *(u8**)(grp + 0x34);
+        }
+    }
+    u8* ent = *(u8**)(gWorldState + 0xb0);
+    for (i = 0; i < n && grp == NULL; i++, ent += 0x30) {
+        if (*(s32*)(ent + 4) == 6) {
+            grp = *(u8**)(*(u8**)(ent + 0x28) + 0x110);
+            while (grp && *(u32*)grp != hash) grp = *(u8**)(grp + 0x34);
+        }
+    }
+    if (grp == NULL) {
+        s32 z = *(s32*)(GetGlobalSettings() + 0x6c);
+        z = *(s32*)(GetGlobalSettings() + 0x68) + z;
+        z += *(s32*)(GetGlobalSettings() + 0x70);
+        z += *(s32*)(GetGlobalSettings() + 0x74);
+        z += *(s32*)(GetGlobalSettings() + 0x78);
+        z += *(s32*)(GetGlobalSettings() + 0x7c);
+        z += 1;
+        s32 t0 = *(s32*)(GetGlobalSettings() + 0x68);
+        s32 t1 = *(s32*)(GetGlobalSettings() + 0x88);
+        s32 t2 = *(s32*)(GetGlobalSettings() + 0x6c);
+        t1 += t0;
+        s32 t3 = *(s32*)(GetGlobalSettings() + 0x70);
+        t1 = t2 + t1;
+        s32 t4 = *(s32*)(GetGlobalSettings() + 0x74);
+        t1 = t3 + t1;
+        s32 t5 = *(s32*)(GetGlobalSettings() + 0x78);
+        t4 = t4 + t1;
+        s32 t6 = *(s32*)(GetGlobalSettings() + 0x7c);
+        t5 = t5 + t4;
+        s32 t7 = *(s32*)(GetGlobalSettings() + 0x80);
+        t5 = t6 + t5;
+        lim = *(s32*)(GetGlobalSettings() + 0x84) + (t7 + t5);
+        for (; z <= lim && grp == NULL; z++) {
+            if (ZoneIsLoaded(gWorldState, z)) {
+                u8* zone = *(u8**)(*(u8**)gWorldState + 0x1a4) + z * gZoneResourceSize;
+                if (zone) {
+                    grp = *(u8**)(zone + 0x110);
+                    while (grp && *(u32*)grp != hash) grp = *(u8**)(grp + 0x34);
+                }
+            }
+        }
+    }
+    PortSoundLogGroup(hash, grp);   // PC port: PORT_SOUND_LOG
+    if (grp == NULL) return -1;
+    u32 cnt = *(u32*)(grp + 0x2c);
+    u8* snd;
+    if (cnt == 0) {
+        snd = NULL;
+    } else {
+        u32 idx = FloatToU32((f32)cnt * (2.3283064e-10f * (f32)RandomU32()));
+        if (idx == cnt) idx -= 1;
+        *(u32*)(grp + 0x30) = idx;
+        snd = *(u8**)(grp + 4 + idx * 4);
+    }
+    if (snd) *(u8*)(snd + 0x2e) = (u8)vol;
+    if (gVoiceSfxHandle == NULL) {
+        void* h = MemAllocCounted(1);
+        if (h) {
+            for (s32 j = 0; j < 0x80; j++) gAudioIdentityTable[j] = j;
+            for (s32 j = 0; j < 4; j++) {
+                u8 v0[12], v1[12], v2[12];
+                Vec3Fill(v0, 0.0f);
+                Vec3Fill(v1, 0.0f);
+                Vec3Fill(v2, 0.0f);
+                gListenerPosValid[j] = 0;
+            }
+        }
+        gVoiceSfxHandle = h;
+    }
+    return PlaySoundAt((u8*)snd, a, (u8*)pos, b);
+}
+}

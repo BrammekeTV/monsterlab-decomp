@@ -2373,3 +2373,285 @@ void SawBlade_UpdateNeedle(u8* arg0) {
     }
 }
 }
+
+extern "C" {
+void  ExperimentBase_Reset(u8* p);                                        // 0x80070460
+
+void  FloatStoreClamped(u8* p, f32 v);                                 // 0x80070FAC
+
+void  ExperimentHudSetCountdown(u8* p, s32 a, s32 b);                          // 0x800712BC
+
+void CastleSaw_AimCamera(u8* p);                                // 0x800A0BAC
+
+s32   SawBlade_StartSound(u8* p);                                        // 0x800A6694 (returns a PlaySound handle)
+
+void  SawBlade_Update(u8* a, u8* b, u8* c, f32 dt);                  // 0x800A7020
+
+void  SawBlade_SendEvent(u8* p, s32 a);                                 // 0x800A71C8
+
+void  SawBlade_UpdateAnim(u8* p);                                        // 0x800A76B4
+
+void  SawBlade_UpdateStateCue(u8* p);                                        // 0x800A7828
+
+f32   SawBlade_GetPowerRatio(u8* p);                                        // 0x800A791C
+
+u8*   TrackRing_GetCurrentPiece(u8* p);                                        // 0x800C2FF0
+
+extern f32  lbl_80346A58[];         // 0x80346A58 (f32 table indexed by Experiment_GetGrade)
+
+extern f32  lbl_80346B28[];         // 0x80346B28 (f32 table indexed by Experiment_GetGrade)
+
+extern f32  lbl_805FDE44;           // 0x805FDE44 (start value for +0xCF4)
+
+extern f32  lbl_805FDE7C;           // 0x805FDE7C (scale)
+
+extern f32  lbl_805FDE80;           // 0x805FDE80 (threshold)
+}
+
+typedef void (*VFnSelfArg)(u8* self, u8* arg);        // virtual slot with one pointer argument
+
+extern "C++" u8* PathTrackRing_Construct(u8* p);  // 0x800C42B8 (defined in small_800C.cpp)
+
+extern "C" {
+u8* ExperimentBase_Construct(u8* p, s32 n);                                   // 0x8006FA74
+
+void TrackPieceGroups_Construct(u8* p);                                         // 0x800C20FC
+
+void TrackPieceGroups_Build(u8* p, u8* tbl, s32 n);                         // 0x800C2180
+
+void CastleSaw_FindProps(u8* p);                                         // 0x800A0FB4
+
+u8* CastleSaw_TreeFindInsertPos(u8* p, u32* keyp, void** outNode, u8* outLeft, u8* outAll);  // 0x800A3128
+
+u8* CastleSaw_TreeInsertNode(u8* tree, u8* parent, s32 left, s32 setRoot, s32* value);    // 0x800A29BC
+
+void CastleSaw_RegisterPaths(u8* p);                                         // 0x800A11F4
+
+void fn_80075264(u8* p, s32 a);                                  // 0x80075264
+
+extern u8 lbl_8035D020[];    // 0x8035D020 (vtable)
+
+extern u8 lbl_8035D080[];    // 0x8035D080 (vtable)
+
+extern u8 lbl_803C6C08[];    // 0x803C6C08
+
+// Creates the shared voice SFX handle if it does not exist yet.
+static void EnsureVoiceHandle(void) {
+    if (gVoiceSfxHandle == NULL) {
+        void* v = MemAllocCounted(1);
+        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
+        gVoiceSfxHandle = v;
+    }
+}
+}
+
+extern "C" {
+// 0x8009F8E8
+// Constructor of the saw-blade boss prop: base init (ExperimentBase_Construct), vtables and fields of the
+// embedded sub-objects, then registers the zone objects of kinds A/B in the tree at +0xCE8 and
+// clears per-zone flags before the final camera/offset setup.
+u8* CastleSaw_Construct(u8* p) {
+    struct KeyNode { u32 key; u8* node; };
+    f32 vec[3];
+    ExperimentBase_Construct(p, 2);
+    u8* sub = p + 0x8C;
+    *(void**)(p + 4) = lbl_8035CF88;
+    PathTrackRing_Construct(sub);
+    *(void**)(sub + 0xD4) = lbl_8035D020;
+    *(s32*)(sub + 0xD0) = 1;
+    u8* list = p + 0xC74;
+    TrackPieceGroups_Construct(list);
+    *(void**)(list + 0xC) = lbl_8035D080;
+    *(s32*)(list + 0x10) = 0;
+    *(s32*)(list + 0x14) = 0;
+    *(u8**)(p + 0xC8C) = NULL;
+    *(f32*)(p + 0xC90) = 0.0f;       // lbl_805FDE40
+    *(u8**)(p + 0xCAC) = NULL;
+    *(f32*)(p + 0xCCC) = 0.0f;
+    *(s32*)(p + 0xCD4) = 0;
+    *(s32*)(p + 0xCD8) = 0;
+    *(s32*)(p + 0xCDC) = 0;
+    *(u8**)(p + 0xCE4) = p + 0xCD8 + 4;
+    *(s32*)(p + 0xCE8) = 0;
+    *(s32*)(p + 0xCEC) = 0;
+    *(u8**)(p + 0xCF0) = p + 0xCE8 + 4;
+    *(f32*)(p + 0xCF4) = 50.0f;      // lbl_805FDE44
+    lbl_805FB158 = p;
+    lbl_805FB160 = p + 0xCD8;
+    lbl_805FB164 = p + 0xCE8;
+    CastleSaw_FindProps(p);
+    u8* world = *(u8**)gWorldState;
+    u8* zone = *(u8**)(world + 0x1A4) + gZoneResourceSize;
+    for (s32 j = 0; j < *(s32*)(zone + 0x98); j++) {
+        u8* node = *(u8**)(*(u8**)(zone + 0x12C) + j * 4);
+        u8* o = *(u8**)(node + 0x9C);
+        u32 tag = (o != NULL) ? *(u32*)(o + 8) : 0;
+        switch (tag) {
+        case 0xAB868DB8u:
+        case 0x8D6957B0u: {
+            u8* t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
+            if (t != NULL) {
+                t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
+                *(u32*)(t + 8) = *(u32*)(t + 8) & ~2u;
+            }
+            u8* sh = *(u8**)(node + 4);
+            *(u32*)(sh + 0x20) = *(u32*)(sh + 0x20) & ~3u;
+            o = *(u8**)(node + 0x9C);
+            KeyNode kn;
+            kn.key = (o != NULL) ? *(u32*)(o + 8) : 0;
+            kn.node = node;
+            void* outNode;
+            u8 left, all;
+            u8* parent = CastleSaw_TreeFindInsertPos(p + 0xCE8, &kn.key, &outNode, &left, &all);
+            CastleSaw_TreeInsertNode(p + 0xCE8, parent, left, all, (s32*)&kn);
+            break;
+        }
+        case 0x677E3F1Bu: {
+            u8* t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
+            if (t != NULL) {
+                t = (*(VFnRetPtr*)(*(u8**)node + 0xC))(node);
+                *(u32*)(t + 8) = *(u32*)(t + 8) & ~2u;
+            }
+            u8* sh = *(u8**)(node + 4);
+            *(u32*)(sh + 0x20) = *(u32*)(sh + 0x20) & ~2u;
+            o = *(u8**)(node + 0x9C);
+            KeyNode kn;
+            kn.key = (o != NULL) ? *(u32*)(o + 8) : 0;
+            kn.node = node;
+            void* outNode;
+            u8 left, all;
+            u8* parent = CastleSaw_TreeFindInsertPos(p + 0xCE8, &kn.key, &outNode, &left, &all);
+            CastleSaw_TreeInsertNode(p + 0xCE8, parent, left, all, (s32*)&kn);
+            break;
+        }
+        default:
+            break;
+        }
+    }
+    for (s32 z = 0; z <= *(s32*)(world + 4); z++) {
+        u8 k = 0;
+        u8* entries = *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize + 0xA0);
+        while (k < *(u8*)(*(u8**)(*(u8**)gWorldState + 0x1A4) + z * gZoneResourceSize + 0xA4)) {
+            u8* ent = entries + k * 0x4C;
+            k++;
+            *(u32*)(ent + 0x30) = *(u32*)(ent + 0x30) & ~1u;
+        }
+    }
+    SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x2397C385u);
+    CastleSaw_RegisterPaths(p);
+    *(s32*)(p + 0xC84) = 1;
+    TrackPieceGroups_Build(p + 0xC74, lbl_803C6C08, 3);
+    (*(VFnSelfArg*)(*(u8**)(p + 0x160) + 0xC))(p + 0x8C, p + 0xC74);
+    (*(VFnSelfFloat*)(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, 0.0f);
+    ClipRingPoint(vec, p + 0x8C);
+    f32* tgt = *(f32**)(*(u8**)(p + 0xCAC) + 4);
+    *(f32*)(p + 0xCB0) = tgt[0] - vec[0];
+    *(f32*)(p + 0xCB4) = tgt[1] - vec[1];
+    *(f32*)(p + 0xCB8) = tgt[2] - vec[2];
+    *(s32*)(p + 0xCF8) = -1;
+    *(s32*)(p + 0xCFC) = -1;
+    fn_80075264(p, 0x3A2);
+    *(s32*)(p + 0x8) = 0x2A8;
+    *(s32*)(p + 0xC) = 0x2A9;
+    *(u32*)(p + 0x30) = 0xFAB3B8A8u;
+    *(u32*)(p + 0x34) = 0x63BAE912u;
+    return p;
+}
+
+// 0x800A19C0
+// Boss start state: signals the blade, starts the two voice sounds, picks the timer from the
+// Experiment_GetGrade-indexed table, and places/animates the rollers relative to the boss.
+void CastleSaw_Reset(u8* p) {
+    f32 v[3];
+    ExperimentBase_Reset(p);
+    SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0xCA90298Eu);
+    EnsureVoiceHandle();
+    *(s32*)(p + 0xCF8) = PlaySound(0xE2DCC1BAu, 0, 0, 0, 0, 0);
+    EnsureVoiceHandle();
+    *(s32*)(p + 0xCFC) = PlaySound(0xE7E15D02u, 0, 0, 0, 0, 0);
+    SawBlade_StartSound(*(u8**)(p + 0xC8C));
+    f32 t = lbl_80346A58[Experiment_GetGrade(NULL)];
+    *(f32*)(p + 0xCD0) = t;
+    ExperimentHudSetCountdown(p, (s32)t, 0);
+    u8* vt = *(u8**)(p + 0x160);
+    ClipRingPoint(v, p + 0x8C);
+    u8* roller = *(u8**)(p + 0xCAC);
+    u8* xf = *(u8**)(roller + 0x4);
+    *(f32*)(xf + 0x0) = *(f32*)(p + 0xCB0) + v[0];
+    *(f32*)(xf + 0x4) = *(f32*)(p + 0xCB4) + v[1];
+    *(f32*)(xf + 0x8) = *(f32*)(p + 0xCB8) + v[2];
+    SetMoveFlags(roller);
+    f32 dt = *(f32*)(gWorldState + 0xC);
+    f32 phase = *(f32*)(p + 0xCCC) + dt * SawBlade_GetPowerRatio(*(u8**)(p + 0xC8C));
+    *(f32*)(p + 0xCCC) = phase;
+    if (phase > lbl_805FDE50) *(f32*)(p + 0xCCC) = phase - lbl_805FDE50;
+    u8* r = *(u8**)(p + 0xCAC);
+    AnimPlayer_SetTimeFraction((*(VFnRetPtr*)(*(u8**)r + 0x10))(r), *(f32*)(p + 0xCCC));
+    EntitySyncTransform(*(u8**)(p + 0xCAC), 0);
+}
+
+// 0x800A1C2C
+// Boss update: advances the +0xCF4 and +0xCD0 timers (signalling and notifying the blade when they
+// run out), moves the blade/rollers while active, and refreshes the HUD timer.
+void CastleSaw_UpdateGame(u8* p, f32 dt) {
+    f32 v[3];
+    f32 v2[3];
+    // slot 0x14 is the clip ring's update (TrackRing_Update): it takes dt, still in f1 from the entry
+    void* ray = (*(void*(**)(u8*, f32))(*(u8**)(p + 0x160) + 0x14))(p + 0x8C, dt);
+    f32 t = *(f32*)(p + 0xCF4) + dt * lbl_80346B28[Experiment_GetGrade(ray)];
+    *(f32*)(p + 0xCF4) = t;
+    FloatStoreClamped(p, lbl_805FDE7C * t);
+    if (*(f32*)(p + 0xCF4) <= lbl_805FDE40) {
+        GameFlowSignal(0x117741C3, 0, 0);
+        SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x50B782D3u);
+    }
+    if (*(f32*)(p + 0xCD0) <= lbl_805FDE40) {
+        GameFlowSignal((s32)0xC608C842u, 0, 0);
+        SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x50B782D3u);
+    }
+    if (*(u8*)(p + 0xCC8) != 0) {
+        SawBlade_Update(*(u8**)(p + 0xC8C), p + 0x8C, p + 0xCE8, *(f32*)(gWorldState + 0xC));
+        ClipRingPoint(v, p + 0x8C);
+        ClipRingPoint(v2, p + 0x8C);
+        u8* roller = *(u8**)(p + 0xCAC);
+        u8* xf = *(u8**)(roller + 0x4);
+        *(f32*)(xf + 0x0) = *(f32*)(p + 0xCB0) + v2[0];
+        *(f32*)(xf + 0x4) = *(f32*)(p + 0xCB4) + v2[1];
+        *(f32*)(xf + 0x8) = *(f32*)(p + 0xCB8) + v2[2];
+        SetMoveFlags(roller);
+        f32 delta = *(f32*)(gWorldState + 0xC);
+        f32 phase = *(f32*)(p + 0xCCC) + delta * SawBlade_GetPowerRatio(*(u8**)(p + 0xC8C));
+        *(f32*)(p + 0xCCC) = phase;
+        if (phase > lbl_805FDE50) *(f32*)(p + 0xCCC) = phase - lbl_805FDE50;
+        u8* r = *(u8**)(p + 0xCAC);
+        AnimPlayer_SetTimeFraction((*(VFnRetPtr*)(*(u8**)r + 0x10))(r), *(f32*)(p + 0xCCC));
+        EntitySyncTransform(*(u8**)(p + 0xCAC), 0);
+        SawBlade_UpdateAnim(*(u8**)(p + 0xC8C));
+    }
+    SawBlade_UpdateStateCue(*(u8**)(p + 0xC8C));
+    SawBlade_UpdateNeedle(*(u8**)(p + 0xC8C));
+    CastleSaw_AimCamera(p);
+    TrackRing_GetCurrentPiece(p + 0x8C);
+    f32 left = *(f32*)(p + 0xCD0) - dt;
+    *(f32*)(p + 0xCD0) = left;
+    if (left < lbl_805FDE40) *(f32*)(p + 0xCD0) = lbl_805FDE40;
+    f32 cur = *(f32*)(p + 0xCD0);
+    ExperimentHudSetCountdown(p, (s32)cur, cur < lbl_805FDE80);
+}
+
+// 0x800A232C
+// Resets the boss: +0xCF4 timer to lbl_805FDE44, clears +0xC88, runs two virtual slots on the
+// sub-object, notifies the blade (0x9B51AA64) and reloads the +0xCD0 timer from the table.
+void CastleSaw_ResetGame(u8* p) {
+    *(f32*)(p + 0xCF4) = lbl_805FDE44;
+    SawBlade_UpdateNeedle(*(u8**)(p + 0xC8C));
+    *(s32*)(p + 0xC88) = 0;
+    (*(VFnSelf*)(*(u8**)(p + 0x160) + 0x10))(p + 0x8C);
+    (*(void (**)(u8*, u8*))(*(u8**)(p + 0x160) + 0xC))(p + 0x8C, p + 0xC74);
+    SawBlade_SendEvent(*(u8**)(p + 0xC8C), 0x9B51AA64u);
+    CastleSaw_AimCamera(p);
+    f32 t = lbl_80346A58[Experiment_GetGrade(NULL)];
+    *(f32*)(p + 0xCD0) = t;
+    ExperimentHudSetCountdown(p, (s32)t, 0);
+}
+}

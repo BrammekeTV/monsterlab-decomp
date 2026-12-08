@@ -11,15 +11,6 @@ extern "C" {
 extern "C" {
 s32   RegisterScriptFunc(const char* name, s32 type, void* fn);   // 0x801DC91C
 
-s32   Experiment_GetGrade(void* ray);                                      // 0x80070458 (ignores its argument)
-
-int   SysSprintf(char* buf, const char* fmt, ...);
-
-s32   fn_800CD4E8(u8* p);                                            // 0x800CD4E8
-s32   fn_800CD744(u8* p);                                           // 0x800CD744
-s32   AttachedEffects_FindRecord(u8* p, u32 hash);                                 // 0x801EC880
-u32   StringHash(const char* s);                                    // 0x801EB704
-
 f64   fn_8033F1F4(f64 x);                                           // 0x8033F1F4 (arc-cosine-like, f64 in/out)
 void  fn_8017493C(void* p);                                         // 0x8017493C
 void fn_8016A2B8(u8* p);                                            // 0x8016A2B8
@@ -88,29 +79,6 @@ s32 fn_8007919C(void) {
 }
 
 typedef void (*VCallSelf)(u8* self);
-
-// 0x800C954C
-// Collects the guide ids of the staple tile: for each difficulty letter ('e','m','h','x' from
-// the data bytes lbl_805FE4C0..3) up to Experiment_GetGrade(), looks up
-// "staple_tile_%02d_%c_guide_%02d" for guide 1..*(+0x94) in the table at +0x94 and stores every
-// found index at +0x2A4 (count in +0x394).
-void Stitching_Tile_CollectGuides(u8* arg0) {
-    if (fn_800CD4E8(arg0) != 0) return;
-    if (fn_800CD744(arg0) != 0) return;
-    static const char kLetters[4] = {'e', 'm', 'h', 'x'};
-    char buf[0x40];
-    *(s32*)(arg0 + 0x394) = 0;
-    for (s32 i = 0; i < Experiment_GetGrade(NULL) + 1; i++) {
-        for (s32 j = 1; j <= *(s32*)(arg0 + 0x94); j++) {
-            SysSprintf(buf, "staple_tile_%02d_%c_guide_%02d", *(s32*)(arg0 + 0x398), (s8)kLetters[i], j);
-            s32 idx = AttachedEffects_FindRecord(arg0 + 0x94, StringHash(buf));
-            if (idx > -1) {
-                *(s32*)(arg0 + 0x2A4 + *(s32*)(arg0 + 0x394) * 4) = idx;
-                *(s32*)(arg0 + 0x394) = *(s32*)(arg0 + 0x394) + 1;
-            }
-        }
-    }
-}
 
 // 0x80145F9C
 // Quaternion slerp: out = slerp(a, b, t). Takes the shorter arc (negates b when dot < 0) and

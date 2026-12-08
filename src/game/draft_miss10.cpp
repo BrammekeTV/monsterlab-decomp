@@ -5,8 +5,6 @@
 
 extern "C" {
 
-s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
-
 void        fn_801F5E48(void* a, s32 b);                                        // 0x801F5E48
 void        fn_801F5E4C(void* a, s32 b);                                        // 0x801F5E4C
 
@@ -18,27 +16,6 @@ extern s32 lbl_805FB954;            // 0x805FB954
 extern s32 lbl_805FB958;            // 0x805FB958 (queue serial)
 extern s32 lbl_805FB9A8;            // 0x805FB9A8
 extern u32 lbl_805FB9F0;            // 0x805FB9F0
-
-// 0x801B72A0
-// Packs the target's anim info into the flag word at *p: bit 19 set, bit 18 from type flag, type key, anim index.
-void EntityHandle_Pack(u8* p, u8* target) {
-    u32* w = (u32*)p;
-    if (target != NULL) {
-        *w = (*w & 0xfff7ffffu) | 0x80000u;
-        u32 key = *(u16*)(*(u8**)(target + 0x4) + 0x32);
-        u32 bit = (*(u32*)(*(u8**)(target + 0x4) + 0x1c) >> 3) & 1;
-        s32 idx = Entity_GetZoneResourceIndex(target);
-        u32 v = (*w & 0xfffbffffu) | (bit << 18);
-        *w = v;
-        if (key >= 3u) {
-            *w = ((((((v & 0xfffcffffu) | 0x30000u) & 0xffff007fu) | (key << 7)) & 0xffffff83u) | ((u32)idx << 2));
-            return;
-        }
-        *w = ((((v & 0xfffcffffu) | (key << 16)) & 0xffff0003u) | ((u32)idx << 2));
-        return;
-    }
-    *w = *w & 0xfff7ffffu;
-}
 
 // 0x801EF894
 // Clears the 0x394-byte record unless its tag at +0x390 is already "init" (0x696E6974); returns the record.

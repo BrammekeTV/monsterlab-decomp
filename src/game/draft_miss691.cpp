@@ -10,9 +10,6 @@ void*    fn_802209D8(s32 kind);
 s32      fn_80220A2C(void);
 u32      fn_80220890(u8* data, s32 len);
 
-u8*      AnimSet_FindActiveRecordByHash(u8* table, u32 hash, s32 key);
-u8*      AnimSet_FindNextRecordByHash(u8* table, u32 hash, s32 key, u8* prev);
-
 extern f32 lbl_805FD194;     // 0x805FD194 (0.0f)
 
 }
@@ -62,52 +59,6 @@ u8 PlayerChargeCallback_Poll(u8* arg0, f32 farg0) {
     }
     *(f32*)(arg0 + 0x4CC) = cd - farg0;
     return 0;
-}
-
-// 0x80059950
-// Sets the scale at +0xB0 of the object at +0xA0: from the value at +0x638 when flag
-// bit 2 of +0x838 is set, otherwise from the keyed entries of the table at +0x84.
-void CharacterBase_UpdateAnimSpeed(u8* arg0) {
-    if (*(s32*)(arg0 + 0x838) & 2) {
-        *(f32*)(*(u8**)(arg0 + 0xA0) + 0xB0) = *(f32*)(arg0 + 0x638);
-        return;
-    }
-    u8* x = *(u8**)(arg0 + 0xA4);
-    if (x == NULL) {
-        return;
-    }
-    u8* ent = *(u8**)x;
-    if (ent == NULL) {
-        return;
-    }
-    s32 idx = *(s32*)(ent + 0x4);
-    u8* elem = NULL;
-    if (idx > -1) {
-        u8* q = *(u8**)ent;
-        u8* base = *(u8**)q;
-        elem = base + idx * 0x30;
-    }
-    s32 var_r0 = 0;
-    if (elem != NULL) {
-        var_r0 = *(s32*)(elem + 0x4);
-    }
-    if (var_r0 != 0) {
-        u8* r30 = *(u8**)(arg0 + 0x84);
-        if (r30 != NULL) {
-            f32 f31 = *(f32*)r30;
-            u8* key = *(u8**)(arg0 + 0xA0);
-            u8* r6 = AnimSet_FindActiveRecordByHash(r30, 0xAF1BBABDu, (s32)key);
-            while (r6 != NULL) {
-                f31 = f31 * *(f32*)(r6 + 0x10);
-                r6 = AnimSet_FindNextRecordByHash(r30, 0xAF1BBABDu, (s32)key, r6);
-            }
-            u8* r3 = AnimSet_FindActiveRecordByHash(r30, 0xB26372C0u, (s32)key);
-            if (r3 != NULL) {
-                f31 = *(f32*)(r3 + 0x10);
-            }
-            *(f32*)(*(u8**)(arg0 + 0xA0) + 0xB0) = f31;
-        }
-    }
 }
 
 }  // extern "C"

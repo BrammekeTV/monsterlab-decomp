@@ -692,3 +692,31 @@ void ConversationUpdate(f32 dt) {
     }
 }
 }
+
+extern "C" {
+void UIScreen_Push(u32 hash);
+
+void UIElement_PlayUIAnim(u32 element, u32 anim);
+
+void PauseAllExplorationCharacters(void);
+}
+
+extern "C" {
+// 0x80051834
+void ShowConversationPopup(u32 /*character*/, s32 textId) {   // script signature 0x73; the original reads only r4
+    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
+        PauseAllExplorationCharacters();
+    }
+    ((u8*)&lbl_805FB0E3)[0] = 1;
+    UIScreen_Push(0xBEF77BAEU);
+    UIElement_PlayUIAnim(0x3BD6A2A1U, 0xA0DD766CU);
+    void* widget = ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEU);
+    if (widget != NULL) {
+        gConversationBoxText = (u8*)UIWidgetFindChild(widget, 0xF8F01FECU);
+        void* other = UIWidgetFindChild(widget, 0x9D8A77U);
+        UISetText(gConversationBoxText, NULL, 1);
+        UISetText(other, NULL, 1);
+    }
+    UIText_SetString_TextID(0xF8F01FECU, textId);
+}
+}

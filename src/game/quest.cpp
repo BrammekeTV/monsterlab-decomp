@@ -644,3 +644,18 @@ const char* QuestLogBook_GetSubQuestDescription(u8* arg0, s32 arg1) {
     return TextLookup(TextIdFromHash(*(u32*)e));
 }
 }
+
+extern "C" {
+char* QuestLogBook_GetCounter(u8* obj, s32 idx);                               // 0x8011F104
+}
+
+extern "C" {
+// 0x801147F4
+ScriptValue QuestLog_GetCounter(s32 a0) {
+    u8* sub = SectionQuery(kHashQuestLog);
+    if (sub == NULL) {
+        return 0;
+    }
+    return (ScriptValue)(void*)QuestLogBook_GetCounter(sub, a0);
+}
+}

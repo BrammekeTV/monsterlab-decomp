@@ -8,10 +8,6 @@ extern "C" {
 // Callees (addresses as in symbols.txt; signatures from the defining file where one exists).
 void BufferFree(void* p);                                  // 0x801D4980
 
-void UIElement_AttachToParent(void* a, void* b);                        // 0x8019CAD4
-void UIElement_SetVisibleFlag(u32 hash, u32 on);
-void UIWidgetPlayAnimLoop(void* w, u32 anim, s32 n);       // 0x8019BB1C
-u32 StringHash(const char* s);                             // 0x801EB704
 s32 Experiment_GetGrade(void* ray);                               // 0x80070458
 u32 RandomU32(void);                                       // 0x80143460
 s32 WorldGetPhase(void* world);                            // 0x800D83A8
@@ -26,46 +22,23 @@ void HudShowConversation(void* hud, s32 conversation);     // 0x8001B0B8
 // Globals (addresses as in symbols.txt).
 extern u8 gGame[];
 
-extern void* lbl_805FAFB8;                                 // global object pointer
 extern u8* lbl_805FAFD8;                                   // global object pointer
 extern u8* gSpawnTable;                                   // global object pointer
 extern u8* gSaveSystem;                                 // save block pointer
 extern u8 gScriptCtx[];                                  // level info block
 
 extern u8 lbl_805F8C88[];                                  // word compared by fn_800CD744
-extern u8 lbl_80357368[];                                  // string
+
 extern f32 lbl_80347370[];                                 // float table
 extern f32 lbl_80347360[];                                 // float table
 extern f32 lbl_80347290[];                                 // float table
-extern f32 lbl_805FC9C0;
+
 extern f32 lbl_805FCBB0;
 extern f32 lbl_805FE400;
 extern f32 lbl_805FE404;
 extern f64 lbl_805FE408;
 extern f32 lbl_805FE440;
 extern f32 lbl_805FE444;
-
-// 0x80026658
-void ShowCompletePuzzle(void) {
-    u8* obj = (u8*)lbl_805FAFB8;
-    u8* arr;
-    u8* elem;
-    s32 i;
-    u32 off;
-
-    UIElement_AttachToParent(*(void**)(obj + 0xC8), *(void**)(obj + 0xC0));
-    *(f32*)(*(u8**)(obj + 0xC8) + 0x70) = lbl_805FC9C0;
-    off = 0;
-    for (i = 0; i < 8; i++) {
-        arr = *(u8**)((u8*)lbl_805FAFB8 + 0xB0);
-        elem = *(u8**)(arr + off);
-        UIElement_SetVisibleFlag(*(u32*)elem, 0);
-        off += 0x48;
-    }
-    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(obj + 0xC0)), 1);
-    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(obj + 0xC8)), 1);
-    UIWidgetPlayAnimLoop(*(void**)(obj + 0xC8), StringHash((const char*)lbl_80357368), 0xA);
-}
 
 // 0x8002DDC0
 s32 StoppedSpinning(void) {

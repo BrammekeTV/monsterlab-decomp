@@ -239,3 +239,50 @@ void RumbleChannel_SetLevel(u8* p, f32 a) {
     }
 }
 }
+
+#include <stdint.h>
+#include "engine/math.h"
+
+extern "C" {
+u8*   fn_80234848(u8* alarm);                     // 0x80234848 OSGetAlarmUserData
+
+extern f32 lbl_805FFAFC;
+}
+
+extern "C" {
+// 0x801B2E10
+// Controller rumble alarm: toggles the motor state byte at +0x48, drives WPADControlMotor and
+// re-arms its alarm (at +0x18) with a period from the bus clock.
+void RumbleAlarmHandler(u8* alarm, void* context) {   // r3 = the alarm (OSAlarmHandler)
+    u8* p = fn_80234848(alarm);
+    f32 scale;
+    if (*(u8*)(p + 0x48) != 0) {
+        WPADControlMotor(*(s32*)(p + 0x4), 0);
+        *(u8*)(p + 0x48) = 0;
+        scale = lbl_805FFAFC * *(f32*)(p + 0xC);
+    } else {
+        *(u8*)(p + 0x48) = 1;
+        WPADControlMotor(*(s32*)(p + 0x4), 1);
+        scale = lbl_805FFAFC * *(f32*)(p + 0xC);
+    }
+    u32 clock = *(u32*)0x800000F8;
+    u64 tick = fn_8032FB38(clock, scale * (f32)(clock >> 2));
+    OSSetAlarm(p + 0x18, tick, (void (*)(void))RumbleAlarmHandler);   // r4 is only EABI padding for the 64-bit tick
+}
+
+// 0x801B2F10
+// Rumble: when rumble is enabled, arms an alarm from the time at +0xC (seconds, scaled by the clock at 0x800000F8),
+// sets the rumble-active byte at +0x48 and turns the motor on for the channel at +0x4.
+void RumbleChannel_Start(u8* arg0) {
+    if (GetOptionsRumble() != 0) {
+        f32 secs = *(f32*)(arg0 + 0xC);
+        if (secs > lbl_805FFAF4) {
+            u32 clk = *(u32*)0x800000F8;
+            u64 tick = fn_8032FB38(clk, secs * (f32)(clk >> 2));
+            OSSetAlarm(arg0 + 0x18, tick, (void (*)(void))RumbleAlarmHandler);
+        }
+        *(u8*)(arg0 + 0x48) = 1;
+        WPADControlMotor(*(s32*)(arg0 + 0x4), 1);
+    }
+}
+}

@@ -766,3 +766,55 @@ void* MemAllocSmall(u32 size) {
     return p;
 }
 }
+
+#include <stddef.h>
+
+extern "C" {
+void* Heap_AllocAligned(u8* obj, u32 a, u32 v);                   // 0x801EF6E8
+}
+
+extern "C" {
+// 0x801D4A90
+// Engine allocator. In pool mode (pool index gCurrentMemPool >= 0 and flag 0x80 / 0x100 set) bumps
+// the pool record's cursor (record: cursor +0xC, end +0x10, stats +0x14/+0x18/+0x1C), falling back
+// to the default allocator when the pool is exhausted. Otherwise allocates from the main heap,
+// then from the second heap if it is enabled.
+void* MemAlloc(u32 size, u32 align, u32 flags, const char* tag, u32 extra) {
+    s32 pool = gCurrentMemPool;
+    u32 f = 0;
+    if (pool >= 0) f = flags;
+    s32 idx = (pool == 0x1FF) ? 0 : pool;
+
+    if (pool >= 0 && (f & 0x180) != 0) {
+        gPoolAllocBytes[idx] += size;
+        u8* rec = gMemPools + idx * 0x20;
+        if (lbl_805FB7E1 != 0) return (void*)1;
+        u8* end = *(u8**)(rec + 0x10);
+        uintptr_t mask = align - 1;
+        u8* cur = *(u8**)(rec + 0xC);
+        uintptr_t start = ((uintptr_t)cur + mask) & ~mask;
+        uintptr_t next = start + size;
+        uintptr_t result;
+        if (cur < end - 1 && next < (uintptr_t)end) {
+            result = start;
+        } else {
+            s32 need = (s32)(size + (s32)(start - (uintptr_t)cur));
+            s32 want = (s32)((size + align) & ~mask);
+            *(s32*)(rec + 0x1C) = *(s32*)(rec + 0x1C) + need;
+            if (want > need) need = want;
+            result = ((uintptr_t)MemAllocDefault((u32)need) + mask) & ~mask;
+        }
+        *(s32*)(rec + 0x14) = *(s32*)(rec + 0x14) + (s32)(start - (uintptr_t)*(u8**)(rec + 0xC));
+        *(u8**)(rec + 0xC) = (u8*)next;
+        *(s32*)(rec + 0x18) = *(s32*)(rec + 0x18) + 1;
+        return (void*)result;
+    }
+
+    if (pool >= 0 && pool != 0x1FF) lbl_805FB79C[pool] += size;
+    gAllocCallsLo += 1;
+    if (gAllocCallsLo == 0) gAllocCallsHi += 1;
+    void* r = Heap_AllocAligned(gMainHeap, align, size);
+    if (r == NULL && *(s32*)(sMemPoolObj + 4) != 0) r = Heap_AllocAligned(gMainHeap + 0x394, align, size);
+    return r;
+}
+}

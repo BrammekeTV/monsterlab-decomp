@@ -5659,3 +5659,863 @@ void CharacterUpdateEffectTimer(u8* p) {
     }
 }
 }
+
+extern "C" {
+void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);  // 0x8003DDE8 (returns the part's entity id)
+
+u8*   Fighter_Init(u8* p, s32 a);                                 // 0x8020E530 (a is really an owner pointer)
+
+u32    fn_8021D310(u8* p);                                        // 0x8021D310
+
+u32    fn_8021D318(u8* p);                                        // 0x8021D318
+
+extern s32 lbl_805FB038;                // 0x805FB038 (number of combat part zones)
+
+void EulerToQuat(Quat* out, const Vec3* euler);                                             // 0x80145B00
+
+void GameEntity_Reset(u8* p, s32 a, s32 b);                                                       // 0x80062DC4
+
+void Quat_GetMatrixAxis(f32* out, u8* quat);                                                        // 0x801455E0
+
+s32  Skeleton_FindBoneByHash(u8* p, s32 key);                                                            // 0x8018BDE0
+
+s32  fn_801AC6B4(u8* a, u8* b, u8* obj);                                                     // 0x801AC6B4
+
+void fn_801B4EA4(u8* obj, u8* flag);                                                         // 0x801B4EA4
+
+void fn_801BB478(u8* p, s32 a1);                                                             // 0x801BB478
+
+s32  AttachedEffects_FindRecord(u8* p, u32 hash);                                                           // 0x801EC880
+
+void AttachedEffects_ReleaseRecord(u8* p, s32 idx);                                                            // 0x801ECFA0
+
+}
+
+static const u32 kHashCC70BCDE = 0xCC70BCDEu;
+
+static const u32 kHash9E216B17 = 0x9E216B17u;
+
+static const u32 kHash206114EF = 0x206114EFu;
+
+extern "C" {
+void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
+
+void   Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
+
+void   SpawnTableStartRespawnTimer(u8* arg);   // 0x800D7394
+
+void   fn_801E839C(u8* p);   // 0x801E839C
+}
+
+static const u32 kHash5F9EE3AD = 0x5F9EE3ADu;   // no name known
+
+extern "C" {
+BOOL ZoneIsLoaded(void* world, s32 zone);                                                    // 0x8012F408
+
+extern f32 lbl_805FD348;  // 0.8f
+
+static const u32 kHashTableA = 0xFC17C3F3u;
+
+static const u32 kHashTableB = 0x5AE1E03Eu;
+}
+
+typedef void (*ObjFn)(u8*, u8*);           // object virtual taking one pointer
+
+extern "C" {
+u8*   fn_800526DC(u8* c);                                     // 0x800526DC
+
+f32   fn_8005334C(u8* a3);                                    // 0x8005334C
+
+u8*   fn_80053410(u8* c);                                     // 0x80053410
+
+void  CharacterFireSlotTriggers(u8* obj, s32 slot, void* other);              // 0x8005379C
+
+u32   fn_80053ACC(u8* c, s32 mask);                           // 0x80053ACC
+
+void  fn_80053AE8(u8* a3, s32 a4);                            // 0x80053AE8
+
+void  CollisionPrimitive_LineSeg_ConstructEmpty(u8* a3);                                    // 0x8005678C
+
+u8*   CollisionPrimitive_LineSeg_Delete(u8* p, s32 del);                            // 0x800567A4
+
+void   fn_800567FC(u8* a3, u8* a4);                            // 0x800567FC
+
+void   fn_80056818(u8* a3, u8* a4);                            // 0x80056818
+
+BOOL  fn_80056834(u8* obj);                                   // 0x80056834
+
+s32   PhysicsBodiesCollide(u8* listA, u32 idA, u8* listB, u32 idB, u8* outA, u8* outB, f32 limit);   // 0x801B1DD4
+
+s32   fn_801B52AC(u8* p);                                     // 0x801B52AC
+
+s32   EntityFilter_Passes(u8* p, u8* obj);                            // 0x801B7A4C
+
+extern f32  lbl_805FD358;           // 0x805FD358
+}
+
+// Uniform random float in [0, 1): u32 * 2^-32.
+static inline f32 Rand01_313() {
+    return 2.3283064e-10f * (f32)RandomU32();
+}
+
+// a + (b - a) * rand01
+static inline f32 RandLerp_313(f32 a, f32 b) {
+    return a + (b - a) * Rand01_313();
+}
+
+extern "C" {
+// 0x8004DAF8
+// Builds the part-record for a combat creature c (stored at c+0xC4C) and creates the entity for
+// each of its five part slots (c+0x89C); slots without a living part decrement the part zone count.
+// In phase 2/4 with a == 0 the entities are then resolved through the world resource table.
+// Returns the new record.
+void* CharacterBuildFighter(void* c, s32 a, s32 b) {
+    u8* chr = (u8*)c;
+    u8* rec = (u8*)MemAllocCounted(0x68);
+    if (rec != NULL) {
+        u8* owner = chr;
+        if (chr != NULL) owner = chr + 0xC48;
+        rec = Fighter_Init(rec, (s32)(intptr_t)owner);  // lint:ok owner pointer passed through an s32 parameter
+    }
+    *(s32*)(rec + 0x14) = *(s32*)(chr + 0x8DC);
+    *(u8*)(rec + 0x18) = fn_8021D318(chr + 0x898);
+    *(u8*)(rec + 0x19) = fn_8021D310(chr + 0x898);
+    *(u8**)(chr + 0xC4C) = rec;
+
+    s32 resolve = 0;
+    if ((WorldGetPhase(gGame + 0xD5F0) == 2 || WorldGetPhase(gGame + 0xD5F0) == 4) && a == 0) resolve = 1;
+
+    for (s32 k = 0; k < 5; k++) {
+        PartInstance* p = *(PartInstance**)(chr + 0x89C + k * 4);
+        if (p != NULL) {
+            s32 def = p->defIndex;
+            if (def != -1 && (PartGetCurrentHealth((u8*)p) > 0 || k == 1 || k == 4)) {
+                *(s32*)(chr + 0xC6C + k * 4) = (s32)(intptr_t)LimbSpawnForPart(p, k, def, resolve, b);
+            } else {
+                *(s32*)(chr + 0xC6C + k * 4) = 0;
+                lbl_805FB038 -= 1;
+            }
+        } else {
+            lbl_805FB038 -= 1;
+        }
+    }
+    PartInstance* extra = *(PartInstance**)(chr + 0x8AC);
+    if (extra != NULL) PartGetCurrentHealth((u8*)extra);
+
+    if (resolve != 0) {
+        for (s32 k = 0; k < 5; k++) {
+            s32 id = *(s32*)(chr + 0xC6C + k * 4);
+            if (id != 0) {
+                if ((u32)id < 0x3E8u) {
+                    u8* res = *(u8**)(*(u8**)gWorldState + 0x1A4) + (id - 1) * gZoneResourceSize;
+                    *(s32*)(chr + 0xC6C + k * 4) = *(s32*)(res + 0x10C);
+                }
+                void* e = LimbCreateSlot((u8*)(*(void**)(chr + 0xC6C + k * 4)), (u8*)(*(void**)(chr + 0x89C + k * 4)));
+                if (e != NULL) CharacterSetLimb(chr, k, (u8*)e);
+            }
+        }
+        UpdateAllZoneEntities();
+    }
+    return rec;
+}
+
+// 0x8004E060
+// Applies `delta` damage (negative = heal) to fighter `slot`'s part, creating its part instance
+// first if needed (phase 2 + heal), then signals when every limb part is dead.
+void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
+    u8* tbl = *(u8**)(p + 0xc4c);
+    if (tbl == NULL) return;
+    s32 off = slot * 4;
+    u8** cur = *(u8***)(tbl + off);
+    if (WorldGetPhase(gGame + 0xD5F0) == 2 && delta < 0 && cur == NULL) {
+        u8* pa = p + off;
+        s32* part = *(s32**)(pa + 0x89c);
+        s32 kind = *part;
+        if (kind != -1) {
+            u8* r = (u8*)LimbSpawnForPart(part, slot, kind, 1, 0);
+            *(u8**)(pa + 0xc6c) = r;
+            if (r != NULL) {
+                if ((uintptr_t)r < 0x3e8) {   // cmplwi: a pointer is not a zone number (signed, every PC pointer was)
+                    *(u8**)(pa + 0xc6c) =
+                        *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1a4) + ((s32)(intptr_t)r - 1) * gZoneResourceSize + 0x10c);
+                }
+                u8* q = (u8*)LimbCreateSlot((u8*)(*(u8**)(pa + 0xc6c)), (u8*)(*(u8**)(pa + 0x89c)));
+                if (q != NULL) {
+                    CharacterSetLimb(p, slot, (u8*)q);
+                    UpdateAllZoneEntities();
+                }
+            }
+        }
+        cur = *(u8***)(*(u8**)(p + 0xc4c) + off);
+    }
+    if (cur != NULL) {
+        s32 hp = PartGetCurrentHealth((u8*)(*(PartInstance**)(p + off + 0x89c))) - delta;
+        if (hp < 0) hp = 0;
+        u8* pa = p + off;
+        PartSetHealth(*(PartInstance**)(pa + 0x89c), hp);
+        PartInstance* part = *(PartInstance**)(pa + 0x89c);
+        *(PartInstance**)cur = part;
+        if (part != NULL) LimbStatusInit((u8**)((u8*)cur + 0x28), (PartInstance**)cur);
+    }
+    if (p == *(u8**)(gGame + 0xD614)) {
+        if (delta > 0) WorldSendEvent(gGame + 0xD5F0, 0x520CC75C, 0, 0, 0);
+        PartInstance* t = *(PartInstance**)(p + 0x8ac);
+        s32 allDead = 0;
+        if (t == NULL || PartGetCurrentHealth((u8*)t) <= 0) {
+            allDead = 1;
+        } else {
+            PartInstance* a = *(PartInstance**)(p + 0x89c);
+            PartInstance* b = *(PartInstance**)(p + 0x8a4);
+            PartInstance* c = *(PartInstance**)(p + 0x8a8);
+            PartInstance* d = *(PartInstance**)(p + 0x8a0);
+            if ((a == NULL || PartGetCurrentHealth((u8*)a) <= 0) && (b == NULL || PartGetCurrentHealth((u8*)b) <= 0) &&
+                (c == NULL || PartGetCurrentHealth((u8*)c) <= 0) && (d == NULL || PartGetCurrentHealth((u8*)d) <= 0))
+                allDead = 1;
+        }
+        if (allDead != 0 && WorldGetPhase(gGame + 0xD5F0) == 2) GameFlowSignal(0x06B0A31C, 0, 0);
+    }
+}
+
+// 0x800526E4
+// Object (re)initialisation: clears the motion/aim fields, picks the random tint range,
+// resolves the model node ids, snaps the object to the floor below it and runs the common reset.
+void CharacterBase_Reset(u8* p, s32 arg1, s32 arg2) {
+    f32 zero = 0.0f;
+    f32 one = 1.0f;
+    f32 neg1 = -1.0f;
+
+    if (arg2 == 0) {
+        *(f32*)(*(u8**)(p + 0x4) + 0x24) = *(f32*)(p + 0x5F4);
+    }
+    *(f32*)(p + 0x758) = zero;
+    *(f32*)(p + 0x75C) = zero;
+    *(f32*)(p + 0x760) = zero;
+    *(f32*)(p + 0x844) = zero;
+    *(f32*)(p + 0x848) = zero;
+    *(f32*)(p + 0x84C) = zero;
+    *(f32*)(p + 0x770) = zero;
+    *(f32*)(p + 0x774) = zero;
+    *(f32*)(p + 0x778) = zero;
+    *(f32*)(p + 0x764) = zero;
+    *(f32*)(p + 0x768) = zero;
+    *(f32*)(p + 0x76C) = zero;
+    *(u32*)(p + 0x838) &= 0x30000;
+    *(s32*)(p + 0x7B0) = lbl_805FB6B8;
+    *(s32*)(p + 0x7B4) = 0;
+    *(f32*)(p + 0x7B8) = zero;
+    *(f32*)(p + 0x7BC) = zero;
+    *(f32*)(p + 0x7C0) = zero;
+    *(f32*)(p + 0x7C4) = zero;
+    *(f32*)(p + 0x7C8) = zero;
+    *(f32*)(p + 0x7CC) = zero;
+    *(f32*)(p + 0x7D0) = one;
+    *(f32*)(p + 0x7D8) = neg1;
+    *(f32*)(p + 0x7EC) = one;
+    *(s32*)(p + 0x78C) = 0;
+    *(u32*)(p + 0x794) = gEngineFrameCounter;
+    *(f32*)(p + 0x868) = zero;
+    *(f32*)(p + 0x86C) = zero;
+    *(f32*)(p + 0x870) = zero;
+    *(f32*)(p + 0x874) = zero;
+    *(f32*)(p + 0x878) = zero;
+
+    if (arg2 == 0) {
+        u8* tr = *(u8**)(p + 0x4);
+        f32 euler[3];
+        *(f32*)(tr + 0x0) = *(f32*)(p + 0xC8);
+        *(f32*)(tr + 0x4) = *(f32*)(p + 0xCC);
+        *(f32*)(tr + 0x8) = *(f32*)(p + 0xD0);
+        euler[0] = *(f32*)(p + 0xD4) * 0.63661975f;
+        euler[1] = *(f32*)(p + 0xD8) * 0.63661975f;
+        euler[2] = *(f32*)(p + 0xDC) * 0.63661975f;
+        EulerToQuat((Quat*)(*(u8**)(p + 0x4) + 0xC), (const Vec3*)euler);
+    }
+
+    // Remember the spawn position.
+    {
+        u8* tr = *(u8**)(p + 0x4);
+        *(f32*)(p + 0x74C) = *(f32*)(tr + 0x0);
+        *(f32*)(p + 0x750) = *(f32*)(tr + 0x4);
+        *(f32*)(p + 0x754) = *(f32*)(tr + 0x8);
+        *(f32*)(p + 0x798) = *(f32*)(tr + 0x0);
+        *(f32*)(p + 0x79C) = *(f32*)(tr + 0x4);
+        *(f32*)(p + 0x7A0) = *(f32*)(tr + 0x8);
+    }
+    *(s32*)(p + 0x748) = 0;
+
+    // Objects whose def id is one of three known ids get the +0x80000 transform flag.
+    {
+        u32 id = *(u32*)(*(u8**)(p + 0x9C) + 0x8);
+        s32 a = 1;
+        s32 b = 1;
+        if (id != 0x148685B7u && id != 0x06332A59u) a = 0;
+        if (a == 0 && id != 0x84EA3654u) b = 0;
+        if (b != 0) {
+            u8* tr = *(u8**)(p + 0x4);
+            *(u32*)(tr + 0x20) |= 0x80000;
+        }
+    }
+
+    {
+        u8* fx = *(u8**)(p + 0x15C);
+        *(f32*)(p + 0x5F8) = zero;
+        *(u8*)(p + 0x61C) = 0;
+        *(f32*)(p + 0x614) = zero;
+        *(f32*)(p + 0x618) = zero;
+        *(f32*)(p + 0x610) = zero;
+        *(f32*)(p + 0x16C) = zero;
+        *(s32*)(p + 0x600) = 0;
+        *(f32*)(p + 0x604) = zero;
+        *(s32*)(p + 0x608) = 0xF;
+        *(s32*)(p + 0x60C) = -1;
+        *(f32*)(p + 0x6D0) = zero;
+        if (fx != NULL) {
+            ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, fx);
+            *(u8**)(p + 0x15C) = NULL;
+        }
+    }
+
+    {
+        s32 idx = AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);
+        if (idx >= 0) AttachedEffects_ReleaseRecord(p + 0x94, idx);
+    }
+    *(f32*)(p + 0x638) = one;
+    *(u32*)(p + 0x838) &= 0xEFFFFFFF;
+    *(f32*)(p + 0x7FC) = Rand01_313();
+
+    // Random per-channel tint: either bright (1 + [-v,0]*0.2) on the object colour at +0x800,
+    // or a small random offset (0..v)*0.2 into the render object at +0x90.
+    if (rand() % 2 == 0) {
+        f32 v = *(f32*)(p + 0x7FC);
+        f32 lo = -v;
+        f32 hi = 0.0f;
+        f32 c0, c1, c2, c3;
+        *(f32*)(p + 0x800) = RandLerp_313(lo, hi);
+        *(f32*)(p + 0x804) = RandLerp_313(lo, hi);
+        *(f32*)(p + 0x808) = RandLerp_313(lo, hi);
+        c3 = RandLerp_313(0.0f, 0.0f);
+        c0 = *(f32*)(p + 0x800) * 0.2f;
+        c1 = *(f32*)(p + 0x804) * 0.2f;
+        c2 = *(f32*)(p + 0x808) * 0.2f;
+        c3 = c3 * 0.2f;
+        *(f32*)(p + 0x800) = c0 + 1.0f;
+        *(f32*)(p + 0x804) = c1 + 1.0f;
+        *(f32*)(p + 0x808) = c2 + 1.0f;
+        *(f32*)(p + 0x80C) = c3 + 1.0f;
+    } else {
+        f32 v = *(f32*)(p + 0x7FC);
+        f32 c0, c1, c2, c3;
+        u8* rd;
+        *(f32*)(p + 0x800) = one;
+        *(f32*)(p + 0x804) = one;
+        *(f32*)(p + 0x808) = one;
+        *(f32*)(p + 0x80C) = one;
+        c0 = RandLerp_313(0.0f, v);
+        c1 = RandLerp_313(0.0f, v);
+        c2 = RandLerp_313(0.0f, v);
+        c3 = RandLerp_313(0.0f, 0.0f);
+        rd = *(u8**)(p + 0x90);
+        *(f32*)(rd + 0xC) = c0 * 0.2f;
+        *(f32*)(rd + 0x10) = c1 * 0.2f;
+        *(f32*)(rd + 0x14) = c2 * 0.2f;
+        *(f32*)(rd + 0x18) = c3 * 0.2f;
+    }
+
+    {
+        u8* rd = *(u8**)(p + 0x90);
+        *(f32*)(rd + 0x38) = *(f32*)(p + 0x800);
+        *(f32*)(rd + 0x3C) = *(f32*)(p + 0x804);
+        *(f32*)(rd + 0x40) = *(f32*)(p + 0x808);
+        *(f32*)(rd + 0x44) = *(f32*)(p + 0x80C);
+    }
+
+    *(s32*)(p + 0x674) = -1;
+    *(s32*)(p + 0x678) = -1;
+    *(f32*)(p + 0x670) = zero;
+    *(f32*)(p + 0x694) = neg1;
+    *(f32*)(p + 0x69C) = *(f32*)(p + 0x28);
+    *(f32*)(p + 0x6A0) = zero;
+    *(f32*)(p + 0x6A4) = zero;
+    *(f32*)(p + 0x6A8) = zero;
+    *(f32*)(p + 0x6AC) = zero;
+    *(f32*)(p + 0x6B0) = zero;
+    *(s32*)(p + 0x6BC) = 0;
+    *(s32*)(p + 0x6C0) = -1;
+    *(f32*)(p + 0x83C) = zero;
+    *(u32*)(p + 0x838) &= 0xDFFFFFFF;
+    *(u32*)(p + 0x838) &= 0xFBFFFFFF;
+    *(f32*)(p + 0x850) = zero;
+    *(f32*)(p + 0x854) = zero;
+    *(f32*)(p + 0x858) = zero;
+    *(f32*)(p + 0x844) = zero;
+    *(f32*)(p + 0x848) = zero;
+    *(f32*)(p + 0x84C) = zero;
+    *(f32*)(p + 0x63C) = zero;
+    *(f32*)(p + 0x640) = zero;
+    *(f32*)(p + 0x644) = zero;
+    *(f32*)(p + 0x620) = zero;
+    *(f32*)(p + 0x624) = zero;
+    *(f32*)(p + 0x628) = zero;
+    *(f32*)(p + 0x62C) = neg1;
+    *(f32*)(p + 0x630) = neg1;
+    *(s32*)(p + 0x634) = -1;
+    *(f32*)(p + 0x654) = zero;
+    *(f32*)(p + 0x658) = zero;
+    *(f32*)(p + 0x65C) = zero;
+    *(s32*)(p + 0x660) = 0;
+    *(f32*)(p + 0x648) = zero;
+    *(f32*)(p + 0x64C) = zero;
+    *(f32*)(p + 0x650) = zero;
+    *(f32*)(p + 0x810) = zero;
+    *(f32*)(p + 0x814) = zero;
+    *(f32*)(p + 0x818) = zero;
+    *(s32*)(p + 0x830) = -1;
+    *(f32*)(p + 0x834) = zero;
+
+    {
+        u8** slot = *(u8***)(p + 0xA4);
+        if (slot != NULL && *slot != NULL) fn_801BB478(*slot, 0);
+    }
+
+    if (*(u8**)(p + 0xA0) != NULL) {
+        s32 node = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), (s32)kHash9E216B17);
+        *(s32*)(p + 0x678) = node;
+        if (node < 0) {
+            *(s32*)(p + 0x678) = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), (s32)kHash9E216B17);
+        }
+        fn_801AC6B4(*(u8**)(*(u8**)(p + 0x9C) + 0x48), *(u8**)(p + 0xA0), p);
+    }
+
+    // If the def asks for it, drop the object onto the ground by tracing 5 units backwards
+    // along its facing from its position.
+    {
+        u8* def = *(u8**)(p + 0x9C);
+        if (*(s32*)(def + 0x240) != 0) {
+            f32 hit[27];
+            f32 pos[3];
+            f32 dir[3];
+            f32 end[3];
+            f32 off[3];
+            u8* tr;
+            memset(hit, 0, sizeof(hit));
+            *(s32*)((u8*)hit + 0x54) = 1;
+            tr = *(u8**)(p + 0x4);
+            pos[0] = *(f32*)(tr + 0x0);
+            pos[1] = *(f32*)(tr + 0x4);
+            pos[2] = *(f32*)(tr + 0x8);
+            Quat_GetMatrixAxis(dir, *(u8**)(p + 0x4) + 0xC);
+            off[0] = dir[0] * 5.0f;
+            off[1] = dir[1] * 5.0f;
+            off[2] = dir[2] * 5.0f;
+            end[0] = pos[0] - off[0];
+            end[1] = pos[1] - off[1];
+            end[2] = pos[2] - off[2];
+            if (World_SegmentQuery((u8*)gWorldState, pos, end, (u8*)hit, NULL, 0, 0) != 0) {
+                u8* t = *(u8**)(p + 0x4);
+                f32 dz = *(f32*)(t + 0x8) - hit[2];
+                if (dz < 1.0f) {
+                    pos[0] = hit[0];
+                    pos[1] = hit[1];
+                    pos[2] = hit[2];
+                    t = *(u8**)(p + 0x4);
+                    *(f32*)(t + 0x0) = hit[0];
+                    *(f32*)(t + 0x4) = pos[1];
+                    *(f32*)(t + 0x8) = pos[2];
+                    *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x8000;
+                    *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x10000000;
+                    *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x4000;
+                    *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x10000000;
+                }
+            }
+        }
+    }
+
+    *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x8000;
+    *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x4000;
+    fn_801B4EA4(p, NULL);
+    if (*(u8**)(p + 0x8C) != NULL) fn_801B1778(*(u8**)(p + 0x8C), 1);
+
+    // Virtual call: slot +0x10 returns the model handle whose node 0x206114EF is the aim point.
+    {
+        typedef u8* (*GetModelFn)(u8*);
+        u8* model = (*(GetModelFn*)(*(u8**)p + 0x10))(p);
+        s32 node = Skeleton_FindBoneByHash(model, (s32)kHash206114EF);
+        *(s32*)(p + 0x7E8) = node;
+        if (node != -1) {
+            f32 xf[12];
+            fn_801B55F4(p, (u8*)xf, node);
+            *(f32*)(p + 0x7DC) = xf[9];
+            *(f32*)(p + 0x7E0) = xf[10];
+            *(f32*)(p + 0x7E4) = xf[11];
+        } else {
+            u8* tr = *(u8**)(p + 0x4);
+            *(f32*)(p + 0x7DC) = *(f32*)(tr + 0x0);
+            *(f32*)(p + 0x7E0) = *(f32*)(tr + 0x4);
+            *(f32*)(p + 0x7E4) = *(f32*)(tr + 0x8);
+        }
+    }
+
+    // Resolve the def's per-entry node ids (0x14-byte entries at def+0xC4).
+    {
+        u8* def = *(u8**)(p + 0x9C);
+        u8* ent = def;
+        u8* slot = p;
+        s32 i;
+        *(s32*)(p + 0x82C) = 0;
+        for (i = 0; i < *(s32*)(def + 0x114); i++) {
+            *(s32*)(ent + 0xC8) = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), *(s32*)(ent + 0xC4));
+            *(s32*)(ent + 0xD0) = Skeleton_FindBoneByHash(*(u8**)(p + 0xA0), *(s32*)(ent + 0xCC));
+            ent += 0x14;
+            *(s32*)(slot + 0x81C) = 0;
+            slot += 4;
+        }
+    }
+
+    memset(p + 0x5A8, 0, 0x40);
+    *(s32*)(p + 0x5E8) = 0;
+    *(s32*)(p + 0x5EC) = 0;
+    *(s32*)(p + 0x5F0) = 0;
+    GameEntity_Reset(p, 0, arg2);
+}
+
+// 0x8005382C
+// Character teardown: removes `p` from the character table (gGame + 0x140), releases its effect,
+// runs the exit actions, and for mode != 0 clears its slots and handle; mode 2 also fires the
+// death-style actions, the 0x5F9EE3AD event (when the object has no pending state) and sets the
+// finished flag.
+void CharacterBase_Deactivate(u8* p, s32 mode) {
+    u8** slots = (u8**)(gGame + 0x140);
+    for (;;) {
+        u8 cnt = *(u8*)(gGame + 0x13C);
+        s32 i = 0;
+        s32 idx = -1;
+        for (; (u8)i < cnt; i++) {
+            if (slots[(u8)i] == p) {
+                idx = (u8)i;
+                break;
+            }
+        }
+        if (idx == -1) break;
+        slots[idx] = NULL;
+        if (idx == *(u8*)(gGame + 0x13C)) *(u8*)(gGame + 0x13C) = (u8)(idx - 1);
+    }
+    u8* inner = *(u8**)(p + 0x4);
+    if (inner == NULL) return;
+    if (*(u32*)(inner + 0x20) & 0x20000) return;
+    u8* item = *(u8**)(p + 0x15C);
+    if (item != NULL) {
+        ParticleEffectMgr_ReleaseGroup(gParticleEffectMgr, item);
+        *(u8**)(p + 0x15C) = NULL;
+    }
+    s32 hi = (s32)(u32)AttachedEffects_FindRecord(p + 0x94, kHashCC70BCDE);
+    if (hi >= 0) AttachedEffects_ReleaseRecord(p + 0x94, hi);
+    u8* owner = *(u8**)(p + 0x9C);
+    if (owner != NULL && ((*(u32*)(owner + 0x84) >> 27) & 0xF)) TriggerDoAction(owner + 0x84, p, NULL);
+    if ((*(u32*)(p + 0x54) >> 27) & 0xF) TriggerDoAction(p + 0x54, p, NULL);
+    Entity_UnregisterOnDespawn(p, mode);
+    if (mode == 0) return;
+    u8* owner2 = *(u8**)(p + 0x9C);
+    for (s32 i = 0; i < *(s32*)(owner2 + 0x114); i++) {
+        u8* slot = *(u8**)(p + 0x81C + i * 4);
+        if (slot != NULL) {
+            EffectTable_StopTrail(gEffectTable, slot);
+            *(u8**)(p + 0x81C + i * 4) = NULL;
+        }
+    }
+    s32 handle = *(s32*)(p + 0x830);
+    if (handle != -1) {
+        SoundVoiceHandle_Release(handle);
+        *(s32*)(p + 0x830) = -1;
+    }
+    *(f32*)(p + 0x834) = lbl_805FD300;
+    if (mode != 2) return;
+    inner = *(u8**)(p + 0x4);
+    if (!(*(u32*)(inner + 0x20) & 0x08000000)) {
+        u8* o = *(u8**)(p + 0x9C);
+        if (o != NULL && ((*(u32*)(o + 0x78) >> 27) & 0xF)) TriggerDoAction(o + 0x78, p, NULL);
+        if ((*(u32*)(p + 0x48) >> 27) & 0xF) TriggerDoAction(p + 0x48, p, NULL);
+        *(u32*)(*(u8**)(p + 0x4) + 0x20) |= 0x08000000;
+    }
+    fn_801E839C(p + 0xFC);
+    SpawnTableStartRespawnTimer(*(u8**)(p + 0x2C));
+    inner = *(u8**)(p + 0x4);
+    s32 st = *(s32*)(inner + 0x28);
+    if (st == 0) {
+        s32 ev = *(s32*)(p + 0xF8);
+        if (ev != 0) EventSendTo(gEventMgr, (u32)ev, p, kHash5F9EE3AD, 0, 0);
+        *(u32*)(p + 0x838) |= 0x80;
+        return;
+    }
+    if (st != -1) {
+        *(u32*)(p + 0x838) |= 0x80;
+        *(u32*)(inner + 0x20) |= 0x20000;
+    }
+}
+
+// 0x8005628C
+// Collision response between two characters, dispatched on the type of the second (fn_801B52AC):
+// type 4 (solid), 6 (swept) and 8 (trigger). Types 4 / 6 run the part-vs-part hit test
+// (PhysicsBodyListsCollide) and notify both objects (virtual 0x5C / 0x60), then call virtual 0xBC (arg0, arg1).
+void CharacterBase_Collide(u8* arg0, u8* arg1) {
+    u8 hitA[0x6C], hitB[0x6C];
+    RayHitInit(hitA);
+    RayHitInit(hitB);
+    s32 type = fn_801B52AC(arg1);
+
+    if (type == 4) {
+        if (fn_80053ACC(arg0, 0x40000000) != 0) return;
+        u8 h0[0x6C], h1[0x6C];
+        RayHitInit(h0);
+        RayHitInit(h1);
+        u8* extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
+        s32 airborne = 0;
+        if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
+        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0x7F20C9C6u, h0, h1, airborne, (s32)extra, 0) != 0) {
+            (*(ObjFn*)(*(u8**)arg0 + 0x5C))(arg0, h0);
+            (*(ObjFn*)(*(u8**)arg1 + 0x5C))(arg1, h1);
+        } else {
+            extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
+            airborne = 0;
+            if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
+            if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, (s32)extra, 0) != 0) {
+                CharacterFireSlotTriggers(arg0, 6, arg1);
+                CharacterFireSlotTriggers(arg1, 6, arg0);
+            }
+        }
+        (*(ObjFn*)(*(u8**)arg0 + 0xBC))(arg0, arg1);
+        return;
+    }
+
+    if (type == 6) {
+        if (fn_80053ACC(arg0, 0x02000000) != 0) return;
+        s32 blocked = 0;
+        if (arg0 == *(u8**)(*(u8**)gWorldState + 8)) {
+            // Player character: sweep from the previous to the current position first.
+            u8 query[0x6C], sweepA[0x6C], sweepB[0x6C];
+            CollisionPrimitive_LineSeg_ConstructEmpty(query);
+            *(s32*)(query + 0xC) = 5;
+            RayHitInit(sweepA);
+            RayHitInit(sweepB);
+            u8* body = (u8*)PhysicsBodyGet(*(void**)(arg0 + 0x8C));
+            fn_800567FC(query, body + 0x20);
+            Vec3 delta;
+            Vec3Sub(&delta, (const Vec3*)(body + 0x14), (const Vec3*)(body + 0x20));
+            fn_80056818(query, (u8*)&delta);
+            if (RayQueryCast(query, *(void**)(arg1 + 0x8C), 0xF62113D5u, sweepA, sweepB) != 0) {
+                if (fn_80053ACC(arg1, 0x02000000) == 0) {
+                    f32 scale;
+                    ScalarSet(&scale, lbl_805FD358);
+                    Vec3 d, push;
+                    Vec3Sub(&d, (const Vec3*)sweepA, (const Vec3*)(body + 0x14));
+                    Vec3MulScalar(&push, &d, &scale);
+                    Vec3AddTo((Vec3*)fn_800526DC(arg0), &push);
+                    Vec3AddTo((Vec3*)(body + 0x14), &push);
+                    CharacterSetMoved(arg0);
+                    CharacterSetRotated(arg0);
+                } else {
+                    blocked = 1;
+                    CharacterFireSlotTriggers(arg0, 6, arg1);
+                    CharacterFireSlotTriggers(arg1, 6, arg0);
+                }
+            }
+            CollisionPrimitive_LineSeg_Delete(query, -1);
+        }
+        u8 h0[0x6C], h1[0x6C];
+        RayHitInit(h0);
+        RayHitInit(h1);
+        u8* extra = fn_80054A30(arg0) != 0 ? arg0 + 0x7A4 : NULL;
+        s32 airborne = 0;
+        if (fn_80054A30(arg0) != 0 && CharacterGetGround(arg0) == NULL) airborne = 1;
+        if (PhysicsBodyListsCollide(*(u8**)(arg0 + 0x8C), 0x7F20C9C6u, *(u8**)(arg1 + 0x8C), 0xF62113D5u, h0, h1, airborne, (s32)extra, 0) != 0) {
+            (*(ObjFn*)(*(u8**)arg0 + 0x60))(arg0, h0);
+            fn_80053AE8(arg0 + 0x838, 0x10);
+            if (blocked == 0) {
+                CharacterFireSlotTriggers(arg0, 6, arg1);
+                CharacterFireSlotTriggers(arg1, 6, arg0);
+            }
+        }
+        (*(ObjFn*)(*(u8**)arg0 + 0xBC))(arg0, arg1);
+        return;
+    }
+
+    if (type == 8) {
+        if (fn_80053ACC(arg1, 0x04000000) != 0) return;
+        if (fn_80056834(arg1) == 0) return;
+        u8* link = *(u8**)(arg1 + 0x204);
+        if (link != NULL && EntityFilter_Passes(link, arg0) == 0) return;
+        u8 h0[0x6C], h1[0x6C];
+        RayHitInit(h0);
+        RayHitInit(h1);
+        u32 filter = 0x7F20C9C6u;
+        if (PhysicsBodyGet(*(void**)fn_80053410(arg0)) == NULL) filter = 0xF62113D5u;
+        // f1 (limit) is the f32 return value of fn_8005334C, passed straight through
+        f32 limit = fn_8005334C(arg0);
+        if (PhysicsBodiesCollide(*(u8**)(arg0 + 0x8C), filter, *(u8**)(arg1 + 0x8C), 0x4C7ED036u, h0, h1, limit) != 0) {
+            (*(ObjFn*)(*(u8**)arg1 + 0xBC))(arg1, h1);
+        }
+    }
+}
+
+// 0x80059950
+// Sets the scale at +0xB0 of the object at +0xA0: from the value at +0x638 when flag
+// bit 2 of +0x838 is set, otherwise from the keyed entries of the table at +0x84.
+void CharacterBase_UpdateAnimSpeed(u8* arg0) {
+    if (*(s32*)(arg0 + 0x838) & 2) {
+        *(f32*)(*(u8**)(arg0 + 0xA0) + 0xB0) = *(f32*)(arg0 + 0x638);
+        return;
+    }
+    u8* x = *(u8**)(arg0 + 0xA4);
+    if (x == NULL) {
+        return;
+    }
+    u8* ent = *(u8**)x;
+    if (ent == NULL) {
+        return;
+    }
+    s32 idx = *(s32*)(ent + 0x4);
+    u8* elem = NULL;
+    if (idx > -1) {
+        u8* q = *(u8**)ent;
+        u8* base = *(u8**)q;
+        elem = base + idx * 0x30;
+    }
+    s32 var_r0 = 0;
+    if (elem != NULL) {
+        var_r0 = *(s32*)(elem + 0x4);
+    }
+    if (var_r0 != 0) {
+        u8* r30 = *(u8**)(arg0 + 0x84);
+        if (r30 != NULL) {
+            f32 f31 = *(f32*)r30;
+            u8* key = *(u8**)(arg0 + 0xA0);
+            u8* r6 = AnimSet_FindActiveRecordByHash(r30, 0xAF1BBABDu, (s32)key);
+            while (r6 != NULL) {
+                f31 = f31 * *(f32*)(r6 + 0x10);
+                r6 = AnimSet_FindNextRecordByHash(r30, 0xAF1BBABDu, (s32)key, r6);
+            }
+            u8* r3 = AnimSet_FindActiveRecordByHash(r30, 0xB26372C0u, (s32)key);
+            if (r3 != NULL) {
+                f31 = *(f32*)(r3 + 0x10);
+            }
+            *(f32*)(*(u8**)(arg0 + 0xA0) + 0xB0) = f31;
+        }
+    }
+}
+
+// 0x80059A88
+// Decides whether the target at +0x6BC is out of range of this object (distance versus the two
+// radii plus 0.8). Out of range sets flag 4 and a velocity along the +0xB0 scale; otherwise it
+// clears the flag, zeroes the velocity and stores the product of the table-B multipliers at +0xE8.
+void CharacterUpdateTargetRange(u8* p) {
+    if (*(u32*)(p + 0x838) & 0x8000) return;
+    u8** ref = *(u8***)(p + 0xA4);
+    if (ref == NULL) return;
+    u8* obj = *ref;
+    if (obj == NULL) return;
+
+    s32 idx = *(s32*)(obj + 0x4);
+    u8* entry = NULL;
+    if (idx > -1) entry = **(u8***)obj + idx * 0x30;
+    s32 v = 0;
+    if (entry != NULL) v = *(s32*)(entry + 0x4);
+    if (v == 0) return;
+
+    u8* table = *(u8**)(p + 0x84);
+    u8* hit = NULL;
+    f32 scale = lbl_805FD304;
+    if (table != NULL) scale = *(f32*)(table + 0x8);
+    if (table != NULL) hit = AnimSet_FindActiveRecordByHash(table, kHashTableA, (s32)(*(u8**)(p + 0xA0)));
+
+    bool far = false;
+    if (hit != NULL) {
+        u8* target = *(u8**)(p + 0x6BC);
+        if (target == NULL) {
+            far = true;
+        } else if (!ZoneIsLoaded(gWorldState, *(s32*)(p + 0x6C0))) {
+            far = true;
+        } else {
+            f32 tp[3];
+            f32 tr;
+            if (*(u32*)(*(u8**)(target + 0x4) + 0x1C) & 0x10) {
+                u8* body = *(u8**)(target + 0x8C);
+                if (body != NULL && PhysicsBodyGet(body) != NULL) {
+                    u8* b = (u8*)PhysicsBodyGet(*(u8**)(target + 0x8C));
+                    tp[0] = *(f32*)(b + 0x14);
+                    tp[1] = *(f32*)(b + 0x18);
+                    tp[2] = *(f32*)(b + 0x1C);
+                } else {
+                    tp[0] = *(f32*)(target + 0x18);
+                    tp[1] = *(f32*)(target + 0x1C);
+                    tp[2] = *(f32*)(target + 0x20);
+                }
+                target = *(u8**)(p + 0x6BC);
+                body = *(u8**)(target + 0x8C);
+                if (body != NULL && PhysicsBodyGet(body) != NULL) {
+                    tr = *(f32*)((u8*)PhysicsBodyGet(*(u8**)(target + 0x8C)) + 0x3C);
+                } else {
+                    tr = *(f32*)(target + 0x14);
+                }
+            } else {
+                tp[0] = *(f32*)(target + 0x18);
+                tr = *(f32*)(target + 0x14);
+                tp[1] = *(f32*)(target + 0x1C);
+                tp[2] = *(f32*)(target + 0x20);
+            }
+
+            f32 sp[3];
+            u8* body = *(u8**)(p + 0x8C);
+            if (body != NULL && PhysicsBodyGet(body) != NULL) {
+                u8* b = (u8*)PhysicsBodyGet(*(u8**)(p + 0x8C));
+                sp[0] = *(f32*)(b + 0x14);
+                sp[1] = *(f32*)(b + 0x18);
+                sp[2] = *(f32*)(b + 0x1C);
+            } else {
+                sp[0] = *(f32*)(p + 0x18);
+                sp[1] = *(f32*)(p + 0x1C);
+                sp[2] = *(f32*)(p + 0x20);
+            }
+
+            f32 dx = tp[0] - sp[0];
+            f32 dy = tp[1] - sp[1];
+            f32 dz = tp[2] - sp[2];
+            f32 dist = lbl_805FD300;
+            f32 d2 = (dz * dz) + ((dx * dx) + (dy * dy));
+            if (!(d2 <= 0.0f)) dist = sqrtf(d2);
+
+            f32 sr;
+            body = *(u8**)(p + 0x8C);
+            if (body != NULL && PhysicsBodyGet(body) != NULL) {
+                sr = *(f32*)((u8*)PhysicsBodyGet(*(u8**)(p + 0x8C)) + 0x3C);
+            } else {
+                sr = *(f32*)(p + 0x14);
+            }
+            far = dist > lbl_805FD348 + (tr + sr);
+        }
+    }
+
+    if (far) {
+        f32 zero = lbl_805FD300;
+        f32 one = lbl_805FD304;
+        *(u32*)(p + 0x838) |= 4;
+        f32 k = *(f32*)(hit + 0x10) * *(f32*)(*(u8**)(p + 0xA0) + 0xB0);
+        *(f32*)(p + 0x63C) = zero * k;
+        *(f32*)(p + 0x640) = one * k;
+        *(f32*)(p + 0x644) = zero * k;
+        return;
+    }
+
+    f32 zero = lbl_805FD300;
+    *(u32*)(p + 0x838) &= 0xFFFFFFFBu;
+    *(f32*)(p + 0x63C) = zero;
+    *(f32*)(p + 0x640) = zero;
+    *(f32*)(p + 0x644) = zero;
+    if (table != NULL) {
+        u8* e = AnimSet_FindActiveRecordByHash(table, kHashTableB, (s32)(*(u8**)(p + 0xA0)));
+        while (e != NULL) {
+            scale *= *(f32*)(e + 0x10);
+            e = AnimSet_FindNextRecordByHash(table, kHashTableB, (s32)(*(u8**)(p + 0xA0)), e);
+        }
+    }
+    *(f32*)(*(u8**)(p + 0xA0) + 0xE8) = scale;
+}
+}

@@ -5910,3 +5910,99 @@ u32 /*0x06*/ BrainHeadCrazyWalk(u32 /*0x58*/ a0) {
     return 1;
 }
 }
+
+extern "C" {
+void UIElement_AttachToParent(void* a, void* b);                        // 0x8019CAD4
+
+void UIElement_SetVisibleFlag(u32 hash, u32 on);
+
+extern u8 lbl_80357368[];                                  // string
+
+extern f32 lbl_805FC9C0;
+}
+
+typedef void (*FnObjS32)(void* self, s32 a);
+
+extern "C" {
+void   Challenge_PlayStartVoice(void);                                        // 0x80021ECC
+
+void   Challenge_StartTimer(u8* p, f32 v);                                // 0x800223F0
+
+extern f32  lbl_805FCC88;
+
+extern const char lbl_80357964[];   // format
+
+extern const char lbl_80357978[];   // format
+}
+
+extern "C" void ChangeVacuumAnim(void);
+
+extern u8 lbl_80357950[];
+
+extern "C" {
+// 0x80026658
+void ShowCompletePuzzle(void) {
+    u8* obj = (u8*)lbl_805FAFB8;
+    u8* arr;
+    u8* elem;
+    s32 i;
+    u32 off;
+
+    UIElement_AttachToParent(*(void**)(obj + 0xC8), *(void**)(obj + 0xC0));
+    *(f32*)(*(u8**)(obj + 0xC8) + 0x70) = lbl_805FC9C0;
+    off = 0;
+    for (i = 0; i < 8; i++) {
+        arr = *(u8**)((u8*)lbl_805FAFB8 + 0xB0);
+        elem = *(u8**)(arr + off);
+        UIElement_SetVisibleFlag(*(u32*)elem, 0);
+        off += 0x48;
+    }
+    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(obj + 0xC0)), 1);
+    UIElement_SetVisibleFlag(*(u32*)(*(u8**)(obj + 0xC8)), 1);
+    UIWidgetPlayAnimLoop(*(void**)(obj + 0xC8), StringHash((const char*)lbl_80357368), 0xA);
+}
+}
+
+// Script-table registrations.
+// 0x8002E370
+extern "C" s32 RegisterCatchMinigameScriptFuncs(void) {
+    return RegisterScriptFunc((const char*)((char*)lbl_80357950), 0x8F, (void*)&ChangeVacuumAnim);
+}
+
+extern "C" {
+// 0x8002F8B8
+// Starts the sewer intro: plays the stream sound, caches the TopSewerStream elements and,
+// on first use, hides the UI bar and snapshots the position into +0xF4C..+0xF54.
+void CatchMinigame_Start(u8* arg0) {
+    Challenge_PlayStartVoice();
+    *(s32*)(arg0 + 0xF78) = PlaySound(0x4DF67A7D, 0, 0, 0, 1, 0);
+    void* sets = ScreenSetsCurrent(gScreenSets);
+    if (*(s32*)(arg0 + 0x284) == 0 || *(s32*)(arg0 + 0x28C) == 0) {
+        for (s32 i = 0; i < 2; i++) {
+            char buf[0x20];
+            SysSprintf(buf, lbl_80357964, i);
+            *(void**)(arg0 + 0x284 + i * 4) = ScreenSetFindElement(sets, StringHash(buf));
+            SysSprintf(buf, lbl_80357978, i);
+            *(void**)(arg0 + 0x28C + i * 4) = ScreenSetFindElement(sets, StringHash(buf));
+        }
+    }
+    Challenge_StartTimer(arg0, lbl_805FCC88);
+    UIElement_SetVisibleFlag(0x0CAF9C6F, TRUE);
+    *(void**)(arg0 + 0x280) = ScreenSetFindElement(sets, 0x65F41631);
+    s32 fresh = 0;
+    if (*(f32*)(arg0 + 0xF4C) == lbl_805FCC20 && *(f32*)(arg0 + 0xF50) == lbl_805FCC20 &&
+        *(f32*)(arg0 + 0xF54) == lbl_805FCC20) {
+        fresh = 1;
+    }
+    if (fresh) {
+        u8* el = *(u8**)(arg0 + 0x280);
+        *(f32*)(arg0 + 0xF4C) = *(f32*)(el + 0x68);
+        *(f32*)(arg0 + 0xF50) = *(f32*)(el + 0x6C);
+        *(f32*)(arg0 + 0xF54) = *(f32*)(el + 0x70);
+        *(f32*)(arg0 + 0xF48) = *(f32*)(el + 0x74);
+        *(f32*)(el + 0x74) = lbl_805FCC20;
+        u8* obj = *(u8**)(arg0 + 0x280);
+        ((FnObjS32)(*(void**)(*(u8**)(obj + 0x138) + 0x2C)))(obj, 0x18);
+    }
+}
+}

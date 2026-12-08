@@ -1350,3 +1350,75 @@ extern "C" void FrameFx_RadialWave_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)((u
 
 // 0x80168350
 extern "C" void FrameFx_HueCycle_Init(s32 a3, u8* a4) { *(f32*)a4 = *(f32*)((u8*)&lbl_805FF530); }
+
+extern "C" {
+// Per-slot state handlers called by the dispatcher (all tail calls with the arguments shifted
+// down one register: slot, state, dt, flag).
+void FrameFx_Flash_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80162D70
+
+void fn_8016633C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016633C
+
+void FrameFx_ColorTint_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016891C
+
+void FrameFx_ColorBlend_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166510
+
+void FrameFx_HueCycle_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016835C
+
+void FrameFx_WaveGrid_Step(u8* mgr, u8* slot, s32* state, f32* dt, s32 b);   // 0x80163778
+
+void FrameFx_HeightSplat_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016811C
+
+void FrameFx_RadialWave_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166040
+
+void fn_80163010(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80163010
+
+void fn_8016344C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x8016344C
+
+void FrameFx_Tint_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x801691E4
+
+void FrameFx_Vignette_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80168D64
+
+void fn_80166EEC(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166EEC
+
+void fn_80164864(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80164864
+
+void fn_80163A4C(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80163A4C
+
+void FrameFx_Wobble_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80165DB4
+
+void fn_8016535C(u8* mgr, u8* slot, u8* state, f32* dt, u32 b);   // 0x8016535C
+
+void FrameFx_ColorOverride_Step(u8* mgr, u8* slot, s32* state, f32* dt, u32 b);   // 0x80166BB4
+}
+
+extern "C" {
+// 0x8016120C
+// Dispatches slot type 0..0x14 to its handler (types 0-2 share one, 5-6 share one);
+// anything above 0x14 does nothing.
+void FrameFx_StepSlot(u8* mgr, s32 type, u8* slot, u8* state, f32* dt, u32 b) {
+    switch ((u32)type) {
+    case 0:
+    case 1:
+    case 2:  return FrameFx_Flash_Step(mgr, slot, (s32*)state, dt, b);
+    case 3:  return fn_8016633C(mgr, slot, (s32*)state, dt, b);
+    case 4:  return FrameFx_ColorTint_Step(mgr, slot, (s32*)state, dt, b);
+    case 5:
+    case 6:  return FrameFx_ColorBlend_Step(mgr, slot, (s32*)state, dt, b);
+    case 7:  return FrameFx_HueCycle_Step(mgr, slot, (s32*)state, dt, b);
+    case 8:  return FrameFx_WaveGrid_Step(mgr, slot, (s32*)state, dt, b);
+    case 9:  return FrameFx_HeightSplat_Step(mgr, slot, (s32*)state, dt, b);
+    case 10: return FrameFx_RadialWave_Step(mgr, slot, (s32*)state, dt, b);
+    case 11: return fn_80163010(mgr, slot, (s32*)state, dt, b);
+    case 12: return fn_8016344C(mgr, slot, (s32*)state, dt, b);
+    case 13: return FrameFx_Tint_Step(mgr, slot, (s32*)state, dt, b);
+    case 14: return FrameFx_Vignette_Step(mgr, slot, (s32*)state, dt, b);
+    case 15: return fn_80166EEC(mgr, slot, (s32*)state, dt, b);
+    case 16: return fn_80164864(mgr, slot, (s32*)state, dt, b);
+    case 17: return fn_80163A4C(mgr, slot, (s32*)state, dt, b);
+    case 18: return FrameFx_Wobble_Step(mgr, slot, (s32*)state, dt, b);
+    case 19: return fn_8016535C(mgr, slot, state, dt, b);
+    case 20: return FrameFx_ColorOverride_Step(mgr, slot, (s32*)state, dt, b);
+    default: return;
+    }
+}
+}

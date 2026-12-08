@@ -1694,3 +1694,55 @@ void* WeldingGun_Construct(u8* arg0, s32 arg1, void* arg2, s32 arg3) {
     return arg0;
 }
 }
+
+extern "C" {
+void GameFlowSignal(s32 id, s32 arg1, s32 arg2);
+
+void fn_800D8CB0(u8* a, f32* o0, f32* o1, f32* o2, f32* o3); // 0x800D8CB0
+
+f32 fn_800D8F90(u8* a);                     // 0x800D8F90
+
+s32 WeldingPlate_TallyIntoMeter(u8* p, s32 h, f32 t);       // 0x8007CDBC
+
+s32 fn_8007D2C4(s32 h, f32 t);              // 0x8007D2C4
+
+void Welding_UpdateMeterHud(u8* p);                     // 0x8007D2C8
+
+extern f32 lbl_805FD68C;   // 0x805FD68C
+
+extern f32 lbl_805FD6B8;   // 0x805FD6B8
+}
+
+extern "C" {
+// 0x80079ADC
+// Updates the object list at +0x90 against the current frame value and signals the game flow when done.
+void Welding_UpdateGame(u8* arg0, f32 farg0) {
+    f32 sp14, spC, sp10, sp8;
+    u8 sp18[16];
+    PathCamera_GetPosition(*(u8**)(arg0 + 0x758), sp18);
+    fn_800D8CB0(*(u8**)(arg0 + 0x758), &sp14, &spC, &sp10, &sp8);
+    for (s32 i = *(s32*)(arg0 + 0x250); i < *(s32*)(arg0 + 0x8C); i++) {
+        u8* p = *(u8**)(arg0 + i * 4 + 0x90);
+        if (WeldingPlate_TallyIntoMeter(p, *(s32*)(arg0 + 0x760), sp14) != 0) {
+            s32 n = *(s32*)(arg0 + 0x8C);
+            for (s32 j = i + 1; j < n; j++) {
+                if (*(u8**)(arg0 + i * 4 + 0x90) == *(u8**)(arg0 + j * 4 + 0x90)) {
+                    WeldingPlate_Place(*(u8**)(arg0 + j * 4 + 0x90), (f32*)(arg0 + j * 0xC + 0xE0));
+                    break;
+                }
+            }
+            *(s32*)(arg0 + 0x250) = *(s32*)(arg0 + 0x250) + 1;
+        }
+    }
+    WeldingPlate_TallyIntoMeter(arg0 + 0x1D0, *(s32*)(arg0 + 0x760), sp14);
+    WeldingPlate_TallyIntoMeter(arg0 + 0x210, *(s32*)(arg0 + 0x760), sp14);
+    fn_8007D2C4(*(s32*)(arg0 + 0x760), farg0);
+    Welding_UpdateMeterHud(*(u8**)(arg0 + 0x760));
+    if (fn_800D8F90(*(u8**)(arg0 + 0x758)) == lbl_805FD6B8) {
+        GameFlowSignal(-0x39F737BE, 0, 0);
+    }
+    if (WeldingMeter_GetScaledValue((u8*)(*(s32*)(arg0 + 0x760))) <= lbl_805FD68C) {
+        GameFlowSignal(0x117741C3, 0, 0);
+    }
+}
+}

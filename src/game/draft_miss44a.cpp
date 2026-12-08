@@ -27,10 +27,6 @@ void        VictoryShot_HideUI(void);                                    // 0x80
 BOOL        StatusFlags_Test(s32 flags);                               // 0x801F56FC
 BOOL        fn_80142358(void);                                    // 0x80142358
 u32         fn_80142468(void);                                    // 0x80142468
-void*       EventPost(s32 id, void* sender);                      // 0x801F3918
-
-void        NodeRef_GetPosition(f32* out, u8* a1);                        // 0x801ED788
-void*       SpawnPooledEntityFromTemplate(u32 pool, f32* pos, s32 flag);            // 0x8010C90C
 
 s32         FrameFx_StartEffect(void* p, s32 a, s32 b, void* c);          // 0x8016195C
 
@@ -45,7 +41,6 @@ extern u8   lbl_805FB068;    // 0x805FB068
 extern u8   lbl_805FB069;    // 0x805FB069
 extern u8   lbl_805FB06A;    // 0x805FB06A
 
-extern s32  gPooledEntitySerial;    // 0x805FB6AC
 extern s32  lbl_805FB6B8;    // 0x805FB6B8
 extern u8* gLabBooksSections;  // 0x805FB248 (lab books section table pointer)
 
@@ -75,23 +70,6 @@ void SetupVictoryScreenShot(s32 a0) {
         break;
     }
     VictoryShot_HideUI();
-}
-
-
-// 0x8010CBFC
-void SpawnPooledEntityAt(u32 a0, u32 a1) {
-    f32 pos[3];
-    NodeRef_GetPosition(pos, (u8*)(uintptr_t)a1);
-    u8* p = (u8*)SpawnPooledEntityFromTemplate(a0, pos, 0);
-    if (p == NULL) return;
-    *(s32*)(p + 0x30) = gPooledEntitySerial;
-    gPooledEntitySerial = gPooledEntitySerial + 1;
-    u8* ev = (u8*)EventPost(4, NULL);
-    if (ev != NULL) {
-        *(s32*)(ev + 0xC) = *(s32*)(p + 0x30);
-        *(u32*)(ev + 0x8) = a0;
-        *(u32*)(ev + 0x4) = *(u32*)(uintptr_t)a1;
-    }
 }
 
 

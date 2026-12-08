@@ -1160,3 +1160,104 @@ void Experiment_Setup(void) {
     *(f32*)(AsExperiment(gCurrentExperiment) + 0x88) = 0.0f;
 }
 }
+
+extern "C" {
+u32   StringHash(const char* s);                                    // 0x801EB704
+
+void  UIPlayAnim(void* el, u32 anim);                               // 0x8019BE40
+
+void  UISetNumber(void* el, s32 n);                                 // 0x8019F2A8
+
+extern s32 gExperimentHudLastSeconds;          // 0x805F88C8 (last shown timer seconds)
+
+extern const char lbl_805F88CC[]; // 0x805F88CC (":")
+
+typedef void (*WFn)(void* self, s32 a);
+
+// Looks up the HUD screen widget with the given name hash if the current lab state's HUD
+// config has `flag` set; NULL otherwise.
+static u8* HudScreen(u32 flag, u32 hash) {
+    void* set = ScreenSetsCurrent(gScreenSets);
+    if (set == NULL) return NULL;
+    u8* cfg = (u8*)Lab_GetHudConfig();
+    if (cfg == NULL) return NULL;
+    if (*(u32*)(cfg + 0x10) & flag) return (u8*)ScreenSetFindWidget(set, hash);
+    return NULL;
+}
+
+// Widget vtable (pointer at +0x138): slot +0x2C show, +0x30 hide, both (widget, mode).
+static inline void WidgetShow(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x2C))(w, a); }
+
+static inline void WidgetHide(u8* w, s32 a) { (*(WFn*)(*(u8**)(w + 0x138) + 0x30))(w, a); }
+}
+
+extern "C" {
+// 0x800712BC
+// Countdown timer HUD: shows |arg1| as M:SS (digit widgets) when it changed; with arg2 != 0
+// starts the countdown anim and sound, otherwise hides the timer widget.
+void ExperimentHudSetCountdown(u8* arg0, s32 arg1, s32 arg2) {
+    u8* screen = HudScreen(0x2, 0x4A0420DE);
+    if (screen == NULL) return;
+
+    s32 secs = arg1 < 0 ? -arg1 : arg1;
+    u8* d[4];
+    d[0] = (u8*)UIWidgetFindChild(screen, 0xE3D91B28);
+    d[1] = (u8*)UIWidgetFindChild(screen, 0x7AD04A92);
+    d[2] = (u8*)UIWidgetFindChild(screen, 0x0DD77A04);
+    d[3] = (u8*)UIWidgetFindChild(screen, 0x93B3EFA7);
+    if (gExperimentHudLastSeconds != secs) {
+        s32 s = secs % 60;
+        UISetNumber(d[0], s % 10);
+        UISetNumber(d[1], s / 10);
+        UISetText(d[2], lbl_805F88CC, 1);
+        UISetNumber(d[3], secs / 60);
+        gExperimentHudLastSeconds = secs;
+    }
+    if (arg2 != 0) {
+        u8* w = (u8*)UIWidgetFindChild(screen, 0x88847792);
+        if (w != NULL && *(s32*)(w + 0x10) == 0) {
+            UIPlayAnim(w, 0xCB4C4D10);
+            WidgetShow(w, 2);
+            u32 hash = StringHash("Generic_Timer_Countdown_Mo_01");
+            u8* e = gExperimentSounds;
+            for (s32 i = 0; i < gExperimentSoundCount; i++, e += 0x10) {
+                if (*(s32*)(e + 0x4) == 0 && *(u32*)(e + 0x8) == hash) {
+                    s32 h = *(s32*)(e + 0xC);
+                    if (h != -1) SoundVoiceHandle_Release(h);
+                    u8* snd = *(u8**)(e + 0x0);
+                    if (snd != NULL) *(u8*)(snd + 0x2E) = 0;
+                    if (gVoiceSfxHandle == NULL) {
+                        void* v = MemAllocCounted(1);
+                        if (v != NULL) v = (void*)AudioListeners_Reset((u8*)v);
+                        gVoiceSfxHandle = v;
+                    }
+                    *(s32*)(e + 0xC) = PlaySoundAt((u8*)(*(void**)(e + 0x0)), 0, NULL, 0);
+                }
+            }
+        }
+        for (s32 i = 0; i < 4; i++) {
+            if (*(s32*)(d[i] + 0x10) == 0) UIPlayAnim(d[i], 0xDB3BF285);
+        }
+    } else {
+        u8* w = (u8*)UIWidgetFindChild(screen, 0x88847792);
+        if (w != NULL) WidgetHide(w, 2);
+    }
+}
+
+// 0x800715B8
+// Two-digit counter HUD: sets the ones and tens digit widgets from |arg1|.
+void ExperimentHudSetTwoDigitCounter(u8* arg0, s32 arg1) {
+    u8* screen = HudScreen(0x4000, 0x4AD84AA2);
+    if (screen == NULL) return;
+    s32 n = arg1 < 0 ? -arg1 : arg1;
+    void* ones = UIWidgetFindChild(screen, 0x4DD2D818);
+    void* tens = UIWidgetFindChild(screen, 0xD4DB89A2);
+    UISetNumber(ones, n % 10);
+    UISetNumber(tens, n / 10);
+}
+
+// 0x80074C10
+void LoadExperiment(void) {
+    LoadLevel(*(u32*)((u8*)Lab_GetHudConfig() + 0x4));
+}
+}

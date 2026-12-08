@@ -8,19 +8,9 @@ extern "C" {
 }
 
 extern "C" {
-u8*   GetGlobalSettings(void);                                    // 0x80143A04
-
-s32   PlaySoundAt(u8* sound, s32 a, u8* pos, s32 b);    // 0x80209ABC
-s32   ZoneIsLoaded(void* world, s32 zone);
-void* MemAllocCounted(s32 n);                                         // 0x801D40E0
-void  Vec3Fill(u8* vec, f32 v);
 
 void* fn_801DA798(void* p);                                       // 0x801DA798
 u8*   fn_8018C39C(u8* p, s32 idx);                                // 0x8018C39C
-
-void  fn_80142ED0(u8* base, s32 size);                            // 0x80142ED0
-void RendQueue_PushType2(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E6D0
-void RendQueue_PushType3(void* unusedR3, s32 frame, s32 unusedR5, s32 unusedR6, s32 value);                         // 0x8015E74C
 
 void* EventPost(s32 id, void* sender);                            // 0x801F3918
 void  BufferFree(void* p);                                        // 0x801D4980
@@ -46,149 +36,17 @@ extern s32  lbl_805FB994;           // 0x805FB994
 extern f32  lbl_805FB99C;           // 0x805FB99C
 extern s32  gLockDepth;           // 0x805FB9D8 (lock depth)
 extern s32  lbl_805F97F8;           // 0x805F97F8
-extern "C" u8   sRendDLs[];             // 0x80401108 (display lists, 0x94 bytes each)
-extern u8   sRendDLRecords[];       // 0x80401ADC (records, 0x14 bytes each)
+
 extern u8   gRendThreadState[];         // 0x805FB594 (render thread state)
-extern u8   gTexParamEntries[];         // 0x803765A0 (7-byte texture/copy config entries)
-extern s32  lbl_805F9218;           // 0x805F9218
-extern u8   gShadowDepthTest;           // 0x805F9231
-extern u8   gShadowDepthWrite;           // 0x805F9232
-extern s32  sRendCurDL;           // 0x805FB4BC (current display list index)
-extern s32  sRendRecording;           // 0x805FB4C0
-extern s32  sRendDLCapacity;           // 0x805FB4C4
-extern s32  sRendDLFlushedEnd;           // 0x805FB4C8
-extern s32  sRendDLBytesLeft;           // 0x805FB4CC
-extern u8*  sRendDLCursor;           // 0x805FB4D0
-extern s32  sRendDeferSubmit;           // 0x805FB4D4
-extern s32  sRendDeferHead;           // 0x805FB4D8
-extern s32  sRendDeferCount;           // 0x805FB4DC
-extern s32  sRendKeepDLs;           // 0x805FB4E0
-extern s32  sRendKeptDLCount;           // 0x805FB4E8
-extern s32  sRendDLBalance;           // 0x805FB4EC
-extern s32  lbl_805FB500;           // 0x805FB500
-extern s32  lbl_805FB504;           // 0x805FB504
-extern s32  lbl_805FB518;           // 0x805FB518 (frame counter)
-extern "C" s32  lbl_805FB51C;           // 0x805FB51C
-
-extern u8   gWorldState[];          // 0x803E6D00
-
-extern void* gVoiceSfxHandle;          // 0x805FBBAC (voice SFX handle)
-extern s32  gAudioIdentityTable[];         // 0x8055C578 (identity index table, 128 entries)
-extern u8   gListenerPosValid[];         // 0x805FBBB4
 
 }
-extern "C++" s32 gZoneResourceSize;  // 0x805FB94C
-
-extern "C++" void  RendQueue_PushType1(u32 r3, u32 a4, u32 r5, u32 r6, u32 a7);   // 0x8015E654
 
 typedef void* (*ObjGetFn)(u8* obj);
 
 extern "C" {
-void PortSoundLogGroup(u32 hash, const void* group);   // PC port (port_sound_log.cpp)
 
 extern "C" {
-u32 RandomU32(void);  // 0x80143460
-}
 
-// 0x80209E70
-// Plays the sound with the given id: searches the current zone, then the type-6 entries of the
-// world list, then the remaining zones for the sound group, picks a random variation, sets its
-// volume byte and plays it. Returns -1 if the sound id is unknown.
-s32 PlaySound(u32 hash, s32 a, s32 posArg, s32 b, s32 unused, s32 vol) {
-    const void* pos = (const void*)posArg;
-    u8* grp = NULL;
-    s32 n;
-    s32 lim;
-    s32 i;
-    n = *(s32*)(GetGlobalSettings() + 0x4c);
-    n += *(s32*)(GetGlobalSettings() + 0x34);
-    n += *(s32*)(GetGlobalSettings() + 0x50);
-    n += *(s32*)(GetGlobalSettings() + 0x54);
-    n += *(s32*)(GetGlobalSettings() + 0x58);
-    n += *(s32*)(GetGlobalSettings() + 0x5c);
-    n += *(s32*)(GetGlobalSettings() + 0x60);
-    n += *(s32*)(GetGlobalSettings() + 0x64);
-    n += *(s32*)(GetGlobalSettings() + 0x38);
-    n += *(s32*)(GetGlobalSettings() + 0x3c);
-    n += *(s32*)(GetGlobalSettings() + 0x40);
-    n += *(s32*)(GetGlobalSettings() + 0x44);
-    n += *(s32*)(GetGlobalSettings() + 0x48);
-    if (*(s32*)(gWorldState + 0xb4) == 0) n = 0;
-    if (ZoneIsLoaded(gWorldState, 0)) {
-        u8* zone = *(u8**)(*(u8**)gWorldState + 0x1a4);
-        if (zone) {
-            grp = *(u8**)(zone + 0x110);
-            while (grp && *(u32*)grp != hash) grp = *(u8**)(grp + 0x34);
-        }
-    }
-    u8* ent = *(u8**)(gWorldState + 0xb0);
-    for (i = 0; i < n && grp == NULL; i++, ent += 0x30) {
-        if (*(s32*)(ent + 4) == 6) {
-            grp = *(u8**)(*(u8**)(ent + 0x28) + 0x110);
-            while (grp && *(u32*)grp != hash) grp = *(u8**)(grp + 0x34);
-        }
-    }
-    if (grp == NULL) {
-        s32 z = *(s32*)(GetGlobalSettings() + 0x6c);
-        z = *(s32*)(GetGlobalSettings() + 0x68) + z;
-        z += *(s32*)(GetGlobalSettings() + 0x70);
-        z += *(s32*)(GetGlobalSettings() + 0x74);
-        z += *(s32*)(GetGlobalSettings() + 0x78);
-        z += *(s32*)(GetGlobalSettings() + 0x7c);
-        z += 1;
-        s32 t0 = *(s32*)(GetGlobalSettings() + 0x68);
-        s32 t1 = *(s32*)(GetGlobalSettings() + 0x88);
-        s32 t2 = *(s32*)(GetGlobalSettings() + 0x6c);
-        t1 += t0;
-        s32 t3 = *(s32*)(GetGlobalSettings() + 0x70);
-        t1 = t2 + t1;
-        s32 t4 = *(s32*)(GetGlobalSettings() + 0x74);
-        t1 = t3 + t1;
-        s32 t5 = *(s32*)(GetGlobalSettings() + 0x78);
-        t4 = t4 + t1;
-        s32 t6 = *(s32*)(GetGlobalSettings() + 0x7c);
-        t5 = t5 + t4;
-        s32 t7 = *(s32*)(GetGlobalSettings() + 0x80);
-        t5 = t6 + t5;
-        lim = *(s32*)(GetGlobalSettings() + 0x84) + (t7 + t5);
-        for (; z <= lim && grp == NULL; z++) {
-            if (ZoneIsLoaded(gWorldState, z)) {
-                u8* zone = *(u8**)(*(u8**)gWorldState + 0x1a4) + z * gZoneResourceSize;
-                if (zone) {
-                    grp = *(u8**)(zone + 0x110);
-                    while (grp && *(u32*)grp != hash) grp = *(u8**)(grp + 0x34);
-                }
-            }
-        }
-    }
-    PortSoundLogGroup(hash, grp);   // PC port: PORT_SOUND_LOG
-    if (grp == NULL) return -1;
-    u32 cnt = *(u32*)(grp + 0x2c);
-    u8* snd;
-    if (cnt == 0) {
-        snd = NULL;
-    } else {
-        u32 idx = FloatToU32((f32)cnt * (2.3283064e-10f * (f32)RandomU32()));
-        if (idx == cnt) idx -= 1;
-        *(u32*)(grp + 0x30) = idx;
-        snd = *(u8**)(grp + 4 + idx * 4);
-    }
-    if (snd) *(u8*)(snd + 0x2e) = (u8)vol;
-    if (gVoiceSfxHandle == NULL) {
-        void* h = MemAllocCounted(1);
-        if (h) {
-            for (s32 j = 0; j < 0x80; j++) gAudioIdentityTable[j] = j;
-            for (s32 j = 0; j < 4; j++) {
-                u8 v0[12], v1[12], v2[12];
-                Vec3Fill(v0, 0.0f);
-                Vec3Fill(v1, 0.0f);
-                Vec3Fill(v2, 0.0f);
-                gListenerPosValid[j] = 0;
-            }
-        }
-        gVoiceSfxHandle = h;
-    }
-    return PlaySoundAt((u8*)snd, a, (u8*)pos, b);
 }
 
 // 0x801B55F4
@@ -228,104 +86,6 @@ void fn_801B55F4(u8* obj, f32* out, s32 idx) {
         }
     }
     for (s32 i = 0; i < 12; i++) out[i] = a[i];
-}
-
-// Writes one BP register load (0x61 command + 32-bit value) to the write-gather pipe.
-static inline void BPWrite(u32 v) {
-    GXWGFifo._u8 = 0x61;
-    GXWGFifo._u32 = v;
-}
-
-// Closes the current display list, submits it to the render thread and starts the next one.
-static void RendCycleDL(void) {
-    RendDLEnd((RendDL*)(sRendDLs + sRendCurDL * 0x94));
-    s32 left = 0x24000 - sRendDLFlushedEnd;
-    if (left != 0) {
-        fn_80142ED0(RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94)) + sRendDLFlushedEnd, left);
-    }
-    if (sRendDeferSubmit != 0) {
-        sRendDeferCount += 1;
-    } else {
-        RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14), sRendKeepDLs == 0);
-    }
-    sRendRecording = 0;
-    sRendDLCursor = NULL;
-    sRendDLCapacity = 0;
-    sRendDLFlushedEnd = 0;
-    sRendDLBytesLeft = 0;
-    if (sRendKeepDLs != 0) sRendKeptDLCount += 1;
-    s32 next = sRendCurDL + 1;
-    sRendCurDL = next;
-    if (next >= 0x11) sRendCurDL = 0;
-}
-
-// 0x801508AC
-// End of frame: emits the PE finish/token BP writes, flushes the last display list, then starts
-// a fresh display list that holds the XFB copy for this frame buffer and hands both off.
-void RendEndFrame(void) {
-    s32 parity = lbl_805FB518 & 1;
-    if (gShadowDepthTest == 0) {
-        gShadowDepthTest = 1;
-        BPWrite(0xFE000011u);
-        BPWrite((u32)(gShadowDepthWrite << 4) | 0x40000001u);
-    }
-    gShadowDepthWrite = 1;
-    if (gShadowDepthTest != 0) {
-        BPWrite(0xFE000011u);
-        BPWrite(0x40000011u);
-    }
-    BPWrite(0xFE000018u);
-    BPWrite(0x41000018u);
-    BPWrite(0xFE00000Eu);
-    BPWrite(0x40000006u);
-    RendCycleDL();
-    RendQueue_PushType1(0, (u32)parity, 0, 0, 0);  // r3 = gRendThreadState (unused by callee)
-    if (sRendDeferSubmit != 0 && RendHasFreeDL() == 0 && sRendDeferSubmit != 0) {
-        RendThreadSync();
-        s32 head = sRendDeferHead;
-        s32 pending = sRendDeferCount;
-        while (pending > 0) {
-            RendThreadSubmitDL((RendDLRecord*)(sRendDLRecords + head * 0x14), sRendKeepDLs == 0);
-            head = sRendDeferHead + 1;
-            sRendDeferHead = head;
-            if (head >= 0x11) {
-                sRendDeferHead = 0;
-                head = 0;
-            }
-            pending = sRendDeferCount - 1;
-            sRendDeferCount = pending;
-        }
-        sRendDeferSubmit = 0;
-        sRendDeferHead = 0;
-        sRendDeferCount = 0;
-    }
-    RendWaitFreeDL();
-    RendDLBegin((RendDL*)(sRendDLs + sRendCurDL * 0x94), (RendDLRecord*)(sRendDLRecords + sRendCurDL * 0x14));
-    sRendRecording = 1;
-    sRendDLCapacity = 0x24000;
-    sRendDLFlushedEnd = 0x24000;
-    sRendDLBytesLeft = 0;
-    sRendDLCursor = RendDLGetBase((RendDL*)(sRendDLs + sRendCurDL * 0x94));
-    sRendDLBalance -= 1;
-    void* fb = VideoGetFrameBuffer(&gVideo, parity);
-    s32 w = VideoGetWidth(&gVideo);
-    s32 h = VideoGetHeight(&gVideo);
-    BPWrite(((u32)(lbl_805FB504 << 2) | 0x41000000u) | 0x4B8u);
-    BPWrite(0x4000001Fu);
-    BPWrite((u32)((lbl_805FB500 | 0x40) & 0x1F) | 0x43000000u);
-    u8* t = gTexParamEntries + lbl_805F9218 * 7;
-    BPWrite((u32)t[0] | ((u32)t[1] << 6) | ((u32)t[2] << 12) | ((u32)t[3] << 18) | 0x53000000u);
-    BPWrite((u32)t[4] | ((u32)t[5] << 6) | ((u32)t[6] << 12) | 0x54000000u);
-    BPWrite(0x49000000u);
-    BPWrite((u32)((h - 1) << 10) | ((u32)(w - 1) | 0x4A000000u));
-    BPWrite((u32)(((uintptr_t)fb >> 5) & 0xFFFFFF) | 0x4B000000u);
-    BPWrite((u32)(w >> 4) | 0x4D000000u);
-    BPWrite(0x52004003u);
-    RendCycleDL();
-    RendQueue_PushType2(NULL, parity, 0, 0, 0);  // asm value arg is stale r7
-    RendQueue_PushType3(NULL, lbl_805FB518, 0, 0, 0);  // asm value arg is stale r7
-    lbl_805FB51C = 0;
-    lbl_805FB518 += 1;
 }
 
 typedef s32 (*LinkQueryFn)(void* obj);

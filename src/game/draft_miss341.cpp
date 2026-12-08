@@ -10,28 +10,15 @@ void TextureRelease(void* tex);
 ScriptValue UITextureList_GetTexture(u32 hash, s32 index);
 void UIImage_SetTexture(void* img, void* tex);
 void UIElement_SetColor(void* el, u32 color);
-void UISetText(void* el, const char* text, s32 a);
-void UIScreen_Push(u32 hash);
-void UIElement_PlayUIAnim(u32 element, u32 anim);
-void* ScreenSetsCurrent(void* sets);
-void* ScreenSetFindWidget(void* set, u32 hash);
-void* UIWidgetFindChild(void* widget, u32 hash);
-void UIText_SetString_TextID(u32 hash, u32 textId);
-s32 WorldGetPhase(void* world);
-void PauseAllExplorationCharacters(void);
+
 f32 sinf(f32 x);
 
 extern f32 lbl_805FE380;
 
-extern u8 lbl_805FB0E3;
-extern u8* gConversationBoxText;
 extern void* gSplashScreenSlots[];
 extern void* lbl_805FAFE0;
 
 }
-
-extern u8 gGame[];
-extern void* gScreenSets;
 
 extern "C" {
 
@@ -93,24 +80,6 @@ s32 fn_80031114(u8* arg0, f32* arg1) {
         prev = j;
     }
     return inside;
-}
-
-// 0x80051834
-void ShowConversationPopup(u32 /*character*/, s32 textId) {   // script signature 0x73; the original reads only r4
-    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
-        PauseAllExplorationCharacters();
-    }
-    ((u8*)&lbl_805FB0E3)[0] = 1;
-    UIScreen_Push(0xBEF77BAEU);
-    UIElement_PlayUIAnim(0x3BD6A2A1U, 0xA0DD766CU);
-    void* widget = ScreenSetFindWidget(ScreenSetsCurrent(gScreenSets), 0xBEF77BAEU);
-    if (widget != NULL) {
-        gConversationBoxText = (u8*)UIWidgetFindChild(widget, 0xF8F01FECU);
-        void* other = UIWidgetFindChild(widget, 0x9D8A77U);
-        UISetText(gConversationBoxText, NULL, 1);
-        UISetText(other, NULL, 1);
-    }
-    UIText_SetString_TextID(0xF8F01FECU, textId);
 }
 
 // 0x800925C0

@@ -10,8 +10,6 @@ extern "C" s32  lbl_805FAE8C;               // 0x805FAE8C (quit-to-menu flag)
 extern "C" {
 #include "game/script_callbacks.h"
 
-void   NodeRef_GetPosition(f32* out, u8* ref);                               // 0x801ED788
-
 }
 
 extern "C" {
@@ -41,26 +39,6 @@ u32 GetCurrentStateID(ScriptCtx* a0) {
         return 0U;
     }
     return 0U;
-}
-
-// 0x800ECADC
-// Distance from the entity's position (at +4 of a0) to the point given by handle a1.
-f32 GetDistanceTo(void* a0, u32 a1) {
-    f32 ref[3];
-    f32 dist = 0.0f;
-    u8* pos;
-    f32 dx, dy, dz, d2;
-
-    NodeRef_GetPosition(ref, (u8*)(uintptr_t)a1);
-    pos = *(u8**)((u8*)a0 + 0x4);
-    dx = *(f32*)(pos + 0x0) - ref[0];
-    dy = *(f32*)(pos + 0x4) - ref[1];
-    dz = *(f32*)(pos + 0x8) - ref[2];
-    d2 = (dz * dz) + ((dx * dx) + (dy * dy));
-    if (d2 > 0.0f) {
-        dist = sqrtf(d2);
-    }
-    return dist;
 }
 
 }  // extern "C"

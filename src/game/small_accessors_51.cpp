@@ -13,9 +13,6 @@ extern "C" s32 VideoIsPal50(u8*);
 
 extern "C" void Fader_Start(u8, f32);
 
-extern "C" u8* fn_801DFF3C(u8*, u32, s32);
-extern "C" s32 fn_801DFF54(u8*, u32);
-
 extern "C" s32 TriggerDoAction(void*, void*, void*);
 
 extern "C" s32 PlaySoundAt(u8*, s32, u8*, s32);
@@ -29,7 +26,6 @@ extern "C" void UIText_SetStringCommon(u32, char*, s32);
 
 extern u8* lbl_805FAF78;
 
-extern u8 gGame[];
 extern u8 gVideo[];
 extern u8 gAudio[];
 extern void* gEventMgr;
@@ -66,16 +62,6 @@ BOOL IsVideoModePAL(void) {
 // 0x801D663C
 void InitFader(s32 a3, f32 f1) {
     Fader_Start(a3 != 0, f1);
-}
-
-// 0x80106C9C
-void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_801DFF3C
-    fn_801DFF3C(gGame + 0x6C8, (s32)a3, a4);
-}
-
-// 0x80106CB4
-s32 Level_GetInt(u32 a3) {
-    return fn_801DFF54(gGame + 0x6C8, (s32)a3);
 }
 
 // 0x801DC19C

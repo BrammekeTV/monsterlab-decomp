@@ -1828,3 +1828,30 @@ void EntityPart_FreeBuffer(u8* arg0) {
     *(void**)(arg0 + 0x4) = NULL;
 }
 }
+
+extern "C" {
+s32         Entity_GetZoneResourceIndex(u8* p);                                                 // 0x801B5A60
+}
+
+extern "C" {
+// 0x801B72A0
+// Packs the target's anim info into the flag word at *p: bit 19 set, bit 18 from type flag, type key, anim index.
+void EntityHandle_Pack(u8* p, u8* target) {
+    u32* w = (u32*)p;
+    if (target != NULL) {
+        *w = (*w & 0xfff7ffffu) | 0x80000u;
+        u32 key = *(u16*)(*(u8**)(target + 0x4) + 0x32);
+        u32 bit = (*(u32*)(*(u8**)(target + 0x4) + 0x1c) >> 3) & 1;
+        s32 idx = Entity_GetZoneResourceIndex(target);
+        u32 v = (*w & 0xfffbffffu) | (bit << 18);
+        *w = v;
+        if (key >= 3u) {
+            *w = ((((((v & 0xfffcffffu) | 0x30000u) & 0xffff007fu) | (key << 7)) & 0xffffff83u) | ((u32)idx << 2));
+            return;
+        }
+        *w = ((((v & 0xfffcffffu) | (key << 16)) & 0xffff0003u) | ((u32)idx << 2));
+        return;
+    }
+    *w = *w & 0xfff7ffffu;
+}
+}

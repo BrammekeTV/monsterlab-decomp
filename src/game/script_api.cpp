@@ -6111,3 +6111,250 @@ void CloseBooks(void) {
     *(s32*)gLabBooksSections = -1;
 }
 }
+
+extern "C" {
+u8*   GetGestureDetector(void* player, int idx);     // 0x8004CED8
+
+void  MultidirectionalSpikeRecognizer_PickDirection(f32* out, u8* p, s32 a);           // 0x801F916C
+
+BOOL  PadButtonPressedEdge(s32 button);                       // 0x80147554
+
+static const u32 kHashWiimoteUp    = 0x8D6D65B1u;   // "Wiimote_up"
+
+static const u32 kHashWiimoteDown  = 0x1A9EE60Fu;   // "Wiimote_down"
+
+static const u32 kHashWiimoteLeft  = 0x7C06915Cu;   // "Wiimote_left"
+
+static const u32 kHashWiimoteRight = 0xAE16C01Fu;   // "Wiimote_right"
+
+static const u32 kHashRight        = 0x439EB7A4u;   // "right"
+
+static const u32 kHashDown         = 0x2A6A7D8Fu;   // "Down"
+
+static const u32 kHashLeft         = 0x4CF20ADCu;   // "left"
+
+static const u32 kHashButtonA      = 0x8FA00AE4u;   // "buttona"
+
+void*       SpawnPooledEntityFromTemplate(u32 pool, f32* pos, s32 flag);            // 0x8010C90C
+
+extern s32  gPooledEntitySerial;    // 0x805FB6AC
+}
+
+typedef u8*  (*GetCCFn)(void*);                                  // object vtable +0xCC
+
+extern "C" {
+s32    fn_800D5800(u8* p);                                       // 0x800D5800
+
+s32    GameDbFindFootstepSound(GameDb* db, s32 key, s32 index);              // 0x80216700
+
+s32    fn_80216754(GameDb* db, u32 key);                         // 0x80216754
+
+// True when the gesture direction v equals the normalized direction (x, y, z).
+static bool DirMatches(const f32* v, f32 x, f32 y, f32 z) {
+    f32 len2 = z * z + (x * x + y * y);
+    f32 nx, ny, nz;
+    if (len2 == 0.0f) {
+        nx = ny = nz = 0.0f;
+    } else {
+        f32 s = (f32)(1.0 / sqrt((double)len2));
+        nx = x * s;
+        ny = y * s;
+        nz = z * s;
+    }
+    return v[0] == nx && v[1] == ny && v[2] == nz;
+}
+}
+
+// Creates the sound context on first use.
+static void EnsureSoundContext(void) {
+    if (gVoiceSfxHandle == NULL) {
+        void* p = MemAllocCounted(1);
+        if (p != NULL) p = (void*)AudioListeners_Reset((u8*)p);
+        gVoiceSfxHandle = p;
+    }
+}
+
+extern "C" {
+// 0x800ECA30
+s32 WithinRangeOf(void* a0, u32 a1, f32 a2) {
+    f32 v[3];
+    u8* pos;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+
+    NodeRef_GetPosition(v, (u8*)(uintptr_t)a1);
+    pos = *(u8**)((u8*)a0 + 0x4);
+    dx = *(f32*)(pos + 0x0) - v[0];
+    dy = *(f32*)(pos + 0x4) - v[1];
+    dz = *(f32*)(pos + 0x8) - v[2];
+    return ((dx * dx + dy * dy) + dz * dz) <= (a2 * a2);
+}
+
+// 0x800ECADC
+// Distance from the entity's position (at +4 of a0) to the point given by handle a1.
+f32 GetDistanceTo(void* a0, u32 a1) {
+    f32 ref[3];
+    f32 dist = 0.0f;
+    u8* pos;
+    f32 dx, dy, dz, d2;
+
+    NodeRef_GetPosition(ref, (u8*)(uintptr_t)a1);
+    pos = *(u8**)((u8*)a0 + 0x4);
+    dx = *(f32*)(pos + 0x0) - ref[0];
+    dy = *(f32*)(pos + 0x4) - ref[1];
+    dz = *(f32*)(pos + 0x8) - ref[2];
+    d2 = (dz * dz) + ((dx * dx) + (dy * dy));
+    if (d2 > 0.0f) {
+        dist = sqrtf(d2);
+    }
+    return dist;
+}
+
+// 0x800F5294
+// Footstep sound for a character: finds the sound for the standing part's material (and the world's
+// ground type), then plays it, positioned on the object except during phase 6.
+void PlayFootStepSound(void* a0) {
+    u8* obj = (u8*)a0;
+    u8* state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
+    if (*(u8**)(state + 0x24) == NULL) return;
+
+    state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
+    u8* slot = *(u8**)(state + 0x24);
+    PartDef def;
+    PartDbGetDef(&def, gGameDb, ***(s32***)(slot + 4));
+    if (def.unk34 == 0xD) return;
+    u32 material = (u32)def.unk3C;
+
+    s32 ground = fn_80216754(gGameDb, *(u32*)(*(u8**)gWorldState + 0x1E4));
+    if (WorldGetPhase(gGame + 0xD5F0) == 2) {
+        state = (*(GetCCFn*)(*(u8**)obj + 0xCC))(obj);
+        u8* ch = *(u8**)(*(u8**)(state + 0x24) + 0x1C);
+        if (ch != NULL) ch -= 0xC48;
+        u8* link = *(u8**)(ch + 0xA00);
+        if (link != NULL) {
+            s32 g = fn_800D5800(link);
+            if (g != -1) ground = g;
+        }
+    }
+    if (*(s32*)((u8*)gGameDb + 0x10) != 1) return;
+    if (ground == -1) return;
+
+    u32 sound = (u32)GameDbFindFootstepSound(gGameDb, (s32)material, ground);
+    if (WorldGetPhase(gGame + 0xD5F0) == 6) {
+        EnsureSoundContext();
+        PlaySound(sound, (s32)NULL, 0, 0, 0, 0);
+        return;
+    }
+    EnsureSoundContext();
+    PlaySound(sound, (s32)obj, 0, 0, 0, 0);
+}
+
+// 0x800F6E68
+// Wii remote tutorial prompt check: reads the swipe direction (gesture detector 0) or any D-pad
+// press, highlights the arrow/button element matching the requested input hash (a0), and returns 1
+// if that input was performed. When any input happened, hides all prompt elements and plays the
+// success / failure animation (failure also sends a world event).
+u32 /*0x06*/ CheckWiiInput(u32 a0) {
+    u32 result = 0;
+    s32 anyInput = 0;
+    void* mgr = *(void**)(gGame + 0xd614);
+    f32 dir[3] = {0.0f, 0.0f, 0.0f};
+
+    if (GetGestureDetector(mgr, 0) != NULL) {
+        u8* g = GetGestureDetector(mgr, 0);
+        if (*(u8*)(g + 0x90) != 0) {
+            f32 f = *(f32*)(g + 0x94);
+            if (f > 0.0f) *(f32*)(g + 0x8) = f;
+        }
+        if (*(u8*)(g + 0x90) != 0) {
+            f32 tmp[3];
+            MultidirectionalSpikeRecognizer_PickDirection(tmp, GetGestureDetector(mgr, 0), 0);
+            anyInput = 1;
+            dir[0] = tmp[0];
+            dir[1] = tmp[1];
+            dir[2] = tmp[2];
+        } else {
+            goto buttons;
+        }
+    } else {
+buttons:
+        if (PadButtonPressedEdge(4) || PadButtonPressedEdge(6) || PadButtonPressedEdge(5) || PadButtonPressedEdge(7)) anyInput = 1;
+    }
+
+    switch (a0) {
+    case 0xED7EEA1Au:   // up
+        UIElement_SetColor_Floats(kHashWiimoteUp, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (DirMatches(dir, 0.0f, 1.0f, 0.0f)) result = 1;
+        break;
+    case kHashRight:
+        UIElement_SetColor_Floats(kHashWiimoteRight, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (DirMatches(dir, -1.0f, 0.0f, 0.0f)) result = 1;
+        break;
+    case kHashDown:
+        UIElement_SetColor_Floats(kHashWiimoteDown, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (DirMatches(dir, 0.0f, -1.0f, 0.0f)) result = 1;
+        break;
+    case kHashLeft:
+        UIElement_SetColor_Floats(kHashWiimoteLeft, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (DirMatches(dir, 1.0f, 0.0f, 0.0f)) result = 1;
+        break;
+    case kHashButtonA:
+        UIElement_SetColor_Floats(0xA070273Fu, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (WasButtonPressed(1)) result = 1;
+        break;
+    case 0x16A95B5Eu:
+        UIElement_SetColor_Floats(0x39797685u, 1.0f, 1.0f, 1.0f, 1.0f);
+        if (WasButtonPressed(2)) result = 1;
+        break;
+    }
+
+    if (anyInput) {
+        UIElement_SetColor_Floats(kHashWiimoteUp, 1.0f, 1.0f, 1.0f, 0.0f);
+        UIElement_SetColor_Floats(kHashWiimoteDown, 1.0f, 1.0f, 1.0f, 0.0f);
+        UIElement_SetColor_Floats(kHashWiimoteLeft, 1.0f, 1.0f, 1.0f, 0.0f);
+        UIElement_SetColor_Floats(kHashWiimoteRight, 1.0f, 1.0f, 1.0f, 0.0f);
+        UIElement_SetColor_Floats(0xA070273Fu, 1.0f, 1.0f, 1.0f, 0.0f);
+        UIElement_SetColor_Floats(0x39797685u, 1.0f, 1.0f, 1.0f, 0.0f);
+        if (result) {
+            UIElement_PlayUIAnim(0x3EF26639u, 0x35231DF0u);
+        } else {
+            UIElement_PlayUIAnim(0x3EF26639u, 0x476CDEB7u);
+            WorldSendEvent(gGame + 0xd5f0, 0xADCA036Fu, 0, 0, 0);
+        }
+    }
+    return result;
+}
+
+// 0x800F8290
+// Moves an entity to a locator's position and sets its flag word bits.
+void MoveEntityToLocator(u32 a0, u32 a1) {
+    u8* ent = (u8*)CharacterFind((s32)a0);
+    u8* loc = (u8*)WorldFindLocator((u8*)gWorldState, a1);
+    if (ent == NULL || loc == NULL) return;
+    u8* obj = *(u8**)(ent + 0x4);
+    *(f32*)(obj + 0x0) = *(f32*)(loc + 0x8);
+    *(f32*)(obj + 0x4) = *(f32*)(loc + 0xC);
+    *(f32*)(obj + 0x8) = *(f32*)(loc + 0x10);
+    *(u32*)(obj + 0x20) |= 0x8000;
+    *(u32*)(obj + 0x20) |= 0x10000000;
+    *(u32*)(obj + 0x20) |= 0x4000;
+    *(u32*)(obj + 0x20) |= 0x10000000;
+}
+
+// 0x8010CBFC
+void SpawnPooledEntityAt(u32 a0, u32 a1) {
+    f32 pos[3];
+    NodeRef_GetPosition(pos, (u8*)(uintptr_t)a1);
+    u8* p = (u8*)SpawnPooledEntityFromTemplate(a0, pos, 0);
+    if (p == NULL) return;
+    *(s32*)(p + 0x30) = gPooledEntitySerial;
+    gPooledEntitySerial = gPooledEntitySerial + 1;
+    u8* ev = (u8*)EventPost(4, NULL);
+    if (ev != NULL) {
+        *(s32*)(ev + 0xC) = *(s32*)(p + 0x30);
+        *(u32*)(ev + 0x8) = a0;
+        *(u32*)(ev + 0x4) = *(u32*)(uintptr_t)a1;
+    }
+}
+}

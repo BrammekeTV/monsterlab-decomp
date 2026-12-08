@@ -824,7 +824,7 @@ s32   fn_8021FB28(void);                                        // 0x8021FB28: r
 
 void  fn_8021FF94(void* p, void* v);                            // 0x8021FF94: stores v at +0x14
 
-void  fn_8021FF9C(void* p, void* v);                            // 0x8021FF9C: stores v at +0x18
+void fn_8021FF9C(void*, void*);  // 0x8021FF9C: stores v at +0x18
 
 void* fn_802209CC(void* dst, s32 val, u32 n);                   // 0x802209CC (tail call memset)
 
@@ -945,5 +945,51 @@ void XSpiritDrumSongReader_Rewind(u8* arg0, u32 arg1) {
     }
     XMidiSongReader_Rewind(arg0);
     *(s32*)(arg0 + 0x5070) = 0;
+}
+}
+
+#include "game/fp_convert.h"
+
+extern "C" {
+u8*   MidiEventList_Init(u8* p);                                            // 0x8021F32C
+
+void  XSpiritDrumSongReader_BindTracks(u8* p, u8* buf, u32 arg);                          // 0x80220188
+
+extern u8 lbl_80389198[];            // 0x80389198 (vtable)
+
+u8* XMidiSongReader_Construct(u8* arg0, u8* arg1, f32 farg0);  // 0x8021F474
+}
+
+extern "C" {
+// 0x8021FFA4
+// Full player constructor: base constructor (XMidiSongReader_Construct, forwarding arg1/farg0), then
+// initialises the 4 event buffers at +0x5C (stride 0x1004) plus one at +0x406C, and for each
+// track after the first whose flag from XSpiritDrumSongReader_BindTracks is 0 runs fn_8021FF9C.
+u8* XSpiritDrumSongReader_Construct(u8* arg0, u8* arg1, s32 arg2, s32 arg3, s32 arg4, f32 farg0) {
+    u8 flags[0x64];
+    XMidiSongReader_Construct(arg0, arg1, farg0);
+    *(s32*)(arg0 + 0x54) = arg4;
+    u8* buf = arg0 + 0x5C;
+    *(u8**)(arg0 + 0x1C) = lbl_80389198;
+    u8* bufEnd = arg0 + 0x406C;
+    *(s32*)(arg0 + 0x58) = arg3;
+    do {
+        MidiEventList_Init(buf);
+        buf += 0x1004;
+    } while (buf < bufEnd);
+    MidiEventList_Init(bufEnd);
+    *(s32*)(arg0 + 0x5070) = 0;
+    fn_802209CC(flags, 0, 0x64);
+    XSpiritDrumSongReader_BindTracks(arg0, flags, arg2);
+    s32 i = 1;
+    s32 off = 0x20;
+    while (i < (s32)MidiFile_GetTrackCount(*(u8**)(arg0 + 0x0))) {
+        if (flags[i] == 0) {
+            fn_8021FF9C(*(u8**)(arg0 + 0x4) + off, arg0 + 0x406C);
+        }
+        off += 0x20;
+        i++;
+    }
+    return arg0;
 }
 }

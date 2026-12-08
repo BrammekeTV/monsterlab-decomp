@@ -9,32 +9,13 @@
 #include "game/clip_ring.h"
 #include "engine/math.h"
 
-typedef void (*VFn0)(u8* self);
-
-typedef void (*VFn1)(u8* self, u8* a);
-
-typedef void (*VFnF1)(u8* self, f32 a);
-typedef void (*VFn2)(u8* self, u8* a, u8* b);
 typedef void (*VFnOut)(f32* out, u8* self);
 
 extern "C++" void* gEventMgr;  // 0x805FB6C8
 
 extern "C" {
 void EventSend(void* mgr, void* target, void* from, u32 event, int a, int b, int c, int d);  // 0x801BA190
-void EventSendTo(void* mgr, u32 event, void* from, u32 arg, int a, int b);                  // 0x801BA2FC
-void* MemAllocSmall(u32 size);                                                              // 0x801D41CC
-void MemFreeSmall(void* p);                                                                 // 0x801D4340
-u32 RandomU32(void);                                                                        // 0x80143460
-s32 Experiment_GetGrade(void* ray);                                                                // 0x80070458
-void ScalarSet(f32* out, f32 v);                                                            // 0x80053250
 
-void Vec3AddTo(Vec3* v, const Vec3* d);                                                     // 0x800544FC
-void Vec3Copy(Vec3* out, const Vec3* v);                                                    // 0x80052640
-f32 Vec3GetY(const Vec3* v);
-void Vec3ScaleBy(Vec3* v, const f32* s);                                                    // 0x80054A3C
-void Vec3SetY(Vec3* v, f32 y);
-void fn_80052638(void);                                                                  // 0x80052638
-void World_ClearEntryFlag0(void);                                                                     // 0x8006FC04
 s32 GrowJuiceSeed_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800ACAAC
 s32 GrowJuiceLauncher_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800AD5A8
 s32 GrowJuiceTentacle_TestHitPoint(u8* p, u8* a, f32* out);                                                    // 0x800AEF04
@@ -42,71 +23,17 @@ s32 GrowJuiceHeart_TestHitPoint(u8* p, u8* a, f32* out);                        
 s32 GrowJuice_SweepSphereVsGroups(u8* p, u8* a, f32* out);                                                    // 0x800B20A4
 s32 MysticBrewProjectile_SpawnChild(u8* p, f32* pos, f32 a, f32 b);                                            // 0x800BF370
 s32 MysticBrewProjectile_Bounce(u8* a, u8* node, f32* move, f32* hit, f32* push, u8* flag);                // 0x800C0168
-void TrackPiece_GetEntryMatrix(void* out, void* arg);                                                     // 0x800C1798
-void Stitching_Objects_Clear(u8* p);                                                                    // 0x800C7620
-u8* fn_800C9244(u8* p);                                                                     // 0x800C9244
-s32 Stitching_PathRing_Count(u8* p);                                                                     // 0x800C98A8
-void Stitching_SortPointsByKey0(u8** arr, u32 n);                                                          // 0x800C9CF0
-f32 fn_800C9FB8(u8* v);                                                                     // 0x800C9FB8
-void Stitching_SortPointsByKey8(u8** arr, u32 n);                                                          // 0x800C9FC0
-void fn_800CA8F0(u8* p);                                                                    // 0x800CA8F0
-void fn_800CA900(u8* a, u8* b);                                                              // 0x800CA900
-void fn_800CA91C(u8* p, f32 v);                                                             // 0x800CA91C
-void fn_800CA924(u8* p, f32 v);                                                             // 0x800CA924
-void fn_800CA92C(u8* p, f32 v);                                                             // 0x800CA92C
-s32 fn_800CA934(s32 v);                                                                     // 0x800CA934 (abs)
-void StitchingVec_Add(u8* out, u8* a, u8* b);                                                    // 0x800CA938
-void fn_800CA98C(u8* a, u8* b);                                                              // 0x800CA98C
-void StitchingVec_Div(u8* out, u8* v, u8* div);                                                  // 0x800CA9B0
-f32 StitchingVec_Length(u8* v);                                                                     // 0x800CAA00
-void StitchingVec_Sub(u8* out, u8* a, u8* b);                                                    // 0x800CAA70
-void fn_800CAAC4(u8* p);                                                                    // 0x800CAAC4
-s32 Stitching_PathRing_PushFront(u8* ring, s32 item);                                                        // 0x800CAAE0
-void Stitching_Aim_Shutdown(u8* p);                                                                    // 0x800CCA88
-s32 fn_800CD59C(u8* p);                                                                     // 0x800CD59C
-void Stitching_TileGrid_Clear(s32* p);                                                                   // 0x800CDC44
-void* Stitching_FindCamera(void);                                                                    // 0x800CF71C
-void Stitching_SetupZone(u8* p);                                                                    // 0x800CF7E8
-void Stitching_Flicker_Update(u8* p, f32 x);                                                             // 0x800CFDCC
-u8* fn_800D01C0(void);                                                                      // 0x800D01C0
-u8* Stitching_PathRing_GetPoint(u8* path, s32 index);                                                       // 0x8010C608
-s32 Mtx3ToAngles(f32* mat, f32* out);                                                        // 0x801449A4
+
 void fn_801458B0(f32* quat, f32* a, f32* b);                                                // 0x801458B0
-void fn_80146180(void* quat, const Vec3* axis, f32 angle);                                  // 0x80146180
+
 void fn_801B6F34(u8* p);                                                                    // 0x801B6F34
-void* MemAllocCounted(s32 n);                                                                   // 0x801D40E0
-void* fn_8032F028(void* mem, void* ctor, void* dtor, s32 size, s32 count);                  // 0x8032F028
-void operator_delete(void* p);                                                              // 0x801D426C
 
-f32 fn_800CA288(u8* v);                                                                     // 0x800CA288
-
-extern f32 lbl_80347290[];  // 0x80347290
-extern s32 lbl_803472A0[];  // 0x803472A0
-extern f32 lbl_803472B0[];  // 0x803472B0
-extern f32 lbl_803472C0[];  // 0x803472C0
-extern f32 lbl_803472D0[];  // 0x803472D0
-extern f32 lbl_803472E0[];  // 0x803472E0
-extern u8 gScriptCtx[];   // 0x803C4298
 extern f32 lbl_805FDF18;    // 0x805FDF18
 extern f32 lbl_805FE308;    // 0x805FE308
 extern f32 lbl_805FE320;    // 0x805FE320
 extern f32 lbl_805FE328;    // 0x805FE328
 
-extern f32 lbl_805FE4B8;    // 0x805FE4B8
-extern f32 lbl_805FE4F0;    // 0x805FE4F0
-extern f32 lbl_805FE4F4;    // 0x805FE4F4
-extern f32 lbl_805FE4F8;    // 0x805FE4F8
-extern f32 lbl_805FE4FC;    // 0x805FE4FC
-extern f32 lbl_805FE558;    // 0x805FE558
-extern f32 lbl_805FE574;    // 0x805FE574
-extern f32 lbl_805FE578;    // 0x805FE578
-extern f32 lbl_805FE57C;    // 0x805FE57C
-extern f32 lbl_805FE580;    // 0x805FE580
-extern f32 lbl_805FE594;    // 0x805FE594
-extern f32 lbl_805FE598;    // 0x805FE598
 }
-
-static const u32 kHashStaplingGunA = 0x9B50E644u;  // "stapling_gunA"
 
 // Sqrt that returns zero (the constant) for non-positive input, as the original frsqrte path does.
 static inline f32 SqrtGuard(f32 v) {
@@ -323,232 +250,6 @@ void MysticBrewProjectile_UpdateMove(u8* p, u8* a, u8* out, f32 dt) {
 
 }  // extern "C"
 
-// Allocates a 0x18-byte path node, initialises it, copies the point into +0xC and queues it on
-// the ring buffer at ctx+0x464.
-static void QueuePathNode(u8* ctx, u8* rec) {
-    u8* node = (u8*)MemAllocCounted(0x18);
-    if (node != NULL) fn_800CAAC4(node);  // constructor; returns node
-    Vec3Copy((Vec3*)(node + 0xC), (Vec3*)rec);
-    Stitching_PathRing_PushFront(ctx + 0x464, (s32)node);
-}
-
 extern "C" {
-
-// 0x800CA290
-// Builds the smoothed path node list for the character: collects the points around the path
-// position (arg1) plus the character's own points (+0x2E0), orders them with the two sorters, then
-// walks the result, cutting every segment whose length/offset limits fail, and queues a node for
-// every kind-2 point and its kind-3 neighbours (+-2) on the ring buffer at +0x464.
-void Stitching_Tile_BuildPathNodes(u8* arg0, u8* arg1) {
-    Vec3 euler;
-    f32 mat[12];
-    f32 scaleSp;
-    f32 divSp;
-    u8 delta[0x14];
-    u8 halved[0x14];
-    u8 seg[0x14];
-    f32 minLen = lbl_805FE4F0;
-
-    fn_80052638();
-    TrackPiece_GetEntryMatrix(mat, arg0);
-    Mtx3ToAngles(mat, &euler.x);
-    s32 nExtra = *(s32*)(arg0 + 0x394);
-    s32 yaw = (s32)Vec3GetY(&euler);
-    s32 nBase = *(s32*)(fn_800C9244(arg0) + 0x24);
-    s32 total = nBase + nExtra * 6 + 0xA;
-    s32 pathCount = Stitching_PathRing_Count(arg1);
-    s32 lastIdx = 0;
-
-    if (nExtra == 0) return;
-
-    Vec3* tmp = (Vec3*)fn_8032F028(MemAllocSmall(nBase * 0xC + 0x10), NULL, NULL, 0xC, nBase);
-    s32 baseM1 = nBase - 1;
-    u8* dst = (u8*)tmp;
-    s32 k = 0;
-    s32 src = pathCount - baseM1;
-    for (; k < baseM1; k++) {
-        lastIdx = src;
-        Vec3Copy((Vec3*)dst, (Vec3*)Stitching_PathRing_GetPoint(arg1, src));
-        src++;
-        dst += 0xC;
-    }
-    Vec3* tail = (Vec3*)((u8*)tmp + k * 0xC);
-    Vec3Copy(tail, (Vec3*)(Stitching_PathRing_GetPoint(arg1, lastIdx) + 0xC));
-    Vec3SetY(tail, lbl_805FE4B8);
-    ScalarSet(&scaleSp, *(f32*)(Stitching_PathRing_GetPoint(arg1, lastIdx) + 0x18));
-    Vec3ScaleBy(tail, &scaleSp);
-    Vec3AddTo(tail, (Vec3*)Stitching_PathRing_GetPoint(arg1, lastIdx));
-    Vec3SetY(tail, lbl_805FE4B8);
-
-    s32 kept = 0;
-    u8** arr = (u8**)MemAllocSmall(total * sizeof(u8*));
-    s32 limit = nBase + nExtra;
-    s32 baseOff = 0;
-    s32 extraOff = 0;
-    for (s32 n = 0; n < total; n++) {
-        u8* rec = (u8*)MemAllocCounted(0x14);
-        if (rec != NULL) fn_800CA8F0(rec);  // constructor; returns rec
-        arr[n] = rec;
-        if (n < limit) {
-            if (n < nBase) {
-                fn_800CA900(arr[n], (u8*)tmp + baseOff);
-                baseOff += 0xC;
-                kept++;
-                *(s32*)(arr[n] + 0xC) = 1;
-            } else {
-                fn_800CA900(arr[n], arg0 + extraOff + 0x2E0);
-                extraOff += 0xC;
-                kept++;
-                *(s32*)(arr[n] + 0xC) = 2;
-            }
-        } else {
-            fn_800CA91C(arr[n], lbl_805FE4F4);
-            fn_800CA924(arr[n], lbl_805FE4F4);
-        }
-        fn_800CA92C(arr[n], lbl_805FE4B8);
-    }
-    if (tmp != NULL) MemFreeSmall((u8*)tmp - 0x10);
-
-    if (fn_800CA934(yaw) == 0) {
-        Stitching_SortPointsByKey0(arr, kept);
-        if (fn_800CD59C(arg0) != 0) Stitching_SortPointsByKey8(arr, kept >> 1);
-    } else if (fn_800CA934(yaw) == 1) {
-        Stitching_SortPointsByKey8(arr, kept);
-        if (fn_800CD59C(arg0) != 0) Stitching_SortPointsByKey0(arr, kept >> 1);
-    }
-
-    f32 maxLen = lbl_805FE4FC;
-    s32 pass = 0;
-    while (kept < total) {
-        u8** from = arr;
-        u8** to = arr + kept;
-        s32 moved = 0;
-        s32 tries = 0;
-        while (moved < kept - 1) {
-            if (kept + moved >= total) break;
-            if (tries >= total) break;
-            if (pass <= 0 || *(s32*)(from[0] + 0xC) == 3 || *(s32*)(from[1] + 0xC) == 3) {
-                StitchingVec_Add(delta, from[0], from[1]);
-                ScalarSet(&divSp, lbl_805FE4F8);
-                StitchingVec_Div(halved, delta, (u8*)&divSp);
-                fn_800CA98C(delta, halved);
-                StitchingVec_Sub(seg, from[0], delta);
-                if (!(StitchingVec_Length(seg) < minLen) && !(fn_800C9FB8(delta) > maxLen) &&
-                    !(fn_800CA288(delta) > maxLen)) {
-                    fn_800CA98C(to[0], delta);
-                    from++;
-                    to++;
-                    moved++;
-                }
-            }
-            tries++;
-        }
-        kept += moved;
-        pass++;
-        if (fn_800CA934(yaw) == 0) {
-            Stitching_SortPointsByKey0(arr, kept);
-            if (fn_800CD59C(arg0) != 0) Stitching_SortPointsByKey8(arr, kept >> 1);
-        } else {
-            Stitching_SortPointsByKey8(arr, kept);
-            if (fn_800CD59C(arg0) != 0) Stitching_SortPointsByKey0(arr, kept >> 1);
-        }
-        if (moved == 0) break;
-    }
-
-    for (s32 n = 0; n < total; n++) {
-        if (*(s32*)(arr[n] + 0xC) == 2) {
-            if (n - 2 >= 0 && *(s32*)(arr[n - 2] + 0xC) == 3) {
-                *(s32*)(arr[n - 2] + 0xC) = 4;
-                QueuePathNode(arg0, arr[n - 2]);
-            }
-            if (n - 1 >= 0 && *(s32*)(arr[n - 1] + 0xC) == 3) {
-                *(s32*)(arr[n - 1] + 0xC) = 4;
-                QueuePathNode(arg0, arr[n - 1]);
-            }
-            *(s32*)(arr[n] + 0xC) = 4;
-            QueuePathNode(arg0, arr[n]);
-            if (n + 1 < total && *(s32*)(arr[n + 1] + 0xC) == 3) {
-                *(s32*)(arr[n + 1] + 0xC) = 4;
-                QueuePathNode(arg0, arr[n + 1]);
-            }
-            if (n + 2 < total && *(s32*)(arr[n + 2] + 0xC) == 3) {
-                *(s32*)(arr[n + 2] + 0xC) = 4;
-                QueuePathNode(arg0, arr[n + 2]);
-            }
-        }
-    }
-    for (s32 n = 0; n < total; n++) operator_delete(arr[n]);
-    operator_delete(arr);
-}
-
-// 0x800CE7E8
-// Resets the throw state: sends the two script events, clears the clutter state, picks the random
-// spin (+0x94) and launch (+0x98) values from the per-scene tables, positions the camera target and
-// stores the resulting position and orientation in the entry returned by Stitching_FindCamera.
-void Stitching_ResetGame(u8* p) {
-    f32 pos[3];
-    f32 off[3];
-    f32 quat[4];
-    f32 axis[3];
-
-    EventSendTo(gEventMgr, kHashStaplingGunA, NULL, 0x9B51AA64u, 0, 0);
-    Stitching_TileGrid_Clear((s32*)(p + 0xA8));
-    Stitching_Aim_Shutdown(*(u8**)(p + 0xA4));
-    (*(VFn0*)(*(u8**)(p + 0x30F4) + 0x10))(p + 0x3020);
-    (*(VFn0*)(*(u8**)(p + 0x3008) + 0x10))(p + 0x2FFC);
-    Stitching_Objects_Clear(p + 0xF4);
-    Stitching_FindCamera();
-    fn_800D01C0();
-    EventSendTo(gEventMgr, 0xD9D1E8B2u, NULL, 0x9B51AA64u, 0, 0);
-    World_ClearEntryFlag0();
-    Stitching_SetupZone(p);
-    *(f32*)(p + 0xA0) = lbl_805FE558;
-    *(f32*)(p + 0x9C) = lbl_805FE558;
-    // Experiment_GetGrade ignores its argument (returns a global scene index).
-    if (lbl_803472A0[Experiment_GetGrade(NULL)] != 0) {
-        *(u8*)(p + 0x90) = 1;
-        f32 hi = lbl_803472C0[Experiment_GetGrade(NULL)];
-        f32 lo = lbl_803472B0[Experiment_GetGrade(NULL)];
-        *(f32*)(p + 0x94) = lbl_805FE578 * (lo + (hi - lo) * (lbl_805FE574 * (f32)RandomU32()));
-        if (RandomU32() & 1) *(f32*)(p + 0x94) = *(f32*)(p + 0x94) * lbl_805FE57C;
-        f32 hi2 = lbl_803472E0[Experiment_GetGrade(NULL)];
-        f32 lo2 = lbl_803472D0[Experiment_GetGrade(NULL)];
-        *(f32*)(p + 0x98) = lo2 + (hi2 - lo2) * (lbl_805FE574 * (f32)RandomU32());
-    } else {
-        *(u8*)(p + 0x90) = 0;
-        *(f32*)(p + 0x98) = lbl_805FE580;
-    }
-    (*(VFnF1*)(*(u8**)(p + 0x30F4) + 0x1C))(p + 0x3020, lbl_805FE558 * lbl_80347290[Experiment_GetGrade(NULL)]);
-    pos[0] = lbl_805FE558;
-    pos[1] = lbl_805FE594;
-    pos[2] = lbl_805FE558;
-    ClipRingPoint(off, p + 0x3020);
-    pos[0] = pos[0] + off[0];
-    pos[1] = pos[1] + off[1];
-    pos[2] = pos[2] + off[2];
-    u8* camObj = *(u8**)(gScriptCtx + 4);
-    (*(VFn2*)(*(u8**)camObj + 0x2C))(camObj, (u8*)pos, (u8*)off);
-    camObj = *(u8**)(gScriptCtx + 4);
-    (*(VFn1*)(*(u8**)camObj + 0x1C))(camObj, (u8*)pos);
-    u8* other = *(u8**)(gScriptCtx + 8);
-    (*(VFnF1*)(*(u8**)other + 0x98))(other, lbl_805FE558);
-    Stitching_Flicker_Update(p + 0x90, lbl_805FE558);
-    u8* entry = (u8*)Stitching_FindCamera();
-    quat[2] = lbl_805FE558;
-    quat[1] = lbl_805FE558;
-    quat[0] = lbl_805FE558;
-    quat[3] = lbl_805FE598;
-    axis[2] = lbl_805FE558;
-    axis[0] = lbl_805FE558;
-    axis[1] = lbl_805FE598;
-    fn_80146180(quat, (const Vec3*)axis, *(f32*)(p + 0xA0));
-    *(f32*)(entry + 0x58) = pos[0];
-    *(f32*)(entry + 0x5C) = pos[1];
-    *(f32*)(entry + 0x60) = pos[2];
-    *(f32*)(entry + 0x64) = quat[0];
-    *(f32*)(entry + 0x68) = quat[1];
-    *(f32*)(entry + 0x6C) = quat[2];
-    *(f32*)(entry + 0x70) = quat[3];
-}
 
 }  // extern "C"

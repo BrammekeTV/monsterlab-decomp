@@ -1055,3 +1055,107 @@ void ReactorLeak_UpdateStickTimers(u8* p, f32 dt) {
     }
 }
 }
+
+#include <stddef.h>
+
+extern "C" {
+extern f32 lbl_805FDB78;   // 0x805FDB78
+}
+
+// sqrt that returns 0 for non-positive input (the original guards frsqrte the same way).
+static inline f32 SqrtGuard(f32 v) {
+    return v <= 0.0f ? 0.0f : sqrtf(v);
+}
+
+extern "C" {
+// 0x800964AC
+// Returns the live candidate (slot list at +0x9C, count at +0x1B4) whose direction from ReactorFastener_GetLocatorPos is
+// closest to straight up (smallest angle); skips +0x1D8 and, when mode != 0, +0x1DC.
+u8* ReactorLeak_FindTopFastener(u8* p, s32 mode) {
+    f32 zero = lbl_805FDB28;
+    f32 one = lbl_805FDB64;
+    f32 upX = zero;
+    f32 upY = one;
+    f32 best = lbl_805FDB78;
+    u8* found = NULL;
+    for (s32 i = 0; i < *(s32*)(p + 0x1B4); i++) {
+        u8* cand = *(u8**)(p + i * 4 + 0x9C);
+        s32 ok = 0;
+        if (*(u8*)(cand + 0x26E) != 0 && *(u8*)(cand + 0x26C) > 0 && cand != *(u8**)(p + 0x1D8)) {
+            ok = 1;
+        }
+        if (mode != 0 && cand == *(u8**)(p + 0x1DC)) ok = 0;
+        if (ok != 0) {
+            f32 v[3];
+            ReactorFastener_GetLocatorPos((u8*)v, cand);
+            f32 dot = v[2] * upX + (v[0] * upX + v[1] * upY);
+            f32 lenA = SqrtGuard(v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]));
+            f32 sq = upX * upX;
+            f32 lenB = SqrtGuard(sq + (sq + upY * upY));
+            f32 prod = lenA * lenB;
+            f32 ang;
+            if (prod <= zero) {
+                ang = zero;
+            } else {
+                f32 c = dot / prod;
+                if (c < lbl_805FDB38) c = lbl_805FDB38;
+                else if (c > one) c = one;
+                ang = lbl_805FDB84 * (f32)fn_8033F1F4((f64)c);
+            }
+            if (ang < best) {
+                found = cand;
+                best = ang;
+            }
+        }
+    }
+    return found;
+}
+
+// 0x800995AC
+// Sets the target object (+0x268) and, if non-null, caches its rotation (+0x278..+0x284), the
+// angle between its up vector and the world Y axis (+0x294, scaled by 2/pi) and the rotation
+// axis (+0x288..+0x290, the normalized cross product). Clears the timer +0x270.
+void ReactorHeart_SetTargetLeak(u8* arg0, u8* arg1) {
+    *(u8**)(arg0 + 0x268) = arg1;
+    if (arg1 != NULL) {
+        u8* o = *(u8**)(arg0 + 0x4);
+        *(f32*)(arg0 + 0x278) = *(f32*)(o + 0xC);
+        *(f32*)(arg0 + 0x27C) = *(f32*)(o + 0x10);
+        *(f32*)(arg0 + 0x280) = *(f32*)(o + 0x14);
+        *(f32*)(arg0 + 0x284) = *(f32*)(o + 0x18);
+        f32 v[3];
+        ReactorFastener_GetLocatorPos((u8*)v, arg1);
+        const f32 up[3] = {0.0f, 1.0f, 0.0f};
+        f32 refLen2 = 0.0f * 0.0f + (0.0f * 0.0f + (1.0f * 1.0f));
+        f32 dot = (0.0f * v[2]) + ((0.0f * v[0]) + (1.0f * v[1]));
+        f32 refLen = 0.0f;
+        if (!(refLen2 <= 0.0f)) refLen = (f32)sqrt((f64)refLen2);   // original: frsqrte, 2 Newton steps
+        f32 vLen2 = v[2] * v[2] + (v[0] * v[0] + v[1] * v[1]);
+        f32 vLen = 0.0f;
+        if (!(vLen2 <= 0.0f)) vLen = (f32)sqrt((f64)vLen2);
+        f32 denom = refLen * vLen;
+        f32 angle = 0.0f;
+        if (!(denom <= 0.0f)) {
+            f32 c = dot / denom;
+            if (!(c < -1.0f)) c = c > 1.0f ? 1.0f : c; else c = -1.0f;
+            angle = 0.63661975f * (f32)fn_8033F1F4((f64)c);
+        }
+        *(f32*)(arg0 + 0x294) = angle;
+        f32 cx = up[1] * v[2] - up[2] * v[1];
+        f32 cy = up[2] * v[0] - up[0] * v[2];
+        f32 cz = up[0] * v[1] - up[1] * v[0];
+        f32 n2 = cz * cz + (cx * cx + cy * cy);
+        f32 n[3] = {0.0f, 0.0f, 0.0f};
+        if (n2 != 0.0f) {
+            f32 inv = (f32)(1.0 / sqrt((f64)n2));   // original: frsqrte, 2 Newton steps
+            n[0] = cx * inv;
+            n[1] = cy * inv;
+            n[2] = cz * inv;
+        }
+        *(f32*)(arg0 + 0x288) = n[0];
+        *(f32*)(arg0 + 0x28C) = n[1];
+        *(f32*)(arg0 + 0x290) = n[2];
+    }
+    *(f32*)(arg0 + 0x270) = 0.0f;
+}
+}

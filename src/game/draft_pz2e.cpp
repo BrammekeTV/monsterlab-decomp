@@ -9,7 +9,7 @@ extern "C" {
 
 // C++ linkage, defined in small_8015.cpp / small_8019.cpp.
 void ShadowDepthWrite_Disable(void);                                           // 0x80154358
-void   fn_8015A2E8(u8* p, u32 unused4, u32 flush);                  // 0x8015A2E8
+
 void*  UIRfFont_Init(void* p, const char* name);                                      // 0x801970D4
 
 extern "C" {
@@ -17,10 +17,7 @@ extern "C" {
 u32    StringHash(const char* s);                                   // 0x801EB704
 
 void   ShadowDepthWrite_Enable(void);                                           // 0x80154318
-u8*    fn_8015A210(u8* p, s32 a, s32* out, s32 b);                  // 0x8015A210
-s32    fn_8015DE74(RendVideo* v, s32* a, s32* b, s32* c);   // 0x8015DE74
-void   TextureCopyJob_CopySlice(void* v, u8* a, s32 b);                     // 0x8015DE90
-void   YuyvRowToRgb(RendVideo* v, u8* a, u8* b, s32 c, s32 d);       // 0x8015DF1C
+
 void   UILogDebugf(const char* fmt, ...);                           // 0x8018D2B8 (debug log)
 void*  UIEngineAlloc(s32 size, const char* file, void* tag, s32 line);   // 0x8018D428 (alloc)
 void   UIFree(void* p);                                        // 0x8018D4CC (free)
@@ -42,7 +39,6 @@ extern u8 gGXCopyFilter;             // 0x805F9212 (copy filter value)
 extern s32 lbl_805F9398;            // 0x805F9398
 extern s32 lbl_805F939C;            // 0x805F939C
 
-extern u8 lbl_805F98B0;             // 0x805F98B0
 extern u8 gGXShadowFlags;             // 0x805FB50C (GX shadow flags byte)
 
 extern void* lbl_805FB964;          // 0x805FB964
@@ -52,19 +48,6 @@ extern f32 lbl_805FB99C;            // 0x805FB99C
 extern f32 lbl_805FB9A0;            // 0x805FB9A0
 extern s32 lbl_805FB9A8;            // 0x805FB9A8
 extern s32 lbl_805FB9EC;            // 0x805FB9EC
-extern u8 lbl_805FBA38;             // 0x805FBA38
-extern u8* lbl_805FBA3C;            // 0x805FBA3C
-extern s32 (*lbl_805FBA40)(void);   // 0x805FBA40
-extern s32 (*lbl_805FBA44)(void);   // 0x805FBA44
-extern s32 (*lbl_805FBA48)(void);   // 0x805FBA48
-extern s32 (*lbl_805FBA4C)(void);   // 0x805FBA4C
-extern s32 lbl_805FBA50;            // 0x805FBA50
-extern s32 lbl_805FBA54;            // 0x805FBA54
-extern u8* lbl_805FBA58;            // 0x805FBA58
-extern s32 lbl_805FBA5C;            // 0x805FBA5C
-extern s32 lbl_805FBA60;            // 0x805FBA60
-extern s32 lbl_805FBA64;            // 0x805FBA64
-extern s32 lbl_805FBA68;            // 0x805FBA68
 
 extern s32 lbl_805FBB64;            // 0x805FBB64
 extern s32 lbl_805FBB68;            // 0x805FBB68
@@ -205,63 +188,6 @@ void fn_801C3A64(u8* arg0) {
     GXWGFifo._u8  = 0x61;
     GXWGFifo._u32 = 0x80000005u;
     ShadowDepthWrite_Enable();
-}
-
-// 0x801FBE68
-// Incremental texture-copy job (state lbl_805FBA38): on the first step runs the optional
-// callbacks and sets up the copy (fn_8015DE74 / fn_8015A210 / TextureCopyJob_CopySlice), then copies one slice
-// of the rows per call (slice lbl_805FBA54 of lbl_805FBA50) with YuyvRowToRgb, and on the last
-// slice finishes (fn_8015A2E8) and clears the job. A callback returning 0 aborts the step.
-void TextureCopyJob_Step(void) {
-    if (lbl_805FBA38 == 0) {
-        return;
-    }
-    if (lbl_805FBA54 == 0) {
-        if (lbl_805FBA40 != NULL && lbl_805FBA40() == 0) {
-            return;
-        }
-        u8* tex = lbl_805FBA3C + 4;
-        u8 fmt = *(u8*)(tex + 0x9);
-        lbl_805FBA60 = fmt;
-        s32 sp8 = 0;
-        fn_8015DE74(&gVideo, &sp8, &lbl_805FBA64, &lbl_805FBA68);
-        lbl_805FBA58 = fn_8015A210(tex, 0, &lbl_805FBA5C, 0);
-        TextureCopyJob_CopySlice(&gVideo, lbl_805FBA58, (u16)lbl_805FBA5C);
-        if (lbl_805FBA44 != NULL && lbl_805FBA44() == 0) {
-            return;
-        }
-    }
-    s32 row = 0;
-    s32 end = lbl_805FBA68;
-    if (lbl_805FBA50 > 0) {
-        if (lbl_805FBA54 == 0) {
-            end = 0;
-        } else if (lbl_805FBA50 > 1) {
-            s32 per = end / lbl_805FBA50;
-            row = per * (lbl_805FBA54 - 1);
-            if (lbl_805FBA54 != lbl_805FBA50) {
-                end = per * lbl_805FBA54;
-            }
-        }
-    }
-    while (row < end) {
-        u8* p = lbl_805FBA58 + row * lbl_805FBA5C;
-        YuyvRowToRgb(&gVideo, p, p, lbl_805FBA64, lbl_805FBA60);
-        row++;
-    }
-    if (lbl_805FBA48 != NULL && lbl_805FBA48() == 0) {
-        return;
-    }
-    if (lbl_805FBA54 == lbl_805FBA50) {
-        lbl_805F98B0 = 1;
-        lbl_805FBA38 = 0;
-        fn_8015A2E8(lbl_805FBA3C + 4, 0, 1);
-        if (lbl_805FBA4C != NULL && lbl_805FBA4C() == 0) {
-            return;
-        }
-        lbl_805FBA3C = NULL;
-    }
-    lbl_805FBA54 = lbl_805FBA54 + 1;
 }
 
 // 0x801D0C04

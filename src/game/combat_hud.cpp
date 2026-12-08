@@ -1706,3 +1706,39 @@ void DebugCombatOMaticOptionsMenu(u8* p) {
     lbl_805FB088 = o;
 }
 }
+
+extern "C" {
+extern u8 lbl_805FB070[];          // 0x805FB070
+}
+
+extern "C" {
+// 0x800436A0
+// Battle callback: toggles lbl_805FB070[side], sets the fighter's owner from lbl_803C51D8
+// (entry side*2+1 when set, side*2 when cleared), points the +0xA54 entry at the matching pointer
+// table and flags every effect record of kind 2.
+void CombatOMatic_ToggleSideOwner(u8* arg0) {
+    u8* rec = *(u8**)(arg0 + 0xD4);
+    s32 side = *(s32*)(rec + 0x4);
+    u8* fighter = *(u8**)(gBattle + side * 4 + 0xA00);
+    lbl_805FB070[side] = (lbl_805FB070[side] == 0);
+    side = *(s32*)(rec + 0x4);
+    if (lbl_805FB070[side] != 0) {
+        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2 + 1]);
+        *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
+        s32 s = *(s32*)(rec + 0x4);
+        *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB080[s];
+    } else {
+        FighterStatsSetOwner(fighter + 0x20, (u32)((s32*)lbl_803C51D8)[side * 2]);
+        *(s32*)(gBattle + *(s32*)(rec + 0x4) * 4 + 0xA54) = 0;
+        s32 s = *(s32*)(rec + 0x4);
+        *(u8**)(gBattle + s * 4 + 0xA54) = lbl_805FB078[s];
+    }
+    s32 count = *(s32*)(gBattle + 0xA30);
+    for (s32 i = 0; i < count; i++) {
+        u8* e;
+        if (i >= *(s32*)(gBattle + 0xA30)) e = NULL;
+        else e = *(u8**)(gBattle + i * 4 + 0xA1C);
+        if (*(s32*)(e + 0x8) == 2) *(u8*)(e + 0xC) = 1;
+    }
+}
+}

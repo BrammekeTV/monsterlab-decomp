@@ -5957,3 +5957,17 @@ s32 Zone_HasRecord(u8* arg0, u8* arg1) {
     return found;
 }
 }
+
+extern "C" u8* fn_801DFF3C(u8*, u32, s32);
+
+extern "C" s32 fn_801DFF54(u8*, u32);
+
+// 0x80106C9C
+void Level_SetInt(u32 a3, s32 a4) {  // lint:ok callers ignore the result of fn_801DFF3C
+    fn_801DFF3C(gGame + 0x6C8, (s32)a3, a4);
+}
+
+// 0x80106CB4
+s32 Level_GetInt(u32 a3) {
+    return fn_801DFF54(gGame + 0x6C8, (s32)a3);
+}

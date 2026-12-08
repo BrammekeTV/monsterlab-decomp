@@ -2463,3 +2463,288 @@ void SaveMonster(void) {
     *(u8**)(gSaveSystem + 0x114) = mon;
 }
 }
+
+extern "C" {
+void PortModPartEnsureRow(s32 def);   // src/port/port_modpatch.cpp
+
+PartInstance* PartInventoryAlloc(u8* inv);                      // 0x80219AE8
+
+void PartSetDef(PartInstance* p, s32 def);                      // 0x8021D43C
+
+void PartSetDefect(PartInstance* p, s32 d);                     // 0x8021DA80
+
+void PartSetEnhancement(PartInstance* p, s32 e);                // 0x8021DA88
+
+void PartSetQuality(PartInstance* p, s32 q);                    // 0x8021DA40
+
+void PartSetTier(PartInstance* p, u8 tier);                     // 0x8021DA68
+
+void PartSetHealth(PartInstance* p, s32 hp);                    // 0x8021D8EC
+
+void MonsterSetNameChars(u8* m, const u16* chars, u16 len);     // 0x8021C898
+
+void SaveSetQuestRecord(u8* s, s32 q, const u8* r);             // 0x80222FB4
+
+void SaveSetQuestRewards(u8* s, const u8* in);                  // 0x8022309C
+
+void SaveSetNextQuestLocation(u8* s, s32 text);                 // 0x80226C34
+
+void SaveSetQuestDescription(u8* s, s32 text);                  // 0x80226C1C
+
+void SaveRecordBestTime(u8* s, s32 i, u32 t);
+
+void SaveRecordBestScore(u8* s, s32 i, u32 score);              // 0x80225C5C
+
+void SaveCountLimbsLost(u8* s, s32 n);                          // 0x8022A3D8
+
+void SaveCountLimbsBroken(u8* s, s32 n);
+
+void SaveCountBlocks(u8* s, s32 n);
+
+void SaveCountDodges(u8* s, s32 n);
+
+void SaveCountBattleResult(u8* s, s32 n);                       // 0x8022B8A8
+
+void fn_80227C20(u8* s, s32 idx, s32 amount);                   // 0x80227C20
+
+void fn_802280D0(u8* s, s32 amount);                            // 0x802280D0
+
+void SaveCountFieldRepairs(u8* s, s32 a1);                                // 0x80228AFC
+
+void SaveCountFullFieldRepairs(u8* s, s32 n);                                 // 0x80229030
+
+void SaveRestoreActiveQuest(u8* s, s32 a, s32 b);                          // 0x8022299C
+
+void SaveSetJournalMessage(u8* s, s32 a, s32 b, u8* rec);           // 0x80222744
+
+void SaveCountMerchantTrades(u8* s, s32 n);                                 // 0x8022C7F0
+
+void fn_8022CD54(u8* s, s32 idx, u32 value);                    // 0x8022CD54
+
+void fn_8022D460(u8* s, s32 idx, s32 value);                    // 0x8022D460
+
+void fn_8022D94C(u8* s, s32 amount);                            // 0x8022D94C
+
+void fn_8022E3D8(u8* save, u8* name);                         // 0x8022E3D8
+}
+
+typedef void (*MonsterSetPartFn)(u8* m, s32 slot, void* part);
+
+extern "C" {
+void fn_8022C2BC(u8* s, s32 amount);  // 0x8022C2BC
+}
+
+#define SAVE_SLOT_CTOR ((void (*)(void))SaveSnapshot_Init)
+
+extern "C" {
+void ConversationHud_Tick(void* w);                       // 0x800D81AC
+
+void* fn_80123364(u8* p, s32 del);               // 0x80123364
+
+void fn_8032F358(void* obj, void* cb);           // 0x8032F358
+
+extern const char lbl_805F8FD8[];
+
+extern "C" void PortModGrantLoaded(void);   // src/port/port_modgrant.cpp
+
+void SaveRestoreFromSnapshot(u8* snap);  // 0x8022EDD8
+}
+
+extern "C" {
+// 0x8012375C
+// Returns whether a save file exists and its first slot is flagged in use (reads the save into a local buffer).
+u32 SaveManager_CanLoadGame(void) {
+    u8 buf[0x31C0];
+    u8 flag;
+    if (SaveFileExists(gSaveDirString, gSaveDirString) == 0 || gSaveErrorFlag != 0) {
+        return 0;
+    }
+    __construct_array(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
+    SaveGameRead(lbl_805F8FD8, buf, 0x31C0);
+    flag = buf[0xE00];
+    __destroy_arr(buf + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
+    return (s8)flag != 0;
+}
+
+// 0x80123868
+// Scans the save file's four slots for the first unused one; stores its index in gSaveCurrentSlot.
+s32 SaveManager_SelectFirstEmptySlot(void) {
+    u8 buf[0x31C0];
+    u8* p;
+    s32 i;
+    if (SaveFileExists(gSaveDirString, gSaveDirString) == 0) {
+        gSaveCurrentSlot = 0;
+        return 1;
+    }
+    __construct_array(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
+    SaveGameRead(lbl_805F8FD8, buf, 0x31C0);
+    p = buf;
+    for (i = 0; i < 4; i++) {
+        if ((s8)p[0xE00] == 0) {
+            gSaveCurrentSlot = i;
+            __destroy_arr(buf + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
+            return 1;
+        }
+        p += 0x988;
+    }
+    __destroy_arr(buf + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
+    return 0;
+}
+
+// 0x80123C94
+// Loads the save file into a local buffer and copies the current slot's data into the game state.
+void SaveManager_LoadData(void) {
+    u8 buf[0x31C0];
+    s32 t;
+    if (gSaveErrorFlag != 0) return;
+    fn_80142870(0);
+    __construct_array(buf + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
+    SaveGameRead(lbl_805F8FD8, buf, 0x31C0);
+    SaveRestoreFromSnapshot(buf + 0xB98 + gSaveCurrentSlot * 0x988);
+    PortModGrantLoaded();   // PC port: parts that mods add
+    t = *(s32*)(gSaveSystem + 0x6A8);
+    if (t != 0) {
+        *(s32*)(gGame + 0xD5F0) = t;
+        ConversationHud_Tick(gGame + 0xD5F0);
+    }
+    fn_80142870(1);
+    __destroy_arr(buf + 0xB98, SAVE_SLOT_DTOR, 0x988, 4);
+}
+
+// 0x8012423C
+// Loads the save file into a freshly allocated temporary block (kept in lbl_805FB2D0).
+void SaveManager_LoadDataToTmp(void) {
+    u8* t;
+    if (gSaveErrorFlag != 0) return;
+    if (lbl_805FB2D0 != NULL) {
+        fn_8032F358(lbl_805FB2D0, (void*)fn_80123364);
+    }
+    t = (u8*)MemAllocCounted(0x31C0);
+    if (t != NULL) {
+        __construct_array(t + 0xB98, SAVE_SLOT_CTOR, SAVE_SLOT_DTOR, 0x988, 4);
+    }
+    lbl_805FB2D0 = t;
+    SaveGameRead(lbl_805F8FD8, t, 0x31C0);
+}
+
+// 0x8022EDD8
+// Rebuild the live save from a flat snapshot record: header ints, part-seen bytes, records,
+// quest state, counters, then the part inventory, the monsters, and the ingredient counts.
+void SaveRestoreFromSnapshot(u8* snap) {
+    u8* g = gSaveSystem;
+    SaveEndQuest(g, TRUE);
+    SaveReset(g);
+    LabInventoryReset(g + 0xA30);
+    *(s32*)(g + 0x10) = *(s32*)(snap + 0x20);
+    *(s32*)(g + 0x14) = *(s32*)(snap + 0x24);
+    *(s32*)(g + 0x18) = *(s32*)(snap + 0x28);
+    *(s32*)(g + 0x1C) = *(s32*)(snap + 0x2C);
+    for (s32 i = 0; i < 8; i++) *(s32*)(g + 0x20 + i * 4) = *(s32*)(snap + i * 4);
+    for (s32 i = 0; i < 0x9D; i++) gSaveSystem[0x40 + i] = snap[0x278 + i];
+    for (s32 i = 0; i < 10; i++) {
+        fn_8022D460(gSaveSystem, i, *(s32*)(snap + 0x318 + i * 4));
+        SaveRecordBestTime(gSaveSystem, i, *(u32*)(snap + 0x388 + i * 4));
+        fn_80227C20(gSaveSystem, i, snap[0x3B0 + i]);
+    }
+    for (s32 i = 0; i < 6; i++) SaveRecordBestScore(gSaveSystem, i, *(u32*)(snap + 0x340 + i * 4));
+    for (s32 i = 0; i < 12; i++) fn_8022CD54(gSaveSystem, i, *(u32*)(snap + 0x358 + i * 4));
+
+    g = gSaveSystem;
+    for (s32 i = 0; i < 4; i++) *(s32*)(g + 0xF0 + i * 4) = *(s32*)(snap + 0x40 + i * 4);
+    for (s32 i = 0; i < 4; i++) *(s32*)(g + 0xE0 + i * 4) = *(s32*)(snap + 0x30 + i * 4);
+    *(s32*)(gSaveSystem + 0x118) = *(s32*)(snap + 0x58);
+    *(s32*)(gSaveSystem + 0x11C) = *(s32*)(snap + 0x5C);
+    *(s32*)(gSaveSystem + 0x120) = *(s32*)(snap + 0x60);
+    *(u8*) (gSaveSystem + 0x124) = snap[0x315];
+    *(s32*)(gSaveSystem + 0x128) = *(s32*)(snap + 0x84);
+    *(s32*)(gSaveSystem + 0x12C) = *(s32*)(snap + 0x64);
+    *(s32*)(gSaveSystem + 0x8EC) = *(s32*)(snap + 0x68);
+    *(s32*)(gSaveSystem + 0x8F0) = *(s32*)(snap + 0x6C);
+    *(s32*)(gSaveSystem + 0x8F4) = *(s32*)(snap + 0x70);
+    *(s32*)(gSaveSystem + 0x8F8) = *(s32*)(snap + 0x74);
+    *(s32*)(gSaveSystem + 0x908) = *(s32*)(snap + 0x78);
+    *(s32*)(gSaveSystem + 0x90C) = *(s32*)(snap + 0x7C);
+    *(s32*)(gSaveSystem + 0x904) = *(s32*)(snap + 0x54);
+    *(s32*)(gSaveSystem + 0x900) = *(s32*)(snap + 0x50);
+
+    g = gSaveSystem;
+    s32 q = *(s32*)(snap + 0x88);
+    if (q != -1) SaveSetQuestRecord(g, q, snap + 0x90);
+    SaveSetQuestRecord(gSaveSystem, 0x16, snap + 0xA8);
+    SaveSetQuestRecord(gSaveSystem, 0x17, snap + 0xC0);
+    SaveSetQuestRecord(gSaveSystem, 0x18, snap + 0xD8);
+    SaveSetNextQuestLocation(gSaveSystem, *(u32*)(snap + 0xF0));
+    SaveSetQuestDescription(gSaveSystem, *(u32*)(snap + 0xF4));
+    for (s32 i = 0; i < 4; i++) {
+        for (s32 j = 0; j < 3; j++) SaveSetJournalMessage(gSaveSystem, i, j, (u8*)(snap + 0x178 + i * 0x3C + j * 0x14));
+    }
+    SaveSetQuestRewards(gSaveSystem, snap + 0xF8);
+    fn_8022E3D8((u8*)gSaveSystem, snap + 0x268);
+    fn_8022D94C(gSaveSystem, snap[0x3BA]);
+    SaveCountFieldRepairs(gSaveSystem, snap[0x3BB]);
+    SaveCountFullFieldRepairs(gSaveSystem, snap[0x3BC]);
+    SaveCountLimbsLost(gSaveSystem, snap[0x3BD]);
+    SaveCountLimbsBroken(gSaveSystem, snap[0x3BE]);
+    SaveCountBlocks(gSaveSystem, snap[0x3BF]);
+    SaveCountDodges(gSaveSystem, snap[0x3C0]);
+    SaveCountBattleResult(gSaveSystem, snap[0x3C1]);
+    fn_8022C2BC(gSaveSystem, snap[0x3C2]);
+    SaveCountMerchantTrades(gSaveSystem, snap[0x3C3]);
+    fn_802280D0(gSaveSystem, snap[0x3C4]);
+
+    // Lab part/monster section of the snapshot starts at +0x400.
+    u8* b = snap + 0x400;
+    g = gSaveSystem;
+    *(s32*)(g + 0x10DC) = *(s32*)(snap + 0x404);
+    *(s32*)(g + 0x10D8) = *(s32*)(snap + 0x400);
+    *(s32*)(g + 0x10E4) = *(s32*)(snap + 0x40C);
+    *(s32*)(g + 0x10E0) = *(s32*)(snap + 0x408);
+    for (s32 i = 0; i < *(s32*)(b + 0x14); i++) {
+        const u8* rec = b + i * 8;
+        s32 def = rec[0x1FE];
+        if (def == 0xFF) def = -1;
+        PortModPartEnsureRow(def);   // PC port: a row mods added (nothing for the game's own parts)
+        PartInstance* p = PartInventoryAlloc(gSaveSystem + 0xA30);
+        if (p != NULL) PartSetDef(p, def);
+        s32 enh = rec[0x201];
+        if (enh == 0xFF) enh = -1;
+        PartSetEnhancement(p, enh);
+        s32 dfc = rec[0x202];
+        if (dfc == 0xFF) dfc = -1;
+        PartSetDefect(p, dfc);
+        PartSetQuality(p, (s8)rec[0x1FF]);
+        PartSetTier(p, rec[0x200]);
+        PartSetHealth(p, *(s16*)(rec + 0x1FC));
+    }
+    *(s32*)(gSaveSystem + 0x10EC) = *(s32*)(b + 0x14);
+    for (s32 i = 0; i < *(s32*)(b + 0x10); i++) {
+        const u8* mr = b + i * 0x30;
+        u8* m = LabAllocMonster(gSaveSystem + 0xA30);
+        for (s32 k = 0; k < 5; k++) {
+            u8 pi = mr[0x46 + k];
+            if (pi != 0xFF) {
+                (*(MonsterSetPartFn*)(*(u8**)m + 0x14))(m, k, *(void**)(gSaveSystem + 0xA58 + pi * 4));
+            }
+        }
+        *(s32*)(m + 0x18) = *(const s32*)(mr + 0x1C);
+        *(s32*)(m + 0x1C) = *(const s32*)(mr + 0x20);
+        MonsterSetNameChars(m, (const u16*)(b + 0x24 + i * 0x30), *(const u16*)(mr + 0x44));
+    }
+    *(s32*)(gSaveSystem + 0x10E8) = *(s32*)(b + 0x10);
+    s32 sel = (s8)snap[0x314];
+    s32 monsters = *(s32*)(b + 0x10);
+    if (monsters > sel && sel > 0) {
+        *(s32*)(gSaveSystem + 0x114) = *(s32*)(gSaveSystem + 0xA30 + sel * 4);
+    } else if (monsters == 0) {
+        *(s32*)(gSaveSystem + 0x114) = 0;
+    } else {
+        *(s32*)(gSaveSystem + 0x114) = *(s32*)(gSaveSystem + 0xA30);
+    }
+    for (s32 i = 0; i < 0x69; i++) {
+        if (i < 0x2D) LabAddMaterial(gSaveSystem + 0xA30, i, 0, b[0x51C + i], FALSE);
+        else          LabAddMaterial(gSaveSystem + 0xA30, i - 0x2D, 1, b[0x51C + i], FALSE);
+    }
+    *(s32*)(gSaveSystem + 0x10F0) = *(s32*)(b + 0x18);
+    SaveRestoreActiveQuest(gSaveSystem, *(s32*)(snap + 0x80), *(s32*)(snap + 0x88));
+}
+}

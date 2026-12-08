@@ -16,16 +16,9 @@ void* memcpy(void* d, const void* s, size_t n);
 
 u8*   GetGlobalSettings(void);                                          // 0x801D2BF8
 void* HashTableFind(void* table, u32 hash);                             // 0x801DB32C
-s32   WorldGetPhase(void* world);                                       // 0x800D83A8
-void  WorldSendEvent(void* world, s32 id, int a, int b, int c);         // 0x800D87EC
 
 void* World_FindEntityType16(void);                                                // 0x800E60BC
 void* fn_801F06FC(void);                                                // 0x801F06FC
-void  GameFlowSignal(s32 id, s32 arg1, s32 arg2);                       // src/game/game_ui.cpp
-
-s32   PartGetCurrentHealth(u8* p);                      // 0x80214A28
-void  PartSetHealth(PartInstance* p, s32 hp);
-void  LimbStatusInit(u8** field, PartInstance** part);                  // 0x80214A58
 
 u8* XNonInventoryMonster_Construct(u8* arg0);                                             // 0x8020EAD4
 void  Opponent_InitPartSlots(u8* dst, u8* src);                                    // 0x8020EDF0
@@ -35,10 +28,6 @@ void  fn_80133698(void* world, s32 zone);                               // 0x801
 s32   ZoneLoadAsync(void* world, s32 zone, int a, void (*done)(void*, void*), s32 arg);   // 0x80132098
 void  CombatPartZone_MarkLoaded(void* a, void* b);                                    // 0x8003DB60
 s32   Entity_CompositeCharacterPart_CopyState(u8* obj, u8* other);                                    // 0x8004FCB4
-
-void* LimbSpawnForPart(void* part, s32 slot, s32 def, s32 flag, s32 a);      // 0x8003DDE8 (returns the part's entity id)
-void* LimbCreateSlot(u8* id, u8* part);                                // 0x8004FFB4
-void  CharacterSetLimb(u8* p, s32 idx, u8* elem);                          // 0x8004C718
 
 void  Entity_UnregisterOnDespawn(u8* p, s32 mode);   // 0x80062F58
 void  fn_801C4B90(u8* obj, f32* a, f32* b, s32 c, s32 d, u32 e);        // 0x801C4B90
@@ -54,7 +43,6 @@ void  LightRemoveFromWorld(u8* h);                                              
 void  LightDestroy(u8* h);                                               // 0x80063520
 
 extern u8   gWorldState[];          // 0x803E6D00
-extern u8   gGame[];                // 0x803B53A0
 
 extern u8   gScriptCtx[];         // 0x803C4298 (+4: camera object with vtable)
 extern u8   lbl_803C5240[];         // 0x803C5240
@@ -94,7 +82,6 @@ extern u8*  gEventTargetList;           // 0x805FB2E8
 extern "C++" struct StringTable* gStringTable;           // 0x805FB910
 }
 
-extern "C++" void  UpdateAllZoneEntities(void);                             // game_flow.cpp
 extern "C++" s32   gZoneResourceSize;   // 0x805FB94C
 
 extern "C++" s32   gSelectedPart;       // 0x805F8650
@@ -308,63 +295,6 @@ void fn_8004CEE8(void* arg) {
             if ((*(u32*)(rec + 0x1c) & 0x2000) && (*(u32*)(rec + 0x20) & 3) && ent != NULL)
                 (*(void (**)(u8*, void*))(*(u8**)ent + 0x18))(ent, arg);
         }
-    }
-}
-
-// 0x8004E060
-// Applies `delta` damage (negative = heal) to fighter `slot`'s part, creating its part instance
-// first if needed (phase 2 + heal), then signals when every limb part is dead.
-void CharacterRepairPart(u8* p, s32 slot, s32 delta) {
-    u8* tbl = *(u8**)(p + 0xc4c);
-    if (tbl == NULL) return;
-    s32 off = slot * 4;
-    u8** cur = *(u8***)(tbl + off);
-    if (WorldGetPhase(gGame + 0xD5F0) == 2 && delta < 0 && cur == NULL) {
-        u8* pa = p + off;
-        s32* part = *(s32**)(pa + 0x89c);
-        s32 kind = *part;
-        if (kind != -1) {
-            u8* r = (u8*)LimbSpawnForPart(part, slot, kind, 1, 0);
-            *(u8**)(pa + 0xc6c) = r;
-            if (r != NULL) {
-                if ((uintptr_t)r < 0x3e8) {   // cmplwi: a pointer is not a zone number (signed, every PC pointer was)
-                    *(u8**)(pa + 0xc6c) =
-                        *(u8**)(*(u8**)(*(u8**)gWorldState + 0x1a4) + ((s32)(intptr_t)r - 1) * gZoneResourceSize + 0x10c);
-                }
-                u8* q = (u8*)LimbCreateSlot((u8*)(*(u8**)(pa + 0xc6c)), (u8*)(*(u8**)(pa + 0x89c)));
-                if (q != NULL) {
-                    CharacterSetLimb(p, slot, (u8*)q);
-                    UpdateAllZoneEntities();
-                }
-            }
-        }
-        cur = *(u8***)(*(u8**)(p + 0xc4c) + off);
-    }
-    if (cur != NULL) {
-        s32 hp = PartGetCurrentHealth((u8*)(*(PartInstance**)(p + off + 0x89c))) - delta;
-        if (hp < 0) hp = 0;
-        u8* pa = p + off;
-        PartSetHealth(*(PartInstance**)(pa + 0x89c), hp);
-        PartInstance* part = *(PartInstance**)(pa + 0x89c);
-        *(PartInstance**)cur = part;
-        if (part != NULL) LimbStatusInit((u8**)((u8*)cur + 0x28), (PartInstance**)cur);
-    }
-    if (p == *(u8**)(gGame + 0xD614)) {
-        if (delta > 0) WorldSendEvent(gGame + 0xD5F0, 0x520CC75C, 0, 0, 0);
-        PartInstance* t = *(PartInstance**)(p + 0x8ac);
-        s32 allDead = 0;
-        if (t == NULL || PartGetCurrentHealth((u8*)t) <= 0) {
-            allDead = 1;
-        } else {
-            PartInstance* a = *(PartInstance**)(p + 0x89c);
-            PartInstance* b = *(PartInstance**)(p + 0x8a4);
-            PartInstance* c = *(PartInstance**)(p + 0x8a8);
-            PartInstance* d = *(PartInstance**)(p + 0x8a0);
-            if ((a == NULL || PartGetCurrentHealth((u8*)a) <= 0) && (b == NULL || PartGetCurrentHealth((u8*)b) <= 0) &&
-                (c == NULL || PartGetCurrentHealth((u8*)c) <= 0) && (d == NULL || PartGetCurrentHealth((u8*)d) <= 0))
-                allDead = 1;
-        }
-        if (allDead != 0 && WorldGetPhase(gGame + 0xD5F0) == 2) GameFlowSignal(0x06B0A31C, 0, 0);
     }
 }
 

@@ -3758,3 +3758,526 @@ void ScreenCapture_LoadImageSampler(u8* p, s32 idx, s32 arg) {
     }
 }
 }
+
+extern "C" {
+s32 Rend_EnableBlend(void);
+
+void Rend_SetTex0Filter(s32 a, s32 b);                                         // 0x8014950C
+
+void GX_ResendVertexDesc(void);                                                 // 0x80149594
+
+void fn_8015846C(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+                 u8 a11, u32 a12, u32 a13);                             // 0x8015846C
+
+void Rend_EnsureDisplayListRoom(s32 extra);                                            // 0x80158BC4
+
+void fn_80158C34(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+                 u32 a11, u32 a12);                                     // 0x80158C34
+
+void fn_80158C94(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+                 u32 a11, u32 a12, u32 a13);                            // 0x80158C94
+
+void fn_80158D58(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+                 u32 a11, u32 a12, u32 a13, u32 a14, u32 a15);          // 0x80158D58
+
+u32 fn_80158E64(s32 a3, s32 a4);                                        // 0x80158E64
+
+void fn_80158E88(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10,
+                 u32 a11, u32 a12, u32 a13);                            // 0x80158E88
+
+void fn_80158F04(u32 a3, s32 a4, s32* tbl, s32 a6);                     // 0x80158F04
+
+void fn_80158FBC(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8);       // 0x80158FBC
+
+void fn_80158FF4(u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11);  // 0x80158FF4
+
+void ScreenCapture_LoadImageSampler(u8* p, s32 a, s32 b);                                  // 0x80158228
+
+void ScreenCapture_BuildVertexGrid(u8* a, u8* b, u8** outBuf, u8** outSize, f32 f1, f32 f2);  // 0x80158530
+
+void fn_801584E8(u8* p, u32 idx);                                       // 0x801584E8
+
+void fn_80158870(u8* p, s32 a4, s32 unused5, s32 unused6, s32 unused7, s32 a8, s32 a9, s32 a10);  // 0x80158870
+
+u32 fn_80159058(void);                                                  // 0x80159058
+
+u32 fn_80159084(s32 a3, u8* a4);                                        // 0x80159084
+
+void GX_SendVertexDescOnce(void);                                                 // 0x801590A0
+
+void Rend_DrawIndexed(u32 a, u32 b, s32 c, u32 d, u8* e);                      // 0x80152D84
+
+void Image_SetupTexture(u8* p, u32 a, s32 mode);                               // 0x801578D8
+
+void Image_SetupTextureDoubleWidth(u8* p, u32 a, s32 mode);                               // 0x80157B28
+
+extern s32 lbl_80348938[6];             // 0x80348938
+
+extern u8 gRenderTargetTables[];               // 0x80401C30
+
+extern u8 gScreenGridPositions[];               // 0x80401C40
+
+extern u8 gScreenGridColors[];               // 0x80403740
+
+extern u8 lbl_8040AC50[];               // 0x8040AC50
+
+extern u8 lbl_8040ACB0[];               // 0x8040ACB0
+
+extern s32 lbl_805FB518;                // 0x805FB518
+
+extern f32 lbl_805FF1BC;                // 0x805FF1BC
+
+void  FontMeasureText(u8* a3, u16* text, s32 a5, u32 a6, f32* a7, f32* a8); // 0x801BA74C
+
+extern u16        gDecodedTextBuffer[];   // 0x80413C40 (decoded text buffer)
+
+void Vec3SetX(Vec3* v, f32 x);                           // 0x80058230
+
+void Vec3SetY(Vec3* v, f32 y);                           // 0x80058238
+
+void Vec3SetZero(Vec3* out);                             // 0x800531A8
+
+void fn_800446BC(void* cam, s32 v);                      // 0x800446BC
+
+void fn_80121434(u8* v, f32 a, f32 b);                   // 0x80121434 (vertex u/v)
+
+void fn_8012145C(u8* v, f32 x, f32 y, f32 z);            // 0x8012145C (vertex position)
+
+void Rend_SetModelMatrix(u8* m);                                 // 0x80155724
+
+void fn_801BA6F4(void* font, u16* out, const u8* str);   // 0x801BA6F4 (decode string into 16-bit chars)
+
+u16  fn_801BA6E4(u8* font, u16 ch);                      // 0x801BA6E4 (glyph index of a char)
+
+s32  fn_801BA9BC(void);                                  // 0x801BA9BC (stub, returns 0; the original is called with a char)
+
+u8*  fn_801BB2F8(s32 size);                              // 0x801BB2F8 (temp vertex buffer)
+
+void fn_801BB338(u8* v, u32 color);                      // 0x801BB338
+
+void fn_801BB374(s32 size);                              // 0x801BB374 (commit the temp buffer)
+
+u8*  Camera_GetViewMatrix(void);                                  // 0x801D5850
+
+extern u8  gPutVertResultReady;     // 0x805FB6D8 (result record initialised flag)
+}
+
+typedef void (*UIVisFn)(void*, s32);                             // element vtable (+0x138): 0x2C show, 0x30 hide
+
+typedef void (*UIColorFn)(void*, s32, f32, f32, f32, f32);       // element vtable (+0x138) +0x2C with a mode and floats
+
+extern const char gUIStrCursorNotDefined[];        // 0x80381318 (log: cursor not defined)
+
+// One BP register write (opcode 0x61 then the 32-bit word) through the write-gather pipe.
+static void GxBpWrite(u32 value) {
+    GXWGFifo._u8  = 0x61;
+    GXWGFifo._u32 = value;
+}
+
+// Shared body of ScreenCapture_RenderLayers / ScreenCapture_RenderLayersMode: for each of the three capture layers that is enabled,
+// programs the GX copy/texture registers and draws its 17 tile blocks.
+static void RenderCaptureLayers(void) {
+    Rend_SetupFullscreenLayer();
+    u32 cfg = (*(u32*)gTexFormatTable);
+    s32* enabled = (s32*)(gRenderTargetTables + 0x2410);
+    u8* tblB = gRenderTargetTables + 0x7520;
+    u8* tblA = gRenderTargetTables + 0x2420;
+    u8* rec = gRenderTargetTables + 0x10000 - 0x6EC0;
+    for (s32 i = 0; i < 3; i++) {
+        if (*enabled != 0) {
+            GxBpWrite(0xFE000FE0);
+            GxBpWrite(0x410004A0);
+            GxBpWrite(0xFE000001);
+            GxBpWrite(0x41000001);
+            GxBpWrite(0xFE000060);
+            GxBpWrite(((u32)*(u8*)(rec + 0x12) << 5) | 0x80000000u);
+            if ((u32)gCachedTexImageAddr[0] != *(u32*)(rec + 0x18) || gCachedTlutIndex[0] != 0) {
+                u32 src = *(u32*)(rec + 0x18);
+                u8 idx = *(u8*)(rec + 0x13);
+                gTextureLoadCounter = gTextureLoadCounter + 1;
+                gCachedTexImageAddr[0] = (s32)src;
+                s32 second = *(s32*)(lbl_80348A10 + idx * 0x20);
+                gCachedTlutIndex[0] = 0;
+                GxBpWrite((((u32)*(u8*)(rec + 0xF) - 1) & 0xF) << 12 | 0x84000000u);
+                GxBpWrite(((u32)*(u16*)(rec + 0x4) - 1) | (((u32)*(u16*)(rec + 0x6) - 1) << 10) |
+                          ((u32)*(u8*)(rec + 0x10) << 20) | 0x88000000u);
+                GxBpWrite((*(u32*)(gTexAddressTable + idx * 0x20) >> 5) | 0x8C0D0000u | 0x8000u);
+                if (second >= 0) {
+                    GxBpWrite(((u32)second >> 5) | 0x900D0000u | 0x8000u);
+                } else {
+                    GxBpWrite(0x90000000u);
+                }
+                GxBpWrite(((*(u32*)(rec + 0x18) >> 5) & 0xFFFFFF) | 0x94000000u);
+                if (*(u8*)(rec + 0xD) != 0) {
+                    u32 f = (cfg >> 9) & 0x3FF;
+                    GxBpWrite(((f | 0x98000000u) & ~0x3FC00u) | (((u32)*(u8*)(rec + 0x11) << 10) & 0x3FC00u));
+                    GxBpWrite(0xFEFFFF00u);
+                    GxBpWrite(0x0F000000u);
+                    GxBpWrite(((*(u32*)(rec + 0x1C) >> 5) & 0xFFFFFF) | 0x64000000u);
+                    GxBpWrite(((f | 0x65000000u) & ~0x1FC00u) |
+                              ((((s32)*(u8*)(rec + 0xD) >> 1) << 10) & 0x1FC00u));
+                    GxBpWrite(0xFEFFFF00u);
+                    GxBpWrite(0x0F000000u);
+                }
+            }
+            GxBpWrite(((u32)*(u16*)(rec + 0x4) - 1) | 0x30000000u);
+            GxBpWrite(((u32)*(u16*)(rec + 0x6) - 1) | 0x31000000u);
+            u8* buf;
+            s32 bufSize;
+            ScreenCapture_BuildVertexGrid(tblA, tblB, &buf, (u8**)(&bufSize),
+                        (f32)*(u16*)(rec + 0x0) / (f32)*(u16*)(rec + 0x4),
+                        (f32)*(u16*)(rec + 0x2) / (f32)*(u16*)(rec + 0x6));
+            for (s32 k = 0; k < 0x11; k++) {
+                Rend_DrawIndexed(0x98, 0x40, bufSize, 0x40, buf + k * 0x300);
+            }
+            GxBpWrite(0xFE000001);
+            GxBpWrite(0x41000000);
+        }
+        rec += 0x20;
+        tblB += 0x900;
+        tblA += 0x1B00;
+        enabled += 1;
+    }
+}
+
+extern "C" {
+// Horizontal alignment: 1 = centre, 2 = right, otherwise left.
+static f32 AlignX(s32 mode, f32 x, f32 w) {
+    if (mode == 1) return x - 0.5f * w;
+    if (mode == 2) return x - w;
+    return x;
+}
+
+// Index of the last char of the line starting at `start` (a '\n' ends it, one char before it).
+static u32 LineEnd(const u16* base, u32 start, u32 end) {
+    u32 last = end;
+    u32 found = 0;
+    const u16* p = base + start;
+    for (u32 i = start; i < end && found == 0; i++, p++) {
+        if (*p == 0xA && i > start) {
+            found = 1;
+            last = i - 1;
+        }
+    }
+    return last;
+}
+
+// One quad corner: texture coordinates, colour, position.
+static void PutVert(u8* v, f32 u, f32 w, u32 color, f32 x, f32 y, f32 z) {
+    fn_80121434(v, u, w);
+    fn_801BB338(v, color);
+    fn_8012145C(v, x, y, z);
+}
+}
+
+extern "C" {
+// 0x801588D8
+// Sets up the GX state for the screen-capture pass (BP register writes), copies the capture regions
+// for both buffers, and finishes with the display-list flush calls.
+void ScreenCapture_SetupGX(void) {
+    u8* buf;
+    s32 bufSize;
+    s32 tbl[6];
+
+    Rend_EnsureDisplayListRoom(0x7800);
+    Rend_SetTex0Filter(0, 0);
+    // The original passes &lbl_805FB598 as r3 to the fn_80158xxx BP helpers; they ignore it.
+    fn_8015846C(0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    fn_80158C34(0, 0, 0, 1, 1, 0, 0, 0, 0, 7);
+    fn_80158C94(0, 0, 0xF, 8, 0xA, 0xF, 0, 0, 0, 1, 0);
+    fn_80158D58(0, 0, 7, 7, 7, 5, 0, 0, 0, 1, 0, 0, 0);
+    fn_80158E64(0, 1);
+    fn_80158E88(0, 0, 0, 0, 0, 1, 6, 6, 0, 0, 0);
+    for (s32 i = 0; i < 6; i++) tbl[i] = lbl_80348938[i];
+    fn_80158F04(0, 0, tbl, 1);
+    fn_80158FBC(0, 0, 0, 0, 0, 0);
+    fn_80158FF4(0, 0, 0, 0, 0, 0, 0, 0, 0);
+    ScreenCapture_BuildVertexGrid(gScreenGridPositions, gScreenGridColors, &buf, (u8**)(&bufSize), lbl_805FF1BC, lbl_805FF1BC);
+    s32 flip = lbl_805FB518 & 1;
+    ScreenCapture_LoadImageSampler(lbl_8040AC50, 0, 0);
+    fn_801584E8(lbl_8040AC50, 0);
+    u8* alt = lbl_8040ACB0 + flip * 0x60;
+    ScreenCapture_LoadImageSampler(alt, 1, 1);
+    fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
+    Rend_EnableBlend();
+    fn_80159058();
+    ScreenCapture_LoadImageSampler(lbl_8040AC50 + 0x20, 0, 0);
+    fn_801584E8(lbl_8040AC50 + 0x20, 0);
+    ScreenCapture_LoadImageSampler(alt + 0x20, 1, 1);
+    fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
+    ScreenCapture_LoadImageSampler(lbl_8040AC50 + 0x40, 0, 0);
+    fn_801584E8(lbl_8040AC50 + 0x40, 0);
+    ScreenCapture_LoadImageSampler(alt + 0x40, 1, 1);
+    fn_80158870(buf, bufSize, 0, 0, 0, 0, 0, 0);
+    fn_80158E64(0, 0);
+    fn_80159084(0, 0);
+    GX_ResendVertexDesc();
+    GX_SendVertexDescOnce();
+}
+
+// 0x801598AC
+// Renders the three capture layers, then finishes the three header blocks and the blur block with mode 0.
+void ScreenCapture_RenderLayers(void) {
+    RenderCaptureLayers();
+    Image_SetupTexture(gRenderTargetTables + 0x10000 - 0x6FE0, 0x30008, 0);
+    u8* hdr = gRenderTargetTables + 0x10000 - 0x6FE0;
+    Image_SetupTexture(hdr + 0x20, 0x30018, 0);
+    Image_SetupTexture(hdr + 0x40, 0x30028, 0);
+    Image_SetupTextureDoubleWidth(gRenderTargetTables + 0x10000 - 0x6EC0, 0x10060, 0);
+}
+
+// 0x80159C60
+// Same as ScreenCapture_RenderLayers but the finishing blocks use mode 1 when flag != 0, else 2.
+void ScreenCapture_RenderLayersMode(s32 flag) {
+    RenderCaptureLayers();
+    s32 mode = flag != 0 ? 1 : 2;
+    Image_SetupTexture(gRenderTargetTables + 0x10000 - 0x6FE0, 0x30008, mode);
+    u8* hdr = gRenderTargetTables + 0x10000 - 0x6FE0;
+    Image_SetupTexture(hdr + 0x20, 0x30018, mode);
+    Image_SetupTexture(hdr + 0x40, 0x30028, mode);
+    Image_SetupTextureDoubleWidth(gRenderTargetTables + 0x10000 - 0x6EC0, 0x10060, mode);
+}
+
+// 0x8018DCA4
+// Removes the UI cursor: when a cursor screen is set (+0x7C) its three widgets are reset (two get a
+// zero tint, the third is hidden), the cursor key (+0x78) is removed from the list and the cursor
+// screen is hidden and cleared. Logs when the cursor screen is gone.
+void ScreenSetsFlush(void* sets) {
+    u8* s = (u8*)sets;
+    if (*(u8**)(s + 0x7C) == NULL) return;
+
+    u8* w = fn_8019BF64(*(u8**)(s + 0x7C), 0x0517EA02);
+    if (w != NULL) {
+        fn_8019BC80(w, 0);
+        *(f32*)(w + 0x80) = 0.0f;
+        *(f32*)(w + 0x84) = 0.0f;
+        *(f32*)(w + 0x88) = 0.0f;
+        *(f32*)(w + 0x8C) = 0.0f;
+        (*(UIColorFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 0x20, 0.0f, 0.0f, 0.0f, 0.003921569f);
+    }
+    w = fn_8019BF64(*(u8**)(s + 0x7C), 0x9C1EBBB8);
+    if (w != NULL) {
+        fn_8019BC80(w, 0);
+        *(f32*)(w + 0x80) = 0.0f;
+        *(f32*)(w + 0x84) = 0.0f;
+        *(f32*)(w + 0x88) = 0.0f;
+        *(f32*)(w + 0x8C) = 0.0f;
+        (*(UIColorFn*)(*(u8**)(w + 0x138) + 0x2C))(w, 0x20, 0.0f, 0.0f, 0.0f, 0.003921569f);
+    }
+    w = fn_8019BF64(*(u8**)(s + 0x7C), 0x382C6918);
+    if (w != NULL) (*(UIVisFn*)(*(u8**)(w + 0x138) + 0x30))(w, 2);
+
+    if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
+    u8* cursor = *(u8**)(s + 0x7C);
+    if (cursor != NULL) {
+        (*(UIVisFn*)(*(u8**)(cursor + 0x138) + 0x30))(cursor, 2);
+        if (fn_801B3308() != NULL) PtrArray_Remove(fn_801B3308(), (u8*)(*(u32*)(s + 0x78)));
+    } else {
+        UILogDebugf(gUIStrCursorNotDefined);   // "UIEngine::ShowCursor : cursor not defined ..."
+    }
+    *(u8**)(s + 0x7C) = NULL;
+}
+
+// 0x801BA8C8
+// Decodes a 0-terminated byte string into 16-bit chars in gDecodedTextBuffer (0xFF escapes: the next
+// byte becomes the high byte of the following chars), then forwards to FontMeasureText.
+void FontMeasureByteString(void* a3, const u8* str, s32 a5, s32 a6, f32* a7, f32* a8) {
+    u16* out = gDecodedTextBuffer;
+    u32 hi = 0;
+    s32 escape = 0;
+    while (*str != 0) {
+        u32 c = *str;
+        if (escape != 0) {
+            hi = c << 8;
+            escape = 0;
+        } else if (c == 0xFF) {
+            escape = 1;
+        } else {
+            *out++ = (u16)(hi | c);
+        }
+        str++;
+    }
+    *out = 0;
+    FontMeasureText((u8*)a3, gDecodedTextBuffer, a5, a6, a7, a8);
+}
+
+// 0x801BA9C4
+// Lays out chars [first, last] of a string as textured quads and draws them. Returns the bounds
+// record (four Vec3: top-left, top-right, bottom-left, bottom-right). hAlign/vAlign: 0 start,
+// 1 centre, 2 end. Two modes depending on the first byte of the game settings: line-by-line
+// layout with newlines (settings != 0) or a single scaled run (settings == 0).
+void* FontDrawText(u8* font, s32 flag, u8* str, u32 first, u32 last, u32* colors, u32 colorCount,
+                  s32 hAlign, f32 x0, f32 y0, f32 z0, f32 scale, s32 vAlign) {
+    u8* rec = (u8*)gDecodedTextBuffer + 0x800;
+    f32 y = y0;
+
+    if ((s8)gPutVertResultReady == 0) {
+        Vec3SetZero((Vec3*)rec);
+        Vec3SetZero((Vec3*)(rec + 0xC));
+        Vec3SetZero((Vec3*)(rec + 0x18));
+        Vec3SetZero((Vec3*)(rec + 0x24));
+        gPutVertResultReady = 1;
+    }
+
+    if (EngineGetGameSettings()->skipDebugOverlay != 0) {
+        if (str == NULL) return rec;
+
+        u16* text = (u16*)((u8*)gDecodedTextBuffer + 0x830);
+        u32 idx = first;
+        u32 colorsUsed = 1;
+        f32 w0, h0, wTotal, hTotal;
+
+        fn_801BA6F4(font, text, str);
+        f32 maxX = 0.0f;
+        f32 minX = 0.0f;
+        u32 lineLast = LineEnd(text, idx, last);
+        FontMeasureText((u8*)font, text, idx, lineLast, &w0, &h0);
+        FontMeasureText((u8*)font, text, idx, last, &wTotal, &hTotal);
+
+        f32 x = AlignX(hAlign, x0, w0);
+        if (vAlign == 1) y -= 0.5f * hTotal;
+        else if (vAlign == 2) y -= hTotal;
+
+        Vec3SetX((Vec3*)rec, x);
+        Vec3SetY((Vec3*)rec, y);
+        Vec3SetY((Vec3*)(rec + 0xC), y);
+        Vec3SetX((Vec3*)(rec + 0x18), x);
+        if (maxX > x) minX = x;
+
+        f32 vScale = *(f32*)(font + 0x10) / *(f32*)(font + 0x14);
+        u8* quads = fn_801BB2F8((s32)(((last - first) + 1) * 4 * 0x18));
+        u8* out = quads;
+        u16* p = text + idx;
+        s32 verts = 0;
+
+        while (idx <= last && *p != 0) {
+            u16 ch = *p;
+            u32 color = *colors;
+            if (colorsUsed < colorCount) {
+                colorsUsed++;
+                colors++;
+            }
+            if (ch == 0xA) {
+                if (!(maxX >= x)) maxX = x;
+                idx++;
+                lineLast = LineEnd(text, idx, last);
+                FontMeasureText((u8*)font, text, idx, lineLast, &w0, &h0);
+                x = AlignX(hAlign, x0, w0);
+                if (minX > x) minX = x;
+                y += 1.0f;
+                p++;
+                str++;
+            } else {
+                u16 glyph = fn_801BA6E4(font, ch);
+                u32 off = (u32)glyph * 0xC;
+                u8* tbl = *(u8**)(font + 0xC);
+                f32 adv = (*(f32*)(font + 0x18) * *(f32*)(tbl + off + 8)) / *(f32*)(font + 0x10);
+                if (glyph < *(u32*)(font + 0x1C) && *p != 1) {
+                    if (fn_801BA9BC() != 0) color = (color & 0xFF000000u) | 0x00FF0000u | 0xFFFFu;
+                    tbl = *(u8**)(font + 0xC);
+                    f32 u0 = *(f32*)(tbl + off);
+                    f32 u1 = u0 + *(f32*)(tbl + off + 8);
+                    f32 v0 = *(f32*)(tbl + off + 4);
+                    PutVert(out, u0, v0, color, x, y, z0);
+                    PutVert(out + 0x18, u1, v0, color, x + adv, y, z0);
+                    PutVert(out + 0x30, u0, vScale + v0, color, x, 1.0f + y, z0);
+                    PutVert(out + 0x48, u1, vScale + v0, color, x + adv, 1.0f + y, z0);
+                    x += adv;
+                    verts += 4;
+                    out += 0x60;
+                }
+                p++;
+                str++;
+                idx++;
+            }
+        }
+
+        if (!(maxX >= x)) maxX = x;
+        if (idx > last || *p == 0) {
+            Vec3SetX((Vec3*)rec, minX);
+            Vec3SetX((Vec3*)(rec + 0x18), minX);
+            Vec3SetX((Vec3*)(rec + 0x24), maxX);
+            Vec3SetY((Vec3*)(rec + 0x24), 1.0f + y);
+            Vec3SetY((Vec3*)(rec + 0x18), 1.0f + y);
+            Vec3SetX((Vec3*)(rec + 0xC), maxX);
+        }
+
+        s32 nQuads = verts >> 2;
+        if (nQuads > 0) {
+            fn_801BB374(verts * 0x18);
+            fn_800446BC(gCamera, *(s32*)(font + 0x4));
+            if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
+            fn_80151E38(nQuads, quads);
+        }
+        return rec;
+    }
+
+    // Single scaled run, no line breaks handling beyond restarting the x position.
+    if (str == NULL) return rec;
+
+    u16* text = (u16*)((u8*)gDecodedTextBuffer + 0x1030);
+    u32 idx = first;
+    u32 colorsUsed = 1;
+    u16* p = text + idx;
+    f32 w, h;
+
+    fn_801BA6F4(font, text, str);
+    FontMeasureText((u8*)font, text, idx, last, &w, &h);
+    w = w * scale;
+    h = h * scale;
+
+    f32 x = AlignX(hAlign, x0, w);
+    if (vAlign == 1) y -= h * 0.5f;
+    else if (vAlign == 2) y -= h;
+
+    f32 scaledH = *(f32*)(font + 0x10) * scale;
+    f32 vScale = *(f32*)(font + 0x10) / *(f32*)(font + 0x14);
+    u8* quads = fn_801BB2F8((s32)(((last - first) + 1) * 4 * 0x18));
+    u8* out = quads;
+    s32 verts = 0;
+
+    while (idx <= last && *p != 0) {
+        u16 ch = *p;
+        u32 color = *colors;
+        if (colorsUsed < colorCount) {
+            colorsUsed++;
+            colors++;
+        }
+        if (ch == 0xA) {
+            x = AlignX(hAlign, x0, w);
+            p++;
+            idx++;
+            y -= h;
+        } else {
+            u16 glyph = fn_801BA6E4(font, ch);
+            u32 off = (u32)glyph * 0xC;
+            u8* tbl = *(u8**)(font + 0xC);
+            f32 adv = scale * (*(f32*)(font + 0x18) * *(f32*)(tbl + off + 8));
+            if (glyph < *(u32*)(font + 0x1C)) {
+                if (glyph > 0xC2) color = (color & 0xFF000000u) | 0x00C40000u | 0xC6C3u;
+                f32 u0 = *(f32*)(tbl + off);
+                f32 u1 = u0 + *(f32*)(tbl + off + 8);
+                f32 v0 = *(f32*)(tbl + off + 4);
+                PutVert(out, u0, vScale + v0, color, x, y, z0);
+                PutVert(out + 0x18, u1, vScale + v0, color, x + adv, y, z0);
+                PutVert(out + 0x30, u0, v0, color, x, y + scaledH, z0);
+                PutVert(out + 0x48, u1, v0, color, x + adv, y + scaledH, z0);
+                x += adv;
+                verts += 4;
+                out += 0x60;
+            }
+            p++;
+            idx++;
+        }
+    }
+
+    s32 nQuads = verts >> 2;
+    if (nQuads > 0) {
+        fn_801BB374(verts * 0x18);
+        fn_800446BC(gCamera, *(s32*)(font + 0x4));
+        if (flag != 0) Rend_SetModelMatrix(Camera_GetViewMatrix());
+        fn_80151E38(nQuads, quads);
+    }
+    return rec;
+}
+}
