@@ -502,6 +502,62 @@ bool FieldEdit(const MsSchema& s, const MsField& f, u8* rec, bool compact) {
     return ch;
 }
 
+// An attack effect's timeline (schema "effect"): the six frames as markers on one bar, the phases between them
+// coloured; drag a marker to move it (it stays between its neighbours). TRUE when one moved.
+bool TimelinePanel(Page& p, const MsSchema& s, u32 off) {
+    u8* rec = p.doc.bytes.data() + off;
+    const MsField* t[6] = {};
+    int n = 0;
+    for (const MsField& f : s.fields) if (f.type == MS_F32 && f.unit == "frames" && n < 6) t[n++] = &f;
+    if (n != 6) return false;
+    f32 v[6];
+    for (int i = 0; i < 6; i++) v[i] = (f32)MsGet(s, *t[i], rec);
+    Heading("Timeline (frames at 60 per second; drag a marker)");
+    const f32 end = std::max(v[5] * 1.1f, 30.0f);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const f32 w = ImGui::GetContentRegionAvail().x - 20, h = 34;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    auto X = [&](f32 fr) { return at.x + 10 + fr / end * w; };
+    static const char* const kPhase[5] = {"wind-up", "beam grows", "", "fire", "recover"};
+    const ImVec4 kCol[5] = {kBlue, kViolet, kViolet, kGreen, kDim};
+    f32 from = 0;
+    for (int i = 0; i < 6; i++) {
+        const f32 to = v[i == 0 ? 0 : i];
+        const int ph = i == 0 ? 0 : i == 1 ? -1 : i == 2 ? 1 : i == 3 ? -1 : i == 4 ? 3 : 4;
+        if (ph >= 0 && to > from) {
+            dl->AddRectFilled(ImVec2(X(from), at.y + 6), ImVec2(X(to), at.y + h - 6), Col(kCol[ph], 0.45f), 3);
+            if (X(to) - X(from) > ImGui::CalcTextSize(kPhase[ph]).x + 8) dl->AddText(ImVec2(X(from) + 4, at.y + 9), Col(kText), kPhase[ph]);
+        }
+        from = std::max(from, to);
+    }
+    // the impact rings, from their frame to the end of the fire
+    dl->AddRectFilled(ImVec2(X(v[3]), at.y + h - 9), ImVec2(X(v[4]), at.y + h - 5), Col(kCopper, 0.9f));
+    for (f32 s60 = 0; s60 <= end; s60 += 15) {
+        dl->AddLine(ImVec2(X(s60), at.y + h), ImVec2(X(s60), at.y + h + 4), Col(kDim));
+        if ((int)s60 % 30 == 0) dl->AddText(ImVec2(X(s60) - 6, at.y + h + 4), Col(kDim), Fmt("%.1fs", s60 / 60).c_str());
+    }
+    bool ch = false;
+    for (int i = 0; i < 6; i++) {
+        const f32 x = X(v[i]);
+        dl->AddLine(ImVec2(x, at.y), ImVec2(x, at.y + h), Col(i == 3 ? kCopper : kText), 2);
+        ImGui::SetCursorScreenPos(ImVec2(x - 5, at.y));
+        ImGui::PushID(i);
+        ImGui::InvisibleButton("m", ImVec2(10, h));
+        if (ImGui::IsItemHovered() || ImGui::IsItemActive()) ImGui::SetTooltip("%s: frame %.1f (%.2f s)", t[i]->name.c_str(), v[i], v[i] / 60);
+        if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 0)) {
+            f32 nv = floorf((ImGui::GetIO().MousePos.x - at.x - 10) / w * end + 0.5f);
+            const f32 lo = i ? v[i - 1] : 0, hi = i < 5 ? v[i + 1] : 1e6f;
+            nv = std::min(std::max(nv, lo), hi);
+            if (i == 3) nv = std::min(std::max(nv, v[1]), v[4]);   // the impact lies inside the fire
+            if (nv != v[i]) { MsSet(s, *t[i], rec, nv); ch = true; }
+        }
+        ImGui::PopID();
+    }
+    ImGui::SetCursorScreenPos(ImVec2(at.x, at.y + h + 24));
+    ImGui::Dummy(ImVec2(1, 1));
+    return ch;
+}
+
 bool RecordPanel(Page& p, const MsSchema& s, u32 off) {
     bool ch = false;
     u8* rec = p.doc.bytes.data() + off;
@@ -961,6 +1017,11 @@ void MtModFilesDraw(void) {
     }
     ImGui::EndDisabled();
     ImGui::SameLine();
+    if (p.doc.kind == "part (.part)") {
+        if (ImGui::Button("Show in 3D")) MtOpenInFiles(p.doc.path);
+        Tip("Opens the part over its template in the Files workspace: its model, lights and effects, reloaded when it is saved.");
+        ImGui::SameLine();
+    }
     if (ImGui::Button("Check")) {
         MsDoc fresh;
         MsOpen(p.doc.path, &fresh);
@@ -980,7 +1041,8 @@ void MtModFilesDraw(void) {
     ImGui::Spacing();
     bool ch = false;
     const MsSchema* s = p.doc.SchemaOf(it);
-    if (it.kind == MSI_RECORD && s) ch = it.count ? TablePanel(p, *s, it) : RecordPanel(p, *s, it.off);
+    if (it.kind == MSI_RECORD && s && s->name == "effect" && TimelinePanel(p, *s, it.off)) ch = true;
+    if (it.kind == MSI_RECORD && s) { if (it.count ? TablePanel(p, *s, it) : RecordPanel(p, *s, it.off)) ch = true; }
     else if (it.kind == MSI_PIXELS) PixelsPanel(p, p.item);
     else if (it.kind == MSI_BYTES) BytesPanel(p, it);
     else if (it.kind == MSI_JSON || (p.item == 0 && p.doc.isJson)) ch = JsonPanel(p, p.item);

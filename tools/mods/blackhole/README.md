@@ -132,3 +132,19 @@ the effect starts when the player picks Singularity Beam, ends cleanly 75 frames
 - **Map model.** No low-detail entry (`_lr`): on the exploration map the game falls back to head 001 and logs
   "The part list is missing a part it should have".
 - **Description text** and a place in the shop or as a reward: it is only given to the inventory.
+
+## Editing it in the mod tool
+
+Build the mod, open `ml_modtool.exe`, pick **BlackHoleHead** in the top bar and go to **Mod files** (`Ctrl+5`):
+
+| File | What the tool shows and edits |
+|---|---|
+| `parts/p_hd_sha077.part` | the header (model key, template model hash, template zones and size); the vertex arrays the model's display list names, decoded through the address fixes (positions and normals in the skull bone's space, colours, texture coordinates, fixed point scaled); the display lists, command by command, with the vertex format words split into named fields; the colour and gloss sheets as pictures (export to PNG, replace from a PNG of the same size); the address fixes; each draw of light (its draw range, billboard flag, picture, matrix, centre, axis, scroll per second); and the Singularity Beam |
+| ... the Singularity Beam (block of kind 3) | its timeline as a bar to drag (wind-up, the beam growing, the impact, fire, recover; frames at 60 per second), the head lights' scroll, origin and length; its groups (solid or light, billboard, impact, scroll, centre), strips, every vertex (position, colour, texture coordinates) and its 256x256 picture |
+| `patches/head.json` | the part's row: columns by name (model number, strength per tier, health), its names, its two attacks (slot, copied row, name, damage, energy cost), description |
+| `icons/*.png` | the part's icons: shown, exported, replaced |
+
+**Show in 3D** opens the part over its template in the Files workspace (its model, lights and effect; it reloads
+when the file is saved). **Save** writes back only what changed: a file saved unchanged is the same file, byte for
+byte (`python tools/modtool_roundtrip_test.py blackhole`). `build_mod.py` writes the `.part` from the scripts again,
+so copy a `.part` you changed in the tool somewhere safe before you rebuild; a changed `patches/head.json` is kept.
