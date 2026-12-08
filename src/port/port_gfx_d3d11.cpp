@@ -1929,7 +1929,7 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
     bool movie = movieShape && bnd[0] <= -0.98f && bnd[1] >= 0.98f && bnd[2] <= -0.98f && bnd[3] >= 0.98f && !sMovieOff;
     f32 squeeze = 1.0f, shift = 0.0f;
     if (wideCheck) {
-        BOOL whole = FALSE, picture = FALSE, art = FALSE, artAny = FALSE;
+        BOOL whole = FALSE, picture = FALSE, art = FALSE, artAny = FALSE, sized = FALSE;
         for (u32 m = 0; m < 8; m++) {
             if (!(texUsed & (1u << m))) continue;
             u32 base = (m < 4 ? 0x80 : 0xA0) + (m & 3);
@@ -1937,10 +1937,14 @@ static void DrawPrims(const PortGx* g, u32 prim, const PortGxLayout* L, u32 coun
             else {
                 const BOOL wa = WideArt(g, m);
                 artAny |= wa;
+                if ((g->bp[base + 8] & 0x3FF) + 1 >= 128 || ((g->bp[base + 8] >> 10) & 0x3FF) + 1 >= 128) sized = TRUE;
                 if ((g->bp[base + 8] & 0x3FF) + 1 >= 320) { picture = TRUE; art |= wa; }
             }
         }
-        if (!whole && !picture && bnd[0] <= -0.98f && bnd[1] >= 0.98f) whole = TRUE;
+        // A sized picture (128 texels or more) only counts as a band laid from edge to edge along the top or bottom
+        // (the castle's frame bands): art that grows past the sides (the title logo zooming in after A) keeps its shape.
+        const BOOL edges = bnd[0] <= -0.98f && bnd[1] >= 0.98f;
+        if (!whole && !picture && edges && (!sized || (bnd[0] >= -1.02f && bnd[1] <= 1.02f && (bnd[2] <= -0.98f || bnd[3] >= 0.98f)))) whole = TRUE;
         if (!whole && art && bnd[0] <= -0.98f && bnd[1] >= 0.98f && bnd[2] <= -0.98f && bnd[3] >= 0.98f) whole = TRUE;
         if (!whole) {
             squeeze = 0.75f;
