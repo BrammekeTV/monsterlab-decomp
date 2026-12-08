@@ -187,6 +187,20 @@ load messages, never from pictures.
 | biochamber, stitchin | through the Grand Hall to the Bio-Chamber: Dr. Sonderbar's next quest, the ingredients, the Stitch-O-Matic |
 | stitch | the Stitch-O-Matic, played by its driver (below) and won |
 | rootlegs | Part Received: Root Legs; the quest ends |
+| derad | Dr. Sonderbar: spread the De-Radioactivator; the quest starts |
+| swampback | back to the Neverglades through the Trouble-Scope |
+| zigmeet | Zig asks for his ship; Dr. Sonderbar calls |
+| leinad | a patrol, won |
+| swampbug1 | Bug Mashing on the map, won |
+| spinecracker | Spinecracker, won |
+| swampbug2 | Bug Mashing again, left to run out |
+| swampbug3 | radioactive junctions walked over; another Bug Mashing runs out |
+| swampfight | a checkpoint and its patrol, won |
+| zigship | Zig's crashed ship: crack the security codes |
+| code1 | the four lights repeated on the pads |
+| code2 | five lights |
+| code3 | six lights: the ship opens |
+| manuallabor | the swamp is safe; the quest ends |
 
 `python tools/playthrough.py --list` prints the markers and deadlines. The stages' input goes to the exe as `--input-file build/playthrough/input.txt` (as options it passed Windows' 32k command line).
 
@@ -279,4 +293,4 @@ Stage("lab", "walk back to the castle", 23000,                  # key, text, dea
 
 ## After a change of the random numbers
 
-Walks and patrols go with the run's random numbers. A change that shifts them (as #530 did: the controller no longer reports a low battery at random) is fixed stage by stage with `--from`: a later start (`SHIFTS`) dodges a patrol or draws the same Electro-Trace picture; the Robo-Evolver's smashes and the Hyper-Chopper's tilts are searched again; long walks are recorded step by step from savestates, with the battle driver on.
+Walks and patrols go with the run's random numbers. A change that shifts them (as #530 did: the controller no longer reports a low battery at random) is fixed stage by stage with `--from`: a later start (`SHIFTS`) dodges a patrol or draws the same Electro-Trace picture; the Robo-Evolver's smashes and the Hyper-Chopper's tilts are searched again; long walks are recorded step by step from savestates, with the battle driver on. The lights of Zig's ship (`code1`..`code3`) are drawn from the same numbers: read them from screenshots again and rewrite the pad walks.

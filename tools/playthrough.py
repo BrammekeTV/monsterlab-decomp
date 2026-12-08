@@ -1008,6 +1008,64 @@ STAGES = [
           [call("LoadLevel", 517384), call("StartConversationID", 518784), call("EndQuest", 520784)],
           press=("A@517484", "A@519734", "A@521094",),
           pointer=("1374,906@519694",)),
+    # The "Manual Labor" quest: the De-Radioactivator is spread by walking over the radioactive junctions of the
+    # swamp, and Zig's crashed ship opens when the pads around it repeat its lights.
+    Stage("derad", "Dr. Sonderbar: spread the De-Radioactivator; the quest starts", 527784,
+          [call("StartConversationID", 521884), call("StartQuest", 525784)],
+          press=("A@521944", "A@522994", "A@523394", "A@523794", "A@524194", "A@524594", "A@524994", "A@525394", "A@525794", "A@526284",),
+          pointer=("735,780@521884", "1212,594@526234",)),
+    Stage("swampback", "the Trouble-Scope: back to the Neverglades", 533784,
+          [call("LoadLevel", 530784), call("ExplorationInit", 531784)],
+          press=("A@530334", "A@531184", "A@532184",),
+          pointer=("300,450@530234", "450,645@531084", "1434,954@532084",)),
+    Stage("zigmeet", "Zig asks for his ship; through the portal, Dr. Sonderbar calls", 538584,
+          [call("StartConversationID", 535784), call("AddJournalEntry", 536284)],
+          press=("UP@534314-534414", "UP@536314-536414", "A@536994", "A@537394", "STICK_UP@537794-537834", "A@537894", "A@538244",)),
+    Stage("leinad", "the patrol is fought and beaten", 549584,
+          [state("battle won", r"battle result: *victory", 547784)],
+          driver=("d@538884-548934:2",)),
+    Stage("swampbug1", "the results, then Bug Mashing on the map: won", 462683,
+          [call("StartChallenge", 458683), call("minigame_gameflow_control_success_outro_entry", 460683)],
+          press=("A@455686", "A@456036", "A@457036", "A@457286", "STICK_UP@457686-457986", "SWING@457736-458636", "STICK_LEFT@458186-458336", "STICK_RIGHT@458386-458536", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          pointer=("1431,939@455486", "570,849@455986", "1395,786@457006", "1389,936@457186", "1350,855@459086", "1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("spinecracker", "Spinecracker is fought and beaten", 471583,
+          [state("battle won", r"battle result: *victory", 467183)],
+          driver=("d@462683-471113:2",)),
+    Stage("swampbug2", "the results; the walk meets Bug Mashing again (left to run out)", 463186,
+          [call("StartChallenge", 458986), call("minigame_gameflow_control_failure_outro_entry", 461986)],
+          press=("A@453468", "A@453818", "A@454818", "A@455068", "STICK_UP@455468-455768", "SWING@455518-456418", "STICK_LEFT@455968-456118", "STICK_RIGHT@456168-456318", "STICK_UP@458696-458736", "STICK_LEFT@458995-459035", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530",),
+          pointer=("1431,939@453268", "570,849@453768", "1395,786@454788", "1389,936@454968", "1350,855@456868", "1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("swampbug3", "the radioactive spots are walked over; another Bug Mashing runs out", 463226,
+          [call("SetQuestFlag", 456726), call("minigame_gameflow_control_failure_outro_entry", 461726)],
+          press=("STICK_UP@456733-456773", "STICK_LEFT@457032-457072", "STICK_DOWN@457331-457371", "STICK_DOWN@457630-457670", "STICK_RIGHT@457929-457969", "STICK_RIGHT@458228-458268", "STICK_LEFT@458527-458567", "STICK_DOWN@458826-458866", "STICK_UP@459125-459165", "A@460450", "A@460850", "NSWING@461400-462400", "A@462530", "STICK_UP@463193-463233",),
+          pointer=("1401,786@460400", "1401,930@460800", "1320,855@462490",),
+          path="playthrough_neverglades_bug_path.txt"),
+    Stage("swampfight", "more spots cleared, a checkpoint and the patrol it brings: won", 473726,
+          [call("SaveCheckPoint", 464226), state("battle won", r"battle result: *victory", 471226)],
+          press=("STICK_LEFT@463492-463532", "STICK_UP@463791-463831", "STICK_RIGHT@464090-464130", "STICK_LEFT@464389-464429", "STICK_LEFT@464688-464728",),
+          pointer=("1431,939@472635",),
+          driver=("d@464826-473436:2",)),
+    Stage("zigship", "the results and the walk to Zig's crashed ship; he cannot open it: crack the codes", 485626,
+          [call("StartConversationID", 480726), call("AddJournalEntry", 484726)],
+          press=("A@472835", "A@473185", "A@474185", "A@474435", "STICK_UP@474835-475135", "SWING@474885-475785", "STICK_LEFT@475335-475485", "STICK_RIGHT@475535-475685", "A@476435", "STICK_LEFT@477377-477417", "STICK_RIGHT@478870-478910", "STICK_DOWN@480363-480403", "STICK_LEFT@480662-480702", "STICK_UP@480961-481001", "A@481550", "A@481899", "A@482248", "A@482597", "A@482946", "A@483295", "A@483644", "STICK_DOWN@483703-483743", "A@484292", "A@484641", "A@484990", "A@485339",),
+          pointer=("570,849@473135", "1395,786@474155", "1389,936@474335", "1350,855@476235",)),
+    # The lights are random: they repeat with the run's fixed seed, but an input or fix that changes the numbers drawn
+    # before the talk changes them. The pads: screenshots 26 frames after each SpawnParticleAtJunction of the longer code
+    # (50 apart) show which one lights. A wrong pad shows the code again; no input counts while it is shown.
+    Stage("code1", "four lights repeated on the pads: the first code", 489216,
+          [call("SpawnParticleAtJunction", 488337)],
+          press=("STICK_UP@485636-485676", "STICK_UP@485935-485975", "A@486244", "A@486543", "STICK_DOWN@486832-486872", "STICK_LEFT@487131-487171", "A@487440", "STICK_UP@487729-487769", "STICK_RIGHT@488028-488068", "A@488337",)),
+    Stage("code2", "five lights: the second code", 493105,
+          [call("SpawnParticleAtJunction", 492226)],
+          press=("A@489236", "A@489535", "STICK_DOWN@489824-489864", "STICK_LEFT@490123-490163", "A@490432", "STICK_UP@490721-490761", "STICK_RIGHT@491020-491060", "A@491329", "STICK_DOWN@491618-491658", "STICK_LEFT@491917-491957", "A@492226",)),
+    Stage("code3", "six lights: the ship opens, Zig's thanks", 499604,
+          [call("CompleteJournalEntryStep", 497311), call("StartConversationID", 497311), call("StopConversation", 497911)],
+          press=("STICK_UP@493115-493155", "STICK_RIGHT@493414-493454", "A@493723", "A@494022", "STICK_DOWN@494311-494351", "STICK_LEFT@494610-494650", "A@494919", "STICK_UP@495208-495248", "STICK_RIGHT@495507-495547", "A@495816", "STICK_DOWN@496105-496145", "STICK_LEFT@496404-496444", "A@496713", "STICK_UP@497002-497042", "A@497311", "A@497910", "A@498259", "A@498608", "A@498957", "STICK_DOWN@499016-499056", "STICK_RIGHT@499315-499355",)),
+    Stage("manuallabor", "the last radioactive spots: the swamp is safe, the quest ends", 503642,
+          [call("SetQuestLevel", 500842), call("EndQuest", 501742)],
+          press=("STICK_DOWN@499614-499654", "STICK_LEFT@499913-499953", "STICK_RIGHT@500212-500252", "STICK_DOWN@500511-500551", "STICK_RIGHT@500511-500551", "STICK_UP@500810-500850", "STICK_DOWN@501109-501149", "STICK_RIGHT@501408-501448", "STICK_RIGHT@501707-501747", "STICK_RIGHT@502006-502046", "A@502595", "A@502944", "A@503293",)),
     # Later stages go here (a deadline after 553200, frames counted from the run's start).
 ]
 
@@ -1015,6 +1073,10 @@ STAGES = [
 # moved as a whole: deadlines, markers and input. A battle that takes more rounds than it did (the random numbers
 # of a run shift when a fix adds or removes a draw) needs one line here, not new numbers in every later stage.
 SHIFTS = [
+    ("zigship", 1363),   # the checkpoint battle ends 1363 frames later than the recording the stages after it were written from
+    ("swampbug1", 94101),   # swampbug1: where the Bug Mashing starts
+    ("swampbug2", 18497),   # swampbug2: where the Bug Mashing starts
+    ("swampbug3", 6460),   # swampbug3: where the Bug Mashing starts
     ("bugmash5", 44492),   # bugmash5: where the Bug Mashing starts
     ("bugmash6", 13583),   # bugmash6: where the Bug Mashing starts
     ("trace5", 23773),   # the fifth forcefield
