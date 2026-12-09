@@ -67,10 +67,3 @@ extern "C" s32 fn_8007B318(u8* a3) {
 extern "C" s32 fn_8007C11C(u8* a3) {
     return *(s32*)(a3 + 0x29C);
 }
-
-// 0x8007C5D8
-extern "C" s32 fn_8007C5D8(u8* a3) {
-    // Two hops: the pointer at +4 names a block whose +4 word is the value.
-    u8* block = *(u8**)(a3 + 4);
-    return *(s32*)(block + 4);
-}

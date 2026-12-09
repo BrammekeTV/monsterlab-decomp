@@ -1746,3 +1746,157 @@ void Welding_UpdateGame(u8* arg0, f32 farg0) {
     }
 }
 }
+
+#include "game/node_ref.h"
+
+extern "C" {
+s32   WeldingPlate_ClassifyTexture(u8* p);                  // 0x80079440
+
+extern f32       lbl_805FD688;
+
+extern f32       lbl_805FD6C8;
+}
+
+extern f32 lbl_805FD6C4;
+
+// 0x8007A394
+extern "C" void fn_8007A394(u8* a3) {
+    f32 t0 = lbl_805FD6C4;
+    *(s32*)(a3 + 0x0) = 0;
+    *(s32*)(a3 + 0x4) = 0;
+    *(s32*)(a3 + 0x8) = 0;
+    *(f32*)(a3 + 0x1c) = t0;
+    *(f32*)(a3 + 0x20) = t0;
+}
+
+// 0x8007A3F4
+extern "C" void fn_8007A3F4(u8* a3, u8* out1, u8* out2) {
+    f32 v0 = *(f32*)(a3 + 0xC);
+    f32 v1 = *(f32*)(a3 + 0x10);
+    f32 v2 = *(f32*)(a3 + 0x14);
+    f32 v3 = *(f32*)(a3 + 0x18);
+    *(f32*)out1 = v0;
+    *(f32*)(out1 + 0x4) = v1;
+    *(f32*)out2 = v2;
+    *(f32*)(out2 + 0x4) = v3;
+}
+
+// 0x8007A418
+extern "C" void fn_8007A418(u8* a3, u8* a4, u8* a5) {
+    *(f32*)(a4 + 0x0) = *(f32*)(a3 + 0x1C);
+    *(f32*)(a5 + 0x0) = *(f32*)(a3 + 0x20);
+}
+
+extern "C" {
+// 0x8007A4B4
+void fn_8007A4B4(u8* obj, u8* src) {
+    u8* tmp;
+    u16 sx;
+    u16 sy;
+    f32 hw;
+    f32 hh;
+    f32 a;
+    f32 b;
+
+    *(void**)(obj + 0x0) = src;
+    tmp = (u8*)fn_80070400(src);
+    *(void**)(obj + 0x4) = tmp;
+
+    hw = *(f32*)(obj + 0x1C);
+    hh = *(f32*)(obj + 0x20);
+    a = lbl_805FD6C8 * hw;
+    b = lbl_805FD6C8 * hh;
+
+    sx = *(u16*)(tmp + 0x4);
+    sy = *(u16*)(tmp + 0x6);
+    *(f32*)(obj + 0x28) = (f32)sx / hw;
+    *(f32*)(obj + 0x24) = (f32)sy / hh;
+
+    WeldingPlate_ClassifyTexture(tmp + 0x4);
+
+    *(f32*)(obj + 0x14) = a * lbl_805FD688;
+    *(f32*)(obj + 0xC) = -a * lbl_805FD688;
+    *(f32*)(obj + 0x10) = -b * lbl_805FD688;
+    *(f32*)(obj + 0x18) = b * lbl_805FD688;
+}
+}
+
+// 0x8007C4AC
+extern "C" void fn_8007C4AC(u8* a3) {
+    *(s32*)(a3 + 0x0) = 0;
+    *(s32*)(a3 + 0x4) = 0;
+    *(s32*)(a3 + 0x8) = 0;
+    *(s32*)(a3 + 0x24) = 0;
+    *(s32*)(a3 + 0x38) = 0;
+    *(u8*)(a3 + 0x3C) = 0;
+}
+
+// 0x8007C5B4
+extern "C" void fn_8007C5B4(u8* a3, u8* out1, u8* out2) {
+    f32 v0 = *(f32*)(a3 + 0x28);
+    f32 v1 = *(f32*)(a3 + 0x2C);
+    f32 v2 = *(f32*)(a3 + 0x30);
+    f32 v3 = *(f32*)(a3 + 0x34);
+    *(f32*)out1 = v0;
+    *(f32*)(out1 + 0x4) = v1;
+    *(f32*)out2 = v2;
+    *(f32*)(out2 + 0x4) = v3;
+}
+
+// 0x8007C5D8
+extern "C" s32 fn_8007C5D8(u8* a3) {
+    // Two hops: the pointer at +4 names a block whose +4 word is the value.
+    u8* block = *(u8**)(a3 + 4);
+    return *(s32*)(block + 4);
+}
+
+// 0x8007C5E4
+// Stores the two halfwords at +0x4 and +0x6 of the block at +0x24 of a3 into a4 and a5; returns that block.
+extern "C" u8* fn_8007C5E4(u8* a3, s32* a4, s32* a5) {
+    u8* block = *(u8**)(a3 + 0x24);
+    *a4 = *(u16*)(block + 0x4);
+    *a5 = *(u16*)(block + 0x6);
+    return block;
+}
+
+extern "C" {
+// 0x8007C8CC
+void fn_8007C8CC(f32* arg0, u8* arg1, f32* arg2) {
+    u8* a = *(u8**)(arg1 + 0x8);
+    u8* b = *(u8**)a;
+    s32 n = *(s32*)(a + 0x24);
+    u8* e = b + (n - 1) * 0x28;
+    f32 x = arg2[0] - *(f32*)(b + 0xC);
+    f32 y = arg2[1] - *(f32*)(b + 0x10);
+    f32 z = arg2[2] - *(f32*)(b + 0x14);
+
+    arg0[0] = *(f32*)(e + 0xC) + x;
+    arg0[1] = *(f32*)(e + 0x10) + y;
+    arg0[2] = *(f32*)(e + 0x14) + z;
+}
+
+// 0x8007CF54
+// Deleting-destructor tail: frees p when del > 0, returns p.
+u8* fn_8007CF54(u8* p, s32 del) {
+    if (p != NULL && del > 0) {
+        operator_delete(p);
+    }
+    return p;
+}
+
+// 0x8007CFAC
+f32 fn_8007CFAC(u8* arg0) {
+    return (f32)*(s32*)(arg0 + 0x10);
+}
+}
+
+// 0x8007D2BC
+extern "C" void fn_8007D2BC(u8* a3, f32 f1) {
+    *(f32*)(a3 + 0x0) = f1;
+}
+
+// 0x8007D2C4
+extern "C" s32 fn_8007D2C4(s32 a3, f32 f1) {
+    (void)f1;
+    return a3;
+}

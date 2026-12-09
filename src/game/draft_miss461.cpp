@@ -5,23 +5,12 @@ extern "C" {
 
 void*   EventPost(s32 id, void* sender);                       // 0x801F3918
 
-void    operator_delete(void* p);                               // 0x801D426C
-
 void    fn_8017493C(void* p);                                   // 0x8017493C
 
 u8*     AnimActor_FindSlotByKey(u8* base, u32 key);                         // 0x8018C48C
 void    UpperBodyAnims_ClearSlot(u8* p);                                     // 0x8018C4D8
 
 extern u8  lbl_805FBB34;            // 0x805FBB34 (flag byte)
-
-// 0x8007CF54
-// Deleting-destructor tail: frees p when del > 0, returns p.
-u8* fn_8007CF54(u8* p, s32 del) {
-    if (p != NULL && del > 0) {
-        operator_delete(p);
-    }
-    return p;
-}
 
 // 0x801AC8A0
 // Releases the entry for key arg1 in the table at arg0 (frees its +0x4 object, marks the slot -1),

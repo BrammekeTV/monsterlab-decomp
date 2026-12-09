@@ -79,21 +79,6 @@ u8* fn_80075964(u8* arg0, s32 arg1) {
     return NULL;
 }
 
-// 0x8007C8CC
-void fn_8007C8CC(f32* arg0, u8* arg1, f32* arg2) {
-    u8* a = *(u8**)(arg1 + 0x8);
-    u8* b = *(u8**)a;
-    s32 n = *(s32*)(a + 0x24);
-    u8* e = b + (n - 1) * 0x28;
-    f32 x = arg2[0] - *(f32*)(b + 0xC);
-    f32 y = arg2[1] - *(f32*)(b + 0x10);
-    f32 z = arg2[2] - *(f32*)(b + 0x14);
-
-    arg0[0] = *(f32*)(e + 0xC) + x;
-    arg0[1] = *(f32*)(e + 0x10) + y;
-    arg0[2] = *(f32*)(e + 0x14) + z;
-}
-
 // 0x800C5FC8
 void fn_800C5FC8(u8* arg0) {
     s32 idx1;
